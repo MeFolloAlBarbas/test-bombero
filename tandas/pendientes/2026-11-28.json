@@ -1,0 +1,1020 @@
+{
+ "preguntas": [
+  {
+   "id": 1075,
+   "t": "Trabajos en altura",
+   "d": "difícil",
+   "q": "Hay que descolgar a un compañero por una fachada con balcones salientes. Alguien propone cambiar la cuerda de trabajo por una dinámica, «que absorbe mejor el tirón si cae». ¿Qué cuerda es la adecuada?",
+   "o": [
+    "Una estática: no se estira y no deja caer nada.",
+    "Una semiestática EN 1891 de clase A.",
+    "Una dinámica (EN 892): frena la caída con más suavidad."
+   ],
+   "c": 1,
+   "o4": "Una de cáñamo de gran diámetro.",
+   "que": "Qué dice el manual: la cuerda debe <mark>detener la caída y absorber la fuerza de choque</mark>, y eso depende de cuánto se alarga. La <mark>estática</mark> casi no se alarga y <mark>no debe usarse para detener una caída</mark>. La <mark>dinámica</mark> absorbe mucha energía, pero al estirarse el que cae <mark>baja varios metros</mark> antes de pararse y puede <mark>golpearse contra el edificio</mark>. La <mark>semiestática (EN 1891)</mark> combina absorción adecuada y estiramiento moderado; la de clase A garantiza 22 kN.",
+   "porque": "Paso a paso: 1) más elasticidad no es más seguridad: la energía de la caída se gasta en metros de estiramiento. 2) Con balcones salientes debajo, esos metros de más son justo los que llevan al compañero a chocar con ellos. 3) Al otro extremo, la estática no se estira: no golpea con los balcones, pero toda la energía llega de golpe al cuerpo y a los anclajes. 4) Lo que equilibra las dos cosas es la semiestática, la más usada en trabajo vertical.",
+   "ojo": "Las dos tentadoras «hacen más»: una frena «más suave», la otra «no deja caer nada». Cada una arregla un problema creando el otro. La dinámica solo tiene sentido en progresiones sobre estructuras con aseguramiento dinámico, no en una fachada con obstáculos.",
+   "rec": "Dinámica = metros de caída; estática = golpe seco; semiestática = el término medio del trabajo vertical.",
+   "f": "Manual ANETVA, cap. II (Temas 6 y 7), pág. 9",
+   "tq": "Fachada con balcones: ¿dinámica, estática o semiestática?",
+   "ta": "Semiestática EN 1891 A: la dinámica estira y choca.",
+   "src": {
+    "m": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. II",
+    "p": [
+     9
+    ]
+   },
+   "apl": 1,
+   "ded": 1,
+   "revisar": "deducción"
+  },
+  {
+   "id": 1076,
+   "t": "Electricidad",
+   "d": "difícil",
+   "q": "Un cable de una línea de 15 kV ha caído sobre un prado y hay una persona tendida junto a él. Llevas botas aislantes (20 kV de uso) y cubrecalzado aislante de clase 0. ¿Puedes ir a por ella antes de que corten la línea?",
+   "o": [
+    "Sí, con las botas aislantes y el cubrecalzado puestos a la vez.",
+    "No: quedarse fuera de la zona hasta que la compañía corte.",
+    "Sí, si además llevas los guantes aislantes de 25 kV."
+   ],
+   "c": 1,
+   "o4": "Sí, si el terreno está seco.",
+   "que": "Qué dice el manual: alrededor del punto donde el conductor toca el suelo la zona se considera <mark>electrificada con la tensión de la instalación</mark>, con radio igual a la distancia de peligro; quien entra puede recibir un <mark>choque por tensión de paso sin tocar el cable</mark>. Las botas aislantes son de <mark>20 kV de uso, pero solo 1000 V de tensión de paso</mark>, y el cubrecalzado de clase 0 protege frente a <mark>1 kV</mark>.",
+   "porque": "Paso a paso: 1) en ese prado, entre un pie y otro puede haber una diferencia de miles de voltios, porque la línea es de 15 kV. 2) Lo que importa al pisar suelo en tensión es la protección frente a <mark>tensión de paso</mark>: 1 kV en los dos equipos. 3) Dos protecciones de 1 kV no hacen una de 15 kV: cada EPI solo garantiza aquello para lo que está ensayado. 4) Los guantes protegen las manos, pero la corriente entraría por un pie y saldría por el otro. Solo queda no entrar hasta que la compañía confirme el corte.",
+   "ojo": "La trampa es la cifra de 20 kV de las botas: es mayor que 15 kV y parece que «sobra». Pero no es lo que aguantan entre los pies. Y es muy duro dejar a alguien tendido al lado, pero un rescatador electrocutado convierte una víctima en dos.",
+   "rec": "Pisar suelo en tensión = mirar la tensión de paso (1 kV), no la de uso.",
+   "f": "Conceptos básicos de electricidad (Tema 18), págs. 19, 30 y 31",
+   "tq": "Cable de 15 kV caído; botas aislantes y cubrecalzado: ¿entras?",
+   "ta": "No: protegen solo 1 kV de tensión de paso.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     19,
+     30,
+     31
+    ]
+   },
+   "apl": 1,
+   "ded": 1,
+   "revisar": "deducción"
+  },
+  {
+   "id": 1077,
+   "t": "ACS",
+   "d": "difícil",
+   "q": "Os llaman porque la válvula de seguridad de una caldera de calefacción suelta agua cada vez que la caldera se calienta: el manómetro sube hasta que la válvula salta. ¿Qué es lo más adecuado?",
+   "o": [
+    "Purgar los radiadores para sacar el aire del circuito.",
+    "Cambiar la válvula por otra tarada a más presión.",
+    "Revisar el vaso de expansión: membrana rota o sin gas."
+   ],
+   "c": 2,
+   "o4": "Añadir una válvula antirretorno en la entrada de agua.",
+   "que": "Qué dice el manual: los líquidos <mark>se dilatan al calentarse</mark>. En calefacción y ACS el <mark>vaso de expansión</mark> absorbe las subidas y bajadas de presión: dentro hay una <mark>membrana elástica</mark> con el fluido a un lado y <mark>aire o nitrógeno</mark> al otro. Al calentarse, el agua comprime ese gas y así no se averían las uniones de la instalación.",
+   "porque": "Paso a paso: 1) el agua casi no se comprime; si al calentarse no tiene dónde dilatarse, la presión sube mucho con un pequeño aumento de volumen. 2) Ese «dónde» es el colchón de gas del vaso. 3) Si la presión se dispara en cada calentamiento, el colchón no está trabajando: membrana rota (el vaso se llena de agua) o vaso sin gas. 4) La válvula hace bien su trabajo: avisa de un fallo que está en otro sitio.",
+   "ojo": "Taponar el síntoma con una válvula más dura es la tentadora: parece «más robusta», pero deja que la presión siga subiendo hasta que ceda la unión más débil. Purgar los radiadores quita aire que no debería estar en las tuberías; el aire que hace falta está dentro del vaso, tras la membrana.",
+   "rec": "Si la válvula escupe al calentar, el problema está en el vaso: el agua no tiene dónde crecer.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 11",
+   "tq": "Válvula de seguridad que salta al calentar: ¿qué se revisa?",
+   "ta": "El vaso de expansión (membrana o gas).",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     11
+    ]
+   },
+   "apl": 1,
+   "ded": 1,
+   "revisar": "deducción"
+  },
+  {
+   "id": 1078,
+   "t": "Corte y soldadura",
+   "d": "difícil",
+   "q": "Para liberar a un atrapado hay que cortar un perfil de aluminio de 10 mm. Con el equipo de oxicorte no conseguís cortarlo. ¿Qué es lo más eficaz?",
+   "o": [
+    "Cambiar al equipo de corte por plasma.",
+    "Precalentar más tiempo antes de abrir el oxígeno.",
+    "Subir la presión del oxígeno de corte."
+   ],
+   "c": 0,
+   "o4": "Poner una boquilla de mayor tamaño.",
+   "que": "Qué dice el manual: el oxicorte sirve para <mark>metales oxidables</mark> (hierro y aceros al carbono). El <mark>latón, el aluminio o el cobre</mark> tienen un punto de fusión bajo y <mark>se funden antes de poder oxidarse</mark>, así que no se recomienda. El <mark>plasma</mark> corta los <mark>metales conductores</mark> (sin recubrimiento plástico) por fusión con un dardo de gas ionizado, hasta unos 30-35 mm.",
+   "porque": "Paso a paso: 1) el oxicorte no funde el metal: lo calienta hasta que arde en el chorro de oxígeno y la escoria sale despedida. 2) El aluminio se derrite antes de llegar a esa temperatura de combustión, y además se protege con una capa de óxido que no arde. 3) Por eso más oxígeno o más precalentamiento solo dan más metal fundido, no un corte. 4) El plasma no depende de que el metal arda: lo funde con el arco y lo sopla, y el aluminio conduce la electricidad. 10 mm está dentro de su capacidad.",
+   "ojo": "Las tentadoras son «más de lo mismo» (más presión, más calor). Fallan por la química del proceso, no por falta de potencia.",
+   "rec": "Oxicorte = el metal tiene que arder; plasma = basta con que conduzca.",
+   "f": "Equipos de corte térmico y soldadura (Tema 25), págs. 4 y 24",
+   "tq": "Perfil de aluminio que el oxicorte no corta: ¿qué haces?",
+   "ta": "Plasma: el aluminio se funde antes de arder.",
+   "src": {
+    "m": "Bloque II - Tema 25 - Equipos de corte térmico y soldadura",
+    "p": [
+     4,
+     24
+    ]
+   },
+   "apl": 1,
+   "ded": 1,
+   "revisar": "deducción"
+  },
+  {
+   "id": 1079,
+   "t": "Incendios de vegetación",
+   "d": "difícil",
+   "q": "Un fuego de superficie sube por una ladera de pinar hacia la cresta. Tenéis tiempo para montar una línea de defensa. ¿Dónde es más eficaz y segura?",
+   "o": [
+    "A media ladera, justo por encima del frente, para cortarlo antes.",
+    "Pasada la cresta, en la ladera opuesta.",
+    "En una vaguada estrecha lateral, al abrigo del viento."
+   ],
+   "c": 1,
+   "o4": "Ladera arriba, a 50 m del frente, con una línea de agua.",
+   "que": "Qué dice el manual: la <mark>pendiente</mark> es el factor topográfico más importante. La <mark>convección</mark> y la pendiente secan y calientan el combustible que está por encima del foco, y el fuego <mark>corre cuesta arriba</mark>; <mark>cuesta abajo</mark> solo avanza por <mark>radiación</mark> y mucho más despacio. Los <mark>fondos de barranco</mark> y laderas muy próximas favorecen una propagación muy rápida.",
+   "porque": "Paso a paso: 1) por encima del frente, el combustible ya está precalentado y el fuego gana velocidad: una línea a media ladera recibe el frente en su momento más fuerte, con el humo y el calor subiendo hacia el personal. 2) Al pasar la cresta, el fuego tiene que bajar: pierde la convección a favor y avanza solo por radiación, despacio. 3) Ahí la línea tiene tiempo de trabajar y el personal está a resguardo. 4) Una vaguada estrecha hace de chimenea: el aire se calienta rápido y las llamas suben por ella.",
+   "ojo": "La tentadora es «ir a por él antes», más cerca y más pronto. Parece más agresivo y eficaz, pero coloca la línea donde el fuego es más rápido. El manual da el comportamiento del fuego; la ubicación de la línea se deduce de él.",
+   "rec": "Fuego que sube corre; fuego que baja se arrastra: espéralo donde tenga que bajar.",
+   "f": "Incendios de vegetación (Tema 5), págs. 8 y 9",
+   "tq": "Fuego subiendo hacia la cresta: ¿dónde va la línea?",
+   "ta": "Pasada la cresta: cuesta abajo avanza despacio.",
+   "src": {
+    "m": "Bloque II - Tema 05 - Incendios de vegetación",
+    "p": [
+     8,
+     9
+    ]
+   },
+   "apl": 1,
+   "ded": 1,
+   "revisar": "deducción"
+  },
+  {
+   "id": 1080,
+   "t": "Instalaciones eléctricas",
+   "d": "difícil",
+   "q": "Un árbol ha caído sobre una línea aérea de media tensión de un pueblo y el barrio se ha quedado sin luz. Hay que retirarlo de la calzada. ¿Cuándo se puede empezar a trabajar junto a los cables?",
+   "o": [
+    "Cuando la compañía confirme que la línea está cortada y puesta a tierra.",
+    "Pasados 5 minutos sin luz, cuando ya han terminado los reenganches.",
+    "Ya: si el barrio no tiene luz, la línea está sin tensión."
+   ],
+   "c": 0,
+   "o4": "Cuando la protección de cabecera haya saltado por tercera vez.",
+   "que": "Qué dice el manual: las líneas aéreas de distribución llevan <mark>reconectadores</mark>, interruptores automáticos telemandados con <mark>reenganche</mark>: al detectar una falla cortan y <mark>vuelven a conectar</mark> para asegurar el suministro. En redes aéreas hay <mark>3 reenganches automáticos en menos de 3 minutos</mark>; después, la compañía hace <mark>pruebas de reconexión y rearma la línea manualmente desde su puesto de control</mark>. Solo si la avería sigue, las líneas se <mark>ponen a tierra</mark> y las revisa su personal.",
+   "porque": "Paso a paso: 1) «sin luz» solo dice que ahora mismo no llega corriente; el reconectador puede volver a meter tensión en segundos. 2) Esperar a que pasen los 3 minutos de reenganches tampoco basta: a partir de ahí la compañía prueba a rearmar a distancia, sin saber que hay alguien junto al árbol. 3) La única situación segura es la que el manual describe al final: línea cortada y puesta a tierra, confirmado por la compañía.",
+   "ojo": "La tentadora es la espera «prudente» de 5 minutos: parece que deja margen de sobra a los reenganches automáticos, pero olvida la reconexión manual desde el centro de control. Tensión que se va sola puede volver sola.",
+   "rec": "Sin luz no es sin tensión: sin tensión es cortada, a tierra y confirmada por la compañía.",
+   "f": "Infraestructuras eléctricas (Tema 19), pág. 16",
+   "tq": "Árbol sobre línea aérea de MT y barrio sin luz: ¿cuándo se trabaja?",
+   "ta": "Cuando la compañía confirme corte y puesta a tierra (hay reenganches y rearme remoto).",
+   "src": {
+    "m": "Bloque II - Tema 19 - Infraestructuras eléctricas",
+    "p": [
+     16
+    ]
+   },
+   "apl": 1,
+   "ded": 1,
+   "revisar": "deducción"
+  },
+  {
+   "id": 1081,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "Ante un encuentro fortuito con fauna salvaje en zona urbana, ¿qué NO debe hacerse?",
+   "o": [
+    "Avisar al SEPRONA o a los técnicos de Medio Ambiente.",
+    "Facilitar su tránsito hacia zonas abiertas.",
+    "Cortarle el paso para que no escape."
+   ],
+   "c": 2,
+   "o4": "Mantener la calma.",
+   "que": "Ante un encuentro casual en zona urbana con lobo, jabalí, cérvidos o mustélidos: <mark>mantener la calma</mark>, <mark>nunca cortarles el paso</mark>, <mark>facilitar su salida hacia zonas abiertas</mark> y avisar al organismo competente (SEPRONA o Medio Ambiente).",
+   "porque": "Un animal acorralado o sin salida se defiende: el jabalí, por ejemplo, es muy peligroso acorralado por su robustez y sus colmillos. Dejarle una vía de escape hace que su reacción sea huir, no atacar.",
+   "ojo": "La captura no es tarea inicial de bomberos en este caso: se avisa al organismo competente.",
+   "rec": "Salida libre = animal que huye; salida cortada = animal que ataca.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 4",
+   "tq": "Fauna salvaje en zona urbana: ¿qué no se hace?",
+   "ta": "Cortarle el paso.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     4
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1082,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "En términos estadísticos, ¿qué intervenciones con animales son las de mayor importancia?",
+   "o": [
+    "La caída de ganado en canales y estanques.",
+    "El rescate de perros y gatos en altura.",
+    "La captura de enjambres de abejas y avispas."
+   ],
+   "c": 2,
+   "o4": "La captura de serpientes en viviendas.",
+   "que": "De toda la casuística con animales, la <mark>captura de enjambres de abejas y avispas</mark> es la de mayor importancia estadística.",
+   "porque": "Por su forma de reproducción (la colonia se divide y sale un enjambre a buscar sitio nuevo) es frecuente que aparezcan en hogares y calles. Además, su manipulación es una disciplina en sí misma.",
+   "ojo": "La caída de ganado en canales o estanques aparece en el manual como ejemplo de intervención, no como la más frecuente.",
+   "rec": "Las abejas y avispas son las «reinas» de las estadísticas.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 4",
+   "tq": "Intervención con animales más importante (estadística)",
+   "ta": "Enjambres de abejas y avispas.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1083,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "Para bloquear una calle y confinar a un gran mamífero, ¿qué puede bastar si no se le atosiga?",
+   "o": [
+    "Sábanas en una cuerda tensa o 3-4 filas de cinta de balizar.",
+    "Vallas metálicas de al menos 2 m de altura.",
+    "Una sola fila de cinta de balizar a la altura del pecho."
+   ],
+   "c": 0,
+   "o4": "Dos vehículos cruzados con las luces encendidas.",
+   "que": "Captura en entorno urbano: primero se <mark>confina</mark> al animal. En el exterior se bloquean las calles: <mark>unas sábanas sobre una cuerda tensa</mark> o <mark>tres o cuatro filas de cinta de balizar</mark> pueden ser suficientes, <mark>siempre que no se atosigue</mark> al animal.",
+   "porque": "El animal no ve la cinta como algo que pueda romper: ve una barrera. Por eso funciona mientras esté tranquilo; si se le presiona, la atraviesa.",
+   "ojo": "Las sábanas tienen que estar <mark>extendidas</mark>: para engañar al animal, la barrera debe parecer compacta.",
+   "rec": "Tres o cuatro cintas, y sin agobiar.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 11",
+   "tq": "Barrera para confinar un gran mamífero en la calle",
+   "ta": "Sábanas en cuerda tensa o 3-4 filas de cinta.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     11,
+     12
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1084,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "¿Qué aves considera el manual potencialmente peligrosas?",
+   "o": [
+    "Cualquier ave que anide en edificios.",
+    "Las grandes rapaces, si quedan atrapadas o acorraladas.",
+    "Solo las aves en época de cría."
+   ],
+   "c": 1,
+   "o4": "Las anátidas cuando defienden el nido.",
+   "que": "Solo se catalogan como potencialmente peligrosas las <mark>grandes aves de presa</mark> cuando <mark>quedan atrapadas y se sienten acorraladas</mark>. Ejemplo: el <mark>buitre leonado</mark>, una de las rapaces más grandes de la península.",
+   "porque": "Tienen garras poderosas y un pico fuerte adaptado para desgarrar carne. En libertad huyen; atrapadas, se defienden con ellos.",
+   "ojo": "La carroña cerca de núcleos urbanos podría provocar un ataque en grupo de buitres con consecuencias graves. Garzas y cigüeñas no son rapaces, pero también se tratan con precaución por sus picos.",
+   "rec": "Garras + pico + acorralada = peligro.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 4",
+   "tq": "Aves potencialmente peligrosas",
+   "ta": "Grandes rapaces atrapadas o acorraladas.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1085,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "Para acercarse a una garza o a una cigüeña y manejarla, ¿qué es primordial?",
+   "o": [
+    "Sujetarle primero el pico con cinta.",
+    "Privarle del sentido de la vista.",
+    "Inmovilizarle antes las patas."
+   ],
+   "c": 1,
+   "o4": "Acercarse por detrás en silencio.",
+   "que": "Garzas y cigüeñas son aves de gran porte, con <mark>picos grandes y fuertes</mark>, y están protegidas por la ley. Para manejarlas es primordial <mark>privarles de la vista</mark>.",
+   "porque": "Sin ver, el ave queda <mark>indefensa y relajada</mark>: no puede apuntar el pico ni localizar la amenaza, y deja de luchar. Por eso con aves se usan sábanas opacas o caperuzas.",
+   "ojo": "Sujetar el pico obliga a acercar la mano justo a lo que hace daño; tapar la cabeza se hace desde más lejos y calma al animal.",
+   "rec": "Ave a oscuras, ave tranquila.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 5",
+   "tq": "Garza o cigüeña: ¿qué es primordial para manejarla?",
+   "ta": "Taparle la vista.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1086,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "Una serpiente se ha colado en una nave. ¿Cuál de estos dos ojos indica que es una víbora?",
+   "o": [
+    "Ninguno: el ojo no sirve para distinguirlas.",
+    "El 1, con la pupila redonda.",
+    "El 2, con la pupila elíptica vertical."
+   ],
+   "c": 2,
+   "o4": "Los dos: depende de la luz.",
+   "que": "Los rasgos que distinguen <mark>inequívocamente</mark> a una víbora son la <mark>pupila elíptica vertical</mark> y la cabeza cubierta de <mark>escamas pequeñas</mark>, no de placas.",
+   "porque": "Importa distinguirlas porque <mark>todas las culebras están protegidas</mark> y algunas imitan a la víbora. La forma de la pupila no se puede fingir; la de la cabeza, sí.",
+   "ojo": "La cabeza triangular engaña: la culebra viperina o la de agua pueden hincharla para parecer una víbora.",
+   "rec": "Víbora = pupila en «rendija», como la de un gato a pleno sol.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 5",
+   "tq": "¿Qué pupila tiene la víbora?",
+   "ta": "Elíptica vertical.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     5
+    ]
+   },
+   "dib": 1,
+   "img": "<svg viewBox=\"0 0 200 92\" role=\"img\" aria-label=\"Dos ojos de serpiente: el 1 con pupila redonda y el 2 con pupila elíptica vertical\"><circle cx=\"50\" cy=\"40\" r=\"28\" fill=\"#c9a227\" stroke=\"#333\" stroke-width=\"2\"/><circle cx=\"50\" cy=\"40\" r=\"11\" fill=\"#111\"/><text x=\"50\" y=\"86\" text-anchor=\"middle\" font-size=\"16\" font-family=\"sans-serif\" fill=\"currentColor\">1</text><circle cx=\"150\" cy=\"40\" r=\"28\" fill=\"#c9a227\" stroke=\"#333\" stroke-width=\"2\"/><ellipse cx=\"150\" cy=\"40\" rx=\"4.5\" ry=\"20\" fill=\"#111\"/><text x=\"150\" y=\"86\" text-anchor=\"middle\" font-size=\"16\" font-family=\"sans-serif\" fill=\"currentColor\">2</text></svg>"
+  },
+  {
+   "id": 1087,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "Algunas culebras imitan a la víbora. ¿Qué rasgo de la cabeza distingue sin duda a la víbora?",
+   "o": [
+    "Está cubierta de escamas pequeñas, no de placas.",
+    "Tiene manchas oscuras en zigzag.",
+    "Es triangular y más ancha que el cuello."
+   ],
+   "c": 0,
+   "o4": "Es más pequeña en proporción al cuerpo.",
+   "que": "Además de la pupila elíptica vertical, la víbora se distingue sin duda porque su <mark>cabeza está compuesta por escamas pequeñas y no por placas</mark>.",
+   "porque": "Las culebras como la viperina o la de agua pueden <mark>hinchar la cabeza</mark> hasta darle la forma triangular típica de la víbora, y sus tonos y dibujos también pueden parecerse. El tamaño de las escamas no cambia: es el rasgo fiable.",
+   "ojo": "Confundirlas tiene coste: todas las culebras están protegidas, y matar «víboras» que no lo son provoca muchas muertes de culebras.",
+   "rec": "Víbora = cabeza de «mosaico» (escamas); culebra = cabeza de «baldosas» (placas).",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 5",
+   "tq": "Rasgo de la cabeza que identifica a la víbora",
+   "ta": "Escamas pequeñas, no placas.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1088,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "Tras una mordedura de víbora en España, ¿cómo se sabe qué especie la causó?",
+   "o": [
+    "Por el lugar: las tres especies no se superponen.",
+    "Por los síntomas: cada veneno actúa de forma distinta.",
+    "Por la separación de las marcas de los colmillos."
+   ],
+   "c": 0,
+   "o4": "Solo con un análisis de sangre.",
+   "que": "En la península viven <mark>tres especies</mark>: víbora hocicuda o de Lataste, víbora áspid y víbora de Seoane. Se distribuyen en <mark>zonas independientes que no se superponen</mark>, así que <mark>el lugar</mark> dice cuál fue.",
+   "porque": "Los síntomas no sirven para distinguirlas: el veneno de las tres (<mark>hemotóxico y citotóxico</mark>) produce síntomas parecidos y su tratamiento es muy similar.",
+   "ojo": "Una mordedura deja una o dos marcas puntiformes, pero eso no identifica la especie.",
+   "rec": "Tres víboras, tres territorios: dime dónde y te diré cuál.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 5",
+   "tq": "¿Cómo se sabe qué víbora mordió?",
+   "ta": "Por el lugar: sus zonas no se superponen.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1089,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "¿Cuánto mide normalmente un lagarto ocelado?",
+   "o": [
+    "Entre 20 y 30 cm, y puede llegar a 40.",
+    "Entre 90 y 120 cm, y puede llegar a 150.",
+    "Entre 50 y 60 cm, y puede llegar a 90."
+   ],
+   "c": 2,
+   "o4": "Entre 30 y 40 cm, y puede llegar a 60.",
+   "que": "El <mark>lagarto ocelado</mark> es grande, verdoso, con manchas redondas azules. Mide <mark>entre 50 y 60 cm</mark>, pudiendo llegar a los <mark>90 cm</mark>.",
+   "porque": "Su tamaño explica el cuidado: el peligro es el <mark>cierre firme de su mandíbula</mark> (luego casi no tiene fuerza para abrirla).",
+   "ojo": "Al ser de sangre fría, el frío lo deja inactivo.",
+   "rec": "Medio metro largo; casi un metro los mayores.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 5",
+   "tq": "Longitud del lagarto ocelado",
+   "ta": "50-60 cm (hasta 90).",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     5
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1090,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "De los arácnidos peligrosos de España, ¿cuál es el más peligroso?",
+   "o": [
+    "La araña reclusa.",
+    "La araña lobo.",
+    "El alacrán."
+   ],
+   "c": 0,
+   "o4": "La escolopendra.",
+   "que": "En España hay tres arácnidos peligrosos: <mark>alacrán</mark>, <mark>araña reclusa</mark> y <mark>araña lobo</mark>. Su veneno es mucho menos potente que el de sus parientes africanos o sudamericanos. <mark>La más peligrosa es la reclusa</mark>.",
+   "porque": "No busca morder a la gente: muerde como <mark>única defensa</mark> cuando se siente atrapada, por ejemplo dentro de un zapato, en la ropa o en la cama.",
+   "ojo": "La escolopendra no es un arácnido sino un <mark>miriápodo</mark> (ciempiés).",
+   "rec": "Reclusa = recluida en el zapato o la cama; ahí muerde.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 5",
+   "tq": "Arácnido más peligroso de España",
+   "ta": "La araña reclusa.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1091,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "¿Con qué inocula su veneno la escolopendra?",
+   "o": [
+    "Con un aguijón al final del cuerpo.",
+    "Con dos patas modificadas junto a la cabeza.",
+    "Con las mandíbulas, como las arañas."
+   ],
+   "c": 1,
+   "o4": "Con pelos urticantes del dorso.",
+   "que": "Las <mark>escolopendras o ciempiés</mark> son <mark>miriápodos</mark> con <mark>dos patas modificadas junto a la cabeza</mark> con las que inoculan el veneno.",
+   "porque": "Su veneno puede producir <mark>necrosis local</mark> e incluso fiebre o problemas gástricos.",
+   "ojo": "Son inquilinos habituales de muchos hogares, sobre todo el ciempiés doméstico.",
+   "rec": "Ciempiés: muerde con sus «patas-pinza» delanteras.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 5",
+   "tq": "Escolopendra: ¿con qué inocula?",
+   "ta": "Dos patas modificadas junto a la cabeza.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1092,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "Una especie exótica invasora se ha asilvestrado. ¿De quién es responsabilidad?",
+   "o": [
+    "De la Consejería de Medio Ambiente.",
+    "Siempre del ayuntamiento.",
+    "De la Guardia Civil."
+   ],
+   "c": 2,
+   "o4": "Del propietario que la soltó.",
+   "que": "Las exóticas asilvestradas se deben atrapar y poner a disposición de las autoridades. En España: en <mark>casco urbano</mark>, competencia <mark>municipal</mark>; fuera, la <mark>Consejería</mark> de Agricultura y Medio Ambiente o el Seprona; y si son <mark>especies invasoras</mark>, responsabilidad de la <mark>Guardia Civil</mark>.",
+   "porque": "Se atrapan porque suponen un <mark>serio peligro para la fauna autóctona</mark>: compiten con ella, la depredan o le transmiten enfermedades.",
+   "ojo": "El ayuntamiento y la Consejería son las respuestas para exóticas no invasoras, según estén o no en casco urbano.",
+   "rec": "Invasora = Guardia Civil.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 6",
+   "tq": "Exótica invasora asilvestrada: ¿quién responde?",
+   "ta": "La Guardia Civil.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1093,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "¿Qué dos categorías distingue el Catálogo Español de Especies Amenazadas?",
+   "o": [
+    "Protegida y en peligro crítico.",
+    "Sensible y de interés especial.",
+    "Vulnerable y en peligro de extinción."
+   ],
+   "c": 2,
+   "o4": "Amenazada y extinta en estado silvestre.",
+   "que": "El Catálogo (desarrollado por el RD 139/2011) distingue dos tipos según su necesidad de protección: <mark>vulnerable</mark> y <mark>en peligro de extinción</mark>.",
+   "porque": "Vulnerable: corre el riesgo de pasar a en peligro de extinción en un futuro inmediato si no se corrigen los factores adversos. En peligro de extinción: su supervivencia es poco probable si esos factores siguen actuando.",
+   "ojo": "«En peligro crítico» es una categoría de otras listas, no de este catálogo.",
+   "rec": "Dos escalones: vulnerable → en peligro.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 6",
+   "tq": "Categorías del Catálogo Español de Especies Amenazadas",
+   "ta": "Vulnerable y en peligro de extinción.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1094,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "Según el convenio CITES, ¿qué debe cumplir un animal para venderse legalmente?",
+   "o": [
+    "Llevar microchip y estar registrado en el país de destino.",
+    "Haber sido capturado con licencia y tener certificado veterinario.",
+    "Haber sido criado en cautividad y tener pasaporte con su origen."
+   ],
+   "c": 2,
+   "o4": "Haber pasado una cuarentena de 40 días.",
+   "que": "<mark>CITES</mark> es la Convención sobre el Comercio Internacional de Especies Amenazadas de Fauna y Flora Silvestres. Para su venta legal, los animales deben haber sido <mark>criados en cautividad</mark> y tener un <mark>pasaporte</mark> que permita trazar su origen y trayectoria.",
+   "porque": "Así se frena el tráfico de animales cazados de forma clandestina en su hábitat y trasladados en malas condiciones. Además, la protección de una especie migratoria sería inútil si en el país al que migra se permitiera exterminarla.",
+   "ojo": "Un animal «capturado con licencia» en la naturaleza es justo lo que el requisito de cría en cautividad quiere evitar.",
+   "rec": "CITES: nacido en cautividad y con pasaporte.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 6",
+   "tq": "CITES: requisitos para vender un animal",
+   "ta": "Criado en cautividad + pasaporte.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1095,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "Hay que intervenir con un animal silvestre urbano de una especie protegida que pone en riesgo a varias personas. ¿Qué criterio manda?",
+   "o": [
+    "Prima la vida humana; si se puede, alejarlo y evitar el sacrificio.",
+    "Si es peligroso, se sacrifica para resolver antes.",
+    "Prima la especie: no se le puede causar ningún daño."
+   ],
+   "c": 0,
+   "o4": "Se espera siempre al técnico de Medio Ambiente.",
+   "que": "Aunque la inclusión de la especie en el listado condicione las soluciones, <mark>debe primar en todo caso la protección de la vida o la seguridad humana</mark>. Siempre que sea posible se <mark>opta por el alejamiento</mark> y se <mark>evita el sacrificio</mark>, aunque sea un animal silvestre urbano.",
+   "porque": "Son dos bienes protegidos a la vez: primero las personas, pero sin daño innecesario al animal si hay alternativa.",
+   "ojo": "Las especies silvestres peligrosas en núcleo urbano se atrapan y se alejan de la población.",
+   "rec": "Personas primero; animal alejado, no sacrificado.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 6",
+   "tq": "Especie protegida que pone en riesgo a personas",
+   "ta": "Prima la vida humana; alejar, evitar sacrificio.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1096,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "En el perro doméstico, ¿en qué porcentaje de los casos la agresividad se debe al estrés?",
+   "o": [
+    "En el 75 %.",
+    "En el 99 %.",
+    "En el 50 %."
+   ],
+   "c": 1,
+   "o4": "En el 90 %.",
+   "que": "La agresividad del perro viene de la <mark>depredación</mark> o del <mark>estrés</mark>. En el doméstico, con la comida asegurada y el instinto depredador silenciado, el <mark>99 %</mark> de los casos se debe al estrés.",
+   "porque": "El estrés le llega por situaciones insólitas, frustración y miedo o pérdida de control, fuentes parecidas a las humanas. En una intervención (ruido, extraños, atrapado) se dan todas.",
+   "ojo": "Por eso en el rescate se trabaja para bajar su estrés: no mirarlo fijo, no ir de frente, usar señales de calma.",
+   "rec": "Perro de casa agresivo: casi siempre (99 %) es estrés.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 7",
+   "tq": "% de agresividad del perro doméstico por estrés",
+   "ta": "99 %.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     7
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1097,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "¿Qué es la horripilación?",
+   "o": [
+    "Quedarse inmóvil para pasar desapercibido.",
+    "Adoptar posturas para parecer más grande o peligroso.",
+    "Emitir señales para calmar al otro."
+   ],
+   "c": 1,
+   "o4": "Huir en zigzag ante una amenaza.",
+   "que": "La <mark>horripilación</mark> es un reflejo que casi todos los animales tienen ante una amenaza: <mark>adoptar posturas o desplegar accesorios corporales para aparentar más tamaño o peligrosidad</mark>. Ejemplos: el cuello de la cobra o el crótalo de la serpiente de cascabel.",
+   "porque": "Es la señal más frecuente que veremos en las intervenciones con animales, porque casi siempre el animal se siente amenazado por nosotros.",
+   "ojo": "En el gato, el cuerpo arqueado con el pelo erizado es horripilación por miedo y precede a un ataque rápido seguido de huida.",
+   "rec": "Horripilación = «pelos de punta» para parecer grande.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 7",
+   "tq": "Horripilación",
+   "ta": "Aparentar más tamaño o peligro ante una amenaza.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     7
+    ]
+   }
+  },
+  {
+   "id": 1098,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "Hay que acercarse a un perro desconocido y estresado. ¿Cómo se hace?",
+   "o": [
+    "En zigzag, mirando hacia un costado y sin inclinarse hacia él.",
+    "De frente y despacio, mirándole a los ojos para calmarlo.",
+    "Inclinado hacia él, con la mano extendida para que huela."
+   ],
+   "c": 0,
+   "o4": "Corriendo hacia él para que no tenga tiempo de reaccionar.",
+   "que": "Hay que <mark>evitar ir de frente, mirarlo fijamente o inclinarse hacia él</mark>. Se le mira indirectamente, <mark>dirigiendo la mirada a un costado</mark>, y se aproxima uno <mark>en zigzag</mark>. Mejor de pie; si hay que agacharse, <mark>flexionando las rodillas</mark>.",
+   "porque": "Las personas miramos a los ojos para leer los labios y la cara, pero para la mayoría de especies la mirada directa es <mark>amenaza y dominación</mark>. Si además el perro se ve más fuerte, puede ladrar o morder.",
+   "ojo": "Inclinarse hacia él también es una postura amenazante. Si hay un compañero canino con el que se lleve bien, puede ayudar a calmarlo.",
+   "rec": "Al perro, ni de frente ni a los ojos: de lado y en zigzag.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 7",
+   "tq": "Aproximación a un perro estresado",
+   "ta": "En zigzag, mirada a un costado, sin inclinarse.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     7,
+     8
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1099,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "¿Cuál NO es una señal de apaciguamiento del perro?",
+   "o": [
+    "Mirar fijamente a los ojos.",
+    "Lamerse el hocico.",
+    "Bostezar."
+   ],
+   "c": 0,
+   "o4": "Girar la cabeza.",
+   "que": "Las <mark>señales de apaciguamiento</mark> buscan transmitir calma y evitar conflictos: <mark>girar la cabeza, lamerse el hocico, colocarse de lado, bostezar</mark>, arquear el cuerpo estirando las patas delanteras, ralentizar los movimientos o quedarse quieto, parpadear repetidamente.",
+   "porque": "Todas rebajan la tensión porque <mark>evitan el enfrentamiento</mark>: apartar la mirada, ponerse de lado. La mirada fija es lo contrario, un signo de amenaza.",
+   "ojo": "Nosotros también podemos emitirlas: el <mark>bostezo</mark> es muy contagioso y efectivo; también ponerse a su lado mirando en la misma dirección.",
+   "rec": "Calma = apartar (la mirada, el cuerpo); amenaza = encarar.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 8",
+   "tq": "No es señal de apaciguamiento del perro",
+   "ta": "Mirar fijamente.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     8
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1100,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "¿Por qué el gato no utiliza señales de calma como el perro?",
+   "o": [
+    "Porque sus señales son solo sonoras.",
+    "Porque las pierde al domesticarse.",
+    "Porque es un depredador solitario, sin habilidades sociales."
+   ],
+   "c": 2,
+   "o4": "Porque solo las usa con otros gatos.",
+   "que": "La diferencia fundamental es que el gato es un <mark>depredador solitario</mark>: <mark>no dispone de habilidades sociales</mark> y <mark>no utiliza signos de calma</mark>.",
+   "porque": "Las señales de calma nacen en los <mark>depredadores sociales</mark> (lobo, perro), que necesitan al grupo para sobrevivir y resolver conflictos sin pelear. Quien vive solo no las necesita.",
+   "ojo": "Lo que sí comparte con el perro: identifica la mirada directa como amenaza.",
+   "rec": "Gato solitario: no negocia, avisa y ataca.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 8",
+   "tq": "¿Por qué el gato no usa señales de calma?",
+   "ta": "Depredador solitario, sin habilidades sociales.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     8
+    ]
+   }
+  },
+  {
+   "id": 1101,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "¿Cómo hay que acercarse a un caballo?",
+   "o": [
+    "Por detrás, para que no se asuste al vernos.",
+    "De frente, mirándole a los ojos.",
+    "Por delante, en diagonal a un costado (normalmente el izquierdo)."
+   ],
+   "c": 2,
+   "o4": "Por el lado derecho, desde la grupa.",
+   "que": "Al caballo nos aproximamos <mark>por la parte delantera, en diagonal a uno de sus costados</mark> (normalmente <mark>el izquierdo</mark>), sin ruidos ni movimientos bruscos. Sin tocarle, se extiende la mano despacio esperando a que busque el contacto.",
+   "porque": "Es un animal <mark>presa</mark>: su visión es periférica y sus agresores vienen por la espalda a la carrera, así que su defensa es correr y <mark>cocear</mark> para proteger su parte trasera. Acercarse por detrás es entrar en su zona de coces.",
+   "ojo": "Pesa tres veces más que nosotros: nunca se consigue su colaboración por la fuerza.",
+   "rec": "Al caballo, de frente en diagonal; por detrás, coz.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 8",
+   "tq": "Aproximación a un caballo",
+   "ta": "Por delante, en diagonal a un costado (izquierdo).",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     8,
+     9
+    ]
+   }
+  },
+  {
+   "id": 1102,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "Dos caballos se acercan y uno mueve la cabeza de lado a lado. ¿Qué indica?",
+   "o": [
+    "Curiosidad.",
+    "Dolor o enfermedad.",
+    "Amenaza o desconfianza."
+   ],
+   "c": 2,
+   "o4": "Sumisión.",
+   "que": "Cuando se aproximan, los caballos mueven la cabeza: <mark>de arriba abajo = curiosidad</mark>; <mark>de lado a lado = amenaza o desconfianza</mark>.",
+   "porque": "Son señales visuales de un animal social que no tiene la musculatura facial de perros o primates: comunica con la cabeza, las orejas, la cola y la postura.",
+   "ojo": "El dolor o la enfermedad se ven en el cuerpo: cargar el peso en un lado o en otro.",
+   "rec": "Cabeza «sí» (arriba-abajo) = curiosidad; cabeza «no» (lado a lado) = amenaza.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 8",
+   "tq": "Caballo que mueve la cabeza de lado a lado",
+   "ta": "Amenaza o desconfianza.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     8
+    ]
+   }
+  },
+  {
+   "id": 1103,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "¿Qué es piafar en un caballo?",
+   "o": [
+    "Rascar el suelo con un casco.",
+    "Cocear hacia atrás con las dos patas.",
+    "Elevar una o dos patas y dejarlas caer de golpe seco."
+   ],
+   "c": 2,
+   "o4": "Relinchar con la cabeza alta.",
+   "que": "<mark>Piafar</mark> es <mark>elevar una o dos patas y dejarlas caer de golpe seco</mark>. Suele significar <mark>frustración, enfado o estrés</mark>.",
+   "porque": "Con los cascos el caballo también comunica: <mark>patear</mark> es intranquilidad y <mark>rascar el suelo</mark> marca territorio, por extensión dominación o amenaza.",
+   "ojo": "No confundir piafar (golpe seco) con rascar (arrastrar el casco por el suelo).",
+   "rec": "Piafar = «pisotón» de enfado.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 9",
+   "tq": "Piafar",
+   "ta": "Levantar una o dos patas y dejarlas caer de golpe.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1104,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "¿Qué aves pueden arrojar excrementos contra sus depredadores?",
+   "o": [
+    "Algunas anátidas y aves esteparias.",
+    "Las rapaces y los córvidos.",
+    "Las garzas y las cigüeñas."
+   ],
+   "c": 0,
+   "o4": "Las palomas y las gaviotas.",
+   "que": "Algunas especies de <mark>anátidas</mark> (patos, ánsares) o <mark>aves esteparias</mark> arrojan excrementos contra sus depredadores, así que hay que estar prevenidos <mark>si nos dan la espalda</mark>.",
+   "porque": "Es una defensa para alejar al atacante cuando no pueden huir volando; en un rescate, nosotros somos ese «depredador».",
+   "ojo": "Un ave acorralada que no puede volar despliega las alas, ahueca las plumas, abre ojos y boca, sisea o chasquea el pico y puede golpear con el ala.",
+   "rec": "Ave que te da la espalda: cuidado con lo que viene.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 9",
+   "tq": "Aves que arrojan excrementos",
+   "ta": "Anátidas y aves esteparias.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1105,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "¿En qué época están más débiles y tienden a caer los corzos?",
+   "o": [
+    "En primavera y a principios de verano.",
+    "En pleno verano.",
+    "En otoño y a principios de invierno."
+   ],
+   "c": 2,
+   "o4": "A finales de invierno.",
+   "que": "Los cérvidos tienen épocas en las que tienden a caer y están más débiles: <mark>ciervos y gamos en primavera y principios de verano</mark>; <mark>corzos en otoño y principios de invierno</mark>.",
+   "porque": "Conocer esas épocas ayuda a prever rescates en lodo o canales y a contar con un animal con menos fuerzas para colaborar.",
+   "ojo": "La trampa está en las fechas de ciervos y gamos: son justo las contrarias.",
+   "rec": "Corzo, otoño: «C» y «O» de COrzo-Otoño.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 11",
+   "tq": "Época de debilidad de los corzos",
+   "ta": "Otoño y principios de invierno.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     11
+    ]
+   }
+  },
+  {
+   "id": 1106,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "Mordedura de víbora: ¿cuándo alcanza su máximo la inflamación?",
+   "o": [
+    "A los 7 días.",
+    "A las 48 horas.",
+    "A las 6 horas."
+   ],
+   "c": 1,
+   "o4": "A las 24 horas.",
+   "que": "Una mordedura de víbora deja <mark>una o dos marcas puntiformes</mark>. El dolor se irradia a todo el miembro con inflamación y enrojecimiento progresivos, y la <mark>inflamación alcanza su máximo a las 48 horas</mark>.",
+   "porque": "Por eso el traslado no se retrasa aunque al principio parezca poco: la inflamación sigue creciendo dos días.",
+   "ojo": "En general el veneno de estas víboras no supone un grave peligro, pero hay que vigilar un shock por reacción alérgica.",
+   "rec": "Víbora: dos colmillos, dos días (48 h).",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 12",
+   "tq": "Máximo de inflamación tras mordedura de víbora",
+   "ta": "A las 48 horas.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     12
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1107,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "Trasladáis a una persona mordida por una víbora en el brazo. ¿Qué es correcto?",
+   "o": [
+    "Brazo por debajo del corazón y tumbada sobre el costado izquierdo.",
+    "Un pequeño corte en la herida y succionar.",
+    "Hielo sobre la herida para frenar el veneno."
+   ],
+   "c": 0,
+   "o4": "Brazo elevado por encima del corazón.",
+   "que": "Durante el traslado: evitar que se mueva o haga esfuerzos, <mark>inmovilizar</mark> y situar la parte afectada <mark>por debajo del corazón</mark>, y <mark>tumbarla sobre el costado izquierdo</mark>. <mark>No se chupa, no se corta y no se aplica hielo</mark>.",
+   "porque": "Inmovilizar y dejar el miembro bajo reduce la circulación de la zona y frena la llegada del veneno al resto del cuerpo; el costado izquierdo evita que aspire un posible vómito. Cortar o chupar añade daño e infección sin sacar veneno.",
+   "ojo": "Si pierde el conocimiento y el pulso se hace imperceptible, se inicia la RCP.",
+   "rec": "Víbora: quieto, bajo y de lado; ni corte, ni boca, ni hielo.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 12",
+   "tq": "Traslado tras mordedura de víbora",
+   "ta": "Miembro bajo el corazón, costado izquierdo; sin hielo ni cortes.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     12
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1108,
+   "t": "Apícola",
+   "d": "normal",
+   "q": "Una culebra se ha metido debajo de un fregadero y no sale. ¿Cómo se la invita a salir?",
+   "o": [
+    "Con una bolsa de hielo acercada con un palo.",
+    "Con una fuente de calor junto al hueco.",
+    "Con humo, como a las abejas."
+   ],
+   "c": 0,
+   "o4": "Golpeando el mueble para asustarla.",
+   "que": "Si la serpiente está bajo fregaderos u otras estructuras fijas hay que <mark>invitarla a salir</mark>: una <mark>bolsa con hielo colocada con un palo</mark> cerca de donde está la hará salir. Fuera, se conduce con el gancho a una caja o a la ensacadora.",
+   "porque": "Es un animal de <mark>sangre fría</mark> que suele entrar en las casas <mark>buscando refugio del frío o del excesivo calor</mark>. Si su refugio se enfría, deja de servirle y lo abandona.",
+   "ojo": "Antes se reduce su espacio a un par de metros cuadrados y se retiran los muebles con cuidado para trabajar seguro.",
+   "rec": "Sangre fría: si le enfrías el escondite, se muda.",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 13",
+   "tq": "Serpiente bajo el fregadero: ¿cómo sale?",
+   "ta": "Bolsa de hielo acercada con un palo.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+    "p": [
+     13
+    ]
+   },
+   "int": 1
+  }
+ ],
+ "glosario": [
+  {
+   "t": "Horripilación",
+   "a": [
+    "horripilación"
+   ],
+   "d": "Reflejo ante una amenaza: el animal adopta posturas o despliega partes del cuerpo para parecer más grande o peligroso (cuello de la cobra, pelo erizado del gato).",
+   "tema": "Apícola",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 7",
+   "solo": 1
+  },
+  {
+   "t": "Señales de apaciguamiento",
+   "a": [
+    "señales de calma",
+    "señal de apaciguamiento"
+   ],
+   "d": "Gestos del perro para transmitir calma y evitar conflictos: girar la cabeza, lamerse el hocico, ponerse de lado, bostezar, parpadear.",
+   "tema": "Apícola",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 8",
+   "solo": 1
+  },
+  {
+   "t": "Piafar",
+   "a": [
+    "piafa"
+   ],
+   "d": "En el caballo, elevar una o dos patas y dejarlas caer de golpe seco; suele indicar frustración, enfado o estrés.",
+   "tema": "Apícola",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 9",
+   "solo": 1
+  },
+  {
+   "t": "CITES",
+   "a": [
+    "convenio CITES"
+   ],
+   "d": "Convención sobre el Comercio Internacional de Especies Amenazadas de Fauna y Flora Silvestres: exige cría en cautividad y pasaporte para vender animales.",
+   "tema": "Apícola",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Araña reclusa",
+   "a": [
+    "reclusa"
+   ],
+   "d": "El arácnido más peligroso de España; muerde solo como defensa cuando se siente atrapada (zapato, ropa, cama).",
+   "tema": "Apícola",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 5",
+   "solo": 1
+  },
+  {
+   "t": "Tensión de paso",
+   "a": [
+    "tensiones de paso"
+   ],
+   "d": "Diferencia de potencial entre los pies (1 m de separación) de quien camina cerca de un punto donde la corriente entra en el terreno, como un cable caído.",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 19",
+   "solo": 1
+  },
+  {
+   "t": "Vaso de expansión",
+   "a": [
+    "depósito de expansión",
+    "vasos de expansión"
+   ],
+   "d": "Depósito con una membrana elástica que separa el agua de un colchón de aire o nitrógeno; absorbe la dilatación del agua al calentarse.",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 11",
+   "solo": 1
+  },
+  {
+   "t": "Cuerda dinámica",
+   "a": [
+    "cuerdas dinámicas"
+   ],
+   "d": "Cuerda de gran alargamiento (EN 892), propia de la escalada: absorbe mucha energía, pero el que cae baja varios metros antes de detenerse.",
+   "tema": "Trabajos en altura",
+   "f": "Manual ANETVA, cap. II, pág. 9",
+   "solo": 1
+  },
+  {
+   "t": "Reconectador",
+   "a": [
+    "reconectadores",
+    "reenganche",
+    "reenganches"
+   ],
+   "d": "Interruptor automático telemandado de las líneas de distribución: corta ante una falla y reconecta solo (en red aérea, 3 reenganches en menos de 3 minutos).",
+   "tema": "Instalaciones eléctricas",
+   "f": "Infraestructuras eléctricas (Tema 19), pág. 16",
+   "solo": 1
+  }
+ ]
+}
