@@ -2770,6 +2770,949 @@
      14
     ]
    }
+  },
+  {
+   "id": 1179,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "¿Con qué otro nombre se conoce la BUL (Bomba Urbana Ligera)?",
+   "o": [
+    "Bomba de Pasto.",
+    "Coche de Primera Salida.",
+    "Coche Bomba."
+   ],
+   "c": 1,
+   "o4": "Bomba Nodriza.",
+   "que": "La <mark>BUL</mark> (Bomba Urbana Ligera) también se denomina <mark>Coche de Primera Salida</mark>.",
+   "porque": "Es el vehículo ligero y rápido que sale el primero a casi cualquier servicio urbano: lleva bomba, 1.500-1.700 l de agua y cabrestante para empezar a trabajar mientras llegan los pesados.",
+   "ojo": "«Coche Bomba» es el COBO y «Bomba de Pasto», la BRP (Bomba Rural Pesada); «Bomba Nodriza» es otro nombre de los tanques.",
+   "rec": "BUL = Ligera = la primera que Llega.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 1",
+   "tq": "Otro nombre de la BUL",
+   "ta": "Coche de Primera Salida.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     1
+    ]
+   }
+  },
+  {
+   "id": 1180,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "En una BUP, ¿qué significa la designación de bomba «FPH 40/500»?",
+   "o": [
+    "A 500 kPa, en alta presión, da 40 l/min.",
+    "A 40 bar, en presión normal, da 500 l/min.",
+    "A 40 bar, en alta presión, da 500 l/min."
+   ],
+   "c": 2,
+   "o4": "Aspira a 40 m y da 500 l/min.",
+   "que": "En la designación de la bomba, <mark>FPN</mark> es la parte de <mark>presión normal</mark> (baja presión) y <mark>FPH</mark> la de <mark>alta presión</mark>; el primer número son los <mark>bar</mark> y el segundo los <mark>litros por minuto</mark> que da a esa presión.",
+   "porque": "Así se comparan bombas de un vistazo: la FPN 10/3500 de la BUP mueve mucho caudal a poca presión (para lanzas y tendidos grandes) y la FPH 40/500 da poco caudal a mucha presión (para el carrete de pronto socorro y agua muy pulverizada).",
+   "ojo": "La H es de «high» (alta) y la N de «normal»: no confundirlas.",
+   "rec": "FP<b>N</b> = Normal (10 bar); FP<b>H</b> = High, alta (40 bar). Primero bar, luego litros.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 1",
+   "tq": "FPH 40/500",
+   "ta": "Alta presión: 40 bar → 500 l/min.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "id": 1181,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "¿Qué es una bomba centrífuga de «presión combinada», como la de la BUP?",
+   "o": [
+    "La que da baja y alta presión al mismo tiempo.",
+    "La que cambia de baja a alta presión con un selector.",
+    "La que mezcla agua y espumógeno en el cuerpo de bomba."
+   ],
+   "c": 0,
+   "o4": "La que funciona con motor propio o con toma de fuerza.",
+   "que": "El manual define la bomba de presión combinada como la que da <mark>baja y alta presión al mismo tiempo</mark>.",
+   "porque": "Tiene una etapa de baja presión y otra de alta en serie: el agua que sale de la primera alimenta la segunda. Por eso se pueden usar a la vez un tendido de 45-70 mm en baja y el carrete de alta presión.",
+   "ojo": "La BUL lleva solo bomba de presión normal (baja presión, FPN 10/2000); la BUP y el COBO, combinada.",
+   "rec": "Combinada = las dos presiones a la vez.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 2",
+   "tq": "Bomba de presión combinada",
+   "ta": "Baja y alta presión a la vez.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     2
+    ]
+   }
+  },
+  {
+   "id": 1182,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "Con el premezclador de la BUL al 3 %, ¿cuánta agua lleva el espumante que sale?",
+   "o": [
+    "El 99 %.",
+    "El 70 %.",
+    "El 97 %."
+   ],
+   "c": 2,
+   "o4": "El 3 %.",
+   "que": "El premezclador manual de la BUL trabaja al <mark>1 % o al 3 %</mark> de espumógeno, es decir, con un <mark>99 % o un 97 % de agua</mark> para obtener el espumante.",
+   "porque": "El espumógeno es el concentrado; mezclado con agua da el espumante, y este, al airearse en la lanza, la espuma. Dosificar al 3 % significa que de cada 100 litros de mezcla 3 son de espumógeno y el resto agua.",
+   "ojo": "El 99 % de agua corresponde a la dosificación del 1 %.",
+   "rec": "Espumógeno + agua = 100: al 3 %, 97 de agua.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 1",
+   "tq": "Agua del espumante al 3 %",
+   "ta": "97 %.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     1
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1183,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "Según el manual, ¿qué dosificación máxima de espumógeno se aconseja en la BUL?",
+   "o": [
+    "El 3 %, aunque algunos vehículos lleguen al 6 %.",
+    "El 6 %, aunque algunos vehículos lleguen al 10 %.",
+    "El 1 %, aunque algunos vehículos lleguen al 3 %."
+   ],
+   "c": 0,
+   "o4": "El 0,6 %, aunque algunos lleguen al 1 %.",
+   "que": "El manual aconseja una <mark>dosificación máxima del 3 %</mark>, aunque algunos vehículos <mark>puedan llegar al 6 %</mark>.",
+   "porque": "Los espumógenos más usados (AFFF-AR, multiexpansión) están pensados para dosificarse al 1-3 %; pasar de ahí gasta concentrado sin mejorar la espuma y vacía antes el bidón.",
+   "ojo": "El 3 % es también la única dosificación de los premezcladores mecánicos de la BUP y del COBO.",
+   "rec": "Aconsejable 3, máximo 6: el doble.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 1",
+   "tq": "Dosificación máxima aconsejable",
+   "ta": "3 % (algunos hasta 6 %).",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     1
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1184,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "¿Qué dosificación NO ofrece el premezclador electrónico de espumante de las BUL y BUP más modernas?",
+   "o": [
+    "Al 0,5 %.",
+    "Al 0,2 %.",
+    "Al 0,6 %."
+   ],
+   "c": 0,
+   "o4": "Al 2 %.",
+   "que": "El premezclador <mark>electrónico</mark> permite usar el espumógeno al <mark>0,2 %, 0,6 %, 1 %, 2 % o 3 %</mark>. El 0,5 % no está entre ellas.",
+   "porque": "Las dosificaciones tan bajas (0,2-0,6 %) son para espumógenos de clase A o humectantes, que en muy poca cantidad hacen que el agua moje y penetre mejor en sólidos; el 1-3 % es para espumas de hidrocarburos.",
+   "ojo": "El premezclador manual de la BUL antigua solo da 1 % o 3 %, y el mecánico de la BUP, solo 3 %.",
+   "rec": "Electrónico: 0,2 · 0,6 · 1 · 2 · 3. Ninguno acaba en 5.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 1",
+   "tq": "Dosificaciones del premezclador electrónico",
+   "ta": "0,2 · 0,6 · 1 · 2 · 3 %.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     1,
+     3
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1185,
+   "t": "Vehículos",
+   "d": "difícil",
+   "q": "El cabrestante de una BUL tiene casi todo el cable enrollado en el tambor y hay que arrastrar un vehículo. ¿Cómo será su tracción?",
+   "o": [
+    "La misma: la tracción no depende del cable enrollado.",
+    "Mayor que la nominal: con poco cable fuera, el tiro es más directo.",
+    "Menor que la máxima: esta se da en la primera capa."
+   ],
+   "c": 2,
+   "o4": "Mayor, porque el cable va más tenso.",
+   "que": "El manual da siempre la tracción máxima del cabrestante «<mark>en su primera capa o capa más interna</mark>» (unos 5.400 kg en la BUL).",
+   "porque": "El motor da siempre el mismo par. Fuerza = par ÷ radio: con el tambor lleno, el cable tira desde capas exteriores de <mark>mayor radio</mark>, así que la fuerza baja (y la velocidad sube). En la primera capa el radio es mínimo y la tracción, máxima.",
+   "ojo": "La intuición de «menos cable fuera, más fuerza» falla: lo que cuenta es en qué capa está trabajando el cable, no cuánto queda fuera. Para tiros pesados conviene desenrollar más cable.",
+   "rec": "Capa interna = palanca corta = más fuerza.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 1",
+   "tq": "¿Dónde da su máxima tracción el cabrestante?",
+   "ta": "En la primera capa (la más interna).",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     1
+    ]
+   },
+   "int": 1,
+   "apl": 1
+  },
+  {
+   "id": 1186,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "¿Qué particularidad tiene el cabrestante eléctrico de las BUP en propiedad (BO 1235-1241)?",
+   "o": [
+    "Solo funciona con el motor del vehículo parado.",
+    "Hay que desmontarlo para circular.",
+    "Es hidráulico y va en la parte trasera."
+   ],
+   "c": 1,
+   "o4": "Lleva cable metálico de 50 m.",
+   "que": "En esas BUP el cabrestante eléctrico (unos <mark>6.800 kg</mark> de tracción, cable sintético de 25 m) es <mark>imprescindible desmontarlo para la circulación</mark>.",
+   "porque": "Es un cabrestante portátil que se monta en un soporte solo para trabajar; circular con él puesto aumenta el voladizo del vehículo y deja un equipo pesado expuesto a golpes y a desprenderse.",
+   "ojo": "El de las BUP de renting es fijo, de unos 5.400 kg y con cable metálico de 38 m.",
+   "rec": "BUP propia: cabrestante fuerte (6.800 kg) pero de quita y pon.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 3",
+   "tq": "Cabrestante de las BUP en propiedad",
+   "ta": "Se desmonta para circular.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     3
+    ]
+   }
+  },
+  {
+   "id": 1187,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "¿Qué vehículo de primera intervención del SEI tiene el eje trasero direccional?",
+   "o": [
+    "La BUP (Bomba Urbana Pesada).",
+    "El COBO (Coche Bomba).",
+    "La BUL (Bomba Urbana Ligera)."
+   ],
+   "c": 1,
+   "o4": "El tanque mediano.",
+   "que": "El manual señala en el <mark>COBO (Coche Bomba)</mark>, con tracción 4x2, un <mark>eje trasero direccional</mark>.",
+   "porque": "Si las ruedas traseras también giran, el vehículo describe curvas más cerradas: un camión de más de 13 t puede así maniobrar por calles estrechas del centro.",
+   "ojo": "BUL y BUP son 4x2 sin esa particularidad en el manual.",
+   "rec": "COBO: el que «cobra» las esquinas con las ruedas de atrás.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 2",
+   "tq": "Vehículo con eje trasero direccional",
+   "ta": "COBO (Coche Bomba).",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     2
+    ]
+   }
+  },
+  {
+   "id": 1188,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "En las autoescalas, ¿qué es la «altura de rescate»?",
+   "o": [
+    "La altura máxima a la que llega el chorro de la lanza.",
+    "La longitud total con cesta y alcance del operario.",
+    "La longitud de escalera hasta el suelo de la cesta."
+   ],
+   "c": 2,
+   "o4": "La altura de la torreta sobre el suelo.",
+   "que": "El manual define la <mark>altura de rescate</mark> como la <mark>longitud de escalera (tramo de peldaños) hasta el suelo de la cesta</mark>. En la Metz de 27 m son 25,4 m.",
+   "porque": "Es lo que importa para sacar a alguien: la víctima tiene que poder pasar a la cesta, así que cuenta hasta el suelo de la cesta, no hasta donde llega la mano del bombero.",
+   "ojo": "La longitud con cesta y alcance del operario es la altura de trabajo (27,4 m en la Metz de 27 m): siempre algo mayor que la de rescate.",
+   "rec": "Rescate = hasta donde se sube la víctima (el suelo de la cesta).",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 4",
+   "tq": "Altura de rescate",
+   "ta": "Escalera hasta el suelo de la cesta.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1189,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "En la figura, ¿qué cota corresponde a la «altura de trabajo» de la autoescala?",
+   "o": [
+    "La 2, hasta la mano levantada del operario.",
+    "La 1, hasta el suelo de la cesta.",
+    "La 3, hasta la barandilla de la cesta."
+   ],
+   "c": 0,
+   "o4": "Ninguna: se mide desde el suelo de la calle.",
+   "que": "La <mark>altura de trabajo</mark> es la <mark>longitud total con cesta y alcance del operario</mark>; la cota hasta el suelo de la cesta es la altura de rescate.",
+   "porque": "Indica hasta dónde puede actuar un bombero desde la cesta (abrir una ventana, colocar una lanza), algo más arriba que el suelo de la cesta: en la Metz de 27 m, 27,4 m frente a 25,4 m.",
+   "ojo": "La barandilla no es la referencia de ninguna de las dos alturas del manual.",
+   "rec": "Trabajo = hasta donde llega la mano del que trabaja.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 4",
+   "tq": "Altura de trabajo",
+   "ta": "Total con cesta y alcance del operario.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     4
+    ]
+   },
+   "dib": 1,
+   "img": "<svg viewBox=\"0 0 230 200\" role=\"img\" aria-label=\"Autoescala con la cesta arriba y un operario con el brazo levantado; tres cotas medidas desde la base de la escalera: 1 hasta el suelo de la cesta, 2 hasta la mano del operario y 3 hasta la barandilla de la cesta\"><line x1=\"5\" y1=\"186\" x2=\"225\" y2=\"186\" stroke=\"currentColor\" stroke-width=\"2\"/><rect x=\"20\" y=\"160\" width=\"95\" height=\"20\" rx=\"3\" fill=\"#c0392b\" stroke=\"currentColor\"/><circle cx=\"40\" cy=\"182\" r=\"7\" fill=\"#333\"/><circle cx=\"95\" cy=\"182\" r=\"7\" fill=\"#333\"/><rect x=\"70\" y=\"152\" width=\"22\" height=\"8\" fill=\"#777\"/><line x1=\"76\" y1=\"152\" x2=\"76\" y2=\"62\" stroke=\"#999\" stroke-width=\"3\"/><line x1=\"86\" y1=\"152\" x2=\"86\" y2=\"62\" stroke=\"#999\" stroke-width=\"3\"/><line x1=\"76\" y1=\"142\" x2=\"86\" y2=\"142\" stroke=\"#999\" stroke-width=\"2\"/><line x1=\"76\" y1=\"130\" x2=\"86\" y2=\"130\" stroke=\"#999\" stroke-width=\"2\"/><line x1=\"76\" y1=\"118\" x2=\"86\" y2=\"118\" stroke=\"#999\" stroke-width=\"2\"/><line x1=\"76\" y1=\"106\" x2=\"86\" y2=\"106\" stroke=\"#999\" stroke-width=\"2\"/><line x1=\"76\" y1=\"94\" x2=\"86\" y2=\"94\" stroke=\"#999\" stroke-width=\"2\"/><line x1=\"76\" y1=\"82\" x2=\"86\" y2=\"82\" stroke=\"#999\" stroke-width=\"2\"/><line x1=\"76\" y1=\"70\" x2=\"86\" y2=\"70\" stroke=\"#999\" stroke-width=\"2\"/><rect x=\"62\" y=\"44\" width=\"40\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"62\" y1=\"62\" x2=\"102\" y2=\"62\" stroke=\"currentColor\" stroke-width=\"4\"/><circle cx=\"88\" cy=\"29\" r=\"5\" fill=\"#e0b080\" stroke=\"currentColor\"/><line x1=\"88\" y1=\"34\" x2=\"88\" y2=\"61\" stroke=\"currentColor\" stroke-width=\"3\"/><line x1=\"88\" y1=\"38\" x2=\"96\" y2=\"12\" stroke=\"currentColor\" stroke-width=\"3\"/><line x1=\"70\" y1=\"152\" x2=\"200\" y2=\"152\" stroke=\"currentColor\" stroke-dasharray=\"3 3\"/><line x1=\"140\" y1=\"152\" x2=\"140\" y2=\"62\" stroke=\"#1f6fb2\" stroke-width=\"2\"/><line x1=\"102\" y1=\"62\" x2=\"146\" y2=\"62\" stroke=\"#1f6fb2\" stroke-dasharray=\"2 2\"/><text x=\"146\" y=\"110\" font-size=\"16\" font-family=\"sans-serif\" fill=\"currentColor\">1</text><line x1=\"168\" y1=\"152\" x2=\"168\" y2=\"12\" stroke=\"#1f6fb2\" stroke-width=\"2\"/><line x1=\"96\" y1=\"12\" x2=\"174\" y2=\"12\" stroke=\"#1f6fb2\" stroke-dasharray=\"2 2\"/><text x=\"174\" y=\"90\" font-size=\"16\" font-family=\"sans-serif\" fill=\"currentColor\">2</text><line x1=\"196\" y1=\"152\" x2=\"196\" y2=\"44\" stroke=\"#1f6fb2\" stroke-width=\"2\"/><line x1=\"102\" y1=\"44\" x2=\"202\" y2=\"44\" stroke=\"#1f6fb2\" stroke-dasharray=\"2 2\"/><text x=\"202\" y=\"100\" font-size=\"16\" font-family=\"sans-serif\" fill=\"currentColor\">3</text></svg>"
+  },
+  {
+   "id": 1190,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "¿Para qué sirve la función «pozo» de las autoescalas?",
+   "o": [
+    "Mantiene el mismo volado aunque cambie la inclinación.",
+    "Permite trabajar por debajo de la rasante del terreno.",
+    "Mantiene la cesta nivelada sobre terreno inclinado."
+   ],
+   "c": 0,
+   "o4": "Achica agua desde un pozo con la columna seca.",
+   "que": "La función «pozo» sirve para <mark>mantener la misma proyección horizontal (volado)</mark>, <mark>independientemente de la variación del ángulo</mark> de inclinación del paquete de escalas.",
+   "porque": "Al levantar o bajar una escalera de longitud fija, la cesta se acerca o se aleja de la fachada. Con esta función la escalera se extiende o recoge sola mientras cambia el ángulo, y la cesta sube o baja en vertical, pegada a la fachada.",
+   "ojo": "El nombre engaña: no es trabajar bajo el suelo (eso es el campo de trabajo negativo, p. ej. -22º en la Metz de 27 m) ni nivelar la torreta.",
+   "rec": "Pozo = la cesta sube y baja recta, como un cubo en un pozo.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 4",
+   "tq": "Función «pozo»",
+   "ta": "Mantiene el volado al variar el ángulo.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     4,
+     5
+    ]
+   }
+  },
+  {
+   "id": 1191,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "¿Cuál es la carga máxima en la cesta de la autoescala Metz de 27 m?",
+   "o": [
+    "600 kg.",
+    "450 kg.",
+    "290 kg."
+   ],
+   "c": 1,
+   "o4": "250 kg.",
+   "que": "La cesta de la Metz de 27 m admite <mark>450 kg</mark>, equivalente aproximadamente a <mark>4 personas con equipación</mark>.",
+   "porque": "El límite de la cesta garantiza la estabilidad del vehículo y la resistencia del paquete de escalas con la escala extendida: el momento de vuelco crece con el peso y con el alcance.",
+   "ojo": "600 kg es la carga como «grúa ligera» sin cesta, y 290 kg la cesta de las Magirus de 32 y 55 m.",
+   "rec": "Metz 27: 4 personas = 450 kg.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 4",
+   "tq": "Carga en cesta de la Metz de 27 m",
+   "ta": "450 kg (≈4 personas).",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     4
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1192,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "¿Qué campo de trabajo tiene la autoescala Metz de 27 m?",
+   "o": [
+    "Entre -15º y +75º.",
+    "Entre -22º y +75º.",
+    "Entre -10º y +82º."
+   ],
+   "c": 1,
+   "o4": "Entre 0º y +75º.",
+   "que": "El campo de trabajo de la Metz de 27 m va <mark>de -22º a +75º</mark>.",
+   "porque": "El ángulo negativo permite bajar la escalera por debajo del plano del vehículo (un talud, un paso inferior, un sótano abierto); el tope de +75º evita que el conjunto quede casi vertical y pierda estabilidad.",
+   "ojo": "-15º/+75º es la Riffaud y la Metz de 32 m; la de 55 m llega solo a -10º.",
+   "rec": "La pequeña (27 m) es la que más baja: -22º.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 4",
+   "tq": "Campo de trabajo Metz 27 m",
+   "ta": "-22º a +75º.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     4
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1193,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "En la función «carga pesada» de las autoescalas, ¿dónde se ancla la carga?",
+   "o": [
+    "En el primer tramo.",
+    "En el último tramo.",
+    "En el suelo de la cesta."
+   ],
+   "c": 0,
+   "o4": "En la torreta giratoria.",
+   "que": "Con la función «<mark>carga pesada</mark>» la carga se ancla en el <mark>primer tramo</mark> (de 2.000 a 4.000 kg según la inclinación); como «<mark>grúa ligera</mark>», en el <mark>último tramo</mark> (600 kg sin cesta en la Metz de 27 m).",
+   "porque": "Cuanto más cerca de la base cuelga la carga, menor es el brazo de palanca y el momento de vuelco, y por eso el primer tramo aguanta varias toneladas y el último solo unos cientos de kilos.",
+   "ojo": "La capacidad en el primer tramo depende de la inclinación del paquete: con la escala más tumbada, la palanca crece.",
+   "rec": "Pesada abajo (primer tramo); ligera arriba (último).",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 4",
+   "tq": "Anclaje en «carga pesada»",
+   "ta": "Primer tramo.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     4,
+     6
+    ]
+   }
+  },
+  {
+   "id": 1194,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "La escala Magirus de 32 m articulada (EA32) va a trabajar con un viento de 13 m/s. Según el manual:",
+   "o": [
+    "Se puede usar, pero con vientos (cables tensores).",
+    "No se puede usar: el límite es 12 m/s.",
+    "Se puede usar sin ninguna restricción."
+   ],
+   "c": 0,
+   "o4": "Solo restringiendo el despliegue del paquete.",
+   "que": "En la Magirus de 32 m: <mark>sin restricciones hasta 12 m/s</mark>; <mark>de 12 a 14 m/s, con vientos</mark>; a partir de 14 m/s, vientos y además restringir parcialmente el despliegue.",
+   "porque": "Los vientos son cables tensores que anclan la escala por los lados y absorben el empuje lateral del aire sobre el paquete y la cesta, que es grande a 30 m de altura.",
+   "ojo": "No hay que confundirla con la Riffaud, que no se debe usar con viento superior a 12,5 m/s.",
+   "rec": "Magirus 32: 12 libre · 12-14 cables · +14 cables y menos escalera.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 6",
+   "tq": "Magirus 32 m con 13 m/s",
+   "ta": "Con vientos (cables tensores).",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     6
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1195,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "¿A partir de qué velocidad del viento no está permitido usar la escala Metz de 32 m?",
+   "o": [
+    "22,22 m/s.",
+    "16,67 m/s.",
+    "12,5 m/s."
+   ],
+   "c": 0,
+   "o4": "14 m/s.",
+   "que": "En la Metz de 32 m: hasta <mark>12,5 m/s</mark> con apoyo máximo e inclinación ≤ 7º; de 12,5 a <mark>16,67 m/s</mark>, además, con cables tensores; de 16,67 a 22,22 m/s, además, con 25 m de extensión máxima; <mark>a partir de 22,22 m/s no está permitido</mark>.",
+   "porque": "La fuerza del viento crece con el cuadrado de la velocidad; por eso cada tramo añade una medida (tensores, menos extensión) hasta que el riesgo de vuelco obliga a parar.",
+   "ojo": "12,5 y 16,67 m/s son límites reales de los tramos anteriores, en los que la escala aún se puede usar con condiciones.",
+   "rec": "En km/h: 45 · 60 · 80. A 80 km/h, se acabó.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 8",
+   "tq": "Viento máximo Metz 32 m",
+   "ta": "22,22 m/s (80 km/h).",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     8
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1196,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "¿Qué carga admite el ascensor de salvamento de la escala Magirus de 55 m?",
+   "o": [
+    "180 kg.",
+    "400 kg.",
+    "290 kg."
+   ],
+   "c": 0,
+   "o4": "500 kg.",
+   "que": "El ascensor de salvamento de la escala de 55 m tiene una <mark>capacidad de carga de 180 kg</mark>; puede trabajar a la vez 1 persona en la cesta y 1 en el ascensor.",
+   "porque": "En una escala tan larga, subir y bajar con la cesta es lento: el ascensor corre por el paquete de escalas y permite evacuar o llevar material sin mover todo el conjunto.",
+   "ojo": "290 kg es la carga de la cesta de esa misma escala.",
+   "rec": "Ascensor: 180 kg, una persona y su equipo.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 9",
+   "tq": "Carga del ascensor de la escala de 55 m",
+   "ta": "180 kg.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     9
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1197,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "En la escala de 55 m, el paquete está a 30º de inclinación y extendido 25 m. ¿Se puede usar el ascensor de salvamento?",
+   "o": [
+    "No: necesita al menos 40º de inclinación.",
+    "Sí, siempre que no haya nadie en la cesta.",
+    "Sí: basta con superar 17,5 m de extensión."
+   ],
+   "c": 0,
+   "o4": "No: necesita al menos 30 m de extensión.",
+   "que": "El ascensor funciona <mark>a partir de 40º de inclinación y 17,5 m de extensión</mark>: hacen falta las dos condiciones.",
+   "porque": "Con la escala muy tumbada el ascensor dejaría de subir casi en vertical y cargaría de lado sobre los carriles del paquete; por eso se exige un ángulo mínimo.",
+   "ojo": "Cumplir la extensión no basta. Y la cesta ocupada no impide usarlo: el manual permite 1 persona en la cesta y 1 en el ascensor a la vez.",
+   "rec": "Ascensor: 40 grados y 17,5 metros, los dos.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 9",
+   "tq": "¿Cuándo funciona el ascensor de la escala de 55 m?",
+   "ta": "≥ 40º y ≥ 17,5 m de extensión.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     9
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1198,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "Con el ancho mínimo de apoyo (3,7 m), ¿qué altura alcanza la escala Magirus de 55 m?",
+   "o": [
+    "53,5 m.",
+    "30 m.",
+    "42 m."
+   ],
+   "c": 2,
+   "o4": "55 m.",
+   "que": "Su ancho máximo de apoyo es de 5,2 m; con el <mark>ancho mínimo de 3,7 m</mark> la escala <mark>alcanza 42 m</mark>.",
+   "porque": "Los estabilizadores menos abiertos dan una base de apoyo más estrecha y, con ella, menos momento resistente frente al vuelco; el sistema limita entonces el alcance.",
+   "ojo": "53,5 m es la altura de rescate con el apoyo completo y 55 m la de trabajo.",
+   "rec": "Calle estrecha: 3,7 de apoyo → 42 de alcance.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 9",
+   "tq": "Escala de 55 m con apoyo mínimo",
+   "ta": "3,7 m → alcanza 42 m.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     9
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1199,
+   "t": "Vehículos",
+   "d": "difícil",
+   "q": "En el brazo articulado de 70 m van en la cesta cuatro bomberos equipados y material, unos 460 kg, y el mando ordena usar la lanza monitora. ¿Qué hay que hacer?",
+   "o": [
+    "Nada: la cesta admite hasta 500 kg.",
+    "Aligerar la cesta: con la lanza solo admite 410 kg.",
+    "Bajar la presión de la lanza a 7 bar para compensar."
+   ],
+   "c": 1,
+   "o4": "Recoger la extensión frontal de la cesta.",
+   "que": "La cesta del brazo de 70 m admite <mark>500 kg</mark> (unas 5 personas con equipo) <mark>o 410 kg si se utiliza la lanza monitora</mark>.",
+   "porque": "Con 460 kg se cumple el límite general, pero no el de uso con lanza. La lanza llena pesa y su chorro produce una reacción que empuja la cesta: el brazo tiene que reservar parte de su capacidad para eso.",
+   "ojo": "La tentadora es quedarse con los 500 kg. Bajar la presión no cambia el límite que da el manual.",
+   "rec": "Con lanza, 90 kg menos: 500 → 410.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 10",
+   "tq": "Cesta del brazo de 70 m con lanza",
+   "ta": "410 kg (500 sin lanza).",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     10
+    ]
+   },
+   "int": 1,
+   "apl": 1
+  },
+  {
+   "id": 1200,
+   "t": "Vehículos",
+   "d": "difícil",
+   "q": "Una persona amenaza con saltar desde 30 m. Llega la furgoneta de colchones FC30. ¿Qué colchón sirve?",
+   "o": [
+    "El SP25, el mayor que lleva la furgoneta.",
+    "El SP30, que da nombre a la furgoneta.",
+    "Ninguno de los suyos: hace falta el SP60 del FC60."
+   ],
+   "c": 2,
+   "o4": "El SP16 inflado a 300 bar.",
+   "que": "La furgoneta FC30 lleva los colchones <mark>SP16</mark> (caída máxima <mark>16 m</mark>) y <mark>SP25</mark> (<mark>25 m</mark>). El <mark>SP60</mark> (60 m) va en el vehículo de colchones FC60.",
+   "porque": "El número del modelo es la altura máxima de caída: por encima de ella, el colchón no frena lo suficiente y el cuerpo llega al suelo. 30 m supera los 25 m del SP25, así que hay que pedir el SP60.",
+   "ojo": "El «30» de la matrícula FC30 no es una altura de caída y no existe ningún SP30. Usar el SP25 «porque es el mayor» es justo el error.",
+   "rec": "El número del SP es la altura máxima: SP16 = 16 m, SP25 = 25 m, SP60 = 60 m.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 11",
+   "tq": "Colchones de la FC30",
+   "ta": "SP16 y SP25 (16 y 25 m).",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     11
+    ]
+   },
+   "int": 1,
+   "apl": 1
+  },
+  {
+   "id": 1201,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "¿Cómo se llena el colchón de salvamento SP60?",
+   "o": [
+    "Con un ventilador eléctrico.",
+    "Con una botella de aire de 9,0 l a 300 bar.",
+    "Con una botella de aire de 6,8 l a 300 bar."
+   ],
+   "c": 0,
+   "o4": "Con el compresor de carga de botellas ERA.",
+   "que": "El SP60 (caída máxima 60 m, 8,5 x 6,5 m y 2,5 m de alto) se llena con <mark>ventilador eléctrico</mark>; el SP16 y el SP25, con <mark>botellas de aire comprimido</mark> de 6,8 y 9,0 l a 300 bar.",
+   "porque": "El volumen del SP60 ronda los 138 m³, y una botella de 9 l a 300 bar solo da unos 2,7 m³ de aire a presión atmosférica: harían falta decenas de botellas. Un ventilador mueve ese volumen a baja presión.",
+   "ojo": "Las botellas de 6,8 l y 9,0 l son las del SP16 y el SP25.",
+   "rec": "El gigante respira con ventilador; los pequeños, con botella.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 12",
+   "tq": "Llenado del SP60",
+   "ta": "Ventilador eléctrico.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     12
+    ]
+   }
+  },
+  {
+   "id": 1202,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "Uno de los vehículos rurales del SEI lleva 2.700 l de agua más 300 l reservados. ¿Para qué es esa reserva?",
+   "o": [
+    "Para cebar la bomba en aspiración.",
+    "Para la mezcla con el espumógeno.",
+    "Para la autoprotección."
+   ],
+   "c": 2,
+   "o4": "Para la motobomba de achique.",
+   "que": "El manual indica una cisterna de <mark>2.700 litros + 300 litros reservados para autoprotección</mark>.",
+   "porque": "En un incendio de vegetación el frente puede alcanzar al vehículo. Esa reserva, que no se gasta en la extinción, sirve para proteger al vehículo y a su dotación si quedan atrapados.",
+   "ojo": "El manual solo dice «autoprotección». Sin esa reserva, una dotación que vacía la cisterna atacando se queda sin defensa si el fuego cambia de dirección.",
+   "rec": "Los últimos 300 l son para ti.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 13",
+   "tq": "¿Para qué son los 300 l reservados?",
+   "ta": "Autoprotección.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     13
+    ]
+   }
+  },
+  {
+   "id": 1203,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "¿Qué capacidad de agua tiene el «tanque mediano» (bomba nodriza)?",
+   "o": [
+    "6.500 l.",
+    "12.000 l.",
+    "5.000 l."
+   ],
+   "c": 0,
+   "o4": "4.500 l.",
+   "que": "Los tanques o bombas nodriza son tres: <mark>pequeño de 5.000 l</mark>, <mark>mediano de 6.500 l</mark> y <mark>grande de 12.000 l</mark>.",
+   "porque": "Se llaman nodriza porque su función principal es alimentar de agua a las bombas que atacan el fuego donde no hay hidrantes o no bastan.",
+   "ojo": "4.500 l es la cisterna de una bomba rural, no un tanque.",
+   "rec": "Pequeño 5, mediano 6,5, grande 12 (miles de litros).",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 14",
+   "tq": "Capacidad del tanque mediano",
+   "ta": "6.500 l.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     14,
+     15
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1204,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "¿Qué tipo de espumógeno lleva la cisterna de 500 l del tanque grande (12.000 l)?",
+   "o": [
+    "Proteínico.",
+    "Multiexpansión.",
+    "AFFF-AR."
+   ],
+   "c": 2,
+   "o4": "Fluoroproteínico.",
+   "que": "El tanque grande lleva <mark>500 l de espumógeno AFFF-AR</mark>, igual que otros tanques; las BUL y BUP modernas llevan, en cambio, espumógeno multiexpansión.",
+   "porque": "El AFFF-AR forma una película acuosa sobre los hidrocarburos y es <mark>resistente al alcohol</mark> (AR): sirve también para disolventes polares, como los alcoholes, que deshacen la espuma normal. Para un vehículo que abastece grandes incendios es el más versátil.",
+   "ojo": "No todos los tanques llevan lo mismo: los de 6.500 l en propiedad (TANM 1512-1515) llevan 100 l de multiexpansión.",
+   "rec": "AR = Alcohol Resistant.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 16",
+   "tq": "Espumógeno del tanque grande",
+   "ta": "500 l de AFFF-AR.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     16
+    ]
+   }
+  },
+  {
+   "id": 1205,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "¿A qué presiones carga botellas de ERA el compresor del vehículo rampa de carga?",
+   "o": [
+    "A 150 y a 200 bar.",
+    "Solo a 300 bar.",
+    "A 200 y a 300 bar."
+   ],
+   "c": 2,
+   "o4": "A 300 y a 450 bar.",
+   "que": "El compresor del vehículo rampa de carga <mark>carga botellas de ERA a 200 y 300 bar</mark>.",
+   "porque": "Conviven botellas de las dos presiones de servicio: las de 200 bar y las más modernas de 300 bar, que guardan más aire en el mismo volumen. Cargar una botella por encima de su presión de servicio la haría reventar.",
+   "ojo": "300 bar es también la presión de las botellas que llenan los colchones SP16 y SP25.",
+   "rec": "Rampa: 200 y 300, las dos presiones de las botellas.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 18",
+   "tq": "Presiones del compresor de la rampa",
+   "ta": "200 y 300 bar.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     18,
+     19
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1206,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "¿De qué material son las herramientas antideflagrantes de demolición del contenedor de recuperación de hidrocarburos?",
+   "o": [
+    "De bronce.",
+    "De acero inoxidable.",
+    "De acero templado."
+   ],
+   "c": 0,
+   "o4": "De titanio.",
+   "que": "Ese contenedor lleva, entre otros equipos, <mark>herramientas antideflagrantes de demolición (bronce)</mark>, conexiones ATEX y un depósito neumático de 3.000 l.",
+   "porque": "Al golpear acero contra acero o contra piedra saltan chispas capaces de inflamar los vapores de hidrocarburos. El bronce (aleación de cobre) es más blando y no produce chispas incendiarias.",
+   "ojo": "El acero inoxidable también chispea al golpear: «inoxidable» no quiere decir antichispas.",
+   "rec": "Hidrocarburos: herramienta de bronce, sin chispa.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 21",
+   "tq": "Material de las herramientas antideflagrantes",
+   "ta": "Bronce.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     21
+    ]
+   }
+  },
+  {
+   "id": 1207,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "¿Qué gas impulsa el sistema de polvo químico ABC del contenedor de agentes especiales?",
+   "o": [
+    "Aire comprimido.",
+    "Nitrógeno.",
+    "Dióxido de carbono."
+   ],
+   "c": 1,
+   "o4": "Argón.",
+   "que": "El contenedor de agentes especiales lleva un <mark>sistema de extinción de polvo químico ABC impulsado por nitrógeno</mark>, además de botellas de CO₂ y generadores de espuma de alta expansión.",
+   "porque": "El nitrógeno es inerte y muy seco: no reacciona con el polvo ni lo apelmaza. El aire comprimido lleva humedad, que endurece el polvo, y el CO₂ se enfría mucho al expandirse.",
+   "ojo": "Las botellas de CO₂ del contenedor son un agente extintor más, no el impulsor del polvo.",
+   "rec": "Polvo + N₂: seco e inerte.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 20",
+   "tq": "Impulsor del polvo ABC del contenedor",
+   "ta": "Nitrógeno.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     20
+    ]
+   }
+  },
+  {
+   "id": 1208,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "¿Qué caudal da la bomba del contenedor de gran desagüe?",
+   "o": [
+    "10.000 l/min a 10 bar.",
+    "3.500 l/min a 10 bar.",
+    "6.500 l/min a 10 bar."
+   ],
+   "c": 0,
+   "o4": "1.100 l/min a 10 bar.",
+   "que": "La bomba de gran caudal, con motor independiente, da <mark>10.000 l/min a 10 bar</mark> con una <mark>altura de aspiración de 3 m</mark>.",
+   "porque": "Para achicar sótanos, garajes o pasos inferiores inundados hace falta mover mucho volumen; con su motor propio puede trabajar donde se deje el contenedor, sin el camión.",
+   "ojo": "6.500 l/min es la bomba de impulsión de los brazos articulados; 3.500 l/min, la FPN de la BUP; 1.100 l/min, las motobombas de achique.",
+   "rec": "Gran desagüe: diez mil a diez bar.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 20",
+   "tq": "Bomba del contenedor de gran desagüe",
+   "ta": "10.000 l/min a 10 bar.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     20
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1209,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "¿Qué impulsión máxima de aire da el remolque ventilador de gran caudal?",
+   "o": [
+    "20.000 m³/h.",
+    "200.000 m³/h.",
+    "2.000.000 m³/h."
+   ],
+   "c": 1,
+   "o4": "120.000 m³/h.",
+   "que": "Su ventilador de gasolina da una <mark>impulsión máxima de 200.000 m³/h</mark> y una <mark>extracción máxima de 20.000 m³/h</mark>.",
+   "porque": "En impulsión el ventilador sopla aire limpio a presión positiva y mueve mucho volumen; en extracción tiene que aspirar humo caliente por conductos y rinde diez veces menos.",
+   "ojo": "20.000 m³/h es la extracción, no la impulsión.",
+   "rec": "Impulsa diez veces lo que extrae.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 24",
+   "tq": "Impulsión del ventilador de gran caudal",
+   "ta": "200.000 m³/h (extrae 20.000).",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     24
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1210,
+   "t": "Vehículos",
+   "d": "difícil",
+   "q": "Con la grúa del vehículo de emergencias hay que levantar 500 kg a 13 m de alcance horizontal. Según el manual, ¿es posible?",
+   "o": [
+    "Sí: la grúa admite hasta 2.100 kg.",
+    "No: hace falta la prolonga manual y con ella solo admite 440 kg.",
+    "Sí: con las prolongas hidráulicas extendidas admite 560 kg."
+   ],
+   "c": 1,
+   "o4": "Sí, si se usa el cabrestante de la grúa.",
+   "que": "La grúa alcanza <mark>13,6 m</mark>: <mark>11,6 m con 4 prolongas hidráulicas</mark> y <mark>2 m con una prolonga manual</mark>. Admite 2.100 kg con todo recogido, <mark>560 kg</mark> con las hidráulicas extendidas y <mark>440 kg</mark> con estas más la manual.",
+   "porque": "Para llegar a 13 m no bastan las hidráulicas (11,6 m): hay que sacar la manual, y entonces el límite es 440 kg. Cuanto más lejos está la carga, mayor es el momento de vuelco, y por eso la capacidad baja.",
+   "ojo": "Los 560 kg son ciertos, pero solo hasta 11,6 m; los 2.100 kg, con la grúa recogida.",
+   "rec": "Más brazo, menos kilos: 2.100 → 560 → 440.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 27",
+   "tq": "Grúa del vehículo de emergencias a máximo alcance",
+   "ta": "440 kg (13,6 m).",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     27
+    ]
+   },
+   "int": 1,
+   "apl": 1
+  },
+  {
+   "id": 1211,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "¿Qué da la bomba de alta presión del vehículo de emergencias?",
+   "o": [
+    "38 l/min a 100 bar.",
+    "500 l/min a 40 bar.",
+    "380 l/min a 100 bar."
+   ],
+   "c": 0,
+   "o4": "38 l/min a 40 bar.",
+   "que": "Su bomba de alta presión, con motor de gasolina de 4 tiempos, da <mark>38 litros/minuto a 100 bar</mark>; lleva 300 l de agua, lanza con 60 m de manguera y 20 l de AFFF-AR al 3 %.",
+   "porque": "Con tan poco caudal y tanta presión el agua sale muy pulverizada: enfría mucho con poca agua, lo justo para pequeños fuegos en accidentes (un motor, un derrame) con un depósito de solo 300 l.",
+   "ojo": "500 l/min a 40 bar es la alta presión (FPH) de la BUP.",
+   "rec": "Emergencias: cien bar, treinta y ocho litros.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 27",
+   "tq": "Bomba AP del vehículo de emergencias",
+   "ta": "38 l/min a 100 bar.",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     27
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1212,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "Según el manual, la grúa de 50 toneladas marca Grove, con sus 10 reenvíos, levanta como máximo:",
+   "o": [
+    "35 t; para 50 t precisa 8 reenvíos más.",
+    "45 t; para 50 t precisa un implemento adicional.",
+    "50 t, sin necesidad de implementos."
+   ],
+   "c": 1,
+   "o4": "40 t; para 50 t precisa contrapeso.",
+   "que": "La Grove tiene una capacidad máxima de <mark>45 toneladas utilizando los 10 reenvíos</mark>; <mark>para alcanzar las 50 toneladas precisa un implemento adicional</mark>.",
+   "porque": "Cada reenvío es un paso más del cable por las poleas del gancho: reparte la carga entre más ramales y multiplica la fuerza del cabrestante. Con los 10 reenvíos llega a 45 t; más allá hace falta equipo extra.",
+   "ojo": "35 t con 8 reenvíos es la capacidad de la otra grúa, la Luna.",
+   "rec": "La «de 50» se queda en 45 sin el implemento.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 28",
+   "tq": "Capacidad real de la grúa Grove",
+   "ta": "45 t (50 t con implemento).",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     28
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1213,
+   "t": "Vehículos",
+   "d": "normal",
+   "q": "Sobre la retropala del SEI, ¿qué afirmación es correcta?",
+   "o": [
+    "La pala eleva más alto y más peso que la retro.",
+    "La retro eleva más peso que la pala, pero menos alto.",
+    "La retro eleva más alto que la pala, pero menos peso."
+   ],
+   "c": 2,
+   "o4": "Las dos elevan lo mismo a la misma altura.",
+   "que": "Pala (delantera): <mark>3.300 kg</mark> hasta <mark>2,72 m</mark>. Retro (trasera): <mark>1.490 kg</mark> hasta <mark>3,84 m</mark>. La horquilla eleva 5.785 kg.",
+   "porque": "El brazo de la retro es largo y articulado: llega más alto, pero la carga queda lejos del vehículo y el momento de vuelco limita el peso. La pala trabaja corta y pegada a la máquina y levanta más.",
+   "ojo": "La horquilla es la que más carga admite de las tres.",
+   "rec": "Retro = brazo largo: más alto, menos kilos.",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 25",
+   "tq": "Pala frente a retro",
+   "ta": "Retro: más alto (3,84 m) y menos peso (1.490 kg).",
+   "src": {
+    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
+    "p": [
+     25
+    ]
+   },
+   "ex": 1
   }
  ],
  "glosario": [
@@ -3041,6 +3984,121 @@
    "d": "Compuesto de azufre de olor fuerte con el que se odorizan los GLP (el gas natural se odoriza con THT).",
    "tema": "Gas y GLP",
    "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 14",
+   "solo": 1
+  },
+  {
+   "t": "Coche de Primera Salida",
+   "a": [
+    "coche de primera salida",
+    "bul"
+   ],
+   "d": "Otro nombre de la BUL (Bomba Urbana Ligera): vehículo ligero con bomba, cisterna y cabrestante que sale el primero a los servicios urbanos.",
+   "tema": "Vehículos",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 1",
+   "solo": 1
+  },
+  {
+   "t": "FPN y FPH",
+   "a": [
+    "fpn",
+    "fph"
+   ],
+   "d": "Designación de las bombas de los vehículos: FPN, presión normal (baja); FPH, alta presión. Primero los bar y luego los l/min que da a esa presión (FPN 10/2000 = 2.000 l/min a 10 bar).",
+   "tema": "Vehículos",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 1",
+   "solo": 1
+  },
+  {
+   "t": "Bomba de presión combinada",
+   "a": [
+    "presión combinada"
+   ],
+   "d": "Bomba centrífuga que da baja y alta presión al mismo tiempo.",
+   "tema": "Vehículos",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 2",
+   "solo": 1
+  },
+  {
+   "t": "Altura de rescate",
+   "a": [
+    "altura de rescate"
+   ],
+   "d": "En una autoescala, longitud de escalera (tramo de peldaños) hasta el suelo de la cesta.",
+   "tema": "Vehículos",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 4",
+   "solo": 1
+  },
+  {
+   "t": "Altura de trabajo",
+   "a": [
+    "altura de trabajo"
+   ],
+   "d": "En una autoescala, longitud total con la cesta y el alcance del operario.",
+   "tema": "Vehículos",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 4",
+   "solo": 1
+  },
+  {
+   "t": "Función pozo",
+   "a": [
+    "pozo"
+   ],
+   "d": "Función de las autoescalas que mantiene la misma proyección horizontal (volado) aunque varíe el ángulo de inclinación del paquete de escalas.",
+   "tema": "Vehículos",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 4",
+   "solo": 1
+  },
+  {
+   "t": "Vientos",
+   "a": [
+    "vientos",
+    "cables tensores"
+   ],
+   "d": "Cables tensores que anclan una autoescala por los lados para que aguante el viento.",
+   "tema": "Vehículos",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 8",
+   "solo": 1
+  },
+  {
+   "t": "Bomba nodriza",
+   "a": [
+    "nodriza",
+    "tanque mediano",
+    "tanque grande"
+   ],
+   "d": "Tanque: vehículo con gran cisterna (5.000, 6.500 o 12.000 l) que abastece de agua a las demás bombas.",
+   "tema": "Vehículos",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 14",
+   "solo": 1
+  },
+  {
+   "t": "AFFF-AR",
+   "a": [
+    "afff-ar"
+   ],
+   "d": "Espumógeno que forma película acuosa (AFFF) y es resistente al alcohol (AR), útil en hidrocarburos y disolventes polares.",
+   "tema": "Vehículos",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 14",
+   "solo": 1
+  },
+  {
+   "t": "Reenvío",
+   "a": [
+    "reenvíos"
+   ],
+   "d": "Cada paso del cable de una grúa por las poleas del gancho; más reenvíos reparten la carga entre más ramales y permiten levantar más peso.",
+   "tema": "Vehículos",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 28",
+   "solo": 1
+  },
+  {
+   "t": "Premezclador",
+   "a": [
+    "premezclador"
+   ],
+   "d": "Dispositivo que mezcla el espumógeno con el agua en la proporción elegida (1 %, 3 %…) para obtener el espumante.",
+   "tema": "Vehículos",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 1",
    "solo": 1
   }
  ]

@@ -51,9 +51,9 @@
   },
   "INFORMACIÓN BÁSICA DE LOS VEHÍCULOS DEL SERVICIO DE EXTINCIÓN DE INCENDIOS DEL.pdf": {
    "tema": "Vehículos",
-   "hechas": "",
-   "total": null,
-   "nota": "Antes de los lotes ya había preguntas de este tema en preguntas.json: comprobar qué datos están."
+   "hechas": "1-16,18-21,24,25,27,28",
+   "total": 31,
+   "nota": "Tabla con columnas desordenadas en el texto: preguntar solo datos de asignación segura. Quedan datos sin preguntar en casi todas las páginas (BUL antigua 1.500 l, cables 38/25 m, Riffaud, Metz 32, brazo 53 m, apeos, polibrazo, remolques, embarcaciones, grúa Luna, plazas…). Antes de los lotes ya había preguntas: 39, 85, 144, 222, 223."
   },
   "2.8. Rescate en accidentes de tráfico - APRAT I.pdf": {
    "tema": "Tráfico (APRAT)",
