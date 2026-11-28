@@ -919,6 +919,941 @@
     ]
    },
    "int": 1
+  },
+  {
+   "id": 1109,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "Según la OMS, ¿cuántas muertes causa cada año en el mundo el trauma grave?",
+   "o": [
+    "Unos 1,3 millones.",
+    "Más de 5 millones.",
+    "Unos 45 millones."
+   ],
+   "c": 1,
+   "o4": "Unos 500.000.",
+   "que": "La OMS considera el trauma grave una <mark>pandemia mundial</mark>: causa <mark>más de 5 millones de muertes al año</mark>.",
+   "porque": "Son tantas porque el trauma reúne tráfico, caídas, agresiones y autolisis, y afecta sobre todo a gente joven.",
+   "ojo": "1,3 millones son solo los muertos por <mark>accidentes de tráfico</mark>, y 45 millones los <mark>discapacitados</mark> que dejan esos accidentes.",
+   "rec": "Trauma = 5 millones (los 5 dedos); tráfico = 1,3.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 1",
+   "tq": "Muertes anuales por trauma grave (OMS)",
+   "ta": "Más de 5 millones.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     1
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1110,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "¿Cómo define la OMS al paciente politraumatizado?",
+   "o": [
+    "Herido traumático con lesiones en dos o más regiones del cuerpo.",
+    "Herido traumático con tres o más fracturas de huesos largos.",
+    "Herido traumático con una o más lesiones, al menos una con riesgo vital."
+   ],
+   "c": 2,
+   "o4": "Herido traumático que necesita ingreso en una UCI.",
+   "que": "Para la OMS es <mark>«aquel herido de origen traumático que presenta una o más lesiones, en las cuales al menos una de ellas supone un riesgo vital»</mark>.",
+   "porque": "Lo que define al politraumatizado no es el número de heridas sino la <mark>gravedad</mark>: basta una lesión que amenace la vida para tratarlo con el máximo cuidado.",
+   "ojo": "Engaña el prefijo «poli»: no exige varias lesiones. Una sola lesión con riesgo vital ya cuenta.",
+   "rec": "Politraumatizado = al menos UNA lesión que le puede matar.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 1",
+   "tq": "Politraumatizado según la OMS",
+   "ta": "Una o más lesiones, al menos una con riesgo vital.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     1
+    ]
+   }
+  },
+  {
+   "id": 1111,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "Los accidentes son la cuarta causa de mortalidad global. ¿En qué grupo de edad son la primera?",
+   "o": [
+    "En los menores de 45 años.",
+    "En los mayores de 75 años.",
+    "En los menores de 30 años."
+   ],
+   "c": 0,
+   "o4": "En los menores de 14 años.",
+   "que": "Los accidentes son la <mark>cuarta causa de muerte</mark> a todas las edades y la <mark>primera en menores de 45 años</mark>.",
+   "porque": "Los jóvenes mueren poco de enfermedad, pero se exponen más a tráfico, trabajos de riesgo y agresiones; por eso en ellos el trauma pasa a la cabeza.",
+   "ojo": "«Menores de 30» sale en otro dato: en España el trauma causa <mark>más del 50 % de las incapacidades en menores de 30 años</mark>. 75 años es el pico de las caídas.",
+   "rec": "45 = la primera causa hasta los 45.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 1",
+   "tq": "Accidentes: ¿primera causa de muerte en qué edades?",
+   "ta": "Menores de 45 años.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     1
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1112,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "¿Qué proporción de los traumatizados lo son por caídas?",
+   "o": [
+    "Un 15 %.",
+    "Un 35 %.",
+    "Un 40 %."
+   ],
+   "c": 2,
+   "o4": "Un 60 %.",
+   "que": "Las caídas afectan a un <mark>40 % de los traumatizados</mark>; son más frecuentes con la edad, con el <mark>pico hacia los 75 años</mark>.",
+   "porque": "Con la edad se pierde equilibrio, fuerza y vista, y los huesos se vuelven frágiles: una caída tonta acaba en fractura.",
+   "ojo": "35 % es otro dato: los <mark>accidentes de tráfico</mark> causan el 35 % de los <mark>fallecidos</mark> por traumatismo en el mundo.",
+   "rec": "Caídas: 40 %, pico a los 75.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 1",
+   "tq": "Traumatizados por caídas",
+   "ta": "Un 40 % (pico hacia los 75 años).",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     1
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1113,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "Sobre los patrones lesionales del traumatizado, es FALSO que:",
+   "o": [
+    "Es frecuente que se afecten varios órganos a la vez.",
+    "La lesión más frecuente es el traumatismo torácico.",
+    "El traumatismo abdominal es el menos frecuente de los cuatro grandes."
+   ],
+   "c": 1,
+   "o4": "El traumatismo de extremidades es más frecuente que el abdominal.",
+   "que": "La lesión más frecuente es el <mark>traumatismo craneoencefálico (33-47 %)</mark>, seguido del torácico (18-35 %), el de extremidades (15-26 %) y el abdominal (8-17 %).",
+   "porque": "La cabeza es pesada, está en lo alto y casi siempre golpea primero (salpicadero, parabrisas, suelo); por eso el TCE encabeza la lista.",
+   "ojo": "El torácico es el <mark>segundo</mark>, no el primero. Y en un accidente de tráfico es habitual que se afecten varios órganos a la vez.",
+   "rec": "Orden de arriba abajo: Cabeza > Tórax > Extremidades > Abdomen.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 1",
+   "tq": "Lesión más frecuente en el traumatizado",
+   "ta": "TCE (33-47 %), luego tórax.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     1
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1114,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "¿Qué parte de las muertes que se producen en las primeras horas tras un traumatismo se debe a la hemorragia?",
+   "o": [
+    "El 80 %.",
+    "El 55 %.",
+    "El 35 %."
+   ],
+   "c": 0,
+   "o4": "El 15 %.",
+   "que": "Las principales causas de muerte por trauma son las <mark>lesiones neurológicas y los sangrados</mark>. La <mark>hemorragia causa el 80 %</mark> de las muertes de las primeras horas.",
+   "porque": "Sin sangre suficiente el corazón no tiene qué bombear y los órganos se quedan sin oxígeno: el shock hemorrágico mata en poco tiempo, pero se puede frenar si se actúa pronto.",
+   "ojo": "No confundir con el 55-60 %, que es el peso del <mark>segundo pico</mark> en el total de muertes por trauma.",
+   "rec": "Primeras horas: 8 de cada 10 mueren desangrados.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 1",
+   "tq": "Muertes de las primeras horas por hemorragia",
+   "ta": "El 80 %.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     1
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1115,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "La gráfica muestra la distribución trimodal de la mortalidad por traumatismo. ¿Qué pico es el que más depende de una intervención rápida y eficaz en el lugar?",
+   "o": [
+    "El 1.",
+    "El 3.",
+    "El 2."
+   ],
+   "c": 2,
+   "o4": "Los tres por igual.",
+   "que": "La mortalidad por trauma tiene <mark>tres picos</mark>: 1) inmediata, en minutos (15 %); 2) <mark>precoz, en las primeras horas (55-60 %)</mark>; 3) tardía, días o semanas después (15-20 %).",
+   "porque": "Las muertes del segundo pico (lesiones intracraneales, pulmonares, abdominales, grandes sangrados) son <mark>potencialmente evitables</mark>: la supervivencia depende de una atención rápida en el lugar y de un buen hospital. Por eso se habla de los «10 minutos platino» y la «hora de oro».",
+   "ojo": "El primer pico (rotura de grandes vasos, lesiones de órganos vitales) es difícilmente evitable, y el tercero depende del hospital (fallo multiorgánico, infecciones).",
+   "rec": "1 = minutos, sin remedio · 2 = horas, AQUÍ actuamos · 3 = días, el hospital.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 2",
+   "tq": "Pico de mortalidad más evitable",
+   "ta": "El segundo (primeras horas, 55-60 %).",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     2
+    ]
+   },
+   "dib": 1,
+   "img": "<svg viewBox=\"0 0 240 150\" role=\"img\" aria-label=\"Gráfica de barras con tres picos de mortalidad: 1 minutos, barra baja; 2 horas, barra alta; 3 días o semanas, barra baja\"><line x1=\"20\" y1=\"120\" x2=\"230\" y2=\"120\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"20\" y1=\"120\" x2=\"20\" y2=\"10\" stroke=\"currentColor\" stroke-width=\"2\"/><rect x=\"40\" y=\"92\" width=\"40\" height=\"28\" fill=\"#c0392b\"/><rect x=\"105\" y=\"20\" width=\"40\" height=\"100\" fill=\"#c0392b\"/><rect x=\"170\" y=\"86\" width=\"40\" height=\"34\" fill=\"#c0392b\"/><text x=\"60\" y=\"86\" text-anchor=\"middle\" font-size=\"14\" font-family=\"sans-serif\" fill=\"currentColor\">1</text><text x=\"125\" y=\"15\" text-anchor=\"middle\" font-size=\"14\" font-family=\"sans-serif\" fill=\"currentColor\">2</text><text x=\"190\" y=\"80\" text-anchor=\"middle\" font-size=\"14\" font-family=\"sans-serif\" fill=\"currentColor\">3</text><text x=\"60\" y=\"138\" text-anchor=\"middle\" font-size=\"11\" font-family=\"sans-serif\" fill=\"currentColor\">minutos</text><text x=\"125\" y=\"138\" text-anchor=\"middle\" font-size=\"11\" font-family=\"sans-serif\" fill=\"currentColor\">horas</text><text x=\"190\" y=\"138\" text-anchor=\"middle\" font-size=\"11\" font-family=\"sans-serif\" fill=\"currentColor\">días-semanas</text></svg>"
+  },
+  {
+   "id": 1116,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "En la distribución trimodal, ¿a qué se deben sobre todo las muertes del tercer pico?",
+   "o": [
+    "A rotura de grandes vasos o lesión de órganos vitales.",
+    "A lesiones intracraneales y grandes pérdidas de sangre.",
+    "A fallo multiorgánico o complicaciones infecciosas."
+   ],
+   "c": 2,
+   "o4": "A obstrucción de la vía aérea durante el traslado.",
+   "que": "El tercer pico llega <mark>días o semanas</mark> después y se debe, en general, a <mark>fallo multiorgánico o complicaciones infecciosas</mark> (15-20 % de las muertes).",
+   "porque": "Quien sobrevive a las primeras horas puede morir después porque el cuerpo, tras el shock y la agresión, falla órgano a órgano o se infecta (heridas, pulmones, catéteres).",
+   "ojo": "Rotura de grandes vasos es el primer pico; lesiones intracraneales y sangrados, el segundo.",
+   "rec": "Tercer pico = tarde: fallan los órganos o llega la infección.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 2",
+   "tq": "Causa de las muertes del tercer pico",
+   "ta": "Fallo multiorgánico o infecciones.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     2
+    ]
+   }
+  },
+  {
+   "id": 1117,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "¿Qué porcentaje de las muertes por traumatismo corresponde al primer pico (mortalidad inmediata)?",
+   "o": [
+    "El 15 %.",
+    "El 55-60 %.",
+    "El 35 %."
+   ],
+   "c": 0,
+   "o4": "El 80 %.",
+   "que": "El primer pico (muerte en el lugar, en minutos) supone el <mark>15 %</mark> de los fallecidos por trauma; el segundo, el 55-60 %, y el tercero, el 15-20 %.",
+   "porque": "Son muertes por <mark>rotura de grandes vasos o lesiones de órganos vitales</mark>: tan rápidas que casi nunca se pueden evitar con asistencia; solo con prevención.",
+   "ojo": "El 80 % es la parte de las muertes de las primeras horas que causa la hemorragia, no un pico.",
+   "rec": "15 + 55-60 + 15-20 ≈ 100: el pico gordo es el del medio.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 2",
+   "tq": "Peso del primer pico (mortalidad inmediata)",
+   "ta": "El 15 %.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     2
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1118,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "Los cinturones, el airbag y las sillas para niños, ¿a qué etapa de la prevención pertenecen?",
+   "o": [
+    "A la prevención secundaria.",
+    "A la prevención terciaria.",
+    "A la prevención primaria."
+   ],
+   "c": 0,
+   "o4": "A la prevención cuaternaria.",
+   "que": "<mark>Primaria</mark>: evitar que el accidente ocurra (educación vial, seguridad vial). <mark>Secundaria</mark>: reducir la magnitud de las lesiones (<mark>cascos, sillas, cinturones, airbag, barras laterales</mark>). <mark>Terciaria</mark>: disminuir la morbimortalidad (asistencia sanitaria y rehabilitación).",
+   "porque": "El cinturón no impide el choque: actúa cuando ya se ha producido, para que el cuerpo sufra menos. Por eso es secundaria.",
+   "ojo": "Mucha gente lo pone en primaria porque «es prevención». La clave es preguntarse: ¿evita el accidente o reduce el daño?",
+   "rec": "1.ª que no pase · 2.ª que duela menos · 3.ª curar y rehabilitar.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 2",
+   "tq": "Cinturón y airbag: ¿qué prevención?",
+   "ta": "Secundaria (reduce la magnitud de las lesiones).",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     2
+    ]
+   }
+  },
+  {
+   "id": 1119,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "En un accidente de tráfico, ¿qué es el tercer impacto?",
+   "o": [
+    "El choque de un objeto contra el cuerpo.",
+    "El choque de los órganos internos entre sí.",
+    "El choque de la víctima contra el vehículo."
+   ],
+   "c": 1,
+   "o4": "El choque del vehículo contra el suelo tras el vuelco.",
+   "que": "Impactos: <mark>1.º</mark> el vehículo contra un objeto fijo o móvil; <mark>2.º</mark> la víctima contra el vehículo; <mark>3.º</mark> los <mark>órganos internos entre sí</mark> (golpe y contragolpe); <mark>4.º</mark> un objeto contra el cuerpo.",
+   "porque": "Por la primera ley de Newton, cuando el cuerpo se para los órganos siguen moviéndose y chocan contra las paredes que los contienen (el cerebro contra el cráneo, por ejemplo). Por eso puede haber lesiones internas graves sin heridas por fuera.",
+   "ojo": "El choque de un objeto contra el cuerpo (una maleta suelta, por ejemplo) es el cuarto, no el tercero.",
+   "rec": "De fuera a dentro: coche → persona → órganos; y el 4.º, lo que vuela dentro.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 3",
+   "tq": "Tercer impacto",
+   "ta": "Órganos internos entre sí (golpe y contragolpe).",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     3
+    ]
+   }
+  },
+  {
+   "id": 1120,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "¿Qué mecanismo lesional produce típicamente fracturas en espiral?",
+   "o": [
+    "La compresión.",
+    "La torsión.",
+    "La tracción."
+   ],
+   "c": 1,
+   "o4": "La flexión.",
+   "que": "La <mark>torsión</mark> ocurre cuando hay un cambio en el movimiento rotacional; puede originar desgarros tisulares y <mark>fracturas en espiral</mark>.",
+   "porque": "Si el hueso gira sobre su eje (pie atrapado mientras el cuerpo gira), la rotura sigue esa rotación y dibuja una hélice alrededor del hueso.",
+   "ojo": "La compresión (fuerza longitudinal) da fracturas por estallido; la tracción, desgarros y luxaciones.",
+   "rec": "Torsión = Tornillo = espiral.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 3",
+   "tq": "Fractura en espiral: ¿qué mecanismo?",
+   "ta": "Torsión.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     3
+    ]
+   }
+  },
+  {
+   "id": 1121,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "Conductor sin cinturón en un choque frontal que se ha deslizado «abajo y debajo» (inmersión). ¿Dónde es el primer impacto?",
+   "o": [
+    "El tórax contra el volante.",
+    "La cabeza contra el parabrisas.",
+    "Las rodillas contra el salpicadero."
+   ],
+   "c": 2,
+   "o4": "La pelvis contra el asiento.",
+   "que": "En la <mark>inmersión</mark> el primer impacto es de las <mark>rodillas contra el salpicadero</mark> (rótulas, fémur, cadera); los pies y tobillos pueden quedar atrapados en los pedales, y al final el <mark>tórax golpea el volante</mark> (fracturas costales).",
+   "porque": "La energía entra por las rodillas y sube por el fémur hasta la cadera: por eso hay que buscar lesiones a lo largo de toda esa cadena, aunque la rodilla parezca solo magullada.",
+   "ojo": "La cabeza contra el parabrisas es propia del desplazamiento «arriba y encima». El volante llega, pero después.",
+   "rec": "Abajo y debajo = las rodillas primero.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 3",
+   "tq": "Inmersión en choque frontal: primer impacto",
+   "ta": "Rodillas contra el salpicadero.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     3
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1122,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "En un choque frontal con desplazamiento «arriba y encima», ¿qué estructura absorbe gran parte de la energía?",
+   "o": [
+    "La caja torácica.",
+    "La pelvis.",
+    "La columna cervical."
+   ],
+   "c": 2,
+   "o4": "La columna lumbar.",
+   "que": "En el desplazamiento <mark>arriba y encima</mark> el cuerpo sale hacia arriba en oblicuo y la cabeza golpea el parabrisas o el marco de la puerta. La <mark>columna cervical absorbe gran parte de la energía</mark>: puede haber lesiones graves de columna y médula.",
+   "porque": "La cabeza se para contra el cristal, pero el tronco sigue empujando por detrás: todo ese peso carga sobre el cuello, que queda comprimido o doblado.",
+   "ojo": "Si ves el parabrisas en «estrella», piensa en el cuello aunque el herido no se queje.",
+   "rec": "Parabrisas roto = cuello en peligro.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 4",
+   "tq": "Arriba y encima: ¿qué absorbe la energía?",
+   "ta": "La columna cervical.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1123,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "Colisión por alcance: un coche golpea por detrás a otro parado. ¿Qué le pasa al cuello del ocupante del coche golpeado?",
+   "o": [
+    "Hiperflexión: el cuerpo sale hacia delante y la cabeza cae sobre el pecho.",
+    "Inclinación lateral: la cabeza se acerca al vehículo que golpea.",
+    "Hiperextensión: el tronco va adelante con el asiento y la cabeza se retrasa."
+   ],
+   "c": 2,
+   "o4": "Compresión axial: la cabeza golpea contra el techo.",
+   "que": "El respaldo empuja el tronco hacia delante, pero la cabeza, con su centro de gravedad atrasado, <mark>retarda su movimiento</mark> y pivota hacia atrás sobre el cuello: <mark>hiperextensión forzada o «latigazo cervical»</mark>. Se podría evitar con el <mark>reposacabezas bien colocado</mark>.",
+   "porque": "Es la primera ley de Newton: la cabeza estaba quieta y tiende a seguir quieta mientras el asiento lanza el tronco hacia delante. El cuello queda doblado hacia atrás.",
+   "ojo": "Engaña pensar que todo el cuerpo «sale hacia delante»: eso pasa en el choque frontal. La inclinación lateral es del choque lateral.",
+   "rec": "Alcance = te empujan por detrás = la cabeza se queda atrás.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 4",
+   "tq": "Alcance: ¿qué movimiento produce el latigazo?",
+   "ta": "Hiperextensión (la cabeza se queda atrás).",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1124,
+   "t": "Atención sanitaria",
+   "d": "difícil",
+   "q": "Un turismo es embestido en la puerta del conductor. El tronco del conductor sale acelerado lejos del punto de impacto. ¿Contra qué tiende a golpear su cabeza?",
+   "o": [
+    "Contra el volante, por el frenazo del choque.",
+    "Contra la ventanilla o el montante de su propia puerta.",
+    "Contra el lado del acompañante, siguiendo al tronco."
+   ],
+   "c": 1,
+   "o4": "Contra el techo, por el rebote del vehículo.",
+   "que": "En el <mark>choque lateral</mark> el ocupante se acelera lejos del punto de impacto, pero la cabeza hace una <mark>inclinación lateral hacia el vehículo que golpea</mark> y choca contra las estructuras internas de ese lado: de ahí los <mark>TCE</mark>, junto con fracturas costales del hemitórax golpeado y de pelvis.",
+   "porque": "Paso a paso: la puerta empuja el tronco hacia dentro; la cabeza, por inercia, tarda en seguirle; respecto al tronco, se queda «atrás», es decir, hacia el lado del golpe, donde está la ventanilla que además entra hacia dentro.",
+   "ojo": "La tentadora es pensar que la cabeza va con el tronco. Es el mismo fenómeno que el latigazo del alcance, pero de lado.",
+   "rec": "Choque lateral: el cuerpo huye, la cabeza se queda con el golpe.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 4",
+   "tq": "Choque lateral: ¿hacia dónde va la cabeza?",
+   "ta": "Hacia el lado golpeado (TCE contra estructuras internas).",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     4
+    ]
+   },
+   "apl": 1,
+   "revisar": "maquetación ambigua del manual (p. 4): la frase de la cabeza que se inclina hacia el vehículo incidente aparece junto al alcance, pero habla del choque lateral (hemitórax golpeado)"
+  },
+  {
+   "id": 1125,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "En un vuelco, ¿cuánto multiplica la mortalidad que el ocupante salga proyectado del vehículo?",
+   "o": [
+    "Por dos.",
+    "Por diez.",
+    "Por tres."
+   ],
+   "c": 2,
+   "o4": "Por cinco.",
+   "que": "En un vuelco el ocupante puede golpearse con cualquier parte del interior, sobre todo sin cinturón, e incluso salir proyectado: eso <mark>multiplica la mortalidad por tres</mark>.",
+   "porque": "Fuera del coche no hay estructura que le proteja: golpea el suelo a toda velocidad y el propio vehículo puede caerle encima.",
+   "ojo": "Por eso la «proyección al exterior de un automóvil» está entre los accidentes que convierten al paciente en potencialmente grave.",
+   "rec": "Vuelco con proyección: × 3.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 4",
+   "tq": "Proyectado en un vuelco: mortalidad",
+   "ta": "Se multiplica por tres.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     4
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1126,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "En los atropellos, ¿qué zonas se lesionan con más FRECUENCIA?",
+   "o": [
+    "La pelvis y el abdomen.",
+    "Los miembros inferiores.",
+    "La cabeza y el tórax."
+   ],
+   "c": 1,
+   "o4": "Los miembros superiores.",
+   "que": "Las zonas <mark>más gravemente</mark> lesionadas son la <mark>cabeza y el tórax</mark>, pero las <mark>más frecuentemente</mark> afectadas son los <mark>miembros inferiores</mark>.",
+   "porque": "El primer impacto, el del paragolpes, llega casi siempre a las piernas: por eso casi todos los atropellados las tienen lesionadas, aunque lo que les pone en peligro sea el golpe de la cabeza o el tórax contra el capó, el parabrisas o el suelo.",
+   "ojo": "Fíjate en la palabra: «más frecuente» no es lo mismo que «más grave».",
+   "rec": "Piernas: las que más veces; cabeza y tórax: las que más matan.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 5",
+   "tq": "Atropello: zona más frecuentemente lesionada",
+   "ta": "Miembros inferiores (las más graves: cabeza y tórax).",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1127,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "Ordene las fases de un atropello de un adulto: 1) caída contra el suelo · 2) cadera contra el capó y tórax y cabeza contra capó y parabrisas · 3) paragolpes contra el cuerpo.",
+   "o": [
+    "2 - 3 - 1.",
+    "3 - 2 - 1.",
+    "3 - 1 - 2."
+   ],
+   "c": 1,
+   "o4": "1 - 3 - 2.",
+   "que": "Fases: <mark>1.º paragolpes</mark> contra alguna parte del cuerpo; <mark>2.º cadera contra el capó</mark> (en adultos y niños grandes), lo que hace pivotar el tronco y el tórax y el hombro golpean el capó y la cabeza el parabrisas; <mark>3.º caída contra el suelo</mark>.",
+   "porque": "El coche golpea primero lo que está más bajo y más adelante (las piernas); el cuerpo se dobla sobre el capó y, cuando el coche frena, la víctima sale despedida y cae.",
+   "ojo": "El segundo impacto descrito es el de adultos y niños grandes: en un niño pequeño el paragolpes llega más arriba.",
+   "rec": "Abajo, encima, suelo: paragolpes → capó → suelo.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 5",
+   "tq": "Fases de un atropello",
+   "ta": "Paragolpes → capó y parabrisas → suelo.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     5
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1128,
+   "t": "Atención sanitaria",
+   "d": "difícil",
+   "q": "Un turismo de 1.200 kg a 40 km/h y un autobús de 12.000 kg a 20 km/h atropellan a dos peatones. ¿Qué vehículo transmite más energía?",
+   "o": [
+    "El turismo: la velocidad cuenta al cuadrado y va al doble.",
+    "Los dos igual: lo que gana uno en masa lo pierde en velocidad.",
+    "El autobús: unas 2,5 veces más que el turismo."
+   ],
+   "c": 2,
+   "o4": "El autobús: diez veces más, como su masa.",
+   "que": "El manual dice que <mark>a igual velocidad la energía liberada depende de la masa</mark>: los vehículos pesados producen lesiones mayores. Y un atropello puede ser grave <mark>aunque el vehículo vaya despacio</mark>.",
+   "porque": "Paso a paso: la energía de movimiento es ½·m·v². Turismo: 1.200 × 40² = 1.920.000. Autobús: 12.000 × 20² = 4.800.000. Cociente: 4,8 / 1,92 = <mark>2,5</mark>. Ir al doble de velocidad multiplica la energía por 4, pero tener 10 veces más masa la multiplica por 10.",
+   "ojo": "La tentadora es la del turismo: es verdad que la velocidad cuenta al cuadrado, pero ese ×4 no compensa el ×10 de la masa. Tampoco es ×10: la mitad de velocidad lo reduce a la cuarta parte. (El cálculo de la energía no está en el manual; es física básica que explica su frase.)",
+   "rec": "Doble de velocidad = ×4; diez veces la masa = ×10.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 5",
+   "tq": "Turismo 1.200 kg a 40 km/h vs autobús 12.000 kg a 20 km/h",
+   "ta": "El autobús, unas 2,5 veces más energía.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     5
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1129,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "¿Qué es la «visión en túnel» en la valoración de la escena?",
+   "o": [
+    "Perder visión periférica por el estrés del rescate.",
+    "Trabajar solo en la zona caliente sin mirar el perímetro.",
+    "Fijarse solo en lo más llamativo y no ver otros riesgos o pacientes."
+   ],
+   "c": 2,
+   "o4": "Atender primero a la víctima más cercana al acceso.",
+   "que": "La visión en túnel es <mark>focalizar toda la atención en lo más llamativo o evidente</mark>, con lo que pueden pasar desapercibidas <mark>situaciones de riesgo</mark> para el paciente o el equipo, o no se presta una asistencia correcta a todos los pacientes.",
+   "porque": "Una herida aparatosa, un coche en llamas o un herido que grita atrapan la mirada; mientras, puede haber un cable caído, una fuga o un segundo herido callado, que suele ser el más grave.",
+   "ojo": "No es un fenómeno fisiológico de la vista: es un error de atención, y se evita parando un momento a mirar toda la escena antes de actuar.",
+   "rec": "Antes de mirar al herido, mira alrededor.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 5",
+   "tq": "Visión en túnel",
+   "ta": "Fijarse solo en lo llamativo y no ver otros riesgos.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1130,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "Llegáis a una agresión con un herido en el suelo y el agresor, armado, sigue en la zona. ¿Qué se hace?",
+   "o": [
+    "No intervenir hasta que la escena sea segura y pedir apoyo policial.",
+    "Sacar al herido en rescate de emergencia y valorarlo lejos.",
+    "Atender al herido con un compañero vigilando al agresor."
+   ],
+   "c": 0,
+   "o4": "Valorar al herido con el protocolo abreviado de 30 segundos.",
+   "que": "La primera medida ante un politraumatizado es <mark>asegurarse de que se trabaja en un ambiente seguro</mark>. <mark>No se ha de intervenir</mark> si la seguridad del equipo no está garantizada: hay que <mark>solicitar apoyo</mark> de otros recursos (más bomberos, policía, guardia civil…).",
+   "porque": "Si un rescatador resulta herido, el problema se duplica: hay una víctima más y un equipo menos para atenderla.",
+   "ojo": "Las otras dos son medidas «valientes» que ponen al equipo en el peligro que se quiere evitar. Vigilar a un agresor armado no es tarea de bomberos.",
+   "rec": "Primero yo, luego mi equipo, luego la víctima.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 5",
+   "tq": "Escena insegura (agresor armado)",
+   "ta": "No intervenir y pedir apoyo (policía).",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     5
+    ]
+   },
+   "int": 1,
+   "apl": 1
+  },
+  {
+   "id": 1131,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "¿En cuánto tiempo debe hacerse la estimación inicial de gravedad del politraumatizado?",
+   "o": [
+    "En menos de 2 minutos.",
+    "En menos de 30 segundos.",
+    "En menos de 10 segundos."
+   ],
+   "c": 1,
+   "o4": "En menos de 1 minuto.",
+   "que": "La estimación inicial de gravedad es una serie de acciones que en <mark>menos de 30 segundos</mark> permiten saber cómo está el paciente: <mark>consciencia, respiración, estado hemodinámico (pulso y relleno capilar) y respuesta neurológica (AVDN)</mark>.",
+   "porque": "Tiene que ser rápida porque sirve para decidir qué hacer primero y, si hay varias víctimas, para clasificarlas.",
+   "ojo": "No confundir con los 3 segundos del relleno capilar ni con los «10 minutos platino».",
+   "rec": "30 segundos: un vistazo y cuatro cosas (consciencia, respiración, pulso, AVDN).",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 6",
+   "tq": "Estimación inicial de gravedad: tiempo",
+   "ta": "Menos de 30 segundos.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     6
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1132,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "¿Desde qué altura se considera potencialmente grave a quien ha sufrido una caída?",
+   "o": [
+    "Más de 3 metros.",
+    "Más de 5 metros.",
+    "Más de 10 metros."
+   ],
+   "c": 1,
+   "o4": "Más de 2 metros.",
+   "que": "Se consideran <mark>potencialmente graves</mark> las víctimas de: <mark>caída de más de 5 m</mark>, onda expansiva, atrapamiento o aplastamiento, proyección fuera del automóvil, atropello como peatón o ciclista, accidente de coche o moto a gran velocidad y supervivientes de un accidente con víctimas mortales.",
+   "porque": "A más altura, más velocidad al llegar al suelo y más brusca la desaceleración vertical: aunque el paciente parezca bien, puede tener lesiones internas o de columna que aún no dan síntomas.",
+   "ojo": "Es un criterio para sospechar: una caída menor también puede ser grave (por ejemplo en ancianos).",
+   "rec": "5 metros ≈ un segundo piso.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 6",
+   "tq": "Caída potencialmente grave",
+   "ta": "Más de 5 metros.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     6
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1133,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "¿Cuál de estas víctimas debe considerarse potencialmente grave aunque parezca encontrarse bien?",
+   "o": [
+    "Un trabajador que ha caído desde una escalera de 2 metros.",
+    "El superviviente de un accidente en el que ha muerto otro ocupante.",
+    "El conductor de un coche golpeado por detrás en un atasco."
+   ],
+   "c": 1,
+   "o4": "Un motorista que se ha caído al arrancar en un semáforo.",
+   "que": "La lista de accidentes que convierten a la víctima en <mark>potencialmente grave</mark> incluye a los <mark>supervivientes iniciales de un accidente con víctimas mortales</mark>, además de caída de más de 5 m, onda expansiva, atrapamiento, proyección, atropello y accidentes a gran velocidad.",
+   "porque": "Si alguien ha muerto en el mismo accidente, la energía fue enorme; el que sobrevive recibió parte de ella y puede tener lesiones ocultas.",
+   "ojo": "Las otras son accidentes de baja energía (alcance en atasco, caída de 2 m, caída parado) que no están en la lista.",
+   "rec": "Si el accidente mató a uno, el otro es grave hasta que se demuestre lo contrario.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 6",
+   "tq": "Superviviente de accidente con muertos",
+   "ta": "Potencialmente grave.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     6
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1135,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "Politraumatizado inconsciente. ¿Cómo se abre la vía aérea según el manual?",
+   "o": [
+    "Elevando la mandíbula o con una cánula orofaríngea, alineando el cuello.",
+    "Con la maniobra frente-mentón en hiperextensión, como en el SVB.",
+    "Girando la cabeza de lado para que salgan las secreciones."
+   ],
+   "c": 0,
+   "o4": "Con la cabeza en flexión y el collarín puesto antes de tocarla.",
+   "que": "En el inconsciente se hace la <mark>apertura manual de la vía aérea mediante la elevación de la mandíbula o una cánula orofaríngea</mark>, junto con la alineación de la columna cervical y el collarín rígido.",
+   "porque": "Elevar la mandíbula abre la vía aérea sin mover el cuello; la frente-mentón echa la cabeza hacia atrás, y en un traumatizado eso puede dañar una médula cervical lesionada.",
+   "ojo": "La frente-mentón es la del SVB sin sospecha de trauma: en el politraumatizado se evita.",
+   "rec": "Trauma: la mandíbula sube, el cuello no se mueve.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 6",
+   "tq": "Abrir la vía aérea en el politraumatizado inconsciente",
+   "ta": "Elevación de la mandíbula o cánula orofaríngea.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1136,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "Durante la valoración primaria (B), ¿a partir de qué frecuencia respiratoria se habla de taquipnea como signo de alarma?",
+   "o": [
+    "Más de 22 respiraciones por minuto.",
+    "Más de 30 respiraciones por minuto.",
+    "Más de 16 respiraciones por minuto."
+   ],
+   "c": 0,
+   "o4": "Más de 20 respiraciones por minuto.",
+   "que": "Signos de alarma al valorar la ventilación: <mark>apnea</mark>, <mark>taquipnea (más de 22 rpm)</mark>, <mark>bradipnea (entre 6 y 9 rpm)</mark> y respiraciones agónicas ineficaces (gasping).",
+   "porque": "Respirar muy deprisa es la forma en que el cuerpo intenta compensar la falta de oxígeno (lesión torácica, shock): avisa de que algo grave pasa.",
+   "ojo": "16 rpm es el techo de la frecuencia «normal» que da el manual en la estimación inicial (12-16); la alarma la marca a partir de 22.",
+   "rec": "Taquipnea > 22: «dos patitos» que van deprisa.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 6",
+   "tq": "Taquipnea (signo de alarma)",
+   "ta": "Más de 22 rpm.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     6
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1137,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "Con la Escala de Coma de Glasgow, ¿qué puntuación indica un TCE grave?",
+   "o": [
+    "Menos de 13.",
+    "Menos de 6.",
+    "Menos de 9."
+   ],
+   "c": 2,
+   "o4": "Menos de 11.",
+   "que": "Glasgow de <mark>14-15</mark>: leve; de <mark>9 a 13</mark>: TCE moderado; <mark>por debajo de 9</mark>: TCE grave.",
+   "porque": "Con 8 o menos el paciente apenas responde y suele no proteger su vía aérea: necesita cuidados avanzados enseguida.",
+   "ojo": "El 13 es el techo del moderado, no el umbral del grave.",
+   "rec": "«Ocho, intubo»: con 8 o menos, grave.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 7",
+   "tq": "Glasgow de TCE grave",
+   "ta": "Menos de 9.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     7
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1138,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "En la valoración secundaria del politraumatizado, ¿qué zona se explora en último lugar?",
+   "o": [
+    "En la pelvis.",
+    "En la espalda.",
+    "En los pies."
+   ],
+   "c": 1,
+   "o4": "En las manos.",
+   "que": "En la valoración secundaria se usa el método <mark>«observar, escuchar y sentir»</mark>, siempre <mark>de cabeza a pies y finalizando en la espalda</mark>, reevaluando las constantes. <mark>Nunca debe retrasar el traslado</mark>.",
+   "porque": "La espalda se deja para el final porque para verla hay que movilizar al paciente en bloque, y eso solo se hace cuando lo demás está controlado.",
+   "ojo": "Aquí también se recogen los antecedentes del paciente y el mecanismo lesional.",
+   "rec": "Cabeza → pies → y por último, la espalda.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 7",
+   "tq": "Valoración secundaria: ¿dónde termina?",
+   "ta": "En la espalda.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     7
+    ]
+   }
+  },
+  {
+   "id": 1139,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "Víctima atrapada en su coche, consciente, respira y tiene pulso. El rescate va a ser largo. Además de seguir valorándola, ¿qué se plantea?",
+   "o": [
+    "Oxígeno a alta concentración y cuidados avanzados por el SVA.",
+    "Sacarla de inmediato en rescate de emergencia.",
+    "Esperar a la excarcelación para empezar la valoración secundaria."
+   ],
+   "c": 0,
+   "o4": "Quitarle el collarín para que esté más cómoda mientras dura.",
+   "que": "Si la víctima está <mark>consciente, respira, tiene pulso y está atrapada con un rescate prolongado</mark>, se valora administrar <mark>oxígeno a alta concentración</mark> y cuidados avanzados (fluidoterapia, analgesia, aislamiento de la vía aérea…) que realiza el equipo de <mark>Soporte Vital Avanzado</mark>.",
+   "porque": "Atrapada mucho tiempo, puede ir empeorando (sangrado interno, dolor, hipotermia): conviene tratarla dentro del coche en vez de esperar a sacarla.",
+   "ojo": "El rescate de emergencia es para quien no respira o no tiene pulso, no para una víctima estable.",
+   "rec": "Rescate largo = tratar dentro.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 7",
+   "tq": "Atrapado estable con rescate prolongado",
+   "ta": "O₂ a alta concentración y SVA.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     7
+    ]
+   },
+   "int": 1,
+   "apl": 1
+  },
+  {
+   "id": 1140,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "¿Cuál de estos NO es uno de los cuatro apoyos del collarín cervical rígido?",
+   "o": [
+    "Escapular.",
+    "Esternal.",
+    "Occipital."
+   ],
+   "c": 0,
+   "o4": "Clavicular.",
+   "que": "El collarín rígido tiene <mark>4 apoyos: mentoniano, esternal, clavicular y occipital</mark>. Es ajustable, tiene una abertura anterior, es translúcido a los rayos X y lleva pestañas para la mascarilla de oxígeno.",
+   "porque": "Apoyándose en la barbilla y la nuca por arriba y en el esternón y las clavículas por abajo, el collarín hace de «puntal» que impide doblar el cuello hacia delante o atrás.",
+   "ojo": "Las escápulas (omóplatos) están en la espalda, demasiado abajo para servir de apoyo al collarín.",
+   "rec": "Barbilla y nuca arriba; esternón y clavículas abajo.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 8",
+   "tq": "Apoyos del collarín rígido",
+   "ta": "Mentoniano, esternal, clavicular y occipital.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     8
+    ]
+   }
+  },
+  {
+   "id": 1141,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "¿Para qué sirve la abertura de la parte anterior del collarín rígido?",
+   "o": [
+    "Para que el paciente pueda hablar y tragar sin molestias.",
+    "Para tomar el pulso carotídeo y poder hacer una traqueotomía.",
+    "Para ventilar la piel del cuello y evitar sudoración."
+   ],
+   "c": 1,
+   "o4": "Para ver si hay sangrado en la columna cervical.",
+   "que": "La abertura anterior permite <mark>tomar el pulso carotídeo</mark> y <mark>hacer una traqueotomía</mark> si fuera necesario, sin quitar el collarín.",
+   "porque": "Quitar el collarín para acceder al cuello obligaría a volver a sujetar la cabeza a mano y arriesgarse a mover una lesión.",
+   "ojo": "Por el mismo motivo es translúcido a los rayos X: se puede radiografiar la columna sin retirarlo.",
+   "rec": "Agujero delante = pulso y tráquea.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 8",
+   "tq": "Abertura anterior del collarín",
+   "ta": "Pulso carotídeo y traqueotomía.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     8
+    ]
+   }
+  },
+  {
+   "id": 1142,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "Vas a poner el collarín a un paciente tumbado boca arriba. ¿Cómo se coloca?",
+   "o": [
+    "Colocando primero la parte delantera bajo la barbilla.",
+    "Deslizando primero la parte posterior bajo el cuello y cerrando delante.",
+    "Levantando un poco la cabeza para pasar el collarín."
+   ],
+   "c": 1,
+   "o4": "Girando la cabeza a un lado para pasarlo por detrás.",
+   "que": "Siempre <mark>entre dos personas</mark>: una sujeta el cuello con las dos manos alineando la cabeza, sin traccionar. Antes se <mark>mide el cuello de la mandíbula a la clavícula</mark> con la palma de la mano y se ajusta. <mark>Sentado</mark>: se empieza por delante. <mark>Tumbado</mark>: se <mark>desliza primero por detrás del cuello</mark> y se cierra con el velcro por delante, sin levantar la cabeza.",
+   "porque": "Tumbado, la nuca está apoyada en el suelo: hay que pasar la parte trasera por el hueco del cuello sin mover la cabeza. Sentado, la barbilla queda libre y la parte delantera sirve de referencia para centrarlo.",
+   "ojo": "Levantar la cabeza para pasarlo es justo lo que hay que evitar.",
+   "rec": "Tumbado: detrás primero; sentado: delante primero.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 8",
+   "tq": "Poner el collarín al paciente tumbado",
+   "ta": "Primero por detrás del cuello, cerrar delante.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     8
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1143,
+   "t": "Atención sanitaria",
+   "d": "difícil",
+   "q": "Politraumatizado inconsciente que ronca, con una herida en el antebrazo que sangra lentamente. Siguiendo el ABCDE del manual, ¿qué se hace primero?",
+   "o": [
+    "Abrir la vía aérea elevando la mandíbula con control cervical.",
+    "Comprimir la herida: la hemorragia causa el 80 % de las muertes precoces.",
+    "Valorar el Glasgow para saber si el TCE es grave."
+   ],
+   "c": 0,
+   "o4": "Exponer el tórax para ver si respira de forma simétrica.",
+   "que": "La valoración primaria sigue siempre la misma sistemática <mark>ABCDE</mark>: primero la <mark>vía aérea con control cervical</mark>, luego B, C (hemorragias), D y E. La <mark>obstrucción de la vía aérea</mark> es la causa más frecuente de muerte evitable en el trauma grave.",
+   "porque": "Paso a paso: el ronquido indica que la lengua tapa la vía aérea; sin aire, en pocos minutos hay daño cerebral. Un sangrado lento del antebrazo tarda mucho más en poner la vida en peligro. Por eso se abre antes la vía aérea y enseguida se comprime la herida.",
+   "ojo": "La tentadora usa un dato real (80 %), pero esas muertes son por grandes hemorragias. Ojo: los protocolos actuales (xABCDE) ponen delante la <mark>hemorragia exanguinante</mark> (masiva, a chorro); un sangrado lento no lo es.",
+   "rec": "Ronquido = vía aérea primero; sangrado lento = después, en la circulación.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 6",
+   "tq": "Inconsciente que ronca + sangrado lento: ¿primero?",
+   "ta": "Abrir la vía aérea con control cervical.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     6
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1144,
+   "t": "Atención sanitaria",
+   "d": "normal",
+   "q": "Al llegar a un conductor accidentado, ¿por qué conviene abordarle de frente siempre que sea posible?",
+   "o": [
+    "Para ver mejor la expresión de su cara.",
+    "Para no tapar la salida por la puerta.",
+    "Para que no gire el cuello al responder."
+   ],
+   "c": 2,
+   "o4": "Para poder tomarle el pulso radial.",
+   "que": "Se comprueba la consciencia preguntando si tiene dolor, y <mark>el acceso debe ser de frente</mark> siempre que sea posible: <mark>así la víctima no girará el cuello</mark> para responder.",
+   "porque": "Cualquier persona se gira hacia quien le habla. Si tiene una lesión cervical, ese giro puede dañar la médula; hablándole de frente se evita sin necesidad de sujetarle aún.",
+   "ojo": "Lo mismo se hace al poner el collarín: se aborda de frente para tranquilizarle y explicarle lo que se va a hacer.",
+   "rec": "Háblale de frente o te mirará girando el cuello.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 7",
+   "tq": "¿Por qué abordar de frente al accidentado?",
+   "ta": "Para que no gire el cuello.",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     7
+    ]
+   }
   }
  ],
  "glosario": [
@@ -1014,6 +1949,100 @@
    "d": "Interruptor automático telemandado de las líneas de distribución: corta ante una falla y reconecta solo (en red aérea, 3 reenganches en menos de 3 minutos).",
    "tema": "Instalaciones eléctricas",
    "f": "Infraestructuras eléctricas (Tema 19), pág. 16",
+   "solo": 1
+  },
+  {
+   "t": "Politraumatizado",
+   "a": [
+    "paciente politraumatizado",
+    "politrauma"
+   ],
+   "d": "Según la OMS, herido de origen traumático con una o más lesiones, de las que al menos una supone un riesgo vital.",
+   "tema": "Atención sanitaria",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 1",
+   "solo": 1
+  },
+  {
+   "t": "Distribución trimodal",
+   "a": [
+    "mortalidad trimodal",
+    "tres picos de mortalidad"
+   ],
+   "d": "Patrón de las muertes por trauma en tres picos: inmediato (minutos, 15 %), precoz (primeras horas, 55-60 %, potencialmente evitable) y tardío (días o semanas, 15-20 %).",
+   "tema": "Atención sanitaria",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 2",
+   "solo": 1
+  },
+  {
+   "t": "Biomecánica del trauma",
+   "a": [
+    "biomecánica"
+   ],
+   "d": "Ciencia que estudia el riesgo de lesiones en el cuerpo humano según los mecanismos que las producen; sirve también para diseñar vehículos más seguros.",
+   "tema": "Atención sanitaria",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 2",
+   "solo": 1
+  },
+  {
+   "t": "Latigazo cervical",
+   "a": [
+    "latigazo"
+   ],
+   "d": "Hiperextensión forzada del cuello en la colisión por alcance: el asiento empuja el tronco hacia delante y la cabeza se queda atrás. Lo evita un reposacabezas bien colocado.",
+   "tema": "Atención sanitaria",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 4",
+   "solo": 1
+  },
+  {
+   "t": "Visión en túnel",
+   "a": [
+    "vision en tunel"
+   ],
+   "d": "Error de atención en la escena: centrarse solo en lo más llamativo y no ver otros riesgos o pacientes.",
+   "tema": "Atención sanitaria",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 5",
+   "solo": 1
+  },
+  {
+   "t": "Taquipnea",
+   "a": [
+    "taquipnea"
+   ],
+   "d": "Frecuencia respiratoria alta; en la valoración primaria del trauma, signo de alarma por encima de 22 rpm.",
+   "tema": "Atención sanitaria",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Bradipnea",
+   "a": [
+    "bradipnea"
+   ],
+   "d": "Frecuencia respiratoria baja; el manual la sitúa entre 6 y 9 rpm como signo de alarma.",
+   "tema": "Atención sanitaria",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Gasping",
+   "a": [
+    "respiración agónica",
+    "respiraciones agónicas"
+   ],
+   "d": "Respiraciones agónicas ineficaces: boqueadas que no ventilan. Se tratan como ausencia de respiración.",
+   "tema": "Atención sanitaria",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Cánula orofaríngea",
+   "a": [
+    "cánula de Guedel",
+    "Guedel"
+   ],
+   "d": "Tubo curvo que se introduce por la boca para evitar que la lengua obstruya la vía aérea del paciente inconsciente.",
+   "tema": "Atención sanitaria",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 6",
    "solo": 1
   }
  ]
