@@ -862,7 +862,7 @@
 {
 "id": 44,
 "t": "Procedimiento administrativo",
-"d": "difícil",
+"d": "normal",
 "q": "15 días (Ley 39/2015)",
 "o": [
 "Plazo para iniciar el procedimiento tras adoptar medidas provisionales previas.",
@@ -1802,7 +1802,7 @@
 {
 "id": 91,
 "t": "EBEP",
-"d": "difícil",
+"d": "normal",
 "q": "Se nombra a un funcionario interino por exceso o acumulación de tareas. Según el art. 10 del TREBEP, su nombramiento puede durar como máximo:",
 "o": [
 "9 meses dentro de un periodo de 18 meses.",
@@ -2882,7 +2882,7 @@
 {
 "id": 145,
 "t": "CTE DB-SI",
-"d": "difícil",
+"d": "normal",
 "q": "Un edificio de viviendas tiene una altura de evacuación de 30 m. Según el DB-SI 4, ¿cuál de estas instalaciones debe tener obligatoriamente?",
 "o": [
 "Columna seca.",
@@ -2922,7 +2922,7 @@
 {
 "id": 147,
 "t": "Corte y soldadura",
-"d": "difícil",
+"d": "normal",
 "q": "Según el manual, la lanza térmica atraviesa unos 25 mm de acero en 5 segundos. A ese ritmo, ¿cuánto tardaría en atravesar 50 mm de acero?",
 "o": [
 "Unos 10 segundos.",
@@ -2942,7 +2942,7 @@
 {
 "id": 148,
 "t": "Trabajos en altura",
-"d": "difícil",
+"d": "normal",
 "q": "Una cuerda para trabajos verticales debe garantizar una resistencia de 22 kN. Según el manual, ¿de qué clase es y qué alargamiento aproximado tiene?",
 "o": [
 "Semiestática de clase A, con un alargamiento de un 5 %.",
@@ -2962,7 +2962,7 @@
 {
 "id": 149,
 "t": "EBEP",
-"d": "difícil",
+"d": "normal",
 "q": "Fallece el abuelo de una funcionaria y el fallecimiento se produce en otra localidad. Según el art. 48 del TREBEP, ¿cuántos días de permiso le corresponden?",
 "o": [
 "Cuatro días hábiles.",
@@ -6215,7 +6215,7 @@
 {
 "id": 310,
 "t": "EPI",
-"d": "difícil",
+"d": "normal",
 "q": "Sobre los pasos para seleccionar un EPI (identificar riesgos, analizar trabajo y trabajador, definir características, comparar con el mercado…), la guía dice que:",
 "o": [
 "Empiezan siempre por consultar a los trabajadores.",
@@ -6565,7 +6565,7 @@
 {
 "id": 328,
 "t": "EPI",
-"d": "difícil",
+"d": "normal",
 "q": "Según la nota de la guía sobre la norma EN 795, ¿qué tipos de dispositivos de anclaje SÍ se consideran EPI según el Reglamento (UE) 2016/425?",
 "o": [
 "Todos los tipos de la norma.",
@@ -6793,7 +6793,7 @@
 {
 "id": 339,
 "t": "Incendios de vegetación",
-"d": "difícil",
+"d": "normal",
 "q": "Un fuego avanza por las copas de los árboles, pero si se elimina el combustible de superficie se detiene. ¿Qué tipo de fuego es?",
 "o": [
 "Antorcheo.",
@@ -6853,7 +6853,7 @@
 {
 "id": 342,
 "t": "Incendios de vegetación",
-"d": "difícil",
+"d": "normal",
 "q": "Dentro del perímetro de un incendio queda una zona de combustible sin quemar. ¿Cómo se llama?",
 "o": [
 "Dedo.",
@@ -7015,7 +7015,7 @@
 {
 "id": 350,
 "t": "Incendios de vegetación",
-"d": "difícil",
+"d": "normal",
 "q": "Sobre la estructura de la capa de combustible, ¿qué afirmación es correcta?",
 "o": [
 "Ambas favorecen sobre todo la convección.",
@@ -7670,7 +7670,7 @@
 {
 "id": 382,
 "t": "Arbolado urbano",
-"d": "difícil",
+"d": "normal",
 "q": "Paso, longitud y galga definen una cadena. ¿Qué afirmación es correcta?",
 "o": [
 "La longitud es el número de eslabones motrices y la galga, su grosor.",
@@ -7876,7 +7876,7 @@
 {
 "id": 392,
 "t": "Arbolado urbano",
-"d": "difícil",
+"d": "normal",
 "q": "Las protecciones anticorte funcionan por deslizamiento o por atrapamiento. ¿Qué afirmación es correcta?",
 "o": [
 "Todas las prendas anticorte protegen por deslizamiento.",
@@ -8300,7 +8300,7 @@
 {
 "id": 413,
 "t": "Constitución",
-"d": "difícil",
+"d": "normal",
 "q": "Según el art. 20.4 CE, las libertades de expresión e información tienen su límite especialmente en el derecho al honor, a la intimidad, a la propia imagen y…",
 "o": [
 "… a la protección de la juventud y de la infancia.",
@@ -8601,7 +8601,7 @@
 {
 "id": 428,
 "t": "Constitución",
-"d": "difícil",
+"d": "normal",
 "q": "Según el art. 143.2 CE, ¿quiénes tienen la iniciativa del proceso autonómico y en qué plazo deben cumplirse los requisitos?",
 "o": [
 "Todas las Diputaciones interesadas y la mitad de los municipios; en seis meses.",
@@ -8661,7 +8661,7 @@
 {
 "id": 431,
 "t": "Estatuto CAM",
-"d": "difícil",
+"d": "normal",
 "q": "Según el Estatuto de Autonomía de Madrid, en las materias de su competencia, ¿a quién corresponde cada potestad?",
 "o": [
 "La legislativa y la reglamentaria, a la Asamblea; la ejecutiva, al Consejo de Gobierno.",
@@ -8743,7 +8743,7 @@
 {
 "id": 435,
 "t": "Constitución",
-"d": "difícil",
+"d": "normal",
 "q": "¿En qué artículo de la Constitución se garantiza la irretroactividad de las disposiciones sancionadoras no favorables?",
 "o": [
 "En el 9.3.",
@@ -8909,7 +8909,7 @@
 {
 "id": 443,
 "t": "Incendios de vegetación",
-"d": "difícil",
+"d": "normal",
 "q": "¿Qué afirmación es correcta sobre los vientos catabático y anabático?",
 "o": [
 "Ambos bajan por la ladera, de día y de noche.",
@@ -9522,7 +9522,7 @@
 {
 "id": 473,
 "t": "Incendios de vegetación",
-"d": "difícil",
+"d": "normal",
 "q": "Una columna de humo forma un ángulo de unos 45° con el suelo. Según el manual, ¿qué indica?",
 "o": [
 "Vientos de unos 20 a 30 nudos y foco peligroso.",
@@ -9602,7 +9602,7 @@
 {
 "id": 477,
 "t": "EPI",
-"d": "difícil",
+"d": "normal",
 "q": "Unas gafas de montura integral con ventilación indirecta, ¿frente a qué pueden proteger según la guía?",
 "o": [
 "Frente a polvo fino, polvo grueso y gotas.",
@@ -9702,7 +9702,7 @@
 {
 "id": 482,
 "t": "EPI",
-"d": "difícil",
+"d": "normal",
 "q": "¿Qué diferencia hay entre un sistema de retención y uno de sujeción (posicionamiento)?",
 "o": [
 "El de retención detiene la caída; el de sujeción la impide.",
@@ -10109,7 +10109,7 @@
 {
 "id": 502,
 "t": "EPI",
-"d": "difícil",
+"d": "normal",
 "q": "En una atmósfera explosiva sin riesgo de choque ni arco eléctrico, ¿qué calzado puede usarse? ¿Y si hay riesgo de choque y arco?",
 "o": [
 "Sin riesgo: solo antiestático. Con riesgo: conductor.",
@@ -10373,7 +10373,7 @@
 {
 "id": 515,
 "t": "Instalaciones eléctricas",
-"d": "difícil",
+"d": "normal",
 "q": "Según la Ley del Sector Eléctrico, ¿a qué red pertenece una línea submarina que une una isla con la península?",
 "o": [
 "Al transporte secundario, solo si supera 220 kV.",
@@ -10742,7 +10742,7 @@
 {
 "id": 533,
 "t": "Instalaciones eléctricas",
-"d": "difícil",
+"d": "normal",
 "q": "Una línea subterránea de AT tiene que cruzar una tubería de gas. Según el manual, ¿cómo se instala siempre que sea posible?",
 "o": [
 "Por debajo de la tubería, a 0,25 m como mínimo.",
@@ -11747,7 +11747,7 @@
 {
 "id": 582,
 "t": "Agua fría",
-"d": "difícil",
+"d": "normal",
 "q": "Hay que instalar un hidrante en la red de distribución de un municipio. Según el Canal de Isabel II, ¿dónde se puede?",
 "o": [
 "En la principal y en los ramales.",
@@ -11934,7 +11934,7 @@
 {
 "id": 591,
 "t": "Agua fría",
-"d": "difícil",
+"d": "normal",
 "q": "¿En qué norma la llave de corte general forma parte de la acometida?",
 "o": [
 "En las dos.",
@@ -12490,7 +12490,7 @@
 {
 "id": 618,
 "t": "Corte y soldadura",
-"d": "difícil",
+"d": "normal",
 "q": "¿Qué nivel mínimo de cristal inactínico usamos con el oxicorte? ¿Y con la lanza térmica?",
 "o": [
 "Ambos, nivel 5.",
@@ -12944,7 +12944,7 @@
 {
 "id": 640,
 "t": "Corte y soldadura",
-"d": "difícil",
+"d": "normal",
 "q": "Hay que empezar un corte con plasma en el interior de una chapa, no en el borde. ¿Cómo se coloca la antorcha?",
 "o": [
 "Inclinada entre 30º y 45º y, una vez iniciado el corte, girada a 90º.",
@@ -12965,7 +12965,7 @@
 {
 "id": 641,
 "t": "Corte y soldadura",
-"d": "difícil",
+"d": "normal",
 "q": "Estás cortando con plasma y paras el corte soltando el gatillo. ¿Qué pasa con el aire comprimido?",
 "o": [
 "Se corta a la vez que el arco, al soltar el gatillo.",
@@ -12985,7 +12985,7 @@
 {
 "id": 642,
 "t": "Corte y soldadura",
-"d": "difícil",
+"d": "normal",
 "q": "Hay que soldar con arco una chapa fina sin quemarla ni agujerearla. ¿Qué polaridad se usa?",
 "o": [
 "Inversa: portaelectrodo al negativo y masa al positivo.",
@@ -13310,7 +13310,7 @@
 {
 "id": 658,
 "t": "Protección civil",
-"d": "difícil",
+"d": "normal",
 "q": "Según el art. 4 de la Ley 17/2015, la Estrategia Nacional de Protección Civil, que alinea las actuaciones de la Administración General del Estado, la aprueba:",
 "o": [
 "El Consejo Nacional de Protección Civil, a propuesta del Ministro del Interior.",
@@ -13776,7 +13776,7 @@
 {
 "id": 681,
 "t": "Procedimiento administrativo",
-"d": "difícil",
+"d": "normal",
 "q": "Según el art. 2.3 de la Ley 39/2015, ¿cuál de estas entidades NO tiene la consideración de Administración Pública?",
 "o": [
 "Un organismo público dependiente del Estado.",
@@ -14679,7 +14679,7 @@
 {
 "id": 717,
 "t": "Edificaciones",
-"d": "difícil",
+"d": "normal",
 "q": "¿A qué equivale una tensión de 1 N/mm²?",
 "o": [
 "A 1 MPa, unos 10 kg/cm².",
@@ -15521,7 +15521,7 @@
 {
 "id": 749,
 "t": "Igualdad",
-"d": "difícil",
+"d": "normal",
 "q": "Según la Ley 4/2023, denegar ajustes razonables a una persona con discapacidad se considera…",
 "o": [
 "Discriminación directa.",
@@ -15547,7 +15547,7 @@
 {
 "id": 750,
 "t": "Igualdad",
-"d": "difícil",
+"d": "normal",
 "q": "Una mujer trans con discapacidad sufre una forma específica de discriminación porque ambas causas concurren e interactúan entre sí. Según la Ley 4/2023, es discriminación…",
 "o": [
 "Interseccional.",
@@ -15601,7 +15601,7 @@
 {
 "id": 752,
 "t": "Igualdad",
-"d": "difícil",
+"d": "normal",
 "q": "La Ley 4/2023 define el acoso discriminatorio por el entorno que crea. ¿Qué calificativo de ese entorno aparece en la Ley 4/2023 y NO en la definición de acoso de la LO 3/2007?",
 "o": [
 "Hostil.",
@@ -15967,7 +15967,7 @@
 {
 "id": 766,
 "t": "Igualdad",
-"d": "difícil",
+"d": "normal",
 "q": "En el III Plan de Igualdad del Ayuntamiento de Madrid, ¿en qué líneas de intervención hay un objetivo de eliminar o suprimir el sexismo y los estereotipos?",
 "o": [
 "En la comunicación y en las personas.",
@@ -18481,7 +18481,7 @@
 {
 "id": 861,
 "t": "CTE DB-SI",
-"d": "difícil",
+"d": "normal",
 "q": "Un ascensor comunica un aparcamiento con las plantas de viviendas (sectores distintos). En su acceso desde el aparcamiento, ¿qué exige el DB-SI?",
 "o": [
 "Siempre un vestíbulo de independencia con puerta EI2 30-C5.",
@@ -18588,7 +18588,7 @@
 {
 "id": 865,
 "t": "CTE DB-SI",
-"d": "difícil",
+"d": "normal",
 "q": "Un espacio diáfano puede constituir un único sector que supere los límites de superficie si, entre otras condiciones:",
 "o": [
 "Al menos el 90 % está en una planta y el 75 % de su perímetro es fachada.",
@@ -18939,7 +18939,7 @@
 {
 "id": 878,
 "t": "CTE DB-SI",
-"d": "difícil",
+"d": "normal",
 "q": "Según la tabla 1.2 del DB-SI, ¿qué resistencia al fuego se exige a las paredes de un sector de riesgo mínimo situado en planta bajo rasante?",
 "o": [
 "EI 120, como sobre rasante.",
@@ -19180,7 +19180,7 @@
 {
 "id": 887,
 "t": "Haciendas locales",
-"d": "difícil",
+"d": "normal",
 "q": "Un servicio local de solicitud voluntaria, ¿cuándo se cobra igualmente como tasa?",
 "o": [
 "Solo si una ley lo reserva expresamente al sector público.",
@@ -19390,7 +19390,7 @@
 {
 "id": 895,
 "t": "Haciendas locales",
-"d": "difícil",
+"d": "normal",
 "q": "Un comerciante pide al ayuntamiento que enarene la calle helada frente a su tienda. ¿Puede cobrársele una tasa?",
 "o": [
 "No: es protección civil, que es siempre gratuita.",
@@ -19442,7 +19442,7 @@
 {
 "id": 897,
 "t": "Haciendas locales",
-"d": "difícil",
+"d": "normal",
 "q": "El agua de un municipio la cobra una empresa concesionaria. ¿Qué naturaleza tiene esa contraprestación, fijada coactivamente?",
 "o": [
 "Prestación patrimonial de carácter público no tributaria.",
@@ -19601,7 +19601,7 @@
 {
 "id": 903,
 "t": "Haciendas locales",
-"d": "difícil",
+"d": "normal",
 "q": "¿Qué obra de un ayuntamiento NO puede financiarse con contribuciones especiales?",
 "o": [
 "La que realiza una sociedad 100 % municipal.",
@@ -19679,7 +19679,7 @@
 {
 "id": 906,
 "t": "Haciendas locales",
-"d": "difícil",
+"d": "normal",
 "q": "¿Cuándo cobra un ayuntamiento un precio público, y no una tasa, por un servicio?",
 "o": [
 "Si es de solicitud voluntaria y también lo presta el sector privado.",
@@ -20049,7 +20049,7 @@
 {
 "id": 926,
 "t": "Tráfico (APRAT)",
-"d": "difícil",
+"d": "normal",
 "q": "Circulando con el alumbrado prioritario encendido, ¿cuál es uno de los errores más comunes que señala el manual?",
 "o": [
 "Llevar encendida la luz de cruce.",
@@ -20235,7 +20235,7 @@
 {
 "id": 933,
 "t": "Tráfico (APRAT)",
-"d": "difícil",
+"d": "normal",
 "q": "El «rescate precoz ante riesgo vital inminente sin presencia de bomberos en el lugar» figura entre las funciones de…",
 "o": [
 "Solo la ATGC.",
@@ -20659,7 +20659,7 @@
 {
 "id": 949,
 "t": "Tráfico (APRAT)",
-"d": "difícil",
+"d": "normal",
 "q": "Según las normas de ubicación del manual, ¿en qué calzadas basta con colocar un solo triángulo de preseñalización?",
 "o": [
 "De sentido único o de más de 3 carriles.",
@@ -20685,7 +20685,7 @@
 {
 "id": 950,
 "t": "Tráfico (APRAT)",
-"d": "difícil",
+"d": "normal",
 "q": "El accidente está en la mediana de una autovía y los vehículos de emergencia llegan por calzadas distintas. Si hay dudas sobre desde cuál atenderlo, ¿cuál se toma como referencia?",
 "o": [
 "Aquella por la que circulaba el vehículo accidentado.",
@@ -20712,7 +20712,7 @@
 {
 "id": 951,
 "t": "Tráfico (APRAT)",
-"d": "difícil",
+"d": "normal",
 "q": "Según las recomendaciones de ubicación, ¿cuál es el orden de preferencia para colocar los vehículos de emergencia, de más a menos preferible?",
 "o": [
 "Fuera de la plataforma; carril derecho; arcén derecho; arcén y parte del carril derecho.",
@@ -21167,7 +21167,7 @@
 {
 "id": 968,
 "t": "Régimen local",
-"d": "difícil",
+"d": "normal",
 "q": "¿Cuál de estas comisiones existe en TODOS los municipios?",
 "o": [
 "La Comisión Especial de Cuentas.",
@@ -21247,7 +21247,7 @@
 {
 "id": 971,
 "t": "Régimen local",
-"d": "difícil",
+"d": "normal",
 "q": "En el régimen común de la LBRL, la oferta de empleo público la aprueba el Alcalde. ¿Y en el Ayuntamiento de Madrid, según la Ley 22/2006?",
 "o": [
 "El Alcalde, igual que en el régimen común.",
@@ -21353,7 +21353,7 @@
 {
 "id": 975,
 "t": "Régimen local",
-"d": "difícil",
+"d": "normal",
 "q": "Declaración de lesividad de los actos del Ayuntamiento (régimen común): ¿quién la declara y quién la propone en materias de la Alcaldía?",
 "o": [
 "La declara el Pleno; el Alcalde tiene la iniciativa para proponerla.",
@@ -21380,7 +21380,7 @@
 {
 "id": 976,
 "t": "Régimen local",
-"d": "difícil",
+"d": "normal",
 "q": "Retribuciones complementarias de los funcionarios (LBRL): ¿quién fija la cuantía de las fijas y periódicas y quién distribuye las que no lo son?",
 "o": [
 "El Pleno se encarga de ambas.",
@@ -21648,7 +21648,7 @@
 {
 "id": 986,
 "t": "Régimen local",
-"d": "difícil",
+"d": "normal",
 "q": "En el Pleno del Ayuntamiento de Madrid, ¿qué mayoría exige la aprobación de los presupuestos?",
 "o": [
 "Mayoría simple.",
@@ -21700,7 +21700,7 @@
 {
 "id": 988,
 "t": "Régimen local",
-"d": "difícil",
+"d": "normal",
 "q": "En el Ayuntamiento de Madrid, ¿en quién puede delegar el Pleno sus competencias delegables?",
 "o": [
 "En el Alcalde y en la Junta de Gobierno.",
@@ -21726,7 +21726,7 @@
 {
 "id": 989,
 "t": "Régimen local",
-"d": "difícil",
+"d": "normal",
 "q": "En Madrid, el Alcalde nombra miembro de la Junta de Gobierno a una persona que no es concejal. ¿Puede nombrarla también Teniente de Alcalde?",
 "o": [
 "No: los Tenientes se nombran entre miembros de la Junta que sean concejales.",
@@ -22602,7 +22602,7 @@
 {
 "id": 1022,
 "t": "Patología cardiovascular",
-"d": "difícil",
+"d": "normal",
 "q": "Según el manual, ¿en qué posición se coloca a un paciente con síndrome coronario agudo y a uno con edema agudo de pulmón?",
 "o": [
 "SCA semisentado; EAP tumbado con las piernas elevadas.",
@@ -22628,7 +22628,7 @@
 {
 "id": 1023,
 "t": "Patología cardiovascular",
-"d": "difícil",
+"d": "normal",
 "q": "Según el manual, ordene los tipos de síncope de MÁS LEVE a MÁS GRAVE:",
 "o": [
 "Reflejo, ortostático y cardiaco.",
@@ -23079,7 +23079,7 @@
 {
 "id": 1040,
 "t": "PRL",
-"d": "difícil",
+"d": "normal",
 "q": "Según la LPRL, ¿hasta cuántos trabajadores puede el empresario asumir él mismo la prevención si trabaja habitualmente en el centro y tiene capacidad?",
 "o": [
 "Hasta 6; o hasta 50 si tiene un único centro.",
@@ -23612,7 +23612,7 @@
 {
 "id": 1060,
 "t": "Reglamento Bomberos",
-"d": "difícil",
+"d": "normal",
 "q": "En plena guardia, un bombero tiene que salir por un asunto familiar grave y urgente de duración imprevisible, y no se localiza al Jefe de Guardia. Según el Reglamento, ¿qué se hace?",
 "o": [
 "No puede salir hasta que se localice al Jefe de Guardia.",
@@ -23799,7 +23799,7 @@
 {
 "id": 1067,
 "t": "Reglamento Bomberos",
-"d": "difícil",
+"d": "normal",
 "q": "En un siniestro, ¿quién puede disponer la evacuación de un edificio y cortar el gas, y quién puede recabar la presencia de otros cuerpos de seguridad?",
 "o": [
 "Las dos cosas, el Jefe de la dotación del siniestro.",

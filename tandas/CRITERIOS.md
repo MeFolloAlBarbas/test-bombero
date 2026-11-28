@@ -197,6 +197,15 @@ marcarla con `revisar`.
   ~5 estilo examen · ~4 intervención · ~2 dibujo. Temas variados; priorizar los menos usados.
 
 ## Difíciles (las de las 20:00)
+- **MÁXIMA DIFICULTAD DE VERDAD (usuario, 28/11/2026: «la de hoy de las 20 no ha sido de máxima dificultad, para nada»,
+  era la 43, riesgo/peligro con las definiciones intercambiadas).** `d: difícil` es SOLO para preguntas que obligan a
+  RAZONAR: concepto aplicado a un caso raro (la del diferencial, id 48), supuesto práctico con una opción tentadora que
+  falla por un detalle (45 pulsioxímetro y CO, 87 pretensores, 88 límite de inflamabilidad, 453 reventón), aplicación o
+  deducción, cálculo con trampa. **NO son difíciles** (van como `normal`): recordar un dato o una cifra aunque sea rara,
+  definiciones intercambiadas, «Ambas», doble dato literal, una regla de tres evidente (25 mm en 5 s → 50 mm en 10 s),
+  qué artículo/órgano/plazo dice la ley. Prueba: si quien se ha leído el tema una vez la acierta sin pensar, no es difícil.
+  Se reetiquetaron 62 «difíciles» flojas como normales y se cambiaron 6 de las 20:00 futuras. Hacen falta MUCHAS más
+  difíciles de verdad: el 28/11 quedaban 25 sin usar (menos de un mes). Unas 9-10 por noche, sobre todo de temas técnicos.
 - Saberse un dato NO es difícil: la opción tentadora debe ser la equivocada. Tipos: al revés (solo el
   dato y a qué corresponde, con «Ambas»), doble dato, supuesto doble, **concepto en un caso raro**
   (el favorito del usuario: la del diferencial que no salta en un contacto fase-neutro), definiciones
