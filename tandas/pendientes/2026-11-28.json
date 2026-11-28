@@ -3713,6 +3713,918 @@
     ]
    },
    "ex": 1
+  },
+  {
+   "id": 1214,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "¿Qué superficie mínima de cabina debe tener un ascensor de emergencia?",
+   "o": [
+    "1,00 m²",
+    "1,40 m²",
+    "2,10 m²"
+   ],
+   "c": 1,
+   "o4": "1,80 m²",
+   "que": "Mínimos del ascensor de emergencia (uso exclusivo de bomberos): carga de <mark>630 kg</mark>, cabina de <mark>1,40 m²</mark> y ancho de paso de <mark>0,80 m</mark>.",
+   "porque": "No basta con que aguante peso: en la cabina tienen que caber los bomberos con su equipo y su material (o una persona evacuada tumbada), y eso lo da la superficie, no la carga.",
+   "ojo": "No mezclar las tres cifras: 630 es peso (kg), 1,40 es superficie (m²) y 0,80 es la puerta (m).",
+   "rec": "Emergencia: 630 kg en 1,40 m² con puerta de 0,80.",
+   "f": "Rescate en ascensores (Tema 10), pág. 4",
+   "tq": "Superficie mínima de cabina del ascensor de emergencia",
+   "ta": "1,40 m².",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     4
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1215,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "¿Qué ancho de paso mínimo exige la normativa en un ascensor de emergencia?",
+   "o": [
+    "1,00 m",
+    "0,80 m",
+    "0,70 m"
+   ],
+   "c": 1,
+   "o4": "0,60 m",
+   "que": "El ascensor de emergencia debe tener un <mark>ancho de paso mínimo de 0,80 m</mark>, además de 630 kg de carga y 1,40 m² de cabina.",
+   "porque": "La puerta es el cuello de botella: por ella tienen que entrar los bomberos equipados con ERA y material, y salir personas que no pueden caminar.",
+   "ojo": "0,80 m es el paso de la puerta, no el ancho de la cabina.",
+   "rec": "Puerta de bomberos: 80 cm, como una puerta normal de vivienda.",
+   "f": "Rescate en ascensores (Tema 10), pág. 4",
+   "tq": "Ancho de paso del ascensor de emergencia",
+   "ta": "0,80 m.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     4
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1216,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "En un ascensor de doble cabina, ¿a qué pisos da servicio la cabina inferior?",
+   "o": [
+    "A los pares.",
+    "A los impares.",
+    "A los sótanos y a la planta baja."
+   ],
+   "c": 1,
+   "o4": "A todos, alternándose con la superior.",
+   "que": "Doble cabina: <mark>dos cabinas superpuestas</mark> en un mismo cuerpo; la <mark>inferior para los pisos impares</mark> y la <mark>superior para los pares</mark>. Se instalan en grandes edificios y en minas.",
+   "porque": "Las dos cabinas están separadas exactamente una planta: cuando la de abajo para en el 1, la de arriba queda en el 2. Así un solo hueco mueve el doble de gente, y por eso se aprovecha más el espacio.",
+   "ojo": "En las minas son frecuentes los ascensores de hasta tres pisos.",
+   "rec": "Abajo, impares (el 1 está debajo del 2).",
+   "f": "Rescate en ascensores (Tema 10), pág. 4",
+   "tq": "Doble cabina: ¿qué pisos atiende la inferior?",
+   "ta": "Los impares (la superior, los pares).",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1217,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "¿Qué tipo de ascensor hidráulico se usa en los montacargas para grandes cargas en recorridos cortos?",
+   "o": [
+    "Impulsión diferencial 2:1.",
+    "Doble impulsión directa e indirecta lateral.",
+    "Impulsión directa lateral."
+   ],
+   "c": 1,
+   "o4": "Impulsión directa 1:1 con foso profundo.",
+   "que": "Tipos de hidráulicos: directa 1:1 (foso profundo), <mark>directa lateral</mark> (cargas moderadas y pequeños recorridos), diferencial 2:1 (sin foso profundo) y <mark>doble impulsión directa e indirecta lateral</mark>: los <mark>montacargas</mark>, para <mark>grandes cargas en recorridos cortos</mark>.",
+   "porque": "Con dos pistones empujando, la carga se reparte entre los dos y se pueden subir pesos grandes. A cambio, el recorrido del pistón limita la altura: por eso son de recorrido corto.",
+   "ojo": "La directa lateral también es de recorridos pequeños, pero para cargas moderadas: la diferencia está en el peso.",
+   "rec": "Doble impulsión = doble fuerza: montacargas.",
+   "f": "Rescate en ascensores (Tema 10), pág. 4",
+   "tq": "Hidráulico para montacargas (grandes cargas, recorrido corto)",
+   "ta": "Doble impulsión directa e indirecta lateral.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1218,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "¿En qué lugares se suelen instalar los ascensores hidráulicos?",
+   "o": [
+    "Donde no hay suministro eléctrico fiable.",
+    "Donde importa controlar el ruido o falta espacio.",
+    "En edificios de gran altura, por su rapidez."
+   ],
+   "c": 1,
+   "o4": "Solo en edificios industriales.",
+   "que": "Los hidráulicos funcionan con una <mark>bomba que impulsa fluido a presión</mark> hacia un pistón. Se usan <mark>donde es importante controlar el ruido o hay problemas de espacio</mark>. Su velocidad es baja (0,1-1,75 m/s).",
+   "porque": "No necesitan máquina ni poleas en lo alto del edificio (la maquinaria va abajo o en el foso) y la bomba es silenciosa; a cambio, el pistón limita el recorrido y la velocidad.",
+   "ojo": "Para gran altura se usan los eléctricos sin engranajes (2-10 m/s). Y el hidráulico también necesita corriente: la bomba es eléctrica.",
+   "rec": "Hidráulico: silencioso y en poco sitio, pero lento y bajo.",
+   "f": "Rescate en ascensores (Tema 10), pág. 4",
+   "tq": "¿Dónde se instalan los ascensores hidráulicos?",
+   "ta": "Donde importa el ruido o falta espacio.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1219,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "¿Qué tensiones hay en el interior del cuadro de maniobras de un ascensor?",
+   "o": [
+    "Entre 12 y 48 V.",
+    "Entre 1 y 3 kV.",
+    "Entre 230 y 400 V."
+   ],
+   "c": 2,
+   "o4": "Solo 24 V.",
+   "que": "El cuadro de maniobras aloja relés, contactores y cableado que hacen funcionar el sistema. En su interior hay <mark>tensiones de entre 230 y 400 V</mark>: no se toca sin el debido aislamiento.",
+   "porque": "Son las tensiones de la red de baja tensión (230 V entre fase y neutro, 400 V entre fases) que alimentan el motor: a esa tensión un contacto puede hacer pasar por el cuerpo una corriente mortal.",
+   "ojo": "Que el ascensor esté parado no quiere decir que el cuadro esté sin tensión.",
+   "rec": "Cuadro de maniobras = la tensión de casa y la de la industria: 230/400.",
+   "f": "Rescate en ascensores (Tema 10), pág. 6",
+   "tq": "Tensión dentro del cuadro de maniobras",
+   "ta": "230-400 V.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     6
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1220,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "Se va la luz del edificio con el ascensor en marcha. ¿Qué hace el freno de la máquina?",
+   "o": [
+    "Solo se cierra si la cabina supera la velocidad nominal.",
+    "Se cierra: sin corriente el electroimán no lo retiene.",
+    "Sigue abierto y la cabina llega por inercia a la planta."
+   ],
+   "c": 1,
+   "o4": "Se abre del todo para que la cabina baje despacio.",
+   "que": "El freno está en el eje motor. <mark>En reposo, las zapatas permanecen bloqueadas</mark>; <mark>se desbloquean por medio de un electroimán</mark> cuando el ascensor se mueve.",
+   "porque": "El electroimán necesita corriente para separar las zapatas. Si la corriente falta, los muelles las vuelven a apretar y el ascensor se detiene: es un freno «a prueba de fallos», que frena justo cuando algo va mal.",
+   "ojo": "Frenar por exceso de velocidad es cosa del limitador y el paracaídas, no del freno. Por eso en un rescate sin corriente hay que liberar el freno a mano para mover la cabina.",
+   "rec": "Sin corriente, freno echado.",
+   "f": "Rescate en ascensores (Tema 10), pág. 6",
+   "tq": "Freno del ascensor sin corriente",
+   "ta": "Se cierra (el electroimán solo lo abre con corriente).",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     6
+    ]
+   },
+   "int": 1,
+   "apl": 1
+  },
+  {
+   "id": 1221,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "Además de accionar el paracaídas, ¿qué hace el limitador de velocidad?",
+   "o": [
+    "Abre el freno para que la cabina baje despacio.",
+    "Abre un contacto eléctrico que detiene el motor.",
+    "Corta el alumbrado de cabina y activa la alarma."
+   ],
+   "c": 1,
+   "o4": "Invierte el giro del motor.",
+   "que": "El limitador de velocidad detiene la cabina con el <mark>paracaídas (acuñamiento)</mark> si la velocidad pasa de cierto valor, e <mark>incorpora un contacto eléctrico que detiene el motor</mark>. Lo forman dos poleas, una en el cuarto de máquinas y otra en el foso.",
+   "porque": "Si las cuñas frenaran la cabina con el motor tirando, el motor seguiría forzando contra ellas. Cortar el motor a la vez evita esa lucha y que la avería vaya a más.",
+   "ojo": "Está tanto en ascensores eléctricos como hidráulicos.",
+   "rec": "Limitador: cuñas para la cabina y contacto para el motor.",
+   "f": "Rescate en ascensores (Tema 10), pág. 6",
+   "tq": "¿Qué más hace el limitador, además del paracaídas?",
+   "ta": "Contacto eléctrico que para el motor.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1222,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "¿Cuál es la función principal del contrapeso de un ascensor?",
+   "o": [
+    "Frenar la cabina si se rompen los cables.",
+    "Mantener la cabina centrada en sus guías.",
+    "Reducir la potencia que necesita el motor."
+   ],
+   "c": 2,
+   "o4": "Servir de amortiguador en el foso.",
+   "que": "El contrapeso se usa en eléctricos y en hidráulicos. Su <mark>función principal es reducir la potencia que necesita el motor</mark> para mover la cabina.",
+   "porque": "Cabina y contrapeso cuelgan a los dos lados de la polea como en una balanza: el motor solo tiene que mover la diferencia de peso entre ambos, no el peso entero de la cabina con la gente.",
+   "ojo": "Por eso en un rescate importa saber cuántas personas hay dentro: según el peso, la cabina tenderá a subir o a bajar al soltar el freno.",
+   "rec": "Contrapeso = balanza: el motor solo mueve la diferencia.",
+   "f": "Rescate en ascensores (Tema 10), pág. 7",
+   "tq": "Función del contrapeso",
+   "ta": "Reducir la potencia que necesita el motor.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     7
+    ]
+   }
+  },
+  {
+   "id": 1223,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "Antes de una maniobra de rescate ves que un cable de tracción está flojo. ¿Qué puede indicar?",
+   "o": [
+    "Un problema en el acuñamiento o la rotura de cables.",
+    "Que el freno de la máquina está abierto.",
+    "Que la cabina está a nivel de planta y vacía."
+   ],
+   "c": 0,
+   "o4": "Que el contrapeso está apoyado en sus amortiguadores con normalidad.",
+   "que": "Los cables de tracción unen la cabina con el contrapeso pasando por la polea. <mark>En cualquier maniobra de rescate se debe confirmar visualmente su tensión</mark>: un <mark>cable sin tensión indica un posible problema en el acuñamiento o la rotura de los cables</mark>.",
+   "porque": "Mientras la cabina cuelga de ellos, los cables están tensos por su peso. Si se aflojan es porque algo la está sujetando en su lugar (las cuñas del paracaídas) o porque el cable ya no la sostiene.",
+   "ojo": "La tensión se comprueba abriendo un poco la puerta del piso superior a la cabina.",
+   "rec": "Cable flojo: o cuñas, o rotura.",
+   "f": "Rescate en ascensores (Tema 10), pág. 7",
+   "tq": "Cable de tracción flojo",
+   "ta": "Posible acuñamiento o rotura de cables.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     7
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1224,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "El ascensor de emergencia va hacia abajo cuando alguien activa el pulsador de bomberos. ¿Dónde se detiene?",
+   "o": [
+    "Para en el piso siguiente sin abrir las puertas.",
+    "Invierte el sentido y sube a la última planta.",
+    "Sigue hasta la planta principal."
+   ],
+   "c": 2,
+   "o4": "Para en el acto entre plantas.",
+   "que": "Pulsador de bomberos: si el ascensor está <mark>subiendo</mark>, se detiene en el piso siguiente, no abre y deja de atender llamadas; si está <mark>bajando, continúa hasta la planta principal</mark>.",
+   "porque": "El objetivo es llevar la cabina cuanto antes a la planta del pulsador (normalmente la de acceso) para que la usen los bomberos. Si ya baja hacia ella, pararlo sería perder tiempo; si sube, primero hay que pararlo para que pueda volver.",
+   "ojo": "Parar en el piso siguiente sin abrir es lo que hace cuando va subiendo: es la opción que más se confunde.",
+   "rec": "Bajando, va derecho a los bomberos.",
+   "f": "Rescate en ascensores (Tema 10), pág. 7",
+   "tq": "Pulsador de bomberos con el ascensor bajando",
+   "ta": "Sigue hasta la planta principal.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     7
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1225,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "El ascensor ha llegado a la planta del pulsador de bomberos. ¿Cómo funciona a partir de ahí?",
+   "o": [
+    "Puerta abierta; solo llamadas exteriores de las plantas.",
+    "Puerta cerrada; atiende todas las llamadas por orden.",
+    "Puerta abierta; solo llamadas interiores, de una en una."
+   ],
+   "c": 2,
+   "o4": "Queda bloqueado hasta que llegue el técnico.",
+   "que": "Cuando alcanza el piso del pulsador (normalmente la planta principal de acceso) <mark>se queda con la puerta abierta</mark>, <mark>obedece solo llamadas interiores, de una en una</mark>, y <mark>anula las exteriores</mark>.",
+   "porque": "Así nadie del edificio puede llamarlo desde un rellano (y llevarlo, por ejemplo, a la planta del fuego): solo lo manejan los bomberos desde dentro, planta a planta.",
+   "ojo": "Atiende las llamadas interiores de una en una: no memoriza varias paradas seguidas.",
+   "rec": "Modo bomberos: manda la cabina, no los rellanos.",
+   "f": "Rescate en ascensores (Tema 10), pág. 7",
+   "tq": "Ascensor en la planta del pulsador de bomberos",
+   "ta": "Puerta abierta; solo llamadas interiores, de una en una.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     7
+    ]
+   }
+  },
+  {
+   "id": 1226,
+   "t": "Ascensores",
+   "d": "difícil",
+   "q": "Has abierto una puerta de planta y el ascensor se ha detenido. ¿Puedes trabajar en el cuadro de maniobras sin aislamiento?",
+   "o": [
+    "No: el ascensor para, pero el cuadro sigue con tensión.",
+    "Sí: abrir una puerta de planta corta toda la corriente del ascensor.",
+    "Sí, si además se pulsa la seta de emergencia del foso."
+   ],
+   "c": 0,
+   "o4": "Sí, pasados unos segundos para que se descarguen los condensadores.",
+   "que": "Los mecanismos de seguridad van <mark>conectados en serie</mark>: si se interrumpe uno, <mark>se detiene el ascensor</mark>, <mark>manteniéndose sin embargo la tensión en el cuadro de maniobras</mark>. Abrir una puerta de planta desconecta la fuerza y deja sin corriente el circuito de maniobra, nada más.",
+   "porque": "Las seguridades son como interruptores en fila en el circuito que da la orden de moverse: abrir uno basta para que el ascensor no arranque. Pero ese circuito no es la alimentación general: el cuadro sigue enchufado a la red (230-400 V).",
+   "ojo": "La seta del foso también es un mecanismo de seguridad en serie: hace lo mismo que la puerta abierta. Para trabajar en el cuadro hay que cortar en el cuadro de distribución y comprobar ausencia de tensión.",
+   "rec": "Parado no es sin tensión.",
+   "f": "Rescate en ascensores (Tema 10), pág. 6-8",
+   "tq": "Puerta de planta abierta: ¿hay tensión en el cuadro de maniobras?",
+   "ta": "Sí: la serie de seguridades para el ascensor, no la alimentación.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     6,
+     8
+    ]
+   },
+   "int": 1,
+   "apl": 1
+  },
+  {
+   "id": 1227,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "Hay que dejar sin funcionar un ascensor y no hay acceso al cuarto de máquinas. ¿Qué alternativa da el manual?",
+   "o": [
+    "Bajar el diferencial del alumbrado de la escalera.",
+    "Quitar en el cuarto de contadores los fusibles del ascensor.",
+    "Pulsar el pulsador de bomberos de la planta principal."
+   ],
+   "c": 1,
+   "o4": "Bloquear la cabina con calzos en la puerta de planta.",
+   "que": "<mark>Si se necesita interrumpir el funcionamiento del ascensor y no se tiene acceso al cuarto de máquinas</mark>, se puede ir al <mark>cuarto de contadores del edificio</mark> y <mark>desconectar los fusibles del contador que van al ascensor</mark>.",
+   "porque": "El ascensor tiene su propio contador y su línea sale de ahí: quitando sus fusibles se corta la alimentación aguas arriba del cuarto de máquinas, sin dejar sin luz al resto del edificio.",
+   "ojo": "El pulsador de bomberos no apaga el ascensor: lo pone en servicio de bomberos. Y el alumbrado va separado de la fuerza del ascensor.",
+   "rec": "Sin cuarto de máquinas, al cuarto de contadores.",
+   "f": "Rescate en ascensores (Tema 10), pág. 8",
+   "tq": "Cortar el ascensor sin acceso al cuarto de máquinas",
+   "ta": "Fusibles del contador del ascensor (cuarto de contadores).",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     8
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1228,
+   "t": "Ascensores",
+   "d": "difícil",
+   "q": "Por normativa, si se desconecta el automático de fuerza del ascensor, ¿qué pasa con el alumbrado de cabina y hueco?",
+   "o": [
+    "Se apaga y entra el alumbrado de emergencia de cabina.",
+    "Sigue funcionando con normalidad.",
+    "Se apaga todo hasta que se rearme el automático."
+   ],
+   "c": 1,
+   "o4": "Solo queda la luz del cuarto de máquinas.",
+   "que": "Por normativa, <mark>el diferencial y el magnetotérmico de fuerza deben ser independientes del alumbrado</mark>: si se desconecta el de fuerza, <mark>sigue funcionando el alumbrado de cabina, hueco, cuarto de máquinas y rellanos</mark>.",
+   "porque": "Son dos circuitos con protecciones distintas, para que cortar el motor (lo primero en un rescate) no deje a oscuras a los atrapados ni a los rescatadores. La luz de emergencia de la cabina es la segunda red: entra si falla el automático o diferencial del alumbrado.",
+   "ojo": "La trampa es pensar que al cortar la fuerza entra la emergencia: la emergencia es para un fallo del circuito de alumbrado, no del de fuerza.",
+   "rec": "Fuerza y luz, cada una por su lado.",
+   "f": "Rescate en ascensores (Tema 10), pág. 8",
+   "tq": "Cortas el automático de fuerza: ¿alumbrado de cabina?",
+   "ta": "Sigue funcionando (circuitos independientes).",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     8
+    ]
+   }
+  },
+  {
+   "id": 1229,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "¿Qué norma europea regula las alarmas a distancia en los ascensores de pasajeros?",
+   "o": [
+    "EN 81-20",
+    "EN 81-72",
+    "EN 81-28"
+   ],
+   "c": 2,
+   "o4": "EN 115",
+   "que": "La norma <mark>EN 81-28:2003</mark> trata de las <mark>alarmas a distancia en ascensores de pasajeros y de pasajeros y cargas</mark>. En España, desde 1999, los ascensores deben tener comunicación en cabina con el exterior.",
+   "porque": "Un atrapado tiene que poder pedir ayuda aunque no haya nadie en el edificio: la alarma conecta con el servicio 24 horas del mantenedor, que avisa a los bomberos si hace falta.",
+   "ojo": "La misma norma es la que el manual cita para el plazo de respuesta de la empresa de mantenimiento.",
+   "rec": "81-28: el 28 es el de «llamar».",
+   "f": "Rescate en ascensores (Tema 10), pág. 9-11",
+   "tq": "Norma de alarmas a distancia en ascensores",
+   "ta": "EN 81-28.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     9,
+     11
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1230,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "Según el manual, ¿cuál es la técnica de rescate más segura en un ascensor?",
+   "o": [
+    "Mover la cabina a mano con el volante del motor.",
+    "Ponerlo en marcha normal y llevarlo a planta.",
+    "Moverla con el sistema eléctrico de emergencia."
+   ],
+   "c": 1,
+   "o4": "Desenclavar la puerta más próxima y sacarlos por el hueco.",
+   "que": "El rescate con <mark>funcionamiento normal del ascensor</mark> lo pone en marcha y lo lleva a un punto que permita el rescate. Es <mark>la técnica más segura</mark> y evita riesgos adicionales. Pasos: asegurar el cierre de todas las puertas, confirmarlo con los pasajeros, rearmar el interruptor y accionar el pulsador de planta.",
+   "porque": "Si el ascensor funciona, todas sus seguridades siguen activas y la cabina para exactamente a nivel: no hay que abrir huecos, ni soltar frenos, ni sacar a nadie entre plantas.",
+   "ojo": "Por eso es la primera pregunta del protocolo: ¿es posible y segura la puesta en marcha normal?",
+   "rec": "Si funciona, que lo haga él.",
+   "f": "Rescate en ascensores (Tema 10), pág. 11-18",
+   "tq": "Técnica de rescate más segura",
+   "ta": "Puesta en marcha normal hasta planta.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     11,
+     18
+    ]
+   }
+  },
+  {
+   "id": 1231,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "Mueves a mano la cabina de un ascensor electromecánico sin corriente. ¿En qué sentido giras el volante?",
+   "o": [
+    "Siempre hacia abajo, por seguridad.",
+    "En el de menor esfuerzo, en pequeños tramos.",
+    "Hacia la planta más cercana, aunque cueste más."
+   ],
+   "c": 1,
+   "o4": "Hacia arriba, hasta la última planta.",
+   "que": "Rescate sin corriente en electromecánicos: tras cortar, asegurar puertas y leer las instrucciones, se acciona <mark>con suavidad</mark> la palanca del freno y se mueve la cabina <mark>en pequeños tramos accionando el volante en el sentido de menor esfuerzo</mark> hasta una posición de rescate.",
+   "porque": "El sentido de menor esfuerzo es el que marca el desequilibrio entre cabina y contrapeso: la gravedad ayuda y se controla mejor la velocidad. Ir en contra exige mucha fuerza y, si se escapa el volante, la cabina se acelera.",
+   "ojo": "Es la técnica de último recurso: antes hay que verificar el estado de la máquina de tracción (polea, cables, volante).",
+   "rec": "Volante: a favor del peso y poco a poco.",
+   "f": "Rescate en ascensores (Tema 10), pág. 12",
+   "tq": "Sentido de giro del volante sin corriente",
+   "ta": "El de menor esfuerzo, en pequeños tramos.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     12
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1232,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "Ascensor hidráulico sin corriente: necesitas SUBIR la cabina para el desenclave. ¿Qué usas?",
+   "o": [
+    "El volante del motor, como en los de tracción.",
+    "El botón rojo de descenso, a impulsos.",
+    "La palanca de accionamiento hidráulico."
+   ],
+   "c": 2,
+   "o4": "El freno, soltándolo poco a poco.",
+   "que": "Hidráulico sin corriente: el <mark>botón o tirador rojo</mark> deja <mark>bajar</mark> la cabina; <mark>si hay que subirla</mark> para el desenclave, hay que <mark>localizar la palanca de accionamiento hidráulico</mark> (bomba manual).",
+   "porque": "Para bajar basta con abrir una válvula y dejar que el peso de la cabina devuelva el aceite al depósito. Para subir hay que meter aceite a presión en el pistón, y sin motor eso solo se consigue bombeando a mano.",
+   "ojo": "El hidráulico no tiene volante ni freno de tracción como los electromecánicos.",
+   "rec": "Rojo para bajar (sola); palanca para subir (a brazo).",
+   "f": "Rescate en ascensores (Tema 10), pág. 13",
+   "tq": "Hidráulico sin corriente: ¿cómo subes la cabina?",
+   "ta": "Con la palanca de accionamiento hidráulico.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     13
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1233,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "La puerta de cabina no se puede abrir porque la cabina no está a nivel de planta. ¿Desde dónde se desenclava?",
+   "o": [
+    "Desde la puerta de la planta inmediatamente superior.",
+    "Desde el foso, con una escalera.",
+    "Desde la puerta de la planta inmediatamente inferior."
+   ],
+   "c": 0,
+   "o4": "Desde el cuarto de máquinas.",
+   "que": "Desenclave de puertas de piso: <mark>en algunos modelos no se permite abrir la puerta de cabina si no está a nivel</mark>. Entonces se actúa <mark>desde la puerta de la planta inmediatamente superior</mark>, desde donde se acciona el desenclavamiento de la puerta de cabina.",
+   "porque": "Desde arriba se llega al techo de la cabina y a su mecanismo de puertas sin meterse debajo de una cabina que podría moverse, y sin quedar expuesto al hueco bajo ella.",
+   "ojo": "Siempre sin corriente, con el ascensor parado y con precauciones para no caer al hueco.",
+   "rec": "Puerta de cabina rebelde: por la planta de arriba.",
+   "f": "Rescate en ascensores (Tema 10), pág. 13",
+   "tq": "Puerta de cabina fuera de nivel: ¿desde dónde se desenclava?",
+   "ta": "Desde la planta inmediatamente superior.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     13
+    ]
+   }
+  },
+  {
+   "id": 1234,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "Tras desenclavar una puerta de piso, ¿cuál de estos pasos NO forma parte del procedimiento?",
+   "o": [
+    "Dejar la llave puesta para la empresa de mantenimiento.",
+    "Quitar la llave.",
+    "Comprobar que la puerta queda enclavada."
+   ],
+   "c": 0,
+   "o4": "Cerrar la puerta.",
+   "que": "Tras desenclavar la puerta hay que: <mark>cerrar la puerta</mark>, <mark>quitar la llave</mark>, <mark>comprobar que la puerta está enclavada</mark> y comprobar el correcto funcionamiento de la instalación.",
+   "porque": "Una puerta de piso que no está enclavada, o con la llave puesta, se puede abrir con el hueco vacío detrás: es justo la causa de la mayoría de las caídas por el hueco.",
+   "ojo": "Por eso en algunos edificios se ha prohibido dejar la caja roja de llaves a la vista.",
+   "rec": "Cerrar, quitar, comprobar.",
+   "f": "Rescate en ascensores (Tema 10), pág. 13",
+   "tq": "Pasos tras desenclavar una puerta de piso",
+   "ta": "Cerrar, quitar la llave, comprobar enclavamiento y funcionamiento.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     13
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1235,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "¿Qué puede activar la válvula paracaídas de un ascensor hidráulico?",
+   "o": [
+    "La rotura de la manguera hidráulica.",
+    "El aflojamiento de los cables.",
+    "Que la cabina vaya casi vacía."
+   ],
+   "c": 0,
+   "o4": "Un corte del suministro eléctrico.",
+   "que": "El acuñamiento de un hidráulico puede deberse a la <mark>válvula paracaídas</mark> o a la actuación mecánica de los rodillos contra las guías. La válvula actúa por <mark>rotura de la manguera hidráulica</mark>, regulación incorrecta de la propia válvula o desregulación del grupo de válvulas.",
+   "porque": "Si la manguera se rompe, el aceite escapa y la cabina caería con él; la válvula detecta ese caudal brusco y cierra el paso, dejando la cabina retenida.",
+   "ojo": "El aflojamiento o la rotura de los cables provoca el acuñamiento mecánico, no el de la válvula. Si se ha roto la manguera o los cables, hace falta un tráctel.",
+   "rec": "Válvula paracaídas = vigila el aceite; cuñas = vigilan los cables.",
+   "f": "Rescate en ascensores (Tema 10), pág. 16",
+   "tq": "¿Qué activa la válvula paracaídas del hidráulico?",
+   "ta": "Rotura de manguera (o válvulas mal reguladas).",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     16
+    ]
+   }
+  },
+  {
+   "id": 1236,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "Desacuñas un ascensor con cuarto de máquinas, pero al girar el volante los cables patinan y la cabina no sube. ¿Qué haces?",
+   "o": [
+    "Soltar el freno del todo para que la cabina baje sola.",
+    "Sujetar un cable de tracción a la polea con cable de acero y bridas.",
+    "Engrasar la garganta de la polea para que gire mejor."
+   ],
+   "c": 1,
+   "o4": "Seguir girando más deprisa hasta que agarre.",
+   "que": "Si al desacuñar los cables patinan: pasar un cable de acero por un taladro de la polea y hacer una lazada con bridas; con la otra punta y bridas, <mark>sujetar uno de los cables de tracción</mark>. Después abrir el freno y <mark>girar en sentido ascendente hasta oír caer las cuñas</mark>. Otra opción: un <mark>tráctel</mark> sujeto al chasis con un estribo.",
+   "porque": "La polea mueve los cables solo por adherencia. Con la cabina sujeta por las cuñas, los cables resbalan en la garganta; atándolos a la polea, el giro tira de verdad de la cabina hacia arriba y libera las cuñas.",
+   "ojo": "Engrasar la polea haría lo contrario: menos adherencia y más patinaje. Bajar la cabina acuñada aprieta más las cuñas.",
+   "rec": "Si patina, átalo a la polea.",
+   "f": "Rescate en ascensores (Tema 10), pág. 16",
+   "tq": "Desacuñando, los cables patinan: ¿qué haces?",
+   "ta": "Atar un cable de tracción a la polea con cable y bridas.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     16
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1237,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "Ascensor inhabilitado por incendio, con puertas automáticas. ¿A cuánto limita el esfuerzo de cierre el dispositivo que sigue funcionando?",
+   "o": [
+    "1.500 N",
+    "300 N",
+    "150 N"
+   ],
+   "c": 2,
+   "o4": "50 N",
+   "que": "Al inhabilitar el ascensor por incendio, las puertas quedan cerradas y los dispositivos de apertura no operativos. Solo siguen funcionando el <mark>pulsador de apertura de la botonera de cabina</mark> y el dispositivo que <mark>limita el esfuerzo de cierre a 150 N</mark>.",
+   "porque": "150 N son unos 15 kg de fuerza: la puerta se cierra, pero si atrapa a alguien no le aplasta y se puede detener con la mano.",
+   "ojo": "Con puertas manuales no se aplica: habla de puertas automáticas.",
+   "rec": "150 N ≈ 15 kg: una puerta que no aplasta.",
+   "f": "Rescate en ascensores (Tema 10), pág. 17",
+   "tq": "Esfuerzo máximo de cierre de las puertas",
+   "ta": "150 N.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     17
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1238,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "Protocolo de rescate en ascensor: no es posible la puesta en marcha normal. ¿Qué se valora a continuación?",
+   "o": [
+    "Si hay que esperar a la empresa de mantenimiento.",
+    "Si se puede rescatar sin mover la cabina.",
+    "Si se puede mover la cabina sin corriente."
+   ],
+   "c": 1,
+   "o4": "Si se puede desacuñar con un tráctel.",
+   "que": "Orden del protocolo: 1) ¿<mark>puesta en marcha normal</mark>? 2) ¿<mark>rescate sin mover la cabina</mark>? 3) Sin cuarto de máquinas, ¿mover con el <mark>sistema eléctrico de emergencia</mark>? 4) ¿Mover la cabina <mark>sin corriente</mark>? 5) Si no, procedimiento no ordinario (acuñamiento, cabina fuera de guías, elevación dañada).",
+   "porque": "Se va de la técnica con menos riesgo a la de más: sacar a la gente sin mover la cabina (cortando la corriente) evita soltar frenos y mover masas a mano.",
+   "ojo": "Esperar a la empresa de mantenimiento es el último paso: si la cabina no puede moverse manualmente.",
+   "rec": "Marcha · quieta · batería · a mano · especialista.",
+   "f": "Rescate en ascensores (Tema 10), pág. 18",
+   "tq": "Protocolo: tras descartar la marcha normal",
+   "ta": "Rescate sin mover la cabina.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     18
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1239,
+   "t": "Ascensores",
+   "d": "normal",
+   "q": "Según el manual, ¿con qué está relacionada la mayoría de los accidentes en ascensores?",
+   "o": [
+    "Atrapamientos de dedos entre las puertas automáticas.",
+    "Caídas por el hueco al abrir puertas de piso con la llave de emergencia.",
+    "Caídas de la cabina por rotura de los cables de tracción."
+   ],
+   "c": 1,
+   "o4": "Electrocuciones en el cuadro de maniobras.",
+   "que": "La <mark>mayoría de los accidentes</mark> están relacionados con <mark>caídas por el hueco del ascensor durante la manipulación de las puertas del piso con las llaves de emergencia</mark>. Por eso se ha prohibido que esas llaves estén al alcance de cualquiera sin responsabilidad sobre el ascensor.",
+   "porque": "La llave abre la puerta de piso aunque la cabina no esté detrás: quien no sabe comprobarlo abre un hueco vacío de varios pisos.",
+   "ojo": "El rescate está delegado en el ascensorista, los responsables del ascensor con formación y los bomberos instruidos.",
+   "rec": "Llave en mano inexperta = hueco abierto.",
+   "f": "Rescate en ascensores (Tema 10), pág. 3",
+   "tq": "Causa de la mayoría de los accidentes en ascensores",
+   "ta": "Caídas por el hueco al usar la llave de emergencia.",
+   "src": {
+    "m": "Bloque II - Tema 10 - Rescate en ascensores",
+    "p": [
+     3
+    ]
+   }
+  },
+  {
+   "id": 1240,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "¿Qué frecuencia tiene la corriente de la red eléctrica en Europa y en América?",
+   "o": [
+    "50 Hz en Europa y 60 Hz en América.",
+    "60 Hz en Europa y 50 Hz en América.",
+    "50 Hz en los dos continentes."
+   ],
+   "c": 0,
+   "o4": "100 Hz en Europa y 120 Hz en América.",
+   "que": "La frecuencia es el número de veces que la señal alterna se repite en un segundo; se mide en <mark>hercios (Hz)</mark>. En <mark>Europa</mark> la red es de <mark>50 Hz</mark>; en <mark>América, 60 Hz</mark>.",
+   "porque": "La frecuencia la fija la velocidad de giro de los alternadores de las centrales; cada sistema eléctrico se normalizó así en sus inicios y desde entonces todos los aparatos se fabrican para ella.",
+   "ojo": "50 Hz quiere decir que la corriente cambia de sentido 100 veces por segundo (dos veces por ciclo).",
+   "rec": "Europa, la de los números redondos: 50.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 4",
+   "tq": "Frecuencia de la red en Europa y en América",
+   "ta": "50 Hz · 60 Hz.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     4
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1241,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "Se sustituye un cable por otro del mismo material, el doble de largo y la mitad de sección. ¿Cómo cambia su resistencia?",
+   "o": [
+    "Se queda igual: un efecto compensa el otro.",
+    "Se duplica.",
+    "Se multiplica por cuatro."
+   ],
+   "c": 2,
+   "o4": "Se reduce a la mitad.",
+   "que": "La resistencia de un conductor es <mark>directamente proporcional a su longitud</mark> e <mark>inversamente proporcional a su sección</mark>: R = ρ · L / S. Depende además del material (resistividad) y de la temperatura.",
+   "porque": "Doble de largo: los electrones chocan con el doble de átomos (×2). Mitad de sección: caben la mitad de «carriles» para pasar (×2). Los dos efectos van en el mismo sentido: 2 × 2 = 4.",
+   "ojo": "No se compensan: más longitud y menos sección empeoran los dos. Se compensarían con doble longitud y doble sección.",
+   "rec": "Largo y fino = mucha resistencia (como una manguera larga y estrecha).",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 5",
+   "tq": "Doble de largo y mitad de sección: ¿resistencia?",
+   "ta": "×4 (R = ρ·L/S).",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     5
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1242,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "En corriente alterna, ¿qué le pasa a la intensidad en una bobina respecto a la tensión?",
+   "o": [
+    "Va retrasada 90°.",
+    "Va en fase con la tensión.",
+    "Va adelantada 90°."
+   ],
+   "c": 0,
+   "o4": "Va retrasada 120°.",
+   "que": "En una <mark>bobina</mark> la autoinducción frena la corriente y la <mark>retrasa 90° respecto a la tensión</mark>. En un <mark>condensador</mark> ocurre lo contrario: la intensidad va <mark>adelantada 90°</mark>. En una resistencia pura, van <mark>en fase</mark>.",
+   "porque": "Al cambiar la corriente, la bobina crea un campo magnético que induce una corriente de sentido contrario (ley de Lenz) y se opone al cambio: la intensidad llega «tarde». El condensador primero se carga, y la corriente de carga va por delante de la tensión.",
+   "ojo": "Los 120° son el desfase entre las fases de un sistema trifásico, no el de una bobina.",
+   "rec": "Bobina = vago (retrasa); condensador = adelantado.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 6",
+   "tq": "Desfase de la intensidad en una bobina",
+   "ta": "Retrasada 90° (en un condensador, adelantada).",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1243,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "¿En qué unidades se miden la potencia activa, la reactiva y la aparente?",
+   "o": [
+    "W, VA y VAR.",
+    "VA, W y VAR.",
+    "W, VAR y VA."
+   ],
+   "c": 2,
+   "o4": "kWh, kVArh y W.",
+   "que": "<mark>Activa (P)</mark>: la que hace trabajo útil, en <mark>vatios (W)</mark>. <mark>Reactiva (Q)</mark>: la que crean bobinas y condensadores, en <mark>voltiamperios reactivos (VAR)</mark>. <mark>Aparente (S)</mark>: la suma vectorial de las dos, en <mark>voltiamperios (VA)</mark>.",
+   "porque": "Se les da unidades distintas para no confundirlas: solo la activa se convierte en trabajo o calor; la reactiva va y viene entre la red y los campos de bobinas y condensadores sin producir nada útil.",
+   "ojo": "kWh y kVArh son energías (lo que mide el contador), no potencias.",
+   "rec": "Activa: W (trabaja). Reactiva: VAR (va y viene). Aparente: VA (todo junto).",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 6",
+   "tq": "Unidades de potencia activa, reactiva y aparente",
+   "ta": "W · VAR · VA.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     6
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1244,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "¿Cuál de estos receptores tiene un factor de potencia igual a 1?",
+   "o": [
+    "Un tubo fluorescente con reactancia.",
+    "Un motor eléctrico.",
+    "Un radiador eléctrico."
+   ],
+   "c": 2,
+   "o4": "Un transformador.",
+   "que": "El <mark>factor de potencia (cos θ)</mark> es la relación entre la potencia activa y la aparente. En circuitos <mark>puramente resistivos</mark> vale <mark>1</mark>: es el caso de una <mark>bombilla o un radiador eléctrico</mark>. Los motores y transformadores tienen un valor menor que 1 (por ejemplo, 0,8).",
+   "porque": "En un radiador toda la corriente se convierte en calor: no hay bobinas ni condensadores que creen potencia reactiva, así que tensión e intensidad van en fase.",
+   "ojo": "Cuantas más bobinas (motores, transformadores, fluorescentes) tiene una instalación, más reactiva y menor factor de potencia.",
+   "rec": "Resistencia pura, FDP = 1: toda la corriente trabaja.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 6",
+   "tq": "¿Qué receptor tiene factor de potencia 1?",
+   "ta": "Uno resistivo puro (radiador, bombilla).",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     6
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1245,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "Un condensador y una batería almacenan energía. ¿Qué los distingue al liberarla?",
+   "o": [
+    "El condensador descarga su energía rápidamente.",
+    "El condensador libera su energía poco a poco.",
+    "El condensador solo funciona en corriente continua."
+   ],
+   "c": 0,
+   "o4": "El condensador almacena más energía que una batería del mismo tamaño.",
+   "que": "Un <mark>condensador</mark> son dos placas conductoras separadas por un dieléctrico que almacenan carga. A diferencia de una batería, que <mark>libera la energía poco a poco</mark>, el condensador la <mark>descarga rápidamente</mark>: por eso se usa en flashes y en desfibriladores.",
+   "porque": "La batería produce la energía con una reacción química, que es lenta; el condensador la guarda ya como carga en sus placas y la suelta de golpe en cuanto se cierra el circuito.",
+   "ojo": "Ojo en intervención: un condensador puede seguir cargado después de desconectar la fuente.",
+   "rec": "Batería = grifo; condensador = cubo que se vuelca.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 6",
+   "tq": "Condensador frente a batería",
+   "ta": "El condensador descarga rápido.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1246,
+   "t": "Electricidad",
+   "d": "difícil",
+   "q": "Por un cable pasaban 10 A y, al enchufar más aparatos, pasan 20 A. ¿Cuánto calor genera ahora el cable?",
+   "o": [
+    "El doble.",
+    "El mismo: depende solo de su resistencia.",
+    "Cuatro veces más."
+   ],
+   "c": 2,
+   "o4": "La mitad, porque baja la resistencia total.",
+   "que": "<mark>Ley de Joule</mark>: el calor que produce un conductor con corriente es <mark>directamente proporcional a su resistencia</mark> y <mark>al cuadrado de la intensidad</mark> (Q ∝ R · I²).",
+   "porque": "La resistencia del cable no cambia. La intensidad se duplica, y como cuenta al cuadrado, 2² = 4: cuatro veces más calor. Por eso una regleta sobrecargada se calienta mucho más de lo que parece.",
+   "ojo": "La tentadora es «el doble»: sería así si el calor dependiera de I, no de I². Lo que baja al añadir aparatos es la resistencia del conjunto de receptores, no la del cable.",
+   "rec": "Joule: la intensidad cuenta al cuadrado.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 7",
+   "tq": "Doble intensidad por el mismo cable: ¿calor?",
+   "ta": "×4 (Q ∝ R·I²).",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     7
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1247,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "En el nudo del dibujo entran 5 A por un conductor y salen 2 A por otro. ¿Cuánto sale por el tercero?",
+   "o": [
+    "3 A",
+    "2,5 A",
+    "7 A"
+   ],
+   "c": 0,
+   "o4": "5 A",
+   "que": "<mark>1.ª ley de Kirchhoff</mark> (ley de corrientes o de nudos): en todo nudo <mark>la suma de las intensidades que entran es igual a la suma de las que salen</mark>. Entran 5 A y salen 2 + I₃, así que I₃ = 5 − 2 = <mark>3 A</mark>.",
+   "porque": "La carga eléctrica no se crea ni se acumula en un nudo: todo lo que llega tiene que salir, como el agua en una bifurcación de mangueras.",
+   "ojo": "7 A sería sumar entradas y salidas como si todo entrara; 2,5 A, repartir a partes iguales.",
+   "rec": "Lo que entra = lo que sale.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 7",
+   "tq": "Kirchhoff: entran 5 A, salen 2 A: ¿el tercero?",
+   "ta": "3 A (entrantes = salientes).",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     7
+    ]
+   },
+   "cifra": 1,
+   "dib": 1,
+   "img": "<svg viewBox=\"0 0 240 130\" role=\"img\" aria-label=\"Nudo con tres conductores: entra I1 de 5 A por la izquierda, sale I2 de 2 A hacia arriba a la derecha y sale I3 desconocida hacia abajo a la derecha\"><g stroke=\"currentColor\" stroke-width=\"3\" fill=\"none\"><line x1=\"20\" y1=\"65\" x2=\"120\" y2=\"65\"/><line x1=\"120\" y1=\"65\" x2=\"210\" y2=\"20\"/><line x1=\"120\" y1=\"65\" x2=\"210\" y2=\"110\"/></g><circle cx=\"120\" cy=\"65\" r=\"6\" fill=\"currentColor\"/><g fill=\"#d33\"><polygon points=\"75,58 90,65 75,72\"/><polygon points=\"168,34 182,34 172,45\"/><polygon points=\"168,96 172,85 182,96\"/></g><g font-family=\"sans-serif\" font-size=\"15\" fill=\"currentColor\"><text x=\"40\" y=\"55\">I₁ = 5 A</text><text x=\"150\" y=\"20\">I₂ = 2 A</text><text x=\"150\" y=\"125\">I₃ = ?</text></g></svg>"
   }
  ],
  "glosario": [
@@ -4099,6 +5011,140 @@
    "d": "Dispositivo que mezcla el espumógeno con el agua en la proporción elegida (1 %, 3 %…) para obtener el espumante.",
    "tema": "Vehículos",
    "f": "Información básica de los vehículos del SEI (Tema 32), pág. 1",
+   "solo": 1
+  },
+  {
+   "t": "Doble cabina",
+   "a": [
+    "doble cabina"
+   ],
+   "d": "Ascensor con dos cabinas superpuestas: la inferior sirve los pisos impares y la superior los pares.",
+   "tema": "Ascensores",
+   "f": "Rescate en ascensores (Tema 10), pág. 4",
+   "solo": 1
+  },
+  {
+   "t": "Cuadro de maniobras",
+   "a": [
+    "cuadro de maniobras"
+   ],
+   "d": "Aloja los componentes eléctricos y electrónicos (relés, contactores, cableado) que hacen funcionar el ascensor; dentro hay 230-400 V.",
+   "tema": "Ascensores",
+   "f": "Rescate en ascensores (Tema 10), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Mecanismos de seguridad del ascensor",
+   "a": [
+    "mecanismos de seguridad"
+   ],
+   "d": "Dispositivos conectados en serie (puertas, seta de emergencia…): si se interrumpe uno, el ascensor se detiene, pero el cuadro de maniobras sigue con tensión.",
+   "tema": "Ascensores",
+   "f": "Rescate en ascensores (Tema 10), pág. 8",
+   "solo": 1
+  },
+  {
+   "t": "Desenclave de puertas de piso",
+   "a": [
+    "desenclavar",
+    "desenclave"
+   ],
+   "d": "Apertura con llave de la puerta de piso con el cierre de seguridad accionado; se usa en casi todos los rescates. Sin corriente ni movimiento; después cerrar, quitar la llave y comprobar el enclavamiento.",
+   "tema": "Ascensores",
+   "f": "Rescate en ascensores (Tema 10), pág. 13",
+   "solo": 1
+  },
+  {
+   "t": "Válvula paracaídas",
+   "a": [
+    "válvula paracaídas"
+   ],
+   "d": "Válvula de un ascensor hidráulico que retiene la cabina si se rompe la manguera o las válvulas están mal reguladas.",
+   "tema": "Ascensores",
+   "f": "Rescate en ascensores (Tema 10), pág. 16",
+   "solo": 1
+  },
+  {
+   "t": "EN 81-28",
+   "a": [
+    "EN 81-28"
+   ],
+   "d": "Norma europea de alarmas a distancia en ascensores de pasajeros y de pasajeros y cargas.",
+   "tema": "Ascensores",
+   "f": "Rescate en ascensores (Tema 10), pág. 9",
+   "solo": 1
+  },
+  {
+   "t": "Freno del ascensor",
+   "a": [
+    "freno de la máquina"
+   ],
+   "d": "Freno en el eje motor: en reposo las zapatas están bloqueadas y un electroimán las suelta cuando el ascensor se mueve; sin corriente frena.",
+   "tema": "Ascensores",
+   "f": "Rescate en ascensores (Tema 10), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Resistencia eléctrica",
+   "a": [
+    "resistencia"
+   ],
+   "d": "Dificultad de un material al paso de la corriente, en ohmios (Ω). R = ρ·L/S: crece con la longitud y baja con la sección.",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 5",
+   "solo": 1
+  },
+  {
+   "t": "Potencia reactiva",
+   "a": [
+    "potencia reactiva",
+    "reactiva"
+   ],
+   "d": "Potencia de bobinas y condensadores para crear sus campos; no produce trabajo útil. Se mide en VAR.",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Factor de potencia",
+   "a": [
+    "factor de potencia",
+    "cos θ"
+   ],
+   "d": "Relación entre potencia activa y aparente (cos θ). Vale 1 en receptores resistivos puros; menos de 1 con bobinas.",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Efecto Joule",
+   "a": [
+    "Joule"
+   ],
+   "d": "Calor que produce un conductor por el paso de corriente: proporcional a la resistencia y al cuadrado de la intensidad.",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 7",
+   "solo": 1
+  },
+  {
+   "t": "Ley de Kirchhoff de nudos",
+   "a": [
+    "Kirchhoff"
+   ],
+   "d": "En todo nudo, la suma de corrientes que entran es igual a la suma de las que salen.",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 7",
+   "solo": 1
+  },
+  {
+   "t": "Frecuencia",
+   "a": [
+    "frecuencia",
+    "hercios"
+   ],
+   "d": "Veces que se repite la señal alterna en un segundo, en hercios (Hz): 50 Hz en Europa, 60 Hz en América.",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 4",
    "solo": 1
   }
  ]
