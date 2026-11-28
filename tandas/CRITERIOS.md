@@ -206,10 +206,10 @@ marcarla con `revisar`.
   qué artículo/órgano/plazo dice la ley. Prueba: si quien se ha leído el tema una vez la acierta sin pensar, no es difícil.
   Se reetiquetaron 62 «difíciles» flojas como normales y se cambiaron 6 de las 20:00 futuras. Hacen falta MUCHAS más
   difíciles de verdad: el 28/11 quedaban 25 sin usar (menos de un mes). Unas 9-10 por noche, sobre todo de temas técnicos.
-- Saberse un dato NO es difícil: la opción tentadora debe ser la equivocada. Tipos: al revés (solo el
-  dato y a qué corresponde, con «Ambas»), doble dato, supuesto doble, **concepto en un caso raro**
-  (el favorito del usuario: la del diferencial que no salta en un contacto fase-neutro), definiciones
-  intercambiadas. Siempre con la frase del manual que lo respalde.
+- Saberse un dato NO es difícil: la opción tentadora debe ser la equivocada. Tipos: supuesto doble, **concepto en
+  un caso raro** (el favorito del usuario: la del diferencial que no salta en un contacto fase-neutro), aplicación y
+  deducción. (El «al revés» con «Ambas», el doble dato y las definiciones intercambiadas ya NO cuentan como difíciles.)
+  Siempre con la frase del manual que lo respalde.
 
 ## Temas delicados
 - **Edificaciones I, II, III y Técnicas de estabilización tienen datos mal.** Contrastar cada dato con
