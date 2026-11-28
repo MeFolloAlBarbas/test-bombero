@@ -117,9 +117,9 @@
   },
   "2.21. Instalaciones de la edificación. Gas natural 1.pdf": {
    "tema": "Gas y GLP",
-   "hechas": "",
-   "total": null,
-   "nota": "Antes de los lotes ya había preguntas de este tema en preguntas.json: comprobar qué datos están."
+   "hechas": "3-17",
+   "total": 22,
+   "nota": "En temario/ como «Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural» (22 p.; GN p. 1-12, GLP p. 13-22). Hechas p. 3-17 (lote 2026-11-28, tarea 3: 34 preguntas, ids 1145-1178). Siguiente: p. 17-18 (botellas industriales, conexiones, limitadores, flexibles). Antes de los lotes ya estaban #23-32, 140, 197-202. Datos menores sin preguntar en p. 3-17: composición mínima/máxima del GN (tabla), densidad del propano, Wobbe de la 1.ª y 3.ª familia, autoignición de propano/butano, 61 % de GNL por metanero, tanques esféricos de aluminio, 48 pulgadas, 10.000 km de red, NEDGIA y Madrileña Red de Gas al 50 %, ENAGAS 72 bar, antiguos rangos de presión, baja presión en la almendra central, materiales (fundición dúctil en desuso), centralización obligatoria en obra nueva, llave de edificio, llave del armario antes del regulador, llave de vivienda accesible desde dentro, edificio de un único usuario, escalonamientos MPB/MPA/BP, grados de accesibilidad, componentes de la planta satélite, tipología vista y envainado, desulfuración, PCS propano 22.000 y butano 28.300, composición de propano/butano comercial y automoción, ebullición −42 °C, 85 % = Ca/Va, casquetes y virola, presión de rotura 75-130 kg/cm², UD110/UD125, marcas de bombonas. Ojo: presión de servicio del GN 20 mbar (p. 11) y 22 mbar (p. 15): no preguntar sin aclarar. Ojo: p. 4 da autoignición del propano 540 °C (lo habitual es ~450-470 °C): no preguntar. Ojo: gasoductos a 2 m (esquema p. 5) y transporte primario a 4-6 m en Madrid (p. 7): no preguntar."
   },
   "2.22. Instalaciones de la edificación. Infraestructuras de agua fría consumo humano.pdf": {
    "tema": "Agua fría",

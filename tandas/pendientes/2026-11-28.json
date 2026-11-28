@@ -1854,6 +1854,922 @@
      7
     ]
    }
+  },
+  {
+   "id": 1145,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "¿Cuál es la densidad relativa del butano respecto al aire?",
+   "o": [
+    "1,54",
+    "2,03",
+    "0,62"
+   ],
+   "c": 1,
+   "o4": "1,20",
+   "que": "El manual da densidades relativas (gas/aire): <mark>gas natural 0,62</mark>, aire 1, <mark>propano 1,54</mark> y <mark>butano 2,03</mark>.",
+   "porque": "La densidad de un gas depende sobre todo del peso de su molécula: el butano (C₄H₁₀, unos 58 g/mol) pesa unas dos veces lo que el aire (unos 29 g/mol). Por eso en una fuga se queda pegado al suelo.",
+   "ojo": "1,54 es el propano: también más pesado que el aire, pero menos que el butano. El gas natural (0,62) es el único de los tres que sube.",
+   "rec": "Cuantos más carbonos, más pesa: metano 0,62 → propano 1,54 → butano 2,03 (el «doble» del aire).",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 3",
+   "tq": "Densidad relativa del butano",
+   "ta": "2,03 (propano 1,54; GN 0,62).",
+   "cifra": 1,
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     3
+    ]
+   }
+  },
+  {
+   "id": 1146,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "En un cuarto donde hay botellas de GLP, ¿dónde son obligatorias las rejillas de ventilación?",
+   "o": [
+    "En la parte superior de la estancia.",
+    "En la puerta, a media altura.",
+    "En la parte inferior de la estancia."
+   ],
+   "c": 2,
+   "o4": "Junto al techo, encima de la botella.",
+   "que": "Los GLP son <mark>más densos que el aire</mark> y tienden a acumularse abajo, por eso es <mark>obligatorio colocar rejillas en la parte inferior</mark> de las estancias con botellas o depósitos.",
+   "porque": "Una fuga de propano o butano se comporta como un líquido invisible: baja y se embalsa junto al suelo. Una rejilla alta no la evacuaría; la de abajo deja que salga por gravedad antes de que llegue al límite inferior de inflamabilidad.",
+   "ojo": "Con gas natural es al revés: sube (densidad 0,62), y el esquema del manual le pone la rejilla en alto.",
+   "rec": "El GLP pesa: la rejilla, a ras de suelo.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 14, 3",
+   "tq": "Rejillas de un cuarto con GLP",
+   "ta": "En la parte inferior.",
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     14,
+     3
+    ]
+   }
+  },
+  {
+   "id": 1147,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "¿En cuál de estos lugares está PROHIBIDO situar un envase de GLP?",
+   "o": [
+    "En una terraza abierta.",
+    "En un sótano.",
+    "En una cocina con rejilla baja."
+   ],
+   "c": 1,
+   "o4": "En un balcón con ventilación.",
+   "que": "El manual prohíbe situar envases de GLP en <mark>sótanos, escaleras y lugares de tránsito</mark>.",
+   "porque": "Al ser más pesado que el aire, el GLP fugado baja y se queda en el punto más bajo. Un sótano no tiene por dónde evacuarlo por gravedad y acumula la mezcla hasta hacerla explosiva. En escaleras y zonas de paso, además, el envase estorba la evacuación y se puede golpear.",
+   "ojo": "En la cocina sí puede ir una bombona, siempre con ventilación en la parte inferior.",
+   "rec": "GLP: ni sótano, ni escalera, ni paso.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 14",
+   "tq": "¿Dónde está prohibido un envase de GLP?",
+   "ta": "Sótanos, escaleras y lugares de tránsito.",
+   "ex": 1,
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     14
+    ]
+   }
+  },
+  {
+   "id": 1148,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "Según el manual, ¿a partir de qué concentración es tóxico el CO que produce una mala combustión?",
+   "o": [
+    "Más de 5 ppm.",
+    "Más de 500 ppm.",
+    "Más de 50 ppm."
+   ],
+   "c": 2,
+   "o4": "Más de 0,005 ppm.",
+   "que": "Las llamas amarillas, blandas y ondulantes producen <mark>monóxido de carbono</mark>, tóxico para el ser humano en concentraciones <mark>superiores a 50 ppm</mark>.",
+   "porque": "El CO se une a la hemoglobina unas 200 veces mejor que el oxígeno y le quita el sitio: aunque se respire aire normal, la sangre deja de llevar oxígeno a los tejidos. Por eso, aunque el gas natural no es tóxico, su combustión incompleta sí intoxica.",
+   "ojo": "0,005 ppm es otra cifra del mismo apartado: la concentración de THT a la que se huele una fuga. No las cruces.",
+   "rec": "CO: 50 ppm, la mitad de 100.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 3",
+   "tq": "¿Desde qué concentración es tóxico el CO?",
+   "ta": "Más de 50 ppm.",
+   "cifra": 1,
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     3
+    ]
+   }
+  },
+  {
+   "id": 1149,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "¿Cómo es la llama de un aparato de gas con buena combustión?",
+   "o": [
+    "Anaranjada, alta y con puntas azules.",
+    "Azul, con leves trazas amarillas, dura y estable.",
+    "Amarilla, blanda y algo ondulante."
+   ],
+   "c": 1,
+   "o4": "Blanca, corta y sin ruido.",
+   "que": "Las llamas deben ser «<mark>higiénicas</mark>» (sin CO ni hollín). Una llama con buena combustión es <mark>azul, con trazas amarillas muy leves, dura y estable</mark>.",
+   "porque": "El azul sale de la combustión completa del gas con aire suficiente. El amarillo es el brillo de partículas de carbono (hollín) que no han llegado a quemarse: señal de que falta aire y de que se está formando CO.",
+   "ojo": "Unas trazas amarillas muy leves son normales; lo que indica mala combustión es una llama mayoritariamente amarilla, blanda y que ondula.",
+   "rec": "Llama buena: azul y firme. Amarilla y blanda: CO.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 3",
+   "tq": "Llama de buena combustión",
+   "ta": "Azul, leves trazas amarillas, dura y estable.",
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     3
+    ]
+   }
+  },
+  {
+   "id": 1150,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "¿Qué norma clasifica los gases combustibles en tres familias según el índice de Wobbe?",
+   "o": [
+    "UNE-EN 1775",
+    "UNE-EN 559",
+    "UNE-EN 437"
+   ],
+   "c": 2,
+   "o4": "UNE-EN 471",
+   "que": "La <mark>norma UNE-EN 437</mark> clasifica los gases combustibles en <mark>tres familias</mark> según su índice de Wobbe.",
+   "porque": "Agrupar los gases por cómo se comportan en el quemador permite certificar cada aparato para una familia: dentro de la misma familia los gases son intercambiables; entre familias, no.",
+   "ojo": "UNE-EN 1775 existe, pero trata de las instalaciones de gas en los edificios, no de la clasificación por familias. Las designaciones normalizadas como esta salen en el examen.",
+   "rec": "Las 3 familias de Wobbe: UNE-EN 4-3-7, con el 3 en medio.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 3, 15",
+   "tq": "Norma de las familias de gases (Wobbe)",
+   "ta": "UNE-EN 437.",
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     3,
+     15
+    ]
+   }
+  },
+  {
+   "id": 1151,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "¿Qué expresa el índice de Wobbe de un gas?",
+   "o": [
+    "Su poder calorífico superior dividido por la raíz cuadrada de su densidad relativa.",
+    "Su poder calorífico inferior multiplicado por su densidad relativa.",
+    "El cociente entre su límite inferior y su límite superior de inflamabilidad."
+   ],
+   "c": 0,
+   "o4": "Su presión de servicio dividida por el caudal del quemador.",
+   "que": "El índice de Wobbe (kcal/m³) es el <mark>cociente entre el poder calorífico superior y la raíz cuadrada de la densidad relativa</mark> del gas.",
+   "porque": "Por un inyector, a la misma presión, el caudal de gas es inversamente proporcional a la raíz de su densidad; multiplicado por el poder calorífico da el calor que llega al quemador. Por eso dos gases con el mismo Wobbe dan la misma potencia y la misma llama en el mismo aparato.",
+   "ojo": "Por eso un aparato de GLP no sirve tal cual para gas natural: sus Wobbe son muy distintos y hay que adaptarlo y regularlo.",
+   "rec": "Wobbe = PCS / √d.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 3",
+   "tq": "Índice de Wobbe",
+   "ta": "PCS / √densidad relativa.",
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     3
+    ]
+   }
+  },
+  {
+   "id": 1152,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "¿A qué familia de gases combustibles pertenece el gas natural?",
+   "o": [
+    "Primera familia.",
+    "Segunda familia.",
+    "Tercera familia."
+   ],
+   "c": 1,
+   "o4": "Cuarta familia.",
+   "que": "<mark>1.ª familia</mark>: gas manufacturado de coquería y mezclas hidrocarburo-aire de bajo Wobbe. <mark>2.ª: gas natural</mark> y mezclas de alto Wobbe. <mark>3.ª: GLP</mark> (propano y butano).",
+   "porque": "Las familias van de menor a mayor índice de Wobbe: el antiguo gas manufacturado (poco poder calorífico) es el más bajo, el gas natural está en medio y los GLP, mucho más energéticos por metro cúbico, arriba.",
+   "ojo": "Los GLP son la 3.ª familia; el gas natural, la 2.ª. Por eso no son intercambiables en un mismo aparato.",
+   "rec": "1 manufacturado, 2 natural, 3 GLP: de menos a más Wobbe.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 3",
+   "tq": "Familia del gas natural",
+   "ta": "2.ª familia.",
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     3
+    ]
+   }
+  },
+  {
+   "id": 1153,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "¿Entre qué valores está el índice de Wobbe del gas natural?",
+   "o": [
+    "18.500-22.070 kcal/m³",
+    "9.680-13.850 kcal/m³",
+    "5.700-7.500 kcal/m³"
+   ],
+   "c": 1,
+   "o4": "2.500-4.000 kcal/m³",
+   "que": "Índices de Wobbe: <mark>1.ª familia 5.700-7.500</mark>, <mark>2.ª (gas natural) 9.680-13.850</mark> y <mark>3.ª (GLP) 18.500-22.070 kcal/m³</mark>.",
+   "porque": "Cada familia ocupa un rango de Wobbe porque un quemador solo funciona bien si el gas le entrega aproximadamente el mismo calor por el mismo inyector; fuera de su rango la llama se despega o hace hollín.",
+   "ojo": "Si recuerdas que las familias van de menor a mayor Wobbe, el gas natural siempre es el rango intermedio.",
+   "rec": "Gas natural: «de 10 a 14 mil», redondeando.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 3",
+   "tq": "Wobbe del gas natural",
+   "ta": "9.680-13.850 kcal/m³.",
+   "cifra": 1,
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     3
+    ]
+   }
+  },
+  {
+   "id": 1154,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "¿Cómo se llama el conjunto de condiciones en que un combustible se inflama y mantiene la combustión sin ninguna fuente externa?",
+   "o": [
+    "Punto de autoignición.",
+    "Límite superior de inflamabilidad.",
+    "Punto de inflamabilidad."
+   ],
+   "c": 0,
+   "o4": "Punto de ebullición.",
+   "que": "<mark>Punto de autoignición</mark>: condiciones en que el combustible se inflama y mantiene la combustión <mark>sin fuente externa</mark>. <mark>Punto de inflamabilidad</mark>: condiciones en que desprende vapores suficientes para inflamarse <mark>si se le aplica</mark> una fuente de calor.",
+   "porque": "En el punto de inflamabilidad hay vapor suficiente, pero falta energía: hace falta una chispa o una llama. En el de autoignición la propia temperatura de la mezcla aporta la energía de activación, así que arde sola.",
+   "ojo": "La clave para distinguirlos es la fuente de calor: la inflamabilidad la necesita; la autoignición, no.",
+   "rec": "AUTOignición: arde por sí misma.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 4",
+   "tq": "Se inflama sin fuente externa",
+   "ta": "Punto de autoignición.",
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1155,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "¿Cuál es el rango de inflamabilidad del butano en el aire?",
+   "o": [
+    "Del 2,4 % al 9,5 %.",
+    "Del 5 % al 15 %.",
+    "Del 1,5 % al 8,5 %."
+   ],
+   "c": 2,
+   "o4": "Del 1,5 % al 9,5 %.",
+   "que": "Límites de inflamabilidad: <mark>metano 5-15 %</mark>, <mark>propano 2,4-9,5 %</mark> y <mark>butano 1,5-8,5 %</mark>.",
+   "porque": "Cuanto más grande la molécula, más oxígeno necesita cada una para quemarse, así que basta muy poca proporción de butano en el aire para formar una mezcla inflamable: su límite inferior es el más bajo de los tres.",
+   "ojo": "2,4-9,5 % es el propano y 5-15 % el gas natural. El butano es el que antes se vuelve peligroso: con un 1,5 % ya arde.",
+   "rec": "Butano 1,5-8,5: los dos acaban en ,5.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 4, 15",
+   "tq": "Rango de inflamabilidad del butano",
+   "ta": "Del 1,5 % al 8,5 %.",
+   "cifra": 1,
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     4,
+     15
+    ]
+   }
+  },
+  {
+   "id": 1156,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "¿Cuál es la temperatura de autoignición del metano según el manual?",
+   "o": [
+    "537 °C",
+    "365 °C",
+    "188 °C"
+   ],
+   "c": 0,
+   "o4": "1.000 °C",
+   "que": "Según la tabla del manual, el <mark>metano</mark> tiene punto de inflamabilidad de <mark>−188 °C</mark> y de <mark>autoignición de 537 °C</mark>; el butano se autoinflama a 365 °C.",
+   "porque": "El metano es una molécula pequeña y muy estable (enlaces C-H fuertes): hace falta mucha temperatura para que se rompa y reaccione sola con el oxígeno. Las moléculas más largas, como el butano, se rompen antes.",
+   "ojo": "Para encender gas natural no hace falta llegar a 537 °C: basta una chispa si la mezcla está entre el 5 y el 15 %. La autoignición es arder sin chispa.",
+   "rec": "Metano «537»: empieza por el 5 de su límite inferior (5 %).",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 4",
+   "tq": "Autoignición del metano",
+   "ta": "537 °C.",
+   "cifra": 1,
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1157,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "¿Para qué tienen las Estaciones de Regulación y Medida (ERM) dos conducciones de regulación?",
+   "o": [
+    "Para separar el gas de uso doméstico del industrial.",
+    "Para regular a la vez la presión y la temperatura del gas.",
+    "Para poder hacer el mantenimiento sin cortar el suministro."
+   ],
+   "c": 2,
+   "o4": "Para medir el gas dos veces y comparar.",
+   "que": "Las ERM <mark>miden</mark> el gas que les llega y <mark>regulan su presión</mark> aguas abajo. Cuentan con <mark>dos conducciones de regulación</mark> para permitir el <mark>mantenimiento sin interrumpir el suministro</mark> (el esquema muestra además un by-pass).",
+   "porque": "Un regulador tiene membranas, filtros y válvulas que hay que revisar o cambiar; con una sola línea, cada revisión dejaría sin gas a toda la zona. Con dos, se cierra una y el gas sigue por la otra.",
+   "ojo": "Cada ERM lleva manómetro de entrada y de salida: sirven para comprobar cuánto ha reducido la presión.",
+   "rec": "Dos líneas: una trabaja y otra descansa.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 7",
+   "tq": "¿Por qué dos líneas en una ERM?",
+   "ta": "Mantenimiento sin cortar el suministro.",
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     7
+    ]
+   }
+  },
+  {
+   "id": 1158,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "¿A qué presión trabaja la red de transporte primario de gas natural?",
+   "o": [
+    "Entre 16 y 60 bar.",
+    "A 60 bar o más.",
+    "A 16 bar o menos."
+   ],
+   "c": 1,
+   "o4": "Entre 5 y 16 bar.",
+   "que": "El sistema gasista tiene tres tipos de redes: <mark>transporte primario ≥ 60 bar</mark> (dentro de la red básica), <mark>transporte secundario 60-16 bar</mark> y <mark>distribución ≤ 16 bar</mark>.",
+   "porque": "A muy alta presión el gas va comprimido y se pueden mover caudales enormes a cientos de kilómetros con tuberías de diámetro razonable; según se acerca al consumidor se baja la presión por seguridad.",
+   "ojo": "Secundario y primario comparten el 60; secundario y distribución, el 16. Son las dos fronteras que hay que saberse.",
+   "rec": "Primario 60+, secundario 60-16, distribución 16-.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 6",
+   "tq": "Presión del transporte primario",
+   "ta": "60 bar o más.",
+   "cifra": 1,
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1159,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "En el sistema gasista, ¿qué es una línea directa?",
+   "o": [
+    "Un gasoducto sin ERM que une dos plantas de regasificación.",
+    "Una acometida que no necesita llave de edificio.",
+    "Una línea que alimenta a un único consumidor, sea cual sea su presión."
+   ],
+   "c": 2,
+   "o4": "La red troncal que cruza todo el territorio.",
+   "que": "Las <mark>líneas directas</mark> son las que, <mark>independientemente de su presión máxima</mark> o de dónde estén en el sistema, <mark>alimentan a un único consumidor</mark>. Se incluyen en las redes de distribución.",
+   "porque": "Un gran consumidor (una central térmica, una gran industria) puede necesitar mucho caudal y presión; en lugar de pasar por la red general se le lleva una tubería exclusiva.",
+   "ojo": "Que lleve alta presión no la convierte en red de transporte: lo que la define es que da servicio a un solo cliente.",
+   "rec": "Línea directa: directa a UN cliente.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 6",
+   "tq": "Línea directa (gas)",
+   "ta": "Alimenta a un único consumidor.",
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1160,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "¿Cuál de estos NO es un elemento de señalización de las canalizaciones de gas que describe el manual?",
+   "o": [
+    "Balizas luminosas intermitentes en la acera.",
+    "Hitos kilométricos con el punto kilométrico.",
+    "Bandas de señalización enterradas sobre la conducción."
+   ],
+   "c": 0,
+   "o4": "Hitos de suelo: placas fijadas al suelo.",
+   "que": "Elementos de señalización: <mark>bandas enterradas sobre la conducción</mark>, <mark>hitos de suelo</mark> (placas fijadas al suelo) e <mark>hitos intermedios y kilométricos</mark> (postes con placa: gasoducto, punto kilométrico y teléfono de la empresa).",
+   "porque": "Sirven para avisar antes de excavar y para saber a quién llamar: la causa más frecuente de rotura de una tubería enterrada es una máquina que excava sin saber que está ahí. La banda enterrada aparece antes que el tubo y avisa al maquinista.",
+   "ojo": "En una fuga en la vía pública, el hito da el gasoducto concreto y el teléfono de la empresa responsable.",
+   "rec": "Banda, hito de suelo, hito kilométrico: nada que se encienda.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 6",
+   "tq": "Señalización de canalizaciones de gas",
+   "ta": "Bandas enterradas, hitos de suelo e hitos kilométricos.",
+   "ex": 1,
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1161,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "¿Cuándo hay una Estación de Regulación y Medida (ERM) en el interior de un edificio?",
+   "o": [
+    "Cuando su acometida trabaja a más de 0,4 bar.",
+    "Cuando su acometida trabaja a más de 5 bar.",
+    "Cuando tiene más de 20 contadores."
+   ],
+   "c": 1,
+   "o4": "Cuando la acometida es de baja presión.",
+   "que": "Hay ERM en la red de transporte, en la de distribución y en el <mark>interior de edificios</mark> alimentados por <mark>acometidas de más de 5 bar</mark> (industrias, grandes consumidores).",
+   "porque": "Hasta 5 bar la reducción se hace en un armario de regulación en fachada; por encima, la presión es demasiado alta para eso y hace falta una estación con medida, doble línea de regulación y by-pass.",
+   "ojo": "5 bar es también el límite del armario de regulación: su llave está en acometidas que trabajan hasta 5 bar.",
+   "rec": "Más de 5 bar: ERM; hasta 5: armario.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 7, 9",
+   "tq": "¿Cuándo hay ERM dentro de un edificio?",
+   "ta": "Acometida de más de 5 bar.",
+   "cifra": 1,
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     7,
+     9
+    ]
+   }
+  },
+  {
+   "id": 1162,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "Una excavadora rompe una tubería de una red ramificada de gas y se corta antes de la avería. ¿Qué zona se queda sin gas?",
+   "o": [
+    "Solo la manzana donde está la avería.",
+    "Toda la red posterior al punto de corte.",
+    "Nadie: el gas llega por otro anillo."
+   ],
+   "c": 1,
+   "o4": "Toda la red, también la anterior al corte.",
+   "que": "<mark>Red ramificada</mark>: estructura en árbol con flujo del gas en un solo sentido; ante avería o mantenimiento, <mark>toda la red posterior al punto de corte queda desabastecida</mark>. <mark>Red mallada</mark>: anillos que permiten que el gas siga llegando por otros recorridos.",
+   "porque": "En un árbol cada rama solo recibe gas por el tronco del que cuelga: si se cierra ese tronco, todo lo que cuelga de él se queda sin alimentación. En una malla el gas da la vuelta por otro anillo.",
+   "ojo": "«Llega por otro anillo» es lo que pasaría en una red mallada, la que tiende a construirse hoy en Madrid. Donde la red ramificada es la única solución hay depósitos de gas en puntos estratégicos.",
+   "rec": "Árbol: cortas la rama y se seca todo lo que cuelga de ella.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 7",
+   "tq": "Corte en una red ramificada",
+   "ta": "Sin gas toda la red posterior al corte.",
+   "int": 1,
+   "apl": 1,
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     7
+    ]
+   }
+  },
+  {
+   "id": 1163,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "¿Qué es la MOP de una instalación de gas?",
+   "o": [
+    "La presión máxima a la que puede estar sometida de forma continuada en operación normal.",
+    "La presión máxima que soporta en una prueba de estanquidad.",
+    "La presión mínima que garantiza el funcionamiento de los aparatos."
+   ],
+   "c": 0,
+   "o4": "La presión a la que abre su válvula de seguridad.",
+   "que": "<mark>MOP</mark> (máxima presión operativa): <mark>presión máxima a la que la instalación se puede ver sometida de forma continuada en condiciones normales de operación</mark>. Con la entrada en la UE se unificaron los rangos (MOP 0,1 / 2 / 5 / 16…).",
+   "porque": "Los rangos comunes permiten que todos los fabricantes europeos diseñen tubos, reguladores y válvulas con los mismos parámetros: un componente «MOP 5» vale para cualquier instalación que trabaje hasta 5 bar.",
+   "ojo": "Es la presión de trabajo continuada, no la de una prueba ni un pico puntual.",
+   "rec": "MOP: Máxima presión OPerativa, la de todos los días.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 8",
+   "tq": "MOP",
+   "ta": "Presión máxima continuada en operación normal.",
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     8
+    ]
+   }
+  },
+  {
+   "id": 1164,
+   "t": "Gas y GLP",
+   "d": "difícil",
+   "q": "Olor a gas en una finca con dos escaleras: una tiene un montante de gran sección sin armario de regulación; la otra, uno de 1\" que sale de un armario en fachada. ¿Dónde extremarías las precauciones?",
+   "o": [
+    "En el de gran sección: por él circula más caudal.",
+    "En los dos igual: la presión no cambia el riesgo.",
+    "En el de 1\": la menor sección indica más presión."
+   ],
+   "c": 2,
+   "o4": "En el de gran sección: es de baja presión y más antiguo.",
+   "que": "Baja presión: <mark>montantes de sección grande y sin armario de regulación</mark>. Media presión: <mark>montantes más finos (1\" o 1½\") con armario de regulación</mark> en fachada. El manual concluye que <mark>a mayor presión, mayor peligro</mark>, y que las <mark>precauciones deben ser mayores en las secciones más pequeñas</mark>.",
+   "porque": "Para mover el mismo caudal, el gas a más presión va comprimido y cabe en un tubo más fino. Si ese tubo fuga, la presión empuja mucho más gas por el mismo agujero en el mismo tiempo y la nube inflamable crece más deprisa.",
+   "ojo": "La trampa es pensar que el tubo grueso es el peligroso por llevar «más gas»: lleva más volumen, pero a baja presión; el fino, a presión, es el que escapa con más fuerza.",
+   "rec": "Tubo fino, gas apretado: más cuidado.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 8",
+   "tq": "¿Montante fino o grueso: cuál exige más precaución?",
+   "ta": "El fino (más presión).",
+   "int": 1,
+   "apl": 1,
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     8
+    ]
+   }
+  },
+  {
+   "id": 1165,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "¿Qué tramo comprende la Instalación Receptora de Gas (IRG)?",
+   "o": [
+    "Desde la llave de acometida (excluida) hasta las llaves de aparato (incluidas).",
+    "Desde la llave de acometida (incluida) hasta los aparatos (incluidos).",
+    "Desde la llave de edificio (incluida) hasta la llave de abonado (excluida)."
+   ],
+   "c": 0,
+   "o4": "Desde la red de distribución hasta el contador (incluido).",
+   "que": "La <mark>IRG</mark> es el conjunto de tuberías y accesorios entre la <mark>llave de acometida (excluida)</mark> y las <mark>llaves de conexión de aparato (incluidas)</mark>; quedan fuera los tramos de conexión de aparato y los propios aparatos.",
+   "porque": "La línea separa responsabilidades: la acometida, con su llave, es propiedad de la compañía distribuidora; a partir de ahí la instalación es de la finca y sus usuarios, hasta la llave de cada aparato.",
+   "ojo": "La llave de acometida pertenece a la acometida exterior (de la compañía), no a la IRG.",
+   "rec": "IRG: empieza DESPUÉS de la llave de acometida y termina CON la llave del aparato.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 9",
+   "tq": "Límites de la IRG",
+   "ta": "Tras la llave de acometida → llaves de aparato (incluidas).",
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1166,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "Mañana de helada (−4 °C): varios vecinos huelen a gas en la calle, junto a un edificio con acometida en media presión. ¿Qué punto conviene comprobar primero?",
+   "o": [
+    "La llave de acometida de la arqueta.",
+    "El armario de regulación de la fachada.",
+    "La centralización de contadores de la cubierta."
+   ],
+   "c": 1,
+   "o4": "La llave de aparato de cada vivienda.",
+   "que": "El <mark>armario de regulación</mark> (en fachada, con llave de triángulo) es un <mark>punto típico de escape cuando la temperatura baja de 0 °C</mark>, porque tiene <mark>juntas y membranas que se degradan</mark>: es un punto clave en siniestros con olor a gas en las inmediaciones.",
+   "porque": "El regulador funciona con una membrana elástica que se mueve según la presión, y las juntas sellan por su elasticidad. Con el frío, las gomas se endurecen y dejan de sellar, así que el escape aparece precisamente en las heladas.",
+   "ojo": "Por normativa, la llave del armario está antes del regulador, así que desde ella se corta la fuga con facilidad. La de acometida, en cambio, necesita una llave especial.",
+   "rec": "Helada y olor a gas en la calle: mira el armario.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 9",
+   "tq": "Olor a gas en la calle con helada: ¿dónde mirar?",
+   "ta": "Armario de regulación (juntas y membranas).",
+   "int": 1,
+   "apl": 1,
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1167,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "Fuga en la conexión de la cocina de una vivienda; la caldera y el resto de la casa deben seguir con gas. ¿Qué llave cierras?",
+   "o": [
+    "La llave de vivienda.",
+    "La llave de abonado.",
+    "La llave de aparato de la cocina."
+   ],
+   "c": 2,
+   "o4": "La llave del montante colectivo.",
+   "que": "La <mark>llave de aparato</mark> debe estar <mark>en la misma estancia que el aparato</mark> y lo más próxima posible. En intervención permite <mark>cortar ese dispositivo, sectorizando la fuga</mark> y dejando el resto de la instalación en uso.",
+   "porque": "Cuanto más cerca de la fuga se corta, menos instalación se queda sin servicio. La de vivienda o la de abonado también pararían la fuga, pero dejarían sin gas toda la casa (calefacción, agua caliente) sin necesidad.",
+   "ojo": "La llave de vivienda corta toda la vivienda desde dentro; la de abonado, también, pero desde la centralización o la zona común.",
+   "rec": "Corta lo más cerca posible de la fuga.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 9",
+   "tq": "Cortar solo un aparato",
+   "ta": "Llave de aparato (en la misma estancia).",
+   "int": 1,
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1168,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "En un edificio con los contadores dentro de las viviendas, ¿dónde está la llave de montante colectivo y qué corta?",
+   "o": [
+    "En la parte inferior del montante; corta varias viviendas a la vez.",
+    "En la parte superior del montante; corta todo el edificio.",
+    "En cada planta; corta solo la vivienda de esa planta."
+   ],
+   "c": 0,
+   "o4": "En la arqueta de la acera; corta la acometida.",
+   "que": "Las <mark>llaves de montante colectivo</mark> están en las conducciones verticales que llevan el gas planta por planta; se reconocen por estar <mark>en la parte inferior del montante</mark> y permiten <mark>cortar el suministro a varias viviendas simultáneamente</mark>.",
+   "porque": "El montante sube desde la instalación común: cerrando en su arranque se deja sin gas todo lo que cuelga de él hacia arriba, con un solo gesto y sin entrar en ninguna vivienda.",
+   "ojo": "Este esquema es típico de edificios gasificados después de construirse, sin sitio para centralizar los contadores.",
+   "rec": "Montante: la llave, al pie.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 10",
+   "tq": "Llave de montante colectivo",
+   "ta": "Al pie del montante; corta varias viviendas.",
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     10
+    ]
+   }
+  },
+  {
+   "id": 1169,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "Habéis cerrado la llave de una sola vivienda por olor a gas y el problema está resuelto. ¿Podéis restablecer el servicio?",
+   "o": [
+    "Sí, cerrando antes todos los aparatos de consumo.",
+    "No, siempre debe hacerlo la compañía distribuidora.",
+    "Sí, pero con un aparato abierto para purgar."
+   ],
+   "c": 0,
+   "o4": "No, hasta que lo autorice el administrador de la finca.",
+   "que": "Si se corta una llave de <mark>zonas comunes</mark>, <mark>no</mark> se restablece (se pide el servicio de urgencias de la compañía). Pero <mark>si la actuación se limita a una sola vivienda, sí</mark> se puede restablecer, con la precaución de <mark>cerrar antes todos los aparatos de consumo</mark>.",
+   "porque": "En una vivienda vemos todos los puntos de consumo; si alguno quedó abierto (un fuego de cocina sin llama), al abrir la llave saldría gas sin quemar. Con todos cerrados, el gas solo llega hasta las llaves de aparato. En zonas comunes no controlamos los puntos no accesibles.",
+   "ojo": "La trampa es generalizar «nunca se restablece»: eso vale para las llaves de zonas comunes, no para la de una sola vivienda.",
+   "rec": "Vivienda: abre, pero con todo cerrado. Zona común: no abras.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 12",
+   "tq": "¿Restablecer el gas de una sola vivienda?",
+   "ta": "Sí, con los aparatos cerrados.",
+   "int": 1,
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     12
+    ]
+   }
+  },
+  {
+   "id": 1170,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "¿Cuál es la presión de servicio más habitual de los aparatos de butano?",
+   "o": [
+    "37 mbar",
+    "50 mbar",
+    "28 mbar"
+   ],
+   "c": 2,
+   "o4": "300 mbar",
+   "que": "Presiones de servicio más habituales: <mark>butano 28 mbar</mark>, <mark>propano 37 mbar</mark> (<mark>50 mbar</mark> si se transporta desde depósitos fijos).",
+   "porque": "Cada gas necesita su presión en el inyector para que salga el caudal que da la potencia de diseño del aparato. Por eso el regulador de una bombona de butano no sirve para una de propano: cada uno entrega su presión.",
+   "ojo": "En el gas natural el manual da 20 mbar en un apartado y 22 mbar en otro; en el GLP no hay duda: butano 28, propano 37.",
+   "rec": "Butano 28 y propano 37: el más pesado, menos presión.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 15",
+   "tq": "Presión de servicio del butano",
+   "ta": "28 mbar.",
+   "cifra": 1,
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     15
+    ]
+   }
+  },
+  {
+   "id": 1171,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "En las plantas satélite, la licuefacción permite almacenar en el mismo volumen hasta…",
+   "o": [
+    "600 veces más gas natural.",
+    "240 veces más gas natural.",
+    "60 veces más gas natural."
+   ],
+   "c": 0,
+   "o4": "1.000 veces más gas natural.",
+   "que": "Las <mark>plantas satélite</mark> reciben el <mark>GNL a −160 °C</mark> en camiones cisterna; la licuefacción permite almacenar en el mismo volumen <mark>hasta 600 veces más</mark> gas. Allí se regasifica y se distribuye por una red local.",
+   "porque": "En un gas las moléculas están muy separadas; al enfriar el metano hasta −160 °C pasa a líquido y sus moléculas quedan juntas, ocupando unas 600 veces menos.",
+   "ojo": "240 veces es la reducción del GLP al licuarlo a presión. Gas natural: 600 (enfriando); GLP: 240 (presionando).",
+   "rec": "GNL 600, GLP 240.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 12",
+   "tq": "¿Cuánto más cabe en forma de GNL?",
+   "ta": "Hasta 600 veces.",
+   "cifra": 1,
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     12
+    ]
+   }
+  },
+  {
+   "id": 1172,
+   "t": "Gas y GLP",
+   "d": "difícil",
+   "q": "En una caseta exterior a −5 °C, una bombona de butano casi llena apenas da llama; una de propano en la misma caseta funciona bien. ¿Qué es lo más probable?",
+   "o": [
+    "Se ha formado hielo en el regulador por la humedad.",
+    "Ha actuado la válvula de seguridad de la bombona.",
+    "El butano apenas se gasifica: hierve cerca de 0 °C."
+   ],
+   "c": 2,
+   "o4": "El butano se ha solidificado dentro de la bombona.",
+   "que": "El <mark>butano</mark> tiene su punto de ebullición <mark>próximo a 0 °C</mark> (el propano, en torno a <mark>−42 °C</mark>). Por eso en las instalaciones de butano hay que <mark>proteger los envases de las bajas temperaturas, que dificultan su gasificación</mark>, y el propano se usa donde hay gran demanda <mark>por su facilidad de gasificación</mark>.",
+   "porque": "La bombona da gas porque el líquido hierve dentro y genera vapor. A −5 °C el butano está por debajo de su punto de ebullición: apenas produce vapor y la presión cae casi a cero, así que no llega gas al quemador. El propano, que hierve a −42 °C, sigue evaporándose y dando presión.",
+   "ojo": "No es un fallo del regulador ni de la válvula: es física del gas. Lo que funciona es resguardar el envase del frío o usar propano en exterior.",
+   "rec": "El butano hierve a 0 °C: bajo cero se «duerme». El propano aguanta hasta −42.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 14, 15",
+   "tq": "Butano a −5 °C no da gas: ¿por qué?",
+   "ta": "Hierve cerca de 0 °C: no gasifica.",
+   "apl": 1,
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     14,
+     15
+    ]
+   }
+  },
+  {
+   "id": 1173,
+   "t": "Gas y GLP",
+   "d": "difícil",
+   "q": "Una bombona doméstica de propano se queda al sol y su contenido llega a 60 °C. ¿Qué pasa con su válvula de seguridad?",
+   "o": [
+    "Se abre y libera gas: la presión supera los 26 bar.",
+    "Todavía no actúa: la presión ronda los 20 bar.",
+    "No hay riesgo: el 15 % de hueco absorbe la presión."
+   ],
+   "c": 1,
+   "o4": "Se abre ya a 8 bar, la presión normal del propano.",
+   "que": "A <mark>15 °C</mark> una botella de propano está a <mark>8 bar</mark> (butano, 2 bar); a <mark>60 °C</mark>, a unos <mark>20 bar</mark> (butano, 7,5). La válvula de seguridad de las bombonas domésticas empieza a liberar gas a <mark>26 bar</mark>.",
+   "porque": "La presión dentro de la bombona es la tensión de vapor del líquido, que crece con la temperatura. A 60 °C el propano aún queda por debajo del tarado de la válvula, pensada para calentamientos mayores, como un incendio.",
+   "ojo": "La opción del 15 % confunde dos cosas: ese hueco (llenado máximo del 85 %) deja sitio a la dilatación del líquido, pero no frena la subida de la tensión de vapor. Si la bombona sigue calentándose, la válvula acabará abriendo: hay que refrigerarla.",
+   "rec": "Propano: 8 bar a 15 °C, 20 a 60 °C; la válvula, a 26.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 15, 16",
+   "tq": "Propano a 60 °C: ¿abre la válvula?",
+   "ta": "No: unos 20 bar (abre a 26).",
+   "apl": 1,
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     15,
+     16
+    ]
+   }
+  },
+  {
+   "id": 1174,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "¿Cuál es la carga másica útil máxima de un envase de GLP?",
+   "o": [
+    "40 kg",
+    "35 kg",
+    "15 kg"
+   ],
+   "c": 0,
+   "o4": "150 kg",
+   "que": "Los <mark>envases de GLP</mark> son recipientes recargables portátiles de <mark>volumen no superior a 150 litros</mark> y <mark>carga másica útil máxima de 40 kg</mark>. Bombonas domésticas: hasta 15 kg; botellas industriales: más de 15 kg (la normalizada, 35 kg de propano).",
+   "porque": "El envase está pensado para moverse y cambiarse a mano; por encima de ese tamaño ya no es portátil y el GLP se suministra a granel, en un depósito fijo que se recarga con camión cisterna.",
+   "ojo": "35 kg es la botella industrial normalizada; 15 kg, la frontera entre doméstica e industrial. El máximo de cualquier envase es 40 kg.",
+   "rec": "Envase: hasta 150 l y 40 kg.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 16",
+   "tq": "Carga máxima de un envase de GLP",
+   "ta": "40 kg (y hasta 150 l).",
+   "cifra": 1,
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     16
+    ]
+   }
+  },
+  {
+   "id": 1175,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "¿Qué bombona de GLP es la única que debe ir en posición horizontal?",
+   "o": [
+    "La industrial de 35 kg, porque no lleva regulador.",
+    "La de propano, porque su presión es mayor.",
+    "La de autogas, porque suministra el gas en fase líquida."
+   ],
+   "c": 2,
+   "o4": "La K6, porque es más baja.",
+   "que": "Las bombonas deben estar <mark>verticales</mark> para que funcione la válvula de seguridad, porque el GLP está en fase líquida. La excepción es la <mark>bombona de autogas</mark> (automoción): su válvula <mark>suministra el gas en fase líquida</mark>, así que es la única que va <mark>en horizontal</mark>.",
+   "porque": "En vertical, la válvula queda arriba, en la fase gaseosa, y entrega o libera vapor. El motor de autogas necesita líquido, así que la bombona se tumba para que su toma quede bañada por el líquido.",
+   "ojo": "Una bombona doméstica normal no debe tumbarse: su válvula de seguridad soltaría líquido en vez de gas, y cada litro de líquido se convierte en cientos de litros de gas.",
+   "rec": "Autogas: tumbada para «beber» líquido.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 16, 17",
+   "tq": "Bombona que va en horizontal",
+   "ta": "La de autogas (entrega líquido).",
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     16,
+     17
+    ]
+   }
+  },
+  {
+   "id": 1176,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "En el esquema, ¿qué tramo es la instalación individual (IRI)?",
+   "o": [
+    "Del 2 al 3.",
+    "Del 3 al 4.",
+    "Del 1 al 2."
+   ],
+   "c": 1,
+   "o4": "Del 1 al 4.",
+   "que": "<mark>Acometida interior</mark>: de la llave de acometida (1) a la de edificio (2). <mark>Instalación común</mark>: de la llave de edificio (2) a la de abonado (3). <mark>Instalación individual (IRI)</mark>: <mark>de la llave de abonado (3) a las llaves de aparato (4)</mark>.",
+   "porque": "La individual es la de cada usuario, y empieza en su llave de abonado (en la centralización o junto a su vivienda): desde ella se le corta el gas sin afectar a los vecinos.",
+   "ojo": "Si no hace falta llave de edificio, no hay acometida interior: la acometida enlaza directamente con la instalación común.",
+   "rec": "Individual = del abonado al aparato.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 9",
+   "tq": "Tramo de la IRI",
+   "ta": "De la llave de abonado a las de aparato.",
+   "dib": 1,
+   "img": "<svg viewBox=\"0 0 330 120\" role=\"img\" aria-label=\"Esquema de una instalación de gas con cuatro llaves numeradas: 1 acometida, 2 edificio, 3 abonado, 4 aparato\"><line x1=\"8\" y1=\"50\" x2=\"318\" y2=\"50\" stroke=\"#c9a227\" stroke-width=\"6\"/><text x=\"8\" y=\"30\" font-size=\"11\" font-family=\"sans-serif\" fill=\"currentColor\">Red</text><polygon points=\"45,40 45,60 65,40 65,60\" fill=\"#d33\" stroke=\"#333\" stroke-width=\"1.5\"/><text x=\"55\" y=\"30\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" font-family=\"sans-serif\" fill=\"currentColor\">1</text><text x=\"55\" y=\"80\" text-anchor=\"middle\" font-size=\"10\" font-family=\"sans-serif\" fill=\"currentColor\">Llave de</text><text x=\"55\" y=\"93\" text-anchor=\"middle\" font-size=\"10\" font-family=\"sans-serif\" fill=\"currentColor\">acometida</text><polygon points=\"115,40 115,60 135,40 135,60\" fill=\"#d33\" stroke=\"#333\" stroke-width=\"1.5\"/><text x=\"125\" y=\"30\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" font-family=\"sans-serif\" fill=\"currentColor\">2</text><text x=\"125\" y=\"80\" text-anchor=\"middle\" font-size=\"10\" font-family=\"sans-serif\" fill=\"currentColor\">Llave de</text><text x=\"125\" y=\"93\" text-anchor=\"middle\" font-size=\"10\" font-family=\"sans-serif\" fill=\"currentColor\">edificio</text><polygon points=\"185,40 185,60 205,40 205,60\" fill=\"#d33\" stroke=\"#333\" stroke-width=\"1.5\"/><text x=\"195\" y=\"30\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" font-family=\"sans-serif\" fill=\"currentColor\">3</text><text x=\"195\" y=\"80\" text-anchor=\"middle\" font-size=\"10\" font-family=\"sans-serif\" fill=\"currentColor\">Llave de</text><text x=\"195\" y=\"93\" text-anchor=\"middle\" font-size=\"10\" font-family=\"sans-serif\" fill=\"currentColor\">abonado</text><polygon points=\"275,40 275,60 295,40 295,60\" fill=\"#d33\" stroke=\"#333\" stroke-width=\"1.5\"/><text x=\"285\" y=\"30\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" font-family=\"sans-serif\" fill=\"currentColor\">4</text><text x=\"285\" y=\"80\" text-anchor=\"middle\" font-size=\"10\" font-family=\"sans-serif\" fill=\"currentColor\">Llave de</text><text x=\"285\" y=\"93\" text-anchor=\"middle\" font-size=\"10\" font-family=\"sans-serif\" fill=\"currentColor\">aparato</text><rect x=\"225\" y=\"38\" width=\"30\" height=\"24\" fill=\"#eee\" stroke=\"#333\" stroke-width=\"1.5\"/><text x=\"240\" y=\"54\" text-anchor=\"middle\" font-size=\"9\" font-family=\"sans-serif\" fill=\"#333\">C</text><text x=\"240\" y=\"112\" text-anchor=\"middle\" font-size=\"9\" font-family=\"sans-serif\" fill=\"currentColor\">C = contador</text></svg>",
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1177,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "¿Con qué se odorizan los GLP?",
+   "o": [
+    "Con mercaptanos.",
+    "Con THT (tetrahidrotiofeno).",
+    "Con sulfuro de hidrógeno."
+   ],
+   "c": 0,
+   "o4": "No se odorizan: ya huelen por sí mismos.",
+   "que": "Los GLP son inodoros y, aunque no son tóxicos, <mark>se odorizan con mercaptanos</mark> por las mismas razones que el gas natural: <mark>desplazan el oxígeno</mark> (asfixia) y son <mark>inflamables</mark>. El gas natural se odoriza con <mark>THT</mark>.",
+   "porque": "Sin olor, una fuga de un gas incoloro sería indetectable hasta la explosión o la asfixia. Los odorizantes con azufre se huelen a concentraciones bajísimas y delatan la fuga mucho antes de llegar al límite inferior de inflamabilidad.",
+   "ojo": "THT es el del gas natural, que se añade al regasificarlo. No los cruces: GLP → mercaptanos; GN → THT.",
+   "rec": "GLP con Mercaptanos; GN con THT.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 14",
+   "tq": "Odorizante de los GLP",
+   "ta": "Mercaptanos.",
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     14
+    ]
+   }
+  },
+  {
+   "id": 1178,
+   "t": "Gas y GLP",
+   "d": "normal",
+   "q": "¿Qué material NO sirve para una instalación de GLP porque el GLP lo disuelve?",
+   "o": [
+    "El caucho sintético.",
+    "El caucho natural.",
+    "El cobre y sus aleaciones."
+   ],
+   "c": 1,
+   "o4": "El acero.",
+   "que": "Los GLP <mark>no corroen el acero, ni el cobre o sus aleaciones</mark>, y <mark>no disuelven los cauchos sintéticos</mark>, así que esos materiales sirven para sus instalaciones; en cambio, <mark>disuelven las grasas y el caucho natural</mark>.",
+   "porque": "Propano y butano son hidrocarburos apolares, buenos disolventes de otras sustancias apolares como las grasas y el caucho natural, que es también un hidrocarburo: lo hinchan y lo deshacen. Los cauchos sintéticos para gas se fabrican precisamente para resistirlos.",
+   "ojo": "Por eso los tubos flexibles de las bombonas son de caucho sintético, no natural.",
+   "rec": "El GLP disuelve lo «natural»: caucho natural y grasas.",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 14",
+   "tq": "¿Qué disuelve el GLP?",
+   "ta": "Grasas y caucho natural.",
+   "ex": 1,
+   "src": {
+    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "p": [
+     14
+    ]
+   }
   }
  ],
  "glosario": [
@@ -2043,6 +2959,88 @@
    "d": "Tubo curvo que se introduce por la boca para evitar que la lengua obstruya la vía aérea del paciente inconsciente.",
    "tema": "Atención sanitaria",
    "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Punto de autoignición",
+   "a": [],
+   "d": "Condiciones de temperatura, presión y concentración en que un combustible se inflama y mantiene la combustión sin fuente externa de calor.",
+   "tema": "Gas y GLP",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 4",
+   "solo": 1
+  },
+  {
+   "t": "Línea directa",
+   "a": [],
+   "d": "En el sistema gasista, línea que alimenta a un único consumidor, sea cual sea su presión máxima o su situación en la red.",
+   "tema": "Gas y GLP",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "ERM",
+   "a": [
+    "Estación de Regulación y Medida"
+   ],
+   "d": "Instalación que mide el gas que le llega y regula su presión aguas abajo; tiene dos líneas de regulación para hacer mantenimiento sin cortar el suministro.",
+   "tema": "Gas y GLP",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 7",
+   "solo": 1
+  },
+  {
+   "t": "Red ramificada",
+   "a": [
+    "red mallada"
+   ],
+   "d": "Red de gas en forma de árbol con flujo en un solo sentido: un corte deja sin gas todo lo posterior. La mallada, con anillos, sigue alimentando por otros recorridos.",
+   "tema": "Gas y GLP",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 7",
+   "solo": 1
+  },
+  {
+   "t": "MOP",
+   "a": [
+    "máxima presión operativa"
+   ],
+   "d": "Presión máxima a la que una instalación de gas puede estar sometida de forma continuada en condiciones normales de operación.",
+   "tema": "Gas y GLP",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 8",
+   "solo": 1
+  },
+  {
+   "t": "IRG",
+   "a": [
+    "Instalación Receptora de Gas"
+   ],
+   "d": "Tuberías y accesorios entre la llave de acometida (excluida) y las llaves de aparato (incluidas).",
+   "tema": "Gas y GLP",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 9",
+   "solo": 1
+  },
+  {
+   "t": "Llave de montante colectivo",
+   "a": [],
+   "d": "Llave al pie de cada montante vertical de gas; corta el suministro a varias viviendas a la vez.",
+   "tema": "Gas y GLP",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 10",
+   "solo": 1
+  },
+  {
+   "t": "Planta satélite",
+   "a": [],
+   "d": "Almacenamiento local de GNL (recibido a −160 °C en cisternas) que lo regasifica, odoriza y distribuye a una población aún sin gasoducto.",
+   "tema": "Gas y GLP",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 12",
+   "solo": 1
+  },
+  {
+   "t": "Mercaptano",
+   "a": [
+    "mercaptanos"
+   ],
+   "d": "Compuesto de azufre de olor fuerte con el que se odorizan los GLP (el gas natural se odoriza con THT).",
+   "tema": "Gas y GLP",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 14",
    "solo": 1
   }
  ]
