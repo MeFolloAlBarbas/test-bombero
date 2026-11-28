@@ -429,7 +429,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .sumq summary{align-items:center}.sumpct{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:19px;font-weight:800;min-width:2.6em}
 .flojos li{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:17px;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
 </style>
-<script>const APPV='1795879849';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
+<script>const APPV='1795892485';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
@@ -868,7 +868,7 @@ function home(){
   <div class="stats">
     <div class="stat"><b>413</b><span>Plazas pendientes</span></div>
     <div class="stat"><b>8,51</b><span>Nota teórica del 152</span></div>
-    ${(()=>{const mx=maxSoFar(monday(key));if(!mx)return '<div class="stat"><b>–</b><span>Tu nota</span></div>';const v=Math.round(Math.max(0,(w?w.neta:0))/mx*1000)/100;return `<div class="stat"><b style="color:${v>=8.51?'var(--okt)':'var(--kot)'}">${v.toFixed(2).replace('.',',')}</b><span>Tu nota</span></div>`})()}
+    ${(()=>{/* Tu nota (28/11): sobre las preguntas que has respondido esta semana; el ranking sigue contando todas */const mx=w&&w.resp;if(!mx)return '<div class="stat"><b>–</b><span>Tu nota</span></div>';const v=Math.round(Math.max(0,w.neta)/mx*1000)/100;return `<div class="stat"><b style="color:${v>=8.51?'var(--okt)':'var(--kot)'}">${v.toFixed(2).replace('.',',')}</b><span>Tu nota</span></div>`})()}
   </div>
   <div id="nov"></div>
   ${sun?'':'<div class="nav" style="justify-content:center;margin:14px 0 0"><button class="btn sec" id="bDay">Revisar las de hoy</button></div>'}
