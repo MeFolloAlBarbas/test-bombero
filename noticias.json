@@ -52,21 +52,6 @@
   "doc": "Ver la página oficial"
  },
  {
-  "id": "2026-10-21-toledo-practicas",
-  "p": 3,
-  "f": "2026-10-21",
-  "src": "Toledo",
-  "il": "lista",
-  "tit": "Toledo: nombrados en prácticas 17 bomberos-conductores",
-  "txt": [
-   "El Consorcio Provincial de Extinción de Incendios de Toledo ha nombrado funcionarios en prácticas a los 17 aspirantes que cubren las 17 plazas de bombero-conductor de su oferta de empleo de 2026. El decreto es del 21 de octubre y los nombramientos tienen efectos desde el día 23.",
-   "Antes, 50 aspirantes habían superado las pruebas físicas y los 17 propuestos fueron declarados aptos en el reconocimiento médico. El curso selectivo empezaba el 23 de octubre en la Escuela de Protección Ciudadana de Castilla-La Mancha, en Toledo.",
-   "Es un proceso distinto del que convocó el Ayuntamiento de Toledo para 8 plazas de bombero-conductor por concurso-oposición (BOE del 30 de junio), cuyo plazo de solicitudes terminó el 28 de julio."
-  ],
-  "url": "https://cpeistoledo.es/convocatoria/17-plazas-de-bombero-conductor-c1-oposicion-libre-2026/",
-  "doc": "Ver la página oficial"
- },
- {
   "id": "2026-11-13-conductor-orientacion",
   "p": 4,
   "f": "2026-11-13",
@@ -81,21 +66,6 @@
   "clave": "Dato tomado de una academia que cita el anuncio del tribunal; confírmalo en la sede del Ayuntamiento.",
   "url": "https://formacion.ninja/noticias/bombero-conductor-madrid-orientacion-25-noviembre",
   "doc": "Leer la noticia"
- },
- {
-  "id": "2026-06-conductor-68",
-  "p": 4,
-  "f": "2026-06-05",
-  "src": "Conductor · Ayto.",
-  "il": "boe",
-  "num": "68",
-  "tit": "Cambian las bases de las 68 plazas de Bombero Conductor Especialista",
-  "txt": [
-   "El Ayuntamiento de Madrid ha modificado las bases de la oposición de 68 plazas de Bombero/a Conductor/a Especialista, convocada en julio de 2025.",
-   "El cambio se hace para cumplir una sentencia del Tribunal de Instancia de Madrid (Sentencia 111/2026). La modificación se publicó en el BOAM en junio de 2026."
-  ],
-  "url": "https://sede.madrid.es/UnidadWeb/Contenidos/Oposiciones/2025/BomberoConductorEspecialista/Ficheros/68plBasesBOAM5junio26.pdf",
-  "doc": "Ver la modificación (PDF)"
  },
  {
   "id": "2026-11-23-incendio-illescas",
@@ -123,79 +93,6 @@
    "El aumento servirá para reforzar la plantilla y los medios, y para seguir modernizando los ocho parques comarcales. La oferta de empleo incluye 30 plazas: 17 de bombero-conductor y 13 de cabo."
   ],
   "url": "https://www.encastillalamancha.es/castilla-la-mancha-cat/toledo/el-consorcio-de-bomberos-de-toledo-aprueba-por-unanimidad-su-presupuesto-para-2027-de-31-millones/",
-  "doc": "Leer la noticia"
- },
- {
-  "id": "2026-11-nodrizas-cam",
-  "f": "2026-11-08",
-  "fx": "Nov 2026",
-  "src": "Comunidad de Madrid",
-  "il": "camion",
-  "tit": "Siete camiones nodriza de 11.500 litros para los bomberos de la Comunidad",
-  "txt": [
-   "El Consejo de Gobierno regional ha autorizado la compra de siete camiones nodriza, con capacidad para 11.500 litros de agua cada uno.",
-   "El contrato asciende a unos 4,9 millones de euros y se ejecutará entre 2026 y 2031."
-  ],
-  "clave": "Ojo: es el Cuerpo de Bomberos de la Comunidad de Madrid, no el del Ayuntamiento.",
-  "url": "https://vivirediciones.es/?p=1148821",
-  "doc": "Leer la noticia",
-  "p": 5
- },
- {
-  "id": "2026-11-05-escalas-ayto",
-  "p": 5,
-  "f": "2026-11-05",
-  "src": "Ayto. Madrid",
-  "il": "camion",
-  "tit": "Bomberos de Madrid ciudad: compra de 16 nuevas escalas",
-  "txt": [
-   "El Ayuntamiento de Madrid ha aprobado la compra de 16 vehículos escala para su Cuerpo de Bomberos: 12 escalas compactas de 32 metros y 4 de 42 metros. El gasto es de 22,9 millones de euros y las entregas se harán entre 2027 y 2028.",
-   "Los nuevos vehículos sustituirán a 10 escalas en alquiler cuyo contrato está a punto de acabar y renovarán otros con más de 18 años. La compra forma parte del plan de flota de Bomberos 2019-2029."
-  ],
-  "url": "https://www.lacerca.com/noticias/madrid/cuerpo-bomberos-ayuntamiento-madrid-16-nuevos-vehiculos-escala-835789-1.html",
-  "doc": "Leer la noticia"
- },
- {
-  "id": "2026-11-04-toledo-rescate-altura",
-  "p": 5,
-  "f": "2026-11-04",
-  "src": "Toledo",
-  "il": "camion",
-  "tit": "Toledo: jornadas de rescate en altura para bomberos",
-  "txt": [
-   "Toledo programó para los días 6 y 7 de noviembre las XX Jornadas de Rescate en Altura, con más de un centenar de bomberos.",
-   "El plan incluía talleres en el parque de bomberos y, el sábado, ejercicios por equipos en ocho escenarios del casco histórico, como el interior del Alcázar o el Miradero. Entre los participantes anunciados estaban varios consorcios españoles y los bomberos de Dublín."
-  ],
-  "url": "https://www.lacerca.com/noticias/toledo/toledo-xx-jornadas-rescate-altura-bomberos-centenar-participantes-835658-1.html",
-  "doc": "Leer la noticia"
- },
- {
-  "id": "2026-11-campana-hogar-cam",
-  "f": "2026-11-03",
-  "fx": "Nov 2026",
-  "src": "Comunidad de Madrid",
-  "il": "casa",
-  "tit": "Campaña contra incendios en casa para mayores de pueblos",
-  "txt": [
-   "Durante noviembre, los bomberos regionales visitan municipios rurales para enseñar a las personas mayores de 65 años a prevenir incendios en el hogar.",
-   "La idea es extender la actividad a más zonas rurales de la región."
-  ],
-  "url": "https://www.comunidad.madrid/node/121706",
-  "doc": "Leer la noticia",
-  "p": 5
- },
- {
-  "id": "2026-10-28-cam-seis-parques",
-  "p": 5,
-  "f": "2026-10-28",
-  "src": "Comunidad de Madrid",
-  "il": "camion",
-  "tit": "Comunidad de Madrid: prevé seis parques de bomberos",
-  "txt": [
-   "El proyecto de presupuestos de la Comunidad de Madrid para 2027 incluye la construcción de seis parques de bomberos: Villanueva de la Cañada, Villarejo de Salvanés, Cobeña, Loeches, Torrejón de Ardoz y Colmenar Viejo.",
-   "También prevé un centro unificado de Protección Civil y Emergencias en El Álamo. Al tratarse de un proyecto de presupuestos, todavía no es definitivo."
-  ],
-  "url": "https://serviciosemergencia.es/noticia/5276-la-comunidad-de-madrid-contara-con-seis-nuevos-parques-de-bomberos-y-un-centro-de-emergencias-en-el-alamo-en-2027/",
   "doc": "Leer la noticia"
  }
 ]

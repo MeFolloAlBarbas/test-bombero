@@ -417,6 +417,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.rkf .r{animation:none}}
 .rkf .r{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
 .rkf .r.fav .n{color:var(--nvac)}
+.note.cuenta a{color:var(--nvac);text-decoration:none;font-weight:600}.note.cuenta a:hover{text-decoration:underline}
 .rkf .r.pulse{animation:rkp .3s ease}@keyframes rkp{50%{transform:scale(.97)}}
 /* Estilo unificado con el ranking (28/11): botón principal y resumen semanal */
 .go{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:var(--nvac);color:var(--bg);border-radius:10px;font-size:30px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
@@ -429,7 +430,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .sumq summary{align-items:center}.sumpct{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:19px;font-weight:800;min-width:2.6em}
 .flojos li{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:17px;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
 </style>
-<script>const APPV='1795904911';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
+<script>const APPV='1795908581';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
@@ -874,8 +875,8 @@ function home(){
   ${sun?'':'<div class="nav" style="justify-content:center;margin:14px 0 0"><button class="btn sec" id="bDay">Revisar las de hoy</button></div>'}
   ${avisoUnico()}</div>
   <div style="margin-top:auto;padding-top:14px">
-  <p class="note" style="margin:0 0 6px">Hola, <b>${esc(NAME)}</b> · <a href="#" id="chName">cambiar PIN</a> · <a href="#" id="lo">cerrar sesión</a>.</p>
-  <p class="note" style="margin:0 0 6px">Una pregunta cada hora de 9:00 a 20:00, de lunes a sábado.</p><p class="note" style="margin:0">Entra desde cualquier móvil u ordenador con tu nombre y tu PIN.${syncNote?' '+syncNote:''}</p></div></div>`;
+  <p class="note" style="margin:0 0 6px">Una pregunta cada hora de 9:00 a 20:00, de lunes a sábado.</p><p class="note" style="margin:0 0 6px">Entra desde cualquier móvil u ordenador con tu nombre y tu PIN.${syncNote?' '+syncNote:''}</p>
+  <p class="note cuenta" style="margin:0"><a href="#" id="chName">Cambiar PIN</a> · <a href="#" id="lo">Cerrar sesión</a></p></div></div>`;
   const bd=document.getElementById('bDay');if(bd)bd.onclick=()=>go('dia-'+key);bindPush();bindComBar();
   document.getElementById('chName').onclick=e=>{e.preventDefault();askName(true)};
   document.getElementById('lo').onclick=e=>{e.preventDefault();logout()};
@@ -1514,7 +1515,7 @@ function nvAbrir(n){
 }
 function nvCerrar(){const A=document.getElementById('nvart');if(A&&A.classList.contains('on')){A.classList.remove('on');document.documentElement.classList.remove('nv-lock');if(window.history.state&&window.history.state.nv)window.history.back()}}
 window.addEventListener('popstate',()=>{const A=document.getElementById('nvart');if(A)A.classList.remove('on');document.documentElement.classList.remove('nv-lock')});
-fetch('noticias.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{NOV=d.sort((a,b)=>(a.p||9)-(b.p||9)||b.f.localeCompare(a.f));pintaNov()}).catch(()=>{});
+fetch('noticias.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{/* Solo lo reciente (29/11): p1 hasta 60 días, el resto hasta 30; como mucho 6 */const lim=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);NOV=d.filter(x=>x.f>=lim(x.p==1?60:30)).sort((a,b)=>(a.p||9)-(b.p||9)||b.f.localeCompare(a.f)).slice(0,6);pintaNov()}).catch(()=>{});
 /*/NOV*/
 fetch('laboratorio.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{LAB=d}).catch(()=>{});
 fetch('glosario.json',{cache:'no-cache'}).then(r=>r.json()).then(g=>{GLOS=g;glosPrep()}).catch(()=>{});
