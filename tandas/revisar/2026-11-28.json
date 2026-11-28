@@ -1,0 +1,731 @@
+{
+ "preguntas": [
+  {
+   "id": 1075,
+   "t": "Trabajos en altura",
+   "d": "difícil",
+   "q": "Hay que descolgar a un compañero por una fachada con balcones salientes. Alguien propone cambiar la cuerda de trabajo por una dinámica, «que absorbe mejor el tirón si cae». ¿Qué cuerda es la adecuada?",
+   "o": [
+    "Una estática: no se estira y no deja caer nada.",
+    "Una semiestática EN 1891 de clase A.",
+    "Una dinámica (EN 892): frena la caída con más suavidad."
+   ],
+   "c": 1,
+   "o4": "Una de cáñamo de gran diámetro.",
+   "que": "Qué dice el manual: la cuerda debe <mark>detener la caída y absorber la fuerza de choque</mark>, y eso depende de cuánto se alarga. La <mark>estática</mark> casi no se alarga y <mark>no debe usarse para detener una caída</mark>. La <mark>dinámica</mark> absorbe mucha energía, pero al estirarse el que cae <mark>baja varios metros</mark> antes de pararse y puede <mark>golpearse contra el edificio</mark>. La <mark>semiestática (EN 1891)</mark> combina absorción adecuada y estiramiento moderado; la de clase A garantiza 22 kN.",
+   "porque": "Paso a paso: 1) más elasticidad no es más seguridad: la energía de la caída se gasta en metros de estiramiento. 2) Con balcones salientes debajo, esos metros de más son justo los que llevan al compañero a chocar con ellos. 3) Al otro extremo, la estática no se estira: no golpea con los balcones, pero toda la energía llega de golpe al cuerpo y a los anclajes. 4) Lo que equilibra las dos cosas es la semiestática, la más usada en trabajo vertical.",
+   "ojo": "Las dos tentadoras «hacen más»: una frena «más suave», la otra «no deja caer nada». Cada una arregla un problema creando el otro. La dinámica solo tiene sentido en progresiones sobre estructuras con aseguramiento dinámico, no en una fachada con obstáculos.",
+   "rec": "Dinámica = metros de caída; estática = golpe seco; semiestática = el término medio del trabajo vertical.",
+   "f": "Manual ANETVA, cap. II (Temas 6 y 7), pág. 9",
+   "tq": "Fachada con balcones: ¿dinámica, estática o semiestática?",
+   "ta": "Semiestática EN 1891 A: la dinámica estira y choca.",
+   "src": {
+    "m": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. II",
+    "p": [
+     9
+    ]
+   },
+   "apl": 1,
+   "ded": 1,
+   "revisar": "deducción"
+  },
+  {
+   "id": 1076,
+   "t": "Electricidad",
+   "d": "difícil",
+   "q": "Un cable de una línea de 15 kV ha caído sobre un prado y hay una persona tendida junto a él. Llevas botas aislantes (20 kV de uso) y cubrecalzado aislante de clase 0. ¿Puedes ir a por ella antes de que corten la línea?",
+   "o": [
+    "Sí, con las botas aislantes y el cubrecalzado puestos a la vez.",
+    "No: quedarse fuera de la zona hasta que la compañía corte.",
+    "Sí, si además llevas los guantes aislantes de 25 kV."
+   ],
+   "c": 1,
+   "o4": "Sí, si el terreno está seco.",
+   "que": "Qué dice el manual: alrededor del punto donde el conductor toca el suelo la zona se considera <mark>electrificada con la tensión de la instalación</mark>, con radio igual a la distancia de peligro; quien entra puede recibir un <mark>choque por tensión de paso sin tocar el cable</mark>. Las botas aislantes son de <mark>20 kV de uso, pero solo 1000 V de tensión de paso</mark>, y el cubrecalzado de clase 0 protege frente a <mark>1 kV</mark>.",
+   "porque": "Paso a paso: 1) en ese prado, entre un pie y otro puede haber una diferencia de miles de voltios, porque la línea es de 15 kV. 2) Lo que importa al pisar suelo en tensión es la protección frente a <mark>tensión de paso</mark>: 1 kV en los dos equipos. 3) Dos protecciones de 1 kV no hacen una de 15 kV: cada EPI solo garantiza aquello para lo que está ensayado. 4) Los guantes protegen las manos, pero la corriente entraría por un pie y saldría por el otro. Solo queda no entrar hasta que la compañía confirme el corte.",
+   "ojo": "La trampa es la cifra de 20 kV de las botas: es mayor que 15 kV y parece que «sobra». Pero no es lo que aguantan entre los pies. Y es muy duro dejar a alguien tendido al lado, pero un rescatador electrocutado convierte una víctima en dos.",
+   "rec": "Pisar suelo en tensión = mirar la tensión de paso (1 kV), no la de uso.",
+   "f": "Conceptos básicos de electricidad (Tema 18), págs. 19, 30 y 31",
+   "tq": "Cable de 15 kV caído; botas aislantes y cubrecalzado: ¿entras?",
+   "ta": "No: protegen solo 1 kV de tensión de paso.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     19,
+     30,
+     31
+    ]
+   },
+   "apl": 1,
+   "ded": 1,
+   "revisar": "deducción"
+  },
+  {
+   "id": 1077,
+   "t": "ACS",
+   "d": "difícil",
+   "q": "Os llaman porque la válvula de seguridad de una caldera de calefacción suelta agua cada vez que la caldera se calienta: el manómetro sube hasta que la válvula salta. ¿Qué es lo más adecuado?",
+   "o": [
+    "Purgar los radiadores para sacar el aire del circuito.",
+    "Cambiar la válvula por otra tarada a más presión.",
+    "Revisar el vaso de expansión: membrana rota o sin gas."
+   ],
+   "c": 2,
+   "o4": "Añadir una válvula antirretorno en la entrada de agua.",
+   "que": "Qué dice el manual: los líquidos <mark>se dilatan al calentarse</mark>. En calefacción y ACS el <mark>vaso de expansión</mark> absorbe las subidas y bajadas de presión: dentro hay una <mark>membrana elástica</mark> con el fluido a un lado y <mark>aire o nitrógeno</mark> al otro. Al calentarse, el agua comprime ese gas y así no se averían las uniones de la instalación.",
+   "porque": "Paso a paso: 1) el agua casi no se comprime; si al calentarse no tiene dónde dilatarse, la presión sube mucho con un pequeño aumento de volumen. 2) Ese «dónde» es el colchón de gas del vaso. 3) Si la presión se dispara en cada calentamiento, el colchón no está trabajando: membrana rota (el vaso se llena de agua) o vaso sin gas. 4) La válvula hace bien su trabajo: avisa de un fallo que está en otro sitio.",
+   "ojo": "Taponar el síntoma con una válvula más dura es la tentadora: parece «más robusta», pero deja que la presión siga subiendo hasta que ceda la unión más débil. Purgar los radiadores quita aire que no debería estar en las tuberías; el aire que hace falta está dentro del vaso, tras la membrana.",
+   "rec": "Si la válvula escupe al calentar, el problema está en el vaso: el agua no tiene dónde crecer.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 11",
+   "tq": "Válvula de seguridad que salta al calentar: ¿qué se revisa?",
+   "ta": "El vaso de expansión (membrana o gas).",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     11
+    ]
+   },
+   "apl": 1,
+   "ded": 1,
+   "revisar": "deducción"
+  },
+  {
+   "id": 1078,
+   "t": "Corte y soldadura",
+   "d": "difícil",
+   "q": "Para liberar a un atrapado hay que cortar un perfil de aluminio de 10 mm. Con el equipo de oxicorte no conseguís cortarlo. ¿Qué es lo más eficaz?",
+   "o": [
+    "Cambiar al equipo de corte por plasma.",
+    "Precalentar más tiempo antes de abrir el oxígeno.",
+    "Subir la presión del oxígeno de corte."
+   ],
+   "c": 0,
+   "o4": "Poner una boquilla de mayor tamaño.",
+   "que": "Qué dice el manual: el oxicorte sirve para <mark>metales oxidables</mark> (hierro y aceros al carbono). El <mark>latón, el aluminio o el cobre</mark> tienen un punto de fusión bajo y <mark>se funden antes de poder oxidarse</mark>, así que no se recomienda. El <mark>plasma</mark> corta los <mark>metales conductores</mark> (sin recubrimiento plástico) por fusión con un dardo de gas ionizado, hasta unos 30-35 mm.",
+   "porque": "Paso a paso: 1) el oxicorte no funde el metal: lo calienta hasta que arde en el chorro de oxígeno y la escoria sale despedida. 2) El aluminio se derrite antes de llegar a esa temperatura de combustión, y además se protege con una capa de óxido que no arde. 3) Por eso más oxígeno o más precalentamiento solo dan más metal fundido, no un corte. 4) El plasma no depende de que el metal arda: lo funde con el arco y lo sopla, y el aluminio conduce la electricidad. 10 mm está dentro de su capacidad.",
+   "ojo": "Las tentadoras son «más de lo mismo» (más presión, más calor). Fallan por la química del proceso, no por falta de potencia.",
+   "rec": "Oxicorte = el metal tiene que arder; plasma = basta con que conduzca.",
+   "f": "Equipos de corte térmico y soldadura (Tema 25), págs. 4 y 24",
+   "tq": "Perfil de aluminio que el oxicorte no corta: ¿qué haces?",
+   "ta": "Plasma: el aluminio se funde antes de arder.",
+   "src": {
+    "m": "Bloque II - Tema 25 - Equipos de corte térmico y soldadura",
+    "p": [
+     4,
+     24
+    ]
+   },
+   "apl": 1,
+   "ded": 1,
+   "revisar": "deducción"
+  },
+  {
+   "id": 1079,
+   "t": "Incendios de vegetación",
+   "d": "difícil",
+   "q": "Un fuego de superficie sube por una ladera de pinar hacia la cresta. Tenéis tiempo para montar una línea de defensa. ¿Dónde es más eficaz y segura?",
+   "o": [
+    "A media ladera, justo por encima del frente, para cortarlo antes.",
+    "Pasada la cresta, en la ladera opuesta.",
+    "En una vaguada estrecha lateral, al abrigo del viento."
+   ],
+   "c": 1,
+   "o4": "Ladera arriba, a 50 m del frente, con una línea de agua.",
+   "que": "Qué dice el manual: la <mark>pendiente</mark> es el factor topográfico más importante. La <mark>convección</mark> y la pendiente secan y calientan el combustible que está por encima del foco, y el fuego <mark>corre cuesta arriba</mark>; <mark>cuesta abajo</mark> solo avanza por <mark>radiación</mark> y mucho más despacio. Los <mark>fondos de barranco</mark> y laderas muy próximas favorecen una propagación muy rápida.",
+   "porque": "Paso a paso: 1) por encima del frente, el combustible ya está precalentado y el fuego gana velocidad: una línea a media ladera recibe el frente en su momento más fuerte, con el humo y el calor subiendo hacia el personal. 2) Al pasar la cresta, el fuego tiene que bajar: pierde la convección a favor y avanza solo por radiación, despacio. 3) Ahí la línea tiene tiempo de trabajar y el personal está a resguardo. 4) Una vaguada estrecha hace de chimenea: el aire se calienta rápido y las llamas suben por ella.",
+   "ojo": "La tentadora es «ir a por él antes», más cerca y más pronto. Parece más agresivo y eficaz, pero coloca la línea donde el fuego es más rápido. El manual da el comportamiento del fuego; la ubicación de la línea se deduce de él.",
+   "rec": "Fuego que sube corre; fuego que baja se arrastra: espéralo donde tenga que bajar.",
+   "f": "Incendios de vegetación (Tema 5), págs. 8 y 9",
+   "tq": "Fuego subiendo hacia la cresta: ¿dónde va la línea?",
+   "ta": "Pasada la cresta: cuesta abajo avanza despacio.",
+   "src": {
+    "m": "Bloque II - Tema 05 - Incendios de vegetación",
+    "p": [
+     8,
+     9
+    ]
+   },
+   "apl": 1,
+   "ded": 1,
+   "revisar": "deducción"
+  },
+  {
+   "id": 1080,
+   "t": "Instalaciones eléctricas",
+   "d": "difícil",
+   "q": "Un árbol ha caído sobre una línea aérea de media tensión de un pueblo y el barrio se ha quedado sin luz. Hay que retirarlo de la calzada. ¿Cuándo se puede empezar a trabajar junto a los cables?",
+   "o": [
+    "Cuando la compañía confirme que la línea está cortada y puesta a tierra.",
+    "Pasados 5 minutos sin luz, cuando ya han terminado los reenganches.",
+    "Ya: si el barrio no tiene luz, la línea está sin tensión."
+   ],
+   "c": 0,
+   "o4": "Cuando la protección de cabecera haya saltado por tercera vez.",
+   "que": "Qué dice el manual: las líneas aéreas de distribución llevan <mark>reconectadores</mark>, interruptores automáticos telemandados con <mark>reenganche</mark>: al detectar una falla cortan y <mark>vuelven a conectar</mark> para asegurar el suministro. En redes aéreas hay <mark>3 reenganches automáticos en menos de 3 minutos</mark>; después, la compañía hace <mark>pruebas de reconexión y rearma la línea manualmente desde su puesto de control</mark>. Solo si la avería sigue, las líneas se <mark>ponen a tierra</mark> y las revisa su personal.",
+   "porque": "Paso a paso: 1) «sin luz» solo dice que ahora mismo no llega corriente; el reconectador puede volver a meter tensión en segundos. 2) Esperar a que pasen los 3 minutos de reenganches tampoco basta: a partir de ahí la compañía prueba a rearmar a distancia, sin saber que hay alguien junto al árbol. 3) La única situación segura es la que el manual describe al final: línea cortada y puesta a tierra, confirmado por la compañía.",
+   "ojo": "La tentadora es la espera «prudente» de 5 minutos: parece que deja margen de sobra a los reenganches automáticos, pero olvida la reconexión manual desde el centro de control. Tensión que se va sola puede volver sola.",
+   "rec": "Sin luz no es sin tensión: sin tensión es cortada, a tierra y confirmada por la compañía.",
+   "f": "Infraestructuras eléctricas (Tema 19), pág. 16",
+   "tq": "Árbol sobre línea aérea de MT y barrio sin luz: ¿cuándo se trabaja?",
+   "ta": "Cuando la compañía confirme corte y puesta a tierra (hay reenganches y rearme remoto).",
+   "src": {
+    "m": "Bloque II - Tema 19 - Infraestructuras eléctricas",
+    "p": [
+     16
+    ]
+   },
+   "apl": 1,
+   "ded": 1,
+   "revisar": "deducción"
+  },
+  {
+   "id": 1124,
+   "t": "Atención sanitaria",
+   "d": "difícil",
+   "q": "Un turismo es embestido en la puerta del conductor. El tronco del conductor sale acelerado lejos del punto de impacto. ¿Contra qué tiende a golpear su cabeza?",
+   "o": [
+    "Contra el volante, por el frenazo del choque.",
+    "Contra la ventanilla o el montante de su propia puerta.",
+    "Contra el lado del acompañante, siguiendo al tronco."
+   ],
+   "c": 1,
+   "o4": "Contra el techo, por el rebote del vehículo.",
+   "que": "En el <mark>choque lateral</mark> el ocupante se acelera lejos del punto de impacto, pero la cabeza hace una <mark>inclinación lateral hacia el vehículo que golpea</mark> y choca contra las estructuras internas de ese lado: de ahí los <mark>TCE</mark>, junto con fracturas costales del hemitórax golpeado y de pelvis.",
+   "porque": "Paso a paso: la puerta empuja el tronco hacia dentro; la cabeza, por inercia, tarda en seguirle; respecto al tronco, se queda «atrás», es decir, hacia el lado del golpe, donde está la ventanilla que además entra hacia dentro.",
+   "ojo": "La tentadora es pensar que la cabeza va con el tronco. Es el mismo fenómeno que el latigazo del alcance, pero de lado.",
+   "rec": "Choque lateral: el cuerpo huye, la cabeza se queda con el golpe.",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 4",
+   "tq": "Choque lateral: ¿hacia dónde va la cabeza?",
+   "ta": "Hacia el lado golpeado (TCE contra estructuras internas).",
+   "src": {
+    "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+    "p": [
+     4
+    ]
+   },
+   "apl": 1,
+   "revisar": "maquetación ambigua del manual (p. 4): la frase de la cabeza que se inclina hacia el vehículo incidente aparece junto al alcance, pero habla del choque lateral (hemitórax golpeado)"
+  }
+ ],
+ "glosario": [
+  {
+   "t": "Horripilación",
+   "a": [
+    "horripilación"
+   ],
+   "d": "Reflejo ante una amenaza: el animal adopta posturas o despliega partes del cuerpo para parecer más grande o peligroso (cuello de la cobra, pelo erizado del gato).",
+   "tema": "Apícola",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 7",
+   "solo": 1
+  },
+  {
+   "t": "Señales de apaciguamiento",
+   "a": [
+    "señales de calma",
+    "señal de apaciguamiento"
+   ],
+   "d": "Gestos del perro para transmitir calma y evitar conflictos: girar la cabeza, lamerse el hocico, ponerse de lado, bostezar, parpadear.",
+   "tema": "Apícola",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 8",
+   "solo": 1
+  },
+  {
+   "t": "Piafar",
+   "a": [
+    "piafa"
+   ],
+   "d": "En el caballo, elevar una o dos patas y dejarlas caer de golpe seco; suele indicar frustración, enfado o estrés.",
+   "tema": "Apícola",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 9",
+   "solo": 1
+  },
+  {
+   "t": "CITES",
+   "a": [
+    "convenio CITES"
+   ],
+   "d": "Convención sobre el Comercio Internacional de Especies Amenazadas de Fauna y Flora Silvestres: exige cría en cautividad y pasaporte para vender animales.",
+   "tema": "Apícola",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Araña reclusa",
+   "a": [
+    "reclusa"
+   ],
+   "d": "El arácnido más peligroso de España; muerde solo como defensa cuando se siente atrapada (zapato, ropa, cama).",
+   "tema": "Apícola",
+   "f": "Rescate apícola y de otras especies (Tema 10), pág. 5",
+   "solo": 1
+  },
+  {
+   "t": "Tensión de paso",
+   "a": [
+    "tensiones de paso"
+   ],
+   "d": "Diferencia de potencial entre los pies (1 m de separación) de quien camina cerca de un punto donde la corriente entra en el terreno, como un cable caído.",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 19",
+   "solo": 1
+  },
+  {
+   "t": "Vaso de expansión",
+   "a": [
+    "depósito de expansión",
+    "vasos de expansión"
+   ],
+   "d": "Depósito con una membrana elástica que separa el agua de un colchón de aire o nitrógeno; absorbe la dilatación del agua al calentarse.",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 11",
+   "solo": 1
+  },
+  {
+   "t": "Cuerda dinámica",
+   "a": [
+    "cuerdas dinámicas"
+   ],
+   "d": "Cuerda de gran alargamiento (EN 892), propia de la escalada: absorbe mucha energía, pero el que cae baja varios metros antes de detenerse.",
+   "tema": "Trabajos en altura",
+   "f": "Manual ANETVA, cap. II, pág. 9",
+   "solo": 1
+  },
+  {
+   "t": "Reconectador",
+   "a": [
+    "reconectadores",
+    "reenganche",
+    "reenganches"
+   ],
+   "d": "Interruptor automático telemandado de las líneas de distribución: corta ante una falla y reconecta solo (en red aérea, 3 reenganches en menos de 3 minutos).",
+   "tema": "Instalaciones eléctricas",
+   "f": "Infraestructuras eléctricas (Tema 19), pág. 16",
+   "solo": 1
+  },
+  {
+   "t": "Politraumatizado",
+   "a": [
+    "paciente politraumatizado",
+    "politrauma"
+   ],
+   "d": "Según la OMS, herido de origen traumático con una o más lesiones, de las que al menos una supone un riesgo vital.",
+   "tema": "Atención sanitaria",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 1",
+   "solo": 1
+  },
+  {
+   "t": "Distribución trimodal",
+   "a": [
+    "mortalidad trimodal",
+    "tres picos de mortalidad"
+   ],
+   "d": "Patrón de las muertes por trauma en tres picos: inmediato (minutos, 15 %), precoz (primeras horas, 55-60 %, potencialmente evitable) y tardío (días o semanas, 15-20 %).",
+   "tema": "Atención sanitaria",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 2",
+   "solo": 1
+  },
+  {
+   "t": "Biomecánica del trauma",
+   "a": [
+    "biomecánica"
+   ],
+   "d": "Ciencia que estudia el riesgo de lesiones en el cuerpo humano según los mecanismos que las producen; sirve también para diseñar vehículos más seguros.",
+   "tema": "Atención sanitaria",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 2",
+   "solo": 1
+  },
+  {
+   "t": "Latigazo cervical",
+   "a": [
+    "latigazo"
+   ],
+   "d": "Hiperextensión forzada del cuello en la colisión por alcance: el asiento empuja el tronco hacia delante y la cabeza se queda atrás. Lo evita un reposacabezas bien colocado.",
+   "tema": "Atención sanitaria",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 4",
+   "solo": 1
+  },
+  {
+   "t": "Visión en túnel",
+   "a": [
+    "vision en tunel"
+   ],
+   "d": "Error de atención en la escena: centrarse solo en lo más llamativo y no ver otros riesgos o pacientes.",
+   "tema": "Atención sanitaria",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 5",
+   "solo": 1
+  },
+  {
+   "t": "Taquipnea",
+   "a": [
+    "taquipnea"
+   ],
+   "d": "Frecuencia respiratoria alta; en la valoración primaria del trauma, signo de alarma por encima de 22 rpm.",
+   "tema": "Atención sanitaria",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Bradipnea",
+   "a": [
+    "bradipnea"
+   ],
+   "d": "Frecuencia respiratoria baja; el manual la sitúa entre 6 y 9 rpm como signo de alarma.",
+   "tema": "Atención sanitaria",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Gasping",
+   "a": [
+    "respiración agónica",
+    "respiraciones agónicas"
+   ],
+   "d": "Respiraciones agónicas ineficaces: boqueadas que no ventilan. Se tratan como ausencia de respiración.",
+   "tema": "Atención sanitaria",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Cánula orofaríngea",
+   "a": [
+    "cánula de Guedel",
+    "Guedel"
+   ],
+   "d": "Tubo curvo que se introduce por la boca para evitar que la lengua obstruya la vía aérea del paciente inconsciente.",
+   "tema": "Atención sanitaria",
+   "f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Punto de autoignición",
+   "a": [],
+   "d": "Condiciones de temperatura, presión y concentración en que un combustible se inflama y mantiene la combustión sin fuente externa de calor.",
+   "tema": "Gas y GLP",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 4",
+   "solo": 1
+  },
+  {
+   "t": "Línea directa",
+   "a": [],
+   "d": "En el sistema gasista, línea que alimenta a un único consumidor, sea cual sea su presión máxima o su situación en la red.",
+   "tema": "Gas y GLP",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "ERM",
+   "a": [
+    "Estación de Regulación y Medida"
+   ],
+   "d": "Instalación que mide el gas que le llega y regula su presión aguas abajo; tiene dos líneas de regulación para hacer mantenimiento sin cortar el suministro.",
+   "tema": "Gas y GLP",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 7",
+   "solo": 1
+  },
+  {
+   "t": "Red ramificada",
+   "a": [
+    "red mallada"
+   ],
+   "d": "Red de gas en forma de árbol con flujo en un solo sentido: un corte deja sin gas todo lo posterior. La mallada, con anillos, sigue alimentando por otros recorridos.",
+   "tema": "Gas y GLP",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 7",
+   "solo": 1
+  },
+  {
+   "t": "MOP",
+   "a": [
+    "máxima presión operativa"
+   ],
+   "d": "Presión máxima a la que una instalación de gas puede estar sometida de forma continuada en condiciones normales de operación.",
+   "tema": "Gas y GLP",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 8",
+   "solo": 1
+  },
+  {
+   "t": "IRG",
+   "a": [
+    "Instalación Receptora de Gas"
+   ],
+   "d": "Tuberías y accesorios entre la llave de acometida (excluida) y las llaves de aparato (incluidas).",
+   "tema": "Gas y GLP",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 9",
+   "solo": 1
+  },
+  {
+   "t": "Llave de montante colectivo",
+   "a": [],
+   "d": "Llave al pie de cada montante vertical de gas; corta el suministro a varias viviendas a la vez.",
+   "tema": "Gas y GLP",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 10",
+   "solo": 1
+  },
+  {
+   "t": "Planta satélite",
+   "a": [],
+   "d": "Almacenamiento local de GNL (recibido a −160 °C en cisternas) que lo regasifica, odoriza y distribuye a una población aún sin gasoducto.",
+   "tema": "Gas y GLP",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 12",
+   "solo": 1
+  },
+  {
+   "t": "Mercaptano",
+   "a": [
+    "mercaptanos"
+   ],
+   "d": "Compuesto de azufre de olor fuerte con el que se odorizan los GLP (el gas natural se odoriza con THT).",
+   "tema": "Gas y GLP",
+   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 14",
+   "solo": 1
+  },
+  {
+   "t": "Coche de Primera Salida",
+   "a": [
+    "coche de primera salida",
+    "bul"
+   ],
+   "d": "Otro nombre de la BUL (Bomba Urbana Ligera): vehículo ligero con bomba, cisterna y cabrestante que sale el primero a los servicios urbanos.",
+   "tema": "Vehículos",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 1",
+   "solo": 1
+  },
+  {
+   "t": "FPN y FPH",
+   "a": [
+    "fpn",
+    "fph"
+   ],
+   "d": "Designación de las bombas de los vehículos: FPN, presión normal (baja); FPH, alta presión. Primero los bar y luego los l/min que da a esa presión (FPN 10/2000 = 2.000 l/min a 10 bar).",
+   "tema": "Vehículos",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 1",
+   "solo": 1
+  },
+  {
+   "t": "Bomba de presión combinada",
+   "a": [
+    "presión combinada"
+   ],
+   "d": "Bomba centrífuga que da baja y alta presión al mismo tiempo.",
+   "tema": "Vehículos",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 2",
+   "solo": 1
+  },
+  {
+   "t": "Altura de rescate",
+   "a": [
+    "altura de rescate"
+   ],
+   "d": "En una autoescala, longitud de escalera (tramo de peldaños) hasta el suelo de la cesta.",
+   "tema": "Vehículos",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 4",
+   "solo": 1
+  },
+  {
+   "t": "Altura de trabajo",
+   "a": [
+    "altura de trabajo"
+   ],
+   "d": "En una autoescala, longitud total con la cesta y el alcance del operario.",
+   "tema": "Vehículos",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 4",
+   "solo": 1
+  },
+  {
+   "t": "Función pozo",
+   "a": [
+    "pozo"
+   ],
+   "d": "Función de las autoescalas que mantiene la misma proyección horizontal (volado) aunque varíe el ángulo de inclinación del paquete de escalas.",
+   "tema": "Vehículos",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 4",
+   "solo": 1
+  },
+  {
+   "t": "Vientos",
+   "a": [
+    "vientos",
+    "cables tensores"
+   ],
+   "d": "Cables tensores que anclan una autoescala por los lados para que aguante el viento.",
+   "tema": "Vehículos",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 8",
+   "solo": 1
+  },
+  {
+   "t": "Bomba nodriza",
+   "a": [
+    "nodriza",
+    "tanque mediano",
+    "tanque grande"
+   ],
+   "d": "Tanque: vehículo con gran cisterna (5.000, 6.500 o 12.000 l) que abastece de agua a las demás bombas.",
+   "tema": "Vehículos",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 14",
+   "solo": 1
+  },
+  {
+   "t": "AFFF-AR",
+   "a": [
+    "afff-ar"
+   ],
+   "d": "Espumógeno que forma película acuosa (AFFF) y es resistente al alcohol (AR), útil en hidrocarburos y disolventes polares.",
+   "tema": "Vehículos",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 14",
+   "solo": 1
+  },
+  {
+   "t": "Reenvío",
+   "a": [
+    "reenvíos"
+   ],
+   "d": "Cada paso del cable de una grúa por las poleas del gancho; más reenvíos reparten la carga entre más ramales y permiten levantar más peso.",
+   "tema": "Vehículos",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 28",
+   "solo": 1
+  },
+  {
+   "t": "Premezclador",
+   "a": [
+    "premezclador"
+   ],
+   "d": "Dispositivo que mezcla el espumógeno con el agua en la proporción elegida (1 %, 3 %…) para obtener el espumante.",
+   "tema": "Vehículos",
+   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 1",
+   "solo": 1
+  },
+  {
+   "t": "Doble cabina",
+   "a": [
+    "doble cabina"
+   ],
+   "d": "Ascensor con dos cabinas superpuestas: la inferior sirve los pisos impares y la superior los pares.",
+   "tema": "Ascensores",
+   "f": "Rescate en ascensores (Tema 10), pág. 4",
+   "solo": 1
+  },
+  {
+   "t": "Cuadro de maniobras",
+   "a": [
+    "cuadro de maniobras"
+   ],
+   "d": "Aloja los componentes eléctricos y electrónicos (relés, contactores, cableado) que hacen funcionar el ascensor; dentro hay 230-400 V.",
+   "tema": "Ascensores",
+   "f": "Rescate en ascensores (Tema 10), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Mecanismos de seguridad del ascensor",
+   "a": [
+    "mecanismos de seguridad"
+   ],
+   "d": "Dispositivos conectados en serie (puertas, seta de emergencia…): si se interrumpe uno, el ascensor se detiene, pero el cuadro de maniobras sigue con tensión.",
+   "tema": "Ascensores",
+   "f": "Rescate en ascensores (Tema 10), pág. 8",
+   "solo": 1
+  },
+  {
+   "t": "Desenclave de puertas de piso",
+   "a": [
+    "desenclavar",
+    "desenclave"
+   ],
+   "d": "Apertura con llave de la puerta de piso con el cierre de seguridad accionado; se usa en casi todos los rescates. Sin corriente ni movimiento; después cerrar, quitar la llave y comprobar el enclavamiento.",
+   "tema": "Ascensores",
+   "f": "Rescate en ascensores (Tema 10), pág. 13",
+   "solo": 1
+  },
+  {
+   "t": "Válvula paracaídas",
+   "a": [
+    "válvula paracaídas"
+   ],
+   "d": "Válvula de un ascensor hidráulico que retiene la cabina si se rompe la manguera o las válvulas están mal reguladas.",
+   "tema": "Ascensores",
+   "f": "Rescate en ascensores (Tema 10), pág. 16",
+   "solo": 1
+  },
+  {
+   "t": "EN 81-28",
+   "a": [
+    "EN 81-28"
+   ],
+   "d": "Norma europea de alarmas a distancia en ascensores de pasajeros y de pasajeros y cargas.",
+   "tema": "Ascensores",
+   "f": "Rescate en ascensores (Tema 10), pág. 9",
+   "solo": 1
+  },
+  {
+   "t": "Freno del ascensor",
+   "a": [
+    "freno de la máquina"
+   ],
+   "d": "Freno en el eje motor: en reposo las zapatas están bloqueadas y un electroimán las suelta cuando el ascensor se mueve; sin corriente frena.",
+   "tema": "Ascensores",
+   "f": "Rescate en ascensores (Tema 10), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Resistencia eléctrica",
+   "a": [
+    "resistencia"
+   ],
+   "d": "Dificultad de un material al paso de la corriente, en ohmios (Ω). R = ρ·L/S: crece con la longitud y baja con la sección.",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 5",
+   "solo": 1
+  },
+  {
+   "t": "Potencia reactiva",
+   "a": [
+    "potencia reactiva",
+    "reactiva"
+   ],
+   "d": "Potencia de bobinas y condensadores para crear sus campos; no produce trabajo útil. Se mide en VAR.",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Factor de potencia",
+   "a": [
+    "factor de potencia",
+    "cos θ"
+   ],
+   "d": "Relación entre potencia activa y aparente (cos θ). Vale 1 en receptores resistivos puros; menos de 1 con bobinas.",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Efecto Joule",
+   "a": [
+    "Joule"
+   ],
+   "d": "Calor que produce un conductor por el paso de corriente: proporcional a la resistencia y al cuadrado de la intensidad.",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 7",
+   "solo": 1
+  },
+  {
+   "t": "Ley de Kirchhoff de nudos",
+   "a": [
+    "Kirchhoff"
+   ],
+   "d": "En todo nudo, la suma de corrientes que entran es igual a la suma de las que salen.",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 7",
+   "solo": 1
+  },
+  {
+   "t": "Frecuencia",
+   "a": [
+    "frecuencia",
+    "hercios"
+   ],
+   "d": "Veces que se repite la señal alterna en un segundo, en hercios (Hz): 50 Hz en Europa, 60 Hz en América.",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 4",
+   "solo": 1
+  }
+ ]
+}
