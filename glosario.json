@@ -4305,5 +4305,502 @@
 "tema": "Reglamento Bomberos",
 "f": "Reglamento del Cuerpo de Bomberos, art. 82 (págs. 17-18)",
 "solo": 1
+},
+{
+"t": "Horripilación",
+"a": [
+"horripilación"
+],
+"d": "Reflejo ante una amenaza: el animal adopta posturas o despliega partes del cuerpo para parecer más grande o peligroso (cuello de la cobra, pelo erizado del gato).",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10), pág. 7",
+"solo": 1
+},
+{
+"t": "Señales de apaciguamiento",
+"a": [
+"señales de calma",
+"señal de apaciguamiento"
+],
+"d": "Gestos del perro para transmitir calma y evitar conflictos: girar la cabeza, lamerse el hocico, ponerse de lado, bostezar, parpadear.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10), pág. 8",
+"solo": 1
+},
+{
+"t": "Piafar",
+"a": [
+"piafa"
+],
+"d": "En el caballo, elevar una o dos patas y dejarlas caer de golpe seco; suele indicar frustración, enfado o estrés.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10), pág. 9",
+"solo": 1
+},
+{
+"t": "CITES",
+"a": [
+"convenio CITES"
+],
+"d": "Convención sobre el Comercio Internacional de Especies Amenazadas de Fauna y Flora Silvestres: exige cría en cautividad y pasaporte para vender animales.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10), pág. 6",
+"solo": 1
+},
+{
+"t": "Araña reclusa",
+"a": [
+"reclusa"
+],
+"d": "El arácnido más peligroso de España; muerde solo como defensa cuando se siente atrapada (zapato, ropa, cama).",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10), pág. 5",
+"solo": 1
+},
+{
+"t": "Tensión de paso",
+"a": [
+"tensiones de paso"
+],
+"d": "Diferencia de potencial entre los pies (1 m de separación) de quien camina cerca de un punto donde la corriente entra en el terreno, como un cable caído.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 19",
+"solo": 1
+},
+{
+"t": "Vaso de expansión",
+"a": [
+"depósito de expansión",
+"vasos de expansión"
+],
+"d": "Depósito con una membrana elástica que separa el agua de un colchón de aire o nitrógeno; absorbe la dilatación del agua al calentarse.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 11",
+"solo": 1
+},
+{
+"t": "Cuerda dinámica",
+"a": [
+"cuerdas dinámicas"
+],
+"d": "Cuerda de gran alargamiento (EN 892), propia de la escalada: absorbe mucha energía, pero el que cae baja varios metros antes de detenerse.",
+"tema": "Trabajos en altura",
+"f": "Manual ANETVA, cap. II, pág. 9",
+"solo": 1
+},
+{
+"t": "Politraumatizado",
+"a": [
+"paciente politraumatizado",
+"politrauma"
+],
+"d": "Según la OMS, herido de origen traumático con una o más lesiones, de las que al menos una supone un riesgo vital.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 1",
+"solo": 1
+},
+{
+"t": "Distribución trimodal",
+"a": [
+"mortalidad trimodal",
+"tres picos de mortalidad"
+],
+"d": "Patrón de las muertes por trauma en tres picos: inmediato (minutos, 15 %), precoz (primeras horas, 55-60 %, potencialmente evitable) y tardío (días o semanas, 15-20 %).",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 2",
+"solo": 1
+},
+{
+"t": "Biomecánica del trauma",
+"a": [
+"biomecánica"
+],
+"d": "Ciencia que estudia el riesgo de lesiones en el cuerpo humano según los mecanismos que las producen; sirve también para diseñar vehículos más seguros.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 2",
+"solo": 1
+},
+{
+"t": "Latigazo cervical",
+"a": [
+"latigazo"
+],
+"d": "Hiperextensión forzada del cuello en la colisión por alcance: el asiento empuja el tronco hacia delante y la cabeza se queda atrás. Lo evita un reposacabezas bien colocado.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 4",
+"solo": 1
+},
+{
+"t": "Visión en túnel",
+"a": [
+"vision en tunel"
+],
+"d": "Error de atención en la escena: centrarse solo en lo más llamativo y no ver otros riesgos o pacientes.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 5",
+"solo": 1
+},
+{
+"t": "Taquipnea",
+"a": [
+"taquipnea"
+],
+"d": "Frecuencia respiratoria alta; en la valoración primaria del trauma, signo de alarma por encima de 22 rpm.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 6",
+"solo": 1
+},
+{
+"t": "Bradipnea",
+"a": [
+"bradipnea"
+],
+"d": "Frecuencia respiratoria baja; el manual la sitúa entre 6 y 9 rpm como signo de alarma.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 6",
+"solo": 1
+},
+{
+"t": "Gasping",
+"a": [
+"respiración agónica",
+"respiraciones agónicas"
+],
+"d": "Respiraciones agónicas ineficaces: boqueadas que no ventilan. Se tratan como ausencia de respiración.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 6",
+"solo": 1
+},
+{
+"t": "Cánula orofaríngea",
+"a": [
+"cánula de Guedel",
+"Guedel"
+],
+"d": "Tubo curvo que se introduce por la boca para evitar que la lengua obstruya la vía aérea del paciente inconsciente.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 6",
+"solo": 1
+},
+{
+"t": "Punto de autoignición",
+"a": [],
+"d": "Condiciones de temperatura, presión y concentración en que un combustible se inflama y mantiene la combustión sin fuente externa de calor.",
+"tema": "Gas y GLP",
+"f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 4",
+"solo": 1
+},
+{
+"t": "Línea directa",
+"a": [],
+"d": "En el sistema gasista, línea que alimenta a un único consumidor, sea cual sea su presión máxima o su situación en la red.",
+"tema": "Gas y GLP",
+"f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 6",
+"solo": 1
+},
+{
+"t": "ERM",
+"a": [
+"Estación de Regulación y Medida"
+],
+"d": "Instalación que mide el gas que le llega y regula su presión aguas abajo; tiene dos líneas de regulación para hacer mantenimiento sin cortar el suministro.",
+"tema": "Gas y GLP",
+"f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 7",
+"solo": 1
+},
+{
+"t": "MOP",
+"a": [
+"máxima presión operativa"
+],
+"d": "Presión máxima a la que una instalación de gas puede estar sometida de forma continuada en condiciones normales de operación.",
+"tema": "Gas y GLP",
+"f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 8",
+"solo": 1
+},
+{
+"t": "IRG",
+"a": [
+"Instalación Receptora de Gas"
+],
+"d": "Tuberías y accesorios entre la llave de acometida (excluida) y las llaves de aparato (incluidas).",
+"tema": "Gas y GLP",
+"f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 9",
+"solo": 1
+},
+{
+"t": "Llave de montante colectivo",
+"a": [],
+"d": "Llave al pie de cada montante vertical de gas; corta el suministro a varias viviendas a la vez.",
+"tema": "Gas y GLP",
+"f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 10",
+"solo": 1
+},
+{
+"t": "Planta satélite",
+"a": [],
+"d": "Almacenamiento local de GNL (recibido a −160 °C en cisternas) que lo regasifica, odoriza y distribuye a una población aún sin gasoducto.",
+"tema": "Gas y GLP",
+"f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 12",
+"solo": 1
+},
+{
+"t": "Mercaptano",
+"a": [
+"mercaptanos"
+],
+"d": "Compuesto de azufre de olor fuerte con el que se odorizan los GLP (el gas natural se odoriza con THT).",
+"tema": "Gas y GLP",
+"f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 14",
+"solo": 1
+},
+{
+"t": "Coche de Primera Salida",
+"a": [
+"coche de primera salida",
+"bul"
+],
+"d": "Otro nombre de la BUL (Bomba Urbana Ligera): vehículo ligero con bomba, cisterna y cabrestante que sale el primero a los servicios urbanos.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 1",
+"solo": 1
+},
+{
+"t": "FPN y FPH",
+"a": [
+"fpn",
+"fph"
+],
+"d": "Designación de las bombas de los vehículos: FPN, presión normal (baja); FPH, alta presión. Primero los bar y luego los l/min que da a esa presión (FPN 10/2000 = 2.000 l/min a 10 bar).",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 1",
+"solo": 1
+},
+{
+"t": "Bomba de presión combinada",
+"a": [
+"presión combinada"
+],
+"d": "Bomba centrífuga que da baja y alta presión al mismo tiempo.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 2",
+"solo": 1
+},
+{
+"t": "Altura de rescate",
+"a": [
+"altura de rescate"
+],
+"d": "En una autoescala, longitud de escalera (tramo de peldaños) hasta el suelo de la cesta.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 4",
+"solo": 1
+},
+{
+"t": "Altura de trabajo",
+"a": [
+"altura de trabajo"
+],
+"d": "En una autoescala, longitud total con la cesta y el alcance del operario.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 4",
+"solo": 1
+},
+{
+"t": "Función pozo",
+"a": [
+"pozo"
+],
+"d": "Función de las autoescalas que mantiene la misma proyección horizontal (volado) aunque varíe el ángulo de inclinación del paquete de escalas.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 4",
+"solo": 1
+},
+{
+"t": "Vientos",
+"a": [
+"vientos",
+"cables tensores"
+],
+"d": "Cables tensores que anclan una autoescala por los lados para que aguante el viento.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 8",
+"solo": 1
+},
+{
+"t": "Bomba nodriza",
+"a": [
+"nodriza",
+"tanque mediano",
+"tanque grande"
+],
+"d": "Tanque: vehículo con gran cisterna (5.000, 6.500 o 12.000 l) que abastece de agua a las demás bombas.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 14",
+"solo": 1
+},
+{
+"t": "AFFF-AR",
+"a": [
+"afff-ar"
+],
+"d": "Espumógeno que forma película acuosa (AFFF) y es resistente al alcohol (AR), útil en hidrocarburos y disolventes polares.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 14",
+"solo": 1
+},
+{
+"t": "Reenvío",
+"a": [
+"reenvíos"
+],
+"d": "Cada paso del cable de una grúa por las poleas del gancho; más reenvíos reparten la carga entre más ramales y permiten levantar más peso.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 28",
+"solo": 1
+},
+{
+"t": "Premezclador",
+"a": [
+"premezclador"
+],
+"d": "Dispositivo que mezcla el espumógeno con el agua en la proporción elegida (1 %, 3 %…) para obtener el espumante.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 1",
+"solo": 1
+},
+{
+"t": "Doble cabina",
+"a": [
+"doble cabina"
+],
+"d": "Ascensor con dos cabinas superpuestas: la inferior sirve los pisos impares y la superior los pares.",
+"tema": "Ascensores",
+"f": "Rescate en ascensores (Tema 10), pág. 4",
+"solo": 1
+},
+{
+"t": "Cuadro de maniobras",
+"a": [
+"cuadro de maniobras"
+],
+"d": "Aloja los componentes eléctricos y electrónicos (relés, contactores, cableado) que hacen funcionar el ascensor; dentro hay 230-400 V.",
+"tema": "Ascensores",
+"f": "Rescate en ascensores (Tema 10), pág. 6",
+"solo": 1
+},
+{
+"t": "Mecanismos de seguridad del ascensor",
+"a": [
+"mecanismos de seguridad"
+],
+"d": "Dispositivos conectados en serie (puertas, seta de emergencia…): si se interrumpe uno, el ascensor se detiene, pero el cuadro de maniobras sigue con tensión.",
+"tema": "Ascensores",
+"f": "Rescate en ascensores (Tema 10), pág. 8",
+"solo": 1
+},
+{
+"t": "Desenclave de puertas de piso",
+"a": [
+"desenclavar",
+"desenclave"
+],
+"d": "Apertura con llave de la puerta de piso con el cierre de seguridad accionado; se usa en casi todos los rescates. Sin corriente ni movimiento; después cerrar, quitar la llave y comprobar el enclavamiento.",
+"tema": "Ascensores",
+"f": "Rescate en ascensores (Tema 10), pág. 13",
+"solo": 1
+},
+{
+"t": "Válvula paracaídas",
+"a": [
+"válvula paracaídas"
+],
+"d": "Válvula de un ascensor hidráulico que retiene la cabina si se rompe la manguera o las válvulas están mal reguladas.",
+"tema": "Ascensores",
+"f": "Rescate en ascensores (Tema 10), pág. 16",
+"solo": 1
+},
+{
+"t": "EN 81-28",
+"a": [
+"EN 81-28"
+],
+"d": "Norma europea de alarmas a distancia en ascensores de pasajeros y de pasajeros y cargas.",
+"tema": "Ascensores",
+"f": "Rescate en ascensores (Tema 10), pág. 9",
+"solo": 1
+},
+{
+"t": "Freno del ascensor",
+"a": [
+"freno de la máquina"
+],
+"d": "Freno en el eje motor: en reposo las zapatas están bloqueadas y un electroimán las suelta cuando el ascensor se mueve; sin corriente frena.",
+"tema": "Ascensores",
+"f": "Rescate en ascensores (Tema 10), pág. 6",
+"solo": 1
+},
+{
+"t": "Resistencia eléctrica",
+"a": [
+"resistencia"
+],
+"d": "Dificultad de un material al paso de la corriente, en ohmios (Ω). R = ρ·L/S: crece con la longitud y baja con la sección.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 5",
+"solo": 1
+},
+{
+"t": "Potencia reactiva",
+"a": [
+"potencia reactiva",
+"reactiva"
+],
+"d": "Potencia de bobinas y condensadores para crear sus campos; no produce trabajo útil. Se mide en VAR.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 6",
+"solo": 1
+},
+{
+"t": "Factor de potencia",
+"a": [
+"factor de potencia",
+"cos θ"
+],
+"d": "Relación entre potencia activa y aparente (cos θ). Vale 1 en receptores resistivos puros; menos de 1 con bobinas.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 6",
+"solo": 1
+},
+{
+"t": "Efecto Joule",
+"a": [
+"Joule"
+],
+"d": "Calor que produce un conductor por el paso de corriente: proporcional a la resistencia y al cuadrado de la intensidad.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 7",
+"solo": 1
+},
+{
+"t": "Ley de Kirchhoff de nudos",
+"a": [
+"Kirchhoff"
+],
+"d": "En todo nudo, la suma de corrientes que entran es igual a la suma de las que salen.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 7",
+"solo": 1
+},
+{
+"t": "Frecuencia",
+"a": [
+"frecuencia",
+"hercios"
+],
+"d": "Veces que se repite la señal alterna en un segundo, en hercios (Hz): 50 Hz en Europa, 60 Hz en América.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 4",
+"solo": 1
 }
 ]
