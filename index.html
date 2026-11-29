@@ -462,7 +462,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .dspbt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dspbt button{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.02em;font-size:20px;line-height:1.1;white-space:nowrap;padding:13px 6px;overflow:hidden;border-radius:10px;width:100%;margin:0;cursor:pointer}
 .dspbt .sec{background:transparent;color:var(--nvac);border:2px solid var(--nvac)}
 </style>
-<script>const APPV='1795947039';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
+<script>const APPV='1795959019';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
@@ -1002,7 +1002,7 @@ function home(){
   <div id="dsp"></div><div id="nov"></div>
   ${sun?'':'<div class="nav" style="justify-content:center;margin:14px 0 0"><button class="btn sec" id="bDay">Revisar las de hoy</button></div>'}
   ${avisoUnico()}</div>
-  <div id="pie" style="margin-top:auto;padding-top:14px">
+  <div id="pie" style="margin-top:auto;padding-top:14px;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto">
   <p class="note" style="margin:0 0 6px">Una pregunta cada hora de 9:00 a 20:00, de lunes a sábado.</p><p class="note" style="margin:0 0 6px">Entra desde cualquier móvil u ordenador con tu nombre y tu PIN.${syncNote?' '+syncNote:''}</p>
   <p class="note cuenta" style="margin:0;display:flex;align-items:center;gap:6px"><span><a href="#" id="chName">Cambiar PIN</a> · <a href="#" id="lo">Cerrar sesión</a></span><a href="#practica" class="mate" style="margin-left:auto" title="Practicar el minijuego" aria-label="Practicar el minijuego">+ − × ÷</a></p></div></div>`;
   const bd=document.getElementById('bDay');if(bd)bd.onclick=()=>go('dia-'+key);bindPush();bindComBar();
