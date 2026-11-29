@@ -458,11 +458,11 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .dsp .aviso{font-size:13px;color:var(--mut);text-align:center;margin:10px 0 0}
 /* Mascota de cuerpo entero (29/11): misma escala que la de busto; ocupa el hueco de 44 px y el resto sobresale */
 .masc{position:relative;width:44px;height:44px;flex:none}.masc img{position:absolute;left:-20.4px;top:-3.5px;width:87px;height:59px;pointer-events:none;max-width:none}
-.dspcon{text-align:center;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.04em;margin:16px 0 6px}
-.dspbt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dspbt button{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.03em;font-size:clamp(15px,4.4vw,19px);white-space:nowrap;padding:12px 4px;border-radius:10px;width:100%;margin:0;cursor:pointer}
+.rkf h2.dsph{font-size:26px;line-height:1.15;margin-bottom:14px;white-space:normal;overflow:visible;text-overflow:clip}.rkf h2.dsph b{font-weight:inherit}.dspbt{margin-top:18px}.dspcon{margin-bottom:16px!important;text-align:center;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.04em;margin:16px 0 6px}
+.dspbt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dspbt button{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.02em;font-size:20px;line-height:1.1;white-space:nowrap;padding:13px 6px;overflow:hidden;border-radius:10px;width:100%;margin:0;cursor:pointer}
 .dspbt .sec{background:transparent;color:var(--nvac);border:2px solid var(--nvac)}
 </style>
-<script>const APPV='1795946734';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
+<script>const APPV='1795946898';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
@@ -1145,12 +1145,11 @@ async function dspPopup(){
   const hd='<div class="hd"><span></span><span>PARTICIPANTE</span><span>NETAS</span><span>RESP.</span></div>';
   const filas=L.map((r,i)=>`<div class="r${i%2?' z':''}${E.pos<=3?' t'+E.pos:''}${r.id===PID?' yo':''}"><span class="p"><b>${E.pos}</b></span><span class="n pn"></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`).join('');
   const ov=document.createElement('div');ov.className='modal dspm';
-  ov.innerHTML=`<div class="mbox wkr"><div class="rkf"><h2>EMPATE</h2><p class="fecha">Semana del ${nice(m)} al ${nice(keyOf(parse(m)+5*864e5))}</p>${hd}${filas}</div>
-  <p class="dspcon">Has empatado con ${dspNombres(otros)}</p>
-  <p class="note" style="text-align:center;margin:0 0 14px">Se decide con un minijuego de cálculo de 60 segundos. Tienes hasta el lunes a las 8:59.</p>
+  ov.innerHTML=`<div class="mbox wkr"><div class="rkf"><h2 class="dsph">Has empatado con ${dspNombres(otros)}</h2>${hd}${filas}</div>
   <div class="dspbt"><button class="sec" id="dShare">COMPARTIR PUESTO</button><button class="go" id="dGo">DESEMPATAR</button></div></div>`;
   document.body.appendChild(ov);
   ov.querySelectorAll('.pn').forEach((el,i)=>el.textContent=L[i].n+(L[i].id===PID?' (tú)':''));
+  {const bs=[...ov.querySelectorAll('.dspbt button')];let f=20;const sobra=()=>bs.some(b=>b.scrollWidth>b.clientWidth);while(sobra()&&f>11){f--;bs.forEach(b=>b.style.fontSize=f+'px')}}   // que «Compartir puesto» quepa en una línea
   const close=cierraConAtras(ov);ov.onclick=e=>{if(e.target===ov)close()};
   ov.querySelector('#dGo').onclick=()=>{close();setTimeout(()=>go('desempate'),60)};
   ov.querySelector('#dShare').onclick=async ev=>{const b=ev.currentTarget,url=location.origin+location.pathname;
