@@ -458,8 +458,11 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .dsp .aviso{font-size:13px;color:var(--mut);text-align:center;margin:10px 0 0}
 /* Mascota de cuerpo entero (29/11): misma escala que la de busto; ocupa el hueco de 44 px y el resto sobresale */
 .masc{position:relative;width:44px;height:44px;flex:none}.masc img{position:absolute;left:-20.4px;top:-3.5px;width:87px;height:59px;pointer-events:none;max-width:none}
+.dspcon{text-align:center;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.04em;margin:16px 0 6px}
+.dspbt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dspbt button{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.03em;font-size:clamp(15px,4.4vw,19px);white-space:nowrap;padding:12px 4px;border-radius:10px;width:100%;margin:0;cursor:pointer}
+.dspbt .sec{background:transparent;color:var(--nvac);border:2px solid var(--nvac)}
 </style>
-<script>const APPV='1795916994';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
+<script>const APPV='1795946734';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
@@ -570,7 +573,7 @@ async function bind(key,pid,name){
   PREF=fs.doc(db,'perfiles',key);
   const COPY=()=>fs.setDoc(fs.doc(db,'copias',PID),{estado:JSON.parse(JSON.stringify(S)),nombre:NAME,actualizado:Date.now()}).catch(()=>{});
   DB={set:async()=>{await pull();await fs.setDoc(PREF,{estado:JSON.parse(JSON.stringify(S)),pid:PID,nombre:NAME,actualizado:Date.now()});COPY()}};COPY();
-  RANK={set:body=>{rkSet(body);return fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME,...body})}}; if(BANK.length)pushRank();setTimeout(weeklyPopup,1500);
+  RANK={set:body=>{rkSet(body);return fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME,...body})}}; if(BANK.length)pushRank();setTimeout(async()=>{await dspPopup();const w=()=>document.querySelector('.modal.dspm')?setTimeout(w,800):weeklyPopup();w()},1500);
 }
 async function login(name,pin){
   if(!FS)return 'Conectando con la base de datos… espera unos segundos y vuelve a probar.';
@@ -1130,6 +1133,29 @@ function summary(m,docs,now){
   ${(()=>{const T={};for(const r of L){const t=T[r.q.t]=T[r.q.t]||{o:0,n:0};t.o+=r.o;t.n+=r.n}const W=Object.entries(T).filter(([,t])=>t.n>=4).map(([k,t])=>[k,t.o/t.n]).sort((a,b)=>a[1]-b[1]).slice(0,3).filter(x=>x[1]<0.6);return W.length?`<h4 class="sumh">Temas más flojos</h4><ul class="flojos">${W.map(([k,p])=>`<li><span>${esc(k)}</span><b>${Math.round(p*100)} %</b></li>`).join('')}</ul>`:''})()}
   <h4 class="sumh">Las más falladas</h4>
   ${fail.length?fail.map(item).join(''):'<p class="note" style="text-align:center">Ninguna pregunta la ha fallado o dejado en blanco más de la mitad. ¡Bien!</p>'}`;
+}
+// Aviso de empate al entrar (29/11): sale cada vez que entras mientras tengas un desempate sin jugar
+async function dspPopup(){
+  if(!FS||!BANK.length||dspPopup.done)return;dspPopup.done=true;
+  const m=dspSemana();if(!m||(S.des&&S.des[m]))return;
+  const h=(location.hash||'').slice(1);if(h==='desempate'||h==='practica')return;
+  let docs=RK.docs;if(!docs.length){try{docs=await rkAll()}catch(e){return}}
+  const E=dspEmpate(docs,m);if(!E||document.querySelector('.modal'))return;
+  const L=E.E.slice().sort((a,b)=>b.resp-a.resp),otros=E.E.filter(r=>r.id!==PID);
+  const hd='<div class="hd"><span></span><span>PARTICIPANTE</span><span>NETAS</span><span>RESP.</span></div>';
+  const filas=L.map((r,i)=>`<div class="r${i%2?' z':''}${E.pos<=3?' t'+E.pos:''}${r.id===PID?' yo':''}"><span class="p"><b>${E.pos}</b></span><span class="n pn"></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`).join('');
+  const ov=document.createElement('div');ov.className='modal dspm';
+  ov.innerHTML=`<div class="mbox wkr"><div class="rkf"><h2>EMPATE</h2><p class="fecha">Semana del ${nice(m)} al ${nice(keyOf(parse(m)+5*864e5))}</p>${hd}${filas}</div>
+  <p class="dspcon">Has empatado con ${dspNombres(otros)}</p>
+  <p class="note" style="text-align:center;margin:0 0 14px">Se decide con un minijuego de cálculo de 60 segundos. Tienes hasta el lunes a las 8:59.</p>
+  <div class="dspbt"><button class="sec" id="dShare">COMPARTIR PUESTO</button><button class="go" id="dGo">DESEMPATAR</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.querySelectorAll('.pn').forEach((el,i)=>el.textContent=L[i].n+(L[i].id===PID?' (tú)':''));
+  const close=cierraConAtras(ov);ov.onclick=e=>{if(e.target===ov)close()};
+  ov.querySelector('#dGo').onclick=()=>{close();setTimeout(()=>go('desempate'),60)};
+  ov.querySelector('#dShare').onclick=async ev=>{const b=ev.currentTarget,url=location.origin+location.pathname;
+    const txt=`He empatado en el ${E.pos}.º puesto del ranking semanal de Bombero Especialista · Madrid, con ${fmt(E.top)} netas. Toca desempatar.`;
+    try{if(navigator.share){await navigator.share({title:'Test Bombero Madrid',text:txt,url});return}await navigator.clipboard.writeText(txt+' '+url);b.textContent='¡COPIADO!';setTimeout(()=>b.textContent='COMPARTIR PUESTO',1800)}catch(e){}};
 }
 async function weeklyPopup(vista){
   if(!FS||!BANK.length)return;if(!vista){if(weeklyPopup.done)return;weeklyPopup.done=true}
