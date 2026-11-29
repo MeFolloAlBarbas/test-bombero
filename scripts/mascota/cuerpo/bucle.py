@@ -3,7 +3,7 @@
 import numpy as np, cv2, os, shutil
 from PIL import Image
 import proc2 as P
-I0,J,K,KS=15,192,12,40
+I0,J,K,KS=24,192,20,44
 ID=np.eye(2,3,dtype=np.float32)
 # Corrección del zoom: tras deshacerlo, la figura quedaba un 2 % más estrecha; se corrige durante el propio zoom (106-123)
 WC=np.float32([[0.9771,-0.0083,11.1],[0.0114,0.9959,-4.3]])
