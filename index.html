@@ -457,7 +457,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .dsp .go{width:100%;font-size:28px;padding:14px;margin-top:14px}.dsp .fin{text-align:center}.dsp .fin .pts{font-size:64px;margin:0;color:var(--nvac)}
 .dsp .aviso{font-size:13px;color:var(--mut);text-align:center;margin:10px 0 0}
 </style>
-<script>const APPV='1795912024';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
+<script>const APPV='1795912694';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
@@ -1245,7 +1245,6 @@ function drawRanking(){
   ${rows.map((r,i)=>{if(r.neta!==prev||(i&&dspCmp(rows[i-1],r,m))){pos=i+1;prev=r.neta}r.pos=pos;
     return `${max&&i===firstKo?cutRow:''}<div class="r${i===0?' lead':''}${i%2?' z':''}${pos<=3?' t'+pos:''}${r.id===PID?' yo':''}" style="--i:${i}" data-k="${i}"><span class="p"><b>${pos}</b></span><span class="n nm"></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${live?'Todavía nadie ha respondido esta semana.':'Nadie respondió preguntas esa semana.'}</p>`}
   ${max&&rows.length&&firstKo<0?cutRow:''}
-  ${(()=>{return dspGrupos(docs,m).map(E=>{const g=dspGanador(E.E,m);return `<p class="dspnote">${E.pos}.º PUESTO · ${g?'DESEMPATE: GANA '+esc(g.n).toUpperCase():'EMPATE · SE DECIDE CON EL MINIJUEGO'} (${E.E.map(r=>esc(r.n)+' '+(r.des&&r.des.fin?r.des.pts:'–')).join(' · ')})</p>`}).join('')})()}
   </div>`;
   app.querySelectorAll('.rkf .nm').forEach((el,i)=>el.textContent=rows[i].n+(rows[i].id===PID?' (tú)':''));
   let fav=[];try{fav=JSON.parse(lsGet('rkfav')||'[]')}catch(e){}
