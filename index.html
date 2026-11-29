@@ -417,7 +417,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.rkf .r{animation:none}}
 .rkf .r{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
 .rkf .r.fav .n{color:var(--nvac)}
-.note.cuenta a{color:var(--nvac);text-decoration:none;font-weight:600}.note.cuenta a:hover{text-decoration:underline}
+.note.cuenta a.mate{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:15px;letter-spacing:.08em;background:var(--nvacb);padding:1px 7px;border-radius:6px}.note.cuenta a{color:var(--nvac);text-decoration:none;font-weight:600}.note.cuenta a:hover{text-decoration:underline}
 .rkf .r.pulse{animation:rkp .3s ease}@keyframes rkp{50%{transform:scale(.97)}}
 /* Estilo unificado con el ranking (28/11): botón principal y resumen semanal */
 .go{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:var(--nvac);color:var(--bg);border-radius:10px;font-size:30px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
@@ -436,7 +436,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .dspc p{margin:0 0 8px;font-size:15px;line-height:1.4}.dspc .go{width:100%;font-size:24px;padding:12px;margin-top:4px;white-space:nowrap}
 .dspl{margin:6px 0 10px;text-align:left}.dspr{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:8px;background:var(--bg);margin:4px 0;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:19px;font-weight:700}
 .dspr.yo{box-shadow:inset 3px 0 0 var(--nvac)}.dspr span:last-child{color:var(--nvac)}.dspr span.pd{color:var(--mut);font-weight:400}
-.dspres{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:21px;padding:8px;border-radius:8px;margin:6px 0 4px}
+.dspres{text-align:center;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:21px;padding:8px;border-radius:8px;margin:6px 0 4px}
 .dspres.ok{background:var(--okb);color:var(--okt)}.dspres.ko{background:var(--kob);color:var(--kot)}.dspres.wa{background:var(--wab);color:var(--wat)}
 .dspnote{text-align:center;font-size:16px;margin:10px 0 0;padding:8px;border-radius:8px;background:var(--wab);color:var(--wat);font-weight:700;letter-spacing:.03em}
 .dsp{max-width:440px;margin:0 auto}.dsp h1{text-align:center;position:static;width:auto;height:auto;clip:auto;overflow:visible}.dsp .cond{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
@@ -457,7 +457,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .dsp .go{width:100%;font-size:28px;padding:14px;margin-top:14px}.dsp .fin{text-align:center}.dsp .fin .pts{font-size:64px;margin:0;color:var(--nvac)}
 .dsp .aviso{font-size:13px;color:var(--mut);text-align:center;margin:10px 0 0}
 </style>
-<script>const APPV='1795912694';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
+<script>const APPV='1795912811';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
@@ -653,7 +653,7 @@ const ptsOf=(a,q)=>a===null?0:a===q.c?1:-0.33;
 const netaDay=k=>Object.values(S.daily[k]||{}).reduce((t,d)=>{const q=byId(d.id);return t+(q?ptsOf(d.a,q):0)},0);
 
 /* vistas */
-function render(){if(BLOQ){app.innerHTML='<div class="bloq"><h2>Acceso desactivado</h2><p>El administrador ha desactivado tu acceso a la web.</p></div>';document.querySelectorAll('nav,header nav,#tabs').forEach(n=>n.style.display='none');return}if(!NAME||!lsGet('key')){askName(false);return}const h=location.hash.slice(1);if(!h.startsWith('ranking'))RK.vista=0;{const t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':'inicio';document.querySelectorAll('header .tabs a').forEach(x=>x.getAttribute('href')==='#'+t?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'))}if(h!=='ranking')stopRanking();if(h!=='desempate'&&DSPJ)dspStop();if(h==='hoy'||h==='inicio'||!h)home();else if(h.startsWith('dia-'))day(h.slice(4));else if(h==='historial')history();else if(h==='tarjetas')tarjetas();else if(h==='ranking')ranking();else if(h==='admin')admin();else if(h==='desempate')desempate();else home();hdrChu();if(h!=='desempate'&&needTirada())showMaquina()}
+function render(){if(BLOQ){app.innerHTML='<div class="bloq"><h2>Acceso desactivado</h2><p>El administrador ha desactivado tu acceso a la web.</p></div>';document.querySelectorAll('nav,header nav,#tabs').forEach(n=>n.style.display='none');return}if(!NAME||!lsGet('key')){askName(false);return}const h=location.hash.slice(1);if(!h.startsWith('ranking'))RK.vista=0;{const t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':'inicio';document.querySelectorAll('header .tabs a').forEach(x=>x.getAttribute('href')==='#'+t?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'))}if(h!=='ranking')stopRanking();if(h!=='desempate'&&h!=='practica'&&DSPJ)dspStop();if(h==='hoy'||h==='inicio'||!h)home();else if(h.startsWith('dia-'))day(h.slice(4));else if(h==='historial')history();else if(h==='tarjetas')tarjetas();else if(h==='ranking')ranking();else if(h==='admin')admin();else if(h==='desempate')desempate();else if(h==='practica')practica();else home();hdrChu();if(h!=='desempate'&&h!=='practica'&&needTirada())showMaquina()}
 function go(h){if(location.hash==='#'+h)render();else location.hash=h}
 
 function pending(){
@@ -917,9 +917,27 @@ function dspPregunta(seed,i){
   if(t==='vf'){const bien=R()<.5,mo=bien?r:r+pick([-10,-2,-1,1,2,10]);return{tipo:'¿Verdadero o falso?',q:`${a} ${op} ${b} = ${mo}`,ops:['Verdadero','Falso'],c:bien?0:1}}
   const s=new Set([r]);let g=0;while(s.size<4&&g++<200){const d=r+pick([-10,-3,-2,-1,1,2,3,10]);if(d>=0)s.add(d)}let k=1;while(s.size<4)s.add(r+10*k++);const o=shuf([...s]);return{tipo:'Calcula',q:`${a} ${op} ${b}`,ops:o.map(String),c:o.indexOf(r)}}
 let DSPJ=null;
-function dspGuarda(){const j=DSPJ;if(!j)return;S.des=S.des||{};Object.assign(S.des[j.m],{pts:j.pts,mejor:j.mejor,fallos:j.fallos,aciertos:j.aciertos});try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
-function dspStop(){const j=DSPJ;if(!j)return;clearInterval(j.tm);dspGuarda();S.des[j.m].fin=true;DSPJ=null;save()}
+function dspGuarda(){const j=DSPJ;if(!j||j.prac)return;S.des=S.des||{};Object.assign(S.des[j.m],{pts:j.pts,mejor:j.mejor,fallos:j.fallos,aciertos:j.aciertos});try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function dspStop(){const j=DSPJ;if(!j)return;clearInterval(j.tm);if(j.prac){DSPJ=null;return}dspGuarda();S.des[j.m].fin=true;DSPJ=null;save()}
 addEventListener('pagehide',()=>{if(DSPJ)dspGuarda()});
+function dspPortada(t,aviso){return `<div class="dsp"><h1>${t}</h1>
+  <div class="hero cond"><b>60</b><span>segundos</span></div>
+  <div class="tipos"><div><b class="cond">47</b><span>Par o impar</span></div><div><b class="cond">8 × 7</b><span>Calcula</span></div><div><b class="cond">▲ ▼</b><span>Mayor o menor</span></div><div><b class="cond">V · F</b><span>¿Es correcta?</span></div></div>
+  <div class="multi"><span class="cond">🔥 ×1 → ×2 → ×3 → ×4 → ×5</span><small>Cada 3 seguidas, más puntos. Un fallo y vuelves a ×1.</small></div>
+  <button class="go" id="g">EMPEZAR</button><p class="aviso">${aviso}</p></div>`}
+// Práctica del minijuego (29/11): desde el pie del inicio. Preguntas al azar, no se guarda nada salvo tu récord en este navegador.
+function practica(){run=null;homeBtn.hidden=true;window.scrollTo(0,0);if(DSPJ)dspStop();
+  const rec=+lsGet('prbest')||0;
+  app.innerHTML=dspPortada('Práctica','No cuenta para nada: es para entrenar el desempate.'+(rec?` Tu récord: <b>${rec}</b> puntos.`:''));
+  document.getElementById('g').onclick=prEmpezar}
+function prEmpezar(){if(DSPJ)return;DSPJ={prac:true,seed:Math.floor(Math.random()*1e6),i:0,pts:0,racha:0,mejor:0,aciertos:0,fallos:0,fin:Date.now()+60000};
+  DSPJ.tm=setInterval(dspTick,100);window.scrollTo(0,0);dspPinta(dspPregunta(DSPJ.seed,0))}
+function prFinal(j){const rec=+lsGet('prbest')||0,nuevo=j.pts>rec;if(nuevo)lsSet('prbest',String(j.pts));
+  app.innerHTML=`<div class="dsp"><h1>Práctica</h1><div class="fin"><div class="pts cond">${j.pts}</div><p class="note" style="margin:0 0 12px">puntos</p></div>
+  <div class="top"><div class="box"><b class="cond">${j.aciertos}</b><span>aciertos</span></div><div class="box"><b class="cond">${j.fallos}</b><span>fallos</span></div><div class="box"><b class="cond">${j.mejor}</b><span>mejor racha</span></div></div>
+  <div class="dspres ${nuevo?'ok':'wa'}">${nuevo?'¡Nuevo récord!':'Tu récord: '+rec+' puntos'}</div>
+  <button class="go" id="g">OTRA VEZ</button><p class="note cuenta" style="text-align:center;margin:12px 0 0"><a href="#inicio">Volver al inicio</a></p></div>`;
+  document.getElementById('g').onclick=prEmpezar}
 async function desempate(){
   run=null;homeBtn.hidden=true;window.scrollTo(0,0);
   const m=dspSemana();
@@ -931,18 +949,14 @@ async function desempate(){
   const E=dspEmpate(docs,m);
   if(!E||!E.E.some(r=>r.id===PID)){app.innerHTML='<p class="empty">No tienes ningún desempate pendiente.</p>';return}
   if(!dspPuedeEmpezar()){app.innerHTML='<p class="empty">Ya no da tiempo: el desempate tenía que estar terminado antes de las 8:59.</p>';return}
-  app.innerHTML=`<div class="dsp"><h1>Desempate</h1>
-  <div class="hero cond"><b>60</b><span>segundos</span></div>
-  <div class="tipos"><div><b class="cond">47</b><span>Par o impar</span></div><div><b class="cond">8 × 7</b><span>Calcula</span></div><div><b class="cond">▲ ▼</b><span>Mayor o menor</span></div><div><b class="cond">V · F</b><span>¿Es correcta?</span></div></div>
-  <div class="multi"><span class="cond">🔥 ×1 → ×2 → ×3 → ×4 → ×5</span><small>Cada 3 seguidas, más puntos. Un fallo y vuelves a ×1.</small></div>
-  <button class="go" id="g">EMPEZAR</button><p class="aviso">Un solo intento. Si sales a mitad, cuenta lo que llevabas.</p></div>`;
+  app.innerHTML=dspPortada('Desempate','Un solo intento. Si sales a mitad, cuenta lo que llevabas.');
   document.getElementById('g').onclick=()=>{if(DSPJ)return;S.des=S.des||{};S.des[m]={pts:0,mejor:0,fallos:0,aciertos:0,ini:Date.now(),fin:false};save();
     DSPJ={m,seed:dspSeed(m),i:0,pts:0,racha:0,mejor:0,aciertos:0,fallos:0,fin:Date.now()+60000};
     DSPJ.tm=setInterval(dspTick,100);dspPinta(dspPregunta(DSPJ.seed,0))};
 }
-function dspTick(){const j=DSPJ;if(!j)return;const q=Math.max(0,j.fin-Date.now()),b=document.getElementById('dbar'),s=document.getElementById('dseg');if(b)b.style.width=(q/600)+'%';if(s)s.textContent=Math.ceil(q/1000);if(!q){const m=j.m;dspStop();dspFinal(m)}}
+function dspTick(){const j=DSPJ;if(!j)return;const q=Math.max(0,j.fin-Date.now()),b=document.getElementById('dbar'),s=document.getElementById('dseg');if(b)b.style.width=(q/600)+'%';if(s)s.textContent=Math.ceil(q/1000);if(!q){const m=j.m;dspStop();j.prac?prFinal(j):dspFinal(m)}}
 function dspPinta(p){const j=DSPJ;if(!j)return;j.p=p;j.bloq=false;const mu=Math.min(5,1+Math.floor(j.racha/3));
-  app.innerHTML=`<div class="dsp"><h1>Desempate</h1><div class="top"><div class="box"><b class="cond" id="dseg">${Math.ceil((j.fin-Date.now())/1000)}</b><span>segundos</span></div><div class="box"><b class="cond">${j.pts}</b><span>puntos</span></div><div class="box"><b class="cond">${j.racha}</b><span>racha</span></div></div>
+  app.innerHTML=`<div class="dsp"><h1>${j.prac?'Práctica':'Desempate'}</h1><div class="top"><div class="box"><b class="cond" id="dseg">${Math.ceil((j.fin-Date.now())/1000)}</b><span>segundos</span></div><div class="box"><b class="cond">${j.pts}</b><span>puntos</span></div><div class="box"><b class="cond">${j.racha}</b><span>racha</span></div></div>
   <div class="tbar"><i id="dbar" style="width:${(j.fin-Date.now())/600}%"></i></div>
   <div class="racha cond">${mu>1?'🔥 ×'+mu:''}</div><div class="tipo">${p.tipo}</div><div class="q cond ${p.cls||''}">${p.q}</div>
   <div class="ops${p.big?' big':''}">${p.ops.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</div></div>`;
@@ -985,7 +999,7 @@ function home(){
   ${avisoUnico()}</div>
   <div style="margin-top:auto;padding-top:14px">
   <p class="note" style="margin:0 0 6px">Una pregunta cada hora de 9:00 a 20:00, de lunes a sábado.</p><p class="note" style="margin:0 0 6px">Entra desde cualquier móvil u ordenador con tu nombre y tu PIN.${syncNote?' '+syncNote:''}</p>
-  <p class="note cuenta" style="margin:0"><a href="#" id="chName">Cambiar PIN</a> · <a href="#" id="lo">Cerrar sesión</a></p></div></div>`;
+  <p class="note cuenta" style="margin:0"><a href="#" id="chName">Cambiar PIN</a> · <a href="#" id="lo">Cerrar sesión</a> · <a href="#practica" class="mate" title="Practicar el minijuego" aria-label="Practicar el minijuego">+ − × ÷</a></p></div></div>`;
   const bd=document.getElementById('bDay');if(bd)bd.onclick=()=>go('dia-'+key);bindPush();bindComBar();
   document.getElementById('chName').onclick=e=>{e.preventDefault();askName(true)};
   document.getElementById('lo').onclick=e=>{e.preventDefault();logout()};
