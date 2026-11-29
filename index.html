@@ -462,7 +462,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .dspbt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dspbt button{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.02em;font-size:20px;line-height:1.1;white-space:nowrap;padding:13px 6px;overflow:hidden;border-radius:10px;width:100%;margin:0;cursor:pointer}
 .dspbt .sec{background:transparent;color:var(--nvac);border:2px solid var(--nvac)}
 </style>
-<script>const APPV='1795947005';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
+<script>const APPV='1795947039';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
@@ -1165,8 +1165,9 @@ async function weeklyPopup(vista){
   const rows=docs.filter(d=>d.w[prev]&&d.w[prev].resp>0).map(d=>({id:d.id,n:d.n,...d.w[prev]})).sort((a,b)=>b.neta-a.neta||dspCmp(a,b,prev)||b.resp-a.resp);
   if(!rows.length){if(vista){alertaPanel('Todavía no hay respuestas esa semana.');return}lsSet(seen,1);return}
   const max=maxSoFar(prev),cut=max*CUT;let pos=0,prev2=null,mine=null;
-  rows.forEach((r,i)=>{if(r.neta!==prev2||(i&&dspCmp(rows[i-1],r,prev))){pos=i+1;prev2=r.neta}if(r.id===PID)mine={pos,...r}});
-  const podium=rows.slice(0,3).map((r,i)=>`<div class="r t${i+1}${r.id===PID?' yo':''}"><span class="p"><b>${i+1}</b></span><span class="n pn"></span><span class="g">${fmt(r.neta)}</span><span class="l">${okOf(r)}/${r.resp||0}</span></div>`).join('');
+  rows.forEach((r,i)=>{if(r.neta!==prev2||(i&&dspCmp(rows[i-1],r,prev))){pos=i+1;prev2=r.neta}r.pos=pos;if(r.id===PID)mine={pos,...r}});
+  const top=rows.filter(r=>r.pos<=3);   // podio con empates: si hay dos terceros salen los dos
+  const podium=top.map((r,i)=>`<div class="r t${r.pos}${i%2?' z':''}${r.id===PID?' yo':''}"><span class="p"><b>${r.pos}</b></span><span class="n pn"></span><span class="g">${fmt(r.neta)}</span><span class="l">${okOf(r)}/${r.resp||0}</span></div>`).join('');
   const hd='<div class="hd"><span></span><span>PARTICIPANTE</span><span>NETAS</span><span>RESP.</span></div>';
   const me=mine?`<h4 class="sumh">Tu semana</h4>${hd}<div class="r yo"><span class="p"><b>${mine.pos}</b></span><span class="n">Tú</span><span class="g">${fmt(mine.neta)}</span><span class="l">${okOf(mine)}/${mine.resp||0}</span></div><p class="corte ${mine.neta>cut?'ok':'ko'}">${mine.neta>cut?'PASASTE EL CORTE':'NO PASASTE EL CORTE'} · ${fmt(cut)} NETAS</p>`:'<p class="note" style="text-align:center">La semana pasada no respondiste ninguna pregunta.</p>';
   const ov=document.createElement('div');ov.className='modal';
