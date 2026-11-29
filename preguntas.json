@@ -28383,5 +28383,61 @@
 "cifra": 1,
 "dib": 1,
 "img": "<svg viewBox=\"0 0 240 130\" role=\"img\" aria-label=\"Nudo con tres conductores: entra I1 de 5 A por la izquierda, sale I2 de 2 A hacia arriba a la derecha y sale I3 desconocida hacia abajo a la derecha\"><g stroke=\"currentColor\" stroke-width=\"3\" fill=\"none\"><line x1=\"20\" y1=\"65\" x2=\"120\" y2=\"65\"/><line x1=\"120\" y1=\"65\" x2=\"210\" y2=\"20\"/><line x1=\"120\" y1=\"65\" x2=\"210\" y2=\"110\"/></g><circle cx=\"120\" cy=\"65\" r=\"6\" fill=\"currentColor\"/><g fill=\"#d33\"><polygon points=\"75,58 90,65 75,72\"/><polygon points=\"168,34 182,34 172,45\"/><polygon points=\"168,96 172,85 182,96\"/></g><g font-family=\"sans-serif\" font-size=\"15\" fill=\"currentColor\"><text x=\"40\" y=\"55\">I₁ = 5 A</text><text x=\"150\" y=\"20\">I₂ = 2 A</text><text x=\"150\" y=\"125\">I₃ = ?</text></g></svg>"
+},
+{
+"id": 1079,
+"t": "Incendios de vegetación",
+"d": "difícil",
+"q": "Un fuego de superficie sube por una ladera de pinar hacia la cresta. Tenéis tiempo para montar una línea de defensa. ¿Dónde es más eficaz y segura?",
+"o": [
+"A media ladera, justo por encima del frente, para cortarlo antes.",
+"Pasada la cresta, en la ladera opuesta.",
+"En una vaguada estrecha lateral, al abrigo del viento."
+],
+"c": 1,
+"o4": "Ladera arriba, a 50 m del frente, con una línea de agua.",
+"que": "Qué dice el manual: la <mark>pendiente</mark> es el factor topográfico más importante. La <mark>convección</mark> y la pendiente secan y calientan el combustible que está por encima del foco, y el fuego <mark>corre cuesta arriba</mark>; <mark>cuesta abajo</mark> solo avanza por <mark>radiación</mark> y mucho más despacio. Los <mark>fondos de barranco</mark> y laderas muy próximas favorecen una propagación muy rápida.",
+"porque": "Paso a paso: 1) por encima del frente, el combustible ya está precalentado y el fuego gana velocidad: una línea a media ladera recibe el frente en su momento más fuerte, con el humo y el calor subiendo hacia el personal. 2) Al pasar la cresta, el fuego tiene que bajar: pierde la convección a favor y avanza solo por radiación, despacio. 3) Ahí la línea tiene tiempo de trabajar y el personal está a resguardo. 4) Una vaguada estrecha hace de chimenea: el aire se calienta rápido y las llamas suben por ella.",
+"ojo": "La tentadora es «ir a por él antes», más cerca y más pronto. Parece más agresivo y eficaz, pero coloca la línea donde el fuego es más rápido. El manual da el comportamiento del fuego; la ubicación de la línea se deduce de él.",
+"rec": "Fuego que sube corre; fuego que baja se arrastra: espéralo donde tenga que bajar.",
+"f": "Incendios de vegetación (Tema 5), págs. 8 y 9",
+"tq": "Fuego subiendo hacia la cresta: ¿dónde va la línea?",
+"ta": "Pasada la cresta: cuesta abajo avanza despacio.",
+"src": {
+"m": "Bloque II - Tema 05 - Incendios de vegetación",
+"p": [
+8,
+9
+]
+},
+"apl": 1,
+"ded": 1
+},
+{
+"id": 1124,
+"t": "Atención sanitaria",
+"d": "difícil",
+"q": "Un turismo es embestido en la puerta del conductor. El tronco del conductor sale acelerado lejos del punto de impacto. ¿Contra qué tiende a golpear su cabeza?",
+"o": [
+"Contra el volante, por el frenazo del choque.",
+"Contra la ventanilla o el montante de su propia puerta.",
+"Contra el lado del acompañante, siguiendo al tronco."
+],
+"c": 1,
+"o4": "Contra el techo, por el rebote del vehículo.",
+"que": "En el <mark>choque lateral</mark> el ocupante se acelera lejos del punto de impacto, pero la cabeza hace una <mark>inclinación lateral hacia el vehículo que golpea</mark> y choca contra las estructuras internas de ese lado: de ahí los <mark>TCE</mark>, junto con fracturas costales del hemitórax golpeado y de pelvis.",
+"porque": "Paso a paso: la puerta empuja el tronco hacia dentro; la cabeza, por inercia, tarda en seguirle; respecto al tronco, se queda «atrás», es decir, hacia el lado del golpe, donde está la ventanilla que además entra hacia dentro.",
+"ojo": "La tentadora es pensar que la cabeza va con el tronco. Es el mismo fenómeno que el latigazo del alcance, pero de lado.",
+"rec": "Choque lateral: el cuerpo huye, la cabeza se queda con el golpe.",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 4",
+"tq": "Choque lateral: ¿hacia dónde va la cabeza?",
+"ta": "Hacia el lado golpeado (TCE contra estructuras internas).",
+"src": {
+"m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+"p": [
+4
+]
+},
+"apl": 1
 }
 ]
