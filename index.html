@@ -439,7 +439,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .dspres{text-align:center;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:21px;padding:8px;border-radius:8px;margin:6px 0 4px}
 .dspres.ok{background:var(--okb);color:var(--okt)}.dspres.ko{background:var(--kob);color:var(--kot)}.dspres.wa{background:var(--wab);color:var(--wat)}
 .dspnote{text-align:center;font-size:16px;margin:10px 0 0;padding:8px;border-radius:8px;background:var(--wab);color:var(--wat);font-weight:700;letter-spacing:.03em}
-.dsp{max-width:440px;margin:0 auto}.dsp h1{text-align:center;position:static;width:auto;height:auto;clip:auto;overflow:visible}.dsp .cond{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.dsp{max-width:440px;margin:0 auto}.dsp h1.pr{font-size:22px;white-space:nowrap}.dsp h1{text-align:center;position:static;width:auto;height:auto;clip:auto;overflow:visible}.dsp .cond{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
 .dsp .top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:6px 0 10px}
 .dsp .box{background:var(--card);border-radius:10px;padding:8px 6px;text-align:center}.dsp .box b{display:block;font-size:26px;line-height:1.1}.dsp .box span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
 .dsp .tbar{height:6px;background:var(--card);border-radius:3px;overflow:hidden;margin-bottom:14px}.dsp .tbar i{display:block;height:100%;background:var(--nvac);width:100%;transition:width .2s linear}
@@ -457,7 +457,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .dsp .go{width:100%;font-size:28px;padding:14px;margin-top:14px}.dsp .fin{text-align:center}.dsp .fin .pts{font-size:64px;margin:0;color:var(--nvac)}
 .dsp .aviso{font-size:13px;color:var(--mut);text-align:center;margin:10px 0 0}
 </style>
-<script>const APPV='1795912976';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
+<script>const APPV='1795913163';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
@@ -920,7 +920,7 @@ let DSPJ=null;
 function dspGuarda(){const j=DSPJ;if(!j||j.prac)return;S.des=S.des||{};Object.assign(S.des[j.m],{pts:j.pts,mejor:j.mejor,fallos:j.fallos,aciertos:j.aciertos});try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 function dspStop(){const j=DSPJ;if(!j)return;clearInterval(j.tm);if(j.prac){DSPJ=null;return}dspGuarda();S.des[j.m].fin=true;DSPJ=null;save()}
 addEventListener('pagehide',()=>{if(DSPJ)dspGuarda()});
-function dspPortada(t,aviso){return `<div class="dsp"><h1>${t}</h1>
+function dspPortada(t,aviso){return `<div class="dsp"><h1${t.length>12?' class="pr"':''}>${t}</h1>
   <div class="hero cond"><b>60</b><span>segundos</span></div>
   <div class="tipos"><div><b class="cond">47</b><span>Par o impar</span></div><div><b class="cond">8 × 7</b><span>Calcula</span></div><div><b class="cond">▲ ▼</b><span>Mayor o menor</span></div><div><b class="cond">V · F</b><span>¿Es correcta?</span></div></div>
   <div class="multi"><span class="cond">🔥 ×1 → ×2 → ×3 → ×4 → ×5</span><small>Cada 3 seguidas, más puntos. Un fallo y vuelves a ×1.</small></div>
@@ -928,12 +928,12 @@ function dspPortada(t,aviso){return `<div class="dsp"><h1>${t}</h1>
 // Práctica del minijuego (29/11): desde el pie del inicio. Preguntas al azar, no se guarda nada salvo tu récord en este navegador.
 function practica(){run=null;homeBtn.hidden=true;window.scrollTo(0,0);if(DSPJ)dspStop();
   const rec=+lsGet('prbest')||0;
-  app.innerHTML=dspPortada('Práctica','No cuenta para nada: es para entrenar el desempate.'+(rec?` Tu récord: <b>${rec}</b> puntos.`:''));
+  app.innerHTML=dspPortada('Practica el desempate','No cuenta para nada: es para entrenar el desempate.'+(rec?` Tu récord: <b>${rec}</b> puntos.`:''));
   document.getElementById('g').onclick=prEmpezar}
 function prEmpezar(){if(DSPJ)return;DSPJ={prac:true,seed:Math.floor(Math.random()*1e6),i:0,pts:0,racha:0,mejor:0,aciertos:0,fallos:0,fin:Date.now()+60000};
   DSPJ.tm=setInterval(dspTick,100);window.scrollTo(0,0);dspPinta(dspPregunta(DSPJ.seed,0))}
 function prFinal(j){const rec=+lsGet('prbest')||0,nuevo=j.pts>rec;if(nuevo)lsSet('prbest',String(j.pts));
-  app.innerHTML=`<div class="dsp"><h1>Práctica</h1><div class="fin"><div class="pts cond">${j.pts}</div><p class="note" style="margin:0 0 12px">puntos</p></div>
+  app.innerHTML=`<div class="dsp"><h1 class="pr">Practica el desempate</h1><div class="fin"><div class="pts cond">${j.pts}</div><p class="note" style="margin:0 0 12px">puntos</p></div>
   <div class="top"><div class="box"><b class="cond">${j.aciertos}</b><span>aciertos</span></div><div class="box"><b class="cond">${j.fallos}</b><span>fallos</span></div><div class="box"><b class="cond">${j.mejor}</b><span>mejor racha</span></div></div>
   <div class="dspres ${nuevo?'ok':'wa'}">${nuevo?'¡Nuevo récord!':'Tu récord: '+rec+' puntos'}</div>
   <button class="go" id="g">OTRA VEZ</button><p class="note cuenta" style="text-align:center;margin:12px 0 0"><a href="#inicio">Volver al inicio</a></p></div>`;
@@ -956,7 +956,7 @@ async function desempate(){
 }
 function dspTick(){const j=DSPJ;if(!j)return;const q=Math.max(0,j.fin-Date.now()),b=document.getElementById('dbar'),s=document.getElementById('dseg');if(b)b.style.width=(q/600)+'%';if(s)s.textContent=Math.ceil(q/1000);if(!q){const m=j.m;dspStop();j.prac?prFinal(j):dspFinal(m)}}
 function dspPinta(p){const j=DSPJ;if(!j)return;j.p=p;j.bloq=false;const mu=Math.min(5,1+Math.floor(j.racha/3));
-  app.innerHTML=`<div class="dsp"><h1>${j.prac?'Práctica':'Desempate'}</h1><div class="top"><div class="box"><b class="cond" id="dseg">${Math.ceil((j.fin-Date.now())/1000)}</b><span>segundos</span></div><div class="box"><b class="cond">${j.pts}</b><span>puntos</span></div><div class="box"><b class="cond">${j.racha}</b><span>racha</span></div></div>
+  app.innerHTML=`<div class="dsp"><h1${j.prac?' class="pr"':''}>${j.prac?'Practica el desempate':'Desempate'}</h1><div class="top"><div class="box"><b class="cond" id="dseg">${Math.ceil((j.fin-Date.now())/1000)}</b><span>segundos</span></div><div class="box"><b class="cond">${j.pts}</b><span>puntos</span></div><div class="box"><b class="cond">${j.racha}</b><span>racha</span></div></div>
   <div class="tbar"><i id="dbar" style="width:${(j.fin-Date.now())/600}%"></i></div>
   <div class="racha cond">${mu>1?'🔥 ×'+mu:''}</div><div class="tipo">${p.tipo}</div><div class="q cond ${p.cls||''}">${p.q}</div>
   <div class="ops${p.big?' big':''}">${p.ops.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</div></div>`;
@@ -997,18 +997,20 @@ function home(){
   <div id="dsp"></div><div id="nov"></div>
   ${sun?'':'<div class="nav" style="justify-content:center;margin:14px 0 0"><button class="btn sec" id="bDay">Revisar las de hoy</button></div>'}
   ${avisoUnico()}</div>
-  <div style="margin-top:auto;padding-top:14px">
+  <div id="pie" style="margin-top:auto;padding-top:14px">
   <p class="note" style="margin:0 0 6px">Una pregunta cada hora de 9:00 a 20:00, de lunes a sábado.</p><p class="note" style="margin:0 0 6px">Entra desde cualquier móvil u ordenador con tu nombre y tu PIN.${syncNote?' '+syncNote:''}</p>
   <p class="note cuenta" style="margin:0;display:flex;align-items:center;gap:6px"><span><a href="#" id="chName">Cambiar PIN</a> · <a href="#" id="lo">Cerrar sesión</a></span><a href="#practica" class="mate" style="margin-left:auto" title="Practicar el minijuego" aria-label="Practicar el minijuego">+ − × ÷</a></p></div></div>`;
   const bd=document.getElementById('bDay');if(bd)bd.onclick=()=>go('dia-'+key);bindPush();bindComBar();
   document.getElementById('chName').onclick=e=>{e.preventDefault();askName(true)};
   document.getElementById('lo').onclick=e=>{e.preventDefault();logout()};
   pintaNov();pintaDsp();
-  ajustarProx();ajustarHome();
+  ajustarProx();ajustarHome();ajustarPie();
 }
+// El botón «+ − × ÷» acaba justo donde acaba el texto de la línea de encima («…tu PIN.») (29/11)
+function ajustarPie(){const p=document.getElementById('pie'),a=p&&p.querySelector('a.mate');if(!a)return;a.style.marginRight='';const ps=[...p.querySelectorAll('p.note:not(.cuenta)')].slice(-1);let mx=0;for(const e of ps){const r=document.createRange();r.selectNodeContents(e);for(const x of r.getClientRects())mx=Math.max(mx,x.right)}const d=a.getBoundingClientRect().right-mx;if(mx&&d>0)a.style.marginRight=d+'px'}
 function ajustarHome(){const w=document.getElementById('homeW');if(!w)return;w.style.minHeight='';const pb=parseFloat(getComputedStyle(app).paddingBottom)||0;const h=innerHeight-w.getBoundingClientRect().top-scrollY-pb;if(h>0)w.style.minHeight=h+'px'}
 function ajustarProx(){const h=document.getElementById('proxH');if(!h)return;h.style.fontSize='';let f=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth&&f>14){f-=1;h.style.fontSize=f+'px'}}
-window.addEventListener('resize',()=>{ajustarProx();ajustarHome()});
+window.addEventListener('resize',()=>{ajustarProx();ajustarHome();ajustarPie()});
 
 function day(k){
   run=null;homeBtn.hidden=true;window.scrollTo(0,0);
