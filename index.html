@@ -462,7 +462,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .dspbt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dspbt button{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.02em;font-size:20px;line-height:1.1;white-space:nowrap;padding:13px 6px;overflow:hidden;border-radius:10px;width:100%;margin:0;cursor:pointer}
 .dspbt .sec{background:transparent;color:var(--nvac);border:2px solid var(--nvac)}
 </style>
-<script>const APPV='1795946898';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
+<script>const APPV='1795947005';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
@@ -908,8 +908,8 @@ async function pintaDsp(){const el=document.getElementById('dsp'),m=dspSemana();
   let docs=[];try{docs=await rkAll()}catch(e){return}
   const E=dspEmpate(docs,m);if(!E||!E.E.some(r=>r.id===PID)||!document.getElementById('dsp'))return;
   const mia=S.des&&S.des[m],otros=E.E.filter(r=>r.id!==PID),g=dspGanador(E.E,m);
-  let h=`<div class="dspc"><h3>Desempate</h3><p>Has empatado en el <b>${E.pos}.º puesto</b> con ${dspNombres(otros)} · ${fmt(E.top)} netas.</p>`;
-  if(!mia){h+=`<p>Lo decidís con un <b>minijuego de cálculo de 60 segundos</b>. No hace falta jugar a la vez: tienes hasta el <b>lunes a las 8:59</b>.</p>${dspFilasHtml(E.E,m)}<button class="go" id="bDsp">JUGAR</button>`}
+  let h=`<div class="dspc"><h3>Desempate</h3>`;
+  if(!mia){h+=`${dspFilasHtml(E.E,m)}<button class="go" id="bDsp">JUGAR</button>`}
   else{h+=dspFilasHtml(E.E,m)+(g?`<div class="dspres ${g.id===PID?'ok':'ko'}">${g.id===PID?'¡Has ganado el desempate!':esc(g.n)+' gana el desempate'}</div>`:`<div class="dspres wa">Esperando a que ${otros.length>1?'jueguen los demás':'juegue'}</div>`)}
   el.innerHTML=h+'</div>';const b=document.getElementById('bDsp');if(b)b.onclick=()=>go('desempate');ajustarHome()}
 function dspPregunta(seed,i){
