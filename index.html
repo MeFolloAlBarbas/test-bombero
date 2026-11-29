@@ -429,7 +429,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .sumh:before{content:"";width:16px;height:4px;background:var(--nvac);transform:skewX(-25deg);flex:none}
 .sumq summary{align-items:center}.sumpct{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:19px;font-weight:800;min-width:2.6em}
 .flojos li{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:17px;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
-/* Desempate del 1.º puesto (29/11): minijuego de cálculo de 60 s */
+/* Desempate de empatados por encima del corte (29/11): minijuego de cálculo de 60 s */
 .dspc{border:2px solid var(--nvac);background:var(--nvacb);border-radius:12px;padding:14px 14px 12px;margin:14px 0 0;text-align:center}
 .dspc h3,.dsp h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin:0;font-size:26px;color:var(--ink)}
 .dspc h3:after,.dsp h1:after{content:"";display:block;width:56px;height:5px;background:var(--nvac);transform:skewX(-25deg);margin:6px auto 10px}
@@ -457,7 +457,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .dsp .go{width:100%;font-size:28px;padding:14px;margin-top:14px}.dsp .fin{text-align:center}.dsp .fin .pts{font-size:64px;margin:0;color:var(--nvac)}
 .dsp .aviso{font-size:13px;color:var(--mut);text-align:center;margin:10px 0 0}
 </style>
-<script>const APPV='1795910618';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
+<script>const APPV='1795912024';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
@@ -877,8 +877,8 @@ function proxPregunta(key,hour,nxt,sun){
   if(!sun&&nxt&&hasDay(key))return `hoy a las ${nxt}:00`;
   return dow(key)===6?'el lunes a las 9:00':'mañana a las 9:00';
 }
-// ===== Desempate del 1.º puesto (29/11) =====
-// Si dos o más acaban la semana empatados en cabeza, se desempata con un minijuego de cálculo de 60 s.
+// ===== Desempate de empatados por encima del corte (29/11) =====
+// Si dos o más acaban la semana empatados por encima del corte, se desempata con un minijuego de cálculo de 60 s.
 // Se abre el sábado a las 20:00 (cuando todos los empatados han contestado la última) y hay que terminarlo antes del lunes a las 8:59.
 // No hace falta jugar a la vez. Todos reciben la misma secuencia de preguntas (semilla = semana) y la dificultad sube por número de pregunta.
 // El resultado se guarda en S.des[semana] y viaja con la fila del ranking (weeks[semana].des).
@@ -887,8 +887,11 @@ function dspPuedeEmpezar(){const n=madrid();return !(dow(n.key)===1&&n.hour===8&
 function dspCerrado(m){const n=madrid(),l=keyOf(parse(m)+7*864e5);return n.key>l||(n.key===l&&n.hour>=9)}
 function dspUltima(m){const sab=keyOf(parse(m)+5*864e5),hs=hasDay(sab)?hrs(sab):[];return hs.length?slotQ(sab,hs[hs.length-1]):null}
 function dspHecho(r,m){if(madrid().key>keyOf(parse(m)+5*864e5))return true;const q=dspUltima(m);return !!(q&&r.ans&&(q.id in r.ans))}
-function dspEmpate(docs,m){const R=docs.filter(d=>d.w[m]&&d.w[m].resp>0).map(d=>({id:d.id,n:d.n,...d.w[m]}));if(R.length<2)return null;
-  const top=Math.max(...R.map(r=>r.neta)),E=R.filter(r=>r.neta===top);if(E.length<2||!E.every(r=>dspHecho(r,m)))return null;return {m,top,E}}
+// Desempatan todos los grupos empatados que han pasado el corte (desde el 29/11), no solo el 1.º puesto.
+function dspGrupos(docs,m){const R=docs.filter(d=>d.w[m]&&d.w[m].resp>0).map(d=>({id:d.id,n:d.n,...d.w[m]})),cut=maxSoFar(m)*CUT,G={};
+  for(const r of R)if(r.neta>cut)(G[r.neta]=G[r.neta]||[]).push(r);
+  return Object.entries(G).filter(([,E])=>E.length>1&&E.every(r=>dspHecho(r,m))).map(([t,E])=>({m,top:+t,E,pos:1+R.filter(r=>r.neta>+t).length})).sort((a,b)=>a.pos-b.pos)}
+function dspEmpate(docs,m){return dspGrupos(docs,m).find(g=>g.E.some(r=>r.id===PID))||null}
 const dspRes=(r,m)=>r.des&&r.des.fin?r.des:(dspCerrado(m)?{pts:-1,mejor:-1,fallos:1e9}:null);
 function dspCmp(a,b,m){if(a.neta!==b.neta)return 0;const x=dspRes(a,m),y=dspRes(b,m);if(!x||!y)return 0;return y.pts-x.pts||y.mejor-x.mejor||x.fallos-y.fallos}
 const dspSeed=m=>Math.round(parse(m)/864e5);
@@ -900,7 +903,7 @@ async function pintaDsp(){const el=document.getElementById('dsp'),m=dspSemana();
   let docs=[];try{docs=await rkAll()}catch(e){return}
   const E=dspEmpate(docs,m);if(!E||!E.E.some(r=>r.id===PID)||!document.getElementById('dsp'))return;
   const mia=S.des&&S.des[m],otros=E.E.filter(r=>r.id!==PID),g=dspGanador(E.E,m);
-  let h=`<div class="dspc"><h3>Desempate</h3><p>Has empatado en el <b>1.º puesto</b> con ${dspNombres(otros)} · ${fmt(E.top)} netas.</p>`;
+  let h=`<div class="dspc"><h3>Desempate</h3><p>Has empatado en el <b>${E.pos}.º puesto</b> con ${dspNombres(otros)} · ${fmt(E.top)} netas.</p>`;
   if(!mia){h+=`<p>Lo decidís con un <b>minijuego de cálculo de 60 segundos</b>. No hace falta jugar a la vez: tienes hasta el <b>lunes a las 8:59</b>.</p>${dspFilasHtml(E.E,m)}<button class="go" id="bDsp">JUGAR</button>`}
   else{h+=dspFilasHtml(E.E,m)+(g?`<div class="dspres ${g.id===PID?'ok':'ko'}">${g.id===PID?'¡Has ganado el desempate!':esc(g.n)+' gana el desempate'}</div>`:`<div class="dspres wa">Esperando a que ${otros.length>1?'jueguen los demás':'juegue'}</div>`)}
   el.innerHTML=h+'</div>';const b=document.getElementById('bDsp');if(b)b.onclick=()=>go('desempate');ajustarHome()}
@@ -1242,7 +1245,7 @@ function drawRanking(){
   ${rows.map((r,i)=>{if(r.neta!==prev||(i&&dspCmp(rows[i-1],r,m))){pos=i+1;prev=r.neta}r.pos=pos;
     return `${max&&i===firstKo?cutRow:''}<div class="r${i===0?' lead':''}${i%2?' z':''}${pos<=3?' t'+pos:''}${r.id===PID?' yo':''}" style="--i:${i}" data-k="${i}"><span class="p"><b>${pos}</b></span><span class="n nm"></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${live?'Todavía nadie ha respondido esta semana.':'Nadie respondió preguntas esa semana.'}</p>`}
   ${max&&rows.length&&firstKo<0?cutRow:''}
-  ${(()=>{const E=dspEmpate(docs,m);if(!E)return '';const g=dspGanador(E.E,m);return `<p class="dspnote">${g?'DESEMPATE · GANA '+esc(g.n).toUpperCase():'EMPATE EN CABEZA · SE DECIDE CON EL MINIJUEGO'} (${E.E.map(r=>esc(r.n)+' '+(r.des&&r.des.fin?r.des.pts:'–')).join(' · ')})</p>`})()}
+  ${(()=>{return dspGrupos(docs,m).map(E=>{const g=dspGanador(E.E,m);return `<p class="dspnote">${E.pos}.º PUESTO · ${g?'DESEMPATE: GANA '+esc(g.n).toUpperCase():'EMPATE · SE DECIDE CON EL MINIJUEGO'} (${E.E.map(r=>esc(r.n)+' '+(r.des&&r.des.fin?r.des.pts:'–')).join(' · ')})</p>`}).join('')})()}
   </div>`;
   app.querySelectorAll('.rkf .nm').forEach((el,i)=>el.textContent=rows[i].n+(rows[i].id===PID?' (tú)':''));
   let fav=[];try{fav=JSON.parse(lsGet('rkfav')||'[]')}catch(e){}
