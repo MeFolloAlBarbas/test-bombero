@@ -35,7 +35,10 @@ def rgba(I,i):
     m=TOP.copy();m[BRIM:]=big[BRIM:]|TOP[BRIM:]
     if STAT is None: return m
     m=m|STAT
-    arm=nd.binary_fill_holes(nd.binary_closing(np.pad(core,5),disk(4))[5:-5,5:-5])
+    cig=(L>125)&Z
+    ceniza=nd.binary_dilation(cig,disk(8))&(L>32)&(ch<40)&Z   # la punta gris del cigarro (más clara que el fondo)
+    arm=core|cig|ceniza                       # el cigarro (papel, brasa y ceniza) va con el brazo
+    arm=nd.binary_fill_holes(nd.binary_closing(np.pad(arm,5),disk(4))[5:-5,5:-5])
     lab,n=nd.label(arm&Z&~POLY);
     if n:
         sz=nd.sum(arm,lab,range(1,n+1));arm=arm&~np.isin(lab,1+np.where(sz<400)[0])
@@ -52,7 +55,7 @@ def rgba2(I):
     Bl=B.mean(2)
     a=np.clip((L-Bl-14)/105,0,1)
     a=np.where(a<0.06,0,a)
-    a=np.where(Z&~m&(I[...,0]-I[...,2]>12),0,a)   # restos naranjas de la mancha del brazo
+    a=np.where(Z&~nd.binary_dilation(m,iterations=8)&(I[...,0]-I[...,2]>12),0,a)   # restos naranjas de la mancha del brazo
     me=m
     a=np.maximum(nd.gaussian_filter(me.astype(np.float32),0.7),a)
     C=np.where(a[...,None]>0.02,(I-(1-a[...,None])*B)/np.maximum(a[...,None],0.02),I)
