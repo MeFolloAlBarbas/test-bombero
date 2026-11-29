@@ -429,8 +429,35 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .sumh:before{content:"";width:16px;height:4px;background:var(--nvac);transform:skewX(-25deg);flex:none}
 .sumq summary{align-items:center}.sumpct{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:19px;font-weight:800;min-width:2.6em}
 .flojos li{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:17px;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+/* Desempate del 1.º puesto (29/11): minijuego de cálculo de 60 s */
+.dspc{border:2px solid var(--nvac);background:var(--nvacb);border-radius:12px;padding:14px 14px 12px;margin:14px 0 0;text-align:center}
+.dspc h3,.dsp h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin:0;font-size:26px;color:var(--ink)}
+.dspc h3:after,.dsp h1:after{content:"";display:block;width:56px;height:5px;background:var(--nvac);transform:skewX(-25deg);margin:6px auto 10px}
+.dspc p{margin:0 0 8px;font-size:15px;line-height:1.4}.dspc .go{width:100%;font-size:24px;padding:12px;margin-top:4px;white-space:nowrap}
+.dspl{margin:6px 0 10px;text-align:left}.dspr{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:8px;background:var(--bg);margin:4px 0;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:19px;font-weight:700}
+.dspr.yo{box-shadow:inset 3px 0 0 var(--nvac)}.dspr span:last-child{color:var(--nvac)}.dspr span.pd{color:var(--mut);font-weight:400}
+.dspres{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:21px;padding:8px;border-radius:8px;margin:6px 0 4px}
+.dspres.ok{background:var(--okb);color:var(--okt)}.dspres.ko{background:var(--kob);color:var(--kot)}.dspres.wa{background:var(--wab);color:var(--wat)}
+.dspnote{text-align:center;font-size:16px;margin:10px 0 0;padding:8px;border-radius:8px;background:var(--wab);color:var(--wat);font-weight:700;letter-spacing:.03em}
+.dsp{max-width:440px;margin:0 auto}.dsp h1{text-align:center;position:static;width:auto;height:auto;clip:auto;overflow:visible}.dsp .cond{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.dsp .top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:6px 0 10px}
+.dsp .box{background:var(--card);border-radius:10px;padding:8px 6px;text-align:center}.dsp .box b{display:block;font-size:26px;line-height:1.1}.dsp .box span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.dsp .tbar{height:6px;background:var(--card);border-radius:3px;overflow:hidden;margin-bottom:14px}.dsp .tbar i{display:block;height:100%;background:var(--nvac);width:100%;transition:width .2s linear}
+.dsp .racha{text-align:center;min-height:28px;font-size:18px;color:var(--wal)}
+.dsp .tipo{text-align:center;color:var(--mut);font-size:14px;margin:6px 0 4px;text-transform:uppercase;letter-spacing:.08em}
+.dsp .q{text-align:center;font-size:44px;font-weight:700;margin:6px 0 18px;min-height:60px;font-variant-numeric:tabular-nums}
+.dsp .q.may,.dsp .q.men{font-size:52px;letter-spacing:.04em;padding:6px 0;border-radius:12px}.dsp .q.may{color:var(--nvac);background:var(--nvacb)}.dsp .q.men{color:var(--wal);background:var(--wab)}
+.dsp .ops{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dsp .ops button{font:inherit;font-size:24px;font-weight:700;padding:18px 8px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums;touch-action:manipulation}
+.dsp .ops.big button{font-size:44px;padding:30px 8px}.dsp .ops button:active{transform:scale(.97)}
+.dsp .ops button.ok{border-color:var(--okl);background:var(--okb)}.dsp .ops button.ko{border-color:var(--kol);background:var(--kob)}
+.dsp .hero{text-align:center;margin:4px 0 10px;line-height:1}.dsp .hero b{display:block;font-size:76px;color:var(--nvac)}.dsp .hero span{font-size:15px;color:var(--mut);text-transform:uppercase;letter-spacing:.12em}
+.dsp .tipos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dsp .tipos div{background:var(--card);border-radius:10px;padding:12px 6px;text-align:center}.dsp .tipos b{display:block;font-size:28px;line-height:1.1}.dsp .tipos span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.dsp .multi{text-align:center;margin-top:12px;padding:10px;border-radius:10px;background:var(--wab)}.dsp .multi span{display:block;font-size:22px;font-weight:700;color:var(--wal)}.dsp .multi small{font-size:13px;color:var(--ink)}
+.dsp .go{width:100%;font-size:28px;padding:14px;margin-top:14px}.dsp .fin{text-align:center}.dsp .fin .pts{font-size:64px;margin:0;color:var(--nvac)}
+.dsp .aviso{font-size:13px;color:var(--mut);text-align:center;margin:10px 0 0}
 </style>
-<script>const APPV='1795908894';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
+<script>const APPV='1795910618';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
@@ -463,7 +490,7 @@ const keyOf=ms=>new Date(ms).toISOString().slice(0,10);
 const monday=k=>{const t=parse(k),d=(new Date(t).getUTCDay()+6)%7;return keyOf(t-d*864e5)};
 const weekDays=m=>[0,1,2,3,4,5].map(i=>keyOf(parse(m)+i*864e5));
 const MAXW=72,CUT=0.7;
-function weeks(){const w={};for(const k in S.daily){const m=monday(k);w[m]=w[m]||{neta:0,resp:0,ok:0};w[m].ans=w[m].ans||{};for(const d of Object.values(S.daily[k])){const q=byId(d.id);if(q)w[m].ans[d.id]=d.a===null||d.a===undefined?'b':d.a===q.c?'o':'x'+d.a}w[m].ok+=Object.values(S.daily[k]).filter(d=>{const q=byId(d.id);return q&&ptsOf(d.a,q)===1}).length;w[m].neta=Math.round((w[m].neta+netaDay(k))*100)/100;w[m].resp+=Object.keys(S.daily[k]).length}return w}
+function weeks(){const w={};for(const k in S.daily){const m=monday(k);w[m]=w[m]||{neta:0,resp:0,ok:0};w[m].ans=w[m].ans||{};for(const d of Object.values(S.daily[k])){const q=byId(d.id);if(q)w[m].ans[d.id]=d.a===null||d.a===undefined?'b':d.a===q.c?'o':'x'+d.a}w[m].ok+=Object.values(S.daily[k]).filter(d=>{const q=byId(d.id);return q&&ptsOf(d.a,q)===1}).length;w[m].neta=Math.round((w[m].neta+netaDay(k))*100)/100;w[m].resp+=Object.keys(S.daily[k]).length}for(const m in S.des||{})if(w[m])w[m].des=S.des[m];return w}
 // Ranking agregado: todas las filas en un único documento (rk/todo) para que cada visita lea 1 documento y no N.
 // Solo guarda la semana actual y la anterior (lo que usan el ranking y el resumen semanal).
 function rkRef(){return FS.fs.doc(FS.db,'rk','todo')}
@@ -519,7 +546,7 @@ function merge(r){
   for(const k in r.daily||{})S.daily[k]=Object.assign({},r.daily[k],S.daily[k]||{});
   if(r.start&&(!S.start||r.start<S.start))S.start=r.start;
   {const g=Object.assign({},S.guard||{});for(const id in r.guard||{}){const t=r.guard[id];if(!(id in g)||Math.abs(t)>Math.abs(g[id]))g[id]=t}S.guard=g}
-  S.tir=Object.assign({},r.tir||{},S.tir||{});S.gasto=Object.assign({},r.gasto||{},S.gasto||{});S.tach=Object.assign({},r.tach||{},S.tach||{});
+  {const D=Object.assign({},S.des||{});for(const m in r.des||{}){const a=D[m],b=r.des[m];if(!a||(b.fin&&!a.fin)||(b.ini<a.ini))D[m]=b}S.des=D}S.tir=Object.assign({},r.tir||{},S.tir||{});S.gasto=Object.assign({},r.gasto||{},S.gasto||{});S.tach=Object.assign({},r.tach||{},S.tach||{});
 }
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const rnd=n=>{const a=new Uint32Array(n);crypto.getRandomValues(a);return [...a].map(x=>ABC[x%ABC.length]).join('')};
@@ -626,7 +653,7 @@ const ptsOf=(a,q)=>a===null?0:a===q.c?1:-0.33;
 const netaDay=k=>Object.values(S.daily[k]||{}).reduce((t,d)=>{const q=byId(d.id);return t+(q?ptsOf(d.a,q):0)},0);
 
 /* vistas */
-function render(){if(BLOQ){app.innerHTML='<div class="bloq"><h2>Acceso desactivado</h2><p>El administrador ha desactivado tu acceso a la web.</p></div>';document.querySelectorAll('nav,header nav,#tabs').forEach(n=>n.style.display='none');return}if(!NAME||!lsGet('key')){askName(false);return}const h=location.hash.slice(1);if(!h.startsWith('ranking'))RK.vista=0;{const t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':'inicio';document.querySelectorAll('header .tabs a').forEach(x=>x.getAttribute('href')==='#'+t?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'))}if(h!=='ranking')stopRanking();if(h==='hoy'||h==='inicio'||!h)home();else if(h.startsWith('dia-'))day(h.slice(4));else if(h==='historial')history();else if(h==='tarjetas')tarjetas();else if(h==='ranking')ranking();else if(h==='admin')admin();else home();hdrChu();if(needTirada())showMaquina()}
+function render(){if(BLOQ){app.innerHTML='<div class="bloq"><h2>Acceso desactivado</h2><p>El administrador ha desactivado tu acceso a la web.</p></div>';document.querySelectorAll('nav,header nav,#tabs').forEach(n=>n.style.display='none');return}if(!NAME||!lsGet('key')){askName(false);return}const h=location.hash.slice(1);if(!h.startsWith('ranking'))RK.vista=0;{const t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':'inicio';document.querySelectorAll('header .tabs a').forEach(x=>x.getAttribute('href')==='#'+t?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'))}if(h!=='ranking')stopRanking();if(h!=='desempate'&&DSPJ)dspStop();if(h==='hoy'||h==='inicio'||!h)home();else if(h.startsWith('dia-'))day(h.slice(4));else if(h==='historial')history();else if(h==='tarjetas')tarjetas();else if(h==='ranking')ranking();else if(h==='admin')admin();else if(h==='desempate')desempate();else home();hdrChu();if(h!=='desempate'&&needTirada())showMaquina()}
 function go(h){if(location.hash==='#'+h)render();else location.hash=h}
 
 function pending(){
@@ -850,6 +877,85 @@ function proxPregunta(key,hour,nxt,sun){
   if(!sun&&nxt&&hasDay(key))return `hoy a las ${nxt}:00`;
   return dow(key)===6?'el lunes a las 9:00':'mañana a las 9:00';
 }
+// ===== Desempate del 1.º puesto (29/11) =====
+// Si dos o más acaban la semana empatados en cabeza, se desempata con un minijuego de cálculo de 60 s.
+// Se abre el sábado a las 20:00 (cuando todos los empatados han contestado la última) y hay que terminarlo antes del lunes a las 8:59.
+// No hace falta jugar a la vez. Todos reciben la misma secuencia de preguntas (semilla = semana) y la dificultad sube por número de pregunta.
+// El resultado se guarda en S.des[semana] y viaja con la fila del ranking (weeks[semana].des).
+function dspSemana(){const n=madrid(),d=dow(n.key);if((d===6&&n.hour>=20)||d===0)return monday(n.key);if(d===1&&n.hour<9)return keyOf(parse(n.key)-7*864e5);return null}
+function dspPuedeEmpezar(){const n=madrid();return !(dow(n.key)===1&&n.hour===8&&n.min>=58)}
+function dspCerrado(m){const n=madrid(),l=keyOf(parse(m)+7*864e5);return n.key>l||(n.key===l&&n.hour>=9)}
+function dspUltima(m){const sab=keyOf(parse(m)+5*864e5),hs=hasDay(sab)?hrs(sab):[];return hs.length?slotQ(sab,hs[hs.length-1]):null}
+function dspHecho(r,m){if(madrid().key>keyOf(parse(m)+5*864e5))return true;const q=dspUltima(m);return !!(q&&r.ans&&(q.id in r.ans))}
+function dspEmpate(docs,m){const R=docs.filter(d=>d.w[m]&&d.w[m].resp>0).map(d=>({id:d.id,n:d.n,...d.w[m]}));if(R.length<2)return null;
+  const top=Math.max(...R.map(r=>r.neta)),E=R.filter(r=>r.neta===top);if(E.length<2||!E.every(r=>dspHecho(r,m)))return null;return {m,top,E}}
+const dspRes=(r,m)=>r.des&&r.des.fin?r.des:(dspCerrado(m)?{pts:-1,mejor:-1,fallos:1e9}:null);
+function dspCmp(a,b,m){if(a.neta!==b.neta)return 0;const x=dspRes(a,m),y=dspRes(b,m);if(!x||!y)return 0;return y.pts-x.pts||y.mejor-x.mejor||x.fallos-y.fallos}
+const dspSeed=m=>Math.round(parse(m)/864e5);
+const dspNombres=L=>{const n=L.map(r=>'<b>'+esc(r.n)+'</b>');return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' y '+n[n.length-1]};
+function dspGanador(E,m){if(!E.every(r=>dspRes(r,m)))return null;const L=E.slice().sort((a,b)=>dspCmp(a,b,m));return dspCmp(L[0],L[1],m)?L[0]:null}
+function dspFilasHtml(E,m){return '<div class="dspl">'+E.slice().sort((a,b)=>dspCmp(a,b,m)).map(r=>{const d=r.id===PID&&S.des&&S.des[m]?S.des[m]:r.des;
+  return `<div class="dspr${r.id===PID?' yo':''}"><span>${esc(r.n)}${r.id===PID?' (tú)':''}</span>${d&&d.fin?`<span>${d.pts} pts</span>`:'<span class="pd">Aún no ha jugado</span>'}</div>`}).join('')+'</div>'}
+async function pintaDsp(){const el=document.getElementById('dsp'),m=dspSemana();if(!el||!m||!FS)return;
+  let docs=[];try{docs=await rkAll()}catch(e){return}
+  const E=dspEmpate(docs,m);if(!E||!E.E.some(r=>r.id===PID)||!document.getElementById('dsp'))return;
+  const mia=S.des&&S.des[m],otros=E.E.filter(r=>r.id!==PID),g=dspGanador(E.E,m);
+  let h=`<div class="dspc"><h3>Desempate</h3><p>Has empatado en el <b>1.º puesto</b> con ${dspNombres(otros)} · ${fmt(E.top)} netas.</p>`;
+  if(!mia){h+=`<p>Lo decidís con un <b>minijuego de cálculo de 60 segundos</b>. No hace falta jugar a la vez: tienes hasta el <b>lunes a las 8:59</b>.</p>${dspFilasHtml(E.E,m)}<button class="go" id="bDsp">JUGAR</button>`}
+  else{h+=dspFilasHtml(E.E,m)+(g?`<div class="dspres ${g.id===PID?'ok':'ko'}">${g.id===PID?'¡Has ganado el desempate!':esc(g.n)+' gana el desempate'}</div>`:`<div class="dspres wa">Esperando a que ${otros.length>1?'jueguen los demás':'juegue'}</div>`)}
+  el.innerHTML=h+'</div>';const b=document.getElementById('bDsp');if(b)b.onclick=()=>go('desempate');ajustarHome()}
+function dspPregunta(seed,i){
+  const R=rng(seed*1009+i*7919+1),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)],shuf=a=>{for(let j=a.length-1;j>0;j--){const k=Math.floor(R()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a};
+  const n=Math.min(4,1+Math.floor(i/6)),t=pick(['par','op','op','mayor','vf']);
+  if(t==='par'){const x=ri(10,n*400);return{tipo:'¿Par o impar?',q:String(x),ops:['Par','Impar'],c:x%2?1:0}}
+  if(t==='mayor'){const a=ri(10,n*300),b=a+pick([-1,1])*ri(1,Math.max(3,n*12)),M=R()<.5,o=shuf([a,b]);return{tipo:'Toca el número',q:M?'▲ MAYOR':'▼ MENOR',cls:M?'may':'men',big:1,ops:o.map(String),c:o.indexOf(M?Math.max(a,b):Math.min(a,b))}}
+  const op=pick(n<2?['+','−']:['+','−','×','÷']);let a,b,r;
+  if(op==='+'){a=ri(2,n*25);b=ri(2,n*25);r=a+b}else if(op==='−'){a=ri(5,n*30);b=ri(1,a);r=a-b}else if(op==='×'){a=ri(2,4+n*2);b=ri(2,9);r=a*b}else{b=ri(2,9);r=ri(2,4+n*2);a=b*r}
+  if(t==='vf'){const bien=R()<.5,mo=bien?r:r+pick([-10,-2,-1,1,2,10]);return{tipo:'¿Verdadero o falso?',q:`${a} ${op} ${b} = ${mo}`,ops:['Verdadero','Falso'],c:bien?0:1}}
+  const s=new Set([r]);let g=0;while(s.size<4&&g++<200){const d=r+pick([-10,-3,-2,-1,1,2,3,10]);if(d>=0)s.add(d)}let k=1;while(s.size<4)s.add(r+10*k++);const o=shuf([...s]);return{tipo:'Calcula',q:`${a} ${op} ${b}`,ops:o.map(String),c:o.indexOf(r)}}
+let DSPJ=null;
+function dspGuarda(){const j=DSPJ;if(!j)return;S.des=S.des||{};Object.assign(S.des[j.m],{pts:j.pts,mejor:j.mejor,fallos:j.fallos,aciertos:j.aciertos});try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function dspStop(){const j=DSPJ;if(!j)return;clearInterval(j.tm);dspGuarda();S.des[j.m].fin=true;DSPJ=null;save()}
+addEventListener('pagehide',()=>{if(DSPJ)dspGuarda()});
+async function desempate(){
+  run=null;homeBtn.hidden=true;window.scrollTo(0,0);
+  const m=dspSemana();
+  if(m&&S.des&&S.des[m]){if(!S.des[m].fin){S.des[m].fin=true;save()}return dspFinal(m)}
+  if(!m){app.innerHTML='<p class="empty">Ahora mismo no hay ningún desempate abierto.</p>';return}
+  if(!FS){app.innerHTML='<p class="empty">Conectando con la base de datos… vuelve a intentarlo en unos segundos.</p>';return}
+  app.innerHTML='<p class="empty">Cargando…</p>';
+  let docs=[];try{docs=await rkAll()}catch(e){}
+  const E=dspEmpate(docs,m);
+  if(!E||!E.E.some(r=>r.id===PID)){app.innerHTML='<p class="empty">No tienes ningún desempate pendiente.</p>';return}
+  if(!dspPuedeEmpezar()){app.innerHTML='<p class="empty">Ya no da tiempo: el desempate tenía que estar terminado antes de las 8:59.</p>';return}
+  app.innerHTML=`<div class="dsp"><h1>Desempate</h1>
+  <div class="hero cond"><b>60</b><span>segundos</span></div>
+  <div class="tipos"><div><b class="cond">47</b><span>Par o impar</span></div><div><b class="cond">8 × 7</b><span>Calcula</span></div><div><b class="cond">▲ ▼</b><span>Mayor o menor</span></div><div><b class="cond">V · F</b><span>¿Es correcta?</span></div></div>
+  <div class="multi"><span class="cond">🔥 ×1 → ×2 → ×3 → ×4 → ×5</span><small>Cada 3 seguidas, más puntos. Un fallo y vuelves a ×1.</small></div>
+  <button class="go" id="g">EMPEZAR</button><p class="aviso">Un solo intento. Si sales a mitad, cuenta lo que llevabas.</p></div>`;
+  document.getElementById('g').onclick=()=>{if(DSPJ)return;S.des=S.des||{};S.des[m]={pts:0,mejor:0,fallos:0,aciertos:0,ini:Date.now(),fin:false};save();
+    DSPJ={m,seed:dspSeed(m),i:0,pts:0,racha:0,mejor:0,aciertos:0,fallos:0,fin:Date.now()+60000};
+    DSPJ.tm=setInterval(dspTick,100);dspPinta(dspPregunta(DSPJ.seed,0))};
+}
+function dspTick(){const j=DSPJ;if(!j)return;const q=Math.max(0,j.fin-Date.now()),b=document.getElementById('dbar'),s=document.getElementById('dseg');if(b)b.style.width=(q/600)+'%';if(s)s.textContent=Math.ceil(q/1000);if(!q){const m=j.m;dspStop();dspFinal(m)}}
+function dspPinta(p){const j=DSPJ;if(!j)return;j.p=p;j.bloq=false;const mu=Math.min(5,1+Math.floor(j.racha/3));
+  app.innerHTML=`<div class="dsp"><h1>Desempate</h1><div class="top"><div class="box"><b class="cond" id="dseg">${Math.ceil((j.fin-Date.now())/1000)}</b><span>segundos</span></div><div class="box"><b class="cond">${j.pts}</b><span>puntos</span></div><div class="box"><b class="cond">${j.racha}</b><span>racha</span></div></div>
+  <div class="tbar"><i id="dbar" style="width:${(j.fin-Date.now())/600}%"></i></div>
+  <div class="racha cond">${mu>1?'🔥 ×'+mu:''}</div><div class="tipo">${p.tipo}</div><div class="q cond ${p.cls||''}">${p.q}</div>
+  <div class="ops${p.big?' big':''}">${p.ops.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</div></div>`;
+  app.querySelectorAll('.dsp .ops button').forEach(b=>b.onclick=()=>dspResponde(+b.dataset.i,b))}
+function dspResponde(i,b){const j=DSPJ;if(!j||j.bloq||Date.now()>j.fin)return;j.bloq=true;const ok=i===j.p.c;
+  if(ok){j.racha++;j.aciertos++;j.mejor=Math.max(j.mejor,j.racha);j.pts+=10*Math.min(5,1+Math.floor(j.racha/3));b.classList.add('ok')}
+  else{j.racha=0;j.fallos++;b.classList.add('ko');app.querySelectorAll('.dsp .ops button')[j.p.c].classList.add('ok');vib(60)}
+  dspGuarda();j.i++;setTimeout(()=>{if(DSPJ===j&&Date.now()<j.fin)dspPinta(dspPregunta(j.seed,j.i))},ok?180:550)}
+async function dspFinal(m){const d=S.des[m];
+  app.innerHTML=`<div class="dsp"><h1>Desempate</h1><div class="fin"><div class="pts cond">${d.pts}</div><p class="note" style="margin:0 0 12px">puntos</p></div>
+  <div class="top"><div class="box"><b class="cond">${d.aciertos}</b><span>aciertos</span></div><div class="box"><b class="cond">${d.fallos}</b><span>fallos</span></div><div class="box"><b class="cond">${d.mejor}</b><span>mejor racha</span></div></div>
+  <div id="dspRiv"></div><button class="go" id="g">VOLVER AL INICIO</button></div>`;
+  document.getElementById('g').onclick=()=>go('inicio');
+  if(!FS)return;let docs=[];try{docs=await rkAll()}catch(e){return}
+  const E=dspEmpate(docs,m),el=document.getElementById('dspRiv');if(!E||!el)return;const g=dspGanador(E.E,m);
+  el.innerHTML=dspFilasHtml(E.E,m)+(g?`<div class="dspres ${g.id===PID?'ok':'ko'}">${g.id===PID?'¡Has ganado el desempate!':esc(g.n)+' gana el desempate'}</div>`:'<div class="dspres wa">Falta que jueguen los demás</div>')}
 function home(){
   run=null;homeBtn.hidden=true;window.scrollTo(0,0);
   const p=pending();
@@ -871,7 +977,7 @@ function home(){
     <div class="stat"><b>8,51</b><span>Nota teórica del 152</span></div>
     ${(()=>{/* Tu nota (28/11): sobre las preguntas que has respondido esta semana; el ranking sigue contando todas */const mx=w&&w.resp;if(!mx)return '<div class="stat"><b>–</b><span>Tu nota</span></div>';const v=Math.round(Math.max(0,w.neta)/mx*1000)/100;return `<div class="stat"><b style="color:${v>=8.51?'var(--okt)':'var(--kot)'}">${v.toFixed(2).replace('.',',')}</b><span>Tu nota</span></div>`})()}
   </div>
-  <div id="nov"></div>
+  <div id="dsp"></div><div id="nov"></div>
   ${sun?'':'<div class="nav" style="justify-content:center;margin:14px 0 0"><button class="btn sec" id="bDay">Revisar las de hoy</button></div>'}
   ${avisoUnico()}</div>
   <div style="margin-top:auto;padding-top:14px">
@@ -880,7 +986,7 @@ function home(){
   const bd=document.getElementById('bDay');if(bd)bd.onclick=()=>go('dia-'+key);bindPush();bindComBar();
   document.getElementById('chName').onclick=e=>{e.preventDefault();askName(true)};
   document.getElementById('lo').onclick=e=>{e.preventDefault();logout()};
-  pintaNov();
+  pintaNov();pintaDsp();
   ajustarProx();ajustarHome();
 }
 function ajustarHome(){const w=document.getElementById('homeW');if(!w)return;w.style.minHeight='';const pb=parseFloat(getComputedStyle(app).paddingBottom)||0;const h=innerHeight-w.getBoundingClientRect().top-scrollY-pb;if(h>0)w.style.minHeight=h+'px'}
@@ -1010,10 +1116,10 @@ async function weeklyPopup(vista){
   if(!vista&&lsGet(seen))return;
   let docs=RK.docs;
   if(!docs.length){try{docs=await rkAll()}catch(e){weeklyPopup.done=false;return}}
-  const rows=docs.filter(d=>d.w[prev]&&d.w[prev].resp>0).map(d=>({id:d.id,n:d.n,...d.w[prev]})).sort((a,b)=>b.neta-a.neta||b.resp-a.resp);
+  const rows=docs.filter(d=>d.w[prev]&&d.w[prev].resp>0).map(d=>({id:d.id,n:d.n,...d.w[prev]})).sort((a,b)=>b.neta-a.neta||dspCmp(a,b,prev)||b.resp-a.resp);
   if(!rows.length){if(vista){alertaPanel('Todavía no hay respuestas esa semana.');return}lsSet(seen,1);return}
   const max=maxSoFar(prev),cut=max*CUT;let pos=0,prev2=null,mine=null;
-  rows.forEach((r,i)=>{if(r.neta!==prev2){pos=i+1;prev2=r.neta}if(r.id===PID)mine={pos,...r}});
+  rows.forEach((r,i)=>{if(r.neta!==prev2||(i&&dspCmp(rows[i-1],r,prev))){pos=i+1;prev2=r.neta}if(r.id===PID)mine={pos,...r}});
   const podium=rows.slice(0,3).map((r,i)=>`<div class="r t${i+1}${r.id===PID?' yo':''}"><span class="p"><b>${i+1}</b></span><span class="n pn"></span><span class="g">${fmt(r.neta)}</span><span class="l">${okOf(r)}/${r.resp||0}</span></div>`).join('');
   const hd='<div class="hd"><span></span><span>PARTICIPANTE</span><span>NETAS</span><span>RESP.</span></div>';
   const me=mine?`<h4 class="sumh">Tu semana</h4>${hd}<div class="r yo"><span class="p"><b>${mine.pos}</b></span><span class="n">Tú</span><span class="g">${fmt(mine.neta)}</span><span class="l">${okOf(mine)}/${mine.resp||0}</span></div><p class="corte ${mine.neta>cut?'ok':'ko'}">${mine.neta>cut?'PASASTE EL CORTE':'NO PASASTE EL CORTE'} · ${fmt(cut)} NETAS</p>`:'<p class="note" style="text-align:center">La semana pasada no respondiste ninguna pregunta.</p>';
@@ -1126,16 +1232,17 @@ function drawRanking(){
   const m=RK_SOLO_ACTUAL?cur:(RK.sel&&weeksAll.includes(RK.sel)?RK.sel:weeksAll[0]);
   const live=m===cur&&dow(now.key)!==0;
   const max=maxSoFar(m),cut=max*CUT;
-  const rows=docs.filter(d=>d.w[m]&&d.w[m].resp>0).map(d=>({id:d.id,n:d.n,...d.w[m]})).sort((a,b)=>b.neta-a.neta||b.resp-a.resp);
+  const rows=docs.filter(d=>d.w[m]&&d.w[m].resp>0).map(d=>({id:d.id,n:d.n,...d.w[m]})).sort((a,b)=>b.neta-a.neta||dspCmp(a,b,m)||b.resp-a.resp);
   const end=keyOf(parse(m)+5*864e5);let pos=0,prev=null;
   const firstKo=rows.findIndex(r=>!(r.neta>cut)),cutRow=`<div class="cut">CORTE · ${fmt(cut)} NETAS</div>`;
   app.innerHTML=`<div class="rkf">
   <h2>RANKING SEMANAL</h2>
   ${!RK_SOLO_ACTUAL&&weeksAll.length>1?`<select id="wk" aria-label="Semana" style="margin:0 0 14px">${weeksAll.map(w=>`<option value="${w}" ${w===m?'selected':''}>${w===cur?'Semana actual':'Semana del '+nice(w)}</option>`).join('')}</select>`:''}
   ${rows.length?`<div class="hd"><span></span><span>PARTICIPANTE</span><span>NETAS</span><span>RESP.</span></div>`:''}
-  ${rows.map((r,i)=>{if(r.neta!==prev){pos=i+1;prev=r.neta}r.pos=pos;
+  ${rows.map((r,i)=>{if(r.neta!==prev||(i&&dspCmp(rows[i-1],r,m))){pos=i+1;prev=r.neta}r.pos=pos;
     return `${max&&i===firstKo?cutRow:''}<div class="r${i===0?' lead':''}${i%2?' z':''}${pos<=3?' t'+pos:''}${r.id===PID?' yo':''}" style="--i:${i}" data-k="${i}"><span class="p"><b>${pos}</b></span><span class="n nm"></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${live?'Todavía nadie ha respondido esta semana.':'Nadie respondió preguntas esa semana.'}</p>`}
   ${max&&rows.length&&firstKo<0?cutRow:''}
+  ${(()=>{const E=dspEmpate(docs,m);if(!E)return '';const g=dspGanador(E.E,m);return `<p class="dspnote">${g?'DESEMPATE · GANA '+esc(g.n).toUpperCase():'EMPATE EN CABEZA · SE DECIDE CON EL MINIJUEGO'} (${E.E.map(r=>esc(r.n)+' '+(r.des&&r.des.fin?r.des.pts:'–')).join(' · ')})</p>`})()}
   </div>`;
   app.querySelectorAll('.rkf .nm').forEach((el,i)=>el.textContent=rows[i].n+(rows[i].id===PID?' (tú)':''));
   let fav=[];try{fav=JSON.parse(lsGet('rkfav')||'[]')}catch(e){}
