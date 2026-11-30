@@ -417,7 +417,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.rkf .r{animation:none}}
 .rkf .r{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
 .rkf .r.fav .n{color:var(--nvac)}
-.note.cuenta a.mate{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:15px;letter-spacing:.08em;background:var(--nvacb);padding:1px 7px;border-radius:6px}.note.cuenta a{color:var(--nvac);text-decoration:none;font-weight:600}.note.cuenta a:hover{text-decoration:underline}
+.note.cuenta a.mate{white-space:nowrap;flex:none;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:15px;letter-spacing:.08em;background:var(--nvacb);padding:1px 7px;border-radius:6px}.note.cuenta a{color:var(--nvac);text-decoration:none;font-weight:600}.note.cuenta a:hover{text-decoration:underline}
 .rkf .r.pulse{animation:rkp .3s ease}@keyframes rkp{50%{transform:scale(.97)}}
 /* Estilo unificado con el ranking (28/11): botón principal y resumen semanal */
 .go{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:var(--nvac);color:var(--bg);border-radius:10px;font-size:30px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
@@ -462,7 +462,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .dspbt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dspbt button{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.02em;font-size:20px;line-height:1.1;white-space:nowrap;padding:13px 6px;overflow:hidden;border-radius:10px;width:100%;margin:0;cursor:pointer}
 .dspbt .sec{background:transparent;color:var(--nvac);border:2px solid var(--nvac)}
 </style>
-<script>const APPV='1796021306';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
+<script>const APPV='1796043521';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
@@ -603,6 +603,22 @@ async function changePin(pin){
     try{await fs.setDoc(oldRef,{pid:PID,nombre:NAME,estado:{},movido:true})}catch(e){}
     return '';
   }catch(e){return 'No se ha podido cambiar el PIN. Inténtalo de nuevo.'}
+}
+// Cambiar el nombre (30/11): el perfil va con nombre+PIN, así que se pide el PIN actual para moverlo al nombre nuevo
+async function changeName(name,pin){
+  const {fs,db}=FS,n=norm(name);
+  if(n===norm(NAME))return '';
+  if(await keyOfLogin(NAME,pin)!==KEY)return 'El PIN no es correcto.';
+  try{
+    if((await fs.getDoc(fs.doc(db,'nombres',n))).exists())return 'Ese nombre ya lo usa otra persona. Prueba añadiendo tu segundo apellido.';
+    const key=await keyOfLogin(name,pin);
+    await pull();
+    await fs.setDoc(fs.doc(db,'nombres',n),{creado:Date.now()});
+    await fs.setDoc(fs.doc(db,'perfiles',key),{estado:JSON.parse(JSON.stringify(S)),pid:PID,nombre:name.trim(),creado:Date.now()});
+    const oldRef=PREF;await bind(key,PID,name.trim());
+    try{await fs.setDoc(oldRef,{pid:PID,nombre:name.trim(),estado:{},movido:true})}catch(e){}
+    pushRank.last=null;save();return '';
+  }catch(e){return 'No se ha podido cambiar el nombre. Inténtalo de nuevo.'}
 }
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 function pushState(){
@@ -1004,9 +1020,9 @@ function home(){
   ${avisoUnico()}</div>
   <div id="pie" style="margin-top:auto;padding-top:14px;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto">
   <p class="note" style="margin:0 0 6px">Una pregunta cada hora de 9:00 a 20:00, de lunes a sábado.</p><p class="note" style="margin:0 0 6px">Entra desde cualquier móvil u ordenador con tu nombre y tu PIN.${syncNote?' '+syncNote:''}</p>
-  <p class="note cuenta" style="margin:0;display:flex;align-items:center;gap:6px"><span><a href="#" id="chName">Cambiar PIN</a> · <a href="#" id="lo">Cerrar sesión</a></span><a href="#practica" class="mate" style="margin-left:auto" title="Practicar el minijuego" aria-label="Practicar el minijuego">+ − × ÷</a></p></div></div>`;
+  <p class="note cuenta" style="margin:0;display:flex;align-items:center;gap:6px"><span><a href="#" id="chName">Cambiar PIN</a> · <a href="#" id="chNom">Cambiar nombre</a> · <a href="#" id="lo">Salir</a></span><a href="#practica" class="mate" style="margin-left:auto" title="Practicar el minijuego" aria-label="Practicar el minijuego">+ − × ÷</a></p></div></div>`;
   const bd=document.getElementById('bDay');if(bd)bd.onclick=()=>go('dia-'+key);bindPush();bindComBar();
-  document.getElementById('chName').onclick=e=>{e.preventDefault();askName(true)};
+  document.getElementById('chName').onclick=e=>{e.preventDefault();askName(true)};document.getElementById('chNom').onclick=e=>{e.preventDefault();askName('nombre')};
   document.getElementById('lo').onclick=e=>{e.preventDefault();logout()};
   pintaNov();pintaDsp();
   ajustarProx();ajustarHome();ajustarPie();
@@ -1570,24 +1586,25 @@ function finish(){
   document.getElementById('h').onclick=()=>go('inicio');
 }
 
-function askName(change){
-  homeBtn.hidden=true;
+function askName(change){   // change: false = entrar · true = cambiar PIN · 'nombre' = cambiar nombre
+  homeBtn.hidden=true;const cn=change==='nombre',st='font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)';
   app.innerHTML=`<form id="nf" class="mode" style="max-width:420px;margin:24px auto">
-  <h2>${change?'Cambiar PIN':'Entrar'}</h2>
-  <p>${change?'Elige un PIN nuevo de 4 dígitos.':'Escribe tu nombre y un PIN de 4 dígitos. Si es tu primera vez, elige el PIN que quieras y recuérdalo: con el mismo nombre y PIN entrarás desde el móvil o el ordenador y verás tu progreso.'}</p>
-  ${change?'':`<input id="nm" maxlength="30" autocomplete="name" placeholder="Nombre y apellido" style="font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">`}
-  <input id="pn" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="PIN de 4 dígitos" style="font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);letter-spacing:6px;font-family:monospace">
+  <h2>${cn?'Cambiar nombre':change?'Cambiar PIN':'Entrar'}</h2>
+  <p>${cn?'Escribe tu nombre nuevo y tu PIN actual. Desde ahora entrarás con el nombre nuevo y el mismo PIN; conservas tu progreso y tu puesto en el ranking.':change?'Elige un PIN nuevo de 4 dígitos.':'Escribe tu nombre y un PIN de 4 dígitos. Si es tu primera vez, elige el PIN que quieras y recuérdalo: con el mismo nombre y PIN entrarás desde el móvil o el ordenador y verás tu progreso.'}</p>
+  ${!change||cn?`<input id="nm" maxlength="30" autocomplete="name" placeholder="${cn?'Nombre nuevo':'Nombre y apellido'}" style="${st}">`:''}
+  <input id="pn" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${cn?'Tu PIN actual':'PIN de 4 dígitos'}" style="${st};letter-spacing:6px;font-family:monospace">
   <p id="ne" style="color:var(--kot);font-size:13px;margin:0" hidden></p>
-  <button class="btn" id="nb">${change?'Guardar PIN':'Entrar'}</button>${change?'<button type="button" class="btn sec" id="nc">Cancelar</button>':''}</form>`;
+  <button class="btn" id="nb">${cn?'Guardar nombre':change?'Guardar PIN':'Entrar'}</button>${change?'<button type="button" class="btn sec" id="nc">Cancelar</button>':''}</form>`;
   const ne=document.getElementById('ne'),nm=document.getElementById('nm'),pn=document.getElementById('pn'),nb=document.getElementById('nb');
+  if(cn)nm.value=NAME;
   (nm||pn).focus();[nm,pn].forEach(x=>x&&(x.oninput=()=>ne.hidden=true));
   const nc=document.getElementById('nc');if(nc)nc.onclick=()=>go('inicio');
   document.getElementById('nf').onsubmit=async e=>{e.preventDefault();
     const name=nm?nm.value.trim():NAME,pin=pn.value.trim();
     const err=msg=>{ne.textContent=msg;ne.hidden=false};
-    if(!change&&norm(name).length<2)return err('Escribe tu nombre para continuar.');
+    if((!change||cn)&&norm(name).length<2)return err('Escribe tu nombre para continuar.');
     if(!/^[0-9]{4}$/.test(pin))return err('El PIN tiene que tener 4 números.');
-    nb.disabled=true;const r=change?await changePin(pin):await login(name,pin);nb.disabled=false;
+    nb.disabled=true;const r=cn?await changeName(name,pin):change?await changePin(pin):await login(name,pin);nb.disabled=false;
     if(r)return err(r);go('inicio');render()};
 }
 let lastPend=null,lastHora=null;
