@@ -68,6 +68,20 @@
   "doc": "Leer la noticia"
  },
  {
+  "id": "2026-11-29-incendio-ontigola",
+  "p": 5,
+  "f": "2026-11-29",
+  "src": "Toledo",
+  "il": "camion",
+  "tit": "Toledo: arde una nave de residuos en Ontígola",
+  "txt": [
+   "Una nave de gestión de residuos del polígono Albardiales, en Ontígola, ardió en la noche del sábado 28 de noviembre. El fuego empezó hacia las 21:00 y no quedó apagado hasta la mañana del domingo.",
+   "Según el 112 de Castilla-La Mancha, citado por la prensa regional, trabajaron bomberos de Illescas, Villarrubia de Santiago, Toledo y Villacañas, además de efectivos de la Comunidad de Madrid. No consta que hubiera heridos."
+  ],
+  "url": "https://www.encastillalamancha.es/sucesos-cat/extinguido-tras-unas-10-horas-el-incendio-en-una-nave-de-residuos-de-ontigola-toledo/",
+  "doc": "Leer la noticia"
+ },
+ {
   "id": "2026-11-23-incendio-illescas",
   "p": 5,
   "f": "2026-11-23",
@@ -79,20 +93,6 @@
    "Intervinieron bomberos del Consorcio Provincial de los parques de Illescas y Toledo, que necesitaron más de dos horas para apagar las llamas y ventilar."
   ],
   "url": "https://www.elespanol.com/eldigitalcastillalamancha/sociedad/sucesos/20261123/personas-intoxicadas-evacuadas-incendio-edificio-plantas-illescas-toledo/1003744468243_0.html",
-  "doc": "Leer la noticia"
- },
- {
-  "id": "2026-11-19-cpeis-presupuesto",
-  "p": 5,
-  "f": "2026-11-19",
-  "src": "Toledo",
-  "il": "camion",
-  "tit": "Los bomberos de la provincia de Toledo tendrán 31 millones en 2027",
-  "txt": [
-   "El Pleno del Consorcio Provincial de Extinción de Incendios y Salvamento de Toledo ha aprobado por unanimidad su presupuesto para 2027: algo más de 31 millones de euros, un 16,7 % más que este año.",
-   "El aumento servirá para reforzar la plantilla y los medios, y para seguir modernizando los ocho parques comarcales. La oferta de empleo incluye 30 plazas: 17 de bombero-conductor y 13 de cabo."
-  ],
-  "url": "https://www.encastillalamancha.es/castilla-la-mancha-cat/toledo/el-consorcio-de-bomberos-de-toledo-aprueba-por-unanimidad-su-presupuesto-para-2027-de-31-millones/",
   "doc": "Leer la noticia"
  }
 ]
