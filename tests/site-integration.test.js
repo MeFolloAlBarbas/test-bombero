@@ -1,0 +1,93 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root=path.resolve(new URL('..',import.meta.url).pathname);
+const read=name=>fs.readFileSync(path.join(root,name),'utf8');
+
+test('Monkey sustituye únicamente la pestaña Glosario dentro de Laboratorio',()=>{
+  const html=read('index.html');
+  assert.match(html,/\['glos','Monkey'\]/);
+  assert.match(html,/import\('\.\/monkey\/main\.js'\)/);
+  assert.match(html,/glosario-interno/);
+  assert.match(html,/function glosarioHtml\(/);
+  assert.ok(fs.existsSync(path.join(root,'glosario.json')));
+  assert.doesNotMatch(html,/\['monkey','Monkey'\]/i,'No debe crearse otra pestaña superior');
+});
+
+test('la integración reutiliza la identidad existente y mantiene el CSS modular',()=>{
+  const html=read('index.html'),main=read('monkey/main.js');
+  assert.match(html,/window\.MonkeyContext=\(\)=>\(\{pid:PID\|\|''/);
+  assert.match(main,/const ctx=window\.MonkeyContext\?\.\(\)\|\|\{\};const user=ctx\.pid\|\|ctx\.uid\|\|'local'/);
+  assert.ok(fs.existsSync(path.join(root,'monkey/monkey.css')));
+});
+
+test('el único Service Worker conserva Firebase Messaging e incorpora los módulos Monkey',()=>{
+  const sw=read('firebase-messaging-sw.js');
+  assert.match(sw,/firebase-messaging-compat\.js/);
+  assert.match(sw,/messaging\.onBackgroundMessage/);
+  assert.match(sw,/notificationclick/);
+  for(const name of ['monkey/main.js','monkey/core.js','monkey/storage.js','monkey/anki-import.js','monkey/anki-worker.js','monkey/backup.js','monkey/note-editor.js','monkey/zstd-decoder.js'])assert.ok(sw.includes(`'${name}'`),`Falta en la caché offline: ${name}`);
+  assert.ok(!sw.includes("'monkey/vendor/zstd/decoder.wasm'"),'decoder.wasm (2,5 MB) no se precarga para todos');
+  assert.doesNotMatch(sw,/firebase-admin|serviceAccount|private_key/i);
+});
+
+test('Monkey registra el mismo Service Worker existente para habilitar la caché offline',async()=>{const fs=await import('node:fs');const main=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8');const worker=fs.readFileSync(new URL('../firebase-messaging-sw.js',import.meta.url),'utf8');assert.match(main,/new URL\('\.\.\/firebase-messaging-sw\.js',import\.meta\.url\)/);assert.match(main,/serviceWorker\.register\(workerUrl/);assert.match(worker,/const APP_CACHE = 'tbm-app-shell-v6'/);assert.match(worker,/'monkey\/media-utils\.js'/);assert.match(worker,/notificationclick/);});
+
+test('la biblioteca conserva Importar Mazo como acción principal y edición manual como acción secundaria',()=>{
+  const main=read('monkey/main.js');
+  assert.match(main,/data-action="import">Importar Mazo/);
+  assert.match(main,/data-action="create-card">Crear tarjeta/);
+  assert.match(main,/data-action="save-card"/);
+  assert.match(main,/type:isNew\?'create':'edit-note',entityType:isNew\?'card':'note'/);
+  assert.match(main,/prepareNoteEdit\(/);
+  assert.match(main,/tx=db\.transaction\(\['cards','notes','templates','operations','meta','media'\],'readwrite'\)/);
+});
+
+test('las versiones de aplicación, archivo de versión y caché del Service Worker permanecen alineadas',()=>{
+  const html=read('index.html');
+  const version=read('version.txt').trim();
+  const sw=read('firebase-messaging-sw.js');
+  assert.match(html,new RegExp(`const APPV='${version}'`));
+  assert.match(html,new RegExp(`monkey/monkey\\.css\\?v=${version}`));
+  assert.match(sw,/const APP_CACHE = 'tbm-app-shell-v6'/);
+});
+
+test('todos los recursos precargados por el Service Worker existen en el paquete',()=>{
+  const sw=read('firebase-messaging-sw.js');
+  const match=sw.match(/const APP_FILES = \[([\s\S]*?)\];/);
+  assert.ok(match,'No se encuentra la lista de recursos offline.');
+  const files=[...match[1].matchAll(/'([^']+)'/g)].map(x=>x[1]);
+  assert.ok(files.length>=20,'El app shell debe cubrir los recursos esenciales.');
+  for(const name of files)assert.ok(fs.existsSync(path.join(root,name)),`Falta el recurso precargado: ${name}`);
+});
+
+test('la lectura y análisis de Anki se ejecutan en un Web Worker modular',()=>{const main=read('monkey/main.js'),worker=read('monkey/anki-worker.js');assert.match(main,/new Worker\(new URL\('\.\/anki-worker\.js',import\.meta\.url\)/);assert.match(main,/worker\.terminate\(\)/);assert.match(worker,/analyzeAnkiFile\(data\.file/);});
+
+// Regresiones encontradas al probar en Chrome real (2/12)
+test('el ZIP se descomprime leyendo a la vez que se escribe (sin bloqueo por contrapresión en Chrome)',()=>{
+  const z=read('monkey/zip-reader.js');
+  assert.doesNotMatch(z,/await w\.write\(data\);await w\.close\(\);const reader/);
+  assert.match(z,/const wp=w\.write\(data\)\.then\(\(\)=>w\.close\(\)\)/);
+});
+test('main.js define txDone y nunca cambia el srcdoc de un iframe ya cargado (tarjeta en blanco); medios como data:',()=>{
+  const m=read('monkey/main.js');
+  assert.match(m,/function txDone\(tx\)/);
+  assert.doesNotMatch(m,/frame\.setAttribute\('srcdoc'/);
+  assert.match(m,/const nf=frame\.cloneNode\(false\);nf\.setAttribute\('srcdoc',src\);frame\.replaceWith\(nf\)/);
+  assert.match(m,/await blobToDataURL\(blob\)/);
+});
+test('dos .apkg de mazo exportados del mismo perfil de Anki no se sustituyen entre sí',()=>{
+  assert.match(read('monkey/anki-import.js'),/:decks:\$\{usedDecks\}/);
+});
+test('el Service Worker sirve primero de la red (preguntas y calendario nunca salen desfasados)',()=>{
+  const sw=read('firebase-messaging-sw.js');
+  assert.doesNotMatch(sw,/'preguntas\.json'|'plan\.json'/);
+  assert.match(sw,/const response = await fetch\(request\)/);
+  assert.match(sw,/cache\.add\(scoped\(f\)\)\.catch/);
+});
+test('al reimportar un mazo se borran sus generaciones anteriores (no crece el almacenamiento)',()=>{
+  const a=read('monkey/anki-import.js');
+  assert.match(a,/for\(const g of priorSourceGenerations\)if\(g!==record\.generation\)await cleanupStagedGeneration\(db,g,IMPORT_GENERATION_STORES\)/);
+});

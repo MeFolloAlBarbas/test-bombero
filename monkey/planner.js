@@ -1,0 +1,92 @@
+import {DAY_MS,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex} from './core.js';
+
+export function cardCost(card,observed={}){
+  if(card.phase==='new')return observed.newPerNewCard??3;
+  if((card.phase==='learning'||card.phase==='relearning')&&card.dueKind==='short')return observed.shortStep??1;
+  return observed.reviewPerCard??1.15;
+}
+function isShort(card){return (card.phase==='learning'||card.phase==='relearning')&&card.dueKind==='short';}
+function eligible(card,now,day){
+  if(card.suspended||card.orphan||card.conflict||card.deletedAt||card.tombstone||(card.buried&&(!card.buriedUntilDay||card.buriedUntilDay>=day)))return false;
+  if(card.phase==='new')return false;
+  if(isShort(card))return (card.dueAt||Infinity)<=now;
+  return (card.dueDay||'9999-99-99')<=day;
+}
+function makeTask(c,kind,order,cost=0,day=localDayKey()){const phase=classifyCard(c,day)||'new';return {cost,id:`${c.id}:${c.dueAt||c.dueDay||'new'}`,cardId:c.id,deckId:c.deckId,category:phase,originCategory:phase,kind,dueAt:c.dueAt||0,dueDay:c.dueDay||null,order};}
+function priorityIndex(id,arr){const i=arr.indexOf(id);return i<0?arr.length:i;}
+function effectiveDistance(from,to,calendar){let n=0;for(let d=dayNumber(from)+1;d<=dayNumber(to);d++)if(effectiveFactor(keyFromDayNumber(d),calendar)>0)n++;return n;}
+function getNewQueues(cards,deckPriority){const sorted=cards.slice().sort((a,b)=>priorityIndex(a.deckId,deckPriority)-priorityIndex(b.deckId,deckPriority)||(a.sourceOrder??0)-(b.sourceOrder??0)||String(a.id).localeCompare(String(b.id)));const queues=new Map();for(const c of sorted){if(!queues.has(c.deckId))queues.set(c.deckId,[]);queues.get(c.deckId).push(c);}return queues;}
+function takeNewCards({cards,count,day,deckPriority,deckLimits,globalLimit,allCards=cards}){
+  const queues=getNewQueues(cards,deckPriority),order=[...new Set([...deckPriority,...queues.keys()])],out=[],perDeck={};
+  const already=allCards.filter(c=>c.introducedDay===day).reduce((o,c)=>(o[c.deckId]=(o[c.deckId]||0)+1,o),{});
+  const limits=new Map(order.map(id=>[id,deckLimits[id]===undefined||deckLimits[id]===null?globalLimit:Math.max(0,Number(deckLimits[id])||0)]));
+  let progress=true;while(out.length<count&&progress){progress=false;for(const id of order){if(out.length>=count)break;const q=queues.get(id);if(!q?.length)continue;const used=(already[id]||0)+(perDeck[id]||0),limit=limits.get(id)??globalLimit;if(used>=limit)continue;out.push(q.shift());perDeck[id]=(perDeck[id]||0)+1;progress=true;}}
+  return out;
+}
+function overloadedFutureDays(cards,day,capacity,config,observedCosts,now){
+  const loads=new Map();for(const c of cards){if(c.phase==='new'||isShort(c)||!c.dueDay||c.dueDay<=day||c.suspended||c.orphan||c.conflict||c.deletedAt||(c.buried&&(!c.buriedUntilDay||c.buriedUntilDay>=day)))continue;loads.set(c.dueDay,(loads.get(c.dueDay)||0)+cardCost(c,observedCosts));}
+  const overloaded=new Set();for(const [d,load] of loads){const cap=Math.floor(capacity*(effectiveFactor(d,config.week)||0));if(load>cap)overloaded.add(d);}return overloaded;
+}
+export function allocateDay({cards,day=localDayKey(),config={},capacityTarget,capacityAdaptive,observedCosts={},deckPriority=[],deckLimits={},now=Date.now(),excludeIds=[]}){
+  const cfg={...DEFAULT_CONFIG,...config,week:{...DEFAULT_CONFIG.week,...(config.week||{})}},excluded=new Set(excludeIds);
+  const factor=effectiveFactor(day,cfg.week),capacity=Math.max(0,Math.floor(Math.min(capacityTarget??cfg.capacityTarget,capacityAdaptive??cfg.capacityAdaptive)*factor));
+  const available=cards.filter(c=>!excluded.has(c.id)&&!c.suspended&&!c.orphan&&!c.conflict&&!c.deletedAt&&!c.tombstone&&!(c.buried&&(!c.buriedUntilDay||c.buriedUntilDay>=day)));
+  const dayEnd=instantForDayStart(keyFromDayNumber(dayNumber(day)+1),cfg.timezone)-1;const shortCandidates=available.filter(c=>isShort(c)&&(c.dueAt||Infinity)<=dayEnd)
+    .sort((a,b)=>(a.dueAt||0)-(b.dueAt||0)||String(a.id).localeCompare(String(b.id)));
+  // Short steps have first claim on capacity, but a large short-step backlog cannot overrun it.
+  const short=[],deferredShort=[];let used=0;
+  for(const c of shortCandidates){const cost=cardCost(c,observedCosts);if(used+cost<=capacity){short.push(c);used+=cost;}else deferredShort.push(c);}
+  const due=available.filter(c=>c.phase!=='new'&&!isShort(c)&&eligible(c,now,day));
+  // Allocation is strict: oldest theoretical due date, then stable ID. Mastery only affects presentation.
+  const dueForAssignment=due.slice().sort((a,b)=>String(a.dueDay||'').localeCompare(String(b.dueDay||''))||String(a.id).localeCompare(String(b.id)));
+  const selectedDue=[],deferred=[];
+  const newAvailable=available.filter(c=>c.phase==='new');
+  const alreadyIntroduced=cards.filter(c=>c.introducedDay===day).length;
+  const globalRoom=Math.max(0,cfg.globalNewLimit-alreadyIntroduced),newCost=observedCosts.newPerNewCard??3;
+  const backlog=due.length>0||shortCandidates.length>0;
+  // Only an explicitly configured minimum may reserve new-card capacity ahead of overdue cards.
+  const minimum=backlog?Math.min(Math.max(0,Number(cfg.minimumNewWithBacklog)||0),globalRoom,newAvailable.length,
+    Math.floor(Math.max(0,capacity-used)/newCost)):0;
+  const reservedNew=takeNewCards({cards:newAvailable,count:minimum,day,deckPriority,deckLimits,globalLimit:cfg.globalNewLimit,allCards:cards});
+  used+=reservedNew.length*newCost;
+  for(const c of dueForAssignment){const cost=cardCost(c,observedCosts);if(used+cost<=capacity){selectedDue.push(c);used+=cost;}else deferred.push(c);}
+  const theoreticalLoadCost=shortCandidates.reduce((n,c)=>n+cardCost(c,observedCosts),0)+due.reduce((n,c)=>n+cardCost(c,observedCosts),0);
+  // Advance only if a future effective day is over capacity. The theoretical due date stays intact.
+  const targetCapacity=Math.min(capacityTarget??cfg.capacityTarget,capacityAdaptive??cfg.capacityAdaptive);
+  const overloaded=overloadedFutureDays(available,day,Math.floor(targetCapacity),cfg,observedCosts,now);
+  let room=Math.max(0,capacity-used);const advanced=[];
+  if(room>0&&overloaded.size){const future=available.filter(c=>c.phase!=='new'&&!isShort(c)&&!selectedDue.some(x=>x.id===c.id)&&c.dueDay>day&&overloaded.has(c.dueDay)&&c.nominalInterval>=5)
+      .sort((a,b)=>String(a.dueDay).localeCompare(String(b.dueDay))||String(a.id).localeCompare(String(b.id)));
+    for(const c of future){const maxAdvance=Math.min(2,Math.floor(.20*(c.nominalInterval||0))),distance=effectiveDistance(day,c.dueDay,cfg.week);if(!maxAdvance||distance<1||distance>maxAdvance)continue;const cost=cardCost(c,observedCosts);if(room>=cost){advanced.push(c);room-=cost;used+=cost;}}
+  }
+  const remainingNew=Math.max(0,Math.min(globalRoom,Math.floor(Math.max(0,capacity-used)/newCost))-reservedNew.length);
+  const additionalNew=takeNewCards({cards:newAvailable.filter(c=>!reservedNew.some(x=>x.id===c.id)),count:remainingNew,day,deckPriority,deckLimits,globalLimit:cfg.globalNewLimit,allCards:[...cards,...reservedNew.map(c=>({...c,introducedDay:day}))]});
+  used+=additionalNew.length*newCost;
+  const overdue=selectedDue.filter(c=>c.dueDay<day).sort((a,b)=>String(a.dueDay).localeCompare(String(b.dueDay))||masteryIndex(b).value-masteryIndex(a).value||String(a.id).localeCompare(String(b.id)));
+  const dueToday=selectedDue.filter(c=>c.dueDay===day).sort((a,b)=>masteryIndex(b).value-masteryIndex(a).value||String(a.dueDay).localeCompare(String(b.dueDay))||String(a.id).localeCompare(String(b.id)));
+  const advancedSorted=advanced.sort((a,b)=>masteryIndex(b).value-masteryIndex(a).value||String(a.dueDay).localeCompare(String(b.dueDay))||String(a.id).localeCompare(String(b.id)));
+  const newTasks=[...reservedNew,...additionalNew].map((c,i)=>makeTask(c,'new',i,newCost,day));
+  const tasks=[...short.map((c,i)=>makeTask(c,'short',i,cardCost(c,observedCosts),day)),...overdue.map((c,i)=>makeTask(c,'overdue',i,cardCost(c,observedCosts),day)),...dueToday.map((c,i)=>makeTask(c,'due',i,cardCost(c,observedCosts),day)),...advancedSorted.map((c,i)=>makeTask(c,'advanced',i,cardCost(c,observedCosts),day)),...newTasks];
+  return {day,capacity,reserved:used,remaining:Math.max(0,capacity-used),theoreticalLoadCost,tasks:tasks.map((t,i)=>({...t,order:i})),pending:countPending(tasks),deferred:[...deferredShort.map(c=>c.id),...deferred.map(c=>c.id)],newIntroduced:newTasks.length,overdue:due.filter(c=>c.dueDay<day).length,overloadedFuture:[...overloaded]};
+}
+export function countPending(tasks){const o={new:0,learning:0,review:0};for(const t of tasks){if(t.status==='done')continue;const k=t.originCategory||t.category;if(k==='new')o.new++;else if(k==='learning'||k==='relearning')o.learning++;else if(k==='review')o.review++;}return o;}
+export function nextShortSteps(cards,now=Date.now(),day=localDayKey()){
+  const end=instantForDayStart(keyFromDayNumber(dayNumber(day)+1));return cards.filter(c=>!c.suspended&&!c.orphan&&!c.conflict&&!c.deletedAt&&isShort(c)&&c.dueAt>now&&c.dueAt<end).sort((a,b)=>a.dueAt-b.dueAt);
+}
+export function buildForecast({cards,startDay=localDayKey(),days=16,config={},capacityTarget,capacityAdaptive,observedCosts={},deckPriority=[],deckLimits={},now=Date.now()}){
+  const out=[],assigned=new Set();for(let i=0;i<days;i++){const day=keyFromDayNumber(dayNumber(startDay)+i),dayNow=i===0?now:instantForDayStart(keyFromDayNumber(dayNumber(day)+1),config.timezone||DEFAULT_CONFIG.timezone)-1;
+    const r=allocateDay({cards,day,config,capacityTarget,capacityAdaptive,observedCosts,deckPriority,deckLimits,now:dayNow,excludeIds:[...assigned]});for(const t of r.tasks)assigned.add(t.cardId);out.push({...r,rest:effectiveFactor(day,{...DEFAULT_CONFIG.week,...(config.week||{})})===0});}
+  return out;
+}
+export function estimateObservedCosts(dailyRecords,{weekFactors=DEFAULT_CONFIG.week,defaultLong=1.15,defaultNew=3}={}){
+  const lastDay=dailyRecords.at(-1)?.day||'1970-01-01',keys=[];for(let n=dayNumber(lastDay);n>=dayNumber(lastDay)-60&&keys.length<14;n--){const k=keyFromDayNumber(n);if(effectiveFactor(k,weekFactors)>0)keys.push(k);}const set=new Set(keys),rows=dailyRecords.filter(d=>set.has(d.day)&&!d.incident);
+  const longResponses=rows.reduce((n,d)=>n+(d.longResponses||0),0),longCards=rows.reduce((n,d)=>n+(d.longDistinctCards?.length||0),0),newResponses=rows.reduce((n,d)=>n+(d.newResponses||0),0),newCards=rows.reduce((n,d)=>n+(d.newIntroduced||0),0);
+  return {reviewPerCard:longCards&&longResponses?Math.max(1,longResponses/longCards):defaultLong,newPerNewCard:newCards&&newResponses?Math.max(1,newResponses/newCards):defaultNew,shortStep:1};
+}
+export function updateAdaptiveCapacity({current,target,dailyRecords,weekFactors=DEFAULT_CONFIG.week}){
+  const lastDay=dailyRecords.at(-1)?.day||'1970-01-01';const effectiveKeys=[];for(let n=dayNumber(lastDay);n>=dayNumber(lastDay)-60&&effectiveKeys.length<14;n--){const key=keyFromDayNumber(n);if(effectiveFactor(key,weekFactors)>0)effectiveKeys.push(key);}const keySet=new Set(effectiveKeys);const last14=dailyRecords.filter(d=>keySet.has(d.day));
+  const valid=last14.filter(d=>{const f=effectiveFactor(d.day,weekFactors);return !d.incident&&(d.theoreticalLoadCost??0)>=.8*target*f;});
+  if(valid.length<5)return Math.min(current,target);const vals=valid.map(d=>d.responses/effectiveFactor(d.day,weekFactors)).sort((a,b)=>a-b);
+  const median=vals.length%2?vals[(vals.length-1)/2]:(vals[vals.length/2-1]+vals[vals.length/2])/2;
+  return Math.min(target,Math.round(clamp(median,.9*current,1.1*current)));
+}
