@@ -904,6 +904,1256 @@
      10
     ]
    }
+  },
+  {
+   "id": 1282,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "En química, ¿qué indica el número atómico (Z) de un elemento?",
+   "o": [
+    "El total de partículas del núcleo.",
+    "El número de neutrones del núcleo.",
+    "El número de protones del núcleo."
+   ],
+   "c": 2,
+   "o4": "El número de electrones de la última capa.",
+   "que": "El <mark>número atómico (Z)</mark> es el <mark>número de protones</mark> que tienen los átomos de un elemento en su núcleo.",
+   "porque": "Es lo que distingue a un elemento de otro: todos los átomos de hierro tienen los mismos protones; si cambian los protones, es otro elemento. Los neutrones pueden variar (isótopos) sin que cambie el elemento.",
+   "ojo": "El total de partículas del núcleo (protones + neutrones) es el <mark>número másico, A,</mark>, no el atómico.",
+   "rec": "<mark>Z</mark> de «zona central»: solo protones. <mark>A</mark> de «Acumulado»: protones + neutrones.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 4",
+   "tq": "Número atómico (Z)",
+   "ta": "Número de protones del núcleo.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1283,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "El número másico, A, de un átomo se obtiene sumando:",
+   "o": [
+    "Protones y electrones.",
+    "Neutrones y electrones.",
+    "Protones y neutrones."
+   ],
+   "c": 2,
+   "o4": "Protones, neutrones y electrones.",
+   "que": "El <mark>número másico, A,</mark> es el número total de partículas del núcleo: <mark>protones + neutrones</mark>.",
+   "porque": "Los electrones apenas pesan (unas 2.000 veces menos que un protón) y están fuera del núcleo, en la corteza, así que no cuentan para la masa del átomo.",
+   "ojo": "Protones y electrones suelen ser iguales en número en un átomo neutro, pero eso tiene que ver con la carga, no con la masa.",
+   "rec": "A = Z + neutrones.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 4",
+   "tq": "Número másico",
+   "ta": "Protones + neutrones del núcleo.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1284,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según el manual NRBQ, la masa de un electrón es, respecto a la de un protón o un neutrón:",
+   "o": [
+    "Unas 200 veces inferior.",
+    "Unas 2.000 veces inferior.",
+    "Aproximadamente la misma."
+   ],
+   "c": 1,
+   "o4": "Unas 20.000 veces inferior.",
+   "que": "Los <mark>electrones</mark> están en la corteza y giran alrededor del núcleo; su masa es <mark>unas 2.000 veces inferior</mark> a la de un protón o un neutrón.",
+   "porque": "Por eso casi toda la masa del átomo está en el núcleo y el número másico solo cuenta protones y neutrones.",
+   "ojo": "El valor exacto es unas 1.836 veces; el manual lo redondea a 2.000.",
+   "rec": "Electrón: «2.000 veces más ligero».",
+   "f": "Riesgo NRBQ (Tema 17), pág. 4",
+   "tq": "Masa del electrón frente al protón",
+   "ta": "Unas 2.000 veces menor.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     4
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1285,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "¿Qué partícula NO se encuentra en el núcleo del átomo?",
+   "o": [
+    "El protón.",
+    "El electrón.",
+    "El neutrón."
+   ],
+   "c": 1,
+   "o4": "Ninguna: todas están en el núcleo.",
+   "que": "El <mark>núcleo</mark> contiene <mark>protones</mark> (carga positiva) y <mark>neutrones</mark> (sin carga). Los <mark>electrones</mark> (carga negativa) están en la <mark>corteza</mark>, la capa externa.",
+   "porque": "El núcleo es muy pequeño y concentra la masa; los electrones giran a su alrededor y son los que intervienen en las reacciones químicas y en la corriente eléctrica.",
+   "ojo": "El núcleo es el centro y la parte más pequeña del átomo, aunque tenga casi toda la masa.",
+   "rec": "Núcleo: protones y neutrones · corteza: electrones.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 4",
+   "tq": "Partícula que no está en el núcleo",
+   "ta": "El electrón (está en la corteza).",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1286,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Dos átomos con el mismo número atómico (Z) y distinto número másico, A, son:",
+   "o": [
+    "Moléculas.",
+    "Iones.",
+    "Isótopos."
+   ],
+   "c": 2,
+   "o4": "Compuestos.",
+   "que": "Los <mark>isótopos</mark> son átomos con el <mark>mismo número de protones</mark> (mismo Z, mismo elemento) y <mark>distinto número de neutrones</mark> (distinto número másico).",
+   "porque": "Como el número de protones decide qué elemento es, siguen siendo el mismo elemento; solo cambia su masa. Ejemplo: protio, deuterio y tritio son hidrógeno.",
+   "ojo": "Un ion es un átomo que ha ganado o perdido electrones (carga), no neutrones.",
+   "rec": "Isótopo = mismo «sitio» en la tabla (mismo Z), distinta masa.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 5",
+   "tq": "Isótopos",
+   "ta": "Mismo Z, distinto A (distintos neutrones).",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1287,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "El tritio es un isótopo del hidrógeno (Z = 1) con número másico A = 3. ¿Cuántos neutrones tiene?",
+   "o": [
+    "1",
+    "2",
+    "3"
+   ],
+   "c": 1,
+   "o4": "0",
+   "que": "Neutrones = A − Z = 3 − 1 = <mark>2 neutrones</mark>. El manual muestra los tres isótopos del hidrógeno: <mark>protio</mark> (A = 1, 0 neutrones), <mark>deuterio</mark> (A = 2, 1 neutrón) y <mark>tritio</mark> (A = 3, 2 neutrones).",
+   "porque": "El número másico cuenta protones y neutrones; como el hidrógeno siempre tiene 1 protón, el resto hasta 3 son neutrones.",
+   "ojo": "3 es el número másico entero, no los neutrones.",
+   "rec": "TRItio: TRES partículas en el núcleo (1 protón + 2 neutrones).",
+   "f": "Riesgo NRBQ (Tema 17), pág. 5",
+   "tq": "Neutrones del tritio",
+   "ta": "2 (A 3 − Z 1).",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     5
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1288,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según el manual NRBQ, ¿qué les ocurre a los átomos con neutrones en exceso o en defecto?",
+   "o": [
+    "Se combinan entre sí formando moléculas estables.",
+    "Su núcleo es inestable y se desintegran emitiendo radiaciones.",
+    "Su núcleo es estable pero pierden electrones con facilidad."
+   ],
+   "c": 1,
+   "o4": "Cambian de estado de agregación a temperatura ambiente.",
+   "que": "Los átomos con <mark>neutrones en exceso o en defecto</mark> tienen <mark>núcleos inestables</mark> (no se mantienen cohesionados) y <mark>se desintegran emitiendo radiaciones</mark>.",
+   "porque": "Esta es la base del riesgo radiológico (la «R» de NRBQ): las sustancias radiactivas son isótopos inestables que liberan energía al desintegrarse.",
+   "ojo": "Perder o ganar electrones da iones (carga eléctrica), no radiactividad.",
+   "rec": "Neutrones de más o de menos = núcleo que «se rompe» = radiación.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 5",
+   "tq": "Átomo con neutrones en exceso o defecto",
+   "ta": "Núcleo inestable: se desintegra y emite radiación.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1289,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según el manual NRBQ, ¿qué condiciones de referencia se usan para definir el estado natural de la materia?",
+   "o": [
+    "0 °C y 1 atmósfera.",
+    "25 °C y 2 atmósferas.",
+    "20 °C y 1 atmósfera."
+   ],
+   "c": 2,
+   "o4": "4 °C y 1 atmósfera.",
+   "que": "Para definir el estado natural de la materia y comparar se usan <mark>20 °C</mark> y <mark>1 atmósfera</mark> (presión atmosférica a nivel del mar). En esas condiciones el agua es líquida, el oxígeno gaseoso y la madera sólida.",
+   "porque": "El estado depende de la presión y la temperatura; para decir que algo «es un gas» hace falta fijar unas condiciones comunes, parecidas a las de un día normal.",
+   "ojo": "No confundir con las referencias de la densidad relativa: agua a 4 °C (líquidos) y aire a 0 °C (gases).",
+   "rec": "Estado natural: «un día de primavera» (20 °C, 1 atm).",
+   "f": "Riesgo NRBQ (Tema 17), pág. 5",
+   "tq": "Condiciones de referencia del estado natural",
+   "ta": "20 °C y 1 atm.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     5
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1290,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según el manual NRBQ, ¿cuál de estas sustancias es un compuesto químico?",
+   "o": [
+    "El ozono.",
+    "El CO₂.",
+    "El oxígeno."
+   ],
+   "c": 1,
+   "o4": "El hidrógeno.",
+   "que": "Los <mark>compuestos químicos</mark> tienen <mark>átomos de diferentes tipos</mark> y se representan con fórmulas (H₂O, <mark>CO₂</mark>). Los <mark>elementos</mark> tienen átomos de un solo tipo y se representan con símbolos (O, H).",
+   "porque": "El CO₂ une carbono y oxígeno. El ozono (O₃) es una molécula, pero de un solo tipo de átomo (oxígeno), así que no es un compuesto.",
+   "ojo": "Que una sustancia sea una molécula de varios átomos no la convierte en compuesto: el ozono tiene tres átomos, todos de oxígeno.",
+   "rec": "Compuesto = «compuesto» de átomos distintos.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 5",
+   "tq": "¿Ozono o CO₂: cuál es compuesto?",
+   "ta": "El CO₂ (átomos distintos).",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1291,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "¿Qué estado de agregación tiene volumen constante y forma variable?",
+   "o": [
+    "El líquido.",
+    "El sólido.",
+    "El gaseoso."
+   ],
+   "c": 0,
+   "o4": "Ninguno de los tres.",
+   "que": "Según la tabla del manual: <mark>sólidos</mark>, volumen y forma constantes; <mark>líquidos</mark>, <mark>volumen constante y forma variable</mark>; <mark>gases</mark>, volumen y forma variables.",
+   "porque": "En los líquidos las fuerzas de atracción mantienen las moléculas juntas (no se expanden), pero no lo bastante para fijar su posición, así que se adaptan al recipiente.",
+   "ojo": "El gas también tiene forma variable, pero además su volumen cambia: ocupa todo el recipiente.",
+   "rec": "Líquido: «se adapta al vaso pero no crece».",
+   "f": "Riesgo NRBQ (Tema 17), pág. 6",
+   "tq": "Volumen constante y forma variable",
+   "ta": "El líquido.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1292,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según el manual NRBQ, ¿qué fuerzas predominan entre las moléculas de un gas?",
+   "o": [
+    "De repulsión.",
+    "Iguales de atracción y repulsión.",
+    "De atracción."
+   ],
+   "c": 0,
+   "o4": "De cohesión.",
+   "que": "En la tabla de estados de agregación, en <mark>sólidos y líquidos predominan las fuerzas de atracción</mark>, y en los <mark>gases, las de repulsión</mark>.",
+   "porque": "La atracción entre moléculas de un gas es muy pequeña, así que se separan y se mueven libremente: por eso un gas ocupa todo el espacio disponible y una fuga se expande.",
+   "ojo": "Cohesión es otro nombre de la atracción: es lo que les falta a los gases.",
+   "rec": "Gas = «se repelen»: se escapa por todos lados.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 6",
+   "tq": "Fuerzas predominantes en los gases",
+   "ta": "Repulsión.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1293,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Los cambios de estado que se producen al aportar energía a la materia se llaman:",
+   "o": [
+    "Progresivos.",
+    "Reversibles.",
+    "Regresivos."
+   ],
+   "c": 0,
+   "o4": "Isotérmicos.",
+   "que": "Los cambios de estado que ocurren al <mark>aportar energía</mark> son <mark>progresivos</mark> (fusión, vaporización, sublimación). Los que ocurren por <mark>enfriamiento</mark> son <mark>regresivos</mark> (solidificación, condensación, sublimación regresiva).",
+   "porque": "Al aportar calor, las moléculas se mueven más y se separan, y la materia «progresa» hacia un estado más suelto (sólido → líquido → gas).",
+   "ojo": "Regresivo es el sentido contrario: al quitar calor la materia vuelve a un estado más ordenado.",
+   "rec": "Progresivo = calor y «progresa» hacia gas.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 6",
+   "tq": "Cambios de estado al aportar energía",
+   "ta": "Progresivos.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1294,
+   "t": "NRBQ",
+   "d": "difícil",
+   "q": "El hielo ocupa más volumen que el agua líquida que forma al fundirse. Si se aumenta mucho la presión sobre un bloque de hielo a −1 °C, sin calentarlo, ¿qué puede ocurrir?",
+   "o": [
+    "Nada: la presión no influye en la fusión.",
+    "Que se endurezca, porque su punto de fusión sube.",
+    "Que se funda, porque su punto de fusión baja."
+   ],
+   "c": 2,
+   "o4": "Que sublime directamente a vapor.",
+   "que": "El manual dice: el punto de fusión de los sólidos que <mark>se contraen al fundirse</mark> (como el agua) <mark>disminuye cuando aumenta la presión</mark>; en el diagrama del agua, «el punto de fusión se reduce a medida que aumenta la presión».",
+   "porque": "Paso a paso: el hielo se contrae al fundirse (ocupa más como sólido). Al apretarlo, se le «empuja» hacia el estado que ocupa menos, el líquido: su punto de fusión baja por debajo de 0 °C. Con presión suficiente, a −1 °C ya estaría por encima de su punto de fusión y se fundiría.",
+   "ojo": "La tentadora es que se endurezca: es lo que pasa con casi todos los sólidos (se dilatan al fundirse y la presión eleva su punto de fusión), pero el agua es una excepción.",
+   "rec": "El hielo ocupa más: si lo aprietas, se hace agua.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 6, 8",
+   "tq": "Hielo a −1 °C sometido a mucha presión",
+   "ta": "Puede fundirse: su punto de fusión baja con la presión.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     6,
+     8
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1295,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según la tabla de puntos de fusión y ebullición del manual NRBQ, ¿a qué temperatura hierve el alcohol?",
+   "o": [
+    "78 °C",
+    "100 °C",
+    "130 °C"
+   ],
+   "c": 0,
+   "o4": "−117 °C",
+   "que": "Según la tabla del manual, el <mark>alcohol</mark> funde a <mark>−117 °C</mark> y hierve a <mark>78 °C</mark>; el agua, a 0 °C y 100 °C.",
+   "porque": "Hierve antes que el agua porque es más volátil (más presión de vapor a la misma temperatura): por eso se evapora tan rápido y sus vapores pueden encontrar una fuente de ignición.",
+   "ojo": "−117 °C es su punto de fusión, no el de ebullición.",
+   "rec": "Alcohol: 78 °C, «antes de los 80 ya hierve».",
+   "f": "Riesgo NRBQ (Tema 17), pág. 6",
+   "tq": "Punto de ebullición del alcohol",
+   "ta": "78 °C.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     6
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1296,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según la tabla del manual NRBQ, a 1.000 m de altitud (unos 89 kPa) el agua hierve a:",
+   "o": [
+    "92 °C",
+    "96 °C",
+    "100 °C"
+   ],
+   "c": 1,
+   "o4": "98 °C",
+   "que": "Tabla del manual: a <mark>0 m</mark> (101 kPa) hierve a <mark>100 °C</mark>; a 500 m, a 98 °C; a <mark>1.000 m</mark>, a <mark>96 °C</mark>; a 2.500 m, a 92 °C.",
+   "porque": "Al subir hay menos presión atmosférica, y el agua necesita menos temperatura para que su presión de vapor la iguale y empiece a hervir.",
+   "ojo": "92 °C corresponde a 2.500 m. El mismo principio, al revés, explica la olla a presión (más presión, hierve a más temperatura).",
+   "rec": "Más o menos 2 °C menos por cada 500 m.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 7",
+   "tq": "Ebullición del agua a 1.000 m",
+   "ta": "96 °C.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     7
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1297,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según el manual NRBQ, ¿qué diferencia hay entre evaporación y ebullición?",
+   "o": [
+    "La evaporación forma burbujas en el interior; la ebullición, no.",
+    "La evaporación ocurre en la superficie; la ebullición, en todo el volumen.",
+    "La evaporación ocurre solo en el punto de ebullición; la ebullición, a cualquiera."
+   ],
+   "c": 1,
+   "o4": "La evaporación es de sólidos; la ebullición, de líquidos.",
+   "que": "Tabla del manual: la <mark>evaporación</mark> se produce <mark>a cualquier temperatura</mark> y <mark>en la superficie</mark>, sin cambio visible; la <mark>ebullición</mark>, en el <mark>punto de ebullición</mark> y <mark>en todo el volumen</mark>, con burbujas en el interior.",
+   "porque": "En la superficie siempre hay moléculas con energía suficiente para escapar; solo al llegar al punto de ebullición la presión de vapor iguala a la exterior y se forman burbujas de vapor dentro del líquido.",
+   "ojo": "Los distractores intercambian las características: las burbujas son de la ebullición.",
+   "rec": "Evaporación = Encima (superficie) y En cualquier momento.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 7",
+   "tq": "Evaporación frente a ebullición",
+   "ta": "Superficie y cualquier Tª / todo el volumen y punto de ebullición.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     7
+    ]
+   }
+  },
+  {
+   "id": 1298,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "El paso de gas a líquido que se produce por aumento de presión se denomina:",
+   "o": [
+    "Licuación.",
+    "Sublimación regresiva.",
+    "Condensación."
+   ],
+   "c": 0,
+   "o4": "Solidificación.",
+   "que": "Según el manual, la <mark>condensación</mark> es el paso de gas a líquido <mark>por disminución de la temperatura</mark>; la <mark>licuación</mark> es el mismo cambio de estado pero <mark>por aumento de presión</mark>.",
+   "porque": "Al comprimir un gas, sus moléculas se acercan hasta que las fuerzas de atracción las mantienen unidas como líquido. Así se transportan gases como los del petróleo: licuados, a baja temperatura y a presión, para que ocupen mucho menos.",
+   "ojo": "El resultado es el mismo (líquido); lo que cambia es la causa: frío = condensación, presión = licuación.",
+   "rec": "Licuación con presión (como el GLP en la bombona).",
+   "f": "Riesgo NRBQ (Tema 17), pág. 7",
+   "tq": "Gas → líquido por aumento de presión",
+   "ta": "Licuación.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     7
+    ]
+   }
+  },
+  {
+   "id": 1299,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Al descargar un extintor de CO₂ sobre un objeto sólido, aparece una capa blanca de CO₂ en forma de hielo. ¿Cómo se conoce?",
+   "o": [
+    "Hielo carbónico líquido.",
+    "Escarcha seca.",
+    "Nieve carbónica."
+   ],
+   "c": 2,
+   "o4": "Niebla carbónica.",
+   "que": "El manual pone como ejemplo de solidificación que, si se descarga un extintor de <mark>CO₂</mark> sobre un sólido, el CO₂ adquiere forma de hielo: es la <mark>nieve carbónica</mark>.",
+   "porque": "El CO₂ sale del extintor y se expande bruscamente; esa expansión lo enfría tanto , por debajo de −78 °C, que parte pasa a sólido.",
+   "ojo": "En bloques, ese CO₂ sólido se llama hielo seco y a presión atmosférica no funde: sublima.",
+   "rec": "Extintor de CO₂ = «nieva».",
+   "f": "Riesgo NRBQ (Tema 17), pág. 7",
+   "tq": "CO₂ sólido al descargar un extintor",
+   "ta": "Nieve carbónica.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     7
+    ]
+   }
+  },
+  {
+   "id": 1300,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Un bloque de hielo seco (CO₂ sólido) se deja a temperatura ambiente y presión atmosférica. Según el manual NRBQ:",
+   "o": [
+    "Se mantiene sólido mientras no se caliente.",
+    "Se funde y forma un charco de CO₂ líquido.",
+    "Pasa directamente de sólido a gas."
+   ],
+   "c": 2,
+   "o4": "Pasa a líquido y después a gas.",
+   "que": "El manual dice que el <mark>CO₂</mark> que se emplea como agente extintor <mark>sublima a la presión atmosférica</mark>: un bloque de hielo seco pasa de <mark>sólido a gas</mark> a temperatura ambiente. La <mark>sublimación</mark> es el paso de sólido a gas sin pasar por líquido.",
+   "porque": "A 1 atm el CO₂ no puede existir como líquido (su punto triple está a 5,2 atm), así que salta directamente a gas.",
+   "ojo": "El agua también puede sublimar, pero solo a presiones muy bajas. El paso inverso, de gas a sólido, es la sublimación regresiva.",
+   "rec": "Hielo seco = «seco» porque nunca moja: no hay líquido.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 7",
+   "tq": "Hielo seco a temperatura ambiente",
+   "ta": "Sublima: sólido → gas.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     7
+    ]
+   }
+  },
+  {
+   "id": 1301,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "En un diagrama de fases, ¿qué es el punto triple?",
+   "o": [
+    "El punto en que las tres fases están en equilibrio.",
+    "La temperatura máxima en que coexisten líquido y gas.",
+    "El punto por encima del cual no se puede licuar el gas."
+   ],
+   "c": 0,
+   "o4": "El punto en que el sólido sublima a 1 atm.",
+   "que": "<mark>Punto triple</mark>: aquel en el que <mark>las tres fases se equilibran</mark>; la materia está parcialmente sólida, líquida y gaseosa a la vez.",
+   "porque": "Es el único par de presión y temperatura donde se cruzan las tres curvas de equilibrio del diagrama.",
+   "ojo": "Las otras dos definiciones son del punto crítico (temperatura máxima en que coexisten líquido y gas; por encima no se licúa).",
+   "rec": "Triple = tres estados juntos.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 8",
+   "tq": "Punto triple",
+   "ta": "Las tres fases en equilibrio.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     8
+    ]
+   }
+  },
+  {
+   "id": 1302,
+   "t": "NRBQ",
+   "d": "difícil",
+   "q": "Se intenta licuar CO₂ gaseoso que está a 40 °C comprimiéndolo cada vez más, sin enfriarlo. Según los datos del manual NRBQ, ¿qué ocurrirá?",
+   "o": [
+    "Se licuará al superar las 73 atm.",
+    "No se licuará, por mucha presión que se aplique.",
+    "Se licuará al superar las 5,2 atm."
+   ],
+   "c": 1,
+   "o4": "Pasará directamente a sólido al superar las 73 atm.",
+   "que": "El manual dice que los gases por encima de la <mark>temperatura crítica no pueden ser licuados por mucho que se aumente la presión</mark>, y da para el <mark>CO₂</mark> un punto crítico de <mark>31,1 °C y 73 atm</mark>.",
+   "porque": "Paso a paso: 40 °C está por encima de los 31,1 °C de la temperatura crítica del CO₂. A esa temperatura las moléculas se mueven tan rápido que, por mucho que se compriman, no llegan a formar líquido. La única forma de licuarlo es enfriarlo antes por debajo de 31,1 °C.",
+   "ojo": "La tentadora son las 73 atm: es la presión crítica, pero solo sirve para licuar si además se está por debajo de 31,1 °C. Las 5,2 atm son el punto triple, que no tiene que ver con licuar a 40 °C.",
+   "rec": "Por encima del punto crítico, solo gas.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 8",
+   "tq": "CO₂ a 40 °C: ¿se licúa comprimiéndolo?",
+   "ta": "No: 40 °C supera su Tª crítica, 31,1 °C.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     8
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1303,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según el manual NRBQ, el punto triple del agua se sitúa a:",
+   "o": [
+    "374 °C y 218 atm",
+    "0,01 °C y 0,06 atm",
+    "0 °C y 1 atm"
+   ],
+   "c": 1,
+   "o4": "−56,4 °C y 5,2 atm",
+   "que": "Tabla del manual: <mark>punto triple del agua</mark>, <mark>0,01 °C</mark> y <mark>0,06 atm</mark>; punto crítico del agua, 374 °C y 218 atm.",
+   "porque": "A 1 atm el agua funde a 0 °C; solo con una presión muy baja (0,06 atm) pueden convivir hielo, agua y vapor a la vez, justo por encima de 0 °C.",
+   "ojo": "−56,4 °C y 5,2 atm es el punto triple del CO₂; 374 °C y 218 atm, el punto crítico del agua.",
+   "rec": "Punto triple del agua: «casi cero, casi vacío».",
+   "f": "Riesgo NRBQ (Tema 17), pág. 8",
+   "tq": "Punto triple del agua",
+   "ta": "0,01 °C y 0,06 atm.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     8
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1304,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según el manual NRBQ, ¿a qué temperatura sublima el CO₂ a presión atmosférica (1 atm)?",
+   "o": [
+    "−56,4 °C",
+    "31,1 °C",
+    "−78 °C"
+   ],
+   "c": 2,
+   "o4": "0 °C",
+   "que": "Tabla del manual (CO₂): <mark>sublimación a 1 atm y −78 °C</mark>; punto triple a 5,2 atm y −56,4 °C; punto crítico a 73 atm y 31,1 °C.",
+   "porque": "Por debajo de 5,2 atm el CO₂ no puede ser líquido; a presión atmosférica, el sólido pasa a gas al llegar a −78 °C. Por eso el hielo seco está siempre a unos −78 °C y quema por frío.",
+   "ojo": "−56,4 °C es el punto triple y 31,1 °C la temperatura crítica.",
+   "rec": "Hielo seco: «menos 78».",
+   "f": "Riesgo NRBQ (Tema 17), pág. 8",
+   "tq": "Sublimación del CO₂ a 1 atm",
+   "ta": "−78 °C.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     8
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1305,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según el manual NRBQ, ¿cuál es la temperatura crítica del CO₂?",
+   "o": [
+    "31,1 °C",
+    "−78 °C",
+    "374 °C"
+   ],
+   "c": 0,
+   "o4": "−56,4 °C",
+   "que": "Tabla del manual: el <mark>punto crítico del CO₂</mark> está a <mark>31,1 °C</mark> y <mark>73 atm</mark>; el del agua, a 374 °C y 218 atm.",
+   "porque": "Por encima de 31,1 °C el CO₂ no puede estar licuado por mucha presión que tenga: es una temperatura muy baja, que se alcanza en un día de verano o cerca de un incendio.",
+   "ojo": "374 °C es la temperatura crítica del agua; −78 °C, la de sublimación del CO₂ a 1 atm.",
+   "rec": "CO₂: crítico a «treinta y uno», un día de calor.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 8",
+   "tq": "Temperatura crítica del CO₂",
+   "ta": "31,1 °C (73 atm).",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     8
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1306,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según el manual NRBQ, ¿qué característica del diagrama de fases del agua explica que el hielo flote?",
+   "o": [
+    "Su curva sólido-líquido tiene pendiente negativa.",
+    "Su curva líquido-gas tiene pendiente negativa.",
+    "Su punto triple está a 0,06 atm."
+   ],
+   "c": 0,
+   "o4": "Su punto crítico está a 374 °C.",
+   "que": "El manual dice que la diferencia más importante entre el agua y el CO₂ está en la <mark>curva sólido-líquido</mark>: <mark>negativa en el agua</mark> y positiva en el CO₂, y que «esta es la razón de que el hielo flote sobre el agua».",
+   "porque": "Pendiente negativa significa que, al subir la presión, el hielo funde a menos temperatura. Eso pasa porque el hielo ocupa más volumen que el agua líquida: es menos denso y por eso flota.",
+   "ojo": "La curva líquido-gas del agua es positiva: al subir la presión, hierve a más temperatura (olla a presión).",
+   "rec": "Hielo: pendiente «al revés» y flota «al revés» que casi todos los sólidos.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 8",
+   "tq": "¿Qué explica que el hielo flote?",
+   "ta": "Curva sólido-líquido de pendiente negativa.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     8
+    ]
+   }
+  },
+  {
+   "id": 1307,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según el manual NRBQ, ¿cuál es la densidad del oro?",
+   "o": [
+    "19.300 kg/m³",
+    "1.930 kg/m³",
+    "8.700 kg/m³"
+   ],
+   "c": 0,
+   "o4": "13.600 kg/m³",
+   "que": "El manual da como ejemplos de densidad: agua, 1.000 kg/m³, y <mark>oro, 19.300 kg/m³</mark> (19,3 g/cm³).",
+   "porque": "La densidad es la masa que cabe en un volumen: un litro de oro pesa 19,3 kg, casi veinte veces lo que un litro de agua.",
+   "ojo": "1.930 kg/m³ es la misma cifra con un cero menos: comprobar siempre el orden de magnitud.",
+   "rec": "Oro: «casi 20 veces el agua».",
+   "f": "Riesgo NRBQ (Tema 17), pág. 9",
+   "tq": "Densidad del oro",
+   "ta": "19.300 kg/m³.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     9
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1308,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Un cilindro con un émbolo contiene aire a temperatura constante. Si se duplica la presión, según la ley de Boyle-Mariotte el volumen:",
+   "o": [
+    "Se reduce a la mitad.",
+    "Se duplica.",
+    "No cambia."
+   ],
+   "c": 0,
+   "o4": "Se reduce a la cuarta parte.",
+   "que": "<mark>Ley de Boyle-Mariotte</mark>: si la temperatura no varía, el volumen de un gas cambia de forma <mark>inversamente proporcional a la presión</mark> (si la presión aumenta, el volumen disminuye).",
+   "porque": "Inversamente proporcional quiere decir que presión × volumen se mantiene: el doble de presión, la mitad de volumen. Así se mete mucho aire en una botella de ERA.",
+   "ojo": "Duplicar el volumen sería la relación directa, que es la de Charles con la temperatura.",
+   "rec": "Boyle: aprieto el doble, ocupa la mitad.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 9",
+   "tq": "Boyle-Mariotte: doble de presión",
+   "ta": "Mitad de volumen (T constante).",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     9
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1309,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Un globo hinchado se mete en un congelador y encoge. ¿Qué ley de los gases describe este comportamiento?",
+   "o": [
+    "La ley de Charles.",
+    "La ley de Gay-Lussac.",
+    "La ley de Boyle-Mariotte."
+   ],
+   "c": 0,
+   "o4": "La ley de Dalton.",
+   "que": "<mark>Ley de Charles</mark>: el <mark>volumen</mark> de un gas es <mark>directamente proporcional a su temperatura</mark>; si la temperatura disminuye, el volumen disminuye.",
+   "porque": "Al enfriarse, las moléculas del aire se mueven más despacio y empujan menos la goma del globo, que se contrae.",
+   "ojo": "Boyle-Mariotte relaciona presión y volumen a temperatura constante; Gay-Lussac, presión y temperatura con volumen fijo.",
+   "rec": "Charles: Calor = Crece.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 9",
+   "tq": "Globo en el congelador que encoge",
+   "ta": "Ley de Charles (V proporcional a T).",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1310,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Una botella de gas cerrada queda expuesta al calor de un incendio. ¿Qué ley de los gases explica que aumente su presión interior?",
+   "o": [
+    "La de Charles.",
+    "La de Gay-Lussac.",
+    "La de Boyle-Mariotte."
+   ],
+   "c": 1,
+   "o4": "La de Arquímedes.",
+   "que": "<mark>Ley de Gay-Lussac</mark>: cuando la cantidad de gas y el <mark>volumen no varían</mark>, la <mark>presión aumenta al aumentar la temperatura</mark> (son directamente proporcionales).",
+   "porque": "Más temperatura = las moléculas van más rápido y chocan con más frecuencia y fuerza contra las paredes. Como la botella no puede crecer, todo ese empuje se convierte en presión, hasta que actúa la válvula o el recipiente revienta.",
+   "ojo": "Charles es para volumen que cambia con la temperatura (un globo); en una botella rígida el volumen está fijo.",
+   "rec": "Gay-Lussac: botella rígida + calor = presión.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 9",
+   "tq": "Botella cerrada calentada: ¿qué ley?",
+   "ta": "Gay-Lussac (V fijo: P sube con T).",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     9
+    ]
+   },
+   "int": 1,
+   "apl": 1
+  },
+  {
+   "id": 1311,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según el manual NRBQ, la densidad relativa de los gases se calcula respecto a la del aire a 1 atm y a:",
+   "o": [
+    "0 °C",
+    "20 °C",
+    "4 °C"
+   ],
+   "c": 0,
+   "o4": "15 °C",
+   "que": "La densidad de referencia para <mark>líquidos y sólidos</mark> es la del <mark>agua a 1 atm y 4 °C</mark> (1.000 kg/m³). Para <mark>gases</mark>, la del <mark>aire a 1 atm y 0 °C</mark>.",
+   "porque": "Hay que fijar la temperatura porque la densidad de un gas cambia mucho con ella; si no, comparar gases no tendría sentido.",
+   "ojo": "4 °C es la referencia del agua (temperatura a la que es más densa); 20 °C, la del estado natural de la materia.",
+   "rec": "Agua a 4, aire a 0.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 10",
+   "tq": "Referencia de densidad relativa de los gases",
+   "ta": "Aire a 1 atm y 0 °C.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     10
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1312,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Hay una fuga de alcohol en un almacén cerrado y parte del producto se ha evaporado. Según el manual NRBQ, ¿dónde se acumularán sus vapores?",
+   "o": [
+    "Repartidos por igual en todo el volumen.",
+    "En la zona alta, bajo el techo.",
+    "En la zona baja del recinto."
+   ],
+   "c": 2,
+   "o4": "Sobre la superficie del alcohol líquido, sin moverse.",
+   "que": "Tabla del manual: el <mark>alcohol</mark> tiene densidad relativa <mark>0,78 como líquido</mark> (flota en el agua) y <mark>1,60 como gas</mark>, mayor que la del aire (1): evaporado, <mark>se fija en la zona inferior</mark> del recinto.",
+   "porque": "Un vapor con densidad relativa mayor que 1 pesa más que el aire y cae. Por eso las mediciones con el explosímetro deben hacerse también a ras de suelo, en sótanos y huecos.",
+   "ojo": "La trampa es pensar que, como el alcohol líquido flota, sus vapores subirán: líquido y vapor tienen densidades relativas distintas y se comparan con referencias distintas (agua y aire).",
+   "rec": "Líquido 0,78 flota · vapor 1,60 se arrastra.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 10",
+   "tq": "Vapores de alcohol en un recinto",
+   "ta": "Abajo (densidad relativa del gas 1,60).",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     10
+    ]
+   },
+   "int": 1,
+   "apl": 1
+  },
+  {
+   "id": 1313,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según el manual NRBQ, los vapores de gasolina son, respecto al aire:",
+   "o": [
+    "Igual de densos.",
+    "Unas cuatro veces menos densos.",
+    "Unas cuatro veces más densos."
+   ],
+   "c": 2,
+   "o4": "Unas dos veces más densos.",
+   "que": "El manual dice que en un vertido de gasolina el agua se va al fondo (la gasolina flota, densidad relativa 0,8), pero sus <mark>vapores son cuatro veces más densos que el aire</mark> (densidad relativa del gas <mark>4,00</mark>) y se quedan en el suelo sin dispersarse.",
+   "porque": "Al pesar más que el aire, los vapores se extienden por el suelo, entran en alcantarillas y sótanos y pueden encontrar una fuente de ignición lejos del charco.",
+   "ojo": "El gas que sí es mucho menos denso que el aire es el hidrógeno (0,07): sube y se dispersa.",
+   "rec": "Gasolina: vapor «cuatro veces» más pesado, a ras de suelo.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 10",
+   "tq": "Densidad de los vapores de gasolina",
+   "ta": "4 veces la del aire (se quedan en el suelo).",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     10
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1314,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según el manual NRBQ, ¿de qué NO depende la presión de vapor de un líquido?",
+   "o": [
+    "De la naturaleza de la sustancia.",
+    "De la cantidad de líquido que haya.",
+    "De la temperatura."
+   ],
+   "c": 1,
+   "o4": "De que sea un líquido u otro.",
+   "que": "La <mark>presión de vapor</mark> depende <mark>exclusivamente de la naturaleza de la sustancia y de la temperatura</mark>; su valor es <mark>independiente de las cantidades de líquido y vapor</mark>, mientras ambas estén presentes.",
+   "porque": "Es la presión a la que se equilibran las moléculas que escapan de la superficie y las que vuelven. Ese equilibrio lo marcan la sustancia y la temperatura, no el tamaño del depósito: un bidón y una cisterna del mismo producto a la misma temperatura tienen la misma presión de vapor.",
+   "ojo": "Que sea un líquido u otro es justo «la naturaleza de la sustancia».",
+   "rec": "Presión de vapor: «qué es y a cuánto está», no «cuánto hay».",
+   "f": "Riesgo NRBQ (Tema 17), pág. 10",
+   "tq": "¿De qué no depende la presión de vapor?",
+   "ta": "De la cantidad (solo sustancia y temperatura).",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     10
+    ]
+   }
+  },
+  {
+   "id": 1315,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según el manual NRBQ, ¿por qué el agua hierve a 100 °C a nivel del mar?",
+   "o": [
+    "Porque a 100 °C su presión de vapor iguala a la atmosférica.",
+    "Porque a 100 °C se rompen las moléculas de agua.",
+    "Porque a 100 °C su densidad iguala a la del aire."
+   ],
+   "c": 0,
+   "o4": "Porque a 100 °C alcanza su temperatura crítica.",
+   "que": "El manual explica que el agua no hierve a temperatura ambiente, pero sí a 100 °C, porque <mark>la presión de vapor del agua a 100 °C se corresponde con la presión atmosférica</mark>.",
+   "porque": "Mientras la presión de vapor es menor que la del aire que empuja sobre el líquido, solo se evapora la superficie. Cuando la iguala, se pueden formar burbujas de vapor dentro del líquido: eso es hervir. Por eso a más altitud (menos presión) hierve antes.",
+   "ojo": "La temperatura crítica del agua es 374 °C, muy lejos de 100 °C. Y al hervir las moléculas no se rompen: es un cambio físico.",
+   "rec": "Hierve cuando «empuja» igual que la atmósfera.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 10",
+   "tq": "¿Por qué el agua hierve a 100 °C?",
+   "ta": "Su presión de vapor iguala la atmosférica.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     10
+    ]
+   }
+  },
+  {
+   "id": 1316,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Un líquido tiene una presión de vapor mayor que otro a la misma temperatura. Según el manual NRBQ, el primero:",
+   "o": [
+    "Es menos volátil y hierve a mayor temperatura.",
+    "Es más volátil y hierve a menor temperatura.",
+    "Es más volátil y hierve a mayor temperatura."
+   ],
+   "c": 1,
+   "o4": "Es igual de volátil, pero más denso.",
+   "que": "Según el manual, al aumentar la presión de vapor <mark>se incrementa la volatilidad</mark> y <mark>disminuye la temperatura de ebullición</mark>; los líquidos volátiles poseen una presión de vapor superior.",
+   "porque": "Con más presión de vapor, más moléculas escapan del líquido y antes se alcanza la presión atmosférica al calentarlo, así que hierve antes.",
+   "ojo": "Volátil y punto de ebullición alto no van juntos: la opción que los combina es la trampa.",
+   "rec": "Mucha presión de vapor = se escapa fácil = hierve pronto.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 10",
+   "tq": "Más presión de vapor: ¿volatilidad y ebullición?",
+   "ta": "Más volátil, hierve a menor temperatura.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     10
+    ]
+   }
+  },
+  {
+   "id": 1317,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según la tabla del manual NRBQ, ordene de MAYOR a MENOR presión de vapor: gasóleo, alcohol etílico y gasolina.",
+   "o": [
+    "Alcohol etílico, gasolina, gasóleo.",
+    "Gasóleo, alcohol etílico, gasolina.",
+    "Gasolina, alcohol etílico, gasóleo."
+   ],
+   "c": 2,
+   "o4": "Gasolina, gasóleo, alcohol etílico.",
+   "que": "Tabla del manual (presión de vapor en mm Hg): <mark>gasolina 171</mark>, <mark>alcohol etílico 43</mark> y <mark>gasóleo 3</mark>.",
+   "porque": "La presión de vapor mide lo fácil que se evapora: una garrafa de gasolina abierta en verano se vacía mucho antes que una de gasóleo, y cerrada aguanta más presión dentro.",
+   "ojo": "El gasóleo es el menos volátil con diferencia: por eso a temperatura ambiente apenas desprende vapores inflamables.",
+   "rec": "Gasolina 171 · alcohol 43 · gasóleo 3 (de más a menos).",
+   "f": "Riesgo NRBQ (Tema 17), pág. 11",
+   "tq": "Presión de vapor: gasolina, alcohol, gasóleo",
+   "ta": "Gasolina 171 > alcohol 43 > gasóleo 3 mm Hg.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     11
+    ]
+   },
+   "ex": 1,
+   "cifra": 1
+  },
+  {
+   "id": 1318,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según el manual NRBQ, al aumentar la temperatura, la solubilidad de un gas en un líquido:",
+   "o": [
+    "Disminuye.",
+    "Aumenta.",
+    "No varía."
+   ],
+   "c": 0,
+   "o4": "Aumenta solo si sube la presión.",
+   "que": "El manual dice que la solubilidad de los gases se comporta distinto que la de los sólidos: <mark>los sólidos se disuelven más al subir la temperatura</mark> y <mark>la solubilidad de los gases merma al aumentar la temperatura</mark>. Además, es <mark>proporcional a la presión</mark> del gas sobre la disolución.",
+   "porque": "Al calentar, las moléculas del gas disuelto ganan energía y escapan del líquido: por eso un refresco caliente pierde el gas antes que uno frío.",
+   "ojo": "Lo de aumentar con la temperatura vale para los sólidos (azúcar en leche caliente), no para los gases.",
+   "rec": "Gas + calor = se escapa (refresco caliente sin burbujas).",
+   "f": "Riesgo NRBQ (Tema 17), pág. 11",
+   "tq": "Solubilidad de un gas al subir la temperatura",
+   "ta": "Disminuye.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     11
+    ]
+   }
+  },
+  {
+   "id": 1319,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según el manual NRBQ, ¿cuál de estas sustancias se disuelve en agua?",
+   "o": [
+    "La gasolina.",
+    "El aceite.",
+    "El etanol."
+   ],
+   "c": 2,
+   "o4": "El gasóleo.",
+   "que": "Las sustancias se disuelven en medios de <mark>polaridad semejante</mark>. El agua es <mark>polar</mark>: disuelve compuestos polares como el <mark>azúcar o el etanol</mark>, pero <mark>no el aceite ni la gasolina</mark>, que son apolares. Las polares se llaman <mark>hidrosolubles o hidrófilas</mark>; las no polares, <mark>hidrófobas</mark>.",
+   "porque": "Las moléculas polares tienen las cargas separadas y se atraen con las del agua, que también lo es; las apolares no tienen nada con qué «agarrarse» y se quedan aparte, flotando.",
+   "ojo": "Que un líquido flote o se hunda no dice si se disuelve: el etanol se mezcla por completo con el agua.",
+   "rec": "Lo semejante disuelve a lo semejante.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 11",
+   "tq": "¿Etanol o gasolina: cuál se disuelve en agua?",
+   "ta": "El etanol (polar, hidrófilo).",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     11
+    ]
+   }
+  },
+  {
+   "id": 1320,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Se produce un vertido de un líquido muy viscoso en la calzada. Según el manual NRBQ, comparado con uno poco viscoso:",
+   "o": [
+    "Se extiende con dificultad y es más fácil de contener.",
+    "Se extiende más deprisa y es más difícil de contener.",
+    "Se evapora antes y genera más vapores."
+   ],
+   "c": 0,
+   "o4": "Se extiende igual, porque la viscosidad no influye.",
+   "que": "La <mark>viscosidad</mark> es la <mark>resistencia de un gas o líquido a fluir</mark>. Según el manual, si el líquido es <mark>muy viscoso</mark>, se extiende con dificultad y <mark>el vertido se controla más fácilmente</mark>; si es poco viscoso, se propaga con facilidad y es más difícil contenerlo.",
+   "porque": "Al fluir despacio, da más tiempo para hacer diques y aplicar absorbentes antes de que llegue a imbornales o alcantarillas.",
+   "ojo": "La viscosidad varía de forma inversamente proporcional a la temperatura: el mismo producto caliente (al sol, en verano) es más fluido y se extiende más.",
+   "rec": "Viscoso como la miel: se queda donde cae.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 11",
+   "tq": "Vertido muy viscoso: ¿fácil o difícil de contener?",
+   "ta": "Más fácil: se extiende con dificultad.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     11
+    ]
+   },
+   "int": 1,
+   "apl": 1
+  },
+  {
+   "id": 1321,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según el manual NRBQ, ¿por qué el agua desionizada no conduce la electricidad?",
+   "o": [
+    "Porque tiene demasiados iones.",
+    "Porque no tiene sales disueltas.",
+    "Porque es una sustancia apolar."
+   ],
+   "c": 1,
+   "o4": "Porque está a menos de 4 °C.",
+   "que": "La conductividad de los líquidos (disoluciones) <mark>se debe a la presencia de sales</mark>. Por eso el <mark>agua desionizada no es conductora</mark>, el agua potable es algo conductora y el <mark>agua de mar</mark> mucho más.",
+   "porque": "Las sales disueltas se separan en iones con carga, que son los que transportan la corriente. Si se quitan los iones (desionizar), no queda nada que lleve la carga.",
+   "ojo": "El agua es polar, no apolar. Y el agua de los bomberos no es desionizada: conduce, por eso no se echa sobre instalaciones en tensión sin precauciones.",
+   "rec": "Sin sales, sin corriente.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 11",
+   "tq": "¿Por qué no conduce el agua desionizada?",
+   "ta": "No tiene sales (iones) disueltas.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     11
+    ]
+   }
+  },
+  {
+   "id": 1322,
+   "t": "NRBQ",
+   "d": "difícil",
+   "q": "Se trasvasa un líquido inflamable mal conductor de la electricidad en una mañana de invierno muy seca. ¿Qué medida reduce la carga electrostática?",
+   "o": [
+    "Aumentar la presión para que el trasvase sea continuo.",
+    "Bombear más deprisa para acabar antes.",
+    "Bombear más despacio."
+   ],
+   "c": 2,
+   "o4": "Esperar a que baje más la humedad.",
+   "que": "El manual dice que una sustancia <mark>mala conductora acumula carga</mark> en forma de electricidad estática, que la carga depende, entre otros, de la humedad, la presión y la <mark>velocidad de separación</mark> de las superficies (<mark>a mayor presión o velocidad, mayor carga</mark>) y que la <mark>baja humedad invernal aumenta la carga</mark>.",
+   "porque": "Paso a paso: la carga nace del roce y la separación del líquido con la manguera y el recipiente. No podemos cambiar la humedad ni el producto, pero sí la velocidad: más despacio = menos carga = menos riesgo de chispa sobre vapores inflamables.",
+   "ojo": "La tentadora es «más deprisa, para estar menos tiempo expuesto»: genera justo más carga. Lo mismo pasa con subir la presión. Y con más sequedad la carga aumenta, no disminuye.",
+   "rec": "Estática: rápido y seco, chispa seguro.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 11",
+   "tq": "Trasvase de inflamable en invierno seco",
+   "ta": "Bombear despacio (más velocidad = más carga).",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     11
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1323,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según el manual NRBQ, ¿qué caracteriza a una propiedad química frente a una física?",
+   "o": [
+    "Solo se observa al cambiar de estado.",
+    "Se observa cuando la sustancia se transforma en otra.",
+    "Se mide sin que cambie la composición."
+   ],
+   "c": 1,
+   "o4": "Siempre es reversible.",
+   "que": "Una <mark>propiedad física</mark> se mide y observa <mark>sin que cambie la composición</mark> (congelar agua cambia su forma y su densidad, pero no sus átomos). Las <mark>propiedades químicas</mark> se observan cuando una <mark>sustancia se transforma en otra</mark> porque sus átomos forman nuevas moléculas; el cambio es <mark>generalmente irreversible</mark>.",
+   "porque": "En un cambio químico se rompen y forman enlaces: el producto final es otra sustancia con otras propiedades (la madera quemada no vuelve a ser madera).",
+   "ojo": "Los cambios de estado son físicos: el hielo fundido sigue siendo agua.",
+   "rec": "Física: cambia la forma · química: cambia la sustancia.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 12",
+   "tq": "Propiedad química",
+   "ta": "Se ve cuando una sustancia se transforma en otra.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     12
+    ]
+   }
+  },
+  {
+   "id": 1324,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "En la tabla periódica, ¿qué tienen en común los elementos de una misma columna (grupo)?",
+   "o": [
+    "El mismo número másico.",
+    "El mismo número de neutrones.",
+    "La misma valencia y propiedades similares."
+   ],
+   "c": 2,
+   "o4": "El mismo número de capas.",
+   "que": "La tabla periódica tiene <mark>18 columnas</mark>; cada una es un <mark>grupo</mark> y reúne elementos con la <mark>misma valencia</mark> (número de electrones en la última capa) y, por ello, <mark>propiedades similares</mark>. Cada fila es un <mark>período</mark>.",
+   "porque": "Los electrones de la última capa son los que intervienen en las reacciones, así que elementos con el mismo número se comportan parecido (los halógenos, del grupo VII, forman ácidos con el hidrógeno).",
+   "ojo": "Las filas (períodos) son las que comparten el número de capas, no las columnas.",
+   "rec": "Columna = familia (se parecen) · fila = período.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 12",
+   "tq": "Grupo de la tabla periódica",
+   "ta": "Columna: misma valencia, propiedades similares.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     12
+    ]
+   }
+  },
+  {
+   "id": 1325,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según el manual NRBQ, ¿cuál es el pH neutro de la piel?",
+   "o": [
+    "5,5",
+    "7",
+    "8,5"
+   ],
+   "c": 0,
+   "o4": "4",
+   "que": "El pH va de 0 a 14 y el <mark>valor 7</mark> es el neutro. El manual avisa de no confundirlo con el <mark>pH neutro de la piel, que es de 5,5</mark>.",
+   "porque": "La piel es ligeramente ácida porque su capa superficial (sudor y grasa) forma un «manto ácido» que la protege de microbios: por eso hay jabones de «pH neutro» a 5,5 y no a 7.",
+   "ojo": "El 7 es el neutro de la escala química; el 5,5 es el de la piel. Son dos «neutros» distintos y el tribunal puede mezclarlos.",
+   "rec": "Neutro químico 7, neutro de la piel 5,5.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 12",
+   "tq": "pH neutro de la piel",
+   "ta": "5,5.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     12
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1326,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Según el manual NRBQ, ¿qué color toma el papel tornasol en contacto con un ácido?",
+   "o": [
+    "Pasa de rojo a azul.",
+    "Pasa de amarillo a verde.",
+    "Pasa de azul a rojo."
+   ],
+   "c": 2,
+   "o4": "No cambia de color.",
+   "que": "Entre las propiedades de los ácidos, el manual cita que <mark>cambian el papel tornasol del azul al rojo</mark>. El pH se mide introduciendo papel tornasol en la sustancia <mark>durante dos segundos</mark> y comparando su color con los valores de referencia.",
+   "porque": "El tornasol es un tinte que cambia de color según la concentración de iones de hidrógeno: muchos iones H⁺ (ácido) lo vuelven rojo; pocos (base), azul.",
+   "ojo": "De rojo a azul es lo que hacen las bases.",
+   "rec": "Ácido = Rojo (como la señal de peligro).",
+   "f": "Riesgo NRBQ (Tema 17), pág. 12",
+   "tq": "Papel tornasol con un ácido",
+   "ta": "Azul → rojo.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     12
+    ]
+   }
+  },
+  {
+   "id": 1327,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "Un ácido derramado entra en contacto con piezas de un metal activo en un local cerrado. Según las propiedades de los ácidos del manual NRBQ, ¿qué riesgo añadido aparece?",
+   "o": [
+    "Que se desprenda hidrógeno, un gas inflamable.",
+    "Que se neutralice y deje de ser corrosivo.",
+    "Que se forme agua y se diluya el ácido."
+   ],
+   "c": 0,
+   "o4": "Que el metal pase a ser aislante.",
+   "que": "El manual cita entre las propiedades de los ácidos que <mark>reaccionan con metales activos y forman una sal e hidrógeno</mark>; con bases u óxidos metálicos forman sal y agua.",
+   "porque": "Paso a paso: el contacto con el metal no apaga el peligro, lo cambia. Además del ácido corrosivo aparece hidrógeno, un gas muy inflamable y más ligero que el aire, que se acumula en la parte alta del local cerrado.",
+   "ojo": "La tentadora es «se forma agua y se diluye»: eso pasa con las bases o los óxidos metálicos, no con un metal activo. El manual da la reacción (sal + hidrógeno); que el hidrógeno es muy inflamable y sube es conocimiento general de química, no viene en esta página.",
+   "rec": "Ácido + metal = sal + hidrógeno (¡fuego!).",
+   "f": "Riesgo NRBQ (Tema 17), pág. 12",
+   "tq": "Ácido sobre metal activo: ¿qué se desprende?",
+   "ta": "Hidrógeno (inflamable).",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     12
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1328,
+   "t": "NRBQ",
+   "d": "normal",
+   "q": "En el diagrama de fases del dibujo, ¿qué indica el punto B, donde termina la curva entre líquido y gas?",
+   "o": [
+    "El punto de sublimación.",
+    "El punto triple.",
+    "El punto crítico."
+   ],
+   "c": 2,
+   "o4": "El punto de fusión.",
+   "que": "En el diagrama de fases, el <mark>punto triple, A,</mark> es donde se juntan las tres curvas y se equilibran las tres fases; el <mark>punto crítico, B,</mark> es el final de la curva líquido-gas: <mark>la temperatura máxima en la que pueden coexistir líquido y gas</mark>.",
+   "porque": "La curva líquido-gas marca las condiciones en que líquido y vapor conviven. Más allá de B esa frontera desaparece: por encima de la temperatura crítica la sustancia solo puede existir como gas, por mucha presión que se le dé.",
+   "ojo": "El punto donde se cruzan las tres curvas es el triple, A, no el B.",
+   "rec": "A = Arranque de las tres curvas · B = Borde final del líquido.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 8",
+   "tq": "Diagrama de fases: punto final de la curva líquido-gas",
+   "ta": "Punto crítico.",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     8
+    ]
+   },
+   "dib": 1,
+   "img": "<svg viewBox=\"0 0 260 180\" role=\"img\" aria-label=\"Diagrama de fases genérico: eje horizontal temperatura, eje vertical presión; tres zonas sólido, líquido y gas separadas por tres curvas que se juntan en el punto A; la curva entre líquido y gas termina en el punto B\"><g stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"><line x1=\"30\" y1=\"160\" x2=\"250\" y2=\"160\"/><line x1=\"30\" y1=\"160\" x2=\"30\" y2=\"10\"/><path d=\"M40 155 Q 80 140 100 110\"/><path d=\"M100 110 L 115 15\"/><path d=\"M100 110 Q 160 85 210 40\"/></g><circle cx=\"100\" cy=\"110\" r=\"5\" fill=\"#d33\"/><circle cx=\"210\" cy=\"40\" r=\"5\" fill=\"#d33\"/><g font-family=\"sans-serif\" font-size=\"13\" fill=\"currentColor\"><text x=\"48\" y=\"60\">Sólido</text><text x=\"140\" y=\"45\">Líquido</text><text x=\"160\" y=\"130\">Gas</text><text x=\"86\" y=\"128\" font-weight=\"bold\">A</text><text x=\"218\" y=\"38\" font-weight=\"bold\">B</text><text x=\"200\" y=\"175\" font-size=\"11\">Temperatura</text><text x=\"4\" y=\"12\" font-size=\"11\">P</text></g></svg>"
   }
  ],
  "glosario": [
@@ -969,6 +2219,196 @@
    "d": "Tabla o perfil en la base de una barandilla que impide la caída de objetos y que el pie se salga por el borde (mínimo 15 cm).",
    "tema": "Trabajos en altura",
    "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 8",
+   "solo": 1
+  },
+  {
+   "t": "Número atómico (Z)",
+   "a": [
+    "número atómico"
+   ],
+   "d": "Número de protones del núcleo de un átomo; distingue un elemento químico de otro.",
+   "tema": "NRBQ",
+   "f": "Riesgo NRBQ (Tema 17), pág. 4",
+   "solo": 1
+  },
+  {
+   "t": "Número másico (A)",
+   "a": [
+    "número másico"
+   ],
+   "d": "Número total de partículas del núcleo: protones + neutrones.",
+   "tema": "NRBQ",
+   "f": "Riesgo NRBQ (Tema 17), pág. 4",
+   "solo": 1
+  },
+  {
+   "t": "Isótopo",
+   "a": [
+    "isótopos",
+    "isótopo"
+   ],
+   "d": "Átomo con el mismo número de protones (Z) y distinto número de neutrones (distinto número másico) que otro del mismo elemento.",
+   "tema": "NRBQ",
+   "f": "Riesgo NRBQ (Tema 17), pág. 5",
+   "solo": 1
+  },
+  {
+   "t": "Compuesto químico",
+   "a": [
+    "compuesto químico"
+   ],
+   "d": "Sustancia formada por átomos de distintos tipos; se representa con una fórmula (H₂O, CO₂).",
+   "tema": "NRBQ",
+   "f": "Riesgo NRBQ (Tema 17), pág. 5",
+   "solo": 1
+  },
+  {
+   "t": "Cambios progresivos y regresivos",
+   "a": [
+    "progresivos",
+    "regresivos"
+   ],
+   "d": "Progresivos: cambios de estado al aportar energía (fusión, vaporización, sublimación). Regresivos: por enfriamiento.",
+   "tema": "NRBQ",
+   "f": "Riesgo NRBQ (Tema 17), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Licuación",
+   "a": [
+    "licuación",
+    "licuar"
+   ],
+   "d": "Paso de gas a líquido por aumento de presión (la condensación es el mismo paso por enfriamiento).",
+   "tema": "NRBQ",
+   "f": "Riesgo NRBQ (Tema 17), pág. 7",
+   "solo": 1
+  },
+  {
+   "t": "Sublimación",
+   "a": [
+    "sublima",
+    "sublimación"
+   ],
+   "d": "Paso de sólido a gas sin pasar por líquido (hielo seco). La regresiva es de gas a sólido.",
+   "tema": "NRBQ",
+   "f": "Riesgo NRBQ (Tema 17), pág. 7",
+   "solo": 1
+  },
+  {
+   "t": "Nieve carbónica",
+   "a": [
+    "nieve carbónica"
+   ],
+   "d": "CO₂ en forma de hielo que aparece al descargar un extintor de CO₂ sobre un sólido.",
+   "tema": "NRBQ",
+   "f": "Riesgo NRBQ (Tema 17), pág. 7",
+   "solo": 1
+  },
+  {
+   "t": "Punto triple",
+   "a": [
+    "punto triple"
+   ],
+   "d": "Presión y temperatura en las que coexisten en equilibrio las tres fases (agua: 0,01 °C y 0,06 atm).",
+   "tema": "NRBQ",
+   "f": "Riesgo NRBQ (Tema 17), pág. 8",
+   "solo": 1
+  },
+  {
+   "t": "Punto crítico",
+   "a": [
+    "punto crítico",
+    "temperatura crítica"
+   ],
+   "d": "Temperatura máxima en que coexisten líquido y gas; por encima, un gas no se licúa por mucha presión que se aplique (CO₂: 31,1 °C).",
+   "tema": "NRBQ",
+   "f": "Riesgo NRBQ (Tema 17), pág. 8",
+   "solo": 1
+  },
+  {
+   "t": "Ley de Boyle-Mariotte",
+   "a": [
+    "Boyle-Mariotte",
+    "Boyle"
+   ],
+   "d": "A temperatura constante, el volumen de un gas es inversamente proporcional a la presión.",
+   "tema": "NRBQ",
+   "f": "Riesgo NRBQ (Tema 17), pág. 9",
+   "solo": 1
+  },
+  {
+   "t": "Ley de Charles",
+   "a": [
+    "ley de Charles",
+    "Charles"
+   ],
+   "d": "El volumen de un gas es directamente proporcional a su temperatura.",
+   "tema": "NRBQ",
+   "f": "Riesgo NRBQ (Tema 17), pág. 9",
+   "solo": 1
+  },
+  {
+   "t": "Ley de Gay-Lussac",
+   "a": [
+    "Gay-Lussac"
+   ],
+   "d": "Con volumen y cantidad de gas fijos, la presión aumenta al aumentar la temperatura.",
+   "tema": "NRBQ",
+   "f": "Riesgo NRBQ (Tema 17), pág. 9",
+   "solo": 1
+  },
+  {
+   "t": "Presión de vapor",
+   "a": [
+    "presión de vapor"
+   ],
+   "d": "Presión a la que se equilibran líquido y vapor; depende solo de la sustancia y de la temperatura. Cuanto mayor, más volátil.",
+   "tema": "NRBQ",
+   "f": "Riesgo NRBQ (Tema 17), pág. 10",
+   "solo": 1
+  },
+  {
+   "t": "Hidrófilo / hidrófobo",
+   "a": [
+    "hidrófilas",
+    "hidrosolubles",
+    "hidrófobas"
+   ],
+   "d": "Hidrófilas: sustancias polares que se disuelven en agua (etanol). Hidrófobas: apolares, no se disuelven (aceite, gasolina).",
+   "tema": "NRBQ",
+   "f": "Riesgo NRBQ (Tema 17), pág. 11",
+   "solo": 1
+  },
+  {
+   "t": "Viscosidad",
+   "a": [
+    "viscosidad",
+    "viscoso"
+   ],
+   "d": "Resistencia de un gas o líquido a fluir; disminuye al subir la temperatura. Un vertido viscoso se contiene mejor.",
+   "tema": "NRBQ",
+   "f": "Riesgo NRBQ (Tema 17), pág. 11",
+   "solo": 1
+  },
+  {
+   "t": "Papel tornasol",
+   "a": [
+    "tornasol"
+   ],
+   "d": "Papel indicador del pH: se introduce dos segundos en la sustancia; los ácidos lo vuelven de azul a rojo.",
+   "tema": "NRBQ",
+   "f": "Riesgo NRBQ (Tema 17), pág. 12",
+   "solo": 1
+  },
+  {
+   "t": "Grupo y período",
+   "a": [
+    "tabla periódica"
+   ],
+   "d": "En la tabla periódica, grupo = columna (misma valencia, propiedades similares); período = fila.",
+   "tema": "NRBQ",
+   "f": "Riesgo NRBQ (Tema 17), pág. 12",
    "solo": 1
   }
  ]
