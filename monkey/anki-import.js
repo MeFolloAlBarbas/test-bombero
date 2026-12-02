@@ -1,7 +1,7 @@
-import {readZip,sha256} from './zip-reader.js?v=1796232961';
-import {SQLiteReader} from './sqlite-reader.js?v=1796232961';
-import {putMedia,deleteMedia,getMedia,getAll,getOne,putOne} from './storage.js?v=1796232961';
-import {localDayKey} from './core.js?v=1796232961';
+import {readZip,sha256} from './zip-reader.js?v=1796233423';
+import {SQLiteReader} from './sqlite-reader.js?v=1796233423';
+import {putMedia,deleteMedia,getMedia,getAll,getOne,putOne} from './storage.js?v=1796233423';
+import {localDayKey} from './core.js?v=1796233423';
 
 const MAX_TOTAL=2*1024**3,MAX_FILE=512*1024**2,MAX_MEDIA=100000;
 const FIELD_SEP='\x1f';
@@ -111,7 +111,7 @@ async function decompressZstd(bytes,{maxOutput=MAX_FILE}={}){
   }
   // Current Chrome/Chrome Android do not consistently expose Zstandard in
   // DecompressionStream. Prefer the locally bundled decoder in the import worker.
-  const {decodeZstd}=await import('./zstd-decoder.js?v=1796232961');
+  const {decodeZstd}=await import('./zstd-decoder.js?v=1796233423');
   return decodeZstd(bytes,{maxOutput});
 }
 export async function analyzeAnkiFile(file,{onProgress=()=>{},signal,timezone='Europe/Madrid'}={}){
@@ -187,7 +187,9 @@ export async function stageAndActivateImport(db,analysis,{mode='merge',onProgres
     const incomingIds=new Set(importCards.map(c=>c.id)),keepTx=db.transaction('generationCards','readwrite');let orphanCount=0,keptIds=new Set();
     for(const old of oldById.values())if(old.collectionId===analysis.sourceKey&&!incomingIds.has(old.id)&&!old.deletedAt){const kept={...old,generation,key:`${generation}:${old.id}`};delete kept.orphan;delete kept.orphanedAt;keepTx.objectStore('generationCards').put(kept);keptIds.add(old.id);orphanCount++;}await txComplete(keepTx);
     if(keptIds.size){const incoming={generationDecks:new Set(importDecks.map(x=>x.id)),generationNotes:new Set(importNotes.map(x=>x.id)),generationTemplates:new Set(analysis.templates.map(x=>x.id)),generationReviews:new Set((analysis.reviews||[]).map(x=>x.id))};
-      for(const st of Object.keys(incoming)){const rows=(await getAll(db,st)).filter(r=>activeGens.has(r.generation)&&r.generation!==generation&&(r.collectionId===analysis.sourceKey)&&!incoming[st].has(r.id)&&(st!=='generationReviews'||keptIds.has(r.cardId)));
+      const keptDecks=new Set([...oldById.values()].filter(c=>keptIds.has(c.id)).map(c=>c.deckId)),priorDeckRows=(await getAll(db,'generationDecks')).filter(r=>activeGens.has(r.generation)&&r.collectionId===analysis.sourceKey);
+      for(let grew=true;grew;){grew=false;for(const r of priorDeckRows)if(keptDecks.has(r.id)&&r.parentId&&!keptDecks.has(r.parentId)){keptDecks.add(r.parentId);grew=true;}}   // solo los mazos que aún tienen tarjetas (y sus padres)
+      for(const st of Object.keys(incoming)){const rows=(await getAll(db,st)).filter(r=>activeGens.has(r.generation)&&r.generation!==generation&&(r.collectionId===analysis.sourceKey)&&!incoming[st].has(r.id)&&(st!=='generationReviews'||keptIds.has(r.cardId))&&(st!=='generationDecks'||keptDecks.has(r.id)));
         if(!rows.length)continue;const tx=db.transaction(st,'readwrite');for(const r of rows)tx.objectStore(st).put({...r,generation,key:`${generation}:${r.id}`});await txComplete(tx);}}
     record.counts.added=importCards.filter(c=>!oldById.has(c.id)).length;record.counts.kept=keptIds.size;
     // Distinguish source counts from staged counts: reimports may retain old cards
