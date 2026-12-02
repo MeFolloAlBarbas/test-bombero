@@ -3366,6 +3366,1169 @@
     ]
    },
    "int": 1
+  },
+  {
+   "id": 1374,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 1.3 del TREBEP, ¿cuál de estos NO es uno de los fundamentos de actuación que refleja el Estatuto?",
+   "o": [
+    "La transparencia.",
+    "La antigüedad como criterio preferente de promoción.",
+    "La jerarquía en la atribución de funciones."
+   ],
+   "c": 1,
+   "o4": "La cooperación entre las Administraciones Públicas.",
+   "que": "El art. 1.3 recoge 12 fundamentos: servicio a los ciudadanos, <mark>igualdad, mérito y capacidad</mark>, sometimiento a la ley, igualdad entre mujeres y hombres, objetividad e imparcialidad, eficacia, desarrollo profesional, <mark>transparencia</mark>, evaluación y responsabilidad, <mark>jerarquía</mark>, negociación colectiva y cooperación entre Administraciones.",
+   "porque": "El acceso y la promoción se basan en el mérito y la capacidad, no en el tiempo que se lleve: dar preferencia automática a la antigüedad chocaría con ese principio.",
+   "ojo": "La antigüedad sí cuenta para otras cosas (trienios, requisito de 2 años para la promoción interna), pero no es un fundamento de actuación del Estatuto.",
+   "rec": "Promoción = <mark>mérito y capacidad</mark>, no «años en la casa».",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 2",
+   "tq": "¿Es la antigüedad un fundamento del EBEP (art. 1.3)?",
+   "ta": "No; sí lo son mérito, capacidad, transparencia, jerarquía…",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     2
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1375,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 1.3 del TREBEP, la objetividad, profesionalidad e imparcialidad en el servicio quedan garantizadas con:",
+   "o": [
+    "La evaluación periódica del desempeño.",
+    "La negociación colectiva de sus condiciones.",
+    "La inamovilidad del funcionario de carrera."
+   ],
+   "c": 2,
+   "o4": "La libre designación de los puestos directivos.",
+   "que": "El fundamento e) dice: objetividad, profesionalidad e imparcialidad garantizadas con la <mark>inamovilidad</mark> en la condición de funcionario de carrera.",
+   "porque": "Si un funcionario pudiera ser apartado cada vez que cambia el gobierno, tendería a obedecer a quien manda y no a la ley. Saber que no pueden quitarle su condición por decisiones políticas le permite actuar con imparcialidad.",
+   "ojo": "La inamovilidad protege la <mark>condición de funcionario</mark>, no un puesto concreto: se puede cambiar de destino.",
+   "rec": "<mark>Inamovible → imparcial</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 2",
+   "tq": "¿Qué garantiza la imparcialidad del funcionario (art. 1.3)?",
+   "ta": "La inamovilidad en la condición de funcionario de carrera.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     2
+    ]
+   }
+  },
+  {
+   "id": 1376,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "¿A cuál de estos colectivos se aplica el TREBEP sin necesidad de que lo diga su legislación específica?",
+   "o": [
+    "Al personal funcionario de las Universidades Públicas.",
+    "Al personal funcionario de las Cortes Generales.",
+    "Al personal del Centro Nacional de Inteligencia."
+   ],
+   "c": 0,
+   "o4": "A los jueces y magistrados.",
+   "que": "El art. 2.1 incluye en el ámbito del Estatuto a la AGE, las comunidades autónomas, Ceuta y Melilla, las entidades locales, los organismos públicos y las <mark>Universidades Públicas</mark>.",
+   "porque": "Las universidades públicas son Administraciones al servicio de los intereses generales y su personal funcionario entra de lleno. En cambio, las Cortes, el CNI o la Justicia tienen funciones tan especiales que el art. 4 deja que su propia ley decida si se les aplica el Estatuto.",
+   "ojo": "Cortes Generales, CNI, Justicia, Fuerzas Armadas, FCS, Banco de España y personal retribuido por arancel: el Estatuto solo se les aplica <mark>si su legislación específica lo dispone</mark>.",
+   "rec": "Universidad pública = Administración: <mark>dentro</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 2",
+   "tq": "¿Se aplica el EBEP a las Universidades Públicas?",
+   "ta": "Sí, directamente (art. 2.1.e).",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "id": 1377,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Para el personal de las Administraciones Públicas no incluido en su ámbito de aplicación, el TREBEP tiene carácter:",
+   "o": [
+    "Obligatorio.",
+    "Supletorio.",
+    "Meramente orientativo."
+   ],
+   "c": 1,
+   "o4": "Excluyente.",
+   "que": "Según el art. 2.5, el Estatuto tiene <mark>carácter supletorio</mark> para todo el personal de las Administraciones Públicas no incluido en su ámbito.",
+   "porque": "Supletorio significa que rellena huecos: si la norma propia de ese personal no regula algo, se aplica el Estatuto. Así nunca queda una situación sin regla.",
+   "ojo": "No es lo mismo que el art. 4: allí el Estatuto se aplica directamente solo si la ley específica lo dice; aquí cubre lo que esa ley no regule.",
+   "rec": "Supletorio = <mark>«suple» lo que falta</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 2",
+   "tq": "Carácter del EBEP para el personal fuera de su ámbito",
+   "ta": "Supletorio.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     2
+    ]
+   }
+  },
+  {
+   "id": 1378,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 2.4 del TREBEP, cuando el Estatuto menciona al personal funcionario de carrera, ¿qué otro personal se entiende comprendido?",
+   "o": [
+    "El personal laboral fijo.",
+    "El personal estatutario de los Servicios de Salud.",
+    "El personal funcionario interino."
+   ],
+   "c": 1,
+   "o4": "El personal eventual.",
+   "que": "Cada vez que el Estatuto habla del funcionario de carrera se entiende comprendido el <mark>personal estatutario de los Servicios de Salud</mark> (médicos, enfermeros… de la sanidad pública).",
+   "porque": "El personal estatutario tiene una relación de servicio muy parecida a la del funcionario de carrera (permanente y regulada por el Derecho Administrativo), así que se le aplican las mismas reglas sin repetirlas.",
+   "ojo": "Al interino y al eventual se les aplica el régimen del funcionario de carrera solo «en lo que sea adecuado» a su condición; no se entienden comprendidos sin más.",
+   "rec": "Estatutario de Salud ≈ <mark>funcionario de carrera</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 2",
+   "tq": "¿Quién se entiende comprendido al decir «funcionario de carrera»?",
+   "ta": "El personal estatutario de los Servicios de Salud.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     2
+    ]
+   }
+  },
+  {
+   "id": 1379,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 3.2 del TREBEP, los Cuerpos de Policía Local se rigen por el Estatuto y por la legislación autonómica, excepto en lo establecido para ellos en:",
+   "o": [
+    "La Ley de Bases de Régimen Local.",
+    "La Ley Orgánica de Fuerzas y Cuerpos de Seguridad.",
+    "La Ley del Sistema Nacional de Protección Civil."
+   ],
+   "c": 1,
+   "o4": "El Reglamento de cada Cuerpo municipal.",
+   "que": "Los Cuerpos de Policía Local se rigen por el Estatuto y la legislación de las comunidades autónomas, <mark>excepto en lo establecido para ellos en la LO 2/1986, de Fuerzas y Cuerpos de Seguridad</mark>.",
+   "porque": "La Policía Local es a la vez personal de un ayuntamiento y Fuerza de Seguridad: lo que la LO 2/1986 regula para ellos (por ejemplo, su régimen de seguridad) prevalece sobre las reglas generales del empleado público.",
+   "ojo": "No confundir con el art. 4.e: el resto de FCS (Policía Nacional, Guardia Civil) tienen legislación propia y el Estatuto solo se les aplica si esta lo dice.",
+   "rec": "Policía Local: <mark>EBEP + CCAA, salvo la LO de FCS</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 3",
+   "tq": "Policía Local: excepción a EBEP + legislación autonómica",
+   "ta": "Lo establecido en la LO 2/1986 de FCS.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     3
+    ]
+   }
+  },
+  {
+   "id": 1380,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Un bombero funcionario del Ayuntamiento de Madrid, según el art. 3.1 del TREBEP, se rige por:",
+   "o": [
+    "Solo por los acuerdos del propio Ayuntamiento, en virtud de la autonomía local.",
+    "La legislación estatal aplicable, incluido el Estatuto, y la autonómica, respetando la autonomía local.",
+    "Solo por su legislación específica, como el personal de las Fuerzas y Cuerpos de Seguridad."
+   ],
+   "c": 1,
+   "o4": "Solo por el Estatuto, sin intervención de la comunidad autónoma.",
+   "que": "El art. 3.1 dice que el personal funcionario de las entidades locales se rige por la <mark>legislación estatal</mark> que resulte de aplicación (de la que forma parte el Estatuto) y por la <mark>legislación de las comunidades autónomas</mark>, con respeto a la <mark>autonomía local</mark>.",
+   "porque": "Un bombero municipal es funcionario de una entidad local: le llegan las bases comunes del Estado, el desarrollo de su comunidad autónoma, y el Ayuntamiento decide lo que le deja su autonomía (su reglamento, su organización).",
+   "ojo": "Los bomberos no están en la lista del art. 4 (personal con legislación específica propia, como las FCS): el Estatuto se les aplica directamente.",
+   "rec": "Local = <mark>Estado + CCAA + autonomía local</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 2",
+   "tq": "Normas que rigen al funcionario local (art. 3.1)",
+   "ta": "Legislación estatal (con el EBEP) y autonómica, respetando la autonomía local.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     2
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1381,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 4 del TREBEP, ¿a cuál de estos colectivos solo se le aplica directamente el Estatuto cuando así lo disponga su legislación específica?",
+   "o": [
+    "Al personal funcionario de las diputaciones provinciales.",
+    "Al personal de los organismos autónomos estatales.",
+    "Al personal retribuido por arancel."
+   ],
+   "c": 2,
+   "o4": "Al personal laboral de las comunidades autónomas.",
+   "que": "El art. 4 enumera el personal con legislación específica propia: Cortes Generales y asambleas autonómicas, otros órganos constitucionales, Justicia, Fuerzas Armadas, FCS, <mark>personal retribuido por arancel</mark>, CNI, y Banco de España y Fondo de Garantía de Depósitos.",
+   "porque": "El personal retribuido por arancel (notarios y registradores, por ejemplo) no cobra un sueldo de la Administración sino según tarifas que pagan los particulares: su régimen es tan distinto que lo regula su propia ley.",
+   "ojo": "Diputaciones (entidades locales) y organismos públicos sí están dentro del ámbito del art. 2.",
+   "rec": "Arancel: <mark>cobra del particular, ley propia</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 3",
+   "tq": "¿Personal retribuido por arancel en el EBEP?",
+   "ta": "Solo si su legislación específica lo dispone (art. 4).",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     3
+    ]
+   }
+  },
+  {
+   "id": 1382,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 8 del TREBEP, son empleados públicos quienes:",
+   "o": [
+    "Desempeñan funciones retribuidas en las Administraciones Públicas al servicio de los intereses generales.",
+    "Han superado un proceso selectivo de oposición o concurso-oposición.",
+    "Están vinculados a la Administración por una relación estatutaria permanente."
+   ],
+   "c": 0,
+   "o4": "Prestan cualquier servicio, retribuido o no, a una Administración Pública.",
+   "que": "Empleado público es quien <mark>desempeña funciones retribuidas</mark> en las Administraciones Públicas <mark>al servicio de los intereses generales</mark>.",
+   "porque": "Es una definición amplia a propósito: incluye a funcionarios y a laborales, fijos y temporales, y también al eventual, que no pasa ninguna oposición. Lo común a todos es cobrar de la Administración y trabajar para el interés general.",
+   "ojo": "La relación estatutaria permanente define solo al <mark>funcionario de carrera</mark> (art. 9), que es una clase de empleado público.",
+   "rec": "Empleado público = <mark>retribuido + intereses generales</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 3",
+   "tq": "Definición de empleado público",
+   "ta": "Quien desempeña funciones retribuidas en las AAPP al servicio de los intereses generales.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     3
+    ]
+   }
+  },
+  {
+   "id": 1383,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 8.2 del TREBEP, ¿cuál de estas NO es una de las clases en que se clasifican los empleados públicos?",
+   "o": [
+    "Personal eventual.",
+    "Personal directivo profesional.",
+    "Funcionarios interinos."
+   ],
+   "c": 1,
+   "o4": "Personal laboral temporal.",
+   "que": "El art. 8.2 recoge <mark>cuatro clases</mark>: funcionarios de carrera, funcionarios interinos, personal laboral (fijo, indefinido o temporal) y <mark>personal eventual</mark>.",
+   "porque": "El personal directivo no es una clase más porque se define por la función que hace (dirigir), no por su vínculo: un directivo puede ser funcionario o laboral, y por eso se regula aparte (art. 13).",
+   "ojo": "Que el directivo esté en el mismo título del Estatuto no lo convierte en una de las cuatro clases.",
+   "rec": "4 clases: <mark>carrera, interino, laboral, eventual</mark> («CILE»).",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 3",
+   "tq": "Clases de empleados públicos (art. 8.2)",
+   "ta": "Carrera, interinos, laborales y eventuales.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     3,
+     4
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1384,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 9 del TREBEP, la relación que vincula al funcionario de carrera con la Administración es:",
+   "o": [
+    "Una relación laboral regulada por el Estatuto de los Trabajadores.",
+    "Una relación de confianza de nombramiento libre.",
+    "Una relación estatutaria regulada por el Derecho Administrativo."
+   ],
+   "c": 2,
+   "o4": "Un contrato administrativo de servicios.",
+   "que": "Funcionario de carrera es quien, por <mark>nombramiento legal</mark>, está vinculado a una Administración por una <mark>relación estatutaria regulada por el Derecho Administrativo</mark>, para servicios profesionales retribuidos de <mark>carácter permanente</mark>.",
+   "porque": "Estatutaria quiere decir que sus derechos y deberes los fija la ley (el estatuto), no un contrato negociado: la Administración no puede cambiarlos por acuerdo individual, lo que protege su independencia.",
+   "ojo": "El personal laboral, en cambio, tiene un <mark>contrato de trabajo</mark> regido por la legislación laboral (art. 11).",
+   "rec": "Carrera = <mark>nombramiento + estatuto</mark>; laboral = <mark>contrato</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 4",
+   "tq": "Relación del funcionario de carrera",
+   "ta": "Estatutaria, regulada por el Derecho Administrativo.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1385,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Un ayuntamiento quiere cubrir un puesto de inspector con capacidad para levantar actas y proponer sanciones. Según el art. 9.2 del TREBEP, ¿quién puede desempeñarlo?",
+   "o": [
+    "Exclusivamente personal funcionario.",
+    "Personal laboral fijo, si así lo dice el convenio.",
+    "Personal eventual de confianza del alcalde."
+   ],
+   "c": 0,
+   "o4": "Cualquier empleado público, sea funcionario o laboral.",
+   "que": "Las funciones que implican participar, directa o indirectamente, en el <mark>ejercicio de potestades públicas</mark> o en la salvaguardia de los intereses generales corresponden <mark>exclusivamente a los funcionarios públicos</mark>.",
+   "porque": "Inspeccionar y sancionar es ejercer autoridad sobre los ciudadanos. Se reserva a funcionarios porque su relación estatutaria y su inamovilidad les dan la independencia para hacerlo con imparcialidad.",
+   "ojo": "El art. 11.2 obliga a respetar esta reserva al decidir qué puestos puede ocupar el personal laboral.",
+   "rec": "Potestad pública = <mark>solo funcionarios</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 4",
+   "tq": "¿Quién ejerce potestades públicas?",
+   "ta": "Exclusivamente los funcionarios.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     4
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1386,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Un funcionario interino nombrado para ejecutar un programa de carácter temporal, según el art. 10 del TREBEP, puede estar como máximo:",
+   "o": [
+    "Tres años, ampliables hasta doce meses más.",
+    "Nueve meses dentro de un periodo de dieciocho.",
+    "Dos años, ampliables hasta seis meses más."
+   ],
+   "c": 0,
+   "o4": "El tiempo estrictamente necesario, sin límite.",
+   "que": "Para <mark>programas de carácter temporal</mark>, la duración no puede superar <mark>tres años</mark>, <mark>ampliable hasta doce meses más</mark> por las leyes de Función Pública.",
+   "porque": "El interino cubre una necesidad pasajera; poner tope evita que un programa «temporal» se alargue indefinidamente y encubra un puesto estable que debería cubrir un funcionario de carrera.",
+   "ojo": "Los 9 meses en 18 son de la acumulación de tareas; la sustitución no tiene plazo fijo (el tiempo estrictamente necesario).",
+   "rec": "Programa: <mark>3 años + 1</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 4",
+   "tq": "Interino por programa temporal: duración máxima",
+   "ta": "3 años, ampliables 12 meses.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     4
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1387,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "¿Cuánto puede durar el nombramiento de un funcionario interino para la sustitución transitoria del titular, según el art. 10 del TREBEP?",
+   "o": [
+    "Tres años como máximo.",
+    "El tiempo estrictamente necesario.",
+    "Doce meses como máximo."
+   ],
+   "c": 1,
+   "o4": "Nueve meses dentro de un periodo de dieciocho.",
+   "que": "En la <mark>sustitución transitoria de los titulares</mark>, el interino está <mark>durante el tiempo estrictamente necesario</mark>.",
+   "porque": "No se puede saber de antemano cuánto durará la ausencia del titular (una baja, un permiso, una excedencia con reserva): el interino está mientras el titular no vuelve, ni más ni menos.",
+   "ojo": "Es el único de los cuatro supuestos del art. 10.1 sin plazo en meses o años.",
+   "rec": "Sustituto: <mark>mientras falte el titular</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 4",
+   "tq": "Interino por sustitución: duración",
+   "ta": "El tiempo estrictamente necesario.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1388,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 10.2 del TREBEP, la selección del personal funcionario interino se rige por los principios de igualdad, mérito, capacidad, publicidad y:",
+   "o": [
+    "Antigüedad.",
+    "Libre designación.",
+    "Celeridad."
+   ],
+   "c": 2,
+   "o4": "Proximidad.",
+   "que": "Los procedimientos de selección de interinos son <mark>públicos</mark> y se rigen por <mark>igualdad, mérito, capacidad, publicidad y celeridad</mark>, con la finalidad de la <mark>cobertura inmediata</mark> del puesto.",
+   "porque": "El interino se nombra por necesidad y urgencia: un proceso tan largo como una oposición haría que llegara tarde. La celeridad permite cubrir el puesto ya, sin renunciar al mérito y la capacidad.",
+   "ojo": "Ese nombramiento <mark>nunca</mark> da la condición de funcionario de carrera.",
+   "rec": "Interino = urgente = <mark>celeridad</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 4",
+   "tq": "Principio propio de la selección de interinos",
+   "ta": "Celeridad (además de igualdad, mérito, capacidad y publicidad).",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1389,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Cuando la Administración da por finalizada la relación de interinidad por cobertura reglada del puesto por un funcionario de carrera, el interino tiene derecho a:",
+   "o": [
+    "Una indemnización de 20 días por año trabajado.",
+    "Ninguna compensación.",
+    "Pasar automáticamente a la bolsa de laborales fijos."
+   ],
+   "c": 1,
+   "o4": "Una indemnización de un mes de retribuciones básicas.",
+   "que": "El art. 10.3 dice que la Administración formaliza de oficio el fin de la interinidad (cobertura reglada, supresión o amortización del puesto, fin del plazo o fin de la causa) <mark>sin derecho a compensación alguna</mark>.",
+   "porque": "El interino sabe desde el principio que su nombramiento es temporal y que termina cuando desaparece la causa que lo justificó: el cese no es un despido, es el final previsto de su nombramiento.",
+   "ojo": "Las cifras de indemnización son propias del despido en la legislación laboral, no del Estatuto.",
+   "rec": "Fin de interinidad = <mark>sin compensación</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 4",
+   "tq": "Compensación al cesar un interino",
+   "ta": "Ninguna.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1390,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Un interino ocupa una plaza vacante desde hace tres años. Se convocó el proceso selectivo para cubrirla, pero ha quedado desierto. Según el art. 10.4 del TREBEP:",
+   "o": [
+    "El interino adquiere la condición de funcionario de carrera.",
+    "La plaza solo podrá cubrirse ya con personal laboral fijo.",
+    "Se podrá efectuar otro nombramiento de personal funcionario interino."
+   ],
+   "c": 2,
+   "o4": "La plaza queda amortizada automáticamente.",
+   "que": "A los <mark>tres años</mark> del nombramiento termina la interinidad y la vacante solo puede ocuparla un funcionario de carrera, <mark>salvo que el proceso selectivo quede desierto</mark>: entonces <mark>se puede nombrar otro interino</mark>.",
+   "porque": "La regla de los tres años busca acabar con la interinidad eterna. Pero si nadie aprueba, la plaza seguiría haciendo falta: la ley permite volver a cubrirla con un interino para no dejar el servicio sin atender.",
+   "ojo": "Por mucho tiempo que lleve, el interino nunca pasa a ser funcionario de carrera por su nombramiento: hay que superar el proceso selectivo.",
+   "rec": "Desierto → <mark>nuevo interino</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 4",
+   "tq": "Vacante a los 3 años con proceso desierto",
+   "ta": "Puede nombrarse otro interino.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     4
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1391,
+   "t": "EBEP",
+   "d": "difícil",
+   "q": "Un interino en plaza vacante cumple hoy tres años. La convocatoria para cubrir su plaza se publicó hace cuatro meses y todavía está en curso, dentro de sus plazos. Según el art. 10.4 del TREBEP:",
+   "o": [
+    "Debe cesar hoy, porque el plazo de tres años no admite excepciones.",
+    "Puede permanecer en la plaza hasta la resolución de la convocatoria.",
+    "Pasa a ser funcionario de carrera si supera el proceso en curso con su antigüedad."
+   ],
+   "c": 1,
+   "o4": "Cesa hoy y se le indemniza por el retraso en la convocatoria.",
+   "que": "Excepcionalmente, el interino puede <mark>permanecer en la plaza</mark> si la convocatoria se <mark>publicó dentro de los tres años</mark> desde su nombramiento; en ese caso puede quedarse <mark>hasta la resolución</mark> de la convocatoria, y su cese no da lugar a compensación.",
+   "porque": "Paso a paso: la regla general es el cese a los tres años, pero lo que la ley exige es que la Administración haya movido ficha a tiempo. Aquí se convocó antes de cumplir los tres años, así que sería absurdo dejar la plaza vacía unos meses hasta que llegue el aprobado.",
+   "ojo": "La opción «estricta» del cese inmediato suena más legal, pero olvida la excepción. Y la antigüedad no convierte a nadie en funcionario de carrera.",
+   "rec": "Convocada <mark>antes de los 3 años</mark> → se queda <mark>hasta que se resuelva</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 4",
+   "tq": "Interino a los 3 años con convocatoria ya publicada",
+   "ta": "Puede seguir hasta que se resuelva.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     4,
+     5
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1392,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 10.5 del TREBEP, al personal funcionario interino se le aplica:",
+   "o": [
+    "El régimen del funcionario de carrera en lo adecuado, salvo los derechos propios de la carrera.",
+    "Exclusivamente la legislación laboral y el convenio colectivo aplicable.",
+    "El régimen del funcionario de carrera, íntegro y sin ninguna excepción."
+   ],
+   "c": 0,
+   "o4": "El régimen del personal eventual.",
+   "que": "Al interino se le aplica el <mark>régimen general del funcionario de carrera</mark> en cuanto sea adecuado a su <mark>condición temporal</mark> y al carácter extraordinario y urgente de su nombramiento, <mark>salvo los derechos inherentes a la condición de funcionario de carrera</mark>.",
+   "porque": "Hace el mismo trabajo que un funcionario de carrera, así que comparte casi todas sus reglas; pero no puede tener lo que solo tiene sentido en una relación permanente, como la inamovilidad.",
+   "ojo": "Es la misma fórmula que se usa para el personal eventual («en lo que sea adecuado a la naturaleza de su condición»).",
+   "rec": "Interino = carrera <mark>en lo adecuado</mark>, menos lo «de carrera».",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 5",
+   "tq": "Régimen aplicable al interino",
+   "ta": "El del funcionario de carrera en lo adecuado, salvo los derechos propios de la carrera.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1393,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 11 del TREBEP, el contrato de trabajo del personal laboral al servicio de las Administraciones Públicas debe formalizarse:",
+   "o": [
+    "Siempre por escrito.",
+    "Por escrito o de palabra, a elección.",
+    "En documento ante notario."
+   ],
+   "c": 0,
+   "o4": "Mediante resolución publicada en el boletín oficial.",
+   "que": "Personal laboral es el que, en virtud de <mark>contrato de trabajo formalizado por escrito</mark>, en cualquier modalidad de la legislación laboral, presta servicios retribuidos para las Administraciones. Según la duración, puede ser <mark>fijo, por tiempo indefinido o temporal</mark>.",
+   "porque": "La Administración maneja dinero público y debe poder demostrar con qué condiciones contrata: el escrito deja constancia y permite controlar que no hay contrataciones irregulares.",
+   "ojo": "El funcionario no firma contrato: accede por <mark>nombramiento</mark>.",
+   "rec": "Laboral: <mark>contrato por escrito</mark>; funcionario: <mark>nombramiento</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 5",
+   "tq": "Forma del contrato del personal laboral",
+   "ta": "Por escrito.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1394,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 12 del TREBEP, el personal eventual solo realiza funciones:",
+   "o": [
+    "Expresamente calificadas como de confianza o asesoramiento especial.",
+    "Directivas profesionales definidas en cada Administración.",
+    "De apoyo temporal por acumulación de tareas."
+   ],
+   "c": 0,
+   "o4": "Propias de funcionarios de carrera mientras no haya titular.",
+   "que": "Personal eventual es el que, por <mark>nombramiento</mark> y con <mark>carácter no permanente</mark>, solo realiza funciones <mark>de confianza o asesoramiento especial</mark>, pagado con créditos presupuestarios para ese fin.",
+   "porque": "Los cargos de gobierno necesitan colaboradores de su total confianza (jefes de gabinete, asesores). Para eso existe el eventual; por eso no puede hacer otras funciones, que corresponden a personal seleccionado por mérito y capacidad.",
+   "ojo": "La acumulación de tareas y la sustitución del titular son supuestos del <mark>interino</mark>, no del eventual.",
+   "rec": "Eventual = <mark>confianza</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 5",
+   "tq": "Funciones del personal eventual",
+   "ta": "Solo de confianza o asesoramiento especial.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1395,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "El concejal al que asesora un empleado eventual cesa en su cargo. Según el art. 12.3 del TREBEP, ¿qué ocurre con el eventual?",
+   "o": [
+    "Pasa a ocupar un puesto de funcionario interino.",
+    "Cesa también, en todo caso.",
+    "Continúa hasta que lo cese expresamente el nuevo concejal."
+   ],
+   "c": 1,
+   "o4": "Continúa hasta el final del mandato municipal.",
+   "que": "El nombramiento y cese del eventual son <mark>libres</mark>, y el cese tiene lugar <mark>en todo caso</mark> cuando se produce el de la <mark>autoridad</mark> a la que presta la función de confianza o asesoramiento.",
+   "porque": "Su puesto existe solo por la confianza personal de esa autoridad: si ella se va, desaparece la razón de ser del puesto. El nuevo responsable elegirá a sus propios colaboradores.",
+   "ojo": "No hace falta un acto del nuevo cargo: el cese va unido al de la autoridad.",
+   "rec": "Se va el jefe, <mark>se va el eventual</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 5",
+   "tq": "¿Qué pasa con el eventual si cesa su autoridad?",
+   "ta": "Cesa también, en todo caso.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     5
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1396,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "En una oposición, un aspirante pide que se le valoren cuatro años como personal eventual en un gabinete de alcaldía. Según el art. 12.4 del TREBEP:",
+   "o": [
+    "Se valoran igual que los servicios como interino.",
+    "Se valoran solo si el puesto era de asesoramiento técnico.",
+    "No pueden constituir mérito para el acceso."
+   ],
+   "c": 2,
+   "o4": "Se valoran a mitad de puntuación que los de funcionario.",
+   "que": "La condición de personal eventual <mark>no puede constituir mérito</mark> para el <mark>acceso a la Función Pública</mark> ni para la <mark>promoción interna</mark>.",
+   "porque": "El eventual entra por libre designación, sin proceso selectivo. Si su tiempo puntuara, sería una puerta trasera para que los colaboradores de confianza de los políticos acabaran de funcionarios con ventaja sobre los demás.",
+   "ojo": "No hay excepciones por el tipo de asesoramiento.",
+   "rec": "Eventual: <mark>0 puntos</mark> en oposiciones.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 5",
+   "tq": "¿Cuenta como mérito haber sido eventual?",
+   "ta": "No, ni para el acceso ni para la promoción interna.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     5
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1397,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 12.2 del TREBEP, el número máximo de personal eventual de una Administración lo establecen:",
+   "o": [
+    "Las leyes de presupuestos del Estado.",
+    "Los respectivos órganos de gobierno, y debe ser público.",
+    "Las mesas de negociación con los sindicatos."
+   ],
+   "c": 1,
+   "o4": "El Ministerio competente en función pública, para todas las Administraciones.",
+   "que": "Las leyes de Función Pública determinan qué órganos pueden tener eventuales; el <mark>número máximo</mark> lo establecen los <mark>respectivos órganos de gobierno</mark>, y <mark>ese número y las condiciones retributivas serán públicos</mark>.",
+   "porque": "Como el eventual se nombra libremente, el control está en la transparencia: cualquier ciudadano puede saber cuántos asesores hay y cuánto cobran.",
+   "ojo": "El personal eventual se paga con créditos presupuestarios consignados para ese fin.",
+   "rec": "Eventuales: <mark>los fija el gobierno, a la vista de todos</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 5",
+   "tq": "¿Quién fija el número máximo de eventuales?",
+   "ta": "Los órganos de gobierno; número y retribuciones públicos.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1398,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 13 del TREBEP, la designación del personal directivo profesional atenderá a:",
+   "o": [
+    "Principios de mérito y capacidad y criterios de idoneidad, con publicidad y concurrencia.",
+    "La libre confianza de la autoridad que lo nombra, sin procedimiento.",
+    "La antigüedad en el subgrupo A1."
+   ],
+   "c": 0,
+   "o4": "El resultado de la negociación colectiva.",
+   "que": "La designación del directivo atiende a <mark>mérito y capacidad</mark> y a <mark>criterios de idoneidad</mark>, mediante procedimientos que garanticen la <mark>publicidad y concurrencia</mark>. Además, está sujeto a <mark>evaluación</mark> por eficacia, eficiencia, responsabilidad y control de resultados.",
+   "porque": "El directivo es un profesional de la gestión, no un cargo de confianza política: por eso se le elige comparando candidatos en abierto y se le evalúa por los resultados conseguidos.",
+   "ojo": "La libre designación sin procedimiento es lo propio del <mark>personal eventual</mark>.",
+   "rec": "Directivo: <mark>idóneo, elegido en abierto, evaluado</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 5",
+   "tq": "Cómo se designa al personal directivo",
+   "ta": "Mérito, capacidad e idoneidad, con publicidad y concurrencia.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1399,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 13 del TREBEP, ¿qué ocurre con las condiciones de empleo del personal directivo?",
+   "o": [
+    "Se pactan siempre en el convenio colectivo del personal laboral.",
+    "Se fijan en la mesa general de negociación de cada Administración.",
+    "No son materia de negociación colectiva."
+   ],
+   "c": 2,
+   "o4": "Se negocian individualmente con los sindicatos más representativos.",
+   "que": "La determinación de las condiciones de empleo del personal directivo <mark>no tiene la consideración de materia objeto de negociación colectiva</mark>. Si el directivo es personal laboral, está sometido a la <mark>relación laboral especial de alta dirección</mark>.",
+   "porque": "El directivo representa a la Administración frente al resto del personal; si sus condiciones se negociaran en la misma mesa, estaría a los dos lados a la vez.",
+   "ojo": "La exclusión es solo para los directivos; el resto de empleados públicos sí tiene derecho a la negociación colectiva (art. 15).",
+   "rec": "Directivo: <mark>ni convenio ni mesa</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 5",
+   "tq": "¿Se negocian las condiciones del directivo?",
+   "ta": "No son materia de negociación colectiva.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     5,
+     6
+    ]
+   }
+  },
+  {
+   "id": 1400,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Si el personal directivo de una Administración reúne la condición de personal laboral, según el art. 13 del TREBEP estará sometido a:",
+   "o": [
+    "La relación laboral de carácter especial de alta dirección.",
+    "El régimen del personal eventual.",
+    "El convenio colectivo del personal laboral de esa Administración."
+   ],
+   "c": 0,
+   "o4": "El régimen estatutario de los funcionarios de carrera.",
+   "que": "Cuando el directivo es personal laboral, está sometido a la <mark>relación laboral de carácter especial de alta dirección</mark>.",
+   "porque": "La alta dirección es la relación laboral pensada para quien dirige una organización con autonomía y plena responsabilidad: se basa en la confianza mutua y tiene reglas propias, distintas de las del convenio.",
+   "ojo": "Tiene sentido con lo anterior: si sus condiciones no se negocian colectivamente, tampoco puede quedar en el convenio.",
+   "rec": "Directivo laboral = <mark>alta dirección</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 6",
+   "tq": "Directivo laboral: tipo de relación",
+   "ta": "Relación laboral especial de alta dirección.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1401,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 14 del TREBEP, el derecho a la formación continua y a la actualización permanente de los empleados públicos se ejerce:",
+   "o": [
+    "Siempre fuera del horario laboral.",
+    "Preferentemente en horario laboral.",
+    "Solo mediante permisos no retribuidos."
+   ],
+   "c": 1,
+   "o4": "Únicamente cuando lo exija un proceso de promoción interna.",
+   "que": "El art. 14.g reconoce el derecho a la <mark>formación continua</mark> y a la actualización permanente de conocimientos y capacidades, <mark>preferentemente en horario laboral</mark>.",
+   "porque": "La formación beneficia sobre todo al servicio (un empleado mejor preparado trabaja mejor), así que lo razonable es que se haga dentro de la jornada y no a costa del tiempo libre del empleado.",
+   "ojo": "Es un derecho <mark>individual</mark>; los que se ejercen colectivamente son otros (libertad sindical, huelga, reunión…).",
+   "rec": "Formación: <mark>en horas de trabajo, mejor</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 6",
+   "tq": "¿En qué horario se hace la formación continua?",
+   "ta": "Preferentemente en horario laboral.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1402,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el TREBEP, ¿cuál de estos es un derecho individual que se ejerce de forma colectiva?",
+   "o": [
+    "La libre asociación profesional.",
+    "La libertad de expresión.",
+    "El derecho de reunión."
+   ],
+   "c": 2,
+   "o4": "La defensa jurídica por la Administración.",
+   "que": "El art. 15 enumera los derechos individuales que se ejercen colectivamente: <mark>libertad sindical</mark>, <mark>negociación colectiva</mark> y participación, <mark>huelga</mark>, <mark>conflictos colectivos</mark> y <mark>reunión</mark>.",
+   "porque": "Son derechos de cada persona, pero solo tienen sentido junto a otros: nadie se reúne, hace huelga o negocia un convenio solo.",
+   "ojo": "La <mark>libre asociación profesional</mark> está en el art. 14 (derechos individuales), aunque suene a «colectiva»; también la libertad de expresión.",
+   "rec": "Colectivos: <mark>«sindicato, mesa, huelga, conflicto y reunión»</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 6",
+   "tq": "¿Reunión: derecho individual o ejercido colectivamente?",
+   "ta": "Individual ejercido colectivamente (art. 15).",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     6,
+     7
+    ]
+   }
+  },
+  {
+   "id": 1403,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 15 del TREBEP, el ejercicio de la huelga por los empleados públicos se reconoce con la garantía de:",
+   "o": [
+    "El mantenimiento de los servicios esenciales de la comunidad.",
+    "La autorización previa del órgano de gobierno.",
+    "Un preaviso mínimo de un mes."
+   ],
+   "c": 0,
+   "o4": "La conformidad de la mayoría de la plantilla afectada.",
+   "que": "Los empleados públicos tienen derecho <mark>al ejercicio de la huelga</mark>, <mark>con la garantía del mantenimiento de los servicios esenciales de la comunidad</mark>.",
+   "porque": "Algunos servicios públicos (bomberos, sanidad, seguridad) protegen la vida y la seguridad de las personas: la huelga se permite, pero se fijan servicios mínimos para que esos bienes no queden desprotegidos.",
+   "ojo": "Quien hace huelga no cobra ese tiempo, y ese descuento no es una sanción (art. 30.2).",
+   "rec": "Huelga sí, pero con <mark>servicios mínimos</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 7",
+   "tq": "Garantía en la huelga de empleados públicos",
+   "ta": "Mantener los servicios esenciales de la comunidad.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     7
+    ]
+   }
+  },
+  {
+   "id": 1404,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 16 del TREBEP, la carrera horizontal consiste en:",
+   "o": [
+    "El ascenso en la estructura de puestos de trabajo por los procedimientos de provisión.",
+    "La progresión de grado, categoría o escalón sin necesidad de cambiar de puesto de trabajo.",
+    "El acceso a cuerpos o escalas del mismo subgrupo profesional."
+   ],
+   "c": 1,
+   "o4": "El ascenso desde un cuerpo de un subgrupo a otro superior.",
+   "que": "Modalidades de carrera: <mark>horizontal</mark> (progresar de grado o escalón <mark>sin cambiar de puesto</mark>), <mark>vertical</mark> (ascender en la estructura de puestos por provisión), <mark>promoción interna vertical</mark> (a un subgrupo superior) y <mark>promoción interna horizontal</mark> (a otro cuerpo del mismo subgrupo).",
+   "porque": "La horizontal permite premiar la experiencia y el buen desempeño de quien sigue en su puesto (por ejemplo, un bombero que no quiere ser mando), sin obligarle a cambiar de trabajo para mejorar.",
+   "ojo": "Se valora la trayectoria, la calidad del trabajo, los conocimientos y el resultado de la <mark>evaluación del desempeño</mark>. Puede compatibilizarse con la vertical si la Administración las implanta en el mismo ámbito.",
+   "rec": "Horizontal = <mark>mismo sitio, más nivel</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 7",
+   "tq": "Carrera horizontal",
+   "ta": "Progresar de grado o escalón sin cambiar de puesto.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     7
+    ]
+   }
+  },
+  {
+   "id": 1405,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 16 del TREBEP, ¿qué modalidad de carrera representa el paso del dibujo?",
+   "o": [
+    "Carrera vertical.",
+    "Promoción interna vertical.",
+    "Promoción interna horizontal."
+   ],
+   "c": 2,
+   "o4": "Carrera horizontal.",
+   "que": "La <mark>promoción interna horizontal</mark> es el <mark>acceso a cuerpos o escalas del mismo subgrupo</mark> profesional. Si el paso fuera a un subgrupo superior (de C1 a A2), sería promoción interna <mark>vertical</mark>.",
+   "porque": "Cambia de cuerpo (por eso es «promoción interna», que exige proceso selectivo) pero se queda en el mismo nivel de titulación y sueldo base (por eso es «horizontal»).",
+   "ojo": "La carrera horizontal y la vertical no cambian de cuerpo: la primera sube de grado en el mismo puesto y la segunda cambia de puesto por provisión.",
+   "rec": "¿Cambia de <mark>cuerpo</mark>? Promoción interna. ¿Sube de <mark>subgrupo</mark>? Vertical; si no, horizontal.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 7",
+   "tq": "Pasar a otro cuerpo del mismo subgrupo",
+   "ta": "Promoción interna horizontal.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     7
+    ]
+   },
+   "dib": 1,
+   "img": "<svg viewBox=\"0 0 300 150\" role=\"img\" aria-label=\"Un funcionario pasa del Cuerpo X del subgrupo C1 al Cuerpo Y, también del subgrupo C1; la flecha está marcada con una interrogación\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"10\" y=\"40\" width=\"105\" height=\"70\" rx=\"8\"/><rect x=\"185\" y=\"40\" width=\"105\" height=\"70\" rx=\"8\"/><path d=\"M120 75 H178\"/><path d=\"M170 68 L180 75 L170 82\"/></g><g font-family=\"sans-serif\" fill=\"currentColor\" text-anchor=\"middle\"><text x=\"62\" y=\"68\" font-size=\"14\">Subgrupo C1</text><text x=\"62\" y=\"92\" font-size=\"14\">Cuerpo X</text><text x=\"237\" y=\"68\" font-size=\"14\">Subgrupo C1</text><text x=\"237\" y=\"92\" font-size=\"14\">Cuerpo Y</text><text x=\"150\" y=\"62\" font-size=\"22\" font-weight=\"bold\">?</text></g></svg>"
+  },
+  {
+   "id": 1406,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 18 del TREBEP, para participar en la promoción interna el funcionario debe tener una antigüedad de, al menos:",
+   "o": [
+    "Un año de servicio activo en el subgrupo inferior.",
+    "Dos años de servicio activo en el subgrupo inferior.",
+    "Tres años de servicio activo en el subgrupo inferior."
+   ],
+   "c": 1,
+   "o4": "Cinco años de servicio activo en el subgrupo inferior.",
+   "que": "Para la promoción interna hay que poseer los requisitos de ingreso, tener <mark>al menos dos años de servicio activo</mark> en el subgrupo (o grupo) inferior y superar las pruebas selectivas.",
+   "porque": "Se exige un tiempo mínimo para que quien asciende haya demostrado experiencia real en su nivel antes de pasar a uno con más responsabilidad.",
+   "ojo": "No basta con la antigüedad: también hay que tener la titulación exigida para el ingreso en el nuevo cuerpo y aprobar las pruebas.",
+   "rec": "Promoción interna: <mark>2 años</mark> abajo para subir.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 8",
+   "tq": "Antigüedad mínima para la promoción interna",
+   "ta": "2 años de servicio activo en el subgrupo inferior.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     8
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1407,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 20 del TREBEP, la evaluación del desempeño es el procedimiento mediante el cual se mide y valora:",
+   "o": [
+    "Los conocimientos teóricos del empleado mediante pruebas periódicas.",
+    "La conducta profesional y el rendimiento o el logro de resultados.",
+    "La antigüedad y los cursos de formación realizados."
+   ],
+   "c": 1,
+   "o4": "El grado de satisfacción de los ciudadanos con el servicio.",
+   "que": "La <mark>evaluación del desempeño</mark> mide y valora la <mark>conducta profesional</mark> y el <mark>rendimiento o el logro de resultados</mark>. Sus sistemas deben ser transparentes, objetivos, imparciales y no discriminatorios.",
+   "porque": "Sirve para premiar a quien trabaja bien: la Administración determina sus efectos en la carrera horizontal, la formación, la provisión de puestos y las retribuciones complementarias.",
+   "ojo": "No es un examen de conocimientos: valora cómo se trabaja y qué se consigue.",
+   "rec": "Evaluar = <mark>cómo trabajas y qué consigues</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 8",
+   "tq": "Qué mide la evaluación del desempeño",
+   "ta": "La conducta profesional y el rendimiento o logro de resultados.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     8
+    ]
+   }
+  },
+  {
+   "id": 1408,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 20.4 del TREBEP, la continuidad en un puesto de trabajo obtenido por concurso queda vinculada a:",
+   "o": [
+    "La evaluación del desempeño, con audiencia del interesado y resolución motivada.",
+    "La antigüedad en el puesto, con un mínimo de dos años.",
+    "La confianza del superior jerárquico, que puede cesarlo libremente."
+   ],
+   "c": 0,
+   "o4": "La superación de un nuevo concurso cada cinco años.",
+   "que": "La continuidad en un puesto obtenido por concurso queda <mark>vinculada a la evaluación del desempeño</mark>, dándose <mark>audiencia al interesado</mark> y por <mark>resolución motivada</mark>. Para aplicarlo hace falta aprobar antes sistemas objetivos de evaluación.",
+   "porque": "Quien gana un puesto por méritos debe seguir demostrando que lo desempeña bien; pero, para que no sea arbitrario, el cese exige escucharle y explicar los motivos.",
+   "ojo": "El cese libre es propio de los puestos de libre designación, no de los de concurso.",
+   "rec": "Concurso ganado ≠ puesto para siempre: <mark>depende del desempeño</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 8",
+   "tq": "¿De qué depende seguir en un puesto obtenido por concurso?",
+   "ta": "De la evaluación del desempeño.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     8
+    ]
+   }
+  },
+  {
+   "id": 1409,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 23 del TREBEP, las retribuciones básicas están integradas única y exclusivamente por:",
+   "o": [
+    "El sueldo y el complemento por especial dificultad del puesto.",
+    "El sueldo, los trienios y la productividad.",
+    "El sueldo y los trienios."
+   ],
+   "c": 2,
+   "o4": "Los trienios y los servicios extraordinarios.",
+   "que": "Las <mark>retribuciones básicas</mark>, que se fijan en la <mark>Ley de Presupuestos Generales del Estado</mark>, son <mark>única y exclusivamente</mark> el <mark>sueldo</mark> del subgrupo y los <mark>trienios</mark>.",
+   "porque": "Las básicas dependen solo de dos cosas comunes a todos: el subgrupo del funcionario (su nivel de titulación) y los años que lleva. Todo lo que depende del puesto o de cómo trabaja es complementario.",
+   "ojo": "Dificultad del puesto, productividad y servicios extraordinarios son <mark>complementarias</mark> (art. 24).",
+   "rec": "Básicas: <mark>S y T</mark> (sueldo y trienios).",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 9",
+   "tq": "Retribuciones básicas",
+   "ta": "Sueldo y trienios, solo.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1410,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 23 del TREBEP, ¿de qué depende la cuantía de cada trienio?",
+   "o": [
+    "Del puesto de trabajo que se ocupe en cada momento.",
+    "Del subgrupo de clasificación: es igual para todos los del mismo subgrupo.",
+    "De la evaluación del desempeño del periodo."
+   ],
+   "c": 1,
+   "o4": "De la comunidad autónoma en la que se preste servicio.",
+   "que": "Los <mark>trienios</mark> son una cantidad <mark>igual para cada subgrupo</mark> (o grupo, si no tiene subgrupo) <mark>por cada tres años de servicio</mark>.",
+   "porque": "Premian la antigüedad de forma objetiva: dos funcionarios del mismo subgrupo con los mismos años cobran lo mismo por trienios, estén en el puesto que estén.",
+   "ojo": "Lo que depende del puesto o del rendimiento son las retribuciones complementarias.",
+   "rec": "Trienio: <mark>cada 3 años</mark>, <mark>igual por subgrupo</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 9",
+   "tq": "Cuantía del trienio",
+   "ta": "Igual para cada subgrupo, por cada 3 años de servicio.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1411,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 22.4 del TREBEP, ¿qué retribución NO se incluye en el importe de las pagas extraordinarias?",
+   "o": [
+    "La de los servicios extraordinarios prestados fuera de la jornada normal.",
+    "Los trienios.",
+    "La que retribuye la especial dificultad técnica o responsabilidad del puesto."
+   ],
+   "c": 0,
+   "o4": "El sueldo.",
+   "que": "Hay <mark>dos pagas extraordinarias al año</mark>, cada una de <mark>una mensualidad de retribuciones básicas</mark> y de la <mark>totalidad de las complementarias</mark>, <mark>salvo</mark> las del rendimiento (art. 24.c) y las de <mark>servicios extraordinarios</mark> fuera de jornada (art. 24.d).",
+   "porque": "La paga extra repite lo que se cobra de forma fija cada mes. El rendimiento y las horas fuera de jornada son variables y ya se pagan cuando se producen: incluirlos sería cobrarlos dos veces.",
+   "ojo": "El complemento por dificultad o responsabilidad del puesto (24.b) es fijo del puesto y sí entra en la paga extra.",
+   "rec": "Paga extra: <mark>todo lo fijo</mark>; fuera productividad y horas extra.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 9",
+   "tq": "¿Qué no entra en la paga extraordinaria?",
+   "ta": "Rendimiento y servicios extraordinarios fuera de jornada.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1412,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Un ayuntamiento quiere premiar a sus agentes de movilidad con un porcentaje de las multas que impongan. Según el art. 22.5 del TREBEP:",
+   "o": [
+    "Es posible si lo aprueba el Pleno.",
+    "Es posible como retribución por rendimiento.",
+    "No puede percibirse."
+   ],
+   "c": 2,
+   "o4": "Es posible si el porcentaje no supera el 10 %.",
+   "que": "No puede percibirse <mark>participación en tributos</mark> o en cualquier otro ingreso de las Administraciones como contraprestación de un servicio, ni <mark>participación o premio en multas</mark>, <mark>aun cuando estuviesen normativamente atribuidas</mark> a los servicios.",
+   "porque": "Si el funcionario cobrara por cada multa, tendría interés económico en multar más, y perdería la imparcialidad que se le exige.",
+   "ojo": "Ni siquiera vale si una norma lo hubiera previsto: la prohibición es absoluta.",
+   "rec": "<mark>Multa ≠ sueldo</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 9",
+   "tq": "¿Puede un funcionario cobrar parte de las multas?",
+   "ta": "No, nunca.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     9
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1413,
+   "t": "EBEP",
+   "d": "difícil",
+   "q": "Un funcionario interino lleva cinco años en el mismo puesto. Según el art. 25 del TREBEP, ¿qué retribución complementaria NO le corresponde?",
+   "o": [
+    "La que retribuye la especial dificultad o responsabilidad de su puesto.",
+    "La que retribuye la progresión alcanzada dentro del sistema de carrera.",
+    "La que retribuye los servicios extraordinarios fuera de jornada."
+   ],
+   "c": 1,
+   "o4": "La que retribuye su rendimiento o resultados.",
+   "que": "El interino cobra las <mark>básicas y las pagas extraordinarias</mark> de su subgrupo y las complementarias del art. 24 <mark>b) (puesto), c) (rendimiento) y d) (servicios extraordinarios)</mark>, más las de la <mark>categoría de entrada</mark> del cuerpo.",
+   "porque": "Paso a paso: el complemento del art. 24.a retribuye la progresión en la carrera administrativa, que es propia del funcionario de carrera. El interino, por muchos años que lleve, no hace carrera: cobra lo de la categoría de entrada.",
+   "ojo": "La trampa es pensar que, con cinco años, ya ha «progresado». La antigüedad sí se le reconoce con trienios, pero no la progresión en la carrera.",
+   "rec": "Interino: <mark>b, c, d</mark> — sin la <mark>a</mark> de «ascenso».",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 9",
+   "tq": "Complemento que no cobra el interino",
+   "ta": "El de progresión en la carrera (art. 24.a).",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1414,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 26 del TREBEP, las retribuciones de los funcionarios en prácticas se corresponderán, como mínimo, con:",
+   "o": [
+    "El sueldo del subgrupo en el que aspiran a ingresar.",
+    "El salario mínimo interprofesional.",
+    "La mitad de las retribuciones del puesto que ocuparán."
+   ],
+   "c": 0,
+   "o4": "Las retribuciones del subgrupo inmediatamente inferior.",
+   "que": "Cada Administración fija las retribuciones de los <mark>funcionarios en prácticas</mark>, que <mark>como mínimo</mark> serán las del <mark>sueldo del subgrupo</mark> (o grupo) <mark>en que aspiran a ingresar</mark>.",
+   "porque": "Durante las prácticas ya trabajan para la Administración, aunque aún se les esté formando y evaluando: la ley les asegura al menos el sueldo base del nivel al que van a entrar.",
+   "ojo": "Es solo el mínimo: cada Administración puede pagar más.",
+   "rec": "En prácticas: <mark>al menos el sueldo</mark> de su futuro subgrupo.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 9",
+   "tq": "Retribución mínima del funcionario en prácticas",
+   "ta": "El sueldo del subgrupo al que aspira.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1415,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 29 del TREBEP, las cantidades que destina la Administración a aportaciones a planes de pensiones de empleo tienen la consideración de:",
+   "o": [
+    "Retribución complementaria.",
+    "Indemnización por razón del servicio.",
+    "Retribución diferida."
+   ],
+   "c": 2,
+   "o4": "Acción social no retributiva.",
+   "que": "Las Administraciones pueden destinar hasta el porcentaje de la masa salarial que fije la Ley de Presupuestos a <mark>planes de pensiones de empleo</mark> o <mark>seguros colectivos</mark> con cobertura de jubilación; esas cantidades son <mark>retribución diferida</mark> a todos los efectos.",
+   "porque": "Diferida quiere decir que se gana ahora pero se cobra más tarde: el dinero se aporta mientras se trabaja y el empleado lo recibe al jubilarse.",
+   "ojo": "Las indemnizaciones (art. 28) compensan gastos por razón del servicio (dietas, desplazamientos), no son ahorro para la jubilación.",
+   "rec": "Pensión de empleo = <mark>sueldo «para luego»</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 10",
+   "tq": "Aportaciones a planes de pensiones de empleo",
+   "ta": "Retribución diferida.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     10
+    ]
+   }
+  },
+  {
+   "id": 1416,
+   "t": "EBEP",
+   "d": "difícil",
+   "q": "Un funcionario se ausenta dos horas de su jornada sin justificación. La Administración le descuenta esas dos horas de la nómina. Según el art. 30 del TREBEP:",
+   "o": [
+    "El descuento ya es la sanción, así que no se le puede abrir expediente disciplinario.",
+    "El descuento no tiene carácter sancionador, y puede corresponder además la sanción disciplinaria.",
+    "No cabe descuento: la ausencia solo puede castigarse con una sanción disciplinaria."
+   ],
+   "c": 1,
+   "o4": "El descuento solo es posible si antes se le ha impuesto una sanción firme.",
+   "que": "La parte de jornada no realizada da lugar a la <mark>deducción proporcional de haberes</mark>, que <mark>no tiene carácter sancionador</mark>, <mark>sin perjuicio de la sanción disciplinaria</mark> que pueda corresponder.",
+   "porque": "Paso a paso: el descuento no castiga, solo deja de pagar un trabajo que no se ha hecho. Como no es una sanción, no impide que, aparte, se valore si la ausencia es una falta disciplinaria.",
+   "ojo": "La opción tentadora («no se puede castigar dos veces») confunde el descuento con una sanción. Tampoco el descuento depende de sancionar antes.",
+   "rec": "Descuento = <mark>no pagar lo no trabajado</mark>; sanción = <mark>otra cosa</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 10",
+   "tq": "¿El descuento por jornada no hecha es sanción?",
+   "ta": "No; puede haber además sanción disciplinaria.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     10
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1417,
+   "t": "EBEP",
+   "d": "normal",
+   "q": "Según el art. 30.2 del TREBEP, la deducción de haberes a quienes ejercen el derecho de huelga:",
+   "o": [
+    "No tiene carácter de sanción ni afecta al régimen de sus prestaciones sociales.",
+    "Es una sanción leve que consta en su expediente.",
+    "Supone la pérdida del derecho a la paga extraordinaria siguiente."
+   ],
+   "c": 0,
+   "o4": "Solo se aplica si la huelga se declara ilegal.",
+   "que": "Quienes hacen huelga <mark>no devengan ni perciben</mark> las retribuciones del tiempo en huelga, y esa deducción <mark>no tiene carácter de sanción</mark> ni <mark>afecta al régimen de sus prestaciones sociales</mark>.",
+   "porque": "La huelga es un derecho: se deja de cobrar porque no se trabaja, pero ejercer un derecho no puede castigarse ni recortar la protección social del empleado.",
+   "ojo": "El descuento se aplica a toda huelga; en una huelga legal no hay sanción alguna.",
+   "rec": "Huelga: <mark>no cobras, pero no te castigan</mark>.",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 10",
+   "tq": "Descuento por huelga: ¿sanción?",
+   "ta": "No, ni afecta a las prestaciones sociales.",
+   "src": {
+    "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "p": [
+     10
+    ]
+   }
   }
  ],
  "glosario": [
@@ -3883,6 +5046,138 @@
    "d": "Bomba circuladora en la que el propio fluido llega al rotor, refrigerando y lubricando el motor (no necesita ventilador). En la de rotor seco el motor está separado del fluido.",
    "tema": "ACS",
    "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 12",
+   "solo": 1
+  },
+  {
+   "t": "Empleado público",
+   "a": [
+    "empleados públicos"
+   ],
+   "d": "Quien desempeña funciones retribuidas en las Administraciones Públicas al servicio de los intereses generales.",
+   "tema": "EBEP",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 3",
+   "solo": 1
+  },
+  {
+   "t": "Personal eventual",
+   "a": [
+    "eventual",
+    "eventuales"
+   ],
+   "d": "Personal nombrado libremente y no permanente que solo hace funciones de confianza o asesoramiento especial; cesa con la autoridad a la que sirve.",
+   "tema": "EBEP",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 5",
+   "solo": 1
+  },
+  {
+   "t": "Personal laboral",
+   "a": [
+    "laboral fijo",
+    "laboral temporal"
+   ],
+   "d": "Quien presta servicios retribuidos a la Administración por un contrato de trabajo formalizado por escrito; puede ser fijo, por tiempo indefinido o temporal.",
+   "tema": "EBEP",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 5",
+   "solo": 1
+  },
+  {
+   "t": "Personal directivo profesional",
+   "a": [
+    "personal directivo",
+    "directivo"
+   ],
+   "d": "Quien desarrolla funciones directivas profesionales; se designa por mérito, capacidad e idoneidad y sus condiciones no se negocian colectivamente.",
+   "tema": "EBEP",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 5",
+   "solo": 1
+  },
+  {
+   "t": "Carrera horizontal",
+   "a": [],
+   "d": "Progresión de grado, categoría o escalón sin necesidad de cambiar de puesto de trabajo.",
+   "tema": "EBEP",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 7",
+   "solo": 1
+  },
+  {
+   "t": "Carrera vertical",
+   "a": [],
+   "d": "Ascenso en la estructura de puestos de trabajo por los procedimientos de provisión.",
+   "tema": "EBEP",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 7",
+   "solo": 1
+  },
+  {
+   "t": "Promoción interna horizontal",
+   "a": [],
+   "d": "Acceso a cuerpos o escalas del mismo subgrupo profesional.",
+   "tema": "EBEP",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 7",
+   "solo": 1
+  },
+  {
+   "t": "Promoción interna vertical",
+   "a": [],
+   "d": "Ascenso desde un cuerpo o escala de un subgrupo a otro superior.",
+   "tema": "EBEP",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 7",
+   "solo": 1
+  },
+  {
+   "t": "Evaluación del desempeño",
+   "a": [],
+   "d": "Procedimiento que mide y valora la conducta profesional y el rendimiento o logro de resultados.",
+   "tema": "EBEP",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 8",
+   "solo": 1
+  },
+  {
+   "t": "Retribuciones básicas",
+   "a": [
+    "retribución básica"
+   ],
+   "d": "Sueldo del subgrupo y trienios; se fijan en la Ley de Presupuestos Generales del Estado.",
+   "tema": "EBEP",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 9",
+   "solo": 1
+  },
+  {
+   "t": "Retribuciones complementarias",
+   "a": [
+    "retribución complementaria",
+    "complementarias"
+   ],
+   "d": "Las que retribuyen las características del puesto, la carrera profesional o el desempeño, rendimiento o resultados.",
+   "tema": "EBEP",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 9",
+   "solo": 1
+  },
+  {
+   "t": "Trienio",
+   "a": [
+    "trienios"
+   ],
+   "d": "Cantidad igual para cada subgrupo por cada tres años de servicio; forma parte de las retribuciones básicas.",
+   "tema": "EBEP",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 9",
+   "solo": 1
+  },
+  {
+   "t": "Retribución diferida",
+   "a": [],
+   "d": "Aportaciones de la Administración a planes de pensiones de empleo o seguros colectivos de jubilación.",
+   "tema": "EBEP",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 10",
+   "solo": 1
+  },
+  {
+   "t": "Alta dirección",
+   "a": [
+    "relación laboral de alta dirección"
+   ],
+   "d": "Relación laboral especial a la que se somete el personal directivo que es personal laboral.",
+   "tema": "EBEP",
+   "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 6",
    "solo": 1
   }
  ]
