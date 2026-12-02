@@ -1,14 +1,14 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796246585';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796246585';
-import * as drive from './drive.js?v=1796246585';
-import {createSync} from './sync.js?v=1796246585';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796246585';
-import {parseSearch,searchCards} from './search.js?v=1796246585';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796246585';
-import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796246585';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796246585';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796246585';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796246585';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796246940';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796246940';
+import * as drive from './drive.js?v=1796246940';
+import {createSync} from './sync.js?v=1796246940';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796246940';
+import {parseSearch,searchCards} from './search.js?v=1796246940';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796246940';
+import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796246940';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796246940';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796246940';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796246940';
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -145,7 +145,8 @@ function onKeyDown(e){if(!root||!root.isConnected||e.defaultPrevented)return;if(
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){const f=$('.mk-content-frame',root);if(f){e.preventDefault();f.contentWindow?.postMessage({monkeyScroll:e.key==='ArrowDown'?90:-90},'*');}return;}
   if(studyKey(e.key,e.ctrlKey||e.metaKey))e.preventDefault();}
 // Atajos: espacio = mostrar respuesta; 1/2/3 = Otra vez/Difícil/Bien; Ctrl+Z = deshacer la última respuesta (varias veces).
-function studyKey(k,ctrl){if(view!=='study'||editing)return false;if(!ctrl&&(k==='f'||k==='F')){toggleFullscreen();return true;}if(k==='Escape'&&root?.dataset.fs==='1'){toggleFullscreen(false);return true;}if(ctrl&&(k==='z'||k==='Z')){undoLastAnswer().catch(showError);return true;}if(!currentCard)return false;if(k===' '){if(!revealed){revealed=true;renderView();}return true;}if(revealed&&['1','2','3'].includes(k)){answerCurrent(({1:'again',2:'hard',3:'good'})[k]).catch(showError);return true;}return false;}
+// Espacio: muestra la respuesta y, con la respuesta a la vista, marca «Bien» (como en Anki).
+function studyKey(k,ctrl){if(view!=='study'||editing)return false;if(!ctrl&&(k==='f'||k==='F')){toggleFullscreen();return true;}if(k==='Escape'&&root?.dataset.fs==='1'){toggleFullscreen(false);return true;}if(ctrl&&(k==='z'||k==='Z')){undoLastAnswer().catch(showError);return true;}if(!currentCard)return false;if(k===' '){if(!revealed){revealed=true;renderView();}else answerCurrent('good').catch(showError);return true;}if(revealed&&['1','2','3'].includes(k)){answerCurrent(({1:'again',2:'hard',3:'good'})[k]).catch(showError);return true;}return false;}
 function onFrameMessage(e){if(root&&e.data?.monkeyEdit&&[...root.querySelectorAll('.mk-content-frame')].some(f=>f.contentWindow===e.source)){onInlineEdit(e.data);return;}if(!root||!e.data||typeof e.data.monkeyKey!=='string')return;if(![...root.querySelectorAll('.mk-content-frame')].some(f=>f.contentWindow===e.source))return;studyKey(e.data.monkeyKey,!!e.data.ctrl);}
 function attachFrameBridge(){} // las teclas de la tarjeta llegan por postMessage (ver onFrameMessage)
 async function startStudy(id){
@@ -202,7 +203,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796246585',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796246940',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -618,12 +619,12 @@ function comboDay(){const d=todayKey();if(combo.day!==d){let saved=null;try{save
 const vibraOn=()=>{try{return localStorage.getItem('mk-vibra')!=='0';}catch{return true;}};
 function vibra(p){try{if(vibraOn()&&navigator.vibrate)navigator.vibrate(p);}catch{}}
 function noteAnswer(grade,r){const c=comboDay();prevCombo={...c};const now=Date.now();if(c.t&&now-c.t>10*6e4)c.n=0;c.t=now;c.n++;if(c.n>c.best)c.best=c.n;try{localStorage.setItem('mk-combo',JSON.stringify(c));}catch{}
-  const hito=c.n>0&&c.n%50===0;   // cada 50 respondidas seguidas, siempre igualif(hito)pendingFlash='combo';
+  const hito=c.n>0&&c.n%50===0;if(hito)flashAt=Date.now();   // cada 50 respondidas seguidas, siempre igual
   vibra(hito?[30,80,30,80,70]:[10]);   // elegido el 2/12: toque mínimo en cada respuesta y aviso de hito   // sin vibraciones ni sonidos: con cientos de tarjetas al día cansan
   paceNotes();
 }   // los estímulos van por tarjetas respondidas, no por aciertos (2/12)
-let pendingFlash=null;
-function comboHTML(){const c=comboDay();if(c.n<3)return '<span class="mk-combo" aria-hidden="true"></span>';const hit=pendingFlash==='combo';return `<span class="mk-combo${hit?' hit':''}" title="Tarjetas respondidas seguidas, sin parar más de 10 min (mejor de hoy: ${c.best})">${c.n} seguidas</span>`;}
+let pendingFlash=null,flashAt=0;   // el destello dura 1,5 s aunque la pantalla se vuelva a pintar entretanto
+function comboHTML(){const c=comboDay();if(c.n<3)return '<span class="mk-combo" aria-hidden="true"></span>';const hit=Date.now()-flashAt<1500;return `<span class="mk-combo${hit?' hit':''}" title="Tarjetas respondidas seguidas, sin parar más de 10 min (mejor de hoy: ${c.best})">${c.n} seguidas</span>`;}
 function todayReviews(scope){const day=todayKey(),tz=cache.settings.timezone;return cache.reviews.filter(r=>localDayKey(Number(r.answeredAt)||0,tz)===day&&(!scope||scope.has(cache.cards.find(c=>c.id===r.cardId)?.deckId)));}
 // Barra fina del trabajo de hoy: lo hecho (también las nuevas) frente a lo hecho + rojas y verdes pendientes. Hitos al 25, 50, 75 y 100 %.
 function progressHTML(counts){const scope=currentDeckScope.size?currentDeckScope:null,done=todayReviews(scope).length,left=(counts?.learning||0)+(counts?.review||0),total=done+left;
