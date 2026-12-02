@@ -42,12 +42,13 @@ export function allocateDay({cards,day=localDayKey(),config={},capacityTarget,ca
   const selectedDue=[],deferred=[];
   const newAvailable=available.filter(c=>c.phase==='new');
   const alreadyIntroduced=cards.filter(c=>c.introducedDay===day).length;
-  const globalRoom=Math.max(0,cfg.globalNewLimit-alreadyIntroduced),newCost=observedCosts.newPerNewCard??3;
+  const unlimitedNew=cfg.globalNewLimit==null,gLimit=unlimitedNew?Infinity:cfg.globalNewLimit;/* sin límite (2/12): entran todas las nuevas, sin depender de la capacidad */
+  const globalRoom=unlimitedNew?Infinity:Math.max(0,cfg.globalNewLimit-alreadyIntroduced),newCost=observedCosts.newPerNewCard??3;
   const backlog=due.length>0||shortCandidates.length>0;
   // Only an explicitly configured minimum may reserve new-card capacity ahead of overdue cards.
   const minimum=backlog?Math.min(Math.max(0,Number(cfg.minimumNewWithBacklog)||0),globalRoom,newAvailable.length,
     Math.floor(Math.max(0,capacity-used)/newCost)):0;
-  const reservedNew=takeNewCards({cards:newAvailable,count:minimum,day,deckPriority,deckLimits,globalLimit:cfg.globalNewLimit,allCards:cards});
+  const reservedNew=takeNewCards({cards:newAvailable,count:minimum,day,deckPriority,deckLimits,globalLimit:gLimit,allCards:cards});
   used+=reservedNew.length*newCost;
   for(const c of dueForAssignment){const cost=cardCost(c,observedCosts);if(used+cost<=capacity){selectedDue.push(c);used+=cost;}else deferred.push(c);}
   const theoreticalLoadCost=shortCandidates.reduce((n,c)=>n+cardCost(c,observedCosts),0)+due.reduce((n,c)=>n+cardCost(c,observedCosts),0);
@@ -59,8 +60,8 @@ export function allocateDay({cards,day=localDayKey(),config={},capacityTarget,ca
       .sort((a,b)=>String(a.dueDay).localeCompare(String(b.dueDay))||String(a.id).localeCompare(String(b.id)));
     for(const c of future){const maxAdvance=Math.min(2,Math.floor(.20*(c.nominalInterval||0))),distance=effectiveDistance(day,c.dueDay,cfg.week);if(!maxAdvance||distance<1||distance>maxAdvance)continue;const cost=cardCost(c,observedCosts);if(room>=cost){advanced.push(c);room-=cost;used+=cost;}}
   }
-  const remainingNew=Math.max(0,Math.min(globalRoom,Math.floor(Math.max(0,capacity-used)/newCost))-reservedNew.length);
-  const additionalNew=takeNewCards({cards:newAvailable.filter(c=>!reservedNew.some(x=>x.id===c.id)),count:remainingNew,day,deckPriority,deckLimits,globalLimit:cfg.globalNewLimit,allCards:[...cards,...reservedNew.map(c=>({...c,introducedDay:day}))]});
+  const remainingNew=unlimitedNew?Math.max(0,newAvailable.length-reservedNew.length):Math.max(0,Math.min(globalRoom,Math.floor(Math.max(0,capacity-used)/newCost))-reservedNew.length);
+  const additionalNew=takeNewCards({cards:newAvailable.filter(c=>!reservedNew.some(x=>x.id===c.id)),count:remainingNew,day,deckPriority,deckLimits,globalLimit:gLimit,allCards:[...cards,...reservedNew.map(c=>({...c,introducedDay:day}))]});
   used+=additionalNew.length*newCost;
   const overdue=selectedDue.filter(c=>c.dueDay<day).sort((a,b)=>String(a.dueDay).localeCompare(String(b.dueDay))||masteryIndex(b).value-masteryIndex(a).value||String(a.id).localeCompare(String(b.id)));
   const dueToday=selectedDue.filter(c=>c.dueDay===day).sort((a,b)=>masteryIndex(b).value-masteryIndex(a).value||String(a.dueDay).localeCompare(String(b.dueDay))||String(a.id).localeCompare(String(b.id)));
