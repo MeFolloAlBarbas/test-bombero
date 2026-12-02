@@ -1,12 +1,12 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796231366';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796231366';
-import {createSync} from './sync.js?v=1796231366';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796231366';
-import {parseSearch,searchCards} from './search.js?v=1796231366';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796231366';
-import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796231366';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796231366';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796231366';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796232418';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796232418';
+import {createSync} from './sync.js?v=1796232418';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796232418';
+import {parseSearch,searchCards} from './search.js?v=1796232418';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796232418';
+import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796232418';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796232418';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796232418';
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -197,7 +197,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796231366',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796232418',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -263,7 +263,7 @@ function txDone(tx){return new Promise((resolve,reject)=>{tx.oncomplete=()=>reso
 function blobToDataURL(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob);});}
 
 // ---- Avisos y menús propios (2/12): sustituyen a alert/confirm/prompt del navegador ----
-function toast(msg,{action,onAction,ms=6000}={}){if(!root)return;$('.mk-toast',root)?.remove();const t=document.createElement('div');t.className='mk-toast';t.setAttribute('role','status');t.innerHTML=`<span></span>${action?'<button type="button"></button>':''}`;t.querySelector('span').textContent=msg;root.append(t);const close=()=>{t.classList.remove('in');setTimeout(()=>t.remove(),250);};const timer=setTimeout(close,ms);if(action){const b=t.querySelector('button');b.textContent=action;b.onclick=()=>{clearTimeout(timer);close();onAction?.();};}requestAnimationFrame(()=>t.classList.add('in'));}
+function toast(msg,{action,onAction,ms=6000}={}){if(!root)return;$('.mk-toast',root)?.remove();const t=document.createElement('div');t.className='mk-toast';t.setAttribute('role','status');t.innerHTML=`<span></span>${action?'<button type="button"></button>':''}`;t.querySelector('span').textContent=msg;root.append(t);/* estudiando: el aviso va justo encima de los botones, sin taparlos */if(view==='study'){const c=$('.mk-study-controls',root)?.getBoundingClientRect();if(c&&c.top<innerHeight)t.style.bottom=`${Math.max(18,Math.round(innerHeight-c.top+10))}px`;}const close=()=>{t.classList.remove('in');setTimeout(()=>t.remove(),250);};const timer=setTimeout(close,ms);if(action){const b=t.querySelector('button');b.textContent=action;b.onclick=()=>{clearTimeout(timer);close();onAction?.();};}requestAnimationFrame(()=>t.classList.add('in'));}
 function sheet({title='',text='',options=[],input=null}={}){return new Promise(resolve=>{if(!root)return resolve(null);$('.mk-sheet-wrap',root)?.remove();const w=document.createElement('div');w.className='mk-sheet-wrap';w.innerHTML=`<div class="mk-sheet" role="dialog" aria-modal="true">${title?'<h3></h3>':''}${text?'<p class="mk-sheet-text"></p>':''}${input?'<input class="mk-sheet-input">':''}<div class="mk-sheet-options">${options.map((o,i)=>`<button type="button" data-i="${i}" class="${o.danger?'danger':''}${o.primary?' primary':''}${o.quiet?' quiet':''}"></button>`).join('')}</div></div>`;
   if(title)w.querySelector('h3').textContent=title;if(text)w.querySelector('.mk-sheet-text').textContent=text;const inp=w.querySelector('.mk-sheet-input');if(inp){inp.value=input.value||'';inp.placeholder=input.placeholder||'';if(input.type)inp.type=input.type;if(input.type==='number'){inp.inputMode='numeric';inp.min='0';}}
   w.querySelectorAll('.mk-sheet-options button').forEach(b=>{const o=options[+b.dataset.i];b.textContent=o.label;b.onclick=()=>done({value:o.value,input:inp?inp.value:undefined});});
@@ -511,11 +511,8 @@ function dayBadgeHTML(){const all=new Set(cache.decks.map(d=>d.id)),c=dueCountsF
 function masteryLine(d){const ids=new Set([d.id,...collectDesc(d)]);let tot=0,dom=0;for(const c of cache.cards){if(c.deletedAt||c.suspended||!ids.has(c.deckId))continue;tot++;if(c.phase==='review'&&(c.nominalInterval||0)>=DOMINADA)dom++;}
   if(!tot)return '';const p=dom/tot;return `<span class="mk-mastery" title="${Math.round(p*100)} % en el tope de 16 días (${dom.toLocaleString('es-ES')} de ${tot.toLocaleString('es-ES')})"><i style="width:${(p*100).toFixed(2)}%"></i></span>`;}
 if(typeof document!=='undefined'&&!window.__mkRichPaste){window.__mkRichPaste=1;document.addEventListener('paste',e=>{const el=e.target?.closest?.('.mk-rich');if(!el)return;const t=e.clipboardData?.getData('text/plain');if(t==null)return;e.preventDefault();document.execCommand('insertText',false,t);},true);}
-// Concentración: cada 50 tarjetas, un aviso discreto con el ritmo de esa tanda; tras ~45 min seguidos, sugerencia de descanso corto
-// (descansar 5 min cada tres cuartos de hora mantiene la atención y deja hacer más tarjetas al final del día).
-let lastBreakHint=0;
+// Concentración: cada 50 tarjetas, un aviso discreto con el ritmo de esa tanda.
 function paceNotes(){const ts=todayReviews(null).map(r=>Number(r.answeredAt)).sort((a,b)=>a-b),n=ts.length;if(!n)return;
   if(n%50===0&&n>=50){const mins=Math.max(1,Math.round((ts[n-1]-ts[n-50])/60e3));let avg='';const blocks=[];for(let i=50;i<=n-50;i+=50)blocks.push((ts[i-1]-ts[i-50])/60e3);if(blocks.length){const m=blocks.reduce((a,b)=>a+b,0)/blocks.length;if(mins<m*0.9)avg=' · más rápida que tus anteriores';}
     toast(`${n} hoy · esta tanda de 50 en ${mins} min${avg}`,{ms:2600});}
-  let start=ts[n-1];for(let i=n-1;i>0;i--){if(ts[i]-ts[i-1]>5*60e3)break;start=ts[i-1];}
-  const run=ts[n-1]-start;if(run>=45*60e3&&Date.now()-lastBreakHint>40*60e3){lastBreakHint=Date.now();toast('Llevas 45 min seguidos: 5 minutos de descanso ayudan a retener',{ms:4500});}}
+}
