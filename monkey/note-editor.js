@@ -1,4 +1,4 @@
-import {mapMediaRefs,replaceFields} from './anki-import.js?v=1796234087';
+import {mapMediaRefs,replaceFields} from './anki-import.js?v=1796234283';
 
 export function findCardTemplate(card,note,templates){
   if(!note?.modelId)return null;
@@ -43,7 +43,7 @@ export function prepareNoteEdit({note,fields,tags,cards,notes,templates,mediaNam
     const activeNote=isEditedNote?nextNote:cardNote;
     const template=findCardTemplate(card,activeNote,nextTemplates);
     if(template){Object.assign(nextCard,renderFromTemplate(card,activeNote,template,mediaNames));}
-    else{nextCard.frontHtml=mapMediaRefs(activeNote.fields?.Front??card.frontHtml??'',mediaNames);nextCard.backHtml=mapMediaRefs(activeNote.fields?.Back??card.backHtml??'',mediaNames);}
+    else{const f=activeNote.fields?.Front??card.frontHtml??'',b=activeNote.fields?.Back??card.backHtml??'';nextCard.frontHtml=mapMediaRefs(f,mediaNames);nextCard.backHtml=mapMediaRefs(`${f}<hr id="answer">${b}`,mediaNames);}   // como la «Básica» de Anki: el reverso muestra también la pregunta
     affected.set(card.id,nextCard);
   }
   return {note:nextNote,cards:[...affected.values()],templates:nextTemplates.filter(t=>updatedTemplateIds.includes(t.id)),allTemplates:nextTemplates,affectedCardCount:affected.size,updatedTemplateIds};
