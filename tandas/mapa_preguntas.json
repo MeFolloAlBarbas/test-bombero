@@ -7477,73 +7477,19 @@
 ],
 "conf": "src"
 },
-"1075": {
-"m": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. II",
-"p": [
-9
-],
-"conf": "src",
-"pendiente": 1
-},
-"1076": {
-"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
-"p": [
-19,
-30,
-31
-],
-"conf": "src",
-"pendiente": 1
-},
-"1077": {
-"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
-"p": [
-11
-],
-"conf": "src",
-"pendiente": 1
-},
-"1078": {
-"m": "Bloque II - Tema 25 - Equipos de corte térmico y soldadura",
-"p": [
-4,
-24
-],
-"conf": "src",
-"pendiente": 1
-},
-"1079": {
-"m": "Bloque II - Tema 05 - Incendios de vegetación",
-"p": [
-8,
-9
-],
-"conf": "src",
-"pendiente": 1
-},
-"1080": {
-"m": "Bloque II - Tema 19 - Infraestructuras eléctricas",
-"p": [
-16
-],
-"conf": "src",
-"pendiente": 1
-},
 "1081": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1082": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1083": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
@@ -7551,120 +7497,105 @@
 11,
 12
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1084": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1085": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1086": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1087": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1088": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1089": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1090": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1091": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1092": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1093": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1094": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1095": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1096": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1097": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1098": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
@@ -7672,24 +7603,21 @@
 7,
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1099": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1100": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1101": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
@@ -7697,352 +7625,301 @@
 8,
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1102": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1103": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1104": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1105": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 11
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1106": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 12
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1107": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 12
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1108": {
 "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
 "p": [
 13
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1109": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 1
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1110": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 1
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1111": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 1
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1112": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 1
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1113": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 1
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1114": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 1
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1115": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 2
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1116": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 2
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1117": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 2
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1118": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 2
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1119": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1120": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1121": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1122": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1123": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
-},
-"1124": {
-"m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
-"p": [
-4
-],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1125": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1126": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1127": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1128": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1129": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1130": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1131": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1132": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1133": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1135": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1136": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1137": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1138": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1139": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1140": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1141": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1142": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1143": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1144": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1145": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1146": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
@@ -8050,32 +7927,28 @@
 14,
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1147": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 14
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1148": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1149": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1150": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
@@ -8083,40 +7956,35 @@
 3,
 15
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1151": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1152": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1153": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1154": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1155": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
@@ -8124,48 +7992,42 @@
 4,
 15
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1156": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1157": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1158": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1159": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1160": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1161": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
@@ -8173,88 +8035,77 @@
 7,
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1162": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1163": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1164": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1165": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1166": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1167": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1168": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 10
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1169": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 12
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1170": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 15
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1171": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 12
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1172": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
@@ -8262,8 +8113,7 @@
 14,
 15
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1173": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
@@ -8271,16 +8121,14 @@
 15,
 16
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1174": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 16
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1175": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
@@ -8288,40 +8136,35 @@
 16,
 17
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1176": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1177": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 14
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1178": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
 "p": [
 14
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1179": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 1
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1180": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
@@ -8329,32 +8172,28 @@
 1,
 2
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1181": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 2
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1182": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 1
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1183": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 1
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1184": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
@@ -8362,48 +8201,42 @@
 1,
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1185": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 1
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1186": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1187": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 2
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1188": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1189": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1190": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
@@ -8411,24 +8244,21 @@
 4,
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1191": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1192": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1193": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
@@ -8436,80 +8266,70 @@
 4,
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1194": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1195": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1196": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1197": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1198": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1199": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 10
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1200": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 11
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1201": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 12
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1202": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 13
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1203": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
@@ -8517,16 +8337,14 @@
 14,
 15
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1204": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 16
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1205": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
@@ -8534,168 +8352,147 @@
 18,
 19
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1206": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 21
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1207": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 20
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1208": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 20
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1209": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 24
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1210": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 27
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1211": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 27
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1212": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 28
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1213": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
 "p": [
 25
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1214": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1215": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1216": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1217": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1218": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1219": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1220": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1221": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1222": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1223": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1224": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1225": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1226": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
@@ -8703,24 +8500,21 @@
 6,
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1227": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1228": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1229": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
@@ -8728,8 +8522,7 @@
 9,
 11
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1230": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
@@ -8737,141 +8530,1060 @@
 11,
 18
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1231": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 12
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1232": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 13
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1233": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 13
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1234": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 13
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1235": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 16
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1236": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 16
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1237": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 17
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1238": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 18
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1239": {
 "m": "Bloque II - Tema 10 - Rescate en ascensores",
 "p": [
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1240": {
 "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1241": {
 "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1242": {
 "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1243": {
 "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1244": {
 "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1245": {
 "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1246": {
 "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1247": {
 "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
 "p": [
 7
+],
+"conf": "src"
+},
+"1079": {
+"m": "Bloque II - Tema 05 - Incendios de vegetación",
+"p": [
+8,
+9
+],
+"conf": "src"
+},
+"1124": {
+"m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+"p": [
+4
+],
+"conf": "src"
+},
+"1248": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+1
+],
+"conf": "src",
+"pendiente": 1
+},
+"1249": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+1
+],
+"conf": "src",
+"pendiente": 1
+},
+"1250": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+2
+],
+"conf": "src",
+"pendiente": 1
+},
+"1251": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+2
+],
+"conf": "src",
+"pendiente": 1
+},
+"1252": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+3
+],
+"conf": "src",
+"pendiente": 1
+},
+"1253": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+4
+],
+"conf": "src",
+"pendiente": 1
+},
+"1254": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+4
+],
+"conf": "src",
+"pendiente": 1
+},
+"1255": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+4
+],
+"conf": "src",
+"pendiente": 1
+},
+"1256": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+4
+],
+"conf": "src",
+"pendiente": 1
+},
+"1257": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+5
+],
+"conf": "src",
+"pendiente": 1
+},
+"1258": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+5
+],
+"conf": "src",
+"pendiente": 1
+},
+"1259": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+5
+],
+"conf": "src",
+"pendiente": 1
+},
+"1260": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+5
+],
+"conf": "src",
+"pendiente": 1
+},
+"1261": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+5
+],
+"conf": "src",
+"pendiente": 1
+},
+"1262": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+5
+],
+"conf": "src",
+"pendiente": 1
+},
+"1263": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+5
+],
+"conf": "src",
+"pendiente": 1
+},
+"1264": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+5
+],
+"conf": "src",
+"pendiente": 1
+},
+"1265": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+5
+],
+"conf": "src",
+"pendiente": 1
+},
+"1266": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+5
+],
+"conf": "src",
+"pendiente": 1
+},
+"1267": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+6
+],
+"conf": "src",
+"pendiente": 1
+},
+"1268": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+6
+],
+"conf": "src",
+"pendiente": 1
+},
+"1269": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+6
+],
+"conf": "src",
+"pendiente": 1
+},
+"1270": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+8
+],
+"conf": "src",
+"pendiente": 1
+},
+"1271": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+8
+],
+"conf": "src",
+"pendiente": 1
+},
+"1272": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"1273": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"1274": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+8
+],
+"conf": "src",
+"pendiente": 1
+},
+"1275": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"1276": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"1277": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"1278": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"1279": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"1280": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1281": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1282": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+4
+],
+"conf": "src",
+"pendiente": 1
+},
+"1283": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+4
+],
+"conf": "src",
+"pendiente": 1
+},
+"1284": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+4
+],
+"conf": "src",
+"pendiente": 1
+},
+"1285": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+4
+],
+"conf": "src",
+"pendiente": 1
+},
+"1286": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+5
+],
+"conf": "src",
+"pendiente": 1
+},
+"1287": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+5
+],
+"conf": "src",
+"pendiente": 1
+},
+"1288": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+5
+],
+"conf": "src",
+"pendiente": 1
+},
+"1289": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+5
+],
+"conf": "src",
+"pendiente": 1
+},
+"1290": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+5
+],
+"conf": "src",
+"pendiente": 1
+},
+"1291": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+6
+],
+"conf": "src",
+"pendiente": 1
+},
+"1292": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+6
+],
+"conf": "src",
+"pendiente": 1
+},
+"1293": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+6
+],
+"conf": "src",
+"pendiente": 1
+},
+"1294": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+6,
+8
+],
+"conf": "src",
+"pendiente": 1
+},
+"1295": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+6
+],
+"conf": "src",
+"pendiente": 1
+},
+"1296": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+7
+],
+"conf": "src",
+"pendiente": 1
+},
+"1297": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+7
+],
+"conf": "src",
+"pendiente": 1
+},
+"1298": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+7
+],
+"conf": "src",
+"pendiente": 1
+},
+"1299": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+7
+],
+"conf": "src",
+"pendiente": 1
+},
+"1300": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+7
+],
+"conf": "src",
+"pendiente": 1
+},
+"1301": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+8
+],
+"conf": "src",
+"pendiente": 1
+},
+"1302": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+8
+],
+"conf": "src",
+"pendiente": 1
+},
+"1303": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+8
+],
+"conf": "src",
+"pendiente": 1
+},
+"1304": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+8
+],
+"conf": "src",
+"pendiente": 1
+},
+"1305": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+8
+],
+"conf": "src",
+"pendiente": 1
+},
+"1306": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+8
+],
+"conf": "src",
+"pendiente": 1
+},
+"1307": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"1308": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"1309": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"1310": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"1311": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1312": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1313": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1314": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1315": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1316": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1317": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1318": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1319": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1320": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1321": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1322": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1323": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+12
+],
+"conf": "src",
+"pendiente": 1
+},
+"1324": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+12
+],
+"conf": "src",
+"pendiente": 1
+},
+"1325": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+12
+],
+"conf": "src",
+"pendiente": 1
+},
+"1326": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+12
+],
+"conf": "src",
+"pendiente": 1
+},
+"1327": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+12
+],
+"conf": "src",
+"pendiente": 1
+},
+"1328": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+8
+],
+"conf": "src",
+"pendiente": 1
+},
+"1329": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+3
+],
+"conf": "src",
+"pendiente": 1
+},
+"1330": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+3
+],
+"conf": "src",
+"pendiente": 1
+},
+"1331": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+3
+],
+"conf": "src",
+"pendiente": 1
+},
+"1332": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+4
+],
+"conf": "src",
+"pendiente": 1
+},
+"1333": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+5
+],
+"conf": "src",
+"pendiente": 1
+},
+"1334": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+5
+],
+"conf": "src",
+"pendiente": 1
+},
+"1335": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+6
+],
+"conf": "src",
+"pendiente": 1
+},
+"1336": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+6
+],
+"conf": "src",
+"pendiente": 1
+},
+"1337": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+6
+],
+"conf": "src",
+"pendiente": 1
+},
+"1338": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+6
+],
+"conf": "src",
+"pendiente": 1
+},
+"1339": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+6
+],
+"conf": "src",
+"pendiente": 1
+},
+"1340": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+7
+],
+"conf": "src",
+"pendiente": 1
+},
+"1341": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+7
+],
+"conf": "src",
+"pendiente": 1
+},
+"1342": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+8
+],
+"conf": "src",
+"pendiente": 1
+},
+"1343": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"1344": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"1345": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"1346": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1347": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1348": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1349": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1350": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1351": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1352": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1353": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+12
+],
+"conf": "src",
+"pendiente": 1
+},
+"1354": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+15
+],
+"conf": "src",
+"pendiente": 1
+},
+"1355": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+15
+],
+"conf": "src",
+"pendiente": 1
+},
+"1356": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+15
+],
+"conf": "src",
+"pendiente": 1
+},
+"1357": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+48
+],
+"conf": "src",
+"pendiente": 1
+},
+"1358": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+15
+],
+"conf": "src",
+"pendiente": 1
+},
+"1359": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1360": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+7,
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"1361": {
+"m": "Bloque II - Tema 24 - Equipos de protección individual de las vías respiratorias",
+"p": [
+5
+],
+"conf": "src",
+"pendiente": 1
+},
+"1362": {
+"m": "Bloque II - Tema 22 - Instalaciones de la edificación. Agua fría consumo humano (AFCH)",
+"p": [
+4
 ],
 "conf": "src",
 "pendiente": 1

@@ -2154,6 +2154,927 @@
    },
    "dib": 1,
    "img": "<svg viewBox=\"0 0 260 180\" role=\"img\" aria-label=\"Diagrama de fases genérico: eje horizontal temperatura, eje vertical presión; tres zonas sólido, líquido y gas separadas por tres curvas que se juntan en el punto A; la curva entre líquido y gas termina en el punto B\"><g stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"><line x1=\"30\" y1=\"160\" x2=\"250\" y2=\"160\"/><line x1=\"30\" y1=\"160\" x2=\"30\" y2=\"10\"/><path d=\"M40 155 Q 80 140 100 110\"/><path d=\"M100 110 L 115 15\"/><path d=\"M100 110 Q 160 85 210 40\"/></g><circle cx=\"100\" cy=\"110\" r=\"5\" fill=\"#d33\"/><circle cx=\"210\" cy=\"40\" r=\"5\" fill=\"#d33\"/><g font-family=\"sans-serif\" font-size=\"13\" fill=\"currentColor\"><text x=\"48\" y=\"60\">Sólido</text><text x=\"140\" y=\"45\">Líquido</text><text x=\"160\" y=\"130\">Gas</text><text x=\"86\" y=\"128\" font-weight=\"bold\">A</text><text x=\"218\" y=\"38\" font-weight=\"bold\">B</text><text x=\"200\" y=\"175\" font-size=\"11\">Temperatura</text><text x=\"4\" y=\"12\" font-size=\"11\">P</text></g></svg>"
+  },
+  {
+   "id": 1329,
+   "t": "ACS",
+   "d": "normal",
+   "q": "Según el CTE, la red de distribución de ACS debe tener red de retorno cuando la tubería de ida al punto de consumo más alejado mide…",
+   "o": [
+    "10 m o más.",
+    "15 m o más.",
+    "25 m o más."
+   ],
+   "c": 1,
+   "o4": "20 m o más.",
+   "que": "El CTE exige <mark>red de retorno</mark> (individual o centralizada) cuando la ida al punto más alejado es <mark>igual o mayor que 15 m</mark>.",
+   "porque": "Sin retorno, el agua de una tubería larga se enfría mientras nadie consume: al abrir el grifo sale fría un buen rato (se tira agua) y el agua templada parada favorece la legionela. El retorno la mantiene circulando caliente.",
+   "ojo": "Es «igual o mayor»: con 15 m justos ya hace falta.",
+   "rec": "15 m de ida → toca vuelta.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 3",
+   "tq": "¿Desde qué longitud de ida exige el CTE red de retorno de ACS?",
+   "ta": "15 m o más.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     3
+    ]
+   },
+   "ex": 1,
+   "cifra": 1
+  },
+  {
+   "id": 1330,
+   "t": "ACS",
+   "d": "normal",
+   "q": "En la base de los montantes de retorno de ACS, ¿qué se coloca según el CTE?",
+   "o": [
+    "Purgadores automáticos para sacar el aire.",
+    "Válvulas antirretorno en cada montante.",
+    "Válvulas de asiento para regular y equilibrar el retorno."
+   ],
+   "c": 2,
+   "o4": "Vasos de expansión individuales.",
+   "que": "En los montantes el retorno se toma <mark>desde su parte superior</mark>, por debajo de la última derivación, y en su base se ponen <mark>válvulas de asiento</mark> para <mark>regular y equilibrar hidráulicamente</mark> el retorno.",
+   "porque": "Cada montante tiene una longitud y pérdida de carga distinta: sin equilibrar, el agua volvería sobre todo por el montante más corto y los demás se quedarían fríos. La válvula de asiento frena los que «tiran» más.",
+   "ojo": "Los purgadores van en los puntos altos (donde se acumula el aire), no en la base.",
+   "rec": "Base del montante = asiento para equilibrar.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 3",
+   "tq": "Montantes de retorno de ACS: ¿qué va en su base?",
+   "ta": "Válvulas de asiento (regular y equilibrar).",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     3
+    ]
+   }
+  },
+  {
+   "id": 1331,
+   "t": "ACS",
+   "d": "normal",
+   "q": "En una vivienda con dos baños se ducha a menudo más de una persona a la vez. ¿Qué producción individual de ACS es la más indicada?",
+   "o": [
+    "Acumulación individual (calentador acumulador).",
+    "Instantánea con un calentador de gas.",
+    "Instantánea con un termo eléctrico pequeño."
+   ],
+   "c": 0,
+   "o4": "Instantánea con caldera mixta.",
+   "que": "La <mark>acumulación individual</mark> da <mark>caudales mucho más elevados</mark> con potencias menores, aunque con volumen finito: es la ideal cuando hay <mark>consumos simultáneos</mark>. La instantánea da ACS infinita en el tiempo, pero con <mark>caudal instantáneo limitado</mark>.",
+   "porque": "Un aparato instantáneo tiene que calentar en el momento todo el caudal que sale: si se abren dos duchas, su potencia se reparte y ninguna sale bien caliente. El acumulador ya tiene el agua caliente guardada y puede soltar mucho caudal a la vez.",
+   "ojo": "El termo eléctrico es un aparato de acumulación, no instantáneo, y el manual lo sitúa en consumos reducidos.",
+   "rec": "Instantánea: infinita pero estrecha. Acumulación: ancha pero finita.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 3",
+   "tq": "Varias duchas a la vez en una vivienda: ¿instantánea o acumulación?",
+   "ta": "Acumulación individual (más caudal).",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     3
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1332,
+   "t": "ACS",
+   "d": "difícil",
+   "q": "Un calentador instantáneo de gas funciona bien con el grifo abierto, pero si lo abres solo un hilo no llega a encender. ¿Qué explica más probablemente este comportamiento?",
+   "o": [
+    "Falta presión de gas en la acometida.",
+    "Un caudal tan pequeño no mueve la membrana que abre el gas.",
+    "El termostato aún detecta el agua caliente de antes."
+   ],
+   "c": 1,
+   "o4": "La bujía necesita más caudal para hacer chispa.",
+   "que": "En el calentador instantáneo de gas, al abrir el grifo <mark>el agua que circula acciona una membrana asociada a la válvula de gas</mark>; solo entonces llega gas a los quemadores. Al cerrar, la membrana vuelve a su origen.",
+   "porque": "Paso a paso: la señal para encender no es eléctrica ni de temperatura, es el propio <mark>empuje del agua</mark> sobre la membrana. Con un hilo de agua el empuje no basta para desplazarla, la válvula de gas sigue cerrada y no hay llama.",
+   "ojo": "Si faltara gas, tampoco encendería con el grifo abierto del todo; aquí sí enciende, así que el gas llega.",
+   "rec": "Sin caudal no hay membrana; sin membrana no hay gas.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 4",
+   "tq": "Calentador que no enciende con el grifo apenas abierto: ¿por qué?",
+   "ta": "El poco caudal no mueve la membrana de la válvula de gas.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     4
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1333,
+   "t": "ACS",
+   "d": "normal",
+   "q": "En la parte inferior de una caldera mixta salen cinco tuberías. ¿Cuál de estas NO es una de ellas?",
+   "o": [
+    "Retorno del circuito de calefacción.",
+    "Entrada de gas natural o GLP.",
+    "Retorno de agua caliente sanitaria."
+   ],
+   "c": 2,
+   "o4": "Entrada de agua fría.",
+   "que": "Las cinco tuberías son: <mark>ida de calefacción, salida de agua caliente, gas, entrada de agua fría y retorno de calefacción</mark>. Cuatro son hidráulicas y una de combustible.",
+   "porque": "La calefacción es un circuito cerrado (ida y retorno), pero el ACS es abierto: el agua fría entra, se calienta y se va por el grifo. No vuelve a la caldera, por eso no hay retorno de ACS.",
+   "ojo": "El retorno de ACS existe en instalaciones con red de recirculación (centralizadas o de más de 15 m), no en las cinco tomas de una caldera mixta.",
+   "rec": "Calefacción: ida y vuelta. ACS: solo ida.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 5",
+   "tq": "Caldera mixta: ¿cuál NO es de sus cinco tuberías?",
+   "ta": "Un retorno de ACS (el ACS no vuelve).",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1334,
+   "t": "ACS",
+   "d": "normal",
+   "q": "Un día de invierno, en una vivienda con caldera mixta, los radiadores se enfrían mientras alguien se ducha. ¿Qué indica?",
+   "o": [
+    "La caldera funciona bien: mientras se pide ACS, deja la calefacción.",
+    "Avería de la válvula de tres vías: debería dar las dos cosas.",
+    "Falta presión en el circuito de calefacción."
+   ],
+   "c": 0,
+   "o4": "La bomba circuladora está bloqueada.",
+   "que": "La caldera mixta produce <mark>ACS o calefacción, pero no las dos a la vez</mark>, y el <mark>ACS siempre es prioritario</mark>.",
+   "porque": "Al pedir ACS, el flujostato avisa al control y la válvula de tres vías desvía el agua del serpentín hacia el intercambiador de placas. Toda la potencia va al agua de la ducha y los radiadores dejan de recibir agua caliente hasta que se cierra el grifo.",
+   "ojo": "La válvula de tres vías no reparte entre los dos usos: elige uno. Que los radiadores se enfríen es justo su funcionamiento normal.",
+   "rec": "Caldera mixta: o ducha o radiador; manda la ducha.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 5",
+   "tq": "Caldera mixta: ¿calefacción y ACS a la vez?",
+   "ta": "No: una u otra, con prioridad del ACS.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     5
+    ]
+   },
+   "int": 1,
+   "apl": 1
+  },
+  {
+   "id": 1335,
+   "t": "ACS",
+   "d": "normal",
+   "q": "¿Cómo es un aparato de gas tipo B?",
+   "o": [
+    "Toma el aire del exterior y expulsa los humos al exterior.",
+    "Toma el aire del local y saca los humos por un conducto exclusivo.",
+    "Toma el aire del local y vierte los humos en el propio local."
+   ],
+   "c": 1,
+   "o4": "Toma el aire de un conducto y vierte los humos al local.",
+   "que": "Tipo B: los productos de la combustión se conducen al exterior por un <mark>conducto exclusivo</mark> (tiro natural o forzado), pero <mark>el aire lo toma del local</mark>. Ejemplos: calderas y calentadores de gas no estancos.",
+   "porque": "Como quema el aire de la habitación, la combustión no queda aislada del local: si el local se queda sin aire o el tiro falla, los humos pueden volver a la habitación. Por eso A y B se llaman atmosféricos.",
+   "ojo": "Aire y humos al exterior por conducto estanco es el tipo C; humos al local, el tipo A (cocinas).",
+   "rec": "A: Al local. B: Bien sacados, mal tomados. C: Cerrado.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 6",
+   "tq": "Aparato de gas tipo B",
+   "ta": "Aire del local; humos al exterior por conducto exclusivo.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1336,
+   "t": "ACS",
+   "d": "normal",
+   "q": "¿Desde cuándo prohíbe el RITE instalar aparatos atmosféricos (tipos A y B) en lugar de estancos?",
+   "o": [
+    "1 de enero de 2008.",
+    "1 de enero de 2013.",
+    "1 de enero de 2010."
+   ],
+   "c": 2,
+   "o4": "1 de enero de 2006.",
+   "que": "Los aparatos <mark>atmosféricos</mark> (A y B, toman el aire del local) están prohibidos por el RITE desde el <mark>1 de enero de 2010</mark>; desde entonces se instalan <mark>estancos, de tipo C</mark>.",
+   "porque": "En un atmosférico, cualquier fallo de tiro o de ventilación devuelve el monóxido de carbono a la vivienda. El estanco toma el aire y expulsa los humos por conductos cerrados al exterior, así que la habitación queda separada de la combustión.",
+   "ojo": "Es una prohibición para instalaciones nuevas: en intervenciones seguiremos encontrando aparatos tipo B antiguos.",
+   "rec": "2010: adiós a los atmosféricos.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 6",
+   "tq": "¿Desde cuándo prohíbe el RITE los aparatos atmosféricos?",
+   "ta": "1 de enero de 2010.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     6
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1337,
+   "t": "ACS",
+   "d": "normal",
+   "q": "En un edificio antiguo que no puede sacar los humos por cubierta, ¿qué calentador puede evacuar excepcionalmente por fachada?",
+   "o": [
+    "Uno de hasta 24,4 kW, de tipo B o C.",
+    "Uno de hasta 70 kW, solo de tipo C.",
+    "Uno de hasta 35 kW, solo de tipo C."
+   ],
+   "c": 0,
+   "o4": "Uno de hasta 24,4 kW, solo de tipo A.",
+   "que": "Excepción a la evacuación por cubierta (instalaciones antiguas sin esa posibilidad): aparatos de GLP y GN, <mark>calderas tipo C hasta 70 kW</mark> y <mark>calentadores hasta 24,4 kW, de tipo B o C</mark>.",
+   "porque": "La regla general del RITE es sacar los humos por encima de la cubierta, lejos de ventanas y personas. La fachada solo se tolera para aparatos pequeños, donde el caudal de humos es limitado, cuando el edificio no permite otra cosa.",
+   "ojo": "Los 70 kW son de las calderas tipo C, no de los calentadores. Y el calentador puede ser B o C; la caldera, solo C.",
+   "rec": "Calentador 24,4, de tipo B o C; caldera 70, solo tipo C.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 6",
+   "tq": "Evacuación por fachada: potencia máxima del calentador",
+   "ta": "24,4 kW, de tipo B o C.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     6
+    ]
+   },
+   "cifra": 1,
+   "apl": 1
+  },
+  {
+   "id": 1338,
+   "t": "ACS",
+   "d": "normal",
+   "q": "En la chimenea colectiva concéntrica del dibujo, ¿por dónde van los productos de la combustión de los aparatos?",
+   "o": [
+    "Por el conducto exterior (2).",
+    "Por el conducto central (1).",
+    "Por los dos, según el aparato."
+   ],
+   "c": 1,
+   "o4": "Por ninguno: salen por fachada.",
+   "que": "En la chimenea colectiva de <mark>dos canalizaciones concéntricas</mark>, la <mark>central</mark> (con <mark>doble envolvente aislado</mark>) evacua los humos y la <mark>exterior</mark> lleva <mark>aire limpio</mark> a la admisión de los aparatos tipo C.",
+   "porque": "El conducto de humos va dentro y aislado para que los gases no se enfríen (y tiren bien) y no calienten ni contaminen el aire de admisión; el aire limpio baja por el anillo exterior y, de paso, se precalienta.",
+   "ojo": "La otra chimenea colectiva tiene una sola canalización de humos y cada aparato toma su aire limpio por una toma independiente.",
+   "rec": "Humo en el centro, aire alrededor.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 6",
+   "tq": "Chimenea concéntrica: ¿por dónde van los humos?",
+   "ta": "Por el conducto central (aislado); el exterior trae aire limpio.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     6
+    ]
+   },
+   "dib": 1,
+   "img": "<svg viewBox=\"0 0 240 170\" role=\"img\" aria-label=\"Chimenea colectiva en corte con dos conductos concéntricos: un conducto central marcado con 1 y un conducto exterior que lo rodea marcado con 2; dos aparatos conectados a la chimenea a distintas alturas\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><rect x=\"90\" y=\"10\" width=\"60\" height=\"150\"/><rect x=\"106\" y=\"10\" width=\"28\" height=\"150\"/><rect x=\"20\" y=\"40\" width=\"40\" height=\"34\" rx=\"4\"/><rect x=\"20\" y=\"105\" width=\"40\" height=\"34\" rx=\"4\"/><line x1=\"60\" y1=\"57\" x2=\"106\" y2=\"57\"/><line x1=\"60\" y1=\"122\" x2=\"106\" y2=\"122\"/><line x1=\"60\" y1=\"64\" x2=\"90\" y2=\"64\"/><line x1=\"60\" y1=\"129\" x2=\"90\" y2=\"129\"/></g><g font-family=\"sans-serif\" font-size=\"15\" fill=\"currentColor\"><text x=\"114\" y=\"95\">1</text><text x=\"160\" y=\"95\">2</text><line x1=\"150\" y1=\"90\" x2=\"158\" y2=\"90\" stroke=\"currentColor\"/><text x=\"22\" y=\"34\" font-size=\"12\">aparato C</text><text x=\"22\" y=\"99\" font-size=\"12\">aparato C</text></g></svg>"
+  },
+  {
+   "id": 1339,
+   "t": "ACS",
+   "d": "normal",
+   "q": "Para conectar varios aparatos a una misma chimenea colectiva, ¿qué condición NO exige el manual?",
+   "o": [
+    "Que todos usen el mismo combustible.",
+    "Que todos tengan la misma potencia.",
+    "Que todos tengan el mismo sistema de tiro."
+   ],
+   "c": 1,
+   "o4": "Que la chimenea sea de uso exclusivo para humos.",
+   "que": "Condiciones de la chimenea colectiva: <mark>todos los usuarios con el mismo combustible</mark>, <mark>con el mismo sistema de tiro</mark> y <mark>uso exclusivo para productos de la combustión</mark>. La potencia de cada aparato no tiene por qué ser igual.",
+   "porque": "Si un aparato tirase de forma natural y otro con ventilador, el forzado podría empujar humos hacia el de tiro natural; y combustibles distintos dan humos con distinta temperatura y condensación. Que uno sea más potente que otro no causa esos problemas.",
+   "ojo": "El «uso exclusivo» significa que por esa chimenea no se puede sacar otra cosa (por ejemplo, la campana de la cocina).",
+   "rec": "Chimenea compartida: mismo gas, mismo tiro, solo humos.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 6",
+   "tq": "Chimenea colectiva: ¿qué NO hace falta que compartan los aparatos?",
+   "ta": "La misma potencia.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1340,
+   "t": "ACS",
+   "d": "normal",
+   "q": "¿Para qué lleva un termo eléctrico un ánodo de magnesio dentro del depósito?",
+   "o": [
+    "Para que se corroa él en lugar del depósito.",
+    "Para medir la temperatura del agua.",
+    "Para repartir el calor de la resistencia."
+   ],
+   "c": 0,
+   "o4": "Para eliminar la cal del agua.",
+   "que": "El termo es un depósito de acero con revestimientos contra la corrosión; el <mark>ánodo de magnesio</mark> es una <mark>protección catódica por ánodo de sacrificio</mark>.",
+   "porque": "El magnesio es un metal más «activo» que el acero: en contacto con el agua, la corrosión ataca primero al magnesio, que se va gastando, y el acero del depósito queda protegido. Por eso el ánodo se revisa y se cambia.",
+   "ojo": "La temperatura la controla el termostato; el ánodo no mide nada.",
+   "rec": "Ánodo de sacrificio: se sacrifica él para salvar el depósito.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 7",
+   "tq": "Ánodo de magnesio del termo",
+   "ta": "Protección catódica: se corroe él y no el depósito.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     7
+    ]
+   }
+  },
+  {
+   "id": 1341,
+   "t": "ACS",
+   "d": "difícil",
+   "q": "Un termo eléctrico acaba de calentar todo su volumen. Alguien se da una ducha larga sin que se encienda la resistencia. ¿Cómo sale el agua?",
+   "o": [
+    "Cada vez más templada desde el primer momento.",
+    "Templada desde el principio, porque el agua fría se mezcla con la caliente.",
+    "Caliente casi hasta el final, y luego se enfría bastante deprisa."
+   ],
+   "c": 2,
+   "o4": "Igual de caliente hasta vaciar el termo del todo.",
+   "que": "El termo funciona por <mark>estratificación</mark>: el agua caliente, menos densa, queda arriba (de donde sale el ACS) y la fría que entra por abajo se queda abajo. Cuando sale agua caliente, la sustituye agua fría por debajo y <mark>el equilibrio de densidad se mantiene</mark>.",
+   "porque": "Paso a paso: como las capas no se mezclan, lo que va saliendo es siempre la capa caliente de arriba, mientras la frontera con el agua fría sube poco a poco. Solo cuando esa frontera llega a la salida empieza a salir agua fría: la caída llega casi al final y es rápida.",
+   "ojo": "La tentadora es imaginar el termo como una olla que se mezcla. La entrada de agua fría se diseña justo para no remover (en los depósitos, por abajo o con deflector).",
+   "rec": "Termo = capas: arriba caliente, abajo fría, y no se mezclan.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 7",
+   "tq": "Termo caliente y ducha larga: ¿cómo sale el agua?",
+   "ta": "Caliente casi hasta el final; luego baja deprisa (estratificación).",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     7
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1342,
+   "t": "ACS",
+   "d": "normal",
+   "q": "En la producción centralizada de ACS, ¿qué es un sistema de semiacumulación?",
+   "o": [
+    "Su depósito cubre toda la punta de demanda.",
+    "Su depósito cubre parte de la punta y la caldera apoya.",
+    "Solo acumula agua durante la mitad del día."
+   ],
+   "c": 1,
+   "o4": "Tiene la mitad de los depósitos en reserva.",
+   "que": "<mark>Acumulación</mark>: el volumen se diseña para atender la <mark>demanda punta con el agua acumulada</mark>. <mark>Semiacumulación</mark>: el volumen solo cubre <mark>una parte</mark> de esa punta y la producción (caldera) tiene que apoyar a la vez.",
+   "porque": "Es un compromiso entre tamaño de depósito y potencia de caldera: con más depósito basta una caldera pequeña; con menos depósito, la caldera tiene que ser capaz de calentar en directo lo que falta en la hora punta.",
+   "ojo": "El «semi» se refiere a la parte de la punta que cubre el depósito, no a horarios.",
+   "rec": "Semi = el depósito se queda corto y la caldera echa una mano.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 8",
+   "tq": "Semiacumulación",
+   "ta": "El depósito cubre solo parte de la punta; apoya la producción.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     8
+    ]
+   }
+  },
+  {
+   "id": 1343,
+   "t": "ACS",
+   "d": "normal",
+   "q": "¿Qué presión mínima de trabajo deben tener los depósitos de acumulación de ACS?",
+   "o": [
+    "4 bar.",
+    "6 bar.",
+    "10 bar."
+   ],
+   "c": 1,
+   "o4": "8 bar.",
+   "que": "Los depósitos de ACS deben tener una <mark>presión mínima de trabajo de 6 bar</mark> (recomendable <mark>8 bar</mark>) y una temperatura de trabajo no inferior a 70 °C por la legionela.",
+   "porque": "El depósito está conectado a la red de agua fría y además el agua se dilata al calentarse: tiene que aguantar la presión de la red más esos aumentos sin deformarse ni fugar.",
+   "ojo": "8 bar es lo recomendable, no el mínimo.",
+   "rec": "Depósito: 6 obligatorio, 8 aconsejable.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 9",
+   "tq": "Presión mínima de trabajo de un depósito de ACS",
+   "ta": "6 bar (recomendable 8).",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     9
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1344,
+   "t": "ACS",
+   "d": "normal",
+   "q": "¿Qué diferencia un interacumulador de un acumulador de ACS?",
+   "o": [
+    "El interacumulador solo almacena; el acumulador calienta.",
+    "El interacumulador lleva resistencia eléctrica; el acumulador, no.",
+    "El interacumulador lleva el intercambiador dentro y puede producir ACS."
+   ],
+   "c": 2,
+   "o4": "El interacumulador es de doble depósito.",
+   "que": "Los depósitos pueden ser <mark>interacumuladores</mark> (capaces de producir ACS, con <mark>serpentín o doble pared</mark> integrado) o <mark>acumuladores</mark>, que <mark>solo almacenan</mark> y necesitan un intercambiador exterior (normalmente de placas) y una bomba de secundario.",
+   "porque": "Para calentar el agua de consumo sin mezclarla con la de la caldera hace falta un intercambiador. En el interacumulador está dentro del propio depósito; en el acumulador está fuera, y el agua tiene que ir y volver con una bomba.",
+   "ojo": "Ninguno de los dos es una fuente de calor: los dos dependen de una caldera, un panel solar u otro foco externo.",
+   "rec": "INTERacumulador: el intercambio va INTERior.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 9",
+   "tq": "Interacumulador frente a acumulador",
+   "ta": "El inter lleva el intercambiador dentro (produce ACS); el acumulador solo almacena.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1345,
+   "t": "ACS",
+   "d": "difícil",
+   "q": "En una instalación centralizada con depósito acumulador e intercambiador de placas exterior, se avería la bomba de secundario. La caldera sigue funcionando bien. ¿Qué ocurre?",
+   "o": [
+    "Nada: el depósito sigue calentándose por su serpentín.",
+    "El depósito deja de calentarse y el ACS se va enfriando.",
+    "El agua de caldera pasa directa al depósito de consumo."
+   ],
+   "c": 1,
+   "o4": "La caldera para por sobrepresión en el primario.",
+   "que": "El <mark>acumulador</mark> solo almacena: necesita un <mark>intercambiador exterior</mark> y una <mark>bomba de secundario</mark> que haga circular el agua a calentar entre el depósito y el intercambiador.",
+   "porque": "Paso a paso: la caldera sigue calentando su circuito primario hasta el intercambiador, pero sin bomba de secundario el agua del depósito no pasa por las placas. No recibe calor, y a medida que se consume y entra agua fría, el ACS se enfría.",
+   "ojo": "La tentadora confunde el acumulador con el interacumulador: el serpentín interior es justo lo que el acumulador no tiene. Y primario y secundario nunca se mezclan.",
+   "rec": "Acumulador sin bomba de secundario = depósito sin calor.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 9",
+   "tq": "Acumulador con placas: falla la bomba de secundario",
+   "ta": "El depósito deja de calentarse (no pasa agua por el intercambiador).",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     9
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1346,
+   "t": "ACS",
+   "d": "normal",
+   "q": "¿A partir de qué capacidad debe tener un depósito de ACS un registro de limpieza de al menos DN 400 («boca de hombre»)?",
+   "o": [
+    "Más de 750 litros.",
+    "Más de 500 litros.",
+    "Más de 1.000 litros."
+   ],
+   "c": 0,
+   "o4": "Más de 300 litros.",
+   "que": "Por debajo de <mark>750 l</mark> basta un registro que permita la limpieza interior manual; por encima, el registro mínimo es <mark>DN 400</mark>, la <mark>«boca de hombre»</mark>, porque deja entrar a una persona.",
+   "porque": "Los depósitos grandes acumulan lodos e incrustaciones donde puede crecer la legionela: hay que limpiarlos por dentro y, en tamaños grandes, solo se puede hacer entrando.",
+   "ojo": "El vaciado inferior es otra conexión distinta: sirve para purgar lodos y tomar muestras.",
+   "rec": "Más de 750 l: que quepa un hombre (DN 400).",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 10",
+   "tq": "¿Desde qué capacidad lleva el depósito de ACS boca de hombre (DN 400)?",
+   "ta": "Más de 750 l.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     10
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1347,
+   "t": "ACS",
+   "d": "normal",
+   "q": "¿Para qué sirve el vaciado de la parte inferior de un depósito de ACS?",
+   "o": [
+    "Para sacar el aire acumulado y evitar ruidos.",
+    "Para que entre el agua fría sin mezclarse.",
+    "Para purgar lodos y tomar muestras para el análisis de legionela."
+   ],
+   "c": 2,
+   "o4": "Para conectar la recirculación.",
+   "que": "El <mark>vaciado inferior</mark> se usa para la <mark>purga de lodos</mark> y para la <mark>toma de muestras para los análisis de Legionela</mark>.",
+   "porque": "Los sedimentos, más pesados, se depositan en el fondo, y ahí el agua está más fría y quieta: es el punto donde mejor puede crecer la bacteria. Por eso se purga y se toman las muestras precisamente desde abajo.",
+   "ojo": "El agua fría también entra por abajo, pero por su propia conexión (o con deflector), no por el vaciado.",
+   "rec": "Abajo: lo que pesa (lodos) y lo que preocupa (legionela).",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 10",
+   "tq": "Vaciado inferior del depósito de ACS",
+   "ta": "Purga de lodos y muestras de legionela.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     10
+    ]
+   }
+  },
+  {
+   "id": 1348,
+   "t": "ACS",
+   "d": "normal",
+   "q": "Un contador de agua se compone de…",
+   "o": [
+    "Un dispositivo medidor que actúa sobre otro indicador.",
+    "Un medidor, un indicador y un regulador de caudal.",
+    "Un indicador y una válvula de corte integrada."
+   ],
+   "c": 0,
+   "o4": "Una turbina y un limitador de presión.",
+   "que": "Un contador mide e indica el volumen (m³) de agua que lo atraviesa. Se compone de un <mark>dispositivo medidor</mark> que opera sobre un <mark>dispositivo indicador</mark>. Debe estar homologado, precintado y verificado.",
+   "porque": "El medidor convierte el paso del agua en movimiento (por ejemplo, una turbina que gira) y el indicador transforma ese movimiento en la cifra que leemos. No regula ni corta nada: solo cuenta.",
+   "ojo": "La válvula de corte va a la entrada del contador, pero es un elemento aparte, no parte del contador.",
+   "rec": "Contador = mide + indica.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 11",
+   "tq": "Partes de un contador de agua",
+   "ta": "Medidor que actúa sobre un indicador.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     11
+    ]
+   }
+  },
+  {
+   "id": 1349,
+   "t": "ACS",
+   "d": "normal",
+   "q": "Todo contador lleva una válvula de corte a la entrada. ¿Qué llevan además los contadores de ACS?",
+   "o": [
+    "Un filtro de partículas.",
+    "Una válvula antirretorno.",
+    "Un manómetro de control."
+   ],
+   "c": 1,
+   "o4": "Un purgador de aire.",
+   "que": "<mark>Todo contador</mark> debe tener una <mark>válvula de corte a su entrada</mark> y los <mark>de ACS</mark>, además, una <mark>válvula antirretorno</mark>.",
+   "porque": "El agua caliente puede volver hacia atrás por dilatación o por diferencias de presión con la red de agua fría (por ejemplo, en un grifo mezclador). El antirretorno impide que el agua caliente vuelva y que el contador cuente o se dañe en sentido contrario.",
+   "ojo": "La de corte la llevan todos, fríos y calientes; la antirretorno es el añadido del de ACS.",
+   "rec": "Todos cortan; el caliente, además, no deja volver.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 11",
+   "tq": "¿Qué lleva un contador de ACS además de la válvula de corte?",
+   "ta": "Una válvula antirretorno.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     11
+    ]
+   }
+  },
+  {
+   "id": 1350,
+   "t": "ACS",
+   "d": "normal",
+   "q": "En una vivienda ves que la mariposa de registro del contador de ACS gira con todos los grifos cerrados. ¿Qué indica?",
+   "o": [
+    "Que la recirculación del edificio está funcionando.",
+    "Que el contador tiene una avería de lectura.",
+    "Que hay una fuga en el circuito de ACS."
+   ],
+   "c": 2,
+   "o4": "Que el termo está calentando agua.",
+   "que": "Con la <mark>mariposa de registro</mark> (palomilla) se puede identificar una <mark>fuga de agua sin apariencia</mark>: si se mueve <mark>sin existir consumo</mark>, hay una pérdida o fuga en el circuito de ACS.",
+   "porque": "La mariposa gira solo cuando pasa agua por el contador. Si todo está cerrado y aun así pasa agua, esa agua se está escapando en algún punto después del contador: la fuga puede estar oculta en una pared o bajo el suelo.",
+   "ojo": "Calentar agua no hace girar el contador: no entra agua nueva si nadie la gasta.",
+   "rec": "Palomilla que gira sin grifo abierto = fuga escondida.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 11",
+   "tq": "Mariposa del contador girando sin consumo",
+   "ta": "Fuga en el circuito.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     11
+    ]
+   },
+   "int": 1,
+   "apl": 1
+  },
+  {
+   "id": 1351,
+   "t": "ACS",
+   "d": "normal",
+   "q": "En un vaso o depósito de expansión, ¿qué hay en la zona que no está en contacto con el agua?",
+   "o": [
+    "Aire o un gas inerte, normalmente nitrógeno.",
+    "Agua glicolada a presión.",
+    "Vacío, para absorber mejor la presión."
+   ],
+   "c": 0,
+   "o4": "Oxígeno a presión.",
+   "que": "El vaso de expansión es un depósito metálico dividido por una <mark>membrana elástica impermeable</mark>: una zona en contacto con el fluido y otra <mark>llena de aire o gas inerte (suele ser nitrógeno)</mark>.",
+   "porque": "El gas es compresible y el agua no: cuando el agua se calienta y se dilata, empuja la membrana y comprime el gas en vez de reventar una unión. Se prefiere nitrógeno porque no oxida el acero del vaso y se escapa menos por la membrana que el aire.",
+   "ojo": "Con vacío no habría «muelle» que devolviera el agua cuando se enfría: el gas sí empuja la membrana de vuelta al bajar la temperatura.",
+   "rec": "Vaso de expansión: agua de un lado, nitrógeno del otro.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 11",
+   "tq": "Gas del vaso de expansión",
+   "ta": "Aire o gas inerte (normalmente nitrógeno).",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     11
+    ]
+   }
+  },
+  {
+   "id": 1352,
+   "t": "ACS",
+   "d": "normal",
+   "q": "¿Cómo se comportan las tuberías termoplásticas de ACS con la temperatura?",
+   "o": [
+    "Soportan más presión cuanto más calientes están.",
+    "Su resistencia a la presión no cambia con la temperatura.",
+    "Cuanto mayor es la temperatura, menos presión soportan."
+   ],
+   "c": 2,
+   "o4": "Solo se ven afectadas por debajo de 0 °C.",
+   "que": "Los <mark>termoplásticos</mark> se pueden usar en ACS si son de la categoría adecuada, pero <mark>cuanto mayor es la temperatura de trabajo, menor presión soportan</mark>; hay que elegir tipo y categoría según la certificación del fabricante.",
+   "porque": "Un termoplástico se ablanda al calentarse (por eso se llama así): sus cadenas de polímero se mueven con más facilidad y el tubo cede antes a la presión interior.",
+   "ojo": "Los metálicos (cobre, inoxidable) no tienen ese problema en el rango del ACS; la excepción metálica es el galvanizado por encima de 60 °C.",
+   "rec": "Plástico caliente, plástico blando.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 11",
+   "tq": "Termoplásticos de ACS y temperatura",
+   "ta": "Más temperatura → menos presión soportan.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     11
+    ]
+   }
+  },
+  {
+   "id": 1353,
+   "t": "ACS",
+   "d": "normal",
+   "q": "¿Por qué las bombas de los circuitos secundario y de recirculación de ACS suelen ser de bronce o de acero inoxidable?",
+   "o": [
+    "Porque circula agua de consumo, que se renueva y es más agresiva.",
+    "Porque trabajan a más presión que las del primario.",
+    "Porque el agua del secundario está más caliente que la del primario."
+   ],
+   "c": 0,
+   "o4": "Porque deben ser más ligeras.",
+   "que": "El <mark>primario</mark> es un circuito <mark>cerrado</mark> con agua poco agresiva que solo se renueva en reparaciones. El <mark>secundario y la recirculación</mark> son <mark>abiertos</mark>: reciben continuamente agua de consumo, <mark>mucho más agresiva</mark> con los materiales. Además no deben alterar su potabilidad: lo más adecuado es <mark>bronce o acero inoxidable</mark>.",
+   "porque": "El agua nueva trae oxígeno disuelto y sales que corroen el metal; en un circuito cerrado ese oxígeno se gasta pronto y ya no se repone. Bronce e inoxidable resisten esa corrosión y no sueltan nada al agua que se va a beber.",
+   "ojo": "El secundario no está más caliente que el primario: es el primario el que le cede el calor.",
+   "rec": "Agua que se renueva, agua que corroe.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 12",
+   "tq": "¿Por qué bombas de bronce o inoxidable en el secundario de ACS?",
+   "ta": "Agua de consumo renovada, más agresiva (y no debe perder potabilidad).",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     12
+    ]
+   }
+  },
+  {
+   "id": 1354,
+   "t": "ACS",
+   "d": "normal",
+   "q": "Según el CTE HE-4, la contribución renovable mínima para ACS (70 %) puede bajar al 60 % cuando la demanda de ACS es inferior a…",
+   "o": [
+    "5.000 l/día.",
+    "3.000 l/día.",
+    "10.000 l/día."
+   ],
+   "c": 0,
+   "o4": "1.000 l/día.",
+   "que": "Las renovables deben cubrir <mark>al menos el 70 %</mark> de la demanda anual de ACS y piscina; puede reducirse al <mark>60 %</mark> cuando la demanda de ACS es <mark>inferior a 5.000 l/día</mark>.",
+   "porque": "En instalaciones pequeñas, el coste de los captadores y depósitos por litro es mayor y cuesta más llegar al mismo porcentaje: por eso se les rebaja algo la exigencia.",
+   "ojo": "Solo cuenta la renovable in situ, de las proximidades o de biomasa sólida.",
+   "rec": "Menos de 5.000 litros: del 70 al 60.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 15",
+   "tq": "¿Cuándo baja al 60 % la renovable mínima de ACS?",
+   "ta": "Demanda inferior a 5.000 l/día.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     15
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1355,
+   "t": "ACS",
+   "d": "normal",
+   "q": "¿Qué tipo de captador solar térmico es el más común en las instalaciones de apoyo solar?",
+   "o": [
+    "El de tubos de vacío, por ser el más eficiente.",
+    "El plano, aunque no es el más eficiente.",
+    "El de termosifón con depósito separado."
+   ],
+   "c": 1,
+   "o4": "El fotovoltaico híbrido.",
+   "que": "El <mark>captador plano</mark> es <mark>el más común</mark>, aunque <mark>no el más eficiente</mark>: tubos bajo un vidrio en una caja cerrada que atrapan el calor por <mark>efecto invernadero</mark>. El más eficiente es el de <mark>tubos de vacío</mark>.",
+   "porque": "El plano es sencillo, robusto y barato; los tubos de vacío retienen mejor el calor (el vacío casi no deja escapar calor), pero son más caros y delicados.",
+   "ojo": "Que sea el más usado no lo hace el mejor: el tribunal juega con esa confusión.",
+   "rec": "Plano = popular; vacío = eficiente.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 15",
+   "tq": "Captador solar más común",
+   "ta": "El plano (no es el más eficiente).",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     15
+    ]
+   }
+  },
+  {
+   "id": 1356,
+   "t": "ACS",
+   "d": "normal",
+   "q": "¿Qué hace circular el fluido en un captador solar de termosifón?",
+   "o": [
+    "Una bomba circuladora de bajo consumo.",
+    "La presión de la red de agua fría.",
+    "La diferencia de densidad entre el fluido caliente y el frío."
+   ],
+   "c": 2,
+   "o4": "El vapor que se forma en el panel.",
+   "que": "El <mark>termosifón</mark> se basa en la relación entre <mark>densidad y temperatura</mark>: el fluido calentado por el sol, menos denso, sube; el frío baja a ocupar su hueco, y se crea un <mark>flujo continuo por presión diferencial</mark>, sin bomba.",
+   "porque": "Es el mismo fenómeno que la estratificación del termo: lo caliente pesa menos y sube. Por eso en el termosifón el depósito va siempre más alto que el panel, para que el agua caliente pueda subir a él sola.",
+   "ojo": "No necesita bomba: precisamente esa es su ventaja.",
+   "rec": "Termosifón: el calor sube solo.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 15",
+   "tq": "¿Qué mueve el fluido en un termosifón?",
+   "ta": "La diferencia de densidad (sin bomba).",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     15
+    ]
+   }
+  },
+  {
+   "id": 1357,
+   "t": "ACS",
+   "d": "difícil",
+   "q": "Caldera comunitaria de carbón, cargada por la mañana. Tras un fallo de su regulación, el agua del circuito está cada vez más caliente. ¿Qué medida evita que la instalación llegue a sobrepresión?",
+   "o": [
+    "Cortar la corriente del cuarto de calderas para pararla.",
+    "Mantener la bomba en marcha para que el agua siga circulando.",
+    "Cerrar las llaves de ida y retorno para aislar la caldera."
+   ],
+   "c": 1,
+   "o4": "Abrir del todo la puerta del hogar para que se enfríe.",
+   "que": "Qué dice el manual: en una caldera de combustible sólido, si un <mark>corte eléctrico</mark> apaga los sistemas de control, <mark>todo el combustible cargado sigue ardiendo</mark> y el agua llega a <mark>ebullición porque la bomba ya no la impulsa</mark>; aparecen sobrepresiones que debería controlar la válvula de seguridad.",
+   "porque": "Paso a paso: el carbón ya cargado no se apaga al quitar la corriente, así que el calor sigue entrando. Ese calor solo sale de la caldera si el agua circula y lo reparte por la instalación. Cortar la corriente para la bomba, y aislar la caldera deja el agua encerrada junto al fuego: en los dos casos el agua se calienta hasta hervir y sube la presión.",
+   "ojo": "Las dos opciones «prudentes» (cortar la corriente, cerrar llaves) son justo las que provocan el problema. Además, abrir de golpe la puerta del hogar puede provocar un backdraft: el manual pide abrirla con control.",
+   "rec": "Con combustible sólido, el fuego no se apaga con el interruptor: que el agua siga moviéndose.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), aparatos productores de calor, pág. 48",
+   "tq": "Caldera de carbón cargada que se sobrecalienta: ¿qué evita la sobrepresión?",
+   "ta": "Mantener la bomba en marcha (cortar corriente o aislar la caldera la hace hervir).",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     48
+    ]
+   },
+   "apl": 1,
+   "ded": 1,
+   "revisar": "deducción"
+  },
+  {
+   "id": 1358,
+   "t": "Trabajos en altura",
+   "d": "difícil",
+   "q": "Para colgar la cuerda de un rescate tienes dos anclajes buenos separados 2 m entre sí y una cinta. ¿Cómo montas el reparto para que cada anclaje soporte menos carga?",
+   "o": [
+    "Con la cinta corta y bien tensada, casi recta entre los anclajes.",
+    "Da igual: con dos anclajes, cada uno soporta la mitad.",
+    "Con la cinta larga, para que los ramales queden poco abiertos."
+   ],
+   "c": 2,
+   "o4": "Con la cinta pasada por un solo anclaje y el otro de seguro.",
+   "que": "Qué dice el manual: con dos anclajes unidos se forma un <mark>triángulo de fuerzas</mark> y el esfuerzo en cada uno <mark>aumenta a medida que se abre el ángulo</mark> entre ramales. Con una fuerza de choque de 6 kN: a <mark>60° → 58 %</mark> en cada anclaje, a <mark>120° → 100 %</mark>, a <mark>150° → 174 %</mark> y a <mark>170° → 575 %</mark>. Lo aconsejable es no pasar de <mark>60°</mark>.",
+   "porque": "Paso a paso: con dos anclajes a 2 m, una cinta corta y tensa deja los ramales casi en línea, con un ángulo cercano a 180°. Así casi toda la fuerza de cada ramal tira hacia los lados, contra el otro anclaje, y muy poca sujeta la carga hacia arriba: cada anclaje acaba soportando varias veces el peso. Una cinta larga cierra la V y cada ramal tira casi en vertical.",
+   "ojo": "Tensar «para que quede firme» parece más seguro y es lo que sobrecarga los anclajes. Que cada uno lleve la mitad solo se cumple con ramales casi paralelos.",
+   "rec": "V cerrada, anclajes tranquilos; cinta recta, anclajes al límite.",
+   "f": "Seguridad en trabajos verticales (NTP del INSST, Tema 23), pág. 15",
+   "tq": "Dos anclajes separados: ¿cinta tensa o V cerrada?",
+   "ta": "V cerrada (≤ 60°): con la cinta casi recta cada anclaje soporta varias veces la carga.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     15
+    ]
+   },
+   "apl": 1,
+   "ded": 1,
+   "revisar": "deducción"
+  },
+  {
+   "id": 1359,
+   "t": "NRBQ",
+   "d": "difícil",
+   "q": "Un camión ha derramado mucha gasolina en la planta −2 de un garaje subterráneo, sin fuego. Hay que ventilar la planta. ¿Cómo lo hacéis?",
+   "o": [
+    "Extrayendo por los exutorios y rejillas del techo, como con el humo.",
+    "Extrayendo el aire a ras de suelo, desde la zona más baja.",
+    "Echando agua a chorro para arrastrar la gasolina al sumidero."
+   ],
+   "c": 1,
+   "o4": "Abriendo solo la rampa y esperando a que suban solos.",
+   "que": "Qué dice el manual: en un vertido de gasolina, <mark>los vapores son cuatro veces más densos que el aire</mark> (densidad relativa 4), así que <mark>se quedan en el suelo sin dispersarse</mark>; y el líquido (0,8) <mark>flota sobre el agua</mark>.",
+   "porque": "Paso a paso: el humo de un incendio sube porque está caliente; los vapores de gasolina, a temperatura ambiente y cuatro veces más pesados que el aire, se extienden por el suelo y se acumulan en los puntos más bajos. Para sacarlos hay que aspirar desde abajo; si se extrae por el techo, solo se renueva el aire limpio de arriba y la capa explosiva sigue a ras de suelo.",
+   "ojo": "Ventilar «como siempre» por arriba es lo tentador. El agua a chorro tampoco: la gasolina flota, se extiende más y se lleva al alcantarillado, donde sus vapores pueden explotar. Y todo sin fuentes de ignición: los vapores son inflamables.",
+   "rec": "Humo caliente sube; vapor de gasolina se arrastra.",
+   "f": "Riesgo NRBQ (Tema 17), pág. 10",
+   "tq": "Derrame de gasolina en garaje subterráneo: ¿por dónde se ventila?",
+   "ta": "Extrayendo a ras de suelo (vapores 4 veces más densos que el aire).",
+   "src": {
+    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+    "p": [
+     10
+    ]
+   },
+   "apl": 1,
+   "ded": 1,
+   "revisar": "deducción (aplica el dato de la #1313: vapores de gasolina 4 veces más densos)"
+  },
+  {
+   "id": 1360,
+   "t": "Electricidad",
+   "d": "difícil",
+   "q": "Una regleta se ha quemado en el punto donde un enchufe tenía el borne flojo. El magnetotérmico era el adecuado para el cable y no llegó a saltar. ¿Qué evita que vuelva a pasar?",
+   "o": [
+    "Rehacer bien la conexión del borne flojo.",
+    "Poner un magnetotérmico de menor calibre, más sensible.",
+    "Añadir un diferencial de alta sensibilidad (30 mA)."
+   ],
+   "c": 0,
+   "o4": "Poner un cable de más sección solo hasta la regleta.",
+   "que": "Qué dice el manual (<mark>efecto Joule</mark>): el calor que produce un conductor es <mark>proporcional a la resistencia y al cuadrado de la intensidad</mark>. El magnetotérmico corta por exceso de intensidad y el diferencial por fuga de corriente.",
+   "porque": "Paso a paso: un borne flojo toca mal y tiene mucha más resistencia que el resto del circuito. Con la intensidad normal de siempre, esa resistencia concentra el calor en ese punto hasta quemar el plástico. La intensidad no sube, así que ningún magnetotérmico la nota, aunque sea más pequeño; y no hay fuga a tierra, así que el diferencial tampoco. Hay que quitar la resistencia: rehacer la conexión.",
+   "ojo": "Las dos protecciones «más sensibles» son las tentadoras, pero miden una cosa (intensidad o fuga) que aquí no cambia. El problema es la R de la fórmula, no la I.",
+   "rec": "Joule: calor = R × I². Borne flojo = R alta con I normal.",
+   "f": "Conceptos básicos de electricidad (Tema 18), págs. 7 y 14",
+   "tq": "Regleta quemada por borne flojo sin saltar el automático: ¿solución?",
+   "ta": "Rehacer la conexión: el calor es R·I² con I normal; ni PIA ni diferencial lo ven.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     7,
+     14
+    ]
+   },
+   "apl": 1,
+   "ded": 1,
+   "revisar": "deducción"
+  },
+  {
+   "id": 1361,
+   "t": "EPI",
+   "d": "difícil",
+   "q": "Tras apagar el incendio de un coche en un garaje, vais a revisar la planta. El detector marca 20,9 % de O₂ y 250 ppm de CO. ¿Qué protección respiratoria lleváis?",
+   "o": [
+    "Máscara completa con filtro combinado ABEK2-P3.",
+    "Equipo de respiración autónomo (ERA).",
+    "Mascarilla autofiltrante FFP3."
+   ],
+   "c": 1,
+   "o4": "Mascarilla quirúrgica doble.",
+   "que": "Qué dice el manual: los filtros se identifican por el contaminante que retienen: <mark>A</mark> vapores orgánicos de ebullición superior a 65 °C, <mark>B</mark> gases inorgánicos (cloro, sulfhídrico, cianhídrico), <mark>E</mark> SO₂ y HCl, <mark>K</mark> amoniaco, <mark>P</mark> partículas. El <mark>monóxido de carbono</mark> necesita un filtro específico <mark>CO</mark>, de un solo uso.",
+   "porque": "Paso a paso: hay oxígeno suficiente, así que el problema es solo el CO. Un filtro ABEK2-P3 suena a «el más completo», pero ninguna de sus letras incluye el CO: el monóxido lo atraviesa. Una FFP3 solo para partículas. Entre las opciones, solo el ERA, que aporta aire de una botella, protege.",
+   "ojo": "La trampa es que el filtro combinado parezca «de máxima protección». Un filtro protege solo de lo que dice su letra.",
+   "rec": "ABEK no lleva CO: el monóxido pasa.",
+   "f": "Equipos de protección individual de las vías respiratorias (Tema 24), pág. 5",
+   "tq": "Garaje con 250 ppm de CO y O₂ normal: ¿ABEK2-P3 o ERA?",
+   "ta": "ERA: los filtros ABEK no retienen CO.",
+   "src": {
+    "m": "Bloque II - Tema 24 - Equipos de protección individual de las vías respiratorias",
+    "p": [
+     5
+    ]
+   },
+   "apl": 1,
+   "ded": 1,
+   "revisar": "deducción"
+  },
+  {
+   "id": 1362,
+   "t": "Agua fría",
+   "d": "difícil",
+   "q": "Revienta una tubería de distribución en una calle de Madrid. Cerráis la válvula del tramo por el lado de donde viene el agua, pero sigue saliendo con fuerza. ¿Qué hacéis?",
+   "o": [
+    "Cerrar otra válvula más arriba, más cerca de la arteria.",
+    "Esperar: la tubería tarda unos minutos en vaciarse.",
+    "Cerrar también las válvulas del otro lado de la rotura."
+   ],
+   "c": 2,
+   "o4": "Abrir un hidrante cercano para bajar la presión.",
+   "que": "Qué dice el manual: la red de distribución debe ser, salvo excepción justificada, <mark>mallada</mark>: el agua puede llegar al punto de consumo <mark>por varios recorridos</mark>. El corte se hace con las <mark>válvulas que forman sectores poligonales</mark>, con los planos del tramo y personal del CYII.",
+   "porque": "Paso a paso: en una red mallada, la tubería rota recibe agua por sus dos extremos. Al cerrar un lado, el agua sigue entrando por el otro, con la presión de la red. Cerrar más arriba por el mismo lado no cambia nada; hay que aislar el tramo (o el sector) cerrando también por el otro lado.",
+   "ojo": "Cerrar «más fuerte» o «más arriba» por el mismo lado es lo tentador; así se razona con una red ramificada, donde el agua solo llega por un camino.",
+   "rec": "Malla: el agua da la vuelta; hay que cerrar el cerco.",
+   "f": "Instalaciones de la edificación. Agua fría (Tema 22), pág. 4",
+   "tq": "Rotura en red mallada que sigue saliendo tras cerrar un lado: ¿qué hacer?",
+   "ta": "Cerrar también el otro lado (el agua llega por varios caminos).",
+   "src": {
+    "m": "Bloque II - Tema 22 - Instalaciones de la edificación. Agua fría consumo humano (AFCH)",
+    "p": [
+     4
+    ]
+   },
+   "apl": 1,
+   "ded": 1,
+   "revisar": "deducción"
   }
  ],
  "glosario": [
@@ -2409,6 +3330,246 @@
    "d": "En la tabla periódica, grupo = columna (misma valencia, propiedades similares); período = fila.",
    "tema": "NRBQ",
    "f": "Riesgo NRBQ (Tema 17), pág. 12",
+   "solo": 1
+  },
+  {
+   "t": "Red de retorno",
+   "a": [
+    "red de retorno",
+    "circuito de retorno",
+    "recirculación"
+   ],
+   "d": "Tuberías que devuelven el ACS desde los puntos más alejados al acumulador para que no se enfríe en la red. El CTE la exige si la ida al punto más lejano mide 15 m o más.",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 3 y 9",
+   "solo": 1
+  },
+  {
+   "t": "Válvula de asiento",
+   "a": [
+    "válvulas de asiento",
+    "válvula de asiento"
+   ],
+   "d": "Válvula de regulación que se pone en la base de los montantes de retorno de ACS para equilibrar el caudal entre ellos.",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 3",
+   "solo": 1
+  },
+  {
+   "t": "Calentador instantáneo",
+   "a": [
+    "calentador instantáneo",
+    "calentadores instantáneos"
+   ],
+   "d": "Aparato que calienta el agua en el momento, en circuito abierto y sin acumularla: ACS sin fin en el tiempo pero con caudal limitado.",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 4",
+   "solo": 1
+  },
+  {
+   "t": "Caldera mixta",
+   "a": [
+    "caldera mixta",
+    "calderas mixtas"
+   ],
+   "d": "Caldera que da calefacción y ACS, pero no a la vez: el ACS tiene prioridad (válvula de tres vías e intercambiador de placas).",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 5",
+   "solo": 1
+  },
+  {
+   "t": "Válvula de tres vías",
+   "a": [
+    "válvula de tres vías",
+    "válvulas de tres vías"
+   ],
+   "d": "Válvula con tres conexiones que dirige el agua hacia un circuito u otro; mezcladora si une fluidos, partidora si los separa.",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 5",
+   "solo": 1
+  },
+  {
+   "t": "Flujostato",
+   "a": [
+    "flujostato",
+    "sensor de flujo"
+   ],
+   "d": "Sensor que detecta el paso del agua y avisa al control de la caldera (por ejemplo, de que se ha abierto un grifo de ACS).",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 5",
+   "solo": 1
+  },
+  {
+   "t": "Aparato atmosférico",
+   "a": [
+    "atmosférico",
+    "atmosféricos"
+   ],
+   "d": "Aparato de gas que toma el aire del local (tipos A y B). El RITE prohíbe instalarlos desde el 1/1/2010.",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Chimenea colectiva",
+   "a": [
+    "chimenea colectiva",
+    "chimeneas colectivas",
+    "concéntrica"
+   ],
+   "d": "Chimenea a la que vierten varios aparatos. En la concéntrica, el conducto central (aislado) saca los humos y el exterior trae aire limpio a los aparatos tipo C.",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Ánodo de sacrificio",
+   "a": [
+    "ánodo de magnesio",
+    "ánodo de sacrificio",
+    "ánodos de sacrificio"
+   ],
+   "d": "Pieza de un metal más activo (magnesio) que se corroe en lugar del depósito de acero: protección catódica.",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 7 y 10",
+   "solo": 1
+  },
+  {
+   "t": "Estratificación",
+   "a": [
+    "estratificación"
+   ],
+   "d": "Separación del agua en capas por temperatura: la caliente, menos densa, arriba; la fría abajo, sin mezclarse.",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 7",
+   "solo": 1
+  },
+  {
+   "t": "Semiacumulación",
+   "a": [
+    "semiacumulación"
+   ],
+   "d": "Sistema centralizado cuyo depósito solo cubre parte de la punta de demanda; la producción apoya a la vez.",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 8",
+   "solo": 1
+  },
+  {
+   "t": "Interacumulador",
+   "a": [
+    "interacumulador",
+    "interacumuladores"
+   ],
+   "d": "Depósito de ACS con el intercambiador dentro (serpentín o doble pared): puede producir ACS. El acumulador solo almacena.",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 9",
+   "solo": 1
+  },
+  {
+   "t": "Bomba de secundario",
+   "a": [
+    "bomba de secundario"
+   ],
+   "d": "Bomba que mueve el agua entre el depósito acumulador y el intercambiador exterior para calentarla.",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 9",
+   "solo": 1
+  },
+  {
+   "t": "Boca de hombre",
+   "a": [
+    "boca de hombre"
+   ],
+   "d": "Registro de limpieza de al menos DN 400 que permite entrar a una persona; obligatorio en depósitos de ACS de más de 750 l.",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 10",
+   "solo": 1
+  },
+  {
+   "t": "Mariposa de registro",
+   "a": [
+    "mariposa de registro",
+    "palomilla"
+   ],
+   "d": "Pieza giratoria del contador que se mueve cuando pasa agua; si gira sin consumo, hay una fuga.",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 11",
+   "solo": 1
+  },
+  {
+   "t": "Termoplástico",
+   "a": [
+    "termoplástico",
+    "termoplásticos",
+    "termoplásticas"
+   ],
+   "d": "Plástico que se ablanda con el calor: cuanto más caliente, menos presión soporta.",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 11",
+   "solo": 1
+  },
+  {
+   "t": "Captador solar plano",
+   "a": [
+    "captador plano",
+    "captadores solares planos"
+   ],
+   "d": "Panel térmico de tubos bajo un vidrio en una caja cerrada (efecto invernadero): el más común, no el más eficiente.",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 15",
+   "solo": 1
+  },
+  {
+   "t": "Contador de agua",
+   "a": [
+    "contador de agua",
+    "contadores de agua"
+   ],
+   "d": "Instrumento que mide e indica el volumen de agua que lo atraviesa: un medidor que actúa sobre un indicador.",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 11",
+   "solo": 1
+  },
+  {
+   "t": "Acumulación individual",
+   "a": [
+    "acumulación individual"
+   ],
+   "d": "Producción de ACS en la vivienda con depósito: más caudal y menos potencia que la instantánea, pero con volumen finito.",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 3",
+   "solo": 1
+  },
+  {
+   "t": "Termosifón",
+   "a": [
+    "termosifón"
+   ],
+   "d": "Circulación natural de un fluido por diferencia de densidad con la temperatura, sin bomba.",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 15",
+   "solo": 1
+  },
+  {
+   "t": "Triángulo de fuerzas",
+   "a": [
+    "triángulo de fuerzas",
+    "reparto de cargas"
+   ],
+   "d": "Unión de dos anclajes con eslingas o cuerda: la carga de cada uno crece al abrirse el ángulo (100 % a 120°). Aconsejable no pasar de 60°.",
+   "tema": "Trabajos en altura",
+   "f": "Seguridad en trabajos verticales (NTP del INSST, Tema 23), pág. 15",
+   "solo": 1
+  },
+  {
+   "t": "Filtro ABEK",
+   "a": [
+    "ABEK",
+    "filtro combinado"
+   ],
+   "d": "Filtro combinado para vapores orgánicos (A), gases inorgánicos (B), ácidos (E) y amoniaco (K). No retiene el CO ni aporta oxígeno.",
+   "tema": "EPI",
+   "f": "Equipos de protección individual de las vías respiratorias (Tema 24), pág. 5",
    "solo": 1
   }
  ]

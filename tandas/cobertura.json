@@ -111,9 +111,9 @@
   },
   "20. Instalaciones de la edificación. ACS.pdf": {
    "tema": "ACS",
-   "hechas": "",
-   "total": null,
-   "nota": "Antes de los lotes ya había preguntas de este tema en preguntas.json: comprobar qué datos están."
+   "hechas": "3-16, 48",
+   "total": 48,
+   "nota": "En temario/ como «Bloque II - Tema 20 - …ACS». Hechas p. 3-16 (lote 2026-12-02, tarea 1: 28 preguntas, ids 1329-1356) y p. 48 (una de deducir, 1357). Antes de los lotes ya estaban #33, 34, 117-119, 206, 207, 293, 503, 504. Siguiente: p. 17 (ACS centralizado con apoyo solar, legionela, protección catódica, calefacción, aparatos productores de calor). Datos sin preguntar de p. 3-16: colector de retorno con pendiente, bomba de recirculación doble «gemelas», válvula mezcladora/partidora, flujostato, tipos de caldera según el aire, calderas tipo B en cascada en salas de más de 70 kW, intercambiador tubular, interacumulador de doble pared, válvulas termostáticas de 3 y 2 vías, contador de ACS por usuario (también con solar comunitario), rotor húmedo/seco, tubos de vacío, fluido solar con anticongelante, circuitos de la instalación solar individual."
   },
   "2.21. Instalaciones de la edificación. Gas natural 1.pdf": {
    "tema": "Gas y GLP",
