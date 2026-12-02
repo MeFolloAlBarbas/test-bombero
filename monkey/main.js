@@ -1,12 +1,12 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796233423';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796233423';
-import {createSync} from './sync.js?v=1796233423';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796233423';
-import {parseSearch,searchCards} from './search.js?v=1796233423';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796233423';
-import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796233423';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796233423';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796233423';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796233809';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796233809';
+import {createSync} from './sync.js?v=1796233809';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796233809';
+import {parseSearch,searchCards} from './search.js?v=1796233809';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796233809';
+import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796233809';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796233809';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796233809';
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -197,7 +197,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796233423',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796233809',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -406,6 +406,8 @@ let sync=null,syncWait=null,syncState='off',syncTries=0;
 function remoteDailySum(v){const out={};for(const [k,x] of Object.entries(v||{})){const day=k.split('|')[0];out[day]=(out[day]||0)+(Number(x?.r)||0);}return out;}
 // Firebase arranca a la vez que la web: se espera a que esté lista (y a que hayas entrado con tu nombre y PIN).
 function startSyncWhenReady(){clearTimeout(syncWait);if(sync||!root)return;const ctx=window.MonkeyContext?.()||{};
+  // Si Monkey se abrió antes de saber quién eres (base «local») y ahora ya se sabe, se vuelve a abrir con tus datos.
+  if(ctx.pid&&dbUser&&dbUser!==ctx.pid){const t=root;mount(t).catch(showError);return;}
   if(!ctx.fs||!ctx.db||!ctx.pid||(dbUser&&dbUser!==ctx.pid)){setSyncState(ctx.pid?'waiting':'off');if(syncTries++<120)syncWait=setTimeout(startSyncWhenReady,5000);return;}
   (async()=>{const deviceId=(await getOne(db,'meta','deviceId'))?.value||'device';
     sync=createSync({getDb:()=>db,ctx,deviceId,getCache:()=>cache,reload:loadCache,onStatus:setSyncState,onRemote:onRemoteChanges});await sync.start();})().catch(e=>{console.warn('[Monkey] sincronización:',e);setSyncState('error');});}
