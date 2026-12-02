@@ -1,14 +1,14 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796238774';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796238774';
-import * as drive from './drive.js?v=1796238774';
-import {createSync} from './sync.js?v=1796238774';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796238774';
-import {parseSearch,searchCards} from './search.js?v=1796238774';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796238774';
-import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796238774';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796238774';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796238774';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796238774';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796245664';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796245664';
+import * as drive from './drive.js?v=1796245664';
+import {createSync} from './sync.js?v=1796245664';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796245664';
+import {parseSearch,searchCards} from './search.js?v=1796245664';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796245664';
+import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796245664';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796245664';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796245664';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796245664';
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -199,7 +199,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796238774',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796245664',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -507,7 +507,7 @@ async function reconcileSession(touched){if(!session||!touched?.size)return;cons
   for(const id of touched){if(open.has(id))continue;const c=cache.cards.find(x=>x.id===id);if(!c||c.deletedAt||c.suspended||c.phase==='new')continue;const short=c.dueKind==='short';
     if(short&&c.dueDay===today||(!short&&c.dueDay&&c.dueDay<=today)){const cat=classifyCard(c)||'review';st.put({id:`${session.id}:sync:${c.id}:${c.dueAt||c.dueDay}`,sessionId:session.id,cardId:c.id,deckId:c.deckId,category:cat,originCategory:cat,kind:short?'short':'due',dueAt:short?c.dueAt:0,dueDay:c.dueDay,order:order++,status:short&&c.dueAt>now?'waiting':'pending',createdAt:now});}}
   await txDone(tx);sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);}
-if(typeof document!=='undefined'&&!window.__mkSyncHide){window.__mkSyncHide=1;const hide=()=>{if(document.visibilityState==='hidden')sync?.flushNow();};document.addEventListener('visibilitychange',hide);addEventListener('pagehide',()=>sync?.flushNow());}
+if(typeof document!=='undefined'&&!window.__mkSyncHide){window.__mkSyncHide=1;const hide=()=>{if(document.visibilityState==='hidden'){const s=sync;s?.flushNow().finally(()=>{if(document.visibilityState==='hidden')s?.pause?.();});}else sync?.resume?.();};document.addEventListener('visibilitychange',hide);addEventListener('pagehide',()=>sync?.flushNow());}
 
 function newAwareCounts(){const ids=currentDeckScope.size?currentDeckScope:new Set(cache.decks.map(d=>d.id)),c=dueCountsFor(ids);for(const t of sessionTasks)if(t.status==='pending'&&t.kind==='advanced')c.review++;return c;}
 // Contadores iguales en la biblioteca y al estudiar (2/12): azul = nuevas que tocan hoy; rojo = en aprendizaje que vencen hoy
