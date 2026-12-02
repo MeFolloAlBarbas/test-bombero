@@ -6,7 +6,7 @@ test('una tarjeta nueva sin tocar no ocupa nada y una estudiada ocupa poco',()=>
   assert.deepEqual(cardState({id:'a',generation:'g',phase:'new',nominalInterval:0,dueAt:0,dueKind:'new',totalResponses:0,deckId:'d'}),{});
   const c={id:'a',generation:'g',deckId:'d',phase:'review',nominalInterval:9,dueDay:'2027-01-12',dueAt:1799999999999,dueKind:'calendar',dueGap:9,lastAnsweredAt:1799000000000,firstAnsweredAt:1790000000000,lastGrade:'good',totalResponses:14,totalAgain:2,totalGood:12,scoreSum:12,reviewCount:14,lapses:1,schedulerAlgorithmVersion:3,
     recentHistory:Array.from({length:10},(_,i)=>({grade:i%5?'good':'again',score:1,answeredAt:1790000000000+i*864e5}))};
-  const s=cardState(c);assert.ok(JSON.stringify(s).length<330,JSON.stringify(s).length);assert.equal(s.x,undefined);
+  const s=cardState(c);assert.ok(JSON.stringify(s).length<260,JSON.stringify(s).length);assert.equal(s.x,undefined);
   const back=applyCardState({id:'a',generation:'g',deckId:'d',frontHtml:'<b>x</b>',phase:'new'},s,'a');
   for(const k of ['phase','nominalInterval','dueDay','dueAt','dueGap','lastAnsweredAt','totalResponses','lapses'])assert.equal(back[k],c[k],k);
   assert.equal(back.frontHtml,'<b>x</b>');assert.equal(back.deckId,'d');assert.equal(back.recentHistory.length,10);assert.equal(back.recentHistory[0].grade,'again');
@@ -16,12 +16,12 @@ test('volver a «nueva» restablece los valores iniciales',()=>{const back=apply
 test('las tarjetas creadas o editadas en Monkey viajan con su contenido',()=>{const s=cardState({id:'m',deckId:'d',noteId:'n',frontHtml:'¿Qué?',backHtml:'Esto',phase:'new'});
   assert.equal(s.x.frontHtml,'¿Qué?');const created=applyCardState(null,s,'m');assert.equal(created.backHtml,'Esto');assert.equal(created.deckId,'d');
   assert.equal(applyCardState(null,{p:'review'},'z'),null);});
-test('historial compacto',()=>{const h=[{grade:'hard',answeredAt:1790000000123},{grade:'good',answeredAt:1790000999999}];assert.deepEqual(unpackHistory(packHistory(h)).map(x=>[x.grade,x.answeredAt]),[['hard',1790000000123],['good',1790000999999]]);});
+test('historial compacto',()=>{const h=[{grade:'hard',answeredAt:1790000000123},{grade:'good',answeredAt:1790000999999}];assert.deepEqual(unpackHistory(packHistory(h,1790001000000),1790001000000).map(x=>[x.grade,x.answeredAt]),[['hard',1790000000000],['good',1790001000000]]);});
 test('conflictos: gana la respuesta más reciente; lo antiguo nunca pisa lo nuevo',()=>{
   assert.equal(remoteWins({localChanged:false,remote:{m:10,s:{}},storedM:5}),true);
   assert.equal(remoteWins({localChanged:false,remote:{m:3,s:{}},storedM:5}),false);
-  assert.equal(remoteWins({localChanged:true,localCard:{lastAnsweredAt:100},remote:{m:10,s:{la:90}},storedM:5}),false);
-  assert.equal(remoteWins({localChanged:true,localCard:{lastAnsweredAt:100},remote:{m:10,s:{la:120}},storedM:5}),true);
+  assert.equal(remoteWins({localChanged:true,localCard:{lastAnsweredAt:100},remote:{m:10,s:{la:(90).toString(36)}},storedM:5}),false);
+  assert.equal(remoteWins({localChanged:true,localCard:{lastAnsweredAt:100},remote:{m:10,s:{la:(120).toString(36)}},storedM:5}),true);
 });
 test('los envíos se trocean para no pasar de 1 MiB por documento',()=>{const pairs=Array.from({length:5000},(_,i)=>['c:'+i,{s:{x:'y'.repeat(300)},m:1}]);const parts=splitBySize(pairs);assert.ok(parts.length>1);for(const p of parts)assert.ok(JSON.stringify(Object.fromEntries(p)).length<1_000_000);assert.equal(parts.flat().length,5000);});
 test('hash estable',()=>{assert.equal(hash('{}'),hash('{}'));assert.notEqual(hash('{"a":1}'),hash('{"a":2}'));});
