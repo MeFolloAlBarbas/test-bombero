@@ -95,6 +95,14 @@ Reparto aproximado de las 90 (para priorizar temas; nunca copiar sus preguntas):
 - Respuestas CORTAS, de una línea; enunciado conciso; sin faltas ni palabras omitidas.
 - Distractores verosímiles: un número o una palabra cambiada, cifras reales de otro apartado,
   absolutos («siempre», «nunca»), detalles técnicos inventados. Las 3 opciones con forma y longitud parecidas.
+- **DISTRACTORES CON PARTE DE VERDAD (usuario, 2/12/2026, pregunta 287 de ascensores).** Prohibidas las opciones
+  100 % falsas que se descartan sin saberse el tema (en la 287 las otras dos eran justo los casos en que el manual dice
+  que SÍ se puede usar el ascensor: se descartaban por sentido común). Los distractores deben mezclar verdad y mentira:
+  **intercambiar datos entre casos del mismo apartado** (el manual da 400 °C para cuartos con cuadros eléctricos y
+  700 °C para la cara exterior de las puertas de piso o cuartos sin aparatos eléctricos → opciones como «700 °C en un
+  cuarto de máquinas con cuadros eléctricos» o «400 °C en la cara exterior de las puertas de piso»), cambiar solo la
+  cifra, la condición o el sujeto de una frase real, o juntar media frase verdadera con media falsa. Prueba: si alguien
+  que NO se ha leído el tema puede descartar una opción por lógica, esa opción no vale.
 - Mezclar tipos: literal, en negativo («NO es…»), supuesto práctico, cálculo, ordenación.
 - Comprobar siempre la respuesta en el manual. Nada de memoria.
 - **No preguntar por números de anexo o de artículo** (regla del usuario, 25/11/2026): nada de «¿qué contiene el
