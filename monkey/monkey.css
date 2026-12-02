@@ -52,3 +52,4 @@
 .mk-sub{font-size:15px;margin:18px 0 6px}.mk-sync-line{display:flex;align-items:center;gap:8px;font-weight:600}.mk-sync-dot{width:9px;height:9px;border-radius:50%;background:#888}
 [data-sync=ok] .mk-sync-dot{background:var(--mk-green,#4caf50)}[data-sync=syncing] .mk-sync-dot,[data-sync=waiting] .mk-sync-dot{background:#e0b341}[data-sync=error] .mk-sync-dot{background:var(--mk-red,#e05252)}
 [data-sync=denied] .mk-icon[data-action=backup]::after,[data-sync=denied] .mk-sync-dot{background:var(--mk-red,#e05252)}
+.mk-inline-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 0}.mk-inline-bar>div{display:flex;gap:8px}.mk-quiet{border:0;background:transparent;color:var(--mut,#888);text-decoration:underline;cursor:pointer}
