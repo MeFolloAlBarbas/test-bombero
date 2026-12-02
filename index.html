@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Test Bombero Madrid</title>
 <link rel="manifest" href="manifest.webmanifest?v=3">
-<link rel="stylesheet" href="monkey/monkey.css?v=1796238774">
+<link rel="stylesheet" href="monkey/monkey.css?v=1796245664">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -319,6 +319,7 @@ summary{cursor:pointer}
 .podio{list-style:none;padding:0;margin:0 0 6px}.podio li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;background:var(--card);margin:0 0 5px}.podio .pm{font-size:20px}.podio .pn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.podio .pt{font-size:14px;color:var(--mut);white-space:nowrap}
 .flojos{list-style:none;padding:0;margin:0 0 6px}.flojos li{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:8px;background:var(--kob);color:var(--kot);margin:0 0 5px;font-size:15px}
 .adsec{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;overflow:hidden}
+.fsu{width:100%;border-collapse:collapse;font-size:13px;margin:0 0 12px}.fsu th,.fsu td{text-align:right;padding:3px 6px;border-bottom:1px solid var(--line)}.fsu th:first-child,.fsu td:first-child{text-align:left}
 .adsec>summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center}
 .adsec>summary::-webkit-details-marker{display:none}.adsec>summary::after{content:"›";font-size:22px;line-height:1;color:var(--mut);transition:transform .2s}
 .adsec[open]>summary::after{transform:rotate(90deg)}.adsec[open]>summary{border-bottom:1px solid var(--line)}
@@ -463,7 +464,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .dspbt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dspbt button{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.02em;font-size:20px;line-height:1.1;white-space:nowrap;padding:13px 6px;overflow:hidden;border-radius:10px;width:100%;margin:0;cursor:pointer}
 .dspbt .sec{background:transparent;color:var(--nvac);border:2px solid var(--nvac)}
 </style>
-<script>const APPV='1796238774';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
+<script>const APPV='1796245664';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
@@ -509,7 +510,10 @@ function rkFromAgg(d){const p=(d.exists()&&d.data().p)||{};return Object.entries
 async function rkAll(){const {fs,db}=FS;
   try{const L=rkFromAgg(await fs.getDoc(rkRef()));if(L.length)return L}catch(e){}
   return (await fs.getDocs(fs.collection(db,'ranking'))).docs.map(d=>({id:d.id,n:d.data().nombre||'Participante',w:d.data().weeks||{}}))}
-function pushRank(){if(!RANK||!NAME)return;const body={weeks:weeks(),nombre:NAME};const s=JSON.stringify(body);if(pushRank.last==null)pushRank.last=lsGet('rk-'+PID)||null;if(s===pushRank.last)return;pushRank.last=s;RANK.set(body).then(()=>lsSet('rk-'+PID,s)).catch(()=>{pushRank.last=null})}
+// El ranking se escribe como mucho una vez por minuto (y al salir o al abrir el ranking), no en cada respuesta.
+function pushRank(){if(!RANK||!NAME)return;if(!pushRank.t)pushRank.t=setTimeout(pushRankNow,60000)}
+pushRank.flush=()=>{if(pushRank.t){clearTimeout(pushRank.t);pushRank.t=null;pushRankNow()}};
+function pushRankNow(){pushRank.t=null;if(!RANK||!NAME)return;const body={weeks:weeks(),nombre:NAME};const s=JSON.stringify(body);if(pushRank.last==null)pushRank.last=lsGet('rk-'+PID)||null;if(s===pushRank.last)return;pushRank.last=s;RANK.set(body).then(()=>lsSet('rk-'+PID,s)).catch(()=>{pushRank.last=null})}
 const PLAN={};
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function planUpTo(k){
@@ -547,10 +551,10 @@ let cloudT=null;
 function save(){
   try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
   pushRank();
-  if(DB){clearTimeout(cloudT);cloudT=setTimeout(flushCloud,4000)}
+  if(DB){clearTimeout(cloudT);cloudT=setTimeout(flushCloud,30000)}   // agrupa los guardados: como mucho uno cada 30 s, y siempre al salir
 }
 function flushCloud(){if(!cloudT||!DB)return;clearTimeout(cloudT);cloudT=null;saving=saving.then(()=>DB.set()).catch(()=>{syncNote='No se ha podido guardar en tu cuenta; queda guardado en este navegador.'})}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushCloud()});addEventListener('pagehide',flushCloud);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flushCloud();pushRank.flush()}});addEventListener('pagehide',()=>{flushCloud();pushRank.flush()});addEventListener('hashchange',()=>{if(!run)flushCloud();if(location.hash==='#ranking')pushRank.flush()});
 // JSON con las claves ordenadas: para comparar estados sin que influya el orden.
 const stable=v=>v&&typeof v==='object'?(Array.isArray(v)?'['+v.map(stable).join(',')+']':'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}'):JSON.stringify(v);
 function merge(r){
@@ -569,20 +573,23 @@ const lsSet=(k,v)=>{try{v?localStorage.setItem(LS+'-'+k,v):localStorage.removeIt
 const norm=n=>n.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 async function keyOfLogin(name,pin){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(norm(name)+'|'+pin+'|test-bombero'));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 let KEY='',PID='',PREF=null,READY=null;
-async function pull(){
+// Leer el perfil del servidor: como mucho cada 2 min salvo que se fuerce (los datos se fusionan sumando, así que nada se pierde).
+async function pull(force){
   if(!PREF)return false;
-  try{const sn=await FS.fs.getDoc(PREF);if(!sn.exists()){pull.server=null;return false}const before=JSON.stringify(S);pull.server=sn.data().estado||{};merge(pull.server);return JSON.stringify(S)!==before}catch(e){pull.server=undefined;return false}
+  if(!force&&pull.t&&Date.now()-pull.t<120000)return false;
+  try{const sn=await FS.fs.getDoc(PREF);if(!sn.exists()){pull.server=null;return false}const before=JSON.stringify(S);pull.t=Date.now();pull.server=sn.data().estado||{};merge(pull.server);return JSON.stringify(S)!==before}catch(e){pull.server=undefined;return false}
 }
 async function bind(key,pid,name){
   const {fs,db,uid}=FS;
-  let same=false;try{const dv=await fs.getDoc(fs.doc(db,'devices',uid));const old=dv.exists()&&dv.data().pid;same=dv.exists()&&dv.data().key===key&&old===pid;if(old&&old!==pid){await rkDel(old);await fs.deleteDoc(fs.doc(db,'ranking',old))}}catch(e){}
+  let same=false;const dk=uid+'|'+key+'|'+pid,dc=(lsGet('dev-ok')||'').split('#');if(dc[0]===dk&&Date.now()-(+dc[1]||0)<7*864e5)same=true;   // vinculado y comprobado hace menos de 7 días
+  else try{const dv=await fs.getDoc(fs.doc(db,'devices',uid));const old=dv.exists()&&dv.data().pid;same=dv.exists()&&dv.data().key===key&&old===pid;if(old&&old!==pid){await rkDel(old);await fs.deleteDoc(fs.doc(db,'ranking',old))}}catch(e){}
   if(!lsGet('rkuid-limpio')){try{await fs.deleteDoc(fs.doc(db,'ranking',uid));lsSet('rkuid-limpio','1')}catch(e){}}   // limpieza antigua: una sola vez por dispositivo
-  if(!same)await fs.setDoc(fs.doc(db,'devices',uid),{key,pid});FS.bound=true;   // solo si ha cambiado
+  if(!same)await fs.setDoc(fs.doc(db,'devices',uid),{key,pid});FS.bound=true;lsSet('dev-ok',dk+'#'+Date.now());   // solo si ha cambiado
   KEY=key;PID=pid;NAME=name;lsSet('key',key);lsSet('pid',pid);lsSet('nombre',name);adminTab();
   PREF=fs.doc(db,'perfiles',key);
   // Copia para restablecer el PIN: basta con una cada 12 h (y al entrar con otro perfil).
   const COPY=force=>{const t=+(lsGet('copia-'+PID)||0);if(!force&&Date.now()-t<12*36e5)return;fs.setDoc(fs.doc(db,'copias',PID),{estado:JSON.parse(JSON.stringify(S)),nombre:NAME,actualizado:Date.now()}).then(()=>lsSet('copia-'+PID,String(Date.now()))).catch(()=>{})};
-  DB={set:async()=>{await pull();if(pull.server!==undefined&&pull.server!==null&&stable(JSON.parse(JSON.stringify(S)))===stable(pull.server))return;await fs.setDoc(PREF,{estado:JSON.parse(JSON.stringify(S)),pid:PID,nombre:NAME,actualizado:Date.now()});COPY()}};COPY(lsGet('copia-de')!==PID);lsSet('copia-de',PID);
+  DB={set:async()=>{await pull();if(pull.server!==undefined&&pull.server!==null&&stable(JSON.parse(JSON.stringify(S)))===stable(pull.server))return;const est=JSON.parse(JSON.stringify(S));await fs.setDoc(PREF,{estado:est,pid:PID,nombre:NAME,actualizado:Date.now()});pull.server=est;COPY()}};COPY(lsGet('copia-de')!==PID);lsSet('copia-de',PID);
   // La clasificación vive en rk/todo; ranking/{pid} solo hace falta que exista (lo usan las reglas): se escribe al cambiar de nombre o la primera vez.
   RANK={set:body=>{rkSet(body);const tag=PID+'|'+NAME;if(lsGet('rkdoc')===tag)return Promise.resolve();return fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME,...body}).then(()=>lsSet('rkdoc',tag))}}; if(BANK.length)pushRank();setTimeout(async()=>{await dspPopup();const w=()=>document.querySelector('.modal.dspm')?setTimeout(w,800):weeklyPopup();w()},1500);
 }
@@ -608,7 +615,7 @@ async function changePin(pin){
   if(key===KEY)return '';
   try{
     if((await fs.getDoc(fs.doc(db,'perfiles',key))).exists())return 'Ese PIN no se puede usar. Elige otro.';
-    await pull();
+    await pull(true);
     await fs.setDoc(fs.doc(db,'perfiles',key),{estado:JSON.parse(JSON.stringify(S)),pid:PID,nombre:NAME,creado:Date.now()});
     const oldRef=PREF;await bind(key,PID,NAME);
     try{await fs.setDoc(oldRef,{pid:PID,nombre:NAME,estado:{},movido:true})}catch(e){}
@@ -623,7 +630,7 @@ async function changeName(name,pin){
   try{
     if((await fs.getDoc(fs.doc(db,'nombres',n))).exists())return 'Ese nombre ya lo usa otra persona. Prueba añadiendo tu segundo apellido.';
     const key=await keyOfLogin(name,pin);
-    await pull();
+    await pull(true);
     await fs.setDoc(fs.doc(db,'nombres',n),{creado:Date.now()});
     await fs.setDoc(fs.doc(db,'perfiles',key),{estado:JSON.parse(JSON.stringify(S)),pid:PID,nombre:name.trim(),creado:Date.now()});
     const oldRef=PREF;await bind(key,PID,name.trim());
@@ -661,6 +668,31 @@ function pushBox(){
 }
 function bindPush(){const b=document.getElementById('bPush');if(b)b.onclick=async()=>{b.disabled=true;const r=await enablePush(false);b.disabled=false;if(r){const pe=document.getElementById('pe');pe.textContent=r}else render()}}
 function logout(){lsSet('key','');lsSet('pid','');lsSet('nombre','');try{localStorage.removeItem(LS)}catch(e){}location.hash='';location.reload()}
+// ===== Contador de operaciones de Firebase (2/12): cuenta en este dispositivo lecturas, escrituras y eliminaciones por colección =====
+// Solo cuenta lo que pide la web; las lecturas que hacen las reglas de seguridad en el servidor no se ven desde aquí.
+const FSU={k:'fsuse',d:null,t:null,
+  add(cat,r=0,w=0,x=0){try{const day=madrid().key;if(!this.d)this.d=JSON.parse(localStorage.getItem(this.k)||'{}');const o=this.d[day]=this.d[day]||{};const c=o[cat]=o[cat]||[0,0,0];c[0]+=r;c[1]+=w;c[2]+=x;
+    clearTimeout(this.t);this.t=setTimeout(()=>{const ks=Object.keys(this.d).sort();while(ks.length>8)delete this.d[ks.shift()];try{localStorage.setItem(this.k,JSON.stringify(this.d))}catch(e){}},1500)}catch(e){}},
+  get(){try{return this.d||JSON.parse(localStorage.getItem(this.k)||'{}')}catch(e){return {}}}};
+function fsCat(x){try{const p=x?.path||(x?._query?.path?.segments||[]).join('/')||'';const seg=p.split('/').filter(Boolean);return seg[0]==='monkey'?'monkey'+(seg[2]?'/'+seg[2]:''):seg[0]||'consulta'}catch(e){return 'consulta'}}
+function fsCount(fs){const f={...fs};
+  f.getDoc=(r,...a)=>fs.getDoc(r,...a).then(v=>{FSU.add(fsCat(r),1);return v});
+  f.getDocs=(q,...a)=>fs.getDocs(q,...a).then(v=>{FSU.add(fsCat(q),Math.max(1,v.size||0));return v});
+  f.setDoc=(r,...a)=>{FSU.add(fsCat(r),0,1);return fs.setDoc(r,...a)};
+  f.updateDoc=(r,...a)=>{FSU.add(fsCat(r),0,1);return fs.updateDoc(r,...a)};
+  f.addDoc=(r,...a)=>{FSU.add(fsCat(r),0,1);return fs.addDoc(r,...a)};
+  f.deleteDoc=(r,...a)=>{FSU.add(fsCat(r),0,0,1);return fs.deleteDoc(r,...a)};
+  f.writeBatch=db=>{const b=fs.writeBatch(db),n=[];const w={set:(r,...a)=>{n.push([fsCat(r),0,1,0]);b.set(r,...a);return w},update:(r,...a)=>{n.push([fsCat(r),0,1,0]);b.update(r,...a);return w},delete:r=>{n.push([fsCat(r),0,0,1]);b.delete(r);return w},commit:()=>b.commit().then(v=>{n.forEach(x=>FSU.add(...x));return v})};return w};
+  f.runTransaction=(db,fn,...a)=>fs.runTransaction(db,fn,...a).then(v=>{FSU.add('transaccion',1,1);return v});
+  f.onSnapshot=(ref,...a)=>{const i=a.findIndex(x=>typeof x==='function');if(i<0)return fs.onSnapshot(ref,...a);const next=a[i],cat=fsCat(ref);let first=true;
+    a[i]=snap=>{try{if(!snap.metadata?.fromCache&&!snap.metadata?.hasPendingWrites){if(typeof snap.docChanges==='function'){const n=first?Math.max(1,snap.size||0):snap.docChanges().filter(c=>c.type!=='removed').length;if(n)FSU.add(cat,n);}else FSU.add(cat,1);first=false;}}catch(e){}return next(snap)};
+    return fs.onSnapshot(ref,...a)};
+  return f}
+function fsUseHTML(){const all=FSU.get(),days=Object.keys(all).sort().reverse().slice(0,2);if(!days.length)return '<p class="note">Aún no hay datos en este dispositivo.</p>';
+  const L={r:50000,w:20000,d:20000};
+  return days.map(day=>{const o=all[day],cats=Object.entries(o).sort((a,b)=>(b[1][0]+b[1][1]*2)-(a[1][0]+a[1][1]*2)),t=cats.reduce((s,[,c])=>[s[0]+c[0],s[1]+c[1],s[2]+c[2]],[0,0,0]);
+    return `<h4 class="sumh">${day===madrid().key?'Hoy':esc(day)} · ${t[0]} lecturas, ${t[1]} escrituras, ${t[2]} eliminaciones <small class="mut">(${(t[0]/L.r*100).toFixed(1)} % · ${(t[1]/L.w*100).toFixed(1)} % · ${(t[2]/L.d*100).toFixed(1)} % del límite diario)</small></h4>
+    <table class="fsu"><tr><th>Colección</th><th>Lect.</th><th>Escr.</th><th>Elim.</th></tr>${cats.map(([k,c])=>`<tr><td>${esc(k)}</td><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td></tr>`).join('')}</table>`}).join('')}
 async function connect(){
   try{
     const cfg=window.FIREBASE_CONFIG;if(!cfg||!cfg.apiKey){syncNote='Falta configurar Firebase.';if(!run)render();return}
@@ -668,10 +700,10 @@ async function connect(){
     const [{initializeApp},{getAuth,signInAnonymously,onAuthStateChanged},fs]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
     const appF=initializeApp(cfg),auth=getAuth(appF),db=fs.getFirestore(appF);
     const u=await new Promise((res,rej)=>{const off=onAuthStateChanged(auth,x=>{if(x){off();res(x)}});signInAnonymously(auth).catch(rej)});
-    FS={fs,db,uid:u.uid,app:appF,B};
+    FS={fs:fsCount(fs),db,uid:u.uid,app:appF,B};
     const key=lsGet('key'),pid=lsGet('pid');
     if(await comprobarBloqueo(pid)){render();return}
-    if(key&&pid&&NAME){await bind(key,pid,NAME);await pull();await cargarSabotajes();await cargarLanzados();pushRank.last=null;save();if(pushState()==='on')enablePush(true)}
+    if(key&&pid&&NAME){await bind(key,pid,NAME);await pull(true);await cargarSabotajes(true);await cargarLanzados(true);pushRank.last=null;save();if(pushState()==='on')enablePush(true)}
     adminTab();
     if(!run)render();
     document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){await cargarSabotajes();await cargarLanzados();if(await pull()&&!run)render()}});
@@ -797,8 +829,9 @@ function monedas(){for(let i=0;i<28;i++){const c=document.createElement('div');c
 
 // ===== Chulito (sabotaje) =====
 let SAB=[];
-async function cargarSabotajes(){
+async function cargarSabotajes(force){
   if(!FS||!PID)return;
+  if(!force&&cargarSabotajes.t&&Date.now()-cargarSabotajes.t<3*6e4)return;cargarSabotajes.t=Date.now();   // como mucho cada 3 min
   try{
     const {fs,db}=FS,qs=await fs.getDocs(fs.query(fs.collection(db,'sabotajes'),fs.where('to','==',PID),fs.where('usado','==',false)));
     SAB=qs.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.t-b.t);
@@ -845,8 +878,9 @@ async function marcarSabotaje(s,qid,res){
 }
 // Resultados de los chulitos que has lanzado (para avisarte)
 let LANZ=[];
-async function cargarLanzados(){
+async function cargarLanzados(force){
   if(!FS||!PID)return;
+  if(!force&&cargarLanzados.t&&Date.now()-cargarLanzados.t<3*6e4)return;cargarLanzados.t=Date.now();
   try{const {fs,db}=FS,old=!lsGet('lanz2-'+PID),qs=await fs.getDocs(old?fs.query(fs.collection(db,'sabotajes'),fs.where('from','==',PID),fs.where('usado','==',true)):fs.query(fs.collection(db,'sabotajes'),fs.where('from','==',PID),fs.where('usado','==',true),fs.where('visto','==',false)));if(old)lsSet('lanz2-'+PID,'1');/* tras la primera vez, solo los que aún no has visto (antes leía todos los de siempre, en cada visita) */
     LANZ=qs.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x.visto&&x.res).sort((a,b)=>a.t2-b.t2)}catch(e){}
 }
@@ -1015,7 +1049,7 @@ function home(){
     app.innerHTML=`<div class="start"><p class="meta">${nice(key)}</p><h2>Hola, ${esc(NAME)}</h2>
       <p>Tienes <b>${n}</b> pregunta${n>1?'s':''} pendiente${n>1?'s':''} hoy.</p>
       <button class="go" id="bGo">COMENZAR</button></div>${avisoUnico()}`;bindPush();bindComBar();
-    document.getElementById('bGo').onclick=async()=>{await pull();await cargarSabotajes();home.go=true;home()};return}
+    document.getElementById('bGo').onclick=async()=>{await pull(true);await cargarSabotajes();home.go=true;home()};return}
   const {key,hour}=madrid(),sun=dow(key)===0,nxt=HOURS.find(x=>x>hour);
   const vals=Object.values(S.stats),ok=vals.reduce((a,s)=>a+s.ok,0),ko=vals.reduce((a,s)=>a+s.ko,0);
   const w=weeks()[monday(key)];
@@ -1112,7 +1146,7 @@ function tarjetas(){
          el mismo, sin abrir Monkey dos veces a la vez (eso dejaba «Abriendo Monkey…» para siempre) ni perder la tarjeta en curso. */
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty">Abriendo Monkey…</p>';}
       slot.replaceWith(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1796238774').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1796245664').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();segBind();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();segBind();return}
@@ -1248,7 +1282,9 @@ function panelAdmin(L,R){
 }
 // Pestaña «Panel»: solo la ve el administrador, en su cuenta, en los dispositivos donde ha puesto el código.
 async function adminTab(){const t=document.getElementById('tabAdmin');if(!t||!FS)return;let on=false;
-  try{const d=await FS.fs.getDoc(FS.fs.doc(FS.db,'admins',FS.uid));on=d.exists()&&(!d.data().pid||d.data().pid===PID)}catch(e){}t.hidden=!on}
+  const ck=FS.uid+'|'+(PID||''),c=(lsGet('adm-no')||'').split('#');if(c[0]===ck&&Date.now()-(+c[1]||0)<24*36e5){t.hidden=true;return}   // no es admin: se vuelve a mirar al día siguiente
+  if(adminTab.p)return adminTab.p;adminTab.p=(async()=>{try{const d=await FS.fs.getDoc(FS.fs.doc(FS.db,'admins',FS.uid));on=d.exists()&&(!d.data().pid||d.data().pid===PID)}catch(e){on=null}
+  if(on===false)lsSet('adm-no',ck+'#'+Date.now());else if(on)lsSet('adm-no','');t.hidden=!on;adminTab.p=null})();return adminTab.p}
 async function admin(msg){
   run=null;homeBtn.hidden=true;window.scrollTo(0,0);
   if(!FS){app.innerHTML='<p class="empty">Conectando con la base de datos… vuelve a intentarlo en unos segundos.</p>';return}
@@ -1261,7 +1297,7 @@ async function admin(msg){
     <input id="acode" type="password" autocomplete="off" style="width:100%;margin:8px 0">
     <button class="go" id="aok" style="font-size:17px;padding:10px">Entrar</button><p class="note" id="aerr" style="color:var(--kot)">${msg||''}</p>`;
     document.getElementById('aok').onclick=async()=>{const c=document.getElementById('acode').value.trim();
-      try{await fs.setDoc(fs.doc(db,'admins',uid),{code:c,t:Date.now(),pid:PID,nombre:NAME.slice(0,30)});adminTab();admin()}catch(e){document.getElementById('aerr').textContent='Código incorrecto.'}};
+      try{await fs.setDoc(fs.doc(db,'admins',uid),{code:c,t:Date.now(),pid:PID,nombre:NAME.slice(0,30)});lsSet('adm-no','');adminTab();admin()}catch(e){document.getElementById('aerr').textContent='Código incorrecto.'}};
     return;
   }
   app.innerHTML='<p class="empty">Cargando panel…</p>';
@@ -1275,6 +1311,7 @@ async function admin(msg){
   app.innerHTML=`${panelAdmin(L,R)}
   <p class="note" id="amsg" style="font-weight:600;color:var(--okt);text-align:center">${msg||''}</p>
   <h3 class="adgrp">Herramientas</h3>
+  <details class="adsec"><summary>Consumo de Firebase (este dispositivo)</summary><div class="adbody"><p class="note" style="margin:0 0 8px">Lo que ha pedido la web desde este dispositivo (Monkey incluido). No incluye las lecturas que hacen las reglas en el servidor ni lo de otras personas: el total del proyecto está en la consola de Firebase → Firestore → Uso.</p>${fsUseHTML()}</div></details>
   <details class="adsec"><summary>Resumen del lunes</summary><div class="adbody"><p class="note" style="margin:0 0 10px">Muestra el resumen tal como lo verá cada uno, con los datos reales. No se envía a nadie.</p>
   <button class="go" id="avista" style="font-size:16px;padding:10px">Vista previa del resumen</button></div></details>
   <details class="adsec"><summary>Restablecer PIN</summary><div class="adbody"><p class="note" style="margin:0 0 8px">Conserva todo su progreso; después debe cambiarlo en «cambiar PIN».</p>
@@ -1493,8 +1530,10 @@ function pendienteHoyOFuturo(id){const hoy=madrid().key;for(const k in FIXED){if
 // ===== expulsiones =====
 async function comprobarBloqueo(pid){
   if(!FS)return false;const {fs,db,uid}=FS;
+  const ck=uid+'|'+(pid||''),c=(lsGet('bloq-ok')||'').split('#');if(c[0]===ck&&Date.now()-(+c[1]||0)<12*36e5)return false;   // ya comprobado hace menos de 12 h
   try{if((await fs.getDoc(fs.doc(db,'vetados',uid))).exists())BLOQ=true}catch(e){}
   try{if(pid&&(await fs.getDoc(fs.doc(db,'bloqueados',pid))).exists())BLOQ=true}catch(e){}
+  if(!BLOQ)lsSet('bloq-ok',ck+'#'+Date.now());
   return BLOQ;
 }
 async function expulsar(r){
