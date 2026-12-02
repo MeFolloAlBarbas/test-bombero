@@ -1,4 +1,5 @@
-export const ALGORITHM_VERSION = 3;
+export const ALGORITHM_VERSION = 4;
+// v4 (2/12): en aprendizaje, «Difícil» baja un escalón (antes se quedaba en el mismo). Nueva + Difícil sigue siendo 12 h.
 // v3 (2/12): sin tope diario de repasos; los repasos de 3 días o más se reparten entre los días cercanos según la carga
 // de cada día y su jornada (completa = 1, media = 0,5, descanso = 0), para que el sábado lleve la mitad y el lunes no se dispare.
 // v2 (2/12): un fallo en un escalón de la escalera de 2 días o más pasa a reaprendizaje (como en repaso),
@@ -114,7 +115,7 @@ export function answerCard(card,grade,answeredAt=Date.now(),config={}){
       if(stepMs>=2*DAY_MS){c.phase='relearning';c.stepIndex=0;c.frozenInterval=clamp(Math.round(stepMs/DAY_MS),1,16);c.lapses=(c.lapses||0)+1;intervalMs=cfg.relearningStepMs;}
       else {c.stepIndex=0;intervalMs=steps[0];}
     }
-    else if(grade==='hard'){c.stepIndex=k===0?1:k;intervalMs=steps[c.stepIndex]??16*DAY_MS;}
+    else if(grade==='hard'){c.stepIndex=Math.max(0,k-1);intervalMs=steps[c.stepIndex];}   // Difícil: baja un escalón (desde 15 min se queda en 15 min)
     else if(k>=steps.length-1){c.phase='review';c.stepIndex=null;c.nominalInterval=16;c.frozenInterval=null;intervalMs=16*DAY_MS;graduated=true;}
     else {c.stepIndex=k===0?2:k+1;
       // Acierto con retraso: si aguantó más días de los previstos, el siguiente escalón es al menos «días reales + 1».
