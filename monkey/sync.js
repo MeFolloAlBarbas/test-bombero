@@ -18,7 +18,7 @@
 //   cada 2 semanas, la foto: ~6 escrituras + borrar los envíos viejos.
 //   Cada petición cuesta además 1 lectura de las reglas (comprobar que el dispositivo es de esa persona).
 
-import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1796234786';
+import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1796235444';
 
 // Nombres cortos para que cada tarjeta ocupe poco (~150–250 bytes estudiada; las nuevas sin tocar no se suben).
 const SHORT={phase:'p',stepIndex:'si',nominalInterval:'ni',frozenInterval:'fi',dueAt:'da',dueDay:'dd',dueKind:'dk',dueGap:'dg',suspended:'su',introducedDay:'iy',introducedAt:'ia',
@@ -78,8 +78,8 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     for(const d of cache.decks)out['d:'+d.id]=deckState(d);
     for(const n of cache.notes)if(needsNote(n))out['n:'+n.id]=noteState(n);
     out['s:config']=settingsState(cache.settings);
-    // Nº de tarjetas de cada mazo en este dispositivo: si otro tiene más, es que importó una versión más nueva del archivo.
-    const per={};for(const c of cache.cards)if(!c.deletedAt&&c.deckId)per[c.deckId]=(per[c.deckId]||0)+1;for(const [d,n] of Object.entries(per))out[`k:${d}|${deviceId}`]={n};
+    // Archivos guardados en Google Drive (mazos .apkg e imágenes): solo los ya subidos (con id) o los borrados.
+    for(const [k,v] of Object.entries(cache.driveFiles||{}))if(v&&(v.id||v.del))out['f:'+k]=clean(v);
     const since=new Date(Date.now()-DAILY_DAYS*864e5).toISOString().slice(0,10);
     for(const d of cache.daily)if(d.day>=since&&!d.remote)out[`y:${d.day}:${deviceId}`]=clean({r:d.responses,n:d.newIntroduced,l:d.longResponses});
     return out;}
@@ -98,24 +98,26 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
 
   // Aplicar estados remotos con la regla de «gana lo más reciente».
   async function applyEntries(entries){const cache=getCache(),current=localStates(),cardsById=new Map(cache.cards.map(c=>[c.id,c]));
-    const putCards=[],putDecks=[],putNotes=[],del=[],undel=[],pending=(await getOne(db(),'settings','syncPending'))?.value||{};let settings=null,daily={},touched=new Set();const applied={},counts=(await getOne(db(),'settings','syncCounts'))?.value||{};
+    const putCards=[],putDecks=[],putNotes=[],del=[],undel=[],files={},pending=(await getOne(db(),'settings','syncPending'))?.value||{};let settings=null,daily={},touched=new Set();const applied={};
     for(const [k,r] of Object.entries(entries)){const localChanged=current[k]&&hash(JSON.stringify(current[k]))!==meta.h[k];const [type,...rest]=k.split(':'),id=rest.join(':');
       if(type==='c'){const local=cardsById.get(id);if(!remoteWins({localChanged,localCard:local,remote:r,storedM:meta.m[k]}))continue;const next=applyCardState(local,r.s,id);
         if(!next){pending[id]=r;continue;}if(local&&!!local.deletedAt!==!!r.s.del)(r.s.del?del:undel).push({entityType:'card',id});putCards.push(next);touched.add(id);}
       else if(type==='d'){if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;const local=cache.decks.find(d=>d.id===id);if(local&&!!local.deletedAt!==!!r.s.deletedAt)(r.s.deletedAt?del:undel).push({entityType:'deck',id});const nd={...(local||{}),...r.s,id,localContentOverride:true,revision:(local?.revision||0)+1};if(!r.s.deletedAt)nd.deletedAt=null;for(const f of ['parentId','newLimit','newLimitUser'])if(!(f in r.s))delete nd[f];putDecks.push(nd);}
       else if(type==='n'){if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;const local=cache.notes.find(n=>n.id===id);const nn={...(local||{}),...r.s,id,revision:(local?.revision||0)+1};if(!r.s.deletedAt)nn.deletedAt=null;putNotes.push(nn);}
       else if(type==='s'){if(remoteWins({localChanged,remote:r,storedM:meta.m[k]}))settings=r.s;}
-      else if(type==='k'){const [deckId,dev]=id.split('|');if(dev!==deviceId)counts[deckId]={...(counts[deckId]||{}),[dev]:r.s.n||0};}
+      else if(type==='f'){if(remoteWins({localChanged,remote:r,storedM:meta.m[k]}))files[id]=r.s;}
+      else if(type==='k'){}   // recuentos por dispositivo de versiones antiguas: ya no se usan (Google Drive trae el mazo)
       else if(type==='y'){const day=rest[0],dev=rest.slice(1).join(':');if(dev!==deviceId)daily[`${day}|${dev}`]=r.s;}
       applied[k]=r;meta.m[k]=r.m||0;}
     const d=db();if(del.length)await softDeleteMany(d,del,deviceId);if(undel.length)await undoDeleteMany(d,undel,deviceId);
     if(putCards.length||putDecks.length||putNotes.length){const tx=d.transaction(['cards','decks','notes'],'readwrite');for(const c of putCards)tx.objectStore('cards').put(c);for(const x of putDecks)tx.objectStore('decks').put(x);for(const n of putNotes)tx.objectStore('notes').put(n);await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=tx.onabort=()=>rej(tx.error);});}
     if(settings){const cur=(await getOne(d,'settings','config'))?.value||{};await putOne(d,'settings',{key:'config',value:{...cur,...Object.fromEntries(SETTINGS_KEYS.map(k=>[k,settings[k]??null])),week:settings.week||cur.week}});}
     if(Object.keys(daily).length){const cur=(await getOne(d,'settings','syncDaily'))?.value||{};Object.assign(cur,daily);const since=new Date(Date.now()-DAILY_DAYS*864e5).toISOString().slice(0,10);for(const k of Object.keys(cur))if(k.split('|')[0]<since)delete cur[k];await putOne(d,'settings',{key:'syncDaily',value:cur});}
-    await putOne(d,'settings',{key:'syncPending',value:pending});await putOne(d,'settings',{key:'syncCounts',value:counts});
-    return {cards:putCards.length,decks:putDecks.length,notes:putNotes.length,settings:!!settings,touched,applied};}
+    const nFiles=Object.keys(files).length;if(nFiles){const cur=(await getOne(d,'settings','driveFiles'))?.value||{};for(const [id,v] of Object.entries(files))cur[id]=v;await putOne(d,'settings',{key:'driveFiles',value:cur});}
+    await putOne(d,'settings',{key:'syncPending',value:pending});
+    return {cards:putCards.length,decks:putDecks.length,notes:putNotes.length,settings:!!settings,files:nFiles,touched,applied};}
   // Tras aplicar y recargar, lo que hay ahora aquí cuenta como ya sincronizado (evita devolver el mismo cambio en bucle).
-  async function applyAndReload(entries){const r=await applyEntries(entries);if(r.cards||r.decks||r.notes||r.settings)await onRemote(r);const now=localStates();
+  async function applyAndReload(entries){const r=await applyEntries(entries);if(r.cards||r.decks||r.notes||r.settings||r.files)await onRemote(r);const now=localStates();
     for(const [k,v] of Object.entries(r.applied))meta.h[k]=hash(JSON.stringify(now[k]??v.s));await saveMeta();return r;}
 
   // Estados que llegaron para tarjetas que este dispositivo aún no tenía (p. ej., antes de importar el mazo): se aplican al importarlo.
@@ -150,7 +152,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     if(initial){for(const [k,st] of Object.entries(localStates()))merged[k]={s:st,m:meta.m[k]||now};}
     else{merged=await readSnapshot();const cut=Math.min(meta.lastT||0,now-keepMs());old=await fs.getDocs(fs.query(logCol,fs.where('t','<=',fs.Timestamp.fromMillis(cut)),fs.orderBy('t')));
       if(!old.size)return;old.forEach(d=>{const x=d.data(),t=x.t?.toMillis?.()||0;if(t>prunedTo)prunedTo=t;for(const [k,v] of Object.entries(x.e||{}))if(!merged[k]||(merged[k].m||0)<=(v.m||0))merged[k]=v;});
-      for(const [k,v] of Object.entries(merged))if(k.startsWith('c:')&&v.s&&!Object.keys(v.s).length)delete merged[k];}   // tarjetas que han vuelto a «nueva»: no ocupan
+      for(const [k,v] of Object.entries(merged))if((k.startsWith('c:')&&v.s&&!Object.keys(v.s).length)||k.startsWith('k:'))delete merged[k];}   // tarjetas que han vuelto a «nueva»: no ocupan
     const chunks=splitBySize(Object.entries(merged)).map(part=>Object.fromEntries(part)),prevSnap=await fs.getDocs(snapCol);
     const batch=fs.writeBatch(fdb);chunks.forEach((e,i)=>batch.set(fs.doc(snapCol,String(i)),{e,t:fs.serverTimestamp()}));
     prevSnap.forEach(doc=>{if(Number(doc.id)>=chunks.length)batch.delete(doc.ref);});let n=0;old?.forEach(doc=>{if(n++<450)batch.delete(doc.ref);});
@@ -162,7 +164,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   // de cada tarjeta (sea de aquí o del servidor); después sube lo que este dispositivo tenga más nuevo.
   async function resync(){unsub?.();unsub=null;clearTimeout(timer);clearTimeout(retry);retry=null;stopped=false;await loadMeta();meta={lastT:0,seen:[],h:{},m:{}};await saveMeta();lastFlush=0;await start();await flush(true);}
   // Tras eliminar algo para siempre aquí: se olvida, para no enviarlo como si hubiera vuelto a «nueva».
-  async function forget(keys){if(!meta)await loadMeta();for(const k of keys){delete meta.h[k];delete meta.m[k];}for(const k of Object.keys(meta.h))if(k.startsWith('k:')&&keys.some(x=>x.startsWith('d:')&&k.startsWith('k:'+x.slice(2)+'|')))delete meta.h[k];await saveMeta();}
+  async function forget(keys){if(!meta)await loadMeta();for(const k of keys){delete meta.h[k];delete meta.m[k];}for(const k of Object.keys(meta.h))if(k.startsWith('k:'))delete meta.h[k];await saveMeta();}
   async function stats(){const pending=(await getOne(db(),'settings','syncPending'))?.value||{};const cache=getCache();return {progress:cache.cards.filter(c=>c.phase&&c.phase!=='new').length,pending:Object.keys(pending).length,lastSent:lastFlush,lastRecv};}
   function stop(){stopped=true;clearTimeout(timer);clearTimeout(retry);unsub?.();unsub=null;}
   return {start,flush,schedule:()=>schedule(),flushNow:()=>flush(true),stop,applyPending,compact,resync,stats,forget};
