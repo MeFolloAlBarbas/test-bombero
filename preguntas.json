@@ -367,7 +367,7 @@
 "o": [
 "El código de peligro.",
 "El número ONU de la materia.",
-"El número de bultos transportados."
+"La clase de la mercancía según el ADR."
 ],
 "c": 1,
 "que": "El <mark>panel naranja</mark> identifica la carga peligrosa de un vehículo.",
@@ -375,7 +375,7 @@
 "ojo": "Es fácil invertirlos: el de arriba dice <mark>cómo es de peligroso</mark>, el de abajo <mark>qué es</mark>.",
 "rec": "<mark>Arriba peligro, abajo ONU</mark>.",
 "f": "APRAT I",
-"o4": "La fecha de fabricación de la cisterna.",
+"o4": "El número de identificación del vehículo.",
 "tq": "Panel naranja: ¿qué es el número de abajo?",
 "ta": "El número ONU de la materia."
 },
@@ -1075,7 +1075,7 @@
 "ojo": "Como con el resbalón solo es fácil abrir con una mica, existen <mark>resbalones antitarjeta</mark> con varias caras planas.",
 "rec": "Bisel → <mark>cerradero</mark>; plana → bloquea.",
 "f": "Manual de accesos forzados",
-"o4": "El suelo.",
+"o4": "La hoja de la puerta.",
 "tq": "¿Hacia dónde mira el bisel del resbalón?",
 "ta": "Hacia el cerradero."
 },
@@ -1255,7 +1255,7 @@
 "ojo": "No confundir «D» con desorientado: un paciente desorientado está en A o V.",
 "rec": "<mark>Alerta, Verbal, Dolor, No responde</mark>.",
 "f": "Manual de atención inicial al paciente",
-"o4": "Dolor torácico.",
+"o4": "Dormido, pero despierta al hablarle.",
 "tq": "¿Qué significa la D de la escala AVDN?",
 "ta": "Responde al dolor."
 },
@@ -1575,7 +1575,7 @@
 "ojo": "Antecedentes: I Plan (2017-2019) y II Plan (2022-2024).",
 "rec": "<mark>Institución · Comunicación · Personas</mark>.",
 "f": "III Plan de Igualdad del Ayuntamiento de Madrid",
-"o4": "La seguridad, la limpieza y el transporte.",
+"o4": "Las personas, la conciliación y la comunicación.",
 "tq": "Líneas del III Plan de Igualdad del Ayuntamiento",
 "ta": "Institución, comunicación y personas."
 },
@@ -2566,8 +2566,8 @@
 "q": "Según el art. 24.1 CE, todas las personas tienen derecho a la tutela efectiva de jueces y tribunales sin que, en ningún caso, pueda producirse:",
 "o": [
 "Indefensión.",
-"Una sentencia desfavorable.",
-"Un recurso de la otra parte."
+"Dilaciones indebidas.",
+"Una condena sin juicio previo."
 ],
 "c": 0,
 "que": "La <mark>tutela judicial efectiva</mark> es el derecho a acudir a los tribunales y obtener una respuesta fundada.",
@@ -2575,7 +2575,7 @@
 "ojo": "El art. 24.2 añade el juez predeterminado por la ley, la defensa, la presunción de inocencia y el derecho a no declarar contra sí mismo.",
 "rec": "Art. 24: <mark>tutela efectiva sin indefensión</mark>.",
 "f": "CE, art. 24",
-"o4": "Un retraso en la notificación.",
+"o4": "Falta de asistencia de letrado.",
 "tq": "Tutela judicial efectiva: ¿qué nunca puede producirse?",
 "ta": "Indefensión."
 },
@@ -2585,9 +2585,9 @@
 "d": "normal",
 "q": "Según el art. 28.1 CE, sobre la libertad sindical:",
 "o": [
-"Todos los funcionarios están obligados a afiliarse a un sindicato.",
+"Pueden sindicarse todos, incluidos los miembros de las Fuerzas Armadas.",
 "Nadie puede ser obligado a afiliarse a un sindicato.",
-"Solo pueden sindicarse los trabajadores del sector privado."
+"La ley puede exceptuar de este derecho a todos los funcionarios públicos."
 ],
 "c": 1,
 "que": "La <mark>libertad sindical</mark> incluye fundar sindicatos y afiliarse al que se elija.",
@@ -2595,7 +2595,7 @@
 "ojo": "Los funcionarios sí pueden sindicarse, con las peculiaridades que fije la ley.",
 "rec": "Libertad sindical: <mark>afiliarse o no, libremente</mark>.",
 "f": "CE, art. 28",
-"o4": "Solo los funcionarios pueden afiliarse a un sindicato.",
+"o4": "La ley puede limitar su ejercicio a los jueces, pero no a las Fuerzas Armadas.",
 "tq": "¿Es obligatorio afiliarse a un sindicato?",
 "ta": "No."
 },
@@ -3095,7 +3095,7 @@
 "ojo": "Las comarcas pueden existir como agrupaciones de municipios, pero no están en esta lista.",
 "rec": "Art. 137: <mark>municipios, provincias y CCAA</mark>.",
 "f": "CE, art. 137",
-"o4": "Distritos, municipios y provincias.",
+"o4": "Municipios, provincias y nacionalidades.",
 "tq": "Organización territorial del Estado",
 "ta": "Municipios · provincias · CC. AA."
 },
@@ -3127,7 +3127,7 @@
 "o": [
 "Cinco años.",
 "Dos años.",
-"Seis meses."
+"Tres años."
 ],
 "c": 0,
 "que": "El art. 143 regula cómo se accede a la autonomía.",
@@ -3227,7 +3227,7 @@
 "o": [
 "Al Alcalde.",
 "Al Pleno.",
-"Al Delegado del Gobierno."
+"Al Concejal de Seguridad."
 ],
 "c": 0,
 "que": "El Alcalde tiene la <mark>jefatura superior de todo el personal</mark> municipal.",
@@ -3235,7 +3235,7 @@
 "ojo": "Puede delegar algunas atribuciones, pero la jefatura le corresponde a él.",
 "rec": "Policía Municipal: <mark>jefe, el Alcalde</mark>.",
 "f": "Ley 7/1985, art. 21.1.i",
-"o4": "Al Jefe de Bomberos.",
+"o4": "Al Pleno, que puede delegarla en el Alcalde.",
 "tq": "¿Quién es el jefe de la Policía Municipal?",
 "ta": "El Alcalde."
 },
@@ -3246,7 +3246,7 @@
 "q": "Según el art. 25 de la Ley 7/1985, la prevención y extinción de incendios es, para el municipio:",
 "o": [
 "Una competencia propia.",
-"Una competencia exclusiva del Estado.",
+"Una competencia propia solo en los municipios de más de 20.000 habitantes.",
 "Una competencia delegada por la Comunidad Autónoma."
 ],
 "c": 0,
@@ -3267,7 +3267,7 @@
 "o": [
 "No prueba su residencia legal en España ni le da derechos que no le reconozca la ley.",
 "Le concede automáticamente el permiso de residencia.",
-"Solo es posible si tiene nacionalidad europea."
+"Prueba su residencia legal, aunque no le da derechos nuevos."
 ],
 "c": 0,
 "que": "El <mark>padrón</mark> es el registro de los vecinos del municipio.",
@@ -3275,7 +3275,7 @@
 "ojo": "El padrón refleja dónde vive alguien, no su situación administrativa.",
 "rec": "Padrón ≠ <mark>residencia legal</mark>.",
 "f": "Ley 7/1985, art. 18.2",
-"o4": "Le da derecho a votar en todas las elecciones.",
+"o4": "Le da los mismos derechos que a los vecinos españoles.",
 "tq": "¿El padrón prueba la residencia legal de un extranjero?",
 "ta": "No."
 },
@@ -3527,7 +3527,7 @@
 "o": [
 "De no hacer o soportar, cuando la ley lo autorice expresamente.",
 "De pagar una cantidad de dinero.",
-"De hacer, en todo caso y sin límites."
+"De hacer o de no hacer, cuando la ley lo autorice expresamente."
 ],
 "c": 0,
 "que": "La <mark>compulsión directa</mark> es el medio de ejecución más intenso: actúa sobre la propia persona.",
@@ -3535,7 +3535,7 @@
 "ojo": "Si una obligación personalísima de hacer no se cumple, el obligado debe resarcir los daños y perjuicios.",
 "rec": "Compulsión: <mark>no hacer o soportar + ley expresa</mark>.",
 "f": "Ley 39/2015, art. 104",
-"o4": "De cualquier tipo, si lo decide el instructor.",
+"o4": "De no hacer o soportar, en todo caso, sin necesidad de autorización legal.",
 "tq": "¿Cuándo cabe la compulsión sobre las personas?",
 "ta": "No hacer o soportar, si la ley lo autoriza."
 },
@@ -3575,7 +3575,7 @@
 "ojo": "Las excepciones requieren informe previo de los representantes de los trabajadores.",
 "rec": "Vigilancia de la salud: <mark>voluntaria, salvo excepciones</mark>.",
 "f": "Ley 31/1995, art. 22",
-"o4": "Solo se hace a los mayores de 50 años.",
+"o4": "Es obligatoria siempre que lo pida el empresario.",
 "tq": "¿Es obligatoria la vigilancia de la salud?",
 "ta": "No: requiere consentimiento (salvo excepciones)."
 },
@@ -3586,8 +3586,8 @@
 "q": "Según el art. 21 de la Ley 31/1995, ante un peligro grave, inminente e inevitable:",
 "o": [
 "Los trabajadores pueden interrumpir su actividad y no se les puede exigir que la reanuden mientras persista el peligro.",
-"Los trabajadores deben seguir trabajando hasta que llegue un superior.",
-"Solo el Comité de Seguridad y Salud puede ordenar la evacuación."
+"Los trabajadores pueden interrumpir su actividad, pero deben reanudarla cuando lo ordene el empresario.",
+"Solo los delegados de prevención pueden acordar que se interrumpa la actividad."
 ],
 "c": 0,
 "que": "El art. 21 regula el <mark>riesgo grave e inminente</mark>.",
@@ -3595,7 +3595,7 @@
 "ojo": "Los trabajadores no pueden sufrir perjuicio por esa decisión, salvo que hayan actuado de mala fe o con negligencia grave.",
 "rec": "Riesgo grave e inminente: <mark>se puede parar y salir</mark>.",
 "f": "Ley 31/1995, art. 21",
-"o4": "Los trabajadores pierden el sueldo de las horas que no trabajen.",
+"o4": "Los trabajadores pueden abandonar el lugar, pero pierden la retribución de ese tiempo.",
 "tq": "Peligro grave e inminente: ¿puede el trabajador parar?",
 "ta": "Sí, y no se le exige volver mientras dure."
 },
@@ -3626,7 +3626,7 @@
 "q": "Según el art. 11 de la LO 3/2007, las acciones positivas a favor de las mujeres:",
 "o": [
 "Se aplican mientras subsistan las situaciones de desigualdad y deben ser razonables y proporcionadas.",
-"Son permanentes y no pueden retirarse.",
+"Se aplican mientras subsistan las desigualdades, aunque no sean proporcionadas.",
 "Solo pueden adoptarlas los poderes públicos."
 ],
 "c": 0,
@@ -3635,7 +3635,7 @@
 "ojo": "No son un privilegio permanente: desaparecen cuando se corrige la desigualdad.",
 "rec": "Acción positiva: <mark>temporal, razonable y proporcionada</mark>.",
 "f": "LO 3/2007, art. 11",
-"o4": "Solo se aplican en el sector privado.",
+"o4": "Son permanentes, aunque deben ser razonables y proporcionadas.",
 "tq": "¿Hasta cuándo se aplican las acciones positivas?",
 "ta": "Mientras dure la desigualdad; razonables y proporcionadas."
 },
@@ -3646,7 +3646,7 @@
 "q": "Según el art. 9 de la LO 3/2007, un trato adverso a una persona por haber presentado una reclamación para exigir la igualdad de trato se considera:",
 "o": [
 "Discriminación por razón de sexo.",
-"Una medida disciplinaria legítima.",
+"Acoso por razón de sexo.",
 "Una acción positiva."
 ],
 "c": 0,
@@ -3655,7 +3655,7 @@
 "ojo": "Así se protege a quien reclama sus derechos.",
 "rec": "Represalia por reclamar = <mark>discriminación</mark>.",
 "f": "LO 3/2007, art. 9",
-"o4": "Un conflicto laboral ordinario.",
+"o4": "Discriminación por razón de sexo, solo si la reclamación prospera.",
 "tq": "Represalia por reclamar igualdad de trato",
 "ta": "Es discriminación por razón de sexo."
 },
@@ -3695,7 +3695,7 @@
 "ojo": "La ley no fija un número mínimo de víctimas.",
 "rec": "Catástrofe: <mark>supera los medios propios</mark>.",
 "f": "Ley 17/2015, art. 2.6",
-"o4": "Siempre causa más de cien víctimas.",
+"o4": "Su atención supera los medios del Estado y exige ayuda internacional.",
 "tq": "¿Qué define a una catástrofe?",
 "ta": "Supera los medios de la propia comunidad."
 },
@@ -3706,8 +3706,8 @@
 "q": "Según el art. 2 de la Ley 17/2015, la emergencia ordinaria se diferencia de la emergencia de protección civil en que:",
 "o": [
 "No tiene afectación colectiva.",
-"Siempre es más grave.",
-"La gestiona el Estado."
+"Se atiende con los medios extraordinarios de protección civil.",
+"Tiene afectación colectiva, pero se atiende con medios ordinarios."
 ],
 "c": 0,
 "que": "La <mark>emergencia de protección civil</mark> (o extraordinaria) es una situación de riesgo colectivo que exige una gestión rápida de los poderes públicos.",
@@ -3715,7 +3715,7 @@
 "ojo": "Si una emergencia de protección civil no se controla, puede convertirse en catástrofe.",
 "rec": "Ordinaria: <mark>sin afectación colectiva</mark>.",
 "f": "Ley 17/2015, art. 2.5",
-"o4": "Solo ocurre de noche.",
+"o4": "Solo puede producirse dentro de un único municipio.",
 "tq": "Emergencia ordinaria frente a la de protección civil",
 "ta": "La ordinaria no tiene afectación colectiva."
 },
@@ -3726,8 +3726,8 @@
 "q": "Según el art. 4 del Reglamento del Cuerpo de Bomberos, el Cuerpo actúa bajo la superior autoridad y dependencia directa:",
 "o": [
 "Del Alcalde, que puede delegar en el Concejal del Área de Seguridad u otro miembro de la Corporación.",
-"Del Delegado del Gobierno en Madrid.",
-"Del Presidente de la Comunidad de Madrid."
+"Del Alcalde, sin posibilidad de delegar en ningún concejal.",
+"Del Concejal del Área de Seguridad, que la ejerce por atribución directa del Reglamento."
 ],
 "c": 0,
 "que": "El art. 4 fija de quién depende el Cuerpo de Bomberos.",
@@ -3735,7 +3735,7 @@
 "ojo": "La competencia es municipal, no autonómica ni estatal.",
 "rec": "Bomberos de Madrid: <mark>dependen del Alcalde</mark>.",
 "f": "Reglamento del Cuerpo de Bomberos, art. 4",
-"o4": "Del Jefe del Cuerpo, sin posibilidad de delegación.",
+"o4": "Del Jefe del Cuerpo, por delegación del Alcalde.",
 "tq": "¿De quién depende el Cuerpo de Bomberos?",
 "ta": "Del Alcalde (puede delegar)."
 },
@@ -3747,7 +3747,7 @@
 "o": [
 "Bajo la dirección inmediata de sus mandos naturales.",
 "A las órdenes directas del alcalde del municipio afectado.",
-"Sin mandos propios."
+"Bajo la dirección del jefe de bomberos del municipio afectado."
 ],
 "c": 0,
 "que": "El Alcalde de Madrid puede enviar efectivos a cualquier lugar del territorio nacional ante una <mark>catástrofe o calamidad pública</mark>.",
@@ -3755,7 +3755,7 @@
 "ojo": "La petición puede hacerse sin formalidad alguna, por la urgencia.",
 "rec": "Fuera de Madrid: <mark>con sus propios mandos</mark>.",
 "f": "Reglamento del Cuerpo de Bomberos, art. 2.4",
-"o4": "Bajo el mando del primer vecino que pida ayuda.",
+"o4": "A las órdenes del Delegado del Gobierno en la zona.",
 "tq": "Fuera de Madrid en una catástrofe, ¿quién dirige a las dotaciones?",
 "ta": "Sus mandos naturales."
 },
@@ -3786,8 +3786,8 @@
 "q": "Según el art. 29 del Reglamento, en todos los actos del servicio el personal con mando:",
 "o": [
 "Asume siempre el puesto de mayor responsabilidad.",
-"Permanece siempre en el vehículo de mando.",
-"Delega el riesgo en el bombero más antiguo."
+"Asume siempre el puesto de mayor riesgo físico, por delante de sus subordinados.",
+"Permanece en el puesto de mando y delega el control del riesgo en el bombero más antiguo."
 ],
 "c": 0,
 "que": "El art. 29 refleja el <mark>espíritu de mando</mark> del Cuerpo.",
@@ -3795,7 +3795,7 @@
 "ojo": "Mandar implica estar donde se controla la situación.",
 "rec": "Mando: <mark>el puesto de mayor responsabilidad</mark>.",
 "f": "Reglamento del Cuerpo de Bomberos, art. 29",
-"o4": "Se retira cuando el siniestro es grave.",
+"o4": "Asume el puesto de mayor responsabilidad solo en los siniestros graves.",
 "tq": "En servicio, ¿qué puesto asume el mando?",
 "ta": "El de mayor responsabilidad."
 },
@@ -4006,8 +4006,8 @@
 "q": "Según el manual, una fuga de gas natural puede producir asfixia porque desplaza el aire y la concentración de oxígeno baja de:",
 "o": [
 "19,5 %.",
-"50 %.",
-"5 %."
+"21 %.",
+"17 %."
 ],
 "c": 0,
 "que": "El gas natural no es tóxico, pero <mark>desplaza el oxígeno</mark>.",
@@ -4015,7 +4015,7 @@
 "ojo": "El aire normal tiene en torno a un 21 % de oxígeno.",
 "rec": "Asfixia: <mark>O₂ por debajo del 19,5 %</mark>.",
 "f": "Manual de gas natural",
-"o4": "30 %.",
+"o4": "15 %.",
 "tq": "¿Por debajo de qué % de oxígeno hay riesgo de asfixia?",
 "ta": "19,5 %."
 },
@@ -4047,7 +4047,7 @@
 "o": [
 "400/230 V.",
 "230/125 V.",
-"66 kV."
+"380/220 V."
 ],
 "c": 0,
 "que": "Los <mark>centros de transformación</mark> son la última etapa antes de llegar a los usuarios.",
@@ -4055,7 +4055,7 @@
 "ojo": "El antiguo sistema B1 trabajaba a 230/125 V.",
 "rec": "CT: <mark>20 kV → 400/230 V</mark>.",
 "f": "Manual de instalaciones eléctricas",
-"o4": "1.000/500 V.",
+"o4": "690/400 V.",
 "tq": "Baja tensión que sale de un centro de transformación",
 "ta": "400/230 V."
 },
@@ -4075,7 +4075,7 @@
 "ojo": "Transportar a muy alta tensión reduce las pérdidas.",
 "rec": "Generación: <mark>3-36 kV</mark> · Transporte: <mark>220-400 kV</mark>.",
 "f": "Manual de instalaciones eléctricas",
-"o4": "1 y 2 V.",
+"o4": "36 y 66 kV.",
 "tq": "Tensión de generación en las centrales",
 "ta": "3 a 36 kV."
 },
@@ -4087,7 +4087,7 @@
 "o": [
 "230/125 V.",
 "400/230 V.",
-"20 kV."
+"380/220 V."
 ],
 "c": 0,
 "que": "En baja tensión hay dos sistemas de distribución.",
@@ -4095,7 +4095,7 @@
 "ojo": "Todavía pueden encontrarse instalaciones antiguas en algunos edificios.",
 "rec": "B1: <mark>230/125 V</mark> · B2: <mark>400/230 V</mark>.",
 "f": "Manual de instalaciones eléctricas",
-"o4": "380/220 V con 5 conductores.",
+"o4": "230/400 V con 4 conductores.",
 "tq": "Tensión del antiguo sistema B1",
 "ta": "230/125 V."
 },
@@ -4107,7 +4107,7 @@
 "o": [
 "Entre 30 y 90 °C.",
 "Menos de 30 °C.",
-"Más de 100 °C."
+"Entre 30 y 60 °C."
 ],
 "c": 0,
 "que": "Los contadores se clasifican por la <mark>temperatura del agua</mark> que miden.",
@@ -4115,7 +4115,7 @@
 "ojo": "En un edificio comunitario debe haber un contador de ACS por cada usuario si la producción es centralizada.",
 "rec": "Contador frío <mark>&lt;30 °C</mark> · caliente <mark>30-90 °C</mark>.",
 "f": "Manual de ACS",
-"o4": "Entre 0 y 15 °C.",
+"o4": "Entre 60 y 120 °C.",
 "tq": "Temperaturas de los contadores de agua caliente",
 "ta": "30-90 °C."
 },
@@ -4127,7 +4127,7 @@
 "o": [
 "El 70 % de la demanda anual de ACS.",
 "El 20 % de la demanda anual de ACS.",
-"El 100 % de la demanda anual de ACS."
+"El 60 % de la demanda anual de ACS."
 ],
 "c": 0,
 "que": "El CTE obliga a cubrir parte de la demanda de ACS con <mark>energías renovables</mark>.",
@@ -4135,7 +4135,7 @@
 "ojo": "La misma exigencia se aplica a la climatización de piscinas.",
 "rec": "Renovables en ACS: <mark>70 %</mark> (60 % si &lt;5.000 l/día).",
 "f": "Manual de ACS",
-"o4": "El 5 % de la demanda anual de ACS.",
+"o4": "El 50 % de la demanda anual de ACS.",
 "tq": "Aporte mínimo de renovables al ACS",
 "ta": "70 %."
 },
@@ -4147,7 +4147,7 @@
 "o": [
 "1,5 bar (150 kPa).",
 "0,5 bar (50 kPa).",
-"5 bar (500 kPa)."
+"1 bar (100 kPa)."
 ],
 "c": 0,
 "que": "Algunos aparatos necesitan más presión que un grifo normal para funcionar.",
@@ -4155,7 +4155,7 @@
 "ojo": "La presión máxima en las instalaciones interiores es de 500 kPa (5 bar).",
 "rec": "Fluxores y calentadores: <mark>mínimo 1,5 bar</mark>.",
 "f": "Manual de agua fría para consumo humano",
-"o4": "10 bar (1.000 kPa).",
+"o4": "2 bar (200 kPa).",
 "tq": "Presión mínima de fluxores y calentadores",
 "ta": "1,5 bar."
 },
@@ -4187,7 +4187,7 @@
 "o": [
 "Un servicio de asistencia 24 horas.",
 "Un técnico en cada edificio.",
-"Un bombero de guardia en su empresa."
+"Un técnico de guardia en horario laboral."
 ],
 "c": 0,
 "que": "Las personas atrapadas pueden pedir ayuda desde la cabina.",
@@ -4195,7 +4195,7 @@
 "ojo": "Los bomberos intervienen cuando hay urgencia o el servicio de asistencia no puede actuar a tiempo.",
 "rec": "Ascensores: <mark>asistencia 24 horas</mark>.",
 "f": "Manual de rescate en ascensores",
-"o4": "Un servicio que solo atiende en horario laboral.",
+"o4": "Un técnico en el edificio en las horas de mayor uso.",
 "tq": "¿Qué servicio deben tener los fabricantes de ascensores?",
 "ta": "Asistencia 24 horas."
 },
@@ -4267,7 +4267,7 @@
 "o": [
 "60 mm de espesor.",
 "6 mm de espesor.",
-"600 mm de espesor."
+"150 mm de espesor."
 ],
 "c": 0,
 "que": "El <mark>oxicorte</mark> corta el metal quemándolo con un chorro de oxígeno tras precalentarlo.",
@@ -4275,7 +4275,7 @@
 "ojo": "No es recomendable en metales que no se oxidan con facilidad, como el aluminio o el acero inoxidable.",
 "rec": "Oxicorte: <mark>hasta 60 mm</mark>.",
 "f": "Manual de corte térmico y soldadura",
-"o4": "2 mm de espesor.",
+"o4": "50 mm de espesor.",
 "tq": "Espesor máximo del oxicorte",
 "ta": "60 mm."
 },
@@ -4286,8 +4286,8 @@
 "q": "Según el manual de corte térmico, la boquilla número 2 del soplete se usa para espesores de entre:",
 "o": [
 "15 y 25 mm.",
-"1 y 3 mm.",
-"50 y 60 mm."
+"5 y 15 mm.",
+"25 y 50 mm."
 ],
 "c": 0,
 "que": "Las <mark>boquillas</mark> se eligen según el espesor que se va a cortar.",
@@ -4307,7 +4307,7 @@
 "o": [
 "Sea de un color distinto al de la cuerda de trabajo.",
 "Sea dinámica.",
-"Tenga menos de 8 mm de diámetro."
+"Sea del mismo color que la cuerda de trabajo, para identificar el sistema."
 ],
 "c": 0,
 "que": "En trabajos verticales se usan dos cuerdas: la de <mark>trabajo</mark> y la de <mark>seguridad</mark>.",
@@ -4326,8 +4326,8 @@
 "q": "Según el manual, los bloqueadores tienen una resistencia superior a 15 kN, pero están pensados para soportar cargas de, como máximo:",
 "o": [
 "Unos 400 kg.",
-"Unos 40 kg.",
-"Unos 4.000 kg."
+"Unos 150 kg.",
+"Unos 1.500 kg."
 ],
 "c": 0,
 "que": "Los <mark>bloqueadores</mark> se deslizan en un sentido y se bloquean en el otro al cargar peso.",
@@ -4335,7 +4335,7 @@
 "ojo": "Cuanto más se carga, más fuerte presionan la cuerda.",
 "rec": "Bloqueador: <mark>hasta unos 400 kg</mark>.",
 "f": "Manual de trabajos en altura",
-"o4": "Unos 15 kg.",
+"o4": "Unos 100 kg.",
 "tq": "Carga de uso máxima de un bloqueador",
 "ta": "Unos 400 kg."
 },
@@ -4346,8 +4346,8 @@
 "q": "Según el APRAT, en una vía de doble sentido los triángulos de señalización de un accidente se colocan:",
 "o": [
 "A 50 metros en ambos sentidos.",
-"A 10 metros en ambos sentidos.",
-"A 150 metros solo en el sentido del accidente."
+"A 50 metros, solo por detrás del vehículo accidentado.",
+"A 100 metros en ambos sentidos."
 ],
 "c": 0,
 "que": "Señalizar bien el accidente evita que se produzcan otros.",
@@ -4355,7 +4355,7 @@
 "ojo": "Antes de salir del vehículo hay que ponerse el chaleco reflectante.",
 "rec": "Triángulos: <mark>50 m</mark> (y 150 m en autovía si hace falta).",
 "f": "APRAT I",
-"o4": "Junto al vehículo accidentado.",
+"o4": "A 25 metros en ambos sentidos.",
 "tq": "Triángulos en una vía de doble sentido",
 "ta": "A 50 m en ambos sentidos."
 },
@@ -4367,7 +4367,7 @@
 "o": [
 "Sin necesidad de que estén presentes los bomberos.",
 "Siempre con cizalla y separador.",
-"Cortando el techo del vehículo."
+"Con los bomberos presentes, aunque sin herramientas de corte."
 ],
 "c": 0,
 "que": "En el <mark>Físico 1</mark>, la víctima no puede salir por sus lesiones, pero el vehículo no la atrapa.",
@@ -4375,7 +4375,7 @@
 "ojo": "En el Físico 2 la deformación del vehículo atrapa a la persona.",
 "rec": "Físico 1: <mark>sin bomberos</mark> · Físico 2: <mark>con bomberos</mark>.",
 "f": "APRAT II",
-"o4": "Esperando a que llegue una grúa.",
+"o4": "Solo tras la valoración de un médico en el lugar.",
 "tq": "Atrapamiento Físico 1: ¿hacen falta bomberos para extraer?",
 "ta": "Normalmente no."
 },
@@ -4386,7 +4386,7 @@
 "q": "Según el manual NRBQ, la densidad de referencia para líquidos y sólidos es la del agua a 1 atm y 4 °C, que es de:",
 "o": [
 "1.000 kg/m³.",
-"100 kg/m³.",
+"1.200 kg/m³.",
 "8.700 kg/m³."
 ],
 "c": 0,
@@ -4406,8 +4406,8 @@
 "q": "Según el manual NRBQ, el límite inferior de inflamabilidad de la gasolina es de un:",
 "o": [
 "1,4 %.",
-"14 %.",
-"50 %."
+"7,6 %.",
+"1 %."
 ],
 "c": 0,
 "que": "El <mark>límite inferior de inflamabilidad</mark> (LII) es la concentración mínima de vapor en el aire para que pueda arder.",
@@ -4415,7 +4415,7 @@
 "ojo": "Por encima del límite superior, la mezcla es demasiado rica y tampoco arde.",
 "rec": "Gasolina: <mark>LII 1,4 %</mark>.",
 "f": "Manual NRBQ",
-"o4": "0,1 %.",
+"o4": "0,6 %.",
 "tq": "LII de la gasolina",
 "ta": "1,4 %."
 },
@@ -4446,8 +4446,8 @@
 "q": "Según la información de vehículos del SEI, el cabrestante eléctrico de los vehículos tiene una tracción máxima en su primera capa de aproximadamente:",
 "o": [
 "5.400 kg.",
-"540 kg.",
-"54.000 kg."
+"2.700 kg.",
+"9.000 kg."
 ],
 "c": 0,
 "que": "El <mark>cabrestante</mark> es un torno para arrastrar o sujetar cargas.",
@@ -4455,7 +4455,7 @@
 "ojo": "La tracción disminuye en las capas exteriores del tambor.",
 "rec": "Cabrestante: <mark>unos 5.400 kg</mark>.",
 "f": "Información de vehículos del SEI",
-"o4": "150 kg.",
+"o4": "1.500 kg.",
 "tq": "Tracción máxima del cabrestante eléctrico",
 "ta": "Unos 5.400 kg."
 },
@@ -4467,7 +4467,7 @@
 "o": [
 "Al tiempo inicial en el que una atención correcta en el lugar del accidente aumenta mucho la supervivencia.",
 "Al tiempo máximo para trasladar a un herido al hospital.",
-"Al tiempo que tarda en hacer efecto la medicación."
+"Al tiempo máximo que puede tardar la ambulancia en llegar al lugar."
 ],
 "c": 0,
 "que": "La atención <mark>prehospitalaria</mark> es decisiva en los traumatismos graves.",
@@ -4475,7 +4475,7 @@
 "ojo": "La hemorragia es una de las principales causas de muerte evitable en los traumatismos.",
 "rec": "<mark>10 minutos platino</mark> · <mark>hora de oro</mark>.",
 "f": "Manual de atención inicial al paciente",
-"o4": "Al descanso obligatorio del equipo tras cada rescate.",
+"o4": "A los primeros 10 minutos de la «hora de oro», ya en el hospital.",
 "tq": "¿Qué son los «10 minutos platino»?",
 "ta": "Los primeros minutos en el lugar, que más salvan vidas."
 },
@@ -4526,8 +4526,8 @@
 "q": "Según el manual, el signo principal de la insuficiencia respiratoria es la hipoxemia, que se da cuando la saturación de oxígeno baja de:",
 "o": [
 "90 %.",
-"99 %.",
-"50 %."
+"95 %.",
+"80 %."
 ],
 "c": 0,
 "que": "La <mark>insuficiencia respiratoria</mark> es el fallo del aparato respiratorio para oxigenar la sangre.",
@@ -4882,11 +4882,11 @@
 "q": "Os avisan para capturar una víbora en un jardín. ¿Qué hay que hacer antes de intervenir?",
 "o": [
 "Pedir una ambulancia en preventivo y avisar al centro de salud y al hospital más próximo.",
-"Nada especial, porque su veneno no supone un grave peligro.",
+"Tener a mano un torniquete para aplicarlo si hay una mordedura.",
 "Tener preparado hielo para aplicarlo si hay una mordedura."
 ],
 "c": 0,
-"o4": "Pedir que acuda un veterinario.",
+"o4": "Avisar al centro de salud más próximo, sin pedir ambulancia en preventivo.",
 "que": "En España no hay grandes serpientes; para capturarlas se usa sobre todo un <mark>gancho</mark> de tamaño medio o pequeño.",
 "porque": "Si se va a capturar una <mark>víbora</mark>, hay que avisar al número de emergencias para que envíe una <mark>ambulancia en preventivo</mark>, y avisar también al <mark>centro de salud y al hospital</mark> de referencia más próximo.",
 "ojo": "Aunque en general su veneno no es grave, puede haber <mark>shock alérgico</mark>. Ante una mordedura <mark>no se chupa, no se corta y no se aplica hielo</mark>.",
@@ -4925,10 +4925,10 @@
 "o": [
 "Sí: se usan las técnicas de ascenso o descenso y se permanece asegurado.",
 "No, porque en una superficie horizontal no hay riesgo de caída.",
-"Solo si el animal es de gran tamaño."
+"Solo si la terraza no tiene barandilla."
 ],
 "c": 0,
-"o4": "Solo si llueve y el suelo está mojado.",
+"o4": "Solo si hay que acercarse a menos de 2 m del borde.",
 "que": "Para rescatar un animal atrapado o impedido hay que acceder a él con seguridad.",
 "porque": "Aunque sea una superficie horizontal, como un balcón o una terraza, se usan <mark>siempre las técnicas de descenso o ascenso</mark> y se <mark>permanece asegurado</mark>: una reacción inesperada del animal puede hacernos reaccionar de golpe y caer.",
 "ojo": "Antes del rescate se intenta <mark>tranquilizarlo, inmovilizarlo e inutilizar sus armas</mark> (por ejemplo, cubrir las garras con calcetines o ponerle bozal).",
