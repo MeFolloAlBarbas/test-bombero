@@ -18,7 +18,7 @@ test('Monkey sustituye únicamente la pestaña Glosario dentro de Laboratorio',(
 
 test('la integración reutiliza la identidad existente y mantiene el CSS modular',()=>{
   const html=read('index.html'),main=read('monkey/main.js');
-  assert.match(html,/window\.MonkeyContext=\(\)=>\(\{pid:PID\|\|''/);
+  assert.match(html,/window\.MonkeyContext=\(\)=>\(\{pid:PID\|\|lsGet\('pid'\)\|\|''/);
   assert.match(main,/const ctx=window\.MonkeyContext\?\.\(\)\|\|\{\};const user=ctx\.pid\|\|ctx\.uid\|\|'local'/);
   assert.ok(fs.existsSync(path.join(root,'monkey/monkey.css')));
 });
