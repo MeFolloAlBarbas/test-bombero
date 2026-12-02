@@ -1,14 +1,14 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796237669';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796237669';
-import * as drive from './drive.js?v=1796237669';
-import {createSync} from './sync.js?v=1796237669';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796237669';
-import {parseSearch,searchCards} from './search.js?v=1796237669';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796237669';
-import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796237669';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796237669';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796237669';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796237669';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796238493';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796238493';
+import * as drive from './drive.js?v=1796238493';
+import {createSync} from './sync.js?v=1796238493';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796238493';
+import {parseSearch,searchCards} from './search.js?v=1796238493';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796238493';
+import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796238493';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796238493';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796238493';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796238493';
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -22,7 +22,7 @@ export async function mount(target){
   if(!db||dbUser!==user){if(db)db.close();db=await openMonkeyDB(user);dbUser=user;}
   // Register the existing site worker (the same file used by Firebase Messaging) so its app-shell cache is available offline.
   if('serviceWorker' in navigator){const workerUrl=new URL('../firebase-messaging-sw.js',import.meta.url);navigator.serviceWorker.register(workerUrl,{updateViaCache:'none'}).catch(e=>console.warn('[Monkey] No se pudo activar la caché offline:',e));}
-  await withProfileLock(db,'maintenance',()=>recoverInterruptedImports(db));await loadCache();if(cache.settings.needsRecount)await recountEffective().catch(e=>console.warn('[Monkey] recuento',e));if(cache.settings.needsRebalance)await rebalanceAll().catch(e=>console.warn('[Monkey] reparto',e));await maybeUpdateAdaptiveCapacity();loadUndo();let resume=null;try{resume=sessionStorage.getItem(studyKey2());}catch(e){}view='library';startSyncWhenReady();dailyCleanup().catch(()=>{});render();if(drive.configured())drive.load().then(ok=>{if(!ok||!root)return;if(view==='library'||view==='settings')renderView();driveWork().catch(driveFail);});if(resume&&cache.decks.some(d=>d.id===resume&&!d.deletedAt))startStudy(resume).catch(showError);window.MonkeyUnmount=unmount;window.MonkeyRoot=()=>root;
+  await withProfileLock(db,'maintenance',()=>recoverInterruptedImports(db));await loadCache();if(cache.settings.needsRecount)await recountEffective().catch(e=>console.warn('[Monkey] recuento',e));if(!cache.settings.cap16V1){await capLongIntervals().catch(e=>console.warn('[Monkey] tope 16 días',e));cache.settings.cap16V1=true;await putOne(db,'settings',{key:'config',value:cache.settings});}if(cache.settings.needsRebalance)await rebalanceAll().catch(e=>console.warn('[Monkey] reparto',e));await maybeUpdateAdaptiveCapacity();loadUndo();let resume=null;try{resume=sessionStorage.getItem(studyKey2());}catch(e){}view='library';startSyncWhenReady();dailyCleanup().catch(()=>{});render();if(drive.configured())drive.load().then(ok=>{if(!ok||!root)return;if(view==='library'||view==='settings')renderView();driveWork().catch(driveFail);});if(resume&&cache.decks.some(d=>d.id===resume&&!d.deletedAt))startStudy(resume).catch(showError);window.MonkeyUnmount=unmount;window.MonkeyRoot=()=>root;
   if(typeof MutationObserver!=='undefined'&&!rootObserver){rootObserver=new MutationObserver(()=>{if(root&&!root.isConnected)unmount();});rootObserver.observe(document.documentElement,{childList:true,subtree:true});}
 }
 function unmount(){if(sync){const s=sync;sync=null;s.flushNow().finally(()=>s.stop());}clearTimeout(syncWait);discardEditorMedia().catch(()=>{});if(waitTimer)clearTimeout(waitTimer);waitTimer=null;waitingTask=null;importAbort?.abort();importState=null;for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];if(root&&rootBound){root.removeEventListener('click',onClick);root.removeEventListener('change',onChange);root.removeEventListener('focusout',rememberEditorField);root.removeEventListener('dragover',onDragOver);root.removeEventListener('dragleave',onDragLeave);root.removeEventListener('drop',onDrop);root.removeEventListener('pointerdown',onDeckPointerDown);root.removeEventListener('contextmenu',onDeckContext);}rootBound=false;root=null;currentCard=null;currentTask=null;session=null;sessionTasks=[];currentDeckScope=new Set();view='library';}
@@ -199,7 +199,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796237669',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796238493',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -225,7 +225,7 @@ async function importFile(file){
     impProgress('Importando…');
     const estimate=await storageEstimate();if(estimate?.quota&&Number.isFinite(estimate.usage)){const required=analysis.estimatedUncompressedBytes+Math.max(Math.ceil(analysis.estimatedUncompressedBytes*.2),32*1024**2),free=Math.max(0,estimate.quota-estimate.usage);if(free<required)throw new Error(`No hay espacio suficiente en este dispositivo. Libre: ${formatBytes(free)}; hace falta: ${formatBytes(required)}. No se ha cambiado nada.`);}
     const imported=await stageAndActivateImport(db,analysis,{mode,signal:importAbort.signal,onProgress:updateImportProgress});return {imported,analysis,choice,mode};});
-    await loadCache();await restoreImported(result.imported.generation).catch(e=>console.warn('[Monkey] recuperar importadas',e));importState=null;treeSnapshot=buildTree(cache.decks);renderView();sync?.applyPending().catch(e=>console.warn('[Monkey]',e));requestPersistentStorage().catch(()=>{});
+    await loadCache();await restoreImported(result.imported.generation).catch(e=>console.warn('[Monkey] recuperar importadas',e));await capLongIntervals().catch(e=>console.warn('[Monkey] tope 16 días',e));importState=null;treeSnapshot=buildTree(cache.decks);renderView();sync?.applyPending().catch(e=>console.warn('[Monkey]',e));requestPersistentStorage().catch(()=>{});
     driveQueueApkg(file,result.analysis,result.choice,result.mode).catch(e=>console.warn('[Monkey] Drive',e));
     done=true;impDone(result);return 'done';
   }catch(e){importState=null;const cancelled=e?.name==='AbortError';if(!cancelled)await recordIncident(db,'import-failed',localDayKey(Date.now(),cache.settings.timezone)).catch(()=>{});renderView();
@@ -397,6 +397,20 @@ function schedConfig(excludeId){return {...cache.settings,dueLoad:dueLoadMap(exc
 function todayKey(){return localDayKey(Date.now(),cache.settings.timezone);}
 function restDayToday(){return effectiveFactor(todayKey(),cache.settings.week)<=0;}
 // Reparte las fechas ya programadas (al empezar a usar el reparto y cada vez que cambias la jornada del sábado o el domingo).
+// Tarjetas que vienen de Anki con intervalos largos (2/12): ninguna puede quedar a más de 16 días de estudio de su último repaso.
+// Si Anki la tenía para dentro de 60 días, sale el día en que se cumplen 16 desde que la viste (hoy, si ya han pasado); el intervalo queda en 16 como máximo.
+const MAX_GAP=16;
+async function capLongIntervals(){const tz=cache.settings.timezone,week=cache.settings.week,today=todayKey(),tn=dayNumber(today),changes=[];
+  for(const c of cache.cards){if(c.deletedAt||c.phase==='new')continue;const longI=(c.nominalInterval||0)>MAX_GAP||(c.frozenInterval||0)>MAX_GAP;
+    let target=null;if(c.dueKind==='calendar'&&c.dueDay&&c.dueDay>today){
+      const last=c.lastAnsweredAt?localDayKey(c.lastAnsweredAt,tz):null,elapsed=last?elapsedEffectiveDays(c.lastAnsweredAt,Date.now(),week,tz):Math.max(0,(c.nominalInterval||0)-(dayNumber(c.dueDay)-tn));
+      const t=addEffectiveDays(today,Math.max(0,MAX_GAP-elapsed),week);if(c.dueDay>t)target=t;}
+    if(target||longI)changes.push([c,target]);}
+  if(!changes.length)return 0;
+  const tx=db.transaction('cards','readwrite'),st=tx.objectStore('cards');
+  for(const [c,target] of changes){const q=st.get(c.id);q.onsuccess=()=>{const b=q.result||structuredClone(c);if(target){b.dueDay=target;b.dueAt=instantForDayStart(target,tz);b.dueGap=MAX_GAP;}
+    if((b.nominalInterval||0)>MAX_GAP)b.nominalInterval=MAX_GAP;if((b.frozenInterval||0)>MAX_GAP)b.frozenInterval=MAX_GAP;b.revision=(b.revision||0)+1;st.put(b);};}
+  await txDone(tx);await loadCache();await rebalanceAll().catch(e=>console.warn('[Monkey] reparto',e));sync?.schedule();return changes.length;}
 async function rebalanceAll(){const tz=cache.settings.timezone,changes=rebalanceSchedule(cache.cards,todayKey(),cache.settings.week);
   if(changes.length){const tx=db.transaction('cards','readwrite'),st=tx.objectStore('cards');for(const ch of changes){const c=cache.cards.find(x=>x.id===ch.id);if(!c)continue;const base=await new Promise(r=>{const q=st.get(c.id);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);})||structuredClone(c);base.dueDay=ch.dueDay;base.dueAt=instantForDayStart(ch.dueDay,tz);base.dueGap=base.lastAnsweredAt?elapsedEffectiveDays(base.lastAnsweredAt,base.dueAt,cache.settings.week,tz):null;base.revision=(base.revision||0)+1;st.put(base);}await txDone(tx);}
   if(cache.settings.needsRebalance){cache.settings.needsRebalance=false;await putOne(db,'settings',{key:'config',value:cache.settings});}if(changes.length)await loadCache();return changes.length;}
@@ -468,7 +482,7 @@ async function driveWork(){if(!drive.configured()||!drive.isOn()||!drive.hasToke
       if(f.k==='a'){await driveReplay(new File([blob],f.name||'mazo.apkg'),f);decks++;}
       else{const id=k.slice(2);if(!(await getOne(db,'media',id))){const mime=f.mime||blob.type||'application/octet-stream';await putMedia(db,{id,blob:new Blob([blob],{type:mime}),mime,name:f.name,sha256:f.sha||'',collectionId:f.col||'manual'});}media++;}
       cache.driveLocal.applied[k]=1;await saveDriveLocal();}
-    if(decks){await loadCache();treeSnapshot=buildTree(cache.decks);await sync?.applyPending().catch(e=>console.warn('[Monkey]',e));}
+    if(decks){await loadCache();treeSnapshot=buildTree(cache.decks);await sync?.applyPending().catch(e=>console.warn('[Monkey]',e));await loadCache();await capLongIntervals().catch(e=>console.warn('[Monkey] tope 16 días',e));}
     if(decks||media)await loadCache();
   }finally{driveBusy=false;driveMsg='';}
   if(decks||media){if(view==='study'){renderView();if(currentCard)attachFrameBridge();}else if(view==='library')renderView();}else if(view==='library')renderView();
