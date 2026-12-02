@@ -1,14 +1,14 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796247965';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796247965';
-import * as drive from './drive.js?v=1796247965';
-import {createSync} from './sync.js?v=1796247965';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796247965';
-import {parseSearch,searchCards} from './search.js?v=1796247965';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796247965';
-import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796247965';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796247965';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796247965';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796247965';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796248394';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796248394';
+import * as drive from './drive.js?v=1796248394';
+import {createSync} from './sync.js?v=1796248394';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796248394';
+import {parseSearch,searchCards} from './search.js?v=1796248394';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796248394';
+import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796248394';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796248394';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796248394';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796248394';
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -39,7 +39,18 @@ function render(){if(!root)return;root.className='monkey-app';root.innerHTML=`<d
   if(!rootBound){root.addEventListener('click',onClick);root.addEventListener('change',onChange);root.addEventListener('focusout',rememberEditorField);root.addEventListener('dragover',onDragOver);root.addEventListener('dragleave',onDragLeave);root.addEventListener('drop',onDrop);root.addEventListener('pointerdown',onDeckPointerDown);root.addEventListener('contextmenu',onDeckContext);if(!window.__mkKeys){window.__mkKeys=1;document.addEventListener('keydown',e=>onKeyDown(e));window.addEventListener('message',e=>onFrameMessage(e));}rootBound=true;}
   renderView();
 }
-function renderView(){if(view!=='study'&&isFs())toggleFullscreen(false);rememberStudy();const v=$('#mk-view',root);if(!v)return;for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];if(view==='library')v.innerHTML=libraryHTML();else if(view==='study')v.innerHTML=studyHTML();else if(view==='search')v.innerHTML=searchHTML();else if(view==='settings')v.innerHTML=settingsHTML();else if(view==='statistics')v.innerHTML=statisticsHTML();else if(view==='editor')v.innerHTML=editorHTML();else if(view==='transfer'){v.innerHTML=transferHTML();paintSyncStats().catch(()=>{});}if(view==='study'&&currentCard)hydrateFrames();if(view==='editor'||(view==='study'&&editing&&editingHtml))hydrateRich();pendingFlash=null;}
+// Como Anki, sin pantallazo: la tarjeta que se ve no desaparece hasta que la nueva (respuesta o siguiente tarjeta) ya
+// está cargada; entonces se cambia de golpe. El resto de la pantalla (números, barra, botones) se cambia al instante.
+function swapStudyView(v,html){const tmp=document.createElement('div');tmp.innerHTML=html;
+  const oldArea=v.querySelector('.mk-card-area'),newArea=tmp.querySelector('.mk-card-area'),oldFrame=oldArea?.querySelector('.mk-content-frame:not(.mk-leaving)'),newFrame=newArea?.querySelector('.mk-content-frame'),pOld=oldArea?.parentElement,pNew=newArea?.parentElement;
+  if(!oldFrame||!newFrame||!pNew||(pOld!==v&&pNew===tmp)||(pOld===v&&pNew!==tmp)){v.innerHTML=html;return;}
+  if(pOld!==v){if(pOld.parentElement!==v||pNew.parentElement!==tmp){v.innerHTML=html;return;}
+    for(const n of [...v.childNodes])if(n!==pOld)n.remove();for(const n of [...tmp.childNodes]){if(n===pNew)break;v.insertBefore(n,pOld);}let after=false;for(const n of [...tmp.childNodes]){if(n===pNew){after=true;continue;}if(after)v.append(n);}pOld.className=pNew.className;}
+  for(const n of [...pOld.childNodes])if(n!==oldArea)n.remove();for(const n of [...pNew.childNodes]){if(n===newArea)break;pOld.insertBefore(n,oldArea);}let after=false;for(const n of [...pNew.childNodes]){if(n===newArea){after=true;continue;}if(after)pOld.append(n);}
+  oldArea.className=newArea.className;const box=oldFrame.parentElement;for(const f of box.querySelectorAll('.mk-content-frame.mk-leaving'))f.remove();
+  oldFrame.classList.add('mk-leaving');newFrame.classList.add('mk-incoming');box.append(newFrame);
+  const done=()=>{if(!newFrame.isConnected)return;oldFrame.remove();newFrame.classList.remove('mk-incoming');};newFrame.addEventListener('load',done,{once:true});setTimeout(done,600);}
+function renderView(){if(view!=='study'&&isFs())toggleFullscreen(false);rememberStudy();const v=$('#mk-view',root);if(!v)return;for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];if(view==='library')v.innerHTML=libraryHTML();else if(view==='study')swapStudyView(v,studyHTML());else if(view==='search')v.innerHTML=searchHTML();else if(view==='settings')v.innerHTML=settingsHTML();else if(view==='statistics')v.innerHTML=statisticsHTML();else if(view==='editor')v.innerHTML=editorHTML();else if(view==='transfer'){v.innerHTML=transferHTML();paintSyncStats().catch(()=>{});}if(view==='study'&&currentCard)hydrateFrames();if(view==='editor'||(view==='study'&&editing&&editingHtml))hydrateRich();pendingFlash=null;}
 function treeRows(nodes,depth=0){return nodes.map(d=>{const counts=dueCountsFor(new Set([d.id,...collectDesc(d)]));const expanded=expandedDecks.has(d.id);return `<div class="mk-deck-wrap"><div class="mk-deck-row" data-deck="${esc(d.id)}" style="--depth:${depth}"><button class="mk-expand" data-action="expand" data-id="${esc(d.id)}" aria-label="${expanded?'Contraer':'Expandir'}" ${d.children.length?'':'disabled'}>${d.children.length?(expanded?'▾':'▸'):'·'}</button><button class="mk-deck-name" data-action="study-deck" data-id="${esc(d.id)}">${esc(d.name)}</button><div class="mk-counts"><span class="new" title="">${counts.new}</span><span class="learning">${counts.learning}</span><span class="review">${counts.review}</span></div><button class="mk-more" data-action="deck-menu" data-id="${esc(d.id)}" aria-label="Opciones del mazo">⋯</button>${masteryLine(d)}</div>${expanded&&d.children.length?`<div class="mk-children">${treeRows(d.children,depth+1)}</div>`:''}</div>`;}).join('');}
 const expandedDecks=new Set();function collectDesc(d){const out=[];const walk=x=>{for(const c of x.children||[]){out.push(c.id);walk(c);}};const all=treeSnapshot||[];const target=typeof d==='string'?d:d?.id;const find=n=>{for(const x of n){if(x.id===target)return x;const y=find(x.children||[]);if(y)return y;}return null;};const node=find(all);if(node)walk(node);return out;}let treeSnapshot=[];
 async function maybeUpdateAdaptiveCapacity(){if(!Number.isFinite(cache.settings.capacityTarget))return;
@@ -62,9 +73,9 @@ async function hydrateFrames(){
   // Sustituye las referencias monkey-media: por data: URLs. En vez de cambiar el srcdoc de un iframe ya cargado
   // (Chrome lo deja en blanco), se crea un iframe nuevo con el contenido final y se cambia por el anterior.
   const run=++hydrateRun;
-  for(const frame of $$('.mk-content-frame',root)){try{const orig=frame.getAttribute('srcdoc')||'';let src=orig;for(const m of cache.media){if(m.collectionId&&currentCard?.collectionId&&m.collectionId!==currentCard.collectionId)continue;const token=`monkey-media:${encodeURIComponent(m.name)}`;if(!src.includes(token))continue;const blob=await getMedia(db,m.id);if(!blob)continue;const dataUrl=await blobToDataURL(blob);mediaBack.set(dataUrl,token);src=src.split(token).join(dataUrl);}
-    if(run!==hydrateRun||!frame.isConnected)return;if(src===orig)continue;const nf=frame.cloneNode(false);nf.setAttribute('srcdoc',src);nf.classList.add('mk-swap');frame.after(nf);   // la nueva (con imágenes) se carga encima, invisible, y aparece con un fundido suave
-    nf.addEventListener('load',()=>requestAnimationFrame(()=>{nf.classList.add('in');setTimeout(()=>{frame.remove();nf.classList.remove('mk-swap','in');},180);}),{once:true});setTimeout(()=>{if(frame.isConnected&&nf.isConnected){frame.remove();nf.classList.remove('mk-swap','in');}},2500);}catch(e){console.warn('No se pudo cargar un medio',e);}}
+  for(const frame of $$('.mk-content-frame:not(.mk-leaving)',root)){try{const orig=frame.getAttribute('srcdoc')||'';let src=orig;for(const m of cache.media){if(m.collectionId&&currentCard?.collectionId&&m.collectionId!==currentCard.collectionId)continue;const token=`monkey-media:${encodeURIComponent(m.name)}`;if(!src.includes(token))continue;const blob=await getMedia(db,m.id);if(!blob)continue;const dataUrl=await blobToDataURL(blob);mediaBack.set(dataUrl,token);src=src.split(token).join(dataUrl);}
+    if(run!==hydrateRun||!frame.isConnected)return;if(src===orig)continue;const nf=frame.cloneNode(false);nf.setAttribute('srcdoc',src);nf.classList.add('mk-swap');nf.classList.remove('mk-incoming');frame.after(nf);   // la nueva (con imágenes) se carga encima, invisible, y se cambia de golpe al estar lista
+    const sw=()=>{if(!nf.isConnected)return;nf.parentElement?.querySelectorAll('.mk-content-frame.mk-leaving').forEach(f=>f.remove());if(frame.isConnected)frame.remove();nf.classList.remove('mk-swap');};nf.addEventListener('load',sw,{once:true});setTimeout(sw,2500);}catch(e){console.warn('No se pudo cargar un medio',e);}}
   if(revealed)attachFrameBridge();
 }
 // Como Anki: el cuerpo lleva la clase «card» (para el CSS del mazo) y, en modo oscuro, «nightMode»; el fondo sigue el tema de la web.
@@ -204,7 +215,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796247965',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796248394',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
