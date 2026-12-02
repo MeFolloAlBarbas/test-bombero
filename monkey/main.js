@@ -1,14 +1,14 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796247813';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796247813';
-import * as drive from './drive.js?v=1796247813';
-import {createSync} from './sync.js?v=1796247813';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796247813';
-import {parseSearch,searchCards} from './search.js?v=1796247813';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796247813';
-import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796247813';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796247813';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796247813';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796247813';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796247965';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796247965';
+import * as drive from './drive.js?v=1796247965';
+import {createSync} from './sync.js?v=1796247965';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796247965';
+import {parseSearch,searchCards} from './search.js?v=1796247965';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796247965';
+import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796247965';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796247965';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796247965';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796247965';
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -63,7 +63,8 @@ async function hydrateFrames(){
   // (Chrome lo deja en blanco), se crea un iframe nuevo con el contenido final y se cambia por el anterior.
   const run=++hydrateRun;
   for(const frame of $$('.mk-content-frame',root)){try{const orig=frame.getAttribute('srcdoc')||'';let src=orig;for(const m of cache.media){if(m.collectionId&&currentCard?.collectionId&&m.collectionId!==currentCard.collectionId)continue;const token=`monkey-media:${encodeURIComponent(m.name)}`;if(!src.includes(token))continue;const blob=await getMedia(db,m.id);if(!blob)continue;const dataUrl=await blobToDataURL(blob);mediaBack.set(dataUrl,token);src=src.split(token).join(dataUrl);}
-    if(run!==hydrateRun||!frame.isConnected)return;if(src===orig)continue;const nf=frame.cloneNode(false);nf.setAttribute('srcdoc',src);frame.replaceWith(nf);}catch(e){console.warn('No se pudo cargar un medio',e);}}
+    if(run!==hydrateRun||!frame.isConnected)return;if(src===orig)continue;const nf=frame.cloneNode(false);nf.setAttribute('srcdoc',src);nf.classList.add('mk-swap');frame.after(nf);   // la nueva (con imágenes) se carga encima, invisible, y aparece con un fundido suave
+    nf.addEventListener('load',()=>requestAnimationFrame(()=>{nf.classList.add('in');setTimeout(()=>{frame.remove();nf.classList.remove('mk-swap','in');},180);}),{once:true});setTimeout(()=>{if(frame.isConnected&&nf.isConnected){frame.remove();nf.classList.remove('mk-swap','in');}},2500);}catch(e){console.warn('No se pudo cargar un medio',e);}}
   if(revealed)attachFrameBridge();
 }
 // Como Anki: el cuerpo lleva la clase «card» (para el CSS del mazo) y, en modo oscuro, «nightMode»; el fondo sigue el tema de la web.
@@ -203,7 +204,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796247813',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796247965',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
