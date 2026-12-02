@@ -34,11 +34,21 @@ li+li{border-top:1px solid var(--line)}
 .pie{margin-top:22px;text-align:center;font-size:13px;color:var(--mut)}
 .pie button{background:none;border:0;color:var(--ac);text-decoration:underline;font-size:13px}
 [hidden]{display:none!important}
+h1 .tl{flex:none;font-size:22px;color:var(--fg);margin:0}
+#opo{flex:1;min-width:0;font:600 15px/1.2 inherit;font-family:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--fg)}
+details.carpeta{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:14px}
+details.carpeta>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 14px;font-weight:700}
+details.carpeta>summary::-webkit-details-marker{display:none}
+details.carpeta>summary .ico{width:22px;height:22px;flex:none;color:var(--ac)}
+details.carpeta>summary .n{margin-left:auto;font-weight:400;font-size:13px;color:var(--mut)}
+details.carpeta>summary .fl{transition:transform .2s;color:var(--mut)}
+details.carpeta[open]>summary .fl{transform:rotate(90deg)}
+details.carpeta ul{border:0;border-top:1px solid var(--line);border-radius:0}
 </style>
 </head>
 <body>
 <main>
-  <h1><img src="img/icon-192.png" alt="">Temario</h1>
+  <h1><img src="img/icon-192.png" alt=""><label for="opo" class="tl">Temario:</label><select id="opo"><option value="madrid">Bombero Especialista del Ayuntamiento de Madrid</option><option value="toledo">CPEIS Toledo</option></select></h1>
 
   <div id="login" class="card">
     <label for="clave">Clave del temario</label>
@@ -54,7 +64,8 @@ li+li{border-top:1px solid var(--line)}
 <script>
 (()=>{
 const LS='temarioClave';
-let CLAVE=null, INDICE=[];
+let CLAVE=null, INDICE=[], TOL=[], OPO='madrid';
+const LSO='temarioOpo';
 const $=id=>document.getElementById(id);
 const enc=s=>s.split('/').map(encodeURIComponent).join('/');
 
@@ -84,6 +95,7 @@ function partes(n){ // «Bloque II - Tema 21 - Título» o «Bloque II - Temas 0
   return m?{b:m[1],t:m[2].replace(/\b0(\d)/g,'$1').replace(' y ','-'),tit:m[3]}:{b:'',t:'',tit:n};
 }
 function pintar(){
+  if(OPO==='toledo')return pintarToledo();
   const grupos={I:'Bloque I · Conocimientos comunes',II:'Bloque II · Conocimientos específicos'};
   let h='';
   for(const b of ['I','II']){
@@ -95,14 +107,25 @@ function pintar(){
     h+='</ul>';
   }
   $('lista').innerHTML=h;
-  $('lista').querySelectorAll('.tema').forEach(el=>el.onclick=()=>abrir(el,decodeURIComponent(el.dataset.n)));
+  $('lista').querySelectorAll('.tema').forEach(el=>el.onclick=()=>abrir(el,`temario/pdf/${decodeURIComponent(el.dataset.n)}.pdf.enc`));
 }
-async function abrir(el,nombre){
+const ICO_CARPETA='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2h8.4A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z" fill="currentColor" opacity=".9"/></svg>';
+function pintarToledo(){
+  const carpetas=[...new Set(TOL.map(x=>x.carpeta))];
+  let h='';
+  for(const c of carpetas){const items=TOL.filter(x=>x.carpeta===c);
+    h+=`<details class="carpeta"><summary>${ICO_CARPETA}<span>${c}</span><span class="n">${items.length} documentos</span><span class="fl">›</span></summary><ul>`;
+    items.forEach((x,i)=>{h+=`<li><button class="tema" data-n="${encodeURIComponent(x.tema)}"><span class="num">${i+1}</span><span class="tit">${x.titulo}</span><span class="pg">${x.paginas_pdf} p.</span></button></li>`});
+    h+='</ul></details>';}
+  $('lista').innerHTML=h||'<p class="pie">Todavía no hay documentos.</p>';
+  $('lista').querySelectorAll('.tema').forEach(el=>el.onclick=()=>abrir(el,`temario/toledo/pdf/${decodeURIComponent(el.dataset.n)}.pdf.enc`));
+}
+async function abrir(el,ruta){
   // la ventana se abre ya (si no, el móvil la bloquea) y se llena cuando el PDF está listo
   const w=window.open('','_blank');
   el.classList.add('cargando');
   try{
-    const pdf=await descifrar(await bajar(`temario/pdf/${nombre}.pdf.enc`),CLAVE);
+    const pdf=await descifrar(await bajar(ruta),CLAVE);
     const url=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));
     if(w){w.location.href=url}else{location.href=url}
     setTimeout(()=>URL.revokeObjectURL(url),600000);
@@ -125,6 +148,10 @@ $('entrar').onclick=()=>{const c=$('clave').value.trim();if(c)entrar(c,false)};
 $('clave').onkeydown=e=>{if(e.key==='Enter')$('entrar').click()};
 $('salir').onclick=()=>{try{localStorage.removeItem(LS)}catch(e){};location.reload()};
 window.__descifrar=descifrar;
+try{OPO=localStorage.getItem(LSO)==='toledo'?'toledo':'madrid'}catch(e){}
+$('opo').value=OPO;
+$('opo').onchange=()=>{OPO=$('opo').value;try{localStorage.setItem(LSO,OPO)}catch(e){};if(CLAVE)pintar()};
+fetch('temario/toledo/indice.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{TOL=d;if(CLAVE&&OPO==='toledo')pintar()}).catch(()=>{});
 fetch('temario/indice.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   const clave=x=>{const m=x.tema.match(/^Bloque (I+) - Temas? (\d+)/);return m?(m[1].length*100+ +m[2])*10:9999};
   INDICE=d.sort((a,b)=>clave(a)-clave(b)||a.tema.localeCompare(b.tema,'es'));

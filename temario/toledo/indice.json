@@ -1,0 +1,114 @@
+[
+ {
+  "carpeta": "Territorio",
+  "tema": "Territorio - 01 - Mapa provincial de Toledo (1-200.000)",
+  "titulo": "Mapa provincial de Toledo (1:200.000)",
+  "paginas_pdf": 1,
+  "chars": 70980
+ },
+ {
+  "carpeta": "Territorio",
+  "tema": "Territorio - 02 - Mapa de la provincia (municipios)",
+  "titulo": "Mapa de la provincia (municipios)",
+  "paginas_pdf": 2,
+  "chars": 52
+ },
+ {
+  "carpeta": "Territorio",
+  "tema": "Territorio - 03 - Carreteras - mapa completo",
+  "titulo": "Carreteras - mapa completo",
+  "paginas_pdf": 1,
+  "chars": 1207
+ },
+ {
+  "carpeta": "Territorio",
+  "tema": "Territorio - 04 - Carreteras - mapa completo (mudo)",
+  "titulo": "Carreteras - mapa completo (mudo)",
+  "paginas_pdf": 1,
+  "chars": 26
+ },
+ {
+  "carpeta": "Territorio",
+  "tema": "Territorio - 05 - Carreteras - zona norte",
+  "titulo": "Carreteras - zona norte",
+  "paginas_pdf": 1,
+  "chars": 280
+ },
+ {
+  "carpeta": "Territorio",
+  "tema": "Territorio - 06 - Carreteras - zona norte (mudo)",
+  "titulo": "Carreteras - zona norte (mudo)",
+  "paginas_pdf": 1,
+  "chars": 86
+ },
+ {
+  "carpeta": "Territorio",
+  "tema": "Territorio - 07 - Nudos y enlaces de carreteras",
+  "titulo": "Nudos y enlaces de carreteras",
+  "paginas_pdf": 2,
+  "chars": 52
+ },
+ {
+  "carpeta": "Territorio",
+  "tema": "Territorio - 08 - Ríos y embalses - mapa",
+  "titulo": "Ríos y embalses - mapa",
+  "paginas_pdf": 1,
+  "chars": 298
+ },
+ {
+  "carpeta": "Territorio",
+  "tema": "Territorio - 09 - Ríos y embalses - mapa (mudo)",
+  "titulo": "Ríos y embalses - mapa (mudo)",
+  "paginas_pdf": 1,
+  "chars": 26
+ },
+ {
+  "carpeta": "Territorio",
+  "tema": "Territorio - 10 - Ríos y embalses - municipios, embalses y afluentes",
+  "titulo": "Ríos y embalses - municipios, embalses y afluentes",
+  "paginas_pdf": 4,
+  "chars": 4257
+ },
+ {
+  "carpeta": "Territorio",
+  "tema": "Territorio - 11 - Arroyos enlazados a ríos",
+  "titulo": "Arroyos enlazados a ríos",
+  "paginas_pdf": 3,
+  "chars": 3109
+ },
+ {
+  "carpeta": "Territorio",
+  "tema": "Territorio - 12 - Arroyos enlazados a embalses",
+  "titulo": "Arroyos enlazados a embalses",
+  "paginas_pdf": 2,
+  "chars": 1843
+ },
+ {
+  "carpeta": "Territorio",
+  "tema": "Territorio - 13 - Lagunas",
+  "titulo": "Lagunas",
+  "paginas_pdf": 2,
+  "chars": 670
+ },
+ {
+  "carpeta": "Territorio",
+  "tema": "Territorio - 14 - Picos y sierras - mapa",
+  "titulo": "Picos y sierras - mapa",
+  "paginas_pdf": 1,
+  "chars": 241
+ },
+ {
+  "carpeta": "Territorio",
+  "tema": "Territorio - 15 - Picos según los municipios",
+  "titulo": "Picos según los municipios",
+  "paginas_pdf": 4,
+  "chars": 3930
+ },
+ {
+  "carpeta": "Territorio",
+  "tema": "Territorio - 16 - 10 preguntas de territorio",
+  "titulo": "10 preguntas de territorio",
+  "paginas_pdf": 2,
+  "chars": 2003
+ }
+]
