@@ -14,6 +14,9 @@ h1{font-size:22px;margin:0 0 4px}p{color:#bbb;margin:6px 0 14px}small{color:#8a8
 .opt{display:flex;align-items:center;gap:12px;border:1px solid #333;border-radius:14px;padding:12px 14px;margin:0 0 10px;background:#222}
 .opt b{display:block}.opt span{font-size:13px;color:#9a9a9a}
 .opt div{flex:1}
+button.opt{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.opt i{font-style:normal;color:#8fc9ca;font-size:18px}
+button.opt:active{background:#2c3a3a}button.opt.on{border-color:#8fc9ca}
 button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:#8fc9ca;color:#111;font-weight:600;min-width:92px}
 button.sec{background:#333;color:#ddd}
 h2{font-size:16px;margin:26px 0 8px;color:#8fc9ca}
@@ -28,7 +31,7 @@ label.hap{position:fixed;left:0;bottom:0;opacity:.01;width:1px;height:1px;overfl
 <body>
 <main>
 <h1>Prueba de vibración</h1>
-<p>Prueba cada tipo en tu móvil y dime el número del que más te guste. Nada de esto está todavía en Monkey.</p>
+<p>Toca cada tipo y vibrará al momento. Dime el número del que más te guste. Nada de esto está todavía en Monkey.</p>
 <div id="st" class="st"></div>
 <div class="opt" id="iosBox" hidden><div><b>Prueba rápida de iPhone</b><span>Toca tú este interruptor. Si notas un toque al cambiarlo, tu iPhone admite vibración desde la web. Si no notas nada, revisa Ajustes → Sonidos y vibraciones → «Hápticos del sistema» (activado) y que tengas iOS 18 o posterior.</span></div><label class="sw"><input type="checkbox" switch></label></div>
 
@@ -67,9 +70,9 @@ function iosTap(){hapL.click()}
 function play(p){if(!p)return;if(canVib){const ok=navigator.vibrate(p);lastRes=ok?'vibrate() aceptado':'vibrate() rechazado por el navegador';diag();return}if(ios){iosTap();let t=0;p.forEach((ms,i)=>{if(i>0&&i%2===0)setTimeout(iosTap,t);t+=ms});lastRes='toque de iPhone enviado';diag();}}
 let cur=0,n=0;
 const list=document.getElementById('list');
-list.innerHTML=T.map((x,i)=>`<div class="opt"><div><b>${i+1}. ${x.n}</b><span>${x.d}</span></div><button data-i="${i}">Probar</button></div>`).join('')+
-  `<div class="opt"><div><b>Aviso de hito</b><span>Para las 25, 50, 100… respondidas seguidas. Se puede combinar con cualquiera.</span></div><button class="sec" id="hito">Probar</button></div>`;
-list.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;document.getElementById('cur').textContent=cur+1;const x=T[cur];play(x.p||x.by.good)});
+list.innerHTML=T.map((x,i)=>`<button class="opt tap" data-i="${i}"><div><b>${i+1}. ${x.n}</b><span>${x.d}</span></div><i>▶</i></button>`).join('')+
+  `<button class="opt tap" id="hito"><div><b>Aviso de hito</b><span>Para las 25, 50, 100… respondidas seguidas. Se puede combinar con cualquiera.</span></div><i>▶</i></button>`;
+list.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{const x=T[+b.dataset.i];play(x.p||x.by.good);cur=+b.dataset.i;document.getElementById('cur').textContent=cur+1;list.querySelectorAll('.tap').forEach(e=>e.classList.toggle('on',e===b))});
 document.getElementById('hito').onclick=()=>play(HITO);
 document.querySelectorAll('.sim button').forEach(b=>b.onclick=()=>{n++;document.getElementById('n').textContent=n;const x=T[cur];if(n%25===0){play(HITO);return}play(x.p||x.by[b.dataset.g])});
 </script>
