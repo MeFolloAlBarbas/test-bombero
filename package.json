@@ -1,0 +1,9 @@
+{
+  "name": "test-bombero-madrid-monkey",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node scripts/check-inline.mjs && for f in monkey/*.js firebase-messaging-sw.js tests/*.js; do node --check \"$f\" || exit 1; done"
+  }
+}
