@@ -124,3 +124,5 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-pbar.g-new{color:var(--mk-blue)}.mk-pbar.g-learning{color:var(--mk-red)}.mk-pbar.g-review{color:var(--mk-green)}
 .mk-progress>span{top:8px}
 .mk-pdeck{font-size:11px;color:var(--mut,#8a8a8a);margin:6px 0 -4px}
+
+.mk-frame{position:relative}.mk-content-frame.mk-swap{position:absolute;left:0;right:0;top:0;opacity:0;transition:opacity .18s ease}.mk-content-frame.mk-swap.in{opacity:1}
