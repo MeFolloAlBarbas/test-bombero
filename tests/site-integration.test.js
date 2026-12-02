@@ -9,7 +9,7 @@ const read=name=>fs.readFileSync(path.join(root,name),'utf8');
 test('Monkey sustituye únicamente la pestaña Glosario dentro de Laboratorio',()=>{
   const html=read('index.html');
   assert.match(html,/\['glos','Monkey'\]/);
-  assert.match(html,/import\('\.\/monkey\/main\.js'\)/);
+  assert.match(html,/import\('\.\/monkey\/main\.js(\?v=\d+)?'\)/);
   assert.match(html,/glosario-interno/);
   assert.match(html,/function glosarioHtml\(/);
   assert.ok(fs.existsSync(path.join(root,'glosario.json')));
@@ -63,7 +63,7 @@ test('todos los recursos precargados por el Service Worker existen en el paquete
   for(const name of files)assert.ok(fs.existsSync(path.join(root,name)),`Falta el recurso precargado: ${name}`);
 });
 
-test('la lectura y análisis de Anki se ejecutan en un Web Worker modular',()=>{const main=read('monkey/main.js'),worker=read('monkey/anki-worker.js');assert.match(main,/new Worker\(new URL\('\.\/anki-worker\.js',import\.meta\.url\)/);assert.match(main,/worker\.terminate\(\)/);assert.match(worker,/analyzeAnkiFile\(data\.file/);});
+test('la lectura y análisis de Anki se ejecutan en un Web Worker modular',()=>{const main=read('monkey/main.js'),worker=read('monkey/anki-worker.js');assert.match(main,/new Worker\(new URL\('\.\/anki-worker\.js(\?v=\d+)?',import\.meta\.url\)/);assert.match(main,/worker\.terminate\(\)/);assert.match(worker,/analyzeAnkiFile\(data\.file/);});
 
 // Regresiones encontradas al probar en Chrome real (2/12)
 test('el ZIP se descomprime leyendo a la vez que se escribe (sin bloqueo por contrapresión en Chrome)',()=>{
