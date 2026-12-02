@@ -20,7 +20,9 @@ h2{font-size:16px;margin:26px 0 8px;color:#8fc9ca}
 .sim{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .sim button{min-width:0}
 .cnt{text-align:center;font-size:13px;color:#aaa}
-label.hap{position:absolute;left:-9999px}
+label.hap{position:fixed;left:0;bottom:0;opacity:.01;width:1px;height:1px;overflow:hidden}
+.sw input{transform:scale(1.4)}
+#diag{font-size:12px;color:#777;margin-top:24px;word-break:break-word}
 </style>
 </head>
 <body>
@@ -28,6 +30,7 @@ label.hap{position:absolute;left:-9999px}
 <h1>Prueba de vibración</h1>
 <p>Prueba cada tipo en tu móvil y dime el número del que más te guste. Nada de esto está todavía en Monkey.</p>
 <div id="st" class="st"></div>
+<div class="opt" id="iosBox" hidden><div><b>Prueba rápida de iPhone</b><span>Toca tú este interruptor. Si notas un toque al cambiarlo, tu iPhone admite vibración desde la web. Si no notas nada, revisa Ajustes → Sonidos y vibraciones → «Hápticos del sistema» (activado) y que tengas iOS 18 o posterior.</span></div><label class="sw"><input type="checkbox" switch></label></div>
 
 <div id="list"></div>
 
@@ -36,6 +39,7 @@ label.hap{position:absolute;left:-9999px}
 <div class="sim"><button class="sec" data-g="again">Otra vez</button><button class="sec" data-g="hard">Difícil</button><button class="sec" data-g="good">Bien</button></div>
 <div class="cnt" id="cnt">Tipo elegido: <b id="cur">1</b> · respondidas: <b id="n">0</b></div>
 
+<p id="diag"></p>
 <label class="hap" id="hapL"><input type="checkbox" switch id="hapI"></label>
 </main>
 <script>
@@ -50,13 +54,17 @@ const T=[
 const HITO=[30,80,30,80,70];
 const canVib='vibrate' in navigator,ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const st=document.getElementById('st');
+if(ios)document.getElementById('iosBox').hidden=false;
+function diag(){document.getElementById('diag').textContent=`Diagnóstico: ${navigator.userAgent} · vibrate: ${canVib?'sí':'no'}${lastRes?' · '+lastRes:''}`}
+diag();
 if(canVib){st.className='st ok';st.textContent='Este móvil admite vibración desde la web.'}
 else if(ios){st.className='st no';st.textContent='En iPhone, Safari no deja hacer patrones de vibración: solo un toque fijo del sistema (iOS 18 o posterior). Los tipos se notarán como un toque, el doble como dos.'}
 else{st.className='st no';st.textContent='Este navegador no admite vibración. Ábrelo en el móvil (Chrome en Android).'}
 // iPhone: el interruptor nativo produce un toque háptico al cambiar (iOS 18+). Un toque por cada pulso del patrón.
 const hapL=document.getElementById('hapL');
 function iosTap(){hapL.click()}
-function play(p){if(!p)return;if(canVib){navigator.vibrate(p);return}if(ios){let t=0;p.forEach((ms,i)=>{if(i%2===0){setTimeout(iosTap,t)}t+=ms});}}
+let lastRes='';
+function play(p){if(!p)return;if(canVib){const ok=navigator.vibrate(p);lastRes=ok?'vibrate() aceptado':'vibrate() rechazado por el navegador';diag();return}if(ios){iosTap();let t=0;p.forEach((ms,i)=>{if(i>0&&i%2===0)setTimeout(iosTap,t);t+=ms});lastRes='toque de iPhone enviado';diag();}}
 let cur=0,n=0;
 const list=document.getElementById('list');
 list.innerHTML=T.map((x,i)=>`<div class="opt"><div><b>${i+1}. ${x.n}</b><span>${x.d}</span></div><button data-i="${i}">Probar</button></div>`).join('')+
