@@ -12,7 +12,7 @@ export const DEFAULT_CONFIG = Object.freeze({
   relearningStepMs: 15*60_000,
   globalNewLimit: null, // null = todas las nuevas (2/12)
   minimumNewWithBacklog: 0,
-  calendarMode: 'natural', // los intervalos cuentan días naturales; los de descanso solo se evitan al repartir (2/12)
+  calendarMode: 'effective', // los intervalos cuentan solo días de estudio: los días de descanso no cuentan (decisión de Pedro, 2/12)
   capacityTarget: Infinity, // sin tope de repasos (2/12)
   capacityAdaptive: Infinity
 });

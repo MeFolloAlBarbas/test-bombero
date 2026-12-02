@@ -22,8 +22,8 @@ test('sin tope de repasos: un día normal planifica todo lo que vence; el doming
 });
 test('un acierto a tiempo en un día repartido no infla el intervalo',()=>{
   const c={id:'x',phase:'review',nominalInterval:8,lastAnsweredAt:at('2027-01-04'),dueDay:'2027-01-14',dueGap:10};
-  const r=answerCard(c,'good',at('2027-01-14'),{week,timezone:tz});assert.equal(r.card.nominalInterval,9);
-  const late=answerCard(c,'good',at('2027-01-16'),{week,timezone:tz});assert.equal(late.card.nominalInterval,11);
+  const r=answerCard(c,'good',at('2027-01-14'),{week,timezone:tz,calendarMode:'natural'});assert.equal(r.card.nominalInterval,9);
+  const late=answerCard(c,'good',at('2027-01-16'),{week,timezone:tz,calendarMode:'natural'});assert.equal(late.card.nominalInterval,11);
 });
 test('reequilibrar saca las tarjetas del domingo y respeta el margen',()=>{
   const cards=Array.from({length:40},(_,i)=>({id:'s'+i,phase:'review',nominalInterval:8,dueKind:'calendar',dueDay:'2027-01-17'}));
@@ -33,4 +33,9 @@ test('ampliar jornada solo adelanta tarjetas casi maduras',()=>{
   const cards=[{id:'a',phase:'review',nominalInterval:10,dueKind:'calendar',dueDay:'2027-01-18',lastAnsweredAt:at('2027-01-08')},{id:'b',phase:'review',nominalInterval:10,dueKind:'calendar',dueDay:'2027-01-25',lastAnsweredAt:at('2027-01-15')}];
   assert.deepEqual(safeAdvanceCandidates(cards,'2027-01-17',{timezone:tz}).map(c=>c.id),['a']);
   assert.ok(typicalDayLoad(cards,'2027-01-17',week)>0);
+});
+test('por defecto los días de descanso no cuentan en el intervalo',()=>{
+  // Respondida el viernes con un intervalo de 3 días: sábado (media), lunes, martes → vence el martes (el domingo no cuenta).
+  const c={id:'y',phase:'review',nominalInterval:2,lastAnsweredAt:at('2027-01-06'),dueDay:'2027-01-08',dueGap:2};
+  const r=answerCard(c,'good',at('2027-01-08'),{week,timezone:tz});assert.equal(r.card.nominalInterval,3);assert.equal(r.card.dueDay,'2027-01-12');
 });
