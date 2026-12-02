@@ -52,6 +52,7 @@ const T=[
   {n:'Según el botón',d:'Otra vez: doble suave · Difícil: medio · Bien: mínimo.',p:null,by:{again:[12,70,12],hard:[25],good:[10]}},
 ];
 const HITO=[30,80,30,80,70];
+let lastRes='';
 const canVib='vibrate' in navigator,ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const st=document.getElementById('st');
 if(ios)document.getElementById('iosBox').hidden=false;
@@ -63,7 +64,6 @@ else{st.className='st no';st.textContent='Este navegador no admite vibración. �
 // iPhone: el interruptor nativo produce un toque háptico al cambiar (iOS 18+). Un toque por cada pulso del patrón.
 const hapL=document.getElementById('hapL');
 function iosTap(){hapL.click()}
-let lastRes='';
 function play(p){if(!p)return;if(canVib){const ok=navigator.vibrate(p);lastRes=ok?'vibrate() aceptado':'vibrate() rechazado por el navegador';diag();return}if(ios){iosTap();let t=0;p.forEach((ms,i)=>{if(i>0&&i%2===0)setTimeout(iosTap,t);t+=ms});lastRes='toque de iPhone enviado';diag();}}
 let cur=0,n=0;
 const list=document.getElementById('list');
