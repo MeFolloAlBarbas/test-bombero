@@ -18,7 +18,7 @@
 //   cada 2 semanas, la foto: ~6 escrituras + borrar los envíos viejos.
 //   Cada petición cuesta además 1 lectura de las reglas (comprobar que el dispositivo es de esa persona).
 
-import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1796227715';
+import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1796229173';
 
 // Nombres cortos para que cada tarjeta ocupe poco (~150–250 bytes estudiada; las nuevas sin tocar no se suben).
 const SHORT={phase:'p',stepIndex:'si',nominalInterval:'ni',frozenInterval:'fi',dueAt:'da',dueDay:'dd',dueKind:'dk',dueGap:'dg',suspended:'su',introducedDay:'iy',introducedAt:'ia',
@@ -65,7 +65,7 @@ export function remoteWins({localChanged,localCard,remote,storedM}){if((remote.m
 
 export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus=()=>{}}){
   const {fs,db:fdb,pid}=ctx;const base=fs.doc(fdb,'monkey',pid),logCol=fs.collection(fdb,'monkey',pid,'log'),snapCol=fs.collection(fdb,'monkey',pid,'snap');
-  let meta=null,unsub=null,timer=null,lastFlush=0,flushing=null,pulling=null,stopped=false,logCount=0,retry=null,fails=0,startedOk=false;
+  let lastRecv=0,meta=null,unsub=null,timer=null,lastFlush=0,flushing=null,pulling=null,stopped=false,logCount=0,retry=null,fails=0,startedOk=false;
   // Si algo falla (sin conexión, reglas aún no publicadas…), se reintenta solo: 20 s, 1 min, 3 min, 10 min.
   function retryLater(){if(stopped||retry)return;const ms=[20_000,60_000,180_000,600_000][Math.min(fails++,3)];retry=setTimeout(()=>{retry=null;start().catch(()=>{});},ms);}
   const db=()=>getDb();
@@ -138,7 +138,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     setTimeout(async()=>{if(stopped)return;try{const old=await fs.getDocs(fs.query(logCol,fs.where('t','<',fs.Timestamp.fromMillis(Date.now()-keepMs())),fs.limit(1)));if(old.size)await compact();}catch(e){console.warn('[Monkey] sincronización (limpieza):',e);}},Number(globalThis.__mkCleanupDelay)||20_000);}
   function listen(){unsub?.();const q=fs.query(logCol,fs.where('t','>=',fs.Timestamp.fromMillis(meta.lastT||0)),fs.orderBy('t'));
     unsub=fs.onSnapshot(q,async qs=>{if(qs.metadata?.hasPendingWrites&&qs.docChanges().every(ch=>ch.doc.data().dev===deviceId))return;
-      logCount=qs.size;await handleLogDocs(qs.docs);fails=0;onStatus('ok');},e=>{console.warn('[Monkey] sincronización (escucha):',e);onStatus('error',e);unsub?.();unsub=null;retryLater();});}
+      logCount=qs.size;await handleLogDocs(qs.docs);fails=0;lastRecv=Date.now();onStatus('ok');},e=>{console.warn('[Monkey] sincronización (escucha):',e);onStatus('error',e);unsub?.();unsub=null;retryLater();});}
 
   // Foto completa + borrado de los envíos de hace más de 14 días.
   // Importante: la foto nueva se construye con lo que ya está en el servidor (foto anterior + envíos que se van a borrar),
@@ -155,6 +155,10 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     batch.set(base,{snapT:fs.serverTimestamp(),upTo:fs.Timestamp.fromMillis(upTo),prunedTo:fs.Timestamp.fromMillis(upTo),chunks:chunks.length,by:deviceId,v:2});await batch.commit();
     if(initial){for(const [k,v] of Object.entries(merged)){meta.h[k]=hash(JSON.stringify(v.s));meta.m[k]=v.m;}lastFlush=now;}meta.snapT=now;await saveMeta();onStatus('ok');}
 
+  // «Sincronizar todo de nuevo»: olvida lo que creía saber, vuelve a descargar la foto y todos los envíos, y se queda con lo más reciente
+  // de cada tarjeta (sea de aquí o del servidor); después sube lo que este dispositivo tenga más nuevo.
+  async function resync(){unsub?.();unsub=null;clearTimeout(timer);clearTimeout(retry);retry=null;stopped=false;await loadMeta();meta={lastT:0,seen:[],h:{},m:{}};await saveMeta();lastFlush=0;await start();await flush(true);}
+  async function stats(){const pending=(await getOne(db(),'settings','syncPending'))?.value||{};const cache=getCache();return {progress:cache.cards.filter(c=>c.phase&&c.phase!=='new').length,pending:Object.keys(pending).length,lastSent:lastFlush,lastRecv};}
   function stop(){stopped=true;clearTimeout(timer);clearTimeout(retry);unsub?.();unsub=null;}
-  return {start,flush,schedule:()=>schedule(),flushNow:()=>flush(true),stop,applyPending,compact};
+  return {start,flush,schedule:()=>schedule(),flushNow:()=>flush(true),stop,applyPending,compact,resync,stats};
 }
