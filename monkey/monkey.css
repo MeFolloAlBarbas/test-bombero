@@ -46,3 +46,9 @@
 .monkey-app.mk-drop-top .mk-deck-list,.mk-drop-top .mk-deck-list{box-shadow:0 -2px 0 var(--mk-accent,#8ecbcb)}
 .mk-drag-ghost{position:fixed;left:0;top:0;z-index:10000;pointer-events:none;padding:7px 12px;border-radius:9px;background:#2a2a2a;color:#fff;font:600 13px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mk-extend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0 14px}.mk-extend button{min-height:40px}
+/* sincronización (2/12) */
+.mk-icon[data-action=backup]{position:relative}.monkey-app .mk-icon[data-action=backup]::after,[data-sync] .mk-icon[data-action=backup]::after{content:"";position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:transparent}
+[data-sync=ok] .mk-icon[data-action=backup]::after{background:var(--mk-green,#4caf50)}[data-sync=syncing] .mk-icon[data-action=backup]::after,[data-sync=waiting] .mk-icon[data-action=backup]::after{background:#e0b341}[data-sync=error] .mk-icon[data-action=backup]::after{background:var(--mk-red,#e05252)}
+.mk-sub{font-size:15px;margin:18px 0 6px}.mk-sync-line{display:flex;align-items:center;gap:8px;font-weight:600}.mk-sync-dot{width:9px;height:9px;border-radius:50%;background:#888}
+[data-sync=ok] .mk-sync-dot{background:var(--mk-green,#4caf50)}[data-sync=syncing] .mk-sync-dot,[data-sync=waiting] .mk-sync-dot{background:#e0b341}[data-sync=error] .mk-sync-dot{background:var(--mk-red,#e05252)}
+[data-sync=denied] .mk-icon[data-action=backup]::after,[data-sync=denied] .mk-sync-dot{background:var(--mk-red,#e05252)}
