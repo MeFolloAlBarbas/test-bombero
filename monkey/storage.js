@@ -216,3 +216,23 @@ export async function withProfileLock(db,name,fn){
   try{return await fn();}finally{clearInterval(heartbeat);const release=db.transaction('meta','readwrite'),s=release.objectStore('meta'),r=s.get(key);r.onsuccess=()=>{if(r.result?.token===token)s.delete(key);};await done(release);}
 }
 export async function closeMonkeyDB(db){try{db.close()}catch{}}
+
+// Versiones por lotes (2/12): borrar o recuperar un mazo entero en una sola transacción, sin releer el almacén de generación por cada tarjeta.
+const BASE_OF={card:'cards',note:'notes',deck:'decks'},GEN_OF={card:'generationCards',note:'generationNotes',deck:'generationDecks'};
+function batchTx(db,items,restore,deviceId){
+  const now=Date.now(),tx=db.transaction(['tombstones','operations','cards','notes','decks','meta','generationCards','generationNotes','generationDecks'],'readwrite'),genMaps={};
+  const genMap=type=>genMaps[type]||(genMaps[type]=new Promise(res=>{const a=tx.objectStore(GEN_OF[type]).getAll();a.onsuccess=()=>res(new Map(a.result.map(v=>[v.id,v])));a.onerror=()=>res(new Map());}));
+  const m=tx.objectStore('meta').get('operationSequence');let restored=0;
+  m.onsuccess=()=>{let seq=m.result?.value||0;const ts=tx.objectStore('tombstones'),ops=tx.objectStore('operations');
+    const finish=()=>tx.objectStore('meta').put({key:'operationSequence',value:seq});
+    for(const it of items){const type=it.entityType,base=tx.objectStore(BASE_OF[type]),key=`${type}:${it.id}`;
+      const apply=item=>{if(!item)return;if(restore)delete item.deletedAt;else item.deletedAt=now;item.revision=(item.revision||0)+1;base.put(item);};
+      const touch=()=>{const g=base.get(it.id);g.onsuccess=()=>{if(g.result)apply(g.result);else genMap(type).then(map=>apply(structuredClone(map.get(it.id))));};};
+      const operationId=createOperationId(deviceId);
+      if(restore){const t=ts.get(key);t.onsuccess=()=>{if(!t.result||t.result.undone)return;restored++;t.result.undone=true;t.result.restoredAt=now;ts.put(t.result);seq++;ops.put({operationId,sequence:seq,deviceId,type:'restore',entityType:type,entityId:it.id,revision:(t.result.revision||0)+1,createdAt:now,payload:{}});finish();touch();};}
+      else{const revision=(it.revision||0)+1;ts.put({id:key,entityType:type,entityId:it.id,operationId,revision,deletedAt:now,deviceId,undone:false});seq++;ops.put({operationId,sequence:seq,deviceId,type:'delete',entityType:type,entityId:it.id,revision,createdAt:now,payload:{}});touch();}}
+    finish();};
+  return done(tx).then(()=>restored);
+}
+export function softDeleteMany(db,items,deviceId='device'){return items.length?batchTx(db,items,false,deviceId):Promise.resolve(0);}
+export function undoDeleteMany(db,items,deviceId='device'){return items.length?batchTx(db,items,true,deviceId):Promise.resolve(0);}

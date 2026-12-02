@@ -8,7 +8,7 @@ export const DEFAULT_CONFIG = Object.freeze({
   week: {1:1,2:1,3:1,4:1,5:1,6:1,0:1},
   learningSteps: LEARNING_STEPS,
   relearningStepMs: 15*60_000,
-  globalNewLimit: 20,
+  globalNewLimit: null, // null = todas las nuevas (2/12)
   minimumNewWithBacklog: 0,
   capacityTarget: 1000,
   capacityAdaptive: 1000

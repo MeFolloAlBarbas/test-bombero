@@ -17,3 +17,31 @@
 .monkey-app .mk-icon{display:inline-flex;align-items:center;justify-content:center}
 .monkey-app .mk-icon-sm{width:36px;height:34px;min-height:34px;border:0;background:transparent;color:var(--mut,#777);padding:0}
 .monkey-app .mk-steps{margin:0 0 4px;padding-left:20px;display:grid;gap:6px;font-size:14px;line-height:1.45}
+/* Avisos y menús propios (2/12) */
+.monkey-app .mk-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;transition:opacity .2s,transform .2s;z-index:60;display:flex;align-items:center;gap:14px;max-width:min(92vw,460px);padding:11px 12px 11px 16px;border-radius:12px;background:var(--ink,#222);color:var(--bg,#fff);font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.monkey-app .mk-toast.in{opacity:1;transform:translate(-50%,0)}
+.monkey-app .mk-toast span{flex:1;line-height:1.35}
+.monkey-app .mk-toast button{border:0;background:transparent;color:var(--nvac);font:inherit;font-weight:700;padding:4px 6px;cursor:pointer;white-space:nowrap}
+@media (prefers-color-scheme:light){.monkey-app .mk-toast button{color:#8fc9cb}}
+.monkey-app .mk-sheet-wrap{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.42);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .18s}
+.monkey-app .mk-sheet-wrap.in{opacity:1}
+.monkey-app .mk-sheet{width:min(100%,460px);background:var(--bg,#fff);color:var(--ink,#222);border-radius:16px 16px 0 0;padding:18px 16px calc(14px + env(safe-area-inset-bottom));transform:translateY(24px);transition:transform .2s}
+.monkey-app .mk-sheet-wrap.in .mk-sheet{transform:none}
+@media (min-width:600px){.monkey-app .mk-sheet-wrap{align-items:center}.monkey-app .mk-sheet{border-radius:16px}}
+.monkey-app .mk-sheet h3{margin:0 0 6px;font-size:17px;font-weight:700;overflow-wrap:anywhere}
+.monkey-app .mk-sheet-text{margin:0 0 12px;color:var(--mut,#666);font-size:14px;line-height:1.45;white-space:pre-line}
+.monkey-app .mk-sheet-input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--mk-line);background:var(--card,#f3f3f3);color:var(--ink,#222);margin:4px 0 12px}
+.monkey-app .mk-sheet-options{display:grid;gap:8px}
+.monkey-app .mk-sheet-options button{min-height:46px;border-radius:10px;border:1px solid var(--mk-line);background:var(--card,#f3f3f3);color:var(--ink,#222);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.monkey-app .mk-sheet-options button.primary{background:var(--nvac);border-color:var(--nvac);color:var(--bg)}
+.monkey-app .mk-sheet-options button.danger{color:var(--mk-red);border-color:color-mix(in srgb,var(--mk-red) 45%,var(--mk-line))}
+.monkey-app .mk-sheet-options button.quiet{background:transparent;border-color:transparent;color:var(--mut,#777);font-weight:500}
+.monkey-app .mk-trash{margin-top:22px;border-top:1px solid var(--mk-line);padding-top:14px}
+.monkey-app .mk-trash h3{margin:0 0 8px;font-size:15px}
+.monkey-app .mk-trash-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--mk-line)}
+.monkey-app .mk-trash-row span{display:grid}.monkey-app .mk-trash-row small{color:var(--mut,#777);font-size:12px}
+/* arrastrar mazos (2/12) */
+.mk-deck-row{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.mk-deck-row.mk-dragging{opacity:.4}
+.mk-deck-row.mk-drop-target{background:color-mix(in srgb,var(--mk-accent,#8ecbcb) 18%,transparent);box-shadow:inset 0 0 0 1.5px var(--mk-accent,#8ecbcb);border-radius:8px}
+.monkey-app.mk-drop-top .mk-deck-list,.mk-drop-top .mk-deck-list{box-shadow:0 -2px 0 var(--mk-accent,#8ecbcb)}
+.mk-drag-ghost{position:fixed;left:0;top:0;z-index:10000;pointer-events:none;padding:7px 12px;border-radius:9px;background:#2a2a2a;color:#fff;font:600 13px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
