@@ -1,14 +1,14 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796245837';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796245837';
-import * as drive from './drive.js?v=1796245837';
-import {createSync} from './sync.js?v=1796245837';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796245837';
-import {parseSearch,searchCards} from './search.js?v=1796245837';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796245837';
-import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796245837';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796245837';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796245837';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796245837';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796246468';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796246468';
+import * as drive from './drive.js?v=1796246468';
+import {createSync} from './sync.js?v=1796246468';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796246468';
+import {parseSearch,searchCards} from './search.js?v=1796246468';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796246468';
+import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796246468';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796246468';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796246468';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796246468';
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -76,7 +76,7 @@ function renderFrame(html,css='',editable=false){
 function sanitizeImportedHtml(html){const doc=new DOMParser().parseFromString(`<body>${html}</body>`,'text/html');doc.querySelectorAll('script,iframe,object,embed,form,base,meta[http-equiv]').forEach(x=>x.remove());for(const el of doc.body.querySelectorAll('*')){for(const a of [...el.attributes]){if(/^on/i.test(a.name)||a.name==='srcdoc'||/^(javascript|vbscript):/i.test(a.value.trim()))el.removeAttribute(a.name);if(['href','src','xlink:href'].includes(a.name)&&/^https?:/i.test(a.value))el.removeAttribute(a.name);}}return doc.body.innerHTML;}
 function searchHTML(){return `<div class="mk-view-head"><button class="mk-back" data-action="library">‹ Biblioteca</button><h2>Buscar</h2></div><input class="mk-search-input" id="mk-search-q" value="${esc(searchQuery)}" placeholder="Buscar tarjetas y mazos…" autocomplete="off"><div class="mk-search-hint">AND · OR · NOT · comillas · paréntesis · tag: · deck: · is:</div><div class="mk-search-summary">${searchQuery?searchResults.length+' resultados':''}</div><div class="mk-results">${searchResults.map(c=>`<div class="mk-result"><div><b>${esc(plain(c.frontHtml)||'(Sin pregunta)')}</b><small>${esc(c.deckPath||'')} · ${esc(c.noteType||'')} · ${esc(c.phase)}</small></div>${c.deletedAt?`<button data-action="restore-card" data-id="${esc(c.id)}">Restaurar</button>`:`<button data-action="edit-card" data-id="${esc(c.id)}">Editar</button><button data-action="suspend-card" data-id="${esc(c.id)}">${c.suspended?'Reactivar':'Suspender'}</button>`}</div>`).join('')}</div>`;}
 function plain(s){return String(s||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();}
-function settingsHTML(){const c=cache.settings;return `<div class="mk-view-head"><button class="mk-back" data-action="library">‹ Biblioteca</button><h2>Configuración</h2></div><div class="mk-settings"><label>Nuevas al día<input id="mk-new-limit" type="number" min="0" max="100000" placeholder="Todas" value="${c.globalNewLimit??''}"></label><p class="mk-muted">Vacío = todas las que haya.</p><label>Mínimo de nuevas con atraso<input id="mk-min-new" type="number" min="0" max="100" value="${c.minimumNewWithBacklog||0}"></label><label>Fondo de las tarjetas<select id="mk-card-theme"><option value="auto" ${c.cardTheme!=='dark'?'selected':''}>Como la web</option><option value="dark" ${c.cardTheme==='dark'?'selected':''}>Siempre oscuro (modo noche de Anki)</option></select></label><label>Zona horaria<input id="mk-timezone" value="${esc(c.timezone)}"></label><label>Sábado<select id="mk-sat"><option value="1" ${c.week[6]===1?'selected':''}>Jornada entera</option><option value="0.5" ${c.week[6]===.5?'selected':''}>Media jornada</option><option value="0" ${c.week[6]===0?'selected':''}>Descanso</option></select></label><label>Domingo<select id="mk-sun"><option value="1" ${c.week[0]===1?'selected':''}>Jornada entera</option><option value="0.5" ${c.week[0]===.5?'selected':''}>Media jornada</option><option value="0" ${c.week[0]===0?'selected':''}>Descanso</option></select></label><button class="mk-primary" data-action="save-settings">Guardar configuración</button><button class="mk-secondary" data-action="statistics">Estadísticas</button><button class="mk-secondary" data-action="persist-storage">Solicitar almacenamiento persistente</button>${trashHTML()}</div>`;}
+function settingsHTML(){const c=cache.settings;return `<div class="mk-view-head"><button class="mk-back" data-action="library">‹ Biblioteca</button><h2>Configuración</h2></div><div class="mk-settings"><label class="mk-check"><input id="mk-vibra" type="checkbox" ${vibraOn()?'checked':''}> Vibrar al responder (en este dispositivo)</label><label>Nuevas al día<input id="mk-new-limit" type="number" min="0" max="100000" placeholder="Todas" value="${c.globalNewLimit??''}"></label><p class="mk-muted">Vacío = todas las que haya.</p><label>Mínimo de nuevas con atraso<input id="mk-min-new" type="number" min="0" max="100" value="${c.minimumNewWithBacklog||0}"></label><label>Fondo de las tarjetas<select id="mk-card-theme"><option value="auto" ${c.cardTheme!=='dark'?'selected':''}>Como la web</option><option value="dark" ${c.cardTheme==='dark'?'selected':''}>Siempre oscuro (modo noche de Anki)</option></select></label><label>Zona horaria<input id="mk-timezone" value="${esc(c.timezone)}"></label><label>Sábado<select id="mk-sat"><option value="1" ${c.week[6]===1?'selected':''}>Jornada entera</option><option value="0.5" ${c.week[6]===.5?'selected':''}>Media jornada</option><option value="0" ${c.week[6]===0?'selected':''}>Descanso</option></select></label><label>Domingo<select id="mk-sun"><option value="1" ${c.week[0]===1?'selected':''}>Jornada entera</option><option value="0.5" ${c.week[0]===.5?'selected':''}>Media jornada</option><option value="0" ${c.week[0]===0?'selected':''}>Descanso</option></select></label><button class="mk-primary" data-action="save-settings">Guardar configuración</button><button class="mk-secondary" data-action="statistics">Estadísticas</button><button class="mk-secondary" data-action="persist-storage">Solicitar almacenamiento persistente</button>${trashHTML()}</div>`;}
 function statisticsHTML(){
   const now=Date.now(),timezone=cache.settings.timezone||'Europe/Madrid',today=localDayKey(now,timezone),activeCards=cache.cards.filter(c=>!c.deletedAt),eligible=activeCards.filter(c=>!c.suspended&&!c.orphan&&!c.conflict),stats=eligible.map(c=>masteryIndex(c)),avg=stats.length?Math.round(stats.reduce((n,x)=>n+x.value,0)/stats.length):50;
   const phases={new:0,learning:0,review:0};for(const c of eligible){const p=classifyCard(c);if(p)phases[p]++;}
@@ -137,7 +137,7 @@ async function attachEditorMedia(files){
   }catch(error){for(const id of created){await deleteMedia(db,id).catch(()=>{});cache.media=cache.media.filter(m=>m.id!==id);}throw error;}
 }
 async function discardEditorMedia(){const ids=editorSessionMediaIds.splice(0);for(const id of ids){await deleteMedia(db,id).catch(()=>{});cache.media=cache.media.filter(m=>m.id!==id);}}
-function onChange(e){if(e.target?.matches?.('[data-media-picker]')&&e.target.files?.length){const files=[...e.target.files];e.target.value='';attachEditorMedia(files).catch(showError);return;}if(e.target.id==='mk-file'&&e.target.files?.[0]){const fs=[...e.target.files];e.target.value='';const bk=fs.find(f=>/\.monkey$/i.test(f.name));if(bk)restoreFile(bk).catch(showError);else importFiles(fs).catch(showError);}if(e.target.id==='mk-restore'&&e.target.files?.[0]){const f=e.target.files[0];e.target.value='';restoreFile(f).catch(showError);}}
+function onChange(e){if(e.target?.id==='mk-vibra'){try{localStorage.setItem('mk-vibra',e.target.checked?'1':'0');}catch{}if(e.target.checked)vibra([10]);return;}if(e.target?.matches?.('[data-media-picker]')&&e.target.files?.length){const files=[...e.target.files];e.target.value='';attachEditorMedia(files).catch(showError);return;}if(e.target.id==='mk-file'&&e.target.files?.[0]){const fs=[...e.target.files];e.target.value='';const bk=fs.find(f=>/\.monkey$/i.test(f.name));if(bk)restoreFile(bk).catch(showError);else importFiles(fs).catch(showError);}if(e.target.id==='mk-restore'&&e.target.files?.[0]){const f=e.target.files[0];e.target.value='';restoreFile(f).catch(showError);}}
 function onDragOver(e){if(e.dataTransfer?.types?.includes('Files')){e.preventDefault();$('.mk-drop',root)?.classList.add('active');}}
 function onDragLeave(e){if(!root.contains(e.relatedTarget))$('.mk-drop',root)?.classList.remove('active');}
 function onDrop(e){if(!e.dataTransfer?.files?.length)return;e.preventDefault();$('.mk-drop',root)?.classList.remove('active');importFiles([...e.dataTransfer.files]).catch(showError);}
@@ -202,7 +202,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796245837',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796246468',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -614,8 +614,12 @@ const DOMINADA=16; // una tarjeta está «dominada» cuando ya va por el tope de
 let combo={n:0,best:0,day:''},prevCombo=null,lastMilestone=0;
 function comboDay(){const d=todayKey();if(combo.day!==d){let saved=null;try{saved=JSON.parse(localStorage.getItem('mk-combo')||'null');}catch{}combo=saved?.day===d?saved:{n:0,best:0,day:d};}return combo;}
 // Racha de tarjetas respondidas seguidas (cuenta cualquier respuesta, también «Otra vez»); se corta tras 10 min sin responder.
+// Vibración (solo móviles que la admiten; se puede apagar en Configuración, por dispositivo).
+const vibraOn=()=>{try{return localStorage.getItem('mk-vibra')!=='0';}catch{return true;}};
+function vibra(p){try{if(vibraOn()&&navigator.vibrate)navigator.vibrate(p);}catch{}}
 function noteAnswer(grade,r){const c=comboDay();prevCombo={...c};const now=Date.now();if(c.t&&now-c.t>10*6e4)c.n=0;c.t=now;c.n++;if(c.n>c.best)c.best=c.n;try{localStorage.setItem('mk-combo',JSON.stringify(c));}catch{}
-  if([25,50,100,200,300].includes(c.n))pendingFlash='combo';   // sin vibraciones ni sonidos: con cientos de tarjetas al día cansan
+  const hito=[25,50,100,200,300].includes(c.n);if(hito)pendingFlash='combo';
+  vibra(hito?[30,80,30,80,70]:[10]);   // elegido el 2/12: toque mínimo en cada respuesta y aviso de hito   // sin vibraciones ni sonidos: con cientos de tarjetas al día cansan
   paceNotes();
 }   // los estímulos van por tarjetas respondidas, no por aciertos (2/12)
 let pendingFlash=null;

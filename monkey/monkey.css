@@ -113,3 +113,5 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-imp-drive button{margin-left:4px}
 
 .mk-session-counts span.cur{text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:2px;text-underline-offset:4px}
+
+.monkey-app .mk-check{display:flex!important;align-items:center;gap:10px;flex-direction:row!important}.monkey-app .mk-check input{width:auto!important;min-height:0!important}
