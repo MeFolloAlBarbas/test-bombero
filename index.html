@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Test Bombero Madrid</title>
 <link rel="manifest" href="manifest.webmanifest?v=3">
-<link rel="stylesheet" href="monkey/monkey.css?v=1796232418">
+<link rel="stylesheet" href="monkey/monkey.css?v=1796232439">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -463,7 +463,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .dspbt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dspbt button{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.02em;font-size:20px;line-height:1.1;white-space:nowrap;padding:13px 6px;overflow:hidden;border-radius:10px;width:100%;margin:0;cursor:pointer}
 .dspbt .sec{background:transparent;color:var(--nvac);border:2px solid var(--nvac)}
 </style>
-<script>const APPV='1796232418';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
+<script>const APPV='1796232439';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)}}}).catch(()=>{});setTimeout(chk,300000)})();</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
@@ -1107,7 +1107,7 @@ function tarjetas(){
   run=null;homeBtn.hidden=true;gCerrar();
   const seg=`<div class="seg">${[['glos','Monkey'],['tj','Fallos'],['par','Parecidos'],['err','Erratas'],['nor','Normas']].map(([k,t])=>`<button data-s="${k}" class="${GL.sub===k?'on':''}">${t}</button>`).join('')}</div>`;
   const segBind=()=>app.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{GL.sub=b.dataset.s;tarjetas()});
-  if(GL.sub==='glos'){app.innerHTML=seg+'<div id="monkey-root"><p class="empty">Abriendo Monkey…</p></div>';segBind();const target=document.getElementById('monkey-root');/* si Monkey ya estaba abierto, se reutiliza tal cual (no se pierde la tarjeta en curso al refrescar la web) */if(window.MK_EL&&window.MonkeyRoot?.()===window.MK_EL){target.replaceWith(window.MK_EL);return}window.MK_EL=target;import('./monkey/main.js?v=1796232418').then(m=>m.mount(target)).catch(e=>{target.innerHTML='<p class="empty">No se ha podido abrir Monkey: '+String(e.message||e).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</p>'});return}
+  if(GL.sub==='glos'){app.innerHTML=seg+'<div id="monkey-root"><p class="empty">Abriendo Monkey…</p></div>';segBind();const target=document.getElementById('monkey-root');/* si Monkey ya estaba abierto, se reutiliza tal cual (no se pierde la tarjeta en curso al refrescar la web) */if(window.MK_EL&&window.MonkeyRoot?.()===window.MK_EL){target.replaceWith(window.MK_EL);return}window.MK_EL=target;import('./monkey/main.js?v=1796232439').then(m=>m.mount(target)).catch(e=>{target.innerHTML='<p class="empty">No se ha podido abrir Monkey: '+String(e.message||e).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</p>'});return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();segBind();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();segBind();return}
   if(GL.sub==='err'){app.innerHTML=seg+erratasHtml();segBind();return}
