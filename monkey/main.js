@@ -1,14 +1,14 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796236185';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796236185';
-import * as drive from './drive.js?v=1796236185';
-import {createSync} from './sync.js?v=1796236185';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796236185';
-import {parseSearch,searchCards} from './search.js?v=1796236185';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796236185';
-import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796236185';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796236185';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796236185';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796236185';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796237562';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796237562';
+import * as drive from './drive.js?v=1796237562';
+import {createSync} from './sync.js?v=1796237562';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796237562';
+import {parseSearch,searchCards} from './search.js?v=1796237562';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796237562';
+import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796237562';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796237562';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796237562';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796237562';
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -199,7 +199,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796236185',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796237562',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -243,7 +243,7 @@ function impChoose(analysis){return new Promise(resolve=>{
   const opts=[];if(already)opts.push({v:already.id,t:label(already),s:'Donde ya están'});
   const ownExists=mine.some(d=>fileDecks.some(f=>f.id===d.id));if(!(already&&fileDecks.some(f=>f.id===already.id)))opts.push({v:'',t:ownName,s:ownExists?'Su mazo de Anki':'Mazo nuevo, con el nombre de Anki'});
   for(const d of [...mine].sort((a,b)=>label(a).localeCompare(label(b),'es')))if(d.id!==already?.id&&!fileDecks.some(f=>f.id===d.id))opts.push({v:d.id,t:label(d),s:''});
-  const chips=[`<span><b>${ids.size.toLocaleString('es-ES')}</b> tarjetas</span>`];if(existing)chips.push(`<span><b>${fresh.toLocaleString('es-ES')}</b> nuevas</span><span><b>${existing.toLocaleString('es-ES')}</b> ya las tienes${studied?` (${studied.toLocaleString('es-ES')} con progreso, se conserva)`:''}</span>`);
+  const chips=[`<span><b>${ids.size.toLocaleString('es-ES')}</b> tarjetas</span>`];if(existing)chips.push(`<span><b>${fresh.toLocaleString('es-ES')}</b> ${fresh===1?'nueva':'nuevas'}</span><span><b>${existing.toLocaleString('es-ES')}</b> ya las tienes${studied?` (${studied.toLocaleString('es-ES')} con progreso, se conserva)`:''}</span>`);
   if(analysis.media?.length)chips.push(`<span><b>${analysis.media.length.toLocaleString('es-ES')}</b> imágenes y audios</span>`);
   const sub=$('#mk-imp-sub',root);if(sub)sub.textContent=fileDecks.length===1?`Mazo «${fileDecks[0].name}»`:fileDecks.length?`${fileDecks.length} mazos`:'Archivo de Anki';
   const b=impBody(`<div class="mk-imp-chips">${chips.join('')}</div>${opts.length===1?`<p class="mk-imp-q">Irán a «${esc(opts[0].t)}»${opts[0].s?` <small class="mk-muted">· ${esc(opts[0].s.charAt(0).toLowerCase()+opts[0].s.slice(1))}</small>`:''}</p><input type="radio" name="mk-imp-dest" value="${esc(opts[0].v)}" checked hidden>`:`<p class="mk-imp-q">¿En qué mazo las meto?</p><div class="mk-imp-opts" role="radiogroup">${opts.map((o,i)=>`<label class="mk-imp-opt${i===0?' on':''}"><input type="radio" name="mk-imp-dest" value="${esc(o.v)}" ${i===0?'checked':''}><span class="mk-imp-dot"></span><span class="mk-imp-t">${esc(o.t)}${o.s?`<small>${esc(o.s)}</small>`:''}</span></label>`).join('')}</div>`}
