@@ -115,3 +115,12 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-session-counts span.cur{text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:2px;text-underline-offset:4px}
 
 .monkey-app .mk-check{display:flex!important;align-items:center;gap:10px;flex-direction:row!important}.monkey-app .mk-check input{width:auto!important;min-height:0!important}
+
+/* Tres barras por grupo (2/12) */
+.mk-progress{display:flex;gap:10px;height:4px;background:transparent!important}
+.mk-pbar{position:relative;flex:1;height:4px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
+.mk-pbar.empty{opacity:.4}
+.mk-pbar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;transition:width .5s ease;background:currentColor}
+.mk-pbar.new{color:var(--mk-blue)}.mk-pbar.learning{color:var(--mk-red)}.mk-pbar.review{color:var(--mk-green)}
+.mk-progress>span{top:8px}
+.mk-pdeck{font-size:11px;color:var(--mut,#8a8a8a);margin:6px 0 -4px}
