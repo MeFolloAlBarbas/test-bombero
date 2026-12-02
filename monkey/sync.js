@@ -18,7 +18,7 @@
 //   cada 2 semanas, la foto: ~6 escrituras + borrar los envíos viejos.
 //   Cada petición cuesta además 1 lectura de las reglas (comprobar que el dispositivo es de esa persona).
 
-import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1796229173';
+import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1796229485';
 
 // Nombres cortos para que cada tarjeta ocupe poco (~150–250 bytes estudiada; las nuevas sin tocar no se suben).
 const SHORT={phase:'p',stepIndex:'si',nominalInterval:'ni',frozenInterval:'fi',dueAt:'da',dueDay:'dd',dueKind:'dk',dueGap:'dg',suspended:'su',introducedDay:'iy',introducedAt:'ia',
@@ -78,6 +78,8 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     for(const d of cache.decks)out['d:'+d.id]=deckState(d);
     for(const n of cache.notes)if(needsNote(n))out['n:'+n.id]=noteState(n);
     out['s:config']=settingsState(cache.settings);
+    // Nº de tarjetas de cada mazo en este dispositivo: si otro tiene más, es que importó una versión más nueva del archivo.
+    const per={};for(const c of cache.cards)if(!c.deletedAt&&c.deckId)per[c.deckId]=(per[c.deckId]||0)+1;for(const [d,n] of Object.entries(per))out[`k:${d}|${deviceId}`]={n};
     const since=new Date(Date.now()-DAILY_DAYS*864e5).toISOString().slice(0,10);
     for(const d of cache.daily)if(d.day>=since&&!d.remote)out[`y:${d.day}:${deviceId}`]=clean({r:d.responses,n:d.newIntroduced,l:d.longResponses});
     return out;}
@@ -96,20 +98,21 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
 
   // Aplicar estados remotos con la regla de «gana lo más reciente».
   async function applyEntries(entries){const cache=getCache(),current=localStates(),cardsById=new Map(cache.cards.map(c=>[c.id,c]));
-    const putCards=[],putDecks=[],putNotes=[],del=[],undel=[],pending=(await getOne(db(),'settings','syncPending'))?.value||{};let settings=null,daily={},touched=new Set();const applied={};
+    const putCards=[],putDecks=[],putNotes=[],del=[],undel=[],pending=(await getOne(db(),'settings','syncPending'))?.value||{};let settings=null,daily={},touched=new Set();const applied={},counts=(await getOne(db(),'settings','syncCounts'))?.value||{};
     for(const [k,r] of Object.entries(entries)){const localChanged=current[k]&&hash(JSON.stringify(current[k]))!==meta.h[k];const [type,...rest]=k.split(':'),id=rest.join(':');
       if(type==='c'){const local=cardsById.get(id);if(!remoteWins({localChanged,localCard:local,remote:r,storedM:meta.m[k]}))continue;const next=applyCardState(local,r.s,id);
         if(!next){pending[id]=r;continue;}if(local&&!!local.deletedAt!==!!r.s.del)(r.s.del?del:undel).push({entityType:'card',id});putCards.push(next);touched.add(id);}
       else if(type==='d'){if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;const local=cache.decks.find(d=>d.id===id);if(local&&!!local.deletedAt!==!!r.s.deletedAt)(r.s.deletedAt?del:undel).push({entityType:'deck',id});const nd={...(local||{}),...r.s,id,localContentOverride:true,revision:(local?.revision||0)+1};if(!r.s.deletedAt)delete nd.deletedAt;for(const f of ['parentId','newLimit','newLimitUser'])if(!(f in r.s))delete nd[f];putDecks.push(nd);}
       else if(type==='n'){if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;const local=cache.notes.find(n=>n.id===id);const nn={...(local||{}),...r.s,id,revision:(local?.revision||0)+1};if(!r.s.deletedAt)delete nn.deletedAt;putNotes.push(nn);}
       else if(type==='s'){if(remoteWins({localChanged,remote:r,storedM:meta.m[k]}))settings=r.s;}
+      else if(type==='k'){const [deckId,dev]=id.split('|');if(dev!==deviceId)counts[deckId]={...(counts[deckId]||{}),[dev]:r.s.n||0};}
       else if(type==='y'){const day=rest[0],dev=rest.slice(1).join(':');if(dev!==deviceId)daily[`${day}|${dev}`]=r.s;}
       applied[k]=r;meta.m[k]=r.m||0;}
     const d=db();if(del.length)await softDeleteMany(d,del,deviceId);if(undel.length)await undoDeleteMany(d,undel,deviceId);
     if(putCards.length||putDecks.length||putNotes.length){const tx=d.transaction(['cards','decks','notes'],'readwrite');for(const c of putCards)tx.objectStore('cards').put(c);for(const x of putDecks)tx.objectStore('decks').put(x);for(const n of putNotes)tx.objectStore('notes').put(n);await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=tx.onabort=()=>rej(tx.error);});}
     if(settings){const cur=(await getOne(d,'settings','config'))?.value||{};await putOne(d,'settings',{key:'config',value:{...cur,...Object.fromEntries(SETTINGS_KEYS.map(k=>[k,settings[k]??null])),week:settings.week||cur.week}});}
     if(Object.keys(daily).length){const cur=(await getOne(d,'settings','syncDaily'))?.value||{};Object.assign(cur,daily);const since=new Date(Date.now()-DAILY_DAYS*864e5).toISOString().slice(0,10);for(const k of Object.keys(cur))if(k.split('|')[0]<since)delete cur[k];await putOne(d,'settings',{key:'syncDaily',value:cur});}
-    await putOne(d,'settings',{key:'syncPending',value:pending});
+    await putOne(d,'settings',{key:'syncPending',value:pending});await putOne(d,'settings',{key:'syncCounts',value:counts});
     return {cards:putCards.length,decks:putDecks.length,notes:putNotes.length,settings:!!settings,touched,applied};}
   // Tras aplicar y recargar, lo que hay ahora aquí cuenta como ya sincronizado (evita devolver el mismo cambio en bucle).
   async function applyAndReload(entries){const r=await applyEntries(entries);if(r.cards||r.decks||r.notes||r.settings)await onRemote(r);const now=localStates();
