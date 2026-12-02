@@ -171,9 +171,9 @@
   },
   "DOC-20240402-WA0036..pdf": {
    "tema": "Trabajos en altura (NTP)",
-   "hechas": "",
-   "total": null,
-   "nota": "Antes de los lotes ya había preguntas de este tema en preguntas.json: comprobar qué datos están."
+   "hechas": "1-10",
+   "total": 32,
+   "nota": "En temario/ como «Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)» (32 p.). La NTP 1108 ocupa p. 1-10. Hechas p. 1-10 (lote 2026-12-02, tarea 2: 34 preguntas, ids 1248-1281). Siguiente: p. 11 (siguiente NTP de la serie). Antes de los lotes ya estaban #120, #121, #235. Datos menores sin preguntar en p. 1-10: RD 2177/2004, campos de aplicación, riesgos ergonómicos y estrés térmico, fases concretas de la tabla 1 (maquetación ambigua: no preguntar qué tarea va en qué fase salvo finalización), marca e identificación de cuerdas, cálculo de anclajes estructurales por técnico competente, longitud de cuerdas, UNE-EN 363 para quienes asisten, sujeción de cargas independiente, herramienta colgada del cable, mediciones antes y durante en espacios confinados, RD 614/2001, pasarelas en inclinados, documentación de la línea de vida, pautas de mantenimiento, resto de normas de la bibliografía (354, 360, 364, 397, 13374)."
   },
   "DOC-20251111-WA0001..pdf": {
    "tema": "Trabajos en altura (ANETVA cap. II)",

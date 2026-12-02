@@ -1,0 +1,975 @@
+{
+ "preguntas": [
+  {
+   "id": 1248,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "Según el RD 1215/1997, ¿cuándo pueden usarse las técnicas de acceso y posicionamiento mediante cuerdas?",
+   "o": [
+    "Cuando la evaluación indique que es seguro y no se justifique otro equipo más seguro.",
+    "Siempre que los trabajadores tengan formación específica en cuerdas.",
+    "Cuando el trabajo dure menos de una jornada completa."
+   ],
+   "c": 0,
+   "o4": "Cuando lo autorice por escrito el coordinador de seguridad de la obra.",
+   "que": "Las cuerdas son un recurso <mark>limitado</mark>: solo se usan cuando la <mark>evaluación de riesgos</mark> indica que el trabajo puede hacerse de forma segura <mark>y además</mark> no está justificado usar otro equipo más seguro (andamio, plataforma elevadora…).",
+   "porque": "Colgado de una cuerda, el trabajador depende por completo de un único sistema de sujeción. Un andamio o una plataforma protegen de forma colectiva y sin depender de cada maniobra, así que la ley los prefiere y deja las cuerdas para cuando esos equipos no son viables o son peores.",
+   "ojo": "La formación específica es obligatoria, pero no basta por sí sola: hacen falta las dos condiciones (trabajo seguro y ningún equipo más seguro justificado).",
+   "rec": "Cuerdas = último recurso justificado por la evaluación.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 1",
+   "tq": "¿Cuándo se permiten los trabajos con cuerdas?",
+   "ta": "Si la evaluación lo ve seguro y no cabe un equipo más seguro.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     1
+    ]
+   }
+  },
+  {
+   "id": 1249,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "Según la Guía técnica del RD 1215/1997, ¿cuál de estos motivos NO justifica renunciar a un equipo en principio más seguro que las cuerdas?",
+   "o": [
+    "Que trabajar con cuerdas abarate la obra.",
+    "Que no sea técnicamente posible usar ese equipo.",
+    "Que montarlo suponga más riesgo que trabajar con cuerdas."
+   ],
+   "c": 0,
+   "o4": "Que la intervención sea urgente y montar el equipo lleve mucho más tiempo.",
+   "que": "La Guía da <mark>tres supuestos</mark>: 1) <mark>no es técnicamente posible</mark> usar el otro equipo (pozos, espacios confinados); 2) su <mark>montaje o uso genera más riesgo</mark> (árboles, fachadas, torres…); 3) trabajo <mark>corto o urgente</mark> en el que montar el equipo tarda mucho más (rescates, roturas de bajantes, saneados de fachada).",
+   "porque": "Los tres supuestos tienen que ver con la seguridad (de los trabajadores o de las personas a socorrer). El ahorro económico no aparece porque nunca puede justificar aceptar más riesgo.",
+   "ojo": "En los tres casos, la decisión final la justifica siempre la evaluación de riesgos.",
+   "rec": "Imposible, más peligroso o más lento: nunca «más barato».",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 1",
+   "tq": "¿Qué motivo NO justifica usar cuerdas?",
+   "ta": "Que sea más barato.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     1
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1250,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "Según la NTP, ¿de qué se componen las técnicas de acceso y posicionamiento mediante cuerdas?",
+   "o": [
+    "De una cuerda de trabajo y un anticaídas retráctil en el mismo anclaje.",
+    "De dos cuerdas de trabajo unidas a un anclaje común.",
+    "De una cuerda de trabajo y otra de seguridad, con sujeción independiente."
+   ],
+   "c": 2,
+   "o4": "De una cuerda de seguridad y una eslinga con absorbedor.",
+   "que": "Trabajos verticales: técnicas para trabajos temporales en altura con <mark>una cuerda (línea) de trabajo y una cuerda (línea) de seguridad</mark>, fijadas a la estructura <mark>de forma independiente</mark>, que junto con otros equipos permiten acceder, trabajar y salir.",
+   "porque": "Si las dos cuerdas compartieran anclaje, un fallo de ese punto haría caer las dos a la vez. Con sujeciones independientes, si falla la de trabajo (o su anclaje), la de seguridad sigue sosteniendo al trabajador.",
+   "ojo": "Además de independientes, las sujeciones tienen que ser compatibles entre sí.",
+   "rec": "Dos cuerdas, dos anclajes: si cae uno, aguanta el otro.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 2",
+   "tq": "Trabajos verticales: ¿de qué se componen?",
+   "ta": "Cuerda de trabajo + cuerda de seguridad, con anclajes independientes.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     2
+    ]
+   }
+  },
+  {
+   "id": 1251,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "Un operario repara tejas de pie sobre un tejado inclinado, atado con arnés y cuerda para no caer. Según la NTP, ¿es un trabajo vertical?",
+   "o": [
+    "No: la cuerda solo le protege frente a la caída; no está suspendido.",
+    "Sí: trabaja en altura y utiliza cuerdas.",
+    "Sí, siempre que la cuerda esté anclada de forma independiente."
+   ],
+   "c": 0,
+   "o4": "Solo si la pendiente del tejado supera los 45°.",
+   "que": "La NTP solo considera trabajos verticales aquellos en los que el trabajador <mark>está suspendido de la cuerda de trabajo</mark> (con su cuerda de seguridad). Si trabaja apoyado y usa la cuerda <mark>solo como protección frente a caídas</mark>, es un trabajo en altura, no vertical.",
+   "porque": "Lo que define el trabajo vertical es que la cuerda sostiene al trabajador mientras trabaja: es su medio de acceso y de apoyo. En el tejado, quien le sostiene es el tejado; la cuerda solo actúa si resbala.",
+   "ojo": "Usar cuerdas no lo convierte en vertical: el criterio es estar colgado de la cuerda de trabajo.",
+   "rec": "Vertical = colgado; en altura = apoyado y asegurado.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 2",
+   "tq": "Tejado con arnés y cuerda anticaídas: ¿trabajo vertical?",
+   "ta": "No: no está suspendido de la cuerda.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     2
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1252,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "¿Cuál de estas NO figura en la NTP como causa de rotura de las cuerdas en trabajos verticales?",
+   "o": [
+    "Condiciones climáticas adversas.",
+    "Exceso de lastre en el extremo de la cuerda.",
+    "Soldar cerca sin proteger las cuerdas."
+   ],
+   "c": 1,
+   "o4": "Usar productos corrosivos o abrasivos sin protegerlas.",
+   "que": "La NTP cita como causas de rotura: <mark>cuerdas inapropiadas</mark>, <mark>clima adverso</mark>, <mark>falta de revisión</mark> o mal mantenimiento, <mark>soldadura o fuentes de calor</mark>, <mark>productos corrosivos o abrasivos</mark>, <mark>herramientas cortantes o punzantes</mark> y <mark>deficiencias en la sujeción</mark> (anclajes, conexiones), siempre sin proteger las cuerdas.",
+   "porque": "Todas las causas reales atacan la fibra textil (calor, química, corte, roce, desgaste) o el sistema que la sujeta. El lastre, en cambio, es una medida recomendada: un pequeño peso al final para que la cuerda esté tensa.",
+   "ojo": "El lastre sirve para que los dispositivos de regulación, sobre todo el de la cuerda de seguridad, funcionen bien.",
+   "rec": "Calor, química, corte, desgaste y mala sujeción rompen cuerdas.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 3",
+   "tq": "Causa de rotura de cuerdas que NO cita la NTP",
+   "ta": "El lastre (es una medida recomendada).",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     3
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1253,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "El procedimiento de trabajo de ejemplo de la NTP (tabla 1), ¿cuántas fases tiene?",
+   "o": [
+    "Tres: planificación, ejecución y cierre.",
+    "Cuatro: previa, inicial, ejecución y finalización.",
+    "Cinco: previa, inicial, ejecución, revisión y finalización."
+   ],
+   "c": 1,
+   "o4": "Dos: preparación y ejecución.",
+   "que": "La tabla 1 propone un procedimiento en <mark>cuatro fases</mark>: <mark>previa, inicial, ejecución y finalización</mark>.",
+   "porque": "Separar fases permite asignar a cada momento sus controles: antes de llegar (riesgos, permisos), al montar (designar encargado y recurso preventivo), mientras se trabaja (supervisión) y al recoger (retirar vallado, guardar equipos).",
+   "ojo": "Dentro de cada fase se distinguen además tres aspectos: prevención, administración y medios técnicos y materiales.",
+   "rec": "4 fases × 3 aspectos.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 4",
+   "tq": "Fases del procedimiento de la NTP",
+   "ta": "4: previa, inicial, ejecución y finalización.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     4
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1254,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "En la tabla 1 de la NTP, cada fase del procedimiento se divide en tres aspectos. ¿Cuál NO es uno de ellos?",
+   "o": [
+    "Administración.",
+    "Medios técnicos y materiales.",
+    "Vigilancia de la salud."
+   ],
+   "c": 2,
+   "o4": "Prevención.",
+   "que": "Los tres aspectos de cada fase son <mark>prevención</mark>, <mark>administración</mark> y <mark>medios técnicos y materiales</mark>.",
+   "porque": "Así cada fase cubre lo preventivo (riesgos, formación, recurso preventivo), lo administrativo (permisos, licencias, coordinación) y lo material (equipos, EPI, protecciones).",
+   "ojo": "La vigilancia de la salud es una obligación general de la Ley de PRL, pero no es uno de los aspectos de la tabla.",
+   "rec": "P-A-M: Prevención, Administración, Medios.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 4",
+   "tq": "Aspectos de cada fase (tabla 1)",
+   "ta": "Prevención, administración y medios técnicos y materiales.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     4
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1255,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "Según la NTP, ¿con qué frecuencia deben revisarse las cuerdas de trabajos verticales?",
+   "o": [
+    "Cada semana.",
+    "Diariamente.",
+    "Al empezar cada obra."
+   ],
+   "c": 1,
+   "o4": "Cada tres meses.",
+   "que": "Las cuerdas deben <mark>revisarse diariamente</mark> y se piden nuevas ante deterioro o cualquier duda razonable sobre su estado.",
+   "porque": "Una cuerda puede dañarse en una sola jornada (un roce con una arista, una gota de producto corrosivo, una chispa). Como de ella depende la vida del trabajador, se revisa cada día antes de usarla.",
+   "ojo": "Esta revisión diaria del usuario es distinta de la revisión periódica que fija la UNE-EN 365, que hace una persona competente.",
+   "rec": "Cuerda: cada día, como el casco.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 4",
+   "tq": "Revisión de las cuerdas",
+   "ta": "Diaria.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     4
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1256,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "La NTP pide guardar las cuerdas en lugar seco y al abrigo de la luz directa del sol. ¿Por qué el sol?",
+   "o": [
+    "El sol decolora la cuerda y se confunden trabajo y seguridad.",
+    "El calor encoge la funda y deja de deslizar en los aparatos.",
+    "La radiación ultravioleta degrada las fibras sintéticas."
+   ],
+   "c": 2,
+   "o4": "La luz acelera la absorción de humedad del alma.",
+   "que": "Las cuerdas se almacenan en un <mark>recipiente adecuado</mark> o en un <mark>lugar seco al abrigo de la luz directa del sol</mark>.",
+   "porque": "Las cuerdas son de fibras sintéticas (poliamida, poliéster). La <mark>radiación ultravioleta</mark> rompe sus cadenas de polímero y la fibra pierde resistencia sin que se note a simple vista. La humedad, por su parte, favorece moho y suciedad que también la dañan.",
+   "ojo": "La NTP solo da la norma de almacenamiento; el motivo (degradación por UV de las fibras sintéticas) es el que dan los fabricantes.",
+   "rec": "Sol + cuerda = fibra que envejece sin avisar.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 4",
+   "tq": "¿Por qué guardar las cuerdas sin sol?",
+   "ta": "El UV degrada las fibras sintéticas.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1257,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "¿Por qué recomienda la NTP que la cuerda de trabajo y la de seguridad sean de distinto color?",
+   "o": [
+    "La de trabajo se desgasta más por la fricción de los aparatos y dura menos.",
+    "Para distinguir cuál es la cuerda estática y cuál la dinámica.",
+    "Porque la de seguridad debe ser siempre de color de alta visibilidad."
+   ],
+   "c": 0,
+   "o4": "Porque así lo exige la UNE-EN 1891 para las cuerdas de tipo A.",
+   "que": "Se recomiendan <mark>colores distintos</mark> porque la de trabajo <mark>sufre más desgaste por la fricción</mark> de los aparatos de ascenso y descenso, mientras que la de seguridad casi no lo padece: tienen <mark>distinto desgaste y distinta vida útil</mark>.",
+   "porque": "Si fueran iguales, al recoger y volver a montar se podrían intercambiar sin querer, y una cuerda gastada acabaría haciendo de seguridad. Con colores distintos se controla el historial y la vida útil de cada una.",
+   "ojo": "Las dos son cuerdas semiestáticas; el color no indica el tipo de cuerda.",
+   "rec": "Color distinto = desgaste distinto.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 5",
+   "tq": "¿Por qué colores distintos en las dos cuerdas?",
+   "ta": "Desgaste y vida útil distintos (la de trabajo roza más).",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1258,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "En el arnés del dibujo (vista frontal), ¿qué punto de enganche se conecta a la cuerda de trabajo?",
+   "o": [
+    "El 2, ventral, a la altura de la cintura.",
+    "El 1, pectoral, en el pecho.",
+    "El 3, lateral, en la cadera."
+   ],
+   "c": 0,
+   "o4": "Cualquiera de los tres, según la maniobra.",
+   "que": "El arnés de trabajos verticales tiene un <mark>enganche anticaídas</mark> (dorsal o pectoral, marcado con «A», UNE-EN 361) para la <mark>cuerda de seguridad</mark> y un <mark>enganche ventral</mark> (UNE-EN 813) para la <mark>cuerda de trabajo</mark>. Los laterales (UNE-EN 358) son de sujeción en el lugar de trabajo.",
+   "porque": "La cuerda de trabajo sostiene al trabajador sentado en suspensión durante horas: el punto ventral, cerca del centro de gravedad, reparte el peso en cintura y perneras. El anticaídas, en cambio, va alto (pecho o espalda) para que, si hay caída, el cuerpo quede erguido y no cabeza abajo.",
+   "ojo": "Los laterales no sirven para detener caídas ni para suspenderse: solo para posicionarse apoyado.",
+   "rec": "Ventral = trabajo; «A» = anticaídas = seguridad.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 5",
+   "tq": "Punto del arnés para la cuerda de trabajo",
+   "ta": "El ventral (UNE-EN 813).",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     5
+    ]
+   },
+   "dib": 1,
+   "img": "<svg viewBox=\"0 0 220 220\" role=\"img\" aria-label=\"Arnés en vista frontal: punto 1 en el pecho, punto 2 en el centro de la cintura y punto 3 en el costado de la cadera\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"110\" cy=\"30\" r=\"16\"/><path d=\"M80 52 h60 l8 80 h-76 z\"/><path d=\"M72 132 l-6 70 M148 132 l6 70\"/><path d=\"M84 54 L110 100 L136 54\" stroke-width=\"5\"/><path d=\"M76 125 h68\" stroke-width=\"6\"/><path d=\"M78 132 q32 22 64 0\" stroke-width=\"4\"/></g><g fill=\"currentColor\"><circle cx=\"110\" cy=\"80\" r=\"6\"/><circle cx=\"110\" cy=\"132\" r=\"6\"/><circle cx=\"74\" cy=\"122\" r=\"6\"/></g><g font-size=\"16\" font-family=\"sans-serif\" fill=\"currentColor\"><text x=\"122\" y=\"84\">1</text><text x=\"122\" y=\"152\">2</text><text x=\"48\" y=\"118\">3</text></g></svg>"
+  },
+  {
+   "id": 1259,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "¿Qué indica la letra «A» marcada junto a un punto de enganche del arnés?",
+   "o": [
+    "Que es un punto de sujeción en posición de trabajo.",
+    "Que es el punto para la cuerda de trabajo.",
+    "Que es un punto de enganche anticaídas (UNE-EN 361)."
+   ],
+   "c": 2,
+   "o4": "Que admite cuerdas de clase A.",
+   "que": "Los puntos de enganche <mark>dorsal y pectoral</mark> del arnés son <mark>anticaídas</mark> y van <mark>marcados con una «A»</mark> según la <mark>UNE-EN 361</mark>; a ellos se conecta la cuerda de seguridad.",
+   "porque": "Solo esos puntos están ensayados para soportar el tirón de una caída y dejar el cuerpo en posición segura. Marcarlos con una letra evita que, con prisa, alguien enganche el anticaídas a un punto de posicionamiento que no está pensado para eso.",
+   "ojo": "No confundir con la «clase A» de las cuerdas semiestáticas (la de mayor resistencia).",
+   "rec": "«A» de Anticaídas.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 5",
+   "tq": "Letra «A» en un enganche del arnés",
+   "ta": "Punto anticaídas (UNE-EN 361).",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1260,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "¿Qué norma regula el punto de enganche ventral del arnés de trabajos verticales (arnés de asiento)?",
+   "o": [
+    "UNE-EN 361.",
+    "UNE-EN 358.",
+    "UNE-EN 813."
+   ],
+   "c": 2,
+   "o4": "UNE-EN 362.",
+   "que": "El enganche <mark>ventral</mark>, al que va la cuerda de trabajo, corresponde a la <mark>UNE-EN 813</mark> (arneses de asiento). La UNE-EN 361 es la de los arneses anticaídas (puntos «A») y la UNE-EN 358, la de sujeción en posición de trabajo.",
+   "porque": "El arnés de asiento está diseñado para estar sentado colgado mucho tiempo: reparte el peso entre cintura y muslos. Por eso su norma es distinta de la del arnés anticaídas, pensado para frenar una caída.",
+   "ojo": "La UNE-EN 362 es la de los conectores (mosquetones).",
+   "rec": "813: el 8 parece una persona sentada en su arnés.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 5",
+   "tq": "Norma del enganche ventral (arnés de asiento)",
+   "ta": "UNE-EN 813.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1261,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "Los puntos de enganche laterales del arnés, para sujeción en el lugar de trabajo, responden a la norma…",
+   "o": [
+    "UNE-EN 813.",
+    "UNE-EN 355.",
+    "UNE-EN 358."
+   ],
+   "c": 2,
+   "o4": "UNE-EN 361.",
+   "que": "Los <mark>puntos laterales</mark> del arnés sirven para <mark>sujetarse en el lugar de trabajo</mark> (posicionamiento) y responden a la <mark>UNE-EN 358</mark> (cinturones y amarres de sujeción y retención).",
+   "porque": "Sujeción y retención no son anticaídas: mantienen al trabajador en su sitio o le impiden llegar al borde, pero no están pensados para frenar una caída libre.",
+   "ojo": "La UNE-EN 355 es la de los absorbedores de energía.",
+   "rec": "358 = Sujeción a los lados.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 5",
+   "tq": "Norma de los enganches laterales (sujeción)",
+   "ta": "UNE-EN 358.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1262,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "Si el trabajador va a usar herramientas de llama o de corte, ¿qué cuerda indica la NTP que hay que proteger principalmente?",
+   "o": [
+    "La cuerda de trabajo.",
+    "La cuerda de seguridad.",
+    "La cuerda auxiliar de abastecimiento."
+   ],
+   "c": 1,
+   "o4": "Ninguna: basta con separarse del punto de corte.",
+   "que": "Con herramientas de llama o corte, o con productos corrosivos o abrasivos, hay que proteger las cuerdas, <mark>principalmente la de seguridad</mark>, separándola lo más posible.",
+   "porque": "La cuerda de seguridad es la última protección: si se daña, el trabajador no tiene respaldo en caso de que falle la de trabajo. Además, como normalmente no soporta carga, un corte o una quemadura en ella puede pasar desapercibido hasta el momento en que se necesita.",
+   "ojo": "La NTP pide proteger las dos, pero pone el acento en la de seguridad.",
+   "rec": "Lo primero que se protege es el respaldo.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 5",
+   "tq": "Herramientas de llama o corte: ¿qué cuerda proteger sobre todo?",
+   "ta": "La de seguridad.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1263,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "Cuando el trabajador cuelga un tramo de cable de acero o cadena para protegerse de la llama, ¿dónde se coloca el dispositivo tipo B del que se sujeta?",
+   "o": [
+    "En la cuerda de trabajo.",
+    "En la cuerda de seguridad.",
+    "En el anclaje de cabecera."
+   ],
+   "c": 0,
+   "o4": "En el punto dorsal del arnés.",
+   "que": "La medida se hace colocando un <mark>dispositivo de regulación de cuerda tipo B en la cuerda de trabajo</mark>; de él se sujeta el cable o la cadena, y el trabajador queda anclado al final de ese elemento.",
+   "porque": "El tramo metálico sustituye a la parte de cuerda que queda expuesta junto a la llama: así lo que está cerca del calor es acero, que no arde ni se funde, y la cuerda textil queda por encima, lejos de las chispas.",
+   "ojo": "Los dispositivos de regulación de cuerda se clasifican en la UNE-EN 12841.",
+   "rec": "Tipo B, en la cuerda de trabajo.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 5",
+   "tq": "Cable o cadena antillama: ¿dónde va el dispositivo tipo B?",
+   "ta": "En la cuerda de trabajo.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1264,
+   "t": "Trabajos en altura",
+   "d": "difícil",
+   "q": "Un trabajador vertical tiene que soldar una barandilla y no hay forma de separar ni proteger sus cuerdas de las chispas. ¿Qué medida prevé la NTP?",
+   "o": [
+    "Instalar una segunda cuerda de seguridad por si se quema la primera.",
+    "Cambiar a una cuerda de mayor diámetro, que aguanta más el calor.",
+    "Un cable de acero de 5 mm o una cadena en sus últimos 2 m."
+   ],
+   "c": 2,
+   "o4": "Mojar las cuerdas antes de empezar a soldar.",
+   "que": "Si no se pueden separar o proteger las cuerdas, el trabajador debe usar <mark>cables de acero (5 mm de diámetro) o cadenas metálicas</mark> en los <mark>últimos 2 metros por encima suyo</mark>.",
+   "porque": "Una chispa o una salpicadura de soldadura funde la poliamida en segundos, sea la cuerda que sea. Por eso no sirve multiplicar ni engordar cuerdas textiles: todas fallan igual. La única solución es que el tramo junto a la llama sea metálico.",
+   "ojo": "Las opciones «reforzadas» (más cuerdas, más gruesas) fallan porque el problema no es la resistencia a la carga sino la temperatura de fusión de la fibra.",
+   "rec": "Junto a la llama, metal: 5 mm de cable, 2 m.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 5",
+   "tq": "Soldar sin poder proteger las cuerdas",
+   "ta": "Cable de acero de 5 mm o cadena en los 2 últimos metros.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     5
+    ]
+   },
+   "apl": 1,
+   "int": 1
+  },
+  {
+   "id": 1265,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "¿Por qué pide la NTP que las cuerdas estén lastradas?",
+   "o": [
+    "Para que el viento no las enrede contra la fachada.",
+    "Para que estén tensas y los dispositivos funcionen bien.",
+    "Para que el nudo final de cuerda no se deshaga."
+   ],
+   "c": 1,
+   "o4": "Para que la cuerda no se estire al cargar el peso del trabajador.",
+   "que": "Las cuerdas deben estar <mark>lastradas</mark> (un peso en su parte final que las mantenga <mark>en tensión</mark>) para el correcto funcionamiento de los dispositivos de regulación, <mark>sobre todo el de la cuerda de seguridad</mark>. Además llevan un <mark>nudo de final de cuerda</mark> para que los dispositivos no se salgan.",
+   "porque": "El dispositivo de la cuerda de seguridad tiene que deslizar solo, siguiendo al trabajador. Si la cuerda cuelga floja, el aparato la arrastra en lugar de correr por ella, no acompaña bien los desplazamientos y, si hay caída, tarda más en bloquear.",
+   "ojo": "El nudo final evita que el aparato se salga por el extremo; el lastre, que la cuerda esté floja. Son dos medidas distintas.",
+   "rec": "Cuerda floja, anticaídas perezoso.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 5",
+   "tq": "¿Para qué se lastran las cuerdas?",
+   "ta": "Para tensarlas y que funcionen los dispositivos (sobre todo el de seguridad).",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1266,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "Según la NTP, ¿qué debe tener el mecanismo de ascenso y descenso de la cuerda de trabajo?",
+   "o": [
+    "Un absorbedor de energía incorporado.",
+    "Bloqueo automático si el usuario pierde el control.",
+    "Un sistema que siga solo los desplazamientos del trabajador."
+   ],
+   "c": 1,
+   "o4": "Desbloqueo manual a dos manos.",
+   "que": "La cuerda de trabajo debe llevar un <mark>mecanismo seguro de ascenso y descenso</mark> con <mark>bloqueo automático</mark> para impedir la caída si el usuario pierde el control. La de seguridad lleva un dispositivo que <mark>sigue los desplazamientos</mark> del trabajador.",
+   "porque": "Si el trabajador se golpea, se desmaya o suelta la mano, un descensor sin bloqueo automático le dejaría caer por la cuerda. El bloqueo automático detiene el descenso en cuanto se suelta el mando.",
+   "ojo": "Seguir los desplazamientos es la función del dispositivo de la cuerda de seguridad, no del de trabajo.",
+   "rec": "Trabajo: se para solo. Seguridad: te sigue solo.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 5",
+   "tq": "Dispositivo de la cuerda de trabajo: ¿qué debe tener?",
+   "ta": "Bloqueo automático si se pierde el control.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1267,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "Según la NTP, ¿qué peso máximo pueden tener las cargas que el trabajador vertical lleva en cestas o cubos sujetos a él o a su asiento?",
+   "o": [
+    "Menos de 15 kg.",
+    "Menos de 5 kg.",
+    "Menos de 10 kg."
+   ],
+   "c": 2,
+   "o4": "Menos de 25 kg.",
+   "que": "Las cargas pequeñas pueden ir en <mark>cestas portaherramientas, cubos o cajas</mark> sujetos al trabajador o al asiento con conectores, siempre que pesen <mark>menos de 10 kg</mark>.",
+   "porque": "Todo el peso que lleva el trabajador carga sobre su arnés, su cuerda de trabajo y su espalda, y aumenta la fuerza en caso de caída. Por encima de ese peso, la carga se sube aparte con otros medios.",
+   "ojo": "Si la carga es mayor, la suministran terceras personas con otros medios, por ejemplo una cuerda auxiliar asegurada.",
+   "rec": "Cesta encima: menos de 10.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 6",
+   "tq": "Peso máximo en cesta del trabajador vertical",
+   "ta": "Menos de 10 kg.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     6
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1268,
+   "t": "Trabajos en altura",
+   "d": "difícil",
+   "q": "Un trabajador vertical necesita en la fachada un martillo percutor de 14 kg. ¿Cómo debe hacerse según la NTP?",
+   "o": [
+    "Se lo suministran terceras personas con otros medios, como una cuerda auxiliar asegurada.",
+    "Lo lleva en una cesta sujeta a su asiento con dos conectores.",
+    "Lo cuelga de su punto de enganche ventral con un conector de mayor resistencia."
+   ],
+   "c": 0,
+   "o4": "Lo sube él mismo en dos viajes, desmontado.",
+   "que": "Solo las cargas de <mark>menos de 10 kg</mark> pueden ir sujetas al trabajador o a su asiento. Si no puede transportarla él, se la <mark>suministran otros medios y terceras personas</mark>; si se usa una cuerda para objetos pesados, su <mark>sujeción también debe estar asegurada</mark> e independiente de las cuerdas de trabajo y seguridad.",
+   "porque": "Paso a paso: 14 kg supera el límite de 10 kg; por mucho que se refuerce la sujeción (más conectores, conector más fuerte), el peso sigue cargando sobre el trabajador y su cuerda. La solución es sacar el peso del sistema del trabajador.",
+   "ojo": "Duplicar conectores o usar uno más resistente no cambia nada: el problema es el peso que soporta la persona, no la resistencia del mosquetón.",
+   "rec": "Más de 10 kg: que lo suba otro.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 6",
+   "tq": "Martillo de 14 kg en trabajos verticales",
+   "ta": "Lo suministran terceros con otros medios (cuerda auxiliar asegurada).",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     6
+    ]
+   },
+   "apl": 1,
+   "int": 1
+  },
+  {
+   "id": 1269,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "Si el trabajador vertical transporta recipientes con líquidos, ¿hasta dónde recomienda la NTP llenarlos?",
+   "o": [
+    "Hasta la mitad de su capacidad.",
+    "No más de un tercio de su capacidad.",
+    "Hasta tres cuartos de su capacidad."
+   ],
+   "c": 1,
+   "o4": "Hasta el borde, bien cerrados.",
+   "que": "Los recipientes con líquidos deben ir <mark>perfectamente cerrados</mark>, ser adecuados para cada producto y <mark>no llenarse hasta el límite</mark>: la recomendación es <mark>no más de un tercio</mark>.",
+   "porque": "Colgado, el trabajador se balancea y gira: un recipiente lleno pesa más y salpica con facilidad, y si el líquido es corrosivo puede dañar las cuerdas o al propio trabajador.",
+   "ojo": "Además de llenar poco, hay que proteger las cuerdas frente a posibles contactos con sustancias corrosivas o abrasivas.",
+   "rec": "Líquidos colgado: un tercio.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 6",
+   "tq": "Llenado de recipientes con líquidos en vertical",
+   "ta": "No más de 1/3.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     6
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1270,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "Las resinas para anclajes químicos desprenden gases tóxicos. ¿A partir de qué temperatura de trabajo advierte la NTP especialmente de este riesgo?",
+   "o": [
+    "Por encima de 35 °C.",
+    "Por encima de 40 °C.",
+    "Por encima de 25 °C."
+   ],
+   "c": 2,
+   "o4": "Por encima de 15 °C.",
+   "que": "Resinas y adhesivos generan <mark>reacciones exotérmicas</mark> con <mark>emanaciones tóxicas</mark> a corta distancia, <mark>especialmente por encima de 25 °C</mark> o en superficies recalentadas por el sol. Hay que proteger las vías respiratorias (mascarillas con filtro adecuado o equipo autónomo).",
+   "porque": "Con más calor la reacción química va más rápida y se evaporan más compuestos, así que la concentración de vapores junto a la cara del trabajador sube.",
+   "ojo": "Una fachada al sol en verano puede superar con creces esa temperatura aunque el aire esté más fresco.",
+   "rec": "25 °C: resina que humea.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 8",
+   "tq": "Resinas de anclaje químico: temperatura de riesgo",
+   "ta": "Más de 25 °C.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     8
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1271,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "Según la NTP, ¿qué altura mínima debe tener una barandilla y qué rodapié?",
+   "o": [
+    "100 cm, con protección intermedia y rodapié de 15 cm.",
+    "90 cm, con protección intermedia y rodapié de 10 cm.",
+    "90 cm, con protección intermedia y rodapié de 15 cm."
+   ],
+   "c": 2,
+   "o4": "110 cm, sin necesidad de rodapié.",
+   "que": "Las barandillas deben tener una altura de <mark>90 cm como mínimo</mark>, una <mark>protección intermedia</mark> y un <mark>rodapié de 15 cm</mark> como mínimo. Deben ser rígidas y cumplir la <mark>UNE-EN 13374</mark>.",
+   "porque": "El pasamanos frena a la persona a la altura de la cadera, la protección intermedia evita que pase por debajo y el rodapié impide que caigan objetos o que el pie resbale por el borde.",
+   "ojo": "La NTP recuerda que muchas caídas en trabajos verticales se producen en la zona de acceso (cubierta), donde estas barandillas son la protección clave.",
+   "rec": "90 arriba, 15 abajo.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 8",
+   "tq": "Barandilla: altura y rodapié",
+   "ta": "90 cm mínimo · rodapié 15 cm.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     8
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1272,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "Según la NTP, ¿qué distancia máxima debe haber entre los soportes de una barandilla, salvo sistema homologado para más?",
+   "o": [
+    "1,5 m.",
+    "2,5 m.",
+    "3,5 m."
+   ],
+   "c": 1,
+   "o4": "5 m.",
+   "que": "La distancia entre soportes será como máximo de <mark>2,5 m</mark>, salvo que el sistema esté homologado para distancias mayores.",
+   "porque": "Cuanto más separados están los postes, más se flexa el pasamanos al empujarlo o al caer alguien sobre él. Limitar la distancia mantiene la rigidez del conjunto.",
+   "ojo": "La NTP insiste en vigilar la rigidez del conjunto, no solo cada elemento.",
+   "rec": "Postes cada 2,5 como mucho.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 9",
+   "tq": "Barandilla: separación máxima de soportes",
+   "ta": "2,5 m.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     9
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1273,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "Según la NTP, ¿qué anchura mínima debe tener una pasarela y desde qué altura necesita barandillas?",
+   "o": [
+    "60 cm; barandillas si supera los 2 m de altura.",
+    "80 cm; barandillas si supera los 2 m de altura.",
+    "60 cm; barandillas si supera los 3 m de altura."
+   ],
+   "c": 0,
+   "o4": "40 cm; barandillas a cualquier altura.",
+   "que": "Las pasarelas tendrán una <mark>anchura mínima de 60 cm</mark>, superficie antideslizante y, si <mark>superan los 2 m de altura</mark>, <mark>barandillas</mark> con protección intermedia y rodapié.",
+   "porque": "60 cm permite caminar de frente con seguridad. A partir de 2 m de altura una caída ya puede ser grave, por eso se exige protección de borde.",
+   "ojo": "Si se usan en lugares inclinados, además deben ir sujetas a la estructura y con sistema antideslizamiento.",
+   "rec": "Pasarela: 60 de ancho, barandilla a partir de 2 m.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 9",
+   "tq": "Pasarela: anchura y altura con barandilla",
+   "ta": "60 cm · barandilla > 2 m.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     9
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1274,
+   "t": "Trabajos en altura",
+   "d": "difícil",
+   "q": "Un equipo va a montar la cabecera de sus cuerdas en una cubierta plana sin peto para trabajar en la fachada. ¿Qué medida plantea la NTP para la propia cubierta?",
+   "o": [
+    "Ninguna más: irán anclados a su cuerda de seguridad.",
+    "Barandilla en el borde o, si no es posible, una línea de vida.",
+    "Redes de fachada bajo la zona de trabajo."
+   ],
+   "c": 1,
+   "o4": "Señalizar el borde con cinta de balizamiento.",
+   "que": "La NTP advierte que un gran número de caídas en trabajos verticales se produce en la <mark>zona de acceso</mark> (cubierta, plataforma, tejado) por no instalar protecciones. Hay que montar <mark>protección colectiva</mark> (barandillas, pasarelas, redes) y, si no se puede, <mark>líneas de vida</mark> con EPI anticaídas.",
+   "porque": "Paso a paso: mientras se monta la cabecera las cuerdas aún no están instaladas, así que la cuerda de seguridad no protege a nadie; y las redes de fachada protegen a terceros de la caída de objetos, no al trabajador del borde. Lo que evita la caída en ese momento es la protección del borde o una línea de vida.",
+   "ojo": "La trampa es pensar que la doble cuerda lo cubre todo: el riesgo está antes de colgarse, al trabajar junto al borde.",
+   "rec": "Antes de colgarse, el borde también mata.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 8",
+   "tq": "Cubierta sin peto al montar la cabecera",
+   "ta": "Barandilla o, si no se puede, línea de vida.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     8
+    ]
+   },
+   "apl": 1,
+   "int": 1
+  },
+  {
+   "id": 1275,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "Según la NTP, ¿qué consigue una red instalada horizontalmente bajo un hueco del suelo?",
+   "o": [
+    "Detiene o limita la caída, pero no evita el riesgo de caer.",
+    "Elimina el riesgo de caída a distinto nivel.",
+    "Solo sirve para objetos; para personas hace falta barandilla."
+   ],
+   "c": 0,
+   "o4": "Evita la caída siempre que tenga malla de menos de 10 cm.",
+   "que": "Las redes <mark>detienen, impiden o limitan la caída</mark> de personas y objetos, <mark>pero no evitan el riesgo de caída</mark> a distinto nivel. Se pueden instalar en vertical o en horizontal (por ejemplo, bajo un hueco del suelo).",
+   "porque": "La red actúa después de que la persona ya ha caído: reduce la altura y el golpe, pero la caída ocurre. Una barandilla, en cambio, impide que se produzca.",
+   "ojo": "Por eso, en el orden de preferencia, las protecciones que evitan la caída van antes que las que solo la frenan.",
+   "rec": "Red = te recoge; barandilla = no te deja caer.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 9",
+   "tq": "Red horizontal bajo un hueco: ¿evita la caída?",
+   "ta": "No: la limita o detiene, no evita el riesgo.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1276,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "Una línea de vida horizontal que van a usar tres operarios a la vez debe cumplir…",
+   "o": [
+    "La UNE-EN 795 y, además, la CEN/TS 16415.",
+    "Solo la UNE-EN 795.",
+    "La UNE-EN 353-2."
+   ],
+   "c": 0,
+   "o4": "La UNE-EN 360.",
+   "que": "Las líneas de vida <mark>horizontales</mark> se instalan conforme a la <mark>UNE-EN 795</mark> para <mark>un usuario</mark> y, además, a la especificación técnica <mark>(P)NE-CEN/TS 16415</mark> cuando las van a usar <mark>más de un usuario</mark>.",
+   "porque": "Si varias personas caen a la vez sobre la misma línea, las fuerzas se suman en anclajes y cable. La CEN/TS 16415 añade los requisitos para que el dispositivo aguante varias detenciones simultáneas.",
+   "ojo": "La UNE-EN 353-2 es de líneas verticales flexibles; la UNE-EN 360, de anticaídas retráctiles.",
+   "rec": "Varios a la vez: 795 + 16415.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 9",
+   "tq": "Línea de vida horizontal para varios usuarios",
+   "ta": "UNE-EN 795 + CEN/TS 16415.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1277,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "Una línea de vida vertical de cuerda (línea de anclaje flexible) se instala según la norma…",
+   "o": [
+    "UNE-EN 353-1.",
+    "UNE-EN 353-2.",
+    "UNE-EN 795."
+   ],
+   "c": 1,
+   "o4": "UNE-EN 363.",
+   "que": "Las líneas de vida <mark>verticales</mark> se instalan según la <mark>UNE-EN 353-1</mark> (anticaídas sobre <mark>línea rígida</mark>) y la <mark>UNE-EN 353-2</mark> (sobre <mark>línea flexible</mark>, como una cuerda). Deben usarse con el <mark>dispositivo anticaídas con el que se certificaron</mark>.",
+   "porque": "El anticaídas deslizante se ensaya junto a su línea concreta: su forma de agarrar depende del diámetro y del material. Con otra línea podría no bloquear.",
+   "ojo": "La UNE-EN 795 es la de dispositivos de anclaje (y líneas horizontales); la UNE-EN 363, la de sistemas de protección individual contra caídas.",
+   "rec": "353: -1 rígida, -2 flexible (el 2 se dobla como la cuerda).",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 9",
+   "tq": "Línea de vida vertical flexible (cuerda): norma",
+   "ta": "UNE-EN 353-2 (la -1 es rígida).",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1278,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "¿Cuál de estas NO es una protección frente a terceros en trabajos verticales según la NTP?",
+   "o": [
+    "Marquesina de paso o estructura de andamio.",
+    "Bastidores recoge escombros.",
+    "Línea de vida horizontal."
+   ],
+   "c": 2,
+   "o4": "Redes de fachada.",
+   "que": "Las protecciones frente a terceros habituales son: <mark>redes de fachada</mark>, <mark>marquesina de paso</mark> o estructura de andamio, <mark>señalización y balizamiento</mark>, <mark>vallado</mark> y <mark>bastidores recoge escombros</mark>.",
+   "porque": "Todas ellas protegen a viandantes y bienes de los objetos que puedan caer o de entrar en la zona de trabajo. La línea de vida protege al propio trabajador frente a su caída, no a terceros.",
+   "ojo": "La línea de vida es una alternativa cuando no se puede instalar protección colectiva para los trabajadores.",
+   "rec": "Terceros: redes, marquesina, señal, valla y bastidor.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 9",
+   "tq": "Protección frente a terceros que NO lo es",
+   "ta": "La línea de vida (protege al trabajador).",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     9
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1279,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "Según la UNE-EN 365, citada por la NTP, ¿quién debe hacer las revisiones periódicas de los equipos del sistema de acceso por cuerdas?",
+   "o": [
+    "Personal competente o autorizado por el fabricante.",
+    "El propio usuario antes de cada uso.",
+    "Un organismo de control autorizado (OCA)."
+   ],
+   "c": 0,
+   "o4": "El recurso preventivo de la obra.",
+   "que": "La <mark>UNE-EN 365</mark> recoge la necesidad de <mark>revisiones periódicas</mark> de estos equipos, que debe hacer <mark>personal competente</mark> o <mark>facultado, habilitado o autorizado por el fabricante</mark>. Algunos fabricantes facilitan fichas de revisión por equipo.",
+   "porque": "Detectar un daño interno en un descensor o un anticaídas requiere conocer cómo funciona y qué tolerancias tiene; por eso no basta la comprobación visual del usuario.",
+   "ojo": "La revisión del usuario antes de cada uso también existe, pero no sustituye a la periódica.",
+   "rec": "365 días: revisión periódica por un competente.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 9",
+   "tq": "Revisiones periódicas (UNE-EN 365): ¿quién?",
+   "ta": "Personal competente o autorizado por el fabricante.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1280,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "¿Qué norma regula las cuerdas trenzadas con funda semiestáticas usadas en trabajos verticales?",
+   "o": [
+    "UNE-EN 892.",
+    "UNE-EN 12841.",
+    "UNE-EN 1891."
+   ],
+   "c": 2,
+   "o4": "UNE-EN 354.",
+   "que": "Las <mark>cuerdas trenzadas con funda, semiestáticas</mark> se rigen por la <mark>UNE-EN 1891</mark>. Son las de trabajo y seguridad en trabajos verticales.",
+   "porque": "Una cuerda semiestática estira poco: así el trabajador no rebota ni baja al cargarla y los aparatos de progresión trabajan bien. La dinámica (de escalada), que estira mucho para absorber caídas, tiene otra norma (UNE-EN 892).",
+   "ojo": "La UNE-EN 12841 es de dispositivos de regulación de cuerda; la UNE-EN 354, de equipos de amarre.",
+   "rec": "1891: cuerda semiestática.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 10",
+   "tq": "Norma de las cuerdas semiestáticas",
+   "ta": "UNE-EN 1891.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     10
+    ]
+   }
+  },
+  {
+   "id": 1281,
+   "t": "Trabajos en altura",
+   "d": "normal",
+   "q": "¿Qué regula la UNE-EN 12841?",
+   "o": [
+    "Los dispositivos de regulación de cuerda.",
+    "Los dispositivos de anclaje de las cabeceras.",
+    "Los conectores (mosquetones)."
+   ],
+   "c": 0,
+   "o4": "Los arneses de asiento.",
+   "que": "La <mark>UNE-EN 12841</mark> trata los <mark>sistemas de acceso mediante cuerda: dispositivos de regulación de cuerda</mark> (los aparatos de ascenso, descenso y seguridad que van sobre las cuerdas).",
+   "porque": "Estos aparatos son distintos de un anticaídas de línea de vida: trabajan sobre cuerdas semiestáticas y se clasifican según su función (tipo A para la cuerda de seguridad, B ascenso y C descenso en la de trabajo).",
+   "ojo": "Anclajes: UNE-EN 795. Conectores: UNE-EN 362. Arneses de asiento: UNE-EN 813.",
+   "rec": "12841: los aparatos que van por la cuerda.",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 10",
+   "tq": "UNE-EN 12841",
+   "ta": "Dispositivos de regulación de cuerda.",
+   "src": {
+    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "p": [
+     10
+    ]
+   }
+  }
+ ],
+ "glosario": [
+  {
+   "t": "Trabajos verticales",
+   "a": [
+    "trabajo vertical",
+    "técnicas de acceso y posicionamiento mediante cuerdas"
+   ],
+   "d": "Trabajos temporales en altura en los que el trabajador está suspendido de una cuerda de trabajo, con otra de seguridad, ambas con anclaje independiente.",
+   "tema": "Trabajos en altura",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 2",
+   "solo": 1
+  },
+  {
+   "t": "Lastrar la cuerda",
+   "a": [
+    "cuerda lastrada",
+    "lastrada",
+    "lastre"
+   ],
+   "d": "Poner un peso en el extremo inferior de la cuerda para que esté tensa y los dispositivos, sobre todo el de seguridad, funcionen bien.",
+   "tema": "Trabajos en altura",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 5",
+   "solo": 1
+  },
+  {
+   "t": "Nudo de final de cuerda",
+   "a": [
+    "nudo final"
+   ],
+   "d": "Nudo en el extremo de cada cuerda para que los dispositivos de regulación no se salgan de ella.",
+   "tema": "Trabajos en altura",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 5",
+   "solo": 1
+  },
+  {
+   "t": "Dispositivo de regulación de cuerda",
+   "a": [
+    "dispositivos de regulación",
+    "tipo B"
+   ],
+   "d": "Aparato que va sobre la cuerda para ascender, descender o asegurar (UNE-EN 12841): tipo A en la de seguridad, B y C en la de trabajo.",
+   "tema": "Trabajos en altura",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 5",
+   "solo": 1
+  },
+  {
+   "t": "Línea de vida",
+   "a": [
+    "líneas de vida"
+   ],
+   "d": "Línea de anclaje (cable, cuerda o raíl) a la que se conecta el anticaídas: horizontal (UNE-EN 795) o vertical (UNE-EN 353-1 rígida, 353-2 flexible).",
+   "tema": "Trabajos en altura",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 9",
+   "solo": 1
+  },
+  {
+   "t": "Rodapié",
+   "a": [
+    "rodapiés"
+   ],
+   "d": "Tabla o perfil en la base de una barandilla que impide la caída de objetos y que el pie se salga por el borde (mínimo 15 cm).",
+   "tema": "Trabajos en altura",
+   "f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 8",
+   "solo": 1
+  }
+ ]
+}
