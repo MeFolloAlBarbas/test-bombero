@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba de vibración · Monkey</title>
+<meta name="robots" content="noindex">
+<style>
+body{margin:0;background:#1b1b1b;color:#e9e9e9;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:26px 18px 50px}
+h1{font-size:22px;margin:0 0 4px}p{color:#bbb;margin:6px 0 14px}small{color:#8a8a8a}
+.st{font-size:13px;padding:8px 12px;border-radius:10px;background:#262626;margin:0 0 18px}
+.st.ok{color:#9fd8a8}.st.no{color:#e8b07a}
+.opt{display:flex;align-items:center;gap:12px;border:1px solid #333;border-radius:14px;padding:12px 14px;margin:0 0 10px;background:#222}
+.opt b{display:block}.opt span{font-size:13px;color:#9a9a9a}
+.opt div{flex:1}
+button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:#8fc9ca;color:#111;font-weight:600;min-width:92px}
+button.sec{background:#333;color:#ddd}
+h2{font-size:16px;margin:26px 0 8px;color:#8fc9ca}
+.sim{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.sim button{min-width:0}
+.cnt{text-align:center;font-size:13px;color:#aaa}
+label.hap{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<main>
+<h1>Prueba de vibración</h1>
+<p>Prueba cada tipo en tu móvil y dime el número del que más te guste. Nada de esto está todavía en Monkey.</p>
+<div id="st" class="st"></div>
+
+<div id="list"></div>
+
+<h2>Simulación de estudio</h2>
+<p><small>Elige un tipo y responde «tarjetas» seguidas con los botones, como harías en Monkey. Así notas cómo se siente después de muchas respuestas. Cada 25 suena el aviso de hito.</small></p>
+<div class="sim"><button class="sec" data-g="again">Otra vez</button><button class="sec" data-g="hard">Difícil</button><button class="sec" data-g="good">Bien</button></div>
+<div class="cnt" id="cnt">Tipo elegido: <b id="cur">1</b> · respondidas: <b id="n">0</b></div>
+
+<label class="hap" id="hapL"><input type="checkbox" switch id="hapI"></label>
+</main>
+<script>
+const T=[
+  {n:'Toque mínimo',d:'10 ms. Casi imperceptible, solo confirma que has respondido.',p:[10]},
+  {n:'Toque suave',d:'20 ms. Un golpecito corto.',p:[20]},
+  {n:'Toque medio',d:'35 ms. Se nota claramente.',p:[35]},
+  {n:'Doble toque',d:'Dos golpecitos muy cortos.',p:[12,70,12]},
+  {n:'Latido',d:'Corto y luego un poco más largo.',p:[15,90,35]},
+  {n:'Según el botón',d:'Otra vez: doble suave · Difícil: medio · Bien: mínimo.',p:null,by:{again:[12,70,12],hard:[25],good:[10]}},
+];
+const HITO=[30,80,30,80,70];
+const canVib='vibrate' in navigator,ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+const st=document.getElementById('st');
+if(canVib){st.className='st ok';st.textContent='Este móvil admite vibración desde la web.'}
+else if(ios){st.className='st no';st.textContent='En iPhone, Safari no deja hacer patrones de vibración: solo un toque fijo del sistema (iOS 18 o posterior). Los tipos se notarán como un toque, el doble como dos.'}
+else{st.className='st no';st.textContent='Este navegador no admite vibración. Ábrelo en el móvil (Chrome en Android).'}
+// iPhone: el interruptor nativo produce un toque háptico al cambiar (iOS 18+). Un toque por cada pulso del patrón.
+const hapL=document.getElementById('hapL');
+function iosTap(){hapL.click()}
+function play(p){if(!p)return;if(canVib){navigator.vibrate(p);return}if(ios){let t=0;p.forEach((ms,i)=>{if(i%2===0){setTimeout(iosTap,t)}t+=ms});}}
+let cur=0,n=0;
+const list=document.getElementById('list');
+list.innerHTML=T.map((x,i)=>`<div class="opt"><div><b>${i+1}. ${x.n}</b><span>${x.d}</span></div><button data-i="${i}">Probar</button></div>`).join('')+
+  `<div class="opt"><div><b>Aviso de hito</b><span>Para las 25, 50, 100… respondidas seguidas. Se puede combinar con cualquiera.</span></div><button class="sec" id="hito">Probar</button></div>`;
+list.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;document.getElementById('cur').textContent=cur+1;const x=T[cur];play(x.p||x.by.good)});
+document.getElementById('hito').onclick=()=>play(HITO);
+document.querySelectorAll('.sim button').forEach(b=>b.onclick=()=>{n++;document.getElementById('n').textContent=n;const x=T[cur];if(n%25===0){play(HITO);return}play(x.p||x.by[b.dataset.g])});
+</script>
+</body>
+</html>
