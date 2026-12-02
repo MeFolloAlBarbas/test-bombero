@@ -1,14 +1,14 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796247221';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796247221';
-import * as drive from './drive.js?v=1796247221';
-import {createSync} from './sync.js?v=1796247221';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796247221';
-import {parseSearch,searchCards} from './search.js?v=1796247221';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796247221';
-import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796247221';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796247221';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796247221';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796247221';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796247239';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796247239';
+import * as drive from './drive.js?v=1796247239';
+import {createSync} from './sync.js?v=1796247239';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796247239';
+import {parseSearch,searchCards} from './search.js?v=1796247239';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796247239';
+import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796247239';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796247239';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796247239';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796247239';
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -48,7 +48,7 @@ async function maybeUpdateAdaptiveCapacity(){if(!Number.isFinite(cache.settings.
   if(next!==cache.settings.capacityAdaptive){cache.settings.capacityAdaptive=next;await putOne(db,'settings',{key:'config',value:cache.settings});}
   await putOne(db,'settings',{key:'capacityAdaptiveUpdatedAt',value:Date.now()});
 }
-function libraryHTML(){treeSnapshot=buildTree(cache.decks.filter(d=>!d.deletedAt&&!isEmptyDefault(d)));const rows=treeRows(treeSnapshot);return `${driveNoticeHTML()}<div class="mk-library-head"><div class="mk-lib-title"><h2>Biblioteca</h2>${dayBadgeHTML()}</div><div class="mk-library-actions"><div class="mk-add-wrap"><button class="mk-secondary mk-add" data-action="add-menu" aria-label="Crear" title="Crear" aria-expanded="false">+</button><div class="mk-pop" hidden><button data-action="create-deck">Crear mazo</button><button data-action="create-card">Crear tarjeta</button></div></div><button class="mk-primary" data-action="import">Importar Mazo</button></div></div><div class="mk-drop" data-dropzone><span>Arrastra aquí un archivo de Anki</span><small>.apkg · .colpkg</small></div>${rows?`<div class="mk-deck-list">${rows}</div>`:`<div class="mk-empty"><h3>No hay mazos todavía</h3><p>Importa una colección de Anki para empezar.</p><button class="mk-primary" data-action="import">Importar Mazo</button></div>`}`;}
+function libraryHTML(){treeSnapshot=buildTree(cache.decks.filter(d=>!d.deletedAt&&!isEmptyDefault(d)));const rows=treeRows(treeSnapshot);return `${driveNoticeHTML()}<div class="mk-library-head"><div class="mk-lib-title"><h2>Biblioteca</h2></div><div class="mk-library-actions"><div class="mk-add-wrap"><button class="mk-secondary mk-add" data-action="add-menu" aria-label="Crear" title="Crear" aria-expanded="false">+</button><div class="mk-pop" hidden><button data-action="create-deck">Crear mazo</button><button data-action="create-card">Crear tarjeta</button></div></div><button class="mk-primary" data-action="import">Importar Mazo</button></div></div><div class="mk-drop" data-dropzone><span>Arrastra aquí un archivo de Anki</span><small>.apkg · .colpkg</small></div>${rows?`<div class="mk-deck-list">${rows}</div>`:`<div class="mk-empty"><h3>No hay mazos todavía</h3><p>Importa una colección de Anki para empezar.</p><button class="mk-primary" data-action="import">Importar Mazo</button></div>`}`;}
 function flattenDeckTree(nodes){return nodes.flatMap(d=>[d.id,...flattenDeckTree(d.children||[])]);}
 function buildTree(decks){const byId=new Map(decks.map(d=>[d.id,{...d,children:[]} ]));const roots=[];for(const d of byId.values()){const p=byId.get(d.parentId);if(p)p.children.push(d);else roots.push(d);}const sort=(a,prefix='')=>{a.sort((x,y)=>(x.order??0)-(y.order??0)||x.name.localeCompare(y.name,'es'));for(const d of a){d.fullName=prefix?`${prefix}::${d.name}`:d.name;sort(d.children,d.fullName);}};sort(roots);return roots;}
 function currentDeckCards(){const ids=new Set([deckId,...collectDesc(deckId)]);return cache.cards.filter(c=>ids.has(c.deckId)&&!c.suspended&&!c.orphan&&!c.conflict&&!c.deletedAt);}
@@ -203,7 +203,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796247221',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796247239',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
