@@ -3075,6 +3075,297 @@
    "apl": 1,
    "ded": 1,
    "revisar": "deducción"
+  },
+  {
+   "id": 1363,
+   "t": "ACS",
+   "d": "normal",
+   "q": "En un edificio antiguo sin posibilidad de evacuar por cubierta, ¿hasta qué potencia puede una caldera tipo C evacuar los humos por fachada?",
+   "o": [
+    "Hasta 24,4 kW.",
+    "Hasta 70 kW.",
+    "Hasta 35 kW."
+   ],
+   "c": 1,
+   "o4": "Hasta 100 kW.",
+   "que": "La regla general del RITE es evacuar los productos de la combustión <mark>por cubierta</mark>. Excepción en instalaciones antiguas sin esa posibilidad: pueden evacuar por fachada los aparatos de GLP y GN, las <mark>calderas tipo C hasta 70 kW</mark> y los calentadores hasta 24,4 kW.",
+   "porque": "Los humos son perjudiciales para la salud: sacarlos por encima de la cubierta los aleja de ventanas y terrazas. Por fachada solo se tolera cuando no hay alternativa y con aparatos limitados en potencia, para que el volumen de gases que sale junto a las ventanas sea pequeño.",
+   "ojo": "No confundir: 70 kW es para calderas tipo C; los calentadores tienen un límite mucho menor (24,4 kW). 70 kW es también la potencia a partir de la cual la generación centralizada va por chimenea exclusiva desde el cuarto de calderas.",
+   "rec": "Caldera C por fachada: hasta 70.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 6",
+   "tq": "Caldera tipo C por fachada: potencia máxima",
+   "ta": "70 kW.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     6
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1364,
+   "t": "ACS",
+   "d": "normal",
+   "q": "En una instalación de ACS centralizada, ¿qué temperatura deben alcanzar los depósitos o acumuladores finales según los criterios de control?",
+   "o": [
+    "45 °C.",
+    "50 °C.",
+    "60 °C."
+   ],
+   "c": 2,
+   "o4": "80 °C.",
+   "que": "Los criterios de actuación se basan en controlar la temperatura del agua para que alcance <mark>60 °C en los depósitos o acumuladores finales</mark>.",
+   "porque": "A 60 °C la legionela no sobrevive mucho tiempo, y el agua almacenada no se convierte en un criadero. Más baja, a 45-50 °C, es justo la temperatura a la que la bacteria se multiplica mejor.",
+   "ojo": "No confundir con los 70 °C: esa es la temperatura de trabajo que deben poder soportar los depósitos (y las conducciones, en los tratamientos periódicos). 60 °C es la temperatura normal del agua acumulada.",
+   "rec": "Acumulada a 60, choque a 70.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 8",
+   "tq": "Temperatura del agua en los acumuladores finales",
+   "ta": "60 °C.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     8
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1365,
+   "t": "ACS",
+   "d": "normal",
+   "q": "¿A qué temperaturas deben poder trabajar todos los elementos de las conducciones de ACS?",
+   "o": [
+    "Más de 40 °C normal y 60 °C periódicos.",
+    "Más de 60 °C normal y 90 °C periódicos.",
+    "Más de 50 °C normal y 70 °C periódicos."
+   ],
+   "c": 2,
+   "o4": "Más de 45 °C normal y 80 °C periódicos.",
+   "que": "Todos los elementos de las conducciones de ACS deben poder trabajar a temperaturas normales <mark>superiores a 50 °C</mark> y a temperaturas periódicas de <mark>70 °C</mark>, que se usan para el <mark>tratamiento contra la legionelosis</mark>.",
+   "porque": "El ACS circula normalmente a más de 50 °C, pero de vez en cuando se sube toda la instalación a 70 °C para matar la legionela que haya podido crecer en tuberías y depósitos (choque térmico). Si una tubería no aguanta esos 70 °C, se deforma o pierde en las uniones justo durante la desinfección.",
+   "ojo": "Por eso se prohíbe el acero galvanizado por encima de 60 °C: no aguantaría los choques térmicos.",
+   "rec": "50 de diario, 70 de limpieza.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 11",
+   "tq": "Temperaturas de trabajo de las conducciones de ACS",
+   "ta": "Más de 50 °C normal; 70 °C periódicos.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     11
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1366,
+   "t": "ACS",
+   "d": "normal",
+   "q": "Según el CTE, ¿cómo debe ser la bomba de recirculación del ACS en un edificio de viviendas (no unifamiliar)?",
+   "o": [
+    "Doble, montada en serie.",
+    "Doble, de montaje paralelo («gemelas»).",
+    "Una sola, con by-pass manual."
+   ],
+   "c": 1,
+   "o4": "Una sola, de rotor seco.",
+   "que": "Salvo en viviendas unifamiliares o instalaciones pequeñas, se dispone una <mark>bomba de recirculación doble, de montaje paralelo o «gemelas»</mark>, que funciona como las del grupo de presión de agua fría. En las instalaciones individuales puede ir incorporada al equipo de producción.",
+   "porque": "Con dos bombas en paralelo, si una se avería o se para para mantenimiento, la otra sigue moviendo el agua y el retorno no se detiene (el agua no se enfría ni se estanca). Además, se pueden alternar para repartir el desgaste.",
+   "ojo": "En serie se suman presiones, pero si una falla se corta todo el circuito: no da la redundancia que se busca.",
+   "rec": "Gemelas: una descansa, la otra trabaja.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 3",
+   "tq": "Bomba de recirculación en un edificio",
+   "ta": "Doble en paralelo («gemelas»).",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     3
+    ]
+   },
+   "apl": 0
+  },
+  {
+   "id": 1367,
+   "t": "ACS",
+   "d": "normal",
+   "q": "Según el manual, ¿qué requieren para su utilización los sistemas de apoyo solar, geotérmico o aerotérmico del ACS?",
+   "o": [
+    "Depósitos de inercia.",
+    "Bombas de rotor seco.",
+    "Válvulas de tres vías partidoras."
+   ],
+   "c": 0,
+   "o4": "Calderas de condensación.",
+   "que": "Los sistemas de apoyo térmico <mark>solar, geotérmico y aerotérmico</mark> complementan la producción ordinaria de ACS (son una exigencia del CTE para cubrir una parte del consumo anual) y requieren para su utilización de <mark>depósitos de inercia</mark>.",
+   "porque": "La energía renovable no llega cuando se necesita: el sol calienta a mediodía y la ducha es por la mañana o por la noche. El depósito de inercia guarda ese calor para usarlo cuando haya demanda.",
+   "ojo": "El CTE (HE-4) obliga a cubrir con renovables una parte de la demanda de ACS: por eso estos sistemas se encuentran cada vez más en los edificios.",
+   "rec": "Renovable que va y viene: depósito que la guarda.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 3",
+   "tq": "Qué necesita el apoyo solar/geotérmico/aerotérmico",
+   "ta": "Depósitos de inercia.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     3
+    ]
+   }
+  },
+  {
+   "id": 1368,
+   "t": "ACS",
+   "d": "normal",
+   "q": "En una caldera mixta, al pedir ACS, ¿qué elemento desvía el agua del primario hacia el intercambiador de placas?",
+   "o": [
+    "Una válvula de tres vías motorizada.",
+    "El flujostato, que corta la calefacción.",
+    "La bomba circuladora, que invierte el sentido."
+   ],
+   "c": 0,
+   "o4": "El vaso de expansión, al subir la presión.",
+   "que": "Un <mark>sensor de flujo (flujostato)</mark> detecta el consumo y avisa al módulo de control, que acciona una <mark>válvula de tres vías motorizada</mark>: esta desvía el circuito del serpentín hacia el <mark>intercambiador de placas</mark>, donde el agua fría se calienta sin mezclarse con la de la caldera.",
+   "porque": "El flujostato solo detecta y avisa; quien cambia físicamente el camino del agua es la válvula de tres vías, que tiene una entrada y dos salidas (calefacción o intercambiador).",
+   "ojo": "En el intercambiador el calor pasa a través de las placas: el agua de consumo nunca se mezcla con la del circuito de la caldera.",
+   "rec": "El flujostato avisa; la tres vías decide el camino.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 5",
+   "tq": "Qué desvía el primario hacia el ACS en la caldera mixta",
+   "ta": "La válvula de tres vías motorizada.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1369,
+   "t": "ACS",
+   "d": "normal",
+   "q": "¿En qué se diferencian entre sí las calderas mixtas de gas atmosféricas, estancas, de tiro forzado y de condensación, según el manual?",
+   "o": [
+    "En que solo algunas pueden producir ACS instantánea.",
+    "Solo en cómo tratan el aire aspirado y de combustión.",
+    "En el número de circuitos de agua que tienen."
+   ],
+   "c": 1,
+   "o4": "En el tipo de gas que pueden quemar.",
+   "que": "Las calderas a gas pueden ser <mark>atmosféricas, estancas, de tiro forzado o de condensación</mark>, y su diferencia es <mark>únicamente el tratamiento que se le hace al aire aspirado y al de combustión</mark>. Todas funcionan de forma muy similar, calentando y distribuyendo el agua mediante <mark>2 circuitos</mark>.",
+   "porque": "Por dentro, la parte hidráulica (circuito de calefacción y circuito de ACS) es la misma; lo que cambia es de dónde coge el aire el quemador y cómo salen los humos: del local o del exterior, con tiro natural o con ventilador, y aprovechando o no el calor del vapor de agua de los humos (condensación).",
+   "ojo": "Todas tienen dos circuitos; el número de circuitos no las distingue.",
+   "rec": "Cambia el aire, no el agua.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 5",
+   "tq": "Diferencia entre tipos de calderas a gas",
+   "ta": "Solo el tratamiento del aire.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1370,
+   "t": "ACS",
+   "d": "normal",
+   "q": "¿Por qué la entrada de agua de consumo de un depósito de ACS se sitúa en su parte inferior (o con un deflector que la dirija hacia abajo)?",
+   "o": [
+    "Para reducir la mezcla y favorecer la estratificación.",
+    "Para que la presión de la red ayude a la salida de ACS.",
+    "Para que los lodos salgan con el agua de entrada."
+   ],
+   "c": 0,
+   "o4": "Para enfriar la vaina de los sensores.",
+   "que": "La entrada de agua fría va en la <mark>parte inferior</mark> o con un <mark>deflector</mark> que la dirige hacia abajo, de forma que se <mark>reduzca la zona de mezcla</mark> y se favorezca la <mark>estratificación</mark>. La salida de ACS hacia el consumo va en la parte superior.",
+   "porque": "El agua caliente pesa menos y se queda arriba. Si el agua fría entrara por arriba o a chorro, se mezclaría con la caliente y todo el depósito quedaría templado. Entrando suave por abajo, la fría se queda en el fondo y la caliente sigue arriba, lista para salir.",
+   "ojo": "El vaciado también va abajo, pero es otra conexión, para purgar lodos y tomar muestras.",
+   "rec": "Fría por abajo, caliente por arriba: que no se mezclen.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 10",
+   "tq": "Por qué el agua fría entra por abajo en el depósito",
+   "ta": "Para reducir la mezcla (estratificación).",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     10
+    ]
+   }
+  },
+  {
+   "id": 1371,
+   "t": "ACS",
+   "d": "normal",
+   "q": "En una bomba circuladora de rotor húmedo, ¿qué función cumple el propio fluido que llega hasta el rotor?",
+   "o": [
+    "Aísla eléctricamente el bobinado.",
+    "Hace de cierre mecánico del eje.",
+    "Refrigera y lubrica el equipo."
+   ],
+   "c": 2,
+   "o4": "Mueve el ventilador de refrigeración.",
+   "que": "En las bombas de <mark>rotor seco</mark>, las partes en contacto con el fluido están separadas del motor; en las de <mark>rotor húmedo</mark>, el fluido accede hasta el rotor, <mark>refrigerando y lubricando</mark> el equipo, y así se evita una refrigeración exterior como un ventilador.",
+   "porque": "El agua que mueve la bomba se aprovecha para llevarse el calor del motor y para que las piezas giren sin rozamiento. Por eso estas bombas son silenciosas y no necesitan cierre del eje ni ventilador.",
+   "ojo": "La de rotor seco sí lleva ventilador y cierre mecánico, porque el motor está separado del agua.",
+   "rec": "Húmedo: el agua lo enfría y lo engrasa. Seco: ventilador.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 12",
+   "tq": "Rotor húmedo: papel del fluido",
+   "ta": "Refrigera y lubrica.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     12
+    ]
+   }
+  },
+  {
+   "id": 1372,
+   "t": "ACS",
+   "d": "normal",
+   "q": "¿Qué tipo de válvula termostática se instala junto a los puntos de consumo de ACS?",
+   "o": [
+    "De tres vías, sin recirculación.",
+    "De dos vías, para montantes.",
+    "De cuatro vías, con recirculación."
+   ],
+   "c": 0,
+   "o4": "Motorizada, comandada por sondas.",
+   "que": "Hay válvulas termostáticas de <mark>4 vías</mark> a la salida de los depósitos (acumulación, agua fría, ACS y recirculación); las de los <mark>puntos de consumo</mark> son exclusivamente de <mark>3 vías y no admiten recirculación</mark>; y las de <mark>2 vías</mark> se instalan solo en <mark>montantes de recirculación</mark>, reduciendo el caudal al necesario.",
+   "porque": "Junto al grifo solo hace falta mezclar agua caliente y fría para dar la temperatura deseada (dos entradas y una salida): no hay retorno que conectar. A la salida del depósito sí llega la recirculación, y por eso hace falta la cuarta vía.",
+   "ojo": "Las válvulas motorizadas son el otro gran tipo de regulación: actúan con servomotores según las sondas de temperatura.",
+   "rec": "Grifo 3, depósito 4, montante 2.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 10",
+   "tq": "Válvula termostática junto al punto de consumo",
+   "ta": "De 3 vías, sin recirculación.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     10
+    ]
+   }
+  },
+  {
+   "id": 1373,
+   "t": "ACS",
+   "d": "normal",
+   "q": "Fuga en el ACS de una vivienda de un edificio con producción centralizada. ¿Qué cierras para dejar sin ACS solo a esa vivienda?",
+   "o": [
+    "La válvula de corte a la entrada de su contador de ACS.",
+    "La bomba de recirculación del edificio.",
+    "La válvula antirretorno de su contador de ACS."
+   ],
+   "c": 0,
+   "o4": "La salida de ACS del depósito acumulador.",
+   "que": "Con producción <mark>centralizada</mark> hay un <mark>contador de ACS por usuario</mark>, y todo contador tiene una <mark>válvula de corte a su entrada</mark>: cerrándola se deja sin ACS solo esa vivienda.",
+   "porque": "La válvula de corte está pensada justo para aislar a un usuario sin afectar al resto. Parar la bomba o cerrar la salida del depósito dejaría sin agua caliente a todo el edificio. El antirretorno no se maneja: actúa solo, impidiendo el paso en sentido contrario.",
+   "ojo": "Si el ACS es individual pero hay apoyo solar comunitario, también hay un contador por usuario que use esa agua precalentada.",
+   "rec": "Un vecino, una llave: la de antes de su contador.",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 11",
+   "tq": "Cortar el ACS centralizado a una sola vivienda",
+   "ta": "Válvula de corte de entrada de su contador.",
+   "src": {
+    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "p": [
+     11
+    ]
+   },
+   "int": 1
   }
  ],
  "glosario": [
@@ -3570,6 +3861,28 @@
    "d": "Filtro combinado para vapores orgánicos (A), gases inorgánicos (B), ácidos (E) y amoniaco (K). No retiene el CO ni aporta oxígeno.",
    "tema": "EPI",
    "f": "Equipos de protección individual de las vías respiratorias (Tema 24), pág. 5",
+   "solo": 1
+  },
+  {
+   "t": "Depósito de inercia",
+   "a": [
+    "depósitos de inercia"
+   ],
+   "d": "Depósito que almacena el calor de un sistema de apoyo (solar, geotérmico, aerotérmico) para usarlo cuando haya demanda.",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 3",
+   "solo": 1
+  },
+  {
+   "t": "Bomba de rotor húmedo",
+   "a": [
+    "rotor húmedo",
+    "bomba de rotor seco",
+    "rotor seco"
+   ],
+   "d": "Bomba circuladora en la que el propio fluido llega al rotor, refrigerando y lubricando el motor (no necesita ventilador). En la de rotor seco el motor está separado del fluido.",
+   "tema": "ACS",
+   "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 12",
    "solo": 1
   }
  ]
