@@ -1,14 +1,14 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796235444';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796235444';
-import * as drive from './drive.js?v=1796235444';
-import {createSync} from './sync.js?v=1796235444';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796235444';
-import {parseSearch,searchCards} from './search.js?v=1796235444';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796235444';
-import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796235444';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796235444';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796235444';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796235444';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796236185';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796236185';
+import * as drive from './drive.js?v=1796236185';
+import {createSync} from './sync.js?v=1796236185';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796236185';
+import {parseSearch,searchCards} from './search.js?v=1796236185';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796236185';
+import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796236185';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796236185';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796236185';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796236185';
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -199,7 +199,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796235444',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796236185',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -476,7 +476,7 @@ function driveNoticeHTML(){if(!drive.configured())return '';if(driveBusy)return 
     return `<div class="mk-notice mk-drive-notice"><span>${a.length?`${[...new Set(a.map(nm))].join(', ')} aún no está en tu Google Drive`:'Hay imágenes nuevas que aún no están en tu Google Drive'}: tus otros dispositivos no lo tienen.</span>${btn(drive.isOn()?'Subir ahora':'Conectar Google Drive')}</div>`;}
   return '';}
 function driveSettingsHTML(){if(!drive.configured())return `<p class="mk-muted">Cada dispositivo necesita importar una vez el mismo archivo de Anki: el contenido de los mazos importados y las imágenes no viajan, solo tu progreso.</p>`;
-  return `<h3 class="mk-sub">Google Drive</h3>${drive.isOn()?`<p>Conectado en este dispositivo. Los mazos que importes y las imágenes que añadas se guardan en una carpeta oculta de tu Google Drive (solo Monkey la ve; no ocupa sitio en esta web) y tus otros dispositivos los traen solos, con tu progreso.</p><button class="mk-quiet" data-action="drive-off">Desconectar Google Drive</button>`:`<p>Conéctalo para que los mazos importados y sus imágenes pasen solos a tus otros dispositivos: basta con importar el .apkg en uno. Se usa una carpeta oculta de tu propio Google Drive que solo ve Monkey.</p><button class="mk-primary" data-action="drive-sync">Conectar Google Drive</button><p class="mk-muted">Usa la misma cuenta de Google en todos tus dispositivos.</p>`}`;}
+  return `<h3 class="mk-sub">Google Drive</h3>${drive.isOn()?`<p>Conectado en este dispositivo. Los mazos que importes y las imágenes que añadas se guardan en una carpeta oculta de tu Google Drive (solo Monkey la ve; no ocupa sitio en esta web) y tus otros dispositivos los traen solos, con tu progreso.</p><button class="mk-quiet" data-action="drive-off">Desconectar Google Drive</button>`:`<p>Conéctalo para que los mazos importados y sus imágenes pasen solos a tus otros dispositivos: basta con importar el .apkg en uno. Se usa una carpeta oculta de tu propio Google Drive que solo ve Monkey.</p><button class="mk-primary" data-action="drive-sync">Conectar Google Drive</button><p class="mk-muted">Usa la misma cuenta de Google en todos tus dispositivos.</p>`}<p class="mk-muted"><a href="privacidad.html" target="_blank" rel="noopener">Privacidad</a></p>`;}
 // Cambios llegados de otro dispositivo: recargar y ajustar la lista de hoy (lo ya respondido allí sale de la lista; lo que vence entra).
 async function onRemoteChanges(r){await loadCache();if(r.files){driveWork().catch(driveFail);if(view==='library')renderView();}if(!treeSnapshot.length||view==='library')treeSnapshot=buildTree(cache.decks);await reconcileSession(r.touched);
   if(view==='study'){if(!currentCard||r.touched.has(currentCard.id)){await nextTask();renderView();if(currentCard)attachFrameBridge();}}
