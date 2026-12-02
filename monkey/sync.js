@@ -18,7 +18,7 @@
 //   cada 2 semanas, la foto: ~6 escrituras + borrar los envíos viejos.
 //   Cada petición cuesta además 1 lectura de las reglas (comprobar que el dispositivo es de esa persona).
 
-import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1796238774';
+import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1796245664';
 
 // Nombres cortos para que cada tarjeta ocupe poco (~150–250 bytes estudiada; las nuevas sin tocar no se suben).
 const SHORT={phase:'p',stepIndex:'si',nominalInterval:'ni',frozenInterval:'fi',dueAt:'da',dueDay:'dd',dueKind:'dk',dueGap:'dg',suspended:'su',introducedDay:'iy',introducedAt:'ia',
@@ -32,7 +32,7 @@ const TIMES=['dueAt','lastAnsweredAt','firstAnsweredAt','introducedAt'];
 const DEFAULTS={phase:'new',nominalInterval:0,dueAt:0,dueKind:'new',sourceReviewCount:0,monkeyReviewCount:0,monkeyAgain:0,monkeyHard:0,monkeyGood:0,monkeyLapses:0,monkeyScoreSum:0,reviewCount:0,lapses:0,reviewFailures:0,totalResponses:0,totalAgain:0,totalHard:0,totalGood:0,scoreSum:0};
 const LOCAL_ONLY=new Set(['revision','plannedDay','previousPlannedDay','planDateChangedAt','monkeyHistory','orphan','conflict','generation','key','deckPath','deckName','recentHistory']);
 const SETTINGS_KEYS=['week','globalNewLimit','minimumNewWithBacklog','cardTheme','timezone','calendarConfigVersion','calendarMode'];
-const THROTTLE_MS=3*60_000,MAX_LOG=250,KEEP_LOG_MS=14*864e5,MAX_ENTRY=1500,MAX_BYTES=700_000,DAILY_DAYS=90;
+const THROTTLE_MS=5*60_000,MAX_LOG=250,KEEP_LOG_MS=14*864e5,MAX_ENTRY=1500,MAX_BYTES=700_000,DAILY_DAYS=90;
 // Reparte [clave, valor] en grupos que quepan holgados en un documento de Firestore (límite 1 MiB).
 export function splitBySize(pairs,maxBytes=MAX_BYTES){const out=[];let cur=[],size=0;for(const p of pairs){const n=JSON.stringify(p).length;if(cur.length&&size+n>maxBytes){out.push(cur);cur=[];size=0;}cur.push(p);size+=n;}if(cur.length)out.push(cur);return out;}
 
@@ -166,6 +166,9 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   // Tras eliminar algo para siempre aquí: se olvida, para no enviarlo como si hubiera vuelto a «nueva».
   async function forget(keys){if(!meta)await loadMeta();for(const k of keys){delete meta.h[k];delete meta.m[k];}for(const k of Object.keys(meta.h))if(k.startsWith('k:'))delete meta.h[k];await saveMeta();}
   async function stats(){const pending=(await getOne(db(),'settings','syncPending'))?.value||{};const cache=getCache();return {progress:cache.cards.filter(c=>c.phase&&c.phase!=='new').length,pending:Object.keys(pending).length,lastSent:lastFlush,lastRecv};}
+  // Con la pestaña oculta no se escucha (no se gastan lecturas en segundo plano); al volver se reengancha desde el último envío recibido.
+  function pause(){unsub?.();unsub=null;}
+  function resume(){if(stopped||!startedOk||unsub)return;listen();}
   function stop(){stopped=true;clearTimeout(timer);clearTimeout(retry);unsub?.();unsub=null;}
-  return {start,flush,schedule:()=>schedule(),flushNow:()=>flush(true),stop,applyPending,compact,resync,stats,forget};
+  return {start,flush,schedule:()=>schedule(),flushNow:()=>flush(true),stop,pause,resume,applyPending,compact,resync,stats,forget};
 }

@@ -27,6 +27,7 @@ service cloud.firestore {
     match /devices/{uid} {
       allow read: if (request.auth != null && request.auth.uid == uid) || isAdmin();
       allow write: if request.auth != null && request.auth.uid == uid && !vetado()
+        && !bloqueado(request.resource.data.pid)
         && get(/databases/$(database)/documents/perfiles/$(request.resource.data.key)).data.pid == request.resource.data.pid;
     }
     // Ranking: lo lee cualquiera; cada uno escribe solo su fila.
@@ -107,13 +108,15 @@ service cloud.firestore {
     function filaOk(m){ return !(miPid() in m) || (m[miPid()].nombre is string && m[miPid()].nombre.size() <= 30 && m[miPid()].keys().hasOnly(['nombre','weeks'])); }
     match /rk/{d} {
       allow read: if true;
-      allow create: if isAdmin() || (request.auth != null && !vetado() && !bloqueado(miPid())
+      // Lo barato primero y el admin al final: a una persona normal no se le cobra la comprobación de admin.
+      // (Bloquear ya veta todos sus dispositivos y no se puede vincular uno nuevo a un perfil bloqueado: ver devices.)
+      allow create: if (request.auth != null && !vetado()
         && request.resource.data.keys().hasOnly(['p'])
-        && request.resource.data.p.keys().hasOnly([miPid()]) && filaOk(request.resource.data.p));
-      allow update: if isAdmin() || (request.auth != null && !vetado() && !bloqueado(miPid())
+        && request.resource.data.p.keys().hasOnly([miPid()]) && filaOk(request.resource.data.p)) || isAdmin();
+      allow update: if (request.auth != null && !vetado()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['p'])
         && request.resource.data.p.diff(resource.data.p).affectedKeys().hasOnly([miPid()])
-        && filaOk(request.resource.data.p));
+        && filaOk(request.resource.data.p)) || isAdmin();
       allow delete: if isAdmin();
     }
     // Monkey (tarjetas): el progreso de cada persona. Solo lo leen y escriben sus propios dispositivos
