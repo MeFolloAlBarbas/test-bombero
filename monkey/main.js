@@ -1,14 +1,14 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796237562';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796237562';
-import * as drive from './drive.js?v=1796237562';
-import {createSync} from './sync.js?v=1796237562';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796237562';
-import {parseSearch,searchCards} from './search.js?v=1796237562';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796237562';
-import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796237562';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796237562';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796237562';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796237562';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796237669';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796237669';
+import * as drive from './drive.js?v=1796237669';
+import {createSync} from './sync.js?v=1796237669';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796237669';
+import {parseSearch,searchCards} from './search.js?v=1796237669';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796237669';
+import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796237669';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796237669';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796237669';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796237669';
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -35,7 +35,7 @@ async function loadCache(){
   const deckById=new Map(cache.decks.map(d=>[d.id,d]));for(const c of cache.cards){const p=[];let d=deckById.get(c.deckId),guard=0;while(d&&guard++<30){p.unshift(d.name);d=deckById.get(d.parentId);}c.deckPath=p.join('::');c.deckName=c.deckPath;}
 }
 const ICON={sync:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>',edit:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',undo:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',trash:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>'};
-function render(){if(!root)return;root.className='monkey-app';root.innerHTML=`<div class="mk-top"><div class="mk-brand"><span class="mk-mark"><img src="${new URL('./mono.png',import.meta.url).href}" alt="" draggable="false"></span><strong>Monkey</strong></div><div class="mk-actions"><button class="mk-icon" data-action="search" aria-label="Buscar" title="Buscar">⌕</button><button class="mk-icon" data-action="backup" aria-label="Sincronización y copias" title="Sincronización y copias">${ICON.sync}</button><button class="mk-icon" data-action="settings" aria-label="Configuración" title="Configuración">⋯</button></div></div><div class="mk-view" id="mk-view"></div><input id="mk-file" type="file" accept=".apkg,.colpkg,.monkey,application/zip" hidden><input id="mk-restore" type="file" accept=".monkey,application/zip" hidden>`;
+function render(){if(!root)return;root.className='monkey-app';root.innerHTML=`<div class="mk-top"><div class="mk-brand"><span class="mk-mark"><img src="${new URL('./mono.png',import.meta.url).href}" alt="" draggable="false"></span><strong>Monkey</strong></div><div class="mk-actions"><button class="mk-icon" data-action="search" aria-label="Buscar" title="Buscar">⌕</button><button class="mk-icon" data-action="backup" aria-label="Sincronización y copias" title="Sincronización y copias">${ICON.sync}</button><button class="mk-icon" data-action="settings" aria-label="Configuración" title="Configuración">⋯</button></div></div><div class="mk-view" id="mk-view"></div><input id="mk-file" type="file" accept=".apkg,.colpkg,.monkey,application/zip" multiple hidden><input id="mk-restore" type="file" accept=".monkey,application/zip" hidden>`;
   if(!rootBound){root.addEventListener('click',onClick);root.addEventListener('change',onChange);root.addEventListener('focusout',rememberEditorField);root.addEventListener('dragover',onDragOver);root.addEventListener('dragleave',onDragLeave);root.addEventListener('drop',onDrop);root.addEventListener('pointerdown',onDeckPointerDown);root.addEventListener('contextmenu',onDeckContext);if(!window.__mkKeys){window.__mkKeys=1;document.addEventListener('keydown',e=>onKeyDown(e));window.addEventListener('message',e=>onFrameMessage(e));}rootBound=true;}
   renderView();
 }
@@ -137,10 +137,10 @@ async function attachEditorMedia(files){
   }catch(error){for(const id of created){await deleteMedia(db,id).catch(()=>{});cache.media=cache.media.filter(m=>m.id!==id);}throw error;}
 }
 async function discardEditorMedia(){const ids=editorSessionMediaIds.splice(0);for(const id of ids){await deleteMedia(db,id).catch(()=>{});cache.media=cache.media.filter(m=>m.id!==id);}}
-function onChange(e){if(e.target?.matches?.('[data-media-picker]')&&e.target.files?.length){const files=[...e.target.files];e.target.value='';attachEditorMedia(files).catch(showError);return;}if(e.target.id==='mk-file'&&e.target.files?.[0]){const f=e.target.files[0];e.target.value='';if(/\.monkey$/i.test(f.name))restoreFile(f).catch(showError);else importFile(f).catch(showError);}if(e.target.id==='mk-restore'&&e.target.files?.[0]){const f=e.target.files[0];e.target.value='';restoreFile(f).catch(showError);}}
+function onChange(e){if(e.target?.matches?.('[data-media-picker]')&&e.target.files?.length){const files=[...e.target.files];e.target.value='';attachEditorMedia(files).catch(showError);return;}if(e.target.id==='mk-file'&&e.target.files?.[0]){const fs=[...e.target.files];e.target.value='';const bk=fs.find(f=>/\.monkey$/i.test(f.name));if(bk)restoreFile(bk).catch(showError);else importFiles(fs).catch(showError);}if(e.target.id==='mk-restore'&&e.target.files?.[0]){const f=e.target.files[0];e.target.value='';restoreFile(f).catch(showError);}}
 function onDragOver(e){if(e.dataTransfer?.types?.includes('Files')){e.preventDefault();$('.mk-drop',root)?.classList.add('active');}}
 function onDragLeave(e){if(!root.contains(e.relatedTarget))$('.mk-drop',root)?.classList.remove('active');}
-function onDrop(e){if(!e.dataTransfer?.files?.length)return;e.preventDefault();$('.mk-drop',root)?.classList.remove('active');const f=e.dataTransfer.files[0];if(/\.(apkg|colpkg)$/i.test(f.name)||f.name.toLowerCase()==='collection.apkg')importFile(f).catch(showError);else showError(new Error('Selecciona un archivo .apkg o .colpkg.'));}
+function onDrop(e){if(!e.dataTransfer?.files?.length)return;e.preventDefault();$('.mk-drop',root)?.classList.remove('active');importFiles([...e.dataTransfer.files]).catch(showError);}
 function onKeyDown(e){if(!root||!root.isConnected||e.defaultPrevented)return;if(e.target.matches('input,textarea,select,[contenteditable=true]')||$('.mk-sheet-wrap',root))return;if(view!=='study')return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){const f=$('.mk-content-frame',root);if(f){e.preventDefault();f.contentWindow?.postMessage({monkeyScroll:e.key==='ArrowDown'?90:-90},'*');}return;}
   if(studyKey(e.key,e.ctrlKey||e.metaKey))e.preventDefault();}
@@ -199,7 +199,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796237562',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796237669',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -209,8 +209,15 @@ function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   });
 }
 
+// Varios archivos a la vez (2/12): se importan uno detrás de otro; cada uno con su ventana, y «Siguiente» pasa al próximo.
+let impNext=null;
+async function importFiles(files){const ok=files.filter(f=>/\.(apkg|colpkg)$/i.test(f.name));if(!ok.length){showError(new Error('Selecciona archivos .apkg o .colpkg.'));return;}
+  for(let i=0;i<ok.length;i++){impNext=ok[i+1]?.name||null;const st=await importFile(ok[i]);if(st==='cancelled'||!impNext)break;
+    await new Promise(res=>{const t=setInterval(()=>{if(!root||!$('#mk-import-progress',root)){clearInterval(t);res();}},150);});}
+  impNext=null;}
 async function importFile(file){
-  if(importState)throw new Error('Ya hay una importación en curso.');if(driveBusy)throw new Error('Espera un momento: se está sincronizando con tu Google Drive.');importAbort=new AbortController();importState={file:file.name,percent:0,message:'Leyendo el archivo…'};showImportProgress();
+  if(importState)throw new Error('Ya hay una importación en curso.');importAbort=new AbortController();importState={file:file.name,percent:0,message:'Leyendo el archivo…'};showImportProgress();
+  if(driveBusy){impProgress('Esperando a que termine Google Drive…');while(driveBusy)await new Promise(r=>setTimeout(r,300));impProgress('Leyendo el archivo…');}
   let done=false;
   try{const result=await withProfileLock(db,'maintenance',async()=>{const analysis=await analyzeAnkiFileInWorker(file,{signal:importAbort.signal,timezone:cache.settings.timezone,onProgress:updateImportProgress});
     const choice=await impChoose(analysis);if(!choice)throw new DOMException('Importación cancelada','AbortError');
@@ -220,9 +227,9 @@ async function importFile(file){
     const imported=await stageAndActivateImport(db,analysis,{mode,signal:importAbort.signal,onProgress:updateImportProgress});return {imported,analysis,choice,mode};});
     await loadCache();await restoreImported(result.imported.generation).catch(e=>console.warn('[Monkey] recuperar importadas',e));importState=null;treeSnapshot=buildTree(cache.decks);renderView();sync?.applyPending().catch(e=>console.warn('[Monkey]',e));requestPersistentStorage().catch(()=>{});
     driveQueueApkg(file,result.analysis,result.choice,result.mode).catch(e=>console.warn('[Monkey] Drive',e));
-    done=true;impDone(result);
+    done=true;impDone(result);return 'done';
   }catch(e){importState=null;const cancelled=e?.name==='AbortError';if(!cancelled)await recordIncident(db,'import-failed',localDayKey(Date.now(),cache.settings.timezone)).catch(()=>{});renderView();
-    if(cancelled)closeImport();else{done=true;impError(e);}}
+    if(cancelled){closeImport();return 'cancelled';}done=true;impError(e);return 'error';}
   finally{importAbort=null;if(!done)closeImport();}
 }
 // ---- Ventana de importación (2/12): todo en un solo sitio, paso a paso: leer → elegir → importar → listo ----
@@ -254,11 +261,11 @@ function impDone(result){const c=result.imported.counts,n=c.cards||0,ad=c.added?
   const deckId=result.choice?.target||result.analysis.cards[0]?.deckId,deck=cache.decks.find(d=>d.id===deckId),dest=deck?(deck.fullName||deck.name).split('::').join(' › '):(names[0]||'tu mazo'),w=result.analysis.warnings||[];
   const sub=$('#mk-imp-sub',root);if(sub)sub.textContent='Importación completada';
   const b=impBody(`<div class="mk-imp-done"><span class="mk-imp-check">${ICON_CHECK}</span><b>Listo: ${esc(dest)}</b><p>${ad===n&&!kp?`${n.toLocaleString('es-ES')} tarjetas importadas`:`${ad.toLocaleString('es-ES')} nuevas añadidas${n-ad>0?` · ${(n-ad).toLocaleString('es-ES')} actualizadas`:''}${kp?` · ${kp.toLocaleString('es-ES')} que ya tenías, intactas`:''}`}</p>${w.length?`<button class="mk-quiet" data-imp="warn">Ver ${w.length===1?'1 aviso':w.length+' avisos'}</button>`:''}</div>
-    ${drive.configured()&&!drive.isOn()?`<p class="mk-imp-drive">¿Lo quieres también en tus otros dispositivos, con sus imágenes? <button class="mk-quiet" data-imp="drive">Conectar Google Drive</button></p>`:''}<div class="mk-imp-actions"><button class="mk-secondary" data-imp="close">Cerrar</button>${deck?`<button class="mk-primary" data-imp="study">Estudiar ahora</button>`:''}</div>`);
+    ${drive.configured()&&!drive.isOn()?`<p class="mk-imp-drive">¿Lo quieres también en tus otros dispositivos, con sus imágenes? <button class="mk-quiet" data-imp="drive">Conectar Google Drive</button></p>`:''}<div class="mk-imp-actions">${impNext?`<button class="mk-primary" data-imp="close">Siguiente: ${esc(impNext)}</button>`:`<button class="mk-secondary" data-imp="close">Cerrar</button>${deck?`<button class="mk-primary" data-imp="study">Estudiar ahora</button>`:''}`}</div>`);
   b.querySelector('[data-imp=drive]')?.addEventListener('click',e=>{const btn=e.currentTarget;drive.requestToken().then(()=>{btn.closest('p').textContent='Google Drive conectado: se está subiendo para tus otros dispositivos.';return driveWork();}).catch(driveFail);});
   b.querySelector('[data-imp=close]').onclick=closeImport;b.querySelector('[data-imp=study]')?.addEventListener('click',()=>{closeImport();startStudy(deck.id).catch(showError);});
   b.querySelector('[data-imp=warn]')?.addEventListener('click',()=>sheet({title:'Avisos de la importación',text:w.join('\n'),options:[{label:'Entendido',value:'ok',primary:true}]}));b.querySelector('[data-imp=study],[data-imp=close]')?.focus();}
-function impError(e){const sub=$('#mk-imp-sub',root);if(sub)sub.textContent='No se ha podido importar';const b=impBody(`<p class="mk-imp-msg mk-error-text">${esc(e?.message||String(e))}</p><p class="mk-muted">Tu colección no se ha modificado.</p><div class="mk-imp-actions"><button class="mk-primary" data-imp="close">Cerrar</button></div>`);b.querySelector('[data-imp=close]').onclick=closeImport;}
+function impError(e){const sub=$('#mk-imp-sub',root);if(sub)sub.textContent='No se ha podido importar';const b=impBody(`<p class="mk-imp-msg mk-error-text">${esc(e?.message||String(e))}</p><p class="mk-muted">Tu colección no se ha modificado.</p><div class="mk-imp-actions"><button class="mk-primary" data-imp="close">${impNext?`Siguiente: ${esc(impNext)}`:'Cerrar'}</button></div>`);b.querySelector('[data-imp=close]').onclick=closeImport;}
 const ICON_DECK='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="13" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12"/></svg>';
 const ICON_CHECK='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e);const el=root?($('#mk-transfer-status',root)||$('#mk-view',root)):null;if(el){let n=$('.mk-error',el);if(!n){n=document.createElement('p');n.className='mk-error';el.prepend(n);}n.textContent=msg;}else toast(msg);}
