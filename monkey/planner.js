@@ -1,4 +1,4 @@
-import {DAY_MS,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex} from './core.js';
+import {DAY_MS,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex,balanceWindow} from './core.js';
 
 export function cardCost(card,observed={}){
   if(card.phase==='new')return observed.newPerNewCard??3;
@@ -29,7 +29,8 @@ function overloadedFutureDays(cards,day,capacity,config,observedCosts,now){
 }
 export function allocateDay({cards,day=localDayKey(),config={},capacityTarget,capacityAdaptive,observedCosts={},deckPriority=[],deckLimits={},now=Date.now(),excludeIds=[]}){
   const cfg={...DEFAULT_CONFIG,...config,week:{...DEFAULT_CONFIG.week,...(config.week||{})}},excluded=new Set(excludeIds);
-  const factor=effectiveFactor(day,cfg.week),capacity=Math.max(0,Math.floor(Math.min(capacityTarget??cfg.capacityTarget,capacityAdaptive??cfg.capacityAdaptive)*factor));
+  // Sin tope de repasos (2/12): un día de estudio admite todo lo que vence; el día de descanso no planifica nada (se puede ampliar a mano).
+  const factor=effectiveFactor(day,cfg.week),capTarget=Math.min(capacityTarget??cfg.capacityTarget??Infinity,capacityAdaptive??cfg.capacityAdaptive??Infinity),capped=Number.isFinite(capTarget),capacity=factor<=0?0:capped?Math.max(0,Math.floor(capTarget*factor)):Infinity;
   const available=cards.filter(c=>!excluded.has(c.id)&&!c.suspended&&!c.orphan&&!c.conflict&&!c.deletedAt&&!c.tombstone&&!(c.buried&&(!c.buriedUntilDay||c.buriedUntilDay>=day)));
   const dayEnd=instantForDayStart(keyFromDayNumber(dayNumber(day)+1),cfg.timezone)-1;const shortCandidates=available.filter(c=>isShort(c)&&(c.dueAt||Infinity)<=dayEnd)
     .sort((a,b)=>(a.dueAt||0)-(b.dueAt||0)||String(a.id).localeCompare(String(b.id)));
@@ -42,8 +43,9 @@ export function allocateDay({cards,day=localDayKey(),config={},capacityTarget,ca
   const selectedDue=[],deferred=[];
   const newAvailable=available.filter(c=>c.phase==='new');
   const alreadyIntroduced=cards.filter(c=>c.introducedDay===day).length;
-  const unlimitedNew=cfg.globalNewLimit==null,gLimit=unlimitedNew?Infinity:cfg.globalNewLimit;/* sin límite (2/12): entran todas las nuevas, sin depender de la capacidad */
-  const globalRoom=unlimitedNew?Infinity:Math.max(0,cfg.globalNewLimit-alreadyIntroduced),newCost=observedCosts.newPerNewCard??3;
+  const unlimitedNew=cfg.globalNewLimit==null&&factor>0,gLimit=factor<=0?0:cfg.globalNewLimit==null?Infinity:Math.ceil(cfg.globalNewLimit*factor);/* media jornada = la mitad de nuevas si hay límite */
+  const scaledDeckLimits=factor>0&&factor<1?Object.fromEntries(Object.entries(deckLimits).map(([k,v])=>[k,v==null?v:Math.ceil(Number(v)*factor)])):factor<=0?Object.fromEntries(Object.keys(deckLimits).map(k=>[k,0])):deckLimits;deckLimits=scaledDeckLimits;/* sin límite (2/12): entran todas las nuevas, sin depender de la capacidad */
+  const globalRoom=unlimitedNew?Infinity:Math.max(0,gLimit-alreadyIntroduced),newCost=observedCosts.newPerNewCard??3;
   const backlog=due.length>0||shortCandidates.length>0;
   // Only an explicitly configured minimum may reserve new-card capacity ahead of overdue cards.
   const minimum=backlog?Math.min(Math.max(0,Number(cfg.minimumNewWithBacklog)||0),globalRoom,newAvailable.length,
@@ -53,8 +55,8 @@ export function allocateDay({cards,day=localDayKey(),config={},capacityTarget,ca
   for(const c of dueForAssignment){const cost=cardCost(c,observedCosts);if(used+cost<=capacity){selectedDue.push(c);used+=cost;}else deferred.push(c);}
   const theoreticalLoadCost=shortCandidates.reduce((n,c)=>n+cardCost(c,observedCosts),0)+due.reduce((n,c)=>n+cardCost(c,observedCosts),0);
   // Advance only if a future effective day is over capacity. The theoretical due date stays intact.
-  const targetCapacity=Math.min(capacityTarget??cfg.capacityTarget,capacityAdaptive??cfg.capacityAdaptive);
-  const overloaded=overloadedFutureDays(available,day,Math.floor(targetCapacity),cfg,observedCosts,now);
+  /* sin tope (lo normal), ningún día futuro está «sobrecargado»: el reparto se hace al programar (core.balancedDay) */
+  const overloaded=capped?overloadedFutureDays(available,day,Math.floor(capTarget),cfg,observedCosts,now):new Set();
   let room=Math.max(0,capacity-used);const advanced=[];
   if(room>0&&overloaded.size){const future=available.filter(c=>c.phase!=='new'&&!isShort(c)&&!selectedDue.some(x=>x.id===c.id)&&c.dueDay>day&&overloaded.has(c.dueDay)&&c.nominalInterval>=5)
       .sort((a,b)=>String(a.dueDay).localeCompare(String(b.dueDay))||String(a.id).localeCompare(String(b.id)));
@@ -90,4 +92,32 @@ export function updateAdaptiveCapacity({current,target,dailyRecords,weekFactors=
   if(valid.length<5)return Math.min(current,target);const vals=valid.map(d=>d.responses/effectiveFactor(d.day,weekFactors)).sort((a,b)=>a-b);
   const median=vals.length%2?vals[(vals.length-1)/2]:(vals[vals.length/2-1]+vals[vals.length/2])/2;
   return Math.min(target,Math.round(clamp(median,.9*current,1.1*current)));
+}
+
+// Mueve «k» días de estudio (k puede ser negativo) saltando los de descanso.
+export function shiftEffective(key,k,calendar=DEFAULT_CONFIG.week){let n=dayNumber(key),left=Math.abs(k),step=k<0?-1:1;for(let i=0;i<800&&left>0;i++){n+=step;if(effectiveFactor(keyFromDayNumber(n),calendar)>0)left--;}return keyFromDayNumber(n);}
+// Reparte las fechas futuras ya programadas (p. ej., las que vienen de Anki o tras cambiar la jornada del sábado/domingo):
+// cada tarjeta se queda dentro de su margen (±1–2 días de estudio según el intervalo) y nunca cae en día de descanso.
+// Devuelve solo los cambios: [{id,dueDay}].
+export function rebalanceSchedule(cards,today=localDayKey(),calendar=DEFAULT_CONFIG.week){
+  const list=cards.filter(c=>!c.deletedAt&&!c.suspended&&c.phase!=='new'&&c.dueKind!=='short'&&c.dueDay&&c.dueDay>today).sort((a,b)=>a.dueDay.localeCompare(b.dueDay)||String(a.id).localeCompare(String(b.id)));
+  const load=new Map(),changes=[];
+  for(const c of list){const rest=effectiveFactor(c.dueDay,calendar)<=0,anchor=rest?shiftEffective(c.dueDay,1,calendar):c.dueDay,n=Math.max(1,Number(c.nominalInterval)||Number(c.dueGap)||1),w=Math.max(rest?1:0,balanceWindow(n));
+    let best=anchor,bestScore=Infinity;
+    for(let off=-w;off<=w;off++){const k=off?shiftEffective(anchor,off,calendar):anchor;if(k<=today)continue;const f=effectiveFactor(k,calendar);if(f<=0)continue;const score=((load.get(k)||0)+1)/f*(1+.08*Math.abs(off))+Math.abs(off)*1e-7;if(score<bestScore){bestScore=score;best=k;}}
+    load.set(best,(load.get(best)||0)+1);if(best!==c.dueDay)changes.push({id:c.id,dueDay:best});}
+  return changes;
+}
+// Tarjetas que se pueden adelantar con seguridad a hoy (para «Ampliar jornada»): ya han pasado al menos el 85 % de los días
+// reales de su intervalo. Primero las más «maduras». Devuelve las tarjetas ordenadas.
+export function safeAdvanceCandidates(cards,today=localDayKey(),{timezone=DEFAULT_CONFIG.timezone,excludeIds=[]}={}){
+  const ex=new Set(excludeIds),t=dayNumber(today);
+  return cards.filter(c=>!ex.has(c.id)&&!c.deletedAt&&!c.suspended&&!c.orphan&&!c.conflict&&c.phase!=='new'&&c.dueKind!=='short'&&c.dueDay&&c.dueDay>today&&c.lastAnsweredAt)
+    .map(c=>{const n=Math.max(1,Number(c.nominalInterval)||Number(c.dueGap)||1),elapsed=t-dayNumber(localDayKey(c.lastAnsweredAt,timezone));return {c,ratio:elapsed/n};})
+    .filter(x=>x.ratio>=.85).sort((a,b)=>b.ratio-a.ratio||a.c.dueDay.localeCompare(b.c.dueDay)||String(a.c.id).localeCompare(String(b.c.id))).map(x=>x.c);
+}
+// Carga media de un día de estudio completo en los próximos días (para saber cuánto es «media» o «entera» jornada).
+export function typicalDayLoad(cards,today=localDayKey(),calendar=DEFAULT_CONFIG.week,days=14){
+  const load=new Map();for(const c of cards){if(c.deletedAt||c.suspended||c.phase==='new'||c.dueKind==='short'||!c.dueDay||c.dueDay<=today)continue;load.set(c.dueDay,(load.get(c.dueDay)||0)+1);}
+  let sum=0,w=0;for(let i=1;i<=days;i++){const k=keyFromDayNumber(dayNumber(today)+i),f=effectiveFactor(k,calendar);if(f<=0)continue;sum+=load.get(k)||0;w+=f;}return w?sum/w:0;
 }
