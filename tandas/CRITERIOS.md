@@ -103,6 +103,11 @@ Reparto aproximado de las 90 (para priorizar temas; nunca copiar sus preguntas):
   cuarto de máquinas con cuadros eléctricos» o «400 °C en la cara exterior de las puertas de piso»), cambiar solo la
   cifra, la condición o el sujeto de una frase real, o juntar media frase verdadera con media falsa. Prueba: si alguien
   que NO se ha leído el tema puede descartar una opción por lógica, esa opción no vale.
+  **Modelo del usuario (2/12/2026), pregunta hecha por él:** «¿Qué sistema aprovecha la capacidad de las sustancias de
+  absorber calor al cambiar de estado líquido a gaseoso y de desprenderlo en sentido inverso?» → Compresión / Absorción /
+  **Ambas** (correcta). Funciona porque el nombre «absorción» parece la respuesta obvia y la trampa es que lo hacen los dos
+  sistemas: se aprende algo nuevo (el principio común) y solo la acierta quien sabe cómo funcionan. Buscar este tipo:
+  una opción que «suena» correcta por la palabra y la verdad está en otra.
 - Mezclar tipos: literal, en negativo («NO es…»), supuesto práctico, cálculo, ordenación.
 - Comprobar siempre la respuesta en el manual. Nada de memoria.
 - **No preguntar por números de anexo o de artículo** (regla del usuario, 25/11/2026): nada de «¿qué contiene el
