@@ -33,6 +33,7 @@ label.hap{position:fixed;left:0;bottom:0;opacity:.01;width:1px;height:1px;overfl
 <h1>Prueba de vibración</h1>
 <p>Toca cada tipo y vibrará al momento. Dime el número del que más te guste. Nada de esto está todavía en Monkey.</p>
 <div id="st" class="st"></div>
+<button class="opt tap" id="fuerte"><div><b>0. Prueba fuerte (½ segundo)</b><span>Solo para comprobar que tu móvil vibra desde la web. Si esta no la notas, el problema es del móvil o del navegador, no de los tipos.</span></div><i>▶</i></button>
 <div class="opt" id="iosBox" hidden><div><b>Prueba rápida de iPhone</b><span>Toca tú este interruptor. Si notas un toque al cambiarlo, tu iPhone admite vibración desde la web. Si no notas nada, revisa Ajustes → Sonidos y vibraciones → «Hápticos del sistema» (activado) y que tengas iOS 18 o posterior.</span></div><label class="sw"><input type="checkbox" switch></label></div>
 
 <div id="list"></div>
@@ -74,6 +75,7 @@ list.innerHTML=T.map((x,i)=>`<button class="opt tap" data-i="${i}"><div><b>${i+1
   `<button class="opt tap" id="hito"><div><b>Aviso de hito</b><span>Para las 25, 50, 100… respondidas seguidas. Se puede combinar con cualquiera.</span></div><i>▶</i></button>`;
 list.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{const x=T[+b.dataset.i];play(x.p||x.by.good);cur=+b.dataset.i;document.getElementById('cur').textContent=cur+1;list.querySelectorAll('.tap').forEach(e=>e.classList.toggle('on',e===b))});
 document.getElementById('hito').onclick=()=>play(HITO);
+document.getElementById('fuerte').onclick=()=>play([500]);
 document.querySelectorAll('.sim button').forEach(b=>b.onclick=()=>{n++;document.getElementById('n').textContent=n;const x=T[cur];if(n%25===0){play(HITO);return}play(x.p||x.by[b.dataset.g])});
 </script>
 </body>
