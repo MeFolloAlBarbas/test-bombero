@@ -1,14 +1,14 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796245664';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796245664';
-import * as drive from './drive.js?v=1796245664';
-import {createSync} from './sync.js?v=1796245664';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796245664';
-import {parseSearch,searchCards} from './search.js?v=1796245664';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796245664';
-import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796245664';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796245664';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796245664';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796245664';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber} from './core.js?v=1796245837';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796245837';
+import * as drive from './drive.js?v=1796245837';
+import {createSync} from './sync.js?v=1796245837';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796245837';
+import {parseSearch,searchCards} from './search.js?v=1796245837';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796245837';
+import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796245837';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796245837';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796245837';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796245837';
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -55,7 +55,7 @@ function currentDeckCards(){const ids=new Set([deckId,...collectDesc(deckId)]);r
 function studyHTML(){
   if(!currentCard){if(sessionTasks.length===0&&!waitingTask)return `<div class="mk-study-top">${studyBack()}<strong>${esc(deckName)}</strong>${fsButton()}</div><div class="mk-empty">${restDayToday()&&!(session?.extended>0)?'<h3>Hoy es tu día de descanso</h3><p>No hay nada programado. Si te apetece estudiar, puedes adelantar repasos sin perjudicar el aprendizaje.</p>':'<h3>Mazo completado por hoy</h3><p>No quedan tarjetas pendientes en la lista de hoy para este mazo.</p>'}${daySummaryHTML()}${extendHTML()}${extraAvailable.length?`<button class="mk-secondary" data-action="study-extra">Estudiar pendientes extra (${extraAvailable.length})</button>`:''}<button class="mk-primary" data-action="library">Volver a la biblioteca</button></div>`;return `<div class="mk-study-top">${studyBack()}<strong>${esc(deckName)}</strong>${fsButton()}</div><div class="mk-empty"><h3>Próximo paso pendiente</h3><p>${waitingTask?`Disponible a las ${new Intl.DateTimeFormat('es-ES',{hour:'2-digit',minute:'2-digit',timeZone:cache.settings.timezone}).format(new Date(waitingTask.dueAt))}`:'La siguiente tarjeta todavía no ha alcanzado su vencimiento.'}</p>${extraAvailable.length?`<button class="mk-secondary" data-action="study-extra">Estudiar pendientes extra (${extraAvailable.length})</button>`:''}<button class="mk-secondary" data-action="refresh-session">Actualizar</button></div>`;}
   const counts=newAwareCounts(),previews=previewAnswers(currentCard,schedConfig(currentCard.id));const ed=editing&&!editingHtml?editableSides(currentCard):null;const front=ed?renderFrame(ed.front,ed.css,true):renderFrame(currentCard.frontHtml,currentCard.css);const back=ed?renderFrame(ed.back,ed.css,true):renderFrame(currentCard.backHtml,currentCard.css);
-  return `<div class="mk-study-top">${studyBack()}<strong>${esc(deckName)}</strong>${fsButton()}</div><div class="mk-session-line"><div class="mk-session-counts"><span class="new">${counts.new}</span><span class="learning">${counts.learning}</span><span class="review">${counts.review}</span></div>${comboHTML()}</div>${progressHTML(counts)}<div class="mk-card-area"><div class="mk-frame">${revealed?back:front}</div></div>${editing&&editingHtml?editorInlineHTML():''}<div class="mk-study-controls">${editing&&!editingHtml?inlineEditBarHTML():!revealed?`<button class="mk-reveal" data-action="reveal">Mostrar respuesta</button>`:`<div class="mk-ratings">${previews.map(p=>`<button class="mk-rate ${p.grade}" data-action="answer" data-grade="${p.grade}" ${busy?'disabled':''}><span>${esc(p.display)}</span><b>${p.label}</b></button>`).join('')}</div>`}<div class="mk-study-secondary">${undoStack.length?`<button class="mk-icon mk-icon-sm" data-action="undo-answer" aria-label="Deshacer la última respuesta (Ctrl+Z)" title="Deshacer (Ctrl+Z)">${ICON.undo}</button>`:''}<button class="mk-icon mk-icon-sm" data-action="edit-current" aria-label="Editar" title="Editar">${ICON.edit}</button><button class="mk-icon mk-icon-sm" data-action="suspend-current" aria-label="Suspender (no vuelve a salir hasta que la reactives)" title="Suspender">${ICON.trash}</button></div></div>`;
+  return `<div class="mk-study-top">${studyBack()}<strong>${esc(deckName)}</strong>${fsButton()}</div><div class="mk-session-line"><div class="mk-session-counts">${countsSpans(counts)}</div>${comboHTML()}</div>${progressHTML(counts)}<div class="mk-card-area"><div class="mk-frame">${revealed?back:front}</div></div>${editing&&editingHtml?editorInlineHTML():''}<div class="mk-study-controls">${editing&&!editingHtml?inlineEditBarHTML():!revealed?`<button class="mk-reveal" data-action="reveal">Mostrar respuesta</button>`:`<div class="mk-ratings">${previews.map(p=>`<button class="mk-rate ${p.grade}" data-action="answer" data-grade="${p.grade}" ${busy?'disabled':''}><span>${esc(p.display)}</span><b>${p.label}</b></button>`).join('')}</div>`}<div class="mk-study-secondary">${undoStack.length?`<button class="mk-icon mk-icon-sm" data-action="undo-answer" aria-label="Deshacer la última respuesta (Ctrl+Z)" title="Deshacer (Ctrl+Z)">${ICON.undo}</button>`:''}<button class="mk-icon mk-icon-sm" data-action="edit-current" aria-label="Editar" title="Editar">${ICON.edit}</button><button class="mk-icon mk-icon-sm" data-action="suspend-current" aria-label="Suspender (no vuelve a salir hasta que la reactives)" title="Suspender">${ICON.trash}</button></div></div>`;
 }
 let hydrateRun=0;
 async function hydrateFrames(){
@@ -189,7 +189,10 @@ async function answerCurrent(grade){if(busy||!currentCard||!currentTask)return;b
     currentTask=null;currentCard=null;revealed=false;await nextTask();await refreshExtraAvailability();busy=false;renderView();if(currentCard)attachFrameBridge();scheduleWaitingRefresh();
   }catch(e){busy=false;await recordIncident(db,'answer-save-failed',localDayKey(Date.now(),cache.settings.timezone)).catch(()=>{});renderView();throw e;}}
 let waitTimer=null,waitingTask=null;async function scheduleWaitingRefresh(){if(waitTimer)clearTimeout(waitTimer);if(!session||view!=='study'){waitingTask=null;return;}const all=await getTasksForSession(db,session.id);const next=all.filter(t=>t.sessionId===session.id&&t.status==='waiting'&&(!currentDeckScope.size||currentDeckScope.has(t.deckId))).sort((a,b)=>a.dueAt-b.dueAt)[0];waitingTask=next||null;if(!currentCard)renderView();if(next){const delay=Math.max(500,Math.min(60000,next.dueAt-Date.now()));waitTimer=setTimeout(async()=>{if(view!=='study'||!session)return;const hadCard=!!currentCard;await activateDueTasks();if(!hadCard){await nextTask();renderView();if(currentCard)attachFrameBridge();}else{sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);updateSessionCounters();}scheduleWaitingRefresh();},delay);}}
-function updateSessionCounters(){const c=newAwareCounts();const n=$('.mk-session-counts',root);if(n)n.innerHTML=`<span class="new">${c.new}</span><span class="learning">${c.learning}</span><span class="review">${c.review}</span>`;const pb=$('.mk-progress',root);if(pb)pb.outerHTML=progressHTML(c);}
+// Como en Anki: se subraya, con su color, el número del grupo al que pertenece la tarjeta que tienes delante.
+function curGroup(){const c=currentCard;if(!c)return '';return c.phase==='new'?'new':(c.phase==='learning'||c.phase==='relearning')?'learning':'review';}
+function countsSpans(c){const g=curGroup();return ['new','learning','review'].map(k=>`<span class="${k}${g===k?' cur':''}">${c[k]}</span>`).join('');}
+function updateSessionCounters(){const c=newAwareCounts();const n=$('.mk-session-counts',root);if(n)n.innerHTML=countsSpans(c);const pb=$('.mk-progress',root);if(pb)pb.outerHTML=progressHTML(c);}
 async function refreshExtraAvailability(){
   if(!session||!deckId){extraAvailable=[];return;}const allTasks=await getTasksForSession(db,session.id),used=new Set(allTasks.map(t=>t.cardId)),today=localDayKey(Date.now(),cache.settings.timezone),now=Date.now();
   extraAvailable=currentDeckCardsFor(deckId).filter(c=>!used.has(c.id)&&!c.suspended&&!c.orphan&&!c.conflict&&!c.deletedAt&&!(c.buried&&(!c.buriedUntilDay||c.buriedUntilDay>=today))&&c.phase!=='new'&&(c.dueKind==='short'?(c.dueAt||Infinity)<=now:!!c.dueDay&&c.dueDay<=today));
@@ -199,7 +202,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796245664',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796245837',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -610,12 +613,13 @@ async function recountEffective(){const tz=cache.settings.timezone,week=cache.se
 const DOMINADA=16; // una tarjeta está «dominada» cuando ya va por el tope de 16 días
 let combo={n:0,best:0,day:''},prevCombo=null,lastMilestone=0;
 function comboDay(){const d=todayKey();if(combo.day!==d){let saved=null;try{saved=JSON.parse(localStorage.getItem('mk-combo')||'null');}catch{}combo=saved?.day===d?saved:{n:0,best:0,day:d};}return combo;}
-function noteAnswer(grade,r){const c=comboDay();prevCombo={...c};if(grade==='again')c.n=0;else{c.n++;if(c.n>c.best)c.best=c.n;}try{localStorage.setItem('mk-combo',JSON.stringify(c));}catch{}
+// Racha de tarjetas respondidas seguidas (cuenta cualquier respuesta, también «Otra vez»); se corta tras 10 min sin responder.
+function noteAnswer(grade,r){const c=comboDay();prevCombo={...c};const now=Date.now();if(c.t&&now-c.t>10*6e4)c.n=0;c.t=now;c.n++;if(c.n>c.best)c.best=c.n;try{localStorage.setItem('mk-combo',JSON.stringify(c));}catch{}
   if([25,50,100,200,300].includes(c.n))pendingFlash='combo';   // sin vibraciones ni sonidos: con cientos de tarjetas al día cansan
   paceNotes();
-  if((r?.transition?.intervalMs||0)>=DOMINADA*DAY_MS&&(r?.transition?.fromPhase!=='review'||(r?.card?.nominalInterval||0)>=DOMINADA))pendingFlash=pendingFlash||'dominada';}
+}   // los estímulos van por tarjetas respondidas, no por aciertos (2/12)
 let pendingFlash=null;
-function comboHTML(){const c=comboDay();if(c.n<3)return '<span class="mk-combo" aria-hidden="true"></span>';const hit=pendingFlash==='combo';return `<span class="mk-combo${hit?' hit':''}" title="Aciertos seguidos (mejor de hoy: ${c.best})">${c.n} seguidas</span>`;}
+function comboHTML(){const c=comboDay();if(c.n<3)return '<span class="mk-combo" aria-hidden="true"></span>';const hit=pendingFlash==='combo';return `<span class="mk-combo${hit?' hit':''}" title="Tarjetas respondidas seguidas, sin parar más de 10 min (mejor de hoy: ${c.best})">${c.n} seguidas</span>`;}
 function todayReviews(scope){const day=todayKey(),tz=cache.settings.timezone;return cache.reviews.filter(r=>localDayKey(Number(r.answeredAt)||0,tz)===day&&(!scope||scope.has(cache.cards.find(c=>c.id===r.cardId)?.deckId)));}
 // Barra fina del trabajo de hoy: lo hecho (también las nuevas) frente a lo hecho + rojas y verdes pendientes. Hitos al 25, 50, 75 y 100 %.
 function progressHTML(counts){const scope=currentDeckScope.size?currentDeckScope:null,done=todayReviews(scope).length,left=(counts?.learning||0)+(counts?.review||0),total=done+left;

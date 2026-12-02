@@ -111,3 +111,5 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-drive-notice button{flex:0 0 auto}
 .mk-imp-drive{margin:12px 0 0;font-size:13px;color:var(--mk-muted,#9aa);text-align:center}
 .mk-imp-drive button{margin-left:4px}
+
+.mk-session-counts span.cur{text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:2px;text-underline-offset:4px}
