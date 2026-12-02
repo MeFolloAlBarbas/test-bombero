@@ -75,7 +75,7 @@ test('main.js define txDone y nunca cambia el srcdoc de un iframe ya cargado (ta
   const m=read('monkey/main.js');
   assert.match(m,/function txDone\(tx\)/);
   assert.doesNotMatch(m,/frame\.setAttribute\('srcdoc'/);
-  assert.match(m,/const nf=frame\.cloneNode\(false\);nf\.setAttribute\('srcdoc',src\);frame\.replaceWith\(nf\)/);
+  assert.match(m,/const nf=frame\.cloneNode\(false\);nf\.setAttribute\('srcdoc',src\);nf\.classList\.add\('mk-swap'\);frame\.after\(nf\)/);   // iframe nuevo encima, con fundido
   assert.match(m,/await blobToDataURL\(blob\)/);
 });
 test('dos .apkg de mazo exportados del mismo perfil de Anki no se sustituyen entre sí',()=>{
