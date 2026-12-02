@@ -1,7 +1,7 @@
-import {readZip,sha256} from './zip-reader.js?v=1796232842';
-import {SQLiteReader} from './sqlite-reader.js?v=1796232842';
-import {putMedia,deleteMedia,getMedia,getAll,getOne,putOne} from './storage.js?v=1796232842';
-import {localDayKey} from './core.js?v=1796232842';
+import {readZip,sha256} from './zip-reader.js?v=1796232961';
+import {SQLiteReader} from './sqlite-reader.js?v=1796232961';
+import {putMedia,deleteMedia,getMedia,getAll,getOne,putOne} from './storage.js?v=1796232961';
+import {localDayKey} from './core.js?v=1796232961';
 
 const MAX_TOTAL=2*1024**3,MAX_FILE=512*1024**2,MAX_MEDIA=100000;
 const FIELD_SEP='\x1f';
@@ -111,7 +111,7 @@ async function decompressZstd(bytes,{maxOutput=MAX_FILE}={}){
   }
   // Current Chrome/Chrome Android do not consistently expose Zstandard in
   // DecompressionStream. Prefer the locally bundled decoder in the import worker.
-  const {decodeZstd}=await import('./zstd-decoder.js?v=1796232842');
+  const {decodeZstd}=await import('./zstd-decoder.js?v=1796232961');
   return decodeZstd(bytes,{maxOutput});
 }
 export async function analyzeAnkiFile(file,{onProgress=()=>{},signal,timezone='Europe/Madrid'}={}){
@@ -182,9 +182,14 @@ export async function stageAndActivateImport(db,analysis,{mode='merge',onProgres
       for(const [logical,value] of chunk){const old=logical==='cards'?oldById.get(value.id):null;let v={...value,generation,collectionId:analysis.sourceKey};if(old){if(old.localContentOverride){for(const k of ['frontHtml','backHtml','css','tags','fields','templateId','templateName','cardType','noteType'])if(old[k]!==undefined)v[k]=old[k];v.localContentOverride=true;}for(const k of ['phase','stepIndex','nominalInterval','frozenInterval','dueAt','dueDay','dueKind','suspended','conflict','introducedDay','introducedAt','lastAnsweredAt','schedulerAlgorithmVersion','calendarConfigVersion','revision','createdAt','firstAnsweredAt','plannedDay','previousPlannedDay','deletedAt','tombstone','buried','buriedUntilDay','monkeyReviewCount','monkeyAgain','monkeyHard','monkeyGood','monkeyLapses','monkeyScoreSum','monkeyHistory'])if(old[k]!==undefined)v[k]=old[k];v.reviewCount=(v.reviewCount||0)+(old.monkeyReviewCount||0);v.lapses=(v.lapses||0)+(old.monkeyLapses||0);v.reviewFailures=v.lapses;v.totalResponses=(v.sourceReviewCount||0)+(old.monkeyReviewCount||0);v.totalAgain=(v.totalAgain||0)+(old.monkeyAgain||0);v.totalHard=(v.totalHard||0)+(old.monkeyHard||0);v.totalGood=(v.totalGood||0)+(old.monkeyGood||0);v.scoreSum=(v.scoreSum||0)+(old.monkeyScoreSum||0);v.recentHistory=[...(v.recentHistory||[]),...(old.monkeyHistory||[])].sort((a,b)=>(a.answeredAt||0)-(b.answeredAt||0)).slice(-10);v.orphan=false;delete v.orphanedAt;}
         const store=maps[logical];tx.objectStore(store).put({...v,key:`${generation}:${v.id}`});}
       await txComplete(tx);completed+=chunk.length;record.progress=Math.round(completed/items.length*70);record.updatedAt=Date.now();await putOne(db,'imports',record);report({phase:'staging',percent:40+record.progress*.5,message:`Preparando ${completed}/${items.length} elementos…`});}
-    // Keep source cards that disappeared from the latest export as recoverable orphans.
-    const incomingIds=new Set(importCards.map(c=>c.id)),orphanTx=db.transaction('generationCards','readwrite');let orphanCount=0;
-    for(const old of oldById.values())if(old.collectionId===analysis.sourceKey&&!incomingIds.has(old.id)&&!old.deletedAt){const orphan={...old,generation,orphan:true,orphanedAt:Date.now(),key:`${generation}:${old.id}`};orphanTx.objectStore('generationCards').put(orphan);orphanCount++;}await txComplete(orphanTx);
+    // Tarjetas que ya tenías de este mazo y que no vienen en el archivo (p. ej., exportaste solo las 10 nuevas):
+    // se conservan tal cual, con su nota, plantilla, mazo e historial. Importar AÑADE y ACTUALIZA; nunca quita (2/12).
+    const incomingIds=new Set(importCards.map(c=>c.id)),keepTx=db.transaction('generationCards','readwrite');let orphanCount=0,keptIds=new Set();
+    for(const old of oldById.values())if(old.collectionId===analysis.sourceKey&&!incomingIds.has(old.id)&&!old.deletedAt){const kept={...old,generation,key:`${generation}:${old.id}`};delete kept.orphan;delete kept.orphanedAt;keepTx.objectStore('generationCards').put(kept);keptIds.add(old.id);orphanCount++;}await txComplete(keepTx);
+    if(keptIds.size){const incoming={generationDecks:new Set(importDecks.map(x=>x.id)),generationNotes:new Set(importNotes.map(x=>x.id)),generationTemplates:new Set(analysis.templates.map(x=>x.id)),generationReviews:new Set((analysis.reviews||[]).map(x=>x.id))};
+      for(const st of Object.keys(incoming)){const rows=(await getAll(db,st)).filter(r=>activeGens.has(r.generation)&&r.generation!==generation&&(r.collectionId===analysis.sourceKey)&&!incoming[st].has(r.id)&&(st!=='generationReviews'||keptIds.has(r.cardId)));
+        if(!rows.length)continue;const tx=db.transaction(st,'readwrite');for(const r of rows)tx.objectStore(st).put({...r,generation,key:`${generation}:${r.id}`});await txComplete(tx);}}
+    record.counts.added=importCards.filter(c=>!oldById.has(c.id)).length;record.counts.kept=keptIds.size;
     // Distinguish source counts from staged counts: reimports may retain old cards
     // as recoverable orphans, which are intentionally part of the active generation.
     record.counts.stagedCards=importCards.length+orphanCount;record.counts.orphans=orphanCount;record.updatedAt=Date.now();await putOne(db,'imports',record);
@@ -196,8 +201,8 @@ export async function stageAndActivateImport(db,analysis,{mode='merge',onProgres
     record.state='ACTIVATING';record.updatedAt=Date.now();await putOne(db,'imports',record);
     await activateImportGeneration(db,record);activated=true;
     // Media cleanup is non-critical after the atomic activation; a cleanup failure must not roll back or misreport a successful import.
-    const activeMediaIds=new Set(analysis.media.map(m=>m.id));for(const m of await getAll(db,'media'))if(m.collectionId===analysis.sourceKey&&!activeMediaIds.has(m.id))await deleteMedia(db,m.id).catch(()=>{});
-    report({phase:'completed',percent:100,message:'Importación completada.'});return {importId,generation,counts:analysis.sourceCounts,warnings:analysis.warnings};
+    const activeMediaIds=new Set(analysis.media.map(m=>m.id));if(!record.counts.kept)for(const m of await getAll(db,'media'))if(m.collectionId===analysis.sourceKey&&!activeMediaIds.has(m.id))await deleteMedia(db,m.id).catch(()=>{});   // si se han conservado tarjetas, sus imágenes también
+    report({phase:'completed',percent:100,message:'Importación completada.'});return {importId,generation,counts:{...analysis.sourceCounts,added:record.counts.added||0,kept:record.counts.kept||0},warnings:analysis.warnings};
   }catch(e){
     if(!activated){
       record.state=e.name==='AbortError'?'CANCELLED':'FAILED';record.errors=[String(e.message||e)];record.updatedAt=Date.now();
