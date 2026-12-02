@@ -18,7 +18,7 @@
 //   cada 2 semanas, la foto: ~6 escrituras + borrar los envíos viejos.
 //   Cada petición cuesta además 1 lectura de las reglas (comprobar que el dispositivo es de esa persona).
 
-import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1796230313';
+import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1796230799';
 
 // Nombres cortos para que cada tarjeta ocupe poco (~150–250 bytes estudiada; las nuevas sin tocar no se suben).
 const SHORT={phase:'p',stepIndex:'si',nominalInterval:'ni',frozenInterval:'fi',dueAt:'da',dueDay:'dd',dueKind:'dk',dueGap:'dg',suspended:'su',introducedDay:'iy',introducedAt:'ia',
@@ -161,7 +161,9 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   // «Sincronizar todo de nuevo»: olvida lo que creía saber, vuelve a descargar la foto y todos los envíos, y se queda con lo más reciente
   // de cada tarjeta (sea de aquí o del servidor); después sube lo que este dispositivo tenga más nuevo.
   async function resync(){unsub?.();unsub=null;clearTimeout(timer);clearTimeout(retry);retry=null;stopped=false;await loadMeta();meta={lastT:0,seen:[],h:{},m:{}};await saveMeta();lastFlush=0;await start();await flush(true);}
+  // Tras eliminar algo para siempre aquí: se olvida, para no enviarlo como si hubiera vuelto a «nueva».
+  async function forget(keys){if(!meta)await loadMeta();for(const k of keys){delete meta.h[k];delete meta.m[k];}for(const k of Object.keys(meta.h))if(k.startsWith('k:')&&keys.some(x=>x.startsWith('d:')&&k.startsWith('k:'+x.slice(2)+'|')))delete meta.h[k];await saveMeta();}
   async function stats(){const pending=(await getOne(db(),'settings','syncPending'))?.value||{};const cache=getCache();return {progress:cache.cards.filter(c=>c.phase&&c.phase!=='new').length,pending:Object.keys(pending).length,lastSent:lastFlush,lastRecv};}
   function stop(){stopped=true;clearTimeout(timer);clearTimeout(retry);unsub?.();unsub=null;}
-  return {start,flush,schedule:()=>schedule(),flushNow:()=>flush(true),stop,applyPending,compact,resync,stats};
+  return {start,flush,schedule:()=>schedule(),flushNow:()=>flush(true),stop,applyPending,compact,resync,stats,forget};
 }
