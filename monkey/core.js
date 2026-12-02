@@ -1,4 +1,6 @@
-export const ALGORITHM_VERSION = 2;
+export const ALGORITHM_VERSION = 3;
+// v3 (2/12): sin tope diario de repasos; los repasos de 3 días o más se reparten entre los días cercanos según la carga
+// de cada día y su jornada (completa = 1, media = 0,5, descanso = 0), para que el sábado lleve la mitad y el lunes no se dispare.
 // v2 (2/12): un fallo en un escalón de la escalera de 2 días o más pasa a reaprendizaje (como en repaso),
 // y acertar con retraso cuenta los días reales que aguantó la tarjeta.
 export const DAY_MS = 86400000;
@@ -10,8 +12,9 @@ export const DEFAULT_CONFIG = Object.freeze({
   relearningStepMs: 15*60_000,
   globalNewLimit: null, // null = todas las nuevas (2/12)
   minimumNewWithBacklog: 0,
-  capacityTarget: 1000,
-  capacityAdaptive: 1000
+  calendarMode: 'natural', // los intervalos cuentan días naturales; los de descanso solo se evitan al repartir (2/12)
+  capacityTarget: Infinity, // sin tope de repasos (2/12)
+  capacityAdaptive: Infinity
 });
 
 export function roundHalfUp(n){ return Math.floor(n + 0.5); }
@@ -52,12 +55,28 @@ export function instantForDayStart(key,timeZone=DEFAULT_CONFIG.timezone){
   }
   return guess;
 }
-export function dueFromInterval(answeredAt,interval,calendar=DEFAULT_CONFIG.week,timeZone=DEFAULT_CONFIG.timezone){
+// Margen de reparto (en días de estudio) según el intervalo, como el «fuzz» de Anki: 3–10 d → ±1; 11–16 d → ±2.
+export function balanceWindow(n){if(n<3)return 0;return Math.floor(1+.15*(Math.min(7,n)-2.5)+.1*Math.max(0,Math.min(20,n)-7));}
+// Elige, dentro del margen, el día con menos carga relativa a su jornada (media jornada = la mitad de capacidad).
+// A igualdad, el día previsto y luego el más cercano. load(dayKey) = tarjetas que ya vencen ese día.
+// natural=true: los intervalos se cuentan en días naturales (la memoria no descansa el domingo) y solo se evita caer en día de descanso.
+export function balancedDay(start,n,calendar=DEFAULT_CONFIG.week,load=null,natural=false){
+  const at=m=>natural?keyFromDayNumber(dayNumber(start)+Math.max(1,m)):addEffectiveDays(start,Math.max(1,m),calendar);
+  const nominal=at(n);let w=load?balanceWindow(n):0;if(natural&&effectiveFactor(nominal,calendar)<=0)w=Math.max(w,1);
+  if(!w){if(effectiveFactor(nominal,calendar)>0)return nominal;return addEffectiveDays(nominal,1,calendar);}
+  let best=null,bestScore=Infinity;
+  for(let off=-w;off<=w;off++){if(n+off<1)continue;const k=at(n+off),f=effectiveFactor(k,calendar);if(f<=0)continue;
+    const score=((Number(load?.(k))||0)+1)/f*(1+.08*Math.abs(off))+(off<0?1e-6:0)+Math.abs(off)*1e-7;if(score<bestScore){bestScore=score;best=k;}}
+  return best||addEffectiveDays(nominal,1,calendar);
+}
+export function dueFromInterval(answeredAt,interval,calendar=DEFAULT_CONFIG.week,timeZone=DEFAULT_CONFIG.timezone,load=null,natural=false){
   if(interval<DAY_MS)return {dueAt:answeredAt+interval,dueDay:localDayKey(answeredAt+interval,timeZone),kind:'short'};
   const start=localDayKey(answeredAt,timeZone);
-  const dueDay=addEffectiveDays(start,Math.max(1,Math.round(interval/DAY_MS)),calendar);
+  const dueDay=balancedDay(start,Math.max(1,Math.round(interval/DAY_MS)),calendar,load,natural);
   return {dueAt:instantForDayStart(dueDay,timeZone),dueDay,kind:'calendar'};
 }
+// Convierte un mapa {día: nº de tarjetas} en la función de carga que usa el reparto.
+export function loadFn(dueLoad){if(!dueLoad)return null;if(typeof dueLoad==='function')return dueLoad;return k=>dueLoad[k]||0;}
 export function stepDuration(index,steps=LEARNING_STEPS){return steps[clamp(index,0,steps.length-1)];}
 export function previewAnswers(card,config={},now=Date.now()){
   // Los intervalos de cada botón salen de las mismas transiciones que se aplican al responder.
@@ -65,8 +84,8 @@ export function previewAnswers(card,config={},now=Date.now()){
   return ['again','hard','good'].map(grade=>{const r=answerCard(card||{phase:'new'},grade,now,config);return {grade,label:labels[grade],intervalMs:r.intervalMs,display:formatInterval(r.intervalMs)};});
 }
 // Días efectivos transcurridos entre la última respuesta y ahora (los de descanso no cuentan).
-export function elapsedEffectiveDays(lastAt,now,calendar=DEFAULT_CONFIG.week,timeZone=DEFAULT_CONFIG.timezone){
-  if(!lastAt||now<=lastAt)return 0;const from=localDayKey(lastAt,timeZone),to=localDayKey(now,timeZone);let n=0,k=from;
+export function elapsedEffectiveDays(lastAt,now,calendar=DEFAULT_CONFIG.week,timeZone=DEFAULT_CONFIG.timezone,natural=false){
+  if(!lastAt||now<=lastAt)return 0;const from=localDayKey(lastAt,timeZone),to=localDayKey(now,timeZone);if(natural)return Math.max(0,dayNumber(to)-dayNumber(from));let n=0,k=from;
   for(let i=0;i<400&&k<to;i++){k=keyFromDayNumber(dayNumber(k)+1);if(effectiveFactor(k,calendar)>0)n++;}return n;
 }
 export function answerCard(card,grade,answeredAt=Date.now(),config={}){
@@ -80,7 +99,9 @@ export function answerCard(card,grade,answeredAt=Date.now(),config={}){
   c.recentHistory=[...(c.recentHistory||[]),{grade,score,answeredAt}].slice(-10);
   if(fromPhase==='review'&&grade==='again')c.reviewFailures=(c.reviewFailures||0)+1;
   let intervalMs,graduated=false;
-  const late=elapsedEffectiveDays(card.lastAnsweredAt,answeredAt,cfg.week,cfg.timezone);
+  const natural=cfg.calendarMode==='natural',late=elapsedEffectiveDays(card.lastAnsweredAt,answeredAt,cfg.week,cfg.timezone,natural);
+  // Días de retraso reales: los que pasaron más allá del día que se le asignó (el reparto puede mover ±1–2 días sin que eso cuente como retraso).
+  const planned=Number.isFinite(card.dueGap)?card.dueGap:null,overdueBy=d=>Math.max(0,late-(planned??d));
   if(fromPhase==='new'){
     c.phase='learning';c.stepIndex=0;
     if(grade==='again'){c.stepIndex=0;intervalMs=cfg.learningSteps[0];}
@@ -97,12 +118,12 @@ export function answerCard(card,grade,answeredAt=Date.now(),config={}){
     else if(k>=steps.length-1){c.phase='review';c.stepIndex=null;c.nominalInterval=16;c.frozenInterval=null;intervalMs=16*DAY_MS;graduated=true;}
     else {c.stepIndex=k===0?2:k+1;
       // Acierto con retraso: si aguantó más días de los previstos, el siguiente escalón es al menos «días reales + 1».
-      if((steps[k]||0)>=DAY_MS&&late>Math.round(steps[k]/DAY_MS)){const target=late+1;let idx=steps.findIndex((ms,i)=>i>k&&ms>=target*DAY_MS);if(idx<0||target>=16)idx=steps.length;c.stepIndex=Math.max(c.stepIndex,idx);}
+      const stepDays=Math.round((steps[k]||0)/DAY_MS);if(stepDays>=1&&overdueBy(stepDays)>0){const target=stepDays+overdueBy(stepDays)+1;let idx=steps.findIndex((ms,i)=>i>k&&ms>=target*DAY_MS);if(idx<0||target>=16)idx=steps.length;c.stepIndex=Math.max(c.stepIndex,idx);}
       if(c.stepIndex>=steps.length){c.phase='review';c.stepIndex=null;c.nominalInterval=16;c.frozenInterval=null;intervalMs=16*DAY_MS;graduated=true;}else intervalMs=steps[c.stepIndex];}
   } else if(fromPhase==='review'){
     const I=clamp(c.nominalInterval||1,1,16);
     if(grade==='again'){c.phase='relearning';c.stepIndex=0;c.frozenInterval=I;c.lapses=(c.lapses||0)+1;intervalMs=cfg.relearningStepMs;}
-    else {c.nominalInterval=grade==='hard'?Math.max(1,I-1):Math.min(16,Math.max(I+1,late+1));intervalMs=c.nominalInterval*DAY_MS;}
+    else {c.nominalInterval=grade==='hard'?Math.max(1,I-1):Math.min(16,I+1+overdueBy(I));intervalMs=c.nominalInterval*DAY_MS;}
   } else if(fromPhase==='relearning'){
     const I=clamp(c.frozenInterval||c.nominalInterval||1,1,16);
     if(grade==='again'){c.stepIndex=0;intervalMs=cfg.relearningStepMs;}
@@ -112,8 +133,8 @@ export function answerCard(card,grade,answeredAt=Date.now(),config={}){
   if(c.phase==='relearning'&&intervalMs<DAY_MS)c.nominalInterval=0;
   c.plannedDay=null;
   c.calendarConfigVersion=cfg.calendarConfigVersion||c.calendarConfigVersion||1;
-  const due=dueFromInterval(answeredAt,intervalMs,cfg.week,cfg.timezone);
-  c.dueAt=due.dueAt;c.dueDay=due.dueDay;c.dueKind=due.kind;c.reviewCount=(c.reviewCount||0)+1;
+  const due=dueFromInterval(answeredAt,intervalMs,cfg.week,cfg.timezone,loadFn(cfg.dueLoad),natural);
+  c.dueAt=due.dueAt;c.dueDay=due.dueDay;c.dueKind=due.kind;c.dueGap=due.kind==='calendar'?elapsedEffectiveDays(answeredAt,due.dueAt,cfg.week,cfg.timezone,natural):null;c.reviewCount=(c.reviewCount||0)+1;
   c.revision=(c.revision||0)+1;c.updatedAt=answeredAt;
   return {card:c,fromPhase,toPhase:c.phase,intervalMs,due,graduated};
 }
