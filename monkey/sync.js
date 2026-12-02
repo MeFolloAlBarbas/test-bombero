@@ -8,15 +8,17 @@
 //   log/{id}   → un documento por envío con lo que ha cambiado (escribir cuesta 1 escritura, da igual cuántas tarjetas lleve).
 //   snap/{i}   → una foto completa del estado, en trozos de ≤ 1.200 tarjetas (~300 KB).
 //   monkey/{pid} → { snapT, upTo, chunks }: cuándo se hizo la última foto y hasta qué envío incluye.
-// Cuando hay más de 25 envíos acumulados, el dispositivo que lo detecta hace una foto nueva y borra los envíos que ya incluye:
-// así lo guardado no crece con el tiempo (≈ 250 bytes por tarjeta y persona, más ≤ 25 envíos pequeños).
+// Los envíos se guardan 14 días; después, el primer dispositivo que se abre rehace la foto y borra los antiguos. Así lo guardado no crece
+// con el tiempo (≈ 350 bytes por tarjeta estudiada: 12.000 tarjetas ≈ 4 MB, más los envíos de 2 semanas ≈ 1–2 MB) y un dispositivo
+// usado en los últimos 14 días se pone al día solo con los envíos, sin descargar la foto entera.
 //
 // Gasto aproximado por persona y día de estudio (cuota gratuita: 20.000 escrituras y 50.000 lecturas al día):
 //   escrituras: 1 por envío (como mucho uno cada 3 min mientras estudias + uno al salir) → ~10–20;
-//   lecturas: 1 por cada envío nuevo que recibe cada dispositivo abierto + 2–3 al abrir Monkey → ~20–40.
-//   Con 100 personas usando Monkey a diario: ~2.000 escrituras (10 %) y ~4.000 lecturas (8 %).
+//   lecturas: 1 por cada envío nuevo que recibe cada dispositivo abierto + 3–4 al abrir Monkey → ~20–40;
+//   cada 2 semanas, la foto: ~6 escrituras + borrar los envíos viejos.
+//   Cada petición cuesta además 1 lectura de las reglas (comprobar que el dispositivo es de esa persona).
 
-import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1796216330';
+import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1796218393';
 
 // Nombres cortos para que cada tarjeta ocupe poco (~150–250 bytes estudiada; las nuevas sin tocar no se suben).
 const SHORT={phase:'p',stepIndex:'si',nominalInterval:'ni',frozenInterval:'fi',dueAt:'da',dueDay:'dd',dueKind:'dk',dueGap:'dg',suspended:'su',introducedDay:'iy',introducedAt:'ia',
@@ -24,23 +26,29 @@ const SHORT={phase:'p',stepIndex:'si',nominalInterval:'ni',frozenInterval:'fi',d
   monkeyHard:'mh',monkeyGood:'mg',monkeyLapses:'ml',monkeyScoreSum:'ms',reviewCount:'rc',lapses:'lp',reviewFailures:'rf',totalResponses:'tr',totalAgain:'ta',totalHard:'th',totalGood:'tg',scoreSum:'ss'};
 const CARD_KEYS=Object.keys(SHORT),LONG=Object.fromEntries(Object.entries(SHORT).map(([k,v])=>[v,k]));
 // Valores de una tarjeta nueva sin estudiar: no se envían (si falta un campo, vale esto).
+// Contadores juntos en una sola cadena «14,1,,14,…» y fechas en base 36: ~250 bytes por tarjeta estudiada.
+const COUNTERS=['reviewCount','lapses','reviewFailures','totalResponses','totalAgain','totalHard','totalGood','scoreSum','monkeyReviewCount','monkeyAgain','monkeyHard','monkeyGood','monkeyLapses','monkeyScoreSum','sourceReviewCount'];
+const TIMES=['dueAt','lastAnsweredAt','firstAnsweredAt','introducedAt'];
 const DEFAULTS={phase:'new',nominalInterval:0,dueAt:0,dueKind:'new',sourceReviewCount:0,monkeyReviewCount:0,monkeyAgain:0,monkeyHard:0,monkeyGood:0,monkeyLapses:0,monkeyScoreSum:0,reviewCount:0,lapses:0,reviewFailures:0,totalResponses:0,totalAgain:0,totalHard:0,totalGood:0,scoreSum:0};
 const LOCAL_ONLY=new Set(['revision','plannedDay','previousPlannedDay','planDateChangedAt','monkeyHistory','orphan','conflict','generation','key','deckPath','deckName','recentHistory']);
 const SETTINGS_KEYS=['week','globalNewLimit','minimumNewWithBacklog','cardTheme','timezone','calendarConfigVersion','calendarMode'];
-const THROTTLE_MS=3*60_000,MAX_LOG=25,MAX_ENTRY=1500,MAX_BYTES=700_000,DAILY_DAYS=90;
+const THROTTLE_MS=3*60_000,MAX_LOG=250,KEEP_LOG_MS=14*864e5,MAX_ENTRY=1500,MAX_BYTES=700_000,DAILY_DAYS=90;
 // Reparte [clave, valor] en grupos que quepan holgados en un documento de Firestore (límite 1 MiB).
 export function splitBySize(pairs,maxBytes=MAX_BYTES){const out=[];let cur=[],size=0;for(const p of pairs){const n=JSON.stringify(p).length;if(cur.length&&size+n>maxBytes){out.push(cur);cur=[];size=0;}cur.push(p);size+=n;}if(cur.length)out.push(cur);return out;}
 
+const keepMs=()=>Number(globalThis.__mkKeepLogMs)||KEEP_LOG_MS; // (en pruebas se puede acortar)
 export function hash(str){let h=0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
 const GRADE={a:'again',h:'hard',g:'good'},SCORE={again:0,hard:.5,good:1};
-export function packHistory(list){return (list||[]).slice(-10).map(x=>(x.grade||'good')[0]+Math.round(x.answeredAt||0).toString(36)).join(',');}
-export function unpackHistory(s){if(!s)return [];return s.split(',').filter(Boolean).map(x=>{const grade=GRADE[x[0]]||'good';return {grade,score:SCORE[grade],answeredAt:parseInt(x.slice(1),36)||0};});}
+export function packHistory(list,ref=0){return (list||[]).slice(-10).map(x=>(x.grade||'good')[0]+(ref?Math.round((ref-(x.answeredAt||0))/1000):Math.round(x.answeredAt||0)).toString(36)).join(',')+(ref&&list?.length?'':'');}
+export function unpackHistory(s,ref=0){if(!s)return [];return s.split(',').filter(Boolean).map(x=>{const grade=GRADE[x[0]]||'good',v=parseInt(x.slice(1),36)||0;return {grade,score:SCORE[grade],answeredAt:ref?ref-v*1000:v};});}
 const clean=o=>{const out={};for(const [k,v] of Object.entries(o))if(v!==undefined&&v!==null&&v!==false&&v!=='')out[k]=v;return out;};
 
 // Estado compacto (lo que se sube) de cada cosa.
-export function cardState(c){const s={};for(const k of CARD_KEYS){const v=c[k];if(v===undefined||v===null||v===false||v===''||DEFAULTS[k]===v)continue;s[SHORT[k]]=v;}const h=packHistory(c.recentHistory);if(h)s.h=h;if(c.deletedAt)s.del=c.deletedAt;
+export function cardState(c){const s={};for(const k of CARD_KEYS){if(COUNTERS.includes(k)||TIMES.includes(k))continue;const v=c[k];if(v===undefined||v===null||v===false||v===''||DEFAULTS[k]===v)continue;s[SHORT[k]]=v;}
+  for(const k of TIMES)if(c[k])s[SHORT[k]]=Math.round(c[k]).toString(36);const n=COUNTERS.map(k=>c[k]?String(c[k]):'').join(',').replace(/,+$/,'');if(n)s.n=n;
+  const h=packHistory(c.recentHistory,c.lastAnsweredAt);if(h)s.h=h;if(c.deletedAt)s.del=c.deletedAt;
   if(!c.generation||c.localContentOverride){const x={};for(const [k,v] of Object.entries(c))if(!CARD_KEYS.includes(k)&&!LOCAL_ONLY.has(k)&&k!=='deletedAt'&&k!=='id')x[k]=v;s.x=clean(x);}return s;}
-export function expandCard(s){const e={};for(const [k,v] of Object.entries(s||{}))if(LONG[k])e[LONG[k]]=v;return e;}
+export function expandCard(s){const e={};for(const [k,v] of Object.entries(s||{}))if(LONG[k])e[LONG[k]]=TIMES.includes(LONG[k])?parseInt(v,36):v;if(s?.n){s.n.split(',').forEach((v,i)=>{if(v!=='')e[COUNTERS[i]]=Number(v);});}return e;}
 const isPlainNew=s=>!Object.keys(s).length;
 export function deckState(d){const x={};for(const [k,v] of Object.entries(d))if(!['children','revision','generation','key','id'].includes(k))x[k]=v;return clean(x);}
 export function noteState(n){const x={};for(const [k,v] of Object.entries(n))if(!['revision','generation','key','id'].includes(k))x[k]=v;return clean(x);}
@@ -50,14 +58,16 @@ const needsNote=n=>!n.generation||n.localContentOverride;
 // Aplica el estado remoto a una tarjeta local (devuelve la tarjeta nueva o null si no existe aquí y no trae contenido).
 export function applyCardState(local,s,id){if(!local&&!s.x)return null;const c={...(local||{}),...(local?{}:s.x),id},e=expandCard(s);
   if(local&&s.x)Object.assign(c,s.x);for(const k of CARD_KEYS){if(k in e)c[k]=e[k];else if(k in DEFAULTS)c[k]=DEFAULTS[k];else delete c[k];}
-  c.recentHistory=unpackHistory(s.h);if(s.del)c.deletedAt=s.del;else delete c.deletedAt;c.revision=(local?.revision||0)+1;return c;}
+  c.recentHistory=unpackHistory(s.h,e.lastAnsweredAt||0);if(s.del)c.deletedAt=s.del;else delete c.deletedAt;c.revision=(local?.revision||0)+1;return c;}
 // ¿Gana lo remoto? Si aquí no ha cambiado nada desde la última sincronización, sí. Si las dos han cambiado, gana la respuesta más reciente.
 export function remoteWins({localChanged,localCard,remote,storedM}){if((remote.m||0)<(storedM||0))return false;if(!localChanged)return true;
-  const la=localCard?.lastAnsweredAt||0,ra=remote.s?.la||0;if(ra!==la)return ra>la;return (remote.m||0)>(localCard?.updatedAt||0);}
+  const la=localCard?.lastAnsweredAt||0,ra=remote.s?.la?parseInt(remote.s.la,36):0;if(ra!==la)return ra>la;return (remote.m||0)>(localCard?.updatedAt||0);}
 
 export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus=()=>{}}){
   const {fs,db:fdb,pid}=ctx;const base=fs.doc(fdb,'monkey',pid),logCol=fs.collection(fdb,'monkey',pid,'log'),snapCol=fs.collection(fdb,'monkey',pid,'snap');
-  let meta=null,unsub=null,timer=null,lastFlush=0,flushing=null,pulling=null,stopped=false,logCount=0;
+  let meta=null,unsub=null,timer=null,lastFlush=0,flushing=null,pulling=null,stopped=false,logCount=0,retry=null,fails=0,startedOk=false;
+  // Si algo falla (sin conexión, reglas aún no publicadas…), se reintenta solo: 20 s, 1 min, 3 min, 10 min.
+  function retryLater(){if(stopped||retry)return;const ms=[20_000,60_000,180_000,600_000][Math.min(fails++,3)];retry=setTimeout(()=>{retry=null;start().catch(()=>{});},ms);}
   const db=()=>getDb();
   async function loadMeta(){meta=(await getOne(db(),'settings','syncMeta'))?.value||{lastT:0,seen:[],h:{},m:{}};meta.h=meta.h||{};meta.m=meta.m||{};meta.seen=meta.seen||[];return meta;}
   const saveMeta=()=>putOne(db(),'settings',{key:'syncMeta',value:meta});
@@ -78,8 +88,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   // Enviar lo que ha cambiado (un documento por envío).
   async function flush(force=false){if(stopped)return;if(flushing)return flushing;if(!force&&Date.now()-lastFlush<THROTTLE_MS){schedule();return;}
     flushing=(async()=>{try{await pulling;const changed=changedStates(),keys=Object.keys(changed);if(!keys.length)return;
-      if(!meta.snapT&&!(await fs.getDoc(base)).exists()){await compact();return;}            // primera vez: se sube una foto completa
-      if(keys.length>MAX_ENTRY){await compact();return;}
+      if(!meta.snapT&&!(await fs.getDoc(base)).exists()){await compact(true);return;}        // primera vez: se sube una foto completa
       const now=Date.now(),parts=splitBySize(keys.map(k=>[k,{s:changed[k],m:now}]));
       for(const part of parts)await fs.setDoc(fs.doc(logCol),{dev:deviceId,t:fs.serverTimestamp(),e:Object.fromEntries(part)});logCount+=parts.length;for(const k of keys){meta.h[k]=hash(JSON.stringify(changed[k]));meta.m[k]=now;}lastFlush=now;await saveMeta();onStatus('ok');
     }catch(e){console.warn('[Monkey] sincronización (envío):',e);onStatus('error',e);schedule(60_000);}finally{flushing=null;}})();return flushing;}
@@ -120,24 +129,32 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
 
   // Recibir: al abrir, mira si hay una foto más nueva; luego escucha los envíos nuevos en tiempo real.
   async function start(){await loadMeta();onStatus('syncing');
-    pulling=(async()=>{const b=await fs.getDoc(base);const info=b.exists()?b.data():null;
-      if(info?.snapT&&info.snapT.toMillis()>meta.lastT){const snap=await readSnapshot();await applyAndReload(snap);meta.lastT=info.upTo?.toMillis?.()??info.snapT.toMillis();meta.seen=[];meta.snapT=info.snapT.toMillis();await saveMeta();}
-      else if(info?.snapT)meta.snapT=info.snapT.toMillis();})().catch(e=>{console.warn('[Monkey] sincronización (foto):',e);onStatus('error',e);}).finally(()=>{pulling=null;});
-    await pulling;if(stopped)return;listen();schedule(4_000);}
+    let ok=true;pulling=(async()=>{const b=await fs.getDoc(base);const info=b.exists()?b.data():null;
+      const prunedTo=info?.prunedTo?.toMillis?.()||0;
+      if(info?.snapT&&(!meta.lastT||prunedTo>meta.lastT)){const snap=await readSnapshot();await applyAndReload(snap);meta.lastT=info.upTo?.toMillis?.()||0;meta.seen=[];meta.snapT=info.snapT.toMillis();await saveMeta();}
+      else if(info?.snapT)meta.snapT=info.snapT.toMillis();})().catch(e=>{ok=false;console.warn('[Monkey] sincronización (inicio):',e);onStatus('error',e);}).finally(()=>{pulling=null;});
+    await pulling;if(stopped)return;if(!ok){retryLater();return;}fails=0;startedOk=true;listen();schedule(4_000);
+    // Una vez por sesión: si hay envíos de hace más de 14 días, se rehace la foto y se borran (los dispositivos usados en las últimas 2 semanas nunca necesitan descargar la foto).
+    setTimeout(async()=>{if(stopped)return;try{const old=await fs.getDocs(fs.query(logCol,fs.where('t','<',fs.Timestamp.fromMillis(Date.now()-keepMs())),fs.limit(1)));if(old.size)await compact();}catch(e){console.warn('[Monkey] sincronización (limpieza):',e);}},Number(globalThis.__mkCleanupDelay)||20_000);}
   function listen(){unsub?.();const q=fs.query(logCol,fs.where('t','>=',fs.Timestamp.fromMillis(meta.lastT||0)),fs.orderBy('t'));
     unsub=fs.onSnapshot(q,async qs=>{if(qs.metadata?.hasPendingWrites&&qs.docChanges().every(ch=>ch.doc.data().dev===deviceId))return;
-      logCount=qs.size;await handleLogDocs(qs.docs);onStatus('ok');
-      if(logCount>MAX_LOG)compact().catch(e=>console.warn('[Monkey] sincronización (foto):',e));},e=>{console.warn('[Monkey] sincronización (escucha):',e);onStatus('error',e);});}
+      logCount=qs.size;await handleLogDocs(qs.docs);fails=0;onStatus('ok');},e=>{console.warn('[Monkey] sincronización (escucha):',e);onStatus('error',e);unsub?.();unsub=null;retryLater();});}
 
-  // Foto completa + borrado de los envíos que ya incluye (mantiene el tamaño acotado).
-  async function compact(){const all=localStates(),now=Date.now(),entries=Object.entries(all).map(([k,s])=>[k,{s,m:meta.m[k]||now}]);
-    const chunks=splitBySize(entries).map(part=>Object.fromEntries(part));
-    const old=await fs.getDocs(fs.query(logCol,fs.where('t','<=',fs.Timestamp.fromMillis(meta.lastT||0))));const prevSnap=await fs.getDocs(snapCol);
+  // Foto completa + borrado de los envíos de hace más de 14 días.
+  // Importante: la foto nueva se construye con lo que ya está en el servidor (foto anterior + envíos que se van a borrar),
+  // no con lo que tiene este dispositivo, que puede no tener todos los mazos importados. Solo la primera foto sale del dispositivo.
+  async function compact(initial=false){const now=Date.now();let merged={},prunedTo=0,old=null;const prevBase=(await fs.getDoc(base)).data()||{};
+    if(initial){for(const [k,st] of Object.entries(localStates()))merged[k]={s:st,m:meta.m[k]||now};}
+    else{merged=await readSnapshot();const cut=Math.min(meta.lastT||0,now-keepMs());old=await fs.getDocs(fs.query(logCol,fs.where('t','<=',fs.Timestamp.fromMillis(cut)),fs.orderBy('t')));
+      if(!old.size)return;old.forEach(d=>{const x=d.data(),t=x.t?.toMillis?.()||0;if(t>prunedTo)prunedTo=t;for(const [k,v] of Object.entries(x.e||{}))if(!merged[k]||(merged[k].m||0)<=(v.m||0))merged[k]=v;});
+      for(const [k,v] of Object.entries(merged))if(k.startsWith('c:')&&v.s&&!Object.keys(v.s).length)delete merged[k];}   // tarjetas que han vuelto a «nueva»: no ocupan
+    const chunks=splitBySize(Object.entries(merged)).map(part=>Object.fromEntries(part)),prevSnap=await fs.getDocs(snapCol);
     const batch=fs.writeBatch(fdb);chunks.forEach((e,i)=>batch.set(fs.doc(snapCol,String(i)),{e,t:fs.serverTimestamp()}));
-    prevSnap.forEach(doc=>{if(Number(doc.id)>=chunks.length)batch.delete(doc.ref);});let n=0;old.forEach(doc=>{if(n++<400)batch.delete(doc.ref);});
-    batch.set(base,{snapT:fs.serverTimestamp(),upTo:fs.Timestamp.fromMillis(meta.lastT||0),chunks:chunks.length,by:deviceId,v:1});await batch.commit();
-    for(const [k,s] of Object.entries(all)){meta.h[k]=hash(JSON.stringify(s));meta.m[k]=meta.m[k]||now;}meta.snapT=now;lastFlush=now;await saveMeta();onStatus('ok');}
+    prevSnap.forEach(doc=>{if(Number(doc.id)>=chunks.length)batch.delete(doc.ref);});let n=0;old?.forEach(doc=>{if(n++<450)batch.delete(doc.ref);});
+    const upTo=Math.max(prunedTo,prevBase.upTo?.toMillis?.()||0);
+    batch.set(base,{snapT:fs.serverTimestamp(),upTo:fs.Timestamp.fromMillis(upTo),prunedTo:fs.Timestamp.fromMillis(upTo),chunks:chunks.length,by:deviceId,v:2});await batch.commit();
+    if(initial){for(const [k,v] of Object.entries(merged)){meta.h[k]=hash(JSON.stringify(v.s));meta.m[k]=v.m;}lastFlush=now;}meta.snapT=now;await saveMeta();onStatus('ok');}
 
-  function stop(){stopped=true;clearTimeout(timer);unsub?.();unsub=null;}
+  function stop(){stopped=true;clearTimeout(timer);clearTimeout(retry);unsub?.();unsub=null;}
   return {start,flush,schedule:()=>schedule(),flushNow:()=>flush(true),stop,applyPending,compact};
 }

@@ -1,4 +1,4 @@
-import {answerCard, createOperationId, classifyCard, taskOriginCategory, localDayKey} from './core.js?v=1796216330';
+import {answerCard, createOperationId, classifyCard, taskOriginCategory, localDayKey} from './core.js?v=1796218393';
 
 export const DB_VERSION=4;
 const STORES={
@@ -132,7 +132,7 @@ export async function createDailySession(db,{deckId,day=localDayKey(),tasks:task
   await done(tx);return session;
 }
 export async function closePriorSessions(db,currentDay){
-  const tx=db.transaction(['sessions','tasks'],'readwrite'),sessions=tx.objectStore('sessions').getAll(),tasks=tx.objectStore('tasks').getAll();let a=false,b=false,oldIds=new Set();const finish=()=>{if(!a||!b)return;for(const s of sessions.result)if(s.day<currentDay&&s.status==='active'){s.status='replanned';s.closedAt=Date.now();tx.objectStore('sessions').put(s);oldIds.add(s.id);}for(const t of tasks.result)if(oldIds.has(t.sessionId)&&(t.status==='pending'||t.status==='waiting')){t.status='replanned';tx.objectStore('tasks').put(t);}};sessions.onsuccess=()=>{a=true;finish();};tasks.onsuccess=()=>{b=true;finish();};await done(tx);
+  const tx=db.transaction(['sessions','tasks'],'readwrite'),sessions=tx.objectStore('sessions').getAll(),tasks=tx.objectStore('tasks').getAll();let a=false,b=false,oldIds=new Set();const finish=()=>{if(!a||!b)return;for(const s of sessions.result)if(s.day<currentDay&&s.status==='active'){s.status='replanned';s.closedAt=Date.now();tx.objectStore('sessions').put(s);oldIds.add(s.id);}const keep=new Set(sessions.result.filter(s=>s.day>=currentDay).map(s=>s.id));/* las listas de días anteriores ya no sirven: se borran para que no se acumulen (2/12) */for(const t of tasks.result)if(!keep.has(t.sessionId))tx.objectStore('tasks').delete(t.id);for(const s of sessions.result)if(s.day<currentDay){if(!oldIds.has(s.id)&&s.status==='active'){s.status='replanned';s.closedAt=Date.now();}tx.objectStore('sessions').put({id:s.id,day:s.day,deckId:s.deckId,status:s.status,closedAt:s.closedAt||Date.now()});}};sessions.onsuccess=()=>{a=true;finish();};tasks.onsuccess=()=>{b=true;finish();};await done(tx);
 }
 export async function getTasksForSession(db,sessionId){const tx=db.transaction('tasks','readonly'),complete=done(tx),rows=await req(tx.objectStore('tasks').index('sessionId').getAll(sessionId));await complete;return rows;}
 export async function getSessionTasks(db,sessionId,deckScope=null){const all=await getTasksForSession(db,sessionId),allowed=deckScope?new Set(deckScope):null;return all.filter(t=>t.status==='pending'&&(!allowed||allowed.has(t.deckId))).sort((a,b)=>(a.order??0)-(b.order??0)||a.dueAt-b.dueAt);}
@@ -236,3 +236,7 @@ function batchTx(db,items,restore,deviceId){
 }
 export function softDeleteMany(db,items,deviceId='device'){return items.length?batchTx(db,items,false,deviceId):Promise.resolve(0);}
 export function undoDeleteMany(db,items,deviceId='device'){return items.length?batchTx(db,items,true,deviceId):Promise.resolve(0);}
+
+// Limpieza local (2/12): el registro de operaciones ya no se usa para sincronizar; se guardan solo los últimos 60 días.
+export async function pruneOperations(db,maxAgeMs=60*864e5){const limit=Date.now()-maxAgeMs,tx=db.transaction('operations','readwrite');let n=0;const cur=tx.objectStore('operations').openCursor();
+  cur.onsuccess=()=>{const c=cur.result;if(!c)return;if((c.value.createdAt||0)<limit){c.delete();n++;}c.continue();};await done(tx);return n;}
