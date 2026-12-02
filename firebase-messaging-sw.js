@@ -1,7 +1,61 @@
-// Service worker de avisos (notificaciones push).
+// Service Worker único de Test Bombero Madrid: notificaciones + app shell offline.
+// Mantiene el ámbito existente /test-bombero/ y no cachea datos privados ni Firebase.
 const URL_APP = 'https://mefolloalbarbas.github.io/test-bombero/#inicio';
+const APP_CACHE = 'tbm-app-shell-v6';
+// Solo la carcasa de la app y Monkey. Sin decoder.wasm (2,5 MB: se descarga solo al importar un Anki moderno)
+// ni imágenes pesadas, para no cargar a todos los usuarios.
+const APP_FILES = [
+  'index.html','version.txt','manifest.webmanifest','firebase-config.js',
+  'monkey/main.js','monkey/core.js','monkey/storage.js','monkey/planner.js','monkey/note-editor.js',
+  'monkey/search.js','monkey/anki-import.js','monkey/anki-worker.js','monkey/sqlite-reader.js',
+  'monkey/zip-reader.js','monkey/backup.js','monkey/media-utils.js','monkey/zstd-decoder.js',
+  'monkey/vendor/zstd/wasm_exec.js','monkey/monkey.css',
+  'img/favicon.png','img/icon-192.png','img/icon-512.png'
+];
+const scopeURL = new URL('./', self.registration.scope);
+const scoped = path => new URL(path, scopeURL).toString();
 
-// Al pulsar el aviso: abrir la web (o traerla al frente si ya está abierta).
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(APP_CACHE);
+    // Uno a uno: si falta algún archivo, el Service Worker se instala igual (los avisos no pueden depender de la caché).
+    await Promise.all(APP_FILES.map(f => cache.add(scoped(f)).catch(() => {})));
+    // No skipWaiting: una versión nueva espera a que se cierre la versión en uso.
+  })());
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k.startsWith('tbm-app-shell-') && k !== APP_CACHE).map(k => caches.delete(k)));
+  })());
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith('.enc') || url.pathname.includes('/firestore')) return;
+  const isNavigation = request.mode === 'navigate' || request.destination === 'document';
+  const isAppStatic = /\.(?:js|css|json|webmanifest|png|webp|svg|ico|woff2?)$/i.test(url.pathname) || url.pathname.endsWith('/');
+  if (!isNavigation && !isAppStatic) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(APP_CACHE);
+    // Todo de la red primero (así nunca se mezclan versiones tras una actualización); la caché solo sin conexión.
+    {
+      try {
+        const response = await fetch(request);
+        if (response.ok && response.type === 'basic') await cache.put(isNavigation ? scoped('index.html') : new URL(url.pathname, url.origin).toString(), response.clone());
+        return response;
+      } catch {
+        if (!isNavigation) return (await cache.match(request, {ignoreSearch: true})) || Response.error();
+        return (await cache.match(request)) || (await cache.match(scoped('index.html')));
+      }
+    }
+  })());
+});
+
 self.addEventListener('notificationclick', e => {
   e.stopImmediatePropagation();
   e.notification.close();
@@ -25,8 +79,6 @@ importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-com
 importScripts('firebase-config.js');
 firebase.initializeApp(self.FIREBASE_CONFIG);
 const messaging = firebase.messaging();
-
-// Los avisos llegan como datos y los muestra este service worker.
 messaging.onBackgroundMessage(p => {
   if (p.notification) return;
   const d = p.data || {};
