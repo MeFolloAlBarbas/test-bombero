@@ -1,7 +1,7 @@
 // Google Drive de cada persona (carpeta oculta de la app, «appDataFolder»): ahí se guardan los .apkg importados
 // y las imágenes, audios y vídeos añadidos en Monkey, para que los demás dispositivos los descarguen solos.
 // Monkey solo puede ver esa carpeta suya: no ve ni toca nada más del Drive.
-export const CLIENT_ID='';
+export const CLIENT_ID='546272558520-onoe3m42vmugtd2cevt27vfnbm4ufdso.apps.googleusercontent.com';
 const SCOPE='https://www.googleapis.com/auth/drive.appdata',TK='mk-drive-token',ON='mk-drive-on',SMALL=4.5*1024*1024;
 let client=null,token=null,exp=0,loading=null,waiters=[];
 export const configured=()=>!!CLIENT_ID;
