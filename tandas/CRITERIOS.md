@@ -213,6 +213,11 @@ Resultado de la prueba del 28/11 (seguimos buscando la fórmula):
   (más filtros, tubería más gruesa, agua «suave») y un **límite físico o químico** que la anula, como el pozo.
 - **RECHAZADAS**: 1070 (CTE, «no se exigen BIE» en viviendas), 1071 (diferencial frente a PIA de 10 A) y 1072 (comparar
   factores de caída). Hasta que el usuario diga otra cosa, dar prioridad al patrón de las aceptadas.
+- **3/12/2026, lote del 2/12: aceptadas 1357** (caldera de carbón sobrecalentada: mantener la bomba, no cortar corriente ni
+  aislar), **1358** (dos anclajes: cinta larga, V cerrada), **1359** (gasolina en garaje: extraer a ras de suelo), **1361**
+  (250 ppm de CO: ERA, el ABEK no retiene CO) y **1362** (red mallada: cerrar también el otro lado) — «me gustan bastante
+  bastante». **Rechazada 1360** (regleta quemada por borne flojo → rehacer la conexión): «se deduce», la correcta es el
+  arreglo obvio que haría cualquiera; la trampa tiene que hacer dudar al que sabe, no solo al que no sabe.
 **De momento TODAS las de deducir se marcan con `"revisar": "deducción"`**: el usuario quiere verlas antes de subirlas
 (al menos las primeras). **Las hace SOLO la tarea 1 (20:37): exactamente 6 en total cada noche**, una por día de calendario
 (lunes a sábado), muy cuidadas y de temas distintos. **Las tareas 2 a 5 NO hacen ninguna pregunta de deducir** (decidido por el

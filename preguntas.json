@@ -32689,5 +32689,145 @@
 10
 ]
 }
+},
+{
+"id": 1357,
+"t": "ACS",
+"d": "difícil",
+"q": "Caldera comunitaria de carbón, cargada por la mañana. Tras un fallo de su regulación, el agua del circuito está cada vez más caliente. ¿Qué medida evita que la instalación llegue a sobrepresión?",
+"o": [
+"Cortar la corriente del cuarto de calderas para pararla.",
+"Mantener la bomba en marcha para que el agua siga circulando.",
+"Cerrar las llaves de ida y retorno para aislar la caldera."
+],
+"c": 1,
+"o4": "Abrir del todo la puerta del hogar para que se enfríe.",
+"que": "Qué dice el manual: en una caldera de combustible sólido, si un <mark>corte eléctrico</mark> apaga los sistemas de control, <mark>todo el combustible cargado sigue ardiendo</mark> y el agua llega a <mark>ebullición porque la bomba ya no la impulsa</mark>; aparecen sobrepresiones que debería controlar la válvula de seguridad.",
+"porque": "Paso a paso: el carbón ya cargado no se apaga al quitar la corriente, así que el calor sigue entrando. Ese calor solo sale de la caldera si el agua circula y lo reparte por la instalación. Cortar la corriente para la bomba, y aislar la caldera deja el agua encerrada junto al fuego: en los dos casos el agua se calienta hasta hervir y sube la presión.",
+"ojo": "Las dos opciones «prudentes» (cortar la corriente, cerrar llaves) son justo las que provocan el problema. Además, abrir de golpe la puerta del hogar puede provocar un backdraft: el manual pide abrirla con control.",
+"rec": "Con combustible sólido, el fuego no se apaga con el interruptor: que el agua siga moviéndose.",
+"f": "Instalaciones de la edificación. ACS (Tema 20), aparatos productores de calor, pág. 48",
+"tq": "Caldera de carbón cargada que se sobrecalienta: ¿qué evita la sobrepresión?",
+"ta": "Mantener la bomba en marcha (cortar corriente o aislar la caldera la hace hervir).",
+"src": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+48
+]
+},
+"apl": 1,
+"ded": 1
+},
+{
+"id": 1358,
+"t": "Trabajos en altura",
+"d": "difícil",
+"q": "Para colgar la cuerda de un rescate tienes dos anclajes buenos separados 2 m entre sí y una cinta. ¿Cómo montas el reparto para que cada anclaje soporte menos carga?",
+"o": [
+"Con la cinta corta y bien tensada, casi recta entre los anclajes.",
+"Da igual: con dos anclajes, cada uno soporta la mitad.",
+"Con la cinta larga, para que los ramales queden poco abiertos."
+],
+"c": 2,
+"o4": "Con la cinta pasada por un solo anclaje y el otro de seguro.",
+"que": "Qué dice el manual: con dos anclajes unidos se forma un <mark>triángulo de fuerzas</mark> y el esfuerzo en cada uno <mark>aumenta a medida que se abre el ángulo</mark> entre ramales. Con una fuerza de choque de 6 kN: a <mark>60° → 58 %</mark> en cada anclaje, a <mark>120° → 100 %</mark>, a <mark>150° → 174 %</mark> y a <mark>170° → 575 %</mark>. Lo aconsejable es no pasar de <mark>60°</mark>.",
+"porque": "Paso a paso: con dos anclajes a 2 m, una cinta corta y tensa deja los ramales casi en línea, con un ángulo cercano a 180°. Así casi toda la fuerza de cada ramal tira hacia los lados, contra el otro anclaje, y muy poca sujeta la carga hacia arriba: cada anclaje acaba soportando varias veces el peso. Una cinta larga cierra la V y cada ramal tira casi en vertical.",
+"ojo": "Tensar «para que quede firme» parece más seguro y es lo que sobrecarga los anclajes. Que cada uno lleve la mitad solo se cumple con ramales casi paralelos.",
+"rec": "V cerrada, anclajes tranquilos; cinta recta, anclajes al límite.",
+"f": "Seguridad en trabajos verticales (NTP del INSST, Tema 23), pág. 15",
+"tq": "Dos anclajes separados: ¿cinta tensa o V cerrada?",
+"ta": "V cerrada (≤ 60°): con la cinta casi recta cada anclaje soporta varias veces la carga.",
+"src": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+15
+]
+},
+"apl": 1,
+"ded": 1
+},
+{
+"id": 1359,
+"t": "NRBQ",
+"d": "difícil",
+"q": "Un camión ha derramado mucha gasolina en la planta −2 de un garaje subterráneo, sin fuego. Hay que ventilar la planta. ¿Cómo lo hacéis?",
+"o": [
+"Extrayendo por los exutorios y rejillas del techo, como con el humo.",
+"Extrayendo el aire a ras de suelo, desde la zona más baja.",
+"Echando agua a chorro para arrastrar la gasolina al sumidero."
+],
+"c": 1,
+"o4": "Abriendo solo la rampa y esperando a que suban solos.",
+"que": "Qué dice el manual: en un vertido de gasolina, <mark>los vapores son cuatro veces más densos que el aire</mark> (densidad relativa 4), así que <mark>se quedan en el suelo sin dispersarse</mark>; y el líquido (0,8) <mark>flota sobre el agua</mark>.",
+"porque": "Paso a paso: el humo de un incendio sube porque está caliente; los vapores de gasolina, a temperatura ambiente y cuatro veces más pesados que el aire, se extienden por el suelo y se acumulan en los puntos más bajos. Para sacarlos hay que aspirar desde abajo; si se extrae por el techo, solo se renueva el aire limpio de arriba y la capa explosiva sigue a ras de suelo.",
+"ojo": "Ventilar «como siempre» por arriba es lo tentador. El agua a chorro tampoco: la gasolina flota, se extiende más y se lleva al alcantarillado, donde sus vapores pueden explotar. Y todo sin fuentes de ignición: los vapores son inflamables.",
+"rec": "Humo caliente sube; vapor de gasolina se arrastra.",
+"f": "Riesgo NRBQ (Tema 17), pág. 10",
+"tq": "Derrame de gasolina en garaje subterráneo: ¿por dónde se ventila?",
+"ta": "Extrayendo a ras de suelo (vapores 4 veces más densos que el aire).",
+"src": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+10
+]
+},
+"apl": 1,
+"ded": 1
+},
+{
+"id": 1361,
+"t": "EPI",
+"d": "difícil",
+"q": "Tras apagar el incendio de un coche en un garaje, vais a revisar la planta. El detector marca 20,9 % de O₂ y 250 ppm de CO. ¿Qué protección respiratoria lleváis?",
+"o": [
+"Máscara completa con filtro combinado ABEK2-P3.",
+"Equipo de respiración autónomo (ERA).",
+"Mascarilla autofiltrante FFP3."
+],
+"c": 1,
+"o4": "Mascarilla quirúrgica doble.",
+"que": "Qué dice el manual: los filtros se identifican por el contaminante que retienen: <mark>A</mark> vapores orgánicos de ebullición superior a 65 °C, <mark>B</mark> gases inorgánicos (cloro, sulfhídrico, cianhídrico), <mark>E</mark> SO₂ y HCl, <mark>K</mark> amoniaco, <mark>P</mark> partículas. El <mark>monóxido de carbono</mark> necesita un filtro específico <mark>CO</mark>, de un solo uso.",
+"porque": "Paso a paso: hay oxígeno suficiente, así que el problema es solo el CO. Un filtro ABEK2-P3 suena a «el más completo», pero ninguna de sus letras incluye el CO: el monóxido lo atraviesa. Una FFP3 solo para partículas. Entre las opciones, solo el ERA, que aporta aire de una botella, protege.",
+"ojo": "La trampa es que el filtro combinado parezca «de máxima protección». Un filtro protege solo de lo que dice su letra.",
+"rec": "ABEK no lleva CO: el monóxido pasa.",
+"f": "Equipos de protección individual de las vías respiratorias (Tema 24), pág. 5",
+"tq": "Garaje con 250 ppm de CO y O₂ normal: ¿ABEK2-P3 o ERA?",
+"ta": "ERA: los filtros ABEK no retienen CO.",
+"src": {
+"m": "Bloque II - Tema 24 - Equipos de protección individual de las vías respiratorias",
+"p": [
+5
+]
+},
+"apl": 1,
+"ded": 1
+},
+{
+"id": 1362,
+"t": "Agua fría",
+"d": "difícil",
+"q": "Revienta una tubería de distribución en una calle de Madrid. Cerráis la válvula del tramo por el lado de donde viene el agua, pero sigue saliendo con fuerza. ¿Qué hacéis?",
+"o": [
+"Cerrar otra válvula más arriba, más cerca de la arteria.",
+"Esperar: la tubería tarda unos minutos en vaciarse.",
+"Cerrar también las válvulas del otro lado de la rotura."
+],
+"c": 2,
+"o4": "Abrir un hidrante cercano para bajar la presión.",
+"que": "Qué dice el manual: la red de distribución debe ser, salvo excepción justificada, <mark>mallada</mark>: el agua puede llegar al punto de consumo <mark>por varios recorridos</mark>. El corte se hace con las <mark>válvulas que forman sectores poligonales</mark>, con los planos del tramo y personal del CYII.",
+"porque": "Paso a paso: en una red mallada, la tubería rota recibe agua por sus dos extremos. Al cerrar un lado, el agua sigue entrando por el otro, con la presión de la red. Cerrar más arriba por el mismo lado no cambia nada; hay que aislar el tramo (o el sector) cerrando también por el otro lado.",
+"ojo": "Cerrar «más fuerte» o «más arriba» por el mismo lado es lo tentador; así se razona con una red ramificada, donde el agua solo llega por un camino.",
+"rec": "Malla: el agua da la vuelta; hay que cerrar el cerco.",
+"f": "Instalaciones de la edificación. Agua fría (Tema 22), pág. 4",
+"tq": "Rotura en red mallada que sigue saliendo tras cerrar un lado: ¿qué hacer?",
+"ta": "Cerrar también el otro lado (el agua llega por varios caminos).",
+"src": {
+"m": "Bloque II - Tema 22 - Instalaciones de la edificación. Agua fría consumo humano (AFCH)",
+"p": [
+4
+]
+},
+"apl": 1,
+"ded": 1
 }
 ]

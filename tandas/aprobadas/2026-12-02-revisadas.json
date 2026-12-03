@@ -26,8 +26,7 @@
     ]
    },
    "apl": 1,
-   "ded": 1,
-   "revisar": "deducción"
+   "ded": 1
   },
   {
    "id": 1358,
@@ -55,8 +54,7 @@
     ]
    },
    "apl": 1,
-   "ded": 1,
-   "revisar": "deducción"
+   "ded": 1
   },
   {
    "id": 1359,
@@ -84,38 +82,7 @@
     ]
    },
    "apl": 1,
-   "ded": 1,
-   "revisar": "deducción (aplica el dato de la #1313: vapores de gasolina 4 veces más densos)"
-  },
-  {
-   "id": 1360,
-   "t": "Electricidad",
-   "d": "difícil",
-   "q": "Una regleta se ha quemado en el punto donde un enchufe tenía el borne flojo. El magnetotérmico era el adecuado para el cable y no llegó a saltar. ¿Qué evita que vuelva a pasar?",
-   "o": [
-    "Rehacer bien la conexión del borne flojo.",
-    "Poner un magnetotérmico de menor calibre, más sensible.",
-    "Añadir un diferencial de alta sensibilidad (30 mA)."
-   ],
-   "c": 0,
-   "o4": "Poner un cable de más sección solo hasta la regleta.",
-   "que": "Qué dice el manual (<mark>efecto Joule</mark>): el calor que produce un conductor es <mark>proporcional a la resistencia y al cuadrado de la intensidad</mark>. El magnetotérmico corta por exceso de intensidad y el diferencial por fuga de corriente.",
-   "porque": "Paso a paso: un borne flojo toca mal y tiene mucha más resistencia que el resto del circuito. Con la intensidad normal de siempre, esa resistencia concentra el calor en ese punto hasta quemar el plástico. La intensidad no sube, así que ningún magnetotérmico la nota, aunque sea más pequeño; y no hay fuga a tierra, así que el diferencial tampoco. Hay que quitar la resistencia: rehacer la conexión.",
-   "ojo": "Las dos protecciones «más sensibles» son las tentadoras, pero miden una cosa (intensidad o fuga) que aquí no cambia. El problema es la R de la fórmula, no la I.",
-   "rec": "Joule: calor = R × I². Borne flojo = R alta con I normal.",
-   "f": "Conceptos básicos de electricidad (Tema 18), págs. 7 y 14",
-   "tq": "Regleta quemada por borne flojo sin saltar el automático: ¿solución?",
-   "ta": "Rehacer la conexión: el calor es R·I² con I normal; ni PIA ni diferencial lo ven.",
-   "src": {
-    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
-    "p": [
-     7,
-     14
-    ]
-   },
-   "apl": 1,
-   "ded": 1,
-   "revisar": "deducción"
+   "ded": 1
   },
   {
    "id": 1361,
@@ -143,8 +110,7 @@
     ]
    },
    "apl": 1,
-   "ded": 1,
-   "revisar": "deducción"
+   "ded": 1
   },
   {
    "id": 1362,
@@ -172,8 +138,7 @@
     ]
    },
    "apl": 1,
-   "ded": 1,
-   "revisar": "deducción"
+   "ded": 1
   }
  ],
  "glosario": [
