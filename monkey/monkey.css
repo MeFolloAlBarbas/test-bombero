@@ -233,3 +233,4 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-sheet::-webkit-scrollbar,.mk-mn-res::-webkit-scrollbar{width:8px}
 .mk-sheet::-webkit-scrollbar-track,.mk-mn-res::-webkit-scrollbar-track{background:transparent}
 .mk-sheet::-webkit-scrollbar-thumb,.mk-mn-res::-webkit-scrollbar-thumb{background:color-mix(in srgb,currentColor 28%,transparent);border-radius:8px}
+.mk-mn-foot{flex:0 0 auto}.mk-mn-foot a{color:inherit;text-decoration:underline;text-underline-offset:2px}
