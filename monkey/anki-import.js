@@ -1,7 +1,7 @@
-import {readZip,sha256} from './zip-reader.js?v=1796282971';
-import {SQLiteReader} from './sqlite-reader.js?v=1796282971';
-import {putMedia,deleteMedia,getMedia,getAll,getOne,putOne} from './storage.js?v=1796282971';
-import {localDayKey} from './core.js?v=1796282971';
+import {readZip,sha256} from './zip-reader.js?v=1796284564';
+import {SQLiteReader} from './sqlite-reader.js?v=1796284564';
+import {putMedia,deleteMedia,getMedia,getAll,getOne,putOne} from './storage.js?v=1796284564';
+import {localDayKey} from './core.js?v=1796284564';
 
 const MAX_TOTAL=2*1024**3,MAX_FILE=512*1024**2,MAX_MEDIA=100000;
 const FIELD_SEP='\x1f';
@@ -87,7 +87,9 @@ function ankiSchedule(c,crt,timezone){
   else if(queue===2||queue===3){dueAt=(crt+dueRaw*86400)*1000;dueDay=localDayKey(dueAt,timezone);dueKind='calendar';}
   else if(queue<0){if(phase==='learning'||phase==='relearning'){dueAt=Date.now();dueKind='short';}else if(phase==='review'){dueAt=Date.now();dueDay=localDayKey(dueAt,timezone);dueKind='calendar';}}
   if(queue===0){dueAt=0;dueDay=null;dueKind='new';}
-  const intervalDays=ivl>0?ivl:ivl<0?(-ivl/86400):0;return {phase,stepIndex:phase==='new'?null:0,nominalInterval:intervalDays,dueAt,dueDay,dueKind,suspended:queue===-1,buried:queue===-2||queue===-3,buriedUntilDay:queue===-2||queue===-3?localDayKey(Date.now(),timezone):null};
+  // Memoria FSRS que guarda Anki en cards.data ({"s":estabilidad,"d":dificultad}), si la persona usaba FSRS allí.
+  let mem={};try{const j=typeof c.data==='string'&&c.data.trim().startsWith('{')?JSON.parse(c.data):null;if(j&&Number(j.s)>0&&Number(j.d)>=1)mem={fsrsS:Number(j.s),fsrsD:Math.min(10,Number(j.d))};}catch{}
+  const intervalDays=ivl>0?ivl:ivl<0?(-ivl/86400):0;return {...mem,phase,stepIndex:phase==='new'?null:0,nominalInterval:intervalDays,dueAt,dueDay,dueKind,suspended:queue===-1,buried:queue===-2||queue===-3,buriedUntilDay:queue===-2||queue===-3?localDayKey(Date.now(),timezone):null};
 }
 function makeCards({notes,cards,models,deckMap,sourceKey,mediaNames,revlog=[],crt=0,timezone='Europe/Madrid'}){
   const notesById=new Map(),recordsNotes=[],recordsCards=[],recordsTemplates=[];
@@ -111,7 +113,7 @@ async function decompressZstd(bytes,{maxOutput=MAX_FILE}={}){
   }
   // Current Chrome/Chrome Android do not consistently expose Zstandard in
   // DecompressionStream. Prefer the locally bundled decoder in the import worker.
-  const {decodeZstd}=await import('./zstd-decoder.js?v=1796282971');
+  const {decodeZstd}=await import('./zstd-decoder.js?v=1796284564');
   return decodeZstd(bytes,{maxOutput});
 }
 export async function analyzeAnkiFile(file,{onProgress=()=>{},signal,timezone='Europe/Madrid'}={}){
@@ -179,7 +181,7 @@ export async function stageAndActivateImport(db,analysis,{mode='merge',onProgres
     const maps={decks:'generationDecks',notes:'generationNotes',cards:'generationCards',templates:'generationTemplates',reviews:'generationReviews'};
     const items=[...importDecks.map(x=>['decks',x]),...importNotes.map(x=>['notes',x]),...importCards.map(x=>['cards',x]),...analysis.templates.map(x=>['templates',x]),...(analysis.reviews||[]).map(x=>['reviews',x])];
     let completed=0;for(let i=0;i<items.length;i+=200){if(signal?.aborted)throw new DOMException('Importación cancelada','AbortError');const chunk=items.slice(i,i+200),storeNames=[...new Set(chunk.map(x=>maps[x[0]]))],tx=db.transaction(storeNames,'readwrite');
-      for(const [logical,value] of chunk){const old=logical==='cards'?oldById.get(value.id):null;let v={...value,generation,collectionId:analysis.sourceKey};if(old){if(old.localContentOverride){for(const k of ['frontHtml','backHtml','css','tags','fields','templateId','templateName','cardType','noteType'])if(old[k]!==undefined)v[k]=old[k];v.localContentOverride=true;}for(const k of ['phase','stepIndex','nominalInterval','frozenInterval','dueAt','dueDay','dueKind','suspended','conflict','introducedDay','introducedAt','lastAnsweredAt','schedulerAlgorithmVersion','calendarConfigVersion','revision','createdAt','firstAnsweredAt','plannedDay','previousPlannedDay','deletedAt','tombstone','buried','buriedUntilDay','monkeyReviewCount','monkeyAgain','monkeyHard','monkeyGood','monkeyLapses','monkeyScoreSum','monkeyHistory'])if(old[k]!==undefined)v[k]=old[k];v.reviewCount=(v.reviewCount||0)+(old.monkeyReviewCount||0);v.lapses=(v.lapses||0)+(old.monkeyLapses||0);v.reviewFailures=v.lapses;v.totalResponses=(v.sourceReviewCount||0)+(old.monkeyReviewCount||0);v.totalAgain=(v.totalAgain||0)+(old.monkeyAgain||0);v.totalHard=(v.totalHard||0)+(old.monkeyHard||0);v.totalGood=(v.totalGood||0)+(old.monkeyGood||0);v.scoreSum=(v.scoreSum||0)+(old.monkeyScoreSum||0);v.recentHistory=[...(v.recentHistory||[]),...(old.monkeyHistory||[])].sort((a,b)=>(a.answeredAt||0)-(b.answeredAt||0)).slice(-10);v.orphan=false;delete v.orphanedAt;}
+      for(const [logical,value] of chunk){const old=logical==='cards'?oldById.get(value.id):null;let v={...value,generation,collectionId:analysis.sourceKey};if(old){if(old.localContentOverride){for(const k of ['frontHtml','backHtml','css','tags','fields','templateId','templateName','cardType','noteType'])if(old[k]!==undefined)v[k]=old[k];v.localContentOverride=true;}for(const k of ['phase','stepIndex','nominalInterval','frozenInterval','dueAt','dueDay','dueKind','suspended','conflict','introducedDay','introducedAt','lastAnsweredAt','schedulerAlgorithmVersion','calendarConfigVersion','revision','createdAt','firstAnsweredAt','plannedDay','previousPlannedDay','deletedAt','tombstone','buried','buriedUntilDay','monkeyReviewCount','monkeyAgain','monkeyHard','monkeyGood','monkeyLapses','monkeyScoreSum','monkeyHistory','fsrsS','fsrsD'])if(old[k]!==undefined)v[k]=old[k];if((old.monkeyReviewCount||0)>0&&old.fsrsS===undefined){delete v.fsrsS;delete v.fsrsD;}v.reviewCount=(v.reviewCount||0)+(old.monkeyReviewCount||0);v.lapses=(v.lapses||0)+(old.monkeyLapses||0);v.reviewFailures=v.lapses;v.totalResponses=(v.sourceReviewCount||0)+(old.monkeyReviewCount||0);v.totalAgain=(v.totalAgain||0)+(old.monkeyAgain||0);v.totalHard=(v.totalHard||0)+(old.monkeyHard||0);v.totalGood=(v.totalGood||0)+(old.monkeyGood||0);v.scoreSum=(v.scoreSum||0)+(old.monkeyScoreSum||0);v.recentHistory=[...(v.recentHistory||[]),...(old.monkeyHistory||[])].sort((a,b)=>(a.answeredAt||0)-(b.answeredAt||0)).slice(-10);v.orphan=false;delete v.orphanedAt;}
         const store=maps[logical];tx.objectStore(store).put({...v,key:`${generation}:${v.id}`});}
       await txComplete(tx);completed+=chunk.length;record.progress=Math.round(completed/items.length*70);record.updatedAt=Date.now();await putOne(db,'imports',record);report({phase:'staging',percent:40+record.progress*.5,message:`Preparando ${completed}/${items.length} elementos…`});}
     // Tarjetas que ya tenías de este mazo y que no vienen en el archivo (p. ej., exportaste solo las 10 nuevas):

@@ -113,40 +113,59 @@ export function elapsedEffectiveDays(lastAt,now,calendar=DEFAULT_CONFIG.week,tim
   if(!lastAt||now<=lastAt)return 0;const from=localDayKey(lastAt,timeZone),to=localDayKey(now,timeZone);if(natural)return Math.max(0,dayNumber(to)-dayNumber(from));let n=0,k=from;
   for(let i=0;i<400&&k<to;i++){k=keyFromDayNumber(dayNumber(k)+1);n+=Math.max(0,effectiveFactor(k,calendar));}return n;
 }
-// ===== Modo FSRS (3/12), para quien estudia más de 12.000 tarjetas: el de Anki (FSRS-4.5, parámetros por defecto),
-// retención deseada 90 %, pasos de aprendizaje 1 min y 10 min, reaprendizaje 10 min, y un tope de días elegido por la
-// persona («en cuántos días le doy una vuelta a todas»). Como en el modo Monkey, nunca vence en descanso ni más tarde del tope.
-export const FSRS_W=[0.4872,1.4003,3.7145,13.8206,5.1618,1.2298,0.8975,0.031,1.6474,0.1367,1.0461,2.1072,0.0793,0.3246,1.587,0.2272,2.8755];
-const FSRS_DECAY=-0.5,FSRS_FACTOR=19/81,G={again:1,hard:2,good:3};
-export const fsrsR=(t,S)=>Math.pow(1+FSRS_FACTOR*Math.max(0,t)/Math.max(.01,S),FSRS_DECAY);
-const fsrsD0=g=>clamp(FSRS_W[4]-(g-3)*FSRS_W[5],1,10);
-function fsrsNextD(D,g){const d=D-FSRS_W[6]*(g-3);return clamp(FSRS_W[7]*fsrsD0(3)+(1-FSRS_W[7])*d,1,10);}
-function fsrsRecallS(S,D,R,g){return S*(Math.exp(FSRS_W[8])*(11-D)*Math.pow(S,-FSRS_W[9])*(Math.exp(FSRS_W[10]*(1-R))-1)*(g===2?FSRS_W[15]:1)+1);}
-function fsrsForgetS(S,D,R){return Math.min(S,FSRS_W[11]*Math.pow(D,-FSRS_W[12])*(Math.pow(S+1,FSRS_W[13])-1)*Math.exp(FSRS_W[14]*(1-R)));}
-export function fsrsInterval(S,retention=.9,max=36500){return clamp(Math.round(S/FSRS_FACTOR*(Math.pow(retention,1/FSRS_DECAY)-1)),1,max);}
+// ===== Modo FSRS (3/12), para quien estudia más de 12.000 tarjetas: el FSRS-6 de Anki (parámetros por defecto de Anki 25.07+),
+// que tiene en cuenta los repasos del mismo día. Retención deseada 90 % por defecto, pasos de aprendizaje y reaprendizaje
+// configurables, y un tope de días elegido por la persona. Como en el modo Monkey, nunca vence en descanso ni más tarde del tope.
+export const FSRS_W=[0.212,1.2931,2.3065,8.2956,6.4133,0.8334,3.0194,0.001,1.8722,0.1666,0.796,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542];
+export const FSRS_STEPS={learning:[10],relearning:[10]}; // minutos; ver fsrsSteps()
+const FW=FSRS_W,F_DECAY=-FW[20],F_FACTOR=Math.pow(.9,1/F_DECAY)-1,G={again:1,hard:2,good:3};
+export const fsrsR=(t,S)=>Math.pow(1+F_FACTOR*Math.max(0,t)/Math.max(.001,S),F_DECAY);
+const fsrsD0=(g,cl=true)=>{const d=FW[4]-Math.exp(FW[5]*(g-1))+1;return cl?clamp(d,1,10):d;};
+export function fsrsNextD(D,g){const dd=-FW[6]*(g-3),d=D+dd*(10-D)/9;return clamp(FW[7]*fsrsD0(4,false)+(1-FW[7])*d,1,10);}
+export function fsrsRecallS(S,D,R,g){return S*(1+Math.exp(FW[8])*(11-D)*Math.pow(S,-FW[9])*(Math.exp(FW[10]*(1-R))-1)*(g===2?FW[15]:1));}
+export function fsrsForgetS(S,D,R){return Math.max(.001,Math.min(FW[11]*Math.pow(D,-FW[12])*(Math.pow(S+1,FW[13])-1)*Math.exp(FW[14]*(1-R)),S/Math.exp(FW[17]*FW[18])));}
+export function fsrsShortS(S,g){let inc=Math.exp(FW[17]*(g-3+FW[18]))*Math.pow(S,-FW[19]);if(g>=2)inc=Math.max(1,inc);return Math.max(.001,S*inc);}
+export function fsrsInterval(S,retention=.9,max=36500){return clamp(Math.round(S/F_FACTOR*(Math.pow(retention,1/F_DECAY)-1)),1,max);}
+export function fsrsSteps(cfg={}){const ok=a=>Array.isArray(a)&&a.every(x=>Number(x)>0&&Number(x)<720);
+  return {learning:(ok(cfg.fsrsLearningSteps)?cfg.fsrsLearningSteps:FSRS_STEPS.learning).map(m=>Number(m)*60_000),relearning:(ok(cfg.fsrsRelearningSteps)?cfg.fsrsRelearningSteps:FSRS_STEPS.relearning).map(m=>Number(m)*60_000)};}
+// Intervalo de «Difícil» en un paso, como Anki: media de los dos primeros, o 1,5× si solo hay uno (máximo +1 día).
+const hardStep=(steps,k)=>k===0?(steps.length>1?Math.round((steps[0]+steps[1])/2):Math.min(Math.round(steps[0]*1.5),steps[0]+DAY_MS)):steps[k];
 function answerFsrs(card,grade,answeredAt,cfg){
   const c={...card},fromPhase=c.phase||'new',g=G[grade]||3,MAX=clamp(Math.round(Number(cfg.fsrsMaxInterval)||365),2,36500),ret=clamp(Number(cfg.desiredRetention)||.9,.7,.99);
-  const LS=[60_000,10*60_000],RS=10*60_000,elapsed=c.lastAnsweredAt?Math.max(0,(answeredAt-c.lastAnsweredAt)/DAY_MS):0;
-  // Tarjetas que vienen del modo Monkey: su memoria se estima con su intervalo actual.
+  const {learning:LS,relearning:RS}=fsrsSteps(cfg),tz=cfg.timezone||DEFAULT_CONFIG.timezone;
+  // Días transcurridos como en Anki: por cambio de día (no por horas). 0 = mismo día.
+  const days=c.lastAnsweredAt?Math.max(0,dayNumber(localDayKey(answeredAt,tz))-dayNumber(localDayKey(c.lastAnsweredAt,tz))):0;
+  // Tarjetas que vienen del modo Monkey (o de Anki sin FSRS): la memoria se estima con su intervalo actual.
   if(fromPhase!=='new'&&!(c.fsrsS>0)){c.fsrsS=Math.max(.5,Number(c.nominalInterval)||Number(c.frozenInterval)||1);c.fsrsD=5;}
+  if(fromPhase!=='new'&&!(c.fsrsD>=1))c.fsrsD=5;
   c.lastGrade=grade;c.schedulerAlgorithmVersion=ALGORITHM_VERSION;c.totalResponses=(c.totalResponses||0)+1;c.totalAgain=(c.totalAgain||0)+(g===1?1:0);c.totalHard=(c.totalHard||0)+(g===2?1:0);c.totalGood=(c.totalGood||0)+(g===3?1:0);
   c.scoreSum=(c.scoreSum||0)+(g===1?0:g===2?.5:1);c.firstAnsweredAt=c.firstAnsweredAt||answeredAt;c.recentHistory=[...(c.recentHistory||[]),{grade,score:g===1?0:g===2?.5:1,answeredAt}].slice(-10);
-  let intervalMs,graduated=false;
-  if(fromPhase==='new'){c.fsrsS=FSRS_W[g-1];c.fsrsD=fsrsD0(g);c.phase='learning';c.stepIndex=g===3?1:0;intervalMs=g===1?LS[0]:g===2?Math.round((LS[0]+LS[1])/2):LS[1];}
-  else{const R=fsrsR(elapsed,c.fsrsS),dayLevel=elapsed>=.9;
-    if(dayLevel){if(g===1){c.fsrsS=fsrsForgetS(c.fsrsS,c.fsrsD,R);}else c.fsrsS=fsrsRecallS(c.fsrsS,c.fsrsD,R,g);c.fsrsD=fsrsNextD(c.fsrsD,g);}
-    else if(g===1)c.fsrsS=Math.min(c.fsrsS,fsrsForgetS(c.fsrsS,c.fsrsD,R));
-    if(fromPhase==='learning'||fromPhase==='relearning'){const steps=fromPhase==='learning'?LS:[RS],k=c.stepIndex||0;
-      if(g===1){c.stepIndex=0;intervalMs=steps[0];}
-      else if(g===2){intervalMs=k===0&&steps.length>1?Math.round((steps[0]+steps[1])/2):steps[k];}
-      else if(k+1<steps.length){c.stepIndex=k+1;intervalMs=steps[k+1];}
-      else{c.phase='review';c.stepIndex=null;const I=fsrsInterval(c.fsrsS,ret,MAX);c.nominalInterval=I;intervalMs=I*DAY_MS;graduated=fromPhase==='learning';}}
-    else{ // repaso
-      if(g===1){c.phase='relearning';c.stepIndex=0;c.lapses=(c.lapses||0)+1;c.reviewFailures=(c.reviewFailures||0)+1;c.frozenInterval=c.nominalInterval||1;intervalMs=RS;}
-      else{const I=fsrsInterval(c.fsrsS,ret,MAX);let out=I;
-        if(g===2){const prevS=card.fsrsS>0?card.fsrsS:Math.max(.5,Number(card.nominalInterval)||1),goodI=fsrsInterval(fsrsRecallS(prevS,card.fsrsD||5,R,3),ret,MAX);out=Math.min(I,Math.max(1,goodI-1));}
-        c.nominalInterval=clamp(out,1,MAX);intervalMs=c.nominalInterval*DAY_MS;}}}
-  if(c.phase!=='review'&&intervalMs<DAY_MS)c.nominalInterval=0;
+  let intervalMs,graduated=false;const S0=c.fsrsS,D0=c.fsrsD;
+  const toReview=()=>{c.phase='review';c.stepIndex=null;c.nominalInterval=fsrsInterval(c.fsrsS,ret,MAX);intervalMs=c.nominalInterval*DAY_MS;};
+  const step=(steps,isLearn)=>{ // tarjeta en pasos: Otra vez → primer paso; Difícil → repite; Bien → siguiente o se gradúa
+    if(!steps.length){toReview();graduated=isLearn;return;}
+    let k=Number.isInteger(c.stepIndex)?clamp(c.stepIndex,0,steps.length-1):0;
+    if(g===1){c.stepIndex=0;intervalMs=steps[0];}
+    else if(g===2){c.stepIndex=k;intervalMs=hardStep(steps,k);}
+    else if(k+1<steps.length){c.stepIndex=k+1;intervalMs=steps[k+1];}
+    else{toReview();graduated=isLearn;}};
+  if(fromPhase==='new'){c.fsrsS=FW[g-1];c.fsrsD=fsrsD0(g);c.phase='learning';c.stepIndex=0;
+    if(!LS.length){toReview();graduated=true;}
+    else if(g===1)intervalMs=LS[0];else if(g===2)intervalMs=hardStep(LS,0);else if(LS.length>1){c.stepIndex=1;intervalMs=LS[1];}else{toReview();graduated=true;}}
+  else{
+    if(days===0)c.fsrsS=fsrsShortS(S0,g); // mismo día: memoria a corto plazo de FSRS-6
+    else{const R=fsrsR(days,S0);c.fsrsS=g===1?fsrsForgetS(S0,D0,R):fsrsRecallS(S0,D0,R,g);}
+    c.fsrsD=fsrsNextD(D0,g);
+    if(fromPhase==='learning')step(LS,true);
+    else if(fromPhase==='relearning')step(RS,false);
+    else if(g===1){c.lapses=(c.lapses||0)+1;c.reviewFailures=(c.reviewFailures||0)+1;c.frozenInterval=c.nominalInterval||1;
+      if(RS.length){c.phase='relearning';c.stepIndex=0;intervalMs=RS[0];}else toReview();}
+    else{ // repaso aprobado: Difícil nunca más que Bien, y Bien al menos un día más que Difícil (como Anki)
+      let hI,gI;if(days===0){hI=gI=fsrsInterval(c.fsrsS,ret,MAX);}
+      else{const R=fsrsR(days,S0);hI=fsrsInterval(fsrsRecallS(S0,D0,R,2),ret,MAX);gI=fsrsInterval(fsrsRecallS(S0,D0,R,3),ret,MAX);hI=Math.min(hI,gI);gI=Math.min(MAX,Math.max(gI,hI+1));}
+      c.phase='review';c.stepIndex=null;c.nominalInterval=g===2?hI:gI;intervalMs=c.nominalInterval*DAY_MS;}}
+  if(c.phase!=='review')c.nominalInterval=0;
+  c.fsrsS=Math.round(c.fsrsS*1e4)/1e4;c.fsrsD=Math.round(c.fsrsD*1e4)/1e4;
   c.lastAnsweredAt=answeredAt;c.plannedDay=null;
   const due=dueFromInterval(answeredAt,intervalMs,cfg.week,cfg.timezone,loadFn(cfg.dueLoad),true,true,MAX);
   c.dueAt=due.dueAt;c.dueDay=due.dueDay;c.dueKind=due.kind;c.dueGap=due.kind==='calendar'?elapsedEffectiveDays(answeredAt,due.dueAt,cfg.week,cfg.timezone,true):null;
@@ -158,6 +177,8 @@ export function answerCard(card,grade,answeredAt=Date.now(),config={}){
   const cfg={...DEFAULT_CONFIG,...config,week:{...DEFAULT_CONFIG.week,...(config.week||{})}};
   if(cfg.scheduler==='fsrs')return answerFsrs(card,grade,answeredAt,cfg);
   const c={...card}; const fromPhase=c.phase||'new';
+  // Respondida con el método Monkey: la memoria FSRS que tuviera queda vieja; si se vuelve a FSRS, se estima de nuevo.
+  delete c.fsrsS;delete c.fsrsD;
   c.lastAnsweredAt=answeredAt;c.schedulerAlgorithmVersion=ALGORITHM_VERSION;
   const score=grade==='again'?0:grade==='hard'?.5:1;
   c.totalResponses=(c.totalResponses||0)+1;c.totalAgain=(c.totalAgain||0)+(grade==='again'?1:0);c.totalHard=(c.totalHard||0)+(grade==='hard'?1:0);c.totalGood=(c.totalGood||0)+(grade==='good'?1:0);c.scoreSum=(c.scoreSum||0)+score;
