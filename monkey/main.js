@@ -1,16 +1,16 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber} from './core.js?v=1796306712';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796306712';
-import * as drive from './drive.js?v=1796306712';
-import {createSync} from './sync.js?v=1796306712';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796306712';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796306712';
-import {planLoad,countStudyDays} from './reparto.js?v=1796306712';
-import {parseSearch,searchCards} from './search.js?v=1796306712';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796306712';
-import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796306712';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796306712';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796306712';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796306712';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber} from './core.js?v=1796307340';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796307340';
+import * as drive from './drive.js?v=1796307340';
+import {createSync} from './sync.js?v=1796307340';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796307340';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796307340';
+import {planLoad,countStudyDays} from './reparto.js?v=1796307340';
+import {parseSearch,searchCards} from './search.js?v=1796307340';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796307340';
+import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796307340';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796307340';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796307340';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796307340';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -204,7 +204,8 @@ async function startStudy(id){
     // Build one shared plan for the whole collection: the daily capacity is not multiplied by opening more decks.
     const limits=Object.fromEntries(cache.decks.map(x=>[x.id,deckLimitOf(x)]));
     const priority=flattenDeckTree(treeSnapshot);
-    const planned=allocateDay({cards:cache.cards,day,config:newCfg(day),deckLimits:planQuota(day)!=null?{}:limits,deckPriority:priority,observedCosts:cache.observedCosts});
+    const pd=planQuota(day)!=null?planDecks():null,pool=pd?cache.cards.filter(c=>c.phase!=='new'||pd.has(c.deckId)):cache.cards;
+    const planned=allocateDay({cards:pool,day,config:newCfg(day),deckLimits:planQuota(day)!=null?{}:limits,deckPriority:priority,observedCosts:cache.observedCosts,proportionalNew:planQuota(day)!=null});
     // Con «todas las nuevas», no se crean miles de tareas de golpe: se van añadiendo de NEW_BATCH en NEW_BATCH (los contadores muestran todas).
     if(newCfg(day).globalNewLimit==null){let n=0;planned.tasks=planned.tasks.filter(t=>t.kind!=='new'||n++<NEW_BATCH);}
     await commitPlanDates(cache.cards,planned,day);
@@ -247,7 +248,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796306712',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796307340',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -321,7 +322,7 @@ function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]);
   
-  const {exportApkg}=await import('./anki-export.js?v=1796306712');
+  const {exportApkg}=await import('./anki-export.js?v=1796307340');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards,notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast('Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -414,7 +415,15 @@ function newCapReached(){const q=planQuota(todayKey());return q!=null&&introduce
 function failRates(){const since=Date.now()-30*DAY_MS,acc={new:[0,0],learning:[0,0],review:[0,0]};
   for(const r of cache.reviews||[]){if(!(r.answeredAt>=since))continue;const k=r.fromPhase==='new'?'new':r.fromPhase==='review'?'review':'learning';acc[k][0]++;if(r.grade==='again')acc[k][1]++;}
   const pick=(k,def)=>acc[k][0]>=150?Math.min(.6,Math.max(.01,acc[k][1]/acc[k][0])):def;return {new:pick('new',.3),learning:pick('learning',.1),review:pick('review',.06)};}
-function computeLoadPlan(days,overdue=true,studyDays=false){return planLoad({cards:cache.cards,today:todayKey(),days,config:cache.settings,costs:cache.observedCosts||{},fail:failRates(),overdue,introducedToday:introducedToday(),studyDays});}
+// Mazos que cubre el reparto activo (null = todos; los repartos anteriores al 3/12 no lo guardaban). Los mazos que se
+// importan después quedan aparcados (sin nuevas) hasta que termine el reparto o se vuelva a repartir.
+function planDecks(){const p=cache?.settings?.loadPlan;if(!p||!Array.isArray(p.decks)||p.end<todayKey())return null;return new Set(p.decks);}
+// Una atrasada movida por un reparto y aún sin estudiar vuelve a su fecha original (para recalcular o deshacer).
+const unpackFrom=s=>{const [dueDay,dueAt,dueKind]=String(s||'').split('|');return {dueDay:dueDay||null,dueAt:Number(dueAt)||0,dueKind:dueKind||'calendar'};};
+const movedByPlan=c=>!!(c.catchFrom&&c.catchUp&&c.catchUp===c.dueDay);
+function cardsBeforePlan(){return cache.cards.map(c=>movedByPlan(c)?{...c,...unpackFrom(c.catchFrom),catchUp:undefined}:c);}
+function computeLoadPlan(days,overdue=true,studyDays=false){const fresh=overdue;// al abrir la ventana: todo, como si no hubiera reparto
+  return planLoad({cards:fresh?cardsBeforePlan():cache.cards,today:todayKey(),days,config:cache.settings,costs:cache.observedCosts||{},fail:failRates(),overdue,introducedToday:introducedToday(),studyDays,deckIds:fresh?null:planDecks()});}
 async function saveLoadPlan(p){const c={...cache.settings};if(p)c.loadPlan=p;else c.loadPlan=null;await putOne(db,'settings',{key:'config',value:c});cache.settings=c;sync?.schedule?.();}
 async function refreshLoadPlan(force=false){const p=cache.settings.loadPlan;if(!p)return;const today=todayKey();
   if(today>p.end){await saveLoadPlan(null);return;}
@@ -423,15 +432,27 @@ async function refreshLoadPlan(force=false){const p=cache.settings.loadPlan;if(!
   await saveLoadPlan({...p,computedFor:today,quota:r.quota,todayBase:introducedToday()});}
 async function applyLoadPlan(r){const today=todayKey(),tz=cache.settings.timezone;
   if(r.moves.length){const byId=new Map(r.moves.map(m=>[m.id,m.day]));const tx=db.transaction('cards','readwrite'),st=tx.objectStore('cards');
-    for(const c of cache.cards){const day=byId.get(c.id);if(!day)continue;const q=st.get(c.id);q.onsuccess=()=>{const b=q.result||structuredClone(c);b.dueDay=day;b.dueAt=instantForDayStart(day,tz);b.dueKind='calendar';b.catchUp=day;b.plannedDay=null;b.revision=(b.revision||0)+1;st.put(b);};}
+    for(const c of cache.cards){const day=byId.get(c.id);if(!day)continue;const q=st.get(c.id);q.onsuccess=()=>{const b=q.result||structuredClone(c);if(!movedByPlan(b))b.catchFrom=`${b.dueDay||''}|${b.dueAt||0}|${b.dueKind||''}`;b.dueDay=day;b.dueAt=instantForDayStart(day,tz);b.dueKind='calendar';b.catchUp=day;b.plannedDay=null;b.revision=(b.revision||0)+1;st.put(b);};}
     await txDone(tx);
     if(session){const later=new Set(r.moves.filter(m=>m.day>today).map(m=>m.id)),all=await getTasksForSession(db,session.id);for(const t of all)if(t.status==='pending'&&later.has(t.cardId))await deleteOne(db,'tasks',t.id);sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);}}
-  await saveLoadPlan({start:today,end:r.end,days:r.days,computedFor:today,quota:r.quota,todayBase:introducedToday(),createdAt:Date.now()});
+  await saveLoadPlan({start:today,end:r.end,days:r.days,computedFor:today,quota:r.quota,todayBase:introducedToday(),createdAt:Date.now(),decks:cache.decks.filter(d=>!d.deletedAt).map(d=>d.id)});
   await loadCache();if(session)await topUpNewCards(today).catch(()=>{});sync?.schedule?.();}
+// Quitar el reparto: las nuevas vuelven a tu límite normal y las atrasadas que movió y aún no has estudiado vuelven a su
+// fecha de antes (las ya estudiadas siguen su curso).
+async function undoLoadPlan(){const back=cache.cards.filter(movedByPlan);
+  if(back.length){const tx=db.transaction('cards','readwrite'),st=tx.objectStore('cards');
+    for(const c of back){const q=st.get(c.id);q.onsuccess=()=>{const b=q.result||structuredClone(c);if(!movedByPlan(b))return;Object.assign(b,unpackFrom(b.catchFrom));delete b.catchUp;delete b.catchFrom;b.plannedDay=null;b.revision=(b.revision||0)+1;st.put(b);};}
+    await txDone(tx);}
+  await saveLoadPlan(null);await loadCache();
+  if(session&&back.length){const today=todayKey(),all=await getTasksForSession(db,session.id),have=new Set(all.filter(t=>t.status==='pending').map(t=>t.cardId));let order=Math.max(0,...all.map(t=>t.order??0))+1;
+    for(const c0 of back){const c=cache.cards.find(x=>x.id===c0.id);if(!c||have.has(c.id)||!classifyCard(c,today))continue;const due=c.dueKind==='short'?localDayKey(c.dueAt||Date.now(),cache.settings.timezone):c.dueDay;if(!due||due>today)continue;
+      await putOne(db,'tasks',{id:`${session.id}:undo:${c.id}:${Date.now()}`,sessionId:session.id,cardId:c.id,deckId:c.deckId,category:classifyCard(c,today),originCategory:classifyCard(c,today),kind:'extra',dueAt:c.dueAt||0,dueDay:c.dueDay||null,order:order++,status:'pending',createdAt:Date.now()});}
+    sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);}
+  sync?.schedule?.();}
 function planActive(){const p=cache?.settings?.loadPlan;return !!(p&&p.end>=todayKey());}
 // Ventana de «Repartir la carga»: pides días, ves el gráfico de nuevas + repasos por día y aplicas.
 function openReparto(){if(!root)return;$('.mk-sheet-wrap',root)?.remove();const today=todayKey();
-  const fresh=cache.cards.filter(c=>c.phase==='new'&&classifyCard(c,today)).length,late=cache.cards.filter(c=>c.phase!=='new'&&c.dueKind==='calendar'&&c.dueDay&&c.dueDay<today&&classifyCard(c,today)).length;
+  const fresh=cache.cards.filter(c=>c.phase==='new'&&classifyCard(c,today)).length,tz=cache.settings.timezone,late=cardsBeforePlan().filter(c=>{if(c.phase==='new'||!classifyCard(c,today))return false;const d=c.dueKind==='short'?(c.dueAt?localDayKey(c.dueAt,tz):null):c.dueKind==='calendar'?c.dueDay:null;return !!d&&d<today;}).length;
   const p=cache.settings.loadPlan,start=p&&p.end>=today?Math.max(1,countStudyDays(today,p.end,{...cache.settings.week})):16;
   const w=document.createElement('div');w.className='mk-sheet-wrap';const fmt=n=>Math.round(n).toLocaleString('es-ES');
   w.innerHTML=`<div class="mk-sheet mk-rep" role="dialog" aria-modal="true" aria-label="Repartir la carga"><h3>Repartir la carga</h3>${planActive()?`<p class="mk-rep-active">Reparto activo hasta el ${fmtDay(cache.settings.loadPlan.end)}</p>`:''}
@@ -458,7 +479,7 @@ function openReparto(){if(!root)return;$('.mk-sheet-wrap',root)?.remove();const 
   const key=e=>{if(e.key==='Escape'){e.preventDefault();done();}else if(e.key==='Enter'&&document.activeElement===inp){e.preventDefault();draw();}};
   w.addEventListener('click',e=>{if(e.target===w){done();return;}const chip=e.target.closest('.mk-chip');if(chip){inp.value=chip.dataset.n;draw();return;}const b=e.target.closest('[data-r]');if(!b)return;
     if(b.dataset.r==='cancel'){done();return;}
-    if(b.dataset.r==='off'){saveLoadPlan(null).then(()=>{done();renderView();}).catch(showError);return;}
+    if(b.dataset.r==='off'){b.disabled=true;undoLoadPlan().then(()=>{done();renderView();}).catch(e=>{b.disabled=false;showError(e);});return;}
     if(b.dataset.r==='apply'){if(!fresh&&!late){done();return;}if(!last||+inp.value!==last.days){drawNow();if(!last)return;}apply.disabled=true;applyLoadPlan(last).then(()=>{done();renderView();}).catch(e=>{apply.disabled=false;showError(e);});}});
   inp.addEventListener('input',later);document.addEventListener('keydown',key,true);root.append(w);sheetHistory(w);requestAnimationFrame(()=>{w.classList.add('in');draw();});}
 // Días sueltos (3/12): fechas concretas que cambian el tipo de día (Navidad, un viaje…). Se aplican al momento.
@@ -545,12 +566,12 @@ function deckLimitOf(d){return d?.newLimitUser?d.newLimit??null:null;}
 function migrateSettings(c){if(!c.modeEffV1){c.modeEffV1=true;if(c.calendarMode!=='effective'&&c.calendarMode!=='strict'){c.calendarMode='effective';}if(db)putOne(db,'settings',{key:'config',value:c}).catch(()=>{});}if(!c.noCapV1){c.noCapV1=true;c.capacityTarget=Infinity;c.capacityAdaptive=Infinity;c.needsRebalance=true;if(db)putOne(db,'settings',{key:'config',value:c}).catch(()=>{});}if(c.globalNewLimit===20&&!c.newLimitV2){c.globalNewLimit=null;c.newLimitV2=true;if(db)putOne(db,'settings',{key:'config',value:c}).catch(()=>{});}if(!c.strictV1){c.strictV1=true;c.calendarMode='strict';c.maxInterval=16;c.needsStrictCap=true;if(db)putOne(db,'settings',{key:'config',value:c}).catch(()=>{});}return c;}
 // Con «todas las nuevas», la sesión del día se completa con las nuevas que aún no tenga (p. ej., tras importar otro mazo).
 const NEW_BATCH=40;let sessionCardIds=new Set();
-function scopeNewFresh(){return cache.cards.filter(c=>c.phase==='new'&&!c.deletedAt&&!c.suspended&&!c.orphan&&!c.conflict&&!sessionCardIds.has(c.id)&&(!currentDeckScope.size||currentDeckScope.has(c.deckId)));}
+function scopeNewFresh(){const pd=planQuota()!=null?planDecks():null;return cache.cards.filter(c=>c.phase==='new'&&(!pd||pd.has(c.deckId))&&!c.deletedAt&&!c.suspended&&!c.orphan&&!c.conflict&&!sessionCardIds.has(c.id)&&(!currentDeckScope.size||currentDeckScope.has(c.deckId)));}
 // Con «todas las nuevas», mantiene siempre unas cuantas nuevas preparadas en la lista de hoy (del mazo que estás estudiando).
 async function topUpNewCards(day=todayKey()){const pq=planQuota(day);if((newCfg(day).globalNewLimit!=null&&pq==null)||!session||restDayToday()&&!(session.extended>0))return;const all=await getTasksForSession(db,session.id);sessionCardIds=new Set(all.map(t=>t.cardId));
   const pendingNew=all.filter(t=>t.status==='pending'&&t.kind==='new'&&(!currentDeckScope.size||currentDeckScope.has(t.deckId))).length,need=pq!=null?Math.min(NEW_BATCH,pq-introducedToday())-pendingNew:NEW_BATCH-pendingNew;if(need<=0)return;
   const fresh=scopeNewFresh();if(!fresh.length)return;
-  const plan=allocateDay({cards:fresh,day,config:pq!=null?{...cache.settings,globalNewLimit:null}:newCfg(day),deckLimits:pq!=null?{}:Object.fromEntries(cache.decks.map(x=>[x.id,deckLimitOf(x)])),deckPriority:flattenDeckTree(treeSnapshot.length?treeSnapshot:buildTree(cache.decks)),observedCosts:cache.observedCosts});
+  const plan=allocateDay({cards:fresh,day,config:pq!=null?{...cache.settings,globalNewLimit:null}:newCfg(day),deckLimits:pq!=null?{}:Object.fromEntries(cache.decks.map(x=>[x.id,deckLimitOf(x)])),deckPriority:flattenDeckTree(treeSnapshot.length?treeSnapshot:buildTree(cache.decks)),observedCosts:cache.observedCosts,proportionalNew:pq!=null});
   const news=plan.tasks.filter(t=>t.kind==='new').slice(0,need);if(!news.length)return;let base=Math.max(0,...all.map(t=>t.order??0))+1;const tx=db.transaction('tasks','readwrite'),now=Date.now();
   for(const t of news){tx.objectStore('tasks').put({...t,sourceTaskId:t.id,id:`${session.id}:${t.cardId}:${t.dueAt||t.dueDay||'new'}`,sessionId:session.id,day,status:'pending',order:base++,createdAt:now});sessionCardIds.add(t.cardId);}await txDone(tx);}
 
@@ -727,10 +748,14 @@ function newAwareCounts(){const ids=currentDeckScope.size?currentDeckScope:new S
 function dueCountsFor(ids){const day=todayKey(),rest=restDayToday()&&!(session?.day===day&&session?.extended>0),out={new:0,learning:0,review:0};
   // Las de pasos cortos (10-15 min) cuentan por el día de su vencimiento aunque no tengan dueDay (las importadas de Anki
   // en aprendizaje no lo traían): si no, al pulsar «Otra vez» el rojo subía en 1 aunque la tarjeta ya era roja (3/12).
-  const tz=cache.settings.timezone;
-  for(const c of cache.cards){if(!ids.has(c.deckId))continue;const k=classifyCard(c,day);if(!k)continue;if(k==='new'){if(!rest)out.new++;continue;}
+  const tz=cache.settings.timezone,pd=planDecks();
+  for(const c of cache.cards){if(!ids.has(c.deckId))continue;const k=classifyCard(c,day);if(!k)continue;if(k==='new'){if(!rest&&(!pd||pd.has(c.deckId)))out.new++;continue;}
     const due=c.dueKind==='short'?(c.dueAt?localDayKey(c.dueAt,tz):c.dueDay||day):c.dueDay;if(due&&due<=day)out[k]++;}
-  const lim=newCfg(day).globalNewLimit;if(lim!=null&&!rest){const f=effectiveFactor(day,cache.settings.week),done=cache.cards.filter(c=>c.introducedDay===day&&ids.has(c.deckId)).length;out.new=Math.min(out.new,Math.max(0,Math.ceil(lim*f)-done));}
+  const lim=newCfg(day).globalNewLimit;if(lim!=null&&!rest){const f=effectiveFactor(day,cache.settings.week);
+    if(planQuota(day)!=null){// Con reparto, el cupo de hoy es de toda la colección: cada mazo enseña su parte (en proporción a sus nuevas).
+      let all=0;for(const c of cache.cards)if(c.phase==='new'&&classifyCard(c,day)&&(!pd||pd.has(c.deckId)))all++;
+      const left=Math.max(0,Math.ceil(lim*f)-cache.cards.filter(c=>c.introducedDay===day).length);out.new=all?Math.min(out.new,Math.round(left*out.new/all)):0;}
+    else{const done=cache.cards.filter(c=>c.introducedDay===day&&ids.has(c.deckId)).length;out.new=Math.min(out.new,Math.max(0,Math.ceil(lim*f)-done));}}
   return out;}
 async function dailyCleanup(){const last=(await getOne(db,'settings','cleanupDay'))?.value;const today=todayKey();if(last===today)return;await pruneOperations(db);await putOne(db,'settings',{key:'cleanupDay',value:today});}
 
