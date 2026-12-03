@@ -36,3 +36,9 @@ test('importación: las tarjetas en aprendizaje de Anki (cola 1) traen el día d
   assert.equal(s.phase,'learning');assert.equal(s.dueKind,'short');assert.equal(s.dueDay,'2026-12-03');
   const r=ankiSchedule({queue:1,type:3,due,ivl:5},0,'Europe/Madrid');assert.equal(r.phase,'relearning');assert.equal(r.dueDay,'2026-12-03');
 });
+
+test('pregunta anidada: la respuesta revelada lleva <span class="cloze"> para que salga con el color de la nota',()=>{
+  const f={Texto:'Red de 1ª: {{c1::alrededores}} · 2ª: {{c1::ciudades}}'};
+  const q=replaceFields('{{cloze:Texto}}',f,'',1,false),a=replaceFields('{{cloze:Texto}}',f,q,1,true);
+  assert.match(q,/<span class="cloze">\[…\]<\/span>/);assert.match(a,/<span class="cloze">alrededores<\/span>/);assert.match(a,/<span class="cloze">ciudades<\/span>/);
+});
