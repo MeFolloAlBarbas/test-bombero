@@ -197,3 +197,9 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 
 .monkey-app .mk-done{color:var(--mk-green,#4f9b61);font-weight:600;margin:10px 0 0}
 .monkey-app .mk-done-title{color:var(--mk-green,#4f9b61)}
+/* Cabecera (3/12): herramientas agrupadas en un bloque (buscar, repartir la carga…) */
+.monkey-app .mk-tools{display:inline-flex;align-items:stretch;border:1px solid var(--mk-line);border-radius:8px;overflow:hidden}
+.monkey-app .mk-tools .mk-icon{border:0;border-radius:0;border-right:1px solid var(--mk-line);min-width:38px}
+.monkey-app .mk-tools .mk-icon:last-child{border-right:0}
+.monkey-app .mk-tools .mk-ring img{width:24px}
+.monkey-app .mk-tools .mk-ring.on::after{top:4px;right:4px}
