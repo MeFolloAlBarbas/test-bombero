@@ -193,3 +193,4 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-ring.on::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--mk-green,#4f9b61)}
 .mk-rep-active{margin:-2px 0 8px;font-size:13px;color:var(--mk-green,#4f9b61)}
 .mk-rep-actions .mk-rep-off{margin-right:auto;color:var(--mk-red,#cb5757)}
+.monkey-app .mk-primary.mk-saved{background:var(--mk-green,#4f9b61)!important;border-color:var(--mk-green,#4f9b61)!important;color:#fff!important;transition:background .2s}
