@@ -1,16 +1,16 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber} from './core.js?v=1796324998';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796324998';
-import * as drive from './drive.js?v=1796324998';
-import {createSync} from './sync.js?v=1796324998';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796324998';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796324998';
-import {planLoad,countStudyDays} from './reparto.js?v=1796324998';
-import {parseSearch,searchCards} from './search.js?v=1796324998';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796324998';
-import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1796324998';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796324998';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796324998';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796324998';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber} from './core.js?v=1796325588';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796325588';
+import * as drive from './drive.js?v=1796325588';
+import {createSync} from './sync.js?v=1796325588';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796325588';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796325588';
+import {planLoad,countStudyDays} from './reparto.js?v=1796325588';
+import {parseSearch,searchCards} from './search.js?v=1796325588';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796325588';
+import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1796325588';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796325588';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796325588';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796325588';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -212,7 +212,7 @@ function onKeyDown(e){if(!root||!root.isConnected||e.defaultPrevented)return;if(
 function studyKey(k,ctrl){if(view!=='study'||editing)return false;if(!ctrl&&(k==='f'||k==='F')){toggleFullscreen();return true;}if(k==='Escape'&&isFs()){toggleFullscreen(false);return true;}if(ctrl&&(k==='z'||k==='Z')){undoLastAnswer().catch(showError);return true;}if(!currentCard)return false;if(!ctrl&&(k==='e'||k==='E')){editing=true;editingHtml=!editableSides(currentCard);renderView();return true;}if(k===' '){if(!revealed){revealed=true;renderView();}else answerCurrent('good').catch(showError);return true;}if(revealed&&['1','2','3'].includes(k)){answerCurrent(({1:'again',2:'hard',3:'good'})[k]).catch(showError);return true;}return false;}
 function onFrameMessage(e){if(root&&e.data?.monkeyPasteImage&&editing&&[...root.querySelectorAll('.mk-content-frame[data-kind=ed]')].some(f=>f.contentWindow===e.source)){const src=e.source;(async()=>{const {name,blob}=await storePastedImage(new Uint8Array(e.data.monkeyPasteImage),currentCard);const url=await blobToDataURL(blob);mediaBack.set(url,`monkey-media:${encodeURIComponent(name)}`);src.postMessage({monkeyInsertImage:url},'*');})().catch(showError);return;}if(root&&(e.data?.monkeyDbl||e.data?.monkeyTap)&&[...root.querySelectorAll('.mk-content-frame')].some(f=>f.contentWindow===e.source)){if(e.data.monkeyDbl){if(view==='study')toggleFullscreen();}else fsResume();return;}if(root&&e.data?.monkeyEdit&&[...root.querySelectorAll('.mk-content-frame')].some(f=>f.contentWindow===e.source)){onInlineEdit(e.data);return;}if(!root||!e.data||typeof e.data.monkeyKey!=='string')return;if(![...root.querySelectorAll('.mk-content-frame')].some(f=>f.contentWindow===e.source))return;studyKey(e.data.monkeyKey,!!e.data.ctrl);}
 function attachFrameBridge(){} // las teclas de la tarjeta llegan por postMessage (ver onFrameMessage)
-async function startStudy(id){lastBarGroup='';celebrate=null;
+async function startStudy(id){lastBarGroup='';celebrate=null;finishedGroup=null;
   waitingTask=null;deckId=id;const d=cache.decks.find(x=>x.id===id);deckName=d?.fullName||d?.name||'Mazo';
   currentDeckScope=new Set([id,...collectDesc(id)]);
   const day=localDayKey(Date.now(),cache.settings.timezone),globalSessionId=`${day}:__global__`;
@@ -277,7 +277,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796324998',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796325588',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -351,7 +351,7 @@ function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]);
   
-  const {exportApkg}=await import('./anki-export.js?v=1796324998');
+  const {exportApkg}=await import('./anki-export.js?v=1796325588');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards,notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast('Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -977,21 +977,23 @@ function todayReviews(scope){const day=todayKey(),tz=cache.settings.timezone;ret
 const GROUP_OF={new:'new',learning:'learning',relearning:'learning',review:'review'},GROUP_NAME={new:'Azules',learning:'Rojas',review:'Verdes'};
 // (3/12) Al terminar un bloque (rojas, verdes o azules) su barra se queda llena un momento y una franja de luz la recorre de
 // izquierda a derecha, como una barra de experiencia; luego pasa a la del bloque siguiente. Sin texto.
-let lastBarGroup='',celebrate=null,celebrateAt=0,celebrateTimer=0;const CELEBRATE_MS=1900;
+let lastBarGroup='',celebrate=null,celebrateAt=0,celebrateTimer=0,finishedGroup=null;const CELEBRATE_MS=1900;
 // Las barras son del submazo de la tarjeta que tienes delante (no del total de mazos que estés estudiando).
 // Barra de progreso de la sesión (3/12): avanza con las tarjetas TERMINADAS por hoy del grupo de la tarjeta actual, en todo
 // lo que estás estudiando (los mismos números de arriba). Una tarjeta cuenta cuando ya no está en ese grupo para hoy (una
 // azul empezada, una roja o verde que no vuelve hoy): pulsar «Otra vez» en una roja no la hace avanzar. Encima, el mazo de la tarjeta que se ve (si estudias un mazo con submazos).
-function finishBar(){const h=progressHTML(newAwareCounts());return celebrate&&Date.now()-celebrateAt<CELEBRATE_MS?h:'';}
+function finishBar(){const h=progressHTML(newAwareCounts());return finishedGroup?h:'';}
 function progressHTML(counts){const scope=currentDeckScope.size?currentDeckScope:null,day=todayKey(),tz=cache.settings.timezone,dk=currentCard?.deckId;
   const sub=dk&&currentDeckScope.size>1?cache.decks.find(d=>d.id===dk):null,byId=new Map(cache.cards.map(c=>[c.id,c])),first=new Map(),done={new:0,learning:0,review:0};
   for(const r of todayReviews(scope).sort((a,b)=>(a.answeredAt||0)-(b.answeredAt||0)))if(!first.has(r.cardId))first.set(r.cardId,GROUP_OF[r.fromPhase]||'review');
   for(const [id,g] of first){const c=byId.get(id);if(!c)continue;const k=classifyCard(c,day);const due=!k||k==='new'?null:c.dueKind==='short'?(c.dueAt?localDayKey(c.dueAt,tz):day):c.dueDay;if(k===g&&due&&due<=day)continue;done[g]++;}
   const cg=curGroup(),now=Date.now();
-  if(lastBarGroup&&lastBarGroup!==cg&&!(counts?.[lastBarGroup])&&done[lastBarGroup]>0){celebrate=lastBarGroup;celebrateAt=now;clearTimeout(celebrateTimer);celebrateTimer=setTimeout(()=>{celebrate=null;if(view==='study')updateSessionCounters();},CELEBRATE_MS);}
-  if(cg)lastBarGroup=cg;
-  if(celebrate&&now-celebrateAt<CELEBRATE_MS){const g=celebrate;
-    return `<div class="mk-progress"><div class="mk-pbar g-${g} done" style="--d:${-(now-celebrateAt)}ms" title="${GROUP_NAME[g]}: terminadas"><i style="width:100%"></i></div></div>`;}
+  // Se dispara una sola vez por bloque (lastBarGroup pasa a cg, también a '' al acabar el mazo: antes, en la pantalla final, cada
+  // repintado volvía a lanzar el relleno). Al acabar el mazo la barra se queda llena y brillando suave mientras sigas ahí.
+  if(lastBarGroup&&lastBarGroup!==cg&&!(counts?.[lastBarGroup])&&done[lastBarGroup]>0){celebrate=lastBarGroup;celebrateAt=now;if(!cg)finishedGroup=celebrate;clearTimeout(celebrateTimer);celebrateTimer=setTimeout(()=>{celebrate=null;if(view==='study'&&currentCard)updateSessionCounters();},CELEBRATE_MS);}
+  lastBarGroup=cg;if(cg)finishedGroup=null;
+  const dg=celebrate&&now-celebrateAt<CELEBRATE_MS?celebrate:!cg&&finishedGroup?finishedGroup:null;
+  if(dg)return `<div class="mk-progress"><div class="mk-pbar g-${dg} done${!cg?' keep':''}" style="--d:${-(now-celebrateAt)}ms" title="${GROUP_NAME[dg]}: terminadas"><i style="width:100%"></i></div></div>`;
   const bars=(cg?[cg]:[]).map(g=>{const left=counts?.[g]||0,total=done[g]+left,p=total?Math.min(1,done[g]/total):0;
     return `<div class="mk-pbar g-${g}${total?'':' empty'}" title="${GROUP_NAME[g]}: ${done[g]} terminadas hoy, quedan ${left}"><i style="width:${(p*100).toFixed(1)}%"></i></div>`;}).join('');
   return `${sub?`<div class="mk-pdeck">${esc(sub.name)}</div>`:''}<div class="mk-progress">${bars}</div>`;}
