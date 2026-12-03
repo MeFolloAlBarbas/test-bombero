@@ -33,9 +33,9 @@
   },
   "1.8. LEY 31 1995 - PRL.pdf": {
    "tema": "PRL",
-   "hechas": "4-8, 13-17, 19, 21",
+   "hechas": "1-21",
    "total": 21,
-   "nota": "Antes de los lotes ya había preguntas de este tema en preguntas.json: comprobar qué datos están."
+   "nota": "Antes de los lotes ya había preguntas de este tema en preguntas.json: comprobar qué datos están. 3/12/2026: todas las páginas tienen ya preguntas; aún quedan datos sueltos en páginas con preguntas (mirar tq/ta antes)."
   },
   "DOC-20251026-WA0013..pdf": {
    "tema": "Igualdad",

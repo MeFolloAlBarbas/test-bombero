@@ -2643,6 +2643,1018 @@
      16
     ]
    }
+  },
+  {
+   "id": 1520,
+   "t": "PRL",
+   "d": "normal",
+   "q": "Según el art. 2.2 de la Ley 31/1995, ¿qué carácter tienen sus disposiciones de carácter laboral?",
+   "o": [
+    "Derecho necesario mínimo indisponible, que el convenio no puede modificar.",
+    "Derecho dispositivo mínimo, mejorable por convenio o por contrato.",
+    "Derecho necesario mínimo indisponible, mejorable por convenio."
+   ],
+   "c": 2,
+   "o4": "Derecho supletorio, aplicable solo a falta de convenio colectivo.",
+   "que": "Las normas laborales de la ley son <mark>Derecho necesario mínimo indisponible</mark>: un suelo que nadie puede rebajar, pero que los <mark>convenios colectivos pueden mejorar y desarrollar</mark>.",
+   "porque": "La seguridad y la salud no se negocian a la baja: si un convenio pudiera rebajar la protección, la parte más débil acabaría cediendo. Por eso la ley fija un mínimo y solo deja subirlo.",
+   "ojo": "«Indisponible» quiere decir que ni el convenio ni el contrato pueden empeorarlo; «mínimo», que sí se puede mejorar. Las dos palabras juntas son la clave.",
+   "rec": "La ley es el <mark>suelo</mark>: el convenio solo puede <mark>subir</mark>.",
+   "f": "Ley 31/1995, art. 2.2",
+   "tq": "Carácter de las normas laborales de la LPRL",
+   "ta": "Derecho necesario mínimo indisponible (mejorable por convenio).",
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     3
+    ]
+   }
+  },
+  {
+   "id": 1521,
+   "t": "PRL",
+   "d": "normal",
+   "q": "Un electricista civil trabaja en el mantenimiento de un centro militar. ¿Se le aplica la Ley 31/1995?",
+   "o": [
+    "No, salvo lo que fije la normativa específica que la ley inspira.",
+    "Sí, con las particularidades previstas en su normativa específica.",
+    "Sí, pero solo en lo que el Ministerio de Defensa no haya regulado."
+   ],
+   "c": 1,
+   "o4": "Solo en lo que no regule el Ministerio de Defensa, como norma supletoria.",
+   "que": "En los <mark>centros y establecimientos militares se aplica la ley</mark>, con las particularidades de su normativa específica. Lo que se excluye son las <mark>Fuerzas Armadas y las actividades militares de la Guardia Civil</mark> cuando sus particularidades lo impidan.",
+   "porque": "La exclusión va por la actividad, no por el lugar: el riesgo de reparar un cuadro eléctrico es el mismo en un cuartel que en una oficina. Solo se apartan las funciones cuya naturaleza (combate, orden público, emergencias graves) choca con las reglas generales.",
+   "ojo": "También se aplica al personal funcionario y estatutario de las Administraciones, con sus peculiaridades: ser funcionario no es motivo de exclusión.",
+   "rec": "Excluida la <mark>actividad militar</mark>, no el <mark>edificio militar</mark>.",
+   "f": "Ley 31/1995, art. 3.2 y 3.3",
+   "tq": "¿Se aplica la LPRL en centros militares?",
+   "ta": "Sí, con las particularidades de su normativa.",
+   "apl": 1,
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     3
+    ]
+   }
+  },
+  {
+   "id": 1522,
+   "t": "PRL",
+   "d": "normal",
+   "q": "¿Cuál de estas funciones figura entre las que el art. 3.2 excluye de la Ley 31/1995 cuando sus particularidades lo impidan?",
+   "o": [
+    "Las actividades de los establecimientos penitenciarios.",
+    "Las actividades de los centros y establecimientos militares.",
+    "El peritaje forense en casos de grave riesgo, catástrofe y calamidad."
+   ],
+   "c": 2,
+   "o4": "La vigilancia de la salud del personal sanitario de urgencias.",
+   "que": "La lista de exclusiones es: <mark>policía, seguridad y resguardo aduanero</mark>; <mark>servicios operativos de protección civil y peritaje forense en grave riesgo, catástrofe y calamidad pública</mark>; y <mark>Fuerzas Armadas y actividades militares de la Guardia Civil</mark>.",
+   "porque": "En una catástrofe el perito forense, como el bombero, tiene que actuar en condiciones que ninguna evaluación de riesgos previa puede controlar; aplicarle las reglas generales impediría hacer el trabajo.",
+   "ojo": "Los establecimientos penitenciarios no están excluidos: adaptan a la ley las actividades que lo justifiquen. Y en los centros militares la ley se aplica con particularidades.",
+   "rec": "Excluidos: <mark>policía, catástrofes (protección civil y forenses) y militares</mark>.",
+   "f": "Ley 31/1995, art. 3.2",
+   "tq": "¿Peritaje forense en catástrofe: excluido de la LPRL?",
+   "ta": "Sí (con protección civil, en grave riesgo y catástrofe).",
+   "ex": 1,
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     3
+    ]
+   }
+  },
+  {
+   "id": 1523,
+   "t": "PRL",
+   "d": "normal",
+   "q": "En las actividades que el art. 3.2 excluye (policía, Fuerzas Armadas…), ¿qué papel tiene la Ley 31/1995?",
+   "o": [
+    "Inspira la normativa específica que regule su seguridad y salud.",
+    "Se aplica de forma supletoria en todo lo no regulado.",
+    "Se aplica a su personal laboral, pero no al funcionario."
+   ],
+   "c": 0,
+   "o4": "Se aplica solo a las tareas administrativas de esos cuerpos.",
+   "que": "Aunque no se aplique directamente, la ley <mark>inspirará la normativa específica</mark> que se dicte para proteger la seguridad y la salud de quienes trabajan en esas actividades.",
+   "porque": "Excluirlas no significa dejarlas sin protección: sus riesgos son especiales y necesitan reglas propias, pero esas reglas deben seguir los mismos principios de la ley general.",
+   "ojo": "La ley no dice que sea supletoria: dice que «inspirará». Es un matiz que el tribunal puede usar como trampa.",
+   "rec": "Excluidas, pero <mark>inspiradas</mark> por la ley.",
+   "f": "Ley 31/1995, art. 3.2",
+   "tq": "Papel de la LPRL en las actividades excluidas",
+   "ta": "Inspira su normativa específica.",
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     3
+    ]
+   }
+  },
+  {
+   "id": 1524,
+   "t": "PRL",
+   "d": "normal",
+   "q": "Según el art. 1, ¿forman parte de la normativa sobre prevención de riesgos laborales los convenios colectivos con medidas preventivas?",
+   "o": [
+    "No: la integran las normas legales y reglamentarias, no las convencionales.",
+    "Sí, pero solo cuando el convenio mejora lo previsto en la ley.",
+    "Sí: incluye las normas legales o convencionales con medidas preventivas."
+   ],
+   "c": 2,
+   "o4": "Solo si los aprueba el Comité de Seguridad y Salud de la empresa.",
+   "que": "La normativa de prevención la forman la ley, sus disposiciones de desarrollo o complementarias y <mark>cuantas otras normas, legales o convencionales</mark>, contengan medidas preventivas en el ámbito laboral.",
+   "porque": "Muchas medidas concretas de cada sector se pactan en convenio; si no contaran como normativa preventiva, su incumplimiento no tendría las mismas consecuencias.",
+   "ojo": "«Convencional» aquí significa «de convenio colectivo», no «tradicional».",
+   "rec": "Normativa PRL = ley + reglamentos + <mark>convenios</mark>.",
+   "f": "Ley 31/1995, art. 1",
+   "tq": "¿Los convenios forman parte de la normativa PRL?",
+   "ta": "Sí (normas legales o convencionales).",
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "id": 1525,
+   "t": "PRL",
+   "d": "normal",
+   "q": "Según la definición legal de «prevención», ¿en qué fases de la actividad de la empresa se adoptan o prevén sus medidas?",
+   "o": [
+    "En las fases en que la evaluación detecte algún riesgo.",
+    "En la fase de diseño de los puestos y en la de ejecución.",
+    "En todas las fases de actividad de la empresa."
+   ],
+   "c": 2,
+   "o4": "En las fases que figuren en la planificación preventiva anual.",
+   "que": "Prevención es el conjunto de actividades o medidas adoptadas o previstas <mark>en todas las fases de actividad de la empresa</mark> para <mark>evitar o disminuir</mark> los riesgos derivados del trabajo.",
+   "porque": "Un riesgo puede nacer en cualquier momento (al diseñar un puesto, al comprar un equipo, al cambiar un turno); si la prevención se limitara a algunas fases, los riesgos de las demás quedarían sin control.",
+   "ojo": "La definición habla de medidas «adoptadas o previstas»: también cuenta lo que se planifica antes de que exista el riesgo.",
+   "rec": "Prevención: <mark>todas las fases</mark>, para <mark>evitar o disminuir</mark>.",
+   "f": "Ley 31/1995, art. 4.1.º",
+   "tq": "Definición de prevención: ¿en qué fases?",
+   "ta": "En todas las fases de actividad de la empresa.",
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1526,
+   "t": "PRL",
+   "d": "normal",
+   "q": "¿Qué define la Ley 31/1995 como proceso o equipo «potencialmente peligroso»?",
+   "o": [
+    "El que, sin medidas preventivas específicas, origina riesgos para quien lo usa.",
+    "El que puede causar un daño grave a la salud en un futuro inmediato.",
+    "El que combina una probabilidad y una severidad del daño elevadas."
+   ],
+   "c": 0,
+   "o4": "El que figura en la normativa de actividades de especial peligrosidad.",
+   "que": "«Potencialmente peligrosos» son los procesos, actividades, operaciones, equipos o productos que, <mark>en ausencia de medidas preventivas específicas</mark>, originan riesgos para la seguridad y la salud de quienes los desarrollan o utilizan.",
+   "porque": "La palabra «potencialmente» indica que el peligro está ahí pero se puede controlar: con las medidas adecuadas el riesgo desaparece o baja; sin ellas, aparece.",
+   "ojo": "El «futuro inmediato» y el «daño grave» son de la definición de riesgo grave e inminente, y la probabilidad junto con la severidad es lo que se valora para calificar la gravedad de un riesgo.",
+   "rec": "Potencialmente peligroso = peligroso <mark>si no se toman medidas</mark>.",
+   "f": "Ley 31/1995, art. 4.5.º",
+   "tq": "Definición de «potencialmente peligroso»",
+   "ta": "Origina riesgos en ausencia de medidas preventivas específicas.",
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1527,
+   "t": "PRL",
+   "d": "normal",
+   "q": "¿Cuál de estos aspectos NO está incluido expresamente en la definición legal de «condición de trabajo»?",
+   "o": [
+    "La organización y ordenación del trabajo.",
+    "Las capacidades profesionales del trabajador.",
+    "La concentración de los agentes químicos del ambiente."
+   ],
+   "c": 1,
+   "o4": "Los procedimientos de utilización de los agentes físicos.",
+   "que": "Condición de trabajo es cualquier característica del trabajo con influencia significativa en los riesgos. Incluye: <mark>locales, instalaciones, equipos y productos</mark>; <mark>agentes físicos, químicos y biológicos con sus intensidades o concentraciones</mark>; los <mark>procedimientos para usarlos</mark>; y la <mark>organización y ordenación</mark> del trabajo.",
+   "porque": "Todas son características del trabajo, no de la persona: la definición busca lo que el empresario puede modificar para reducir el riesgo.",
+   "ojo": "Las capacidades profesionales sí aparecen en la ley, pero en otro sitio: el empresario debe tenerlas en cuenta al encomendar tareas (art. 15.2). No forman parte de la definición.",
+   "rec": "Condición de trabajo: <mark>lugar, agentes, procedimientos y organización</mark>; nada de la persona.",
+   "f": "Ley 31/1995, art. 4.7.º",
+   "tq": "¿Qué incluye «condición de trabajo»?",
+   "ta": "Locales/equipos, agentes y su concentración, procedimientos, organización.",
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1528,
+   "t": "PRL",
+   "d": "normal",
+   "q": "Según la Ley 31/1995, ¿qué rasgo forma parte de la definición de equipo de protección individual?",
+   "o": [
+    "Estar destinado a ser llevado o sujetado por el trabajador.",
+    "Estar certificado por el fabricante con el marcado CE.",
+    "Usarse cuando la protección colectiva no baste."
+   ],
+   "c": 0,
+   "o4": "Estar asignado de forma personal e intransferible a un trabajador.",
+   "que": "EPI es <mark>cualquier equipo destinado a ser llevado o sujetado por el trabajador</mark> para protegerle de uno o varios riesgos, así como <mark>cualquier complemento o accesorio</mark> destinado a tal fin.",
+   "porque": "Lo que hace «individual» a un equipo es que protege solo a quien lo lleva encima o lo sujeta; una barandilla o una extracción protegen a todos y son protección colectiva.",
+   "ojo": "Que se use cuando la protección colectiva no basta es cierto, pero es la regla de uso del art. 17.2, no la definición. El marcado CE lo exige otra normativa.",
+   "rec": "EPI: lo <mark>llevas o lo sujetas</mark> tú.",
+   "f": "Ley 31/1995, art. 4.8.º",
+   "tq": "Definición legal de EPI",
+   "ta": "Equipo llevado o sujetado por el trabajador (y sus accesorios).",
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1529,
+   "t": "PRL",
+   "d": "normal",
+   "q": "¿Cuál de estos NO es uno de los principios de la acción preventiva del art. 15.1 de la Ley 31/1995?",
+   "o": [
+    "Combatir los riesgos en su origen.",
+    "Consultar a los trabajadores antes de cada medida.",
+    "Tener en cuenta la evolución de la técnica."
+   ],
+   "c": 1,
+   "o4": "Dar las debidas instrucciones a los trabajadores.",
+   "que": "Principios del art. 15.1: evitar los riesgos, evaluar los que no se puedan evitar, <mark>combatirlos en su origen</mark>, adaptar el trabajo a la persona, <mark>tener en cuenta la evolución de la técnica</mark>, sustituir lo peligroso, planificar, anteponer la protección colectiva y dar las debidas instrucciones.",
+   "porque": "Los principios dicen cómo actuar sobre el riesgo; la consulta es un derecho de los trabajadores que la ley regula aparte (arts. 18 y 33).",
+   "ojo": "La consulta existe y es obligatoria, pero no está en esta lista. El único principio que mira a los trabajadores es «dar las debidas instrucciones».",
+   "rec": "Principios: <mark>evitar, evaluar, combatir en origen, adaptar, técnica, sustituir, planificar, colectiva, instruir</mark>.",
+   "f": "Ley 31/1995, art. 15.1",
+   "tq": "¿Consultar a los trabajadores es un principio del art. 15?",
+   "ta": "No (es un derecho del art. 18/33).",
+   "ex": 1,
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1530,
+   "t": "PRL",
+   "d": "normal",
+   "q": "Según el art. 17.2 de la Ley 31/1995, ¿cuándo deben utilizarse los equipos de protección individual?",
+   "o": [
+    "Cuando el riesgo no se pueda evitar, aunque pueda limitarse con protección colectiva.",
+    "Cuando el riesgo no se pueda evitar ni limitar con protección colectiva u organización.",
+    "Cuando la evaluación califique el riesgo como grave y específico."
+   ],
+   "c": 1,
+   "o4": "Cuando lo acuerde el Comité de Seguridad y Salud para un puesto.",
+   "que": "Los EPI se usan cuando los riesgos <mark>no se puedan evitar o limitar suficientemente</mark> por <mark>medios técnicos de protección colectiva</mark> o por <mark>medidas, métodos o procedimientos de organización del trabajo</mark>.",
+   "porque": "El EPI es la última barrera: depende de que cada trabajador lo lleve y lo lleve bien, y si falla la persona queda expuesta. Una medida colectiva protege a todos sin depender de nadie.",
+   "ojo": "Es la aplicación práctica del principio de anteponer la protección colectiva a la individual (art. 15.1).",
+   "rec": "EPI: <mark>la última barrera</mark>, no la primera.",
+   "f": "Ley 31/1995, art. 17.2",
+   "tq": "¿Cuándo se usan los EPI?",
+   "ta": "Si el riesgo no se evita/limita con protección colectiva u organización.",
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     10
+    ]
+   }
+  },
+  {
+   "id": 1531,
+   "t": "PRL",
+   "d": "normal",
+   "q": "Según el art. 15.3, ¿qué deben haber recibido los trabajadores para acceder a zonas de riesgo grave y específico?",
+   "o": [
+    "Información suficiente y adecuada.",
+    "Un reconocimiento médico de aptitud.",
+    "Autorización escrita del Delegado de Prevención."
+   ],
+   "c": 0,
+   "o4": "Formación certificada por un servicio de prevención ajeno.",
+   "que": "El empresario debe garantizar que <mark>solo los trabajadores que hayan recibido información suficiente y adecuada</mark> puedan acceder a las <mark>zonas de riesgo grave y específico</mark>.",
+   "porque": "Quien entra en una zona así sin saber qué hay dentro no puede protegerse: no reconoce el peligro ni sabe qué medidas tomar. Limitar el acceso a los informados evita exponer a quien no está preparado.",
+   "ojo": "La ley habla de información, no de un reconocimiento médico ni de autorizaciones del Delegado de Prevención (que vigila, pero no autoriza).",
+   "rec": "Zona de riesgo grave: <mark>solo entra el informado</mark>.",
+   "f": "Ley 31/1995, art. 15.3",
+   "tq": "Acceso a zonas de riesgo grave y específico",
+   "ta": "Solo trabajadores con información suficiente y adecuada.",
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1532,
+   "t": "PRL",
+   "d": "normal",
+   "q": "Según el art. 15.4, la efectividad de las medidas preventivas debe prever…",
+   "o": [
+    "Las distracciones, pero no las imprudencias, del trabajador.",
+    "Las imprudencias no temerarias que figuren en la evaluación.",
+    "Las distracciones o imprudencias no temerarias del trabajador."
+   ],
+   "c": 2,
+   "o4": "Las imprudencias que figuren en la evaluación de riesgos del puesto.",
+   "que": "Las medidas deben prever <mark>las distracciones o imprudencias no temerarias</mark> que pudiera cometer el trabajador.",
+   "porque": "Las personas se cansan, se despistan y cometen errores; una medida que solo funciona si el trabajador nunca se equivoca no es eficaz. La imprudencia temeraria (asumir un riesgo grave a sabiendas) queda fuera porque nadie puede prevenir lo que se hace de forma deliberada.",
+   "ojo": "Ojo a la palabra «no temerarias»: la temeraria no la tiene que prever el empresario.",
+   "rec": "Se prevé el <mark>despiste</mark>, no la <mark>temeridad</mark>.",
+   "f": "Ley 31/1995, art. 15.4",
+   "tq": "¿Qué imprudencias deben prever las medidas preventivas?",
+   "ta": "Distracciones o imprudencias no temerarias.",
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1533,
+   "t": "PRL",
+   "d": "difícil",
+   "q": "Una medida preventiva introduce a su vez un riesgo nuevo para los trabajadores. Según la Ley 31/1995, ¿cuándo puede adoptarse?",
+   "o": [
+    "Si su riesgo es sustancialmente inferior y no hay alternativas más seguras.",
+    "Si su riesgo es sustancialmente inferior, aunque haya alternativas más seguras.",
+    "Si no hay alternativas más seguras, aunque su riesgo sea similar."
+   ],
+   "c": 0,
+   "o4": "Si el riesgo nuevo es de distinto tipo que el que se pretende controlar.",
+   "que": "Se tienen en cuenta los riesgos adicionales de algunas medidas, que <mark>solo pueden adoptarse cuando la magnitud de esos riesgos sea sustancialmente inferior</mark> a la de los que se quieren controlar <mark>y no existan alternativas más seguras</mark>.",
+   "porque": "Son dos condiciones a la vez: compensar (el riesgo nuevo es mucho menor) y no tener nada mejor. Si existe otra medida más segura, hay que usar esa, aunque la primera también compense.",
+   "ojo": "Hacen falta las dos condiciones a la vez: un riesgo sustancialmente inferior no basta si existe otra medida más segura, y no tener alternativa no basta si el riesgo nuevo es parecido al que se controla.",
+   "rec": "Medida con riesgo: <mark>mucho menor + sin alternativa</mark>.",
+   "f": "Ley 31/1995, art. 15.4",
+   "tq": "Medida preventiva con riesgos adicionales: ¿cuándo?",
+   "ta": "Si es sustancialmente inferior y no hay alternativas más seguras.",
+   "apl": 1,
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1534,
+   "t": "PRL",
+   "d": "normal",
+   "q": "Según el art. 16.1, ¿dónde debe integrarse la prevención de riesgos laborales?",
+   "o": [
+    "En el sistema general de gestión, a través de los niveles directivos.",
+    "En el servicio de prevención, en todas las actividades de la empresa.",
+    "En el sistema general de gestión, en todas sus actividades y niveles jerárquicos."
+   ],
+   "c": 2,
+   "o4": "En el Comité de Seguridad y Salud, que la coordina con el empresario.",
+   "que": "La prevención debe <mark>integrarse en el sistema general de gestión</mark> de la empresa, <mark>en el conjunto de sus actividades y en todos los niveles jerárquicos</mark>, mediante un <mark>plan de prevención de riesgos laborales</mark>.",
+   "porque": "Si la prevención fuera cosa de un departamento aparte, el resto decidiría sin pensar en los riesgos. Integrada, cada jefe la tiene en cuenta al organizar su trabajo.",
+   "ojo": "El plan incluye la estructura organizativa, responsabilidades, funciones, prácticas, procedimientos, procesos y recursos para la acción preventiva.",
+   "rec": "Prevención <mark>integrada</mark>: en todo y en todos los niveles.",
+   "f": "Ley 31/1995, art. 16.1",
+   "tq": "¿Dónde se integra la prevención?",
+   "ta": "En el sistema general de gestión: todas las actividades y niveles.",
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1535,
+   "t": "PRL",
+   "d": "normal",
+   "q": "¿Cuáles son, según el art. 16.2, los instrumentos esenciales para la gestión y aplicación del plan de prevención?",
+   "o": [
+    "La evaluación de riesgos y la vigilancia de la salud.",
+    "La evaluación de riesgos y la planificación de la actividad preventiva.",
+    "La formación de los trabajadores y la auditoría externa."
+   ],
+   "c": 1,
+   "o4": "La planificación preventiva y la memoria anual del servicio de prevención.",
+   "que": "Los instrumentos esenciales del plan son la <mark>evaluación de riesgos laborales</mark> y la <mark>planificación de la actividad preventiva</mark>, que pueden llevarse a cabo <mark>por fases de forma programada</mark>.",
+   "porque": "Primero hay que saber qué riesgos hay y cuánto pesan (evaluación); luego decidir qué se hace, quién, cuándo y con qué (planificación). Sin uno de los dos, el plan se queda en papel.",
+   "ojo": "La vigilancia de la salud y la formación son obligaciones reales del empresario, pero la ley no las llama instrumentos esenciales del plan.",
+   "rec": "Plan = <mark>evaluar + planificar</mark>.",
+   "f": "Ley 31/1995, art. 16.2",
+   "tq": "Instrumentos esenciales del plan de prevención",
+   "ta": "Evaluación de riesgos y planificación preventiva.",
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1536,
+   "t": "PRL",
+   "d": "normal",
+   "q": "Además de la evaluación inicial, ¿en cuál de estos casos exige el art. 16.2 hacer una evaluación igual?",
+   "o": [
+    "Cada vez que lo solicite un Delegado de Prevención.",
+    "Una vez al año, con la memoria del servicio de prevención.",
+    "Al elegir los equipos de trabajo o las sustancias químicas."
+   ],
+   "c": 2,
+   "o4": "Al renovar la mitad de la plantilla de un centro de trabajo.",
+   "que": "La misma evaluación se hace <mark>al elegir los equipos de trabajo, las sustancias o preparados químicos</mark> y <mark>al acondicionar los lugares de trabajo</mark>. Se actualiza cuando cambien las condiciones de trabajo y se revisa, si hace falta, cuando se producen daños para la salud.",
+   "porque": "Un equipo, un producto o un local nuevos traen riesgos nuevos: hay que evaluarlos antes de que los trabajadores queden expuestos, no después.",
+   "ojo": "La ley no fija una periodicidad anual: la evaluación se renueva por cambios o daños, no por calendario.",
+   "rec": "Se evalúa al <mark>empezar</mark>, al <mark>cambiar</mark> y tras un <mark>daño</mark>.",
+   "f": "Ley 31/1995, art. 16.2.a)",
+   "tq": "¿Cuándo se repite la evaluación de riesgos?",
+   "ta": "Al elegir equipos, sustancias o lugares; al cambiar condiciones; tras daños.",
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1537,
+   "t": "PRL",
+   "d": "normal",
+   "q": "Un trabajador sufre un daño para la salud durante su trabajo. Según el art. 16, ¿qué debe hacer el empresario?",
+   "o": [
+    "Comunicarlo a la Inspección, que investiga las causas y revisa la evaluación.",
+    "Investigar las causas y revisar, si es necesario, la evaluación.",
+    "Revisar la evaluación y, si lo pide el Comité, investigar las causas."
+   ],
+   "c": 1,
+   "o4": "Paralizar la actividad hasta que la Inspección de Trabajo lo autorice.",
+   "que": "Cuando se produce un daño para la salud, o la vigilancia de la salud muestra indicios de que las medidas son insuficientes, el empresario <mark>lleva a cabo una investigación para detectar las causas</mark>. La evaluación <mark>se revisa, si fuera necesario</mark>, con ocasión de esos daños.",
+   "porque": "Un daño es la prueba de que algo ha fallado; sin buscar la causa, el mismo accidente se repetirá. La revisión se centra en lo que falló, no en rehacerlo todo.",
+   "ojo": "La investigación es obligación del empresario: no depende de que la pida el Comité.",
+   "rec": "Daño → <mark>investigar causas</mark> → revisar lo necesario.",
+   "f": "Ley 31/1995, art. 16.2.a) y 16.3",
+   "tq": "¿Qué hace el empresario tras un daño para la salud?",
+   "ta": "Investiga las causas y revisa la evaluación si hace falta.",
+   "int": 1,
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     9,
+     10
+    ]
+   }
+  },
+  {
+   "id": 1538,
+   "t": "PRL",
+   "d": "normal",
+   "q": "Según el art. 16.2.b), ¿qué debe incluir la planificación para cada actividad preventiva?",
+   "o": [
+    "El plazo, los responsables y el riesgo concreto que corrige.",
+    "Los responsables, los recursos y el coste de cada medida.",
+    "El plazo, los responsables y los recursos humanos y materiales."
+   ],
+   "c": 2,
+   "o4": "El riesgo que corrige, su prioridad y la firma del servicio de prevención.",
+   "que": "La planificación incluye, para cada actividad preventiva, <mark>el plazo para llevarla a cabo</mark>, <mark>la designación de responsables</mark> y <mark>los recursos humanos y materiales</mark>. El empresario hace un <mark>seguimiento continuo</mark> de su ejecución.",
+   "porque": "Una medida sin fecha, sin responsable o sin medios no se ejecuta nunca: estos tres datos convierten la intención en tarea.",
+   "ojo": "Si los controles periódicos muestran que una actividad no protege lo suficiente, debe modificarse.",
+   "rec": "Cada medida: <mark>cuándo, quién y con qué</mark>.",
+   "f": "Ley 31/1995, art. 16.2.b)",
+   "tq": "Contenido de la planificación preventiva",
+   "ta": "Plazo, responsables y recursos humanos y materiales.",
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     10
+    ]
+   }
+  },
+  {
+   "id": 1539,
+   "t": "PRL",
+   "d": "normal",
+   "q": "Un equipo de trabajo presenta un riesgo específico. Según el art. 17.1, ¿quién debe realizar su reparación y mantenimiento?",
+   "o": [
+    "Los encargados de su utilización habitual.",
+    "Trabajadores específicamente capacitados para ello.",
+    "El fabricante o un servicio técnico homologado."
+   ],
+   "c": 1,
+   "o4": "El servicio de prevención, que supervisa el equipo.",
+   "que": "Si un equipo tiene riesgo específico, <mark>su utilización queda reservada a los encargados de dicha utilización</mark> y la <mark>reparación, transformación, mantenimiento o conservación</mark> la hacen <mark>trabajadores específicamente capacitados</mark>.",
+   "porque": "Usar un equipo y repararlo son tareas distintas con riesgos distintos: abrir una máquina expone a partes que el usuario nunca toca. Por eso cada tarea se limita a quien sabe hacerla.",
+   "ojo": "La ley separa dos reservas: el uso (encargados) y la reparación (capacitados). La trampa es cruzarlas.",
+   "rec": "<mark>Usa</mark> el encargado; <mark>repara</mark> el capacitado.",
+   "f": "Ley 31/1995, art. 17.1",
+   "tq": "Equipo con riesgo específico: ¿quién lo repara?",
+   "ta": "Trabajadores específicamente capacitados.",
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     10
+    ]
+   }
+  },
+  {
+   "id": 1540,
+   "t": "PRL",
+   "d": "normal",
+   "q": "En una empresa con representantes de los trabajadores, ¿cómo se informa a un trabajador de los riesgos específicos de su puesto?",
+   "o": [
+    "A través de los representantes, como el resto de la información.",
+    "En la reunión trimestral del Comité de Seguridad y Salud.",
+    "Directamente a cada trabajador afectado."
+   ],
+   "c": 2,
+   "o4": "Mediante su inclusión en la evaluación de riesgos, a disposición de todos.",
+   "que": "Con representantes, la información general se da <mark>a través de ellos</mark>, pero <mark>debe informarse directamente a cada trabajador de los riesgos específicos de su puesto</mark> y de las medidas aplicables.",
+   "porque": "Los riesgos de un puesto concreto los tiene que conocer quien lo ocupa; si la información le llegara de segunda mano podría no llegarle, o llegarle incompleta.",
+   "ojo": "La regla general (a través de los representantes) es cierta; la trampa es aplicarla también a los riesgos específicos del puesto, que son la excepción.",
+   "rec": "Lo general, por los <mark>representantes</mark>; lo de tu puesto, <mark>a ti</mark>.",
+   "f": "Ley 31/1995, art. 18.1",
+   "tq": "Riesgos específicos del puesto: ¿cómo se informa?",
+   "ta": "Directamente a cada trabajador.",
+   "ex": 1,
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     11
+    ]
+   }
+  },
+  {
+   "id": 1541,
+   "t": "PRL",
+   "d": "normal",
+   "q": "La empresa contrata a un trabajador solo para dos semanas. ¿Debe recibir formación en materia preventiva?",
+   "o": [
+    "Sí, pero puede sustituirse por información si el contrato dura menos de un mes.",
+    "Sí, cualquiera que sea la modalidad o duración del contrato.",
+    "Sí, pero solo la parte práctica centrada en su puesto."
+   ],
+   "c": 1,
+   "o4": "Solo si su puesto figura como de riesgo en la evaluación.",
+   "que": "El empresario garantiza formación teórica y práctica <mark>en el momento de la contratación, cualquiera que sea la modalidad o duración de esta</mark>, y también cuando cambian sus funciones o se introducen nuevas tecnologías o equipos.",
+   "porque": "El trabajador temporal o recién llegado es el que menos conoce el puesto y el que más se accidenta; dejarle sin formación por durar poco sería desprotegerlo justo cuando más lo necesita.",
+   "ojo": "La formación no se sustituye por información (son obligaciones distintas, arts. 18 y 19) ni se reduce a la parte práctica: la ley exige formación teórica y práctica.",
+   "rec": "Formación: <mark>desde el primer día</mark>, dure lo que dure el contrato.",
+   "f": "Ley 31/1995, art. 19.1",
+   "tq": "¿Formación en contratos cortos?",
+   "ta": "Sí, sea cual sea la modalidad o duración.",
+   "apl": 1,
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     11
+    ]
+   }
+  },
+  {
+   "id": 1542,
+   "t": "PRL",
+   "d": "normal",
+   "q": "Los representantes de los trabajadores acuerdan paralizar una actividad por riesgo grave e inminente. ¿En qué plazo debe la autoridad laboral anular o ratificar la paralización?",
+   "o": [
+    "En 48 horas.",
+    "En 24 horas.",
+    "En 72 horas."
+   ],
+   "c": 1,
+   "o4": "En 15 días.",
+   "que": "El acuerdo de paralización se comunica de inmediato a la empresa y a la <mark>autoridad laboral</mark>, que en el plazo de <mark>veinticuatro horas</mark> la <mark>anulará o ratificará</mark>.",
+   "porque": "Una paralización tiene un coste grande para la empresa y un riesgo grande si se levanta mal: el plazo tiene que ser muy corto para que la decisión llegue mientras dura la situación.",
+   "ojo": "Los representantes lo acuerdan por mayoría de sus miembros. Los 15 días son el plazo de los informes de los Delegados de Prevención.",
+   "rec": "Paralización: la autoridad responde <mark>en un día</mark>.",
+   "f": "Ley 31/1995, art. 21.3",
+   "tq": "Paralización por representantes: plazo de la autoridad laboral",
+   "ta": "24 horas para anular o ratificar.",
+   "cifra": 1,
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     12
+    ]
+   }
+  },
+  {
+   "id": 1543,
+   "t": "PRL",
+   "d": "normal",
+   "q": "Si no es posible reunir con urgencia al órgano de representación del personal, ¿quién puede acordar la paralización por riesgo grave e inminente?",
+   "o": [
+    "El Comité de Seguridad y Salud, por decisión mayoritaria.",
+    "Los Delegados de Prevención, por unanimidad.",
+    "Los Delegados de Prevención, por decisión mayoritaria."
+   ],
+   "c": 2,
+   "o4": "El responsable técnico del servicio de prevención.",
+   "que": "El acuerdo de paralización puede adoptarse <mark>por decisión mayoritaria de los Delegados de Prevención</mark> cuando no sea posible reunir con la urgencia necesaria al órgano de representación del personal.",
+   "porque": "En un riesgo inminente no se puede esperar a convocar a todo el comité de empresa; los Delegados de Prevención son los representantes especializados en seguridad y suelen estar en el centro.",
+   "ojo": "La paralización la acuerdan los representantes (por mayoría de sus miembros) o, en su defecto, los Delegados de Prevención; el Comité de Seguridad y Salud no paraliza.",
+   "rec": "Sin comité a mano, <mark>paralizan los Delegados</mark> por mayoría.",
+   "f": "Ley 31/1995, art. 21.3",
+   "tq": "¿Quién paraliza si no se puede reunir a los representantes?",
+   "ta": "Los Delegados de Prevención, por mayoría.",
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     12
+    ]
+   }
+  },
+  {
+   "id": 1544,
+   "t": "PRL",
+   "d": "normal",
+   "q": "Ante un peligro grave e inminente para terceros, un trabajador no logra contactar con su superior jerárquico. ¿Qué prevé la ley?",
+   "o": [
+    "Que pueda interrumpir su actividad, pero no actuar sobre el peligro ajeno.",
+    "Que pueda adoptar las medidas necesarias según sus conocimientos y medios.",
+    "Que pueda adoptar medidas solo si el peligro es para su propia seguridad."
+   ],
+   "c": 1,
+   "o4": "Que abandone la zona y deje la decisión al servicio de prevención.",
+   "que": "El empresario debe disponer lo necesario para que el trabajador que <mark>no pueda contactar con su superior</mark>, ante un peligro grave e inminente <mark>para su seguridad, la de otros trabajadores o la de terceros</mark>, pueda <mark>adoptar las medidas necesarias</mark> para evitar sus consecuencias, según sus conocimientos y los medios técnicos a su disposición.",
+   "porque": "En un peligro inminente esperar es lo peor: quien está en el sitio tiene que poder actuar. Por eso la obligación del empresario es prepararle (formación y medios) antes de que pase.",
+   "ojo": "La ley incluye expresamente a terceros ajenos a la empresa, no solo al propio trabajador.",
+   "rec": "Sin jefe a mano: <mark>actúa con lo que sabes y tienes</mark>.",
+   "f": "Ley 31/1995, art. 21.1.c)",
+   "tq": "Peligro grave sin poder contactar con el superior",
+   "ta": "El trabajador debe poder adoptar las medidas necesarias.",
+   "int": 1,
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     11,
+     12
+    ]
+   }
+  },
+  {
+   "id": 1545,
+   "t": "PRL",
+   "d": "difícil",
+   "q": "La autoridad laboral anula una paralización acordada por los representantes. ¿Pueden estos sufrir algún perjuicio por haberla adoptado?",
+   "o": [
+    "Solo si hubieran obrado con negligencia, aunque fuera leve.",
+    "Solo si la autoridad laboral aprecia que no había riesgo grave.",
+    "Solo si hubieran obrado de mala fe o con negligencia grave."
+   ],
+   "c": 2,
+   "o4": "Sí, aunque limitado a una sanción leve por la paralización indebida.",
+   "que": "Los trabajadores o sus representantes <mark>no pueden sufrir perjuicio alguno</mark> por adoptar las medidas de riesgo grave e inminente, <mark>a menos que hubieran obrado de mala fe o cometido negligencia grave</mark>.",
+   "porque": "Si equivocarse al valorar un riesgo trajera castigo, nadie se atrevería a parar un trabajo peligroso. La ley protege la decisión tomada de buena fe, aunque luego se demuestre que no hacía falta.",
+   "ojo": "La anulación por la autoridad laboral no convierte la paralización en sancionable: lo que cuenta es cómo actuaron, no el resultado.",
+   "rec": "Parar de buena fe <mark>nunca se castiga</mark>; solo la <mark>mala fe o negligencia grave</mark>.",
+   "f": "Ley 31/1995, art. 21.4",
+   "tq": "¿Perjuicio por paralizar por riesgo grave e inminente?",
+   "ta": "No, salvo mala fe o negligencia grave.",
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     12
+    ]
+   }
+  },
+  {
+   "id": 1546,
+   "t": "PRL",
+   "d": "normal",
+   "q": "Para que un reconocimiento médico sea obligatorio en los casos que exceptúa la ley, ¿qué trámite previo se exige?",
+   "o": [
+    "Informe previo de los representantes de los trabajadores.",
+    "Autorización de la Inspección de Trabajo y Seguridad Social.",
+    "Acuerdo del Comité de Seguridad y Salud por mayoría."
+   ],
+   "c": 0,
+   "o4": "Consentimiento escrito del propio trabajador.",
+   "que": "La vigilancia de la salud es voluntaria; las excepciones (evaluar los efectos de las condiciones de trabajo, comprobar si el trabajador es un peligro para sí o para otros, o cuando lo diga una disposición legal) requieren <mark>previo informe de los representantes de los trabajadores</mark>.",
+   "porque": "Obligar a alguien a un reconocimiento médico afecta a su intimidad; el informe de los representantes sirve de control para que la excepción no se use sin motivo.",
+   "ojo": "Además, se eligen las pruebas que causen <mark>las menores molestias</mark> y sean <mark>proporcionales al riesgo</mark>.",
+   "rec": "Reconocimiento obligatorio: antes, <mark>informe de los representantes</mark>.",
+   "f": "Ley 31/1995, art. 22.1",
+   "tq": "Reconocimiento obligatorio: trámite previo",
+   "ta": "Informe previo de los representantes.",
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     12
+    ]
+   }
+  },
+  {
+   "id": 1547,
+   "t": "PRL",
+   "d": "difícil",
+   "q": "El jefe de un parque pide al servicio médico los datos de salud de un bombero declarado no apto. ¿Qué puede recibir sin consentimiento expreso del trabajador?",
+   "o": [
+    "Las conclusiones sobre su aptitud, pero no las medidas a adoptar.",
+    "Las conclusiones sobre su aptitud y el diagnóstico que la motiva.",
+    "Las conclusiones sobre su aptitud y las medidas de protección necesarias."
+   ],
+   "c": 2,
+   "o4": "Nada: ni siquiera la conclusión sobre la aptitud sin su firma.",
+   "que": "El acceso a la información médica personal se limita al <mark>personal médico y las autoridades sanitarias</mark>; no puede darse al empresario sin consentimiento expreso. Pero el empresario y los responsables de prevención sí reciben <mark>las conclusiones sobre la aptitud</mark> para el puesto y sobre la necesidad de <mark>introducir o mejorar medidas</mark>.",
+   "porque": "El empresario necesita saber si alguien puede hacer el trabajo y qué cambiar para protegerle, pero no necesita conocer su enfermedad: así se cumple el deber de prevención sin invadir la intimidad.",
+   "ojo": "El diagnóstico no se da al empresario aunque explique la falta de aptitud: la ley reserva la información médica al personal médico y a las autoridades sanitarias. Y los datos nunca pueden usarse con fines discriminatorios.",
+   "rec": "El jefe sabe <mark>si vale</mark>, no <mark>qué tiene</mark>.",
+   "f": "Ley 31/1995, art. 22.4",
+   "tq": "¿Qué información médica recibe el empresario?",
+   "ta": "Solo las conclusiones sobre aptitud y medidas necesarias.",
+   "int": 1,
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     12
+    ]
+   }
+  },
+  {
+   "id": 1548,
+   "t": "PRL",
+   "d": "normal",
+   "q": "¿Puede prolongarse la vigilancia de la salud de un trabajador después de terminar su relación laboral?",
+   "o": [
+    "Sí, cuando el trabajador lo solicite dentro del año siguiente.",
+    "Sí, cuando así se pacte en el convenio colectivo aplicable.",
+    "Sí, cuando la naturaleza de los riesgos del trabajo lo haga necesario."
+   ],
+   "c": 2,
+   "o4": "Solo si se le ha reconocido una enfermedad profesional.",
+   "que": "Cuando la naturaleza de los riesgos lo haga necesario, el derecho a la vigilancia periódica de la salud <mark>se prolonga más allá de la finalización de la relación laboral</mark>, en los términos que fije el reglamento.",
+   "porque": "Algunos daños (por ejemplo, de sustancias cancerígenas o del amianto) aparecen años después de la exposición; si la vigilancia acabara con el contrato, no se detectarían a tiempo.",
+   "ojo": "Además, la vigilancia la hace personal sanitario con competencia técnica, formación y capacidad acreditada.",
+   "rec": "Riesgos que <mark>dan la cara tarde</mark> → vigilancia <mark>después del contrato</mark>.",
+   "f": "Ley 31/1995, art. 22.5",
+   "tq": "¿Vigilancia de la salud tras el contrato?",
+   "ta": "Sí, si la naturaleza de los riesgos lo exige.",
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     12
+    ]
+   }
+  },
+  {
+   "id": 1549,
+   "t": "PRL",
+   "d": "normal",
+   "q": "Una empresa tiene 1.500 trabajadores. ¿Cuántos Delegados de Prevención le corresponden?",
+   "o": [
+    "4.",
+    "6.",
+    "5."
+   ],
+   "c": 2,
+   "o4": "3.",
+   "que": "Escala: 50-100 → 2; 101-500 → 3; 501-1.000 → 4; <mark>1.001-2.000 → 5</mark>; 2.001-3.000 → 6; 3.001-4.000 → 7; desde 4.001 → 8.",
+   "porque": "El número crece con la plantilla, pero cada vez más despacio: hay más trabajadores que vigilar, pero no hace falta un delegado por cada pocos.",
+   "ojo": "El tramo de 1.001 a 2.000 es el único de mil en mil que empieza en 5; a partir de ahí, un delegado más por cada mil.",
+   "rec": "Desde 1.000, <mark>un delegado más por cada mil</mark>: 1.001-2.000 → 5.",
+   "f": "Ley 31/1995, art. 35.2",
+   "tq": "1.500 trabajadores: ¿Delegados de Prevención?",
+   "ta": "5.",
+   "cifra": 1,
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     18
+    ]
+   }
+  },
+  {
+   "id": 1550,
+   "t": "PRL",
+   "d": "normal",
+   "q": "Una empresa tiene 40 trabajadores. ¿Cómo se determina su Delegado de Prevención?",
+   "o": [
+    "Un Delegado elegido por y entre los Delegados de Personal.",
+    "El Delegado de Personal es directamente el Delegado de Prevención.",
+    "Dos Delegados elegidos por y entre los representantes del personal."
+   ],
+   "c": 0,
+   "o4": "La empresa no está obligada a tenerlo hasta los 50 trabajadores.",
+   "que": "<mark>Hasta 30 trabajadores</mark>, el Delegado de Prevención <mark>es el Delegado de Personal</mark>. <mark>De 31 a 49</mark>, hay <mark>un</mark> Delegado de Prevención <mark>elegido por y entre los Delegados de Personal</mark>. Desde 50 empieza la escala (2 delegados).",
+   "porque": "En empresas pequeñas no hay bastantes representantes para separar funciones; a partir de 31 suele haber varios Delegados de Personal y se elige a uno para la prevención.",
+   "ojo": "Los 50 trabajadores son el umbral del Comité de Seguridad y Salud y del primer tramo de la escala, no de la obligación de tener delegado.",
+   "rec": "≤30: el de Personal <mark>es</mark> el de Prevención; 31-49: se <mark>elige</mark> uno.",
+   "f": "Ley 31/1995, art. 35.2",
+   "tq": "31-49 trabajadores: Delegado de Prevención",
+   "ta": "Uno, elegido por y entre los Delegados de Personal.",
+   "cifra": 1,
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     18
+    ]
+   }
+  },
+  {
+   "id": 1551,
+   "t": "PRL",
+   "d": "normal",
+   "q": "Para calcular el número de Delegados de Prevención, los contratados por término de hasta un año computan según los días trabajados. ¿Cada cuántos días trabajados o fracción se cuenta un trabajador más?",
+   "o": [
+    "Cada 200 días.",
+    "Cada 365 días.",
+    "Cada 180 días."
+   ],
+   "c": 0,
+   "o4": "Cada 250 días.",
+   "que": "Los contratos de <mark>más de un año</mark> cuentan como <mark>fijos de plantilla</mark>. Los de <mark>hasta un año</mark> se computan por los días trabajados en el año anterior a la designación: <mark>cada 200 días trabajados o fracción</mark>, un trabajador más.",
+   "porque": "Así los temporales que se suceden en un mismo puesto cuentan como la plantilla real que hay de forma continuada, sin inflar ni reducir el número.",
+   "ojo": "La palabra «o fracción» redondea hacia arriba: 201 días ya son dos trabajadores.",
+   "rec": "Temporales: <mark>200 días = 1 trabajador</mark> (y la fracción suma).",
+   "f": "Ley 31/1995, art. 35.3",
+   "tq": "Temporales ≤ 1 año: cómputo para Delegados",
+   "ta": "Cada 200 días trabajados o fracción = 1 trabajador.",
+   "cifra": 1,
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     18
+    ]
+   }
+  },
+  {
+   "id": 1552,
+   "t": "PRL",
+   "d": "difícil",
+   "q": "Una empresa tiene 90 trabajadores fijos y, el año anterior, sus contratados por menos de un año sumaron 2.100 días trabajados. ¿Cuántos Delegados de Prevención le corresponden?",
+   "o": [
+    "2.",
+    "4.",
+    "3."
+   ],
+   "c": 2,
+   "o4": "1.",
+   "que": "Los contratados hasta un año se computan a razón de <mark>un trabajador por cada 200 días trabajados o fracción</mark>: 2.100 / 200 = 10,5 → <mark>11 trabajadores</mark>. Plantilla computable: 90 + 11 = <mark>101</mark>, tramo de 101 a 500 → <mark>3 Delegados</mark>.",
+   "porque": "La «fracción» cuenta como un trabajador entero: los 100 días sobrantes suman uno más, y ese uno hace saltar de tramo.",
+   "ojo": "Si se olvida la fracción salen 100 trabajadores y 2 Delegados: es justo la trampa. El tramo de 2 Delegados acaba en 100.",
+   "rec": "«O fracción» = <mark>redondear hacia arriba</mark>.",
+   "f": "Ley 31/1995, art. 35.2 y 35.3",
+   "tq": "90 fijos + 2.100 días de temporales: ¿Delegados?",
+   "ta": "3 (90 + 11 = 101).",
+   "cifra": 1,
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     18
+    ]
+   }
+  },
+  {
+   "id": 1553,
+   "t": "PRL",
+   "d": "normal",
+   "q": "Una empresa de 40 trabajadores no tiene Comité de Seguridad y Salud. ¿Quién ejerce las competencias que la ley atribuye a ese Comité?",
+   "o": [
+    "El empresario, con su servicio de prevención.",
+    "El Delegado de Prevención.",
+    "La Inspección de Trabajo y Seguridad Social."
+   ],
+   "c": 1,
+   "o4": "Un comité reducido formado por el empresario y el Delegado de Personal.",
+   "que": "En las empresas que <mark>no cuenten con Comité</mark> por no llegar al mínimo de trabajadores (50), <mark>las competencias del Comité las ejercen los Delegados de Prevención</mark>.",
+   "porque": "Las competencias del Comité son derechos de participación de los trabajadores; si se quedaran en el empresario, en las empresas pequeñas nadie le pediría cuentas.",
+   "ojo": "Que no haya Comité no significa que esas funciones desaparezcan ni que pasen al empresario.",
+   "rec": "Sin Comité, <mark>el Delegado hace de Comité</mark>.",
+   "f": "Ley 31/1995, art. 36.1",
+   "tq": "Sin Comité de Seguridad y Salud: ¿quién ejerce sus competencias?",
+   "ta": "Los Delegados de Prevención.",
+   "apl": 1,
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     18
+    ]
+   }
+  },
+  {
+   "id": 1554,
+   "t": "PRL",
+   "d": "normal",
+   "q": "¿Quién participa en las reuniones del Comité de Seguridad y Salud con voz pero sin voto?",
+   "o": [
+    "Los Delegados de Prevención que no sean Delegados de Personal.",
+    "Los Delegados Sindicales y los responsables técnicos de prevención no incluidos en él.",
+    "Un representante de la autoridad laboral y otro de la Inspección."
+   ],
+   "c": 1,
+   "o4": "El empresario, cuando delega su representación en otros.",
+   "que": "Con <mark>voz pero sin voto</mark> participan los <mark>Delegados Sindicales</mark> y los <mark>responsables técnicos de la prevención</mark> que no formen parte del Comité. En las mismas condiciones, si lo pide alguna representación, trabajadores con especial cualificación y técnicos ajenos.",
+   "porque": "El Comité es paritario: votan solo las dos partes (Delegados de Prevención y empresa en igual número). Los demás aportan conocimiento sin romper ese equilibrio.",
+   "ojo": "Todos los Delegados de Prevención forman parte del Comité con voto, sean o no Delegados de Personal.",
+   "rec": "Votan <mark>delegados y empresa</mark>; los <mark>sindicales y técnicos</mark>, solo hablan.",
+   "f": "Ley 31/1995, art. 38.2",
+   "tq": "Comité de Seguridad y Salud: ¿voz sin voto?",
+   "ta": "Delegados Sindicales y responsables técnicos de prevención no incluidos.",
+   "ex": 1,
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     20
+    ]
+   }
+  },
+  {
+   "id": 1555,
+   "t": "PRL",
+   "d": "normal",
+   "q": "Una empresa con varios centros de trabajo dotados de Comité de Seguridad y Salud, ¿qué puede crear?",
+   "o": [
+    "Un Comité Intercentros, obligatorio desde 500 trabajadores.",
+    "Un Comité Intercentros, por acuerdo con sus trabajadores.",
+    "Un Comité Central, por acuerdo con sus trabajadores."
+   ],
+   "c": 1,
+   "o4": "Un Delegado de Prevención único para todos los centros.",
+   "que": "Las empresas con varios centros que tengan Comité pueden <mark>acordar con sus trabajadores</mark> la creación de un <mark>Comité Intercentros</mark>, con las funciones que el acuerdo le atribuya.",
+   "porque": "Coordina la prevención en toda la empresa cuando los riesgos o las medidas afectan a varios centros a la vez, sin quitar sus funciones a los comités de cada centro.",
+   "ojo": "No es obligatorio ni tiene funciones fijadas por la ley: nace de un acuerdo y hace lo que ese acuerdo diga.",
+   "rec": "Varios comités → <mark>Intercentros</mark>, si se <mark>pacta</mark>.",
+   "f": "Ley 31/1995, art. 38.3",
+   "tq": "Varios centros con Comité: ¿qué se puede crear?",
+   "ta": "Un Comité Intercentros, por acuerdo.",
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     20
+    ]
+   }
+  },
+  {
+   "id": 1556,
+   "t": "PRL",
+   "d": "difícil",
+   "q": "Una empresa tiene 600 trabajadores en un solo centro. ¿Cuántos miembros con voto tendrá su Comité de Seguridad y Salud?",
+   "o": [
+    "4.",
+    "8.",
+    "6."
+   ],
+   "c": 1,
+   "o4": "7.",
+   "que": "Con 600 trabajadores corresponden <mark>4 Delegados de Prevención</mark> (tramo 501-1.000). El Comité es <mark>paritario</mark>: los Delegados de una parte y el empresario o sus representantes <mark>en número igual</mark> de la otra → 4 + 4 = <mark>8</mark>.",
+   "porque": "La paridad garantiza que ninguna de las dos partes imponga sus decisiones a la otra por número.",
+   "ojo": "Quedarse en 4 es contar solo a los Delegados; los Delegados Sindicales y los técnicos asisten con voz pero sin voto y no suman.",
+   "rec": "Comité = <mark>Delegados × 2</mark>.",
+   "f": "Ley 31/1995, art. 35.2 y 38.2",
+   "tq": "600 trabajadores: miembros con voto del Comité",
+   "ta": "8 (4 Delegados + 4 por la empresa).",
+   "cifra": 1,
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     18,
+     20
+    ]
+   }
+  },
+  {
+   "id": 1557,
+   "t": "PRL",
+   "d": "normal",
+   "q": "En el esquema, ¿cuántos Delegados de Prevención corresponden al tramo marcado con la interrogación?",
+   "o": [
+    "5.",
+    "6.",
+    "8."
+   ],
+   "c": 1,
+   "o4": "7.",
+   "que": "De <mark>2.001 a 3.000 trabajadores</mark> corresponden <mark>6 Delegados de Prevención</mark>. La escala sube uno por tramo hasta un máximo de <mark>8 desde 4.001</mark> trabajadores.",
+   "porque": "A partir de 1.000 trabajadores cada tramo es de mil y añade un delegado, hasta llegar al tope.",
+   "ojo": "El 8 es el máximo de la escala (desde 4.001), no el tramo de 2.001 a 3.000.",
+   "rec": "Desde 1.001: <mark>miles + 4</mark> (1.001-2.000 → 5, 2.001-3.000 → 6…).",
+   "f": "Ley 31/1995, art. 35.2",
+   "tq": "2.001-3.000 trabajadores: ¿Delegados?",
+   "ta": "6.",
+   "cifra": 1,
+   "dib": 1,
+   "img": "<svg viewBox=\"0 0 320 170\" role=\"img\" aria-label=\"Escalera de Delegados de Prevención según la plantilla: de 50 a 100, 2; de 101 a 500, 3; de 501 a 1000, 4; de 1001 a 2000, 5; de 2001 a 3000, interrogación; de 3001 a 4000, 7\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><line x1=\"20\" y1=\"140\" x2=\"310\" y2=\"140\"/><rect x=\"25\" y=\"115\" width=\"40\" height=\"25\"/><rect x=\"72\" y=\"102\" width=\"40\" height=\"38\"/><rect x=\"119\" y=\"89\" width=\"40\" height=\"51\"/><rect x=\"166\" y=\"76\" width=\"40\" height=\"64\"/><rect x=\"213\" y=\"63\" width=\"40\" height=\"77\" stroke-dasharray=\"4 3\"/><rect x=\"260\" y=\"50\" width=\"40\" height=\"90\"/></g><g fill=\"currentColor\" font-size=\"11\" text-anchor=\"middle\" font-family=\"sans-serif\"><text x=\"45\" y=\"132\">2</text><text x=\"92\" y=\"125\">3</text><text x=\"139\" y=\"118\">4</text><text x=\"186\" y=\"112\">5</text><text x=\"233\" y=\"106\" font-size=\"16\" font-weight=\"bold\">?</text><text x=\"280\" y=\"99\">7</text><g font-size=\"8\"><text x=\"45\" y=\"153\">50-100</text><text x=\"92\" y=\"153\">101-500</text><text x=\"139\" y=\"153\">501-1000</text><text x=\"186\" y=\"153\">1001-2000</text><text x=\"233\" y=\"153\">2001-3000</text><text x=\"280\" y=\"153\">3001-4000</text></g><text x=\"160\" y=\"20\" font-size=\"10\">Delegados de Prevención según n.º de trabajadores</text></g></svg>",
+   "src": {
+    "m": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "p": [
+     18
+    ]
+   }
   }
  ],
  "glosario": [
@@ -3108,6 +4120,66 @@
    "d": "Si se recurre en alzada una desestimación por silencio y el recurso tampoco se resuelve en plazo, se entiende estimado (salvo en las materias de silencio negativo).",
    "tema": "Procedimiento administrativo",
    "f": "Ley 39/2015, pág. 10",
+   "solo": 1
+  },
+  {
+   "t": "Derecho necesario mínimo indisponible",
+   "a": [
+    "derecho necesario mínimo indisponible"
+   ],
+   "d": "Norma que fija un mínimo que no se puede rebajar por convenio ni contrato, aunque sí mejorar. Así son las disposiciones laborales de la Ley 31/1995.",
+   "tema": "PRL",
+   "f": "Ley 31/1995, pág. 3",
+   "solo": 1
+  },
+  {
+   "t": "Prevención",
+   "a": [
+    "prevención"
+   ],
+   "d": "Conjunto de actividades o medidas adoptadas o previstas en todas las fases de actividad de la empresa para evitar o disminuir los riesgos derivados del trabajo (Ley 31/1995).",
+   "tema": "PRL",
+   "f": "Ley 31/1995, pág. 4",
+   "solo": 1
+  },
+  {
+   "t": "Potencialmente peligroso",
+   "a": [
+    "potencialmente peligroso"
+   ],
+   "d": "Proceso, actividad, operación, equipo o producto que, en ausencia de medidas preventivas específicas, origina riesgos para la seguridad y salud de quien lo desarrolla o utiliza (Ley 31/1995).",
+   "tema": "PRL",
+   "f": "Ley 31/1995, pág. 4",
+   "solo": 1
+  },
+  {
+   "t": "Condición de trabajo",
+   "a": [
+    "condición de trabajo"
+   ],
+   "d": "Cualquier característica del trabajo con influencia significativa en los riesgos: locales, instalaciones y equipos; agentes físicos, químicos y biológicos; procedimientos de uso; y organización y ordenación del trabajo (Ley 31/1995).",
+   "tema": "PRL",
+   "f": "Ley 31/1995, pág. 4",
+   "solo": 1
+  },
+  {
+   "t": "Plan de prevención de riesgos laborales",
+   "a": [
+    "plan de prevención de riesgos laborales"
+   ],
+   "d": "Herramienta para integrar la prevención en el sistema general de gestión de la empresa: estructura, responsabilidades, funciones, prácticas, procedimientos, procesos y recursos. Sus instrumentos esenciales son la evaluación de riesgos y la planificación preventiva.",
+   "tema": "PRL",
+   "f": "Ley 31/1995, pág. 9",
+   "solo": 1
+  },
+  {
+   "t": "Comité Intercentros",
+   "a": [
+    "comité intercentros"
+   ],
+   "d": "Comité que pueden crear, por acuerdo con sus trabajadores, las empresas con varios centros dotados de Comité de Seguridad y Salud; tiene las funciones que le dé el acuerdo (Ley 31/1995, art. 38).",
+   "tema": "PRL",
+   "f": "Ley 31/1995, pág. 20",
    "solo": 1
   }
  ]
