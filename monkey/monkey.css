@@ -203,3 +203,5 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-tools .mk-icon:last-child{border-right:0}
 .monkey-app .mk-tools .mk-ring img{width:24px}
 .monkey-app .mk-tools .mk-ring.on::after{top:4px;right:4px}
+/* Cabecera opción C (3/12): también en el móvil, «Biblioteca» a la izquierda y «+» / «Importar mazo» a la derecha, en una fila */
+@media(max-width:560px){.monkey-app .mk-library-head{flex-direction:row;align-items:center}.monkey-app .mk-library-actions{width:auto;justify-content:flex-end}.monkey-app .mk-library-actions .mk-add{width:38px;min-height:36px}.monkey-app .mk-library-actions .mk-primary{min-height:36px;padding:7px 12px}}
