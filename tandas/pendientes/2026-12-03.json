@@ -833,6 +833,913 @@
      16
     ]
    }
+  },
+  {
+   "id": 1452,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "En un circuito con varios receptores conectados en serie, se estropea uno de ellos. ¿Qué ocurre con los demás?",
+   "o": [
+    "Siguen funcionando, pero les llega menos intensidad.",
+    "Siguen funcionando: la tensión se reparte entre ellos.",
+    "Dejan de funcionar: el circuito queda abierto."
+   ],
+   "c": 2,
+   "o4": "Solo se apagan los que van detrás del averiado.",
+   "que": "En serie los receptores van <mark>uno a continuación del otro</mark> y los recorre <mark>la misma intensidad</mark>. Si uno se estropea, <mark>ninguno de los restantes funciona</mark>.",
+   "porque": "La corriente solo tiene un camino. Si un receptor se abre (se funde, se rompe), ese camino se corta y ya no circula corriente por ningún punto del circuito.",
+   "ojo": "Seguir funcionando aunque falle uno es la ventaja del montaje <mark>en paralelo</mark>, donde cada receptor tiene su propia conexión. Por eso es el habitual en los edificios.",
+   "rec": "Serie = una sola fila: si cae uno, caen todos.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 8",
+   "tq": "Serie: se estropea un receptor",
+   "ta": "No funciona ninguno (circuito abierto).",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     8
+    ]
+   }
+  },
+  {
+   "id": 1453,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "En un circuito con los receptores conectados en paralelo, ¿qué magnitud es la misma en todos ellos?",
+   "o": [
+    "La tensión.",
+    "La intensidad.",
+    "La resistencia."
+   ],
+   "c": 0,
+   "o4": "La potencia que consume cada receptor.",
+   "que": "En paralelo cada receptor tiene su <mark>conexión individual</mark> a la fuente: el <mark>voltaje es el mismo</mark> en todos y la intensidad total es la <mark>suma</mark> de las de cada receptor.",
+   "porque": "Todos los receptores están conectados entre los mismos dos puntos de la línea, así que todos ven la misma diferencia de potencial; cada uno toma la intensidad que le corresponde según su resistencia (ley de Ohm).",
+   "ojo": "La intensidad igual en todos es lo propio del montaje <mark>en serie</mark>, donde lo que se reparte es la tensión. Es fácil cruzar los dos.",
+   "rec": "Paralelo: misma tensión, se suman las intensidades. Serie: misma intensidad, se suman las resistencias.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 8",
+   "tq": "Paralelo: magnitud igual en todos los receptores",
+   "ta": "La tensión (V).",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     8
+    ]
+   }
+  },
+  {
+   "id": 1454,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "Según el manual, ¿cuál es el principal inconveniente del montaje de receptores en paralelo?",
+   "o": [
+    "Si falla un receptor, dejan de funcionar los demás.",
+    "Necesita más material, así que es más caro.",
+    "Hay caída de tensión entre un receptor y el siguiente."
+   ],
+   "c": 1,
+   "o4": "Su resistencia total es mayor que en serie.",
+   "que": "Las conexiones en paralelo son las más habituales en los edificios por su <mark>fiabilidad</mark>, pero tienen como inconveniente que <mark>requieren mayor costo de material</mark>.",
+   "porque": "Cada receptor necesita su propia conexión a la línea (aunque compartan parte de ella), lo que supone más cable y más conexiones que poner los receptores uno detrás de otro.",
+   "ojo": "Que se apaguen todos si falla uno y la caída de tensión entre receptores son inconvenientes del montaje <mark>en serie</mark>. Y la resistencia total en paralelo es <mark>menor</mark> que en serie, no mayor.",
+   "rec": "Paralelo: fiable pero caro.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 8",
+   "tq": "Inconveniente del montaje en paralelo",
+   "ta": "Mayor coste de material.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     8
+    ]
+   }
+  },
+  {
+   "id": 1455,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "¿Cuál de estos NO es uno de los tipos de riesgo eléctrico que define el RD 614/2001?",
+   "o": [
+    "Caídas o golpes a consecuencia de un choque o arco eléctrico.",
+    "Arcos eléctricos.",
+    "Exposición a campos electromagnéticos."
+   ],
+   "c": 2,
+   "o4": "Incendios o explosiones originados por la electricidad.",
+   "que": "El RD 614/2001 define cuatro tipos de riesgo eléctrico: <mark>choque eléctrico</mark> (contacto directo o indirecto), <mark>arcos eléctricos</mark>, <mark>caídas o golpes</mark> a consecuencia de un choque o arco, e <mark>incendios o explosiones</mark> originados por la electricidad.",
+   "porque": "El decreto trata de proteger al trabajador de lo que la corriente puede hacerle de forma directa (choque, arco) o indirecta (la caída tras el susto, el incendio que provoca una chispa).",
+   "ojo": "Los campos electromagnéticos son un riesgo real, pero lo regula otra norma distinta (sobre exposición a campos electromagnéticos); no está entre los tipos del RD 614/2001 que recoge el manual.",
+   "rec": "Los 4 del RD 614: choque, arco, caída y fuego.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 10",
+   "tq": "Tipos de riesgo eléctrico (RD 614/2001)",
+   "ta": "Choque, arco, caídas o golpes, incendio o explosión.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     10
+    ]
+   }
+  },
+  {
+   "id": 1456,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "Un vecino toca la carcasa metálica de su lavadora, que ha quedado en tensión por un fallo del aislamiento interno, y recibe una descarga. ¿Qué tipo de contacto es?",
+   "o": [
+    "Directo fase-tierra: la corriente sale por sus pies.",
+    "Indirecto: la masa está en tensión por un fallo.",
+    "Directo: toca una parte del aparato conectado a la red."
+   ],
+   "c": 1,
+   "o4": "Contacto directo fase-neutro.",
+   "que": "<mark>Contacto indirecto</mark>: el de personas o animales con <mark>masas metálicas</mark> que se han puesto bajo tensión <mark>por un fallo de aislamiento</mark>, es decir, con algo que está en tensión de forma accidental.",
+   "porque": "La carcasa no es una parte activa: normalmente no tiene tensión. Solo la tiene porque ha fallado el aislamiento, y eso es lo que define el contacto indirecto.",
+   "ojo": "El contacto directo es tocar partes que <mark>habitualmente están en tensión</mark> (cables, embarrados, bases de enchufe). Que la carcasa sea parte del aparato o que la corriente salga a tierra por los pies no lo convierte en contacto directo.",
+   "rec": "Directo: tocas lo que siempre tiene tensión. Indirecto: tocas lo que no debería tenerla.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 10",
+   "tq": "Carcasa en tensión por fallo de aislamiento",
+   "ta": "Contacto indirecto.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     10
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1457,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "Según la figura del manual de los cuatro tipos de contacto directo en una red de 400/230 V, ¿a qué tensión puede quedar sometida una persona en un contacto neutro-tierra?",
+   "o": [
+    "Hasta 50 V.",
+    "Hasta 12 V.",
+    "Hasta 24 V."
+   ],
+   "c": 0,
+   "o4": "230 V.",
+   "que": "Los cuatro contactos directos son <mark>fase-fase (400 V)</mark>, <mark>fase-neutro (230 V)</mark>, <mark>fase-tierra (230 V)</mark> y <mark>neutro-tierra (hasta 50 V)</mark>.",
+   "porque": "El neutro está unido a tierra en el transformador, así que en condiciones normales casi no hay diferencia de potencial entre neutro y tierra; solo aparece una tensión pequeña por la caída de tensión en el propio neutro.",
+   "ojo": "Que sea poca tensión no significa que el neutro se pueda tocar sin más: con la instalación desequilibrada o el neutro cortado puede llevar mucha más tensión.",
+   "rec": "Neutro-tierra: el más flojo de los cuatro (hasta 50 V).",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 10",
+   "tq": "Contacto directo neutro-tierra: tensión",
+   "ta": "Hasta 50 V.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     10
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1458,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "El antiguo REBT de 1973 fijaba unas tensiones de seguridad según el local. ¿Cuál era la de los locales o emplazamientos mojados?",
+   "o": [
+    "12 V.",
+    "50 V.",
+    "24 V."
+   ],
+   "c": 2,
+   "o4": "48 V.",
+   "que": "El REBT de 1973 fijaba <mark>50 V</mark> para locales o emplazamientos <mark>secos</mark> y <mark>24 V</mark> para los <mark>húmedos o mojados</mark>.",
+   "porque": "Con la piel húmeda la resistencia del cuerpo baja, y con la misma tensión pasaría más corriente; por eso la tensión que se considera segura tiene que ser menor.",
+   "ojo": "Los 12 V para locales mojados (por ejemplo, obras en exterior) son de la antigua <mark>norma UNE 20460</mark>, no del REBT de 1973, que metía húmedos y mojados en el mismo grupo de 24 V.",
+   "rec": "REBT 1973: seco 50, húmedo o mojado 24. La UNE añadía un tercer escalón: mojado 12.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 11",
+   "tq": "Tensión de seguridad en local mojado (REBT 1973)",
+   "ta": "24 V (igual que en húmedo).",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     11
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1459,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "La antigua norma UNE 20460, cuyas tensiones de seguridad aún aparecen en mucha documentación, fue sustituida por la norma:",
+   "o": [
+    "UNE-HD 60364.",
+    "UNE-EN 61140.",
+    "UNE-EN 60204."
+   ],
+   "c": 0,
+   "o4": "UNE-EN 50110.",
+   "que": "La <mark>UNE 20460</mark> (instalaciones eléctricas de baja tensión) fue <mark>sustituida por la UNE-HD 60364</mark>.",
+   "porque": "Las normas UNE que vienen de documentos europeos de armonización llevan las siglas HD; la serie 60364 es la que trata las instalaciones eléctricas de baja tensión en edificios.",
+   "ojo": "Las otras son normas reales de electricidad, pero de otras cosas: la 60204 trata el equipo eléctrico de las máquinas, la 61140 la protección contra choques en general y la 50110 la explotación de instalaciones.",
+   "rec": "20460 → HD 60364: los dos números acaban en «60».",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 11",
+   "tq": "Norma que sustituyó a la UNE 20460",
+   "ta": "UNE-HD 60364.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     11
+    ]
+   }
+  },
+  {
+   "id": 1460,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "Frente a los contactos directos, ¿en qué se diferencia la protección por obstáculos de la protección por barreras o envolventes?",
+   "o": [
+    "Los obstáculos se pueden desmontar sin llave ni herramienta.",
+    "Los obstáculos garantizan una protección completa.",
+    "Los obstáculos impiden también los contactos voluntarios."
+   ],
+   "c": 0,
+   "o4": "Los obstáculos se usan en zonas accesibles al público.",
+   "que": "Las <mark>barreras o envolventes</mark> impiden todo contacto y solo se retiran <mark>con llave o herramienta</mark>. Los <mark>obstáculos</mark> (barandillas, paneles enrejados) están fijados, pero <mark>se pueden desmontar sin llave ni herramienta</mark>.",
+   "porque": "El obstáculo solo está pensado para evitar el contacto fortuito, no para impedir que alguien lo salve a propósito; por eso <mark>no garantiza una protección completa</mark> y se limita a <mark>locales de servicio eléctrico</mark> con acceso solo para personal autorizado.",
+   "ojo": "Las otras opciones dan la vuelta a lo que dice el manual: los obstáculos no paran los contactos voluntarios, no protegen del todo y no se usan donde hay público.",
+   "rec": "Barrera = hace falta herramienta. Obstáculo = se quita con la mano.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 11",
+   "tq": "Obstáculo frente a barrera o envolvente",
+   "ta": "El obstáculo se desmonta sin llave ni herramienta.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     11
+    ]
+   }
+  },
+  {
+   "id": 1461,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "Para el REBT, un interruptor diferencial de 30 mA como protección frente a contactos directos es:",
+   "o": [
+    "Una medida complementaria; está reglamentado para los contactos indirectos.",
+    "La medida principal; para los indirectos se exige el aislamiento.",
+    "Una medida no admitida; solo vale para los contactos indirectos."
+   ],
+   "c": 0,
+   "o4": "La única medida exigida en viviendas para ambos contactos.",
+   "que": "Los dispositivos de corte automático (como el <mark>diferencial</mark>) están reglamentados para la protección contra <mark>contactos indirectos</mark>. Contra los directos, un diferencial de <mark>30 mA o menos</mark> se reconoce como <mark>protección complementaria</mark>, por si falla otra medida o hay una imprudencia.",
+   "porque": "El diferencial no evita el contacto: actúa cuando ya pasa corriente a tierra y corta muy rápido. Por eso frente al contacto directo solo es una segunda barrera detrás del aislamiento, las envolventes o el alejamiento.",
+   "ojo": "No es que esté prohibido para contactos directos: el REBT deja la «vía abierta» para usarlo así, pero solo como complemento.",
+   "rec": "Diferencial: titular en indirectos, suplente en directos.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 11",
+   "tq": "Diferencial de 30 mA frente a contactos directos",
+   "ta": "Medida complementaria (su función reglamentaria: indirectos).",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     11,
+     12
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1462,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "La ITC-BT-24 divide las medidas de protección contra choques eléctricos en tres tipos. ¿Cuál protege a la vez contra contactos directos e indirectos?",
+   "o": [
+    "El empleo de equipos de clase II.",
+    "El uso de una muy baja tensión de seguridad.",
+    "El aislamiento de las partes activas."
+   ],
+   "c": 1,
+   "o4": "La interposición de obstáculos.",
+   "que": "La ITC-BT-24 distingue medidas solo contra <mark>contactos directos</mark>, medidas contra <mark>contactos indirectos</mark> y el uso de una <mark>tensión de seguridad</mark> (MBTS), que protege <mark>contra ambos</mark>.",
+   "porque": "Si la tensión es tan baja que, se toque lo que se toque, la corriente que pasa por el cuerpo no hace daño, da igual que el contacto sea con una parte activa o con una masa en tensión por un fallo.",
+   "ojo": "El aislamiento de las partes activas y los obstáculos son medidas contra contactos <mark>directos</mark>; los equipos de clase II son una medida contra contactos <mark>indirectos</mark>.",
+   "rec": "MBTS: la única que vale para los dos.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 11",
+   "tq": "Medida contra contactos directos e indirectos a la vez",
+   "ta": "La muy baja tensión de seguridad (MBTS).",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     11
+    ]
+   }
+  },
+  {
+   "id": 1463,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "¿Qué nivel de ruido puede producir la explosión de un arco eléctrico, según el manual?",
+   "o": [
+    "Hasta 140 dB.",
+    "Hasta 120 dB.",
+    "Hasta 160 dB."
+   ],
+   "c": 0,
+   "o4": "Hasta 100 dB.",
+   "que": "El arco eléctrico puede producir un <mark>ruido de hasta 140 dB</mark>, similar a un disparo, que puede causar lesiones en los oídos del trabajador.",
+   "porque": "La ráfaga de arco es una expansión brusca del aire calentado: una onda de presión que llega al oído como un estallido, capaz de romper el tímpano.",
+   "ojo": "Junto con el ruido, el arco produce calor, fuego, una ráfaga con presión de hasta 1.000 kg/m² con metal fundido y luz ultravioleta que daña los ojos.",
+   "rec": "140 dB = un disparo al lado.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 13",
+   "tq": "Ruido de un arco eléctrico",
+   "ta": "Hasta 140 dB (como un disparo).",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     13
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1464,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "Según el RD 614/2001, en una instalación de baja tensión (hasta 1 kV), ¿cuáles son la distancia de peligro y la de proximidad?",
+   "o": [
+    "0,50 m y 3 m.",
+    "0,50 m y 1 m.",
+    "1,20 m y 3 m."
+   ],
+   "c": 0,
+   "o4": "1 m y 5 m.",
+   "que": "Hasta <mark>1 kV (BT)</mark>: distancia de peligro (Dpel) <mark>0,50 m</mark> y de proximidad (Dprox) <mark>3 m</mark>. De 1 a 66 kV la Dpel sube a 1,20 m con la misma Dprox de 3 m.",
+   "porque": "La distancia de peligro es la que puede saltar un arco a esa tensión más el margen de los movimientos involuntarios del trabajador; la de proximidad marca desde dónde podría invadir por accidente la zona de peligro.",
+   "ojo": "La Dprox es de 3 m tanto en BT como hasta 66 kV: lo que cambia entre ellas es la Dpel.",
+   "rec": "BT: medio metro de peligro y 3 m de proximidad.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 13",
+   "tq": "Dpel y Dprox en baja tensión",
+   "ta": "0,50 m y 3 m.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     13
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1465,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "Trabajáis cerca de una línea de 400 kV. ¿Qué distancias de peligro y de proximidad fija el RD 614/2001 para esa tensión?",
+   "o": [
+    "2,60 m y 5 m.",
+    "3,90 m y 5 m.",
+    "3,90 m y 7 m."
+   ],
+   "c": 2,
+   "o4": "2,60 m y 7 m.",
+   "que": "A partir de <mark>380 kV</mark>: Dpel <mark>3,90 m</mark> y Dprox <mark>7 m</mark>. De 110 a 220 kV: 2,60 m y 5 m.",
+   "porque": "Cuanto mayor es la tensión, más distancia puede saltar el arco a través del aire, así que las dos zonas crecen con ella.",
+   "ojo": "Las opciones mezclan las cifras de 110-220 kV (2,60 y 5) con las de 380 kV (3,90 y 7). Hay que aprenderlas por parejas.",
+   "rec": "Tabla: 0,50-3 · 1,20-3 · 2,60-5 · 3,90-7.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 13",
+   "tq": "Dpel y Dprox desde 380 kV",
+   "ta": "3,90 m y 7 m.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     13
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1466,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "Las distancias límite del RD 614/2001 se calculan con una componente eléctrica y otra ergonómica. ¿Qué tiene en cuenta la ergonómica?",
+   "o": [
+    "La distancia a la que puede saltar el arco con esa tensión.",
+    "Los movimientos involuntarios que puede hacer el operario sin desplazarse.",
+    "Los desplazamientos del operario por la zona de trabajo."
+   ],
+   "c": 1,
+   "o4": "El alcance de las herramientas que maneja el operario.",
+   "que": "La <mark>componente eléctrica</mark> es la capacidad del arco de <mark>saltar una distancia</mark> según la tensión. La <mark>ergonómica</mark> es la amplitud de los <mark>movimientos involuntarios</mark> que puede hacer el operario desde su posición, con los gestos normales <mark>sin desplazarse</mark>.",
+   "porque": "Sumando las dos se asegura que, aunque el trabajador haga un gesto brusco sin querer, no invada la zona de peligro.",
+   "ojo": "La ergonómica no cuenta los desplazamientos por la zona, solo los gestos desde el sitio; y la distancia que salta el arco es la componente eléctrica.",
+   "rec": "Eléctrica = lo que salta el arco. Ergonómica = lo que se mueve el brazo sin dar un paso.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 13",
+   "tq": "Componente ergonómica de las distancias límite",
+   "ta": "Movimientos involuntarios del operario sin desplazarse.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     13
+    ]
+   }
+  },
+  {
+   "id": 1467,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "En el dibujo, un bombero está a 2 m de un conductor desnudo de una línea de 20 kV. Según el RD 614/2001, ¿en qué zona se encuentra?",
+   "o": [
+    "Fuera de ambas zonas.",
+    "En la zona de proximidad.",
+    "En la zona de peligro."
+   ],
+   "c": 1,
+   "o4": "En el límite exacto de la zona de peligro.",
+   "que": "Para tensiones <mark>de 1 kV a 66 kV</mark>, la distancia de peligro es <mark>1,20 m</mark> y la de proximidad <mark>3 m</mark>. A 2 m está más allá de 1,20 m pero dentro de los 3 m: <mark>zona de proximidad</mark>.",
+   "porque": "La zona de proximidad rodea a la de peligro: es el espacio desde el que el trabajador puede invadir accidentalmente la zona de peligro, por eso también tiene sus reglas de trabajo.",
+   "ojo": "Si la línea fuera de baja tensión (Dpel 0,50 m), a 2 m también estaría en proximidad; para quedar en peligro con 20 kV haría falta acercarse a menos de 1,20 m.",
+   "rec": "1-66 kV: 1,20 m peligro, 3 m proximidad.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 13",
+   "tq": "A 2 m de un conductor de 20 kV: ¿zona?",
+   "ta": "Zona de proximidad (Dpel 1,20 m · Dprox 3 m).",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     13
+    ]
+   },
+   "dib": 1,
+   "img": "<svg viewBox=\"0 0 300 160\" role=\"img\" aria-label=\"Un conductor desnudo de 20 kV a la izquierda y un bombero a 2 metros de él a la derecha\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"40\" cy=\"80\" r=\"10\"/><path d=\"M40 90 V140\"/><path d=\"M50 80 H200\" stroke-dasharray=\"6 4\"/><path d=\"M190 74 L200 80 L190 86\"/><path d=\"M60 74 L50 80 L60 86\"/><circle cx=\"225\" cy=\"55\" r=\"12\"/><path d=\"M225 67 V110 M225 80 L205 95 M225 80 L245 95 M225 110 L210 140 M225 110 L240 140\"/></g><g font-family=\"sans-serif\" fill=\"currentColor\" text-anchor=\"middle\"><text x=\"40\" y=\"60\" font-size=\"13\">20 kV</text><text x=\"40\" y=\"155\" font-size=\"11\">conductor desnudo</text><text x=\"125\" y=\"70\" font-size=\"15\" font-weight=\"bold\">2 m</text><text x=\"225\" y=\"158\" font-size=\"11\">bombero</text></g></svg>"
+  },
+  {
+   "id": 1468,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "¿Por qué en la clasificación actual de fuegos (clases A, B, C, D y F) no aparece el fuego eléctrico?",
+   "o": [
+    "Porque se trata dentro de la clase C, con los gases.",
+    "Porque la electricidad es energía y no puede arder.",
+    "Porque se trata dentro de la clase A, por los aislantes."
+   ],
+   "c": 1,
+   "o4": "Porque se trata dentro de la clase D, por el cobre de los cables.",
+   "que": "El fuego eléctrico ya no se contempla como clase porque la <mark>electricidad es una energía pura que no puede arder</mark>. Lo que combustiona son gases, sólidos, líquidos…, aunque muchas veces la chispa o el aparato eléctrico sea la <mark>causa</mark> del incendio.",
+   "porque": "La clase de un fuego depende de lo que se quema (sólidos, líquidos, gases, metales, aceites de cocina). La electricidad es el foco de ignición, no el combustible, y el riesgo eléctrico se trata aparte al elegir el agente extintor.",
+   "ojo": "La clase F es la de <mark>aceites y grasas de cocina</mark>, los gases son de clase C y los metales de clase D. Ninguna recoge «lo eléctrico».",
+   "rec": "La electricidad enciende, pero no arde.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 14",
+   "tq": "¿Por qué no hay clase de fuego eléctrico?",
+   "ta": "La electricidad es energía: no arde.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     14
+    ]
+   }
+  },
+  {
+   "id": 1469,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "Hay un incendio en un edificio. Según el manual, ¿qué partes de la instalación eléctrica se deben desconectar?",
+   "o": [
+    "Las afectadas, incluidas las que alimentan bombas y extracción de humos.",
+    "Las afectadas, salvo las necesarias para la instalación contra incendios.",
+    "Todas las del edificio, para evitar electrocuciones en la extinción."
+   ],
+   "c": 1,
+   "o4": "Solo las de alta tensión, porque la baja no es peligrosa con EPI.",
+   "que": "Si se produce un incendio se deben <mark>desconectar las partes que puedan verse afectadas</mark>, <mark>salvo</mark> que sea necesario dejarlas en tensión para actuar contra el incendio (activación de la <mark>instalación contra incendios</mark>) o que desconectarlas suponga peligros más graves que el propio incendio.",
+   "porque": "Cortar quita el riesgo de electrocución y de nuevos focos, pero hay equipos que necesitan corriente para combatir el fuego (grupos de presión, bombas, extracción de humos…), y dejarlos sin ella empeora la situación.",
+   "ojo": "Cortar «todo por si acaso» parece lo más seguro, pero puede dejar sin funcionar justo la instalación contra incendios. Por la misma razón, las bombas y la extracción de humos no se cortan aunque estén en la zona afectada.",
+   "rec": "Se corta lo afectado, menos lo que apaga el fuego.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 14",
+   "tq": "Incendio: qué desconectar de la instalación eléctrica",
+   "ta": "Lo afectado, salvo lo necesario para la instalación contra incendios.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     14
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1470,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "Según el manual, ¿cuál es el origen más común de un incendio con foco de ignición eléctrico?",
+   "o": [
+    "Las descargas de electricidad estática.",
+    "El estado deficiente del cableado y sus conexiones.",
+    "El sobrecalentamiento de un aparato conectado a la corriente."
+   ],
+   "c": 2,
+   "o4": "Los arcos eléctricos al accionar interruptores.",
+   "que": "El origen más común es el <mark>sobrecalentamiento de algún aparato</mark> conectado a la corriente, por sobrecarga o por un funcionamiento incorrecto. La <mark>segunda</mark> causa es el <mark>estado deficiente del cableado</mark> y sus conexiones.",
+   "porque": "Un aparato que se calienta de más (por estar mal colocado, sobrecargado o ser antiguo, como las estufas de resistencias) puede llegar a pirolizar los plásticos de alrededor y encender los gases que desprenden.",
+   "ojo": "El cableado deficiente es una causa muy frecuente, pero el manual la pone en segundo lugar.",
+   "rec": "1.º el aparato que se calienta, 2.º el cable en mal estado.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 14",
+   "tq": "Origen más común de un incendio eléctrico",
+   "ta": "Sobrecalentamiento de un aparato (2.º: cableado deficiente).",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     14
+    ]
+   }
+  },
+  {
+   "id": 1471,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "Tras una electrocución, el herido orina de color refresco de cola. ¿Qué indica?",
+   "o": [
+    "Mioglobina liberada por la destrucción muscular, que provoca arritmias.",
+    "Potasio liberado por la destrucción muscular, que daña el riñón.",
+    "Mioglobina liberada por la destrucción muscular, que daña el riñón."
+   ],
+   "c": 2,
+   "o4": "Sangre por una quemadura interna de la vejiga.",
+   "que": "La electricidad destruye grandes grupos musculares, que liberan <mark>potasio</mark> y <mark>mioglobina</mark>. La mioglobina en cantidad es <mark>tóxica para los riñones</mark> y puede causar su insuficiencia: es la <mark>mioglobinuria</mark>, con orina de color <mark>té o refresco de cola</mark>.",
+   "porque": "La mioglobina es la molécula que transporta oxígeno dentro del músculo. Al pasar a la sangre llega al riñón y obstruye los túbulos colectores, y eso puede acabar en insuficiencia renal aguda.",
+   "ojo": "El potasio también lo libera el músculo destruido, pero su peligro es otro: sube en sangre y puede provocar <mark>arritmias</mark>. Es fácil cruzar las dos sustancias con sus efectos. Por eso una víctima eléctrica es tiempo-dependiente aunque parezca estar bien.",
+   "rec": "Orina de cola = mioglobina = riñón. Potasio = corazón.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 15",
+   "tq": "Orina color cola tras electrocución",
+   "ta": "Mioglobinuria: mioglobina muscular que daña el riñón.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     15
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1472,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "¿Cuál de estos efectos de la electricidad en el organismo es NO inmediato, según el manual?",
+   "o": [
+    "La asfixia por tetanización del diafragma.",
+    "Las manifestaciones renales.",
+    "La tetanización o contracción muscular."
+   ],
+   "c": 1,
+   "o4": "La fibrilación ventricular.",
+   "que": "Efectos <mark>inmediatos</mark>: fibrilación ventricular, paro cardiaco, asfixia, tetanización y quemaduras. <mark>No inmediatos</mark> (aparecen horas o días después): trastornos nerviosos, sensoriales, cardiovasculares y <mark>manifestaciones renales</mark>.",
+   "porque": "El daño renal tarda en llegar: primero se destruye el músculo, la mioglobina pasa a la sangre y se acumula en el riñón hasta obstruirlo. Por eso no se ve en la primera valoración.",
+   "ojo": "La gravedad de una lesión eléctrica se suele subestimar porque buena parte del daño es <mark>interno</mark> y aparece con el tiempo: toda víctima debe valorarla un sanitario.",
+   "rec": "Inmediatos: los que ves en el momento (corazón, respiración, músculo, piel).",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 16",
+   "tq": "Efecto eléctrico NO inmediato",
+   "ta": "Manifestaciones renales (también nerviosos, sensoriales, cardiovasculares).",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     16
+    ]
+   }
+  },
+  {
+   "id": 1473,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "¿Qué temperaturas pueden alcanzarse en los tejidos en una quemadura eléctrica, según el manual?",
+   "o": [
+    "Cercanas a los 2.500 °C.",
+    "Cercanas a los 250 °C.",
+    "Cercanas a los 20.000 °C."
+   ],
+   "c": 0,
+   "o4": "Cercanas a los 1.000 °C.",
+   "que": "En las quemaduras eléctricas, la energía disipada en calor (<mark>efecto Joule</mark>) puede coagular de forma irreversible las células musculares e incluso carbonizarlas: se alcanzan temperaturas <mark>cercanas a los 2.500 °C</mark>.",
+   "porque": "La corriente atraviesa los tejidos, que tienen resistencia, y esa resistencia convierte la energía eléctrica en calor desde dentro. Por eso la quemadura eléctrica destruye músculo, nervio y hueso aunque por fuera parezca pequeña.",
+   "ojo": "Los 20.000 °C son los del <mark>arco eléctrico</mark>, que quema desde fuera.",
+   "rec": "Dentro del cuerpo 2.500; en el arco, 20.000.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 16",
+   "tq": "Temperatura en las quemaduras eléctricas",
+   "ta": "Cercana a 2.500 °C.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     16
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1474,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "¿Qué valores se toman como umbral de percepción de la corriente?",
+   "o": [
+    "2 mA en alterna y 0,5 mA en continua.",
+    "1 mA en alterna y 3 mA en continua.",
+    "0,5 mA en alterna y 2 mA en continua."
+   ],
+   "c": 2,
+   "o4": "2 mA en alterna y 10 mA en continua.",
+   "que": "<mark>Umbral de percepción</mark>: valor mínimo de corriente que provoca una sensación. Se considera <mark>0,5 mA en corriente alterna</mark> y <mark>2 mA en continua</mark>, sea cual sea el tiempo de exposición.",
+   "porque": "La alterna cambia de sentido continuamente y se nota durante todo el paso; la continua solo se percibe cuando <mark>varía</mark> la intensidad, por eso hace falta más para notarla.",
+   "ojo": "Las cifras de alterna y continua se cruzan con facilidad; recuerda que la alterna se nota antes. El tramo de 1 a 3 mA es el de «percepción» (hormigueo molesto) en la tabla de efectos, no el umbral.",
+   "rec": "La alterna avisa antes: medio miliamperio.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 17",
+   "tq": "Umbral de percepción",
+   "ta": "0,5 mA alterna · 2 mA continua.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     17
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1475,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "¿Qué valor se considera el umbral de no soltar en corriente alterna?",
+   "o": [
+    "10 mA.",
+    "30 mA.",
+    "3 mA."
+   ],
+   "c": 0,
+   "o4": "25 mA.",
+   "que": "<mark>Umbral de no soltar</mark>: valor <mark>máximo</mark> de corriente que permite a una persona soltar unos electrodos que tiene sujetos. En alterna se considera <mark>10 mA</mark>, cualquiera que sea el tiempo de exposición.",
+   "porque": "Por encima de ese valor la corriente contrae los músculos flexores de la mano (tetanización) y la persona se queda agarrada, lo que alarga el tiempo de contacto y agrava las lesiones.",
+   "ojo": "En corriente continua no se puede fijar bien este umbral: el inicio y el corte de la corriente ya provocan dolor y contracciones. Los 30 mA son la sensibilidad del diferencial.",
+   "rec": "Diez miliamperios: hasta ahí, aún te sueltas.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 17",
+   "tq": "Umbral de no soltar (CA)",
+   "ta": "10 mA.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     17
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1476,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "Según el manual, ¿cómo cambia el riesgo para el cuerpo humano al aumentar la frecuencia de la corriente por encima de 50-60 Hz?",
+   "o": [
+    "Disminuye el riesgo de fibrilación y aumenta el de quemaduras.",
+    "Disminuyen los dos riesgos, fibrilación y quemaduras.",
+    "Aumenta el riesgo de fibrilación y disminuye el de quemaduras."
+   ],
+   "c": 0,
+   "o4": "Aumentan los dos riesgos, fibrilación y quemaduras.",
+   "que": "Al <mark>aumentar la frecuencia</mark> disminuye el riesgo de <mark>fibrilación ventricular</mark>, pero aumenta el de <mark>quemaduras</mark>. El daño máximo se da a <mark>50/60 Hz</mark>; a 10.000 Hz la peligrosidad es parecida a la continua y por encima de 100.000 Hz solo se registra calentamiento.",
+   "porque": "El corazón responde a impulsos de baja frecuencia; una corriente que cambia de sentido demasiado deprisa ya no lo excita y no le desordena el ritmo, pero sigue calentando los tejidos.",
+   "ojo": "Desgraciadamente, la frecuencia más peligrosa es justo la de la red doméstica e industrial: 50 Hz en Europa y 60 Hz en Estados Unidos.",
+   "rec": "Más hercios: menos corazón, más quemadura.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 18",
+   "tq": "Más frecuencia: ¿qué riesgo sube y cuál baja?",
+   "ta": "Baja la fibrilación, suben las quemaduras.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     18
+    ]
+   }
+  },
+  {
+   "id": 1477,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "Según la tabla de intensidad y tiempo que puede causar la muerte, ¿cuánto tiempo hace falta con 30 mA?",
+   "o": [
+    "3 segundos.",
+    "35 segundos.",
+    "60 segundos."
+   ],
+   "c": 1,
+   "o4": "2 minutos.",
+   "que": "La tabla del manual: <mark>15 mA, 2 min</mark> · <mark>20 mA, 60 s</mark> · <mark>30 mA, 35 s</mark> · <mark>100 mA, 3 s</mark> · <mark>500 mA, 110 ms</mark> · <mark>1 A, 30 ms</mark>.",
+   "porque": "El daño depende de la intensidad y del tiempo a la vez: cuanto más corriente, menos tiempo hace falta para que sea mortal. Por eso los diferenciales cortan en fracciones de segundo.",
+   "ojo": "Los 30 mA se suelen tomar como «intensidad de seguridad», pero no son inofensivos: mantenidos 35 s pueden matar.",
+   "rec": "30 mA ↔ 35 s (los dos con 3).",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 18",
+   "tq": "Tiempo mortal con 30 mA",
+   "ta": "35 s.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     18
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1478,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "Para una corriente de 50 Hz, ¿qué valor medio de resistencia del cuerpo humano se toma en medio húmedo?",
+   "o": [
+    "500 Ω.",
+    "1.600 Ω.",
+    "800 Ω."
+   ],
+   "c": 2,
+   "o4": "200 Ω.",
+   "que": "Valores medios a 50 Hz: <mark>1.600 Ω en medio seco</mark>, <mark>800 Ω en medio húmedo</mark> y <mark>200 Ω con el cuerpo sumergido</mark>. El máximo se fija en 3.000 Ω y el mínimo en 500 Ω.",
+   "porque": "El agua en la piel rebaja mucho su resistencia, que es la mayor parte de la del cuerpo; con la misma tensión pasa más corriente (ley de Ohm).",
+   "ojo": "Con 24 V y 800 Ω salen los mismos 30 mA que con 50 V y 1.600 Ω: por eso las tensiones de seguridad son 24 V en húmedo y 50 V en seco.",
+   "rec": "Seco 1.600, húmedo la mitad (800), sumergido 200.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 18",
+   "tq": "Resistencia media del cuerpo en medio húmedo",
+   "ta": "800 Ω.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     18
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1479,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "Según el manual, ¿cuál de estos tejidos ofrece MENOS resistencia al paso de la corriente?",
+   "o": [
+    "Los nervios.",
+    "Los músculos.",
+    "La sangre."
+   ],
+   "c": 0,
+   "o4": "La piel.",
+   "que": "La resistencia interna baja con la cantidad de agua de los tejidos. De mayor a menor: <mark>huesos, tendón, grasa, piel, músculos, sangre y nervios</mark>.",
+   "porque": "Los nervios conducen señales eléctricas y son ricos en agua y sales, así que son el camino más fácil para la corriente: por eso la electricidad provoca trastornos nerviosos.",
+   "ojo": "La sangre conduce muy bien (el manual lo dice al hablar de los trastornos cardiovasculares), pero en la lista los nervios están todavía por debajo.",
+   "rec": "Del más duro al más blando: hueso → nervio.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 18",
+   "tq": "Tejido con menos resistencia",
+   "ta": "Los nervios.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     18
+    ]
+   }
+  },
+  {
+   "id": 1480,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "Una persona con la piel seca (resistencia tipo de 1.600 Ω) toca la fase y el neutro de una instalación de vivienda a 230 V. Aplicando la ley de Ohm, ¿qué corriente le atraviesa?",
+   "o": [
+    "Unos 30 mA.",
+    "Unos 144 mA.",
+    "Unos 14 mA."
+   ],
+   "c": 1,
+   "o4": "Unos 1.440 mA.",
+   "que": "Ley de Ohm: I = V / R = 230 V / 1.600 Ω ≈ <mark>0,144 A = 144 mA</mark>, muy por encima de los <mark>30 mA</mark> que se toman como intensidad de seguridad.",
+   "porque": "La resistencia del cuerpo es pequeña comparada con la tensión de la red: aunque la piel esté seca, pasa corriente de sobra para producir una fibrilación si dura lo suficiente.",
+   "ojo": "Cuidado al pasar de amperios a miliamperios: 0,144 A son 144 mA, no 14. Los 30 mA no salen de la cuenta, son el límite de seguridad.",
+   "rec": "230 entre 1.600 ≈ 0,14 A: cinco veces la intensidad de seguridad.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 18",
+   "tq": "Contacto a 230 V con 1.600 Ω",
+   "ta": "≈ 144 mA.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     18
+    ]
+   },
+   "cifra": 1,
+   "ex": 1
+  },
+  {
+   "id": 1481,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "¿Con qué separación entre los pies se define la tensión de paso?",
+   "o": [
+    "1,5 m.",
+    "1 m.",
+    "0,5 m."
+   ],
+   "c": 1,
+   "o4": "2 m.",
+   "que": "<mark>Tensión de paso</mark>: diferencia de potencial que puede experimentar una persona <mark>entre sus pies separados 1 m</mark> cuando hay una corriente de fuga en una estructura cercana puesta a tierra, sin tocarla.",
+   "porque": "El terreno alrededor del punto por donde la corriente entra en tierra queda a una tensión que va bajando con la distancia; dos pies separados pisan puntos a distinta tensión y la corriente entra por uno y sale por el otro.",
+   "ojo": "No hay que confundirla con la tensión de contacto, que es la que hay entre la mano que toca una masa y los pies apoyados en el suelo.",
+   "rec": "Un paso = un metro.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 19",
+   "tq": "Separación de pies en la tensión de paso",
+   "ta": "1 m.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     19
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1482,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "Llegáis a un lugar donde hay un conductor de media tensión caído sobre el terreno y no sabéis si sigue en tensión. Si tenéis que moveros por la zona, ¿cómo lo hacéis?",
+   "o": [
+    "Con zancadas largas, para estar menos tiempo dentro.",
+    "De puntillas, para apoyar menos superficie de pie.",
+    "Arrastrando los pies, sin separarlos del suelo."
+   ],
+   "c": 2,
+   "o4": "Corriendo, para cruzar la zona lo antes posible.",
+   "que": "Si hay dudas de presencia eléctrica en el terreno, se camina con <mark>pasos más cortos de lo habitual</mark> o <mark>arrastrando los pies</mark>, para reducir la diferencia de potencial entre ellos (a «la pata coja» sería cero).",
+   "porque": "El conductor caído eleva el potencial del terreno, más cuanto más cerca. Entre dos puntos alejados (una zancada) hay más diferencia de tensión que entre dos cercanos, y esa diferencia es la que hace pasar corriente de un pie al otro.",
+   "ojo": "La zancada larga parece la forma de salir antes, pero es justo la que más tensión de paso recibe. Apoyar menos superficie no reduce la diferencia de potencial entre los pies.",
+   "rec": "En terreno con tensión, pies juntos: arrastrar, no zancadas.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 19",
+   "tq": "Moverse cerca de un conductor caído",
+   "ta": "Pasos cortos o arrastrando los pies.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     19
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1483,
+   "t": "Electricidad",
+   "d": "difícil",
+   "q": "Un conductor de 20 kV ha caído al suelo y sigue en tensión. Según el manual, ¿qué radio tiene la zona de peligro alrededor del punto donde toca el terreno?",
+   "o": [
+    "1,20 m, la distancia de peligro de esa tensión.",
+    "1 m, la distancia de la tensión de paso.",
+    "3 m, la distancia de proximidad de esa tensión."
+   ],
+   "c": 0,
+   "o4": "0,50 m, la distancia de peligro de baja tensión.",
+   "que": "Alrededor del punto donde el conductor toca el terreno se determina una zona de peligro, electrificada con la tensión de la instalación, cuyo radio es la <mark>distancia de peligro (Dpel)</mark> que corresponde a esa tensión. Para <mark>1-66 kV</mark>, la Dpel es <mark>1,20 m</mark>.",
+   "porque": "Quien entre en ese círculo puede recibir un choque por tensión de paso sin tocar el conductor. El manual no da una distancia propia para el conductor caído: hay que llevar la Dpel de la tabla del RD 614/2001 al suelo.",
+   "ojo": "El metro es la separación entre pies con la que se define la tensión de paso, no el tamaño de la zona; y los 3 m son la distancia de proximidad, no la de peligro.",
+   "rec": "Cable en el suelo: el radio de peligro es su Dpel.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 19",
+   "tq": "Conductor de 20 kV caído: radio de la zona de peligro",
+   "ta": "1,20 m (la Dpel de 1-66 kV).",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     19,
+     13
+    ]
+   }
+  },
+  {
+   "id": 1484,
+   "t": "Electricidad",
+   "d": "difícil",
+   "q": "Un recorrido de la corriente más largo por el cuerpo tiene más resistencia y, en principio, deja pasar menos intensidad. Aun así, según el manual, ¿qué contacto es el más peligroso?",
+   "o": [
+    "Entre dos puntos del mismo brazo, porque el recorrido es corto.",
+    "Entre un brazo y la pierna del mismo lado.",
+    "Entre un brazo y la pierna contraria."
+   ],
+   "c": 2,
+   "o4": "Entre las dos piernas, porque sale por el pie retrasado.",
+   "que": "Un trayecto más largo tiene más resistencia y menos intensidad, pero puede atravesar <mark>órganos vitales</mark> (corazón, pulmones, hígado). El manual señala como <mark>el más peligroso</mark> el contacto entre <mark>brazo y pierna contraria</mark>.",
+   "porque": "La corriente que va de un brazo a la pierna del otro lado cruza el tórax en diagonal y pasa de lleno por el corazón. Entre dos puntos del mismo miembro, la entrada y la salida están cerca y no toca órganos vitales.",
+   "ojo": "Brazo y pierna del mismo lado también está entre los recorridos graves, pero el corazón queda menos en medio. La idea de que «más corto = más intensidad = más grave» es la trampa: importa qué atraviesa, no solo cuánta corriente.",
+   "rec": "Diagonal brazo-pierna contraria: atraviesa el corazón.",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 20",
+   "tq": "Recorrido más peligroso de la corriente",
+   "ta": "Brazo y pierna contraria.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     20
+    ]
+   }
+  },
+  {
+   "id": 1485,
+   "t": "Electricidad",
+   "d": "normal",
+   "q": "Según los estudios que cita el manual, ¿cuántas veces más dañina es la corriente alterna que la continua?",
+   "o": [
+    "De 1,5 a 2 veces.",
+    "De 8 a 10 veces.",
+    "De 3 a 4 veces."
+   ],
+   "c": 2,
+   "o4": "De 5 a 6 veces.",
+   "que": "La corriente alterna es <mark>de 3 a 4 veces más dañina</mark> que la continua.",
+   "porque": "La alternancia de la corriente alterna altera el sistema cardiovascular y nervioso y provoca espasmos y fibrilación; con continua es más fácil soltar el conductor y, para contactos largos, el umbral de fibrilación es mucho más alto.",
+   "ojo": "Eso no quiere decir que la continua sea segura: actúa por calentamiento de la sangre (electrólisis) y puede producir embolia y la muerte.",
+   "rec": "Alterna: «3-4 veces peor».",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 20",
+   "tq": "Alterna frente a continua: ¿cuánto más dañina?",
+   "ta": "De 3 a 4 veces.",
+   "src": {
+    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "p": [
+     20
+    ]
+   },
+   "cifra": 1
   }
  ],
  "glosario": [
@@ -1125,6 +2032,115 @@
    "d": "Disminución moderada del nivel de alerta; en el EPOC, por hipercapnia.",
    "tema": "Síntomas clínicos",
    "f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 16",
+   "solo": 1
+  },
+  {
+   "t": "Contacto directo",
+   "a": [
+    "contacto directo",
+    "contactos directos"
+   ],
+   "d": "Contacto de personas o animales con partes activas, que habitualmente están en tensión (cables, embarrados, bases de enchufe).",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 10",
+   "solo": 1
+  },
+  {
+   "t": "Contacto indirecto",
+   "a": [
+    "contacto indirecto",
+    "contactos indirectos"
+   ],
+   "d": "Contacto con masas metálicas puestas en tensión de forma accidental por un fallo de aislamiento.",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 10",
+   "solo": 1
+  },
+  {
+   "t": "Arco eléctrico",
+   "a": [
+    "arco eléctrico",
+    "arco"
+   ],
+   "d": "Descarga eléctrica entre dos puntos a distinto potencial a través de un medio aislante (el aire) que se ioniza.",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 13",
+   "solo": 1
+  },
+  {
+   "t": "Distancia de peligro (Dpel)",
+   "a": [
+    "distancia de peligro",
+    "dpel",
+    "zona de peligro"
+   ],
+   "d": "Límite de la zona alrededor de un elemento en tensión donde un trabajador desprotegido corre riesgo grave e inminente de arco o contacto (RD 614/2001).",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 13",
+   "solo": 1
+  },
+  {
+   "t": "Zona de proximidad",
+   "a": [
+    "zona de proximidad",
+    "distancia de proximidad",
+    "dprox"
+   ],
+   "d": "Espacio alrededor de la zona de peligro desde el que el trabajador puede invadirla accidentalmente.",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 13",
+   "solo": 1
+  },
+  {
+   "t": "Obstáculo (protección eléctrica)",
+   "a": [
+    "obstáculos",
+    "obstáculo"
+   ],
+   "d": "Protección contra contactos directos fortuitos (barandillas, paneles enrejados) que se desmonta sin llave ni herramienta; solo en locales de servicio eléctrico.",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 11",
+   "solo": 1
+  },
+  {
+   "t": "Equipo de clase II",
+   "a": [
+    "clase ii"
+   ],
+   "d": "Aparato protegido por aislamiento doble o reforzado; no necesita toma de tierra.",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 12",
+   "solo": 1
+  },
+  {
+   "t": "Mioglobinuria",
+   "a": [
+    "mioglobinuria",
+    "mioglobina"
+   ],
+   "d": "Paso de mioglobina del músculo destruido a la orina (color té o cola); daña el riñón y puede causar insuficiencia renal.",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 15",
+   "solo": 1
+  },
+  {
+   "t": "Umbral de percepción",
+   "a": [
+    "umbral de percepción"
+   ],
+   "d": "Corriente mínima que se nota: 0,5 mA en alterna y 2 mA en continua.",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 17",
+   "solo": 1
+  },
+  {
+   "t": "Umbral de no soltar",
+   "a": [
+    "umbral de no soltar"
+   ],
+   "d": "Corriente máxima que aún permite soltar lo que se tiene agarrado: 10 mA en alterna.",
+   "tema": "Electricidad",
+   "f": "Conceptos básicos de electricidad (Tema 18), pág. 17",
    "solo": 1
   }
  ]

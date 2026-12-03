@@ -99,9 +99,9 @@
   },
   "2.18. Conceptos básicos de electricidad 1.pdf": {
    "tema": "Electricidad",
-   "hechas": "4-7",
-   "total": null,
-   "nota": "En temario/ como «Bloque II - Tema 18 - Conceptos básicos de electricidad» (33 p.). Hechas p. 4-7 (lote 2026-11-28, tarea 5: 8 preguntas, ids 1240-1247). Siguiente: p. 9 y resto de sin_preguntas de mapa_paginas.json. Datos sin preguntar aún en p. 4-7: 1 C = 6,25·10^18 electrones, 1 A = 1 C/s, 1 V = 1 J/C, polaridad rojo/negro en CC, fem, resistividad y conductividad (S/m), metales conductores y aislantes, ejemplo 103,5 W, impedancia y reactancia (XL, XC; CC no genera reactancia), potencia activa facturada en kWh, penalización por reactiva (kVArh), bajo FDP = pérdidas y calentamiento, leyes de Ohm, Coulomb (inverso del cuadrado), Lenz (conservación de la energía) y Faraday. Antes de los lotes ya había #22, 48, 82, 114-116, 203-205, 272, 913, 1076."
+   "hechas": "4-8, 10-20",
+   "total": 33,
+   "nota": "En temario/ como «Bloque II - Tema 18 - Conceptos básicos de electricidad» (33 p.). Hechas p. 4-7 (lote 2026-11-28, tarea 5: ids 1240-1247) y p. 8, 10-20 (lote 2026-12-03, tarea 2: 34 preguntas, ids 1452-1485; p. 9 es índice). Siguiente: p. 21 (RD 614/2001, trabajos con riesgo eléctrico). Quedan datos sin preguntar en p. 8-20: ventaja de la serie, locales no conductores, separación eléctrica (neutro aislado), conexiones equipotenciales, ráfaga de arco 1.000 kg/m², Dpel/Dprox 1-66 kV y 110-220 kV como pregunta propia, ambientes explosivos, electricidad estática, estadísticas, potasio y arritmias, asfixia, FV causa principal (NTP-400), tabla de intensidades, >100 mA 0,15 s, CEI 34 mA 3 s, 3.000/500 Ω, 1.600 y 200 Ω, impedancia en tres partes, tensión de contacto, intensidad de seguridad, CC y electrólisis, impulsos de condensadores < 20 ms, equipos de clase II. Ojo: p. 4-7 datos libres anotados antes."
   },
   "2.19. Instalaciones eléctricas 1.pdf": {
    "tema": "Instalaciones eléctricas",
