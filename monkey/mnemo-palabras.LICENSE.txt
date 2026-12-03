@@ -7,4 +7,4 @@ https://creativecommons.org/licenses/by-sa/4.0/
 
 Cambios: solo se conservan las palabras que aparecen en el diccionario de «an-array-of-spanish-words»
 (MIT, https://github.com/words/an-array-of-spanish-words) y se quitan artículos, preposiciones,
-pronombres y otras palabras de función. Este archivo se distribuye con la misma licencia CC BY-SA 4.0.
+pronombres, otras palabras de función y palabras malsonantes. Este archivo se distribuye con la misma licencia CC BY-SA 4.0.
