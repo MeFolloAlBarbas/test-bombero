@@ -7,7 +7,7 @@
 // acertarla o fallarla (qué intervalo le da y a qué estado pasa), y con eso propaga el número ESPERADO de repasos día a día
 // (aciertos y fallos con su probabilidad), repartiéndolos en la ventana de equilibrado del propio Monkey. Es rápido
 // (no simula tarjeta a tarjeta) y da el mismo resultado para los mismos datos.
-import {answerCard,classifyCard,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,instantForDayStart,balanceWindow,DEFAULT_CONFIG,DAY_MS} from './core.js?v=1796300370';
+import {answerCard,classifyCard,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,instantForDayStart,balanceWindow,DEFAULT_CONFIG,DAY_MS} from './core.js?v=1796306488';
 
 const ALL_DAYS={0:1,1:1,2:1,3:1,4:1,5:1,6:1};
 const stateKey=c=>c.phase==='new'?'new':`${c.phase}|${c.phase==='review'?'':(c.stepIndex??0)}|${Math.round(Number(c.nominalInterval)||0)}`;
@@ -33,15 +33,19 @@ function makeModel(cfg,fail){
  * @param {object[]} o.cards  todas las tarjetas (se ignoran borradas, suspendidas…)
  * @param {string} o.today    hoy (YYYY-MM-DD)
  * @param {number} o.days     en cuántos días (contando hoy) deben quedar todas en circulación
+ * @param {boolean} [o.studyDays=false] si es true, «days» cuenta solo días de estudio (jornada entera o media; los
+ *                  descansos no cuentan). Hoy cuenta si es día de estudio.
  * @param {object} o.config   ajustes de Monkey (week con dates, timezone, scheduler…)
  * @param {object} [o.costs]  {reviewPerCard,newPerNewCard}: respuestas que cuesta cada tipo de tarjeta
  * @param {object} [o.fail]   probabilidad de fallo {new,learning,review}
  * @param {boolean} [o.overdue=true] repartir también las atrasadas
  * @param {number} [o.introducedToday=0] nuevas ya empezadas hoy (ya ocupan sitio hoy)
  */
-export function planLoad({cards,today,days,config={},costs={},fail={},overdue=true,deckIds=null,introducedToday=0}){
+export function planLoad({cards,today,days,config={},costs={},fail={},overdue=true,deckIds=null,introducedToday=0,studyDays:inStudy=false}){
   const cfg={...DEFAULT_CONFIG,...config,week:{...DEFAULT_CONFIG.week,...(config.week||{})}};
-  const N=Math.max(1,Math.min(365,Math.round(Number(days))||1)),H=N+17,today0=dayNumber(today);
+  const asked=Math.max(1,Math.min(365,Math.round(Number(days))||1)),today0=dayNumber(today);
+  const N=inStudy?studySpan(today,asked,cfg.week):asked,H=N+17;
+  if(!N)return {ok:false,reason:'no-study-days',days:asked,fresh:0,late:0};
   const F=[...Array(H)].map((_,d)=>effectiveFactor(keyFromDayNumber(today0+d),cfg.week));
   const max=cfg.scheduler==='fsrs'?Math.max(2,Number(cfg.fsrsMaxInterval)||365):Math.max(2,Number(cfg.maxInterval)||16);
   const pf={new:fail.new??.3,learning:fail.learning??.1,review:fail.review??.06};
@@ -89,7 +93,7 @@ export function planLoad({cards,today,days,config={},costs={},fail={},overdue=tr
   // Atrasadas por urgencia: primero las que llevan más retraso en proporción a su intervalo.
   const lateOrder=late.slice().sort((a,b)=>{const ra=(today0-dayNumber(a.dueDay))/Math.max(1,a.nominalInterval||1),rb=(today0-dayNumber(b.dueDay))/Math.max(1,b.nominalInterval||1);return rb-ra||String(a.id).localeCompare(String(b.id));});
   const studyDays=[...Array(N).keys()].filter(d=>F[d]>0),lastStudy=studyDays.at(-1);
-  if(lastStudy==null)return {ok:false,reason:'no-study-days',days:N,fresh:fresh.length,late:late.length};
+  if(lastStudy==null)return {ok:false,reason:'no-study-days',days:asked,fresh:fresh.length,late:late.length};
   // 3) «Llenar hasta un nivel»: cada día de estudio se completa hasta el nivel L (por jornada entera; la media jornada,
   //    la mitad) con atrasadas primero y luego nuevas, contando los repasos que ya tiene y los que generan las de días
   //    anteriores. Se busca el menor L con el que todo entra antes de terminar. Así entran más nuevas al principio y menos
@@ -107,6 +111,13 @@ export function planLoad({cards,today,days,config={},costs={},fail={},overdue=tr
   for(let d=0;d<N;d++){const k=keyFromDayNumber(today0+d);if(F[d]>0)quota[k]=r.q[d];for(let i=0;i<r.o[d];i++)moves.push({id:lateOrder[oi++].id,day:k});}
   const series=[...Array(H)].map((_,d)=>({day:keyFromDayNumber(today0+d),factor:F[d],nuevas:(d<N?r.q[d]:0)+(d===0?introducedToday:0),repasos:F[d]>0?Math.round(base[d]+r.extra[d]+(d<N?r.o[d]:0)):0,atrasadas:d<N?r.o[d]:0}));
   const inPlan=series.slice(0,N).filter(x=>x.factor>0);
-  return {ok:true,days:N,today,end:keyFromDayNumber(today0+N-1),fresh:fresh.length,late:late.length,quota,moves,series,
+  return {ok:true,days:asked,span:N,studyDays:studyDays.length,today,end:keyFromDayNumber(today0+N-1),fresh:fresh.length,late:late.length,quota,moves,series,
     peak:Math.max(0,...inPlan.map(x=>x.nuevas+x.repasos))};
 }
+
+/** Días de calendario (contando hoy) que hacen falta para tener «n» días de estudio; 0 si no los hay en un año. */
+export function studySpan(today,n,week){const t0=dayNumber(today);let got=0;
+  for(let d=0;d<800;d++){if(effectiveFactor(keyFromDayNumber(t0+d),week)>0&&++got>=n)return d+1;}return 0;}
+/** Cuántos días de estudio hay entre hoy y «end», ambos incluidos. */
+export function countStudyDays(today,end,week){const a=dayNumber(today),b=dayNumber(end);let n=0;
+  for(let d=a;d<=b;d++)if(effectiveFactor(keyFromDayNumber(d),week)>0)n++;return n;}
