@@ -1,0 +1,354 @@
+[
+ {
+  "id": 31,
+  "q": "Una llama de gas amarilla, blanda y ondulante indica:",
+  "o": [
+   "Que el aparato quema GLP, cuya llama es más amarilla.",
+   "Buena combustión, con exceso de aire y sin monóxido.",
+   "Mala combustión, con producción de monóxido de carbono."
+  ],
+  "c": 2,
+  "o4": "Que el aparato funciona a plena potencia."
+ },
+ {
+  "id": 59,
+  "q": "Un adulto atragantado tose con fuerza y puede respirar. Según el manual, hay que:",
+  "o": [
+   "Darle 5 golpes interescapulares y animarle a toser.",
+   "Hacerle compresiones abdominales mientras tose.",
+   "Animarle a toser, sin golpes ni darle de beber."
+  ],
+  "c": 2,
+  "o4": "Darle agua para ayudarle a tragar."
+ },
+ {
+  "id": 60,
+  "q": "En una obstrucción completa de la vía aérea en un adulto consciente, el manual indica:",
+  "o": [
+   "Alternar 5 golpes interescapulares con 5 compresiones abdominales.",
+   "Dar 5 compresiones abdominales y, si no cede, empezar la RCP.",
+   "Dar 10 golpes interescapulares seguidos y luego 10 compresiones."
+  ],
+  "c": 0,
+  "o4": "Esperar a que pierda el conocimiento para actuar."
+ },
+ {
+  "id": 121,
+  "q": "En los trabajos verticales, ¿qué función tiene cada cuerda?",
+  "o": [
+   "La de trabajo sirve como anticaídas; la de seguridad, para acceder y descender.",
+   "La de trabajo sirve para acceder, descender y apoyarse; la de seguridad, como anticaídas.",
+   "Las dos se usan a la vez para descender, repartiendo la carga."
+  ],
+  "c": 1,
+  "o4": "La de seguridad sirve para descender y la de trabajo, como anticaídas."
+ },
+ {
+  "id": 122,
+  "q": "Según el art. 85 del TREBEP, ¿cuál de estas NO es una situación administrativa de los funcionarios de carrera?",
+  "o": [
+   "Excedencia.",
+   "Servicios especiales.",
+   "Comisión de servicios."
+  ],
+  "c": 2,
+  "o4": "Suspensión de funciones."
+ },
+ {
+  "id": 143,
+  "q": "Según el art. 3 de la LO 3/2007, el principio de igualdad de trato entre mujeres y hombres supone:",
+  "o": [
+   "La ausencia de toda discriminación, directa o indirecta, por razón de sexo.",
+   "La igualdad de resultados entre mujeres y hombres en cada ámbito.",
+   "La ausencia de discriminación directa por razón de sexo; la indirecta, solo si es intencionada."
+  ],
+  "c": 0,
+  "o4": "Que solo las mujeres pueden acceder a determinados puestos."
+ },
+ {
+  "id": 151,
+  "q": "Según el art. 1.3 CE, la forma política del Estado español es:",
+  "o": [
+   "La Monarquía parlamentaria.",
+   "El Estado social y democrático de Derecho.",
+   "La Monarquía constitucional."
+  ],
+  "c": 0,
+  "o4": "La Monarquía presidencialista."
+ },
+ {
+  "id": 153,
+  "q": "Según el art. 9.3 CE, la Constitución garantiza la irretroactividad de:",
+  "o": [
+   "Las leyes penales y tributarias, sin excepción.",
+   "Las disposiciones sancionadoras no favorables o restrictivas de derechos individuales.",
+   "Las disposiciones sancionadoras, favorables o no, y las restrictivas de derechos."
+  ],
+  "c": 1,
+  "o4": "Las disposiciones favorables al ciudadano."
+ },
+ {
+  "id": 156,
+  "q": "Según el art. 33.3 CE, nadie puede ser privado de sus bienes y derechos sino:",
+  "o": [
+   "Por causa de interés general, con indemnización solo si el bien es una vivienda.",
+   "Por causa justificada de utilidad pública o interés social, sin indemnización si lo dice una ley.",
+   "Por causa justificada de utilidad pública o interés social, con la correspondiente indemnización."
+  ],
+  "c": 2,
+  "o4": "Por una sanción administrativa leve."
+ },
+ {
+  "id": 161,
+  "q": "Según el art. 21 de la Ley 7/1985, decidir los empates con voto de calidad en las sesiones del Pleno:",
+  "o": [
+   "Corresponde al Alcalde, que puede delegarlo en un Teniente de Alcalde.",
+   "Corresponde al Alcalde, que no puede delegarlo.",
+   "Corresponde al Alcalde, que puede delegarlo en la Junta de Gobierno Local."
+  ],
+  "c": 1,
+  "o4": "Corresponde al concejal de más edad si el Alcalde se abstiene."
+ },
+ {
+  "id": 164,
+  "q": "Según el art. 18 de la Ley 7/1985, la inscripción de un extranjero en el padrón municipal:",
+  "o": [
+   "Prueba su residencia legal, aunque no le da derechos que no le reconozca la ley.",
+   "No prueba su residencia legal en España ni le da derechos que no le reconozca la ley.",
+   "No prueba su residencia legal, pero le da los mismos derechos que a los vecinos españoles."
+  ],
+  "c": 1,
+  "o4": "Prueba su residencia legal si lleva más de un año inscrito."
+ },
+ {
+  "id": 175,
+  "q": "Según el art. 24 de la Ley 39/2015, el certificado acreditativo del silencio se expide de oficio en el plazo de:",
+  "o": [
+   "Quince días desde que expira el plazo máximo para resolver.",
+   "Un mes desde que expira el plazo máximo para resolver.",
+   "Diez días desde que expira el plazo máximo para resolver."
+  ],
+  "c": 0,
+  "o4": "Tres meses desde que se inició el procedimiento."
+ },
+ {
+  "id": 179,
+  "q": "Según el art. 22 de la Ley 31/1995, con carácter general, la vigilancia de la salud de los trabajadores:",
+  "o": [
+   "Solo puede hacerse si la acuerda el Comité de Seguridad y Salud.",
+   "Es obligatoria para todos los trabajadores, sin excepción.",
+   "Solo puede hacerse si el trabajador da su consentimiento."
+  ],
+  "c": 2,
+  "o4": "Es obligatoria siempre que lo pida el empresario."
+ },
+ {
+  "id": 182,
+  "q": "Según el art. 11 de la LO 3/2007, las acciones positivas a favor de las mujeres:",
+  "o": [
+   "Son permanentes, aunque deben ser razonables y proporcionadas.",
+   "Se aplican mientras subsista la desigualdad y deben ser razonables y proporcionadas.",
+   "Se aplican mientras subsista la desigualdad, pero solo pueden adoptarlas los poderes públicos."
+  ],
+  "c": 1,
+  "o4": "Deben ser razonables, aunque no hace falta que sean proporcionadas."
+ },
+ {
+  "id": 185,
+  "q": "Según el art. 2 de la Ley 17/2015, una catástrofe se caracteriza porque:",
+  "o": [
+   "Exige una gestión rápida de los poderes públicos para mitigar los daños.",
+   "Su atención supera los medios disponibles de la propia comunidad.",
+   "Su atención supera los medios del Estado y exige ayuda internacional."
+  ],
+  "c": 1,
+  "o4": "Afecta como mínimo a dos Comunidades Autónomas."
+ },
+ {
+  "id": 195,
+  "q": "Según el DB-SI 4, ¿de qué tipo deben ser las bocas de incendio equipadas en uso Residencial Vivienda?",
+  "o": [
+   "70 mm.",
+   "45 mm.",
+   "25 mm."
+  ],
+  "c": 2,
+  "o4": "52 mm."
+ },
+ {
+  "id": 210,
+  "q": "Según el manual, para atender a las personas atrapadas en un ascensor, los fabricantes deben disponer de:",
+  "o": [
+   "Un servicio de asistencia las 24 horas del día.",
+   "Un servicio que responda en las 24 horas siguientes al aviso.",
+   "Un servicio de asistencia en horario laboral; fuera de él, el 112."
+  ],
+  "c": 0,
+  "o4": "Un técnico en el edificio en las horas de mayor uso."
+ },
+ {
+  "id": 224,
+  "q": "Según el manual de atención inicial, ¿a qué se refiere la expresión «10 minutos platino»?",
+  "o": [
+   "Al tiempo máximo que puede tardar la ambulancia en llegar al lugar.",
+   "Al tiempo máximo para trasladar al herido al hospital tras estabilizarlo.",
+   "A los primeros minutos en el lugar, en los que una buena atención salva más vidas."
+  ],
+  "c": 2,
+  "o4": "A los primeros 10 minutos de la «hora de oro», ya en el hospital."
+ },
+ {
+  "id": 241,
+  "q": "Un trabajador vertical queda suspendido de las cuerdas tras un accidente. Según el manual, ¿qué es lo primero que haces?",
+  "o": [
+   "Alertar al 112 antes de cualquier otra acción.",
+   "Valorar al accidentado para elegir el tipo de rescate.",
+   "Proteger la zona para evitar nuevos accidentes."
+  ],
+  "c": 2,
+  "o4": "Bajar a comprobar si respira."
+ },
+ {
+  "id": 242,
+  "q": "Vas a aspirar un enjambre y muchas abejas están sobre los panales de cera. ¿Cómo lo haces?",
+  "o": [
+   "Las llevo con el ahumador a una zona limpia y aspiro con la potencia mínima necesaria.",
+   "Las llevo con el ahumador a una zona limpia y aspiro con mucha potencia, para que no escapen.",
+   "Las aspiro sobre los panales con la potencia mínima, para no dañarlas."
+  ],
+  "c": 0,
+  "o4": "Mojo los panales para que las abejas no vuelen y aspiro después."
+ },
+ {
+  "id": 243,
+  "q": "Ya habéis colocado el collarín cervical rígido a un herido. ¿Puede el compañero soltar la cabeza?",
+  "o": [
+   "Sí, porque el collarín rígido inmoviliza el cuello por completo.",
+   "Sí, si el collarín es de la talla correcta y está bien ajustado.",
+   "No, porque el collarín no limita los movimientos laterales."
+  ],
+  "c": 2,
+  "o4": "Solo si el herido está consciente."
+ },
+ {
+  "id": 244,
+  "q": "Os avisan para capturar una víbora en un jardín. ¿Qué hay que hacer antes de intervenir?",
+  "o": [
+   "Pedir una ambulancia en preventivo y avisar al centro de salud y al hospital.",
+   "Avisar al hospital y tener hielo preparado por si hay una mordedura.",
+   "Tener un torniquete y pedir la ambulancia solo si hay una mordedura."
+  ],
+  "c": 0,
+  "o4": "Avisar al centro de salud más próximo, sin pedir ambulancia en preventivo."
+ },
+ {
+  "id": 245,
+  "q": "Hay que hacer un trabajo vertical rápido y solo hay un técnico disponible. ¿Puede hacerlo solo?",
+  "o": [
+   "No: el equipo debe tener al menos dos técnicos capaces de rescatar al otro.",
+   "Sí, si dura menos de 30 minutos y alguien en tierra puede avisar al 112.",
+   "Sí, si lleva doble cuerda y anticaídas, que hacen de seguridad redundante."
+  ],
+  "c": 0,
+  "o4": "Sí, si alguien le vigila desde el suelo."
+ },
+ {
+  "id": 253,
+  "q": "¿Qué tipo de gas indica la ojiva verde intenso de esta botella?",
+  "o": [
+   "Un gas inerte, como el argón.",
+   "Un gas inflamable, como el hidrógeno.",
+   "Un gas tóxico, como el cloro."
+  ],
+  "c": 0,
+  "o4": "Un gas oxidante."
+ },
+ {
+  "id": 370,
+  "q": "¿Qué combustible usa la motosierra de motor de explosión del manual?",
+  "o": [
+   "Gasolina de 95 octanos sola, porque lleva cárter de aceite.",
+   "Mezcla de gasolina de 95 octanos y aceite mineral.",
+   "Mezcla de gasolina de 95 octanos y aceite sintético."
+  ],
+  "c": 2,
+  "o4": "Mezcla de gasolina de 98 octanos y aceite de cadena."
+ },
+ {
+  "id": 518,
+  "q": "Intervenís por un incidente en una línea de la red de transporte. ¿Con quién hay que contactar?",
+  "o": [
+   "Con Red Eléctrica de España, directamente desde el lugar del incidente.",
+   "Con Red Eléctrica de España, a través de nuestra Central de Comunicaciones.",
+   "Con la distribuidora de la zona, a través de nuestra Central de Comunicaciones."
+  ],
+  "c": 1,
+  "o4": "Con la empresa que generó la energía."
+ },
+ {
+  "id": 526,
+  "q": "Hay un accidente en una torre de alta tensión. ¿Qué dato de la torre debéis facilitar a la compañía eléctrica?",
+  "o": [
+   "Su altura, para que calculen la tensión de la línea.",
+   "Su número de identificación.",
+   "El número de discos de sus aisladores."
+  ],
+  "c": 1,
+  "o4": "Su altura aproximada."
+ },
+ {
+  "id": 666,
+  "q": "Según el art. 7 bis de la Ley 17/2015, ¿quiénes están sujetos al deber de colaborar en la protección civil cuando lo requiera la autoridad?",
+  "o": [
+   "Las personas jurídicas y, entre los ciudadanos, solo los voluntarios.",
+   "Los ciudadanos y las personas jurídicas.",
+   "Los ciudadanos, pero no las personas jurídicas."
+  ],
+  "c": 1,
+  "o4": "Solo las empresas que generan riesgo."
+ },
+ {
+  "id": 729,
+  "q": "Según el art. 6.1 de la LO 3/2007, hay discriminación directa cuando una persona, en atención a su sexo, es tratada de manera menos favorable que otra en situación comparable. ¿Qué situaciones incluye?",
+  "o": [
+   "Que sea o haya sido tratada así, pero no si solo pudiera serlo.",
+   "Que sea, haya sido o pudiera ser tratada así.",
+   "Que sea o pudiera ser tratada así, pero no si solo lo fue en el pasado."
+  ],
+  "c": 1,
+  "o4": "Solo que el trato se haya repetido en el tiempo."
+ },
+ {
+  "id": 739,
+  "q": "Según el art. 12.2 de la LO 3/2007, en los procesos civiles, sociales y contencioso-administrativos sobre la defensa del derecho a la igualdad, la capacidad y legitimación para intervenir corresponden a…",
+  "o": [
+   "Solo la persona discriminada, como ocurre en todos los litigios sobre igualdad.",
+   "Las personas físicas con interés legítimo; las jurídicas, solo en los casos de acoso.",
+   "Las personas físicas y jurídicas con interés legítimo que fijen las leyes procesales."
+  ],
+  "c": 2,
+  "o4": "Cualquier persona, aunque no tenga interés legítimo."
+ },
+ {
+  "id": 916,
+  "q": "¿Qué significan las siglas de la conducta PAS ante un accidente?",
+  "o": [
+   "Proteger, Alertar, Socorrer.",
+   "Proteger, Alertar, Señalizar.",
+   "Prevenir, Alertar, Socorrer."
+  ],
+  "c": 0,
+  "o4": "Proteger, Asistir, Socorrer."
+ },
+ {
+  "id": 1024,
+  "q": "En una fibrilación auricular, las aurículas se contraen a unos 400 lat/min. ¿Qué pasa con los ventrículos, según el manual?",
+  "o": [
+   "Laten más despacio: la conducción no deja pasar todos los impulsos.",
+   "Se paran, porque no reciben ningún impulso de las aurículas.",
+   "Laten también a 400 lat/min, porque siguen a las aurículas."
+  ],
+  "c": 0,
+  "o4": "Pasan a fibrilación ventricular de inmediato."
+ }
+]

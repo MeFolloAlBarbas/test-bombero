@@ -985,32 +985,6 @@
    "cifra": 1
   },
   {
-   "id": 1285,
-   "t": "NRBQ",
-   "d": "normal",
-   "q": "¿Qué partícula NO se encuentra en el núcleo del átomo?",
-   "o": [
-    "El protón.",
-    "El electrón.",
-    "El neutrón."
-   ],
-   "c": 1,
-   "o4": "Ninguna: todas están en el núcleo.",
-   "que": "El <mark>núcleo</mark> contiene <mark>protones</mark> (carga positiva) y <mark>neutrones</mark> (sin carga). Los <mark>electrones</mark> (carga negativa) están en la <mark>corteza</mark>, la capa externa.",
-   "porque": "El núcleo es muy pequeño y concentra la masa; los electrones giran a su alrededor y son los que intervienen en las reacciones químicas y en la corriente eléctrica.",
-   "ojo": "El núcleo es el centro y la parte más pequeña del átomo, aunque tenga casi toda la masa.",
-   "rec": "Núcleo: protones y neutrones · corteza: electrones.",
-   "f": "Riesgo NRBQ (Tema 17), pág. 4",
-   "tq": "Partícula que no está en el núcleo",
-   "ta": "El electrón (está en la corteza).",
-   "src": {
-    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
-    "p": [
-     4
-    ]
-   }
-  },
-  {
    "id": 1286,
    "t": "NRBQ",
    "d": "normal",
@@ -1139,32 +1113,6 @@
     "m": "Bloque II - Tema 17 - Riesgo NRBQ",
     "p": [
      5
-    ]
-   }
-  },
-  {
-   "id": 1291,
-   "t": "NRBQ",
-   "d": "normal",
-   "q": "¿Qué estado de agregación tiene volumen constante y forma variable?",
-   "o": [
-    "El líquido.",
-    "El sólido.",
-    "El gaseoso."
-   ],
-   "c": 0,
-   "o4": "Ninguno de los tres.",
-   "que": "Según la tabla del manual: <mark>sólidos</mark>, volumen y forma constantes; <mark>líquidos</mark>, <mark>volumen constante y forma variable</mark>; <mark>gases</mark>, volumen y forma variables.",
-   "porque": "En los líquidos las fuerzas de atracción mantienen las moléculas juntas (no se expanden), pero no lo bastante para fijar su posición, así que se adaptan al recipiente.",
-   "ojo": "El gas también tiene forma variable, pero además su volumen cambia: ocupa todo el recipiente.",
-   "rec": "Líquido: «se adapta al vaso pero no crece».",
-   "f": "Riesgo NRBQ (Tema 17), pág. 6",
-   "tq": "Volumen constante y forma variable",
-   "ta": "El líquido.",
-   "src": {
-    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
-    "p": [
-     6
     ]
    }
   },
@@ -1594,33 +1542,6 @@
    "cifra": 1
   },
   {
-   "id": 1308,
-   "t": "NRBQ",
-   "d": "normal",
-   "q": "Un cilindro con un émbolo contiene aire a temperatura constante. Si se duplica la presión, según la ley de Boyle-Mariotte el volumen:",
-   "o": [
-    "Se reduce a la mitad.",
-    "Se duplica.",
-    "No cambia."
-   ],
-   "c": 0,
-   "o4": "Se reduce a la cuarta parte.",
-   "que": "<mark>Ley de Boyle-Mariotte</mark>: si la temperatura no varía, el volumen de un gas cambia de forma <mark>inversamente proporcional a la presión</mark> (si la presión aumenta, el volumen disminuye).",
-   "porque": "Inversamente proporcional quiere decir que presión × volumen se mantiene: el doble de presión, la mitad de volumen. Así se mete mucho aire en una botella de ERA.",
-   "ojo": "Duplicar el volumen sería la relación directa, que es la de Charles con la temperatura.",
-   "rec": "Boyle: aprieto el doble, ocupa la mitad.",
-   "f": "Riesgo NRBQ (Tema 17), pág. 9",
-   "tq": "Boyle-Mariotte: doble de presión",
-   "ta": "Mitad de volumen (T constante).",
-   "src": {
-    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
-    "p": [
-     9
-    ]
-   },
-   "cifra": 1
-  },
-  {
    "id": 1309,
    "t": "NRBQ",
    "d": "normal",
@@ -1788,15 +1709,15 @@
    "d": "normal",
    "q": "Según el manual NRBQ, ¿por qué el agua hierve a 100 °C a nivel del mar?",
    "o": [
+    "Porque a 100 °C las moléculas de la superficie escapan más que las del interior.",
     "Porque a 100 °C su presión de vapor iguala a la atmosférica.",
-    "Porque a 100 °C se rompen las moléculas de agua.",
-    "Porque a 100 °C su densidad iguala a la del aire."
+    "Porque a 100 °C su presión de vapor supera ampliamente a la atmosférica."
    ],
-   "c": 0,
+   "c": 1,
    "o4": "Porque a 100 °C alcanza su temperatura crítica.",
    "que": "El manual explica que el agua no hierve a temperatura ambiente, pero sí a 100 °C, porque <mark>la presión de vapor del agua a 100 °C se corresponde con la presión atmosférica</mark>.",
    "porque": "Mientras la presión de vapor es menor que la del aire que empuja sobre el líquido, solo se evapora la superficie. Cuando la iguala, se pueden formar burbujas de vapor dentro del líquido: eso es hervir. Por eso a más altitud (menos presión) hierve antes.",
-   "ojo": "La temperatura crítica del agua es 374 °C, muy lejos de 100 °C. Y al hervir las moléculas no se rompen: es un cambio físico.",
+   "ojo": "No basta con que la presión de vapor sea alta: hierve justo cuando <mark>iguala</mark> a la que soporta el líquido. Que las moléculas de la superficie escapen es la <mark>evaporación</mark>, que ocurre a cualquier temperatura.",
    "rec": "Hierve cuando «empuja» igual que la atmósfera.",
    "f": "Riesgo NRBQ (Tema 17), pág. 10",
    "tq": "¿Por qué el agua hierve a 100 °C?",
@@ -1889,32 +1810,6 @@
    }
   },
   {
-   "id": 1319,
-   "t": "NRBQ",
-   "d": "normal",
-   "q": "Según el manual NRBQ, ¿cuál de estas sustancias se disuelve en agua?",
-   "o": [
-    "La gasolina.",
-    "El aceite.",
-    "El etanol."
-   ],
-   "c": 2,
-   "o4": "El gasóleo.",
-   "que": "Las sustancias se disuelven en medios de <mark>polaridad semejante</mark>. El agua es <mark>polar</mark>: disuelve compuestos polares como el <mark>azúcar o el etanol</mark>, pero <mark>no el aceite ni la gasolina</mark>, que son apolares. Las polares se llaman <mark>hidrosolubles o hidrófilas</mark>; las no polares, <mark>hidrófobas</mark>.",
-   "porque": "Las moléculas polares tienen las cargas separadas y se atraen con las del agua, que también lo es; las apolares no tienen nada con qué «agarrarse» y se quedan aparte, flotando.",
-   "ojo": "Que un líquido flote o se hunda no dice si se disuelve: el etanol se mezcla por completo con el agua.",
-   "rec": "Lo semejante disuelve a lo semejante.",
-   "f": "Riesgo NRBQ (Tema 17), pág. 11",
-   "tq": "¿Etanol o gasolina: cuál se disuelve en agua?",
-   "ta": "El etanol (polar, hidrófilo).",
-   "src": {
-    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
-    "p": [
-     11
-    ]
-   }
-  },
-  {
    "id": 1320,
    "t": "NRBQ",
    "d": "normal",
@@ -1948,11 +1843,11 @@
    "d": "normal",
    "q": "Según el manual NRBQ, ¿por qué el agua desionizada no conduce la electricidad?",
    "o": [
-    "Porque tiene demasiados iones.",
-    "Porque no tiene sales disueltas.",
-    "Porque es una sustancia apolar."
+    "Porque es una sustancia apolar.",
+    "Porque el proceso le quita el oxígeno disuelto.",
+    "Porque no tiene sales disueltas."
    ],
-   "c": 1,
+   "c": 2,
    "o4": "Porque está a menos de 4 °C.",
    "que": "La conductividad de los líquidos (disoluciones) <mark>se debe a la presencia de sales</mark>. Por eso el <mark>agua desionizada no es conductora</mark>, el agua potable es algo conductora y el <mark>agua de mar</mark> mucho más.",
    "porque": "Las sales disueltas se separan en iones con carga, que son los que transportan la corriente. Si se quitan los iones (desionizar), no queda nada que lleve la carga.",
@@ -1974,11 +1869,11 @@
    "d": "difícil",
    "q": "Se trasvasa un líquido inflamable mal conductor de la electricidad en una mañana de invierno muy seca. ¿Qué medida reduce la carga electrostática?",
    "o": [
-    "Aumentar la presión para que el trasvase sea continuo.",
-    "Bombear más deprisa para acabar antes.",
-    "Bombear más despacio."
+    "Bombear más deprisa, para que el líquido roce menos tiempo la tubería.",
+    "Bombear más despacio.",
+    "Aumentar la presión para que el trasvase sea continuo."
    ],
-   "c": 2,
+   "c": 1,
    "o4": "Esperar a que baje más la humedad.",
    "que": "El manual dice que una sustancia <mark>mala conductora acumula carga</mark> en forma de electricidad estática, que la carga depende, entre otros, de la humedad, la presión y la <mark>velocidad de separación</mark> de las superficies (<mark>a mayor presión o velocidad, mayor carga</mark>) y que la <mark>baja humedad invernal aumenta la carga</mark>.",
    "porque": "Paso a paso: la carga nace del roce y la separación del líquido con la manguera y el recipiente. No podemos cambiar la humedad ni el producto, pero sí la velocidad: más despacio = menos carga = menos riesgo de chispa sobre vapores inflamables.",
@@ -2458,15 +2353,15 @@
    "d": "normal",
    "q": "¿Para qué lleva un termo eléctrico un ánodo de magnesio dentro del depósito?",
    "o": [
+    "Para unir la resistencia con la toma de tierra.",
     "Para que se corroa él en lugar del depósito.",
-    "Para medir la temperatura del agua.",
-    "Para repartir el calor de la resistencia."
+    "Para atraer la cal y que no se incruste en la resistencia."
    ],
-   "c": 0,
+   "c": 1,
    "o4": "Para eliminar la cal del agua.",
    "que": "El termo es un depósito de acero con revestimientos contra la corrosión; el <mark>ánodo de magnesio</mark> es una <mark>protección catódica por ánodo de sacrificio</mark>.",
    "porque": "El magnesio es un metal más «activo» que el acero: en contacto con el agua, la corrosión ataca primero al magnesio, que se va gastando, y el acero del depósito queda protegido. Por eso el ánodo se revisa y se cambia.",
-   "ojo": "La temperatura la controla el termostato; el ánodo no mide nada.",
+   "ojo": "El ánodo no hace nada contra la cal ni forma parte de la toma de tierra: es un metal más activo que el acero del depósito que se <mark>sacrifica</mark> y hay que revisar y cambiar cuando se gasta.",
    "rec": "Ánodo de sacrificio: se sacrifica él para salvar el depósito.",
    "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 7",
    "tq": "Ánodo de magnesio del termo",
@@ -2511,15 +2406,15 @@
    "d": "normal",
    "q": "En la producción centralizada de ACS, ¿qué es un sistema de semiacumulación?",
    "o": [
-    "Su depósito cubre toda la punta de demanda.",
     "Su depósito cubre parte de la punta y la caldera apoya.",
-    "Solo acumula agua durante la mitad del día."
+    "Su depósito cubre toda la punta de demanda y la caldera solo recupera.",
+    "No tiene depósito: la caldera produce el ACS al instante."
    ],
-   "c": 1,
+   "c": 0,
    "o4": "Tiene la mitad de los depósitos en reserva.",
    "que": "<mark>Acumulación</mark>: el volumen se diseña para atender la <mark>demanda punta con el agua acumulada</mark>. <mark>Semiacumulación</mark>: el volumen solo cubre <mark>una parte</mark> de esa punta y la producción (caldera) tiene que apoyar a la vez.",
    "porque": "Es un compromiso entre tamaño de depósito y potencia de caldera: con más depósito basta una caldera pequeña; con menos depósito, la caldera tiene que ser capaz de calentar en directo lo que falta en la hora punta.",
-   "ojo": "El «semi» se refiere a la parte de la punta que cubre el depósito, no a horarios.",
+   "ojo": "Si el depósito cubriera toda la punta sería <mark>acumulación</mark>; si no hubiera depósito, producción <mark>instantánea</mark>. El «semi» es que cubre solo una parte.",
    "rec": "Semi = el depósito se queda corto y la caldera echa una mano.",
    "f": "Instalaciones de la edificación. ACS (Tema 20), pág. 8",
    "tq": "Semiacumulación",
@@ -2900,181 +2795,6 @@
      15
     ]
    }
-  },
-  {
-   "id": 1357,
-   "t": "ACS",
-   "d": "difícil",
-   "q": "Caldera comunitaria de carbón, cargada por la mañana. Tras un fallo de su regulación, el agua del circuito está cada vez más caliente. ¿Qué medida evita que la instalación llegue a sobrepresión?",
-   "o": [
-    "Cortar la corriente del cuarto de calderas para pararla.",
-    "Mantener la bomba en marcha para que el agua siga circulando.",
-    "Cerrar las llaves de ida y retorno para aislar la caldera."
-   ],
-   "c": 1,
-   "o4": "Abrir del todo la puerta del hogar para que se enfríe.",
-   "que": "Qué dice el manual: en una caldera de combustible sólido, si un <mark>corte eléctrico</mark> apaga los sistemas de control, <mark>todo el combustible cargado sigue ardiendo</mark> y el agua llega a <mark>ebullición porque la bomba ya no la impulsa</mark>; aparecen sobrepresiones que debería controlar la válvula de seguridad.",
-   "porque": "Paso a paso: el carbón ya cargado no se apaga al quitar la corriente, así que el calor sigue entrando. Ese calor solo sale de la caldera si el agua circula y lo reparte por la instalación. Cortar la corriente para la bomba, y aislar la caldera deja el agua encerrada junto al fuego: en los dos casos el agua se calienta hasta hervir y sube la presión.",
-   "ojo": "Las dos opciones «prudentes» (cortar la corriente, cerrar llaves) son justo las que provocan el problema. Además, abrir de golpe la puerta del hogar puede provocar un backdraft: el manual pide abrirla con control.",
-   "rec": "Con combustible sólido, el fuego no se apaga con el interruptor: que el agua siga moviéndose.",
-   "f": "Instalaciones de la edificación. ACS (Tema 20), aparatos productores de calor, pág. 48",
-   "tq": "Caldera de carbón cargada que se sobrecalienta: ¿qué evita la sobrepresión?",
-   "ta": "Mantener la bomba en marcha (cortar corriente o aislar la caldera la hace hervir).",
-   "src": {
-    "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
-    "p": [
-     48
-    ]
-   },
-   "apl": 1,
-   "ded": 1,
-   "revisar": "deducción"
-  },
-  {
-   "id": 1358,
-   "t": "Trabajos en altura",
-   "d": "difícil",
-   "q": "Para colgar la cuerda de un rescate tienes dos anclajes buenos separados 2 m entre sí y una cinta. ¿Cómo montas el reparto para que cada anclaje soporte menos carga?",
-   "o": [
-    "Con la cinta corta y bien tensada, casi recta entre los anclajes.",
-    "Da igual: con dos anclajes, cada uno soporta la mitad.",
-    "Con la cinta larga, para que los ramales queden poco abiertos."
-   ],
-   "c": 2,
-   "o4": "Con la cinta pasada por un solo anclaje y el otro de seguro.",
-   "que": "Qué dice el manual: con dos anclajes unidos se forma un <mark>triángulo de fuerzas</mark> y el esfuerzo en cada uno <mark>aumenta a medida que se abre el ángulo</mark> entre ramales. Con una fuerza de choque de 6 kN: a <mark>60° → 58 %</mark> en cada anclaje, a <mark>120° → 100 %</mark>, a <mark>150° → 174 %</mark> y a <mark>170° → 575 %</mark>. Lo aconsejable es no pasar de <mark>60°</mark>.",
-   "porque": "Paso a paso: con dos anclajes a 2 m, una cinta corta y tensa deja los ramales casi en línea, con un ángulo cercano a 180°. Así casi toda la fuerza de cada ramal tira hacia los lados, contra el otro anclaje, y muy poca sujeta la carga hacia arriba: cada anclaje acaba soportando varias veces el peso. Una cinta larga cierra la V y cada ramal tira casi en vertical.",
-   "ojo": "Tensar «para que quede firme» parece más seguro y es lo que sobrecarga los anclajes. Que cada uno lleve la mitad solo se cumple con ramales casi paralelos.",
-   "rec": "V cerrada, anclajes tranquilos; cinta recta, anclajes al límite.",
-   "f": "Seguridad en trabajos verticales (NTP del INSST, Tema 23), pág. 15",
-   "tq": "Dos anclajes separados: ¿cinta tensa o V cerrada?",
-   "ta": "V cerrada (≤ 60°): con la cinta casi recta cada anclaje soporta varias veces la carga.",
-   "src": {
-    "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
-    "p": [
-     15
-    ]
-   },
-   "apl": 1,
-   "ded": 1,
-   "revisar": "deducción"
-  },
-  {
-   "id": 1359,
-   "t": "NRBQ",
-   "d": "difícil",
-   "q": "Un camión ha derramado mucha gasolina en la planta −2 de un garaje subterráneo, sin fuego. Hay que ventilar la planta. ¿Cómo lo hacéis?",
-   "o": [
-    "Extrayendo por los exutorios y rejillas del techo, como con el humo.",
-    "Extrayendo el aire a ras de suelo, desde la zona más baja.",
-    "Echando agua a chorro para arrastrar la gasolina al sumidero."
-   ],
-   "c": 1,
-   "o4": "Abriendo solo la rampa y esperando a que suban solos.",
-   "que": "Qué dice el manual: en un vertido de gasolina, <mark>los vapores son cuatro veces más densos que el aire</mark> (densidad relativa 4), así que <mark>se quedan en el suelo sin dispersarse</mark>; y el líquido (0,8) <mark>flota sobre el agua</mark>.",
-   "porque": "Paso a paso: el humo de un incendio sube porque está caliente; los vapores de gasolina, a temperatura ambiente y cuatro veces más pesados que el aire, se extienden por el suelo y se acumulan en los puntos más bajos. Para sacarlos hay que aspirar desde abajo; si se extrae por el techo, solo se renueva el aire limpio de arriba y la capa explosiva sigue a ras de suelo.",
-   "ojo": "Ventilar «como siempre» por arriba es lo tentador. El agua a chorro tampoco: la gasolina flota, se extiende más y se lleva al alcantarillado, donde sus vapores pueden explotar. Y todo sin fuentes de ignición: los vapores son inflamables.",
-   "rec": "Humo caliente sube; vapor de gasolina se arrastra.",
-   "f": "Riesgo NRBQ (Tema 17), pág. 10",
-   "tq": "Derrame de gasolina en garaje subterráneo: ¿por dónde se ventila?",
-   "ta": "Extrayendo a ras de suelo (vapores 4 veces más densos que el aire).",
-   "src": {
-    "m": "Bloque II - Tema 17 - Riesgo NRBQ",
-    "p": [
-     10
-    ]
-   },
-   "apl": 1,
-   "ded": 1,
-   "revisar": "deducción (aplica el dato de la #1313: vapores de gasolina 4 veces más densos)"
-  },
-  {
-   "id": 1360,
-   "t": "Electricidad",
-   "d": "difícil",
-   "q": "Una regleta se ha quemado en el punto donde un enchufe tenía el borne flojo. El magnetotérmico era el adecuado para el cable y no llegó a saltar. ¿Qué evita que vuelva a pasar?",
-   "o": [
-    "Rehacer bien la conexión del borne flojo.",
-    "Poner un magnetotérmico de menor calibre, más sensible.",
-    "Añadir un diferencial de alta sensibilidad (30 mA)."
-   ],
-   "c": 0,
-   "o4": "Poner un cable de más sección solo hasta la regleta.",
-   "que": "Qué dice el manual (<mark>efecto Joule</mark>): el calor que produce un conductor es <mark>proporcional a la resistencia y al cuadrado de la intensidad</mark>. El magnetotérmico corta por exceso de intensidad y el diferencial por fuga de corriente.",
-   "porque": "Paso a paso: un borne flojo toca mal y tiene mucha más resistencia que el resto del circuito. Con la intensidad normal de siempre, esa resistencia concentra el calor en ese punto hasta quemar el plástico. La intensidad no sube, así que ningún magnetotérmico la nota, aunque sea más pequeño; y no hay fuga a tierra, así que el diferencial tampoco. Hay que quitar la resistencia: rehacer la conexión.",
-   "ojo": "Las dos protecciones «más sensibles» son las tentadoras, pero miden una cosa (intensidad o fuga) que aquí no cambia. El problema es la R de la fórmula, no la I.",
-   "rec": "Joule: calor = R × I². Borne flojo = R alta con I normal.",
-   "f": "Conceptos básicos de electricidad (Tema 18), págs. 7 y 14",
-   "tq": "Regleta quemada por borne flojo sin saltar el automático: ¿solución?",
-   "ta": "Rehacer la conexión: el calor es R·I² con I normal; ni PIA ni diferencial lo ven.",
-   "src": {
-    "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
-    "p": [
-     7,
-     14
-    ]
-   },
-   "apl": 1,
-   "ded": 1,
-   "revisar": "deducción"
-  },
-  {
-   "id": 1361,
-   "t": "EPI",
-   "d": "difícil",
-   "q": "Tras apagar el incendio de un coche en un garaje, vais a revisar la planta. El detector marca 20,9 % de O₂ y 250 ppm de CO. ¿Qué protección respiratoria lleváis?",
-   "o": [
-    "Máscara completa con filtro combinado ABEK2-P3.",
-    "Equipo de respiración autónomo (ERA).",
-    "Mascarilla autofiltrante FFP3."
-   ],
-   "c": 1,
-   "o4": "Mascarilla quirúrgica doble.",
-   "que": "Qué dice el manual: los filtros se identifican por el contaminante que retienen: <mark>A</mark> vapores orgánicos de ebullición superior a 65 °C, <mark>B</mark> gases inorgánicos (cloro, sulfhídrico, cianhídrico), <mark>E</mark> SO₂ y HCl, <mark>K</mark> amoniaco, <mark>P</mark> partículas. El <mark>monóxido de carbono</mark> necesita un filtro específico <mark>CO</mark>, de un solo uso.",
-   "porque": "Paso a paso: hay oxígeno suficiente, así que el problema es solo el CO. Un filtro ABEK2-P3 suena a «el más completo», pero ninguna de sus letras incluye el CO: el monóxido lo atraviesa. Una FFP3 solo para partículas. Entre las opciones, solo el ERA, que aporta aire de una botella, protege.",
-   "ojo": "La trampa es que el filtro combinado parezca «de máxima protección». Un filtro protege solo de lo que dice su letra.",
-   "rec": "ABEK no lleva CO: el monóxido pasa.",
-   "f": "Equipos de protección individual de las vías respiratorias (Tema 24), pág. 5",
-   "tq": "Garaje con 250 ppm de CO y O₂ normal: ¿ABEK2-P3 o ERA?",
-   "ta": "ERA: los filtros ABEK no retienen CO.",
-   "src": {
-    "m": "Bloque II - Tema 24 - Equipos de protección individual de las vías respiratorias",
-    "p": [
-     5
-    ]
-   },
-   "apl": 1,
-   "ded": 1,
-   "revisar": "deducción"
-  },
-  {
-   "id": 1362,
-   "t": "Agua fría",
-   "d": "difícil",
-   "q": "Revienta una tubería de distribución en una calle de Madrid. Cerráis la válvula del tramo por el lado de donde viene el agua, pero sigue saliendo con fuerza. ¿Qué hacéis?",
-   "o": [
-    "Cerrar otra válvula más arriba, más cerca de la arteria.",
-    "Esperar: la tubería tarda unos minutos en vaciarse.",
-    "Cerrar también las válvulas del otro lado de la rotura."
-   ],
-   "c": 2,
-   "o4": "Abrir un hidrante cercano para bajar la presión.",
-   "que": "Qué dice el manual: la red de distribución debe ser, salvo excepción justificada, <mark>mallada</mark>: el agua puede llegar al punto de consumo <mark>por varios recorridos</mark>. El corte se hace con las <mark>válvulas que forman sectores poligonales</mark>, con los planos del tramo y personal del CYII.",
-   "porque": "Paso a paso: en una red mallada, la tubería rota recibe agua por sus dos extremos. Al cerrar un lado, el agua sigue entrando por el otro, con la presión de la red. Cerrar más arriba por el mismo lado no cambia nada; hay que aislar el tramo (o el sector) cerrando también por el otro lado.",
-   "ojo": "Cerrar «más fuerte» o «más arriba» por el mismo lado es lo tentador; así se razona con una red ramificada, donde el agua solo llega por un camino.",
-   "rec": "Malla: el agua da la vuelta; hay que cerrar el cerco.",
-   "f": "Instalaciones de la edificación. Agua fría (Tema 22), pág. 4",
-   "tq": "Rotura en red mallada que sigue saliendo tras cerrar un lado: ¿qué hacer?",
-   "ta": "Cerrar también el otro lado (el agua llega por varios caminos).",
-   "src": {
-    "m": "Bloque II - Tema 22 - Instalaciones de la edificación. Agua fría consumo humano (AFCH)",
-    "p": [
-     4
-    ]
-   },
-   "apl": 1,
-   "ded": 1,
-   "revisar": "deducción"
   },
   {
    "id": 1363,
@@ -3770,11 +3490,11 @@
    "d": "normal",
    "q": "Cuando la Administración da por finalizada la relación de interinidad por cobertura reglada del puesto por un funcionario de carrera, el interino tiene derecho a:",
    "o": [
-    "Una indemnización de 20 días por año trabajado.",
     "Ninguna compensación.",
-    "Pasar automáticamente a la bolsa de laborales fijos."
+    "Una indemnización de 12 días por año trabajado.",
+    "Una indemnización de 20 días por año trabajado."
    ],
-   "c": 1,
+   "c": 0,
    "o4": "Una indemnización de un mes de retribuciones básicas.",
    "que": "El art. 10.3 dice que la Administración formaliza de oficio el fin de la interinidad (cobertura reglada, supresión o amortización del puesto, fin del plazo o fin de la causa) <mark>sin derecho a compensación alguna</mark>.",
    "porque": "El interino sabe desde el principio que su nombramiento es temporal y que termina cuando desaparece la causa que lo justificó: el cese no es un despido, es el final previsto de su nombramiento.",
@@ -3796,15 +3516,15 @@
    "d": "normal",
    "q": "Un interino ocupa una plaza vacante desde hace tres años. Se convocó el proceso selectivo para cubrirla, pero ha quedado desierto. Según el art. 10.4 del TREBEP:",
    "o": [
-    "El interino adquiere la condición de funcionario de carrera.",
-    "La plaza solo podrá cubrirse ya con personal laboral fijo.",
-    "Se podrá efectuar otro nombramiento de personal funcionario interino."
+    "Debe cesar y la plaza queda sin cubrir hasta una nueva convocatoria.",
+    "Se podrá efectuar otro nombramiento de personal funcionario interino.",
+    "Pasa a ocupar la plaza como personal laboral indefinido."
    ],
-   "c": 2,
+   "c": 1,
    "o4": "La plaza queda amortizada automáticamente.",
    "que": "A los <mark>tres años</mark> del nombramiento termina la interinidad y la vacante solo puede ocuparla un funcionario de carrera, <mark>salvo que el proceso selectivo quede desierto</mark>: entonces <mark>se puede nombrar otro interino</mark>.",
    "porque": "La regla de los tres años busca acabar con la interinidad eterna. Pero si nadie aprueba, la plaza seguiría haciendo falta: la ley permite volver a cubrirla con un interino para no dejar el servicio sin atender.",
-   "ojo": "Por mucho tiempo que lleve, el interino nunca pasa a ser funcionario de carrera por su nombramiento: hay que superar el proceso selectivo.",
+   "ojo": "La plaza no tiene que quedar vacía ni el interino pasa a laboral indefinido: si el proceso queda desierto, la ley permite <mark>otro nombramiento de interino</mark>.",
    "rec": "Desierto → <mark>nuevo interino</mark>.",
    "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 4",
    "tq": "Vacante a los 3 años con proceso desierto",
@@ -3877,11 +3597,11 @@
    "d": "normal",
    "q": "Según el art. 11 del TREBEP, el contrato de trabajo del personal laboral al servicio de las Administraciones Públicas debe formalizarse:",
    "o": [
-    "Siempre por escrito.",
     "Por escrito o de palabra, a elección.",
-    "En documento ante notario."
+    "Por escrito solo si dura más de cuatro semanas.",
+    "Siempre por escrito."
    ],
-   "c": 0,
+   "c": 2,
    "o4": "Mediante resolución publicada en el boletín oficial.",
    "que": "Personal laboral es el que, en virtud de <mark>contrato de trabajo formalizado por escrito</mark>, en cualquier modalidad de la legislación laboral, presta servicios retribuidos para las Administraciones. Según la duración, puede ser <mark>fijo, por tiempo indefinido o temporal</mark>.",
    "porque": "La Administración maneja dinero público y debe poder demostrar con qué condiciones contrata: el escrito deja constancia y permite controlar que no hay contrataciones irregulares.",
@@ -4009,11 +3729,11 @@
    "d": "normal",
    "q": "Según el art. 13 del TREBEP, la designación del personal directivo profesional atenderá a:",
    "o": [
-    "Principios de mérito y capacidad y criterios de idoneidad, con publicidad y concurrencia.",
+    "Principios de mérito y capacidad, sin necesidad de publicidad ni concurrencia.",
     "La libre confianza de la autoridad que lo nombra, sin procedimiento.",
-    "La antigüedad en el subgrupo A1."
+    "Principios de mérito y capacidad y criterios de idoneidad, con publicidad y concurrencia."
    ],
-   "c": 0,
+   "c": 2,
    "o4": "El resultado de la negociación colectiva.",
    "que": "La designación del directivo atiende a <mark>mérito y capacidad</mark> y a <mark>criterios de idoneidad</mark>, mediante procedimientos que garanticen la <mark>publicidad y concurrencia</mark>. Además, está sujeto a <mark>evaluación</mark> por eficacia, eficiencia, responsabilidad y control de resultados.",
    "porque": "El directivo es un profesional de la gestión, no un cargo de confianza política: por eso se le elige comparando candidatos en abierto y se le evalúa por los resultados conseguidos.",
@@ -4088,11 +3808,11 @@
    "d": "normal",
    "q": "Según el art. 14 del TREBEP, el derecho a la formación continua y a la actualización permanente de los empleados públicos se ejerce:",
    "o": [
-    "Siempre fuera del horario laboral.",
     "Preferentemente en horario laboral.",
-    "Solo mediante permisos no retribuidos."
+    "En horario laboral, solo cuando la formación es obligatoria.",
+    "Fuera del horario laboral, con compensación en tiempo de descanso."
    ],
-   "c": 1,
+   "c": 0,
    "o4": "Únicamente cuando lo exija un proceso de promoción interna.",
    "que": "El art. 14.g reconoce el derecho a la <mark>formación continua</mark> y a la actualización permanente de conocimientos y capacidades, <mark>preferentemente en horario laboral</mark>.",
    "porque": "La formación beneficia sobre todo al servicio (un empleado mejor preparado trabaja mejor), así que lo razonable es que se haga dentro de la jornada y no a costa del tiempo libre del empleado.",

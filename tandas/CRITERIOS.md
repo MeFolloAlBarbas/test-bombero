@@ -108,6 +108,30 @@ Reparto aproximado de las 90 (para priorizar temas; nunca copiar sus preguntas):
   **Ambas** (correcta). Funciona porque el nombre «absorción» parece la respuesta obvia y la trampa es que lo hacen los dos
   sistemas: se aprende algo nuevo (el principio común) y solo la acierta quien sabe cómo funcionan. Buscar este tipo:
   una opción que «suena» correcta por la palabra y la verdad está en otra.
+- **NADA DE PREGUNTAS QUE SE ACIERTAN SIN ESTUDIAR (usuario, 3/12/2026: «demasiado demasiado sencilla», pregunta 165).**
+  En la 165 («¿cuál NO es una modalidad de excedencia?») las dos falsas eran modalidades reales y la correcta era
+  «excedencia por estudios», que suena inventada: se acertaba sin saber nada. El 3/12 se revisaron los días 4-24 de diciembre y el lote del
+  2/12: se reescribieron 42 preguntas con estos fallos y se descartaron 4. **Antes de dar por buena cada pregunta, pasar esta lista; si falla
+  una sola, se reescribe:**
+  1. **Opción absurda o de sentido común**: «para acabar antes», «cuando el herido diga que está cómodo», «0 °C» si no es
+     un dato real del manual, «el Secretario» para un voto de calidad, «Proteger, Avisar, Sanear»… Cada distractor debe ser
+     un dato **real del temario cambiado de sitio** (otra cifra, otro caso, otro órgano del mismo apartado) o una media
+     verdad (media frase cierta + media falsa).
+  2. **«Solo…», «siempre», «sin excepción», «nunca»** en las falsas y la correcta matizada: se elimina por el absoluto.
+     Si se usa un absoluto, que aparezca también en alguna correcta, o que el matiz esté en una falsa.
+  3. **La correcta es la más larga o la única con explicación** («No, porque…» frente a «Sí.»): igualar longitud y forma
+     de las tres (diferencia máxima ~30 %). Si la correcta lleva un porqué, las falsas también, con un porqué plausible.
+  4. **El enunciado regala la respuesta**: nombra la sigla que la contiene («según el protocolo P.A.S., ¿qué haces
+     primero?» → Proteger), dice «excepto en X» y una opción repite la regla general («45 mm también»), o usa en la
+     pregunta la palabra de la respuesta («¿quién decide los empates con voto de calidad en las sesiones que preside?»).
+  5. **«¿Cuál NO es…?»**: la que NO es debe sonar tan real como las otras: una figura que existe en otra parte de la
+     misma ley o en otra norma (comisión de servicios, excedencia forzosa de la ley antigua, jurado del art. 125 CE), nunca
+     una inventada que suena rara. Las otras dos, del propio artículo.
+  6. **Cultura general de colegio** (el electrón no está en el núcleo, el líquido tiene volumen fijo, Boyle con presión
+     doble, el etanol se disuelve en agua, la forma política es la Monarquía parlamentaria con distractores «República» y
+     «Estado federal»): o se le busca una trampa del manual o no se hace.
+  Prueba final: tapar el enunciado y leer solo las tres opciones. Si se adivina cuál es la correcta, no vale.
+  El revisor Sonnet de cada tarea comprueba también esta lista y señala las que se aciertan sin saber el tema.
 - Mezclar tipos: literal, en negativo («NO es…»), supuesto práctico, cálculo, ordenación.
 - Comprobar siempre la respuesta en el manual. Nada de memoria.
 - **No preguntar por números de anexo o de artículo** (regla del usuario, 25/11/2026): nada de «¿qué contiene el
@@ -254,6 +278,9 @@ marcarla con `revisar`.
    Revisa **todas** las difíciles, de concepto, estilo examen, intervención, dibujo y las de Edificaciones /
    Estabilización; de las de **cifras**, una de cada tres (al azar). Si falla una o no encuentra el dato,
    se corrige o se quita (y si falla una de cifras, se revisan todas las de cifras de esa tarea).
+   **Además (3/12/2026)**, el revisor recibe TODAS las preguntas de la tarea solo con las tres opciones (sin enunciado) e
+   intenta adivinar la correcta; y, con enunciado, señala cualquier opción que se descarte por lógica o sentido común
+   (lista «NADA DE PREGUNTAS QUE SE ACIERTAN SIN ESTUDIAR»). Toda pregunta que adivine o señale se reescribe antes de guardar.
 
 ## Repaso de las explicaciones ya hechas (usuario, 28/11/2026) — tarea «Repaso de explicaciones»
 Objetivo: que todas las preguntas del banco cumplan el criterio «El Por qué explica la CAUSA REAL, no repite la norma».
