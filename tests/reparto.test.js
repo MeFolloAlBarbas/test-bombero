@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {planLoad} from '../monkey/reparto.js';
+import {keyFromDayNumber,dayNumber,effectiveFactor,answerCard,strictDay} from '../monkey/core.js';
+
+const week={1:1,2:1,3:1,4:1,5:1,6:.5,0:0},tz='Europe/Madrid',today='2026-12-07'; // lunes
+function deck({rev=600,fresh=1000,late=0}={}){const t0=dayNumber(today),cards=[];
+  for(let i=0;i<rev;i++){const I=[2,4,8,16][i%4];let off=1+(i*7)%I;while(effectiveFactor(keyFromDayNumber(t0+off),week)<=0)off--;if(off<1)off=1;
+    cards.push({id:'r'+i,deckId:'a',phase:'review',nominalInterval:I,dueKind:'calendar',dueDay:keyFromDayNumber(t0+off),lastAnsweredAt:Date.parse(today+'T10:00:00Z')-(I-off)*864e5,reviewCount:4});}
+  for(let i=0;i<late;i++)cards.push({id:'l'+i,deckId:'a',phase:'review',nominalInterval:8,dueKind:'calendar',dueDay:keyFromDayNumber(t0-1-(i%6)),lastAnsweredAt:Date.parse(today+'T10:00:00Z')-14*864e5,reviewCount:3});
+  for(let i=0;i<fresh;i++)cards.push({id:'n'+i,deckId:'a',phase:'new'});
+  return cards;}
+
+for(const [fresh,days] of [[1000,10],[5000,20],[300,16],[40,3]]){
+  test(`reparto: ${fresh} nuevas en ${days} días entran todas, nunca en descanso y dentro del plazo`,()=>{
+    const r=planLoad({cards:deck({fresh}),today,days,config:{week,timezone:tz}});
+    assert.ok(r.ok);const sum=Object.values(r.quota).reduce((a,b)=>a+b,0);assert.equal(sum,fresh);
+    for(const [k,q] of Object.entries(r.quota)){assert.ok(k>=today&&k<=r.end);if(effectiveFactor(k,week)<=0)assert.equal(q,0);}
+    assert.equal(r.end,keyFromDayNumber(dayNumber(today)+days-1));
+  });
+}
+test('reparto: la carga de las jornadas enteras queda igualada (las nuevas bajan según suben los repasos)',()=>{
+  const r=planLoad({cards:deck({fresh:2000}),today,days:12,config:{week,timezone:tz}});
+  const full=r.series.slice(0,12).filter(x=>x.factor===1&&x.nuevas>0).map(x=>x.nuevas*3+x.repasos*1.15);
+  const mx=Math.max(...full),mn=Math.min(...full);assert.ok((mx-mn)/mx<.05,`desigual ${mn}–${mx}`);
+  const news=r.series.slice(0,12).filter(x=>x.factor===1).map(x=>x.nuevas);assert.ok(news[0]>=news.at(-1));
+});
+test('reparto: respeta los días sueltos de descanso y las atrasadas entran primero, las más urgentes antes',()=>{
+  const cal={...week,dates:{'2026-12-09':0}};
+  const r=planLoad({cards:deck({fresh:500,late:300}),today,days:8,config:{week:cal,timezone:tz}});
+  assert.equal(r.quota['2026-12-09']??0,0);assert.equal(r.moves.length,300);
+  for(const m of r.moves){assert.ok(m.day>=today&&m.day<=r.end);assert.notEqual(m.day,'2026-12-09');assert.ok(effectiveFactor(m.day,cal)>0);}
+  const firstDay=r.moves[0].day;assert.equal(firstDay,today);
+});
+test('reparto: sin días de estudio en el plazo lo dice, y no rompe con un mazo vacío',()=>{
+  const r=planLoad({cards:deck({fresh:10}),today:'2026-12-13',days:1,config:{week,timezone:tz}});assert.equal(r.ok,false);
+  const e=planLoad({cards:[],today,days:10,config:{week,timezone:tz}});assert.ok(e.ok);assert.equal(Object.values(e.quota).reduce((a,b)=>a+b,0),0);
+});
+test('reparto: funciona igual en modo FSRS y es determinista',()=>{
+  const cfg={week,timezone:tz,scheduler:'fsrs',fsrsMaxInterval:45};
+  const a=planLoad({cards:deck({fresh:800}),today,days:10,config:cfg}),b=planLoad({cards:deck({fresh:800}),today,days:10,config:cfg});
+  assert.deepEqual(a.quota,b.quota);assert.equal(Object.values(a.quota).reduce((x,y)=>x+y,0),800);
+});
+test('días sueltos: un descanso concreto manda sobre el día de la semana y ninguna tarjeta cae en él',()=>{
+  const cal={...week,dates:{'2026-12-10':0,'2026-12-13':1}};
+  assert.equal(effectiveFactor('2026-12-10',cal),0);assert.equal(effectiveFactor('2026-12-13',cal),1);assert.equal(effectiveFactor('2026-12-11',cal),1);
+  for(let n=1;n<=16;n++)for(let s=0;s<7;s++){const start=`2026-12-0${1+s}`;const k=strictDay(start,n,cal,null,16);assert.ok(effectiveFactor(k,cal)>0,`${n} ${s} ${k}`);assert.ok(dayNumber(k)-dayNumber(start)<=16||effectiveFactor(keyFromDayNumber(dayNumber(start)+n),cal)<=0);}
+  for(let s=0;s<7;s++){const start=`2026-12-0${1+s}`;const k=strictDay(start,9-s,cal,()=>0,16);if(start<'2026-12-10')assert.notEqual(k,'2026-12-10');}
+});

@@ -33,3 +33,9 @@ test('la memoria FSRS de una tarjeta viaja entre dispositivos y se borra si se d
   const {fsrsS,fsrsD,...plain}=card,cleared=applyCardState(back,cardState(plain),'k');
   assert.equal(cleared.fsrsS,undefined);assert.equal(cleared.fsrsD,undefined);
 });
+
+test('los nombres cortos de sincronización no se repiten y las marcas nuevas viajan',()=>{
+  const card={id:'k',phase:'review',nominalInterval:5,dueDay:'2027-01-20',dueAt:1,dueKind:'calendar',lastAnsweredAt:1798000000000,reviewCount:3,catchUp:'2027-01-20',leechAck:6,reviewFailures:7,generation:'g'};
+  const back=applyCardState({id:'k',generation:'g'},cardState(card),'k');
+  for(const k of ['catchUp','leechAck','lastAnsweredAt','reviewFailures'])assert.equal(back[k],card[k],k);
+});

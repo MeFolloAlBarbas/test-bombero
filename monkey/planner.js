@@ -1,4 +1,4 @@
-import {DAY_MS,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex,balanceWindow} from './core.js?v=1796284564';
+import {DAY_MS,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex,balanceWindow} from './core.js?v=1796296299';
 
 export function cardCost(card,observed={}){
   if(card.phase==='new')return observed.newPerNewCard??3;
@@ -104,7 +104,7 @@ export function rebalanceSchedule(cards,today=localDayKey(),calendar=DEFAULT_CON
   const load=new Map(),changes=[];
   if(strict){const t=dayNumber(today);
     // Calendario estricto: nunca más tarde del tope desde el último repaso ni de su fecha actual si ya estaba en el tope; nunca en descanso.
-    for(const c of list){const cur=dayNumber(c.dueDay),last=c.lastAnsweredAt?dayNumber(localDayKey(c.lastAnsweredAt,timezone)):cur-Math.max(1,Number(c.nominalInterval)||1),limit=last+max,
+    for(const c of list){const cur=dayNumber(c.dueDay),last=c.lastAnsweredAt?dayNumber(localDayKey(c.lastAnsweredAt,timezone)):cur-Math.max(1,Number(c.nominalInterval)||1),limit=Math.max(last+max,c.catchUp&&dayNumber(c.catchUp)>=cur?dayNumber(c.catchUp):0), /* atrasada repartida a propósito (Repartir la carga): su día vale */
         n=Math.max(1,Number(c.nominalInterval)||Number(c.dueGap)||1),w=balanceWindow(n);let best=null,bestScore=Infinity;
       for(let d=cur-Math.max(w,effectiveFactor(c.dueDay,calendar)<=0?4:0);d<=Math.min(cur+w,limit);d++){if(d<=t)continue;const k=keyFromDayNumber(d),f=effectiveFactor(k,calendar);if(f<=0)continue;const off=d-cur;
         const score=((load.get(k)||0)+1)/f*(1+.08*Math.abs(off))+(off>0?1e-6:0)+Math.abs(off)*1e-7;if(score<bestScore){bestScore=score;best=k;}}

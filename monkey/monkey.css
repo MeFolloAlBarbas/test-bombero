@@ -135,3 +135,61 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-fmt{position:fixed;z-index:1000;display:flex;gap:4px;padding:5px;border-radius:10px;background:#262626;border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 20px rgba(0,0,0,.45)}.mk-fmt button{font:700 15px system-ui,sans-serif;min-width:34px;height:32px;border:0;border-radius:7px;background:#333;cursor:pointer}.mk-fmt button:last-child{color:#ddd;font-weight:400}
 .monkey-app .mk-week{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .monkey-app .mk-week label{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:4px}.monkey-app .mk-week select{width:100%;min-width:0}
+/* Días sueltos (3/12) */
+.monkey-app .mk-dates{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.monkey-app .mk-dates-title{font-size:.9rem;font-weight:600}
+.monkey-app .mk-dates-add{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.monkey-app .mk-dates-add input,.monkey-app .mk-dates-add select{flex:1 1 140px;min-width:0}
+.monkey-app .mk-dates-add button{flex:0 0 auto;width:auto}
+.monkey-app .mk-dates-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.monkey-app .mk-dates-list li{display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:1px solid var(--mk-line,rgba(127,127,127,.18))}
+.monkey-app .mk-dates-list li span:first-child{flex:1;text-transform:capitalize}
+.monkey-app .mk-dates-list button{background:none;border:0;font-size:1.2rem;line-height:1;padding:2px 8px;cursor:pointer;color:inherit;opacity:.6;width:auto}
+.monkey-app .mk-dates-list button:hover{opacity:1}
+/* Repartir la carga (3/12) */
+.monkey-app .mk-load-line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 2px 0;font-size:.88rem;color:var(--mut,#666)}
+.monkey-app .mk-load-btn{width:auto;font-size:.9rem;padding:7px 14px}
+.monkey-app .mk-load-acts{display:flex;gap:14px}
+.monkey-app .mk-link{background:none;border:0;padding:2px 0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;width:auto}
+.mk-rep{width:min(100%,520px)}
+.mk-rep h3{margin:0 0 6px}
+.mk-rep-days{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.mk-rep-days .mk-sheet-input{width:84px;margin:0;min-height:38px}
+.mk-rep-days span{color:var(--mut,#666);font-size:14px}
+.mk-chip{font:inherit;font-size:14px;min-height:38px;min-width:46px;padding:0 12px;border-radius:999px;border:1px solid var(--mk-line,#d9d9d9);background:transparent;color:inherit;cursor:pointer}
+.mk-chip.on{border-color:currentColor;font-weight:600}
+.mk-rep-legend{display:flex;gap:14px;font-size:12px;color:var(--mut,#666);margin-bottom:6px}
+.mk-rep-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.mk-rep-legend i.n,.mk-rep-chart i.n{background:#7f77dd}
+.mk-rep-legend i.r,.mk-rep-chart i.r{background:#b4b2a9}
+.mk-rep-chart{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--mk-line,#d9d9d9)}
+.mk-rep-chart .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:0}
+.mk-rep-chart .b i{display:block;width:100%}
+.mk-rep-chart .b i.n{border-radius:2px 2px 0 0}
+.mk-rep-chart .b.after{opacity:.4}
+.mk-rep-axis{display:flex;justify-content:space-between;font-size:11px;color:var(--mut,#888);margin:4px 0 12px;text-transform:capitalize}
+.mk-rep-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.mk-rep-stats div{background:var(--card,#f3f3f3);border-radius:10px;padding:8px 10px}
+.mk-rep-stats small{display:block;font-size:12px;color:var(--mut,#666)}
+.mk-rep-stats b{font-size:15px;font-weight:600}
+.mk-rep-err{color:var(--mk-red,#cb5757);font-size:13px;margin:-4px 0 10px}
+.mk-rep-actions{display:flex;justify-content:flex-end;gap:8px}
+.mk-rep-actions button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 20px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--mut,#777);cursor:pointer}
+.mk-rep-actions button.primary{background:var(--nvac,#222);border-color:var(--nvac,#222);color:var(--bg,#fff)}
+.mk-rep-actions button:disabled{opacity:.6}
+.monkey-app .mk-ring{display:inline-flex;align-items:center;justify-content:center}
+.monkey-app .mk-ring img{width:28px;height:auto;display:block;pointer-events:none;user-select:none}
+/* Aviso de tarjeta muy fallada (3/12) */
+.monkey-app .mk-leech{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--mk-line);border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:.88rem}
+.monkey-app .mk-leech-text{flex:1 1 180px;color:var(--mut,#666)}
+.monkey-app .mk-leech-acts{display:flex;gap:6px;flex-wrap:wrap}
+.monkey-app .mk-leech-acts button{font:inherit;font-size:.85rem;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--mk-line);background:transparent;color:inherit;cursor:pointer;width:auto}
+.monkey-app .mk-leech-acts button.quiet{border-color:transparent;color:var(--mut,#777)}
+.monkey-app .mk-leech-list{list-style:none;margin:0;padding:0}
+.monkey-app .mk-leech-list li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--mk-line)}
+.monkey-app .mk-leech-list li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.monkey-app .mk-leech-list small{color:var(--mut,#777);white-space:nowrap}
+.monkey-app .mk-ring{position:relative}
+.monkey-app .mk-ring.on::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--mk-green,#4f9b61)}
+.mk-rep-active{margin:-2px 0 8px;font-size:13px;color:var(--mk-green,#4f9b61)}
+.mk-rep-actions .mk-rep-off{margin-right:auto;color:var(--mk-red,#cb5757)}
