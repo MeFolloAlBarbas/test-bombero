@@ -1,4 +1,4 @@
-import {mapMediaRefs,replaceFields} from './anki-import.js?v=1796312915';
+import {mapMediaRefs,replaceFields} from './anki-import.js?v=1796314143';
 
 export function findCardTemplate(card,note,templates){
   if(!note?.modelId)return null;
@@ -7,7 +7,7 @@ export function findCardTemplate(card,note,templates){
     ||templates.find(t=>t.id===card.templateId&&(!collectionId||!t.collectionId||t.collectionId===collectionId))||null;
 }
 
-function renderFromTemplate(card,note,template,mediaNames){
+export function renderFromTemplate(card,note,template,mediaNames){
   const clozeIndex=(Number(card.ordinal)||0)+(Number(template.modelType)===1?1:0);
   const front=replaceFields(template.qfmt||'{{Front}}',note.fields||{},'',clozeIndex,false);
   const back=replaceFields(template.afmt||'{{Back}}',note.fields||{},front,clozeIndex,true);

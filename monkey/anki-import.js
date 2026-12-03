@@ -1,14 +1,14 @@
-import {readZip,sha256} from './zip-reader.js?v=1796312915';
-import {SQLiteReader} from './sqlite-reader.js?v=1796312915';
-import {putMedia,deleteMedia,getMedia,getAll,getOne,putOne} from './storage.js?v=1796312915';
-import {localDayKey} from './core.js?v=1796312915';
+import {readZip,sha256} from './zip-reader.js?v=1796314143';
+import {SQLiteReader} from './sqlite-reader.js?v=1796314143';
+import {putMedia,deleteMedia,getMedia,getAll,getOne,putOne} from './storage.js?v=1796314143';
+import {localDayKey} from './core.js?v=1796314143';
 
 const MAX_TOTAL=2*1024**3,MAX_FILE=512*1024**2,MAX_MEDIA=100000;
 const FIELD_SEP='\x1f';
 function jsonValue(v,fallback={}){if(v==null||v==='')return fallback;try{return typeof v==='string'?JSON.parse(v):v}catch{return fallback;}}
 function escapeHTML(s){return String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
 function plainText(html){return String(html??'').replace(/<br\s*\/?\s*>/gi,' ').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/\s+/g,' ').trim();}
-function renderCloze(value,index,answer){return String(value??'').replace(/\{\{c(\d+)::(.*?)(?:::(.*?))?\}\}/gis,(all,n,text,hint)=>+n===index?(answer?text:`<span class="cloze">[${hint||'…'}]</span>`):text);}
+function renderCloze(value,index,answer){return String(value??'').replace(/\{\{c(\d+)::(.*?)(?:::(.*?))?\}\}/gis,(all,n,text,hint)=>+n===index?(answer?`<span class="cloze">${text}</span>`:`<span class="cloze">[${hint||'…'}]</span>`):text);}
 export function replaceFields(template,fields,frontSide='',clozeIndex=0,answer=false){
   let out=String(template??'');
   out=out.replace(/\{\{([#^])([^}]+)\}\}([\s\S]*?)\{\{\/\2\}\}/g,(m,kind,name,body)=>{const v=fields[name.trim()]||'';return (kind==='#'?!!plainText(v):!plainText(v))?body:'';});
@@ -113,7 +113,7 @@ async function decompressZstd(bytes,{maxOutput=MAX_FILE}={}){
   }
   // Current Chrome/Chrome Android do not consistently expose Zstandard in
   // DecompressionStream. Prefer the locally bundled decoder in the import worker.
-  const {decodeZstd}=await import('./zstd-decoder.js?v=1796312915');
+  const {decodeZstd}=await import('./zstd-decoder.js?v=1796314143');
   return decodeZstd(bytes,{maxOutput});
 }
 export async function analyzeAnkiFile(file,{onProgress=()=>{},signal,timezone='Europe/Madrid'}={}){
