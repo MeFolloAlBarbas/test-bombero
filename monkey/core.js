@@ -1,4 +1,5 @@
-export const ALGORITHM_VERSION = 4;
+export const ALGORITHM_VERSION = 5;
+// v5 (3/12): la media jornada cuenta como medio día en los intervalos (días de estudio con peso).
 // v4 (2/12): en aprendizaje, «Difícil» baja un escalón (antes se quedaba en el mismo). Nueva + Difícil sigue siendo 12 h.
 // v3 (2/12): sin tope diario de repasos; los repasos de 3 días o más se reparten entre los días cercanos según la carga
 // de cada día y su jornada (completa = 1, media = 0,5, descanso = 0), para que el sábado lleve la mitad y el lunes no se dispare.
@@ -39,9 +40,11 @@ export function nextEffectiveDay(key,calendar=DEFAULT_CONFIG.week,include=false)
   for(let i=0;i<370;i++,n++){const k=keyFromDayNumber(n);if(effectiveFactor(k,calendar)>0)return k;}
   throw new Error('No se encuentra un día efectivo en los próximos 370 días');
 }
+// Días de estudio con peso (3/12, decisión del usuario): la jornada completa cuenta 1, la media jornada 0,5 y el descanso 0.
+// Un intervalo de N días termina en el primer día de estudio en que la suma de pesos llega a N.
 export function addEffectiveDays(fromKey,count,calendar=DEFAULT_CONFIG.week){
-  let key=fromKey,left=Math.max(0,Math.trunc(count));
-  while(left>0){key=nextEffectiveDay(key,calendar);left--;}
+  let key=fromKey,sum=0;const want=Math.max(0,Number(count)||0);if(want<=0)return key;
+  for(let i=0;i<800;i++){key=nextEffectiveDay(key,calendar);sum+=effectiveFactor(key,calendar);if(sum>=want-1e-9)return key;}
   return key;
 }
 export function instantForDayStart(key,timeZone=DEFAULT_CONFIG.timezone){
@@ -87,7 +90,7 @@ export function previewAnswers(card,config={},now=Date.now()){
 // Días efectivos transcurridos entre la última respuesta y ahora (los de descanso no cuentan).
 export function elapsedEffectiveDays(lastAt,now,calendar=DEFAULT_CONFIG.week,timeZone=DEFAULT_CONFIG.timezone,natural=false){
   if(!lastAt||now<=lastAt)return 0;const from=localDayKey(lastAt,timeZone),to=localDayKey(now,timeZone);if(natural)return Math.max(0,dayNumber(to)-dayNumber(from));let n=0,k=from;
-  for(let i=0;i<400&&k<to;i++){k=keyFromDayNumber(dayNumber(k)+1);if(effectiveFactor(k,calendar)>0)n++;}return n;
+  for(let i=0;i<400&&k<to;i++){k=keyFromDayNumber(dayNumber(k)+1);n+=Math.max(0,effectiveFactor(k,calendar));}return n;
 }
 export function answerCard(card,grade,answeredAt=Date.now(),config={}){
   if(!['again','hard','good'].includes(grade))throw new Error('Valoración no válida');
