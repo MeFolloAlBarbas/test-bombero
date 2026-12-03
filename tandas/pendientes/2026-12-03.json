@@ -6,15 +6,15 @@
    "d": "normal",
    "q": "Según el manual, el shock es un cuadro clínico muy grave que consiste en:",
    "o": [
-    "Una disminución generalizada del aporte de O2 y nutrientes a los tejidos.",
-    "Un fallo del corazón como bomba que hace caer la tensión arterial.",
-    "Una vasodilatación generalizada que produce una hipovolemia relativa."
+    "Hipovolemia generalizada por pérdida del fluido circulante.",
+    "Hipoxemia generalizada por fallo del intercambio de O2 y CO2.",
+    "Hipoperfusión tisular generalizada por alteración de la circulación."
    ],
-   "c": 0,
-   "o4": "Una pérdida de conciencia brusca y breve por falta de riego cerebral.",
+   "c": 2,
+   "o4": "Hipotensión generalizada por vasodilatación de todos los vasos.",
    "que": "El shock es una <mark>hipoperfusión tisular generalizada</mark>: disminuye en todo el organismo el aporte de <mark>oxígeno y nutrientes</mark> a los tejidos porque falla la circulación.",
    "porque": "Las células sin oxígeno ni nutrientes dejan de funcionar; si la situación se mantiene, aparecen lesiones irreversibles, fallo multiorgánico y la muerte.",
-   "ojo": "La vasodilatación es solo el mecanismo del shock distributivo y el fallo de bomba, el del cardiogénico: son tipos de shock, no su definición. Y la hipotensión es un <mark>signo tardío</mark>.",
+   "ojo": "La hipoxemia por fallo del intercambio es la insuficiencia respiratoria; la pérdida de fluido es solo una de las tres causas del shock (la del hipovolémico), no su definición. Y la hipotensión es un <mark>signo tardío</mark>.",
    "rec": "Shock = a los tejidos <mark>no les llega el riego</mark>.",
    "f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 10",
    "tq": "Shock: definición",
@@ -25,32 +25,6 @@
     "p": [
      10,
      12
-    ]
-   }
-  },
-  {
-   "id": 1419,
-   "t": "Patología cardiovascular",
-   "d": "normal",
-   "q": "Según el manual, el shock hipovolémico, el más frecuente, se debe principalmente a:",
-   "o": [
-    "Hemorragias internas o externas e infarto agudo de miocardio.",
-    "Deshidratación y reacciones alérgicas generalizadas.",
-    "Hemorragias internas o externas y deshidratación."
-   ],
-   "c": 2,
-   "o4": "Infecciones generalizadas y lesiones de la médula espinal.",
-   "que": "El <mark>shock hipovolémico</mark> («pérdida de fluido») es el más frecuente. Se debe sobre todo a <mark>hemorragias internas o externas</mark> (shock hemorrágico) y a la <mark>deshidratación</mark>.",
-   "porque": "Si se pierde sangre o líquido, el corazón no tiene volumen suficiente que bombear y la perfusión de los tejidos cae, aunque el corazón y los vasos estén sanos.",
-   "ojo": "El infarto causa shock cardiogénico («fallo de bomba») y la reacción alérgica, shock anafiláctico (distributivo).",
-   "rec": "El más frecuente: el que <mark>pierde sangre</mark>.",
-   "f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 10",
-   "tq": "Shock hipovolémico: causas",
-   "ta": "Hemorragias (shock hemorrágico) y deshidratación.",
-   "src": {
-    "m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
-    "p": [
-     10
     ]
    }
   },
@@ -165,17 +139,17 @@
    "id": 1424,
    "t": "Patología cardiovascular",
    "d": "difícil",
-   "q": "Tras caer de espaldas desde un andamio, un obrero tiene 50 lpm, la tensión baja y la piel sonrosada y caliente. ¿Qué shock sospechas?",
+   "q": "Tras caer de espaldas desde un andamio, un obrero tiene 50 lpm y la tensión baja. No se ven hemorragias externas. ¿Qué shock sospechas?",
    "o": [
-    "Hipovolémico, por hemorragia interna.",
-    "Neurogénico, por lesión medular.",
-    "Cardiogénico, por contusión cardiaca."
+    "Cardiogénico, por contusión cardiaca.",
+    "Hipovolémico grave, por hemorragia interna.",
+    "Neurogénico, por lesión medular."
    ],
-   "c": 1,
+   "c": 2,
    "o4": "Séptico, por una herida contaminada.",
-   "que": "El manual da como signos del <mark>shock neurogénico</mark>: <mark>bradicardia</mark>, <mark>hipotensión</mark>, <mark>piel sonrosada y caliente</mark> (al principio) y <mark>parálisis</mark>. Es un shock distributivo por lesión del sistema nervioso, como la de la médula espinal.",
+   "que": "Según el manual, el <mark>shock neurogénico</mark> cursa con <mark>bradicardia</mark>, <mark>hipotensión</mark>, piel sonrosada y caliente (al principio) y parálisis. Es un shock distributivo por lesión del sistema nervioso, como la de la médula espinal.",
    "porque": "La lesión medular corta las órdenes nerviosas que mantienen los vasos contraídos y aceleran el corazón: los vasos se dilatan (piel caliente y sonrosada, tensión baja) y el corazón no se acelera.",
-   "ojo": "Tras una caída lo tentador es pensar en una hemorragia, pero el hipovolémico (y el cardiogénico, que da los mismos síntomas) cursa con taquicardia y piel pálida y fría. El manual solo da los signos; el mecanismo nervioso no lo explica.",
+   "ojo": "Tras una caída sin sangrado visible lo tentador es pensar en hemorragia interna, pero el hipovolémico (y el cardiogénico, que según el manual da los mismos síntomas) cursa con <mark>taquicardia</mark>. Hipotensión con bradicardia apunta al neurogénico. El manual solo da los signos; el mecanismo nervioso no lo explica.",
    "rec": "Neurogénico: <mark>lento, caliente y paralizado</mark>.",
    "f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 11",
    "tq": "Shock neurogénico: signos",
@@ -221,11 +195,11 @@
    "d": "normal",
    "q": "Entre los signos del shock anafiláctico, ¿qué es el angioedema?",
    "o": [
+    "Las manchas de color rosáceo en la piel.",
     "El picor intenso y generalizado de la piel.",
-    "La inflamación generalizada de la piel y las mucosas.",
-    "La aparición de manchas de color rosáceo en la piel."
+    "La inflamación generalizada de piel y mucosas."
    ],
-   "c": 1,
+   "c": 2,
    "o4": "La erupción cutánea en forma de habones.",
    "que": "El manual llama <mark>angioedema</mark> a la <mark>inflamación generalizada de piel y mucosas</mark> del shock anafiláctico, que además da taquicardia, hipotensión, disnea y erupciones, urticaria o prurito.",
    "porque": "En la reacción alérgica los vasos dejan escapar líquido hacia los tejidos, que se hinchan; si se hinchan las mucosas de la garganta, cuesta respirar (por eso la disnea).",
@@ -247,19 +221,19 @@
    "d": "difícil",
    "q": "Motorista con fractura de fémur: ansioso, con taquicardia, pulso radial débil y piel pálida y fría. Su tensión arterial es normal. ¿Qué valoras?",
    "o": [
-    "Shock hipovolémico compensado: la hipotensión aparece tarde.",
-    "Ansiedad por el dolor: con tensión normal no hay shock.",
-    "Shock neurogénico: la tensión se mantiene al principio."
+    "Shock hipovolémico, en la fase de más de 1500 ml.",
+    "Shock neurogénico, en su fase inicial.",
+    "Shock hipovolémico, en la fase de 750 a 1500 ml."
    ],
-   "c": 0,
-   "o4": "Shock en fase grave, con más de 1500 ml perdidos.",
+   "c": 2,
+   "o4": "Todavía sin shock: pérdida de menos de 750 ml.",
    "que": "Taquicardia, pulso radial débil, palidez, frío y ansiedad son los signos de sospecha de shock (750-1500 ml). La <mark>hipotensión es un signo tardío</mark> y su aparición indica <mark>mal pronóstico</mark>. La fractura de huesos largos hace sospechar hemorragia interna.",
    "porque": "El cuerpo compensa la pérdida acelerando el corazón y cerrando los vasos de la piel para mantener la tensión; solo cuando esa compensación se agota, la tensión cae.",
-   "ojo": "Esperar a la hipotensión para pensar en shock es llegar tarde. El neurogénico cursa con hipotensión y bradicardia, no con taquicardia y piel fría.",
+   "ojo": "La fase de más de 1500 ml ya trae hipotensión, pulso radial ausente, taquipnea de más de 30 y menos conciencia. El neurogénico cursa con hipotensión y bradicardia, no con taquicardia y piel fría.",
    "rec": "Tensión normal <mark>no descarta</mark> el shock.",
    "f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 11",
-   "tq": "Shock con tensión normal",
-   "ta": "Posible: la hipotensión es signo tardío.",
+   "tq": "Shock con taquicardia, pulso débil y tensión normal",
+   "ta": "Hipovolémico, fase 750-1500 ml (hipotensión = signo tardío).",
    "apl": "1",
    "src": {
     "m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
@@ -299,21 +273,21 @@
    "id": 1429,
    "t": "Patología cardiovascular",
    "d": "normal",
-   "q": "¿Cómo es el dolor torácico que el manual describe en el tromboembolismo pulmonar (TEP)?",
+   "q": "¿Qué combinación de síntomas describe el manual en el tromboembolismo pulmonar (TEP)?",
    "o": [
-    "Pleurítico, punzante.",
-    "Opresivo, en el centro del pecho.",
-    "Punzante, que cede con el reposo."
+    "Disnea súbita, dolor torácico opresivo y fiebre.",
+    "Disnea progresiva, dolor torácico punzante y hemoptisis.",
+    "Disnea súbita, dolor torácico punzante y hemoptisis."
    ],
-   "c": 0,
-   "o4": "Sordo, en la zona lumbar.",
-   "que": "Entre los síntomas respiratorios del TEP están la disnea y taquipnea súbitas, el <mark>dolor torácico pleurítico (punzante)</mark> y la tos con <mark>hemoptisis</mark>.",
-   "porque": "El trombo tapa una arteria del pulmón y la zona afectada irrita la pleura, que duele como un pinchazo, sobre todo al respirar hondo.",
-   "ojo": "El dolor opresivo es el típico del síndrome coronario agudo. En la valoración B del TEP el manual busca precisamente el dolor torácico punzante junto a la dificultad respiratoria súbita.",
-   "rec": "TEP: dolor que <mark>pincha</mark>; infarto: dolor que <mark>aprieta</mark>.",
+   "c": 2,
+   "o4": "Disnea progresiva, dolor torácico opresivo y tos seca.",
+   "que": "Síntomas respiratorios del TEP: <mark>disnea y taquipnea súbitas</mark>, <mark>dolor torácico pleurítico (punzante)</mark> y tos con <mark>hemoptisis</mark>; además, palpitaciones, síncope, ansiedad y sudoración.",
+   "porque": "El trombo tapa de golpe una arteria del pulmón: por eso la falta de aire aparece de repente; la zona sin riego irrita la pleura (dolor que pincha) y puede sangrar (hemoptisis).",
+   "ojo": "La clave es «súbita»: una disnea que va a más poco a poco encaja más con la insuficiencia cardiaca o el EPOC. El dolor opresivo es el del síndrome coronario agudo.",
+   "rec": "TEP: <mark>de golpe, pincha y sangra</mark>.",
    "f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 10",
-   "tq": "TEP: tipo de dolor torácico",
-   "ta": "Pleurítico (punzante).",
+   "tq": "TEP: síntomas respiratorios",
+   "ta": "Disnea súbita, dolor punzante, hemoptisis.",
    "src": {
     "m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
     "p": [
@@ -377,14 +351,14 @@
    "id": 1432,
    "t": "Síntomas clínicos",
    "d": "difícil",
-   "q": "Rescatáis a un senderista tras horas al frío. Tiene los dedos y las orejas azulados; los labios, de color normal. Respira bien. Un compañero propone ponerle oxígeno. ¿Qué hacéis?",
+   "q": "Rescatáis a un senderista en invierno. Tiene los dedos y las orejas morados, pero los labios rosados, y respira bien. Un compañero quiere ponerle oxígeno por si acaso. ¿Qué hacéis?",
    "o": [
-    "Ponerle oxígeno: la cianosis indica falta de O2.",
-    "Abrigarlo y sacarlo del frío, sin oxígeno.",
-    "Oxígeno y semisentarlo: insuficiencia respiratoria."
+    "Oxígeno: el color morado indica hipoxemia.",
+    "Abrigarlo: el oxígeno no corrige esa cianosis.",
+    "Masajear dedos y orejas y darle oxígeno."
    ],
    "c": 1,
-   "o4": "Masajear con fuerza dedos y orejas para devolverles el color.",
+   "o4": "Oxígeno y posición de Fowler por insuficiencia respiratoria.",
    "que": "Qué dice el manual: la cianosis de <mark>dedos, orejas y nariz</mark> es <mark>periférica</mark> y se debe a la <mark>disminución del flujo sanguíneo periférico</mark>, sobre todo por <mark>vasoconstricción por frío</mark>; la central (labios y lengua) es la que indica <mark>falta de O2 en la sangre arterial</mark>.",
    "porque": "Paso a paso: labios y lengua sonrosados → la sangre arterial sale bien oxigenada del pulmón → el problema es que llega poca sangre a las zonas frías → lo que lo corrige es quitar el frío (abrigo, ambiente cálido), no añadir oxígeno.",
    "ojo": "El oxígeno «por precaución» parece lo más prudente, pero no arregla nada: la sangre ya va cargada de O2; lo que falta es riego en dedos y orejas, y ese riego lo cierra el frío.",
@@ -435,15 +409,15 @@
    "d": "normal",
    "q": "¿Cuál de estos signos NO hace de la disnea un síntoma de gravedad según el manual?",
    "o": [
-    "La tos con expectoración purulenta.",
-    "La agitación.",
-    "La imposibilidad de hablar."
+    "La imposibilidad de toser.",
+    "La fiebre.",
+    "La agitación."
    ],
-   "c": 0,
+   "c": 1,
    "o4": "El tiraje o el estridor.",
-   "que": "La disnea es grave cuando se asocia a signos <mark>neurológicos</mark> (menos conciencia, <mark>agitación</mark>), <mark>respiratorios</mark> (<mark>imposibilidad de toser o hablar</mark>, insuficiencia respiratoria), <mark>circulatorios</mark> (hipoperfusión) o a más trabajo respiratorio (estridor, tiraje). La expectoración purulenta la cita el manual en la reagudización del EPOC, no en esta lista.",
+   "que": "La disnea es grave cuando se asocia a signos <mark>neurológicos</mark> (menos conciencia, <mark>agitación</mark>), <mark>respiratorios</mark> (<mark>imposibilidad de toser o hablar</mark>, insuficiencia respiratoria), <mark>circulatorios</mark> (hipoperfusión) o a más trabajo respiratorio (estridor, tiraje). La fiebre no figura en esa lista.",
    "porque": "Esos signos indican que la falta de aire ya afecta al cerebro, a la vía aérea o a la circulación: el paciente no está compensando.",
-   "ojo": "La expectoración purulenta indica infección (reagudización del EPOC), pero no figura entre los signos que convierten la disnea en grave. La agitación parece solo nerviosismo, pero es un signo neurológico: el cerebro recibe poco oxígeno.",
+   "ojo": "La fiebre acompaña a muchas infecciones (neumonía, shock séptico), pero no es uno de los signos que el manual asocia a la disnea grave. La agitación parece solo nerviosismo, pero es un signo neurológico: el cerebro recibe poco oxígeno.",
    "rec": "Disnea grave si toca <mark>cabeza, vía aérea o circulación</mark>.",
    "f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 13",
    "tq": "Disnea: signos de gravedad",
@@ -462,11 +436,11 @@
    "d": "normal",
    "q": "La neumonía y el asma aumentan el trabajo respiratorio. Según el manual, ¿cómo lo hace cada una?",
    "o": [
+    "Neumonía: menos elasticidad pulmonar; asma: fatiga del diafragma.",
     "Neumonía: menos elasticidad pulmonar; asma: vías más estrechas.",
-    "Las dos, porque estrechan el diámetro de las vías respiratorias.",
     "Neumonía: vías más estrechas; asma: menos elasticidad pulmonar."
    ],
-   "c": 0,
+   "c": 1,
    "o4": "Las dos, porque disminuyen la elasticidad de los pulmones.",
    "que": "El trabajo respiratorio vence la <mark>resistencia elástica</mark> del tórax y los pulmones y la <mark>resistencia de las vías</mark> al paso del aire. Las infecciones y <mark>neumonías</mark> disminuyen la <mark>elasticidad</mark>; el <mark>asma</mark>, la EPOC o un cuerpo extraño disminuyen el <mark>diámetro de las vías</mark>.",
    "porque": "Un pulmón rígido cuesta más de hinchar, como un globo duro; una vía estrecha cuesta más de atravesar, como soplar por una pajita fina. En los dos casos los músculos trabajan más.",
@@ -489,15 +463,15 @@
    "d": "normal",
    "q": "¿Qué es el tiraje?",
    "o": [
-    "La retracción de la piel entre las costillas y sobre las clavículas al inspirar.",
-    "La apertura de las aletas de la nariz al inspirar.",
-    "El hundimiento del abdomen al inspirar por fatiga del diafragma."
+    "Apertura de las aletas de la nariz al inspirar.",
+    "Abombamiento del tórax por la musculatura accesoria.",
+    "Retracción de la piel entre las costillas al inspirar."
    ],
-   "c": 0,
-   "o4": "El ruido áspero de la vía aérea alta cuando está obstruida.",
+   "c": 2,
+   "o4": "Ruido áspero de la vía aérea alta obstruida.",
    "que": "El <mark>tiraje</mark> es la <mark>retracción de la piel en los espacios intercostales y supraclaviculares</mark> por el aumento de la presión negativa dentro del tórax durante la inspiración, al usar la musculatura accesoria.",
    "porque": "Al tirar con fuerza de la caja torácica para meter aire por una vía que lo dificulta, la presión dentro del tórax baja mucho y «chupa» hacia dentro las partes blandas entre los huesos.",
-   "ojo": "El hundimiento del abdomen es la respiración paradójica; la apertura de la nariz, el aleteo nasal; el ruido áspero, el estridor. Todos son signos de trabajo respiratorio, pero distintos.",
+   "ojo": "La apertura de la nariz es el aleteo nasal y el uso de la musculatura accesoria es otro signo distinto (es lo que provoca el tiraje). Todos son signos de trabajo respiratorio.",
    "rec": "Tiraje: la piel se <mark>tira</mark> hacia dentro entre las costillas.",
    "f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 14",
    "tq": "Tiraje",
@@ -540,21 +514,21 @@
    "id": 1440,
    "t": "Síntomas clínicos",
    "d": "normal",
-   "q": "Según el manual, la frecuencia respiratoria normal (eupnea) de un adulto es de:",
+   "q": "Según el manual, ¿qué frecuencias marcan en el adulto la bradipnea y la taquipnea?",
    "o": [
-    "12 a 20 respiraciones por minuto.",
-    "14 a 22 respiraciones por minuto.",
-    "10 a 18 respiraciones por minuto."
+    "Menos de 10 y más de 20 resp/min.",
+    "Menos de 12 y más de 20 resp/min.",
+    "Menos de 12 y más de 22 resp/min."
    ],
-   "c": 0,
-   "o4": "16 a 25 respiraciones por minuto.",
-   "que": "La <mark>eupnea</mark> es la frecuencia respiratoria normal: <mark>12-20 resp/min</mark> en adultos. Por encima de 20 es taquipnea y por debajo de 12, bradipnea.",
+   "c": 1,
+   "o4": "Menos de 10 y más de 25 resp/min.",
+   "que": "La <mark>eupnea</mark> (frecuencia normal) es de <mark>12-20 resp/min</mark> en adultos: por debajo de 12 es <mark>bradipnea</mark> y por encima de 20, <mark>taquipnea</mark> (significativa si pasa de 30).",
    "porque": "Una respiración es una inspiración más una espiración; en reposo, un adulto sano la repite cada 3-5 segundos.",
    "ojo": "El manual del politraumatizado usa más de 22 como signo de alarma de taquipnea; aquí el límite de la normalidad es 20.",
    "rec": "Normal: de <mark>12 a 20</mark>, la «docena» a la «veintena».",
    "f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 14",
-   "tq": "Eupnea",
-   "ta": "12-20 resp/min.",
+   "tq": "Bradipnea y taquipnea (adulto)",
+   "ta": "< 12 y > 20 resp/min (eupnea 12-20).",
    "cifra": "1",
    "src": {
     "m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
@@ -596,16 +570,16 @@
    "d": "normal",
    "q": "En la insuficiencia respiratoria, ¿qué signos da el manual cuando hay hipercapnia?",
    "o": [
-    "Piel pálida y fría, taquicardia e hipertensión.",
-    "Piel caliente y roja, taquicardia e hipertensión.",
-    "Piel caliente y roja, bradicardia e hipotensión."
+    "Piel pálida y sudorosa, bradicardia e hipertensión.",
+    "Piel caliente y roja, bradicardia e hipotensión.",
+    "Piel caliente y roja, taquicardia e hipertensión."
    ],
-   "c": 1,
-   "o4": "Piel pálida y sudorosa, taquicardia e hipotensión.",
-   "que": "Si hay <mark>hipercapnia</mark> (aumento del CO2 en sangre arterial): <mark>piel caliente y enrojecida</mark>, <mark>taquicardia</mark>, <mark>hipertensión</mark> y <mark>somnolencia</mark>. Si hay hipoxemia: piel pálida, fría y sudorosa, bradicardia, hipotensión y menos conciencia.",
-   "porque": "El CO2 dilata los vasos de la piel (por eso caliente y roja) y, acumulado, actúa como un sedante sobre el cerebro; de ahí la somnolencia y la obnubilación del EPOC.",
-   "ojo": "Los dos cuadros pueden ir juntos en la insuficiencia respiratoria, pero sus signos son casi opuestos: rojo y rápido el CO2; pálido y lento la falta de O2.",
-   "rec": "CO2 = <mark>rojo, rápido y dormido</mark>.",
+   "c": 2,
+   "o4": "Piel pálida y fría, bradicardia e hipotensión.",
+   "que": "Si hay <mark>hipercapnia</mark> (aumento del CO2 en sangre arterial): <mark>piel caliente y enrojecida</mark>, <mark>taquicardia</mark>, <mark>hipertensión</mark> y <mark>somnolencia</mark>. Si hay hipoxemia, el manual da piel pálida, fría y sudorosa, bradicardia, hipotensión y menos conciencia.",
+   "porque": "El CO2 dilata los vasos de la piel (por eso caliente y roja), estimula el corazón y, acumulado, actúa como un sedante sobre el cerebro: de ahí la somnolencia y la obnubilación del EPOC.",
+   "ojo": "Las opciones falsas mezclan signos de la hipoxemia (piel pálida, bradicardia, hipotensión) con los de la hipercapnia.",
+   "rec": "CO2 = <mark>rojo, rápido, tenso y dormido</mark>.",
    "f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 14",
    "tq": "Hipercapnia: signos",
    "ta": "Piel caliente y roja, taquicardia, HTA, somnolencia.",
@@ -649,11 +623,11 @@
    "d": "normal",
    "q": "Según el manual, ¿a partir de qué altitud aparece en montaña un ambiente hipóxico?",
    "o": [
+    "Unos 2500 m (8000 pies).",
     "Unos 3000 m (10 000 pies).",
-    "Unos 4000 m (13 000 pies).",
     "Unos 2000 m (6500 pies)."
    ],
-   "c": 0,
+   "c": 1,
    "o4": "Unos 1000 m (3300 pies).",
    "que": "Otra causa de insuficiencia respiratoria es respirar aire con <mark>menos concentración de O2</mark> (ambiente hipóxico), como en montaña <mark>a partir de los 10 000 pies (3000 m)</mark>.",
    "porque": "Con la altura baja la presión del aire: cada respiración lleva menos oxígeno aunque los pulmones estén sanos.",
@@ -676,15 +650,15 @@
    "d": "normal",
    "q": "¿Cuál de estos mecanismos NO interviene en el estrechamiento de los bronquios en el asma, según el manual?",
    "o": [
-    "El aumento de la secreción de moco.",
-    "La pérdida de elasticidad del pulmón.",
-    "La contracción del bronquio."
+    "La secreción de moco en el bronquio.",
+    "La contracción del bronquio.",
+    "La destrucción de la pared del bronquio."
    ],
-   "c": 1,
+   "c": 2,
    "o4": "El edema de la pared bronquial.",
-   "que": "En el asma el estrechamiento se produce por <mark>contracción del bronquio</mark>, <mark>edema</mark> y <mark>aumento de la secreción de moco</mark>. La <mark>pérdida de elasticidad pulmonar</mark> es el mecanismo de las enfermedades restrictivas, como las neumonías.",
+   "que": "En el asma el estrechamiento se produce por <mark>contracción del bronquio</mark>, <mark>edema</mark> y <mark>aumento de la secreción de moco</mark>, por una reacción de hipersensibilidad. Las lesiones permanentes de los bronquios («bronquitis») o de los alveolos son propias del <mark>EPOC</mark>.",
    "porque": "Son tres formas de cerrar el tubo: apretarlo (contracción), engrosar su pared (edema) y llenarlo (moco). Por eso las crisis leves se pueden revertir.",
-   "ojo": "El asma es obstructiva (cierra el tubo); la pérdida de elasticidad es restrictiva (el pulmón se hincha mal). Las dos aumentan el trabajo respiratorio.",
+   "ojo": "El EPOC es un daño permanente del tejido pulmonar; el asma, una inflamación y estrechamiento por hipersensibilidad que puede revertir.",
    "rec": "Asma: <mark>aprieta, hincha y llena</mark> el bronquio.",
    "f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 15",
    "tq": "Asma: mecanismos de estrechamiento",
@@ -703,15 +677,15 @@
    "d": "normal",
    "q": "En una crisis leve de asma, ¿qué ruido respiratorio describe el manual?",
    "o": [
-    "Ruidos audibles sin necesidad de fonendo.",
-    "Sibilancias, que se oyen al auscultar.",
-    "Estridor, áspero y vibratorio."
+    "Estridor, áspero y vibratorio.",
+    "Crepitantes en las bases pulmonares.",
+    "Sibilancias, que se oyen al auscultar."
    ],
-   "c": 1,
+   "c": 2,
    "o4": "Ausencia total de ruidos respiratorios.",
    "que": "En los episodios leves aparecen <mark>sibilancias</mark>, que se oyen <mark>mediante auscultación</mark>. En la crisis grave, en cambio, hay <mark>ausencia de ruidos</mark> o <mark>ruidos audibles sin fonendo</mark>.",
    "porque": "Las sibilancias son el silbido del aire al pasar por bronquios estrechos; mientras el estrechamiento es moderado, el ruido es suave y hace falta el fonendo para oírlo.",
-   "ojo": "Oír al asmático «pitar» desde lejos no es más leve: es un signo de crisis grave. El estridor es de la vía aérea alta.",
+   "ojo": "El estridor es de la vía aérea alta (cuerpo extraño, edema de laringe). Los crepitantes no los cita el manual en el asma. Si los pitos se oyen a distancia, sin fonendo, ya es una crisis grave.",
    "rec": "Leve: pitos <mark>con fonendo</mark>; grave: pitos a distancia o silencio.",
    "f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 15",
    "tq": "Asma leve: ruido",
@@ -730,19 +704,19 @@
    "d": "normal",
    "q": "En una crisis de asma, ¿cuál de estos hallazgos es, según el manual, un signo de crisis grave?",
    "o": [
-    "La taquicardia con taquipnea.",
-    "La ausencia de ruidos respiratorios.",
-    "Las sibilancias al auscultar."
+    "Ruidos respiratorios audibles sin fonendo.",
+    "Tos productiva, con secreciones.",
+    "Taquicardia con taquipnea."
    ],
-   "c": 1,
-   "o4": "La disnea que aumenta con el esfuerzo.",
-   "que": "El manual da como signos de crisis grave la <mark>ausencia de ruidos respiratorios</mark>, la disnea muy intensa, la cianosis, menos conciencia, más tiraje y dolor torácico intenso. Si el cuadro no cede, se <mark>avisa al servicio de emergencias</mark>.",
-   "porque": "Los pitos se producen al pasar el aire por los bronquios estrechos; si el estrechamiento es tan grande que apenas pasa aire, el ruido desaparece. El silencio es peor que los pitos.",
-   "ojo": "El silencio parece alivio, pero indica que apenas pasa aire. Las sibilancias, la taquicardia y la taquipnea, la tos y la disnea con el esfuerzo son síntomas de los episodios leves.",
+   "c": 0,
+   "o4": "Disnea que aumenta con el esfuerzo.",
+   "que": "Signos de crisis asmática grave: <mark>ausencia de ruidos respiratorios o ruidos audibles sin necesidad de fonendo</mark>, disnea muy intensa, cianosis, menos conciencia, tiraje más intenso y dolor torácico opresivo intenso.",
+   "porque": "Cuanto más se cierran los bronquios, más fuerte silba el aire al pasar: si los pitos se oyen sin fonendo, el estrechamiento es grande; si se cierran del todo, deja de oírse nada.",
+   "ojo": "La taquicardia con taquipnea y la tos seca o productiva son de los episodios leves. Ojo también al silencio: no es mejoría, es el extremo grave.",
    "rec": "Asma: <mark>pecho callado = pecho grave</mark>.",
    "f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 15",
-   "tq": "Asma: signo de crisis grave",
-   "ta": "Ausencia de ruidos respiratorios (entre otros).",
+   "tq": "Asma: ruido de crisis grave",
+   "ta": "Audible sin fonendo, o ausencia de ruidos.",
    "src": {
     "m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
     "p": [
@@ -757,15 +731,15 @@
    "d": "normal",
    "q": "Atendéis a un asmático en plena crisis que lleva encima su inhalador habitual. ¿Qué indica el manual?",
    "o": [
-    "Colaborar con el inhalador y tumbarlo en lateral de seguridad.",
-    "Colaborar con el inhalador y, si no cede, avisar a emergencias.",
-    "Dejar su medicación al médico y darle O2 si baja del 90 %."
+    "Colaborar en su administración y tumbarlo en reposo.",
+    "Colaborar en su administración y, si no cede, avisar.",
+    "Colaborar en su administración y, si no cede, dar O2."
    ],
    "c": 1,
    "o4": "Retirarle el inhalador hasta que lo valore un médico.",
    "que": "En la actuación ante el asma, con el paciente en <mark>posición de Fowler</mark> (sentado), si dispone de su <mark>tratamiento habitual</mark>, se <mark>colabora en su administración</mark>; si el cuadro <mark>no cede</mark>, se <mark>avisa al servicio de emergencias</mark>. El O2 se aplica si la SO2 es menor del 90 %.",
    "porque": "El inhalador habitual abre los bronquios en minutos y el paciente sabe usarlo; ayudarle es lo más rápido. Sentado respira mejor porque el diafragma baja con más facilidad.",
-   "ojo": "El O2 con SO2 menor del 90 % sí está en la actuación, pero no excluye su tratamiento habitual. Y tumbarlo empeora la respiración: va sentado.",
+   "ojo": "El O2 con SO2 menor del 90 % sí está en la actuación, al valorar la respiración, pero no es el paso que el manual da si la crisis no cede, que es avisar. Y tumbarlo empeora la respiración: va sentado (Fowler).",
    "rec": "Asma: <mark>sentado, su inhalador y, si no cede, aviso</mark>.",
    "f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 16",
    "tq": "Asma con inhalador propio",
@@ -782,22 +756,21 @@
    "id": 1449,
    "t": "Síntomas clínicos",
    "d": "normal",
-   "q": "Según el manual, ¿cuál es la causa principal del EPOC y a partir de qué edad se manifiestan sus síntomas?",
+   "q": "Según el manual, ¿cuál es la causa habitual de que un EPOC se reagudice?",
    "o": [
-    "Las infecciones respiratorias; desde los 50 años.",
-    "El tabaquismo crónico; desde los 40 años.",
-    "El tabaquismo crónico; desde los 50 años."
+    "Una infección respiratoria.",
+    "La exposición a polvo o polen.",
+    "Un esfuerzo físico intenso."
    ],
-   "c": 1,
-   "o4": "El asma mal controlada; desde los 40 años.",
-   "que": "El EPOC es un <mark>daño permanente</mark> del tejido pulmonar. Su causa principal es el <mark>tabaquismo crónico</mark> y sus síntomas se manifiestan <mark>a partir de los 40 años</mark>: disnea con el esfuerzo, tos matutina con expectoración y cianosis.",
-   "porque": "El humo irrita bronquios y alveolos durante años; el daño se acumula y deja de notarse solo cuando ya es grande, por eso aparece en la edad adulta.",
-   "ojo": "Las infecciones respiratorias no causan el EPOC: son la causa habitual de que un EPOC se <mark>reagudice</mark>.",
-   "rec": "EPOC: <mark>tabaco + 40</mark>.",
+   "c": 0,
+   "o4": "El estrés emocional.",
+   "que": "El <mark>EPOC reagudizado</mark> es el agravamiento agudo de sus síntomas (más disnea, más tos, más expectoración y secreción purulenta), <mark>generalmente a causa de una infección respiratoria</mark>.",
+   "porque": "Un pulmón ya dañado tiene poca reserva: la infección añade inflamación y moco a unas vías que ya funcionaban mal, y el paciente se descompensa.",
+   "ojo": "El polvo, el polen, el ejercicio y el estrés son los desencadenantes que el manual da para el <mark>asma</mark>, no para el EPOC. El EPOC lo causa el tabaquismo crónico y da síntomas a partir de los 40 años.",
+   "rec": "EPOC que empeora: <mark>busca la infección</mark> (esputo purulento).",
    "f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 16",
-   "tq": "EPOC: causa y edad",
-   "ta": "Tabaquismo crónico; desde los 40 años.",
-   "cifra": "1",
+   "tq": "EPOC: causa habitual de reagudización",
+   "ta": "Infección respiratoria.",
    "src": {
     "m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
     "p": [
@@ -811,15 +784,15 @@
    "d": "normal",
    "q": "En una reagudización del EPOC, ¿qué frecuencias son criterio de gravedad según el manual?",
    "o": [
-    "Respiratoria de más de 20 y cardiaca de más de 120.",
-    "Respiratoria de más de 25 y cardiaca de más de 110.",
-    "Respiratoria de más de 30 y cardiaca de más de 100."
+    "Respiratoria de más de 20 y cardiaca de más de 100.",
+    "Respiratoria de más de 22 y cardiaca de más de 120.",
+    "Respiratoria de más de 25 y cardiaca de más de 110."
    ],
-   "c": 1,
+   "c": 2,
    "o4": "Respiratoria de más de 25 y cardiaca de más de 120.",
    "que": "Criterios de gravedad del EPOC reagudizado: cianosis intensa, obnubilación (hipercapnia), <mark>FR &gt; 25</mark>, <mark>FC &gt; 110</mark>, y tiraje y respiración paradójica. Ante cualquiera, se avisa a los servicios de emergencia.",
    "porque": "Un EPOC ya respira con poca reserva: que la frecuencia respiratoria y la cardiaca suban tanto indica que el cuerpo está al límite para compensar.",
-   "ojo": "Más de 30 es la taquipnea significativa general y 120 lpm es la cifra del pulso del triaje SIEVE: datos reales de otros apartados.",
+   "ojo": "Más de 20 es el límite de la taquipnea, más de 22 la alarma del manual del politraumatizado y 120 lpm la cifra del pulso del triaje SIEVE: datos reales de otros apartados.",
    "rec": "EPOC grave: <mark>25 respira, 110 late</mark>.",
    "f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 16",
    "tq": "EPOC reagudizado: FR y FC de gravedad",
@@ -838,15 +811,15 @@
    "d": "normal",
    "q": "Según la actuación del manual ante un EPOC reagudizado con SO2 del 88 %, ¿qué hacéis mientras llegan los sanitarios?",
    "o": [
-    "Sentarlo y avisar: el O2 en el EPOC lo da solo el facultativo.",
+    "Sentarlo y darle O2 a alto flujo hasta superar el 95 %.",
     "Sentarlo y darle O2 urgente, como en toda IRA bajo el 90 %.",
-    "Tumbarlo y avisar: el O2 en el EPOC lo da solo el facultativo."
+    "Sentarlo y avisar: el O2 en el EPOC lo da el facultativo."
    ],
-   "c": 0,
+   "c": 2,
    "o4": "Posición lateral de seguridad y oxígeno a alto flujo.",
    "que": "En la actuación ante el <mark>EPOC reagudizado</mark>: valorar ABCDE, <mark>colocarlo sentado</mark>, avisar a emergencias ante cualquier criterio de gravedad y <mark>el tratamiento con O2 del EPOC lo realiza solo personal facultativo</mark>.",
    "porque": "Muchos EPOC viven con el O2 bajo y el CO2 alto; darles oxígeno sin control puede hacer que respiren menos y acumulen más CO2, hasta la obnubilación. Por eso lo pauta el médico.",
-   "ojo": "La regla general de la IRA (O2 urgente si SO2 &lt; 90 %) tienta, pero el manual hace una excepción expresa con el EPOC. Y la posición es sentado: tumbado respira peor.",
+   "ojo": "La regla general de la IRA (O2 urgente si SO2 &lt; 90 %) tienta, pero el manual hace una excepción expresa con el EPOC: muchos de estos pacientes retienen CO2 y el oxígeno sin control puede empeorarlos.",
    "rec": "EPOC: <mark>el oxígeno, del médico</mark>.",
    "f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 15",
    "tq": "EPOC reagudizado con SO2 88 %: ¿O2?",
