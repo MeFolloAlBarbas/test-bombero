@@ -1,16 +1,16 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber} from './core.js?v=1796319186';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796319186';
-import * as drive from './drive.js?v=1796319186';
-import {createSync} from './sync.js?v=1796319186';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796319186';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796319186';
-import {planLoad,countStudyDays} from './reparto.js?v=1796319186';
-import {parseSearch,searchCards} from './search.js?v=1796319186';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796319186';
-import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1796319186';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796319186';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796319186';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796319186';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber} from './core.js?v=1796320170';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796320170';
+import * as drive from './drive.js?v=1796320170';
+import {createSync} from './sync.js?v=1796320170';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796320170';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796320170';
+import {planLoad,countStudyDays} from './reparto.js?v=1796320170';
+import {parseSearch,searchCards} from './search.js?v=1796320170';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796320170';
+import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1796320170';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796320170';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796320170';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796320170';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -87,8 +87,9 @@ window.addEventListener('popstate',onPopState);
 // de pantalla completa…» cada vez que se reserva o se suelta la tecla (3/12: al soltarla tras editar, el aviso reaparecía).
 // (Mantener Esc pulsado siempre saca de la pantalla completa: lo garantiza el navegador.)
 let escLocked=false;
-function syncEscLock(){const want=!!(view==='study'&&root&&(document.fullscreenElement===root||document.webkitFullscreenElement===root));if(want===escLocked)return;escLocked=want;
-  try{if(want)navigator.keyboard?.lock?.(['Escape'])?.catch?.(()=>{escLocked=false;});else navigator.keyboard?.unlock?.();}catch{escLocked=false;}}
+// Esc se reserva al entrar en pantalla completa (toggleFullscreen) y no se toca mientras dura: cada lock/unlock hace que Chrome
+// vuelva a enseñar su aviso. Aquí solo se suelta si ya no se está en pantalla completa.
+function syncEscLock(){if(!escLocked)return;const fs=!!(root&&(document.fullscreenElement===root||document.webkitFullscreenElement===root));if(fs)return;escLocked=false;try{navigator.keyboard?.unlock?.();}catch{}}
 function renderView(){$('.mk-ring',root)?.classList.toggle('on',planActive());queueMicrotask(syncEscLock);if(view!=='study'&&isFs())toggleFullscreen(false);rememberStudy();const v=$('#mk-view',root);if(!v)return;for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];if(view==='library')v.innerHTML=libraryHTML();else if(view==='study')swapStudyView(v,studyHTML());else if(view==='search')v.innerHTML=searchHTML();else if(view==='settings')v.innerHTML=settingsHTML();else if(view==='statistics')v.innerHTML=statisticsHTML();else if(view==='editor')v.innerHTML=editorHTML();else if(view==='transfer'){v.innerHTML=transferHTML();paintSyncStats().catch(()=>{});}if(view==='study'&&currentCard)hydrateFrames();if(view==='editor'||(view==='study'&&editing&&editingHtml))hydrateRich();pendingFlash=null;armHistory();}
 function treeRows(nodes,depth=0){return nodes.map(d=>{const counts=dueCountsFor(new Set([d.id,...collectDesc(d)]));const expanded=expandedDecks.has(d.id);return `<div class="mk-deck-wrap"><div class="mk-deck-row" data-deck="${esc(d.id)}" style="--depth:${depth}"><button class="mk-expand" data-action="expand" data-id="${esc(d.id)}" aria-label="${expanded?'Contraer':'Expandir'}" ${d.children.length?'':'disabled'}>${d.children.length?(expanded?'▾':'▸'):'·'}</button><button class="mk-deck-name" data-action="study-deck" data-id="${esc(d.id)}">${esc(d.name)}</button><div class="mk-counts"><span class="new" title="">${counts.new}</span><span class="learning">${counts.learning}</span><span class="review">${counts.review}</span></div><button class="mk-more" data-action="deck-menu" data-id="${esc(d.id)}" aria-label="Opciones del mazo">⋯</button>${masteryLine(d)}</div>${expanded&&d.children.length?`<div class="mk-children">${treeRows(d.children,depth+1)}</div>`:''}</div>`;}).join('');}
 const expandedDecks=new Set();function collectDesc(d){const out=[];const walk=x=>{for(const c of x.children||[]){out.push(c.id);walk(c);}};const all=treeSnapshot||[];const target=typeof d==='string'?d:d?.id;const find=n=>{for(const x of n){if(x.id===target)return x;const y=find(x.children||[]);if(y)return y;}return null;};const node=find(all);if(node)walk(node);return out;}let treeSnapshot=[];
@@ -267,7 +268,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796319186',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796320170',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -341,7 +342,7 @@ function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]);
   
-  const {exportApkg}=await import('./anki-export.js?v=1796319186');
+  const {exportApkg}=await import('./anki-export.js?v=1796320170');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards,notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast('Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -867,11 +868,14 @@ async function toggleFullscreen(want){if(!root)return;const on=isFs(),go=want??!
   // En el móvil no se usa la pantalla completa del navegador (Chrome muestra siempre su aviso «arrastra desde la parte superior…»):
   // Monkey ocupa toda la ventana por su cuenta, sin avisos, y sigue así aunque cambies de app.
   const coarse=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches;
-  // (3/12) Tampoco en el ordenador: Chrome enseña su aviso «para salir de pantalla completa, pulsa Esc» cada vez. Monkey
-  // ocupa toda la ventana por su cuenta, sin avisos, y Esc lo gestiona Monkey (editando deshace la edición; estudiando, sale).
-  void coarse;if(go){const req=null;let ok=false;if(req){try{await req.call(root,{navigationUI:'hide'});ok=true;}catch{}}
+  // (3/12) En el ordenador, pantalla completa de verdad (tapa pestañas y barra de direcciones). Esc se reserva para Monkey
+  // ANTES de entrar: así Chrome enseña su aviso una sola vez al pulsar F y no vuelve a salir al editar; Esc lo gestiona
+  // Monkey (editando deshace la edición; estudiando, sale) y mantener pulsado Esc sigue sacando, como en Chrome.
+  if(go){const req=coarse?null:(root.requestFullscreen||root.webkitRequestFullscreen);let ok=false;
+    if(req){try{if(navigator.keyboard?.lock){await navigator.keyboard.lock(['Escape']);escLocked=true;}}catch{escLocked=false;}
+      try{await req.call(root,{navigationUI:'hide'});ok=true;}catch{if(escLocked){try{navigator.keyboard.unlock();}catch{}escLocked=false;}}}
     if(!ok){root.dataset.fs='1';document.documentElement.classList.add('mk-fs-lock');}}   // iPhone y navegadores sin pantalla completa: ocupa toda la ventana
-  else{if(root.dataset.fs==='1'){delete root.dataset.fs;document.documentElement.classList.remove('mk-fs-lock');}else{const ex=document.exitFullscreen||document.webkitExitFullscreen;try{await ex?.call(document);}catch{}}}
+  else{if(root.dataset.fs==='1'){delete root.dataset.fs;document.documentElement.classList.remove('mk-fs-lock');}else{const ex=document.exitFullscreen||document.webkitExitFullscreen;try{await ex?.call(document);}catch{}}if(escLocked){try{navigator.keyboard?.unlock?.();}catch{}escLocked=false;}}
   renderView();}
 if(typeof document!=='undefined'&&!window.__mkFsEv){window.__mkFsEv=1;
   document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();});
