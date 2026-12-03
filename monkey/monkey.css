@@ -224,3 +224,12 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-mn-part .mk-mn-w{font-size:14px;padding:4px 10px}
 .mk-mn-more{margin-top:8px;font-size:14px}
 .mk-mn-foot{font-size:11px;color:var(--mut,#888);margin:6px 0 8px}
+/* Ventanas de Monkey (3/12): una sola zona que se desplaza y barras discretas que siguen el tema */
+.mk-mn{display:flex;flex-direction:column;max-height:88vh;max-height:88dvh;overflow:hidden}
+.mk-mn>h3,.mk-mn>.mk-mn-in,.mk-mn>.mk-mn-code,.mk-mn>.mk-rep-actions{flex:0 0 auto}
+.mk-mn-res{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;margin:0 -4px;padding:0 4px}
+.mk-mn>.mk-rep-actions{padding-top:10px}
+.mk-sheet,.mk-mn-res{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 28%,transparent) transparent}
+.mk-sheet::-webkit-scrollbar,.mk-mn-res::-webkit-scrollbar{width:8px}
+.mk-sheet::-webkit-scrollbar-track,.mk-mn-res::-webkit-scrollbar-track{background:transparent}
+.mk-sheet::-webkit-scrollbar-thumb,.mk-mn-res::-webkit-scrollbar-thumb{background:color-mix(in srgb,currentColor 28%,transparent);border-radius:8px}
