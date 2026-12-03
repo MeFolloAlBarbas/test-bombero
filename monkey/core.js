@@ -65,11 +65,14 @@ export function balanceWindow(n){if(n<3)return 0;return Math.floor(1+.15*(Math.m
 // A igualdad, el día previsto y luego el más cercano. load(dayKey) = tarjetas que ya vencen ese día.
 // natural=true: los intervalos se cuentan en días naturales (la memoria no descansa el domingo) y solo se evita caer en día de descanso.
 export function balancedDay(start,n,calendar=DEFAULT_CONFIG.week,load=null,natural=false){
-  const at=m=>natural?keyFromDayNumber(dayNumber(start)+Math.max(1,m)):addEffectiveDays(start,Math.max(1,m),calendar);
+  const at=m=>natural?keyFromDayNumber(dayNumber(start)+Math.max(1,Math.round(m))):addEffectiveDays(start,Math.max(.5,m),calendar);
   const nominal=at(n);let w=load?balanceWindow(n):0;if(natural&&effectiveFactor(nominal,calendar)<=0)w=Math.max(w,1);
-  if(!w){if(effectiveFactor(nominal,calendar)>0)return nominal;return addEffectiveDays(nominal,1,calendar);}
-  let best=null,bestScore=Infinity;
-  for(let off=-w;off<=w;off++){if(n+off<1)continue;const k=at(n+off),f=effectiveFactor(k,calendar);if(f<=0)continue;
+  // Para que el día de después de un descanso o media jornada no se colapse (3/12): con carga conocida, también las de 1–2 días
+  // pueden moverse medio día de estudio (p. ej., las del viernes reparten entre el sábado de media jornada y el lunes).
+  const half=!natural&&load?.5:0;
+  if(!w&&!half){if(effectiveFactor(nominal,calendar)>0)return nominal;return addEffectiveDays(nominal,1,calendar);}
+  const step=natural?1:.5,reach=Math.max(w,half);let best=null,bestScore=Infinity;const seen=new Set();
+  const offs=[];for(let off=-reach;off<=reach+1e-9;off+=step)offs.push(off);offs.sort((a,b)=>Math.abs(a)-Math.abs(b)||a-b);for(const off of offs){if(n+off<(natural?1:.5))continue;const k=at(n+off),f=effectiveFactor(k,calendar);if(f<=0||seen.has(k))continue;seen.add(k);
     const score=((Number(load?.(k))||0)+1)/f*(1+.08*Math.abs(off))+(off<0?1e-6:0)+Math.abs(off)*1e-7;if(score<bestScore){bestScore=score;best=k;}}
   return best||addEffectiveDays(nominal,1,calendar);
 }
