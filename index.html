@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Test Bombero Madrid</title>
 <link rel="manifest" href="manifest.webmanifest?v=3">
-<link rel="stylesheet" href="monkey/monkey.css?v=1796298837">
+<link rel="stylesheet" href="monkey/monkey.css?v=1796299069">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -464,7 +464,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .dspbt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dspbt button{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.02em;font-size:20px;line-height:1.1;white-space:nowrap;padding:13px 6px;overflow:hidden;border-radius:10px;width:100%;margin:0;cursor:pointer}
 .dspbt .sec{background:transparent;color:var(--nvac);border:2px solid var(--nvac)}
 </style>
-<script>const APPV='1796298837';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
+<script>const APPV='1796299069';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
@@ -1149,7 +1149,7 @@ function tarjetas(){
          el mismo, sin abrir Monkey dos veces a la vez (eso dejaba «Abriendo Monkey…» para siempre) ni perder la tarjeta en curso. */
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty">Abriendo Monkey…</p>';}
       slot.replaceWith(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1796298837').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1796299069').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();segBind();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();segBind();return}
@@ -1284,15 +1284,17 @@ function panelAdmin(L,R){
   <h4 class="adh2">Comodines</h4><p class="note">${C.chu} Chulito${C.chu===1?'':'s'} lanzado${C.chu===1?'':'s'} · ${C.esc} escudo${C.esc===1?'':'s'} usado${C.esc===1?'':'s'} · ${C.f50} 50/50</p></div></details>`;
 }
 // Pestaña «Panel»: solo la ve el administrador, en su cuenta, en los dispositivos donde ha puesto el código.
-async function adminTab(){const t=document.getElementById('tabAdmin');if(!t||!FS)return;let on=false;
-  const ck=FS.uid+'|'+(PID||''),c=(lsGet('adm-no')||'').split('#');if(c[0]===ck&&Date.now()-(+c[1]||0)<24*36e5){t.hidden=true;return}   // no es admin: se vuelve a mirar al día siguiente
-  if(adminTab.p)return adminTab.p;adminTab.p=(async()=>{try{const d=await FS.fs.getDoc(FS.fs.doc(FS.db,'admins',FS.uid));on=d.exists()&&(!d.data().pid||d.data().pid===PID)}catch(e){on=null}
-  if(on===false)lsSet('adm-no',ck+'#'+Date.now());else if(on)lsSet('adm-no','');t.hidden=!on;adminTab.p=null})();return adminTab.p}
+// Panel (3/12): nadie se identifica como administrador al entrar. El Panel solo aparece en el dispositivo donde
+// el administrador lo ha abierto a propósito (5 toques seguidos en la mascota o la dirección #admin) y se ha identificado.
+const admTag=()=>FS?FS.uid+'|'+(PID||''):'';
+function adminTab(){const t=document.getElementById('tabAdmin');if(!t)return;t.hidden=!(FS&&lsGet('adm-si')===admTag());}
+(()=>{let n=0,t0=0;const m=document.querySelector('header .masc');if(!m)return;m.addEventListener('click',()=>{const now=Date.now();if(now-t0>2000)n=0;t0=now;if(++n>=5){n=0;location.hash='#admin'}})})();
 async function admin(msg){
   run=null;homeBtn.hidden=true;window.scrollTo(0,0);
   if(!FS){app.innerHTML='<p class="empty">Conectando con la base de datos… vuelve a intentarlo en unos segundos.</p>';return}
   const {fs,db,uid}=FS;
   let ok=false;try{const d=await fs.getDoc(fs.doc(db,'admins',uid));ok=d.exists()&&(!d.data().pid||d.data().pid===PID)}catch(e){}
+  lsSet('adm-si',ok?admTag():'');adminTab();
   if(!ok&&!msg)try{if((await fs.getDoc(fs.doc(db,'admins',uid))).exists()){app.innerHTML='<p class="empty">Este panel es solo para el administrador.</p>';return}}catch(e){}
   if(!ok){
     app.innerHTML=`<h2 style="font-size:19px;text-align:center;margin:0 0 12px">Administración</h2>
@@ -1300,7 +1302,7 @@ async function admin(msg){
     <input id="acode" type="password" autocomplete="off" style="width:100%;margin:8px 0">
     <button class="go" id="aok" style="font-size:17px;padding:10px">Entrar</button><p class="note" id="aerr" style="color:var(--kot)">${msg||''}</p>`;
     document.getElementById('aok').onclick=async()=>{const c=document.getElementById('acode').value.trim();
-      try{await fs.setDoc(fs.doc(db,'admins',uid),{code:c,t:Date.now(),pid:PID,nombre:NAME.slice(0,30)});lsSet('adm-no','');adminTab();admin()}catch(e){document.getElementById('aerr').textContent='Código incorrecto.'}};
+      try{await fs.setDoc(fs.doc(db,'admins',uid),{code:c,t:Date.now(),pid:PID,nombre:NAME.slice(0,30)});admin()}catch(e){document.getElementById('aerr').textContent='Código incorrecto.'}};
     return;
   }
   app.innerHTML='<p class="empty">Cargando panel…</p>';
