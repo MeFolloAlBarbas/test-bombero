@@ -1,0 +1,10 @@
+mnemo-palabras.json — lista de palabras en español ordenada por frecuencia, para «Palabras para números».
+
+Derivada de FrequencyWords (Hermit Dave), lista es_50k (2018):
+https://github.com/hermitdave/FrequencyWords
+Licencia del contenido: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Cambios: solo se conservan las palabras que aparecen en el diccionario de «an-array-of-spanish-words»
+(MIT, https://github.com/words/an-array-of-spanish-words) y se quitan artículos, preposiciones,
+pronombres y otras palabras de función. Este archivo se distribuye con la misma licencia CC BY-SA 4.0.

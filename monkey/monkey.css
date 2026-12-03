@@ -205,3 +205,22 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-tools .mk-ring.on::after{top:4px;right:4px}
 /* Cabecera opción C (3/12): también en el móvil, «Biblioteca» a la izquierda y «+» / «Importar mazo» a la derecha, en una fila */
 @media(max-width:560px){.monkey-app .mk-library-head{flex-direction:row;align-items:center}.monkey-app .mk-library-actions{width:auto;justify-content:flex-end}.monkey-app .mk-library-actions .mk-add{width:38px;min-height:36px}.monkey-app .mk-library-actions .mk-primary{min-height:36px;padding:7px 12px}}
+/* Palabras para números (3/12) */
+.monkey-app .mk-tools .mk-brain svg{display:block}
+.mk-mn{width:min(100%,520px)}
+.mk-mn h3{margin:0 0 8px}
+.mk-mn-in{font-size:22px!important;letter-spacing:.08em;text-align:center}
+.mk-mn-code{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--mut,#777);margin:0 0 12px}
+.mk-mn-code b{color:var(--ink,#222);margin-right:3px;font-weight:700}
+.mk-mn-res{min-height:40px;max-height:52vh;overflow:auto}
+.mk-mn-sec{margin:0 0 14px}
+.mk-mn-h{font-size:13px;font-weight:600;color:var(--mut,#666);margin:0 0 8px}
+.mk-mn-ws{display:flex;flex-wrap:wrap;gap:6px}
+.mk-mn-w{font:inherit;font-size:15px;padding:6px 12px;border-radius:999px;border:1px solid var(--mk-line,#d9d9d9);background:transparent;color:inherit;cursor:pointer}
+.mk-mn-w.mk-saved{background:var(--mk-green,#4f9b61);border-color:var(--mk-green,#4f9b61);color:#fff}
+.mk-mn-split{border:1px solid var(--mk-line,#d9d9d9);border-radius:10px;padding:8px 10px;margin:0 0 8px;display:flex;flex-direction:column;gap:6px}
+.mk-mn-part{display:flex;gap:10px;align-items:flex-start}
+.mk-mn-d{font-weight:700;min-width:42px;padding-top:6px;font-variant-numeric:tabular-nums}
+.mk-mn-part .mk-mn-w{font-size:14px;padding:4px 10px}
+.mk-mn-more{margin-top:8px;font-size:14px}
+.mk-mn-foot{font-size:11px;color:var(--mut,#888);margin:6px 0 8px}
