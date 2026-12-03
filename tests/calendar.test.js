@@ -35,7 +35,12 @@ test('ampliar jornada solo adelanta tarjetas casi maduras',()=>{
   assert.ok(typicalDayLoad(cards,'2027-01-17',week)>0);
 });
 test('por defecto los días de descanso no cuentan en el intervalo',()=>{
-  // Respondida el viernes con un intervalo de 3 días: sábado (media), lunes, martes → vence el martes (el domingo no cuenta).
+  // Respondida el viernes con un intervalo de 3 días: sábado (media, 0,5), lunes (1,5), martes (2,5), miércoles (3,5) → vence el miércoles (el domingo no cuenta).
   const c={id:'y',phase:'review',nominalInterval:2,lastAnsweredAt:at('2027-01-06'),dueDay:'2027-01-08',dueGap:2};
-  const r=answerCard(c,'good',at('2027-01-08'),{week,timezone:tz});assert.equal(r.card.nominalInterval,3);assert.equal(r.card.dueDay,'2027-01-12');
+  const r=answerCard(c,'good',at('2027-01-08'),{week,timezone:tz});assert.equal(r.card.nominalInterval,3);assert.equal(r.card.dueDay,'2027-01-13');
+});
+test('la media jornada cuenta medio día y el reparto la usa a medias',()=>{
+  // Viernes + 1 día: el sábado (0,5) no llega → lunes.
+  const c={id:'h',phase:'review',nominalInterval:0,lastAnsweredAt:at('2027-01-07'),dueDay:'2027-01-08',dueGap:1};
+  const r=answerCard({...c,phase:'learning',stepIndex:1},'good',at('2027-01-08'),{week,timezone:tz});assert.equal(r.card.dueDay,'2027-01-11');
 });
