@@ -1740,6 +1740,909 @@
     ]
    },
    "cifra": 1
+  },
+  {
+   "id": 1486,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "Según el art. 13 de la Ley 39/2015, ¿cuál de estos NO es uno de los derechos de las personas en sus relaciones con las Administraciones Públicas?",
+   "o": [
+    "Ser asistidas en el uso de medios electrónicos.",
+    "No presentar documentos originales.",
+    "Comunicarse por un Punto de Acceso General electrónico."
+   ],
+   "c": 1,
+   "o4": "Formular alegaciones antes del trámite de audiencia.",
+   "que": "No presentar originales es un derecho del <mark>interesado en un procedimiento</mark> (art. 53), no de cualquier persona en su trato con la Administración (art. 13).",
+   "porque": "El art. 13 recoge derechos de todo el que tiene capacidad de obrar: comunicarse por el Punto de Acceso General, ser asistido con los medios electrónicos, usar las lenguas oficiales, acceder a la información pública, ser tratado con respeto, exigir responsabilidades, la firma electrónica y la protección de datos. Los derechos ligados a un expediente concreto (originales, alegaciones, copias) solo los tiene quien es interesado en él.",
+   "ojo": "El propio art. 13 dice que sus derechos se entienden sin perjuicio de los del art. 53: son dos listas distintas y el tribunal suele mezclarlas.",
+   "rec": "Art. 13 = <mark>cualquier persona</mark> · art. 53 = <mark>interesado</mark> en el expediente.",
+   "f": "Ley 39/2015, art. 13",
+   "tq": "¿«No presentar originales» es un derecho del art. 13?",
+   "ta": "No: es del interesado (art. 53).",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1487,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "Según el art. 14.2 de la Ley 39/2015, ¿quién de estos NO está obligado por la propia ley a relacionarse electrónicamente con la Administración?",
+   "o": [
+    "Una comunidad de bienes sin personalidad jurídica.",
+    "Un notario, en los trámites de su profesión.",
+    "Un trabajador autónomo sin colegiación obligatoria."
+   ],
+   "c": 2,
+   "o4": "Una sociedad limitada unipersonal.",
+   "que": "Están obligados: personas jurídicas, <mark>entidades sin personalidad jurídica</mark>, profesionales de <mark>colegiación obligatoria</mark> (incluidos notarios y registradores), representantes de un obligado y empleados públicos. El autónomo sin colegiación es una <mark>persona física</mark>: puede elegir.",
+   "porque": "La ley obliga a quien se presume que tiene medios y capacidad técnica (empresas, entidades, profesionales colegiados). Una persona física puede no tenerlos, por eso conserva la elección.",
+   "ojo": "La comunidad de bienes no tiene personalidad jurídica, pero justo por eso está obligada: la ley nombra expresamente a las «entidades sin personalidad jurídica».",
+   "rec": "Obligados: <mark>J-E-P-R-E</mark>: Jurídicas, Entidades sin personalidad, Profesionales colegiados, Representantes de obligados, Empleados públicos.",
+   "f": "Ley 39/2015, art. 14",
+   "tq": "¿Está obligado a lo electrónico el autónomo sin colegiación?",
+   "ta": "No: es persona física y puede elegir.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1488,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "Una persona física que no está obligada a usar medios electrónicos actúa como representante de una sociedad limitada. ¿Cómo debe relacionarse con la Administración en esos trámites?",
+   "o": [
+    "Puede elegir el medio, porque ella es persona física.",
+    "Electrónicamente, porque representa a un obligado.",
+    "Electrónicamente, pero solo si es profesional colegiada."
+   ],
+   "c": 1,
+   "o4": "Puede elegir el medio, salvo en los procedimientos sancionadores.",
+   "que": "Está obligado quien <mark>represente a un interesado que esté obligado</mark> a relacionarse electrónicamente. La sociedad limitada (persona jurídica) lo está, así que su representante también.",
+   "porque": "Si el representante pudiera usar papel, la obligación de la persona jurídica se esquivaría con solo nombrar a una persona física como representante.",
+   "ojo": "Lo que cuenta es a quién representa, no lo que sea el representante: la misma persona, actuando en su propio nombre, sí podría elegir.",
+   "rec": "El representante <mark>hereda</mark> la obligación de su representado.",
+   "f": "Ley 39/2015, art. 14",
+   "tq": "Persona física que representa a una SL: ¿medio?",
+   "ta": "Electrónico: representa a un obligado.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     6
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1489,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "¿Puede una Administración obligar a un colectivo de personas físicas a relacionarse con ella por medios electrónicos?",
+   "o": [
+    "No, eso solo puede imponerlo una norma con rango de ley.",
+    "Sí, por reglamento, si se acredita que tienen acceso a los medios.",
+    "Sí, pero solo en procedimientos sancionadores y tributarios."
+   ],
+   "c": 1,
+   "o4": "No, salvo que lo pida la mayoría del colectivo afectado.",
+   "que": "El art. 14.3 permite que, <mark>reglamentariamente</mark>, se obligue a ciertos colectivos de personas físicas que, por su <mark>capacidad económica, técnica o dedicación profesional</mark>, tengan acreditado el acceso a los medios electrónicos.",
+   "porque": "La regla general protege a la persona física que quizá no tiene ordenador ni sabe usarlo; si consta que un colectivo sí los tiene, ese motivo desaparece y la Administración puede ganar en agilidad.",
+   "ojo": "No basta con un reglamento cualquiera: tiene que quedar acreditado que ese colectivo tiene acceso y disponibilidad de los medios electrónicos.",
+   "rec": "Persona física: elige… salvo <mark>reglamento + medios acreditados</mark>.",
+   "f": "Ley 39/2015, art. 14",
+   "tq": "¿Cómo se obliga a lo electrónico a un colectivo de personas físicas?",
+   "ta": "Por reglamento, si se acredita que tienen medios.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1490,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "Según el art. 16 de la Ley 39/2015, ¿pueden los organismos públicos dependientes de una Administración tener un registro electrónico propio?",
+   "o": [
+    "Sí, independiente del Registro General de su Administración.",
+    "Sí, pero los asientos los practica el Registro General.",
+    "Sí, interoperable e interconectado con el Registro General."
+   ],
+   "c": 2,
+   "o4": "Sí, siempre que funcione separado del Registro General.",
+   "que": "Cada Administración tiene un <mark>Registro Electrónico General</mark>, y sus organismos pueden tener su <mark>propio registro electrónico</mark>, plenamente interoperable e interconectado con él.",
+   "porque": "La interconexión permite que el ciudadano presente en cualquier registro y que el documento llegue igual a su destino: el Registro General funciona como un portal hacia los de cada organismo.",
+   "ojo": "La salida de documentos oficiales también se «podrá» anotar en el Registro General; no es el uso exclusivo de ningún registro.",
+   "rec": "Registro propio <mark>sí</mark>, pero <mark>conectado</mark> con el General.",
+   "f": "Ley 39/2015, art. 16",
+   "tq": "¿Registro electrónico propio para un organismo dependiente?",
+   "ta": "Sí, interoperable con el General.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1491,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "Al presentar un documento en un registro electrónico, el sistema emite automáticamente un recibo. ¿En qué consiste?",
+   "o": [
+    "Copia autenticada del documento con fecha, hora y nº de entrada.",
+    "Justificante con epígrafe, fecha y órgano de destino, sin copia.",
+    "Certificado del responsable del registro, con fecha y hora."
+   ],
+   "c": 0,
+   "o4": "Un resguardo con la firma del funcionario que recibe el documento.",
+   "que": "El registro emite automáticamente un recibo que es una <mark>copia autenticada</mark> del documento, con la <mark>fecha y hora</mark> de presentación y el <mark>número de entrada</mark>.",
+   "porque": "El recibo sirve de prueba: garantiza la integridad del documento y el «no repudio» (la Administración no puede negar que lo recibió ni en qué fecha).",
+   "ojo": "El epígrafe y el órgano de destino son datos que constan en el asiento del registro, pero el recibo es la copia autenticada.",
+   "rec": "Recibo = <mark>copia autenticada + fecha/hora + número</mark>.",
+   "f": "Ley 39/2015, art. 16",
+   "tq": "Recibo automático del registro electrónico",
+   "ta": "Copia autenticada con fecha, hora y nº de entrada.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     7
+    ]
+   }
+  },
+  {
+   "id": 1492,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "Según el art. 16.4 de la Ley 39/2015, ¿cuál de estos lugares NO está previsto para presentar documentos dirigidos a la Administración?",
+   "o": [
+    "Oficinas consulares de España en el extranjero.",
+    "Oficinas de las entidades bancarias colaboradoras.",
+    "Oficinas de Correos, en la forma reglamentaria."
+   ],
+   "c": 1,
+   "o4": "Oficinas de asistencia en materia de registros.",
+   "que": "Se puede presentar en los <mark>registros electrónicos</mark> de cualquier Administración, en <mark>Correos</mark>, en <mark>representaciones diplomáticas u oficinas consulares</mark>, en las <mark>oficinas de asistencia en materia de registros</mark> y en cualquier otro que fijen las normas. Los bancos no figuran.",
+   "porque": "Los lugares de la lista son públicos o tienen fe pública de la fecha de entrega; un banco puede cobrar tasas, pero no registra documentos.",
+   "ojo": "Lo que sí prevé el art. 16.6 es pagar por transferencia las cantidades que haya que abonar al presentar el documento.",
+   "rec": "Presentar: <mark>Registro, Correos, Consulado, Oficina de asistencia</mark>.",
+   "f": "Ley 39/2015, art. 16",
+   "tq": "¿Se presentan documentos en un banco colaborador?",
+   "ta": "No: no está en el art. 16.4.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     7
+    ]
+   }
+  },
+  {
+   "id": 1493,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "Un ciudadano presenta en papel unos documentos en una oficina de asistencia en materia de registros. Por regla general, ¿qué se hace con los originales?",
+   "o": [
+    "Se archivan en el expediente y se le da una copia autenticada.",
+    "Se digitalizan y se le devuelven los originales.",
+    "Se remiten al órgano destinatario, que los custodia."
+   ],
+   "c": 1,
+   "o4": "Se custodian en la oficina hasta que acabe el procedimiento.",
+   "que": "La oficina de asistencia <mark>digitaliza</mark> los documentos para el expediente electrónico y <mark>devuelve los originales</mark> al interesado.",
+   "porque": "El expediente es electrónico: lo que se incorpora es la copia digital, así que no hace falta que la Administración se quede con el papel.",
+   "ojo": "Hay excepciones: cuando la norma determine que la Administración debe custodiarlos o cuando se trate de objetos o soportes que no se pueden digitalizar.",
+   "rec": "Papel en ventanilla: <mark>se escanea y se devuelve</mark>.",
+   "f": "Ley 39/2015, art. 16",
+   "tq": "Originales presentados en papel en una oficina de registro",
+   "ta": "Se digitalizan y se devuelven.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     7
+    ]
+   }
+  },
+  {
+   "id": 1494,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "Según el art. 21 de la Ley 39/2015, ¿en cuál de estos casos queda la Administración exceptuada de la obligación de dictar resolución expresa?",
+   "o": [
+    "Caducidad del procedimiento.",
+    "Terminación por pacto o convenio.",
+    "Desistimiento de la solicitud."
+   ],
+   "c": 1,
+   "o4": "Renuncia del derecho.",
+   "que": "Solo se exceptúan la <mark>terminación por pacto o convenio</mark> y los procedimientos sujetos únicamente a <mark>declaración responsable o comunicación</mark>.",
+   "porque": "En el pacto o convenio el propio acuerdo pone fin al procedimiento, y en la declaración responsable el derecho se ejerce sin esperar a que la Administración resuelva: no hay nada que resolver.",
+   "ojo": "En la caducidad, el desistimiento, la renuncia, la prescripción y la desaparición del objeto SÍ hay resolución: consiste en declarar esa circunstancia, con los hechos y las normas aplicables.",
+   "rec": "Sin resolución solo: <mark>pacto</mark> y <mark>declaración responsable</mark>.",
+   "f": "Ley 39/2015, art. 21",
+   "tq": "¿Cuándo no hay que dictar resolución expresa?",
+   "ta": "Pacto o convenio · declaración responsable.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     9
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1495,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "Según la Ley 39/2015, el plazo máximo para resolver que fije la norma de un procedimiento no puede exceder, salvo que lo amplíe una ley o el Derecho de la UE, de:",
+   "o": [
+    "Un año.",
+    "Tres meses.",
+    "Seis meses."
+   ],
+   "c": 2,
+   "o4": "Nueve meses.",
+   "que": "La norma de cada procedimiento fija el plazo, pero <mark>no puede pasar de seis meses</mark> salvo norma con rango de ley o Derecho de la UE.",
+   "porque": "Es una garantía para el ciudadano: evita que un reglamento deje los expedientes abiertos indefinidamente.",
+   "ojo": "No confundir con los <mark>tres meses</mark>, que es el plazo cuando la norma no fija ninguno.",
+   "rec": "<mark>3</mark> si la norma calla · <mark>6</mark> como techo.",
+   "f": "Ley 39/2015, art. 21",
+   "tq": "Techo del plazo para resolver (salvo ley o UE)",
+   "ta": "Seis meses.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     9
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1496,
+   "t": "Procedimiento administrativo",
+   "d": "difícil",
+   "q": "Un vecino envía por Correos el 2 de marzo una solicitud a un Ayuntamiento; el procedimiento no tiene plazo propio y la solicitud entra en el registro electrónico del órgano competente el 9 de marzo. ¿Desde cuándo cuentan los tres meses para resolver?",
+   "o": [
+    "Desde el 2 de marzo, día en que la presentó en Correos.",
+    "Desde el 9 de marzo, entrada en el registro del competente.",
+    "Desde el 3 de marzo, día siguiente a la presentación."
+   ],
+   "c": 1,
+   "o4": "Desde que el órgano le comunica la fecha de recepción.",
+   "que": "En los procedimientos a solicitud del interesado, el plazo se cuenta desde que la solicitud <mark>entra en el registro electrónico del órgano competente</mark> para tramitarla.",
+   "porque": "El plazo es para que la Administración resuelva, así que empieza cuando la solicitud le llega de verdad al órgano que tiene que tramitarla, no cuando sale de manos del ciudadano.",
+   "ojo": "Presentar en Correos es válido (art. 16.4), pero eso no adelanta el reloj de la Administración. La comunicación de los diez días informa de la fecha de recepción; no la crea.",
+   "rec": "De oficio: desde el <mark>acuerdo de iniciación</mark> · a solicitud: desde la <mark>entrada en el registro del competente</mark>.",
+   "f": "Ley 39/2015, art. 21",
+   "tq": "Plazo para resolver a solicitud: ¿desde cuándo?",
+   "ta": "Entrada en el registro del órgano competente.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     9
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1497,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "En los procedimientos a solicitud del interesado, ¿en qué plazo debe la Administración comunicarle el plazo máximo para resolver y los efectos del silencio?",
+   "o": [
+    "Diez días siguientes a la recepción de la solicitud.",
+    "Quince días siguientes a la recepción de la solicitud.",
+    "Un mes desde que se presentó la solicitud."
+   ],
+   "c": 0,
+   "o4": "Veinte días siguientes a la recepción de la solicitud.",
+   "que": "La comunicación se envía <mark>dentro de los diez días</mark> siguientes a la recepción de la solicitud en el registro del órgano competente, e indica además la fecha en que se recibió.",
+   "porque": "El interesado necesita saber pronto cuánto puede esperar y qué pasará si no le contestan, para poder defenderse a tiempo.",
+   "ojo": "Quince días es el plazo del certificado de silencio; no confundirlos.",
+   "rec": "Aviso de plazos: <mark>10</mark> días · certificado de silencio: <mark>15</mark>.",
+   "f": "Ley 39/2015, art. 21",
+   "tq": "Plazo para comunicar al interesado plazo y silencio",
+   "ta": "Diez días desde la recepción.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     9
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1498,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "Según el art. 21.6 de la Ley 39/2015, el incumplimiento de la obligación de dictar resolución expresa en plazo da lugar, para el personal responsable, a responsabilidad:",
+   "o": [
+    "Disciplinaria.",
+    "Patrimonial ante el interesado.",
+    "Contable ante el Tribunal de Cuentas."
+   ],
+   "c": 0,
+   "o4": "Penal por omisión del deber.",
+   "que": "El personal que despacha los asuntos y los titulares de los órganos son responsables directos y el incumplimiento da lugar a <mark>responsabilidad disciplinaria</mark>.",
+   "porque": "Es la forma de que la obligación de resolver no se quede en papel: quien deja dormir los expedientes responde ante su propia Administración.",
+   "ojo": "La ley añade «sin perjuicio» de otras responsabilidades que procedan según la normativa aplicable: la disciplinaria es la que nombra expresamente.",
+   "rec": "No resolver en plazo → <mark>expediente disciplinario</mark>.",
+   "f": "Ley 39/2015, art. 21",
+   "tq": "No resolver en plazo: responsabilidad del personal",
+   "ta": "Disciplinaria.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     9
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1499,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "¿Puede un reglamento municipal establecer que el silencio sea desestimatorio en un procedimiento iniciado a solicitud del interesado?",
+   "o": [
+    "Sí, si lo motiva en razones imperiosas de interés general.",
+    "No: hace falta una norma con rango de ley, de la UE o internacional.",
+    "Sí, en los procedimientos que sean de competencia municipal."
+   ],
+   "c": 1,
+   "o4": "Sí, si lo aprueba el Pleno por mayoría absoluta.",
+   "que": "La regla general es el silencio <mark>estimatorio</mark>; solo lo cambia una <mark>norma con rango de ley</mark> o de Derecho de la Unión Europea o internacional aplicable en España.",
+   "porque": "El silencio positivo protege al ciudadano frente a la inactividad de la Administración; si un simple reglamento pudiera darle la vuelta, la propia Administración decidiría cuándo le beneficia callar.",
+   "ojo": "Las «razones imperiosas de interés general» son un requisito adicional para la LEY que imponga silencio negativo en el acceso a actividades; no habilitan a un reglamento.",
+   "rec": "Silencio negativo: <mark>solo por ley</mark> (o UE / internacional).",
+   "f": "Ley 39/2015, art. 24",
+   "tq": "¿Qué norma puede imponer silencio desestimatorio?",
+   "ta": "Ley, Derecho de la UE o internacional.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     10
+    ]
+   }
+  },
+  {
+   "id": 1500,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "Un hostelero solicita instalar una terraza ocupando parte de una plaza pública y el Ayuntamiento no resuelve en plazo. ¿Qué efecto tiene el silencio?",
+   "o": [
+    "Estimatorio, porque el procedimiento se inició a su solicitud.",
+    "Desestimatorio, porque le daría facultades sobre el dominio público.",
+    "Desestimatorio solo si la terraza puede dañar el medio ambiente."
+   ],
+   "c": 1,
+   "o4": "Estimatorio, salvo que el Ayuntamiento resuelva después.",
+   "que": "El silencio es <mark>desestimatorio</mark> cuando estimar la solicitud <mark>transferiría al solicitante facultades sobre el dominio público</mark> o el servicio público, como ocupar una plaza.",
+   "porque": "El dominio público es de todos: no puede pasar a uso privado solo porque la Administración no haya contestado a tiempo.",
+   "ojo": "Los procedimientos con actividades que puedan dañar el medio ambiente también tienen silencio negativo, pero es otro supuesto distinto: no hace falta que se den los dos.",
+   "rec": "Silencio negativo: <mark>petición, dominio/servicio público, medio ambiente, responsabilidad patrimonial</mark>.",
+   "f": "Ley 39/2015, art. 24",
+   "tq": "Silencio en solicitud que da facultades sobre el dominio público",
+   "ta": "Desestimatorio.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     10
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1501,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "Un interesado pide la revisión de oficio de un acto y la Administración no resuelve en plazo. ¿Qué sentido tiene el silencio?",
+   "o": [
+    "Estimatorio, como regla general.",
+    "Desestimatorio.",
+    "Caduca el procedimiento."
+   ],
+   "c": 1,
+   "o4": "Estimatorio si el acto es firme.",
+   "que": "El silencio es <mark>desestimatorio</mark> en los procedimientos de <mark>impugnación de actos y disposiciones</mark> y en los de <mark>revisión de oficio iniciados a solicitud</mark> de los interesados.",
+   "porque": "Si callar supusiera estimar, cualquier acto se podría anular solo con pedirlo y esperar: la seguridad jurídica de los actos ya dictados quedaría en el aire.",
+   "ojo": "La caducidad es para los procedimientos iniciados de oficio; aquí lo inició el interesado con su solicitud.",
+   "rec": "Pedir que se <mark>anule o revise</mark> algo y que callen = <mark>no</mark>.",
+   "f": "Ley 39/2015, art. 24",
+   "tq": "Silencio en revisión de oficio pedida por el interesado",
+   "ta": "Desestimatorio.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     10
+    ]
+   }
+  },
+  {
+   "id": 1502,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "Observa el esquema: una solicitud de materia ordinaria (no es de las de silencio negativo) se desestima por silencio y el interesado recurre en alzada. Si la alzada tampoco se resuelve en plazo, ¿qué ocurre?",
+   "o": [
+    "El recurso se entiende estimado.",
+    "El recurso se entiende desestimado.",
+    "El recurso caduca y se archiva."
+   ],
+   "c": 0,
+   "o4": "Se vuelve a abrir el plazo para resolver la solicitud.",
+   "que": "Es el «doble silencio»: si la alzada se interpuso contra la desestimación <mark>por silencio</mark> de una solicitud y tampoco se resuelve, el recurso se entiende <mark>estimado</mark>.",
+   "porque": "Penaliza a la Administración que calla dos veces: el ciudadano ya esperó una vez sin respuesta y no tiene por qué ir al juzgado por una segunda inactividad.",
+   "ojo": "Los recursos, por regla general, tienen silencio desestimatorio; el doble silencio es la excepción, y no vale en las materias con silencio negativo (petición, dominio o servicio público, medio ambiente, responsabilidad patrimonial).",
+   "rec": "Calla <mark>dos veces</mark> en materia ordinaria = <mark>sí</mark>.",
+   "f": "Ley 39/2015, art. 24",
+   "tq": "Alzada contra desestimación por silencio, sin resolver",
+   "ta": "Estimada (doble silencio).",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     10
+    ]
+   },
+   "dib": 1,
+   "img": "<svg viewBox=\"0 0 320 210\" role=\"img\" aria-label=\"Esquema: una solicitud ordinaria no se resuelve en plazo y se entiende desestimada por silencio; el interesado interpone recurso de alzada, que tampoco se resuelve en plazo, y el resultado es una interrogación\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"10\" y=\"10\" width=\"130\" height=\"40\" rx=\"8\"/><rect x=\"180\" y=\"10\" width=\"130\" height=\"40\" rx=\"8\"/><rect x=\"10\" y=\"110\" width=\"130\" height=\"40\" rx=\"8\"/><rect x=\"180\" y=\"110\" width=\"130\" height=\"40\" rx=\"8\" stroke-dasharray=\"6 4\"/><path d=\"M140 30 H172\"/><path d=\"M165 24 L174 30 L165 36\"/><path d=\"M245 50 V75 H75 V102\"/><path d=\"M69 95 L75 104 L81 95\"/><path d=\"M140 130 H172\"/><path d=\"M165 124 L174 130 L165 136\"/></g><g font-family=\"sans-serif\" fill=\"currentColor\" text-anchor=\"middle\" font-size=\"13\"><text x=\"75\" y=\"28\">Solicitud</text><text x=\"75\" y=\"43\">(materia ordinaria)</text><text x=\"245\" y=\"28\">Desestimada</text><text x=\"245\" y=\"43\">por silencio</text><text x=\"75\" y=\"128\">Recurso</text><text x=\"75\" y=\"143\">de alzada</text><text x=\"245\" y=\"137\" font-size=\"22\">?</text><text x=\"156\" y=\"68\" font-size=\"11\">recurre</text><text x=\"160\" y=\"185\" font-size=\"11\">Ninguno de los dos se resuelve ni notifica en plazo</text></g></svg>"
+  },
+  {
+   "id": 1503,
+   "t": "Procedimiento administrativo",
+   "d": "difícil",
+   "q": "Una empresa solicita a una consejería una concesión sobre un terreno de dominio público; no le contestan, recurre en alzada contra esa desestimación presunta y la alzada tampoco se resuelve en plazo. ¿Cómo se entiende el recurso?",
+   "o": [
+    "Estimado, porque la Administración ha callado por segunda vez.",
+    "Desestimado, porque afecta a facultades sobre el dominio público.",
+    "Estimado, aunque la Administración podrá revocarlo después."
+   ],
+   "c": 1,
+   "o4": "Desestimado, porque todos los recursos tienen silencio negativo.",
+   "que": "El doble silencio estimatorio <mark>no se aplica</mark> a las materias con silencio negativo, entre ellas las que <mark>transfieren facultades sobre el dominio público</mark>. La alzada se entiende desestimada.",
+   "porque": "El motivo que impide ganar el dominio público por silencio la primera vez sigue igual la segunda: el bien es de todos y no puede pasar a uso privado por la inactividad de la Administración.",
+   "ojo": "La trampa es aplicar el doble silencio de forma automática. Y la opción de «todos los recursos» falla por exceso: la alzada contra una desestimación presunta de materia ordinaria sí se estima.",
+   "rec": "Doble silencio <mark>sí</mark>… salvo en las materias de silencio <mark>negativo</mark>.",
+   "f": "Ley 39/2015, art. 24",
+   "tq": "¿Doble silencio en materia de dominio público?",
+   "ta": "No: la alzada se entiende desestimada.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     10
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1504,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "Según el art. 24.2 de la Ley 39/2015, ¿qué efectos tiene la desestimación por silencio administrativo?",
+   "o": [
+    "Es un acto administrativo que pone fin al procedimiento.",
+    "Solo permite al interesado interponer el recurso que proceda.",
+    "Equivale a una resolución expresa denegatoria a todos los efectos."
+   ],
+   "c": 1,
+   "o4": "Se tiene por notificada cuando se expide el certificado.",
+   "que": "La desestimación por silencio tiene <mark>los solos efectos de permitir</mark> al interesado interponer el recurso administrativo o contencioso que proceda.",
+   "porque": "No es un acto real, sino una ficción para que el ciudadano no quede atrapado esperando una respuesta que no llega: le abre la puerta del recurso.",
+   "ojo": "La que es un acto administrativo que pone fin al procedimiento es la <mark>estimación</mark> por silencio; la desestimación no.",
+   "rec": "Silencio positivo = <mark>acto</mark> · silencio negativo = <mark>llave del recurso</mark>.",
+   "f": "Ley 39/2015, art. 24",
+   "tq": "Efectos de la desestimación por silencio",
+   "ta": "Solo permite recurrir.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     10
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1505,
+   "t": "Procedimiento administrativo",
+   "d": "difícil",
+   "q": "Una solicitud se ha entendido estimada por silencio. Semanas después, el órgano revisa el expediente y concluye que debió denegarse. ¿Qué puede hacer mediante una resolución expresa tardía?",
+   "o": [
+    "Denegarla, porque la resolución expresa prevalece sobre el silencio.",
+    "Solo dictarla si confirma la estimación producida por silencio.",
+    "Denegarla, si lo notifica antes de expedir el certificado de silencio."
+   ],
+   "c": 1,
+   "o4": "Denegarla, si da antes audiencia al interesado.",
+   "que": "En la estimación por silencio, la resolución expresa posterior <mark>solo puede dictarse si es confirmatoria</mark> del acto ya producido.",
+   "porque": "La estimación por silencio es un acto administrativo con todos sus efectos desde que vence el plazo: el interesado ya tiene su derecho, y una resolución tardía no puede quitárselo.",
+   "ojo": "Al revés que en la desestimación por silencio, donde la resolución tardía se dicta sin vinculación al sentido del silencio. El certificado solo acredita el silencio: no hace falta para que exista.",
+   "rec": "Silencio <mark>positivo</mark>: lo tardío solo <mark>confirma</mark> · silencio negativo: lo tardío <mark>decide libre</mark>.",
+   "f": "Ley 39/2015, art. 24",
+   "tq": "Resolución tardía tras estimación por silencio",
+   "ta": "Solo puede ser confirmatoria.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     10
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1506,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "Según el art. 53 de la Ley 39/2015, si excepcionalmente la norma exige al interesado presentar un documento original, ¿qué derecho tiene?",
+   "o": [
+    "A que se le devuelva una vez digitalizado.",
+    "A obtener una copia autenticada de ese original.",
+    "A presentar una copia autenticada en su lugar."
+   ],
+   "c": 1,
+   "o4": "A que lo custodie la oficina de asistencia en registros.",
+   "que": "La regla es no presentar originales; si de manera excepcional hay que presentarlo, el interesado tiene derecho a una <mark>copia autenticada</mark>.",
+   "porque": "Así el interesado conserva una prueba con el mismo valor mientras el original queda en poder de la Administración.",
+   "ojo": "No confundir con el art. 16.5: los documentos presentados en papel se digitalizan y se devuelven; aquí la norma exige que la Administración se quede el original.",
+   "rec": "Original exigido → <mark>copia autenticada</mark> para ti.",
+   "f": "Ley 39/2015, art. 53",
+   "tq": "Si hay que presentar un original, ¿qué derecho hay?",
+   "ta": "Obtener una copia autenticada.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     11
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1507,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "Según el art. 53, ¿hasta qué momento puede el interesado formular alegaciones y aportar documentos?",
+   "o": [
+    "Hasta que se dicte la resolución que pone fin al procedimiento.",
+    "En cualquier fase anterior al trámite de audiencia.",
+    "Durante el período de prueba que acuerde el instructor."
+   ],
+   "c": 1,
+   "o4": "Dentro de los diez días siguientes al acuerdo de iniciación.",
+   "que": "Puede hacerlo <mark>en cualquier fase anterior al trámite de audiencia</mark>, y el órgano debe tenerlas en cuenta al redactar la propuesta de resolución.",
+   "porque": "El límite tiene sentido: en la audiencia se le enseña al interesado todo el expediente para que alegue; lo aportado antes ya forma parte de lo que se le muestra.",
+   "ojo": "El trámite de audiencia es, a su vez, otra ocasión para alegar (entre 10 y 15 días), pero el derecho del art. 53 llega hasta antes de ese trámite.",
+   "rec": "Alegar: <mark>hasta la audiencia</mark>.",
+   "f": "Ley 39/2015, art. 53",
+   "tq": "Hasta cuándo se puede alegar (art. 53)",
+   "ta": "Cualquier fase anterior a la audiencia.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     11,
+     12
+    ]
+   }
+  },
+  {
+   "id": 1508,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "En un procedimiento, el Ayuntamiento pide al interesado un certificado que había expedido el propio Ayuntamiento. Según el art. 53, ¿tiene que aportarlo?",
+   "o": [
+    "No, porque lo ha elaborado la propia Administración.",
+    "Sí, si se lo requieren con diez días para aportarlo.",
+    "Sí, aunque basta una copia simple en lugar del original."
+   ],
+   "c": 0,
+   "o4": "Sí, salvo que lo pida por medios electrónicos.",
+   "que": "El interesado tiene derecho a <mark>no presentar documentos</mark> que ya estén en poder de las Administraciones o que hayan sido <mark>elaborados por ellas</mark>.",
+   "porque": "La Administración ya tiene ese dato: hacer que el ciudadano vaya a buscarlo para devolvérselo es una carga inútil.",
+   "ojo": "El mismo derecho cubre los datos y documentos que no exijan las normas del procedimiento.",
+   "rec": "Lo que hizo la Administración, <mark>que lo busque ella</mark>.",
+   "f": "Ley 39/2015, art. 53",
+   "tq": "¿Hay que aportar un documento hecho por la Administración?",
+   "ta": "No.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     11
+    ]
+   }
+  },
+  {
+   "id": 1509,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "En un procedimiento sancionador, ¿cuál de estos NO figura entre los derechos del presunto responsable del art. 53.2?",
+   "o": [
+    "Ser notificado de la identidad del instructor.",
+    "Ser notificado de la identidad del denunciante.",
+    "Presunción de no existencia de responsabilidad."
+   ],
+   "c": 1,
+   "o4": "Ser notificado de la norma que atribuye la competencia.",
+   "que": "Debe notificársele: hechos, infracciones, posibles sanciones, <mark>identidad del instructor</mark>, autoridad competente para sancionar y norma que le da la competencia. Y tiene la <mark>presunción de no existencia de responsabilidad</mark>.",
+   "porque": "Son las garantías mínimas para defenderse: saber de qué se le acusa, quién instruye (para poder recusarlo) y quién decide.",
+   "ojo": "La identidad del denunciante aparece en otro sitio: la denuncia debe expresarla (art. 62.2), pero no figura entre los derechos del presunto responsable.",
+   "rec": "Sancionador: <mark>qué, quién instruye, quién sanciona y con qué norma</mark>.",
+   "f": "Ley 39/2015, art. 53",
+   "tq": "¿Es derecho del sancionado conocer al denunciante (art. 53.2)?",
+   "ta": "No; sí al instructor.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     12
+    ]
+   }
+  },
+  {
+   "id": 1510,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "Según el art. 56.3 de la Ley 39/2015, ¿cuál de estas NO es una de las medidas provisionales previstas?",
+   "o": [
+    "Prestación de fianzas.",
+    "Multa coercitiva.",
+    "Suspensión temporal de actividades."
+   ],
+   "c": 1,
+   "o4": "Embargo preventivo de bienes.",
+   "que": "Medidas provisionales: <mark>suspensión temporal de actividades</mark>, <mark>fianzas</mark>, retirada de bienes o cierre temporal, <mark>embargo preventivo</mark>, depósito de cosa mueble, intervención de ingresos ilícitos, consignación de cantidades, retención de ingresos y otras previstas en las leyes.",
+   "porque": "Las medidas provisionales aseguran que la resolución futura se pueda cumplir. La multa coercitiva es otra cosa: un medio de ejecución forzosa para obligar a cumplir un acto ya dictado.",
+   "ojo": "La multa coercitiva es independiente de las sanciones y compatible con ellas; tampoco es una medida provisional.",
+   "rec": "Provisional = <mark>asegurar</mark> la resolución · coercitiva = <mark>obligar</mark> a cumplirla.",
+   "f": "Ley 39/2015, art. 56",
+   "tq": "¿La multa coercitiva es medida provisional?",
+   "ta": "No: es ejecución forzosa.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     13
+    ]
+   }
+  },
+  {
+   "id": 1511,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "¿Qué medidas provisionales prohíbe adoptar el art. 56.4 de la Ley 39/2015?",
+   "o": [
+    "Las que puedan causar perjuicio de difícil o imposible reparación.",
+    "Las que se acuerden antes de iniciar el procedimiento.",
+    "Las que no figuren en la lista del art. 56.3."
+   ],
+   "c": 0,
+   "o4": "Las que se adopten antes del acuerdo de iniciación.",
+   "que": "No se pueden adoptar medidas que causen <mark>perjuicio de difícil o imposible reparación</mark> o que violen derechos amparados por las leyes.",
+   "porque": "Son provisionales: si al final el interesado tiene razón, el daño de la medida tiene que poder deshacerse.",
+   "ojo": "Las medidas se pueden adoptar de oficio e incluso antes de iniciar el procedimiento, en casos de urgencia inaplazable; y la lista del art. 56.3 no es cerrada: admite otras que prevean las leyes o que sean necesarias para asegurar la resolución.",
+   "rec": "Provisional = <mark>reversible</mark>.",
+   "f": "Ley 39/2015, art. 56",
+   "tq": "Medidas provisionales prohibidas",
+   "ta": "Perjuicio de difícil o imposible reparación.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     13
+    ]
+   }
+  },
+  {
+   "id": 1512,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "Se adoptaron medidas provisionales antes de iniciar un procedimiento. El acuerdo de iniciación se dicta en plazo, pero no dice nada de ellas. ¿Qué pasa con las medidas?",
+   "o": [
+    "Se mantienen hasta la resolución que ponga fin al procedimiento.",
+    "Quedan sin efecto, al no haber pronunciamiento expreso.",
+    "Se entienden confirmadas al no haberse levantado."
+   ],
+   "c": 1,
+   "o4": "Se mantienen quince días más para que el órgano decida.",
+   "que": "Las medidas previas quedan sin efecto si no se inicia el procedimiento en plazo <mark>o si el acuerdo de iniciación no contiene un pronunciamiento expreso</mark> sobre ellas.",
+   "porque": "Se adoptaron por urgencia, sin procedimiento; el acuerdo de iniciación es el control: el órgano tiene que decir expresamente si las confirma, modifica o levanta.",
+   "ojo": "Dictar el acuerdo en plazo no basta; tiene que hablar de las medidas. No hay «confirmación tácita».",
+   "rec": "Medidas previas: o se <mark>nombran</mark> en el acuerdo, o <mark>caen</mark>.",
+   "f": "Ley 39/2015, art. 56",
+   "tq": "Acuerdo de iniciación que no menciona las medidas previas",
+   "ta": "Quedan sin efecto.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     12,
+     13
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1513,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "Según el art. 57 de la Ley 39/2015, contra el acuerdo de acumulación de procedimientos:",
+   "o": [
+    "Cabe recurso de alzada.",
+    "No procede recurso alguno.",
+    "Cabe recurso potestativo de reposición."
+   ],
+   "c": 1,
+   "o4": "Cabe recurso solo si lo acordó de oficio.",
+   "que": "Contra el acuerdo de acumulación <mark>no procede recurso alguno</mark>. Se puede acumular a otros procedimientos con identidad sustancial o íntima conexión, siempre que el <mark>mismo órgano</mark> deba tramitarlos y resolverlos.",
+   "porque": "Es un acto de trámite que solo ordena el trabajo: no decide el fondo ni causa indefensión, y el interesado podrá recurrir la resolución final.",
+   "ojo": "La acumulación se puede acordar de oficio o a instancia de parte y cualquiera que haya sido la forma de iniciación.",
+   "rec": "Acumular: <mark>mismo órgano</mark> y <mark>sin recurso</mark>.",
+   "f": "Ley 39/2015, art. 57",
+   "tq": "Recurso contra el acuerdo de acumulación",
+   "ta": "Ninguno.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     13
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1514,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "En la iniciación de oficio, ¿qué es una «petición razonada»?",
+   "o": [
+    "La propuesta de iniciación de un órgano que no es competente para iniciar.",
+    "La orden de un órgano superior jerárquico del competente.",
+    "La propuesta que el instructor eleva al órgano que resuelve."
+   ],
+   "c": 0,
+   "o4": "El escrito de un particular que informa de unos hechos.",
+   "que": "Es la <mark>propuesta de iniciación</mark> de un órgano administrativo <mark>sin competencia para iniciar</mark>, que conoce los hechos de forma ocasional o por sus funciones de inspección o investigación.",
+   "porque": "Permite que lo que descubre un órgano (por ejemplo, una inspección) llegue al que puede actuar.",
+   "ojo": "La orden de un superior jerárquico es la «orden superior»; el escrito de un particular es la «denuncia». Las cuatro vías de oficio: propia iniciativa, orden superior, petición razonada y denuncia.",
+   "rec": "Petición razonada = <mark>órgano sin competencia</mark> que propone.",
+   "f": "Ley 39/2015, art. 61",
+   "tq": "Petición razonada",
+   "ta": "Propuesta de un órgano sin competencia para iniciar.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     14
+    ]
+   }
+  },
+  {
+   "id": 1515,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "Un órgano formula una petición razonada para iniciar un procedimiento y el órgano competente decide no iniciarlo. ¿Qué debe hacer?",
+   "o": [
+    "Elevarla al superior jerárquico común para que decida.",
+    "Notificar los motivos a la persona afectada por los hechos.",
+    "Comunicar los motivos al órgano que formuló la petición."
+   ],
+   "c": 2,
+   "o4": "Iniciarlo igualmente y archivarlo después.",
+   "que": "La petición <mark>no vincula</mark> al órgano competente, pero debe <mark>comunicar al órgano que la formuló</mark> los motivos por los que no procede iniciar.",
+   "porque": "Se respeta la competencia del órgano que decide, y a la vez el órgano que detectó los hechos sabe por qué no se actúa.",
+   "ojo": "Notificar la no iniciación a quien la promovió es la regla de la denuncia cuando invoca un perjuicio al patrimonio público (a los denunciantes), no de la petición razonada.",
+   "rec": "Petición razonada: <mark>no obliga</mark>, pero hay que <mark>explicar el no</mark>.",
+   "f": "Ley 39/2015, art. 61",
+   "tq": "¿Vincula la petición razonada?",
+   "ta": "No, pero hay que comunicar los motivos.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     14
+    ]
+   }
+  },
+  {
+   "id": 1516,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "Una persona presenta una denuncia que da lugar a un procedimiento sancionador. ¿Es interesada en ese procedimiento?",
+   "o": [
+    "Sí, desde que su denuncia se registra.",
+    "No, la sola denuncia no le da esa condición.",
+    "Sí, si la denuncia está firmada y no es anónima."
+   ],
+   "c": 1,
+   "o4": "Sí, si el procedimiento se inicia por su denuncia.",
+   "que": "La presentación de una denuncia <mark>no confiere, por sí sola</mark>, la condición de interesado.",
+   "porque": "Denunciar es poner unos hechos en conocimiento de la Administración; ser interesado exige tener derechos o intereses legítimos afectados.",
+   "ojo": "La denuncia debe expresar la identidad de quien la presenta, pero identificarse no lo convierte en interesado.",
+   "rec": "Denunciar ≠ ser <mark>interesado</mark>.",
+   "f": "Ley 39/2015, art. 62",
+   "tq": "¿La denuncia hace interesado al denunciante?",
+   "ta": "No, por sí sola no.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     14
+    ]
+   }
+  },
+  {
+   "id": 1517,
+   "t": "Procedimiento administrativo",
+   "d": "difícil",
+   "q": "Una empresa que participó con otras en una infracción contra el patrimonio público la denuncia, deja de participar, repara el perjuicio y aporta pruebas con un valor añadido significativo; pero la Administración ya tenía elementos suficientes para iniciar el procedimiento. ¿Qué debe hacer el órgano?",
+   "o": [
+    "Eximirla del pago de la multa, porque ha reparado el perjuicio.",
+    "Reducirle el importe de la multa que le correspondería.",
+    "No reducirle nada, porque la Administración ya tenía pruebas."
+   ],
+   "c": 1,
+   "o4": "Eximirla de la multa, pero no de las sanciones no pecuniarias.",
+   "que": "La <mark>exención</mark> exige ser el primero en aportar pruebas cuando la Administración <mark>no tenía elementos suficientes</mark>, y reparar el perjuicio. Si falta alguna condición pero las pruebas aportan un <mark>valor añadido significativo</mark>, el órgano debe <mark>reducir</mark> la multa o sanción.",
+   "porque": "Se premia la colaboración en función de lo que aporta: quien destapa la infracción se libra; quien solo ayuda a probarla mejor obtiene una rebaja.",
+   "ojo": "La trampa es la reparación del perjuicio: es una de las condiciones de la exención, pero no basta si la Administración ya podía iniciar el procedimiento. En ambos casos el denunciante debe cesar en la infracción y no destruir pruebas.",
+   "rec": "Primero y sin pruebas previas = <mark>exención</mark> · solo valor añadido = <mark>reducción</mark>.",
+   "f": "Ley 39/2015, art. 62",
+   "tq": "Denunciante coinfractor que aporta valor añadido (ya había pruebas)",
+   "ta": "Reducción de la multa.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     14
+    ]
+   },
+   "apl": 1
+  },
+  {
+   "id": 1518,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "Según el art. 66 de la Ley 39/2015, ¿cuándo es obligatorio para el interesado usar un modelo de solicitud?",
+   "o": [
+    "Cuando se establezca expresamente para ese procedimiento.",
+    "Cuando exista un modelo de presentación masiva.",
+    "Cuando el solicitante sea una persona jurídica."
+   ],
+   "c": 0,
+   "o4": "Cuando la solicitud la formulen varias personas a la vez.",
+   "que": "Los modelos <mark>específicos</mark> que la Administración establezca <mark>expresamente</mark> en un procedimiento concreto son de <mark>uso obligatorio</mark>.",
+   "porque": "El modelo específico recoge justo los datos que ese procedimiento necesita: obligarlo evita solicitudes incompletas y requerimientos de subsanación.",
+   "ojo": "Los modelos de <mark>presentación masiva</mark> (para presentar varias solicitudes a la vez) son de <mark>uso voluntario</mark>, y el solicitante puede añadir los elementos que crea convenientes.",
+   "rec": "Específico = <mark>obligatorio</mark> · masivo = <mark>voluntario</mark>.",
+   "f": "Ley 39/2015, art. 66",
+   "tq": "¿Qué modelos de solicitud son obligatorios?",
+   "ta": "Los específicos establecidos expresamente.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     16
+    ]
+   }
+  },
+  {
+   "id": 1519,
+   "t": "Procedimiento administrativo",
+   "d": "normal",
+   "q": "¿Cuál de estos datos NO exige el art. 66.1 de la Ley 39/2015 en toda solicitud de iniciación?",
+   "o": [
+    "Órgano al que se dirige y su código de identificación.",
+    "Medio electrónico o lugar en que desea ser notificado.",
+    "Norma jurídica en la que se apoya la petición."
+   ],
+   "c": 2,
+   "o4": "Lugar y fecha.",
+   "que": "La solicitud contiene: nombre y apellidos (y del representante), <mark>medio o lugar de notificación</mark>, hechos, razones y petición, lugar y fecha, firma y <mark>órgano al que se dirige con su código</mark>. Citar la norma no se exige.",
+   "porque": "Se pide lo necesario para saber quién pide, qué pide, a quién y dónde avisarle; el derecho aplicable lo pone la Administración.",
+   "ojo": "Si el interesado no conoce el código de identificación del órgano, las oficinas de asistencia en materia de registros están obligadas a facilitárselo.",
+   "rec": "Solicitud: <mark>quién, dónde notificar, qué y por qué, cuándo, firma y a quién</mark>.",
+   "f": "Ley 39/2015, art. 66",
+   "tq": "¿Exige el art. 66 citar la norma en la solicitud?",
+   "ta": "No.",
+   "src": {
+    "m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "p": [
+     15,
+     16
+    ]
+   }
   }
  ],
  "glosario": [
@@ -2141,6 +3044,70 @@
    "d": "Corriente máxima que aún permite soltar lo que se tiene agarrado: 10 mA en alterna.",
    "tema": "Electricidad",
    "f": "Conceptos básicos de electricidad (Tema 18), pág. 17",
+   "solo": 1
+  },
+  {
+   "t": "Registro Electrónico General",
+   "a": [
+    "registro electrónico general",
+    "registro electrónico"
+   ],
+   "d": "Registro de cada Administración donde se asientan los documentos que se presentan o reciben; funciona como portal hacia los registros de sus organismos.",
+   "tema": "Procedimiento administrativo",
+   "f": "Ley 39/2015, pág. 6, 7",
+   "solo": 1
+  },
+  {
+   "t": "Oficina de asistencia en materia de registros",
+   "a": [
+    "oficina de asistencia",
+    "oficinas de asistencia"
+   ],
+   "d": "Oficina presencial donde se presentan documentos, se digitalizan los que llegan en papel y se ayuda al ciudadano con los medios electrónicos.",
+   "tema": "Procedimiento administrativo",
+   "f": "Ley 39/2015, pág. 7",
+   "solo": 1
+  },
+  {
+   "t": "Petición razonada",
+   "a": [
+    "petición razonada"
+   ],
+   "d": "Propuesta de iniciar un procedimiento formulada por un órgano que no es competente para iniciarlo; no vincula, pero si no se inicia hay que comunicarle los motivos.",
+   "tema": "Procedimiento administrativo",
+   "f": "Ley 39/2015, pág. 14",
+   "solo": 1
+  },
+  {
+   "t": "Denuncia",
+   "a": [
+    "denuncia",
+    "denunciante"
+   ],
+   "d": "Acto por el que cualquier persona pone en conocimiento de un órgano un hecho que podría justificar iniciar de oficio un procedimiento; por sí sola no da la condición de interesado.",
+   "tema": "Procedimiento administrativo",
+   "f": "Ley 39/2015, pág. 14",
+   "solo": 1
+  },
+  {
+   "t": "Acumulación",
+   "a": [
+    "acumulación",
+    "acumular"
+   ],
+   "d": "Unir procedimientos con identidad sustancial o íntima conexión que tramita y resuelve el mismo órgano; contra el acuerdo no cabe recurso.",
+   "tema": "Procedimiento administrativo",
+   "f": "Ley 39/2015, pág. 13",
+   "solo": 1
+  },
+  {
+   "t": "Doble silencio",
+   "a": [
+    "doble silencio"
+   ],
+   "d": "Si se recurre en alzada una desestimación por silencio y el recurso tampoco se resuelve en plazo, se entiende estimado (salvo en las materias de silencio negativo).",
+   "tema": "Procedimiento administrativo",
+   "f": "Ley 39/2015, pág. 10",
    "solo": 1
   }
  ]

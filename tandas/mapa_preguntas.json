@@ -1122,7 +1122,7 @@
 "161": {
 "m": "Bloque I - Tema 02 - Ley 7-1985 Reguladora de las Bases de Régimen Local",
 "p": [
-6
+7
 ],
 "conf": "media"
 },
@@ -8671,368 +8671,308 @@
 "p": [
 1
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1249": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 1
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1250": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 2
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1251": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 2
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1252": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1253": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1254": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1255": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1256": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1257": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1258": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1259": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1260": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1261": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1262": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1263": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1264": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1265": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1266": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1267": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1268": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1269": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1270": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1271": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1272": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1273": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1274": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1275": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1276": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1277": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1278": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1279": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1280": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 10
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1281": {
 "m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
 10
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1282": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1283": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1284": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
-},
-"1285": {
-"m": "Bloque II - Tema 17 - Riesgo NRBQ",
-"p": [
-4
-],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1286": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1287": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1288": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1289": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1290": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
-},
-"1291": {
-"m": "Bloque II - Tema 17 - Riesgo NRBQ",
-"p": [
-6
-],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1292": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1293": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1294": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
@@ -9040,657 +8980,518 @@
 6,
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1295": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1296": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1297": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1298": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1299": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1300": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1301": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1302": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1303": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1304": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1305": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1306": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1307": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
-},
-"1308": {
-"m": "Bloque II - Tema 17 - Riesgo NRBQ",
-"p": [
-9
-],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1309": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1310": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1311": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 10
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1312": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 10
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1313": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 10
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1314": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 10
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1315": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 10
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1316": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 10
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1317": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 11
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1318": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 11
 ],
-"conf": "src",
-"pendiente": 1
-},
-"1319": {
-"m": "Bloque II - Tema 17 - Riesgo NRBQ",
-"p": [
-11
-],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1320": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 11
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1321": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 11
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1322": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 11
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1323": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 12
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1324": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 12
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1325": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 12
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1326": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 12
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1327": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 12
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1328": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1329": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1330": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1331": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1332": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1333": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1334": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1335": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1336": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1337": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1338": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1339": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1340": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1341": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1342": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1343": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1344": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1345": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1346": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 10
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1347": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 10
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1348": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 11
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1349": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 11
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1350": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 11
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1351": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 11
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1352": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 11
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1353": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 12
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1354": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 15
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1355": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 15
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1356": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 15
 ],
-"conf": "src",
-"pendiente": 1
-},
-"1357": {
-"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
-"p": [
-48
-],
-"conf": "src",
-"pendiente": 1
-},
-"1358": {
-"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
-"p": [
-15
-],
-"conf": "src",
-"pendiente": 1
-},
-"1359": {
-"m": "Bloque II - Tema 17 - Riesgo NRBQ",
-"p": [
-10
-],
-"conf": "src",
-"pendiente": 1
-},
-"1360": {
-"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
-"p": [
-7,
-14
-],
-"conf": "src",
-"pendiente": 1
-},
-"1361": {
-"m": "Bloque II - Tema 24 - Equipos de protección individual de las vías respiratorias",
-"p": [
-5
-],
-"conf": "src",
-"pendiente": 1
-},
-"1362": {
-"m": "Bloque II - Tema 22 - Instalaciones de la edificación. Agua fría consumo humano (AFCH)",
-"p": [
-4
-],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1363": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1364": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1365": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 11
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1366": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1367": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1368": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1369": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1370": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 10
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1371": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 12
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1372": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 10
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1373": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
 11
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1374": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 2
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1375": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 2
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1376": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
@@ -9698,56 +9499,49 @@
 2,
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1377": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 2
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1378": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 2
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1379": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1380": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 2
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1381": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1382": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 3
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1383": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
@@ -9755,64 +9549,56 @@
 3,
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1384": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1385": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1386": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1387": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1388": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1389": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1390": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 4
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1391": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
@@ -9820,64 +9606,56 @@
 4,
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1392": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1393": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1394": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1395": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1396": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1397": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1398": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 5
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1399": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
@@ -9885,24 +9663,21 @@
 5,
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1400": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1401": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 6
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1402": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
@@ -9910,125 +9685,947 @@
 6,
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1403": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1404": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1405": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 7
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1406": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1407": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1408": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 8
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1409": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1410": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1411": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1412": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1413": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1414": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 9
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1415": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 10
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1416": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 10
 ],
-"conf": "src",
-"pendiente": 1
+"conf": "src"
 },
 "1417": {
 "m": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
 "p": [
 10
+],
+"conf": "src"
+},
+"1357": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+48
+],
+"conf": "src"
+},
+"1358": {
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+"p": [
+15
+],
+"conf": "src"
+},
+"1359": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+10
+],
+"conf": "src"
+},
+"1361": {
+"m": "Bloque II - Tema 24 - Equipos de protección individual de las vías respiratorias",
+"p": [
+5
+],
+"conf": "src"
+},
+"1362": {
+"m": "Bloque II - Tema 22 - Instalaciones de la edificación. Agua fría consumo humano (AFCH)",
+"p": [
+4
+],
+"conf": "src"
+},
+"1418": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+10,
+12
+],
+"conf": "src",
+"pendiente": 1
+},
+"1420": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1421": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1422": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1423": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1424": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1425": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1426": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1427": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+11,
+12
+],
+"conf": "src",
+"pendiente": 1
+},
+"1428": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+12
+],
+"conf": "src",
+"pendiente": 1
+},
+"1429": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1430": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"1431": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"1432": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"1433": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"1434": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"1436": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"1437": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"1438": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"1440": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"1441": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"1442": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"1443": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+14,
+15
+],
+"conf": "src",
+"pendiente": 1
+},
+"1444": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+15
+],
+"conf": "src",
+"pendiente": 1
+},
+"1445": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+15
+],
+"conf": "src",
+"pendiente": 1
+},
+"1446": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+15,
+16
+],
+"conf": "src",
+"pendiente": 1
+},
+"1447": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+15,
+16
+],
+"conf": "src",
+"pendiente": 1
+},
+"1448": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+16
+],
+"conf": "src",
+"pendiente": 1
+},
+"1449": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+16
+],
+"conf": "src",
+"pendiente": 1
+},
+"1450": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+16
+],
+"conf": "src",
+"pendiente": 1
+},
+"1451": {
+"m": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+"p": [
+15,
+16
+],
+"conf": "src",
+"pendiente": 1
+},
+"1452": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+8
+],
+"conf": "src",
+"pendiente": 1
+},
+"1453": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+8
+],
+"conf": "src",
+"pendiente": 1
+},
+"1454": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+8
+],
+"conf": "src",
+"pendiente": 1
+},
+"1455": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1456": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1457": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1458": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1459": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1460": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1461": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+11,
+12
+],
+"conf": "src",
+"pendiente": 1
+},
+"1462": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1463": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"1464": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"1465": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"1466": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"1467": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"1468": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"1469": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"1470": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"1471": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+15
+],
+"conf": "src",
+"pendiente": 1
+},
+"1472": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+16
+],
+"conf": "src",
+"pendiente": 1
+},
+"1473": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+16
+],
+"conf": "src",
+"pendiente": 1
+},
+"1474": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+17
+],
+"conf": "src",
+"pendiente": 1
+},
+"1475": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+17
+],
+"conf": "src",
+"pendiente": 1
+},
+"1476": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+18
+],
+"conf": "src",
+"pendiente": 1
+},
+"1477": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+18
+],
+"conf": "src",
+"pendiente": 1
+},
+"1478": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+18
+],
+"conf": "src",
+"pendiente": 1
+},
+"1479": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+18
+],
+"conf": "src",
+"pendiente": 1
+},
+"1480": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+18
+],
+"conf": "src",
+"pendiente": 1
+},
+"1481": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+19
+],
+"conf": "src",
+"pendiente": 1
+},
+"1482": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+19
+],
+"conf": "src",
+"pendiente": 1
+},
+"1483": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+19,
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"1484": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+20
+],
+"conf": "src",
+"pendiente": 1
+},
+"1485": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+20
+],
+"conf": "src",
+"pendiente": 1
+},
+"1486": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+5
+],
+"conf": "src",
+"pendiente": 1
+},
+"1487": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+6
+],
+"conf": "src",
+"pendiente": 1
+},
+"1488": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+6
+],
+"conf": "src",
+"pendiente": 1
+},
+"1489": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+6
+],
+"conf": "src",
+"pendiente": 1
+},
+"1490": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+6
+],
+"conf": "src",
+"pendiente": 1
+},
+"1491": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+7
+],
+"conf": "src",
+"pendiente": 1
+},
+"1492": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+7
+],
+"conf": "src",
+"pendiente": 1
+},
+"1493": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+7
+],
+"conf": "src",
+"pendiente": 1
+},
+"1494": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"1495": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"1496": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"1497": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"1498": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"1499": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1500": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1501": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1502": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1503": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1504": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1505": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1506": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1507": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+11,
+12
+],
+"conf": "src",
+"pendiente": 1
+},
+"1508": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1509": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+12
+],
+"conf": "src",
+"pendiente": 1
+},
+"1510": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"1511": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"1512": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+12,
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"1513": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"1514": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"1515": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"1516": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"1517": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"1518": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+16
+],
+"conf": "src",
+"pendiente": 1
+},
+"1519": {
+"m": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+"p": [
+15,
+16
 ],
 "conf": "src",
 "pendiente": 1
