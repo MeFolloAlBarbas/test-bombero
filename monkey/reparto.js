@@ -1,0 +1,112 @@
+// Repartir la carga (3/12).
+// Dadas las tarjetas sin empezar (y las atrasadas) y un número de días, decide cuántas nuevas meter cada día (y qué día
+// repasar cada atrasada) para que la carga diaria —nuevas + repasos, ponderada por lo que cuesta cada tipo— quede lo más
+// igualada posible, respetando el calendario (descansos, media jornada, días sueltos) y con todas en circulación al acabar.
+//
+// Cómo estima los repasos futuros: pregunta al algoritmo real (answerCard) qué pasa con cada «estado» de tarjeta al
+// acertarla o fallarla (qué intervalo le da y a qué estado pasa), y con eso propaga el número ESPERADO de repasos día a día
+// (aciertos y fallos con su probabilidad), repartiéndolos en la ventana de equilibrado del propio Monkey. Es rápido
+// (no simula tarjeta a tarjeta) y da el mismo resultado para los mismos datos.
+import {answerCard,classifyCard,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,instantForDayStart,balanceWindow,DEFAULT_CONFIG,DAY_MS} from './core.js?v=1796296299';
+
+const ALL_DAYS={0:1,1:1,2:1,3:1,4:1,5:1,6:1};
+const stateKey=c=>c.phase==='new'?'new':`${c.phase}|${c.phase==='review'?'':(c.stepIndex??0)}|${Math.round(Number(c.nominalInterval)||0)}`;
+
+function makeModel(cfg,fail){
+  const pcfg={...cfg,week:ALL_DAYS,dueLoad:undefined},refDay='2027-01-06',T=instantForDayStart(refDay,cfg.timezone)+10*3600e3,ref0=dayNumber(refDay);
+  const reps=new Map(),trans=new Map();
+  // Lleva la tarjeta hasta su próximo vencimiento «de calendario» (los pasos del mismo día se dan por acertados).
+  const toCalendar=(c,t)=>{for(let i=0;i<20&&c.dueKind!=='calendar';i++){t=Math.max(t+60_000,c.dueAt||t);c=answerCard(c,'good',t,pcfg).card;}return c;};
+  const rebase=(c,gap)=>({...c,id:'model',lastAnsweredAt:T-Math.max(1,gap)*DAY_MS,dueDay:keyFromDayNumber(ref0),dueAt:T,dueKind:'calendar'});
+  const remember=(c,gap)=>{const k=stateKey(c);if(!reps.has(k))reps.set(k,rebase(c,gap));return k;};
+  const edge=(card,grade)=>{const c=toCalendar(answerCard(card,grade,T,pcfg).card,T);const gap=Math.max(1,dayNumber(c.dueDay)-ref0);return {gap,next:remember(c,gap)};};
+  // Transiciones de un estado: [[probabilidad, hueco en días, estado siguiente], …]
+  const transitions=k=>{if(trans.has(k))return trans.get(k);let out;
+    if(k==='new'){const a=edge({id:'model',phase:'new'},'again'),g=edge({id:'model',phase:'new'},'good');out=[[fail.new,a.gap,a.next],[1-fail.new,g.gap,g.next]];}
+    else{const c=reps.get(k),p=c.phase==='review'?fail.review:fail.learning,a=edge(c,'again'),g=edge(c,'good');out=[[p,a.gap,a.next],[1-p,g.gap,g.next]];}
+    trans.set(k,out);return out;};
+  return {transitions,remember,stateKey};
+}
+
+/**
+ * @param {object} o
+ * @param {object[]} o.cards  todas las tarjetas (se ignoran borradas, suspendidas…)
+ * @param {string} o.today    hoy (YYYY-MM-DD)
+ * @param {number} o.days     en cuántos días (contando hoy) deben quedar todas en circulación
+ * @param {object} o.config   ajustes de Monkey (week con dates, timezone, scheduler…)
+ * @param {object} [o.costs]  {reviewPerCard,newPerNewCard}: respuestas que cuesta cada tipo de tarjeta
+ * @param {object} [o.fail]   probabilidad de fallo {new,learning,review}
+ * @param {boolean} [o.overdue=true] repartir también las atrasadas
+ * @param {number} [o.introducedToday=0] nuevas ya empezadas hoy (ya ocupan sitio hoy)
+ */
+export function planLoad({cards,today,days,config={},costs={},fail={},overdue=true,deckIds=null,introducedToday=0}){
+  const cfg={...DEFAULT_CONFIG,...config,week:{...DEFAULT_CONFIG.week,...(config.week||{})}};
+  const N=Math.max(1,Math.min(365,Math.round(Number(days))||1)),H=N+17,today0=dayNumber(today);
+  const F=[...Array(H)].map((_,d)=>effectiveFactor(keyFromDayNumber(today0+d),cfg.week));
+  const max=cfg.scheduler==='fsrs'?Math.max(2,Number(cfg.fsrsMaxInterval)||365):Math.max(2,Number(cfg.maxInterval)||16);
+  const pf={new:fail.new??.3,learning:fail.learning??.1,review:fail.review??.06};
+  const cNew=Math.max(1,Number(costs.newPerNewCard)||3),cRev=Math.max(1,Number(costs.reviewPerCard)||1.15);
+  const model=makeModel(cfg,pf);
+  const live=cards.filter(c=>(!deckIds||deckIds.has(c.deckId))&&classifyCard(c,today));
+  const fresh=live.filter(c=>c.phase==='new');
+  const late=overdue?live.filter(c=>c.phase!=='new'&&c.dueKind==='calendar'&&c.dueDay&&c.dueDay<today):[];
+  const lateIds=new Set(late.map(c=>c.id));
+  // Dónde cae de verdad un repaso que tocaría en d: nunca en descanso (se adelanta, como hace Monkey) y repartido en la
+  // ventana de equilibrado. Devuelve [[día, peso], …].
+  const spreadCache=new Map();
+  const landing=(from,gap)=>{const key=from*1000+gap;if(spreadCache.has(key))return spreadCache.get(key);
+    // Como hace Monkey al equilibrar: cada día de la ventana recibe según su tipo (la media jornada, la mitad), y lo que
+    // caería en descanso se reparte entre los días de estudio anteriores (nunca más tarde), igual que strictDay.
+    const w=balanceWindow(gap),out=new Map();let total=0;
+    const put=(d,v)=>{out.set(d,(out.get(d)||0)+v);total+=v;};
+    for(let g=Math.max(1,gap-w);g<=Math.min(max,gap+w);g++){const d=from+g;
+      if(d>=H){total+=1;continue;}
+      if(F[d]>0){put(d,F[d]);continue;}
+      const prev=[];for(let x=d-1;x>from&&x>=d-4;x--)if(F[x]>0)prev.push(x);
+      if(prev.length){const sum=prev.reduce((a,x)=>a+F[x],0);for(const x of prev)put(x,F[x]/sum);}
+      else{let x=d;while(x<H&&F[x]<=0)x++;if(x<H)put(x,1);else total+=1;}}
+    const res=total>0?[...out].map(([d,v])=>[d,v/total]):[];spreadCache.set(key,res);return res;};
+  // Propaga una masa de tarjetas: mass[d] = Map(estado → cuántas se repasan el día d). Devuelve repasos esperados por día.
+  const propagate=(mass,start)=>{const out=new Array(H).fill(0);
+    for(let d=start;d<H;d++){const m=mass[d];if(!m)continue;
+      for(const [k,v] of m){if(v<1e-6)continue;out[d]+=v;
+        for(const [p,gap,next] of model.transitions(k))for(const [dd,w] of landing(d,gap)){(mass[dd]||(mass[dd]=new Map())).set(next,((mass[dd].get(next))||0)+v*p*w);}}
+      mass[d]=null;}
+    return out;};
+  const addMass=(mass,d,k,v)=>{(mass[d]||(mass[d]=new Map())).set(k,((mass[d].get(k))||0)+v);};
+  // 1) Repasos de lo que ya está en circulación, y los que irán generando dentro del horizonte.
+  const baseMass=[];
+  for(const c of live){if(c.phase==='new'||lateIds.has(c.id))continue;
+    let d=c.dueKind==='calendar'&&c.dueDay?dayNumber(c.dueDay)-today0:0;if(d>=H)continue;d=Math.max(0,d);
+    const gap=c.lastAnsweredAt?Math.max(1,dayNumber(c.dueDay||today)-dayNumber(localDayKey(c.lastAnsweredAt,cfg.timezone))):1;
+    addMass(baseMass,d,model.remember(c,gap),1);}
+  const base=propagate(baseMass,0);
+  // 2) Perfil de una nueva empezada el día s, y de una atrasada (mezcla real de sus estados) repasada el día s.
+  const lateMix=new Map();for(const c of late){const k=model.remember(c,Math.max(1,Number(c.nominalInterval)||1));lateMix.set(k,(lateMix.get(k)||0)+1/late.length);}
+  const profile=(s,mix)=>{const mass=[];for(const [k,v] of mix)for(const [p,gap,next] of model.transitions(k))for(const [dd,w] of landing(s,gap))addMass(mass,dd,next,v*p*w);return propagate(mass,s+1);};
+  const prof=[],lprof=[];
+  for(let s=0;s<N;s++){if(F[s]<=0)continue;prof[s]=profile(s,new Map([['new',1]]));if(late.length)lprof[s]=profile(s,lateMix);}
+  // Atrasadas por urgencia: primero las que llevan más retraso en proporción a su intervalo.
+  const lateOrder=late.slice().sort((a,b)=>{const ra=(today0-dayNumber(a.dueDay))/Math.max(1,a.nominalInterval||1),rb=(today0-dayNumber(b.dueDay))/Math.max(1,b.nominalInterval||1);return rb-ra||String(a.id).localeCompare(String(b.id));});
+  const studyDays=[...Array(N).keys()].filter(d=>F[d]>0),lastStudy=studyDays.at(-1);
+  if(lastStudy==null)return {ok:false,reason:'no-study-days',days:N,fresh:fresh.length,late:late.length};
+  // 3) «Llenar hasta un nivel»: cada día de estudio se completa hasta el nivel L (por jornada entera; la media jornada,
+  //    la mitad) con atrasadas primero y luego nuevas, contando los repasos que ya tiene y los que generan las de días
+  //    anteriores. Se busca el menor L con el que todo entra antes de terminar. Así entran más nuevas al principio y menos
+  //    según crecen los repasos, y la carga queda lo más plana posible.
+  const run=L=>{const extra=new Array(H).fill(0),q=new Array(N).fill(0),o=new Array(N).fill(0);let leftN=fresh.length,leftO=late.length;
+    for(const d of studyDays){let room=L*F[d]-(base[d]+extra[d])*cRev-(d===0?introducedToday*cNew:0);
+      o[d]=Math.min(leftO,Math.max(0,Math.floor(room/cRev)));room-=o[d]*cRev;leftO-=o[d];
+      if(o[d])for(let k=d+1;k<H;k++)extra[k]+=o[d]*lprof[d][k];
+      q[d]=Math.min(leftN,Math.max(0,Math.floor(room/cNew)));leftN-=q[d];
+      if(q[d])for(let k=d+1;k<H;k++)extra[k]+=q[d]*prof[d][k];}
+    return {q,o,extra,ok:leftN===0&&leftO===0};};
+  let hi=Math.max(1,...base.map((b,d)=>F[d]>0?b*cRev/F[d]:0))+cNew+1;for(let i=0;i<60&&!run(hi).ok;i++)hi*=2;
+  let lo=0;for(let it=0;it<60&&hi-lo>.05;it++){const m=(lo+hi)/2;run(m).ok?hi=m:lo=m;}
+  const r=run(hi),quota={},moves=[];let oi=0;
+  for(let d=0;d<N;d++){const k=keyFromDayNumber(today0+d);if(F[d]>0)quota[k]=r.q[d];for(let i=0;i<r.o[d];i++)moves.push({id:lateOrder[oi++].id,day:k});}
+  const series=[...Array(H)].map((_,d)=>({day:keyFromDayNumber(today0+d),factor:F[d],nuevas:(d<N?r.q[d]:0)+(d===0?introducedToday:0),repasos:F[d]>0?Math.round(base[d]+r.extra[d]+(d<N?r.o[d]:0)):0,atrasadas:d<N?r.o[d]:0}));
+  const inPlan=series.slice(0,N).filter(x=>x.factor>0);
+  return {ok:true,days:N,today,end:keyFromDayNumber(today0+N-1),fresh:fresh.length,late:late.length,quota,moves,series,
+    peak:Math.max(0,...inPlan.map(x=>x.nuevas+x.repasos))};
+}
