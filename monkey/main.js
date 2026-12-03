@@ -1,16 +1,16 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber} from './core.js?v=1796311935';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796311935';
-import * as drive from './drive.js?v=1796311935';
-import {createSync} from './sync.js?v=1796311935';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796311935';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796311935';
-import {planLoad,countStudyDays} from './reparto.js?v=1796311935';
-import {parseSearch,searchCards} from './search.js?v=1796311935';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796311935';
-import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796311935';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796311935';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796311935';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796311935';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber} from './core.js?v=1796312915';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796312915';
+import * as drive from './drive.js?v=1796312915';
+import {createSync} from './sync.js?v=1796312915';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796312915';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796312915';
+import {planLoad,countStudyDays} from './reparto.js?v=1796312915';
+import {parseSearch,searchCards} from './search.js?v=1796312915';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796312915';
+import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796312915';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796312915';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796312915';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796312915';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -249,7 +249,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796311935',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796312915',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -323,7 +323,7 @@ function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]);
   
-  const {exportApkg}=await import('./anki-export.js?v=1796311935');
+  const {exportApkg}=await import('./anki-export.js?v=1796312915');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards,notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast('Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -904,12 +904,16 @@ function todayReviews(scope){const day=todayKey(),tz=cache.settings.timezone;ret
 const GROUP_OF={new:'new',learning:'learning',relearning:'learning',review:'review'},GROUP_NAME={new:'Azules',learning:'Rojas',review:'Verdes'};
 let lastFull={};
 // Las barras son del submazo de la tarjeta que tienes delante (no del total de mazos que estés estudiando).
-function progressHTML(counts){const dk=currentCard?.deckId,scope=dk?new Set([dk]):(currentDeckScope.size?currentDeckScope:null),done={new:0,learning:0,review:0};
-  if(dk)counts=dueCountsFor(scope);const sub=dk&&currentDeckScope.size>1?cache.decks.find(d=>d.id===dk):null;
-  for(const r of todayReviews(scope)){const g=GROUP_OF[r.fromPhase]||'review';done[g]++;}
+// Barra de progreso de la sesión (3/12): avanza con las tarjetas TERMINADAS por hoy del grupo de la tarjeta actual, en todo
+// lo que estás estudiando (los mismos números de arriba). Una tarjeta cuenta cuando ya no está en ese grupo para hoy (una
+// azul empezada, una roja o verde que no vuelve hoy): pulsar «Otra vez» en una roja no la hace avanzar. Encima, el mazo de la tarjeta que se ve (si estudias un mazo con submazos).
+function progressHTML(counts){const scope=currentDeckScope.size?currentDeckScope:null,day=todayKey(),tz=cache.settings.timezone,dk=currentCard?.deckId;
+  const sub=dk&&currentDeckScope.size>1?cache.decks.find(d=>d.id===dk):null,byId=new Map(cache.cards.map(c=>[c.id,c])),first=new Map(),done={new:0,learning:0,review:0};
+  for(const r of todayReviews(scope).sort((a,b)=>(a.answeredAt||0)-(b.answeredAt||0)))if(!first.has(r.cardId))first.set(r.cardId,GROUP_OF[r.fromPhase]||'review');
+  for(const [id,g] of first){const c=byId.get(id);if(!c)continue;const k=classifyCard(c,day);const due=!k||k==='new'?null:c.dueKind==='short'?(c.dueAt?localDayKey(c.dueAt,tz):day):c.dueDay;if(k===g&&due&&due<=day)continue;done[g]++;}
   let label='';const cg=curGroup();const bars=(cg?[cg]:[]).map(g=>{const left=counts?.[g]||0,total=done[g]+left,p=total?Math.min(1,done[g]/total):0,full=total>0&&left===0;
     if(full&&!lastFull[g]&&done[g]>0)label=`${GROUP_NAME[g]} de hoy, completadas`;lastFull[g]=full;
-    return `<div class="mk-pbar g-${g}${total?'':' empty'}" title="${GROUP_NAME[g]}: ${done[g]} respondidas hoy, quedan ${left}"><i style="width:${(p*100).toFixed(1)}%"></i></div>`;}).join('');
+    return `<div class="mk-pbar g-${g}${total?'':' empty'}" title="${GROUP_NAME[g]}: ${done[g]} terminadas hoy, quedan ${left}"><i style="width:${(p*100).toFixed(1)}%"></i></div>`;}).join('');
   return `${sub?`<div class="mk-pdeck">${esc(sub.name)}</div>`:''}<div class="mk-progress${label?' hit':''}">${bars}${label?`<span>${esc(label)}</span>`:''}</div>`;}
 function dayNumbers(){const rs=todayReviews(null),n=rs.length+(cache.remoteDaily?.[todayKey()]||0),ok=rs.filter(r=>r.grade!=='again').length;let t=0;const ts=rs.map(r=>Number(r.answeredAt)).sort((a,b)=>a-b);for(let i=1;i<ts.length;i++){const g=ts[i]-ts[i-1];if(g<5*60e3)t+=g;}
   const dom=rs.filter(r=>(r.intervalMs||0)>=dominada()*DAY_MS&&r.fromPhase!=='new').length;return {n,ok:rs.length?Math.round(100*ok/rs.length):0,min:Math.round(t/60e3),dom,best:comboDay().best};}
