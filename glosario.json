@@ -4802,5 +4802,653 @@
 "tema": "Electricidad",
 "f": "Conceptos básicos de electricidad (Tema 18), pág. 4",
 "solo": 1
+},
+{
+"t": "Trabajos verticales",
+"a": [
+"trabajo vertical",
+"técnicas de acceso y posicionamiento mediante cuerdas"
+],
+"d": "Trabajos temporales en altura en los que el trabajador está suspendido de una cuerda de trabajo, con otra de seguridad, ambas con anclaje independiente.",
+"tema": "Trabajos en altura",
+"f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 2",
+"solo": 1
+},
+{
+"t": "Lastrar la cuerda",
+"a": [
+"cuerda lastrada",
+"lastrada",
+"lastre"
+],
+"d": "Poner un peso en el extremo inferior de la cuerda para que esté tensa y los dispositivos, sobre todo el de seguridad, funcionen bien.",
+"tema": "Trabajos en altura",
+"f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 5",
+"solo": 1
+},
+{
+"t": "Nudo de final de cuerda",
+"a": [
+"nudo final"
+],
+"d": "Nudo en el extremo de cada cuerda para que los dispositivos de regulación no se salgan de ella.",
+"tema": "Trabajos en altura",
+"f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 5",
+"solo": 1
+},
+{
+"t": "Dispositivo de regulación de cuerda",
+"a": [
+"dispositivos de regulación",
+"tipo B"
+],
+"d": "Aparato que va sobre la cuerda para ascender, descender o asegurar (UNE-EN 12841): tipo A en la de seguridad, B y C en la de trabajo.",
+"tema": "Trabajos en altura",
+"f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 5",
+"solo": 1
+},
+{
+"t": "Línea de vida",
+"a": [
+"líneas de vida"
+],
+"d": "Línea de anclaje (cable, cuerda o raíl) a la que se conecta el anticaídas: horizontal (UNE-EN 795) o vertical (UNE-EN 353-1 rígida, 353-2 flexible).",
+"tema": "Trabajos en altura",
+"f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 9",
+"solo": 1
+},
+{
+"t": "Rodapié",
+"a": [
+"rodapiés"
+],
+"d": "Tabla o perfil en la base de una barandilla que impide la caída de objetos y que el pie se salga por el borde (mínimo 15 cm).",
+"tema": "Trabajos en altura",
+"f": "Seguridad en trabajos verticales, NTP 1108 (Tema 23), pág. 8",
+"solo": 1
+},
+{
+"t": "Número atómico (Z)",
+"a": [
+"número atómico"
+],
+"d": "Número de protones del núcleo de un átomo; distingue un elemento químico de otro.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 4",
+"solo": 1
+},
+{
+"t": "Número másico (A)",
+"a": [
+"número másico"
+],
+"d": "Número total de partículas del núcleo: protones + neutrones.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 4",
+"solo": 1
+},
+{
+"t": "Isótopo",
+"a": [
+"isótopos",
+"isótopo"
+],
+"d": "Átomo con el mismo número de protones (Z) y distinto número de neutrones (distinto número másico) que otro del mismo elemento.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 5",
+"solo": 1
+},
+{
+"t": "Compuesto químico",
+"a": [
+"compuesto químico"
+],
+"d": "Sustancia formada por átomos de distintos tipos; se representa con una fórmula (H₂O, CO₂).",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 5",
+"solo": 1
+},
+{
+"t": "Cambios progresivos y regresivos",
+"a": [
+"progresivos",
+"regresivos"
+],
+"d": "Progresivos: cambios de estado al aportar energía (fusión, vaporización, sublimación). Regresivos: por enfriamiento.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 6",
+"solo": 1
+},
+{
+"t": "Licuación",
+"a": [
+"licuación",
+"licuar"
+],
+"d": "Paso de gas a líquido por aumento de presión (la condensación es el mismo paso por enfriamiento).",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 7",
+"solo": 1
+},
+{
+"t": "Sublimación",
+"a": [
+"sublima",
+"sublimación"
+],
+"d": "Paso de sólido a gas sin pasar por líquido (hielo seco). La regresiva es de gas a sólido.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 7",
+"solo": 1
+},
+{
+"t": "Nieve carbónica",
+"a": [
+"nieve carbónica"
+],
+"d": "CO₂ en forma de hielo que aparece al descargar un extintor de CO₂ sobre un sólido.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 7",
+"solo": 1
+},
+{
+"t": "Punto triple",
+"a": [
+"punto triple"
+],
+"d": "Presión y temperatura en las que coexisten en equilibrio las tres fases (agua: 0,01 °C y 0,06 atm).",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 8",
+"solo": 1
+},
+{
+"t": "Punto crítico",
+"a": [
+"punto crítico",
+"temperatura crítica"
+],
+"d": "Temperatura máxima en que coexisten líquido y gas; por encima, un gas no se licúa por mucha presión que se aplique (CO₂: 31,1 °C).",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 8",
+"solo": 1
+},
+{
+"t": "Ley de Boyle-Mariotte",
+"a": [
+"Boyle-Mariotte",
+"Boyle"
+],
+"d": "A temperatura constante, el volumen de un gas es inversamente proporcional a la presión.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 9",
+"solo": 1
+},
+{
+"t": "Ley de Charles",
+"a": [
+"ley de Charles",
+"Charles"
+],
+"d": "El volumen de un gas es directamente proporcional a su temperatura.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 9",
+"solo": 1
+},
+{
+"t": "Ley de Gay-Lussac",
+"a": [
+"Gay-Lussac"
+],
+"d": "Con volumen y cantidad de gas fijos, la presión aumenta al aumentar la temperatura.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 9",
+"solo": 1
+},
+{
+"t": "Presión de vapor",
+"a": [
+"presión de vapor"
+],
+"d": "Presión a la que se equilibran líquido y vapor; depende solo de la sustancia y de la temperatura. Cuanto mayor, más volátil.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 10",
+"solo": 1
+},
+{
+"t": "Hidrófilo / hidrófobo",
+"a": [
+"hidrófilas",
+"hidrosolubles",
+"hidrófobas"
+],
+"d": "Hidrófilas: sustancias polares que se disuelven en agua (etanol). Hidrófobas: apolares, no se disuelven (aceite, gasolina).",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 11",
+"solo": 1
+},
+{
+"t": "Viscosidad",
+"a": [
+"viscosidad",
+"viscoso"
+],
+"d": "Resistencia de un gas o líquido a fluir; disminuye al subir la temperatura. Un vertido viscoso se contiene mejor.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 11",
+"solo": 1
+},
+{
+"t": "Papel tornasol",
+"a": [
+"tornasol"
+],
+"d": "Papel indicador del pH: se introduce dos segundos en la sustancia; los ácidos lo vuelven de azul a rojo.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 12",
+"solo": 1
+},
+{
+"t": "Grupo y período",
+"a": [
+"tabla periódica"
+],
+"d": "En la tabla periódica, grupo = columna (misma valencia, propiedades similares); período = fila.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 12",
+"solo": 1
+},
+{
+"t": "Red de retorno",
+"a": [
+"red de retorno",
+"circuito de retorno",
+"recirculación"
+],
+"d": "Tuberías que devuelven el ACS desde los puntos más alejados al acumulador para que no se enfríe en la red. El CTE la exige si la ida al punto más lejano mide 15 m o más.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 3 y 9",
+"solo": 1
+},
+{
+"t": "Válvula de asiento",
+"a": [
+"válvulas de asiento",
+"válvula de asiento"
+],
+"d": "Válvula de regulación que se pone en la base de los montantes de retorno de ACS para equilibrar el caudal entre ellos.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 3",
+"solo": 1
+},
+{
+"t": "Calentador instantáneo",
+"a": [
+"calentador instantáneo",
+"calentadores instantáneos"
+],
+"d": "Aparato que calienta el agua en el momento, en circuito abierto y sin acumularla: ACS sin fin en el tiempo pero con caudal limitado.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 4",
+"solo": 1
+},
+{
+"t": "Caldera mixta",
+"a": [
+"caldera mixta",
+"calderas mixtas"
+],
+"d": "Caldera que da calefacción y ACS, pero no a la vez: el ACS tiene prioridad (válvula de tres vías e intercambiador de placas).",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 5",
+"solo": 1
+},
+{
+"t": "Válvula de tres vías",
+"a": [
+"válvula de tres vías",
+"válvulas de tres vías"
+],
+"d": "Válvula con tres conexiones que dirige el agua hacia un circuito u otro; mezcladora si une fluidos, partidora si los separa.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 5",
+"solo": 1
+},
+{
+"t": "Flujostato",
+"a": [
+"flujostato",
+"sensor de flujo"
+],
+"d": "Sensor que detecta el paso del agua y avisa al control de la caldera (por ejemplo, de que se ha abierto un grifo de ACS).",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 5",
+"solo": 1
+},
+{
+"t": "Aparato atmosférico",
+"a": [
+"atmosférico",
+"atmosféricos"
+],
+"d": "Aparato de gas que toma el aire del local (tipos A y B). El RITE prohíbe instalarlos desde el 1/1/2010.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 6",
+"solo": 1
+},
+{
+"t": "Chimenea colectiva",
+"a": [
+"chimenea colectiva",
+"chimeneas colectivas",
+"concéntrica"
+],
+"d": "Chimenea a la que vierten varios aparatos. En la concéntrica, el conducto central (aislado) saca los humos y el exterior trae aire limpio a los aparatos tipo C.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 6",
+"solo": 1
+},
+{
+"t": "Ánodo de sacrificio",
+"a": [
+"ánodo de magnesio",
+"ánodo de sacrificio",
+"ánodos de sacrificio"
+],
+"d": "Pieza de un metal más activo (magnesio) que se corroe en lugar del depósito de acero: protección catódica.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 7 y 10",
+"solo": 1
+},
+{
+"t": "Estratificación",
+"a": [
+"estratificación"
+],
+"d": "Separación del agua en capas por temperatura: la caliente, menos densa, arriba; la fría abajo, sin mezclarse.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 7",
+"solo": 1
+},
+{
+"t": "Semiacumulación",
+"a": [
+"semiacumulación"
+],
+"d": "Sistema centralizado cuyo depósito solo cubre parte de la punta de demanda; la producción apoya a la vez.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 8",
+"solo": 1
+},
+{
+"t": "Interacumulador",
+"a": [
+"interacumulador",
+"interacumuladores"
+],
+"d": "Depósito de ACS con el intercambiador dentro (serpentín o doble pared): puede producir ACS. El acumulador solo almacena.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 9",
+"solo": 1
+},
+{
+"t": "Bomba de secundario",
+"a": [
+"bomba de secundario"
+],
+"d": "Bomba que mueve el agua entre el depósito acumulador y el intercambiador exterior para calentarla.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 9",
+"solo": 1
+},
+{
+"t": "Boca de hombre",
+"a": [
+"boca de hombre"
+],
+"d": "Registro de limpieza de al menos DN 400 que permite entrar a una persona; obligatorio en depósitos de ACS de más de 750 l.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 10",
+"solo": 1
+},
+{
+"t": "Mariposa de registro",
+"a": [
+"mariposa de registro",
+"palomilla"
+],
+"d": "Pieza giratoria del contador que se mueve cuando pasa agua; si gira sin consumo, hay una fuga.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 11",
+"solo": 1
+},
+{
+"t": "Termoplástico",
+"a": [
+"termoplástico",
+"termoplásticos",
+"termoplásticas"
+],
+"d": "Plástico que se ablanda con el calor: cuanto más caliente, menos presión soporta.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 11",
+"solo": 1
+},
+{
+"t": "Captador solar plano",
+"a": [
+"captador plano",
+"captadores solares planos"
+],
+"d": "Panel térmico de tubos bajo un vidrio en una caja cerrada (efecto invernadero): el más común, no el más eficiente.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 15",
+"solo": 1
+},
+{
+"t": "Contador de agua",
+"a": [
+"contador de agua",
+"contadores de agua"
+],
+"d": "Instrumento que mide e indica el volumen de agua que lo atraviesa: un medidor que actúa sobre un indicador.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 11",
+"solo": 1
+},
+{
+"t": "Acumulación individual",
+"a": [
+"acumulación individual"
+],
+"d": "Producción de ACS en la vivienda con depósito: más caudal y menos potencia que la instantánea, pero con volumen finito.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 3",
+"solo": 1
+},
+{
+"t": "Termosifón",
+"a": [
+"termosifón"
+],
+"d": "Circulación natural de un fluido por diferencia de densidad con la temperatura, sin bomba.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 15",
+"solo": 1
+},
+{
+"t": "Triángulo de fuerzas",
+"a": [
+"triángulo de fuerzas",
+"reparto de cargas"
+],
+"d": "Unión de dos anclajes con eslingas o cuerda: la carga de cada uno crece al abrirse el ángulo (100 % a 120°). Aconsejable no pasar de 60°.",
+"tema": "Trabajos en altura",
+"f": "Seguridad en trabajos verticales (NTP del INSST, Tema 23), pág. 15",
+"solo": 1
+},
+{
+"t": "Filtro ABEK",
+"a": [
+"ABEK",
+"filtro combinado"
+],
+"d": "Filtro combinado para vapores orgánicos (A), gases inorgánicos (B), ácidos (E) y amoniaco (K). No retiene el CO ni aporta oxígeno.",
+"tema": "EPI",
+"f": "Equipos de protección individual de las vías respiratorias (Tema 24), pág. 5",
+"solo": 1
+},
+{
+"t": "Depósito de inercia",
+"a": [
+"depósitos de inercia"
+],
+"d": "Depósito que almacena el calor de un sistema de apoyo (solar, geotérmico, aerotérmico) para usarlo cuando haya demanda.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 3",
+"solo": 1
+},
+{
+"t": "Bomba de rotor húmedo",
+"a": [
+"rotor húmedo",
+"bomba de rotor seco",
+"rotor seco"
+],
+"d": "Bomba circuladora en la que el propio fluido llega al rotor, refrigerando y lubricando el motor (no necesita ventilador). En la de rotor seco el motor está separado del fluido.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 12",
+"solo": 1
+},
+{
+"t": "Empleado público",
+"a": [
+"empleados públicos"
+],
+"d": "Quien desempeña funciones retribuidas en las Administraciones Públicas al servicio de los intereses generales.",
+"tema": "EBEP",
+"f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 3",
+"solo": 1
+},
+{
+"t": "Personal eventual",
+"a": [
+"eventual",
+"eventuales"
+],
+"d": "Personal nombrado libremente y no permanente que solo hace funciones de confianza o asesoramiento especial; cesa con la autoridad a la que sirve.",
+"tema": "EBEP",
+"f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 5",
+"solo": 1
+},
+{
+"t": "Personal laboral",
+"a": [
+"laboral fijo",
+"laboral temporal"
+],
+"d": "Quien presta servicios retribuidos a la Administración por un contrato de trabajo formalizado por escrito; puede ser fijo, por tiempo indefinido o temporal.",
+"tema": "EBEP",
+"f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 5",
+"solo": 1
+},
+{
+"t": "Personal directivo profesional",
+"a": [
+"personal directivo",
+"directivo"
+],
+"d": "Quien desarrolla funciones directivas profesionales; se designa por mérito, capacidad e idoneidad y sus condiciones no se negocian colectivamente.",
+"tema": "EBEP",
+"f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 5",
+"solo": 1
+},
+{
+"t": "Carrera horizontal",
+"a": [],
+"d": "Progresión de grado, categoría o escalón sin necesidad de cambiar de puesto de trabajo.",
+"tema": "EBEP",
+"f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 7",
+"solo": 1
+},
+{
+"t": "Carrera vertical",
+"a": [],
+"d": "Ascenso en la estructura de puestos de trabajo por los procedimientos de provisión.",
+"tema": "EBEP",
+"f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 7",
+"solo": 1
+},
+{
+"t": "Promoción interna horizontal",
+"a": [],
+"d": "Acceso a cuerpos o escalas del mismo subgrupo profesional.",
+"tema": "EBEP",
+"f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 7",
+"solo": 1
+},
+{
+"t": "Promoción interna vertical",
+"a": [],
+"d": "Ascenso desde un cuerpo o escala de un subgrupo a otro superior.",
+"tema": "EBEP",
+"f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 7",
+"solo": 1
+},
+{
+"t": "Evaluación del desempeño",
+"a": [],
+"d": "Procedimiento que mide y valora la conducta profesional y el rendimiento o logro de resultados.",
+"tema": "EBEP",
+"f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 8",
+"solo": 1
+},
+{
+"t": "Retribuciones básicas",
+"a": [
+"retribución básica"
+],
+"d": "Sueldo del subgrupo y trienios; se fijan en la Ley de Presupuestos Generales del Estado.",
+"tema": "EBEP",
+"f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 9",
+"solo": 1
+},
+{
+"t": "Retribuciones complementarias",
+"a": [
+"retribución complementaria",
+"complementarias"
+],
+"d": "Las que retribuyen las características del puesto, la carrera profesional o el desempeño, rendimiento o resultados.",
+"tema": "EBEP",
+"f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 9",
+"solo": 1
+},
+{
+"t": "Trienio",
+"a": [
+"trienios"
+],
+"d": "Cantidad igual para cada subgrupo por cada tres años de servicio; forma parte de las retribuciones básicas.",
+"tema": "EBEP",
+"f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 9",
+"solo": 1
+},
+{
+"t": "Retribución diferida",
+"a": [],
+"d": "Aportaciones de la Administración a planes de pensiones de empleo o seguros colectivos de jubilación.",
+"tema": "EBEP",
+"f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 10",
+"solo": 1
+},
+{
+"t": "Alta dirección",
+"a": [
+"relación laboral de alta dirección"
+],
+"d": "Relación laboral especial a la que se somete el personal directivo que es personal laboral.",
+"tema": "EBEP",
+"f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 6",
+"solo": 1
 }
 ]
