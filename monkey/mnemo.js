@@ -1,7 +1,7 @@
 // Palabras para números con el código del método Campayo (3/12).
-// 0 R · 1 T D · 2 N Ñ · 3 M · 4 C K Q · 5 L · 6 S Z X · 7 F · 8 CH G J · 9 V B P W
+// 0 R · 1 T D · 2 N Ñ · 3 M · 4 C K Q · 5 L (LL = 55) · 6 S Z X · 7 F · 8 CH G J · 9 V B P W
 // Las vocales, la H y la Y no cuentan nunca. La C es siempre 4 (cine = 42); CH es 8. «queso» = 46; «guerra» = 80; «jamón» = 832.
-export const CODE_TABLE=[['0','R'],['1','T D'],['2','N Ñ'],['3','M'],['4','C K Q'],['5','L'],['6','S Z X'],['7','F'],['8','CH G J'],['9','V B P W']];
+export const CODE_TABLE=[['0','R'],['1','T D'],['2','N Ñ'],['3','M'],['4','C K Q'],['5','L · LL=55'],['6','S Z X'],['7','F'],['8','CH G J'],['9','V B P W']];
 export const DEFAULT_OPTS={};
 const VOW='aeiouáéíóúü';
 const strip=s=>s.normalize('NFD').replace(/[̀-̂̄-ͯ]/g,'').normalize('NFC'); // quita tildes; deja ñ y ü
@@ -12,7 +12,7 @@ export function wordCode(word,opts=DEFAULT_OPTS){
   for(let i=0;i<w.length;i++){const c=w[i],n=w[i+1]||'',n2=w[i+2]||'';
     if(VOW.includes(c)||c==='h')continue;
     if(c==='c'){if(n==='h'){out+='8';i++;}else out+='4';continue;}   // la C es siempre 4; CH es 8
-    if(c==='l'){if(n==='l')i++;out+='5';continue;}
+    if(c==='l'){out+='5';continue;}   // cada L cuenta: LL = 55
     if(c==='r'){if(n==='r')i++;out+='0';continue;}
     if(c==='q'){out+='4';if(n==='u')i++;continue;}
     if(c==='g'){out+='8';if(n==='u'&&(n2==='e'||n2==='i'))i++;continue;}   // la G siempre es 8 (gato, gente, guerra)
