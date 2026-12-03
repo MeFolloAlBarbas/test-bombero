@@ -68,6 +68,20 @@
   "doc": "Leer la noticia"
  },
  {
+  "id": "2026-11-30-cam-plan-invierno",
+  "p": 5,
+  "f": "2026-11-30",
+  "src": "Comunidad de Madrid",
+  "il": "casa",
+  "tit": "Comunidad de Madrid: 6.400 efectivos para el invierno",
+  "txt": [
+   "La Comunidad presentó el 30 de noviembre su plan ante nevadas, heladas y otras inclemencias para 2026/27. Está activo desde el 1 de noviembre hasta el 31 de marzo, coordinado por la agencia ASEM 112, con más de 6.400 efectivos y 700 vehículos.",
+   "Según la nota oficial, el dispositivo de Emergencias incluye 1.680 bomberos y 350 agentes forestales. Habrá además especial vigilancia en las carreteras de la Sierra Oeste, dañadas por el gran incendio del verano."
+  ],
+  "url": "https://www.comunidad.madrid/noticias/2026/11/30/diaz-ayuso-presenta-plan-inclemencias-invernales-comunidad-madrid-6400-efectivos-especial-atencion-carreteras-sierra-oeste",
+  "doc": "Leer la noticia"
+ },
+ {
   "id": "2026-11-29-incendio-ontigola",
   "p": 5,
   "f": "2026-11-29",
@@ -79,20 +93,6 @@
    "Según el 112 de Castilla-La Mancha, citado por la prensa regional, trabajaron bomberos de Illescas, Villarrubia de Santiago, Toledo y Villacañas, además de efectivos de la Comunidad de Madrid. No consta que hubiera heridos."
   ],
   "url": "https://www.encastillalamancha.es/sucesos-cat/extinguido-tras-unas-10-horas-el-incendio-en-una-nave-de-residuos-de-ontigola-toledo/",
-  "doc": "Leer la noticia"
- },
- {
-  "id": "2026-11-23-incendio-illescas",
-  "p": 5,
-  "f": "2026-11-23",
-  "src": "Toledo",
-  "il": "camion",
-  "tit": "Toledo: nueve afectados por humo en un incendio en Illescas",
-  "txt": [
-   "Un incendio en un edificio de dos plantas de la calle Yuncos, en Illescas, obligó a evacuar a 17 personas. Nueve resultaron afectadas por inhalación de humo y seis de ellas fueron trasladadas en ambulancia al Hospital Universitario de Toledo.",
-   "Intervinieron bomberos del Consorcio Provincial de los parques de Illescas y Toledo, que necesitaron más de dos horas para apagar las llamas y ventilar."
-  ],
-  "url": "https://www.elespanol.com/eldigitalcastillalamancha/sociedad/sucesos/20261123/personas-intoxicadas-evacuadas-incendio-edificio-plantas-illescas-toledo/1003744468243_0.html",
   "doc": "Leer la noticia"
  }
 ]
