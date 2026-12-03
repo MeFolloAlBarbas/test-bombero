@@ -18,7 +18,7 @@
 //   cada 2 semanas, la foto: ~6 escrituras + borrar los envíos viejos.
 //   Cada petición cuesta además 1 lectura de las reglas (comprobar que el dispositivo es de esa persona).
 
-import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1796316239';
+import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1796316685';
 
 // Nombres cortos para que cada tarjeta ocupe poco (~150–250 bytes estudiada; las nuevas sin tocar no se suben).
 const SHORT={phase:'p',stepIndex:'si',nominalInterval:'ni',frozenInterval:'fi',dueAt:'da',dueDay:'dd',dueKind:'dk',dueGap:'dg',suspended:'su',introducedDay:'iy',introducedAt:'ia',
@@ -54,6 +54,9 @@ export function deckState(d){const x={};for(const [k,v] of Object.entries(d))if(
 export function noteState(n){const x={};for(const [k,v] of Object.entries(n))if(!['revision','generation','key','id'].includes(k))x[k]=v;return clean(x);}
 // El método de estudio solo cambia si el otro dispositivo lo trae (uno con versión vieja no lo borra).
 const KEEP_IF_MISSING=new Set(['scheduler','schedulerChosen','fsrsMaxInterval','desiredRetention','maxInterval','calendarMode']);
+// De dos repartos de carga, el más reciente (createdAt); «quitar reparto» se guarda como {removed:true,createdAt}.
+// Devuelve undefined si no hay que tocar nada (el local ya es el bueno).
+export function newerPlan(local,remote){const t=p=>Number(p?.createdAt)||0;if(t(remote)>t(local))return remote;if(t(local)>t(remote)||local)return local??undefined;return undefined;}
 export function settingsState(s){const o={};for(const k of SETTINGS_KEYS)o[k]=s[k];return clean(o);}
 const needsNote=n=>!n.generation||n.localContentOverride;
 
@@ -106,7 +109,10 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
         if(!next){pending[id]=r;continue;}if(local&&!!local.deletedAt!==!!r.s.del)(r.s.del?del:undel).push({entityType:'card',id});putCards.push(next);touched.add(id);}
       else if(type==='d'){if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;const local=cache.decks.find(d=>d.id===id);if(local&&!!local.deletedAt!==!!r.s.deletedAt)(r.s.deletedAt?del:undel).push({entityType:'deck',id});const nd={...(local||{}),...r.s,id,localContentOverride:true,revision:(local?.revision||0)+1};if(!r.s.deletedAt)nd.deletedAt=null;for(const f of ['parentId','newLimit','newLimitUser'])if(!(f in r.s))delete nd[f];putDecks.push(nd);}
       else if(type==='n'){if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;const local=cache.notes.find(n=>n.id===id);const nn={...(local||{}),...r.s,id,revision:(local?.revision||0)+1};if(!r.s.deletedAt)nn.deletedAt=null;putNotes.push(nn);}
-      else if(type==='s'){if(remoteWins({localChanged,remote:r,storedM:meta.m[k]}))settings=r.s;}
+      else if(type==='s'){if(remoteWins({localChanged,remote:r,storedM:meta.m[k]}))settings=r.s;
+        // El reparto de carga gana por fecha propia (createdAt), venga de donde venga: que otro cambio de ajustes no lo borre.
+        const cur=cache.settings?.loadPlan,want=newerPlan(cur,r.s?.loadPlan)??cur,will=settings?settings.loadPlan:cur;
+        if(JSON.stringify(will??null)!==JSON.stringify(want??null)){settings=settings||{...settingsState(cache.settings||{})};settings.loadPlan=want??null;}}
       else if(type==='f'){if(remoteWins({localChanged,remote:r,storedM:meta.m[k]}))files[id]=r.s;}
       else if(type==='k'){}   // recuentos por dispositivo de versiones antiguas: ya no se usan (Google Drive trae el mazo)
       else if(type==='y'){const day=rest[0],dev=rest.slice(1).join(':');if(dev!==deviceId)daily[`${day}|${dev}`]=r.s;}
@@ -164,7 +170,10 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
 
   // «Sincronizar todo de nuevo»: olvida lo que creía saber, vuelve a descargar la foto y todos los envíos, y se queda con lo más reciente
   // de cada tarjeta (sea de aquí o del servidor); después sube lo que este dispositivo tenga más nuevo.
-  async function resync(){unsub?.();unsub=null;clearTimeout(timer);clearTimeout(retry);retry=null;stopped=false;await loadMeta();meta={lastT:0,seen:[],h:{},m:{}};await saveMeta();lastFlush=0;await start();await flush(true);}
+  // Antes de olvidar lo sincronizado se sube lo que haya cambiado aquí y aún no se haya enviado; si no, al volver a bajarlo
+  // todo, lo remoto (más antiguo) lo pisaría: así se perdió un reparto de carga el 3/12.
+  async function resync(){try{if(!meta)await loadMeta();await flush(true);}catch(e){console.warn('[Monkey] sincronización (envío previo):',e);}
+    unsub?.();unsub=null;clearTimeout(timer);clearTimeout(retry);retry=null;stopped=false;await loadMeta();meta={lastT:0,seen:[],h:{},m:{}};await saveMeta();lastFlush=0;await start();await flush(true);}
   // Tras eliminar algo para siempre aquí: se olvida, para no enviarlo como si hubiera vuelto a «nueva».
   async function forget(keys){if(!meta)await loadMeta();for(const k of keys){delete meta.h[k];delete meta.m[k];}for(const k of Object.keys(meta.h))if(k.startsWith('k:'))delete meta.h[k];await saveMeta();}
   async function stats(){const pending=(await getOne(db(),'settings','syncPending'))?.value||{};const cache=getCache();return {progress:cache.cards.filter(c=>c.phase&&c.phase!=='new').length,pending:Object.keys(pending).length,lastSent:lastFlush,lastRecv};}

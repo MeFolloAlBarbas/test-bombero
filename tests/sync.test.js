@@ -39,3 +39,9 @@ test('los nombres cortos de sincronización no se repiten y las marcas nuevas vi
   const back=applyCardState({id:'k',generation:'g'},cardState(card),'k');
   for(const k of ['catchUp','leechAck','lastAnsweredAt','reviewFailures'])assert.equal(back[k],card[k],k);
 });
+
+test('reparto de carga: gana el más reciente aunque otros ajustes remotos ganen; quitarlo también viaja',async()=>{
+  const {newerPlan}=await import('../monkey/sync.js');
+  const a={end:'2026-12-21',createdAt:100},b={end:'2026-12-18',createdAt:200},off={removed:true,createdAt:300};
+  assert.equal(newerPlan(a,b),b);assert.equal(newerPlan(b,a),b);assert.equal(newerPlan(b,off),off);assert.equal(newerPlan(a,null),a);assert.equal(newerPlan(null,null),undefined);
+});
