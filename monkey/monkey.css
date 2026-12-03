@@ -55,7 +55,7 @@
 /* pantalla completa (2/12) */
 .mk-fs-btn{margin-left:auto}
 #monkey-root:fullscreen,#monkey-root[data-fs="1"]{background:#161616;color:#eee;overflow:auto;padding:18px max(18px,calc((100vw - 980px)/2));box-sizing:border-box}
-#monkey-root[data-fs="1"]{position:fixed;inset:0;z-index:2147483000}
+#monkey-root[data-fs="1"]{position:fixed;inset:0;z-index:2147483000;width:auto;max-width:none;margin:0}
 html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 #monkey-root:fullscreen .mk-top,#monkey-root[data-fs="1"] .mk-top{display:none}
 #monkey-root:fullscreen .mk-content-frame,#monkey-root[data-fs="1"] .mk-content-frame{height:calc(100vh - 250px);height:calc(100dvh - 250px);min-height:260px}
