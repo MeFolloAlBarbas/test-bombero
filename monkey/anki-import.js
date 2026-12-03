@@ -1,7 +1,7 @@
-import {readZip,sha256} from './zip-reader.js?v=1796306488';
-import {SQLiteReader} from './sqlite-reader.js?v=1796306488';
-import {putMedia,deleteMedia,getMedia,getAll,getOne,putOne} from './storage.js?v=1796306488';
-import {localDayKey} from './core.js?v=1796306488';
+import {readZip,sha256} from './zip-reader.js?v=1796306712';
+import {SQLiteReader} from './sqlite-reader.js?v=1796306712';
+import {putMedia,deleteMedia,getMedia,getAll,getOne,putOne} from './storage.js?v=1796306712';
+import {localDayKey} from './core.js?v=1796306712';
 
 const MAX_TOTAL=2*1024**3,MAX_FILE=512*1024**2,MAX_MEDIA=100000;
 const FIELD_SEP='\x1f';
@@ -79,13 +79,13 @@ function buildDeckRecords(decks,sourceKey){
 }
 function mapTags(raw){return String(raw||'').trim().split(/\s+/).filter(Boolean);}
 function modelTemplates(model){return (model?.tmpls||model?.templates||[]).slice().sort((a,b)=>(a.ord??0)-(b.ord??0));}
-function ankiSchedule(c,crt,timezone){
+export function ankiSchedule(c,crt,timezone){
   const queue=Number(c.queue),type=Number(c.type),dueRaw=Number(c.odid||0)>0?Number(c.odue):Number(c.due),ivl=Number(c.ivl||0);let phase=type===0?'new':type===1?'learning':type===3?'relearning':'review';
   if(queue===0)phase='new';else if(queue===3&&type===2)phase='relearning';else if(queue===1&&type===2)phase='relearning';
   let dueAt=0,dueDay=null,dueKind=phase==='new'?'new':'calendar';
-  if(queue===1||queue===4){dueAt=Math.max(0,dueRaw)*1000;dueKind='short';}
+  if(queue===1||queue===4){dueAt=Math.max(0,dueRaw)*1000;dueDay=localDayKey(dueAt||Date.now(),timezone);dueKind='short';}
   else if(queue===2||queue===3){dueAt=(crt+dueRaw*86400)*1000;dueDay=localDayKey(dueAt,timezone);dueKind='calendar';}
-  else if(queue<0){if(phase==='learning'||phase==='relearning'){dueAt=Date.now();dueKind='short';}else if(phase==='review'){dueAt=Date.now();dueDay=localDayKey(dueAt,timezone);dueKind='calendar';}}
+  else if(queue<0){if(phase==='learning'||phase==='relearning'){dueAt=Date.now();dueDay=localDayKey(dueAt,timezone);dueKind='short';}else if(phase==='review'){dueAt=Date.now();dueDay=localDayKey(dueAt,timezone);dueKind='calendar';}}
   if(queue===0){dueAt=0;dueDay=null;dueKind='new';}
   // Memoria FSRS que guarda Anki en cards.data ({"s":estabilidad,"d":dificultad}), si la persona usaba FSRS allí.
   let mem={};try{const j=typeof c.data==='string'&&c.data.trim().startsWith('{')?JSON.parse(c.data):null;if(j&&Number(j.s)>0&&Number(j.d)>=1)mem={fsrsS:Number(j.s),fsrsD:Math.min(10,Number(j.d))};}catch{}
@@ -113,7 +113,7 @@ async function decompressZstd(bytes,{maxOutput=MAX_FILE}={}){
   }
   // Current Chrome/Chrome Android do not consistently expose Zstandard in
   // DecompressionStream. Prefer the locally bundled decoder in the import worker.
-  const {decodeZstd}=await import('./zstd-decoder.js?v=1796306488');
+  const {decodeZstd}=await import('./zstd-decoder.js?v=1796306712');
   return decodeZstd(bytes,{maxOutput});
 }
 export async function analyzeAnkiFile(file,{onProgress=()=>{},signal,timezone='Europe/Madrid'}={}){
