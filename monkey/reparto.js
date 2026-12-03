@@ -7,7 +7,7 @@
 // acertarla o fallarla (qué intervalo le da y a qué estado pasa), y con eso propaga el número ESPERADO de repasos día a día
 // (aciertos y fallos con su probabilidad), repartiéndolos en la ventana de equilibrado del propio Monkey. Es rápido
 // (no simula tarjeta a tarjeta) y da el mismo resultado para los mismos datos.
-import {answerCard,classifyCard,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,instantForDayStart,balanceWindow,DEFAULT_CONFIG,DAY_MS} from './core.js?v=1796316910';
+import {answerCard,classifyCard,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,instantForDayStart,balanceWindow,DEFAULT_CONFIG,DAY_MS} from './core.js?v=1796317257';
 
 const ALL_DAYS={0:1,1:1,2:1,3:1,4:1,5:1,6:1};
 const stateKey=c=>c.phase==='new'?'new':`${c.phase}|${c.phase==='review'?'':(c.stepIndex??0)}|${Math.round(Number(c.nominalInterval)||0)}`;

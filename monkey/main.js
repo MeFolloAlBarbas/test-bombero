@@ -1,16 +1,16 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber} from './core.js?v=1796316910';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796316910';
-import * as drive from './drive.js?v=1796316910';
-import {createSync} from './sync.js?v=1796316910';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796316910';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796316910';
-import {planLoad,countStudyDays} from './reparto.js?v=1796316910';
-import {parseSearch,searchCards} from './search.js?v=1796316910';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796316910';
-import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1796316910';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796316910';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796316910';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796316910';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber} from './core.js?v=1796317257';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796317257';
+import * as drive from './drive.js?v=1796317257';
+import {createSync} from './sync.js?v=1796317257';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796317257';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796317257';
+import {planLoad,countStudyDays} from './reparto.js?v=1796317257';
+import {parseSearch,searchCards} from './search.js?v=1796317257';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796317257';
+import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1796317257';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796317257';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796317257';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796317257';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -258,7 +258,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796316910',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796317257',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -332,7 +332,7 @@ function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]);
   
-  const {exportApkg}=await import('./anki-export.js?v=1796316910');
+  const {exportApkg}=await import('./anki-export.js?v=1796317257');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards,notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast('Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -788,8 +788,13 @@ addEventListener('keydown',e=>{if(!e.isTrusted)return;const mk=e.ctrlKey||e.meta
 const FC=[['rgb(255, 255, 127)','amarillo'],['rgb(170, 255, 255)','azul'],['rgb(255, 170, 255)','morado']];const bar=document.createElement('div');bar.id='mk-fmt';FC.forEach(([c,n])=>{const b=document.createElement('button');b.type='button';b.textContent='N';b.title='Negrita en '+n;b.style.color=c;b.dataset.c=c;bar.append(b);});const x=document.createElement('button');x.type='button';x.textContent='Aa';x.title='Quitar negrita y color';x.dataset.c='';bar.append(x);const fmt=c=>{document.execCommand('styleWithCSS',false,false);document.execCommand('removeFormat');if(c){const s=getSelection();if(!s.rangeCount)return;const d=document.createElement('div');d.append(s.getRangeAt(0).cloneContents());document.execCommand('insertHTML',false,'<span style="color: '+c+';"><b>'+d.innerHTML+'</b></span>');}};bar.addEventListener('pointerdown',e=>e.preventDefault());bar.addEventListener('mousedown',e=>e.preventDefault());bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fmt(b.dataset.c);place();});const place=()=>{const s=getSelection();const a=s.rangeCount&&!s.isCollapsed?s.getRangeAt(0):null;const inF=a&&(a.commonAncestorContainer.nodeType===1?a.commonAncestorContainer:a.commonAncestorContainer.parentElement)?.closest('mk-f');if(!inF){bar.remove();return;}if(!bar.isConnected)document.body.append(bar);const r=a.getBoundingClientRect();const top=r.top>52?r.top-46:r.bottom+8;bar.style.top=top+'px';bar.style.left=Math.max(6,Math.min(innerWidth-bar.offsetWidth-6,r.left+r.width/2-bar.offsetWidth/2))+'px';};document.addEventListener('selectionchange',place);addEventListener('paste',e=>{const t=e.clipboardData?.getData('text/plain');if(t==null)return;e.preventDefault();document.execCommand('insertText',false,t);},true);
 addEventListener('message',e=>{if(e.source!==parent||!e.data)return;if(e.data.monkeyRender){const r=e.data.monkeyRender,st=document.querySelectorAll('style');r.styles.forEach((t,i)=>{if(st[i])st[i].textContent=t;});document.body.className=r.cls;document.body.innerHTML=r.body;scrollTo(0,0);orig.clear();init();}if(e.data.monkeyCollect)parent.postMessage({monkeyEdit:'save',fields:collect()},'*');if(typeof e.data.monkeyScroll==='number')scrollBy({top:e.data.monkeyScroll,behavior:'smooth'});});})();<\/script>`;
 // Delantera y reverso con cada campo envuelto en <mk-f data-f="Campo">. Las notas cloze se editan con el editor de HTML.
-function editableSides(card){if(!card)return null;const note=noteForCard(card),fields=note.fields||{};if(!Object.keys(fields).length)return null;const tpl=findCardTemplate(card,note,cache.templates);
-  if(tpl&&Number(tpl.modelType)===1)return null;const marked=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,`<mk-f data-f="${esc(k)}">${v??''}</mk-f>`]));
+function editableSides(card){if(!card)return null;const note=noteForCard(card),fields=note.fields||{};if(!Object.keys(fields).length)return null;let tpl=findCardTemplate(card,note,cache.templates);
+  // Preguntas anidadas (cloze, 3/12): también se editan en la tarjeta. Cada hueco se enseña revelado como
+  // <span class="cloze" data-cloze="N"> y al guardar vuelve a {{cN::…}}. La oclusión de imagen sigue en el editor de campos.
+  const cloze=tpl&&Number(tpl.modelType)===1;if(cloze&&Object.values(fields).some(v=>/image-occlusion:/i.test(v||'')))return null;
+  const toSpans=v=>String(v??'').replace(/\{\{c(\d+)::(.*?)(?:::(.*?))?\}\}/gis,(m,n,t,h)=>`<span class="cloze" data-cloze="${n}"${h?` data-hint="${esc(h)}"`:''}>${t}</span>`);
+  const marked=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,`<mk-f data-f="${esc(k)}">${cloze?toSpans(v):(v??'')}</mk-f>`]));
+  if(cloze)tpl={...tpl,qfmt:String(tpl.qfmt||'').replace(/\{\{cloze:([^}]+)\}\}/g,'{{$1}}'),afmt:String(tpl.afmt||'').replace(/\{\{cloze:([^}]+)\}\}/g,'{{$1}}')};
   const names=cache.media.filter(m=>!m.collectionId||!card.collectionId||m.collectionId===card.collectionId).map(m=>m.name).filter(Boolean);
   if(tpl){const front=replaceFields(tpl.qfmt||'{{Front}}',marked,'',(Number(card.ordinal)||0),false),back=replaceFields(tpl.afmt||'{{Back}}',marked,front,(Number(card.ordinal)||0),true);
     if(!front.includes('<mk-f')&&!back.includes('<mk-f'))return null;return {front:mapMediaRefs(front,names),back:mapMediaRefs(back,names),css:mapMediaRefs(tpl.css||card.css||'',names)};}
@@ -797,8 +802,13 @@ function editableSides(card){if(!card)return null;const note=noteForCard(card),f
 function inlineEditBarHTML(){return `<div class="mk-inline-bar"><span class="mk-muted">Editando: pulsa sobre el texto · <b>Ctrl+Enter</b> guarda · <b>Esc</b> cancela</span><div><button class="mk-quiet" data-action="edit-html">Editar HTML</button><button class="mk-secondary" data-action="cancel-inline">Cancelar</button><button class="mk-primary" data-action="inline-save">Guardar</button></div></div>`;}
 function askFrameSave(){const f=$('.mk-content-frame',root);f?.contentWindow?.postMessage({monkeyCollect:1},'*');}
 function unhydrate(html){let out=String(html);for(const [url,token] of mediaBack)if(out.includes(url))out=out.split(url).join(token);return out.replace(/monkey-media:([^"'\s)>]+)/g,(m,n)=>{try{return decodeURIComponent(n);}catch{return n;}});}
+// Huecos editados en la tarjeta (<span data-cloze="N">) → {{cN::texto}} (o {{cN::texto::pista}}).
+function reCloze(html){if(!/data-cloze=/.test(html||''))return html;const d=new DOMParser().parseFromString(`<div id="r">${html}</div>`,'text/html'),r=d.getElementById('r');
+  for(const el of [...r.querySelectorAll('span[data-cloze]')].reverse()){const n=el.getAttribute('data-cloze'),h=el.getAttribute('data-hint');const inner=el.innerHTML;
+    if(!inner.replace(/<[^>]*>|&nbsp;|\s/g,'')){el.remove();continue;}el.outerHTML=`{{c${n}::${inner}${h?'::'+h:''}}}`;}
+  return r.innerHTML;}
 async function onInlineEdit(d){if(!editing)return;if(d.monkeyEdit==='cancel'){editing=false;editingHtml=false;renderView();return;}
-  if(d.monkeyEdit==='save'){const fields=Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,unhydrate(v).replace(/<br>$/,'')]));if(!Object.keys(fields).length){editing=false;renderView();void 0;return;}
+  if(d.monkeyEdit==='save'){const fields=Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,reCloze(unhydrate(v)).replace(/<br>$/,'')]));if(!Object.keys(fields).length){editing=false;renderView();void 0;return;}
     try{await saveNoteEditor(true,fields);void 0;}catch(e){showError(e);}}}
 // Al deshacer una edición se recupera solo el contenido (el progreso de estudio se queda como esté).
 function pickContent(c){const o={};for(const k of ['frontHtml','backHtml','css','fields','tags','localContentOverride','contentRevision','templateName','noteType'])if(k in c)o[k]=c[k];return o;}
