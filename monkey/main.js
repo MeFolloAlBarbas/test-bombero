@@ -1,16 +1,16 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber} from './core.js?v=1796317985';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796317985';
-import * as drive from './drive.js?v=1796317985';
-import {createSync} from './sync.js?v=1796317985';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796317985';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796317985';
-import {planLoad,countStudyDays} from './reparto.js?v=1796317985';
-import {parseSearch,searchCards} from './search.js?v=1796317985';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796317985';
-import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1796317985';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796317985';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796317985';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796317985';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber} from './core.js?v=1796318179';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796318179';
+import * as drive from './drive.js?v=1796318179';
+import {createSync} from './sync.js?v=1796318179';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796318179';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796318179';
+import {planLoad,countStudyDays} from './reparto.js?v=1796318179';
+import {parseSearch,searchCards} from './search.js?v=1796318179';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796318179';
+import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1796318179';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796318179';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796318179';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796318179';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -81,11 +81,13 @@ function onPopState(e){if(ignorePop){ignorePop--;return;}const hs=root&&$('.mk-s
   const back=$('.mk-view-head .mk-back',root);if(view!=='study'&&back&&back.dataset.action!=='library'){back.click();return;}
   if(isFs())toggleFullscreen(false);goLibrary();}
 window.addEventListener('popstate',onPopState);
-// En pantalla completa de verdad, el navegador sale con Esc antes de que la página lo vea. Mientras editas se «reserva» Esc
-// (Keyboard Lock, Chrome/Edge) para que solo deshaga la edición y sigas en pantalla completa; estudiando, Esc sale como siempre.
-// (Con la tecla reservada, mantener Esc pulsado sigue sacando de la pantalla completa: lo garantiza el navegador.)
+// En pantalla completa de verdad, el navegador sale con Esc antes de que la página lo vea. Durante toda la pantalla completa
+// se «reserva» Esc (Keyboard Lock, Chrome/Edge) y lo gestiona Monkey: editando, deshace la edición y sigues en pantalla
+// completa; estudiando, sale de ella. Se reserva una sola vez al entrar porque Chrome vuelve a enseñar su aviso «para salir
+// de pantalla completa…» cada vez que se reserva o se suelta la tecla (3/12: al soltarla tras editar, el aviso reaparecía).
+// (Mantener Esc pulsado siempre saca de la pantalla completa: lo garantiza el navegador.)
 let escLocked=false;
-function syncEscLock(){const want=!!(editing&&view==='study'&&root&&(document.fullscreenElement===root||document.webkitFullscreenElement===root));if(want===escLocked)return;escLocked=want;
+function syncEscLock(){const want=!!(view==='study'&&root&&(document.fullscreenElement===root||document.webkitFullscreenElement===root));if(want===escLocked)return;escLocked=want;
   try{if(want)navigator.keyboard?.lock?.(['Escape'])?.catch?.(()=>{escLocked=false;});else navigator.keyboard?.unlock?.();}catch{escLocked=false;}}
 function renderView(){$('.mk-ring',root)?.classList.toggle('on',planActive());queueMicrotask(syncEscLock);if(view!=='study'&&isFs())toggleFullscreen(false);rememberStudy();const v=$('#mk-view',root);if(!v)return;for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];if(view==='library')v.innerHTML=libraryHTML();else if(view==='study')swapStudyView(v,studyHTML());else if(view==='search')v.innerHTML=searchHTML();else if(view==='settings')v.innerHTML=settingsHTML();else if(view==='statistics')v.innerHTML=statisticsHTML();else if(view==='editor')v.innerHTML=editorHTML();else if(view==='transfer'){v.innerHTML=transferHTML();paintSyncStats().catch(()=>{});}if(view==='study'&&currentCard)hydrateFrames();if(view==='editor'||(view==='study'&&editing&&editingHtml))hydrateRich();pendingFlash=null;armHistory();}
 function treeRows(nodes,depth=0){return nodes.map(d=>{const counts=dueCountsFor(new Set([d.id,...collectDesc(d)]));const expanded=expandedDecks.has(d.id);return `<div class="mk-deck-wrap"><div class="mk-deck-row" data-deck="${esc(d.id)}" style="--depth:${depth}"><button class="mk-expand" data-action="expand" data-id="${esc(d.id)}" aria-label="${expanded?'Contraer':'Expandir'}" ${d.children.length?'':'disabled'}>${d.children.length?(expanded?'▾':'▸'):'·'}</button><button class="mk-deck-name" data-action="study-deck" data-id="${esc(d.id)}">${esc(d.name)}</button><div class="mk-counts"><span class="new" title="">${counts.new}</span><span class="learning">${counts.learning}</span><span class="review">${counts.review}</span></div><button class="mk-more" data-action="deck-menu" data-id="${esc(d.id)}" aria-label="Opciones del mazo">⋯</button>${masteryLine(d)}</div>${expanded&&d.children.length?`<div class="mk-children">${treeRows(d.children,depth+1)}</div>`:''}</div>`;}).join('');}
@@ -206,7 +208,7 @@ function onKeyDown(e){if(!root||!root.isConnected||e.defaultPrevented)return;if(
 // Atajos: espacio = mostrar respuesta; 1/2/3 = Otra vez/Difícil/Bien; E = editar la tarjeta; F = pantalla completa;
 // Ctrl+Z = deshacer la última respuesta (varias veces).
 // Espacio: muestra la respuesta y, con la respuesta a la vista, marca «Bien» (como en Anki).
-function studyKey(k,ctrl){if(view!=='study'||editing)return false;if(!ctrl&&(k==='f'||k==='F')){toggleFullscreen();return true;}if(k==='Escape'&&root?.dataset.fs==='1'){toggleFullscreen(false);return true;}if(ctrl&&(k==='z'||k==='Z')){undoLastAnswer().catch(showError);return true;}if(!currentCard)return false;if(!ctrl&&(k==='e'||k==='E')){editing=true;editingHtml=!editableSides(currentCard);renderView();return true;}if(k===' '){if(!revealed){revealed=true;renderView();}else answerCurrent('good').catch(showError);return true;}if(revealed&&['1','2','3'].includes(k)){answerCurrent(({1:'again',2:'hard',3:'good'})[k]).catch(showError);return true;}return false;}
+function studyKey(k,ctrl){if(view!=='study'||editing)return false;if(!ctrl&&(k==='f'||k==='F')){toggleFullscreen();return true;}if(k==='Escape'&&isFs()){toggleFullscreen(false);return true;}if(ctrl&&(k==='z'||k==='Z')){undoLastAnswer().catch(showError);return true;}if(!currentCard)return false;if(!ctrl&&(k==='e'||k==='E')){editing=true;editingHtml=!editableSides(currentCard);renderView();return true;}if(k===' '){if(!revealed){revealed=true;renderView();}else answerCurrent('good').catch(showError);return true;}if(revealed&&['1','2','3'].includes(k)){answerCurrent(({1:'again',2:'hard',3:'good'})[k]).catch(showError);return true;}return false;}
 function onFrameMessage(e){if(root&&(e.data?.monkeyDbl||e.data?.monkeyTap)&&[...root.querySelectorAll('.mk-content-frame')].some(f=>f.contentWindow===e.source)){if(e.data.monkeyDbl){if(view==='study')toggleFullscreen();}else fsResume();return;}if(root&&e.data?.monkeyEdit&&[...root.querySelectorAll('.mk-content-frame')].some(f=>f.contentWindow===e.source)){onInlineEdit(e.data);return;}if(!root||!e.data||typeof e.data.monkeyKey!=='string')return;if(![...root.querySelectorAll('.mk-content-frame')].some(f=>f.contentWindow===e.source))return;studyKey(e.data.monkeyKey,!!e.data.ctrl);}
 function attachFrameBridge(){} // las teclas de la tarjeta llegan por postMessage (ver onFrameMessage)
 async function startStudy(id){
@@ -265,7 +267,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796317985',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796318179',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -339,7 +341,7 @@ function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]);
   
-  const {exportApkg}=await import('./anki-export.js?v=1796317985');
+  const {exportApkg}=await import('./anki-export.js?v=1796318179');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards,notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast('Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
