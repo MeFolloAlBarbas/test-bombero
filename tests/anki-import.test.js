@@ -28,3 +28,11 @@ test('la fusión explícita reutiliza rutas de mazos coincidentes y crea las que
 test('filtros de campo text, type y hint se convierten en HTML utilizable',()=>{const html=replaceFields('{{text:Front}}|{{type:Front}}|{{hint:Front}}',{Front:'<b>Agua</b>'});assert.match(html,/Agua/);assert.match(html,/^Agua\|/);assert.match(html,/input class=\"monkey-type-answer\"/);assert.match(html,/details class=\"monkey-hint\"/);});
 
 test('la identidad multimedia distingue nombres distintos aunque compartan bytes',async()=>{const {mediaIdentity}=await import('../monkey/anki-import.js');const bytes=new Uint8Array([1,2,3,4]);const a=await mediaIdentity('collection','imagen-a.png',bytes),b=await mediaIdentity('collection','imagen-b.png',bytes),again=await mediaIdentity('collection','imagen-a.png',bytes);assert.notEqual(a.id,b.id);assert.equal(a.id,again.id);assert.equal(a.sha256,b.sha256);});
+
+test('importación: las tarjetas en aprendizaje de Anki (cola 1) traen el día de vencimiento para contarse en rojo',async()=>{
+  const {ankiSchedule}=await import('../monkey/anki-import.js');
+  const due=Date.parse('2026-12-03T13:40:00Z')/1000;
+  const s=ankiSchedule({queue:1,type:1,due,ivl:0},0,'Europe/Madrid');
+  assert.equal(s.phase,'learning');assert.equal(s.dueKind,'short');assert.equal(s.dueDay,'2026-12-03');
+  const r=ankiSchedule({queue:1,type:3,due,ivl:5},0,'Europe/Madrid');assert.equal(r.phase,'relearning');assert.equal(r.dueDay,'2026-12-03');
+});
