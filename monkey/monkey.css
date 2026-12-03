@@ -234,3 +234,5 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-sheet::-webkit-scrollbar-track,.mk-mn-res::-webkit-scrollbar-track{background:transparent}
 .mk-sheet::-webkit-scrollbar-thumb,.mk-mn-res::-webkit-scrollbar-thumb{background:color-mix(in srgb,currentColor 28%,transparent);border-radius:8px}
 .mk-mn-foot{flex:0 0 auto}.mk-mn-foot a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+/* El borde de foco (teclado) de los botones agrupados va por dentro, para que no quede cortado */
+.monkey-app .mk-tools .mk-icon:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--inl,#4ea1ff)}
