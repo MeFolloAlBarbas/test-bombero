@@ -222,6 +222,12 @@ Resultado de la prueba del 28/11 (seguimos buscando la fórmula):
 (al menos las primeras). **Las hace SOLO la tarea 1 (20:37): exactamente 6 en total cada noche**, una por día de calendario
 (lunes a sábado), muy cuidadas y de temas distintos. **Las tareas 2 a 5 NO hacen ninguna pregunta de deducir** (decidido por el
 usuario el 27/11, para revisar 6 cada mañana).
+**DESTINO ACTUAL (usuario, 3/12/2026): «de momento no va a haber pregunta extra de las 20, así que vete metiéndolas según
+veas de forma homogénea en los días».** Las `ded` aceptadas entran DENTRO de las 12 del día (de 9:00 a 19:00), como mucho una
+por día y repartidas por igual entre los días futuros: `scripts/deduccion.py` (dentro de calendario.sh) pone cada una en el
+día libre más alejado de los que ya tienen otra, en el hueco de una pregunta normal de su mismo tema si la hay (nunca la
+difícil de las 20:00 ni una de intervención, examen o dibujo). El 3/12 se colocaron las 9 aceptadas entre el 4 y el 23 de
+diciembre. Lo de abajo (extra de las 20:00) queda como estaba por si el usuario la activa algún día.
 **Destino (decidido por el usuario el 27/11): una pregunta EXTRA de deducir cada día a las 20:00**, además de la difícil
 (13 preguntas al día). **DESACTIVADA hasta que el usuario lo diga (28/11): `"extra_20h": false` en tandas/estado.json; no cambiarlo sin su orden expresa.** Las `ded` se siguen haciendo y revisando, y esperan en el banco. Cuando se active: `scripts/deduccion.py` (dentro de calendario.sh) pone una `ded: 1` aceptada como 13.º id
 de cada día futuro; la web la enseña como «20:00 · extra» y el aviso push de las 20:00 es uno solo para las dos. Mientras no

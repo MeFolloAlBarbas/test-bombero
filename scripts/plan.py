@@ -5,7 +5,7 @@ Reglas:
 - 12 preguntas por día (9:00-20:00), de lunes a sábado; los domingos no hay.
 - En un mismo día no se repite tema.
 - La de las 20:00 es siempre "difícil".
-- La 13.ª (extra de deducir de las 20:00, `ded: 1`) la pone después scripts/deduccion.py.
+- Las de deducir (`ded: 1`) las coloca después scripts/deduccion.py (dentro de las 12, repartidas; o como 13.ª si extra_20h).
 - Los días ya planificados no se tocan; solo se añaden días nuevos al final.
 - Si no quedan preguntas suficientes para un día completo, el plan se detiene ahí.
 - Las preguntas de intervención (int=1) no se usan aquí: las coloca scripts/intervencion.py
@@ -32,7 +32,7 @@ HASTA = dt.date.fromisoformat(sys.argv[sys.argv.index('--hasta') + 1]) if '--has
 
 plan = json.load(open(PLAN_F, encoding='utf-8')) if os.path.exists(PLAN_F) else {}
 usadas = set(YA_USADAS_ANTES) | {i for ids in plan.values() for i in ids}
-libres = [q for q in sorted(BANK, key=lambda q: q['id']) if q['id'] not in usadas and not q.get('ded')]  # ded: hueco extra de las 20:00
+libres = [q for q in sorted(BANK, key=lambda q: q['id']) if q['id'] not in usadas and not q.get('ded')]  # ded: las reparte scripts/deduccion.py
 
 dia = max([dt.date.fromisoformat(k) for k in plan] + [INICIO - dt.timedelta(days=1)]) + dt.timedelta(days=1)
 nuevos = 0
