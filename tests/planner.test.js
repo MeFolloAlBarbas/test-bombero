@@ -12,3 +12,11 @@ test('solo adelanta cuando un día futuro está sobrecargado y no excede capacid
 test('los pasos cortos que vencen más tarde hoy reservan coste y quedan planificados',()=>{const now0=Date.parse('2026-12-02T10:00:00+01:00');const cards=[{id:'s',deckId:'d',phase:'learning',dueKind:'short',dueAt:now0+3600000,dueDay:today}];const r=allocateDay({cards,day:today,now:now0,capacityTarget:2,capacityAdaptive:2});assert.equal(r.tasks.length,1);assert.equal(r.tasks[0].kind,'short');});
 test('asignación de vencidas usa fecha teórica y orden estable de ID',()=>{const cards=[{id:'b',phase:'review',dueDay:'2026-12-01'},{id:'a',phase:'review',dueDay:'2026-12-01'},{id:'old',phase:'review',dueDay:'2026-11-30'}];const r=allocateDay({cards,day:today,capacityTarget:3,capacityAdaptive:3,observedCosts:{reviewPerCard:1.15}});assert.deepEqual(new Set(r.tasks.map(t=>t.cardId)),new Set(['old','a']));});
 test('estimación de coste móvil usa respuestas y tarjetas distintas',()=>{const costs=estimateObservedCosts([{day:'2026-12-01',longResponses:23,longDistinctCards:['a','b'],newResponses:6,newIntroduced:2}]);assert.equal(costs.reviewPerCard,11.5);assert.equal(costs.newPerNewCard,3);});
+
+test('nuevas con reparto activo: cada mazo entra en proporción a las que le quedan',async()=>{
+  const {allocateDay}=await import('../monkey/planner.js');
+  const cards=[];for(let i=0;i<300;i++)cards.push({id:'i'+i,deckId:'infra',phase:'new',sourceOrder:i});for(let i=0;i<100;i++)cards.push({id:'a'+i,deckId:'acs',phase:'new',sourceOrder:i});
+  const r=allocateDay({cards,day:'2026-12-03',config:{globalNewLimit:40},deckPriority:['acs','infra'],proportionalNew:true});
+  const n=r.tasks.filter(t=>t.kind==='new'),acs=n.filter(t=>t.deckId==='acs').length;
+  assert.equal(n.length,40);assert.ok(acs>=9&&acs<=11,`acs=${acs}`);
+});
