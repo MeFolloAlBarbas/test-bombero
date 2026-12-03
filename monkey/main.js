@@ -1,16 +1,16 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber} from './core.js?v=1796318359';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796318359';
-import * as drive from './drive.js?v=1796318359';
-import {createSync} from './sync.js?v=1796318359';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796318359';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796318359';
-import {planLoad,countStudyDays} from './reparto.js?v=1796318359';
-import {parseSearch,searchCards} from './search.js?v=1796318359';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796318359';
-import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1796318359';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796318359';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796318359';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796318359';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber} from './core.js?v=1796318888';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796318888';
+import * as drive from './drive.js?v=1796318888';
+import {createSync} from './sync.js?v=1796318888';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796318888';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796318888';
+import {planLoad,countStudyDays} from './reparto.js?v=1796318888';
+import {parseSearch,searchCards} from './search.js?v=1796318888';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796318888';
+import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1796318888';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796318888';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796318888';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796318888';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -209,7 +209,7 @@ function onKeyDown(e){if(!root||!root.isConnected||e.defaultPrevented)return;if(
 // Ctrl+Z = deshacer la última respuesta (varias veces).
 // Espacio: muestra la respuesta y, con la respuesta a la vista, marca «Bien» (como en Anki).
 function studyKey(k,ctrl){if(view!=='study'||editing)return false;if(!ctrl&&(k==='f'||k==='F')){toggleFullscreen();return true;}if(k==='Escape'&&isFs()){toggleFullscreen(false);return true;}if(ctrl&&(k==='z'||k==='Z')){undoLastAnswer().catch(showError);return true;}if(!currentCard)return false;if(!ctrl&&(k==='e'||k==='E')){editing=true;editingHtml=!editableSides(currentCard);renderView();return true;}if(k===' '){if(!revealed){revealed=true;renderView();}else answerCurrent('good').catch(showError);return true;}if(revealed&&['1','2','3'].includes(k)){answerCurrent(({1:'again',2:'hard',3:'good'})[k]).catch(showError);return true;}return false;}
-function onFrameMessage(e){if(root&&(e.data?.monkeyDbl||e.data?.monkeyTap)&&[...root.querySelectorAll('.mk-content-frame')].some(f=>f.contentWindow===e.source)){if(e.data.monkeyDbl){if(view==='study')toggleFullscreen();}else fsResume();return;}if(root&&e.data?.monkeyEdit&&[...root.querySelectorAll('.mk-content-frame')].some(f=>f.contentWindow===e.source)){onInlineEdit(e.data);return;}if(!root||!e.data||typeof e.data.monkeyKey!=='string')return;if(![...root.querySelectorAll('.mk-content-frame')].some(f=>f.contentWindow===e.source))return;studyKey(e.data.monkeyKey,!!e.data.ctrl);}
+function onFrameMessage(e){if(root&&e.data?.monkeyPasteImage&&editing&&[...root.querySelectorAll('.mk-content-frame[data-kind=ed]')].some(f=>f.contentWindow===e.source)){const src=e.source;(async()=>{const {name,blob}=await storePastedImage(new Uint8Array(e.data.monkeyPasteImage),currentCard);const url=await blobToDataURL(blob);mediaBack.set(url,`monkey-media:${encodeURIComponent(name)}`);src.postMessage({monkeyInsertImage:url},'*');})().catch(showError);return;}if(root&&(e.data?.monkeyDbl||e.data?.monkeyTap)&&[...root.querySelectorAll('.mk-content-frame')].some(f=>f.contentWindow===e.source)){if(e.data.monkeyDbl){if(view==='study')toggleFullscreen();}else fsResume();return;}if(root&&e.data?.monkeyEdit&&[...root.querySelectorAll('.mk-content-frame')].some(f=>f.contentWindow===e.source)){onInlineEdit(e.data);return;}if(!root||!e.data||typeof e.data.monkeyKey!=='string')return;if(![...root.querySelectorAll('.mk-content-frame')].some(f=>f.contentWindow===e.source))return;studyKey(e.data.monkeyKey,!!e.data.ctrl);}
 function attachFrameBridge(){} // las teclas de la tarjeta llegan por postMessage (ver onFrameMessage)
 async function startStudy(id){
   waitingTask=null;deckId=id;const d=cache.decks.find(x=>x.id===id);deckName=d?.fullName||d?.name||'Mazo';
@@ -267,7 +267,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796318359',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796318888',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -341,7 +341,7 @@ function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]);
   
-  const {exportApkg}=await import('./anki-export.js?v=1796318359');
+  const {exportApkg}=await import('./anki-export.js?v=1796318888');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards,notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast('Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -552,6 +552,31 @@ document.addEventListener('input',e=>{if(e.target?.id==='mk-search-q'&&root?.con
 // Faltaba en main.js (lo usa activateDueTasks): espera a que termine una transacción IndexedDB.
 function txDone(tx){return new Promise((resolve,reject)=>{tx.oncomplete=()=>resolve();tx.onerror=tx.onabort=()=>reject(tx.error||new Error("Transacción IndexedDB fallida"));});}
 
+
+// ---- Pegar imágenes con Ctrl+V y cambiarles el tamaño (3/12) ----
+// Guarda la imagen pegada como un archivo más de la nota (igual que «Adjuntar imagen») y devuelve su nombre.
+async function storePastedImage(bytes,card){if(!card)throw new Error('No hay una nota abierta.');if(bytes.length<1||bytes.length>EDITOR_MEDIA_MAX_BYTES)throw new Error('La imagen es demasiado grande (máximo 64 MB).');
+  const format=sniffMediaBytes(bytes);if(format.tag!=='image')throw new Error('Lo que hay en el portapapeles no es una imagen.');
+  const name=`monkey-${uid().replace(/-/g,'').slice(0,12)}.${format.ext}`,identity=await mediaIdentity(card.collectionId||'manual',name,bytes),blob=new Blob([bytes],{type:format.mime});
+  await putMedia(db,{id:identity.id,blob,mime:format.mime,name,sha256:identity.sha256,collectionId:card.collectionId||'manual'});
+  cache.media.push({id:identity.id,name,mime:format.mime,size:bytes.length,collectionId:card.collectionId||'manual',pending:false});editorSessionMediaIds.push(identity.id);return {name,blob};}
+// Al pulsar una imagen dentro de lo editable sale un marco con un tirador en la esquina: arrastrando se cambia el ancho
+// (el alto sigue la proporción). Supr o Retroceso con la imagen marcada la quita. Se usa en la página y dentro de la tarjeta.
+function setupImgResize(doc,sel){let cur=null;const box=doc.createElement('div'),h=doc.createElement('div'),lab=doc.createElement('div');
+  box.setAttribute('style','position:absolute;z-index:98;border:2px solid #8fcbcb;border-radius:3px;pointer-events:none;box-sizing:border-box');
+  h.setAttribute('style','position:absolute;right:-8px;bottom:-8px;width:16px;height:16px;border-radius:4px;background:#8fcbcb;cursor:nwse-resize;pointer-events:auto;touch-action:none');
+  lab.setAttribute('style','position:absolute;right:0;top:-24px;font:12px system-ui,sans-serif;color:#111;background:#8fcbcb;border-radius:4px;padding:1px 6px;white-space:nowrap');
+  box.append(h,lab);const win=doc.defaultView;
+  const place=()=>{if(!cur||!cur.isConnected){hide();return;}const r=cur.getBoundingClientRect();box.style.left=(r.left+win.scrollX)+'px';box.style.top=(r.top+win.scrollY)+'px';box.style.width=r.width+'px';box.style.height=r.height+'px';lab.textContent=Math.round(r.width)+' px';};
+  const hide=()=>{cur=null;box.remove();};
+  doc.addEventListener('click',e=>{const im=e.target&&e.target.closest?e.target.closest(sel):null;if(im&&im.closest('[contenteditable=true]')){cur=im;if(!box.isConnected)doc.body.append(box);place();}else if(!box.contains(e.target))hide();},true);
+  doc.addEventListener('keydown',e=>{if(!cur||!box.isConnected)return;if(e.key==='Escape'){hide();return;}if((e.key==='Delete'||e.key==='Backspace')&&doc.getSelection().isCollapsed){e.preventDefault();e.stopPropagation();cur.remove();hide();}},true);
+  h.addEventListener('pointerdown',e=>{if(!cur)return;e.preventDefault();e.stopPropagation();h.setPointerCapture(e.pointerId);const x0=e.clientX,w0=cur.getBoundingClientRect().width;
+    const mv=ev=>{const w=Math.max(24,Math.round(w0+ev.clientX-x0));cur.style.width=w+'px';cur.style.height='auto';cur.removeAttribute('width');cur.removeAttribute('height');place();};
+    const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);};
+    h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);});
+  win.addEventListener('resize',place);win.addEventListener('scroll',place,true);}
+if(typeof document!=='undefined'&&!window.__mkImgResize){window.__mkImgResize=1;setupImgResize(document,'.mk-rich img');}
 function blobToDataURL(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob);});}
 
 // ---- Avisos y menús propios (2/12): sustituyen a alert/confirm/prompt del navegador ----
@@ -794,7 +819,7 @@ const EDIT_CSS='#mk-fmt{position:fixed;z-index:99;display:flex;gap:4px;padding:5
 const EDIT_BRIDGE=nonce=>`<script nonce="${nonce}">(()=>{let fs=[];const orig=new Map();const init=()=>{fs=[...document.querySelectorAll('mk-f')];fs.forEach(f=>{f.contentEditable='true';f.spellcheck=true;orig.set(f,f.innerHTML);});};if(document.readyState==='loading')addEventListener('DOMContentLoaded',init);else init();
 const collect=()=>{const out={},changed={};for(const f of fs){const k=f.dataset.f,v=f.innerHTML;if(v!==orig.get(f)){out[k]=v;changed[k]=1;}}return out;};
 addEventListener('keydown',e=>{if(!e.isTrusted)return;const mk=e.ctrlKey||e.metaKey,lk=(e.key||'').toLowerCase();if(mk&&!e.shiftKey&&!e.altKey&&(lk==='u'||lk==='b'||lk==='i')){e.preventDefault();document.execCommand('styleWithCSS',false,false);document.execCommand(lk==='u'?'underline':lk==='b'?'bold':'italic');return;}if(mk&&e.key==='Enter'){e.preventDefault();parent.postMessage({monkeyEdit:'save',fields:collect()},'*');}else if(e.key==='Escape'){e.preventDefault();esc();}},true);const esc=()=>parent.postMessage({monkeyEdit:Object.keys(collect()).length?'dirty':'cancel'},'*');addEventListener('message',e=>{if(e.source===parent&&e.data&&e.data.monkeyEscape)esc();});
-const FC=[['rgb(255, 255, 127)','amarillo'],['rgb(170, 255, 255)','azul'],['rgb(255, 170, 255)','morado']];const bar=document.createElement('div');bar.id='mk-fmt';FC.forEach(([c,n])=>{const b=document.createElement('button');b.type='button';b.textContent='N';b.title='Negrita en '+n;b.style.color=c;b.dataset.c=c;bar.append(b);});const x=document.createElement('button');x.type='button';x.textContent='Aa';x.title='Quitar negrita y color';x.dataset.c='';bar.append(x);const fmt=c=>{document.execCommand('styleWithCSS',false,false);document.execCommand('removeFormat');if(c){const s=getSelection();if(!s.rangeCount)return;const d=document.createElement('div');d.append(s.getRangeAt(0).cloneContents());document.execCommand('insertHTML',false,'<span style="color: '+c+';"><b>'+d.innerHTML+'</b></span>');}};bar.addEventListener('pointerdown',e=>e.preventDefault());bar.addEventListener('mousedown',e=>e.preventDefault());bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fmt(b.dataset.c);place();});const place=()=>{const s=getSelection();const a=s.rangeCount&&!s.isCollapsed?s.getRangeAt(0):null;const inF=a&&(a.commonAncestorContainer.nodeType===1?a.commonAncestorContainer:a.commonAncestorContainer.parentElement)?.closest('mk-f');if(!inF){bar.remove();return;}if(!bar.isConnected)document.body.append(bar);const r=a.getBoundingClientRect();const top=r.top>52?r.top-46:r.bottom+8;bar.style.top=top+'px';bar.style.left=Math.max(6,Math.min(innerWidth-bar.offsetWidth-6,r.left+r.width/2-bar.offsetWidth/2))+'px';};document.addEventListener('selectionchange',place);addEventListener('paste',e=>{const t=e.clipboardData?.getData('text/plain');if(t==null)return;e.preventDefault();document.execCommand('insertText',false,t);},true);
+const FC=[['rgb(255, 255, 127)','amarillo'],['rgb(170, 255, 255)','azul'],['rgb(255, 170, 255)','morado']];const bar=document.createElement('div');bar.id='mk-fmt';FC.forEach(([c,n])=>{const b=document.createElement('button');b.type='button';b.textContent='N';b.title='Negrita en '+n;b.style.color=c;b.dataset.c=c;bar.append(b);});const x=document.createElement('button');x.type='button';x.textContent='Aa';x.title='Quitar negrita y color';x.dataset.c='';bar.append(x);const fmt=c=>{document.execCommand('styleWithCSS',false,false);document.execCommand('removeFormat');if(c){const s=getSelection();if(!s.rangeCount)return;const d=document.createElement('div');d.append(s.getRangeAt(0).cloneContents());document.execCommand('insertHTML',false,'<span style="color: '+c+';"><b>'+d.innerHTML+'</b></span>');}};bar.addEventListener('pointerdown',e=>e.preventDefault());bar.addEventListener('mousedown',e=>e.preventDefault());bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fmt(b.dataset.c);place();});const place=()=>{const s=getSelection();const a=s.rangeCount&&!s.isCollapsed?s.getRangeAt(0):null;const inF=a&&(a.commonAncestorContainer.nodeType===1?a.commonAncestorContainer:a.commonAncestorContainer.parentElement)?.closest('mk-f');if(!inF){bar.remove();return;}if(!bar.isConnected)document.body.append(bar);const r=a.getBoundingClientRect();const top=r.top>52?r.top-46:r.bottom+8;bar.style.top=top+'px';bar.style.left=Math.max(6,Math.min(innerWidth-bar.offsetWidth-6,r.left+r.width/2-bar.offsetWidth/2))+'px';};document.addEventListener('selectionchange',place);let pr=null;addEventListener('paste',e=>{const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(i=>i.kind==='file'&&String(i.type).indexOf('image/')===0);if(it){e.preventDefault();const s=getSelection();pr=s.rangeCount?s.getRangeAt(0).cloneRange():null;it.getAsFile().arrayBuffer().then(b=>parent.postMessage({monkeyPasteImage:b},'*',[b]));return;}const t=e.clipboardData?.getData('text/plain');if(t==null)return;e.preventDefault();document.execCommand('insertText',false,t);},true);addEventListener('message',e=>{if(e.source!==parent||!e.data||!e.data.monkeyInsertImage)return;const s=getSelection(),sc=pr&&pr.startContainer,host=sc&&(sc.nodeType===1?sc:sc.parentElement).closest('mk-f');if(host)host.focus();if(pr){s.removeAllRanges();s.addRange(pr);}const html='<img src="'+e.data.monkeyInsertImage+'" alt="">';if(!document.execCommand('insertHTML',false,html)&&host)host.insertAdjacentHTML('beforeend',html);pr=null;});(${setupImgResize.toString()})(document,'mk-f img');
 addEventListener('message',e=>{if(e.source!==parent||!e.data)return;if(e.data.monkeyRender){const r=e.data.monkeyRender,st=document.querySelectorAll('style');r.styles.forEach((t,i)=>{if(st[i])st[i].textContent=t;});document.body.className=r.cls;document.body.innerHTML=r.body;scrollTo(0,0);orig.clear();init();}if(e.data.monkeyCollect)parent.postMessage({monkeyEdit:'save',fields:collect()},'*');if(typeof e.data.monkeyScroll==='number')scrollBy({top:e.data.monkeyScroll,behavior:'smooth'});});})();<\/script>`;
 // Delantera y reverso con cada campo envuelto en <mk-f data-f="Campo">. Las notas cloze se editan con el editor de HTML.
 function editableSides(card){if(!card)return null;const note=noteForCard(card),fields=note.fields||{};if(!Object.keys(fields).length)return null;let tpl=findCardTemplate(card,note,cache.templates);
@@ -818,10 +843,10 @@ function reCloze(html){if(!/data-cloze=/.test(html||''))return html;const d=new 
   return r.innerHTML;}
 // Esc en modo edición (3/12): sin cambios sale; con cambios avisa en el botón y un segundo Esc sale sin guardar.
 let escArmed=0;
-function editEscape(){if(escArmed&&Date.now()-escArmed<3000){escArmed=0;editing=false;editingHtml=false;renderView();return;}
+function editEscape(){if(escArmed&&Date.now()-escArmed<3000){escArmed=0;editing=false;editingHtml=false;discardEditorMedia().catch(()=>{});renderView();return;}
   const f=[...root.querySelectorAll('.mk-content-frame[data-kind=ed]')].pop();if(f)f.contentWindow?.postMessage({monkeyEscape:1},'*');else{editing=false;renderView();}}
-async function onInlineEdit(d){if(!editing)return;if(d.monkeyEdit==='cancel'){escArmed=0;editing=false;editingHtml=false;renderView();return;}
-  if(d.monkeyEdit==='dirty'){if(escArmed&&Date.now()-escArmed<3000){escArmed=0;editing=false;editingHtml=false;renderView();return;}escArmed=Date.now();flashBtn('[data-action=inline-save]','Esc otra vez: salir sin guardar',3000);return;}
+async function onInlineEdit(d){if(!editing)return;if(d.monkeyEdit==='cancel'){escArmed=0;editing=false;editingHtml=false;discardEditorMedia().catch(()=>{});renderView();return;}
+  if(d.monkeyEdit==='dirty'){if(escArmed&&Date.now()-escArmed<3000){escArmed=0;editing=false;editingHtml=false;discardEditorMedia().catch(()=>{});renderView();return;}escArmed=Date.now();flashBtn('[data-action=inline-save]','Esc otra vez: salir sin guardar',3000);return;}
   if(d.monkeyEdit==='save'){const fields=Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,reCloze(unhydrate(v)).replace(/<br>$/,'')]));if(!Object.keys(fields).length){editing=false;renderView();void 0;return;}
     try{await saveNoteEditor(true,fields);void 0;}catch(e){showError(e);}}}
 // Al deshacer una edición se recupera solo el contenido (el progreso de estudio se queda como esté).
@@ -962,7 +987,7 @@ function dayBadgeHTML(){const all=new Set(cache.decks.map(d=>d.id)),c=dueCountsF
 // Línea finísima bajo cada mazo: parte que ya está en el tope de 16 días.
 function masteryLine(d){const ids=new Set([d.id,...collectDesc(d)]),domN=dominada();let tot=0,dom=0;for(const c of cache.cards){if(c.deletedAt||c.suspended||!ids.has(c.deckId))continue;tot++;if(c.phase==='review'&&(c.nominalInterval||0)>=domN)dom++;}
   if(!tot)return '';const p=dom/tot;return `<span class="mk-mastery" title="${Math.round(p*100)} % en el tope de ${dominada()} días (${dom.toLocaleString('es-ES')} de ${tot.toLocaleString('es-ES')})"><i style="width:${(p*100).toFixed(2)}%"></i></span>`;}
-if(typeof document!=='undefined'&&!window.__mkRichPaste){window.__mkRichPaste=1;document.addEventListener('paste',e=>{const el=e.target?.closest?.('.mk-rich');if(!el)return;const t=e.clipboardData?.getData('text/plain');if(t==null)return;e.preventDefault();document.execCommand('insertText',false,t);},true);}
+if(typeof document!=='undefined'&&!window.__mkRichPaste){window.__mkRichPaste=1;document.addEventListener('paste',e=>{const img=[...(e.clipboardData?.items||[])].find(i=>i.kind==='file'&&/^image\//.test(i.type));const ta=e.target?.closest?.('textarea[data-note-field]');if(ta&&img){e.preventDefault();const file=img.getAsFile(),a=ta.selectionStart,z=ta.selectionEnd;(async()=>{const {name}=await storePastedImage(new Uint8Array(await file.arrayBuffer()),view==='study'?currentCard:editingCard);const tag=`<img src="${name}" alt="">`;ta.setRangeText(tag,a,z,'end');ta.focus();})().catch(showError);return;}const el=e.target?.closest?.('.mk-rich');if(!el)return;if(img){e.preventDefault();const file=img.getAsFile(),sl=getSelection(),rg=sl.rangeCount&&el.contains(sl.getRangeAt(0).startContainer)?sl.getRangeAt(0).cloneRange():null;(async()=>{const {name,blob}=await storePastedImage(new Uint8Array(await file.arrayBuffer()),view==='study'?currentCard:editingCard);const html=`<img src="${URL.createObjectURL(blob)}" data-mk-orig="${esc(name)}" alt="">`;el.focus();const s2=getSelection();if(rg){s2.removeAllRanges();s2.addRange(rg);}if(!document.execCommand('insertHTML',false,html))el.insertAdjacentHTML('beforeend',html);await hydrateRich();})().catch(showError);return;}const t=e.clipboardData?.getData('text/plain');if(t==null)return;e.preventDefault();document.execCommand('insertText',false,t);},true);}
 // (3/12) Quitado a petición del usuario el aviso «N hoy · esta tanda de 50 en X min» que salía cada 50 tarjetas.
 
 // ---- Destino de la importación (2/12) ----
