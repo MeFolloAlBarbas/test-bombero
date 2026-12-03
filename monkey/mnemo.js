@@ -1,6 +1,6 @@
 // Palabras para números con el código del método Campayo (3/12).
 // 0 R · 1 T D · 2 N Ñ · 3 M · 4 C K Q · 5 L · 6 S Z X · 7 F · 8 CH G J · 9 V B P W
-// Las vocales, la H y la Y no cuentan nunca. La C ante e/i suena como Z (6). «queso» = 46; «guerra» = 80; «jamón» = 832.
+// Las vocales, la H y la Y no cuentan nunca. La C es siempre 4 (cine = 42); CH es 8. «queso» = 46; «guerra» = 80; «jamón» = 832.
 export const CODE_TABLE=[['0','R'],['1','T D'],['2','N Ñ'],['3','M'],['4','C K Q'],['5','L'],['6','S Z X'],['7','F'],['8','CH G J'],['9','V B P W']];
 export const DEFAULT_OPTS={};
 const VOW='aeiouáéíóúü';
@@ -11,7 +11,7 @@ export function wordCode(word,opts=DEFAULT_OPTS){
   const w=strip(String(word).toLowerCase());let out='';
   for(let i=0;i<w.length;i++){const c=w[i],n=w[i+1]||'',n2=w[i+2]||'';
     if(VOW.includes(c)||c==='h')continue;
-    if(c==='c'){if(n==='h'){out+='8';i++;}else if(n==='e'||n==='i')out+='6';else out+='4';continue;}
+    if(c==='c'){if(n==='h'){out+='8';i++;}else out+='4';continue;}   // la C es siempre 4; CH es 8
     if(c==='l'){if(n==='l')i++;out+='5';continue;}
     if(c==='r'){if(n==='r')i++;out+='0';continue;}
     if(c==='q'){out+='4';if(n==='u')i++;continue;}
