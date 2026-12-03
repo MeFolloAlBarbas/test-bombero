@@ -1,16 +1,16 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber} from './core.js?v=1796323945';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796323945';
-import * as drive from './drive.js?v=1796323945';
-import {createSync} from './sync.js?v=1796323945';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796323945';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796323945';
-import {planLoad,countStudyDays} from './reparto.js?v=1796323945';
-import {parseSearch,searchCards} from './search.js?v=1796323945';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796323945';
-import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1796323945';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796323945';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796323945';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796323945';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber} from './core.js?v=1796324853';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796324853';
+import * as drive from './drive.js?v=1796324853';
+import {createSync} from './sync.js?v=1796324853';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796324853';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796324853';
+import {planLoad,countStudyDays} from './reparto.js?v=1796324853';
+import {parseSearch,searchCards} from './search.js?v=1796324853';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796324853';
+import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1796324853';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796324853';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796324853';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796324853';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -247,7 +247,11 @@ function currentDeckCardsFor(id){const ids=new Set([id,...collectDesc(id)]);retu
 function txComplete(tx){return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||new Error('Transacción IndexedDB fallida'));});}
 async function activateDueTasks(){if(!session)return;const all=await getTasksForSession(db,session.id),now=Date.now();const tx=db.transaction('tasks','readwrite');for(const t of all){if(t.sessionId===session?.id&&t.status==='waiting'&&t.dueAt<=now){t.status='pending';t.kind='short';t.order=-1;tx.objectStore('tasks').put(t);}}await txDone(tx);sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);}
 async function nextTask(){await activateDueTasks();sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);if((newCfg().globalNewLimit==null||planQuota(todayKey())!=null)&&sessionTasks.filter(t=>t.kind==='new'&&t.status==='pending').length<10){await topUpNewCards();sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);}const capNew=newCapReached();if(capNew){const extra=(await getTasksForSession(db,session.id)).filter(t=>t.status==='pending'&&t.kind==='new');if(extra.length){for(const t of extra)await deleteOne(db,'tasks',t.id);sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);}}
-  const task=sessionTasks.find(t=>t.status==='pending'&&(!t.dueAt||t.dueAt<=Date.now())&&!(capNew&&t.kind==='new'));if(!task){currentTask=null;currentCard=null;revealed=false;const all=await getTasksForSession(db,session.id),unfinished=all.some(t=>t.sessionId===session.id&&(t.status==='pending'||t.status==='waiting'));if(!unfinished&&session.status!=='completed'){session.status='completed';session.completedAt=Date.now();await putOne(db,'sessions',session);}return;}currentTask=task;currentCard=cache.cards.find(c=>c.id===task.cardId)||await getOne(db,'cards',task.cardId);if(!currentCard){task.status='done';await putOne(db,'tasks',task);return nextTask();}const baseCard=await getOne(db,'cards',currentCard.id);if(!baseCard)await putOne(db,'cards',currentCard);if(currentCard.phase==='new'&&!currentCard.introducedDay){await markIntroducedAtomic(db,currentCard.id,localDayKey(Date.now(),cache.settings.timezone),(await getOne(db,'meta','deviceId'))?.value||'device');currentCard=await getOne(db,'cards',currentCard.id)||currentCard;}
+  // (3/12) Tareas caducadas: la tarjeta ya se respondió después de crear la tarea (en otro dispositivo, que sincroniza, o por
+  // otra tarea) y ya no le toca hoy. Antes salía igualmente, como roja, sin contar en el rojo: el contador se quedaba quieto.
+  const now0=Date.now(),today0=todayKey(),stale=t=>{const c=cache.cards.find(x=>x.id===t.cardId);if(!c||!(c.lastAnsweredAt>(t.createdAt||0)))return false;
+    return c.dueKind==='short'?(Number(c.dueAt)||0)>now0+20*60e3:!!c.dueDay&&c.dueDay>today0;};
+  let task=null;for(const t of sessionTasks){if(t.status!=='pending'||(t.dueAt&&t.dueAt>now0)||(capNew&&t.kind==='new'))continue;if(stale(t)){t.status='done';t.stale=true;await putOne(db,'tasks',t);continue;}task=t;break;}if(!task){currentTask=null;currentCard=null;revealed=false;const all=await getTasksForSession(db,session.id),unfinished=all.some(t=>t.sessionId===session.id&&(t.status==='pending'||t.status==='waiting'));if(!unfinished&&session.status!=='completed'){session.status='completed';session.completedAt=Date.now();await putOne(db,'sessions',session);}return;}currentTask=task;currentCard=cache.cards.find(c=>c.id===task.cardId)||await getOne(db,'cards',task.cardId);if(!currentCard){task.status='done';await putOne(db,'tasks',task);return nextTask();}const baseCard=await getOne(db,'cards',currentCard.id);if(!baseCard)await putOne(db,'cards',currentCard);if(currentCard.phase==='new'&&!currentCard.introducedDay){await markIntroducedAtomic(db,currentCard.id,localDayKey(Date.now(),cache.settings.timezone),(await getOne(db,'meta','deviceId'))?.value||'device');currentCard=await getOne(db,'cards',currentCard.id)||currentCard;}
   revealed=false;}
 async function answerCurrent(grade){if(busy||!currentCard||!currentTask)return;busy=true;root?.querySelectorAll('.mk-rate').forEach(b=>b.disabled=true);try{   // sin repintar aquí: repintar dos veces hacía parpadear la tarjeta
     const device=(await getOne(db,'meta','deviceId'))?.value||'device';const opId=`${device}:${uid()}`;const uDay=localDayKey(Date.now(),cache.settings.timezone),before={card:structuredClone(await getOne(db,'cards',currentCard.id)||currentCard),task:structuredClone(currentTask),day:uDay,daily:await getOne(db,'daily',uDay),sessionId:session.id,opId};const r=await saveAnswerAtomic(db,{cardId:currentCard.id,grade,sessionId:session.id,taskId:currentTask.id,answeredAt:Date.now(),config:schedConfig(currentCard.id),deviceId:device,operationId:opId,expectedRevision:currentCard.revision||0});
@@ -268,7 +272,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796323945',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796324853',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -342,7 +346,7 @@ function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]);
   
-  const {exportApkg}=await import('./anki-export.js?v=1796323945');
+  const {exportApkg}=await import('./anki-export.js?v=1796324853');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards,notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast('Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
