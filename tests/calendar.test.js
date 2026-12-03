@@ -82,13 +82,32 @@ test('estricto: el reparto de fechas ya programadas nunca pasa del tope ni cae e
 });
 
 // ===== Modo FSRS (3/12): pasos de Anki, tope elegido, nunca en descanso =====
-test('FSRS: aprendizaje 1 min / 10 min y reaprendizaje 10 min, como Anki', () => {
+test('FSRS: paso único de 10 min (aprender y reaprender) y pasos de Anki si se configuran', () => {
   const cfg={scheduler:'fsrs',fsrsMaxInterval:60,week,timezone:tz},t=Date.parse('2027-01-04T09:00:00+01:00');
-  let r=answerCard({id:'a',phase:'new'},'again',t,cfg);assert.equal(r.intervalMs,60_000);assert.equal(r.card.phase,'learning');
-  r=answerCard({id:'a',phase:'new'},'good',t,cfg);assert.equal(r.intervalMs,600_000);
-  r=answerCard(r.card,'good',t+600_000,cfg);assert.equal(r.card.phase,'review');assert.ok(r.card.nominalInterval>=1);
+  let r=answerCard({id:'a',phase:'new'},'again',t,cfg);assert.equal(r.intervalMs,600_000);assert.equal(r.card.phase,'learning');
+  r=answerCard({id:'a',phase:'new'},'hard',t,cfg);assert.equal(r.intervalMs,900_000);
+  r=answerCard({id:'a',phase:'new'},'good',t,cfg);assert.equal(r.card.phase,'review','con un solo paso, Bien la primera vez ya gradúa');assert.ok(r.card.nominalInterval>=1);
   const fail=answerCard({...r.card},'again',Date.parse(r.card.dueDay+'T10:00:00+01:00'),cfg);
   assert.equal(fail.card.phase,'relearning');assert.equal(fail.intervalMs,600_000);
+  const back=answerCard(fail.card,'good',Date.parse(r.card.dueDay+'T10:10:00+01:00'),cfg);assert.equal(back.card.phase,'review');assert.ok(back.card.nominalInterval>=1);
+  const anki={...cfg,fsrsLearningSteps:[1,10]};
+  r=answerCard({id:'b',phase:'new'},'again',t,anki);assert.equal(r.intervalMs,60_000);
+  r=answerCard({id:'b',phase:'new'},'hard',t,anki);assert.equal(r.intervalMs,330_000);
+  r=answerCard({id:'b',phase:'new'},'good',t,anki);assert.equal(r.intervalMs,600_000);
+  r=answerCard(r.card,'good',t+600_000,anki);assert.equal(r.card.phase,'review');
+});
+test('FSRS: tarjetas que vienen del método Monkey a mitad de sus pasos no se rompen', () => {
+  const cfg={scheduler:'fsrs',fsrsMaxInterval:60,week,timezone:tz},t=Date.parse('2027-01-05T09:00:00+01:00');
+  for(const phase of ['learning','relearning'])for(const si of [0,3,7,null]){
+    const r=answerCard({id:'m',phase,stepIndex:si,nominalInterval:4,lastAnsweredAt:t-4*DAY_MS},'good',t,cfg);
+    assert.ok(Number.isFinite(r.intervalMs)&&r.intervalMs>0,`${phase} ${si}`);assert.ok(r.card.fsrsS>0&&r.card.fsrsD>=1);}
+});
+test('FSRS: el mismo día cuenta poco (memoria a corto plazo) y con el método Monkey la memoria FSRS se descarta', () => {
+  const cfg={scheduler:'fsrs',fsrsMaxInterval:60,week,timezone:tz},t=Date.parse('2027-01-04T09:00:00+01:00');
+  const a=answerCard({id:'s',phase:'new'},'again',t,cfg).card,b=answerCard(a,'good',t+600_000,cfg).card;
+  assert.ok(b.fsrsS>=a.fsrsS&&b.fsrsS<a.fsrsS*1.5,'un repaso el mismo día sube poco la estabilidad');
+  const m=answerCard({...b,phase:'review',nominalInterval:2,lastAnsweredAt:t},'good',t+2*DAY_MS,{week,timezone:tz}).card;
+  assert.equal(m.fsrsS,undefined);assert.equal(m.fsrsD,undefined);
 });
 test('FSRS: Difícil nunca da más que Bien y nada supera el tope ni cae en descanso', () => {
   for(const MAX of [20,45,90]){const cfg={scheduler:'fsrs',fsrsMaxInterval:MAX,week,timezone:tz};
