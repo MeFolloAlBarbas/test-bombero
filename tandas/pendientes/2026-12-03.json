@@ -3655,6 +3655,938 @@
      18
     ]
    }
+  },
+  {
+   "id": 1558,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "Según el Reglamento, ¿cómo son las actuaciones del Servicio de Extinción de Incendios para los usuarios?",
+   "o": [
+    "De pago según la Ordenanza fiscal, salvo cuando se salvan vidas.",
+    "Gratuitas, salvo las falsas alarmas, que se cobran a quien las da.",
+    "Gratuitas, salvo beneficio o provocación especial de alguien concreto."
+   ],
+   "c": 2,
+   "o4": "Gratuitas siempre, por ser un servicio esencial.",
+   "que": "Las actuaciones son <mark>gratuitas</mark>. Pero si <mark>benefician especialmente</mark> a personas determinadas o son <mark>provocadas especialmente</mark> por ellas, pagan los derechos según la <mark>tarifa de la Ordenanza fiscal</mark>.",
+   "porque": "Lo pagan todos con sus impuestos; cuando alguien concreto saca un provecho especial o causa la salida, es justo que lo pague él y no el resto de vecinos.",
+   "ojo": "Las falsas alarmas no se cobran por tarifa: el Ayuntamiento las <mark>denuncia</mark> para exigir responsabilidades a sus autores.",
+   "rec": "Gratis para todos… salvo para quien se beneficia o lo provoca.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 1.7 (pág. 2)",
+   "tq": "¿Son gratuitas las actuaciones del Servicio?",
+   "ta": "Sí, salvo beneficio o provocación especial de alguien.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     2
+    ]
+   }
+  },
+  {
+   "id": 1559,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "El dueño de un local en llamas se niega a que entren los bomberos porque «no ha pedido el servicio». Según el Reglamento, la recepción y el uso del Servicio por los ciudadanos:",
+   "o": [
+    "Son voluntarios para particulares y obligatorios para empresas.",
+    "Son voluntarios, salvo que el fuego amenace a terceros.",
+    "Son obligatorios, por ser un servicio esencial para la protección civil."
+   ],
+   "c": 2,
+   "o4": "Son voluntarios si el afectado firma su renuncia.",
+   "que": "Por su carácter de <mark>servicio esencial</mark> para la protección civil y la tranquilidad comunitaria, la recepción y el uso del Servicio se declaran <mark>obligatorios</mark>, tanto para personas individuales como para personas jurídicas.",
+   "porque": "Un incendio nunca afecta solo a su dueño: el humo, la propagación y el riesgo para los vecinos hacen que no pueda dejarse a su voluntad.",
+   "ojo": "No hace falta que haya terceros amenazados ni se distingue entre particulares y empresas: es obligatorio para personas individuales y jurídicas.",
+   "rec": "Servicio esencial = servicio obligatorio.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 1.5 (pág. 2)",
+   "tq": "Recepción y uso del Servicio por los ciudadanos",
+   "ta": "Obligatorios (servicio esencial).",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     2
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1560,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "Según el art. 1.4 del Reglamento del Cuerpo de Bomberos, ante un siniestro con riesgo inminente para las personas o daños graves en los bienes, las intervenciones se entienden justificadas en todo caso:",
+   "o": [
+    "Aunque se lesionen derechos individuales o se causen perjuicios patrimoniales.",
+    "Aunque se causen perjuicios, si antes se avisa al propietario.",
+    "Aunque se lesionen derechos, si lo autoriza el Jefe de Guardia."
+   ],
+   "c": 0,
+   "o4": "Solo si las autoriza previamente el Alcalde.",
+   "que": "Las intervenciones se entienden <mark>justificadas en todo caso</mark> ante siniestros o calamidades con riesgo inminente para la integridad o tranquilidad de las personas o daños graves en los bienes, <mark>aunque se lesionen derechos individuales</mark> o haya que <mark>producir perjuicios patrimoniales</mark>.",
+   "porque": "En una emergencia no da tiempo a pedir permisos: forzar una puerta, entrar en un domicilio o romper un cristal puede ser la única forma de salvar vidas o evitar daños mayores.",
+   "ojo": "Este mismo artículo exige respetar los derechos fundamentales; no se contradice: la justificación es solo para situaciones de siniestro o calamidad real.",
+   "rec": "Siniestro real → justificada, aunque duela (derechos o bolsillo).",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 1.4 (pág. 2)",
+   "tq": "Intervención que lesiona derechos o causa perjuicios",
+   "ta": "Justificada en todo caso si hay siniestro.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     2
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1561,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "Un Alcalde de otra comunidad autónoma pide con urgencia efectivos a Madrid por una catástrofe. Según el Reglamento, ¿quién puede ordenar el envío y con qué formalidad?",
+   "o": [
+    "El Alcalde de Madrid, sin formalidad alguna.",
+    "El Director de Servicios, sin formalidad alguna.",
+    "El Alcalde de Madrid, previo convenio con ese municipio."
+   ],
+   "c": 0,
+   "o4": "El Gobierno de la nación, por resolución escrita.",
+   "que": "A <mark>petición urgente y sin formalidad alguna</mark> del Gobierno de la nación, de la autoridad de Protección Civil de la comunidad autónoma o del <mark>Alcalde del municipio</mark>, el <mark>Alcalde de Madrid</mark> puede ordenar el envío de efectivos y material a cualquier lugar de España si el siniestro es una catástrofe o calamidad pública.",
+   "porque": "En una catástrofe cuentan las horas: exigir papeles o convenios previos retrasaría la ayuda cuando más falta hace.",
+   "ojo": "Los convenios existen, pero para otra cosa: actuación conjunta con los <mark>municipios limítrofes</mark> y auxilio a la Comunidad de Madrid.",
+   "rec": "Catástrofe lejos: lo pide cualquiera de los tres, lo ordena el Alcalde, sin papeles.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 2.4 (pág. 2)",
+   "tq": "¿Quién ordena el envío a una catástrofe en otra región?",
+   "ta": "El Alcalde de Madrid, sin formalidad alguna.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     2
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1562,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "En una catástrofe fuera de Madrid, ¿de quién recibe instrucciones el funcionario de mayor categoría que está al frente de la expedición del Cuerpo?",
+   "o": [
+    "De la Autoridad que dirija en el lugar el restablecimiento de la normalidad.",
+    "Del Jefe de Guardia de Madrid, que coordina a distancia.",
+    "Del Alcalde de Madrid o del Concejal en quien delegue."
+   ],
+   "c": 0,
+   "o4": "Del mando más antiguo de los bomberos locales.",
+   "que": "Las dotaciones actúan bajo sus <mark>mandos naturales</mark>, pero el jefe de la expedición <mark>cumple las instrucciones de la Autoridad</mark> que dirija en ese lugar las tareas para restablecer la normalidad. A esa autoridad puede hacerle <mark>observaciones técnicas</mark> para usar mejor y con menos riesgo al personal y el material.",
+   "porque": "La autoridad del lugar es la que conoce el conjunto de la emergencia; si cada servicio que llega siguiera sus propias órdenes, no habría coordinación.",
+   "ojo": "Son dos niveles: los bomberos obedecen a sus mandos; su jefe, a la autoridad local.",
+   "rec": "Bomberos → su jefe; su jefe → la autoridad del lugar.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 2.4 (págs. 2-3)",
+   "tq": "Jefe de la expedición fuera de Madrid: ¿instrucciones de quién?",
+   "ta": "De la Autoridad que dirija en el lugar.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "id": 1563,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "Una empresa de Madrid tiene personal y medios propios especializados contra el fuego. Si sufre un incendio, ¿en cuál de estos casos NO está obligado a actuar el Servicio municipal?",
+   "o": [
+    "Se produce una situación de intranquilidad ciudadana.",
+    "La magnitud supera la capacidad de respuesta de sus medios.",
+    "El siniestro causa heridos entre el personal de la empresa."
+   ],
+   "c": 2,
+   "o4": "El incendio se declara en horario nocturno.",
+   "que": "El Servicio no está obligado a actuar en locales de entidades con <mark>medios y personal propios especializados</mark>, salvo que: la <mark>magnitud supere su capacidad</mark> de respuesta eficaz, haya <mark>riesgo de propagación</mark> a fincas colindantes o se produzca <mark>intranquilidad ciudadana</mark>. Los heridos no figuran como excepción.",
+   "porque": "Las excepciones miran a lo que la empresa no puede controlar o a lo que sale de su recinto: un fuego que la desborda, que amenaza a los vecinos o que alarma a la ciudad.",
+   "ojo": "Que no esté obligado no significa que no pueda ir; y si actúa en estos casos, cobra en todo caso.",
+   "rec": "Tres excepciones: «me desborda», «salta al vecino», «alarma la calle».",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 2.5 (pág. 3)",
+   "tq": "Empresa con medios propios: excepciones a no actuar",
+   "ta": "Magnitud, propagación a colindantes, intranquilidad ciudadana.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     3
+    ]
+   }
+  },
+  {
+   "id": 1564,
+   "t": "Reglamento Bomberos",
+   "d": "difícil",
+   "q": "Los bomberos municipales apagan un incendio que desbordó al servicio contra incendios propio de una empresa. Según el Reglamento, ¿paga la empresa la actuación?",
+   "o": [
+    "Sí, en todo caso, según la tarifa de la Ordenanza fiscal.",
+    "No: si actuar era obligatorio por la magnitud, es gratuita.",
+    "Solo si el incendio lo provocó la propia empresa."
+   ],
+   "c": 0,
+   "o4": "No, porque el servicio es esencial y gratuito.",
+   "que": "Las actuaciones en locales de entidades con <mark>medios propios contra incendios</mark> <mark>devengan derechos en todo caso</mark> según la tarifa de la Ordenanza fiscal, aunque el Servicio haya tenido que intervenir porque el siniestro superaba sus medios.",
+   "porque": "Esas empresas tienen sus propios medios porque su actividad lo exige; si aun así necesitan al Servicio municipal, el coste no debe recaer en el resto de vecinos.",
+   "ojo": "La trampa es aplicar la regla general (gratis salvo que lo provoque o beneficie a alguien): para estas empresas hay una regla especial que manda pagar siempre.",
+   "rec": "Empresa con bomberos propios: si vamos, paga siempre.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 2.7 (pág. 3)",
+   "tq": "Empresa con medios propios: ¿paga la actuación?",
+   "ta": "Sí, en todo caso (tarifa de la Ordenanza).",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     3
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1565,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "Tras inspeccionar un siniestro en el que se incumplían las medidas de seguridad, ¿qué puede hacer el Departamento dentro de sus funciones de prevención e investigación?",
+   "o": [
+    "Imponer la sanción como agente de la autoridad municipal.",
+    "Ordenar la clausura del local hasta que se corrija.",
+    "Proponer la iniciación de un expediente sancionador."
+   ],
+   "c": 2,
+   "o4": "Archivar el caso si no hubo víctimas.",
+   "que": "El Departamento inspecciona y estudia los siniestros, emite un <mark>informe técnico razonado</mark> de sus causas, propone medidas correctoras y puede hacer <mark>propuestas de iniciación de expediente sancionador</mark> por incumplir las medidas de seguridad.",
+   "porque": "Los bomberos investigan y aportan el informe técnico, pero sancionar es una potestad del órgano competente del Ayuntamiento, con su procedimiento y garantías.",
+   "ojo": "El verbo clave es «proponer»: aunque en servicio sean agentes de la autoridad municipal, no sancionan ni clausuran.",
+   "rec": "Bomberos: investigan e informan; proponen, no sancionan.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 3.2 (pág. 3)",
+   "tq": "Siniestro con incumplimientos: ¿qué hace el Departamento?",
+   "ta": "Propone iniciar expediente sancionador.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     3
+    ]
+   }
+  },
+  {
+   "id": 1566,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "Según el Reglamento, la colaboración del Cuerpo en misiones de seguridad ciudadana y protección civil no afecta a la relación orgánica y jerárquica de sus componentes, salvo lo dispuesto en:",
+   "o": [
+    "La Ley Orgánica de Fuerzas y Cuerpos de Seguridad.",
+    "La Ley de los Estados de Alarma, Excepción y Sitio.",
+    "La Ley del Sistema Nacional de Protección Civil."
+   ],
+   "c": 1,
+   "o4": "El Plan Territorial de Emergencias de la Comunidad.",
+   "que": "Colaborar con otras organizaciones en seguridad ciudadana y protección civil <mark>no cambia la dependencia</mark> de los bomberos de sus mandos, <mark>salvo</mark> lo que disponga la <mark>Ley de los Estados de Alarma, Excepción y Sitio</mark>.",
+   "porque": "En un estado de alarma, excepción o sitio la ley permite que una autoridad única dirija todos los servicios; fuera de esos casos, cada cuerpo sigue con su cadena de mando.",
+   "ojo": "La Ley de Protección Civil también es tema, pero no es la excepción que cita el Reglamento.",
+   "rec": "Solo un estado de alarma, excepción o sitio rompe la cadena de mando.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 3.4 (pág. 3)",
+   "tq": "Colaboración en seguridad ciudadana: ¿cuándo cambia la jerarquía?",
+   "ta": "Solo según la Ley de Estados de Alarma, Excepción y Sitio.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     3
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1567,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "¿Cuál de estas categorías NO pertenece a la escala Técnica o de Mando del Cuerpo de Bomberos?",
+   "o": [
+    "Oficial.",
+    "Suboficial.",
+    "Subinspector."
+   ],
+   "c": 1,
+   "o4": "Inspector Jefe.",
+   "que": "La escala <mark>Técnica o de Mando</mark> la forman: Jefe de Departamento o Inspector Jefe, Jefe de Sección o <mark>Subinspector</mark> y <mark>Oficiales</mark>. El <mark>Suboficial</mark> es la categoría más alta de la escala <mark>Operativa o Ejecutiva</mark>.",
+   "porque": "Las dos escalas separan a quien dirige el Servicio (técnicos) de quien manda directamente en la intervención (suboficiales, sargentos y cabos).",
+   "ojo": "Que «Suboficial» suene a mando engaña: manda, pero dentro de la escala Operativa.",
+   "rec": "Técnica: Inspector Jefe, Subinspector, Oficial. Operativa: de Suboficial para abajo.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 6 (pág. 4)",
+   "tq": "¿El Suboficial es de la escala Técnica?",
+   "ta": "No, es la categoría más alta de la Operativa.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     4
+    ]
+   }
+  },
+  {
+   "id": 1568,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "En la pirámide de la escala Técnica o de Mando del esquema, ¿qué categoría falta en el hueco?",
+   "o": [
+    "Suboficial o Inspector.",
+    "Jefe de Sección o Subinspector.",
+    "Jefe de Zona o Subinspector."
+   ],
+   "c": 1,
+   "o4": "Jefe de Guardia o Subinspector.",
+   "que": "De arriba abajo, la escala Técnica es: <mark>Jefe de Departamento o Inspector Jefe</mark>, <mark>Jefe de Sección o Subinspector</mark> y <mark>Oficiales</mark>.",
+   "porque": "Cada categoría tiene dos nombres equivalentes (el del cargo y el del grado), como en otros cuerpos jerarquizados.",
+   "ojo": "Jefe de Zona y Jefe de Guardia existen, pero son puestos (el jefe del Parque y el Oficial responsable de la guardia), no categorías de la escala.",
+   "rec": "Inspector Jefe → Sub-inspector → Oficial: el «sub» va justo debajo del Inspector.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 6 (pág. 4)",
+   "tq": "Escala Técnica: categoría intermedia",
+   "ta": "Jefe de Sección o Subinspector.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     4
+    ]
+   },
+   "dib": 1,
+   "img": "<svg viewBox=\"0 0 320 180\" role=\"img\" aria-label=\"Pirámide de la escala Técnica o de Mando con tres niveles: arriba Jefe de Departamento o Inspector Jefe, en medio un hueco con interrogación, abajo Oficiales\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><polygon points=\"160,20 215,70 105,70\"/><polygon points=\"105,74 215,74 255,120 65,120\" stroke-dasharray=\"4 3\"/><polygon points=\"65,124 255,124 295,170 25,170\"/></g><g fill=\"currentColor\" font-family=\"sans-serif\" text-anchor=\"middle\"><text x=\"160\" y=\"52\" font-size=\"9\">Jefe de Dpto.</text><text x=\"160\" y=\"63\" font-size=\"8\">Inspector Jefe</text><text x=\"160\" y=\"104\" font-size=\"20\" font-weight=\"bold\">?</text><text x=\"160\" y=\"152\" font-size=\"11\">Oficiales</text></g></svg>"
+  },
+  {
+   "id": 1569,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "Según el art. 10 del Reglamento, ¿a partir de qué edad puede integrarse un Bombero en el Servicio de Apoyo Técnico si lo prescriben los servicios médicos o lo pide voluntariamente?",
+   "o": [
+    "60 años.",
+    "55 años.",
+    "50 años."
+   ],
+   "c": 2,
+   "o4": "45 años.",
+   "que": "Pueden integrarse en el Apoyo Técnico los Bomberos que, <mark>cumplidos los 50 años</mark>, lo prescriban los servicios médicos o lo <mark>soliciten voluntariamente</mark>.",
+   "porque": "Es una puerta abierta antes de la edad de paso obligatoria, para quien ya nota el desgaste físico de la atención directa.",
+   "ojo": "No confundir con el anexo: el pase <mark>por edad</mark> es a los 55 (Bombero) y a los 60 (conductores y mandos).",
+   "rec": "50 se puede (si el médico lo dice o lo pides); 55 toca.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 10.3 (pág. 5)",
+   "tq": "Apoyo Técnico por prescripción médica o voluntario: ¿desde qué edad?",
+   "ta": "Desde los 50 años.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     5
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1570,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "¿De qué fases constan los procesos de promoción interna para ascender en la Escala Ejecutiva?",
+   "o": [
+    "Concurso de méritos y periodo de prácticas.",
+    "Oposición libre y curso selectivo de formación.",
+    "Concurso-oposición y curso selectivo de formación."
+   ],
+   "c": 2,
+   "o4": "Concurso-oposición y periodo de prácticas.",
+   "que": "Constan de <mark>dos fases</mark>: una de <mark>concurso-oposición</mark> y otra de <mark>curso selectivo de formación</mark>. Las bases de cada convocatoria fijan los méritos, los ejercicios y cómo es el curso.",
+   "porque": "El concurso valora la trayectoria, la oposición los conocimientos y el curso prepara para el nuevo puesto de mando.",
+   "ojo": "Es promoción interna, no oposición libre: solo pueden presentarse miembros del propio Cuerpo.",
+   "rec": "Ascenso = concurso + oposición + curso.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 12.1 (pág. 5)",
+   "tq": "Fases de la promoción interna",
+   "ta": "Concurso-oposición y curso selectivo.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1571,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "En la promoción interna de la Escala Ejecutiva, ¿quiénes tienen derecho a concurrir a la convocatoria de una categoría?",
+   "o": [
+    "Solo los de la categoría inmediatamente inferior.",
+    "Los de cualquier categoría inferior con la antigüedad exigida.",
+    "Los de las dos categorías inmediatamente inferiores."
+   ],
+   "c": 2,
+   "o4": "Los de las tres categorías inmediatamente inferiores.",
+   "que": "Pueden concurrir los miembros de la Escala que pertenezcan a las <mark>dos categorías inmediatas inferiores</mark> a la de las plazas, si reúnen los requisitos (expediente sin sanciones graves y la antigüedad exigida).",
+   "porque": "Permite saltar una categoría (de Bombero a Sargento, por ejemplo) a quien acumula experiencia, sin abrir el ascenso a cualquiera.",
+   "ojo": "Por eso la antigüedad distingue el salto: Bombero a Sargento pide diez años y Cabo a Sargento, cuatro.",
+   "rec": "Dos escalones por debajo: puedes saltar uno.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 12.1 (pág. 5)",
+   "tq": "¿Quién puede concurrir a la promoción interna?",
+   "ta": "Las dos categorías inmediatamente inferiores.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     5
+    ]
+   }
+  },
+  {
+   "id": 1572,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "Según el art. 12 del Reglamento, ¿qué nota desfavorable en el expediente impide concurrir a la promoción interna?",
+   "o": [
+    "Una sanción disciplinaria superior a apercibimiento, salvo las prescritas.",
+    "Cualquier sanción disciplinaria, incluido el apercibimiento.",
+    "Una sanción por falta muy grave, aunque ya esté prescrita."
+   ],
+   "c": 0,
+   "o4": "Cualquier parte disciplinario, aunque no haya terminado en sanción.",
+   "que": "Para concurrir no puede figurar en el expediente una nota desfavorable por <mark>sanción disciplinaria superior a apercibimiento</mark>, <mark>salvo las prescritas</mark> legalmente.",
+   "porque": "El apercibimiento es la sanción más leve; si cerrara el ascenso, una falta pequeña pesaría toda la carrera. Y lo prescrito ya no debe perjudicar.",
+   "ojo": "Errata del temario: el manual dice «sanción disciplinaria superior <mark>o</mark> apercibimiento»; el sentido es «superior <mark>a</mark> apercibimiento» (el apercibimiento, la sanción más leve, no impide). El tribunal podría copiar la frase literal. Y lo prescrito tampoco impide.",
+   "rec": "Por encima del apercibimiento y sin prescribir → fuera.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 12.1 (pág. 5)",
+   "tq": "Sanción que impide la promoción interna",
+   "ta": "Superior a apercibimiento, salvo prescritas.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     5
+    ]
+   },
+   "ex": 1,
+   "revisar": "Errata del temario: el manual pone «superior o apercibimiento»; la pregunta lo interpreta como «superior a apercibimiento»."
+  },
+  {
+   "id": 1573,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "¿Cuál de estas funciones NO corresponde a la Escuela del Cuerpo de Bomberos según el Reglamento?",
+   "o": [
+    "Aprobar las bases de las convocatorias de ingreso y ascenso.",
+    "Organizar ciclos de conferencias abiertos también al público.",
+    "Redactar textos y material didáctico relativo al Servicio."
+   ],
+   "c": 0,
+   "o4": "Organizar los cursos selectivos de ingreso en el Cuerpo.",
+   "que": "La Escuela organiza los cursos de ingreso, ascenso, especialización y reciclaje; organiza <mark>conferencias y coloquios</mark> también de divulgación general; y hace <mark>propuestas de bases técnicas</mark> para las convocatorias y redacta el <mark>material didáctico</mark>.",
+   "porque": "La Escuela es quien sabe qué debe dominar un bombero, por eso propone el contenido técnico; pero aprobar las bases corresponde al órgano municipal que convoca.",
+   "ojo": "El verbo cambia todo: la Escuela <mark>propone</mark> bases técnicas, no las aprueba.",
+   "rec": "Escuela: forma, divulga y propone.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 14.1 (pág. 6)",
+   "tq": "¿La Escuela aprueba las bases de las convocatorias?",
+   "ta": "No, solo propone las bases técnicas.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1574,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "Además de la formación profesional, ¿qué enseñanzas deben impartirse en todos los cursos de la Escuela, en especial en los de ingreso y ascenso?",
+   "o": [
+    "Sobre el mando y la obediencia propias del Cuerpo.",
+    "Sobre el respeto y la corrección con los ciudadanos.",
+    "Sobre la ponderación, la prudencia y la discreción."
+   ],
+   "c": 0,
+   "o4": "Sobre la normativa de prevención de incendios.",
+   "que": "En todos los cursos, y sobre todo en los de <mark>ingreso y ascenso</mark>, además de la formación profesional se imparten enseñanzas sobre <mark>el mando y la obediencia</mark> propias del Cuerpo.",
+   "porque": "Es un cuerpo jerarquizado: quien entra debe aprender a obedecer y quien asciende, a mandar.",
+   "ojo": "Ponderación, prudencia y discreción son las virtudes del mando; respeto y corrección, las normas de cortesía: salen en el Reglamento, pero no en este artículo.",
+   "rec": "Ingreso y ascenso → mando y obediencia.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 14.2 (pág. 6)",
+   "tq": "Enseñanzas obligatorias en los cursos de la Escuela",
+   "ta": "Sobre el mando y la obediencia.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     6
+    ]
+   }
+  },
+  {
+   "id": 1575,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "El Oficial de un Parque está ausente y le sustituye un Suboficial. Según el Reglamento, ¿qué funciones tiene el Suboficial durante la sustitución?",
+   "o": [
+    "Las mismas que el Reglamento señala para el Oficial.",
+    "Las de Suboficial; el mando del Parque pasa al Jefe de Zona.",
+    "Las suyas, colaborando con el Jefe de Guardia en el mando."
+   ],
+   "c": 0,
+   "o4": "Las de Suboficial, sin poder firmar el parte de relevo.",
+   "que": "Si el Suboficial tiene un <mark>Parque a su mando</mark> o <mark>sustituye al Oficial</mark> por ausencia, sus funciones son <mark>las mismas que las del Oficial</mark>. Si no, hace guardias de 24 h, asiste a siniestros y colabora con el Oficial en el mando del Parque.",
+   "porque": "El Parque no puede quedar sin quien ejerza todas las funciones de su jefe; quien le sustituye las asume completas.",
+   "ojo": "Además, quien desempeña un mando accidentalmente también tiene la consideración de mando.",
+   "rec": "Sustituye al Oficial → actúa como Oficial.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 19 (pág. 7)",
+   "tq": "Suboficial que sustituye al Oficial",
+   "ta": "Tiene las funciones del Oficial.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     7
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1576,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "¿Qué función tiene el Sargento que NO tiene el Cabo según el Reglamento?",
+   "o": [
+    "Colaborar en la formación del personal.",
+    "Realizar guardias de 24 horas en los Parques.",
+    "Pasar revista a la dotación al término del siniestro."
+   ],
+   "c": 0,
+   "o4": "Asistir a los siniestros que se le ordenen.",
+   "que": "El <mark>Sargento</mark>, además de guardias de 24 h y asistir a siniestros, <mark>colabora en la formación del personal</mark> y con el Suboficial en el mando del Parque. El <mark>Cabo</mark>, como primero de una dotación, <mark>pasa revista</mark> al término del siniestro y en el relevo.",
+   "porque": "El Sargento, con más experiencia, transmite conocimientos; el Cabo es el mando directo de la dotación y responde de que quede lista tras cada salida.",
+   "ojo": "Las guardias de 24 horas las hacen todas las categorías de la escala Operativa.",
+   "rec": "Sargento enseña; Cabo revisa.",
+   "f": "Reglamento del Cuerpo de Bomberos, arts. 20 y 21 (págs. 7-8)",
+   "tq": "Función del Sargento que no tiene el Cabo",
+   "ta": "Colaborar en la formación del personal.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     7,
+     8
+    ]
+   }
+  },
+  {
+   "id": 1577,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "¿Cuándo debe emitir informe el Cabo tras asistir a un siniestro?",
+   "o": [
+    "En su caso, como el Sargento y el Suboficial.",
+    "Cuando actúe como jefe de la dotación.",
+    "Solo cuando se lo ordene el Jefe de Guardia."
+   ],
+   "c": 1,
+   "o4": "Nunca: el informe lo hace siempre el mando del Parque.",
+   "que": "El Cabo asiste a los siniestros que se le ordenen, <mark>emitiendo informe cuando actúe como jefe de la dotación</mark>.",
+   "porque": "Informa quien ha mandado la intervención: si el Cabo dirigía la dotación, es quien sabe qué se hizo y por qué.",
+   "ojo": "Para el Sargento y el Suboficial el Reglamento dice «en su caso»; para el Cabo concreta el caso: cuando es jefe de dotación.",
+   "rec": "Cabo jefe de dotación → Cabo informa.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 21.2 (pág. 8)",
+   "tq": "¿Cuándo informa el Cabo?",
+   "ta": "Cuando actúa como jefe de la dotación.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     8
+    ]
+   }
+  },
+  {
+   "id": 1578,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "¿Cuándo debe el Bombero conductor revisar y poner a punto los vehículos que tiene asignados?",
+   "o": [
+    "Al final de la guardia, antes del relevo.",
+    "Inmediatamente después del relevo.",
+    "Al regresar de cada siniestro."
+   ],
+   "c": 1,
+   "o4": "Una vez por semana, con el Cabo de Conductores.",
+   "que": "El Bombero conductor efectúa la <mark>revisión y puesta a punto</mark> de sus vehículos <mark>inmediatamente después del relevo</mark>, informando de las anomalías observadas.",
+   "porque": "Al empezar la guardia el conductor comprueba que el vehículo con el que va a salir está listo y detecta lo que haya quedado del turno anterior.",
+   "ojo": "Al regresar del siniestro pasa revista el Cabo, como primero de la dotación; la del conductor va con el relevo.",
+   "rec": "Relevo hecho, vehículo revisado.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 24.2 (pág. 8)",
+   "tq": "¿Cuándo revisa el conductor sus vehículos?",
+   "ta": "Inmediatamente después del relevo.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     8
+    ]
+   }
+  },
+  {
+   "id": 1579,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "Según el Reglamento, ¿quién puede ordenar que un bombero asista a un siniestro fuera de su turno por la importancia de este?",
+   "o": [
+    "El jefe del Departamento, compensándolo debidamente.",
+    "El Jefe de Guardia, sin compensación por ser servicio esencial.",
+    "El Jefe de Guardia, compensándolo debidamente."
+   ],
+   "c": 0,
+   "o4": "El mando del Parque, compensándolo con días libres.",
+   "que": "Todos deben <mark>asistir a siniestros fuera de su turno</mark> cuando su importancia lo requiera <mark>por orden del jefe del Departamento</mark>, <mark>compensándose debidamente</mark>.",
+   "porque": "Sacar de su descanso a personal libre es excepcional y afecta a todo el Servicio, por eso lo decide el máximo responsable del Departamento y se compensa.",
+   "ojo": "El Jefe de Guardia dirige los siniestros de su turno con los efectivos de guardia; la orden de llamar a los que están libres la da el jefe del Departamento.",
+   "rec": "Fuera de turno: lo ordena el jefe del Departamento y se paga.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 26.7 (pág. 9)",
+   "tq": "Siniestro fuera de turno: ¿quién lo ordena?",
+   "ta": "El jefe del Departamento (con compensación).",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1580,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "Un bombero recibe de su superior una orden sobre la que tiene dudas graves y fundadas. Según el Reglamento:",
+   "o": [
+    "Puede consultarlo con el superior antes de cumplirla.",
+    "Puede negarse a cumplirla y dar parte por escrito.",
+    "Debe cumplirla sin dilación y consultar después."
+   ],
+   "c": 0,
+   "o4": "Debe pedir que se la den por escrito.",
+   "que": "Las órdenes se cumplen <mark>sin dilación</mark> y ateniéndose a su contenido; no obstante, <mark>podrá consultarse al superior</mark> si quien debe cumplirlas tiene <mark>dudas graves y fundadas</mark>.",
+   "porque": "Cumplir a ciegas una orden mal entendida puede costar caro en una intervención; la consulta evita errores sin romper la disciplina.",
+   "ojo": "La consulta es una excepción a «sin dilación», no un derecho a desobedecer.",
+   "rec": "Duda grave y fundada → pregunta antes.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 27.2 (pág. 9)",
+   "tq": "Orden con dudas graves y fundadas",
+   "ta": "Puede consultarse al superior.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     9
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1581,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "Según el Reglamento, ¿qué ha de ser virtud primordial de quien ejerce el mando?",
+   "o": [
+    "La ponderación, la prudencia y la discreción.",
+    "El respeto, la corrección y la discreción.",
+    "La disciplina, la firmeza y el ejemplo."
+   ],
+   "c": 0,
+   "o4": "La iniciativa, la libertad y la eficacia.",
+   "que": "<mark>La ponderación, la prudencia y la discreción</mark> han de ser virtud primordial de quien manda: no prodigar las reprensiones salvo con fundado motivo y dar órdenes claras, precisas y concretas.",
+   "porque": "Un mando que reprende por todo o da órdenes confusas pierde autoridad y crea errores; la mesura hace que sus órdenes se respeten.",
+   "ojo": "Respeto, corrección, prudencia y discreción son las normas de cortesía con las autoridades ajenas al Cuerpo, no las virtudes del mando.",
+   "rec": "Mando PPD: Ponderación, Prudencia, Discreción.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 28.2 (pág. 9)",
+   "tq": "Virtud primordial de quien ejerce el mando",
+   "ta": "Ponderación, prudencia y discreción.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     9
+    ]
+   }
+  },
+  {
+   "id": 1582,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "Un Cabo dirige su dotación en un incendio. Según el Reglamento, ¿hasta cuándo permanece en el mando?",
+   "o": [
+    "Hasta que se dé por controlado el siniestro.",
+    "Hasta que le releve formalmente el Jefe de Guardia.",
+    "Hasta que llegue al lugar un mando de mayor categoría."
+   ],
+   "c": 1,
+   "o4": "Hasta que llegue el jefe de su Parque.",
+   "que": "Quien esté al frente de una o varias dotaciones actuantes <mark>permanece en el mando hasta que sea relevado formalmente por el Jefe de Guardia</mark>.",
+   "porque": "Un relevo formal evita que haya dos personas mandando a la vez o un vacío de mando en mitad de la intervención.",
+   "ojo": "La llegada de un superior no basta por sí sola: se le dan novedades, pero el cambio de mando requiere un relevo formal.",
+   "rec": "Mandas hasta que el Jefe de Guardia te releve.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 31.2 (pág. 10)",
+   "tq": "¿Hasta cuándo manda el jefe de las dotaciones?",
+   "ta": "Hasta que le releve formalmente el Jefe de Guardia.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     10
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1583,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "Dos Sargentos, ambos de guardia, coinciden en un servicio y hay colisión en el mando. Según el art. 31 del Reglamento, ¿qué criterios se siguen y en qué orden?",
+   "o": [
+    "Mayor edad, antigüedad en la categoría y antigüedad en el Cuerpo.",
+    "Antigüedad en el Cuerpo, antigüedad en la categoría y mayor edad.",
+    "Antigüedad en la categoría, antigüedad en el Cuerpo y mayor edad."
+   ],
+   "c": 2,
+   "o4": "Antigüedad en la categoría, mayor edad y antigüedad en el Cuerpo.",
+   "que": "Entre iguales prevalece primero el que esté <mark>de guardia</mark>. Si persiste la colisión: <mark>1.º antigüedad en la categoría</mark>, <mark>2.º antigüedad en el Cuerpo</mark> y, en su defecto, <mark>3.º mayor edad</mark>.",
+   "porque": "Lo que más pesa es la experiencia en ese puesto de mando concreto; la edad solo decide si todo lo demás empata.",
+   "ojo": "Primero va la antigüedad en la categoría, no en el Cuerpo: un Sargento con menos años de bombero pero más de Sargento manda.",
+   "rec": "Guardia → Categoría → Cuerpo → Cumpleaños.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 31.3 (pág. 10)",
+   "tq": "Colisión de mando entre iguales de guardia: orden de criterios",
+   "ta": "Antigüedad en categoría, en el Cuerpo, edad.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     10
+    ]
+   },
+   "ex": 1
+  },
+  {
+   "id": 1584,
+   "t": "Reglamento Bomberos",
+   "d": "difícil",
+   "q": "Durante un incendio llega al lugar el Alcalde de Madrid y da una indicación sobre la intervención. ¿Qué debe hacer quien está al mando?",
+   "o": [
+    "Darle las novedades al terminar, por medio del parte.",
+    "Indicarle cortésmente que solo recibe órdenes de sus mandos internos.",
+    "Darle de inmediato las novedades y cumplir sus órdenes."
+   ],
+   "c": 2,
+   "o4": "Remitirle al Jefe de Guardia, único que puede recibir sus órdenes.",
+   "que": "Cuando se presentan en un siniestro las <mark>autoridades municipales del art. 4</mark> (el <mark>Alcalde</mark> o en quien delegue) o mandos superiores, el que está al mando les <mark>da de inmediato las novedades</mark> y <mark>cumple las órdenes</mark> que le dicten.",
+   "porque": "El Cuerpo depende directamente del Alcalde: no es una autoridad ajena sino la cúspide de su propia cadena de mando.",
+   "ojo": "La trampa es la regla de no admitir órdenes de autoridades extrañas: el propio Reglamento la aplica «sin perjuicio» de la dependencia del Alcalde.",
+   "rec": "Autoridad ajena → explicas que no. Alcalde → novedades y obedeces.",
+   "f": "Reglamento del Cuerpo de Bomberos, arts. 30 y 32 (págs. 9-10)",
+   "tq": "Llega el Alcalde al siniestro: ¿qué hace el mando?",
+   "ta": "Le da novedades al momento y cumple sus órdenes.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     9,
+     10
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1585,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "Según el Reglamento, ¿cuándo es extraordinaria una orden?",
+   "o": [
+    "Cuando responde a hechos de destacada importancia o solemnidad, o es urgente.",
+    "Cuando la dicta un escalón de mando distinto de la Dirección.",
+    "Cuando afecta a la generalidad de los miembros del Cuerpo."
+   ],
+   "c": 0,
+   "o4": "Cuando se da verbalmente durante un siniestro.",
+   "que": "Son <mark>extraordinarias</mark> las órdenes que responden a hechos de <mark>destacada importancia o solemnidad</mark> y/o cuyo conocimiento requiere <mark>urgencia especial</mark>. Las ordinarias se publican con regularidad para asuntos sin especial importancia ni urgencia.",
+   "porque": "Clasificarlas así sirve para saber cómo y cuándo darlas a conocer: las ordinarias van en la Orden del Cuerpo; las extraordinarias, en cuanto lo exija su urgencia.",
+   "ojo": "Afectar a todos hace una orden <mark>general</mark>, no extraordinaria; son clasificaciones distintas que se combinan.",
+   "rec": "Extra = importante, solemne o urgente.",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 35.2 (pág. 10)",
+   "tq": "Orden extraordinaria",
+   "ta": "Importancia o solemnidad destacada, o urgencia especial.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     10
+    ]
+   }
+  },
+  {
+   "id": 1586,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "Una orden es extraordinaria por su contenido. Antes de darla a conocer al personal, ¿a quién debe comunicarse, siempre que sea posible?",
+   "o": [
+    "A las Centrales Sindicales.",
+    "A las autoridades municipales superiores.",
+    "Al Jefe de Guardia de ese turno."
+   ],
+   "c": 1,
+   "o4": "A los jefes de Zona de todos los Parques.",
+   "que": "Las órdenes extraordinarias se dan a conocer como la Orden del Cuerpo y cuando lo exija su urgencia. Pero si son extraordinarias <mark>por su contenido</mark>, antes deben <mark>comunicarse a las autoridades municipales superiores</mark>, siempre que sea posible.",
+   "porque": "Si el contenido es de especial importancia, la autoridad de la que depende el Cuerpo debe saberlo antes que nadie.",
+   "ojo": "Las Centrales Sindicales aparecen en el anexo de Apoyo Técnico (cambios de horario, puestos provisionales), no aquí.",
+   "rec": "Contenido extraordinario → primero arriba (autoridades municipales).",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 38 (pág. 11)",
+   "tq": "Orden extraordinaria por su contenido: ¿a quién antes?",
+   "ta": "A las autoridades municipales superiores.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     11
+    ]
+   }
+  },
+  {
+   "id": 1587,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "El personal del Servicio de Apoyo Técnico, ¿puede realizar funciones de atención directa al siniestro?",
+   "o": [
+    "Sí, siempre que conserve una capacidad física suficiente.",
+    "Excepcionalmente, si lo requiere el Servicio y lo dictamina la Dirección.",
+    "Sí, cuando lo ordene el Jefe de Guardia por necesidades del Servicio."
+   ],
+   "c": 1,
+   "o4": "No, en ningún caso mientras esté en Apoyo Técnico.",
+   "que": "Quienes desempeñan Apoyo Técnico <mark>no realizan atención directa al siniestro</mark>, <mark>salvo en casos excepcionales</mark> en que lo requieran las necesidades del Servicio y <mark>lo dictamine la Dirección</mark>.",
+   "porque": "Muchos están en Apoyo Técnico por una incapacidad física parcial; mandarles a un siniestro sin control podría poner en riesgo a ellos y a la dotación.",
+   "ojo": "No es «nunca», pero tampoco basta la orden del mando del turno: lo dictamina la Dirección.",
+   "rec": "Apoyo Técnico al fuego: solo si la Dirección lo dictamina.",
+   "f": "Reglamento del Cuerpo de Bomberos, anexo, punto 2 (pág. 19)",
+   "tq": "¿El Apoyo Técnico hace atención directa?",
+   "ta": "Solo excepcionalmente, si lo dictamina la Dirección.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     19
+    ]
+   }
+  },
+  {
+   "id": 1588,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "Un bombero pasa al Servicio de Apoyo Técnico por una incapacidad física parcial. Según el anexo, ¿qué ocurre con sus retribuciones?",
+   "o": [
+    "No sufren alteración ni reducción alguna.",
+    "Se mantienen dos años y después se ajustan al nuevo puesto.",
+    "Pierden los complementos propios de la atención directa."
+   ],
+   "c": 0,
+   "o4": "Se reducen en proporción a su incapacidad.",
+   "que": "Al Apoyo Técnico van quienes, por edad, enfermedad, accidente u otra causa, tienen <mark>incapacidad física parcial</mark>, <mark>sin alteración ni reducción de retribuciones</mark> respecto a la atención directa ni traslado fuera de la Dirección de Servicios.",
+   "porque": "Busca que nadie oculte un problema físico por miedo a perder dinero, y reconoce que el desgaste viene del propio servicio.",
+   "ojo": "Los dos años son otro dato del anexo: el máximo de un destino provisional en Apoyo Técnico.",
+   "rec": "Cambias de tarea, no de nómina.",
+   "f": "Reglamento del Cuerpo de Bomberos, anexo, punto 3 (pág. 19)",
+   "tq": "Retribuciones al pasar a Apoyo Técnico",
+   "ta": "Sin alteración ni reducción.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     19
+    ]
+   }
+  },
+  {
+   "id": 1589,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "Según el anexo, ¿qué antigüedad mínima de servicio se exige para pedir el pase al Apoyo Técnico por conocimientos y aptitudes, sin cumplir la edad ni tener incapacidad?",
+   "o": [
+    "Ocho años.",
+    "Seis años.",
+    "Diez años."
+   ],
+   "c": 0,
+   "o4": "Cinco años.",
+   "que": "Pueden pedir el Apoyo Técnico, sin edad ni incapacidad, quienes por sus conocimientos o aptitudes lo soliciten con <mark>8 años de servicio como mínimo</mark> e <mark>informe positivo de la Dirección</mark>.",
+   "porque": "Se exige una trayectoria suficiente para que el Servicio no pierda a bomberos recién formados en atención directa.",
+   "ojo": "6 y 10 años son antigüedades para ascender (Bombero a Cabo y a Sargento).",
+   "rec": "Apoyo Técnico voluntario: 8 años, «o-ch-o» como «o-fi-cio».",
+   "f": "Reglamento del Cuerpo de Bomberos, anexo, punto 4.3 (pág. 20)",
+   "tq": "Apoyo Técnico voluntario: antigüedad mínima",
+   "ta": "8 años de servicio e informe positivo.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     20
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1590,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "Un bombero es requerido para un puesto de Apoyo Técnico por necesidades imponderables del Servicio. ¿Cuánto puede durar como máximo esa adscripción provisional?",
+   "o": [
+    "Dos años, previo informe favorable de la Dirección.",
+    "Cuatro años, previo informe favorable de la Dirección.",
+    "Dos años, previa información a las Centrales Sindicales."
+   ],
+   "c": 2,
+   "o4": "Un año, prorrogable por otro.",
+   "que": "Quien sea requerido para un puesto de Apoyo Técnico por <mark>necesidades imponderables</mark> lo ocupa con carácter <mark>provisional</mark>, de <mark>dos años como máximo</mark> y <mark>previa información a las Centrales Sindicales</mark>.",
+   "porque": "Es un destino impuesto, no pedido: limitarlo y avisar a los sindicatos evita que se use para apartar a alguien de forma indefinida.",
+   "ojo": "El informe de la Dirección se pide en otros casos: el pase voluntario por aptitudes y la vuelta a atención directa.",
+   "rec": "Requerido = provisional: 2 años y aviso a los sindicatos.",
+   "f": "Reglamento del Cuerpo de Bomberos, anexo, punto 4.4 (pág. 20)",
+   "tq": "Apoyo Técnico por requerimiento: duración máxima",
+   "ta": "Dos años, informando a las Centrales Sindicales.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     20
+    ]
+   },
+   "cifra": 1
+  },
+  {
+   "id": 1591,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "Un bombero que pasó voluntariamente al Apoyo Técnico quiere volver a la atención directa al siniestro. Según el anexo:",
+   "o": [
+    "Solo excepcionalmente y con informe favorable de la Dirección de Servicios.",
+    "Puede volver pasados dos años, previa información a los sindicatos.",
+    "Puede volver cuando lo pida, si supera el reconocimiento médico."
+   ],
+   "c": 0,
+   "o4": "No puede volver en ningún caso.",
+   "que": "El personal que se integra <mark>voluntariamente</mark> en el Apoyo Técnico <mark>no puede reintegrarse</mark> a la atención directa, <mark>salvo en casos excepcionales</mark> y previo <mark>informe favorable de la Dirección de Servicios</mark>.",
+   "porque": "Evita idas y venidas que desorganizarían las plantillas de ambos servicios y obliga a pensarse bien la decisión.",
+   "ojo": "Los dos años con aviso a los sindicatos son del destino provisional por requerimiento, no de la vuelta del voluntario.",
+   "rec": "Voluntario al Apoyo: billete casi solo de ida.",
+   "f": "Reglamento del Cuerpo de Bomberos, anexo, punto 4.5 (pág. 20)",
+   "tq": "Volver de Apoyo Técnico voluntario a atención directa",
+   "ta": "Solo excepcionalmente, con informe favorable de la Dirección.",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     20
+    ]
+   },
+   "int": 1
+  },
+  {
+   "id": 1592,
+   "t": "Reglamento Bomberos",
+   "d": "normal",
+   "q": "Un mando del Apoyo Técnico es destinado a otra dependencia con un horario distinto al suyo. Según el anexo, ¿puede negarse al cambio de horario?",
+   "o": [
+    "Sí, porque el Apoyo Técnico tiene el horario fijado en el Acuerdo-Convenio.",
+    "No, salvo que tenga más de ocho años de servicio en el Cuerpo.",
+    "No, si lo exigen las necesidades del Servicio, avisando antes a los sindicatos."
+   ],
+   "c": 2,
+   "o4": "Sí, si el nuevo horario es de guardia de 24 horas.",
+   "que": "Los componentes del Apoyo Técnico (mandos, bomberos y conductores) pueden ser destinados a cualquier dependencia, con su horario, <mark>sin poder negarse al cambio de horario</mark> por necesidades del Servicio. Todo cambio de horario se hace <mark>previo conocimiento de las Centrales Sindicales</mark>.",
+   "porque": "Las tareas del Apoyo Técnico son muy distintas (talleres, almacén, comunicaciones…) y cada una tiene su horario; hay que poder mover a cada persona donde mejor rinde.",
+   "ojo": "Es verdad que el Reglamento remite el horario del Apoyo Técnico al Acuerdo-Convenio, pero eso no le permite negarse al cambio.",
+   "rec": "Apoyo Técnico: te mueven de horario, y los sindicatos lo saben antes.",
+   "f": "Reglamento del Cuerpo de Bomberos, anexo, punto 5 (pág. 20)",
+   "tq": "¿Puede el Apoyo Técnico negarse a un cambio de horario?",
+   "ta": "No (necesidades del Servicio, con aviso sindical).",
+   "src": {
+    "m": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "p": [
+     20
+    ]
+   },
+   "int": 1
   }
  ],
  "glosario": [
@@ -4180,6 +5112,47 @@
    "d": "Comité que pueden crear, por acuerdo con sus trabajadores, las empresas con varios centros dotados de Comité de Seguridad y Salud; tiene las funciones que le dé el acuerdo (Ley 31/1995, art. 38).",
    "tema": "PRL",
    "f": "Ley 31/1995, pág. 20",
+   "solo": 1
+  },
+  {
+   "t": "Escala Técnica o de Mando",
+   "a": [
+    "escala técnica",
+    "escala de mando"
+   ],
+   "d": "Escala superior del Cuerpo de Bomberos de Madrid: Jefe de Departamento o Inspector Jefe, Jefe de Sección o Subinspector y Oficiales. Por debajo está la escala Operativa o Ejecutiva (de Suboficial a Bombero conductor).",
+   "tema": "Reglamento Bomberos",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 6 (pág. 4)",
+   "solo": 1
+  },
+  {
+   "t": "Orden extraordinaria",
+   "a": [
+    "órdenes extraordinarias"
+   ],
+   "d": "Orden que responde a hechos de destacada importancia o solemnidad o cuyo conocimiento es especialmente urgente; si lo es por su contenido, antes se comunica a las autoridades municipales superiores.",
+   "tema": "Reglamento Bomberos",
+   "f": "Reglamento del Cuerpo de Bomberos, arts. 35 y 38 (págs. 10-11)",
+   "solo": 1
+  },
+  {
+   "t": "Escuela del Cuerpo de Bomberos",
+   "a": [
+    "escuela del cuerpo"
+   ],
+   "d": "Centro con reglamento propio que organiza los cursos de ingreso, ascenso, especialización y reciclaje, propone las bases técnicas de las convocatorias y redacta el material didáctico.",
+   "tema": "Reglamento Bomberos",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 14 (pág. 6)",
+   "solo": 1
+  },
+  {
+   "t": "Promoción interna (Bomberos Madrid)",
+   "a": [
+    "concurso-oposición"
+   ],
+   "d": "Ascenso en la Escala Ejecutiva en dos fases (concurso-oposición y curso selectivo de formación), abierto a las dos categorías inmediatamente inferiores.",
+   "tema": "Reglamento Bomberos",
+   "f": "Reglamento del Cuerpo de Bomberos, art. 12 (pág. 5)",
    "solo": 1
   }
  ]
