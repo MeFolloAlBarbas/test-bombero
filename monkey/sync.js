@@ -18,7 +18,7 @@
 //   cada 2 semanas, la foto: ~6 escrituras + borrar los envíos viejos.
 //   Cada petición cuesta además 1 lectura de las reglas (comprobar que el dispositivo es de esa persona).
 
-import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1796282536';
+import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1796282971';
 
 // Nombres cortos para que cada tarjeta ocupe poco (~150–250 bytes estudiada; las nuevas sin tocar no se suben).
 const SHORT={phase:'p',stepIndex:'si',nominalInterval:'ni',frozenInterval:'fi',dueAt:'da',dueDay:'dd',dueKind:'dk',dueGap:'dg',suspended:'su',introducedDay:'iy',introducedAt:'ia',
@@ -31,7 +31,7 @@ const COUNTERS=['reviewCount','lapses','reviewFailures','totalResponses','totalA
 const TIMES=['dueAt','lastAnsweredAt','firstAnsweredAt','introducedAt'];
 const DEFAULTS={phase:'new',nominalInterval:0,dueAt:0,dueKind:'new',sourceReviewCount:0,monkeyReviewCount:0,monkeyAgain:0,monkeyHard:0,monkeyGood:0,monkeyLapses:0,monkeyScoreSum:0,reviewCount:0,lapses:0,reviewFailures:0,totalResponses:0,totalAgain:0,totalHard:0,totalGood:0,scoreSum:0};
 const LOCAL_ONLY=new Set(['revision','plannedDay','previousPlannedDay','planDateChangedAt','monkeyHistory','orphan','conflict','generation','key','deckPath','deckName','recentHistory']);
-const SETTINGS_KEYS=['week','globalNewLimit','minimumNewWithBacklog','cardTheme','timezone','calendarConfigVersion','calendarMode','maxInterval'];
+const SETTINGS_KEYS=['week','globalNewLimit','minimumNewWithBacklog','cardTheme','timezone','calendarConfigVersion','calendarMode','maxInterval','scheduler','schedulerChosen','fsrsMaxInterval','desiredRetention'];
 const THROTTLE_MS=5*60_000,MAX_LOG=250,KEEP_LOG_MS=14*864e5,MAX_ENTRY=1500,MAX_BYTES=700_000,DAILY_DAYS=90;
 // Reparte [clave, valor] en grupos que quepan holgados en un documento de Firestore (límite 1 MiB).
 export function splitBySize(pairs,maxBytes=MAX_BYTES){const out=[];let cur=[],size=0;for(const p of pairs){const n=JSON.stringify(p).length;if(cur.length&&size+n>maxBytes){out.push(cur);cur=[];size=0;}cur.push(p);size+=n;}if(cur.length)out.push(cur);return out;}
@@ -52,6 +52,8 @@ export function expandCard(s){const e={};for(const [k,v] of Object.entries(s||{}
 const isPlainNew=s=>!Object.keys(s).length;
 export function deckState(d){const x={};for(const [k,v] of Object.entries(d))if(!['children','revision','generation','key','id'].includes(k))x[k]=v;return clean(x);}
 export function noteState(n){const x={};for(const [k,v] of Object.entries(n))if(!['revision','generation','key','id'].includes(k))x[k]=v;return clean(x);}
+// El método de estudio solo cambia si el otro dispositivo lo trae (uno con versión vieja no lo borra).
+const KEEP_IF_MISSING=new Set(['scheduler','schedulerChosen','fsrsMaxInterval','desiredRetention','maxInterval','calendarMode']);
 export function settingsState(s){const o={};for(const k of SETTINGS_KEYS)o[k]=s[k];return clean(o);}
 const needsNote=n=>!n.generation||n.localContentOverride;
 
@@ -111,7 +113,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
       applied[k]=r;meta.m[k]=r.m||0;}
     const d=db();if(del.length)await softDeleteMany(d,del,deviceId);if(undel.length)await undoDeleteMany(d,undel,deviceId);
     if(putCards.length||putDecks.length||putNotes.length){const tx=d.transaction(['cards','decks','notes'],'readwrite');for(const c of putCards)tx.objectStore('cards').put(c);for(const x of putDecks)tx.objectStore('decks').put(x);for(const n of putNotes)tx.objectStore('notes').put(n);await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=tx.onabort=()=>rej(tx.error);});}
-    if(settings){const cur=(await getOne(d,'settings','config'))?.value||{};await putOne(d,'settings',{key:'config',value:{...cur,...Object.fromEntries(SETTINGS_KEYS.map(k=>[k,settings[k]??null])),week:settings.week||cur.week}});}
+    if(settings){const cur=(await getOne(d,'settings','config'))?.value||{};await putOne(d,'settings',{key:'config',value:{...cur,...Object.fromEntries(SETTINGS_KEYS.filter(k=>!KEEP_IF_MISSING.has(k)||settings[k]!=null).map(k=>[k,settings[k]??null])),week:settings.week||cur.week}});}
     if(Object.keys(daily).length){const cur=(await getOne(d,'settings','syncDaily'))?.value||{};Object.assign(cur,daily);const since=new Date(Date.now()-DAILY_DAYS*864e5).toISOString().slice(0,10);for(const k of Object.keys(cur))if(k.split('|')[0]<since)delete cur[k];await putOne(d,'settings',{key:'syncDaily',value:cur});}
     const nFiles=Object.keys(files).length;if(nFiles){const cur=(await getOne(d,'settings','driveFiles'))?.value||{};for(const [id,v] of Object.entries(files))cur[id]=v;await putOne(d,'settings',{key:'driveFiles',value:cur});}
     await putOne(d,'settings',{key:'syncPending',value:pending});

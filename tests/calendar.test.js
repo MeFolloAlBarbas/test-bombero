@@ -80,3 +80,29 @@ test('estricto: el reparto de fechas ya programadas nunca pasa del tope ni cae e
   const ch=rebalanceSchedule(cards,'2027-01-05',sw,{strict:true,max:16,timezone:tz}),m=new Map(ch.map(x=>[x.id,x.dueDay]));
   for(const c of cards){const d=m.get(c.id)||c.dueDay,gap=dayNumber(d)-dayNumber(localDayKey(c.lastAnsweredAt,tz));assert.ok(gap<=16,`${c.id} ${gap}`);assert.notEqual(weekday(d),0);}
 });
+
+// ===== Modo FSRS (3/12): pasos de Anki, tope elegido, nunca en descanso =====
+test('FSRS: aprendizaje 1 min / 10 min y reaprendizaje 10 min, como Anki', () => {
+  const cfg={scheduler:'fsrs',fsrsMaxInterval:60,week,timezone:tz},t=Date.parse('2027-01-04T09:00:00+01:00');
+  let r=answerCard({id:'a',phase:'new'},'again',t,cfg);assert.equal(r.intervalMs,60_000);assert.equal(r.card.phase,'learning');
+  r=answerCard({id:'a',phase:'new'},'good',t,cfg);assert.equal(r.intervalMs,600_000);
+  r=answerCard(r.card,'good',t+600_000,cfg);assert.equal(r.card.phase,'review');assert.ok(r.card.nominalInterval>=1);
+  const fail=answerCard({...r.card},'again',Date.parse(r.card.dueDay+'T10:00:00+01:00'),cfg);
+  assert.equal(fail.card.phase,'relearning');assert.equal(fail.intervalMs,600_000);
+});
+test('FSRS: Difícil nunca da más que Bien y nada supera el tope ni cae en descanso', () => {
+  for(const MAX of [20,45,90]){const cfg={scheduler:'fsrs',fsrsMaxInterval:MAX,week,timezone:tz};
+    let card={id:'b',phase:'new'},t=Date.parse('2027-01-04T09:00:00+01:00');
+    for(let i=0;i<40;i++){
+      const g=i%7===5?'again':i%5===3?'hard':'good';
+      if(card.phase==='review'){const h=answerCard(card,'hard',t,cfg).card.nominalInterval,gd=answerCard(card,'good',t,cfg).card.nominalInterval;assert.ok(h<=gd,`hard ${h} > good ${gd}`);}
+      const r=answerCard(card,g,t,cfg);card=r.card;
+      if(card.dueKind==='calendar'){const gap=dayNumber(card.dueDay)-dayNumber(localDayKey(t,tz));assert.ok(gap>=1&&gap<=MAX,`gap ${gap} > ${MAX}`);assert.notEqual(weekday(card.dueDay),0);t=Date.parse(card.dueDay+'T10:00:00+01:00');}
+      else t=card.dueAt+1000;
+    }}
+});
+test('FSRS: una tarjeta que viene del método Monkey conserva su memoria', () => {
+  const cfg={scheduler:'fsrs',fsrsMaxInterval:120,week,timezone:tz},last=Date.parse('2027-01-04T09:00:00+01:00');
+  const card={id:'c',phase:'review',nominalInterval:16,lastAnsweredAt:last},r=answerCard(card,'good',last+16*DAY_MS,cfg);
+  assert.equal(r.card.phase,'review');assert.ok(r.card.nominalInterval>16,'debería alargar');assert.ok(r.card.fsrsS>16);
+});
