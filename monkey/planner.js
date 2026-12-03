@@ -1,4 +1,4 @@
-import {DAY_MS,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex,balanceWindow} from './core.js?v=1796281520';
+import {DAY_MS,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex,balanceWindow} from './core.js?v=1796282536';
 
 export function cardCost(card,observed={}){
   if(card.phase==='new')return observed.newPerNewCard??3;
@@ -99,9 +99,17 @@ export function shiftEffective(key,k,calendar=DEFAULT_CONFIG.week){let n=dayNumb
 // Reparte las fechas futuras ya programadas (p. ej., las que vienen de Anki o tras cambiar la jornada del sábado/domingo):
 // cada tarjeta se queda dentro de su margen (±1–2 días de estudio según el intervalo) y nunca cae en día de descanso.
 // Devuelve solo los cambios: [{id,dueDay}].
-export function rebalanceSchedule(cards,today=localDayKey(),calendar=DEFAULT_CONFIG.week){
+export function rebalanceSchedule(cards,today=localDayKey(),calendar=DEFAULT_CONFIG.week,{strict=false,max=16,timezone=DEFAULT_CONFIG.timezone}={}){
   const list=cards.filter(c=>!c.deletedAt&&!c.suspended&&c.phase!=='new'&&c.dueKind!=='short'&&c.dueDay&&c.dueDay>today).sort((a,b)=>a.dueDay.localeCompare(b.dueDay)||String(a.id).localeCompare(String(b.id)));
   const load=new Map(),changes=[];
+  if(strict){const t=dayNumber(today);
+    // Calendario estricto: nunca más tarde del tope desde el último repaso ni de su fecha actual si ya estaba en el tope; nunca en descanso.
+    for(const c of list){const cur=dayNumber(c.dueDay),last=c.lastAnsweredAt?dayNumber(localDayKey(c.lastAnsweredAt,timezone)):cur-Math.max(1,Number(c.nominalInterval)||1),limit=last+max,
+        n=Math.max(1,Number(c.nominalInterval)||Number(c.dueGap)||1),w=balanceWindow(n);let best=null,bestScore=Infinity;
+      for(let d=cur-Math.max(w,effectiveFactor(c.dueDay,calendar)<=0?4:0);d<=Math.min(cur+w,limit);d++){if(d<=t)continue;const k=keyFromDayNumber(d),f=effectiveFactor(k,calendar);if(f<=0)continue;const off=d-cur;
+        const score=((load.get(k)||0)+1)/f*(1+.08*Math.abs(off))+(off>0?1e-6:0)+Math.abs(off)*1e-7;if(score<bestScore){bestScore=score;best=k;}}
+      if(!best)best=c.dueDay;load.set(best,(load.get(best)||0)+1);if(best!==c.dueDay)changes.push({id:c.id,dueDay:best});}
+    return changes;}
   for(const c of list){const rest=effectiveFactor(c.dueDay,calendar)<=0,anchor=rest?shiftEffective(c.dueDay,1,calendar):c.dueDay,n=Math.max(1,Number(c.nominalInterval)||Number(c.dueGap)||1),w=Math.max(rest?1:0,balanceWindow(n));
     let best=anchor,bestScore=Infinity;
     for(let off=-w;off<=w;off++){const k=off?shiftEffective(anchor,off,calendar):anchor;if(k<=today)continue;const f=effectiveFactor(k,calendar);if(f<=0)continue;const score=((load.get(k)||0)+1)/f*(1+.08*Math.abs(off))+Math.abs(off)*1e-7;if(score<bestScore){bestScore=score;best=k;}}

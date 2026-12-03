@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {answerCard,balancedDay,balanceWindow,weekday,instantForDayStart,localDayKey} from '../monkey/core.js';
+import {answerCard,balancedDay,balanceWindow,weekday,instantForDayStart,localDayKey,strictDay,dayNumber,keyFromDayNumber,DAY_MS} from '../monkey/core.js';
 import {allocateDay,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from '../monkey/planner.js';
 const week={1:1,2:1,3:1,4:1,5:1,6:.5,0:0},tz='Europe/Madrid';
 const at=(day,h=18)=>instantForDayStart(day,tz)+h*3600e3;
@@ -37,10 +37,46 @@ test('ampliar jornada solo adelanta tarjetas casi maduras',()=>{
 test('por defecto los días de descanso no cuentan en el intervalo',()=>{
   // Respondida el viernes con un intervalo de 3 días: sábado (media, 0,5), lunes (1,5), martes (2,5), miércoles (3,5) → vence el miércoles (el domingo no cuenta).
   const c={id:'y',phase:'review',nominalInterval:2,lastAnsweredAt:at('2027-01-06'),dueDay:'2027-01-08',dueGap:2};
-  const r=answerCard(c,'good',at('2027-01-08'),{week,timezone:tz});assert.equal(r.card.nominalInterval,3);assert.equal(r.card.dueDay,'2027-01-13');
+  const r=answerCard(c,'good',at('2027-01-08'),{week,timezone:tz,calendarMode:'effective'});assert.equal(r.card.nominalInterval,3);assert.equal(r.card.dueDay,'2027-01-13');
 });
 test('la media jornada cuenta medio día y el reparto la usa a medias',()=>{
   // Viernes + 1 día: el sábado (0,5) no llega → lunes.
   const c={id:'h',phase:'review',nominalInterval:0,lastAnsweredAt:at('2027-01-07'),dueDay:'2027-01-08',dueGap:1};
-  const r=answerCard({...c,phase:'learning',stepIndex:1},'good',at('2027-01-08'),{week,timezone:tz});assert.equal(r.card.dueDay,'2027-01-11');
+  const r=answerCard({...c,phase:'learning',stepIndex:1},'good',at('2027-01-08'),{week,timezone:tz,calendarMode:'effective'});assert.equal(r.card.dueDay,'2027-01-11');
+});
+
+// ===== Calendario estricto (3/12): tope en días de calendario, nunca en descanso, nunca más tarde del tope =====
+const sw={1:1,2:1,3:1,4:1,5:1,6:.5,0:0};
+test('estricto: 16 días desde un viernes caen en domingo → se adelanta al sábado',()=>{
+  // 2027-01-08 es viernes; +16 = 2027-01-24 (domingo) → sábado 23
+  assert.equal(strictDay('2027-01-08',16,sw,null,16),'2027-01-23');
+});
+test('estricto: 1 día desde el sábado (domingo de descanso) → lunes, el único hueco posible',()=>{
+  assert.equal(strictDay('2027-01-09',1,sw,null,16),'2027-01-11');
+});
+test('estricto: con cualquier carga, nunca descanso, nunca hoy y nunca más allá del tope',()=>{
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  for(let s0=dayNumber('2027-01-04');s0<dayNumber('2027-03-01');s0++)for(let n=1;n<=16;n++)for(let rep=0;rep<3;rep++){
+    const load={};for(let d=0;d<25;d++)load[keyFromDayNumber(s0+d)]=Math.floor(rnd()*500);
+    const start=keyFromDayNumber(s0),k=strictDay(start,n,sw,x=>load[x]||0,16),gap=dayNumber(k)-s0;
+    assert.notEqual(weekday(k),0,`${start}+${n}`);assert.ok(gap>=1,`${start}+${n}`);assert.ok(gap<=16,`${start}+${n} → ${gap}`);
+    if(n>=2)assert.ok(gap<=Math.max(n+balanceWindow(n),2)&&gap>=1);}
+});
+test('estricto: una tarjeta acertada siempre vuelve como mucho a los 16 días de calendario y nunca en domingo',()=>{
+  let seed=3;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  for(let trial=0;trial<40;trial++){let card={id:'p'+trial,phase:'new'},t=at(keyFromDayNumber(dayNumber('2027-01-04')+Math.floor(rnd()*6)),10);
+    for(let i=0;i<40;i++){const load={};for(let d=0;d<30;d++)load[keyFromDayNumber(dayNumber(localDayKey(t,tz))+d)]=Math.floor(rnd()*300);
+      const g=rnd()<.9?'good':rnd()<.5?'hard':'again';const r=answerCard(card,g,t,{week:sw,timezone:tz,dueLoad:x=>load[x]||0});card=r.card;
+      if(card.dueKind==='calendar'){const gap=dayNumber(card.dueDay)-dayNumber(localDayKey(t,tz));assert.ok(gap<=16,`gap ${gap}`);assert.notEqual(weekday(card.dueDay),0);
+        t=instantForDayStart(card.dueDay,tz)+(9+Math.floor(rnd()*10))*3600e3;}
+      else t=card.dueAt+60e3;}}
+});
+test('estricto: con tope 15 la tarjeta madura vuelve a los 15 días como mucho',()=>{
+  let card={id:'m',phase:'review',nominalInterval:15,lastAnsweredAt:at('2027-01-04'),dueDay:'2027-01-19',dueGap:15};
+  const r=answerCard(card,'good',at('2027-01-19'),{week:sw,timezone:tz,maxInterval:15});assert.equal(r.card.nominalInterval,15);assert.ok(dayNumber(r.card.dueDay)-dayNumber('2027-01-19')<=15);
+});
+test('estricto: el reparto de fechas ya programadas nunca pasa del tope ni cae en domingo',()=>{
+  const cards=[];for(let i=0;i<300;i++){const last=dayNumber('2027-01-04')+(i%10),n=1+(i%16);const due=strictDay(keyFromDayNumber(last),n,sw,null,16);cards.push({id:'r'+i,phase:'review',nominalInterval:n,dueKind:'calendar',dueDay:due,lastAnsweredAt:instantForDayStart(keyFromDayNumber(last),tz)+10*3600e3});}
+  const ch=rebalanceSchedule(cards,'2027-01-05',sw,{strict:true,max:16,timezone:tz}),m=new Map(ch.map(x=>[x.id,x.dueDay]));
+  for(const c of cards){const d=m.get(c.id)||c.dueDay,gap=dayNumber(d)-dayNumber(localDayKey(c.lastAnsweredAt,tz));assert.ok(gap<=16,`${c.id} ${gap}`);assert.notEqual(weekday(d),0);}
 });
