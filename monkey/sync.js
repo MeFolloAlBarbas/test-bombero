@@ -18,12 +18,12 @@
 //   cada 2 semanas, la foto: ~6 escrituras + borrar los envíos viejos.
 //   Cada petición cuesta además 1 lectura de las reglas (comprobar que el dispositivo es de esa persona).
 
-import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1796306712';
+import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1796307340';
 
 // Nombres cortos para que cada tarjeta ocupe poco (~150–250 bytes estudiada; las nuevas sin tocar no se suben).
 const SHORT={phase:'p',stepIndex:'si',nominalInterval:'ni',frozenInterval:'fi',dueAt:'da',dueDay:'dd',dueKind:'dk',dueGap:'dg',suspended:'su',introducedDay:'iy',introducedAt:'ia',
   lastAnsweredAt:'la',firstAnsweredAt:'fa',lastGrade:'lg',schedulerAlgorithmVersion:'av',buried:'bu',buriedUntilDay:'bd',sourceReviewCount:'sr',monkeyReviewCount:'mr',monkeyAgain:'ma',
-  monkeyHard:'mh',monkeyGood:'mg',monkeyLapses:'ml',monkeyScoreSum:'ms',reviewCount:'rc',lapses:'lp',reviewFailures:'rf',totalResponses:'tr',totalAgain:'ta',totalHard:'th',totalGood:'tg',scoreSum:'ss',fsrsS:'fs',fsrsD:'fd',catchUp:'cu',leechAck:'lk'};
+  monkeyHard:'mh',monkeyGood:'mg',monkeyLapses:'ml',monkeyScoreSum:'ms',reviewCount:'rc',lapses:'lp',reviewFailures:'rf',totalResponses:'tr',totalAgain:'ta',totalHard:'th',totalGood:'tg',scoreSum:'ss',fsrsS:'fs',fsrsD:'fd',catchUp:'cu',catchFrom:'cf',leechAck:'lk'};
 const CARD_KEYS=Object.keys(SHORT),LONG=Object.fromEntries(Object.entries(SHORT).map(([k,v])=>[v,k]));
 // Valores de una tarjeta nueva sin estudiar: no se envían (si falta un campo, vale esto).
 // Contadores juntos en una sola cadena «14,1,,14,…» y fechas en base 36: ~250 bytes por tarjeta estudiada.

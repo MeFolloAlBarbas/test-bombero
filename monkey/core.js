@@ -132,7 +132,7 @@ export function fsrsSteps(cfg={}){const ok=a=>Array.isArray(a)&&a.every(x=>Numbe
 // Intervalo de «Difícil» en un paso, como Anki: media de los dos primeros, o 1,5× si solo hay uno (máximo +1 día).
 const hardStep=(steps,k)=>k===0?(steps.length>1?Math.round((steps[0]+steps[1])/2):Math.min(Math.round(steps[0]*1.5),steps[0]+DAY_MS)):steps[k];
 function answerFsrs(card,grade,answeredAt,cfg){
-  const c={...card};delete c.catchUp;const fromPhase=c.phase||'new',g=G[grade]||3,MAX=clamp(Math.round(Number(cfg.fsrsMaxInterval)||365),2,36500),ret=clamp(Number(cfg.desiredRetention)||.9,.7,.99);
+  const c={...card};delete c.catchUp;delete c.catchFrom;const fromPhase=c.phase||'new',g=G[grade]||3,MAX=clamp(Math.round(Number(cfg.fsrsMaxInterval)||365),2,36500),ret=clamp(Number(cfg.desiredRetention)||.9,.7,.99);
   const {learning:LS,relearning:RS}=fsrsSteps(cfg),tz=cfg.timezone||DEFAULT_CONFIG.timezone;
   // Días transcurridos como en Anki: por cambio de día (no por horas). 0 = mismo día.
   const days=c.lastAnsweredAt?Math.max(0,dayNumber(localDayKey(answeredAt,tz))-dayNumber(localDayKey(c.lastAnsweredAt,tz))):0;
@@ -179,7 +179,7 @@ export function answerCard(card,grade,answeredAt=Date.now(),config={}){
   if(cfg.scheduler==='fsrs')return answerFsrs(card,grade,answeredAt,cfg);
   const c={...card}; const fromPhase=c.phase||'new';
   // Respondida con el método Monkey: la memoria FSRS que tuviera queda vieja; si se vuelve a FSRS, se estima de nuevo.
-  delete c.fsrsS;delete c.fsrsD;delete c.catchUp;
+  delete c.fsrsS;delete c.fsrsD;delete c.catchUp;delete c.catchFrom;
   c.lastAnsweredAt=answeredAt;c.schedulerAlgorithmVersion=ALGORITHM_VERSION;
   const score=grade==='again'?0:grade==='hard'?.5:1;
   c.totalResponses=(c.totalResponses||0)+1;c.totalAgain=(c.totalAgain||0)+(grade==='again'?1:0);c.totalHard=(c.totalHard||0)+(grade==='hard'?1:0);c.totalGood=(c.totalGood||0)+(grade==='good'?1:0);c.scoreSum=(c.scoreSum||0)+score;

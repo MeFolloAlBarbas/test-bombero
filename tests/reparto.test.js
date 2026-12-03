@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planLoad,studySpan,countStudyDays} from '../monkey/reparto.js';
+import {planLoad,studySpan,countStudyDays,mixByDeck} from '../monkey/reparto.js';
 import {keyFromDayNumber,dayNumber,effectiveFactor,answerCard,strictDay} from '../monkey/core.js';
 
 const week={1:1,2:1,3:1,4:1,5:1,6:.5,0:0},tz='Europe/Madrid',today='2026-12-07'; // lunes
@@ -60,4 +60,15 @@ test('reparto: con studyDays, «días» cuenta solo días de estudio (los doming
   // Un día de descanso suelto alarga el plazo un día más.
   const d=planLoad({cards:deck({fresh:500}),today:'2026-12-03',days:16,config:{week:{...week,dates:{'2026-12-08':0}},timezone:tz},studyDays:true});assert.equal(d.end,'2026-12-22');
   assert.equal(studySpan('2026-12-06',1,week),2);// hoy domingo: el primer día de estudio es mañana
+});
+
+test('reparto: las atrasadas de varios mazos se reparten en proporción cada día, incluidas las de aprendizaje de Anki',()=>{
+  const t0=dayNumber('2026-12-03'),cards=[];
+  for(let i=0;i<300;i++)cards.push({id:'i'+i,deckId:'infra',phase:'learning',stepIndex:0,nominalInterval:0,dueKind:'short',dueAt:Date.parse('2026-12-02T18:00:00Z'),lastAnsweredAt:Date.parse('2026-12-02T17:50:00Z')});
+  for(let i=0;i<100;i++)cards.push({id:'a'+i,deckId:'acs',phase:'review',nominalInterval:4,dueKind:'calendar',dueDay:keyFromDayNumber(t0-1-(i%3)),lastAnsweredAt:Date.parse('2026-11-25T10:00:00Z')});
+  const r=planLoad({cards,today:'2026-12-03',days:8,config:{week,timezone:tz},studyDays:true});
+  assert.ok(r.ok);assert.equal(r.late,400);assert.equal(r.moves.length,400);
+  const byDay={};for(const m of r.moves){const d=byDay[m.day]||(byDay[m.day]={infra:0,acs:0});d[m.id[0]==='i'?'infra':'acs']++;}
+  for(const [d,v] of Object.entries(byDay)){const tot=v.infra+v.acs;if(tot<8)continue;const share=v.acs/tot;assert.ok(share>0.15&&share<0.35,`${d}: ${JSON.stringify(v)}`);}
+  const mix=mixByDeck([{deckId:'a',id:1},{deckId:'a',id:2},{deckId:'a',id:3},{deckId:'b',id:4}]);assert.deepEqual(mix.map(x=>x.id),[1,2,4,3]);
 });

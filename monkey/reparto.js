@@ -7,7 +7,7 @@
 // acertarla o fallarla (qué intervalo le da y a qué estado pasa), y con eso propaga el número ESPERADO de repasos día a día
 // (aciertos y fallos con su probabilidad), repartiéndolos en la ventana de equilibrado del propio Monkey. Es rápido
 // (no simula tarjeta a tarjeta) y da el mismo resultado para los mismos datos.
-import {answerCard,classifyCard,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,instantForDayStart,balanceWindow,DEFAULT_CONFIG,DAY_MS} from './core.js?v=1796306712';
+import {answerCard,classifyCard,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,instantForDayStart,balanceWindow,DEFAULT_CONFIG,DAY_MS} from './core.js?v=1796307340';
 
 const ALL_DAYS={0:1,1:1,2:1,3:1,4:1,5:1,6:1};
 const stateKey=c=>c.phase==='new'?'new':`${c.phase}|${c.phase==='review'?'':(c.stepIndex??0)}|${Math.round(Number(c.nominalInterval)||0)}`;
@@ -53,7 +53,10 @@ export function planLoad({cards,today,days,config={},costs={},fail={},overdue=tr
   const model=makeModel(cfg,pf);
   const live=cards.filter(c=>(!deckIds||deckIds.has(c.deckId))&&classifyCard(c,today));
   const fresh=live.filter(c=>c.phase==='new');
-  const late=overdue?live.filter(c=>c.phase!=='new'&&c.dueKind==='calendar'&&c.dueDay&&c.dueDay<today):[];
+  // Atrasadas: las de calendario que vencían antes de hoy y las de pasos cortos (aprendizaje) que vencían otro día (p. ej.
+  // las que vienen de Anki a medio aprender).
+  const tz=cfg.timezone,lateDay=c=>c.dueKind==='short'?(c.dueAt?localDayKey(c.dueAt,tz):null):c.dueKind==='calendar'?c.dueDay:null;
+  const late=overdue?live.filter(c=>{if(c.phase==='new')return false;const d=lateDay(c);return !!d&&d<today;}):[];
   const lateIds=new Set(late.map(c=>c.id));
   // Dónde cae de verdad un repaso que tocaría en d: nunca en descanso (se adelanta, como hace Monkey) y repartido en la
   // ventana de equilibrado. Devuelve [[día, peso], …].
@@ -90,8 +93,10 @@ export function planLoad({cards,today,days,config={},costs={},fail={},overdue=tr
   const profile=(s,mix)=>{const mass=[];for(const [k,v] of mix)for(const [p,gap,next] of model.transitions(k))for(const [dd,w] of landing(s,gap))addMass(mass,dd,next,v*p*w);return propagate(mass,s+1);};
   const prof=[],lprof=[];
   for(let s=0;s<N;s++){if(F[s]<=0)continue;prof[s]=profile(s,new Map([['new',1]]));if(late.length)lprof[s]=profile(s,lateMix);}
-  // Atrasadas por urgencia: primero las que llevan más retraso en proporción a su intervalo.
-  const lateOrder=late.slice().sort((a,b)=>{const ra=(today0-dayNumber(a.dueDay))/Math.max(1,a.nominalInterval||1),rb=(today0-dayNumber(b.dueDay))/Math.max(1,b.nominalInterval||1);return rb-ra||String(a.id).localeCompare(String(b.id));});
+  // Atrasadas: repartidas por igual entre los mazos (cada día lleva de todos, en proporción a las que tiene cada uno; 3/12)
+  // y, dentro de cada mazo, primero las que llevan más retraso en proporción a su intervalo.
+  const urgency=c=>(today0-dayNumber(lateDay(c)))/Math.max(1,c.nominalInterval||1);
+  const lateOrder=mixByDeck(late.slice().sort((a,b)=>urgency(b)-urgency(a)||String(a.id).localeCompare(String(b.id))));
   const studyDays=[...Array(N).keys()].filter(d=>F[d]>0),lastStudy=studyDays.at(-1);
   if(lastStudy==null)return {ok:false,reason:'no-study-days',days:asked,fresh:fresh.length,late:late.length};
   // 3) «Llenar hasta un nivel»: cada día de estudio se completa hasta el nivel L (por jornada entera; la media jornada,
@@ -121,3 +126,8 @@ export function studySpan(today,n,week){const t0=dayNumber(today);let got=0;
 /** Cuántos días de estudio hay entre hoy y «end», ambos incluidos. */
 export function countStudyDays(today,end,week){const a=dayNumber(today),b=dayNumber(end);let n=0;
   for(let d=a;d<=b;d++)if(effectiveFactor(keyFromDayNumber(d),week)>0)n++;return n;}
+/** Intercala tarjetas de varios mazos en proporción a cuántas tiene cada uno, respetando el orden dentro de cada mazo. */
+export function mixByDeck(list){const groups=new Map();for(const c of list){const k=c.deckId??'';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(c);}
+  if(groups.size<2)return list.slice();const g=[...groups.values()].map(q=>({q,n:q.length,i:0})),out=[];
+  while(out.length<list.length){let best=null;for(const x of g){if(x.i>=x.n)continue;const r=(x.i+.5)/x.n;if(!best||r<best.r)best={x,r};}out.push(best.x.q[best.x.i++]);}
+  return out;}
