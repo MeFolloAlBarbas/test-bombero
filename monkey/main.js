@@ -1,16 +1,16 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber} from './core.js?v=1796317257';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796317257';
-import * as drive from './drive.js?v=1796317257';
-import {createSync} from './sync.js?v=1796317257';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796317257';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796317257';
-import {planLoad,countStudyDays} from './reparto.js?v=1796317257';
-import {parseSearch,searchCards} from './search.js?v=1796317257';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796317257';
-import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1796317257';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796317257';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796317257';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796317257';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber} from './core.js?v=1796317680';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796317680';
+import * as drive from './drive.js?v=1796317680';
+import {createSync} from './sync.js?v=1796317680';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796317680';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796317680';
+import {planLoad,countStudyDays} from './reparto.js?v=1796317680';
+import {parseSearch,searchCards} from './search.js?v=1796317680';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796317680';
+import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1796317680';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796317680';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796317680';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796317680';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -195,6 +195,7 @@ function onDragLeave(e){if(!root.contains(e.relatedTarget))$('.mk-drop',root)?.c
 function onDrop(e){if(!e.dataTransfer?.files?.length)return;e.preventDefault();$('.mk-drop',root)?.classList.remove('active');importFiles([...e.dataTransfer.files]).catch(showError);}
 function onKeyDown(e){if(!root||!root.isConnected||e.defaultPrevented)return;if(e.target?.matches?.('input,textarea,select,[contenteditable=true]')||$('.mk-sheet-wrap',root))return;if(view!=='study')return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){const f=$('.mk-content-frame',root);if(f){e.preventDefault();f.contentWindow?.postMessage({monkeyScroll:e.key==='ArrowDown'?90:-90},'*');}return;}
+  if(editing&&!editingHtml&&e.key==='Escape'){e.preventDefault();editEscape();return;}
   if(studyKey(e.key,e.ctrlKey||e.metaKey))e.preventDefault();}
 // Atajos: espacio = mostrar respuesta; 1/2/3 = Otra vez/Difícil/Bien; E = editar la tarjeta; F = pantalla completa;
 // Ctrl+Z = deshacer la última respuesta (varias veces).
@@ -258,7 +259,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796317257',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796317680',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -332,7 +333,7 @@ function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]);
   
-  const {exportApkg}=await import('./anki-export.js?v=1796317257');
+  const {exportApkg}=await import('./anki-export.js?v=1796317680');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards,notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast('Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -784,7 +785,7 @@ let editingHtml=false;const mediaBack=new Map();
 const EDIT_CSS='#mk-fmt{position:fixed;z-index:99;display:flex;gap:4px;padding:5px;border-radius:10px;background:#262626;border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 20px rgba(0,0,0,.45)}#mk-fmt button{font:700 15px system-ui,sans-serif;min-width:34px;height:32px;border:0;border-radius:7px;background:#333;cursor:pointer}#mk-fmt button:last-child{color:#ddd;font-weight:400}mk-f{cursor:text;border-radius:3px;outline:none;transition:background .15s}mk-f:hover{background:rgba(143,203,203,.08)}mk-f:focus{background:rgba(143,203,203,.16);outline:none;caret-color:#8fcbcb}';
 const EDIT_BRIDGE=nonce=>`<script nonce="${nonce}">(()=>{let fs=[];const orig=new Map();const init=()=>{fs=[...document.querySelectorAll('mk-f')];fs.forEach(f=>{f.contentEditable='true';f.spellcheck=true;orig.set(f,f.innerHTML);});};if(document.readyState==='loading')addEventListener('DOMContentLoaded',init);else init();
 const collect=()=>{const out={},changed={};for(const f of fs){const k=f.dataset.f,v=f.innerHTML;if(v!==orig.get(f)){out[k]=v;changed[k]=1;}}return out;};
-addEventListener('keydown',e=>{if(!e.isTrusted)return;const mk=e.ctrlKey||e.metaKey,lk=(e.key||'').toLowerCase();if(mk&&!e.shiftKey&&!e.altKey&&(lk==='u'||lk==='b'||lk==='i')){e.preventDefault();document.execCommand('styleWithCSS',false,false);document.execCommand(lk==='u'?'underline':lk==='b'?'bold':'italic');return;}if(mk&&e.key==='Enter'){e.preventDefault();parent.postMessage({monkeyEdit:'save',fields:collect()},'*');}else if(e.key==='Escape'){e.preventDefault();parent.postMessage({monkeyEdit:'cancel'},'*');}},true);
+addEventListener('keydown',e=>{if(!e.isTrusted)return;const mk=e.ctrlKey||e.metaKey,lk=(e.key||'').toLowerCase();if(mk&&!e.shiftKey&&!e.altKey&&(lk==='u'||lk==='b'||lk==='i')){e.preventDefault();document.execCommand('styleWithCSS',false,false);document.execCommand(lk==='u'?'underline':lk==='b'?'bold':'italic');return;}if(mk&&e.key==='Enter'){e.preventDefault();parent.postMessage({monkeyEdit:'save',fields:collect()},'*');}else if(e.key==='Escape'){e.preventDefault();esc();}},true);const esc=()=>parent.postMessage({monkeyEdit:Object.keys(collect()).length?'dirty':'cancel'},'*');addEventListener('message',e=>{if(e.source===parent&&e.data&&e.data.monkeyEscape)esc();});
 const FC=[['rgb(255, 255, 127)','amarillo'],['rgb(170, 255, 255)','azul'],['rgb(255, 170, 255)','morado']];const bar=document.createElement('div');bar.id='mk-fmt';FC.forEach(([c,n])=>{const b=document.createElement('button');b.type='button';b.textContent='N';b.title='Negrita en '+n;b.style.color=c;b.dataset.c=c;bar.append(b);});const x=document.createElement('button');x.type='button';x.textContent='Aa';x.title='Quitar negrita y color';x.dataset.c='';bar.append(x);const fmt=c=>{document.execCommand('styleWithCSS',false,false);document.execCommand('removeFormat');if(c){const s=getSelection();if(!s.rangeCount)return;const d=document.createElement('div');d.append(s.getRangeAt(0).cloneContents());document.execCommand('insertHTML',false,'<span style="color: '+c+';"><b>'+d.innerHTML+'</b></span>');}};bar.addEventListener('pointerdown',e=>e.preventDefault());bar.addEventListener('mousedown',e=>e.preventDefault());bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fmt(b.dataset.c);place();});const place=()=>{const s=getSelection();const a=s.rangeCount&&!s.isCollapsed?s.getRangeAt(0):null;const inF=a&&(a.commonAncestorContainer.nodeType===1?a.commonAncestorContainer:a.commonAncestorContainer.parentElement)?.closest('mk-f');if(!inF){bar.remove();return;}if(!bar.isConnected)document.body.append(bar);const r=a.getBoundingClientRect();const top=r.top>52?r.top-46:r.bottom+8;bar.style.top=top+'px';bar.style.left=Math.max(6,Math.min(innerWidth-bar.offsetWidth-6,r.left+r.width/2-bar.offsetWidth/2))+'px';};document.addEventListener('selectionchange',place);addEventListener('paste',e=>{const t=e.clipboardData?.getData('text/plain');if(t==null)return;e.preventDefault();document.execCommand('insertText',false,t);},true);
 addEventListener('message',e=>{if(e.source!==parent||!e.data)return;if(e.data.monkeyRender){const r=e.data.monkeyRender,st=document.querySelectorAll('style');r.styles.forEach((t,i)=>{if(st[i])st[i].textContent=t;});document.body.className=r.cls;document.body.innerHTML=r.body;scrollTo(0,0);orig.clear();init();}if(e.data.monkeyCollect)parent.postMessage({monkeyEdit:'save',fields:collect()},'*');if(typeof e.data.monkeyScroll==='number')scrollBy({top:e.data.monkeyScroll,behavior:'smooth'});});})();<\/script>`;
 // Delantera y reverso con cada campo envuelto en <mk-f data-f="Campo">. Las notas cloze se editan con el editor de HTML.
@@ -807,7 +808,12 @@ function reCloze(html){if(!/data-cloze=/.test(html||''))return html;const d=new 
   for(const el of [...r.querySelectorAll('span[data-cloze]')].reverse()){const n=el.getAttribute('data-cloze'),h=el.getAttribute('data-hint');const inner=el.innerHTML;
     if(!inner.replace(/<[^>]*>|&nbsp;|\s/g,'')){el.remove();continue;}el.outerHTML=`{{c${n}::${inner}${h?'::'+h:''}}}`;}
   return r.innerHTML;}
-async function onInlineEdit(d){if(!editing)return;if(d.monkeyEdit==='cancel'){editing=false;editingHtml=false;renderView();return;}
+// Esc en modo edición (3/12): sin cambios sale; con cambios avisa en el botón y un segundo Esc sale sin guardar.
+let escArmed=0;
+function editEscape(){if(escArmed&&Date.now()-escArmed<3000){escArmed=0;editing=false;editingHtml=false;renderView();return;}
+  const f=[...root.querySelectorAll('.mk-content-frame[data-kind=ed]')].pop();if(f)f.contentWindow?.postMessage({monkeyEscape:1},'*');else{editing=false;renderView();}}
+async function onInlineEdit(d){if(!editing)return;if(d.monkeyEdit==='cancel'){escArmed=0;editing=false;editingHtml=false;renderView();return;}
+  if(d.monkeyEdit==='dirty'){if(escArmed&&Date.now()-escArmed<3000){escArmed=0;editing=false;editingHtml=false;renderView();return;}escArmed=Date.now();flashBtn('[data-action=inline-save]','Esc otra vez: salir sin guardar',3000);return;}
   if(d.monkeyEdit==='save'){const fields=Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,reCloze(unhydrate(v)).replace(/<br>$/,'')]));if(!Object.keys(fields).length){editing=false;renderView();void 0;return;}
     try{await saveNoteEditor(true,fields);void 0;}catch(e){showError(e);}}}
 // Al deshacer una edición se recupera solo el contenido (el progreso de estudio se queda como esté).
