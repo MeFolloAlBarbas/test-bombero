@@ -240,3 +240,13 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-mn-none{font-size:12px;color:var(--mut,#888);align-self:center;margin-right:2px}
 .mk-mn-sub{font-size:12px;font-weight:700;align-self:center;margin:0 2px 0 6px;font-variant-numeric:tabular-nums}
 .mk-mn-in::placeholder{font-size:15px;letter-spacing:normal}
+
+/* Bloque terminado (3/12): la barra llena brilla y una franja de luz la recorre de izquierda a derecha */
+.mk-pbar.done{--d:0ms;animation:mkGlow 1.5s ease calc(var(--d) + .35s) both}
+.mk-pbar.done i{animation:mkFillEnd .35s ease var(--d) both,mkLit 1.5s ease calc(var(--d) + .35s) both}
+@keyframes mkFillEnd{from{width:85%}to{width:100%}}
+.mk-pbar.done::after{content:"";position:absolute;top:0;bottom:0;left:0;width:35%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:translateX(-120%);animation:mkSweep .9s cubic-bezier(.4,0,.2,1) calc(var(--d) + .35s) both}
+@keyframes mkSweep{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
+@keyframes mkLit{0%,100%{filter:brightness(1)}45%{filter:brightness(1.45)}}
+@keyframes mkGlow{0%,100%{box-shadow:0 0 0 currentColor}45%{box-shadow:0 0 8px currentColor}}
+@media (prefers-reduced-motion:reduce){.mk-pbar.done,.mk-pbar.done i,.mk-pbar.done::after{animation:none}}
