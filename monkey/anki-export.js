@@ -1,9 +1,9 @@
 // Exportar mazos de Monkey a Anki (.apkg, formato clásico «collection.anki2», que abre cualquier Anki 2.1).
 // Mantiene notas, campos, tipos de nota y plantillas de Anki cuando existen; las tarjetas creadas en Monkey van con
 // un tipo «Monkey» de dos campos. Incluye imágenes/audio y el progreso (nuevas, aprendizaje, repaso, suspendidas).
-import {buildSQLite} from './sqlite-writer.js?v=1796282971';
-import {zipStore} from './zip-reader.js?v=1796282971';
-import {findCardTemplate} from './note-editor.js?v=1796282971';
+import {buildSQLite} from './sqlite-writer.js?v=1796284564';
+import {zipStore} from './zip-reader.js?v=1796284564';
+import {findCardTemplate} from './note-editor.js?v=1796284564';
 
 const SQL={
   col:'CREATE TABLE col (id integer primary key, crt integer not null, mod integer not null, scm integer not null, ver integer not null, dty integer not null, usn integer not null, ls integer not null, conf text not null, models text not null, decks text not null, dconf text not null, tags text not null)',
@@ -65,7 +65,7 @@ export async function exportApkg({deckIds,decks,cards,notes,templates,media,getM
     else{type=2;queue=2;ivl=Math.max(1,Math.round(c.nominalInterval||c.frozenInterval||1));due=c.dueDay?dayNum(c.dueDay)-tdn:0;}
     if(c.suspended)queue=-1;
     const cid=numericId(c.sourceCardId,usedCard,base),ord=m.fromTemplate?(Number(c.ordinal)||0):0;
-    cardRows.push({rowid:cid,values:[null,nid,ankiDeck.get(c.deckId)||1,ord,nowS,-1,type,queue,due,ivl,type===0?0:Math.max(1300,Number(c.sourceFactor)||2500),Number(c.reviewCount||c.totalResponses||0),Number(c.lapses||0),left,0,0,Number(c.flagColor||0)&7,'']});}
+    cardRows.push({rowid:cid,values:[null,nid,ankiDeck.get(c.deckId)||1,ord,nowS,-1,type,queue,due,ivl,type===0?0:Math.max(1300,Number(c.sourceFactor)||2500),Number(c.reviewCount||c.totalResponses||0),Number(c.lapses||0),left,0,0,Number(c.flagColor||0)&7,c.fsrsS>0&&c.fsrsD>0?JSON.stringify({s:+Number(c.fsrsS).toFixed(4),d:+Number(c.fsrsD).toFixed(4)}):'']});}
   // La fecha 0 de Anki («crt») es hoy: los repasos llevan el día relativo a hoy
   const crt=Math.floor(Date.parse(today+'T00:00:00')/1000);
   const colRow={rowid:1,values:[null,crt,now,now,11,0,0,0,JSON.stringify({nextPos:newPos,estTimes:true,activeDecks:[1],sortType:'noteFld',timeLim:0,sortBackwards:false,addToCur:true,curDeck:1,newBury:true,newSpread:0,dueCounts:true,curModel:String([...models.values()][0]?.mid||1),collapseTime:1200}),JSON.stringify(modelsJson),JSON.stringify(decksJson),JSON.stringify(DCONF),'{}']};

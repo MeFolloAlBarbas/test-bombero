@@ -25,3 +25,11 @@ test('conflictos: gana la respuesta más reciente; lo antiguo nunca pisa lo nuev
 });
 test('los envíos se trocean para no pasar de 1 MiB por documento',()=>{const pairs=Array.from({length:5000},(_,i)=>['c:'+i,{s:{x:'y'.repeat(300)},m:1}]);const parts=splitBySize(pairs);assert.ok(parts.length>1);for(const p of parts)assert.ok(JSON.stringify(Object.fromEntries(p)).length<1_000_000);assert.equal(parts.flat().length,5000);});
 test('hash estable',()=>{assert.equal(hash('{}'),hash('{}'));assert.notEqual(hash('{"a":1}'),hash('{"a":2}'));});
+
+test('la memoria FSRS de una tarjeta viaja entre dispositivos y se borra si se descarta', () => {
+  const card={id:'k',phase:'review',nominalInterval:12,dueDay:'2027-01-20',dueAt:1,dueKind:'calendar',lastAnsweredAt:1798000000000,reviewCount:3,fsrsS:11.2345,fsrsD:5.4321,generation:'g'};
+  const s=cardState(card),back=applyCardState({id:'k',generation:'g'},s,'k');
+  assert.equal(back.fsrsS,11.2345);assert.equal(back.fsrsD,5.4321);
+  const {fsrsS,fsrsD,...plain}=card,cleared=applyCardState(back,cardState(plain),'k');
+  assert.equal(cleared.fsrsS,undefined);assert.equal(cleared.fsrsD,undefined);
+});

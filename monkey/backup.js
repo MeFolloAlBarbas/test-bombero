@@ -1,9 +1,9 @@
-import {getAll,putOne,deleteOne,getOne,putMedia,getMedia,deleteMedia} from './storage.js?v=1796282971';
-import {zipStore,readZip,sha256} from './zip-reader.js?v=1796282971';
+import {getAll,putOne,deleteOne,getOne,putMedia,getMedia,deleteMedia} from './storage.js?v=1796284564';
+import {zipStore,readZip,sha256} from './zip-reader.js?v=1796284564';
 
 export const BACKUP_FORMAT='monkey-backup';
 export const DATA_STORES=['decks','notes','cards','templates','tags','reviews','daily','operations','tombstones','conflicts','settings','sessions','tasks','imports'];
-const CARD_PROGRESS_FIELDS=['phase','stepIndex','nominalInterval','frozenInterval','dueAt','dueDay','dueKind','suspended','orphan','conflict','deletedAt','introducedDay','introducedAt','lastAnsweredAt','schedulerAlgorithmVersion','calendarConfigVersion','revision','plannedDay','previousPlannedDay','buried','buriedUntilDay','sourceReviewCount','monkeyReviewCount','monkeyAgain','monkeyHard','monkeyGood','monkeyLapses','monkeyScoreSum','monkeyHistory','reviewCount','lapses','reviewFailures','totalResponses','totalAgain','totalHard','totalGood','scoreSum','recentHistory','firstAnsweredAt','dueGap','lastGrade'];
+const CARD_PROGRESS_FIELDS=['phase','stepIndex','nominalInterval','frozenInterval','dueAt','dueDay','dueKind','suspended','orphan','conflict','deletedAt','introducedDay','introducedAt','lastAnsweredAt','schedulerAlgorithmVersion','calendarConfigVersion','revision','plannedDay','previousPlannedDay','buried','buriedUntilDay','sourceReviewCount','monkeyReviewCount','monkeyAgain','monkeyHard','monkeyGood','monkeyLapses','monkeyScoreSum','monkeyHistory','reviewCount','lapses','reviewFailures','totalResponses','totalAgain','totalHard','totalGood','scoreSum','recentHistory','firstAnsweredAt','dueGap','fsrsS','fsrsD','lastGrade'];
 const CARD_CONTENT_FIELDS=['frontHtml','backHtml','css','tags','fields','templateId','templateName','cardType','noteType'];
 export function mergeActiveRows(base,generated,{activeGens=new Set(),activeIds=new Set(),keyField='id',store='cards'}={}){
   const map=new Map();
