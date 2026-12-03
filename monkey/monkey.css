@@ -249,4 +249,8 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 @keyframes mkSweep{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
 @keyframes mkLit{0%,100%{filter:brightness(1)}45%{filter:brightness(1.45)}}
 @keyframes mkGlow{0%,100%{box-shadow:0 0 0 currentColor}45%{box-shadow:0 0 8px currentColor}}
+.mk-pbar.done.keep{animation:mkGlow 1.5s ease calc(var(--d) + .35s) both,mkGlowLoop 2.8s ease-in-out calc(var(--d) + 1.85s) infinite}
+.mk-pbar.done.keep i{animation:mkFillEnd .35s ease var(--d) both,mkLit 1.5s ease calc(var(--d) + .35s) both,mkLitLoop 2.8s ease-in-out calc(var(--d) + 1.85s) infinite}
+@keyframes mkGlowLoop{0%,100%{box-shadow:0 0 2px currentColor}50%{box-shadow:0 0 7px currentColor}}
+@keyframes mkLitLoop{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
 @media (prefers-reduced-motion:reduce){.mk-pbar.done,.mk-pbar.done i,.mk-pbar.done::after{animation:none}}
