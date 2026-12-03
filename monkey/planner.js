@@ -1,4 +1,4 @@
-import {DAY_MS,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex,balanceWindow} from './core.js?v=1796297970';
+import {DAY_MS,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex,balanceWindow} from './core.js?v=1796298271';
 
 export function cardCost(card,observed={}){
   if(card.phase==='new')return observed.newPerNewCard??3;
