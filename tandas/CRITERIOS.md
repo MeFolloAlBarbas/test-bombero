@@ -132,6 +132,11 @@ Reparto aproximado de las 90 (para priorizar temas; nunca copiar sus preguntas):
      «Estado federal»): o se le busca una trampa del manual o no se hace.
   Prueba final: tapar el enunciado y leer solo las tres opciones. Si se adivina cuál es la correcta, no vale.
   El revisor Sonnet de cada tarea comprueba también esta lista y señala las que se aciertan sin saber el tema.
+  **Sin forzar (usuario, 3/12/2026):** cada pregunta que el revisor marque como adivinable o con pista se intenta de verdad
+  hacer más difícil (otra trampa, distractores reales cambiados de sitio, otro enfoque del mismo dato). Pero si el dato no da
+  para más (contenido básico, la clave del supuesto tiene que ir en el enunciado), **se sube como esté**: no se retuerce hasta
+  hacerla imposible, rara o con dos respuestas defendibles. Lo que no se negocia es que haya habido ese intento. Una pregunta
+  fácil y bien hecha vale más que una forzada; sí se quita si no enseña nada (cultura general sin trampa posible).
 - Mezclar tipos: literal, en negativo («NO es…»), supuesto práctico, cálculo, ordenación.
 - Comprobar siempre la respuesta en el manual. Nada de memoria.
 - **No preguntar por números de anexo o de artículo** (regla del usuario, 25/11/2026): nada de «¿qué contiene el
