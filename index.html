@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Test Bombero Madrid</title>
 <link rel="manifest" href="manifest.webmanifest?v=3">
-<link rel="stylesheet" href="monkey/monkey.css?v=1796296339">
+<link rel="stylesheet" href="monkey/monkey.css?v=1796297134">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -464,7 +464,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .dspbt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dspbt button{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.02em;font-size:20px;line-height:1.1;white-space:nowrap;padding:13px 6px;overflow:hidden;border-radius:10px;width:100%;margin:0;cursor:pointer}
 .dspbt .sec{background:transparent;color:var(--nvac);border:2px solid var(--nvac)}
 </style>
-<script>const APPV='1796296339';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
+<script>const APPV='1796297134';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
@@ -587,8 +587,10 @@ async function bind(key,pid,name){
   if(!same)await fs.setDoc(fs.doc(db,'devices',uid),{key,pid});FS.bound=true;lsSet('dev-ok',dk+'#'+Date.now());   // solo si ha cambiado
   KEY=key;PID=pid;NAME=name;lsSet('key',key);lsSet('pid',pid);lsSet('nombre',name);adminTab();
   PREF=fs.doc(db,'perfiles',key);
-  // Copia para restablecer el PIN: basta con una cada 12 h (y al entrar con otro perfil).
-  const COPY=force=>{const t=+(lsGet('copia-'+PID)||0);if(!force&&Date.now()-t<12*36e5)return;fs.setDoc(fs.doc(db,'copias',PID),{estado:JSON.parse(JSON.stringify(S)),nombre:NAME,actualizado:Date.now()}).then(()=>lsSet('copia-'+PID,String(Date.now()))).catch(()=>{})};
+  // Copia (sirve para restablecer el PIN y es de donde el Panel saca la «Actividad de hoy»): se escribe cuando cambia
+  // la actividad (respuestas nuevas en los tests del día), y como mínimo una vez cada 12 h o al entrar con otro perfil.
+  const ACT=()=>{const d=S.daily||{},k=Object.keys(d).filter(x=>Object.keys(d[x]||{}).length).sort().pop()||'';return k+':'+(k?Object.keys(d[k]).length:0)};
+  const COPY=force=>{const t=+(lsGet('copia-'+PID)||0),act=ACT(),changed=lsGet('copia-act-'+PID)!==act;if(!force&&!changed&&Date.now()-t<12*36e5)return;fs.setDoc(fs.doc(db,'copias',PID),{estado:JSON.parse(JSON.stringify(S)),nombre:NAME,actualizado:Date.now()}).then(()=>{lsSet('copia-'+PID,String(Date.now()));lsSet('copia-act-'+PID,act)}).catch(()=>{})};
   DB={set:async()=>{await pull();if(pull.server!==undefined&&pull.server!==null&&stable(JSON.parse(JSON.stringify(S)))===stable(pull.server))return;const est=JSON.parse(JSON.stringify(S));await fs.setDoc(PREF,{estado:est,pid:PID,nombre:NAME,actualizado:Date.now()});pull.server=est;COPY()}};COPY(lsGet('copia-de')!==PID);lsSet('copia-de',PID);
   // La clasificación vive en rk/todo; ranking/{pid} solo hace falta que exista (lo usan las reglas): se escribe al cambiar de nombre o la primera vez.
   RANK={set:body=>{rkSet(body);const tag=PID+'|'+NAME;if(lsGet('rkdoc')===tag)return Promise.resolve();return fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME,...body}).then(()=>lsSet('rkdoc',tag))}}; if(BANK.length)pushRank();setTimeout(async()=>{await dspPopup();const w=()=>document.querySelector('.modal.dspm')?setTimeout(w,800):weeklyPopup();w()},1500);
@@ -1146,7 +1148,7 @@ function tarjetas(){
          el mismo, sin abrir Monkey dos veces a la vez (eso dejaba «Abriendo Monkey…» para siempre) ni perder la tarjeta en curso. */
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty">Abriendo Monkey…</p>';}
       slot.replaceWith(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1796296339').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1796297134').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();segBind();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();segBind();return}
@@ -1305,7 +1307,9 @@ async function admin(msg){
   catch(e){app.innerHTML='<p class="empty">No se ha podido cargar la lista. Revisa que las reglas nuevas estén publicadas.</p>';return}
   try{R=(await fs.getDocs(fs.collection(db,'ranking'))).docs.map(d=>({id:d.id,n:d.data().nombre||'',w:d.data().weeks||{}}))}catch(e){}
   // Pasa al documento único del ranking a quien todavía no esté (solo lo hace el administrador).
-  try{const ag=await fs.getDoc(rkRef()),have=new Set(rkFromAgg(ag).map(x=>x.id)),add={};for(const r of R){if(!have.has(r.id)&&r.n)add[r.id]={nombre:r.n,weeks:rkTrim(r.w)}}if(Object.keys(add).length)await fs.setDoc(rkRef(),{p:add},{merge:true})}catch(e){}
+  try{const ag=await fs.getDoc(rkRef()),live=rkFromAgg(ag),have=new Set(live.map(x=>x.id)),add={};for(const r of R){if(!have.has(r.id)&&r.n)add[r.id]={nombre:r.n,weeks:rkTrim(r.w)}}if(Object.keys(add).length)await fs.setDoc(rkRef(),{p:add},{merge:true});
+    // Los datos al día están en el documento único del ranking (ranking/{pid} ya no se actualiza en cada respuesta).
+    R=[...live,...R.filter(r=>!have.has(r.id))]}catch(e){}
   let BQ=[];try{BQ=(await fs.getDocs(fs.collection(db,'bloqueados'))).docs.map(d=>({pid:d.id,n:d.data().nombre||'(sin nombre)',k:(d.data().uids||[]).length}))}catch(e){}
   const bq=new Set(BQ.map(x=>x.pid));L=L.filter(r=>!bq.has(r.pid));
   app.innerHTML=`${panelAdmin(L,R)}
