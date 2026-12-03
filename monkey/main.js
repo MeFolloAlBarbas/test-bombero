@@ -1,16 +1,16 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber} from './core.js?v=1796300370';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796300370';
-import * as drive from './drive.js?v=1796300370';
-import {createSync} from './sync.js?v=1796300370';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796300370';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796300370';
-import {planLoad} from './reparto.js?v=1796300370';
-import {parseSearch,searchCards} from './search.js?v=1796300370';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796300370';
-import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796300370';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796300370';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796300370';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796300370';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber} from './core.js?v=1796306488';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796306488';
+import * as drive from './drive.js?v=1796306488';
+import {createSync} from './sync.js?v=1796306488';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796306488';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796306488';
+import {planLoad,countStudyDays} from './reparto.js?v=1796306488';
+import {parseSearch,searchCards} from './search.js?v=1796306488';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796306488';
+import {prepareNoteEdit,findCardTemplate} from './note-editor.js?v=1796306488';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796306488';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796306488';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796306488';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -247,7 +247,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796300370',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796306488',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -321,7 +321,7 @@ function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]);
   
-  const {exportApkg}=await import('./anki-export.js?v=1796300370');
+  const {exportApkg}=await import('./anki-export.js?v=1796306488');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards,notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast('Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -414,7 +414,7 @@ function newCapReached(){const q=planQuota(todayKey());return q!=null&&introduce
 function failRates(){const since=Date.now()-30*DAY_MS,acc={new:[0,0],learning:[0,0],review:[0,0]};
   for(const r of cache.reviews||[]){if(!(r.answeredAt>=since))continue;const k=r.fromPhase==='new'?'new':r.fromPhase==='review'?'review':'learning';acc[k][0]++;if(r.grade==='again')acc[k][1]++;}
   const pick=(k,def)=>acc[k][0]>=150?Math.min(.6,Math.max(.01,acc[k][1]/acc[k][0])):def;return {new:pick('new',.3),learning:pick('learning',.1),review:pick('review',.06)};}
-function computeLoadPlan(days,overdue=true){return planLoad({cards:cache.cards,today:todayKey(),days,config:cache.settings,costs:cache.observedCosts||{},fail:failRates(),overdue,introducedToday:introducedToday()});}
+function computeLoadPlan(days,overdue=true,studyDays=false){return planLoad({cards:cache.cards,today:todayKey(),days,config:cache.settings,costs:cache.observedCosts||{},fail:failRates(),overdue,introducedToday:introducedToday(),studyDays});}
 async function saveLoadPlan(p){const c={...cache.settings};if(p)c.loadPlan=p;else c.loadPlan=null;await putOne(db,'settings',{key:'config',value:c});cache.settings=c;sync?.schedule?.();}
 async function refreshLoadPlan(force=false){const p=cache.settings.loadPlan;if(!p)return;const today=todayKey();
   if(today>p.end){await saveLoadPlan(null);return;}
@@ -432,11 +432,11 @@ function planActive(){const p=cache?.settings?.loadPlan;return !!(p&&p.end>=toda
 // Ventana de «Repartir la carga»: pides días, ves el gráfico de nuevas + repasos por día y aplicas.
 function openReparto(){if(!root)return;$('.mk-sheet-wrap',root)?.remove();const today=todayKey();
   const fresh=cache.cards.filter(c=>c.phase==='new'&&classifyCard(c,today)).length,late=cache.cards.filter(c=>c.phase!=='new'&&c.dueKind==='calendar'&&c.dueDay&&c.dueDay<today&&classifyCard(c,today)).length;
-  const p=cache.settings.loadPlan,start=p&&p.end>=today?dayNumber(p.end)-dayNumber(today)+1:16;
+  const p=cache.settings.loadPlan,start=p&&p.end>=today?Math.max(1,countStudyDays(today,p.end,{...cache.settings.week})):16;
   const w=document.createElement('div');w.className='mk-sheet-wrap';const fmt=n=>Math.round(n).toLocaleString('es-ES');
   w.innerHTML=`<div class="mk-sheet mk-rep" role="dialog" aria-modal="true" aria-label="Repartir la carga"><h3>Repartir la carga</h3>${planActive()?`<p class="mk-rep-active">Reparto activo hasta el ${fmtDay(cache.settings.loadPlan.end)}</p>`:''}
-    <p class="mk-sheet-text">${fresh?`Tienes ${fmt(fresh)} tarjeta${fresh===1?'':'s'} sin empezar`:'No tienes tarjetas sin empezar'}${late?`${fresh?' y':'. Tienes'} ${fmt(late)} atrasada${late===1?'':'s'}`:''}. ¿En cuántos días quieres que estén todas en circulación?</p>
-    <div class="mk-rep-days"><button type="button" class="mk-chip" data-n="10">10</button><button type="button" class="mk-chip" data-n="16">16</button><button type="button" class="mk-chip" data-n="20">20</button><input class="mk-sheet-input mk-rep-n" type="number" inputmode="numeric" min="1" max="365" value="${start}" aria-label="Días"><span>días</span></div>
+    <p class="mk-sheet-text">${fresh?`Tienes ${fmt(fresh)} tarjeta${fresh===1?'':'s'} sin empezar`:'No tienes tarjetas sin empezar'}${late?`${fresh?' y':'. Tienes'} ${fmt(late)} atrasada${late===1?'':'s'}`:''}. ¿En cuántos días de estudio quieres que estén todas en circulación?</p>
+    <div class="mk-rep-days"><button type="button" class="mk-chip" data-n="10">10</button><button type="button" class="mk-chip" data-n="16">16</button><button type="button" class="mk-chip" data-n="20">20</button><input class="mk-sheet-input mk-rep-n" type="number" inputmode="numeric" min="1" max="365" value="${start}" aria-label="Días de estudio"><span>días</span></div>
     <div class="mk-rep-legend"><span><i class="n"></i>Nuevas</span><span><i class="r"></i>Repasos</span></div>
     <div class="mk-rep-chart" aria-hidden="true"></div><div class="mk-rep-axis"></div>
     <div class="mk-rep-stats"></div>
@@ -446,12 +446,12 @@ function openReparto(){if(!root)return;$('.mk-sheet-wrap',root)?.remove();const 
   let seq=0;const draw=()=>{const my=++seq;stats.innerHTML='<div><small>Calculando…</small><b>&nbsp;</b></div><div><small>&nbsp;</small><b>&nbsp;</b></div>';setTimeout(()=>{if(my===seq)drawNow();},30);};
   const drawNow=()=>{const n=Math.round(Number(inp.value));w.querySelectorAll('.mk-chip').forEach(c=>c.classList.toggle('on',+c.dataset.n===n));
     if(!(n>=1&&n<=365)){err.textContent='Escribe un número de días entre 1 y 365.';err.hidden=false;last=null;stats.innerHTML='';chart.innerHTML='';return;}
-    let r;try{r=computeLoadPlan(n,true);}catch(e){console.warn('[Monkey] reparto',e);err.textContent='No se ha podido calcular el reparto.';err.hidden=false;last=null;return;}
-    if(!r.ok){err.textContent='En esos días no hay ningún día de estudio. Elige más días.';err.hidden=false;last=null;chart.innerHTML='';stats.innerHTML='';return;}
-    err.hidden=true;last=r;const ser=r.series.slice(0,Math.min(r.series.length,n+16)),mx=Math.max(1,...ser.map(x=>x.nuevas+x.repasos));
-    chart.innerHTML=ser.map((x,i)=>`<div class="b${i>=n?' after':''}${x.factor<=0?' rest':''}" title="${fmtDay(x.day)}: ${fmt(x.nuevas)} nuevas + ${fmt(x.repasos)} repasos"><i class="n" style="height:${x.nuevas/mx*100}%"></i><i class="r" style="height:${x.repasos/mx*100}%"></i></div>`).join('');
-    axis.innerHTML=`<span>hoy</span><span>${n===1?'':fmtDay(r.end)}</span><span>+16</span>`;
-    const t0=r.series[0],busiest=r.series.slice(0,n).reduce((a,x)=>x.nuevas+x.repasos>a.nuevas+a.repasos?x:a,r.series[0]);
+    let r;try{r=computeLoadPlan(n,true,true);}catch(e){console.warn('[Monkey] reparto',e);err.textContent='No se ha podido calcular el reparto.';err.hidden=false;last=null;return;}
+    if(!r.ok){err.textContent='No hay días de estudio en el próximo año. Revisa tu calendario.';err.hidden=false;last=null;chart.innerHTML='';stats.innerHTML='';return;}
+    err.hidden=true;last=r;const span=r.span;const ser=r.series.slice(0,Math.min(r.series.length,span+16)),mx=Math.max(1,...ser.map(x=>x.nuevas+x.repasos));
+    chart.innerHTML=ser.map((x,i)=>`<div class="b${i>=span?' after':''}${x.factor<=0?' rest':''}" title="${fmtDay(x.day)}: ${fmt(x.nuevas)} nuevas + ${fmt(x.repasos)} repasos"><i class="n" style="height:${x.nuevas/mx*100}%"></i><i class="r" style="height:${x.repasos/mx*100}%"></i></div>`).join('');
+    axis.innerHTML=`<span>hoy</span><span>${span===1?'':fmtDay(r.end)}</span><span>+16</span>`;
+    const t0=r.series[0],busiest=r.series.slice(0,span).reduce((a,x)=>x.nuevas+x.repasos>a.nuevas+a.repasos?x:a,r.series[0]);
     stats.innerHTML=`<div><small>Hoy</small><b>${t0.factor>0?`${fmt(t0.nuevas)} nuevas + ${fmt(t0.repasos)} repasos`:'Descanso'}</b></div><div><small>Día más cargado</small><b>${fmt(busiest.nuevas+busiest.repasos)} tarjetas</b></div>`;};
   const later=()=>{clearTimeout(timer);timer=setTimeout(draw,250);};
   const done=()=>{document.removeEventListener('keydown',key,true);sheetHistoryDone(w);w.classList.remove('in');setTimeout(()=>w.remove(),200);};

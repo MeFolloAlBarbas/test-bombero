@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planLoad} from '../monkey/reparto.js';
+import {planLoad,studySpan,countStudyDays} from '../monkey/reparto.js';
 import {keyFromDayNumber,dayNumber,effectiveFactor,answerCard,strictDay} from '../monkey/core.js';
 
 const week={1:1,2:1,3:1,4:1,5:1,6:.5,0:0},tz='Europe/Madrid',today='2026-12-07'; // lunes
@@ -46,4 +46,18 @@ test('días sueltos: un descanso concreto manda sobre el día de la semana y nin
   assert.equal(effectiveFactor('2026-12-10',cal),0);assert.equal(effectiveFactor('2026-12-13',cal),1);assert.equal(effectiveFactor('2026-12-11',cal),1);
   for(let n=1;n<=16;n++)for(let s=0;s<7;s++){const start=`2026-12-0${1+s}`;const k=strictDay(start,n,cal,null,16);assert.ok(effectiveFactor(k,cal)>0,`${n} ${s} ${k}`);assert.ok(dayNumber(k)-dayNumber(start)<=16||effectiveFactor(keyFromDayNumber(dayNumber(start)+n),cal)<=0);}
   for(let s=0;s<7;s++){const start=`2026-12-0${1+s}`;const k=strictDay(start,9-s,cal,()=>0,16);if(start<'2026-12-10')assert.notEqual(k,'2026-12-10');}
+});
+
+test('reparto: con studyDays, «días» cuenta solo días de estudio (los domingos no cuentan)',()=>{
+  // Desde el jueves 3/12 con domingo de descanso: 16 días de estudio llegan hasta el lunes 21/12 (19 de calendario).
+  const r=planLoad({cards:deck({fresh:500,late:100}),today:'2026-12-03',days:16,config:{week,timezone:tz},studyDays:true});
+  assert.ok(r.ok);assert.equal(r.days,16);assert.equal(r.studyDays,16);assert.equal(r.span,19);assert.equal(r.end,'2026-12-21');
+  assert.equal(countStudyDays('2026-12-03',r.end,week),16);
+  assert.equal(Object.values(r.quota).reduce((a,b)=>a+b,0),500);
+  for(const k of Object.keys(r.quota))assert.ok(k<=r.end);
+  // Sin la opción, sigue contando días de calendario.
+  const c=planLoad({cards:deck({fresh:500}),today:'2026-12-03',days:16,config:{week,timezone:tz}});assert.equal(c.end,'2026-12-18');
+  // Un día de descanso suelto alarga el plazo un día más.
+  const d=planLoad({cards:deck({fresh:500}),today:'2026-12-03',days:16,config:{week:{...week,dates:{'2026-12-08':0}},timezone:tz},studyDays:true});assert.equal(d.end,'2026-12-22');
+  assert.equal(studySpan('2026-12-06',1,week),2);// hoy domingo: el primer día de estudio es mañana
 });
