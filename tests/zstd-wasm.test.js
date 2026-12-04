@@ -25,7 +25,7 @@ test('el WASM local decodifica una trama Zstandard real sin node:zlib', () => {
     const compressed = new Uint8Array(readFileSync('./tests/fixtures/zstd-hello.zst'));
     const decoded = globalThis.monkeyZstdDecode(compressed, 1024 * 1024);
     if (decoded instanceof Error) throw decoded;
-    const expected = new Uint8Array(readFileSync('./tests/fixtures/zstd-hello.txt'));
+    const expected = new Uint8Array(Buffer.from(readFileSync('./tests/fixtures/zstd-hello.txt', 'utf8').replace(/\r\n/g, '\n')));
     if (decoded.length !== expected.length || decoded.some((x, i) => x !== expected[i])) {
       throw new Error('El contenido descomprimido no coincide con el original.');
     }
