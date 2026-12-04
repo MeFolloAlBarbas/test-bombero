@@ -88,6 +88,25 @@ test('el Service Worker sirve primero de la red (preguntas y calendario nunca sa
   assert.match(sw,/const response = await fetch\(request\)/);
   assert.match(sw,/cache\.add\(scoped\(f\)\)\.catch/);
 });
+test('la pantalla completa se pide también en el móvil, sin cambiar el aspecto',()=>{
+  const m=read('monkey/main.js'),css=read('monkey/monkey.css');
+  assert.doesNotMatch(m,/const req=coarse\?null:/,'El móvil ya no debe renunciar a la pantalla completa nativa');
+  assert.match(m,/const req=root\.requestFullscreen\|\|root\.webkitRequestFullscreen/);
+  assert.match(css,/#monkey-root:fullscreen,#monkey-root\[data-fs="1"\]\{background:#161616;color:#eee;overflow:auto;padding:18px max\(18px,calc\(\(100vw - 980px\)\/2\)\);box-sizing:border-box\}/,'El estilo de la pantalla completa no debe cambiar');
+});
+test('desde Buscar se abre una tarjeta aislada para ver enunciado y respuesta, sin valorarla',()=>{
+  const m=read('monkey/main.js');
+  assert.match(m,/function searchResultRows\(\)\{[^}]*data-action="preview-card"/);
+  assert.match(m,/else if\(view==='card'\)swapStudyView\(v,previewHTML\(\)\)/);
+  assert.match(m,/case'preview-card'/);
+  assert.match(m,/case'preview-reveal'/);
+  const start=m.indexOf('function previewHTML()'),end=m.indexOf('let hydrateRun=0;',start),fn=m.slice(start,end);
+  assert.ok(start>=0&&end>start,'La vista de tarjeta aislada debe existir');
+  assert.match(fn,/renderFrame\(c\.frontHtml,c\.css\)/,'El enunciado usa el mismo render que al estudiar');
+  assert.match(fn,/renderFrame\(shownBack\(c\),c\.css\)/,'La respuesta usa el mismo render que al estudiar');
+  assert.match(fn,/data-action="preview-reveal">Mostrar respuesta</);
+  assert.doesNotMatch(fn,/mk-ratings|data-action="answer"/,'No debe haber botones de Otra vez, Difícil o Bien');
+});
 test('al reimportar un mazo se borran sus generaciones anteriores (no crece el almacenamiento)',()=>{
   const a=read('monkey/anki-import.js');
   assert.match(a,/for\(const g of priorSourceGenerations\)if\(g!==record\.generation\)await cleanupStagedGeneration\(db,g,IMPORT_GENERATION_STORES\)/);
