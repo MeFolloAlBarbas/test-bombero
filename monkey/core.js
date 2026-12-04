@@ -250,5 +250,17 @@ export function formatInterval(ms){
   const d=Math.round(ms/DAY_MS);return `${d} d`;
 }
 export function taskOriginCategory(card){return classifyCard(card)||'review';}
+// «Otra vez» manda esa tarjeta al final de la cola, sin tocar el orden de las demás.
+export function deferTask(tasks,cardId){
+  const queue=[...(tasks||[])];
+  if(cardId&&queue.length>1){const i=queue.findIndex(t=>t.cardId===cardId);if(i>=0)queue.push(queue.splice(i,1)[0]);}
+  return queue;
+}
+// Orden de la cola de estudio: primero lo que vence antes. Si la última respuesta fue «Otra vez»,
+// esa tarjeta pasa al final para poder recorrer las demás antes de repetirla.
+export function orderTaskQueue(tasks,{lastCardId=null,lastGrade=null}={}){
+  const queue=[...(tasks||[])].sort((a,b)=>(Number(a.dueAt)||0)-(Number(b.dueAt)||0));
+  return lastGrade==='again'?deferTask(queue,lastCardId):queue;
+}
 export function createOperationId(deviceId='device'){return `${deviceId}:${Date.now().toString(36)}:${cryptoRandom()}`;}
 function cryptoRandom(){const a=new Uint32Array(2);if(globalThis.crypto?.getRandomValues)crypto.getRandomValues(a);else {a[0]=Math.random()*0xffffffff;a[1]=Math.random()*0xffffffff;}return [...a].map(x=>x.toString(36)).join('');}
