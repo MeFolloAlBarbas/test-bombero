@@ -107,6 +107,18 @@ test('desde Buscar se abre una tarjeta aislada para ver enunciado y respuesta, s
   assert.match(fn,/data-action="preview-reveal">Mostrar respuesta</);
   assert.doesNotMatch(fn,/mk-ratings|data-action="answer"/,'No debe haber botones de Otra vez, Difícil o Bien');
 }); 
+test('la tarjeta buscada muestra un contador discreto de posición con el color de su estado',()=>{
+  const m=read('monkey/main.js');
+  const start=m.indexOf('function previewHTML()'),end=m.indexOf('function movePreview',start),fn=m.slice(start,end);
+  assert.match(fn,/mk-session-line/,'El contador va en la misma zona que los del estudio');
+  assert.match(fn,/mk-session-counts/);
+  assert.match(fn,/previewList\.findIndex\(x=>x\.id===c\.id\)/);
+  assert.match(fn,/previewList\.length\|\|1/);
+  assert.match(fn,/c\.phase==='new'\?'new'/,'Nunca hecha: azul');
+  assert.match(fn,/c\.phase==='learning'\|\|c\.phase==='relearning'/,'En aprendizaje: rojo');
+  assert.match(fn,/c\.phase==='review'\?'review'/,'Aprendida: verde');
+  assert.match(fn,/\$\{pos\}\/\$\{total\}/);
+});
 test('la tarjeta buscada permite recorrer las demás con flechas y deslizando el dedo',()=>{
   const m=read('monkey/main.js');
   assert.match(m,/function movePreview\(delta\)/);
