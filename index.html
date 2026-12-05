@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Test Bombero Madrid</title>
 <link rel="manifest" href="manifest.webmanifest?v=3">
-<link rel="stylesheet" href="monkey/monkey.css?v=1796464592">
+<link rel="stylesheet" href="monkey/monkey.css?v=1796467860">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -402,6 +402,12 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .rkf .r.z{background:var(--card)}
 .rkf .p{font-weight:700;text-align:center}
 .rkf .n{font-weight:800;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
+.rkf .ncell{min-width:0;display:flex;flex-direction:column;justify-content:center;white-space:normal;overflow:visible;text-overflow:clip}
+.rkf .ncell .nl{display:flex;align-items:center;gap:6px;min-width:0}
+.rkf .ncell .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.rkf .ncell .cr{width:13px;height:12px;align-self:flex-start;margin:0 0 1px 1px;color:#d9a514;filter:drop-shadow(0 1px 0 rgba(0,0,0,.16))}
+.rkf .tally{display:inline-flex;align-items:center;gap:2px;flex:none;color:var(--mut);opacity:.9}
+.rkf .tally svg{display:block;height:13px;width:16px}
 .rkf .g{font-variant-numeric:tabular-nums;font-weight:700}
 .rkf .l{color:var(--mut);font-variant-numeric:tabular-nums}
 
@@ -464,7 +470,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .dspbt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dspbt button{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.02em;font-size:20px;line-height:1.1;white-space:nowrap;padding:13px 6px;overflow:hidden;border-radius:10px;width:100%;margin:0;cursor:pointer}
 .dspbt .sec{background:transparent;color:var(--nvac);border:2px solid var(--nvac)}
 </style>
-<script>const APPV='1796464592';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
+<script>const APPV='1796467860';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
@@ -500,9 +506,11 @@ const weekDays=m=>[0,1,2,3,4,5].map(i=>keyOf(parse(m)+i*864e5));
 const MAXW=72,CUT=0.7;
 function weeks(){const w={};for(const k in S.daily){const m=monday(k);w[m]=w[m]||{neta:0,resp:0,ok:0};w[m].ans=w[m].ans||{};for(const d of Object.values(S.daily[k])){const q=byId(d.id);if(q)w[m].ans[d.id]=d.a===null||d.a===undefined?'b':d.a===q.c?'o':'x'+d.a}w[m].ok+=Object.values(S.daily[k]).filter(d=>{const q=byId(d.id);return q&&ptsOf(d.a,q)===1}).length;w[m].neta=Math.round((w[m].neta+netaDay(k))*100)/100;w[m].resp+=Object.keys(S.daily[k]).length}for(const m in S.des||{})if(w[m])w[m].des=S.des[m];return w}
 // Ranking agregado: todas las filas en un único documento (rk/todo) para que cada visita lea 1 documento y no N.
-// Solo guarda la semana actual y la anterior (lo que usan el ranking y el resumen semanal).
+// Guarda el historial de semanas para contar las victorias; las antiguas van sin el detalle de respuestas.
 function rkRef(){return FS.fs.doc(FS.db,'rk','todo')}
-function rkTrim(w){const m=monday(madrid().key),p=keyOf(parse(m)-7*864e5),o={};if(w[m])o[m]=w[m];if(w[p])o[p]=w[p];return o}
+// Se guarda el historial para poder contar las semanas ganadas. La semana actual y la anterior van
+// completas (las usa el resumen); las más antiguas se quedan solo con el resultado, sin las respuestas.
+function rkTrim(w){const m=monday(madrid().key),p=keyOf(parse(m)-7*864e5),o={};for(const k in w||{}){const v=w[k];if(!v)continue;o[k]=k>=p?v:{neta:v.neta,resp:v.resp,ok:v.ok,...(v.des?{des:v.des}:{})}}return o}
 function rkSet(body){const {fs}=FS,v={nombre:NAME,weeks:rkTrim(body.weeks||{})};
   return fs.updateDoc(rkRef(),new fs.FieldPath('p',PID),v).catch(e=>e&&e.code==='not-found'?fs.setDoc(rkRef(),{p:{[PID]:v}},{merge:true}):Promise.reject(e)).catch(()=>{})}
 function rkDel(pid){const {fs}=FS;return fs.updateDoc(rkRef(),new fs.FieldPath('p',pid),fs.deleteField()).catch(()=>{})}
@@ -1149,7 +1157,7 @@ function tarjetas(){
          el mismo, sin abrir Monkey dos veces a la vez (eso dejaba «Abriendo Monkey…» para siempre) ni perder la tarjeta en curso. */
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty">Abriendo Monkey…</p>';}
       slot.replaceWith(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1796464592').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1796467860').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();segBind();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();segBind();return}
@@ -1353,6 +1361,34 @@ async function admin(msg){
     }catch(e){m.textContent='No se ha podido restablecer. Inténtalo de nuevo.'}
   });
 }
+// Corona y rayas de semanas ganadas: se calculan con lo que ya viaja en el ranking.
+// La corona es de quien quedó primero en la última semana terminada; las rayas
+// cuentan todas las semanas ganadas, sean seguidas o no.
+function rankRows(docs,m){
+  const rows=docs.filter(d=>d.w[m]&&d.w[m].resp>0).map(d=>({id:d.id,n:d.n,...d.w[m]})).sort((a,b)=>b.neta-a.neta||dspCmp(a,b,m)||b.resp-a.resp);
+  let pos=0,prev=null;
+  rows.forEach((r,i)=>{if(r.neta!==prev||(i&&dspCmp(rows[i-1],r,m))){pos=i+1;prev=r.neta}r.pos=pos;});
+  return rows;
+}
+function weekWinners(docs,m){return rankRows(docs,m).filter(r=>r.pos===1).map(r=>r.id)}
+function winsInfo(docs,cur){
+  const weeks=[...new Set(docs.flatMap(d=>Object.keys(d.w||{}).filter(k=>k<cur&&d.w[k]&&d.w[k].resp>0)))].sort();
+  const tally=new Map();let crown=new Set();
+  for(const w of weeks)for(const id of weekWinners(docs,w))tally.set(id,(tally.get(id)||0)+1);
+  if(weeks.length)crown=new Set(weekWinners(docs,weeks[weeks.length-1]));
+  return {weeks,crown,tally};
+}
+function tallyMarks(n){
+  if(!n)return '';
+  const xs=[2,5,8,11],tops=[2.5,1.5,3,2],bots=[11.5,11.5,11,12];
+  const trazos=count=>{let s='';for(let i=0;i<count;i++)s+=`M${xs[i]} ${tops[i]}v${bots[i]-tops[i]}`;return s};
+  let h='';
+  for(let g=0;g<Math.floor(n/5);g++)h+=`<svg viewBox="0 0 16 13" aria-hidden="true"><path d="${trazos(4)}M14 1.5 1 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+  const r=n%5;
+  if(r){const w=xs[r-1]+2;h+=`<svg viewBox="0 0 ${w} 13" style="width:${Math.round(w*.95)}px" aria-hidden="true"><path d="${trazos(r)}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`}
+  return `<span class="tally" aria-label="${n} semana${n===1?'':'s'} ganada${n===1?'':'s'}">${h}</span>`;
+}
+const CROWN='<svg class="cr" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 8.2 7.6 11 12 3.6 16.4 11l4.8-2.8L19 19H5L2.8 8.2z" fill="currentColor"/></svg>';
 function drawRanking(){
   const docs=RK.docs,now=madrid(),cur=monday(now.key);
   const weeksAll=[...new Set([cur,...docs.flatMap(d=>Object.keys(d.w))])].filter(w=>w<=cur).sort().reverse();
@@ -1360,15 +1396,16 @@ function drawRanking(){
   const m=RK_SOLO_ACTUAL?cur:(RK.sel&&weeksAll.includes(RK.sel)?RK.sel:weeksAll[0]);
   const live=m===cur&&dow(now.key)!==0;
   const max=maxSoFar(m),cut=max*CUT;
-  const rows=docs.filter(d=>d.w[m]&&d.w[m].resp>0).map(d=>({id:d.id,n:d.n,...d.w[m]})).sort((a,b)=>b.neta-a.neta||dspCmp(a,b,m)||b.resp-a.resp);
-  const end=keyOf(parse(m)+5*864e5);let pos=0,prev=null;
+  const rows=rankRows(docs,m);
+  const {crown,tally}=winsInfo(docs,cur);
+  const end=keyOf(parse(m)+5*864e5);
   const firstKo=rows.findIndex(r=>!(r.neta>cut)),cutRow=`<div class="cut">CORTE · ${fmt(cut)} NETAS</div>`;
   app.innerHTML=`<div class="rkf">
   <h2>RANKING SEMANAL</h2>
   ${!RK_SOLO_ACTUAL&&weeksAll.length>1?`<select id="wk" aria-label="Semana" style="margin:0 0 14px">${weeksAll.map(w=>`<option value="${w}" ${w===m?'selected':''}>${w===cur?'Semana actual':'Semana del '+nice(w)}</option>`).join('')}</select>`:''}
   ${rows.length?`<div class="hd"><span></span><span>PARTICIPANTE</span><span>NETAS</span><span>RESP.</span></div>`:''}
-  ${rows.map((r,i)=>{if(r.neta!==prev||(i&&dspCmp(rows[i-1],r,m))){pos=i+1;prev=r.neta}r.pos=pos;
-    return `${max&&i===firstKo?cutRow:''}<div class="r${i===0?' lead':''}${i%2?' z':''}${pos<=3?' t'+pos:''}${r.id===PID?' yo':''}" style="--i:${i}" data-k="${i}"><span class="p"><b>${pos}</b></span><span class="n nm"></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${live?'Todavía nadie ha respondido esta semana.':'Nadie respondió preguntas esa semana.'}</p>`}
+  ${rows.map((r,i)=>{const nwin=tally.get(r.id)||0;
+    return `${max&&i===firstKo?cutRow:''}<div class="r${i===0?' lead':''}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===PID?' yo':''}${crown.has(r.id)?' crowned':''}" style="--i:${i}" data-k="${i}"><span class="p"><b>${r.pos}</b></span><span class="n ncell">${crown.has(r.id)?CROWN:''}<span class="nl"><span class="nm"></span>${tallyMarks(nwin)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${live?'Todavía nadie ha respondido esta semana.':'Nadie respondió preguntas esa semana.'}</p>`}
   ${max&&rows.length&&firstKo<0?cutRow:''}
   </div>`;
   app.querySelectorAll('.rkf .nm').forEach((el,i)=>el.textContent=rows[i].n+(rows[i].id===PID?' (tú)':''));

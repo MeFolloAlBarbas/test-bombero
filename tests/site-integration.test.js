@@ -150,6 +150,25 @@ test('el resumen del día ya no muestra la mejor racha',()=>{
   assert.match(fn,/aciertos/);
   assert.doesNotMatch(fn,/\bbest\b/,'Fuera el dato de mejor racha del resumen');
 });
+test('el ranking corona al último ganador y acumula rayas por semanas ganadas',()=>{
+  const html=read('index.html');
+  assert.match(html,/function rankRows\(docs,m\)/);
+  assert.match(html,/function winsInfo\(docs,cur\)/);
+  assert.match(html,/const \{crown,tally\}=winsInfo\(docs,cur\)/);
+  assert.match(html,/crown\.has\(r\.id\)\?' crowned'/);
+  assert.match(html,/crown\.has\(r\.id\)\?CROWN:''/);
+  assert.match(html,/tallyMarks\(nwin\)/);
+  assert.match(html,/function tallyMarks\(n\)/);
+  assert.match(html,/\.rkf \.ncell \.cr\{/);
+  assert.match(html,/\.rkf \.tally\{/);
+});
+test('el ranking guarda el historial de semanas sin crecer con las respuestas antiguas',()=>{
+  const html=read('index.html');
+  const start=html.indexOf('function rkTrim'),end=html.indexOf('\n',start),fn=html.slice(start,end);
+  assert.match(fn,/o\[k\]=k>=p\?v:\{neta:v\.neta,resp:v\.resp,ok:v\.ok/);
+  assert.match(fn,/\.\.\.\(v\.des\?\{des:v\.des\}:\{\}\)/);
+  assert.doesNotMatch(fn,/if\(w\[m\]\)o\[m\]=w\[m\];if\(w\[p\]\)o\[p\]=w\[p\]/,'Ya no se tiran las semanas anteriores');
+});
 test('al reimportar un mazo se borran sus generaciones anteriores (no crece el almacenamiento)',()=>{
   const a=read('monkey/anki-import.js');
   assert.match(a,/for\(const g of priorSourceGenerations\)if\(g!==record\.generation\)await cleanupStagedGeneration\(db,g,IMPORT_GENERATION_STORES\)/);
