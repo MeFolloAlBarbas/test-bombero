@@ -106,6 +106,37 @@ test('desde Buscar se abre una tarjeta aislada para ver enunciado y respuesta, s
   assert.match(fn,/renderFrame\(shownBack\(c\),c\.css\)/,'La respuesta usa el mismo render que al estudiar');
   assert.match(fn,/data-action="preview-reveal">Mostrar respuesta</);
   assert.doesNotMatch(fn,/mk-ratings|data-action="answer"/,'No debe haber botones de Otra vez, Difícil o Bien');
+}); 
+test('la tarjeta buscada permite recorrer las demás con flechas y deslizando el dedo',()=>{
+  const m=read('monkey/main.js');
+  assert.match(m,/function movePreview\(delta\)/);
+  assert.match(m,/movePreview\(-1\)/);
+  assert.match(m,/movePreview\(1\)/);
+  assert.match(m,/monkeySwipe:dx<0\?1:-1/);
+  assert.match(m,/\be\.data\?\.monkeySwipe&&view==='card'/);
+  assert.match(m,/k==='ArrowLeft'\|\|k==='ArrowRight'/,'Las flechas deben funcionar también con el foco dentro de la tarjeta');
+});
+test('en la tarjeta buscada el espacio muestra y vuelve a ocultar la respuesta, sin cambiar el estudio normal',()=>{
+  const m=read('monkey/main.js');
+  const start=m.indexOf('function studyKey'),end=m.indexOf('function onFrameMessage',start),fn=m.slice(start,end);
+  assert.match(fn,/previewRevealed=!previewRevealed/,'Espacio alterna la respuesta solo en la vista aislada');
+  assert.match(fn,/else answerCurrent\('good'\)/,'En el estudio normal el espacio sigue marcando Bien tras revelar');
+});
+test('la lupa enseña el mismo directorio de mazos y al pulsar uno se recorren sus tarjetas',()=>{
+  const m=read('monkey/main.js');
+  assert.match(m,/function searchHTML\(\)\{treeSnapshot=buildTree\(/);
+  assert.match(m,/treeRows\(treeSnapshot,0,'preview-deck'\)/);
+  assert.match(m,/dirs\.hidden=!!q/,'Al borrar la búsqueda vuelve a verse el directorio');
+  assert.match(m,/case'preview-deck':openPreviewDeck\(id\)/);
+  assert.match(m,/previewList=previewDeckCards\(id\)/);
+});
+test('el resumen del día ya no muestra la mejor racha',()=>{
+  const m=read('monkey/main.js');
+  assert.doesNotMatch(m,/mejor racha/);
+  const start=m.indexOf('function daySummaryHTML'),end=m.indexOf('\n',start),fn=m.slice(start,end);
+  assert.match(fn,/tarjetas/);
+  assert.match(fn,/aciertos/);
+  assert.doesNotMatch(fn,/\bbest\b/,'Fuera el dato de mejor racha del resumen');
 });
 test('al reimportar un mazo se borran sus generaciones anteriores (no crece el almacenamiento)',()=>{
   const a=read('monkey/anki-import.js');
