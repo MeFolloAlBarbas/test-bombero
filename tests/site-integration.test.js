@@ -117,7 +117,7 @@ test('la tarjeta buscada muestra un contador discreto de posición con el color 
   assert.match(fn,/c\.phase==='new'\?'new'/,'Nunca hecha: azul');
   assert.match(fn,/c\.phase==='learning'\|\|c\.phase==='relearning'/,'En aprendizaje: rojo');
   assert.match(fn,/c\.phase==='review'\?'review'/,'Aprendida: verde');
-  assert.match(fn,/\$\{pos\}\/\$\{total\}/);
+  assert.match(fn,/<span><span class="\$\{phase\}">\$\{pos\}<\/span>\/\$\{total\}<\/span>/,'Solo el número de posición lleva color; la barra y el total no');
 });
 test('la tarjeta buscada permite recorrer las demás con flechas y deslizando el dedo',()=>{
   const m=read('monkey/main.js');
