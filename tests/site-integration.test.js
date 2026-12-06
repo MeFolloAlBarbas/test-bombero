@@ -173,3 +173,47 @@ test('al reimportar un mazo se borran sus generaciones anteriores (no crece el a
   const a=read('monkey/anki-import.js');
   assert.match(a,/for\(const g of priorSourceGenerations\)if\(g!==record\.generation\)await cleanupStagedGeneration\(db,g,IMPORT_GENERATION_STORES\)/);
 });
+test('la tarjeta abierta desde Buscar se edita con E igual que en el estudio',()=>{
+  const m=read('monkey/main.js');
+  const start=m.indexOf('function previewHTML()'),end=m.indexOf('let hydrateRun=0;',start),fn=m.slice(start,end);
+  assert.match(fn,/data-action="edit-current"/);
+  assert.match(fn,/editableSides\(c\)/);
+  assert.match(fn,/editorInlineHTML\(c\)/);
+  assert.match(fn,/inlineEditBarHTML\(\)/);
+  const ks=m.indexOf('function studyKey'),ke=m.indexOf('function onFrameMessage',ks),keys=m.slice(ks,ke);
+  assert.match(keys,/view==='card'\)\{if\(!ctrl&&\(k==='e'\|\|k==='E'\)\)/,'E abre la edición en la tarjeta buscada');
+  assert.match(m,/const sourceCard=inline\?\(view==='card'\?previewCard:currentCard\):editingCard/,'Guardar usa la tarjeta abierta');
+  assert.match(m,/\(view==='study'\|\|view==='card'\)&&editing/,'Salir mientras se edita una tarjeta también avisa');
+  assert.match(m,/storePastedImage\(new Uint8Array\(e\.data\.monkeyPasteImage\),view==='card'\?previewCard/,'Pegar una imagen usa la tarjeta abierta');
+});
+test('la web enlaza Privacidad y se presenta bien al compartir',()=>{
+  const html=read('index.html');
+  assert.match(html,/<meta name="description" content="[^"]+"/);
+  assert.match(html,/<link rel="canonical" href="https:\/\/mefolloalbarbas.github.io\/test-bombero\/">/);
+  assert.match(html,/<meta property="og:image" content="[^"]+og-1200x630.png">/);
+  assert.match(html,/<meta name="twitter:card" content="summary_large_image">/);
+  assert.match(html,/<link rel="preconnect" href="https:\/\/fonts.googleapis.com">/);
+  assert.match(html,/href="privacidad.html"/);
+  assert.ok(fs.existsSync(path.join(root,'img/og-1200x630.png')));
+  const priv=read('privacidad.html');
+  assert.match(priv,/prefers-color-scheme:dark/);
+  assert.match(priv,/href="\.\/"/);
+});
+test('el acceso pide nombre y PIN con etiquetas y permite enseñar el PIN',()=>{
+  const html=read('index.html');
+  assert.match(html,/<label class="sr" for="nm">/);
+  assert.match(html,/<label class="sr" for="pn">/);
+  assert.match(html,/<input id="pn" type="password"/);
+  assert.match(html,/id="sp"[^>]*> Mostrar PIN/);
+  assert.match(html,/pn\.type=sp\.checked\?'text':'password'/);
+  assert.match(html,/id="ne"[^>]*role="alert" aria-live="polite"/);
+});
+test('la app instalada tiene iconos maskable con zona segura y atajos',()=>{
+  const manifest=JSON.parse(read('manifest.webmanifest'));
+  const mask=manifest.icons.filter(i=>String(i.purpose).includes('maskable'));
+  assert.equal(mask.length,2);
+  for(const icon of mask)assert.ok(fs.existsSync(path.join(root,icon.src)),`Falta el icono maskable: ${icon.src}`);
+  assert.ok(manifest.shortcuts.some(s=>s.url.endsWith('#inicio')));
+  assert.ok(manifest.shortcuts.some(s=>s.url.endsWith('#tarjetas')));
+  assert.ok(manifest.shortcuts.some(s=>s.url.endsWith('#ranking')));
+});

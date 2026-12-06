@@ -4,16 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Privacidad · Test Bombero Madrid</title>
+<meta name="description" content="Qué datos guarda Test Bombero Madrid, cómo funciona Google Drive en Monkey y cómo pedir que se borren tus datos.">
+<link rel="canonical" href="https://mefolloalbarbas.github.io/test-bombero/privacidad.html">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
 <style>
-body{margin:0;background:#1b1b1b;color:#e9e9e9;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:720px;margin:0 auto;padding:40px 22px 60px}
-h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:28px 0 6px;color:#8fc9ca}
-p,li{color:#d6d6d6}a{color:#8fc9ca}small{color:#9a9a9a}
+:root{--bg:#ffffff;--ink:#1f1f1f;--mut:#6b6b6b;--line:#d9d9d9;--card:#f3f3f3;--link:#2764a5}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1a1a;--ink:#ececec;--mut:#a0a0a0;--line:#3a3a3a;--card:#262626;--link:#8fc9cb}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:720px;margin:auto;padding:28px max(5vw,16px) 56px}
+a{color:var(--link);text-underline-offset:2px}
+a:focus-visible{outline:3px solid var(--link);outline-offset:2px;border-radius:3px}
+.back{display:inline-block;margin:0 0 18px;color:var(--mut);text-decoration:none;font-size:14px}
+.back:hover{color:var(--ink)}
+h1{font-size:26px;font-weight:600;line-height:1.2;margin:0 0 6px}
+h2{font-size:18px;font-weight:600;line-height:1.3;margin:28px 0 6px;color:var(--ink)}
+p,li{color:var(--ink)}small{color:var(--mut)}
+ul{padding-left:22px}
+code{font-size:.92em;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
 </style>
 </head>
 <body>
 <main>
+<a class="back" href="./">← Volver a la web</a>
 <h1>Privacidad</h1>
 <small>Test Bombero Madrid y su módulo de tarjetas Monkey · Actualizado el 2 de diciembre de 2026</small>
 
@@ -39,6 +56,7 @@ p,li{color:#d6d6d6}a{color:#8fc9ca}small{color:#9a9a9a}
 <p>El modo FSRS de Monkey usa el algoritmo de repaso espaciado <a href="https://github.com/open-spaced-repetition">FSRS</a> (Open Spaced Repetition, licencia MIT) con sus parámetros por defecto. Monkey lee y escribe archivos .apkg para ser compatible con Anki, con código propio. Anki es un programa de su autor; esta web no está afiliada a Anki ni la respalda.</p>
 <h2>Contacto</h2>
 <p>Para cualquier duda o para pedir que se borren tus datos: <a href="mailto:pedro.ireneo@gmail.com">pedro.ireneo@gmail.com</a>.</p>
+<hr>
 <p><a href="./">← Volver a la web</a></p>
 </main>
 </body>
