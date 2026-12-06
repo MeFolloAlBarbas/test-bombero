@@ -538,8 +538,8 @@ function rkFromAgg(d){const p=(d.exists()&&d.data().p)||{};return Object.entries
 async function rkAll(){const {fs,db}=FS;
   try{const L=rkFromAgg(await fs.getDoc(rkRef()));if(L.length)return L}catch(e){}
   return (await fs.getDocs(fs.collection(db,'ranking'))).docs.map(d=>({id:d.id,n:d.data().nombre||'Participante',w:d.data().weeks||{}}))}
-// El ranking se escribe como mucho una vez por minuto (y al salir o al abrir el ranking), no en cada respuesta.
-function pushRank(){if(!RANK||!NAME)return;if(!pushRank.t)pushRank.t=setTimeout(pushRankNow,60000)}
+// El ranking se escribe como mucho una vez cada 2 minutos (y al salir o al abrir el ranking), no en cada respuesta.
+function pushRank(){if(!RANK||!NAME)return;if(!pushRank.t)pushRank.t=setTimeout(pushRankNow,120000)}
 pushRank.flush=()=>{if(pushRank.t){clearTimeout(pushRank.t);pushRank.t=null;pushRankNow()}};
 function pushRankNow(){pushRank.t=null;if(!RANK||!NAME)return;const body={weeks:weeks(),nombre:NAME};const s=JSON.stringify(body);if(pushRank.last==null)pushRank.last=lsGet('rk-'+PID)||null;if(s===pushRank.last)return;pushRank.last=s;RANK.set(body).then(()=>lsSet('rk-'+PID,s)).catch(()=>{pushRank.last=null})}
 const PLAN={};
@@ -573,13 +573,13 @@ function slot(k,h){const d=(S.daily[k]||{})[h];return d?{q:byId(d.id)||slotQ(k,h
 
 /* almacenamiento: navegador + cuenta (db) */
 function loadLocal(){try{const v=JSON.parse(localStorage.getItem(LS));if(v&&v.stats)S=Object.assign(S,v)}catch(e){}}
-// Ahorro de escrituras (2/12): el navegador guarda al instante; la cuenta se actualiza agrupando los cambios de 4 s
+// Ahorro de escrituras: el navegador guarda al instante; la cuenta se actualiza agrupando los cambios de 2 min
 // (y al salir o cambiar de pestaña), y solo si de verdad hay algo distinto de lo que ya está guardado.
 let cloudT=null;
 function save(){
   try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
   pushRank();
-  if(DB){clearTimeout(cloudT);cloudT=setTimeout(flushCloud,30000)}   // agrupa los guardados: como mucho uno cada 30 s, y siempre al salir
+  if(DB){clearTimeout(cloudT);cloudT=setTimeout(flushCloud,120000)}   // agrupa los guardados: como mucho uno cada 2 min, y siempre al salir
 }
 function flushCloud(){if(!cloudT||!DB)return;clearTimeout(cloudT);cloudT=null;saving=saving.then(()=>DB.set()).catch(()=>{syncNote='No se ha podido guardar en tu cuenta; queda guardado en este navegador.'})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flushCloud();pushRank.flush()}});addEventListener('pagehide',()=>{flushCloud();pushRank.flush()});addEventListener('hashchange',()=>{if(!run)flushCloud();if(location.hash==='#ranking')pushRank.flush()});
@@ -616,9 +616,9 @@ async function bind(key,pid,name){
   KEY=key;PID=pid;NAME=name;lsSet('key',key);lsSet('pid',pid);lsSet('nombre',name);adminTab();
   PREF=fs.doc(db,'perfiles',key);
   // Copia (sirve para restablecer el PIN y es de donde el Panel saca la «Actividad de hoy»): se escribe cuando cambia
-  // la actividad (respuestas nuevas en los tests del día), y como mínimo una vez cada 12 h o al entrar con otro perfil.
+  // la actividad (respuestas nuevas en los tests del día), como máximo una vez cada 10 min, y como mínimo una vez cada 12 h o al entrar con otro perfil.
   const ACT=()=>{const d=S.daily||{},k=Object.keys(d).filter(x=>Object.keys(d[x]||{}).length).sort().pop()||'';return k+':'+(k?Object.keys(d[k]).length:0)};
-  const COPY=force=>{const t=+(lsGet('copia-'+PID)||0),act=ACT(),changed=lsGet('copia-act-'+PID)!==act;if(!force&&!changed&&Date.now()-t<12*36e5)return;fs.setDoc(fs.doc(db,'copias',PID),{estado:JSON.parse(JSON.stringify(S)),nombre:NAME,actualizado:Date.now()}).then(()=>{lsSet('copia-'+PID,String(Date.now()));lsSet('copia-act-'+PID,act)}).catch(()=>{})};
+  const COPY=force=>{const t=+(lsGet('copia-'+PID)||0),act=ACT(),changed=lsGet('copia-act-'+PID)!==act;if(!force&&Date.now()-t<10*6e4)return;if(!changed&&Date.now()-t<12*36e5)return;fs.setDoc(fs.doc(db,'copias',PID),{estado:JSON.parse(JSON.stringify(S)),nombre:NAME,actualizado:Date.now()}).then(()=>{lsSet('copia-'+PID,String(Date.now()));lsSet('copia-act-'+PID,act)}).catch(()=>{})};
   DB={set:async()=>{await pull();if(pull.server!==undefined&&pull.server!==null&&stable(JSON.parse(JSON.stringify(S)))===stable(pull.server))return;const est=JSON.parse(JSON.stringify(S));await fs.setDoc(PREF,{estado:est,pid:PID,nombre:NAME,actualizado:Date.now()});pull.server=est;COPY()}};COPY(lsGet('copia-de')!==PID);lsSet('copia-de',PID);
   // La clasificación vive en rk/todo; ranking/{pid} solo hace falta que exista (lo usan las reglas): se escribe al cambiar de nombre o la primera vez.
   RANK={set:body=>{rkSet(body);const tag=PID+'|'+NAME;if(lsGet('rkdoc')===tag)return Promise.resolve();return fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME,...body}).then(()=>lsSet('rkdoc',tag))}}; if(BANK.length)pushRank();setTimeout(async()=>{await dspPopup();const w=()=>document.querySelector('.modal.dspm')?setTimeout(w,800):weeklyPopup();w()},1500);
