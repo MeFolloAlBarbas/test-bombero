@@ -1,4 +1,28 @@
-# Estado verificado de Monkey — 2 de diciembre de 2026
+# Estado verificado de Monkey — 6 de diciembre de 2026
+
+## Revisión del 6 de diciembre (sustituye al dictamen del 2 de diciembre)
+
+La auditoría inicial se hizo en solo lectura sobre el commit `55a8c6f`. Después se aplicó la **Fase 1 del plan** (ahorro de escrituras), sin tocar reglas, datos ni configuración de producción.
+
+**Dictamen actual:** Monkey está integrado y en uso. El núcleo local (estudio, algoritmo, calendario, planificador, importación, edición, búsqueda, copias y sincronización) está implementado y cubierto por pruebas de Node. Lo que impide hablar de producto "cerrado" ya no es tanto el código como: (a) el **coste real de Firestore**, que no se puede certificar sin métricas de la consola; (b) la **sincronización simplificada**, que resuelve conflictos con "gana la respuesta más reciente" y contradice el diseño del maestro; (c) la **falta de pruebas automatizadas en navegador real**; y (d) la **documentación desactualizada** que aún describe 91 pruebas y una sincronización inexistente.
+
+**Verificado hoy:**
+
+- `node scripts/check-inline.mjs`: 4 bloques JavaScript inline correctos.
+- `node --test tests\*.test.js`: **170 pruebas, 0 fallos** (20 archivos).
+- `monkey/sync.js` está conectado en `main.js` y arranca al montar Monkey si hay sesión.
+- 126 commits desde el 2 de diciembre: estudio, editor, importación, copias, reparto de carga, búsqueda y sincronización han cambiado; `STATUS.md` y `AUDIT-REPORT.md` ya no reflejan el código.
+- Cuotas gratuitas de Firestore comprobadas en la documentación oficial el 6/12/2026: 1 GiB almacenado, 50.000 lecturas/día, 20.000 escrituras/día, 20.000 borrados/día, 10 GiB/mes de salida.
+- **Fase 1 aplicada:** guardado del perfil y ranking agrupados a 2 min, copia del PIN con mínimo de 10 min. Nueva prueba que fija esos umbrales.
+- **CI añadida:** `.github/workflows/pruebas.yml` ejecuta las pruebas en cada push y *pull request*.
+
+**Sin verificar (requiere consola o dispositivos):** consumo real de Firestore, reglas desplegadas en producción, paquetes Anki reales de varias generaciones, Chrome Android, notificaciones push y restauración real de una copia.
+
+El detalle, las evidencias con rutas y líneas, el modelo de coste y las decisiones pendientes están en `RIESGOS-Y-DECISIONES.md`. El orden de trabajo está en `PLAN-DE-TRABAJO.md` y el análisis de passkeys en `PASSKEYS.md`.
+
+---
+
+# Histórico — Estado verificado el 2 de diciembre de 2026
 
 ## Dictamen
 
