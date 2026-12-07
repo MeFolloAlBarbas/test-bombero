@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest?v=4">
-<link rel="stylesheet" href="monkey/monkey.css?v=1796522500">
+<link rel="stylesheet" href="monkey/monkey.css?v=1796612661">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -57,6 +57,13 @@ header{padding-top:12px}header .in{justify-content:center;column-gap:8px;row-gap
 header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 header .in>div:has(h1){position:relative}
 .opo{font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--card);border:0;border-radius:999px;padding:7px 14px;display:flex;gap:6px;align-items:center;min-height:auto}
+.opo-wrap{position:relative}
+.opo{cursor:pointer}
+.opo-menu{position:absolute;z-index:40;top:calc(100% + 6px);left:50%;transform:translateX(-50%);min-width:232px;max-width:calc(100vw - 24px);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.opo-menu[hidden]{display:none}
+.opo-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);padding:10px 12px;border-radius:7px;font-size:14px;line-height:1.25}
+.opo-menu button:hover{background:var(--card)}
+.opo-menu button[aria-checked=true]{background:var(--card);font-weight:600}
 header .hchu{margin-left:0}
 header .tabs{order:4;flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:0;background:var(--card);border-radius:10px;padding:3px}
 header .tabs a[hidden]{display:none}
@@ -490,11 +497,11 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .dspbt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dspbt button{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.02em;font-size:20px;line-height:1.1;white-space:nowrap;padding:13px 6px;overflow:hidden;border-radius:10px;width:100%;margin:0;cursor:pointer}
 .dspbt .sec{background:transparent;color:var(--nvac);border:2px solid var(--nvac)}
 </style>
-<script>const APPV='1796522500';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
+<script>const APPV='1796612661';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
-<header><div class="in"><span class="masc"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div><h1>Test Bombero Madrid</h1><span class="opo">Bombero Especialista · Madrid</span></div><div id="hchu" class="hchu"></div><nav class="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Laboratorio</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page')})()</script>
+<header><div class="in"><span class="masc"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">Test Bombero Madrid</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Cambiar oposición">Bombero Especialista · Madrid <span aria-hidden="true">▾</span></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista · Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false">CPEIS Toledo</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Laboratorio</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page')})()</script>
 <main id="app"><p class="empty" role="status">Cargando preguntas…</p></main>
 <script src="firebase-config.js"></script>
 <script>
@@ -503,6 +510,20 @@ const LS='bm-test-v1',T0=Date.UTC(2026,10,16),HOURS=[9,10,11,12,13,14,15,16,17,1
 let BLOQ=false,LAB={par:[],err:[]},GLOS=[],RANK=null,FS=null,NAME='',BANK=[],S={stats:{},fallos:[],daily:{},start:null},run=null,DB=null,saving=Promise.resolve(),syncNote='';
 const app=document.getElementById('app'),homeBtn=document.getElementById('goHome');
 window.MonkeyContext=()=>({pid:PID||lsGet('pid')||'',uid:FS?.uid||'',name:NAME||lsGet('nombre')||'',fs:FS?.bound?FS.fs:undefined,db:FS?.bound?FS.db:undefined});/* Monkey sincroniza solo cuando este dispositivo ya está vinculado a tu perfil (si no, las reglas lo rechazan) */
+// ===== Oposiciones =====
+// Madrid conserva sus rutas (#inicio, #tarjetas, #ranking). Toledo usa su propio espacio (#toledo/...)
+// para que un marcador antiguo siga funcionando y para que ningún dato se mezcle con el de Madrid.
+const OPO_KEY='opo';
+const OPOS={
+  madrid:{id:'madrid',nombre:'Bombero Especialista · Madrid',titulo:'Test Bombero Madrid',inicio:'#inicio',nav:[['#inicio','Hoy'],['#tarjetas','Laboratorio'],['#ranking','Ranking']],admin:true},
+  toledo:{id:'toledo',nombre:'CPEIS Toledo',titulo:'CPEIS Toledo',inicio:'#toledo',nav:[['#toledo/laboratorio','Laboratorio'],['#toledo/monkey','Monkey'],['#toledo/territorio','Territorio']],admin:false}
+};
+let OPOID=(()=>{try{return localStorage.getItem(LS+'-'+OPO_KEY)==='toledo'?'toledo':'madrid'}catch(e){return 'madrid'}})();
+const oposicion=()=>OPOS[OPOID]||OPOS.madrid;
+// Toledo abre su propia base local de Monkey (prefijo «toledo_») y no usa Firestore:
+// sus datos quedan separados de Madrid y no dependen de reglas nuevas en el servidor.
+const __mkCtxMadrid=window.MonkeyContext;
+window.MonkeyContext=()=>{const c=__mkCtxMadrid();return OPOID==='toledo'?Object.assign({},c,{scope:'toledo',fs:undefined,db:undefined}):c};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const temas=()=>[...new Set(BANK.map(q=>q.t))];
@@ -768,7 +789,165 @@ const ptsOf=(a,q)=>a===null?0:a===q.c?1:-0.33;
 const netaDay=k=>Object.values(S.daily[k]||{}).reduce((t,d)=>{const q=byId(d.id);return t+(q?ptsOf(d.a,q):0)},0);
 
 /* vistas */
-function render(){if(BLOQ){app.innerHTML='<div class="bloq"><h2>Acceso desactivado</h2><p>El administrador ha desactivado tu acceso a la web.</p></div>';document.querySelectorAll('nav,header nav,#tabs').forEach(n=>n.style.display='none');return}if(!NAME||!lsGet('key')){askName(false);return}const h=location.hash.slice(1);if(!h.startsWith('ranking'))RK.vista=0;{const t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':'inicio';document.querySelectorAll('header .tabs a').forEach(x=>x.getAttribute('href')==='#'+t?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'))}if(h!=='ranking')stopRanking();if(h!=='desempate'&&h!=='practica'&&DSPJ)dspStop();if(h==='hoy'||h==='inicio'||!h)home();else if(h.startsWith('dia-'))day(h.slice(4));else if(h==='historial')history();else if(h==='tarjetas')tarjetas();else if(h==='ranking')ranking();else if(h==='admin')admin();else if(h==='desempate')desempate();else if(h==='practica')practica();else home();hdrChu();if(h!=='desempate'&&h!=='practica'&&needTirada())showMaquina()}
+// ===== Cabecera, selector de oposición y rutas de CPEIS Toledo =====
+function paintTabs(){
+  const h=location.hash||'#inicio';let cur='#inicio';
+  if(OPOID==='toledo')cur=OPOS.toledo.nav.map(x=>x[0]).find(x=>h===x)||'';
+  else cur=h.startsWith('#tarjetas')?'#tarjetas':h.startsWith('#ranking')?'#ranking':h.startsWith('#admin')?'#admin':'#inicio';
+  document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+}
+function syncHeader(){
+  const o=oposicion();
+  const t=document.getElementById('appTitle');if(t)t.textContent=o.titulo;
+  if(document.title!==o.titulo)document.title=o.titulo;
+  const b=document.getElementById('opoBtn');if(b)b.innerHTML=esc(o.nombre)+' <span aria-hidden="true">▾</span>';
+  const menu=document.getElementById('opoMenu');if(menu)menu.querySelectorAll('[data-opo]').forEach(x=>x.setAttribute('aria-checked',String(x.dataset.opo===OPOID)));
+  const tabs=document.getElementById('tabs');
+  if(tabs&&tabs.dataset.opo!==o.id){
+    tabs.dataset.opo=o.id;
+    tabs.innerHTML=o.nav.map(([href,label])=>`<a href="${href}">${label}</a>`).join('')+(o.admin?'<a href="#admin" id="tabAdmin" hidden>Panel</a>':'');
+    if(o.admin)adminTab();
+  }
+  paintTabs();
+}
+function resetMonkey(){
+  try{window.MonkeyUnmount?.()}catch(e){}
+  if(window.MK_EL&&window.MK_EL.parentNode)window.MK_EL.parentNode.removeChild(window.MK_EL);
+  window.MK_EL=null;window.MonkeyRoot=null;window.MK_MOUNTING=false;
+}
+function setOpo(id){
+  if(!OPOS[id]||id===OPOID)return;
+  OPOID=id;try{localStorage.setItem(LS+'-'+OPO_KEY,id)}catch(e){}
+  resetMonkey();
+  const h=id==='toledo'?'#toledo':'#inicio';
+  if(location.hash===h)render();else location.hash=h;
+}
+// Un marcador antiguo de Madrid sigue abriendo Madrid; uno de Toledo abre Toledo.
+function syncOpoFromHash(h){
+  const tol=h==='toledo'||h.startsWith('toledo/');
+  const madrid=h===''||h==='inicio'||h==='hoy'||h==='tarjetas'||h==='ranking'||h==='admin'||h==='historial'||h==='desempate'||h==='practica'||h.startsWith('dia-');
+  const want=tol?'toledo':madrid?'madrid':OPOID;
+  if(want!==OPOID){OPOID=want;try{localStorage.setItem(LS+'-'+OPO_KEY,want)}catch(e){}resetMonkey()}
+}
+function toggleOpoMenu(open){
+  const m=document.getElementById('opoMenu'),b=document.getElementById('opoBtn');if(!m||!b)return;
+  const show=open===undefined?m.hidden:open;
+  m.hidden=!show;b.setAttribute('aria-expanded',String(show));
+}
+(()=>{const b=document.getElementById('opoBtn'),m=document.getElementById('opoMenu');if(!b||!m)return;
+  b.onclick=e=>{e.stopPropagation();toggleOpoMenu()};
+  m.querySelectorAll('[data-opo]').forEach(x=>x.onclick=()=>{toggleOpoMenu(false);setOpo(x.dataset.opo)});
+  document.addEventListener('click',e=>{if(m.hidden||m.contains(e.target)||b.contains(e.target))return;toggleOpoMenu(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden){toggleOpoMenu(false);b.focus()}});
+})();
+
+function toledoRender(h){
+  run=null;homeBtn.hidden=true;window.scrollTo(0,0);
+  const hc=document.getElementById('hchu');if(hc)hc.innerHTML='';
+  if(h==='toledo/monkey'){toledoMonkey();return}
+  if(h==='toledo/territorio'){toledoTerritorio();return}
+  if(h==='toledo/laboratorio'){toledoLaboratorio();return}
+  toledoHome();
+}
+function toledoHome(){
+  app.innerHTML=`<div class="start"><p class="meta">CPEIS Toledo</p><h2>Hola, ${esc(NAME)}</h2>
+  <p class="note">Elige una herramienta. El progreso de Madrid y el de Toledo se guardan por separado.</p>
+  <div class="modes">
+    <div class="mode"><h2>Laboratorio</h2><p>Todavía no hay preguntas tipo test de CPEIS Toledo.</p><button class="btn sec" data-go="toledo/laboratorio">Abrir Laboratorio</button></div>
+    <div class="mode"><h2>Monkey</h2><p>Mazos, tarjetas y repasos de Toledo, separados de Madrid y guardados en este dispositivo.</p><button class="btn" data-go="toledo/monkey">Abrir Monkey</button></div>
+    <div class="mode"><h2>Territorio</h2><p>Prepara y comprueba el paquete de datos geográficos del temario.</p><button class="btn sec" data-go="toledo/territorio">Abrir Territorio</button></div>
+  </div></div>`;
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+}
+function toledoLaboratorio(){
+  app.innerHTML=`<div class="top"><span>CPEIS Toledo</span><span>Laboratorio</span></div>
+  <div class="mode" style="max-width:560px;margin:0 auto"><h2>Laboratorio</h2>
+  <p>Todavía no hay preguntas tipo test de CPEIS Toledo. Cuando se publiquen, aparecerán aquí y no se mezclarán con las de Madrid.</p>
+  <button class="btn sec" data-go="toledo">Volver</button></div>`;
+  app.querySelector('[data-go]').onclick=()=>go('toledo');
+}
+function toledoMonkey(){
+  // Si Monkey ya está abierto en esta misma pantalla, no se vuelve a montar (conserva la tarjeta en curso).
+  if(window.MK_EL&&app.contains(window.MK_EL))return;
+  app.innerHTML='<div id="monkey-slot"></div>';
+  const slot=document.getElementById('monkey-slot');
+  let el=window.MK_EL;
+  if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty" role="status">Abriendo Monkey…</p>';}
+  slot.replaceWith(el);
+  if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v='+APPV).then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+}
+// Territorio todavía no crea tarjetas: solo comprueba el paquete que entregue Claude.
+let TERR={resultado:null,nombre:''};
+const TERR_PLANTILLA=`{
+  "schema": 1,
+  "oposicion": "toledo",
+  "fuente": "Temario CPEIS Toledo",
+  "entidades": [
+    {
+      "id": "ejemplo-comarca",
+      "nombre": "Nombre",
+      "categoria": "comarca",
+      "geometria": {"type": "Polygon", "coordinates": [[[-4.0,39.9],[-3.9,39.9],[-3.9,40.0],[-4.0,40.0],[-4.0,39.9]]]},
+      "relaciones": [{"tipo": "contiene", "destino": "ejemplo-municipio"}],
+      "fuente": "Territorio - 01",
+      "nivel": 1,
+      "dificultad": 1,
+      "validacion": "pendiente"
+    }
+  ],
+  "ejercicios": []
+}`;
+function toledoTerritorio(){
+  app.innerHTML=`<div class="top"><span>CPEIS Toledo</span><span>Territorio · datos</span></div>
+  <div class="mode" style="max-width:620px;margin:0 auto">
+    <h2>Territorio</h2>
+    <p>El mapa y los ejercicios se activarán cuando esté cargado el paquete de datos del temario. Aquí puedes comprobarlo antes de usarlo: no se crea contenido ni se inventan elementos.</p>
+    <div class="nav" style="margin:0"><button class="btn" id="terrPick">Cargar paquete .json</button><button class="btn sec" data-go="toledo">Volver</button></div>
+    <input id="terrFile" type="file" accept=".json,application/json" hidden>
+  </div>
+  <div id="terrOut" aria-live="polite"></div>
+  <details class="mode" style="max-width:620px;margin:14px auto 0"><summary style="cursor:pointer;font-weight:600">Formato esperado</summary>
+  <pre style="white-space:pre-wrap;overflow:auto;font-size:12.5px;line-height:1.5;margin:10px 0 0">${esc(TERR_PLANTILLA)}</pre></details>`;
+  const file=document.getElementById('terrFile');
+  document.getElementById('terrPick').onclick=()=>file.click();
+  app.querySelector('[data-go]').onclick=()=>go('toledo');
+  file.onchange=async()=>{const f=file.files&&file.files[0];if(!f)return;file.value='';await cargarTerritorio(f)};
+  pintarTerritorio();
+}
+async function cargarTerritorio(file){
+  const out=document.getElementById('terrOut');
+  if(out)out.innerHTML='<p class="note" role="status">Comprobando el paquete…</p>';
+  let pkg;try{pkg=JSON.parse(await file.text())}catch(e){TERR={resultado:null,nombre:file.name};if(out)out.innerHTML='<div class="mode" style="max-width:620px;margin:14px auto 0"><h3>No se puede leer</h3><p>El archivo no es un JSON válido.</p></div>';return}
+  try{const mod=await import('./monkey/territorio.js?v='+APPV);TERR={resultado:mod.validateTerritorioPackage(pkg),nombre:file.name}}
+  catch(e){TERR={resultado:null,nombre:file.name};if(out)out.innerHTML='<div class="mode" style="max-width:620px;margin:14px auto 0"><h3>No se ha podido comprobar</h3><p>'+esc(e&&e.message||e)+'</p></div>';return}
+  pintarTerritorio();
+}
+function pintarTerritorio(){
+  const out=document.getElementById('terrOut');if(!out)return;
+  const r=TERR.resultado;if(!r){out.innerHTML='';return}
+  const s=r.stats||{};
+  const list=(items)=>items.length?`<ul>${items.slice(0,40).map(x=>`<li><b>${esc(x.path)}</b> · ${esc(x.message)}</li>`).join('')}${items.length>40?`<li>… y ${items.length-40} más</li>`:''}</ul>`:'';
+  out.innerHTML=`<div class="mode" style="max-width:620px;margin:14px auto 0">
+  <h3>${r.ok?'Paquete válido':'Paquete con errores'} <span class="meta">${esc(TERR.nombre)}</span></h3>
+  <p>${s.entidades||0} entidades · ${s.relaciones||0} relaciones · ${s.ejercicios||0} ejercicios · ${s.categorias||0} categorías</p>
+  ${r.errors.length?`<h4>Errores (${r.errors.length})</h4>${list(r.errors)}`:''}
+  ${r.warnings.length?`<h4>Avisos (${r.warnings.length})</h4>${list(r.warnings)}`:''}
+  ${r.ok?'<p class="note">El paquete cumple el contrato. La visualización del mapa y la generación de tarjetas se conectarán en la siguiente fase; este paso no crea tarjetas.</p>':''}
+  </div>`;
+}
+function render(){
+  if(BLOQ){app.innerHTML='<div class="bloq"><h2>Acceso desactivado</h2><p>El administrador ha desactivado tu acceso a la web.</p></div>';document.querySelectorAll('nav,header nav,#tabs').forEach(n=>n.style.display='none');return}
+  const h=location.hash.slice(1);
+  syncOpoFromHash(h);
+  syncHeader();
+  if(!NAME||!lsGet('key')){askName(false);return}
+  if(OPOID==='toledo'){toledoRender(h);return}
+  if(!h.startsWith('ranking'))RK.vista=0;
+  if(h!=='ranking')stopRanking();
+  if(h!=='desempate'&&h!=='practica'&&DSPJ)dspStop();
+  if(h==='hoy'||h==='inicio'||!h)home();else if(h.startsWith('dia-'))day(h.slice(4));else if(h==='historial')history();else if(h==='tarjetas')tarjetas();else if(h==='ranking')ranking();else if(h==='admin')admin();else if(h==='desempate')desempate();else if(h==='practica')practica();else home();
+  paintTabs();hdrChu();if(h!=='desempate'&&h!=='practica'&&needTirada())showMaquina()
+}
 function go(h){if(location.hash==='#'+h)render();else location.hash=h}
 
 function pending(){
@@ -1197,7 +1376,7 @@ function tarjetas(){
          el mismo, sin abrir Monkey dos veces a la vez (eso dejaba «Abriendo Monkey…» para siempre) ni perder la tarjeta en curso. */
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty" role="status">Abriendo Monkey…</p>';}
       slot.replaceWith(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1796522500').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1796612661').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();segBind();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();segBind();return}
@@ -1773,14 +1952,14 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
     if((!change||cn)&&norm(name).length<2)return err('Escribe tu nombre para continuar.');
     if(!/^[0-9]{4}$/.test(pin))return err('El PIN tiene que tener 4 números.');
     nb.disabled=true;const r=cn?await changeName(name,pin):change?await changePin(pin):await login(name,pin);nb.disabled=false;
-    if(r)return err(r);go('inicio');render()};
+    if(r)return err(r);go(OPOID==='toledo'?'toledo':'inicio');render()};
 }
 let lastPend=null,lastHora=null;
 // Al cambiar la hora se vuelven a leer plan.json y preguntas.json (por si el calendario ha cambiado)
 function recargarDatos(){return Promise.all([fetch('preguntas.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('plan.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()})]).then(([d,p])=>{if(Array.isArray(d)&&d.length)BANK=d;if(p&&typeof p==='object')FIXED=p}).catch(()=>{})}
 setInterval(()=>{if(!BANK.length)return;const m=madrid(),hk=m.key+'-'+m.hour;if(lastHora!==null&&hk!==lastHora){lastHora=hk;recargarDatos().then(chkPend);return}lastHora=hk;chkPend()},30000);
 function chkPend(){if(!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ)showMaquina();const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
-homeBtn.onclick=()=>go('inicio');
+homeBtn.onclick=()=>go(OPOID==='toledo'?'toledo':'inicio');
 window.addEventListener('hashchange',render);
 loadLocal();
 if(!S.start){S.start=madrid().key}
@@ -1858,7 +2037,7 @@ fetch('noticias.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{/* Solo lo 
 fetch('laboratorio.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{LAB=d}).catch(()=>{});
 fetch('glosario.json',{cache:'no-cache'}).then(r=>r.json()).then(g=>{GLOS=g;glosPrep()}).catch(()=>{});
 /* (3/12) Monkey no necesita las preguntas: si se abre directamente en #tarjetas se pinta ya, sin esperar a preguntas.json. */
-if(location.hash==='#tarjetas'&&GL.sub==='glos'&&NAME&&lsGet('key')){try{render()}catch(e){}}
+if((location.hash==='#tarjetas'||location.hash.startsWith('#toledo'))&&NAME&&lsGet('key')){try{render()}catch(e){}}
 /* (3/12) Arranque inmediato: se pinta con la última copia guardada de las preguntas y el calendario (si trae las de hoy) y,
    a la vez, se descargan las actuales; si han cambiado, se cambian por debajo y se repinta (no a mitad de una pregunta). */
 (()=>{const idb=(mode,fn)=>new Promise((res,rej)=>{const o=indexedDB.open('bm-cache',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onerror=()=>rej(o.error);

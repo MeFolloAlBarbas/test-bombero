@@ -22,6 +22,8 @@ Documentos de referencia: `RIESGOS-Y-DECISIONES.md` (auditoría del 6/12),
 | 6 | CSP de la web y accesibilidad fina | Endurecer sin romper | Pendiente |
 | 7 | Pruebas de navegador y CI | Evitar regresiones | CI hecha (6/12) |
 | 8 | Catálogo comercial (solo diseño) | Preparar venta futura sin cobrar | Pendiente |
+| 9 | CPEIS Toledo y aislamiento | Segunda oposición sin romper Madrid | Hecha (7/12) |
+| 10 | Territorio: datos y mapa | Solo tras validar el paquete y las tarjetas | Contrato hecho (7/12); resto pendiente |
 
 No se avanza de fase si la anterior deja un fallo crítico abierto.
 
@@ -147,6 +149,36 @@ servidor. Requiere decisión antes de programar.
 
 Solo documentación y modelo de datos: productos, licencias, muestras, versiones y
 entrega protegida. Sin pasarela, sin checkout y sin archivos de pago en GitHub Pages.
+
+---
+
+## Fase 9 — CPEIS Toledo y aislamiento (hecha el 7/12)
+
+- Selector de oposición en la cabecera, con la elección recordada en el dispositivo.
+- Rutas `#toledo`, `#toledo/laboratorio`, `#toledo/monkey`, `#toledo/territorio`.
+  Los enlaces y marcadores antiguos de Madrid siguen abriendo Madrid.
+- Monkey reutilizado con `scope:'toledo'` y base local `monkey_user_toledo_<pid>`.
+  Madrid conserva `monkey_user_<pid>`. Sin sync ni Firestore para Toledo.
+- Pantalla de Territorio que valida el paquete de datos; no crea tarjetas ni simula mapa.
+- Pruebas nuevas de aislamiento, rutas y validador. Detalle en `TOLEDO-Y-TERRITORIO.md`.
+
+**Aceptación:** entrar en Toledo, usar Monkey y volver a Madrid sin mezclar mazos,
+tarjetas ni repasos; los datos de Madrid no cambian.
+
+**Pendiente:** sincronización de Toledo (requiere reglas y autorización), extracción del
+temario con la clave, tarjetas de Territorio (Claude), mapa y pruebas en móvil real.
+
+---
+
+## Fase 10 — Territorio: datos, mapa y tarjetas
+
+1. Extraer el contenido de los documentos cifrados con la clave del usuario.
+2. Validar los datos con el contrato de `monkey/territorio.js`.
+3. Crear las tarjetas de Territorio (Claude) con identificadores estables.
+4. Construir el mapa interactivo y las dos modalidades de respuesta.
+5. Conectar los repasos al motor de Monkey y probar la cobertura del temario.
+
+No se declara terminado hasta comprobar cobertura, precisión cartográfica y repasos.
 
 ---
 
