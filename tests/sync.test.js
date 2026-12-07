@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cardState,applyCardState,expandCard,packHistory,unpackHistory,remoteWins,splitBySize,hash} from '../monkey/sync.js';
+import {cardState,applyCardState,expandCard,packHistory,unpackHistory,remoteWins,splitBySize,hash,conflictDetected,mergeRecentHistories,leaseAvailable} from '../monkey/sync.js';
 
 test('una tarjeta nueva sin tocar no ocupa nada y una estudiada ocupa poco',()=>{
   assert.deepEqual(cardState({id:'a',generation:'g',phase:'new',nominalInterval:0,dueAt:0,dueKind:'new',totalResponses:0,deckId:'d'}),{});
@@ -17,7 +17,7 @@ test('las tarjetas creadas o editadas en Monkey viajan con su contenido',()=>{co
   assert.equal(s.x.frontHtml,'¿Qué?');const created=applyCardState(null,s,'m');assert.equal(created.backHtml,'Esto');assert.equal(created.deckId,'d');
   assert.equal(applyCardState(null,{p:'review'},'z'),null);});
 test('historial compacto',()=>{const h=[{grade:'hard',answeredAt:1790000000123},{grade:'good',answeredAt:1790000999999}];assert.deepEqual(unpackHistory(packHistory(h,1790001000000),1790001000000).map(x=>[x.grade,x.answeredAt]),[['hard',1790000000000],['good',1790001000000]]);});
-test('conflictos: gana la respuesta más reciente; lo antiguo nunca pisa lo nuevo',()=>{
+test('cuando solo cambió un dispositivo, gana la respuesta más reciente; lo antiguo nunca pisa lo nuevo',()=>{
   assert.equal(remoteWins({localChanged:false,remote:{m:10,s:{}},storedM:5}),true);
   assert.equal(remoteWins({localChanged:false,remote:{m:3,s:{}},storedM:5}),false);
   assert.equal(remoteWins({localChanged:true,localCard:{lastAnsweredAt:100},remote:{m:10,s:{la:(90).toString(36)}},storedM:5}),false);
@@ -44,4 +44,29 @@ test('reparto de carga: gana el más reciente aunque otros ajustes remotos ganen
   const {newerPlan}=await import('../monkey/sync.js');
   const a={end:'2026-12-21',createdAt:100},b={end:'2026-12-18',createdAt:200},off={removed:true,createdAt:300};
   assert.equal(newerPlan(a,b),b);assert.equal(newerPlan(b,a),b);assert.equal(newerPlan(b,off),off);assert.equal(newerPlan(a,null),a);assert.equal(newerPlan(null,null),undefined);
+});
+
+test('Opción B: si los dos dispositivos cambian la tarjeta, se conservan las dos respuestas',()=>{
+  const base={id:'a',generation:'g',deckId:'d',phase:'review'};
+  const local=cardState({...base,lastAnsweredAt:1000,totalResponses:5,recentHistory:[{grade:'good',answeredAt:1000}]});
+  const remote=cardState({...base,lastAnsweredAt:2000,totalResponses:6,recentHistory:[{grade:'again',answeredAt:2000}]});
+  // Los dos cambiaron desde la última sincronización y el remoto es nuevo: conflicto.
+  assert.equal(conflictDetected({localChanged:true,localState:local,remote:{m:20,s:remote},storedM:10}),true);
+  // Solo cambió uno: se aplica lo remoto con normalidad.
+  assert.equal(conflictDetected({localChanged:false,localState:local,remote:{m:20,s:remote},storedM:10}),false);
+  // El remoto es más antiguo que lo ya visto: no se reaplica.
+  assert.equal(conflictDetected({localChanged:true,localState:local,remote:{m:5,s:remote},storedM:10}),false);
+  // Las dos partes tienen exactamente lo mismo: no hay nada que decidir.
+  assert.equal(conflictDetected({localChanged:true,localState:local,remote:{m:20,s:local},storedM:10}),false);
+  // Al resolver, se conservan las dos respuestas una sola vez cada una.
+  const merged=mergeRecentHistories([{grade:'good',answeredAt:1000}],[{grade:'again',answeredAt:2000},{grade:'good',answeredAt:1000}]);
+  assert.deepEqual(merged.map(x=>[x.grade,x.answeredAt]),[['good',1000],['again',2000]]);
+});
+
+test('el bloqueo entre dispositivos caduca y no frena al mismo dispositivo',()=>{
+  assert.equal(leaseAvailable(null,'devA',100),true);
+  assert.equal(leaseAvailable({owner:'devB',expiresAt:200},'devA',100),false,'otro dispositivo con el bloqueo vivo');
+  assert.equal(leaseAvailable({owner:'devB',expiresAt:90},'devA',100),true,'el bloqueo caducó');
+  assert.equal(leaseAvailable({owner:'devA',expiresAt:200},'devA',100),true,'el mismo dispositivo puede seguir');
+  assert.equal(leaseAvailable({owner:'',expiresAt:200},'devA',100),true,'sin dueño no bloquea');
 });
