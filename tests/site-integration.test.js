@@ -153,8 +153,12 @@ test('el resumen del día ya no muestra la mejor racha',()=>{
 test('el ranking corona al último ganador y acumula rayas por semanas ganadas',()=>{
   const html=read('index.html');
   assert.match(html,/function rankRows\(docs,m\)/);
-  assert.match(html,/function winsInfo\(docs,cur\)/);
-  assert.match(html,/const \{crown,tally\}=winsInfo\(docs,cur\)/);
+  assert.match(html,/function winsInfo\(docs,cur,settled\)/);
+  assert.match(html,/winsInfo\(docs,cur,dspCerrado\)/,'Las rayas solo cuentan semanas cerradas');
+  assert.match(html,/RK\.agg\?winsInfo/,'Si la fuente es la colección antigua no se inventan rayas');
+  assert.match(html,/if\(RK\.agg\|\|RK\.docs\.length\)/,'Una lectura vacía no borra los datos buenos');
+  assert.match(html,/RK\.agg=true;stopCol\(\)/,'El documento único manda y la colección antigua se deja de leer');
+  assert.match(html,/rkAll\.last=L/,'Se guarda la última lista buena del documento único');
   assert.match(html,/crown\.has\(r\.id\)\?' crowned'/);
   assert.match(html,/crown\.has\(r\.id\)\?CROWN:''/);
   assert.match(html,/tallyMarks\(nwin\)/);

@@ -4,17 +4,20 @@
 
 La auditoría inicial se hizo en solo lectura sobre el commit `55a8c6f`. Después se aplicó la **Fase 1 del plan** (ahorro de escrituras), sin tocar reglas, datos ni configuración de producción.
 
-**Dictamen actual:** Monkey está integrado y en uso. El núcleo local (estudio, algoritmo, calendario, planificador, importación, edición, búsqueda, copias y sincronización) está implementado y cubierto por pruebas de Node. Lo que impide hablar de producto "cerrado" ya no es tanto el código como: (a) el **coste real de Firestore**, que no se puede certificar sin métricas de la consola; (b) la **sincronización simplificada**, que resuelve conflictos con "gana la respuesta más reciente" y contradice el diseño del maestro; (c) la **falta de pruebas automatizadas en navegador real**; y (d) la **documentación desactualizada** que aún describe 91 pruebas y una sincronización inexistente.
+**Dictamen actual:** Monkey está integrado y en uso. El núcleo local (estudio, algoritmo, calendario, planificador, importación, edición, búsqueda, copias y sincronización) está implementado y cubierto por pruebas de Node. Lo que impide hablar de producto "cerrado" ya no es tanto el código como: (a) el **coste real de Firestore**, que no se puede certificar sin métricas de la consola; (b) las **pruebas en navegador y Android reales**, que no se pueden ejecutar en este entorno; y (c) la **documentación desactualizada** que aún describe 91 pruebas. La sincronización ya no usa «gana la última escritura»: aplica la Opción B (Fase 3).
 
 **Verificado hoy:**
 
 - `node scripts/check-inline.mjs`: 4 bloques JavaScript inline correctos.
-- `node --test tests\*.test.js`: **170 pruebas, 0 fallos** (20 archivos).
+- `node --test tests\*.test.js`: **182 pruebas, 0 fallos** (20 archivos).
 - `monkey/sync.js` está conectado en `main.js` y arranca al montar Monkey si hay sesión.
 - 126 commits desde el 2 de diciembre: estudio, editor, importación, copias, reparto de carga, búsqueda y sincronización han cambiado; `STATUS.md` y `AUDIT-REPORT.md` ya no reflejan el código.
 - Cuotas gratuitas de Firestore comprobadas en la documentación oficial el 6/12/2026: 1 GiB almacenado, 50.000 lecturas/día, 20.000 escrituras/día, 20.000 borrados/día, 10 GiB/mes de salida.
 - **Fase 1 aplicada:** guardado del perfil y ranking agrupados a 2 min, copia del PIN con mínimo de 10 min. Nueva prueba que fija esos umbrales.
+- **Fase 3 aplicada:** bloqueo entre dispositivos con lease (5 min, sin bloquear si no hay red) y conflictos con la Opción B: se conservan las dos respuestas, se marca la tarjeta y se resuelve a mano. Detalle en `SINCRONIZACION-CONFLICTOS.md`.
+- **Fase 4 aplicada en lo que se puede probar aquí:** el lector ZIP ya no carga el paquete entero en memoria; lee solo el final, el directorio central y cada entrada cuando se pide (prueba nueva de 300 KB que comprueba que ninguna lectura pide el archivo completo). Se mantienen el análisis en Web Worker, el progreso, la cancelación, el aviso de espacio y la recuperación de importaciones interrumpidas. Falta medirlo con un `.apkg` real de ~105 MB en Chrome Android.
 - **CI añadida:** `.github/workflows/pruebas.yml` ejecuta las pruebas en cada push y *pull request*.
+- **Rayitas de semanas ganadas corregidas (7/12):** la web ya no cambia de fuente cuando la lectura del documento único llega vacía un instante, la semana anterior no cuenta hasta que cierra el desempate del lunes a las 9:00 y sus netas quedan congeladas. Detalle en `RIESGOS-Y-DECISIONES.md` (apartado 8).
 
 **Sin verificar (requiere consola o dispositivos):** consumo real de Firestore, reglas desplegadas en producción, paquetes Anki reales de varias generaciones, Chrome Android, notificaciones push y restauración real de una copia.
 
