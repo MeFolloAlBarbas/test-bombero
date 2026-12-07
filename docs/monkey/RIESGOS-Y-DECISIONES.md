@@ -152,8 +152,8 @@ Para cerrar el presupuesto hacen falta tres capturas de Firebase Console
 | R1 | Cuota de escrituras compartida y sin margen | Alta | `index.html` (`save`, `COPY`, `pushRank`); `monkey/sync.js:96` | Al superar 20.000/día fallan guardados de toda la web, no solo Monkey | **Espaciado aplicado el 6/12** (perfil/ranking 2 min, copia 10 min); falta medir y añadir alerta/modo local |
 | R2 | Código de administrador literal en las reglas del repo | Crítica si está desplegado | `firestore.rules:44` (`code == 'CODIGO_ADMIN'`) | Cualquiera podría hacerse administrador | Comprobar reglas desplegadas; rotar código; no publicar el real |
 | R3 | PIN de 4 cifras y clave derivada de nombre+PIN | Alta (aceptada por ahora) | `index.html:602`, `:630`; `firestore.rules:10` | Un atacante con un nombre objetivo puede probar 10.000 PIN; no hay límite en reglas | Decisión aplazada por el usuario; documentar como riesgo aceptado |
-| R4 | Sync resuelve conflictos con "gana la respuesta más reciente" | Alta | `monkey/sync.js:68-69`, `:107-109`; maestro `09-sync-v2.md:50` | Dos dispositivos respondiendo a la vez pierden una respuesta y sus estadísticas | Aprobar el diseño simplificado o implementar conflictos; mínimo, impedir estudio simultáneo |
-| R5 | No se impide estudiar la misma cuenta en dos dispositivos | Media-alta | `withProfileLock` solo cubre pestañas locales (`monkey/storage.js:211-216`); no hay lease remoto | Respuestas duplicadas y progreso incoherente | Aviso + bloqueo temporal por dispositivo en una fase posterior |
+| R4 | Sync resolvía conflictos con "gana la respuesta más reciente" | Alta (mitigada el 6/12) | `monkey/sync.js` (`conflictDetected`, `applyEntries`, `resolveConflict`) | Dos dispositivos respondiendo a la vez ya no pierden una respuesta: se conservan ambas, se marca `conflict` y se resuelve a mano (Opción B). Detalle en `SINCRONIZACION-CONFLICTOS.md` | Probar en dispositivos reales; las respuestas en conflicto no cuentan hasta resolverlas |
+| R5 | No se impide estudiar la misma cuenta en dos dispositivos | Media-alta (mitigada el 6/12) | `withProfileLock` cubre pestañas locales y el lease remoto vive en `monkey/{pid}/sync/lease` (TTL 5 min) | Respuestas duplicadas y progreso incoherente | Ya hay aviso y bloqueo temporal; si un dispositivo trabaja sin red puede coincidir, y entonces se resuelve como conflicto (Opción B) |
 | R6 | Importación sin reanudación y con el archivo en memoria | Media | `monkey/anki-import.js:6`; `STATUS.md` (histórico) | Un `.apkg` de 105 MB puede agotar memoria en Android; hay que repetir la importación | Probar con archivos reales; medir memoria; valorar lectura por bloques |
 | R7 | La app principal no tiene CSP | Media | Solo el iframe tiene CSP (`monkey/main.js:157`); el maestro pide CSP en `index.html` (`08-security-and-service-worker.md:71`) | Menos defensa ante una inyección en la web | Añadir CSP con nonce/hash en una fase específica, sin romper los 4 bloques inline |
 | R8 | `rk/todo` concentra todo el ranking en un documento | Media-alta si crece | `index.html:528-535` | Límite de 1 MiB y contención de escrituras (1/s por documento) | Medir tamaño; si crece, separar por semana o por filas |
@@ -161,12 +161,13 @@ Para cerrar el presupuesto hacen falta tres capturas de Firebase Console
 | R10 | Sin E2E de navegador automatizado | Media | `tests/site-integration.test.js` compara texto, no DOM | Regresiones de interfaz no detectadas | Mantener pruebas Node; añadir smoke de navegador solo si se acepta el coste de mantenimiento |
 | R11 | Contenido importado no viaja entre dispositivos | Media (de diseño) | `monkey/sync.js:3-6` | Si se pierde el dispositivo y no queda el `.apkg`, se pierde el contenido (el progreso sí está) | Recomendar Google Drive o copia `.monkey`; documentarlo en la interfaz |
 | R12 | Copias automáticas de Firestore no son gratuitas | Informativa | Documentación oficial de cuotas | Activarlas generaría facturación | No activarlas; mantener exportación manual `.monkey` |
+| R13 | Las rayitas de semanas ganadas cambiaban de persona o desaparecían | Alta (corregida el 7/12) | `index.html` (`useCol`, `rkSet`, `winsInfo`, `dspCerrado`) | La web podía pasar a la colección antigua con datos parciales y contar la semana del desempate todavía abierta | Fuente única y estable, semana anterior solo al cerrar el lunes a las 9:00 y netas cerradas congeladas; pruebas de regresión |
 
 **Fortalezas verificadas:** iframe con `sandbox` sin `allow-same-origin` y CSP propia
 (`monkey/main.js:157-158`), saneado que elimina scripts, formularios, `base`, `meta`
 y URLs externas (`monkey/main.js:160`), límites de ZIP y CRC, importación por
 generaciones con activación atómica, respuesta de estudio en una sola transacción,
-bloqueo local para mantenimiento y 169 pruebas.
+bloqueo local para mantenimiento y 182 pruebas.
 
 ---
 
@@ -213,3 +214,48 @@ Orden recomendado, cada una con pruebas y parada para aprobación:
   `manifest.webmanifest` y datos de producción.
 - No se ha iniciado sesión con datos reales ni se ha escrito en Firestore.
 - No se ha publicado nada.
+
+---
+
+## 8. Arreglo de las rayitas de semanas ganadas (7/12/2026)
+
+**Síntoma:** la raya de semanas ganadas aparecía en una persona, después en otra y a
+veces desaparecía al recargar.
+
+**Causa:** había dos fuentes de datos para el ranking, el documento único `rk/todo` y la
+colección antigua `ranking/{pid}`. Cuando la lectura del documento único llegaba vacía
+un instante (red lenta, primer arranque), la web se pasaba a la colección antigua y ya no
+volvía. Esa colección guarda datos por dispositivo y estaba incompleta en la semana del
+30/11: el documento único daba como ganadora a Lil isra y la colección antigua a Rocket.
+Además, la semana anterior se contaba antes de que terminara su desempate del lunes a
+las 9:00, y todavía podía reescribirse entera desde un móvil con datos viejos.
+
+**Comprobación con datos reales (solo lectura, 7/12 a las 03:23):** con las semanas ya
+cerradas (`11-16` y `11-23`) las dos fuentes coinciden y dan una raya a Marta Martin,
+Samu Gil y Lil isra. La divergencia estaba solo en `11-30`, que aún no había cerrado.
+
+**Arreglo aplicado en `index.html`:**
+
+1. **Fuente estable:** una lectura vacía o un error ya no borran los datos buenos ni
+   cambian a la colección antigua. El documento único manda; la colección antigua solo
+   se usa si nunca se ha leído nada. Se guarda la última lista buena en `rkAll.last`.
+2. **Semana anterior solo al cerrar:** `winsInfo(docs,cur,settled)` recibe `dspCerrado` y
+   no cuenta una semana hasta que pasa su lunes a las 9:00, salvo que ya haya un ganador
+   único por desempate.
+3. **Historial congelado:** `rkSet` solo escribe la semana en curso. De la anterior solo
+   admite el resultado del desempate (`des`) hasta el lunes a las 9:00; sus netas no se
+   reescriben nunca. Así un móvil con datos incompletos no puede bajar el historial.
+4. **Versión de caché:** `APPV` y `version.txt` suben a `1796522500` para que los
+   móviles con la versión antigua recarguen la web.
+
+**Pruebas de regresión:** `tests/ranking-wins.test.js` (semana anterior no contada
+durante el desempate, solo se manda `des`, no se reescriben netas cerradas) y
+`tests/site-integration.test.js` (fuente única, lectura vacía no borra, última lista
+buena). Suite completa: **182 pruebas en verde**.
+
+**Contrapartida asumida:** una respuesta dada el domingo por la noche que no llegara a
+enviarse antes de las 00:00 no entra en la semana ya cerrada. El envío se fuerza cada
+2 minutos y al ocultar o cerrar la pestaña, así que la ventana se limita a un cierre sin
+conexión. Se prefiere perder ese caso raro a que el historial y las rayitas cambien de
+persona. Si el documento único nunca se puede leer, el ranking se muestra con la
+colección antigua pero **sin inventar rayitas**: mejor sin raya que con una raya falsa.

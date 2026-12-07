@@ -6,3 +6,6 @@ temario/**/*.txt
 node_modules/
 *.log
 .DS_Store
+
+# Vista previa local de maquetas (no se publica)
+.preview/
