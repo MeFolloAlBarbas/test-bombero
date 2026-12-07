@@ -16,7 +16,7 @@ Documentos de referencia: `RIESGOS-Y-DECISIONES.md` (auditoría del 6/12),
 | 0 | Auditoría delta | Saber qué hay de verdad antes de tocar | Hecha (6/12) |
 | 1 | Ahorro de escrituras en la web | Es el límite real de la cuota gratuita | Hecha (6/12) |
 | 2 | Seguridad operativa | Reglas desplegadas y código de admin | Pendiente de consola |
-| 3 | Sincronización robusta | Evitar estudio simultáneo y pérdida de respuestas | Pendiente |
+| 3 | Sincronización robusta | Evitar estudio simultáneo y pérdida de respuestas | Hecha (6/12) |
 | 4 | Importación grande | Paquetes reales, memoria y reanudación | Pendiente |
 | 5 | Passkeys / desbloqueo local | Decisión de producto y coste | Pendiente de decisión |
 | 6 | CSP de la web y accesibilidad fina | Endurecer sin romper | Pendiente |
@@ -69,23 +69,45 @@ golpe. Mitigado por el guardado local y el flush al ocultar/cerrar.
 
 ---
 
-## Fase 3 — Sincronización robusta
+## Fase 3 — Sincronización robusta (hecha el 6/12)
 
-1. Aviso y bloqueo temporal cuando la misma cuenta estudia en dos dispositivos.
-2. Decisión documentada sobre conflictos: mantener "gana la respuesta más reciente"
-   (simple) o conservar ambas respuestas (maestro).
-3. Pruebas de dos dispositivos y de respuestas simultáneas.
+Implementado en `monkey/sync.js`, `monkey/main.js` y documentado en
+`SINCRONIZACION-CONFLICTOS.md`:
 
-**Aceptación:** ninguna respuesta se pierde en silencio; el usuario sabe qué pasa.
+1. **Bloqueo entre dispositivos:** lease en `monkey/{pid}/sync/lease` con transacción,
+   renovación cada 4 min, caducidad a los 5 min y liberación al volver a la biblioteca.
+   Sin conexión no bloquea el estudio (el estudio nunca depende de Firestore).
+2. **Conflictos Opción B:** si los dos dispositivos han cambiado la misma tarjeta desde la
+   última sincronización, no se pisa nada. Se conservan los dos estados y las dos
+   respuestas, la tarjeta se marca `conflict:true`, se excluye de la planificación y se
+   ofrece una resolución manual en «Sincronización y copias».
+3. **Pruebas:** `tests/sync.test.js` cubre detección, historiales sin duplicar, lease
+   caducado y mismo dispositivo; el resto de la suite sigue en verde.
+
+**Aceptación:** ninguna respuesta se pierde en silencio; el usuario sabe qué pasa y elige.
+
+**Límite honesto:** el estado que viaja es una foto compacta por tarjeta, no un registro de
+operaciones con revisión de origen; la detección es conservadora y la resolución es manual.
 
 ---
 
-## Fase 4 — Importación grande
+## Fase 4 — Importación grande (aplicada el 6/12; medición real pendiente)
 
-- Medir memoria y tiempo con paquetes reales de ~105 MB.
-- Leer por bloques si el navegador lo permite.
-- Reanudación tras cierre o recarga.
-- Mensajes claros de falta de espacio y cancelación.
+- **Leer por bloques: hecho.** `monkey/zip-reader.js` ya no hace `arrayBuffer()` de todo el
+  archivo: lee el tramo final para localizar el directorio ZIP, luego solo el directorio
+  central y cada entrada cuando se pide. Un `.apkg` grande ya no necesita estar entero en
+  memoria para abrirse. Prueba nueva en `tests/zip.test.js` con 300 KB que verifica que
+  ninguna lectura pide el archivo completo.
+- **Análisis aislado y progreso: ya estaba.** El análisis corre en `anki-worker.js`, con
+  porcentaje, mensaje de fase y botón de cancelar.
+- **Falta de espacio: ya estaba.** Antes de escribir se compara el espacio libre con el
+  tamaño estimado y se avisa sin cambiar nada.
+- **Recuperación tras cierre: ya estaba.** Al arrancar se activa una generación preparada
+  y verificada o se limpia un staging incompleto, sin tocar la colección anterior. No se
+  reanuda el análisis exactamente por el bloque donde se quedó: se vuelve a empezar.
+- **Medir memoria y tiempo con paquetes reales de ~105 MB: pendiente de entorno.** No hay
+  paquetes reales ni Chrome Android en este entorno. Hace falta que el usuario pruebe con
+  sus `.apkg` y diga qué pasa.
 
 **Aceptación:** importar un paquete real en Chrome Android sin bloquear la interfaz ni
 perder la colección anterior.
