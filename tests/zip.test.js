@@ -14,3 +14,13 @@ test('ZIP multidisco rechazado',async()=>{const b=new Uint8Array(await zipStore(
 test('ZIP64 roundtrip: cabeceras locales, directorio central y fin de archivo',async()=>{const payload=new TextEncoder().encode('colección ZIP64 '.repeat(30));const blob=zipStore([['collection.bin',payload],['empty.bin',new Uint8Array()]],{forceZip64:true});const archive=await readZip(blob);assert.equal(archive.zip64,true);assert.deepEqual(await archive.get('collection.bin'),payload);assert.deepEqual(await archive.get('empty.bin'),new Uint8Array());});
 test('ZIP64 multidisco rechazado',async()=>{const b=new Uint8Array(await zipStore([['a',new Uint8Array([1])]],{forceZip64:true}).arrayBuffer());const v=new DataView(b.buffer);let locator=-1;for(let i=0;i<b.length-20;i++)if(v.getUint32(i,true)===0x07064b50){locator=i;break;}assert.ok(locator>=0);v.setUint32(locator+16,2,true);await assert.rejects(()=>readZip(b),/multidisco/);});
 test('ZIP64 sin localizador rechazado',async()=>{const b=new Uint8Array(await zipStore([['a',new Uint8Array([1])]],{forceZip64:true}).arrayBuffer());const v=new DataView(b.buffer);let eocd=-1;for(let i=b.length-22;i>=0;i--)if(v.getUint32(i,true)===0x06054b50){eocd=i;break;}v.setUint32(eocd+16,0xffffffff,true);b.fill(0,eocd-20,eocd);await assert.rejects(()=>readZip(b),/localizador ZIP64/);});
+test('un paquete grande se lee por trozos y nunca se carga entero en memoria',async()=>{
+  const payload=new Uint8Array(300_000);for(let i=0;i<payload.length;i++)payload[i]=(i*31+7)&255;
+  const blob=zipStore([['collection.anki2',payload],['media',new Uint8Array([1,2,3])]]);
+  const reads=[];const fake={size:blob.size,slice:(a,b)=>{reads.push([a,b]);const part=blob.slice(a,b);return {arrayBuffer:()=>part.arrayBuffer()};}};
+  const z=await readZip(fake);
+  assert.deepEqual(await z.get('collection.anki2'),payload);
+  assert.ok(reads.length>=3,'se hacen varias lecturas');
+  assert.ok(reads.every(([a,b])=>b-a<blob.size),'ninguna lectura pide el archivo completo');
+  assert.ok(reads.some(([a,b])=>b-a<=65_557),'primero se lee solo el final para localizar el directorio');
+});
