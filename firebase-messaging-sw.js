@@ -9,7 +9,7 @@ const APP_FILES = [
   'monkey/main.js','monkey/core.js','monkey/storage.js','monkey/planner.js','monkey/note-editor.js',
   'monkey/search.js','monkey/anki-import.js','monkey/anki-worker.js','monkey/sqlite-reader.js',
   'monkey/zip-reader.js','monkey/backup.js','monkey/media-utils.js','monkey/zstd-decoder.js',
-  'monkey/sync.js','monkey/drive.js','monkey/reparto.js','monkey/mnemo.js','monkey/mnemo-palabras.json','monkey/anki-export.js','monkey/sqlite-writer.js',
+  'monkey/sync.js','monkey/drive.js','monkey/reparto.js','monkey/mnemo.js','monkey/mnemo-palabras.json','monkey/anki-export.js','monkey/sqlite-writer.js','monkey/territorio.js',
   'monkey/vendor/zstd/wasm_exec.js','monkey/monkey.css',
   'img/favicon.png','img/icon-192.png','img/icon-512.png'
 ];
