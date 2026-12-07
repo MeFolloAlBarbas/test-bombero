@@ -20,8 +20,42 @@ test('Monkey sustituye únicamente la pestaña Glosario dentro de Laboratorio',(
 test('la integración reutiliza la identidad existente y mantiene el CSS modular',()=>{
   const html=read('index.html'),main=read('monkey/main.js');
   assert.match(html,/window\.MonkeyContext=\(\)=>\(\{pid:PID\|\|lsGet\('pid'\)\|\|''/);
-  assert.match(main,/const ctx=window\.MonkeyContext\?\.\(\)\|\|\{\};const user=ctx\.pid\|\|ctx\.uid\|\|'local'/);
+  assert.match(main,/const ctx=window\.MonkeyContext\?\.\(\)\|\|\{\};const user=scopedUser\(ctx\)/);
+  assert.match(main,/const scopedUser=ctx=>`\$\{ctx\.scope\?ctx\.scope\+'_':''\}\$\{ctx\.pid\|\|ctx\.uid\|\|'local'\}`/,'Toledo debe usar una base local con prefijo propio');
   assert.ok(fs.existsSync(path.join(root,'monkey/monkey.css')));
+});
+
+test('CPEIS Toledo comparte el motor de Monkey con almacenamiento separado y sin sync',()=>{
+  const html=read('index.html'),main=read('monkey/main.js');
+  assert.match(html,/toledo:\{id:'toledo',nombre:'CPEIS Toledo'/);
+  assert.match(html,/#toledo\/laboratorio/);
+  assert.match(html,/#toledo\/monkey/);
+  assert.match(html,/#toledo\/territorio/);
+  assert.match(html,/OPOID==='toledo'\?Object\.assign\(\{\},c,\{scope:'toledo',fs:undefined,db:undefined\}\)/,'Toledo no debe sincronizar ni tocar Firestore');
+  assert.match(main,/if\(ctx\.scope\)\{setSyncState\('off'\);return;\}/,'El sync se desactiva para oposiciones sin Firebase');
+  assert.match(html,/function setOpo\(id\)/);
+  assert.match(html,/function syncOpoFromHash\(h\)/,'Los enlaces y marcadores antiguos deben seguir abriendo su oposición');
+});
+
+test('Territorio valida el paquete de datos y no crea tarjetas por sí solo',async()=>{
+  const mod=await import('../monkey/territorio.js');
+  const ok=mod.validateTerritorioPackage({
+    schema:1,oposicion:'toledo',fuente:'Temario',
+    entidades:[{id:'comarca-toledo',nombre:'Toledo',categoria:'comarca',geometria:{type:'Polygon',coordinates:[[[-4.1,39.8],[-4.0,39.8],[-4.0,39.9],[-4.1,39.9],[-4.1,39.8]]]},fuente:'Territorio - 01'}],
+    ejercicios:[]
+  });
+  assert.equal(ok.ok,true,JSON.stringify(ok.errors));
+  const bad=mod.validateTerritorioPackage({
+    schema:1,oposicion:'madrid',entidades:[{id:'X',nombre:'',categoria:'inventada',geometria:{type:'Polygon',coordinates:[[[0,0],[1,1]]]}}]
+  });
+  assert.equal(bad.ok,false);
+  assert.ok(bad.errors.some(e=>e.code==='oposicion'));
+  assert.ok(bad.errors.some(e=>e.code==='id'));
+  assert.ok(bad.errors.some(e=>e.code==='categoria'));
+  assert.ok(bad.errors.some(e=>e.code==='anillo'));
+  const html=read('index.html');
+  assert.match(html,/validateTerritorioPackage\(pkg\)/);
+  assert.doesNotMatch(html,/crearTarjetas|generarTarjetas/,'El validador no debe generar tarjetas');
 });
 
 test('el único Service Worker conserva Firebase Messaging e incorpora los módulos Monkey',()=>{
@@ -29,7 +63,7 @@ test('el único Service Worker conserva Firebase Messaging e incorpora los módu
   assert.match(sw,/firebase-messaging-compat\.js/);
   assert.match(sw,/messaging\.onBackgroundMessage/);
   assert.match(sw,/notificationclick/);
-  for(const name of ['monkey/main.js','monkey/core.js','monkey/storage.js','monkey/anki-import.js','monkey/anki-worker.js','monkey/backup.js','monkey/note-editor.js','monkey/zstd-decoder.js'])assert.ok(sw.includes(`'${name}'`),`Falta en la caché offline: ${name}`);
+  for(const name of ['monkey/main.js','monkey/core.js','monkey/storage.js','monkey/anki-import.js','monkey/anki-worker.js','monkey/backup.js','monkey/note-editor.js','monkey/territorio.js','monkey/zstd-decoder.js'])assert.ok(sw.includes(`'${name}'`),`Falta en la caché offline: ${name}`);
   assert.ok(!sw.includes("'monkey/vendor/zstd/decoder.wasm'"),'decoder.wasm (2,5 MB) no se precarga para todos');
   assert.doesNotMatch(sw,/firebase-admin|serviceAccount|private_key/i);
 });

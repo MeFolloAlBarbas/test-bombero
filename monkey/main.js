@@ -1,19 +1,22 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask} from './core.js?v=1796522500';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796522500';
-import * as drive from './drive.js?v=1796522500';
-import {createSync} from './sync.js?v=1796522500';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796522500';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796522500';
-import {planLoad,countStudyDays} from './reparto.js?v=1796522500';
-import {parseSearch,searchCards} from './search.js?v=1796522500';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796522500';
-import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1796522500';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796522500';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796522500';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796522500';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask} from './core.js?v=1796612661';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796612661';
+import * as drive from './drive.js?v=1796612661';
+import {createSync} from './sync.js?v=1796612661';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796612661';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796612661';
+import {planLoad,countStudyDays} from './reparto.js?v=1796612661';
+import {parseSearch,searchCards} from './search.js?v=1796612661';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796612661';
+import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1796612661';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796612661';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796612661';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796612661';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
+// Cada oposición usa su propia base local. El prefijo «toledo_» impide que sus mazos,
+// tarjetas y repasos se mezclen con los de Madrid aunque compartan el mismo perfil.
+const scopedUser=ctx=>`${ctx.scope?ctx.scope+'_':''}${ctx.pid||ctx.uid||'local'}`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>globalThis.crypto?.randomUUID?.()||`m-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const formatBytes=n=>{if(!Number.isFinite(n)||n<0)return '—';const units=['B','KB','MB','GB','TB'];let i=0,v=n;while(v>=1024&&i<units.length-1){v/=1024;i++;}return `${new Intl.NumberFormat('es-ES',{maximumFractionDigits:1}).format(v)} ${units[i]}`;};
@@ -21,7 +24,7 @@ let root=null,db=null,dbUser=null,rootObserver=null,view='library',deckId=null,d
 let cache={decks:[],cards:[],notes:[],templates:[],reviews:[],media:[],daily:[],tombstones:[],observedCosts:{reviewPerCard:1.15,newPerNewCard:3,shortStep:1},settings:{...DEFAULT_CONFIG},activeCollections:[]};let rootBound=false;
 
 export async function mount(target){
-  if(root&&root!==target)unmount();root=target;const ctx=window.MonkeyContext?.()||{};const user=ctx.pid||ctx.uid||'local';
+  if(root&&root!==target)unmount();root=target;const ctx=window.MonkeyContext?.()||{};const user=scopedUser(ctx);
   if(!db||dbUser!==user){if(db)db.close();db=await openMonkeyDB(user);dbUser=user;}
   // Register the existing site worker (the same file used by Firebase Messaging) so its app-shell cache is available offline.
   if('serviceWorker' in navigator){const workerUrl=new URL('../firebase-messaging-sw.js',import.meta.url);navigator.serviceWorker.register(workerUrl,{updateViaCache:'none'}).catch(e=>console.warn('[Monkey] No se pudo activar la caché offline:',e));}
@@ -312,7 +315,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796522500',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796612661',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -386,7 +389,7 @@ function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]);
   
-  const {exportApkg}=await import('./anki-export.js?v=1796522500');
+  const {exportApkg}=await import('./anki-export.js?v=1796612661');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards,notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast('Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -762,8 +765,9 @@ function remoteDailySum(v){const out={};for(const [k,x] of Object.entries(v||{})
 // Firebase arranca a la vez que la web: se espera a que esté lista (y a que hayas entrado con tu nombre y PIN).
 function startSyncWhenReady(){clearTimeout(syncWait);if(sync||!root)return;const ctx=window.MonkeyContext?.()||{};
   // Si Monkey se abrió antes de saber quién eres (base «local») y ahora ya se sabe, se vuelve a abrir con tus datos.
-  if(ctx.pid&&dbUser&&dbUser!==ctx.pid){const t=root;mount(t).catch(showError);return;}
-  if(!ctx.fs||!ctx.db||!ctx.pid||(dbUser&&dbUser!==ctx.pid)){setSyncState(ctx.pid?'waiting':'off');if(syncTries++<120)syncWait=setTimeout(startSyncWhenReady,5000);return;}
+  if(ctx.pid&&dbUser&&dbUser!==scopedUser(ctx)){const t=root;mount(t).catch(showError);return;}
+  if(ctx.scope){setSyncState('off');return;}
+  if(!ctx.fs||!ctx.db||!ctx.pid||(dbUser&&dbUser!==scopedUser(ctx))){setSyncState(ctx.pid?'waiting':'off');if(syncTries++<120)syncWait=setTimeout(startSyncWhenReady,5000);return;}
   (async()=>{const deviceId=(await getOne(db,'meta','deviceId'))?.value||'device';
     sync=createSync({getDb:()=>db,ctx,deviceId,getCache:()=>cache,reload:loadCache,onStatus:setSyncState,onRemote:onRemoteChanges});await sync.start();})().catch(e=>{console.warn('[Monkey] sincronización:',e);setSyncState('error');});}
 window.MonkeySyncNow=()=>sync?.flushNow();
