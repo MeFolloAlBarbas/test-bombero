@@ -76,11 +76,13 @@ Como mucho hay un botón principal por pantalla.
 
 - **Cabecera**: mascota y píldora de oposición (superficie con chevron SVG). Debajo, el selector de secciones: carril hundido `--card`, pestaña activa en `--surf` con sombra `--sh1` y la barra oblicua.
 - **Inicio**: titular «Hola, Nombre» con la barra oblicua. Debajo, «Tienes N preguntas pendientes hoy, día X de mes.» y después COMENZAR.
-- **Pregunta**: rótulo (hora y aviso) → fila de metadatos (píldora de tema y marcador) → enunciado → opciones → DEJAR EN BLANCO. En las preguntas del día no hay barra de progreso.
+- **Pregunta**: fila de metadatos (píldora de tema y marcador) → enunciado → opciones → DEJAR EN BLANCO. En las preguntas del día no hay rótulo de hora ni fecha, ni barra de progreso (decisión del usuario, 9/12): la pregunta va sola. En simulacros y repasos, el rótulo dice «Pregunta N de M» y lleva barra.
 - **Opción**: superficie `--surf`, borde `--line`, radio 14 px, letra en una casilla de 30 px. Al pasar el dedo o el ratón, el borde se tiñe de `--nvac`. Correcta: tinte verde con la casilla `--okt`. Errónea elegida: tinte rojo con la casilla `--kot`. El porcentaje de votos va a la derecha con `tabular-nums`.
 - **Explicación**: cuatro tarjetas teñidas con borde completo del mismo tono, icono y título en rótulo: Qué es (círculo de información), Por qué (bombilla), Ojo (triángulo), Para recordar (chincheta). Entran escalonadas al corregir; este es el único movimiento de la pantalla.
 - **Tarjeta de modo** (Entrar, cambiar PIN o nombre): `--surf`, radio 18 px, sombra `--sh2`, título de tarjeta con barra oblicua. Los campos llevan foco con borde `--nvac` y anillo `--nvacb`.
 - **Avisos**: tinte ámbar, borde completo suave e icono de campana SVG.
+- **Laboratorio**: selector de apartados igual que el de secciones (pestaña activa con barra oblicua). Las tarjetas de Fallos son `--surf` con radio 18 px y sombra `--sh2`.
+- **Monkey**: la misma voz. Título y cabeceras en `--bc` mayúsculas, botones de icono de 44 px sobre `--surf`, botones principales en `--nvac` y estado vacío en tarjeta.
 - **Ranking**: tu fila con tinte `--nvacb` y borde completo de `--nvac` al 45 %. El líder solo lleva la medalla de oro. Los favoritos llevan el nombre en `--nvac`. `--cut` se usa solo en el corte.
 
 ## Detalles del navegador (también son diseño)
@@ -97,11 +99,12 @@ Como mucho hay un botón principal por pantalla.
 
 ## Pendiente
 
-- Monkey (`monkey/monkey.css`): pasarlo a esta paleta, a los niveles de botón y a zonas táctiles de 44 px.
-- Pantallas secundarias (resumen semanal, Fallos, Parecidos, Erratas, Normas, Panel): heredan la paleta y los botones, pero falta repasarlas una a una.
+- Iconos de Monkey que aún son caracteres (⌕, +, ⋯): cambiarlos por SVG del mismo juego.
+- Resumen semanal del lunes y Panel: heredan la paleta y los botones; falta revisarlos con datos reales.
 
 ## Registro de cambios
 
+- **9/12/2026 · v3.1**: fuera el rótulo «Pregunta de las 9:00 · solo se puede responder hoy · fecha» en las preguntas del día; selector de Laboratorio, tarjetas de Fallos y Monkey con la voz de v3.
 - **9/12/2026 · v3**: mundo «papel técnico»: neutros teñidos de verde azulado (`--bg`, `--surf`, `--card`, `--line`, `--ink`, `--mut`), Barlow para leer, gesto de la barra oblicua, opciones con casilla de letra, explicación en tarjetas teñidas con iconos SVG (fuera la barra lateral), sombras suaves (fuera las sombras duras), tarjeta de Entrar elevada, chevron y campana en SVG, detalles del navegador con la paleta, tintes oscuros menos saturados y entrada escalonada de la explicación.
 - **9/12/2026 · v2**: botones en cuatro niveles; rótulos en Barlow Condensed; fuera la barra de progreso vacía de las preguntas del día; zonas táctiles de 44 px; rojo del corte con contraste suficiente.
 - **28/11/2026 · v1**: estilo del ranking para todo (Barlow Condensed y verde azulado); cabecera compacta centrada.
