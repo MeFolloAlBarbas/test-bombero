@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {webcrypto} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {descifrar,abrirPaquete,puntoEnGeom,puntoRotulo,indexar,crearTarjetas,aciertoMapa,descifrarRegla,tramos,trocear,
-  estadoVacio,siguiente,responder,disponible,claveEstado,resumen,rangoComarcas} from '../monkey/territorio-app.js';
+  estadoVacio,siguiente,responder,disponible,claveEstado,resumen,rangoComarcas,compactar,expandir,fusionarEstados} from '../monkey/territorio-app.js';
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
 
 // Paquete sintético con la misma forma que el real (el real va cifrado y no se lee en las pruebas).
@@ -128,4 +128,23 @@ test('el índice relaciona cada municipio con todo lo que pasa por él',()=>{
   const ix=indexar(pkg()),rel=ix.enMun.get('mun-2');
   for(const id of ['rio-x','lag-1','lag-2','via-a-9','via-n-9','nud-a-9-1'])assert.ok(rel.includes(id),'falta '+id);
   assert.ok(ix.enMun.get('mun-1').includes('pue-p'));
+});
+
+test('sincronización: compactar y expandir conservan el progreso', ()=>{
+  const s={v:1,cartas:{a:{id:'a',phase:'review',lastAnsweredAt:10,recentHistory:[1,2,3,4,5,6,7],extra:'fuera'}},log:[{id:'a',t:10,g:'good'}],nuevas:{dia:'2026-12-09',n:3},config:{nuevas:10,t:5}};
+  const r=expandir(compactar(s));
+  assert.equal(r.cartas.a.phase,'review');assert.equal(r.cartas.a.recentHistory.length,5);assert.equal(r.cartas.a.extra,undefined);
+  assert.deepEqual(r.nuevas,{dia:'2026-12-09',n:3});assert.equal(r.config.nuevas,10);
+  assert.equal(expandir('no es json'),null);assert.equal(expandir('{"v":2,"c":{}}'),null);
+});
+
+test('sincronización: al fusionar gana la respuesta más reciente de cada tarjeta', ()=>{
+  const a={v:1,cartas:{x:{id:'x',lastAnsweredAt:100,phase:'review'},y:{id:'y',lastAnsweredAt:50}},log:[{id:'x',t:100},{id:'y',t:50}],nuevas:{dia:'2026-12-09',n:2},config:{nuevas:10,t:1}};
+  const b={v:1,cartas:{x:{id:'x',lastAnsweredAt:90,phase:'learning'},z:{id:'z',lastAnsweredAt:70}},log:[{id:'x',t:90},{id:'y',t:50},{id:'z',t:70}],nuevas:{dia:'2026-12-09',n:5},config:{nuevas:20,t:9}};
+  const f=fusionarEstados(a,b);
+  assert.equal(f.cartas.x.phase,'review');assert.ok(f.cartas.y&&f.cartas.z);
+  assert.equal(f.log.length,4,'el historial se une sin repetir');assert.deepEqual(f.log.map(e=>e.t),[50,70,90,100]);
+  assert.equal(f.nuevas.n,5);assert.equal(f.config.nuevas,20);
+  const g=fusionarEstados({...a,nuevas:{dia:'2026-12-10',n:1}},b);assert.deepEqual(g.nuevas,{dia:'2026-12-10',n:1},'el día más reciente manda');
+  assert.equal(fusionarEstados(a,null),a);
 });

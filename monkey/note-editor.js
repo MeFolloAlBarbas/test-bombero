@@ -1,4 +1,5 @@
-import {mapMediaRefs,replaceFields} from './anki-import.js?v=1796833084';
+import {mapMediaRefs,replaceFields} from './anki-import.js?v=1796836619';
+import {esTipoMonkey,pintar} from './note-types.js?v=1796836619';
 
 export function findCardTemplate(card,note,templates){
   if(!note?.modelId)return null;
@@ -41,8 +42,9 @@ export function prepareNoteEdit({note,fields,tags,cards,notes,templates,mediaNam
     if(!isEditedNote&&!isTemplateCard)continue;
     const nextCard={...card,fields:{...(isEditedNote?nextNote.fields:cardNote.fields||{})},tags:[...(isEditedNote?nextNote.tags:cardNote.tags||[])],revision:(card.revision||0)+1,contentRevision:(card.contentRevision||0)+1,localContentOverride:true};
     const activeNote=isEditedNote?nextNote:cardNote;
-    const template=findCardTemplate(card,activeNote,nextTemplates);
-    if(template){Object.assign(nextCard,renderFromTemplate(card,activeNote,template,mediaNames));}
+    const template=esTipoMonkey(activeNote.modelId)?null:findCardTemplate(card,activeNote,nextTemplates);
+    if(esTipoMonkey(activeNote.modelId)){const r=pintar(activeNote.modelId,activeNote.fields||{},Number(card.ordinal)||0);nextCard.frontHtml=mapMediaRefs(r.frontHtml,mediaNames);nextCard.backHtml=mapMediaRefs(r.backHtml,mediaNames);nextCard.css=r.css;}   // tipos de nota de Monkey
+    else if(template){Object.assign(nextCard,renderFromTemplate(card,activeNote,template,mediaNames));}
     else{const f=activeNote.fields?.Front??card.frontHtml??'',b=activeNote.fields?.Back??card.backHtml??'';nextCard.frontHtml=mapMediaRefs(f,mediaNames);nextCard.backHtml=mapMediaRefs(`${f}<hr id="answer">${b}`,mediaNames);}   // como la «Básica» de Anki: el reverso muestra también la pregunta
     affected.set(card.id,nextCard);
   }

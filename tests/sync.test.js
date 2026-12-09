@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cardState,applyCardState,expandCard,packHistory,unpackHistory,remoteWins,splitBySize,hash,conflictDetected,mergeRecentHistories,leaseAvailable} from '../monkey/sync.js';
+import {cardState,applyCardState,expandCard,packHistory,unpackHistory,remoteWins,splitBySize,hash,conflictDetected,mergeRecentHistories,leaseAvailable,rutaSync} from '../monkey/sync.js';
 
 test('una tarjeta nueva sin tocar no ocupa nada y una estudiada ocupa poco',()=>{
   assert.deepEqual(cardState({id:'a',generation:'g',phase:'new',nominalInterval:0,dueAt:0,dueKind:'new',totalResponses:0,deckId:'d'}),{});
@@ -69,4 +69,10 @@ test('el bloqueo entre dispositivos caduca y no frena al mismo dispositivo',()=>
   assert.equal(leaseAvailable({owner:'devB',expiresAt:90},'devA',100),true,'el bloqueo caducó');
   assert.equal(leaseAvailable({owner:'devA',expiresAt:200},'devA',100),true,'el mismo dispositivo puede seguir');
   assert.equal(leaseAvailable({owner:'',expiresAt:200},'devA',100),true,'sin dueño no bloquea');
+});
+
+test('rutaSync: cada oposición sincroniza en su propio espacio', ()=>{
+  assert.deepEqual(rutaSync({pid:'p1'}),['monkey','p1']);
+  assert.deepEqual(rutaSync({pid:'p1',scope:'toledo'}),['monkey','p1','opos','toledo']);
+  assert.deepEqual(rutaSync({pid:'p1',scope:'to/le..do'}),['monkey','p1','opos','toledo'],'el ámbito no puede salirse de la ruta');
 });
