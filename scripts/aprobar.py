@@ -1,4 +1,8 @@
-"""Pasa a la web un lote (aprobación automática de la tarea 5; desde el 9/12/2026 sin apartar nada para revisar).
+"""Pasa a la web un lote (aprobación automática de la tarea nocturna).
+
+Desde el 9/12/2026 (noche, usuario): las preguntas de deducir (`ded: 1`), las basadas en una errata del temario
+(`errata: true`) y las marcadas `revisar` NO entran: se apartan en tandas/revisar/AAAA-MM-DD.json (con las fichas de
+erratas del lote) para que el usuario las vea. El resto entra igual que siempre. Ver scripts/revisar.py.
 
 1. Comprueba el lote con scripts/reglas.py (si hay errores, no hace nada).
 2. Mete sus preguntas en preguntas.json y sus términos en glosario.json.
@@ -6,8 +10,7 @@
 4. Amplía el calendario (scripts/calendario.sh).
 Después: scripts/version.sh, commit y push.
 Uso: python3 scripts/aprobar.py 2026-11-25   (o --quitar 401,407 para descartar antes esas preguntas)
-     python3 scripts/aprobar.py 2026-11-27 --separar-revisar   (aprobación automática de la tarea 5: las preguntas
-       marcadas con «revisar» no entran; se apartan en tandas/revisar/AAAA-MM-DD.json para verlas con el usuario)
+     python3 scripts/aprobar.py 2026-11-27 --todo   (mete también las de revisar; solo si el usuario lo pide)
 """
 import json, os, sys, subprocess, shutil
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -18,17 +21,20 @@ lote = json.load(open(ruta, encoding='utf-8'))
 if quitar:
     lote['preguntas'] = [q for q in lote['preguntas'] if q['id'] not in quitar]
     json.dump(lote, open(ruta, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-if '--separar-revisar' in sys.argv:
-    aparte = [q for q in lote['preguntas'] if q.get('revisar')]
+def a_revisar(q): return bool(q.get('revisar') or q.get('ded') or q.get('errata'))
+if '--todo' not in sys.argv:
+    aparte = [q for q in lote['preguntas'] if a_revisar(q)]
     if aparte:
         rv = os.path.join(ROOT, 'tandas', 'revisar', fecha + '.json')
-        prev = json.load(open(rv, encoding='utf-8')) if os.path.exists(rv) else {'preguntas': [], 'glosario': []}
+        os.makedirs(os.path.dirname(rv), exist_ok=True)
+        prev = json.load(open(rv, encoding='utf-8')) if os.path.exists(rv) else {'preguntas': [], 'glosario': [], 'erratas': []}
         prev['preguntas'] += aparte; prev['glosario'] += lote.get('glosario', [])
+        prev.setdefault('erratas', []).extend(lote.pop('erratas', []) or [])  # las fichas esperan con sus preguntas
         open(rv, 'w', encoding='utf-8').write(json.dumps(prev, ensure_ascii=False, indent=1))
-        lote['preguntas'] = [q for q in lote['preguntas'] if not q.get('revisar')]
+        lote['preguntas'] = [q for q in lote['preguntas'] if not a_revisar(q)]
         json.dump(lote, open(ruta, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    print(f'Apartadas para revisar con el usuario: {len(aparte)}')
-else:  # desde el 9/12/2026 todo entra: el campo «revisar», si alguna tarea lo pone, no se publica
+    print(f'Apartadas para que las vea el usuario (deducir/erratas/revisar): {len(aparte)}')
+else:
     for q in lote['preguntas']: q.pop('revisar', None)
 if subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'reglas.py'), ruta]).returncode:
     sys.exit('Hay errores: corrígelos antes de aprobar.')
