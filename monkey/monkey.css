@@ -307,3 +307,65 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
   .mk-spell-review{padding:13px}
   .mk-spell-target b{font-size:20px}
 }
+
+/* ===== Diseño v3 (9/12/2026): barra de Monkey =====
+   Marca a la izquierda y un solo botón «Herramientas» que despliega cada función con su nombre. */
+.monkey-app .mk-top{gap:10px;padding:2px 0 12px;margin-bottom:16px;border-bottom:1px solid var(--line,#ddd)}
+.monkey-app .mk-brand{gap:8px;min-width:0}
+.mk-menu-wrap{position:relative}
+.mk-menu-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 12px 0 11px;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--surf,#fff);color:var(--ink,#222);box-shadow:var(--sh1,none);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;position:relative;transition:border-color .15s,box-shadow .2s}
+.mk-menu-btn>svg:first-child{color:var(--nvac,#2f6f73)}
+.mk-menu-btn .mk-chev{color:var(--mut,#777);transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.mk-menu-btn[aria-expanded=true]{border-color:color-mix(in srgb,var(--nvac,#2f6f73) 50%,var(--line,#ddd));box-shadow:0 0 0 3px var(--nvacb,rgba(47,111,115,.12))}
+.mk-menu-btn[aria-expanded=true] .mk-chev{transform:rotate(180deg)}
+.mk-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:min(300px,calc(100vw - 32px));padding:6px;border:1px solid var(--line,#ddd);border-radius:16px;background:var(--surf,#fff);box-shadow:0 2px 4px rgba(0,0,0,.06),0 18px 44px -12px rgba(0,0,0,.35);
+  transform-origin:top right;opacity:0;visibility:hidden;transform:translateY(-6px) scale(.96);pointer-events:none;
+  transition:opacity .18s ease,transform .32s cubic-bezier(.16,1,.3,1),visibility 0s linear .32s}
+.mk-menu.open{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .18s ease,transform .32s cubic-bezier(.16,1,.3,1),visibility 0s}
+.mk-mi{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 10px;border:0;border-radius:11px;background:transparent;color:var(--ink,#222);text-align:left;font:inherit;cursor:pointer;position:relative;
+  opacity:0;transform:translateY(4px);transition:background-color .15s,opacity .2s ease,transform .3s cubic-bezier(.16,1,.3,1)}
+.mk-menu.open .mk-mi{opacity:1;transform:none}
+.mk-menu.open .mk-mi:nth-child(2){transition-delay:0s,.025s,.025s}.mk-menu.open .mk-mi:nth-child(3){transition-delay:0s,.05s,.05s}.mk-menu.open .mk-mi:nth-child(4){transition-delay:0s,.075s,.075s}
+.mk-menu.open .mk-mi:nth-child(6){transition-delay:0s,.1s,.1s}.mk-menu.open .mk-mi:nth-child(7){transition-delay:0s,.125s,.125s}
+.mk-mi:hover,.mk-mi:focus-visible{background:var(--nvacb,rgba(47,111,115,.1));outline:none}
+.mk-mi-ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--card,#eee);color:var(--nvac,#2f6f73)}
+.mk-mi-ic svg{width:18px;height:18px}.mk-mi-ic img{width:24px;height:auto}
+.mk-mi-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mk-mi-tx b{font-weight:600;font-size:15px;line-height:1.2}
+.mk-mi-tx small{font-size:12.5px;color:var(--mut,#777);line-height:1.25}
+.mk-mi-sep{display:block;height:1px;margin:5px 10px;background:var(--line,#ddd)}
+.mk-mi[aria-pressed=true] .mk-mi-ic{background:var(--nvac,#2f6f73);color:var(--bg,#fff)}
+.mk-mi.mk-ring.on .mk-mi-tx b::after{content:"Activo";margin-left:7px;font-family:var(--bc,"Barlow Condensed",sans-serif);font-weight:800;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--okt,#27500a);background:var(--okb,#eaf3de);padding:1px 6px;border-radius:6px;vertical-align:1px}
+.mk-mi.mk-ring.on::after{display:none}
+/* Estado de la sincronización: punto en el botón y en su opción */
+.mk-st{position:absolute;width:7px;height:7px;border-radius:50%;background:transparent}
+.mk-menu-btn .mk-st{top:6px;right:6px}.mk-mi .mk-st{left:36px;top:12px;box-shadow:0 0 0 2px var(--surf,#fff)}
+[data-sync=ok] .mk-st{background:var(--mk-green,#4caf50)}
+[data-sync=syncing] .mk-st,[data-sync=waiting] .mk-st{background:#e0b341}
+[data-sync=error] .mk-st,[data-sync=denied] .mk-st{background:var(--mk-red,#e05252)}
+[data-sync=ok] .mk-menu-btn .mk-st{background:transparent}
+@media(max-width:360px){.mk-menu-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media(prefers-reduced-motion:reduce){.mk-menu,.mk-menu.open,.mk-mi,.mk-menu-btn .mk-chev{transition:none}.mk-mi{transform:none}}
+/* Ortografía: aviso del estudio, botones del editor y panel (9/12) */
+.monkey-app .mk-spell-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 11px 4px 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--wal,#ba7517) 40%,transparent);background:var(--wab,#faeeda);color:var(--wat,#633806);text-decoration:none;font:inherit;cursor:pointer;transition:box-shadow .15s}
+.monkey-app .mk-spell-chip svg{width:16px;height:16px}
+.monkey-app .mk-spell-chip b{font-family:var(--bc,"Barlow Condensed",sans-serif);font-weight:800;font-size:15px;color:inherit;line-height:1}
+.monkey-app .mk-spell-chip[aria-expanded=true]{box-shadow:0 0 0 3px color-mix(in srgb,var(--wal,#ba7517) 22%,transparent);border-color:var(--wal,#ba7517);color:var(--wat,#633806)}
+.monkey-app .mk-spell-btn,.monkey-app .mk-tbtn{display:inline-flex;align-items:center;gap:7px}
+.monkey-app .mk-spell-btn svg{width:17px;height:17px}
+.monkey-app .mk-tbtn{min-height:40px;padding:6px 12px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--surf,#fff);color:var(--ink,#222);font:inherit;font-size:14px;font-weight:600;box-shadow:var(--sh1,none);cursor:pointer}
+.monkey-app .mk-tbtn svg{width:16px;height:16px;color:var(--nvac,#2f6f73)}
+.monkey-app .mk-tbtn:hover{border-color:color-mix(in srgb,var(--nvac,#2f6f73) 50%,var(--line,#ddd))}
+.monkey-app .mk-inline-bar>div{flex-wrap:wrap;align-items:center}
+.monkey-app .mk-spell-panel{background:var(--surf,#fff);border-color:var(--line,#ddd);border-radius:14px;box-shadow:var(--sh2,none);padding:14px 16px}
+.monkey-app .mk-spell-row{border-color:var(--line,#ddd)}
+.monkey-app .mk-spell-context mark{background:var(--hl,#fff3a3);border-radius:4px;padding:0 2px;color:inherit}
+.monkey-app .mk-error{border-left:0;border:1px solid color-mix(in srgb,var(--kol,#e24b4a) 35%,transparent);background:var(--kob,#fcebeb);color:var(--kot,#791f1f);border-radius:12px;padding:12px 14px;font-size:14px}
+.monkey-app .mk-row{flex-wrap:wrap}
+.monkey-app .mk-row>.mk-spell-btn,.monkey-app .mk-spell-btn{flex:1 1 100%;justify-content:center}
+.monkey-app .mk-spell-btn kbd{margin-left:auto;font:inherit;font-size:12px;font-weight:600;color:var(--mut,#777);background:var(--card,#eee);border-radius:6px;padding:2px 6px}
+@media(hover:none){.monkey-app .mk-spell-btn kbd{display:none}}
+/* Campos del editor visibles en claro y en oscuro (antes eran blancos sobre blanco en claro) */
+.monkey-app .mk-rich{background:var(--surf,#fff);border:1px solid var(--line,#ddd);transition:border-color .15s,box-shadow .15s}
+.monkey-app .mk-rich:focus{border-color:var(--nvac,#2f6f73);box-shadow:0 0 0 3px var(--nvacb,rgba(47,111,115,.12))}
+.monkey-app .mk-mi.mk-ring,.monkey-app .mk-mi.mk-brain{display:flex;justify-content:flex-start;align-items:center}
