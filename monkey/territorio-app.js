@@ -2,7 +2,7 @@
 // Los datos salen del temario de Toledo y viajan cifrados igual que el temario
 // (temario/toledo/territorio.json.enc): se descifran en el navegador con la clave del temario.
 // Las tarjetas se programan con answerCard() de Monkey (mismos botones e intervalos).
-import {answerCard,localDayKey,DEFAULT_CONFIG} from './core.js?v=1796833084';
+import {answerCard,localDayKey,DEFAULT_CONFIG} from './core.js?v=1796836619';
 
 export const PAQUETE_URL='temario/toledo/territorio.json.enc';
 const CLAVE_LS='temarioClave'; // la misma que usa temario.html
@@ -295,6 +295,24 @@ export function responder(s,idTarjeta,nota,ahora=Date.now(),config={}){
   const nuevas=previa.phase==='new'?{dia:hoy,n:(s.nuevas?.dia===hoy?s.nuevas.n:0)+1}:s.nuevas;
   return {...s,cartas:{...s.cartas,[idTarjeta]:card},nuevas,log:[...s.log,{id:idTarjeta,nota,t:ahora}].slice(-3000)};
 }
+// ---------- Sincronización entre dispositivos (9/12) ----------
+// Un solo documento por persona (monkey/{pid}/opos/toledo/territorio/estado) con el estado compacto de cada tarjeta.
+// Al juntar dos estados, de cada tarjeta gana la respuesta más reciente; el historial se une sin repetir.
+const CAMPOS_CARTA=['id','phase','stepIndex','nominalInterval','frozenInterval','lapses','reviewFailures','dueAt','dueDay','dueKind','dueGap','lastAnsweredAt','firstAnsweredAt','lastGrade','totalResponses','totalAgain','totalHard','totalGood','scoreSum','reviewCount','revision','calendarConfigVersion','schedulerAlgorithmVersion','updatedAt','recentHistory'];
+export function compactar(s){
+  const c={};for(const [id,x] of Object.entries(s.cartas||{})){const o={};for(const k of CAMPOS_CARTA){const v=x[k];if(v===undefined||v===null)continue;o[k]=k==='recentHistory'?v.slice(-5):v;}c[id]=o;}
+  return JSON.stringify({v:1,c,l:(s.log||[]).slice(-600),n:s.nuevas||null,cf:s.config||null});
+}
+export function expandir(texto){try{const d=JSON.parse(texto);if(!d||d.v!==1||typeof d.c!=='object')return null;return {v:1,cartas:d.c,log:Array.isArray(d.l)?d.l:[],nuevas:d.n||{dia:'',n:0},config:d.cf||undefined};}catch{return null;}}
+const momento=x=>Math.max(Number(x?.lastAnsweredAt)||0,Number(x?.updatedAt)||0);
+export function fusionarEstados(a,b){
+  if(!b)return a;if(!a)return b;
+  const cartas={...a.cartas};for(const [id,x] of Object.entries(b.cartas||{}))if(!cartas[id]||momento(x)>momento(cartas[id]))cartas[id]=x;
+  const vistos=new Set(),log=[];for(const e of [...(a.log||[]),...(b.log||[])].sort((p,q)=>p.t-q.t)){const k=e.id+'|'+e.t;if(vistos.has(k))continue;vistos.add(k);log.push(e);}
+  const na=a.nuevas||{dia:'',n:0},nb=b.nuevas||{dia:'',n:0},nuevas=na.dia===nb.dia?{dia:na.dia,n:Math.max(na.n,nb.n)}:(na.dia>nb.dia?na:nb);
+  const config=(Number(b.config?.t)||0)>(Number(a.config?.t)||0)?b.config:(a.config||b.config);
+  return {v:1,cartas,log:log.slice(-3000),nuevas,...(config?{config}:{})};
+}
 export function resumen(tarjetas,s,ahora=Date.now()){
   let venc=0,aprendidas=0,vistas=0;
   for(const t of tarjetas){const c=s.cartas[t.id];if(!c)continue;vistas++;if(c.dueAt<=ahora)venc++;if(c.phase==='review')aprendidas++}
@@ -328,7 +346,7 @@ function ringPath(ring){let d='';for(let i=0;i<ring.length;i++){const [x,y]=proy
 function geomPath(geom){return geom.map(poly=>poly.map(ringPath).join('')).join('')}
 function linePath(coords){let d='';coords.forEach((p,i)=>{const [x,y]=proyectar(p);d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)});return d}
 
-export async function mount(el,{usuario='',volver=null}={}){
+export async function mount(el,{usuario='',volver=null,nube=null}={}){
   if(!document.getElementById('terr-css')){const l=document.createElement('link');l.id='terr-css';l.rel='stylesheet';l.href=new URL('./territorio-app.css'+new URL(import.meta.url).search,import.meta.url).href;document.head.appendChild(l)}
   el.classList.add('terr');
   el.innerHTML='<p class="terr-msg" role="status">Abriendo Territorio…</p>';
@@ -336,10 +354,10 @@ export async function mount(el,{usuario='',volver=null}={}){
   try{const r=await fetch(PAQUETE_URL,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);buf=await r.arrayBuffer()}
   catch(e){el.innerHTML='<p class="terr-msg" role="alert">No se ha podido descargar el paquete de Territorio. Comprueba la conexión y vuelve a intentarlo.</p>';return}
   let clave=null;try{clave=localStorage.getItem(CLAVE_LS)}catch(e){}
-  if(clave){let pkg=null;try{pkg=await abrirPaquete(buf,clave)}catch(e){}if(pkg)return iniciar(el,pkg,usuario,volver)}
-  pedirClave(el,buf,usuario,volver,!!clave);
+  if(clave){let pkg=null;try{pkg=await abrirPaquete(buf,clave)}catch(e){}if(pkg)return iniciar(el,pkg,usuario,volver,nube)}
+  pedirClave(el,buf,usuario,volver,!!clave,nube);
 }
-function pedirClave(el,buf,usuario,volver,fallo){
+function pedirClave(el,buf,usuario,volver,fallo,nube){
   el.innerHTML=`<form class="terr-clave">
     <h2>Territorio</h2>
     <p>Los datos salen del temario de Toledo y están cifrados. Escribe la clave del temario para abrirlos.</p>
@@ -355,10 +373,10 @@ function pedirClave(el,buf,usuario,volver,fallo){
     let pkg;try{pkg=await abrirPaquete(buf,inp.value)}
     catch(err){el.querySelector('#terrErr').textContent=err.message==='paquete'?'El paquete no es válido.':'Esa clave no abre el paquete.';b.disabled=false;b.textContent='Abrir';return}
     if(el.querySelector('#terrRec').checked){try{localStorage.setItem(CLAVE_LS,inp.value)}catch(_){}}
-    iniciar(el,pkg,usuario,volver)};
+    iniciar(el,pkg,usuario,volver,nube)};
 }
 
-function iniciar(el,pkg,usuario,volver){
+function iniciar(el,pkg,usuario,volver,nube){
   const ix=indexar(pkg),tarjetas=crearTarjetas(pkg),porId=new Map(tarjetas.map(t=>[t.id,t]));
   let S=cargarEstado(usuario);
   const coms=pkg.comarcas.map(c=>c.id),comIdx=new Map(coms.map((c,i)=>[c,i]));
@@ -551,7 +569,7 @@ function iniciar(el,pkg,usuario,volver){
   function calificar(nota){
     const tj=ui.actual;if(!tj||ui.fase!=='respuesta')return;
     if(tj.modo!=='pregunta'&&!ui.resultado&&nota!=='again')return;
-    S=responder(S,tj.id,nota);guardarEstado(usuario,S);
+    S=responder(S,tj.id,nota);guardarEstado(usuario,S);programarSubida();
     cargar(tj.id);pintarTarjeta();
   }
   function enlazarFiltros(){
@@ -606,6 +624,7 @@ function iniciar(el,pkg,usuario,volver){
       const pr=progresoComarcas(pkg,tarjetas,S);
       h=`<div class="terr-card"><h3>Progreso por comarca</h3><ul class="terr-prog">${pr.map(p=>`<li><button class="terr-link plain" data-ir="${p.id}">${sw(p.id)}${esc(p.nombre)}</button><span class="terr-bar"><i style="width:${p.total?Math.round(p.aprendidas/p.total*100):0}%"></i></span><span class="terr-pc">${p.total?Math.round(p.aprendidas/p.total*100):0}%</span></li>`).join('')}</ul>
       <p class="terr-mut">Toca cualquier municipio, río, embalse, sierra o carretera para ver todo lo que dice el temario.</p>
+      <p class="terr-mut terr-nube">${api()?'Tu progreso se guarda también en tu cuenta y se sincroniza entre dispositivos.':'Este dispositivo no está vinculado a tu cuenta: el progreso se guarda solo aquí.'}</p>
       <label class="terr-cfg">Tarjetas nuevas al día <select id="terrNuevas">${[10,20,30,50].map(n=>`<option${n===limiteNuevas()?' selected':''}>${n}</option>`).join('')}</select></label></div>`;
     }else{
       marcar([e.id],'on');if(e.cat==='carretera')el.classList.add('con-vias');
@@ -617,7 +636,7 @@ function iniciar(el,pkg,usuario,volver){
     }
     side.innerHTML=buscar+h;
     side.querySelector('#terrCerrar')?.addEventListener('click',()=>{ui.sel=null;pintarExplorar()});
-    side.querySelector('#terrNuevas')?.addEventListener('change',e=>{S={...S,config:{...(S.config||{}),nuevas:Number(e.target.value)}};guardarEstado(usuario,S);ui.actual=null});
+    side.querySelector('#terrNuevas')?.addEventListener('change',e=>{S={...S,config:{...(S.config||{}),nuevas:Number(e.target.value),t:Date.now()}};guardarEstado(usuario,S);ui.actual=null;programarSubida(true)});
     side.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{ui.sel=b.dataset.ir;pintarExplorar()});
     const bus=side.querySelector('#terrBusca');
     bus.onchange=()=>{const v=bus.value.trim().toLowerCase();const x=[...ix.by.values()].find(o=>o.nombre.toLowerCase()===v);if(x){ui.sel=x.id;pintarExplorar()}};
@@ -687,6 +706,18 @@ function iniciar(el,pkg,usuario,volver){
       else if(ui.fase==='pregunta'&&(e.key===' '||e.key==='Enter')&&ui.actual.modo==='pregunta'){e.preventDefault();ui.fase='respuesta';pintarTarjeta()}
       else if(ui.fase==='respuesta'&&['1','2','3'].includes(e.key)){calificar({1:'again',2:'hard',3:'good'}[e.key])}}};
   document.addEventListener('keydown',tecla);
+  // ---------- nube ----------
+  let subirT=null,subiendo=false,pendiente=false,nubeEstado='';
+  const api=()=>{try{return typeof nube==='function'?nube():nube}catch(e){return null}};
+  async function subir(){const n=api();if(!n||subiendo){pendiente=pendiente||!!n;return}subiendo=true;pendiente=false;
+    try{await n.escribir({e:compactar(S),t:Date.now()});nubeEstado='ok'}catch(e){nubeEstado='error'}finally{subiendo=false;if(pendiente)programarSubida()}}
+  function programarSubida(ya=false){clearTimeout(subirT);pendiente=true;subirT=setTimeout(()=>{subir().catch(()=>{})},ya?1500:90_000)}
+  const alSalir=()=>{if(pendiente){clearTimeout(subirT);subir().catch(()=>{})}};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')alSalir()});addEventListener('pagehide',alSalir);
+  const alCambiar=()=>setTimeout(()=>{if(!el.isConnected){removeEventListener('hashchange',alCambiar);alSalir()}},0);addEventListener('hashchange',alCambiar);
+  (async()=>{const n=api();if(!n)return;try{const d=await n.leer();const remoto=d&&expandir(d.e);if(remoto){const antes=JSON.stringify(S.cartas);S=fusionarEstados(S,remoto);guardarEstado(usuario,S);
+      if(JSON.stringify(S.cartas)!==antes){if(ui.modo==='practicar'&&ui.fase==='pregunta'){cargar();pintarTarjeta()}else pintarSub()}}
+    nubeEstado='ok';if(!remoto||Object.keys(S.cartas).length!==Object.keys(remoto.cartas).length)programarSubida(true)}catch(e){nubeEstado='error'}})();
   cargar();cambiarModo('practicar');
   return {tarjetas,estado:()=>S};
 }

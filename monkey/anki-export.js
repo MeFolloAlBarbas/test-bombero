@@ -1,9 +1,10 @@
 // Exportar mazos de Monkey a Anki (.apkg, formato clásico «collection.anki2», que abre cualquier Anki 2.1).
 // Mantiene notas, campos, tipos de nota y plantillas de Anki cuando existen; las tarjetas creadas en Monkey van con
 // un tipo «Monkey» de dos campos. Incluye imágenes/audio y el progreso (nuevas, aprendizaje, repaso, suspendidas).
-import {buildSQLite} from './sqlite-writer.js?v=1796833084';
-import {zipStore} from './zip-reader.js?v=1796833084';
-import {findCardTemplate} from './note-editor.js?v=1796833084';
+import {buildSQLite} from './sqlite-writer.js?v=1796836619';
+import {zipStore} from './zip-reader.js?v=1796836619';
+import {findCardTemplate} from './note-editor.js?v=1796836619';
+import {completarReverso} from './note-types.js?v=1796836619';
 
 const SQL={
   col:'CREATE TABLE col (id integer primary key, crt integer not null, mod integer not null, scm integer not null, ver integer not null, dty integer not null, usn integer not null, ls integer not null, conf text not null, models text not null, decks text not null, dconf text not null, tags text not null)',
@@ -54,7 +55,7 @@ export async function exportApkg({deckIds,decks,cards,notes,templates,media,getM
     let nid=ankiNote.get(noteKey);
     if(!nid){nid=numericId(m.fromTemplate?note.sourceNoteId:0,usedNote,base);ankiNote.set(noteKey,nid);
       let vals;if(m.fromTemplate)vals=m.names.map(n=>decodeMedia(note.fields[n]??''));
-      else{const front=decodeMedia(c.frontHtml||''),backFull=decodeMedia(c.backHtml||''),cut=backFull.search(/<hr[^>]*id=["']?answer["']?[^>]*>/i),back=cut>=0?backFull.slice(cut).replace(/^<hr[^>]*>/i,''):backFull;vals=[front,back];}
+      else{const front=decodeMedia(c.frontHtml||''),backFull=decodeMedia(completarReverso(c.backHtml||'',note?.fields||c.fields||{},null)),cut=backFull.search(/<hr[^>]*id=["']?answer["']?[^>]*>/i),back=cut>=0?backFull.slice(cut).replace(/^<hr[^>]*>/i,''):backFull;vals=[front,back];}
       for(const v of vals)for(const mm of v.matchAll(/(?:src=["']([^"']+)["'])|\[sound:([^\]]+)\]/gi)){const n=mm[1]||mm[2];if(n&&!/^(data:|https?:)/i.test(n))mediaNames.add(n);}
       const tags=(note?.tags||c.tags||[]).map(t=>String(t).replace(/\s+/g,'_')).filter(Boolean);
       noteRows.push({rowid:nid,values:[null,(m.fromTemplate&&note.sourceGuid)||randGuid(),m.mid,nowS,-1,tags.length?` ${tags.join(' ')} `:'',vals.join(SEP),stripHtml(vals[0]).slice(0,500),await csumOf(vals[0]),0,'']});}

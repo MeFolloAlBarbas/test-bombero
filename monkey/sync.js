@@ -8,6 +8,8 @@
 //   log/{id}   → un documento por envío con lo que ha cambiado (escribir cuesta 1 escritura, da igual cuántas tarjetas lleve).
 //   snap/{i}   → una foto completa del estado, en trozos de ≤ 1.200 tarjetas (~300 KB).
 //   monkey/{pid} → { snapT, upTo, chunks }: cuándo se hizo la última foto y hasta qué envío incluye.
+// Cada oposición tiene su propio espacio (9/12): Madrid usa monkey/{pid} y las demás monkey/{pid}/opos/{oposición}
+// (p. ej. CPEIS Toledo en monkey/{pid}/opos/toledo), con su propio log/, snap/ y sync/. Las reglas ya cubren toda la rama.
 // Los envíos se guardan 14 días; después, el primer dispositivo que se abre rehace la foto y borra los antiguos. Así lo guardado no crece
 // con el tiempo (≈ 350 bytes por tarjeta estudiada: 12.000 tarjetas ≈ 4 MB, más los envíos de 2 semanas ≈ 1–2 MB) y un dispositivo
 // usado en los últimos 14 días se pone al día solo con los envíos, sin descargar la foto entera.
@@ -18,7 +20,7 @@
 //   cada 2 semanas, la foto: ~6 escrituras + borrar los envíos viejos.
 //   Cada petición cuesta además 1 lectura de las reglas (comprobar que el dispositivo es de esa persona).
 
-import {getAll,getOne,putOne,deleteOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1796833084';
+import {getAll,getOne,putOne,deleteOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1796836619';
 
 // Nombres cortos para que cada tarjeta ocupe poco (~150–250 bytes estudiada; las nuevas sin tocar no se suben).
 const SHORT={phase:'p',stepIndex:'si',nominalInterval:'ni',frozenInterval:'fi',dueAt:'da',dueDay:'dd',dueKind:'dk',dueGap:'dg',suspended:'su',introducedDay:'iy',introducedAt:'ia',
@@ -92,8 +94,10 @@ export function leaseAvailable(d,deviceId,now=Date.now()){
   return !d.owner||d.owner===deviceId||exp<=now;
 }
 
+/** Ruta de Firestore del espacio de sincronización: Madrid en monkey/{pid}; otra oposición en monkey/{pid}/opos/{scope}. */
+export function rutaSync(ctx){const pid=String(ctx?.pid||'');const sc=String(ctx?.scope||'').replace(/[^a-z0-9_-]/gi,'');return sc?['monkey',pid,'opos',sc]:['monkey',pid];}
 export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus=()=>{}}){
-  const {fs,db:fdb,pid}=ctx;const base=fs.doc(fdb,'monkey',pid),logCol=fs.collection(fdb,'monkey',pid,'log'),snapCol=fs.collection(fdb,'monkey',pid,'snap');
+  const {fs,db:fdb,pid}=ctx;const seg=rutaSync(ctx);const base=fs.doc(fdb,...seg),logCol=fs.collection(fdb,...seg,'log'),snapCol=fs.collection(fdb,...seg,'snap');
   let lastRecv=0,meta=null,unsub=null,timer=null,lastFlush=0,flushing=null,pulling=null,stopped=false,logCount=0,retry=null,fails=0,startedOk=false,leaseTimer=null,leaseHeld=false;
   // Si algo falla (sin conexión, reglas aún no publicadas…), se reintenta solo: 20 s, 1 min, 3 min, 10 min.
   function retryLater(){if(stopped||retry)return;const ms=[20_000,60_000,180_000,600_000][Math.min(fails++,3)];retry=setTimeout(()=>{retry=null;start().catch(()=>{});},ms);}
@@ -104,7 +108,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   // Bloqueo entre dispositivos (Fase 3): mientras uno estudia, los demás no empiezan a estudiar la misma
   // cuenta. Si no hay red se deja estudiar igual (el estudio nunca depende de Firestore); en cuanto vuelve
   // la conexión, los conflictos de la Opción B evitan que una respuesta pise a otra.
-  const leaseRef=()=>fs.doc(fdb,'monkey',pid,'sync','lease');
+  const leaseRef=()=>fs.doc(fdb,...seg,'sync','lease');
   const LEASE_TTL=5*60_000;
   function leaseHeartbeat(){clearInterval(leaseTimer);leaseTimer=setInterval(()=>{renewLease().catch(()=>{});},LEASE_TTL-60_000);}
   async function acquireLease(ttl=LEASE_TTL){const now=Date.now();

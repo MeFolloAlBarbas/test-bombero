@@ -3,7 +3,7 @@
 // Analiza los campos de una tarjeta fuera del hilo principal: cargar el diccionario
 // (unos 680 KB) y calcular sugerencias puede tardar, y estudiar no debe esperar.
 // No envía nada a ningún servidor: usa el diccionario local de la web.
-import { analyzeHtml, loadSpell } from './spell.js?v=1796833084';
+import { analyzeHtml, loadSpell } from './spell.js?v=1796836619';
 
 let dictionary = null;
 function spell() {
