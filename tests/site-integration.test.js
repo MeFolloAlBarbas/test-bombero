@@ -259,7 +259,7 @@ test('el autocorrector local tiene botón visible, Ctrl+7, revisión y guardado 
   const m=read('monkey/main.js'),sw=read('firebase-messaging-sw.js'),priv=read('privacidad.html');
   assert.match(m,/from '\.\/spell\.js\?v=\d+'/);
   assert.match(m,/Ctrl\+7 ortografía/);
-  assert.match(m,/data-action="spell-editor">Corregir ortografía/);
+  assert.match(m,/data-action="spell-editor"[^>]*>(?:\$\{ICON\.spell\})?(?:<span>)?Corregir ortografía/);
   assert.match(m,/data-action="spell-review">Revisar ortografía/);
   assert.match(m,/if\(mk&&e\.key==='7'\)/,'Ctrl+7 también funciona dentro de la tarjeta editable');
   assert.match(m,/monkeySpellRequest/,'El botón del editor en línea pide el texto al iframe');

@@ -87,30 +87,53 @@ const LETTER=/^\p{L}$/u;
 const WORD_CHAR=/[\p{L}\p{N}\p{M}]/u;
 const ONLY_LETTERS=/^[\p{L}\p{M}]+$/u;
 
+// Etiquetas de formato «en línea»: no cortan una palabra. Así, una letra en negrita o en
+// color dentro de una palabra (pa<b>l</b>abra, <span style="color:red">H</span>ola) se lee
+// como la palabra entera y no como trozos sueltos que parecerían faltas.
+const INLINE_TAGS=new Set(['b','strong','i','em','u','s','strike','del','ins','span','font','mark','small','big','sub','sup','a','abbr','cite','q','tt','code','kbd','var','bdi','bdo','wbr']);
+function tagName(src,i,end){
+  const m=/^<\/?\s*([a-zA-Z][a-zA-Z0-9-]*)/.exec(src.slice(i,Math.min(end+1,i+40)));
+  return m?m[1].toLowerCase():'';
+}
+
 // Devuelve las palabras reales de un HTML, saltando etiquetas, atributos y entidades.
-// Las posiciones permiten reemplazar solo el texto y conservar intacto el HTML.
+// Las posiciones permiten reemplazar solo el texto y conservar intacto el HTML. Si una
+// palabra cruza etiquetas de formato, `segments` guarda dónde está cada trozo de texto.
 export function tokenizeHtml(html){
-  const src=String(html ?? ''), tokens=[]; let i=0;
+  const src=String(html ?? ''), tokens=[]; let i=0, cur=null;
+  const close=()=>{if(!cur)return;const segs=cur.segments;tokens.push(segs.length>1?{word:cur.word,start:segs[0].start,end:segs[segs.length-1].end,segments:segs}:{word:cur.word,start:segs[0].start,end:segs[0].end});cur=null;};
   while(i<src.length){
     const ch=src[i];
     if(ch==='<'){
-      const end=src.indexOf('>',i+1);
-      i=end<0?src.length:end+1;
+      // Se salta la tanda de etiquetas seguidas (</b></span>…). La palabra sigue solo si
+      // todas son de formato y justo detrás viene otra letra.
+      let k=i,inline=true;
+      while(src[k]==='<'){
+        const end=src.indexOf('>',k+1);
+        if(!INLINE_TAGS.has(tagName(src,k,end)))inline=false;
+        k=end<0?src.length:end+1;
+      }
+      if(cur&&!(inline&&WORD_CHAR.test(src[k]||'')))close();
+      i=k;
       continue;
     }
     if(ch==='&'){
       const end=src.indexOf(';',i+1);
-      if(end>i&&end-i<=12){i=end+1;continue;}
+      if(end>i&&end-i<=12){close();i=end+1;continue;}
     }
-    if(LETTER.test(ch)){
+    if(cur?WORD_CHAR.test(ch):LETTER.test(ch)){
       let j=i+1;
       while(j<src.length&&WORD_CHAR.test(src[j]))j++;
-      tokens.push({word:src.slice(i,j),start:i,end:j});
+      if(!cur)cur={word:'',segments:[]};
+      cur.word+=src.slice(i,j);
+      cur.segments.push({start:i,end:j});
       i=j;
       continue;
     }
+    close();
     i++;
   }
+  close();
   return tokens;
 }
 
@@ -168,6 +191,20 @@ export function safeSuggestion(word,suggestions){
   return out;
 }
 
+// Prefijos frecuentes en el vocabulario técnico. Solo se usan para aceptar palabras cuya
+// raíz (de 4 letras o más) está en el diccionario; nunca para corregir.
+const PREFIXES=['sobre','contra','auto','semi','anti','multi','micro','macro','electro','termo','hidro','radio','foto','tele','super','sub','pre','post','inter','intra','extra','infra','ultra','bio','geo','neumo','retro','mono','bi','tri','tetra','poli','des','re'];
+function hasKnownPrefix(lower,spell){
+  for(const p of PREFIXES){
+    if(lower.length-p.length<4||!lower.startsWith(p))continue;
+    let rest=lower.slice(p.length);
+    if(spell.check(rest))return true;
+    // «contraincendios», «sobrerrecorrido»: la r doble tras prefijo vuelve a ser simple.
+    if(rest.startsWith('rr')&&spell.check(rest.slice(1)))return true;
+  }
+  return false;
+}
+
 // Analiza un texto o un HTML. Devuelve todas las incidencias con su posición.
 // `safe` indica que se puede aplicar sin preguntar; el resto son sugerencias.
 export function analyzeHtml(html,{spell,whitelist=BASE_WHITELIST,ignoredWords=new Set()}={}){
@@ -183,8 +220,16 @@ export function analyzeHtml(html,{spell,whitelist=BASE_WHITELIST,ignoredWords=ne
     // Una palabra con mayúscula inicial que en minúscula sí existe (p. ej. «Extintor»
     // al empezar una frase) no es una falta.
     if(lower!==word&&spell.check(lower))continue;
+    // Palabras compuestas con prefijo técnico (sobretensiones, contraincendios,
+    // autoprotección…): si la raíz existe, la palabra se da por buena.
+    if(hasKnownPrefix(lower,spell))continue;
     const suggestions=cleanSuggestions(word,spell.suggest(word,8));
-    const safe=safeSuggestion(word,suggestions);
+    // Sin ninguna sugerencia, lo más probable es un tecnicismo que el diccionario no
+    // conoce, no una falta: no se marca (9/12).
+    if(!suggestions.length)continue;
+    let safe=safeSuggestion(word,suggestions);
+    // Una palabra con formato dentro solo se corrige sola si no cambia de longitud.
+    if(safe&&token.segments&&safe.length!==word.length)safe=null;
     issues.push({...token,kind:'word',suggestions,safe:!!safe,replacement:safe||null});
   }
   // Palabras repetidas seguidas: «de de», «la la». Solo si están en el mismo texto y
@@ -208,6 +253,16 @@ export function applyCorrections(source,corrections=[]){
   let text=String(source ?? ''),applied=0,skipped=0;
   const list=[...corrections].filter(c=>Number.isInteger(c.start)&&Number.isInteger(c.end)&&c.start>=0&&c.end>=c.start).sort((a,b)=>b.start-a.start||b.end-a.end);
   for(const c of list){
+    if(Array.isArray(c.segments)&&c.segments.length>1){
+      // Palabra repartida entre etiquetas de formato: solo se corrige si la palabra nueva
+      // tiene las mismas letras (tildes, ñ), letra a letra, para no mover el formato.
+      const segs=c.segments,joined=segs.map(g=>text.slice(g.start,g.end)).join(''),rep=String(c.replacement??'');
+      if(joined!==c.word||rep.length!==joined.length){skipped++;continue;}
+      let k=rep.length;
+      for(let n=segs.length-1;n>=0;n--){const g=segs[n],len=g.end-g.start;k-=len;text=text.slice(0,g.start)+rep.slice(k,k+len)+text.slice(g.end);}
+      applied++;
+      continue;
+    }
     const current=text.slice(c.start,c.end);
     const ok=c.kind==='duplicate'?(/^\s+/u.test(current)&&current.trim()===c.word):current===c.word;
     if(!ok){skipped++;continue;}

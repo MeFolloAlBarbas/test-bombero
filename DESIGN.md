@@ -83,6 +83,14 @@ Como mucho hay un botón principal por pantalla.
 - **Avisos**: tinte ámbar, borde completo suave e icono de campana SVG.
 - **Laboratorio**: selector de apartados igual que el de secciones (pestaña activa con barra oblicua). Las tarjetas de Fallos son `--surf` con radio 18 px y sombra `--sh2`.
 - **Monkey**: la misma voz. Título y cabeceras en `--bc` mayúsculas, botones de icono de 44 px sobre `--surf`, botones principales en `--nvac` y estado vacío en tarjeta.
+- **Días anteriores** (`#historial`): titular con barra oblicua y media de netas por día. Los días se agrupan por semanas, con el total de cada semana. Cada día es una casilla con el día, sus netas y 12 puntos, uno por hora (verde acierto, rojo fallo, gris en blanco, apagado sin responder). Debajo va la leyenda.
+- **Un día** (`#dia-AAAA-MM-DD`): flechas para pasar al día anterior y al siguiente (también con ← y → del teclado), resumen (netas y fichas de aciertos, fallos y en blanco), tira de 12 puntos, filtro Todas · Fallos · En blanco y las horas como tarjetas con el tema y una ficha de resultado.
+- **Panel**: titular «PANEL» con barra oblicua; cifras en tarjetas; actividad de hoy con iniciales, barra de progreso y ficha de estado; «Herramientas» como lista agrupada en una sola tarjeta, con chevron SVG que gira al abrir.
+- **Cambio de oposición**: dos barras oblicuas de `--nvac` barren la pantalla con el nombre de la oposición nueva. El cambio ocurre debajo, cuando la barra tapa la pantalla. Con `prefers-reduced-motion` el cambio es directo. El menú de oposición se despliega con `menuIn`.
+- **Ventanas emergentes** (`.vbox`): superficie `--surf` con borde, radio 20 px, sombra profunda y entrada `menuIn`.
+- **Monkey · barra**: marca a la izquierda y un solo botón «Herramientas» (icono de cuadrícula, chevron y punto de estado de la sincronización). Despliega un menú: Buscar, Revisar ortografía, Repartir la carga (la imagen del anillo, a propósito), Reglas mnemotécnicas y, tras un separador, Sincronización y copias y Configuración. Cada opción lleva icono en una casilla, nombre y una línea de ayuda. El menú se abre con escala y desvanecimiento desde la esquina y sus opciones aparecen escalonadas. Se cierra al tocar fuera o con Esc, y se recorre con ↑ y ↓.
+- **Monkey · ortografía**: en el estudio, una ficha ámbar con el icono y el número de posibles faltas. En el editor, un botón con icono y `Ctrl+7` visible en ordenador. El panel de sugerencias va en `--surf`.
+- **Tarjetas de Monkey** (marcos `iframe`): `color-scheme: normal` siempre. Si heredaran el modo oscuro, el navegador les pondría un fondo blanco opaco y las tarjetas de texto claro no se leerían (incidencia del 9/12).
 - **Ranking**: tu fila con tinte `--nvacb` y borde completo de `--nvac` al 45 %. El líder solo lleva la medalla de oro. Los favoritos llevan el nombre en `--nvac`. `--cut` se usa solo en el corte.
 
 ## Detalles del navegador (también son diseño)
@@ -99,11 +107,11 @@ Como mucho hay un botón principal por pantalla.
 
 ## Pendiente
 
-- Iconos de Monkey que aún son caracteres (⌕, +, ⋯): cambiarlos por SVG del mismo juego.
-- Resumen semanal del lunes y Panel: heredan la paleta y los botones; falta revisarlos con datos reales.
+- Ninguno de diseño conocido. Revisar en un móvil real el menú de Monkey, la transición de oposición y los días anteriores.
 
 ## Registro de cambios
 
+- **9/12/2026 · v3.2**: menú «Herramientas» en Monkey (sustituye la fila de iconos); iconos SVG en Monkey (lupa, ortografía, más, +); el anillo original se conserva en «Repartir la carga»; ficha y botones de ortografía; campos del editor visibles en claro; días anteriores por semanas; vista de un día con navegación y filtros; Panel rediseñado; transición al cambiar de oposición; ventanas emergentes elevadas; arreglo del fondo blanco de las tarjetas en oscuro.
 - **9/12/2026 · v3.1**: fuera el rótulo «Pregunta de las 9:00 · solo se puede responder hoy · fecha» en las preguntas del día; selector de Laboratorio, tarjetas de Fallos y Monkey con la voz de v3.
 - **9/12/2026 · v3**: mundo «papel técnico»: neutros teñidos de verde azulado (`--bg`, `--surf`, `--card`, `--line`, `--ink`, `--mut`), Barlow para leer, gesto de la barra oblicua, opciones con casilla de letra, explicación en tarjetas teñidas con iconos SVG (fuera la barra lateral), sombras suaves (fuera las sombras duras), tarjeta de Entrar elevada, chevron y campana en SVG, detalles del navegador con la paleta, tintes oscuros menos saturados y entrada escalonada de la explicación.
 - **9/12/2026 · v2**: botones en cuatro niveles; rótulos en Barlow Condensed; fuera la barra de progreso vacía de las preguntas del día; zonas táctiles de 44 px; rojo del corte con contraste suficiente.
