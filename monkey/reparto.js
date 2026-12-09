@@ -7,7 +7,7 @@
 // acertarla o fallarla (qué intervalo le da y a qué estado pasa), y con eso propaga el número ESPERADO de repasos día a día
 // (aciertos y fallos con su probabilidad), repartiéndolos en la ventana de equilibrado del propio Monkey. Es rápido
 // (no simula tarjeta a tarjeta) y da el mismo resultado para los mismos datos.
-import {answerCard,classifyCard,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,instantForDayStart,balanceWindow,DEFAULT_CONFIG,DAY_MS} from './core.js?v=1796836619';
+import {answerCard,classifyCard,casiMadura,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,instantForDayStart,balanceWindow,DEFAULT_CONFIG,DAY_MS} from './core.js?v=1796840111';
 
 const ALL_DAYS={0:1,1:1,2:1,3:1,4:1,5:1,6:1};
 const stateKey=c=>c.phase==='new'?'new':`${c.phase}|${c.phase==='review'?'':(c.stepIndex??0)}|${Math.round(Number(c.nominalInterval)||0)}`;
@@ -131,3 +131,37 @@ export function mixByDeck(list){const groups=new Map();for(const c of list){cons
   if(groups.size<2)return list.slice();const g=[...groups.values()].map(q=>({q,n:q.length,i:0})),out=[];
   while(out.length<list.length){let best=null;for(const x of g){if(x.i>=x.n)continue;const r=(x.i+.5)/x.n;if(!best||r<best.r)best={x,r};}out.push(best.x.q[best.x.i++]);}
   return out;}
+
+/**
+ * Previsión de carga (9/12): cuántas tarjetas tocarán cada día de los próximos «days», contando también los repasos que
+ * irán generando las de hoy y las nuevas que entren (lo que la previsión anterior no contaba). Usa el mismo modelo que
+ * «Repartir la carga»: el algoritmo real, tus fallos reales y la ventana de equilibrado. Devuelve valores ESPERADOS.
+ * @param {(day:string)=>number|null} o.nuevasDia  cuántas nuevas entran ese día (null = todas las que queden)
+ * @returns {{day,factor,nuevas,rojas,verdes,total}[]}
+ */
+export function previsionCarga({cards,today,days=16,config={},fail={},nuevasDia=()=>null}){
+  const cfg={...DEFAULT_CONFIG,...config,week:{...DEFAULT_CONFIG.week,...(config.week||{})}};
+  const today0=dayNumber(today),H=days+1,F=[...Array(H)].map((_,d)=>effectiveFactor(keyFromDayNumber(today0+d),cfg.week));
+  const max=cfg.scheduler==='fsrs'?Math.max(2,Number(cfg.fsrsMaxInterval)||365):Math.max(2,Number(cfg.maxInterval)||16);
+  const pf={new:fail.new??.3,learning:fail.learning??.1,review:fail.review??.06},model=makeModel(cfg,pf),tz=cfg.timezone;
+  const reps=new Map();const grupo=k=>{if(k==='new')return 'nuevas';const [ph,,iv]=k.split('|');if(ph==='review')return 'verdes';if(ph==='learning'&&casiMadura({phase:'learning',nominalInterval:Number(iv)},max))return 'verdes';return 'rojas';};
+  const landing=(from,gap)=>{const out=new Map();let total=0;const w=balanceWindow(gap);
+    for(let g=Math.max(1,gap-w);g<=Math.min(max,gap+w);g++){const d=from+g;if(d>=H){total+=1;continue;}
+      if(F[d]>0){out.set(d,(out.get(d)||0)+F[d]);total+=F[d];continue;}
+      let x=d-1;while(x>from&&F[x]<=0)x--;if(x>from){out.set(x,(out.get(x)||0)+1);total+=1;}else total+=1;}
+    return total>0?[...out].map(([d,v])=>[d,v/total]):[];};
+  const mass=[],add=(d,k,v)=>{(mass[d]||(mass[d]=new Map())).set(k,((mass[d].get(k))||0)+v);};
+  const live=cards.filter(c=>classifyCard(c,today));let quedan=live.filter(c=>c.phase==='new').length;
+  for(const c of live){if(c.phase==='new')continue;
+    const due=c.dueKind==='short'?(c.dueAt?localDayKey(c.dueAt,tz):today):c.dueDay;if(!due)continue;let d=dayNumber(due)-today0;if(d>=H)continue;d=Math.max(0,d);
+    // Un día de descanso no se estudia: lo que cae ahí se adelanta al día de estudio anterior (o al siguiente si es hoy).
+    while(d>0&&F[d]<=0)d--;if(F[d]<=0){while(d<H&&F[d]<=0)d++;if(d>=H)continue;}
+    const gap=c.lastAnsweredAt?Math.max(1,dayNumber(due)-dayNumber(localDayKey(c.lastAnsweredAt,tz))):1;add(d,model.remember(c,gap),1);}
+  const out=[];
+  for(let d=0;d<days;d++){const day=keyFromDayNumber(today0+d),row={day,factor:F[d],nuevas:0,rojas:0,verdes:0,total:0};
+    if(F[d]>0&&quedan>0){const q=nuevasDia(day);const n=Math.min(quedan,q==null?quedan:Math.max(0,q));if(n>0){add(d,'new',n);quedan-=n;}}
+    const m=mass[d];if(m){for(const [k,v] of m){if(v<1e-6)continue;row[grupo(k)]+=v;
+      for(const [p,gap,next] of model.transitions(k))for(const [dd,w] of landing(d,gap))add(dd,next,v*p*w);}mass[d]=null;}
+    row.total=row.nuevas+row.rojas+row.verdes;out.push(row);}
+  return out;
+}

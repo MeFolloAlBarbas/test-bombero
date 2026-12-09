@@ -72,3 +72,12 @@ test('reparto: las atrasadas de varios mazos se reparten en proporción cada dí
   for(const [d,v] of Object.entries(byDay)){const tot=v.infra+v.acs;if(tot<8)continue;const share=v.acs/tot;assert.ok(share>0.15&&share<0.35,`${d}: ${JSON.stringify(v)}`);}
   const mix=mixByDeck([{deckId:'a',id:1},{deckId:'a',id:2},{deckId:'a',id:3},{deckId:'b',id:4}]);assert.deepEqual(mix.map(x=>x.id),[1,2,4,3]);
 });
+
+test('previsión (9/12): cuenta los repasos que generan las nuevas, no solo lo ya programado', async ()=>{
+  const {previsionCarga}=await import('../monkey/reparto.js');
+  const cards=Array.from({length:50},(_,i)=>({id:'n'+i,deckId:'d',phase:'new'}));
+  const p=previsionCarga({cards,today:'2027-01-04',days:16,config:{},nuevasDia:()=>10});
+  assert.equal(p.length,16);assert.ok(Math.abs(p[0].nuevas-10)<1e-9);
+  const despues=p.slice(5).reduce((a,d)=>a+d.rojas+d.verdes,0);assert.ok(despues>20,'las nuevas de los primeros días vuelven como repasos');
+  assert.ok(p.reduce((a,d)=>a+d.nuevas,0)<=50+1e-9,'nunca más nuevas de las que hay');
+});

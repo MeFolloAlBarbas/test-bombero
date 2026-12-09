@@ -38,3 +38,13 @@ test('v2: los botones muestran lo mismo que se aplica al responder',()=>{
   const card={phase:'learning',stepIndex:6,lastAnsweredAt:T-12*D};
   const p=previewAnswers(card,{},T);for(const x of p)assert.equal(x.intervalMs,answerCard(card,x.grade,T).intervalMs);
 });
+
+test('verde desde el 70 % del plazo máximo (9/12)', async ()=>{
+  const {classifyCard,setTopeVerde}=await import('../monkey/core.js');
+  setTopeVerde(16);
+  assert.equal(classifyCard({phase:'learning',nominalInterval:11}),'learning','11 días de 16 aún es roja');
+  assert.equal(classifyCard({phase:'learning',nominalInterval:12}),'review','12 días de 16 (más del 70 %) ya es verde');
+  assert.equal(classifyCard({phase:'relearning',nominalInterval:14}),'learning','reaprendiendo sigue roja');
+  setTopeVerde(30);assert.equal(classifyCard({phase:'learning',nominalInterval:12}),'learning','con tope 30, hace falta más de 21');
+  setTopeVerde(16);
+});

@@ -91,7 +91,8 @@ Como mucho hay un botón principal por pantalla.
 - **Monkey · barra**: marca a la izquierda y un solo botón «Herramientas» (icono de cuadrícula, chevron y punto de estado de la sincronización). Despliega un menú: Buscar, Revisar ortografía, Repartir la carga (la imagen del anillo, a propósito), Reglas mnemotécnicas y, tras un separador, Sincronización y copias y Configuración. Cada opción lleva icono en una casilla, nombre y una línea de ayuda. El menú se abre con escala y desvanecimiento desde la esquina y sus opciones aparecen escalonadas. Se cierra al tocar fuera o con Esc, y se recorre con ↑ y ↓.
 - **Monkey · ortografía**: en el estudio, una ficha ámbar con el icono y el número de posibles faltas. En el editor, un botón con icono y `Ctrl+7` visible en ordenador. El panel de sugerencias va en `--surf`.
 - **Tarjetas de Monkey** (marcos `iframe`): `color-scheme: normal` siempre. Si heredaran el modo oscuro, el navegador les pondría un fondo blanco opaco y las tarjetas de texto claro no se leerían (incidencia del 9/12).
-- **Monkey · crear y editar tarjetas**: se escribe directamente sobre la tarjeta, que se ve igual que al estudiarla (mismo marco, mismos estilos). Arriba, el selector de tipo (9 tipos de nota) y el mazo; debajo, fichas con las tarjetas que genera la nota (Hueco 1, Grupo 2, Pregunta 3…) y el interruptor Anverso · Reverso. Los campos vacíos muestran su ayuda en `--mut`; los huecos llevan su número volado. Tras guardar, el creador sigue abierto con el mismo tipo y mazo.
+- **Monkey · crear y editar tarjetas**: se escribe directamente sobre la tarjeta, que se ve igual que al estudiarla (mismo marco, mismos estilos); no hay vista previa aparte. Arriba, una frase: «En [mazo ▾] de tipo [tipo ▾]», con los dos controles a 40 px de alto y el mismo estilo; el tipo despliega un panel con los 9 tipos bajo la frase. Debajo, Pregunta · Respuesta a la izquierda y las fichas de las tarjetas que genera la nota a la derecha. Las herramientas del tipo (ocultar, [...] y [...]+) van pegadas bajo la tarjeta, tras una línea discontinua. Pie: etiquetas como campo discreto con #, y a la derecha ortografía (icono), Cancelar y Guardar. Los campos vacíos muestran su ayuda en `--mut`; los huecos llevan su número volado. Tras guardar, el creador sigue abierto con el mismo tipo y mazo.
+  - Pregunta anidada: texto libre. [...] oculta en la misma tarjeta; [...]+ en otra. Al estudiar, lo anterior se ve resuelto (subrayado verde) y lo siguiente como [...] apagado.
   - Oclusión de imagen: zonas dibujadas sobre la imagen en seis colores de grupo (`.io-g0`…`.io-g5`); la imagen nunca baja de 320 px de ancho (o del 80 % de la pantalla en móvil).
   - Respuesta tecleada: el reverso compara letra a letra, en verde lo acertado y en rojo lo que sobra o falta. La tolerancia (mayúsculas, tildes, signos) se elige en Ajustes.
 - **Territorio (CPEIS Toledo)**: el mapa es el protagonista (superficie `--surf`, radio 14 px) y a su lado va un panel de 340 px; en móvil, la pregunta va encima del mapa. Pestañas Practicar · Explorar · Esquemas, con la misma píldora que el resto.
@@ -106,6 +107,9 @@ Como mucho hay un botón principal por pantalla.
   - Esquemas: secciones plegables con chevron.
   - Botones de valoración Otra vez · Difícil · Bien con la tecla encima. Si la respuesta de mapa o de test es errónea, solo vale «Otra vez».
   - En Explorar, una línea en `--mut` dice si el progreso se sincroniza con la cuenta o se queda en este dispositivo.
+  - Cola de fallos: «Otra vez» no hace esperar; lo fallado se acumula al final y sale de peor a mejor con el rótulo «Cola de fallos» en `--cut`. Un botón «Cola de fallos · N» junto a los filtros permite ir a ella antes. Al acabar las nuevas: «10 nuevas más» / «20 más».
+- **Monkey · añadir al reparto**: aviso en la biblioteca («N tarjetas nuevas fuera de tu reparto» + botón). La ventana ofrece tres opciones en tarjetas seleccionables (Mismo final · Sin subir tu día más cargado · Elegir días) y un gráfico apilado: gris, lo que ya tenías; violeta, lo que se añade.
+- **Monkey · previsión**: 16 columnas apiladas con los colores de los contadores (azul nuevas, rojo rojas, verde verdes), cifra encima y día debajo; los descansos, rayados. Las cifras de Estadísticas van en fichas.
 - **Ranking**: tu fila con tinte `--nvacb` y borde completo de `--nvac` al 45 %. El líder solo lleva la medalla de oro. Los favoritos llevan el nombre en `--nvac`. `--cut` se usa solo en el corte.
 
 ## Detalles del navegador (también son diseño)
@@ -126,6 +130,7 @@ Como mucho hay un botón principal por pantalla.
 
 ## Registro de cambios
 
+- **9/12/2026 · v3.5**: creador rediseñado (frase mazo/tipo, sin vista previa, pie con etiquetas discretas); pregunta anidada con [...] y [...]+; añadir mazos al reparto; previsión apilada; fichas de Estadísticas; cola de fallos en Territorio.
 - **9/12/2026 · v3.4**: creador de tarjetas de Monkey sobre la propia tarjeta y 9 tipos de nota; tarjetas más fluidas (imágenes como Blob); Toledo sincroniza Monkey y Territorio en su propio espacio de la cuenta.
 - **9/12/2026 · v3.3**: Territorio de CPEIS Toledo (mapa interactivo, prácticas con el motor de Monkey y vista Esquemas). Los colores y bloques se describen en Componentes.
 

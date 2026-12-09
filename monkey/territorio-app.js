@@ -2,7 +2,7 @@
 // Los datos salen del temario de Toledo y viajan cifrados igual que el temario
 // (temario/toledo/territorio.json.enc): se descifran en el navegador con la clave del temario.
 // Las tarjetas se programan con answerCard() de Monkey (mismos botones e intervalos).
-import {answerCard,localDayKey,DEFAULT_CONFIG} from './core.js?v=1796836619';
+import {answerCard,localDayKey,DEFAULT_CONFIG} from './core.js?v=1796840111';
 
 export const PAQUETE_URL='temario/toledo/territorio.json.enc';
 const CLAVE_LS='temarioClave'; // la misma que usa temario.html
@@ -268,31 +268,51 @@ export function rangoComarcas(s){
   const vistas=Object.entries(s.cartas).filter(([k])=>k.startsWith('com-loc:')).sort((a,b)=>(a[1].firstAnsweredAt||0)-(b[1].firstAnsweredAt||0)).map(([k])=>k.slice(8));
   return new Map(vistas.map((c,i)=>[c,i]));
 }
-export function siguiente(tarjetas,s,{ahora=Date.now(),nivel=0,comarca=null,limite=NUEVAS_POR_DIA,excluir=null}={}){
+// (9/12) Tres cambios pedidos por el usuario:
+// - «Otra vez» no hace esperar 15 minutos: lo fallado va a una COLA al final (después de los repasos y las nuevas), y se
+//   sacan de una en una empezando por las que peor te sabes (más fallos hoy, luego más fallos en total).
+// - Las tarjetas hermanas (la misma comarca, río… preguntada de otra forma: «señala Torrijos» y «¿qué comarca es esta?»)
+//   no salen seguidas: una nueva espera a otro día si su hermana ya salió hoy, y un repaso no sigue a su hermana.
+// - Al acabar las nuevas del día se puede seguir con más (s.nuevas.extra).
+export const entidad=id=>String(id).split(':')[1]||String(id);
+export function enCola(c,ahora=Date.now()){return !!c&&c.dueKind==='short'&&(c.phase==='learning'||c.phase==='relearning')&&(Number(c.dueAt)||0)-(Number(c.lastAnsweredAt)||0)<=3600e3&&localDayKey(c.dueAt)<=localDayKey(ahora);}
+export function colaFallos(tarjetas,s,ahora=Date.now()){
+  const hoy=localDayKey(ahora),fallosHoy=new Map();for(const e of s.log||[])if(e.nota==='again'&&localDayKey(e.t)===hoy)fallosHoy.set(e.id,(fallosHoy.get(e.id)||0)+1);
+  return tarjetas.filter(t=>enCola(s.cartas[t.id],ahora)).sort((a,b)=>(fallosHoy.get(b.id)||0)-(fallosHoy.get(a.id)||0)||(s.cartas[b.id].totalAgain||0)-(s.cartas[a.id].totalAgain||0)||(s.cartas[a.id].lastAnsweredAt||0)-(s.cartas[b.id].lastAnsweredAt||0));
+}
+export function siguiente(tarjetas,s,{ahora=Date.now(),nivel=0,comarca=null,limite=NUEVAS_POR_DIA,excluir=null,soloCola=false}={}){
   const filtro=t=>(!nivel||t.nivel===nivel)&&(!comarca||t.comarcas.includes(comarca))&&t.id!==excluir;
-  let venc=null;
+  const ultima=excluir?entidad(excluir):null,hoy=localDayKey(ahora);
+  const cola=()=>{const q=colaFallos(tarjetas.filter(filtro),s,ahora);if(!q.length)return null;return q.find(t=>entidad(t.id)!==ultima)||q[0];};
+  if(soloCola){const t=cola();return t?{tarjeta:t,tipo:'cola'}:{tarjeta:null,tipo:'fin'};}
+  let venc=null,vencH=null;
   for(const t of tarjetas){
-    const c=s.cartas[t.id];if(!c||!filtro(t)||c.dueAt>ahora)continue;
+    const c=s.cartas[t.id];if(!c||!filtro(t)||c.dueAt>ahora||enCola(c,ahora))continue;
+    if(ultima&&entidad(t.id)===ultima){if(!vencH||c.dueAt<s.cartas[vencH.id].dueAt)vencH=t;continue;}
     if(!venc||c.dueAt<s.cartas[venc.id].dueAt)venc=t;
   }
-  if(venc)return {tarjeta:venc,tipo:'repaso'};
-  const hoy=localDayKey(ahora),usadas=s.nuevas?.dia===hoy?s.nuevas.n:0;
-  if(usadas>=limite)return {tarjeta:null,tipo:'limite'};
-  const rc=rangoComarcas(s),clave=t=>[t.nivel,t.comarcas.length?Math.min(...t.comarcas.map(c=>rc.has(c)?rc.get(c):50)):60,(i=>i<0?99:i)(ORDEN_TIPO.indexOf(t.id.split(':')[0]))];
-  let nueva=null,kn=null;
-  for(const t of tarjetas){
-    if(s.cartas[t.id]||!filtro(t))continue;
-    if(!nivel&&!disponible(t,s))continue;
-    const k=clave(t);
-    if(!nueva||k[0]<kn[0]||(k[0]===kn[0]&&(k[1]<kn[1]||(k[1]===kn[1]&&k[2]<kn[2])))){nueva=t;kn=k}
+  if(venc||vencH)return {tarjeta:venc||vencH,tipo:'repaso'};
+  const usadas=s.nuevas?.dia===hoy?s.nuevas.n:0,extra=s.nuevas?.dia===hoy?(Number(s.nuevas.extra)||0):0;
+  if(usadas<limite+extra){
+    const vistasHoy=new Set();for(const e of s.log||[])if(localDayKey(e.t)===hoy)vistasHoy.add(entidad(e.id));
+    const rc=rangoComarcas(s),clave=t=>[t.nivel,t.comarcas.length?Math.min(...t.comarcas.map(c=>rc.has(c)?rc.get(c):50)):60,(i=>i<0?99:i)(ORDEN_TIPO.indexOf(t.id.split(':')[0]))];
+    const mejor=(lista)=>{let nueva=null,kn=null;for(const t of lista){const k=clave(t);if(!nueva||k[0]<kn[0]||(k[0]===kn[0]&&(k[1]<kn[1]||(k[1]===kn[1]&&k[2]<kn[2])))){nueva=t;kn=k}}return nueva;};
+    const libres=tarjetas.filter(t=>!s.cartas[t.id]&&filtro(t)&&(nivel||disponible(t,s)));
+    const nueva=mejor(libres.filter(t=>!vistasHoy.has(entidad(t.id))))||null;
+    if(nueva)return {tarjeta:nueva,tipo:'nueva'};
+    const t=cola();if(t)return {tarjeta:t,tipo:'cola'};
+    const hermana=mejor(libres);if(hermana)return {tarjeta:hermana,tipo:'nueva'};
+    return {tarjeta:null,tipo:'fin'};
   }
-  return nueva?{tarjeta:nueva,tipo:'nueva'}:{tarjeta:null,tipo:'fin'};
+  const t=cola();if(t)return {tarjeta:t,tipo:'cola'};
+  return {tarjeta:null,tipo:'limite'};
 }
+export function masNuevas(s,n,ahora=Date.now()){const hoy=localDayKey(ahora),x=s.nuevas?.dia===hoy?s.nuevas:{dia:hoy,n:0};return {...s,nuevas:{...x,extra:(Number(x.extra)||0)+n}};}
 export function responder(s,idTarjeta,nota,ahora=Date.now(),config={}){
   const previa=s.cartas[idTarjeta]||{id:idTarjeta,phase:'new'};
   const {card}=answerCard(previa,nota,ahora,{...config,timezone:DEFAULT_CONFIG.timezone});
   const hoy=localDayKey(ahora);
-  const nuevas=previa.phase==='new'?{dia:hoy,n:(s.nuevas?.dia===hoy?s.nuevas.n:0)+1}:s.nuevas;
+  const nuevas=previa.phase==='new'?{...(s.nuevas?.dia===hoy?s.nuevas:{}),dia:hoy,n:(s.nuevas?.dia===hoy?s.nuevas.n:0)+1}:s.nuevas;
   return {...s,cartas:{...s.cartas,[idTarjeta]:card},nuevas,log:[...s.log,{id:idTarjeta,nota,t:ahora}].slice(-3000)};
 }
 // ---------- Sincronización entre dispositivos (9/12) ----------
@@ -309,7 +329,7 @@ export function fusionarEstados(a,b){
   if(!b)return a;if(!a)return b;
   const cartas={...a.cartas};for(const [id,x] of Object.entries(b.cartas||{}))if(!cartas[id]||momento(x)>momento(cartas[id]))cartas[id]=x;
   const vistos=new Set(),log=[];for(const e of [...(a.log||[]),...(b.log||[])].sort((p,q)=>p.t-q.t)){const k=e.id+'|'+e.t;if(vistos.has(k))continue;vistos.add(k);log.push(e);}
-  const na=a.nuevas||{dia:'',n:0},nb=b.nuevas||{dia:'',n:0},nuevas=na.dia===nb.dia?{dia:na.dia,n:Math.max(na.n,nb.n)}:(na.dia>nb.dia?na:nb);
+  const na=a.nuevas||{dia:'',n:0},nb=b.nuevas||{dia:'',n:0},nuevas=na.dia===nb.dia?{dia:na.dia,n:Math.max(na.n,nb.n),...((na.extra||nb.extra)?{extra:Math.max(Number(na.extra)||0,Number(nb.extra)||0)}:{})}:(na.dia>nb.dia?na:nb);
   const config=(Number(b.config?.t)||0)>(Number(a.config?.t)||0)?b.config:(a.config||b.config);
   return {v:1,cartas,log:log.slice(-3000),nuevas,...(config?{config}:{})};
 }
@@ -483,17 +503,20 @@ function iniciar(el,pkg,usuario,volver,nube){
   // ---------- modo Practicar ----------
   const limiteNuevas=()=>{const n=Number(S.config?.nuevas);return Number.isFinite(n)&&n>0?n:NUEVAS_POR_DIA};
   function cargar(excluir=null){
-    const r=siguiente(tarjetas,S,{nivel:ui.nivel,comarca:ui.comarca,excluir,limite:limiteNuevas()});
+    let r=siguiente(tarjetas,S,{nivel:ui.nivel,comarca:ui.comarca,excluir,limite:limiteNuevas(),soloCola:ui.soloCola});
+    if(ui.soloCola&&!r.tarjeta){ui.soloCola=false;r=siguiente(tarjetas,S,{nivel:ui.nivel,comarca:ui.comarca,excluir,limite:limiteNuevas()});}
     ui.actual=r.tarjeta;ui.tipo=r.tipo;ui.fase='pregunta';ui.pulsado=null;ui.resultado=null;ui.elegida=null;
     el.dataset.capa=ui.actual?.modo==='mapa'?ui.actual.capa:'';
   }
   function pintarSub(){
     const r=resumen(tarjetas,S),L=nivelActual(tarjetas,S);
-    el.querySelector('#terrSub').textContent=`Nivel ${L.n} · ${L.nombre} · ${r.venc} repaso${r.venc===1?'':'s'} pendiente${r.venc===1?'':'s'} · ${r.aprendidas} de ${r.total} aprendidas`;
+    const nc=colaFallos(tarjetas,S).length;
+    el.querySelector('#terrSub').textContent=`Nivel ${L.n} · ${L.nombre} · ${r.venc} repaso${r.venc===1?'':'s'} pendiente${r.venc===1?'':'s'}${nc?` · ${nc} en la cola de fallos`:''} · ${r.aprendidas} de ${r.total} aprendidas`;
   }
   function filtrosHTML(){
     return `<div class="terr-fil" role="group" aria-label="Qué practicar">
       <select id="terrNivel" aria-label="Nivel"><option value="0">Ruta recomendada</option>${NIVELES.map(L=>`<option value="${L.n}"${ui.nivel===L.n?' selected':''}>${L.n}. ${L.nombre}</option>`).join('')}</select>
+      ${(()=>{const nc=colaFallos(tarjetas,S).length;return ui.soloCola?`<button class="btn sec terr-cola on" id="terrCola" aria-pressed="true">Saliendo de la cola · ${nc}</button>`:nc?`<button class="btn sec terr-cola" id="terrCola" aria-pressed="false" title="Repasa ya lo que has fallado, empezando por lo que peor te sabes">Cola de fallos · ${nc}</button>`:''})()}
       <select id="terrCom" aria-label="Comarca"><option value="">Todas las comarcas</option>${pkg.comarcas.map(c=>`<option value="${c.id}"${ui.comarca===c.id?' selected':''}>${esc(c.nombre)}</option>`).join('')}</select>
     </div>`;
   }
@@ -523,9 +546,11 @@ function iniciar(el,pkg,usuario,volver,nube){
     limpiar();pintarSub();enlazar=false;
     const tj=ui.actual;
     if(!tj){
-      const msg=ui.tipo==='limite'?`Has visto las ${limiteNuevas()} tarjetas nuevas de hoy y no quedan repasos pendientes. Puedes cambiar cuántas nuevas ves al día en Explorar.`:'No queda nada pendiente con este filtro.';
-      side.innerHTML=`${filtrosHTML()}<div class="terr-card fin"><h3>Al día</h3><p>${msg}</p><p class="terr-mut">Mientras tanto puedes repasar los esquemas o explorar el mapa.</p><div class="terr-acc"><button class="btn sec" data-modo-go="esquemas">Ver esquemas</button><button class="btn sec" data-modo-go="explorar">Explorar el mapa</button></div></div>`;
-      enlazarFiltros();side.querySelectorAll('[data-modo-go]').forEach(b=>b.onclick=()=>cambiarModo(b.dataset.modoGo));return}
+      const lim=ui.tipo==='limite',hechas=S.nuevas?.dia===localDayKey(Date.now())?S.nuevas.n:0;
+      const msg=lim?`Has hecho las ${hechas} tarjetas nuevas de hoy y no te quedan repasos ni fallos pendientes.`:'No queda nada pendiente con este filtro.';
+      side.innerHTML=`${filtrosHTML()}<div class="terr-card fin"><h3>Al día</h3><p>${msg}</p>${lim?`<div class="terr-acc"><button class="btn" data-mas="10">10 nuevas más</button><button class="btn sec" data-mas="20">20 más</button></div><p class="terr-mut">El tope diario se cambia en Explorar.</p>`:''}<div class="terr-acc"><button class="btn sec" data-modo-go="esquemas">Ver esquemas</button><button class="btn sec" data-modo-go="explorar">Explorar el mapa</button></div></div>`;
+      enlazarFiltros();side.querySelectorAll('[data-modo-go]').forEach(b=>b.onclick=()=>cambiarModo(b.dataset.modoGo));
+      side.querySelectorAll('[data-mas]').forEach(b=>b.onclick=()=>{S=masNuevas(S,Number(b.dataset.mas));guardarEstado(usuario,S);programarSubida();cargar();pintarTarjeta()});return}
     const L=NIVELES.find(l=>l.n===tj.nivel);
     el.classList.toggle('con-vias',tj.capa==='via'||(tj.resaltar||[]).some(id=>ix.by.get(id)?.cat==='carretera'));
     if(tj.mostrar)marcar(tj.mostrar,'on');
@@ -556,7 +581,7 @@ function iniciar(el,pkg,usuario,volver,nube){
       if(caja&&(caja.w<vb.w*.12||caja.x<vb.x||caja.y<vb.y||caja.x+caja.w>vb.x+vb.w||caja.y+caja.h>vb.y+vb.h))encajar(caja,1.2);
     }
     side.innerHTML=`${filtrosHTML()}<div class="terr-card" data-modo="${tj.modo}">
-      <p class="terr-kick">${ui.tipo==='nueva'?'<span class="terr-new">Nueva</span>':'Repaso'} · ${esc(tj.examen?'Pregunta tipo examen':L.nombre)}</p>
+      <p class="terr-kick">${ui.tipo==='nueva'?'<span class="terr-new">Nueva</span>':ui.tipo==='cola'?'<span class="terr-new terr-fallo">Cola de fallos</span>':'Repaso'} · ${esc(tj.examen?'Pregunta tipo examen':L.nombre)}</p>
       <h3 class="terr-q">${esc(tj.pregunta)}</h3>${tj.contexto?`<p class="terr-ctx">${esc(tj.contexto)}.</p>`:''}${tj.multi&&ui.fase==='pregunta'?`<p class="terr-mut">${tj.multi} elementos.</p>`:''}
       ${cuerpo}</div>`;
     enlazarFiltros();
@@ -574,6 +599,7 @@ function iniciar(el,pkg,usuario,volver,nube){
   }
   function enlazarFiltros(){
     side.querySelector('#terrNivel').onchange=e=>{ui.nivel=Number(e.target.value);cargar();pintarTarjeta()};
+    const bc=side.querySelector('#terrCola');if(bc)bc.onclick=()=>{ui.soloCola=!ui.soloCola;cargar(ui.actual?.id||null);pintarTarjeta()};
     side.querySelector('#terrCom').onchange=e=>{ui.comarca=e.target.value||null;cargar();pintarTarjeta();if(ui.comarca){const c=cajaDe(ix.by.get(ui.comarca).municipios);if(c)encajar(c,.3)}};
   }
 
@@ -624,7 +650,7 @@ function iniciar(el,pkg,usuario,volver,nube){
       const pr=progresoComarcas(pkg,tarjetas,S);
       h=`<div class="terr-card"><h3>Progreso por comarca</h3><ul class="terr-prog">${pr.map(p=>`<li><button class="terr-link plain" data-ir="${p.id}">${sw(p.id)}${esc(p.nombre)}</button><span class="terr-bar"><i style="width:${p.total?Math.round(p.aprendidas/p.total*100):0}%"></i></span><span class="terr-pc">${p.total?Math.round(p.aprendidas/p.total*100):0}%</span></li>`).join('')}</ul>
       <p class="terr-mut">Toca cualquier municipio, río, embalse, sierra o carretera para ver todo lo que dice el temario.</p>
-      <p class="terr-mut terr-nube">${api()?'Tu progreso se guarda también en tu cuenta y se sincroniza entre dispositivos.':'Este dispositivo no está vinculado a tu cuenta: el progreso se guarda solo aquí.'}</p>
+      <p class="terr-mut terr-nube">${(()=>{const ns=apis().map(n=>n.nombre).filter(Boolean);return ns.length?`Tu progreso se guarda también en ${ns.join(' y ')}, y se sincroniza entre dispositivos.`:'Tu progreso se guarda solo en este dispositivo. Conecta Google Drive en Monkey (Herramientas › Sincronización y copias) para tenerlo también en tus otros dispositivos.'})()}</p>
       <label class="terr-cfg">Tarjetas nuevas al día <select id="terrNuevas">${[10,20,30,50].map(n=>`<option${n===limiteNuevas()?' selected':''}>${n}</option>`).join('')}</select></label></div>`;
     }else{
       marcar([e.id],'on');if(e.cat==='carretera')el.classList.add('con-vias');
@@ -708,14 +734,18 @@ function iniciar(el,pkg,usuario,volver,nube){
   document.addEventListener('keydown',tecla);
   // ---------- nube ----------
   let subirT=null,subiendo=false,pendiente=false,nubeEstado='';
-  const api=()=>{try{return typeof nube==='function'?nube():nube}catch(e){return null}};
-  async function subir(){const n=api();if(!n||subiendo){pendiente=pendiente||!!n;return}subiendo=true;pendiente=false;
-    try{await n.escribir({e:compactar(S),t:Date.now()});nubeEstado='ok'}catch(e){nubeEstado='error'}finally{subiendo=false;if(pendiente)programarSubida()}}
+  // nube puede ser un destino o varios (9/12: tu Google Drive; nunca nuestra cuota); cada uno se lee y se escribe aparte.
+  const apis=()=>{try{const n=typeof nube==='function'?nube():nube;return (Array.isArray(n)?n:[n]).filter(x=>x&&x.leer&&x.escribir)}catch(e){return []}};
+  const api=()=>apis().length?apis():null;
+  async function subir(){const ns=apis();if(!ns.length||subiendo){pendiente=pendiente||!!ns.length;return}subiendo=true;pendiente=false;
+    try{const data={e:compactar(S),t:Date.now()};const rs=await Promise.allSettled(ns.map(n=>n.escribir(data)));nubeEstado=rs.some(r=>r.status==='fulfilled')?'ok':'error'}catch(e){nubeEstado='error'}finally{subiendo=false;if(pendiente)programarSubida()}}
   function programarSubida(ya=false){clearTimeout(subirT);pendiente=true;subirT=setTimeout(()=>{subir().catch(()=>{})},ya?1500:90_000)}
   const alSalir=()=>{if(pendiente){clearTimeout(subirT);subir().catch(()=>{})}};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')alSalir()});addEventListener('pagehide',alSalir);
   const alCambiar=()=>setTimeout(()=>{if(!el.isConnected){removeEventListener('hashchange',alCambiar);alSalir()}},0);addEventListener('hashchange',alCambiar);
-  (async()=>{const n=api();if(!n)return;try{const d=await n.leer();const remoto=d&&expandir(d.e);if(remoto){const antes=JSON.stringify(S.cartas);S=fusionarEstados(S,remoto);guardarEstado(usuario,S);
+  (async()=>{const ns=apis();if(!ns.length)return;try{const ds=await Promise.allSettled(ns.map(n=>n.leer()));let remoto=null;
+      for(const r of ds){const x=r.status==='fulfilled'&&r.value&&expandir(r.value.e);if(x)remoto=remoto?fusionarEstados(remoto,x):x;}
+      if(remoto){const antes=JSON.stringify(S.cartas);S=fusionarEstados(S,remoto);guardarEstado(usuario,S);
       if(JSON.stringify(S.cartas)!==antes){if(ui.modo==='practicar'&&ui.fase==='pregunta'){cargar();pintarTarjeta()}else pintarSub()}}
     nubeEstado='ok';if(!remoto||Object.keys(S.cartas).length!==Object.keys(remoto.cartas).length)programarSubida(true)}catch(e){nubeEstado='error'}})();
   cargar();cambiarModo('practicar');

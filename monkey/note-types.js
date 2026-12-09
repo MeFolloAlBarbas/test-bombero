@@ -5,10 +5,12 @@
 //   (como «type in the answer» de Anki, con tolerancia configurable); escribir es una respuesta larga que se coteja a
 //   la vista con la solución y cuenta los términos clave incluidos.
 // - «Básico+» añade a la básica una pista plegable y el porqué (sin fuente: decisión del usuario, 9/12).
-// - «Pregunta anidada»: un enunciado común con varias preguntas encadenadas; cada una es una tarjeta con su propio
-//   historial y, al estudiarla, se ven resueltas las anteriores (contexto) y ocultas las siguientes.
+// - «Pregunta anidada» (rehecha el 9/12): se escribe como una básica, todo el texto que quieras, y se anida con dos
+//   botones, como en Anki: [...] oculta en la MISMA tarjeta (puedes ocultar varias cosas separadas) y [...]+ abre una
+//   tarjeta APARTE. Al estudiar la tarjeta N se ven resueltas las anteriores y ocultas las siguientes: es una cadena.
+//   Las notas del formato anterior (enunciado + preguntas 1…8) se pasan solas al nuevo al abrirlas.
 // - «Oclusión de imagen»: zonas rectangulares por grupos; un grupo = una tarjeta; modo «ocultar todas» o «solo una».
-import {replaceFields} from './anki-import.js?v=1796836619';
+import {replaceFields} from './anki-import.js?v=1796840111';
 
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const plain=s=>String(s??'').replace(/<br\s*\/?>/gi,' ').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();
@@ -41,7 +43,10 @@ details.monkey-hint{margin-top:12px;font-size:.9em}details.monkey-hint summary{c
 .mk-nest li.actual{font-weight:600}.mk-nest li.actual .r{font-weight:400}
 .mk-nest .hueco{display:inline-block;min-width:3em;border-bottom:2px solid currentColor;opacity:.6}
 .mk-nest .revela{display:block;margin-top:4px;padding:6px 10px;border-radius:8px;background:rgba(47,138,78,.14)}
-.mk-nest .mas{list-style:none;margin-left:-1.4em;font-size:.85em;opacity:.6}`;
+.mk-nest .mas{list-style:none;margin-left:-1.4em;font-size:.85em;opacity:.6}
+.mk-an .cloze{font-weight:700}
+.mk-an .an-ok{border-bottom:2px solid rgba(47,138,78,.55)}
+.mk-an .an-mas{opacity:.45;font-weight:600;letter-spacing:.04em}`;
 
 // ---------- Definición de los tipos ----------
 const basica=(q,a)=>({q,a});
@@ -61,7 +66,8 @@ export const TIPOS=Object.freeze({
   'mk-cloze':{nombre:'Cloze',resumen:'Ocultas fragmentos de un texto; cada número de hueco es una tarjeta.',campos:['Texto','Extra'],opcionales:['Extra'],cloze:true,
     tarjetas:[{nombre:'Hueco',q:'{{cloze:Texto}}',a:'{{cloze:Texto}}{{#Extra}}<div class="mk-extra">{{Extra}}</div>{{/Extra}}'}]},
   'mk-io':{nombre:'Oclusión de imagen',resumen:'Tapas zonas de una imagen; cada grupo de zonas es una tarjeta.',campos:['Imagen','Zonas','Modo','Encabezado','Extra'],opcionales:['Encabezado','Extra'],ocultos:['Zonas','Modo'],io:true,tarjetas:[]},
-  'mk-nested':{nombre:'Pregunta anidada',resumen:'Un enunciado con preguntas encadenadas, cada una con su tarjeta.',campos:['Enunciado',...Array.from({length:N_ANIDADA},(_,i)=>[`Pregunta ${i+1}`,`Respuesta ${i+1}`]).flat()],anidada:true,tarjetas:[]}
+  'mk-nested':{nombre:'Pregunta anidada',resumen:'Escribes libremente y anidas: [...] en la misma tarjeta, [...]+ en otra.',campos:['Texto','Extra'],opcionales:['Extra'],anidada:true,
+    tarjetas:[{nombre:'Tarjeta',q:'{{cloze:Texto}}',a:'{{cloze:Texto}}{{#Extra}}<div class="mk-extra">{{Extra}}</div>{{/Extra}}'}]}
 });
 export const MAX_ANIDADAS=N_ANIDADA;
 export const ORDEN_TIPOS=['mk-basic','mk-basic-rev','mk-basic-optrev','mk-basic-type','mk-basic-write','mk-basic-plus','mk-cloze','mk-io','mk-nested'];
@@ -73,15 +79,21 @@ export function numerosCloze(texto){const s=new Set();for(const m of String(text
 export function leerZonas(v){try{const z=JSON.parse(String(v||'[]'));return Array.isArray(z)?z.filter(r=>[r.x,r.y,r.w,r.h].every(Number.isFinite)&&r.w>0&&r.h>0).map(r=>({x:r.x,y:r.y,w:r.w,h:r.h,g:Math.max(1,Math.round(Number(r.g)||1))})):[];}catch{return [];}}
 export const gruposZonas=zs=>[...new Set(zs.map(z=>z.g))].sort((a,b)=>a-b);
 /** Ordinales de tarjeta (0, 1, …) que debe tener la nota. Cada ordinal conserva su propio historial. */
+/** Notas anidadas del formato anterior (Enunciado + Pregunta/Respuesta 1…8) → texto con {{cN::…}}. */
+export function normalizar(tipo,campos={}){
+  if(tipo!=='mk-nested'||lleno(campos.Texto))return campos;let hay=false;const lineas=[];
+  for(let i=1;i<=N_ANIDADA;i++){const p=campos[`Pregunta ${i}`];if(!lleno(p))continue;hay=true;lineas.push(`${p} {{c${i}::${campos[`Respuesta ${i}`]||'…'}}}`);}
+  if(!hay)return campos;return {Texto:[...(lleno(campos.Enunciado)?[campos.Enunciado]:[]),...lineas].join('<br>'),Extra:campos.Extra||''};
+}
 export function ordinales(tipo,campos={}){
-  const t=TIPOS[tipo];if(!t)return [];
+  const t=TIPOS[tipo];if(!t)return [];campos=normalizar(tipo,campos);
   if(t.cloze)return numerosCloze(campos.Texto).map(n=>n-1);
   if(t.io)return lleno(campos.Imagen)?gruposZonas(leerZonas(campos.Zonas)).map(g=>g-1):[];
-  if(t.anidada){const out=[];for(let i=1;i<=N_ANIDADA;i++)if(lleno(campos[`Pregunta ${i}`]))out.push(i-1);return out;}
+  if(t.anidada)return numerosCloze(campos.Texto).map(n=>n-1);
   return t.tarjetas.map((c,i)=>(!c.si||lleno(campos[c.si]))?i:-1).filter(i=>i>=0);
 }
 /** Nombre visible de la tarjeta de un ordinal (para la lista y los avisos). */
-export function nombreTarjeta(tipo,ord){const t=TIPOS[tipo];if(!t)return 'Tarjeta';if(t.cloze)return `Hueco ${ord+1}`;if(t.io)return `Grupo ${ord+1}`;if(t.anidada)return `Pregunta ${ord+1}`;return t.tarjetas[ord]?.nombre||'Tarjeta';}
+export function nombreTarjeta(tipo,ord){const t=TIPOS[tipo];if(!t)return 'Tarjeta';if(t.cloze)return `Hueco ${ord+1}`;if(t.io)return `Grupo ${ord+1}`;if(t.anidada)return `Tarjeta ${ord+1}`;return t.tarjetas[ord]?.nombre||'Tarjeta';}
 
 // ---------- Pintado ----------
 function ioHTML(c,ord,respuesta){
@@ -91,22 +103,20 @@ function ioHTML(c,ord,respuesta){
     return cls?`<div class="mk-io-z ${cls}" style="left:${pct(r.x)};top:${pct(r.y)};width:${pct(r.w)};height:${pct(r.h)}"></div>`:'';}).join('');
   return `${lleno(c.Encabezado)?`<div class="mk-io-h">${c.Encabezado}</div>`:''}<div class="mk-io">${c.Imagen||''}${z}</div>${respuesta&&lleno(c.Extra)?`<div class="mk-extra">${c.Extra}</div>`:''}`;
 }
-function anidadaHTML(c,ord,respuesta){
-  const k=ord+1,items=[];let restantes=0;
-  for(let i=1;i<=N_ANIDADA;i++){const p=c[`Pregunta ${i}`],r=c[`Respuesta ${i}`];if(!lleno(p))continue;
-    if(i<k)items.push(`<li class="hecha"><span class="q">${p}</span><span class="r">${r||''}</span></li>`);
-    else if(i===k)items.push(`<li class="actual"><span class="q">${p}</span>${respuesta?`<span class="revela">${r||''}</span>`:'<span class="r"><span class="hueco">&nbsp;</span></span>'}</li>`);
-    else restantes++;}
-  if(restantes)items.push(`<li class="mas">${restantes===1?'Queda 1 pregunta más':`Quedan ${restantes} preguntas más`}</li>`);
-  return `<div class="mk-nest"><div class="mk-nest-ctx">${c.Enunciado||''}</div><ol>${items.join('')}</ol></div>`;
+function anidadaTexto(c,ord,respuesta){
+  const k=ord+1,txt=String(c.Texto||'').replace(/\{\{c(\d+)::(.*?)(?:::(.*?))?\}\}/gs,(m,n,t,h)=>{n=Number(n);
+    if(n<k)return `<span class="an-ok">${t}</span>`;
+    if(n>k)return '<span class="an-mas">[...]</span>';
+    return respuesta?`<span class="cloze">${t}</span>`:`<span class="cloze">[${h?esc(h):'...'}]</span>`;});
+  return `<div class="mk-an">${txt}${respuesta&&lleno(c.Extra)?`<div class="mk-extra">${c.Extra}</div>`:''}</div>`;
 }
 /** Anverso, reverso y CSS de la tarjeta `ord` de una nota de tipo `tipo`. Las marcas especiales
  *  (<mk-cmp>, <mk-write>) se completan al mostrar la respuesta con lo que haya escrito el usuario. */
 export function pintar(tipo,campos={},ord=0){
   const t=TIPOS[tipo];if(!t)throw new Error('Tipo de nota desconocido');
-  const c={...camposVacios(tipo),...campos};
+  const c={...camposVacios(tipo),...normalizar(tipo,campos)};
   if(t.io){const q=ioHTML(c,ord,false);return {frontHtml:q,backHtml:ioHTML(c,ord,true),css:CSS_BASE};}
-  if(t.anidada){return {frontHtml:anidadaHTML(c,ord,false),backHtml:anidadaHTML(c,ord,true),css:CSS_BASE};}
+  if(t.anidada){return {frontHtml:anidadaTexto(c,ord,false),backHtml:anidadaTexto(c,ord,true),css:CSS_BASE};}
   const tpl=t.cloze?t.tarjetas[0]:t.tarjetas[ord]||t.tarjetas[0];
   const ci=t.cloze?ord+1:0;
   const q=replaceFields(tpl.q,c,'',ci,false);
@@ -153,12 +163,11 @@ const ALIAS={Front:'Anverso',Back:'Reverso',Anverso:'Anverso',Reverso:'Reverso'}
 /** Pasa los campos de un tipo a otro. Devuelve los campos nuevos y los que tenían contenido y se perderían. */
 export function convertir(desde,hacia,campos={}){
   const dest=camposVacios(hacia),usados=new Set();
-  const src=Object.fromEntries(Object.entries(campos).map(([k,v])=>[ALIAS[k]||k,v]));
+  campos=normalizar(desde,campos);const src=Object.fromEntries(Object.entries(campos).map(([k,v])=>[ALIAS[k]||k,v]));
   for(const k of Object.keys(dest))if(k in src&&k!=='Modo'&&k!=='Zonas'){dest[k]=src[k];usados.add(k);}
-  if(hacia==='mk-cloze'){if(!lleno(dest.Texto)&&lleno(src.Anverso)){dest.Texto=src.Anverso;usados.add('Anverso');}if(!lleno(dest.Extra)&&lleno(src.Reverso)){dest.Extra=src.Reverso;usados.add('Reverso');}}
-  if(desde==='mk-cloze'&&TIPOS[hacia]?.campos.includes('Anverso')){if(lleno(src.Texto)){dest.Anverso=String(src.Texto).replace(/\{\{c\d+::(.*?)(?:::.*?)?\}\}/gs,'$1');usados.add('Texto');}if(lleno(src.Extra)){dest.Reverso=src.Extra;usados.add('Extra');}}
-  if(hacia==='mk-nested'&&!lleno(dest['Pregunta 1'])&&lleno(src.Anverso)){dest['Pregunta 1']=src.Anverso;dest['Respuesta 1']=src.Reverso||'';usados.add('Anverso');usados.add('Reverso');}
-  if(desde==='mk-nested'&&TIPOS[hacia]?.campos.includes('Anverso')&&lleno(src['Pregunta 1'])){dest.Anverso=src['Pregunta 1'];dest.Reverso=src['Respuesta 1']||'';usados.add('Pregunta 1');usados.add('Respuesta 1');}
+  if(desde==='mk-nested')campos=normalizar(desde,campos);
+  if(hacia==='mk-cloze'||hacia==='mk-nested'){if(!lleno(dest.Texto)&&lleno(src.Anverso)){dest.Texto=src.Anverso;usados.add('Anverso');}if(!lleno(dest.Extra)&&lleno(src.Reverso)){dest.Extra=src.Reverso;usados.add('Reverso');}}
+  if((desde==='mk-cloze'||desde==='mk-nested')&&TIPOS[hacia]?.campos.includes('Anverso')){if(lleno(src.Texto)){dest.Anverso=String(src.Texto).replace(/\{\{c\d+::(.*?)(?:::.*?)?\}\}/gs,'$1');usados.add('Texto');}if(lleno(src.Extra)){dest.Reverso=src.Extra;usados.add('Extra');}}
   const perdidos=Object.entries(src).filter(([k,v])=>!usados.has(k)&&lleno(v)&&!['Invertida','Modo','Zonas'].includes(k)).map(([k])=>k);
   if(desde==='mk-io'&&hacia!=='mk-io'&&leerZonas(src.Zonas).length)perdidos.push('Zonas');
   return {campos:dest,perdidos};
@@ -168,25 +177,19 @@ export function camposEditables(tipo){const t=TIPOS[tipo];return t?t.campos.filt
 
 // ---------- Editar sobre la tarjeta ----------
 export const AYUDA_CAMPO={Anverso:'Escribe la pregunta',Reverso:'Escribe la respuesta',Pista:'Pista (opcional)','Explicación':'Por qué (opcional)',
-  Texto:'Escribe el texto y oculta los fragmentos con «Ocultar»',Extra:'Información extra (opcional)',Enunciado:'Enunciado común a todas las preguntas',Encabezado:'Encabezado (opcional)'};
+  Texto:'Escribe el texto y oculta los fragmentos',Extra:'Información extra (opcional)',Enunciado:'Enunciado común a todas las preguntas',Encabezado:'Encabezado (opcional)'};
 export const ayudaCampo=k=>AYUDA_CAMPO[k]||(/^Pregunta \d/.test(k)?k:/^Respuesta \d/.test(k)?k:k);
 const aSpans=v=>String(v??'').replace(/\{\{c(\d+)::(.*?)(?:::(.*?))?\}\}/gis,(m,n,t,h)=>`<span class="cloze" data-cloze="${n}"${h?` data-hint="${esc(h)}"`:''}>${t}</span>`);
 /** Cara `lado` ('q' o 'a') de la tarjeta `ord` con los campos envueltos para escribir sobre ellos.
  *  marcar(nombre, html) devuelve el campo envuelto (en Monkey, <mk-f>). Los campos vacíos se muestran con su ayuda
  *  para que se pueda escribir en ellos aunque la plantilla los oculte cuando no tienen contenido. */
-export function pintarEditable(tipo,campos={},ord=0,lado='q',marcar=(k,v)=>v,{filas=2}={}){
+export function pintarEditable(tipo,campos={},ord=0,lado='q',marcar=(k,v)=>v){
   const t=TIPOS[tipo];if(!t)throw new Error('Tipo de nota desconocido');
-  const c={...camposVacios(tipo),...campos},ed=new Set(camposEditables(tipo));
-  const m=k=>marcar(k,t.cloze&&k==='Texto'?aSpans(c[k]):(c[k]||''));
+  const c={...camposVacios(tipo),...normalizar(tipo,campos)},ed=new Set(camposEditables(tipo)),huecos=t.cloze||t.anidada;
+  const m=k=>marcar(k,huecos&&k==='Texto'?aSpans(c[k]):(c[k]||''));
   if(t.io)return pintar(tipo,c,ord)[lado==='q'?'frontHtml':'backHtml'];
-  if(t.anidada){
-    let ultima=0;for(let i=1;i<=N_ANIDADA;i++)if(lleno(c[`Pregunta ${i}`])||lleno(c[`Respuesta ${i}`]))ultima=i;
-    const n=Math.min(N_ANIDADA,Math.max(ultima+1,filas)),items=[];
-    for(let i=1;i<=n;i++)items.push(`<li${i===ord+1?' class="actual"':''}><span class="q">${m(`Pregunta ${i}`)}</span><span class="revela">${m(`Respuesta ${i}`)}</span></li>`);
-    return `<div class="mk-nest"><div class="mk-nest-ctx">${m('Enunciado')}</div><ol>${items.join('')}</ol></div>`;
-  }
   const marcados=Object.fromEntries(Object.keys(c).map(k=>[k,ed.has(k)?m(k)+'\u200b':c[k]]));
-  const tpl=t.cloze?t.tarjetas[0]:(t.tarjetas[ord]||t.tarjetas[0]);
+  const tpl=huecos?t.tarjetas[0]:(t.tarjetas[ord]||t.tarjetas[0]);
   const fix=s=>s.replace(/\{\{cloze:([^}]+)\}\}/g,'{{$1}}').replace(/<mk-cmp data-f="([^"]+)"><\/mk-cmp>/g,'{{$1}}').replace(/<mk-write data-f="([^"]+)"><\/mk-write>/g,'{{$1}}');
   const q=replaceFields(fix(tpl.q),marcados,'',0,false).replace(/<details class="monkey-hint">/g,'<details class="monkey-hint" open>');
   if(lado==='q')return q;
@@ -197,8 +200,8 @@ export const limpiarCampo=v=>String(v??'').replace(/\u200b/g,'').replace(/(<br\s
 /** Campos imprescindibles que faltan para poder guardar (mensaje para el usuario) o '' si está todo. */
 export function faltaParaGuardar(tipo,campos={}){
   const t=TIPOS[tipo];if(!t)return 'Elige un tipo de tarjeta.';
-  if(t.cloze)return !lleno(campos.Texto)?'Escribe el texto.':!numerosCloze(campos.Texto).length?'Oculta al menos un fragmento con «Ocultar».':'';
+  if(t.cloze)return !lleno(campos.Texto)?'Escribe el texto.':!numerosCloze(campos.Texto).length?'Oculta al menos un fragmento: selecciónalo y pulsa «Ocultar».':'';
   if(t.io)return !lleno(campos.Imagen)?'Elige una imagen.':!leerZonas(campos.Zonas).length?'Dibuja al menos una zona sobre la imagen.':'';
-  if(t.anidada)return !lleno(campos['Pregunta 1'])?'Escribe al menos la primera pregunta.':'';
+  if(t.anidada){campos=normalizar(tipo,campos);return !lleno(campos.Texto)?'Escribe el texto.':!numerosCloze(campos.Texto).length?'Anida al menos un fragmento: selecciónalo y pulsa [...].':'';}
   return !lleno(campos.Anverso)?'Escribe la pregunta.':!lleno(campos.Reverso)?'Escribe la respuesta.':'';
 }

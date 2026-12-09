@@ -232,9 +232,16 @@ export function masteryIndex(card){
   for(let i=0;i<history.length;i++){const weight=(i+1)/10;numerator+=(history[i].score??(history[i].grade==='again'?0:history[i].grade==='hard'?.5:1))*weight;denominator+=weight;}
   const r=denominator?numerator/denominator:h,c=Math.min(1,total/10);const value=Math.round(50+c*(100*(.65*r+.35*h)-50));const vals=history.map(x=>x.score??(x.grade==='again'?0:x.grade==='hard'?.5:1)),mean=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0.5,variance=vals.length?vals.reduce((a,b)=>a+(b-mean)**2,0)/vals.length:0;return {value:clamp(value,0,100),recent:r,historical:h,confidence:c,trend:r-h,regularity:1-Math.min(1,Math.sqrt(variance)*2)};
 }
+// Verde desde el 70 % del plazo máximo (9/12): una tarjeta aún en pasos de aprendizaje cuyo intervalo supera el 70 % del
+// tope (con 16 días, a partir de 12) ya se cuenta y se pinta como repaso (verde). Solo cambia el color y el grupo: el
+// algoritmo sigue igual. Main fija el tope con setTopeVerde al cargar los ajustes.
+let TOPE_VERDE=16;
+export function setTopeVerde(max){const n=Number(max);TOPE_VERDE=Number.isFinite(n)&&n>=2?n:16;}
+export function casiMadura(card,max=TOPE_VERDE){return card?.phase==='learning'&&(Number(card.nominalInterval)||0)>0.7*max;}
 export function classifyCard(card,day=localDayKey()){
   if(!card||card.deletedAt||card.tombstone||card.suspended||card.orphan||card.conflict||(card.buried&&(!card.buriedUntilDay||card.buriedUntilDay>=day)))return null;
   if(card.phase==='new')return 'new';
+  if(casiMadura(card))return 'review';
   if(card.phase==='learning'||card.phase==='relearning')return 'learning';
   if(card.phase==='review')return 'review';
   return null;
