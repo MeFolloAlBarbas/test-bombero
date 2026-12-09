@@ -369,3 +369,14 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-rich{background:var(--surf,#fff);border:1px solid var(--line,#ddd);transition:border-color .15s,box-shadow .15s}
 .monkey-app .mk-rich:focus{border-color:var(--nvac,#2f6f73);box-shadow:0 0 0 3px var(--nvacb,rgba(47,111,115,.12))}
 .monkey-app .mk-mi.mk-ring,.monkey-app .mk-mi.mk-brain{display:flex;justify-content:flex-start;align-items:center}
+/* Zoom dentro de la tarjeta (9/12): control pequeño en la esquina; no amplía la página */
+.monkey-app .mk-card-area{position:relative}
+.mk-zoom{position:absolute;right:10px;bottom:10px;z-index:3;display:inline-flex;align-items:center;border:1px solid var(--line,#ddd);border-radius:999px;background:color-mix(in srgb,var(--surf,#fff) 88%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:var(--sh1,none);opacity:.55;transition:opacity .2s}
+.mk-zoom:hover,.mk-zoom:focus-within,.mk-zoom.on{opacity:1}
+@media(hover:none){.mk-zoom{opacity:.85}}
+.mk-zoom button{min-width:34px;min-height:34px;padding:0 6px;border:0;background:transparent;color:var(--ink,#222);font:inherit;font-size:12.5px;font-weight:600;display:grid;place-items:center;border-radius:999px;cursor:pointer}
+.mk-zoom .mk-zoom-v{min-width:48px;font-variant-numeric:tabular-nums;color:var(--mut,#777)}
+.mk-zoom.on .mk-zoom-v{color:var(--nvac,#2f6f73)}
+.mk-zoom button:hover{background:var(--nvacb,rgba(47,111,115,.1))}
+#monkey-root[data-fs="1"] .mk-zoom{bottom:14px;right:14px}
+@media(prefers-reduced-motion:reduce){.mk-zoom{transition:none}}
