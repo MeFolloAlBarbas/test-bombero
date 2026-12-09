@@ -1,4 +1,4 @@
-"""Pasa a la web un lote con visto bueno del usuario.
+"""Pasa a la web un lote (aprobación automática de la tarea 5; desde el 9/12/2026 sin apartar nada para revisar).
 
 1. Comprueba el lote con scripts/reglas.py (si hay errores, no hace nada).
 2. Mete sus preguntas en preguntas.json y sus términos en glosario.json.
@@ -28,6 +28,8 @@ if '--separar-revisar' in sys.argv:
         lote['preguntas'] = [q for q in lote['preguntas'] if not q.get('revisar')]
         json.dump(lote, open(ruta, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f'Apartadas para revisar con el usuario: {len(aparte)}')
+else:  # desde el 9/12/2026 todo entra: el campo «revisar», si alguna tarea lo pone, no se publica
+    for q in lote['preguntas']: q.pop('revisar', None)
 if subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'reglas.py'), ruta]).returncode:
     sys.exit('Hay errores: corrígelos antes de aprobar.')
 PQ, GL = os.path.join(ROOT, 'preguntas.json'), os.path.join(ROOT, 'glosario.json')
@@ -49,5 +51,11 @@ else:
 EF = os.path.join(ROOT, 'tandas', 'estado.json'); est = json.load(open(EF, encoding='utf-8'))
 est['esperando_visto_bueno'] = None; est['ultimo_aprobado'] = fecha
 open(EF, 'w', encoding='utf-8').write(json.dumps(est, ensure_ascii=False, indent=1) + '\n')
-print(f'Aprobadas {n_nuevas} preguntas y {len(nuevos_t)} términos del glosario.')
+LB = os.path.join(ROOT, 'laboratorio.json'); n_err = 0
+if lote.get('erratas'):  # fichas de erratas del temario para el Laboratorio (sin repetir título)
+    lab = json.load(open(LB, encoding='utf-8')); vistos = {e.get('t', '').lower() for e in lab.get('err', [])}
+    for e in lote['erratas']:
+        if e.get('t') and e['t'].lower() not in vistos: lab.setdefault('err', []).append(e); vistos.add(e['t'].lower()); n_err += 1
+    open(LB, 'w', encoding='utf-8').write(json.dumps(lab, ensure_ascii=False, indent=1))
+print(f'Aprobadas {n_nuevas} preguntas y {len(nuevos_t)} términos del glosario' + (f'; {n_err} fichas de erratas al Laboratorio' if n_err else '') + '.')
 subprocess.run(['sh', os.path.join(ROOT, 'scripts', 'calendario.sh')], check=True)

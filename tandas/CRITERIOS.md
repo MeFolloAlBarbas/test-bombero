@@ -9,17 +9,19 @@ proyecto (`claude/entrenamiento-tests.md`); si hay contradicción, mandan las no
   apartado de repaso de pasadas), pero el calendario no la vuelve a usar. Tampoco se cambia nunca un día de hoy o
   anterior en plan.json. `scripts/sin_repetir.py` lo comprueba al ampliar el calendario.
 
-## Aprobación automática (desde el 27/11/2026, el usuario ya no da visto bueno a cada lote)
-- «Me han gustado las preguntas que has ido haciendo»: las preguntas entran solas en la web cada noche.
-- **Excepción: marca con `"revisar": "<motivo>"` cualquier pregunta rara o distinta en su forma de redacción, toda pregunta de deducir (`ded: 1`)**
-  (formato nuevo, enunciado poco habitual, duda sobre si se entiende, dato discutible o contradictorio) y las de
-  Edificaciones I-III / Técnicas de estabilización donde el manual y la realidad no coinciden, y **SIEMPRE las
-  preguntas basadas en una errata del temario** (y su ficha para laboratorio.json): el usuario quiere verlas antes. Esas NO entran: se
-  apartan en `tandas/revisar/AAAA-MM-DD.json` y se ven con el usuario una a una. Ante la duda, marcarla.
-- La tarea 5, al terminar, ejecuta `python3 scripts/aprobar.py <hoy> --separar-revisar`, luego `scripts/version.sh`,
-  commit y push, y avisa al usuario: cuántas han entrado y cuáles quedan para revisar juntos (con su motivo).
+## Aprobación automática, SIN excepciones (desde el 9/12/2026)
+- Usuario, 9/12/2026: «ya no hace falta que dé el visto bueno a las preguntas generadas». TODAS las preguntas entran solas
+  en la web cada noche: también las de deducir (`ded: 1`), las basadas en una errata del temario, las de Edificaciones I-III /
+  Técnicas de estabilización y las de formato o redacción nueva. **Ya no se marca `revisar` ni se aparta nada en
+  `tandas/revisar/`.** (Del 27/11 al 9/12 esas se apartaban para verlas con él; eso se acabó.)
+- Como ya nadie las mira antes, lo que antes se marcaba se cuida más, no menos: si dudas de un dato, de que se entienda o de
+  que solo haya una respuesta defendible, corrígela o quítala; nunca se sube una pregunta dudosa.
+- Pregunta basada en una errata: además de su bloque «Ojo» (ver «Temas delicados»), añade su ficha al lote en la lista
+  `"erratas"` con el formato de `laboratorio.json` → `err` (`t`, `tema`, `m`, `dice`, `real`…; `dice` en una frase breve, sin
+  copiar párrafos del manual). `aprobar.py` la pasa a laboratorio.json (sin repetir título).
+- La tarea 5, al terminar, ejecuta `python3 scripts/aprobar.py <hoy>`, luego `scripts/version.sh`, commit y push, y avisa
+  al usuario: cuántas han entrado y de qué temas.
 - Si la aprobación falla (reglas.py con errores o sin_repetir.py), no se sube nada a la web: queda pendiente y se avisa.
-- Las revisadas que el usuario acepte: `python3 scripts/aceptar_revisadas.py AAAA-MM-DD --ok id1,id2 [--quitar id3]`.
 - `esperando_visto_bueno` solo queda puesto si la aprobación automática falló; entonces la noche siguiente no genera.
 
 ## Temario oficial
@@ -224,10 +226,9 @@ Resultado de la prueba del 28/11 (seguimos buscando la fórmula):
   (250 ppm de CO: ERA, el ABEK no retiene CO) y **1362** (red mallada: cerrar también el otro lado) — «me gustan bastante
   bastante». **Rechazada 1360** (regleta quemada por borne flojo → rehacer la conexión): «se deduce», la correcta es el
   arreglo obvio que haría cualquiera; la trampa tiene que hacer dudar al que sabe, no solo al que no sabe.
-**De momento TODAS las de deducir se marcan con `"revisar": "deducción"`**: el usuario quiere verlas antes de subirlas
-(al menos las primeras). **Las hace SOLO la tarea 1 (20:37): exactamente 6 en total cada noche**, una por día de calendario
-(lunes a sábado), muy cuidadas y de temas distintos. **Las tareas 2 a 5 NO hacen ninguna pregunta de deducir** (decidido por el
-usuario el 27/11, para revisar 6 cada mañana).
+**Desde el 9/12/2026 las de deducir entran directamente, sin `revisar`** (antes el usuario las veía una a una). **Las hace SOLO
+la tarea 1 (20:37): exactamente 6 en total cada noche**, una por día de calendario (lunes a sábado), muy cuidadas y de temas
+distintos, aplicando lo aprendido de las aceptadas y rechazadas de arriba. **Las tareas 2 a 5 NO hacen ninguna pregunta de deducir.**
 **DESTINO ACTUAL (usuario, 3/12/2026): «de momento no va a haber pregunta extra de las 20, así que vete metiéndolas según
 veas de forma homogénea en los días».** Las `ded` aceptadas entran DENTRO de las 12 del día (de 9:00 a 19:00), como mucho una
 por día y repartidas por igual entre los días futuros: `scripts/deduccion.py` (dentro de calendario.sh) pone cada una en el
@@ -237,14 +238,13 @@ diciembre. Lo de abajo (extra de las 20:00) queda como estaba por si el usuario 
 **Destino (decidido por el usuario el 27/11): una pregunta EXTRA de deducir cada día a las 20:00**, además de la difícil
 (13 preguntas al día). **DESACTIVADA hasta que el usuario lo diga (28/11): `"extra_20h": false` en tandas/estado.json; no cambiarlo sin su orden expresa.** Las `ded` se siguen haciendo y revisando, y esperan en el banco. Cuando se active: `scripts/deduccion.py` (dentro de calendario.sh) pone una `ded: 1` aceptada como 13.º id
 de cada día futuro; la web la enseña como «20:00 · extra» y el aviso push de las 20:00 es uno solo para las dos. Mientras no
-haya `ded` aceptadas, los días se quedan con 12. Las nuevas se apartan en tandas/revisar/ hasta que el usuario las acepte
-(nunca en los 12 huecos normales).
+haya `ded` en el banco, los días se quedan con 12.
 Reglas: enunciado con un caso concreto y verosímil; el dato o principio tiene que estar en el temario (con `src`); los
 distractores son errores de razonamiento típicos, no datos inventados; la explicación dice qué principio se aplica y por
 qué la opción tentadora falla. Pueden ser normales o difíciles (las de las 20:00 de este estilo son ideales).
 **Cantidad: 10-15 por lote**, priorizando hidráulica (cuando haya manual), ventilación, electricidad, instalaciones (ACS,
 agua, gas, saneamiento), CTE DB-SI, edificaciones, APRAT y trabajos verticales. Si una sale rara o con formato nuevo,
-marcarla con `revisar`.
+revísala dos veces o quítala (ya no se aparta para el usuario).
 
 ## Proporción orientativa por lote de 100
 - ~70 normales cortas (mitad cifras, mitad concepto) · **10-15 de aplicación (`apl: 1`)** · ~9 difíciles (las de las 20:00) ·
@@ -267,8 +267,8 @@ marcarla con `revisar`.
 
 ## Temas delicados
 - **Edificaciones I, II, III y Técnicas de estabilización tienen datos mal.** Contrastar cada dato con
-  fuentes fiables; la explicación dice cómo es realmente y cómo lo pone el temario. Van en el lote
-  marcadas y el usuario las revisa una a una (revision.py las pone aparte).
+  fuentes fiables; la explicación dice cómo es realmente y cómo lo pone el temario. Entran como las
+  demás (desde el 9/12 el usuario ya no las revisa una a una): ante la duda sobre el dato real, se quita.
 - **Preguntas sobre una errata** (aprobado por el usuario, 26/11/2026, preguntas 703, 717 y 723): la respuesta correcta
   es el dato real; el valor del manual puede ir como opción incorrecta, y el bloque «Ojo» empieza por «Errata del temario:»,
   dice qué pone el manual, por qué está mal y avisa de que el tribunal podría copiar la frase literal. Si poner el valor del
