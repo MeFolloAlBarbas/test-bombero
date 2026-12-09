@@ -316,7 +316,8 @@ test('la web enlaza Privacidad y se presenta bien al compartir',()=>{
   assert.match(html,/<meta property="og:image" content="[^"]+og-1200x630.png">/);
   assert.match(html,/<meta name="twitter:card" content="summary_large_image">/);
   assert.match(html,/<link rel="preconnect" href="https:\/\/fonts.googleapis.com">/);
-  assert.match(html,/href="privacidad.html"/);
+  // 9/12: el usuario deja un solo enlace a Privacidad, el de «Sincronización y copias» de Monkey.
+  assert.match(read('monkey/main.js'),/href="privacidad.html"/);
   assert.ok(fs.existsSync(path.join(root,'img/og-1200x630.png')));
   const priv=read('privacidad.html');
   assert.match(priv,/prefers-color-scheme:dark/);
