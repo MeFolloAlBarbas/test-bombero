@@ -608,11 +608,6 @@ iframe{color-scheme:normal}
 .monkey-app .mk-drop{border-radius:var(--r);border-color:var(--line)}
 .monkey-app .mk-empty{background:var(--surf);border-color:var(--line);border-radius:18px;box-shadow:var(--sh1)}
 .monkey-app .mk-empty h3{font-family:var(--bc);font-weight:800;font-size:24px;text-transform:uppercase}
-/* Portada sin preguntas pendientes (9/12) */
-.score.prox h2{font-family:var(--bc);font-weight:800;font-size:clamp(24px,7vw,30px);text-transform:uppercase;letter-spacing:.01em;line-height:1.05}
-.stat{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh1);padding:12px 8px 11px}
-.stat b{font-family:var(--bc);font-weight:800;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
-.stat span{display:block;margin-top:5px;font-family:var(--bc);font-weight:700;font-size:12.5px;line-height:1.15;text-transform:uppercase;letter-spacing:.06em}
 /* Cambio de oposición (9/12) */
 .opo-fx{position:fixed;inset:0;z-index:200;pointer-events:none;overflow:hidden}
 .opo-fx-p{position:absolute;top:-10%;bottom:-10%;left:-25%;right:-25%;background:var(--nvac);transform:translateX(-130%) skewX(-14deg)}
@@ -1540,7 +1535,7 @@ function home(){
     ${(()=>{/* Tu nota (28/11): sobre las preguntas que has respondido esta semana; el ranking sigue contando todas */const mx=w&&w.resp;if(!mx)return '<div class="stat"><b>–</b><span>Tu nota</span></div>';const v=Math.round(Math.max(0,w.neta)/mx*1000)/100;return `<div class="stat"><b style="color:${v>=8.51?'var(--okt)':'var(--kot)'}">${v.toFixed(2).replace('.',',')}</b><span>Tu nota</span></div>`})()}
   </div>
   <div id="dsp"></div><div id="nov"></div>
-  <div class="nav" style="justify-content:center;margin:14px 0 0;flex-wrap:wrap">${sun?'':'<button class="btn sec" id="bDay">Revisar las de hoy</button>'}<button class="btn sec" id="bHistH">Días anteriores</button></div>
+  <div class="nav" style="justify-content:center;margin:14px 0 0">${sun?'<button class="btn sec" id="bHistH">Días anteriores</button>':'<button class="btn sec" id="bDay">Revisar las de hoy</button>'}</div>
   ${avisoUnico()}</div>
   <div id="pie" style="margin-top:auto;padding-top:14px;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto">
   <p class="note" style="margin:0 0 6px">Una pregunta cada hora de 9:00 a 20:00, de lunes a sábado.</p><p class="note" style="margin:0 0 6px">Entra desde cualquier móvil u ordenador con tu nombre y tu PIN.${syncNote?' '+syncNote:''}</p>
