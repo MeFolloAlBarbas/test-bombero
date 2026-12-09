@@ -138,7 +138,7 @@ export function crearTarjetas(pkg){
     r:[{k:'cifra',v:String(pkg.comarcas.length)},{k:'tabla',cols:['Comarca','Municipios'],filas:[...pkg.comarcas].sort((a,b)=>b.municipios.length-a.municipios.length).map(c=>[{id:c.id},String(c.municipios.length)])},
        {k:'nota',v:'Talavera y Toledo son comarcas de un solo municipio. La más grande es Torrijos.'}],resaltar:pkg.comarcas.map(c=>c.id)});
   for(const c of pkg.comarcas){
-    t({id:'com-loc:'+c.id,nivel:1,modo:'mapa',capa:'municipio',ent:c.id,comarcas:[c.id],pregunta:`Señala la comarca de ${c.nombre}.`,ok:c.municipios,marca:[c.id],resaltar:[c.id]});
+    t({id:'com-loc:'+c.id,nivel:1,modo:'mapa',capa:'comarca',ent:c.id,comarcas:[c.id],pregunta:`Señala la comarca de ${c.nombre}.`,ok:c.municipios,marca:[c.id],resaltar:[c.id]});
     t({id:'com-nom:'+c.id,nivel:1,modo:'pregunta',ent:c.id,comarcas:[c.id],pregunta:'¿Qué comarca está resaltada?',r:[{k:'txt',v:c.nombre},{k:'nota',v:`${c.municipios.length} municipio${c.municipios.length===1?'':'s'}.`}],mostrar:[c.id],resaltar:[c.id]});
   }
   // Nivel 2 · municipios (y su comarca, en relaciones)
@@ -185,11 +185,11 @@ export function crearTarjetas(pkg){
     if(s.geom?.length)t({id:'sie-loc:'+s.id,nivel:4,modo:'mapa',capa:'sierra',ent:s.id,comarcas:comS,pregunta:`Señala la ${nomS}.`,ok:[s.id],resaltar:[s.id]});
     for(let i=0;i<ps.length;i+=5){const trozo=ps.slice(i,i+5),n=Math.ceil(ps.length/5);
       t({id:`sie-pic:${s.id}${n>1?':'+(i/5+1):''}`,nivel:4,modo:'pregunta',ent:s.id,comarcas:comS,pregunta:`${s.nombre}${n>1?` (${i/5+1} de ${n})`:''}: ¿qué picos tiene, de más alto a más bajo?`,
-        r:[{k:'tabla',cols:['Pico','Altitud','Municipio','Regla'],filas:trozo.map(filaPico)}],resaltar:[s.id,...new Set(trozo.flatMap(p=>p.municipios))],multi:trozo.length})}
+        r:[{k:'tabla',cols:['Pico','Altitud','Municipio','Palabra'],filas:trozo.map(filaPico)}],resaltar:[s.id,...new Set(trozo.flatMap(p=>p.municipios))],multi:trozo.length})}
   }
   for(const p of pkg.picos){
-    const comP=comsDe(p.municipios),reg=p.mnemo?descifrarRegla(p.mnemo,p.altitud):null;
-    t({id:'pic-alt:'+p.id,nivel:4,modo:'pregunta',ent:p.id,comarcas:comP,pregunta:`¿Qué altitud tiene ${p.nombre}?`,r:[{k:'cifra',v:`${p.altitud} m`,regla:reg&&reg.ok?{frase:p.mnemo,...reg}:null},...(p.misma_altitud?[{k:'nota',v:`Misma altitud que ${lista(p.misma_altitud.map(ix.nom))}.`}]:[])],resaltar:[...p.municipios,...(p.sierra?[p.sierra]:[])]});
+    const comP=comsDe(p.municipios);
+    t({id:'pic-alt:'+p.id,nivel:4,modo:'pregunta',ent:p.id,comarcas:comP,pregunta:`¿Qué altitud tiene ${p.nombre}?`,r:[{k:'cifra',v:`${p.altitud} m`,regla:p.mnemo?{frase:p.mnemo}:null},...(p.misma_altitud?[{k:'nota',v:`Misma altitud que ${lista(p.misma_altitud.map(ix.nom))}.`}]:[])],resaltar:[...p.municipios,...(p.sierra?[p.sierra]:[])]});
     if(p.municipios.length)t({id:'pic-mun:'+p.id,nivel:4,modo:'mapa',capa:'municipio',ent:p.id,comarcas:comP,pregunta:`¿En qué término municipal está ${p.nombre} (${p.altitud} m)? Púlsalo en el mapa.`,ok:p.municipios,resaltar:p.municipios,
       nota:p.municipios.length>1?`Está entre ${lista(p.municipios.map(ix.nom))}: vale cualquiera.`:''});
     if(p.sierra&&ix.by.get(p.sierra))t({id:'pic-sie:'+p.id,nivel:5,modo:'pregunta',ent:p.id,comarcas:comP,pregunta:`¿A qué sierra pertenece ${p.nombre}?`,r:[{k:'txt',v:ix.nom(p.sierra)}],resaltar:[p.sierra,...p.municipios]});
@@ -366,18 +366,40 @@ function ringPath(ring){let d='';for(let i=0;i<ring.length;i++){const [x,y]=proy
 function geomPath(geom){return geom.map(poly=>poly.map(ringPath).join('')).join('')}
 function linePath(coords){let d='';coords.forEach((p,i)=>{const [x,y]=proyectar(p);d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)});return d}
 
-export async function mount(el,{usuario='',volver=null,nube=null}={}){
+// Descarga del paquete cifrado (index.html la empieza antes, en cuanto sabe que se abre Toledo).
+export function descargarPaquete(){return fetch(PAQUETE_URL,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})}
+// Copia del paquete ya descifrado en este dispositivo (IndexedDB), para abrir al momento las veces siguientes.
+// Se identifica por la sal del cifrado: si el paquete del servidor cambia, se descifra el nuevo y se guarda para la próxima vez.
+// Solo se usa si la clave del temario está guardada en este dispositivo (sin clave no hay copia que valga).
+export const salDe=buf=>Array.from(new Uint8Array(buf).slice(8,16),x=>x.toString(16).padStart(2,'0')).join('');
+const IDB={db:null,abrir(){if(this.db)return this.db;return this.db=new Promise((ok,ko)=>{const r=indexedDB.open('bm-territorio',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})},
+  async leer(k){const db=await this.abrir();return new Promise((ok,ko)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})},
+  async poner(k,v){const db=await this.abrir();return new Promise((ok,ko)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>ko(t.error)})}};
+const CACHE_K='paquete';
+export async function mount(el,{usuario='',volver=null,nube=null,paquete=null,esperarNube=null}={}){
   if(!document.getElementById('terr-css')){const l=document.createElement('link');l.id='terr-css';l.rel='stylesheet';l.href=new URL('./territorio-app.css'+new URL(import.meta.url).search,import.meta.url).href;document.head.appendChild(l)}
   el.classList.add('terr');
   el.innerHTML='<p class="terr-msg" role="status">Abriendo Territorio…</p>';
-  let buf;
-  try{const r=await fetch(PAQUETE_URL,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);buf=await r.arrayBuffer()}
-  catch(e){el.innerHTML='<p class="terr-msg" role="alert">No se ha podido descargar el paquete de Territorio. Comprueba la conexión y vuelve a intentarlo.</p>';return}
+  const opts={usuario,volver,nube,esperarNube};
+  const bufP=(paquete||descargarPaquete());bufP.catch(()=>{});
   let clave=null;try{clave=localStorage.getItem(CLAVE_LS)}catch(e){}
-  if(clave){let pkg=null;try{pkg=await abrirPaquete(buf,clave)}catch(e){}if(pkg)return iniciar(el,pkg,usuario,volver,nube)}
-  pedirClave(el,buf,usuario,volver,!!clave,nube);
+  let copia=null;if(clave){try{copia=await IDB.leer(CACHE_K)}catch(e){}}
+  if(copia?.pkg&&copia.clave===await huella(clave)){
+    iniciar(el,copia.pkg,opts);
+    // por detrás: si el paquete del servidor es otro, se descifra y se guarda para la próxima vez
+    bufP.then(async buf=>{if(salDe(buf)===copia.sal)return;const pkg=await abrirPaquete(buf,clave);await IDB.poner(CACHE_K,{sal:salDe(buf),clave:copia.clave,pkg})}).catch(()=>{});
+    return;
+  }
+  let buf;
+  try{buf=await bufP}
+  catch(e){el.innerHTML='<p class="terr-msg" role="alert">No se ha podido descargar el paquete de Territorio. Comprueba la conexión y vuelve a intentarlo.</p>';return}
+  if(clave){let pkg=null;try{pkg=await abrirPaquete(buf,clave)}catch(e){}if(pkg){guardarCopia(buf,clave,pkg);return iniciar(el,pkg,opts)}}
+  pedirClave(el,buf,opts,!!clave);
 }
-function pedirClave(el,buf,usuario,volver,fallo,nube){
+// La copia guarda una huella de la clave (no la clave): si se cambia la clave guardada, la copia deja de valer.
+async function huella(clave){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('territorio|'+clave));return Array.from(new Uint8Array(h).slice(0,8),x=>x.toString(16).padStart(2,'0')).join('')}
+async function guardarCopia(buf,clave,pkg){try{await IDB.poner(CACHE_K,{sal:salDe(buf),clave:await huella(clave),pkg})}catch(e){}}
+function pedirClave(el,buf,opts,fallo){const {volver}=opts;
   el.innerHTML=`<form class="terr-clave">
     <h2>Territorio</h2>
     <p>Los datos salen del temario de Toledo y están cifrados. Escribe la clave del temario para abrirlos.</p>
@@ -392,11 +414,11 @@ function pedirClave(el,buf,usuario,volver,fallo,nube){
   f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button[type=submit]');b.disabled=true;b.textContent='Comprobando…';
     let pkg;try{pkg=await abrirPaquete(buf,inp.value)}
     catch(err){el.querySelector('#terrErr').textContent=err.message==='paquete'?'El paquete no es válido.':'Esa clave no abre el paquete.';b.disabled=false;b.textContent='Abrir';return}
-    if(el.querySelector('#terrRec').checked){try{localStorage.setItem(CLAVE_LS,inp.value)}catch(_){}}
-    iniciar(el,pkg,usuario,volver,nube)};
+    if(el.querySelector('#terrRec').checked){try{localStorage.setItem(CLAVE_LS,inp.value)}catch(_){}guardarCopia(buf,inp.value,pkg)}
+    iniciar(el,pkg,opts)};
 }
 
-function iniciar(el,pkg,usuario,volver,nube){
+function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null}={}){
   const ix=indexar(pkg),tarjetas=crearTarjetas(pkg),porId=new Map(tarjetas.map(t=>[t.id,t]));
   let S=cargarEstado(usuario);
   const coms=pkg.comarcas.map(c=>c.id),comIdx=new Map(coms.map((c,i)=>[c,i]));
@@ -482,8 +504,21 @@ function iniciar(el,pkg,usuario,volver,nube){
   const pintarCapas=()=>{for(const [k] of CAPAS)el.classList.toggle('sin-'+k,!ui.capas.has(k))};
   pintarCapas();
 
+  // ---------- al señalar comarca o municipio: el ratón ilumina la comarca que tiene debajo (y el municipio, si se pregunta uno) ----------
+  const munDeCom=new Map();for(const m of pkg.municipios){if(!munDeCom.has(m.comarca))munDeCom.set(m.comarca,[]);munDeCom.get(m.comarca).push(elMun.get(m.id))}
+  let hovC=null,hovM=null;
+  const ponHover=(c,m)=>{if(c!==hovC){if(hovC)munDeCom.get(hovC)?.forEach(x=>x.classList.remove('hov'));hovC=c;if(c)munDeCom.get(c)?.forEach(x=>x.classList.add('hov'))}
+    if(m!==hovM){if(hovM)elMun.get(hovM)?.classList.remove('hovm');hovM=m;const x=m&&elMun.get(m);if(x){x.classList.add('hovm');x.parentNode.appendChild(x)}}};
+  const quitarHover=()=>ponHover(null,null);
+  svg.addEventListener('pointermove',e=>{
+    const tj=ui.actual;
+    if(e.pointerType==='touch'||gesto?.movido||ui.modo!=='practicar'||ui.fase!=='pregunta'||tj?.modo!=='mapa'||(tj.capa!=='comarca'&&tj.capa!=='municipio')){if(hovC||hovM)quitarHover();return}
+    const bajo=document.elementFromPoint(e.clientX,e.clientY),m=bajo?.closest?.('.mun')?.dataset.id||null;
+    ponHover(m?ix.munCom.get(m):null,tj.capa==='municipio'?m:null)});
+  svg.addEventListener('pointerleave',quitarHover);
+
   // ---------- marcado ----------
-  const limpiar=()=>svg.querySelectorAll('.on,.ok,.ko,.rev').forEach(e=>e.classList.remove('on','ok','ko','rev'));
+  const limpiar=()=>{quitarHover();svg.querySelectorAll('.on,.ok,.ko,.rev').forEach(e=>e.classList.remove('on','ok','ko','rev'))};
   // rotulo: muestra el nombre en el mapa (en Practicar solo se enseña tras responder)
   const marcar=(ids,cls,rotulo=false)=>{for(const id of ids){const ent=ix.by.get(id);if(!ent)continue;
     const els=ent.cat==='comarca'?ent.municipios.map(m=>elMun.get(m)):[elMun.get(id)||elRio.get(id)||elEmb.get(id)||elSie.get(id)||elVia.get(id)];
@@ -495,8 +530,8 @@ function iniciar(el,pkg,usuario,volver,nube){
     if(ui.modo==='practicar'){
       const tj=ui.actual;if(!tj||tj.modo!=='mapa'||ui.fase!=='pregunta')return;
       let pick=id;const cat=ix.by.get(pick)?.cat;
-      const capa=tj.capa;if(capa==='municipio'&&cat!=='municipio')return;if(capa==='rio'&&cat!=='rio')return;if(capa==='embalse'&&cat!=='embalse')return;if(capa==='sierra'&&cat!=='sierra')return;if(capa==='via'&&cat!=='carretera')return;
-      ui.pulsado=pick;ui.resultado=aciertoMapa(tj,pick);ui.fase='respuesta';pintarTarjeta();
+      const capa=tj.capa;if((capa==='municipio'||capa==='comarca')&&cat!=='municipio')return;if(capa==='rio'&&cat!=='rio')return;if(capa==='embalse'&&cat!=='embalse')return;if(capa==='sierra'&&cat!=='sierra')return;if(capa==='via'&&cat!=='carretera')return;
+      ui.resultado=aciertoMapa(tj,pick);ui.pulsado=capa==='comarca'?ix.munCom.get(pick):pick;ui.fase='respuesta';quitarHover();pintarTarjeta();
     }else{if(ui.modo==='esquemas'){if(id){ui.sel=id;cambiarModo('explorar')}return}if(!id){ui.sel=null;pintarExplorar();return}ui.sel=id;pintarExplorar()}
   }
 
@@ -511,7 +546,7 @@ function iniciar(el,pkg,usuario,volver,nube){
   function pintarSub(){
     const r=resumen(tarjetas,S),L=nivelActual(tarjetas,S);
     const nc=colaFallos(tarjetas,S).length;
-    el.querySelector('#terrSub').textContent=`Nivel ${L.n} · ${L.nombre} · ${r.venc} repaso${r.venc===1?'':'s'} pendiente${r.venc===1?'':'s'}${nc?` · ${nc} en la cola de fallos`:''} · ${r.aprendidas} de ${r.total} aprendidas`;
+    el.querySelector('#terrSub').textContent=`${L.nombre} · ${r.aprendidas} de ${r.total} aprendidas${r.venc?` · ${r.venc} por repasar`:''}`;
   }
   function filtrosHTML(){
     return `<div class="terr-fil" role="group" aria-label="Qué practicar">
@@ -530,7 +565,7 @@ function iniciar(el,pkg,usuario,volver,nube){
     if(compacta)return `<div class="terr-ruta-c">${grupos.map(g=>`<span class="terr-tramo" title="${esc(ix.nom(g.c))}">${sw(g.c)}${g.items.map(it=>`<span class="terr-paso">${ref(it.mun)}${it.marca?'<sup>*</sup>':''}${it.nota?` <small>(${esc(it.nota)})</small>`:''}</span>`).join('<i class="terr-sep">›</i>')}</span>`).join('<i class="terr-sep">›</i>')}</div>`;
     return `<ol class="terr-ruta">${grupos.map(g=>`<li class="terr-ruta-g"><p class="terr-ruta-h">${sw(g.c)}${esc(ix.nom(g.c)||'')}</p><ol>${g.items.map(it=>`<li><span class="n">${it.n??''}</span><span>${ref(it.mun)}${it.marca?'<sup>*</sup>':''}${it.nota?` <small>${esc(it.nota)}</small>`:''}</span></li>`).join('')}</ol></li>`).join('')}</ol>`;
   }
-  function reglaHTML(r){return `<div class="terr-regla" aria-label="Regla mnemotécnica"><span class="terr-regla-f">${esc(r.frase)}</span><span class="terr-regla-p">${r.pares.map(([l,d])=>`<span><b>${esc(l)}</b><i>${d}</i></span>`).join('')}</span><span class="terr-regla-r">${r.implicito?`<s>${r.implicito}</s>`:''}${r.cifras}</span></div>`}
+  function reglaHTML(r){return `<span class="terr-palabra">${esc(r.frase)}</span>`}
   function bloques(bs){return (bs||[]).map(b=>{
     if(b.k==='txt')return `<div class="terr-ans">${esc(b.v)}</div>`;
     if(b.k==='nota')return b.v?`<p class="terr-mut">${esc(b.v)}</p>`:'';
@@ -547,16 +582,16 @@ function iniciar(el,pkg,usuario,volver,nube){
     const tj=ui.actual;
     if(!tj){
       const lim=ui.tipo==='limite',hechas=S.nuevas?.dia===localDayKey(Date.now())?S.nuevas.n:0;
-      const msg=lim?`Has hecho las ${hechas} tarjetas nuevas de hoy y no te quedan repasos ni fallos pendientes.`:'No queda nada pendiente con este filtro.';
-      side.innerHTML=`${filtrosHTML()}<div class="terr-card fin"><h3>Al día</h3><p>${msg}</p>${lim?`<div class="terr-acc"><button class="btn" data-mas="10">10 nuevas más</button><button class="btn sec" data-mas="20">20 más</button></div><p class="terr-mut">El tope diario se cambia en Explorar.</p>`:''}<div class="terr-acc"><button class="btn sec" data-modo-go="esquemas">Ver esquemas</button><button class="btn sec" data-modo-go="explorar">Explorar el mapa</button></div></div>`;
-      enlazarFiltros();side.querySelectorAll('[data-modo-go]').forEach(b=>b.onclick=()=>cambiarModo(b.dataset.modoGo));
+      const msg=lim?`${hechas} nuevas hechas hoy. Nada pendiente.`:'Nada pendiente con este filtro.';
+      side.innerHTML=`${filtrosHTML()}<div class="terr-card fin"><svg class="terr-fin-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><div><h3>Al día</h3><p>${msg}</p></div>${lim?`<div class="terr-mas"><button class="btn" data-mas="10">10 nuevas más</button><button class="btn sec" data-mas="20">20 más</button></div>`:''}</div>`;
+      enlazarFiltros();
       side.querySelectorAll('[data-mas]').forEach(b=>b.onclick=()=>{S=masNuevas(S,Number(b.dataset.mas));guardarEstado(usuario,S);programarSubida();cargar();pintarTarjeta()});return}
     const L=NIVELES.find(l=>l.n===tj.nivel);
     el.classList.toggle('con-vias',tj.capa==='via'||(tj.resaltar||[]).some(id=>ix.by.get(id)?.cat==='carretera'));
     if(tj.mostrar)marcar(tj.mostrar,'on');
     let cuerpo='';
     if(ui.fase==='pregunta'){
-      if(tj.modo==='mapa')cuerpo=`<p class="terr-hint">${ICO.buscar} Pulsa sobre el mapa. Puedes acercarte y moverte antes de responder.</p><div class="terr-acc"><button class="btn sec" id="terrNoSe">No lo sé</button></div>`;
+      if(tj.modo==='mapa')cuerpo=`<div class="terr-acc terr-acc-mapa"><button class="btn sec" id="terrNoSe">No lo sé</button><span class="terr-hint">Toca en el mapa</span></div>`;
       else if(tj.modo==='test')cuerpo=`<div class="terr-ops">${tj.opciones.map((o,i)=>`<button class="terr-op" data-op="${i}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>`;
       else cuerpo=`<div class="terr-acc"><button class="btn" id="terrVer">Mostrar respuesta</button></div>`;
     }else{
@@ -581,7 +616,7 @@ function iniciar(el,pkg,usuario,volver,nube){
       if(caja&&(caja.w<vb.w*.12||caja.x<vb.x||caja.y<vb.y||caja.x+caja.w>vb.x+vb.w||caja.y+caja.h>vb.y+vb.h))encajar(caja,1.2);
     }
     side.innerHTML=`${filtrosHTML()}<div class="terr-card" data-modo="${tj.modo}">
-      <p class="terr-kick">${ui.tipo==='nueva'?'<span class="terr-new">Nueva</span>':ui.tipo==='cola'?'<span class="terr-new terr-fallo">Cola de fallos</span>':'Repaso'} · ${esc(tj.examen?'Pregunta tipo examen':L.nombre)}</p>
+      <p class="terr-tag terr-tag-${ui.tipo==='nueva'?'nueva':ui.tipo==='cola'?'fallo':'rep'}">${ui.tipo==='nueva'?'Nueva':ui.tipo==='cola'?'Fallada':'Repaso'}${tj.examen?' · tipo examen':''}</p>
       <h3 class="terr-q">${esc(tj.pregunta)}</h3>${tj.contexto?`<p class="terr-ctx">${esc(tj.contexto)}.</p>`:''}${tj.multi&&ui.fase==='pregunta'?`<p class="terr-mut">${tj.multi} elementos.</p>`:''}
       ${cuerpo}</div>`;
     enlazarFiltros();
@@ -626,9 +661,9 @@ function iniciar(el,pkg,usuario,volver,nube){
         arroyosDe(e.id)+`<p class="terr-mut">Trazado aproximado, copiado del mapa del temario.</p>`}
     if(e.cat==='embalse')return cab('Embalse')+fila('Río',e.rio?[e.rio]:[])+fila('Municipio',e.municipio?[e.municipio]:[])+fila('Ríos que llegan',e.rios_entrantes||[])+(e.nota?`<p class="terr-mut">${esc(e.nota)}</p>`:'')+arroyosDe(e.id);
     if(e.cat==='sierra'){const ps=pkg.picos.filter(p=>p.sierra===e.id).sort((a,b)=>b.altitud-a.altitud);
-      return cab('Sierra')+fila('Municipios',e.municipios)+(ps.length?sec(`Picos (${ps.length}), de más alto a más bajo`,bloques([{k:'tabla',cols:['Pico','Altitud','Municipio','Regla'],filas:ps.map(p=>[{id:p.id},`${p.altitud} m`,{ids:p.municipios},p.mnemo||''])}])):'')}
-    if(e.cat==='pico'){const r=e.mnemo?descifrarRegla(e.mnemo,e.altitud):null;
-      return cab('Pico')+bloques([{k:'cifra',v:`${e.altitud} m`,regla:r&&r.ok?{frase:e.mnemo,...r}:null}])+(e.nota?`<p class="terr-mut">${esc(e.nota)}</p>`:'')+fila('Sierra',e.sierra?[e.sierra]:[])+fila('Término municipal',e.municipios)+
+      return cab('Sierra')+fila('Municipios',e.municipios)+(ps.length?sec(`Picos (${ps.length}), de más alto a más bajo`,bloques([{k:'tabla',cols:['Pico','Altitud','Municipio','Palabra'],filas:ps.map(p=>[{id:p.id},`${p.altitud} m`,{ids:p.municipios},p.mnemo||''])}])):'')}
+    if(e.cat==='pico'){
+      return cab('Pico')+bloques([{k:'cifra',v:`${e.altitud} m`,regla:e.mnemo?{frase:e.mnemo}:null}])+(e.nota?`<p class="terr-mut">${esc(e.nota)}</p>`:'')+fila('Sierra',e.sierra?[e.sierra]:[])+fila('Término municipal',e.municipios)+
         (e.confundir?`<p class="terr-mut">No confundir (${esc(e.confundir.marca)}) con ${ref(e.confundir.con)}.</p>`:'')+(e.misma_altitud?`<p class="terr-mut">Misma altitud: ${e.misma_altitud.map(ref).join(', ')}.</p>`:'')+(e.validacion==='pendiente'?'<p class="terr-mut">El temario no indica su municipio ni su sierra.</p>':'')}
     if(e.cat==='puerto')return cab('Puerto')+(e.altitud?bloques([{k:'cifra',v:`${e.altitud} m`}]):'')+fila('Municipio',[e.municipio])+(e.nota?`<p class="terr-mut">${esc(e.nota)}</p>`:'');
     if(e.cat==='laguna')return cab('Laguna')+fila('Municipio',[e.municipio])+fila('Otras lagunas del municipio',pkg.lagunas.filter(l=>l.municipio===e.municipio&&l.id!==e.id).map(l=>l.id));
@@ -692,7 +727,7 @@ function iniciar(el,pkg,usuario,volver,nube){
     // sierras agrupadas por la comarca de sus picos
     const porCom=new Map();for(const s of pkg.sierras){const c=s.municipios.length?ix.munCom.get(s.municipios[0]):null;if(!porCom.has(c))porCom.set(c,[]);porCom.get(c).push(s)}
     const sierras=[...porCom].sort((a,b)=>(comIdx.get(a[0])??99)-(comIdx.get(b[0])??99)).map(([c,ss])=>`<p class="terr-sub2">${sw(c)}${esc(ix.nom(c)||'Sin comarca')}</p>${ss.map(s=>{const ps=pkg.picos.filter(p=>p.sierra===s.id).sort((a,b)=>b.altitud-a.altitud);
-      return `<div class="terr-sie"><h4>${ref(s.id)} <span class="terr-mut">${ps.length} pico${ps.length===1?'':'s'}</span></h4>${bloques([{k:'tabla',cols:['Pico','Altitud','Municipio','Regla'],filas:ps.map(p=>[{id:p.id},`${p.altitud} m`,{ids:p.municipios},p.mnemo||''])}])}</div>`}).join('')}`).join('');
+      return `<div class="terr-sie"><h4>${ref(s.id)} <span class="terr-mut">${ps.length} pico${ps.length===1?'':'s'}</span></h4>${bloques([{k:'tabla',cols:['Pico','Altitud','Municipio','Palabra'],filas:ps.map(p=>[{id:p.id},`${p.altitud} m`,{ids:p.municipios},p.mnemo||''])}])}</div>`}).join('')}`).join('');
     const sinS=pkg.picos.filter(p=>!p.sierra);
     const top=[...pkg.picos].sort((a,b)=>b.altitud-a.altitud).slice(0,10);
     const pares=pkg.picos.filter(p=>p.confundir).sort((a,b)=>a.confundir.marca.localeCompare(b.confundir.marca));
@@ -709,13 +744,10 @@ function iniciar(el,pkg,usuario,volver,nube){
     const carreteras=GR.map(([t,ts])=>{const vs=pkg.carreteras.filter(v=>ts.includes(v.tipo));if(!vs.length)return '';
       return `<p class="terr-sub2">${t}</p>${vs.map(v=>{const rec=(v.recorrido||[]).filter(x=>x.mun);const ns=v.nudos.map(id=>ix.by.get(id)).filter(Boolean);
         return `<div class="terr-via"><h4>${ref(v.id)} ${v.sentido?`<span class="terr-mut">${esc(v.sentido)}</span>`:''}</h4>${rec.length?rutaHTML(rec,{compacta:true}):''}${ns.length?`<details><summary>Nudos y enlaces (${ns.length})</summary>${bloques([{k:'tabla',cols:['Nº','Enlace con','Municipio'],filas:ns.map(n=>[String(n.orden),n.enlace.join(' / '),n.lugar])}])}</details>`:''}</div>`}).join('')}`}).join('')+'<p class="terr-mut">* En rojo y con asterisco en el mapa del temario.</p>';
-    const regla=`<p>Cada consonante es una cifra; las vocales, la H y la Y no cuentan. En las altitudes, la palabra guarda las últimas cifras: el 1 de los miles se sobreentiende.</p>
-      ${bloques([{k:'tabla',cols:['Cifra','Letras'],filas:[['0','R'],['1','T · D'],['2','N · Ñ'],['3','M'],['4','C · K · Q'],['5','L'],['6','S · Z · X'],['7','F'],['8','CH · G · J'],['9','V · B · P']]}])}
-      <p class="terr-mut">Ejemplo: Cumbre Alta, «No FuMa» → N 2 · F 7 · M 3 → 1273 m. La misma tabla está en Reglas mnemotécnicas de Monkey.</p>`;
     side.innerHTML=`<div class="terr-esqs">
       ${S2('comarcas','Comarcas y municipios',comarcas,true)}${S2('fluvial','Red fluvial',fluvial)}${S2('embalses','Embalses',embalses)}
       ${S2('picos','Sierras y picos',picos)}${S2('puertos','Puertos',puertos)}${S2('lagunas','Lagunas',lagunas)}${S2('arroyos','Arroyos',arroyos)}
-      ${S2('carreteras','Carreteras',carreteras)}${S2('regla','Regla mnemotécnica de las altitudes',regla)}
+      ${S2('carreteras','Carreteras',carreteras)}
       <p class="terr-mut">Pendiente de validar: ${esc(pkg.pendiente.join(' '))}</p></div>`;
     side.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{ui.sel=b.dataset.ir;cambiarModo('explorar')});
   }
@@ -743,7 +775,7 @@ function iniciar(el,pkg,usuario,volver,nube){
   const alSalir=()=>{if(pendiente){clearTimeout(subirT);subir().catch(()=>{})}};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')alSalir()});addEventListener('pagehide',alSalir);
   const alCambiar=()=>setTimeout(()=>{if(!el.isConnected){removeEventListener('hashchange',alCambiar);alSalir()}},0);addEventListener('hashchange',alCambiar);
-  (async()=>{const ns=apis();if(!ns.length)return;try{const ds=await Promise.allSettled(ns.map(n=>n.leer()));let remoto=null;
+  (async()=>{if(esperarNube){try{await esperarNube}catch(e){}}const ns=apis();if(!ns.length)return;try{const ds=await Promise.allSettled(ns.map(n=>n.leer()));let remoto=null;
       for(const r of ds){const x=r.status==='fulfilled'&&r.value&&expandir(r.value.e);if(x)remoto=remoto?fusionarEstados(remoto,x):x;}
       if(remoto){const antes=JSON.stringify(S.cartas);S=fusionarEstados(S,remoto);guardarEstado(usuario,S);
       if(JSON.stringify(S.cartas)!==antes){if(ui.modo==='practicar'&&ui.fase==='pregunta'){cargar();pintarTarjeta()}else pintarSub()}}
