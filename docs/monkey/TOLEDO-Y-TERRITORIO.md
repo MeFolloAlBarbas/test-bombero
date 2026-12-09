@@ -6,8 +6,9 @@
    - Bombero Especialista · Madrid (comportamiento anterior).
    - CPEIS Toledo.
    - La elección se recuerda en el dispositivo (`bm-test-v1-opo`).
-2. **Rutas propias de Toledo**, sin router nuevo: `#toledo`, `#toledo/laboratorio`,
-   `#toledo/monkey`, `#toledo/territorio`.
+2. **Rutas propias de Toledo**, sin router nuevo: `#toledo`, `#toledo/monkey`,
+   `#toledo/territorio`. La ruta antigua `#toledo/laboratorio` sigue resolviendo a la
+   portada de Toledo, pero su tarjeta y su pantalla ya no se muestran (8/12).
    - Los enlaces antiguos de Madrid (`#inicio`, `#tarjetas`, `#ranking`, `#admin`,
      `#dia-…`, `#historial`, `#desempate`, `#practica`) siguen abriendo Madrid.
    - Un enlace de Toledo abre Toledo aunque el dispositivo recordara Madrid.
@@ -16,8 +17,8 @@
    - Madrid sigue usando `monkey_user_<pid>`.
    - El contexto de Toledo lleva `scope:'toledo'` y desactiva Firestore/sync: sus datos
      quedan en este dispositivo hasta que existan reglas específicas y se autorice.
-4. **Navegación de CPEIS Toledo**: Laboratorio · Monkey · Territorio.
-   - Laboratorio informa de que aún no hay preguntas tipo test; no simula preguntas.
+4. **Navegación de CPEIS Toledo**: Monkey · Territorio. El apartado Laboratorio se
+   retiró de la interfaz el 8/12 por ahora; no se borran sus datos ni rutas internas.
    - Monkey abre la biblioteca real con sus mazos, importación, estudio y repasos.
    - Territorio comprueba el paquete de datos geográficos antes de usarlo.
 5. **Territorio, contrato y validador** (`monkey/territorio.js`):
@@ -78,7 +79,7 @@
 ## Verificación
 
 - `node scripts/check-inline.mjs` → 4 bloques inline correctos.
-- `node --test tests\*.test.js` → **196 pruebas, 0 fallos** (21 archivos).
+- `node --test tests\*.test.js` → **218 pruebas, 0 fallos** (21 archivos).
 - Pruebas nuevas:
   - Toledo comparte motor y usa almacenamiento separado sin sync.
   - Las rutas de Toledo y la detección desde el hash existen.

@@ -155,8 +155,10 @@ entrega protegida. Sin pasarela, sin checkout y sin archivos de pago en GitHub P
 ## Fase 9 — CPEIS Toledo y aislamiento (hecha el 7/12)
 
 - Selector de oposición en la cabecera, con la elección recordada en el dispositivo.
-- Rutas `#toledo`, `#toledo/laboratorio`, `#toledo/monkey`, `#toledo/territorio`.
-  Los enlaces y marcadores antiguos de Madrid siguen abriendo Madrid.
+- Rutas `#toledo`, `#toledo/monkey`, `#toledo/territorio`. La ruta antigua
+  `#toledo/laboratorio` sigue resolviendo a la portada de Toledo, pero su tarjeta y
+  su pantalla ya no se muestran (8/12). Los enlaces y marcadores antiguos de Madrid
+  siguen abriendo Madrid.
 - Monkey reutilizado con `scope:'toledo'` y base local `monkey_user_toledo_<pid>`.
   Madrid conserva `monkey_user_<pid>`. Sin sync ni Firestore para Toledo.
 - Pantalla de Territorio que valida el paquete de datos; no crea tarjetas ni simula mapa.
@@ -167,6 +169,39 @@ tarjetas ni repasos; los datos de Madrid no cambian.
 
 **Pendiente:** sincronización de Toledo (requiere reglas y autorización), extracción del
 temario con la clave, tarjetas de Territorio (Claude), mapa y pruebas en móvil real.
+
+---
+
+## Ajustes del 8 de diciembre (aplicados)
+
+1. **Contador azul estable.** `dueCountsFor()` reparte el cupo diario con un «pozo»
+   estable (nuevas restantes + introducidas hoy) y calcula las que quedan por mazo
+   como `cuota del mazo − introducidas hoy`. Así el azul baja de una en una al estudiar
+   una nueva y pasa a rojo sin quedarse clavado por el redondeo proporcional.
+2. **Apariencia por dispositivo.** `renderFrame()` recibe la tarjeta y aplica una
+   presentación común: en móvil todas se ven como las creadas en Monkey; en ordenador
+   las manuales usan un estilo Anki y las importadas conservan su CSS propio.
+3. **Laboratorio de CPEIS Toledo retirado.** Se quitan la pestaña, la tarjeta de la
+   portada y su pantalla. No se borran datos, rutas internas ni el motor compartido.
+4. **Fallos más cómodo.** La respuesta larga ya no muestra barra de desplazamiento;
+   se mueve con el dedo (vertical) y con las flechas arriba/abajo del ordenador, y un
+   gesto vertical no voltea la tarjeta.
+5. **Difícil cuenta como fallo.** El % de aciertos del resumen solo suma «Bien»; las
+   calificaciones «Difícil» y «Otra vez» quedan fuera del numerador.
+6. **Autocorrector ortográfico (A+B+C).**
+   - **A. Motor local:** `monkey/spell.js` con Hunspell español y Typo.js; solo corrige
+     automáticamente lo inequívoco y protege cifras, siglas, nombres propios,
+     tecnicismos y la lista blanca de los mazos.
+   - **B. Editor:** botón **Corregir ortografía** y `Ctrl+7` en el editor y en la edición
+     en línea; `Ctrl+Enter` solo guarda. Las correcciones se aplican al contenido real,
+     se guardan con el flujo atómico de notas y se pueden deshacer sin reiniciar repasos.
+   - **C. Revisión global:** **Revisar ortografía** desde Buscar, con filtro por mazo,
+     flechas y deslizamiento, corrección individual, **corrección en bloque** con
+     resumen previo, una sola transacción y deshacer del lote. Durante el estudio hay
+     un aviso discreto con panel de sugerencias que nunca modifica la tarjeta solo.
+
+**Verificación:** `node scripts/check-inline.mjs` correcto y `node --test tests\*.test.js`
+→ **218 pruebas, 0 fallos**. Pendiente la prueba manual en móvil real.
 
 ---
 
