@@ -167,6 +167,7 @@ Reparto aproximado de las 90 (para priorizar temas; nunca copiar sus preguntas):
   (en el lote, campo `glosario`, formato de glosario.json: t, a, d, tema, f, solo).
 - Campos: `id, t, d (normal|difícil), q, o (3), c (0-2), o4, que, porque, ojo, rec, f, tq, ta`
   y, según el tipo, `cifra`, `ex`, `int`, `dib` + `img` (SVG propio, nunca imágenes de los manuales).
+  **Tema 22 (Agua fría): sin `img` y sin `dib`.** No se hacen dibujos de componentes, partes, esquemas ni simbología de ese tema (usuario, 9/12; la web además los oculta).
 - Ids: a partir del mayor id de preguntas.json y del lote pendiente.
 
 ## Preguntas de APLICACIÓN (campo `apl: 1`) — PRIORIDAD (usuario, 27/11/2026: «son las que más tenemos que trabajar»)
