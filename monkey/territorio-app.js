@@ -591,7 +591,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null}={}){
     if(tj.mostrar)marcar(tj.mostrar,'on');
     let cuerpo='';
     if(ui.fase==='pregunta'){
-      if(tj.modo==='mapa')cuerpo=`<div class="terr-acc terr-acc-mapa"><button class="btn sec" id="terrNoSe">No lo sé</button><span class="terr-hint">Toca en el mapa</span></div>`;
+      if(tj.modo==='mapa')cuerpo=`<div class="terr-acc terr-acc-mapa"><button class="btn sec" id="terrNoSe">No lo sé</button></div>`;
       else if(tj.modo==='test')cuerpo=`<div class="terr-ops">${tj.opciones.map((o,i)=>`<button class="terr-op" data-op="${i}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>`;
       else cuerpo=`<div class="terr-acc"><button class="btn" id="terrVer">Mostrar respuesta</button></div>`;
     }else{
