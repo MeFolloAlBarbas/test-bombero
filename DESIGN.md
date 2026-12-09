@@ -8,76 +8,100 @@ Esta guía es **viva**. El diseño no está cerrado. Cuando encontramos una mejo
 
 Antes de subir un cambio de interfaz, el administrador ve capturas de antes y después.
 
+## El mundo visual
+
+**Papel técnico con tinta verde azulada.** Los neutros no son grises: están teñidos del verde azulado de la marca. El texto de lectura va en Barlow y los rótulos en Barlow Condensed, como los de un parque de bomberos.
+
+**Gesto propio: la barra oblicua.** Es una barra corta, inclinada −25°, en `--nvac`, la misma que lleva debajo el título del ranking. Marca lo importante o lo activo: la pestaña actual, el saludo de inicio, los títulos de tarjeta (ENTRAR) y el título del ranking. No se usa como adorno en ningún otro sitio.
+
+Es una aplicación de trabajo, así que el diseño se nota en la precisión: alineación, ritmo, sombras suaves y detalles cuidados. No va en decoración.
+
 ## Principios
 
-- **Una sola voz visual: la del ranking.** Rótulos, botones y etiquetas en Barlow Condensed, en mayúsculas y con espaciado. El texto de lectura (enunciados, opciones, explicaciones) va en la fuente del sistema.
-- **La pregunta es la protagonista.** Todo lo demás acompaña: es más pequeño, va en gris o en verde azulado, y no compite con las opciones.
+- **La pregunta es la protagonista.** Todo lo demás acompaña y no compite con las opciones.
 - **Un solo color de acción: el verde azulado (`--nvac`).** El rojo solo significa fallo o corte. El verde solo significa acierto.
+- **Profundidad con sombras suaves**, que siempre tienen desplazamiento y difuminado. Nunca sombras duras de bloque (`0 3px 0`).
+- **Nunca una barra de color en un solo lado de una caja.** Para destacar se usa un tinte de fondo, un borde completo o un icono.
+- **Iconos dibujados** (SVG de trazo 2 px, todos del mismo juego). Nada de emojis ni caracteres sueltos (▾, 🔔) como iconos.
+- **Nada de rótulos pequeños encima de un titular.** El titular se sostiene solo, y la información de apoyo va debajo. La etiqueta de tema de la pregunta es una píldora de metadatos, no un rótulo.
 - **Móvil primero.** Una columna de hasta 720 px. Todo lo que se toca mide al menos 44 × 44 px.
-- **Claro y oscuro con el mismo peso.** Cada color tiene su pareja en los dos temas.
+- **Claro y oscuro con el mismo peso.** Cada color tiene su pareja, y se comprueban los dos.
 
-## Colores (variables de `index.html`)
+## Colores
 
 | Variable | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `--bg` | #ffffff | #1a1a1a | Fondo |
-| `--ink` | #1f1f1f | #ececec | Texto |
-| `--mut` | #6b6b6b | #a0a0a0 | Texto secundario, rótulos |
-| `--line` | #d9d9d9 | #3a3a3a | Bordes |
-| `--card` | #f3f3f3 | #262626 | Fondos de tarjeta, pestañas |
-| `--nvac` | #2f6f73 | #8fc9cb | **Acción y marca**: botones, tu fila, etiquetas de tema |
-| `--nvacb` | 10 % de `--nvac` | 12 % | Fondos suaves de marca |
-| `--okb / --okt / --okl` | verdes | verdes | Acierto y bloque «Por qué» |
-| `--kob / --kot / --kol` | rojos | rojos | Fallo y bloque «Ojo» |
-| `--inb / --int / --inl` | azules | azules | Bloque «Qué es» |
-| `--wab / --wat / --wal` | ámbar | ámbar | Bloque «Para recordar», avisos |
-| `--hl` | #fff3a3 | #5c4d0a | `<mark>` de datos clave |
-| `--cut` | #c62f2e | #ef6261 | Línea del corte del ranking (contraste ≥ 4,5) |
+| `--bg` | #f4f7f6 | #0f1515 | Fondo (papel) |
+| `--surf` | #ffffff | #162021 | Superficies elevadas: opciones, tarjetas, píldora, pestaña activa |
+| `--card` | #e9efee | #1b2627 | Rellenos hundidos: selector de pestañas, letra de la opción |
+| `--line` | #d6e0de | #283536 | Bordes y separadores |
+| `--ink` | #132223 | #e6eeee | Texto |
+| `--mut` | #566768 | #97a8a8 | Texto secundario y rótulos |
+| `--nvac` | #2f6f73 | #8fc9cb | **Acción y marca** |
+| `--nvacb` | 10 % de `--nvac` | 12 % | Tintes de marca: tu fila, píldora de tema, anillo de foco |
+| `--okb / --okt / --okl` | verdes | verdes (fondo #18280f) | Acierto y «Por qué» |
+| `--kob / --kot / --kol` | rojos | rojos (fondo #2f1617) | Fallo y «Ojo» |
+| `--inb / --int / --inl` | azules | azules (fondo #14263a) | «Qué es» |
+| `--wab / --wat / --wal` | ámbar | ámbar (fondo #2d2110) | «Para recordar» y avisos |
+| `--hl` | #fdeeb0 | #5a4a12 | `<mark>` de datos clave |
+| `--cut` | #c62f2e | #ef6261 | Línea del corte del ranking |
+| `--sel` | 22 % de `--nvac` | 28 % | Texto seleccionado |
 
-Glosario: #2f6f73 en claro y #8fc9cb en oscuro, los mismos que `--nvac`.
+Sombras: `--sh1`, de reposo (1–2 px), y `--sh2`, elevada (tarjeta de Entrar). Radio general: `--r` = 14 px. Las tarjetas de modo usan 18 px y los botones 12 px.
 
 ## Tipografía
 
-- `--bc` = `"Barlow Condensed","Arial Narrow",sans-serif`.
-- **Rótulos** (cabecera de la pregunta, títulos de bloque, cabeceras del ranking): `--bc`, 700–800, mayúsculas, espaciado .06–.1em, 14–15 px.
-- **Etiqueta de tema** (encima del enunciado): `--bc` 800, mayúsculas, en `--nvac`.
-- **Titulares grandes** (RANKING SEMANAL, COMENZAR): `--bc` 800, 26–30 px.
-- **Enunciado**: fuente del sistema, 17 px, peso 500, `text-wrap: pretty`.
-- **Texto de lectura**: fuente del sistema, 15–16 px, interlineado 1.6.
-- **Pixel art** (tirada, Chulito): `Press Start 2P`, solo ahí.
-- Los titulares llevan `text-wrap: balance` para que no quede una palabra sola.
+- `--bt` = Barlow (400, 500, 600, 700): todo el texto de lectura.
+- `--bc` = Barlow Condensed (700, 800): rótulos, botones, titulares y números del ranking.
+- **Titular de pantalla** (Hola, Pedro; RANKING SEMANAL): `--bc` 800, 34–44 px, con la barra oblicua debajo.
+- **Título de tarjeta** (ENTRAR): `--bc` 800, 28 px, mayúsculas, con la barra oblicua.
+- **Rótulo** (cabecera de la pregunta y títulos de bloque): `--bc` 700–800, 14–15 px, mayúsculas, espaciado .07–.09em.
+- **Enunciado**: `--bt` 500, 19 px, interlineado 1.45, `text-wrap: pretty`.
+- **Opciones**: `--bt` 16,5 px. **Texto de lectura**: 15–16,5 px, interlineado 1.55–1.6.
+- **Pixel art** (tirada y Chulito): `Press Start 2P`, solo ahí.
+- Los números que se comparan llevan `tabular-nums`.
 
 ## Botones
 
 | Nivel | Clase | Aspecto | Ejemplos |
 |---|---|---|---|
-| Héroe | `.go` | `--nvac` lleno, `--bc` 30 px, mayúsculas | COMENZAR |
-| Principal | `.btn` | `--nvac` lleno, texto `--bg`, `--bc` 18 px, mayúsculas, sombra de 2 px | ENTRAR, SIGUIENTE PREGUNTA |
-| Secundario | `.btn.sec` | Transparente, borde de 2 px en `--nvac`, texto `--nvac` | Acciones alternativas |
-| Terciario | `#blank` | Borde fino `--line`, texto `--mut` | DEJAR EN BLANCO |
+| Héroe | `.go` | `--nvac` lleno, `--bc` 30 px, sombra suave teñida | COMENZAR |
+| Principal | `.btn` | `--nvac` lleno, texto `--bg`, `--bc` 18 px, mayúsculas | ENTRAR, SIGUIENTE PREGUNTA |
+| Secundario | `.btn.sec` | Transparente, borde de 1,5 px y texto en `--nvac` | Acciones alternativas |
+| Terciario | `#blank` | Borde `--line`, texto `--mut` | DEJAR EN BLANCO |
 
-Como mucho hay un botón principal por pantalla. Esquinas de 10 px.
+Como mucho hay un botón principal por pantalla.
 
 ## Componentes
 
-- **Cabecera**: mascota de 44 px y píldora «Bombero Especialista · Madrid» (será el selector de oposición). Debajo, las pestañas como selector de ancho completo, con la sección actual resaltada.
-- **Pregunta**: rótulo (hora y fecha) → etiqueta de tema y marcador → enunciado → opciones A/B/C → acción terciaria. En las preguntas del día no hay barra de progreso, porque siempre son 1 de 1.
-- **Corrección**: la correcta en verde con ✓ y la elegida errónea en rojo con ✗. Después, la línea de resultado y los bloques Qué es (azul), Por qué (verde), Ojo (rojo) y Para recordar (ámbar): borde izquierdo de 3 px, esquinas derechas de 10 px y título en rótulo.
-- **Ranking**: tu fila en `--nvacb` con filete de `--nvac`. El líder solo lleva la medalla de oro. Los favoritos llevan el nombre en `--nvac`. El rojo `--cut` se usa solo en el corte.
-- **Ventanas emergentes**: se cierran con el botón atrás del móvil.
+- **Cabecera**: mascota y píldora de oposición (superficie con chevron SVG). Debajo, el selector de secciones: carril hundido `--card`, pestaña activa en `--surf` con sombra `--sh1` y la barra oblicua.
+- **Inicio**: titular «Hola, Nombre» con la barra oblicua. Debajo, «Tienes N preguntas pendientes hoy, día X de mes.» y después COMENZAR.
+- **Pregunta**: rótulo (hora y aviso) → fila de metadatos (píldora de tema y marcador) → enunciado → opciones → DEJAR EN BLANCO. En las preguntas del día no hay barra de progreso.
+- **Opción**: superficie `--surf`, borde `--line`, radio 14 px, letra en una casilla de 30 px. Al pasar el dedo o el ratón, el borde se tiñe de `--nvac`. Correcta: tinte verde con la casilla `--okt`. Errónea elegida: tinte rojo con la casilla `--kot`. El porcentaje de votos va a la derecha con `tabular-nums`.
+- **Explicación**: cuatro tarjetas teñidas con borde completo del mismo tono, icono y título en rótulo: Qué es (círculo de información), Por qué (bombilla), Ojo (triángulo), Para recordar (chincheta). Entran escalonadas al corregir; este es el único movimiento de la pantalla.
+- **Tarjeta de modo** (Entrar, cambiar PIN o nombre): `--surf`, radio 18 px, sombra `--sh2`, título de tarjeta con barra oblicua. Los campos llevan foco con borde `--nvac` y anillo `--nvacb`.
+- **Avisos**: tinte ámbar, borde completo suave e icono de campana SVG.
+- **Ranking**: tu fila con tinte `--nvacb` y borde completo de `--nvac` al 45 %. El líder solo lleva la medalla de oro. Los favoritos llevan el nombre en `--nvac`. `--cut` se usa solo en el corte.
+
+## Detalles del navegador (también son diseño)
+
+- Selección de texto con `--sel`, cursor de escritura en `--nvac` y `accent-color` en `--nvac`.
+- Barra de desplazamiento en `--line`. `color-scheme` claro u oscuro según el tema.
+- Foco visible con `:focus-visible`: contorno de 2 px en `--nvac`.
 
 ## Accesibilidad mínima
 
-- Contraste del texto ≥ 4,5:1, o ≥ 3:1 en texto grande. Se comprueba en claro y en oscuro.
+- Contraste del texto ≥ 4,5:1, o ≥ 3:1 en texto grande. Se comprueba en claro y en oscuro con el arnés de capturas.
 - Zonas táctiles ≥ 44 × 44 px.
-- Foco visible (`:focus-visible`) en todo lo que se puede tocar.
 - Las animaciones respetan `prefers-reduced-motion`.
 
 ## Pendiente
 
-- Monkey (dentro de Laboratorio) tiene sus propios estilos en `monkey/monkey.css`. Sus pestañas y botones de icono miden 36–40 px y sus botones no usan aún los niveles de esta guía.
+- Monkey (`monkey/monkey.css`): pasarlo a esta paleta, a los niveles de botón y a zonas táctiles de 44 px.
+- Pantallas secundarias (resumen semanal, Fallos, Parecidos, Erratas, Normas, Panel): heredan la paleta y los botones, pero falta repasarlas una a una.
 
 ## Registro de cambios
 
-- **9/12/2026 · v2**: botones unificados en cuatro niveles (`.btn` pasa a verde azulado y Barlow); cabecera de la pregunta y títulos de bloque en rótulo Barlow; etiqueta de tema en verde azulado; enunciado a 17 px; fuera la barra de progreso vacía en las preguntas del día; zonas táctiles de 44 px en pestañas, píldora, marcador y «Mostrar PIN»; rojo del corte con contraste suficiente (`--cut`); bloques con esquinas redondeadas; «Dejar en blanco» pasa a botón terciario.
-- **28/11/2026 · v1**: estilo del ranking para todo (Barlow Condensed y verde azulado); cabecera compacta centrada; resumen semanal con filas del ranking.
+- **9/12/2026 · v3**: mundo «papel técnico»: neutros teñidos de verde azulado (`--bg`, `--surf`, `--card`, `--line`, `--ink`, `--mut`), Barlow para leer, gesto de la barra oblicua, opciones con casilla de letra, explicación en tarjetas teñidas con iconos SVG (fuera la barra lateral), sombras suaves (fuera las sombras duras), tarjeta de Entrar elevada, chevron y campana en SVG, detalles del navegador con la paleta, tintes oscuros menos saturados y entrada escalonada de la explicación.
+- **9/12/2026 · v2**: botones en cuatro niveles; rótulos en Barlow Condensed; fuera la barra de progreso vacía de las preguntas del día; zonas táctiles de 44 px; rojo del corte con contraste suficiente.
+- **28/11/2026 · v1**: estilo del ranking para todo (Barlow Condensed y verde azulado); cabecera compacta centrada.
