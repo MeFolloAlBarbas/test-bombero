@@ -146,3 +146,44 @@ test('loadSpell descarga el diccionario una sola vez y lo cachea',async()=>{
   assert.equal(a.check('habia'),false);
   resetSpellCache();
 });
+
+// 9/12/2026: una letra resaltada (negrita o color) dentro de una palabra no la parte en trozos.
+test('una letra en negrita o en color dentro de una palabra no es una falta',()=>{
+  for(const html of ['ex<b>t</b>intor','<b>H</b>ola mundo','<span style="color: rgb(170, 255, 255);"><b>e</b></span>xtintor','ca<font color="red">s</font>a','<strong>fue</strong>go']){
+    const {issues}=analyzeHtml(html,ctx);
+    assert.equal(issues.length,0,html+' → '+JSON.stringify(issues));
+  }
+  assert.deepEqual(tokenizeHtml('ex<b>t</b>intor').map(t=>t.word),['extintor']);
+});
+
+test('las etiquetas de bloque y los saltos de línea sí separan palabras',()=>{
+  assert.deepEqual(tokenizeHtml('hola<br>mundo').map(t=>t.word),['hola','mundo']);
+  assert.deepEqual(tokenizeHtml('<div>casa</div><div>fuego</div>').map(t=>t.word),['casa','fuego']);
+  assert.deepEqual(tokenizeHtml('<b>casa</b> <i>fuego</i>').map(t=>t.word),['casa','fuego']);
+});
+
+test('una palabra con formato dentro se corrige letra a letra sin mover las etiquetas',()=>{
+  const html='Ha<b>b</b>ia fuego';
+  const r=correctText(html,ctx);
+  assert.equal(r.text,'Ha<b>b</b>ía fuego');
+  assert.equal(r.applied,1);
+});
+
+test('si la corrección cambia la longitud de una palabra con formato, queda como sugerencia',()=>{
+  const {issues}=analyzeHtml('ex<b>t</b>intorr',ctx);
+  assert.equal(issues.length,1);
+  assert.equal(issues[0].safe,false);
+  const r=applyCorrections('ex<b>t</b>intorr',[{...issues[0],replacement:'extintor'}]);
+  assert.equal(r.applied,0);assert.equal(r.text,'ex<b>t</b>intorr');
+});
+
+test('las palabras con prefijo técnico y raíz conocida no son faltas',()=>{
+  const sp={check:w=>['tensiones','incendios','fuego'].includes(String(w).toLowerCase()),suggest:()=>['otra']};
+  for(const w of ['sobretensiones','Sobretensiones','contraincendios','cortafuego'.replace('corta','anti')])
+    assert.equal(analyzeHtml(w,{spell:sp}).issues.length,0,w);
+});
+
+test('una palabra desconocida sin ninguna sugerencia no se marca (probable tecnicismo)',()=>{
+  const sp={check:()=>false,suggest:()=>[]};
+  assert.equal(analyzeHtml('cortocircuitador',{spell:sp}).issues.length,0);
+});
