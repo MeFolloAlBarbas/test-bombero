@@ -67,3 +67,16 @@ test('el editor pinta campos editables y limpia los restos del navegador', ()=>{
   assert.match(h,/<mk-f data-f="Anverso"/);
   assert.equal(limpiarCampo('hola​<br><br>'),'hola');
 });
+
+test('pregunta anidada (9/12): texto libre; [...] misma tarjeta, [...]+ otra; cadena al estudiar', ()=>{
+  const c={Texto:'El Uso nace en {{c1::Sevilleja}}, pasa por {{c1::Buenasbodas}} y llega a {{c2::San Vicente}}',Extra:''};
+  assert.deepEqual(ordinales('mk-nested',c),[0,1],'dos tarjetas: la 1 con dos huecos y la 2');
+  const t1=pintar('mk-nested',c,0),t2=pintar('mk-nested',c,1);
+  assert.doesNotMatch(t1.frontHtml,/Sevilleja|Buenasbodas|San Vicente/,'en la 1 todo está oculto');
+  assert.match(t1.backHtml,/Sevilleja/);assert.doesNotMatch(t1.backHtml,/San Vicente/,'la siguiente sigue oculta al responder la 1');
+  assert.match(t2.frontHtml,/an-ok">Sevilleja/,'en la 2 se ven resueltas las anteriores');assert.doesNotMatch(t2.frontHtml,/San Vicente/);
+  assert.match(faltaParaGuardar('mk-nested',{Texto:'sin nada anidado'}),/\[\.\.\.\]/);
+  const legado={Enunciado:'Río Uso','Pregunta 1':'¿Nace?','Respuesta 1':'Sevilleja','Pregunta 2':'¿Embalse?','Respuesta 2':'San Vicente'};
+  assert.deepEqual(ordinales('mk-nested',legado),[0,1],'las notas del formato anterior siguen funcionando');
+  assert.equal(convertir('mk-nested','mk-cloze',c).campos.Texto,c.Texto,'pasa a Cloze sin perder nada');
+});

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {webcrypto} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {descifrar,abrirPaquete,puntoEnGeom,puntoRotulo,indexar,crearTarjetas,aciertoMapa,descifrarRegla,tramos,trocear,
-  estadoVacio,siguiente,responder,disponible,claveEstado,resumen,rangoComarcas,compactar,expandir,fusionarEstados} from '../monkey/territorio-app.js';
+  estadoVacio,siguiente,responder,disponible,claveEstado,resumen,rangoComarcas,compactar,expandir,fusionarEstados,colaFallos,masNuevas,entidad} from '../monkey/territorio-app.js';
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
 
 // Paquete sintético con la misma forma que el real (el real va cifrado y no se lee en las pruebas).
@@ -92,7 +92,9 @@ test('la ruta va de más a menos: primero comarcas, luego sus municipios, y los 
   assert.equal(rangoComarcas(s).get('com-a'),0);
   s=responder(s,'com-loc:com-a','again',t0+1000);
   assert.equal(disponible(T.find(t=>t.id==='mun-loc:mun-1'),s),false,'si se falla la comarca, se frena lo que depende de ella');
-  const venc=siguiente(T,s,{ahora:t0+60*60_000});assert.equal(venc.tipo,'repaso');assert.equal(venc.tarjeta.id,'com-loc:com-a');
+  // (9/12) Lo fallado no hace esperar: va a la cola de fallos, después de las nuevas, y no sale seguido de su hermana.
+  const sig=siguiente(T,s,{ahora:t0+2000,excluir:'com-loc:com-a'});assert.equal(sig.tipo,'nueva');assert.notEqual(sig.tarjeta.id.split(':')[1],'com-a','la hermana (com-nom:com-a) no sale justo después');
+  const cola=siguiente(T,s,{ahora:t0+2000,soloCola:true});assert.equal(cola.tipo,'cola');assert.equal(cola.tarjeta.id,'com-loc:com-a','la cola no espera los 15 minutos');
 });
 
 test('los repasos se guardan con el motor de Monkey y respetan el tope de nuevas',()=>{
@@ -147,4 +149,21 @@ test('sincronización: al fusionar gana la respuesta más reciente de cada tarje
   assert.equal(f.nuevas.n,5);assert.equal(f.config.nuevas,20);
   const g=fusionarEstados({...a,nuevas:{dia:'2026-12-10',n:1}},b);assert.deepEqual(g.nuevas,{dia:'2026-12-10',n:1},'el día más reciente manda');
   assert.equal(fusionarEstados(a,null),a);
+});
+
+test('cola de fallos: de peor a mejor, y se llega a ella al acabar las nuevas', ()=>{
+  const T=crearTarjetas(pkg());let s=estadoVacio();const t0=Date.UTC(2026,11,9,9);
+  s=responder(s,'com-loc:com-a','again',t0);s=responder(s,'com-loc:com-b','again',t0+1000);s=responder(s,'com-loc:com-b','again',t0+2000);
+  const q=colaFallos(T,s,t0+3000);assert.deepEqual(q.map(t=>t.id),['com-loc:com-b','com-loc:com-a'],'primero la que más veces has fallado hoy');
+  const r=siguiente(T,s,{ahora:t0+3000,limite:0});assert.equal(r.tipo,'cola','sin nuevas, sale la cola');assert.equal(r.tarjeta.id,'com-loc:com-b');
+  s=responder(s,'com-loc:com-b','good',t0+4000);assert.ok(!colaFallos(T,s,t0+5000).some(t=>t.id==='com-loc:com-b'),'acertada, sale de la cola');
+});
+
+test('al acabar las nuevas del día se puede seguir con más', ()=>{
+  const T=crearTarjetas(pkg());let s=estadoVacio();const t0=Date.UTC(2026,11,9,9);
+  s=responder(s,'com-cuantas:toledo','good',t0);
+  assert.equal(siguiente(T,s,{ahora:t0+1000,limite:1}).tipo,'limite');
+  s=masNuevas(s,5,t0+1000);const r=siguiente(T,s,{ahora:t0+2000,limite:1});assert.equal(r.tipo,'nueva');
+  s=responder(s,r.tarjeta.id,'good',t0+3000);assert.equal(s.nuevas.extra,5,'las extra se conservan al responder');
+  assert.equal(entidad('com-loc:com-a'),'com-a');
 });

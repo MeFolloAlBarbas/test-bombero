@@ -187,3 +187,11 @@ test('una palabra desconocida sin ninguna sugerencia no se marca (probable tecni
   const sp={check:()=>false,suggest:()=>[]};
   assert.equal(analyzeHtml('cortocircuitador',{spell:sp}).issues.length,0);
 });
+
+test('ortografía (9/12): inglés y vocabulario repetido del manual no se marcan; las tildes sí', async ()=>{
+  const {pareceExtranjera,contarVocabulario,MIN_FRECUENCIA}=await import('../monkey/spell.js');
+  for(const w of ['flashover','backdraft','spray','test','software','checklist'])assert.equal(pareceExtranjera(w),true,w);
+  for(const w of ['prevencion','manguera','hidrante','camion'])assert.equal(pareceExtranjera(w),false,w);
+  const v=contarVocabulario(['las bies del garaje','dos bies','tres bies','una sola vez']);
+  assert.equal(v.get('bies'),3);assert.ok(!v.has('sola'));assert.equal(MIN_FRECUENCIA,3);
+});

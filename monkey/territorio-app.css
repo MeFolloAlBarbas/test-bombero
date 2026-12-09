@@ -198,3 +198,7 @@ button.terr-op:hover{border-color:var(--nvac)}
 .terr-cfg{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.terr-cfg select{font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:34px;padding:0 6px}
 .terr.con-vias:not([data-capa=via]) .via:not(.on):not(.ok):not(.ko){opacity:.22}
 .terr.sin-carreteras.con-vias:not([data-capa=via]) .via:not(.on):not(.ok):not(.ko){display:none}
+/* Cola de fallos (9/12) */
+.terr-fallo{color:var(--cut,#c62f2e)}
+.terr-cola{min-height:36px;padding:0 12px;font-size:13px;white-space:nowrap}
+.terr-cola.on{border-color:var(--cut,#c62f2e);color:var(--cut,#c62f2e)}

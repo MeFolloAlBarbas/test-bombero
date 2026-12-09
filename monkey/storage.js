@@ -1,4 +1,4 @@
-import {answerCard, createOperationId, classifyCard, taskOriginCategory, localDayKey} from './core.js?v=1796836619';
+import {answerCard, createOperationId, classifyCard, taskOriginCategory, localDayKey} from './core.js?v=1796840111';
 
 export const DB_VERSION=4;
 const STORES={
@@ -82,7 +82,7 @@ export async function saveAnswerAtomic(db,{cardId,grade,sessionId,taskId,answere
         card.recentHistory=(card.recentHistory||[]).slice(-10);const last=card.recentHistory.at(-1);
         if(last){last.operationId=opId;last.deviceId=deviceId||'device';}
         card.revision=(old.revision||0)+1;
-        const review={id:opId,operationId:opId,cardId,grade,fromPhase:transition.fromPhase,toPhase:transition.toPhase,answeredAt,intervalMs:transition.intervalMs,dueAt:card.dueAt,dueDay:card.dueDay};
+        const review={id:opId,operationId:opId,cardId,grade,fromPhase:transition.fromPhase,fromGroup:classifyCard(old),toPhase:transition.toPhase,answeredAt,intervalMs:transition.intervalMs,dueAt:card.dueAt,dueDay:card.dueDay};
         const taskReq=taskId?tasks.get(taskId):null;
         const finish=()=>{
           cards.put(card);reviews.put(review);
