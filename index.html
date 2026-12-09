@@ -1540,7 +1540,7 @@ function home(){
   ${avisoUnico()}</div>
   <div id="pie" style="margin-top:auto;padding-top:14px;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto">
   <p class="note" style="margin:0 0 6px">Una pregunta cada hora de 9:00 a 20:00, de lunes a sábado.</p><p class="note" style="margin:0 0 6px">Entra desde cualquier móvil u ordenador con tu nombre y tu PIN.${syncNote?' '+syncNote:''}</p>
-  <p class="note cuenta" style="margin:0;display:flex;align-items:center;gap:6px"><span><a href="#" id="chName">Cambiar PIN</a> · <a href="#" id="chNom">Cambiar nombre</a> · <a href="privacidad.html">Privacidad</a> · <a href="#" id="lo">Salir</a></span><a href="#practica" class="mate" style="margin-left:auto" title="Practicar el minijuego" aria-label="Practicar el minijuego">+ − × ÷</a></p></div></div>`;
+  <p class="note cuenta" style="margin:0;display:flex;align-items:center;gap:6px"><span><a href="#" id="chName">Cambiar PIN</a> · <a href="#" id="chNom">Cambiar nombre</a> · <a href="#" id="lo">Salir</a></span><a href="#practica" class="mate" style="margin-left:auto" title="Practicar el minijuego" aria-label="Practicar el minijuego">+ − × ÷</a></p></div></div>`;
   const bd=document.getElementById('bDay');if(bd)bd.onclick=()=>go('dia-'+key);{const bh=document.getElementById('bHistH');if(bh)bh.onclick=()=>go('historial')}bindPush();bindComBar();
   document.getElementById('chName').onclick=e=>{e.preventDefault();askName(true)};document.getElementById('chNom').onclick=e=>{e.preventDefault();askName('nombre')};
   document.getElementById('lo').onclick=e=>{e.preventDefault();logout()};
