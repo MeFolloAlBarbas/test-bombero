@@ -380,3 +380,5 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-zoom button:hover{background:var(--nvacb,rgba(47,111,115,.1))}
 #monkey-root[data-fs="1"] .mk-zoom{bottom:14px;right:14px}
 @media(prefers-reduced-motion:reduce){.mk-zoom{transition:none}}
+/* Botón «+» (crear mazo o tarjeta): icono centrado (9/12) */
+.monkey-app .mk-add{width:44px;min-width:44px;min-height:44px;padding:0;display:inline-grid;place-items:center}
