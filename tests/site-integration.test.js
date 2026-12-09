@@ -69,7 +69,7 @@ test('el único Service Worker conserva Firebase Messaging e incorpora los módu
   assert.doesNotMatch(sw,/firebase-admin|serviceAccount|private_key/i);
 });
 
-test('Monkey registra el mismo Service Worker existente para habilitar la caché offline',async()=>{const fs=await import('node:fs');const main=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8');const worker=fs.readFileSync(new URL('../firebase-messaging-sw.js',import.meta.url),'utf8');assert.match(main,/new URL\('\.\.\/firebase-messaging-sw\.js',import\.meta\.url\)/);assert.match(main,/serviceWorker\.register\(workerUrl/);assert.match(worker,/const APP_CACHE = 'tbm-app-shell-v7'/);assert.match(worker,/'monkey\/media-utils\.js'/);assert.match(worker,/notificationclick/);});
+test('Monkey registra el mismo Service Worker existente para habilitar la caché offline',async()=>{const fs=await import('node:fs');const main=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8');const worker=fs.readFileSync(new URL('../firebase-messaging-sw.js',import.meta.url),'utf8');assert.match(main,/new URL\('\.\.\/firebase-messaging-sw\.js',import\.meta\.url\)/);assert.match(main,/serviceWorker\.register\(workerUrl/);assert.match(worker,/const APP_CACHE = 'tbm-app-shell-v8'/);assert.match(worker,/'monkey\/media-utils\.js'/);assert.match(worker,/notificationclick/);});
 
 test('la biblioteca conserva Importar Mazo como acción principal y edición manual como acción secundaria',()=>{
   const main=read('monkey/main.js');
@@ -87,7 +87,7 @@ test('las versiones de aplicación, archivo de versión y caché del Service Wor
   const sw=read('firebase-messaging-sw.js');
   assert.match(html,new RegExp(`const APPV='${version}'`));
   assert.match(html,new RegExp(`monkey/monkey\\.css\\?v=${version}`));
-  assert.match(sw,/const APP_CACHE = 'tbm-app-shell-v7'/);
+  assert.match(sw,/const APP_CACHE = 'tbm-app-shell-v8'/);
 });
 
 test('todos los recursos precargados por el Service Worker existen en el paquete',()=>{
@@ -284,7 +284,11 @@ test('la ortografía se avisa durante el estudio sin interrumpir el repaso',()=>
   assert.match(m,/data-action="study-spell"/);
   assert.match(m,/function applyStudySpellFix\(/);
   assert.match(m,/La tarjeta conserva su progreso/);
-  assert.match(m,/if\(view==='study'\|\|view==='card'\)refreshStudySpell\(\)/,'La tarjeta se analiza al mostrarse');
+  assert.match(m,/if\(view==='study'\|\|view==='card'\)scheduleStudySpell\(\)/,'La tarjeta se revisa después de pintarse');
+  assert.match(m,/function scheduleStudySpell\(/);
+  assert.match(m,/new Worker\(spellWorkerUrl\(\),\{type:'module'\}\)/,'El análisis no debe bloquear el pase de tarjeta');
+  assert.match(m,/function analyzeInSpellWorker\(/);
+  assert.ok(fs.existsSync(path.join(root,'monkey/spell-worker.js')));
 });
 test('la revisión ortográfica permite corregir varias tarjetas con resumen y deshacer',()=>{
   const m=read('monkey/main.js');

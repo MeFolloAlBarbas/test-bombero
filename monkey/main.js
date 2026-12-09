@@ -1,17 +1,17 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask} from './core.js?v=1796612701';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796612701';
-import * as drive from './drive.js?v=1796612701';
-import {createSync} from './sync.js?v=1796612701';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796612701';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796612701';
-import {planLoad,countStudyDays} from './reparto.js?v=1796612701';
-import {parseSearch,searchCards} from './search.js?v=1796612701';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796612701';
-import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1796612701';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796612701';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796612701';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796612701';
-import {analyzeHtml,analyzeFields,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml} from './spell.js?v=1796612701';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask} from './core.js?v=1796612801';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796612801';
+import * as drive from './drive.js?v=1796612801';
+import {createSync} from './sync.js?v=1796612801';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796612801';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796612801';
+import {planLoad,countStudyDays} from './reparto.js?v=1796612801';
+import {parseSearch,searchCards} from './search.js?v=1796612801';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796612801';
+import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1796612801';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796612801';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796612801';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796612801';
+import {analyzeHtml,analyzeFields,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml} from './spell.js?v=1796612801';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -29,6 +29,10 @@ let spellReview={items:[],index:0,filter:'',loading:false,error:'',token:0,batch
 // Aviso discreto de ortografía en la tarjeta que se está estudiando. No modifica nada
 // hasta que el usuario elige una sugerencia.
 let spellStudy={cardId:null,items:[],open:false,token:0,cache:new Map()};
+// El análisis de la tarjeta que se estudia se hace en un worker: el diccionario (680 KB) y
+// las sugerencias son costosos y no deben bloquear el pase a la siguiente tarjeta.
+let spellWorker=null,spellWorkerSeq=0,spellWorkerFailed=false,studySpellTimer=null;
+const spellWorkerPending=new Map();
 
 export async function mount(target){
   if(root&&root!==target)unmount();root=target;const ctx=window.MonkeyContext?.()||{};const user=scopedUser(ctx);
@@ -102,7 +106,7 @@ let escLocked=false;
 // Esc se reserva al entrar en pantalla completa (toggleFullscreen) y no se toca mientras dura: cada lock/unlock hace que Chrome
 // vuelva a enseñar su aviso. Aquí solo se suelta si ya no se está en pantalla completa.
 function syncEscLock(){if(!escLocked)return;const fs=!!(root&&(document.fullscreenElement===root||document.webkitFullscreenElement===root));if(fs)return;escLocked=false;try{navigator.keyboard?.unlock?.();}catch{}}
-function renderView(){$('.mk-ring',root)?.classList.toggle('on',planActive());if(view!=='editor'&&!(editing&&(view==='study'||view==='card')))spellEditorUndo=null;queueMicrotask(syncEscLock);if(view!=='study'&&view!=='card'&&isFs())toggleFullscreen(false);rememberStudy();const v=$('#mk-view',root);if(!v)return;for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];if(view==='library')v.innerHTML=libraryHTML();else if(view==='study')swapStudyView(v,studyHTML());else if(view==='card')swapStudyView(v,previewHTML());else if(view==='search')v.innerHTML=searchHTML();else if(view==='spell')v.innerHTML=spellReviewHTML();else if(view==='settings')v.innerHTML=settingsHTML();else if(view==='statistics')v.innerHTML=statisticsHTML();else if(view==='editor')v.innerHTML=editorHTML();else if(view==='transfer'){v.innerHTML=transferHTML();paintSyncStats().catch(()=>{});paintConflicts().catch(()=>{});}if((view==='study'&&currentCard)||(view==='card'&&previewCard))hydrateFrames();if(view==='editor'||((view==='study'||view==='card')&&editing&&editingHtml))hydrateRich();if(view==='spell')bindSpellSwipe();if(view==='study'||view==='card')refreshStudySpell().catch(()=>{});pendingFlash=null;armHistory();}
+function renderView(){$('.mk-ring',root)?.classList.toggle('on',planActive());if(view!=='editor'&&!(editing&&(view==='study'||view==='card')))spellEditorUndo=null;queueMicrotask(syncEscLock);if(view!=='study'&&view!=='card'&&isFs())toggleFullscreen(false);rememberStudy();const v=$('#mk-view',root);if(!v)return;for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];if(view==='library')v.innerHTML=libraryHTML();else if(view==='study')swapStudyView(v,studyHTML());else if(view==='card')swapStudyView(v,previewHTML());else if(view==='search')v.innerHTML=searchHTML();else if(view==='spell')v.innerHTML=spellReviewHTML();else if(view==='settings')v.innerHTML=settingsHTML();else if(view==='statistics')v.innerHTML=statisticsHTML();else if(view==='editor')v.innerHTML=editorHTML();else if(view==='transfer'){v.innerHTML=transferHTML();paintSyncStats().catch(()=>{});paintConflicts().catch(()=>{});}if((view==='study'&&currentCard)||(view==='card'&&previewCard))hydrateFrames();if(view==='editor'||((view==='study'||view==='card')&&editing&&editingHtml))hydrateRich();if(view==='spell')bindSpellSwipe();if(view==='study'||view==='card')scheduleStudySpell();pendingFlash=null;armHistory();}
 function treeRows(nodes,depth=0,action='study-deck'){return nodes.map(d=>{const counts=dueCountsFor(new Set([d.id,...collectDesc(d)]));const expanded=expandedDecks.has(d.id);return `<div class="mk-deck-wrap"><div class="mk-deck-row" data-deck="${esc(d.id)}" style="--depth:${depth}"><button class="mk-expand" data-action="expand" data-id="${esc(d.id)}" aria-label="${expanded?'Contraer':'Expandir'}" ${d.children.length?'':'disabled'}>${d.children.length?(expanded?'▾':'▸'):'·'}</button><button class="mk-deck-name" data-action="${action}" data-id="${esc(d.id)}">${esc(d.name)}</button><div class="mk-counts"><span class="new" title="">${counts.new}</span><span class="learning">${counts.learning}</span><span class="review">${counts.review}</span></div><button class="mk-more" data-action="deck-menu" data-id="${esc(d.id)}" aria-label="Opciones del mazo">⋯</button>${masteryLine(d)}</div>${expanded&&d.children.length?`<div class="mk-children">${treeRows(d.children,depth+1,action)}</div>`:''}</div>`;}).join('');}
 const expandedDecks=new Set();function collectDesc(d){const out=[];const walk=x=>{for(const c of x.children||[]){out.push(c.id);walk(c);}};const all=treeSnapshot||[];const target=typeof d==='string'?d:d?.id;const find=n=>{for(const x of n){if(x.id===target)return x;const y=find(x.children||[]);if(y)return y;}return null;};const node=find(all);if(node)walk(node);return out;}let treeSnapshot=[];
 async function maybeUpdateAdaptiveCapacity(){if(!Number.isFinite(cache.settings.capacityTarget))return;
@@ -338,7 +342,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796612701',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796612801',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -412,7 +416,7 @@ function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]);
   
-  const {exportApkg}=await import('./anki-export.js?v=1796612701');
+  const {exportApkg}=await import('./anki-export.js?v=1796612801');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards,notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast('Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -985,14 +989,60 @@ function spellSignature(fields){
   }
   return `${Object.keys(fields).length}:${(hash>>>0).toString(36)}`;
 }
-function spellAllIssues(card,spell,whitelist){
-  const fields=spellCardFields(card),ignored=spellIgnoredForCard(card),out=[];
-  for(const [field,value] of Object.entries(fields)){
-    const text=String(value??'');
-    const issues=analyzeHtml(text,{spell,whitelist,ignoredWords:ignored[field]||new Set()}).issues;
-    for(const issue of issues)out.push({...issue,field,cardId:card.id,deckId:card.deckId,deckPath:card.deckPath||'',context:spellContext(text,issue.word)});
+// Convierte los fallos por campo (vengan del hilo principal o del worker) en la lista
+// que usa la interfaz, con su tarjeta, mazo y contexto.
+function spellIssuesForCard(card,byField){
+  const fields=spellCardFields(card),out=[];
+  for(const [field,issues] of Object.entries(byField||{})){
+    const text=String(fields[field]??'');
+    for(const issue of issues||[])out.push({...issue,field,cardId:card.id,deckId:card.deckId,deckPath:card.deckPath||'',context:spellContext(text,issue.word)});
   }
   return groupIssues(out);
+}
+function spellAllIssues(card,spell,whitelist){
+  const fields=spellCardFields(card),ignored=spellIgnoredForCard(card),byField={};
+  for(const [field,value] of Object.entries(fields)){
+    byField[field]=analyzeHtml(String(value??''),{spell,whitelist,ignoredWords:ignored[field]||new Set()}).issues;
+  }
+  return spellIssuesForCard(card,byField);
+}
+function spellWorkerUrl(){
+  const version=new URL(import.meta.url).search;
+  return new URL(`./spell-worker.js${version}`,import.meta.url);
+}
+function getSpellWorker(){
+  if(spellWorker||spellWorkerFailed||typeof Worker!=='function')return spellWorker;
+  try{
+    spellWorker=new Worker(spellWorkerUrl(),{type:'module'});
+    spellWorker.onmessage=event=>{
+      const message=event.data||{},pending=spellWorkerPending.get(message.id);
+      if(!pending)return;
+      spellWorkerPending.delete(message.id);
+      if(message.type==='result')pending.resolve(message.issues||{});
+      else pending.reject(new Error(message.message||'No se pudo revisar la ortografía.'));
+    };
+    spellWorker.onerror=()=>{
+      spellWorkerFailed=true;try{spellWorker.terminate();}catch{}
+      spellWorker=null;
+      for(const pending of spellWorkerPending.values())pending.reject(new Error('No se pudo iniciar el corrector ortográfico.'));
+      spellWorkerPending.clear();
+    };
+  }catch{spellWorker=null;spellWorkerFailed=true;}
+  return spellWorker;
+}
+function analyzeInSpellWorker(fields,ignored,whitelist){
+  const worker=getSpellWorker();
+  if(!worker)return Promise.reject(new Error('Sin worker de ortografía.'));
+  const id=++spellWorkerSeq;
+  return new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>{spellWorkerPending.delete(id);reject(new Error('El corrector ortográfico tardó demasiado.'));},15000);
+    spellWorkerPending.set(id,{
+      resolve:value=>{clearTimeout(timer);resolve(value);},
+      reject:error=>{clearTimeout(timer);reject(error);}
+    });
+    try{worker.postMessage({type:'analyze',id,fields,ignored,whitelist:[...whitelist]});}
+    catch(error){spellWorkerPending.delete(id);clearTimeout(timer);reject(error);}
+  });
 }
 function spellSuggestionButtons(issue,action){
   const attrs=`data-action="${action}" data-id="${esc(issue.cardId||'')}" data-f="${esc(issue.field||'')}" data-word="${esc(issue.word||'')}"`;
@@ -1003,18 +1053,38 @@ function spellSuggestionButtons(issue,action){
 function studySpellSlotHTML(){return '<span class="mk-spell-slot" id="mk-study-spell"></span>';}
 function studySpellPanelHTML(){return '<div class="mk-spell-panel" id="mk-study-spell-panel" hidden></div>';}
 function spellStudyCard(){return view==='study'?currentCard:view==='card'?previewCard:null;}
+// Se revisa poco después de pintar la tarjeta: así responder o pasar de tarjeta
+// nunca espera al diccionario. Si el usuario avanza antes, el aviso se reprograma.
+function scheduleStudySpell(delay=700){
+  if(studySpellTimer)clearTimeout(studySpellTimer);
+  studySpellTimer=setTimeout(()=>{
+    studySpellTimer=null;
+    if(view!=='study'&&view!=='card')return;
+    if(busy||editing)return scheduleStudySpell(delay);
+    refreshStudySpell().catch(()=>{});
+  },delay);
+}
 async function refreshStudySpell(){
   const card=spellStudyCard(),slot=$('#mk-study-spell',root),panel=$('#mk-study-spell-panel',root);
-  if(!card||!slot||!panel||editing)return;
+  if(!card||!slot||!panel||editing||busy)return;
   if(spellStudy.cardId!==card.id){spellStudy.cardId=card.id;spellStudy.items=[];spellStudy.open=false;}
   const token=++spellStudy.token,fields=spellCardFields(card);
   const key=`${card.id}|${spellSignature(fields)}`;
   let items=spellStudy.cache.get(key);
   if(!items){
     try{
-      const spell=await loadSpell();
+      const ignored=spellIgnoredForCard(card),ignoredArrays={};
+      for(const [field,words] of Object.entries(ignored))ignoredArrays[field]=[...words];
+      const whitelist=spellWhitelist();
+      let byField;
+      try{byField=await analyzeInSpellWorker(fields,ignoredArrays,whitelist);}
+      catch{
+        // Sin worker (navegador antiguo o fallo al cargarlo): se hace aquí, solo como reserva.
+        const spell=await loadSpell();byField={};
+        for(const [field,value] of Object.entries(fields))byField[field]=analyzeHtml(String(value??''),{spell,whitelist,ignoredWords:ignored[field]||new Set()}).issues;
+      }
       if(token!==spellStudy.token||(view!=='study'&&view!=='card'))return;
-      items=spellAllIssues(card,spell,spellWhitelist());
+      items=spellIssuesForCard(card,byField);
       if(spellStudy.cache.size>60)spellStudy.cache.clear();
       spellStudy.cache.set(key,items);
     }catch(e){console.warn('[Monkey] No se pudo revisar la ortografía de la tarjeta:',e);items=[];}
