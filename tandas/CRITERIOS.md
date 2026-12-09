@@ -9,13 +9,19 @@ proyecto (`claude/entrenamiento-tests.md`); si hay contradicción, mandan las no
   apartado de repaso de pasadas), pero el calendario no la vuelve a usar. Tampoco se cambia nunca un día de hoy o
   anterior en plan.json. `scripts/sin_repetir.py` lo comprueba al ampliar el calendario.
 
-## Aprobación automática, SIN excepciones (desde el 9/12/2026)
-- Usuario, 9/12/2026: «ya no hace falta que dé el visto bueno a las preguntas generadas». TODAS las preguntas entran solas
-  en la web cada noche: también las de deducir (`ded: 1`), las basadas en una errata del temario, las de Edificaciones I-III /
-  Técnicas de estabilización y las de formato o redacción nueva. **Ya no se marca `revisar` ni se aparta nada en
-  `tandas/revisar/`.** (Del 27/11 al 9/12 esas se apartaban para verlas con él; eso se acabó.)
-- Como ya nadie las mira antes, lo que antes se marcaba se cuida más, no menos: si dudas de un dato, de que se entienda o de
-  que solo haya una respuesta defendible, corrígela o quítala; nunca se sube una pregunta dudosa.
+## Aprobación automática, salvo deducir y erratas (desde el 9/12/2026, noche)
+- Usuario, 9/12/2026 (22:28): «quiero ver las preguntas de deducir y de erratas antes de que se suban, pero que se sigan
+  haciendo preguntas mientras yo no las veo». Todas las demás entran solas cada noche, como siempre.
+- **Se apartan solas** (`aprobar.py` lo hace sin opciones) en `tandas/revisar/AAAA-MM-DD.json`: las de deducir (`ded: 1`), las
+  basadas en una errata del temario (**márcalas con `"errata": true`**) y cualquiera marcada `revisar` (úsalo solo si dudas
+  de verdad; lo normal es corregirla o quitarla). Las fichas de la lista `"erratas"` del lote esperan con ellas.
+- Mientras el usuario no las vea se siguen haciendo preguntas, también las 6 de deducir de cada noche: se acumulan en
+  `tandas/revisar/`. No esperes ni pares por eso, y no cuentes las apartadas como «entradas» en el aviso: di cuántas hay
+  esperando en total (`python3 scripts/revisar.py`, última línea).
+- Las publica o descarta un chat con el usuario: `python3 scripts/revisar.py publicar 1401,1405` / `descartar 1402`
+  (`publicar todas` para todas). Las tareas programadas NUNCA las publican ni las descartan.
+- Lo demás se cuida igual que si nadie lo mirara: si dudas de un dato, de que se entienda o de que solo haya una respuesta
+  defendible, corrígela o quítala; nunca se sube una pregunta dudosa.
 - Pregunta basada en una errata: además de su bloque «Ojo» (ver «Temas delicados»), añade su ficha al lote en la lista
   `"erratas"` con el formato de `laboratorio.json` → `err` (`t`, `tema`, `m`, `dice`, `real`…; `dice` en una frase breve, sin
   copiar párrafos del manual). `aprobar.py` la pasa a laboratorio.json (sin repetir título).
@@ -226,7 +232,7 @@ Resultado de la prueba del 28/11 (seguimos buscando la fórmula):
   (250 ppm de CO: ERA, el ABEK no retiene CO) y **1362** (red mallada: cerrar también el otro lado) — «me gustan bastante
   bastante». **Rechazada 1360** (regleta quemada por borne flojo → rehacer la conexión): «se deduce», la correcta es el
   arreglo obvio que haría cualquiera; la trampa tiene que hacer dudar al que sabe, no solo al que no sabe.
-**Desde el 9/12/2026 las de deducir entran directamente, sin `revisar`** (antes el usuario las veía una a una). **Las hace SOLO
+**Desde el 9/12/2026 (noche) las de deducir vuelven a esperar a que el usuario las vea**: `aprobar.py` las aparta solas en `tandas/revisar/` (ver «Aprobación automática»). **Las hace SOLO
 la tarea 1 (20:37): exactamente 6 en total cada noche**, una por día de calendario (lunes a sábado), muy cuidadas y de temas
 distintos, aplicando lo aprendido de las aceptadas y rechazadas de arriba. **Las tareas 2 a 5 NO hacen ninguna pregunta de deducir.**
 **DESTINO ACTUAL (usuario, 3/12/2026): «de momento no va a haber pregunta extra de las 20, así que vete metiéndolas según
