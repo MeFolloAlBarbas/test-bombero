@@ -91,6 +91,17 @@ Como mucho hay un botón principal por pantalla.
 - **Monkey · barra**: marca a la izquierda y un solo botón «Herramientas» (icono de cuadrícula, chevron y punto de estado de la sincronización). Despliega un menú: Buscar, Revisar ortografía, Repartir la carga (la imagen del anillo, a propósito), Reglas mnemotécnicas y, tras un separador, Sincronización y copias y Configuración. Cada opción lleva icono en una casilla, nombre y una línea de ayuda. El menú se abre con escala y desvanecimiento desde la esquina y sus opciones aparecen escalonadas. Se cierra al tocar fuera o con Esc, y se recorre con ↑ y ↓.
 - **Monkey · ortografía**: en el estudio, una ficha ámbar con el icono y el número de posibles faltas. En el editor, un botón con icono y `Ctrl+7` visible en ordenador. El panel de sugerencias va en `--surf`.
 - **Tarjetas de Monkey** (marcos `iframe`): `color-scheme: normal` siempre. Si heredaran el modo oscuro, el navegador les pondría un fondo blanco opaco y las tarjetas de texto claro no se leerían (incidencia del 9/12).
+- **Territorio (CPEIS Toledo)**: el mapa es el protagonista (superficie `--surf`, radio 14 px) y a su lado va un panel de 340 px; en móvil, la pregunta va encima del mapa. Pestañas Practicar · Explorar · Esquemas, con la misma píldora que el resto.
+  - Comarcas en diez tonos apagados (de `--c0` a `--c9`) y una variante para oscuro. Ríos en azul, embalses en azul más claro, sierras en ocre translúcido y carreteras por tipo: autovías en azul, nacionales en rojo, autonómicas en verde, locales en morado. Los resaltes usan `--nvac`; el acierto, verde; el fallo, rojo.
+  - Los trazos y los rótulos mantienen su tamaño en pantalla con cualquier zoom. En Practicar no se ven nombres hasta responder.
+  - Las respuestas se estudian en bloques, nunca como nombres seguidos:
+    - recorridos numerados y agrupados por comarca, con su color;
+    - tablas con cabecera en rótulo y cifras alineadas;
+    - cifra grande con la regla mnemotécnica descifrada letra a letra;
+    - grupos de fichas, y preguntas tipo examen con casilla de letra.
+  - Un recorrido largo se parte en tramos de 7 como mucho.
+  - Esquemas: secciones plegables con chevron.
+  - Botones de valoración Otra vez · Difícil · Bien con la tecla encima. Si la respuesta de mapa o de test es errónea, solo vale «Otra vez».
 - **Ranking**: tu fila con tinte `--nvacb` y borde completo de `--nvac` al 45 %. El líder solo lleva la medalla de oro. Los favoritos llevan el nombre en `--nvac`. `--cut` se usa solo en el corte.
 
 ## Detalles del navegador (también son diseño)
@@ -110,6 +121,8 @@ Como mucho hay un botón principal por pantalla.
 - Ninguno de diseño conocido. Revisar en un móvil real el menú de Monkey, la transición de oposición y los días anteriores.
 
 ## Registro de cambios
+
+- **9/12/2026 · v3.3**: Territorio de CPEIS Toledo (mapa interactivo, prácticas con el motor de Monkey y vista Esquemas). Los colores y bloques se describen en Componentes.
 
 - **9/12/2026 · v3.2**: menú «Herramientas» en Monkey (sustituye la fila de iconos); iconos SVG en Monkey (lupa, ortografía, más, +); el anillo original se conserva en «Repartir la carga»; ficha y botones de ortografía; campos del editor visibles en claro; días anteriores por semanas; vista de un día con navegación y filtros; Panel rediseñado; transición al cambiar de oposición; ventanas emergentes elevadas; arreglo del fondo blanco de las tarjetas en oscuro.
 - **9/12/2026 · v3.1**: fuera el rótulo «Pregunta de las 9:00 · solo se puede responder hoy · fecha» en las preguntas del día; selector de Laboratorio, tarjetas de Fallos y Monkey con la voz de v3.

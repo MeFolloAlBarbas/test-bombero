@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest?v=4">
-<link rel="stylesheet" href="monkey/monkey.css?v=1796819040">
+<link rel="stylesheet" href="monkey/monkey.css?v=1796833084">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -726,7 +726,7 @@ b.neg,.hd-sem h3 b.neg{color:var(--kot)}
 #after .sec2:nth-of-type(2){animation-delay:.06s}#after .sec2:nth-of-type(3){animation-delay:.12s}#after .sec2:nth-of-type(4){animation-delay:.18s}#after .sec2:nth-of-type(5){animation-delay:.24s}
 @media(prefers-reduced-motion:reduce){#after .sec2,#after .res{animation:none}header .tabs a{transition:none}}
 </style>
-<script>const APPV='1796819040';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
+<script>const APPV='1796833084';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
@@ -1108,7 +1108,7 @@ function toledoHome(){
   <p class="note">Elige una herramienta. El progreso de Madrid y el de Toledo se guardan por separado.</p>
   <div class="modes">
     <div class="mode"><h2>Monkey</h2><p>Mazos, tarjetas y repasos de Toledo, separados de Madrid y guardados en este dispositivo.</p><button class="btn" data-go="toledo/monkey">Abrir Monkey</button></div>
-    <div class="mode"><h2>Territorio</h2><p>Prepara y comprueba el paquete de datos geográficos del temario.</p><button class="btn sec" data-go="toledo/territorio">Abrir Territorio</button></div>
+    <div class="mode"><h2>Territorio</h2><p>Mapa interactivo de la provincia: comarcas, municipios, ríos, sierras y picos, con repasos como en Monkey.</p><button class="btn sec" data-go="toledo/territorio">Abrir Territorio</button></div>
   </div></div>`;
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 }
@@ -1122,64 +1122,13 @@ function toledoMonkey(){
   slot.replaceWith(el);
   if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v='+APPV).then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
 }
-// Territorio todavía no crea tarjetas: solo comprueba el paquete que entregue Claude.
-let TERR={resultado:null,nombre:''};
-const TERR_PLANTILLA=`{
-  "schema": 1,
-  "oposicion": "toledo",
-  "fuente": "Temario CPEIS Toledo",
-  "entidades": [
-    {
-      "id": "ejemplo-comarca",
-      "nombre": "Nombre",
-      "categoria": "comarca",
-      "geometria": {"type": "Polygon", "coordinates": [[[-4.0,39.9],[-3.9,39.9],[-3.9,40.0],[-4.0,40.0],[-4.0,39.9]]]},
-      "relaciones": [{"tipo": "contiene", "destino": "ejemplo-municipio"}],
-      "fuente": "Territorio - 01",
-      "nivel": 1,
-      "dificultad": 1,
-      "validacion": "pendiente"
-    }
-  ],
-  "ejercicios": []
-}`;
+// Territorio: mapa y repaso (monkey/territorio-app.js). Los datos viajan cifrados con la clave del temario.
 function toledoTerritorio(){
-  app.innerHTML=`<div class="top"><span>CPEIS Toledo</span><span>Territorio · datos</span></div>
-  <div class="mode" style="max-width:620px;margin:0 auto">
-    <h2>Territorio</h2>
-    <p>El mapa y los ejercicios se activarán cuando esté cargado el paquete de datos del temario. Aquí puedes comprobarlo antes de usarlo: no se crea contenido ni se inventan elementos.</p>
-    <div class="nav" style="margin:0"><button class="btn" id="terrPick">Cargar paquete .json</button><button class="btn sec" data-go="toledo">Volver</button></div>
-    <input id="terrFile" type="file" accept=".json,application/json" hidden>
-  </div>
-  <div id="terrOut" aria-live="polite"></div>
-  <details class="mode" style="max-width:620px;margin:14px auto 0"><summary style="cursor:pointer;font-weight:600">Formato esperado</summary>
-  <pre style="white-space:pre-wrap;overflow:auto;font-size:12.5px;line-height:1.5;margin:10px 0 0">${esc(TERR_PLANTILLA)}</pre></details>`;
-  const file=document.getElementById('terrFile');
-  document.getElementById('terrPick').onclick=()=>file.click();
-  app.querySelector('[data-go]').onclick=()=>go('toledo');
-  file.onchange=async()=>{const f=file.files&&file.files[0];if(!f)return;file.value='';await cargarTerritorio(f)};
-  pintarTerritorio();
-}
-async function cargarTerritorio(file){
-  const out=document.getElementById('terrOut');
-  if(out)out.innerHTML='<p class="note" role="status">Comprobando el paquete…</p>';
-  let pkg;try{pkg=JSON.parse(await file.text())}catch(e){TERR={resultado:null,nombre:file.name};if(out)out.innerHTML='<div class="mode" style="max-width:620px;margin:14px auto 0"><h3>No se puede leer</h3><p>El archivo no es un JSON válido.</p></div>';return}
-  try{const mod=await import('./monkey/territorio.js?v='+APPV);TERR={resultado:mod.validateTerritorioPackage(pkg),nombre:file.name}}
-  catch(e){TERR={resultado:null,nombre:file.name};if(out)out.innerHTML='<div class="mode" style="max-width:620px;margin:14px auto 0"><h3>No se ha podido comprobar</h3><p>'+esc(e&&e.message||e)+'</p></div>';return}
-  pintarTerritorio();
-}
-function pintarTerritorio(){
-  const out=document.getElementById('terrOut');if(!out)return;
-  const r=TERR.resultado;if(!r){out.innerHTML='';return}
-  const s=r.stats||{};
-  const list=(items)=>items.length?`<ul>${items.slice(0,40).map(x=>`<li><b>${esc(x.path)}</b> · ${esc(x.message)}</li>`).join('')}${items.length>40?`<li>… y ${items.length-40} más</li>`:''}</ul>`:'';
-  out.innerHTML=`<div class="mode" style="max-width:620px;margin:14px auto 0">
-  <h3>${r.ok?'Paquete válido':'Paquete con errores'} <span class="meta">${esc(TERR.nombre)}</span></h3>
-  <p>${s.entidades||0} entidades · ${s.relaciones||0} relaciones · ${s.ejercicios||0} ejercicios · ${s.categorias||0} categorías</p>
-  ${r.errors.length?`<h4>Errores (${r.errors.length})</h4>${list(r.errors)}`:''}
-  ${r.warnings.length?`<h4>Avisos (${r.warnings.length})</h4>${list(r.warnings)}`:''}
-  ${r.ok?'<p class="note">El paquete cumple el contrato. La visualización del mapa y la generación de tarjetas se conectarán en la siguiente fase; este paso no crea tarjetas.</p>':''}
-  </div>`;
+  if(window.TERR_EL&&app.contains(window.TERR_EL))return;
+  app.innerHTML='<div id="terr-root"></div>';
+  const el=window.TERR_EL=document.getElementById('terr-root');
+  import('./monkey/territorio-app.js?v='+APPV).then(m=>m.mount(el,{usuario:NAME,volver:()=>go('toledo')}))
+    .catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Territorio: '+esc(e&&e.message||e)+'. Recarga la página e inténtalo de nuevo.</p>'});
 }
 function render(){
   if(BLOQ){app.innerHTML='<div class="bloq"><h2>Acceso desactivado</h2><p>El administrador ha desactivado tu acceso a la web.</p></div>';document.querySelectorAll('nav,header nav,#tabs').forEach(n=>n.style.display='none');return}
@@ -1644,7 +1593,7 @@ function tarjetas(){
          el mismo, sin abrir Monkey dos veces a la vez (eso dejaba «Abriendo Monkey…» para siempre) ni perder la tarjeta en curso. */
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty" role="status">Abriendo Monkey…</p>';}
       slot.replaceWith(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1796819040').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1796833084').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();segBind();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();segBind();return}

@@ -1,0 +1,131 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {webcrypto} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {descifrar,abrirPaquete,puntoEnGeom,puntoRotulo,indexar,crearTarjetas,aciertoMapa,descifrarRegla,tramos,trocear,
+  estadoVacio,siguiente,responder,disponible,claveEstado,resumen,rangoComarcas} from '../monkey/territorio-app.js';
+if(!globalThis.crypto)globalThis.crypto=webcrypto;
+
+// Paquete sintético con la misma forma que el real (el real va cifrado y no se lee en las pruebas).
+const cuadro=(x,y,w=.1,h=.1)=>[[[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]]]];
+const pkg=()=>({schema:2,oposicion:'toledo',pendiente:[],
+  comarcas:[{id:'com-a',nombre:'Comarca A',municipios:['mun-1','mun-2','mun-3']},{id:'com-b',nombre:'Comarca B',municipios:['mun-4']}],
+  municipios:[{id:'mun-1',nombre:'Uno',comarca:'com-a',geom:cuadro(-4.0,39.8)},{id:'mun-2',nombre:'Dos',comarca:'com-a',geom:cuadro(-3.9,39.8)},
+    {id:'mun-3',nombre:'Tres',comarca:'com-a',geom:cuadro(-3.8,39.8)},{id:'mun-4',nombre:'Cuatro',comarca:'com-b',geom:cuadro(-3.7,39.8)}],
+  borde_comarcas:[],borde_provincia:[],
+  rios:[{id:'rio-x',nombre:'Río X',corto:'X',margen:'principal',municipios:['mun-1','mun-2','mun-3','mun-4'],fuera:[],afluentes:[],afluentes_der:['Y'],afluentes_izq:[],embalses_txt:['E1'],nota:'Pasa por Dos.',geom:[[-4,39.85],[-3.6,39.85]]}],
+  embalses:[{id:'emb-e1',nombre:'Embalse de E1',corto:'E1',rio:'rio-x',geom:cuadro(-3.95,39.82,.02,.02),centro:[-3.94,39.83]}],
+  arroyos:[{id:'arr-x-a',nombre:'Arroyo A',destino:'rio-x',destino_txt:'X',tipo_destino:'rio',cara:'norte',municipios:['mun-1'],fuera:[],linda:[],nota:''}],
+  lagunas:[{id:'lag-1',nombre:'Laguna Grande',municipio:'mun-2'},{id:'lag-2',nombre:'Laguna Chica',municipio:'mun-2'}],
+  sierras:[{id:'sie-s',nombre:'Sierra S',municipios:['mun-3'],geom:cuadro(-3.79,39.81,.05,.05)}],sierras_sin_nombre:[],
+  picos:[{id:'pic-a-1273',nombre:'Cumbre Alta',altitud:1273,sierra:'sie-s',municipios:['mun-3'],mnemo:'No FuMa',confundir:{con:'pic-b-1064',marca:'★'}},
+         {id:'pic-b-1064',nombre:'Riscos de Palma',altitud:1064,sierra:'sie-s',municipios:['mun-3','mun-4'],mnemo:'SuCia',confundir:{con:'pic-a-1273',marca:'★'}}],
+  carreteras:[{id:'via-a-9',nombre:'A-9',tipo:'autovia',sentido:'De oeste a este',recorrido:[{mun:'mun-1'},{mun:'mun-2',marca:true},{mun:'mun-4'}],fuera:[],geom:[[[-4,39.84],[-3.6,39.84]]],nudos:['nud-a-9-1']},
+              {id:'via-n-9',nombre:'N-9',tipo:'nacional',sentido:'',recorrido:[{mun:'mun-2'},{mun:'mun-3'}],fuera:[],geom:[],nudos:[]}],
+  nudos:[{id:'nud-a-9-1',via:'via-a-9',orden:1,enlace:['N-9'],municipios:['mun-2'],lugar:'Dos'}],
+  puertos:[{id:'pue-p',nombre:'Puerto P',altitud:1023,municipio:'mun-1'}],
+  examen:[{id:'exa-1',numero:1,pregunta:'¿Pregunta?',opciones:['a','b','c','d'],correcta:2,explicacion:'Porque c.',via:null}]
+});
+
+test('la geometría valida pulsaciones por los límites reales del polígono',()=>{
+  const g=cuadro(-4,39.8);
+  assert.equal(puntoEnGeom([-3.95,39.85],g),true);
+  assert.equal(puntoEnGeom([-3.85,39.85],g),false,'cerca pero fuera no cuenta');
+  const conHueco=[[cuadro(-4,39.8,.3,.3)[0][0],cuadro(-3.9,39.9,.1,.1)[0][0]]];
+  assert.equal(puntoEnGeom([-3.85,39.95],conHueco),false,'un hueco (enclave) no pertenece al municipio');
+  const p=puntoRotulo(g);assert.ok(puntoEnGeom(p,g),'el rótulo cae dentro');
+});
+
+test('la regla mnemotécnica se descifra con el código de Monkey y cuadra con la altitud',()=>{
+  const a=descifrarRegla('No FuMa',1273);assert.equal(a.ok,true);assert.equal(a.cifras,'273');assert.equal(a.implicito,'1');
+  assert.deepEqual(a.pares,[['N','2'],['F','7'],['M','3']]);
+  assert.equal(descifrarRegla('SuCia',1064).cifras,'64');
+  assert.equal(descifrarRegla('exoTeRiSMo',1063).cifras,'1063','solo cuentan las mayúsculas');
+  assert.equal(descifrarRegla('(TieRRa) Lee',1005).cifras,'1005','RR son dos ceros');
+  assert.equal(descifrarRegla('Moto',1031).cifras,'31','si las mayúsculas no cuadran, cuenta la palabra entera');
+  assert.equal(descifrarRegla('NoCHe',1028).cifras,'28','CH es 8');
+});
+
+test('los recorridos largos se parten en tramos ordenados por comarca, de 7 como mucho',()=>{
+  const mc=new Map([['m1','A'],['m2','A'],['m3','B'],['m4','B'],['m5','C']]);
+  const t=tramos([{mun:'m1'},{mun:'m2'},{mun:'m3'},{corte:true},{mun:'m4'},{mun:'m5'}],mc);
+  assert.deepEqual(t.filter(x=>!x.corte).map(x=>[x.comarca,x.items.map(i=>i.n)]),[['A',[1,2]],['B',[3]],['B',[4]],['C',[5]]]);
+  const largo=Array.from({length:20},(_,i)=>({mun:'m'+i}));const mc2=new Map(largo.map((x,i)=>[x.mun,i<16?'A':'B']));
+  const p=trocear(largo,mc2);
+  assert.ok(p.every(x=>x.items.length<=7),'ninguna tarjeta pasa de 7');
+  assert.deepEqual(p.flatMap(x=>x.items.map(i=>i.n)),Array.from({length:20},(_,i)=>i+1),'se conserva el orden y no se pierde ninguno');
+});
+
+test('las tarjetas cubren todos los datos con identificadores estables y respuestas estructuradas',()=>{
+  const P=pkg(),T=crearTarjetas(P),ids=T.map(t=>t.id);
+  assert.equal(new Set(ids).size,ids.length,'sin identificadores repetidos');
+  assert.deepEqual(crearTarjetas(pkg()).map(t=>t.id),ids,'los identificadores no cambian entre ejecuciones');
+  for(const id of ['com-cuantas','com-loc:com-a','mun-loc:mun-1','mun-com:mun-4','rio-loc:rio-x','rio-afl:rio-x','rio-emb:rio-x','emb-loc:emb-e1','emb-rio:emb-e1',
+    'sie-loc:sie-s','sie-pic:sie-s','pic-alt:pic-a-1273','pic-mun:pic-b-1064','pic-sie:pic-a-1273','pic-par:pic-a-1273','pue:pue-p','lag-mun:lag-1','mun-lag:mun-2',
+    'arr-des:arr-x-a','via-loc:via-a-9','via-rec:via-a-9','via-nud:via-a-9','mun-via:mun-2','exa:exa-1'])assert.ok(ids.includes(id),'falta '+id);
+  assert.ok(ids.some(id=>id.startsWith('rio-mun:rio-x')),'recorrido del río');
+  // ninguna respuesta es una lista de nombres seguidos: van en bloques
+  for(const t of T.filter(t=>t.modo!=='mapa')){assert.ok(Array.isArray(t.r)&&t.r.length,`${t.id} sin bloques`);assert.ok(!('respuesta' in t))}
+  const ruta=T.find(t=>t.id.startsWith('rio-mun:')).r.find(b=>b.k==='ruta');assert.ok(ruta.items.every(x=>Number.isInteger(x.n)),'recorrido numerado');
+  const alt=T.find(t=>t.id==='pic-alt:pic-a-1273').r[0];assert.equal(alt.k,'cifra');assert.equal(alt.regla.cifras,'273');
+  const sie=T.find(t=>t.id==='sie-pic:sie-s').r[0];assert.equal(sie.k,'tabla');assert.equal(sie.filas[0][1],'1273 m','de más alto a más bajo');
+  const mv=T.find(t=>t.id==='mun-via:mun-2').r[0];assert.equal(mv.k,'grupos');assert.deepEqual(mv.grupos.map(g=>g.t),['Autovías y autopistas','Nacionales']);
+  const ex=T.find(t=>t.id==='exa:exa-1');assert.equal(ex.modo,'test');assert.equal(ex.correcta,2);
+});
+
+test('las respuestas de mapa se aceptan solo en el elemento correcto',()=>{
+  const T=crearTarjetas(pkg());
+  const com=T.find(t=>t.id==='com-loc:com-a');assert.equal(aciertoMapa(com,'mun-2'),true,'cualquier municipio de la comarca');assert.equal(aciertoMapa(com,'mun-4'),false);
+  const mun=T.find(t=>t.id==='mun-loc:mun-1');assert.equal(aciertoMapa(mun,'mun-1'),true);assert.equal(aciertoMapa(mun,'mun-2'),false);assert.equal(aciertoMapa(mun,null),false);
+  const pic=T.find(t=>t.id==='pic-mun:pic-b-1064');assert.equal(aciertoMapa(pic,'mun-4'),true,'pico entre dos municipios: vale cualquiera');
+  const rio=T.find(t=>t.id==='rio-loc:rio-x');assert.equal(rio.capa,'rio');assert.equal(aciertoMapa(rio,'rio-x'),true);
+});
+
+test('la ruta va de más a menos: primero comarcas, luego sus municipios, y los repasos vencidos primero',()=>{
+  const T=crearTarjetas(pkg());let s=estadoVacio(),t0=Date.UTC(2026,11,9,9);
+  const n1=siguiente(T,s,{ahora:t0});assert.equal(n1.tarjeta.nivel,1);assert.equal(n1.tipo,'nueva');
+  assert.equal(disponible(T.find(t=>t.id==='mun-loc:mun-1'),s),false,'sin conocer la comarca no salen sus municipios');
+  s=responder(s,'com-loc:com-a','good',t0);
+  assert.equal(disponible(T.find(t=>t.id==='mun-loc:mun-1'),s),true);
+  assert.equal(disponible(T.find(t=>t.id==='mun-loc:mun-4'),s),false,'la otra comarca aún no');
+  assert.equal(rangoComarcas(s).get('com-a'),0);
+  s=responder(s,'com-loc:com-a','again',t0+1000);
+  assert.equal(disponible(T.find(t=>t.id==='mun-loc:mun-1'),s),false,'si se falla la comarca, se frena lo que depende de ella');
+  const venc=siguiente(T,s,{ahora:t0+60*60_000});assert.equal(venc.tipo,'repaso');assert.equal(venc.tarjeta.id,'com-loc:com-a');
+});
+
+test('los repasos se guardan con el motor de Monkey y respetan el tope de nuevas',()=>{
+  const T=crearTarjetas(pkg());let s=estadoVacio();const t0=Date.UTC(2026,11,9,9);
+  s=responder(s,'com-nom:com-a','good',t0);
+  const c=s.cartas['com-nom:com-a'];assert.equal(c.phase,'learning');assert.ok(c.dueAt>t0);assert.equal(c.totalResponses,1);
+  assert.equal(s.nuevas.n,1);assert.equal(s.log.length,1);
+  assert.equal(siguiente(T,s,{ahora:t0,limite:1}).tipo,'limite');
+  const r=resumen(T,s,t0);assert.equal(r.vistas,1);assert.equal(r.total,T.length);
+  assert.throws(()=>responder(s,'x','easy',t0),/Valoración no válida/,'no hay botón Fácil');
+});
+
+test('el progreso de Toledo se guarda aparte del de Madrid y por usuario',()=>{
+  assert.equal(claveEstado('Pedro Prueba'),'bm-toledo-territorio-pedro_prueba');
+  assert.notEqual(claveEstado('Ana'),claveEstado('Pedro Prueba'));
+  assert.ok(!claveEstado('x').startsWith('bm-test-v1'),'no comparte la clave de Madrid');
+});
+
+test('el paquete viaja cifrado como el temario y se abre con su clave',async()=>{
+  const enc=fs.readFileSync('temario/toledo/territorio.json.enc');
+  assert.equal(enc.subarray(0,8).toString(),'Salted__','formato openssl del temario');
+  assert.ok(!fs.existsSync('temario/toledo/territorio.json'),'nunca se sube el paquete sin cifrar');
+  // cifrado y descifrado de ida y vuelta con una clave de prueba (la real no está en el repo)
+  const tmp=fs.mkdtempSync('/tmp/terr-');fs.writeFileSync(tmp+'/p.json',JSON.stringify(pkg()));
+  execFileSync('openssl',['enc','-aes-256-cbc','-pbkdf2','-iter','200000','-salt','-pass','pass:prueba','-in',tmp+'/p.json','-out',tmp+'/p.enc']);
+  const buf=fs.readFileSync(tmp+'/p.enc');
+  const p=await abrirPaquete(buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.length),'prueba');assert.equal(p.comarcas.length,2);
+  await assert.rejects(abrirPaquete(buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.length),'otra'),/clave/);
+  fs.rmSync(tmp,{recursive:true,force:true});
+});
+
+test('el índice relaciona cada municipio con todo lo que pasa por él',()=>{
+  const ix=indexar(pkg()),rel=ix.enMun.get('mun-2');
+  for(const id of ['rio-x','lag-1','lag-2','via-a-9','via-n-9','nud-a-9-1'])assert.ok(rel.includes(id),'falta '+id);
+  assert.ok(ix.enMun.get('mun-1').includes('pue-p'));
+});

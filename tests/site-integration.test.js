@@ -55,8 +55,13 @@ test('Territorio valida el paquete de datos y no crea tarjetas por sí solo',asy
   assert.ok(bad.errors.some(e=>e.code==='categoria'));
   assert.ok(bad.errors.some(e=>e.code==='anillo'));
   const html=read('index.html');
-  assert.match(html,/validateTerritorioPackage\(pkg\)/);
-  assert.doesNotMatch(html,/crearTarjetas|generarTarjetas/,'El validador no debe generar tarjetas');
+  assert.match(html,/import\('\.\/monkey\/territorio-app\.js\?v='\+APPV\)/,'Territorio abre el mapa interactivo');
+  assert.match(html,/m\.mount\(el,\{usuario:NAME/);
+  const app=read('monkey/territorio-app.js');
+  assert.match(app,/temario\/toledo\/territorio\.json\.enc/,'los datos viajan cifrados como el temario');
+  assert.match(app,/localStorage\.getItem\(CLAVE_LS\)/);assert.match(app,/const CLAVE_LS='temarioClave'/,'misma clave guardada que temario.html');
+  assert.match(app,/© Instituto Geográfico Nacional/,'atribución del IGN');
+  assert.doesNotMatch(app,/firestore|firebase/i,'Territorio no toca Firebase');
 });
 
 test('el único Service Worker conserva Firebase Messaging e incorpora los módulos Monkey',()=>{
@@ -64,7 +69,7 @@ test('el único Service Worker conserva Firebase Messaging e incorpora los módu
   assert.match(sw,/firebase-messaging-compat\.js/);
   assert.match(sw,/messaging\.onBackgroundMessage/);
   assert.match(sw,/notificationclick/);
-  for(const name of ['monkey/main.js','monkey/core.js','monkey/storage.js','monkey/anki-import.js','monkey/anki-worker.js','monkey/backup.js','monkey/note-editor.js','monkey/territorio.js','monkey/zstd-decoder.js'])assert.ok(sw.includes(`'${name}'`),`Falta en la caché offline: ${name}`);
+  for(const name of ['monkey/main.js','monkey/core.js','monkey/storage.js','monkey/anki-import.js','monkey/anki-worker.js','monkey/backup.js','monkey/note-editor.js','monkey/territorio.js','monkey/territorio-app.js','monkey/territorio-app.css','monkey/zstd-decoder.js'])assert.ok(sw.includes(`'${name}'`),`Falta en la caché offline: ${name}`);
   assert.ok(!sw.includes("'monkey/vendor/zstd/decoder.wasm'"),'decoder.wasm (2,5 MB) no se precarga para todos');
   assert.doesNotMatch(sw,/firebase-admin|serviceAccount|private_key/i);
 });
