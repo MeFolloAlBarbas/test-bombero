@@ -1,4 +1,4 @@
-/* Typo.js â€” a Hunspell-style spellchecker. BSD-3-Clause. https://github.com/cfinke/Typo.js */
+/* Typo.js — a Hunspell-style spellchecker. BSD-3-Clause. https://github.com/cfinke/Typo.js */
 "use strict";
 var Typo = (() => {
   var __defProp = Object.defineProperty;
@@ -224,7 +224,7 @@ var Typo = (() => {
        * misspelling may start with "^" or end with "$" to only match the start or the end of a word.
        */
       this.replacementTable = [];
-      /** MAP table: groups of related characters (or character sequences), e.g. ["e", "Ã©", "Ã¨"]. */
+      /** MAP table: groups of related characters (or character sequences), e.g. ["e", "é", "è"]. */
       this.mapTable = [];
       /** Cached results of suggest(), keyed by the misspelled word. */
       this.memoized = /* @__PURE__ */ Object.create(null);

@@ -1,13 +1,13 @@
-﻿// Service Worker Ãºnico de Test Bombero Madrid: notificaciones + app shell offline.
-// Mantiene el Ã¡mbito existente /test-bombero/ y no cachea datos privados ni Firebase.
+// Service Worker único de Test Bombero Madrid: notificaciones + app shell offline.
+// Mantiene el ámbito existente /test-bombero/ y no cachea datos privados ni Firebase.
 const URL_APP = 'https://mefolloalbarbas.github.io/test-bombero/#inicio';
-const APP_CACHE = 'tbm-app-shell-v7';
+const APP_CACHE = 'tbm-app-shell-v8';
 // Solo la carcasa de la app y Monkey. Sin decoder.wasm (2,5 MB: se descarga solo al importar un Anki moderno)
-// ni imÃ¡genes pesadas, para no cargar a todos los usuarios.
+// ni imágenes pesadas, para no cargar a todos los usuarios.
 const APP_FILES = [
   'index.html','version.txt','manifest.webmanifest','firebase-config.js',
   'monkey/main.js','monkey/core.js','monkey/storage.js','monkey/planner.js','monkey/note-editor.js',
-  'monkey/spell.js','monkey/vendor/typo/typo.mjs',
+  'monkey/spell.js','monkey/spell-worker.js','monkey/vendor/typo/typo.mjs',
   'monkey/search.js','monkey/anki-import.js','monkey/anki-worker.js','monkey/sqlite-reader.js',
   'monkey/zip-reader.js','monkey/backup.js','monkey/media-utils.js','monkey/zstd-decoder.js',
   'monkey/sync.js','monkey/drive.js','monkey/reparto.js','monkey/mnemo.js','monkey/mnemo-palabras.json','monkey/anki-export.js','monkey/sqlite-writer.js','monkey/territorio.js',
@@ -20,9 +20,9 @@ const scoped = path => new URL(path, scopeURL).toString();
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(APP_CACHE);
-    // Uno a uno: si falta algÃºn archivo, el Service Worker se instala igual (los avisos no pueden depender de la cachÃ©).
+    // Uno a uno: si falta algún archivo, el Service Worker se instala igual (los avisos no pueden depender de la caché).
     await Promise.all(APP_FILES.map(f => cache.add(scoped(f)).catch(() => {})));
-    // No skipWaiting: una versiÃ³n nueva espera a que se cierre la versiÃ³n en uso.
+    // No skipWaiting: una versión nueva espera a que se cierre la versión en uso.
   })());
 });
 
@@ -44,7 +44,7 @@ self.addEventListener('fetch', event => {
   if (!isNavigation && !isAppStatic) return;
   event.respondWith((async () => {
     const cache = await caches.open(APP_CACHE);
-    // Todo de la red primero (asÃ­ nunca se mezclan versiones tras una actualizaciÃ³n); la cachÃ© solo sin conexiÃ³n.
+    // Todo de la red primero (así nunca se mezclan versiones tras una actualización); la caché solo sin conexión.
     {
       try {
         const response = await fetch(request);
