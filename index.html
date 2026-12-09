@@ -496,6 +496,31 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .rkf h2.dsph{font-size:26px;line-height:1.15;margin-bottom:14px;white-space:normal;overflow:visible;text-overflow:clip}.rkf h2.dsph b{font-weight:inherit}.dspbt{margin-top:18px}.dspcon{margin-bottom:16px!important;text-align:center;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.04em;margin:16px 0 6px}
 .dspbt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dspbt button{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.02em;font-size:20px;line-height:1.1;white-space:nowrap;padding:13px 6px;overflow:hidden;border-radius:10px;width:100%;margin:0;cursor:pointer}
 .dspbt .sec{background:transparent;color:var(--nvac);border:2px solid var(--nvac)}
+/* ===== Diseño v2 (9/12/2026): guía en DESIGN.md. Todo lo nuevo sigue el estilo del ranking ===== */
+:root{--bc:"Barlow Condensed","Arial Narrow",sans-serif;--cut:#c62f2e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--cut:#ef6261}}:root[data-theme=dark]{--cut:#ef6261}
+/* 1. Botones: uno principal (verde azulado, como COMENZAR) y uno secundario (borde verde azulado) */
+.btn{font-family:var(--bc);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:18px;border-radius:10px;padding:10px 22px}
+.btn:not(.sec){background:var(--nvac);color:var(--bg);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.btn:not(.sec):hover{filter:brightness(1.08)}.btn:not(.sec):active{transform:translateY(1px);box-shadow:none}
+.btn.sec{background:transparent;color:var(--nvac);border:2px solid var(--nvac)}
+/* 2. Cabecera de la pregunta: rótulos en Barlow; el tema como etiqueta verde azulada */
+.top{font-family:var(--bc);font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;line-height:1.3;row-gap:2px;margin-bottom:12px}
+.qhead2 .meta{font-family:var(--bc);font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--nvac)}
+.enun{font-size:17px;font-weight:500;text-wrap:pretty}
+/* 3. Bloques de la explicación: título en Barlow y esquinas como .nv-clave */
+.sec2{border-radius:0 10px 10px 0;text-wrap:pretty}
+.sec2 h4{font-family:var(--bc);font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px}
+/* 4. Zonas táctiles de 44 px como mínimo */
+header .tabs a{padding:11px 4px}.opo{min-height:44px}.bm{min-width:44px}
+.showpin{min-height:44px}.showpin input{width:20px;height:20px}
+/* 5. Contraste del corte del ranking (rojo legible en claro y en oscuro) */
+.rkf .cut{color:var(--cut)}.rkf .cut:before,.rkf .cut:after{background:repeating-linear-gradient(90deg,var(--cut) 0 8px,transparent 8px 13px)}
+/* 6. Titulares sin palabras huérfanas; foco visible en los iconos */
+h1,h2,h3,.start h2{text-wrap:balance}.cico:focus-visible{outline:2px solid var(--nvac);outline-offset:2px}
+.start{padding-top:20px}
+/* 7. «Dejar en blanco» es la acción menos importante: botón discreto (terciario) */
+#blank{border:1px solid var(--line);color:var(--mut);font-size:16px}
 </style>
 <script>const APPV='1796612801';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
@@ -1671,7 +1696,7 @@ function show(){
   const title={dia:run.ctx?`Pregunta de las ${hlab(run.ctx.h)} · solo se puede responder hoy`:''}[run.mode]||'';
   app.innerHTML=`
   <div class="top"><span>${title}${sim||run.mode==='dia'?'':' · '+fmt(run.net)+' netas'}</span><span>${run.mode==='dia'?nice(run.ctx.k):`Pregunta ${run.i+1} de ${n}`}</span></div>
-  <div class="prog"><i style="width:${run.i*100/n}%"></i></div>
+  ${run.mode==='dia'?'':`<div class="prog"><i style="width:${run.i*100/n}%"></i></div>`}
   <div class="qhead2"><p class="meta">${esc(q.t)}${q.d==='difícil'?`<span class="chip">${run.mode==='dia'&&run.ctx&&run.ctx.h===20?'Máxima dificultad':'Difícil'}</span>`:''}</p><button class="bm${guardada(q.id)?' on':''}" id="bmk" aria-label="Guardar pregunta">${guardada(q.id)?'<span>Guardada</span>':''}${BMSVG}</button></div>
   <p class="enun">${esc(q.q)}</p>${qimg(q)}
   <div id="avq"></div>
