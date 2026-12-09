@@ -205,6 +205,23 @@ function hasKnownPrefix(lower,spell){
   return false;
 }
 
+// ---- Velocidad y vocabulario propio (9/12) ----
+// Memoria por palabra: comprobar y, sobre todo, sugerir es lo lento; una palabra repetida en 300 tarjetas se mira una vez.
+let MEMOS=new WeakMap();
+const memoDe=spell=>{let m=MEMOS.get(spell);if(!m){m=new Map();MEMOS.set(spell,m);}return m;};
+export function resetSpellMemo(){MEMOS=new WeakMap();}
+// Vocabulario de tu colección: palabras que el diccionario no conoce pero que aparecen en 3 notas distintas o más son
+// casi siempre tecnicismos del manual («hidrantes», «BIEs», «flashover»), no faltas. Solo se marcan si la corrección
+// es de tildes (p. ej. «prevencion» → «prevención»), que sí es una falta aunque se repita.
+let FRECUENTES=new Map();export const MIN_FRECUENCIA=3;
+export function setVocabulario(m){FRECUENTES=m instanceof Map?m:new Map(m||[]);MEMOS=new WeakMap();}
+export function contarVocabulario(textos){const out=new Map();
+  for(const t of textos){const vistos=new Set();for(const tok of tokenizeHtml(String(t||'')))if(tok.word.length>=3)vistos.add(tok.word.toLowerCase());for(const w of vistos)out.set(w,(out.get(w)||0)+1);}
+  for(const [w,n] of out)if(n<MIN_FRECUENCIA)out.delete(w);return out;}
+// Palabras en inglés (o de otra lengua) que el diccionario español no tiene: combinaciones y finales que el español no usa.
+export function pareceExtranjera(word){const w=String(word||'').toLowerCase();if(/[áéíóúñü]/.test(w))return false;
+  return /(sh|th|ck|oo|ee|ph|tch|ght|wh|ea[dkmt]|ou[gnst])/.test(w)||/[kw]/.test(w)||/(ing|tion|ness|ment|ship|ful|less|ity|ive|ware|over|out)$/.test(w)||/[bcfghkmptvwx]$/.test(w)||/y[bcdfgklmnprstv]/.test(w)||/^s[bcdfgklmnpqrtvwz]/.test(w);}
+
 // Analiza un texto o un HTML. Devuelve todas las incidencias con su posición.
 // `safe` indica que se puede aplicar sin preguntar; el resto son sugerencias.
 export function analyzeHtml(html,{spell,whitelist=BASE_WHITELIST,ignoredWords=new Set()}={}){
@@ -215,23 +232,36 @@ export function analyzeHtml(html,{spell,whitelist=BASE_WHITELIST,ignoredWords=ne
     if(isSkippableWord(word,whitelist))continue;
     if(ignoredWords?.has?.(word.toLowerCase()))continue;
     if(isUrlContext(src,token))continue;
-    if(spell.check(word))continue;
+    const MEMO=memoDe(spell);if(MEMO.has(word)){const m=MEMO.get(word);if(m)issues.push({...token,...m});continue;}
+    const m=revisarPalabra(word,spell,token);MEMO.set(word,m);if(MEMO.size>20000)MEMO.clear();
+    if(m)issues.push({...token,...m});
+  }
+  return duplicadas(src,tokens,issues);
+}
+// Lo que se sabe de una palabra, sin su posición: null si está bien; si no, sus sugerencias.
+function revisarPalabra(word,spell,token){
+  {
+    if(spell.check(word))return null;
     const lower=word.toLowerCase();
     // Una palabra con mayúscula inicial que en minúscula sí existe (p. ej. «Extintor»
     // al empezar una frase) no es una falta.
-    if(lower!==word&&spell.check(lower))continue;
+    if(lower!==word&&spell.check(lower))return null;
     // Palabras compuestas con prefijo técnico (sobretensiones, contraincendios,
     // autoprotección…): si la raíz existe, la palabra se da por buena.
-    if(hasKnownPrefix(lower,spell))continue;
+    if(hasKnownPrefix(lower,spell))return null;
+    // En inglés u otra lengua: no es una falta de ortografía española.
+    if(pareceExtranjera(word))return null;
     const suggestions=cleanSuggestions(word,spell.suggest(word,8));
     // Sin ninguna sugerencia, lo más probable es un tecnicismo que el diccionario no
     // conoce, no una falta: no se marca (9/12).
-    if(!suggestions.length)continue;
-    let safe=safeSuggestion(word,suggestions);
-    // Una palabra con formato dentro solo se corrige sola si no cambia de longitud.
-    if(safe&&token.segments&&safe.length!==word.length)safe=null;
-    issues.push({...token,kind:'word',suggestions,safe:!!safe,replacement:safe||null});
+    if(!suggestions.length)return null;
+    const safe=safeSuggestion(word,suggestions);
+    // Repetida en muchas notas y sin corrección de tildes: vocabulario del manual.
+    if(!safe&&(FRECUENTES.get(lower)||0)>=MIN_FRECUENCIA)return null;
+    return {kind:'word',suggestions,safe:!!safe,replacement:safe||null,_len:safe?safe.length:0};
   }
+}
+function duplicadas(src,tokens,issues){
   // Palabras repetidas seguidas: «de de», «la la». Solo si están en el mismo texto y
   // separadas por espacios, para no borrar etiquetas ni formato.
   for(let k=1;k<tokens.length;k++){
@@ -242,6 +272,8 @@ export function analyzeHtml(html,{spell,whitelist=BASE_WHITELIST,ignoredWords=ne
     if(issues.some(x=>x.kind==='duplicate'&&x.start===a.end&&x.end===b.end))continue;
     issues.push({word:b.word,start:a.end,end:b.end,kind:'duplicate',suggestions:[],safe:true,replacement:''});
   }
+  // Una palabra con formato dentro solo se corrige sola si no cambia de longitud.
+  for(const it of issues){if(it.kind==='word'&&it.safe&&it.segments&&it._len!==it.word.length){it.safe=false;it.replacement=null;}delete it._len;}
   return {issues};
 }
 

@@ -42,3 +42,7 @@ export async function upload(blob,{name,props={}}){const mime=blob.type||'applic
     if(!res.ok)throw new Error(`Google Drive ha respondido ${res.status} al subir`);if(last||res.status===200||res.status===201)return (await res.json()).id;start=end;}}
 export async function download(id){return (await api(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media`)).blob();}
 export async function remove(id){try{await api(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}`,{method:'DELETE'});}catch(e){if(e.status!==404)throw e;}}
+// Archivos pequeños con nombre fijo (9/12: progreso de Territorio de Toledo). Busca por nombre y sobrescribe.
+export async function findByName(name){const q=encodeURIComponent(`name='${String(name).replace(/['\\]/g,'\\$&')}' and trashed=false`);
+  const r=await api(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id,modifiedTime)&orderBy=modifiedTime%20desc&pageSize=5`);return (await r.json()).files||[];}
+export async function overwrite(id,blob){await api(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(id)}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':blob.type||'application/json'},body:blob});}
