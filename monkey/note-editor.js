@@ -1,4 +1,4 @@
-import {mapMediaRefs,replaceFields} from './anki-import.js?v=1796817422';
+import {mapMediaRefs,replaceFields} from './anki-import.js?v=1796817624';
 
 export function findCardTemplate(card,note,templates){
   if(!note?.modelId)return null;
