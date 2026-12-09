@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="stylesheet" href="monkey/monkey.css?v=1796612801">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
 <link rel="apple-touch-icon" href="img/apple-touch-icon-v3.png">
@@ -496,37 +496,122 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .rkf h2.dsph{font-size:26px;line-height:1.15;margin-bottom:14px;white-space:normal;overflow:visible;text-overflow:clip}.rkf h2.dsph b{font-weight:inherit}.dspbt{margin-top:18px}.dspcon{margin-bottom:16px!important;text-align:center;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.04em;margin:16px 0 6px}
 .dspbt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dspbt button{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.02em;font-size:20px;line-height:1.1;white-space:nowrap;padding:13px 6px;overflow:hidden;border-radius:10px;width:100%;margin:0;cursor:pointer}
 .dspbt .sec{background:transparent;color:var(--nvac);border:2px solid var(--nvac)}
-/* ===== Diseño v2 (9/12/2026): guía en DESIGN.md. Todo lo nuevo sigue el estilo del ranking ===== */
-:root{--bc:"Barlow Condensed","Arial Narrow",sans-serif;--cut:#c62f2e}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--cut:#ef6261}}:root[data-theme=dark]{--cut:#ef6261}
-/* 1. Botones: uno principal (verde azulado, como COMENZAR) y uno secundario (borde verde azulado) */
-.btn{font-family:var(--bc);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:18px;border-radius:10px;padding:10px 22px}
-.btn:not(.sec){background:var(--nvac);color:var(--bg);box-shadow:0 2px 0 rgba(0,0,0,.2)}
-.btn:not(.sec):hover{filter:brightness(1.08)}.btn:not(.sec):active{transform:translateY(1px);box-shadow:none}
-.btn.sec{background:transparent;color:var(--nvac);border:2px solid var(--nvac)}
-/* 2. Cabecera de la pregunta: rótulos en Barlow; el tema como etiqueta verde azulada */
-.top{font-family:var(--bc);font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;line-height:1.3;row-gap:2px;margin-bottom:12px}
-.qhead2 .meta{font-family:var(--bc);font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--nvac)}
-.enun{font-size:17px;font-weight:500;text-wrap:pretty}
-/* 3. Bloques de la explicación: título en Barlow y esquinas como .nv-clave */
-.sec2{border-radius:0 10px 10px 0;text-wrap:pretty}
-.sec2 h4{font-family:var(--bc);font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px}
-/* 4. Zonas táctiles de 44 px como mínimo */
-header .tabs a{padding:11px 4px}.opo{min-height:44px}.bm{min-width:44px}
-.showpin{min-height:44px}.showpin input{width:20px;height:20px}
-/* 5. Contraste del corte del ranking (rojo legible en claro y en oscuro) */
+/* ===== Diseño v3 (9/12/2026): guía en DESIGN.md ===== */
+/* Mundo: papel técnico con tinta verde azulada. Neutros teñidos del verde azulado, Barlow para leer y Barlow Condensed para rotular.
+   Gesto propio: la «barra oblicua» verde azulada (la del título del ranking) marca lo activo: pestaña actual, titulares y progreso. */
+:root{--bc:"Barlow Condensed","Arial Narrow",sans-serif;--bt:"Barlow",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+--bg:#f4f7f6;--surf:#ffffff;--card:#e9efee;--line:#d6e0de;--ink:#132223;--mut:#566768;--cut:#c62f2e;
+--sh1:0 1px 2px rgba(19,34,35,.06),0 1px 1px rgba(19,34,35,.04);--sh2:0 1px 2px rgba(19,34,35,.06),0 8px 24px -10px rgba(19,34,35,.18);
+--hl:#fdeeb0;--sel:rgba(47,111,115,.22);--r:14px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1515;--surf:#162021;--card:#1b2627;--line:#283536;--ink:#e6eeee;--mut:#97a8a8;--cut:#ef6261;
+--sh1:0 1px 2px rgba(0,0,0,.4);--sh2:0 1px 2px rgba(0,0,0,.35),0 10px 28px -12px rgba(0,0,0,.7);--hl:#5a4a12;--sel:rgba(143,201,203,.28)}}
+:root[data-theme=dark]{--bg:#0f1515;--surf:#162021;--card:#1b2627;--line:#283536;--ink:#e6eeee;--mut:#97a8a8;--cut:#ef6261;
+--sh1:0 1px 2px rgba(0,0,0,.4);--sh2:0 1px 2px rgba(0,0,0,.35),0 10px 28px -12px rgba(0,0,0,.7);--hl:#5a4a12;--sel:rgba(143,201,203,.28)}
+
+/* Superficies del navegador: también son diseño */
+body{font-family:var(--bt);font-size:16px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;-webkit-tap-highlight-color:transparent}
+::selection{background:var(--sel)}
+input,textarea{caret-color:var(--nvac)}
+html{accent-color:var(--nvac);scrollbar-color:var(--line) transparent}
+:focus-visible{outline:2px solid var(--nvac);outline-offset:2px}
+button,a{touch-action:manipulation}
+h1,h2,h3,.start h2{text-wrap:balance}
+.tnum,.rkf .g,.rkf .l,.vpc{font-variant-numeric:tabular-nums}
+
+/* Cabecera: píldora y selector de secciones sobre superficie con sombra suave */
+.opo{min-height:44px;background:var(--surf);box-shadow:var(--sh1);border:1px solid var(--line);font-weight:600}
+.opo .chev{width:14px;height:14px;opacity:.6}
+header .tabs{background:var(--card);border-radius:12px;padding:4px}
+header .tabs a{padding:11px 4px;border-radius:9px;font-weight:500;position:relative;transition:color .2s}
+header .tabs a[aria-current]{background:var(--surf);box-shadow:var(--sh1);font-weight:600}
+header .tabs a[aria-current]::after{content:"";position:absolute;left:50%;bottom:5px;width:18px;height:3px;margin-left:-9px;background:var(--nvac);transform:skewX(-25deg)}
+
+/* Inicio */
+.start{padding:28px 0 32px}
+.start h2{font-family:var(--bc);font-weight:800;font-size:clamp(34px,10vw,44px);letter-spacing:.005em;line-height:1;margin:0 0 10px}
+.start h2::after{content:"";display:block;width:44px;height:5px;background:var(--nvac);margin:12px auto 0;transform:skewX(-25deg)}
+.start p{font-size:16.5px;margin-bottom:28px}
+.go{box-shadow:0 1px 2px rgba(0,0,0,.12),0 10px 24px -10px var(--nvac);border-radius:14px;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,filter .2s}
+.go:active{transform:translateY(1px) scale(.99);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+
+/* Tarjetas y avisos: superficie, borde fino y sombra suave (nunca barra lateral) */
+.pushbox{background:var(--wab);border:1px solid color-mix(in srgb,var(--wal) 45%,transparent);border-radius:var(--r);padding:14px 16px}
+.pushbox b:before{content:"";display:inline-block;width:18px;height:18px;margin:0 8px -3px 0;background:currentColor;-webkit-mask:var(--i-bell) center/contain no-repeat;mask:var(--i-bell) center/contain no-repeat}
+.card,.login,.box{border-radius:var(--r)}
+input:not([type=checkbox]):not([type=radio]):not([type=file]){background:var(--surf);border:1px solid var(--line);border-radius:10px;transition:border-color .15s,box-shadow .15s}
+input:not([type=checkbox]):not([type=radio]):focus{outline:none;border-color:var(--nvac);box-shadow:0 0 0 3px var(--nvacb)}
+
+/* Botones: cuatro niveles */
+.btn{font-family:var(--bc);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:18px;border-radius:12px;padding:10px 22px;transition:filter .15s,transform .15s,box-shadow .15s}
+.btn:not(.sec){background:var(--nvac);color:var(--bg);box-shadow:0 1px 2px rgba(0,0,0,.12),0 6px 16px -8px var(--nvac)}
+.btn:not(.sec):hover{filter:brightness(1.07)}.btn:active{transform:translateY(1px)}
+.btn.sec{background:transparent;color:var(--nvac);border:1.5px solid var(--nvac)}
+#blank{border:1px solid var(--line);color:var(--mut);font-size:16px;background:transparent}
+
+/* Pregunta */
+.top{font-family:var(--bc);font-size:14.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;line-height:1.3;margin-bottom:14px;color:var(--mut)}
+.qhead2{margin-bottom:6px}
+.qhead2 .meta{display:inline-flex;align-items:center;gap:6px;font-family:var(--bc);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--nvac);background:var(--nvacb);padding:4px 10px;border-radius:999px}
+.enun{font-size:19px;line-height:1.45;font-weight:500;letter-spacing:-.005em;margin:6px 0 20px;text-wrap:pretty}
+#ops{display:grid;gap:10px;margin-bottom:14px}
+.op{display:flex;align-items:center;gap:12px;margin:0;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;font-size:16.5px;line-height:1.4;box-shadow:var(--sh1);transition:border-color .15s,background-color .15s,transform .15s}
+.op:hover:not(:disabled){background:var(--surf);border-color:color-mix(in srgb,var(--nvac) 55%,var(--line))}
+.op:active:not(:disabled){transform:scale(.99)}
+.op .ol{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--card);font-family:var(--bc);font-weight:800;font-size:16px;color:var(--mut)}
+.op.vot .vt{display:flex;align-items:center;gap:12px}
+.op.okc,.op.koc{border-width:1.5px;box-shadow:none}
+.op.okc .ol{background:var(--okt);color:var(--okb)}.op.koc .ol{background:var(--kot);color:var(--kob)}
+.res{font-family:var(--bc);font-size:18px;font-weight:800;letter-spacing:.02em;margin:14px 0 4px}
+
+/* Explicación: tarjetas teñidas con icono dibujado, sin barra lateral */
+.sec2{border:1px solid transparent;border-left-width:1px;border-radius:var(--r);padding:14px 16px 15px;margin:0 0 10px;text-wrap:pretty}
+.sec2.q{border-color:color-mix(in srgb,var(--inl) 28%,transparent)}.sec2.p{border-color:color-mix(in srgb,var(--okl) 30%,transparent)}
+.sec2.o{border-color:color-mix(in srgb,var(--kol) 30%,transparent)}.sec2.r{border-color:color-mix(in srgb,var(--wal) 35%,transparent)}
+.sec2 h4{display:flex;align-items:center;gap:7px;font-family:var(--bc);font-size:14.5px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;margin:0 0 4px}
+.sec2 h4::before{content:"";width:17px;height:17px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.sec2.q{--ic:var(--i-info)}.sec2.p{--ic:var(--i-bulb)}.sec2.o{--ic:var(--i-alert)}.sec2.r{--ic:var(--i-pin)}
+.sec2 mark,.enun mark{border-radius:4px;padding:0 3px}
+.src{font-size:13px;margin-top:6px}
+
+/* Ranking: tu fila teñida con borde completo */
 .rkf .cut{color:var(--cut)}.rkf .cut:before,.rkf .cut:after{background:repeating-linear-gradient(90deg,var(--cut) 0 8px,transparent 8px 13px)}
-/* 6. Titulares sin palabras huérfanas; foco visible en los iconos */
-h1,h2,h3,.start h2{text-wrap:balance}.cico:focus-visible{outline:2px solid var(--nvac);outline-offset:2px}
-.start{padding-top:20px}
-/* 7. «Dejar en blanco» es la acción menos importante: botón discreto (terciario) */
-#blank{border:1px solid var(--line);color:var(--mut);font-size:16px}
+.rkf .r.yo{box-shadow:none;background:var(--nvacb);outline:1px solid color-mix(in srgb,var(--nvac) 45%,transparent);outline-offset:-1px;border-radius:10px}
+.rkf .r{border-top-color:var(--line)}
+
+/* Formularios y tarjetas de modo (Entrar, cambiar PIN…) */
+:root{color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark}}:root[data-theme=dark]{color-scheme:dark}
+.mode{background:var(--surf);border-color:var(--line);border-radius:18px;padding:22px 20px;box-shadow:var(--sh2);gap:12px}
+.mode h2{font-family:var(--bc);font-weight:800;font-size:28px;text-transform:uppercase;letter-spacing:.01em;line-height:1}
+.mode h2::after{content:"";display:block;width:32px;height:4px;background:var(--nvac);margin-top:9px;transform:skewX(-25deg)}
+.mode p{font-size:15px;line-height:1.55}
+#pn::placeholder{letter-spacing:normal;font-family:var(--bt)}
+/* Tintes de la explicación en oscuro: menos saturados, más finos */
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--inb:#14263a;--okb:#18280f;--kob:#2f1617;--wab:#2d2110}}
+:root[data-theme=dark]{--inb:#14263a;--okb:#18280f;--kob:#2f1617;--wab:#2d2110}
+/* Zonas táctiles */
+.bm{min-width:44px}.showpin{min-height:44px}.showpin input{width:20px;height:20px}
+.cico:focus-visible{outline:2px solid var(--nvac);outline-offset:2px}
+
+/* Iconos (trazo 2 px, mismo juego) */
+:root{
+--i-bell:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9'/%3E%3Cpath d='M10.3 21a1.94 1.94 0 0 0 3.4 0'/%3E%3C/svg%3E");
+--i-info:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4M12 8h.01'/%3E%3C/svg%3E");
+--i-bulb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 22h4'/%3E%3Cpath d='M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14'/%3E%3C/svg%3E");
+--i-alert:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E");
+--i-pin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 17v5'/%3E%3Cpath d='M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z'/%3E%3C/svg%3E")}
+
+/* Un solo momento de movimiento: la explicación entra escalonada al corregir */
+@keyframes v3in{from{opacity:.001;transform:translateY(6px)}to{opacity:1;transform:none}}
+#after .sec2,#after .res{animation:v3in .45s cubic-bezier(.16,1,.3,1) both}
+#after .sec2:nth-of-type(2){animation-delay:.06s}#after .sec2:nth-of-type(3){animation-delay:.12s}#after .sec2:nth-of-type(4){animation-delay:.18s}#after .sec2:nth-of-type(5){animation-delay:.24s}
+@media(prefers-reduced-motion:reduce){#after .sec2,#after .res{animation:none}header .tabs a{transition:none}}
 </style>
 <script>const APPV='1796612801';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
-<header><div class="in"><span class="masc"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">Test Bombero Madrid</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Cambiar oposición">Bombero Especialista Madrid <span aria-hidden="true">▾</span></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false">CPEIS Toledo</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Laboratorio</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page')})()</script>
+<header><div class="in"><span class="masc"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">Test Bombero Madrid</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Cambiar oposición">Bombero Especialista Madrid <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false">CPEIS Toledo</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Laboratorio</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page')})()</script>
 <main id="app"><p class="empty" role="status">Cargando preguntas…</p></main>
 <script src="firebase-config.js"></script>
 <script>
@@ -825,7 +910,7 @@ function syncHeader(){
   const o=oposicion();
   const t=document.getElementById('appTitle');if(t)t.textContent=o.titulo;
   if(document.title!==o.titulo)document.title=o.titulo;
-  const b=document.getElementById('opoBtn');if(b)b.innerHTML=esc(o.nombre)+' <span aria-hidden="true">▾</span>';
+  const b=document.getElementById('opoBtn');if(b)b.innerHTML=esc(o.nombre)+' <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
   const menu=document.getElementById('opoMenu');if(menu)menu.querySelectorAll('[data-opo]').forEach(x=>x.setAttribute('aria-checked',String(x.dataset.opo===OPOID)));
   const tabs=document.getElementById('tabs');
   if(tabs&&tabs.dataset.opo!==o.id){
@@ -1291,8 +1376,8 @@ function home(){
   if(p&&home.go){start('dia',[slot(p.k,p.h).q],p);return}
   if(p){
     const {key,hour}=madrid(),n=hrs(key).filter(x=>abre(x)<=hour&&!(S.daily[key]||{})[x]).length;
-    app.innerHTML=`<div class="start"><p class="meta">${nice(key)}</p><h2>Hola, ${esc(NAME)}</h2>
-      <p>Tienes <b>${n}</b> pregunta${n>1?'s':''} pendiente${n>1?'s':''} hoy.</p>
+    app.innerHTML=`<div class="start"><h2>Hola, ${esc(NAME)}</h2>
+      <p>Tienes <b>${n}</b> pregunta${n>1?'s':''} pendiente${n>1?'s':''} hoy, ${nice(key)}.</p>
       <button class="go" id="bGo">COMENZAR</button></div>${avisoUnico()}`;bindPush();bindComBar();
     document.getElementById('bGo').onclick=async()=>{await pull(true);await cargarSabotajes();home.go=true;home()};return}
   const {key,hour}=madrid(),sun=dow(key)===0,nxt=HOURS.find(x=>x>hour);
@@ -1700,7 +1785,7 @@ function show(){
   <div class="qhead2"><p class="meta">${esc(q.t)}${q.d==='difícil'?`<span class="chip">${run.mode==='dia'&&run.ctx&&run.ctx.h===20?'Máxima dificultad':'Difícil'}</span>`:''}</p><button class="bm${guardada(q.id)?' on':''}" id="bmk" aria-label="Guardar pregunta">${guardada(q.id)?'<span>Guardada</span>':''}${BMSVG}</button></div>
   <p class="enun">${esc(q.q)}</p>${qimg(q)}
   <div id="avq"></div>
-  <div id="ops">${ord.map((o,k)=>`<button class="op" data-o="${o}">${L[k]}. ${esc(OT(q,o))}</button>`).join('')}</div>
+  <div id="ops">${ord.map((o,k)=>`<button class="op" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="sr">${L[k]}. </span>${esc(OT(q,o))}</button>`).join('')}</div>
   <div id="after"></div>
   <div class="nav" id="nav"><button class="btn sec" id="blank">Dejar en blanco</button></div>`;
   app.querySelectorAll('#ops .op').forEach(b=>b.onclick=()=>answer(+b.dataset.o));
