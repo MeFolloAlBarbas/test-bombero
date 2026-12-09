@@ -745,9 +745,13 @@ window.MonkeyContext=()=>({pid:PID||lsGet('pid')||'',uid:FS?.uid||'',name:NAME||
 const OPO_KEY='opo';
 const OPOS={
   madrid:{id:'madrid',nombre:'Bombero Especialista Madrid',titulo:'Test Bombero Madrid',inicio:'#inicio',nav:[['#inicio','Hoy'],['#tarjetas','Laboratorio'],['#ranking','Ranking']],admin:true},
-  toledo:{id:'toledo',nombre:'CPEIS Toledo',titulo:'CPEIS Toledo',inicio:'#toledo',nav:[['#toledo/monkey','Monkey'],['#toledo/territorio','Territorio']],admin:false}
+  toledo:{id:'toledo',nombre:'CPEIS Toledo',titulo:'CPEIS Toledo',inicio:'#toledo/territorio',nav:[['#toledo/territorio','Territorio'],['#toledo/monkey','Monkey']],admin:false}
 };
 let OPOID=(()=>{try{return localStorage.getItem(LS+'-'+OPO_KEY)==='toledo'?'toledo':'madrid'}catch(e){return 'madrid'}})();
+// Territorio se empieza a cargar en cuanto se sabe que se abre Toledo: el módulo y el paquete cifrado viajan a la vez que el resto.
+function terrPrecarga(){if(window.TERR_PRE)return window.TERR_PRE;const mod=import('./monkey/territorio-app.js?v='+APPV);
+  return window.TERR_PRE={mod,buf:mod.then(m=>m.descargarPaquete())}}
+if(location.hash.startsWith('#toledo')||(OPOID==='toledo'&&!location.hash)){try{terrPrecarga().mod.catch(()=>{})}catch(e){}}
 const oposicion=()=>OPOS[OPOID]||OPOS.madrid;
 // Toledo abre su propia base local de Monkey (prefijo «toledo_») y sincroniza aparte, en monkey/{pid}/opos/toledo (9/12):
 // sus datos quedan separados de Madrid y no dependen de reglas nuevas en el servidor.
@@ -1051,7 +1055,7 @@ function setOpo(id){
   opoTransicion(OPOS[id].nombre,()=>{
     OPOID=id;try{localStorage.setItem(LS+'-'+OPO_KEY,id)}catch(e){}
     resetMonkey();
-    const h=id==='toledo'?'#toledo':'#inicio';
+    const h=id==='toledo'?'#toledo/territorio':'#inicio';
     if(location.hash===h)render();else location.hash=h;
   });
 }
@@ -1100,17 +1104,9 @@ function toledoRender(h){
   run=null;homeBtn.hidden=true;window.scrollTo(0,0);
   const hc=document.getElementById('hchu');if(hc)hc.innerHTML='';
   if(h==='toledo/monkey'){toledoMonkey();return}
-  if(h==='toledo/territorio'){toledoTerritorio();return}
-  toledoHome();
-}
-function toledoHome(){
-  app.innerHTML=`<div class="start"><h2>Hola, ${esc(NAME)}</h2>
-  <p class="note">Elige una herramienta. El progreso de Madrid y el de Toledo se guardan por separado.</p>
-  <div class="modes">
-    <div class="mode"><h2>Monkey</h2><p>Mazos, tarjetas y repasos de Toledo, separados de Madrid y guardados en este dispositivo.</p><button class="btn" data-go="toledo/monkey">Abrir Monkey</button></div>
-    <div class="mode"><h2>Territorio</h2><p>Mapa interactivo de la provincia: comarcas, municipios, ríos, sierras y picos, con repasos como en Monkey.</p><button class="btn sec" data-go="toledo/territorio">Abrir Territorio</button></div>
-  </div></div>`;
-  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  // 9/12 noche (usuario): al cambiar a CPEIS Toledo se entra directamente en Territorio, sin pantalla de elegir.
+  if(h!=='toledo/territorio'){try{history.replaceState(null,'','#toledo/territorio')}catch(e){}paintTabs()}
+  toledoTerritorio();
 }
 function toledoMonkey(){
   // Si Monkey ya está abierto en esta misma pantalla, no se vuelve a montar (conserva la tarjeta en curso).
@@ -1130,15 +1126,18 @@ function toledoTerritorio(){
   // El progreso de Territorio se guarda en el Google Drive de cada uno (carpeta oculta de la app), nunca en nuestra cuota
   // de Firebase (decisión del usuario, 9/12). Lo poco que se llegó a guardar en Firebase el 9/12
   // (monkey/{pid}/opos/toledo/territorio/estado) se lee una vez, se junta con lo de este dispositivo y se borra.
-  let DRV=null;const fsNube=()=>{if(!FS?.bound||!PID)return null;const ref=()=>FS.fs.doc(FS.db,'monkey',PID,'opos','toledo','territorio','estado');
-    return {leer:async()=>{const d=await FS.fs.getDoc(ref());if(!d.exists())return null;const x=d.data();FS.fs.deleteDoc(ref()).catch(()=>{});return x},escribir:async()=>{}}};
+  let DRV=null;const migrado='bm-terr-fs-migrado-'+PID;const fsNube=()=>{if(!FS?.bound||!PID)return null;try{if(localStorage.getItem(migrado))return null}catch(e){}const ref=()=>FS.fs.doc(FS.db,'monkey',PID,'opos','toledo','territorio','estado');
+    return {leer:async()=>{const d=await FS.fs.getDoc(ref());try{localStorage.setItem(migrado,'1')}catch(e){}if(!d.exists())return null;const x=d.data();FS.fs.deleteDoc(ref()).catch(()=>{});return x},escribir:async()=>{}}};
   const drvNube=()=>{if(!DRV||!DRV.configured()||!DRV.isOn())return null;const nom='toledo-territorio-'+String(PID||NAME||'anon').replace(/[^\w-]+/g,'_')+'.json';let fid=null;
     const id=async()=>{if(fid)return fid;const f=await DRV.findByName(nom);fid=f[0]?.id||null;return fid};
     return {nombre:'tu Google Drive',leer:async()=>{if(!DRV.hasToken())return null;const i=await id();if(!i)return null;return JSON.parse(await (await DRV.download(i)).text())},
       escribir:async data=>{if(!DRV.hasToken())throw new Error('Sin permiso de Google Drive');const b=new Blob([JSON.stringify(data)],{type:'application/json'}),i=await id();if(i)await DRV.overwrite(i,b);else fid=await DRV.upload(b,{name:nom,props:{k:'toledo'}})}}};
   const nube=()=>[fsNube(),drvNube()].filter(Boolean);
-  Promise.all([import('./monkey/territorio-app.js?v='+APPV),import('./monkey/drive.js?v='+APPV).then(d=>{DRV=d;if(d.isOn()&&!d.hasToken())d.load().catch(()=>{})}).catch(()=>{})]).then(([m])=>m.mount(el,{usuario:NAME,volver:()=>go('toledo'),nube}))
-    .catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Territorio: '+esc(e&&e.message||e)+'. Recarga la página e inténtalo de nuevo.</p>'});
+  const drvP=import('./monkey/drive.js?v='+APPV).then(d=>{DRV=d;if(d.isOn()&&!d.hasToken())d.load().catch(()=>{})}).catch(()=>{});
+  const pre=terrPrecarga();
+  // El mapa se abre sin esperar a Google Drive; la primera sincronización sí espera a que Drive esté cargado.
+  pre.mod.then(m=>m.mount(el,{usuario:NAME,volver:()=>setOpo('madrid'),nube,paquete:pre.buf,esperarNube:drvP}))
+    .catch(e=>{window.TERR_PRE=null;el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Territorio: '+esc(e&&e.message||e)+'. Recarga la página e inténtalo de nuevo.</p>'});
 }
 function render(){
   if(BLOQ){app.innerHTML='<div class="bloq"><h2>Acceso desactivado</h2><p>El administrador ha desactivado tu acceso a la web.</p></div>';document.querySelectorAll('nav,header nav,#tabs').forEach(n=>n.style.display='none');return}
@@ -2188,14 +2187,14 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
     if((!change||cn)&&norm(name).length<2)return err('Escribe tu nombre para continuar.');
     if(!/^[0-9]{4}$/.test(pin))return err('El PIN tiene que tener 4 números.');
     nb.disabled=true;const r=cn?await changeName(name,pin):change?await changePin(pin):await login(name,pin);nb.disabled=false;
-    if(r)return err(r);go(OPOID==='toledo'?'toledo':'inicio');render()};
+    if(r)return err(r);go(OPOID==='toledo'?'toledo/territorio':'inicio');render()};
 }
 let lastPend=null,lastHora=null;
 // Al cambiar la hora se vuelven a leer plan.json y preguntas.json (por si el calendario ha cambiado)
 function recargarDatos(){return Promise.all([fetch('preguntas.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('plan.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()})]).then(([d,p])=>{if(Array.isArray(d)&&d.length)BANK=d;if(p&&typeof p==='object')FIXED=p}).catch(()=>{})}
 setInterval(()=>{if(!BANK.length)return;const m=madrid(),hk=m.key+'-'+m.hour;if(lastHora!==null&&hk!==lastHora){lastHora=hk;recargarDatos().then(chkPend);return}lastHora=hk;chkPend()},30000);
 function chkPend(){if(!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ)showMaquina();const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
-homeBtn.onclick=()=>go(OPOID==='toledo'?'toledo':'inicio');
+homeBtn.onclick=()=>go(OPOID==='toledo'?'toledo/territorio':'inicio');
 window.addEventListener('hashchange',render);
 loadLocal();
 if(!S.start){S.start=madrid().key}

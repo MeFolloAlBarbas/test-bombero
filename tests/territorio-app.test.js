@@ -68,7 +68,7 @@ test('las tarjetas cubren todos los datos con identificadores estables y respues
   // ninguna respuesta es una lista de nombres seguidos: van en bloques
   for(const t of T.filter(t=>t.modo!=='mapa')){assert.ok(Array.isArray(t.r)&&t.r.length,`${t.id} sin bloques`);assert.ok(!('respuesta' in t))}
   const ruta=T.find(t=>t.id.startsWith('rio-mun:')).r.find(b=>b.k==='ruta');assert.ok(ruta.items.every(x=>Number.isInteger(x.n)),'recorrido numerado');
-  const alt=T.find(t=>t.id==='pic-alt:pic-a-1273').r[0];assert.equal(alt.k,'cifra');assert.equal(alt.regla.cifras,'273');
+  const alt=T.find(t=>t.id==='pic-alt:pic-a-1273').r[0];assert.equal(alt.k,'cifra');assert.equal(alt.regla.frase,'No FuMa','la palabra del temario, sin desglose');
   const sie=T.find(t=>t.id==='sie-pic:sie-s').r[0];assert.equal(sie.k,'tabla');assert.equal(sie.filas[0][1],'1273 m','de más alto a más bajo');
   const mv=T.find(t=>t.id==='mun-via:mun-2').r[0];assert.equal(mv.k,'grupos');assert.deepEqual(mv.grupos.map(g=>g.t),['Autovías y autopistas','Nacionales']);
   const ex=T.find(t=>t.id==='exa:exa-1');assert.equal(ex.modo,'test');assert.equal(ex.correcta,2);
@@ -166,4 +166,14 @@ test('al acabar las nuevas del día se puede seguir con más', ()=>{
   s=masNuevas(s,5,t0+1000);const r=siguiente(T,s,{ahora:t0+2000,limite:1});assert.equal(r.tipo,'nueva');
   s=responder(s,r.tarjeta.id,'good',t0+3000);assert.equal(s.nuevas.extra,5,'las extra se conservan al responder');
   assert.equal(entidad('com-loc:com-a'),'com-a');
+});
+
+test('9/12 noche: comarcas con capa propia, sin pantalla de elegir en Toledo y sin la sección de la regla',()=>{
+  const T=crearTarjetas(pkg());const com=T.find(t=>t.id==='com-loc:com-a');assert.equal(com.capa,'comarca');
+  const js=fs.readFileSync(new URL('../monkey/territorio-app.js',import.meta.url),'utf8');
+  assert.ok(!js.includes('Regla mnemotécnica de las altitudes'),'sin la sección de la regla en Esquemas');
+  assert.ok(js.includes("salDe(buf)"),'copia local del paquete identificada por su sal');
+  const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  assert.ok(!html.includes('Elige una herramienta'),'Toledo entra directo en Territorio');
+  assert.ok(html.includes("inicio:'#toledo/territorio'"));
 });
