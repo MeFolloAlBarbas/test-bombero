@@ -5450,5 +5450,570 @@
 "tema": "EBEP",
 "f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 6",
 "solo": 1
+},
+{
+"t": "Shock",
+"a": [
+"shock"
+],
+"d": "Hipoperfusión tisular generalizada: falta de aporte de oxígeno y nutrientes a los tejidos por una alteración de la circulación.",
+"tema": "Patología cardiovascular",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 10",
+"solo": 1
+},
+{
+"t": "Shock distributivo",
+"a": [
+"shock distributivo",
+"distributivo"
+],
+"d": "Shock por vasodilatación intensa que produce una hipovolemia relativa: neurogénico, séptico y anafiláctico.",
+"tema": "Patología cardiovascular",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 11",
+"solo": 1
+},
+{
+"t": "Shock cardiogénico",
+"a": [
+"shock cardiogénico",
+"cardiogénico"
+],
+"d": "Shock por «fallo de bomba»: el corazón no bombea bien (IAM, insuficiencia cardiaca, arritmias).",
+"tema": "Patología cardiovascular",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 11",
+"solo": 1
+},
+{
+"t": "Shock neurogénico",
+"a": [
+"shock neurogénico",
+"neurogénico"
+],
+"d": "Shock distributivo por lesión del sistema nervioso (p. ej., médula espinal): bradicardia, hipotensión, piel sonrosada y caliente, parálisis.",
+"tema": "Patología cardiovascular",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 11",
+"solo": 1
+},
+{
+"t": "Shock séptico",
+"a": [
+"shock séptico",
+"séptico"
+],
+"d": "Shock distributivo por infección generalizada; al inicio, fiebre y piel seca, roja y caliente con petequias.",
+"tema": "Patología cardiovascular",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 11",
+"solo": 1
+},
+{
+"t": "Shock anafiláctico",
+"a": [
+"shock anafiláctico",
+"anafiláctico"
+],
+"d": "Shock distributivo por reacción alérgica generalizada: taquicardia, hipotensión, angioedema, disnea, urticaria.",
+"tema": "Patología cardiovascular",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 11",
+"solo": 1
+},
+{
+"t": "Angioedema",
+"a": [
+"angioedema"
+],
+"d": "Inflamación generalizada de la piel y las mucosas (shock anafiláctico).",
+"tema": "Patología cardiovascular",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 11",
+"solo": 1
+},
+{
+"t": "Petequias",
+"a": [
+"petequias"
+],
+"d": "Pequeñas manchas de color rosáceo en la piel; el manual las cita en el shock séptico.",
+"tema": "Patología cardiovascular",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 11",
+"solo": 1
+},
+{
+"t": "Hipoperfusión tisular",
+"a": [
+"hipoperfusión"
+],
+"d": "Disminución del riego (oxígeno y nutrientes) que llega a los tejidos.",
+"tema": "Patología cardiovascular",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 10",
+"solo": 1
+},
+{
+"t": "Dolor pleurítico",
+"a": [
+"pleurítico"
+],
+"d": "Dolor torácico punzante, típico del TEP.",
+"tema": "Patología cardiovascular",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 10",
+"solo": 1
+},
+{
+"t": "Hemoptisis",
+"a": [
+"hemoptisis"
+],
+"d": "Expulsión de sangre con la tos; síntoma del TEP.",
+"tema": "Patología cardiovascular",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 10",
+"solo": 1
+},
+{
+"t": "Cianosis",
+"a": [
+"cianosis",
+"cianótico"
+],
+"d": "Coloración azulada de piel y mucosas por hemoglobina no unida a O2. Central (labios y lengua, falta O2 arterial) o periférica (dedos, orejas, nariz, poco flujo).",
+"tema": "Síntomas clínicos",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 13",
+"solo": 1
+},
+{
+"t": "Disnea",
+"a": [
+"disnea"
+],
+"d": "Sensación subjetiva de falta de aire; grave si se asocia a signos neurológicos, respiratorios, circulatorios o más trabajo respiratorio.",
+"tema": "Síntomas clínicos",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 13",
+"solo": 1
+},
+{
+"t": "Trabajo respiratorio",
+"a": [
+"trabajo respiratorio"
+],
+"d": "Fuerza de los músculos principales (diafragma e intercostales) para vencer la resistencia elástica y la de las vías.",
+"tema": "Síntomas clínicos",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 13",
+"solo": 1
+},
+{
+"t": "Musculatura accesoria",
+"a": [
+"musculatura accesoria"
+],
+"d": "Músculos que ayudan a respirar cuando aumenta el trabajo respiratorio (pectoral, esternocleidomastoideo…).",
+"tema": "Síntomas clínicos",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 14",
+"solo": 1
+},
+{
+"t": "Tiraje",
+"a": [
+"tiraje"
+],
+"d": "Retracción de la piel intercostal y supraclavicular al inspirar por aumento de la presión negativa intratorácica.",
+"tema": "Síntomas clínicos",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 14",
+"solo": 1
+},
+{
+"t": "Respiración paradójica",
+"a": [
+"respiración paradójica",
+"paradójica"
+],
+"d": "Con el diafragma fatigado, el abdomen desciende al inspirar; antesala de la fatiga respiratoria.",
+"tema": "Síntomas clínicos",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 14",
+"solo": 1
+},
+{
+"t": "Estridor",
+"a": [
+"estridor"
+],
+"d": "Ruido áspero y vibratorio por obstrucción de la vía aérea alta (cuerpo extraño, edema de laringe).",
+"tema": "Síntomas clínicos",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 14",
+"solo": 1
+},
+{
+"t": "Eupnea",
+"a": [
+"eupnea"
+],
+"d": "Frecuencia respiratoria normal: 12-20 resp/min en adultos.",
+"tema": "Síntomas clínicos",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 14",
+"solo": 1
+},
+{
+"t": "Hipoxemia",
+"a": [
+"hipoxemia"
+],
+"d": "Disminución del O2 en la sangre arterial (SO2 < 90 %); signo principal de la insuficiencia respiratoria.",
+"tema": "Síntomas clínicos",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 14",
+"solo": 1
+},
+{
+"t": "Hipercapnia",
+"a": [
+"hipercapnia"
+],
+"d": "Aumento del CO2 en la sangre arterial: piel caliente y roja, taquicardia, hipertensión, somnolencia.",
+"tema": "Síntomas clínicos",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 14",
+"solo": 1
+},
+{
+"t": "Membrana alveolocapilar",
+"a": [
+"alveolocapilar"
+],
+"d": "Barrera entre alveolo y capilar por la que pasa el O2 a la sangre; alterada en las patologías de difusión.",
+"tema": "Síntomas clínicos",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 15",
+"solo": 1
+},
+{
+"t": "Edema agudo de pulmón",
+"a": [
+"edema agudo de pulmón"
+],
+"d": "Líquido en los alveolos; ejemplo del manual de patología de la fase de difusión.",
+"tema": "Síntomas clínicos",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 15",
+"solo": 1
+},
+{
+"t": "Ambiente hipóxico",
+"a": [
+"ambiente hipóxico"
+],
+"d": "Aire con menos concentración de O2, como en montaña desde 3000 m (10 000 pies).",
+"tema": "Síntomas clínicos",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 15",
+"solo": 1
+},
+{
+"t": "Asma",
+"a": [
+"asma",
+"asmático",
+"asmática"
+],
+"d": "Enfermedad crónica con inflamación y estrechamiento de los bronquios (contracción, edema, moco) por hipersensibilidad.",
+"tema": "Síntomas clínicos",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 15",
+"solo": 1
+},
+{
+"t": "Sibilancias",
+"a": [
+"sibilancias",
+"pitos"
+],
+"d": "Ruido silbante de los bronquios estrechados, que en el asma leve se oye al auscultar.",
+"tema": "Síntomas clínicos",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 15",
+"solo": 1
+},
+{
+"t": "EPOC",
+"a": [
+"epoc"
+],
+"d": "Enfermedad pulmonar obstructiva crónica: daño permanente de bronquios o alveolos; causa principal el tabaco, síntomas desde los 40 años.",
+"tema": "Síntomas clínicos",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 16",
+"solo": 1
+},
+{
+"t": "Obnubilación",
+"a": [
+"obnubilación",
+"obnubilado"
+],
+"d": "Disminución moderada del nivel de alerta; en el EPOC, por hipercapnia.",
+"tema": "Síntomas clínicos",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 16",
+"solo": 1
+},
+{
+"t": "Contacto directo",
+"a": [
+"contacto directo",
+"contactos directos"
+],
+"d": "Contacto de personas o animales con partes activas, que habitualmente están en tensión (cables, embarrados, bases de enchufe).",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 10",
+"solo": 1
+},
+{
+"t": "Contacto indirecto",
+"a": [
+"contacto indirecto",
+"contactos indirectos"
+],
+"d": "Contacto con masas metálicas puestas en tensión de forma accidental por un fallo de aislamiento.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 10",
+"solo": 1
+},
+{
+"t": "Arco eléctrico",
+"a": [
+"arco eléctrico",
+"arco"
+],
+"d": "Descarga eléctrica entre dos puntos a distinto potencial a través de un medio aislante (el aire) que se ioniza.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 13",
+"solo": 1
+},
+{
+"t": "Distancia de peligro (Dpel)",
+"a": [
+"distancia de peligro",
+"dpel",
+"zona de peligro"
+],
+"d": "Límite de la zona alrededor de un elemento en tensión donde un trabajador desprotegido corre riesgo grave e inminente de arco o contacto (RD 614/2001).",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 13",
+"solo": 1
+},
+{
+"t": "Zona de proximidad",
+"a": [
+"zona de proximidad",
+"distancia de proximidad",
+"dprox"
+],
+"d": "Espacio alrededor de la zona de peligro desde el que el trabajador puede invadirla accidentalmente.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 13",
+"solo": 1
+},
+{
+"t": "Obstáculo (protección eléctrica)",
+"a": [
+"obstáculos",
+"obstáculo"
+],
+"d": "Protección contra contactos directos fortuitos (barandillas, paneles enrejados) que se desmonta sin llave ni herramienta; solo en locales de servicio eléctrico.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 11",
+"solo": 1
+},
+{
+"t": "Equipo de clase II",
+"a": [
+"clase ii"
+],
+"d": "Aparato protegido por aislamiento doble o reforzado; no necesita toma de tierra.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 12",
+"solo": 1
+},
+{
+"t": "Mioglobinuria",
+"a": [
+"mioglobinuria",
+"mioglobina"
+],
+"d": "Paso de mioglobina del músculo destruido a la orina (color té o cola); daña el riñón y puede causar insuficiencia renal.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 15",
+"solo": 1
+},
+{
+"t": "Umbral de percepción",
+"a": [
+"umbral de percepción"
+],
+"d": "Corriente mínima que se nota: 0,5 mA en alterna y 2 mA en continua.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 17",
+"solo": 1
+},
+{
+"t": "Umbral de no soltar",
+"a": [
+"umbral de no soltar"
+],
+"d": "Corriente máxima que aún permite soltar lo que se tiene agarrado: 10 mA en alterna.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 17",
+"solo": 1
+},
+{
+"t": "Registro Electrónico General",
+"a": [
+"registro electrónico general",
+"registro electrónico"
+],
+"d": "Registro de cada Administración donde se asientan los documentos que se presentan o reciben; funciona como portal hacia los registros de sus organismos.",
+"tema": "Procedimiento administrativo",
+"f": "Ley 39/2015, pág. 6, 7",
+"solo": 1
+},
+{
+"t": "Oficina de asistencia en materia de registros",
+"a": [
+"oficina de asistencia",
+"oficinas de asistencia"
+],
+"d": "Oficina presencial donde se presentan documentos, se digitalizan los que llegan en papel y se ayuda al ciudadano con los medios electrónicos.",
+"tema": "Procedimiento administrativo",
+"f": "Ley 39/2015, pág. 7",
+"solo": 1
+},
+{
+"t": "Petición razonada",
+"a": [
+"petición razonada"
+],
+"d": "Propuesta de iniciar un procedimiento formulada por un órgano que no es competente para iniciarlo; no vincula, pero si no se inicia hay que comunicarle los motivos.",
+"tema": "Procedimiento administrativo",
+"f": "Ley 39/2015, pág. 14",
+"solo": 1
+},
+{
+"t": "Denuncia",
+"a": [
+"denuncia",
+"denunciante"
+],
+"d": "Acto por el que cualquier persona pone en conocimiento de un órgano un hecho que podría justificar iniciar de oficio un procedimiento; por sí sola no da la condición de interesado.",
+"tema": "Procedimiento administrativo",
+"f": "Ley 39/2015, pág. 14",
+"solo": 1
+},
+{
+"t": "Acumulación",
+"a": [
+"acumulación",
+"acumular"
+],
+"d": "Unir procedimientos con identidad sustancial o íntima conexión que tramita y resuelve el mismo órgano; contra el acuerdo no cabe recurso.",
+"tema": "Procedimiento administrativo",
+"f": "Ley 39/2015, pág. 13",
+"solo": 1
+},
+{
+"t": "Doble silencio",
+"a": [
+"doble silencio"
+],
+"d": "Si se recurre en alzada una desestimación por silencio y el recurso tampoco se resuelve en plazo, se entiende estimado (salvo en las materias de silencio negativo).",
+"tema": "Procedimiento administrativo",
+"f": "Ley 39/2015, pág. 10",
+"solo": 1
+},
+{
+"t": "Derecho necesario mínimo indisponible",
+"a": [
+"derecho necesario mínimo indisponible"
+],
+"d": "Norma que fija un mínimo que no se puede rebajar por convenio ni contrato, aunque sí mejorar. Así son las disposiciones laborales de la Ley 31/1995.",
+"tema": "PRL",
+"f": "Ley 31/1995, pág. 3",
+"solo": 1
+},
+{
+"t": "Prevención",
+"a": [
+"prevención"
+],
+"d": "Conjunto de actividades o medidas adoptadas o previstas en todas las fases de actividad de la empresa para evitar o disminuir los riesgos derivados del trabajo (Ley 31/1995).",
+"tema": "PRL",
+"f": "Ley 31/1995, pág. 4",
+"solo": 1
+},
+{
+"t": "Potencialmente peligroso",
+"a": [
+"potencialmente peligroso"
+],
+"d": "Proceso, actividad, operación, equipo o producto que, en ausencia de medidas preventivas específicas, origina riesgos para la seguridad y salud de quien lo desarrolla o utiliza (Ley 31/1995).",
+"tema": "PRL",
+"f": "Ley 31/1995, pág. 4",
+"solo": 1
+},
+{
+"t": "Condición de trabajo",
+"a": [
+"condición de trabajo"
+],
+"d": "Cualquier característica del trabajo con influencia significativa en los riesgos: locales, instalaciones y equipos; agentes físicos, químicos y biológicos; procedimientos de uso; y organización y ordenación del trabajo (Ley 31/1995).",
+"tema": "PRL",
+"f": "Ley 31/1995, pág. 4",
+"solo": 1
+},
+{
+"t": "Plan de prevención de riesgos laborales",
+"a": [
+"plan de prevención de riesgos laborales"
+],
+"d": "Herramienta para integrar la prevención en el sistema general de gestión de la empresa: estructura, responsabilidades, funciones, prácticas, procedimientos, procesos y recursos. Sus instrumentos esenciales son la evaluación de riesgos y la planificación preventiva.",
+"tema": "PRL",
+"f": "Ley 31/1995, pág. 9",
+"solo": 1
+},
+{
+"t": "Comité Intercentros",
+"a": [
+"comité intercentros"
+],
+"d": "Comité que pueden crear, por acuerdo con sus trabajadores, las empresas con varios centros dotados de Comité de Seguridad y Salud; tiene las funciones que le dé el acuerdo (Ley 31/1995, art. 38).",
+"tema": "PRL",
+"f": "Ley 31/1995, pág. 20",
+"solo": 1
+},
+{
+"t": "Escala Técnica o de Mando",
+"a": [
+"escala técnica",
+"escala de mando"
+],
+"d": "Escala superior del Cuerpo de Bomberos de Madrid: Jefe de Departamento o Inspector Jefe, Jefe de Sección o Subinspector y Oficiales. Por debajo está la escala Operativa o Ejecutiva (de Suboficial a Bombero conductor).",
+"tema": "Reglamento Bomberos",
+"f": "Reglamento del Cuerpo de Bomberos, art. 6 (pág. 4)",
+"solo": 1
+},
+{
+"t": "Orden extraordinaria",
+"a": [
+"órdenes extraordinarias"
+],
+"d": "Orden que responde a hechos de destacada importancia o solemnidad o cuyo conocimiento es especialmente urgente; si lo es por su contenido, antes se comunica a las autoridades municipales superiores.",
+"tema": "Reglamento Bomberos",
+"f": "Reglamento del Cuerpo de Bomberos, arts. 35 y 38 (págs. 10-11)",
+"solo": 1
+},
+{
+"t": "Escuela del Cuerpo de Bomberos",
+"a": [
+"escuela del cuerpo"
+],
+"d": "Centro con reglamento propio que organiza los cursos de ingreso, ascenso, especialización y reciclaje, propone las bases técnicas de las convocatorias y redacta el material didáctico.",
+"tema": "Reglamento Bomberos",
+"f": "Reglamento del Cuerpo de Bomberos, art. 14 (pág. 6)",
+"solo": 1
+},
+{
+"t": "Promoción interna (Bomberos Madrid)",
+"a": [
+"concurso-oposición"
+],
+"d": "Ascenso en la Escala Ejecutiva en dos fases (concurso-oposición y curso selectivo de formación), abierto a las dos categorías inmediatamente inferiores.",
+"tema": "Reglamento Bomberos",
+"f": "Reglamento del Cuerpo de Bomberos, art. 12 (pág. 5)",
+"solo": 1
 }
 ]
