@@ -9,6 +9,43 @@ proyecto (`claude/entrenamiento-tests.md`); si hay contradicción, mandan las no
   apartado de repaso de pasadas), pero el calendario no la vuelve a usar. Tampoco se cambia nunca un día de hoy o
   anterior en plan.json. `scripts/sin_repetir.py` lo comprueba al ampliar el calendario.
 
+## Una sola tarea por noche, ~170 preguntas (usuario, 9/12/2026)
+- Desde el 9/12 hay UNA tarea nocturna (22:01) que hace lo que antes hacían las 5: donde este fichero diga «tarea 1»,
+  «tarea 5», «las tareas 2 a 5» o «5 tareas», se refiere a ella. Objetivo: **unas 170 preguntas por noche**
+  (`por_noche`), en 5 tandas de ~34 (`por_tarea`), cada tanda de un manual distinto, generadas a la vez por subagentes
+  (cada una en su propio fichero; la tarea las junta en el lote).
+- **Mejora continua (usuario, 9/12):** cada noche aplica todo lo aprendido a las preguntas NUEVAS. Las ya publicadas no se
+  rehacen por una mejora de criterio (solo se corrige un error de verdad). Lo que se aprenda en una noche se apunta en
+  «Lecciones aprendidas» (abajo) para que la siguiente lo haga bien a la primera.
+
+## Lecciones aprendidas (se amplía cada noche; aplicarlas AL ESCRIBIR, no después)
+- **9/12/2026 — el revisor acertó 31 de 102 mirando solo las opciones.** Fallos repetidos que hay que evitar al escribir:
+  - En las de deducir, la correcta era la única con detalle técnico y las falsas eran absolutos o «no pasa nada» («sin red
+    ni baterías ya no hay tensión», «ya no se puede activar»). Cada falsa debe ser una medida profesional real con su
+    porqué técnico plausible, de la misma forma y longitud que la correcta (p. ej. «cambiar la válvula de seguridad porque
+    su asiento ya no cierra» frente a «el vaso de expansión se ha quedado sin gas»).
+  - Enunciados que narran la solución («se quita las orejeras para oír la emisora», «comprueba que la lubricación
+    funciona», «se pavimentó hace poco, sin raíces rotas»): describir solo el síntoma o la escena.
+  - Pares opuestos que delatan el eje («sobre la lesión / bajo la lesión»): las tres opciones en la misma escala (uno /
+    dos / tres forjados; cuarto / tercio / mitad de la altura).
+  - Término raro del manual solo en la correcta («hienda»): en ninguna o en todas.
+  - Opción descartable por seguridad o sentido común («espadín hacia delante», «decide el compañero que vigila»).
+  - Cuando la descripción delataría la respuesta, opciones que sean solo nombres (el codal / la aguja / el jabalcón).
+- **Autocomprobación de cada tanda antes de entregarla (obligatoria):** el autor tapa los enunciados, mira solo las tres
+  opciones de cada pregunta y, si se adivina la correcta, la reescribe ya. Así el revisor Sonnet casi no encuentra nada y
+  no hace falta una segunda vuelta.
+- **Errata con dos respuestas defendibles → fuera** (1604, tabla 29 de Estabilización: el revisor siguió la tabla).
+- **Texto del manual cortado o ilegible → ese dato no se pregunta**, aunque se sepa por fuera (1668, grafiosis).
+- **Verbos precisos del manual**: «se desconectan los fusibles» al abrir la tapa, no «saltan» (1713).
+- **Contradicción interna del manual** (Infraestructuras eléctricas, p. 31 del PDF frente a p. 5, potencia del
+  transformador): no preguntar ese dato.
+- **WebSearch puede devolver solo enlaces**: para contrastar Edificaciones/Estabilización abre las páginas con el agente
+  web-fetch; si no se puede contrastar, no se hace la pregunta.
+- **Al subir**, si `git pull --rebase` choca solo en ficheros de versión (index.html, monkey/*.js, version.txt): quedarse
+  con los de origin, terminar el rebase, volver a ejecutar `scripts/version.sh` y hacer otro commit. Y tras el pull, si ha
+  cambiado CRITERIOS.md o aprobar.py, releer lo cambiado: el usuario puede haber decidido algo esa misma noche (el 9/12 a
+  las 22:28 decidió apartar deducir y erratas mientras la tarea ya corría; hubo que sacar las 6 de deducir de la web).
+
 ## Aprobación automática, salvo deducir y erratas (desde el 9/12/2026, noche)
 - Usuario, 9/12/2026 (22:28): «quiero ver las preguntas de deducir y de erratas antes de que se suban, pero que se sigan
   haciendo preguntas mientras yo no las veo». Todas las demás entran solas cada noche, como siempre.
@@ -285,7 +322,7 @@ revísala dos veces o quítala (ya no se aparta para el usuario).
   una duda concreta.
 - **`tandas/cobertura.json`**: qué páginas de cada manual ya se han convertido en preguntas. Cada tarea
   sigue donde lo dejó la anterior y, al terminar, actualiza `hechas` (solo números de página, nunca texto).
-- **5 tareas por noche** (desde el 25/11/2026, pedido del usuario: tener pronto preguntas de TODOS los temas).
+- **5 tandas por noche** dentro de una sola tarea (desde el 9/12/2026; antes, del 25/11, eran 5 tareas), para tener pronto preguntas de TODOS los temas.
 - **Un manual por tarea** (dos si son cortos), leído de corrido. Se elige con `python3 scripts/stock.py`: el tema con
   **menos preguntas sin usar** (no están en plan.json) sumando el lote de hoy; primero los manuales sin ninguna pregunta.
   Saltar los manuales que no se pueden leer como texto (escaneados) y apuntarlo en cobertura.json.

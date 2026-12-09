@@ -1,7 +1,7 @@
-import {readZip,sha256} from './zip-reader.js?v=1796852950';
-import {SQLiteReader} from './sqlite-reader.js?v=1796852950';
-import {putMedia,deleteMedia,getMedia,getAll,getOne,putOne} from './storage.js?v=1796852950';
-import {localDayKey} from './core.js?v=1796852950';
+import {readZip,sha256} from './zip-reader.js?v=1796853296';
+import {SQLiteReader} from './sqlite-reader.js?v=1796853296';
+import {putMedia,deleteMedia,getMedia,getAll,getOne,putOne} from './storage.js?v=1796853296';
+import {localDayKey} from './core.js?v=1796853296';
 
 const MAX_TOTAL=2*1024**3,MAX_FILE=512*1024**2,MAX_MEDIA=100000;
 const FIELD_SEP='\x1f';
@@ -113,7 +113,7 @@ async function decompressZstd(bytes,{maxOutput=MAX_FILE}={}){
   }
   // Current Chrome/Chrome Android do not consistently expose Zstandard in
   // DecompressionStream. Prefer the locally bundled decoder in the import worker.
-  const {decodeZstd}=await import('./zstd-decoder.js?v=1796852950');
+  const {decodeZstd}=await import('./zstd-decoder.js?v=1796853296');
   return decodeZstd(bytes,{maxOutput});
 }
 export async function analyzeAnkiFile(file,{onProgress=()=>{},signal,timezone='Europe/Madrid'}={}){
