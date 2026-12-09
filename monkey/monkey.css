@@ -254,3 +254,56 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 @keyframes mkGlowLoop{0%,100%{box-shadow:0 0 2px currentColor}50%{box-shadow:0 0 7px currentColor}}
 @keyframes mkLitLoop{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
 @media (prefers-reduced-motion:reduce){.mk-pbar.done,.mk-pbar.done i,.mk-pbar.done::after{animation:none}}
+
+/* Autocorrector ortográfico (7/12). Paleta y tipografía del resto de Monkey. */
+.mk-spell-panel{margin:10px 0 0;padding:12px;border:1px solid var(--mk-line);border-radius:9px;background:var(--mk-card,transparent)}
+.mk-spell-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mk-spell-list{display:grid;gap:8px;margin:8px 0}
+.mk-spell-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--mk-line)}
+.mk-spell-row>div:first-child{display:grid;gap:1px;min-width:0}
+.mk-spell-row b{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.mk-spell-row small{color:var(--mut,#777);font-size:11px}
+.mk-spell-sugg{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.mk-spell-sugg button{min-height:32px;padding:4px 9px;font-size:12px}
+.mk-spell-panel .mk-muted{margin:4px 0}
+.mk-spell-actions{margin-top:8px}
+.mk-spell-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.mk-spell-toolbar label{display:grid;gap:4px;font-size:12px;color:var(--mut,#666);min-width:min(320px,70vw)}
+.mk-spell-toolbar select{width:100%;border:1px solid var(--mk-line);border-radius:7px;background:var(--bg,#fff);color:var(--ink,#222);padding:8px 9px;font:13px/1.4 inherit}
+.mk-spell-review{padding:16px;border:1px solid var(--mk-line);border-radius:10px;background:var(--mk-card,transparent);touch-action:pan-y}
+.mk-spell-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--mut,#777);font-size:11px}
+.mk-spell-context{font-size:15px;line-height:1.55;margin:12px 0}
+.mk-spell-context mark{background:color-mix(in srgb,var(--mk-green,#3a7) 28%,transparent);color:inherit;border-radius:3px;padding:0 2px}
+.mk-spell-target{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 9px;margin:4px 0 0}
+.mk-spell-target b{font-size:22px;font-weight:650;overflow-wrap:anywhere}
+.mk-spell-target small{color:var(--mut,#777);font-size:11px}
+.mk-spell-review .mk-spell-sugg{justify-content:flex-start;margin:8px 0}
+.mk-spell-review .mk-spell-sugg button{min-height:38px;padding:6px 12px;font-size:13px}
+.mk-spell-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.mk-spell-nav span{color:var(--mut,#777);font-size:12px}
+.mk-spell-empty{padding:24px 0;text-align:center}
+.mk-spell-empty b{display:block;font-size:16px;margin-bottom:6px}
+.mk-spell-slot{display:inline-flex;align-items:center}
+.mk-spell-chip{font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid var(--mk-line);color:var(--mut,#666)}
+.mk-spell-chip b{color:var(--ink,#222);font-weight:600}
+.mk-spell-chip[aria-expanded=true]{border-color:var(--mk-green,#3a7);color:var(--ink,#222)}
+.mk-spell-panel .mk-spell-context{font-size:13px;line-height:1.45;margin:4px 0 0}
+.mk-spell-batch{display:grid;gap:12px}
+.mk-spell-batch-list{display:grid;gap:6px}
+.mk-spell-batch-row{display:flex;align-items:flex-start;gap:10px;padding:10px;border:1px solid var(--mk-line);border-radius:9px;background:var(--mk-card,transparent);cursor:pointer}
+.mk-spell-batch-row input{margin-top:3px}
+.mk-spell-batch-main{display:grid;gap:2px;min-width:0}
+.mk-spell-batch-main b{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.mk-spell-batch-main small{color:var(--mut,#777);font-size:11px}
+.mk-spell-batch-preview,.mk-spell-batch-result{padding:12px;border:1px solid var(--mk-line);border-radius:9px;background:var(--mk-card,transparent)}
+.mk-spell-batch-preview ul{margin:8px 0;padding-left:18px;display:grid;gap:5px}
+.mk-spell-batch-preview li span{display:block;font-size:13px}
+.mk-spell-batch-preview li small{color:var(--mut,#777);font-size:11px}
+.mk-spell-batch-result b{display:block;margin-bottom:4px}
+@media(max-width:560px){
+  .mk-view-head{flex-wrap:wrap}
+  .mk-spell-row{flex-direction:column;align-items:stretch}
+  .mk-spell-sugg{justify-content:flex-start}
+  .mk-spell-review{padding:13px}
+  .mk-spell-target b{font-size:20px}
+}
