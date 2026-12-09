@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest?v=4">
-<link rel="stylesheet" href="monkey/monkey.css?v=1796815456">
+<link rel="stylesheet" href="monkey/monkey.css?v=1796815606">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -589,6 +589,23 @@ input:not([type=checkbox]):not([type=radio]):focus{outline:none;border-color:var
 /* Tintes de la explicación en oscuro: menos saturados, más finos */
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--inb:#14263a;--okb:#18280f;--kob:#2f1617;--wab:#2d2110}}
 :root[data-theme=dark]{--inb:#14263a;--okb:#18280f;--kob:#2f1617;--wab:#2d2110}
+/* Laboratorio: selector de apartados igual que el de secciones */
+.seg{background:var(--card);border-radius:12px;padding:4px}
+.seg button{min-height:44px;border-radius:9px;font-weight:500;position:relative}
+.seg button.on{background:var(--surf);box-shadow:var(--sh1);font-weight:600}
+.seg button.on::after{content:"";position:absolute;left:50%;bottom:5px;width:14px;height:3px;margin-left:-7px;background:var(--nvac);transform:skewX(-25deg)}
+.tj-face{background:var(--surf);border-color:var(--line);border-radius:18px;box-shadow:var(--sh2)}
+/* Monkey con la misma voz */
+.monkey-app .mk-mark{background:var(--nvac);color:var(--bg);border-radius:10px}
+.monkey-app .mk-brand{font-family:var(--bc);font-weight:800;font-size:24px;text-transform:uppercase;letter-spacing:.01em}
+.monkey-app .mk-library-head h2,.monkey-app .mk-view-head h2{font-family:var(--bc);font-weight:800;font-size:26px;text-transform:uppercase;letter-spacing:.01em}
+.monkey-app .mk-icon,.monkey-app .mk-sync{min-height:44px;border-radius:12px;background:var(--surf);border-color:var(--line);box-shadow:var(--sh1)}.monkey-app .mk-icon{width:44px}
+.monkey-app .mk-primary,.monkey-app .mk-secondary{font-family:var(--bc);font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:16px;min-height:44px;border-radius:12px;padding:8px 16px}
+.monkey-app .mk-primary{box-shadow:0 1px 2px rgba(0,0,0,.12),0 6px 16px -8px var(--nvac)}
+.monkey-app .mk-secondary{background:var(--surf);border-color:var(--line);box-shadow:var(--sh1)}
+.monkey-app .mk-drop{border-radius:var(--r);border-color:var(--line)}
+.monkey-app .mk-empty{background:var(--surf);border-color:var(--line);border-radius:18px;box-shadow:var(--sh1)}
+.monkey-app .mk-empty h3{font-family:var(--bc);font-weight:800;font-size:24px;text-transform:uppercase}
 /* Zonas táctiles */
 .bm{min-width:44px}.showpin{min-height:44px}.showpin input{width:20px;height:20px}
 .cico:focus-visible{outline:2px solid var(--nvac);outline-offset:2px}
@@ -607,7 +624,7 @@ input:not([type=checkbox]):not([type=radio]):focus{outline:none;border-color:var
 #after .sec2:nth-of-type(2){animation-delay:.06s}#after .sec2:nth-of-type(3){animation-delay:.12s}#after .sec2:nth-of-type(4){animation-delay:.18s}#after .sec2:nth-of-type(5){animation-delay:.24s}
 @media(prefers-reduced-motion:reduce){#after .sec2,#after .res{animation:none}header .tabs a{transition:none}}
 </style>
-<script>const APPV='1796815456';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
+<script>const APPV='1796815606';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
@@ -1479,7 +1496,7 @@ function tarjetas(){
          el mismo, sin abrir Monkey dos veces a la vez (eso dejaba «Abriendo Monkey…» para siempre) ni perder la tarjeta en curso. */
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty" role="status">Abriendo Monkey…</p>';}
       slot.replaceWith(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1796815456').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1796815606').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();segBind();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();segBind();return}
@@ -1780,7 +1797,7 @@ function show(){
   const {q,ord}=run.qs[run.i],n=run.qs.length,sim=run.mode==='simulacro';
   const title={dia:run.ctx?`Pregunta de las ${hlab(run.ctx.h)} · solo se puede responder hoy`:''}[run.mode]||'';
   app.innerHTML=`
-  <div class="top"><span>${title}${sim||run.mode==='dia'?'':' · '+fmt(run.net)+' netas'}</span><span>${run.mode==='dia'?nice(run.ctx.k):`Pregunta ${run.i+1} de ${n}`}</span></div>
+  ${run.mode==='dia'?'':`<div class="top"><span>${title}${sim?'':' · '+fmt(run.net)+' netas'}</span><span>Pregunta ${run.i+1} de ${n}</span></div>`}
   ${run.mode==='dia'?'':`<div class="prog"><i style="width:${run.i*100/n}%"></i></div>`}
   <div class="qhead2"><p class="meta">${esc(q.t)}${q.d==='difícil'?`<span class="chip">${run.mode==='dia'&&run.ctx&&run.ctx.h===20?'Máxima dificultad':'Difícil'}</span>`:''}</p><button class="bm${guardada(q.id)?' on':''}" id="bmk" aria-label="Guardar pregunta">${guardada(q.id)?'<span>Guardada</span>':''}${BMSVG}</button></div>
   <p class="enun">${esc(q.q)}</p>${qimg(q)}
