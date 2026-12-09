@@ -6015,5 +6015,646 @@
 "tema": "Reglamento Bomberos",
 "f": "Reglamento del Cuerpo de Bomberos, art. 12 (pág. 5)",
 "solo": 1
+},
+{
+"t": "Zapata mural",
+"a": [
+"zapata mural",
+"zapatas murales"
+],
+"d": "Pieza adosada al elemento dañado que recibe su carga y la pasa a otro elemento del apeo; no toca el suelo.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 173",
+"solo": 1
+},
+{
+"t": "Vela (apeos)",
+"a": [
+"vela",
+"velas"
+],
+"d": "Pieza adosada al elemento dañado que, a diferencia de la zapata mural, llega al suelo y reparte la carga a dos elementos.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 173",
+"solo": 1
+},
+{
+"t": "Mangueta",
+"a": [
+"mangueta",
+"manguetas"
+],
+"d": "Pieza que une dos o más tornapuntas como arriostramiento y reduce su pandeo; siempre trabaja a tracción.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 173",
+"solo": 1
+},
+{
+"t": "Aguja (apeos)",
+"a": [
+"aguja",
+"agujas"
+],
+"d": "Pieza que atraviesa un muro y lo sostiene apoyada en piezas verticales; trabaja a flexión.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 173",
+"solo": 1
+},
+{
+"t": "Jabalcón",
+"a": [
+"jabalcón",
+"jabalcones"
+],
+"d": "Pieza inclinada que lleva el esfuerzo de un elemento horizontal a uno vertical; trabaja a compresión axial.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 173",
+"solo": 1
+},
+{
+"t": "Tornapunta",
+"a": [
+"tornapunta",
+"tornapuntas"
+],
+"d": "Pieza inclinada, igual que un pie derecho, que lleva el esfuerzo de un elemento vertical a uno horizontal; trabaja a compresión axial.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 176",
+"solo": 1
+},
+{
+"t": "Durmiente",
+"a": [
+"durmiente",
+"durmientes"
+],
+"d": "Pieza horizontal que descansa sobre el apoyo y reparte las cargas de pies derechos o tornapuntas; trabaja a compresión normal a las fibras.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 175",
+"solo": 1
+},
+{
+"t": "Sopanda",
+"a": [
+"sopanda",
+"sopandas"
+],
+"d": "Pieza horizontal adosada bajo el elemento apeado que recoge sus cargas y las pasa a los pies derechos; trabaja sobre todo a flexión.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 175",
+"solo": 1
+},
+{
+"t": "Embarbillado",
+"a": [
+"embarbillado",
+"boca de perro"
+],
+"d": "Encaje de la cabeza de la tornapunta en el muro para que no suba; hace trabajar la madera a hienda y obliga a perforar el muro.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 177",
+"solo": 1
+},
+{
+"t": "Hienda",
+"a": [
+"hienda"
+],
+"d": "Esfuerzo que abre la madera a lo largo de sus fibras; es el peor esfuerzo para la madera (unos 0,5 N/mm²).",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 177",
+"solo": 1
+},
+{
+"t": "Tornapuntas en jineta",
+"a": [
+"jineta",
+"en jineta"
+],
+"d": "Disposición en la que la tornapunta superior se apoya en la inferior; la más desaconsejable porque flexiona la inferior.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 178",
+"solo": 1
+},
+{
+"t": "Isostáticas de compresión",
+"a": [
+"isostáticas"
+],
+"d": "Líneas por las que viajan los esfuerzos de compresión dentro de un elemento; una grieta suele seguir su dirección.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 178",
+"solo": 1
+},
+{
+"t": "Apeo en llave",
+"a": [
+"apeo en llave",
+"en llave"
+],
+"d": "Apeo de emergencia de tablones contrapeados, apoyados y sin clavar, en prisma de base cuadrada; altura máxima, tres veces el lado.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 179",
+"solo": 1
+},
+{
+"t": "Asnillas",
+"a": [
+"asnillas",
+"asnilla"
+],
+"d": "Pareja de tornapuntas con tirantes en la base unidas en la cabeza por una aguja; apeo con asnillas: agujas sobre la lesión de un muro.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 179",
+"solo": 1
+},
+{
+"t": "Tractel",
+"a": [
+"tractel",
+"tracteles"
+],
+"d": "Tensor manual de cable de acero (Tirfor) usado en atirantamientos de gran capacidad.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 181",
+"solo": 1
+},
+{
+"t": "Zunchado",
+"a": [
+"zunchado",
+"zunchar",
+"zuncha"
+],
+"d": "Atado perimetral (p. ej. con cintas de carraca) que contiene lateralmente un elemento y aumenta su resistencia a compresión.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 181",
+"solo": 1
+},
+{
+"t": "Acodalado de muros",
+"a": [
+"acodalado"
+],
+"d": "Estabilización que evita el vuelco de un muro apoyándolo con codales en otro muro o estructura paralela (máx. 8 m).",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 183",
+"solo": 1
+},
+{
+"t": "Albardilla",
+"a": [
+"albardilla"
+],
+"d": "Tejadillo en la parte superior de un muro que lo resguarda de la lluvia.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 189",
+"solo": 1
+},
+{
+"t": "Demolición por empuje",
+"a": [
+"demolición por empuje"
+],
+"d": "Derribo con maquinaria pesada empujando en el cuarto superior del elemento y por encima de su centro de gravedad.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 187",
+"solo": 1
+},
+{
+"t": "Inversor (fotovoltaica)",
+"a": [
+"inversor",
+"inversores"
+],
+"d": "Equipo que transforma la corriente continua de la instalación solar en alterna y corta el retorno a la red al detectar el seccionamiento.",
+"tema": "Instalaciones eléctricas",
+"f": "Infraestructuras eléctricas (Tema 19), pág. 45",
+"solo": 1
+},
+{
+"t": "Panel fotovoltaico",
+"a": [
+"paneles",
+"placas solares",
+"panel fotovoltaico"
+],
+"d": "Conjunto de células (normalmente de silicio) que convierte la radiación solar en corriente continua.",
+"tema": "Instalaciones eléctricas",
+"f": "Infraestructuras eléctricas (Tema 19), pág. 46",
+"solo": 1
+},
+{
+"t": "Altura libre (anticaídas)",
+"a": [
+"altura libre"
+],
+"d": "Distancia libre necesaria bajo el trabajador para que el sistema anticaídas lo detenga sin golpear el suelo; incluye lo que se alarga el absorbedor.",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, pág. 8",
+"solo": 1
+},
+{
+"t": "Generador híbrido (airbag)",
+"a": [
+"generador",
+"generadores"
+],
+"d": "Generador de gas del airbag con un compartimento de combustible y otro de gas a presión; habitual en airbags laterales y de cabeza.",
+"tema": "Tráfico (APRAT)",
+"f": "Rescate en accidentes de tráfico (DGT-APRAT) I (Tema 08), pág. 42",
+"solo": 1
+},
+{
+"t": "Proyección de fragmentos",
+"a": [
+"fondos",
+"fragmentos"
+],
+"d": "Lanzamiento de trozos al estallar un recipiente; en cisternas cilíndricas suelen salir despedidos los extremos (fondos).",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 48",
+"solo": 1
+},
+{
+"t": "Protector auditivo con comunicación",
+"a": [
+"orejeras",
+"sistema de comunicación"
+],
+"d": "Protector auditivo con transmisión por cable o inalámbrica de señales y mensajes, que permite oír sin quitárselo.",
+"tema": "EPI",
+"f": "Guía técnica del INSST de EPI (Tema 24), pág. 23",
+"solo": 1
+},
+{
+"t": "Retroceso (motosierra)",
+"a": [
+"retroceso"
+],
+"d": "Movimiento violento de la motosierra hacia atrás al engancharse en un nudo cortando con la parte superior del espadín; puede soltarse la mano izquierda de la empuñadura delantera.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), pág. 16",
+"solo": 1
+},
+{
+"t": "Tirón (motosierra)",
+"a": [
+"tirón",
+"tirones"
+],
+"d": "Movimiento violento de la motosierra hacia delante al engancharse en un nudo cortando con la parte inferior del espadín; puede desequilibrar y hacer caer al operario.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), pág. 16",
+"solo": 1
+},
+{
+"t": "Exceso de trayectoria",
+"a": [
+"exceso de trayectoria"
+],
+"d": "Accidente en que, por cortar con demasiada fuerza, la motosierra sigue su recorrido al terminar el corte y alcanza al operario (generalmente la pierna izquierda).",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), pág. 17",
+"solo": 1
+},
+{
+"t": "Desvío de trayectoria",
+"a": [
+"desvío de trayectoria"
+],
+"d": "Accidente al cortar madera en tensión: al liberarse sale despedida y golpea al operario o a la motosierra.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), pág. 18",
+"solo": 1
+},
+{
+"t": "Vitalidad (árbol)",
+"a": [
+"vitalidad"
+],
+"d": "Capacidad de un árbol de realizar sus funciones; junto con la estabilidad (capacidad de mantenerse en pie), define su salud.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), pág. 23",
+"solo": 1
+},
+{
+"t": "Albura",
+"a": [
+"albura"
+],
+"d": "Parte más joven del leño (anillos recientes) que transporta el agua hacia arriba; más clara, menos densa y más húmeda que el duramen.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), pág. 23",
+"solo": 1
+},
+{
+"t": "Duramen",
+"a": [
+"duramen"
+],
+"d": "Leño interior biológicamente inactivo, entre la médula y la albura; más oscuro, duro y pesado, da sostén al árbol.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), pág. 23",
+"solo": 1
+},
+{
+"t": "Cámbium",
+"a": [
+"cámbium",
+"cambium"
+],
+"d": "Capa productiva bajo la corteza que cada año forma xilema hacia dentro (madera y anillos) y floema hacia fuera (savia elaborada).",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), pág. 23",
+"solo": 1
+},
+{
+"t": "Brote epicórmico",
+"a": [
+"epicórmico",
+"epicórmicos",
+"epicórmicas"
+],
+"d": "Brote que sale de yemas durmientes tras una fractura o poda agresiva; su unión con el portador puede ser débil.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), pág. 26",
+"solo": 1
+},
+{
+"t": "Corte de descarga",
+"a": [
+"corte de descarga",
+"descarga",
+"corte de alivio"
+],
+"d": "Pequeño corte previo en el lado comprimido de un tronco que rompe la corteza y las fibras superficiales para evitar desgarros antes del corte final.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), pág. 27",
+"solo": 1
+},
+{
+"t": "Grieta horizontal (árbol)",
+"a": [
+"grietas",
+"horizontales"
+],
+"d": "Grieta del tronco perpendicular a las fibras de la madera; es el tipo de grieta más peligroso y suele llevar a retirar el árbol.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), pág. 25",
+"solo": 1
+},
+{
+"t": "Charnela",
+"a": [
+"charnela",
+"bisagra"
+],
+"d": "Listón de madera sin cortar entre el corte de dirección y el de tala que hace de bisagra y guía la caída del árbol; anchura aprox. 10 % del diámetro.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), pág. 29",
+"solo": 1
+},
+{
+"t": "Vía de escape (tala)",
+"a": [
+"vía de escape",
+"vías de escape"
+],
+"d": "Ruta de retirada en la tala: lateral trasera, a unos 45° de la dirección de caída, despejada de obstáculos.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), pág. 28",
+"solo": 1
+},
+{
+"t": "Seccionador fusible",
+"a": [
+"seccionador fusible",
+"seccionadores fusibles"
+],
+"d": "Aparato de maniobra y protección de líneas aéreas: un alambre fusible tensado mantiene el contacto; al fundir, un resorte hace caer el portafusible y abre el circuito.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 16",
+"solo": 1
+},
+{
+"t": "Hexafluoruro de azufre",
+"a": [
+"hexafluoruro de azufre",
+"SF6"
+],
+"d": "Gas unas tres veces más aislante que el aire que llena las cubas herméticas de las celdas modernas de los CT.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 19",
+"solo": 1
+},
+{
+"t": "Detector capacitivo de tensión",
+"a": [
+"detector capacitivo",
+"detectores capacitivos"
+],
+"d": "Indicador luminoso de la celda de línea: señala si llega tensión por el cable de su acometida, no si la tiene el embarrado.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 19",
+"solo": 1
+},
+{
+"t": "Celda de protección",
+"a": [
+"celda de protección",
+"celdas de protección"
+],
+"d": "Celda del CT con un interruptor-seccionador y fusibles que protegen a un transformador; cada transformador tiene la suya.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 18",
+"solo": 1
+},
+{
+"t": "Celda de línea",
+"a": [
+"celda de línea",
+"celdas de línea"
+],
+"d": "Celda del CT por la que entra o sale una línea de AT, con su interruptor-seccionador.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 19",
+"solo": 1
+},
+{
+"t": "Interruptor-seccionador",
+"a": [
+"interruptor-seccionador",
+"interruptor seccionador",
+"seccionador en carga"
+],
+"d": "Aparato que combina el corte en carga del interruptor y la distancia de seccionamiento del seccionador; también llamado seccionador en carga.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 20",
+"solo": 1
+},
+{
+"t": "CT en paso",
+"a": [
+"CT en paso",
+"en paso"
+],
+"d": "Centro de transformación situado a mitad de una red radial: recibe la AT por un lado y la pasa al siguiente por el otro.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 20",
+"solo": 1
+},
+{
+"t": "CT en punta",
+"a": [
+"CT en punta",
+"en punta"
+],
+"d": "Centro de transformación al final de una red radial, con una sola celda de línea.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 21",
+"solo": 1
+},
+{
+"t": "CT compacto",
+"a": [
+"compacto semienterrado",
+"compactos",
+"CT compacto"
+],
+"d": "CT prefabricado no accesible: se maniobra desde fuera por puertas independientes; puede ser semienterrado (sobresale 1,5 m) o de superficie.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 21",
+"solo": 1
+},
+{
+"t": "Tensión especial",
+"a": [
+"tensión especial"
+],
+"d": "En BT, de más de 500 V hasta 1.000 V en alterna (de 750 a 1.500 V en continua).",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 23",
+"solo": 1
+},
+{
+"t": "Conductor activo",
+"a": [
+"conductores activos",
+"conductor activo"
+],
+"d": "Según el REBT, el que transmite normalmente la energía: fases y neutro en alterna.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 23",
+"solo": 1
+},
+{
+"t": "Cable fiador",
+"a": [
+"cable fiador",
+"fiador"
+],
+"d": "Cable de acero galvanizado (rotura mínima 800 daN) del que cuelga el haz de una red aérea tensada de BT.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 24",
+"solo": 1
+},
+{
+"t": "Neutro portante",
+"a": [
+"neutro portante"
+],
+"d": "Neutro de aleación de aluminio y acero que soporta el haz de una red aérea tensada de BT.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 24",
+"solo": 1
+},
+{
+"t": "Conductor desnudo",
+"a": [
+"conductor desnudo",
+"conductores desnudos"
+],
+"d": "En redes aéreas de BT, el que no tiene aislamiento o está aislado para menos de 0,6/1 kV.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 24",
+"solo": 1
+},
+{
+"t": "Tresbolillo",
+"a": [
+"tresbolillo"
+],
+"d": "Distribución de farolas alternadas en zigzag a ambos lados de la vía; para anchuras de calzada de 1 a 1,5 veces la altura de montaje.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 27",
+"solo": 1
+},
+{
+"t": "Lámpara de vapor de sodio de alta presión",
+"a": [
+"vapor de sodio",
+"SAP"
+],
+"d": "Lámpara de descarga de luz amarilla, muy eficiente; necesita balasto e ignitor, y un condensador para el factor de potencia.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 29",
+"solo": 1
+},
+{
+"t": "Caja de derivación de farola",
+"a": [
+"caja de derivación",
+"tapa de registro"
+],
+"d": "Caja en la base de la farola con la placa amovible del neutro y el fusible de fase; al abrir la tapa saltan los fusibles, pero la base sigue con 400/230 V.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 29",
+"solo": 1
+},
+{
+"t": "Conductor neutro",
+"a": [
+"neutro"
+],
+"d": "Conductor activo que nace del centro de la estrella del secundario del CT; nunca se interrumpe salvo con corte omnipolar o conectándolo antes y desconectándolo después que las fases.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 23",
+"solo": 1
+},
+{
+"t": "Devanado",
+"a": [
+"devanado",
+"devanados"
+],
+"d": "Bobina de un transformador: el primario recibe la energía y el secundario la entrega; en un CT, primario de AT en triángulo y secundario de BT en estrella.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 17",
+"solo": 1
+},
+{
+"t": "CT convencional",
+"a": [
+"CT convencional",
+"CT antiguos",
+"convencionales"
+],
+"d": "Centro de transformación antiguo en un recinto de obra, con aparamenta al aire; ya no se construyen y pasan revisión cada 3 años.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 18",
+"solo": 1
+},
+{
+"t": "Red subterránea de BT",
+"a": [
+"red subterránea",
+"subterráneo de BT",
+"subterránea de distribución"
+],
+"d": "Red de distribución de BT enterrada, con cables de 0,6/1 kV y sección mínima de 6 mm² en cobre y 16 mm² en aluminio.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 25",
+"solo": 1
 }
 ]
