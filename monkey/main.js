@@ -1,16 +1,17 @@
-import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask} from './core.js?v=1796612661';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796612661';
-import * as drive from './drive.js?v=1796612661';
-import {createSync} from './sync.js?v=1796612661';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796612661';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796612661';
-import {planLoad,countStudyDays} from './reparto.js?v=1796612661';
-import {parseSearch,searchCards} from './search.js?v=1796612661';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796612661';
-import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1796612661';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796612661';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796612661';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796612661';
+import {DEFAULT_CONFIG,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask} from './core.js?v=1796612701';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796612701';
+import * as drive from './drive.js?v=1796612701';
+import {createSync} from './sync.js?v=1796612701';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796612701';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796612701';
+import {planLoad,countStudyDays} from './reparto.js?v=1796612701';
+import {parseSearch,searchCards} from './search.js?v=1796612701';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796612701';
+import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1796612701';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796612701';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796612701';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796612701';
+import {analyzeHtml,analyzeFields,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml} from './spell.js?v=1796612701';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -22,6 +23,12 @@ const uid=()=>globalThis.crypto?.randomUUID?.()||`m-${Date.now()}-${Math.random(
 const formatBytes=n=>{if(!Number.isFinite(n)||n<0)return '—';const units=['B','KB','MB','GB','TB'];let i=0,v=n;while(v>=1024&&i<units.length-1){v/=1024;i++;}return `${new Intl.NumberFormat('es-ES',{maximumFractionDigits:1}).format(v)} ${units[i]}`;};
 let root=null,db=null,dbUser=null,rootObserver=null,view='library',deckId=null,deckName='',session=null,currentDeckScope=new Set(),sessionTasks=[],currentTask=null,currentCard=null,revealed=false,busy=false,searchQuery='',searchResults=[],previewCard=null,previewRevealed=false,previewList=[],previewDeckName='',editing=false,importAbort=null,importState=null,objectUrls=[],keyHandler=null,editorSessionMediaIds=[];
 let cache={decks:[],cards:[],notes:[],templates:[],reviews:[],media:[],daily:[],tombstones:[],observedCosts:{reviewPerCard:1.15,newPerNewCard:3,shortStep:1},settings:{...DEFAULT_CONFIG},activeCollections:[]};let rootBound=false;
+// Autocorrector local: panel del editor, revisión desde Buscar y términos ignorados por dispositivo.
+let spellEditorUndo=null,spellEditorBusy=false,spellIgnores=null;
+let spellReview={items:[],index:0,filter:'',loading:false,error:'',token:0,batch:false,selected:new Set(),preview:null,busy:false,batchResult:null,batchError:''};
+// Aviso discreto de ortografía en la tarjeta que se está estudiando. No modifica nada
+// hasta que el usuario elige una sugerencia.
+let spellStudy={cardId:null,items:[],open:false,token:0,cache:new Map()};
 
 export async function mount(target){
   if(root&&root!==target)unmount();root=target;const ctx=window.MonkeyContext?.()||{};const user=scopedUser(ctx);
@@ -42,7 +49,7 @@ async function loadCache(){
 }
 const ICON={brain:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5c-.6-1.6-2-2.5-3.6-2.5C6.3 3 4.7 4.6 4.7 6.6c-1.5.5-2.6 2-2.6 3.7 0 1 .4 2 1 2.6-.6.7-1 1.6-1 2.6 0 2 1.5 3.6 3.4 3.8.5 1.6 2 2.7 3.7 2.7 1.5 0 2.8-.9 3.4-2.1"/><path d="M12 5.5c.6-1.6 2-2.5 3.6-2.5 2.1 0 3.7 1.6 3.7 3.6 1.5.5 2.6 2 2.6 3.7 0 1-.4 2-1 2.6.6.7 1 1.6 1 2.6 0 2-1.5 3.6-3.4 3.8-.5 1.6-2 2.7-3.7 2.7-1.5 0-2.8-.9-3.4-2.1"/><path d="M12 5.5v15.8M8.6 8.6c1 .2 1.8 1 2 2M4.9 12.9c1.2-.6 2.6-.4 3.6.4M15.4 8.6c-1 .2-1.8 1-2 2M19.1 12.9c-1.2-.6-2.6-.4-3.6.4M8.2 17.1c.8-.6 1.9-.7 2.8-.2M15.8 17.1c-.8-.6-1.9-.7-2.8-.2"/></svg>',sync:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>',edit:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',undo:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',trash:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>'};
 function render(){if(!root)return;root.className='monkey-app';root.innerHTML=`<div class="mk-top"><div class="mk-brand"><span class="mk-mark"><img src="${new URL('./mono.png',import.meta.url).href}" alt="" draggable="false"></span><strong>Monkey</strong></div><div class="mk-actions"><span class="mk-tools"><button class="mk-icon" data-action="search" aria-label="Buscar" title="Buscar">⌕</button><button class="mk-icon mk-ring" data-action="reparto" aria-label="Repartir la carga" title="Repartir la carga"><img src="img/anillo.png" alt="" width="24" height="19" draggable="false"></button><button class="mk-icon mk-brain" data-action="mnemo" aria-label="Palabras para números" title="Palabras para números">${ICON.brain}</button></span><button class="mk-icon" data-action="backup" aria-label="Sincronización y copias" title="Sincronización y copias">${ICON.sync}</button><button class="mk-icon" data-action="settings" aria-label="Configuración" title="Configuración">⋯</button></div></div><div class="mk-view" id="mk-view"></div><input id="mk-file" type="file" accept=".apkg,.colpkg,.monkey,application/zip" multiple hidden><input id="mk-restore" type="file" accept=".monkey,application/zip" hidden>`;
-  if(!rootBound){root.addEventListener('load',e=>{if(e.target?.classList?.contains('mk-content-frame'))e.target.dataset.ready='1';},true);root.addEventListener('click',onClick);root.addEventListener('change',onChange);root.addEventListener('focusout',rememberEditorField);root.addEventListener('dragover',onDragOver);root.addEventListener('dragleave',onDragLeave);root.addEventListener('drop',onDrop);root.addEventListener('pointerdown',onDeckPointerDown);root.addEventListener('contextmenu',onDeckContext);if(!window.__mkKeys){window.__mkKeys=1;document.addEventListener('keydown',e=>{const t=e.target;if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||!t?.closest?.('[contenteditable=true]')||!root?.contains(t))return;const k=(e.key||'').toLowerCase();if(k!=='u'&&k!=='b'&&k!=='i')return;e.preventDefault();document.execCommand('styleWithCSS',false,false);document.execCommand(k==='u'?'underline':k==='b'?'bold':'italic');},true);document.addEventListener('keydown',e=>onKeyDown(e));window.addEventListener('message',e=>onFrameMessage(e));}rootBound=true;}
+  if(!rootBound){root.addEventListener('load',e=>{if(e.target?.classList?.contains('mk-content-frame'))e.target.dataset.ready='1';},true);root.addEventListener('click',onClick);root.addEventListener('change',onChange);root.addEventListener('focusout',rememberEditorField);root.addEventListener('dragover',onDragOver);root.addEventListener('dragleave',onDragLeave);root.addEventListener('drop',onDrop);root.addEventListener('pointerdown',onDeckPointerDown);root.addEventListener('contextmenu',onDeckContext);if(!window.__mkKeys){window.__mkKeys=1;document.addEventListener('keydown',e=>{const t=e.target;if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||!t?.closest?.('[contenteditable=true]')||!root?.contains(t))return;const k=(e.key||'').toLowerCase();if(k==='7'){e.preventDefault();runEditorSpellcheck().catch(showError);return;}if(k!=='u'&&k!=='b'&&k!=='i')return;e.preventDefault();document.execCommand('styleWithCSS',false,false);document.execCommand(k==='u'?'underline':k==='b'?'bold':'italic');},true);document.addEventListener('keydown',e=>onKeyDown(e));window.addEventListener('message',e=>onFrameMessage(e));}rootBound=true;}
   renderView();
 }
 // Como Anki, sin pantallazo: la tarjeta que se ve no desaparece hasta que la nueva (respuesta o siguiente tarjeta) ya
@@ -76,6 +83,7 @@ function armHistory(){try{if(!root||ignorePop)return;const st=history.state,mk=!
 function onPopState(e){if(ignorePop){ignorePop--;return;}const hs=root&&$('.mk-sheet-wrap[data-hist]',root);if(hs){closingByPop=true;try{closeSheetEsc(hs);}finally{closingByPop=false;}return;}if(!root||e.state?.mk){return;}histPushed=false;if(view==='library')return;
   const stay=()=>{try{history.pushState({mk:1},'');histPushed=true;}catch{}};
   if(view==='card'&&!editing){previewCard=null;previewRevealed=false;previewList=[];previewDeckName='';editingHtml=false;view='search';renderView();stay();return;}
+  if(view==='spell'){spellReview.token++;spellReview.loading=false;view='search';renderView();stay();return;}
   {const sw=$('.mk-sheet-wrap',root);if(sw){closeSheetEsc(sw);stay();return;}}
   // Editando: nunca se pierde nada por un «atrás» sin querer; se pregunta.
   if(view==='editor'||((view==='study'||view==='card')&&editing)){stay();const inline=view!=='editor';
@@ -94,7 +102,7 @@ let escLocked=false;
 // Esc se reserva al entrar en pantalla completa (toggleFullscreen) y no se toca mientras dura: cada lock/unlock hace que Chrome
 // vuelva a enseñar su aviso. Aquí solo se suelta si ya no se está en pantalla completa.
 function syncEscLock(){if(!escLocked)return;const fs=!!(root&&(document.fullscreenElement===root||document.webkitFullscreenElement===root));if(fs)return;escLocked=false;try{navigator.keyboard?.unlock?.();}catch{}}
-function renderView(){$('.mk-ring',root)?.classList.toggle('on',planActive());queueMicrotask(syncEscLock);if(view!=='study'&&view!=='card'&&isFs())toggleFullscreen(false);rememberStudy();const v=$('#mk-view',root);if(!v)return;for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];if(view==='library')v.innerHTML=libraryHTML();else if(view==='study')swapStudyView(v,studyHTML());else if(view==='card')swapStudyView(v,previewHTML());else if(view==='search')v.innerHTML=searchHTML();else if(view==='settings')v.innerHTML=settingsHTML();else if(view==='statistics')v.innerHTML=statisticsHTML();else if(view==='editor')v.innerHTML=editorHTML();else if(view==='transfer'){v.innerHTML=transferHTML();paintSyncStats().catch(()=>{});paintConflicts().catch(()=>{});}if((view==='study'&&currentCard)||(view==='card'&&previewCard))hydrateFrames();if(view==='editor'||((view==='study'||view==='card')&&editing&&editingHtml))hydrateRich();pendingFlash=null;armHistory();}
+function renderView(){$('.mk-ring',root)?.classList.toggle('on',planActive());if(view!=='editor'&&!(editing&&(view==='study'||view==='card')))spellEditorUndo=null;queueMicrotask(syncEscLock);if(view!=='study'&&view!=='card'&&isFs())toggleFullscreen(false);rememberStudy();const v=$('#mk-view',root);if(!v)return;for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];if(view==='library')v.innerHTML=libraryHTML();else if(view==='study')swapStudyView(v,studyHTML());else if(view==='card')swapStudyView(v,previewHTML());else if(view==='search')v.innerHTML=searchHTML();else if(view==='spell')v.innerHTML=spellReviewHTML();else if(view==='settings')v.innerHTML=settingsHTML();else if(view==='statistics')v.innerHTML=statisticsHTML();else if(view==='editor')v.innerHTML=editorHTML();else if(view==='transfer'){v.innerHTML=transferHTML();paintSyncStats().catch(()=>{});paintConflicts().catch(()=>{});}if((view==='study'&&currentCard)||(view==='card'&&previewCard))hydrateFrames();if(view==='editor'||((view==='study'||view==='card')&&editing&&editingHtml))hydrateRich();if(view==='spell')bindSpellSwipe();if(view==='study'||view==='card')refreshStudySpell().catch(()=>{});pendingFlash=null;armHistory();}
 function treeRows(nodes,depth=0,action='study-deck'){return nodes.map(d=>{const counts=dueCountsFor(new Set([d.id,...collectDesc(d)]));const expanded=expandedDecks.has(d.id);return `<div class="mk-deck-wrap"><div class="mk-deck-row" data-deck="${esc(d.id)}" style="--depth:${depth}"><button class="mk-expand" data-action="expand" data-id="${esc(d.id)}" aria-label="${expanded?'Contraer':'Expandir'}" ${d.children.length?'':'disabled'}>${d.children.length?(expanded?'▾':'▸'):'·'}</button><button class="mk-deck-name" data-action="${action}" data-id="${esc(d.id)}">${esc(d.name)}</button><div class="mk-counts"><span class="new" title="">${counts.new}</span><span class="learning">${counts.learning}</span><span class="review">${counts.review}</span></div><button class="mk-more" data-action="deck-menu" data-id="${esc(d.id)}" aria-label="Opciones del mazo">⋯</button>${masteryLine(d)}</div>${expanded&&d.children.length?`<div class="mk-children">${treeRows(d.children,depth+1,action)}</div>`:''}</div>`;}).join('');}
 const expandedDecks=new Set();function collectDesc(d){const out=[];const walk=x=>{for(const c of x.children||[]){out.push(c.id);walk(c);}};const all=treeSnapshot||[];const target=typeof d==='string'?d:d?.id;const find=n=>{for(const x of n){if(x.id===target)return x;const y=find(x.children||[]);if(y)return y;}return null;};const node=find(all);if(node)walk(node);return out;}let treeSnapshot=[];
 async function maybeUpdateAdaptiveCapacity(){if(!Number.isFinite(cache.settings.capacityTarget))return;
@@ -109,18 +117,18 @@ function buildTree(decks){const byId=new Map(decks.map(d=>[d.id,{...d,children:[
 function currentDeckCards(){const ids=new Set([deckId,...collectDesc(deckId)]);return cache.cards.filter(c=>ids.has(c.deckId)&&!c.suspended&&!c.orphan&&!c.conflict&&!c.deletedAt);}
 function studyHTML(){
   if(!currentCard){if(sessionTasks.length===0&&!waitingTask)return `<div class="mk-study-top">${studyBack()}<strong>${esc(deckName)}</strong>${fsButton()}</div>${finishBar()}<div class="mk-empty">${restDayToday()&&!(session?.extended>0)?'<h3>Hoy es tu día de descanso</h3><p>No hay nada programado. Si te apetece estudiar, puedes adelantar repasos sin perjudicar el aprendizaje.</p>':'<h3>Mazo completado por hoy</h3><p>No quedan tarjetas pendientes en la lista de hoy para este mazo.</p>'}${daySummaryHTML()}${extendHTML()}${extraAvailable.length?`<button class="mk-secondary" data-action="study-extra">Estudiar pendientes extra (${extraAvailable.length})</button>`:''}<button class="mk-primary" data-action="library">Volver a la biblioteca</button></div>`;return `<div class="mk-study-top">${studyBack()}<strong>${esc(deckName)}</strong>${fsButton()}</div><div class="mk-empty"><h3>Próximo paso pendiente</h3><p>${waitingTask?`Disponible a las ${new Intl.DateTimeFormat('es-ES',{hour:'2-digit',minute:'2-digit',timeZone:cache.settings.timezone}).format(new Date(waitingTask.dueAt))}`:'La siguiente tarjeta todavía no ha alcanzado su vencimiento.'}</p>${extraAvailable.length?`<button class="mk-secondary" data-action="study-extra">Estudiar pendientes extra (${extraAvailable.length})</button>`:''}<button class="mk-secondary" data-action="refresh-session">Actualizar</button></div>`;}
-  const counts=newAwareCounts(),previews=previewAnswers(currentCard,schedConfig(currentCard.id));const ed=editing&&!editingHtml?editableSides(currentCard):null;const front=ed?renderFrame(ed.front,ed.css,true):renderFrame(currentCard.frontHtml,currentCard.css);const back=ed?renderFrame(ed.back,ed.css,true):renderFrame(shownBack(currentCard),currentCard.css);
-  return `<div class="mk-study-top">${studyBack()}<strong>${esc(deckName)}</strong><div class="mk-study-secondary">${undoStack.length?`<button class="mk-icon mk-icon-sm" data-action="undo-answer" aria-label="Deshacer la última respuesta (Ctrl+Z)" title="Deshacer (Ctrl+Z)">${ICON.undo}</button>`:''}<button class="mk-icon mk-icon-sm" data-action="edit-current" aria-label="Editar (E)" title="Editar (E)">${ICON.edit}</button><button class="mk-icon mk-icon-sm" data-action="suspend-current" aria-label="Suspender (no vuelve a salir hasta que la reactives)" title="Suspender">${ICON.trash}</button></div>${fsButton()}</div><div class="mk-session-line"><div class="mk-session-counts">${countsSpans(counts)}</div>${comboHTML()}</div>${progressHTML(counts)}<div class="mk-card-area"><div class="mk-frame">${revealed?back:front}</div></div>${editing&&editingHtml?editorInlineHTML():''}<div class="mk-study-controls">${editing&&!editingHtml?inlineEditBarHTML():!revealed?`<button class="mk-reveal" data-action="reveal">Mostrar respuesta</button>`:`${leechHTML(currentCard)}<div class="mk-ratings">${previews.map(p=>`<button class="mk-rate ${p.grade}" data-action="answer" data-grade="${p.grade}" ${busy?'disabled':''}><span>${esc(p.display)}</span><b>${p.label}</b></button>`).join('')}</div>`}</div>`;
+  const counts=newAwareCounts(),previews=previewAnswers(currentCard,schedConfig(currentCard.id));const ed=editing&&!editingHtml?editableSides(currentCard):null;const front=ed?renderFrame(ed.front,ed.css,true,currentCard):renderFrame(currentCard.frontHtml,currentCard.css,false,currentCard);const back=ed?renderFrame(ed.back,ed.css,true,currentCard):renderFrame(shownBack(currentCard),currentCard.css,false,currentCard);
+  return `<div class="mk-study-top">${studyBack()}<strong>${esc(deckName)}</strong><div class="mk-study-secondary">${undoStack.length?`<button class="mk-icon mk-icon-sm" data-action="undo-answer" aria-label="Deshacer la última respuesta (Ctrl+Z)" title="Deshacer (Ctrl+Z)">${ICON.undo}</button>`:''}<button class="mk-icon mk-icon-sm" data-action="edit-current" aria-label="Editar (E)" title="Editar (E)">${ICON.edit}</button><button class="mk-icon mk-icon-sm" data-action="suspend-current" aria-label="Suspender (no vuelve a salir hasta que la reactives)" title="Suspender">${ICON.trash}</button>${studySpellSlotHTML()}</div>${fsButton()}</div><div class="mk-session-line"><div class="mk-session-counts">${countsSpans(counts)}</div>${comboHTML()}</div>${progressHTML(counts)}<div class="mk-card-area"><div class="mk-frame">${revealed?back:front}</div></div>${studySpellPanelHTML()}${editing&&editingHtml?editorInlineHTML():''}<div class="mk-study-controls">${editing&&!editingHtml?inlineEditBarHTML():!revealed?`<button class="mk-reveal" data-action="reveal">Mostrar respuesta</button>`:`${leechHTML(currentCard)}<div class="mk-ratings">${previews.map(p=>`<button class="mk-rate ${p.grade}" data-action="answer" data-grade="${p.grade}" ${busy?'disabled':''}><span>${esc(p.display)}</span><b>${p.label}</b></button>`).join('')}</div>`}</div>`;
 }
 function previewBack(){return isFs()?'<button class="mk-back" data-action="fullscreen" aria-label="Salir de pantalla completa">‹</button>':'<button class="mk-back" data-action="back-search">‹ Buscar</button>';}
 function previewHTML(){
   const c=previewCard;
   if(!c)return `<div class="mk-study-top">${previewBack()}<strong>${esc(previewDeckName)}</strong>${fsButton()}</div><div class="mk-empty"><h3>No hay tarjetas en este mazo</h3></div>`;
   const ed=editing&&!editingHtml?editableSides(c):null;
-  const front=ed?renderFrame(ed.front,ed.css,true):renderFrame(c.frontHtml,c.css),back=ed?renderFrame(ed.back,ed.css,true):renderFrame(shownBack(c),c.css);
+  const front=ed?renderFrame(ed.front,ed.css,true,c):renderFrame(c.frontHtml,c.css,false,c),back=ed?renderFrame(ed.back,ed.css,true,c):renderFrame(shownBack(c),c.css,false,c);
   const phase=c.phase==='new'?'new':(c.phase==='learning'||c.phase==='relearning')?'learning':c.phase==='review'?'review':'';
   const total=previewList.length||1,pos=Math.max(1,previewList.findIndex(x=>x.id===c.id)+1);
-  return `<div class="mk-study-top">${previewBack()}<strong>${esc(c.deckPath||c.deckName||previewDeckName)}</strong><div class="mk-study-secondary"><button class="mk-icon mk-icon-sm" data-action="edit-current" aria-label="Editar (E)" title="Editar (E)" ${editing?'aria-pressed="true"':''}>${ICON.edit}</button></div>${fsButton()}</div><div class="mk-session-line"><div class="mk-session-counts"><span><span class="${phase}">${pos}</span>/${total}</span></div></div><div class="mk-card-area"><div class="mk-frame">${previewRevealed?back:front}</div></div>${editing&&editingHtml?editorInlineHTML(c):''}<div class="mk-study-controls">${editing&&!editingHtml?inlineEditBarHTML():previewRevealed?'':`<button class="mk-reveal" data-action="preview-reveal">Mostrar respuesta</button>`}</div>`;
+  return `<div class="mk-study-top">${previewBack()}<strong>${esc(c.deckPath||c.deckName||previewDeckName)}</strong><div class="mk-study-secondary"><button class="mk-icon mk-icon-sm" data-action="edit-current" aria-label="Editar (E)" title="Editar (E)" ${editing?'aria-pressed="true"':''}>${ICON.edit}</button>${studySpellSlotHTML()}</div>${fsButton()}</div><div class="mk-session-line"><div class="mk-session-counts"><span><span class="${phase}">${pos}</span>/${total}</span></div></div><div class="mk-card-area"><div class="mk-frame">${previewRevealed?back:front}</div></div>${studySpellPanelHTML()}${editing&&editingHtml?editorInlineHTML(c):''}<div class="mk-study-controls">${editing&&!editingHtml?inlineEditBarHTML():previewRevealed?'':`<button class="mk-reveal" data-action="preview-reveal">Mostrar respuesta</button>`}</div>`;
 }
 function movePreview(delta){
   if(view!=='card'||previewList.length<2)return false;
@@ -152,17 +160,25 @@ async function hydrateFrames(){
   if(revealed)attachFrameBridge();
 }
 // Como Anki: el cuerpo lleva la clase «card» (para el CSS del mazo) y, en modo oscuro, «nightMode»; el fondo sigue el tema de la web.
-function renderFrame(html,css='',editable=false){
+// (8/12) Misma tarjeta, dos presentaciones: en móvil todas se ven como las creadas en Monkey (texto plano,
+// sin la tipografía del mazo) y en ordenador como las importadas de Anki. Así no cambia el contenido, solo el aspecto.
+const CARD_MONKEY_LOOK='html body,html body.card{font:17px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;margin:18px!important;text-align:left!important;color:#222}';
+const CARD_ANKI_LOOK='html body,html body.card{font-family:arial,helvetica,sans-serif!important;font-size:20px!important;line-height:1.45!important;text-align:center!important}';
+function cardLookCss(card,css){const mobile=typeof matchMedia==='function'&&matchMedia('(max-width:560px)').matches;
+  if(mobile)return CARD_MONKEY_LOOK;   // móvil: tarjeta creada en Monkey para todas
+  if(!card||card.source!=='anki'||!String(css||'').trim())return CARD_ANKI_LOOK;   // ordenador: las creadas en Monkey imitan a las importadas
+  return '';}   // ordenador + importada con CSS propio: se respeta tal cual
+function renderFrame(html,css='',editable=false,card=null){
   const dark=cache?.settings?.cardTheme==='dark';
-  const nonce=uid().replace(/-/g,'');const safe=sanitizeImportedHtml(html||'');const style=String(css||'').replace(/<\/style/gi,'<\\/style')+(editable?EDIT_CSS:'');// Si la nota trae su propio color para la cloze (p. ej. el azul de Pedro, #aaffff), se respeta también en modo oscuro;
+  const nonce=uid().replace(/-/g,'');const safe=sanitizeImportedHtml(html||'');const style=String(css||'').replace(/<\/style/gi,'<\\/style')+(editable?EDIT_CSS:'');const look=cardLookCss(card,css);// Si la nota trae su propio color para la cloze (p. ej. el azul de Pedro, #aaffff), se respeta también en modo oscuro;
   // solo se cambia el azul por defecto de Anki, que no se lee sobre fondo oscuro.
   const cz=/\.cloze\s*\{[^}]*?color\s*:\s*([^;}!]+)/i.exec(String(css||'')),ownCloze=!!cz&&!/^(blue|#00f|#0000ff)$/i.test(cz[1].trim());const bridge=editable?EDIT_BRIDGE(nonce):`<script nonce="${nonce}">(()=>{addEventListener('keydown',e=>{if(!e.isTrusted)return;const k=e.key,c=e.ctrlKey||e.metaKey;if(k===' '||k==='1'||k==='2'||k==='3'||k==='ArrowLeft'||k==='ArrowRight'||(!c&&(k==='f'||k==='F'||k==='e'||k==='E'))||k==='Escape'||(c&&(k==='z'||k==='Z'))){if(k!=='Escape')e.preventDefault();parent.postMessage({monkeyKey:k,ctrl:c},'*');}},true);let lt=0,lx=0,ly=0,sx=0,sy=0,st=0;addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;sx=e.clientX;sy=e.clientY;st=Date.now();},true);addEventListener('pointerup',e=>{if(e.pointerType!=='touch')return;const dx=e.clientX-sx,dy=e.clientY-sy,dt=Date.now()-st;if(Math.abs(dx)>=50&&Math.abs(dx)>Math.abs(dy)*1.3&&dt<1000){lt=0;parent.postMessage({monkeySwipe:dx<0?1:-1},'*');return;}const t=Date.now();if(t-lt<330&&Math.abs(e.clientX-lx)<40&&Math.abs(e.clientY-ly)<40){lt=0;parent.postMessage({monkeyDbl:1},'*');}else{lt=t;lx=e.clientX;ly=e.clientY;parent.postMessage({monkeyTap:1},'*');}},true);addEventListener('message',e=>{if(e.source!==parent||!e.data)return;if(e.data.monkeyRender){const r=e.data.monkeyRender,st=document.querySelectorAll('style');r.styles.forEach((t,i)=>{if(st[i])st[i].textContent=t;});document.body.className=r.cls;document.body.innerHTML=r.body;scrollTo(0,0);}if(typeof e.data.monkeyScroll==='number')scrollBy({top:e.data.monkeyScroll,behavior:'smooth'});});})();<\/script>`;
   const csp=`default-src 'none'; img-src blob: data:; media-src blob: data:; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; font-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'`;
-  return `<iframe class="mk-content-frame${dark?' mk-dark':''}" data-kind="${editable?'ed':'ro'}" sandbox="allow-scripts" title="Contenido de tarjeta" srcdoc="${esc(`<!doctype html><html><head><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name=viewport content="width=device-width,initial-scale=1"><style>html{scrollbar-width:none}html::-webkit-scrollbar{display:none}body{font:17px/1.6 system-ui,sans-serif;color:#222;margin:18px;overflow-wrap:anywhere}img,video{max-width:100%;height:auto}.cloze{font-weight:700;color:#2764a5} ${style} ${dark?'html,body,body.card{background:#1f1f1f!important;color:#e9e9e9!important}'+(ownCloze?'':'.cloze{color:#8fc9cb}'):'@media (prefers-color-scheme:dark){html,body,body.card{background:transparent!important;color:#e9e9e9!important}'+(ownCloze?'':'.cloze{color:#8fc9cb}')+'}'}</style></head><body class="card">${bridge.replace('(()=>{',"(()=>{if("+dark+"||matchMedia('(prefers-color-scheme: dark)').matches)document.body.classList.add('nightMode','night_mode');")}${safe}</body></html>`)}"></iframe>`;
+  return `<iframe class="mk-content-frame${dark?' mk-dark':''}" data-kind="${editable?'ed':'ro'}" sandbox="allow-scripts" title="Contenido de tarjeta" srcdoc="${esc(`<!doctype html><html><head><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name=viewport content="width=device-width,initial-scale=1"><style>html{scrollbar-width:none}html::-webkit-scrollbar{display:none}body{font:17px/1.6 system-ui,sans-serif;color:#222;margin:18px;overflow-wrap:anywhere}img,video{max-width:100%;height:auto}.cloze{font-weight:700;color:#2764a5} ${style} ${look} ${dark?'html,body,body.card{background:#1f1f1f!important;color:#e9e9e9!important}'+(ownCloze?'':'.cloze{color:#8fc9cb}'):'@media (prefers-color-scheme:dark){html,body,body.card{background:transparent!important;color:#e9e9e9!important}'+(ownCloze?'':'.cloze{color:#8fc9cb}')+'}'}</style></head><body class="card">${bridge.replace('(()=>{',"(()=>{if("+dark+"||matchMedia('(prefers-color-scheme: dark)').matches)document.body.classList.add('nightMode','night_mode');")}${safe}</body></html>`)}"></iframe>`;
 }
 function sanitizeImportedHtml(html){const doc=new DOMParser().parseFromString(`<body>${html}</body>`,'text/html');doc.querySelectorAll('script,iframe,object,embed,form,base,meta[http-equiv]').forEach(x=>x.remove());for(const el of doc.body.querySelectorAll('*')){for(const a of [...el.attributes]){if(/^on/i.test(a.name)||a.name==='srcdoc'||/^(javascript|vbscript):/i.test(a.value.trim()))el.removeAttribute(a.name);if(['href','src','xlink:href'].includes(a.name)&&/^https?:/i.test(a.value))el.removeAttribute(a.name);}}return doc.body.innerHTML;}
 function searchResultRows(){return searchResults.map(c=>`<div class="mk-result" data-action="preview-card" data-id="${esc(c.id)}"><div><b>${esc(plain(c.frontHtml)||'(Sin pregunta)')}</b><small>${esc(c.deckPath||'')} · ${esc(c.noteType||'')} · ${esc(c.phase)}</small></div>${c.deletedAt?`<button data-action="restore-card" data-id="${esc(c.id)}">Restaurar</button>`:`<button data-action="edit-card" data-id="${esc(c.id)}">Editar</button><button data-action="suspend-card" data-id="${esc(c.id)}">${c.suspended?'Reactivar':'Suspender'}</button>`}</div>`).join('');}
-function searchHTML(){treeSnapshot=buildTree(cache.decks.filter(d=>!d.deletedAt&&!isEmptyDefault(d)));const rows=treeRows(treeSnapshot,0,'preview-deck'),q=!!searchQuery;return `<div class="mk-view-head"><button class="mk-back" data-action="library">‹ Biblioteca</button><h2>Buscar</h2></div><input class="mk-search-input" id="mk-search-q" value="${esc(searchQuery)}" placeholder="Buscar tarjetas y mazos…" autocomplete="off"><div class="mk-search-hint">AND · OR · NOT · comillas · paréntesis · tag: · deck: · is:</div><div class="mk-search-summary">${q?searchResults.length+' resultados':''}</div><div class="mk-results"${q?'':' hidden'}>${searchResultRows()}</div><div class="mk-deck-list"${q?' hidden':''}>${rows}</div>`;}
+function searchHTML(){treeSnapshot=buildTree(cache.decks.filter(d=>!d.deletedAt&&!isEmptyDefault(d)));const rows=treeRows(treeSnapshot,0,'preview-deck'),q=!!searchQuery;return `<div class="mk-view-head"><button class="mk-back" data-action="library">‹ Biblioteca</button><h2>Buscar</h2><button class="mk-secondary" data-action="spell-review">Revisar ortografía</button></div><input class="mk-search-input" id="mk-search-q" value="${esc(searchQuery)}" placeholder="Buscar tarjetas y mazos…" autocomplete="off"><div class="mk-search-hint">AND · OR · NOT · comillas · paréntesis · tag: · deck: · is:</div><div class="mk-search-summary">${q?searchResults.length+' resultados':''}</div><div class="mk-results"${q?'':' hidden'}>${searchResultRows()}</div><div class="mk-deck-list"${q?' hidden':''}>${rows}</div>`;}
 function plain(s){return String(s||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();}
 function settingsHTML(){const c=cache.settings;return `<div class="mk-view-head"><button class="mk-back" data-action="library">‹ Biblioteca</button><h2>Configuración</h2></div><div class="mk-settings"><label class="mk-check"><input id="mk-vibra" type="checkbox" ${vibraOn()?'checked':''}> Vibrar al responder (en este dispositivo)</label><label>Nuevas al día<input id="mk-new-limit" type="number" min="0" max="100000" placeholder="Todas" value="${c.globalNewLimit??''}"></label><p class="mk-muted">Vacío = todas las que haya.</p><label>Mínimo de nuevas con atraso<input id="mk-min-new" type="number" min="0" max="100" value="${c.minimumNewWithBacklog||0}"></label><label>Fondo de las tarjetas<select id="mk-card-theme"><option value="auto" ${c.cardTheme!=='dark'?'selected':''}>Como la web</option><option value="dark" ${c.cardTheme==='dark'?'selected':''}>Siempre oscuro (modo noche de Anki)</option></select></label><label>Zona horaria<input id="mk-timezone" value="${esc(c.timezone)}"></label>${weekSelectsHTML(c)}<button class="mk-primary" data-action="save-settings">Guardar configuración</button><button class="mk-secondary" data-action="statistics">Estadísticas</button>${trashHTML()}</div>`;}
 function statisticsHTML(){
@@ -204,7 +220,7 @@ function templateForCard(c){const note=noteForCard(c);return findCardTemplate(c,
 // «HTML» cambia ese campo al código, para quien lo necesite.
 function editorFieldsHTML(c){const note=noteForCard(c);let fields=Object.entries(note.fields||{});if(!fields.length)fields=[['Front',c.frontHtml||''],['Back',c.backHtml||'']];
   const label=n=>({Front:'Parte delantera',Back:'Reverso'})[n]||n;
-  return fields.map(([name,value])=>`<div class="mk-rich-field"><div class="mk-rich-head"><span>${esc(label(name))}</span><button type="button" class="mk-quiet" data-action="toggle-html" data-f="${esc(name)}">HTML</button></div><div class="mk-rich" contenteditable="true" spellcheck="true" data-note-field="${esc(name)}" data-rich="1">${richFromField(value,c)}</div></div>`).join('')+'<p class="mk-muted mk-rich-hint">Ctrl+B negrita · Ctrl+I cursiva · Ctrl+U subrayado</p>';}
+  return fields.map(([name,value])=>`<div class="mk-rich-field"><div class="mk-rich-head"><span>${esc(label(name))}</span><button type="button" class="mk-quiet" data-action="toggle-html" data-f="${esc(name)}">HTML</button></div><div class="mk-rich" contenteditable="true" spellcheck="true" data-note-field="${esc(name)}" data-rich="1">${richFromField(value,c)}</div></div>`).join('')+'<p class="mk-muted mk-rich-hint">Ctrl+B negrita · Ctrl+I cursiva · Ctrl+U subrayado · Ctrl+7 ortografía</p><div id="mk-spell-panel" class="mk-spell-panel" hidden></div>';}
 function richFromField(v,c){const names=cache.media.filter(m=>!m.collectionId||!c?.collectionId||m.collectionId===c.collectionId).map(m=>m.name).filter(Boolean);return sanitizeImportedHtml(mapMediaRefs(String(v??''),names));}
 // Lo que se guarda: el HTML del campo, con las imágenes otra vez por su nombre de archivo.
 function fieldValue(el){if(el.dataset.rich!=='1')return el.value;const c=el.cloneNode(true);for(const m of c.querySelectorAll('[data-mk-orig]')){m.setAttribute('src',m.dataset.mkOrig);m.removeAttribute('data-mk-orig');}
@@ -215,9 +231,9 @@ function toggleFieldHtml(name){const box=$$('[data-note-field]',root).find(x=>x.
   else{const div=document.createElement('div');div.className='mk-rich';div.contentEditable='true';div.spellcheck=true;div.dataset.noteField=name;div.dataset.rich='1';div.innerHTML=richFromField(box.value,view==='card'?previewCard:view==='study'?currentCard:editingCard);box.replaceWith(div);hydrateRich();div.focus();}}
 function templateEditorHTML(c){const t=templateForCard(c);if(!t)return '';const affected=cache.cards.filter(card=>{if(card.deletedAt)return false;const n=cache.notes.find(x=>x.id===card.noteId);return String(n?.modelId)===String(t.sourceModelId)&&(!t.collectionId||!card.collectionId||card.collectionId===t.collectionId);}).length;return `<details class="mk-template-editor"><summary>Plantilla «${esc(t.templateName||c.templateName||'Tarjeta')}» · hasta ${affected} tarjetas afectadas</summary><label>Pregunta (HTML / plantilla)<textarea data-template-field="qfmt">${esc(t.qfmt||'')}</textarea></label><label>Respuesta (HTML / plantilla)<textarea data-template-field="afmt">${esc(t.afmt||'')}</textarea></label><label>CSS compartido<textarea data-template-field="css">${esc(t.css||'')}</textarea></label><p class="mk-muted">Los cambios se aplican a las tarjetas generadas por este tipo de nota dentro de esta colección. El progreso de aprendizaje se conserva.</p></details>`;}
 function mediaPickerHTML(){return `<label class="mk-file-btn"><span>Adjuntar imagen, audio o vídeo</span><input type="file" hidden data-media-picker multiple accept="image/png,image/jpeg,image/gif,image/webp,audio/mpeg,audio/ogg,audio/wav,video/mp4,video/webm"></label><p class="mk-muted">Se inserta en el último campo en el que has escrito.</p>`;}
-function editFieldsHTML(c){const deckOptions=editingNewCard?`<label>Mazo<select id="mk-edit-deck">${cache.decks.filter(d=>!d.deletedAt&&(!isEmptyDefault(d)||d.id===c.deckId)).sort((a,b)=>(a.fullName||a.name).localeCompare(b.fullName||b.name,'es')).map(d=>`<option value="${esc(d.id)}" ${d.id===c.deckId?'selected':''}>${esc((d.fullName||d.name).split('::').join(' › '))}</option>`).join('')}</select></label>`:'';return `<div class="mk-editor">${deckOptions}<h3>Campos de la nota</h3>${editorFieldsHTML(c)}${mediaPickerHTML()}<label>Etiquetas<input id="mk-tags" value="${esc((noteForCard(c).tags||c.tags||[]).join(' '))}"></label>${templateEditorHTML(c)}<div class="mk-row"><button class="mk-primary" data-action="save-card">Guardar</button><button class="mk-secondary" data-action="cancel-edit">Cancelar</button></div></div>`;}
-function editorInlineHTML(card=currentCard){return `<div class="mk-inline-editor"><h3>Editar nota</h3>${editorFieldsHTML(card)}${mediaPickerHTML()}<label>Etiquetas<input id="mk-tags" value="${esc((noteForCard(card).tags||[]).join(' '))}"></label>${templateEditorHTML(card)}<button class="mk-primary" data-action="save-inline">Guardar cambios</button><button class="mk-secondary" data-action="cancel-inline">Cancelar</button></div>`;}
-function onClick(e){if(suppressClick){e.preventDefault();return;}const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,id=b.dataset.id;switch(a){case'import':$('#mk-file',root).click();break;case'search':if(view==='search'){view='library';renderView();break;}view='search';searchQuery='';searchResults=[];renderView();$('#mk-search-q',root)?.focus();break;case'preview-card':{const c=cache.cards.find(x=>x.id===id);if(!c)break;previewList=searchResults.slice();previewDeckName='';previewCard=c;previewRevealed=false;editing=false;editingHtml=false;view='card';renderView();attachFrameBridge();break;}case'preview-reveal':previewRevealed=true;renderView();attachFrameBridge();break;case'back-search':previewCard=null;previewRevealed=false;previewList=[];previewDeckName='';editing=false;editingHtml=false;view='search';renderView();break;case'settings':view=view==='settings'?'library':'settings';renderView();break;case'reparto':openReparto();break;case'mnemo':openMnemo().catch(showError);break;case'leech-ok':ackLeech(currentCard).then(()=>renderView()).catch(showError);break;case'leech-edit':ackLeech(currentCard).then(()=>{$('[data-action=edit-current]',root)?.click();}).catch(showError);break;case'leech-split':splitLeech().catch(showError);break;case'add-date':{const k=$('#mk-date',root)?.value,v=Number($('#mk-date-kind',root)?.value);if(!/^\d{4}-\d{2}-\d{2}$/.test(k||'')){showError(new Error('Elige una fecha.'));break;}if(k<todayKey()){showError(new Error('Elige hoy o una fecha futura.'));break;}setDayOverride(k,v).catch(showError);break;}case'del-date':setDayOverride(id,null).catch(showError);break;case'statistics':view='statistics';renderView();break;case'backup':view=view==='transfer'?'library':'transfer';renderView();break;case'library':goLibrary();break;case'expand':e.stopPropagation();expandedDecks.has(id)?expandedDecks.delete(id):expandedDecks.add(id);renderView();break;case'study-deck':startStudy(id).catch(showError);break;case'preview-deck':openPreviewDeck(id);break;case'deck-menu':deckMenu(id);break;case'reveal':revealed=true;renderView();attachFrameBridge();break;case'answer':answerCurrent(b.dataset.grade).catch(showError);break;case'refresh-session':refreshSession().catch(showError);break;case'study-extra':studyExtra().catch(showError);break;case'extend-day':extendDay(Number(b.dataset.amount)).catch(showError);break;case'edit-current':{if(editing)discardEditorMedia().catch(showError);editing=!editing;const card=view==='card'?previewCard:currentCard;editingHtml=editing&&!editableSides(card);renderView();if(view==='card')attachFrameBridge();break;}case'inline-save':askFrameSave();break;case'edit-html':editingHtml=true;renderView();break;case'suspend-current':toggleSuspend(currentCard).catch(showError);break;case'edit-card':editCard(id);break;case'create-card':closeAddMenu();createCard().catch(showError);break;case'suspend-card':toggleSuspend(cache.cards.find(c=>c.id===id)).catch(showError);break;case'save-card':if(editorSessionMediaIds.length)drivePrime();saveEditedCard().catch(showError);break;case'drive-sync':drive.requestToken().then(()=>{renderView();return driveWork();}).catch(driveFail);break;case'drive-off':drive.disconnect();renderView();toast('Google Drive desconectado en este dispositivo');break;case'cancel-edit':discardEditorMedia().catch(showError);editingCard=null;editingNewCard=false;if(splitReturn){const back=splitReturn;splitReturn=null;startStudy(back).catch(showError);break;}view='library';renderView();break;case'save-inline':if(editorSessionMediaIds.length)drivePrime();saveInlineEdit().catch(showError);break;case'cancel-inline':discardEditorMedia().catch(showError);editing=false;editingHtml=false;renderView();break;case'cancel-import':importAbort?.abort();break;case'save-settings':saveSettings().catch(showError);break;case'export-backup':exportBackup().catch(showError);break;case'choose-restore':$('#mk-restore',root).click();break;case'undo-delete':undoDeleted(id).catch(showError);break;case'undo-batch':undoDeleteBatch().catch(showError);break;case'restore-tombstone':undoDelete(db,b.dataset.type,id).then(loadCache).then(renderView).catch(showError);break;case'restore-card':undoDelete(db,'card',id).then(loadCache).then(renderView).catch(showError);break;case'conflict-local':case'conflict-remote':(async()=>{if(!sync)return;const ok=await sync.resolveConflict(id,a==='conflict-remote'?'remote':'local');if(ok){await loadCache();await sync.flushNow();renderView();toast('Conflicto resuelto');}})().catch(showError);break;case'resync':(async()=>{if(!sync){toast('La sincronización aún no está conectada');return;}setSyncState('syncing');busyBtn('[data-action=resync]','Sincronizando…');try{await sync.resync();}catch(e){const b=$('[data-action=resync]',root);if(b){b.disabled=false;b.textContent=b.dataset.orig||'Sincronizar todo de nuevo';}throw e;}await loadCache();renderView();flashBtn('[data-action=resync]','Sincronizado ✓');})().catch(showError);break;case'fullscreen':toggleFullscreen();break;case'undo-answer':undoLastAnswer().catch(showError);break;case'add-menu':toggleAddMenu();break;case'create-deck':closeAddMenu();createDeck().catch(showError);break;case'toggle-html':toggleFieldHtml(b.dataset.f);break;case'purge-deck':purgeFromTrash('deck',id).catch(showError);break;case'purge-cards':purgeFromTrash('cards').catch(showError);break;case'purge-all':purgeFromTrash('all').catch(showError);break;case'restore-deck':restoreDeck(id).catch(showError);break;case'restore-cards':restoreLooseCards().catch(showError);break;}}
+function editFieldsHTML(c){const deckOptions=editingNewCard?`<label>Mazo<select id="mk-edit-deck">${cache.decks.filter(d=>!d.deletedAt&&(!isEmptyDefault(d)||d.id===c.deckId)).sort((a,b)=>(a.fullName||a.name).localeCompare(b.fullName||b.name,'es')).map(d=>`<option value="${esc(d.id)}" ${d.id===c.deckId?'selected':''}>${esc((d.fullName||d.name).split('::').join(' › '))}</option>`).join('')}</select></label>`:'';return `<div class="mk-editor">${deckOptions}<h3>Campos de la nota</h3>${editorFieldsHTML(c)}${mediaPickerHTML()}<label>Etiquetas<input id="mk-tags" value="${esc((noteForCard(c).tags||c.tags||[]).join(' '))}"></label>${templateEditorHTML(c)}<div class="mk-row"><button class="mk-secondary" data-action="spell-editor">Corregir ortografía</button><button class="mk-primary" data-action="save-card">Guardar</button><button class="mk-secondary" data-action="cancel-edit">Cancelar</button></div></div>`;}
+function editorInlineHTML(card=currentCard){return `<div class="mk-inline-editor"><h3>Editar nota</h3>${editorFieldsHTML(card)}${mediaPickerHTML()}<label>Etiquetas<input id="mk-tags" value="${esc((noteForCard(card).tags||[]).join(' '))}"></label>${templateEditorHTML(card)}<button class="mk-secondary" data-action="spell-editor">Corregir ortografía</button><button class="mk-primary" data-action="save-inline">Guardar cambios</button><button class="mk-secondary" data-action="cancel-inline">Cancelar</button></div>`;}
+function onClick(e){if(suppressClick){e.preventDefault();return;}const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,id=b.dataset.id;switch(a){case'import':$('#mk-file',root).click();break;case'search':if(view==='search'){view='library';renderView();break;}view='search';searchQuery='';searchResults=[];renderView();$('#mk-search-q',root)?.focus();break;case'preview-card':{const c=cache.cards.find(x=>x.id===id);if(!c)break;previewList=searchResults.slice();previewDeckName='';previewCard=c;previewRevealed=false;editing=false;editingHtml=false;view='card';renderView();attachFrameBridge();break;}case'preview-reveal':previewRevealed=true;renderView();attachFrameBridge();break;case'back-search':previewCard=null;previewRevealed=false;previewList=[];previewDeckName='';editing=false;editingHtml=false;view='search';renderView();break;case'settings':view=view==='settings'?'library':'settings';renderView();break;case'reparto':openReparto();break;case'mnemo':openMnemo().catch(showError);break;case'leech-ok':ackLeech(currentCard).then(()=>renderView()).catch(showError);break;case'leech-edit':ackLeech(currentCard).then(()=>{$('[data-action=edit-current]',root)?.click();}).catch(showError);break;case'leech-split':splitLeech().catch(showError);break;case'add-date':{const k=$('#mk-date',root)?.value,v=Number($('#mk-date-kind',root)?.value);if(!/^\d{4}-\d{2}-\d{2}$/.test(k||'')){showError(new Error('Elige una fecha.'));break;}if(k<todayKey()){showError(new Error('Elige hoy o una fecha futura.'));break;}setDayOverride(k,v).catch(showError);break;}case'del-date':setDayOverride(id,null).catch(showError);break;case'statistics':view='statistics';renderView();break;case'backup':view=view==='transfer'?'library':'transfer';renderView();break;case'library':goLibrary();break;case'expand':e.stopPropagation();expandedDecks.has(id)?expandedDecks.delete(id):expandedDecks.add(id);renderView();break;case'study-deck':startStudy(id).catch(showError);break;case'preview-deck':openPreviewDeck(id);break;case'deck-menu':deckMenu(id);break;case'reveal':revealed=true;renderView();attachFrameBridge();break;case'answer':answerCurrent(b.dataset.grade).catch(showError);break;case'refresh-session':refreshSession().catch(showError);break;case'study-extra':studyExtra().catch(showError);break;case'extend-day':extendDay(Number(b.dataset.amount)).catch(showError);break;case'edit-current':{if(editing)discardEditorMedia().catch(showError);editing=!editing;const card=view==='card'?previewCard:currentCard;editingHtml=editing&&!editableSides(card);renderView();if(view==='card')attachFrameBridge();break;}case'inline-save':askFrameSave();break;case'edit-html':editingHtml=true;renderView();break;case'suspend-current':toggleSuspend(currentCard).catch(showError);break;case'edit-card':editCard(id);break;case'create-card':closeAddMenu();createCard().catch(showError);break;case'suspend-card':toggleSuspend(cache.cards.find(c=>c.id===id)).catch(showError);break;case'save-card':if(editorSessionMediaIds.length)drivePrime();saveEditedCard().catch(showError);break;case'drive-sync':drive.requestToken().then(()=>{renderView();return driveWork();}).catch(driveFail);break;case'drive-off':drive.disconnect();renderView();toast('Google Drive desconectado en este dispositivo');break;case'cancel-edit':discardEditorMedia().catch(showError);editingCard=null;editingNewCard=false;if(splitReturn){const back=splitReturn;splitReturn=null;startStudy(back).catch(showError);break;}view='library';renderView();break;case'save-inline':if(editorSessionMediaIds.length)drivePrime();saveInlineEdit().catch(showError);break;case'spell-editor':runEditorSpellcheck().catch(showError);break;case'spell-close':{const p=$('#mk-spell-panel',root);if(p)p.hidden=true;break;}case'spell-undo':undoEditorSpellcheck().catch(showError);break;case'spell-editor-fix':applyEditorSpellFix(b.dataset.f,b.dataset.word,b.dataset.repl).catch(showError);break;case'spell-review':openSpellReview();break;case'spell-review-exit':backFromSpellReview();break;case'spell-prev':moveSpellReview(-1);break;case'spell-next':moveSpellReview(1);break;case'spell-fix':applySpellReviewFix(id,b.dataset.f,b.dataset.word,b.dataset.repl).catch(showError);break;case'spell-ignore':ignoreSpellReviewItem(id,b.dataset.f,b.dataset.word);break;case'spell-rescan':openSpellReview(spellReview.filter,true);break;case'spell-batch-toggle':spellReview.batch=!spellReview.batch;spellReview.preview=null;spellReview.batchError='';renderView();break;case'spell-batch-preview':previewSpellBatch().catch(showError);break;case'spell-batch-apply':applySpellBatch().catch(showError);break;case'spell-batch-cancel':spellReview.preview=null;renderView();break;case'spell-batch-undo':undoSpellBatch().catch(showError);break;case'study-spell':spellStudy.open=!spellStudy.open;paintStudySpell();break;case'study-spell-fix':applyStudySpellFix(id,b.dataset.f,b.dataset.word,b.dataset.repl).catch(showError);break;case'study-spell-ignore':ignoreStudySpellItem(id,b.dataset.f,b.dataset.word);break;case'cancel-inline':discardEditorMedia().catch(showError);editing=false;editingHtml=false;renderView();break;case'cancel-import':importAbort?.abort();break;case'save-settings':saveSettings().catch(showError);break;case'export-backup':exportBackup().catch(showError);break;case'choose-restore':$('#mk-restore',root).click();break;case'undo-delete':undoDeleted(id).catch(showError);break;case'undo-batch':undoDeleteBatch().catch(showError);break;case'restore-tombstone':undoDelete(db,b.dataset.type,id).then(loadCache).then(renderView).catch(showError);break;case'restore-card':undoDelete(db,'card',id).then(loadCache).then(renderView).catch(showError);break;case'conflict-local':case'conflict-remote':(async()=>{if(!sync)return;const ok=await sync.resolveConflict(id,a==='conflict-remote'?'remote':'local');if(ok){await loadCache();await sync.flushNow();renderView();toast('Conflicto resuelto');}})().catch(showError);break;case'resync':(async()=>{if(!sync){toast('La sincronización aún no está conectada');return;}setSyncState('syncing');busyBtn('[data-action=resync]','Sincronizando…');try{await sync.resync();}catch(e){const b=$('[data-action=resync]',root);if(b){b.disabled=false;b.textContent=b.dataset.orig||'Sincronizar todo de nuevo';}throw e;}await loadCache();renderView();flashBtn('[data-action=resync]','Sincronizado ✓');})().catch(showError);break;case'fullscreen':toggleFullscreen();break;case'undo-answer':undoLastAnswer().catch(showError);break;case'add-menu':toggleAddMenu();break;case'create-deck':closeAddMenu();createDeck().catch(showError);break;case'toggle-html':toggleFieldHtml(b.dataset.f);break;case'purge-deck':purgeFromTrash('deck',id).catch(showError);break;case'purge-cards':purgeFromTrash('cards').catch(showError);break;case'purge-all':purgeFromTrash('all').catch(showError);break;case'restore-deck':restoreDeck(id).catch(showError);break;case'restore-cards':restoreLooseCards().catch(showError);break;}}
 let lastEditorField='Front';
 function rememberEditorField(e){if(e.target?.matches?.('[data-note-field]'))lastEditorField=e.target.dataset.noteField||'Front';}
 async function attachEditorMedia(files){
@@ -232,11 +248,18 @@ async function attachEditorMedia(files){
   }catch(error){for(const id of created){await deleteMedia(db,id).catch(()=>{});cache.media=cache.media.filter(m=>m.id!==id);}throw error;}
 }
 async function discardEditorMedia(){const ids=editorSessionMediaIds.splice(0);for(const id of ids){await deleteMedia(db,id).catch(()=>{});cache.media=cache.media.filter(m=>m.id!==id);}}
-function onChange(e){if(e.target?.id==='mk-sched'){const f=e.target.value==='fsrs';root.querySelectorAll('[data-sched]').forEach(el=>el.hidden=(el.dataset.sched==='fsrs')!==f);return;}if(e.target?.id==='mk-vibra'){try{localStorage.setItem('mk-vibra',e.target.checked?'1':'0');}catch{}if(e.target.checked)vibra([10]);return;}if(e.target?.matches?.('[data-media-picker]')&&e.target.files?.length){const files=[...e.target.files];e.target.value='';attachEditorMedia(files).catch(showError);return;}if(e.target.id==='mk-file'&&e.target.files?.[0]){const fs=[...e.target.files];e.target.value='';const bk=fs.find(f=>/\.monkey$/i.test(f.name));if(bk)restoreFile(bk).catch(showError);else importFiles(fs).catch(showError);}if(e.target.id==='mk-restore'&&e.target.files?.[0]){const f=e.target.files[0];e.target.value='';restoreFile(f).catch(showError);}}
+function onChange(e){if(e.target?.id==='mk-spell-deck'){spellReview.filter=e.target.value;spellReview.index=0;spellReview.selected=new Set();spellReview.preview=null;renderView();return;}if(e.target?.id==='mk-spell-select-all'){const ids=spellReviewCards().map(c=>c.cardId);spellReview.selected=e.target.checked?new Set(ids):new Set();spellReview.preview=null;renderView();return;}if(e.target?.matches?.('[data-spell-card]')){const cardId=e.target.dataset.spellCard;if(e.target.checked)spellReview.selected.add(cardId);else spellReview.selected.delete(cardId);spellReview.preview=null;renderView();return;}if(e.target?.id==='mk-sched'){const f=e.target.value==='fsrs';root.querySelectorAll('[data-sched]').forEach(el=>el.hidden=(el.dataset.sched==='fsrs')!==f);return;}if(e.target?.id==='mk-vibra'){try{localStorage.setItem('mk-vibra',e.target.checked?'1':'0');}catch{}if(e.target.checked)vibra([10]);return;}if(e.target?.matches?.('[data-media-picker]')&&e.target.files?.length){const files=[...e.target.files];e.target.value='';attachEditorMedia(files).catch(showError);return;}if(e.target.id==='mk-file'&&e.target.files?.[0]){const fs=[...e.target.files];e.target.value='';const bk=fs.find(f=>/\.monkey$/i.test(f.name));if(bk)restoreFile(bk).catch(showError);else importFiles(fs).catch(showError);}if(e.target.id==='mk-restore'&&e.target.files?.[0]){const f=e.target.files[0];e.target.value='';restoreFile(f).catch(showError);}}
 function onDragOver(e){if(e.dataTransfer?.types?.includes('Files')){e.preventDefault();$('.mk-drop',root)?.classList.add('active');}}
 function onDragLeave(e){if(!root.contains(e.relatedTarget))$('.mk-drop',root)?.classList.remove('active');}
 function onDrop(e){if(!e.dataTransfer?.files?.length)return;e.preventDefault();$('.mk-drop',root)?.classList.remove('active');importFiles([...e.dataTransfer.files]).catch(showError);}
-function onKeyDown(e){if(!root||!root.isConnected||e.defaultPrevented)return;if(e.target?.matches?.('input,textarea,select,[contenteditable=true]')||$('.mk-sheet-wrap',root))return;if(view!=='study'&&view!=='card')return;
+function onKeyDown(e){if(!root||!root.isConnected||e.defaultPrevented)return;
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key==='7'&&root.contains(e.target)){
+    if(view==='spell'){e.preventDefault();openSpellReview(spellReview.filter,true);return;}
+    if(view==='editor'||editing||$('[data-note-field]',root)){e.preventDefault();runEditorSpellcheck().catch(showError);return;}
+  }
+  if(e.target?.matches?.('input,textarea,select,[contenteditable=true]')||$('.mk-sheet-wrap',root))return;
+  if(view==='spell'){if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();moveSpellReview(e.key==='ArrowLeft'?-1:1);}else if(e.key==='Escape'){e.preventDefault();backFromSpellReview();}return;}
+  if(view!=='study'&&view!=='card')return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){const f=$('.mk-content-frame',root);if(f){e.preventDefault();f.contentWindow?.postMessage({monkeyScroll:e.key==='ArrowDown'?90:-90},'*');}return;}
   if(editing&&!editingHtml&&e.key==='Escape'){e.preventDefault();editEscape();return;}
   if(studyKey(e.key,e.ctrlKey||e.metaKey))e.preventDefault();}
@@ -244,7 +267,7 @@ function onKeyDown(e){if(!root||!root.isConnected||e.defaultPrevented)return;if(
 // Ctrl+Z = deshacer la última respuesta (varias veces).
 // Espacio: muestra la respuesta y, con la respuesta a la vista, marca «Bien» (como en Anki).
 function studyKey(k,ctrl){if((view!=='study'&&view!=='card')||editing)return false;if(!ctrl&&(k==='f'||k==='F')){toggleFullscreen();return true;}if(k==='Escape'&&isFs()){toggleFullscreen(false);return true;}if(view==='card'){if(!ctrl&&(k==='e'||k==='E')){editing=true;editingHtml=!editableSides(previewCard);renderView();attachFrameBridge();return true;}if(k===' '){previewRevealed=!previewRevealed;renderView();attachFrameBridge();return true;}if(k==='ArrowLeft'){return movePreview(-1);}if(k==='ArrowRight'){return movePreview(1);}return false;}if(ctrl&&(k==='z'||k==='Z')){undoLastAnswer().catch(showError);return true;}if(!currentCard)return false;if(!ctrl&&(k==='e'||k==='E')){editing=true;editingHtml=!editableSides(currentCard);renderView();return true;}if(k===' '){if(!revealed){revealed=true;renderView();}else answerCurrent('good').catch(showError);return true;}if(revealed&&['1','2','3'].includes(k)){answerCurrent(({1:'again',2:'hard',3:'good'})[k]).catch(showError);return true;}return false;}
-function onFrameMessage(e){if(root&&e.data?.monkeyPasteImage&&editing&&[...root.querySelectorAll('.mk-content-frame[data-kind=ed]')].some(f=>f.contentWindow===e.source)){const src=e.source;(async()=>{const {name,blob}=await storePastedImage(new Uint8Array(e.data.monkeyPasteImage),view==='card'?previewCard:view==='study'?currentCard:editingCard);const url=await blobToDataURL(blob);mediaBack.set(url,`monkey-media:${encodeURIComponent(name)}`);src.postMessage({monkeyInsertImage:url},'*');})().catch(showError);return;}if(root&&(e.data?.monkeyDbl||e.data?.monkeyTap)&&[...root.querySelectorAll('.mk-content-frame')].some(f=>f.contentWindow===e.source)){if(e.data.monkeyDbl){if(view==='study'||view==='card')toggleFullscreen();}else fsResume();return;}if(root&&e.data?.monkeySwipe&&view==='card'&&[...root.querySelectorAll('.mk-content-frame')].some(f=>f.contentWindow===e.source)){movePreview(e.data.monkeySwipe>0?1:-1);return;}if(root&&e.data?.monkeyEdit&&[...root.querySelectorAll('.mk-content-frame')].some(f=>f.contentWindow===e.source)){onInlineEdit(e.data);return;}if(!root||!e.data||typeof e.data.monkeyKey!=='string')return;if(![...root.querySelectorAll('.mk-content-frame')].some(f=>f.contentWindow===e.source))return;studyKey(e.data.monkeyKey,!!e.data.ctrl);}
+function onFrameMessage(e){if(root&&e.data?.monkeySpell&&[...root.querySelectorAll('.mk-content-frame[data-kind=ed]')].some(f=>f.contentWindow===e.source)){spellCorrectFrame(e.source,e.data.fields||{}).catch(showError);return;}if(root&&e.data?.monkeyPasteImage&&editing&&[...root.querySelectorAll('.mk-content-frame[data-kind=ed]')].some(f=>f.contentWindow===e.source)){const src=e.source;(async()=>{const {name,blob}=await storePastedImage(new Uint8Array(e.data.monkeyPasteImage),view==='card'?previewCard:view==='study'?currentCard:editingCard);const url=await blobToDataURL(blob);mediaBack.set(url,`monkey-media:${encodeURIComponent(name)}`);src.postMessage({monkeyInsertImage:url},'*');})().catch(showError);return;}if(root&&(e.data?.monkeyDbl||e.data?.monkeyTap)&&[...root.querySelectorAll('.mk-content-frame')].some(f=>f.contentWindow===e.source)){if(e.data.monkeyDbl){if(view==='study'||view==='card')toggleFullscreen();}else fsResume();return;}if(root&&e.data?.monkeySwipe&&view==='card'&&[...root.querySelectorAll('.mk-content-frame')].some(f=>f.contentWindow===e.source)){movePreview(e.data.monkeySwipe>0?1:-1);return;}if(root&&e.data?.monkeyEdit&&[...root.querySelectorAll('.mk-content-frame')].some(f=>f.contentWindow===e.source)){onInlineEdit(e.data);return;}if(!root||!e.data||typeof e.data.monkeyKey!=='string')return;if(![...root.querySelectorAll('.mk-content-frame')].some(f=>f.contentWindow===e.source))return;studyKey(e.data.monkeyKey,!!e.data.ctrl);}
 function attachFrameBridge(){} // las teclas de la tarjeta llegan por postMessage (ver onFrameMessage)
 async function startStudy(id){lastBarGroup='';celebrate=null;finishedGroup=null;lastAnsweredCardId=null;lastAnsweredGrade=null;
   if(sync&&!leaseActive){const libre=await sync.acquireLease();if(!libre)throw new Error('Esta cuenta está estudiando en otro dispositivo. Termina allí (o espera 5 minutos sin actividad) y vuelve a intentarlo.');leaseActive=true;}
@@ -315,7 +338,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796612661',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796612701',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -389,7 +412,7 @@ function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]);
   
-  const {exportApkg}=await import('./anki-export.js?v=1796612661');
+  const {exportApkg}=await import('./anki-export.js?v=1796612701');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards,notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast('Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -655,8 +678,19 @@ const jsonOut=(k,v)=>v===Infinity?'__inf':v===-Infinity?'__-inf':v,jsonIn=(k,v)=
 function saveUndo(){try{let s=undoStack;while(s.length){try{sessionStorage.setItem(undoKey(),JSON.stringify(s,jsonOut));return;}catch(e){s=s.slice(Math.ceil(s.length/2));}}sessionStorage.removeItem(undoKey());}catch(e){}}
 function loadUndo(){try{const v=JSON.parse(sessionStorage.getItem(undoKey())||'[]',jsonIn);undoStack=Array.isArray(v)?v:[];}catch(e){undoStack=[];}}
 function rememberStudy(){try{view==='study'&&deckId?sessionStorage.setItem(studyKey2(),deckId):sessionStorage.removeItem(studyKey2());}catch(e){}}
-async function undoLastAnswer(){if(busy||view!=='study'||!session)return;const u=undoStack.pop();if(!u){void 0;return;}saveUndo();
-  if(u.type==='edit'){busy=true;try{const tx=db.transaction(['notes','cards'],'readwrite');tx.objectStore('notes').put({...u.noteBefore,revision:(u.noteBefore.revision||0)+2});for(const c of u.cardsBefore){const cur=cache.cards.find(x=>x.id===c.id)||{};tx.objectStore('cards').put({...cur,...pickContent(c),revision:(cur.revision||0)+1});}await txDone(tx);await loadCache();const back=cache.cards.find(c=>c.id===currentCard?.id);if(back)currentCard=back;busy=false;renderView();void 0;sync?.schedule();}catch(e){busy=false;undoStack.push(u);saveUndo();throw e;}return;}if(u.sessionId!==session.id){undoStack=undoStack.filter(x=>x.type==='edit');saveUndo();void 0;return;}busy=true;
+async function restoreEditSnapshot(u){const tx=db.transaction(['notes','cards'],'readwrite');tx.objectStore('notes').put({...u.noteBefore,revision:(u.noteBefore.revision||0)+2});for(const c of u.cardsBefore){const cur=cache.cards.find(x=>x.id===c.id)||{};tx.objectStore('cards').put({...cur,...pickContent(c),revision:(cur.revision||0)+1});}await txDone(tx);await loadCache();sync?.schedule();}
+async function restoreEditBatchSnapshot(u){
+  const notes=new Map(),cards=new Map();
+  for(const entry of u.entries||[]){if(entry.noteBefore)notes.set(entry.noteBefore.id,entry.noteBefore);for(const card of entry.cardsBefore||[])cards.set(card.id,card);}
+  const tx=db.transaction(['notes','cards'],'readwrite');
+  for(const note of notes.values())tx.objectStore('notes').put({...note,revision:(note.revision||0)+2});
+  for(const card of cards.values()){const cur=cache.cards.find(x=>x.id===card.id)||{};tx.objectStore('cards').put({...cur,...pickContent(card),revision:(cur.revision||0)+1});}
+  await txDone(tx);await loadCache();sync?.schedule();
+}
+async function undoLastAnswer(){if(busy)return;const u=undoStack[undoStack.length-1];if(!u)return;
+  if(u.type==='edit'){if(view!=='study'&&view!=='card'&&view!=='spell')return;undoStack.pop();saveUndo();busy=true;try{await restoreEditSnapshot(u);if(view==='spell'){await refreshSpellCard(u.cardId);busy=false;renderView();return;}const back=cache.cards.find(c=>c.id===currentCard?.id);if(back)currentCard=back;busy=false;renderView();}catch(e){busy=false;undoStack.push(u);saveUndo();throw e;}return;}
+  if(u.type==='edit-batch'){if(view!=='study'&&view!=='card'&&view!=='spell')return;undoStack.pop();saveUndo();busy=true;try{await restoreEditBatchSnapshot(u);if(view==='spell'){const filter=spellReview.filter;await openSpellReview(filter,true);spellReview={...spellReview,batch:true,batchResult:null};busy=false;renderView();return;}const back=cache.cards.find(c=>c.id===currentCard?.id);if(back)currentCard=back;busy=false;renderView();}catch(e){busy=false;undoStack.push(u);saveUndo();throw e;}return;}
+  if(view!=='study'||!session)return;if(u.sessionId!==session.id){undoStack=undoStack.filter(x=>x.type==='edit');saveUndo();return;}undoStack.pop();saveUndo();busy=true;
   try{await new Promise((resolve,reject)=>{const tx=db.transaction(['cards','reviews','daily','tasks','operations'],'readwrite');tx.objectStore('cards').put(u.card);tx.objectStore('reviews').delete(u.opId);tx.objectStore('operations').delete(u.opId);const t=tx.objectStore('tasks');if(u.waitingId!==u.task.id)t.delete(u.waitingId);t.put(u.task);if(u.daily)tx.objectStore('daily').put(u.daily);else tx.objectStore('daily').delete(u.day);tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||new Error('No se ha podido deshacer'));});
     const idx=cache.cards.findIndex(c=>c.id===u.card.id);if(idx>=0)cache.cards[idx]=u.card;else cache.cards.push(u.card);cache.daily=await getAll(db,'daily');cache.reviews=cache.reviews.filter(x=>x.id!==u.opId);if(u.combo)Object.assign(combo,u.combo);
     sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);currentCard=u.card;currentTask=u.task;revealed=false;editing=false;busy=false;renderView();void 0;sync?.schedule();
@@ -855,8 +889,13 @@ function dueCountsFor(ids){const day=todayKey(),rest=restDayToday()&&!(session?.
     const due=c.dueKind==='short'?(c.dueAt?localDayKey(c.dueAt,tz):c.dueDay||day):c.dueDay;if(due&&due<=day)out[k]++;}
   const lim=newCfg(day).globalNewLimit;if(lim!=null&&!rest){const f=effectiveFactor(day,cache.settings.week);
     if(planQuota(day)!=null){// Con reparto, el cupo de hoy es de toda la colección: cada mazo enseña su parte (en proporción a sus nuevas).
+      // (8/12) El reparto usa un «pozo» estable: nuevas que quedan + las ya empezadas hoy. Así, al estudiar una azul y
+      // convertirla en roja, el contador baja de una en una en vez de quedarse clavado por el redondeo proporcional.
+      const totalQuota=Math.ceil(lim*f),intro=cache.cards.filter(c=>c.introducedDay===day),introAll=intro.filter(c=>!pd||pd.has(c.deckId)).length;
       let all=0;for(const c of cache.cards)if(c.phase==='new'&&classifyCard(c,day)&&(!pd||pd.has(c.deckId)))all++;
-      const left=Math.max(0,Math.ceil(lim*f)-cache.cards.filter(c=>c.introducedDay===day).length);out.new=all?Math.min(out.new,Math.round(left*out.new/all)):0;}
+      const poolAll=all+introAll,introScope=intro.filter(c=>ids.has(c.deckId)&&(!pd||pd.has(c.deckId))).length;
+      const quotaScope=poolAll?Math.round(totalQuota*(out.new+introScope)/poolAll):0;
+      out.new=Math.max(0,Math.min(out.new,quotaScope-introScope));}
     else{const done=cache.cards.filter(c=>c.introducedDay===day&&ids.has(c.deckId)).length;out.new=Math.min(out.new,Math.max(0,Math.ceil(lim*f)-done));}}
   return out;}
 async function dailyCleanup(){const last=(await getOne(db,'settings','cleanupDay'))?.value;const today=todayKey();if(last===today)return;await pruneOperations(db);await putOne(db,'settings',{key:'cleanupDay',value:today});}
@@ -867,9 +906,9 @@ let editingHtml=false;const mediaBack=new Map();
 const EDIT_CSS='#mk-fmt{position:fixed;z-index:99;display:flex;gap:4px;padding:5px;border-radius:10px;background:#262626;border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 20px rgba(0,0,0,.45)}#mk-fmt button{font:700 15px system-ui,sans-serif;min-width:34px;height:32px;border:0;border-radius:7px;background:#333;cursor:pointer}#mk-fmt button:last-child{color:#ddd;font-weight:400}mk-f{cursor:text;border-radius:3px;outline:none;transition:background .15s}mk-f:hover{background:rgba(143,203,203,.08)}mk-f:focus{background:rgba(143,203,203,.16);outline:none;caret-color:#8fcbcb}';
 const EDIT_BRIDGE=nonce=>`<script nonce="${nonce}">(()=>{let fs=[];const orig=new Map();const init=()=>{fs=[...document.querySelectorAll('mk-f')];fs.forEach(f=>{f.contentEditable='true';f.spellcheck=true;orig.set(f,f.innerHTML);});};if(document.readyState==='loading')addEventListener('DOMContentLoaded',init);else init();
 const collect=()=>{const out={},changed={};for(const f of fs){const k=f.dataset.f,v=f.innerHTML;if(v!==orig.get(f)){out[k]=v;changed[k]=1;}}return out;};
-addEventListener('keydown',e=>{if(!e.isTrusted)return;const mk=e.ctrlKey||e.metaKey,lk=(e.key||'').toLowerCase();if(mk&&!e.shiftKey&&!e.altKey&&(lk==='u'||lk==='b'||lk==='i')){e.preventDefault();document.execCommand('styleWithCSS',false,false);document.execCommand(lk==='u'?'underline':lk==='b'?'bold':'italic');return;}if(mk&&e.key==='Enter'){e.preventDefault();parent.postMessage({monkeyEdit:'save',fields:collect()},'*');}else if(e.key==='Escape'){e.preventDefault();esc();}},true);const esc=()=>parent.postMessage({monkeyEdit:Object.keys(collect()).length?'dirty':'cancel'},'*');addEventListener('message',e=>{if(e.source===parent&&e.data&&e.data.monkeyEscape)esc();});
+addEventListener('keydown',e=>{if(!e.isTrusted)return;const mk=e.ctrlKey||e.metaKey,lk=(e.key||'').toLowerCase();if(mk&&!e.shiftKey&&!e.altKey&&(lk==='u'||lk==='b'||lk==='i')){e.preventDefault();document.execCommand('styleWithCSS',false,false);document.execCommand(lk==='u'?'underline':lk==='b'?'bold':'italic');return;}if(mk&&e.key==='7'){e.preventDefault();parent.postMessage({monkeySpell:1,fields:Object.fromEntries(fs.map(f=>[f.dataset.f,f.innerHTML]))},'*');return;}if(mk&&e.key==='Enter'){e.preventDefault();parent.postMessage({monkeyEdit:'save',fields:collect()},'*');}else if(e.key==='Escape'){e.preventDefault();esc();}},true);const esc=()=>parent.postMessage({monkeyEdit:Object.keys(collect()).length?'dirty':'cancel'},'*');addEventListener('message',e=>{if(e.source===parent&&e.data&&e.data.monkeyEscape)esc();});
 const FC=[['rgb(255, 255, 127)','amarillo'],['rgb(170, 255, 255)','azul'],['rgb(255, 170, 255)','morado']];const bar=document.createElement('div');bar.id='mk-fmt';FC.forEach(([c,n])=>{const b=document.createElement('button');b.type='button';b.textContent='N';b.title='Negrita en '+n;b.style.color=c;b.dataset.c=c;bar.append(b);});const x=document.createElement('button');x.type='button';x.textContent='Aa';x.title='Quitar negrita y color';x.dataset.c='';bar.append(x);const fmt=c=>{document.execCommand('styleWithCSS',false,false);document.execCommand('removeFormat');if(c){const s=getSelection();if(!s.rangeCount)return;const d=document.createElement('div');d.append(s.getRangeAt(0).cloneContents());document.execCommand('insertHTML',false,'<span style="color: '+c+';"><b>'+d.innerHTML+'</b></span>');}};bar.addEventListener('pointerdown',e=>e.preventDefault());bar.addEventListener('mousedown',e=>e.preventDefault());bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fmt(b.dataset.c);place();});const place=()=>{const s=getSelection();const a=s.rangeCount&&!s.isCollapsed?s.getRangeAt(0):null;const inF=a&&(a.commonAncestorContainer.nodeType===1?a.commonAncestorContainer:a.commonAncestorContainer.parentElement)?.closest('mk-f');if(!inF){bar.remove();return;}if(!bar.isConnected)document.body.append(bar);const r=a.getBoundingClientRect();const top=r.top>52?r.top-46:r.bottom+8;bar.style.top=top+'px';bar.style.left=Math.max(6,Math.min(innerWidth-bar.offsetWidth-6,r.left+r.width/2-bar.offsetWidth/2))+'px';};document.addEventListener('selectionchange',place);let pr=null;addEventListener('paste',e=>{const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(i=>i.kind==='file'&&String(i.type).indexOf('image/')===0);if(it){e.preventDefault();const s=getSelection();pr=s.rangeCount?s.getRangeAt(0).cloneRange():null;it.getAsFile().arrayBuffer().then(b=>parent.postMessage({monkeyPasteImage:b},'*',[b]));return;}const t=e.clipboardData?.getData('text/plain');if(t==null)return;e.preventDefault();document.execCommand('insertText',false,t);},true);addEventListener('message',e=>{if(e.source!==parent||!e.data||!e.data.monkeyInsertImage)return;const s=getSelection(),sc=pr&&pr.startContainer,host=sc&&(sc.nodeType===1?sc:sc.parentElement).closest('mk-f');if(host)host.focus();if(pr){s.removeAllRanges();s.addRange(pr);}const html='<img src="'+e.data.monkeyInsertImage+'" alt="">';if(!document.execCommand('insertHTML',false,html)&&host)host.insertAdjacentHTML('beforeend',html);pr=null;});(${setupImgResize.toString()})(document,'mk-f img');
-addEventListener('message',e=>{if(e.source!==parent||!e.data)return;if(e.data.monkeyRender){const r=e.data.monkeyRender,st=document.querySelectorAll('style');r.styles.forEach((t,i)=>{if(st[i])st[i].textContent=t;});document.body.className=r.cls;document.body.innerHTML=r.body;scrollTo(0,0);orig.clear();init();}if(e.data.monkeyCollect)parent.postMessage({monkeyEdit:'save',fields:collect()},'*');if(typeof e.data.monkeyScroll==='number')scrollBy({top:e.data.monkeyScroll,behavior:'smooth'});});})();<\/script>`;
+addEventListener('message',e=>{if(e.source!==parent||!e.data)return;if(e.data.monkeyRender){const r=e.data.monkeyRender,st=document.querySelectorAll('style');r.styles.forEach((t,i)=>{if(st[i])st[i].textContent=t;});document.body.className=r.cls;document.body.innerHTML=r.body;scrollTo(0,0);orig.clear();init();}if(e.data.monkeySpellFields){for(const f of fs){const v=e.data.monkeySpellFields[f.dataset.f];if(typeof v==='string')f.innerHTML=v;}return;}if(e.data.monkeySpellRequest){parent.postMessage({monkeySpell:1,fields:Object.fromEntries(fs.map(f=>[f.dataset.f,f.innerHTML]))},'*');return;}if(e.data.monkeyCollect)parent.postMessage({monkeyEdit:'save',fields:collect()},'*');if(typeof e.data.monkeyScroll==='number')scrollBy({top:e.data.monkeyScroll,behavior:'smooth'});});})();<\/script>`;
 // Delantera y reverso con cada campo envuelto en <mk-f data-f="Campo">. Las notas cloze se editan con el editor de HTML.
 function editableSides(card){if(!card)return null;const note=noteForCard(card),fields=note.fields||{};if(!Object.keys(fields).length)return null;let tpl=findCardTemplate(card,note,cache.templates);
   // Preguntas anidadas (cloze, 3/12): también se editan en la tarjeta. Cada hueco se enseña revelado como
@@ -882,8 +921,9 @@ function editableSides(card){if(!card)return null;const note=noteForCard(card),f
   if(tpl){const front=replaceFields(tpl.qfmt||'{{Front}}',marked,'',(Number(card.ordinal)||0),false),back=replaceFields(tpl.afmt||'{{Back}}',marked,front,(Number(card.ordinal)||0),true);
     if(!front.includes('<mk-f')&&!back.includes('<mk-f'))return null;return {front:mapMediaRefs(front,names),back:mapMediaRefs(back,names),css:mapMediaRefs(tpl.css||card.css||'',names)};}
   return {front:mapMediaRefs(marked.Front||'',names),back:mapMediaRefs(`${marked.Front||''}<hr id="answer">${marked.Back||''}`,names),css:card.css||''};}
-function inlineEditBarHTML(){return `<div class="mk-inline-bar"><span class="mk-muted">Editando: pulsa sobre el texto · <b>Ctrl+Enter</b> guarda · <b>Esc</b> cancela</span><div><button class="mk-quiet" data-action="edit-html">Editar HTML</button><button class="mk-secondary" data-action="cancel-inline">Cancelar</button><button class="mk-primary" data-action="inline-save">Guardar</button></div></div>`;}
+function inlineEditBarHTML(){return `<div class="mk-inline-bar"><span class="mk-muted">Editando: pulsa sobre el texto · <b>Ctrl+Enter</b> guarda · <b>Esc</b> cancela</span><div><button class="mk-quiet" data-action="spell-editor">Corregir ortografía</button><button class="mk-quiet" data-action="edit-html">Editar HTML</button><button class="mk-secondary" data-action="cancel-inline">Cancelar</button><button class="mk-primary" data-action="inline-save">Guardar</button></div></div>`;}
 function askFrameSave(){const f=$('.mk-content-frame',root);f?.contentWindow?.postMessage({monkeyCollect:1},'*');}
+function askFrameSpell(){const f=[...root.querySelectorAll('.mk-content-frame[data-kind=ed]')].pop();f?.contentWindow?.postMessage({monkeySpellRequest:1},'*');}
 function unhydrate(html){let out=String(html);for(const [url,token] of mediaBack)if(out.includes(url))out=out.split(url).join(token);return out.replace(/monkey-media:([^"'\s)>]+)/g,(m,n)=>{try{return decodeURIComponent(n);}catch{return n;}});}
 // Huecos editados en la tarjeta (<span data-cloze="N">) → {{cN::texto}} (o {{cN::texto::pista}}).
 function reCloze(html){if(!/data-cloze=/.test(html||''))return html;const d=new DOMParser().parseFromString(`<div id="r">${html}</div>`,'text/html'),r=d.getElementById('r');
@@ -900,6 +940,382 @@ async function onInlineEdit(d){if(!editing)return;if(d.monkeyEdit==='cancel'){es
     try{await saveNoteEditor(true,fields);void 0;}catch(e){showError(e);}}}
 // Al deshacer una edición se recupera solo el contenido (el progreso de estudio se queda como esté).
 function pickContent(c){const o={};for(const k of ['frontHtml','backHtml','css','fields','tags','localContentOverride','contentRevision','templateName','noteType'])if(k in c)o[k]=c[k];return o;}
+
+// ---- Autocorrector ortográfico local (7/12) ----
+// El diccionario se descarga solo al usarlo y nunca sale de este dispositivo. Corrige sin
+// preguntar lo inequívoco; lo dudoso se muestra para elegir. No toca el progreso de repaso.
+function spellWhitelist(){
+  const set=new Set(BASE_WHITELIST);
+  const add=s=>{for(const m of String(s||'').toLowerCase().matchAll(/[\p{L}\p{M}]{3,}/gu))set.add(m[0]);};
+  for(const d of cache.decks){if(d.deletedAt)continue;add(d.name);add(d.fullName);}
+  for(const n of cache.notes){for(const t of n.tags||[])add(t);add(n.modelName);}
+  try{add(window.MonkeyContext?.()?.name||'');}catch{}
+  return set;
+}
+function spellContext(html,word){
+  const flat=tokenizeHtml(String(html||'')).map(t=>t.word).join(' ');
+  const i=flat.toLowerCase().indexOf(String(word||'').toLowerCase());
+  if(i<0)return '';
+  const a=Math.max(0,i-70),b=Math.min(flat.length,i+String(word).length+70);
+  return `${a>0?'…':''}${flat.slice(a,b)}${b<flat.length?'…':''}`;
+}
+function spellContextHTML(context,word){
+  const text=String(context||''),i=text.toLowerCase().indexOf(String(word||'').toLowerCase());
+  if(i<0)return esc(text)||'<span class="mk-muted">(sin contexto)</span>';
+  return `${esc(text.slice(0,i))}<mark>${esc(text.slice(i,i+String(word).length))}</mark>${esc(text.slice(i+String(word).length))}`;
+}
+function spellCardFields(card){const note=noteForCard(card);const f=note.fields||{};return Object.keys(f).length?{...f}:{Front:card.frontHtml||'',Back:card.backHtml||''};}
+function loadSpellIgnores(){if(spellIgnores)return spellIgnores;try{const v=JSON.parse(localStorage.getItem(`mk-spell-ignore-${dbUser}`)||'[]');spellIgnores=new Set(Array.isArray(v)?v:[]);}catch{spellIgnores=new Set();}return spellIgnores;}
+function saveSpellIgnores(){try{localStorage.setItem(`mk-spell-ignore-${dbUser}`,JSON.stringify([...loadSpellIgnores()].slice(-500)));}catch{}}
+function spellIgnoreKey(cardId,field,word){return `${cardId}|${field}|${String(word).toLowerCase()}`;}
+function spellIgnoredForCard(card){
+  const out={};
+  for(const key of loadSpellIgnores()){
+    const [cardId,field,word]=key.split('|');
+    if(cardId!==card.id)continue;
+    (out[field]??=new Set()).add(word);
+  }
+  return out;
+}
+function spellSignature(fields){
+  let hash=2166136261;
+  for(const [key,value] of Object.entries(fields)){
+    const text=`${key}\u0002${String(value??'')}`;
+    for(let i=0;i<text.length;i++){hash^=text.charCodeAt(i);hash=Math.imul(hash,16777619);}
+  }
+  return `${Object.keys(fields).length}:${(hash>>>0).toString(36)}`;
+}
+function spellAllIssues(card,spell,whitelist){
+  const fields=spellCardFields(card),ignored=spellIgnoredForCard(card),out=[];
+  for(const [field,value] of Object.entries(fields)){
+    const text=String(value??'');
+    const issues=analyzeHtml(text,{spell,whitelist,ignoredWords:ignored[field]||new Set()}).issues;
+    for(const issue of issues)out.push({...issue,field,cardId:card.id,deckId:card.deckId,deckPath:card.deckPath||'',context:spellContext(text,issue.word)});
+  }
+  return groupIssues(out);
+}
+function spellSuggestionButtons(issue,action){
+  const attrs=`data-action="${action}" data-id="${esc(issue.cardId||'')}" data-f="${esc(issue.field||'')}" data-word="${esc(issue.word||'')}"`;
+  if(issue.kind==='duplicate')return `<button type="button" class="mk-secondary" ${attrs} data-repl="">Quitar palabra repetida</button>`;
+  const list=issue.safe&&issue.replacement?[issue.replacement,...(issue.suggestions||[]).filter(s=>s!==issue.replacement)]:(issue.suggestions||[]);
+  return list.map(s=>`<button type="button" class="mk-secondary" ${attrs} data-repl="${esc(s)}">${esc(s)}</button>`).join('')||'<span class="mk-muted">Sin sugerencias</span>';
+}
+function studySpellSlotHTML(){return '<span class="mk-spell-slot" id="mk-study-spell"></span>';}
+function studySpellPanelHTML(){return '<div class="mk-spell-panel" id="mk-study-spell-panel" hidden></div>';}
+function spellStudyCard(){return view==='study'?currentCard:view==='card'?previewCard:null;}
+async function refreshStudySpell(){
+  const card=spellStudyCard(),slot=$('#mk-study-spell',root),panel=$('#mk-study-spell-panel',root);
+  if(!card||!slot||!panel||editing)return;
+  if(spellStudy.cardId!==card.id){spellStudy.cardId=card.id;spellStudy.items=[];spellStudy.open=false;}
+  const token=++spellStudy.token,fields=spellCardFields(card);
+  const key=`${card.id}|${spellSignature(fields)}`;
+  let items=spellStudy.cache.get(key);
+  if(!items){
+    try{
+      const spell=await loadSpell();
+      if(token!==spellStudy.token||(view!=='study'&&view!=='card'))return;
+      items=spellAllIssues(card,spell,spellWhitelist());
+      if(spellStudy.cache.size>60)spellStudy.cache.clear();
+      spellStudy.cache.set(key,items);
+    }catch(e){console.warn('[Monkey] No se pudo revisar la ortografía de la tarjeta:',e);items=[];}
+  }
+  if(token!==spellStudy.token)return;
+  spellStudy.items=items;paintStudySpell();
+}
+function paintStudySpell(){
+  const slot=$('#mk-study-spell',root),panel=$('#mk-study-spell-panel',root);
+  if(!slot||!panel)return;
+  const items=spellStudy.items||[];
+  slot.innerHTML=items.length?`<button type="button" class="mk-quiet mk-spell-chip" data-action="study-spell" aria-expanded="${spellStudy.open?'true':'false'}" title="Revisar la ortografía de esta tarjeta">Ortografía <b>${items.length}</b></button>`:'';
+  if(!items.length||!spellStudy.open){panel.hidden=true;panel.innerHTML='';return;}
+  panel.hidden=false;
+  panel.innerHTML=`<div class="mk-spell-head"><b>Ortografía</b><button type="button" class="mk-quiet" data-action="study-spell">Cerrar</button></div><p class="mk-muted">Solo se cambia lo que elijas. La tarjeta conserva su progreso.</p><div class="mk-spell-list">${items.map(it=>`<div class="mk-spell-row"><div><b>${esc(it.word)}</b>${it.count>1?` <small>${it.count} veces</small>`:''}<small>${esc(it.field)} · ${it.safe?'Corrección segura':'Revisar'}</small><p class="mk-spell-context">${spellContextHTML(it.context,it.word)}</p></div><div class="mk-spell-sugg">${spellSuggestionButtons(it,'study-spell-fix')}<button type="button" class="mk-quiet" data-action="study-spell-ignore" data-id="${esc(it.cardId)}" data-f="${esc(it.field)}" data-word="${esc(it.word)}">Ignorar</button></div></div>`).join('')}</div>`;
+}
+async function applyStudySpellFix(cardId,field,word,replacement){
+  const card=cache.cards.find(c=>c.id===cardId);if(!card)return;
+  const note=noteForCard(card),current=String((note.fields||{})[field]??'');
+  const spell=await loadSpell();
+  const issue=analyzeHtml(current,{spell,whitelist:spellWhitelist(),ignoredWords:spellIgnoredForCard(card)[field]||new Set()}).issues.find(x=>(x.kind==='word'||x.kind==='duplicate')&&x.word.toLowerCase()===String(word).toLowerCase());
+  if(!issue){toast('Esa palabra ya no está en la tarjeta.');spellStudy.cache.clear();await refreshStudySpell();return;}
+  const fixed=applyCorrections(current,[{...issue,replacement:String(replacement)}]);
+  if(!fixed.applied){toast('No se ha podido aplicar la corrección.');return;}
+  await saveSpellFields(card,{[field]:fixed.text});
+  const fresh=cache.cards.find(c=>c.id===cardId);
+  if(view==='study'&&currentCard?.id===cardId&&fresh)currentCard=fresh;
+  if(view==='card'&&previewCard?.id===cardId&&fresh)previewCard=fresh;
+  spellStudy.cache.clear();spellStudy.open=true;
+  toast(`Corregido: ${word} → ${replacement||'(palabra repetida)'}`,{action:'Deshacer',onAction:()=>undoLastAnswer().catch(showError)});
+  renderView();
+}
+function ignoreStudySpellItem(cardId,field,word){
+  const key=spellIgnoreKey(cardId,field,word);
+  loadSpellIgnores().add(key);saveSpellIgnores();
+  spellStudy.items=(spellStudy.items||[]).filter(it=>spellIgnoreKey(it.cardId,it.field,it.word)!==key);
+  spellStudy.cache.clear();paintStudySpell();
+}
+function spellPanelEl(){return $('#mk-spell-panel',root);}
+function spellEditorCard(){return view==='card'?previewCard:view==='study'?currentCard:editingCard;}
+function spellEditorElements(){return $$('[data-note-field]',root);}
+function renderSpellPanel({applied=null,pending=[]}={}){
+  const panel=spellPanelEl();if(!panel)return;panel.hidden=false;
+  const items=pending||[];
+  let note='';
+  if(applied===null)note=items.length?`${items.length} ${items.length===1?'duda pendiente':'dudas pendientes'} de revisar.`:'No quedan dudas pendientes.';
+  else if(applied&&items.length)note=`${applied} ${applied===1?'corrección aplicada':'correcciones aplicadas'} sin guardar. ${items.length} ${items.length===1?'duda pendiente':'dudas pendientes'} de revisar.`;
+  else if(applied)note=`${applied} ${applied===1?'corrección aplicada':'correcciones aplicadas'} sin guardar. No quedan dudas pendientes.`;
+  else if(items.length)note=`No se han aplicado correcciones automáticas. ${items.length} ${items.length===1?'duda pendiente':'dudas pendientes'} de revisar.`;
+  else note='No se han encontrado faltas de ortografía.';
+  panel.innerHTML=`<div class="mk-spell-head"><b>Ortografía</b><button type="button" class="mk-quiet" data-action="spell-close">Cerrar</button></div><p class="mk-muted">${note} Pulsa Guardar para conservar los cambios.</p>${items.length?`<div class="mk-spell-list">${items.map(it=>`<div class="mk-spell-row"><div><b>${esc(it.word)}</b>${it.count>1?` <small>${it.count} veces</small>`:''}<small>${esc(it.field)}</small></div><div class="mk-spell-sugg">${(it.suggestions||[]).map(s=>`<button type="button" class="mk-secondary" data-action="spell-editor-fix" data-f="${esc(it.field)}" data-word="${esc(it.word)}" data-repl="${esc(s)}">${esc(s)}</button>`).join('')||'<span class="mk-muted">Sin sugerencias</span>'}</div></div>`).join('')}</div>`:''}${spellEditorUndo?`<div class="mk-spell-actions"><button type="button" class="mk-secondary" data-action="spell-undo">Deshacer correcciones</button></div>`:''}`;
+}
+async function runEditorSpellcheck(){
+  if(spellEditorBusy)return;
+  const els=spellEditorElements();
+  if(!els.length){
+    if(root?.querySelector('.mk-content-frame[data-kind=ed]')){askFrameSpell();return;}
+    toast('La corrección está disponible en el editor de campos: pulsa «Editar HTML» para verlos.');return;
+  }
+  const panel=spellPanelEl();
+  if(panel){panel.hidden=false;panel.innerHTML='<p class="mk-muted">Cargando diccionario…</p>';}
+  spellEditorBusy=true;
+  try{
+    const spell=await loadSpell();
+    const before=els.map(el=>({field:el.dataset.noteField,value:fieldValue(el)}));
+    const fields=Object.fromEntries(before.map(x=>[x.field,x.value]));
+    const result=correctFields(fields,{spell,whitelist:spellWhitelist()});
+    const card=spellEditorCard();
+    if(spellEditorUndo&&spellEditorUndo.cardId!==(card?.id||null))spellEditorUndo=null;
+    if(result.applied&&!spellEditorUndo)spellEditorUndo={cardId:card?.id||null,fields:before};
+    for(const el of els){
+      const next=result.fields[el.dataset.noteField];
+      if(next==null||next===fields[el.dataset.noteField])continue;
+      if(el.dataset.rich==='1'){el.innerHTML=richFromField(next,spellEditorCard());await hydrateRich();}
+      else el.value=next;
+    }
+    renderSpellPanel({applied:result.applied,pending:groupIssues(result.pending)});
+  }catch(e){if(panel)panel.innerHTML=`<p class="mk-error">${esc(e?.message||String(e))}</p>`;else throw e;}
+  finally{spellEditorBusy=false;}
+}
+async function refreshEditorSpellPanel(){
+  const els=spellEditorElements();if(!els.length)return;
+  const fields=Object.fromEntries(els.map(el=>[el.dataset.noteField,fieldValue(el)]));
+  const spell=await loadSpell();
+  const result=analyzeFields(fields,{spell,whitelist:spellWhitelist()});
+  renderSpellPanel({applied:null,pending:groupIssues(result.pending)});
+}
+async function applyEditorSpellFix(field,word,replacement){
+  const el=spellEditorElements().find(x=>x.dataset.noteField===field);if(!el)return;
+  const card=spellEditorCard();
+  if(spellEditorUndo&&spellEditorUndo.cardId!==(card?.id||null))spellEditorUndo=null;
+  if(!spellEditorUndo)spellEditorUndo={cardId:card?.id||null,fields:spellEditorElements().map(x=>({field:x.dataset.noteField,value:fieldValue(x)}))};
+  const current=fieldValue(el),spell=await loadSpell();
+  const issue=analyzeHtml(current,{spell,whitelist:spellWhitelist()}).issues.find(x=>x.kind==='word'&&x.word.toLowerCase()===String(word).toLowerCase());
+  if(!issue){toast('Esa palabra ya no está en el campo.');await refreshEditorSpellPanel();return;}
+  const fixed=applyCorrections(current,[{...issue,replacement:String(replacement)}]);
+  if(!fixed.applied){toast('No se ha podido aplicar la corrección.');return;}
+  if(el.dataset.rich==='1'){el.innerHTML=richFromField(fixed.text,spellEditorCard());await hydrateRich();}
+  else el.value=fixed.text;
+  await refreshEditorSpellPanel();
+}
+async function undoEditorSpellcheck(){
+  if(!spellEditorUndo)return;
+  for(const {field,value} of spellEditorUndo.fields){
+    const el=spellEditorElements().find(x=>x.dataset.noteField===field);if(!el)continue;
+    if(el.dataset.rich==='1'){el.innerHTML=richFromField(value,spellEditorCard());await hydrateRich();}
+    else el.value=value;
+  }
+  spellEditorUndo=null;
+  const panel=spellPanelEl();if(panel){panel.hidden=false;panel.innerHTML='<p class="mk-muted">Correcciones deshechas. La nota no se ha guardado.</p>';}
+}
+async function spellCorrectFrame(source,fields){
+  try{
+    const spell=await loadSpell();
+    const result=correctFields(fields||{},{spell,whitelist:spellWhitelist()});
+    const changed=Object.keys(result.fields).some(k=>result.fields[k]!==fields[k]);
+    source.postMessage({monkeySpellFields:result.fields},'*');
+    const pending=groupIssues(result.pending).length;
+    const applied=result.applied?`${result.applied} ${result.applied===1?'corrección aplicada':'correcciones aplicadas'}`:'No se han aplicado correcciones automáticas';
+    toast(`${applied}.${pending?` ${pending} ${pending===1?'duda pendiente':'dudas pendientes'}: revisa la tarjeta con «Editar HTML».`:' Sin dudas pendientes.'}`,changed?{action:'Deshacer',onAction:()=>source.postMessage({monkeySpellFields:fields},'*'),ms:9000}:{ms:7000});
+  }catch(e){showError(e);}
+}
+function spellScanCard(card,spell,whitelist){return spellAllIssues(card,spell,whitelist);}
+async function openSpellReview(filter='',force=false){
+  if(!force&&view==='spell'&&!spellReview.loading&&spellReview.items.length)return;
+  view='spell';const token=++spellReview.token;
+  spellReview={items:[],index:0,filter,loading:true,error:'',token,batch:false,selected:new Set(),preview:null,busy:false,batchResult:null,batchError:''};
+  renderView();
+  try{
+    const spell=await loadSpell();if(token!==spellReview.token||view!=='spell')return;
+    const whitelist=spellWhitelist(),cards=cache.cards.filter(c=>!c.deletedAt),items=[];
+    for(let i=0;i<cards.length;i++){
+      if(token!==spellReview.token||view!=='spell')return;
+      items.push(...spellScanCard(cards[i],spell,whitelist));
+      if(i%40===0){const st=$('#mk-spell-status',root);if(st)st.textContent=`Analizando… ${Math.min(i+1,cards.length)} de ${cards.length}`;await new Promise(r=>setTimeout(r,0));}
+    }
+    if(token!==spellReview.token)return;
+    spellReview.items=items;spellReview.loading=false;renderView();
+  }catch(e){if(token!==spellReview.token)return;spellReview.loading=false;spellReview.error=e?.message||String(e);renderView();}
+}
+function spellVisibleItems(){return spellReview.items.filter(it=>!spellReview.filter||it.deckId===spellReview.filter);}
+function spellReviewCards(){
+  const map=new Map();
+  for(const it of spellVisibleItems()){
+    let group=map.get(it.cardId);
+    if(!group){const card=cache.cards.find(c=>c.id===it.cardId);group={cardId:it.cardId,deckPath:it.deckPath||card?.deckPath||'',front:plain(card?.frontHtml||'').slice(0,110),items:[],safe:0,manual:0};map.set(it.cardId,group);}
+    group.items.push(it);if(it.safe)group.safe++;else group.manual++;
+  }
+  return [...map.values()].sort((a,b)=>a.deckPath.localeCompare(b.deckPath,'es')||a.front.localeCompare(b.front,'es'));
+}
+function spellBatchHTML(){
+  const cards=spellReviewCards();
+  if(!cards.length)return `<div class="mk-spell-empty"><b>Sin dudas pendientes</b><p class="mk-muted">${spellReview.filter?'No hay dudas en este mazo.':'No se han encontrado dudas en las tarjetas.'}</p><button class="mk-secondary" data-action="spell-rescan">Volver a analizar</button></div>`;
+  const selected=spellReview.selected||new Set(),all=cards.every(c=>selected.has(c.cardId));
+  const rows=cards.map(g=>`<label class="mk-spell-batch-row"><input type="checkbox" data-spell-card="${esc(g.cardId)}" ${selected.has(g.cardId)?'checked':''}><span class="mk-spell-batch-main"><b>${esc(g.front||'(Sin pregunta)')}</b><small>${esc(g.deckPath||'Sin mazo')} · ${g.items.length} ${g.items.length===1?'duda':'dudas'} (${g.safe} ${g.safe===1?'segura':'seguras'}, ${g.manual} a revisar)</small></span></label>`).join('');
+  const preview=spellReview.preview;
+  const summary=preview?`<div class="mk-spell-batch-preview"><b>Resumen antes de guardar</b><ul>${preview.plans.map(p=>`<li><span>${esc(p.front||'(Sin pregunta)')}</span><small>${p.applied} ${p.applied===1?'corrección segura':'correcciones seguras'}${p.manual?` · ${p.manual} ${p.manual===1?'duda pendiente':'dudas pendientes'}`:''}</small></li>`).join('')}</ul><p class="mk-muted">${preview.totalApplied} ${preview.totalApplied===1?'corrección':'correcciones'} en ${preview.cards} ${preview.cards===1?'tarjeta':'tarjetas'}.${preview.totalManual?` ${preview.totalManual} ${preview.totalManual===1?'duda seguirá pendiente':'dudas seguirán pendientes'} de revisión manual.`:' No queda nada pendiente en la selección.'}</p><div class="mk-spell-actions"><button class="mk-primary" data-action="spell-batch-apply" ${spellReview.busy?'disabled':''}>Aplicar ${preview.totalApplied} ${preview.totalApplied===1?'corrección':'correcciones'}</button><button class="mk-quiet" data-action="spell-batch-cancel">Cancelar</button></div></div>`:'';
+  const error=spellReview.batchError?`<p class="mk-error">${esc(spellReview.batchError)}</p>`:'';
+  const result=spellReview.batchResult?`<div class="mk-spell-batch-result"><b>${spellReview.batchResult.cards} ${spellReview.batchResult.cards===1?'tarjeta corregida':'tarjetas corregidas'}</b><p class="mk-muted">${spellReview.batchResult.corrections} ${spellReview.batchResult.corrections===1?'corrección segura aplicada':'correcciones seguras aplicadas'}.${spellReview.batchResult.manual?` ${spellReview.batchResult.manual} ${spellReview.batchResult.manual===1?'duda sigue pendiente':'dudas siguen pendientes'} de revisión manual.`:' No queda nada pendiente en esas tarjetas.'}</p>${undoStack[undoStack.length-1]?.type==='edit-batch'?`<button class="mk-secondary" data-action="spell-batch-undo">Deshacer el lote</button>`:''}</div>`:'';
+  return `<div class="mk-spell-batch"><div class="mk-spell-toolbar"><label class="mk-check"><input type="checkbox" id="mk-spell-select-all" ${all?'checked':''}> Seleccionar todas (${cards.length})</label><span class="mk-muted">${selected.size} seleccionadas</span></div><div class="mk-spell-batch-list">${rows}</div>${preview?summary:`<button class="mk-primary" data-action="spell-batch-preview" ${selected.size&&!spellReview.busy?'':'disabled'}>Previsualizar correcciones seguras</button>`}${error}${result}</div>`;
+}
+async function previewSpellBatch(){
+  if(spellReview.busy)return;
+  const cards=spellReviewCards().filter(g=>spellReview.selected.has(g.cardId));
+  if(!cards.length)return;
+  spellReview.busy=true;spellReview.batchError='';spellReview.preview=null;spellReview.batchResult=null;renderView();
+  try{
+    const spell=await loadSpell(),whitelist=spellWhitelist(),plans=[],seen=new Set();
+    for(const group of cards){
+      const card=cache.cards.find(c=>c.id===group.cardId);if(!card)continue;
+      const note=noteForCard(card);if(seen.has(note.id))continue;seen.add(note.id);
+      const fields=spellCardFields(card);
+      const result=correctFields(fields,{spell,whitelist,ignored:spellIgnoredForCard(card)});
+      const changedFields=Object.keys(fields).filter(f=>String(fields[f]??'')!==String(result.fields[f]??''));
+      if(!changedFields.length)continue;
+      const beforeNote=structuredClone(note);
+      const cardsBefore=cache.cards.filter(c=>c.noteId===note.id&&!c.deletedAt).map(c=>structuredClone(c));
+      const template=findCardTemplate(card,note,cache.templates);
+      const mediaNames=cache.media.filter(m=>!m.collectionId||!card.collectionId||m.collectionId===card.collectionId).map(m=>m.name).filter(Boolean);
+      const prepared=prepareNoteEdit({note,fields:result.fields,tags:note.tags||[],cards:cache.cards,notes:cache.notes,templates:cache.templates,mediaNames,templateId:template?.id||null,templateChanges:null});
+      plans.push({cardId:card.id,noteId:note.id,noteRevision:note.revision||0,beforeNote,cardsBefore,prepared,changedFields,applied:result.applied,manual:group.items.filter(x=>!x.safe).length,front:group.front,deckPath:group.deckPath});
+    }
+    if(!plans.length){spellReview.preview=null;spellReview.batchError='No hay correcciones seguras en la selección. Las dudas ambiguas deben revisarse una a una.';}
+    else spellReview.preview={plans,cards:plans.length,totalApplied:plans.reduce((n,p)=>n+p.applied,0),totalManual:plans.reduce((n,p)=>n+p.manual,0)};
+  }catch(e){spellReview.preview=null;spellReview.batchError=e?.message||String(e);}
+  finally{spellReview.busy=false;renderView();}
+}
+async function applySpellBatch(){
+  const preview=spellReview.preview;
+  if(!preview?.plans?.length||spellReview.busy)return;
+  for(const plan of preview.plans){
+    const note=cache.notes.find(n=>n.id===plan.noteId);
+    if(!note||(note.revision||0)!==plan.noteRevision){spellReview.preview=null;spellReview.batchError='La tarjeta ha cambiado desde la previsualización. Vuelve a analizarla antes de aplicar los cambios.';renderView();return;}
+  }
+  spellReview.busy=true;spellReview.batchError='';renderView();
+  try{
+    const device=(await getOne(db,'meta','deviceId'))?.value||'device',now=Date.now();
+    const tx=db.transaction(['cards','notes','templates','operations','meta'],'readwrite');
+    for(const plan of preview.plans){
+      for(const card of plan.prepared.cards)tx.objectStore('cards').put(card);
+      tx.objectStore('notes').put(plan.prepared.note);
+      for(const template of plan.prepared.templates)tx.objectStore('templates').put(template);
+    }
+    const seqReq=tx.objectStore('meta').get('operationSequence');
+    seqReq.onsuccess=()=>{
+      let sequence=seqReq.result?.value||0;
+      for(const plan of preview.plans){
+        sequence++;
+        tx.objectStore('operations').put({operationId:`${device}:${uid()}`,sequence,deviceId:device,type:'edit-note',entityType:'note',entityId:plan.noteId,revision:plan.prepared.note.revision,createdAt:now,payload:{fields:plan.changedFields,spell:true,batch:true,affectedCards:plan.prepared.cards.length}});
+      }
+      tx.objectStore('meta').put({key:'operationSequence',value:sequence});
+    };
+    await txComplete(tx);
+    undoStack.push({type:'edit-batch',entries:preview.plans.map(p=>({noteBefore:p.beforeNote,cardsBefore:p.cardsBefore,cardId:p.cardId})),sessionId:session?.id||null});
+    if(undoStack.length>100)undoStack.shift();saveUndo();
+    await loadCache();sync?.schedule();
+    const result={cards:preview.cards,corrections:preview.totalApplied,manual:preview.totalManual};
+    const filter=spellReview.filter;
+    await openSpellReview(filter,true);
+    spellReview={...spellReview,batch:true,batchResult:result};
+    renderView();
+  }catch(e){spellReview.busy=false;spellReview.batchError=e?.message||String(e);renderView();}
+}
+async function undoSpellBatch(){
+  if(undoStack[undoStack.length-1]?.type!=='edit-batch'){toast('Solo se puede deshacer el último lote si no hay cambios posteriores.');return;}
+  await undoLastAnswer();
+}
+function moveSpellReview(delta){
+  const items=spellVisibleItems();if(!items.length)return;
+  spellReview.index=(spellReview.index+delta+items.length)%items.length;
+  renderView();
+  $('.mk-spell-review',root)?.scrollIntoView({block:'nearest'});
+}
+function backFromSpellReview(){if(view!=='spell')return;spellReview.token++;spellReview.loading=false;view='search';renderView();}
+function bindSpellSwipe(){
+  const el=$('.mk-spell-review',root);if(!el)return;let x=null,y=0;
+  el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;x=e.clientX;y=e.clientY;},{passive:true});
+  el.addEventListener('pointerup',e=>{if(x==null)return;const dx=e.clientX-x,dy=e.clientY-y;x=null;if(Math.abs(dx)>=50&&Math.abs(dx)>Math.abs(dy)*1.3)moveSpellReview(dx<0?1:-1);},{passive:true});
+}
+function spellReviewHTML(){
+  const items=spellVisibleItems();
+  if(spellReview.index>=items.length)spellReview.index=Math.max(0,items.length-1);
+  if(spellReview.index<0)spellReview.index=0;
+  const it=items[spellReview.index];
+  const decks=cache.decks.filter(d=>!d.deletedAt).sort((a,b)=>(a.fullName||a.name).localeCompare(b.fullName||b.name,'es'));
+  const toolbar=`<div class="mk-spell-toolbar"><label>Mazo<select id="mk-spell-deck"><option value="">Todos los mazos</option>${decks.map(d=>`<option value="${esc(d.id)}" ${d.id===spellReview.filter?'selected':''}>${esc((d.fullName||d.name).split('::').join(' › '))}</option>`).join('')}</select></label><button class="mk-quiet" data-action="spell-batch-toggle">${spellReview.batch?'Revisión individual':'Corrección en bloque'}</button><button class="mk-quiet" data-action="spell-rescan">Volver a analizar</button></div>`;
+  let body='';
+  if(spellReview.loading)body='<p class="mk-muted" id="mk-spell-status">Cargando diccionario y analizando tarjetas…</p>';
+  else if(spellReview.error)body=`<p class="mk-error">${esc(spellReview.error)}</p><button class="mk-secondary" data-action="spell-rescan">Volver a intentarlo</button>`;
+  else if(spellReview.batch)body=spellBatchHTML();
+  else if(!items.length)body=`<div class="mk-spell-empty"><b>Sin dudas pendientes</b><p class="mk-muted">${spellReview.filter?'No hay dudas en este mazo.':'No se han encontrado dudas en las tarjetas.'}</p><button class="mk-secondary" data-action="spell-rescan">Volver a analizar</button></div>`;
+  else body=`<div class="mk-spell-review"><div class="mk-spell-meta"><span>${spellReview.index+1} de ${items.length}</span><span>${esc(it.deckPath||'Sin mazo')}</span></div><p class="mk-spell-context">${spellContextHTML(it.context,it.word)}</p><div class="mk-spell-target"><b>${esc(it.word)}</b>${it.count>1?`<small>${it.count} veces en este campo</small>`:''}<small>${it.safe?'Corrección segura':'Revisar'} · ${esc(it.field)}</small></div><p class="mk-muted">Elige una sugerencia para corregirla y guardarla. La tarjeta conserva su progreso.</p><div class="mk-spell-sugg">${spellSuggestionButtons(it,'spell-fix')}</div><div class="mk-spell-actions"><button class="mk-quiet" data-action="spell-ignore" data-id="${esc(it.cardId)}" data-f="${esc(it.field)}" data-word="${esc(it.word)}">Ignorar esta palabra</button></div></div><div class="mk-spell-nav"><button class="mk-secondary" data-action="spell-prev" ${items.length<2?'disabled':''}>← Anterior</button><span>${spellReview.index+1} / ${items.length}</span><button class="mk-secondary" data-action="spell-next" ${items.length<2?'disabled':''}>Siguiente →</button></div>`;
+  return `<div class="mk-view-head"><button class="mk-back" data-action="spell-review-exit">‹ Buscar</button><h2>Revisar ortografía</h2></div>${toolbar}${body}`;
+}
+function ignoreSpellReviewItem(cardId,field,word){
+  const key=spellIgnoreKey(cardId,field,word);
+  loadSpellIgnores().add(key);saveSpellIgnores();
+  spellReview.items=spellReview.items.filter(it=>spellIgnoreKey(it.cardId,it.field,it.word)!==key);
+  if(!spellReview.items.some(it=>it.cardId===cardId))spellReview.selected.delete(cardId);
+  const items=spellVisibleItems();if(spellReview.index>=items.length)spellReview.index=Math.max(0,items.length-1);
+  renderView();
+}
+async function refreshSpellCard(cardId){
+  const card=cache.cards.find(c=>c.id===cardId);if(!card||view!=='spell')return;
+  const spell=await loadSpell();
+  const fresh=spellScanCard(card,spell,spellWhitelist());
+  spellReview.items=[...spellReview.items.filter(it=>it.cardId!==cardId),...fresh];
+  const items=spellVisibleItems(),pos=items.findIndex(it=>it.cardId===cardId);
+  if(pos>=0)spellReview.index=pos;
+  else if(spellReview.index>=items.length)spellReview.index=Math.max(0,items.length-1);
+  renderView();
+}
+async function saveSpellFields(card,fieldsPatch){
+  const note=noteForCard(card),baseNote=structuredClone(note),fields={...(note.fields||{}),...fieldsPatch};
+  const cardsBefore=cache.cards.filter(c=>c.noteId===card.noteId&&!c.deletedAt).map(c=>structuredClone(c));
+  const template=findCardTemplate(card,note,cache.templates);
+  const mediaNames=cache.media.filter(m=>!m.collectionId||!card.collectionId||m.collectionId===card.collectionId).map(m=>m.name).filter(Boolean);
+  const prepared=prepareNoteEdit({note,fields,tags:note.tags||[],cards:cache.cards,notes:cache.notes,templates:cache.templates,mediaNames,templateId:template?.id||null,templateChanges:null});
+  const device=(await getOne(db,'meta','deviceId'))?.value||'device',now=Date.now(),opId=`${device}:${uid()}`,tx=db.transaction(['cards','notes','templates','operations','meta'],'readwrite');
+  for(const c of prepared.cards)tx.objectStore('cards').put(c);
+  tx.objectStore('notes').put(prepared.note);for(const t of prepared.templates)tx.objectStore('templates').put(t);
+  const seq=tx.objectStore('meta').get('operationSequence');
+  seq.onsuccess=()=>{const sequence=(seq.result?.value||0)+1;tx.objectStore('meta').put({key:'operationSequence',value:sequence});tx.objectStore('operations').put({operationId:opId,sequence,deviceId:device,type:'edit-note',entityType:'note',entityId:prepared.note.id,revision:prepared.note.revision,createdAt:now,payload:{fields:Object.keys(fieldsPatch),spell:true,affectedCards:prepared.cards.length}});};
+  await txComplete(tx);
+  undoStack.push({type:'edit',noteBefore:baseNote,cardsBefore,cardId:card.id,sessionId:session?.id||null});
+  if(undoStack.length>100)undoStack.shift();saveUndo();
+  await loadCache();sync?.schedule();
+}
+async function applySpellReviewFix(cardId,field,word,replacement){
+  const card=cache.cards.find(c=>c.id===cardId);if(!card)return;
+  const note=noteForCard(card),current=String((note.fields||{})[field]??'');
+  const spell=await loadSpell();
+  const issues=analyzeHtml(current,{spell,whitelist:spellWhitelist()}).issues;
+  const issue=issues.find(x=>(x.kind==='word'||x.kind==='duplicate')&&x.word.toLowerCase()===String(word).toLowerCase());
+  if(!issue){toast('Esa palabra ya no está en la tarjeta.');await refreshSpellCard(cardId);return;}
+  const fixed=applyCorrections(current,[{...issue,replacement:String(replacement)}]);
+  if(!fixed.applied){toast('No se ha podido aplicar la corrección.');return;}
+  await saveSpellFields(card,{[field]:fixed.text});
+  toast(`Corregido: ${word} → ${replacement||'(palabra repetida)'}`,{action:'Deshacer',onAction:()=>undoLastAnswer().catch(showError)});
+  await refreshSpellCard(cardId);
+}
 
 // ---- Pantalla completa (2/12): botón arriba a la derecha o tecla F; se sale con Esc, con el botón o con «‹». ----
 const FS_ICON={on:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
@@ -1039,7 +1455,7 @@ function progressHTML(counts){const scope=currentDeckScope.size?currentDeckScope
   const bars=(cg?[cg]:[]).map(g=>{const left=counts?.[g]||0,total=done[g]+left,p=total?Math.min(1,done[g]/total):0;
     return `<div class="mk-pbar g-${g}${total?'':' empty'}" title="${GROUP_NAME[g]}: ${done[g]} terminadas hoy, quedan ${left}"><i style="width:${(p*100).toFixed(1)}%"></i></div>`;}).join('');
   return `${sub?`<div class="mk-pdeck">${esc(sub.name)}</div>`:''}<div class="mk-progress">${bars}</div>`;}
-function dayNumbers(){const rs=todayReviews(null),n=rs.length+(cache.remoteDaily?.[todayKey()]||0),ok=rs.filter(r=>r.grade!=='again').length;let t=0;const ts=rs.map(r=>Number(r.answeredAt)).sort((a,b)=>a-b);for(let i=1;i<ts.length;i++){const g=ts[i]-ts[i-1];if(g<5*60e3)t+=g;}
+function dayNumbers(){const rs=todayReviews(null),n=rs.length+(cache.remoteDaily?.[todayKey()]||0),ok=rs.filter(r=>r.grade==='good').length;/* Difícil también cuenta como fallo en el % de aciertos (8/12) */let t=0;const ts=rs.map(r=>Number(r.answeredAt)).sort((a,b)=>a-b);for(let i=1;i<ts.length;i++){const g=ts[i]-ts[i-1];if(g<5*60e3)t+=g;}
   const dom=rs.filter(r=>(r.intervalMs||0)>=dominada()*DAY_MS&&r.fromPhase!=='new').length;return {n,ok:rs.length?Math.round(100*ok/rs.length):0,min:Math.round(t/60e3),dom};}
 function daySummaryHTML(){const d=dayNumbers();if(!d.n)return '';return `<div class="mk-day-summary"><div><b>${d.n.toLocaleString('es-ES')}</b><span>tarjetas</span></div><div><b>${d.ok} %</b><span>aciertos</span></div><div><b>${d.min}</b><span>min</span></div>${d.dom?`<div><b>${d.dom}</b><span>en el tope hoy</span></div>`:''}</div>`;}
 // Racha de días de estudio: los días de descanso no la rompen; hoy cuenta en cuanto respondes la primera.

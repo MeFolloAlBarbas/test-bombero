@@ -4,14 +4,14 @@
 
 La auditoría inicial se hizo en solo lectura sobre el commit `55a8c6f`. Después se aplicó la **Fase 1 del plan** (ahorro de escrituras), sin tocar reglas, datos ni configuración de producción.
 
-**CPEIS Toledo (primera fase, 7/12):** la web ya permite elegir oposición desde la cabecera. Toledo reutiliza el mismo motor de Monkey con una base local separada (`monkey_user_toledo_<pid>`), sin Firestore ni sync mientras no existan reglas específicas, y ofrece Laboratorio · Monkey · Territorio. Territorio incluye un contrato de datos y un validador de paquetes; **no crea tarjetas** (esa parte corresponde a Claude) ni finge un mapa todavía. Detalle en `TOLEDO-Y-TERRITORIO.md`.
+**CPEIS Toledo (primera fase, 7/12; ajustada el 8/12):** la web ya permite elegir oposición desde la cabecera. Toledo reutiliza el mismo motor de Monkey con una base local separada (`monkey_user_toledo_<pid>`), sin Firestore ni sync mientras no existan reglas específicas, y ofrece Monkey · Territorio; el apartado **Laboratorio se retiró de la interfaz el 8/12** (los datos y las rutas antiguas no se tocan). Territorio incluye un contrato de datos y un validador de paquetes; **no crea tarjetas** (esa parte corresponde a Claude) ni finge un mapa todavía. Detalle en `TOLEDO-Y-TERRITORIO.md`.
 
 **Dictamen actual:** Monkey está integrado y en uso. El núcleo local (estudio, algoritmo, calendario, planificador, importación, edición, búsqueda, copias y sincronización) está implementado y cubierto por pruebas de Node. Lo que impide hablar de producto "cerrado" ya no es tanto el código como: (a) el **coste real de Firestore**, que no se puede certificar sin métricas de la consola; (b) las **pruebas en navegador y Android reales**, que no se pueden ejecutar en este entorno; y (c) la **documentación desactualizada** que aún describe 91 pruebas. La sincronización ya no usa «gana la última escritura»: aplica la Opción B (Fase 3).
 
 **Verificado hoy:**
 
 - `node scripts/check-inline.mjs`: 4 bloques JavaScript inline correctos.
-- `node --test tests\*.test.js`: **196 pruebas, 0 fallos** (21 archivos).
+- `node --test tests\*.test.js`: **218 pruebas, 0 fallos** (21 archivos).
 - `monkey/sync.js` está conectado en `main.js` y arranca al montar Monkey si hay sesión.
 - 126 commits desde el 2 de diciembre: estudio, editor, importación, copias, reparto de carga, búsqueda y sincronización han cambiado; `STATUS.md` y `AUDIT-REPORT.md` ya no reflejan el código.
 - Cuotas gratuitas de Firestore comprobadas en la documentación oficial el 6/12/2026: 1 GiB almacenado, 50.000 lecturas/día, 20.000 escrituras/día, 20.000 borrados/día, 10 GiB/mes de salida.
@@ -21,6 +21,8 @@ La auditoría inicial se hizo en solo lectura sobre el commit `55a8c6f`. Despué
 - **CI añadida:** `.github/workflows/pruebas.yml` ejecuta las pruebas en cada push y *pull request*.
 - **Rayitas de semanas ganadas corregidas (7/12):** la web ya no cambia de fuente cuando la lectura del documento único llega vacía un instante, la semana anterior no cuenta hasta que cierra el desempate del lunes a las 9:00 y sus netas quedan congeladas. Detalle en `RIESGOS-Y-DECISIONES.md` (apartado 8).
 - **CPEIS Toledo aislado (7/12):** selector de oposición, rutas `#toledo/...`, Monkey compartido con base local `toledo_`, sync desactivado para Toledo y validador de paquetes de Territorio. Probado en navegador local con dos bases IndexedDB distintas y sin errores de consola. Detalle en `TOLEDO-Y-TERRITORIO.md`.
+- **Ajustes del 8/12:** contador azul estable (baja de una en una al estudiar una nueva aunque pase a roja), apariencia por dispositivo (móvil = estilo Monkey; ordenador = estilo Anki para las manuales y CSS propio para las importadas), Laboratorio retirado de CPEIS Toledo, Fallos sin barra de desplazamiento y con dedo/flechas, y **Difícil cuenta como fallo** en el % de aciertos del informe.
+- **Autocorrector ortográfico (8/12):** motor local Hunspell/Typo en `monkey/spell.js` (el texto no sale del dispositivo). El editor ofrece **Corregir ortografía** y `Ctrl+7`; **Revisar ortografía** en Buscar reúne las tarjetas con dudas, permite filtrar por mazo, navegar con flechas o deslizamiento, corregir una a una y **corregir en bloque** con resumen previo, una sola transacción y deshacer. Durante el estudio aparece un aviso discreto con el número de dudas y un panel de sugerencias, sin modificar la tarjeta hasta que el usuario elige. Guarda con el flujo atómico de notas y conserva el progreso de repaso.
 
 **Sin verificar (requiere consola o dispositivos):** consumo real de Firestore, reglas desplegadas en producción, paquetes Anki reales de varias generaciones, Chrome Android, notificaciones push y restauración real de una copia.
 

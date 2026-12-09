@@ -1,0 +1,292 @@
+// Corrector ortográfico local de Monkey.
+//
+// - Usa un diccionario español Hunspell incluido en la web (no se envía nada fuera).
+// - Solo corrige automáticamente lo inequívoco: palabras repetidas y tildes/ñ cuando
+//   la única candidata cambia solo en eso. Todo lo demás queda como sugerencia.
+// - No toca cifras, siglas, palabras con números ni términos de la lista blanca.
+//
+// El motor (Typo.js) y el diccionario se cargan solo la primera vez que se usa el
+// corrector; no forman parte de la carga normal de Monkey.
+
+export const SPELL_LOCALE = 'es_ES';
+
+// Términos profesionales, geográficos y de la oposición que el diccionario general no
+// siempre reconoce. Se comparan en minúsculas. No es una lista cerrada: los nombres
+// propios y las etiquetas de los mazos también se añaden desde la interfaz.
+export const BASE_WHITELIST = new Set(`
+autobomba autobombas bombero bomberos parque parques extintor extintores hidrante hidrantes
+manguera mangueras racor racores lanza lanzas pitón pitones devanadera devanaderas
+espumógeno espumógenos espuma espumas polvo polvos halón halones nebulización nebulizador
+nebulizadores aspersión aspiración ventilador ventiladores motobomba motobombas
+electrobomba electrobombas nodriza nodrizas polivalente polivalentes articulado articulada
+motobomba motobombas motosierra motosierras hidráulico hidráulica hidráulicos hidráulicas
+neumático neumáticos brazo brazos escalera escaleras
+siniestro siniestros incendio incendios rescate rescates excarcelación excarcelaciones
+excarceración excarceraciones desfibrilador desfibriladores desfibrilación inmovilización
+inmovilizador collarín camilla camillas ambulancia ambulancias emergencia emergencias
+urgencia urgencias operativo operativos intervención intervenciones extinción extinciones
+conato conatos deflagración deflagraciones detonación detonaciones combustión combustiones
+inflamable inflamables ignífugo ignífuga ignífugos ignífugas piroclasto piroclastos
+respiratoria respiratorio máscara mascarilla botella botellas arnés arneses cuerda cuerdas
+mosquetón mosquetones descendedor descendedores anticaídas anclaje anclajes casco cascos
+guante guantes chaquetón chaquetones pantalón pantalones calzado botas linterna linternas
+señalización balizamiento cono conos valla vallas cinta cintas
+hemorragia hemorragias fractura fracturas quemadura quemaduras quemado quemada intoxicación
+intoxicaciones inhalación inhalaciones asfixia asfixias cardiorrespiratoria cardiorrespiratorio
+reanimación vendaje vendajes torniquete torniquetes esguince esguinces luxación luxaciones
+contusión contusiones traumatismo traumatismos hipotermia hipertermia deshidratación
+anafilaxia alergia alergias epilepsia ictus infarto infartos angina vértigo mareo mareos
+convulsión convulsiones síncope síncopes edema edemas ampolla ampollas herida heridas
+sangrado sangrados pulso pulsos respiración respiraciones oxígeno oxigenoterapia
+ventilación ventilaciones cánula cánulas guedel ambú ambu
+toledo tajo alberche tiétar tietar guadarrama henares jarama manzanares guadiana segura
+júcar jucar cabriel bullaque alagón alagon arroyo arroyos afluente afluentes desembocadura
+desembocaduras vertiente vertientes caudal caudales cauce cauces ribera riberas vega vegas
+sierra sierras montaña montañas pico picos valle valles comarca comarcas municipio municipios
+pedanía pedanías aldea aldeas localidad localidades embalse embalses laguna lagunas pantano
+pantanos acuífero acuíferos manantial manantiales humedal humedales rambla ramblas barranco
+barrancos cerro cerros loma lomas meseta mesetas campiña depresión depresiones páramo paramo
+páramos paramos dehesa dehesas encinar encinares pinar pinares robledal robledales vegetación
+fauna flora endémico endémica endémicos endémicas autovía autovías autopista autopistas
+carretera carreteras comarcal provincial nudo nudos enlace enlaces travesía travesías
+circunvalación circunvalaciones peaje peajes ferrocarril ferroviaria ferroviario estación
+estaciones apeadero apeaderos aeropuerto aeropuertos helipuerto helipuertos presa presas azud
+azudes canal canales acequia acequias regadío regadíos secano secanos latifundio latifundios
+minifundio minifundios término términos municipal municipales provincia provincias comunidad
+comunidades castilla mancha
+soterramiento gasoducto gasoductos oleoducto oleoductos hidroeléctrica hidroeléctrico
+hidroeléctricas hidroeléctricos eléctrica eléctrico eléctricas eléctricos electrónico
+electrónica telemando telemáticos telemetría radiocomunicación radiocomunicaciones
+comunicación comunicaciones telefonía satélite satélites aeronave aeronaves
+interoperabilidad interoperatividad
+oposición oposiciones temario temarios tribunal tribunales convocatoria convocatorias
+baremo baremos mérito méritos antigüedad formación titulación titulaciones certificado
+certificados teórico teórica teóricos teóricas psicotécnico psicotécnica psicotécnicos
+cuestionario cuestionarios supuesto supuestos práctico práctica prácticos prácticas
+normativa reglamento artículo artículos disposición disposiciones anexo anexos estatuto
+estatutos competencia competencias atribución atribuciones función funciones servicio
+servicios unidad unidades dotación dotaciones plantilla plantillas escala escalas categoría
+categorías
+http https www ftp mailto
+`.trim().split(/\s+/));
+
+const FOLD = {
+  á:'a', à:'a', â:'a', ä:'a', ã:'a', å:'a',
+  é:'e', è:'e', ê:'e', ë:'e',
+  í:'i', ì:'i', î:'i', ï:'i',
+  ó:'o', ò:'o', ô:'o', ö:'o', õ:'o',
+  ú:'u', ù:'u', û:'u', ü:'u',
+  ñ:'n', ç:'c'
+};
+
+export function foldWord(word){
+  return String(word ?? '').toLowerCase().replace(/[áàâäãåéèêëíìîïóòôöõúùûüñç]/g,ch=>FOLD[ch]||ch);
+}
+
+const LETTER=/^\p{L}$/u;
+const WORD_CHAR=/[\p{L}\p{N}\p{M}]/u;
+const ONLY_LETTERS=/^[\p{L}\p{M}]+$/u;
+
+// Devuelve las palabras reales de un HTML, saltando etiquetas, atributos y entidades.
+// Las posiciones permiten reemplazar solo el texto y conservar intacto el HTML.
+export function tokenizeHtml(html){
+  const src=String(html ?? ''), tokens=[]; let i=0;
+  while(i<src.length){
+    const ch=src[i];
+    if(ch==='<'){
+      const end=src.indexOf('>',i+1);
+      i=end<0?src.length:end+1;
+      continue;
+    }
+    if(ch==='&'){
+      const end=src.indexOf(';',i+1);
+      if(end>i&&end-i<=12){i=end+1;continue;}
+    }
+    if(LETTER.test(ch)){
+      let j=i+1;
+      while(j<src.length&&WORD_CHAR.test(src[j]))j++;
+      tokens.push({word:src.slice(i,j),start:i,end:j});
+      i=j;
+      continue;
+    }
+    i++;
+  }
+  return tokens;
+}
+
+export function isSkippableWord(word,whitelist=BASE_WHITELIST){
+  if(!word||word.length<3||word.length>40)return true;
+  if(/\d/u.test(word))return true;
+  if(word===word.toUpperCase())return true;                 // siglas: ERA, BIE, BOE…
+  if(!ONLY_LETTERS.test(word))return true;                   // guiones, apóstrofos, símbolos
+  if(word.slice(1)!==word.slice(1).toLowerCase())return true; // CamelCase o mayúscula interna
+  const lower=word.toLowerCase();
+  return whitelist?.has?.(lower)||BASE_WHITELIST.has(lower);
+}
+
+function isUrlContext(src,token){
+  const before=src[token.start-1]||'',after=src[token.end]||'';
+  if(before&&'@/:\\'.includes(before))return true;
+  if(after&&'@/:\\'.includes(after))return true;
+  if(after==='.'&&LETTER.test(src[token.end+1]||''))return true;
+  if(before==='.'&&LETTER.test(src[token.start-2]||''))return true;
+  return false;
+}
+
+export function cleanSuggestions(word,suggestions=[]){
+  const seen=new Set(),out=[];
+  for(const value of suggestions){
+    const s=String(value??'').trim();
+    if(!s||s.length>40||/\s/u.test(s))continue;
+    if(s.toLowerCase()===String(word).toLowerCase())continue;
+    const key=s.toLowerCase();
+    if(seen.has(key))continue;
+    seen.add(key);
+    out.push(s);
+    if(out.length>=6)break;
+  }
+  return out;
+}
+
+// La única corrección automática de una palabra es la que cambia solo tildes, diéresis
+// o ñ (por ejemplo, habia → había, prevencion → prevención, nino → niño).
+export function safeSuggestion(word,suggestions){
+  const base=foldWord(word);
+  const variants=[];
+  for(const s of suggestions){
+    if(s===word)continue;
+    if(foldWord(s)!==base)continue;
+    if(!variants.some(v=>v.toLowerCase()===s.toLowerCase()))variants.push(s);
+  }
+  if(variants.length!==1)return null;
+  let out=variants[0];
+  if(/^[A-ZÁÉÍÓÚÜÑ]/.test(word)){
+    out=out.charAt(0).toUpperCase()+out.slice(1);
+  }else if(word===word.toLowerCase()){
+    out=out.toLowerCase();
+  }
+  return out;
+}
+
+// Analiza un texto o un HTML. Devuelve todas las incidencias con su posición.
+// `safe` indica que se puede aplicar sin preguntar; el resto son sugerencias.
+export function analyzeHtml(html,{spell,whitelist=BASE_WHITELIST,ignoredWords=new Set()}={}){
+  if(!spell?.check)throw new Error('El diccionario no está cargado.');
+  const src=String(html ?? ''),tokens=tokenizeHtml(src),issues=[];
+  for(const token of tokens){
+    const word=token.word;
+    if(isSkippableWord(word,whitelist))continue;
+    if(ignoredWords?.has?.(word.toLowerCase()))continue;
+    if(isUrlContext(src,token))continue;
+    if(spell.check(word))continue;
+    const lower=word.toLowerCase();
+    // Una palabra con mayúscula inicial que en minúscula sí existe (p. ej. «Extintor»
+    // al empezar una frase) no es una falta.
+    if(lower!==word&&spell.check(lower))continue;
+    const suggestions=cleanSuggestions(word,spell.suggest(word,8));
+    const safe=safeSuggestion(word,suggestions);
+    issues.push({...token,kind:'word',suggestions,safe:!!safe,replacement:safe||null});
+  }
+  // Palabras repetidas seguidas: «de de», «la la». Solo si están en el mismo texto y
+  // separadas por espacios, para no borrar etiquetas ni formato.
+  for(let k=1;k<tokens.length;k++){
+    const a=tokens[k-1],b=tokens[k];
+    if(a.word.length<2||b.word.length<2)continue;
+    if(a.word.toLowerCase()!==b.word.toLowerCase())continue;
+    if(!/^\s+$/u.test(src.slice(a.end,b.start)))continue;
+    if(issues.some(x=>x.kind==='duplicate'&&x.start===a.end&&x.end===b.end))continue;
+    issues.push({word:b.word,start:a.end,end:b.end,kind:'duplicate',suggestions:[],safe:true,replacement:''});
+  }
+  return {issues};
+}
+
+export const analyzeText = analyzeHtml;
+
+// Aplica correcciones por posición de atrás hacia delante. Comprueba que el texto
+// esperado siga ahí; si algo cambió, esa corrección se descarta en vez de romper el HTML.
+export function applyCorrections(source,corrections=[]){
+  let text=String(source ?? ''),applied=0,skipped=0;
+  const list=[...corrections].filter(c=>Number.isInteger(c.start)&&Number.isInteger(c.end)&&c.start>=0&&c.end>=c.start).sort((a,b)=>b.start-a.start||b.end-a.end);
+  for(const c of list){
+    const current=text.slice(c.start,c.end);
+    const ok=c.kind==='duplicate'?(/^\s+/u.test(current)&&current.trim()===c.word):current===c.word;
+    if(!ok){skipped++;continue;}
+    text=text.slice(0,c.start)+String(c.replacement??'')+text.slice(c.end);
+    applied++;
+  }
+  return {text,applied,skipped};
+}
+
+// Corrige automáticamente lo seguro y devuelve lo que queda por revisar.
+export function correctText(text,options={}){
+  const first=analyzeHtml(text,options);
+  const safe=first.issues.filter(i=>i.safe);
+  const result=applyCorrections(text,safe);
+  const after=analyzeHtml(result.text,options);
+  return {text:result.text,applied:result.applied,pending:after.issues.filter(i=>!i.safe),safeCount:safe.length};
+}
+
+// Analiza los campos de una nota (objeto campo → HTML) sin modificar nada.
+export function analyzeFields(fields,{ignored={},...options}={}){
+  const details={},pending=[];let safeCount=0;
+  for(const [field,value] of Object.entries(fields||{})){
+    const result=analyzeHtml(String(value??''),{...options,ignoredWords:ignored?.[field]||new Set()});
+    const safe=result.issues.filter(i=>i.safe);
+    safeCount+=safe.length;
+    const rest=result.issues.filter(i=>!i.safe);
+    if(rest.length){details[field]=rest;pending.push(...rest.map(i=>({...i,field})));}
+  }
+  return {details,pending,safeCount};
+}
+
+// Analiza y aplica solo las correcciones seguras de todos los campos.
+export function correctFields(fields,{ignored={},...options}={}){
+  const out={},pending=[];let applied=0;
+  for(const [field,value] of Object.entries(fields||{})){
+    const result=correctText(String(value??''),{...options,ignoredWords:ignored?.[field]||new Set()});
+    out[field]=result.text;
+    applied+=result.applied;
+    pending.push(...result.pending.map(i=>({...i,field})));
+  }
+  return {fields:out,pending,applied};
+}
+
+// Agrupa por campo y palabra para que la interfaz no repita la misma fila veinte veces.
+export function groupIssues(issues=[]){
+  const groups=new Map();
+  for(const issue of issues){
+    const key=`${issue.field||''}|${String(issue.word||'').toLowerCase()}|${(issue.suggestions||[]).join('|')}`;
+    const found=groups.get(key);
+    if(found){found.count++;continue;}
+    groups.set(key,{...issue,count:1});
+  }
+  return [...groups.values()];
+}
+
+export async function createSpell(affData,dicData){
+  if(!affData||!dicData)throw new Error('Faltan los archivos del diccionario.');
+  const {Typo}=await import('./vendor/typo/typo.mjs');
+  return new Typo(SPELL_LOCALE,affData,dicData);
+}
+
+let sharedSpell=null,sharedLoad=null;
+
+export function resetSpellCache(){
+  sharedSpell=null;
+  sharedLoad=null;
+}
+
+export async function loadSpell({fetchImpl=globalThis.fetch,affUrl,dicUrl}={}){
+  if(sharedSpell)return sharedSpell;
+  if(sharedLoad)return sharedLoad;
+  sharedLoad=(async()=>{
+    const aff=affUrl||new URL('./spell/es_ES.aff',import.meta.url);
+    const dic=dicUrl||new URL('./spell/es_ES.dic',import.meta.url);
+    const [affResponse,dicResponse]=await Promise.all([fetchImpl(aff),fetchImpl(dic)]);
+    if(!affResponse.ok||!dicResponse.ok)throw new Error('No se ha podido cargar el diccionario español. Comprueba la conexión y vuelve a intentarlo.');
+    const [affData,dicData]=await Promise.all([affResponse.text(),dicResponse.text()]);
+    sharedSpell=await createSpell(affData,dicData);
+    return sharedSpell;
+  })().catch(error=>{sharedLoad=null;throw error;});
+  return sharedLoad;
+}

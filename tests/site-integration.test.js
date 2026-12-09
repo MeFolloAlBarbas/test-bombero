@@ -28,7 +28,8 @@ test('la integración reutiliza la identidad existente y mantiene el CSS modular
 test('CPEIS Toledo comparte el motor de Monkey con almacenamiento separado y sin sync',()=>{
   const html=read('index.html'),main=read('monkey/main.js');
   assert.match(html,/toledo:\{id:'toledo',nombre:'CPEIS Toledo'/);
-  assert.match(html,/#toledo\/laboratorio/);
+  assert.doesNotMatch(html,/#toledo\/laboratorio/,'Laboratorio de Toledo retirado por ahora');
+  assert.doesNotMatch(html,/function toledoLaboratorio/);
   assert.match(html,/#toledo\/monkey/);
   assert.match(html,/#toledo\/territorio/);
   assert.match(html,/OPOID==='toledo'\?Object\.assign\(\{\},c,\{scope:'toledo',fs:undefined,db:undefined\}\)/,'Toledo no debe sincronizar ni tocar Firestore');
@@ -68,7 +69,7 @@ test('el único Service Worker conserva Firebase Messaging e incorpora los módu
   assert.doesNotMatch(sw,/firebase-admin|serviceAccount|private_key/i);
 });
 
-test('Monkey registra el mismo Service Worker existente para habilitar la caché offline',async()=>{const fs=await import('node:fs');const main=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8');const worker=fs.readFileSync(new URL('../firebase-messaging-sw.js',import.meta.url),'utf8');assert.match(main,/new URL\('\.\.\/firebase-messaging-sw\.js',import\.meta\.url\)/);assert.match(main,/serviceWorker\.register\(workerUrl/);assert.match(worker,/const APP_CACHE = 'tbm-app-shell-v6'/);assert.match(worker,/'monkey\/media-utils\.js'/);assert.match(worker,/notificationclick/);});
+test('Monkey registra el mismo Service Worker existente para habilitar la caché offline',async()=>{const fs=await import('node:fs');const main=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8');const worker=fs.readFileSync(new URL('../firebase-messaging-sw.js',import.meta.url),'utf8');assert.match(main,/new URL\('\.\.\/firebase-messaging-sw\.js',import\.meta\.url\)/);assert.match(main,/serviceWorker\.register\(workerUrl/);assert.match(worker,/const APP_CACHE = 'tbm-app-shell-v7'/);assert.match(worker,/'monkey\/media-utils\.js'/);assert.match(worker,/notificationclick/);});
 
 test('la biblioteca conserva Importar Mazo como acción principal y edición manual como acción secundaria',()=>{
   const main=read('monkey/main.js');
@@ -86,7 +87,7 @@ test('las versiones de aplicación, archivo de versión y caché del Service Wor
   const sw=read('firebase-messaging-sw.js');
   assert.match(html,new RegExp(`const APPV='${version}'`));
   assert.match(html,new RegExp(`monkey/monkey\\.css\\?v=${version}`));
-  assert.match(sw,/const APP_CACHE = 'tbm-app-shell-v6'/);
+  assert.match(sw,/const APP_CACHE = 'tbm-app-shell-v7'/);
 });
 
 test('todos los recursos precargados por el Service Worker existen en el paquete',()=>{
@@ -136,8 +137,8 @@ test('desde Buscar se abre una tarjeta aislada para ver enunciado y respuesta, s
   assert.match(m,/case'preview-reveal'/);
   const start=m.indexOf('function previewHTML()'),end=m.indexOf('let hydrateRun=0;',start),fn=m.slice(start,end);
   assert.ok(start>=0&&end>start,'La vista de tarjeta aislada debe existir');
-  assert.match(fn,/renderFrame\(c\.frontHtml,c\.css\)/,'El enunciado usa el mismo render que al estudiar');
-  assert.match(fn,/renderFrame\(shownBack\(c\),c\.css\)/,'La respuesta usa el mismo render que al estudiar');
+  assert.match(fn,/renderFrame\(c\.frontHtml,c\.css,false,c\)/,'El enunciado usa el mismo render que al estudiar');
+  assert.match(fn,/renderFrame\(shownBack\(c\),c\.css,false,c\)/,'La respuesta usa el mismo render que al estudiar');
   assert.match(fn,/data-action="preview-reveal">Mostrar respuesta</);
   assert.doesNotMatch(fn,/mk-ratings|data-action="answer"/,'No debe haber botones de Otra vez, Difícil o Bien');
 }); 
@@ -184,6 +185,36 @@ test('el resumen del día ya no muestra la mejor racha',()=>{
   assert.match(fn,/aciertos/);
   assert.doesNotMatch(fn,/\bbest\b/,'Fuera el dato de mejor racha del resumen');
 });
+test('Difícil cuenta como fallo en el % de aciertos del informe',()=>{
+  const m=read('monkey/main.js');
+  const start=m.indexOf('function dayNumbers'),end=m.indexOf('\n',start),fn=m.slice(start,end);
+  assert.match(fn,/r\.grade==='good'/,'Solo «Bien» suma como acierto');
+  assert.doesNotMatch(fn,/grade!=='again'/,'Difícil ya no puede colarse como acierto');
+});
+test('el contador azul reparte el cupo con un pozo estable y baja al estudiar',()=>{
+  const m=read('monkey/main.js');
+  const start=m.indexOf('function dueCountsFor'),end=m.indexOf('\nasync function dailyCleanup',start),fn=m.slice(start,end);
+  assert.match(fn,/const poolAll=all\+introAll/,'El pozo suma las nuevas restantes y las introducidas hoy');
+  assert.match(fn,/quotaScope[^\n]*out\.new\+introScope/,'Cada mazo recibe su parte del cupo del pozo');
+  assert.match(fn,/out\.new=Math\.max\(0,Math\.min\(out\.new,quotaScope-introScope\)\)/,'El azul descuenta las introducidas hoy');
+});
+test('las tarjetas se presentan como Monkey en móvil y como Anki en ordenador',()=>{
+  const m=read('monkey/main.js');
+  assert.match(m,/const CARD_MONKEY_LOOK=/);
+  assert.match(m,/const CARD_ANKI_LOOK=/);
+  assert.match(m,/function cardLookCss\(card,css\)/);
+  assert.match(m,/matchMedia\('\(max-width:560px\)'\)/);
+  assert.match(m,/renderFrame\(currentCard\.frontHtml,currentCard\.css,false,currentCard\)/);
+  assert.match(m,/renderFrame\(c\.frontHtml,c\.css,false,c\)/);
+});
+test('Fallos oculta la barra de desplazamiento y admite dedo y flechas',()=>{
+  const html=read('index.html');
+  assert.match(html,/\.tj-face\{[^}]*scrollbar-width:none/);
+  assert.match(html,/\.tj-face::-webkit-scrollbar\{display:none/);
+  assert.match(html,/ArrowDown/);
+  assert.match(html,/face\.scrollBy\(\{top:/);
+  assert.match(html,/Math\.abs\(dy\)>10/,'Un gesto vertical no debe voltear la tarjeta');
+});
 test('el ranking corona al último ganador y acumula rayas por semanas ganadas',()=>{
   const html=read('index.html');
   assert.match(html,/function rankRows\(docs,m\)/);
@@ -223,6 +254,56 @@ test('la tarjeta abierta desde Buscar se edita con E igual que en el estudio',()
   assert.match(m,/const sourceCard=inline\?\(view==='card'\?previewCard:currentCard\):editingCard/,'Guardar usa la tarjeta abierta');
   assert.match(m,/\(view==='study'\|\|view==='card'\)&&editing/,'Salir mientras se edita una tarjeta también avisa');
   assert.match(m,/storePastedImage\(new Uint8Array\(e\.data\.monkeyPasteImage\),view==='card'\?previewCard/,'Pegar una imagen usa la tarjeta abierta');
+});
+test('el autocorrector local tiene botón visible, Ctrl+7, revisión y guardado sin reiniciar repasos',()=>{
+  const m=read('monkey/main.js'),sw=read('firebase-messaging-sw.js'),priv=read('privacidad.html');
+  assert.match(m,/from '\.\/spell\.js\?v=\d+'/);
+  assert.match(m,/Ctrl\+7 ortografía/);
+  assert.match(m,/data-action="spell-editor">Corregir ortografía/);
+  assert.match(m,/data-action="spell-review">Revisar ortografía/);
+  assert.match(m,/if\(mk&&e\.key==='7'\)/,'Ctrl+7 también funciona dentro de la tarjeta editable');
+  assert.match(m,/monkeySpellRequest/,'El botón del editor en línea pide el texto al iframe');
+  assert.match(m,/if\(view==='spell'\)v\.innerHTML=spellReviewHTML\(\)/);
+  assert.match(m,/function restoreEditSnapshot\(/,'Deshacer una corrección no reinicia el progreso');
+  assert.match(m,/prepareNoteEdit\(\{note,fields,tags:note\.tags\|\|\[\]/,'Guardar una corrección usa el flujo atómico de notas');
+  assert.match(m,/type:'edit-note'/);
+  assert.ok(sw.includes("'monkey/spell.js'"));
+  assert.ok(sw.includes("'monkey/vendor/typo/typo.mjs'"));
+  assert.match(sw,/woff2\?\|aff\|dic/,'El diccionario se guarda en la caché al usarlo por primera vez');
+  assert.ok(fs.existsSync(path.join(root,'monkey/spell/es_ES.aff')));
+  assert.ok(fs.existsSync(path.join(root,'monkey/spell/es_ES.dic')));
+  assert.match(priv,/Typo\.js/);
+  assert.match(priv,/LibreOffice\/Apache OpenOffice/);
+  assert.match(priv,/no se envía a ningún servicio externo/);
+});
+test('la ortografía se avisa durante el estudio sin interrumpir el repaso',()=>{
+  const m=read('monkey/main.js');
+  assert.match(m,/function refreshStudySpell\(/);
+  assert.match(m,/id="mk-study-spell"/);
+  assert.match(m,/id="mk-study-spell-panel"/);
+  assert.match(m,/data-action="study-spell"/);
+  assert.match(m,/function applyStudySpellFix\(/);
+  assert.match(m,/La tarjeta conserva su progreso/);
+  assert.match(m,/if\(view==='study'\|\|view==='card'\)refreshStudySpell\(\)/,'La tarjeta se analiza al mostrarse');
+});
+test('la revisión ortográfica permite corregir varias tarjetas con resumen y deshacer',()=>{
+  const m=read('monkey/main.js');
+  assert.match(m,/function spellBatchHTML\(/);
+  assert.match(m,/data-action="spell-batch-preview"/);
+  assert.match(m,/data-action="spell-batch-apply"/);
+  assert.match(m,/data-action="spell-batch-undo"/);
+  assert.match(m,/type:'edit-batch'/);
+  assert.match(m,/function restoreEditBatchSnapshot\(/);
+  assert.match(m,/const tx=db\.transaction\(\['cards','notes','templates','operations','meta'\],'readwrite'\)/,'La corrección en bloque se guarda en una sola transacción');
+  assert.match(m,/La tarjeta ha cambiado desde la previsualización/,'Si cambia una tarjeta, no se aplica el lote a ciegas');
+});
+test('la revisión distingue correcciones seguras de dudas y también revisa las seguras',()=>{
+  const m=read('monkey/main.js');
+  const start=m.indexOf('function spellScanCard'),end=m.indexOf('\n',start),fn=m.slice(start,end);
+  assert.match(fn,/spellAllIssues/,'La revisión global no se limita a las dudas ambiguas');
+  assert.doesNotMatch(fn,/result\.pending/);
+  assert.match(m,/it\.safe\?'Corrección segura':'Revisar'/);
+  assert.match(m,/Quitar palabra repetida/);
 });
 test('la web enlaza Privacidad y se presenta bien al compartir',()=>{
   const html=read('index.html');
