@@ -36,9 +36,9 @@ test('CPEIS Toledo comparte el motor de Monkey con almacenamiento separado y sin
   assert.doesNotMatch(main,/if\(ctx\.scope\)\{setSyncState\('off'\);return;\}/,'Toledo ya no tiene el sync apagado');
   const sync=read('monkey/sync.js');
   assert.match(sync,/const seg=rutaSync\(ctx\);const base=fs\.doc\(fdb,\.\.\.seg\)/,'Toledo no escribe en el espacio de Madrid');
-  assert.match(html,/FS\.fs\.deleteDoc\(ref\(\)\)/,'Territorio no deja progreso en Firebase: lo de antes se recoge y se borra');
-  assert.doesNotMatch(html,/FS\.fs\.setDoc\(ref\(\),data\)/,'Territorio no escribe en Firebase');
-  assert.match(html,/toledo-territorio-/,'Territorio se guarda en el Google Drive de cada uno');
+  assert.match(html,/FS\.fs\.setDoc\(terrRef\(\),doc\)/,'10/12: Territorio se guarda como Monkey, en Firebase');
+  assert.match(html,/CompressionStream\('gzip'\)/,'comprimido');
+  assert.match(html,/'monkey',PID,'opos','toledo','territorio','estado'/,'en el espacio de Toledo de cada uno');
   const rules=read('firestore.rules');assert.match(rules,/match \/monkey\/\{pid\} \{[\s\S]*?match \/\{resto=\*\*\}/,'Las reglas cubren toda la rama monkey/{pid}');
   assert.match(html,/function setOpo\(id\)/);
   assert.match(html,/function syncOpoFromHash\(h\)/,'Los enlaces y marcadores antiguos deben seguir abriendo su oposición');
