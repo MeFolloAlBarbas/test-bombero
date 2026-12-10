@@ -47,7 +47,9 @@ self.addEventListener('fetch', event => {
     // Todo de la red primero (así nunca se mezclan versiones tras una actualización); la caché solo sin conexión.
     {
       try {
-        const response = await fetch(request);
+        // 10/12: la página se pide siempre sin la caché HTTP del navegador (GitHub Pages la guarda 10 minutos), para que una
+        // versión recién publicada se vea al abrir la web y no tras esperar o pulsar Ctrl+F5. Los módulos llevan ?v= y no lo necesitan.
+        const response = isNavigation ? await fetch(request.url, {cache: 'no-cache', credentials: 'same-origin'}) : await fetch(request);
         if (response.ok && response.type === 'basic') await cache.put(isNavigation ? scoped('index.html') : new URL(url.pathname, url.origin).toString(), response.clone());
         return response;
       } catch {

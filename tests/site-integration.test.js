@@ -131,7 +131,7 @@ test('dos .apkg de mazo exportados del mismo perfil de Anki no se sustituyen ent
 test('el Service Worker sirve primero de la red (preguntas y calendario nunca salen desfasados)',()=>{
   const sw=read('firebase-messaging-sw.js');
   assert.doesNotMatch(sw,/'preguntas\.json'|'plan\.json'/);
-  assert.match(sw,/const response = await fetch\(request\)/);
+  assert.match(sw,/const response = isNavigation \? await fetch\(request\.url, \{cache: 'no-cache'/,'la página, sin la caché HTTP (10\/12)');assert.match(sw,/: await fetch\(request\);/);
   assert.match(sw,/cache\.add\(scoped\(f\)\)\.catch/);
 });
 test('la pantalla completa se pide también en el móvil, sin cambiar el aspecto',()=>{
