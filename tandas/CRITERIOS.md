@@ -9,10 +9,10 @@ proyecto (`claude/entrenamiento-tests.md`); si hay contradicción, mandan las no
   apartado de repaso de pasadas), pero el calendario no la vuelve a usar. Tampoco se cambia nunca un día de hoy o
   anterior en plan.json. `scripts/sin_repetir.py` lo comprueba al ampliar el calendario.
 
-## Una sola tarea por noche, ~170 preguntas (usuario, 9/12/2026)
+## Una sola tarea por noche, ~200 preguntas (usuario, 9-10/12/2026)
 - Desde el 9/12 hay UNA tarea nocturna (22:01) que hace lo que antes hacían las 5: donde este fichero diga «tarea 1»,
-  «tarea 5», «las tareas 2 a 5» o «5 tareas», se refiere a ella. Objetivo: **unas 170 preguntas por noche**
-  (`por_noche`), en 5 tandas de ~34 (`por_tarea`), cada tanda de un manual distinto, generadas a la vez por subagentes
+  «tarea 5», «las tareas 2 a 5» o «5 tareas», se refiere a ella. Objetivo: **unas 200 preguntas por noche**
+  (`por_noche`; usuario, 10/12/2026), en 5 tandas de ~40 (`por_tarea`), cada tanda de un manual distinto, generadas a la vez por subagentes
   (cada una en su propio fichero; la tarea las junta en el lote).
 - **Mejora continua (usuario, 9/12):** cada noche aplica todo lo aprendido a las preguntas NUEVAS. Las ya publicadas no se
   rehacen por una mejora de criterio (solo se corrige un error de verdad). Lo que se aprenda en una noche se apunta en

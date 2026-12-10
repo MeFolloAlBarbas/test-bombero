@@ -1,8 +1,8 @@
 {
  "esperando_visto_bueno": null,
  "ultimo_aprobado": "2026-12-09",
- "por_noche": 170,
- "por_tarea": 34,
+ "por_noche": 200,
+ "por_tarea": 40,
  "parado": null,
  "extra_20h": false
 }
