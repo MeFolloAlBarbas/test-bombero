@@ -89,20 +89,6 @@ export function indexar(pkg){
 }
 const lista=xs=>xs.length<=1?(xs[0]||''):xs.slice(0,-1).join(', ')+' y '+xs[xs.length-1];
 
-// ---------- Regla mnemotécnica (código Campayo, como la herramienta de Monkey) ----------
-const COD={R:'0',T:'1',D:'1',N:'2','Ñ':'2',M:'3',C:'4',K:'4',Q:'4',L:'5',S:'6',Z:'6',X:'6',F:'7',G:'8',J:'8',V:'9',B:'9',P:'9',W:'9'};
-// Cada consonante en mayúscula es una cifra (CH = 8). La palabra guarda las últimas cifras de la altitud: el «1» de los miles se sobreentiende.
-export function descifrarRegla(frase,altitud){
-  const s=String(frase||'').replace(/[()]/g,'');const a=String(altitud||'');
-  const pares=[];for(let i=0;i<s.length;i++){const c=s[i];if(c==='C'&&s[i+1]==='H'){pares.push(['CH','8']);i++;continue}if(COD[c])pares.push([c,COD[c]])}
-  let cif=pares.map(p=>p[1]).join('');
-  if(!cif||!a.endsWith(cif)){ // en minúsculas también cuentan (p. ej. «Moto»)
-    const w=s.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/Ñ/g,'Ñ');const p2=[];
-    for(let i=0;i<w.length;i++){const c=w[i],n=w[i+1];if('AEIOUHY '.includes(c))continue;if(c==='C'&&n==='H'){p2.push(['CH','8']);i++;continue}if(c==='R'&&n==='R'){p2.push(['RR','0']);i++;continue}if(c==='Q'&&n==='U'){p2.push(['QU','4']);i++;continue}if(COD[c])p2.push([c,COD[c]])}
-    const c2=p2.map(p=>p[1]).join('');if(c2&&a.endsWith(c2)){pares.length=0;pares.push(...p2);cif=c2}
-  }
-  return {pares,cifras:cif,implicito:a.endsWith(cif)?a.slice(0,a.length-cif.length):'',ok:!!cif&&a.endsWith(cif)};
-}
 
 // ---------- Tramos: un recorrido largo se estudia por comarcas, en orden ----------
 // recorrido: [{mun,nota?,marca?}|{corte:true}] → [{comarca, items:[{mun,nota,marca,n}]}]
@@ -179,17 +165,17 @@ export function crearTarjetas(pkg){
   t({id:'canal-castrejon',nivel:3,modo:'pregunta',ent:'emb-castrejon',comarcas:comsDe([munDe(pkg,pkg.embalses.find(e=>e.id==='emb-castrejon')?.centro||[0,0])].filter(Boolean)),pregunta:'¿Qué une el Canal de Castrejón?',r:[{k:'txt',v:'El embalse de Castrejón con el embalse de Castrejón-Carpio (río Tajo).'},{k:'nota',v:'Al de Castrejón llegan los arroyos de Alpuébrega y de Alcubillete; al del Carpio, el arroyo del Carpio.'}],resaltar:['emb-castrejon','emb-castrejon-carpio']});
   // Nivel 4 · sierras, picos, puertos y lagunas
   const picosDe=sid=>pkg.picos.filter(p=>p.sierra===sid).sort((a,b)=>b.altitud-a.altitud);
-  const filaPico=p=>[{id:p.id},`${p.altitud} m`,{ids:p.municipios},p.mnemo||''];
+  const filaPico=p=>[{id:p.id},`${p.altitud} m`,{ids:p.municipios}];
   for(const s of pkg.sierras){
     const comS=comsDe(s.municipios),ps=picosDe(s.id),nomS=s.nombre.replace(/^Sierra/,'sierra');
     if(s.geom?.length)t({id:'sie-loc:'+s.id,nivel:4,modo:'mapa',capa:'sierra',ent:s.id,comarcas:comS,pregunta:`Señala la ${nomS}.`,ok:[s.id],resaltar:[s.id]});
     for(let i=0;i<ps.length;i+=5){const trozo=ps.slice(i,i+5),n=Math.ceil(ps.length/5);
       t({id:`sie-pic:${s.id}${n>1?':'+(i/5+1):''}`,nivel:4,modo:'pregunta',ent:s.id,comarcas:comS,pregunta:`${s.nombre}${n>1?` (${i/5+1} de ${n})`:''}: ¿qué picos tiene, de más alto a más bajo?`,
-        r:[{k:'tabla',cols:['Pico','Altitud','Municipio','Palabra'],filas:trozo.map(filaPico)}],resaltar:[s.id,...new Set(trozo.flatMap(p=>p.municipios))],multi:trozo.length})}
+        r:[{k:'tabla',cols:['Pico','Altitud','Municipio'],filas:trozo.map(filaPico)}],resaltar:[s.id,...new Set(trozo.flatMap(p=>p.municipios))],multi:trozo.length})}
   }
   for(const p of pkg.picos){
     const comP=comsDe(p.municipios);
-    t({id:'pic-alt:'+p.id,nivel:4,modo:'pregunta',ent:p.id,comarcas:comP,pregunta:`¿Qué altitud tiene ${p.nombre}?`,r:[{k:'cifra',v:`${p.altitud} m`,regla:p.mnemo?{frase:p.mnemo}:null},...(p.misma_altitud?[{k:'nota',v:`Misma altitud que ${lista(p.misma_altitud.map(ix.nom))}.`}]:[])],resaltar:[...p.municipios,...(p.sierra?[p.sierra]:[])]});
+    t({id:'pic-alt:'+p.id,nivel:4,modo:'pregunta',ent:p.id,comarcas:comP,pregunta:`¿Qué altitud tiene ${p.nombre}?`,r:[{k:'cifra',v:`${p.altitud} m`},...(p.misma_altitud?[{k:'nota',v:`Misma altitud que ${lista(p.misma_altitud.map(ix.nom))}.`}]:[])],resaltar:[...p.municipios,...(p.sierra?[p.sierra]:[])]});
     if(p.municipios.length)t({id:'pic-mun:'+p.id,nivel:4,modo:'mapa',capa:'municipio',ent:p.id,comarcas:comP,pregunta:`¿En qué término municipal está ${p.nombre} (${p.altitud} m)? Púlsalo en el mapa.`,ok:p.municipios,resaltar:p.municipios,
       nota:p.municipios.length>1?`Está entre ${lista(p.municipios.map(ix.nom))}: vale cualquiera.`:''});
     if(p.sierra&&ix.by.get(p.sierra))t({id:'pic-sie:'+p.id,nivel:5,modo:'pregunta',ent:p.id,comarcas:comP,pregunta:`¿A qué sierra pertenece ${p.nombre}?`,r:[{k:'txt',v:ix.nom(p.sierra)}],resaltar:[p.sierra,...p.municipios]});
@@ -451,7 +437,6 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
       <button role="tab" data-modo="practicar">Practicar</button><button role="tab" data-modo="explorar">Explorar</button><button role="tab" data-modo="esquemas">Esquemas</button>
     </div>
   </div>
-  <div class="terr-drive" id="terrDrive" role="status" hidden></div>
   <div class="terr-main">
     <div class="terr-mapwrap">
       <svg class="terr-map" id="terrMap" role="img" aria-label="Mapa de la provincia de Toledo" xmlns="${SVGNS}"></svg>
@@ -581,11 +566,10 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     if(compacta)return `<div class="terr-ruta-c">${grupos.map(g=>`<span class="terr-tramo" title="${esc(ix.nom(g.c))}">${sw(g.c)}${g.items.map(it=>`<span class="terr-paso">${ref(it.mun)}${it.marca?'<sup>*</sup>':''}${it.nota?` <small>(${esc(it.nota)})</small>`:''}</span>`).join('<i class="terr-sep">›</i>')}</span>`).join('<i class="terr-sep">›</i>')}</div>`;
     return `<ol class="terr-ruta">${grupos.map(g=>`<li class="terr-ruta-g"><p class="terr-ruta-h">${sw(g.c)}${esc(ix.nom(g.c)||'')}</p><ol>${g.items.map(it=>`<li><span class="n">${it.n??''}</span><span>${ref(it.mun)}${it.marca?'<sup>*</sup>':''}${it.nota?` <small>${esc(it.nota)}</small>`:''}</span></li>`).join('')}</ol></li>`).join('')}</ol>`;
   }
-  function reglaHTML(r){return `<span class="terr-palabra">${esc(r.frase)}</span>`}
   function bloques(bs){return (bs||[]).map(b=>{
     if(b.k==='txt')return `<div class="terr-ans">${esc(b.v)}</div>`;
     if(b.k==='nota')return b.v?`<p class="terr-mut">${esc(b.v)}</p>`:'';
-    if(b.k==='cifra')return `<div class="terr-cifra"><span class="terr-big">${esc(b.v)}</span>${b.regla?reglaHTML(b.regla):''}</div>`;
+    if(b.k==='cifra')return `<div class="terr-cifra"><span class="terr-big">${esc(b.v)}</span></div>`; // 10/12: sin reglas mnemotécnicas
     if(b.k==='lista'){const tag=b.orden?'ol':'ul';return `<${tag} class="terr-lst${b.orden?' num':''}">${b.items.map(x=>`<li>${ix.by.get(x)?.cat==='comarca'?sw(x):''}${ref(x)}</li>`).join('')}</${tag}>`}
     if(b.k==='tabla')return `<div class="terr-tabw"><table class="terr-tab"><thead><tr>${b.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${b.filas.map(f=>`<tr>${f.map(c=>`<td${typeof c==='string'&&/^\d[\d.]*( m)?$/.test(c)?' class="num"':''}>${celda(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     if(b.k==='ruta')return rutaHTML(b.items);
@@ -675,9 +659,9 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
         arroyosDe(e.id)+`<p class="terr-mut">Trazado aproximado, copiado del mapa del temario.</p>`}
     if(e.cat==='embalse')return cab('Embalse')+fila('Río',e.rio?[e.rio]:[])+fila('Municipio',e.municipio?[e.municipio]:[])+fila('Ríos que llegan',e.rios_entrantes||[])+(e.nota?`<p class="terr-mut">${esc(e.nota)}</p>`:'')+arroyosDe(e.id);
     if(e.cat==='sierra'){const ps=pkg.picos.filter(p=>p.sierra===e.id).sort((a,b)=>b.altitud-a.altitud);
-      return cab('Sierra')+fila('Municipios',e.municipios)+(ps.length?sec(`Picos (${ps.length}), de más alto a más bajo`,bloques([{k:'tabla',cols:['Pico','Altitud','Municipio','Palabra'],filas:ps.map(p=>[{id:p.id},`${p.altitud} m`,{ids:p.municipios},p.mnemo||''])}])):'')}
+      return cab('Sierra')+fila('Municipios',e.municipios)+(ps.length?sec(`Picos (${ps.length}), de más alto a más bajo`,bloques([{k:'tabla',cols:['Pico','Altitud','Municipio'],filas:ps.map(p=>[{id:p.id},`${p.altitud} m`,{ids:p.municipios}])}])):'')}
     if(e.cat==='pico'){
-      return cab('Pico')+bloques([{k:'cifra',v:`${e.altitud} m`,regla:e.mnemo?{frase:e.mnemo}:null}])+(e.nota?`<p class="terr-mut">${esc(e.nota)}</p>`:'')+fila('Sierra',e.sierra?[e.sierra]:[])+fila('Término municipal',e.municipios)+
+      return cab('Pico')+bloques([{k:'cifra',v:`${e.altitud} m`}])+(e.nota?`<p class="terr-mut">${esc(e.nota)}</p>`:'')+fila('Sierra',e.sierra?[e.sierra]:[])+fila('Término municipal',e.municipios)+
         (e.confundir?`<p class="terr-mut">No confundir (${esc(e.confundir.marca)}) con ${ref(e.confundir.con)}.</p>`:'')+(e.misma_altitud?`<p class="terr-mut">Misma altitud: ${e.misma_altitud.map(ref).join(', ')}.</p>`:'')+(e.validacion==='pendiente'?'<p class="terr-mut">El temario no indica su municipio ni su sierra.</p>':'')}
     if(e.cat==='puerto')return cab('Puerto')+(e.altitud?bloques([{k:'cifra',v:`${e.altitud} m`}]):'')+fila('Municipio',[e.municipio])+(e.nota?`<p class="terr-mut">${esc(e.nota)}</p>`:'');
     if(e.cat==='laguna')return cab('Laguna')+fila('Municipio',[e.municipio])+fila('Otras lagunas del municipio',pkg.lagunas.filter(l=>l.municipio===e.municipio&&l.id!==e.id).map(l=>l.id));
@@ -706,7 +690,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
       const pr=progresoComarcas(pkg,tarjetas,S);
       h=`<div class="terr-card"><h3>Progreso por comarca</h3><ul class="terr-prog">${pr.map(p=>`<li><button class="terr-link plain" data-ir="${p.id}">${sw(p.id)}${esc(p.nombre)}</button><span class="terr-bar"><i style="width:${p.total?Math.round(p.aprendidas/p.total*100):0}%"></i></span><span class="terr-pc">${p.total?Math.round(p.aprendidas/p.total*100):0}%</span></li>`).join('')}</ul>
       <p class="terr-mut">Toca cualquier municipio, río, embalse, sierra o carretera para ver todo lo que dice el temario.</p>
-      <p class="terr-mut terr-nube">${(()=>{const ns=apis().map(n=>n.nombre).filter(Boolean);return ns.length?`Tu progreso se guarda también en ${ns.join(' y ')}, y se sincroniza entre dispositivos.`:'Tu progreso se guarda solo en este dispositivo. Conecta Google Drive (arriba) para tenerlo también en tus otros dispositivos.'})()}</p>
+      <p class="terr-mut terr-nube">${(()=>{const ns=apis().map(n=>n.nombre).filter(Boolean);return ns.length?'Tu progreso se guarda en tu cuenta y se sincroniza solo entre tus dispositivos.':'Tu progreso se guarda en este dispositivo y se sincronizará en cuanto haya conexión.'})()}</p>
       <label class="terr-cfg">Tarjetas nuevas al día <select id="terrNuevas">${[10,20,30,50].map(n=>`<option${n===limiteNuevas()?' selected':''}>${n}</option>`).join('')}</select></label></div>`;
     }else{
       marcar([e.id],'on');if(e.cat==='carretera')el.classList.add('con-vias');
@@ -773,7 +757,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     for(const [c,ss] of [...porCom].sort((a,b)=>(comIdx.get(a[0])??99)-(comIdx.get(b[0])??99))){
       const n=ss.reduce((k,x)=>k+pkg.picos.filter(p=>p.sierra===x.id).length,0);
       add('Sierras y picos','sie-'+(c||'x'),c?`Sierras de ${ix.nom(c)}`:'Otras sierras',n,ss.map(x=>{const ps=pkg.picos.filter(p=>p.sierra===x.id).sort((a,b)=>b.altitud-a.altitud);
-        return `<h4 class="terr-esq-h">${ref(x.id)}</h4>${ps.length?bloques([{k:'tabla',cols:['Pico','Altitud','Municipio','Palabra'],filas:ps.map(p=>[{id:p.id},`${p.altitud} m`,{ids:p.municipios},p.mnemo||''])}]):'<p class="terr-mut">Sin picos en el temario.</p>'}`}).join(''),{marca:ss.map(x=>x.id),capa:'sierra'})}
+        return `<h4 class="terr-esq-h">${ref(x.id)}</h4>${ps.length?bloques([{k:'tabla',cols:['Pico','Altitud','Municipio'],filas:ps.map(p=>[{id:p.id},`${p.altitud} m`,{ids:p.municipios}])}]):'<p class="terr-mut">Sin picos en el temario.</p>'}`}).join(''),{marca:ss.map(x=>x.id),capa:'sierra'})}
     if(sinS.length)add('Sierras y picos','sin-sierra','Picos sin sierra',sinS.length,bloques([{k:'tabla',cols:['Pico','Altitud','Municipio'],filas:sinS.map(p=>[{id:p.id},`${p.altitud} m`,p.municipios.length?{ids:p.municipios}:'sin indicar'])}]),{capa:'sierra'});
     if(pkg.puertos?.length)add('Sierras y picos','puertos','Puertos',pkg.puertos.length,puertos,{marca:pkg.puertos.map(q=>q.municipio).filter(Boolean),capa:'municipio'});
     for(const [c,ms] of lagC)add('Lagunas','lag-'+c,`Lagunas de ${ix.nom(c)}`,[...ms.values()].flat().length,bloques([{k:'tabla',cols:['Municipio','Lagunas'],filas:[...ms].map(([m,ls])=>[{id:m},{ids:ls}])}]),{marca:[...ms.keys()],capa:'municipio'});
@@ -811,7 +795,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     const bt=side.querySelector('#esqTapar');
     bt.onclick=()=>{const on=!el.classList.contains('tapar');el.classList.toggle('tapar',on);bt.setAttribute('aria-pressed',on);bt.textContent=on?'Destapar todo':'Tapar nombres';side.querySelectorAll('.visto').forEach(x=>x.classList.remove('visto'))};
     // con los nombres tapados, tocar uno lo destapa (y no salta a Explorar)
-    side.querySelector('.terr-esq-b').addEventListener('click',e=>{if(!el.classList.contains('tapar'))return;const t=e.target.closest('.terr-link,td.num,.terr-palabra,.nm span');if(t&&!t.classList.contains('visto')){e.preventDefault();e.stopImmediatePropagation();t.classList.add('visto')}},true);
+    side.querySelector('.terr-esq-b').addEventListener('click',e=>{if(!el.classList.contains('tapar'))return;const t=e.target.closest('.terr-link,td.num,.nm span');if(t&&!t.classList.contains('visto')){e.preventDefault();e.stopImmediatePropagation();t.classList.add('visto')}},true);
     side.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{irA(b.dataset.ir,true);cambiarModo('explorar')});
   }
 
@@ -855,18 +839,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
       if(remoto){const antes=JSON.stringify(S.cartas);S=fusionarEstados(S,remoto);guardarEstado(usuario,S);
       if(JSON.stringify(S.cartas)!==antes){if(ui.modo==='practicar'&&ui.fase!=='respuesta'){cargar();pintarTarjeta()}else pintarSub()}}
     nubeEstado='ok';if(!remoto||Object.keys(S.cartas).length!==Object.keys(remoto.cartas).length)programarSubida(true)}catch(e){nubeEstado='error'}}
-  // Permiso de Google Drive (10/12): si este dispositivo ya lo tenía, se renueva solo con el primer toque o tecla
-  // (Google exige un gesto); si nunca se conectó, el panel ofrece «Conectar Google Drive».
-  let pidiendo=false;
-  const sinDrive=()=>!!drive?.disponible()&&!drive.conPermiso();
-  async function conectarDrive(){if(pidiendo||!drive)return false;pidiendo=true;try{await drive.pedir();await leerNube();pintarAvisoDrive();return true}catch(e){pintarAvisoDrive(e?.message);return false}finally{pidiendo=false}}
-  const alPrimerGesto=()=>{if(drive?.conectado()&&sinDrive())conectarDrive()};
-  el.addEventListener('pointerdown',alPrimerGesto,true);el.addEventListener('keydown',alPrimerGesto,true);
-  function pintarAvisoDrive(error){const c=el.querySelector('#terrDrive');if(!c)return;
-    const ver=sinDrive()&&!drive.conectado();c.hidden=!ver&&!error;if(c.hidden)return;
-    c.innerHTML=`<span>${error?esc(error):'Tu progreso solo está en este dispositivo.'}</span><button class="terr-drive-btn" type="button">Conectar Google Drive</button>`;
-    c.querySelector('button').onclick=e=>{e.stopPropagation();conectarDrive()}}
-  (async()=>{if(esperarNube){try{await esperarNube}catch(e){}}pintarAvisoDrive();await leerNube()})();
+  (async()=>{if(esperarNube){try{await esperarNube}catch(e){}}await leerNube()})();
   cargar();cambiarModo('practicar');
   return {tarjetas,estado:()=>S};
 }
