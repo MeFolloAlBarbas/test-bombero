@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest?v=4">
-<link rel="stylesheet" href="monkey/monkey.css?v=1796914016">
+<link rel="stylesheet" href="monkey/monkey.css?v=1796914268">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -793,11 +793,9 @@ header .tabs a[aria-current],.seg button.on,.terr-seg button[aria-selected=true]
 .rkf .r.yo .n{color:var(--nvac)}
 /* Llama viva de la racha, arriba a la derecha (10/12) */
 header .in{position:relative}
-.hllama{position:absolute;right:0;top:0;height:44px;display:flex;align-items:flex-start;pointer-events:none}
+.hllama{position:absolute;right:-12px;top:2px;height:44px;display:flex;align-items:flex-start;pointer-events:none}
 .hllama[hidden]{display:none}
-header .in:has(.hllama:not([hidden])){justify-content:flex-start;padding-right:48px}
-header .in:has(.hllama:not([hidden])) .tabs{flex-basis:calc(100% + 48px);max-width:none;width:calc(100% + 48px);margin-right:-48px}
-@media(max-width:380px){header .in:has(.hllama:not([hidden])){column-gap:4px}header .in:has(.hllama:not([hidden])) .opo{font-size:12.5px;padding:7px 10px;gap:4px}}
+@media(max-width:380px){header .in:has(.hllama:not([hidden])) .opo{font-size:12.5px;padding:7px 10px;gap:4px}}
 .lv{position:relative;display:inline-block;flex:none;padding-bottom:calc(9px*var(--s))}
 .lv svg{display:block;overflow:visible}
 .lv .lo,.lv .lm,.lv .lc{transform-box:fill-box;transform-origin:50% 100%}
@@ -862,7 +860,7 @@ html.hv-on{overflow:hidden}
 .dsum .hd-dots.big{flex:1;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px}.dsum .hd-dots.big i{width:auto;height:22px;border-radius:5px}
 @media(prefers-reduced-motion:reduce){body::before,.cd b,.tira .sig i{animation:none}}
 </style>
-<script>const APPV='1796914016';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
+<script>const APPV='1796914268';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
@@ -1193,7 +1191,7 @@ function llamaViva(n,size){const lv=n>=48?5:n>=24?4:n>=12?3:n>=6?2:1,[b,m,t,c,g]
 function pintaLlama(){const hd=document.querySelector('header .in');if(!hd)return;let el=document.getElementById('hllama');
   if(!el){el=document.createElement('div');el.id='hllama';el.className='hllama';el.setAttribute('role','img');const t=document.getElementById('tabs');hd.insertBefore(el,t)}
   let n=0;try{n=PID&&OPOID!=='toledo'?racha(madrid().key):0}catch(e){}
-  if(el.dataset.n===String(n))return;el.dataset.n=n;el.hidden=!n;el.innerHTML=n?llamaViva(n,40):'';el.setAttribute('aria-label',n?`${n} día${n>1?'s':''} seguido${n>1?'s':''}`:'')}
+  if(el.dataset.n===String(n))return;el.dataset.n=n;el.hidden=!n;el.innerHTML=n?llamaViva(n,36):'';el.setAttribute('aria-label',n?`${n} día${n>1?'s':''} seguido${n>1?'s':''}`:'')}
 function paintTabs(){
   const h=location.hash||'#inicio';let cur='#inicio';
   if(OPOID==='toledo')cur=OPOS.toledo.nav.map(x=>x[0]).find(x=>h===x)||'';
@@ -1850,7 +1848,7 @@ function tarjetas(){
          el mismo, sin abrir Monkey dos veces a la vez (eso dejaba «Abriendo Monkey…» para siempre) ni perder la tarjeta en curso. */
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty" role="status">Abriendo Monkey…</p>';}
       slot.replaceWith(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1796914016').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1796914268').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();segBind();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();segBind();return}
