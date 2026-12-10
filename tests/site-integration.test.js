@@ -324,12 +324,12 @@ test('la web enlaza Privacidad y se presenta bien al compartir',()=>{
   const html=read('index.html');
   assert.match(html,/<meta name="description" content="[^"]+"/);
   assert.match(html,/<link rel="canonical" href="https:\/\/mefolloalbarbas.github.io\/test-bombero\/">/);
-  assert.match(html,/<meta property="og:image" content="[^"]+og-1200x630.png">/);
+  assert.match(html,/<meta property="og:image" content="[^"]+og-v4.jpg">/);
   assert.match(html,/<meta name="twitter:card" content="summary_large_image">/);
   assert.match(html,/<link rel="preconnect" href="https:\/\/fonts.googleapis.com">/);
   // 9/12: el usuario deja un solo enlace a Privacidad, el de «Sincronización y copias» de Monkey.
   assert.match(read('monkey/main.js'),/href="privacidad.html"/);
-  assert.ok(fs.existsSync(path.join(root,'img/og-1200x630.png')));
+  assert.ok(fs.existsSync(path.join(root,'img/og-v4.jpg')));
   const priv=read('privacidad.html');
   assert.match(priv,/prefers-color-scheme:dark/);
   assert.match(priv,/href="\.\/"/);
