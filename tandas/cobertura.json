@@ -75,9 +75,9 @@
   },
   "2.12. Edificaciones II 1.pdf": {
    "tema": "Edificaciones (DELICADO)",
-   "hechas": "",
+   "hechas": "3-21",
    "total": null,
-   "nota": "Antes de los lotes ya había preguntas de este tema en preguntas.json: comprobar qué datos están."
+   "nota": "Antes de los lotes ya había preguntas de este tema en preguntas.json: comprobar qué datos están. Lote 2026-12-10: p. 3-21 (ids 1765-1806, contrastado con CTE DB SE/SE-C). Siguiente: p. 21 (sistemas adintelados) y 22-51. Erratas sin preguntar: p. 8 tabla 19 n-1=0 en barras apoyadas; p. 13 0,075-0,6 MPa = 1-4 kg/cm² (mal convertido); p. 18 pilotes sin arriostrar >1 m limitado a in situ (el CTE no). No contrastados: fases 0/1/2, vigas centradoras 60-100 cm, zapatas corridas 40-60 cm, pozos 4-6 m."
   },
   "2.13. Edificaciones III 1.pdf": {
    "tema": "Edificaciones (DELICADO)",
@@ -123,9 +123,9 @@
   },
   "2.22. Instalaciones de la edificación. Infraestructuras de agua fría consumo humano.pdf": {
    "tema": "Agua fría",
-   "hechas": "2-17",
+   "hechas": "2-21, 23-29",
    "total": 28,
-   "nota": "Hechas p. 2-17 (lote 2026-11-25, tarea 3). Siguiente: p. 18 (instalación particular). Datos menores de p. 4-17 sin preguntar todavía (llave de toma, sentido de circulación, material de armarios, red abierta, 2 tomas >18, GP desde 2 alturas, depósito auxiliar). Ojo: p. 5 (80-100 mm a hornacina) y p. 7 (>65 mm en arqueta in situ) se contradicen: no preguntar sin aclarar."
+   "nota": "Hechas p. 2-17 (lote 2026-11-25, tarea 3). Siguiente: p. 18 (instalación particular). Datos menores de p. 4-17 sin preguntar todavía (llave de toma, sentido de circulación, material de armarios, red abierta, 2 tomas >18, GP desde 2 alturas, depósito auxiliar). Ojo: p. 5 (80-100 mm a hornacina) y p. 7 (>65 mm en arqueta in situ) se contradicen: no preguntar sin aclarar. Lote 2026-12-10: p. 18-21 y 23-29 (ids 1815-1864; p. 22 solo simbología). Siguiente: datos libres de p. 4-17 (llave de toma p. 5, arquetas p. 8, armarios p. 9, vainas p. 10, red abierta p. 13, 2 tomas p. 14, depósito auxiliar p. 17). No preguntar: unión acero-cobre (p. 10 frente a p. 19), distribuidor principal (p. 11 frente a p. 23), llave en cuartos húmedos (p. 19 cortada), cotas de la figura p. 29."
   },
   "2.24. EPIS 1.pdf": {
    "tema": "EPI",
@@ -137,7 +137,7 @@
    "tema": "Corte y soldadura",
    "hechas": "2-23",
    "total": 23,
-   "nota": "Hechas p. 2-23 (lote 2026-11-25, tarea 4): 37 preguntas. Quedan datos menores sin preguntar (cifras de la tabla de electrodos y presiones de la lanza, intensidades del plasma, función eléctrica/mecánica del revestimiento, ángulos de trabajo y avance, unión por puntos, tipos de movimiento, 900 ºC de la comparativa). Ojo: el manual da 5.500 ºC como punto de fusión del hierro fundido (dato erróneo: no preguntar). Ojo: la pregunta #237 de preguntas.json dice que al apagar se cierra primero el oxígeno del soplete, pero el manual (p. 5) pone primero el Chemtane: revisar."
+   "nota": "TERMINADO (2026-12-10): últimas 18 preguntas en el lote 2026-12-10 (ids 1915-1932). Quedan solo detalles (tabla de presiones de la lanza descolocada, tonos de careta, LED del plasma). El usuario puede quitarlo del proyecto. Hechas p. 2-23 (lote 2026-11-25, tarea 4): 37 preguntas. Quedan datos menores sin preguntar (cifras de la tabla de electrodos y presiones de la lanza, intensidades del plasma, función eléctrica/mecánica del revestimiento, ángulos de trabajo y avance, unión por puntos, tipos de movimiento, 900 ºC de la comparativa). Ojo: el manual da 5.500 ºC como punto de fusión del hierro fundido (dato erróneo: no preguntar). Ojo: la pregunta #237 de preguntas.json dice que al apagar se cierra primero el oxígeno del soplete, pero el manual (p. 5) pone primero el Chemtane: revisar."
   },
   "2.29 SNPC quitar el final.pdf": {
    "tema": "Protección civil",
@@ -153,9 +153,9 @@
   },
   "DOC-20240402-WA0025..pdf": {
    "tema": "Apícola",
-   "hechas": "4-13",
+   "hechas": "4-25, 28-31",
    "total": 32,
-   "nota": "Antes de los lotes ya había preguntas de este tema en preguntas.json: comprobar qué datos están. Lote 2026-11-28 (tarea 1): págs. 4-13 trabajadas; seguir en la 14 (abejas y avispas)."
+   "nota": "Antes de los lotes ya había preguntas de este tema en preguntas.json: comprobar qué datos están. Lote 2026-11-28 (tarea 1): págs. 4-13 trabajadas; seguir en la 14 (abejas y avispas). Lote 2026-12-10: p. 14-25 y 28-31 (ids 1865-1909; 26, 27 y 32 sin texto). Siguiente: datos libres de p. 14-31 (50.000 individuos, jalea real, corbículas, aguijón 3-6 mm, Langstroth, caducidad de la adrenalina…). No preguntar: color del avispón (p. 23 frente a p. 24)."
   },
   "DOC-20240402-WA0032..pdf": {
    "tema": "NRBQ",
@@ -201,15 +201,15 @@
   },
   "DOC-20240402-WA0043..pdf": {
    "tema": "Patologías / IMV y triaje",
-   "hechas": "1-16",
+   "hechas": "1-38, 40-44",
    "total": 44,
-   "nota": "Antes de los lotes ya había preguntas de este tema en preguntas.json: comprobar qué datos están. Lote 2026-11-27 (tarea 4): págs. 1-10 hechas (síntomas cardiovasculares, SCA, arritmias, IC/EAP, síncope, HTA, TEP; pág. 10 el shock solo en parte). Ojo: pág. 2 da HTA TAS>120 y pág. 8 HTA ≥140; ángor <10 min en pág. 2 y <10-15 en pág. 3: no preguntar esas cifras. Lote 2026-12-03 (tarea 1): págs. 10-16 hechas (shock, cianosis, disnea, trabajo respiratorio, IR, asma, EPOC; 31 preguntas, ids 1418-1451). Sin preguntar aún de esas págs.: síntomas TVP, actuación ABCDE del TEP, cánula orofaríngea en shock, orden de cohibir hemorragias, aleteo nasal, apnea, bradipnea, causas ventilatorias de IR, estridor en espiración (dudoso: en la clínica es sobre todo inspiratorio), desencadenantes del asma, causas del shock hipovolémico (y que es el más frecuente). Siguiente: pág. 17 (neurología)."
+   "nota": "Antes de los lotes ya había preguntas de este tema en preguntas.json: comprobar qué datos están. Lote 2026-11-27 (tarea 4): págs. 1-10 hechas (síntomas cardiovasculares, SCA, arritmias, IC/EAP, síncope, HTA, TEP; pág. 10 el shock solo en parte). Ojo: pág. 2 da HTA TAS>120 y pág. 8 HTA ≥140; ángor <10 min en pág. 2 y <10-15 en pág. 3: no preguntar esas cifras. Lote 2026-12-03 (tarea 1): págs. 10-16 hechas (shock, cianosis, disnea, trabajo respiratorio, IR, asma, EPOC; 31 preguntas, ids 1418-1451). Sin preguntar aún de esas págs.: síntomas TVP, actuación ABCDE del TEP, cánula orofaríngea en shock, orden de cohibir hemorragias, aleteo nasal, apnea, bradipnea, causas ventilatorias de IR, estridor en espiración (dudoso: en la clínica es sobre todo inspiratorio), desencadenantes del asma, causas del shock hipovolémico (y que es el más frecuente). Siguiente: pág. 17 (neurología). Lote 2026-12-10: p. 17-38 y 40-44 (neurología, gestación, IMV y triaje; ids 1715-1748). Siguiente: p. 39 (SHORT, p. 38-40) y datos libres de p. 18-32 (Glasgow 3-15, epilepsia 2 crisis, abstinencia, meníngeo, golpe de calor, lavado ocular 20 min, expulsivo, hemorragia posparto, triaje secundario y terciario). Ojo: p. 27 desprendimiento de placenta «indoloro» (dudoso): no preguntar."
   },
   "DOC-20240414-WA0000. 1.pdf": {
    "tema": "CTE DB-SI (SI 1-3)",
-   "hechas": "1-12",
+   "hechas": "1-20, 22, 26, 27, 29",
    "total": 30,
-   "nota": "En temario/ como «Bloque II - Tema 30 - CTE DB-SI (SI 1 a SI 3)» (texto oficial del CTE, 30 págs.). Hechas p. 1-12 (lote 2026-11-26, tarea 5: 35 preguntas; introducción, SI 1-1 tablas 1.1 y 1.2, inicio de tabla 2.1). Sin preguntar aún de esas páginas: objetivo del requisito (origen accidental), SI 6 (tiempo necesario), plan de emergencia y discapacidad, reformas que no menoscaben condiciones, privación de libertad, ascensor con sector inferior de riesgo mínimo, sectores de riesgo mínimo sin límite, establecimientos de un centro comercial EI 60 (nota 4), centro comercial exento con evacuación descendente ≤10 m y ascendente ≤4 m, PC sin espectáculos >500 m², excepción hospitalaria 25 m, revestimientos B-s1,d0/BFL-s1 y EI 120 de grandes recintos, tabla 1.2 Comercial/PC/Hosp y aparcamiento, techo de cubierta solo R, equipos en cubierta excluidos, tabla 2.1: almacén de residuos, lavanderías/vestuarios, riesgo bajo de cocinas y calderas. Siguiente: p. 13 (resto de tabla 2.1). Antes de los lotes ya había #37, #38, #83, #261 (SI 1-3) y el resto de CTE en SI 4-5."
+   "nota": "En temario/ como «Bloque II - Tema 30 - CTE DB-SI (SI 1 a SI 3)» (texto oficial del CTE, 30 págs.). Hechas p. 1-12 (lote 2026-11-26, tarea 5: 35 preguntas; introducción, SI 1-1 tablas 1.1 y 1.2, inicio de tabla 2.1). Sin preguntar aún de esas páginas: objetivo del requisito (origen accidental), SI 6 (tiempo necesario), plan de emergencia y discapacidad, reformas que no menoscaben condiciones, privación de libertad, ascensor con sector inferior de riesgo mínimo, sectores de riesgo mínimo sin límite, establecimientos de un centro comercial EI 60 (nota 4), centro comercial exento con evacuación descendente ≤10 m y ascendente ≤4 m, PC sin espectáculos >500 m², excepción hospitalaria 25 m, revestimientos B-s1,d0/BFL-s1 y EI 120 de grandes recintos, tabla 1.2 Comercial/PC/Hosp y aparcamiento, techo de cubierta solo R, equipos en cubierta excluidos, tabla 2.1: almacén de residuos, lavanderías/vestuarios, riesgo bajo de cocinas y calderas. Siguiente: p. 13 (resto de tabla 2.1). Antes de los lotes ya había #37, #38, #83, #261 (SI 1-3) y el resto de CTE en SI 4-5. Lote 2026-12-10: p. 12-20, 22, 26, 27, 29 (ids 1934-1960). Siguiente: p. 23 y 28, y datos libres de p. 13-29 (trasteros, imprenta, campanas 50 cm, F400 90, registros, BROOF 5 m, excepciones de salida única, 150/120 l/plaza·s). P. 21, 24, 25 son tablas en imagen. Tabla 2.1 aplanada: no preguntar columnas dudosas (amoniaco)."
   },
   "DOC-20240414-WA0001..pdf": {
    "tema": "CTE DB-SI (SI 4-6)",

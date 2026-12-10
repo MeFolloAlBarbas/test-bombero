@@ -48,6 +48,15 @@ proyecto (`claude/entrenamiento-tests.md`); si hay contradicción, mandan las no
   - el enunciado dice a cuál se refiere (o al conjunto, si el dato es común a varios y se quiere preguntar así);
   - los distractores salen de los valores reales de los otros vehículos o equipos (6.800 kg de la BUP en propiedad),
     no de cifras inventadas (2.700, 9.000): así la pregunta enseña a distinguirlos y no deja dos respuestas defendibles.
+- **10/12/2026 (noche) — el revisor adivinó 15 de 223 solo con las opciones** (mejor que el 9/12). Patrones nuevos:
+  - Correcta con «aunque…» o «salvo que…» y falsas sin matiz (1767 apeo «auxiliar, aunque transmita cargas», 1868, 1833):
+    si se usa el matiz, que lo lleven las tres opciones.
+  - Supuestos sanitarios con falsas peligrosas a la vista (taponar o explorar la vagina, provocar el vómito con lejía: 1725,
+    1735): las falsas, errores reales del temario (posición que comprime la cava, masaje uterino de otro cuadro).
+  - Dato sacado de una tabla que sale aplanada en el texto (tabla 2.1 del DB-SI, 1933 amoniaco) o de una etiqueta de un
+    esquema sin definición en el texto (1853 ventilación primaria): no se pregunta.
+  - El manual da dos casos que encajan en el mismo supuesto (1850: sin red urbana → separativo, pero «red separativa
+    prevista» → mixto): el enunciado no puede juntar las dos condiciones.
 - **Autocomprobación de cada tanda antes de entregarla (obligatoria):** el autor tapa los enunciados, mira solo las tres
   opciones de cada pregunta y, si se adivina la correcta, la reescribe ya. Así el revisor Sonnet casi no encuentra nada y
   no hace falta una segunda vuelta.
