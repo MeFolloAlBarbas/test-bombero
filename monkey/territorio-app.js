@@ -487,7 +487,9 @@ export async function mount(el,{usuario='',volver=null,nube=null,paquete=null,es
   const bufP=(paquete||descargarPaquete());bufP.catch(()=>{});
   let clave=null;try{clave=localStorage.getItem(CLAVE_LS)}catch(e){}
   let copia=null;if(clave){try{copia=await IDB.leer(CACHE_K)}catch(e){}}
-  if(copia?.pkg&&copia.clave===await huella(clave)){
+  // Si el paquete del servidor llega enseguida (menos de 0,6 s) y es otro (p. ej. un mapa corregido), se usa ya el nuevo.
+  if(copia?.pkg&&copia.clave===await huella(clave)){const pronto=await Promise.race([bufP.catch(()=>null),new Promise(r=>setTimeout(()=>r(null),600))]);
+    if(pronto&&salDe(pronto)!==copia.sal){let pkg=null;try{pkg=await abrirPaquete(pronto,clave)}catch(e){}if(pkg){guardarCopia(pronto,clave,pkg);return iniciar(el,pkg,opts)}}
     iniciar(el,copia.pkg,opts);
     // por detrás: si el paquete del servidor es otro, se descifra y se guarda para la próxima vez
     bufP.then(async buf=>{if(salDe(buf)===copia.sal)return;const pkg=await abrirPaquete(buf,clave);await IDB.poner(CACHE_K,{sal:salDe(buf),clave:copia.clave,pkg})}).catch(()=>{});
