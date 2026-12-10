@@ -24,6 +24,10 @@ mandan ellos. Las lecciones nuevas de cada noche se apuntan AQUÍ (sección fina
   sigue libre.
 - No preguntar números de artículo o anexo (sí como contexto en el enunciado). Excepciones: Constitución (sí el número),
   normas UNE/EN (sí el número).
+- Si el manual ordena algo en fases o pasos y la maquetación no deja claro a qué fase pertenece un dato (decálogo
+  prehospitalario, 1739), no preguntar «¿en qué fase…?».
+- Las notas al pie y excepciones de las tablas (uso hospitalario en la tabla 4.1 del DB-SI, 1945) dan muy buenas
+  difíciles: el revisor cayó en la regla general. Citar la nota en `ojo`.
 - No preguntar: texto cortado o ilegible, tablas aplanadas cuya columna no sea segura, etiquetas de esquema sin
   definición en el texto, contradicciones internas del manual, erratas con dos respuestas defendibles.
 - Edificaciones I-III y Estabilización (datos mal en el manual): contrastar cada dato con fuentes fiables (WebSearch +
@@ -54,7 +58,11 @@ mandan ellos. Las lecciones nuevas de cada noche se apuntan AQUÍ (sección fina
   al cambiar de estado → Compresión / Absorción / **Ambas**).
 - Sin forzar: si el dato no da para más, se queda fácil pero bien hecha; nunca rara ni con dos respuestas defendibles.
 - AUTOCOMPROBACIÓN antes de entregar (obligatoria): tapar los enunciados, mirar solo las tres opciones y reescribir toda
-  la que se adivine.
+  la que se adivine. Después, `python3 scripts/sesgos.py <fichero>`: corrige lo que señale (correcta >30 % más larga,
+  matiz solo en la correcta, cifra correcta = valor del medio) y vigila que la correcta no sea casi siempre la de longitud
+  intermedia (ideal ~33 %).
+- Cifras: que la correcta sea a veces la mayor y a veces la menor de las tres (no siempre la del medio), con distractores
+  sacados de otras cifras reales del mismo apartado.
 
 ## Tipos y proporción (por cada 40)
 - ~28 normales (mitad `cifra`, mitad concepto) · 5-6 de aplicación (`apl`: concepto reconocido en una escena, límite
@@ -76,6 +84,11 @@ La respuesta no está escrita en el manual para ese caso: se deduce de un princi
 - Aceptadas por el usuario: colector con 16 % de O₂ (dos filtros clase 3 no sirven, ERA) · 22 plantas a 6 bar (más
   diámetro no da presión, grupo de presión) · derrame X423 con lluvia (cubrir, nada de agua) · caldera de carbón
   sobrecalentada (mantener la bomba) · 250 ppm de CO (el ABEK no retiene CO) · red mallada (cerrar también el otro lado).
+- La correcta NO puede ser lo que haría cualquiera con sentido común (refrigerar una bombona que se calienta, un foco
+  por alargadera): eso es el patrón rechazado de la regleta. La correcta debe sonar MENOS protectora o menos obvia que
+  la tentadora; si al leer la escena ya se intuye la solución, la escena no vale (el 10/12 el revisor adivinó 3 de las 6).
+- Las falsas no pueden fallar por física evidente («ensanchar el pasillo» para un problema de longitud, «una alargadera
+  más larga disipa más»): deben ser la medida que propondría alguien que conoce el tema a medias.
 - Rechazadas: «no se exigen BIE» en viviendas, diferencial frente a PIA, comparar factores de caída, regleta quemada →
   rehacer la conexión (el arreglo obvio que haría cualquiera: la trampa debe hacer dudar al que sabe).
 
