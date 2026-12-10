@@ -31,6 +31,17 @@ proyecto (`claude/entrenamiento-tests.md`); si hay contradicción, mandan las no
   - Término raro del manual solo en la correcta («hienda»): en ninguna o en todas.
   - Opción descartable por seguridad o sentido común («espadín hacia delante», «decide el compañero que vigila»).
   - Cuando la descripción delataría la respuesta, opciones que sean solo nombres (el codal / la aguja / el jabalcón).
+- **10/12/2026 — enseñar, no liar (usuario: «queremos enseñar, no liar, mientras ayudamos a distinguir conceptos que
+  pueden ir juntos»).** Caso: pregunta 246 (rescate de un animal en una terraza). Un opositor la discutió con la regla
+  general de Trabajos en altura (la barandilla, protección colectiva, hace innecesario el anticaídas), mientras que el
+  manual de rescate de animales manda ir siempre asegurado, aunque haya barandilla. La 246 NO se cambia (decisión del
+  usuario), pero en las nuevas:
+  - Si la respuesta depende de una regla específica que matiza o contradice la regla general de otro tema, el enunciado
+    deja claro el contexto (la escena o «según el manual de…») para que la correcta no parezca falsa a quien sabe la
+    regla general.
+  - Ninguna opción falsa puede ser verdadera según otro tema del temario sin que el enunciado lo descarte.
+  - Sí se buscan preguntas que ayuden a distinguir conceptos que van juntos (regla general frente a caso particular,
+    términos parecidos), pero el «Ojo» nombra las dos reglas y dice cuándo vale cada una.
 - **Autocomprobación de cada tanda antes de entregarla (obligatoria):** el autor tapa los enunciados, mira solo las tres
   opciones de cada pregunta y, si se adivina la correcta, la reescribe ya. Así el revisor Sonnet casi no encuentra nada y
   no hace falta una segunda vuelta.
