@@ -432,7 +432,9 @@ export function compactar(s){
   const c={};for(const [id,x] of Object.entries(s.cartas||{})){const o={};for(const k of CAMPOS_CARTA){const v=x[k];if(v===undefined||v===null)continue;o[k]=k==='recentHistory'?v.slice(-5):v;}c[id]=o;}
   return JSON.stringify({v:1,c,l:(s.log||[]).slice(-600),n:s.nuevas||null,cf:s.config||null,lp:s.lp||null,ri:s.reinicio||null});
 }
+// (10/12) Ojo: dentro de iniciar() hay otra «expandir» (comarca → municipios); para el estado se usa expandirEstado.
 export function expandir(texto){try{const d=JSON.parse(texto);if(!d||d.v!==1||typeof d.c!=='object')return null;return {v:1,cartas:d.c,log:Array.isArray(d.l)?d.l:[],nuevas:d.n||{dia:'',n:0},config:d.cf||undefined,...(d.lp?{lp:d.lp}:{}),...(d.ri?{reinicio:d.ri}:{})};}catch{return null;}}
+const expandirEstado=expandir;
 const momento=x=>Math.max(Number(x?.lastAnsweredAt)||0,Number(x?.updatedAt)||0);
 // 10/12: «Reiniciar mi progreso» guarda la hora del reinicio; al juntar estados se descarta todo lo anterior a esa hora,
 // venga del dispositivo que venga, para que el progreso viejo no vuelva desde otro dispositivo o desde la nube.
@@ -826,7 +828,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
       const pr=progresoComarcas(pkg,tarjetas,S);
       h=`<div class="terr-card"><h3>Progreso por comarca</h3><ul class="terr-prog">${pr.map(p=>`<li><button class="terr-link plain" data-ir="${p.id}">${sw(p.id)}${esc(p.nombre)}</button><span class="terr-bar"><i style="width:${p.total?Math.round(p.aprendidas/p.total*100):0}%"></i></span><span class="terr-pc">${p.total?Math.round(p.aprendidas/p.total*100):0}%</span></li>`).join('')}</ul>
       <p class="terr-mut">Toca cualquier municipio, río, embalse, sierra o carretera para ver todo lo que dice el temario.</p>
-      <p class="terr-mut terr-nube">${(()=>{const ns=apis().map(n=>n.nombre).filter(Boolean);return ns.length?'Tu progreso se guarda en tu cuenta y se sincroniza solo entre tus dispositivos.':'Tu progreso se guarda en este dispositivo y se sincronizará en cuanto haya conexión.'})()}</p>
+      <p class="terr-mut terr-nube"><span id="terrNube">${esc(textoNube())}</span> <button class="terr-drive-btn" id="terrSync" type="button">Sincronizar ahora</button></p>
       <button class="terr-reset" id="terrReset" type="button">Reiniciar mi progreso de Territorio</button>
       <label class="terr-cfg">Tarjetas nuevas al día <select id="terrNuevas">${[10,20,30,50].map(n=>`<option${n===limiteNuevas()?' selected':''}>${n}</option>`).join('')}</select></label></div>`;
     }else{
@@ -846,6 +848,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     side.querySelector('#terrCerrar')?.addEventListener('click',cerrarFicha);
     side.querySelector('#terrAtras')?.addEventListener('click',atras);
     side.querySelector('#terrAislar')?.addEventListener('click',()=>{const cid=e.cat==='comarca'?e.id:ix.munCom.get(e.id);aislar(ui.aislar===cid?null:cid);if(!ui.aislar)encajar(FULL,0);pintarExplorar()});
+    side.querySelector('#terrSync')?.addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Sincronizando…';await leerNube();await subir().catch(()=>{});escucharNube();b.disabled=false;b.textContent='Sincronizar ahora'});
     const br=side.querySelector('#terrReset');if(br){let armado=false,t=null;br.onclick=()=>{
       if(!armado){armado=true;br.classList.add('armado');br.textContent='Se borrará todo, en todos tus dispositivos. Pulsa otra vez';t=setTimeout(()=>{armado=false;br.classList.remove('armado');br.textContent='Reiniciar mi progreso de Territorio'},5000);return}
       clearTimeout(t);S=reiniciarEstado(S);guardarEstado(usuario,S);ui.actual=null;ui.verRuta=false;cargar();subir().catch(()=>{});br.classList.remove('armado');br.textContent='Progreso reiniciado';br.disabled=true;pintarSub()}}
@@ -965,22 +968,36 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
   const alCambiarFull=()=>{if(!el.isConnected){document.removeEventListener('fullscreenchange',alCambiarFull);return}if(!document.fullscreenElement&&el.classList.contains('terr-full'))ponFull(false)};
   document.addEventListener('fullscreenchange',alCambiarFull);
   // ---------- nube ----------
-  let subirT=null,subiendo=false,pendiente=false,nubeEstado='';
+  let subirT=null,subiendo=false,pendiente=false,nubeEstado='',nubeError='',nubeHora=0,escuchas=[];
   // nube puede ser un destino o varios (9/12: tu Google Drive; nunca nuestra cuota); cada uno se lee y se escribe aparte.
   const apis=()=>{try{const n=typeof nube==='function'?nube():nube;return (Array.isArray(n)?n:[n]).filter(x=>x&&x.leer&&x.escribir)}catch(e){return []}};
   const api=()=>apis().length?apis():null;
   async function subir(){const ns=apis();if(!ns.length||subiendo){pendiente=pendiente||!!ns.length;return}subiendo=true;pendiente=false;
-    try{const data={e:compactar(S),t:Date.now()};const rs=await Promise.allSettled(ns.map(n=>n.escribir(data)));nubeEstado=rs.some(r=>r.status==='fulfilled')?'ok':'error'}catch(e){nubeEstado='error'}finally{subiendo=false;if(pendiente)programarSubida()}}
-  function programarSubida(ya=false){clearTimeout(subirT);pendiente=true;subirT=setTimeout(()=>{subir().catch(()=>{})},ya?1500:90_000)}
+    try{const data={e:compactar(S),t:Date.now()};const rs=await Promise.allSettled(ns.map(n=>n.escribir(data)));const ok=rs.some(r=>r.status==='fulfilled');nubeEstado=ok?'ok':'error';if(ok){nubeHora=Date.now();nubeError=''}else nubeError=rs.find(r=>r.status==='rejected')?.reason?.message||'error'}catch(e){nubeEstado='error';nubeError=e?.message||'error'}finally{subiendo=false;pintarNube();if(pendiente)programarSubida()}}
+  function programarSubida(ya=false){clearTimeout(subirT);pendiente=true;subirT=setTimeout(()=>{subir().catch(()=>{})},ya?1500:8000)} // 10/12: a los 8 s de responder (antes 90 s)
   const alSalir=()=>{if(pendiente){clearTimeout(subirT);subir().catch(()=>{})}};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')alSalir()});addEventListener('pagehide',alSalir);
   const alCambiar=()=>setTimeout(()=>{if(!el.isConnected){removeEventListener('hashchange',alCambiar);alSalir()}},0);addEventListener('hashchange',alCambiar);
+  const firma=x=>JSON.stringify([Object.keys(x.cartas||{}).sort().map(k=>k+':'+(x.cartas[k].lastAnsweredAt||0)),x.lp||{},x.reinicio||0]);
+  function aplicarRemoto(remoto){if(!remoto)return;const antes=firma(S);S=fusionarEstados(S,remoto);guardarEstado(usuario,S);
+    if(firma(S)!==antes){if(ui.modo==='practicar'&&ui.fase!=='respuesta'){cargar();pintarTarjeta()}else{pintarSub();if(ui.modo==='explorar'&&!ui.sel)pintarExplorar()}}
+    if(firma(S)!==firma(remoto))programarSubida(true)}
   async function leerNube(){const ns=apis();if(!ns.length)return;try{const ds=await Promise.allSettled(ns.map(n=>n.leer()));let remoto=null;
-      for(const r of ds){const x=r.status==='fulfilled'&&r.value&&expandir(r.value.e);if(x)remoto=remoto?fusionarEstados(remoto,x):x;}
-      if(remoto){const antes=JSON.stringify(S.cartas);S=fusionarEstados(S,remoto);guardarEstado(usuario,S);
-      if(JSON.stringify(S.cartas)!==antes){if(ui.modo==='practicar'&&ui.fase!=='respuesta'){cargar();pintarTarjeta()}else pintarSub()}}
-    nubeEstado='ok';if(!remoto||Object.keys(S.cartas).length!==Object.keys(remoto.cartas).length)programarSubida(true)}catch(e){nubeEstado='error'}}
-  (async()=>{if(esperarNube){try{await esperarNube}catch(e){}}await leerNube()})();
+      for(const r of ds){const x=r.status==='fulfilled'&&r.value&&expandirEstado(r.value.e);if(x)remoto=remoto?fusionarEstados(remoto,x):x;}
+      const fallo=ds.find(r=>r.status==='rejected');if(fallo&&!ds.some(r=>r.status==='fulfilled')){nubeEstado='error';nubeError=fallo.reason?.message||'error';pintarNube();return}
+      if(remoto)aplicarRemoto(remoto);else programarSubida(true);
+      nubeEstado='ok';nubeHora=Date.now();nubeError=''}catch(e){nubeEstado='error';nubeError=e?.message||'error'}pintarNube()}
+  function escucharNube(){escuchas.forEach(f=>{try{f()}catch(e){}});escuchas=[];
+    for(const n of apis())if(n.escuchar){try{escuchas.push(n.escuchar(v=>{const x=expandirEstado(v.e);if(x){aplicarRemoto(x);nubeHora=Date.now();nubeEstado='ok';pintarNube()}}))}catch(e){}}}
+  // al volver a la app (móvil en segundo plano), se vuelve a leer por si la escucha se cortó
+  let ultimaLectura=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&el.isConnected&&Date.now()-ultimaLectura>20000){ultimaLectura=Date.now();leerNube().then(escucharNube)}});
+  addEventListener('hashchange',()=>setTimeout(()=>{if(!el.isConnected){escuchas.forEach(f=>{try{f()}catch(e){}});escuchas=[]}},0));
+  function textoNube(){if(!apis().length)return 'Tu progreso se guarda en este dispositivo; se sincronizará con tu cuenta en cuanto haya conexión.';
+    if(nubeEstado==='error')return `No se ha podido sincronizar con tu cuenta (${nubeError}). Tu progreso está guardado en este dispositivo.`;
+    if(!nubeHora)return 'Sincronizando con tu cuenta…';const min=Math.round((Date.now()-nubeHora)/60000);
+    return `Sincronizado con tu cuenta ${min<1?'ahora mismo':`hace ${min} min`}. Lo que hagas aquí aparece solo en tus otros dispositivos.`}
+  function pintarNube(){const p=el.querySelector('#terrNube');if(p)p.textContent=textoNube()}
+  (async()=>{if(esperarNube){try{await esperarNube}catch(e){}}ultimaLectura=Date.now();await leerNube();escucharNube()})();
   cargar();cambiarModo('practicar');
   return {tarjetas,estado:()=>S};
 }

@@ -206,3 +206,9 @@ test('10/12: reiniciar el progreso borra también lo que llegue de otros disposi
   let despues=m.responder(nuevo,T[1].id,'good',t0+2000);
   const g=m.fusionarEstados(m.expandir(m.compactar(viejo)),m.expandir(m.compactar(despues)));assert.deepEqual(Object.keys(g.cartas),[T[1].id],'lo de después sí se queda');assert.equal(g.reinicio,t0+1000);
 });
+
+test('10/12: al leer la nube se usa expandirEstado (no la «expandir» del mapa, que dejaba sin leer el progreso de otros dispositivos)',()=>{
+  const js=fs.readFileSync(new URL('../monkey/territorio-app.js',import.meta.url),'utf8');
+  assert.ok(js.includes('expandirEstado(r.value.e)')&&js.includes('expandirEstado(v.e)'));
+  assert.ok(!/expandir\((r\.value|v)\.e\)/.test(js));
+});

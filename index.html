@@ -1133,8 +1133,10 @@ function toledoTerritorio(){
   const gz=async txt=>new Uint8Array(await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
   const gunz=async u=>await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   const fsNube=()=>{if(!FS?.bound||!PID)return null;
-    return {nombre:'tu cuenta',leer:async()=>{const d=await FS.fs.getDoc(terrRef());if(!d.exists())return null;const x=d.data();
-        if(x.z==='gzip'&&x.d)return {e:await gunz(unb64(x.d)),t:x.t||0};return x.e?{e:x.e,t:x.t||0}:null},
+    const deDoc=async x=>x?(x.z==='gzip'&&x.d?{e:await gunz(unb64(x.d)),t:x.t||0}:x.e?{e:x.e,t:x.t||0}:null):null;
+    return {nombre:'tu cuenta',leer:async()=>{const d=await FS.fs.getDoc(terrRef());return d.exists()?deDoc(d.data()):null},
+      // 10/12: en directo, como Monkey: lo que se guarda desde otro dispositivo llega solo (una lectura por cambio)
+      escuchar:cb=>FS.fs.onSnapshot(terrRef(),sn=>{if(sn.metadata?.hasPendingWrites||!sn.exists())return;deDoc(sn.data()).then(v=>v&&cb(v)).catch(()=>{})},()=>{}),
       escribir:async data=>{const doc=typeof CompressionStream==='function'?{z:'gzip',d:b64(await gz(data.e)),t:data.t}:{e:data.e,t:data.t};await FS.fs.setDoc(terrRef(),doc)}}};
   const drvNube=()=>{if(!DRV||!DRV.configured()||!DRV.isOn()||!DRV.hasToken())return null;const nom='toledo-territorio-'+String(PID||NAME||'anon').replace(/[^\w-]+/g,'_')+'.json';
     return {leer:async()=>{const f=await DRV.findByName(nom);if(!f[0])return null;return JSON.parse(await (await DRV.download(f[0].id)).text())},escribir:async()=>{}}};
