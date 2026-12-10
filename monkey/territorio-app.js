@@ -2,7 +2,7 @@
 // Los datos salen del temario de Toledo y viajan cifrados igual que el temario
 // (temario/toledo/territorio.json.enc): se descifran en el navegador con la clave del temario.
 // Las tarjetas se programan con answerCard() de Monkey (mismos botones e intervalos).
-import {answerCard,localDayKey,DEFAULT_CONFIG} from './core.js?v=1796897317';
+import {answerCard,localDayKey,DEFAULT_CONFIG} from './core.js?v=1796898168';
 
 export const PAQUETE_URL='temario/toledo/territorio.json.enc';
 const CLAVE_LS='temarioClave'; // la misma que usa temario.html
