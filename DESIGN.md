@@ -134,6 +134,8 @@ Como mucho hay un botón principal por pantalla.
 
 ## Registro de cambios
 
+- **10/12/2026 · v4.1**: Inicio cabe en la pantalla sin barra de desplazamiento: si no cabe, se compacta con `--k` (de 1 a 0,45: cuenta atrás, tira, cifras, noticia y separaciones); los puntos de la noticia van dentro de la propia noticia. En el móvil, deslizar el dedo a izquierda o derecha cambia de sección (Hoy · Laboratorio · Ranking, o Territorio · Monkey), con una entrada lateral corta; no actúa sobre la noticia, el mapa, campos, tarjetas de Monkey ni durante una pregunta.
+
 - **10/12/2026 · v4**: «brasa y cristal»: resplandor de brasa detrás de la cabecera, cristal en píldora, selectores, cifras y noticia, y cuenta atrás en metal en Inicio con la tira de horas. Fuera los textos que se sobreentienden en toda la web (pie de Inicio, explicación de avisos, rótulo «Última hora», «Día cerrado · solo revisión», leyenda de días anteriores, «Correcto/Incorrecto. La buena es la…», ayudas del menú de Monkey, explicaciones de Entrar, Laboratorio, Territorio y Ajustes). El temario (`temario.html`) pasa a los colores y letras de la web.
 
 - **9/12/2026 · v3.5**: creador rediseñado (frase mazo/tipo, sin vista previa, pie con etiquetas discretas); pregunta anidada con [...] y [...]+; añadir mazos al reparto; previsión apilada; fichas de Estadísticas; cola de fallos en Territorio.
