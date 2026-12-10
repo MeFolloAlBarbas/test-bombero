@@ -4,7 +4,11 @@
 // Las tarjetas se programan con answerCard() de Monkey (mismos botones e intervalos).
 import {answerCard,localDayKey,DEFAULT_CONFIG} from './core.js?v=1796898168';
 
-export const PAQUETE_URL='temario/toledo/territorio.json.enc';
+// 10/12 (usuario): «no debería pedir contraseña a nadie para entrar a Territorio. El temario está cifrado; el mapa, no».
+// El mapa y sus datos van sin cifrar; solo las 10 preguntas tipo examen (copiadas del documento 16 del temario) siguen
+// cifradas aparte y salen si en el dispositivo está guardada la clave del temario.
+export const PAQUETE_URL='temario/toledo/territorio.json';
+export const EXAMEN_URL='temario/toledo/territorio-examen.json.enc';
 const CLAVE_LS='temarioClave'; // la misma que usa temario.html
 const C=Math.cos(39.85*Math.PI/180);
 export const NIVELES=Object.freeze([
@@ -32,6 +36,11 @@ export async function abrirPaquete(buf,clave){
   let pkg;try{pkg=JSON.parse(new TextDecoder().decode(plano))}catch(e){throw new Error('clave')}
   if(!pkg||pkg.oposicion!=='toledo'||!Array.isArray(pkg.municipios))throw new Error('paquete');
   return pkg;
+}
+// Las preguntas tipo examen: {oposicion:'toledo', examen:[…]} cifrado con la clave del temario.
+export async function abrirExamen(buf,clave){
+  let d;try{d=JSON.parse(new TextDecoder().decode(await descifrar(buf,clave)))}catch(e){throw new Error('clave')}
+  if(!d||d.oposicion!=='toledo'||!Array.isArray(d.examen))throw new Error('paquete');return d.examen;
 }
 
 // ---------- Geometría ----------
@@ -469,58 +478,19 @@ function ringPath(ring){let d='';for(let i=0;i<ring.length;i++){const [x,y]=proy
 function geomPath(geom){return geom.map(poly=>poly.map(ringPath).join('')).join('')}
 function linePath(coords){let d='';coords.forEach((p,i)=>{const [x,y]=proyectar(p);d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)});return d}
 
-// Descarga del paquete cifrado (index.html la empieza antes, en cuanto sabe que se abre Toledo).
-export function descargarPaquete(){return fetch(PAQUETE_URL,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})}
-// Copia del paquete ya descifrado en este dispositivo (IndexedDB), para abrir al momento las veces siguientes.
-// Se identifica por la sal del cifrado: si el paquete del servidor cambia, se descifra el nuevo y se guarda para la próxima vez.
-// Solo se usa si la clave del temario está guardada en este dispositivo (sin clave no hay copia que valga).
-export const salDe=buf=>Array.from(new Uint8Array(buf).slice(8,16),x=>x.toString(16).padStart(2,'0')).join('');
-const IDB={db:null,abrir(){if(this.db)return this.db;return this.db=new Promise((ok,ko)=>{const r=indexedDB.open('bm-territorio',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})},
-  async leer(k){const db=await this.abrir();return new Promise((ok,ko)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})},
-  async poner(k,v){const db=await this.abrir();return new Promise((ok,ko)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>ko(t.error)})}};
-const CACHE_K='paquete';
-export async function mount(el,{usuario='',volver=null,nube=null,paquete=null,esperarNube=null,drive=null}={}){
+// Descarga del paquete (index.html la empieza antes, en cuanto sabe que se abre Toledo).
+export function descargarPaquete(){return fetch(PAQUETE_URL,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})}
+const CLAVE_EXAMEN=()=>{try{return localStorage.getItem(CLAVE_LS)}catch(e){return null}};
+export async function mount(el,{usuario='',volver=null,nube=null,paquete=null,esperarNube=null}={}){
   if(!document.getElementById('terr-css')){const l=document.createElement('link');l.id='terr-css';l.rel='stylesheet';l.href=new URL('./territorio-app.css'+new URL(import.meta.url).search,import.meta.url).href;document.head.appendChild(l)}
   el.classList.add('terr');
   el.innerHTML='<p class="terr-msg" role="status">Abriendo Territorio…</p>';
-  const opts={usuario,volver,nube,esperarNube,drive};
-  const bufP=(paquete||descargarPaquete());bufP.catch(()=>{});
-  let clave=null;try{clave=localStorage.getItem(CLAVE_LS)}catch(e){}
-  let copia=null;if(clave){try{copia=await IDB.leer(CACHE_K)}catch(e){}}
-  // Si el paquete del servidor llega enseguida (menos de 0,6 s) y es otro (p. ej. un mapa corregido), se usa ya el nuevo.
-  if(copia?.pkg&&copia.clave===await huella(clave)){const pronto=await Promise.race([bufP.catch(()=>null),new Promise(r=>setTimeout(()=>r(null),600))]);
-    if(pronto&&salDe(pronto)!==copia.sal){let pkg=null;try{pkg=await abrirPaquete(pronto,clave)}catch(e){}if(pkg){guardarCopia(pronto,clave,pkg);return iniciar(el,pkg,opts)}}
-    iniciar(el,copia.pkg,opts);
-    // por detrás: si el paquete del servidor es otro, se descifra y se guarda para la próxima vez
-    bufP.then(async buf=>{if(salDe(buf)===copia.sal)return;const pkg=await abrirPaquete(buf,clave);await IDB.poner(CACHE_K,{sal:salDe(buf),clave:copia.clave,pkg})}).catch(()=>{});
-    return;
-  }
-  let buf;
-  try{buf=await bufP}
-  catch(e){el.innerHTML='<p class="terr-msg" role="alert">No se ha podido descargar el paquete de Territorio. Comprueba la conexión y vuelve a intentarlo.</p>';return}
-  if(clave){let pkg=null;try{pkg=await abrirPaquete(buf,clave)}catch(e){}if(pkg){guardarCopia(buf,clave,pkg);return iniciar(el,pkg,opts)}}
-  pedirClave(el,buf,opts,!!clave);
-}
-// La copia guarda una huella de la clave (no la clave): si se cambia la clave guardada, la copia deja de valer.
-async function huella(clave){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('territorio|'+clave));return Array.from(new Uint8Array(h).slice(0,8),x=>x.toString(16).padStart(2,'0')).join('')}
-async function guardarCopia(buf,clave,pkg){try{await IDB.poner(CACHE_K,{sal:salDe(buf),clave:await huella(clave),pkg})}catch(e){}}
-function pedirClave(el,buf,opts,fallo){const {volver}=opts;
-  el.innerHTML=`<form class="terr-clave">
-    <h2>Territorio</h2>
-    <p>Los datos salen del temario de Toledo y están cifrados. Escribe la clave del temario para abrirlos.</p>
-    <label for="terrClave">Clave del temario</label>
-    <input id="terrClave" type="password" autocomplete="current-password" required>
-    <label class="terr-chk"><input id="terrRec" type="checkbox" checked> Recordarla en este dispositivo</label>
-    <p class="terr-err" id="terrErr" role="alert">${fallo?'La clave guardada no abre el paquete. Escríbela de nuevo.':''}</p>
-    <div class="terr-acc"><button class="btn" type="submit">Abrir</button>${volver?'<button class="btn sec" type="button" id="terrVolver">Volver</button>':''}</div>
-  </form>`;
-  const f=el.querySelector('form'),inp=el.querySelector('#terrClave');inp.focus();
-  el.querySelector('#terrVolver')?.addEventListener('click',volver);
-  f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button[type=submit]');b.disabled=true;b.textContent='Comprobando…';
-    let pkg;try{pkg=await abrirPaquete(buf,inp.value)}
-    catch(err){el.querySelector('#terrErr').textContent=err.message==='paquete'?'El paquete no es válido.':'Esa clave no abre el paquete.';b.disabled=false;b.textContent='Abrir';return}
-    if(el.querySelector('#terrRec').checked){try{localStorage.setItem(CLAVE_LS,inp.value)}catch(_){}guardarCopia(buf,inp.value,pkg)}
-    iniciar(el,pkg,opts)};
+  const clave=CLAVE_EXAMEN(),exP=clave?fetch(EXAMEN_URL,{cache:'no-cache'}).then(r=>r.ok?r.arrayBuffer():null).then(b=>b?abrirExamen(b,clave):[]).catch(()=>[]):Promise.resolve([]);
+  let pkg;
+  try{pkg=await (paquete||descargarPaquete());if(!pkg||pkg.oposicion!=='toledo'||!Array.isArray(pkg.municipios))throw new Error('paquete')}
+  catch(e){el.innerHTML='<p class="terr-msg" role="alert">No se ha podido descargar el mapa de Territorio. Comprueba la conexión y vuelve a intentarlo.</p>';return}
+  pkg={...pkg,examen:await exP};
+  iniciar(el,pkg,{usuario,volver,nube,esperarNube});
 }
 
 function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive=null}={}){

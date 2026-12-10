@@ -104,16 +104,16 @@ test('el progreso de Toledo se guarda aparte del de Madrid y por usuario',()=>{
   assert.ok(!claveEstado('x').startsWith('bm-test-v1'),'no comparte la clave de Madrid');
 });
 
-test('el paquete viaja cifrado como el temario y se abre con su clave',async()=>{
-  const enc=fs.readFileSync('temario/toledo/territorio.json.enc');
-  assert.equal(enc.subarray(0,8).toString(),'Salted__','formato openssl del temario');
-  assert.ok(!fs.existsSync('temario/toledo/territorio.json'),'nunca se sube el paquete sin cifrar');
-  // cifrado y descifrado de ida y vuelta con una clave de prueba (la real no está en el repo)
-  const tmp=fs.mkdtempSync('/tmp/terr-');fs.writeFileSync(tmp+'/p.json',JSON.stringify(pkg()));
-  execFileSync('openssl',['enc','-aes-256-cbc','-pbkdf2','-iter','200000','-salt','-pass','pass:prueba','-in',tmp+'/p.json','-out',tmp+'/p.enc']);
-  const buf=fs.readFileSync(tmp+'/p.enc');
-  const p=await abrirPaquete(buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.length),'prueba');assert.equal(p.comarcas.length,2);
-  await assert.rejects(abrirPaquete(buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.length),'otra'),/clave/);
+test('10/12: el mapa va sin cifrar (sin contraseña); solo las preguntas tipo examen siguen cifradas',async()=>{
+  const {abrirExamen,PAQUETE_URL,EXAMEN_URL}=await import('../monkey/territorio-app.js');
+  const pk=JSON.parse(fs.readFileSync(PAQUETE_URL,'utf8'));assert.equal(pk.oposicion,'toledo');assert.equal(pk.municipios.length,204);
+  assert.deepEqual(pk.examen,[],'las preguntas del temario no van en claro');assert.ok(pk.picos.every(p=>!('mnemo' in p)),'sin reglas mnemotécnicas');
+  const enc=fs.readFileSync(EXAMEN_URL);assert.equal(enc.subarray(0,8).toString(),'Salted__','examen cifrado como el temario');
+  assert.ok(!fs.existsSync('temario/toledo/territorio.json.enc'),'ya no hay paquete cifrado del mapa');
+  const tmp=fs.mkdtempSync('/tmp/terr-');fs.writeFileSync(tmp+'/e.json',JSON.stringify({oposicion:'toledo',examen:[{id:'q1'}]}));
+  execFileSync('openssl',['enc','-aes-256-cbc','-pbkdf2','-iter','200000','-salt','-pass','pass:prueba','-in',tmp+'/e.json','-out',tmp+'/e.enc']);
+  const buf=fs.readFileSync(tmp+'/e.enc'),ab=buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.length);
+  assert.equal((await abrirExamen(ab,'prueba'))[0].id,'q1');await assert.rejects(abrirExamen(ab,'otra'),/clave/);
   fs.rmSync(tmp,{recursive:true,force:true});
 });
 
@@ -163,7 +163,7 @@ test('9/12 noche: comarcas con capa propia, sin pantalla de elegir en Toledo y s
   const T=crearTarjetas(pkg());const com=T.find(t=>t.id==='com-loc:com-a');assert.equal(com.capa,'comarca');
   const js=fs.readFileSync(new URL('../monkey/territorio-app.js',import.meta.url),'utf8');
   assert.ok(!js.includes('Regla mnemotécnica de las altitudes'),'sin la sección de la regla en Esquemas');
-  assert.ok(js.includes("salDe(buf)"),'copia local del paquete identificada por su sal');
+  assert.ok(js.includes('EXAMEN_URL'),'el mapa sin cifrar y el examen aparte (10/12)');
   const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
   assert.ok(!html.includes('Elige una herramienta'),'Toledo entra directo en Territorio');
   assert.ok(html.includes("inicio:'#toledo/territorio'"));

@@ -64,7 +64,7 @@ test('Territorio valida el paquete de datos y no crea tarjetas por sí solo',asy
   assert.match(html,/import\('\.\/monkey\/territorio-app\.js\?v='\+APPV\)/,'Territorio abre el mapa interactivo');
   assert.match(html,/m\.mount\(el,\{usuario:NAME/);
   const app=read('monkey/territorio-app.js');
-  assert.match(app,/temario\/toledo\/territorio\.json\.enc/,'los datos viajan cifrados como el temario');
+  assert.match(app,/temario\/toledo\/territorio\.json'/,'10/12: el mapa va sin cifrar');assert.match(app,/territorio-examen\.json\.enc/,'las preguntas del temario, cifradas');
   assert.match(app,/localStorage\.getItem\(CLAVE_LS\)/);assert.match(app,/const CLAVE_LS='temarioClave'/,'misma clave guardada que temario.html');
   assert.match(app,/© Instituto Geográfico Nacional/,'atribución del IGN');
   assert.doesNotMatch(app,/firestore|firebase/i,'Territorio no toca Firebase');
