@@ -89,6 +89,10 @@ La respuesta no está escrita en el manual para ese caso: se deduce de un princi
   la tentadora; si al leer la escena ya se intuye la solución, la escena no vale (el 10/12 el revisor adivinó 3 de las 6).
 - Las falsas no pueden fallar por física evidente («ensanchar el pasillo» para un problema de longitud, «una alargadera
   más larga disipa más»): deben ser la medida que propondría alguien que conoce el tema a medias.
+- 10/12, usuario: aceptadas las 6 del 9/12 (paneles FV en tensión aunque se corte todo, vaso de expansión sin gas,
+  cabo de sujeción con anclaje a ras de suelo, aproximación lateral a cisterna de GLP, orejeras con comunicación,
+  generador del airbag con gas a presión), 1749 (plasma en inoxidable), 1750 (K1 con amoníaco), 1751 y 1752.
+  Rechazadas por sencillas: 1753 (soltar solo el neutro) y 1754 (refrigerar la bombona).
 - Rechazadas: «no se exigen BIE» en viviendas, diferencial frente a PIA, comparar factores de caída, regleta quemada →
   rehacer la conexión (el arreglo obvio que haría cualquiera: la trampa debe hacer dudar al que sabe).
 
