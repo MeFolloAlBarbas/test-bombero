@@ -195,3 +195,12 @@ test('ortografía (9/12): inglés y vocabulario repetido del manual no se marcan
   const v=contarVocabulario(['las bies del garaje','dos bies','tres bies','una sola vez']);
   assert.equal(v.get('bies'),3);assert.ok(!v.has('sola'));assert.equal(MIN_FRECUENCIA,3);
 });
+
+test('ortografía (10/12): las sugerencias se ordenan por el contexto de tus tarjetas', async ()=>{
+  const {contarVocabulario,setVocabulario,ordenarPorContexto,distancia}=await import('../monkey/spell.js');
+  setVocabulario(contarVocabulario(['la presión de la bomba','presión de trabajo','la prisión de la ciudad','abrir la lanza','la lanza de agua','la lanza']));
+  assert.equal(ordenarPorContexto('presion',['prisión','presión'],'la','de')[0],'presión','gana la que aparece en ese contexto en tus tarjetas');
+  assert.equal(ordenarPorContexto('lansa',['lansa'.replace('s','c'),'llana'],'la','de')[0],'lanza','entra una palabra de tus tarjetas que encaja y se escribe casi igual');
+  assert.equal(distancia('lansa','lanza'),1);
+  setVocabulario(new Map());
+});
