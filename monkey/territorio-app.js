@@ -307,6 +307,16 @@ export function siguiente(tarjetas,s,{ahora=Date.now(),nivel=0,comarca=null,limi
   const t=cola();if(t)return {tarjeta:t,tipo:'cola'};
   return {tarjeta:null,tipo:'limite'};
 }
+// Contador como el de Monkey (10/12): azul = nuevas que quedan hoy, rojo = falladas pendientes, verde = repasos que tocan.
+// «hechas» = tarjetas distintas respondidas hoy (para la barra de progreso).
+export function contador(tarjetas,s,{ahora=Date.now(),limite=NUEVAS_POR_DIA}={}){
+  const hoy=localDayKey(ahora);let fallos=0,repasos=0;
+  for(const t of tarjetas){const c=s.cartas[t.id];if(!c)continue;if(enCola(c,ahora))fallos++;else if(c.dueAt<=ahora)repasos++}
+  const usadas=s.nuevas?.dia===hoy?s.nuevas.n:0,extra=s.nuevas?.dia===hoy?(Number(s.nuevas.extra)||0):0;
+  const libres=tarjetas.filter(t=>!s.cartas[t.id]&&disponible(t,s)).length;
+  const hechas=new Set();for(const e of s.log||[])if(localDayKey(e.t)===hoy)hechas.add(e.id);
+  return {nuevas:Math.max(0,Math.min(libres,limite+extra-usadas)),fallos,repasos,hechas:hechas.size};
+}
 export function masNuevas(s,n,ahora=Date.now()){const hoy=localDayKey(ahora),x=s.nuevas?.dia===hoy?s.nuevas:{dia:hoy,n:0};return {...s,nuevas:{...x,extra:(Number(x.extra)||0)+n}};}
 export function responder(s,idTarjeta,nota,ahora=Date.now(),config={}){
   const previa=s.cartas[idTarjeta]||{id:idTarjeta,phase:'new'};
@@ -356,6 +366,8 @@ const SVGNS='http://www.w3.org/2000/svg';
 const ICO={
   mas:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   menos:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>',
+  pantalla:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg>',
+  salirPantalla:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10h-6V4M4 14h6v6M14 10l6.5-6.5M10 14l-6.5 6.5"/></svg>',
   encajar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   capas:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>',
   buscar:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
@@ -376,11 +388,11 @@ const IDB={db:null,abrir(){if(this.db)return this.db;return this.db=new Promise(
   async leer(k){const db=await this.abrir();return new Promise((ok,ko)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})},
   async poner(k,v){const db=await this.abrir();return new Promise((ok,ko)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>ko(t.error)})}};
 const CACHE_K='paquete';
-export async function mount(el,{usuario='',volver=null,nube=null,paquete=null,esperarNube=null}={}){
+export async function mount(el,{usuario='',volver=null,nube=null,paquete=null,esperarNube=null,drive=null}={}){
   if(!document.getElementById('terr-css')){const l=document.createElement('link');l.id='terr-css';l.rel='stylesheet';l.href=new URL('./territorio-app.css'+new URL(import.meta.url).search,import.meta.url).href;document.head.appendChild(l)}
   el.classList.add('terr');
   el.innerHTML='<p class="terr-msg" role="status">Abriendo Territorio…</p>';
-  const opts={usuario,volver,nube,esperarNube};
+  const opts={usuario,volver,nube,esperarNube,drive};
   const bufP=(paquete||descargarPaquete());bufP.catch(()=>{});
   let clave=null;try{clave=localStorage.getItem(CLAVE_LS)}catch(e){}
   let copia=null;if(clave){try{copia=await IDB.leer(CACHE_K)}catch(e){}}
@@ -418,19 +430,20 @@ function pedirClave(el,buf,opts,fallo){const {volver}=opts;
     iniciar(el,pkg,opts)};
 }
 
-function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null}={}){
+function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive=null}={}){
   const ix=indexar(pkg),tarjetas=crearTarjetas(pkg),porId=new Map(tarjetas.map(t=>[t.id,t]));
   let S=cargarEstado(usuario);
   const coms=pkg.comarcas.map(c=>c.id),comIdx=new Map(coms.map((c,i)=>[c,i]));
-  const ui={modo:'practicar',nivel:0,comarca:null,capas:new Set(['comarcas','municipios','rios','embalses','sierras','nombres']),sel:null,actual:null,fase:'pregunta',pulsado:null,resultado:null,menuCapas:false};
+  const ui={modo:'practicar',nivel:0,comarca:null,capas:new Set(['comarcas','municipios','rios','embalses','sierras','nombres']),sel:null,hist:[],aislar:null,esq:null,actual:null,fase:'pregunta',pulsado:null,resultado:null,menuCapas:false};
 
   el.innerHTML=`
   <div class="terr-top">
-    <div class="terr-tit"><h2>Territorio</h2><p class="terr-sub" id="terrSub"></p></div>
+    <div class="terr-tit"><div class="terr-cnt" id="terrSub" aria-label="Tarjetas de hoy"></div><div class="terr-pbar" id="terrProg" aria-hidden="true"><i></i></div></div>
     <div class="terr-seg" role="tablist" aria-label="Modo">
       <button role="tab" data-modo="practicar">Practicar</button><button role="tab" data-modo="explorar">Explorar</button><button role="tab" data-modo="esquemas">Esquemas</button>
     </div>
   </div>
+  <div class="terr-drive" id="terrDrive" role="status" hidden></div>
   <div class="terr-main">
     <div class="terr-mapwrap">
       <svg class="terr-map" id="terrMap" role="img" aria-label="Mapa de la provincia de Toledo" xmlns="${SVGNS}"></svg>
@@ -438,6 +451,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null}={}){
         <button type="button" data-z="in" aria-label="Acercar">${ICO.mas}</button>
         <button type="button" data-z="out" aria-label="Alejar">${ICO.menos}</button>
         <button type="button" data-z="fit" aria-label="Ver toda la provincia">${ICO.encajar}</button>
+        <button type="button" id="terrFull" aria-label="Pantalla completa (F)" title="Pantalla completa (F)" aria-pressed="false">${ICO.pantalla}</button>
         <button type="button" data-z="capas" aria-label="Capas" aria-expanded="false">${ICO.capas}</button>
       </div>
       <div class="terr-capas" id="terrCapas" hidden>${CAPAS.map(([k,n])=>`<label><input type="checkbox" data-capa="${k}"${ui.capas.has(k)?' checked':''}> ${n}</label>`).join('')}</div>
@@ -495,7 +509,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null}={}){
   const fin=e=>{if(!punteros.has(e.pointerId))return;punteros.delete(e.pointerId);el.classList.remove('arrastrando');
     if(e.type==='pointerup'&&gesto&&!gesto.movido&&punteros.size===0)toque(objetivo);if(!punteros.size){gesto=null;objetivo=null}};
   svg.addEventListener('pointerup',fin);svg.addEventListener('pointercancel',fin);
-  svg.addEventListener('wheel',e=>{e.preventDefault();const [cx,cy]=aUsuario(e.clientX,e.clientY);zoom(Math.exp(-e.deltaY*(e.deltaMode?.05:.0018)),cx,cy)},{passive:false});
+  svg.addEventListener('wheel',e=>{e.preventDefault();const [cx,cy]=aUsuario(e.clientX,e.clientY);zoom(Math.exp(-e.deltaY*(e.deltaMode?.05:e.ctrlKey?.012:.0018)),cx,cy)},{passive:false});
   svg.addEventListener('dblclick',e=>{const [cx,cy]=aUsuario(e.clientX,e.clientY);zoom(1.8,cx,cy)});
   el.querySelector('.terr-ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const z=b.dataset.z;
     if(z==='in')zoom(1.6);else if(z==='out')zoom(1/1.6);else if(z==='fit')encajar(FULL,0);
@@ -532,7 +546,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null}={}){
       let pick=id;const cat=ix.by.get(pick)?.cat;
       const capa=tj.capa;if((capa==='municipio'||capa==='comarca')&&cat!=='municipio')return;if(capa==='rio'&&cat!=='rio')return;if(capa==='embalse'&&cat!=='embalse')return;if(capa==='sierra'&&cat!=='sierra')return;if(capa==='via'&&cat!=='carretera')return;
       ui.resultado=aciertoMapa(tj,pick);ui.pulsado=capa==='comarca'?ix.munCom.get(pick):pick;ui.fase='respuesta';quitarHover();pintarTarjeta();
-    }else{if(ui.modo==='esquemas'){if(id){ui.sel=id;cambiarModo('explorar')}return}if(!id){ui.sel=null;pintarExplorar();return}ui.sel=id;pintarExplorar()}
+    }else{if(ui.modo==='esquemas'){if(id){irA(id,true);cambiarModo('explorar')}return}if(!id){cerrarFicha();return}irA(id)}
   }
 
   // ---------- modo Practicar ----------
@@ -544,17 +558,11 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null}={}){
     el.dataset.capa=ui.actual?.modo==='mapa'?ui.actual.capa:'';
   }
   function pintarSub(){
-    const r=resumen(tarjetas,S),L=nivelActual(tarjetas,S);
-    const nc=colaFallos(tarjetas,S).length;
-    el.querySelector('#terrSub').textContent=`${L.nombre} · ${r.aprendidas} de ${r.total} aprendidas${r.venc?` · ${r.venc} por repasar`:''}`;
+    const c=contador(tarjetas,S,{limite:limiteNuevas()}),cur=ui.modo==='practicar'&&ui.actual?({nueva:'new',cola:'learning',repaso:'review'})[ui.tipo]:'';
+    el.querySelector('#terrSub').innerHTML=[['new',c.nuevas,'nuevas'],['learning',c.fallos,'falladas'],['review',c.repasos,'repasos']].map(([k,n,t])=>`<span class="${k}${cur===k?' cur':''}" title="${n} ${t}">${n}</span>`).join('');
+    const tot=c.hechas+c.nuevas+c.fallos+c.repasos;el.querySelector('#terrProg i').style.width=(tot?Math.round(c.hechas/tot*100):0)+'%';
   }
-  function filtrosHTML(){
-    return `<div class="terr-fil" role="group" aria-label="Qué practicar">
-      <select id="terrNivel" aria-label="Nivel"><option value="0">Ruta recomendada</option>${NIVELES.map(L=>`<option value="${L.n}"${ui.nivel===L.n?' selected':''}>${L.n}. ${L.nombre}</option>`).join('')}</select>
-      ${(()=>{const nc=colaFallos(tarjetas,S).length;return ui.soloCola?`<button class="btn sec terr-cola on" id="terrCola" aria-pressed="true">Saliendo de la cola · ${nc}</button>`:nc?`<button class="btn sec terr-cola" id="terrCola" aria-pressed="false" title="Repasa ya lo que has fallado, empezando por lo que peor te sabes">Cola de fallos · ${nc}</button>`:''})()}
-      <select id="terrCom" aria-label="Comarca"><option value="">Todas las comarcas</option>${pkg.comarcas.map(c=>`<option value="${c.id}"${ui.comarca===c.id?' selected':''}>${esc(c.nombre)}</option>`).join('')}</select>
-    </div>`;
-  }
+  const filtrosHTML=()=>''; // 10/12 (usuario): sin «Ruta recomendada», «Todas las comarcas» ni «Cola de fallos»
   // ---------- bloques de respuesta (listas, recorridos, tablas, reglas) ----------
   let enlazar=false; // en Practicar los nombres no son enlaces (no distraen); en Explorar y Esquemas sí
   const ref=x=>{if(typeof x==='string'&&ix.by.has(x)){const n=esc(ix.nom(x));return enlazar?`<button class="terr-link plain" data-ir="${esc(x)}">${n}</button>`:`<span>${n}</span>`}return esc(x)};
@@ -609,11 +617,11 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null}={}){
       }else{res=bloques(tj.r);marcar(tj.resaltar||[],'on',true)}
       const autoeval=tj.modo==='pregunta',sug=autoeval?'':(ui.resultado?'good':'again'),bloq=!autoeval&&!ui.resultado;
       cuerpo=`${res}<div class="terr-notas" role="group" aria-label="¿Cómo lo recordabas?">
-        <button class="tn again${sug==='again'?' sug':''}" data-nota="again"><kbd>1</kbd>Otra vez</button>
-        <button class="tn hard" data-nota="hard"${bloq?' disabled':''}><kbd>2</kbd>Difícil</button>
-        <button class="tn good${sug==='good'?' sug':''}" data-nota="good"${bloq?' disabled':''}><kbd>3</kbd>Bien</button></div>`;
+        <button class="tn again${sug==='again'?' sug':''}" data-nota="again" title="Otra vez (1)">Otra vez</button>
+        <button class="tn hard" data-nota="hard" title="Difícil (2)"${bloq?' disabled':''}>Difícil</button>
+        <button class="tn good${sug==='good'?' sug':''}" data-nota="good" title="Bien (3)"${bloq?' disabled':''}>Bien</button></div>`;
       const caja=cajaDe(expandir(tj.modo==='mapa'?[...tj.ok,...(ui.pulsado?[ui.pulsado]:[])]:(tj.resaltar||[])));
-      if(caja&&(caja.w<vb.w*.12||caja.x<vb.x||caja.y<vb.y||caja.x+caja.w>vb.x+vb.w||caja.y+caja.h>vb.y+vb.h))encajar(caja,1.2);
+      if(caja&&(caja.w<vb.w*.12||caja.x<vb.x||caja.y<vb.y||caja.x+caja.w>vb.x+vb.w||caja.y+caja.h>vb.y+vb.h)){if(!ui.vbAntes)ui.vbAntes={...vb};encajar(caja,1.2)}
     }
     side.innerHTML=`${filtrosHTML()}<div class="terr-card" data-modo="${tj.modo}">
       <p class="terr-tag terr-tag-${ui.tipo==='nueva'?'nueva':ui.tipo==='cola'?'fallo':'rep'}">${ui.tipo==='nueva'?'Nueva':ui.tipo==='cola'?'Fallada':'Repaso'}${tj.examen?' · tipo examen':''}</p>
@@ -630,13 +638,11 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null}={}){
     const tj=ui.actual;if(!tj||ui.fase!=='respuesta')return;
     if(tj.modo!=='pregunta'&&!ui.resultado&&nota!=='again')return;
     S=responder(S,tj.id,nota);guardarEstado(usuario,S);programarSubida();
+    if(ui.vbAntes){vb=ui.vbAntes;ui.vbAntes=null;limitar();aplicar()} // vuelve al zoom que tenías antes de responder
     cargar(tj.id);pintarTarjeta();
   }
-  function enlazarFiltros(){
-    side.querySelector('#terrNivel').onchange=e=>{ui.nivel=Number(e.target.value);cargar();pintarTarjeta()};
-    const bc=side.querySelector('#terrCola');if(bc)bc.onclick=()=>{ui.soloCola=!ui.soloCola;cargar(ui.actual?.id||null);pintarTarjeta()};
-    side.querySelector('#terrCom').onchange=e=>{ui.comarca=e.target.value||null;cargar();pintarTarjeta();if(ui.comarca){const c=cajaDe(ix.by.get(ui.comarca).municipios);if(c)encajar(c,.3)}};
-  }
+  const enlazarFiltros=()=>{};
+
 
   // ---------- modo Explorar ----------
   const fila=(t,ids)=>{if(!ids||!ids.length)return '';const ch=`<div class="terr-chips">${ids.map(id=>`<span class="terr-chip">${sw(ix.by.get(id)?.cat==='comarca'?id:null)}${ref(id)}</span>`).join('')}</div>`;
@@ -676,6 +682,13 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null}={}){
   function arroyosDe(id){const as=pkg.arroyos.filter(a=>a.destino===id);if(!as.length)return '';
     const grupos=as.some(a=>a.cara)?[['Cara norte',as.filter(a=>a.cara==='norte')],['Cara sur',as.filter(a=>a.cara==='sur')]]:[['',as]];
     return `<details class="terr-row"><summary><h4>Arroyos que recibe (${as.length})</h4></summary>${grupos.map(([t,xs])=>xs.length?`${t?`<p class="terr-sub2">${t}</p>`:''}${bloques([{k:'tabla',cols:['Arroyo','Municipios'],filas:xs.map(a=>[{id:a.id},{ids:a.municipios}])}])}`:'').join('')}</details>`}
+  // Explorar (10/12): las fichas guardan de dónde vienes (botón atrás) y una comarca se puede aislar en el mapa.
+  function irA(id,sinPintar=false){if(ui.sel&&ui.sel!==id){ui.hist.push(ui.sel);if(ui.hist.length>30)ui.hist.shift()}ui.sel=id;if(!sinPintar)pintarExplorar()}
+  function atras(){ui.sel=ui.hist.pop()||null;pintarExplorar()}
+  function cerrarFicha(){ui.sel=null;ui.hist=[];pintarExplorar()}
+  function aislar(cid){svg.querySelectorAll('.ais').forEach(x=>x.classList.remove('ais'));ui.aislar=cid||null;
+    if(cid){const c=ix.by.get(cid);for(const m of c.municipios){elMun.get(m)?.classList.add('ais');svg.querySelectorAll(`.lab-mun[data-id="${m}"]`).forEach(t=>t.classList.add('ais'))}el.dataset.aislar=cid;const caja=cajaDe(c.municipios);if(caja)encajar(caja,.15)}
+    else delete el.dataset.aislar}
   function pintarExplorar(){
     limpiar();pintarSub();enlazar=true;el.classList.remove('con-vias');
     const e=ui.sel&&ix.by.get(ui.sel);
@@ -685,22 +698,29 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null}={}){
       const pr=progresoComarcas(pkg,tarjetas,S);
       h=`<div class="terr-card"><h3>Progreso por comarca</h3><ul class="terr-prog">${pr.map(p=>`<li><button class="terr-link plain" data-ir="${p.id}">${sw(p.id)}${esc(p.nombre)}</button><span class="terr-bar"><i style="width:${p.total?Math.round(p.aprendidas/p.total*100):0}%"></i></span><span class="terr-pc">${p.total?Math.round(p.aprendidas/p.total*100):0}%</span></li>`).join('')}</ul>
       <p class="terr-mut">Toca cualquier municipio, río, embalse, sierra o carretera para ver todo lo que dice el temario.</p>
-      <p class="terr-mut terr-nube">${(()=>{const ns=apis().map(n=>n.nombre).filter(Boolean);return ns.length?`Tu progreso se guarda también en ${ns.join(' y ')}, y se sincroniza entre dispositivos.`:'Tu progreso se guarda solo en este dispositivo. Conecta Google Drive en Monkey (Herramientas › Sincronización y copias) para tenerlo también en tus otros dispositivos.'})()}</p>
+      <p class="terr-mut terr-nube">${(()=>{const ns=apis().map(n=>n.nombre).filter(Boolean);return ns.length?`Tu progreso se guarda también en ${ns.join(' y ')}, y se sincroniza entre dispositivos.`:'Tu progreso se guarda solo en este dispositivo. Conecta Google Drive (arriba) para tenerlo también en tus otros dispositivos.'})()}</p>
       <label class="terr-cfg">Tarjetas nuevas al día <select id="terrNuevas">${[10,20,30,50].map(n=>`<option${n===limiteNuevas()?' selected':''}>${n}</option>`).join('')}</select></label></div>`;
     }else{
       marcar([e.id],'on');if(e.cat==='carretera')el.classList.add('con-vias');
       const alrededor=e.cat==='pico'||e.cat==='arroyo'?e.municipios:e.cat==='laguna'||e.cat==='puerto'?[e.municipio]:null;
       if(alrededor)marcar(alrededor,'on');
-      h=`<div class="terr-card">${fichaHTML(e)}<div class="terr-acc"><button class="btn sec" id="terrCerrar">Cerrar</button></div></div>`;
+      const prev=ui.hist.length?ix.by.get(ui.hist[ui.hist.length-1]):null,comA=e.cat==='comarca'?e.id:e.cat==='municipio'?ix.munCom.get(e.id):null;
+      h=`<div class="terr-card terr-ficha">
+        <button class="terr-x" id="terrCerrar" type="button" aria-label="Cerrar la ficha" title="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        ${prev?`<button class="terr-atras" id="terrAtras" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${esc(prev.nombre)}</button>`:''}
+        ${fichaHTML(e)}
+        ${comA?`<button class="terr-aislar${ui.aislar===comA?' on':''}" id="terrAislar" type="button" aria-pressed="${ui.aislar===comA}">${ui.aislar===comA?'Ver toda la provincia':e.cat==='comarca'?'Ver solo esta comarca':'Ver solo su comarca'}</button>`:''}</div>`;
       const caja=cajaDe(expandir(alrededor||[e.id]));
       if(caja&&(caja.x<vb.x||caja.y<vb.y||caja.x+caja.w>vb.x+vb.w||caja.y+caja.h>vb.y+vb.h))encajar(caja,.8);
     }
     side.innerHTML=buscar+h;
-    side.querySelector('#terrCerrar')?.addEventListener('click',()=>{ui.sel=null;pintarExplorar()});
+    side.querySelector('#terrCerrar')?.addEventListener('click',cerrarFicha);
+    side.querySelector('#terrAtras')?.addEventListener('click',atras);
+    side.querySelector('#terrAislar')?.addEventListener('click',()=>{const cid=e.cat==='comarca'?e.id:ix.munCom.get(e.id);aislar(ui.aislar===cid?null:cid);if(!ui.aislar)encajar(FULL,0);pintarExplorar()});
     side.querySelector('#terrNuevas')?.addEventListener('change',e=>{S={...S,config:{...(S.config||{}),nuevas:Number(e.target.value),t:Date.now()}};guardarEstado(usuario,S);ui.actual=null;programarSubida(true)});
-    side.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{ui.sel=b.dataset.ir;pintarExplorar()});
+    side.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>irA(b.dataset.ir));
     const bus=side.querySelector('#terrBusca');
-    bus.onchange=()=>{const v=bus.value.trim().toLowerCase();const x=[...ix.by.values()].find(o=>o.nombre.toLowerCase()===v);if(x){ui.sel=x.id;pintarExplorar()}};
+    bus.onchange=()=>{const v=bus.value.trim().toLowerCase();const x=[...ix.by.values()].find(o=>o.nombre.toLowerCase()===v);if(x)irA(x.id)};
   }
 
   // ---------- modo Esquemas: el temario organizado para estudiar ----------
@@ -714,56 +734,103 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null}={}){
   }
   function pintarEsquemas(){
     limpiar();pintarSub();enlazar=true;el.classList.remove('con-vias');
-    const S2=(id,t,html,abierto=false)=>`<details class="terr-esq" id="esq-${id}"${abierto?' open':''}><summary><h3>${t}</h3></summary><div class="terr-esq-b">${html}</div></details>`;
     const rioTajo=pkg.rios.find(r=>r.id==='rio-tajo'),cig=pkg.rios.find(r=>r.id==='rio-cigueela'||r.corto==='Cigüela'),mil=pkg.rios.find(r=>r.corto==='Milagro');
     const cij=pkg.embalses.find(e=>e.id==='emb-cijara');
-    const comarcas=`<div class="terr-grid">${[...pkg.comarcas].sort((a,b)=>b.municipios.length-a.municipios.length).map(c=>`<div class="terr-com"><p>${sw(c.id)}${ref(c.id)} <span class="terr-mut">${c.municipios.length}</span></p><details><summary>Municipios</summary><ul class="terr-cols">${porNombre(c.municipios).map(m=>`<li>${ref(m)}</li>`).join('')}</ul></details></div>`).join('')}</div>`;
-    const fluvial=`<div class="terr-arbol"><p class="terr-sub2">Cuenca del Tajo</p><ul><li>${arbolRio(rioTajo)}</li></ul>
-      <p class="terr-sub2">Afluentes del Guadiana</p><ul><li>${cig?arbolRio(cig):''}</li></ul>
-      <p class="terr-sub2">Otros</p><ul><li>${mil?arbolRio(mil):''}</li></ul>
-      ${cij?`<p class="terr-sub2"><span>Embalse de Cíjara · ${ref(cij.municipio)}</span></p><ul>${cij.rios_entrantes.map(id=>`<li>${arbolRio(ix.by.get(id))}</li>`).join('')}</ul>`:''}</div>
-      <p class="terr-mut">Margen derecha: ríos que bajan del norte (Sistema Central). Margen izquierda: los que bajan de los Montes de Toledo.</p>`;
     const embalses=bloques([{k:'tabla',cols:['Embalse','Río','Municipio','Arroyos'],filas:[...pkg.embalses].sort((a,b)=>(ix.nom(a.rio)||'~').localeCompare(ix.nom(b.rio)||'~','es')).map(e=>[{id:e.id},e.rio?{id:e.rio}:'—',e.municipio?{id:e.municipio}:'—',String(pkg.arroyos.filter(a=>a.destino===e.id).length||'—')])}])+'<p class="terr-mut">El Canal de Castrejón une los embalses de Castrejón y de Castrejón-Carpio.</p>';
     // sierras agrupadas por la comarca de sus picos
     const porCom=new Map();for(const s of pkg.sierras){const c=s.municipios.length?ix.munCom.get(s.municipios[0]):null;if(!porCom.has(c))porCom.set(c,[]);porCom.get(c).push(s)}
-    const sierras=[...porCom].sort((a,b)=>(comIdx.get(a[0])??99)-(comIdx.get(b[0])??99)).map(([c,ss])=>`<p class="terr-sub2">${sw(c)}${esc(ix.nom(c)||'Sin comarca')}</p>${ss.map(s=>{const ps=pkg.picos.filter(p=>p.sierra===s.id).sort((a,b)=>b.altitud-a.altitud);
-      return `<div class="terr-sie"><h4>${ref(s.id)} <span class="terr-mut">${ps.length} pico${ps.length===1?'':'s'}</span></h4>${bloques([{k:'tabla',cols:['Pico','Altitud','Municipio','Palabra'],filas:ps.map(p=>[{id:p.id},`${p.altitud} m`,{ids:p.municipios},p.mnemo||''])}])}</div>`}).join('')}`).join('');
     const sinS=pkg.picos.filter(p=>!p.sierra);
     const top=[...pkg.picos].sort((a,b)=>b.altitud-a.altitud).slice(0,10);
     const pares=pkg.picos.filter(p=>p.confundir).sort((a,b)=>a.confundir.marca.localeCompare(b.confundir.marca));
-    const picos=`<p class="terr-sub2">Los 10 picos más altos</p>${bloques([{k:'tabla',cols:['','Pico','Altitud','Sierra'],filas:top.map((p,i)=>[String(i+1),{id:p.id},`${p.altitud} m`,p.sierra?{id:p.sierra}:'—'])}])}
-      <p class="terr-sub2">No confundir (marcados en el temario)</p>${bloques([{k:'tabla',cols:['','Pico','Altitud','Municipio'],filas:pares.map(p=>[p.confundir.marca,{id:p.id},`${p.altitud} m`,{ids:p.municipios}])}])}
-      ${sierras}${sinS.length?`<p class="terr-sub2">Sin sierra en el temario</p>${bloques([{k:'tabla',cols:['Pico','Altitud','Municipio'],filas:sinS.map(p=>[{id:p.id},`${p.altitud} m`,p.municipios.length?{ids:p.municipios}:'sin indicar'])}])}`:''}`;
     const puertos=bloques([{k:'tabla',cols:['Puerto','Altitud','Municipio'],filas:(pkg.puertos||[]).map(q=>[{id:q.id},q.altitud?`${q.altitud} m`:'—',{id:q.municipio}])}]);
     const lagC=new Map();for(const l of pkg.lagunas){const c=ix.munCom.get(l.municipio);if(!lagC.has(c))lagC.set(c,new Map());const m=lagC.get(c);if(!m.has(l.municipio))m.set(l.municipio,[]);m.get(l.municipio).push(l.id)}
-    const lagunas=[...lagC].map(([c,ms])=>`<p class="terr-sub2">${sw(c)}${esc(ix.nom(c))}</p>${bloques([{k:'tabla',cols:['Municipio','Lagunas'],filas:[...ms].map(([m,ls])=>[{id:m},{ids:ls}])}])}`).join('');
     const dests=[...new Set(pkg.arroyos.map(a=>a.destino).filter(Boolean))];
-    const arroyos=dests.map(d=>{const as=pkg.arroyos.filter(a=>a.destino===d);const gr=as.some(a=>a.cara)?[['Cara norte',as.filter(a=>a.cara==='norte')],['Cara sur',as.filter(a=>a.cara==='sur')]]:[['',as]];
-      return `<details class="terr-row"><summary><h4>${ix.by.get(d)?.cat==='embalse'?'Embalse':'Río'}: ${esc(ix.nom(d))} (${as.length})</h4></summary>${gr.map(([t,xs])=>xs.length?`${t?`<p class="terr-sub2">${t}</p>`:''}${bloques([{k:'tabla',cols:['Arroyo','Municipios'],filas:xs.map(a=>[{id:a.id},{ids:a.municipios}])}])}`:'').join('')}</details>`}).join('');
     const GR=[['Autovías y autopistas',['autovia','autopista']],['Nacionales',['nacional']],['Autonómicas',['autonomica']],['Locales y variantes',['local','variante']]];
-    const carreteras=GR.map(([t,ts])=>{const vs=pkg.carreteras.filter(v=>ts.includes(v.tipo));if(!vs.length)return '';
-      return `<p class="terr-sub2">${t}</p>${vs.map(v=>{const rec=(v.recorrido||[]).filter(x=>x.mun);const ns=v.nudos.map(id=>ix.by.get(id)).filter(Boolean);
-        return `<div class="terr-via"><h4>${ref(v.id)} ${v.sentido?`<span class="terr-mut">${esc(v.sentido)}</span>`:''}</h4>${rec.length?rutaHTML(rec,{compacta:true}):''}${ns.length?`<details><summary>Nudos y enlaces (${ns.length})</summary>${bloques([{k:'tabla',cols:['Nº','Enlace con','Municipio'],filas:ns.map(n=>[String(n.orden),n.enlace.join(' / '),n.lugar])}])}</details>`:''}</div>`}).join('')}`}).join('')+'<p class="terr-mut">* En rojo y con asterisco en el mapa del temario.</p>';
-    side.innerHTML=`<div class="terr-esqs">
-      ${S2('comarcas','Comarcas y municipios',comarcas,true)}${S2('fluvial','Red fluvial',fluvial)}${S2('embalses','Embalses',embalses)}
-      ${S2('picos','Sierras y picos',picos)}${S2('puertos','Puertos',puertos)}${S2('lagunas','Lagunas',lagunas)}${S2('arroyos','Arroyos',arroyos)}
-      ${S2('carreteras','Carreteras',carreteras)}
-      <p class="terr-mut">Pendiente de validar: ${esc(pkg.pendiente.join(' '))}</p></div>`;
-    side.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{ui.sel=b.dataset.ir;cambiarModo('explorar')});
+    // 10/12 (usuario: «mucha información junta que no sé cómo estudiarme»): Esquemas se estudia por temas pequeños.
+    // Cada tema enseña en el mapa solo lo suyo, se pasa con Anterior/Siguiente y se puede «Tapar» para ponerse a prueba.
+    const U=[],add=(g,id,t,n,html,o={})=>U.push({g,id,t,n,html,marca:o.marca||[],capa:o.capa||'',aislarCom:o.aislarCom||null});
+    const lst=(ids,{num=false,extra=null}={})=>`<${num?'ol':'ul'} class="terr-esq-l${num?' num':''}">${ids.map(x=>`<li>${ix.by.get(x)?.cat==='comarca'?sw(x):''}<span class="nm">${ref(x)}</span>${extra?`<span class="terr-mut">${extra(x)}</span>`:''}</li>`).join('')}</${num?'ol':'ul'}>`;
+    const cs=[...pkg.comarcas].sort((a,b)=>b.municipios.length-a.municipios.length);
+    add('Comarcas','comarcas','Las 10 comarcas',10,lst(cs.map(c=>c.id),{num:true,extra:x=>`${ix.by.get(x).municipios.length} municipios`})+'<p class="terr-mut">De más a menos municipios.</p>',{marca:cs.map(c=>c.id),capa:'comarca'});
+    for(const c of cs)add('Municipios de cada comarca','mun-'+c.id,c.nombre,c.municipios.length,`<ul class="terr-esq-l terr-cols">${porNombre(c.municipios).map(m=>`<li><span class="nm">${ref(m)}</span></li>`).join('')}</ul>`,{capa:'municipio',aislarCom:c.id});
+    const desc=(r,v=new Set())=>{v.add(r.id);for(const n of [...(r.afluentes_der||[]),...(r.afluentes_izq||[]),...(r.afluentes||[])]){const x=pkg.rios.find(y=>y.corto===n);if(x&&!v.has(x.id))desc(x,v)}return [...v]};
+    const arbol=r=>`<div class="terr-arbol"><ul><li>${arbolRio(r)}</li></ul></div>`;
+    if(rioTajo){const ids=desc(rioTajo);add('Ríos y embalses','tajo','Cuenca del Tajo',ids.length,arbol(rioTajo)+'<p class="terr-mut">Margen derecha: bajan del norte (Sistema Central). Margen izquierda: bajan de los Montes de Toledo.</p>',{marca:ids,capa:'rio'})}
+    if(cig){const ids=desc(cig);add('Ríos y embalses','guadiana','Afluentes del Guadiana',ids.length,arbol(cig),{marca:ids,capa:'rio'})}
+    if(mil){const ids=desc(mil);add('Ríos y embalses','milagro',mil.nombre,ids.length,arbol(mil),{marca:ids,capa:'rio'})}
+    if(cij)add('Ríos y embalses','cijara','Embalse de Cíjara',cij.rios_entrantes.length,`<p>En ${ref(cij.municipio)}. Ríos que entran:</p><div class="terr-arbol"><ul>${cij.rios_entrantes.map(id=>`<li>${arbolRio(ix.by.get(id))}</li>`).join('')}</ul></div>`,{marca:[cij.id,...cij.rios_entrantes],capa:'embalse'});
+    add('Ríos y embalses','embalses','Los 21 embalses',pkg.embalses.length,embalses,{marca:pkg.embalses.map(e=>e.id),capa:'embalse'});
+    add('Sierras y picos','top10','Los 10 picos más altos',10,bloques([{k:'tabla',cols:['','Pico','Altitud','Sierra'],filas:top.map((p,i)=>[String(i+1),{id:p.id},`${p.altitud} m`,p.sierra?{id:p.sierra}:'—'])}]),{marca:[...new Set(top.map(p=>p.sierra).filter(Boolean))],capa:'sierra'});
+    if(pares.length)add('Sierras y picos','pares','No confundir',pares.length,bloques([{k:'tabla',cols:['','Pico','Altitud','Municipio'],filas:pares.map(p=>[p.confundir.marca,{id:p.id},`${p.altitud} m`,{ids:p.municipios}])}])+'<p class="terr-mut">Parejas marcadas en el temario.</p>',{marca:[...new Set(pares.map(p=>p.sierra).filter(Boolean))],capa:'sierra'});
+    for(const [c,ss] of [...porCom].sort((a,b)=>(comIdx.get(a[0])??99)-(comIdx.get(b[0])??99))){
+      const n=ss.reduce((k,x)=>k+pkg.picos.filter(p=>p.sierra===x.id).length,0);
+      add('Sierras y picos','sie-'+(c||'x'),c?`Sierras de ${ix.nom(c)}`:'Otras sierras',n,ss.map(x=>{const ps=pkg.picos.filter(p=>p.sierra===x.id).sort((a,b)=>b.altitud-a.altitud);
+        return `<h4 class="terr-esq-h">${ref(x.id)}</h4>${ps.length?bloques([{k:'tabla',cols:['Pico','Altitud','Municipio','Palabra'],filas:ps.map(p=>[{id:p.id},`${p.altitud} m`,{ids:p.municipios},p.mnemo||''])}]):'<p class="terr-mut">Sin picos en el temario.</p>'}`}).join(''),{marca:ss.map(x=>x.id),capa:'sierra'})}
+    if(sinS.length)add('Sierras y picos','sin-sierra','Picos sin sierra',sinS.length,bloques([{k:'tabla',cols:['Pico','Altitud','Municipio'],filas:sinS.map(p=>[{id:p.id},`${p.altitud} m`,p.municipios.length?{ids:p.municipios}:'sin indicar'])}]),{capa:'sierra'});
+    if(pkg.puertos?.length)add('Sierras y picos','puertos','Puertos',pkg.puertos.length,puertos,{marca:pkg.puertos.map(q=>q.municipio).filter(Boolean),capa:'municipio'});
+    for(const [c,ms] of lagC)add('Lagunas','lag-'+c,`Lagunas de ${ix.nom(c)}`,[...ms.values()].flat().length,bloques([{k:'tabla',cols:['Municipio','Lagunas'],filas:[...ms].map(([m,ls])=>[{id:m},{ids:ls}])}]),{marca:[...ms.keys()],capa:'municipio'});
+    for(const d of dests){const as=pkg.arroyos.filter(a=>a.destino===d);const gr=as.some(a=>a.cara)?[['Cara norte',as.filter(a=>a.cara==='norte')],['Cara sur',as.filter(a=>a.cara==='sur')]]:[['',as]];
+      add('Arroyos','arr-'+d,`Arroyos al ${ix.by.get(d)?.cat==='embalse'?'embalse':'río'} ${ix.nom(d).replace(/^(Río|Embalse de|Embalse del|Embalse) /,'')}`,as.length,gr.map(([t,xs])=>xs.length?`${t?`<h4 class="terr-esq-h">${t}</h4>`:''}${bloques([{k:'tabla',cols:['Arroyo','Municipios'],filas:xs.map(a=>[{id:a.id},{ids:a.municipios}])}])}`:'').join(''),{marca:[d],capa:ix.by.get(d)?.cat==='embalse'?'embalse':'rio'})}
+    for(const [t,ts] of GR){const vs=pkg.carreteras.filter(v=>ts.includes(v.tipo));if(!vs.length)continue;
+      add('Carreteras','via-'+ts[0],t,vs.length,vs.map(v=>{const rec=(v.recorrido||[]).filter(x=>x.mun);const ns=v.nudos.map(id=>ix.by.get(id)).filter(Boolean);
+        return `<div class="terr-via"><h4 class="terr-esq-h">${ref(v.id)} ${v.sentido?`<span class="terr-mut">${esc(v.sentido)}</span>`:''}</h4>${rec.length?rutaHTML(rec,{compacta:true}):''}${ns.length?`<details><summary>Nudos y enlaces (${ns.length})</summary>${bloques([{k:'tabla',cols:['Nº','Enlace con','Municipio'],filas:ns.map(n=>[String(n.orden),n.enlace.join(' / '),n.lugar])}])}</details>`:''}</div>`}).join('')+'<p class="terr-mut">* En rojo y con asterisco en el mapa del temario.</p>',{marca:vs.map(v=>v.id),capa:'via'})}
+    const i=U.findIndex(u=>u.id===ui.esq);
+    el.classList.remove('tapar');
+    if(i<0){ // índice
+      el.dataset.capa='';encajar(FULL,0);
+      const grupos=[...new Set(U.map(u=>u.g))];
+      side.innerHTML=`<div class="terr-card terr-esq-ind"><h3>Esquemas</h3><p class="terr-mut">Elige un tema: el mapa enseña solo lo suyo.</p>
+        ${grupos.map(g=>{const us=U.filter(u=>u.g===g),abierto=us.length===1||g===ui.esqGrupo;
+          return us.length===1?`<div class="terr-esq-its uno"><button class="terr-esq-it" data-u="${esc(us[0].id)}" type="button"><span>${esc(us[0].t)}</span><span class="terr-mut">${us[0].n}</span></button></div>`
+          :`<details class="terr-esq-grp" data-g="${esc(g)}"${abierto?' open':''}><summary><span>${esc(g)}</span><span class="terr-mut">${us.length} temas</span></summary><div class="terr-esq-its">${us.map(u=>`<button class="terr-esq-it" data-u="${esc(u.id)}" type="button"><span>${esc(u.t)}</span><span class="terr-mut">${u.n}</span></button>`).join('')}</div></details>`}).join('')}
+        <p class="terr-mut terr-esq-nota">Pendiente de validar: ${esc(pkg.pendiente.join(' '))}</p></div>`;
+      side.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{ui.esq=b.dataset.u;ui.esqGrupo=U.find(u=>u.id===ui.esq)?.g;pintarEsquemas();side.scrollIntoView?.({block:'nearest'})});
+      return;
+    }
+    const u=U[i];el.dataset.capa=u.capa;
+    if(u.aislarCom)aislar(u.aislarCom);else{if(ui.aislar)aislar(null);if(u.marca.length){marcar(u.marca,'on',true);const caja=cajaDe(expandir(u.marca));if(caja)encajar(caja,.25)}else encajar(FULL,0)}
+    side.innerHTML=`<div class="terr-card terr-esq-u">
+      <div class="terr-esq-top"><button class="terr-atras" id="esqIndice" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Esquemas</button><span class="terr-mut">${esc(u.g)}</span></div>
+      <h3 class="terr-q">${esc(u.t)}</h3>
+      <div class="terr-esq-b">${u.html}</div>
+      <div class="terr-esq-pie">
+        <button class="terr-esq-tapar" id="esqTapar" type="button" aria-pressed="false">Tapar nombres</button>
+        <div class="terr-esq-pasos"><button type="button" id="esqAnt" aria-label="Tema anterior"${i?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="terr-mut">${i+1} / ${U.length}</span><button type="button" id="esqSig" aria-label="Tema siguiente"${i<U.length-1?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+      </div></div>`;
+    const ir=k=>{ui.esq=U[k]?.id||null;pintarEsquemas()};
+    side.querySelector('#esqIndice').onclick=()=>ir(-1);
+    side.querySelector('#esqAnt').onclick=()=>ir(i-1);side.querySelector('#esqSig').onclick=()=>ir(i+1);
+    const bt=side.querySelector('#esqTapar');
+    bt.onclick=()=>{const on=!el.classList.contains('tapar');el.classList.toggle('tapar',on);bt.setAttribute('aria-pressed',on);bt.textContent=on?'Destapar todo':'Tapar nombres';side.querySelectorAll('.visto').forEach(x=>x.classList.remove('visto'))};
+    // con los nombres tapados, tocar uno lo destapa (y no salta a Explorar)
+    side.querySelector('.terr-esq-b').addEventListener('click',e=>{if(!el.classList.contains('tapar'))return;const t=e.target.closest('.terr-link,td.num,.terr-palabra,.nm span');if(t&&!t.classList.contains('visto')){e.preventDefault();e.stopImmediatePropagation();t.classList.add('visto')}},true);
+    side.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{irA(b.dataset.ir,true);cambiarModo('explorar')});
   }
 
   // ---------- modo y teclado ----------
-  function cambiarModo(m){ui.modo=m;el.dataset.modo=m;el.querySelectorAll('[data-modo]').forEach(b=>b.tagName==='BUTTON'&&b.parentElement.classList.contains('terr-seg')&&b.setAttribute('aria-selected',String(b.dataset.modo===m)));
+  function cambiarModo(m){if(ui.aislar&&(m!=='explorar'||ui.modo==='esquemas'))aislar(null);if(m!=='esquemas')el.classList.remove('tapar');ui.modo=m;el.dataset.modo=m;el.querySelectorAll('[data-modo]').forEach(b=>b.tagName==='BUTTON'&&b.parentElement.classList.contains('terr-seg')&&b.setAttribute('aria-selected',String(b.dataset.modo===m)));
     if(m==='practicar'){if(!ui.actual)cargar();el.dataset.capa=ui.actual?.modo==='mapa'?ui.actual.capa:'';pintarTarjeta()}else if(m==='esquemas'){el.dataset.capa='';pintarEsquemas()}else{el.dataset.capa='';pintarExplorar()}}
   el.querySelector('.terr-seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)cambiarModo(b.dataset.modo)});
   const tecla=e=>{if(!el.isConnected){document.removeEventListener('keydown',tecla);return}
     if(e.target.closest('input,select,textarea'))return;
+    if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey){alternarFull();return}
+    if(e.key==='Escape'&&el.classList.contains('terr-full')&&!document.fullscreenElement){ponFull(false);return}
     if(e.key==='+'||e.key==='=')zoom(1.6);else if(e.key==='-')zoom(1/1.6);else if(e.key==='0')encajar(FULL,0);
     else if(ui.modo==='practicar'&&ui.actual){
       if(ui.fase==='pregunta'&&ui.actual.modo==='test'){const k=e.key.toUpperCase(),i='ABCD'.indexOf(k)>=0?'ABCD'.indexOf(k):['1','2','3','4'].indexOf(e.key);if(i>=0)elegir(i)}
       else if(ui.fase==='pregunta'&&(e.key===' '||e.key==='Enter')&&ui.actual.modo==='pregunta'){e.preventDefault();ui.fase='respuesta';pintarTarjeta()}
       else if(ui.fase==='respuesta'&&['1','2','3'].includes(e.key)){calificar({1:'again',2:'hard',3:'good'}[e.key])}}};
   document.addEventListener('keydown',tecla);
+  // ---------- pantalla completa (10/12): mapa y preguntas juntos; en iPhone, sin API, ocupa la ventana ----------
+  const bFull=el.querySelector('#terrFull');
+  const ponFull=on=>{el.classList.toggle('terr-full',on);bFull.setAttribute('aria-pressed',on);bFull.innerHTML=on?ICO.salirPantalla:ICO.pantalla;
+    bFull.setAttribute('aria-label',on?'Salir de pantalla completa (F)':'Pantalla completa (F)');bFull.title=bFull.getAttribute('aria-label');
+    requestAnimationFrame(()=>{limitar();aplicar()})};
+  const alternarFull=()=>{const on=!el.classList.contains('terr-full');ponFull(on);
+    if(on){try{el.requestFullscreen?.({navigationUI:'hide'}).catch(()=>{})}catch(e){}}else if(document.fullscreenElement){document.exitFullscreen().catch(()=>{})}};
+  bFull.onclick=alternarFull;
+  const alCambiarFull=()=>{if(!el.isConnected){document.removeEventListener('fullscreenchange',alCambiarFull);return}if(!document.fullscreenElement&&el.classList.contains('terr-full'))ponFull(false)};
+  document.addEventListener('fullscreenchange',alCambiarFull);
   // ---------- nube ----------
   let subirT=null,subiendo=false,pendiente=false,nubeEstado='';
   // nube puede ser un destino o varios (9/12: tu Google Drive; nunca nuestra cuota); cada uno se lee y se escribe aparte.
@@ -775,11 +842,23 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null}={}){
   const alSalir=()=>{if(pendiente){clearTimeout(subirT);subir().catch(()=>{})}};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')alSalir()});addEventListener('pagehide',alSalir);
   const alCambiar=()=>setTimeout(()=>{if(!el.isConnected){removeEventListener('hashchange',alCambiar);alSalir()}},0);addEventListener('hashchange',alCambiar);
-  (async()=>{if(esperarNube){try{await esperarNube}catch(e){}}const ns=apis();if(!ns.length)return;try{const ds=await Promise.allSettled(ns.map(n=>n.leer()));let remoto=null;
+  async function leerNube(){const ns=apis();if(!ns.length)return;try{const ds=await Promise.allSettled(ns.map(n=>n.leer()));let remoto=null;
       for(const r of ds){const x=r.status==='fulfilled'&&r.value&&expandir(r.value.e);if(x)remoto=remoto?fusionarEstados(remoto,x):x;}
       if(remoto){const antes=JSON.stringify(S.cartas);S=fusionarEstados(S,remoto);guardarEstado(usuario,S);
-      if(JSON.stringify(S.cartas)!==antes){if(ui.modo==='practicar'&&ui.fase==='pregunta'){cargar();pintarTarjeta()}else pintarSub()}}
-    nubeEstado='ok';if(!remoto||Object.keys(S.cartas).length!==Object.keys(remoto.cartas).length)programarSubida(true)}catch(e){nubeEstado='error'}})();
+      if(JSON.stringify(S.cartas)!==antes){if(ui.modo==='practicar'&&ui.fase!=='respuesta'){cargar();pintarTarjeta()}else pintarSub()}}
+    nubeEstado='ok';if(!remoto||Object.keys(S.cartas).length!==Object.keys(remoto.cartas).length)programarSubida(true)}catch(e){nubeEstado='error'}}
+  // Permiso de Google Drive (10/12): si este dispositivo ya lo tenía, se renueva solo con el primer toque o tecla
+  // (Google exige un gesto); si nunca se conectó, el panel ofrece «Conectar Google Drive».
+  let pidiendo=false;
+  const sinDrive=()=>!!drive?.disponible()&&!drive.conPermiso();
+  async function conectarDrive(){if(pidiendo||!drive)return false;pidiendo=true;try{await drive.pedir();await leerNube();pintarAvisoDrive();return true}catch(e){pintarAvisoDrive(e?.message);return false}finally{pidiendo=false}}
+  const alPrimerGesto=()=>{if(drive?.conectado()&&sinDrive())conectarDrive()};
+  el.addEventListener('pointerdown',alPrimerGesto,true);el.addEventListener('keydown',alPrimerGesto,true);
+  function pintarAvisoDrive(error){const c=el.querySelector('#terrDrive');if(!c)return;
+    const ver=sinDrive()&&!drive.conectado();c.hidden=!ver&&!error;if(c.hidden)return;
+    c.innerHTML=`<span>${error?esc(error):'Tu progreso solo está en este dispositivo.'}</span><button class="terr-drive-btn" type="button">Conectar Google Drive</button>`;
+    c.querySelector('button').onclick=e=>{e.stopPropagation();conectarDrive()}}
+  (async()=>{if(esperarNube){try{await esperarNube}catch(e){}}pintarAvisoDrive();await leerNube()})();
   cargar();cambiarModo('practicar');
   return {tarjetas,estado:()=>S};
 }

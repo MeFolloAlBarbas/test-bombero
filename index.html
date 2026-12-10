@@ -1133,10 +1133,13 @@ function toledoTerritorio(){
     return {nombre:'tu Google Drive',leer:async()=>{if(!DRV.hasToken())return null;const i=await id();if(!i)return null;return JSON.parse(await (await DRV.download(i)).text())},
       escribir:async data=>{if(!DRV.hasToken())throw new Error('Sin permiso de Google Drive');const b=new Blob([JSON.stringify(data)],{type:'application/json'}),i=await id();if(i)await DRV.overwrite(i,b);else fid=await DRV.upload(b,{name:nom,props:{k:'toledo'}})}}};
   const nube=()=>[fsNube(),drvNube()].filter(Boolean);
-  const drvP=import('./monkey/drive.js?v='+APPV).then(d=>{DRV=d;if(d.isOn()&&!d.hasToken())d.load().catch(()=>{})}).catch(()=>{});
+  // 10/12: Territorio pide él mismo el permiso de Drive (antes solo lo pedía Monkey y en el móvil no llegaba el progreso).
+  // El script de Google se carga siempre antes del primer toque, para que la ventana del permiso no la bloquee el navegador.
+  const drvP=import('./monkey/drive.js?v='+APPV).then(d=>{DRV=d;if(d.configured()&&!d.hasToken())d.load().catch(()=>{})}).catch(()=>{});
+  const drive={disponible:()=>!!DRV?.configured(),conectado:()=>!!DRV?.isOn(),conPermiso:()=>!!DRV?.hasToken(),pedir:()=>DRV?DRV.requestToken():Promise.reject(new Error('Google Drive aún se está cargando'))};
   const pre=terrPrecarga();
   // El mapa se abre sin esperar a Google Drive; la primera sincronización sí espera a que Drive esté cargado.
-  pre.mod.then(m=>m.mount(el,{usuario:NAME,volver:()=>setOpo('madrid'),nube,paquete:pre.buf,esperarNube:drvP}))
+  pre.mod.then(m=>m.mount(el,{usuario:NAME,volver:()=>setOpo('madrid'),nube,paquete:pre.buf,esperarNube:drvP,drive}))
     .catch(e=>{window.TERR_PRE=null;el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Territorio: '+esc(e&&e.message||e)+'. Recarga la página e inténtalo de nuevo.</p>'});
 }
 function render(){
