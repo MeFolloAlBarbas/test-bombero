@@ -253,7 +253,7 @@ export function claveEstado(usuario){return 'bm-toledo-territorio-'+String(usuar
 function comarcaSabida(s,comId){const c=s.cartas['com-loc:'+comId];return !!c&&(c.totalGood||0)+(c.totalHard||0)>0&&c.lastGrade!=='again'}
 // 10/12 (usuario): las tarjetas de altitud de los picos se mezclan desde el principio (son datos, no dependen del mapa).
 export const esAltitud=t=>t.id.startsWith('pic-alt:');
-export const CADA_ALTITUD=4; // una de cada 4 nuevas es de altitud mientras queden
+export const ALTITUD_DIA=2; // 10/12 (usuario): 2 nuevas de altitud al día, repartidas entre las nuevas
 export function disponible(t,s){
   if(t.nivel===1||esAltitud(t))return true;
   const l1=['com-loc:','com-nom:'];
@@ -302,8 +302,11 @@ export function siguiente(tarjetas,s,{ahora=Date.now(),nivel=0,comarca=null,limi
     const mejor=(lista)=>{let nueva=null,kn=null;for(const t of lista){const k=clave(t);if(!nueva||k[0]<kn[0]||(k[0]===kn[0]&&(k[1]<kn[1]||(k[1]===kn[1]&&k[2]<kn[2])))){nueva=t;kn=k}}return nueva;};
     const libres=tarjetas.filter(t=>!s.cartas[t.id]&&filtro(t)&&(nivel||disponible(t,s)));
     const frescas=libres.filter(t=>!vistasHoy.has(entidad(t.id)));
-    const tocaAltitud=!nivel&&usadas%CADA_ALTITUD===CADA_ALTITUD-1;
-    const nueva=(tocaAltitud&&mejor(frescas.filter(esAltitud)))||mejor(frescas.filter(t=>nivel||!esAltitud(t)))||mejor(frescas)||null;
+    const altHoy=nivel?0:tarjetas.filter(t=>esAltitud(t)&&s.cartas[t.id]?.firstAnsweredAt&&localDayKey(s.cartas[t.id].firstAnsweredAt)===hoy).length;
+    const hueco=Math.max(1,Math.floor((limite+extra)/(ALTITUD_DIA+1))); // con 20 al día: la 6.ª y la 12.ª nueva
+    const quedanOtras=frescas.some(t=>!esAltitud(t));
+    const tocaAltitud=!nivel&&altHoy<ALTITUD_DIA&&(usadas>=hueco*(altHoy+1)-1||!quedanOtras);
+    const nueva=(tocaAltitud&&mejor(frescas.filter(esAltitud)))||mejor(frescas.filter(t=>nivel||!esAltitud(t)))||null;
     if(nueva)return {tarjeta:nueva,tipo:'nueva'};
     const t=cola();if(t)return {tarjeta:t,tipo:'cola'};
     const hermana=mejor(libres);if(hermana)return {tarjeta:hermana,tipo:'nueva'};

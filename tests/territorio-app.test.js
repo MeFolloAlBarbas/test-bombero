@@ -178,10 +178,11 @@ test('9/12 noche: comarcas con capa propia, sin pantalla de elegir en Toledo y s
   assert.ok(html.includes("inicio:'#toledo/territorio'"));
 });
 
-test('10/12: las tarjetas de altitud se mezclan desde el principio (una de cada 4 nuevas)',async()=>{
+test('10/12: 2 tarjetas nuevas de altitud al día, repartidas y desde el principio',async()=>{
   const {siguiente,responder,disponible,esAltitud}=await import('../monkey/territorio-app.js');
   const T=crearTarjetas(pkg());let S={v:1,cartas:{},log:[]};const tipos=[];
-  for(let i=0;i<8;i++){const r=siguiente(T,S,{limite:50});if(!r.tarjeta)break;tipos.push(esAltitud(r.tarjeta));S=responder(S,r.tarjeta.id,'good');}
-  assert.equal(tipos[3],true,'la cuarta nueva es de altitud');
+  for(let i=0;i<20;i++){const r=siguiente(T,S,{limite:20});if(!r.tarjeta||r.tipo!=='nueva')break;tipos.push(esAltitud(r.tarjeta));S=responder(S,r.tarjeta.id,'good');}
   assert.ok(T.filter(esAltitud).every(t=>disponible(t,{cartas:{}})),'disponibles desde el principio');
+  assert.ok(tipos.filter(Boolean).length<=2,'como mucho 2 al día');
+  if(T.filter(esAltitud).length>=2&&tipos.length>=12)assert.equal(tipos.filter(Boolean).length,2);
 });
