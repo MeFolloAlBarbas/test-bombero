@@ -5,7 +5,8 @@ Este fichero es la referencia para las tareas programadas que generan preguntas 
 proyecto (`claude/entrenamiento-tests.md`); si hay contradicción, mandan las notas del proyecto.
 
 **Escritores y revisores leen solo `tandas/REGLAS_ESCRITOR.md`** (resumen de este fichero en ~90 líneas; usuario, 10/12/2026:
-optimizar el uso sin bajar número ni calidad). Las lecciones nuevas de cada noche se apuntan allí. Este fichero queda como
+optimizar el uso sin bajar número ni calidad). Lo aprendido cada noche se integra allí, reescribiendo la regla que
+toque (sin listas de lecciones ni capas); la sección «Lecciones aprendidas» de abajo ya no se amplía. Este fichero queda como
 referencia completa e historia; la tarea nocturna no necesita leerlo entero.
 
 ## Regla de oro (usuario, 25/11/2026)
