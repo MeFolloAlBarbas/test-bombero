@@ -177,3 +177,22 @@ test('10/12: 2 tarjetas nuevas de altitud al día, repartidas y desde el princip
   assert.ok(tipos.filter(Boolean).length<=2,'como mucho 2 al día');
   if(T.filter(esAltitud).length>=2&&tipos.length>=12)assert.equal(tipos.filter(Boolean).length,2);
 });
+
+test('10/12: ruta por bloques: todas las tarjetas en un bloque, «mira» antes de cada uno y el siguiente solo al acertar',async()=>{
+  const m=await import('../monkey/territorio-app.js');
+  const T=crearTarjetas(pkg()),L=m.crearLecciones(pkg(),T);
+  const en=L.flatMap(l=>l.tarjetas);assert.equal(new Set(en).size,en.length,'cada tarjeta en un solo bloque');
+  assert.deepEqual(T.filter(t=>!m.esAltitud(t)&&!en.includes(t.id)).map(t=>t.id),[],'ninguna se queda fuera');
+  assert.ok(L.filter(l=>l.mira.tipo==='mun').every(l=>l.tarjetas.length<=5),'bloques de 5 municipios como mucho');
+  let S={v:1,cartas:{},log:[]};
+  let r=m.siguiente(T,S,{limite:50,lecciones:L});assert.equal(r.tipo,'mira','primero se mira el bloque');assert.equal(r.leccion.id,L[0].id);
+  S=m.marcarVista(S,L[0].id);r=m.siguiente(T,S,{limite:50,lecciones:L});assert.ok(L[0].tarjetas.includes(r.tarjeta.id),'luego salen sus tarjetas');
+  // se falla una: el bloque siguiente no aparece hasta acertarla
+  const [primera,...resto]=L[0].tarjetas;S=m.responder(S,primera,'again');for(const id of resto)S=m.responder(S,id,'good');
+  r=m.siguiente(T,S,{limite:50,lecciones:L});assert.equal(r.tarjeta?.id,primera,'antes del bloque siguiente, la fallada');
+  S=m.responder(S,primera,'good');r=m.siguiente(T,S,{limite:50,lecciones:L});
+  assert.equal(m.leccionHecha(L[0],S),true);if(L[1])assert.ok(r.tipo==='mira'&&r.leccion.id===L[1].id||m.esAltitud(r.tarjeta),'ya sale el siguiente');
+  // los bloques vistos viajan con la sincronización
+  const S2=m.expandir(m.compactar(S));assert.ok(S2.lp[L[0].id]);
+  assert.ok(m.fusionarEstados({v:1,cartas:{},log:[],lp:{a:1}},{v:1,cartas:{},log:[],lp:{b:2}}).lp.b===2);
+});
