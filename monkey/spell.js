@@ -214,10 +214,33 @@ export function resetSpellMemo(){MEMOS=new WeakMap();}
 // casi siempre tecnicismos del manual («hidrantes», «BIEs», «flashover»), no faltas. Solo se marcan si la corrección
 // es de tildes (p. ej. «prevencion» → «prevención»), que sí es una falta aunque se repita.
 let FRECUENTES=new Map();export const MIN_FRECUENCIA=3;
-export function setVocabulario(m){FRECUENTES=m instanceof Map?m:new Map(m||[]);MEMOS=new WeakMap();}
-export function contarVocabulario(textos){const out=new Map();
-  for(const t of textos){const vistos=new Set();for(const tok of tokenizeHtml(String(t||'')))if(tok.word.length>=3)vistos.add(tok.word.toLowerCase());for(const w of vistos)out.set(w,(out.get(w)||0)+1);}
-  for(const [w,n] of out)if(n<MIN_FRECUENCIA)out.delete(w);return out;}
+export function setVocabulario(m){FRECUENTES=m instanceof Map?m:new Map(m||[]);MEMOS=new WeakMap();SIGUEN=PRECEDEN=null;}
+// Además (10/12) cuenta, con prefijos propios, cada palabra («\u0001palabra») y cada pareja de palabras seguidas
+// («\u0002una otra») de las tarjetas: con eso las sugerencias se ordenan por el contexto de la frase.
+export function contarVocabulario(textos){const out=new Map(),uni=new Map(),bi=new Map();
+  for(const t of textos){const vistos=new Set(),toks=tokenizeHtml(String(t||''));let prev=null;
+    for(const tok of toks){const w=tok.word.toLowerCase();if(tok.word.length>=3)vistos.add(w);uni.set(w,(uni.get(w)||0)+1);if(prev)bi.set(prev+' '+w,(bi.get(prev+' '+w)||0)+1);prev=w;}
+    for(const w of vistos)out.set(w,(out.get(w)||0)+1);}
+  for(const [w,n] of out)if(n<MIN_FRECUENCIA)out.delete(w);
+  for(const [w,n] of uni)out.set('\u0001'+w,n);for(const [k,n] of bi)out.set('\u0002'+k,n);return out;}
+// ---- Sugerencias según el contexto (10/12) ----
+// Se puntúa cada sugerencia por lo a menudo que aparece en tus tarjetas detrás de la palabra anterior y delante de la
+// siguiente, y por lo frecuente que es en ellas; también entran como candidatas palabras de tus tarjetas que encajan en
+// esa posición y se escriben casi igual (tecnicismos que el diccionario no conoce).
+let SIGUEN=null,PRECEDEN=null;
+function indicesContexto(){if(SIGUEN)return;SIGUEN=new Map();PRECEDEN=new Map();
+  for(const k of FRECUENTES.keys()){if(k.charCodeAt(0)!==2)continue;const i=k.indexOf(' ');const a=k.slice(1,i),b=k.slice(i+1);
+    if(!SIGUEN.has(a))SIGUEN.set(a,[]);SIGUEN.get(a).push(b);if(!PRECEDEN.has(b))PRECEDEN.set(b,[]);PRECEDEN.get(b).push(a);}}
+export function distancia(a,b){if(Math.abs(a.length-b.length)>2)return 9;const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++){d[i]=[i];}for(let j=0;j<=n;j++)d[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){const c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);}return d[m][n];}
+export function ordenarPorContexto(word,suggestions,prev,next){
+  const U=w=>FRECUENTES.get('\u0001'+w)||0,B=(a,b)=>a&&b?FRECUENTES.get('\u0002'+a+' '+b)||0:0;
+  const p=prev&&prev.toLowerCase(),n=next&&next.toLowerCase(),w=word.toLowerCase(),fw=foldWord(w);
+  const cands=[...suggestions];
+  if(p||n){indicesContexto();const vistos=new Set(cands.map(x=>x.toLowerCase()));
+    for(const c of [...(p&&SIGUEN.get(p)||[]),...(n&&PRECEDEN.get(n)||[])]){if(vistos.has(c)||c===w||c.length<3)continue;vistos.add(c);const d=distancia(foldWord(c),fw);if(d<=(w.length>6?2:1))cands.push(/^[A-ZÁÉÍÓÚÜÑ]/.test(word)?c.charAt(0).toUpperCase()+c.slice(1):c);}}
+  const sc=cands.map((s,i)=>{const l=s.toLowerCase();return {s,v:4*B(p,l)+4*B(l,n)+1.5*Math.log2(1+U(l))-(i<suggestions.length?i*.35:2+distancia(foldWord(l),fw))}});
+  return sc.sort((a,b)=>b.v-a.v).map(x=>x.s).slice(0,6);}
 // Palabras en inglés (o de otra lengua) que el diccionario español no tiene: combinaciones y finales que el español no usa.
 export function pareceExtranjera(word){const w=String(word||'').toLowerCase();if(/[áéíóúñü]/.test(w))return false;
   return /(sh|th|ck|oo|ee|ph|tch|ght|wh|ea[dkmt]|ou[gnst])/.test(w)||/[kw]/.test(w)||/(ing|tion|ness|ment|ship|ful|less|ity|ive|ware|over|out)$/.test(w)||/[bcfghkmptvwx]$/.test(w)||/y[bcdfgklmnprstv]/.test(w)||/^s[bcdfgklmnpqrtvwz]/.test(w);}
@@ -227,14 +250,16 @@ export function pareceExtranjera(word){const w=String(word||'').toLowerCase();if
 export function analyzeHtml(html,{spell,whitelist=BASE_WHITELIST,ignoredWords=new Set()}={}){
   if(!spell?.check)throw new Error('El diccionario no está cargado.');
   const src=String(html ?? ''),tokens=tokenizeHtml(src),issues=[];
-  for(const token of tokens){
+  for(let k=0;k<tokens.length;k++){const token=tokens[k];
     const word=token.word;
     if(isSkippableWord(word,whitelist))continue;
     if(ignoredWords?.has?.(word.toLowerCase()))continue;
     if(isUrlContext(src,token))continue;
-    const MEMO=memoDe(spell);if(MEMO.has(word)){const m=MEMO.get(word);if(m)issues.push({...token,...m});continue;}
-    const m=revisarPalabra(word,spell,token);MEMO.set(word,m);if(MEMO.size>20000)MEMO.clear();
-    if(m)issues.push({...token,...m});
+    const MEMO=memoDe(spell);let m;if(MEMO.has(word))m=MEMO.get(word);else{m=revisarPalabra(word,spell,token);MEMO.set(word,m);if(MEMO.size>20000)MEMO.clear();}
+    if(!m)continue;
+    const vecino=j=>{const t=tokens[j];if(!t)return null;const entre=j<k?src.slice(t.end,token.start):src.slice(token.end,t.start);return /^[\s,;:]*$/u.test(entre.replace(/<[^>]*>/g,''))?t.word:null};
+    const suggestions=FRECUENTES.size?ordenarPorContexto(word,m.suggestions,vecino(k-1),vecino(k+1)):m.suggestions;
+    issues.push({...token,...m,suggestions});
   }
   return duplicadas(src,tokens,issues);
 }
