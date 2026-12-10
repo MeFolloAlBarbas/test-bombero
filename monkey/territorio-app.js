@@ -430,18 +430,25 @@ export function responder(s,idTarjeta,nota,ahora=Date.now(),config={}){
 const CAMPOS_CARTA=['id','phase','stepIndex','nominalInterval','frozenInterval','lapses','reviewFailures','dueAt','dueDay','dueKind','dueGap','lastAnsweredAt','firstAnsweredAt','lastGrade','totalResponses','totalAgain','totalHard','totalGood','scoreSum','reviewCount','revision','calendarConfigVersion','schedulerAlgorithmVersion','updatedAt','recentHistory'];
 export function compactar(s){
   const c={};for(const [id,x] of Object.entries(s.cartas||{})){const o={};for(const k of CAMPOS_CARTA){const v=x[k];if(v===undefined||v===null)continue;o[k]=k==='recentHistory'?v.slice(-5):v;}c[id]=o;}
-  return JSON.stringify({v:1,c,l:(s.log||[]).slice(-600),n:s.nuevas||null,cf:s.config||null,lp:s.lp||null});
+  return JSON.stringify({v:1,c,l:(s.log||[]).slice(-600),n:s.nuevas||null,cf:s.config||null,lp:s.lp||null,ri:s.reinicio||null});
 }
-export function expandir(texto){try{const d=JSON.parse(texto);if(!d||d.v!==1||typeof d.c!=='object')return null;return {v:1,cartas:d.c,log:Array.isArray(d.l)?d.l:[],nuevas:d.n||{dia:'',n:0},config:d.cf||undefined,...(d.lp?{lp:d.lp}:{})};}catch{return null;}}
+export function expandir(texto){try{const d=JSON.parse(texto);if(!d||d.v!==1||typeof d.c!=='object')return null;return {v:1,cartas:d.c,log:Array.isArray(d.l)?d.l:[],nuevas:d.n||{dia:'',n:0},config:d.cf||undefined,...(d.lp?{lp:d.lp}:{}),...(d.ri?{reinicio:d.ri}:{})};}catch{return null;}}
 const momento=x=>Math.max(Number(x?.lastAnsweredAt)||0,Number(x?.updatedAt)||0);
+// 10/12: «Reiniciar mi progreso» guarda la hora del reinicio; al juntar estados se descarta todo lo anterior a esa hora,
+// venga del dispositivo que venga, para que el progreso viejo no vuelva desde otro dispositivo o desde la nube.
+export function reiniciarEstado(s,ahora=Date.now()){return {...estadoVacio(),reinicio:ahora,...(s?.config?{config:s.config}:{})}}
+function limpiarAntes(s,r){if(!s||!r)return s;const cartas={};for(const [id,x] of Object.entries(s.cartas||{}))if(momento(x)>=r)cartas[id]=x;
+  const lp={};for(const [k,t] of Object.entries(s.lp||{}))if(t>=r)lp[k]=t;
+  return {...s,cartas,log:(s.log||[]).filter(e=>e.t>=r),lp,nuevas:(Number(s.reinicio)||0)<r?{dia:'',n:0}:s.nuevas}}
 export function fusionarEstados(a,b){
   if(!b)return a;if(!a)return b;
+  const ri=Math.max(Number(a.reinicio)||0,Number(b.reinicio)||0);if(ri){a=limpiarAntes(a,ri);b=limpiarAntes(b,ri);}
   const cartas={...a.cartas};for(const [id,x] of Object.entries(b.cartas||{}))if(!cartas[id]||momento(x)>momento(cartas[id]))cartas[id]=x;
   const vistos=new Set(),log=[];for(const e of [...(a.log||[]),...(b.log||[])].sort((p,q)=>p.t-q.t)){const k=e.id+'|'+e.t;if(vistos.has(k))continue;vistos.add(k);log.push(e);}
   const na=a.nuevas||{dia:'',n:0},nb=b.nuevas||{dia:'',n:0},nuevas=na.dia===nb.dia?{dia:na.dia,n:Math.max(na.n,nb.n),...((na.extra||nb.extra)?{extra:Math.max(Number(na.extra)||0,Number(nb.extra)||0)}:{})}:(na.dia>nb.dia?na:nb);
   const config=(Number(b.config?.t)||0)>(Number(a.config?.t)||0)?b.config:(a.config||b.config);
   const lp={...(a.lp||{}),...(b.lp||{})};
-  return {v:1,cartas,log:log.slice(-3000),nuevas,...(config?{config}:{}),...(Object.keys(lp).length?{lp}:{})};
+  return {v:1,cartas,log:log.slice(-3000),nuevas,...(config?{config}:{}),...(Object.keys(lp).length?{lp}:{}),...(ri?{reinicio:ri}:{})};
 }
 export function resumen(tarjetas,s,ahora=Date.now()){
   let venc=0,aprendidas=0,vistas=0;
@@ -677,14 +684,33 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     else{tag='Nuevo';h=esc(l.titulo);cuerpo=`<p>${l.tarjetas.length} preguntas.</p>`}
     el.dataset.capa=capa;
     const caja=foco.length?cajaDe(expandir(foco)):null,enc=()=>{if(caja)encajar(caja,.2);else encajar(FULL,0)};enc();requestAnimationFrame(()=>requestAnimationFrame(enc)); // tras el ajuste inicial del mapa
-    side.innerHTML=`<div class="terr-card terr-mira"><p class="terr-tag terr-tag-nueva">${tag}</p><h3 class="terr-q">${h}</h3><div class="terr-esq-b">${cuerpo}</div>
+    side.innerHTML=`${lineaRuta()}<div class="terr-card terr-mira"><p class="terr-tag terr-tag-nueva">${tag}</p><h3 class="terr-q">${h}</h3><div class="terr-esq-b">${cuerpo}</div>
       <div class="terr-acc"><button class="btn" id="terrEmpezar" type="button">Empezar</button><span class="terr-mut">${l.tarjetas.filter(id=>!S.cartas[id]).length} preguntas</span></div></div>`;
-    side.querySelector('#terrEmpezar').onclick=empezarBloque;
+    side.querySelector('#terrEmpezar').onclick=empezarBloque;enlazarRuta();
   }
   const lista0=xs=>xs.length<=1?(xs[0]||''):xs.slice(0,-1).join(', ')+' y '+xs[xs.length-1];
   function empezarBloque(){if(ui.tipo!=='mira'||!ui.leccion)return;S=marcarVista(S,ui.leccion.id);guardarEstado(usuario,S);programarSubida();if(el.dataset.aislar)aislar(null);cargar();pintarTarjeta()}
 
+  // ---------- La ruta (10/12): en qué orden salen los bloques, cuáles están hechos y por cuál vas ----------
+  function lineaRuta(){const l=leccionActual(lecciones,S);if(!l)return '';const i=lecciones.indexOf(l);
+    return `<button class="terr-rutabtn" id="terrRutaBtn" type="button" title="Ver el orden de la ruta"><span>Bloque ${i+1} de ${lecciones.length}</span><span class="terr-mut">${esc(l.grupo)} · ${esc(l.titulo)}${l.de>1?` ${l.n}/${l.de}`:''}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`}
+  function pintarRuta(){
+    limpiar();pintarSub();if(el.dataset.aislar)aislar(null);el.dataset.capa='';encajar(FULL,0);
+    const actual=leccionActual(lecciones,S),hechos=lecciones.filter(l=>leccionHecha(l,S)).length,grupos=[...new Set(lecciones.map(l=>l.grupo))];
+    const estado=l=>leccionHecha(l,S)?'hecho':l===actual?'actual':'pendiente';
+    side.innerHTML=`<div class="terr-card terr-rutav">
+      <div class="terr-esq-top"><button class="terr-atras" id="terrRutaVolver" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Practicar</button><span class="terr-mut">${hechos} de ${lecciones.length} bloques hechos</span></div>
+      <h3 class="terr-q">La ruta, en orden</h3>
+      <p class="terr-mut">Los bloques salen de arriba abajo. Cada uno empieza con su pantalla para mirar y el siguiente no sale hasta acertar todas las del anterior. Aparte, 2 tarjetas de altitud al día.</p>
+      <div class="terr-esq-b">${grupos.map(g=>{const ls=lecciones.filter(l=>l.grupo===g),h=ls.filter(l=>leccionHecha(l,S)).length,abierto=ls.includes(actual);
+        return `<details class="terr-esq-grp"${abierto?' open':''}><summary><span>${esc(g)}</span><span class="terr-mut">${h} de ${ls.length}</span></summary><ol class="terr-ruta-l">${ls.map(l=>{const e=estado(l),ok=l.tarjetas.filter(id=>S.cartas[id]&&S.cartas[id].lastGrade&&S.cartas[id].lastGrade!=='again').length;
+          return `<li class="${e}"${e==='actual'?' aria-current="step"':''}><i aria-hidden="true"></i><span>${esc(l.titulo)}${l.de>1?` <span class="terr-mut">${l.n} de ${l.de}</span>`:''}</span><span class="terr-mut">${e==='pendiente'?l.tarjetas.length:`${ok}/${l.tarjetas.length}`}</span></li>`}).join('')}</ol></details>`}).join('')}</div></div>`;
+    side.querySelector('#terrRutaVolver').onclick=()=>{ui.verRuta=false;pintarTarjeta()};
+    requestAnimationFrame(()=>{const li=side.querySelector('.terr-ruta-l li.actual'),c=side.querySelector('.terr-rutav .terr-esq-b');if(li&&c)c.scrollTop=li.offsetTop-c.offsetTop-c.clientHeight/2});
+  }
+
   function pintarTarjeta(){
+    if(ui.verRuta)return pintarRuta();
     limpiar();pintarSub();enlazar=false;
     if(el.dataset.aislar&&ui.modo==='practicar')aislar(null);
     if(ui.tipo==='mira'&&ui.leccion){pintarMira(ui.leccion);return}
@@ -692,8 +718,8 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     if(!tj){
       const lim=ui.tipo==='limite',hechas=S.nuevas?.dia===localDayKey(Date.now())?S.nuevas.n:0;
       const msg=lim?`${hechas} nuevas hechas hoy. Nada pendiente.`:'Nada pendiente con este filtro.';
-      side.innerHTML=`${filtrosHTML()}<div class="terr-card fin"><svg class="terr-fin-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><div><h3>Al día</h3><p>${msg}</p></div>${lim?`<div class="terr-mas"><button class="btn" data-mas="10">10 nuevas más</button><button class="btn sec" data-mas="20">20 más</button></div>`:''}</div>`;
-      enlazarFiltros();
+      side.innerHTML=`${lineaRuta()}<div class="terr-card fin"><svg class="terr-fin-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><div><h3>Al día</h3><p>${msg}</p></div>${lim?`<div class="terr-mas"><button class="btn" data-mas="10">10 nuevas más</button><button class="btn sec" data-mas="20">20 más</button></div>`:''}</div>`;
+      enlazarRuta();
       side.querySelectorAll('[data-mas]').forEach(b=>b.onclick=()=>{S=masNuevas(S,Number(b.dataset.mas));guardarEstado(usuario,S);programarSubida();cargar();pintarTarjeta()});return}
     const L=NIVELES.find(l=>l.n===tj.nivel);
     el.classList.toggle('con-vias',tj.capa==='via'||(tj.resaltar||[]).some(id=>ix.by.get(id)?.cat==='carretera'));
@@ -724,11 +750,11 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
       const caja=cajaDe(expandir(tj.modo==='mapa'?[...tj.ok,...(ui.pulsado?[ui.pulsado]:[])]:(tj.resaltar||[])));
       if(caja&&(caja.w<vb.w*.12||caja.x<vb.x||caja.y<vb.y||caja.x+caja.w>vb.x+vb.w||caja.y+caja.h>vb.y+vb.h)){if(!ui.vbAntes)ui.vbAntes={...vb};encajar(caja,1.2)}
     }
-    side.innerHTML=`${filtrosHTML()}<div class="terr-card" data-modo="${tj.modo}">
+    side.innerHTML=`${lineaRuta()}<div class="terr-card" data-modo="${tj.modo}">
       <p class="terr-tag terr-tag-${ui.tipo==='nueva'?'nueva':ui.tipo==='cola'?'fallo':'rep'}">${ui.tipo==='nueva'?'Nueva':ui.tipo==='cola'?'Fallada':'Repaso'}${tj.examen?' · tipo examen':''}</p>
       <h3 class="terr-q">${esc(tj.pregunta)}</h3>${tj.contexto?`<p class="terr-ctx">${esc(tj.contexto)}.</p>`:''}${tj.multi&&ui.fase==='pregunta'?`<p class="terr-mut">${tj.multi} elementos.</p>`:''}
       ${cuerpo}</div>`;
-    enlazarFiltros();
+    enlazarRuta();
     side.querySelector('#terrVer')?.addEventListener('click',()=>{ui.fase='respuesta';pintarTarjeta()});
     side.querySelector('#terrNoSe')?.addEventListener('click',()=>{ui.pulsado=null;ui.resultado=false;ui.fase='respuesta';pintarTarjeta()});
     side.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>elegir(Number(b.dataset.op)));
@@ -743,6 +769,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     cargar(tj.id);pintarTarjeta();
   }
   const enlazarFiltros=()=>{};
+  const enlazarRuta=()=>{const b=side.querySelector('#terrRutaBtn');if(b)b.onclick=()=>{ui.verRuta=true;pintarRuta()}};
 
 
   // ---------- modo Explorar ----------
@@ -800,6 +827,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
       h=`<div class="terr-card"><h3>Progreso por comarca</h3><ul class="terr-prog">${pr.map(p=>`<li><button class="terr-link plain" data-ir="${p.id}">${sw(p.id)}${esc(p.nombre)}</button><span class="terr-bar"><i style="width:${p.total?Math.round(p.aprendidas/p.total*100):0}%"></i></span><span class="terr-pc">${p.total?Math.round(p.aprendidas/p.total*100):0}%</span></li>`).join('')}</ul>
       <p class="terr-mut">Toca cualquier municipio, río, embalse, sierra o carretera para ver todo lo que dice el temario.</p>
       <p class="terr-mut terr-nube">${(()=>{const ns=apis().map(n=>n.nombre).filter(Boolean);return ns.length?'Tu progreso se guarda en tu cuenta y se sincroniza solo entre tus dispositivos.':'Tu progreso se guarda en este dispositivo y se sincronizará en cuanto haya conexión.'})()}</p>
+      <button class="terr-reset" id="terrReset" type="button">Reiniciar mi progreso de Territorio</button>
       <label class="terr-cfg">Tarjetas nuevas al día <select id="terrNuevas">${[10,20,30,50].map(n=>`<option${n===limiteNuevas()?' selected':''}>${n}</option>`).join('')}</select></label></div>`;
     }else{
       marcar([e.id],'on');if(e.cat==='carretera')el.classList.add('con-vias');
@@ -818,6 +846,9 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     side.querySelector('#terrCerrar')?.addEventListener('click',cerrarFicha);
     side.querySelector('#terrAtras')?.addEventListener('click',atras);
     side.querySelector('#terrAislar')?.addEventListener('click',()=>{const cid=e.cat==='comarca'?e.id:ix.munCom.get(e.id);aislar(ui.aislar===cid?null:cid);if(!ui.aislar)encajar(FULL,0);pintarExplorar()});
+    const br=side.querySelector('#terrReset');if(br){let armado=false,t=null;br.onclick=()=>{
+      if(!armado){armado=true;br.classList.add('armado');br.textContent='Se borrará todo, en todos tus dispositivos. Pulsa otra vez';t=setTimeout(()=>{armado=false;br.classList.remove('armado');br.textContent='Reiniciar mi progreso de Territorio'},5000);return}
+      clearTimeout(t);S=reiniciarEstado(S);guardarEstado(usuario,S);ui.actual=null;ui.verRuta=false;cargar();subir().catch(()=>{});br.classList.remove('armado');br.textContent='Progreso reiniciado';br.disabled=true;pintarSub()}}
     side.querySelector('#terrNuevas')?.addEventListener('change',e=>{S={...S,config:{...(S.config||{}),nuevas:Number(e.target.value),t:Date.now()}};guardarEstado(usuario,S);ui.actual=null;programarSubida(true)});
     side.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>irA(b.dataset.ir));
     const bus=side.querySelector('#terrBusca');
@@ -909,7 +940,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
   }
 
   // ---------- modo y teclado ----------
-  function cambiarModo(m){if(ui.aislar&&(m!=='explorar'||ui.modo==='esquemas'))aislar(null);if(m!=='esquemas')el.classList.remove('tapar');ui.modo=m;el.dataset.modo=m;el.querySelectorAll('[data-modo]').forEach(b=>b.tagName==='BUTTON'&&b.parentElement.classList.contains('terr-seg')&&b.setAttribute('aria-selected',String(b.dataset.modo===m)));
+  function cambiarModo(m){if(m!=='practicar')ui.verRuta=false;if(ui.aislar&&(m!=='explorar'||ui.modo==='esquemas'))aislar(null);if(m!=='esquemas')el.classList.remove('tapar');ui.modo=m;el.dataset.modo=m;el.querySelectorAll('[data-modo]').forEach(b=>b.tagName==='BUTTON'&&b.parentElement.classList.contains('terr-seg')&&b.setAttribute('aria-selected',String(b.dataset.modo===m)));
     if(m==='practicar'){if(!ui.actual)cargar();el.dataset.capa=ui.actual?.modo==='mapa'?ui.actual.capa:'';pintarTarjeta()}else if(m==='esquemas'){el.dataset.capa='';pintarEsquemas()}else{el.dataset.capa='';pintarExplorar()}}
   el.querySelector('.terr-seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)cambiarModo(b.dataset.modo)});
   const tecla=e=>{if(!el.isConnected){document.removeEventListener('keydown',tecla);return}

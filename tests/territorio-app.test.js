@@ -196,3 +196,13 @@ test('10/12: ruta por bloques: todas las tarjetas en un bloque, «mira» antes d
   const S2=m.expandir(m.compactar(S));assert.ok(S2.lp[L[0].id]);
   assert.ok(m.fusionarEstados({v:1,cartas:{},log:[],lp:{a:1}},{v:1,cartas:{},log:[],lp:{b:2}}).lp.b===2);
 });
+
+test('10/12: reiniciar el progreso borra también lo que llegue de otros dispositivos',async()=>{
+  const m=await import('../monkey/territorio-app.js');
+  const T=crearTarjetas(pkg()),t0=Date.now()-864e5;
+  let viejo={v:1,cartas:{},log:[]};viejo=m.responder(viejo,T[0].id,'good',t0);viejo=m.marcarVista(viejo,'L-com-1',t0);
+  const nuevo=m.reiniciarEstado(viejo,t0+1000);
+  const f=m.fusionarEstados(viejo,nuevo);assert.deepEqual(Object.keys(f.cartas),[],'lo de antes del reinicio no vuelve');assert.ok(!f.lp?.['L-com-1']);
+  let despues=m.responder(nuevo,T[1].id,'good',t0+2000);
+  const g=m.fusionarEstados(m.expandir(m.compactar(viejo)),m.expandir(m.compactar(despues)));assert.deepEqual(Object.keys(g.cartas),[T[1].id],'lo de después sí se queda');assert.equal(g.reinicio,t0+1000);
+});
