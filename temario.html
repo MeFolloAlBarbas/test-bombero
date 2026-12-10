@@ -6,28 +6,40 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Temario</title>
 <link rel="icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f4ef;--fg:#222;--card:#fff;--line:#e3ded3;--ac:#2f6f73;--mut:#777}
-@media(prefers-color-scheme:dark){:root{--bg:#16181a;--fg:#e8e6e1;--card:#202326;--line:#33373b;--ac:#8fc9cb;--mut:#9a9a9a}}
+/* Diseño v4 (10/12/2026): los mismos colores, letras, brasa y cristal que la web. Guía en DESIGN.md */
+:root{--bg:#f4f7f6;--fg:#132223;--card:#ffffff;--line:#d6e0de;--ac:#2f6f73;--mut:#566768;--gl:rgba(255,255,255,.55);--gl-b:rgba(19,34,35,.10);--gl-hi:rgba(255,255,255,.9);
+--br1:rgba(216,112,72,.26);--br2:rgba(47,111,115,.26);--br3:rgba(143,201,203,.38)}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1515;--fg:#e6eeee;--card:#162021;--line:#283536;--ac:#8fc9cb;--mut:#97a8a8;--gl:rgba(22,32,33,.48);--gl-b:rgba(255,255,255,.09);--gl-hi:rgba(255,255,255,.12);
+--br1:rgba(232,96,52,.50);--br2:rgba(47,111,115,.80);--br3:rgba(143,201,203,.30)}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 "Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;position:relative;isolation:isolate;min-height:100vh}
+body::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:-160px;height:600px;pointer-events:none;filter:blur(40px);
+background:radial-gradient(min(420px,60vw) 230px at calc(50% - min(240px,30vw)) 45%,var(--br1),transparent 70%),radial-gradient(min(400px,58vw) 220px at calc(50% + min(220px,28vw)) 32%,var(--br2),transparent 72%),radial-gradient(min(460px,62vw) 240px at 54% 72%,var(--br3),transparent 70%);
+-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}
+::selection{background:color-mix(in srgb,var(--ac) 25%,transparent)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+html{accent-color:var(--ac)}
 main{max-width:640px;margin:0 auto;padding:18px 14px 40px}
-h1{font-size:22px;margin:4px 0 14px;display:flex;align-items:center;gap:10px}
+h1{font-size:22px;margin:4px 0 18px;display:flex;align-items:center;gap:10px}
 h1 img{width:34px;height:34px}
-h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:22px 4px 8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+h2{font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:22px 4px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 10px 28px -14px rgba(0,0,0,.35)}
 label{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
-input[type=password]{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg)}
+input[type=password]{width:100%;font:inherit;min-height:44px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg)}
+input[type=password]:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent)}
 .row{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--mut)}
 button{font:inherit;cursor:pointer}
-.btn{margin-top:12px;width:100%;padding:11px;border:0;border-radius:9px;background:var(--ac);color:#fff;font-weight:600}
+.btn{margin-top:14px;width:100%;min-height:48px;padding:11px;border:0;border-radius:12px;background:var(--ac);color:#fff;font:800 18px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 6px 18px color-mix(in srgb,var(--ac) 25%,transparent)}
 @media(prefers-color-scheme:dark){.btn{color:#10292a}}
 .err{color:#c0392b;font-size:14px;min-height:18px;margin-top:8px}
-ul{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+ul{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 li+li{border-top:1px solid var(--line)}
 .tema{display:flex;width:100%;text-align:left;gap:12px;align-items:center;padding:12px 14px;background:none;border:0;color:var(--fg)}
 .tema:active{background:var(--line)}
-.num{flex:none;min-width:38px;font-weight:700;color:var(--ac);font-size:14px}
+.num{flex:none;min-width:38px;font:800 16px "Barlow Condensed",sans-serif;color:var(--ac);font-variant-numeric:tabular-nums}
 .tit{flex:1}
 .pg{flex:none;font-size:12px;color:var(--mut)}
 .tema.cargando .pg::after{content:" · abriendo…"}
@@ -35,8 +47,8 @@ li+li{border-top:1px solid var(--line)}
 .pie button{background:none;border:0;color:var(--ac);text-decoration:underline;font-size:13px}
 [hidden]{display:none!important}
 h1 .tl{flex:none;font-size:22px;color:var(--fg);margin:0}
-#opo{flex:1;min-width:0;font:600 15px/1.2 inherit;font-family:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--fg)}
-details.carpeta{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:14px}
+#opo{flex:1;min-width:0;font:600 15px/1.2 inherit;font-family:inherit;min-height:44px;padding:9px 14px;border:1px solid var(--gl-b);border-radius:999px;background:var(--gl);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);box-shadow:inset 0 1px 0 var(--gl-hi);color:var(--fg)}
+details.carpeta{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:14px}
 details.carpeta>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 14px;font-weight:700}
 details.carpeta>summary::-webkit-details-marker{display:none}
 details.carpeta>summary .ico{width:22px;height:22px;flex:none;color:var(--ac)}
@@ -52,7 +64,7 @@ details.carpeta ul{border:0;border-top:1px solid var(--line);border-radius:0}
 
   <div id="login" class="card">
     <label for="clave">Clave del temario</label>
-    <input id="clave" type="password" autocomplete="current-password" placeholder="Escribe tu clave">
+    <input id="clave" type="password" autocomplete="current-password">
     <div class="row"><input id="recordar" type="checkbox" checked><label for="recordar" style="margin:0">Recordarla en este dispositivo</label></div>
     <button id="entrar" class="btn">Entrar</button>
     <div id="err" class="err"></div>

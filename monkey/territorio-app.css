@@ -11,9 +11,9 @@
 .terr-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
 .terr-tit h2{font-family:var(--bc,inherit);font-size:28px;line-height:1.05;margin:0;letter-spacing:.01em}
 .terr-sub{margin:4px 0 0;font-size:13px;color:var(--mut)}
-.terr-seg{display:inline-grid;grid-auto-flow:column;background:var(--card);border-radius:10px;padding:3px}
+.terr-seg{display:inline-grid;grid-auto-flow:column;background:var(--gl,var(--card));border:1px solid var(--gl-b,transparent);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border-radius:16px;padding:5px}
 .terr-seg button{font:inherit;font-size:14px;border:0;background:transparent;color:var(--mut);border-radius:8px;min-height:38px;padding:0 16px;cursor:pointer}
-.terr-seg button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:var(--sh1,0 1px 3px rgba(0,0,0,.12))}
+.terr-seg button[aria-selected=true]{background:var(--gl-on,var(--bg));color:var(--ink);font-weight:600;box-shadow:inset 0 1px 0 var(--gl-hi,transparent),inset 0 -1px 0 rgba(0,0,0,.18)}
 .terr-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
 @media(max-width:900px){.terr-main{grid-template-columns:1fr}}
 .terr-mapwrap{position:relative;background:var(--surf,var(--card));border:1px solid var(--line);border-radius:var(--r,14px);overflow:hidden;box-shadow:var(--sh1,none)}

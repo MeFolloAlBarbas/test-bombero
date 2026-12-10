@@ -16,6 +16,8 @@ Antes de subir un cambio de interfaz, el administrador ve capturas de antes y de
 
 Es una aplicación de trabajo, así que el diseño se nota en la precisión: alineación, ritmo, sombras suaves y detalles cuidados. No va en decoración.
 
+**Brasa y cristal (v4).** Detrás de la cabecera de cada pantalla hay un resplandor difuminado de brasa y verde azulado que se mueve muy despacio (26 s) y se funde con el fondo hacia abajo (`body::before`). Lo que flota encima es de cristal (`--gl`, desenfoque 16 px, borde `--gl-b` y brillo interior `--gl-hi`): la píldora de oposición, los selectores de secciones y apartados (también Practicar · Explorar · Esquemas), las cifras de Inicio y la noticia. Nada más lleva cristal. El único **metal** (degradado `--mt` que se desplaza en 14 s) es la cuenta atrás de Inicio. Con `prefers-reduced-motion` todo se queda quieto.
+
 ## Principios
 
 - **La pregunta es la protagonista.** Todo lo demás acompaña y no compite con las opciones.
@@ -24,6 +26,7 @@ Es una aplicación de trabajo, así que el diseño se nota en la precisión: ali
 - **Nunca una barra de color en un solo lado de una caja.** Para destacar se usa un tinte de fondo, un borde completo o un icono.
 - **Iconos dibujados** (SVG de trazo 2 px, todos del mismo juego). Nada de emojis ni caracteres sueltos (▾, 🔔) como iconos.
 - **Nada de rótulos pequeños encima de un titular.** El titular se sostiene solo, y la información de apoyo va debajo. La etiqueta de tema de la pregunta es una píldora de metadatos, no un rótulo.
+- **Nada de texto que se sobreentiende** (decisión del usuario, 10/12). Si ya lo dicen el color, un icono, los cuadrados o el propio botón, no se escribe. Se mantiene solo lo que el usuario no puede deducir: instrucciones necesarias (avisos bloqueados, iPhone), errores y garantías que no se ven (por ejemplo, «La tarjeta conserva su progreso»).
 - **Móvil primero.** Una columna de hasta 720 px. Todo lo que se toca mide al menos 44 × 44 px.
 - **Claro y oscuro con el mismo peso.** Cada color tiene su pareja, y se comprueban los dos.
 
@@ -75,7 +78,8 @@ Como mucho hay un botón principal por pantalla.
 ## Componentes
 
 - **Cabecera**: mascota y píldora de oposición (superficie con chevron SVG). Debajo, el selector de secciones: carril hundido `--card`, pestaña activa en `--surf` con sombra `--sh1` y la barra oblicua.
-- **Inicio**: titular «Hola, Nombre» con la barra oblicua. Debajo, «Tienes N preguntas pendientes hoy, día X de mes.» y después COMENZAR.
+- **Inicio con preguntas pendientes**: titular «Hola, Nombre» con la barra oblicua. Debajo, «Tienes N preguntas pendientes.» y después COMENZAR.
+- **Inicio sin pendientes**: «Próxima pregunta en» y la cuenta atrás en metal (`--bc` 800, 72 px; 60 px si pasa de una hora), que se actualiza cada segundo y abre la pregunta al llegar a cero. Debajo, la tira de las horas del día (`.tira`): verde acierto, rojo fallo, gris en blanco y la siguiente con borde `--nvac` que late. Luego la racha (sin tocar), las tres cifras de cristal, la noticia (punto rojo, titular y chevron, sin rótulo), un solo botón y el aviso de notificaciones en una fila (campana, «Activa los avisos» y ACTIVAR). El pie solo lleva Cambiar PIN · Cambiar nombre · Salir y «+ − × ÷».
 - **Pregunta**: fila de metadatos (píldora de tema y marcador) → enunciado → opciones → DEJAR EN BLANCO. En las preguntas del día no hay rótulo de hora ni fecha, ni barra de progreso (decisión del usuario, 9/12): la pregunta va sola. En simulacros y repasos, el rótulo dice «Pregunta N de M» y lleva barra.
 - **Opción**: superficie `--surf`, borde `--line`, radio 14 px, letra en una casilla de 30 px. Al pasar el dedo o el ratón, el borde se tiñe de `--nvac`. Correcta: tinte verde con la casilla `--okt`. Errónea elegida: tinte rojo con la casilla `--kot`. El porcentaje de votos va a la derecha con `tabular-nums`.
 - **Explicación**: cuatro tarjetas teñidas con borde completo del mismo tono, icono y título en rótulo: Qué es (círculo de información), Por qué (bombilla), Ojo (triángulo), Para recordar (chincheta). Entran escalonadas al corregir; este es el único movimiento de la pantalla.
@@ -83,12 +87,12 @@ Como mucho hay un botón principal por pantalla.
 - **Avisos**: tinte ámbar, borde completo suave e icono de campana SVG.
 - **Laboratorio**: selector de apartados igual que el de secciones (pestaña activa con barra oblicua). Las tarjetas de Fallos son `--surf` con radio 18 px y sombra `--sh2`.
 - **Monkey**: la misma voz. Título y cabeceras en `--bc` mayúsculas, botones de icono de 44 px sobre `--surf`, botones principales en `--nvac` y estado vacío en tarjeta.
-- **Días anteriores** (`#historial`): titular con barra oblicua y media de netas por día. Los días se agrupan por semanas, con el total de cada semana. Cada día es una casilla con el día, sus netas y 12 puntos, uno por hora (verde acierto, rojo fallo, gris en blanco, apagado sin responder). Debajo va la leyenda.
-- **Un día** (`#dia-AAAA-MM-DD`): flechas para pasar al día anterior y al siguiente (también con ← y → del teclado), resumen (netas y fichas de aciertos, fallos y en blanco), tira de 12 puntos, filtro Todas · Fallos · En blanco y las horas como tarjetas con el tema y una ficha de resultado.
+- **Días anteriores** (`#historial`): titular con barra oblicua y media de netas por día. Los días se agrupan por semanas, con el total de cada semana. Cada día es una casilla con el día, sus netas y 12 puntos, uno por hora (verde acierto, rojo fallo, gris en blanco, apagado sin responder). Sin leyenda: los colores se entienden solos.
+- **Un día** (`#dia-AAAA-MM-DD`): flechas para pasar al día anterior y al siguiente (también con ← y → del teclado), una tarjeta con las netas y la tira de horas, filtro Todas · Fallos · En blanco y las horas como tarjetas con el tema y una ficha de resultado (+1, −0,33, En blanco, Sin responder, Pendiente o un candado si aún no se ha abierto).
 - **Panel**: titular «PANEL» con barra oblicua; cifras en tarjetas; actividad de hoy con iniciales, barra de progreso y ficha de estado; «Herramientas» como lista agrupada en una sola tarjeta, con chevron SVG que gira al abrir.
 - **Cambio de oposición**: dos barras oblicuas de `--nvac` barren la pantalla con el nombre de la oposición nueva. El cambio ocurre debajo, cuando la barra tapa la pantalla. Con `prefers-reduced-motion` el cambio es directo. El menú de oposición se despliega con `menuIn`.
 - **Ventanas emergentes** (`.vbox`): superficie `--surf` con borde, radio 20 px, sombra profunda y entrada `menuIn`.
-- **Monkey · barra**: marca a la izquierda y un solo botón «Herramientas» (icono de cuadrícula, chevron y punto de estado de la sincronización). Despliega un menú: Buscar, Revisar ortografía, Repartir la carga (la imagen del anillo, a propósito), Reglas mnemotécnicas y, tras un separador, Sincronización y copias y Configuración. Cada opción lleva icono en una casilla, nombre y una línea de ayuda. El menú se abre con escala y desvanecimiento desde la esquina y sus opciones aparecen escalonadas. Se cierra al tocar fuera o con Esc, y se recorre con ↑ y ↓.
+- **Monkey · barra**: marca a la izquierda y un solo botón «Herramientas» (icono de cuadrícula, chevron y punto de estado de la sincronización). Despliega un menú: Buscar, Revisar ortografía, Repartir la carga (la imagen del anillo, a propósito), Reglas mnemotécnicas y, tras un separador, Sincronización y copias y Configuración. Cada opción lleva icono en una casilla y nombre. El menú se abre con escala y desvanecimiento desde la esquina y sus opciones aparecen escalonadas. Se cierra al tocar fuera o con Esc, y se recorre con ↑ y ↓.
 - **Monkey · ortografía**: en el estudio, una ficha ámbar con el icono y el número de posibles faltas. En el editor, un botón con icono y `Ctrl+7` visible en ordenador. El panel de sugerencias va en `--surf`.
 - **Tarjetas de Monkey** (marcos `iframe`): `color-scheme: normal` siempre. Si heredaran el modo oscuro, el navegador les pondría un fondo blanco opaco y las tarjetas de texto claro no se leerían (incidencia del 9/12).
 - **Monkey · crear y editar tarjetas**: se escribe directamente sobre la tarjeta, que se ve igual que al estudiarla (mismo marco, mismos estilos); no hay vista previa aparte. Arriba, una frase: «En [mazo ▾] de tipo [tipo ▾]», con los dos controles a 40 px de alto y el mismo estilo; el tipo despliega un panel con los 9 tipos bajo la frase. Debajo, Pregunta · Respuesta a la izquierda y las fichas de las tarjetas que genera la nota a la derecha. Las herramientas del tipo (ocultar, [...] y [...]+) van pegadas bajo la tarjeta, tras una línea discontinua. Pie: etiquetas como campo discreto con #, y a la derecha ortografía (icono), Cancelar y Guardar. Los campos vacíos muestran su ayuda en `--mut`; los huecos llevan su número volado. Tras guardar, el creador sigue abierto con el mismo tipo y mazo.
@@ -129,6 +133,8 @@ Como mucho hay un botón principal por pantalla.
 - Ninguno de diseño conocido. Revisar en un móvil real el menú de Monkey, la transición de oposición y los días anteriores.
 
 ## Registro de cambios
+
+- **10/12/2026 · v4**: «brasa y cristal»: resplandor de brasa detrás de la cabecera, cristal en píldora, selectores, cifras y noticia, y cuenta atrás en metal en Inicio con la tira de horas. Fuera los textos que se sobreentienden en toda la web (pie de Inicio, explicación de avisos, rótulo «Última hora», «Día cerrado · solo revisión», leyenda de días anteriores, «Correcto/Incorrecto. La buena es la…», ayudas del menú de Monkey, explicaciones de Entrar, Laboratorio, Territorio y Ajustes). El temario (`temario.html`) pasa a los colores y letras de la web.
 
 - **9/12/2026 · v3.5**: creador rediseñado (frase mazo/tipo, sin vista previa, pie con etiquetas discretas); pregunta anidada con [...] y [...]+; añadir mazos al reparto; previsión apilada; fichas de Estadísticas; cola de fallos en Territorio.
 - **9/12/2026 · v3.4**: creador de tarjetas de Monkey sobre la propia tarjeta y 9 tipos de nota; tarjetas más fluidas (imágenes como Blob); Toledo sincroniza Monkey y Territorio en su propio espacio de la cuenta.

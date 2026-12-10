@@ -2,7 +2,7 @@
 // Los datos salen del temario de Toledo y viajan cifrados igual que el temario
 // (temario/toledo/territorio.json.enc): se descifran en el navegador con la clave del temario.
 // Las tarjetas se programan con answerCard() de Monkey (mismos botones e intervalos).
-import {answerCard,localDayKey,DEFAULT_CONFIG} from './core.js?v=1796902996';
+import {answerCard,localDayKey,DEFAULT_CONFIG} from './core.js?v=1796910431';
 
 // 10/12 (usuario): «no debería pedir contraseña a nadie para entrar a Territorio. El temario está cifrado; el mapa, no».
 // El mapa y sus datos van sin cifrar; solo las 10 preguntas tipo examen (copiadas del documento 16 del temario) siguen
@@ -660,10 +660,10 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     const de=l.de>1?`, ${l.n} de ${l.de}`:'';let tag='Nuevo',h='',cuerpo='',foco=[],capa='';
     el.classList.remove('con-vias');
     if(m.tipo==='com'){tag=m.todas?'Repaso':'Comarcas nuevas';h=m.todas?'Las 10 comarcas':`Mira dónde están estas ${m.ids.length} comarcas`;cuerpo=lista(m.ids,id=>`${ix.by.get(id).municipios.length} mun.`);capa='comarca';marcar(m.ids,'on',true)}
-    else if(m.tipo==='mun'){tag=`Bloque nuevo · ${esc(l.titulo)}${de}`;h=`Mira dónde están estos ${m.ids.length} municipios`;cuerpo=lista(m.ids)+'<p class="terr-mut">Después te los preguntará uno a uno. El bloque siguiente sale cuando aciertes estos.</p>';capa='municipio';
+    else if(m.tipo==='mun'){tag=`Bloque nuevo · ${esc(l.titulo)}${de}`;h=`Mira dónde están estos ${m.ids.length} municipios`;cuerpo=lista(m.ids);capa='municipio';
       if(m.com){for(const id of ix.by.get(m.com).municipios)elMun.get(id)?.classList.add('ais');el.dataset.aislar=m.com;foco=ix.by.get(m.com).municipios}else foco=m.ids;
       marcar(m.ids,'on',true);m.ids.forEach(id=>svg.querySelectorAll(`.lab-mun[data-id="${id}"]`).forEach(t=>t.classList.add('ais')))}
-    else if(m.tipo==='comarca'){const c=ix.by.get(m.com);tag='Repaso de la comarca';h=`${esc(c.nombre)}: sus ${c.municipios.length} municipios`;cuerpo=`<ul class="terr-esq-l terr-cols">${porNombre(c.municipios).map(x=>`<li><span class="nm">${nom(x)}</span></li>`).join('')}</ul><p class="terr-mut">Ahora te preguntará de qué comarca es cada uno.</p>`;capa='municipio';aislar(m.com)}
+    else if(m.tipo==='comarca'){const c=ix.by.get(m.com);tag='Repaso de la comarca';h=`${esc(c.nombre)}: sus ${c.municipios.length} municipios`;cuerpo=`<ul class="terr-esq-l terr-cols">${porNombre(c.municipios).map(x=>`<li><span class="nm">${nom(x)}</span></li>`).join('')}</ul>`;capa='municipio';aislar(m.com)}
     else if(m.tipo==='rio'){const r=ix.by.get(m.rio),padre=pkg.rios.find(x=>(x.afluentes_der||[]).includes(r.corto)||(x.afluentes_izq||[]).includes(r.corto)||(x.afluentes||[]).includes(r.corto));
       const margen=padre?((padre.afluentes_der||[]).includes(r.corto)?' por la margen derecha':(padre.afluentes_izq||[]).includes(r.corto)?' por la margen izquierda':''):'';
       const embs=pkg.embalses.filter(e=>e.rio===r.id);tag=`Río nuevo${de}`;h=esc(r.nombre);
@@ -703,7 +703,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     side.innerHTML=`<div class="terr-card terr-rutav">
       <div class="terr-esq-top"><button class="terr-atras" id="terrRutaVolver" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Practicar</button><span class="terr-mut">${hechos} de ${lecciones.length} bloques hechos</span></div>
       <h3 class="terr-q">La ruta, en orden</h3>
-      <p class="terr-mut">Los bloques salen de arriba abajo. Cada uno empieza con su pantalla para mirar y el siguiente no sale hasta acertar todas las del anterior. Aparte, 2 tarjetas de altitud al día.</p>
+      <p class="terr-mut">Además, 2 tarjetas de altitud al día.</p>
       <div class="terr-esq-b">${grupos.map(g=>{const ls=lecciones.filter(l=>l.grupo===g),h=ls.filter(l=>leccionHecha(l,S)).length,abierto=ls.includes(actual);
         return `<details class="terr-esq-grp"${abierto?' open':''}><summary><span>${esc(g)}</span><span class="terr-mut">${h} de ${ls.length}</span></summary><ol class="terr-ruta-l">${ls.map(l=>{const e=estado(l),ok=l.tarjetas.filter(id=>S.cartas[id]&&S.cartas[id].lastGrade&&S.cartas[id].lastGrade!=='again').length;
           return `<li class="${e}"${e==='actual'?' aria-current="step"':''}><i aria-hidden="true"></i><span>${esc(l.titulo)}${l.de>1?` <span class="terr-mut">${l.n} de ${l.de}</span>`:''}</span><span class="terr-mut">${e==='pendiente'?l.tarjetas.length:`${ok}/${l.tarjetas.length}`}</span></li>`}).join('')}</ol></details>`}).join('')}</div></div>`;
@@ -827,7 +827,6 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     if(!e){
       const pr=progresoComarcas(pkg,tarjetas,S);
       h=`<div class="terr-card"><h3>Progreso por comarca</h3><ul class="terr-prog">${pr.map(p=>`<li><button class="terr-link plain" data-ir="${p.id}">${sw(p.id)}${esc(p.nombre)}</button><span class="terr-bar"><i style="width:${p.total?Math.round(p.aprendidas/p.total*100):0}%"></i></span><span class="terr-pc">${p.total?Math.round(p.aprendidas/p.total*100):0}%</span></li>`).join('')}</ul>
-      <p class="terr-mut">Toca cualquier municipio, río, embalse, sierra o carretera para ver todo lo que dice el temario.</p>
       <p class="terr-mut terr-nube"><span id="terrNube">${esc(textoNube())}</span> <button class="terr-drive-btn" id="terrSync" type="button">Sincronizar ahora</button></p>
       <button class="terr-reset" id="terrReset" type="button">Reiniciar mi progreso de Territorio</button>
       <label class="terr-cfg">Tarjetas nuevas al día <select id="terrNuevas">${[10,20,30,50].map(n=>`<option${n===limiteNuevas()?' selected':''}>${n}</option>`).join('')}</select></label></div>`;
@@ -914,7 +913,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     if(i<0){ // índice
       el.dataset.capa='';encajar(FULL,0);
       const grupos=[...new Set(U.map(u=>u.g))];
-      side.innerHTML=`<div class="terr-card terr-esq-ind"><h3>Esquemas</h3><p class="terr-mut">Elige un tema: el mapa enseña solo lo suyo.</p>
+      side.innerHTML=`<div class="terr-card terr-esq-ind"><h3>Esquemas</h3>
         ${grupos.map(g=>{const us=U.filter(u=>u.g===g),abierto=us.length===1||g===ui.esqGrupo;
           return us.length===1?`<div class="terr-esq-its uno"><button class="terr-esq-it" data-u="${esc(us[0].id)}" type="button"><span>${esc(us[0].t)}</span><span class="terr-mut">${us[0].n}</span></button></div>`
           :`<details class="terr-esq-grp" data-g="${esc(g)}"${abierto?' open':''}><summary><span>${esc(g)}</span><span class="terr-mut">${us.length} temas</span></summary><div class="terr-esq-its">${us.map(u=>`<button class="terr-esq-it" data-u="${esc(u.id)}" type="button"><span>${esc(u.t)}</span><span class="terr-mut">${u.n}</span></button>`).join('')}</div></details>`}).join('')}
