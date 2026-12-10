@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest?v=4">
-<link rel="stylesheet" href="monkey/monkey.css?v=1796914268">
+<link rel="stylesheet" href="monkey/monkey.css?v=1796916034">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -793,22 +793,13 @@ header .tabs a[aria-current],.seg button.on,.terr-seg button[aria-selected=true]
 .rkf .r.yo .n{color:var(--nvac)}
 /* Llama viva de la racha, arriba a la derecha (10/12) */
 header .in{position:relative}
-.hllama{position:absolute;right:-12px;top:2px;height:44px;display:flex;align-items:flex-start;pointer-events:none}
+.hllama{position:absolute;right:-6px;top:0;height:44px;display:flex;align-items:center;pointer-events:none}
 .hllama[hidden]{display:none}
 @media(max-width:380px){header .in:has(.hllama:not([hidden])) .opo{font-size:12.5px;padding:7px 10px;gap:4px}}
-.lv{position:relative;display:inline-block;flex:none;padding-bottom:calc(9px*var(--s))}
-.lv svg{display:block;overflow:visible}
-.lv .lo,.lv .lm,.lv .lc{transform-box:fill-box;transform-origin:50% 100%}
-.lv .lo{animation:lvO 2.8s ease-in-out infinite}.lv .lm{animation:lvM 2.1s ease-in-out infinite}.lv .lc{animation:lvC 1.6s ease-in-out infinite}
-.lv .gw{transform-box:fill-box;transform-origin:50% 50%;animation:lvG 2.4s ease-in-out infinite}
-.lv .em{transform-box:fill-box;opacity:0;animation:lvE 2.6s ease-out infinite}
-@keyframes lvO{0%,100%{transform:scale(1,1) skewX(0)}30%{transform:scale(.97,1.04) skewX(-2deg)}65%{transform:scale(1.02,.98) skewX(1.5deg)}}
-@keyframes lvM{0%,100%{transform:scale(1,1) skewX(0)}40%{transform:scale(.95,1.06) skewX(3deg)}75%{transform:scale(1.03,.97) skewX(-2deg)}}
-@keyframes lvC{0%,100%{transform:scale(1,1)}50%{transform:scale(.92,1.08)}}
-@keyframes lvG{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
-@keyframes lvE{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(3px,-34px)}}
-.lvn{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font:800 calc(21px*var(--s))/1 var(--bc);font-variant-numeric:tabular-nums;letter-spacing:-.01em;background:linear-gradient(180deg,#fff 0%,#fff4e2 45%,#ffc98f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 1px rgba(60,14,6,.95)) drop-shadow(0 2px 4px rgba(0,0,0,.65))}
-@media(prefers-reduced-motion:reduce){.lv *{animation:none!important}}
+.ic{display:inline-block;line-height:0}.ic svg{display:block;overflow:visible}
+.ic .ic-w{animation:icW 3.4s ease-in-out infinite}.ic .ic-h{animation:icH 2.6s ease-in-out infinite}
+@keyframes icW{0%,100%{opacity:.6}50%{opacity:1}}@keyframes icH{0%,100%{opacity:.75}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.ic *{animation:none!important}}
 /* Tira navegable */
 .tiraw{touch-action:pan-y;user-select:none;-webkit-user-select:none;margin:calc(10px*var(--k,1)) 0 calc(18px*var(--k,1))}
 .tiraw .tira{margin:0;transition:transform .2s ease}
@@ -860,7 +851,7 @@ html.hv-on{overflow:hidden}
 .dsum .hd-dots.big{flex:1;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px}.dsum .hd-dots.big i{width:auto;height:22px;border-radius:5px}
 @media(prefers-reduced-motion:reduce){body::before,.cd b,.tira .sig i{animation:none}}
 </style>
-<script>const APPV='1796914268';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
+<script>const APPV='1796916034';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
@@ -1181,17 +1172,17 @@ const netaDay=k=>Object.values(S.daily[k]||{}).reduce((t,d)=>{const q=byId(d.id)
     else pon(0,'transform .22s cubic-bezier(.16,1,.3,1),opacity .22s')};
   document.addEventListener('touchend',suelta,{passive:true});document.addEventListener('touchcancel',suelta,{passive:true});
 })();
-// ===== Llama viva de la racha (10/12): capas animadas; el color se calienta con los días seguidos =====
-const LV_P={1:['#8f2a17','#e0602f','#ffb36b','#ffe7c2','232,96,52'],2:['#9b2316','#ef6a2f','#ffc66e','#fff1d6','240,110,50'],3:['#7a1d2a','#f0663a','#ffd27a','#fff7e6','245,130,60'],4:['#4a4fc0','#ff7a3d','#ffe08a','#ffffff','255,150,80'],5:['#2b3fbf','#6f8cff','#ffd27a','#ffffff','120,150,255']};
+// ===== Racha (10/12): el número de días, incandescente como metal al rojo; el color sigue la temperatura con la racha =====
+// 1-5 rojo apagado · 6-11 naranja · 12-23 amarillo · 24-47 blanco · 48+ blanco azulado. Pequeño y sutil, arriba a la derecha.
+const IC_P={1:['#b5321a','#ff7a45','255,90,50'],2:['#d9561c','#ffab5e','255,130,60'],3:['#f08a24','#ffe08f','255,180,90'],4:['#ffc070','#fffaf0','255,220,170'],5:['#8fb0ff','#f4f8ff','150,180,255']};
 let LVU=0;
-function llamaViva(n,size){const lv=n>=48?5:n>=24?4:n>=12?3:n>=6?2:1,[b,m,t,c,g]=LV_P[lv],u='lv'+(++LVU),w=size,h=Math.round(size*56/48);
-  const OUT='M24 2C27.5 11 40 17.5 40 33.5 40 45 32.5 53 24 53S8 45 8 33.5C8 26 12.5 20.5 16.5 17c.3 5.5 2.6 9 5.6 10.2C19.6 18.6 20 9.6 24 2z',MID='M24 15c2.2 6.6 10 10.8 10 21 0 8-4.6 13.5-10 13.5S14 44 14 36.5c0-4.6 2.3-7.8 4.6-9.8.3 3 1.6 5 3.4 5.7C20.6 25.3 21.4 20 24 15z',CORE='M24 29c1.5 4 5.4 6.4 5.4 11.6 0 4.4-2.4 7.4-5.4 7.4s-5.4-3-5.4-7.4c0-3.6 2.2-5.6 3.6-6.6.4 1.2.9 2 1.4 2.2C23 33.6 23.2 31.3 24 29z';
-  let em='';if(lv>=3)[[16,2.6,0],[31,3.1,.9],[24,2.2,1.6],[20,2.9,2.2]].slice(0,lv-1).forEach(([x,d,dl],k)=>em+=`<circle class="em" cx="${x}" cy="40" r="${k%2?1.1:.9}" fill="${t}" style="animation-duration:${d}s;animation-delay:${dl}s"/>`);
-  return `<span class="lv" style="--s:${size/44}"><svg viewBox="0 0 48 56" width="${w}" height="${h}" aria-hidden="true" overflow="visible"><defs><linearGradient id="o${u}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${b}"/><stop offset=".55" stop-color="${m}"/><stop offset="1" stop-color="${t}"/></linearGradient><linearGradient id="m${u}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${m}"/><stop offset="1" stop-color="${t}"/></linearGradient><radialGradient id="c${u}" cx=".5" cy=".7" r=".7"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${t}"/></radialGradient><radialGradient id="g${u}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(${g},.55)"/><stop offset="1" stop-color="rgba(${g},0)"/></radialGradient><filter id="f${u}" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.045" numOctaves="1" seed="3" result="n"><animate attributeName="baseFrequency" dur="3.2s" values="0.018 0.045;0.024 0.06;0.018 0.045" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" result="d" scale="${(2.2+lv*.35).toFixed(1)}" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur in="d" stdDeviation=".35"/></filter></defs><ellipse cx="24" cy="50" rx="18" ry="7" fill="url(#g${u})" class="gw"/><g filter="url(#f${u})"><path class="lo" d="${OUT}" fill="url(#o${u})"/><path class="lm" d="${MID}" fill="url(#m${u})" opacity=".95"/><path class="lc" d="${CORE}" fill="url(#c${u})"/></g>${em}</svg><b class="lvn">${n}</b></span>`}
+function rachaIncandescente(n,alto){const lv=n>=48?5:n>=24?4:n>=12?3:n>=6?2:1,[mid,core,g]=IC_P[lv],t=String(n),u='ic'+(++LVU),W=27*t.length+8,H=66,w=Math.round(alto*W/H);
+  const TX=`x="${W/2}" y="60" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="64" letter-spacing="-1"`;
+  return `<span class="ic"><svg viewBox="0 0 ${W} ${H}" width="${w}" height="${alto}" overflow="visible" aria-hidden="true"><defs><linearGradient id="c${u}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${mid}"/><stop offset=".22" stop-color="${core}"/><stop offset=".8" stop-color="${core}"/><stop offset="1" stop-color="${mid}"/></linearGradient><clipPath id="p${u}"><text ${TX}>${t}</text></clipPath><filter id="e${u}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="h${u}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.6"/></filter><filter id="w${u}" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9"/></filter></defs><text ${TX} fill="rgba(${g},.32)" filter="url(#w${u})" class="ic-w">${t}</text><text ${TX} fill="rgba(${g},.6)" filter="url(#h${u})" class="ic-h">${t}</text><text ${TX} fill="url(#c${u})">${t}</text><g clip-path="url(#p${u})"><text ${TX} fill="none" stroke="${mid}" stroke-opacity=".75" stroke-width="3.4" filter="url(#e${u})">${t}</text></g></svg></span>`}
 function pintaLlama(){const hd=document.querySelector('header .in');if(!hd)return;let el=document.getElementById('hllama');
   if(!el){el=document.createElement('div');el.id='hllama';el.className='hllama';el.setAttribute('role','img');const t=document.getElementById('tabs');hd.insertBefore(el,t)}
   let n=0;try{n=PID&&OPOID!=='toledo'?racha(madrid().key):0}catch(e){}
-  if(el.dataset.n===String(n))return;el.dataset.n=n;el.hidden=!n;el.innerHTML=n?llamaViva(n,36):'';el.setAttribute('aria-label',n?`${n} día${n>1?'s':''} seguido${n>1?'s':''}`:'')}
+  if(el.dataset.n===String(n))return;el.dataset.n=n;el.hidden=!n;el.innerHTML=n?rachaIncandescente(n,24):'';el.setAttribute('aria-label',n?`${n} día${n>1?'s':''} seguido${n>1?'s':''}`:'')}
 function paintTabs(){
   const h=location.hash||'#inicio';let cur='#inicio';
   if(OPOID==='toledo')cur=OPOS.toledo.nav.map(x=>x[0]).find(x=>h===x)||'';
@@ -1848,7 +1839,7 @@ function tarjetas(){
          el mismo, sin abrir Monkey dos veces a la vez (eso dejaba «Abriendo Monkey…» para siempre) ni perder la tarjeta en curso. */
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty" role="status">Abriendo Monkey…</p>';}
       slot.replaceWith(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1796914268').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1796916034').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();segBind();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();segBind();return}
