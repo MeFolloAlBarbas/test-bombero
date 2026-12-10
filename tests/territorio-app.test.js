@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {webcrypto} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {descifrar,abrirPaquete,puntoEnGeom,puntoRotulo,indexar,crearTarjetas,aciertoMapa,descifrarRegla,tramos,trocear,
+import {descifrar,abrirPaquete,puntoEnGeom,puntoRotulo,indexar,crearTarjetas,aciertoMapa,tramos,trocear,
   estadoVacio,siguiente,responder,disponible,claveEstado,resumen,rangoComarcas,compactar,expandir,fusionarEstados,colaFallos,masNuevas,entidad} from '../monkey/territorio-app.js';
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
 
@@ -37,15 +37,6 @@ test('la geometría valida pulsaciones por los límites reales del polígono',()
   const p=puntoRotulo(g);assert.ok(puntoEnGeom(p,g),'el rótulo cae dentro');
 });
 
-test('la regla mnemotécnica se descifra con el código de Monkey y cuadra con la altitud',()=>{
-  const a=descifrarRegla('No FuMa',1273);assert.equal(a.ok,true);assert.equal(a.cifras,'273');assert.equal(a.implicito,'1');
-  assert.deepEqual(a.pares,[['N','2'],['F','7'],['M','3']]);
-  assert.equal(descifrarRegla('SuCia',1064).cifras,'64');
-  assert.equal(descifrarRegla('exoTeRiSMo',1063).cifras,'1063','solo cuentan las mayúsculas');
-  assert.equal(descifrarRegla('(TieRRa) Lee',1005).cifras,'1005','RR son dos ceros');
-  assert.equal(descifrarRegla('Moto',1031).cifras,'31','si las mayúsculas no cuadran, cuenta la palabra entera');
-  assert.equal(descifrarRegla('NoCHe',1028).cifras,'28','CH es 8');
-});
 
 test('los recorridos largos se parten en tramos ordenados por comarca, de 7 como mucho',()=>{
   const mc=new Map([['m1','A'],['m2','A'],['m3','B'],['m4','B'],['m5','C']]);
@@ -68,7 +59,7 @@ test('las tarjetas cubren todos los datos con identificadores estables y respues
   // ninguna respuesta es una lista de nombres seguidos: van en bloques
   for(const t of T.filter(t=>t.modo!=='mapa')){assert.ok(Array.isArray(t.r)&&t.r.length,`${t.id} sin bloques`);assert.ok(!('respuesta' in t))}
   const ruta=T.find(t=>t.id.startsWith('rio-mun:')).r.find(b=>b.k==='ruta');assert.ok(ruta.items.every(x=>Number.isInteger(x.n)),'recorrido numerado');
-  const alt=T.find(t=>t.id==='pic-alt:pic-a-1273').r[0];assert.equal(alt.k,'cifra');assert.equal(alt.regla.frase,'No FuMa','la palabra del temario, sin desglose');
+  const alt=T.find(t=>t.id==='pic-alt:pic-a-1273').r[0];assert.equal(alt.k,'cifra');assert.equal(alt.regla,undefined,'sin reglas mnemotécnicas (10/12)');
   const sie=T.find(t=>t.id==='sie-pic:sie-s').r[0];assert.equal(sie.k,'tabla');assert.equal(sie.filas[0][1],'1273 m','de más alto a más bajo');
   const mv=T.find(t=>t.id==='mun-via:mun-2').r[0];assert.equal(mv.k,'grupos');assert.deepEqual(mv.grupos.map(g=>g.t),['Autovías y autopistas','Nacionales']);
   const ex=T.find(t=>t.id==='exa:exa-1');assert.equal(ex.modo,'test');assert.equal(ex.correcta,2);

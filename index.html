@@ -1123,23 +1123,28 @@ function toledoTerritorio(){
   if(window.TERR_EL&&app.contains(window.TERR_EL))return;
   app.innerHTML='<div id="terr-root"></div>';
   const el=window.TERR_EL=document.getElementById('terr-root');
-  // El progreso de Territorio se guarda en el Google Drive de cada uno (carpeta oculta de la app), nunca en nuestra cuota
-  // de Firebase (decisión del usuario, 9/12). Lo poco que se llegó a guardar en Firebase el 9/12
-  // (monkey/{pid}/opos/toledo/territorio/estado) se lee una vez, se junta con lo de este dispositivo y se borra.
-  let DRV=null;const migrado='bm-terr-fs-migrado-'+PID;const fsNube=()=>{if(!FS?.bound||!PID)return null;try{if(localStorage.getItem(migrado))return null}catch(e){}const ref=()=>FS.fs.doc(FS.db,'monkey',PID,'opos','toledo','territorio','estado');
-    return {leer:async()=>{const d=await FS.fs.getDoc(ref());try{localStorage.setItem(migrado,'1')}catch(e){}if(!d.exists())return null;const x=d.data();FS.fs.deleteDoc(ref()).catch(()=>{});return x},escribir:async()=>{}}};
-  const drvNube=()=>{if(!DRV||!DRV.configured()||!DRV.isOn())return null;const nom='toledo-territorio-'+String(PID||NAME||'anon').replace(/[^\w-]+/g,'_')+'.json';let fid=null;
-    const id=async()=>{if(fid)return fid;const f=await DRV.findByName(nom);fid=f[0]?.id||null;return fid};
-    return {nombre:'tu Google Drive',leer:async()=>{if(!DRV.hasToken())return null;const i=await id();if(!i)return null;return JSON.parse(await (await DRV.download(i)).text())},
-      escribir:async data=>{if(!DRV.hasToken())throw new Error('Sin permiso de Google Drive');const b=new Blob([JSON.stringify(data)],{type:'application/json'}),i=await id();if(i)await DRV.overwrite(i,b);else fid=await DRV.upload(b,{name:nom,props:{k:'toledo'}})}}};
+  // 10/12 (usuario): el progreso de Territorio se guarda como el de Monkey, en Firebase (monkey/{pid}/opos/toledo/territorio/estado),
+  // para que no haya que entrar en Google cada vez desde el móvil (Drive sin servidor solo da permisos de 1 hora).
+  // Va comprimido (gzip + base64): con todo estudiado son unos cientos de KB por persona.
+  // La copia que hubiera en Google Drive se lee solo si en esta sesión ya hay permiso (sin abrir ventanas) y se junta.
+  let DRV=null;const terrRef=()=>FS.fs.doc(FS.db,'monkey',PID,'opos','toledo','territorio','estado');
+  const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+  const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+  const gz=async txt=>new Uint8Array(await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+  const gunz=async u=>await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  const fsNube=()=>{if(!FS?.bound||!PID)return null;
+    return {nombre:'tu cuenta',leer:async()=>{const d=await FS.fs.getDoc(terrRef());if(!d.exists())return null;const x=d.data();
+        if(x.z==='gzip'&&x.d)return {e:await gunz(unb64(x.d)),t:x.t||0};return x.e?{e:x.e,t:x.t||0}:null},
+      escribir:async data=>{const doc=typeof CompressionStream==='function'?{z:'gzip',d:b64(await gz(data.e)),t:data.t}:{e:data.e,t:data.t};await FS.fs.setDoc(terrRef(),doc)}}};
+  const drvNube=()=>{if(!DRV||!DRV.configured()||!DRV.isOn()||!DRV.hasToken())return null;const nom='toledo-territorio-'+String(PID||NAME||'anon').replace(/[^\w-]+/g,'_')+'.json';
+    return {leer:async()=>{const f=await DRV.findByName(nom);if(!f[0])return null;return JSON.parse(await (await DRV.download(f[0].id)).text())},escribir:async()=>{}}};
   const nube=()=>[fsNube(),drvNube()].filter(Boolean);
-  // 10/12: Territorio pide él mismo el permiso de Drive (antes solo lo pedía Monkey y en el móvil no llegaba el progreso).
-  // El script de Google se carga siempre antes del primer toque, para que la ventana del permiso no la bloquee el navegador.
-  const drvP=import('./monkey/drive.js?v='+APPV).then(d=>{DRV=d;if(d.configured()&&!d.hasToken())d.load().catch(()=>{})}).catch(()=>{});
-  const drive={disponible:()=>!!DRV?.configured(),conectado:()=>!!DRV?.isOn(),conPermiso:()=>!!DRV?.hasToken(),pedir:()=>DRV?DRV.requestToken():Promise.reject(new Error('Google Drive aún se está cargando'))};
+  import('./monkey/drive.js?v='+APPV).then(d=>{DRV=d}).catch(()=>{});
+  // La primera lectura espera a que la sesión de Firebase esté lista (como mucho 20 s).
+  const fsListo=new Promise(ok=>{const t0=Date.now(),mira=()=>{if(FS?.bound&&PID)return ok();if(Date.now()-t0>20000)return ok();setTimeout(mira,250)};mira()});
   const pre=terrPrecarga();
-  // El mapa se abre sin esperar a Google Drive; la primera sincronización sí espera a que Drive esté cargado.
-  pre.mod.then(m=>m.mount(el,{usuario:NAME,volver:()=>setOpo('madrid'),nube,paquete:pre.buf,esperarNube:drvP,drive}))
+  // El mapa se abre sin esperar a la nube; la primera sincronización espera a que Firebase esté listo.
+  pre.mod.then(m=>m.mount(el,{usuario:NAME,volver:()=>setOpo('madrid'),nube,paquete:pre.buf,esperarNube:fsListo}))
     .catch(e=>{window.TERR_PRE=null;el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Territorio: '+esc(e&&e.message||e)+'. Recarga la página e inténtalo de nuevo.</p>'});
 }
 function render(){
