@@ -4,6 +4,10 @@ Este fichero es la referencia para las tareas programadas que generan preguntas 
 (y para cualquier conversación que haga una tanda). Copia de los criterios de las notas del
 proyecto (`claude/entrenamiento-tests.md`); si hay contradicción, mandan las notas del proyecto.
 
+**Escritores y revisores leen solo `tandas/REGLAS_ESCRITOR.md`** (resumen de este fichero en ~90 líneas; usuario, 10/12/2026:
+optimizar el uso sin bajar número ni calidad). Las lecciones nuevas de cada noche se apuntan allí. Este fichero queda como
+referencia completa e historia; la tarea nocturna no necesita leerlo entero.
+
 ## Regla de oro (usuario, 25/11/2026)
 - **Una pregunta que ya le ha salido a alguien no vuelve a salir nunca.** No se borra (se guarda para un futuro
   apartado de repaso de pasadas), pero el calendario no la vuelve a usar. Tampoco se cambia nunca un día de hoy o
