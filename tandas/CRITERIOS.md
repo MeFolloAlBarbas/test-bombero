@@ -42,6 +42,12 @@ proyecto (`claude/entrenamiento-tests.md`); si hay contradicción, mandan las no
   - Ninguna opción falsa puede ser verdadera según otro tema del temario sin que el enunciado lo descarte.
   - Sí se buscan preguntas que ayuden a distinguir conceptos que van juntos (regla general frente a caso particular,
     términos parecidos), pero el «Ojo» nombra las dos reglas y dice cuándo vale cada una.
+- **10/12/2026 — dato que cambia según el vehículo o el equipo: se nombra cuál (usuario, pregunta 223).** «El cabestrante
+  eléctrico de los vehículos» da por hecho que todos tiran lo mismo, y no es así (COBO: 5.400 kg en la primera capa; BUP
+  en propiedad: 6.800 kg). Cuando un dato varía entre vehículos, modelos, equipos o normas:
+  - el enunciado dice a cuál se refiere (o al conjunto, si el dato es común a varios y se quiere preguntar así);
+  - los distractores salen de los valores reales de los otros vehículos o equipos (6.800 kg de la BUP en propiedad),
+    no de cifras inventadas (2.700, 9.000): así la pregunta enseña a distinguirlos y no deja dos respuestas defendibles.
 - **Autocomprobación de cada tanda antes de entregarla (obligatoria):** el autor tapa los enunciados, mira solo las tres
   opciones de cada pregunta y, si se adivina la correcta, la reescribe ya. Así el revisor Sonnet casi no encuentra nada y
   no hace falta una segunda vuelta.
