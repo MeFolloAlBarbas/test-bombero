@@ -177,3 +177,11 @@ test('9/12 noche: comarcas con capa propia, sin pantalla de elegir en Toledo y s
   assert.ok(!html.includes('Elige una herramienta'),'Toledo entra directo en Territorio');
   assert.ok(html.includes("inicio:'#toledo/territorio'"));
 });
+
+test('10/12: las tarjetas de altitud se mezclan desde el principio (una de cada 4 nuevas)',async()=>{
+  const {siguiente,responder,disponible,esAltitud}=await import('../monkey/territorio-app.js');
+  const T=crearTarjetas(pkg());let S={v:1,cartas:{},log:[]};const tipos=[];
+  for(let i=0;i<8;i++){const r=siguiente(T,S,{limite:50});if(!r.tarjeta)break;tipos.push(esAltitud(r.tarjeta));S=responder(S,r.tarjeta.id,'good');}
+  assert.equal(tipos[3],true,'la cuarta nueva es de altitud');
+  assert.ok(T.filter(esAltitud).every(t=>disponible(t,{cartas:{}})),'disponibles desde el principio');
+});

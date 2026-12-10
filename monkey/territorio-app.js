@@ -251,8 +251,11 @@ export function claveEstado(usuario){return 'bm-toledo-territorio-'+String(usuar
 
 // Una tarjeta está «disponible» como nueva si su comarca ya se reconoce (ruta de más a menos).
 function comarcaSabida(s,comId){const c=s.cartas['com-loc:'+comId];return !!c&&(c.totalGood||0)+(c.totalHard||0)>0&&c.lastGrade!=='again'}
+// 10/12 (usuario): las tarjetas de altitud de los picos se mezclan desde el principio (son datos, no dependen del mapa).
+export const esAltitud=t=>t.id.startsWith('pic-alt:');
+export const CADA_ALTITUD=4; // una de cada 4 nuevas es de altitud mientras queden
 export function disponible(t,s){
-  if(t.nivel===1)return true;
+  if(t.nivel===1||esAltitud(t))return true;
   const l1=['com-loc:','com-nom:'];
   if(t.nivel===2)return t.comarcas.every(c=>comarcaSabida(s,c));
   // niveles 3–5: tras ver todas las comarcas y, si toca una comarca, que no se esté fallando su localización
@@ -298,7 +301,9 @@ export function siguiente(tarjetas,s,{ahora=Date.now(),nivel=0,comarca=null,limi
     const rc=rangoComarcas(s),clave=t=>[t.nivel,t.comarcas.length?Math.min(...t.comarcas.map(c=>rc.has(c)?rc.get(c):50)):60,(i=>i<0?99:i)(ORDEN_TIPO.indexOf(t.id.split(':')[0]))];
     const mejor=(lista)=>{let nueva=null,kn=null;for(const t of lista){const k=clave(t);if(!nueva||k[0]<kn[0]||(k[0]===kn[0]&&(k[1]<kn[1]||(k[1]===kn[1]&&k[2]<kn[2])))){nueva=t;kn=k}}return nueva;};
     const libres=tarjetas.filter(t=>!s.cartas[t.id]&&filtro(t)&&(nivel||disponible(t,s)));
-    const nueva=mejor(libres.filter(t=>!vistasHoy.has(entidad(t.id))))||null;
+    const frescas=libres.filter(t=>!vistasHoy.has(entidad(t.id)));
+    const tocaAltitud=!nivel&&usadas%CADA_ALTITUD===CADA_ALTITUD-1;
+    const nueva=(tocaAltitud&&mejor(frescas.filter(esAltitud)))||mejor(frescas.filter(t=>nivel||!esAltitud(t)))||mejor(frescas)||null;
     if(nueva)return {tarjeta:nueva,tipo:'nueva'};
     const t=cola();if(t)return {tarjeta:t,tipo:'cola'};
     const hermana=mejor(libres);if(hermana)return {tarjeta:hermana,tipo:'nueva'};
