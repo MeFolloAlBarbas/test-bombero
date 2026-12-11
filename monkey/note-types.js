@@ -10,7 +10,7 @@
 //   tarjeta APARTE. Al estudiar la tarjeta N se ven resueltas las anteriores y ocultas las siguientes: es una cadena.
 //   Las notas del formato anterior (enunciado + preguntas 1…8) se pasan solas al nuevo al abrirlas.
 // - «Oclusión de imagen»: zonas rectangulares por grupos; un grupo = una tarjeta; modo «ocultar todas» o «solo una».
-import {replaceFields} from './anki-import.js?v=1796996564';
+import {replaceFields} from './anki-import.js?v=1796997392';
 
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const plain=s=>String(s??'').replace(/<br\s*\/?>/gi,' ').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();
