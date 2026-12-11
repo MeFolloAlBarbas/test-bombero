@@ -5,6 +5,7 @@ import {MotorWebLLM, MODELOS, esGPUPerdida} from './motor.js';
 import {abrirTemarioCifrado} from './temario.js';
 import {abrirTemaCifrado, indexarFichas} from './libro.js';
 import {asociarTemas} from './bateria.js';
+import {cargarBancoPublicado, AVISO_SIN_BANCO} from './banco-web.js';
 import {materialPara, mensajesExamen, leerRespuesta, referencia, puntuar, resumen, muestra} from './bateria-modelo.js';
 
 const REPO = 'https://raw.githubusercontent.com/MeFolloAlBarbas/test-bombero/profesor-ia/';
@@ -77,7 +78,10 @@ async function evaluar() {
   $('filas').innerHTML = ''; $('resumen').innerHTML = ''; $('temas').innerHTML = '';
   try {
     fase = 'descarga de datos';
-    const preguntas = await traer('preguntas.json', 'json', 'las preguntas');
+    estado('Pidiendo al servidor las preguntas que ya han salido…');
+    let preguntas;
+    try { preguntas = await cargarBancoPublicado(); } catch { throw new Error(AVISO_SIN_BANCO.replace('puedes preguntar dudas libres', 'no se puede evaluar').replace('las preguntas del banco funcionarán', 'la evaluación funcionará')); }
+    if (!preguntas.length) throw new Error('El servidor no ha devuelto preguntas.');
     let temario;
     try { temario = await abrirTemarioCifrado(await traer('profesor/temario-indice.json.enc', 'buf', 'el temario cifrado'), clave); }
     catch (e) { if (e.message === 'clave') throw new Error('La clave del temario no es correcta.'); throw e; }

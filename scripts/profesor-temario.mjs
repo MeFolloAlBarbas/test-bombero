@@ -10,6 +10,7 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {trocearManual, repararLigaduras, vocabulario, construirIndiceTemario, empaquetarTemario} from '../profesor/temario.js';
 import {huella} from '../profesor/corpus.js';
+import {leerBanco} from './banco.mjs';
 
 const repo = resolve(fileURLToPath(new URL('../', import.meta.url)));
 const origen = resolve(process.argv[2] || '/tmp/temario');
@@ -21,7 +22,8 @@ if (!nombres.length) { console.error(`No hay manuales en ${origen}`); process.ex
 const textos = nombres.map(f => readFileSync(join(origen, f), 'utf8'));
 
 // Vocabulario para reparar las ligaduras perdidas por pdftotext («Caracterís cas» → «Características»).
-const publico = ['preguntas.json', 'glosario.json'].map(f => readFileSync(join(repo, f), 'utf8'));
+const banco = leerBanco();
+const publico = [readFileSync(join(repo, 'glosario.json'), 'utf8'), ...(banco ? [JSON.stringify(banco)] : [])];
 const vocab = vocabulario([...textos, ...publico]);
 let reparadas = 0;
 const manuales = nombres.map((f, i) => {

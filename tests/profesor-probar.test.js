@@ -25,3 +25,13 @@ test('un solo archivo con el profesor dentro, sin la clave ni Firestore', () => 
   assert.doesNotMatch(pagina, /TEMARIO_CLAVE|_6Ajd|firebase|firestore\./i);
   assert.match(pagina, /type="password"/);
 });
+
+test('las preguntas del banco salen del servidor (solo las ya publicadas), nunca de un archivo del repo', async () => {
+  const {cargarBancoPublicado} = await import('../profesor/banco-web.js');
+  const pedidas = [];
+  const banco = await cargarBancoPublicado({fetchFn: async u => { pedidas.push(u); return {ok: true, json: async () => ({banco: [{id: 1, q: 'x', o: ['a', 'b', 'c'], c: 0}, {id: 2, q: 'sin solución', o: ['a', 'b', 'c']}]})}; }});
+  assert.deepEqual(banco.map(p => p.id), [1]);
+  assert.match(pedidas[0], /workers\.dev\/datos$/);
+  await assert.rejects(() => cargarBancoPublicado({fetchFn: async () => { throw new TypeError('CORS'); }}), /sin-servidor/);
+  for (const f of ['probar.html', 'evaluar.html']) assert.doesNotMatch(readFileSync(new URL(`../profesor/${f}`, import.meta.url), 'utf8'), /preguntas\.json/, f);
+});

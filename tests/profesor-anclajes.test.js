@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {leerBanco} from '../scripts/banco.mjs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const monkey = readFileSync(new URL('../monkey/main.js', import.meta.url), 'utf8');
@@ -37,8 +38,10 @@ test('Monkey: el ancho del contenido en pantalla completa sigue limitado a 980 p
   assert.match(css, /#monkey-root:fullscreen,#monkey-root\[data-fs="1"\]\{[^}]*calc\(\(100vw - 980px\)\/2\)/);
 });
 
-test('las preguntas del banco tienen los campos que leerá el asistente', () => {
-  const qs = JSON.parse(readFileSync(new URL('../preguntas.json', import.meta.url), 'utf8'));
+// El banco es privado desde el 11/12: esta prueba usa una copia local (PREGUNTAS) y se salta si no la hay.
+const banco = leerBanco();
+test('las preguntas del banco tienen los campos que leerá el asistente', {skip: !banco && 'sin copia local del banco (es privado)'}, () => {
+  const qs = banco;
   assert.ok(Array.isArray(qs) && qs.length > 0);
   for (const q of qs.slice(0, 50)) {
     assert.equal(typeof q.id, 'number');

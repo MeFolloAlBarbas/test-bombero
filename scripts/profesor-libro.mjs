@@ -10,6 +10,7 @@ import {tmpdir} from 'node:os';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {validarTema} from '../profesor/libro.js';
+import {leerBanco} from './banco.mjs';
 
 const repo = resolve(fileURLToPath(new URL('../', import.meta.url)));
 const leer = f => JSON.parse(readFileSync(join(repo, f), 'utf8'));
@@ -18,7 +19,7 @@ const [orden, a1, a2] = process.argv.slice(2);
 const OPENSSL = ['-aes-256-cbc', '-pbkdf2', '-iter', '200000'];
 
 function contexto() {
-  const preguntas = leer('preguntas.json');
+  const preguntas = leerBanco({obligatorio: true});
   const externo = existsSync(join(repo, 'profesor/externo.json')) ? leer('profesor/externo.json').entradas.map(e => e.id) : [];
   return {
     preguntas: new Set(preguntas.map(p => p.id)),
