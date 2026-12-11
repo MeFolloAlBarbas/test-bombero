@@ -61,6 +61,14 @@ solo el id. Lo obsoleto se borra. Debe caber en unas 100 líneas y leerse de cor
   sale del manual, la escena la hace evidente y la explicación dice cómo se usa (1595: «a 3 m de la acera» y «anclaje
   a ras de suelo» liaban; mejor «el único anclaje está a la altura de tus pies y debajo hay poca altura»).
 
+- Se entiende sin saber ya el tema (usuario: «si a mí me parece liosa, a los demás aún más»): nada de jerga de oficio
+  sin explicar en el enunciado («hoja exterior», «canto del forjado», «arranque de la fábrica», «junta estanca»). Si
+  hace falta el término, va con su explicación corta («el borde del forjado, la cara que se ve en fachada»).
+- Se pregunta lo que significa algo o para qué sirve, no la maquetación de una tabla («¿qué subparámetro no aparece
+  nunca?», «¿con qué subíndice aparece la clase E?») ni detalles de obra que no enseñan nada al bombero, ni
+  nomenclaturas antiguas ya sustituidas (clases EF/PF/RF frente a R/E/I: 2121).
+- Temas ya difíciles (Edificaciones, Estabilización): solo lo esencial y útil en una intervención, en lenguaje llano.
+
 ## 4. Opciones: que solo acierte quien ha estudiado
 - Tres, cortas, de una línea, misma forma y longitud (≤ ~30 % de diferencia). Cada falsa, un dato real cambiado de sitio
   (otra cifra, caso u órgano del mismo apartado; si varía por vehículo o equipo, los reales de los otros) o media frase

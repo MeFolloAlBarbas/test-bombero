@@ -4,14 +4,14 @@
    "id": 2061,
    "t": "Edificaciones",
    "d": "normal",
-   "q": "Para impermeabilizar una cubierta, el CTE DB HS cita varios materiales. ¿Cuál de estos NO es uno de ellos?",
+   "q": "Para impermeabilizar una cubierta (la capa que no deja pasar el agua), el CTE DB HS cita varios materiales. ¿Cuál de estos NO es uno de ellos?",
    "o": [
-    "Las láminas de poliolefinas.",
-    "El poliestireno expandido.",
-    "El policloruro de vinilo (PVC)."
+    "Las láminas de PVC.",
+    "El poliestireno expandido (porexpan).",
+    "Las láminas de betún (bituminosas)."
    ],
    "c": 1,
-   "o4": "Los materiales bituminosos.",
+   "o4": "Las láminas de poliolefinas.",
    "que": "Impermeabilizantes del CTE DB HS: <mark>bituminosos, PVC, etileno propileno, poliolefinas, sistema de placa</mark>. El <mark class=\"k\">poliestireno expandido</mark> (porexpan) es un <mark>aislante térmico</mark>.",
    "porque": "La lámina impermeable tiene que ser continua y estanca; el porexpan es una espuma de celdas que aísla del calor, pero no cierra el paso del agua.",
    "ojo": "En la misma página salen juntos los aislantes (lanas, porexpan, poliuretano) y los impermeabilizantes: no mezclar las dos listas.",
@@ -56,90 +56,10 @@
    "errata": true
   },
   {
-   "id": 2063,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "Si una cubierta lleva cámara de aire ventilada, ¿dónde debe ir esa cámara según el CTE DB HS1?",
-   "o": [
-    "En el lado interior del aislante térmico.",
-    "Entre la barrera de vapor y el forjado.",
-    "En el lado exterior del aislante térmico."
-   ],
-   "c": 2,
-   "o4": "Debajo de la barrera de vapor.",
-   "que": "La <mark class=\"k\">cámara de aire ventilada</mark> de cubierta va en el <mark>lado exterior del aislante</mark> y se ventila con aberturas.",
-   "porque": "Sirve para sacar la humedad y para aislar: por fuera del aislante, el aire que circula se lleva el vapor sin enfriar la parte habitable.",
-   "ojo": "La barrera de vapor es lo contrario: va por la cara caliente, por dentro del aislante.",
-   "rec": "Cámara fuera, barrera dentro.",
-   "f": "Edificaciones III, 9.1 Cubiertas, cámara de aire ventilada (pág. 4)",
-   "tq": "Posición de la cámara de aire en cubierta",
-   "ta": "Lado exterior del aislante térmico.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     4
-    ]
-   }
-  },
-  {
-   "id": 2064,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "La cámara de aire de una cubierta se ventila con aberturas de área Ss (cm²). Respecto a la superficie de cubierta Ac (m²), ¿entre qué valores debe quedar Ss/Ac según el CTE DB HS1?",
-   "o": [
-    "Entre 1 y 10.",
-    "Entre 10 y 50.",
-    "Entre 3 y 30."
-   ],
-   "c": 2,
-   "o4": "Entre 5 y 15.",
-   "que": "Condición del DB HS1: <mark>30 > Ss/Ac > 3</mark> (<mark class=\"k\">Ss</mark> en cm² de abertura efectiva; <mark class=\"k\">Ac</mark> en m² de cubierta).",
-   "porque": "Por debajo de 3 el aire apenas se renueva y la humedad se queda; por encima de 30 la cámara se comporta casi como el exterior.",
-   "ojo": "Ojo a las unidades: abertura en cm² y cubierta en m². Con 100 m² de cubierta → entre 300 y 3.000 cm² de aberturas.",
-   "rec": "Del 3 al 30: un cero más.",
-   "f": "Edificaciones III, 9.1 Cubiertas, cámara de aire ventilada (pág. 4)",
-   "tq": "Ventilación de la cámara de cubierta: Ss/Ac",
-   "ta": "Entre 3 y 30 (30 > Ss/Ac > 3).",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     4
-    ]
-   },
-   "cifra": 1,
-   "ex": 1
-  },
-  {
-   "id": 2066,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "En una cubierta de mariposa, ¿en qué se convierte la línea de cumbrera?",
-   "o": [
-    "En una limatesa.",
-    "En una limahoya.",
-    "En un faldón pino."
-   ],
-   "c": 1,
-   "o4": "En un alero.",
-   "que": "La <mark class=\"k\">cubierta de mariposa</mark> es una variante de dos aguas en la que la cumbrera se transforma en una <mark>limahoya</mark>.",
-   "porque": "Los dos faldones caen hacia dentro, en «V»: la línea central ya no reparte el agua, sino que la recoge.",
-   "ojo": "• Limatesa: arista saliente, reparte el agua hacia fuera.<br>• Faldón pino: el faldón inferior, más empinado, de la cubierta quebrantada.<br>• Alero: borde del tejado que sobresale de la pared.",
-   "rec": "Mariposa = alas hacia arriba → el agua va a la «hoya» del centro.",
-   "f": "Edificaciones III, 9.1.1 Tipos según sus vertientes (pág. 5)",
-   "tq": "Cubierta de mariposa: la cumbrera pasa a ser…",
-   "ta": "Una limahoya.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     5
-    ]
-   }
-  },
-  {
    "id": 2067,
    "t": "Edificaciones",
    "d": "normal",
-   "q": "En una cubierta quebrantada, ¿qué faldón tiene más pendiente?",
+   "q": "En una cubierta quebrantada, cada vertiente se dobla en dos tramos, como en una mansarda. ¿Qué tramo (faldón) tiene más pendiente?",
    "o": [
     "El inferior, llamado faldón pino.",
     "El superior, llamado faldón pino.",
@@ -242,62 +162,6 @@
    "cifra": 1
   },
   {
-   "id": 2071,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "Sin capa de impermeabilización, ¿cuál de estas tejas exige más pendiente según la tabla del CTE DB HS1?",
-   "o": [
-    "Teja plana marsellesa.",
-    "Teja mixta.",
-    "Teja plana con encaje."
-   ],
-   "c": 2,
-   "o4": "Teja curva.",
-   "que": "Tejas: mixta 30 % · curva 32 % · marsellesa o alicantina 40 % · <mark class=\"k\">plana con encaje</mark> <mark>50 %</mark>.",
-   "porque": "Cada tipo de teja tiene su solape y su forma de guiar el agua; la tabla fija el mínimo de cada una para un faldón normal.",
-   "ojo": "No razonar por el nombre: «con encaje» parece la más estanca y es la que pide más pendiente.",
-   "rec": "Encaje, 50: la mitad.",
-   "f": "Edificaciones III, 9.1.1 Pendientes específicas, tabla 21 (pág. 5)",
-   "tq": "Teja que exige más pendiente",
-   "ta": "Plana con encaje (50 %).",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     5
-    ]
-   },
-   "cifra": 1,
-   "ex": 1
-  },
-  {
-   "id": 2074,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "En la tabla de pendientes de tejados del CTE DB HS1, ¿qué placa de fibrocemento exige un 25 %?",
-   "o": [
-    "La placa simétrica de onda grande.",
-    "La asimétrica de nervadura grande.",
-    "La asimétrica de nervadura media."
-   ],
-   "c": 2,
-   "o4": "La de ondulado pequeño.",
-   "que": "Fibrocemento: simétrica de onda grande 10 % · asimétrica de nervadura grande 10 % · <mark class=\"k\">asimétrica de nervadura media</mark> <mark>25 %</mark>.",
-   "porque": "Cuanto más pequeña es la nervadura, menos agua cabe en cada canal y antes rebosa por el solape: necesita más pendiente.",
-   "ojo": "Es el único 25 % de toda la tabla de placas y perfiles: el resto va de 5 a 15 %.",
-   "rec": "Fibrocemento: onda grande 10, nervio medio 25.",
-   "f": "Edificaciones III, 9.1.1 Pendientes específicas, tabla 21 (pág. 5)",
-   "tq": "Placa de fibrocemento que exige 25 %",
-   "ta": "Asimétrica de nervadura media.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     5
-    ]
-   },
-   "cifra": 1,
-   "int": 1
-  },
-  {
    "id": 2075,
    "t": "Edificaciones",
    "d": "normal",
@@ -350,87 +214,6 @@
    }
   },
   {
-   "id": 2077,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "Azotea no transitable acabada con lámina autoprotegida. ¿Qué pendiente admite el CTE DB HS1?",
-   "o": [
-    "Del 1 al 15 %.",
-    "Del 1 al 5 %.",
-    "Del 5 al 15 %."
-   ],
-   "c": 0,
-   "o4": "Del 1 al 3 %.",
-   "que": "Pendientes de cubiertas planas: todas <mark>1-5 %</mark> salvo <mark class=\"k\">lámina autoprotegida</mark>, <mark>1-15 %</mark>.",
-   "porque": "La lámina autoprotegida no lleva nada encima que pueda deslizar (grava, tierra, solado): admite más inclinación.",
-   "ojo": "Con grava, también no transitable, el rango es 1-5 %: la grava rodaría.",
-   "rec": "Lámina sola, hasta 15.",
-   "f": "Edificaciones III, 9.1.1 Cubiertas planas, tabla 22 (pág. 6)",
-   "tq": "Pendiente de azotea con lámina autoprotegida",
-   "ta": "Del 1 al 15 %.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     6
-    ]
-   },
-   "cifra": 1
-  },
-  {
-   "id": 2078,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "Rampa de vehículos en una cubierta transitable acabada con capa de rodadura. ¿Qué límites de pendiente le aplica el CTE DB HS1?",
-   "o": [
-    "Sin máximo, pero manteniendo el mínimo del 1 %.",
-    "Ni mínimo ni máximo: la propia rampa ya desagua.",
-    "Sin mínimo, pero manteniendo el máximo del 5 %."
-   ],
-   "c": 0,
-   "o4": "El máximo del 15 %, como la lámina autoprotegida.",
-   "que": "Tabla del CTE DB HS1: <mark class=\"k\">capa de rodadura</mark> <mark>1-5 %</mark>. Nota (1): <mark class=\"k\">para rampas</mark> <mark>no se aplica la limitación de pendiente máxima</mark>.",
-   "porque": "Una rampa tiene que salvar altura → con un 5 % máximo sería inútil → se quita el máximo.<br>El mínimo sigue: sin él, el agua no iría a los sumideros.",
-   "ojo": "La nota solo quita el máximo, no el mínimo. Va en solado fijo (peatones) y capa de rodadura (vehículos). El 1-15 % es de la lámina autoprotegida (no transitable).",
-   "rec": "Rampa: el techo se quita, el suelo se queda.",
-   "f": "Edificaciones III, 9.1.1 Cubiertas planas, tabla 22, nota (1) (pág. 6)",
-   "tq": "Rampa con capa de rodadura: pendiente máxima",
-   "ta": "Ninguna: en rampas no se aplica el máximo.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     6
-    ]
-   },
-   "apl": 1,
-   "cifra": 1
-  },
-  {
-   "id": 2079,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "En una azotea, ¿cómo se llama el plano que equivale al faldón de un tejado?",
-   "o": [
-    "Antepecho.",
-    "Cuartel.",
-    "Albardilla."
-   ],
-   "c": 1,
-   "o4": "Peto.",
-   "que": "Elementos de cubierta plana: <mark class=\"k\">cuartel o paño</mark> = <mark>equivalente al faldón</mark>; el sumidero va en su cota más baja.",
-   "porque": "Cada cuartel lleva su pequeña pendiente hacia un sumidero, igual que cada faldón vierte a su canalón.",
-   "ojo": "El antepecho es la parte maciza que levanta del piso para evitar caídas; la albardilla, la pieza que corona un muro para que escurra el agua.",
-   "rec": "Cuartel = cuarto de azotea que vierte a un sumidero.",
-   "f": "Edificaciones III, 9.1.1 Elementos de las cubiertas planas (pág. 7)",
-   "tq": "Equivalente del faldón en una azotea",
-   "ta": "Cuartel o paño.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     7
-    ]
-   }
-  },
-  {
    "id": 2080,
    "t": "Edificaciones",
    "d": "normal",
@@ -462,7 +245,7 @@
    "id": 2081,
    "t": "Edificaciones",
    "d": "normal",
-   "q": "La llamada «cubierta a la catalana» se levanta sobre tabiques palomeros y deja aire bajo el tablero. ¿Qué tipo de cubierta es?",
+   "q": "La «cubierta a la catalana» es plana, pero se levanta sobre tabiquillos que dejan una cámara de aire ventilada bajo el tablero. ¿Qué tipo de cubierta es?",
    "o": [
     "Caliente.",
     "Invertida.",
@@ -593,59 +376,6 @@
    "apl": 1
   },
   {
-   "id": 2086,
-   "t": "Edificaciones",
-   "d": "difícil",
-   "q": "Fachada de dos hojas en España, con un aislante que se degrada con la humedad. ¿Dónde va la barrera de vapor?",
-   "o": [
-    "Junto a la hoja exterior, por el lado frío del muro.",
-    "Junto a la hoja interior, por el lado caliente.",
-    "En medio de la cámara de aire, sin tocar las hojas."
-   ],
-   "c": 1,
-   "o4": "Pegada a la cara exterior del aislante.",
-   "que": "<mark class=\"k\">Aislante degradable</mark>: <mark>barrera de vapor por el lado caliente</mark> del aislamiento; en España, <mark>junto a la hoja interior</mark>.",
-   "porque": "El vapor va de lo caliente a lo frío → frenarlo antes de que llegue al aislante evita que condense dentro → si el aislante se moja, se arruina.",
-   "ojo": "Con aislante no degradable no hace falta: puede ir sobre la cara interna del muro exterior o del tabique, indistintamente.",
-   "rec": "La barrera, por donde viene el vapor: dentro de casa.",
-   "f": "Edificaciones III, 9.2.1 Pesados, cerramiento trasdosado (pág. 9)",
-   "tq": "Barrera de vapor con aislante degradable",
-   "ta": "Junto a la hoja interior (lado caliente).",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     9
-    ]
-   },
-   "apl": 1
-  },
-  {
-   "id": 2087,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "Si la hoja exterior de ladrillo apoya en el canto del forjado, en lugar de pasar por delante, ¿con qué se asegura el arranque de la fábrica?",
-   "o": [
-    "Con anclajes a la estructura.",
-    "Con unos angulares.",
-    "Con unos travesaños."
-   ],
-   "c": 1,
-   "o4": "Con codales.",
-   "que": "Encuentro fachada-forjado:<br>• <mark class=\"k\">pasa por delante del canto</mark> → <mark>anclajes a la estructura</mark><br>• <mark class=\"k\">apoya en el canto</mark> → sin anclajes; el arranque, con <mark>angulares</mark>",
-   "porque": "Apoyada, la carga baja al forjado y basta con sujetar el arranque; colgada por delante, cada tramo necesita anclarse.",
-   "ojo": "Los travesaños son los perfiles horizontales de los muros cortina, no de las fábricas.",
-   "rec": "Delante = ancla. Encima = angular.",
-   "f": "Edificaciones III, 9.2.1 Pesados, encuentros con los forjados (pág. 10)",
-   "tq": "Hoja exterior apoyada en el canto: arranque",
-   "ta": "Con angulares.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     10
-    ]
-   }
-  },
-  {
    "id": 2088,
    "t": "Edificaciones",
    "d": "normal",
@@ -676,7 +406,7 @@
    "id": 2089,
    "t": "Edificaciones",
    "d": "normal",
-   "q": "Fachada ligera que se ancla al canto de los forjados, pasa por delante de ellos y sigue sin cortes de arriba abajo. ¿Cuál es?",
+   "q": "Fachada ligera de vidrio y aluminio que cuelga del borde de cada forjado (la cara del suelo que se ve en fachada), pasa por delante y sigue sin cortes de arriba abajo. ¿Cuál es?",
    "o": [
     "Fachada panel.",
     "Fachada ventilada.",
@@ -685,7 +415,7 @@
    "c": 2,
    "o4": "Fachada prefabricada.",
    "que": "<mark class=\"k\">Muro cortina</mark>: fachada ligera <mark>continua</mark>, con su estructura <mark>suspendida de los forjados</mark> como una cortina.",
-   "porque": "Montantes de aluminio anclados al canto de cada forjado → el vidrio y los paneles corren por delante sin interrumpirse.",
+   "porque": "Montantes de aluminio anclados al borde (canto) de cada forjado → el vidrio y los paneles corren por delante sin interrumpirse en ninguna planta.",
    "ojo": "La fachada panel también es ligera, pero se interrumpe en cada forjado, donde apoya.",
    "rec": "Cortina: cuelga y tapa todo de arriba abajo.",
    "f": "Edificaciones III, 9.2.2 Ligeros, muro cortina (pág. 11)",
@@ -725,32 +455,6 @@
    }
   },
   {
-   "id": 2091,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "En una fachada ventilada, las placas de piedra se montan separadas unos milímetros, sin junta estanca. ¿Por qué pueden hacerlo?",
-   "o": [
-    "Porque detrás hay una hoja interior pesada.",
-    "Porque la piedra apenas dilata con el calor.",
-    "Porque el aislante de la cámara es impermeable."
-   ],
-   "c": 0,
-   "o4": "Porque los montantes recogen el agua por dentro.",
-   "que": "<mark class=\"k\">Fachada ventilada</mark>: montantes anclados a muro de fábrica y placas pesadas (piedra, cerámica). Como hay <mark>hoja interior pesada</mark>, las placas no necesitan junta estanca.",
-   "porque": "La estanqueidad la da la hoja de ladrillo → las rendijas dejan circular el aire y el aislamiento ventila.",
-   "ojo": "Se parece al muro cortina en montantes y travesaños, pero aquí la hoja exterior es pesada y la estanca es la interior.",
-   "rec": "Juntas abiertas, muro cerrado detrás.",
-   "f": "Edificaciones III, 9.2.3 Fachadas ventiladas (pág. 11)",
-   "tq": "Por qué la fachada ventilada lleva juntas abiertas",
-   "ta": "Detrás hay una hoja interior pesada.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     11
-    ]
-   }
-  },
-  {
    "id": 2092,
    "t": "Edificaciones",
    "d": "normal",
@@ -773,32 +477,6 @@
     "m": "Bloque II - Tema 13 - Edificaciones III",
     "p": [
      12,
-     13
-    ]
-   }
-  },
-  {
-   "id": 2093,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "En un tabique de cartón yeso, la estructura metálica lleva canales fijados al suelo y otros perfiles verticales. ¿Qué elementos reciben las placas?",
-   "o": [
-    "Los canales.",
-    "Las maestras.",
-    "Los montantes."
-   ],
-   "c": 2,
-   "o4": "Los rastreles.",
-   "que": "Entramado metálico: <mark class=\"k\">canales</mark> fijados al suelo; sobre ellos, los <mark class=\"k\">montantes</mark> verticales, que son los que <mark>reciben las placas</mark>.",
-   "porque": "Los canales solo guían y fijan abajo y arriba; las placas se atornillan a los montantes, que les dan rigidez.",
-   "ojo": "Las maestras son las tiras de apoyo de los trasdosados semidirectos.",
-   "rec": "Montante = el que se monta la placa.",
-   "f": "Edificaciones III, 9.3.2 Tabiques de cartón yeso (pág. 13)",
-   "tq": "Elemento del entramado que recibe las placas",
-   "ta": "Los montantes.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
      13
     ]
    }
@@ -830,33 +508,6 @@
    }
   },
   {
-   "id": 2095,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "En la tabla de tipos de acabados, ¿qué acabado vertical es continuo e interior?",
-   "o": [
-    "Los encalados.",
-    "Los guarnecidos.",
-    "Los alicatados."
-   ],
-   "c": 1,
-   "o4": "Los chapados.",
-   "que": "Verticales continuos: <mark class=\"k\">exterior</mark> encalados, revocos, enjabelgados, enfoscados, monocapa · <mark class=\"k\">interior</mark> <mark>guarnecidos</mark>, enlucidos, estucos. Discontinuos: chapados (exterior), alicatados y textiles (interior).",
-   "porque": "Continuo = se aplica en masa y no deja juntas (yeso, mortero); discontinuo = piezas (placas, azulejos).",
-   "ojo": "El alicatado es interior, pero discontinuo: son piezas.",
-   "rec": "Yeso dentro y sin juntas: guarnecido.",
-   "f": "Edificaciones III, 9.4 Revestimientos y acabados, tabla 23 (pág. 14)",
-   "tq": "Acabado vertical continuo e interior",
-   "ta": "Los guarnecidos.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     14
-    ]
-   },
-   "int": 1
-  },
-  {
    "id": 2097,
    "t": "Edificaciones",
    "d": "normal",
@@ -879,59 +530,6 @@
     "m": "Bloque II - Tema 13 - Edificaciones III",
     "p": [
      14
-    ]
-   }
-  },
-  {
-   "id": 2098,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "Revestimiento de muros con piedra natural: una pieza de menos de 61 cm, ¿hasta qué espesor se llama plaqueta?",
-   "o": [
-    "Hasta 12 mm.",
-    "Hasta 10 mm.",
-    "Hasta 8 mm."
-   ],
-   "c": 0,
-   "o4": "Hasta 15 mm.",
-   "que": "<mark class=\"k\">Plaqueta</mark>: menos de 61 cm y <mark>hasta 12 mm</mark> de espesor · <mark class=\"k\">baldosa</mark>: <mark>más de 12 mm</mark>, sin límite de tamaño.",
-   "porque": "Es la frontera de las normas de piedra natural: UNE-EN 12057 (plaquetas, ≤ 12 mm) y UNE-EN 12058 (baldosas, > 12 mm).",
-   "ojo": "La baldosa no tiene tamaño máximo: lo que la separa de la plaqueta es el espesor.",
-   "rec": "Plaqueta fina, hasta una docena de milímetros.",
-   "f": "Edificaciones III, 9.4.1 Paramentos verticales, chapados (pág. 14)",
-   "tq": "Espesor máximo de una plaqueta",
-   "ta": "Hasta 12 mm.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     14
-    ]
-   },
-   "cifra": 1
-  },
-  {
-   "id": 2099,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "A una solera de hormigón se le aplica una resina epoxi que sella los poros y la hace resistente al desgaste, sin cambiar su rugosidad. ¿Qué tratamiento es?",
-   "o": [
-    "El tratamiento impreso en relieve.",
-    "El tratamiento endurecedor.",
-    "El asfalto fundido en caliente."
-   ],
-   "c": 1,
-   "o4": "La pasta de alisado.",
-   "que": "Hormigón tratado:<br>• <mark class=\"k\">endurecedor</mark>: resinas epoxi o poliuretano; <mark>sella los poros</mark>, resiste el desgaste, <mark>no cambia la rugosidad</mark><br>• <mark class=\"k\">impreso</mark>: <mark>reduce la resbaladicidad</mark> y mejora la estética",
-   "porque": "La resina penetra y cierra la superficie → el hormigón no suelta polvo ni se gasta, pero conserva su textura.",
-   "ojo": "El impreso sí cambia la superficie: la marca para que resbale menos.",
-   "rec": "Endurecedor = duro, igual de áspero.",
-   "f": "Edificaciones III, 9.4.2 Paramentos horizontales, suelos (pág. 15)",
-   "tq": "Resina que sella el hormigón sin cambiar su rugosidad",
-   "ta": "Tratamiento endurecedor.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     15
     ]
    }
   },
@@ -1216,11 +814,11 @@
    "id": 2114,
    "t": "Edificaciones",
    "d": "normal",
-   "q": "En la tabla de reacciones de los revestimientos de suelos (fl), ¿qué subparámetro no aparece nunca?",
+   "q": "La reacción al fuego de los suelos se marca con «fl» (A1fl, Bfl-s1…). A diferencia de paredes y techos, ¿qué aspecto no se les clasifica nunca?",
    "o": [
     "La producción de humo (s).",
-    "La caída de gotas (d).",
-    "El potencial energético (letra)."
+    "La caída de gotas inflamadas (d).",
+    "Cuánto aportan al fuego (la letra)."
    ],
    "c": 1,
    "o4": "La clase F.",
@@ -1236,32 +834,6 @@
     "p": [
      23,
      24
-    ]
-   }
-  },
-  {
-   "id": 2115,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "En la tabla de reacciones genéricas, la clase E solo aparece sola o con un subíndice. ¿Cuál?",
-   "o": [
-    "s3",
-    "d0",
-    "d2"
-   ],
-   "c": 2,
-   "o4": "s1",
-   "que": "Tabla 25: la <mark class=\"k\">clase E</mark> figura como <mark>E</mark> o <mark>E-d2</mark>; no lleva subclase de humo.",
-   "porque": "La E se ensaya solo con una llama pequeña, sin medir humo; si las gotas encienden el papel, queda E-d2.",
-   "ojo": "Las subclases s1-s3 y d0-d2 combinadas son para <mark class=\"k\">A2, B, C y D</mark>.",
-   "rec": "E de «escasa información»: solo puede añadir d2.",
-   "f": "Edificaciones III, 10.2.2 Incendio, reacción al fuego, tabla 25 (pág. 131)",
-   "tq": "Subíndice de la clase E en la tabla 25",
-   "ta": "E-d2.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     23
     ]
    }
   },
@@ -1398,59 +970,6 @@
     ]
    },
    "apl": 1
-  },
-  {
-   "id": 2121,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "Según la tabla 24, la antigua clase PF (parallamas), ¿a qué equivale?",
-   "o": [
-    "R",
-    "REI",
-    "RE"
-   ],
-   "c": 2,
-   "o4": "EI",
-   "que": "Tabla 24:<br>• <mark class=\"k\">EF</mark> → <mark>R</mark><br>• <mark class=\"k\">PF</mark> → <mark>RE</mark><br>• <mark class=\"k\">RF</mark> → <mark>REI</mark>",
-   "porque": "Parallamas = aguanta cargas y no deja pasar llamas ni gases inflamables, pero no aísla del calor.",
-   "ojo": "RF es la que añade el aislamiento (I); el cambio de 2005 fue sobre todo de nomenclatura.",
-   "rec": "E-P-R suman letras: R, RE, REI.",
-   "f": "Edificaciones III, 10.2.2 Incendio, resistencia al fuego, tabla 24 (pág. 130)",
-   "tq": "Equivalencia de la antigua clase PF",
-   "ta": "RE.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     22
-    ]
-   },
-   "ex": 1
-  },
-  {
-   "id": 2122,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "En la tabla 24, ¿qué propiedad exige la clase RF que no exige la PF?",
-   "o": [
-    "Que la cara no expuesta no supere la temperatura prevista.",
-    "Que no emita gases inflamables por la cara no expuesta.",
-    "Que mantenga la capacidad portante para la que se instaló."
-   ],
-   "c": 0,
-   "o4": "Que no deje pasar el humo frío.",
-   "que": "<mark class=\"k\">PF</mark>: portante + sin gases inflamables + estanco.<br>• <mark class=\"k\">RF</mark>: lo mismo + <mark>temperatura limitada en la cara no expuesta</mark> (la I).",
-   "porque": "Una pared puede no dejar pasar llamas y aun así calentarse tanto por detrás que prenda lo que tiene apoyado.",
-   "ojo": "La capacidad portante la exigen las tres (EF, PF y RF).",
-   "rec": "RF = PF + frío detrás.",
-   "f": "Edificaciones III, 10.2.2 Incendio, resistencia al fuego, tabla 24 (pág. 130)",
-   "tq": "Lo que añade RF respecto a PF",
-   "ta": "El aislamiento: no superar la temperatura prevista en la cara no expuesta.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     22
-    ]
-   }
   },
   {
    "id": 2123,
@@ -1747,11 +1266,11 @@
    "id": 2135,
    "t": "Edificaciones",
    "d": "normal",
-   "q": "En el hormigón postensado, ¿qué caracteriza a los armados no adherentes?",
+   "q": "En el hormigón postensado, el acero va metido en fundas (vainas). Si la vaina se rellena, es con lechada, un mortero líquido que lo pega. ¿Cómo va el acero en los armados «no adherentes»?",
    "o": [
-    "Armadura dentro de la vaina, con protección ignífuga.",
-    "Tendones dentro de la vaina, rodeados de lechada.",
-    "Armadura dentro de la vaina, sin lechada."
+    "Dentro de la vaina, con protección ignífuga.",
+    "Dentro de la vaina, rodeado de lechada.",
+    "Dentro de la vaina, sin lechada."
    ],
    "c": 2,
    "o4": "Alambres sin vaina, embebidos en el hormigón.",
@@ -1984,32 +1503,6 @@
    "cifra": 1
   },
   {
-   "id": 2144,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "Los suelos expansivos son terrenos arcillosos ricos en ciertos minerales. ¿En cuáles?",
-   "o": [
-    "Caolinita, illita y clorita.",
-    "Montmorillonita y vermiculita.",
-    "Sepiolita y paligorskita."
-   ],
-   "c": 1,
-   "o4": "Yeso y anhidrita.",
-   "que": "<mark class=\"k\">Suelos expansivos</mark>: base arcillosa rica en <mark>montmorillonita y vermiculita</mark>; se retraen al secarse y se hinchan con agua.",
-   "porque": "Su estructura laminar admite agua entre capas → gran cambio de volumen.",
-   "ojo": "Caolinita, illita, clorita, sepiolita y paligorskita son arcillas mucho menos expansivas.",
-   "rec": "«Monta y verme»: las que se hinchan.",
-   "f": "Edificaciones III, 10.2.1 b) Terreno, cedimiento (pág. 127)",
-   "tq": "Minerales de los suelos expansivos",
-   "ta": "Montmorillonita y vermiculita.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     19
-    ]
-   }
-  },
-  {
    "id": 2145,
    "t": "Edificaciones",
    "d": "difícil",
@@ -2040,16 +1533,16 @@
    "id": 2146,
    "t": "Edificaciones",
    "d": "normal",
-   "q": "Un forjado tiene una flecha excesiva y sobre él apoya un muro. ¿Por qué mecanismos puede fallar el forjado?",
+   "q": "Un forjado se ha combado demasiado (tiene una «flecha excesiva») y encima apoya un muro. ¿Cómo puede llegar a romper el forjado?",
    "o": [
-    "Flexión o punzonamiento.",
-    "Flexión, cortante o torsión.",
-    "Compresión o pandeo."
+    "Por flexión o punzonamiento.",
+    "Por flexión, cortante o torsión.",
+    "Por compresión o pandeo."
    ],
    "c": 0,
    "o4": "Tracción o fatiga.",
    "que": "<mark class=\"k\">Cedimiento</mark> por flechas excesivas:<br>• <mark class=\"k\">vigas</mark>: <mark>flexión, cortante o torsión</mark><br>• <mark class=\"k\">forjados</mark>: <mark>flexión o punzonamiento</mark>",
-   "porque": "El forjado es una placa: además de doblarse, una carga concentrada puede perforarlo (punzonamiento).",
+   "porque": "El forjado es una placa: puede doblarse hasta romper (flexión) o una carga concentrada puede perforarlo como un punzón (punzonamiento).",
    "ojo": "Flexión, cortante o torsión es la lista de las vigas. Compresión y pandeo son de elementos verticales.",
    "rec": "Forjado = placa: se dobla o se perfora.",
    "f": "Edificaciones III, 10.2.1 b) Terreno, cedimiento (pág. 127)",
@@ -2253,32 +1746,6 @@
    "cifra": 1
   },
   {
-   "id": 2164,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "Los perfiles de acero también se protegen con morteros, tradicionales o con aditivos. ¿Qué aditivos se les añaden?",
-   "o": [
-    "Fibra cerámica o lana de roca.",
-    "Perlita o vermiculita.",
-    "Fibrosilicatos o cartón yeso."
-   ],
-   "c": 1,
-   "o4": "Grafito o sales de boro.",
-   "que": "<mark class=\"k\">Morteros</mark> de protección: tradicionales o con <mark>perlita o vermiculita</mark>; se aplican con malla, con anclajes o proyectados.",
-   "porque": "Perlita y vermiculita son áridos ligeros y porosos: conducen muy mal el calor y aíslan el perfil sin añadir apenas masa.",
-   "ojo": "Fibra cerámica y lana de roca son las <mark class=\"k\">mantas</mark>; fibrosilicatos, placas de los conductos de ventilación; cartón yeso, los paneles en cajón.",
-   "rec": "Mortero: <mark>perla</mark> y <mark>vermi</mark>.",
-   "f": "Edificaciones III, 10.2.2 Incendio, d) Elementos de protección contra el fuego (pág. 137)",
-   "tq": "Morteros de protección: aditivos",
-   "ta": "Perlita o vermiculita.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     29
-    ]
-   }
-  },
-  {
    "id": 2165,
    "t": "Edificaciones",
    "d": "normal",
@@ -2385,59 +1852,6 @@
    }
   },
   {
-   "id": 2169,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "En un terremoto, un edificio de acero con estructura soldada rígida, resistente a momentos. ¿Dónde suele materializarse el fallo?",
-   "o": [
-    "En la soldadura de las riostras a las vigas.",
-    "En los tornillos de las placas de conexión.",
-    "En la unión rígida de columna y viga."
-   ],
-   "c": 2,
-   "o4": "En el pandeo de las diagonales.",
-   "que": "Acero en sismo, <mark class=\"k\">estructura soldada rígida</mark> → <mark>fractura de la unión rígida columna-viga</mark>.",
-   "porque": "Sin diagonales, toda la deformación del sismo se concentra en los nudos que resisten el momento → la soldadura del nudo es lo que rompe.",
-   "ojo": "<br>• Arriostrado (triangulación incompleta): soldadura de riostras<br>• Celosía (triangulación completa): pandeo de diagonales<br>• Atornillada: tornillos (cortante) o placas (desgarramiento)",
-   "rec": "Rígido → rompe el <mark>nudo</mark>.",
-   "f": "Edificaciones III, Sismo, II.3.5 Acero (pág. 146)",
-   "tq": "Acero rígido soldado en sismo: fallo",
-   "ta": "Fractura de la unión rígida columna-viga.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     31
-    ]
-   }
-  },
-  {
-   "id": 2170,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "En un sismo, ¿cuál es el fallo típico de un pórtico de acero en celosía, con triangulación completa?",
-   "o": [
-    "El pandeo de los elementos diagonales.",
-    "El fallo de la soldadura de las riostras.",
-    "La fractura de la unión rígida columna-viga."
-   ],
-   "c": 0,
-   "o4": "El desgarramiento de las placas de conexión.",
-   "que": "<mark class=\"k\">Celosía</mark> (triangulación completa) → <mark>pandeo de las diagonales</mark>.<br><mark class=\"k\">Arriostrado</mark> (incompleta) → <mark>soldadura de riostras</mark> a vigas o columnas.",
-   "porque": "Con triangulación completa las diagonales recogen el esfuerzo del sismo; las comprimidas, largas y esbeltas, pandean.",
-   "ojo": "En ambos tipos, el colapso final del edificio llega por el pandeo de los pilares.",
-   "rec": "<mark>Completa</mark> → pandea la <mark>diagonal</mark>; <mark>incompleta</mark> → salta la <mark>soldadura</mark>.",
-   "f": "Edificaciones III, Sismo, II.3.5 Acero (pág. 146)",
-   "tq": "Pórtico de acero en celosía en sismo",
-   "ta": "Pandeo de los elementos diagonales.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     31
-    ]
-   },
-   "ex": 1
-  },
-  {
    "id": 2171,
    "t": "Edificaciones",
    "d": "normal",
@@ -2463,32 +1877,6 @@
     ]
    },
    "apl": 1
-  },
-  {
-   "id": 2172,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "En las estructuras de madera, ¿qué provoca en un sismo una conexión precaria entre la cimentación y las soleras?",
-   "o": [
-    "Deslizamiento entre ambas.",
-    "Asiento diferencial de la solera.",
-    "Pudrición de los apoyos de madera."
-   ],
-   "c": 0,
-   "o4": "Pandeo de los pies derechos.",
-   "que": "Madera en sismo: <mark class=\"k\">conexión precaria cimentación-solera</mark> → <mark>deslizamiento</mark> entre ambas.",
-   "porque": "La casa es ligera: si no está bien anclada al cimiento, el suelo se mueve debajo y la estructura se desplaza sobre él.",
-   "ojo": "Pudriciones, xilófagos y humedad también aparecen en la lista, pero como «otros fallos», no como efecto de la mala conexión.",
-   "rec": "Mal <mark>anclada</mark> → <mark>resbala</mark>.",
-   "f": "Edificaciones III, Sismo, II.3.6 Madera (pág. 146)",
-   "tq": "Madera: conexión precaria cimentación-solera",
-   "ta": "Deslizamiento entre ambas.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     31
-    ]
-   }
   },
   {
    "id": 2173,
@@ -3110,10 +2498,10 @@
    "id": 2196,
    "t": "Edificaciones",
    "d": "normal",
-   "q": "Durante el fraguado de una losa con calor y viento aparecen fisuras. ¿Cuándo se produce esta retracción plástica o afogarado?",
+   "q": "Al fraguar, el hormigón fresco «suda»: su agua sube a la superficie (exudación). Una losa hormigonada con calor y viento se fisura. ¿Cuándo pasa esta retracción plástica o afogarado?",
    "o": [
-    "Cuando la exudación supera a la evaporación.",
-    "Cuando la evaporación supera a la exudación.",
+    "Cuando sube más agua de la que se evapora.",
+    "Cuando se evapora más agua de la que sube.",
     "Cuando el hormigón ya fraguado pierde agua."
    ],
    "c": 1,
@@ -4311,64 +3699,10 @@
    "cifra": 1
   },
   {
-   "id": 2265,
-   "t": "Trabajos en altura",
-   "d": "normal",
-   "q": "Con -25 °C y brisa débil (1,6 a 3,3 m/s), ¿qué sensación térmica marca la tabla?",
-   "o": [
-    "-36 °C.",
-    "-38 °C.",
-    "-33 °C."
-   ],
-   "c": 2,
-   "o4": "-27 °C.",
-   "que": "Cada casilla de la tabla es la <mark>sensación térmica</mark> para una <mark class=\"k\">temperatura</mark> y un <mark class=\"k\">viento</mark> dados.",
-   "porque": "Columna <mark class=\"k\">-25 °C</mark> × fila <mark class=\"k\">brisa débil, 1,6-3,3 m/s</mark> → <mark>-33 °C</mark>. Con más viento, la misma columna sigue bajando.",
-   "ojo": "<mark>-36 °C</mark> es la fila de brisa (3,4-5,4 m/s) y <mark>-38 °C</mark> la de brisa moderada (5,5-7,9 m/s), con la misma temperatura.",
-   "rec": "Cada escalón de viento, <mark>unos grados menos</mark>.",
-   "f": "Manual de trabajos en altura, tabla de sensación térmica",
-   "tq": "-25 °C con brisa débil (1,6-3,3 m/s): sensación térmica",
-   "ta": "-33 °C.",
-   "src": {
-    "m": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. III",
-    "p": [
-     28
-    ]
-   },
-   "cifra": 1
-  },
-  {
-   "id": 2268,
-   "t": "Trabajos en altura",
-   "d": "difícil",
-   "q": "Trabajas a -5 °C. Abajo sopla brisa (3,4 a 5,4 m/s) y arriba, viento moderado (13,9 a 17,1 m/s). Según la tabla, ¿cuánto baja la sensación térmica al subir?",
-   "o": [
-    "10 °C.",
-    "4 °C.",
-    "6 °C."
-   ],
-   "c": 1,
-   "o4": "2 °C.",
-   "que": "La <mark>sensación térmica</mark> depende de la temperatura y del viento: a la misma temperatura, más viento → más frío.",
-   "porque": "Columna <mark class=\"k\">-5 °C</mark>: brisa → <mark>-11 °C</mark> · viento moderado → <mark>-15 °C</mark> → al subir se pierden <mark>4 °C</mark> de sensación.",
-   "ojo": "Trampas: restar desde el termómetro (-5 → -15: 10) o comparar el termómetro con la sensación de abajo (-5 → -11: 6). Se comparan las dos sensaciones.",
-   "rec": "Se resta <mark>sensación con sensación</mark>, no con el termómetro.",
-   "f": "Manual de trabajos en altura, tabla de sensación térmica",
-   "tq": "-5 °C: brisa abajo, viento moderado arriba: ¿cuánto baja la sensación?",
-   "ta": "4 °C , de -11 a -15 °C,.",
-   "src": {
-    "m": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. III",
-    "p": [
-     28
-    ]
-   },
-   "cifra": 1
-  },
-  {
    "id": 2269,
    "t": "Trabajos en altura",
    "d": "normal",
-   "q": "La tabla de señales del viento parte de 10 °C de temperatura. Con viento de 48 km/h, ¿qué sensación térmica aproximada da?",
+   "q": "Hace 10 °C y sopla viento de 48 km/h: se mueven las ramas grandes y cuesta usar el paraguas. ¿Qué sensación térmica aproximada se nota?",
    "o": [
     "6 °C.",
     "9 °C.",
