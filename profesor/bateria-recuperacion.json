@@ -1,0 +1,431 @@
+{
+ "tipo": "bateria-recuperacion",
+ "fecha": "2026-12-11",
+ "temario": "8161b756c36948bc",
+ "preguntas": 1885,
+ "k": 5,
+ "global": {
+  "n": 1885,
+  "manual1": 0.959,
+  "manualK": 0.989,
+  "pagina1": 0.879,
+  "paginaK": 0.976
+ },
+ "temas": [
+  {
+   "tema": "Tráfico (APRAT)",
+   "manuales": [
+    "Tema 08 - Rescate en accidentes de tráfico (DGT-APRAT) I"
+   ],
+   "n": 55,
+   "manual1": 0.873,
+   "manualK": 0.927,
+   "pagina1": 0.673,
+   "paginaK": 0.891
+  },
+  {
+   "tema": "Trabajos en altura",
+   "manuales": [
+    "Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+    "Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. II"
+   ],
+   "n": 50,
+   "manual1": 0.92,
+   "manualK": 0.98,
+   "pagina1": 0.68,
+   "paginaK": 0.88
+  },
+  {
+   "tema": "Régimen local",
+   "manuales": [
+    "Tema 02 - Ley 7-1985 Reguladora de las Bases de Régimen Local"
+   ],
+   "n": 50,
+   "manual1": 0.96,
+   "manualK": 0.98,
+   "pagina1": 0.72,
+   "paginaK": 0.96
+  },
+  {
+   "tema": "Electricidad",
+   "manuales": [
+    "Tema 18 - Conceptos básicos de electricidad"
+   ],
+   "n": 54,
+   "manual1": 0.796,
+   "manualK": 0.889,
+   "pagina1": 0.759,
+   "paginaK": 0.87
+  },
+  {
+   "tema": "Ascensores",
+   "manuales": [
+    "Tema 10 - Rescate en ascensores"
+   ],
+   "n": 50,
+   "manual1": 0.96,
+   "manualK": 1,
+   "pagina1": 0.78,
+   "paginaK": 0.98
+  },
+  {
+   "tema": "Vehículos",
+   "manuales": [
+    "Tema 32 - Información básica de los vehículos del SEI"
+   ],
+   "n": 40,
+   "manual1": 0.975,
+   "manualK": 1,
+   "pagina1": 0.8,
+   "paginaK": 0.9
+  },
+  {
+   "tema": "PRL",
+   "manuales": [
+    "Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales"
+   ],
+   "n": 66,
+   "manual1": 0.864,
+   "manualK": 0.985,
+   "pagina1": 0.803,
+   "paginaK": 0.97
+  },
+  {
+   "tema": "ACS",
+   "manuales": [
+    "Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)"
+   ],
+   "n": 51,
+   "manual1": 0.961,
+   "manualK": 1,
+   "pagina1": 0.824,
+   "paginaK": 0.98
+  },
+  {
+   "tema": "Atención sanitaria",
+   "manuales": [
+    "Tema 27 - Atención inicial al paciente politraumatizado",
+    "Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras"
+   ],
+   "n": 70,
+   "manual1": 0.929,
+   "manualK": 0.971,
+   "pagina1": 0.829,
+   "paginaK": 0.943
+  },
+  {
+   "tema": "Edificaciones",
+   "manuales": [
+    "Tema 11 - Edificaciones I",
+    "Tema 12 - Edificaciones II"
+   ],
+   "n": 79,
+   "manual1": 0.899,
+   "manualK": 1,
+   "pagina1": 0.835,
+   "paginaK": 0.987
+  },
+  {
+   "tema": "Igualdad",
+   "manuales": [
+    "Tema 07 - LO 3-2007 Igualdad efectiva de mujeres y hombres"
+   ],
+   "n": 51,
+   "manual1": 0.98,
+   "manualK": 1,
+   "pagina1": 0.843,
+   "paginaK": 1
+  },
+  {
+   "tema": "Accesos forzados",
+   "manuales": [
+    "Tema 15 - Accesos forzados. Conceptos básicos"
+   ],
+   "n": 41,
+   "manual1": 1,
+   "manualK": 1,
+   "pagina1": 0.854,
+   "paginaK": 1
+  },
+  {
+   "tema": "EPI",
+   "manuales": [
+    "Tema 24 - Guía técnica del INSST de equipos de protección individual"
+   ],
+   "n": 70,
+   "manual1": 0.871,
+   "manualK": 0.929,
+   "pagina1": 0.871,
+   "paginaK": 0.929
+  },
+  {
+   "tema": "Corte y soldadura",
+   "manuales": [
+    "Tema 25 - Equipos de corte térmico y soldadura"
+   ],
+   "n": 64,
+   "manual1": 0.984,
+   "manualK": 1,
+   "pagina1": 0.875,
+   "paginaK": 0.984
+  },
+  {
+   "tema": "Haciendas locales",
+   "manuales": [
+    "Tema 03 - RDL 2-2004 Ley Reguladora de las Haciendas Locales"
+   ],
+   "n": 33,
+   "manual1": 0.939,
+   "manualK": 1,
+   "pagina1": 0.879,
+   "paginaK": 1
+  },
+  {
+   "tema": "Gas y GLP",
+   "manuales": [
+    "Tema 21 - Instalaciones de la edificación. Gas natural"
+   ],
+   "n": 51,
+   "manual1": 0.98,
+   "manualK": 1,
+   "pagina1": 0.902,
+   "paginaK": 1
+  },
+  {
+   "tema": "Arbolado urbano",
+   "manuales": [
+    "Tema 16 - Intervenciones en arbolado urbano"
+   ],
+   "n": 62,
+   "manual1": 1,
+   "manualK": 1,
+   "pagina1": 0.903,
+   "paginaK": 0.984
+  },
+  {
+   "tema": "Sanitario (SVB)",
+   "manuales": [
+    "Tema 26 - Soporte vital básico"
+   ],
+   "n": 52,
+   "manual1": 1,
+   "manualK": 1,
+   "pagina1": 0.904,
+   "paginaK": 0.981
+  },
+  {
+   "tema": "Patología cardiovascular",
+   "manuales": [
+    "Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras"
+   ],
+   "n": 43,
+   "manual1": 0.977,
+   "manualK": 1,
+   "pagina1": 0.907,
+   "paginaK": 1
+  },
+  {
+   "tema": "CTE DB-SI",
+   "manuales": [
+    "Tema 30 - CTE DB-SI (SI 1 a SI 3)",
+    "Tema 31 - CTE DB-SI (SI 4 a SI 6 y Anejo A)"
+   ],
+   "n": 80,
+   "manual1": 0.988,
+   "manualK": 1,
+   "pagina1": 0.913,
+   "paginaK": 0.988
+  },
+  {
+   "tema": "Agua fría",
+   "manuales": [
+    "Tema 22 - Instalaciones de la edificación. Agua fría consumo humano (AFCH)"
+   ],
+   "n": 93,
+   "manual1": 0.989,
+   "manualK": 1,
+   "pagina1": 0.925,
+   "paginaK": 1
+  },
+  {
+   "tema": "Protección civil",
+   "manuales": [
+    "Tema 29 - Ley 17-2015 del Sistema Nacional de Protección Civil"
+   ],
+   "n": 40,
+   "manual1": 0.925,
+   "manualK": 1,
+   "pagina1": 0.925,
+   "paginaK": 1
+  },
+  {
+   "tema": "NRBQ",
+   "manuales": [
+    "Tema 17 - Riesgo NRBQ"
+   ],
+   "n": 67,
+   "manual1": 0.985,
+   "manualK": 1,
+   "pagina1": 0.925,
+   "paginaK": 1
+  },
+  {
+   "tema": "EBEP",
+   "manuales": [
+    "Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público"
+   ],
+   "n": 59,
+   "manual1": 0.983,
+   "manualK": 1,
+   "pagina1": 0.932,
+   "paginaK": 0.983
+  },
+  {
+   "tema": "Instalaciones eléctricas",
+   "manuales": [
+    "Tema 19 - Infraestructuras eléctricas"
+   ],
+   "n": 70,
+   "manual1": 1,
+   "manualK": 1,
+   "pagina1": 0.943,
+   "paginaK": 0.986
+  },
+  {
+   "tema": "Síntomas clínicos",
+   "manuales": [
+    "Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras"
+   ],
+   "n": 38,
+   "manual1": 0.974,
+   "manualK": 1,
+   "pagina1": 0.947,
+   "paginaK": 1
+  },
+  {
+   "tema": "Técnicas de estabilización",
+   "manuales": [
+    "Tema 14 - Técnicas de estabilización de sistemas constructivos y terrenos"
+   ],
+   "n": 62,
+   "manual1": 1,
+   "manualK": 1,
+   "pagina1": 0.952,
+   "paginaK": 1
+  },
+  {
+   "tema": "Apícola",
+   "manuales": [
+    "Tema 10 - Rescate apícola y de otras especies"
+   ],
+   "n": 83,
+   "manual1": 1,
+   "manualK": 1,
+   "pagina1": 0.952,
+   "paginaK": 1
+  },
+  {
+   "tema": "Procedimiento administrativo",
+   "manuales": [
+    "Tema 06 - Ley 39-2015 Procedimiento Administrativo Común"
+   ],
+   "n": 63,
+   "manual1": 1,
+   "manualK": 1,
+   "pagina1": 0.968,
+   "paginaK": 1
+  },
+  {
+   "tema": "Reglamento Bomberos",
+   "manuales": [
+    "Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid"
+   ],
+   "n": 68,
+   "manual1": 0.971,
+   "manualK": 1,
+   "pagina1": 0.971,
+   "paginaK": 1
+  },
+  {
+   "tema": "Incendios de vegetación",
+   "manuales": [
+    "Tema 05 - Incendios de vegetación"
+   ],
+   "n": 71,
+   "manual1": 1,
+   "manualK": 1,
+   "pagina1": 0.972,
+   "paginaK": 0.986
+  },
+  {
+   "tema": "Constitución",
+   "manuales": [
+    "Tema 01 - La Constitución Española de 1978 y Estatuto de Autonomía de la Comunidad de Madrid"
+   ],
+   "n": 52,
+   "manual1": 0.981,
+   "manualK": 1,
+   "pagina1": 0.981,
+   "paginaK": 1
+  },
+  {
+   "tema": "Estatuto CAM",
+   "manuales": [
+    "Tema 01 - La Constitución Española de 1978 y Estatuto de Autonomía de la Comunidad de Madrid"
+   ],
+   "n": 7,
+   "manual1": 1,
+   "manualK": 1,
+   "pagina1": 1,
+   "paginaK": 1
+  }
+ ],
+ "fallos": [
+  15,
+  58,
+  99,
+  115,
+  116,
+  121,
+  178,
+  203,
+  204,
+  205,
+  219,
+  241,
+  245,
+  264,
+  265,
+  278,
+  535,
+  921,
+  937,
+  945,
+  983,
+  992,
+  1042,
+  1069,
+  1128,
+  1130,
+  1144,
+  1185,
+  1186,
+  1205,
+  1211,
+  1247,
+  1079,
+  1261,
+  1280,
+  1281,
+  1405,
+  1357,
+  1361,
+  1647,
+  1747,
+  1780,
+  1918,
+  1947,
+  1750,
+  1752
+ ]
+}
