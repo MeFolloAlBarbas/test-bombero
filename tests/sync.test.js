@@ -76,3 +76,18 @@ test('rutaSync: cada oposición sincroniza en su propio espacio', ()=>{
   assert.deepEqual(rutaSync({pid:'p1',scope:'toledo'}),['monkey','p1','opos','toledo']);
   assert.deepEqual(rutaSync({pid:'p1',scope:'to/le..do'}),['monkey','p1','opos','toledo'],'el ámbito no puede salirse de la ruta');
 });
+
+test('contenido sustituido al importar: se sube y otro dispositivo no puede devolver el viejo',()=>{
+  const nueva={id:'c1',generation:'g2',frontHtml:'<p>nuevo</p>',backHtml:'<p>n</p>',phase:'review',contentReplacedAt:1000};
+  const s=cardState(nueva);assert.ok(s.x,'lleva el contenido aunque ya no esté editada a mano');assert.equal(s.x.frontHtml,'<p>nuevo</p>');assert.equal(s.x.contentReplacedAt,1000);
+  // Otro dispositivo con la tarjeta editada a mano (contenido viejo) recibe el nuevo y se entera de la sustitución
+  const enB={id:'c1',generation:'g1',frontHtml:'<p>viejo</p>',localContentOverride:true,phase:'review'};
+  const b=applyCardState(enB,s,'c1');assert.equal(b.frontHtml,'<p>nuevo</p>');assert.equal(b.contentReplacedAt,1000);
+  // Una subida antigua de ese dispositivo (sin la marca) no devuelve el contenido viejo
+  const vieja=cardState(enB);assert.ok(vieja.x);
+  const a=applyCardState(nueva,vieja,'c1');assert.equal(a.frontHtml,'<p>nuevo</p>');assert.ok(!a.localContentOverride);
+  // Una subida posterior (ya con la marca) sí se aplica
+  const posterior=cardState({...b,frontHtml:'<p>retocada</p>'});assert.equal(applyCardState(nueva,posterior,'c1').frontHtml,'<p>retocada</p>');
+  // Sin sustitución, todo sigue como antes: una tarjeta del mazo sin editar no sube contenido
+  assert.equal(cardState({id:'c2',generation:'g2',frontHtml:'x',phase:'new'}).x,undefined);
+});

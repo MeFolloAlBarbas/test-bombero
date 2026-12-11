@@ -520,3 +520,8 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 /* «Mostrar respuesta» compacto (11/12): píldora centrada en vez de barra a todo el ancho */
 .monkey-app .mk-study-controls:has(> .mk-reveal){display:flex;justify-content:center}
 .monkey-app .mk-reveal{width:auto;min-width:min(100%,220px);min-height:44px;padding:0 30px;border-radius:999px;font-size:17px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px -10px var(--nvac)}
+/* Casilla «Sustituir también las que editaste a mano» (11/12) */
+.mk-imp-rep{display:flex;align-items:flex-start;gap:10px;margin:14px 0 16px;padding:11px 12px;border-radius:12px;border:1px solid var(--gl-b,rgba(127,127,127,.25));background:var(--gl,transparent);cursor:pointer;font-size:14px;line-height:1.35}
+.mk-imp-rep input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--nvac,#2f6f73)}
+.mk-imp-rep small{display:block;color:var(--mut,#888);font-size:12.5px;margin-top:2px}
+.mk-imp-rep:has(input:checked){border-color:color-mix(in srgb,var(--nvac,#2f6f73) 55%,transparent)}
