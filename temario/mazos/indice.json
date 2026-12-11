@@ -178,5 +178,32 @@
   "tipo": "extension",
   "tarjetas": 2,
   "actualizado": "2026-12-11"
+ },
+ {
+  "tema": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+  "archivo": "Estatuto del Empleado Público I α.apkg.enc",
+  "nombre": "Estatuto del Empleado Público I α.apkg",
+  "mazo": "Proyecto α::Estatuto del Empleado Público I α",
+  "tipo": "principal",
+  "tarjetas": 114,
+  "actualizado": "2026-12-11"
+ },
+ {
+  "tema": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+  "archivo": "Extensión de Estatuto del Empleado Público I α.apkg.enc",
+  "nombre": "Extensión de Estatuto del Empleado Público I α.apkg",
+  "mazo": "Proyecto α::Extensión de Estatuto del Empleado Público I α",
+  "tipo": "extension",
+  "tarjetas": 1,
+  "actualizado": "2026-12-11"
+ },
+ {
+  "tema": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+  "archivo": "Estatuto del Empleado Público II α.apkg.enc",
+  "nombre": "Estatuto del Empleado Público II α.apkg",
+  "mazo": "Proyecto α::Estatuto del Empleado Público II α",
+  "tipo": "principal",
+  "tarjetas": 81,
+  "actualizado": "2026-12-11"
  }
 ]
