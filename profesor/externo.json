@@ -11,8 +11,17 @@
    "realidad": "Coincide con el temario. La espera concreta la fija cada fabricante (1–2 minutos en los ejemplos); en la práctica se trabaja como si el airbag pudiera saltar.",
    "contradice": false,
    "fuentes": [
-    {"url": "https://service.tesla.com/docs/Model3/ServiceManual/en-us/GUID-2AC2EEC1-B968-4A37-BC64-2C5A7CC1B3DD.html", "titulo": "Tesla Model 3 · Precauciones del sistema SRS (manual de servicio)", "consultado": "2026-12-11", "cita": "Wait 1 minute for the energy reserve capacitors to discharge."},
-    {"url": "https://rts.i-car.com/srs-4382.html", "titulo": "I-CAR RTS · Procedimiento de desactivación del SRS (Chevrolet Aveo 2007)", "consultado": "2026-12-11"}
+    {
+     "url": "https://service.tesla.com/docs/Model3/ServiceManual/en-us/GUID-2AC2EEC1-B968-4A37-BC64-2C5A7CC1B3DD.html",
+     "titulo": "Tesla Model 3 · Precauciones del sistema SRS (manual de servicio)",
+     "consultado": "2026-12-11",
+     "cita": "Wait 1 minute for the energy reserve capacitors to discharge."
+    },
+    {
+     "url": "https://rts.i-car.com/srs-4382.html",
+     "titulo": "I-CAR RTS · Procedimiento de desactivación del SRS (Chevrolet Aveo 2007)",
+     "consultado": "2026-12-11"
+    }
    ]
   },
   {
@@ -24,7 +33,34 @@
    "realidad": "Parte de los protocolos actuales (p. ej. el consenso británico de 2024) aceptan la autoextracción guiada como primera opción en víctimas conscientes y sin signos neurológicos. Es un cambio de enfoque, no una regla universal: en el examen se responde con el APRAT.",
    "contradice": true,
    "fuentes": [
-    {"url": "https://fphc.rcsed.ac.uk/media/3649/extrication-following-a-motor-vehicle-collision.pdf", "titulo": "Faculty of Pre-Hospital Care (RCSEd) · Extrication following a Motor Vehicle Collision (consenso, 2024)", "consultado": "2026-12-11", "cita": "Self-extrication or minimally assisted extrication should be the standard 'first line'"}
+    {
+     "url": "https://fphc.rcsed.ac.uk/media/3649/extrication-following-a-motor-vehicle-collision.pdf",
+     "titulo": "Faculty of Pre-Hospital Care (RCSEd) · Extrication following a Motor Vehicle Collision (consenso, 2024)",
+     "consultado": "2026-12-11",
+     "cita": "Self-extrication or minimally assisted extrication should be the standard 'first line'"
+    }
+   ]
+  },
+  {
+   "id": "trauma-suspension",
+   "tema": "Trabajos en altura",
+   "titulo": "Trauma por suspensión: por qué hay que rescatar pronto a quien cuelga del arnés",
+   "resumen": "Colgar inmóvil de un arnés, con el cuerpo erguido, hace que la sangre se acumule en las piernas y llegue menos al cerebro: aparecen mareo, palidez y pérdida de conocimiento. Según la autoridad británica de seguridad laboral, la mayoría de las personas tendría síntomas de presíncope en una hora y una de cada cinco en diez minutos. Por eso quien queda suspendido e inmóvil debe rescatarse en cuanto sea posible hacerlo con seguridad, y una vez abajo se le atiende con los primeros auxilios habituales, sin posturas especiales.",
+   "temario": "La NTP del INSST explica que la silla de trabajo libera la presión de las cintas del arnés y evita el «trauma por suspensión o síndrome del arnés»; es imprescindible si se prevé estar suspendido más de 30 minutos (NTP 789).",
+   "realidad": "Coincide con el temario y lo completa: el riesgo empieza mucho antes de 30 minutos si la persona está inmóvil (accidentada), así que el rescate debe ser rápido; tras bajarla se siguen los primeros auxilios normales.",
+   "contradice": false,
+   "fuentes": [
+    {
+     "url": "https://hse.gov.uk/firstaid/whats-new/harness.htm",
+     "titulo": "HSE · Advice for first-aiders responding to harness suspension incidents",
+     "consultado": "2026-12-11",
+     "cita": "No change should be made to the standard first aid guidance"
+    },
+    {
+     "url": "https://hse.gov.uk/Research/rrhtm/rr708.htm",
+     "titulo": "HSE RR708 · Evidence-based review of the current guidance on first aid measures for suspension trauma",
+     "consultado": "2026-12-11"
+    }
    ]
   }
  ]

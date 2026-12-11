@@ -742,7 +742,13 @@ function validarFicha(f, contexto = {}) {
   if (!Array.isArray(f.citas) || !f.citas.length) err.push(p + 'citas: al menos una (manual y página)');
   else f.citas.forEach((c, i) => {
     if (!c || !esTexto(c.manual) || !Number.isInteger(c.pagina) || c.pagina < 1) err.push(p + `citas[${i}]: manual y página (entero ≥ 1)`);
-    else if (contexto.manuales && !contexto.manuales.some(m => m.includes(c.manual))) err.push(p + `citas[${i}]: manual «${c.manual}» desconocido`);
+    else if (contexto.manuales) {
+      // El manual debe identificarse sin duda: nombre exacto o un trozo que solo esté en un manual
+      // (hay dos «Tema 08», dos «Tema 10», dos «Tema 24», dos «Tema 29» y dos capítulos de ANETVA).
+      const n = contexto.manuales.includes(c.manual) ? 1 : contexto.manuales.filter(m => m.includes(c.manual)).length;
+      if (n === 0) err.push(p + `citas[${i}]: manual «${c.manual}» desconocido`);
+      else if (n > 1) err.push(p + `citas[${i}]: «${c.manual}» es ambiguo (coincide con ${n} manuales); precísalo`);
+    }
   });
   if (f.externo !== undefined) {
     if (!Array.isArray(f.externo) || !f.externo.every(x => esTexto(x))) err.push(p + 'externo: lista de ids');
