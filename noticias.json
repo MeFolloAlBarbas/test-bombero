@@ -52,47 +52,48 @@
   "doc": "Ver la página oficial"
  },
  {
-  "id": "2026-11-13-conductor-orientacion",
+  "id": "2026-11-27-conductor-plantilla-orientacion",
   "p": 4,
-  "f": "2026-11-13",
+  "f": "2026-11-27",
   "src": "Conductor · Ayto.",
   "il": "lista",
   "num": "68",
-  "tit": "Conductor del Ayuntamiento: 223 superan el test",
+  "tit": "Conductor del Ayuntamiento: plantilla de orientación",
   "txt": [
-   "En la oposición de 68 plazas de Bombero/a Conductor/a Especialista, la lista de 223 aprobados del test de conocimientos ya es definitiva. El corte quedó en 41 respuestas netas sobre 90.",
-   "La segunda prueba, de orientación espacial en la ciudad de Madrid, se convocó para el 25 de noviembre a las 9:30 en el Pabellón de Convenciones de la Casa de Campo: 30 preguntas en 60 minutos, con un mínimo de 5 sobre 10 para superarla."
+   "En la oposición de 68 plazas de Bombero/a Conductor/a Especialista, la prueba de orientación en la ciudad de Madrid se convocó para el 25 de noviembre. El 27 se publicaron el cuestionario y la plantilla correctora provisional.",
+   "A la prueba estaban llamadas las 223 personas de la lista definitiva del test de conocimientos. A 7 de diciembre las notas de orientación seguían pendientes, sin fecha anunciada."
   ],
-  "clave": "Dato tomado de una academia que cita el anuncio del tribunal; confírmalo en la sede del Ayuntamiento.",
-  "url": "https://formacion.ninja/noticias/bombero-conductor-madrid-orientacion-25-noviembre",
+  "clave": "Dato tomado de una academia, no del anuncio oficial; confírmalo en la sede del Ayuntamiento.",
+  "url": "https://formacion.ninja/blog/bombero-conductor-ayuntamiento-madrid",
   "doc": "Leer la noticia"
  },
  {
-  "id": "2026-11-30-cam-plan-invierno",
+  "id": "2026-12-09-villarrubia-parque",
   "p": 5,
-  "f": "2026-11-30",
-  "src": "Comunidad de Madrid",
-  "il": "casa",
-  "tit": "Comunidad de Madrid: 6.400 efectivos para el invierno",
-  "txt": [
-   "La Comunidad presentó el 30 de noviembre su plan ante nevadas, heladas y otras inclemencias para 2026/27. Está activo desde el 1 de noviembre hasta el 31 de marzo, coordinado por la agencia ASEM 112, con más de 6.400 efectivos y 700 vehículos.",
-   "Según la nota oficial, el dispositivo de Emergencias incluye 1.680 bomberos y 350 agentes forestales. Habrá además especial vigilancia en las carreteras de la Sierra Oeste, dañadas por el gran incendio del verano."
-  ],
-  "url": "https://www.comunidad.madrid/noticias/2026/11/30/diaz-ayuso-presenta-plan-inclemencias-invernales-comunidad-madrid-6400-efectivos-especial-atencion-carreteras-sierra-oeste",
-  "doc": "Leer la noticia"
- },
- {
-  "id": "2026-11-29-incendio-ontigola",
-  "p": 5,
-  "f": "2026-11-29",
+  "f": "2026-12-09",
   "src": "Toledo",
   "il": "camion",
-  "tit": "Toledo: arde una nave de residuos en Ontígola",
+  "tit": "Toledo: inaugurado el parque de Villarrubia",
   "txt": [
-   "Una nave de gestión de residuos del polígono Albardiales, en Ontígola, ardió en la noche del sábado 28 de noviembre. El fuego empezó hacia las 21:00 y no quedó apagado hasta la mañana del domingo.",
-   "Según el 112 de Castilla-La Mancha, citado por la prensa regional, trabajaron bomberos de Illescas, Villarrubia de Santiago, Toledo y Villacañas, además de efectivos de la Comunidad de Madrid. No consta que hubiera heridos."
+   "El Consorcio de Bomberos de Toledo inauguró el 9 de diciembre su parque de Villarrubia de Santiago, el octavo de la red, que ya funcionaba desde julio de 2025. Da cobertura a 12 municipios de la Mesa de Ocaña, entre ellos Ocaña, Yepes y Ontígola.",
+   "La plantilla es de 31 personas: un sargento jefe de parque, 6 cabos y 24 bomberos-conductores. Cuenta con 7 vehículos, entre ellos dos bombas rurales pesadas y una ligera."
   ],
-  "url": "https://www.encastillalamancha.es/sucesos-cat/extinguido-tras-unas-10-horas-el-incendio-en-una-nave-de-residuos-de-ontigola-toledo/",
+  "url": "https://www.clm24.es/provincias/toledo/parque-bomberos-villarrubia-santiago-cubre-12-municipios/20261209205148486675.html",
+  "doc": "Leer la noticia"
+ },
+ {
+  "id": "2026-12-06-cam-36-camiones",
+  "p": 5,
+  "f": "2026-12-06",
+  "src": "Comunidad de Madrid",
+  "il": "camion",
+  "num": "36",
+  "tit": "Comunidad de Madrid: 36 camiones para Bomberos",
+  "txt": [
+   "La Comunidad de Madrid anunció el 6 de diciembre la adjudicación de 36 bombas rurales pesadas por cerca de 35 millones de euros. Es la compra cuya inversión ya se había autorizado en julio, no una partida añadida.",
+   "Los camiones llegarán de forma escalonada, 12 cada año durante tres años, con equipos de excarcelación incluidos. El objetivo es que cada uno de los 22 parques tenga al menos dos de estos vehículos."
+  ],
+  "url": "https://www.estrelladigital.es/espana/madrid/comunidad-madrid-adjudica-cerca-35-millones-compra-36-nuevos-camiones-bomberos/20261207080742454710.html",
   "doc": "Leer la noticia"
  }
 ]
