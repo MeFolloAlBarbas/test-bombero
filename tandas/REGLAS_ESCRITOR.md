@@ -84,7 +84,8 @@ solo el id. Lo obsoleto se borra. Debe caber en unas 100 líneas y leerse de cor
   con lejía: 1725, 1735) · absolutos («solo», «siempre», «nunca») solo en las falsas · correcta más larga o única con
   porqué o matiz («aunque…», «salvo que…»: 1767, 1833; o las tres o ninguna) · correcta que comparte elementos con las
   otras dos o siempre intermedia en longitud o valor (a veces la mayor, a veces la menor) · «¿Cuál NO es…?» con una
-  inventada rara (la que NO es, real en otro tema) · pares opuestos que delatan el eje (sobre/bajo: tres de la escala) ·
+  inventada rara (la que NO es, real en otro tema) · pares opuestos que delatan el eje (sobre/bajo: tres de la escala; dos falsas con el mismo arranque y la correcta
+  con otro, «permanente / permanente / reversible»: 2797, mejor 2-1 con la correcta en el par) ·
   término raro del manual solo en la correcta (si la descripción delata, solo nombres) · cultura de colegio sin trampa.
 - Trampa buena: la que «suena» bien por la palabra, con la verdad en otra (absorber calor al cambiar de estado →
   Compresión / Absorción / **Ambas**). Sin forzar: si no da más, fácil y bien hecha; nunca rara ni con dos defendibles.

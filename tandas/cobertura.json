@@ -75,9 +75,9 @@
   },
   "2.12. Edificaciones II 1.pdf": {
    "tema": "Edificaciones (DELICADO)",
-   "hechas": "3-21",
+   "hechas": "3-51",
    "total": null,
-   "nota": "Antes de los lotes ya había preguntas de este tema en preguntas.json: comprobar qué datos están. Lote 2026-12-10: p. 3-21 (ids 1765-1806, contrastado con CTE DB SE/SE-C). Siguiente: p. 21 (sistemas adintelados) y 22-51. Erratas sin preguntar: p. 8 tabla 19 n-1=0 en barras apoyadas; p. 13 0,075-0,6 MPa = 1-4 kg/cm² (mal convertido); p. 18 pilotes sin arriostrar >1 m limitado a in situ (el CTE no). No contrastados: fases 0/1/2, vigas centradoras 60-100 cm, zapatas corridas 40-60 cm, pozos 4-6 m."
+   "nota": "Lotes 2026-12-10 (p. 3-21) y 2026-12-11 (manual «Bloque II - Tema 12 - Edificaciones II», p. 3-51 del plan, ids 3201-3249 y 3251-3369, contrastado con CTE). Errata p. 48: pendientes de rampa accesible 3 %/6 % (real 10/8/6 %). Siguiente: revisar con mapa_paginas.json las páginas sin preguntas (5, 7, 14-21, 30, 35, 37, 39)."
   },
   "2.13. Edificaciones III 1.pdf": {
    "tema": "Edificaciones (DELICADO)",
@@ -231,27 +231,37 @@
   },
   "Bloque II - Tema 01 - Teoría del fuego": {
    "tema": "Teoría del fuego",
-   "hechas": "",
+   "hechas": "3-43",
    "total": 43,
-   "nota": "Subido el 11/12/2026: sin preguntas todavía (prioridad máxima)."
+   "nota": "TERMINADO (2026-12-11): lote 2026-12-11, p. 3-43 (ids 2751-2898). No preguntar (dudosos en el manual): llama azul «reductora»/amarilla «oxidante», humo de azufre «con ácidos clorhídricos», hollín «0,005-0,01 milimicras», aire «otros gases 0,02 %», fusión/ebullición del CO₂, «ISO 13493». El usuario puede quitarlo del proyecto."
   },
   "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios": {
    "tema": "Incendios de interior",
-   "hechas": "",
+   "hechas": "3-30",
    "total": 30,
-   "nota": "Subido el 11/12/2026: sin preguntas todavía (prioridad máxima)."
+   "nota": "TERMINADO (2026-12-11): lote 2026-12-11, p. 3-30 (ids 3101-3197). El usuario puede quitarlo del proyecto."
   },
   "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención": {
    "tema": "Incendios de interior",
-   "hechas": "",
+   "hechas": "3-36",
    "total": 36,
-   "nota": "Subido el 11/12/2026: sin preguntas todavía (prioridad máxima)."
+   "nota": "TERMINADO (2026-12-11): lote 2026-12-11, p. 3-36 (ids 2901-3000). Errata p. 32: barlovento/sotavento cambiados en el ejemplo de presión eólica. No preguntar: «Kagawoe» y «2.3040 m³/h» (erratas), «no inferior al caudal óptimo» (p. 14), cálculos de Kawagoe (p. 15) y Bernoulli (p. 19). El usuario puede quitarlo del proyecto."
   },
   "Bloque II - Tema 04 - Hidráulica": {
    "tema": "Hidráulica",
    "hechas": "",
    "total": 20,
    "nota": "Subido el 11/12/2026: sin preguntas todavía (prioridad máxima)."
+  },
+  "Bloque II - Tema 24 - Equipos de protección individual de las vías respiratorias": {
+   "hechas": "3-18",
+   "total": 18,
+   "nota": "TERMINADO (2026-12-11): lote 2026-12-11, p. 3-18 (ids 2701-2750, con las 6 de deducir de la noche). El usuario puede quitarlo del proyecto."
+  },
+  "Bloque II - Tema 31 - CTE DB-SI (SI 4 a SI 6 y Anejo A)": {
+   "hechas": "3-22",
+   "total": 22,
+   "nota": "TERMINADO (2026-12-11): lote 2026-12-11, p. 3-22 (ids 3001-3098). El usuario puede quitarlo del proyecto."
   }
  }
 }
