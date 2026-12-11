@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profesor IA · evaluación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f6,#0f1515);--surf:light-dark(#fff,#162021);--card:light-dark(#e9efee,#1b2627);--line:light-dark(#d6e0de,#283536);--ink:light-dark(#132223,#e6eeee);--mut:light-dark(#566768,#97a8a8);--nvac:light-dark(#2f6f73,#8fc9cb);--ok:light-dark(#2e7d32,#8bd48f);--ko:light-dark(#c62f2e,#ef6261);--r:14px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+h1{font:800 clamp(30px,5vw,42px)/1.05 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;margin:8px 0 4px}
+h1+i{display:block;width:44px;height:6px;background:var(--nvac);transform:skewX(-25deg);margin-bottom:16px}
+h2{font:800 15px/1.2 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:28px 0 10px}
+p{max-width:70ch}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:600}
+input,select{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--nvac) 40%,transparent);outline-offset:2px}
+.fila{display:flex;flex-wrap:wrap;gap:10px}
+button{font:700 18px/1 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;letter-spacing:.04em;min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--nvac);background:var(--nvac);color:var(--bg);cursor:pointer}
+button.sec{background:transparent;color:var(--nvac)}
+button:disabled{opacity:.45;cursor:default}
+progress{width:100%;height:10px;accent-color:var(--nvac)}
+#estado{color:var(--mut);margin:0}
+#resumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+#resumen div{background:var(--card);border-radius:12px;padding:10px 12px;display:grid}
+#resumen span{font-size:13px;color:var(--mut)}#resumen b{font:800 26px/1.1 'Barlow Condensed',Barlow,sans-serif}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600}
+td.ok{color:var(--ok);font-weight:700}td.ko{color:var(--ko);font-weight:700}
+small{color:var(--mut)}
+</style></head><body><main>
+<h1>Evaluar al profesor IA</h1><i></i>
+<p>Esta página pone a prueba al profesor: el modelo responde preguntas del banco <b>sin ver la solución</b>, solo con el temario y las fichas, y se calcula su nota como en el examen (acierto +1, fallo −⅓, en blanco 0). Todo ocurre en tu ordenador; no se envía nada a ningún servidor.</p>
+<p id="equipo">Comprobando tu ordenador…</p>
+<section class="panel">
+<label>Clave del temario<input id="clave" type="password" autocomplete="off" placeholder="La misma que usas en la página del temario"></label>
+<label>Modelo<select id="modelo"></select></label>
+<label>Cuántas preguntas<select id="tamano"><option value="2">Prueba rápida: 2 por tema (~70)</option><option value="5" selected>Normal: 5 por tema (~170)</option><option value="10">Completa: 10 por tema (~340)</option></select></label>
+<div class="fila"><button id="empezar" disabled>Empezar</button><button id="detener" class="sec" disabled>Detener</button><button id="descargar" class="sec" disabled>Descargar resultados</button><button id="copiar" class="sec" disabled>Copiar</button></div>
+<progress id="barra" hidden max="1" value="0"></progress>
+<p id="estado" role="status" aria-live="polite">Cargando…</p>
+<small>La primera vez descarga el modelo (0,7 a 2,3 GB según el tamaño); después queda guardado en el navegador. Deja la pestaña abierta y el ordenador enchufado.</small>
+</section>
+<h2>Resultado</h2><div id="resumen"></div>
+<h2>Por tema</h2><div id="temas" class="scroll"></div>
+<h2>Pregunta a pregunta</h2>
+<div class="scroll"><table><thead><tr><th>Id</th><th>Tema</th><th>Contestó</th><th>Buena</th><th>Puntos</th><th>Cita bien</th><th>Tiempo</th></tr></thead><tbody id="filas"></tbody></table></div>
+</main>
+<script type="module">
+const __m = {};
+__m["diagnostico"] = (() => {
+// Diagnóstico del dispositivo para el profesor IA.
+// Decide qué motor local cabe (WebGPU, CPU por WebAssembly o solo «libro») y de qué
+// tamaño puede ser el modelo. No descarga nada, no pide persistencia y no toca la red:
+// solo pregunta al navegador. Todo es inyectable para poder probarlo en Node.
+
+// Tamaños orientativos (descarga y memoria de GPU en MB, con cuantización de 4 bits).
+// Son márgenes prudentes, no cifras de un modelo concreto: el motor elegirá el modelo.
+const TAMANOS = {
+  grande:  {motor: 'webgpu', descargaMB: 2300, memoriaMB: 3000, parametros: '3B'},
+  mediano: {motor: 'webgpu', descargaMB: 1200, memoriaMB: 1800, parametros: '1,5B'},
+  pequeno: {motor: 'webgpu', descargaMB: 700,  memoriaMB: 1000, parametros: '0,5–1B'},
+  mini:    {motor: 'wasm',   descargaMB: 450,  memoriaMB: 900,  parametros: '0,5B'},
+};
+const ORDEN_GPU = ['grande', 'mediano', 'pequeno'];
+const MB = 1024 * 1024;
+const MARGEN_DISCO = 1.25; // la caché necesita algo más que el tamaño de descarga
+
+function conTiempo(promesa, ms) {
+  let t;
+  return Promise.race([
+    Promise.resolve(promesa).finally(() => clearTimeout(t)),
+    new Promise((_, rechazar) => { t = setTimeout(() => rechazar(new Error('tiempo agotado')), ms); }),
+  ]);
+}
+
+function esMovil(nav = {}) {
+  if (nav.userAgentData && typeof nav.userAgentData.mobile === 'boolean') return nav.userAgentData.mobile;
+  const ua = String(nav.userAgent || '');
+  if (/iPhone|iPad|iPod|Android|Mobile/i.test(ua)) return true;
+  // iPadOS se presenta como Mac: lo delata la pantalla táctil.
+  return /Macintosh/.test(ua) && (nav.maxTouchPoints || 0) > 1;
+}
+
+function esIOS(nav = {}) {
+  const ua = String(nav.userAgent || '');
+  return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && (nav.maxTouchPoints || 0) > 1);
+}
+
+// Comprueba WebGPU: adaptador, dispositivo y límites. Destruye el dispositivo al acabar.
+async function probarWebGPU(nav = {}, {ms = 5000} = {}) {
+  const r = {disponible: false, adaptador: false, dispositivo: false, f16: false, limites: null, motivo: ''};
+  if (!nav.gpu || typeof nav.gpu.requestAdapter !== 'function') { r.motivo = 'El navegador no tiene WebGPU.'; return r; }
+  let adaptador;
+  try { adaptador = await conTiempo(nav.gpu.requestAdapter({powerPreference: 'high-performance'}), ms); }
+  catch { r.motivo = 'WebGPU no responde.'; return r; }
+  if (!adaptador) { r.motivo = 'WebGPU no ofrece ningún adaptador.'; return r; }
+  r.adaptador = true;
+  const lim = adaptador.limits || {};
+  r.limites = {
+    maxBufferSize: Number(lim.maxBufferSize) || 0,
+    maxStorageBufferBindingSize: Number(lim.maxStorageBufferBindingSize) || 0,
+    maxComputeWorkgroupStorageSize: Number(lim.maxComputeWorkgroupStorageSize) || 0,
+  };
+  r.f16 = !!(adaptador.features && typeof adaptador.features.has === 'function' && adaptador.features.has('shader-f16'));
+  r.fallback = !!(adaptador.isFallbackAdapter || (adaptador.info && adaptador.info.isFallbackAdapter));
+  try {
+    const disp = await conTiempo(adaptador.requestDevice(), ms);
+    if (!disp) throw new Error('sin dispositivo');
+    r.dispositivo = true;
+    try { disp.destroy && disp.destroy(); } catch { /* da igual */ }
+  } catch { r.motivo = 'WebGPU no puede crear un dispositivo.'; return r; }
+  if (r.fallback) { r.motivo = 'WebGPU funciona por software (sin GPU real).'; return r; }
+  r.disponible = true;
+  return r;
+}
+
+// Cuota y uso del almacenamiento. Solo lee: persisted() no pide nada al usuario.
+async function leerAlmacenamiento(nav = {}) {
+  const r = {cuotaMB: null, usoMB: null, libreMB: null, persistente: null};
+  const s = nav.storage;
+  if (!s) return r;
+  try {
+    if (typeof s.estimate === 'function') {
+      const e = await s.estimate();
+      if (e && Number.isFinite(e.quota)) {
+        r.cuotaMB = Math.floor(e.quota / MB);
+        r.usoMB = Math.ceil((Number(e.usage) || 0) / MB);
+        r.libreMB = Math.max(0, r.cuotaMB - r.usoMB);
+      }
+    }
+  } catch { /* sin estimación */ }
+  try { if (typeof s.persisted === 'function') r.persistente = !!(await s.persisted()); } catch { /* sin dato */ }
+  return r;
+}
+
+// Pide almacenamiento persistente. Llamar SOLO desde un gesto del usuario (un botón).
+async function pedirPersistencia(nav = globalThis.navigator) {
+  try { return !!(nav && nav.storage && typeof nav.storage.persist === 'function' && await nav.storage.persist()); }
+  catch { return false; }
+}
+
+function hayWasm(g = globalThis) {
+  return typeof g.WebAssembly === 'object' && typeof g.WebAssembly.instantiate === 'function';
+}
+
+// Decisión pura a partir de los datos medidos. Separada para poder probarla sin navegador.
+function decidir({gpu, almacenamiento = {}, memoriaGB = null, movil = false, ios = false, wasm = false, seguro = true}) {
+  const motivos = [];
+  const libre = almacenamiento.libreMB;
+  const cabeEnDisco = t => libre == null || libre >= TAMANOS[t].descargaMB * MARGEN_DISCO;
+
+  if (!seguro) {
+    motivos.push('La página no se sirve por HTTPS: el modelo local no puede cargarse.');
+    return {motor: 'libro', tamano: null, motivos};
+  }
+
+  if (gpu && gpu.disponible) {
+    // Techo según la memoria del equipo (deviceMemory solo existe en Chrome y se queda en 8).
+    let techo;
+    if (ios) { techo = 'pequeno'; motivos.push('iPhone/iPad: solo modelos pequeños (Safari cierra la pestaña con modelos de varios GB).'); }
+    else if (movil) { techo = memoriaGB != null && memoriaGB >= 8 ? 'mediano' : 'pequeno'; motivos.push('Móvil: se limita el tamaño del modelo.'); }
+    else if (memoriaGB == null) { techo = 'mediano'; motivos.push('Memoria del equipo desconocida: se elige un tamaño prudente.'); }
+    else if (memoriaGB >= 8) techo = 'grande';
+    else if (memoriaGB >= 4) techo = 'mediano';
+    else { techo = 'pequeno'; motivos.push(`Poca memoria (${memoriaGB} GB aprox.).`); }
+
+    // Límites de la GPU: con búferes pequeños solo valen modelos «de pocos recursos».
+    const lim = gpu.limites || {};
+    if ((lim.maxStorageBufferBindingSize || 0) < 1024 * MB || (lim.maxBufferSize || 0) < 1024 * MB) {
+      if (ORDEN_GPU.indexOf(techo) < ORDEN_GPU.indexOf('pequeno')) motivos.push('Los límites de la GPU solo admiten modelos pequeños.');
+      techo = 'pequeno';
+    }
+    if (!gpu.f16) motivos.push('La GPU no tiene shader-f16: el modelo ocupará algo más.');
+
+    for (const t of ORDEN_GPU.slice(ORDEN_GPU.indexOf(techo))) {
+      if (cabeEnDisco(t)) {
+        if (t !== techo) motivos.push('No hay espacio de almacenamiento para un modelo mayor.');
+        return {motor: 'webgpu', tamano: t, f16: !!gpu.f16, motivos};
+      }
+    }
+    motivos.push('No hay espacio de almacenamiento para ningún modelo de GPU.');
+  } else if (gpu && gpu.motivo) {
+    motivos.push(gpu.motivo);
+  }
+
+  if (wasm && !(memoriaGB != null && memoriaGB < 2)) {
+    if (cabeEnDisco('mini')) {
+      motivos.push('Se usará el respaldo por CPU (más lento).');
+      return {motor: 'wasm', tamano: 'mini', f16: false, motivos};
+    }
+    motivos.push('No hay espacio de almacenamiento ni para el modelo de CPU.');
+  } else if (!wasm) {
+    motivos.push('El navegador no tiene WebAssembly.');
+  } else {
+    motivos.push('Memoria insuficiente para el respaldo por CPU.');
+  }
+  motivos.push('El profesor funcionará en modo libro (fichas sin modelo).');
+  return {motor: 'libro', tamano: null, motivos};
+}
+
+// Diagnóstico completo. Nunca lanza: si algo falla, acaba en modo libro.
+async function diagnosticar({nav = globalThis.navigator || {}, g = globalThis, ms = 5000} = {}) {
+  const seguro = g.isSecureContext !== false;
+  const movil = esMovil(nav), ios = esIOS(nav);
+  const memoriaGB = Number.isFinite(nav.deviceMemory) ? nav.deviceMemory : null;
+  let gpu, almacenamiento;
+  try { gpu = await probarWebGPU(nav, {ms}); } catch { gpu = {disponible: false, motivo: 'WebGPU falló.'}; }
+  try { almacenamiento = await leerAlmacenamiento(nav); } catch { almacenamiento = {}; }
+  const wasm = hayWasm(g);
+  const decision = decidir({gpu, almacenamiento, memoriaGB, movil, ios, wasm, seguro});
+  const t = decision.tamano ? TAMANOS[decision.tamano] : null;
+  return {
+    ...decision,
+    descargaMB: t ? t.descargaMB : 0,
+    datos: {seguro, movil, ios, memoriaGB, wasm, gpu, almacenamiento},
+  };
+}
+
+return {TAMANOS, esMovil, esIOS, probarWebGPU, leerAlmacenamiento, pedirPersistencia, hayWasm, decidir, diagnosticar};
+})();
+
+__m["motor"] = (() => {
+// Motor del modelo local del profesor IA.
+//
+// Interfaz común (LocalModelEngine) que cumplen todos los motores:
+//   tipo                          'webgpu' | 'wasm' | 'libro'
+//   modelo                        id del modelo o null
+//   estado                        'sin-cargar' | 'cargando' | 'listo' | 'generando' | 'error' | 'libro'
+//   async cargar(onProgreso)      descarga y prepara el modelo (onProgreso({fraccion, texto}))
+//   async generar(mensajes, op)   mensajes [{role, content}]; op {onToken, maxTokens, temperatura}
+//                                 devuelve el texto completo; con Detener devuelve lo generado hasta ahí
+//   async detener()               corta la generación en curso
+//   async liberar()               suelta el worker y la memoria de GPU
+//
+// La carga es perezosa: WebLLM se importa desde la CDN solo al llamar a cargar().
+// Si nada carga, el profesor sigue en modo libro (fichas sin modelo). Sin red propia,
+// sin base de datos remota y sin claves: la única descarga es la del modelo, que guarda la caché del navegador.
+
+const WEBLLM_VERSION = '0.2.89';
+const WEBLLM_URL = `https://esm.run/@mlc-ai/web-llm@${WEBLLM_VERSION}`;
+
+// Modelos del catálogo de WebLLM para cada tamaño del diagnóstico. Qwen2.5 por su buen español.
+const MODELOS = {
+  grande:  {f16: 'Qwen2.5-3B-Instruct-q4f16_1-MLC',   f32: 'Qwen2.5-3B-Instruct-q4f32_1-MLC'},
+  mediano: {f16: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC', f32: 'Qwen2.5-1.5B-Instruct-q4f32_1-MLC'},
+  pequeno: {f16: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC', f32: 'Qwen2.5-0.5B-Instruct-q4f32_1-MLC'},
+};
+const ORDEN = ['grande', 'mediano', 'pequeno'];
+
+// Elige el modelo a partir del resultado de diagnosticar().
+function elegirModelo(diag) {
+  if (!diag || diag.motor !== 'webgpu' || !MODELOS[diag.tamano]) return null;
+  return MODELOS[diag.tamano][diag.f16 ? 'f16' : 'f32'];
+}
+
+// Si un modelo no carga (falta de memoria, etc.), se prueba el siguiente más pequeño.
+function modelosAlternativos(diag) {
+  if (!diag || diag.motor !== 'webgpu' || !MODELOS[diag.tamano]) return [];
+  return ORDEN.slice(ORDEN.indexOf(diag.tamano)).map(t => MODELOS[t][diag.f16 ? 'f16' : 'f32']);
+}
+
+// ---------- Motor libro: sin modelo. Nunca falla. ----------
+class MotorLibro {
+  constructor(motivo = '') { this.tipo = 'libro'; this.modelo = null; this.estado = 'libro'; this.motivo = motivo; }
+  async cargar() { return this; }
+  async generar() { return null; }   // null = «no hay modelo: muestra la ficha»
+  async detener() {}
+  async liberar() {}
+}
+
+// ---------- Motor WebGPU (WebLLM dentro de un worker) ----------
+class MotorWebLLM {
+  // importar: () => módulo de WebLLM; crearWorker: () => Worker. Inyectables para las pruebas.
+  // enWorker: false carga el modelo en la propia página (para la página de evaluación, que puede
+  // abrirse como archivo local, donde no se pueden crear workers). cacheBackend: 'cache' o 'indexeddb'.
+  constructor(modelos, {importar = () => import(/* @vite-ignore */ WEBLLM_URL), crearWorker = crearWorkerPorDefecto, enWorker = true, cacheBackend = null} = {}) {
+    this.tipo = 'webgpu';
+    this.candidatos = [].concat(modelos).filter(Boolean);
+    this.modelo = this.candidatos[0] || null;
+    this.estado = 'sin-cargar';
+    this._importar = importar; this._crearWorker = crearWorker; this._enWorker = enWorker; this._cache = cacheBackend;
+    this._motor = null; this._worker = null; this._carga = null; this._parar = false;
+  }
+
+  cargar(onProgreso = () => {}) {
+    if (this._carga) return this._carga;
+    this.estado = 'cargando';
+    this._carga = (async () => {
+      const webllm = await this._importar();
+      let ultimoError;
+      for (const id of this.candidatos) {
+        try {
+          const op = {initProgressCallback: p => onProgreso({fraccion: Number(p && p.progress) || 0, texto: String((p && p.text) || '')})};
+          if (this._cache && webllm.prebuiltAppConfig) op.appConfig = {...webllm.prebuiltAppConfig, cacheBackend: this._cache};
+          if (this._enWorker) {
+            this._worker = this._crearWorker();
+            this._motor = await webllm.CreateWebWorkerMLCEngine(this._worker, id, op);
+          } else {
+            this._motor = await webllm.CreateMLCEngine(id, op);
+          }
+          this.modelo = id; this.estado = 'listo';
+          return this;
+        } catch (e) {
+          ultimoError = e;
+          this._soltarWorker();
+        }
+      }
+      this.estado = 'error';
+      this._carga = null;
+      throw ultimoError || new Error('No hay modelo que cargar');
+    })();
+    return this._carga;
+  }
+
+  async generar(mensajes, {onToken = () => {}, maxTokens = 400, temperatura = 0.3} = {}) {
+    if (this.estado !== 'listo') throw new Error('El modelo no está listo');
+    this.estado = 'generando'; this._parar = false;
+    let texto = '';
+    try {
+      const flujo = await this._motor.chat.completions.create({
+        messages: mensajes, stream: true, max_tokens: maxTokens, temperature: temperatura,
+      });
+      for await (const trozo of flujo) {
+        const d = trozo && trozo.choices && trozo.choices[0] && trozo.choices[0].delta && trozo.choices[0].delta.content;
+        if (d) { texto += d; onToken(d, texto); }
+        if (this._parar) break;
+      }
+      return texto;
+    } finally {
+      if (this.estado === 'generando') this.estado = 'listo';
+    }
+  }
+
+  async detener() {
+    this._parar = true;
+    try { this._motor && this._motor.interruptGenerate && await this._motor.interruptGenerate(); } catch { /* da igual */ }
+  }
+
+  async liberar() {
+    try { this._motor && this._motor.unload && await this._motor.unload(); } catch { /* da igual */ }
+    this._motor = null; this._carga = null; this._soltarWorker();
+    this.estado = 'sin-cargar';
+  }
+
+  _soltarWorker() {
+    try { this._worker && this._worker.terminate && this._worker.terminate(); } catch { /* da igual */ }
+    this._worker = null;
+  }
+}
+
+function crearWorkerPorDefecto() {
+  return new Worker(new URL('./motor-worker.js', import.meta.url), {type: 'module'});
+}
+
+// ---------- Hueco para el respaldo por CPU (llama.cpp en WebAssembly) ----------
+// Se rellenará cuando se elija el paquete; hasta entonces, crearMotor cae al modo libro.
+class MotorCPU {
+  constructor({cargarAdaptador = null} = {}) {
+    this.tipo = 'wasm'; this.modelo = null; this.estado = 'sin-cargar'; this._cargarAdaptador = cargarAdaptador; this._a = null;
+  }
+  async cargar(onProgreso = () => {}) {
+    if (!this._cargarAdaptador) { this.estado = 'error'; throw new Error('El respaldo por CPU aún no está disponible'); }
+    this.estado = 'cargando';
+    try { this._a = await this._cargarAdaptador(onProgreso); this.modelo = this._a.modelo || null; this.estado = 'listo'; return this; }
+    catch (e) { this.estado = 'error'; throw e; }
+  }
+  async generar(mensajes, op = {}) {
+    if (this.estado !== 'listo') throw new Error('El modelo no está listo');
+    this.estado = 'generando';
+    try { return await this._a.generar(mensajes, op); } finally { this.estado = 'listo'; }
+  }
+  async detener() { try { this._a && this._a.detener && await this._a.detener(); } catch { /* da igual */ } }
+  async liberar() { try { this._a && this._a.liberar && await this._a.liberar(); } catch { /* da igual */ } this._a = null; this.estado = 'sin-cargar'; }
+}
+
+// Crea el motor adecuado para el diagnóstico. No carga nada todavía.
+function crearMotor(diag, op = {}) {
+  if (diag && diag.motor === 'webgpu') {
+    const modelos = modelosAlternativos(diag);
+    if (modelos.length) return new MotorWebLLM(modelos, op);
+  }
+  if (diag && diag.motor === 'wasm') return new MotorCPU(op);
+  return new MotorLibro((diag && diag.motivos && diag.motivos.join(' ')) || '');
+}
+
+// Carga el motor y, si falla, devuelve un motor libro: el profesor nunca desaparece.
+async function cargarConRespaldo(motor, onProgreso) {
+  try { return await motor.cargar(onProgreso); }
+  catch (e) { try { await motor.liberar(); } catch { /* da igual */ } return new MotorLibro(String((e && e.message) || e)); }
+}
+
+return {WEBLLM_VERSION, WEBLLM_URL, MODELOS, elegirModelo, modelosAlternativos, MotorLibro, MotorWebLLM, MotorCPU, crearMotor, cargarConRespaldo};
+})();
+
+__m["bm25"] = (() => {
+// Buscador BM25 por campos para el profesor IA, pensado para textos en español.
+// Sin dependencias: funciona igual en el navegador y en Node (scripts offline y pruebas).
+
+const PALABRAS_VACIAS = new Set(`a al algo algun alguna algunas alguno algunos ante antes aquel aquella aquellas aquellos aqui asi aun aunque cada como con contra cual cuales cualquier cuando de del desde donde dos e el ella ellas ello ellos en entre era eran es esa esas ese eso esos esta estaba estado estan estar este esto estos fue fueron ha habia han hasta hay la las le les lo los mas me mi mientras muy nada ni no nos o otra otras otro otros para pero poco por porque que quien se sea segun ser si sido sin sino sobre son su sus tambien tan tanto te tiene tienen todo todos tu un una unas uno unos y ya yo cuál qué cómo según`.split(/\s+/).map(p => p.normalize('NFD').replace(/[̀-ͯ]/g, '')));
+
+// Pasa a minúsculas, quita tildes (la ñ se conserva) y arregla ligaduras de PDF (ﬁ → fi).
+function normalizar(texto) {
+  return String(texto ?? '')
+    .normalize('NFKC')
+    .replace(/ñ/g, '\u0001').replace(/Ñ/g, '\u0002')
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/\u0001|\u0002/g, 'ñ')
+    .toLowerCase();
+}
+
+// Raíz ligera: quita plurales y algunas terminaciones frecuentes sin destrozar siglas ni números.
+function raiz(p) {
+  if (p.length <= 3 || /\d/.test(p)) return p;
+  if (p.endsWith('mente') && p.length > 8) p = p.slice(0, -5);
+  if (p.endsWith('ces') && p.length > 4) return p.slice(0, -3) + 'z';   // luces → luz
+  if (/[aeiou][dlnrjyz]es$/.test(p) && p.length > 4) return p.slice(0, -2); // redes → red, presiones → presion, leyes → ley
+  if (p.endsWith('s') && !p.endsWith('ss') && p.length > 4) return p.slice(0, -1); // tuberias → tuberia, padres → padre
+  return p;
+}
+
+// Divide en términos. Las siglas con puntos (N.R.B.Q.) se juntan; las que llevan plural (EPIs) pierden la s.
+function tokenizar(texto, {vacias = true} = {}) {
+  let t = String(texto ?? '').replace(/<[^>]+>/g, ' ');
+  t = t.replace(/\b(?:[A-ZÁÉÍÓÚÑ]\.){2,}/g, m => m.replace(/\./g, ''));  // N.R.B.Q. → NRBQ
+  t = t.replace(/\b([A-ZÑ]{2,})s\b/g, '$1');                               // EPIs → EPI
+  const out = [];
+  for (const m of normalizar(t).matchAll(/[a-zñ0-9]+(?:[.,/][0-9]+)*/g)) {
+    const p = m[0];
+    if (vacias && PALABRAS_VACIAS.has(p)) continue;
+    if (p.length === 1 && !/\d/.test(p)) continue;
+    out.push(raiz(p));
+  }
+  return out;
+}
+
+// Índice BM25F simplificado: cada campo tiene su peso y su normalización de longitud.
+class IndiceBM25 {
+  constructor({campos = {texto: 1}, k1 = 1.2, b = 0.75} = {}) {
+    this.campos = {...campos};
+    this.k1 = k1; this.b = b;
+    this.docs = [];          // {id, meta}
+    this.long = [];          // longitud por campo de cada doc: [l1, l2, …]
+    this.post = new Map();   // término → [[docIdx, tf ponderado], …]
+    this.sumaLong = Object.keys(this.campos).map(() => 0);
+  }
+
+  añadir(id, doc, meta) {
+    const i = this.docs.length;
+    const nombres = Object.keys(this.campos);
+    const longs = [], tfs = new Map();
+    nombres.forEach((c, j) => {
+      const toks = tokenizar(doc[c]);
+      longs.push(toks.length); this.sumaLong[j] += toks.length;
+      for (const tk of toks) {
+        let v = tfs.get(tk); if (!v) tfs.set(tk, v = nombres.map(() => 0));
+        v[j]++;
+      }
+    });
+    this.docs.push(meta === undefined ? {id} : {id, meta});
+    this.long.push(longs);
+    for (const [tk, v] of tfs) {
+      let l = this.post.get(tk); if (!l) this.post.set(tk, l = []);
+      l.push([i, v]);
+    }
+    return i;
+  }
+
+  // Devuelve [{id, meta, puntos}] ordenado. filtro(doc) permite excluir (p. ej. la propia pregunta).
+  buscar(consulta, {k = 10, filtro} = {}) {
+    const N = this.docs.length; if (!N) return [];
+    const nombres = Object.keys(this.campos), pesos = nombres.map(c => this.campos[c]);
+    const media = this.sumaLong.map(s => (s / N) || 1);
+    const puntos = new Map();
+    for (const tk of new Set(tokenizar(consulta))) {
+      const l = this.post.get(tk); if (!l) continue;
+      const idf = Math.log(1 + (N - l.length + 0.5) / (l.length + 0.5));
+      for (const [i, v] of l) {
+        let tf = 0;
+        for (let j = 0; j < v.length; j++) {
+          if (!v[j]) continue;
+          tf += pesos[j] * v[j] / (1 - this.b + this.b * this.long[i][j] / media[j]);
+        }
+        puntos.set(i, (puntos.get(i) || 0) + idf * tf / (this.k1 + tf));
+      }
+    }
+    const res = [];
+    for (const [i, p] of puntos) {
+      const d = this.docs[i];
+      if (filtro && !filtro(d)) continue;
+      res.push({...d, puntos: p});
+    }
+    res.sort((a, b) => b.puntos - a.puntos || (a.id < b.id ? -1 : 1));
+    return res.slice(0, k);
+  }
+
+  // Formato compacto para guardar en JSON (generado offline y cargado en la web).
+  serializar() {
+    return {
+      formato: 'bm25-1', campos: this.campos, k1: this.k1, b: this.b,
+      docs: this.docs, long: this.long,
+      post: Object.fromEntries([...this.post].map(([t, l]) => [t, l.map(([i, v]) => [i, ...v])])),
+    };
+  }
+
+  static cargar(json) {
+    if (!json || json.formato !== 'bm25-1') throw new Error('Índice BM25 no válido');
+    const ix = new IndiceBM25({campos: json.campos, k1: json.k1, b: json.b});
+    ix.docs = json.docs; ix.long = json.long;
+    ix.sumaLong = Object.keys(ix.campos).map((_, j) => json.long.reduce((s, l) => s + l[j], 0));
+    for (const [t, l] of Object.entries(json.post)) ix.post.set(t, l.map(([i, ...v]) => [i, v]));
+    return ix;
+  }
+}
+
+return {normalizar, raiz, tokenizar, IndiceBM25};
+})();
+
+__m["temario"] = (() => {
+// Temario de Madrid para el profesor IA: troceado por página y sección, índice BM25 y descifrado.
+// El paquete se publica cifrado (profesor/temario-indice.json.enc) con la clave del temario,
+// en el formato de «openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt», igual que los manuales.
+const {IndiceBM25, normalizar} = __m["bm25"];
+
+const CAMPOS_TEMARIO = {seccion: 2, texto: 1};
+const MAX_FRAGMENTO = 1100;
+
+// ---------- Descifrado en el navegador (Web Crypto) ----------
+async function descifrar(buf, clave, sutil = globalThis.crypto.subtle) {
+  const b = new Uint8Array(buf);
+  if (new TextDecoder().decode(b.slice(0, 8)) !== 'Salted__') throw new Error('formato');
+  const sal = b.slice(8, 16), datos = b.slice(16);
+  const base = await sutil.importKey('raw', new TextEncoder().encode(clave), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await sutil.deriveBits({name: 'PBKDF2', salt: sal, iterations: 200000, hash: 'SHA-256'}, base, 384));
+  const k = await sutil.importKey('raw', bits.slice(0, 32), 'AES-CBC', false, ['decrypt']);
+  return sutil.decrypt({name: 'AES-CBC', iv: bits.slice(32, 48)}, k, datos);
+}
+
+// ---------- Limpieza y troceado (offline) ----------
+const PIE = /^(?:Manual de Bomberos del Ayuntamiento de Madrid|CC BY-NC-SA.*|[ÚU]l\s?ti?\s?ma modi.*|cc|¤|\d{1,3})$/i;
+const TITULO = /^(?:\d+(?:\.\d+)*\.?\s+[A-ZÁÉÍÓÚÑ¿][^\n]{2,90}|[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ .,:()-]{6,90})$/;
+
+function limpiarPagina(texto) {
+  return texto.split('\n').map(l => l.replace(/\s+$/, '')).filter(l => !PIE.test(l.trim())).join('\n')
+    .replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+// Divide un manual (con marcas «=== Página N del PDF ===») en fragmentos {p, s, x}:
+// página del PDF, sección vigente y texto (como mucho ~1.100 caracteres, cortando por párrafos).
+function trocearManual(texto) {
+  const out = [];
+  let seccion = '';
+  const partes = String(texto).split(/^=== Página (\d+) del PDF ===$/m);
+  for (let i = 1; i < partes.length; i += 2) {
+    const p = Number(partes[i]);
+    const limpio = limpiarPagina(partes[i + 1] || '');
+    if (limpio.replace(/\s/g, '').length < 80) continue; // portadas y páginas casi vacías
+    let actual = '', secActual = seccion;
+    const cerrar = () => { if (actual.trim().length >= 40) out.push({p, s: secActual, x: actual.trim()}); actual = ''; secActual = seccion; };
+    for (const parrafo of limpio.split(/\n\n+/)) {
+      const primera = parrafo.split('\n')[0].trim();
+      if (TITULO.test(primera) && primera.length < 95) seccion = primera.replace(/\s+/g, ' ');
+      if (actual && actual.length + parrafo.length > MAX_FRAGMENTO) cerrar();
+      if (!actual) secActual = seccion;
+      // Un párrafo enorme se corta por frases.
+      if (parrafo.length > MAX_FRAGMENTO) {
+        for (const frase of parrafo.match(/[^.!?]+[.!?]*\s*/g) || [parrafo]) {
+          if (actual.length + frase.length > MAX_FRAGMENTO) cerrar();
+          actual += frase;
+        }
+      } else actual += (actual ? '\n\n' : '') + parrafo;
+    }
+    cerrar();
+  }
+  return out;
+}
+
+// Frecuencia de cada palabra normalizada en un conjunto de textos.
+function vocabulario(textos) {
+  const v = new Map();
+  for (const t of textos) for (const m of normalizar(t).matchAll(/[a-zñ]+/g)) v.set(m[0], (v.get(m[0]) || 0) + 1);
+  return v;
+}
+
+// pdftotext pierde las ligaduras «ti», «fi»… y deja «Caracterís cas» o «Úl ma». Se juntan las dos
+// mitades cuando la palabra completa existe en el vocabulario y alguna mitad no es palabra frecuente.
+const LIGADURAS = ['ti', 'tí', 'fi', 'fí', 'ft', 'ff', 'fl', 'tt'];
+function repararLigaduras(texto, vocab) {
+  const f = p => vocab.get(normalizar(p)) || 0;
+  let cambios = 0, salida = '', desde = 0;
+  const t = String(texto).normalize('NFKC');
+  const re = /([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+) ([a-záéíóúüñ]+)/g;
+  let m;
+  while ((m = re.exec(t))) {
+    const [todo, a, b] = m;
+    let mejor = null, fm = 0;
+    if (f(a) < 30 || f(b) < 30) for (const l of LIGADURAS) { const c = a + l + b, fc = f(c); if (fc > fm) { mejor = c; fm = fc; } }
+    if (mejor && fm >= 3 && fm > Math.min(f(a), f(b))) {
+      salida += t.slice(desde, m.index) + mejor; desde = m.index + todo.length; cambios++;
+    } else re.lastIndex = m.index + a.length + 1; // la segunda palabra puede emparejarse con la siguiente
+  }
+  salida += t.slice(desde);
+  return {texto: salida, cambios};
+}
+
+function construirIndiceTemario(fragmentos) {
+  const ix = new IndiceBM25({campos: CAMPOS_TEMARIO});
+  fragmentos.forEach((fr, i) => ix.añadir(i, {seccion: fr.s, texto: fr.x}));
+  return ix;
+}
+
+function empaquetarTemario({version, manuales, fragmentos, indice}) {
+  return {tipo: 'temario-indice', oposicion: 'madrid', version, manuales, fragmentos, indice: indice.serializar()};
+}
+
+// ---------- Uso en la web ----------
+function abrirPaqueteTemario(json) {
+  if (!json || json.tipo !== 'temario-indice' || json.oposicion !== 'madrid' || !Array.isArray(json.fragmentos)) throw new Error('paquete');
+  return {version: json.version, manuales: json.manuales, fragmentos: json.fragmentos, indice: IndiceBM25.cargar(json.indice)};
+}
+
+async function abrirTemarioCifrado(buf, clave, sutil) {
+  let json;
+  try { json = JSON.parse(new TextDecoder().decode(await descifrar(buf, clave, sutil))); } catch { throw new Error('clave'); }
+  return abrirPaqueteTemario(json);
+}
+
+// «Tema 21 · Instalaciones de la edificación. Gas natural, pág. 5 del PDF»
+function cita(temario, fr) {
+  const nombre = String(temario.manuales[fr.m] || '').replace(/^Bloque [IV]+ - /, '').replace(/ - /, ' · ');
+  return `${nombre}, pág. ${fr.p} del PDF`;
+}
+
+// Devuelve [{manual, pagina, seccion, texto, cita, puntos}]. manual: índice o lista de índices.
+function buscarTemario(temario, consulta, {k = 5, manual = null} = {}) {
+  const permitidos = manual == null ? null : new Set([].concat(manual));
+  const filtro = permitidos ? d => permitidos.has(temario.fragmentos[d.id].m) : undefined;
+  return temario.indice.buscar(consulta, {k, filtro}).map(d => {
+    const fr = temario.fragmentos[d.id];
+    return {manual: fr.m, pagina: fr.p, seccion: fr.s, texto: fr.x, cita: cita(temario, fr), puntos: d.puntos};
+  });
+}
+
+return {CAMPOS_TEMARIO, descifrar, limpiarPagina, trocearManual, vocabulario, repararLigaduras, construirIndiceTemario, empaquetarTemario, abrirPaqueteTemario, abrirTemarioCifrado, cita, buscarTemario};
+})();
+
+__m["libro"] = (() => {
+// Libro del profesor: fichas por concepto con el porqué, la explicación sencilla, la analogía,
+// el esquema, la regla mnemotécnica y las trampas del examen, con cita de manual y página.
+// Las fichas salen del temario, así que se publican cifradas (profesor/libro/<tema>.json.enc)
+// con la clave del temario. Aquí están el formato, el validador y la búsqueda.
+const {IndiceBM25} = __m["bm25"];
+const {descifrar} = __m["temario"];
+
+const NIVELES = ['basico', 'examen'];
+const TIPOS_ESQUEMA = ['pasos', 'arbol', 'tabla'];
+const MAX = {concepto: 90, porque: 700, sencillo: 700, analogia: 400, limite: 300, regla: 160, explica: 400, trampa: 300, paso: 220};
+
+const esTexto = (v, min = 1, max = Infinity) => typeof v === 'string' && v.trim().length >= min && v.length <= max;
+const conHtml = v => /<[a-z/][^>]*>/i.test(v);
+
+function validarArbol(n, ruta, err, prof = 0) {
+  if (!n || !esTexto(n.texto, 1, MAX.paso)) err.push(`${ruta}: cada nodo necesita «texto» (≤ ${MAX.paso})`);
+  if (prof > 4) err.push(`${ruta}: el árbol es demasiado profundo (máx. 4 niveles)`);
+  if (n && n.hijos !== undefined) {
+    if (!Array.isArray(n.hijos) || !n.hijos.length) err.push(`${ruta}: «hijos» debe ser una lista no vacía`);
+    else n.hijos.forEach((h, i) => validarArbol(h, `${ruta}.hijos[${i}]`, err, prof + 1));
+  }
+}
+
+function validarEsquema(e, err = []) {
+  if (!e || !TIPOS_ESQUEMA.includes(e.tipo)) { err.push(`esquema: tipo debe ser ${TIPOS_ESQUEMA.join(', ')}`); return err; }
+  if (e.titulo !== undefined && !esTexto(e.titulo, 1, MAX.concepto)) err.push('esquema: título demasiado largo');
+  if (e.tipo === 'pasos') {
+    if (!Array.isArray(e.pasos) || e.pasos.length < 2 || e.pasos.length > 10) err.push('esquema.pasos: entre 2 y 10 pasos');
+    else e.pasos.forEach((p, i) => { if (!esTexto(p, 1, MAX.paso)) err.push(`esquema.pasos[${i}]: texto vacío o largo`); });
+  } else if (e.tipo === 'arbol') {
+    validarArbol(e.raiz, 'esquema.raiz', err);
+    if (!e.raiz || !Array.isArray(e.raiz.hijos)) err.push('esquema.raiz: necesita hijos');
+  } else {
+    const c = e.columnas;
+    if (!Array.isArray(c) || c.length < 2 || c.length > 5 || !c.every(x => esTexto(x, 1, 60))) err.push('esquema.columnas: entre 2 y 5 columnas con texto');
+    if (!Array.isArray(e.filas) || e.filas.length < 1 || e.filas.length > 12) err.push('esquema.filas: entre 1 y 12 filas');
+    else e.filas.forEach((f, i) => {
+      if (!Array.isArray(f) || !Array.isArray(c) || f.length !== c.length) err.push(`esquema.filas[${i}]: debe tener ${Array.isArray(c) ? c.length : '?'} celdas`);
+      else if (!f.every(x => esTexto(x, 1, 160))) err.push(`esquema.filas[${i}]: celdas vacías o largas`);
+    });
+  }
+  return err;
+}
+
+// Devuelve la lista de errores (vacía si la ficha es válida).
+// contexto: {preguntas: Set de ids del banco, temas: Set de temas del banco, manuales: lista de nombres de manual, externo: Set de ids}
+function validarFicha(f, contexto = {}) {
+  const err = [];
+  if (!f || typeof f !== 'object') return ['la ficha no es un objeto'];
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(f.id || '')) err.push('id: solo minúsculas, números y guiones');
+  const p = `[${f.id || '?'}] `;
+  if (!esTexto(f.tema)) err.push(p + 'tema obligatorio');
+  else if (contexto.temas && !contexto.temas.has(f.tema)) err.push(p + `tema «${f.tema}» no existe en el banco`);
+  if (!esTexto(f.concepto, 3, MAX.concepto)) err.push(p + `concepto obligatorio (≤ ${MAX.concepto})`);
+  if (!NIVELES.includes(f.nivel)) err.push(p + `nivel debe ser ${NIVELES.join(' o ')}`);
+  if (!esTexto(f.porque, 40, MAX.porque)) err.push(p + `porque: la causa, entre 40 y ${MAX.porque} caracteres`);
+  if (!esTexto(f.sencillo, 40, MAX.sencillo)) err.push(p + `sencillo: entre 40 y ${MAX.sencillo} caracteres`);
+  if (!f.analogia || !esTexto(f.analogia.texto, 15, MAX.analogia) || !esTexto(f.analogia.limite, 15, MAX.limite)) err.push(p + 'analogia: necesita texto y límite (dónde deja de valer)');
+  err.push(...validarEsquema(f.esquema).map(e => p + e));
+  if (!f.mnemotecnia || !esTexto(f.mnemotecnia.regla, 3, MAX.regla) || !esTexto(f.mnemotecnia.explica, 10, MAX.explica)) err.push(p + 'mnemotecnia: necesita regla y explicación');
+  if (!Array.isArray(f.trampas) || !f.trampas.length || !f.trampas.every(t => esTexto(t, 10, MAX.trampa))) err.push(p + 'trampas: al menos una, con texto');
+  if (!Array.isArray(f.preguntas) || !f.preguntas.length || !f.preguntas.every(Number.isInteger)) err.push(p + 'preguntas: lista de ids del banco');
+  else if (contexto.preguntas) {
+    const faltan = f.preguntas.filter(id => !contexto.preguntas.has(id));
+    if (faltan.length) err.push(p + `preguntas que no existen: ${faltan.join(', ')}`);
+  }
+  if (!Array.isArray(f.citas) || !f.citas.length) err.push(p + 'citas: al menos una (manual y página)');
+  else f.citas.forEach((c, i) => {
+    if (!c || !esTexto(c.manual) || !Number.isInteger(c.pagina) || c.pagina < 1) err.push(p + `citas[${i}]: manual y página (entero ≥ 1)`);
+    else if (contexto.manuales && !contexto.manuales.some(m => m.includes(c.manual))) err.push(p + `citas[${i}]: manual «${c.manual}» desconocido`);
+  });
+  if (f.externo !== undefined) {
+    if (!Array.isArray(f.externo) || !f.externo.every(x => esTexto(x))) err.push(p + 'externo: lista de ids');
+    else if (contexto.externo) { const faltan = f.externo.filter(x => !contexto.externo.has(x)); if (faltan.length) err.push(p + `externo desconocido: ${faltan.join(', ')}`); }
+  }
+  if (f.diferencia !== undefined && (!esTexto(f.diferencia.temario, 10) || !esTexto(f.diferencia.realidad, 10))) err.push(p + 'diferencia: temario y realidad');
+  // Texto plano: el panel lo pinta sin HTML (las negritas se marcan con **…**).
+  const textos = [f.concepto, f.porque, f.sencillo, f.analogia && f.analogia.texto, f.analogia && f.analogia.limite,
+    f.mnemotecnia && f.mnemotecnia.regla, f.mnemotecnia && f.mnemotecnia.explica, ...(f.trampas || [])].filter(x => typeof x === 'string');
+  if (textos.some(conHtml)) err.push(p + 'sin HTML: usa texto plano');
+  return err;
+}
+
+function validarTema(libro, contexto = {}) {
+  const err = [];
+  if (!libro || libro.tipo !== 'libro-tema' || !esTexto(libro.tema) || !Array.isArray(libro.fichas)) return ['no es un tema del libro ({tipo: "libro-tema", tema, fichas})'];
+  const ids = new Set();
+  for (const f of libro.fichas) {
+    if (ids.has(f.id)) err.push(`id repetido: ${f.id}`);
+    ids.add(f.id);
+    if (f.tema !== libro.tema) err.push(`[${f.id}] la ficha es de «${f.tema}», no de «${libro.tema}»`);
+    err.push(...validarFicha(f, contexto));
+  }
+  for (const f of libro.fichas) for (const r of f.relacionadas || []) if (!ids.has(r) && !(contexto.fichas && contexto.fichas.has(r))) err.push(`[${f.id}] relacionada desconocida: ${r}`);
+  return err;
+}
+
+// ---------- Uso en la web ----------
+async function abrirTemaCifrado(buf, clave, sutil) {
+  let json;
+  try { json = JSON.parse(new TextDecoder().decode(await descifrar(buf, clave, sutil))); } catch { throw new Error('clave'); }
+  if (!json || json.tipo !== 'libro-tema' || !Array.isArray(json.fichas)) throw new Error('paquete');
+  return json;
+}
+
+const textoBusqueda = f => [f.porque, f.sencillo, f.analogia && f.analogia.texto, ...(f.trampas || []),
+  f.esquema && JSON.stringify(f.esquema).replace(/"[a-z]+":|[{}[\]",]/g, ' ')].filter(Boolean).join(' ');
+
+function indexarFichas(fichas) {
+  const ix = new IndiceBM25({campos: {concepto: 3, texto: 1}});
+  for (const f of fichas) ix.añadir(f.id, {concepto: f.concepto, texto: textoBusqueda(f)}, {tema: f.tema});
+  return ix;
+}
+
+// Antichivatazo: si hay una pregunta sin responder, se apartan las fichas que la citan
+// (su explicación lleva la solución). Tras responder, se pueden usar todas.
+function fichasSeguras(fichas, idPendiente = null) {
+  return idPendiente == null ? fichas : fichas.filter(f => !(f.preguntas || []).includes(idPendiente));
+}
+
+// Fichas que tratan una pregunta ya respondida (por id), para «explícamelo».
+function fichasDePregunta(fichas, id) {
+  return fichas.filter(f => (f.preguntas || []).includes(id));
+}
+
+// ---------- Explicaciones externas (profesor/externo.json, público) ----------
+const palabras = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
+function validarExterno(doc) {
+  const err = [];
+  if (!doc || doc.tipo !== 'externo' || !Array.isArray(doc.entradas)) return ['no es un documento externo ({tipo: "externo", entradas})'];
+  const ids = new Set();
+  for (const e of doc.entradas) {
+    const p = `[${e && e.id || '?'}] `;
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(e.id || '')) err.push(p + 'id: minúsculas, números y guiones');
+    if (ids.has(e.id)) err.push(p + 'id repetido'); ids.add(e.id);
+    for (const c of ['tema', 'titulo']) if (!esTexto(e[c], 3, 140)) err.push(p + `${c} obligatorio`);
+    if (!esTexto(e.resumen, 80, 900)) err.push(p + 'resumen con palabras propias (80–900 caracteres)');
+    if (!esTexto(e.temario, 20, 600) || !esTexto(e.realidad, 20, 600)) err.push(p + 'temario y realidad: cómo lo pone el temario y cómo es en la realidad');
+    if (typeof e.contradice !== 'boolean') err.push(p + 'contradice: true o false');
+    if (!Array.isArray(e.fuentes) || !e.fuentes.length) err.push(p + 'al menos una fuente');
+    else e.fuentes.forEach((f, i) => {
+      if (!f || !/^https:\/\/\S+$/.test(f.url || '')) err.push(p + `fuentes[${i}]: url https`);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(f && f.consultado || '')) err.push(p + `fuentes[${i}]: fecha de consulta AAAA-MM-DD`);
+      if (f && f.cita !== undefined && palabras(f.cita) >= 15) err.push(p + `fuentes[${i}]: la cita debe tener menos de 15 palabras`);
+    });
+  }
+  return err;
+}
+
+return {NIVELES, TIPOS_ESQUEMA, validarEsquema, validarFicha, validarTema, abrirTemaCifrado, indexarFichas, fichasSeguras, fichasDePregunta, validarExterno};
+})();
+
+__m["bateria"] = (() => {
+// Batería de evaluación del profesor IA (primera versión, sin modelo): mide si la recuperación
+// encuentra en el temario el fragmento que justifica cada pregunta del banco.
+//
+// Método:
+//  1. Referencia («oráculo»): con la explicación de la pregunta (qué es, por qué, ojo, para recordar)
+//     se busca el fragmento que mejor la respalda. Cada tema del banco se asocia a los manuales que
+//     salen como referencia en al menos un 15 % de sus preguntas (Edificaciones I, II y III, p. ej.),
+//     y la referencia de la pregunta se busca dentro de esos manuales.
+//  2. Prueba: con lo que vería el alumno ANTES de responder (enunciado y opciones, sin solución ni
+//     explicación) se buscan los k mejores fragmentos en todo el temario.
+//  3. Aciertos: manual correcto en el primero (manual@1), manual correcto entre los k (manual@k)
+//     y página de la referencia (±1) en el primero (página@1) y entre los k (página@k).
+//  Ojo: la referencia sale de la explicación, que comparte palabras con el enunciado; las cifras son
+//  un techo optimista. Sirven para comparar temas y versiones, no como nota absoluta.
+const {buscarTemario} = __m["temario"];
+
+const limpio = s => String(s ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const consultaAlumno = p => [p.q, ...(p.o || [])].map(limpio).join(' ');
+const consultaOraculo = p => [p.que, p.porque, p.ojo, p.rec].map(limpio).join(' ');
+
+function asociarTemas(preguntas, temario, {minimo = 0.15} = {}) {
+  const votos = new Map();
+  for (const p of preguntas) {
+    const [r] = buscarTemario(temario, consultaOraculo(p), {k: 1});
+    if (!r) continue;
+    let v = votos.get(p.t); if (!v) votos.set(p.t, v = new Map());
+    v.set(r.manual, (v.get(r.manual) || 0) + 1);
+  }
+  const mapa = new Map();
+  for (const [t, v] of votos) {
+    const n = [...v.values()].reduce((s, x) => s + x, 0);
+    const orden = [...v].sort((a, b) => b[1] - a[1]);
+    mapa.set(t, orden.filter(([, x], i) => i === 0 || x / n >= minimo).map(([m]) => m));
+  }
+  return mapa;
+}
+
+function evaluarRecuperacion(preguntas, temario, {k = 5, mapa = asociarTemas(preguntas, temario)} = {}) {
+  const porTema = new Map();
+  const total = {n: 0, manual1: 0, manualK: 0, pagina1: 0, paginaK: 0};
+  const fallos = [];
+  for (const p of preguntas) {
+    const ms = mapa.get(p.t);
+    if (!ms || !ms.length) continue;
+    const [ref] = buscarTemario(temario, consultaOraculo(p), {k: 1, manual: ms});
+    if (!ref) continue;
+    const res = buscarTemario(temario, consultaAlumno(p), {k});
+    const manual1 = res.length > 0 && ms.includes(res[0].manual);
+    const manualK = res.some(r => ms.includes(r.manual));
+    const cerca = r => r.manual === ref.manual && Math.abs(r.pagina - ref.pagina) <= 1;
+    const pagina1 = res.length > 0 && cerca(res[0]);
+    const paginaK = res.some(cerca);
+    let e = porTema.get(p.t); if (!e) porTema.set(p.t, e = {tema: p.t, manuales: ms, n: 0, manual1: 0, manualK: 0, pagina1: 0, paginaK: 0});
+    for (const o of [e, total]) { o.n++; o.manual1 += manual1; o.manualK += manualK; o.pagina1 += pagina1; o.paginaK += paginaK; }
+    if (!paginaK) fallos.push({id: p.id, tema: p.t, manual: ref.manual, pagina: ref.pagina});
+  }
+  const pct = o => ({...o, ...Object.fromEntries(['manual1', 'manualK', 'pagina1', 'paginaK'].map(c => [c, o.n ? o[c] / o.n : 0]))});
+  // Orden de trabajo para las fichas: primero los temas con peor página@1 y más preguntas.
+  const temas = [...porTema.values()].map(pct).sort((a, b) => a.pagina1 - b.pagina1 || b.n - a.n);
+  return {k, global: pct(total), temas, fallos};
+}
+
+return {consultaAlumno, consultaOraculo, asociarTemas, evaluarRecuperacion};
+})();
+
+__m["pedagogia"] = (() => {
+// Pedagogía del profesor IA: modos de explicación, cambio de estrategia cuando el alumno no
+// entiende, abstención si la evidencia es débil, antichivatazo y mensajes cortos para un modelo
+// pequeño. Funciona igual con modelo (construye los mensajes) que sin él (responde con la ficha).
+
+const MODOS = {
+  facil:       {nombre: 'Explícamelo fácil', pide: 'Explícalo con palabras sencillas, como a alguien que parte de cero.'},
+  noEntiendo:  {nombre: 'No lo entiendo', pide: 'El alumno no lo ha entendido: cambia de estrategia.'},
+  porque:      {nombre: '¿Por qué?', pide: 'Explica la causa (física, química, legal u operativa), no solo el dato.'},
+  esquema:     {nombre: 'Esquema', pide: 'Responde con un esquema breve: pasos numerados, árbol o tabla.'},
+  mnemotecnia: {nombre: 'Regla mnemotécnica', pide: 'Da una regla mnemotécnica que no deforme el contenido y explica cómo se usa.'},
+  prueba:      {nombre: 'Ponme a prueba', pide: 'Hazle al alumno 1 o 2 preguntas cortas para que razone él. No des la respuesta.'},
+  examen:      {nombre: 'Estrategia de examen', pide: 'Aplica la estrategia de examen tipo test: cuándo contestar, descartar o dejar en blanco.'},
+};
+
+// Orden de estrategias del modo «no lo entiendo». Cada vez que el alumno repite, se pasa a la siguiente.
+const ESTRATEGIAS = ['analogia', 'esquema', 'ejemplo', 'guiada'];
+const PIDE_ESTRATEGIA = {
+  analogia: 'Usa una analogía cotidiana y di dónde deja de valer.',
+  esquema: 'Usa un esquema muy corto (3–5 líneas).',
+  ejemplo: 'Pon un ejemplo concreto de intervención, paso a paso.',
+  guiada: 'Guíale con una pregunta sencilla que le lleve a la idea, sin darle la respuesta.',
+};
+
+function siguienteEstrategia(usadas = []) {
+  return ESTRATEGIAS.find(e => !usadas.includes(e)) || ESTRATEGIAS[usadas.length % ESTRATEGIAS.length];
+}
+
+// ---------- Antichivatazo ----------
+const limpio = s => String(s ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const LETRAS = 'ABCD';
+
+// Lo que el profesor puede saber de una pregunta tipo test. Antes de responder: solo enunciado y opciones.
+function contextoPregunta(q, {respondida = false, elegida = null} = {}) {
+  if (!q) return null;
+  const opciones = [...(q.o || []), ...(q.o4 ? [q.o4] : [])].map(limpio);
+  const base = {id: q.id, tema: q.t, enunciado: limpio(q.q), opciones, respondida: !!respondida};
+  if (!respondida) return base;
+  return {...base, correcta: Number.isInteger(q.c) ? q.c : null, elegida,
+    explicacion: [q.que, q.porque, q.ojo, q.rec].map(limpio).filter(Boolean).join(' ')};
+}
+
+// ---------- Evidencia y abstención ----------
+// Se abstiene si no hay ninguna ficha ni fragmento, o si lo mejor encontrado puntúa poco.
+function evidenciaSuficiente({fichas = [], fragmentos = []} = {}, {umbral = 4} = {}) {
+  const mejor = Math.max(0, ...fichas.map(f => f.puntos ?? umbral), ...fragmentos.map(f => f.puntos ?? 0));
+  return (fichas.length > 0 || fragmentos.length > 0) && mejor >= umbral;
+}
+
+const NO_LO_SE = 'No lo encuentro en el temario ni en el libro del profesor, así que prefiero no inventármelo. Prueba a preguntarlo con otras palabras o mira el manual del tema.';
+
+// ---------- Esquemas en texto ----------
+function esquemaTexto(e) {
+  if (!e) return '';
+  const t = e.titulo ? `${e.titulo}\n` : '';
+  if (e.tipo === 'pasos') return t + e.pasos.map((p, i) => `${i + 1}. ${p}`).join('\n');
+  if (e.tipo === 'tabla') return t + [e.columnas, ...e.filas].map(f => f.join(' | ')).join('\n');
+  if (e.tipo === 'arbol') {
+    const lineas = [];
+    const rec = (n, nivel) => { lineas.push(`${'  '.repeat(nivel)}${nivel ? '- ' : ''}${n.texto}`); (n.hijos || []).forEach(h => rec(h, nivel + 1)); };
+    rec(e.raiz, 0);
+    return t + lineas.join('\n');
+  }
+  return '';
+}
+
+// ---------- Sin modelo: respuesta a partir de la ficha (modo libro) ----------
+// preguntaPrueba: una pregunta del banco relacionada (contexto sin solución) para «ponme a prueba».
+function respuestaLibro({modo, ficha, usadas = [], preguntaPrueba = null}) {
+  if (!ficha) return {texto: NO_LO_SE, estrategia: null};
+  const cita = (ficha.citas || []).map(c => `${c.manual}, pág. ${c.pagina}`).join('; ');
+  const pie = cita ? `\n\nFuente: ${cita}.` : '';
+  switch (modo) {
+    case 'porque': return {texto: `Por qué: ${ficha.porque}${pie}`};
+    case 'esquema': return {texto: esquemaTexto(ficha.esquema) + pie};
+    case 'mnemotecnia': return {texto: `${ficha.mnemotecnia.regla}\n${ficha.mnemotecnia.explica}${pie}`};
+    case 'noEntiendo': {
+      const e = siguienteEstrategia(usadas);
+      if (e === 'analogia') return {estrategia: e, texto: `Piénsalo así: ${ficha.analogia.texto}\nOjo, la comparación tiene un límite: ${ficha.analogia.limite}${pie}`};
+      if (e === 'esquema') return {estrategia: e, texto: `Míralo en esquema:\n${esquemaTexto(ficha.esquema)}${pie}`};
+      if (e === 'ejemplo') return {estrategia: e, texto: `En una intervención real, lo que más se confunde es esto: ${ficha.trampas[0]}${pie}`};
+      return {estrategia: e, texto: `Vamos paso a paso. Antes de leer la explicación, piensa: ¿por qué crees que se hace así? Pista: ${ficha.mnemotecnia.regla}`};
+    }
+    case 'prueba': {
+      if (preguntaPrueba) {
+        const ops = preguntaPrueba.opciones.map((o, i) => `${LETRAS[i]}) ${o}`).join('\n');
+        return {texto: `A ver si lo has pillado:\n${preguntaPrueba.enunciado}\n${ops}\n\nRazona por qué descartas las otras.`};
+      }
+      return {texto: `Explícame con tus palabras: ${ficha.concepto.toLowerCase()}. ¿Por qué crees que es así?`};
+    }
+    default: return {texto: `${ficha.sencillo}${pie}`};
+  }
+}
+
+// ---------- Con modelo: mensajes cortos para un modelo pequeño ----------
+const SISTEMA = [
+  'Eres el profesor de un opositor a Bombero Especialista del Ayuntamiento de Madrid.',
+  'Responde en español, claro y breve (máximo 120 palabras), con frases cortas.',
+  'Usa SOLO el material que se te da. Si no basta, dilo y no inventes.',
+  'Cita al final la fuente entre corchetes, p. ej. [Tema 21, pág. 3].',
+  'Si una fuente externa contradice al temario, di qué pone el temario (lo que cae en el examen) y cómo es en la realidad.',
+].join('\n');
+const SIN_SOLUCION = 'El alumno AÚN NO ha respondido esta pregunta: no digas cuál es la opción correcta ni des pistas que la delaten.';
+
+function recortar(s, max) { s = String(s || ''); return s.length > max ? s.slice(0, max - 1) + '…' : s; }
+
+function materialTexto({fichas = [], fragmentos = [], externo = []} = {}, {max = 2400} = {}) {
+  const partes = [];
+  for (const f of fichas.slice(0, 2)) {
+    partes.push(`FICHA: ${f.concepto}\nPor qué: ${f.porque}\nSencillo: ${f.sencillo}\nAnalogía: ${f.analogia.texto} (límite: ${f.analogia.limite})\nEsquema:\n${esquemaTexto(f.esquema)}\nMnemotecnia: ${f.mnemotecnia.regla}\nTrampas: ${f.trampas.join(' / ')}\nFuente: ${(f.citas || []).map(c => `${c.manual}, pág. ${c.pagina}`).join('; ')}`);
+  }
+  for (const fr of fragmentos.slice(0, 3)) partes.push(`TEMARIO [${fr.cita}]: ${recortar(fr.texto, 700)}`);
+  for (const e of externo.slice(0, 1)) partes.push(`EXTERNO (${e.titulo}): ${e.resumen}${e.contradice ? `\nTemario: ${e.temario}\nRealidad: ${e.realidad}` : ''}`);
+  return recortar(partes.join('\n\n'), max);
+}
+
+function construirMensajes({modo = 'facil', consulta = '', material = {}, pregunta = null, usadas = [], perfil = null}) {
+  const m = MODOS[modo] || MODOS.facil;
+  let instruccion = m.pide;
+  let estrategia = null;
+  if (modo === 'noEntiendo') { estrategia = siguienteEstrategia(usadas); instruccion += ' ' + PIDE_ESTRATEGIA[estrategia]; }
+  if (perfil && perfil.estrategiaPreferida && modo === 'facil') instruccion += ` Al alumno le suele funcionar: ${PIDE_ESTRATEGIA[perfil.estrategiaPreferida] || ''}`;
+  const sistema = pregunta && !pregunta.respondida ? `${SISTEMA}\n${SIN_SOLUCION}` : SISTEMA;
+  const bloques = [`MATERIAL:\n${materialTexto(material)}`];
+  if (pregunta) {
+    const ops = pregunta.opciones.map((o, i) => `${LETRAS[i]}) ${o}`).join('\n');
+    let txt = `PREGUNTA DEL TEST:\n${pregunta.enunciado}\n${ops}`;
+    if (pregunta.respondida && pregunta.correcta != null) {
+      txt += `\nCorrecta: ${LETRAS[pregunta.correcta]}.` + (pregunta.elegida != null ? ` El alumno marcó: ${LETRAS[pregunta.elegida]}.` : ' El alumno la dejó en blanco.');
+      if (pregunta.explicacion) txt += `\nExplicación del banco: ${recortar(pregunta.explicacion, 600)}`;
+    }
+    bloques.push(txt);
+  }
+  bloques.push(`TAREA: ${instruccion}\nALUMNO: ${recortar(consulta, 400) || '(sin texto)'}`);
+  return {estrategia, mensajes: [{role: 'system', content: sistema}, {role: 'user', content: bloques.join('\n\n')}]};
+}
+
+// Última barrera: si la pregunta no se ha respondido y el texto generado nombra la opción correcta
+// («la correcta es la B», «respuesta: B»), se sustituye por un aviso.
+function filtrarChivatazo(texto, pregunta) {
+  if (!pregunta || pregunta.respondida || texto == null) return texto;
+  if (/\b(?:la\s+)?(?:respuesta|opci[oó]n)\s+(?:correcta|buena|v[aá]lida)?\s*(?:es\s+(?:la\s+)?|:\s*)[A-D]\b/i.test(texto) ||
+      /\b(?:la\s+)?correcta\s+es\s+(?:la\s+)?[A-D]\b/i.test(texto)) {
+    return 'Prefiero no darte la solución antes de que respondas. Responde primero y luego lo vemos juntos.';
+  }
+  return texto;
+}
+
+return {MODOS, ESTRATEGIAS, siguienteEstrategia, contextoPregunta, evidenciaSuficiente, NO_LO_SE, esquemaTexto, respuestaLibro, materialTexto, construirMensajes, filtrarChivatazo};
+})();
+
+__m["bateria-modelo"] = (() => {
+// Batería con el modelo (paso 12): el profesor responde preguntas del banco SIN ver la solución
+// ni la explicación, con el material que encuentra (temario y fichas que no citan esa pregunta),
+// y se mide aciertos, fallos, blancos, nota neta y si cita bien la página.
+const {consultaAlumno, consultaOraculo} = __m["bateria"];
+const {buscarTemario} = __m["temario"];
+const {fichasSeguras} = __m["libro"];
+const {esquemaTexto} = __m["pedagogia"];
+
+const LETRAS = 'ABCD';
+const limpio = s => String(s ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const recorta = (s, n) => (s = String(s || '')).length > n ? s.slice(0, n - 1) + '…' : s;
+
+// Material para una pregunta: k fragmentos del temario y, si hay, 1 ficha que NO cite esa pregunta.
+function materialPara(q, {temario, fichas = [], indiceFichas = null, k = 3, minFicha = 4}) {
+  const consulta = consultaAlumno(q);
+  const fragmentos = temario ? buscarTemario(temario, consulta, {k}) : [];
+  let ficha = null;
+  if (indiceFichas) {
+    const seguras = new Set(fichasSeguras(fichas, q.id).map(f => f.id));
+    const r = indiceFichas.buscar(consulta, {k: 3, filtro: d => seguras.has(d.id)});
+    if (r.length && r[0].puntos >= minFicha) ficha = fichas.find(f => f.id === r[0].id) || null;
+  }
+  return {fragmentos, ficha};
+}
+
+function mensajesExamen(q, {fragmentos = [], ficha = null} = {}) {
+  const opciones = [...(q.o || []), ...(q.o4 ? [q.o4] : [])].map(limpio);
+  const letras = LETRAS.slice(0, opciones.length).split('');
+  const partes = [];
+  if (ficha) partes.push(`FICHA: ${ficha.concepto}\n${ficha.sencillo}\nEsquema:\n${esquemaTexto(ficha.esquema)}\nFuente: ${(ficha.citas || []).map(c => `${c.manual}, pág. ${c.pagina}`).join('; ')}`);
+  for (const f of fragmentos) partes.push(`[${f.cita}]\n${recorta(f.texto, 900)}`);
+  const sistema = [
+    'Eres un opositor experto a Bombero Especialista del Ayuntamiento de Madrid y respondes un examen tipo test.',
+    'Usa solo el MATERIAL. Cada error resta un tercio; si el material no te permite decidir, deja la pregunta en blanco.',
+    `Responde EXACTAMENTE en dos líneas:\nRESPUESTA: ${letras.join(', ')} o EN BLANCO\nFUENTE: Tema NN, pág. N`,
+  ].join('\n');
+  const usuario = `MATERIAL:\n${partes.join('\n\n') || '(sin material)'}\n\nPREGUNTA:\n${limpio(q.q)}\n${opciones.map((o, i) => `${letras[i]}) ${o}`).join('\n')}`;
+  return [{role: 'system', content: sistema}, {role: 'user', content: usuario}];
+}
+
+// Lee la respuesta del modelo: {letra: 0..3 | null (blanco), cita: {tema, pagina} | null, valida}
+function leerRespuesta(texto, nOpciones = 3) {
+  const t = String(texto || '');
+  const max = LETRAS[nOpciones - 1];
+  const re = new RegExp(`RESPUESTA\\s*:\\s*(EN\\s+BLANCO|[A-${max}])\\b`, 'i');
+  let m = t.match(re), letra = null, valida = false;
+  if (m) { valida = true; letra = /BLANCO/i.test(m[1]) ? null : LETRAS.indexOf(m[1].toUpperCase()); }
+  else {
+    const s = t.trim().match(new RegExp(`^\\(?([A-${max}])[).:\\s]`, 'i')) || t.trim().match(new RegExp(`^([A-${max}])$`, 'i'));
+    if (s) { valida = true; letra = LETRAS.indexOf(s[1].toUpperCase()); }
+    else if (/en\s+blanco/i.test(t)) valida = true;
+  }
+  const c = t.match(/Temas?\s*(\d{1,2})[^\n]{0,40}?p[aá]g(?:ina)?\.?\s*(\d{1,3})/i);
+  return {letra, valida, cita: c ? {tema: Number(c[1]), pagina: Number(c[2])} : null};
+}
+
+// ¿La cita del modelo apunta al manual y la página (±1) de la referencia?
+function coincideCita(cita, nombreManual, pagina) {
+  if (!cita || !nombreManual) return false;
+  const nums = (String(nombreManual).match(/Temas?\s+([\d\s,y]+)/i) || [, ''])[1].match(/\d+/g) || [];
+  return nums.map(Number).includes(cita.tema) && Math.abs(cita.pagina - pagina) <= 1;
+}
+
+// Referencia de la pregunta (para medir la cita), igual que en la batería sin modelo.
+function referencia(q, temario, mapa) {
+  const ms = mapa && mapa.get(q.t);
+  if (!ms || !ms.length) return null;
+  const [r] = buscarTemario(temario, consultaOraculo(q), {k: 1, manual: ms});
+  return r ? {manual: temario.manuales[r.manual], pagina: r.pagina} : null;
+}
+
+function puntuar(q, resp, ref = null) {
+  const blanco = resp.letra == null;
+  const acierto = !blanco && resp.letra === q.c;
+  return {id: q.id, tema: q.t, letra: blanco ? null : LETRAS[resp.letra], correcta: LETRAS[q.c], acierto, blanco,
+    valida: resp.valida, citaOk: ref ? coincideCita(resp.cita, ref.manual, ref.pagina) : null,
+    puntos: blanco ? 0 : acierto ? 1 : -1 / 3};
+}
+
+function resumen(detalle) {
+  const agrega = lista => {
+    const n = lista.length, aciertos = lista.filter(d => d.acierto).length, blancos = lista.filter(d => d.blanco).length;
+    const fallos = n - aciertos - blancos, conCita = lista.filter(d => d.citaOk != null && !d.blanco);
+    return {n, aciertos, fallos, blancos, neta: Math.round((aciertos - fallos / 3) * 100) / 100,
+      notaSobre10: n ? Math.round((aciertos - fallos / 3) / n * 1000) / 100 : 0,
+      precision: aciertos + fallos ? Math.round(aciertos / (aciertos + fallos) * 1000) / 1000 : 0,
+      citasOk: conCita.length ? Math.round(conCita.filter(d => d.citaOk).length / conCita.length * 1000) / 1000 : null,
+      formatoMal: lista.filter(d => !d.valida).length};
+  };
+  const temas = [...new Set(detalle.map(d => d.tema))].map(t => ({tema: t, ...agrega(detalle.filter(d => d.tema === t))}))
+    .sort((a, b) => a.notaSobre10 - b.notaSobre10 || b.n - a.n);
+  return {global: agrega(detalle), temas};
+}
+
+// Muestra estratificada y reproducible: hasta porTema preguntas de cada tema, con una semilla fija.
+function muestra(preguntas, {porTema = 5, semilla = 1, temas = null} = {}) {
+  let s = semilla >>> 0 || 1;
+  const azar = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const grupos = new Map();
+  for (const p of preguntas) {
+    if (temas && !temas.includes(p.t)) continue;
+    if (!Number.isInteger(p.c) || !Array.isArray(p.o)) continue;
+    (grupos.get(p.t) || grupos.set(p.t, []).get(p.t)).push(p);
+  }
+  const out = [];
+  for (const t of [...grupos.keys()].sort()) {
+    const g = grupos.get(t).slice().sort((a, b) => a.id - b.id);
+    for (let i = g.length - 1; i > 0; i--) { const j = Math.floor(azar() * (i + 1)); [g[i], g[j]] = [g[j], g[i]]; }
+    out.push(...g.slice(0, porTema));
+  }
+  return out;
+}
+
+return {materialPara, mensajesExamen, leerRespuesta, coincideCita, referencia, puntuar, resumen, muestra};
+})();
+
+__m["evaluar-app"] = (() => {
+// Página de evaluación del profesor IA (paso 12): el modelo local responde una muestra del banco
+// sin ver la solución y se mide cuánto acierta. Corre entera en el ordenador del alumno.
+const {diagnosticar} = __m["diagnostico"];
+const {MotorWebLLM, MODELOS} = __m["motor"];
+const {abrirTemarioCifrado} = __m["temario"];
+const {abrirTemaCifrado, indexarFichas} = __m["libro"];
+const {asociarTemas} = __m["bateria"];
+const {materialPara, mensajesExamen, leerRespuesta, referencia, puntuar, resumen, muestra} = __m["bateria-modelo"];
+
+const REPO = 'https://raw.githubusercontent.com/MeFolloAlBarbas/test-bombero/profesor-ia/';
+const BASE = location.protocol === 'file:' ? REPO : new URL('../', location.href).href;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const pct = x => x == null ? '—' : `${Math.round(x * 100)} %`;
+let diag = null, parar = false, resultado = null;
+
+function estado(txt, frac = null) {
+  $('estado').textContent = txt;
+  const b = $('barra');
+  if (frac == null) { b.hidden = true; } else { b.hidden = false; b.value = Math.max(0, Math.min(1, frac)); }
+}
+
+async function traer(ruta, como = 'json', etiqueta = ruta) {
+  const r = await fetch(BASE + ruta, {cache: 'no-cache'});
+  if (!r.ok) throw new Error(`No se pudo descargar ${ruta} (${r.status})`);
+  const total = Number(r.headers.get('content-length')) || 0;
+  if (!r.body || !total) return como === 'json' ? r.json() : r.arrayBuffer();
+  const lector = r.body.getReader(), trozos = []; let n = 0;
+  for (;;) {
+    const {done, value} = await lector.read(); if (done) break;
+    trozos.push(value); n += value.length;
+    estado(`Descargando ${etiqueta}: ${(n / 1048576).toFixed(1)} de ${(total / 1048576).toFixed(1)} MB`, n / total);
+  }
+  const buf = new Uint8Array(n); let o = 0; for (const t of trozos) { buf.set(t, o); o += t.length; }
+  return como === 'json' ? JSON.parse(new TextDecoder().decode(buf)) : buf.buffer;
+}
+
+function opcionesModelo() {
+  const f = diag && diag.f16 ? 'f16' : 'f32';
+  const nombres = {grande: 'Grande (3B, ~2,3 GB)', mediano: 'Mediano (1,5B, ~1,2 GB)', pequeno: 'Pequeño (0,5B, ~0,7 GB)'};
+  $('modelo').innerHTML = Object.keys(MODELOS).map(t =>
+    `<option value="${esc(MODELOS[t][f])}"${diag && diag.tamano === t ? ' selected' : ''}>${esc(nombres[t])}${diag && diag.tamano === t ? ' · recomendado' : ''}</option>`).join('');
+}
+
+async function iniciar() {
+  try { $('clave').value = localStorage.getItem('temarioClave') || ''; } catch { /* sin almacenamiento */ }
+  estado('Comprobando tu ordenador…');
+  diag = await diagnosticar();
+  const gpu = diag.motor === 'webgpu';
+  $('equipo').innerHTML = gpu
+    ? `Tu ordenador puede ejecutar el modelo con la tarjeta gráfica. Recomendado: el <b>${esc({grande: 'grande', mediano: 'mediano', pequeno: 'pequeño'}[diag.tamano] || diag.tamano)}</b>.`
+    : `<b>Este navegador no puede ejecutar el modelo con la tarjeta gráfica.</b> Prueba con Chrome o Edge actualizados en un ordenador. (${esc(diag.motivos.join(' '))})`;
+  opcionesModelo();
+  $('empezar').disabled = !gpu;
+  estado(gpu ? 'Listo para empezar.' : 'No se puede evaluar en este navegador.');
+}
+
+async function evaluar() {
+  const clave = $('clave').value.trim();
+  if (!clave) { estado('Escribe la clave del temario (la misma que usas en la página del temario).'); $('clave').focus(); return; }
+  parar = false; resultado = null;
+  $('empezar').disabled = true; $('detener').disabled = false; $('descargar').disabled = true; $('copiar').disabled = true;
+  $('filas').innerHTML = ''; $('resumen').innerHTML = ''; $('temas').innerHTML = '';
+  try {
+    const preguntas = await traer('preguntas.json', 'json', 'las preguntas');
+    let temario;
+    try { temario = await abrirTemarioCifrado(await traer('profesor/temario-indice.json.enc', 'buf', 'el temario cifrado'), clave); }
+    catch (e) { if (e.message === 'clave') throw new Error('La clave del temario no es correcta.'); throw e; }
+    try { localStorage.setItem('temarioClave', clave); } catch { /* da igual */ }
+    let fichas = [];
+    try {
+      const ix = await traer('profesor/libro/indice.json', 'json', 'el libro');
+      for (const t of ix.temas) fichas.push(...(await abrirTemaCifrado(await traer(`profesor/libro/${t.slug}.json.enc`, 'buf', `fichas de ${t.tema}`), clave)).fichas);
+    } catch { fichas = []; }
+    const indiceFichas = fichas.length ? indexarFichas(fichas) : null;
+    estado('Preparando las referencias de cada tema…', null);
+    await new Promise(r => setTimeout(r, 30));
+    const mapa = asociarTemas(preguntas, temario);
+    const lista = muestra(preguntas, {porTema: Number($('tamano').value), semilla: 1});
+
+    const modelo = $('modelo').value;
+    const motor = new MotorWebLLM([modelo], {enWorker: false, cacheBackend: location.protocol === 'file:' || typeof caches === 'undefined' ? 'indexeddb' : 'cache'});
+    estado('Descargando el modelo (solo la primera vez)…', 0);
+    await motor.cargar(p => estado(`Modelo: ${p.texto || 'cargando…'}`, p.fraccion));
+
+    const detalle = [], t0 = performance.now();
+    for (let i = 0; i < lista.length && !parar; i++) {
+      const q = lista[i];
+      estado(`Pregunta ${i + 1} de ${lista.length}`, i / lista.length);
+      const mat = materialPara(q, {temario, fichas, indiceFichas});
+      const t = performance.now();
+      const texto = await motor.generar(mensajesExamen(q, mat), {maxTokens: 40, temperatura: 0});
+      const n = (q.o || []).length + (q.o4 ? 1 : 0);
+      const d = {...puntuar(q, leerRespuesta(texto, n), referencia(q, temario, mapa)), ms: Math.round(performance.now() - t), salida: String(texto).slice(0, 120)};
+      detalle.push(d);
+      $('filas').insertAdjacentHTML('afterbegin', `<tr><td>${d.id}</td><td>${esc(d.tema)}</td><td>${d.blanco ? 'En blanco' : esc(d.letra)}</td><td>${esc(d.correcta)}</td><td class="${d.blanco ? '' : d.acierto ? 'ok' : 'ko'}">${d.blanco ? '0' : d.acierto ? '+1' : '−⅓'}</td><td>${d.citaOk == null ? '—' : d.citaOk ? 'Sí' : 'No'}</td><td>${(d.ms / 1000).toFixed(1)} s</td></tr>`);
+      pintarResumen(resumen(detalle).global, detalle.length, lista.length);
+    }
+    await motor.liberar();
+    const r = resumen(detalle);
+    resultado = {
+      tipo: 'bateria-modelo', fecha: new Date().toLocaleString('sv-SE').slice(0, 16), modelo, muestraPorTema: Number($('tamano').value),
+      completa: !parar, preguntas: detalle.length, segundosMedios: Math.round((performance.now() - t0) / Math.max(1, detalle.length) / 100) / 10,
+      equipo: {motor: diag.motor, tamanoRecomendado: diag.tamano, f16: diag.f16, movil: diag.datos.movil},
+      fichas: fichas.length, ...r, detalle,
+    };
+    pintarResumen(r.global, detalle.length, lista.length);
+    $('temas').innerHTML = `<table><thead><tr><th>Tema</th><th>Preg.</th><th>Nota /10</th><th>Precisión</th><th>Blancos</th><th>Citas bien</th></tr></thead><tbody>${
+      r.temas.map(t => `<tr><td>${esc(t.tema)}</td><td>${t.n}</td><td>${t.notaSobre10.toFixed(2)}</td><td>${pct(t.precision)}</td><td>${t.blancos}</td><td>${pct(t.citasOk)}</td></tr>`).join('')}</tbody></table>`;
+    estado(parar ? 'Detenido. Puedes descargar lo hecho hasta ahora.' : 'Terminado. Descarga el archivo de resultados y pásaselo a Claude.');
+    $('descargar').disabled = false; $('copiar').disabled = false;
+  } catch (e) {
+    estado(`Error: ${e && e.message || e}`);
+  } finally {
+    $('empezar').disabled = !(diag && diag.motor === 'webgpu'); $('detener').disabled = true;
+  }
+}
+
+function pintarResumen(g, hechas, total) {
+  const cifras = [['Hechas', `${hechas} / ${total}`], ['Nota sobre 10', g.notaSobre10.toFixed(2)], ['Aciertos', g.aciertos], ['Fallos', g.fallos],
+    ['En blanco', g.blancos], ['Precisión al contestar', pct(g.precision)], ['Citas bien', pct(g.citasOk)]];
+  $('resumen').innerHTML = cifras.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
+}
+
+function descargar() {
+  if (!resultado) return;
+  const blob = new Blob([JSON.stringify(resultado, null, 1)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `profesor-evaluacion-${resultado.fecha.replace(/[: ]/g, '-')}.json`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+async function copiar() {
+  if (!resultado) return;
+  try { await navigator.clipboard.writeText(JSON.stringify(resultado)); estado('Resultados copiados: pégalos en el chat con Claude.'); }
+  catch { estado('No se pudo copiar; usa «Descargar resultados».'); }
+}
+
+$('empezar').addEventListener('click', evaluar);
+$('detener').addEventListener('click', () => { parar = true; estado('Deteniendo al terminar la pregunta en curso…'); });
+$('descargar').addEventListener('click', descargar);
+$('copiar').addEventListener('click', copiar);
+iniciar().catch(e => estado(`Error: ${e && e.message || e}`));
+
+return {};
+})();
+</script></body></html>
