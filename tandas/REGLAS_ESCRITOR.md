@@ -39,7 +39,10 @@ cabiendo en unas 100 líneas y leerse de corrido.
 - Usar los verbos y términos exactos del manual («se desconectan los fusibles», no «saltan»: 1713).
 - Buen filón de difíciles: notas al pie y excepciones de tablas (uso hospitalario en la tabla 4.1 del DB-SI, 1945);
   citar la nota en `ojo`.
-- No se pregunta: texto cortado o ilegible; tablas que salen descolocadas en el texto si la columna no es segura (1933);
+- Las tablas y recuadros son datos de primera (el examen pregunta lecturas de tablas): el encargo trae cada página con
+  tabla también «CON COLUMNAS», y las páginas que son imagen se miran con Read sobre el PDF. Úsalas para saber a qué fila
+  y columna va cada valor (tabla 2.1 del DB-SI: el amoniaco, riesgo medio).
+- No se pregunta: texto cortado o ilegible; un valor de tabla cuya columna no quede clara ni con la versión con columnas;
   etiquetas de esquema sin definición en el texto (1853); en qué fase o paso va un dato si la maquetación no lo deja
   claro (1739); contradicciones internas del manual; erratas con dos respuestas defendibles.
 - Edificaciones I-III y Estabilización: cada dato se contrasta con fuentes fiables (WebSearch + leer la página); sin
