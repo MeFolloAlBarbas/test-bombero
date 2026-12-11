@@ -14,3 +14,10 @@ Nunca subas al repo los archivos descifrados.
 - `toledo/pdf/` y `toledo/texto/` — documentos de la oposición del CPEIS Toledo, cifrados con la misma clave.
 - `toledo/indice.json` — cada documento con su `carpeta` (de momento solo «Territorio»), `tema` (nombre del archivo) y `titulo`.
 - En temario.html se eligen con el desplegable «Temario:». Para añadir uno: cifrarlo igual (openssl … -out "temario/toledo/pdf/<Carpeta> - NN - Título.pdf.enc") y añadirlo a toledo/indice.json.
+
+## Mazos de tarjetas (desde el 11/12/2026)
+- `mazos/` — los mazos terminados del agente de tarjetas (.apkg para Monkey, también se abren en Anki), cifrados con la misma clave. Llevan imágenes y texto del manual: **nunca en claro en el repo**.
+- Cada tema tiene dos: el principal «<Tema> α» y la extensión «Extensión de <Tema> α», en archivos separados.
+- `mazos/indice.json` — cada mazo con su `tema` (nombre del manual), `archivo`, `nombre` (al descifrar), `mazo` (nombre dentro de Monkey), `tipo` (principal/extension), `tarjetas` y `actualizado`.
+- Para añadir o actualizar uno: `TEMARIO_CLAVE=… sh scripts/temario.sh mazo "/ruta/<Tema> α.apkg"` y actualizar su entrada en `mazos/indice.json`.
+- Para descifrarlos: `TEMARIO_CLAVE=… sh scripts/temario.sh mazos /tmp/mazos`.

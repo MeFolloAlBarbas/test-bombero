@@ -1,0 +1,74 @@
+[
+ {
+  "tema": "Bloque II - Tema 19 - Infraestructuras eléctricas",
+  "archivo": "Infraestructuras Eléctricas α.apkg.enc",
+  "nombre": "Infraestructuras Eléctricas α.apkg",
+  "mazo": "Infraestructuras Eléctricas α",
+  "tipo": "principal",
+  "tarjetas": 567,
+  "actualizado": "2026-12-11"
+ },
+ {
+  "tema": "Bloque II - Tema 19 - Infraestructuras eléctricas",
+  "archivo": "Extensión de Infraestructuras Eléctricas α.apkg.enc",
+  "nombre": "Extensión de Infraestructuras Eléctricas α.apkg",
+  "mazo": "Extensión de Infraestructuras Eléctricas α",
+  "tipo": "extension",
+  "tarjetas": 3,
+  "actualizado": "2026-12-11"
+ },
+ {
+  "tema": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+  "archivo": "ACS α.apkg.enc",
+  "nombre": "ACS α.apkg",
+  "mazo": "Proyecto α::ACS α",
+  "tipo": "principal",
+  "tarjetas": 476,
+  "actualizado": "2026-12-11"
+ },
+ {
+  "tema": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+  "archivo": "Extensión de ACS α.apkg.enc",
+  "nombre": "Extensión de ACS α.apkg",
+  "mazo": "Proyecto α::Extensión de ACS α",
+  "tipo": "extension",
+  "tarjetas": 1,
+  "actualizado": "2026-12-11"
+ },
+ {
+  "tema": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+  "archivo": "Gas Natural α.apkg.enc",
+  "nombre": "Gas Natural α.apkg",
+  "mazo": "Proyecto α::Gas Natural α",
+  "tipo": "principal",
+  "tarjetas": 382,
+  "actualizado": "2026-12-11"
+ },
+ {
+  "tema": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+  "archivo": "Extensión de Gas Natural α.apkg.enc",
+  "nombre": "Extensión de Gas Natural α.apkg",
+  "mazo": "Proyecto α::Extensión de Gas Natural α",
+  "tipo": "extension",
+  "tarjetas": 12,
+  "actualizado": "2026-12-11"
+ },
+ {
+  "tema": "Bloque II - Tema 22 - Instalaciones de la edificación. Agua fría consumo humano (AFCH)",
+  "archivo": "Agua Fría α.apkg.enc",
+  "nombre": "Agua Fría α.apkg",
+  "mazo": "Proyecto α::Agua Fría α",
+  "tipo": "principal",
+  "tarjetas": 475,
+  "actualizado": "2026-12-11"
+ },
+ {
+  "tema": "Bloque II - Tema 22 - Instalaciones de la edificación. Agua fría consumo humano (AFCH)",
+  "archivo": "Extensión de Agua Fría α.apkg.enc",
+  "nombre": "Extensión de Agua Fría α.apkg",
+  "mazo": "Proyecto α::Extensión de Agua Fría α",
+  "tipo": "extension",
+  "tarjetas": 9,
+  "actualizado": "2026-12-11"
+ }
+]
