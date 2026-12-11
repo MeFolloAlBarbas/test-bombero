@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest?v=4">
-<link rel="stylesheet" href="monkey/monkey.css?v=1796996564">
+<link rel="stylesheet" href="monkey/monkey.css?v=1796997392">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -563,7 +563,7 @@ input:not([type=checkbox]):not([type=radio]):focus{outline:none;border-color:var
 .op:hover:not(:disabled){background:var(--surf);border-color:color-mix(in srgb,var(--nvac) 55%,var(--line))}
 .op:active:not(:disabled){transform:scale(.99)}
 .op .ol{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--card);font-family:var(--bc);font-weight:800;font-size:16px;color:var(--mut)}
-.op.vot .vt{display:flex;align-items:center;gap:12px}
+.op.vot .vt{display:flex;align-items:center;gap:12px}.op .ot{flex:1;min-width:0;overflow-wrap:break-word}.op .ot .gt{display:inline}
 .op.okc,.op.koc{border-width:1.5px;box-shadow:none}
 .op.okc .ol{background:var(--okt);color:var(--okb)}.op.koc .ol{background:var(--kot);color:var(--kob)}
 .res{font-family:var(--bc);font-size:18px;font-weight:800;letter-spacing:.02em;margin:14px 0 4px}
@@ -899,7 +899,7 @@ html.hv-on{overflow:hidden}
 .dsum .hd-dots.big{flex:1;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px}.dsum .hd-dots.big i{width:auto;height:22px;border-radius:5px}
 @media(prefers-reduced-motion:reduce){body::before,.cd b,.tira .sig i{animation:none}}
 </style>
-<script>const APPV='1796996564';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
+<script>const APPV='1796997392';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>try{var t=localStorage.getItem('bm-tema');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
@@ -907,8 +907,8 @@ html.hv-on{overflow:hidden}
 <header><div class="in"><span class="masc"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">Test Bombero Madrid</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Cambiar oposición">Bombero Especialista Madrid <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false">CPEIS Toledo</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Laboratorio</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page')})()</script>
 <main id="app"><p class="empty" role="status">Cargando preguntas…</p></main>
 <script src="firebase-config.js"></script>
-<script src="dia.js?v=1796996564"></script>
-<script src="progreso.js?v=1796996564"></script>
+<script src="dia.js?v=1796997392"></script>
+<script src="progreso.js?v=1796997392"></script>
 <script>
 {
 const LS='bm-test-v1',HOURS=Dia.HORAS;
@@ -1716,7 +1716,7 @@ function pintaHora(k,h,dir){const ov=document.getElementById('hv');if(!ov)return
   const CHL='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',CHR='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
   const hj=ov.querySelector('.hv-hoja');hj.setAttribute('aria-label',`Pregunta de las ${hlab(h)}`);
   hj.innerHTML=`<div class="hv-top"><span class="hv-h">${k===madrid().key?'':diaCorto(k)+' · '}${hlab(h)}</span><span class="hv-tag">${esc(q.t)}</span><span class="hv-res ${cls}">${res}</span>${bmBtn(q.id)}<button type="button" class="hv-x" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-  <div class="hv-c${dir?(dir<0?' ent-d':' ent-i'):''}"><p class="enun">${esc(q.q)}</p>${qimg(q)}${(de.sab&&q.o4?[0,1,2,3]:[0,1,2]).map(o=>`<div class="op rv ${o===q.c?'okc':o===ch?'koc':''}" data-o="${o}">${esc(OT(q,o))}</div>`).join('')}
+  <div class="hv-c${dir?(dir<0?' ent-d':' ent-i'):''}"><p class="enun">${esc(q.q)}</p>${qimg(q)}${(de.sab&&q.o4?[0,1,2,3]:[0,1,2]).map(o=>`<div class="op rv ${o===q.c?'okc':o===ch?'koc':''}" data-o="${o}"><span class="ot">${esc(OT(q,o))}</span></div>`).join('')}
   <div class="hv-ex">${expl(q)}</div><div class="hv-mas" role="group" aria-label="Más explicación"><button type="button" data-x="q" aria-expanded="false">Qué es</button><button type="button" data-x="o" aria-expanded="false">Ojo</button><button type="button" data-x="r" aria-expanded="false">Para recordar</button></div></div>
   <div class="hv-nav"><button type="button" class="hv-pv" aria-label="Pregunta anterior"${pv?'':' disabled'}>${CHL}</button><ol class="tira mini" aria-hidden="true">${hs.map((x,i)=>`<li class="${rs[i]==='no'?'fu':rs[i]}${x===h?' sel':''}"><i></i></li>`).join('')}</ol><button type="button" class="hv-nx" aria-label="Pregunta siguiente"${nx?'':' disabled'}>${CHR}</button></div>`;
   hj.querySelector('.hv-x').onclick=()=>ov._cerrar();
@@ -1885,7 +1885,7 @@ function day(k){
     if(locked)return `<div class="slot lk" data-r="lk"><div class="sh">${head}</div></div>`;
     if(today&&!s.done)return `<div class="slot" data-r="pd"><div class="sh">${head}</div></div>`;
     return `<details class="slot" data-q="${q.id}" data-r="${cls}" id="h${h}"><summary class="sh">${head}</summary><div class="qhead2"><p class="sq" style="margin:0">${esc(q.t)}</p>${bmBtn(q.id)}</div><p class="enun">${esc(q.q)}</p>${qimg(q)}
-      ${de.sab?`<p class="sabq" style="margin:0 0 8px">Chulito de ${esc(de.sab)}: tenía 4 opciones.</p>`:''}${(()=>{const ch=s.a!==null&&s.a!==undefined?s.a:de.wa;return (de.sab&&q.o4?[0,1,2,3]:[0,1,2]).map(o=>`<div class="op rv ${o===q.c?'okc':o===ch?'koc':''}" data-o="${o}">${esc(OT(q,o))}</div>`).join('')})()}${expl(q)}</details>`;
+      ${de.sab?`<p class="sabq" style="margin:0 0 8px">Chulito de ${esc(de.sab)}: tenía 4 opciones.</p>`:''}${(()=>{const ch=s.a!==null&&s.a!==undefined?s.a:de.wa;return (de.sab&&q.o4?[0,1,2,3]:[0,1,2]).map(o=>`<div class="op rv ${o===q.c?'okc':o===ch?'koc':''}" data-o="${o}"><span class="ot">${esc(OT(q,o))}</span></div>`).join('')})()}${expl(q)}</details>`;
   }).join('');
   const rs=dayRes(k),nOk=rs.filter(x=>x==='ok').length,nKo=rs.filter(x=>x==='ko').length,nBl=rs.filter(x=>x==='bl').length,prev=diaVecino(k,-1),next=diaVecino(k,1),nt=netaDay(k);
   const CH=d=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d<0?'m15 18-6-6 6-6':'m9 18 6-6-6-6'}"/></svg>`;
@@ -1957,7 +1957,7 @@ function tarjetas(){
          el mismo, sin abrir Monkey dos veces a la vez (eso dejaba «Abriendo Monkey…» para siempre) ni perder la tarjeta en curso. */
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty" role="status">Abriendo Monkey…</p>';}
       slot.replaceWith(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1796996564').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1796997392').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();segBind();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();segBind();return}
@@ -2274,7 +2274,7 @@ function show(){
   <div class="qhead2"><p class="meta">${esc(q.t)}${q.d==='difícil'?`<span class="chip">${run.mode==='dia'&&run.ctx&&run.ctx.h===20?'Máxima dificultad':'Difícil'}</span>`:''}</p><button class="bm${guardada(q.id)?' on':''}" id="bmk" aria-label="Guardar pregunta">${guardada(q.id)?'<span>Guardada</span>':''}${BMSVG}</button></div>
   <p class="enun">${esc(q.q)}</p>${qimg(q)}
   <div id="avq"></div>
-  <div id="ops">${ord.map((o,k)=>`<button class="op" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="sr">${L[k]}. </span>${esc(OT(q,o))}</button>`).join('')}</div>
+  <div id="ops">${ord.map((o,k)=>`<button class="op" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="sr">${L[k]}. </span><span class="ot">${esc(OT(q,o))}</span></button>`).join('')}</div>
   <div id="after"></div>
   <div class="nav" id="nav"><button class="btn sec" id="blank">Dejar en blanco</button></div>`;
   app.querySelectorAll('#ops .op').forEach(b=>b.onclick=()=>answer(+b.dataset.o));
