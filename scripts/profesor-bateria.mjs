@@ -3,7 +3,7 @@
 // Escribe profesor/bateria-recuperacion.json (solo cifras y nombres de tema; nada del texto del temario).
 import {readFileSync, writeFileSync} from 'node:fs';
 import {abrirTemarioCifrado} from '../profesor/temario.js';
-import {evaluarRecuperacion, asociarTemas} from '../profesor/bateria.js';
+import {evaluarRecuperacion, asociarTemas, evaluarLineaBase} from '../profesor/bateria.js';
 
 if (!process.env.TEMARIO_CLAVE) { console.error('Falta TEMARIO_CLAVE'); process.exit(1); }
 const raiz = new URL('../', import.meta.url);
@@ -22,6 +22,7 @@ const salida = {
   global: cifras(r.global),
   temas: r.temas.map(t => ({tema: t.tema, manuales: t.manuales.map(nombre), ...cifras(t)})),
   fallos: r.fallos.map(f => f.id),
+  lineaBase: (() => { const b = evaluarLineaBase(preguntas, temario); return {n: b.n, aciertos: b.aciertos, precision: redondea(b.precision), temas: b.temas.map(t => ({tema: t.tema, n: t.n, precision: redondea(t.precision)}))}; })(),
 };
 writeFileSync(new URL('profesor/bateria-recuperacion.json', raiz), JSON.stringify(salida, null, 1) + '\n');
 
@@ -29,3 +30,4 @@ const p = x => `${(x * 100).toFixed(0)} %`;
 console.log(`Preguntas evaluadas: ${r.global.n}. manual@1 ${p(r.global.manual1)} · manual@${k} ${p(r.global.manualK)} · página@1 ${p(r.global.pagina1)} · página@${k} ${p(r.global.paginaK)}`);
 console.log('pág@1  pág@k  manual@1  n  tema');
 for (const t of salida.temas) console.log(`${p(t.pagina1).padStart(5)}  ${p(t.paginaK).padStart(5)}  ${p(t.manual1).padStart(5)}  ${String(t.n).padStart(3)}  ${t.tema} → ${t.manuales.join(' + ')}`);
+console.log(`Línea base sin modelo (elige la opción que mejor se encuentra en el temario): ${p(salida.lineaBase.precision)} de ${salida.lineaBase.n} preguntas`);

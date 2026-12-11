@@ -59,3 +59,27 @@ export function evaluarRecuperacion(preguntas, temario, {k = 5, mapa = asociarTe
   const temas = [...porTema.values()].map(pct).sort((a, b) => a.pagina1 - b.pagina1 || b.n - a.n);
   return {k, global: pct(total), temas, fallos};
 }
+
+// ---------- Línea base sin modelo ----------
+// Para cada opción se busca en el temario «enunciado + opción» y se elige la que mejor puntúa.
+// Es la vara de medir: si el profesor (con o sin modelo) no la supera, no está aportando.
+// Solo para evaluar: nunca se usa delante del alumno (sería adivinar la respuesta por él).
+export function respuestaLineaBase(q, temario) {
+  const opciones = (q.o || []).map(o => String(o).replace(/<[^>]+>/g, ' '));
+  const enunciado = String(q.q || '').replace(/<[^>]+>/g, ' ');
+  const puntos = opciones.map(o => { const [r] = buscarTemario(temario, `${enunciado} ${o}`, {k: 1}); return r ? r.puntos : 0; });
+  return puntos.indexOf(Math.max(...puntos));
+}
+
+export function evaluarLineaBase(preguntas, temario) {
+  const porTema = new Map(); let n = 0, ok = 0;
+  for (const q of preguntas) {
+    if (!Number.isInteger(q.c) || !Array.isArray(q.o) || q.o.length !== 3) continue;
+    const acierto = respuestaLineaBase(q, temario) === q.c;
+    n++; ok += acierto;
+    const e = porTema.get(q.t) || porTema.set(q.t, {tema: q.t, n: 0, aciertos: 0}).get(q.t);
+    e.n++; e.aciertos += acierto;
+  }
+  const temas = [...porTema.values()].map(e => ({...e, precision: e.aciertos / e.n})).sort((a, b) => a.precision - b.precision || b.n - a.n);
+  return {n, aciertos: ok, precision: n ? ok / n : 0, temas};
+}
