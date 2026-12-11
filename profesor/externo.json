@@ -1,0 +1,31 @@
+{
+ "tipo": "externo",
+ "nota": "Explicaciones de fuentes externas, resumidas con palabras propias. Si contradicen al temario, en el examen vale lo que dice el temario.",
+ "entradas": [
+  {
+   "id": "airbag-reserva-energia",
+   "tema": "Tráfico (APRAT)",
+   "titulo": "Por qué un airbag puede dispararse con la batería desconectada",
+   "resumen": "La unidad de control del airbag lleva condensadores de reserva para poder disparar aunque el choque corte la alimentación. Los manuales de taller piden desconectar la batería y esperar antes de tocar el sistema: en los ejemplos consultados, 1 minuto, aunque una ficha avisa de que la reserva puede durar hasta 2 minutos. El tiempo exacto depende del fabricante, así que en un rescate no se puede dar por descargado.",
+   "temario": "El manual de tráfico dice que desconectar la batería no basta: hay que contar con la descarga de los condensadores y con una posible activación accidental.",
+   "realidad": "Coincide con el temario. La espera concreta la fija cada fabricante (1–2 minutos en los ejemplos); en la práctica se trabaja como si el airbag pudiera saltar.",
+   "contradice": false,
+   "fuentes": [
+    {"url": "https://service.tesla.com/docs/Model3/ServiceManual/en-us/GUID-2AC2EEC1-B968-4A37-BC64-2C5A7CC1B3DD.html", "titulo": "Tesla Model 3 · Precauciones del sistema SRS (manual de servicio)", "consultado": "2026-12-11", "cita": "Wait 1 minute for the energy reserve capacitors to discharge."},
+    {"url": "https://rts.i-car.com/srs-4382.html", "titulo": "I-CAR RTS · Procedimiento de desactivación del SRS (Chevrolet Aveo 2007)", "consultado": "2026-12-11"}
+   ]
+  },
+  {
+   "id": "autoextricacion-consenso-2024",
+   "tema": "Tráfico (APRAT)",
+   "titulo": "Autoextracción frente a extracción con tabla: lo que dice la evidencia reciente",
+   "resumen": "Un consenso británico de atención prehospitalaria (2024) propone que, si la víctima está consciente, entiende las instrucciones y puede apoyarse al menos en una pierna, la primera opción sea que salga por sí misma o con mínima ayuda. Los estudios biomecánicos que cita encuentran menos movimiento del cuello y menos tiempo con la autoextracción que con las extracciones clásicas. La tabla larga queda como herramienta para sacar a la víctima, no para inmovilizarla después.",
+   "temario": "El APRAT trata toda víctima de un accidente importante como posible lesionado de columna hasta que se demuestre radiológicamente, prefiere salidas con menor ángulo del eje espinal y la extracción en tabla, y pide valorar sanitariamente in situ a quien quiere salir por su pie.",
+   "realidad": "Parte de los protocolos actuales (p. ej. el consenso británico de 2024) aceptan la autoextracción guiada como primera opción en víctimas conscientes y sin signos neurológicos. Es un cambio de enfoque, no una regla universal: en el examen se responde con el APRAT.",
+   "contradice": true,
+   "fuentes": [
+    {"url": "https://fphc.rcsed.ac.uk/media/3649/extrication-following-a-motor-vehicle-collision.pdf", "titulo": "Faculty of Pre-Hospital Care (RCSEd) · Extrication following a Motor Vehicle Collision (consenso, 2024)", "consultado": "2026-12-11", "cita": "Self-extrication or minimally assisted extrication should be the standard 'first line'"}
+   ]
+  }
+ ]
+}
