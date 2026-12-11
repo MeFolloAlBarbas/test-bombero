@@ -31,6 +31,10 @@ cabiendo en unas 100 líneas y leerse de corrido.
 - Cada dato concreto es una pregunta (definición, componente, cifra, rango, prohibición, porqué, función): de una página
   salen 10 o más, cada una de algo distinto. Nada de relleno ni obviedades.
 - «Ya preguntado» = solo el dato objeto de una pregunta (`tq` → `ta`); lo de explicaciones y distractores sigue libre.
+- El encargo trae, del grafo del temario, los conceptos de tus páginas que ninguna pregunta toca (empieza por ellos) y
+  sus enlaces con otros temas: úsalos para preguntas que mezclen conceptos (escena de un tema, clave en otro), para
+  distinguir los que se confunden (diferencial / PIA, ABC / ABCDE, captador solar / panel fotovoltaico) y para el `ojo`.
+  El grafo orienta; el dato se saca siempre de la página.
 - Sin números de artículo o anexo como respuesta (sí como contexto). Excepciones: Constitución y normas UNE/EN.
 - Usar los verbos y términos exactos del manual («se desconectan los fusibles», no «saltan»: 1713).
 - Buen filón de difíciles: notas al pie y excepciones de tablas (uso hospitalario en la tabla 4.1 del DB-SI, 1945);
