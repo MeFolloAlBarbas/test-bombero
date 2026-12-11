@@ -52,9 +52,11 @@ cabiendo en unas 100 líneas y leerse de corrido.
   palabras corrientes y frases cortas («El cloro en forma de gas, ¿cuántas veces pesa más que el aire?», no «¿Cuántas veces
   más pesado que el aire es el cloro gaseoso?»: 1966). Sin faltas. Describe solo la escena o el síntoma: nunca narra la
   solución ni contiene la palabra o la sigla de la respuesta.
-- Nada de «según el manual» ni «con la tabla del manual» (usuario: «queda muy artificial»). El contexto lo da la escena
-  o la norma con su nombre (NFPA 921, CTE DB-SI, UNE-EN…); en un cálculo, el enunciado da los datos. Si un dato solo es
-  cierto «según el manual» porque la realidad es otra, no se pregunta (o va como errata).
+- Sin «según el manual» de relleno (usuario: «queda muy artificial»): el contexto lo da la escena o la norma con su
+  nombre (NFPA 921, CTE DB-SI, UNE-EN…); en un cálculo, el enunciado da los datos. Se mantiene solo cuando hace falta
+  saber de qué manual es, porque el dato cambia según la fuente (RCP 110-120 en el manual de SVB, 100-120 en el ERC): entonces
+  se nombra el manual («según el manual de soporte vital básico»). Si el dato del manual es simplemente erróneo, no se
+  pregunta (o va como errata).
 - Si el dato cambia según vehículo, modelo, equipo o norma, dice cuál (cabestrante COBO 5.400 kg frente a BUP 6.800 kg: 223).
 - Si la respuesta depende de una regla específica que contradice la general de otro tema, la escena deja claro el
   contexto (rescate de un animal en una terraza con barandilla, 246).

@@ -1,5 +1,5 @@
 {
- "_uso": "Preguntas cuyo enunciado conserva «según el manual» porque el dato solo vale en ese manual (repaso de redacción del 11/12/2026). Decidir: errata, rehacer o dejar.",
+ "_uso": "Preguntas que conservan «según el manual» porque el dato cambia según la fuente. Decisión del usuario (11/12/2026): se mantienen así.",
  "dudosas": {
   "30": "Dato (THT 0,005 ppm) y 'según el manual' propios del manual; sin esa cita la cifra de olfacción es discutible.",
   "36": "110-120/min solo vale en el manual; las guías (ERC) dicen 100-120, así que sin 'según el manual' hay dos respuestas defendibles.",

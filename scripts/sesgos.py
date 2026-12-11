@@ -16,7 +16,7 @@ for p in P:
     for k in ('que', 'porque', 'ojo', 'rec'):
         w = len(re.sub(r'<[^>]+>', ' ', p.get(k) or '').split())
         if w > 45: avisos.append('#%s explicación larga en %s (%d palabras; máx. ~35)' % (p['id'], k, w))
-    if re.search(r'seg[uú]n el manual|del manual|que cita el manual', p['q'], re.I): avisos.append('#%s enunciado con «según el manual»: quítalo (contexto con la escena o la norma)' % p['id'])
+    if re.search(r'seg[uú]n el manual|del manual|que cita el manual', p['q'], re.I): avisos.append('#%s enunciado con «según el manual»: quítalo salvo que haga falta saber de qué manual es (entonces nómbralo)' % p['id'])
     nums = [re.findall(r'\d+(?:[.,]\d+)?', x) for x in o]
     if p.get('cifra') and all(len(x) == 1 for x in nums):
         v = [float(x[0].replace('.', '').replace(',', '.')) for x in nums]
