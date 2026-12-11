@@ -142,5 +142,23 @@
   "tipo": "extension",
   "tarjetas": 8,
   "actualizado": "2026-12-11"
+ },
+ {
+  "tema": "Bloque I - Tema 02 - Ley 7-1985 Reguladora de las Bases de Régimen Local",
+  "archivo": "Régimen Local y Capitalidad de Madrid α.apkg.enc",
+  "nombre": "Régimen Local y Capitalidad de Madrid α.apkg",
+  "mazo": "Proyecto α::Régimen Local y Capitalidad de Madrid α",
+  "tipo": "principal",
+  "tarjetas": 160,
+  "actualizado": "2026-12-11"
+ },
+ {
+  "tema": "Bloque I - Tema 02 - Ley 7-1985 Reguladora de las Bases de Régimen Local",
+  "archivo": "Extensión de Régimen Local y Capitalidad de Madrid α.apkg.enc",
+  "nombre": "Extensión de Régimen Local y Capitalidad de Madrid α.apkg",
+  "mazo": "Proyecto α::Extensión de Régimen Local y Capitalidad de Madrid α",
+  "tipo": "extension",
+  "tarjetas": 3,
+  "actualizado": "2026-12-11"
  }
 ]
