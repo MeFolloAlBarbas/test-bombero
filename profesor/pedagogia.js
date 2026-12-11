@@ -25,6 +25,24 @@ export function siguienteEstrategia(usadas = []) {
   return ESTRATEGIAS.find(e => !usadas.includes(e)) || ESTRATEGIAS[usadas.length % ESTRATEGIAS.length];
 }
 
+// Cita corta y legible: «Tema 23, pág. 15», «Trabajos verticales (ANETVA) cap. II, pág. 38».
+// Los números repetidos (dos «Tema 08», «Tema 10», «Tema 24», «Tema 29») llevan el título detrás.
+export function citaCorta({manual = '', pagina = null} = {}) {
+  const m = String(manual).replace(/^Bloque [IV]+ - /, '');
+  let nombre;
+  const cap = m.match(/ANETVA\)? - (Cap\. [IV]+)/);
+  if (cap) nombre = `Trabajos verticales (ANETVA) ${cap[1].replace('Cap.', 'cap.')}`;
+  else {
+    const t = m.match(/^(Temas? [\d y]+?)(?: - (.*))?$/);
+    if (!t) nombre = m;
+    else if (/^Tema (08|10|24|29)$/.test(t[1]) && t[2]) nombre = `${t[1]} (${t[2].split(/[.(]/)[0].trim().slice(0, 40)})`;
+    else if (/^Tema (08|10|24|29)$/.test(t[1]) && /^Bloque I - /.test(manual)) nombre = `${t[1]} (Bloque I)`;
+    else if (/^Tema (08|10|24|29)$/.test(t[1])) nombre = `${t[1]} (Bloque II)`;
+    else nombre = t[1];
+  }
+  return pagina ? `${nombre}, pág. ${pagina}` : nombre;
+}
+
 // ---------- Antichivatazo ----------
 const limpio = s => String(s ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const LETRAS = 'ABCD';
@@ -65,10 +83,10 @@ export function esquemaTexto(e) {
 
 // ---------- Sin modelo: respuesta a partir de la ficha (modo libro) ----------
 // preguntaPrueba: una pregunta del banco relacionada (contexto sin solución) para «ponme a prueba».
-export function respuestaLibro({modo, ficha, usadas = [], preguntaPrueba = null}) {
+export function respuestaLibro({modo, ficha, usadas = [], preguntaPrueba = null, conFuente = true}) {
   if (!ficha) return {texto: NO_LO_SE, estrategia: null};
-  const cita = (ficha.citas || []).map(c => `${c.manual}, pág. ${c.pagina}`).join('; ');
-  const pie = cita ? `\n\nFuente: ${cita}.` : '';
+  const cita = (ficha.citas || []).map(citaCorta).join('; ');
+  const pie = cita && conFuente ? `\n\nFuente: ${cita}.` : '';
   switch (modo) {
     case 'porque': return {texto: `Por qué: ${ficha.porque}${pie}`};
     case 'esquema': return {texto: esquemaTexto(ficha.esquema) + pie};
@@ -106,7 +124,7 @@ function recortar(s, max) { s = String(s || ''); return s.length > max ? s.slice
 export function materialTexto({fichas = [], fragmentos = [], externo = []} = {}, {max = 2400} = {}) {
   const partes = [];
   for (const f of fichas.slice(0, 2)) {
-    partes.push(`FICHA: ${f.concepto}\nPor qué: ${f.porque}\nSencillo: ${f.sencillo}\nAnalogía: ${f.analogia.texto} (límite: ${f.analogia.limite})\nEsquema:\n${esquemaTexto(f.esquema)}\nMnemotecnia: ${f.mnemotecnia.regla}\nTrampas: ${f.trampas.join(' / ')}\nFuente: ${(f.citas || []).map(c => `${c.manual}, pág. ${c.pagina}`).join('; ')}`);
+    partes.push(`FICHA: ${f.concepto}\nPor qué: ${f.porque}\nSencillo: ${f.sencillo}\nAnalogía: ${f.analogia.texto} (límite: ${f.analogia.limite})\nEsquema:\n${esquemaTexto(f.esquema)}\nMnemotecnia: ${f.mnemotecnia.regla}\nTrampas: ${f.trampas.join(' / ')}\nFuente: ${(f.citas || []).map(citaCorta).join('; ')}`);
   }
   for (const fr of fragmentos.slice(0, 3)) partes.push(`TEMARIO [${fr.cita}]: ${recortar(fr.texto, 700)}`);
   for (const e of externo.slice(0, 1)) partes.push(`EXTERNO (${e.titulo}): ${e.resumen}${e.contradice ? `\nTemario: ${e.temario}\nRealidad: ${e.realidad}` : ''}`);
