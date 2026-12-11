@@ -45704,7 +45704,7 @@
 {
 "t": "Trabajos en altura",
 "d": "difícil",
-"q": "Hay que retirar los cascotes caídos sobre una marquesina, a 3 m de la acera. El único anclaje está en la losa de la marquesina, a ras de suelo. ¿Qué sistema anticaídas usas?",
+"q": "Hay que retirar cascotes de una marquesina baja. El único punto de anclaje está en el suelo de la propia marquesina, a la altura de tus pies, y desde el borde hasta la acera hay muy poca altura. ¿Qué sistema anticaídas usas?",
 "o": [
 "Elemento de amarre de cuerda dinámica, que absorbe la energía al estirarse.",
 "Cabo de sujeción regulado a una longitud que no le deje caer por el borde.",
@@ -45712,8 +45712,8 @@
 ],
 "c": 1,
 "o4": "Dispositivo anticaídas retráctil anclado en la losa.",
-"que": "El absorbedor (y la cuerda dinámica) frena <mark>alargándose</mark>: necesita <mark>altura libre</mark> debajo.",
-"porque": "Anclaje en el suelo + amarre de 2 m → <mark>más de 3 m de caída</mark> antes de empezar a frenar → a 3 m de altura, llega antes al suelo. Solución: que <mark>no llegue a caer</mark> (cabo regulado).",
+"que": "Un absorbedor (o una cuerda dinámica) frena la caída <mark>alargándose</mark>, y para eso necesita <mark>altura libre</mark> debajo: la caída + lo que se estira + tu altura.",
+"porque": "Anclaje a tus pies → el amarre se tensa tarde → caes más de lo que mide el amarre → el absorbedor aún se estira → con poca altura <mark>llegas al suelo antes de frenar</mark>. Solución: que <mark class=\"k\">no llegues a caer</mark> (cabo de sujeción regulado al borde).",
 "ojo": "A poca altura, el absorbedor protege del tirón, no del suelo.",
 "rec": "Poca altura: <mark>retener, no frenar</mark>.",
 "f": "Trabajos verticales (Manual ANETVA), Cap. II, absorbedor de energía y sistemas anticaídas, págs. 8, 30 y 33",
