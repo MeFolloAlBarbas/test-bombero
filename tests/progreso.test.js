@@ -52,6 +52,10 @@ test('tirada, gastos y tachones: unión con prioridad local', () => {
   assert.deepEqual(F.tach, { t: 1 });
 });
 
+test('resúmenes semanales vistos: la unión de los dos dispositivos', () => {
+  assert.deepEqual(fusionar({ rs: { '2026-11-30': 1 } }, { rs: { '2026-12-07': 1 } }).rs, { '2026-11-30': 1, '2026-12-07': 1 });
+});
+
 test('aguanta lados vacíos y la espera de la nube es de 2 minutos', () => {
   const F = fusionar(undefined, undefined);
   assert.deepEqual(F.fallos, []);

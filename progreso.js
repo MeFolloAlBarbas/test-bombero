@@ -32,7 +32,9 @@
     const tir = Object.assign({}, R.tir, L.tir);
     const gasto = Object.assign({}, R.gasto, L.gasto);
     const tach = Object.assign({}, R.tach, L.tach);
-    return { stats, fallos, daily, start, guard, des, tir, gasto, tach };
+    // Resúmenes semanales ya vistos (en cualquier dispositivo): la unión.
+    const rs = Object.assign({}, R.rs, L.rs);
+    return { stats, fallos, daily, start, guard, des, tir, gasto, tach, rs };
   }
 
   root.Progreso = { ESPERA_NUBE, fusionar };
