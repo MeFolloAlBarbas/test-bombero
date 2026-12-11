@@ -118,3 +118,10 @@ test('el script del libro no guarda JSON en claro en el repo ni lleva la clave',
   assert.match(src, /no puede estar dentro del repo/);
   assert.doesNotMatch(src, /pass:/);
 });
+
+test('una cita ambigua (p. ej. «Tema 08», que hay dos) no vale; el nombre exacto o un trozo único sí', () => {
+  assert.ok(validarFicha(ficha({citas: [{manual: 'Tema 08', pagina: 3}]}), ctx).some(e => /ambiguo/.test(e)));
+  assert.deepEqual(validarFicha(ficha({citas: [{manual: 'Bloque II - Tema 08', pagina: 3}]}), ctx), []);
+  const capII = ctx.manuales.find(m => m.endsWith('Cap. II'));
+  assert.deepEqual(validarFicha(ficha({citas: [{manual: capII, pagina: 3}]}), ctx), []);
+});
