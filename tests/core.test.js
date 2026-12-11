@@ -71,3 +71,17 @@ test('v7: la racha solo vale si la última nota fue «Bien» (otro dispositivo c
   assert.equal(answerCard({...base,lastGrade:'good'},'good',t,cfg).card.stepIndex,8);   // racha 5 → salta 3
   assert.equal(answerCard({...base,lastGrade:'hard'},'good',t,cfg).card.stepIndex,6);   // racha ignorada → salta 1
 });
+
+test('v8: tras un fallo, la vuelta en repaso acelera con cada «Bien» seguido',()=>{
+  const cfg={week:{1:1,2:1,3:1,4:1,5:1,6:1,0:1},timezone:'Europe/Madrid'};
+  let c={id:'x',phase:'review',nominalInterval:16,lastAnsweredAt:Date.UTC(2027,0,4,9)},t=Date.UTC(2027,0,20,9);const out=[];
+  for(const g of ['again','good','good','good','good','good','good']){const r=answerCard(c,g,t,cfg);c=r.card;out.push(r.intervalMs>=DAY_MS?Math.round(r.intervalMs/DAY_MS):'m');t=Math.max(c.dueAt,t+60000);}
+  assert.deepEqual(out,['m',10,11,13,15,16,16]);assert.equal(c.bienSeguidas,undefined);
+});
+
+test('v8: con un tope mayor, la escalera sigue de día en día hasta el tope (no salta de 15 al tope)',()=>{
+  const cfg={week:{1:1,2:1,3:1,4:1,5:1,6:1,0:1},timezone:'Europe/Madrid',maxInterval:30};
+  let c={id:'x',phase:'new'},t=Date.UTC(2027,0,4,9);const out=[];
+  for(let i=0;i<10;i++){const r=answerCard(c,'good',t,cfg);c=r.card;out.push(Math.round(r.intervalMs/DAY_MS));t=c.dueAt;}
+  assert.deepEqual(out,[1,2,4,6,9,12,16,20,25,30]);assert.equal(c.phase,'review');
+});

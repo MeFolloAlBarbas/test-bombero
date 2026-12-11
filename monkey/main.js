@@ -1,18 +1,18 @@
-import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask,respondidaTrasTarea,tareaCaducada} from './core.js?v=1797026512';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1797026512';
-import * as drive from './drive.js?v=1797026512';
-import {createSync} from './sync.js?v=1797026512';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1797026512';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797026512';
-import {planLoad,countStudyDays,previsionCarga} from './reparto.js?v=1797026512';
-import {parseSearch,searchCards} from './search.js?v=1797026512';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797026512';
-import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1797026512';
-import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1797026512';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1797026512';
-import {sha256 as sha256hex} from './zip-reader.js?v=1797026512';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1797026512';
-import {analyzeHtml,analyzeFields,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1797026512';
+import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask,respondidaTrasTarea,tareaCaducada} from './core.js?v=1797026803';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1797026803';
+import * as drive from './drive.js?v=1797026803';
+import {createSync} from './sync.js?v=1797026803';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1797026803';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797026803';
+import {planLoad,countStudyDays,previsionCarga} from './reparto.js?v=1797026803';
+import {parseSearch,searchCards} from './search.js?v=1797026803';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797026803';
+import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1797026803';
+import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1797026803';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1797026803';
+import {sha256 as sha256hex} from './zip-reader.js?v=1797026803';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1797026803';
+import {analyzeHtml,analyzeFields,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1797026803';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -478,7 +478,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1797026512',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1797026803',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -554,7 +554,7 @@ function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]);
   
-  const {exportApkg}=await import('./anki-export.js?v=1797026512');
+  const {exportApkg}=await import('./anki-export.js?v=1797026803');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards,notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast('Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -597,7 +597,7 @@ async function saveNoteEditor(inline,fieldOverride=null){
 }
 // Cada día de la semana: jornada entera (cuenta 1 día en los intervalos), media jornada (0,5) o descanso (0).
 const WD_NAMES={1:'Lunes',2:'Martes',3:'Miércoles',4:'Jueves',5:'Viernes',6:'Sábado',0:'Domingo'};
-function weekSelectsHTML(c){return `<div class="mk-week">${[1,2,3,4,5,6,0].map(d=>{const v=Number(c.week?.[d]??1);return `<label>${WD_NAMES[d]}<select id="mk-wd-${d}"><option value="1" ${v===1?'selected':''}>Jornada entera</option><option value="0.5" ${v===.5?'selected':''}>Media jornada</option><option value="0" ${v===0?'selected':''}>Descanso</option></select></label>`;}).join('')}</div>${datesHTML(c)}${schedHTML(c)}<div data-sched="monkey" ${c.scheduler==='fsrs'?'hidden':''}><label>Tope entre repasos<select id="mk-max">${[16,15,14].map(n=>`<option value="${n}" ${Number(c.maxInterval||16)===n?'selected':''}>${n} días</option>`).join('')}</select></label><p class="mk-muted">Ninguna tarjeta pasa más de ${Number(c.maxInterval||16)} días sin verse, contando los descansos.</p></div>`;}
+function weekSelectsHTML(c){return `<div class="mk-week">${[1,2,3,4,5,6,0].map(d=>{const v=Number(c.week?.[d]??1);return `<label>${WD_NAMES[d]}<select id="mk-wd-${d}"><option value="1" ${v===1?'selected':''}>Jornada entera</option><option value="0.5" ${v===.5?'selected':''}>Media jornada</option><option value="0" ${v===0?'selected':''}>Descanso</option></select></label>`;}).join('')}</div>${datesHTML(c)}${schedHTML(c)}<div data-sched="monkey" ${c.scheduler==='fsrs'?'hidden':''}><label>Tope entre repasos<select id="mk-max">${[...new Set([14,16,21,30,45,60,Number(c.maxInterval||16)])].sort((a,b)=>a-b).map(n=>`<option value="${n}" ${Number(c.maxInterval||16)===n?'selected':''}>${n} días</option>`).join('')}</select></label><p class="mk-muted">Ninguna tarjeta pasa más de ${Number(c.maxInterval||16)} días sin verse, contando los descansos.</p></div>`;}
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 // ===== Tarjetas que fallas mucho (3/12) =====
 // A los 6 fallos en repaso (y luego cada 6 más), al ver la respuesta sale un aviso discreto con tres salidas.
