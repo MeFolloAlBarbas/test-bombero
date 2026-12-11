@@ -126,3 +126,17 @@ test('el motor fija la versión de WebLLM, usa worker y no toca Firestore ni cla
   for (const s of [src, worker]) assert.doesNotMatch(s, /firestore|firebase|apiKey|fetch\(/i);
   assert.doesNotMatch(src, /^import /m, 'sin imports estáticos: la carga es perezosa');
 });
+
+test('sin worker: carga en la propia página y puede usar la caché de IndexedDB', async () => {
+  const log = {};
+  const importar = async () => ({
+    prebuiltAppConfig: {model_list: [], cacheBackend: 'cache'},
+    CreateWebWorkerMLCEngine: async () => { throw new Error('no debería usar worker'); },
+    CreateMLCEngine: async (id, op) => { log.id = id; log.cache = op.appConfig && op.appConfig.cacheBackend; return {chat: {completions: {create: async () => (async function* () { yield {choices: [{delta: {content: 'B'}}]}; })()}}}; },
+  });
+  const m = new MotorWebLLM([MODELOS.pequeno.f16], {importar, enWorker: false, cacheBackend: 'indexeddb', crearWorker: () => { throw new Error('sin worker'); }});
+  await m.cargar();
+  assert.equal(log.id, MODELOS.pequeno.f16);
+  assert.equal(log.cache, 'indexeddb');
+  assert.equal(await m.generar([]), 'B');
+});

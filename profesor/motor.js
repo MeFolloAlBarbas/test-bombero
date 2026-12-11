@@ -49,12 +49,14 @@ export class MotorLibro {
 // ---------- Motor WebGPU (WebLLM dentro de un worker) ----------
 export class MotorWebLLM {
   // importar: () => módulo de WebLLM; crearWorker: () => Worker. Inyectables para las pruebas.
-  constructor(modelos, {importar = () => import(/* @vite-ignore */ WEBLLM_URL), crearWorker = crearWorkerPorDefecto} = {}) {
+  // enWorker: false carga el modelo en la propia página (para la página de evaluación, que puede
+  // abrirse como archivo local, donde no se pueden crear workers). cacheBackend: 'cache' o 'indexeddb'.
+  constructor(modelos, {importar = () => import(/* @vite-ignore */ WEBLLM_URL), crearWorker = crearWorkerPorDefecto, enWorker = true, cacheBackend = null} = {}) {
     this.tipo = 'webgpu';
     this.candidatos = [].concat(modelos).filter(Boolean);
     this.modelo = this.candidatos[0] || null;
     this.estado = 'sin-cargar';
-    this._importar = importar; this._crearWorker = crearWorker;
+    this._importar = importar; this._crearWorker = crearWorker; this._enWorker = enWorker; this._cache = cacheBackend;
     this._motor = null; this._worker = null; this._carga = null; this._parar = false;
   }
 
@@ -66,10 +68,14 @@ export class MotorWebLLM {
       let ultimoError;
       for (const id of this.candidatos) {
         try {
-          this._worker = this._crearWorker();
-          this._motor = await webllm.CreateWebWorkerMLCEngine(this._worker, id, {
-            initProgressCallback: p => onProgreso({fraccion: Number(p && p.progress) || 0, texto: String((p && p.text) || '')}),
-          });
+          const op = {initProgressCallback: p => onProgreso({fraccion: Number(p && p.progress) || 0, texto: String((p && p.text) || '')})};
+          if (this._cache && webllm.prebuiltAppConfig) op.appConfig = {...webllm.prebuiltAppConfig, cacheBackend: this._cache};
+          if (this._enWorker) {
+            this._worker = this._crearWorker();
+            this._motor = await webllm.CreateWebWorkerMLCEngine(this._worker, id, op);
+          } else {
+            this._motor = await webllm.CreateMLCEngine(id, op);
+          }
           this.modelo = id; this.estado = 'listo';
           return this;
         } catch (e) {
