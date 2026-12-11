@@ -4,7 +4,7 @@
    "id": 1961,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "Según el manual, ¿entre qué concentraciones en el aire es explosivo el cianuro de hidrógeno (HCN)?",
+   "q": "¿Entre qué concentraciones en el aire es explosivo el cianuro de hidrógeno (HCN)?",
    "o": [
     "Del 4,5 % al 45 %.",
     "Del 5 % al 40 %.",
@@ -31,7 +31,7 @@
    "id": 1962,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "Según el manual, ¿qué concentración de ácido sulfhídrico en el aire basta para causar un malestar agudo que lleva a la asfixia y a la muerte?",
+   "q": "¿Qué concentración de ácido sulfhídrico en el aire basta para causar un malestar agudo que lleva a la asfixia y a la muerte?",
    "o": [
     "Entre 100 y 200 ppm.",
     "Entre 300 y 500 ppm.",
@@ -55,37 +55,10 @@
    "cifra": 1
   },
   {
-   "id": 1963,
-   "t": "Teoría del fuego",
-   "d": "normal",
-   "q": "Según el manual, ¿qué temperaturas alcanzan en la práctica las llamas?",
-   "o": [
-    "De 800 a 1.200 ºC.",
-    "De 1.200 a 1.600 ºC.",
-    "De 1.800 a 2.200 ºC."
-   ],
-   "c": 2,
-   "o4": "De 2.500 a 3.000 ºC.",
-   "que": "Las llamas alcanzan en la práctica <mark>1.800-2.200 ºC</mark>, según el combustible que arde y los productos de la combustión. Solo la <mark class=\"k\">llama oxiacetilénica</mark> supera esas temperaturas.",
-   "porque": "La llama es la zona de combustión en fase gaseosa: allí se libera la energía de la reacción, por eso es lo más caliente del incendio.",
-   "ojo": "La temperatura de la llama depende de la <mark class=\"k\">naturaleza del combustible</mark> y de los productos de la combustión; el <mark class=\"k\">color</mark>, de su composición química y del oxígeno presente.",
-   "rec": "Llama: «<mark>2.000 ± 200</mark>»; por encima, solo el <mark class=\"k\">soplete oxiacetilénico</mark>.",
-   "f": "Teoría del fuego (Tema II.1), pág. 12",
-   "tq": "Temperatura práctica de las llamas",
-   "ta": "1.800-2.200 ºC.",
-   "src": {
-    "m": "Bloque II - Tema 01 - Teoría del fuego",
-    "p": [
-     12
-    ]
-   },
-   "cifra": 1
-  },
-  {
    "id": 1964,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "En la fisión nuclear, ¿cuántos neutrones emite el núcleo pesado al romperse, según el manual?",
+   "q": "En la fisión nuclear, ¿cuántos neutrones emite el núcleo pesado al romperse?",
    "o": [
     "Dos o tres.",
     "Tres o cuatro.",
@@ -139,7 +112,7 @@
    "id": 1966,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "Según el manual, ¿cuántas veces más pesado que el aire es el cloro gaseoso (Cl₂)?",
+   "q": "¿Cuántas veces más pesado que el aire es el cloro gaseoso (Cl₂)?",
    "o": [
     "Unas 1,2 veces.",
     "Unas 2,5 veces.",
@@ -166,7 +139,7 @@
    "id": 1967,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "Según el manual, ¿a qué concentración en agua se llama formol a la disolución de formaldehído?",
+   "q": "¿A qué concentración en agua se llama formol a la disolución de formaldehído?",
    "o": [
     "Al 15 %.",
     "Al 25 %.",
@@ -193,7 +166,7 @@
    "id": 1968,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "Según el manual, ¿a cuántos julios equivale una caloría?",
+   "q": "¿A cuántos julios equivale una caloría?",
    "o": [
     "A unos 0,24 J.",
     "A unos 2,09 J.",
@@ -220,7 +193,7 @@
    "id": 1969,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "Con la fórmula del manual, ¿cuántos grados Fahrenheit son 40 ºC?",
+   "q": "¿Cuántos grados Fahrenheit son 40 ºC?",
    "o": [
     "72 ºF.",
     "104 ºF.",
@@ -247,7 +220,7 @@
    "id": 1970,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "En la reacción del fuego, ¿qué papel tiene el combustible según el manual?",
+   "q": "En la reacción química del fuego, ¿qué papel tiene el combustible?",
    "o": [
     "Es el oxidante: capta electrones y se reduce.",
     "Es el reductor: capta electrones y se reduce.",
@@ -273,7 +246,7 @@
    "id": 1971,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "Según el manual, ¿por qué una reacción química desprende calor?",
+   "q": "¿Por qué una reacción química desprende calor?",
    "o": [
     "Los productos tienen más energía interna que los reactivos.",
     "En los productos se forman enlaces más fuertes que los rotos.",
@@ -299,7 +272,7 @@
    "id": 1972,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "Según el manual, ¿qué son las cenizas que acompañan al hollín en el humo?",
+   "q": "¿Qué son las cenizas que acompañan al hollín en el humo?",
    "o": [
     "Polvo rico en carbono de una combustión incompleta.",
     "Residuos aglomerados, fundidos parcial o totalmente.",
@@ -325,7 +298,7 @@
    "id": 1973,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "¿En qué zona de la llama se alcanzan las temperaturas máximas, según el manual?",
+   "q": "¿En qué zona de la llama se alcanzan las temperaturas máximas?",
    "o": [
     "En la media, muy luminosa.",
     "En la externa, poco luminosa.",
@@ -351,7 +324,7 @@
    "id": 1974,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "Según el manual, ¿qué es la temperatura de un cuerpo?",
+   "q": "¿Qué es la temperatura de un cuerpo?",
    "o": [
     "La suma de la energía cinética de sus moléculas.",
     "La energía cinética media de sus moléculas.",
@@ -377,7 +350,7 @@
    "id": 1976,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "Según el manual, ¿cómo produce la anoxia el cianuro de hidrógeno?",
+   "q": "¿Cómo produce la anoxia el cianuro de hidrógeno?",
    "o": [
     "Se une a la hemoglobina y forma carboxihemoglobina.",
     "Desplaza al oxígeno del aire en recintos cerrados.",
@@ -485,7 +458,7 @@
    "id": 1980,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "En un pozo de alcantarillado se nota olor a huevos podridos y, al poco, deja de notarse. ¿Por qué no hay que fiarse, según el manual?",
+   "q": "En un pozo de alcantarillado se nota olor a huevos podridos y, al poco, deja de notarse. ¿Por qué no hay que fiarse?",
    "o": [
     "Porque por debajo de 30 ppm ya no se huele.",
     "Porque se diluye al ser más ligero que el aire.",
@@ -538,7 +511,7 @@
    "id": 1982,
    "t": "Teoría del fuego",
    "d": "difícil",
-   "q": "Con la tabla de calores específicos del manual, ¿cuánto calor hace falta para subir 50 ºC la temperatura de 2 kg de aluminio?",
+   "q": "El aluminio tiene un calor específico de 0,214 cal/(g·ºC). ¿Cuánto calor hace falta para subir 50 ºC la temperatura de 2 kg?",
    "o": [
     "Unas 89,6 kcal.",
     "Unas 100 kcal.",
@@ -591,7 +564,7 @@
    "id": 1984,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "Arde el aislamiento de PVC de los cables de un cuarto técnico. Según el manual, ¿qué gas muy tóxico produce el contacto de las llamas con ese material?",
+   "q": "Arde el aislamiento de PVC de los cables de un cuarto técnico. ¿Qué gas muy tóxico produce el contacto de las llamas con ese material?",
    "o": [
     "Dióxido de azufre (SO₂).",
     "Fosgeno (COCl₂).",
@@ -619,7 +592,7 @@
    "id": 1985,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "Desde fuera de una nave industrial se ve una columna de humo como la del dibujo. Según el manual, ¿qué puede estar ardiendo?",
+   "q": "Desde fuera de una nave industrial se ve una columna de humo como la del dibujo. ¿Qué puede estar ardiendo?",
    "o": [
     "Sustancias que contienen azufre.",
     "Sustancias que contienen yodo.",
@@ -701,7 +674,7 @@
    "id": 1988,
    "d": "normal",
    "cifra": 1,
-   "q": "Para que se produzca un backdraft, ¿qué fracción de combustible hace falta en el recinto, según los autores que cita el manual?",
+   "q": "Para que se produzca un backdraft, ¿qué fracción de combustible hace falta en el recinto?",
    "o": [
     "Más del 8 %.",
     "Más del 12 %.",
@@ -728,7 +701,7 @@
    "id": 1989,
    "d": "normal",
    "cifra": 1,
-   "q": "Según los estudios que cita el manual, ¿qué concentración de monóxido de carbono difícilmente se sobrepasa en los incendios?",
+   "q": "¿Qué concentración de monóxido de carbono difícilmente se sobrepasa en los incendios de interior?",
    "o": [
     "El 5 %.",
     "El 12 %.",
@@ -755,7 +728,7 @@
    "id": 1990,
    "d": "normal",
    "cifra": 1,
-   "q": "Según el manual, ¿qué carga de combustible ha demostrado ser suficiente para que un incendio de interior alcance el estado de ILV?",
+   "q": "¿Qué carga de combustible ha demostrado ser suficiente para que un incendio de interior alcance el estado de ILV?",
    "o": [
     "200 MJ/m²",
     "400 MJ/m²",
@@ -810,7 +783,7 @@
    "d": "normal",
    "cifra": 1,
    "errata": true,
-   "q": "En la tabla de poder calorífico del manual, ¿qué material figura con 23 MJ/kg?",
+   "q": "¿Qué material tiene un poder calorífico de unos 23 MJ/kg?",
    "o": [
     "Neumáticos.",
     "Poliuretano.",
@@ -968,7 +941,7 @@
   {
    "id": 1998,
    "d": "normal",
-   "q": "Flashover inducido por la ventilación y backdraft parten de un incendio infraventilado. ¿Qué los diferencia según el manual?",
+   "q": "Flashover inducido por la ventilación y backdraft parten de un incendio infraventilado. ¿Qué los diferencia?",
    "o": [
     "En el backdraft el incendio ya pasó por flashover.",
     "En el backdraft no hace falta un aporte de aire.",
@@ -1098,7 +1071,7 @@
   {
    "id": 2003,
    "d": "normal",
-   "q": "¿Cuál de estos indicadores anuncia, según el manual, un flashover próximo?",
+   "q": "¿Cuál de estos indicadores anuncia un flashover próximo?",
    "o": [
     "Pulsaciones: el incendio parece respirar y exhalar.",
     "Plano neutro casi al suelo pese a la ventilación.",
@@ -1125,7 +1098,7 @@
    "id": 2004,
    "d": "normal",
    "apl": 1,
-   "q": "Incendio en el salón de un piso: la ventana ha estallado y las llamas salen por fachada. ¿Cómo se clasifica según el manual?",
+   "q": "Incendio en el salón de un piso: la ventana ha estallado y las llamas salen por fachada. ¿Cómo se clasifica?",
    "o": [
     "Incendio confinado, por estar en un recinto.",
     "Incendio de exterior, por romper por fachada.",
@@ -1261,7 +1234,7 @@
    "id": 2009,
    "d": "normal",
    "ex": 1,
-   "q": "Señale la definición de flashover (NFPA 921) que recoge el manual: fase transitoria del incendio de interior en la que…",
+   "q": "Según la NFPA 921, el flashover es la fase transitoria del incendio de interior en la que…",
    "o": [
     "las superficies expuestas a la convección alcanzan su temperatura de inflamación casi a la vez.",
     "las superficies expuestas a la radiación alcanzan su temperatura de inflamación casi a la vez.",
@@ -1423,7 +1396,7 @@
   {
    "id": 2015,
    "cifra": 1,
-   "q": "¿Qué caudal indica el manual para el ataque indirecto?",
+   "q": "¿Qué caudal se emplea en el ataque indirecto?",
    "o": [
     "De 100 a 250 lpm",
     "De 50 a 250 lpm",
@@ -1799,7 +1772,7 @@
   },
   {
    "id": 2029,
-   "q": "Según el manual, ¿qué inconveniente tiene confinar un incendio cerrando puertas y ventanas?",
+   "q": "¿Qué inconveniente tiene confinar un incendio cerrando puertas y ventanas?",
    "o": [
     "El plano neutro baja hasta el suelo",
     "Se pierde el equilibrio térmico del recinto",
@@ -1934,7 +1907,7 @@
   {
    "id": 2034,
    "ex": 1,
-   "q": "Acceso a través de puerta: tras la evaluación, las condiciones aún no permiten entrar. Según el procedimiento del manual, ¿qué pasos se repiten?",
+   "q": "Acceso a través de puerta: tras la evaluación, las condiciones aún no permiten entrar. ¿Qué pasos se repiten?",
    "o": [
     "Las dos pulsaciones profundas y el cierre de la puerta",
     "La pulsación sobre la puerta y la observación interior",
@@ -2016,7 +1989,7 @@
    "id": 2037,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "Para calcular la densidad relativa de un líquido o un sólido, ¿qué sustancia patrón emplea el manual de hidráulica?",
+   "q": "Para calcular la densidad relativa de un líquido o un sólido, ¿qué sustancia se toma como patrón?",
    "o": [
     "Agua a 15 ºC y 1 atmósfera.",
     "Agua a 4 ºC y 1 atmósfera.",
@@ -2043,7 +2016,7 @@
    "id": 2038,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "Según la tabla de equivalencias de unidades del manual, ¿a qué equivale 1 bar?",
+   "q": "¿A qué equivale 1 bar?",
    "o": [
     "1,033 kg/cm²",
     "10,33 m.c.a.",
@@ -2097,7 +2070,7 @@
    "id": 2040,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "Una lanza va abriendo su chorro en un cono cada vez más ancho. Según el manual, ¿con qué ángulo queda el empuje sobre el portador aproximadamente anulado?",
+   "q": "Una lanza va abriendo su chorro en un cono cada vez más ancho. ¿Con qué ángulo queda el empuje sobre el portador aproximadamente anulado?",
    "o": [
     "Con unos 180º.",
     "Con unos 120º.",
@@ -2125,7 +2098,7 @@
    "id": 2041,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "Según la tabla de equivalencia de lanzas del manual, con 7 kg/cm² en punta, ¿qué caudal nominal da una lanza de 25 mm?",
+   "q": "Con 7 kg/cm² en punta, ¿qué caudal nominal da una lanza de 25 mm?",
    "o": [
     "150-500 l/min",
     "300-750 l/min",
@@ -2153,7 +2126,7 @@
    "id": 2042,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "Con el mismo caudal, se sustituye una manguera por otra de la mitad de diámetro. Según el manual, ¿por cuánto se multiplica la pérdida de carga continua?",
+   "q": "Con el mismo caudal, se sustituye una manguera por otra de la mitad de diámetro. ¿Por cuánto se multiplica la pérdida de carga continua?",
    "o": [
     "Por 4.",
     "Por 32.",
@@ -2207,7 +2180,7 @@
    "id": 2044,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "Según el manual, ¿cómo varía la viscosidad al aumentar la temperatura?",
+   "q": "¿Cómo varía la viscosidad al aumentar la temperatura?",
    "o": [
     "Disminuye en los líquidos y aumenta en los gases.",
     "Disminuye tanto en los líquidos como en los gases.",
@@ -2311,7 +2284,7 @@
    "id": 2049,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "Hay que impulsar agua a un punto muy alto acoplando dos bombas. Según el manual, ¿qué acoplamiento conviene y qué se consigue?",
+   "q": "Hay que impulsar agua a un punto muy alto acoplando dos bombas. ¿Qué acoplamiento conviene y qué se consigue?",
    "o": [
     "En serie: suman sus alturas con el mismo caudal.",
     "En paralelo: suman sus caudales a la misma altura.",
@@ -2365,7 +2338,7 @@
    "id": 2051,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "Según el manual, ¿por qué el golpe de ariete es peligroso para quien maneja una instalación en funcionamiento?",
+   "q": "¿Por qué el golpe de ariete es peligroso para quien maneja una instalación en funcionamiento?",
    "o": [
     "Porque corta de golpe el caudal en punta de lanza.",
     "Porque dispara de golpe la reacción de la lanza.",
@@ -2556,7 +2529,7 @@
    "id": 2059,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "Tras montar un tendido, lo dejáis cargado y en espera junto a la puerta. Según el manual, ¿cómo se deja la lanza?",
+   "q": "Tras montar un tendido, lo dejáis cargado y en espera junto a la puerta. ¿Cómo se deja la lanza?",
    "o": [
     "En chorro pleno: abre con más alcance.",
     "En chorro a caudal mínimo: abre gastando menos.",

@@ -48,11 +48,14 @@ cabiendo en unas 100 líneas y leerse de corrido.
   `real`…; `dice` en una frase).
 
 ## 3. Enunciado
-- Conciso y sin faltas. Describe solo la escena o el síntoma: nunca narra la solución ni contiene la palabra o la sigla
-  de la respuesta.
+- Conciso, natural y sin faltas, como lo preguntaría el tribunal. Describe solo la escena o el síntoma: nunca narra la
+  solución ni contiene la palabra o la sigla de la respuesta.
+- Nada de «según el manual» ni «con la tabla del manual» (usuario: «queda muy artificial»). El contexto lo da la escena
+  o la norma con su nombre (NFPA 921, CTE DB-SI, UNE-EN…); en un cálculo, el enunciado da los datos. Si un dato solo es
+  cierto «según el manual» porque la realidad es otra, no se pregunta (o va como errata).
 - Si el dato cambia según vehículo, modelo, equipo o norma, dice cuál (cabestrante COBO 5.400 kg frente a BUP 6.800 kg: 223).
-- Si la respuesta depende de una regla específica que contradice la general de otro tema, deja claro el contexto
-  («según el manual de…» o la escena: animal en terraza con barandilla, 246).
+- Si la respuesta depende de una regla específica que contradice la general de otro tema, la escena deja claro el
+  contexto (rescate de un animal en una terraza con barandilla, 246).
 - No junta dos casos del manual que tienen respuestas distintas (sin red urbana / red separativa prevista: 1850).
 
 ## 4. Opciones: que solo acierte quien ha estudiado
