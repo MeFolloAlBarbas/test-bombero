@@ -1,0 +1,10 @@
+{
+ "tipo": "libro-indice",
+ "temas": [
+  {
+   "slug": "trafico",
+   "tema": "Tráfico (APRAT)",
+   "fichas": 8
+  }
+ ]
+}
