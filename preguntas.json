@@ -67220,7 +67220,7 @@
 "Con cono abierto para proteger al equipo"
 ],
 "c": 0,
-"o4": "Con cono abierto para proteger al equipo",
+"o4": "Esperando a que el equipo salga del todo",
 "que": "<mark class=\"k\">Ablandado con bomberos dentro o víctimas confirmadas</mark>: aplicación <mark>moderada y progresiva</mark>, vigilando el vapor y hacia dónde va el humo.",
 "porque": "El vapor generado puede quemar a quien está dentro → poco a poco y observando.",
 "ojo": "No exige vaciar el recinto (eso es el ataque indirecto). El cono taparía la salida del humo y lo echaría encima del equipo.",
@@ -67436,7 +67436,7 @@
 "Un segundo ventilador en la salida"
 ],
 "c": 0,
-"o4": "Un segundo ventilador en la salida",
+"o4": "Esperar a que el humo salga del todo",
 "que": "Toda ventilación que <mark class=\"k\">aporta aire al foco</mark> hace crecer el incendio → debe ir con <mark>agua simultánea y coordinada</mark>.",
 "porque": "Más aire = más potencia y más humo. Solo con agua a la vez mejoran visibilidad, temperatura y toxicidad sin que el fuego se propague.",
 "ojo": "Cerrar puertas es antiventilación, lo contrario. Esperar sin agua deja crecer el fuego.",
@@ -68847,7 +68847,7 @@
 "A partir de 8 m/s"
 ],
 "c": 0,
-"o4": "A partir de 8 m/s",
+"o4": "A partir de 10 m/s",
 "que": "Con viento en contra de <mark>más de 4 m/s</mark> no se logra a la vez <mark class=\"k\">r > 1</mark> y un diferencial interior aceptable → hay que valorar si emplear la VPP.",
 "porque": "El viento crea una presión contraria en la salida; a 4 m/s ya se come la presión que da un ventilador VPP habitual.",
 "ojo": "6 y 8 m/s son las otras curvas de la gráfica, aún peores. Lo ideal: configuraciones en que el viento empuje a favor.",
