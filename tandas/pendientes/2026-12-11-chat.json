@@ -779,34 +779,6 @@
    "t": "Incendios de interior"
   },
   {
-   "id": 1992,
-   "d": "normal",
-   "cifra": 1,
-   "errata": true,
-   "q": "¿Qué material tiene un poder calorífico de unos 23 MJ/kg?",
-   "o": [
-    "Neumáticos.",
-    "Poliuretano.",
-    "Carbón."
-   ],
-   "c": 1,
-   "o4": "Madera.",
-   "que": "Tabla (MJ/kg): madera <mark>16</mark> · <mark class=\"k\">poliuretano</mark> <mark>23</mark> · carbón 29 · neumáticos 32 · gasolina 45.",
-   "porque": "La potencia es proporcional al poder calorífico (en ILC y en ILV) → el mobiliario sintético quema con más energía que la madera.",
-   "ojo": "Errata del temario: la tabla pone «kJ/kg» y la llama «calor específico»; es poder calorífico en MJ/kg. El tribunal podría copiar la unidad.",
-   "rec": "Sofá de espuma (<mark>23</mark>) por encima de la mesa de madera (16).",
-   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 14",
-   "tq": "Poder calorífico del poliuretano",
-   "ta": "23 MJ/kg (madera 16, carbón 29).",
-   "src": {
-    "m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
-    "p": [
-     14
-    ]
-   },
-   "t": "Incendios de interior"
-  },
-  {
    "id": 1993,
    "d": "difícil",
    "cifra": 1,
@@ -3336,57 +3308,6 @@
    "tema": "Hidráulica",
    "f": "Hidráulica (Tema II.4), pág. 6",
    "solo": 1
-  }
- ],
- "erratas": [
-  {
-   "t": "Poder calorífico en kJ/kg",
-   "tema": "Incendios de interior",
-   "m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
-   "p": 14,
-   "id": 1992,
-   "dice": "La tabla 2 da el poder calorífico en kJ/kg (madera 16, gasolina 45) y lo llama «calor específico».",
-   "real": "Son MJ/kg (madera ≈ 16, gasolina ≈ 45 MJ/kg) y es poder calorífico, no calor específico."
-  },
-  {
-   "t": "Hidráulica",
-   "tema": "Hidráulica",
-   "m": "Bloque II - Tema 04 - Hidráulica",
-   "p": 4,
-   "dice": "La densidad es una magnitud vectorial.",
-   "real": "La densidad es una magnitud escalar (masa / volumen); el propio manual dice que la masa es escalar."
-  },
-  {
-   "t": "Hidráulica",
-   "tema": "Hidráulica",
-   "m": "Bloque II - Tema 04 - Hidráulica",
-   "p": 4,
-   "dice": "Densidad relativa del hielo: 0,85.",
-   "real": "Hielo ≈ 0,92 (por eso flota con unas 9/10 partes sumergidas)."
-  },
-  {
-   "t": "Hidráulica",
-   "tema": "Hidráulica",
-   "m": "Bloque II - Tema 04 - Hidráulica",
-   "p": 7,
-   "dice": "Tabla 3: 1 ATM = 1,013 Kg/cm (y una fila suelta «Madera 0,5»).",
-   "real": "1 atm = 1,013 bar = 1,033 kg/cm²; la fila de madera es un resto de la tabla 1."
-  },
-  {
-   "t": "Hidráulica",
-   "tema": "Hidráulica",
-   "m": "Bloque II - Tema 04 - Hidráulica",
-   "p": 9,
-   "dice": "El caudal también se define como la velocidad a la que circula el líquido por la sección.",
-   "real": "Caudal = sección × velocidad (volumen por unidad de tiempo); no es una velocidad."
-  },
-  {
-   "t": "Hidráulica",
-   "tema": "Hidráulica",
-   "m": "Bloque II - Tema 04 - Hidráulica",
-   "p": 15,
-   "dice": "Altura práctica de aspiración: 7-8 m (pág. 15) y altura geométrica máxima para evitar cavitación: 8-8,5 m (pág. 16).",
-   "real": "Dos cifras distintas para un límite parecido: no se pregunta ninguna como exacta."
   }
  ]
 }

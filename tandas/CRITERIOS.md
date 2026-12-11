@@ -4,6 +4,7 @@ Este fichero es la referencia para las tareas programadas que generan preguntas 
 (y para cualquier conversación que haga una tanda). Copia de los criterios de las notas del
 proyecto (`claude/entrenamiento-tests.md`); si hay contradicción, mandan las notas del proyecto.
 
+**Desde el 11/12/2026 (usuario): una oleada de unas 500 preguntas por noche** (`por_noche`), en ~12 tandas de 40 en paralelo, hasta agotar el temario.
 **Escritores y revisores leen solo `tandas/REGLAS_ESCRITOR.md`** (resumen de este fichero en ~90 líneas; usuario, 10/12/2026:
 optimizar el uso sin bajar número ni calidad). Lo aprendido cada noche se integra allí, reescribiendo la regla que
 toque (sin listas de lecciones ni capas); la sección «Lecciones aprendidas» de abajo ya no se amplía. Este fichero queda como

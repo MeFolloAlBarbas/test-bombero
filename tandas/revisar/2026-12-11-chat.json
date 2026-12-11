@@ -1,0 +1,840 @@
+{
+ "preguntas": [
+  {
+   "id": 1992,
+   "d": "normal",
+   "cifra": 1,
+   "errata": true,
+   "q": "¿Qué material tiene un poder calorífico de unos 23 MJ/kg?",
+   "o": [
+    "Neumáticos.",
+    "Poliuretano.",
+    "Carbón."
+   ],
+   "c": 1,
+   "o4": "Madera.",
+   "que": "Tabla (MJ/kg): madera <mark>16</mark> · <mark class=\"k\">poliuretano</mark> <mark>23</mark> · carbón 29 · neumáticos 32 · gasolina 45.",
+   "porque": "La potencia es proporcional al poder calorífico (en ILC y en ILV) → el mobiliario sintético quema con más energía que la madera.",
+   "ojo": "Errata del temario: la tabla pone «kJ/kg» y la llama «calor específico»; es poder calorífico en MJ/kg. El tribunal podría copiar la unidad.",
+   "rec": "Sofá de espuma (<mark>23</mark>) por encima de la mesa de madera (16).",
+   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 14",
+   "tq": "Poder calorífico del poliuretano",
+   "ta": "23 MJ/kg (madera 16, carbón 29).",
+   "src": {
+    "m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+    "p": [
+     14
+    ]
+   },
+   "t": "Incendios de interior"
+  }
+ ],
+ "glosario": [
+  {
+   "t": "Reacción redox",
+   "a": [
+    "redox",
+    "reductor",
+    "oxidante"
+   ],
+   "d": "Reacción en la que un reductor cede electrones (se oxida) a un oxidante que los capta (se reduce). En el fuego, combustible = reductor y comburente = oxidante.",
+   "tema": "Teoría del fuego",
+   "f": "Teoría del fuego (Tema II.1), pág. 8",
+   "solo": 1
+  },
+  {
+   "t": "Reacción exotérmica",
+   "a": [
+    "exotérmica",
+    "endotérmica",
+    "desprende calor"
+   ],
+   "d": "La que desprende energía en forma de calor porque los productos forman enlaces más fuertes que los rotos; si absorbe energía es endotérmica.",
+   "tema": "Teoría del fuego",
+   "f": "Teoría del fuego (Tema II.1), pág. 8",
+   "solo": 1
+  },
+  {
+   "t": "Combustión latente",
+   "a": [
+    "latente"
+   ],
+   "d": "Oxidación lenta sin llama ni luz, que se revela por humo o aumento de temperatura y se propaga en combustibles porosos.",
+   "tema": "Teoría del fuego",
+   "f": "Teoría del fuego (Tema II.1), pág. 10",
+   "solo": 1
+  },
+  {
+   "t": "Combustión incandescente",
+   "a": [
+    "incandescente",
+    "ascuas"
+   ],
+   "d": "Combustión en fase sólida sin llama pero con emisión de luz (ascuas).",
+   "tema": "Teoría del fuego",
+   "f": "Teoría del fuego (Tema II.1), pág. 10",
+   "solo": 1
+  },
+  {
+   "t": "Hollín",
+   "a": [
+    "hollín",
+    "cenizas",
+    "escorias"
+   ],
+   "d": "Polvo rico en carbono del humo, de combustión incompleta. Las cenizas son residuos inorgánicos de combustión completa; las escorias, aglomerados sólidos fundidos.",
+   "tema": "Teoría del fuego",
+   "f": "Teoría del fuego (Tema II.1), pág. 11",
+   "solo": 1
+  },
+  {
+   "t": "Zonas de la llama",
+   "a": [
+    "zona de la llama",
+    "zona externa",
+    "llama"
+   ],
+   "d": "Interna (fría, oscura, sin combustión), media (muy luminosa, incompleta) y externa (poco luminosa, temperatura máxima, combustión completa).",
+   "tema": "Teoría del fuego",
+   "f": "Teoría del fuego (Tema II.1), pág. 12",
+   "solo": 1
+  },
+  {
+   "t": "Temperatura",
+   "a": [
+    "energía cinética media",
+    "temperatura de un cuerpo"
+   ],
+   "d": "Energía cinética media de las moléculas de un cuerpo; el calor es la suma de la de todas.",
+   "tema": "Teoría del fuego",
+   "f": "Teoría del fuego (Tema II.1), pág. 13",
+   "solo": 1
+  },
+  {
+   "t": "Calor específico",
+   "a": [
+    "calor específico",
+    "calores específicos",
+    "capacidad calorífica"
+   ],
+   "d": "Calor necesario para elevar 1 ºC un gramo de una sustancia; agua = 1 cal/(g·ºC). Capacidad calorífica = masa · calor específico.",
+   "tema": "Teoría del fuego",
+   "f": "Teoría del fuego (Tema II.1), pág. 13",
+   "solo": 1
+  },
+  {
+   "t": "Caloría",
+   "a": [
+    "caloría",
+    "julio",
+    "julios"
+   ],
+   "d": "Calor para elevar 1 ºC un gramo de agua; 1 cal ≈ 4,18 J y 1 J = 0,24 cal.",
+   "tema": "Teoría del fuego",
+   "f": "Teoría del fuego (Tema II.1), pág. 13",
+   "solo": 1
+  },
+  {
+   "t": "Escalas termométricas",
+   "a": [
+    "Réaumur",
+    "Fahrenheit",
+    "Kelvin"
+   ],
+   "d": "Celsius 0-100, Réaumur 0-80, Fahrenheit 32-212 y Kelvin 273-373 entre fusión del hielo y ebullición del agua. ºF = ºC · 1,8 + 32.",
+   "tema": "Teoría del fuego",
+   "f": "Teoría del fuego (Tema II.1), pág. 14",
+   "solo": 1
+  },
+  {
+   "t": "Dilatación",
+   "a": [
+    "dilatación",
+    "se dilata",
+    "dilata"
+   ],
+   "d": "Aumento de volumen de los cuerpos al calentarse; el agua es la excepción: se dilata al enfriarse de 4 a 0 ºC.",
+   "tema": "Teoría del fuego",
+   "f": "Teoría del fuego (Tema II.1), pág. 14",
+   "solo": 1
+  },
+  {
+   "t": "Fisión nuclear",
+   "a": [
+    "fisión",
+    "fusión nuclear",
+    "reacción en cadena"
+   ],
+   "d": "Rotura de un núcleo pesado bombardeado con neutrones en dos núcleos, con gran energía y emisión de 2 o 3 neutrones.",
+   "tema": "Teoría del fuego",
+   "f": "Teoría del fuego (Tema II.1), pág. 7",
+   "solo": 1
+  },
+  {
+   "t": "UNE 23026",
+   "a": [
+    "UNE 23026"
+   ],
+   "d": "Norma española que define el fuego como combustión con emisión de calor, humo y llamas.",
+   "tema": "Teoría del fuego",
+   "f": "Teoría del fuego (Tema II.1), pág. 7",
+   "solo": 1
+  },
+  {
+   "t": "Óxidos de nitrógeno (NOx)",
+   "a": [
+    "NOx",
+    "óxidos de nitrógeno"
+   ],
+   "d": "Productos que pueden aparecer en la combustión completa según temperatura, oxígeno y, sobre todo, presión.",
+   "tema": "Teoría del fuego",
+   "f": "Teoría del fuego (Tema II.1), pág. 9",
+   "solo": 1
+  },
+  {
+   "t": "Carboxihemoglobina (COHb)",
+   "a": [
+    "carboxihemoglobina",
+    "COHb"
+   ],
+   "d": "Unión del CO con la hemoglobina que impide el transporte de oxígeno y provoca hipoxia.",
+   "tema": "Teoría del fuego",
+   "f": "Teoría del fuego (Tema II.1), pág. 16",
+   "solo": 1
+  },
+  {
+   "t": "Citocromooxidasa",
+   "a": [
+    "citocromooxidasa",
+    "anoxia química"
+   ],
+   "d": "Enzima de la respiración celular que el cianuro inhibe al unirse a su hierro: anoxia química.",
+   "tema": "Teoría del fuego",
+   "f": "Teoría del fuego (Tema II.1), pág. 17",
+   "solo": 1
+  },
+  {
+   "t": "Cianuro de hidrógeno (HCN)",
+   "a": [
+    "HCN",
+    "cianuro",
+    "ácido cianhídrico"
+   ],
+   "d": "Ácido cianhídrico o prúsico: gas incoloro más pesado que el aire, olor a almendras amargas, explosivo del 5 al 40 % en aire.",
+   "tema": "Teoría del fuego",
+   "f": "Teoría del fuego (Tema II.1), pág. 16",
+   "solo": 1
+  },
+  {
+   "t": "Ácido sulfhídrico (H₂S)",
+   "a": [
+    "H₂S",
+    "sulfhídrico",
+    "gas de alcantarilla"
+   ],
+   "d": "Gas incoloro y tóxico con olor a huevos podridos; paraliza el olfato a 100 ppm o más; 20-50 ppm causan malestar agudo y muerte.",
+   "tema": "Teoría del fuego",
+   "f": "Teoría del fuego (Tema II.1), pág. 17",
+   "solo": 1
+  },
+  {
+   "t": "Formol",
+   "a": [
+    "formol",
+    "formaldehído"
+   ],
+   "d": "Disolución acuosa de formaldehído (metanal) al 40 %.",
+   "tema": "Teoría del fuego",
+   "f": "Teoría del fuego (Tema II.1), pág. 17",
+   "solo": 1
+  },
+  {
+   "t": "Cloro (Cl₂)",
+   "a": [
+    "cloro",
+    "Cl₂"
+   ],
+   "d": "Gas tóxico no inflamable, amarillo verdoso, unas 2,5 veces más pesado que el aire.",
+   "tema": "Teoría del fuego",
+   "f": "Teoría del fuego (Tema II.1), pág. 17",
+   "solo": 1
+  },
+  {
+   "t": "Fosgeno (COCl₂)",
+   "a": [
+    "fosgeno",
+    "COCl₂"
+   ],
+   "d": "Gas muy tóxico que se forma por contacto de las llamas con productos clorados (PVC, cables, freón).",
+   "tema": "Teoría del fuego",
+   "f": "Teoría del fuego (Tema II.1), pág. 18",
+   "solo": 1
+  },
+  {
+   "t": "Monóxido de carbono (CO)",
+   "a": [
+    "monóxido de carbono",
+    "CO"
+   ],
+   "d": "Gas incoloro de la combustión incompleta; inflamable del 12,5 al 74,2 % en aire; forma carboxihemoglobina.",
+   "tema": "Teoría del fuego",
+   "f": "Teoría del fuego (Tema II.1), pág. 16",
+   "solo": 1
+  },
+  {
+   "t": "Incendio de interior",
+   "a": [
+    "incendio de interior",
+    "incendios de interior"
+   ],
+   "d": "Fuego fuera de control en un espacio limitado, sin transferencia libre de calor ni intercambio libre de gases con el exterior; puede tener huecos abiertos.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 5",
+   "solo": 1
+  },
+  {
+   "t": "Incendio confinado",
+   "a": [
+    "incendio confinado",
+    "incendios confinados",
+    "confinado"
+   ],
+   "d": "Incendio de interior con puertas y ventanas cerradas e intactas: el intercambio de gases con el exterior es prácticamente despreciable.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 5",
+   "solo": 1
+  },
+  {
+   "t": "Plano neutro",
+   "a": [
+    "plano neutro"
+   ],
+   "d": "Límite horizontal entre el estrato de gases (presión mayor que la exterior) y el de aire fresco (menor), donde la presión iguala la exterior.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Rollover",
+   "a": [
+    "rollover"
+   ],
+   "d": "Inflamación del colchón de gases de incendio en zonas puntuales, sin generalizarse al recinto; es indicador de flashover próximo.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Flashover",
+   "a": [
+    "flashover"
+   ],
+   "d": "Fase transitoria en que las superficies expuestas a la radiación alcanzan casi a la vez su temperatura de inflamación y el fuego se generaliza en el recinto (NFPA 921).",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 10",
+   "solo": 1
+  },
+  {
+   "t": "Incendio limitado por el combustible (ILC)",
+   "a": [
+    "ILC",
+    "limitado por el combustible"
+   ],
+   "d": "Incendio cuya emisión de calor y crecimiento dependen de la cantidad y distribución del combustible, con aire suficiente.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 8",
+   "solo": 1
+  },
+  {
+   "t": "Incendio limitado por la ventilación (ILV)",
+   "a": [
+    "ILV",
+    "limitado por la ventilación"
+   ],
+   "d": "Incendio cuyo crecimiento y potencia dependen del oxígeno disponible; en él los gases suelen estar fuera de rango por exceso de combustible.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 8",
+   "solo": 1
+  },
+  {
+   "t": "Ecuación de Kawagoe",
+   "a": [
+    "Kawagoe"
+   ],
+   "d": "Aproximación a la potencia de un ILV con una sola apertura: depende del área y la altura del hueco y del poder calorífico.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 8",
+   "solo": 1
+  },
+  {
+   "t": "Regla de Thornton",
+   "a": [
+    "Thornton"
+   ],
+   "d": "La combustión de compuestos orgánicos libera unos 13,1 kJ por gramo de oxígeno consumido.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 8",
+   "solo": 1
+  },
+  {
+   "t": "Incendio infraventilado",
+   "a": [
+    "infraventilado",
+    "infraventilados"
+   ],
+   "d": "Incendio de interior que alcanza el ILV sin pasar por flashover; es el escenario más frecuente a la llegada de bomberos.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 11",
+   "solo": 1
+  },
+  {
+   "t": "Fracción de combustible",
+   "a": [
+    "fracción de combustible"
+   ],
+   "d": "Proporción de combustible en el colchón de gases: gases de pirólisis más productos de combustión incompleta.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 11",
+   "solo": 1
+  },
+  {
+   "t": "Flashover inducido por la ventilación",
+   "a": [
+    "flashover inducido"
+   ],
+   "d": "Flashover provocado al ventilar un incendio infraventilado; la potencia sube de forma paulatina.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 11",
+   "solo": 1
+  },
+  {
+   "t": "Backdraft",
+   "a": [
+    "backdraft"
+   ],
+   "d": "Deflagración por un aporte repentino de aire a un incendio confinado con productos incompletos de combustión (NFPA 921).",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 12",
+   "solo": 1
+  },
+  {
+   "t": "Corriente de gravedad",
+   "a": [
+    "corriente de gravedad"
+   ],
+   "d": "Lámina de aire fresco que entra por las zonas bajas al abrir un hueco, bajo el flujo de gases calientes que sale.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 13",
+   "solo": 1
+  },
+  {
+   "t": "Explosión de humo",
+   "a": [
+    "explosión de humo"
+   ],
+   "d": "Deflagración por una fuente de ignición en una mezcla de gases de incendio y aire ya en rango de inflamabilidad.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 13",
+   "solo": 1
+  },
+  {
+   "t": "Carga de combustible",
+   "a": [
+    "carga de combustible"
+   ],
+   "d": "Cantidad de energía de los combustibles por unidad de superficie (kJ/m²); condiciona la duración del incendio.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 14",
+   "solo": 1
+  },
+  {
+   "t": "Tasa de pirólisis",
+   "a": [
+    "tasa de pirólisis"
+   ],
+   "d": "Masa de combustible que piroliza por unidad de tiempo y superficie; mide la volatilidad.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 14",
+   "solo": 1
+  },
+  {
+   "t": "Tasa de combustión",
+   "a": [
+    "tasa de combustión"
+   ],
+   "d": "Velocidad a la que se consume el combustible, en kg/s.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 14",
+   "solo": 1
+  },
+  {
+   "t": "Factor de crecimiento",
+   "a": [
+    "factor de crecimiento"
+   ],
+   "d": "Parámetro experimental de cada combustible y entorno: tiempo que tarda el incendio en alcanzar 1 MW.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 15",
+   "solo": 1
+  },
+  {
+   "t": "Incendio de contenido",
+   "a": [
+    "incendio de contenido",
+    "incendios de contenido"
+   ],
+   "d": "Incendio limitado a los combustibles del interior; el continente no arde (obra de fábrica, forjados de hormigón).",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 16",
+   "solo": 1
+  },
+  {
+   "t": "Incendio de estructura",
+   "a": [
+    "incendio de estructura",
+    "incendios de estructura"
+   ],
+   "d": "Incendio que alcanza contenido y estructura; típico de casas tradicionales y cubiertas o forjados de madera.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Ventilación (Tema II.2), pág. 16",
+   "solo": 1
+  },
+  {
+   "t": "Ataque indirecto",
+   "a": [
+    "ataque indirecto"
+   ],
+   "d": "Extinción inundando el recinto con vapor de agua desde un punto exterior; el chorro no alcanza directamente el foco.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 2",
+   "solo": 1
+  },
+  {
+   "t": "Ataque directo",
+   "a": [
+    "ataque directo"
+   ],
+   "d": "Extinción cubriendo con una película de agua los combustibles que arden; solo con el foco localizado visualmente.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 4",
+   "solo": 1
+  },
+  {
+   "t": "Enfriamiento de gases",
+   "a": [
+    "enfriamiento de gases"
+   ],
+   "d": "Pulsaciones cortas al colchón para reducir su inflamabilidad y progresar con seguridad; no extingue.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 5",
+   "solo": 1
+  },
+  {
+   "t": "Ablandado",
+   "a": [
+    "ablandado",
+    "ataque exterior ofensivo"
+   ],
+   "d": "Ataque exterior ofensivo: chorro sólido contra el techo, sin alterar el flujo de gases, para reducir la potencia antes del ataque interior.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 10",
+   "solo": 1
+  },
+  {
+   "t": "Ataque defensivo contra la propagación",
+   "a": [
+    "ataque defensivo",
+    "pintado de paredes"
+   ],
+   "d": "Película de agua sobre combustibles aún no incendiados para que no ardan.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 9",
+   "solo": 1
+  },
+  {
+   "t": "Escorrentía",
+   "a": [
+    "escorrentía",
+    "escurrir"
+   ],
+   "d": "Agua que escurre sin evaporarse por superficies ya frías y mojadas: agua desaprovechada.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 4",
+   "solo": 1
+  },
+  {
+   "t": "Caudal crítico",
+   "a": [
+    "caudal crítico"
+   ],
+   "d": "Mínimo caudal disponible con el que se consigue la extinción.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 13",
+   "solo": 1
+  },
+  {
+   "t": "Caudal óptimo",
+   "a": [
+    "caudal óptimo"
+   ],
+   "d": "Caudal disponible con el que se extingue con el mínimo gasto de agua.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 13",
+   "solo": 1
+  },
+  {
+   "t": "Antiventilación",
+   "a": [
+    "antiventilación",
+    "confinar",
+    "confinamiento"
+   ],
+   "d": "Privar al incendio de aire fresco cerrando puertas y ventanas o con cortinas, para limitar su crecimiento.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 15",
+   "solo": 1
+  },
+  {
+   "t": "Control de puerta de acceso",
+   "a": [
+    "control de puerta de acceso"
+   ],
+   "d": "Un bombero fuera mantiene entornada la puerta del recinto confinado al ancho de la manguera.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 16",
+   "solo": 1
+  },
+  {
+   "t": "Cortina de bloqueo de humo",
+   "a": [
+    "cortina de bloqueo de humo"
+   ],
+   "d": "Cortina portátil que confina el acceso y convierte el flujo bidireccional en unidireccional; no llega al suelo.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 16",
+   "solo": 1
+  },
+  {
+   "t": "Patrón en T",
+   "a": [
+    "patrón en T"
+   ],
+   "d": "Movimiento de lanza en tres tiempos (dos horizontales arriba y uno vertical central) para cargar agua en el colchón.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 3",
+   "solo": 1
+  },
+  {
+   "t": "Relación r de ventilación",
+   "a": [
+    "r = 1,5",
+    "r = 0,5",
+    "r = 2"
+   ],
+   "d": "Cociente entre la salida (Ae) y la entrada (Ai) de gases; lo recomendado es r = 0,5.",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 17",
+   "solo": 1
+  },
+  {
+   "t": "Criterio de Grimwood",
+   "a": [
+    "Grimwood"
+   ],
+   "d": "Caudal necesario: 24 lpm/MW en vivienda y 5 lpm/m² en superficies amplias de más de 100 m².",
+   "tema": "Incendios de interior",
+   "f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 14",
+   "solo": 1
+  },
+  {
+   "t": "Número de Reynolds",
+   "a": [
+    "número de reynolds",
+    "reynolds"
+   ],
+   "d": "Número que distingue el régimen de un líquido: laminar por debajo de 2000, turbulento por encima de 4000 y de transición entre ambos.",
+   "tema": "Hidráulica",
+   "f": "Hidráulica (Tema II.4), pág. 9",
+   "solo": 1
+  },
+  {
+   "t": "Tensión superficial",
+   "a": [
+    "tensión superficial"
+   ],
+   "d": "Energía que necesita un líquido para aumentar su superficie por unidad de área; en el agua es alta por los puentes de hidrógeno.",
+   "tema": "Hidráulica",
+   "f": "Hidráulica (Tema II.4), pág. 6",
+   "solo": 1
+  },
+  {
+   "t": "Altura manométrica",
+   "a": [
+    "altura manométrica"
+   ],
+   "d": "Aumento de energía del agua entre la entrada y la salida de una bomba, expresado en presión (Hm).",
+   "tema": "Hidráulica",
+   "f": "Hidráulica (Tema II.4), pág. 14",
+   "solo": 1
+  },
+  {
+   "t": "Cavitación",
+   "a": [
+    "cavitación"
+   ],
+   "d": "Formación de burbujas de vapor al bajar la presión por debajo de la de vapor y su brusca condensación (implosión), que daña el rodete.",
+   "tema": "Hidráulica",
+   "f": "Hidráulica (Tema II.4), pág. 16",
+   "solo": 1
+  },
+  {
+   "t": "Efecto Venturi",
+   "a": [
+    "efecto venturi",
+    "venturi"
+   ],
+   "d": "Disminución de la presión de un fluido al aumentar su velocidad en un estrechamiento; permite aspirar otro fluido (premezcladores).",
+   "tema": "Hidráulica",
+   "f": "Hidráulica (Tema II.4), pág. 11",
+   "solo": 1
+  },
+  {
+   "t": "Pérdida de carga",
+   "a": [
+    "pérdida de carga",
+    "pérdidas de carga"
+   ],
+   "d": "Pérdida de energía (presión) de un fluido en movimiento por rozamientos y turbulencias; continua a lo largo del conducto o local en accesorios.",
+   "tema": "Hidráulica",
+   "f": "Hidráulica (Tema II.4), pág. 17",
+   "solo": 1
+  },
+  {
+   "t": "Factor del surtidor",
+   "a": [
+    "factor del surtidor"
+   ],
+   "d": "Coeficiente K (0,9-0,98) que corrige el caudal teórico de una lanza por la contracción de la vena líquida.",
+   "tema": "Hidráulica",
+   "f": "Hidráulica (Tema II.4), pág. 11",
+   "solo": 1
+  },
+  {
+   "t": "Ecuación de línea",
+   "a": [
+    "ecuación de línea"
+   ],
+   "d": "PB = PL + HG + PC: presión en bomba = presión en lanza + desnivel + pérdidas de carga.",
+   "tema": "Hidráulica",
+   "f": "Hidráulica (Tema II.4), pág. 17",
+   "solo": 1
+  },
+  {
+   "t": "Presión relativa",
+   "a": [
+    "presión relativa",
+    "presión absoluta"
+   ],
+   "d": "La medida tomando como referencia la presión atmosférica (la de los manómetros); la absoluta toma el cero absoluto.",
+   "tema": "Hidráulica",
+   "f": "Hidráulica (Tema II.4), pág. 7",
+   "solo": 1
+  },
+  {
+   "t": "Principio de Pascal",
+   "a": [
+    "principio de pascal",
+    "pascal"
+   ],
+   "d": "La presión ejercida sobre un fluido en equilibrio en un recipiente indeformable se transmite igual en todas las direcciones; base de la prensa hidráulica.",
+   "tema": "Hidráulica",
+   "f": "Hidráulica (Tema II.4), pág. 8",
+   "solo": 1
+  },
+  {
+   "t": "Teorema de Torricelli",
+   "a": [
+    "teorema de torricelli",
+    "torricelli"
+   ],
+   "d": "La velocidad de salida por un orificio es la de caída libre desde la superficie libre hasta el orificio.",
+   "tema": "Hidráulica",
+   "f": "Hidráulica (Tema II.4), pág. 10",
+   "solo": 1
+  },
+  {
+   "t": "Empuje hidrostático",
+   "a": [
+    "empuje hidrostático",
+    "empuje de arquímedes",
+    "arquímedes"
+   ],
+   "d": "Fuerza vertical hacia arriba que recibe un cuerpo sumergido, igual al peso del fluido que desaloja; depende de la densidad del líquido y del volumen sumergido.",
+   "tema": "Hidráulica",
+   "f": "Hidráulica (Tema II.4), pág. 8",
+   "solo": 1
+  },
+  {
+   "t": "Humectante",
+   "a": [
+    "humectante",
+    "agua mojada"
+   ],
+   "d": "Aditivo que reduce la tensión superficial del agua para que penetre mejor en combustibles sólidos.",
+   "tema": "Hidráulica",
+   "f": "Hidráulica (Tema II.4), pág. 6",
+   "solo": 1
+  }
+ ],
+ "erratas": [
+  {
+   "t": "Poder calorífico en kJ/kg",
+   "tema": "Incendios de interior",
+   "m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+   "p": 14,
+   "id": 1992,
+   "dice": "La tabla 2 da el poder calorífico en kJ/kg (madera 16, gasolina 45) y lo llama «calor específico».",
+   "real": "Son MJ/kg (madera ≈ 16, gasolina ≈ 45 MJ/kg) y es poder calorífico, no calor específico."
+  },
+  {
+   "t": "Hidráulica",
+   "tema": "Hidráulica",
+   "m": "Bloque II - Tema 04 - Hidráulica",
+   "p": 4,
+   "dice": "La densidad es una magnitud vectorial.",
+   "real": "La densidad es una magnitud escalar (masa / volumen); el propio manual dice que la masa es escalar."
+  },
+  {
+   "t": "Hidráulica",
+   "tema": "Hidráulica",
+   "m": "Bloque II - Tema 04 - Hidráulica",
+   "p": 4,
+   "dice": "Densidad relativa del hielo: 0,85.",
+   "real": "Hielo ≈ 0,92 (por eso flota con unas 9/10 partes sumergidas)."
+  },
+  {
+   "t": "Hidráulica",
+   "tema": "Hidráulica",
+   "m": "Bloque II - Tema 04 - Hidráulica",
+   "p": 7,
+   "dice": "Tabla 3: 1 ATM = 1,013 Kg/cm (y una fila suelta «Madera 0,5»).",
+   "real": "1 atm = 1,013 bar = 1,033 kg/cm²; la fila de madera es un resto de la tabla 1."
+  },
+  {
+   "t": "Hidráulica",
+   "tema": "Hidráulica",
+   "m": "Bloque II - Tema 04 - Hidráulica",
+   "p": 9,
+   "dice": "El caudal también se define como la velocidad a la que circula el líquido por la sección.",
+   "real": "Caudal = sección × velocidad (volumen por unidad de tiempo); no es una velocidad."
+  },
+  {
+   "t": "Hidráulica",
+   "tema": "Hidráulica",
+   "m": "Bloque II - Tema 04 - Hidráulica",
+   "p": 15,
+   "dice": "Altura práctica de aspiración: 7-8 m (pág. 15) y altura geométrica máxima para evitar cavitación: 8-8,5 m (pág. 16).",
+   "real": "Dos cifras distintas para un límite parecido: no se pregunta ninguna como exacta."
+  }
+ ]
+}
