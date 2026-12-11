@@ -106,6 +106,9 @@ async function probarWebGPU(nav = {}, {ms = 5000} = {}) {
   };
   r.f16 = !!(adaptador.features && typeof adaptador.features.has === 'function' && adaptador.features.has('shader-f16'));
   r.fallback = !!(adaptador.isFallbackAdapter || (adaptador.info && adaptador.info.isFallbackAdapter));
+  const info = adaptador.info || {};
+  r.info = {vendor: String(info.vendor || ''), architecture: String(info.architecture || '')};
+  r.potencia = potenciaGPU(r.info);
   try {
     const disp = await conTiempo(adaptador.requestDevice(), ms);
     if (!disp) throw new Error('sin dispositivo');
@@ -142,6 +145,19 @@ async function pedirPersistencia(nav = globalThis.navigator) {
   catch { return false; }
 }
 
+// Gráficas integradas antiguas: con un modelo mediano o grande Windows reinicia la GPU
+// (DXGI_ERROR_DEVICE_REMOVED) a la primera respuesta. Visto el 11/12 con una Intel «gen-9».
+// 'baja' → como mucho pequeño; 'media' (Intel Xe integrada) → como mucho mediano.
+function potenciaGPU({vendor = '', architecture = ''} = {}) {
+  const v = vendor.toLowerCase(), a = architecture.toLowerCase();
+  if (v.includes('intel')) {
+    if (/arc|xe-hpg|xe2|xe-lpg|lunarlake|battlemage|alchemist/.test(a)) return 'alta';
+    if (/gen-12|xe/.test(a)) return 'media';
+    return 'baja';
+  }
+  return 'alta';
+}
+
 function hayWasm(g = globalThis) {
   return typeof g.WebAssembly === 'object' && typeof g.WebAssembly.instantiate === 'function';
 }
@@ -168,6 +184,8 @@ function decidir({gpu, almacenamiento = {}, memoriaGB = null, movil = false, ios
     else { techo = 'pequeno'; motivos.push(`Poca memoria (${memoriaGB} GB aprox.).`); }
 
     // Límites de la GPU: con búferes pequeños solo valen modelos «de pocos recursos».
+    if (gpu.potencia === 'baja' && techo !== 'pequeno') { techo = 'pequeno'; motivos.push('Gráfica integrada antigua: solo el modelo pequeño (con uno mayor la GPU se reinicia).'); }
+    else if (gpu.potencia === 'media' && techo === 'grande') { techo = 'mediano'; motivos.push('Gráfica integrada: como mucho el modelo mediano.'); }
     const lim = gpu.limites || {};
     if ((lim.maxStorageBufferBindingSize || 0) < 1024 * MB || (lim.maxBufferSize || 0) < 1024 * MB) {
       if (ORDEN_GPU.indexOf(techo) < ORDEN_GPU.indexOf('pequeno')) motivos.push('Los límites de la GPU solo admiten modelos pequeños.');
@@ -219,7 +237,7 @@ async function diagnosticar({nav = globalThis.navigator || {}, g = globalThis, m
   };
 }
 
-return {TAMANOS, esMovil, esIOS, probarWebGPU, leerAlmacenamiento, pedirPersistencia, hayWasm, decidir, diagnosticar};
+return {TAMANOS, esMovil, esIOS, probarWebGPU, leerAlmacenamiento, pedirPersistencia, potenciaGPU, hayWasm, decidir, diagnosticar};
 })();
 
 __m["motor"] = (() => {
@@ -276,12 +294,12 @@ class MotorWebLLM {
   // importar: () => módulo de WebLLM; crearWorker: () => Worker. Inyectables para las pruebas.
   // enWorker: false carga el modelo en la propia página (para la página de evaluación, que puede
   // abrirse como archivo local, donde no se pueden crear workers). cacheBackend: 'cache' o 'indexeddb'.
-  constructor(modelos, {importar = () => import(/* @vite-ignore */ WEBLLM_URL), crearWorker = crearWorkerPorDefecto, enWorker = true, cacheBackend = null} = {}) {
+  constructor(modelos, {importar = () => import(/* @vite-ignore */ WEBLLM_URL), crearWorker = crearWorkerPorDefecto, enWorker = true, cacheBackend = null, contexto = 2048} = {}) {
     this.tipo = 'webgpu';
     this.candidatos = [].concat(modelos).filter(Boolean);
     this.modelo = this.candidatos[0] || null;
     this.estado = 'sin-cargar';
-    this._importar = importar; this._crearWorker = crearWorker; this._enWorker = enWorker; this._cache = cacheBackend;
+    this._importar = importar; this._crearWorker = crearWorker; this._enWorker = enWorker; this._cache = cacheBackend; this._contexto = contexto;
     this._motor = null; this._worker = null; this._carga = null; this._parar = false;
   }
 
@@ -295,17 +313,20 @@ class MotorWebLLM {
         try {
           const op = {initProgressCallback: p => onProgreso({fraccion: Number(p && p.progress) || 0, texto: String((p && p.text) || '')})};
           if (this._cache && webllm.prebuiltAppConfig) op.appConfig = {...webllm.prebuiltAppConfig, cacheBackend: this._cache};
+          // Ventana de contexto corta: menos memoria de GPU (el profesor solo manda mensajes breves).
+          const chat = this._contexto ? {context_window_size: this._contexto} : undefined;
           if (this._enWorker) {
             this._worker = this._crearWorker();
-            this._motor = await webllm.CreateWebWorkerMLCEngine(this._worker, id, op);
+            this._motor = await webllm.CreateWebWorkerMLCEngine(this._worker, id, op, chat);
           } else {
-            this._motor = await webllm.CreateMLCEngine(id, op);
+            this._motor = await webllm.CreateMLCEngine(id, op, chat);
           }
           this.modelo = id; this.estado = 'listo';
           return this;
         } catch (e) {
           ultimoError = e;
           this._soltarWorker();
+          if (esGPUPerdida(e)) break; // con la GPU perdida, ningún otro modelo cargará en esta pestaña
         }
       }
       this.estado = 'error';
@@ -386,13 +407,18 @@ function crearMotor(diag, op = {}) {
   return new MotorLibro((diag && diag.motivos && diag.motivos.join(' ')) || '');
 }
 
+// La GPU se ha perdido (Windows la reinicia, falta de memoria…): en esta pestaña ya no se recupera.
+function esGPUPerdida(e) {
+  return /DEVICE_REMOVED|DEVICE_HUNG|device (?:was |is )?lost|GPUDevice was lost|already been disposed/i.test(String((e && (e.message || e)) || ''));
+}
+
 // Carga el motor y, si falla, devuelve un motor libro: el profesor nunca desaparece.
 async function cargarConRespaldo(motor, onProgreso) {
   try { return await motor.cargar(onProgreso); }
   catch (e) { try { await motor.liberar(); } catch { /* da igual */ } return new MotorLibro(String((e && e.message) || e)); }
 }
 
-return {WEBLLM_VERSION, WEBLLM_URL, MODELOS, elegirModelo, modelosAlternativos, MotorLibro, MotorWebLLM, MotorCPU, crearMotor, cargarConRespaldo};
+return {WEBLLM_VERSION, WEBLLM_URL, MODELOS, elegirModelo, modelosAlternativos, MotorLibro, MotorWebLLM, MotorCPU, crearMotor, esGPUPerdida, cargarConRespaldo};
 })();
 
 __m["bm25"] = (() => {
@@ -1042,12 +1068,12 @@ function materialPara(q, {temario, fichas = [], indiceFichas = null, k = 3, minF
   return {fragmentos, ficha};
 }
 
-function mensajesExamen(q, {fragmentos = [], ficha = null} = {}) {
+function mensajesExamen(q, {fragmentos = [], ficha = null} = {}, {maxFragmento = 900} = {}) {
   const opciones = [...(q.o || []), ...(q.o4 ? [q.o4] : [])].map(limpio);
   const letras = LETRAS.slice(0, opciones.length).split('');
   const partes = [];
   if (ficha) partes.push(`FICHA: ${ficha.concepto}\n${ficha.sencillo}\nEsquema:\n${esquemaTexto(ficha.esquema)}\nFuente: ${(ficha.citas || []).map(c => `${c.manual}, pág. ${c.pagina}`).join('; ')}`);
-  for (const f of fragmentos) partes.push(`[${f.cita}]\n${recorta(f.texto, 900)}`);
+  for (const f of fragmentos) partes.push(`[${f.cita}]\n${recorta(f.texto, maxFragmento)}`);
   const sistema = [
     'Eres un opositor experto a Bombero Especialista del Ayuntamiento de Madrid y respondes un examen tipo test.',
     'Usa solo el MATERIAL. Cada error resta un tercio; si el material no te permite decidir, deja la pregunta en blanco.',
@@ -1137,7 +1163,7 @@ __m["evaluar-app"] = (() => {
 // Página de evaluación del profesor IA (paso 12): el modelo local responde una muestra del banco
 // sin ver la solución y se mide cuánto acierta. Corre entera en el ordenador del alumno.
 const {diagnosticar} = __m["diagnostico"];
-const {MotorWebLLM, MODELOS} = __m["motor"];
+const {MotorWebLLM, MODELOS, esGPUPerdida} = __m["motor"];
 const {abrirTemarioCifrado} = __m["temario"];
 const {abrirTemaCifrado, indexarFichas} = __m["libro"];
 const {asociarTemas} = __m["bateria"];
@@ -1172,8 +1198,16 @@ async function traer(ruta, como = 'json', etiqueta = ruta) {
   return como === 'json' ? JSON.parse(new TextDecoder().decode(buf)) : buf.buffer;
 }
 
+const CLAVE_FALLO = 'profesorEvalGpuPerdida';
+function leerFallo() { try { return localStorage.getItem(CLAVE_FALLO) || ''; } catch { return ''; } }
+function guardarFallo(m) { try { m ? localStorage.setItem(CLAVE_FALLO, m) : localStorage.removeItem(CLAVE_FALLO); } catch { /* da igual */ } }
+
 function opcionesModelo() {
   const f = diag && diag.f16 ? 'f16' : 'f32';
+  // Si la última vez la GPU se reinició con un modelo, se propone el siguiente más pequeño.
+  const fallo = leerFallo(), orden = Object.keys(MODELOS);
+  const roto = orden.findIndex(t => Object.values(MODELOS[t]).includes(fallo));
+  if (roto >= 0 && diag) { const sig = orden[Math.min(roto + 1, orden.length - 1)]; if (orden.indexOf(diag.tamano) <= roto) diag.tamano = sig; }
   const nombres = {grande: 'Grande (3B, ~2,3 GB)', mediano: 'Mediano (1,5B, ~1,2 GB)', pequeno: 'Pequeño (0,5B, ~0,7 GB)'};
   $('modelo').innerHTML = Object.keys(MODELOS).map(t =>
     `<option value="${esc(MODELOS[t][f])}"${diag && diag.tamano === t ? ' selected' : ''}>${esc(nombres[t])}${diag && diag.tamano === t ? ' · recomendado' : ''}</option>`).join('');
@@ -1188,6 +1222,7 @@ async function iniciar() {
     ? `Tu ordenador puede ejecutar el modelo con la tarjeta gráfica. Recomendado: el <b>${esc({grande: 'grande', mediano: 'mediano', pequeno: 'pequeño'}[diag.tamano] || diag.tamano)}</b>.`
     : `<b>Este navegador no puede ejecutar el modelo con la tarjeta gráfica.</b> Prueba con Chrome o Edge actualizados en un ordenador. (${esc(diag.motivos.join(' '))})`;
   opcionesModelo();
+  if (leerFallo()) $('equipo').insertAdjacentHTML('beforeend', ' <b>La última vez la tarjeta gráfica se reinició con un modelo mayor: te propongo uno más pequeño.</b>');
   $('empezar').disabled = !gpu;
   estado(gpu ? 'Listo para empezar.' : 'No se puede evaluar en este navegador.');
 }
@@ -1219,22 +1254,30 @@ async function evaluar() {
 
     fase = 'carga del modelo';
     let {motor, modelo} = await cargarModelo($('modelo').value);
+    const ligero = !modelo.includes('-3B-') || (diag.datos.gpu && diag.datos.gpu.potencia !== 'alta');
+    // Prueba corta antes de empezar: si la GPU no aguanta el modelo, se ve aquí.
+    fase = 'prueba corta del modelo';
+    estado('Probando el modelo con una respuesta corta…');
+    try { await motor.generar([{role: 'user', content: 'Responde solo: listo'}], {maxTokens: 4, temperatura: 0}); }
+    catch (e) { if (esGPUPerdida(e)) throw gpuPerdida(modelo, e); throw e; }
+    guardarFallo('');
 
     const detalle = [], t0 = performance.now();
     for (let i = 0; i < lista.length && !parar; i++) {
       const q = lista[i];
       fase = `pregunta ${i + 1} (id ${q.id})`;
       estado(`Pregunta ${i + 1} de ${lista.length}`, i / lista.length);
-      const mat = materialPara(q, {temario, fichas, indiceFichas});
+      const mat = materialPara(q, {temario, fichas, indiceFichas, k: ligero ? 2 : 3});
       const t = performance.now();
       let texto;
-      try { texto = await motor.generar(mensajesExamen(q, mat), {maxTokens: 40, temperatura: 0}); }
+      try { texto = await motor.generar(mensajesExamen(q, mat, {maxFragmento: ligero ? 600 : 900}), {maxTokens: 40, temperatura: 0}); }
       catch (e) {
+        if (esGPUPerdida(e)) throw gpuPerdida(modelo, e);
         // La GPU a veces se pierde (falta de memoria, suspensión): se recarga el modelo y se repite una vez.
         anotar(`Fallo en ${fase}: ${e && e.message || e}. Recargo el modelo y repito.`);
         try { await motor.liberar(); } catch { /* da igual */ }
         ({motor, modelo} = await cargarModelo(modelo));
-        texto = await motor.generar(mensajesExamen(q, mat), {maxTokens: 40, temperatura: 0});
+        texto = await motor.generar(mensajesExamen(q, mat, {maxFragmento: ligero ? 600 : 900}), {maxTokens: 40, temperatura: 0});
       }
       const n = (q.o || []).length + (q.o4 ? 1 : 0);
       const d = {...puntuar(q, leerRespuesta(texto, n), referencia(q, temario, mapa)), ms: Math.round(performance.now() - t), salida: String(texto).slice(0, 120)};
@@ -1247,12 +1290,20 @@ async function evaluar() {
     terminar(detalle, modelo, t0, fichas.length);
   } catch (e) {
     anotar(`Error en ${fase}: ${e && e.stack || e}`);
-    estado(`Error en ${fase}: ${e && e.message || e}`);
+    estado(e && e.gpuPerdida ? e.message : `Error en ${fase}: ${e && e.message || e}`);
     mostrarDetalle();
     if (parcial && parcial.detalle.length) terminar(parcial.detalle, parcial.modelo, parcial.t0, 0, true);
   } finally {
     $('empezar').disabled = !(diag && diag.motor === 'webgpu'); $('detener').disabled = true;
   }
+}
+
+function gpuPerdida(modelo, e) {
+  guardarFallo(modelo);
+  anotar(`GPU perdida con ${modelo}: ${e && e.message || e}`);
+  const err = new Error(`La tarjeta gráfica se ha reiniciado: el modelo ${modelo.split('-Instruct')[0]} es demasiado para ella. Recarga la página (F5): te propondré uno más pequeño.`);
+  err.gpuPerdida = true;
+  return err;
 }
 
 // ---------- Carga del modelo con respaldos ----------
@@ -1283,6 +1334,7 @@ async function cargarModelo(modelo) {
         ultimo = e;
         anotar(`No cargó ${id} (caché ${cache}) tras «${ultimoProgreso || '—'}»: ${e && e.message || e}`);
         try { await motor.liberar(); } catch { /* da igual */ }
+        if (esGPUPerdida(e)) throw gpuPerdida(id, e);
       }
     }
   }

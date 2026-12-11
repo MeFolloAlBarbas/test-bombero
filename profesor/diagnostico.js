@@ -53,6 +53,9 @@ export async function probarWebGPU(nav = {}, {ms = 5000} = {}) {
   };
   r.f16 = !!(adaptador.features && typeof adaptador.features.has === 'function' && adaptador.features.has('shader-f16'));
   r.fallback = !!(adaptador.isFallbackAdapter || (adaptador.info && adaptador.info.isFallbackAdapter));
+  const info = adaptador.info || {};
+  r.info = {vendor: String(info.vendor || ''), architecture: String(info.architecture || '')};
+  r.potencia = potenciaGPU(r.info);
   try {
     const disp = await conTiempo(adaptador.requestDevice(), ms);
     if (!disp) throw new Error('sin dispositivo');
@@ -89,6 +92,19 @@ export async function pedirPersistencia(nav = globalThis.navigator) {
   catch { return false; }
 }
 
+// Gráficas integradas antiguas: con un modelo mediano o grande Windows reinicia la GPU
+// (DXGI_ERROR_DEVICE_REMOVED) a la primera respuesta. Visto el 11/12 con una Intel «gen-9».
+// 'baja' → como mucho pequeño; 'media' (Intel Xe integrada) → como mucho mediano.
+export function potenciaGPU({vendor = '', architecture = ''} = {}) {
+  const v = vendor.toLowerCase(), a = architecture.toLowerCase();
+  if (v.includes('intel')) {
+    if (/arc|xe-hpg|xe2|xe-lpg|lunarlake|battlemage|alchemist/.test(a)) return 'alta';
+    if (/gen-12|xe/.test(a)) return 'media';
+    return 'baja';
+  }
+  return 'alta';
+}
+
 export function hayWasm(g = globalThis) {
   return typeof g.WebAssembly === 'object' && typeof g.WebAssembly.instantiate === 'function';
 }
@@ -115,6 +131,8 @@ export function decidir({gpu, almacenamiento = {}, memoriaGB = null, movil = fal
     else { techo = 'pequeno'; motivos.push(`Poca memoria (${memoriaGB} GB aprox.).`); }
 
     // Límites de la GPU: con búferes pequeños solo valen modelos «de pocos recursos».
+    if (gpu.potencia === 'baja' && techo !== 'pequeno') { techo = 'pequeno'; motivos.push('Gráfica integrada antigua: solo el modelo pequeño (con uno mayor la GPU se reinicia).'); }
+    else if (gpu.potencia === 'media' && techo === 'grande') { techo = 'mediano'; motivos.push('Gráfica integrada: como mucho el modelo mediano.'); }
     const lim = gpu.limites || {};
     if ((lim.maxStorageBufferBindingSize || 0) < 1024 * MB || (lim.maxBufferSize || 0) < 1024 * MB) {
       if (ORDEN_GPU.indexOf(techo) < ORDEN_GPU.indexOf('pequeno')) motivos.push('Los límites de la GPU solo admiten modelos pequeños.');

@@ -23,12 +23,12 @@ export function materialPara(q, {temario, fichas = [], indiceFichas = null, k = 
   return {fragmentos, ficha};
 }
 
-export function mensajesExamen(q, {fragmentos = [], ficha = null} = {}) {
+export function mensajesExamen(q, {fragmentos = [], ficha = null} = {}, {maxFragmento = 900} = {}) {
   const opciones = [...(q.o || []), ...(q.o4 ? [q.o4] : [])].map(limpio);
   const letras = LETRAS.slice(0, opciones.length).split('');
   const partes = [];
   if (ficha) partes.push(`FICHA: ${ficha.concepto}\n${ficha.sencillo}\nEsquema:\n${esquemaTexto(ficha.esquema)}\nFuente: ${(ficha.citas || []).map(c => `${c.manual}, pág. ${c.pagina}`).join('; ')}`);
-  for (const f of fragmentos) partes.push(`[${f.cita}]\n${recorta(f.texto, 900)}`);
+  for (const f of fragmentos) partes.push(`[${f.cita}]\n${recorta(f.texto, maxFragmento)}`);
   const sistema = [
     'Eres un opositor experto a Bombero Especialista del Ayuntamiento de Madrid y respondes un examen tipo test.',
     'Usa solo el MATERIAL. Cada error resta un tercio; si el material no te permite decidir, deja la pregunta en blanco.',
