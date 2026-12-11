@@ -1,19 +1,19 @@
-import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask,respondidaTrasTarea,tareaCaducada} from './core.js?v=1797030511';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1797030511';
-import * as drive from './drive.js?v=1797030511';
-import {createSync} from './sync.js?v=1797030511';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1797030511';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797030511';
-import {planLoad,countStudyDays,previsionCarga} from './reparto.js?v=1797030511';
-import {abrirGuiado,abrirPlanMazos} from './guiado.js?v=1797030511';
-import {parseSearch,searchCards} from './search.js?v=1797030511';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797030511';
-import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1797030511';
-import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1797030511';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1797030511';
-import {sha256 as sha256hex} from './zip-reader.js?v=1797030511';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1797030511';
-import {analyzeHtml,analyzeFields,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1797030511';
+import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask,respondidaTrasTarea,tareaCaducada} from './core.js?v=1797030846';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1797030846';
+import * as drive from './drive.js?v=1797030846';
+import {createSync} from './sync.js?v=1797030846';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1797030846';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797030846';
+import {planLoad,countStudyDays,previsionCarga} from './reparto.js?v=1797030846';
+import {abrirGuiado,abrirPlanMazos} from './guiado.js?v=1797030846';
+import {parseSearch,searchCards} from './search.js?v=1797030846';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797030846';
+import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1797030846';
+import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1797030846';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1797030846';
+import {sha256 as sha256hex} from './zip-reader.js?v=1797030846';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1797030846';
+import {analyzeHtml,analyzeFields,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1797030846';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -507,7 +507,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1797030511',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1797030846',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -584,7 +584,7 @@ function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]);
   
-  const {exportApkg}=await import('./anki-export.js?v=1797030511');
+  const {exportApkg}=await import('./anki-export.js?v=1797030846');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards,notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast('Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -771,53 +771,50 @@ function parkedNew(){const pd=planDecks();if(!pd)return {n:0,decks:[]};const t=t
 function planAddLoad(days,extraDecks){const pd=planDecks()||new Set();
   return planLoad({cards:cache.cards,today:todayKey(),days,studyDays:true,config:cache.settings,costs:cache.observedCosts||{},fail:failRates(),overdue:false,introducedToday:introducedToday(),deckIds:new Set([...pd,...extraDecks])});}
 function planBaseLoad(days){return planLoad({cards:cache.cards,today:todayKey(),days,studyDays:true,config:cache.settings,costs:cache.observedCosts||{},fail:failRates(),overdue:false,introducedToday:introducedToday(),deckIds:planDecks()||new Set()});}
-// Primer número de días de estudio (desde lo que queda del reparto) con el que el día más cargado no supera al de ahora.
-function daysKeepingPeak(rest,base,extraDecks){const tope=base.peak*1.03+1,ok=n=>{const r=planAddLoad(n,extraDecks);return r.ok&&r.peak<=tope;};
+// Primer número de días de estudio (desde lo que queda del reparto) con el que el día más cargado no supera al de ahora
+// (con «margen» 1,15: no sube más de un 15 %; es la opción «Equilibrado» de Añadir al reparto).
+function daysKeepingPeak(rest,base,extraDecks,margen=1.03){const tope=base.peak*margen+1,ok=n=>{const r=planAddLoad(n,extraDecks);return r.ok&&r.peak<=tope;};
   if(ok(rest))return rest;let lo=rest,hi=rest*2+10;while(hi<365&&!ok(hi)){lo=hi;hi=Math.min(365,hi*2);}if(!ok(hi))return null;
   while(hi-lo>1){const m=(lo+hi)>>1;ok(m)?hi=m:lo=m;}return hi;}
 async function applyAddPlan(r,extraDecks){const p=cache.settings.loadPlan,today=todayKey();
   await saveLoadPlan({...p,end:r.end>p.end?r.end:p.end,days:r.days,computedFor:today,quota:r.quota,todayBase:introducedToday(),decks:[...new Set([...(p.decks||[]),...extraDecks])],addedAt:Date.now()});
   await loadCache();if(session)await topUpNewCards(today).catch(()=>{});sync?.schedule?.();}
+// Añadir al reparto (rehecho el 12/12, sencillo): una línea, tres opciones en botones pequeños (Mismo final · Equilibrado ·
+// Sin subir; «Equilibrado» marcado: el día más cargado sube como mucho un 15 %), el gráfico y debajo la fecha final y el día
+// más cargado. «Rehacer el reparto» abre el formulario de tus mazos.
 function openRepartoAdd(){if(!root)return;const park=parkedNew();if(!park.n){openReparto();return;}$('.mk-sheet-wrap',root)?.remove();
   const today=todayKey(),p=cache.settings.loadPlan,rest=Math.max(1,countStudyDays(today,p.end,{...cache.settings.week})),fmt=n=>Math.round(n).toLocaleString('es-ES');
-  const names=park.decks.map(id=>cache.decks.find(d=>d.id===id)).filter(Boolean).map(d=>d.name||d.path||'Mazo');
-  const base=planBaseLoad(rest);let keep=null;
+  const names=park.decks.map(id=>cache.decks.find(d=>d.id===id)).filter(Boolean).map(d=>nombreMazo(d)||'Mazo');
+  const base=planBaseLoad(rest),dias={same:rest,equil:null,keep:null};
   const w=document.createElement('div');w.className='mk-sheet-wrap';
-  w.innerHTML=`<div class="mk-sheet mk-rep" role="dialog" aria-modal="true" aria-label="Añadir al reparto"><h3>Añadir al reparto</h3><p class="mk-rep-active">Reparto activo hasta el ${fmtDay(p.end)}</p>
-    <p class="mk-sheet-text">${fmt(park.n)} tarjeta${park.n===1?'':'s'} nueva${park.n===1?'':'s'} de ${names.length===1?`«${esc(names[0])}»`:`${names.length} mazos`} están fuera del reparto. Se suman a lo que ya tienes, sin quitarte nada: van primero a los días más ligeros.</p>
-    <div class="mk-rep-opts" role="radiogroup" aria-label="Cuándo terminar">
-      <button type="button" class="mk-rep-opt" data-o="same" role="radio"><b>Mismo final</b><small>${fmtDay(p.end)}</small><em></em></button>
-      <button type="button" class="mk-rep-opt" data-o="keep" role="radio"><b>Sin subir tu día más cargado</b><small>Calculando…</small><em></em></button>
-      <button type="button" class="mk-rep-opt" data-o="own" role="radio"><b>Elegir días</b><small><input class="mk-sheet-input mk-rep-n" type="number" inputmode="numeric" min="${rest}" max="365" value="${rest}" aria-label="Días de estudio desde hoy"> días</small><em></em></button>
-    </div>
+  w.innerHTML=`<div class="mk-sheet mk-rep" role="dialog" aria-modal="true" aria-label="Añadir al reparto"><h3>Añadir al reparto</h3>
+    <p class="mk-sheet-text">${fmt(park.n)} nueva${park.n===1?'':'s'} de ${names.length===1?`«${esc(names[0])}»`:`${names.length} mazos`}</p>
+    <div class="mk-rep-days" role="radiogroup" aria-label="Cuándo terminar"><button type="button" class="mk-chip" data-o="same" role="radio">Mismo final</button><button type="button" class="mk-chip" data-o="equil" role="radio">Equilibrado</button><button type="button" class="mk-chip" data-o="keep" role="radio">Sin subir</button></div>
     <div class="mk-rep-legend"><span><i class="r"></i>Lo que ya tenías</span><span><i class="a"></i>Lo que se añade</span></div>
     <div class="mk-rep-chart" aria-hidden="true"></div><div class="mk-rep-axis"></div>
-    <div class="mk-rep-stats"></div><div class="mk-rep-err" hidden></div>
-    <div class="mk-rep-actions"><button type="button" class="quiet mk-rep-re" data-r="replan">Rehacer el reparto</button><button type="button" class="quiet" data-r="cancel">Cancelar</button><button type="button" class="primary" data-r="apply">Añadir</button></div></div>`;
-  const chart=w.querySelector('.mk-rep-chart'),axis=w.querySelector('.mk-rep-axis'),stats=w.querySelector('.mk-rep-stats'),err=w.querySelector('.mk-rep-err'),apply=w.querySelector('[data-r=apply]'),inp=w.querySelector('.mk-rep-n');
-  let mode='same',last=null,timer=null;
-  const daysFor=()=>mode==='same'?rest:mode==='keep'?(keep||rest):Math.max(rest,Math.min(365,Math.round(Number(inp.value))||rest));
-  const draw=()=>{const n=daysFor();w.querySelectorAll('.mk-rep-opt').forEach(b=>{const on=b.dataset.o===mode;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});
+    <div class="mk-rep-stats"><div><small>Calculando…</small><b>&nbsp;</b></div><div><small>&nbsp;</small><b>&nbsp;</b></div></div><div class="mk-rep-err" hidden></div>
+    <div class="mk-rep-actions"><button type="button" class="quiet mk-rep-re" data-r="replan">Rehacer</button><button type="button" class="quiet" data-r="cancel">Cancelar</button><button type="button" class="primary" data-r="apply" disabled>Añadir</button></div></div>`;
+  const chart=w.querySelector('.mk-rep-chart'),axis=w.querySelector('.mk-rep-axis'),stats=w.querySelector('.mk-rep-stats'),err=w.querySelector('.mk-rep-err'),apply=w.querySelector('[data-r=apply]');
+  let mode='equil',last=null;
+  const draw=()=>{const n=dias[mode]??rest;w.querySelectorAll('[data-o]').forEach(b=>{const on=b.dataset.o===mode;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});
     let r;try{r=planAddLoad(n,park.decks);}catch(e){console.warn('[Monkey] reparto',e);r={ok:false};}
-    if(!r.ok){err.textContent='No se ha podido calcular. Revisa tu calendario.';err.hidden=false;last=null;chart.innerHTML='';stats.innerHTML='';return;}
-    err.hidden=true;last=r;const bs=planBaseLoad(Math.max(n,rest)),span=r.span,ser=r.series.slice(0,span+10),tot=x=>x.nuevas+x.repasos;
+    if(!r.ok){err.textContent='No se ha podido calcular. Revisa tu calendario.';err.hidden=false;last=null;chart.innerHTML='';stats.innerHTML='';apply.disabled=true;return;}
+    err.hidden=true;last=r;apply.disabled=false;const bs=planBaseLoad(Math.max(n,rest)),span=r.span,ser=r.series.slice(0,span+10),tot=x=>x.nuevas+x.repasos;
     const mx=Math.max(1,...ser.map(tot),...bs.series.slice(0,span+10).map(tot));
-    chart.innerHTML=ser.map((x,i)=>{const b=bs.series[i]?tot(bs.series[i]):0,t=tot(x),old=Math.min(b,t),add=Math.max(0,t-b);return `<div class="b${i>=span?' after':''}${x.factor<=0?' rest':''}" title="${fmtDay(x.day)}: ${fmt(t)} tarjetas (${fmt(add)} más que ahora)"><i class="a" style="height:${add/mx*100}%"></i><i class="r" style="height:${old/mx*100}%"></i></div>`;}).join('');
+    chart.innerHTML=ser.map((x,i)=>{const b=bs.series[i]?tot(bs.series[i]):0,t=tot(x),old=Math.min(b,t),add=Math.max(0,t-b);return `<div class="b${i>=span?' after':''}${x.factor<=0?' rest':''}" title="${fmtDay(x.day)}: ${fmt(t)} tarjetas"><i class="a" style="height:${add/mx*100}%"></i><i class="r" style="height:${old/mx*100}%"></i></div>`;}).join('');
     axis.innerHTML=`<span>hoy</span><span>${fmtDay(r.end)}</span><span>+10</span>`;
-    const hoyAntes=bs.series[0],hoy=r.series[0],extraHoy=Math.max(0,hoy.nuevas-hoyAntes.nuevas);
-    stats.innerHTML=`<div><small>Hoy</small><b>${hoy.factor>0?`+${fmt(extraHoy)} nuevas`:'Descanso'}</b></div><div><small>Día más cargado</small><b>${fmt(r.peak)} tarjetas${r.peak>base.peak+1?` <span class="mk-muted">(antes ${fmt(base.peak)})</span>`:''}</b></div>`;
-    w.querySelector('[data-o=same] em').textContent=`día más cargado: ${fmt(mode==='same'?r.peak:planAddLoad(rest,park.decks).peak)}`;};
+    stats.innerHTML=`<div><small>Terminas</small><b>${fmtDay(r.end)}</b></div><div><small>Día más cargado</small><b>${fmt(r.peak)}${r.peak>base.peak+1?` <span class="mk-muted">(antes ${fmt(base.peak)})</span>`:''}</b></div>`;};
   const done=()=>{document.removeEventListener('keydown',key,true);sheetHistoryDone(w);w.classList.remove('in');setTimeout(()=>w.remove(),200);};
   const key=e=>{if(e.key==='Escape'){e.preventDefault();done();}};
-  w.addEventListener('click',e=>{if(e.target===w){done();return;}const o=e.target.closest('.mk-rep-opt');if(o){mode=o.dataset.o;if(mode==='own'&&e.target!==inp)inp.focus();draw();return;}
+  w.addEventListener('click',e=>{if(e.target===w){done();return;}const o=e.target.closest('[data-o]');if(o&&!o.disabled){mode=o.dataset.o;draw();return;}
     const b=e.target.closest('[data-r]');if(!b)return;if(b.dataset.r==='cancel'){done();return;}
-    if(b.dataset.r==='replan'){done();setTimeout(()=>openReparto(),210);return;}
+    if(b.dataset.r==='replan'){done();setTimeout(()=>abrirFormularioMazos().catch(showError),210);return;}
     if(b.dataset.r==='apply'){if(!last)return;apply.disabled=true;applyAddPlan(last,park.decks).then(()=>{done();setFlash('library','Añadidas al reparto');renderView();}).catch(e=>{apply.disabled=false;showError(e);});}});
-  inp.addEventListener('input',()=>{mode='own';clearTimeout(timer);timer=setTimeout(draw,250);});
   document.addEventListener('keydown',key,true);root.append(w);sheetHistory(w);
-  requestAnimationFrame(()=>{w.classList.add('in');draw();setTimeout(()=>{keep=daysKeepingPeak(rest,base,park.decks);const sm=w.querySelector('[data-o=keep] small');if(!sm)return;
-    if(keep==null){sm.textContent='No cabe en un año';w.querySelector('[data-o=keep]').disabled=true;}else{const end=keyFromDayNumber(dayNumber(today)+studySpanDays(keep)-1);sm.textContent=keep===rest?`${fmtDay(p.end)} · ya cabe`:`${fmtDay(end)} · ${keep-rest} día${keep-rest===1?'':'s'} más`;w.querySelector('[data-o=keep] em').textContent=`día más cargado: ${fmt(base.peak)}`;}
-    if(mode==='keep')draw();},40);});}
+  requestAnimationFrame(()=>{w.classList.add('in');setTimeout(()=>{
+    dias.equil=daysKeepingPeak(rest,base,park.decks,1.15)??rest;dias.keep=daysKeepingPeak(rest,base,park.decks);
+    if(dias.keep==null){const k=w.querySelector('[data-o=keep]');k.disabled=true;k.title='No cabe en un año';}
+    draw();},40);});}
 function studySpanDays(n){let got=0;const t0=dayNumber(todayKey());for(let d=0;d<800;d++){if(effectiveFactor(keyFromDayNumber(t0+d),cache.settings.week)>0&&++got>=n)return d+1;}return n;}
 // Ventana de «Repartir la carga»: pides días, ves el gráfico de nuevas + repasos por día y aplicas.
 function openReparto(){if(!root)return;$('.mk-sheet-wrap',root)?.remove();const today=todayKey();
