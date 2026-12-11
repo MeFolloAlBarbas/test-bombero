@@ -64,7 +64,7 @@ async function iniciar() {
     $('equipo').innerHTML = '<b>La tarjeta gráfica se reinició en el intento anterior y Chrome la ha bloqueado hasta que lo cierres.</b> Cierra Chrome por completo (todas las ventanas; si sigue en la bandeja del sistema, también ahí) o reinicia el ordenador, y vuelve a abrir esta página.';
   }
   opcionesModelo();
-  if (gpu && leerFallo()) $('equipo').insertAdjacentHTML('beforeend', ' <b>La última vez la tarjeta gráfica se reinició con un modelo mayor: te propongo uno más pequeño.</b>');
+  if (gpu && leerFallo() && !Object.values(MODELOS.pequeno).includes(leerFallo())) $('equipo').insertAdjacentHTML('beforeend', ' <b>La última vez la tarjeta gráfica se reinició con un modelo mayor: te propongo uno más pequeño.</b>');
   $('empezar').disabled = !gpu;
   estado(gpu ? 'Listo para empezar.' : 'No se puede evaluar en este navegador.');
 }
@@ -104,9 +104,17 @@ async function evaluar() {
     catch (e) { if (esGPUPerdida(e)) throw gpuPerdida(modelo, e); throw e; }
     guardarFallo('');
 
-    const detalle = [], t0 = performance.now();
+    // Reanudar: si la vez anterior se cortó (p. ej. la GPU se reinició) con el mismo modelo y la misma muestra,
+    // se siguen las preguntas que faltan.
+    const porTema = Number($('tamano').value);
+    const previo = leerAvance();
+    const detalle = previo && previo.modelo === modelo && previo.porTema === porTema ? previo.detalle : [];
+    const hechas = new Set(detalle.map(d => d.id));
+    if (detalle.length) { anotar(`Reanudo: ${detalle.length} preguntas ya hechas.`); detalle.slice().reverse().forEach(pintarFila); }
+    const t0 = performance.now();
     for (let i = 0; i < lista.length && !parar; i++) {
       const q = lista[i];
+      if (hechas.has(q.id)) continue;
       fase = `pregunta ${i + 1} (id ${q.id})`;
       estado(`Pregunta ${i + 1} de ${lista.length}`, i / lista.length);
       const mat = materialPara(q, {temario, fichas, indiceFichas, k: ligero ? 2 : 3});
@@ -124,11 +132,13 @@ async function evaluar() {
       const n = (q.o || []).length; // sin la 4.ª opción de sabotaje
       const d = {...puntuar(q, leerRespuesta(texto, n), referencia(q, temario, mapa)), ms: Math.round(performance.now() - t), salida: String(texto).slice(0, 120)};
       detalle.push(d);
-      $('filas').insertAdjacentHTML('afterbegin', `<tr><td>${d.id}</td><td>${esc(d.tema)}</td><td title="${esc(d.salida)}">${d.blanco ? 'En blanco' : esc(d.letra)}${d.valida ? '' : ' ⚠'}</td><td>${esc(d.correcta)}</td><td class="${d.blanco ? '' : d.acierto ? 'ok' : 'ko'}">${d.blanco ? '0' : d.acierto ? '+1' : '−⅓'}</td><td>${d.citaOk == null ? '—' : d.citaOk ? 'Sí' : 'No'}</td><td>${(d.ms / 1000).toFixed(1)} s</td></tr>`);
+      pintarFila(d);
       pintarResumen(resumen(detalle).global, detalle.length, lista.length);
       parcial = {detalle, modelo, t0};
+      guardarAvance({modelo, porTema, detalle});
     }
     try { await motor.liberar(); } catch { /* da igual */ }
+    if (!parar) guardarAvance(null);
     terminar(detalle, modelo, t0, fichas.length);
   } catch (e) {
     anotar(`Error en ${fase}: ${e && e.stack || e}`);
@@ -140,10 +150,22 @@ async function evaluar() {
   }
 }
 
+const CLAVE_AVANCE = 'profesorEvalAvance';
+function leerAvance() { try { return JSON.parse(localStorage.getItem(CLAVE_AVANCE) || 'null'); } catch { return null; } }
+function guardarAvance(v) { try { v ? localStorage.setItem(CLAVE_AVANCE, JSON.stringify(v)) : localStorage.removeItem(CLAVE_AVANCE); } catch { /* da igual */ } }
+function pintarFila(d) {
+  $('filas').insertAdjacentHTML('afterbegin', `<tr><td>${d.id}</td><td>${esc(d.tema)}</td><td title="${esc(d.salida)}">${d.blanco ? 'En blanco' : esc(d.letra)}${d.valida ? '' : ' ⚠'}</td><td>${esc(d.correcta)}</td><td class="${d.blanco ? '' : d.acierto ? 'ok' : 'ko'}">${d.blanco ? '0' : d.acierto ? '+1' : '−⅓'}</td><td>${d.citaOk == null ? '—' : d.citaOk ? 'Sí' : 'No'}</td><td>${(d.ms / 1000).toFixed(1)} s</td></tr>`);
+}
+
 function gpuPerdida(modelo, e) {
   guardarFallo(modelo);
   anotar(`GPU perdida con ${modelo}: ${e && e.message || e}`);
-  const err = new Error(`La tarjeta gráfica se ha reiniciado: el modelo ${modelo.split('-Instruct')[0]} es demasiado para ella. Recarga la página (F5): te propondré uno más pequeño.`);
+  const nombre = modelo.split('-Instruct')[0];
+  const minimo = Object.values(MODELOS.pequeno).includes(modelo);
+  const hechas = (leerAvance() || {detalle: []}).detalle.length;
+  const err = new Error(minimo
+    ? `La tarjeta gráfica se ha reiniciado a mitad de la prueba (${nombre} es el modelo más pequeño). Lo hecho está guardado (${hechas} preguntas). Recarga la página (F5) y pulsa Empezar: seguirá por donde iba. Si dice que no hay tarjeta gráfica, cierra Chrome del todo y vuelve a abrirlo.`
+    : `La tarjeta gráfica se ha reiniciado: el modelo ${nombre} es demasiado para ella. Recarga la página (F5): te propondré uno más pequeño.`);
   err.gpuPerdida = true;
   return err;
 }
