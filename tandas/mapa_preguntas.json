@@ -21826,5 +21826,54 @@
 29
 ],
 "conf": "src"
+},
+"2745": {
+"m": "Bloque II - Tema 22 - Instalaciones de la edificación. Agua fría consumo humano (AFCH)",
+"p": [
+10
+],
+"conf": "src"
+},
+"2746": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+9
+],
+"conf": "src"
+},
+"2747": {
+"m": "Bloque II - Tema 10 - Rescate en ascensores",
+"p": [
+16
+],
+"conf": "src"
+},
+"2748": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+20
+],
+"conf": "src"
+},
+"2749": {
+"m": "Bloque II - Tema 24 - Equipos de protección individual de las vías respiratorias",
+"p": [
+5
+],
+"conf": "src"
+},
+"2750": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+16
+],
+"conf": "src"
+},
+"3363": {
+"m": "Bloque II - Tema 12 - Edificaciones II",
+"p": [
+48
+],
+"conf": "src"
 }
 }

@@ -77992,5 +77992,201 @@
 ]
 },
 "apl": 1
+},
+{
+"id": 2745,
+"t": "Agua fría",
+"d": "difícil",
+"q": "Montante de acero galvanizado en un edificio. Hay que sustituir un tramo intermedio reventado y el agua seguirá luego por más galvanizado. ¿Qué material encaja?",
+"o": [
+"Cobre, que resiste mejor la corrosión",
+"Acero inoxidable, compatible con el galvanizado",
+"Cobre con una válvula de retención delante"
+],
+"c": 1,
+"o4": "Aluminio, por su ligereza",
+"que": "El CTE prohíbe poner <mark>cobre antes de acero galvanizado</mark> según el sentido del agua; sí permite acoplar <mark class=\"k\">acero inoxidable</mark> al galvanizado.",
+"porque": "Tramo intermedio de cobre → el agua pasa por el cobre y sigue al galvanizado → par galvánico y arrastre de partículas → corroe el tramo de después.",
+"ojo": "La tentadora es el cobre «porque resiste mejor»: el problema no es el cobre, sino lo que tiene detrás. La válvula de retención solo vale para cobre colocado <mark class=\"k\">después</mark> del galvanizado; aquí el galvanizado queda aguas abajo.",
+"rec": "Metal noble nunca aguas arriba del galvanizado.",
+"f": "Agua fría de consumo humano (Tema 22), pág. 10",
+"tq": "Tramo intermedio en montante galvanizado",
+"ta": "Acero inoxidable (cobre antes de galvanizado, prohibido).",
+"src": {
+"m": "Bloque II - Tema 22 - Instalaciones de la edificación. Agua fría consumo humano (AFCH)",
+"p": [
+10
+]
+},
+"apl": 1,
+"ded": 1
+},
+{
+"id": 2746,
+"t": "NRBQ",
+"d": "difícil",
+"q": "Una botella de ERA se carga deprisa y queda caliente, marcando 300 bar. Horas después, ya fría en el camión, marca menos. ¿Qué se hace con ella?",
+"o": [
+"Retirarla: el grifo está perdiendo aire",
+"Nada: al enfriarse baja la presión",
+"Retimbrarla: el cilindro se ha dilatado"
+],
+"c": 1,
+"o4": "Vaciarla y cargarla en frío por norma",
+"que": "Ley de Gay-Lussac: con <mark class=\"k\">el mismo gas y el mismo volumen</mark>, la <mark>presión sube con la temperatura</mark> y baja al enfriarse.",
+"porque": "Carga rápida → el aire se calienta → marca 300 bar → se enfría → sus moléculas chocan con menos fuerza → baja la presión sin perder aire.",
+"ojo": "La tentadora es pensar en una fuga y retirar la botella «por si acaso». Un cilindro dilatado tampoco explica el cambio: lo explica la temperatura. Eso sí, cuenta la autonomía con la presión que marca en frío.",
+"rec": "Gas caliente empuja más; frío, empuja menos (y es el mismo aire).",
+"f": "Riesgo NRBQ (Tema 17), pág. 9",
+"tq": "Botella de ERA cargada caliente que marca menos en frío",
+"ta": "Normal: Gay-Lussac (menos temperatura, menos presión).",
+"src": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+9
+]
+},
+"apl": 1,
+"ded": 1
+},
+{
+"id": 2747,
+"t": "Ascensores",
+"d": "difícil",
+"q": "Ascensor hidráulico de relación 2:1. La cabina está trabada en las guías, el pistón ha bajado y los cables están flojos. ¿Qué se hace para desacuñarla?",
+"o": [
+"Abrir el descenso manual para bajarla a planta",
+"Subir el pistón hasta que los cables se tensen",
+"Soltar el freno y girar el volante de la máquina"
+],
+"c": 1,
+"o4": "Cortar los cables y apuntalar la cabina",
+"que": "Ascensor hidráulico <mark class=\"k\">2:1 acuñado</mark> con el pistón bajado → <mark>se sube el pistón hasta que los cables se tensen</mark> (con corriente o con bomba manual).",
+"porque": "La cabina está sujeta por las guías, no por los cables → bajar más el pistón solo afloja aún más los cables → para liberarla hay que ascender.",
+"ojo": "La tentadora es el procedimiento normal del hidráulico (botón rojo de descenso), que aquí no mueve la cabina acuñada. Freno y volante son del ascensor electromecánico. Si se han roto los cables o la manguera, hace falta un tráctel.",
+"rec": "Acuñado: para soltar, arriba.",
+"f": "Rescate en ascensores (Tema 10), pág. 16",
+"tq": "Desacuñar ascensor hidráulico 2:1",
+"ta": "Subir el pistón hasta tensar los cables.",
+"src": {
+"m": "Bloque II - Tema 10 - Rescate en ascensores",
+"p": [
+16
+]
+},
+"apl": 1,
+"ded": 1
+},
+{
+"id": 2748,
+"t": "ACS",
+"d": "difícil",
+"q": "Un acumulador de ACS protegido con ánodo electrónico (de corriente inducida) va a quedarse lleno y desenchufado varios meses. ¿Qué pasa con su protección contra la corrosión?",
+"o": [
+"Se mantiene: la varilla de titanio no se gasta",
+"Se mantiene: el magnesio sigue aportando electrones",
+"Se pierde mientras no tenga corriente"
+],
+"c": 2,
+"o4": "Mejora, porque no hay agua circulando",
+"que": "En el <mark class=\"k\">ánodo electrónico</mark>, los electrones que frenan la corrosión <mark>vienen de la red eléctrica</mark> (transformada en continua), no de un metal que se gasta.",
+"porque": "Sin corriente → no llegan electrones → nada neutraliza la oxidación → el agua con sales sigue atacando el depósito.",
+"ojo": "La tentadora: «el titanio no se gasta» es cierto, pero solo es el soporte por donde salen los electrones. El ánodo de magnesio es el otro sistema, el de sacrificio, que sí protege sin enchufe hasta desaparecer.",
+"rec": "Electrónico = protección con enchufe.",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 20",
+"tq": "Acumulador con ánodo electrónico sin corriente",
+"ta": "Pierde la protección.",
+"src": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+20
+]
+},
+"apl": 1,
+"ded": 1
+},
+{
+"id": 2749,
+"t": "EPI",
+"d": "difícil",
+"q": "Rescate largo en un colector. La víctima está a unos 80 m del único punto donde puede quedarse el carro de la línea de aire. ¿Qué equipo respiratorio usáis?",
+"o": [
+"Línea de aire, por tener aire ilimitado",
+"ERA, porque la línea no llega tan lejos",
+"Línea de aire con dos usuarios en relevo"
+],
+"c": 1,
+"o4": "Mascarilla con filtro mixto",
+"que": "La línea de aire del carro lleva <mark>50 m de manguera</mark> y te ata a <mark class=\"k\">una distancia fija</mark> de la fuente de aire, algo determinante en un rescate.",
+"porque": "Víctima a 80 m → la manguera solo da 50 → no se llega → hace falta un equipo autónomo.",
+"ojo": "La tentadora es la línea por su aire ilimitado, ideal en un trabajo largo, pero aquí manda la longitud. Conectar dos usuarios no la alarga (y nunca se conectan más de dos).",
+"rec": "Línea de aire: aire infinito, correa corta.",
+"f": "Equipos de protección individual de las vías respiratorias (Tema 24), pág. 5",
+"tq": "Víctima a 80 m del carro de línea de aire",
+"ta": "ERA: la manguera es de 50 m.",
+"src": {
+"m": "Bloque II - Tema 24 - Equipos de protección individual de las vías respiratorias",
+"p": [
+5
+]
+},
+"apl": 1,
+"ded": 1
+},
+{
+"id": 2750,
+"t": "Hidráulica",
+"d": "difícil",
+"q": "Aspirando de una balsa a 7 m de altura, la bomba empieza a sonar como si golpeara grava y el caudal cae. ¿Qué haces?",
+"o": [
+"Acelerar la bomba para recuperar caudal",
+"Reducir la aceleración de la bomba",
+"Volver a cebar porque ha entrado aire"
+],
+"c": 1,
+"o4": "Abrir más las lanzas",
+"que": "Ruido de grava y vibraciones = <mark>cavitación</mark>. Con la altura dentro del límite (8-8,5 m), la causa es una <mark class=\"k\">demanda excesiva de caudal</mark>.",
+"porque": "Más aceleración → más caudal → más pérdida de carga en la aspiración → la presión en el rodete baja de la de vapor → burbujas que implosionan.",
+"ojo": "La tentadora es acelerar para compensar: empeora la cavitación y destroza los álabes. No es falta de cebado: con el agua en contacto con el rodete, la bomba sí aspira.",
+"rec": "Cavitación: menos gas, no más.",
+"f": "Hidráulica (Tema II.4), pág. 16",
+"tq": "Cavitación aspirando a 7 m",
+"ta": "Reducir la aceleración (demanda excesiva de caudal).",
+"src": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+16
+]
+},
+"apl": 1,
+"ded": 1
+},
+{
+"id": 3363,
+"t": "Edificaciones",
+"d": "normal",
+"q": "En un itinerario accesible, una rampa de menos de 3 m de longitud, ¿qué pendiente máxima puede tener según el CTE DB SUA?",
+"o": [
+"3 %",
+"10 %",
+"6 %"
+],
+"c": 1,
+"o4": "12 %",
+"que": "Itinerario accesible: <mark>10 %</mark> si mide <mark class=\"k\">menos de 3 m</mark>, <mark>8 %</mark> si mide menos de 6 m y <mark>6 %</mark> en el resto (CTE DB SUA 1, 4.3.1).",
+"porque": "Cuanto más corta, más pendiente se tolera: una silla de ruedas aguanta un empujón fuerte durante poco recorrido.",
+"ojo": "Errata del temario: el manual dice 3 % para menos de 3 m y 6 % para menos de 6 m, lo que no coincide con el CTE (10 % y 8 %). El tribunal podría copiar la cifra del manual.",
+"rec": "Accesible: «10-8-6» según sea corta, media o larga.",
+"f": "Edificaciones II, II. Rampas (pág. 103)",
+"tq": "Pendiente de rampa accesible de menos de 3 m",
+"ta": "10 % (8 % si < 6 m; 6 % en el resto).",
+"src": {
+"m": "Bloque II - Tema 12 - Edificaciones II",
+"p": [
+48
+]
+},
+"cifra": 1,
+"errata": true
 }
 ]

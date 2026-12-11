@@ -262,6 +262,23 @@
    ],
    "dice": "La cuerda de trabajo suele ser semiestática «UNE-EN 1981» tipo A.",
    "real": "Es la UNE-EN 1891 (bien citada en la pág. 9). No se ha preguntado."
+  },
+  {
+   "t": "Presión eólica en el ejemplo de cálculo",
+   "tema": "Incendios de interior",
+   "m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+   "p": 32,
+   "dice": "En el ejemplo, la fórmula llama «sotavento» a 0,8·Pwb y «barlovento» a −0,4·Pwb.",
+   "real": "Al revés: la sobrepresión (0,8·Pwb) va en barlovento y la succión (−0,4·Pwb) en sotavento, como muestra el propio croquis. El resultado (25,92 Pa) es correcto."
+  },
+  {
+   "t": "Pendiente de rampas en itinerarios accesibles",
+   "tema": "Edificaciones",
+   "m": "Bloque II - Tema 12 - Edificaciones II",
+   "p": 48,
+   "dice": "En itinerarios accesibles, 3 % si la rampa mide menos de 3 m y 6 % si mide menos de 6 m.",
+   "real": "CTE DB SUA 1, 4.3.1: 10 % (< 3 m), 8 % (< 6 m) y 6 % en el resto.",
+   "fuente": "https://www.codigotecnico.org/pdf/Documentos/SUA/DcmSUA_201002.pdf"
   }
  ],
  "nor": [
