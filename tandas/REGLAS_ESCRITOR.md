@@ -48,7 +48,9 @@ cabiendo en unas 100 líneas y leerse de corrido.
   `real`…; `dice` en una frase).
 
 ## 3. Enunciado
-- Conciso, natural y sin faltas, como lo preguntaría el tribunal. Describe solo la escena o el síntoma: nunca narra la
+- Lenguaje humano, como lo preguntaría en voz alta un buen profesor: primero de qué se habla y luego la pregunta, con
+  palabras corrientes y frases cortas («El cloro en forma de gas, ¿cuántas veces pesa más que el aire?», no «¿Cuántas veces
+  más pesado que el aire es el cloro gaseoso?»: 1966). Sin faltas. Describe solo la escena o el síntoma: nunca narra la
   solución ni contiene la palabra o la sigla de la respuesta.
 - Nada de «según el manual» ni «con la tabla del manual» (usuario: «queda muy artificial»). El contexto lo da la escena
   o la norma con su nombre (NFPA 921, CTE DB-SI, UNE-EN…); en un cálculo, el enunciado da los datos. Si un dato solo es

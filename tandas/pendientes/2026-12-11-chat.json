@@ -4,7 +4,7 @@
    "id": 1961,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "¿Entre qué concentraciones en el aire es explosivo el cianuro de hidrógeno (HCN)?",
+   "q": "El cianuro de hidrógeno (HCN) mezclado con aire, ¿entre qué concentraciones puede explotar?",
    "o": [
     "Del 4,5 % al 45 %.",
     "Del 5 % al 40 %.",
@@ -31,7 +31,7 @@
    "id": 1962,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "¿Qué concentración de ácido sulfhídrico en el aire basta para causar un malestar agudo que lleva a la asfixia y a la muerte?",
+   "q": "Con ácido sulfhídrico en el aire, ¿qué concentración ya basta para un malestar agudo que lleva a la asfixia y a la muerte?",
    "o": [
     "Entre 100 y 200 ppm.",
     "Entre 300 y 500 ppm.",
@@ -58,7 +58,7 @@
    "id": 1964,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "En la fisión nuclear, ¿cuántos neutrones emite el núcleo pesado al romperse?",
+   "q": "Cuando un núcleo pesado se rompe en la fisión nuclear, ¿cuántos neutrones suelta?",
    "o": [
     "Dos o tres.",
     "Tres o cuatro.",
@@ -85,7 +85,7 @@
    "id": 1965,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "Entre la fusión del hielo y la ebullición del agua, ¿qué valores marca la escala Réaumur?",
+   "q": "La escala Réaumur, desde que el hielo se funde hasta que el agua hierve, ¿entre qué valores va?",
    "o": [
     "De 0º a 80º.",
     "De 0º a 100º.",
@@ -112,7 +112,7 @@
    "id": 1966,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "¿Cuántas veces más pesado que el aire es el cloro gaseoso (Cl₂)?",
+   "q": "El cloro en forma de gas, ¿cuántas veces pesa más que el aire?",
    "o": [
     "Unas 1,2 veces.",
     "Unas 2,5 veces.",
@@ -139,7 +139,7 @@
    "id": 1967,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "¿A qué concentración en agua se llama formol a la disolución de formaldehído?",
+   "q": "Cuando el formaldehído va disuelto en agua, ¿a qué concentración se le llama formol?",
    "o": [
     "Al 15 %.",
     "Al 25 %.",
@@ -166,7 +166,7 @@
    "id": 1968,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "¿A cuántos julios equivale una caloría?",
+   "q": "Una caloría, ¿cuántos julios son?",
    "o": [
     "A unos 0,24 J.",
     "A unos 2,09 J.",
@@ -193,7 +193,7 @@
    "id": 1969,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "¿Cuántos grados Fahrenheit son 40 ºC?",
+   "q": "Si estamos a 40 ºC, ¿cuántos grados Fahrenheit son?",
    "o": [
     "72 ºF.",
     "104 ºF.",
@@ -246,7 +246,7 @@
    "id": 1971,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "¿Por qué una reacción química desprende calor?",
+   "q": "Una reacción química que desprende calor, ¿por qué lo desprende?",
    "o": [
     "Los productos tienen más energía interna que los reactivos.",
     "En los productos se forman enlaces más fuertes que los rotos.",
@@ -272,7 +272,7 @@
    "id": 1972,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "¿Qué son las cenizas que acompañan al hollín en el humo?",
+   "q": "En el humo, junto al hollín, van las cenizas. ¿Qué son exactamente?",
    "o": [
     "Polvo rico en carbono de una combustión incompleta.",
     "Residuos aglomerados, fundidos parcial o totalmente.",
@@ -298,7 +298,7 @@
    "id": 1973,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "¿En qué zona de la llama se alcanzan las temperaturas máximas?",
+   "q": "En una llama, ¿en qué zona se alcanza la temperatura más alta?",
    "o": [
     "En la media, muy luminosa.",
     "En la externa, poco luminosa.",
@@ -324,7 +324,7 @@
    "id": 1974,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "¿Qué es la temperatura de un cuerpo?",
+   "q": "La temperatura de un cuerpo, ¿qué es exactamente?",
    "o": [
     "La suma de la energía cinética de sus moléculas.",
     "La energía cinética media de sus moléculas.",
@@ -350,7 +350,7 @@
    "id": 1976,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "¿Cómo produce la anoxia el cianuro de hidrógeno?",
+   "q": "El cianuro de hidrógeno provoca anoxia. ¿Cómo lo hace?",
    "o": [
     "Se une a la hemoglobina y forma carboxihemoglobina.",
     "Desplaza al oxígeno del aire en recintos cerrados.",
@@ -377,7 +377,7 @@
    "id": 1977,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "Un sofá con relleno de espuma de poliuretano desprende humo y calor, sin llama ni brillo visible. ¿Qué tipo de combustión es?",
+   "q": "Un sofá con relleno de espuma de poliuretano suelta humo y calor, pero no se ve llama ni brillo. ¿Qué tipo de combustión es esa?",
    "o": [
     "Incandescente.",
     "Espontánea.",
@@ -404,7 +404,7 @@
    "id": 1978,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "En un incendio de interior se mide un 5 % de monóxido de carbono en el aire. Con los datos de teoría del fuego, ¿esa mezcla es inflamable?",
+   "q": "En un incendio de interior medís un 5 % de monóxido de carbono en el aire. ¿Esa mezcla es inflamable?",
    "o": [
     "Sí: está dentro de su rango de inflamabilidad.",
     "No: el CO es tóxico, pero no inflamable.",
@@ -431,7 +431,7 @@
    "id": 1979,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "En un circuito cerrado de calefacción el agua pasa de 20 ºC a 80 ºC y sube la presión. ¿Qué efecto del calor sobre los cuerpos lo explica?",
+   "q": "En un circuito cerrado de calefacción, el agua pasa de 20 ºC a 80 ºC y la presión sube. ¿Qué efecto del calor lo explica?",
    "o": [
     "La vaporización del agua.",
     "La dilatación del agua.",
@@ -458,7 +458,7 @@
    "id": 1980,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "En un pozo de alcantarillado se nota olor a huevos podridos y, al poco, deja de notarse. ¿Por qué no hay que fiarse?",
+   "q": "En un pozo de alcantarillado huele a huevos podridos y, al rato, deja de oler. ¿Por qué no hay que fiarse?",
    "o": [
     "Porque por debajo de 30 ppm ya no se huele.",
     "Porque se diluye al ser más ligero que el aire.",
@@ -485,7 +485,7 @@
    "id": 1981,
    "t": "Teoría del fuego",
    "d": "difícil",
-   "q": "Una tubería llena de agua se enfría de 10 ºC a 0 ºC sin llegar a helarse. ¿Qué le ocurre al volumen del agua?",
+   "q": "Una tubería llena de agua se enfría de 10 ºC a 0 ºC, sin llegar a helarse. ¿Qué pasa con el volumen del agua?",
    "o": [
     "Se contrae de forma continua de 10 a 0 ºC.",
     "Se contrae hasta 4 ºC y se dilata de 4 a 0 ºC.",
@@ -511,7 +511,7 @@
    "id": 1982,
    "t": "Teoría del fuego",
    "d": "difícil",
-   "q": "El aluminio tiene un calor específico de 0,214 cal/(g·ºC). ¿Cuánto calor hace falta para subir 50 ºC la temperatura de 2 kg?",
+   "q": "El aluminio tiene un calor específico de 0,214 cal/(g·ºC). Para calentar 2 kg de aluminio 50 ºC más, ¿cuánto calor hace falta?",
    "o": [
     "Unas 89,6 kcal.",
     "Unas 100 kcal.",
@@ -537,7 +537,7 @@
    "id": 1983,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "Según la norma UNE 23026, el fuego es una combustión caracterizada por la emisión de…",
+   "q": "La norma UNE 23026 define el fuego como una combustión que se caracteriza por emitir…",
    "o": [
     "calor, luz y gases.",
     "calor, humo y llamas.",
@@ -564,7 +564,7 @@
    "id": 1984,
    "t": "Teoría del fuego",
    "d": "normal",
-   "q": "Arde el aislamiento de PVC de los cables de un cuarto técnico. ¿Qué gas muy tóxico produce el contacto de las llamas con ese material?",
+   "q": "Arde el aislamiento de PVC de los cables en un cuarto técnico. Al tocar las llamas ese material, ¿qué gas muy tóxico se forma?",
    "o": [
     "Dióxido de azufre (SO₂).",
     "Fosgeno (COCl₂).",
@@ -620,7 +620,7 @@
    "id": 1986,
    "d": "normal",
    "cifra": 1,
-   "q": "Según la ley de Stefan-Boltzmann, ¿de qué depende la potencia que radia el colchón de gases calientes de un incendio de interior?",
+   "q": "El colchón de gases calientes de un incendio de interior radia calor. Según la ley de Stefan-Boltzmann, ¿de qué depende esa potencia?",
    "o": [
     "De la temperatura al cuadrado.",
     "De la temperatura al cubo.",
@@ -647,7 +647,7 @@
    "id": 1987,
    "d": "normal",
    "cifra": 1,
-   "q": "En los experimentos de Underwriters Laboratories en viviendas reales con mobiliario moderno, ¿cuánto pasó desde que se abrió la ventilación hasta el flashover inducido?",
+   "q": "Underwriters Laboratories hizo ensayos en viviendas reales con muebles modernos. Desde que se abrió la ventilación hasta el flashover inducido, ¿cuánto tiempo pasó?",
    "o": [
     "Unos 2 minutos.",
     "Unos 4 minutos.",
@@ -674,7 +674,7 @@
    "id": 1988,
    "d": "normal",
    "cifra": 1,
-   "q": "Para que se produzca un backdraft, ¿qué fracción de combustible hace falta en el recinto?",
+   "q": "Para que se dé un backdraft, ¿qué proporción de combustible tiene que haber en el recinto?",
    "o": [
     "Más del 8 %.",
     "Más del 12 %.",
@@ -701,7 +701,7 @@
    "id": 1989,
    "d": "normal",
    "cifra": 1,
-   "q": "¿Qué concentración de monóxido de carbono difícilmente se sobrepasa en los incendios de interior?",
+   "q": "En los incendios de interior, ¿qué concentración de monóxido de carbono es difícil que se supere?",
    "o": [
     "El 5 %.",
     "El 12 %.",
@@ -728,7 +728,7 @@
    "id": 1990,
    "d": "normal",
    "cifra": 1,
-   "q": "¿Qué carga de combustible ha demostrado ser suficiente para que un incendio de interior alcance el estado de ILV?",
+   "q": "Para que un incendio de interior llegue al estado de ILV, ¿qué carga de combustible se ha visto que ya basta?",
    "o": [
     "200 MJ/m²",
     "400 MJ/m²",
@@ -755,7 +755,7 @@
    "id": 1991,
    "d": "normal",
    "cifra": 1,
-   "q": "En los modelos de incendio, el «factor de crecimiento» de cada combustible y entorno es el tiempo que tarda el incendio en alcanzar una potencia de…",
+   "q": "En los modelos de incendio, cada combustible y entorno tiene un «factor de crecimiento»: el tiempo que tarda el incendio en llegar a una potencia de…",
    "o": [
     "100 kW.",
     "500 kW.",
@@ -810,7 +810,7 @@
    "id": 1993,
    "d": "difícil",
    "cifra": 1,
-   "q": "Un incendio de interior consume 20 kg de oxígeno en 2 minutos. Aplicando la regla de Thornton, ¿qué potencia media tiene?",
+   "q": "Un incendio de interior consume 20 kg de oxígeno en 2 minutos. Con la regla de Thornton, ¿qué potencia media tiene?",
    "o": [
     "Unos 2,2 MW.",
     "Unos 131 MW.",
@@ -837,7 +837,7 @@
   {
    "id": 1994,
    "d": "normal",
-   "q": "El colchón de gases alcanza su punto de inflamabilidad, pero solo se inflama en zonas puntuales, sin generalizarse al recinto. ¿Cómo se llama?",
+   "q": "El colchón de gases llega a su punto de inflamabilidad, pero solo se inflama en zonas sueltas, sin extenderse a todo el recinto. ¿Cómo se llama esto?",
    "o": [
     "Flashover.",
     "Rollover.",
@@ -863,7 +863,7 @@
   {
    "id": 1995,
    "d": "normal",
-   "q": "Antes del flashover, ¿qué forma la «fracción de combustible» del colchón de gases?",
+   "q": "Antes del flashover, la «fracción de combustible» del colchón de gases, ¿de qué está formada?",
    "o": [
     "Productos de combustión completa y de combustión incompleta.",
     "Gases de pirólisis y productos de combustión completa.",
@@ -889,7 +889,7 @@
   {
    "id": 1996,
    "d": "normal",
-   "q": "¿Qué define a un incendio infraventilado?",
+   "q": "Un incendio infraventilado, ¿qué lo define?",
    "o": [
     "Llega a ILV sin haber pasado por flashover.",
     "Llega a ILV después de pasar por flashover.",
@@ -915,7 +915,7 @@
   {
    "id": 1997,
    "d": "normal",
-   "q": "En un ILV el recinto está lleno de gases de incendio a alta temperatura que, sin embargo, no arden. ¿Por qué, en la mayoría de los casos?",
+   "q": "En un ILV, el recinto está lleno de gases de incendio muy calientes y, aun así, no arden. ¿Por qué, en la mayoría de los casos?",
    "o": [
     "Los gases no llegan a su temperatura de inflamación.",
     "La mezcla es demasiado rica en combustible.",
@@ -941,7 +941,7 @@
   {
    "id": 1998,
    "d": "normal",
-   "q": "Flashover inducido por la ventilación y backdraft parten de un incendio infraventilado. ¿Qué los diferencia?",
+   "q": "El flashover inducido por la ventilación y el backdraft parten los dos de un incendio infraventilado. ¿En qué se diferencian?",
    "o": [
     "En el backdraft el incendio ya pasó por flashover.",
     "En el backdraft no hace falta un aporte de aire.",
@@ -967,7 +967,7 @@
   {
    "id": 1999,
    "d": "normal",
-   "q": "Al abrir un hueco en un recinto incendiado, una lámina de aire fresco entra por las zonas bajas, bajo el flujo de gases calientes que sale. ¿Cómo se llama esa lámina?",
+   "q": "Al abrir un hueco en un recinto incendiado, entra aire fresco por abajo en forma de lámina, por debajo de los gases calientes que salen. ¿Cómo se llama esa lámina?",
    "o": [
     "Corriente de gravedad.",
     "Colchón de aire fresco.",
@@ -993,7 +993,7 @@
   {
    "id": 2000,
    "d": "normal",
-   "q": "A diferencia del backdraft, ¿qué desencadena una explosión de humo?",
+   "q": "La explosión de humo, a diferencia del backdraft, ¿qué la desencadena?",
    "o": [
     "Un aporte repentino de aire a una mezcla muy rica.",
     "Una fuente de ignición en una mezcla ya en rango.",
@@ -1019,7 +1019,7 @@
   {
    "id": 2001,
    "d": "normal",
-   "q": "Según los estudios de Underwriters Laboratories, ¿por qué con mobiliario moderno el incendio llega antes al estado de ILV?",
+   "q": "Con muebles modernos, el incendio llega antes al estado de ILV. Según los estudios de Underwriters Laboratories, ¿por qué?",
    "o": [
     "Tiene menor poder calorífico y arde durante más tiempo.",
     "Las plantas abiertas reducen el aire de la vivienda.",
@@ -1045,7 +1045,7 @@
   {
    "id": 2002,
    "d": "normal",
-   "q": "En un incendio de contenido, ¿por dónde se propaga el fuego de una estancia a otra?",
+   "q": "En un incendio de contenido, el fuego pasa de una estancia a otra. ¿Por dónde?",
    "o": [
     "Por el espacio que las comunica.",
     "Por la propia estructura del edificio.",
@@ -1071,7 +1071,7 @@
   {
    "id": 2003,
    "d": "normal",
-   "q": "¿Cuál de estos indicadores anuncia un flashover próximo?",
+   "q": "¿Cuál de estas señales avisa de que el flashover está cerca?",
    "o": [
     "Pulsaciones: el incendio parece respirar y exhalar.",
     "Plano neutro casi al suelo pese a la ventilación.",
@@ -1098,7 +1098,7 @@
    "id": 2004,
    "d": "normal",
    "apl": 1,
-   "q": "Incendio en el salón de un piso: la ventana ha estallado y las llamas salen por fachada. ¿Cómo se clasifica?",
+   "q": "Arde el salón de un piso: la ventana ha estallado y las llamas salen por la fachada. ¿Cómo se clasifica este incendio?",
    "o": [
     "Incendio confinado, por estar en un recinto.",
     "Incendio de exterior, por romper por fachada.",
@@ -1126,7 +1126,7 @@
    "d": "normal",
    "apl": 1,
    "int": 1,
-   "q": "Llegáis a un local comercial cerrado. Por las rendijas el humo entra y sale a pulsos y el mando valora que el backdraft es inminente. ¿Qué cabe hacer?",
+   "q": "Llegáis a un local comercial cerrado. Por las rendijas, el humo entra y sale a pulsos, y el mando ve que el backdraft es inminente. ¿Qué se puede hacer?",
    "o": [
     "Asegurar que el personal está fuera, en defensiva.",
     "Ataque indirecto entreabriendo la puerta de acceso.",
@@ -1153,7 +1153,7 @@
    "id": 2006,
    "d": "normal",
    "apl": 1,
-   "q": "En un ILV, un bombero mantiene la puerta de acceso entornada al ancho de la manguera mientras el equipo avanza. ¿Por qué limita eso la potencia del incendio?",
+   "q": "En un ILV, un bombero deja la puerta de acceso entornada, al ancho de la manguera, mientras el equipo avanza. ¿Por qué eso limita la potencia del incendio?",
    "o": [
     "Mantiene el plano neutro a media altura.",
     "Depende del área y la altura del hueco.",
@@ -1180,7 +1180,7 @@
    "id": 2007,
    "d": "normal",
    "apl": 1,
-   "q": "Según NFPA 921, el backdraft es una deflagración. Según la teoría del fuego, ¿a qué velocidad avanza el frente de esa combustión?",
+   "q": "Para la NFPA 921, el backdraft es una deflagración. ¿A qué velocidad avanza el frente de esa combustión?",
    "o": [
     "A kilómetros por segundo: es una detonación.",
     "A metros por segundo, por debajo del sonido.",
@@ -1207,7 +1207,7 @@
    "id": 2008,
    "d": "difícil",
    "apl": 1,
-   "q": "Dos ILV con el mismo hueco de ventilación: uno en una habitación pequeña y otro en un salón mucho mayor. ¿Cuál tendrá, en principio, menos potencia?",
+   "q": "Dos ILV con el mismo hueco de ventilación: uno en una habitación pequeña y otro en un salón mucho más grande. En principio, ¿cuál tendrá menos potencia?",
    "o": [
     "El del salón grande.",
     "El de la habitación pequeña.",
@@ -1234,7 +1234,7 @@
    "id": 2009,
    "d": "normal",
    "ex": 1,
-   "q": "Según la NFPA 921, el flashover es la fase transitoria del incendio de interior en la que…",
+   "q": "La NFPA 921 define el flashover como la fase de transición del incendio de interior en la que…",
    "o": [
     "las superficies expuestas a la convección alcanzan su temperatura de inflamación casi a la vez.",
     "las superficies expuestas a la radiación alcanzan su temperatura de inflamación casi a la vez.",
@@ -1262,7 +1262,7 @@
    "d": "normal",
    "dib": 1,
    "img": "<svg viewBox=\"0 0 300 180\" role=\"img\" aria-label=\"Sección de un recinto con un foco de fuego en el suelo a la izquierda y una puerta abierta en la pared derecha. La mitad superior está ocupada por una capa gris de gases de incendio y la inferior por aire fresco; entre ambas, una línea discontinua horizontal. En la capa inferior, junto a la puerta, un interrogante\"><rect x=\"22\" y=\"22\" width=\"236\" height=\"62\" fill=\"currentColor\" fill-opacity=\"0.22\"/><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linejoin=\"round\"><polyline points=\"258,50 258,20 20,20 20,160 258,160\"/><line x1=\"258\" y1=\"160\" x2=\"258\" y2=\"155\"/></g><line x1=\"22\" y1=\"84\" x2=\"290\" y2=\"84\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-dasharray=\"6 4\"/><path d=\"M60,160 L70,132 L78,146 L86,124 L96,160 Z\" fill=\"currentColor\" fill-opacity=\"0.6\"/><g fill=\"currentColor\" font-family=\"sans-serif\" font-size=\"13\" text-anchor=\"middle\"><text x=\"140\" y=\"56\">gases de incendio</text><text x=\"140\" y=\"118\">aire fresco</text><text x=\"230\" y=\"140\" font-size=\"22\" font-weight=\"bold\">?</text><text x=\"282\" y=\"110\" font-size=\"11\">puerta</text><text x=\"282\" y=\"124\" font-size=\"11\">abierta</text><text x=\"78\" y=\"176\" font-size=\"11\">foco</text></g></svg>",
-   "q": "El esquema muestra un recinto en fase de crecimiento. ¿Qué presión hay en el punto marcado con «?» respecto a la exterior?",
+   "q": "El esquema muestra un recinto en fase de crecimiento. En el punto marcado con «?», ¿cómo es la presión comparada con la de fuera?",
    "o": [
     "Igual a la exterior.",
     "Superior a la exterior.",
@@ -1288,7 +1288,7 @@
   {
    "id": 2011,
    "cifra": 1,
-   "q": "En el ataque indirecto, ¿qué apertura de cono indica su tabla de ejecución?",
+   "q": "En el ataque indirecto, ¿cuánto hay que abrir el cono?",
    "o": [
     "Entre 15º y 30º",
     "Entre 0º y 15º",
@@ -1315,7 +1315,7 @@
   {
    "id": 2012,
    "cifra": 1,
-   "q": "En el ataque exterior ofensivo o «ablandado», ¿cuánto duran las pulsaciones contra el techo?",
+   "q": "En el ataque exterior ofensivo, o «ablandado», las pulsaciones contra el techo, ¿cuánto duran?",
    "o": [
     "De 5 a 30 segundos",
     "De 3 a 20 segundos",
@@ -1342,7 +1342,7 @@
   {
    "id": 2013,
    "cifra": 1,
-   "q": "En el ataque indirecto, tras cada pulsación se hace una pausa. ¿Cuánto dura según su tabla de ejecución?",
+   "q": "En el ataque indirecto, después de cada pulsación se hace una pausa. ¿Cuánto dura?",
    "o": [
     "Entre 3 y 20 segundos",
     "Entre 15 y 45 segundos",
@@ -1369,7 +1369,7 @@
   {
    "id": 2014,
    "cifra": 1,
-   "q": "Según las últimas tendencias en enfriamiento de gases, ¿qué ángulo respecto a la horizontal debe llevar el chorro?",
+   "q": "Con las últimas tendencias en enfriamiento de gases, ¿qué ángulo con la horizontal tiene que llevar el chorro?",
    "o": [
     "Unos 30º",
     "Unos 45º",
@@ -1396,7 +1396,7 @@
   {
    "id": 2015,
    "cifra": 1,
-   "q": "¿Qué caudal se emplea en el ataque indirecto?",
+   "q": "En el ataque indirecto, ¿qué caudal se usa?",
    "o": [
     "De 100 a 250 lpm",
     "De 50 a 250 lpm",
@@ -1423,7 +1423,7 @@
   {
    "id": 2016,
    "cifra": 1,
-   "q": "Partiendo de un colchón a 600 ºC, ¿por debajo de qué porcentaje de agua evaporada en el propio colchón se produce una clara expansión de los gases?",
+   "q": "Con un colchón a 600 ºC, ¿por debajo de qué porcentaje de agua evaporada en el propio colchón los gases se expanden claramente?",
    "o": [
     "20 %",
     "10 %",
@@ -1450,7 +1450,7 @@
   {
    "id": 2017,
    "cifra": 1,
-   "q": "Al enfriar un colchón de 600 ºC a 200 ºC, solo el 10 % del agua se evapora en los gases y el resto en las paredes. ¿Qué le pasa al colchón?",
+   "q": "Se enfría un colchón de 600 ºC a 200 ºC. Solo el 10 % del agua se evapora en los gases; el resto, en las paredes. ¿Qué le pasa al colchón?",
    "o": [
     "Se expande un 50 %",
     "Se contrae un 20 %",
@@ -1477,7 +1477,7 @@
   {
    "id": 2018,
    "cifra": 1,
-   "q": "Tras varios accidentes mortales, ¿qué caudal mínimo disponible para la progresión interior fijó Francia por ley?",
+   "q": "Francia, tras varios accidentes mortales, fijó por ley un caudal mínimo disponible para progresar por el interior. ¿Cuál es?",
    "o": [
     "378 lpm",
     "475 lpm",
@@ -1504,7 +1504,7 @@
   {
    "id": 2019,
    "cifra": 1,
-   "q": "Según los estudios de Grimwood y Barnett, ¿qué caudal se apunta para incendios en superficies amplias, de más de 100 m²?",
+   "q": "Para incendios en superficies amplias, de más de 100 m², ¿qué caudal apuntan los estudios de Grimwood y Barnett?",
    "o": [
     "5 lpm por m²",
     "24 lpm por m²",
@@ -1532,7 +1532,7 @@
    "id": 2020,
    "d": "difícil",
    "apl": 1,
-   "q": "Incendio en una vivienda de 50 m² con una potencia estimada de 15 MW. Según el criterio de Grimwood, ¿qué caudal disponible hace falta?",
+   "q": "Arde una vivienda de 50 m² y se estima una potencia de 15 MW. Con el criterio de Grimwood, ¿qué caudal disponible hace falta?",
    "o": [
     "75 lpm",
     "250 lpm",
@@ -1559,7 +1559,7 @@
    "id": 2021,
    "cifra": 1,
    "int": 1,
-   "q": "Ventilación vertical con gases a 500 ºC: la salida mide 1,5 veces la entrada (r = 1,5). Según la tabla de rendimientos, ¿qué rendimiento se obtiene?",
+   "q": "Ventilación vertical con los gases a 500 ºC. El hueco de salida mide 1,5 veces el de entrada (r = 1,5). ¿Qué rendimiento se consigue?",
    "o": [
     "50 %",
     "71 %",
@@ -1588,7 +1588,7 @@
    "id": 2022,
    "d": "difícil",
    "apl": 1,
-   "q": "Ventilación vertical: el hueco de salida en cubierta mide 2 m² y la única entrada, una puerta, 1 m². ¿Qué conviene hacer para mejorar el rendimiento?",
+   "q": "Ventilación vertical: en cubierta hay un hueco de salida de 2 m² y la única entrada es una puerta de 1 m². ¿Qué conviene hacer para que rinda mejor?",
    "o": [
     "Ampliar la entrada hasta unos 4 m²",
     "Reducir la salida hasta unos 0,5 m²",
@@ -1614,7 +1614,7 @@
   {
    "id": 2023,
    "apl": 1,
-   "q": "Un equipo progresa con enfriamiento de gases y, al llegar a una habitación, ve con claridad los combustibles que arden. ¿Qué debe hacer?",
+   "q": "Un equipo avanza enfriando gases y, al llegar a una habitación, ve claramente los combustibles que arden. ¿Qué debe hacer?",
    "o": [
     "Pasar a ataque directo sobre el foco",
     "Seguir enfriando gases hasta su no inflamación",
@@ -1640,7 +1640,7 @@
   },
   {
    "id": 2024,
-   "q": "Antes se lanzaban pulsaciones cortas casi verticales al techo: si las gotas caían sin evaporarse, se seguía enfriando. ¿Por qué no es un criterio válido?",
+   "q": "Antes se lanzaban pulsaciones cortas, casi verticales, al techo: si las gotas caían sin evaporarse, se seguía enfriando. ¿Por qué no sirve como criterio?",
    "o": [
     "Solo mide si el colchón evapora el agua",
     "Solo mide la temperatura del plano neutro",
@@ -1666,7 +1666,7 @@
   },
   {
    "id": 2025,
-   "q": "Bien aplicado, ¿qué efecto puede tener el enfriamiento de gases sobre el plano neutro del recinto?",
+   "q": "El enfriamiento de gases, bien hecho, ¿qué puede hacer con el plano neutro del recinto?",
    "o": [
     "Lo eleva",
     "Lo baja",
@@ -1692,7 +1692,7 @@
   },
   {
    "id": 2026,
-   "q": "En el ablandado se lanza desde el exterior un chorro sólido contra un punto fijo del techo. ¿Por qué no se usa un chorro en cono?",
+   "q": "En el ablandado se lanza desde fuera un chorro sólido contra un punto fijo del techo. ¿Por qué no se usa un chorro en cono?",
    "o": [
     "Bloquearía la salida de gases por el hueco",
     "No formaría una película de agua en el foco",
@@ -1719,7 +1719,7 @@
   },
   {
    "id": 2027,
-   "q": "Durante un ataque defensivo contra la propagación, el agua empieza a escurrir por la pared que se está mojando. ¿Qué indica?",
+   "q": "En un ataque defensivo contra la propagación, el agua empieza a escurrir por la pared que estáis mojando. ¿Qué indica eso?",
    "o": [
     "Que ya sobra agua en ese punto",
     "Que el cono está demasiado cerrado",
@@ -1745,7 +1745,7 @@
   },
   {
    "id": 2028,
-   "q": "Al elegir el caudal de una intervención, ¿qué es el caudal óptimo?",
+   "q": "Al elegir el caudal de una intervención, ¿a qué se llama caudal óptimo?",
    "o": [
     "El que extingue con el mínimo gasto de agua",
     "El mínimo con el que se consigue la extinción",
@@ -1772,7 +1772,7 @@
   },
   {
    "id": 2029,
-   "q": "¿Qué inconveniente tiene confinar un incendio cerrando puertas y ventanas?",
+   "q": "Confinar un incendio cerrando puertas y ventanas tiene un inconveniente. ¿Cuál?",
    "o": [
     "El plano neutro baja hasta el suelo",
     "Se pierde el equilibrio térmico del recinto",
@@ -1798,7 +1798,7 @@
   },
   {
    "id": 2030,
-   "q": "En una progresión interior con el recinto confinado, un bombero se queda fuera, junto a la puerta. ¿Qué hace con ella?",
+   "q": "Progresión interior con el recinto confinado: un bombero se queda fuera, junto a la puerta. ¿Qué hace con ella?",
    "o": [
     "La mantiene entornada al paso de la manguera",
     "La mantiene abierta del todo para la retirada",
@@ -1824,7 +1824,7 @@
   },
   {
    "id": 2031,
-   "q": "La cortina de bloqueo de humo deja una pequeña entrada de aire por su parte baja. ¿Para qué sirve esa entrada?",
+   "q": "La cortina de bloqueo de humo deja una pequeña entrada de aire por abajo. ¿Para qué sirve?",
    "o": [
     "Para mantener la estratificación del recinto",
     "Para evacuar el humo ya frío por la zona baja",
@@ -1851,7 +1851,7 @@
   },
   {
    "id": 2032,
-   "q": "¿Qué persigue la técnica de ataque indirecto?",
+   "q": "Cuando se ataca un incendio de interior de forma indirecta, ¿qué se busca conseguir?",
    "o": [
     "Extinguir inundando el recinto con vapor",
     "Reducir la inflamabilidad del colchón de gases",
@@ -1880,7 +1880,7 @@
    "id": 2033,
    "dib": 1,
    "img": "<svg viewBox=\"0 0 300 190\" role=\"img\" aria-label=\"Vista frontal del recinto desde la puerta: el colchón de gases ocupa la mitad superior. El chorro dibuja una T: dos tiempos en una línea horizontal en la parte alta, marcados 1 y 2, y un tercero en vertical por el centro, marcado 3, que empieza arriba y baja\"><rect x=\"20\" y=\"15\" width=\"260\" height=\"160\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"/><rect x=\"21.5\" y=\"16.5\" width=\"257\" height=\"62\" fill=\"currentColor\" fill-opacity=\"0.15\"/><line x1=\"20\" y1=\"80\" x2=\"280\" y2=\"80\" stroke=\"currentColor\" stroke-width=\"1.2\" stroke-dasharray=\"5 4\"/><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\"><line x1=\"60\" y1=\"45\" x2=\"148\" y2=\"45\"/><line x1=\"152\" y1=\"45\" x2=\"240\" y2=\"45\"/><line x1=\"150\" y1=\"52\" x2=\"150\" y2=\"140\"/></g><path d=\"M140,138 L150,156 L160,138 Z\" fill=\"currentColor\"/><g fill=\"currentColor\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\"><text x=\"104\" y=\"36\">1</text><text x=\"196\" y=\"36\">2</text><text x=\"168\" y=\"110\">3</text></g><g fill=\"currentColor\" font-family=\"sans-serif\" font-size=\"11\" text-anchor=\"middle\"><text x=\"235\" y=\"72\">colchón de gases</text><text x=\"235\" y=\"96\">capa inferior</text></g></svg>",
-   "q": "En un ataque indirecto, el punta de lanza mueve el chorro en tres tiempos como en el dibujo. ¿Cuándo es preferible este movimiento?",
+   "q": "En un ataque indirecto, el punta de lanza mueve el chorro en tres tiempos, como en el dibujo. ¿Cuándo conviene más este movimiento?",
    "o": [
     "En primeras pulsaciones o gran gradiente térmico",
     "En aplicaciones sucesivas o en recintos muy amplios",
@@ -1907,7 +1907,7 @@
   {
    "id": 2034,
    "ex": 1,
-   "q": "Acceso a través de puerta: tras la evaluación, las condiciones aún no permiten entrar. ¿Qué pasos se repiten?",
+   "q": "Entrada por una puerta: tras evaluar, todavía no se puede entrar. ¿Qué pasos se repiten?",
    "o": [
     "Las dos pulsaciones profundas y el cierre de la puerta",
     "La pulsación sobre la puerta y la observación interior",
@@ -1934,7 +1934,7 @@
   {
    "id": 2035,
    "apl": 1,
-   "q": "Vais a hacer un ataque defensivo contra la propagación con el caudal de su tabla. Según la equivalencia de lanzas de Hidráulica, ¿cuál lo cubre con su selector?",
+   "q": "Vais a hacer un ataque defensivo contra la propagación, que pide un caudal bajo, de 50 a 100 l/min. ¿Qué lanza da ese caudal con su selector?",
    "o": [
     "La lanza de 25 mm",
     "La lanza de 45 mm",
@@ -1962,7 +1962,7 @@
    "id": 2036,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "Según el número de Reynolds, ¿por debajo de qué valor el movimiento de un líquido en una conducción es laminar?",
+   "q": "Un líquido circula por una conducción. Según el número de Reynolds, ¿por debajo de qué valor el movimiento es laminar?",
    "o": [
     "R < 4000",
     "R < 3000",
@@ -1989,7 +1989,7 @@
    "id": 2037,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "Para calcular la densidad relativa de un líquido o un sólido, ¿qué sustancia se toma como patrón?",
+   "q": "Para sacar la densidad relativa de un líquido o un sólido, ¿con qué se compara?",
    "o": [
     "Agua a 15 ºC y 1 atmósfera.",
     "Agua a 4 ºC y 1 atmósfera.",
@@ -2016,7 +2016,7 @@
    "id": 2038,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "¿A qué equivale 1 bar?",
+   "q": "Un bar, ¿a cuánto equivale?",
    "o": [
     "1,033 kg/cm²",
     "10,33 m.c.a.",
@@ -2043,7 +2043,7 @@
    "id": 2039,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "Al nivel del mar, el manómetro de la bomba marca 3 bar. ¿Cuál es, aproximadamente, la presión absoluta del agua?",
+   "q": "Estamos al nivel del mar y el manómetro de la bomba marca 3 bar. ¿Qué presión absoluta tiene el agua, más o menos?",
    "o": [
     "3 bar",
     "2 bar",
@@ -2070,7 +2070,7 @@
    "id": 2040,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "Una lanza va abriendo su chorro en un cono cada vez más ancho. ¿Con qué ángulo queda el empuje sobre el portador aproximadamente anulado?",
+   "q": "Una lanza va abriendo el chorro en un cono cada vez más ancho. ¿Con qué ángulo de cono el portador casi deja de notar el empuje?",
    "o": [
     "Con unos 180º.",
     "Con unos 120º.",
@@ -2098,7 +2098,7 @@
    "id": 2041,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "Con 7 kg/cm² en punta, ¿qué caudal nominal da una lanza de 25 mm?",
+   "q": "Una lanza de 25 mm con 7 kg/cm² en punta, ¿qué caudal nominal da?",
    "o": [
     "150-500 l/min",
     "300-750 l/min",
@@ -2126,7 +2126,7 @@
    "id": 2042,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "Con el mismo caudal, se sustituye una manguera por otra de la mitad de diámetro. ¿Por cuánto se multiplica la pérdida de carga continua?",
+   "q": "Con el mismo caudal, cambiáis una manguera por otra de la mitad de diámetro. ¿Por cuánto se multiplica la pérdida de carga continua?",
    "o": [
     "Por 4.",
     "Por 32.",
@@ -2153,7 +2153,7 @@
    "id": 2043,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "Un bidón cerrado de 50 dm³ y 30 kg de masa se sumerge entero en agua dulce. ¿Qué fuerza neta actúa sobre él?",
+   "q": "Un bidón cerrado de 50 dm³ y 30 kg se mete entero en agua dulce. ¿Qué fuerza neta actúa sobre él?",
    "o": [
     "20 kgf hacia arriba.",
     "30 kgf hacia abajo.",
@@ -2180,7 +2180,7 @@
    "id": 2044,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "¿Cómo varía la viscosidad al aumentar la temperatura?",
+   "q": "Cuando sube la temperatura, ¿qué le pasa a la viscosidad?",
    "o": [
     "Disminuye en los líquidos y aumenta en los gases.",
     "Disminuye tanto en los líquidos como en los gases.",
@@ -2206,7 +2206,7 @@
    "id": 2046,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "Entre líquidos de naturaleza parecida y a la misma temperatura, ¿cuál tiene menor presión de vapor?",
+   "q": "Tenemos líquidos parecidos, todos a la misma temperatura. ¿Cuál tiene menos presión de vapor?",
    "o": [
     "El de mayor peso molecular.",
     "El de menor peso molecular.",
@@ -2232,7 +2232,7 @@
    "id": 2047,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "El agua sube a un piso superior por una tubería de sección constante. Según Bernoulli, ¿qué energía aumenta y a costa de cuál?",
+   "q": "El agua sube a un piso superior por una tubería que no cambia de sección. Según Bernoulli, ¿qué energía aumenta y a costa de cuál?",
    "o": [
     "La potencial, a costa de la presión.",
     "La cinética, a costa de la potencial.",
@@ -2258,7 +2258,7 @@
    "id": 2048,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "En la curva característica de una bomba centrífuga, ¿cuándo es máxima la altura manométrica?",
+   "q": "En la curva característica de una bomba centrífuga, ¿en qué momento llega la altura manométrica a su máximo?",
    "o": [
     "Con el caudal nominal, en el punto óptimo.",
     "Con caudal nulo: válvulas cerradas.",
@@ -2284,7 +2284,7 @@
    "id": 2049,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "Hay que impulsar agua a un punto muy alto acoplando dos bombas. ¿Qué acoplamiento conviene y qué se consigue?",
+   "q": "Hay que llevar agua a un punto muy alto juntando dos bombas. ¿Cómo conviene acoplarlas y qué se consigue?",
    "o": [
     "En serie: suman sus alturas con el mismo caudal.",
     "En paralelo: suman sus caudales a la misma altura.",
@@ -2311,7 +2311,7 @@
    "id": 2050,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "¿Por qué el caudal real que sale por una lanza es menor que el teórico calculado con Torricelli?",
+   "q": "El caudal real que sale por una lanza es menor que el teórico de Torricelli. ¿Por qué?",
    "o": [
     "Por la contracción de la vena líquida al salir.",
     "Por el rozamiento del chorro con el aire tras salir.",
@@ -2338,7 +2338,7 @@
    "id": 2051,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "¿Por qué el golpe de ariete es peligroso para quien maneja una instalación en funcionamiento?",
+   "q": "El golpe de ariete, ¿por qué es peligroso para quien maneja una instalación en marcha?",
    "o": [
     "Porque corta de golpe el caudal en punta de lanza.",
     "Porque dispara de golpe la reacción de la lanza.",
@@ -2365,7 +2365,7 @@
    "id": 2052,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "Hay que achicar un pozo con el agua 20 m por debajo de la autobomba, situada en el brocal. ¿Qué ocurrirá al intentar aspirar?",
+   "q": "Hay que achicar un pozo. La autobomba está en el brocal y el agua, 20 m más abajo. ¿Qué pasará al intentar aspirar?",
    "o": [
     "Aspirará con dos bombas en serie en el brocal.",
     "No aspirará: el tope teórico es de 10,33 m.",
@@ -2392,7 +2392,7 @@
    "id": 2053,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "Un premezclador de espumante intercalado en el tendido absorbe el espumógeno del bidón sin bomba propia. ¿Qué lo hace posible?",
+   "q": "Un premezclador de espumante, metido en el tendido, aspira el espumógeno del bidón sin tener bomba propia. ¿Cómo lo consigue?",
    "o": [
     "Al estrecharse el paso, sube la presión y empuja al bidón.",
     "Al estrecharse, sube la velocidad y baja la presión.",
@@ -2446,7 +2446,7 @@
    "id": 2055,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "Una autobomba alimentada desde su propio depósito trabaja muy acelerada con una instalación de muy poca pérdida de carga. Suena como si golpeara grava. ¿Qué ocurre?",
+   "q": "Una autobomba tira de su propio depósito, muy acelerada, y la instalación apenas tiene pérdida de carga. Suena como si golpeara grava. ¿Qué está pasando?",
    "o": [
     "Golpe de ariete por exceso de presión en lanza.",
     "Cavitación por demanda excesiva de caudal.",
@@ -2473,7 +2473,7 @@
    "id": 2056,
    "t": "Hidráulica",
    "d": "difícil",
-   "q": "Aspiráis de un embalse a 1.000 m de altitud (presión atmosférica: 9,11 m.c.a.) con el agua a 30 ºC (presión de vapor: 0,043 kg/cm²). Sin pérdidas y con vacío perfecto, ¿altura máxima de aspiración?",
+   "q": "Aspiráis de un embalse a 1.000 m de altitud (presión atmosférica: 9,11 m.c.a.) con el agua a 30 ºC (presión de vapor: 0,043 kg/cm²). Sin pérdidas y con vacío perfecto, ¿hasta qué altura podéis aspirar como máximo?",
    "o": [
     "9,07 m",
     "8,68 m",
@@ -2502,7 +2502,7 @@
    "id": 2057,
    "t": "Hidráulica",
    "d": "difícil",
-   "q": "En una prensa hidráulica el émbolo pequeño mide 2 cm² y el grande 0,02 m². Si se aplican 10 kgf sobre el pequeño, ¿qué fuerza da el grande?",
+   "q": "En una prensa hidráulica, el émbolo pequeño mide 2 cm² y el grande 0,02 m². Si empujáis el pequeño con 10 kgf, ¿qué fuerza da el grande?",
    "o": [
     "100 kgf",
     "10 kgf",
@@ -2529,7 +2529,7 @@
    "id": 2059,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "Tras montar un tendido, lo dejáis cargado y en espera junto a la puerta. ¿Cómo se deja la lanza?",
+   "q": "Habéis montado un tendido y lo dejáis cargado, esperando junto a la puerta. ¿Cómo dejáis la lanza?",
    "o": [
     "En chorro pleno: abre con más alcance.",
     "En chorro a caudal mínimo: abre gastando menos.",
@@ -2556,7 +2556,7 @@
    "id": 2060,
    "t": "Hidráulica",
    "d": "normal",
-   "q": "En el depósito abierto del dibujo, lleno de agua, hay tres orificios iguales. ¿Por cuál sale el agua con más velocidad?",
+   "q": "En el dibujo hay un depósito abierto, lleno de agua, con tres orificios iguales. ¿Por cuál sale el agua más rápido?",
    "o": [
     "Por el 1, el de más arriba.",
     "Por el 3, el más profundo.",
