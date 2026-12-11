@@ -1,0 +1,85 @@
+// Día: reglas puras de las preguntas del día (11/12/2026).
+// Un solo sitio para: qué horas tiene un día, cuándo abre cada una, qué pregunta le toca,
+// cuánto vale y cómo se clasifica una respuesta, el resultado de un día y la racha.
+// No toca la pantalla, ni Firebase, ni la hora real: todo lo que necesita se le pasa.
+// Se carga en index.html como script normal (deja globalThis.Dia) y en las pruebas con import.
+(function (root) {
+  'use strict';
+
+  // ----- Plan de horas -----
+  const HORAS = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+  // Pregunta extra de deducir a las 20:00: si el día de plan.json trae 13 ids, el 13.º es la extra (hora interna 21).
+  const HX = 21;
+  const horas = ids => (ids && ids.length > 12 ? HORAS.concat([HX]) : HORAS);
+  const abre = h => (h === HX ? 20 : h);
+  const etiquetaHora = h => (h === HX ? '20:00 · extra' : h + ':00');
+  const indiceHora = h => (h === HX ? 12 : h - 9);
+  const idDeHora = (ids, h) => (ids ? ids[indiceHora(h)] : undefined);
+
+  // ----- Resultado de una hora -----
+  // Entrada guardada: {id, a, wa?, esc?, sab?}. a = opción elegida, o null si fue en blanco
+  // o si el escudo la salvó (entonces wa guarda la opción que se eligió de verdad).
+  const enBlanco = a => a === null || a === undefined;
+  const puntos = (a, q) => (enBlanco(a) ? 0 : a === q.c ? 1 : -0.33);
+
+  // Devuelve todo lo que una pantalla necesita saber de una hora respondida (o no).
+  //   clase: 'ok' acierto · 'ko' fallo · 'bl' en blanco o salvada por el escudo · 'no' sin responder
+  function resultado(e, q) {
+    if (!e || !q) return { hecha: !!e, clase: 'no', puntos: 0, etiqueta: 'Sin responder', escudo: false, tu: undefined };
+    const escudo = e.wa !== undefined;
+    const blanco = enBlanco(e.a);
+    const clase = escudo || blanco ? 'bl' : e.a === q.c ? 'ok' : 'ko';
+    return {
+      hecha: true,
+      clase,
+      puntos: escudo ? 0 : puntos(e.a, q),
+      etiqueta: escudo ? 'Escudo' : blanco ? 'En blanco' : clase === 'ok' ? '+1' : '−0,33',
+      escudo,
+      tu: escudo ? e.wa : e.a,
+    };
+  }
+  // Código compacto de la respuesta para el ranking: 'b' en blanco, 'o' acierto, 'x'+opción fallo.
+  function codigo(e, q) {
+    const r = resultado(e, q);
+    return r.clase === 'ok' ? 'o' : r.clase === 'ko' ? 'x' + e.a : 'b';
+  }
+
+  // ----- Resultado de un día -----
+  // entradas: S.daily[k] (objeto hora → entrada) · ids: plan del día · byId: id → pregunta
+  const clasesDia = (entradas, ids, byId) =>
+    horas(ids).map(h => { const e = (entradas || {})[h]; return resultado(e, e && byId(e.id)).clase; });
+  const netasDia = (entradas, byId) =>
+    Object.values(entradas || {}).reduce((t, e) => { const q = byId(e.id); return t + (q ? resultado(e, q).puntos : 0); }, 0);
+  const aciertosDia = (entradas, byId) =>
+    Object.values(entradas || {}).filter(e => { const q = byId(e.id); return q && resultado(e, q).clase === 'ok'; }).length;
+  const diaHecho = (entradas, ids) => !!ids && horas(ids).every(h => (entradas || {})[h]);
+  const diaPerfecto = (entradas, ids, byId) =>
+    horas(ids).every(h => { const e = (entradas || {})[h]; return resultado(e, e && byId(e.id)).clase === 'ok'; });
+
+  // ----- Fechas (claves AAAA-MM-DD en UTC) -----
+  const parse = k => { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+  const keyOf = t => new Date(t).toISOString().slice(0, 10);
+  const dow = k => new Date(parse(k)).getUTCDay();
+
+  // ----- Racha -----
+  // Días seguidos hechos hasta hoy. Hoy cuenta si ya está hecho; si no, la racha sigue viva.
+  // Se saltan los domingos y los días que no cuentan (sin plan). Mira como mucho 400 días atrás.
+  function racha(hoy, { cuenta, hecho }) {
+    let n = 0, t = parse(hoy);
+    if (hecho(hoy)) n++;
+    t -= 864e5;
+    for (let i = 0; i < 400; i++, t -= 864e5) {
+      const k = keyOf(t);
+      if (dow(k) === 0 || !cuenta(k)) continue;
+      if (hecho(k)) n++; else break;
+    }
+    return n;
+  }
+
+  root.Dia = {
+    HORAS, HX, horas, abre, etiquetaHora, indiceHora, idDeHora,
+    puntos, resultado, codigo,
+    clasesDia, netasDia, aciertosDia, diaHecho, diaPerfecto,
+    parse, keyOf, dow, racha,
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
