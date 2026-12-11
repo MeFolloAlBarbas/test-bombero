@@ -327,8 +327,9 @@ test('la web enlaza Privacidad y se presenta bien al compartir',()=>{
   assert.match(html,/<meta property="og:image" content="[^"]+og-v4.jpg">/);
   assert.match(html,/<meta name="twitter:card" content="summary_large_image">/);
   assert.match(html,/<link rel="preconnect" href="https:\/\/fonts.googleapis.com">/);
-  // 9/12: el usuario deja un solo enlace a Privacidad, el de «Sincronización y copias» de Monkey.
-  assert.match(read('monkey/main.js'),/href="privacidad.html"/);
+  // 11/12: Privacidad se enlaza en la entrada y bajo el pie de Inicio; el usuario quita el de «Sincronización y copias» de Monkey.
+  assert.match(html,/href="privacidad.html"/);
+  assert.doesNotMatch(read('monkey/main.js'),/href="privacidad.html"/);
   assert.ok(fs.existsSync(path.join(root,'img/og-v4.jpg')));
   const priv=read('privacidad.html');
   assert.match(priv,/prefers-color-scheme:dark/);
