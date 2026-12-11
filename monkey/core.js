@@ -30,8 +30,11 @@ export function relearningIntervals(interval,max=16){
   return {hard:H,good:G};
 }
 export function clamp(n,min,max){return Math.max(min,Math.min(max,n));}
+// Formateadores de fecha reutilizados (11/12): crear un Intl.DateTimeFormat es caro y localDayKey se llama cientos de veces por tarjeta
+const FMT=new Map();
+function fmtDe(tipo,timeZone){const k=tipo+'|'+timeZone;let f=FMT.get(k);if(!f){f=new Intl.DateTimeFormat('en-CA',tipo==='d'?{timeZone,year:'numeric',month:'2-digit',day:'2-digit'}:{timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});FMT.set(k,f)}return f}
 export function localDayKey(ms=Date.now(),timeZone=DEFAULT_CONFIG.timezone){
-  const p={}; new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(ms)).forEach(x=>p[x.type]=x.value);
+  const p={}; fmtDe('d',timeZone).formatToParts(new Date(ms)).forEach(x=>p[x.type]=x.value);
   return `${p.year}-${p.month}-${p.day}`;
 }
 export function dayNumber(key){const [y,m,d]=key.split('-').map(Number);return Math.floor(Date.UTC(y,m-1,d)/DAY_MS);}
@@ -54,7 +57,7 @@ export function addEffectiveDays(fromKey,count,calendar=DEFAULT_CONFIG.week){
 export function instantForDayStart(key,timeZone=DEFAULT_CONFIG.timezone){
   // 00:00 local is resolved by iteratively correcting a UTC guess; handles DST boundaries.
   const [y,m,d]=key.split('-').map(Number); let guess=Date.UTC(y,m-1,d);
-  const fmt=new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+  const fmt=fmtDe('t',timeZone);
   for(let i=0;i<4;i++){
     const p={};fmt.formatToParts(new Date(guess)).forEach(x=>p[x.type]=x.value);
     const shown=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second);
