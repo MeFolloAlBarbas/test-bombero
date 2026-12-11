@@ -4,6 +4,8 @@
 #   texto (por defecto): un .txt por manual con marcas «=== Página N del PDF ===» (para buscar con grep).
 #   Destino por defecto: /tmp/temario  (NUNCA dentro del repo: el repo es público).
 # Para cifrar un manual nuevo: TEMARIO_CLAVE=... sh scripts/temario.sh cifrar "Bloque II - Tema NN - Título.pdf"
+# Mazos de tarjetas: TEMARIO_CLAVE=... sh scripts/temario.sh mazo "/ruta/<Tema> α.apkg"  (cifra en temario/mazos/)
+#                    TEMARIO_CLAVE=... sh scripts/temario.sh mazos /tmp/mazos       (los descifra fuera del repo)
 set -e
 cd "$(dirname "$0")/.."
 [ -n "$TEMARIO_CLAVE" ] || { echo "Falta TEMARIO_CLAVE"; exit 1; }
@@ -15,10 +17,17 @@ if [ "$QUE" = cifrar ]; then
   openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:TEMARIO_CLAVE -in "/tmp/$n.txt" -out "temario/texto/$n.txt.enc"
   rm -f "/tmp/$n.txt"; echo "Cifrado: $n (añádelo a temario/indice.json y a tandas/TEMARIO_BASES.md)"; exit 0
 fi
+if [ "$QUE" = mazo ]; then
+  f="$2"; n=$(basename "$f")
+  mkdir -p temario/mazos
+  openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:TEMARIO_CLAVE -in "$f" -out "temario/mazos/$n.enc"
+  echo "Cifrado: temario/mazos/$n.enc (actualiza su entrada en temario/mazos/indice.json)"; exit 0
+fi
+[ "$QUE" = mazos ] && DEST=${2:-/tmp/mazos}
 case "$DEST" in "$(pwd)"*) echo "El destino no puede estar dentro del repo"; exit 1;; esac
 mkdir -p "$DEST"
-for sub in texto pdf; do
-  [ "$QUE" = todo ] || [ "$QUE" = "$sub" ] || continue
+for sub in texto pdf mazos; do
+  [ "$QUE" = "$sub" ] || { [ "$QUE" = todo ] && [ "$sub" != mazos ]; } || continue
   for f in temario/$sub/*.enc; do
     n=$(basename "$f" .enc)
     openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:TEMARIO_CLAVE -in "$f" -out "$DEST/$n"
