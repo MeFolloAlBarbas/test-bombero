@@ -51,12 +51,12 @@ export class MotorWebLLM {
   // importar: () => módulo de WebLLM; crearWorker: () => Worker. Inyectables para las pruebas.
   // enWorker: false carga el modelo en la propia página (para la página de evaluación, que puede
   // abrirse como archivo local, donde no se pueden crear workers). cacheBackend: 'cache' o 'indexeddb'.
-  constructor(modelos, {importar = () => import(/* @vite-ignore */ WEBLLM_URL), crearWorker = crearWorkerPorDefecto, enWorker = true, cacheBackend = null} = {}) {
+  constructor(modelos, {importar = () => import(/* @vite-ignore */ WEBLLM_URL), crearWorker = crearWorkerPorDefecto, enWorker = true, cacheBackend = null, contexto = 2048} = {}) {
     this.tipo = 'webgpu';
     this.candidatos = [].concat(modelos).filter(Boolean);
     this.modelo = this.candidatos[0] || null;
     this.estado = 'sin-cargar';
-    this._importar = importar; this._crearWorker = crearWorker; this._enWorker = enWorker; this._cache = cacheBackend;
+    this._importar = importar; this._crearWorker = crearWorker; this._enWorker = enWorker; this._cache = cacheBackend; this._contexto = contexto;
     this._motor = null; this._worker = null; this._carga = null; this._parar = false;
   }
 
@@ -70,17 +70,20 @@ export class MotorWebLLM {
         try {
           const op = {initProgressCallback: p => onProgreso({fraccion: Number(p && p.progress) || 0, texto: String((p && p.text) || '')})};
           if (this._cache && webllm.prebuiltAppConfig) op.appConfig = {...webllm.prebuiltAppConfig, cacheBackend: this._cache};
+          // Ventana de contexto corta: menos memoria de GPU (el profesor solo manda mensajes breves).
+          const chat = this._contexto ? {context_window_size: this._contexto} : undefined;
           if (this._enWorker) {
             this._worker = this._crearWorker();
-            this._motor = await webllm.CreateWebWorkerMLCEngine(this._worker, id, op);
+            this._motor = await webllm.CreateWebWorkerMLCEngine(this._worker, id, op, chat);
           } else {
-            this._motor = await webllm.CreateMLCEngine(id, op);
+            this._motor = await webllm.CreateMLCEngine(id, op, chat);
           }
           this.modelo = id; this.estado = 'listo';
           return this;
         } catch (e) {
           ultimoError = e;
           this._soltarWorker();
+          if (esGPUPerdida(e)) break; // con la GPU perdida, ningún otro modelo cargará en esta pestaña
         }
       }
       this.estado = 'error';
@@ -159,6 +162,11 @@ export function crearMotor(diag, op = {}) {
   }
   if (diag && diag.motor === 'wasm') return new MotorCPU(op);
   return new MotorLibro((diag && diag.motivos && diag.motivos.join(' ')) || '');
+}
+
+// La GPU se ha perdido (Windows la reinicia, falta de memoria…): en esta pestaña ya no se recupera.
+export function esGPUPerdida(e) {
+  return /DEVICE_REMOVED|DEVICE_HUNG|device (?:was |is )?lost|GPUDevice was lost|already been disposed/i.test(String((e && (e.message || e)) || ''));
 }
 
 // Carga el motor y, si falla, devuelve un motor libro: el profesor nunca desaparece.
