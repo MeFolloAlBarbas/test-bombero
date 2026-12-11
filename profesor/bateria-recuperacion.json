@@ -2,13 +2,13 @@
  "tipo": "bateria-recuperacion",
  "fecha": "2026-12-11",
  "temario": "9a17ea35bfb9b812",
- "preguntas": 2462,
+ "preguntas": 3082,
  "k": 5,
  "global": {
-  "n": 2462,
+  "n": 3082,
   "manual1": 0.959,
-  "manualK": 0.99,
-  "pagina1": 0.854,
+  "manualK": 0.993,
+  "pagina1": 0.848,
   "paginaK": 0.97
  },
  "temas": [
@@ -17,11 +17,11 @@
    "manuales": [
     "Tema 04 - Hidráulica"
    ],
-   "n": 24,
-   "manual1": 0.75,
-   "manualK": 0.875,
-   "pagina1": 0.667,
-   "paginaK": 0.833
+   "n": 27,
+   "manual1": 0.778,
+   "manualK": 0.889,
+   "pagina1": 0.704,
+   "paginaK": 0.852
   },
   {
    "tema": "Régimen local",
@@ -63,34 +63,11 @@
    "manuales": [
     "Tema 18 - Conceptos básicos de electricidad"
    ],
-   "n": 58,
-   "manual1": 0.793,
-   "manualK": 0.897,
-   "pagina1": 0.759,
-   "paginaK": 0.862
-  },
-  {
-   "tema": "Tráfico (APRAT)",
-   "manuales": [
-    "Tema 09 - Rescate en accidentes de tráfico (DGT-APRAT) II",
-    "Tema 08 - Rescate en accidentes de tráfico (DGT-APRAT) I"
-   ],
-   "n": 170,
-   "manual1": 0.947,
-   "manualK": 0.994,
-   "pagina1": 0.771,
-   "paginaK": 0.971
-  },
-  {
-   "tema": "Vehículos",
-   "manuales": [
-    "Tema 32 - Información básica de los vehículos del SEI"
-   ],
-   "n": 41,
-   "manual1": 0.951,
-   "manualK": 1,
-   "pagina1": 0.805,
-   "paginaK": 0.902
+   "n": 59,
+   "manual1": 0.797,
+   "manualK": 0.898,
+   "pagina1": 0.763,
+   "paginaK": 0.864
   },
   {
    "tema": "Incendios de interior",
@@ -98,11 +75,23 @@
     "Tema 03 - Incendios de interior. Técnicas de intervención",
     "Tema 02 - Incendios de interior. Ventilación de incendios"
    ],
-   "n": 53,
-   "manual1": 0.981,
-   "manualK": 1,
-   "pagina1": 0.811,
-   "paginaK": 1
+   "n": 245,
+   "manual1": 0.967,
+   "manualK": 0.992,
+   "pagina1": 0.776,
+   "paginaK": 0.959
+  },
+  {
+   "tema": "Tráfico (APRAT)",
+   "manuales": [
+    "Tema 09 - Rescate en accidentes de tráfico (DGT-APRAT) II",
+    "Tema 08 - Rescate en accidentes de tráfico (DGT-APRAT) I"
+   ],
+   "n": 174,
+   "manual1": 0.948,
+   "manualK": 0.994,
+   "pagina1": 0.776,
+   "paginaK": 0.971
   },
   {
    "tema": "Atención sanitaria",
@@ -110,22 +99,22 @@
     "Tema 27 - Atención inicial al paciente politraumatizado",
     "Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras"
    ],
-   "n": 77,
-   "manual1": 0.922,
-   "manualK": 0.974,
-   "pagina1": 0.818,
-   "paginaK": 0.935
+   "n": 84,
+   "manual1": 0.917,
+   "manualK": 0.976,
+   "pagina1": 0.786,
+   "paginaK": 0.929
   },
   {
-   "tema": "EPI",
+   "tema": "Vehículos",
    "manuales": [
-    "Tema 24 - Guía técnica del INSST de equipos de protección individual"
+    "Tema 32 - Información básica de los vehículos del SEI"
    ],
-   "n": 72,
-   "manual1": 0.847,
-   "manualK": 0.903,
-   "pagina1": 0.819,
-   "paginaK": 0.903
+   "n": 47,
+   "manual1": 0.957,
+   "manualK": 1,
+   "pagina1": 0.787,
+   "paginaK": 0.915
   },
   {
    "tema": "Ascensores",
@@ -139,26 +128,16 @@
    "paginaK": 1
   },
   {
-   "tema": "Teoría del fuego",
+   "tema": "CTE DB-SI",
    "manuales": [
-    "Tema 01 - Teoría del fuego"
+    "Tema 31 - CTE DB-SI (SI 4 a SI 6 y Anejo A)",
+    "Tema 30 - CTE DB-SI (SI 1 a SI 3)"
    ],
-   "n": 25,
-   "manual1": 0.84,
-   "manualK": 0.96,
-   "pagina1": 0.84,
-   "paginaK": 0.96
-  },
-  {
-   "tema": "ACS",
-   "manuales": [
-    "Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)"
-   ],
-   "n": 57,
-   "manual1": 0.965,
+   "n": 175,
+   "manual1": 0.954,
    "manualK": 1,
-   "pagina1": 0.842,
-   "paginaK": 0.982
+   "pagina1": 0.84,
+   "paginaK": 0.966
   },
   {
    "tema": "Igualdad",
@@ -172,6 +151,17 @@
    "paginaK": 1
   },
   {
+   "tema": "ACS",
+   "manuales": [
+    "Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)"
+   ],
+   "n": 60,
+   "manual1": 0.967,
+   "manualK": 1,
+   "pagina1": 0.85,
+   "paginaK": 0.983
+  },
+  {
    "tema": "Accesos forzados",
    "manuales": [
     "Tema 15 - Accesos forzados. Conceptos básicos"
@@ -183,39 +173,61 @@
    "paginaK": 1
   },
   {
-   "tema": "Sanitario (SVB)",
+   "tema": "Teoría del fuego",
    "manuales": [
-    "Tema 26 - Soporte vital básico"
+    "Tema 01 - Teoría del fuego"
    ],
-   "n": 53,
-   "manual1": 1,
-   "manualK": 1,
-   "pagina1": 0.868,
-   "paginaK": 0.962
+   "n": 166,
+   "manual1": 0.904,
+   "manualK": 0.988,
+   "pagina1": 0.855,
+   "paginaK": 0.976
+  },
+  {
+   "tema": "Edificaciones",
+   "manuales": [
+    "Tema 12 - Edificaciones II",
+    "Tema 13 - Edificaciones III",
+    "Tema 11 - Edificaciones I"
+   ],
+   "n": 283,
+   "manual1": 0.961,
+   "manualK": 0.996,
+   "pagina1": 0.862,
+   "paginaK": 0.975
   },
   {
    "tema": "NRBQ",
    "manuales": [
     "Tema 17 - Riesgo NRBQ"
    ],
-   "n": 69,
-   "manual1": 0.928,
-   "manualK": 0.971,
+   "n": 77,
+   "manual1": 0.935,
+   "manualK": 0.974,
    "pagina1": 0.87,
-   "paginaK": 0.957
+   "paginaK": 0.961
   },
   {
-   "tema": "Edificaciones",
+   "tema": "Sanitario (SVB)",
    "manuales": [
-    "Tema 13 - Edificaciones III",
-    "Tema 12 - Edificaciones II",
-    "Tema 11 - Edificaciones I"
+    "Tema 26 - Soporte vital básico"
    ],
-   "n": 169,
-   "manual1": 0.947,
+   "n": 55,
+   "manual1": 1,
    "manualK": 1,
-   "pagina1": 0.87,
-   "paginaK": 0.988
+   "pagina1": 0.873,
+   "paginaK": 0.964
+  },
+  {
+   "tema": "Corte y soldadura",
+   "manuales": [
+    "Tema 25 - Equipos de corte térmico y soldadura"
+   ],
+   "n": 65,
+   "manual1": 0.969,
+   "manualK": 1,
+   "pagina1": 0.877,
+   "paginaK": 0.985
   },
   {
    "tema": "Haciendas locales",
@@ -229,38 +241,27 @@
    "paginaK": 1
   },
   {
-   "tema": "CTE DB-SI",
+   "tema": "EPI",
    "manuales": [
-    "Tema 30 - CTE DB-SI (SI 1 a SI 3)",
-    "Tema 31 - CTE DB-SI (SI 4 a SI 6 y Anejo A)"
+    "Tema 24 - Guía técnica del INSST de equipos de protección individual",
+    "Tema 24 - Equipos de protección individual de las vías respiratorias"
    ],
-   "n": 86,
-   "manual1": 0.977,
+   "n": 118,
+   "manual1": 0.941,
    "manualK": 1,
-   "pagina1": 0.884,
-   "paginaK": 0.977
+   "pagina1": 0.89,
+   "paginaK": 0.992
   },
   {
    "tema": "Gas y GLP",
    "manuales": [
     "Tema 21 - Instalaciones de la edificación. Gas natural"
    ],
-   "n": 54,
-   "manual1": 0.963,
-   "manualK": 1,
-   "pagina1": 0.889,
-   "paginaK": 1
-  },
-  {
-   "tema": "Corte y soldadura",
-   "manuales": [
-    "Tema 25 - Equipos de corte térmico y soldadura"
-   ],
-   "n": 64,
-   "manual1": 0.984,
+   "n": 55,
+   "manual1": 0.964,
    "manualK": 1,
    "pagina1": 0.891,
-   "paginaK": 0.984
+   "paginaK": 1
   },
   {
    "tema": "Protección civil",
@@ -311,10 +312,10 @@
    "manuales": [
     "Tema 22 - Instalaciones de la edificación. Agua fría consumo humano (AFCH)"
    ],
-   "n": 95,
-   "manual1": 0.989,
+   "n": 96,
+   "manual1": 0.99,
    "manualK": 1,
-   "pagina1": 0.926,
+   "pagina1": 0.927,
    "paginaK": 1
   },
   {
@@ -344,10 +345,10 @@
    "manuales": [
     "Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras"
    ],
-   "n": 38,
+   "n": 39,
    "manual1": 0.974,
    "manualK": 1,
-   "pagina1": 0.947,
+   "pagina1": 0.949,
    "paginaK": 1
   },
   {
@@ -428,8 +429,6 @@
   205,
   226,
   245,
-  264,
-  265,
   374,
   535,
   651,
@@ -440,7 +439,6 @@
   983,
   992,
   1042,
-  1069,
   1128,
   1130,
   1144,
@@ -457,13 +455,11 @@
   1405,
   1357,
   1359,
-  1361,
   1647,
   1747,
   1780,
   1918,
   1947,
-  1750,
   1752,
   1978,
   2043,
@@ -488,10 +484,219 @@
   2636,
   2668,
   2682,
-  2683,
-  2684,
   2689,
   2699,
-  2700
- ]
+  2700,
+  2721,
+  2778,
+  2823,
+  2883,
+  2903,
+  2922,
+  2926,
+  2929,
+  2940,
+  2982,
+  3011,
+  3040,
+  3058,
+  3093,
+  3118,
+  3134,
+  3159,
+  3192,
+  3213,
+  3261,
+  3266,
+  3356,
+  3367,
+  3314
+ ],
+ "lineaBase": {
+  "n": 3082,
+  "aciertos": 1839,
+  "precision": 0.597,
+  "temas": [
+   {
+    "tema": "Hidráulica",
+    "n": 27,
+    "precision": 0.333
+   },
+   {
+    "tema": "Régimen local",
+    "n": 50,
+    "precision": 0.38
+   },
+   {
+    "tema": "Estatuto CAM",
+    "n": 7,
+    "precision": 0.429
+   },
+   {
+    "tema": "Vehículos",
+    "n": 47,
+    "precision": 0.447
+   },
+   {
+    "tema": "CTE DB-SI",
+    "n": 175,
+    "precision": 0.451
+   },
+   {
+    "tema": "Instalaciones eléctricas",
+    "n": 72,
+    "precision": 0.458
+   },
+   {
+    "tema": "Electricidad",
+    "n": 59,
+    "precision": 0.475
+   },
+   {
+    "tema": "Patología cardiovascular",
+    "n": 43,
+    "precision": 0.512
+   },
+   {
+    "tema": "EPI",
+    "n": 118,
+    "precision": 0.559
+   },
+   {
+    "tema": "Accesos forzados",
+    "n": 41,
+    "precision": 0.561
+   },
+   {
+    "tema": "Edificaciones",
+    "n": 283,
+    "precision": 0.562
+   },
+   {
+    "tema": "Incendios de interior",
+    "n": 245,
+    "precision": 0.58
+   },
+   {
+    "tema": "Teoría del fuego",
+    "n": 166,
+    "precision": 0.584
+   },
+   {
+    "tema": "Procedimiento administrativo",
+    "n": 63,
+    "precision": 0.587
+   },
+   {
+    "tema": "PRL",
+    "n": 66,
+    "precision": 0.591
+   },
+   {
+    "tema": "Atención sanitaria",
+    "n": 84,
+    "precision": 0.595
+   },
+   {
+    "tema": "NRBQ",
+    "n": 77,
+    "precision": 0.597
+   },
+   {
+    "tema": "Corte y soldadura",
+    "n": 65,
+    "precision": 0.6
+   },
+   {
+    "tema": "Trabajos en altura",
+    "n": 283,
+    "precision": 0.604
+   },
+   {
+    "tema": "Agua fría",
+    "n": 96,
+    "precision": 0.615
+   },
+   {
+    "tema": "EBEP",
+    "n": 59,
+    "precision": 0.627
+   },
+   {
+    "tema": "ACS",
+    "n": 60,
+    "precision": 0.633
+   },
+   {
+    "tema": "Gas y GLP",
+    "n": 55,
+    "precision": 0.636
+   },
+   {
+    "tema": "Tráfico (APRAT)",
+    "n": 174,
+    "precision": 0.644
+   },
+   {
+    "tema": "Incendios de vegetación",
+    "n": 71,
+    "precision": 0.648
+   },
+   {
+    "tema": "Técnicas de estabilización",
+    "n": 63,
+    "precision": 0.651
+   },
+   {
+    "tema": "Ascensores",
+    "n": 50,
+    "precision": 0.66
+   },
+   {
+    "tema": "Igualdad",
+    "n": 51,
+    "precision": 0.686
+   },
+   {
+    "tema": "Síntomas clínicos",
+    "n": 39,
+    "precision": 0.692
+   },
+   {
+    "tema": "Protección civil",
+    "n": 40,
+    "precision": 0.7
+   },
+   {
+    "tema": "Apícola",
+    "n": 83,
+    "precision": 0.711
+   },
+   {
+    "tema": "Sanitario (SVB)",
+    "n": 55,
+    "precision": 0.745
+   },
+   {
+    "tema": "Haciendas locales",
+    "n": 33,
+    "precision": 0.758
+   },
+   {
+    "tema": "Reglamento Bomberos",
+    "n": 68,
+    "precision": 0.765
+   },
+   {
+    "tema": "Constitución",
+    "n": 52,
+    "precision": 0.769
+   },
+   {
+    "tema": "Arbolado urbano",
+    "n": 62,
+    "precision": 0.774
+   }
+  ]
+ }
 }

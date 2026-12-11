@@ -69,3 +69,13 @@ test('el resultado publicado solo lleva cifras, nombres de tema e ids', () => {
   const claves = new Set(j.temas.flatMap(Object.keys));
   assert.deepEqual([...claves].sort(), ['manual1', 'manualK', 'manuales', 'n', 'pagina1', 'paginaK', 'tema']);
 });
+
+test('línea base sin modelo: elige la opción que mejor se encuentra en el temario', async () => {
+  const {respuestaLineaBase, evaluarLineaBase} = await import('../profesor/bateria.js');
+  const t = temario();
+  assert.equal(respuestaLineaBase(PREGUNTAS[0], t), 1, 'sótanos y zonas bajas');
+  assert.ok([0, 1, 2].includes(respuestaLineaBase(PREGUNTAS[2], t)));
+  const r = evaluarLineaBase([...PREGUNTAS, {id: 5, t: 'Gas', q: 'x', o: ['a', 'b'], c: 0}], t);
+  assert.equal(r.n, 3, 'solo preguntas de 3 opciones con solución');
+  assert.ok(r.aciertos >= 1 && r.precision <= 1);
+});
