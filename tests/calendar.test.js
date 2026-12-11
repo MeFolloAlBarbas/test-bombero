@@ -125,3 +125,12 @@ test('FSRS: una tarjeta que viene del método Monkey conserva su memoria', () =>
   const card={id:'c',phase:'review',nominalInterval:16,lastAnsweredAt:last},r=answerCard(card,'good',last+16*DAY_MS,cfg);
   assert.equal(r.card.phase,'review');assert.ok(r.card.nominalInterval>16,'debería alargar');assert.ok(r.card.fsrsS>16);
 });
+
+test('v7: al repartir, la media jornada pesa más que la mitad de un día entero',()=>{
+  const week={1:1,2:1,3:1,4:1,5:1,6:.5,0:0};
+  const carga={'2027-01-13':30,'2027-01-14':30,'2027-01-15':10,'2027-01-16':4};
+  // 11 días desde el lunes 4/1 → viernes 15/1. Con la regla de v6, el sábado (4 tarjetas en media jornada) ganaba al viernes (10).
+  assert.equal(strictDay('2027-01-04',11,week,k=>carga[k]||0,16),'2027-01-15');
+  // Si el sábado está claramente más libre, sigue pudiendo elegirse.
+  assert.equal(strictDay('2027-01-04',11,week,k=>({...carga,'2027-01-16':1})[k]||0,16),'2027-01-16');
+});
