@@ -271,3 +271,11 @@ export function orderTaskQueue(tasks,{lastCardId=null,lastGrade=null}={}){
 }
 export function createOperationId(deviceId='device'){return `${deviceId}:${Date.now().toString(36)}:${cryptoRandom()}`;}
 function cryptoRandom(){const a=new Uint32Array(2);if(globalThis.crypto?.getRandomValues)crypto.getRandomValues(a);else {a[0]=Math.random()*0xffffffff;a[1]=Math.random()*0xffffffff;}return [...a].map(x=>x.toString(36)).join('');}
+
+// Tareas de una sesión (11/12/2026): una sola regla para «esta tarjeta ya se respondió después de crear la tarea»
+// (en otro dispositivo que sincroniza, o por otra tarea) y para «además ya no le toca hoy».
+export function respondidaTrasTarea(card,task){return !!card&&(Number(card.lastAnsweredAt)||0)>(Number(task?.createdAt)||0);}
+export function tareaCaducada(card,task,now,today){
+  if(!respondidaTrasTarea(card,task))return false;
+  return card.dueKind==='short'?(Number(card.dueAt)||0)>now+20*60e3:!!card.dueDay&&card.dueDay>today;
+}

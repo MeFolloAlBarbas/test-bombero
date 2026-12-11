@@ -207,8 +207,49 @@ test('10/12: reiniciar el progreso borra también lo que llegue de otros disposi
   const g=m.fusionarEstados(m.expandir(m.compactar(viejo)),m.expandir(m.compactar(despues)));assert.deepEqual(Object.keys(g.cartas),[T[1].id],'lo de después sí se queda');assert.equal(g.reinicio,t0+1000);
 });
 
-test('10/12: al leer la nube se usa expandirEstado (no la «expandir» del mapa, que dejaba sin leer el progreso de otros dispositivos)',()=>{
-  const js=fs.readFileSync(new URL('../monkey/territorio-app.js',import.meta.url),'utf8');
-  assert.ok(js.includes('expandirEstado(r.value.e)')&&js.includes('expandirEstado(v.e)'));
-  assert.ok(!/expandir\((r\.value|v)\.e\)/.test(js));
+// 11/12: el almacén de Territorio se prueba con destinos de nube falsos (antes solo se podía buscar texto en el código).
+function relojFalso(){let t=1e12,id=0;const cola=new Map();return {ahora:()=>t,esperar:(f,ms)=>{cola.set(++id,{f,at:t+ms});return id},cancelar:i=>cola.delete(i),
+  avanzar:async ms=>{t+=ms;for(const [i,x] of [...cola])if(x.at<=t){cola.delete(i);x.f()}await new Promise(r=>setTimeout(r,0))},pendientes:()=>cola.size}}
+function nubeFalsa(inicial=null){let doc=inicial;const oyentes=new Set();return {escritos:0,leer:async()=>doc,escribir:async function(d){doc=d;this.escritos++;oyentes.forEach(f=>f(d))},
+  escuchar:fn=>{oyentes.add(fn);return ()=>oyentes.delete(fn)},get doc(){return doc}}}
+
+test('11/12: almacén · lo que llega de otro dispositivo se lee y se fusiona (la causa del fallo del 10/12)',async()=>{
+  const m=await import('../monkey/territorio-app.js');const T=crearTarjetas(pkg());
+  const otro=m.responder(m.estadoVacio(),T[0].id,'good',Date.now()-1000);
+  const nube=nubeFalsa({e:m.compactar(otro),t:1});let cambios=0;
+  const A=m.crearAlmacen({estado:m.estadoVacio(),nube,alCambiar:()=>cambios++,reloj:relojFalso()});
+  await A.leerNube();
+  assert.deepEqual(Object.keys(A.estado().cartas),[T[0].id]);assert.equal(cambios,1);assert.equal(A.infoNube().estado,'ok');
+});
+
+test('11/12: almacén · cada cambio se guarda en el dispositivo y se sube a los 8 s, agrupando',async()=>{
+  const m=await import('../monkey/territorio-app.js');const T=crearTarjetas(pkg());
+  const nube=nubeFalsa(),reloj=relojFalso();const guardados=[];
+  const A=m.crearAlmacen({estado:m.estadoVacio(),nube,guardar:s=>guardados.push(s),reloj});
+  A.cambiar(s=>m.responder(s,T[0].id,'good'));A.cambiar(s=>m.responder(s,T[1].id,'again'));
+  assert.equal(guardados.length,2);assert.equal(nube.escritos,0);
+  await reloj.avanzar(m.ESPERA_SUBIDA-1);assert.equal(nube.escritos,0);
+  await reloj.avanzar(1);assert.equal(nube.escritos,1,'dos respuestas, una sola subida');
+  assert.deepEqual(Object.keys(m.expandir(nube.doc.e).cartas).sort(),[T[0].id,T[1].id].sort());
+});
+
+test('11/12: almacén · reiniciar sube ya y gana a lo viejo que vuelva de otro dispositivo',async()=>{
+  const m=await import('../monkey/territorio-app.js');const T=crearTarjetas(pkg());
+  const viejo=m.responder(m.estadoVacio(),T[0].id,'good',Date.now()-5000);
+  const nube=nubeFalsa(),reloj=relojFalso();
+  const A=m.crearAlmacen({estado:viejo,nube,reloj});
+  await A.cambiar(s=>m.reiniciarEstado(s),{subir:'ya'});
+  assert.equal(nube.escritos,1);assert.deepEqual(Object.keys(A.estado().cartas),[]);
+  A.escucharNube();await nube.escribir({e:m.compactar(viejo),t:2});
+  assert.deepEqual(Object.keys(A.estado().cartas),[],'lo de antes del reinicio no vuelve');
+  A.dejarDeEscuchar();
+});
+
+test('11/12: almacén · sin nube guarda en el dispositivo y lo dice; con error lo cuenta',async()=>{
+  const m=await import('../monkey/territorio-app.js');
+  const A=m.crearAlmacen({estado:m.estadoVacio(),reloj:relojFalso()});
+  await A.leerNube();assert.equal(A.infoNube().hay,false);
+  const mala={leer:async()=>{throw new Error('sin conexión')},escribir:async()=>{throw new Error('sin conexión')}};
+  const B=m.crearAlmacen({estado:m.estadoVacio(),nube:mala,reloj:relojFalso()});
+  await B.leerNube();assert.equal(B.infoNube().estado,'error');assert.equal(B.infoNube().error,'sin conexión');
 });

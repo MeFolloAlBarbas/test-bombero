@@ -354,8 +354,9 @@ test('la app instalada tiene iconos maskable con zona segura y atajos',()=>{
 });
 test('el guardado en la nube sigue espaciado para no agotar las escrituras gratuitas',()=>{
   const html=read('index.html');
-  assert.match(html,/cloudT=setTimeout\(flushCloud,120000\)/,'el perfil debe agrupar como máximo cada 2 min');
-  assert.match(html,/pushRank\.t=setTimeout\(pushRankNow,120000\)/,'el ranking debe agrupar como máximo cada 2 min');
+  // La espera de 2 minutos vive en progreso.js (probada en tests/progreso.test.js)
+  assert.match(html,/cloudT=setTimeout\(flushCloud,Progreso\.ESPERA_NUBE\)/,'el perfil debe agrupar como máximo cada 2 min');
+  assert.match(html,/pushRank\.t=setTimeout\(pushRankNow,Progreso\.ESPERA_NUBE\)/,'el ranking debe agrupar como máximo cada 2 min');
   assert.match(html,/if\(!force&&Date\.now\(\)-t<10\*6e4\)return/,'la copia para el PIN debe esperar 10 min');
   assert.match(html,/visibilitychange[\s\S]*flushCloud\(\);pushRank\.flush\(\)/,'al ocultar la pestaña se debe guardar');
   assert.match(html,/addEventListener\('pagehide',\(\)=>\{flushCloud\(\);pushRank\.flush\(\)\}\)/,'al cerrar se debe guardar');

@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest?v=4">
-<link rel="stylesheet" href="monkey/monkey.css?v=1796988689">
+<link rel="stylesheet" href="monkey/monkey.css?v=1796989742">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -852,16 +852,18 @@ html.hv-on{overflow:hidden}
 .dsum .hd-dots.big{flex:1;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px}.dsum .hd-dots.big i{width:auto;height:22px;border-radius:5px}
 @media(prefers-reduced-motion:reduce){body::before,.cd b,.tira .sig i{animation:none}}
 </style>
-<script>const APPV='1796988689';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
+<script>const APPV='1796989742';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
 <header><div class="in"><span class="masc"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">Test Bombero Madrid</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Cambiar oposición">Bombero Especialista Madrid <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false">CPEIS Toledo</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Laboratorio</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page')})()</script>
 <main id="app"><p class="empty" role="status">Cargando preguntas…</p></main>
 <script src="firebase-config.js"></script>
+<script src="dia.js?v=1796989742"></script>
+<script src="progreso.js?v=1796989742"></script>
 <script>
 {
-const LS='bm-test-v1',T0=Date.UTC(2026,10,16),HOURS=[9,10,11,12,13,14,15,16,17,18,19,20];
+const LS='bm-test-v1',HOURS=Dia.HORAS;
 let BLOQ=false,LAB={par:[],err:[]},GLOS=[],RANK=null,FS=null,NAME='',BANK=[],S={stats:{},fallos:[],daily:{},start:null},run=null,DB=null,saving=Promise.resolve(),syncNote='';
 const app=document.getElementById('app'),homeBtn=document.getElementById('goHome');
 window.MonkeyContext=()=>({pid:PID||lsGet('pid')||'',uid:FS?.uid||'',name:NAME||lsGet('nombre')||'',fs:FS?.bound?FS.fs:undefined,db:FS?.bound?FS.db:undefined});/* Monkey sincroniza solo cuando este dispositivo ya está vinculado a tu perfil (si no, las reglas lo rechazan) */
@@ -906,7 +908,7 @@ const keyOf=ms=>new Date(ms).toISOString().slice(0,10);
 const monday=k=>{const t=parse(k),d=(new Date(t).getUTCDay()+6)%7;return keyOf(t-d*864e5)};
 const weekDays=m=>[0,1,2,3,4,5].map(i=>keyOf(parse(m)+i*864e5));
 const MAXW=72,CUT=0.7;
-function weeks(){const w={};for(const k in S.daily){const m=monday(k);w[m]=w[m]||{neta:0,resp:0,ok:0};w[m].ans=w[m].ans||{};for(const d of Object.values(S.daily[k])){const q=byId(d.id);if(q)w[m].ans[d.id]=d.a===null||d.a===undefined?'b':d.a===q.c?'o':'x'+d.a}w[m].ok+=Object.values(S.daily[k]).filter(d=>{const q=byId(d.id);return q&&ptsOf(d.a,q)===1}).length;w[m].neta=Math.round((w[m].neta+netaDay(k))*100)/100;w[m].resp+=Object.keys(S.daily[k]).length}for(const m in S.des||{})if(w[m])w[m].des=S.des[m];return w}
+function weeks(){const w={};for(const k in S.daily){const m=monday(k);w[m]=w[m]||{neta:0,resp:0,ok:0};w[m].ans=w[m].ans||{};for(const d of Object.values(S.daily[k])){const q=byId(d.id);if(q)w[m].ans[d.id]=Dia.codigo(d,q)}w[m].ok+=Dia.aciertosDia(S.daily[k],byId);w[m].neta=Math.round((w[m].neta+netaDay(k))*100)/100;w[m].resp+=Object.keys(S.daily[k]).length}for(const m in S.des||{})if(w[m])w[m].des=S.des[m];return w}
 // Ranking agregado: todas las filas en un único documento (rk/todo) para que cada visita lea 1 documento y no N.
 // Guarda el historial de semanas para contar las victorias; las antiguas van sin el detalle de respuestas.
 function rkRef(){return FS.fs.doc(FS.db,'rk','todo')}
@@ -941,35 +943,14 @@ async function rkAll(){const {fs,db}=FS;
   if(rkAll.last)return rkAll.last;
   try{return rkAll.last=(await fs.getDocs(fs.collection(db,'ranking'))).docs.map(d=>({id:d.id,n:d.data().nombre||'Participante',w:d.data().weeks||{}}))}catch(e){return []}}
 // El ranking se escribe como mucho una vez cada 2 minutos (y al salir o al abrir el ranking), no en cada respuesta.
-function pushRank(){if(!RANK||!NAME)return;if(!pushRank.t)pushRank.t=setTimeout(pushRankNow,120000)}
+function pushRank(){if(!RANK||!NAME)return;if(!pushRank.t)pushRank.t=setTimeout(pushRankNow,Progreso.ESPERA_NUBE)}
 pushRank.flush=()=>{if(pushRank.t){clearTimeout(pushRank.t);pushRank.t=null;pushRankNow()}};
 function pushRankNow(){pushRank.t=null;if(!RANK||!NAME||!BANK.length)return;const body={weeks:weeks(),nombre:NAME};const s=JSON.stringify(body);if(pushRank.last==null)pushRank.last=lsGet('rk-'+PID)||null;if(s===pushRank.last)return;pushRank.last=s;RANK.set(body).then(()=>lsSet('rk-'+PID,s)).catch(()=>{pushRank.last=null})}
-const PLAN={};
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function planUpTo(k){
-  if(PLAN[k])return PLAN[k];
-  const all=BANK.slice().sort((a,b)=>a.id-b.id),hard=all.filter(q=>q.d==='difícil');
-  const byT={};all.filter(q=>q.d!=='difícil').forEach(q=>(byT[q.t]=byT[q.t]||[]).push(q));
-  hard.forEach(q=>{if(!byT[q.t])byT[q.t]=[q]});
-  const ts=Object.keys(byT).sort(),used={},ptr={};ts.forEach(t=>{used[t]=0;ptr[t]=0});
-  let hp=0;
-  for(let t=T0,d=0;t<=parse(k);t+=864e5,d++){
-    const key=keyOf(t);if(new Date(t).getUTCDay()===0)continue;
-    const r=rng(d*7919+13),tie={};ts.forEach(x=>tie[x]=r());
-    const last=hard.length?hard[hp++%hard.length]:null;
-    const order=ts.filter(x=>!last||x!==last.t).sort((a,b)=>used[a]-used[b]||tie[a]-tie[b]);
-    const n=last?11:12,pick=[];for(let i=0;i<n;i++)pick.push(order[i%order.length]);
-    for(let i=pick.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pick[i],pick[j]]=[pick[j],pick[i]]}
-    const day=pick.map(x=>{const q=byT[x][ptr[x]%byT[x].length];ptr[x]++;used[x]++;return q});
-    if(last){day.push(last);used[last.t]=(used[last.t]||0)+1}
-    PLAN[key]=day;
-  }
-  return PLAN[k]||[];
-}
 let FIXED={};
-function slotQ(k,h){const ids=FIXED[k];return ids?byId(ids[h===HX?12:h-9])||null:null}
+function slotQ(k,h){const id=Dia.idDeHora(FIXED[k],h);return id!==undefined?byId(id)||null:null}
 // Pregunta extra de deducir a las 20:00 (desde el 27/11): si el día de plan.json tiene 13 ids, el 13.º es la extra (hora interna HX)
-const HX=21,hrs=k=>FIXED[k]&&FIXED[k].length>12?HOURS.concat([HX]):HOURS,abre=h=>h===HX?20:h,hlab=h=>h===HX?'20:00 · extra':h+':00';  // todos los días salen de plan.json (el 20/11 también, desde el 25/11: antes se calculaba con el banco y cambiaba al crecer)
+const HX=Dia.HX,hrs=k=>Dia.horas(FIXED[k]),abre=Dia.abre,hlab=Dia.etiquetaHora;  // todos los días salen de plan.json (el 20/11 también, desde el 25/11: antes se calculaba con el banco y cambiaba al crecer)
 const hasDay=k=>!!FIXED[k];
 function slot(k,h){const d=(S.daily[k]||{})[h];return d?{q:byId(d.id)||slotQ(k,h),a:d.a,done:true}:{q:slotQ(k,h),a:undefined,done:false}}
 
@@ -981,21 +962,14 @@ let cloudT=null;
 function save(){
   try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
   pushRank();
-  if(DB){clearTimeout(cloudT);cloudT=setTimeout(flushCloud,120000)}   // agrupa los guardados: como mucho uno cada 2 min, y siempre al salir
+  if(DB){clearTimeout(cloudT);cloudT=setTimeout(flushCloud,Progreso.ESPERA_NUBE)}   // agrupa los guardados: como mucho uno cada 2 min, y siempre al salir
 }
 function flushCloud(){if(!cloudT||!DB)return;clearTimeout(cloudT);cloudT=null;saving=saving.then(()=>DB.set()).catch(()=>{syncNote='No se ha podido guardar en tu cuenta; queda guardado en este navegador.'})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flushCloud();pushRank.flush()}});addEventListener('pagehide',()=>{flushCloud();pushRank.flush()});addEventListener('hashchange',()=>{if(!run)flushCloud();if(location.hash==='#ranking')pushRank.flush()});
 // JSON con las claves ordenadas: para comparar estados sin que influya el orden.
 const stable=v=>v&&typeof v==='object'?(Array.isArray(v)?'['+v.map(stable).join(',')+']':'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}'):JSON.stringify(v);
-function merge(r){
-  if(!r)return;
-  for(const id in r.stats||{}){const a=S.stats[id],b=r.stats[id];S.stats[id]=!a?b:{ok:Math.max(a.ok,b.ok),ko:Math.max(a.ko,b.ko)}}
-  S.fallos=[...new Set([...(r.fallos||[]),...S.fallos])];
-  for(const k in r.daily||{})S.daily[k]=Object.assign({},r.daily[k],S.daily[k]||{});
-  if(r.start&&(!S.start||r.start<S.start))S.start=r.start;
-  {const g=Object.assign({},S.guard||{});for(const id in r.guard||{}){const t=r.guard[id];if(!(id in g)||Math.abs(t)>Math.abs(g[id]))g[id]=t}S.guard=g}
-  {const D=Object.assign({},S.des||{});for(const m in r.des||{}){const a=D[m],b=r.des[m];if(!a||(b.fin&&!a.fin)||(b.ini<a.ini))D[m]=b}S.des=D}S.tir=Object.assign({},r.tir||{},S.tir||{});S.gasto=Object.assign({},r.gasto||{},S.gasto||{});S.tach=Object.assign({},r.tach||{},S.tach||{});
-}
+// Fusión del progreso entre dispositivos: reglas en progreso.js (probadas en tests/progreso.test.js).
+function merge(r){if(!r)return;Object.assign(S,Progreso.fusionar(S,r))}
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const rnd=n=>{const a=new Uint32Array(n);crypto.getRandomValues(a);return [...a].map(x=>ABC[x%ABC.length]).join('')};
 const lsGet=k=>{try{return localStorage.getItem(LS+'-'+k)||''}catch(e){return ''}};
@@ -1006,7 +980,7 @@ let KEY='',PID='',PREF=null,READY=null;
 // Leer el perfil del servidor: como mucho cada 2 min salvo que se fuerce (los datos se fusionan sumando, así que nada se pierde).
 async function pull(force){
   if(!PREF)return false;
-  if(!force&&pull.t&&Date.now()-pull.t<120000)return false;
+  if(!force&&pull.t&&Date.now()-pull.t<Progreso.ESPERA_NUBE)return false;
   try{const sn=await FS.fs.getDoc(PREF);if(!sn.exists()){pull.server=null;return false}const before=JSON.stringify(S);pull.t=Date.now();pull.server=sn.data().estado||{};merge(pull.server);return JSON.stringify(S)!==before}catch(e){pull.server=undefined;return false}
 }
 async function bind(key,pid,name){
@@ -1147,8 +1121,8 @@ function record(q,ok){
   const s=Object.assign({ok:0,ko:0},S.stats[q.id]);ok?s.ok++:s.ko++;S.stats[q.id]=s;
   const f=new Set(S.fallos);ok?f.delete(q.id):f.add(q.id);S.fallos=[...f];
 }
-const ptsOf=(a,q)=>a===null?0:a===q.c?1:-0.33;
-const netaDay=k=>Object.values(S.daily[k]||{}).reduce((t,d)=>{const q=byId(d.id);return t+(q?ptsOf(d.a,q):0)},0);
+const ptsOf=Dia.puntos;
+const netaDay=k=>Dia.netasDia(S.daily[k],byId);
 
 /* vistas */
 // ===== Cabecera, selector de oposición y rutas de CPEIS Toledo =====
@@ -1526,9 +1500,8 @@ function bindComBar(){
 }
 
 // ===== Racha: días seguidos contestando las 12 (solo la ve cada uno) =====
-const diaHecho=k=>hasDay(k)&&hrs(k).every(h=>(S.daily[k]||{})[h]);
-function racha(hoy){let n=0,t=parse(hoy);if(diaHecho(hoy))n++;t-=864e5;
-  for(let i=0;i<400;i++,t-=864e5){const k=keyOf(t);if(dow(k)===0||!hasDay(k))continue;if(diaHecho(k))n++;else break}return n}
+const diaHecho=k=>Dia.diaHecho(S.daily[k],FIXED[k]);
+const racha=hoy=>Dia.racha(hoy,{cuenta:hasDay,hecho:diaHecho});
 
 // Llama de la racha: crece con los días seguidos (6, 12, 24 y 48)
 const LLAMA_AURA=["..........................","..........QQQQQ...........",".........QQZZZQQ..........",".........QZZKZZQQ.........","........QQZKRKZZQQQQQQ....","........QZZKRRKZQQZZZQQ...",".......QQZKRORKZZZZKZZQ...","...QQQQQZZKROORKZZKRKZQQ..","..QQZZZQZKROOORKZKRRKZZQQ.","..QZZKZZZKROYOORKKRORKZZQ.",".QQZKRKZKRROYYORRKROORKZQ.",".QZZKRRKKROOYYOORRROORKZQ.",".QZKRORKROOYYYYOORROORKZQ.",".QZKROORROOYYYYYOOROORKZQ.",".QZKROOOOOYYYWYYYOOOORKZQ.",".QZKROOOOYYYWWWYYYOOORKZQ.",".QZKRROOOYYWWWWWYYOORRKZQ.",".QZZKROOOYYWWWWWYYOORKZZQ.",".QQZKRROOYYYWWWYYYORRKZQQ.","..QZZKRROOYYYYYYYOORKZZQ..","..QQZZKKRROOOOOOORRKZZQQ..","...QQZZZKKKRRRRRKKKZZQQ...","....QQQZZZZKKKKKZZZZQQ....","......QQQQZZZZZZZQQQQ.....",".........QQQQQQQQQ........",".........................."];
@@ -1593,8 +1566,8 @@ function abrirHora(k,h){let ov=document.getElementById('hv');
 let HV_ULT=null;
 function pintaHora(k,h,dir){const ov=document.getElementById('hv');if(!ov)return;const s=slot(k,h),q=s.q;if(!q)return;HV={k,h};HV_ULT=h;
   if(k!==TK&&document.getElementById('tiraW'))pintaTira(k,0);
-  const de=(S.daily[k]||{})[h]||{},ch=s.a!==null&&s.a!==undefined?s.a:de.wa;
-  let res='',cls='bl';if(s.done){res=de.wa!==undefined?'Escudo':s.a===null?'En blanco':s.a===q.c?'+1':'−0,33';cls=s.a===null||de.wa!==undefined?'bl':s.a===q.c?'ok':'ko'}else{res='Sin responder';cls='bl'}
+  const de=(S.daily[k]||{})[h]||{},R=Dia.resultado((S.daily[k]||{})[h],q),ch=R.tu;
+  const res=R.etiqueta,cls=R.clase==='no'?'bl':R.clase;
   const pv=vecinaHora(k,h,-1),nx=vecinaHora(k,h,1),hs=hrs(k),rs=dayRes(k);
   const CHL='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',CHR='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
   const hj=ov.querySelector('.hv-hoja');hj.setAttribute('aria-label',`Pregunta de las ${hlab(h)}`);
@@ -1760,7 +1733,7 @@ function day(k){
     if(!q)return `<div class="slot lk"><div class="sh"><span class="hr">${hlab(h)}</span><span class="st lk">Sin publicar</span></div></div>`;
     let state,cls='';
     const de=(S.daily[k]||{})[h]||{};
-    if(s.done){state=de.wa!==undefined?'Escudo':s.a===null?'En blanco':s.a===q.c?'+1':'−0,33';cls=s.a===null?'bl':s.a===q.c?'okr':'kor'}
+    if(s.done){const R=Dia.resultado((S.daily[k]||{})[h],q);state=R.etiqueta;cls={ok:'okr',ko:'kor',bl:'bl'}[R.clase]}
     else if(locked){state='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Aún cerrada" style="vertical-align:-2px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';cls='lk'}
     else if(today){state='Pendiente';cls='pd'}
     else{state='Sin responder';cls='bl'}
@@ -1787,7 +1760,7 @@ function day(k){
   app.querySelectorAll('.dfil button').forEach(b=>b.onclick=()=>{app.querySelectorAll('.dfil button').forEach(x=>x.classList.toggle('on',x===b));const f=b.dataset.f;app.querySelectorAll('#dRows .slot').forEach(sl=>sl.hidden=!!f&&sl.dataset.r!==f)});
 }
 // Resultado de cada hora de un día: ok, ko, bl (en blanco o escudo) o no (sin responder).
-function dayRes(k){return hrs(k).map(h=>{const d=(S.daily[k]||{})[h];if(!d)return 'no';const q=byId(d.id);if(!q)return 'no';if(d.wa!==undefined||d.a===null||d.a===undefined)return 'bl';return d.a===q.c?'ok':'ko'})}
+function dayRes(k){return Dia.clasesDia(S.daily[k],FIXED[k],byId)}
 // Día con preguntas anterior o siguiente (sin domingos, sin pasar de hoy ni del primer día).
 function diaVecino(k,dir){const now=madrid().key,first=[S.start||now,...Object.keys(S.daily)].sort()[0];let t=parse(k);
   for(let i=0;i<14;i++){t+=dir*864e5;const x=keyOf(t);if(x>now||x<first)return null;if(dow(x)!==0&&hasDay(x))return x}return null}
@@ -1817,7 +1790,7 @@ function tarjetasLista(){
   const vistos=new Set(),L=[];
   for(const k of Object.keys(S.daily).sort().reverse())for(const h of Object.keys(S.daily[k]).sort((a,b)=>b-a)){
     const d=S.daily[k][h],q=byId(d.id);if(!q||vistos.has(q.id))continue;
-    const tu=d.wa!==undefined?d.wa:d.a;if(tu===q.c)continue;
+    const tu=Dia.resultado(d,q).tu;if(tu===q.c)continue;
     vistos.add(q.id);L.push({q,tu,k,t:parse(k)+(+h)*36e5,g:guardada(q.id)})}
   const resp={};for(const k in S.daily)for(const h in S.daily[k]){const d=S.daily[k][h];resp[d.id]=d.wa!==undefined?d.wa:d.a}
   for(const id in S.guard||{}){const t=S.guard[id];if(t<=0||vistos.has(+id))continue;const q=byId(+id);if(!q)continue;
@@ -1840,7 +1813,7 @@ function tarjetas(){
          el mismo, sin abrir Monkey dos veces a la vez (eso dejaba «Abriendo Monkey…» para siempre) ni perder la tarjeta en curso. */
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty" role="status">Abriendo Monkey…</p>';}
       slot.replaceWith(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1796988689').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1796989742').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();segBind();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();segBind();return}
@@ -2335,7 +2308,7 @@ function paint(el,k){
 const MASC_FELIZ=["...K.......K", "..KYK.....KY", "..KYOK...KYO", "..KOOK..KKKK", "...KORKKNNNN", "...KRKNNNNNG", "...KRKNNNNGG", "..KKKKKKKKKK", "..KRRRRRRRRR", ".KRRRRRRRRRR", ".KROOOOOOOOO", ".KROOKKOOOOO", ".KROKOOKOOOO", "KRROOOOOOOOO", "KROPPOKWWWWW", "KRROOKWWWWWW", ".KRROKWSWWWW", "..KRRKWSWWSW", ".KRROKWSWWSW", "KRRYKWWSWWSW", "KOKYKWSWWSWW", "KOKYKSWWSWWW", ".KRYKSWWSWWW", ".KRYYKSWWSWW", ".KRRYKSWWSWW", "..KRRKSWSWWW", "..KRRKSWSWWW", "..KOOKKSWSWW", "..KKKK.KSWSW", ".......KSWSW", "........KSWW", "........KSWW", ".......KSWWS", "........KWSW", ".........KSW", ".........KWW", "..........KW", "..........KK"];
 const MASC_C={K:'2d1616',N:'23376e',G:'f5c32d',R:'de3422',O:'fa8723',Y:'ffd446',W:'fff8e1',P:'ff788c',S:'c8c8d2'};
 function mascFeliz(sz){const g=MASC_FELIZ.map(r=>r+r.split('').reverse().join(''));return `<svg width="${Math.round(sz*24/38)}" height="${sz}" viewBox="0 0 24 38" shape-rendering="crispEdges" aria-hidden="true">${pxRects(g,MASC_C)}</svg>`}
-function diaPerfecto(k){const d=S.daily[k]||{};return hrs(k).every(h=>{const e=d[h],q=e&&byId(e.id);return q&&e.a===q.c})}
+function diaPerfecto(k){return Dia.diaPerfecto(S.daily[k],FIXED[k],byId)}
 function fiesta(k){
   if(lsGet('fiesta')===k||!diaPerfecto(k))return;lsSet('fiesta',k);
   const ov=document.createElement('div');ov.className='fiesta';
@@ -2388,7 +2361,7 @@ function finish(){
     app.innerHTML=`<div class="score"><h2>Ronda terminada</h2><p>${run.qs.length} preguntas · ${fmt(run.net)} netas</p></div><div class="nav" style="justify-content:center"><button class="btn" id="h">Volver al inicio</button></div>`;
     document.getElementById('h').onclick=()=>go('inicio');return}
   let a=0,f=0,bl=0;run.qs.forEach(({q},k)=>{const v=run.ans[k];v===null?bl++:v===q.c?a++:f++});
-  const n=run.qs.length,neta=a-0.33*f,nota=Math.max(0,neta*10/n);
+  const n=run.qs.length,neta=run.qs.reduce((t,{q},k)=>t+Dia.puntos(run.ans[k],q),0),nota=Math.max(0,neta*10/n);
   const wrong=run.qs.map((x,k)=>({...x,v:run.ans[k]})).filter(x=>x.v!==x.q.c);
   app.innerHTML=`
   <div class="score"><span>Nota (sobre 10, con penalización)</span><b>${nota.toFixed(2).replace('.',',')}</b>
