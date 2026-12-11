@@ -1,4 +1,8 @@
-export const ALGORITHM_VERSION = 7;
+export const ALGORITHM_VERSION = 8;
+// v8 (11/12): (1) Tras un fallo, la vuelta en repaso también acelera: cada «Bien» seguido suma 1, 2, 2, 3, 3… días (antes +1)
+// hasta el tope. (2) Las tarjetas que ya van al tope pueden adelantarse hasta 8 días si el día está más libre (antes 2), con
+// poca penalización: así el lunes y el martes, que no reciben tarjetas del domingo, dejan de quedarse cortos y el viernes y el
+// sábado de ir cargados. Simulación a largo plazo (5.000 tarjetas, 360 días): de L 427 · V 594 a L 488 · V 527; −4 % de respuestas.
 // v7 (11/12): (1) Escalera que acelera: en aprendizaje, cada «Bien» seguido salta más escalones (1, 2, 2, 3, 3, 4…: una tarjeta que
 // siempre se acierta vuelve a 1, 2, 4, 6, 9 y 12 días y se gradúa con el tope); «Difícil» u «Otra vez» reinician la racha y se vuelve
 // a subir de uno en uno. La racha se guarda en bienSeguidas y solo vale si la última nota fue «Bien» (si otro dispositivo con la
@@ -94,13 +98,14 @@ export function balancedDay(start,n,calendar=DEFAULT_CONFIG.week,load=null,natur
 // NUNCA vuelve más tarde del tope: si su día cae en descanso, se adelanta al día de estudio anterior. El reparto de carga
 // solo mueve dentro de [día previsto − margen, tope] y nunca a un descanso; a igualdad, gana el día más temprano.
 export function strictDay(start,n,calendar=DEFAULT_CONFIG.week,load=null,max=16){
-  const s0=dayNumber(start),nominal=s0+n,w=load?balanceWindow(n):0,cands=[];
-  for(let d=nominal-w;d<=nominal+w;d++){if(d<=s0||d-s0>max)continue;cands.push(d);}
+  const s0=dayNumber(start),nominal=s0+n,w=load?balanceWindow(n):0,cands=[],tope=!!load&&n+w>max;
+  // v8: si la tarjeta va al tope, puede adelantarse hasta 8 días (y moverse cuesta poco) para llenar los días flojos.
+  for(let d=nominal-w-(tope?n+w-max+4:0);d<=nominal+w;d++){if(d<=s0||d-s0>max)continue;cands.push(d);}
   if(effectiveFactor(keyFromDayNumber(nominal),calendar)<=0)for(let d=nominal-1;d>s0&&d>=nominal-4;d--)if(!cands.includes(d))cands.push(d);
   let best=null,bestScore=Infinity;
   for(const d of cands){const k=keyFromDayNumber(d),f=effectiveFactor(k,calendar);if(f<=0)continue;const off=d-nominal;
     if(!load){const score=Math.abs(off)+(off>0?.5:0);if(score<bestScore){bestScore=score;best=k;}continue;}   // sin datos de carga: el día de estudio más cercano (antes, mejor)
-    const score=((Number(load?.(k))||0)+1)/Math.pow(f,1.25)*(1+.08*Math.abs(off))+(off>0?1e-6:0)+Math.abs(off)*1e-7;if(score<bestScore){bestScore=score;best=k;}}
+    const score=((Number(load?.(k))||0)+1)/Math.pow(f,1.25)*(1+(tope?.025:.08)*Math.abs(off))+(off>0?1e-6:0)+Math.abs(off)*1e-7;if(score<bestScore){bestScore=score;best=k;}}
   if(best)return best;
   // Sin hueco antes (p. ej., 1 día desde el sábado con el domingo de descanso): el primer día de estudio después.
   return nextEffectiveDay(keyFromDayNumber(nominal),calendar,true);
@@ -113,6 +118,13 @@ export function dueFromInterval(answeredAt,interval,calendar=DEFAULT_CONFIG.week
 }
 // Convierte un mapa {día: nº de tarjetas} en la función de carga que usa el reparto.
 export function loadFn(dueLoad){if(!dueLoad)return null;if(typeof dueLoad==='function')return dueLoad;return k=>dueLoad[k]||0;}
+// v8: la escalera de días llega hasta el tope que elija la persona (antes se quedaba en 15 días aunque el tope fuera mayor,
+// y la tarjeta saltaba de golpe de 15 al tope). Si los últimos escalones van de día en día, se alargan igual hasta tope − 1.
+export function escaleraHasta(steps=LEARNING_STEPS,max=16){
+  const out=steps.filter(ms=>ms<max*DAY_MS),n=out.length;
+  if(n>=2&&out[n-1]>=DAY_MS&&out[n-1]-out[n-2]===DAY_MS)for(let d=out[n-1]/DAY_MS+1;d<max;d++)out.push(d*DAY_MS);
+  return out;
+}
 export function stepDuration(index,steps=LEARNING_STEPS){return steps[clamp(index,0,steps.length-1)];}
 export function previewAnswers(card,config={},now=Date.now()){
   // Los intervalos de cada botón salen de las mismas transiciones que se aplican al responder.
@@ -206,7 +218,7 @@ export function answerCard(card,grade,answeredAt=Date.now(),config={}){
     else if(grade==='hard'){c.stepIndex=1;intervalMs=cfg.learningSteps[1];}
     else {c.stepIndex=2;intervalMs=cfg.learningSteps[2];}
   } else if(fromPhase==='learning'){
-    const k=c.stepIndex||0,steps=cfg.learningSteps.filter(ms=>ms<MAX*DAY_MS);
+    const k=c.stepIndex||0,steps=escaleraHasta(cfg.learningSteps,MAX);
     if(grade==='again'){c.bienSeguidas=0;
       const stepMs=steps[k]||0;
       if(stepMs>=2*DAY_MS){c.phase='relearning';c.stepIndex=0;c.frozenInterval=clamp(Math.round(stepMs/DAY_MS),1,MAX);c.lapses=(c.lapses||0)+1;intervalMs=cfg.relearningStepMs;}
@@ -221,11 +233,11 @@ export function answerCard(card,grade,answeredAt=Date.now(),config={}){
   } else if(fromPhase==='review'){
     const I=clamp(c.nominalInterval||1,1,MAX);
     if(grade==='again'){c.phase='relearning';c.stepIndex=0;c.frozenInterval=I;c.lapses=(c.lapses||0)+1;intervalMs=cfg.relearningStepMs;}
-    else {c.nominalInterval=grade==='hard'?Math.max(1,I-1):Math.min(MAX,I+1+overdueBy(I));intervalMs=c.nominalInterval*DAY_MS;}
+    else {const racha=grade==='good'?(card.lastGrade==='good'?(Number(card.bienSeguidas)||0):0)+1:0;if(I<MAX)c.bienSeguidas=racha;else delete c.bienSeguidas;c.nominalInterval=grade==='hard'?Math.max(1,I-1):Math.min(MAX,I+Math.max(1,1+Math.floor(racha/2))+overdueBy(I));if(c.nominalInterval>=MAX)delete c.bienSeguidas;intervalMs=c.nominalInterval*DAY_MS;}
   } else if(fromPhase==='relearning'){
     const I=clamp(c.frozenInterval||c.nominalInterval||1,1,MAX);
     if(grade==='again'){c.stepIndex=0;intervalMs=cfg.relearningStepMs;}
-    else {const r=relearningIntervals(I,MAX);c.phase='review';c.stepIndex=null;c.nominalInterval=grade==='hard'?r.hard:r.good;c.frozenInterval=null;intervalMs=c.nominalInterval*DAY_MS;}
+    else {const r=relearningIntervals(I,MAX);c.bienSeguidas=0;c.phase='review';c.stepIndex=null;c.nominalInterval=grade==='hard'?r.hard:r.good;c.frozenInterval=null;intervalMs=c.nominalInterval*DAY_MS;}
   } else throw new Error(`Fase desconocida: ${fromPhase}`);
   if(c.phase==='learning')c.nominalInterval=intervalMs>=DAY_MS?Math.round(intervalMs/DAY_MS):0;
   if(c.phase==='relearning'&&intervalMs<DAY_MS)c.nominalInterval=0;

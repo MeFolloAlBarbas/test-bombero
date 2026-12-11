@@ -134,3 +134,12 @@ test('v7: al repartir, la media jornada pesa más que la mitad de un día entero
   // Si el sábado está claramente más libre, sigue pudiendo elegirse.
   assert.equal(strictDay('2027-01-04',11,week,k=>({...carga,'2027-01-16':1})[k]||0,16),'2027-01-16');
 });
+
+test('v8: una tarjeta que va al tope puede adelantarse varios días para llenar un día flojo',()=>{
+  const week={1:1,2:1,3:1,4:1,5:1,6:.5,0:0};
+  // Respondida el miércoles 6/1 con 16 días → viernes 22/1. El lunes 18/1 está casi vacío.
+  const carga={'2027-01-14':60,'2027-01-15':60,'2027-01-16':30,'2027-01-18':5,'2027-01-19':60,'2027-01-20':60,'2027-01-21':60,'2027-01-22':60,'2027-01-23':30};
+  assert.equal(strictDay('2027-01-06',16,week,k=>carga[k]||0,16),'2027-01-18');
+  // Una tarjeta que no va al tope no se adelanta tanto.
+  assert.notEqual(strictDay('2027-01-06',10,week,k=>({...carga,'2027-01-12':5,'2027-01-14':60,'2027-01-15':60,'2027-01-16':30})[k]||0,16),'2027-01-12');
+});
