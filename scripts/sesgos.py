@@ -13,6 +13,9 @@ for p in P:
     otras = [L[i] for i in range(3) if i != c]
     if L[c] > 1.3 * max(otras): avisos.append('#%s correcta >30%% más larga' % p['id'])
     if MAT.search(o[c]) and not any(MAT.search(o[i]) for i in range(3) if i != c): avisos.append('#%s matiz solo en la correcta' % p['id'])
+    for k in ('que', 'porque', 'ojo', 'rec'):
+        w = len(re.sub(r'<[^>]+>', ' ', p.get(k) or '').split())
+        if w > 45: avisos.append('#%s explicación larga en %s (%d palabras; máx. ~35)' % (p['id'], k, w))
     nums = [re.findall(r'\d+(?:[.,]\d+)?', x) for x in o]
     if p.get('cifra') and all(len(x) == 1 for x in nums):
         v = [float(x[0].replace('.', '').replace(',', '.')) for x in nums]

@@ -15,8 +15,14 @@ cabiendo en unas 100 líneas y leerse de corrido.
   `t` y el formato de `f`, como en las preguntas ya hechas de ese manual (vienen en el encargo).
 - Explicación: `que` (qué es) · `porque` (la causa real o el mecanismo, no la norma repetida; si no está en el manual, se
   cuenta comprobado y se dice en `ojo`) · `ojo` (la confusión típica de esta pregunta; si distingue una regla general de
-  un caso particular, nombra las dos y cuándo vale cada una) · `rec` (truco para recordar). Lenguaje sencillo, `<mark>`
-  en los datos clave, nunca nombrar una opción por su letra.
+  un caso particular, nombra las dos y cuándo vale cada una) · `rec` (truco para recordar). Nunca nombrar una opción
+  por su letra.
+- Que se entienda de un vistazo (usuario: «explicación demasiado larga, más simple o visual», 1595): cada bloque en 1-2
+  frases cortas (≤ 35 palabras); los razonamientos, en pasos con flechas (anclaje en el suelo → más de 3 m de caída →
+  llega al suelo) y no en párrafos; varios casos o excepciones, uno por línea con `<br>• ` (37). Si la regla tiene
+  excepciones, se ponen TODAS, no solo algunas (37: faltaba la de 50 personas con evacuación ascendente > 2 m).
+- Resaltado en dos colores: `<mark>` para la cifra o el dato y `<mark class="k">` (azul) para el caso o sujeto al que va
+  unido (<mark>500</mark>: <mark class="k">edificio de viviendas</mark>), para memorizar la pareja.
 - `tq`/`ta`: tarjeta mínima. Glosario del lote: términos nuevos (t, a, d, tema, f, solo).
 - Validar: `python3 scripts/reglas.py <fichero>` → 0 errores (tarda ~2 min: timeout 600000).
 
@@ -84,7 +90,7 @@ La respuesta no está escrita en el manual para ese caso: se deduce de un princi
    la correcta; nunca absolutos, «no pasa nada» ni fallos de física evidente («ensanchar el pasillo» si el problema es
    la longitud).
 4. Enunciado corto, solo la escena; si buscando en el manual las palabras del caso sale la respuesta, no vale.
-5. Explicación: qué dice el manual → paso a paso → por qué falla la tentadora.
+5. Explicación corta: qué dice el manual → pasos con flechas → por qué falla la tentadora (una línea cada cosa).
 - Aceptadas por el usuario (así sí): colector con 16 % de O₂ (filtros no, ERA) · 22 plantas a 6 bar (grupo de presión,
   no más diámetro) · X423 con lluvia (cubrir) · caldera de carbón sobrecalentada (mantener la bomba) · 250 ppm de CO
   (ABEK no retiene CO) · red mallada (cerrar el otro lado) · 1593 paneles FV en tensión aunque se corte todo · 1594 vaso
