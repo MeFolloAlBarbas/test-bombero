@@ -921,6 +921,26 @@ function evaluarLineaBase(preguntas, temario) {
 return {consultaAlumno, consultaOraculo, asociarTemas, evaluarRecuperacion, respuestaLineaBase, evaluarLineaBase};
 })();
 
+__m["banco-web"] = (() => {
+// Preguntas del banco para el profesor en la web. Desde el 11/12/2026 el banco es privado: el
+// servidor de Cloudflare solo entrega las preguntas que ya han salido (y solo a la web publicada
+// o a localhost). El profesor nunca ve ni publica una pregunta futura.
+const API_URL = 'https://test-bombero-api.pedro-ireneo.workers.dev';
+
+async function cargarBancoPublicado({fetchFn = globalThis.fetch, url = API_URL} = {}) {
+  let r;
+  try { r = await fetchFn(`${url}/datos`, {cache: 'no-store'}); }
+  catch { throw new Error('sin-servidor'); }
+  if (!r || !r.ok) throw new Error('sin-servidor');
+  const x = await r.json();
+  return (Array.isArray(x && x.banco) ? x.banco : []).filter(p => p && Number.isInteger(p.c) && Array.isArray(p.o) && p.o.length >= 3);
+}
+
+const AVISO_SIN_BANCO = 'Las preguntas del banco son privadas y solo las entrega el servidor a la web publicada. Desde este archivo puedes preguntar dudas libres; las preguntas del banco funcionarán cuando el profesor esté dentro de la web.';
+
+return {API_URL, cargarBancoPublicado, AVISO_SIN_BANCO};
+})();
+
 __m["pedagogia"] = (() => {
 // Pedagogía del profesor IA: modos de explicación, cambio de estrategia cuando el alumno no
 // entiende, abstención si la evidencia es débil, antichivatazo y mensajes cortos para un modelo
@@ -1216,6 +1236,7 @@ const {MotorWebLLM, MODELOS, esGPUPerdida} = __m["motor"];
 const {abrirTemarioCifrado} = __m["temario"];
 const {abrirTemaCifrado, indexarFichas} = __m["libro"];
 const {asociarTemas} = __m["bateria"];
+const {cargarBancoPublicado, AVISO_SIN_BANCO} = __m["banco-web"];
 const {materialPara, mensajesExamen, leerRespuesta, referencia, puntuar, resumen, muestra} = __m["bateria-modelo"];
 
 const REPO = 'https://raw.githubusercontent.com/MeFolloAlBarbas/test-bombero/profesor-ia/';
@@ -1288,7 +1309,10 @@ async function evaluar() {
   $('filas').innerHTML = ''; $('resumen').innerHTML = ''; $('temas').innerHTML = '';
   try {
     fase = 'descarga de datos';
-    const preguntas = await traer('preguntas.json', 'json', 'las preguntas');
+    estado('Pidiendo al servidor las preguntas que ya han salido…');
+    let preguntas;
+    try { preguntas = await cargarBancoPublicado(); } catch { throw new Error(AVISO_SIN_BANCO.replace('puedes preguntar dudas libres', 'no se puede evaluar').replace('las preguntas del banco funcionarán', 'la evaluación funcionará')); }
+    if (!preguntas.length) throw new Error('El servidor no ha devuelto preguntas.');
     let temario;
     try { temario = await abrirTemarioCifrado(await traer('profesor/temario-indice.json.enc', 'buf', 'el temario cifrado'), clave); }
     catch (e) { if (e.message === 'clave') throw new Error('La clave del temario no es correcta.'); throw e; }

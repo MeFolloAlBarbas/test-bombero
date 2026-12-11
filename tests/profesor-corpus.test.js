@@ -1,58 +1,48 @@
-// Corpus público del profesor IA: documentos, índice guardado y recuperación.
+// Corpus del profesor IA: documentos, índice construido en el navegador y búsqueda sin chivatazo.
+// Datos de prueba propios: el banco real es privado y no se publica (ni su índice).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {documentosPublicos, construirIndice, abrirCorpus, buscarSinPregunta} from '../profesor/corpus.js';
+import {existsSync} from 'node:fs';
+import {documentosPublicos, construirIndice, empaquetar, abrirCorpus, buscarSinPregunta, huella} from '../profesor/corpus.js';
 
-const leer = f => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'));
-const datos = {preguntas: leer('preguntas.json'), glosario: leer('glosario.json'), laboratorio: leer('laboratorio.json')};
+const datos = {
+  preguntas: [
+    {id: 1, t: 'Constitución', q: 'Según el art. 18.2 CE, ninguna entrada en un domicilio podrá hacerse sin consentimiento, salvo:', o: ['Flagrante delito.', 'Estado de alarma.', 'Orden gubernativa.'], c: 0,
+      que: 'La <mark>inviolabilidad del domicilio</mark> es un derecho fundamental.', porque: 'Consentimiento, resolución judicial o flagrante delito.', ojo: '', rec: ''},
+    {id: 2, t: 'Gas y GLP', q: '¿Hacia dónde tiende el butano en una fuga?', o: ['Arriba.', 'Abajo.', 'Igual.'], c: 1,
+      que: 'El butano es un GLP.', porque: 'Pesa más que el aire: se acumula en sótanos.', ojo: '', rec: ''},
+  ],
+  glosario: [{t: 'Rango de inflamabilidad', a: ['rango inflamable'], d: 'Concentraciones entre el LII y el LSI en las que la mezcla puede arder.', tema: 'NRBQ'}],
+  laboratorio: {par: [{tema: 'Protección civil', a: 'Peligro', ad: 'Potencial de ocasionar daño.', b: 'Amenaza', bd: 'Exposición a un peligro.', clave: 'Puede dañar frente a estar expuesto.'}], err: [], nor: [{k: '355', d: 'Absorbedores de energía (anticaídas)'}]},
+};
 const docs = documentosPublicos(datos);
 const ix = construirIndice(docs);
 
 test('un documento por pregunta, término y entrada del laboratorio, con ids únicos y sin HTML', () => {
-  const lab = Object.values(datos.laboratorio).reduce((s, l) => s + l.length, 0);
-  assert.equal(docs.length, datos.preguntas.length + datos.glosario.length + lab);
+  assert.equal(docs.length, 2 + 1 + 2);
   assert.equal(new Set(docs.map(d => d.id)).size, docs.length);
   assert.ok(docs.every(d => !/<[a-z]/i.test(d.titulo + d.texto)));
 });
 
-test('recupera lo esperado en consultas típicas', () => {
-  const casos = [
-    ['inviolabilidad del domicilio', d => d.id === 'g:Inviolabilidad del domicilio' || d.id === 'p:1'],
-    ['rango de inflamabilidad', d => d.id === 'g:Rango de inflamabilidad'],
-    ['diferencia entre peligro y amenaza', d => d.meta.tipo === 'par' || /Amenaza|Peligro/.test(d.id)],
-    ['absorbedor de energía anticaídas', d => d.meta.tipo === 'norma' || /Absorbedor/.test(d.id)],
-  ];
-  for (const [q, ok] of casos) assert.ok(ix.buscar(q, {k: 3}).some(ok), q);
-});
-
-test('cada pregunta se encuentra a sí misma por su enunciado (sanidad del índice)', () => {
-  const muestra = datos.preguntas.filter((_, i) => i % 25 === 0);
-  const aciertos = muestra.filter(p => ix.buscar(p.q, {k: 3}).some(d => d.id === `p:${p.id}`)).length;
-  assert.ok(aciertos / muestra.length > 0.9, `${aciertos}/${muestra.length}`);
+test('recupera lo esperado', () => {
+  assert.equal(ix.buscar('inviolabilidad del domicilio', {k: 1})[0].id, 'p:1');
+  assert.equal(ix.buscar('rango de inflamabilidad', {k: 1})[0].id, 'g:Rango de inflamabilidad');
+  assert.equal(ix.buscar('peligro y amenaza', {k: 1})[0].meta.tipo, 'par');
+  assert.equal(ix.buscar('absorbedor de energía', {k: 1})[0].meta.tipo, 'norma');
 });
 
 test('buscarSinPregunta nunca devuelve la pregunta en curso', () => {
-  const p = datos.preguntas[0];
-  const r = buscarSinPregunta(ix, p.q, p.id, {k: 20});
-  assert.ok(r.length > 0);
-  assert.ok(r.every(d => d.id !== `p:${p.id}`));
+  const r = buscarSinPregunta(ix, datos.preguntas[1].q, 2, {k: 10});
+  assert.ok(r.every(d => d.id !== 'p:2'));
 });
 
-test('el índice guardado se abre y casi todos sus documentos siguen en las fuentes', () => {
-  const c = abrirCorpus(leer('profesor/corpus-publico.json'));
-  assert.match(c.version, /^[0-9a-f]{16}$/);
-  const actuales = new Set(docs.map(d => d.id));
-  const guardados = c.indice.docs.map(d => d.id);
-  const siguen = guardados.filter(id => actuales.has(id)).length;
-  assert.ok(siguen / guardados.length > 0.95, `${siguen}/${guardados.length}`);
-  assert.ok(c.indice.buscar('gas natural', {k: 1}).length === 1);
+test('empaquetar y abrir conserva la búsqueda; la huella cambia con las fuentes', async () => {
+  const c = abrirCorpus(JSON.parse(JSON.stringify(empaquetar(ix, {version: 'v', fuentes: {}}))));
+  assert.deepEqual(c.indice.buscar('butano'), ix.buscar('butano'));
+  assert.notEqual(await huella(['a']), await huella(['b']));
 });
 
-test('el índice guardado no lleva el texto ni la letra correcta de las preguntas', () => {
-  const raw = readFileSync(new URL('../profesor/corpus-publico.json', import.meta.url), 'utf8');
-  const j = JSON.parse(raw);
-  const claves = new Set(j.indice.docs.flatMap(d => [...Object.keys(d), ...Object.keys(d.meta)]));
-  assert.deepEqual([...claves].sort(), ['id', 'meta', 'ref', 'tema', 'tipo']);
-  assert.ok(raw.length < 3 * 1024 * 1024);
+test('el índice de preguntas ya no se publica (el banco es privado)', () => {
+  assert.equal(existsSync(new URL('../profesor/corpus-publico.json', import.meta.url)), false);
+  assert.equal(existsSync(new URL('../scripts/profesor-corpus.mjs', import.meta.url)), false);
 });

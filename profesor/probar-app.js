@@ -6,6 +6,7 @@ import {abrirTemarioCifrado} from './temario.js';
 import {abrirTemaCifrado} from './libro.js';
 import {Profesor} from './profesor.js';
 import {MODOS} from './pedagogia.js';
+import {cargarBancoPublicado, AVISO_SIN_BANCO} from './banco-web.js';
 
 const REPO = 'https://raw.githubusercontent.com/MeFolloAlBarbas/test-bombero/profesor-ia/';
 const BASE = location.protocol === 'file:' ? REPO : new URL('../', location.href).href;
@@ -40,11 +41,13 @@ async function abrir() {
     const ix = await traer('profesor/libro/indice.json');
     for (const t of ix.temas) fichas.push(...(await abrirTemaCifrado(await traer(`profesor/libro/${t.slug}.json.enc`, 'buf'), clave)).fichas);
     const externo = (await traer('profesor/externo.json')).entradas;
-    estado('Descargando el banco de preguntas…', 0.6);
-    preguntas = (await traer('preguntas.json')).filter(p => Number.isInteger(p.c) && Array.isArray(p.o) && p.o.length === 3);
+    estado('Pidiendo al servidor las preguntas que ya han salido…', 0.6);
+    try { preguntas = (await cargarBancoPublicado()).filter(p => p.o.length === 3); } catch { preguntas = []; }
+    $('banco').hidden = preguntas.length === 0;
+    $('sin-banco').hidden = preguntas.length > 0;
     profesor = new Profesor({temario, fichas, externo});
     $('trabajo').hidden = false;
-    estado(`Listo: ${fichas.length} fichas del profesor (${ix.temas.map(t => t.tema).join(', ')}) y el temario completo. Sin IA, responde con las fichas y el temario.`);
+    estado(`Listo: ${fichas.length} fichas del profesor (${ix.temas.map(t => t.tema).join(', ')}) y el temario completo${preguntas.length ? `, y ${preguntas.length} preguntas ya publicadas` : ''}. Sin IA, responde con las fichas y el temario.`);
     if ($('usar-ia').checked) await cargarIA();
   } catch (e) {
     estado(`Error: ${e && e.message || e}`); $('abrir').disabled = false;
@@ -121,4 +124,5 @@ $('pregunta').addEventListener('click', e => {
   estado(elegida === actual.c ? 'Correcta. Pide la explicación si quieres repasarla.' : `Incorrecta: la buena es la ${LETRAS[actual.c]}. Pide la explicación.`);
 });
 $('modos').addEventListener('click', e => { const b = e.target.closest('[data-modo]'); if (b) preguntarProfesor(b.dataset.modo); });
+$('sin-banco').textContent = AVISO_SIN_BANCO;
 iniciar().catch(e => estado(`Error: ${e && e.message || e}`));
