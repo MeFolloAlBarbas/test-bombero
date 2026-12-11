@@ -52,6 +52,7 @@ progress{width:100%;height:10px;accent-color:var(--nvac)}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600}
 td.ok{color:var(--ok);font-weight:700}td.ko{color:var(--ko);font-weight:700}
 small{color:var(--mut)}
+pre{white-space:pre-wrap;font-size:13px;background:var(--card);padding:10px;border-radius:12px;max-height:320px;overflow:auto}
 `;
 
 const HTML = (codigo) => `<!DOCTYPE html>
@@ -69,6 +70,7 @@ const HTML = (codigo) => `<!DOCTYPE html>
 <div class="fila"><button id="empezar" disabled>Empezar</button><button id="detener" class="sec" disabled>Detener</button><button id="descargar" class="sec" disabled>Descargar resultados</button><button id="copiar" class="sec" disabled>Copiar</button></div>
 <progress id="barra" hidden max="1" value="0"></progress>
 <p id="estado" role="status" aria-live="polite">Cargando…</p>
+<div id="detalle" hidden><h2>Detalle técnico del error</h2><pre id="detalle-texto"></pre><button id="copiar-detalle" class="sec">Copiar detalle</button></div>
 <small>La primera vez descarga el modelo (0,7 a 2,3 GB según el tamaño); después queda guardado en el navegador. Deja la pestaña abierta y el ordenador enchufado.</small>
 </section>
 <h2>Resultado</h2><div id="resumen"></div>
