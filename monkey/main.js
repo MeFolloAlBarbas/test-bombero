@@ -1,18 +1,18 @@
-import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask} from './core.js?v=1796988689';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796988689';
-import * as drive from './drive.js?v=1796988689';
-import {createSync} from './sync.js?v=1796988689';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796988689';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796988689';
-import {planLoad,countStudyDays,previsionCarga} from './reparto.js?v=1796988689';
-import {parseSearch,searchCards} from './search.js?v=1796988689';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796988689';
-import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1796988689';
-import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1796988689';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796988689';
-import {sha256 as sha256hex} from './zip-reader.js?v=1796988689';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796988689';
-import {analyzeHtml,analyzeFields,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1796988689';
+import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask,respondidaTrasTarea,tareaCaducada} from './core.js?v=1796989742';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1796989742';
+import * as drive from './drive.js?v=1796989742';
+import {createSync} from './sync.js?v=1796989742';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1796989742';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1796989742';
+import {planLoad,countStudyDays,previsionCarga} from './reparto.js?v=1796989742';
+import {parseSearch,searchCards} from './search.js?v=1796989742';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1796989742';
+import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1796989742';
+import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1796989742';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1796989742';
+import {sha256 as sha256hex} from './zip-reader.js?v=1796989742';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1796989742';
+import {analyzeHtml,analyzeFields,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1796989742';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -448,8 +448,7 @@ async function activateDueTasks(){if(!session)return;const all=await getTasksFor
 async function nextTask(){await activateDueTasks();sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);if((newCfg().globalNewLimit==null||planQuota(todayKey())!=null)&&sessionTasks.filter(t=>t.kind==='new'&&t.status==='pending').length<10){await topUpNewCards();sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);}const capNew=newCapReached();if(capNew){const extra=(await getTasksForSession(db,session.id)).filter(t=>t.status==='pending'&&t.kind==='new');if(extra.length){for(const t of extra)await deleteOne(db,'tasks',t.id);sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);}}
   // (3/12) Tareas caducadas: la tarjeta ya se respondió después de crear la tarea (en otro dispositivo, que sincroniza, o por
   // otra tarea) y ya no le toca hoy. Antes salía igualmente, como roja, sin contar en el rojo: el contador se quedaba quieto.
-  const now0=Date.now(),today0=todayKey(),stale=t=>{const c=cache.cards.find(x=>x.id===t.cardId);if(!c||!(c.lastAnsweredAt>(t.createdAt||0)))return false;
-    return c.dueKind==='short'?(Number(c.dueAt)||0)>now0+20*60e3:!!c.dueDay&&c.dueDay>today0;};
+  const now0=Date.now(),today0=todayKey(),stale=t=>tareaCaducada(cache.cards.find(x=>x.id===t.cardId),t,now0,today0);
   const pending=[];for(const t of sessionTasks){if(t.status!=='pending'||(t.dueAt&&t.dueAt>now0)||(capNew&&t.kind==='new'))continue;if(stale(t)){t.status='done';t.stale=true;await putOne(db,'tasks',t);continue;}pending.push(t);}
   // «Otra vez» manda esa tarjeta al final también si quedara otra tarea pendiente suya (por ejemplo, de otra sesión).
   const ordered=lastAnsweredGrade==='again'?deferTask(pending,lastAnsweredCardId):pending;
@@ -479,7 +478,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1796988689',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1796989742',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -553,7 +552,7 @@ function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]);
   
-  const {exportApkg}=await import('./anki-export.js?v=1796988689');
+  const {exportApkg}=await import('./anki-export.js?v=1796989742');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards,notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast('Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -1097,7 +1096,7 @@ async function onRemoteChanges(r){await loadCache();if(r.files){driveWork().catc
   if(view==='study'){if(!currentCard||r.touched.has(currentCard.id)){await nextTask();renderView();if(currentCard)attachFrameBridge();}}
   else if(view==='library'||view==='settings'||view==='statistics'||view==='transfer')renderView();}
 async function reconcileSession(touched){if(!session||!touched?.size)return;const all=await getTasksForSession(db,session.id),open=new Map(),now=Date.now(),today=todayKey(),tx=db.transaction('tasks','readwrite'),st=tx.objectStore('tasks');let order=Math.max(0,...all.map(t=>t.order??0))+1;
-  for(const t of all)if(t.status==='pending'||t.status==='waiting'){const c=cache.cards.find(x=>x.id===t.cardId);if(touched.has(t.cardId)&&c&&(c.lastAnsweredAt||0)>(t.createdAt||0)){t.status='done';t.doneElsewhere=true;st.put(t);}else open.set(t.cardId,t);}
+  for(const t of all)if(t.status==='pending'||t.status==='waiting'){const c=cache.cards.find(x=>x.id===t.cardId);if(touched.has(t.cardId)&&respondidaTrasTarea(c,t)){t.status='done';t.doneElsewhere=true;st.put(t);}else open.set(t.cardId,t);}
   for(const id of touched){if(open.has(id))continue;const c=cache.cards.find(x=>x.id===id);if(!c||c.deletedAt||c.suspended||c.conflict||c.phase==='new')continue;const short=c.dueKind==='short';
     if(short&&c.dueDay===today||(!short&&c.dueDay&&c.dueDay<=today)){const cat=classifyCard(c)||'review';st.put({id:`${session.id}:sync:${c.id}:${c.dueAt||c.dueDay}`,sessionId:session.id,cardId:c.id,deckId:c.deckId,category:cat,originCategory:cat,kind:short?'short':'due',dueAt:short?c.dueAt:0,dueDay:c.dueDay,order:order++,status:short&&c.dueAt>now?'waiting':'pending',createdAt:now});}}
   await txDone(tx);sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);}
@@ -1828,8 +1827,7 @@ function dayNumbers(){const rs=todayReviews(null),n=rs.length+(cache.remoteDaily
 function daySummaryHTML(){const d=dayNumbers();if(!d.n)return '';return `<div class="mk-day-summary"><div><b>${d.n.toLocaleString('es-ES')}</b><span>tarjetas</span></div><div><b>${d.ok} %</b><span>aciertos</span></div><div><b>${d.min}</b><span>min</span></div>${d.dom?`<div><b>${d.dom}</b><span>en el tope hoy</span></div>`:''}</div>`;}
 // Racha de días de estudio: los días de descanso no la rompen; hoy cuenta en cuanto respondes la primera.
 function studyStreak(){const tz=cache.settings.timezone,week=cache.settings.week,days=new Set();for(const d of cache.daily)if((d.responses||0)>0)days.add(d.day);for(const [d,n] of Object.entries(cache.remoteDaily||{}))if(n>0)days.add(d);for(const r of cache.reviews)days.add(localDayKey(Number(r.answeredAt)||0,tz));
-  let k=todayKey(),n=0;if(days.has(k))n++;for(let i=0;i<800;i++){k=keyFromDayNum(dayNumber(k)-1);if(effectiveFactor(k,week)<=0)continue;if(days.has(k))n++;else break;}return n;}
-function keyFromDayNum(n){const d=new Date(n*864e5);return d.toISOString().slice(0,10);}
+  let k=todayKey(),n=0;if(days.has(k))n++;for(let i=0;i<800;i++){k=keyFromDayNumber(dayNumber(k)-1);if(effectiveFactor(k,week)<=0)continue;if(days.has(k))n++;else break;}return n;}
 function dayBadgeHTML(){const all=new Set(cache.decks.map(d=>d.id)),c=dueCountsFor(all),done=todayReviews(null).length+(cache.remoteDaily?.[todayKey()]||0),total=done+c.learning+c.review,p=total?done/total:0,streak=studyStreak();
   const R=8,L=2*Math.PI*R;return `<span class="mk-day-badge" title="Hoy: ${done} hechas, quedan ${total-done} rojas y verdes${streak?` · ${streak} días seguidos estudiando`:''}"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="${R}" class="bg"/><circle cx="10" cy="10" r="${R}" class="fg${p>=1&&total?' full':''}${p>0?'':' zero'}" stroke-dasharray="${(p*L).toFixed(2)} ${L.toFixed(2)}" transform="rotate(-90 10 10)"/></svg>${streak?`<span>racha de ${streak} ${streak===1?'día':'días'}</span>`:''}</span>`;}
 // Línea finísima bajo cada mazo: parte que ya está en el tope de 16 días.

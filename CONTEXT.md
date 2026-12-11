@@ -1,0 +1,31 @@
+# Contexto del dominio · test-bombero
+
+Glosario de los conceptos de la web y del módulo de código que manda en cada uno. Si un concepto tiene módulo, las pantallas le preguntan a él y no repiten la regla.
+
+## Preguntas del día (Bombero Especialista Madrid)
+
+- **Día**: una fecha `AAAA-MM-DD` con plan en `plan.json`. Los domingos no hay preguntas. Módulo: `dia.js` (`Dia`).
+- **Hora**: cada hueco del día, de 9:00 a 20:00. Si el día trae 13 ids, la 13.ª es la **extra de las 20:00** (hora interna 21, `Dia.HX`). Qué horas tiene un día, cuándo abre cada una y qué pregunta le toca: `Dia.horas`, `Dia.abre`, `Dia.idDeHora`.
+- **Entrada**: lo que se guarda al responder una hora, en `S.daily[día][hora]`: `{id, a, wa?, esc?, sab?}`. `a` es la opción elegida, o `null` si fue en blanco o si el escudo la salvó.
+- **Escudo**: protección comprada en la tirada. Un fallo con escudo vale 0 y se guarda `a:null` con la opción real en `wa`.
+- **Resultado de una hora**: clase (`ok` acierto, `ko` fallo, `bl` en blanco o escudo, `no` sin responder), puntos (+1, −0,33 o 0) y etiqueta. Solo se calcula con `Dia.resultado`.
+- **Netas**: suma de puntos. Acierto +1, fallo −0,33, en blanco 0.
+- **Día hecho**: todas sus horas respondidas. **Día perfecto**: todas acertadas.
+- **Racha**: días hechos seguidos hasta hoy, sin contar domingos ni días sin plan; hoy sin acabar no la rompe. `Dia.racha`. Se muestra como el número incandescente de la cabecera.
+
+## Progreso y nube
+
+- **Progreso de Madrid**: el estado `S` de cada persona (estadísticas, fallos, días, guardadas, desempates, tirada, gastos, tachones). Se guarda en el navegador y en Firestore.
+- **Fusión**: al juntar el progreso de dos dispositivos nunca se pierde nada; si una hora está en los dos, gana la local. `progreso.js` (`Progreso.fusionar`).
+- **Espera de la nube**: las escrituras y lecturas se agrupan cada 2 minutos (`Progreso.ESPERA_NUBE`), para no gastar el plan gratuito de Firebase.
+
+## CPEIS Toledo · Territorio
+
+- **Estado de Territorio**: tarjetas respondidas, lecciones vistas, configuración y marca de reinicio. Funciones puras en `monkey/territorio-app.js` (`estadoVacio`, `responder`, `fusionarEstados`, `reiniciarEstado`, `compactar`, `expandir`).
+- **Almacén de Territorio**: el módulo que guarda ese estado, lo persiste en el dispositivo y lo sincroniza con la nube (subida a los 8 s, lectura al volver, escucha en directo). `crearAlmacen` en `monkey/territorio-app.js`; la pantalla solo le pide cambios.
+- **Reinicio**: borra el progreso y gana a lo antiguo que llegue de otros dispositivos.
+
+## Monkey
+
+- **Tarea**: una tarjeta que toca estudiar en una sesión.
+- **Tarea caducada**: la tarjeta se respondió después de crear la tarea (en otro dispositivo o por otra tarea) y ya no le toca hoy. `tareaCaducada` y `respondidaTrasTarea` en `monkey/core.js`.
