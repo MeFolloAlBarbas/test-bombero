@@ -20,3 +20,10 @@ test('nuevas con reparto activo: cada mazo entra en proporción a las que le que
   const n=r.tasks.filter(t=>t.kind==='new'),acs=n.filter(t=>t.deckId==='acs').length;
   assert.equal(n.length,40);assert.ok(acs>=9&&acs<=11,`acs=${acs}`);
 });
+
+test('reparto «uno detrás de otro»: las nuevas salen del primer mazo hasta acabarlo',()=>{
+  const cards=[...Array(6)].map((_,i)=>({id:'a'+i,deckId:'A',phase:'new',sourceOrder:i})).concat([...Array(6)].map((_,i)=>({id:'b'+i,deckId:'B',phase:'new',sourceOrder:i})));
+  const r=allocateDay({cards,day:'2027-01-04',config:{globalNewLimit:8},deckPriority:['B','A'],proportionalNew:'seq'});
+  const nuevas=r.tasks.filter(t=>t.kind==='new').map(t=>t.deckId).join('');
+  assert.equal(nuevas,'BBBBBBAA');
+});

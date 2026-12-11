@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planLoad,studySpan,countStudyDays,mixByDeck} from '../monkey/reparto.js';
+import {planLoad,studySpan,countStudyDays,mixByDeck,previsionCarga} from '../monkey/reparto.js';
 import {keyFromDayNumber,dayNumber,effectiveFactor,answerCard,strictDay} from '../monkey/core.js';
 
 const week={1:1,2:1,3:1,4:1,5:1,6:.5,0:0},tz='Europe/Madrid',today='2026-12-07'; // lunes
@@ -80,4 +80,14 @@ test('previsión (9/12): cuenta los repasos que generan las nuevas, no solo lo y
   assert.equal(p.length,16);assert.ok(Math.abs(p[0].nuevas-10)<1e-9);
   const despues=p.slice(5).reduce((a,d)=>a+d.rojas+d.verdes,0);assert.ok(despues>20,'las nuevas de los primeros días vuelven como repasos');
   assert.ok(p.reduce((a,d)=>a+d.nuevas,0)<=50+1e-9,'nunca más nuevas de las que hay');
+});
+
+test('v8: la previsión no echa al sábado todo lo del domingo (media jornada, la mitad)',()=>{
+  const week={1:1,2:1,3:1,4:1,5:1,6:.5,0:0},today='2027-01-04';
+  const days=['2027-01-04','2027-01-05','2027-01-06','2027-01-07','2027-01-08','2027-01-09'];
+  const cards=[];let i=0;for(const d of days)for(let k=0;k<(d==='2027-01-09'?50:100);k++)cards.push({id:'r'+(i++),deckId:'d',phase:'review',nominalInterval:7,dueKind:'calendar',dueDay:d,dueGap:7,lastAnsweredAt:Date.parse(d+'T09:00:00Z')-7*864e5});
+  const p=previsionCarga({cards,today,days:16,config:{week,timezone:'Europe/Madrid',maxInterval:16},fail:{new:0,learning:0,review:0}});
+  const seg=p.slice(7,14),sab=seg.find(x=>new Date(x.day+'T12:00:00Z').getUTCDay()===6),lab=seg.filter(x=>x.factor===1);
+  const media=lab.reduce((a,x)=>a+x.total,0)/lab.length;
+  assert.ok(sab.total<=media*.75,`sábado ${sab.total.toFixed(0)} frente a ${media.toFixed(0)} entre semana`);
 });
