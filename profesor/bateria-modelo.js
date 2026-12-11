@@ -4,7 +4,7 @@
 import {consultaAlumno, consultaOraculo} from './bateria.js';
 import {buscarTemario} from './temario.js';
 import {fichasSeguras} from './libro.js';
-import {esquemaTexto} from './pedagogia.js';
+import {esquemaTexto, citaCorta} from './pedagogia.js';
 
 const LETRAS = 'ABCD';
 const limpio = s => String(s ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -28,7 +28,7 @@ export function mensajesExamen(q, {fragmentos = [], ficha = null} = {}, {maxFrag
   const opciones = (q.o || []).map(limpio);
   const letras = LETRAS.slice(0, opciones.length).split('');
   const partes = [];
-  if (ficha) partes.push(`FICHA: ${ficha.concepto}\n${ficha.sencillo}\nEsquema:\n${esquemaTexto(ficha.esquema)}\nFuente: ${(ficha.citas || []).map(c => `${c.manual}, pág. ${c.pagina}`).join('; ')}`);
+  if (ficha) partes.push(`FICHA: ${ficha.concepto}\n${ficha.sencillo}\nEsquema:\n${esquemaTexto(ficha.esquema)}\nFuente: ${(ficha.citas || []).map(citaCorta).join('; ')}`);
   for (const f of fragmentos) partes.push(`[${f.cita}]\n${recorta(f.texto, maxFragmento)}`);
   const sistema = [
     'Eres un opositor experto a Bombero Especialista del Ayuntamiento de Madrid y respondes un examen tipo test.',

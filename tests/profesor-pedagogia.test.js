@@ -104,3 +104,14 @@ test('filtro final: si el modelo chiva la opción antes de responder, se sustitu
   assert.equal(filtrarChivatazo('Piensa en si el butano pesa más que el aire.', pend), 'Piensa en si el butano pesa más que el aire.');
   assert.equal(filtrarChivatazo('La correcta es la B.', resp), 'La correcta es la B.');
 });
+
+test('citas cortas y sin ambigüedad', async () => {
+  const {citaCorta} = await import('../profesor/pedagogia.js');
+  assert.equal(citaCorta({manual: 'Tema 23', pagina: 15}), 'Tema 23, pág. 15');
+  assert.equal(citaCorta({manual: 'Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. II', pagina: 38}), 'Trabajos verticales (ANETVA) cap. II, pág. 38');
+  assert.equal(citaCorta({manual: 'Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. III', pagina: 4}), 'Trabajos verticales (ANETVA) cap. III, pág. 4');
+  assert.equal(citaCorta({manual: 'Bloque I - Tema 08', pagina: 9}), 'Tema 08 (Bloque I), pág. 9');
+  assert.equal(citaCorta({manual: 'Bloque II - Tema 08', pagina: 16}), 'Tema 08 (Bloque II), pág. 16');
+  assert.equal(citaCorta({manual: 'Bloque II - Tema 10 - Rescate apícola y de otras especies', pagina: 10}), 'Tema 10 (Rescate apícola y de otras especies), pág. 10');
+  assert.equal(citaCorta({manual: 'Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural', pagina: 3}), 'Tema 21, pág. 3');
+});

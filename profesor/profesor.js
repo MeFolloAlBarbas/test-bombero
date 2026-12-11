@@ -9,7 +9,7 @@
 import {buscarTemario} from './temario.js';
 import {tokenizar} from './bm25.js';
 import {indexarFichas, fichasSeguras} from './libro.js';
-import {contextoPregunta, evidenciaSuficiente, NO_LO_SE, respuestaLibro, construirMensajes, filtrarChivatazo, siguienteEstrategia} from './pedagogia.js';
+import {contextoPregunta, evidenciaSuficiente, NO_LO_SE, respuestaLibro, construirMensajes, filtrarChivatazo, siguienteEstrategia, citaCorta} from './pedagogia.js';
 import {respuestaExamen, FICHA_EXAMEN} from './examen.js';
 import {estrategiaPreferida} from './perfil.js';
 
@@ -83,7 +83,7 @@ export class Profesor {
 
     // Estrategia de examen: avisos genéricos, válidos incluso antes de responder.
     if (modo === 'examen') {
-      return {texto: pregunta ? respuestaExamen(pregunta) : FICHA_EXAMEN.sencillo, origen: 'libro', fuentes: FICHA_EXAMEN.citas, estrategia: null};
+      return {texto: pregunta ? respuestaExamen(pregunta) : FICHA_EXAMEN.sencillo, origen: 'libro', fuentes: FICHA_EXAMEN.citas.map(citaCorta), estrategia: null};
     }
     // Antes de responder no se explica la pregunta: solo estrategia (lo anterior) o nada.
     if (pendiente != null) {
@@ -96,18 +96,18 @@ export class Profesor {
     if (!hayEvidencia) return {texto: NO_LO_SE, origen: 'abstencion', fuentes: [], estrategia: null};
 
     const ficha = material.fichas[0] || null;
-    const fuentes = [
-      ...(ficha ? ficha.citas : []),
-      ...material.fragmentos.slice(0, ficha ? 1 : 2).map(f => ({cita: f.cita, manual: f.manual, pagina: f.pagina})),
-    ];
+    // Fuentes como texto corto y sin repetir (la del fragmento solo si no hay ficha, que ya cita su página).
+    const fuentes = [...new Set([
+      ...(ficha ? ficha.citas.map(citaCorta) : material.fragmentos.slice(0, 2).map(f => citaCorta({manual: this.temario.manuales[f.manual], pagina: f.pagina}))),
+    ])];
     const usadas = this.usadas.get(clave) || [];
     const estrategia = modo === 'noEntiendo' ? siguienteEstrategia(usadas) : null;
     if (estrategia) this.usadas.set(clave, [...usadas, estrategia]);
 
     // Respuesta base, sin modelo: la ficha o, si no hay, el fragmento del temario.
     const base = ficha
-      ? respuestaLibro({modo, ficha, usadas}).texto
-      : `Según ${material.fragmentos[0].cita}: ${extracto(material.fragmentos[0].texto, consulta)}`;
+      ? respuestaLibro({modo, ficha, usadas, conFuente: false}).texto
+      : `Según el ${citaCorta({manual: this.temario.manuales[material.fragmentos[0].manual], pagina: material.fragmentos[0].pagina})}: ${extracto(material.fragmentos[0].texto, consulta)}`;
     const politica = this.politica;
     if (politica === 'libro') return {texto: base, origen: 'libro', fuentes, estrategia};
 

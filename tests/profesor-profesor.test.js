@@ -58,13 +58,14 @@ test('modo libro: responde con la ficha y su fuente', async () => {
   const r = await p.preguntar({modo: 'porque', texto: '¿por qué el butano se acumula abajo?'});
   assert.equal(r.origen, 'libro');
   assert.match(r.texto, /^Por qué: El metano/);
-  assert.ok(r.fuentes.some(f => f.pagina === 3));
+  assert.deepEqual(r.fuentes, ['Tema 21, pág. 3']);
+  assert.doesNotMatch(r.texto, /Fuente:/, 'la fuente va aparte, no repetida en el texto');
 });
 
 test('sin ficha usa el fragmento del temario con su cita; sin evidencia, «no lo sé»', async () => {
   const p = new Profesor({temario: temario(), fichas: [], umbral: 0.05, umbralFicha: 0.05});
   const r = await p.preguntar({texto: '¿dónde se acumula el propano en una fuga?'});
-  assert.match(r.texto, /^Según Tema 21 · Gas natural, pág\. 3 del PDF:/);
+  assert.match(r.texto, /^Según el Tema 21, pág\. 3:/);
   const n = await p.preguntar({texto: 'ornitorrinco cuántico'});
   assert.equal(n.origen, 'abstencion');
 });
