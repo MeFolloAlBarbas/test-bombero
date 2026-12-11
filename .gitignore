@@ -9,3 +9,5 @@ node_modules/
 
 # Vista previa local de maquetas (no se publica)
 .preview/
+servidor/.wrangler/
+servidor/datos.sql
