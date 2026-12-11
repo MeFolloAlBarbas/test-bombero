@@ -124,5 +124,23 @@
   "tipo": "extension",
   "tarjetas": 6,
   "actualizado": "2026-12-11"
+ },
+ {
+  "tema": "Bloque I - Tema 01 - La Constitución Española de 1978 y Estatuto de Autonomía de la Comunidad de Madrid",
+  "archivo": "Constitución y Estatuto de Madrid α.apkg.enc",
+  "nombre": "Constitución y Estatuto de Madrid α.apkg",
+  "mazo": "Proyecto α::Constitución y Estatuto de Madrid α",
+  "tipo": "principal",
+  "tarjetas": 120,
+  "actualizado": "2026-12-11"
+ },
+ {
+  "tema": "Bloque I - Tema 01 - La Constitución Española de 1978 y Estatuto de Autonomía de la Comunidad de Madrid",
+  "archivo": "Extensión de Constitución y Estatuto de Madrid α.apkg.enc",
+  "nombre": "Extensión de Constitución y Estatuto de Madrid α.apkg",
+  "mazo": "Proyecto α::Extensión de Constitución y Estatuto de Madrid α",
+  "tipo": "extension",
+  "tarjetas": 8,
+  "actualizado": "2026-12-11"
  }
 ]
