@@ -4,6 +4,6 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "check": "node scripts/check-inline.mjs && for f in dia.js progreso.js monkey/*.js firebase-messaging-sw.js tests/*.js servidor/src/*.js; do node --check \"$f\" || exit 1; done"
+    "check": "node scripts/check-inline.mjs && for f in dia.js progreso.js monkey/*.js profesor/*.js firebase-messaging-sw.js tests/*.js servidor/src/*.js; do node --check \"$f\" || exit 1; done"
   }
 }
