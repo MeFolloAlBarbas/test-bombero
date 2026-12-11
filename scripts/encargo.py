@@ -94,9 +94,31 @@ try:
     out += enl[:40] or ['(ninguno)']
 except Exception as ex:
     out += ['', '(Grafo no disponible: %s)' % ex]
-out += ['', '## Texto de las páginas', '']
+# PDF original (descifrado con «temario.sh todo» en el mismo directorio, o en /tmp/temario_pdf): tablas con columnas
+pdf = next((x for x in (os.path.join(tdir, manual + '.pdf'), os.path.join('/tmp/temario_pdf', manual + '.pdf')) if os.path.exists(x)), None)
+def layout(p):
+    import subprocess
+    try:
+        return subprocess.run(['pdftotext', '-f', str(p), '-l', str(p), '-layout', pdf, '-'], capture_output=True, text=True, timeout=60).stdout.strip()
+    except Exception:
+        return ''
+TAB = re.compile(r'\b(tabla|cuadro|recuadro)\b', re.I)
+imagenes = []
+out += ['', '## Texto de las páginas', '',
+        '(Las páginas con tablas o recuadros llevan además su versión «CON COLUMNAS», que conserva la posición de cada dato:',
+        'úsala para saber a qué fila y columna pertenece cada valor. Las tablas también son datos para preguntar.)', '']
 for p in sorted(pags):
-    if p in porpag:
-        out += ['=== Página %d del PDF ===' % p, porpag[p], '']
+    if p not in porpag:
+        continue
+    out += ['=== Página %d del PDF ===' % p, porpag[p], '']
+    if pdf and (TAB.search(porpag[p]) or len(re.findall(r'\S {3,}\S', layout(p) or '')) > 8):
+        lay = layout(p)
+        if lay:
+            out += ['--- Página %d CON COLUMNAS ---' % p, lay, '']
+    if len(porpag[p].strip()) < 250:
+        imagenes.append(p)
+if imagenes and pdf:
+    out += ['## Páginas casi sin texto (tablas o esquemas en imagen)', '',
+            'Míralas con la herramienta Read sobre el PDF y saca preguntas de lo que se lea con seguridad: file_path="%s", pages="%s".' % (pdf, ','.join(map(str, imagenes))), '']
 open(salida, 'w', encoding='utf-8').write('\n'.join(out))
 print('%s: %d páginas, %d preguntas previas → %s (%d KB)' % (manual, len([p for p in pags if p in porpag]), len(mias), salida, os.path.getsize(salida) // 1024))
