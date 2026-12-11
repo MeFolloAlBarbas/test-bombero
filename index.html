@@ -832,6 +832,7 @@ header .in{position:relative}
 @keyframes go2brillo{0%,62%{left:-60%}100%{left:130%}}
 .go.go2:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.12),0 18px 34px -14px var(--nvac)}.go.go2:active{transform:scale(.98)}
 @media(prefers-reduced-motion:reduce){.go.go2::after{animation:none;display:none}}
+.legal{max-width:420px;margin:14px auto 0;text-align:center;font-size:12.5px;line-height:1.5;color:var(--mut)}.legal a{color:inherit;text-decoration:underline;text-underline-offset:2px;display:inline-block;padding:6px 8px}.legal a:hover{color:var(--ink)}
 .pie2{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}
 .cta2{display:flex;border-radius:999px;padding:3px}
 .cta2 a{color:var(--mut);text-decoration:none;font-size:12.5px;font-weight:600;padding:7px 11px;border-radius:999px;white-space:nowrap;transition:color .15s,background .15s}
@@ -1856,7 +1857,7 @@ function home(){
   ${avisoUnico()}</div>
   <div id="pie" style="margin-top:auto;padding-top:calc(14px*var(--k,1));width:fit-content;max-width:100%;margin-left:auto;margin-right:auto">
   ${syncNote?`<p class="note" style="margin:0 0 6px">${syncNote}</p>`:''}
-  <div class="pie2"><nav class="cta2 gl" aria-label="Cuenta">${FS&&FS.prot?'<span class="gprot" title="Perfil protegido con Google" aria-label="Perfil protegido con Google"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span>':'<a href="#" id="chName">Cambiar PIN</a>'}<a href="#" id="chNom">Cambiar nombre</a><a href="#" id="lo">Salir</a></nav><span class="pie2b"><a href="#practica" class="mate2 gl" title="Practicar el minijuego" aria-label="Practicar el minijuego">+ − × ÷</a>${temaBtn()}</span></div></div></div>`;
+  <div class="pie2"><nav class="cta2 gl" aria-label="Cuenta">${FS&&FS.prot?'<span class="gprot" title="Perfil protegido con Google" aria-label="Perfil protegido con Google"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span>':'<a href="#" id="chName">Cambiar PIN</a>'}<a href="#" id="chNom">Cambiar nombre</a><a href="#" id="lo">Salir</a></nav><span class="pie2b"><a href="#practica" class="mate2 gl" title="Practicar el minijuego" aria-label="Practicar el minijuego">+ − × ÷</a>${temaBtn()}</span></div><p class="legal"><a href="privacidad.html">Privacidad</a></p></div></div>`;
   bindTira();bindPush();bindComBar();
   bindTema();
   const chN=document.getElementById('chName');if(chN)chN.onclick=e=>{e.preventDefault();askName(true)};document.getElementById('chNom').onclick=e=>{e.preventDefault();askName('nombre')};
@@ -2552,7 +2553,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
   <label class="showpin"><input type="checkbox" id="sp"> Mostrar PIN</label>`:''}
   <p id="ne" style="color:var(--kot);font-size:13px;margin:0" role="alert" aria-live="polite" hidden></p>
   <button class="btn" id="nb">${gn?'Continuar':cn?'Guardar nombre':change?'Guardar PIN':'Entrar'}</button>${change&&!gn?'<button type="button" class="btn sec" id="nc">Cancelar</button>':''}
-  ${gn?`<p class="note" style="margin:0;text-align:center">${esc(correo)} · <a href="#" id="gOut">Usar otra cuenta</a></p>`:''}</form>`;
+  ${gn?`<p class="note" style="margin:0;text-align:center">${esc(correo)} · <a href="#" id="gOut">Usar otra cuenta</a></p>`:''}</form>${!change?'<p class="legal">Preguntas tipo test cada día, repaso y ranking semanal para preparar la oposición.<br><a href="privacidad.html">Privacidad</a></p>':''}`;
   const gIn=document.getElementById('gIn');
   if(gIn)gIn.onclick=async()=>{gIn.disabled=true;const r=await entrarGoogle();gIn.disabled=false;
     if(r==='nuevo')return askName('google');if(r==='cancel')return;if(r){const ne=document.getElementById('ne');ne.textContent=r;ne.hidden=false;return}
