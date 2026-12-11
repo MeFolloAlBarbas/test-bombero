@@ -2576,7 +2576,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
 }
 let lastPend=null,lastHora=null;
 // Al cambiar la hora se vuelven a leer plan.json y preguntas.json (por si el calendario ha cambiado)
-function recargarDatos(){return traerDatos(DATC).then(c=>{DATC=c;BANK=c.d;FIXED=c.p;bmIdb('readwrite',st=>st.put(c,'bank')).catch(()=>{})}).catch(()=>{})}
+function recargarDatos(){return traerConRespaldo(DATC).then(c=>{const venia=DATC&&DATC.respaldo,cambia=!DATC||c.g!==DATC.g;DATC=c;BANK=c.d;FIXED=c.p;if(c.respaldo)reintentarServidor();if(cambia){bmIdb('readwrite',st=>st.put(c,'bank')).catch(()=>{});if(venia&&!run&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy'))render()}}).catch(()=>{reintentarServidor()})}
 setInterval(()=>{if(!BANK.length)return;const m=madrid(),hk=m.key+'-'+m.hour;if(lastHora!==null&&hk!==lastHora){lastHora=hk;recargarDatos().then(chkPend);return}lastHora=hk;chkPend()},30000);
 function chkPend(){if(!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ)showMaquina();const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
 homeBtn.onclick=()=>go(OPOID==='toledo'?'toledo/territorio':'inicio');
@@ -2668,11 +2668,26 @@ async function traerDatos(prev){const ok=prev&&prev.hoy&&Array.isArray(prev.d);
   const r=await fetch(API_URL+'/datos'+(ok?'?desde='+prev.hoy:''),{cache:'no-store'});if(!r.ok)throw new Error('datos '+r.status);const x=await r.json();
   const m=new Map((ok?prev.d:[]).map(q=>[q.id,q]));for(const q of x.banco||[])m.set(q.id,q);
   const d=[...m.values()],p=x.plan||{};return {d,p,hoy:x.hoy,g:d.length+':'+JSON.stringify(p)}}
+/* (11/12, agente de mejoras) Respaldo si el servidor no responde: los fines de semana con partido, Movistar, DIGI y O2 bloquean IP de Cloudflare.
+   Se leen plan.json y preguntas.json de GitHub Pages y se dejan solo las horas ya abiertas, con la misma regla que planVisible del servidor.
+   Cuando esos ficheros salgan del repo, este respaldo fallará y quedará solo la copia guardada (no rompe nada). */
+async function traerRespaldo(prev){
+  const get=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()});
+  const [P,B]=await Promise.all([get('plan.json'),get('preguntas.json')]),k=madrid(),p={};
+  for(const [f,L] of Object.entries(P)){if(!Array.isArray(L))continue;
+    if(f<k.key)p[f]=L;else if(f>k.key)p[f]=L.map(()=>null);else{const H=Dia.horas(L);p[f]=L.map((id,i)=>Dia.abre(H[i])<=k.hour?id:null)}}
+  const vis=new Set(Object.values(p).flat().filter(x=>x!=null)),m=new Map((prev&&Array.isArray(prev.d)?prev.d:[]).map(q=>[q.id,q]));
+  for(const q of (Array.isArray(B)?B:B.preguntas||[]))if(vis.has(q.id))m.set(q.id,q);
+  const d=[...m.values()];return {d,p,hoy:k.key,g:d.length+':'+JSON.stringify(p),respaldo:true}}
+const traerConRespaldo=prev=>traerDatos(prev).catch(()=>traerRespaldo(prev));
+/* Mientras se use el respaldo o la copia, se vuelve a probar el servidor cada minuto. */
+function reintentarServidor(){clearTimeout(reintentarServidor.t);reintentarServidor.t=setTimeout(()=>recargarDatos(),60000)}
 (()=>{const idb=bmIdb;
   let started=false,sig='';
   const start=(d,p,g)=>{BANK=d;FIXED=p||{};sig=g;render();if(!started){started=true;connect()}};
   const covers=c=>{const k=madrid(),ids=(c.p||{})[k.key];if(!ids)return false;const have=new Set(c.d.map(q=>q.id));return hrs(k.key).every((h,i)=>abre(h)>k.hour||ids[i]==null||have.has(ids[i]))};
-  idb('readonly',st=>st.get('bank')).then(c=>{if(!started&&c&&c.hoy&&Array.isArray(c.d)&&covers(c)){DATC=c;start(c.d,c.p,c.g)}return c}).catch(()=>null).then(c=>traerDatos(c&&c.hoy?c:null)).then(c=>{
+  idb('readonly',st=>st.get('bank')).then(c=>{if(!started&&c&&c.hoy&&Array.isArray(c.d)&&covers(c)){DATC=c;start(c.d,c.p,c.g)}return c}).catch(()=>null).then(c=>traerConRespaldo(c&&c.hoy?c:null).catch(e=>{if(c&&Array.isArray(c.d))return {...c,respaldo:true};throw e})).then(c=>{
+    if(c.respaldo)reintentarServidor();
     DATC=c;const g=c.g;
     if(g!==sig)idb('readwrite',st=>st.put(c,'bank')).catch(()=>{});
     if(!started)start(c.d,c.p,g);else if(g!==sig){BANK=c.d;FIXED=c.p||{};sig=g;if(!run)render()}
