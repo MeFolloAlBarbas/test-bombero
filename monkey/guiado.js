@@ -1,0 +1,87 @@
+// Configuración guiada (11/12): unas pocas preguntas para quien empieza y no sabe qué tocar.
+// planGuiado() calcula el plan (sin tocar el DOM, con pruebas en tests/guiado.test.js) y abrirGuiado() enseña las pantallas.
+// Cifras de la simulación del agente del algoritmo (v8, 10.000 tarjetas, semana L–V entera, sábado media, domingo descanso;
+// ver claude/agente-algoritmo-progreso.md):
+//  - mientras entran las nuevas, la carga diaria ronda 14 veces las nuevas del día, sea cual sea el tope;
+//  - con todas dentro, cada día de estudio se ve 1 de cada DIV[tope] tarjetas;
+//  - una hora de estudio da para unas 400 respuestas (unos 9 s cada una).
+export const RESP_HORA=400,CARGA_POR_NUEVA=14;
+export const CARTAS={a:2000,b:7000,c:12000,d:5000};
+export const TOPES=[16,30,45];
+const DIV={16:10.2,30:16.3,45:18.7},OLVIDO={16:7,30:8,45:8};
+const DAY=864e5;
+const peso=s=>[1,2,3,4,5,6,0].reduce((a,k)=>a+Math.max(0,Number(s?.[k])||0),0);
+const clave=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const desdeClave=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);};
+
+export function planGuiado({cartas=5000,minutos=60,semana={1:1,2:1,3:1,4:1,5:1,6:.5,0:0},examen=null,tope=null,hoy=new Date()}={}){
+  const W=peso(semana)||1,cap=Math.round(minutos/60*RESP_HORA),hoy0=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate());
+  const alDia=tp=>Math.round(cartas/DIV[tp]*5.5/W),cabe=tp=>alDia(tp)<=cap*.85;
+  const opciones=TOPES.map(t=>({tope:t,alDia:alDia(t),olvido:OLVIDO[t],cabe:cabe(t)}));
+  const cabe16=cabe(16),elegido=TOPES.includes(tope)?tope:(cabe16?16:(TOPES.find(cabe)||45));
+  // Nuevas al día: con fecha de examen, las justas para tenerlas todas dentro al 60 % del tiempo; sin fecha, las que caben.
+  let nuevas,prisa=false;const ex=examen?desdeClave(examen):null;
+  if(ex&&ex>hoy0){const dias=Math.round((ex-hoy0)/DAY)*W/7;nuevas=Math.ceil(cartas/Math.max(1,dias*.6));prisa=nuevas*CARGA_POR_NUEVA>cap*1.1;}
+  else nuevas=Math.floor(cap/CARGA_POR_NUEVA);
+  nuevas=Math.max(5,Math.min(cartas,nuevas));
+  // Día en que terminan las nuevas, contando la jornada de cada día (media jornada = la mitad de nuevas).
+  let quedan=cartas,d=new Date(hoy0),fin=null;
+  for(let i=0;i<4000&&quedan>0;i++){d=new Date(d.getTime()+DAY);const f=Math.max(0,Number(semana[d.getDay()])||0);quedan-=nuevas*f;if(quedan<=0)fin=clave(d);}
+  const prev=[];for(let i=1;i<=16;i++){const x=new Date(hoy0.getTime()+i*DAY),f=Math.max(0,Number(semana[x.getDay()])||0);
+    const n=Math.round(nuevas*f),total=Math.round(nuevas*CARGA_POR_NUEVA*f*Math.min(1,.45+i*.07));prev.push({dia:clave(x),wd:x.getDay(),f,nuevas:n,repasos:Math.max(0,total-n)});}
+  return {luegoNoCabe:alDia(elegido)>cap*1.1,cartas,minutos,cap,semana,examen:ex&&ex>hoy0?examen:null,tope:elegido,cabe16,opciones,nuevas,alDia:Math.round(nuevas*CARGA_POR_NUEVA),despues:alDia(elegido),olvido:OLVIDO[elegido],fin,prisa,prevision:prev};
+}
+
+// ===== Pantallas =====
+const ICO_ATRAS='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+const ICO_OK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const LETRA={1:'L',2:'M',3:'X',4:'J',5:'V',6:'S',0:'D'},NOMBRE={1:'lunes',2:'martes',3:'miércoles',4:'jueves',5:'viernes',6:'sábado',0:'domingo'};
+const fmt=n=>Number(n).toLocaleString('es-ES');
+const fecha=k=>k?desdeClave(k).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:desdeClave(k).getFullYear()!==new Date().getFullYear()?'numeric':undefined}):'—';
+const TIEMPO=[[30,'30 min'],[60,'1 h'],[120,'2 h'],[180,'3 h o más']];
+const TIEMPO_TXT={30:'30 minutos',60:'1 hora',120:'2 horas',180:'3 horas'};
+
+// Devuelve una promesa con el plan elegido, o null si se cierra. inicial: {cartas,semana,tope,examen} para preseleccionar.
+export function abrirGuiado(root,inicial={}){return new Promise(resolve=>{
+  if(!root)return resolve(null);root.querySelector('.mk-sheet-wrap')?.remove();
+  const st={paso:0,n:inicial.n||null,t:inicial.minutos||null,semana:{1:1,2:1,3:1,4:1,5:1,6:.5,0:0,...(inicial.semana||{})},examen:inicial.examen||'',sinExamen:false,tope:null};
+  delete st.semana.dates;
+  const w=document.createElement('div');w.className='mk-sheet-wrap mk-guiado-wrap';
+  w.innerHTML='<div class="mk-sheet mk-guiado" role="dialog" aria-modal="true" aria-label="Configurar Monkey"></div>';
+  const box=w.firstChild;
+  const plan=()=>planGuiado({cartas:CARTAS[st.n||'d'],minutos:st.t||60,semana:st.semana,examen:st.examen||null,tope:st.tope});
+  const pasos=()=>plan().cabe16?[0,1,2,3,5]:[0,1,2,3,4,5];
+  const puede=()=>[st.n!=null,st.t!=null,peso(st.semana)>0,!!st.examen||st.sinExamen,true,true][st.paso];
+  const titulo=t=>`<h3 class="mk-g-h">${t}</h3><span class="mk-g-bar" aria-hidden="true"></span>`;
+  const opt=(on,html,extra='')=>`<button type="button" class="mk-g-opt${on?' on':''}" ${extra}>${html}<span class="mk-g-ok">${ICO_OK}</span></button>`;
+  function pinta(){
+    const p=plan(),ps=pasos(),i=ps.indexOf(st.paso);
+    const puntos=ps.slice(0,-1).map((x,j)=>`<span class="mk-g-dot${j===i?' cur':''}${j<=i||st.paso===5?' on':''}"></span>`).join('');
+    let cuerpo='';
+    if(st.paso===0)cuerpo=titulo('¿Cuántas tarjetas vas a estudiar?')+`<div class="mk-g-list">${[['a','Menos de 3.000'],['b','3.000 – 10.000'],['c','Más de 10.000'],['d','No lo sé']].map(([v,l])=>opt(st.n===v,`<span>${l}</span>`,`data-n="${v}"`)).join('')}</div>`;
+    else if(st.paso===1)cuerpo=titulo('¿Cuánto tiempo al día?')+`<div class="mk-g-grid">${TIEMPO.map(([v,l])=>`<button type="button" class="mk-g-opt mk-g-big${st.t===v?' on':''}" data-t="${v}">${l}</button>`).join('')}</div>`;
+    else if(st.paso===2)cuerpo=titulo('¿Qué días estudias?')+`<div class="mk-g-week">${[1,2,3,4,5,6,0].map(k=>{const v=Number(st.semana[k]);return `<button type="button" class="mk-g-day ${v===1?'full':v===.5?'half':'rest'}" data-d="${k}" aria-label="${NOMBRE[k]}: ${v===1?'jornada entera':v===.5?'media jornada':'descanso'}">${LETRA[k]}</button>`;}).join('')}</div><div class="mk-g-leg"><span><i class="mk-g-sw full"></i>Entera</span><span><i class="mk-g-sw half"></i>Media</span><span><i class="mk-g-sw rest"></i>Descanso</span></div>`;
+    else if(st.paso===3)cuerpo=titulo('¿Tienes fecha de examen?')+`<label class="mk-g-date">Fecha<input type="date" class="mk-sheet-input" value="${st.examen}"></label><button type="button" class="mk-g-opt mk-g-no${st.sinExamen?' on':''}" data-noex>Aún no</button>`;
+    else if(st.paso===4)cuerpo=titulo('¿Qué prefieres?')+`<p class="mk-g-txt">Con ${TIEMPO_TXT[st.t||60]} al día no te cabe ver cada tarjeta cada 16 días.</p><div class="mk-g-list">${p.opciones.map(o=>opt(p.tope===o.tope,`<span class="mk-g-two"><b>${{16:'Olvidar menos',30:'Equilibrado',45:'Repasar menos'}[o.tope]}</b><small class="${o.cabe?'':'warn'}">Como mucho cada ${o.tope} días · ≈ ${fmt(o.alDia)} al día · olvidas ≈ ${o.olvido} %</small></span>`,`data-tope="${o.tope}"`)).join('')}</div>`;
+    else{const mx=Math.max(1,...p.prevision.map(x=>x.nuevas+x.repasos)),h=v=>Math.round(v/mx*92);
+      cuerpo=titulo('Tu plan')+`<div class="mk-g-glass"><div><b class="mk-g-num">≈ ${fmt(p.alDia)}</b><span>al día</span></div><small>Cuando entren todas las nuevas, ≈ ${fmt(p.despues)} al día</small></div>`+
+      (p.prisa?`<p class="mk-g-txt warn">Para llegar al examen, cada día te tocarían más tarjetas de las que caben en ${TIEMPO_TXT[st.t||60]}.</p>`:p.luegoNoCabe?`<p class="mk-g-txt warn">Cuando estén todas dentro, cada día te tocarán más de las que caben en ${TIEMPO_TXT[st.t||60]}.</p>`:'')+
+      `<div class="mk-g-rows"><div><span>Cada tarjeta, como mucho</span><b>cada ${p.tope} días</b></div><div><span>Nuevas al día</span><b>${fmt(p.nuevas)}</b></div><div><span>Terminas las nuevas</span><b>${fecha(p.fin)}</b></div></div>`+
+      `<div class="mk-g-chart" role="img" aria-label="Previsión de los próximos 16 días">${p.prevision.map(x=>x.f>0?`<div><i class="rv" style="height:${h(x.repasos)}px"></i><i class="nw" style="height:${h(x.nuevas)}px"></i></div>`:'<div><i class="rest"></i></div>').join('')}</div><div class="mk-g-days">${p.prevision.map(x=>`<span>${LETRA[x.wd]}</span>`).join('')}</div>`;}
+    box.innerHTML=`<div class="mk-g-top">${st.paso>0?`<button type="button" class="mk-g-back" data-back aria-label="Atrás">${ICO_ATRAS}</button>`:'<span></span>'}<div class="mk-g-dots">${puntos}</div><span></span></div><div class="mk-g-body">${cuerpo}</div><div class="mk-g-foot">${st.paso===5?'<button type="button" class="mk-g-sec" data-again>Cambiar</button>':''}<button type="button" class="mk-g-pri" data-next ${puede()?'':'disabled'}>${st.paso===5?'Empezar':'Siguiente'}</button></div>`;
+    const inp=box.querySelector('input[type=date]');if(inp)inp.oninput=()=>{st.examen=inp.value;st.sinExamen=false;box.querySelector('[data-next]').disabled=!puede();box.querySelector('[data-noex]')?.classList.remove('on');};
+  }
+  const ir=d=>{const ps=pasos(),i=ps.indexOf(st.paso);st.paso=ps[Math.max(0,Math.min(ps.length-1,i+d))];pinta()};
+  box.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+    if(b.dataset.n){st.n=b.dataset.n;pinta();}else if(b.dataset.t){st.t=Number(b.dataset.t);pinta();}
+    else if(b.dataset.d){const k=b.dataset.d,v=Number(st.semana[k]);st.semana={...st.semana,[k]:v===1?.5:v===.5?0:1};pinta();}
+    else if(b.hasAttribute('data-noex')){st.sinExamen=true;st.examen='';pinta();}
+    else if(b.dataset.tope){st.tope=Number(b.dataset.tope);pinta();}
+    else if(b.hasAttribute('data-back'))ir(-1);else if(b.hasAttribute('data-again')){st.paso=0;pinta();}
+    else if(b.hasAttribute('data-next')){if(st.paso===5)fin(plan());else ir(1);}};
+  const key=e=>{if(e.key==='Escape'){e.preventDefault();fin(null);}};
+  const fin=v=>{document.removeEventListener('keydown',key,true);w.classList.remove('in');setTimeout(()=>w.remove(),200);resolve(v);};
+  w.addEventListener('click',e=>{if(e.target===w)fin(null);});
+  document.addEventListener('keydown',key,true);
+  pinta();root.appendChild(w);requestAnimationFrame(()=>w.classList.add('in'));
+});}
