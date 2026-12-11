@@ -12,6 +12,11 @@
    "fichas": 8
   },
   {
+   "slug": "incendios-interior",
+   "tema": "Incendios de interior",
+   "fichas": 16
+  },
+  {
    "slug": "prl",
    "tema": "PRL",
    "fichas": 8
@@ -30,6 +35,11 @@
    "slug": "trafico",
    "tema": "Tráfico (APRAT)",
    "fichas": 8
+  },
+  {
+   "slug": "vehiculos",
+   "tema": "Vehículos",
+   "fichas": 6
   }
  ]
 }
