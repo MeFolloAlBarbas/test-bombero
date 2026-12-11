@@ -2,6 +2,11 @@
  "tipo": "libro-indice",
  "temas": [
   {
+   "slug": "trabajos-altura",
+   "tema": "Trabajos en altura",
+   "fichas": 9
+  },
+  {
    "slug": "trafico",
    "tema": "Tráfico (APRAT)",
    "fichas": 8
