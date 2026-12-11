@@ -56,6 +56,16 @@ details.carpeta>summary .n{margin-left:auto;font-weight:400;font-size:13px;color
 details.carpeta>summary .fl{transition:transform .2s;color:var(--mut)}
 details.carpeta[open]>summary .fl{transform:rotate(90deg)}
 details.carpeta ul{border:0;border-top:1px solid var(--line);border-radius:0}
+/* Mazos de tarjetas (11/12/2026): los del agente de tarjetas, cifrados en temario/mazos/ */
+.mazos-intro{margin:-2px 4px 10px;font-size:13px;color:var(--mut)}
+.mazo{display:flex;align-items:center;gap:12px;padding:10px 14px}
+.mazo .tit small{display:block;font-size:12px;color:var(--mut)}
+.mazo .bajar{flex:none;display:flex;gap:6px}
+.baja{min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ac);font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.baja:active{background:var(--line)}
+.baja.cargando{opacity:.6;pointer-events:none}
+.baja.cargando::after{content:"…"}
+@media(max-width:420px){.mazo{flex-wrap:wrap}.mazo .bajar{width:100%;padding-left:50px}}
 </style>
 </head>
 <body>
@@ -76,7 +86,7 @@ details.carpeta ul{border:0;border-top:1px solid var(--line);border-radius:0}
 <script>
 (()=>{
 const LS='temarioClave';
-let CLAVE=null, INDICE=[], TOL=[], OPO='madrid';
+let CLAVE=null, INDICE=[], TOL=[], MAZOS=[], OPO='madrid';
 const LSO='temarioOpo';
 const $=id=>document.getElementById(id);
 const enc=s=>s.split('/').map(encodeURIComponent).join('/');
@@ -118,8 +128,34 @@ function pintar(){
       h+=`<li><button class="tema" data-n="${encodeURIComponent(x.tema)}"><span class="num">${p.t}</span><span class="tit">${p.tit}</span><span class="pg">${x.paginas_pdf} p.</span></button></li>`;}
     h+='</ul>';
   }
+  h+=pintarMazos();
   $('lista').innerHTML=h;
   $('lista').querySelectorAll('.tema').forEach(el=>el.onclick=()=>abrir(el,`temario/pdf/${decodeURIComponent(el.dataset.n)}.pdf.enc`));
+  $('lista').querySelectorAll('.baja').forEach(el=>el.onclick=()=>bajarMazo(el));
+}
+// Mazos de tarjetas: uno por tema (principal y extensión), en el orden del temario
+function pintarMazos(){
+  if(!MAZOS.length)return '';
+  const orden=t=>{const i=INDICE.findIndex(x=>x.tema===t);return i<0?9999:i};
+  const temas=[...new Set(MAZOS.map(x=>x.tema))].sort((a,b)=>orden(a)-orden(b));
+  const boton=(x,txt)=>x?`<button class="baja" data-a="${encodeURIComponent(x.archivo)}" data-n="${encodeURIComponent(x.nombre)}" aria-label="Descargar ${x.nombre}">${txt}</button>`:'';
+  let h='<h2>Mazos de tarjetas</h2><p class="mazos-intro">Para importar en Monkey (también se abren en Anki).</p><ul>';
+  for(const t of temas){
+    const p=partes(t),pr=MAZOS.find(x=>x.tema===t&&x.tipo==='principal'),ex=MAZOS.find(x=>x.tema===t&&x.tipo==='extension');
+    const det=[pr&&`${pr.tarjetas} tarjetas`,ex&&`extensión: ${ex.tarjetas}`].filter(Boolean).join(' · ');
+    h+=`<li class="mazo"><span class="num">${p.t}</span><span class="tit">${p.tit}<small>${det}</small></span><span class="bajar">${boton(pr,'Mazo')}${boton(ex,'Extensión')}</span></li>`;
+  }
+  return h+'</ul>';
+}
+async function bajarMazo(el){
+  el.classList.add('cargando');
+  try{
+    const datos=await descifrar(await bajar(`temario/mazos/${decodeURIComponent(el.dataset.a)}`),CLAVE);
+    const url=URL.createObjectURL(new Blob([datos],{type:'application/octet-stream'}));
+    const a=document.createElement('a');a.href=url;a.download=decodeURIComponent(el.dataset.n);document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }catch(e){alert('No se ha podido descargar el mazo. Comprueba la conexión e inténtalo otra vez.')}
+  el.classList.remove('cargando');
 }
 const ICO_CARPETA='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2h8.4A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z" fill="currentColor" opacity=".9"/></svg>';
 function pintarToledo(){
@@ -163,6 +199,7 @@ window.__descifrar=descifrar;
 try{OPO=localStorage.getItem(LSO)==='toledo'?'toledo':'madrid'}catch(e){}
 $('opo').value=OPO;
 $('opo').onchange=()=>{OPO=$('opo').value;try{localStorage.setItem(LSO,OPO)}catch(e){};if(CLAVE)pintar()};
+fetch('temario/mazos/indice.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{MAZOS=d;if(CLAVE&&OPO==='madrid')pintar()}).catch(()=>{});
 fetch('temario/toledo/indice.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{TOL=d;if(CLAVE&&OPO==='toledo')pintar()}).catch(()=>{});
 fetch('temario/indice.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   const clave=x=>{const m=x.tema.match(/^Bloque (I+) - Temas? (\d+)/);return m?(m[1].length*100+ +m[2])*10:9999};
