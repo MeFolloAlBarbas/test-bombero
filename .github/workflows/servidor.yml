@@ -1,0 +1,21 @@
+name: Servidor (Cloudflare)
+on:
+  push:
+    branches: [cloudflare-prueba, main]
+    paths: ['servidor/**', '.github/workflows/servidor.yml']
+  workflow_dispatch:
+jobs:
+  desplegar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: servidor
+          command: deploy
+      - name: Comprobar /salud
+        run: |
+          sleep 5
+          for u in $(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' $GITHUB_STEP_SUMMARY 2>/dev/null) ; do echo "$u"; done
