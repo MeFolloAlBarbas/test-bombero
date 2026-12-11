@@ -525,3 +525,44 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-imp-rep input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--nvac,#2f6f73)}
 .mk-imp-rep small{display:block;color:var(--mut,#888);font-size:12.5px;margin-top:2px}
 .mk-imp-rep:has(input:checked){border-color:color-mix(in srgb,var(--nvac,#2f6f73) 55%,transparent)}
+/* Extensiones (11/12): mazo y extensión encajan en flecha; dentro, una línea de acento dibuja la unión */
+.monkey-app .mk-deck-row.con-ext{gap:0;border-bottom:1px solid var(--mk-line);padding-top:6px;padding-bottom:6px}
+.monkey-app .mk-deck-row.con-ext .mk-seg{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 22px 0 4px;border-radius:12px 0 0 12px;background:color-mix(in srgb,var(--ink,#888) 5%,transparent);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);transition:background .3s}
+.monkey-app .mk-ext{position:relative;flex:none;width:92px;min-height:44px;margin:0 0 0 16px;padding:0 0 0 12px;border:0;border-radius:0 12px 12px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:grab;touch-action:none;font:500 12px var(--bt,Barlow,sans-serif);color:var(--mut,#888);background:color-mix(in srgb,var(--ink,#888) 3%,transparent);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,12px 50%);transition:margin .45s cubic-bezier(.2,.9,.25,1.15),transform .45s cubic-bezier(.2,.9,.25,1.15),background .3s,color .3s}
+.monkey-app .mk-ext b{font-weight:650;font-size:12.5px;color:inherit}
+.monkey-app .mk-ext span{font-size:11px;opacity:.85}
+.monkey-app .mk-ext:active{cursor:grabbing}
+.monkey-app .mk-ext:focus-visible{outline:2px solid var(--nvac);outline-offset:2px}
+/* Dentro: las piezas se juntan dejando 2 px por donde asoma el acento */
+.monkey-app .mk-par{flex:1;min-width:0;display:flex;align-items:stretch;border-radius:12px;overflow:hidden;transition:background .3s}
+.monkey-app .mk-deck-row.ext-on .mk-par{background:var(--nvac)}
+.monkey-app .mk-deck-row.ext-on .mk-seg{background:color-mix(in srgb,var(--nvac) 9%,var(--mk-bg,var(--bg)))}
+.monkey-app .mk-deck-row.ext-on .mk-ext{margin-left:-10px;color:var(--ink);background:color-mix(in srgb,var(--nvac) 18%,var(--mk-bg,var(--bg)))}
+.monkey-app .mk-deck-row.ext-flash .mk-par{position:relative}
+.monkey-app .mk-deck-row.ext-flash .mk-par::after{content:"";position:absolute;top:0;bottom:0;left:0;width:30%;pointer-events:none;background:linear-gradient(100deg,transparent,color-mix(in srgb,var(--nvac) 35%,transparent),transparent);animation:mkBarrido .7s ease-out forwards}
+@keyframes mkBarrido{0%{transform:translateX(-120%);opacity:0}20%{opacity:1}100%{transform:translateX(420%);opacity:0}}
+.monkey-app .mk-ext-panel{margin:8px 0 12px;padding:12px;border-radius:16px;border:1px solid var(--gl-b,var(--mk-line));background:var(--gl,transparent);display:flex;flex-direction:column;gap:10px}
+.monkey-app .mk-ext-tabs{display:flex;gap:4px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--ink,#888) 6%,transparent)}
+.monkey-app .mk-ext-tabs button{flex:1;min-height:34px;border:0;border-radius:999px;background:transparent;color:var(--mut);font:600 13px var(--bt,Barlow,sans-serif);cursor:pointer}
+.monkey-app .mk-ext-tabs button[aria-selected=true]{background:var(--surf,var(--mk-card));color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.monkey-app .mk-ext-list{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto}
+.monkey-app .mk-ext-item{display:flex;align-items:center;gap:10px;padding:8px 6px 8px 10px;border-radius:12px;background:var(--surf,var(--mk-card));border:1px solid var(--mk-line)}
+.monkey-app .mk-ext-item span{flex:1;font-size:13.5px;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+.monkey-app .mk-ext-item .mk-quiet{flex:none;min-height:32px;padding:0 10px;font-size:12px;color:var(--nvac)}
+.monkey-app .mk-ext-empty{margin:4px 2px;font-size:13px;color:var(--mut)}
+.monkey-app .mk-ext-acts{display:flex;flex-wrap:wrap;gap:8px}
+.monkey-app .mk-ext-acts .mk-primary,.monkey-app .mk-ext-acts .mk-secondary{min-height:38px;padding:0 16px;border-radius:999px;font-size:14px}
+.monkey-app .mk-ext-sug{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;margin:10px 0;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--nvac) 40%,transparent);background:color-mix(in srgb,var(--nvac) 8%,transparent);font-size:13.5px;line-height:1.35}
+.monkey-app .mk-ext-sug>div{display:flex;gap:8px;margin-left:auto}
+.monkey-app .mk-ext-sug .mk-primary{min-height:36px;padding:0 18px;border-radius:999px;font-size:14px}
+/* Botón de estudio para pasar la tarjeta entre mazo y extensión: miniatura de las dos piezas */
+.monkey-app .mk-pasar{display:flex;align-items:center;gap:8px;margin-left:auto;min-height:36px;padding:0 2px;border:0;background:transparent;color:var(--mut);font:600 12px var(--bt,Barlow,sans-serif);cursor:pointer}
+.monkey-app .mk-pasar-par{position:relative;display:flex;height:28px;border-radius:8px;overflow:hidden;background:var(--nvac)}
+.monkey-app .mk-pasar-par>span{display:flex;align-items:center;font:700 11px var(--bt,Barlow,sans-serif);background:color-mix(in srgb,var(--ink,#888) 6%,var(--mk-bg,var(--bg)));color:var(--mut);transition:background .3s,color .3s}
+.monkey-app .mk-pasar-par .pz-m{padding:0 18px 0 10px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%)}
+.monkey-app .mk-pasar-par .pz-e{margin-left:-6px;padding:0 10px 0 16px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,8px 50%)}
+.monkey-app .mk-pasar:not(.en-ext) .pz-m,.monkey-app .mk-pasar.en-ext .pz-e{background:color-mix(in srgb,var(--nvac) 30%,var(--mk-bg,var(--bg)));color:var(--ink)}
+.monkey-app .mk-pasar-par i{position:absolute;top:4px;left:4px;width:6px;height:6px;border-radius:50%;background:#ffb486;box-shadow:0 0 6px rgba(255,180,134,.8);transition:left .45s cubic-bezier(.2,.9,.25,1.15)}
+.monkey-app .mk-pasar.en-ext .mk-pasar-par i{left:calc(100% - 10px)}
+@media(max-width:420px){.monkey-app .mk-pasar-t{display:none}}
+@media(prefers-reduced-motion:reduce){.monkey-app .mk-deck-row.ext-flash .mk-par::after{display:none}.monkey-app .mk-ext,.monkey-app .mk-pasar-par i{transition:none}}
