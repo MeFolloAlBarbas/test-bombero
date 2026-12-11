@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest?v=4">
-<link rel="stylesheet" href="monkey/monkey.css?v=1797029172">
+<link rel="stylesheet" href="monkey/monkey.css?v=1797029193">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -901,7 +901,7 @@ html.hv-on{overflow:hidden}
 .dsum .hd-dots.big{flex:1;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px}.dsum .hd-dots.big i{width:auto;height:22px;border-radius:5px}
 @media(prefers-reduced-motion:reduce){body::before,.cd b,.tira .sig i{animation:none}}
 </style>
-<script>const APPV='1797029172';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
+<script>const APPV='1797029193';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>try{var t=localStorage.getItem('bm-tema');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
@@ -909,8 +909,8 @@ html.hv-on{overflow:hidden}
 <header><div class="in"><span class="masc"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">Test Bombero Madrid</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Cambiar oposición">Bombero Especialista Madrid <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false">CPEIS Toledo</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Laboratorio</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page')})()</script>
 <main id="app"><p class="empty" role="status">Cargando preguntas…</p></main>
 <script src="firebase-config.js"></script>
-<script src="dia.js?v=1797029172"></script>
-<script src="progreso.js?v=1797029172"></script>
+<script src="dia.js?v=1797029193"></script>
+<script src="progreso.js?v=1797029193"></script>
 <script>
 {
 const LS='bm-test-v1',HOURS=Dia.HORAS;
@@ -1965,7 +1965,7 @@ function tarjetas(){
          el mismo, sin abrir Monkey dos veces a la vez (eso dejaba «Abriendo Monkey…» para siempre) ni perder la tarjeta en curso. */
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty" role="status">Abriendo Monkey…</p>';}
       slot.replaceWith(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797029172').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797029193').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();segBind();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();segBind();return}
@@ -2576,7 +2576,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
     if(r)return err(r);go(OPOID==='toledo'?'toledo/territorio':'inicio');render()};
 }
 let lastPend=null,lastHora=null;
-// Al cambiar la hora se vuelven a leer plan.json y preguntas.json (por si el calendario ha cambiado)
+// Al cambiar la hora se vuelven a pedir al servidor el calendario y las preguntas (por si el calendario ha cambiado)
 function recargarDatos(){return traerConRespaldo(DATC).then(c=>{const venia=DATC&&DATC.respaldo,cambia=!DATC||c.g!==DATC.g;DATC=c;BANK=c.d;FIXED=c.p;if(c.respaldo)reintentarServidor();if(cambia){bmIdb('readwrite',st=>st.put(c,'bank')).catch(()=>{});if(venia&&!run&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy'))render()}}).catch(()=>{reintentarServidor()})}
 setInterval(()=>{if(!BANK.length)return;const m=madrid(),hk=m.key+'-'+m.hour;if(lastHora!==null&&hk!==lastHora){lastHora=hk;recargarDatos().then(chkPend);return}lastHora=hk;chkPend()},30000);
 function chkPend(){if(!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ)showMaquina();const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
@@ -2670,16 +2670,8 @@ async function traerDatos(prev){const ok=prev&&prev.hoy&&Array.isArray(prev.d);
   const m=new Map((ok?prev.d:[]).map(q=>[q.id,q]));for(const q of x.banco||[])m.set(q.id,q);
   const d=[...m.values()],p=x.plan||{};return {d,p,hoy:x.hoy,g:d.length+':'+JSON.stringify(p)}}
 /* (11/12, agente de mejoras) Respaldo si el servidor no responde: los fines de semana con partido, Movistar, DIGI y O2 bloquean IP de Cloudflare.
-   Se leen plan.json y preguntas.json de GitHub Pages y se dejan solo las horas ya abiertas, con la misma regla que planVisible del servidor.
-   Cuando esos ficheros salgan del repo, este respaldo fallará y quedará solo la copia guardada (no rompe nada). */
-async function traerRespaldo(prev){
-  const get=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()});
-  const [P,B]=await Promise.all([get('plan.json'),get('preguntas.json')]),k=madrid(),p={};
-  for(const [f,L] of Object.entries(P)){if(!Array.isArray(L))continue;
-    if(f<k.key)p[f]=L;else if(f>k.key)p[f]=L.map(()=>null);else{const H=Dia.horas(L);p[f]=L.map((id,i)=>Dia.abre(H[i])<=k.hour?id:null)}}
-  const vis=new Set(Object.values(p).flat().filter(x=>x!=null)),m=new Map((prev&&Array.isArray(prev.d)?prev.d:[]).map(q=>[q.id,q]));
-  for(const q of (Array.isArray(B)?B:B.preguntas||[]))if(vis.has(q.id))m.set(q.id,q);
-  const d=[...m.values()];return {d,p,hoy:k.key,g:d.length+':'+JSON.stringify(p),respaldo:true}}
+   (12/12) Las preguntas ya no están en el repo público, así que el respaldo es la copia guardada en el dispositivo (ver el arranque) y se reintenta el servidor cada minuto. */
+async function traerRespaldo(){throw new Error('sin servidor')}
 const traerConRespaldo=prev=>traerDatos(prev).catch(()=>traerRespaldo(prev));
 /* Mientras se use el respaldo o la copia, se vuelve a probar el servidor cada minuto. */
 function reintentarServidor(){clearTimeout(reintentarServidor.t);reintentarServidor.t=setTimeout(()=>recargarDatos(),60000)}
