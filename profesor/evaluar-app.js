@@ -1,7 +1,7 @@
 // Página de evaluación del profesor IA (paso 12): el modelo local responde una muestra del banco
 // sin ver la solución y se mide cuánto acierta. Corre entera en el ordenador del alumno.
 import {diagnosticar} from './diagnostico.js';
-import {MotorWebLLM, MODELOS} from './motor.js';
+import {MotorWebLLM, MODELOS, esGPUPerdida} from './motor.js';
 import {abrirTemarioCifrado} from './temario.js';
 import {abrirTemaCifrado, indexarFichas} from './libro.js';
 import {asociarTemas} from './bateria.js';
@@ -36,8 +36,16 @@ async function traer(ruta, como = 'json', etiqueta = ruta) {
   return como === 'json' ? JSON.parse(new TextDecoder().decode(buf)) : buf.buffer;
 }
 
+const CLAVE_FALLO = 'profesorEvalGpuPerdida';
+function leerFallo() { try { return localStorage.getItem(CLAVE_FALLO) || ''; } catch { return ''; } }
+function guardarFallo(m) { try { m ? localStorage.setItem(CLAVE_FALLO, m) : localStorage.removeItem(CLAVE_FALLO); } catch { /* da igual */ } }
+
 function opcionesModelo() {
   const f = diag && diag.f16 ? 'f16' : 'f32';
+  // Si la última vez la GPU se reinició con un modelo, se propone el siguiente más pequeño.
+  const fallo = leerFallo(), orden = Object.keys(MODELOS);
+  const roto = orden.findIndex(t => Object.values(MODELOS[t]).includes(fallo));
+  if (roto >= 0 && diag) { const sig = orden[Math.min(roto + 1, orden.length - 1)]; if (orden.indexOf(diag.tamano) <= roto) diag.tamano = sig; }
   const nombres = {grande: 'Grande (3B, ~2,3 GB)', mediano: 'Mediano (1,5B, ~1,2 GB)', pequeno: 'Pequeño (0,5B, ~0,7 GB)'};
   $('modelo').innerHTML = Object.keys(MODELOS).map(t =>
     `<option value="${esc(MODELOS[t][f])}"${diag && diag.tamano === t ? ' selected' : ''}>${esc(nombres[t])}${diag && diag.tamano === t ? ' · recomendado' : ''}</option>`).join('');
@@ -52,6 +60,7 @@ async function iniciar() {
     ? `Tu ordenador puede ejecutar el modelo con la tarjeta gráfica. Recomendado: el <b>${esc({grande: 'grande', mediano: 'mediano', pequeno: 'pequeño'}[diag.tamano] || diag.tamano)}</b>.`
     : `<b>Este navegador no puede ejecutar el modelo con la tarjeta gráfica.</b> Prueba con Chrome o Edge actualizados en un ordenador. (${esc(diag.motivos.join(' '))})`;
   opcionesModelo();
+  if (leerFallo()) $('equipo').insertAdjacentHTML('beforeend', ' <b>La última vez la tarjeta gráfica se reinició con un modelo mayor: te propongo uno más pequeño.</b>');
   $('empezar').disabled = !gpu;
   estado(gpu ? 'Listo para empezar.' : 'No se puede evaluar en este navegador.');
 }
@@ -83,22 +92,30 @@ async function evaluar() {
 
     fase = 'carga del modelo';
     let {motor, modelo} = await cargarModelo($('modelo').value);
+    const ligero = !modelo.includes('-3B-') || (diag.datos.gpu && diag.datos.gpu.potencia !== 'alta');
+    // Prueba corta antes de empezar: si la GPU no aguanta el modelo, se ve aquí.
+    fase = 'prueba corta del modelo';
+    estado('Probando el modelo con una respuesta corta…');
+    try { await motor.generar([{role: 'user', content: 'Responde solo: listo'}], {maxTokens: 4, temperatura: 0}); }
+    catch (e) { if (esGPUPerdida(e)) throw gpuPerdida(modelo, e); throw e; }
+    guardarFallo('');
 
     const detalle = [], t0 = performance.now();
     for (let i = 0; i < lista.length && !parar; i++) {
       const q = lista[i];
       fase = `pregunta ${i + 1} (id ${q.id})`;
       estado(`Pregunta ${i + 1} de ${lista.length}`, i / lista.length);
-      const mat = materialPara(q, {temario, fichas, indiceFichas});
+      const mat = materialPara(q, {temario, fichas, indiceFichas, k: ligero ? 2 : 3});
       const t = performance.now();
       let texto;
-      try { texto = await motor.generar(mensajesExamen(q, mat), {maxTokens: 40, temperatura: 0}); }
+      try { texto = await motor.generar(mensajesExamen(q, mat, {maxFragmento: ligero ? 600 : 900}), {maxTokens: 40, temperatura: 0}); }
       catch (e) {
+        if (esGPUPerdida(e)) throw gpuPerdida(modelo, e);
         // La GPU a veces se pierde (falta de memoria, suspensión): se recarga el modelo y se repite una vez.
         anotar(`Fallo en ${fase}: ${e && e.message || e}. Recargo el modelo y repito.`);
         try { await motor.liberar(); } catch { /* da igual */ }
         ({motor, modelo} = await cargarModelo(modelo));
-        texto = await motor.generar(mensajesExamen(q, mat), {maxTokens: 40, temperatura: 0});
+        texto = await motor.generar(mensajesExamen(q, mat, {maxFragmento: ligero ? 600 : 900}), {maxTokens: 40, temperatura: 0});
       }
       const n = (q.o || []).length + (q.o4 ? 1 : 0);
       const d = {...puntuar(q, leerRespuesta(texto, n), referencia(q, temario, mapa)), ms: Math.round(performance.now() - t), salida: String(texto).slice(0, 120)};
@@ -111,12 +128,20 @@ async function evaluar() {
     terminar(detalle, modelo, t0, fichas.length);
   } catch (e) {
     anotar(`Error en ${fase}: ${e && e.stack || e}`);
-    estado(`Error en ${fase}: ${e && e.message || e}`);
+    estado(e && e.gpuPerdida ? e.message : `Error en ${fase}: ${e && e.message || e}`);
     mostrarDetalle();
     if (parcial && parcial.detalle.length) terminar(parcial.detalle, parcial.modelo, parcial.t0, 0, true);
   } finally {
     $('empezar').disabled = !(diag && diag.motor === 'webgpu'); $('detener').disabled = true;
   }
+}
+
+function gpuPerdida(modelo, e) {
+  guardarFallo(modelo);
+  anotar(`GPU perdida con ${modelo}: ${e && e.message || e}`);
+  const err = new Error(`La tarjeta gráfica se ha reiniciado: el modelo ${modelo.split('-Instruct')[0]} es demasiado para ella. Recarga la página (F5): te propondré uno más pequeño.`);
+  err.gpuPerdida = true;
+  return err;
 }
 
 // ---------- Carga del modelo con respaldos ----------
@@ -147,6 +172,7 @@ async function cargarModelo(modelo) {
         ultimo = e;
         anotar(`No cargó ${id} (caché ${cache}) tras «${ultimoProgreso || '—'}»: ${e && e.message || e}`);
         try { await motor.liberar(); } catch { /* da igual */ }
+        if (esGPUPerdida(e)) throw gpuPerdida(id, e);
       }
     }
   }

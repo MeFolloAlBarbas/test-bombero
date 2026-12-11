@@ -142,3 +142,19 @@ test('el diagnóstico no usa red, Firestore ni claves', () => {
   const src = readFileSync(new URL('../profesor/diagnostico.js', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /fetch\(|firestore|firebase|XMLHttpRequest|apiKey/i);
 });
+
+test('gráfica integrada Intel antigua (gen-9): solo el modelo pequeño; Intel Xe integrada: como mucho mediano', async () => {
+  const conInfo = arquitectura => {
+    const {gpu} = gpuFalsa();
+    const req = gpu.requestAdapter;
+    gpu.requestAdapter = async () => ({...(await req()), info: {vendor: 'intel', architecture: arquitectura}});
+    return gpu;
+  };
+  const r9 = await diagnosticar({nav: {userAgent: UA_PC, gpu: conInfo('gen-9'), deviceMemory: 8, ...almacen()}, g});
+  assert.equal(r9.tamano, 'pequeno');
+  assert.ok(r9.motivos.some(m => /integrada antigua/.test(m)));
+  const r12 = await diagnosticar({nav: {userAgent: UA_PC, gpu: conInfo('gen-12lp'), deviceMemory: 8, ...almacen()}, g});
+  assert.equal(r12.tamano, 'mediano');
+  const arc = await diagnosticar({nav: {userAgent: UA_PC, gpu: conInfo('xe-hpg'), deviceMemory: 8, ...almacen()}, g});
+  assert.equal(arc.tamano, 'grande');
+});

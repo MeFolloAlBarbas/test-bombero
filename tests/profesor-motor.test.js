@@ -140,3 +140,22 @@ test('sin worker: carga en la propia página y puede usar la caché de IndexedDB
   assert.equal(log.cache, 'indexeddb');
   assert.equal(await m.generar([]), 'B');
 });
+
+test('GPU perdida: se reconoce y no se siguen probando modelos en la misma pestaña', async () => {
+  const {esGPUPerdida} = await import('../profesor/motor.js');
+  assert.ok(esGPUPerdida(new Error("Failed to execute 'requestDevice' on 'GPUAdapter': D3D12 create command queue failed with DXGI_ERROR_DEVICE_REMOVED (0x887A0005)")));
+  assert.ok(esGPUPerdida(new Error('Object has already been disposed')));
+  assert.ok(!esGPUPerdida(new Error('sin red')));
+  const intentos = [];
+  const importar = async () => ({CreateMLCEngine: async id => { intentos.push(id); throw new Error('DXGI_ERROR_DEVICE_REMOVED'); }});
+  const m = new MotorWebLLM([MODELOS.grande.f16, MODELOS.mediano.f16, MODELOS.pequeno.f16], {importar, enWorker: false});
+  await assert.rejects(() => m.cargar(), /DEVICE_REMOVED/);
+  assert.deepEqual(intentos, [MODELOS.grande.f16]);
+});
+
+test('pide una ventana de contexto corta para gastar menos memoria de GPU', async () => {
+  let opciones;
+  const importar = async () => ({CreateMLCEngine: async (id, op, chat) => { opciones = chat; return {}; }});
+  await new MotorWebLLM([MODELOS.pequeno.f16], {importar, enWorker: false}).cargar();
+  assert.deepEqual(opciones, {context_window_size: 2048});
+});
