@@ -85,3 +85,58 @@ export function abrirGuiado(root,inicial={}){return new Promise(resolve=>{
   document.addEventListener('keydown',key,true);
   pinta();root.appendChild(w);requestAnimationFrame(()=>w.classList.add('in'));
 });}
+
+// ===== Formulario de tus mazos (11/12) =====
+// Para quien estudia los mazos de Pedro (temario.html, y más adelante los de pago). Sencillo (decisión de Pedro, 11/12): qué mazos
+// (con un interruptor para las extensiones), a la vez o uno detrás de otro si son varios, y el tiempo y la fecha de examen solo
+// si Monkey aún no los sabe; los días de estudio son los de Configuración. «calcular» lo pone main.js con el reparto real (planLoad) y devuelve
+// {ok,series,span,fin,hoy,pico,noCabe}; aquí solo se enseña. Devuelve una promesa con lo elegido o null.
+// datos: {mazos:[{id,nombre,nuevas,ext:{id,nuevas}|null}], minutos, semana, examen}
+export function abrirPlanMazos(root,datos,calcular){return new Promise(resolve=>{
+  if(!root)return resolve(null);root.querySelector('.mk-sheet-wrap')?.remove();
+  const st={paso:'mazos',sel:new Set(datos.mazos.map(m=>m.id)),modo:'vez',ext:true,t:datos.minutos||null,semana:{1:1,2:1,3:1,4:1,5:1,6:.5,0:0,...(datos.semana||{})},examen:datos.examen||'',sinExamen:false,res:null};
+  delete st.semana.dates;
+  const w=document.createElement('div');w.className='mk-sheet-wrap mk-guiado-wrap';
+  w.innerHTML='<div class="mk-sheet mk-guiado" role="dialog" aria-modal="true" aria-label="Cómo quieres estudiar tus mazos"></div>';
+  const box=w.firstChild;
+  const elegidos=()=>datos.mazos.filter(m=>st.sel.has(m.id)),hayExt=()=>elegidos().some(m=>m.ext);
+  const pasos=()=>['mazos',...(st.sel.size>1?['modo']:[]),...(datos.minutos?[]:['tiempo']),...(datos.examen?[]:['examen']),'plan'];
+  const puede=()=>({mazos:st.sel.size>0,tiempo:st.t!=null,examen:!!st.examen||st.sinExamen}[st.paso]??true);
+  const titulo=t=>`<h3 class="mk-g-h">${t}</h3><span class="mk-g-bar" aria-hidden="true"></span>`;
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const opt=(on,html,extra='')=>`<button type="button" class="mk-g-opt${on?' on':''}" ${extra}>${html}<span class="mk-g-ok">${ICO_OK}</span></button>`;
+  function pinta(){
+    const ps=pasos(),i=ps.indexOf(st.paso);
+    const puntos=ps.slice(0,-1).map((x,j)=>`<span class="mk-g-dot${j===i?' cur':''}${j<=i||st.paso==='plan'?' on':''}"></span>`).join('');
+    let cuerpo='';
+    if(st.paso==='mazos')cuerpo=titulo('¿Qué mazos quieres estudiar?')+`<div class="mk-g-list mk-g-scroll">${datos.mazos.map(m=>opt(st.sel.has(m.id),`<span class="mk-g-two"><b>${esc(m.nombre)}</b><small>${fmt(m.nuevas+(st.ext&&m.ext?m.ext.nuevas:0))} tarjetas</small></span>`,`data-m="${esc(m.id)}"`)).join('')}</div>${datos.mazos.some(m=>m.ext)?`<button type="button" class="mk-g-switch${st.ext?' on':''}" data-ext="${!st.ext}" role="switch" aria-checked="${st.ext}"><span>Con extensiones</span><i aria-hidden="true"></i></button>`:''}`;
+    else if(st.paso==='modo')cuerpo=titulo('¿Cómo los quieres estudiar?')+`<div class="mk-g-list">${opt(st.modo==='vez','<span class="mk-g-two"><b>A la vez</b><small>Un poco de cada uno cada día; terminan juntos</small></span>','data-modo="vez"')}${opt(st.modo==='seguido',`<span class="mk-g-two"><b>Uno detrás de otro</b><small>${esc(elegidos().map(m=>m.nombre).join(' → '))}</small></span>`,'data-modo="seguido"')}</div>`;
+    else if(st.paso==='tiempo')cuerpo=titulo('¿Cuánto tiempo al día?')+`<div class="mk-g-grid">${TIEMPO.map(([v,l])=>`<button type="button" class="mk-g-opt mk-g-big${st.t===v?' on':''}" data-t="${v}">${l}</button>`).join('')}</div>`;
+    else if(st.paso==='examen')cuerpo=titulo('¿Tienes fecha de examen?')+`<label class="mk-g-date">Fecha<input type="date" class="mk-sheet-input" value="${st.examen}"></label><button type="button" class="mk-g-opt mk-g-no${st.sinExamen?' on':''}" data-noex>Aún no</button>`;
+    else{const r=st.res;
+      if(!r||!r.ok)cuerpo=titulo('Tu plan')+`<p class="mk-g-txt warn">No se ha podido calcular el plan. Revisa los días de estudio.</p>`;
+      else{const ser=r.series.slice(0,Math.min(r.series.length,32)),mx=Math.max(1,...ser.map(x=>x.nuevas+x.repasos)),h=v=>Math.round(v/mx*92);
+        cuerpo=titulo('Tu plan')+`<div class="mk-g-glass"><div><b class="mk-g-num">${fmt(r.pico.total)}</b><span>tarjetas como mucho al día</span></div>${r.hoy?`<small>Hoy, ${fmt(r.hoy.nuevas)} nuevas</small>`:''}</div>`+
+        (r.noCabe?`<p class="mk-g-txt warn">Algunos días pasan de lo que cabe en ${TIEMPO_TXT[st.t||60]}.</p>`:'')+
+        `<div class="mk-g-rows"><div><span>Terminas las nuevas</span><b>${fecha(r.fin)}</b></div></div>`+
+        `<div class="mk-g-chart" style="grid-template-columns:repeat(${ser.length},minmax(0,1fr))" role="img" aria-label="Carga de los próximos ${ser.length} días">${ser.map(x=>x.factor>0?`<div><i class="rv" style="height:${h(x.repasos)}px"></i><i class="nw" style="height:${h(x.nuevas)}px"></i></div>`:'<div><i class="rest"></i></div>').join('')}</div><div class="mk-g-days" style="grid-template-columns:repeat(${ser.length},minmax(0,1fr))">${ser.map(x=>`<span>${LETRA[desdeClave(x.day).getDay()]}</span>`).join('')}</div>`;}}
+    box.innerHTML=`<div class="mk-g-top">${i>0?`<button type="button" class="mk-g-back" data-back aria-label="Atrás">${ICO_ATRAS}</button>`:'<span></span>'}<div class="mk-g-dots">${puntos}</div><span></span></div><div class="mk-g-body">${cuerpo}</div><div class="mk-g-foot">${st.paso==='plan'?'<button type="button" class="mk-g-sec" data-again>Cambiar</button>':''}<button type="button" class="mk-g-pri" data-next ${puede()&&(st.paso!=='plan'||st.res?.ok)?'':'disabled'}>${st.paso==='plan'?'Empezar':'Siguiente'}</button></div>`;
+    const inp=box.querySelector('input[type=date]');if(inp)inp.oninput=()=>{st.examen=inp.value;st.sinExamen=false;box.querySelector('[data-next]').disabled=!puede();box.querySelector('[data-noex]')?.classList.remove('on');};
+  }
+  const eleccion=()=>({decks:[...st.sel],modo:st.sel.size>1?st.modo:'vez',ext:hayExt()&&st.ext,minutos:st.t||60,semana:st.semana,examen:st.examen||null});
+  const ir=d=>{const ps=pasos(),i=ps.indexOf(st.paso);st.paso=ps[Math.max(0,Math.min(ps.length-1,i+d))];
+    if(st.paso==='plan'){box.querySelector('.mk-g-body').innerHTML='<p class="mk-g-txt">Calculando…</p>';setTimeout(()=>{try{st.res=calcular(eleccion());}catch(e){console.warn('[Monkey] plan de mazos',e);st.res=null;}pinta();},20);return;}
+    pinta();};
+  box.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+    if(b.dataset.m){st.sel.has(b.dataset.m)?st.sel.delete(b.dataset.m):st.sel.add(b.dataset.m);pinta();}
+    else if(b.dataset.modo){st.modo=b.dataset.modo;pinta();}else if(b.dataset.ext){st.ext=b.dataset.ext==='true';pinta();}
+    else if(b.dataset.t){st.t=Number(b.dataset.t);pinta();}
+    else if(b.hasAttribute('data-noex')){st.sinExamen=true;st.examen='';pinta();}
+    else if(b.hasAttribute('data-back'))ir(-1);else if(b.hasAttribute('data-again')){st.paso='mazos';pinta();}
+    else if(b.hasAttribute('data-next')){if(st.paso==='plan')fin(eleccion());else ir(1);}};
+  const key=e=>{if(e.key==='Escape'){e.preventDefault();fin(null);}};
+  const fin=v=>{document.removeEventListener('keydown',key,true);w.classList.remove('in');setTimeout(()=>w.remove(),200);resolve(v);};
+  w.addEventListener('click',e=>{if(e.target===w)fin(null);});
+  document.addEventListener('keydown',key,true);
+  pinta();root.appendChild(w);requestAnimationFrame(()=>w.classList.add('in'));
+});}

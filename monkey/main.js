@@ -1,19 +1,19 @@
-import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask,respondidaTrasTarea,tareaCaducada} from './core.js?v=1797029193';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1797029193';
-import * as drive from './drive.js?v=1797029193';
-import {createSync} from './sync.js?v=1797029193';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1797029193';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797029193';
-import {planLoad,countStudyDays,previsionCarga} from './reparto.js?v=1797029193';
-import {abrirGuiado} from './guiado.js?v=1797029193';
-import {parseSearch,searchCards} from './search.js?v=1797029193';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797029193';
-import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1797029193';
-import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1797029193';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1797029193';
-import {sha256 as sha256hex} from './zip-reader.js?v=1797029193';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1797029193';
-import {analyzeHtml,analyzeFields,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1797029193';
+import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask,respondidaTrasTarea,tareaCaducada} from './core.js?v=1797029422';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1797029422';
+import * as drive from './drive.js?v=1797029422';
+import {createSync} from './sync.js?v=1797029422';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1797029422';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797029422';
+import {planLoad,countStudyDays,previsionCarga} from './reparto.js?v=1797029422';
+import {abrirGuiado,abrirPlanMazos} from './guiado.js?v=1797029422';
+import {parseSearch,searchCards} from './search.js?v=1797029422';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797029422';
+import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1797029422';
+import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1797029422';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1797029422';
+import {sha256 as sha256hex} from './zip-reader.js?v=1797029422';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1797029422';
+import {analyzeHtml,analyzeFields,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1797029422';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -453,7 +453,7 @@ async function startStudy(id){lastBarGroup='';celebrate=null;finishedGroup=null;
     const limits=Object.fromEntries(cache.decks.map(x=>[x.id,deckLimitOf(x)]));
     const priority=flattenDeckTree(treeSnapshot);
     const pd=planQuota(day)!=null?planDecks():null,pool=(pd?cache.cards.filter(c=>c.phase!=='new'||pd.has(c.deckId)):cache.cards).filter(c=>!c.conflict);
-    const planned=allocateDay({cards:pool,day,config:newCfg(day),deckLimits:planQuota(day)!=null?{}:limits,deckPriority:priority,observedCosts:cache.observedCosts,proportionalNew:planQuota(day)!=null});
+    const planned=allocateDay({cards:pool,day,config:newCfg(day),deckLimits:planQuota(day)!=null?{}:limits,deckPriority:planSeq()?planOrden(priority):priority,observedCosts:cache.observedCosts,proportionalNew:planQuota(day)!=null?(planSeq()?'seq':true):false});
     // Con «todas las nuevas», no se crean miles de tareas de golpe: se van añadiendo de NEW_BATCH en NEW_BATCH (los contadores muestran todas).
     if(newCfg(day).globalNewLimit==null){let n=0;planned.tasks=planned.tasks.filter(t=>t.kind!=='new'||n++<NEW_BATCH);}
     await commitPlanDates(cache.cards,planned,day);
@@ -507,7 +507,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1797029193',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1797029422',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -523,7 +523,8 @@ async function importFiles(files){const ok=files.filter(f=>/\.(apkg|colpkg)$/i.t
   if(!(await askScheduler()))return;
   for(let i=0;i<ok.length;i++){impNext=ok[i+1]?.name||null;const st=await importFile(ok[i]);if(st==='cancelled'||!impNext)break;
     await new Promise(res=>{const t=setInterval(()=>{if(!root||!$('#mk-import-progress',root)){clearInterval(t);res();}},150);});}
-  impNext=null;}
+  impNext=null;
+  if(ok.some(f=>/ α\.apkg$/i.test(f.name))){const a=(await sheet({title:'Tus mazos',text:'¿Preparamos cómo vas a estudiarlos?',options:[{label:'Sí',value:'yes',primary:true},{label:'Ahora no',value:null,quiet:true}]}))?.value;if(a)abrirFormularioMazos().catch(showError);}}
 async function importFile(file){
   if(importState)throw new Error('Ya hay una importación en curso.');importAbort=new AbortController();importState={file:file.name,percent:0,message:'Leyendo el archivo…'};showImportProgress();
   if(driveBusy){impProgress('Esperando a que termine Google Drive…');while(driveBusy)await new Promise(r=>setTimeout(r,300));impProgress('Leyendo el archivo…');}
@@ -583,7 +584,7 @@ function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]);
   
-  const {exportApkg}=await import('./anki-export.js?v=1797029193');
+  const {exportApkg}=await import('./anki-export.js?v=1797029422');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards,notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast('Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -705,12 +706,12 @@ async function refreshLoadPlan(force=false){const p=cache.settings.loadPlan;if(!
   if(!force&&p.computedFor===today)return;
   const r=computeLoadPlan(dayNumber(p.end)-dayNumber(today)+1,false);if(!r.ok)return;
   await saveLoadPlan({...p,computedFor:today,quota:r.quota,todayBase:introducedToday()});}
-async function applyLoadPlan(r){const today=todayKey(),tz=cache.settings.timezone;
+async function applyLoadPlan(r,extra={}){const today=todayKey(),tz=cache.settings.timezone;
   if(r.moves.length){const byId=new Map(r.moves.map(m=>[m.id,m.day]));const tx=db.transaction('cards','readwrite'),st=tx.objectStore('cards');
     for(const c of cache.cards){const day=byId.get(c.id);if(!day)continue;const q=st.get(c.id);q.onsuccess=()=>{const b=q.result||structuredClone(c);if(!movedByPlan(b))b.catchFrom=`${b.dueDay||''}|${b.dueAt||0}|${b.dueKind||''}`;b.dueDay=day;b.dueAt=instantForDayStart(day,tz);b.dueKind='calendar';b.catchUp=day;b.plannedDay=null;b.revision=(b.revision||0)+1;st.put(b);};}
     await txDone(tx);
     if(session){const later=new Set(r.moves.filter(m=>m.day>today).map(m=>m.id)),all=await getTasksForSession(db,session.id);for(const t of all)if(t.status==='pending'&&later.has(t.cardId))await deleteOne(db,'tasks',t.id);sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);}}
-  await saveLoadPlan({start:today,end:r.end,days:r.days,computedFor:today,quota:r.quota,todayBase:introducedToday(),createdAt:Date.now(),decks:cache.decks.filter(d=>!d.deletedAt).map(d=>d.id)});
+  await saveLoadPlan({start:today,end:r.end,days:r.days,computedFor:today,quota:r.quota,todayBase:introducedToday(),createdAt:Date.now(),decks:extra.decks||cache.decks.filter(d=>!d.deletedAt).map(d=>d.id),modo:extra.modo==='seguido'?'seguido':'vez',orden:extra.orden||[]});
   await loadCache();if(session)await topUpNewCards(today).catch(()=>{});sync?.schedule?.();}
 // Quitar el reparto: las nuevas vuelven a tu límite normal y las atrasadas que movió y aún no has estudiado vuelven a su
 // fecha de antes (las ya estudiadas siguen su curso).
@@ -724,6 +725,41 @@ async function undoLoadPlan(){const back=cache.cards.filter(movedByPlan);
       await putOne(db,'tasks',{id:`${session.id}:undo:${c.id}:${Date.now()}`,sessionId:session.id,cardId:c.id,deckId:c.deckId,category:classifyCard(c,today),originCategory:classifyCard(c,today),kind:'extra',dueAt:c.dueAt||0,dueDay:c.dueDay||null,order:order++,status:'pending',createdAt:Date.now()});}
     sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);}
   sync?.schedule?.();}
+// Reparto «uno detrás de otro» (11/12): orden de los mazos guardado en el reparto; los que no estén, detrás.
+function planSeq(){const p=cache?.settings?.loadPlan;return !!(p&&p.modo==='seguido'&&p.end>=todayKey());}
+function planOrden(base){const o=cache?.settings?.loadPlan?.orden||[];return [...new Set([...o,...base])];}
+// ===== Formulario de tus mazos (11/12) =====
+// Qué mazos, a la vez o uno detrás de otro, extensiones, tiempo, días y examen; el plan sale del reparto real (planLoad).
+const nombreMazo=d=>String(d?.name||'').split('::').pop().trim();
+function extParaMazo(d){const e=extDe(d.id);if(e)return e;const s=sugerenciasExt().find(x=>x.main.id===d.id);return s?s.ext:null;}
+function datosMazos(){const today=todayKey(),nuevas=new Map();for(const c of cache.cards)if(c.phase==='new'&&classifyCard(c,today))nuevas.set(c.deckId,(nuevas.get(c.deckId)||0)+1);
+  const orden=flattenDeckTree(buildTree(cache.decks)),porId=new Map(cache.decks.filter(d=>!d.deletedAt).map(d=>[d.id,d]));
+  const mazos=orden.map(id=>porId.get(id)).filter(d=>d&&!d.extOf&&!/^extensi[oó]n\s+de\s/i.test(nombreMazo(d))&&(nuevas.get(d.id)||0)>0)
+    .map(d=>{const e=extParaMazo(d);return {id:d.id,nombre:nombreMazo(d),nuevas:nuevas.get(d.id)||0,ext:e?{id:e.id,nuevas:nuevas.get(e.id)||0}:null};});
+  return {mazos,minutos:cache.settings.minutosDia||null,semana:cache.settings.week,examen:cache.settings.examDate&&cache.settings.examDate>today?cache.settings.examDate:''};}
+function planDeMazos(e,dias){const week={...e.semana,...(cache.settings.week?.dates?{dates:cache.settings.week.dates}:{})},ids=new Set(e.decks);
+  if(e.ext)for(const id of e.decks){const d=cache.decks.find(x=>x.id===id),x=d&&extParaMazo(d);if(x)ids.add(x.id);}
+  return planLoad({cards:cardsBeforePlan(),today:todayKey(),days:dias,studyDays:true,config:{...cache.settings,week},costs:cache.observedCosts||{},fail:failRates(),overdue:true,introducedToday:introducedToday(),deckIds:ids});}
+function diasPara(minutos,planFn){const cap=(Number(minutos)||60)*60/SEG_RESP,ok=n=>{const r=planFn(n);return r.ok&&r.series.slice(0,r.span).every(x=>x.factor<=0||respuestasDe(x)/x.factor<=cap*1.02);};
+  if(ok(1))return 1;let lo=1,hi=2;while(hi<365&&!ok(hi)){lo=hi;hi=Math.min(365,hi*2);}if(!ok(hi))return 365;while(hi-lo>1){const m=(lo+hi)>>1;ok(m)?hi=m:lo=m;}return hi;}
+function calcularPlanMazos(e){const today=todayKey(),week={...e.semana};
+  const dias=e.examen&&e.examen>today?Math.max(1,Math.round(countStudyDays(today,e.examen,week)*.6)):diasPara(e.minutos,n=>planDeMazos(e,n));
+  const r=planDeMazos(e,dias);if(!r.ok)return {ok:false};const en=r.series.slice(0,r.span),cap=(Number(e.minutos)||60)*60/SEG_RESP;
+  const pico=en.reduce((a,x)=>x.nuevas+x.repasos>a.nuevas+a.repasos?x:a,en[0]);const fin=[...en].reverse().find(x=>x.nuevas>0)?.day||r.end;
+  return {ok:true,r,series:r.series,span:r.span,fin,hoy:en[0].factor>0?en[0]:null,pico:{total:Math.round(pico.nuevas+pico.repasos)},noCabe:en.some(x=>x.factor>0&&respuestasDe(x)/x.factor>cap*1.05)};}
+async function abrirFormularioMazos(){const datos=datosMazos();if(!datos.mazos.length){toast('No hay mazos con tarjetas sin empezar');return;}
+  const e=await abrirPlanMazos(root,datos,calcularPlanMazos);if(!e)return;
+  const week={...e.semana,...(cache.settings.week?.dates?{dates:cache.settings.week.dates}:{})},calendarChanged=[1,2,3,4,5,6,0].some(k=>Number(week[k])!==Number(cache.settings.week?.[k]??1));
+  const c={...cache.settings,week,minutosDia:e.minutos,examDate:e.examen||cache.settings.examDate||null,schedulerChosen:true,calendarConfigVersion:(cache.settings.calendarConfigVersion||1)+(calendarChanged?1:0)};
+  await putOne(db,'settings',{key:'config',value:c});cache.settings=c;if(calendarChanged){await capStrict();await rebalanceAll();}
+  const ids=[...e.decks];
+  for(const id of e.decks){const d=cache.decks.find(x=>x.id===id),x=d&&extParaMazo(d);if(!x)continue;
+    if(e.ext){if(x.extOf!==id)await unirExt(x.id,id);await enchufar(x.id,true);ids.push(x.id);}else if(x.extOf===id&&x.extOn)await enchufar(x.id,false);}
+  const res=calcularPlanMazos(e);if(!res.ok){showError(new Error('No se ha podido calcular el plan.'));return;}
+  await applyLoadPlan(res.r,{decks:ids,modo:e.modo,orden:e.decks});renderView();toast('Plan listo');}
+// Respuestas que cuesta un día (11/12): las nuevas, unas 3; los repasos, algo más de 1; a unos 9 s cada una (para ajustar al tiempo de cada uno).
+const SEG_RESP=9;
+function respuestasDe(x){const c=cache.observedCosts||{};return x.nuevas*(Number(c.newPerNewCard)||3)+x.repasos*(Number(c.reviewPerCard)||1.15);}
 function planActive(){const p=cache?.settings?.loadPlan;return !!(p&&p.end>=todayKey());}
 // ===== Añadir mazos a un reparto en marcha (9/12) =====
 // Los mazos que entran después de repartir no se quedan esperando: se suman al reparto sin rehacerlo. Lo que ya tenías
@@ -786,19 +822,20 @@ function studySpanDays(n){let got=0;const t0=dayNumber(todayKey());for(let d=0;d
 // Ventana de «Repartir la carga»: pides días, ves el gráfico de nuevas + repasos por día y aplicas.
 function openReparto(){if(!root)return;$('.mk-sheet-wrap',root)?.remove();const today=todayKey();
   const fresh=cache.cards.filter(c=>c.phase==='new'&&classifyCard(c,today)).length,tz=cache.settings.timezone,late=cardsBeforePlan().filter(c=>{if(c.phase==='new'||!classifyCard(c,today))return false;const d=c.dueKind==='short'?(c.dueAt?localDayKey(c.dueAt,tz):null):c.dueKind==='calendar'?c.dueDay:null;return !!d&&d<today;}).length;
+  const repDecks=flattenDeckTree(buildTree(cache.decks)).filter(id=>cache.cards.some(c=>c.deckId===id&&c.phase==='new'&&classifyCard(c,today)));let modo=cache.settings.loadPlan?.modo==='seguido'?'seguido':'vez';
   const p=cache.settings.loadPlan,start=p&&p.end>=today?Math.max(1,countStudyDays(today,p.end,{...cache.settings.week})):16;
   const w=document.createElement('div');w.className='mk-sheet-wrap';const fmt=n=>Math.round(n).toLocaleString('es-ES');
   w.innerHTML=`<div class="mk-sheet mk-rep" role="dialog" aria-modal="true" aria-label="Repartir la carga"><h3>Repartir la carga</h3>${planActive()?`<p class="mk-rep-active">Reparto activo hasta el ${fmtDay(cache.settings.loadPlan.end)}</p>`:''}
     <p class="mk-sheet-text">${fresh?`Tienes ${fmt(fresh)} tarjeta${fresh===1?'':'s'} sin empezar`:'No tienes tarjetas sin empezar'}${late?`${fresh?' y':'. Tienes'} ${fmt(late)} atrasada${late===1?'':'s'}`:''}. ¿En cuántos días de estudio quieres que estén todas en circulación?</p>
-    <div class="mk-rep-days"><button type="button" class="mk-chip" data-n="10">10</button><button type="button" class="mk-chip" data-n="16">16</button><button type="button" class="mk-chip" data-n="20">20</button><input class="mk-sheet-input mk-rep-n" type="number" inputmode="numeric" min="1" max="365" value="${start}" aria-label="Días de estudio"><span>días</span></div>
+    <div class="mk-rep-days"><button type="button" class="mk-chip" data-n="10">10</button><button type="button" class="mk-chip" data-n="16">16</button><button type="button" class="mk-chip" data-n="20">20</button>${cache.settings.examDate&&cache.settings.examDate>today?'<button type="button" class="mk-chip" data-auto="examen">Antes del examen</button>':''}<input class="mk-sheet-input mk-rep-n" type="number" inputmode="numeric" min="1" max="365" value="${start}" aria-label="Días de estudio"><span>días</span></div>
     <div class="mk-rep-legend"><span><i class="n"></i>Nuevas</span><span><i class="r"></i>Repasos</span></div>
     <div class="mk-rep-chart" aria-hidden="true"></div><div class="mk-rep-axis"></div>
     <div class="mk-rep-stats"></div>
     <div class="mk-rep-err" hidden></div>
-    <div class="mk-rep-actions">${planActive()?`<button type="button" class="quiet mk-rep-off" data-r="off">Quitar reparto</button>`:''}<button type="button" class="quiet" data-r="cancel">Cancelar</button><button type="button" class="primary" data-r="apply">${fresh||late?'Aplicar':'Cerrar'}</button></div></div>`;
+    <div class="mk-rep-actions">${planActive()?`<button type="button" class="quiet mk-rep-off" data-r="off">Quitar reparto</button>`:''}${fresh?'<button type="button" class="quiet" data-r="preguntas">Con preguntas</button>':''}<button type="button" class="quiet" data-r="cancel">Cancelar</button><button type="button" class="primary" data-r="apply">${fresh||late?'Aplicar':'Cerrar'}</button></div></div>`;
   const inp=w.querySelector('.mk-rep-n'),chart=w.querySelector('.mk-rep-chart'),axis=w.querySelector('.mk-rep-axis'),stats=w.querySelector('.mk-rep-stats'),err=w.querySelector('.mk-rep-err'),apply=w.querySelector('[data-r=apply]');let last=null,timer=null;
   let seq=0;const draw=()=>{const my=++seq;stats.innerHTML='<div><small>Calculando…</small><b>&nbsp;</b></div><div><small>&nbsp;</small><b>&nbsp;</b></div>';setTimeout(()=>{if(my===seq)drawNow();},30);};
-  const drawNow=()=>{const n=Math.round(Number(inp.value));w.querySelectorAll('.mk-chip').forEach(c=>c.classList.toggle('on',+c.dataset.n===n));
+  const drawNow=()=>{const n=Math.round(Number(inp.value));w.querySelectorAll('.mk-rep-days .mk-chip').forEach(c=>c.classList.toggle('on',+(c.dataset.n||c.dataset.val)===n));
     if(!(n>=1&&n<=365)){err.textContent='Escribe un número de días entre 1 y 365.';err.hidden=false;last=null;stats.innerHTML='';chart.innerHTML='';return;}
     let r;try{r=computeLoadPlan(n,true,true);}catch(e){console.warn('[Monkey] reparto',e);err.textContent='No se ha podido calcular el reparto.';err.hidden=false;last=null;return;}
     if(!r.ok){err.textContent='No hay días de estudio en el próximo año. Revisa tu calendario.';err.hidden=false;last=null;chart.innerHTML='';stats.innerHTML='';return;}
@@ -810,10 +847,13 @@ function openReparto(){if(!root)return;$('.mk-sheet-wrap',root)?.remove();const 
   const later=()=>{clearTimeout(timer);timer=setTimeout(draw,250);};
   const done=()=>{document.removeEventListener('keydown',key,true);sheetHistoryDone(w);w.classList.remove('in');setTimeout(()=>w.remove(),200);};
   const key=e=>{if(e.key==='Escape'){e.preventDefault();done();}else if(e.key==='Enter'&&document.activeElement===inp){e.preventDefault();draw();}};
-  w.addEventListener('click',e=>{if(e.target===w){done();return;}const chip=e.target.closest('.mk-chip');if(chip){inp.value=chip.dataset.n;draw();return;}const b=e.target.closest('[data-r]');if(!b)return;
+  w.addEventListener('click',e=>{if(e.target===w){done();return;}const chip=e.target.closest('.mk-chip');
+    if(chip?.dataset.auto){stats.innerHTML='<div><small>Calculando…</small><b>&nbsp;</b></div><div><small>&nbsp;</small><b>&nbsp;</b></div>';setTimeout(()=>{const n=chip.dataset.auto==='examen'?Math.max(1,Math.round(countStudyDays(today,cache.settings.examDate,{...cache.settings.week})*.6)):16;chip.dataset.val=n;inp.value=n;draw();},20);return;}
+    if(chip){inp.value=chip.dataset.n;draw();return;}const b=e.target.closest('[data-r]');if(!b)return;
     if(b.dataset.r==='cancel'){done();return;}
+    if(b.dataset.r==='preguntas'){done();setTimeout(()=>abrirFormularioMazos().catch(showError),220);return;}
     if(b.dataset.r==='off'){b.disabled=true;undoLoadPlan().then(()=>{done();renderView();}).catch(e=>{b.disabled=false;showError(e);});return;}
-    if(b.dataset.r==='apply'){if(!fresh&&!late){done();return;}if(!last||+inp.value!==last.days){drawNow();if(!last)return;}apply.disabled=true;applyLoadPlan(last).then(()=>{done();renderView();}).catch(e=>{apply.disabled=false;showError(e);});}});
+    if(b.dataset.r==='apply'){if(!fresh&&!late){done();return;}if(!last||+inp.value!==last.days){drawNow();if(!last)return;}apply.disabled=true;applyLoadPlan(last,{modo,orden:cache.settings.loadPlan?.orden?.length?cache.settings.loadPlan.orden:repDecks}).then(()=>{done();renderView();}).catch(e=>{apply.disabled=false;showError(e);});}});
   inp.addEventListener('input',later);document.addEventListener('keydown',key,true);root.append(w);sheetHistory(w);requestAnimationFrame(()=>{w.classList.add('in');draw();});}
 // Días sueltos (3/12): fechas concretas que cambian el tipo de día (Navidad, un viaje…). Se aplican al momento.
 const DAY_KIND={0:'Descanso',0.5:'Media jornada',1:'Jornada entera'};
@@ -836,7 +876,7 @@ async function askScheduler(){if(cache.settings.schedulerChosen)return true;retu
 async function abrirConfigGuiada(){const n=cache.cards.filter(c=>!c.deletedAt).length;
   const p=await abrirGuiado(root,{n:n?(n<3000?'a':n<=10000?'b':'c'):null,semana:cache.settings.week,examen:cache.settings.examDate||''});if(!p)return false;
   const before=maxGap(),week={...p.semana,...(cache.settings.week?.dates?{dates:cache.settings.week.dates}:{})},calendarChanged=[1,2,3,4,5,6,0].some(k=>Number(week[k])!==Number(cache.settings.week?.[k]??1));
-  const c={...cache.settings,scheduler:'monkey',schedulerChosen:true,maxInterval:p.tope,week,globalNewLimit:p.nuevas,examDate:p.examen,calendarConfigVersion:(cache.settings.calendarConfigVersion||1)+(calendarChanged?1:0)};
+  const c={...cache.settings,scheduler:'monkey',schedulerChosen:true,maxInterval:p.tope,week,globalNewLimit:p.nuevas,examDate:p.examen,minutosDia:p.minutos,calendarConfigVersion:(cache.settings.calendarConfigVersion||1)+(calendarChanged?1:0)};
   await putOne(db,'settings',{key:'config',value:c});cache.settings=c;setTopeVerde(c.maxInterval);if(calendarChanged||maxGap()!==before)await capStrict();if(calendarChanged)await rebalanceAll();sync?.schedule?.();return true;}
 async function saveSettings(){const nextSched=$('#mk-sched',root)?.value==='fsrs'?'fsrs':'monkey',nextFsrs=Math.round(Number($('#mk-fsrs-max',root)?.value)||0);if(nextSched==='fsrs'&&!(nextFsrs>=2&&nextFsrs<=3650)){showError(new Error('Escribe los días para dar una vuelta a todas (entre 2 y 3650).'));return;}const nextMax=Math.max(2,Math.round(Number($('#mk-max',root)?.value)||Number(cache.settings.maxInterval)||16));if([1,2,3,4,5,6,0].every(d=>Number($(`#mk-wd-${d}`,root)?.value??1)===0)){showError(new Error('Deja al menos un día de estudio en la semana.'));return;}const nextTimezone=$('#mk-timezone',root).value.trim()||'Europe/Madrid',nextWeek={...Object.fromEntries([1,2,3,4,5,6,0].map(d=>[d,Number($(`#mk-wd-${d}`,root)?.value??cache.settings.week[d]??1)])),...(cache.settings.week?.dates?{dates:cache.settings.week.dates}:{})},calendarChanged=nextTimezone!==cache.settings.timezone||Object.keys(nextWeek).some(k=>nextWeek[k]!==cache.settings.week[k]);const c={...cache.settings,globalNewLimit:$('#mk-new-limit',root).value.trim()===''?null:Math.max(0,Number($('#mk-new-limit',root).value)||0),minimumNewWithBacklog:Math.max(0,Number($('#mk-min-new',root).value)||0),cardTheme:$('#mk-card-theme',root)?.value==='dark'?'dark':'auto',typeTolerance:Object.fromEntries($$('[data-tol]',root).map(el=>[el.dataset.tol,el.checked])),timezone:nextTimezone,week:nextWeek,maxInterval:nextMax,scheduler:nextSched,schedulerChosen:true,fsrsMaxInterval:nextSched==='fsrs'?nextFsrs:(cache.settings.fsrsMaxInterval||null),desiredRetention:Number($('#mk-ret',root)?.value)||cache.settings.desiredRetention||.9,calendarConfigVersion:(cache.settings.calendarConfigVersion||1)+(calendarChanged?1:0)};try{new Intl.DateTimeFormat('en',{timeZone:c.timezone});}catch{throw new Error('Zona horaria IANA no válida.');}const gapBefore=maxGap(),schedChanged=nextSched!==(cache.settings.scheduler||'monkey');await putOne(db,'settings',{key:'config',value:c});cache.settings=c;setTopeVerde(c.scheduler==='fsrs'?c.fsrsMaxInterval:c.maxInterval);const maxChanged=maxGap()!==gapBefore||schedChanged;if(calendarChanged||maxChanged)await capStrict();if(calendarChanged)await rebalanceAll();renderView();savedFeedback();}
 // Confirmación al guardar (3/12): el propio botón dice «Guardado» un momento, sin mensajes flotantes.
@@ -965,7 +1005,7 @@ function scopeNewFresh(){const pd=planQuota()!=null?planDecks():null;return cach
 async function topUpNewCards(day=todayKey()){const pq=planQuota(day);if((newCfg(day).globalNewLimit!=null&&pq==null)||!session||restDayToday()&&!(session.extended>0))return;const all=await getTasksForSession(db,session.id);sessionCardIds=new Set(all.map(t=>t.cardId));
   const pendingNew=all.filter(t=>t.status==='pending'&&t.kind==='new'&&(!currentDeckScope.size||currentDeckScope.has(t.deckId))).length,need=pq!=null?Math.min(NEW_BATCH,pq-introducedToday())-pendingNew:NEW_BATCH-pendingNew;if(need<=0)return;
   const fresh=scopeNewFresh();if(!fresh.length)return;
-  const plan=allocateDay({cards:fresh,day,config:pq!=null?{...cache.settings,globalNewLimit:null}:newCfg(day),deckLimits:pq!=null?{}:Object.fromEntries(cache.decks.map(x=>[x.id,deckLimitOf(x)])),deckPriority:flattenDeckTree(treeSnapshot.length?treeSnapshot:buildTree(cache.decks)),observedCosts:cache.observedCosts,proportionalNew:pq!=null});
+  const plan=allocateDay({cards:fresh,day,config:pq!=null?{...cache.settings,globalNewLimit:null}:newCfg(day),deckLimits:pq!=null?{}:Object.fromEntries(cache.decks.map(x=>[x.id,deckLimitOf(x)])),deckPriority:planSeq()?planOrden(flattenDeckTree(treeSnapshot.length?treeSnapshot:buildTree(cache.decks))):flattenDeckTree(treeSnapshot.length?treeSnapshot:buildTree(cache.decks)),observedCosts:cache.observedCosts,proportionalNew:pq!=null?(planSeq()?'seq':true):false});
   const news=plan.tasks.filter(t=>t.kind==='new').slice(0,need);if(!news.length)return;let base=Math.max(0,...all.map(t=>t.order??0))+1;const tx=db.transaction('tasks','readwrite'),now=Date.now();
   for(const t of news){tx.objectStore('tasks').put({...t,sourceTaskId:t.id,id:`${session.id}:${t.cardId}:${t.dueAt||t.dueDay||'new'}`,sessionId:session.id,day,status:'pending',order:base++,createdAt:now});sessionCardIds.add(t.cardId);}await txDone(tx);}
 

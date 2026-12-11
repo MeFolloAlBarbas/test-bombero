@@ -1,4 +1,4 @@
-import {DAY_MS,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex,balanceWindow} from './core.js?v=1797029193';
+import {DAY_MS,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex,balanceWindow} from './core.js?v=1797029422';
 
 export function cardCost(card,observed={}){
   if(card.phase==='new')return observed.newPerNewCard??3;
@@ -18,6 +18,8 @@ function effectiveDistance(from,to,calendar){let n=0;for(let d=dayNumber(from)+1
 function getNewQueues(cards,deckPriority){const sorted=cards.slice().sort((a,b)=>priorityIndex(a.deckId,deckPriority)-priorityIndex(b.deckId,deckPriority)||(a.sourceOrder??0)-(b.sourceOrder??0)||String(a.id).localeCompare(String(b.id)));const queues=new Map();for(const c of sorted){if(!queues.has(c.deckId))queues.set(c.deckId,[]);queues.get(c.deckId).push(c);}return queues;}
 function takeNewCards({cards,count,day,deckPriority,deckLimits,globalLimit,allCards=cards,proportional=false}){
   const queues=getNewQueues(cards,deckPriority),order=[...new Set([...deckPriority,...queues.keys()])],out=[],perDeck={};
+  // Reparto «uno detrás de otro» (11/12): las nuevas salen del primer mazo de deckPriority hasta acabarlo, luego del siguiente.
+  if(proportional==='seq'){for(const id of order){const q=queues.get(id);while(q?.length&&out.length<count)out.push(q.shift());if(out.length>=count)break;}return out;}
   // Con un reparto de carga activo, las nuevas de cada mazo entran en proporción a las que le quedan, para que todos los
   // mazos avancen a la vez y terminen juntos (3/12). Sin reparto, una de cada mazo por turno, como Anki.
   if(proportional){const g=order.filter(id=>queues.get(id)?.length).map(id=>({id,q:queues.get(id),n:queues.get(id).length,i:0}));
