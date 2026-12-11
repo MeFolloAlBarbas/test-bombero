@@ -1,21 +1,40 @@
 name: Servidor (Cloudflare)
+# Despliega servidor/ en Cloudflare y carga en su base de datos (D1) las preguntas y el calendario.
 on:
   push:
     branches: [cloudflare-prueba, main]
-    paths: ['servidor/**', '.github/workflows/servidor.yml']
+    paths: ['servidor/**', 'dia.js', 'preguntas.json', 'plan.json', '.github/workflows/servidor.yml']
   workflow_dispatch:
+concurrency: { group: servidor, cancel-in-progress: false }
 jobs:
   desplegar:
     runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: 'false'
+    defaults: { run: { working-directory: servidor } }
     steps:
       - uses: actions/checkout@v4
-      - uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: servidor
-          command: deploy
-      - name: Comprobar /salud
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i -g wrangler@4
+      - name: Base de datos (la crea la primera vez)
+        run: |
+          id=$(wrangler d1 list --json | jq -r '.[] | select(.name=="test-bombero") | .uuid')
+          if [ -z "$id" ]; then wrangler d1 create test-bombero; id=$(wrangler d1 list --json | jq -r '.[] | select(.name=="test-bombero") | .uuid'); fi
+          test -n "$id"
+          sed -i "s/__D1_ID__/$id/" wrangler.toml
+      - name: Tablas
+        run: wrangler d1 execute test-bombero --remote --file=schema.sql -y
+      - name: Cargar preguntas y calendario
+        run: |
+          python3 cargar.py ../preguntas.json ../plan.json datos.sql
+          wrangler d1 execute test-bombero --remote --file=datos.sql -y
+      - name: Desplegar
+        run: wrangler deploy
+      - name: Comprobar
         run: |
           sleep 5
-          for u in $(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' $GITHUB_STEP_SUMMARY 2>/dev/null) ; do echo "$u"; done
+          curl -fsS https://test-bombero-api.pedro-ireneo.workers.dev/salud
+          curl -fsS https://test-bombero-api.pedro-ireneo.workers.dev/datos | python3 -c "import json,sys; d=json.load(sys.stdin); print('hoy', d['hoy'], 'hora', d['hora'], 'preguntas salidas', len(d['banco']), 'días', len(d['plan']))"
