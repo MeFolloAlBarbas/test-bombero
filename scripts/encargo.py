@@ -18,6 +18,8 @@ if os.path.abspath(salida).startswith(raiz + os.sep):
     sys.exit('La salida no puede estar dentro del repo (lleva texto del temario).')
 
 cands = [f for f in glob.glob(os.path.join(tdir, '*.txt')) if parte.lower() in os.path.basename(f).lower()]
+exacto = [f for f in cands if os.path.basename(f)[:-4].lower() == parte.lower()]
+cands = exacto or cands
 if len(cands) != 1:
     sys.exit('Manual ambiguo o no encontrado: %s' % [os.path.basename(c) for c in cands])
 fich = cands[0]

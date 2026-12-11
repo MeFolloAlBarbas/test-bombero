@@ -256,7 +256,7 @@
 "p": [
 28
 ],
-"conf": "media"
+"conf": "alta"
 },
 "38": {
 "m": "Bloque II - Tema 30 - CTE DB-SI (SI 1 a SI 3)",
@@ -340,7 +340,7 @@
 "p": [
 8
 ],
-"conf": "alta"
+"conf": "media"
 },
 "50": {
 "m": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. II",
@@ -350,9 +350,9 @@
 "conf": "media"
 },
 "51": {
-"m": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. II",
+"m": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
 "p": [
-6
+23
 ],
 "conf": "media"
 },
@@ -793,7 +793,7 @@
 "114": {
 "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
 "p": [
-30
+18
 ],
 "conf": "media"
 },
@@ -807,14 +807,14 @@
 "116": {
 "m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
 "p": [
-3
+6
 ],
 "conf": "media"
 },
 "117": {
 "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
 "p": [
-3
+9
 ],
 "conf": "media"
 },
@@ -998,7 +998,7 @@
 "p": [
 3
 ],
-"conf": "alta"
+"conf": "media"
 },
 "144": {
 "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
@@ -1136,7 +1136,7 @@
 "163": {
 "m": "Bloque I - Tema 02 - Ley 7-1985 Reguladora de las Bases de Régimen Local",
 "p": [
-9
+10
 ],
 "conf": "media"
 },
@@ -1362,14 +1362,14 @@
 "p": [
 5
 ],
-"conf": "alta"
+"conf": "media"
 },
 "196": {
 "m": "Bloque II - Tema 31 - CTE DB-SI (SI 4 a SI 6 y Anejo A)",
 "p": [
 3
 ],
-"conf": "alta"
+"conf": "media"
 },
 "197": {
 "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
@@ -1691,7 +1691,7 @@
 "p": [
 29
 ],
-"conf": "alta"
+"conf": "media"
 },
 "243": {
 "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
@@ -1768,7 +1768,7 @@
 "p": [
 61
 ],
-"conf": "alta"
+"conf": "media"
 },
 "254": {
 "m": "Bloque II - Tema 17 - Riesgo NRBQ",
@@ -3320,7 +3320,7 @@
 "477": {
 "m": "Bloque II - Tema 24 - Guía técnica del INSST de equipos de protección individual",
 "p": [
-22
+21
 ],
 "conf": "media"
 },
@@ -3460,7 +3460,7 @@
 "497": {
 "m": "Bloque II - Tema 24 - Guía técnica del INSST de equipos de protección individual",
 "p": [
-28
+29
 ],
 "conf": "media"
 },
@@ -13237,5 +13237,859 @@
 29
 ],
 "conf": "src"
+},
+"1593": {
+"m": "Bloque II - Tema 19 - Infraestructuras eléctricas",
+"p": [
+45,
+46
+],
+"conf": "src"
+},
+"1594": {
+"m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+"p": [
+11
+],
+"conf": "src"
+},
+"1595": {
+"m": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. II",
+"p": [
+8,
+30,
+33
+],
+"conf": "src"
+},
+"1596": {
+"m": "Bloque II - Tema 17 - Riesgo NRBQ",
+"p": [
+47,
+48
+],
+"conf": "src"
+},
+"1597": {
+"m": "Bloque II - Tema 24 - Guía técnica del INSST de equipos de protección individual",
+"p": [
+23,
+24
+],
+"conf": "src"
+},
+"1598": {
+"m": "Bloque II - Tema 08 - Rescate en accidentes de tráfico (DGT-APRAT) I",
+"p": [
+41,
+42
+],
+"conf": "src"
+},
+"1749": {
+"m": "Bloque II - Tema 25 - Equipos de corte térmico y soldadura",
+"p": [
+4,
+24
+],
+"conf": "src"
+},
+"1750": {
+"m": "Bloque II - Tema 24 - Equipos de protección individual de las vías respiratorias",
+"p": [
+5,
+7
+],
+"conf": "src"
+},
+"1751": {
+"m": "Bloque II - Tema 30 - CTE DB-SI (SI 1 a SI 3)",
+"p": [
+22,
+23
+],
+"conf": "src"
+},
+"1752": {
+"m": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+"p": [
+6,
+7,
+11
+],
+"conf": "src"
+},
+"1961": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+16
+],
+"conf": "src",
+"pendiente": 1
+},
+"1962": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+17
+],
+"conf": "src",
+"pendiente": 1
+},
+"1964": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+7
+],
+"conf": "src",
+"pendiente": 1
+},
+"1965": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"1966": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+17
+],
+"conf": "src",
+"pendiente": 1
+},
+"1967": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+17
+],
+"conf": "src",
+"pendiente": 1
+},
+"1968": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"1969": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"1970": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+8
+],
+"conf": "src",
+"pendiente": 1
+},
+"1971": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+8
+],
+"conf": "src",
+"pendiente": 1
+},
+"1972": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1973": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+12
+],
+"conf": "src",
+"pendiente": 1
+},
+"1974": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"1976": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+16,
+17
+],
+"conf": "src",
+"pendiente": 1
+},
+"1977": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"1978": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+16
+],
+"conf": "src",
+"pendiente": 1
+},
+"1979": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"1980": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+17
+],
+"conf": "src",
+"pendiente": 1
+},
+"1981": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"1982": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"1983": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+7
+],
+"conf": "src",
+"pendiente": 1
+},
+"1984": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+18
+],
+"conf": "src",
+"pendiente": 1
+},
+"1985": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1986": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+6
+],
+"conf": "src",
+"pendiente": 1
+},
+"1987": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+12
+],
+"conf": "src",
+"pendiente": 1
+},
+"1988": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"1989": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"1990": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"1991": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+15
+],
+"conf": "src",
+"pendiente": 1
+},
+"1993": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+8,
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"1994": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+6
+],
+"conf": "src",
+"pendiente": 1
+},
+"1995": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1996": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"1997": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"1998": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+12
+],
+"conf": "src",
+"pendiente": 1
+},
+"1999": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"2000": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"2001": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+15
+],
+"conf": "src",
+"pendiente": 1
+},
+"2002": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+16
+],
+"conf": "src",
+"pendiente": 1
+},
+"2003": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"2004": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+5
+],
+"conf": "src",
+"pendiente": 1
+},
+"2005": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"2006": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+8
+],
+"conf": "src",
+"pendiente": 1
+},
+"2007": {
+"m": "Bloque II - Tema 01 - Teoría del fuego",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"2008": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+16
+],
+"conf": "src",
+"pendiente": 1
+},
+"2009": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"2010": {
+"m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+"p": [
+6
+],
+"conf": "src",
+"pendiente": 1
+},
+"2011": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+3
+],
+"conf": "src",
+"pendiente": 1
+},
+"2012": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"2013": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+3
+],
+"conf": "src",
+"pendiente": 1
+},
+"2014": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+6
+],
+"conf": "src",
+"pendiente": 1
+},
+"2015": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+3
+],
+"conf": "src",
+"pendiente": 1
+},
+"2016": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+7
+],
+"conf": "src",
+"pendiente": 1
+},
+"2017": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+7
+],
+"conf": "src",
+"pendiente": 1
+},
+"2018": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"2019": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"2020": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"2021": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+17,
+18
+],
+"conf": "src",
+"pendiente": 1
+},
+"2022": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+17
+],
+"conf": "src",
+"pendiente": 1
+},
+"2023": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+6
+],
+"conf": "src",
+"pendiente": 1
+},
+"2024": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+7
+],
+"conf": "src",
+"pendiente": 1
+},
+"2025": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+6
+],
+"conf": "src",
+"pendiente": 1
+},
+"2026": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+10,
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"2027": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"2028": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+13,
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"2029": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+16
+],
+"conf": "src",
+"pendiente": 1
+},
+"2030": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+16
+],
+"conf": "src",
+"pendiente": 1
+},
+"2031": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+16,
+18
+],
+"conf": "src",
+"pendiente": 1
+},
+"2032": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+2,
+3
+],
+"conf": "src",
+"pendiente": 1
+},
+"2033": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+3
+],
+"conf": "src",
+"pendiente": 1
+},
+"2034": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+13
+],
+"conf": "src",
+"pendiente": 1
+},
+"2035": {
+"m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"2036": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+9
+],
+"conf": "src",
+"pendiente": 1
+},
+"2037": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+4
+],
+"conf": "src",
+"pendiente": 1
+},
+"2038": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+7
+],
+"conf": "src",
+"pendiente": 1
+},
+"2039": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+7
+],
+"conf": "src",
+"pendiente": 1
+},
+"2040": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+19,
+20
+],
+"conf": "src",
+"pendiente": 1
+},
+"2041": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+11,
+19
+],
+"conf": "src",
+"pendiente": 1
+},
+"2042": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+18
+],
+"conf": "src",
+"pendiente": 1
+},
+"2043": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+8
+],
+"conf": "src",
+"pendiente": 1
+},
+"2044": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+5
+],
+"conf": "src",
+"pendiente": 1
+},
+"2046": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+5
+],
+"conf": "src",
+"pendiente": 1
+},
+"2047": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
+},
+"2048": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"2049": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+16,
+17
+],
+"conf": "src",
+"pendiente": 1
+},
+"2050": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+11,
+19
+],
+"conf": "src",
+"pendiente": 1
+},
+"2051": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+11,
+20
+],
+"conf": "src",
+"pendiente": 1
+},
+"2052": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+15
+],
+"conf": "src",
+"pendiente": 1
+},
+"2053": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+11
+],
+"conf": "src",
+"pendiente": 1
+},
+"2054": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+14
+],
+"conf": "src",
+"pendiente": 1
+},
+"2055": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+16
+],
+"conf": "src",
+"pendiente": 1
+},
+"2056": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+6,
+15
+],
+"conf": "src",
+"pendiente": 1
+},
+"2057": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+8
+],
+"conf": "src",
+"pendiente": 1
+},
+"2059": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+20
+],
+"conf": "src",
+"pendiente": 1
+},
+"2060": {
+"m": "Bloque II - Tema 04 - Hidráulica",
+"p": [
+10
+],
+"conf": "src",
+"pendiente": 1
 }
 }
