@@ -2,6 +2,16 @@
  "tipo": "libro-indice",
  "temas": [
   {
+   "slug": "hidraulica",
+   "tema": "Hidráulica",
+   "fichas": 8
+  },
+  {
+   "slug": "regimen-local",
+   "tema": "Régimen local",
+   "fichas": 7
+  },
+  {
    "slug": "trabajos-altura",
    "tema": "Trabajos en altura",
    "fichas": 9
