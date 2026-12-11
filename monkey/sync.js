@@ -49,7 +49,7 @@ const clean=o=>{const out={};for(const [k,v] of Object.entries(o))if(v!==undefin
 export function cardState(c){const s={};for(const k of CARD_KEYS){if(COUNTERS.includes(k)||TIMES.includes(k))continue;const v=c[k];if(v===undefined||v===null||v===false||v===''||DEFAULTS[k]===v)continue;s[SHORT[k]]=v;}
   for(const k of TIMES)if(c[k])s[SHORT[k]]=Math.round(c[k]).toString(36);const n=COUNTERS.map(k=>c[k]?String(c[k]):'').join(',').replace(/,+$/,'');if(n)s.n=n;
   const h=packHistory(c.recentHistory,c.lastAnsweredAt);if(h)s.h=h;if(c.deletedAt)s.del=c.deletedAt;
-  if(!c.generation||c.localContentOverride){const x={};for(const [k,v] of Object.entries(c))if(!CARD_KEYS.includes(k)&&!LOCAL_ONLY.has(k)&&k!=='deletedAt'&&k!=='id')x[k]=v;s.x=clean(x);}return s;}
+  if(!c.generation||c.localContentOverride||c.contentReplacedAt){const x={};for(const [k,v] of Object.entries(c))if(!CARD_KEYS.includes(k)&&!LOCAL_ONLY.has(k)&&k!=='deletedAt'&&k!=='id')x[k]=v;s.x=clean(x);}return s;}
 export function expandCard(s){const e={};for(const [k,v] of Object.entries(s||{}))if(LONG[k])e[LONG[k]]=TIMES.includes(LONG[k])?parseInt(v,36):v;if(s?.n){s.n.split(',').forEach((v,i)=>{if(v!=='')e[COUNTERS[i]]=Number(v);});}return e;}
 const isPlainNew=s=>!Object.keys(s).length;
 export function deckState(d){const x={};for(const [k,v] of Object.entries(d))if(!['children','revision','generation','key','id'].includes(k))x[k]=v;return clean(x);}
@@ -60,11 +60,13 @@ const KEEP_IF_MISSING=new Set(['scheduler','schedulerChosen','fsrsMaxInterval','
 // Devuelve undefined si no hay que tocar nada (el local ya es el bueno).
 export function newerPlan(local,remote){const t=p=>Number(p?.createdAt)||0;if(t(remote)>t(local))return remote;if(t(local)>t(remote)||local)return local??undefined;return undefined;}
 export function settingsState(s){const o={};for(const k of SETTINGS_KEYS)o[k]=s[k];return clean(o);}
-const needsNote=n=>!n.generation||n.localContentOverride;
+const needsNote=n=>!n.generation||n.localContentOverride||n.contentReplacedAt;
+// Contenido sustituido al importar (11/12): un dispositivo que aún no se ha enterado no debe devolver el contenido viejo.
+const xViejo=(local,x)=>!!(local?.contentReplacedAt&&x&&!((x.contentReplacedAt||0)>=local.contentReplacedAt));
 
 // Aplica el estado remoto a una tarjeta local (devuelve la tarjeta nueva o null si no existe aquí y no trae contenido).
 export function applyCardState(local,s,id){if(!local&&!s.x)return null;const c={...(local||{}),...(local?{}:s.x),id},e=expandCard(s);
-  if(local&&s.x)Object.assign(c,s.x);for(const k of CARD_KEYS){if(k in e)c[k]=e[k];else if(k in DEFAULTS)c[k]=DEFAULTS[k];else delete c[k];}
+  if(local&&s.x&&!xViejo(local,s.x))Object.assign(c,s.x);for(const k of CARD_KEYS){if(k in e)c[k]=e[k];else if(k in DEFAULTS)c[k]=DEFAULTS[k];else delete c[k];}
   c.recentHistory=unpackHistory(s.h,e.lastAnsweredAt||0);if(s.del)c.deletedAt=s.del;else c.deletedAt=null;c.revision=(local?.revision||0)+1;return c;}
 // ¿Gana lo remoto? Si aquí no ha cambiado nada desde la última sincronización, sí. Si las dos han cambiado, gana la respuesta más reciente.
 export function remoteWins({localChanged,localCard,remote,storedM}){if((remote.m||0)<(storedM||0))return false;if(!localChanged)return true;
@@ -175,7 +177,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
         if(!remoteWins({localChanged,localCard:local,remote:r,storedM:meta.m[k]}))continue;const next=applyCardState(local,r.s,id);
         if(!next){pending[id]=r;continue;}if(local&&!!local.deletedAt!==!!r.s.del)(r.s.del?del:undel).push({entityType:'card',id});putCards.push(next);touched.add(id);}
       else if(type==='d'){if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;const local=cache.decks.find(d=>d.id===id);if(local&&!!local.deletedAt!==!!r.s.deletedAt)(r.s.deletedAt?del:undel).push({entityType:'deck',id});const nd={...(local||{}),...r.s,id,localContentOverride:true,revision:(local?.revision||0)+1};if(!r.s.deletedAt)nd.deletedAt=null;for(const f of ['parentId','newLimit','newLimitUser'])if(!(f in r.s))delete nd[f];putDecks.push(nd);}
-      else if(type==='n'){if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;const local=cache.notes.find(n=>n.id===id);const nn={...(local||{}),...r.s,id,revision:(local?.revision||0)+1};if(!r.s.deletedAt)nn.deletedAt=null;putNotes.push(nn);}
+      else if(type==='n'){if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;const local=cache.notes.find(n=>n.id===id);const nn=xViejo(local,r.s)?{...local,id,revision:(local?.revision||0)+1,deletedAt:r.s.deletedAt}:{...(local||{}),...r.s,id,revision:(local?.revision||0)+1};if(!r.s.deletedAt)nn.deletedAt=null;putNotes.push(nn);}
       else if(type==='s'){if(remoteWins({localChanged,remote:r,storedM:meta.m[k]}))settings=r.s;
         // El reparto de carga gana por fecha propia (createdAt), venga de donde venga: que otro cambio de ajustes no lo borre.
         const cur=cache.settings?.loadPlan,want=newerPlan(cur,r.s?.loadPlan)??cur,will=settings?settings.loadPlan:cur;
