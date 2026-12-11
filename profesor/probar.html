@@ -51,9 +51,10 @@ textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border
 <p id="estado" role="status" aria-live="polite">Cargando…</p>
 </section>
 <section id="trabajo" hidden>
-<h2>Pregunta del banco (opcional)</h2>
+<p id="sin-banco" class="mut" hidden></p>
+<div id="banco"><h2>Pregunta del banco (opcional)</h2>
 <div class="fila2"><label>Id de la pregunta<input id="id" inputmode="numeric" placeholder="p. ej. 246"></label><button id="cargar" class="sec">Cargar</button><button id="azar" class="sec">Al azar</button><button id="quitar" class="sec">Quitar</button></div>
-<div id="pregunta"></div>
+<div id="pregunta"></div></div>
 <h2>Tu duda</h2>
 <textarea id="duda" placeholder="Por ejemplo: no entiendo el factor de caída"></textarea>
 <h2>¿Cómo te lo explico?</h2>
@@ -1413,6 +1414,26 @@ class Profesor {
 return {politicaPara, cifrasInventadas, extracto, Profesor};
 })();
 
+__m["banco-web"] = (() => {
+// Preguntas del banco para el profesor en la web. Desde el 11/12/2026 el banco es privado: el
+// servidor de Cloudflare solo entrega las preguntas que ya han salido (y solo a la web publicada
+// o a localhost). El profesor nunca ve ni publica una pregunta futura.
+const API_URL = 'https://test-bombero-api.pedro-ireneo.workers.dev';
+
+async function cargarBancoPublicado({fetchFn = globalThis.fetch, url = API_URL} = {}) {
+  let r;
+  try { r = await fetchFn(`${url}/datos`, {cache: 'no-store'}); }
+  catch { throw new Error('sin-servidor'); }
+  if (!r || !r.ok) throw new Error('sin-servidor');
+  const x = await r.json();
+  return (Array.isArray(x && x.banco) ? x.banco : []).filter(p => p && Number.isInteger(p.c) && Array.isArray(p.o) && p.o.length >= 3);
+}
+
+const AVISO_SIN_BANCO = 'Las preguntas del banco son privadas y solo las entrega el servidor a la web publicada. Desde este archivo puedes preguntar dudas libres; las preguntas del banco funcionarán cuando el profesor esté dentro de la web.';
+
+return {API_URL, cargarBancoPublicado, AVISO_SIN_BANCO};
+})();
+
 __m["probar-app"] = (() => {
 // Página para probar el profesor IA: dudas libres o preguntas del banco, con los modos de explicación.
 // Corre entera en el ordenador; la IA local es opcional (sin ella, responde con fichas y temario).
@@ -1422,6 +1443,7 @@ const {abrirTemarioCifrado} = __m["temario"];
 const {abrirTemaCifrado} = __m["libro"];
 const {Profesor} = __m["profesor"];
 const {MODOS} = __m["pedagogia"];
+const {cargarBancoPublicado, AVISO_SIN_BANCO} = __m["banco-web"];
 
 const REPO = 'https://raw.githubusercontent.com/MeFolloAlBarbas/test-bombero/profesor-ia/';
 const BASE = location.protocol === 'file:' ? REPO : new URL('../', location.href).href;
@@ -1456,11 +1478,13 @@ async function abrir() {
     const ix = await traer('profesor/libro/indice.json');
     for (const t of ix.temas) fichas.push(...(await abrirTemaCifrado(await traer(`profesor/libro/${t.slug}.json.enc`, 'buf'), clave)).fichas);
     const externo = (await traer('profesor/externo.json')).entradas;
-    estado('Descargando el banco de preguntas…', 0.6);
-    preguntas = (await traer('preguntas.json')).filter(p => Number.isInteger(p.c) && Array.isArray(p.o) && p.o.length === 3);
+    estado('Pidiendo al servidor las preguntas que ya han salido…', 0.6);
+    try { preguntas = (await cargarBancoPublicado()).filter(p => p.o.length === 3); } catch { preguntas = []; }
+    $('banco').hidden = preguntas.length === 0;
+    $('sin-banco').hidden = preguntas.length > 0;
     profesor = new Profesor({temario, fichas, externo});
     $('trabajo').hidden = false;
-    estado(`Listo: ${fichas.length} fichas del profesor (${ix.temas.map(t => t.tema).join(', ')}) y el temario completo. Sin IA, responde con las fichas y el temario.`);
+    estado(`Listo: ${fichas.length} fichas del profesor (${ix.temas.map(t => t.tema).join(', ')}) y el temario completo${preguntas.length ? `, y ${preguntas.length} preguntas ya publicadas` : ''}. Sin IA, responde con las fichas y el temario.`);
     if ($('usar-ia').checked) await cargarIA();
   } catch (e) {
     estado(`Error: ${e && e.message || e}`); $('abrir').disabled = false;
@@ -1537,6 +1561,7 @@ $('pregunta').addEventListener('click', e => {
   estado(elegida === actual.c ? 'Correcta. Pide la explicación si quieres repasarla.' : `Incorrecta: la buena es la ${LETRAS[actual.c]}. Pide la explicación.`);
 });
 $('modos').addEventListener('click', e => { const b = e.target.closest('[data-modo]'); if (b) preguntarProfesor(b.dataset.modo); });
+$('sin-banco').textContent = AVISO_SIN_BANCO;
 iniciar().catch(e => estado(`Error: ${e && e.message || e}`));
 
 return {};

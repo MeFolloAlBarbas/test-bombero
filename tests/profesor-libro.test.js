@@ -5,10 +5,12 @@ import {readFileSync, writeFileSync, mkdtempSync, rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {execFileSync} from 'node:child_process';
+import {leerBanco} from '../scripts/banco.mjs';
 import {validarFicha, validarTema, validarEsquema, validarExterno, abrirTemaCifrado, indexarFichas, fichasSeguras, fichasDePregunta} from '../profesor/libro.js';
 
 const leer = f => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'));
-const preguntas = leer('preguntas.json');
+// El banco es privado: con copia local (PREGUNTAS) se valida contra él; sin ella, contra un contexto mínimo.
+const preguntas = leerBanco() || [{id: 1, t: 'Gas y GLP'}, {id: 2, t: 'Gas y GLP'}, {id: 3, t: 'NRBQ'}, {id: 4, t: 'Trabajos en altura'}, {id: 5, t: 'Tráfico (APRAT)'}];
 const ctx = {preguntas: new Set(preguntas.map(p => p.id)), temas: new Set(preguntas.map(p => p.t)), manuales: leer('temario/indice.json').map(m => m.tema)};
 const idsBanco = [...ctx.preguntas].slice(0, 3);
 

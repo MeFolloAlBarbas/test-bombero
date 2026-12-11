@@ -3,11 +3,12 @@
 // Escribe profesor/bateria-recuperacion.json (solo cifras y nombres de tema; nada del texto del temario).
 import {readFileSync, writeFileSync} from 'node:fs';
 import {abrirTemarioCifrado} from '../profesor/temario.js';
+import {leerBanco} from './banco.mjs';
 import {evaluarRecuperacion, asociarTemas, evaluarLineaBase} from '../profesor/bateria.js';
 
 if (!process.env.TEMARIO_CLAVE) { console.error('Falta TEMARIO_CLAVE'); process.exit(1); }
 const raiz = new URL('../', import.meta.url);
-const preguntas = JSON.parse(readFileSync(new URL('preguntas.json', raiz), 'utf8'));
+const preguntas = leerBanco({obligatorio: true});
 const temario = await abrirTemarioCifrado(readFileSync(new URL('profesor/temario-indice.json.enc', raiz)), process.env.TEMARIO_CLAVE);
 const k = Number(process.env.K || 5);
 const mapa = asociarTemas(preguntas, temario);

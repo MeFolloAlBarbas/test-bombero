@@ -1,6 +1,7 @@
-// Corpus público del profesor IA: preguntas, glosario y laboratorio convertidos en documentos
-// para el buscador BM25. El índice se genera offline (scripts/profesor-corpus.mjs) y se guarda
-// en profesor/corpus-publico.json; la web puede reconstruirlo si las fuentes han cambiado.
+// Corpus del profesor IA: preguntas, glosario y laboratorio convertidos en documentos para el
+// buscador BM25. Desde el 11/12/2026 las preguntas son privadas y la web solo recibe las que ya han
+// salido, así que el índice NO se publica: se construye en el navegador con lo que la web ya tiene
+// (construirIndice(documentosPublicos(...))). Así nunca aparece nada de una pregunta futura.
 import {IndiceBM25} from './bm25.js';
 
 export const CAMPOS = {titulo: 3, texto: 1};

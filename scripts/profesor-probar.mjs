@@ -32,9 +32,10 @@ const HTML = codigo => `<!DOCTYPE html>
 <p id="estado" role="status" aria-live="polite">Cargando…</p>
 </section>
 <section id="trabajo" hidden>
-<h2>Pregunta del banco (opcional)</h2>
+<p id="sin-banco" class="mut" hidden></p>
+<div id="banco"><h2>Pregunta del banco (opcional)</h2>
 <div class="fila2"><label>Id de la pregunta<input id="id" inputmode="numeric" placeholder="p. ej. 246"></label><button id="cargar" class="sec">Cargar</button><button id="azar" class="sec">Al azar</button><button id="quitar" class="sec">Quitar</button></div>
-<div id="pregunta"></div>
+<div id="pregunta"></div></div>
 <h2>Tu duda</h2>
 <textarea id="duda" placeholder="Por ejemplo: no entiendo el factor de caída"></textarea>
 <h2>¿Cómo te lo explico?</h2>
