@@ -41,6 +41,11 @@ solo el id. Lo obsoleto se borra. Debe caber en unas 100 líneas y leerse de cor
 - Tablas y recuadros, datos de primera (el examen pregunta lecturas de tablas): vienen también «CON COLUMNAS» y las
   páginas-imagen se miran con Read sobre el PDF, para ubicar fila y columna (tabla 2.1 DB-SI: amoniaco, riesgo medio).
   Filón de difíciles: notas al pie y excepciones (uso hospitalario, tabla 4.1 DB-SI, 1945), citando la nota en `ojo`.
+- Tablas largas de valores (pendientes por tipo de teja, rangos de inflamabilidad, temperaturas de inflamación…): nadie se
+  las aprende enteras y preguntar fila a fila es engordar el banco con basura (usuario). Solo las 2 primeras filas, las
+  sustancias o casos más famosos (gasolina) y los que un tribunal de bomberos preguntaría (gas natural, butano, propano,
+  CO). La explicación compara esos valores entre sí («la gasolina arde con mucho menos que el gas natural: 1,5 % frente
+  a 5 %»), no solo da la cifra.
 - No se pregunta: texto cortado o ilegible; columna de tabla dudosa aun «CON COLUMNAS»; etiquetas de esquema sin definir
   (1853); fase o paso dudoso por maquetación (1739); contradicciones internas; erratas con dos respuestas defendibles.
 - Edificaciones I-III y Estabilización: cada dato, contrastado con fuentes fiables (WebSearch + leer la página), o
