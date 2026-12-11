@@ -12,7 +12,7 @@ rv = os.path.join(ROOT, 'tandas', 'revisar', fecha + '.json'); d = json.load(ope
 acept = [dict({k: v for k, v in q.items() if k != 'revisar'}) for q in d['preguntas'] if q['id'] in ok]
 d['preguntas'] = [q for q in d['preguntas'] if q['id'] not in ok | fuera]
 pend = os.path.join(ROOT, 'tandas', 'pendientes', fecha + '-revisadas.json')
-json.dump({'preguntas': acept, 'glosario': d.get('glosario', [])}, open(pend, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+json.dump({'preguntas': acept, 'glosario': d.get('glosario', []), 'erratas': d.get('erratas', []) if acept else []}, open(pend, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 if d['preguntas']: json.dump(d, open(rv, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 else: os.remove(rv)
-sys.exit(subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'aprobar.py'), fecha + '-revisadas']).returncode)
+sys.exit(subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'aprobar.py'), fecha + '-revisadas', '--todo']).returncode)
