@@ -82,6 +82,9 @@ cabiendo en unas 100 líneas y leerse de corrido.
 
 ## 6. Deducir (`ded:1`, `apl:1`; solo las 6 de la tanda 1, de 6 temas técnicos distintos)
 La respuesta no está escrita en el manual para ese caso: se deduce de un principio, límite o ámbito que sí está (`src`).
+Para buscar el caso, usar el grafo del temario (`/tmp/temario/grafo.json`, ver `python3 scripts/grafo.py`): sus enlaces
+entre manuales `principio_aplicado`, `riesgo_en_intervencion` y `se_confunde_con` dan escenas de un tema con la clave en
+otro (`graphify explain "<concepto>"`, `graphify path "<A>" "<B>"`). El dato se comprueba siempre en la página del manual.
 1. La tentadora es una medida «reforzada» o prudente que falla (dos bombas en serie, más filtros, más diámetro, agua
    «por precaución», una exigencia real de otro apartado), y un límite del manual la anula.
 2. La correcta no es lo que haría cualquiera con sentido común: suena menos protectora o menos obvia que la tentadora.

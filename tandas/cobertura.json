@@ -228,6 +228,30 @@
    "hechas": "3-18",
    "total": 18,
    "nota": "En temario/ como «Bloque II - Tema 10 - Rescate en ascensores» (cifrado; antes stock.py lo daba como fuera del proyecto). Hechas p. 3-18 (lote 2026-11-28, tarea 5: 26 preguntas, ids 1214-1239). Antes de los lotes ya estaban #15, 16, 84, 103-105, 209, 210, 230, 231, 240, 279-291. Datos menores sin preguntar: tracción por adherencia y cintas planas, tornillo sin fin, panorámico, inclinado, escaleras y andenes móviles, ubicaciones del cuarto de máquinas, motores con variador, guías en T, enclavamiento eléctrico y mecánico de puertas batientes, amortiguadores, caja roja de llaves, tele-alarma desde 1999, plazo de 24 h de respuesta, sistema eléctrico de emergencia (red auxiliar o baterías), desacuñar hidráulico 2:1 subiendo el pistón, tráctel, caídas por el hueco en obra nueva, situación de cabina abriendo la puerta superior. Ojo: p. 7 contrapeso «peso de la cabina más un 45 % del mismo» (ambiguo; en realidad es cabina + 40-50 % de la carga nominal): no preguntar sin aclarar. Ojo: p. 8 mantenimiento de ascensores «cuya velocidad no supera 0,15 m/s» (errata probable): no preguntar."
+  },
+  "Bloque II - Tema 01 - Teoría del fuego": {
+   "tema": "Teoría del fuego",
+   "hechas": "",
+   "total": 43,
+   "nota": "Subido el 11/12/2026: sin preguntas todavía (prioridad máxima)."
+  },
+  "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios": {
+   "tema": "Incendios de interior",
+   "hechas": "",
+   "total": 30,
+   "nota": "Subido el 11/12/2026: sin preguntas todavía (prioridad máxima)."
+  },
+  "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención": {
+   "tema": "Incendios de interior",
+   "hechas": "",
+   "total": 36,
+   "nota": "Subido el 11/12/2026: sin preguntas todavía (prioridad máxima)."
+  },
+  "Bloque II - Tema 04 - Hidráulica": {
+   "tema": "Hidráulica",
+   "hechas": "",
+   "total": 20,
+   "nota": "Subido el 11/12/2026: sin preguntas todavía (prioridad máxima)."
   }
  }
 }

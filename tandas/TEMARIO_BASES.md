@@ -13,9 +13,9 @@ Todos están cifrados en `temario/` con el nombre «Bloque X - Tema NN - Título
 | I.6 Ley 39/2015 Procedimiento Administrativo Común | 1.6 LEY 39 2015 |
 | I.7 LO 3/2007 Igualdad | DOC-20251026-WA0013 |
 | I.8 Ley 31/1995 PRL | 1.8 LEY 31 1995 - PRL |
-| II.1 Teoría del fuego | (sin manual) |
-| II.2 y II.3 Incendios de interior. Ventilación | (sin manual) |
-| II.4 Hidráulica | (sin manual) |
+| II.1 Teoría del fuego | temario: Bloque II - Tema 01 (Manual de incendios parte 1, Tragsa/CEIS) |
+| II.2 y II.3 Incendios de interior. Ventilación | temario: Bloque II - Tema 02 (desarrollo; Manual de incendios parte 3) · Tema 03 (técnicas de intervención) |
+| II.4 Hidráulica | temario: Bloque II - Tema 04 (Manual de incendios parte 2, CEIS Guadalajara) |
 | II.5 Incendios de vegetación | temario: Bloque II - Tema 05 (Manual de incendios parte 6, Tragsa/CEIS) |
 | II.6 y II.7 Trabajos verticales (Manual ANETVA) | DOC-20251111-WA0001 (cap. II) · DOC-20251119-WA0018 (cap. III) |
 | II.8 y II.9 Rescate en accidentes de tráfico (DGT-APRAT) | 2.8 APRAT I · 2.9 APRAT II |
