@@ -11,3 +11,4 @@ node_modules/
 .preview/
 servidor/.wrangler/
 servidor/datos.sql
+servidor/wrangler.dev.toml
