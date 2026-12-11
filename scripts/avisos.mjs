@@ -28,15 +28,18 @@ console.log('Dispositivos:', tokens.length);
 // A las 20:00, si el día tiene la extra de deducir (13.º id), se manda UN solo aviso para las dos
 const extra = hour === 20 && (plan[day] || []).length > 12;
 const link = 'https://mefolloalbarbas.github.io/test-bombero/#inicio';
+// 11/12: si el móvil retiene el aviso (ahorro de batería, sin conexión), mejor que no llegue a que llegue tarde:
+// caduca a los 15 minutos en el servicio de avisos y el móvil descarta los que lleven más de 20 minutos (campo t).
+const t = String(Date.now());
 let ok = 0, borrados = 0;
 for (let i = 0; i < tokens.length; i += 500) {
   const lote = tokens.slice(i, i + 500);
   const r = await admin.messaging().sendEachForMulticast({
     tokens: lote,
     data: extra
-      ? { title: '🚒 Preguntas de las 20:00', body: 'Hoy son dos: la de siempre y la extra de deducir. Respóndelas hoy: mañana solo se podrán revisar.', link }
-      : { title: `🚒 Pregunta de las ${hour}:00`, body: 'Ya tienes una pregunta nueva. Respóndela hoy: mañana solo se podrá revisar.', link },
-    webpush: { headers: { Urgency: 'high', TTL: '3600' } }
+      ? { title: '🚒 Preguntas de las 20:00', body: 'Hoy son dos: la de siempre y la extra de deducir. Respóndelas hoy: mañana solo se podrán revisar.', link, t }
+      : { title: `🚒 Pregunta de las ${hour}:00`, body: 'Ya tienes una pregunta nueva. Respóndela hoy: mañana solo se podrá revisar.', link, t },
+    webpush: { headers: { Urgency: 'high', TTL: '900' } }
   });
   ok += r.successCount;
   await Promise.all(r.responses.map((x, j) => {

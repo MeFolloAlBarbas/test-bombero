@@ -17,8 +17,8 @@
 .terr-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
 @media(max-width:900px){.terr-main{grid-template-columns:1fr}}
 .terr-mapwrap{position:relative;background:var(--surf,var(--card));border:1px solid var(--line);border-radius:var(--r,14px);overflow:hidden;box-shadow:var(--sh1,none)}
-.terr-map{display:block;width:100%;height:min(66vh,620px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
-@media(max-width:900px){.terr-map{height:min(52vh,460px)}.terr[data-modo=practicar] .terr-side{order:-1}.terr[data-modo=practicar] .terr-card{padding:12px 14px}.terr[data-modo=practicar] .terr-q{font-size:17px!important}}
+.terr-map{display:block;width:100%;height:clamp(230px,calc(100dvh - var(--terr-arriba,240px)),760px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+@media(max-width:900px){.terr[data-modo=practicar] .terr-side{order:-1}.terr[data-modo=practicar] .terr-card{padding:12px 14px}.terr[data-modo=practicar] .terr-q{font-size:17px!important}}
 .terr.arrastrando .terr-map{cursor:grabbing}
 /* capas */
 .terr .mun{stroke:var(--tr-b);stroke-width:calc(var(--px,1)*.8px);fill:var(--card);transition:fill .2s}
@@ -330,3 +330,10 @@ button.terr-op:hover{border-color:var(--nvac)}
 .terr-reset{display:block;margin:12px 0 4px;padding:6px 0;border:0;background:none;color:var(--tr-ko);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .terr-reset.armado{font-weight:700}
 .terr-reset:disabled{color:var(--mut);text-decoration:none;cursor:default}
+
+/* 11/12: Territorio cabe en la pantalla sin barra al empezar: el mapa ocupa lo que queda (JS pone --terr-arriba) y,
+   en el móvil, la lista de «mira» va en dos columnas para que el mapa se vea sin bajar */
+@media(max-width:900px){.terr[data-modo=practicar] .terr-esq-l.num{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+.terr[data-modo=practicar] .terr-esq-l.num li{padding:3px 0;font-size:14px}.terr[data-modo=practicar] .terr-esq-l.num li .terr-mut{display:none}}
+/* Si el mapa queda bajo (móvil), los botones van en dos columnas para que quepan todos */
+@media(max-width:900px){.terr-ctl{display:grid;grid-template-columns:repeat(2,36px);gap:6px}.terr-ctl button{width:36px;height:36px}}
