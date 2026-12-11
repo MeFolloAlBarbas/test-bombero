@@ -1,9 +1,9 @@
 name: Servidor (Cloudflare)
-# Despliega servidor/ en Cloudflare y carga en su base de datos (D1) las preguntas y el calendario.
+# Despliega servidor/ en Cloudflare. Las preguntas y el calendario los carga en D1 el repo privado test-bombero-datos.
 on:
   push:
     branches: [cloudflare-prueba, main]
-    paths: ['servidor/**', 'dia.js', 'preguntas.json', 'plan.json', '.github/workflows/servidor.yml']
+    paths: ['servidor/**', 'dia.js', '.github/workflows/servidor.yml']
   workflow_dispatch:
 concurrency: { group: servidor, cancel-in-progress: false }
 jobs:
@@ -27,10 +27,6 @@ jobs:
           sed -i "s/__D1_ID__/$id/" wrangler.toml
       - name: Tablas
         run: wrangler d1 execute test-bombero --remote --file=schema.sql -y
-      - name: Cargar preguntas y calendario
-        run: |
-          python3 cargar.py ../preguntas.json ../plan.json datos.sql
-          wrangler d1 execute test-bombero --remote --file=datos.sql -y
       - name: Desplegar
         run: wrangler deploy
       - name: Comprobar

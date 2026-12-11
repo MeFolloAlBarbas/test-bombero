@@ -3,7 +3,7 @@
 App de entrenamiento tipo test para la oposición de Bombero Especialista del Ayuntamiento de Madrid.
 
 - `index.html`: la app.
-- `preguntas.json`: el banco de preguntas (se amplía con el tiempo).
+- Las preguntas y el calendario están en el repo privado `test-bombero-datos`; la web los recibe del servidor de Cloudflare (`servidor/`), que solo entrega cada pregunta cuando llega su hora.
 - `firebase-config.js`: la configuración del proyecto de Firebase (no es secreta).
 - `firestore.rules`: las reglas de seguridad que hay que pegar en Firestore.
 
