@@ -7857,5 +7857,2489 @@
 "tema": "NRBQ",
 "f": "Riesgo NRBQ (Tema 17), pág. 48",
 "solo": 1
+},
+{
+"t": "Reacción redox",
+"a": [
+"redox",
+"reductor",
+"oxidante"
+],
+"d": "Reacción en la que un reductor cede electrones (se oxida) a un oxidante que los capta (se reduce). En el fuego, combustible = reductor y comburente = oxidante.",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 8",
+"solo": 1
+},
+{
+"t": "Reacción exotérmica",
+"a": [
+"exotérmica",
+"endotérmica",
+"desprende calor"
+],
+"d": "La que desprende energía en forma de calor porque los productos forman enlaces más fuertes que los rotos; si absorbe energía es endotérmica.",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 8",
+"solo": 1
+},
+{
+"t": "Combustión latente",
+"a": [
+"latente"
+],
+"d": "Oxidación lenta sin llama ni luz, que se revela por humo o aumento de temperatura y se propaga en combustibles porosos.",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 10",
+"solo": 1
+},
+{
+"t": "Combustión incandescente",
+"a": [
+"incandescente",
+"ascuas"
+],
+"d": "Combustión en fase sólida sin llama pero con emisión de luz (ascuas).",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 10",
+"solo": 1
+},
+{
+"t": "Hollín",
+"a": [
+"hollín",
+"cenizas",
+"escorias"
+],
+"d": "Polvo rico en carbono del humo, de combustión incompleta. Las cenizas son residuos inorgánicos de combustión completa; las escorias, aglomerados sólidos fundidos.",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 11",
+"solo": 1
+},
+{
+"t": "Zonas de la llama",
+"a": [
+"zona de la llama",
+"zona externa",
+"llama"
+],
+"d": "Interna (fría, oscura, sin combustión), media (muy luminosa, incompleta) y externa (poco luminosa, temperatura máxima, combustión completa).",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 12",
+"solo": 1
+},
+{
+"t": "Temperatura",
+"a": [
+"energía cinética media",
+"temperatura de un cuerpo"
+],
+"d": "Energía cinética media de las moléculas de un cuerpo; el calor es la suma de la de todas.",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 13",
+"solo": 1
+},
+{
+"t": "Calor específico",
+"a": [
+"calor específico",
+"calores específicos",
+"capacidad calorífica"
+],
+"d": "Calor necesario para elevar 1 ºC un gramo de una sustancia; agua = 1 cal/(g·ºC). Capacidad calorífica = masa · calor específico.",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 13",
+"solo": 1
+},
+{
+"t": "Caloría",
+"a": [
+"caloría",
+"julio",
+"julios"
+],
+"d": "Calor para elevar 1 ºC un gramo de agua; 1 cal ≈ 4,18 J y 1 J = 0,24 cal.",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 13",
+"solo": 1
+},
+{
+"t": "Escalas termométricas",
+"a": [
+"Réaumur",
+"Fahrenheit",
+"Kelvin"
+],
+"d": "Celsius 0-100, Réaumur 0-80, Fahrenheit 32-212 y Kelvin 273-373 entre fusión del hielo y ebullición del agua. ºF = ºC · 1,8 + 32.",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 14",
+"solo": 1
+},
+{
+"t": "Dilatación",
+"a": [
+"dilatación",
+"se dilata",
+"dilata"
+],
+"d": "Aumento de volumen de los cuerpos al calentarse; el agua es la excepción: se dilata al enfriarse de 4 a 0 ºC.",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 14",
+"solo": 1
+},
+{
+"t": "Fisión nuclear",
+"a": [
+"fisión",
+"fusión nuclear",
+"reacción en cadena"
+],
+"d": "Rotura de un núcleo pesado bombardeado con neutrones en dos núcleos, con gran energía y emisión de 2 o 3 neutrones.",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 7",
+"solo": 1
+},
+{
+"t": "UNE 23026",
+"a": [
+"UNE 23026"
+],
+"d": "Norma española que define el fuego como combustión con emisión de calor, humo y llamas.",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 7",
+"solo": 1
+},
+{
+"t": "Óxidos de nitrógeno (NOx)",
+"a": [
+"NOx",
+"óxidos de nitrógeno"
+],
+"d": "Productos que pueden aparecer en la combustión completa según temperatura, oxígeno y, sobre todo, presión.",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 9",
+"solo": 1
+},
+{
+"t": "Carboxihemoglobina (COHb)",
+"a": [
+"carboxihemoglobina",
+"COHb"
+],
+"d": "Unión del CO con la hemoglobina que impide el transporte de oxígeno y provoca hipoxia.",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 16",
+"solo": 1
+},
+{
+"t": "Citocromooxidasa",
+"a": [
+"citocromooxidasa",
+"anoxia química"
+],
+"d": "Enzima de la respiración celular que el cianuro inhibe al unirse a su hierro: anoxia química.",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 17",
+"solo": 1
+},
+{
+"t": "Cianuro de hidrógeno (HCN)",
+"a": [
+"HCN",
+"cianuro",
+"ácido cianhídrico"
+],
+"d": "Ácido cianhídrico o prúsico: gas incoloro más pesado que el aire, olor a almendras amargas, explosivo del 5 al 40 % en aire.",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 16",
+"solo": 1
+},
+{
+"t": "Ácido sulfhídrico (H₂S)",
+"a": [
+"H₂S",
+"sulfhídrico",
+"gas de alcantarilla"
+],
+"d": "Gas incoloro y tóxico con olor a huevos podridos; paraliza el olfato a 100 ppm o más; 20-50 ppm causan malestar agudo y muerte.",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 17",
+"solo": 1
+},
+{
+"t": "Formol",
+"a": [
+"formol",
+"formaldehído"
+],
+"d": "Disolución acuosa de formaldehído (metanal) al 40 %.",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 17",
+"solo": 1
+},
+{
+"t": "Cloro (Cl₂)",
+"a": [
+"cloro",
+"Cl₂"
+],
+"d": "Gas tóxico no inflamable, amarillo verdoso, unas 2,5 veces más pesado que el aire.",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 17",
+"solo": 1
+},
+{
+"t": "Fosgeno (COCl₂)",
+"a": [
+"fosgeno",
+"COCl₂"
+],
+"d": "Gas muy tóxico que se forma por contacto de las llamas con productos clorados (PVC, cables, freón).",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 18",
+"solo": 1
+},
+{
+"t": "Monóxido de carbono (CO)",
+"a": [
+"monóxido de carbono",
+"CO"
+],
+"d": "Gas incoloro de la combustión incompleta; inflamable del 12,5 al 74,2 % en aire; forma carboxihemoglobina.",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 16",
+"solo": 1
+},
+{
+"t": "Incendio de interior",
+"a": [
+"incendio de interior",
+"incendios de interior"
+],
+"d": "Fuego fuera de control en un espacio limitado, sin transferencia libre de calor ni intercambio libre de gases con el exterior; puede tener huecos abiertos.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Ventilación (Tema II.2), pág. 5",
+"solo": 1
+},
+{
+"t": "Incendio confinado",
+"a": [
+"incendio confinado",
+"incendios confinados",
+"confinado"
+],
+"d": "Incendio de interior con puertas y ventanas cerradas e intactas: el intercambio de gases con el exterior es prácticamente despreciable.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Ventilación (Tema II.2), pág. 5",
+"solo": 1
+},
+{
+"t": "Plano neutro",
+"a": [
+"plano neutro"
+],
+"d": "Límite horizontal entre el estrato de gases (presión mayor que la exterior) y el de aire fresco (menor), donde la presión iguala la exterior.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Ventilación (Tema II.2), pág. 6",
+"solo": 1
+},
+{
+"t": "Rollover",
+"a": [
+"rollover"
+],
+"d": "Inflamación del colchón de gases de incendio en zonas puntuales, sin generalizarse al recinto; es indicador de flashover próximo.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Ventilación (Tema II.2), pág. 6",
+"solo": 1
+},
+{
+"t": "Flashover",
+"a": [
+"flashover"
+],
+"d": "Fase transitoria en que las superficies expuestas a la radiación alcanzan casi a la vez su temperatura de inflamación y el fuego se generaliza en el recinto (NFPA 921).",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Ventilación (Tema II.2), pág. 10",
+"solo": 1
+},
+{
+"t": "Incendio limitado por el combustible (ILC)",
+"a": [
+"ILC",
+"limitado por el combustible"
+],
+"d": "Incendio cuya emisión de calor y crecimiento dependen de la cantidad y distribución del combustible, con aire suficiente.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Ventilación (Tema II.2), pág. 8",
+"solo": 1
+},
+{
+"t": "Incendio limitado por la ventilación (ILV)",
+"a": [
+"ILV",
+"limitado por la ventilación"
+],
+"d": "Incendio cuyo crecimiento y potencia dependen del oxígeno disponible; en él los gases suelen estar fuera de rango por exceso de combustible.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Ventilación (Tema II.2), pág. 8",
+"solo": 1
+},
+{
+"t": "Ecuación de Kawagoe",
+"a": [
+"Kawagoe"
+],
+"d": "Aproximación a la potencia de un ILV con una sola apertura: depende del área y la altura del hueco y del poder calorífico.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Ventilación (Tema II.2), pág. 8",
+"solo": 1
+},
+{
+"t": "Regla de Thornton",
+"a": [
+"Thornton"
+],
+"d": "La combustión de compuestos orgánicos libera unos 13,1 kJ por gramo de oxígeno consumido.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Ventilación (Tema II.2), pág. 8",
+"solo": 1
+},
+{
+"t": "Incendio infraventilado",
+"a": [
+"infraventilado",
+"infraventilados"
+],
+"d": "Incendio de interior que alcanza el ILV sin pasar por flashover; es el escenario más frecuente a la llegada de bomberos.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Ventilación (Tema II.2), pág. 11",
+"solo": 1
+},
+{
+"t": "Fracción de combustible",
+"a": [
+"fracción de combustible"
+],
+"d": "Proporción de combustible en el colchón de gases: gases de pirólisis más productos de combustión incompleta.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Ventilación (Tema II.2), pág. 11",
+"solo": 1
+},
+{
+"t": "Flashover inducido por la ventilación",
+"a": [
+"flashover inducido"
+],
+"d": "Flashover provocado al ventilar un incendio infraventilado; la potencia sube de forma paulatina.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Ventilación (Tema II.2), pág. 11",
+"solo": 1
+},
+{
+"t": "Backdraft",
+"a": [
+"backdraft"
+],
+"d": "Deflagración por un aporte repentino de aire a un incendio confinado con productos incompletos de combustión (NFPA 921).",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Ventilación (Tema II.2), pág. 12",
+"solo": 1
+},
+{
+"t": "Corriente de gravedad",
+"a": [
+"corriente de gravedad"
+],
+"d": "Lámina de aire fresco que entra por las zonas bajas al abrir un hueco, bajo el flujo de gases calientes que sale.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Ventilación (Tema II.2), pág. 13",
+"solo": 1
+},
+{
+"t": "Explosión de humo",
+"a": [
+"explosión de humo"
+],
+"d": "Deflagración por una fuente de ignición en una mezcla de gases de incendio y aire ya en rango de inflamabilidad.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Ventilación (Tema II.2), pág. 13",
+"solo": 1
+},
+{
+"t": "Carga de combustible",
+"a": [
+"carga de combustible"
+],
+"d": "Cantidad de energía de los combustibles por unidad de superficie (kJ/m²); condiciona la duración del incendio.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Ventilación (Tema II.2), pág. 14",
+"solo": 1
+},
+{
+"t": "Tasa de pirólisis",
+"a": [
+"tasa de pirólisis"
+],
+"d": "Masa de combustible que piroliza por unidad de tiempo y superficie; mide la volatilidad.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Ventilación (Tema II.2), pág. 14",
+"solo": 1
+},
+{
+"t": "Tasa de combustión",
+"a": [
+"tasa de combustión"
+],
+"d": "Velocidad a la que se consume el combustible, en kg/s.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Ventilación (Tema II.2), pág. 14",
+"solo": 1
+},
+{
+"t": "Factor de crecimiento",
+"a": [
+"factor de crecimiento"
+],
+"d": "Parámetro experimental de cada combustible y entorno: tiempo que tarda el incendio en alcanzar 1 MW.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Ventilación (Tema II.2), pág. 15",
+"solo": 1
+},
+{
+"t": "Incendio de contenido",
+"a": [
+"incendio de contenido",
+"incendios de contenido"
+],
+"d": "Incendio limitado a los combustibles del interior; el continente no arde (obra de fábrica, forjados de hormigón).",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Ventilación (Tema II.2), pág. 16",
+"solo": 1
+},
+{
+"t": "Incendio de estructura",
+"a": [
+"incendio de estructura",
+"incendios de estructura"
+],
+"d": "Incendio que alcanza contenido y estructura; típico de casas tradicionales y cubiertas o forjados de madera.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Ventilación (Tema II.2), pág. 16",
+"solo": 1
+},
+{
+"t": "Ataque indirecto",
+"a": [
+"ataque indirecto"
+],
+"d": "Extinción inundando el recinto con vapor de agua desde un punto exterior; el chorro no alcanza directamente el foco.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 2",
+"solo": 1
+},
+{
+"t": "Ataque directo",
+"a": [
+"ataque directo"
+],
+"d": "Extinción cubriendo con una película de agua los combustibles que arden; solo con el foco localizado visualmente.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 4",
+"solo": 1
+},
+{
+"t": "Enfriamiento de gases",
+"a": [
+"enfriamiento de gases"
+],
+"d": "Pulsaciones cortas al colchón para reducir su inflamabilidad y progresar con seguridad; no extingue.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 5",
+"solo": 1
+},
+{
+"t": "Ablandado",
+"a": [
+"ablandado",
+"ataque exterior ofensivo"
+],
+"d": "Ataque exterior ofensivo: chorro sólido contra el techo, sin alterar el flujo de gases, para reducir la potencia antes del ataque interior.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 10",
+"solo": 1
+},
+{
+"t": "Ataque defensivo contra la propagación",
+"a": [
+"ataque defensivo",
+"pintado de paredes"
+],
+"d": "Película de agua sobre combustibles aún no incendiados para que no ardan.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 9",
+"solo": 1
+},
+{
+"t": "Escorrentía",
+"a": [
+"escorrentía",
+"escurrir"
+],
+"d": "Agua que escurre sin evaporarse por superficies ya frías y mojadas: agua desaprovechada.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 4",
+"solo": 1
+},
+{
+"t": "Caudal crítico",
+"a": [
+"caudal crítico"
+],
+"d": "Mínimo caudal disponible con el que se consigue la extinción.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 13",
+"solo": 1
+},
+{
+"t": "Caudal óptimo",
+"a": [
+"caudal óptimo"
+],
+"d": "Caudal disponible con el que se extingue con el mínimo gasto de agua.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 13",
+"solo": 1
+},
+{
+"t": "Antiventilación",
+"a": [
+"antiventilación",
+"confinar",
+"confinamiento"
+],
+"d": "Privar al incendio de aire fresco cerrando puertas y ventanas o con cortinas, para limitar su crecimiento.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 15",
+"solo": 1
+},
+{
+"t": "Control de puerta de acceso",
+"a": [
+"control de puerta de acceso"
+],
+"d": "Un bombero fuera mantiene entornada la puerta del recinto confinado al ancho de la manguera.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 16",
+"solo": 1
+},
+{
+"t": "Cortina de bloqueo de humo",
+"a": [
+"cortina de bloqueo de humo"
+],
+"d": "Cortina portátil que confina el acceso y convierte el flujo bidireccional en unidireccional; no llega al suelo.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 16",
+"solo": 1
+},
+{
+"t": "Patrón en T",
+"a": [
+"patrón en T"
+],
+"d": "Movimiento de lanza en tres tiempos (dos horizontales arriba y uno vertical central) para cargar agua en el colchón.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 3",
+"solo": 1
+},
+{
+"t": "Relación r de ventilación",
+"a": [
+"r = 1,5",
+"r = 0,5",
+"r = 2"
+],
+"d": "Cociente entre la salida (Ae) y la entrada (Ai) de gases; lo recomendado es r = 0,5.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 17",
+"solo": 1
+},
+{
+"t": "Criterio de Grimwood",
+"a": [
+"Grimwood"
+],
+"d": "Caudal necesario: 24 lpm/MW en vivienda y 5 lpm/m² en superficies amplias de más de 100 m².",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 14",
+"solo": 1
+},
+{
+"t": "Número de Reynolds",
+"a": [
+"número de reynolds",
+"reynolds"
+],
+"d": "Número que distingue el régimen de un líquido: laminar por debajo de 2000, turbulento por encima de 4000 y de transición entre ambos.",
+"tema": "Hidráulica",
+"f": "Hidráulica (Tema II.4), pág. 9",
+"solo": 1
+},
+{
+"t": "Tensión superficial",
+"a": [
+"tensión superficial"
+],
+"d": "Energía que necesita un líquido para aumentar su superficie por unidad de área; en el agua es alta por los puentes de hidrógeno.",
+"tema": "Hidráulica",
+"f": "Hidráulica (Tema II.4), pág. 6",
+"solo": 1
+},
+{
+"t": "Altura manométrica",
+"a": [
+"altura manométrica"
+],
+"d": "Aumento de energía del agua entre la entrada y la salida de una bomba, expresado en presión (Hm).",
+"tema": "Hidráulica",
+"f": "Hidráulica (Tema II.4), pág. 14",
+"solo": 1
+},
+{
+"t": "Cavitación",
+"a": [
+"cavitación"
+],
+"d": "Formación de burbujas de vapor al bajar la presión por debajo de la de vapor y su brusca condensación (implosión), que daña el rodete.",
+"tema": "Hidráulica",
+"f": "Hidráulica (Tema II.4), pág. 16",
+"solo": 1
+},
+{
+"t": "Efecto Venturi",
+"a": [
+"efecto venturi",
+"venturi"
+],
+"d": "Disminución de la presión de un fluido al aumentar su velocidad en un estrechamiento; permite aspirar otro fluido (premezcladores).",
+"tema": "Hidráulica",
+"f": "Hidráulica (Tema II.4), pág. 11",
+"solo": 1
+},
+{
+"t": "Pérdida de carga",
+"a": [
+"pérdida de carga",
+"pérdidas de carga"
+],
+"d": "Pérdida de energía (presión) de un fluido en movimiento por rozamientos y turbulencias; continua a lo largo del conducto o local en accesorios.",
+"tema": "Hidráulica",
+"f": "Hidráulica (Tema II.4), pág. 17",
+"solo": 1
+},
+{
+"t": "Factor del surtidor",
+"a": [
+"factor del surtidor"
+],
+"d": "Coeficiente K (0,9-0,98) que corrige el caudal teórico de una lanza por la contracción de la vena líquida.",
+"tema": "Hidráulica",
+"f": "Hidráulica (Tema II.4), pág. 11",
+"solo": 1
+},
+{
+"t": "Ecuación de línea",
+"a": [
+"ecuación de línea"
+],
+"d": "PB = PL + HG + PC: presión en bomba = presión en lanza + desnivel + pérdidas de carga.",
+"tema": "Hidráulica",
+"f": "Hidráulica (Tema II.4), pág. 17",
+"solo": 1
+},
+{
+"t": "Presión relativa",
+"a": [
+"presión relativa",
+"presión absoluta"
+],
+"d": "La medida tomando como referencia la presión atmosférica (la de los manómetros); la absoluta toma el cero absoluto.",
+"tema": "Hidráulica",
+"f": "Hidráulica (Tema II.4), pág. 7",
+"solo": 1
+},
+{
+"t": "Principio de Pascal",
+"a": [
+"principio de pascal",
+"pascal"
+],
+"d": "La presión ejercida sobre un fluido en equilibrio en un recipiente indeformable se transmite igual en todas las direcciones; base de la prensa hidráulica.",
+"tema": "Hidráulica",
+"f": "Hidráulica (Tema II.4), pág. 8",
+"solo": 1
+},
+{
+"t": "Teorema de Torricelli",
+"a": [
+"teorema de torricelli",
+"torricelli"
+],
+"d": "La velocidad de salida por un orificio es la de caída libre desde la superficie libre hasta el orificio.",
+"tema": "Hidráulica",
+"f": "Hidráulica (Tema II.4), pág. 10",
+"solo": 1
+},
+{
+"t": "Empuje hidrostático",
+"a": [
+"empuje hidrostático",
+"empuje de arquímedes",
+"arquímedes"
+],
+"d": "Fuerza vertical hacia arriba que recibe un cuerpo sumergido, igual al peso del fluido que desaloja; depende de la densidad del líquido y del volumen sumergido.",
+"tema": "Hidráulica",
+"f": "Hidráulica (Tema II.4), pág. 8",
+"solo": 1
+},
+{
+"t": "Humectante",
+"a": [
+"humectante",
+"agua mojada"
+],
+"d": "Aditivo que reduce la tensión superficial del agua para que penetre mejor en combustibles sólidos.",
+"tema": "Hidráulica",
+"f": "Hidráulica (Tema II.4), pág. 6",
+"solo": 1
+},
+{
+"t": "Limatesa",
+"a": [
+"limatesa",
+"limatesas"
+],
+"d": "Arista saliente donde se encuentran dos faldones de un tejado; reparte el agua hacia uno y otro faldón.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 9.1.1 (pág. 6)",
+"solo": 1
+},
+{
+"t": "Limahoya",
+"a": [
+"limahoya",
+"limahoyas"
+],
+"d": "Ángulo entrante donde se encuentran dos faldones de un tejado; recoge el agua de lluvia que cae en ellos.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 9.1.1 (pág. 6)",
+"solo": 1
+},
+{
+"t": "Hastial",
+"a": [
+"hastial",
+"piñón",
+"gablete"
+],
+"d": "Parte superior triangular de una fachada sobre la que descansan las dos vertientes del tejado.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 9.1.1 (pág. 6)",
+"solo": 1
+},
+{
+"t": "Cuartel o paño",
+"a": [
+"cuartel",
+"paño"
+],
+"d": "En una cubierta plana, cada plano que vierte el agua a un sumidero; equivale al faldón de un tejado.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 9.1.1 (pág. 7)",
+"solo": 1
+},
+{
+"t": "Cubierta invertida",
+"a": [
+"cubierta invertida",
+"invertida"
+],
+"d": "Cubierta en la que el aislamiento va encima de la impermeabilización para protegerla; el aislante debe ser no degradable con el agua.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 9.1.2 (pág. 7)",
+"solo": 1
+},
+{
+"t": "Cubierta fría",
+"a": [
+"cubierta fría",
+"cubiertas frías"
+],
+"d": "Cubierta con cámara de aire entre el aislamiento y el impermeabilizante (por ejemplo, la cubierta a la catalana).",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 9.1.3 (pág. 7)",
+"solo": 1
+},
+{
+"t": "Faldón pino",
+"a": [
+"faldón pino"
+],
+"d": "En la cubierta quebrantada, el faldón inferior, mucho más empinado que el superior (faldón llano).",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 9.1.1 (pág. 5)",
+"solo": 1
+},
+{
+"t": "Inercia térmica",
+"a": [
+"inercia térmica"
+],
+"d": "Capacidad de un cerramiento para mantener su calor; crece con la densidad, haya o no aislamiento.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 9.2 (pág. 8)",
+"solo": 1
+},
+{
+"t": "Tabique pluvial",
+"a": [
+"tabique pluvial",
+"tabiques pluviales"
+],
+"d": "Segunda hoja con cámara de aire que se construye para impermeabilizar y aislar una medianera que queda a la intemperie al desaparecer el edificio colindante.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 9.2.1 (pág. 10)",
+"solo": 1
+},
+{
+"t": "Muro cortina",
+"a": [
+"muro cortina"
+],
+"d": "Fachada ligera continua cuya estructura cuelga del canto de los forjados y pasa por delante de ellos.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 9.2.2 (pág. 11)",
+"solo": 1
+},
+{
+"t": "Fachada panel",
+"a": [
+"fachada panel"
+],
+"d": "Fachada ligera discontinua que se interrumpe y apoya en cada forjado (por ejemplo, las de chapa).",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 9.2.2 (pág. 11)",
+"solo": 1
+},
+{
+"t": "Fachada ventilada",
+"a": [
+"fachada ventilada",
+"fachadas ventiladas"
+],
+"d": "Fachada de placas pesadas (piedra, cerámica) sobre montantes anclados a un muro de fábrica, con juntas abiertas que dejan ventilar el aislamiento.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 9.2.3 (pág. 11)",
+"solo": 1
+},
+{
+"t": "Guarnecido",
+"a": [
+"guarnecido",
+"guarnecidos"
+],
+"d": "Revestimiento de yeso negro que se aplica como primera capa sobre los paramentos interiores, antes del enlucido.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 9.4.1 (pág. 14)",
+"solo": 1
+},
+{
+"t": "Enlucido",
+"a": [
+"enlucido",
+"enlucidos"
+],
+"d": "Capa fina de yeso blanco que se aplica sobre el guarnecido como terminación; se suele pintar.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 9.4.1 (pág. 14)",
+"solo": 1
+},
+{
+"t": "Plaqueta",
+"a": [
+"plaqueta",
+"plaquetas"
+],
+"d": "Pieza de piedra para revestir muros de menos de 61 cm y hasta 12 mm de espesor; con más espesor es baldosa.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 9.4.1 (pág. 14)",
+"solo": 1
+},
+{
+"t": "Barrera de vapor",
+"a": [
+"barrera de vapor"
+],
+"d": "Lámina que frena el paso del vapor de agua para evitar condensaciones dentro del cerramiento; va por la cara caliente.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 9.1 y 9.2.1 (págs. 4 y 9)",
+"solo": 1
+},
+{
+"t": "Lámina autoprotegida",
+"a": [
+"lámina autoprotegida"
+],
+"d": "Lámina impermeabilizante que queda vista, sin capa de protección pesada encima; en azotea admite pendientes del 1 al 15 %.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 9.1.1 (pág. 6)",
+"solo": 1
+},
+{
+"t": "Tratamiento endurecedor",
+"a": [
+"tratamiento endurecedor",
+"endurecedor"
+],
+"d": "Resina epoxi o de poliuretano que sella los poros del hormigón y le da resistencia al desgaste sin cambiar su rugosidad.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 9.4.2 (pág. 15)",
+"solo": 1
+},
+{
+"t": "Chapado",
+"a": [
+"chapado",
+"chapados"
+],
+"d": "Revestimiento vertical discontinuo con placas de piedra natural (pizarra, granito…).",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 9.4.1 (pág. 14)",
+"solo": 1
+},
+{
+"t": "Factor de forma (masividad)",
+"a": [
+"masividad",
+"factor de forma"
+],
+"d": "Perímetro del perfil expuesto al fuego dividido por el área de su sección (m⁻¹); cuanto mayor, antes se calienta.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, II.1 Acero, factor de forma (pág. 133)",
+"solo": 1
+},
+{
+"t": "Integridad (E)",
+"a": [
+"integridad",
+"estanqueidad"
+],
+"d": "Capacidad de un elemento separador de no dejar pasar llamas ni gases calientes a la cara no expuesta.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 10.2.2 Incendio, resistencia al fuego (pág. 130)",
+"solo": 1
+},
+{
+"t": "Parallamas (PF)",
+"a": [
+"parallamas"
+],
+"d": "Antigua clase de la UNE 23093 equivalente a RE: portante y estanca, sin aislamiento.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 10.2.2 Incendio, resistencia al fuego, tabla 24 (pág. 130)",
+"solo": 1
+},
+{
+"t": "Humedad capilar",
+"a": [
+"capilar",
+"capilaridad"
+],
+"d": "Agua del terreno que asciende por los capilares de muros en contacto con el suelo, sobre o bajo rasante.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 10.2.1 a) Agua, humedades (pág. 125)",
+"solo": 1
+},
+{
+"t": "Condensación intersticial",
+"a": [
+"intersticial"
+],
+"d": "Condensación del vapor de agua dentro de los paramentos; la superficial se produce sobre sus caras interiores.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 10.2.1 a) Agua, humedades (pág. 125)",
+"solo": 1
+},
+{
+"t": "Arcillas expansivas",
+"a": [
+"suelos expansivos",
+"arcilla expansiva",
+"montmorillonita"
+],
+"d": "Terrenos arcillosos (montmorillonita, vermiculita) que se hinchan con agua y se retraen al secarse.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 10.2.1 b) Terreno, cedimiento (pág. 127)",
+"solo": 1
+},
+{
+"t": "Punzonamiento",
+"a": [
+"punzonamiento"
+],
+"d": "Rotura de una placa o forjado perforada por una carga concentrada.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 10.2.1 b) Terreno, cedimiento (pág. 127)",
+"solo": 1
+},
+{
+"t": "Vuelco (ladera)",
+"a": [
+"vuelco",
+"vuelcos"
+],
+"d": "Rotación hacia delante y hacia fuera de suelo o roca con eje bajo su centro de gravedad.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 10.2.1 b) Movimiento del terreno (pág. 128)",
+"solo": 1
+},
+{
+"t": "Subsidencia",
+"a": [
+"subsidencia"
+],
+"d": "Hundimiento lento y progresivo del terreno; el colapso es el hundimiento brusco.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 10.2.1 b) Movimiento del terreno (pág. 129)",
+"solo": 1
+},
+{
+"t": "Termohidráulico",
+"a": [
+"termohidráulico",
+"termohidromecánico"
+],
+"d": "Proceso del hormigón al fuego por aumento de presión del vapor de agua retenido en los poros.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, II.2.1 Hormigón armado (pág. 135)",
+"solo": 1
+},
+{
+"t": "Armado no adherente",
+"a": [
+"no adherente",
+"no adherentes",
+"postensado"
+],
+"d": "En el postensado, armadura dentro de la vaina sin lechada ni protección al fuego específica.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, II.2.3 Hormigón postensado (pág. 135)",
+"solo": 1
+},
+{
+"t": "Rotación externa",
+"a": [
+"rotación",
+"rotación interna"
+],
+"d": "Pérdida de verticalidad de un muro hacia el exterior del edificio; la interna, hacia dentro.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 10.2.1 b) Rotación (pág. 128)",
+"solo": 1
+},
+{
+"t": "Aplastamiento",
+"a": [
+"aplastamiento"
+],
+"d": "Rotura por exceso de compresión: disgregación de morteros, rotura de piezas y, al final, derrumbe instantáneo.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 10.2.1 b) Aplastamiento (pág. 127)",
+"solo": 1
+},
+{
+"t": "Pintura intumescente",
+"a": [
+"pintura intumescente",
+"pinturas intumescentes"
+],
+"d": "Pintura inerte en frío que por encima de unos 200 ºC forma una espuma aislante que crece hasta 50 veces su espesor; protege hasta 120 minutos.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 10.2.2 Incendio, d) Elementos de protección contra el fuego (pág. 137)",
+"solo": 1
+},
+{
+"t": "Collarín intumescente",
+"a": [
+"collarín intumescente",
+"collarines intumescentes"
+],
+"d": "Anillo que abraza una tubería combustible en el paso entre sectores; con el fuego se dilata, estrangula el tubo fundido y sella el hueco.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 10.2.2 Incendio, d) Elementos de protección contra el fuego (pág. 138)",
+"solo": 1
+},
+{
+"t": "Almohadilla intumescente",
+"a": [
+"almohadillas intumescentes"
+],
+"d": "Sellado del paso de bandejas de cables que se quita y repone; útil cuando hay cambios frecuentes de cables.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 10.2.2 Incendio, d) Elementos de protección contra el fuego (pág. 138)",
+"solo": 1
+},
+{
+"t": "Estado de precariedad",
+"a": [
+"precariedad"
+],
+"d": "Estado de seguridad de un edificio con carencias que disminuyen sus garantías, pero sin peligro para su uso y habitabilidad.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 11.1 Evaluación de la seguridad en la edificación (pág. 148)",
+"solo": 1
+},
+{
+"t": "Ruina económica",
+"a": [
+"ruina económica"
+],
+"d": "Cuando el coste de la reparación supera en más del 50 % el valor actual del edificio, sin contar el suelo.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 11.2 Ruina (pág. 149)",
+"solo": 1
+},
+{
+"t": "Ruina funcional",
+"a": [
+"ruina funcional"
+],
+"d": "Ruina que, sin afectar a la estabilidad, hace el edificio inútil o inservible para su destino.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 11.2 Ruina (pág. 148)",
+"solo": 1
+},
+{
+"t": "Testigo de yeso",
+"a": [
+"testigos de yeso",
+"testigo de yeso"
+],
+"d": "Pastilla de yeso sobre una grieta para vigilar si se mueve: si se rompe, la grieta es viva.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 11.2.1 Síntomas primarios: grietas y fisuras (pág. 151)",
+"solo": 1
+},
+{
+"t": "Grieta viva",
+"a": [
+"grieta viva",
+"grietas vivas"
+],
+"d": "Grieta que progresa con el tiempo; bordes limpios y color vivo del material. La muerta está estabilizada y tiene los bordes oscurecidos.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 11.2.1 Síntomas primarios: grietas y fisuras (pág. 151)",
+"solo": 1
+},
+{
+"t": "Afogarado",
+"a": [
+"afogarado",
+"retracción plástica"
+],
+"d": "Retracción plástica: fisuras en el fraguado cuando la evaporación supera a la exudación; influyen la temperatura y el viento.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 11.2.1 c) Causa física (pág. 153)",
+"solo": 1
+},
+{
+"t": "Carbonatación",
+"a": [
+"carbonatación",
+"carbonatado"
+],
+"d": "Reacción del CO₂ con la portlandita del hormigón que baja el pH de 12-13 a 8-9 y deja la armadura sin protección.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 11.2.1 c) Causa química, hormigón armado (pág. 154)",
+"solo": 1
+},
+{
+"t": "Fenolftaleína",
+"a": [
+"fenolftaleína"
+],
+"d": "Indicador que se vuelve rosa en hormigón con pH > 9 (no carbonatado) y queda incoloro en el carbonatado.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 11.2.1 c) Causa química, hormigón armado (pág. 154)",
+"solo": 1
+},
+{
+"t": "Impacto (acción accidental)",
+"a": [
+"impacto"
+],
+"d": "Choque violento de un cuerpo contra una edificación por una fuerza aplicada bruscamente; el CTE DB SE-AE solo considera los accidentales.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 10.2.4 Impacto (pág. 146)",
+"solo": 1
+},
+{
+"t": "Ácido sulfuroso",
+"a": [
+"ácido sulfuroso",
+"dióxido de azufre"
+],
+"d": "H₂SO₃, ácido que forma el SO₂ con el agua; el sulfúrico (H₂SO₄) sale del SO₃.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 11.2.1 c) Causa química, hormigón armado (pág. 154)",
+"solo": 1
+},
+{
+"t": "Aluminosis",
+"a": [
+"aluminosis",
+"cemento aluminoso"
+],
+"d": "Lesión del hormigón con cemento aluminoso: con calor y humedad gana porosidad y pierde resistencia.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, 11.2.1 c) Causa química, hormigón armado (pág. 154)",
+"solo": 1
+},
+{
+"t": "Anilla esternal",
+"a": [
+"anilla esternal"
+],
+"d": "Anilla del arnés a la altura del pecho; en los rescates verticales es donde el rescatador se conecta con el accidentado.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos verticales, técnicas básicas de descenso, pág. 7",
+"solo": 1
+},
+{
+"t": "Solidarizarse (rescate vertical)",
+"a": [
+"solidarizarse",
+"solidario",
+"solidarizarte"
+],
+"d": "Unirse al accidentado con un cabo de anclaje o un mosquetón a su anilla esternal, para bajar juntos.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos verticales, técnicas básicas de descenso, pág. 7",
+"solo": 1
+},
+{
+"t": "Polea móvil con descensor",
+"a": [
+"polea móvil"
+],
+"d": "Método de rescate en el que el descensor del rescatador hace de polea móvil para elevar al accidentado y soltar su anticaídas.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos verticales, polea móvil con descensor, págs. 9-11",
+"solo": 1
+},
+{
+"t": "Técnica del contrapeso",
+"a": [
+"técnica del contrapeso"
+],
+"d": "Método de rescate en el que el rescatador pisa un estribo unido al accidentado y lo eleva con su peso para liberar el anticaídas.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos verticales, técnica del contrapeso, págs. 12-14",
+"solo": 1
+},
+{
+"t": "Bloqueador ventral",
+"a": [
+"bloqueador ventral",
+"ventral"
+],
+"d": "Bloqueador sujeto al arnés a la altura del vientre, usado para ascender por la cuerda.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos verticales, situación C, pág. 15",
+"solo": 1
+},
+{
+"t": "Línea de anclaje vertical",
+"a": [
+"línea de anclaje vertical",
+"líneas de anclaje vertical"
+],
+"d": "Cable o raíl fijo, flexible o rígido, por el que corre un anticaídas deslizante para subir por escalas o estructuras.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos verticales, líneas de anclaje vertical, pág. 16",
+"solo": 1
+},
+{
+"t": "Técnico vertical",
+"a": [
+"técnico vertical",
+"técnicos verticales",
+"trabajador vertical",
+"trabajadores verticales",
+"trabajo vertical",
+"rescate vertical"
+],
+"d": "Trabajador formado para hacer trabajos temporales en altura suspendido de cuerdas (acceso y posicionamiento mediante cuerdas).",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos verticales, planificación del rescate, pág. 3",
+"solo": 1
+},
+{
+"t": "Accidentado que no colabora",
+"a": [
+"no colabora",
+"colabora"
+],
+"d": "Accidentado inconsciente o desorientado: no puede ayudar en su evacuación y el rescatador debe acceder hasta él.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos verticales, técnicas básicas de descenso, pág. 6",
+"solo": 1
+},
+{
+"t": "Rentabilizar esfuerzos",
+"a": [
+"rentabilizar esfuerzos"
+],
+"d": "Principio de seguridad del rescate: evacuación ordenada y organizada, con jerarquía clara y respeto a las decisiones del coordinador.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos verticales, principios básicos de seguridad, pág. 5",
+"solo": 1
+},
+{
+"t": "Petate de rescate",
+"a": [
+"petate"
+],
+"d": "Bolsa con los equipos específicos para efectuar un rescate, que debe estar en el lugar de trabajo.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos verticales, planificación del rescate, pág. 3",
+"solo": 1
+},
+{
+"t": "Corte de cuerda",
+"a": [
+"corte de cuerda"
+],
+"d": "Rescate en el que el rescatador se une al accidentado y corta la cuerda de la que cuelga; no se recomienda.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos verticales, corte de cuerda en rescate, págs. 15-16",
+"solo": 1
+},
+{
+"t": "Sensación térmica",
+"a": [
+"sensación térmica"
+],
+"d": "Temperatura que nota el cuerpo: con viento es más baja que la que marca el termómetro.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 27, 28",
+"solo": 1
+},
+{
+"t": "Línea de anclaje vertical flexible",
+"a": [
+"línea de anclaje vertical flexible",
+"línea vertical flexible",
+"línea flexible"
+],
+"d": "Línea vertical de cuerda (temporal) o de cable de acero galvanizado, tensada por un contrapeso. UNE-EN 353-2.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 20",
+"solo": 1
+},
+{
+"t": "Tensor (línea de vida)",
+"a": [
+"tensor"
+],
+"d": "Pieza en la parte inferior de una línea vertical rígida de cable que le da la tensión indicada por el fabricante.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 19",
+"solo": 1
+},
+{
+"t": "Punto intermedio",
+"a": [
+"punto intermedio",
+"puntos intermedios"
+],
+"d": "Pequeño poste con una pieza de caucho que guía el cable de una línea vertical y evita que lo mueva el viento.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 18, 19",
+"solo": 1
+},
+{
+"t": "Elemento de amarre doble",
+"a": [
+"amarre doble",
+"elemento de amarre doble"
+],
+"d": "Dos elementos de amarre unidos por un absorbedor, con conectores de gran apertura en los extremos. El sistema anticaídas más básico y el de más libertad de movimientos.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 21",
+"solo": 1
+},
+{
+"t": "Conector de gran apertura",
+"a": [
+"gran apertura"
+],
+"d": "Mosquetón de boca muy ancha para engancharse a peldaños y barras de estructuras.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 21",
+"solo": 1
+},
+{
+"t": "Dispositivo anticaídas retráctil",
+"a": [
+"retráctil",
+"retráctiles"
+],
+"d": "Anticaídas de recuperación automática: un amarre enrollable que se bloquea ante una caída. UNE-EN 360.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 23, 24",
+"solo": 1
+},
+{
+"t": "Carter (retráctil)",
+"a": [
+"carter"
+],
+"d": "Carcasa del retráctil que aloja el elemento de amarre enrollable.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 24",
+"solo": 1
+},
+{
+"t": "Anillas anticaídas «A»",
+"a": [
+"anillas anticaídas",
+"anilla A"
+],
+"d": "Anillas del arnés marcadas «A», aptas para conectar sistemas anticaídas.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 23",
+"solo": 1
+},
+{
+"t": "Pérdida de resistencia (PR)",
+"a": [
+"pérdida de resistencia"
+],
+"d": "Lo que un nudo resta a la resistencia nominal de la cuerda, en %.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 32",
+"solo": 1
+},
+{
+"t": "Resistencia residual",
+"a": [
+"resistencia residual"
+],
+"d": "Resistencia que conserva la cuerda con el nudo hecho, en %.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 32",
+"solo": 1
+},
+{
+"t": "Chicote",
+"a": [
+"chicote"
+],
+"d": "Cabo que sobra tras hacer un nudo; como regla general, al menos el doble del nudo (unos 20 cm).",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 32",
+"solo": 1
+},
+{
+"t": "Nudo peinado",
+"a": [
+"peinado"
+],
+"d": "Nudo con sus vueltas bien ordenadas: se comprueba que está bien hecho y absorbe mejor la energía.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 32",
+"solo": 1
+},
+{
+"t": "Cuerda de responsabilidad",
+"a": [
+"cuerdas de responsabilidad",
+"cuerda de responsabilidad"
+],
+"d": "Cuerda que garantiza la seguridad de las personas.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 32",
+"solo": 1
+},
+{
+"t": "Penduleo",
+"a": [
+"penduleo",
+"pendular"
+],
+"d": "Oscilación por el viento que separa y acerca al trabajador suspendido a la fachada.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 29",
+"solo": 1
+},
+{
+"t": "Señales indicativas del viento",
+"a": [
+"señales indicativas"
+],
+"d": "Lo que se ve alrededor para estimar el viento: hojas y veletas (8 km/h), banderas y papeles (24 km/h), ramas grandes (48 km/h).",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 29",
+"solo": 1
+},
+{
+"t": "Gaza simple",
+"a": [
+"gaza simple"
+],
+"d": "El nudo de anclaje más fácil. Pierde el 50 % de resistencia: solo para anclajes auxiliares.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 33",
+"solo": 1
+},
+{
+"t": "Ocho de doble seno",
+"a": [
+"ocho de doble seno",
+"doble seno"
+],
+"d": "Nudo de anclaje con dos senos (mismo conector o dos anclajes). PR del 25 %.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 34",
+"solo": 1
+},
+{
+"t": "Nudo de nueve",
+"a": [
+"nudo de nueve"
+],
+"d": "Como el ocho con media vuelta más. PR del 25 %; se deshace bien, cuesta verificarlo.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 34",
+"solo": 1
+},
+{
+"t": "Ballestrinque",
+"a": [
+"ballestrinque"
+],
+"d": "Nudo auxiliar regulable. PR 35 %; desliza desde 200 daN y del todo desde 700 daN.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 35"
+},
+{
+"t": "Triángulo bloqueado",
+"a": [
+"triángulo bloqueado"
+],
+"d": "Reparto de cargas con eslinga y nudo fijo; anclajes próximos y de resistencia similar.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 37",
+"solo": 1
+},
+{
+"t": "Triángulo multidireccional",
+"a": [
+"triángulo multidireccional"
+],
+"d": "Eslinga sin nudo fijo: mantiene el reparto y marca la dirección de tiro; si falla un anclaje, gran impacto en el otro.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 37",
+"solo": 1
+},
+{
+"t": "Shunt",
+"a": [
+"shunt",
+"pato"
+],
+"d": "Bloqueador de escalada (UNE-EN 567). Prohibido como anticaídas: se desbloquea sin tensión.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 38",
+"solo": 1
+},
+{
+"t": "Stop (descensor)",
+"a": [
+"stop"
+],
+"d": "Descensor UNE-EN 341, no UNE-EN 12841: no permitido. Con levas erosionadas no bloquea.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 39",
+"solo": 1
+},
+{
+"t": "Llave de bloqueo",
+"a": [
+"llave de bloqueo"
+],
+"d": "Bloqueo manual de la cuerda en el descensor cuando este no para por sí solo.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 39",
+"solo": 1
+},
+{
+"t": "Arnés de cintura",
+"a": [
+"arnés de cintura"
+],
+"d": "Arnés sin parte superior: no cumple la función anticaídas. Prohibido en trabajos verticales.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 40",
+"solo": 1
+},
+{
+"t": "Fraccionamiento",
+"a": [
+"fraccionamiento"
+],
+"d": "Cabecera secundaria dependiente de la principal e igual de resistente; evita roces, péndulos y efecto yo-yo.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 44"
+},
+{
+"t": "Espacio confinado",
+"a": [
+"espacio confinado"
+],
+"d": "Aberturas reducidas, poca ventilación, posibles tóxicos o falta de O₂ y no pensado para ocupación continua.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 44"
+},
+{
+"t": "Maillón",
+"a": [
+"maillón",
+"maillones"
+],
+"d": "Conector que cierra roscando una pieza; sin bisagra ni gatillo.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 45",
+"solo": 1
+},
+{
+"t": "Pantín",
+"a": [
+"pantín"
+],
+"d": "Bloqueador de pie para ascender más fácil; sin norma técnica.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 45",
+"solo": 1
+},
+{
+"t": "Chapa o plaqueta",
+"a": [
+"chapa",
+"plaqueta"
+],
+"d": "Pieza metálica con dos orificios: uno para fijarla y otro para el conector.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 43",
+"solo": 1
+},
+{
+"t": "Cambio de línea",
+"a": [
+"cambio de línea"
+],
+"d": "Pasar de unas cuerdas de progresión a otras paralelas.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 43",
+"solo": 1
+},
+{
+"t": "Cordino",
+"a": [
+"cordino"
+],
+"d": "Cuerda auxiliar de poliamida de menos de 9 mm.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 43",
+"solo": 1
+},
+{
+"t": "Línea de anclaje flexible",
+"a": [
+"línea de anclaje flexible"
+],
+"d": "Cables o cuerdas con tensores y postes: vertical, sistema contra caídas; horizontal, anclaje tipo C.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 45",
+"solo": 1
+},
+{
+"t": "Silla de trabajo",
+"a": [
+"silla de trabajo",
+"asiento de trabajo"
+],
+"d": "Asiento que alivia la presión del arnés; imprescindible con más de 30 min suspendido.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 42"
+},
+{
+"t": "Protector de cuerda",
+"a": [
+"protector de cuerda",
+"protectores"
+],
+"d": "Pieza que se interpone entre la cuerda y la superficie donde roza o presiona.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, pág. 46",
+"solo": 1
+},
+{
+"t": "Historial SAMPLE",
+"a": [
+"SAMPLE"
+],
+"d": "Recogida de datos de la valoración secundaria: signos y síntomas, alergias, medicamentos, enfermedades previas, última ingesta y episodio actual.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Valoración secundaria",
+"solo": 1
+},
+{
+"t": "Subluxación mandibular",
+"a": [
+"subluxación mandibular"
+],
+"d": "Maniobra de apertura de la vía aérea en el paciente traumático: adelanta la mandíbula sin mover el eje cabeza-cuello-columna.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Valoración primaria: Airway",
+"solo": 1
+},
+{
+"t": "Volet costal",
+"a": [
+"volet"
+],
+"d": "Fracturas costales en dos puntos de cada costilla que abarcan al menos dos costillas contiguas.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, nota 3",
+"solo": 1
+},
+{
+"t": "Hemorragia exteriorizada",
+"a": [
+"hemorragias exteriorizadas"
+],
+"d": "Hemorragia interna que sale por los orificios naturales del cuerpo: nariz, boca, oídos.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, nota 2",
+"solo": 1
+},
+{
+"t": "Vasoconstricción periférica",
+"a": [
+"vasoconstricción"
+],
+"d": "Estrechamiento de los vasos sanguíneos de la periferia; con frío puede alterar el relleno capilar.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, nota 5",
+"solo": 1
+},
+{
+"t": "Decorticación",
+"a": [
+"flexión anormal"
+],
+"d": "Flexión anormal al dolor; vale 3 puntos en la respuesta motora del Glasgow.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, escala de Glasgow",
+"solo": 1
+},
+{
+"t": "Descerebración",
+"a": [
+"extensión anormal"
+],
+"d": "Extensión anormal al dolor; vale 2 puntos en la respuesta motora del Glasgow.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, escala de Glasgow",
+"solo": 1
+},
+{
+"t": "Signo de Battle",
+"a": [
+"Battle"
+],
+"d": "Hematoma retroauricular (detrás de la oreja) que se busca al explorar cabeza y cara.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Valoración secundaria",
+"solo": 1
+},
+{
+"t": "Ojos de mapache",
+"a": [
+"mapache",
+"hematoma periorbitario"
+],
+"d": "Hematoma periorbitario que se busca al explorar cabeza y cara.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Valoración secundaria",
+"solo": 1
+},
+{
+"t": "Atrapamiento exterior",
+"a": [
+"atrapamiento exterior"
+],
+"d": "Atrapamiento por el propio vehículo (atropello) o por otros objetos (quitamiedos, farola, árbol); se denomina Físico 2.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Niveles de atrapamiento",
+"solo": 1
+},
+{
+"t": "Valoración secundaria",
+"a": [
+"valoración secundaria"
+],
+"d": "Exploración sistemática, ordenada y cefalocaudal tras el ABCDE para detectar lesiones ocultas o distractoras.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Valoración secundaria",
+"solo": 1
+},
+{
+"t": "Priapismo",
+"a": [
+"priapismo"
+],
+"d": "Erección persistente; se busca en la exploración de recto y genitales junto a la relajación de esfínteres.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Valoración secundaria",
+"solo": 1
+},
+{
+"t": "Plan de excarcelación",
+"a": [
+"plan de excarcelación",
+"planes de excarcelación"
+],
+"d": "Forma de abrir el vehículo y sacar a la víctima que decide el Mando de Bomberos según el entorno y la víctima: Plan A (seguro, 20 min), Plan B (rápido, 10 min) o de Emergencia (3 min).",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Planes de excarcelación",
+"solo": 1
+},
+{
+"t": "Plan de Emergencia",
+"a": [
+"plan de emergencia"
+],
+"d": "Extracción por la salida más rápida, sin tabla espinal ni material de inmovilización (unos 3 minutos).",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Tipos de planes",
+"solo": 1
+},
+{
+"t": "Entorno inseguro",
+"a": [
+"entorno inseguro"
+],
+"d": "Zona de intervención con peligros que no se pueden controlar de forma rápida y segura (fuego, explosión, tóxicos, agua que sube, colapso).",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Información que determina la elección",
+"solo": 1
+},
+{
+"t": "Riesgo vital inminente",
+"a": [
+"riesgo vital inminente",
+"riesgo vital"
+],
+"d": "Víctima en extrema gravedad, con riesgo muy alto de parada cardiorrespiratoria.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Información que determina la elección",
+"solo": 1
+},
+{
+"t": "Tabla espinal",
+"a": [
+"tabla espinal",
+"tabla espinal larga"
+],
+"d": "Tablero rígido largo sobre el que se extrae e inmoviliza a la víctima en decúbito supino, con el eje cabeza-cuello-tronco alineado.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Extracción de pacientes"
+},
+{
+"t": "Decúbito supino",
+"a": [
+"decúbito supino"
+],
+"d": "Tumbado boca arriba.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Extracción de pacientes"
+},
+{
+"t": "Tracción axilar",
+"a": [
+"tracción axilar"
+],
+"d": "Maniobra para levantar a la víctima sentada por las axilas y los omoplatos mientras se abate o corta el respaldo; 3 rescatadores más el de la tabla.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Tracción axilar",
+"solo": 1
+},
+{
+"t": "Fernoked",
+"a": [
+"fernoked",
+"chaleco de extricación"
+],
+"d": "Chaleco de extricación (Ferno KED) que mantiene en bloque cabeza y tronco de una víctima sentada.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Rotación en posición de sentado",
+"solo": 1
+},
+{
+"t": "Puente holandés",
+"a": [
+"puente holandés"
+],
+"d": "Elevación en bloque de una víctima tumbada: uno hace el control cervical y los demás se colocan con una pierna a cada lado, mirando a su cintura, mientras se mete la tabla espinal.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Elevación con puente holandés (pág. 33)"
+},
+{
+"t": "Maniobra de Rautek",
+"a": [
+"Rautek"
+],
+"d": "Extracción de emergencia con un solo rescatador, protegiendo la columna, cuando el tiempo es vital para la víctima o el equipo. Tres apoyos: facial, biaxilar y antebraquial.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Maniobra de Rautek (pág. 35)"
+},
+{
+"t": "Control cervical bimanual",
+"a": [
+"control cervical bimanual"
+],
+"d": "Sujeción de la cabeza con las dos manos para mantener alineado el eje cabeza-cuello-tronco; quien lo hace da las órdenes de elevar y bajar.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Extracción (págs. 33-35)"
+},
+{
+"t": "Pilar B",
+"a": [
+"pilar B",
+"montante B"
+],
+"d": "Pilar central del lateral del coche, entre las puertas delanteras y traseras. Si no se corta, impide meter la tabla bajo la pelvis desde la puerta trasera de ese lado.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Salida 2 o 3 (pág. 39)"
+},
+{
+"t": "Reconocimiento perimetral",
+"a": [
+"reconocimiento perimetral",
+"revisión perimetral"
+],
+"d": "Revisión alrededor del accidente, tras el rescate, para descartar víctimas despedidas del vehículo. La asigna el mando; clave con vueltas de campana.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Acciones finales (pág. 45)"
+},
+{
+"t": "Debriefing",
+"a": [
+"debriefing"
+],
+"d": "Reunión del equipo tras la intervención para valorar lo hecho bien y lo que mejorar. Se aconseja hacerla pasados unos días.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Acciones finales (pág. 45)"
+},
+{
+"t": "Plan B (excarcelación)",
+"a": [
+"plan B",
+"salida rápida"
+],
+"d": "Plan de salida rápida: mínimo espacio exterior y gran espacio interior para extraer en tabla con la menor angulación del plano sagital.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Anexo II (pág. 46)"
+},
+{
+"t": "Plan A (excarcelación)",
+"a": [
+"plan A",
+"salida segura"
+],
+"d": "Plan de salida segura: gran espacio exterior e interior para extraer en tabla con la menor angulación del plano sagital.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Anexo II (pág. 46)"
+},
+{
+"t": "Plan de emergencia (excarcelación)",
+"a": [
+"plan de emergencia"
+],
+"d": "Espacio mínimo para una extracción controlada por manipulación, sin tiempo para más.",
+"tema": "Tráfico (APRAT)",
+"f": "APRAT II, Anexo II (pág. 46)"
+},
+{
+"t": "Mosquetón",
+"a": [
+"mosquetón",
+"mosquetones",
+"conector"
+],
+"d": "Conector metálico con cierre de seguridad (UNE-EN 362): más de 15 kN en su eje longitudinal y apertura con dos acciones voluntarias como mínimo.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, Conectores o mosquetones (pág. 6)",
+"solo": 1
+},
+{
+"t": "Barboquejo",
+"a": [
+"barboquejo"
+],
+"d": "Banda del casco que se acopla bajo la barbilla para sujetarlo; sus anclajes deben romper a partir de unos 25 kg para no dañar cuello ni mandíbula.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, Casco de seguridad (pág. 12)",
+"solo": 1
+},
+{
+"t": "Sistema antipánico",
+"a": [
+"sistema antipánico",
+"antipánico"
+],
+"d": "Mecanismo de algunos descensores que bloquea y detiene el descenso si se aprieta demasiado la palanca. No lo exige la UNE-EN 12841.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, Dispositivo tipo C (págs. 15 y 17)",
+"solo": 1
+},
+{
+"t": "Descensor",
+"a": [
+"descensor",
+"descensores",
+"dispositivo de descenso"
+],
+"d": "Dispositivo de regulación de cuerda de tipo C (UNE-EN 12841): permite bajar por la cuerda de trabajo a velocidad controlada con una palanca y se bloquea solo al soltarla.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, Dispositivo tipo C (págs. 16-17)",
+"solo": 1
+},
+{
+"t": "Estribo o pedal",
+"a": [
+"estribo",
+"pedal"
+],
+"d": "Eslinga regulable con un bucle para el pie; con el bloqueador de puño permite subir cargando el peso en las piernas. No cumple ninguna norma UNE-EN.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, Estribo o pedal (pág. 20)",
+"solo": 1
+},
+{
+"t": "Elemento de amarre",
+"a": [
+"elemento de amarre",
+"cabo de anclaje"
+],
+"d": "Cabo que une el arnés con el anticaídas o con los dispositivos de progresión (UNE-EN 354). En el sistema anticaídas no debe superar 1 m (UNE-EN 363).",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, Elemento de amarre (págs. 7 y 18)",
+"solo": 1
+},
+{
+"t": "Longitud poplítea-nalga",
+"a": [
+"poplítea-nalga"
+],
+"d": "Distancia de la nalga a la parte trasera de la rodilla; la profundidad del asiento de trabajo debe ser algo menor.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, Silla de trabajo (pág. 21)",
+"solo": 1
+},
+{
+"t": "Mosquetón de pera (HMS)",
+"a": [
+"pera",
+"HMS"
+],
+"d": "Mosquetón con la parte superior muy sobredimensionada, casi triangular; adecuado para montar instalaciones porque aloja varios dispositivos.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, Conectores o mosquetones (pág. 7)",
+"solo": 1
+},
+{
+"t": "Efecto estático y dinámico de una fuerza",
+"a": [
+"efecto estático",
+"efecto dinámico"
+],
+"d": "Estático: la fuerza deforma el cuerpo. Dinámico: modifica su estado de reposo o de movimiento.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, Física de la caída",
+"solo": 1
+},
+{
+"t": "Polea con bloqueo automático",
+"a": [
+"bloqueo automático"
+],
+"d": "Polea con el mismo mecanismo que un bloqueador: la carga queda asegurada aunque quien la iza suelte la cuerda.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, Poleas",
+"solo": 1
+},
+{
+"t": "Placa multi-anclaje",
+"a": [
+"placa multi-anclaje",
+"placas multi-anclaje"
+],
+"d": "Placa con varios orificios para repartir conexiones en cabeceras, rescates o manejo de cargas; aconsejable que cumpla la UNE-EN 795.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, Placas multi-anclaje",
+"solo": 1
+},
+{
+"t": "Petate",
+"a": [
+"petate",
+"bolsa de transporte"
+],
+"d": "Bolsa estanca y resistente para guardar y transportar el equipo; con un código por trabajador facilita la trazabilidad.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, Petate o bolsa de transporte",
+"solo": 1
+},
+{
+"t": "Cuerda auxiliar",
+"a": [
+"cuerda auxiliar",
+"tercera cuerda"
+],
+"d": "Tercera cuerda para subir materiales y herramientas; necesita carga estática adecuada, no absorber choques.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, Cuerda auxiliar",
+"solo": 1
+},
+{
+"t": "Decanewton (daN)",
+"a": [
+"decanewton",
+"daN"
+],
+"d": "Unidad de fuerza igual a 10 N; equivale aproximadamente a 1 kilopondio.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, Unidades de fuerza",
+"solo": 1
+},
+{
+"t": "Kilopondio (Kp)",
+"a": [
+"kilopondio",
+"kilopondios",
+"Kp"
+],
+"d": "Peso de una masa de 1 kg (unos 9,8 N); 1 kN equivale a unos 102 Kp.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, Unidades de fuerza",
+"solo": 1
+},
+{
+"t": "Energía potencial",
+"a": [
+"energía potencial"
+],
+"d": "Energía de un cuerpo en reposo por su masa y su altura: Ep = m · g · h.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, Física de la caída",
+"solo": 1
+},
+{
+"t": "Energía cinética",
+"a": [
+"energía cinética"
+],
+"d": "Energía de un cuerpo por su movimiento: Ec = ½ · m · v².",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, Física de la caída",
+"solo": 1
+},
+{
+"t": "Estribo de peldaños múltiples",
+"a": [
+"peldaños múltiples"
+],
+"d": "Estribo con varios peldaños que facilita la salida a la vertical cuando no hay protección perimetral.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, Técnica de descenso",
+"solo": 1
+},
+{
+"t": "Anilla esternal «A»",
+"a": [
+"anilla esternal",
+"esternal"
+],
+"d": "Anilla del pecho del arnés UNE-EN 361, marcada con «A», donde se conecta el anticaídas; nunca los dispositivos de progresión.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura, Arnés de seguridad",
+"solo": 1
+},
+{
+"t": "Cuerda inactiva",
+"a": [
+"cuerda inactiva"
+],
+"d": "Tramo de la cuerda de trabajo que sale por el extremo inferior del descensor; tirando de él se recupera cuerda para remontar.",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, ascenso con descensor + bloqueador tipo puño, pág. 51",
+"solo": 1
+},
+{
+"t": "Comba",
+"a": [
+"comba"
+],
+"d": "Holgura que se deja en la cuerda antes del nudo de un fraccionamiento; 1,5 m como mínimo.",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, paso de fraccionamiento, pág. 58",
+"solo": 1
+},
+{
+"t": "Bloqueador de pie (pantín)",
+"a": [
+"bloqueador de pie",
+"pantín"
+],
+"d": "Bloqueador que se ancla al pie contrario al del estribo; no es EPI ni cumple la UNE-EN 12841, por eso va siempre con puño y ventral.",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, ascenso con bloqueador puño + bloqueador ventral, pág. 51",
+"solo": 1
+},
+{
+"t": "Bloqueador ventral (crol)",
+"a": [
+"bloqueador ventral",
+"crol",
+"bloqueador de pecho"
+],
+"d": "Bloqueador de pecho, dispositivo tipo B de la UNE-EN 12841, unido a la anilla ventral y sujeto a la esternal.",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, ascenso con bloqueador puño + bloqueador ventral, pág. 49",
+"solo": 1
+},
+{
+"t": "Estribo",
+"a": [
+"estribo",
+"pedal"
+],
+"d": "Cinta con peldaños unida al puño donde se apoya el pie para elevarse al subir por la cuerda.",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, ascenso con bloqueador puño + bloqueador ventral, pág. 49",
+"solo": 1
+},
+{
+"t": "Asiento de trabajo",
+"a": [
+"asiento de trabajo",
+"silla de trabajo"
+],
+"d": "Silla para estar suspendido mucho tiempo; exigida por el RD 2177/2004, no es EPI ni tiene UNE-EN propia (criterios en la NTP 789).",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, utilización de la silla o asiento de trabajo, pág. 47",
+"solo": 1
+},
+{
+"t": "Cambio de dirección",
+"a": [
+"cambio de dirección"
+],
+"d": "Maniobra para pasar de ascenso a descenso o al revés, manteniendo siempre la conexión a las dos cuerdas.",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, cambio de dirección en la progresión por cuerdas, pág. 54",
+"solo": 1
+},
+{
+"t": "Cambio de cuerdas de progresión",
+"a": [
+"cambio de cuerdas",
+"cambio de línea"
+],
+"d": "Paso de unas cuerdas a otras paralelas sin bajar al suelo; el anticaídas se cambia cuando se está asegurado a tres cuerdas.",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, cambio de cuerdas de progresión, pág. 56",
+"solo": 1
+},
+{
+"t": "Nudo de ocho enfrentado",
+"a": [
+"ocho enfrentado"
+],
+"d": "Nudo de unión para empalmar cuerdas; se deja un chicote largo para hacer un nudo por seno donde asegurarse.",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, paso de nudos, pág. 67",
+"solo": 1
+},
+{
+"t": "Desembragable",
+"a": [
+"desembragable",
+"desembrague"
+],
+"d": "Sistema de cargas que permite bajar un poco la carga y volver a recuperar cuerda para subirla.",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, manipulación básica de cargas ligeras en altura, pág. 74",
+"solo": 1
+},
+{
+"t": "Ventaja mecánica",
+"a": [
+"ventaja mecánica"
+],
+"d": "Relación entre la fuerza que se ejerce para mover una carga y el peso de esta.",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, elevación e izado de cargas, pág. 74",
+"solo": 1
+},
+{
+"t": "Polea fija",
+"a": [
+"polea fija"
+],
+"d": "Polea anclada: palanca de primera clase con ventaja mecánica 1:1; solo ayuda con un diámetro grande.",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, elevación e izado de cargas, pág. 74",
+"solo": 1
+},
+{
+"t": "Polea móvil",
+"a": [
+"polea móvil"
+],
+"d": "Polea unida a la carga: palanca de segunda clase con ventaja mecánica 2:1 (la mitad de esfuerzo).",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, elevación e izado de cargas, pág. 74",
+"solo": 1
+},
+{
+"t": "Chicleo",
+"a": [
+"chicleo",
+"chicleos"
+],
+"d": "Rebote incómodo de la cuerda en tendidos muy largos; uno de los motivos para fraccionar.",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, paso de fraccionamiento, pág. 58",
+"solo": 1
+},
+{
+"t": "Sistema de presión diferencial",
+"a": [
+"presión diferencial"
+],
+"d": "Ventiladores, conductos y aberturas que mantienen menos presión en la zona del incendio que en el espacio protegido.",
+"tema": "CTE DB-SI",
+"f": "CTE DB-SI, Anejo A, Terminología (pág. 19)",
+"solo": 1
+},
+{
+"t": "Presurización de recintos",
+"a": [
+"presurización",
+"presurizas"
+],
+"d": "Técnica con ventiladores VPP que sube la presión en zonas anexas al incendio para que no entren los gases; frena la convección.",
+"tema": "Incendios de interior",
+"f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 22",
+"solo": 1
+},
+{
+"t": "Lesiones por explosión (blast injury)",
+"a": [
+"onda expansiva",
+"explosión"
+],
+"d": "Lesiones por la onda expansiva: primarias (paso de la onda), secundarias (fragmentos), terciarias (desplazamiento) y cuaternarias.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 41",
+"solo": 1
+},
+{
+"t": "Detonación",
+"a": [
+"detonación"
+],
+"d": "Combustión con frente de reacción supersónico (> 340 m/s) y sobrepresiones de 20 a 40 veces la inicial.",
+"tema": "Teoría del fuego",
+"f": "Teoría del fuego (Tema II.1), pág. 26",
+"solo": 1
+},
+{
+"t": "Hipotermia",
+"a": [
+"hipotermia"
+],
+"d": "Incapacidad del organismo para generar calor suficiente; temperatura corporal por debajo de 34 ºC según el manual de atención inicial.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 52",
+"solo": 1
+},
+{
+"t": "Interruptor magnetotérmico",
+"a": [
+"magnetotérmico",
+"PIA"
+],
+"d": "Protección contra sobreintensidades (efecto térmico) y cortocircuitos (efecto electromagnético); ICP, IGA y PIA lo son.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 42",
+"solo": 1
+},
+{
+"t": "Regulador de tiro",
+"a": [
+"regulador de tiro",
+"tiro"
+],
+"d": "Elemento de la salida de humos de una caldera que regula la salida de gases; se abre del todo si el hogar succiona aire.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), aparatos productores de calor, pág. 48",
+"solo": 1
+},
+{
+"t": "Ánodo de corriente inducida",
+"a": [
+"corriente inducida",
+"ánodo electrónico"
+],
+"d": "Protección catódica que aporta electrones de la red, convertidos en continua, por una varilla de titanio; no se consume.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), protección catódica, pág. 20",
+"solo": 1
+},
+{
+"t": "Cinco reglas de oro",
+"a": [
+"reglas de oro"
+],
+"d": "Desconexión, bloqueo, verificación de ausencia de tensión, puesta a tierra y cortocircuito, y delimitación y señalización.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 24",
+"solo": 1
+},
+{
+"t": "Partes por millón (ppm)",
+"a": [
+"ppm"
+],
+"d": "Unidades de una sustancia por cada millón de unidades del conjunto; 10.000 ppm = 1 %.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 15",
+"solo": 1
 }
 ]

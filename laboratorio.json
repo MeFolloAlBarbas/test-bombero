@@ -174,6 +174,94 @@
    "exa": "Si copian la frase literal del manual, el tribunal podría darla por buena tal cual.",
    "f": "Ley de Hooke (σ = E · ε) · la propia tabla y los ejemplos del manual",
    "q": 292
+  },
+  {
+   "t": "Poder calorífico en kJ/kg",
+   "tema": "Incendios de interior",
+   "m": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+   "p": 14,
+   "id": 1992,
+   "dice": "La tabla 2 da el poder calorífico en kJ/kg (madera 16, gasolina 45) y lo llama «calor específico».",
+   "real": "Son MJ/kg (madera ≈ 16, gasolina ≈ 45 MJ/kg) y es poder calorífico, no calor específico."
+  },
+  {
+   "t": "Hidráulica",
+   "tema": "Hidráulica",
+   "m": "Bloque II - Tema 04 - Hidráulica",
+   "p": 4,
+   "dice": "La densidad es una magnitud vectorial.",
+   "real": "La densidad es una magnitud escalar (masa / volumen); el propio manual dice que la masa es escalar."
+  },
+  {
+   "t": "Aislante de la cubierta invertida",
+   "tema": "Edificaciones",
+   "m": "Edificaciones III, 9.1 Cubiertas y 9.1.2, págs. 3 y 7 (imagen 410)",
+   "dice": "Nombra como aislante de la cubierta invertida el «poliuretano extruido (estruído)».",
+   "real": "La placa rígida azul de la cubierta invertida es <b>poliestireno extruido (XPS)</b>, de celda cerrada y casi sin absorción de agua. «Poliuretano extruido» no es el producto habitual: el poliuretano se usa proyectado o en paneles.",
+   "exa": "Si copian la frase literal del manual, el tribunal podría darla por buena tal cual.",
+   "f": "Aula Museo de Construcción (UPM), cubierta invertida: «paneles rígidos de poliestireno extruido» · CTE DB HS1 2.4.3.2",
+   "q": 2062
+  },
+  {
+   "t": "Subida de la impermeabilización en el encuentro con un paramento",
+   "tema": "Edificaciones",
+   "m": "Edificaciones III, 9.1.3 Juntas y encuentros, pág. 8",
+   "dice": "La impermeabilización se sube por el paramento vertical hasta una altura de 15 cm como mínimo.",
+   "real": "El CTE DB HS1 exige que la impermeabilización suba <b>20 cm como mínimo</b> por encima de la protección en cubiertas planas (2.4.4.1.2); en las inclinadas, los elementos de protección cubren una banda de <b>25 cm</b> (2.4.4.2.1).",
+   "exa": "Si copian la cifra literal del manual, el tribunal podría dar por buenos los 15 cm.",
+   "f": "CTE DB HS1, apartados 2.4.4.1.2 y 2.4.4.2.1",
+   "q": 2083
+  },
+  {
+   "t": "Significado de la E en la clasificación REI",
+   "tema": "Edificaciones",
+   "m": "Edificaciones III (Tema 13), 10.2.2 Incendio, resistencia al fuego, pág. 130",
+   "dice": "Traduce la E (Integrity) como «Estabilidad (estanco)».",
+   "real": "La E es <b>integridad</b> (estanqueidad a llamas y gases calientes); la estabilidad o capacidad portante es la <b>R</b> (RD 842/2013, UNE-EN 13501-2).",
+   "exa": "Si el tribunal copia la frase, podría dar «estabilidad» como significado de la E.",
+   "f": "RD 842/2013 · UNE-EN 13501-2",
+   "q": 2118
+  },
+  {
+   "t": "SO₂ con agua: ácido sulfuroso, no sulfúrico",
+   "tema": "Edificaciones",
+   "m": "Edificaciones III, 11.2.1 c) Causa química, hormigón armado, pág. 154",
+   "dice": "SO2 + H2O = H2SO4 (Ácido sulfúrico).",
+   "real": "SO₂ + H₂O → <b>H₂SO₃ (ácido sulfuroso)</b>. El ácido sulfúrico sale del SO₃ (SO₃ + H₂O → H₂SO₄), tras oxidarse el SO₂ en el aire. La ecuación del manual no cuadra ni en oxígenos.",
+   "exa": "Si copian la frase literal del manual, el tribunal podría darla por buena tal cual.",
+   "f": "Química básica de la lluvia ácida (UNAM, material de Química I)",
+   "q": 2199
+  },
+  {
+   "t": "Trabajos en altura",
+   "tema": "Temas 06 y 07 - Trabajos verticales (ANETVA) Cap. III",
+   "m": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. III",
+   "p": [
+    44
+   ],
+   "dice": "El glosario dice que el dispositivo tipo C (descenso) se instala en la cuerda de seguridad.",
+   "real": "El tipo C va en la cuerda de trabajo (UNE-EN 12841; el propio Cap. II, pág. 16, lo dice así).",
+   "nota": "No preguntar con el texto del glosario; si el tribunal lo copia, la respuesta real es la cuerda de trabajo."
+  },
+  {
+   "t": "Aislamiento eléctrico (casco UNE-EN 397)",
+   "tema": "Trabajos en altura",
+   "m": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. II",
+   "p": [
+    13
+   ],
+   "dice": "Entre las exigencias opcionales del casco UNE-EN 397 figura el «aislamiento térmico» (con un icono de rayo).",
+   "real": "La exigencia opcional de la UNE-EN 397 es el aislamiento eléctrico (440 V c.a.); no hay una de aislamiento térmico. No se ha preguntado."
+  },
+  {
+   "t": "Norma de la cuerda semiestática",
+   "tema": "Trabajos en altura",
+   "m": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. II",
+   "p": [
+    20
+   ],
+   "dice": "La cuerda de trabajo suele ser semiestática «UNE-EN 1981» tipo A.",
+   "real": "Es la UNE-EN 1891 (bien citada en la pág. 9). No se ha preguntado."
   }
  ],
  "nor": [

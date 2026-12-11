@@ -28,34 +28,6 @@
    "ex": 1
   },
   {
-   "id": 2062,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "En una cubierta invertida el aislante va encima de la lámina y llega a mojarse. ¿Qué aislante es el habitual?",
-   "o": [
-    "Lana de roca en panel.",
-    "Lana de vidrio en manta.",
-    "Poliestireno extruido."
-   ],
-   "c": 2,
-   "o4": "Espuma elastomérica.",
-   "que": "Si el aislante queda sobre la impermeabilización y se moja, tiene que ser <mark>no degradable con la humedad</mark>: en la <mark class=\"k\">cubierta invertida</mark>, <mark>poliestireno extruido (XPS)</mark>, en placas rígidas.",
-   "porque": "El XPS es de celda cerrada y casi no absorbe agua → conserva su aislamiento mojado. Las lanas minerales se empapan y dejan de aislar.",
-   "ojo": "Errata del temario: el pie de la imagen 410 y la lista de aislantes dicen «poliuretano extruido (estruído)». La placa azul de la cubierta invertida es poliestireno extruido (XPS). El tribunal podría copiar la expresión del manual.",
-   "rec": "Invertida = aislante arriba = XPS, el que no bebe agua.",
-   "f": "Edificaciones III, 9.1 Cubiertas y 9.1.2 Cubierta invertida (págs. 3 y 7)",
-   "tq": "Aislante habitual de la cubierta invertida",
-   "ta": "Poliestireno extruido (XPS), no degradable con el agua.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     3,
-     7
-    ]
-   },
-   "errata": true
-  },
-  {
    "id": 2067,
    "t": "Edificaciones",
    "d": "normal",
@@ -293,34 +265,6 @@
      8
     ]
    }
-  },
-  {
-   "id": 2083,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "En una azotea, la lámina impermeable llega hasta el muro de la caseta de la escalera. Según el CTE DB HS1, ¿cuánto tiene que subir la lámina por ese muro, como mínimo, por encima del suelo terminado de la azotea?",
-   "o": [
-    "20 cm.",
-    "15 cm.",
-    "10 cm."
-   ],
-   "c": 0,
-   "o4": "30 cm.",
-   "que": "Donde la cubierta toca un muro, la lámina no se corta en la esquina: se <mark>dobla y sube por el muro</mark> (es el «remate» o «entrega»). El CTE DB HS1 pide que suba al menos <mark>20 cm</mark> por encima del suelo terminado (la protección).",
-   "porque": "Si llueve fuerte, el agua se embalsa unos centímetros y salpica → si la lámina acabara justo en la esquina, el agua se colaría por detrás → subiéndola 20 cm, el agua no llega a su borde.",
-   "ojo": "Errata del temario: el manual dice «hasta una altura de 15 cm como mínimo». El CTE DB HS1 exige 20 cm en cubiertas planas (25 cm de protección en las inclinadas). El tribunal podría copiar la cifra del manual.",
-   "rec": "Lámina contra un muro: <mark>un palmo</mark> (unos 20 cm) hacia arriba.",
-   "f": "Edificaciones III, 9.1.3 Juntas y encuentros (pág. 8)",
-   "tq": "Subida de la impermeabilización por el muro (azotea)",
-   "ta": "20 cm sobre la protección (el manual dice 15).",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     8
-    ]
-   },
-   "cifra": 1,
-   "errata": true
   },
   {
    "id": 2084,
@@ -588,149 +532,6 @@
    "apl": 1
   },
   {
-   "id": 2102,
-   "t": "Gas y GLP",
-   "d": "difícil",
-   "q": "Se espera una riada en una parcela con un depósito enterrado de GLP lleno al 85 %. El vecino propone vaciarlo antes con el camión. ¿Qué es lo correcto?",
-   "o": [
-    "Comprobar su anclaje: aun lleno, flotaría con el agua.",
-    "Dejarlo como está: lleno al 85 %, pesa más que el agua.",
-    "Vaciarlo antes con el camión: vacío, no hay gas que se fugue."
-   ],
-   "c": 0,
-   "o4": "Abrir la válvula de seguridad para igualar la presión con el agua.",
-   "que": "Todos los depósitos de GLP deben ir <mark>anclados al terreno</mark>: con una inundación <mark>flotarían</mark>, porque el <mark class=\"k\">GLP licuado es menos denso que el agua</mark>.",
-   "porque": "GLP líquido ≈ medio kilo por litro, la mitad que el agua → aunque esté lleno, pesa menos que el agua que desplaza → flota → vaciarlo lo aligera aún más.",
-   "ojo": "Las dos tentadoras fallan por lo mismo: el GLP licuado es menos denso que el agua. Vaciarlo «por precaución» empeora la flotación; lleno, tampoco pesa bastante. Lo retiene el anclaje.",
-   "rec": "GLP flota en agua: el ancla manda.",
-   "f": "Instalaciones de la edificación. Gas natural (Tema 21), pág. 20",
-   "tq": "Depósito enterrado de GLP ante una riada",
-   "ta": "Revisar el anclaje: lleno o vacío puede flotar.",
-   "src": {
-    "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
-    "p": [
-     20
-    ]
-   },
-   "apl": 1,
-   "ded": 1
-  },
-  {
-   "id": 2103,
-   "t": "Vehículos",
-   "d": "difícil",
-   "q": "Edificio de 12 m de altura de evacuación; la calle tiene 4 m libres entre coches aparcados. ¿Puede trabajar ahí la autoescala Metz de 27 m con sus apoyos abiertos al máximo?",
-   "o": [
-    "Sí: la calle supera los 3,5 m que el CTE pide al vial.",
-    "No: abiertos al máximo, sus apoyos ocupan 4,5 m.",
-    "No: el CTE pide 7,20 m de ancho para esa altura."
-   ],
-   "c": 1,
-   "o4": "Sí: la torreta compensa hasta 7° de desnivel.",
-   "que": "Lo que decide es el ancho de los apoyos: la <mark class=\"k\">autoescala Metz de 27 m</mark> ocupa <mark>4,5 m</mark> con los apoyos abiertos al máximo.",
-   "porque": "Receta: ancho libre de la calle (4 m) → ancho de los apoyos abiertos (4,5 m) → faltan 50 cm → no puede abrirlos del todo.<br>Por eso el CTE pide <mark>5 m</mark> de <mark class=\"k\">espacio de maniobra</mark> a edificios de más de 9 m.",
-   "ojo": "• 3,5 m: <mark class=\"k\">vial de aproximación</mark>, para llegar circulando, no para plantarse.<br>• 7,20 m: ancho de los tramos curvos del vial.<br>• 7°: desnivel que compensa la torreta; nada que ver con el ancho.",
-   "rec": "Llegar: 3,5 · plantarse con la Metz: 4,5 · maniobra CTE: 5. Calle por debajo de 4,5 → no abre.",
-   "f": "Información básica de los vehículos del SEI (Tema 32), pág. 4 · CTE DB-SI, SI 5 (pág. 6)",
-   "tq": "Metz de 27 m en calle de 4 m libres",
-   "ta": "No: sus apoyos al máximo ocupan 4,5 m.",
-   "src": {
-    "m": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
-    "p": [
-     4
-    ]
-   },
-   "apl": 1,
-   "ded": 1
-  },
-  {
-   "id": 2104,
-   "t": "Teoría del fuego",
-   "d": "difícil",
-   "q": "Arden virutas de magnesio en un taller. A mano tienes un extintor de CO₂ y otro de polvo ABC. ¿Cuál usas?",
-   "o": [
-    "El de CO₂, porque quita el oxígeno sin mojar el metal.",
-    "El de polvo ABC, porque su capa pegajosa sella el metal.",
-    "Ninguno: hace falta un polvo especial para metales."
-   ],
-   "c": 2,
-   "o4": "Los dos a la vez, para sofocar y sellar.",
-   "que": "Metales ardiendo = <mark class=\"k\">fuego de clase D</mark>: necesita <mark>polvos especiales</mark>, cada uno para su metal. Los agentes convencionales no lo controlan.",
-   "porque": "El <mark class=\"k\">magnesio</mark> puede seguir ardiendo <mark>en una atmósfera de CO₂</mark> (o de nitrógeno) → el CO₂ no lo apaga.<br>El polvo ABC está pensado para fuegos de clase A, B y C (sólidos, líquidos y gases), no para metales.",
-   "ojo": "El CO₂ tienta porque «no moja», pero el magnesio arde incluso rodeado de CO₂ (le quita el oxígeno al propio gas). La capa pegajosa del ABC sella brasas de madera o papel, no un metal.",
-   "rec": "Metal ardiendo: polvo D o nada.",
-   "f": "Teoría del fuego (Tema II.1), págs. 24, 38 y 39",
-   "tq": "Virutas de magnesio con CO₂ y ABC a mano",
-   "ta": "Ninguno: polvo especial para metales.",
-   "src": {
-    "m": "Bloque II - Tema 01 - Teoría del fuego",
-    "p": [
-     24,
-     38,
-     39
-    ]
-   },
-   "apl": 1,
-   "ded": 1
-  },
-  {
-   "id": 2105,
-   "t": "Incendios de interior",
-   "d": "difícil",
-   "q": "Incendio limitado por la ventilación en un salón que solo respira por una ventana pequeña. Vuestra línea tiene caudal de sobra para ese fuego. Un compañero quiere romper el ventanal grande para sacar el humo antes de entrar. ¿Qué hacéis?",
-   "o": [
-    "No romperlo: el fuego pediría más caudal del que da la línea.",
-    "Romperlo mientras se entra con la línea, coordinando agua y aire.",
-    "Romperlo: sale el humo caliente y la línea basta para lo que queda."
-   ],
-   "c": 0,
-   "o4": "Romperlo solo por la parte alta, para que salga el humo.",
-   "que": "En un incendio <mark class=\"k\">limitado por la ventilación</mark>, lo que decide cuánto fuego hay es el aire que entra: <mark>la potencia la marca el tamaño del hueco</mark>.",
-   "porque": "Romper el ventanal → entra mucho más aire → el fuego crece de golpe (varias veces más potencia) → pide mucha más agua → la línea, que bastaba, se queda corta. Primero se controla el fuego y después se ventila.",
-   "ojo": "Romper «para que salga el humo» parece ayudar, pero en un ILV es dar de comer al fuego. Coordinar agua y aire solo vale si la línea puede con el fuego que vas a crear; aquí no.",
-   "rec": "ILV: <mark>más hueco = más fuego</mark>. No abras más de lo que tu agua puede apagar.",
-   "f": "Incendios de interior. Técnicas de intervención (Tema II.3), pág. 15",
-   "tq": "ILV: romper el ventanal con línea de 150 lpm",
-   "ta": "No: más hueco, más potencia y más caudal del que da la línea.",
-   "src": {
-    "m": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
-    "p": [
-     15
-    ]
-   },
-   "apl": 1,
-   "ded": 1
-  },
-  {
-   "id": 2106,
-   "t": "Técnicas de estabilización",
-   "d": "difícil",
-   "q": "Rescate en una zanja de 2 m abierta en arena suelta que rezuma agua. ¿Qué entibación montáis?",
-   "o": [
-    "Semicuajada: la arena húmeda gana cohesión y basta el 50 %.",
-    "Cuajada: sin cohesión y con agua hay que revestir el 100 %.",
-    "Ligera: largueros y codales bastan en una zanja de solo 2 m."
-   ],
-   "c": 1,
-   "o4": "Semicuajada, con tornapuntas entre cabecero y codal.",
-   "que": "<mark class=\"k\">Cuajada</mark>: cabeceros, largueros y codales, <mark>100 %</mark> revestido, para <mark>baja cohesión y agua</mark>.<br>• <mark class=\"k\">Semicuajada</mark>: 50 %, terrenos con más cohesión.<br>• <mark class=\"k\">Ligera</mark>: sin cabeceros, terreno muy cohesivo.",
-   "porque": "Arena suelta y mojada → no se sostiene sola → se escapa por cualquier hueco entre piezas → hay que tapar toda la pared.",
-   "ojo": "La humedad no da cohesión útil: el manual asocia el agua a la entibación cuajada. La ligera es para terrenos con ángulo de rozamiento muy alto, sea cual sea la profundidad.",
-   "rec": "Arena con agua: cuajada, todo tapado.",
-   "f": "Técnicas de estabilización (Tema 14), pág. 14",
-   "tq": "Zanja en arena suelta con agua: entibación",
-   "ta": "Cuajada (100 % revestido).",
-   "src": {
-    "m": "Bloque II - Tema 14 - Técnicas de estabilización de sistemas constructivos y terrenos",
-    "p": [
-     13,
-     14
-    ]
-   },
-   "apl": 1,
-   "ded": 1
-  },
-  {
    "id": 2111,
    "t": "Edificaciones",
    "d": "normal",
@@ -890,33 +691,6 @@
     ]
    },
    "ex": 1
-  },
-  {
-   "id": 2118,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "En la clasificación REI, ¿qué propiedad indica la letra E?",
-   "o": [
-    "Estabilidad: mantiene la capacidad portante.",
-    "Aislamiento: limita la temperatura de la cara fría.",
-    "Integridad: no deja pasar llamas ni gases calientes."
-   ],
-   "c": 2,
-   "o4": "Emisión: no desprende humo por la cara no expuesta.",
-   "que": "<mark class=\"k\">R</mark>: capacidad portante.<br>• <mark class=\"k\">E</mark> (integrity): <mark>integridad</mark>, sin paso de llamas ni gases calientes.<br>• <mark class=\"k\">I</mark>: aislamiento térmico.",
-   "porque": "Un elemento separador puede seguir en pie (R) y aun así dejar pasar llamas por una grieta: eso es perder la E.",
-   "ojo": "Errata del temario: traduce «Integrity» como «Estabilidad (estanco)». La estabilidad es la R; la E es integridad o estanqueidad (RD 842/2013). El tribunal podría copiar «estabilidad».",
-   "rec": "R resiste, E estanca, I aísla.",
-   "f": "Edificaciones III, 10.2.2 Incendio, resistencia al fuego (pág. 130)",
-   "tq": "Significado de la E en REI",
-   "ta": "Integridad: no deja pasar llamas ni gases calientes.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     22
-    ]
-   },
-   "errata": true
   },
   {
    "id": 2119,
@@ -2546,33 +2320,6 @@
     ]
    },
    "cifra": 1
-  },
-  {
-   "id": 2199,
-   "t": "Edificaciones",
-   "d": "normal",
-   "q": "Los gases de la combustión de carbón y petróleo atacan al hormigón. El dióxido de azufre (SO₂), al combinarse con el agua, ¿qué ácido forma?",
-   "o": [
-    "Ácido sulfúrico (H₂SO₄).",
-    "Ácido sulfuroso (H₂SO₃).",
-    "Ácido carbónico (H₂CO₃)."
-   ],
-   "c": 1,
-   "o4": "Ácido sulfhídrico (H₂S).",
-   "que": "<mark class=\"k\">SO₂ + H₂O</mark> → <mark>H₂SO₃</mark>, ácido sulfuroso. El sulfúrico sale del <mark class=\"k\">SO₃</mark> (SO₃ + H₂O → H₂SO₄).",
-   "porque": "Cuenta los átomos: SO₂ + H₂O tiene 3 oxígenos, igual que H₂SO₃; el H₂SO₄ necesita un oxígeno más (el SO₂ primero se oxida en el aire a SO₃).",
-   "ojo": "Errata del temario: escribe «SO2 + H2O = H2SO4 (ácido sulfúrico)», que no cuadra ni en átomos; el tribunal podría copiar la frase tal cual. El ácido carbónico es el del CO₂.",
-   "rec": "<mark>Dos</mark> oxígenos → sulfur<mark>oso</mark>; <mark>tres</mark> → sulfúr<mark>ico</mark>.",
-   "f": "Edificaciones III, 11.2.1 c) Causa química, hormigón armado, corrosión por gases atmosféricos (pág. 154)",
-   "tq": "SO₂ + agua: qué ácido",
-   "ta": "Ácido sulfuroso (H₂SO₃); el manual pone sulfúrico por errata.",
-   "src": {
-    "m": "Bloque II - Tema 13 - Edificaciones III",
-    "p": [
-     39
-    ]
-   },
-   "errata": true
   },
   {
    "id": 2200,
@@ -14666,98 +14413,6 @@
    "tema": "NRBQ",
    "f": "Riesgo NRBQ (Tema 17), pág. 15",
    "solo": 1
-  }
- ],
- "erratas": [
-  {
-   "t": "Aislante de la cubierta invertida",
-   "tema": "Edificaciones",
-   "m": "Edificaciones III, 9.1 Cubiertas y 9.1.2, págs. 3 y 7 (imagen 410)",
-   "dice": "Nombra como aislante de la cubierta invertida el «poliuretano extruido (estruído)».",
-   "real": "La placa rígida azul de la cubierta invertida es <b>poliestireno extruido (XPS)</b>, de celda cerrada y casi sin absorción de agua. «Poliuretano extruido» no es el producto habitual: el poliuretano se usa proyectado o en paneles.",
-   "exa": "Si copian la frase literal del manual, el tribunal podría darla por buena tal cual.",
-   "f": "Aula Museo de Construcción (UPM), cubierta invertida: «paneles rígidos de poliestireno extruido» · CTE DB HS1 2.4.3.2",
-   "q": 2062
-  },
-  {
-   "t": "Subida de la impermeabilización en el encuentro con un paramento",
-   "tema": "Edificaciones",
-   "m": "Edificaciones III, 9.1.3 Juntas y encuentros, pág. 8",
-   "dice": "La impermeabilización se sube por el paramento vertical hasta una altura de 15 cm como mínimo.",
-   "real": "El CTE DB HS1 exige que la impermeabilización suba <b>20 cm como mínimo</b> por encima de la protección en cubiertas planas (2.4.4.1.2); en las inclinadas, los elementos de protección cubren una banda de <b>25 cm</b> (2.4.4.2.1).",
-   "exa": "Si copian la cifra literal del manual, el tribunal podría dar por buenos los 15 cm.",
-   "f": "CTE DB HS1, apartados 2.4.4.1.2 y 2.4.4.2.1",
-   "q": 2083
-  },
-  {
-   "t": "Significado de la E en la clasificación REI",
-   "tema": "Edificaciones",
-   "m": "Edificaciones III (Tema 13), 10.2.2 Incendio, resistencia al fuego, pág. 130",
-   "dice": "Traduce la E (Integrity) como «Estabilidad (estanco)».",
-   "real": "La E es <b>integridad</b> (estanqueidad a llamas y gases calientes); la estabilidad o capacidad portante es la <b>R</b> (RD 842/2013, UNE-EN 13501-2).",
-   "exa": "Si el tribunal copia la frase, podría dar «estabilidad» como significado de la E.",
-   "f": "RD 842/2013 · UNE-EN 13501-2",
-   "q": 2118
-  },
-  {
-   "t": "SO₂ con agua: ácido sulfuroso, no sulfúrico",
-   "tema": "Edificaciones",
-   "m": "Edificaciones III, 11.2.1 c) Causa química, hormigón armado, pág. 154",
-   "dice": "SO2 + H2O = H2SO4 (Ácido sulfúrico).",
-   "real": "SO₂ + H₂O → <b>H₂SO₃ (ácido sulfuroso)</b>. El ácido sulfúrico sale del SO₃ (SO₃ + H₂O → H₂SO₄), tras oxidarse el SO₂ en el aire. La ecuación del manual no cuadra ni en oxígenos.",
-   "exa": "Si copian la frase literal del manual, el tribunal podría darla por buena tal cual.",
-   "f": "Química básica de la lluvia ácida (UNAM, material de Química I)",
-   "q": 2199
-  },
-  {
-   "t": "Trabajos en altura",
-   "tema": "Temas 06 y 07 - Trabajos verticales (ANETVA) Cap. III",
-   "m": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. III",
-   "p": [
-    44
-   ],
-   "dice": "El glosario dice que el dispositivo tipo C (descenso) se instala en la cuerda de seguridad.",
-   "real": "El tipo C va en la cuerda de trabajo (UNE-EN 12841; el propio Cap. II, pág. 16, lo dice así).",
-   "nota": "No preguntar con el texto del glosario; si el tribunal lo copia, la respuesta real es la cuerda de trabajo."
-  },
-  {
-   "t": "Trabajos en altura",
-   "tema": "Temas 06 y 07 - Trabajos verticales (ANETVA) Cap. III",
-   "m": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. III",
-   "p": [
-    46
-   ],
-   "dice": "El sistema de seguridad incluye «el caso de seguridad».",
-   "real": "Es el casco de seguridad (errata tipográfica).",
-   "nota": "Sin consecuencia para preguntas."
-  },
-  {
-   "t": "Aislamiento eléctrico (casco UNE-EN 397)",
-   "tema": "Trabajos en altura",
-   "m": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. II",
-   "p": [
-    13
-   ],
-   "dice": "Entre las exigencias opcionales del casco UNE-EN 397 figura el «aislamiento térmico» (con un icono de rayo).",
-   "real": "La exigencia opcional de la UNE-EN 397 es el aislamiento eléctrico (440 V c.a.); no hay una de aislamiento térmico. No se ha preguntado."
-  },
-  {
-   "t": "Norma de la cuerda semiestática",
-   "tema": "Trabajos en altura",
-   "m": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. II",
-   "p": [
-    20
-   ],
-   "dice": "La cuerda de trabajo suele ser semiestática «UNE-EN 1981» tipo A.",
-   "real": "Es la UNE-EN 1891 (bien citada en la pág. 9). No se ha preguntado."
-  },
-  {
-   "t": "Trabajos en altura",
-   "tema": "Temas 06 y 07 - Trabajos verticales (ANETVA)",
-   "m": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. II",
-   "p": 36,
-   "dice": "En el cuadro de equivalencias, 1 Kp = 0,001 kN.",
-   "real": "1 Kp ≈ 9,8 N ≈ 0,01 kN (el resto de la columna, 10 N y 1 daN, está bien)."
   }
  ]
 }
