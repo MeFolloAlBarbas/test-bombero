@@ -112,9 +112,10 @@ export function cita(temario, fr) {
   return `${nombre}, pág. ${fr.p} del PDF`;
 }
 
-// Devuelve [{manual, pagina, seccion, texto, cita, puntos}].
+// Devuelve [{manual, pagina, seccion, texto, cita, puntos}]. manual: índice o lista de índices.
 export function buscarTemario(temario, consulta, {k = 5, manual = null} = {}) {
-  const filtro = manual == null ? undefined : d => temario.fragmentos[d.id].m === manual;
+  const permitidos = manual == null ? null : new Set([].concat(manual));
+  const filtro = permitidos ? d => permitidos.has(temario.fragmentos[d.id].m) : undefined;
   return temario.indice.buscar(consulta, {k, filtro}).map(d => {
     const fr = temario.fragmentos[d.id];
     return {manual: fr.m, pagina: fr.p, seccion: fr.s, texto: fr.x, cita: cita(temario, fr), puntos: d.puntos};
