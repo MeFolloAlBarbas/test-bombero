@@ -4,7 +4,7 @@ Glosario de los conceptos de la web y del módulo de código que manda en cada u
 
 ## Preguntas del día (Bombero Especialista Madrid)
 
-- **Día**: una fecha `AAAA-MM-DD` con plan en `plan.json`. Los domingos no hay preguntas. Módulo: `dia.js` (`Dia`).
+- **Día**: una fecha `AAAA-MM-DD` con plan en `plan.json` (repo privado `test-bombero-datos`; la web lo recibe del servidor). Los domingos no hay preguntas. Módulo: `dia.js` (`Dia`).
 - **Hora**: cada hueco del día, de 9:00 a 20:00. Si el día trae 13 ids, la 13.ª es la **extra de las 20:00** (hora interna 21, `Dia.HX`). Qué horas tiene un día, cuándo abre cada una y qué pregunta le toca: `Dia.horas`, `Dia.abre`, `Dia.idDeHora`.
 - **Entrada**: lo que se guarda al responder una hora, en `S.daily[día][hora]`: `{id, a, wa?, esc?, sab?}`. `a` es la opción elegida, o `null` si fue en blanco o si el escudo la salvó.
 - **Escudo**: protección comprada en la tirada. Un fallo con escudo vale 0 y se guarda `a:null` con la opción real en `wa`.

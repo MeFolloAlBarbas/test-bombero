@@ -13,8 +13,9 @@ const hour = +p.hour, day = `${p.year}-${p.month}-${p.day}`;
 const force = process.env.FORZAR === 'si';
 if (!force && (p.weekday === 'Sun' || hour < 9 || hour > 20)) { console.log('Fuera de horario:', day, hour); process.exit(0); }
 
-import { readFileSync } from 'node:fs';
-const plan = JSON.parse(readFileSync(new URL('../plan.json', import.meta.url)));
+// 12/12: las preguntas y el calendario ya no están en este repo (son privados); el calendario se lee del servidor de Cloudflare.
+// Del día de hoy solo vienen las horas ya abiertas (las demás como null), pero la longitud de la lista es la del día entero.
+const plan = await fetch('https://test-bombero-api.pedro-ireneo.workers.dev/datos', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('datos ' + r.status); return r.json(); }).then(x => x.plan || {});
 if (!force && !plan[day]) { console.log('No hay preguntas publicadas para', day); process.exit(0); }
 
 admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SA)) });
