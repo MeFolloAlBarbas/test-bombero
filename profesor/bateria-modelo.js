@@ -24,7 +24,8 @@ export function materialPara(q, {temario, fichas = [], indiceFichas = null, k = 
 }
 
 export function mensajesExamen(q, {fragmentos = [], ficha = null} = {}, {maxFragmento = 900} = {}) {
-  const opciones = [...(q.o || []), ...(q.o4 ? [q.o4] : [])].map(limpio);
+  // Solo las 3 opciones del examen: la 4.ª («o4») es el sabotaje de la pregunta del día, siempre falsa.
+  const opciones = (q.o || []).map(limpio);
   const letras = LETRAS.slice(0, opciones.length).split('');
   const partes = [];
   if (ficha) partes.push(`FICHA: ${ficha.concepto}\n${ficha.sencillo}\nEsquema:\n${esquemaTexto(ficha.esquema)}\nFuente: ${(ficha.citas || []).map(c => `${c.manual}, pág. ${c.pagina}`).join('; ')}`);
@@ -32,7 +33,7 @@ export function mensajesExamen(q, {fragmentos = [], ficha = null} = {}, {maxFrag
   const sistema = [
     'Eres un opositor experto a Bombero Especialista del Ayuntamiento de Madrid y respondes un examen tipo test.',
     'Usa solo el MATERIAL. Cada error resta un tercio; si el material no te permite decidir, deja la pregunta en blanco.',
-    `Responde EXACTAMENTE en dos líneas:\nRESPUESTA: ${letras.join(', ')} o EN BLANCO\nFUENTE: Tema NN, pág. N`,
+    `Contesta en dos líneas. Primera línea: «RESPUESTA:» seguido de UNA sola letra (${letras.join(', ')}) o de la palabra BLANCO. Segunda línea: «FUENTE:» y el tema y la página del material que lo justifica, como «Tema 21, pág. 3».`,
   ].join('\n');
   const usuario = `MATERIAL:\n${partes.join('\n\n') || '(sin material)'}\n\nPREGUNTA:\n${limpio(q.q)}\n${opciones.map((o, i) => `${letras[i]}) ${o}`).join('\n')}`;
   return [{role: 'system', content: sistema}, {role: 'user', content: usuario}];
@@ -42,7 +43,7 @@ export function mensajesExamen(q, {fragmentos = [], ficha = null} = {}, {maxFrag
 export function leerRespuesta(texto, nOpciones = 3) {
   const t = String(texto || '');
   const max = LETRAS[nOpciones - 1];
-  const re = new RegExp(`RESPUESTA\\s*:\\s*(EN\\s+BLANCO|[A-${max}])\\b`, 'i');
+  const re = new RegExp(`RESPUESTA\\s*:\\s*\\**\\s*(EN\\s+BLANCO|BLANCO|[A-${max}])\\b`, 'i');
   let m = t.match(re), letra = null, valida = false;
   if (m) { valida = true; letra = /BLANCO/i.test(m[1]) ? null : LETRAS.indexOf(m[1].toUpperCase()); }
   else {

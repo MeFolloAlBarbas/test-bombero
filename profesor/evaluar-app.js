@@ -121,10 +121,10 @@ async function evaluar() {
         ({motor, modelo} = await cargarModelo(modelo));
         texto = await motor.generar(mensajesExamen(q, mat, {maxFragmento: ligero ? 600 : 900}), {maxTokens: 40, temperatura: 0});
       }
-      const n = (q.o || []).length + (q.o4 ? 1 : 0);
+      const n = (q.o || []).length; // sin la 4.ª opción de sabotaje
       const d = {...puntuar(q, leerRespuesta(texto, n), referencia(q, temario, mapa)), ms: Math.round(performance.now() - t), salida: String(texto).slice(0, 120)};
       detalle.push(d);
-      $('filas').insertAdjacentHTML('afterbegin', `<tr><td>${d.id}</td><td>${esc(d.tema)}</td><td>${d.blanco ? 'En blanco' : esc(d.letra)}</td><td>${esc(d.correcta)}</td><td class="${d.blanco ? '' : d.acierto ? 'ok' : 'ko'}">${d.blanco ? '0' : d.acierto ? '+1' : '−⅓'}</td><td>${d.citaOk == null ? '—' : d.citaOk ? 'Sí' : 'No'}</td><td>${(d.ms / 1000).toFixed(1)} s</td></tr>`);
+      $('filas').insertAdjacentHTML('afterbegin', `<tr><td>${d.id}</td><td>${esc(d.tema)}</td><td title="${esc(d.salida)}">${d.blanco ? 'En blanco' : esc(d.letra)}${d.valida ? '' : ' ⚠'}</td><td>${esc(d.correcta)}</td><td class="${d.blanco ? '' : d.acierto ? 'ok' : 'ko'}">${d.blanco ? '0' : d.acierto ? '+1' : '−⅓'}</td><td>${d.citaOk == null ? '—' : d.citaOk ? 'Sí' : 'No'}</td><td>${(d.ms / 1000).toFixed(1)} s</td></tr>`);
       pintarResumen(resumen(detalle).global, detalle.length, lista.length);
       parcial = {detalle, modelo, t0};
     }
