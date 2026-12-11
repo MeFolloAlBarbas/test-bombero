@@ -59,8 +59,12 @@ async function iniciar() {
   $('equipo').innerHTML = gpu
     ? `Tu ordenador puede ejecutar el modelo con la tarjeta gráfica. Recomendado: el <b>${esc({grande: 'grande', mediano: 'mediano', pequeno: 'pequeño'}[diag.tamano] || diag.tamano)}</b>.`
     : `<b>Este navegador no puede ejecutar el modelo con la tarjeta gráfica.</b> Prueba con Chrome o Edge actualizados en un ordenador. (${esc(diag.motivos.join(' '))})`;
+  if (!gpu && leerFallo()) {
+    // Tras un reinicio de la GPU, Chrome deja de ofrecer WebGPU hasta que se cierra del todo.
+    $('equipo').innerHTML = '<b>La tarjeta gráfica se reinició en el intento anterior y Chrome la ha bloqueado hasta que lo cierres.</b> Cierra Chrome por completo (todas las ventanas; si sigue en la bandeja del sistema, también ahí) o reinicia el ordenador, y vuelve a abrir esta página.';
+  }
   opcionesModelo();
-  if (leerFallo()) $('equipo').insertAdjacentHTML('beforeend', ' <b>La última vez la tarjeta gráfica se reinició con un modelo mayor: te propongo uno más pequeño.</b>');
+  if (gpu && leerFallo()) $('equipo').insertAdjacentHTML('beforeend', ' <b>La última vez la tarjeta gráfica se reinició con un modelo mayor: te propongo uno más pequeño.</b>');
   $('empezar').disabled = !gpu;
   estado(gpu ? 'Listo para empezar.' : 'No se puede evaluar en este navegador.');
 }
