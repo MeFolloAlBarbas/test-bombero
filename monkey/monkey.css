@@ -535,21 +535,18 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-ext:focus-visible{outline:2px solid var(--nvac);outline-offset:2px}
 /* Dentro: las piezas se juntan dejando 2 px por donde asoma el acento */
 .monkey-app .mk-par{flex:1;min-width:0;display:flex;align-items:stretch;border-radius:12px;overflow:hidden;transition:background .3s,box-shadow .3s}
-.monkey-app .mk-deck-row.ext-on .mk-par{background:var(--nvac)}
-.monkey-app .mk-deck-row.ext-on .mk-seg{background:color-mix(in srgb,var(--nvac) 9%,var(--mk-bg,var(--bg)))}
+.monkey-app .mk-deck-row.ext-on .mk-par,.monkey-app .mk-deck-row.ext-casi .mk-par{background:var(--nvac)}
+.monkey-app .mk-deck-row.ext-on .mk-seg,.monkey-app .mk-deck-row.ext-casi .mk-seg{background:color-mix(in srgb,var(--nvac) 9%,var(--mk-bg,var(--bg)))}
 .monkey-app .mk-deck-row.ext-on .mk-ext{margin-left:-10px;color:var(--ink);background:color-mix(in srgb,var(--nvac) 18%,var(--mk-bg,var(--bg)))}
 .monkey-app .mk-deck-row.ext-flash .mk-par{position:relative}
 .monkey-app .mk-deck-row.ext-flash .mk-par::after{content:"";position:absolute;top:0;bottom:0;left:0;width:30%;pointer-events:none;background:linear-gradient(100deg,transparent,color-mix(in srgb,var(--nvac) 45%,transparent) 45%,color-mix(in srgb,#fff 35%,transparent) 50%,color-mix(in srgb,var(--nvac) 45%,transparent) 55%,transparent);animation:mkBarrido .8s .1s ease-out both}
-.monkey-app .mk-deck-row.ext-casi .mk-ext{color:var(--ink);background:color-mix(in srgb,var(--nvac) 14%,var(--mk-bg,var(--bg)))}
-.monkey-app .mk-deck-row.ext-casi .mk-par{background:color-mix(in srgb,var(--nvac) 55%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--nvac) 30%,transparent)}
-.monkey-app .mk-deck-row.ext-casi-fuera .mk-par{background:color-mix(in srgb,var(--nvac) 25%,transparent)}
+.monkey-app .mk-deck-row.ext-casi .mk-ext{color:var(--ink);background:color-mix(in srgb,var(--nvac) 18%,var(--mk-bg,var(--bg)))}
+.monkey-app .mk-deck-row.ext-casi-fuera .mk-par{background:transparent}
 .monkey-app .mk-deck-row.ext-casi-fuera .mk-ext{opacity:.7}
-.monkey-app .mk-deck-row.ext-flash .mk-ext{animation:mkEncaje .55s cubic-bezier(.2,.9,.25,1) both}
+.monkey-app .mk-deck-row.ext-flash .mk-ext,.monkey-app .mk-deck-row.ext-suelta .mk-ext{animation:mkDesde .16s ease-out both}
 .monkey-app .mk-deck-row.ext-flash .mk-par{animation:mkHalo .9s ease-out}
 .monkey-app .mk-deck-row.ext-flash .mk-counts span{display:inline-block;animation:mkSalto .5s .25s ease-out both}
-.monkey-app .mk-deck-row.ext-suelta .mk-ext{animation:mkSuelta .5s cubic-bezier(.2,.9,.25,1) both}
-@keyframes mkEncaje{0%{transform:translateX(-14px)}55%{transform:translateX(3px)}75%{transform:translateX(-1px)}100%{transform:none}}
-@keyframes mkSuelta{0%{transform:translateX(-26px);opacity:.7}60%{transform:translateX(4px)}100%{transform:none;opacity:1}}
+@keyframes mkDesde{from{transform:translateX(var(--desde,0px))}to{transform:none}}
 @keyframes mkHalo{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--nvac) 55%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
 @keyframes mkSalto{0%{transform:none}40%{transform:translateY(-3px) scale(1.18)}100%{transform:none}}
 @keyframes mkBarrido{0%{transform:translateX(-120%);opacity:0}20%{opacity:1}100%{transform:translateX(420%);opacity:0}}
