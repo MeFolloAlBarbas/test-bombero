@@ -791,6 +791,14 @@ header .tabs a[aria-current],.seg button.on,.terr-seg button[aria-selected=true]
 .pushbox.una{flex-wrap:nowrap;padding:10px 10px 10px 16px}
 .pushbox.una b{margin:0}
 .pushbox.una .btn{margin:0;flex:none}
+/* Cuenta protegida con Google (11/12) */
+.btn.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.gbtn .gico{flex:none}
+.osep{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:2px 0}.osep:before,.osep:after{content:"";flex:1;height:1px;background:var(--line)}
+.protbox b:before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z'/%3E%3C/svg%3E")}
+.protbox .x{flex:none;background:none!important;color:var(--mut)!important;border:0;font-size:20px;line-height:1;padding:4px 6px;min-height:auto;cursor:pointer}
+.gprot{display:inline-flex;vertical-align:-2px;color:var(--okt)}
+.btn.gprotb{display:inline-flex;align-items:center;gap:8px}.pushbox .gprotb span{display:inline;color:inherit;font-size:inherit}.pushbox.una .gprotb{padding-left:14px;padding-right:16px}.protbox>div{flex:1;min-width:0}.gprotb .gico{flex:none;background:#fff;border-radius:50%;padding:2px;box-sizing:content-box}
 /* Ranking: las filas dejan ver la brasa; tu fila es de cristal y se distingue sin «(tú)» */
 .rkf .r.z{background:color-mix(in srgb,var(--card) 72%,transparent)}
 .rkf .r.yo{background:var(--gl);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);box-shadow:inset 0 1px 0 var(--gl-hi),var(--gl-sh);outline:1px solid color-mix(in srgb,var(--nvac) 55%,transparent);outline-offset:-1px;border-radius:12px}
@@ -1021,7 +1029,7 @@ let KEY='',PID='',PREF=null,READY=null;
 async function pull(force){
   if(!PREF)return false;
   if(!force&&pull.t&&Date.now()-pull.t<Progreso.ESPERA_NUBE)return false;
-  try{const sn=await FS.fs.getDoc(PREF);if(!sn.exists()){pull.server=null;return false}const before=JSON.stringify(S);pull.t=Date.now();pull.server=sn.data().estado||{};merge(pull.server);return JSON.stringify(S)!==before}catch(e){pull.server=undefined;return false}
+  try{const sn=await FS.fs.getDoc(PREF);if(!sn.exists()){pull.server=null;return false}const before=JSON.stringify(S);pull.t=Date.now();pull.server=sn.data().estado||{};merge(pull.server);return JSON.stringify(S)!==before}catch(e){pull.server=undefined;if(e&&e.code==='permission-denied'&&FS&&!FS.prot)cuentaAjena();return false}
 }
 async function bind(key,pid,name){
   const {fs,db,uid}=FS;
@@ -1029,7 +1037,7 @@ async function bind(key,pid,name){
   else try{const dv=await fs.getDoc(fs.doc(db,'devices',uid));const old=dv.exists()&&dv.data().pid;same=dv.exists()&&dv.data().key===key&&old===pid;if(old&&old!==pid){await rkDel(old);await fs.deleteDoc(fs.doc(db,'ranking',old))}}catch(e){}
   if(!lsGet('rkuid-limpio')){try{await fs.deleteDoc(fs.doc(db,'ranking',uid));lsSet('rkuid-limpio','1')}catch(e){}}   // limpieza antigua: una sola vez por dispositivo
   if(!same)await fs.setDoc(fs.doc(db,'devices',uid),{key,pid});FS.bound=true;lsSet('dev-ok',dk+'#'+Date.now());   // solo si ha cambiado
-  KEY=key;PID=pid;NAME=name;lsSet('key',key);lsSet('pid',pid);lsSet('nombre',name);adminTab();
+  KEY=key;PID=pid;NAME=name;lsSet('aviso-google','');lsSet('key',key);lsSet('pid',pid);lsSet('nombre',name);adminTab();
   PREF=fs.doc(db,'perfiles',key);
   // Copia (sirve para restablecer el PIN y es de donde el Panel saca la «Actividad de hoy»): se escribe cuando cambia
   // la actividad (respuestas nuevas en los tests del día), como máximo una vez cada 10 min, y como mínimo una vez cada 12 h o al entrar con otro perfil.
@@ -1054,7 +1062,7 @@ async function login(name,pin){
       await bind(key,pid,name.trim());
     }
     pushRank.last=null;save();return '';
-  }catch(e){return 'No se ha podido entrar. Comprueba la conexión e inténtalo de nuevo.'}
+  }catch(e){return e&&e.code==='permission-denied'?'Este perfil está protegido con Google. Pulsa «Entrar con Google».':'No se ha podido entrar. Comprueba la conexión e inténtalo de nuevo.'}
 }
 async function changePin(pin){
   const {fs,db}=FS,key=await keyOfLogin(NAME,pin);
@@ -1072,6 +1080,13 @@ async function changePin(pin){
 async function changeName(name,pin){
   const {fs,db}=FS,n=norm(name);
   if(n===norm(NAME))return '';
+  if(FS.prot){try{
+    if((await fs.getDoc(fs.doc(db,'nombres',n))).exists())return 'Ese nombre ya lo usa otra persona. Prueba añadiendo tu segundo apellido.';
+    await fs.setDoc(fs.doc(db,'nombres',n),{creado:Date.now()});
+    await fs.updateDoc(PREF,{nombre:name.trim()});
+    await fs.setDoc(fs.doc(db,'cuentas',FS.uid),{key:KEY,pid:PID,nombre:name.trim()});
+    NAME=name.trim();lsSet('nombre',NAME);pushRank.last=null;save();return '';
+  }catch(e){return 'No se ha podido cambiar el nombre. Inténtalo de nuevo.'}}
   if(await keyOfLogin(NAME,pin)!==KEY)return 'El PIN no es correcto.';
   try{
     if((await fs.getDoc(fs.doc(db,'nombres',n))).exists())return 'Ese nombre ya lo usa otra persona. Prueba añadiendo tu segundo apellido.';
@@ -1113,8 +1128,79 @@ function pushBox(){
   if(st==='ask')return `<div class="pushbox una"><div><b>Activa los avisos</b><span id="pe" class="pe"></span></div><button class="btn" id="bPush">Activar</button></div>`;
   return `<div class="pushbox"><div><b>Activa los avisos</b><span>${st==='denied'?'Tienes las notificaciones bloqueadas para esta web: actívalas en los ajustes del navegador.':'En iPhone: añade la web a la pantalla de inicio y ábrela desde ahí para poder recibir avisos.'}</span><span id="pe" class="pe"></span></div></div>`;
 }
-function bindPush(){const b=document.getElementById('bPush');if(b)b.onclick=async()=>{b.disabled=true;const r=await enablePush(false);b.disabled=false;if(r){const pe=document.getElementById('pe');pe.textContent=r}else render()}}
-function logout(){lsSet('key','');lsSet('pid','');lsSet('nombre','');try{localStorage.removeItem(LS)}catch(e){}location.hash='';location.reload()}
+function bindPush(){bindProt();const b=document.getElementById('bPush');if(b)b.onclick=async()=>{b.disabled=true;const r=await enablePush(false);b.disabled=false;if(r){const pe=document.getElementById('pe');pe.textContent=r}else render()}}
+async function logout(){lsSet('key','');lsSet('pid','');lsSet('nombre','');lsSet('prot','');lsSet('dev-ok','');try{localStorage.removeItem(LS)}catch(e){}try{if(FS&&FS.google)await FS.A.signOut(FS.auth)}catch(e){}location.hash='';location.reload()}
+// ===== Cuenta protegida con Google (11/12) =====
+// Un perfil «protegido» tiene duenos/{pid} = {uid de Google}. Las reglas de Firestore solo dejan leer el perfil, los mazos
+// de Monkey y vincular dispositivos a quien entra con esa cuenta de Google: el nombre y el PIN dejan de valer para él.
+// cuentas/{uid} guarda a qué perfil lleva cada cuenta de Google, para entrar en un dispositivo nuevo sin nombre ni PIN.
+const proveedorGoogle=()=>{const p=new FS.A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p};
+async function cuentaGoogle(){try{const s=await FS.fs.getDoc(FS.fs.doc(FS.db,'cuentas',FS.uid));return s.exists()?s.data():null}catch(e){return null}}
+function errGoogle(e){const c=(e&&e.code)||'';
+  if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-cancelled')return 'cancel';
+  if(c==='auth/popup-blocked')return 'El navegador ha bloqueado la ventana de Google. Permite las ventanas emergentes de esta web y vuelve a probar.';
+  if(c==='auth/unauthorized-domain'||c==='auth/operation-not-allowed')return 'La entrada con Google todavía no está activada.';
+  if(c==='auth/network-request-failed')return 'Sin conexión. Inténtalo de nuevo.';
+  return 'No se ha podido conectar con Google. Inténtalo de nuevo.'}
+// Deja la sesión de Firebase con una cuenta de Google. Si este navegador estaba en anónimo, la convierte (conserva el uid,
+// y con él el administrador y el vínculo del dispositivo); si esa cuenta de Google ya existía, entra con ella.
+async function usarGoogle(){
+  const {auth,A}=FS;
+  try{
+    if(auth.currentUser&&auth.currentUser.isAnonymous){
+      try{await A.linkWithPopup(auth.currentUser,proveedorGoogle())}
+      catch(e){if(e.code!=='auth/credential-already-in-use')throw e;const cr=A.GoogleAuthProvider.credentialFromError(e);if(!cr)throw e;await A.signInWithCredential(auth,cr)}
+    }else if(!auth.currentUser||auth.currentUser.isAnonymous)await A.signInWithPopup(auth,proveedorGoogle());
+    await auth.currentUser.getIdToken(true);
+    if(FS.uid!==auth.currentUser.uid){FS.uid=auth.currentUser.uid;FS.bound=false;lsSet('dev-ok','')}
+    FS.google=true;return '';
+  }catch(e){return errGoogle(e)}
+}
+// Vuelve a una sesión anónima nueva (cuando la cuenta de Google elegida no sirve para este perfil).
+async function volverAnonimo(){const {auth,A}=FS;try{await A.signOut(auth);await A.signInAnonymously(auth);FS.uid=auth.currentUser.uid;FS.google=false;FS.prot=false;FS.bound=false;lsSet('dev-ok','');if(KEY&&PID)await bind(KEY,PID,NAME)}catch(e){}}
+// Ata el perfil con el que se ha entrado a la cuenta de Google de esta sesión.
+async function reclamar(){
+  const {fs,db,uid}=FS;
+  try{
+    await bind(KEY,PID,NAME);
+    const dref=fs.doc(db,'duenos',PID),d=await fs.getDoc(dref);
+    if(d.exists()&&d.data().uid!==uid)return 'Este perfil ya está protegido con otra cuenta de Google.';
+    if(!d.exists())await fs.setDoc(dref,{uid,t:Date.now()});
+    await fs.setDoc(fs.doc(db,'cuentas',uid),{key:KEY,pid:PID,nombre:NAME});
+    lsSet('prot',PID);FS.prot=true;return '';
+  }catch(e){return 'No se ha podido proteger la cuenta. Inténtalo de nuevo.'}
+}
+async function proteger(){
+  if(!FS||!PID||!KEY)return 'Conectando… inténtalo en unos segundos.';
+  const r=await usarGoogle();if(r)return r;
+  const c=await cuentaGoogle();
+  if(c&&c.pid&&c.pid!==PID){await volverAnonimo();return `Esa cuenta de Google ya protege el perfil de ${c.nombre||'otra persona'}. Elige otra.`}
+  return reclamar();
+}
+// «Entrar con Google» en la pantalla de entrada: '' si ya tenía perfil; 'nuevo' si esta cuenta de Google aún no lleva a ninguno.
+async function entrarGoogle(){
+  if(!FS)return 'Conectando con la base de datos… espera unos segundos y vuelve a probar.';
+  const r=await usarGoogle();if(r)return r;
+  const c=await cuentaGoogle();if(!c)return 'nuevo';
+  try{await bind(c.key,c.pid,c.nombre||'');lsSet('prot',c.pid);FS.prot=true;await pull(true);pushRank.last=null;save();return ''}
+  catch(e){return 'No se ha podido entrar. Inténtalo de nuevo.'}
+}
+// Perfil nuevo creado directamente con Google (sin PIN): su clave es aleatoria, así que nadie puede adivinarla.
+async function crearConGoogle(name){
+  const {fs,db,uid}=FS,n=norm(name),nombre=name.trim();
+  try{
+    if((await fs.getDoc(fs.doc(db,'nombres',n))).exists())return 'Ese nombre ya está registrado. Si es tuyo, escribe también tu PIN; si no, añade tu apellido.';
+    await fs.setDoc(fs.doc(db,'nombres',n),{creado:Date.now()});
+    const pid=rnd(16),key='g-'+rnd(32);
+    await fs.setDoc(fs.doc(db,'perfiles',key),{estado:JSON.parse(JSON.stringify(S)),pid,nombre,creado:Date.now()});
+    await bind(key,pid,nombre);
+    await fs.setDoc(fs.doc(db,'duenos',pid),{uid,t:Date.now()});
+    await fs.setDoc(fs.doc(db,'cuentas',uid),{key,pid,nombre});
+    lsSet('prot',pid);FS.prot=true;pushRank.last=null;save();return '';
+  }catch(e){return 'No se ha podido crear el perfil. Inténtalo de nuevo.'}
+}
+// Este navegador apunta a un perfil que ya está protegido con Google: se sale y se pide entrar con Google.
+function cuentaAjena(){if(cuentaAjena.hecho)return;cuentaAjena.hecho=true;lsSet('key','');lsSet('pid','');lsSet('nombre','');lsSet('dev-ok','');lsSet('aviso-google','1');location.hash='';location.reload()}
 // ===== Contador de operaciones de Firebase (2/12): cuenta en este dispositivo lecturas, escrituras y eliminaciones por colección =====
 // Solo cuenta lo que pide la web; las lecturas que hacen las reglas de seguridad en el servidor no se ven desde aquí.
 const FSU={k:'fsuse',d:null,t:null,
@@ -1144,11 +1230,15 @@ async function connect(){
   try{
     const cfg=window.FIREBASE_CONFIG;if(!cfg||!cfg.apiKey){syncNote='Falta configurar Firebase.';if(!run)render();return}
     const V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
-    const [{initializeApp},{getAuth,signInAnonymously,onAuthStateChanged},fs]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
-    const appF=initializeApp(cfg),auth=getAuth(appF),db=fs.getFirestore(appF);
-    const u=await new Promise((res,rej)=>{const off=onAuthStateChanged(auth,x=>{if(x){off();res(x)}});signInAnonymously(auth).catch(rej)});
-    FS={fs:fsCount(fs),db,uid:u.uid,app:appF,B};
-    const key=lsGet('key'),pid=lsGet('pid');
+    const [{initializeApp},A,fs]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+    const appF=initializeApp(cfg),auth=A.getAuth(appF),db=fs.getFirestore(appF);
+    // Seguridad (11/12): si este navegador ya entró con Google se respeta esa sesión; si no, sesión anónima como siempre.
+    await auth.authStateReady();if(!auth.currentUser)await A.signInAnonymously(auth);
+    const u=auth.currentUser;
+    FS={fs:fsCount(fs),db,uid:u.uid,app:appF,B,auth,A,google:!u.isAnonymous};
+    let key=lsGet('key'),pid=lsGet('pid');
+    if(FS.google&&!(key&&pid&&NAME)){const c=await cuentaGoogle();if(c){key=c.key;pid=c.pid;NAME=c.nombre||'';lsSet('nombre',NAME)}}
+    FS.prot=FS.google&&!!pid&&lsGet('prot')===pid;
     if(await comprobarBloqueo(pid)){render();return}
     if(key&&pid&&NAME){await bind(key,pid,NAME);await pull(true);await cargarSabotajes(true);await cargarLanzados(true);pushRank.last=null;save();if(pushState()==='on')enablePush(true)}
     adminTab();
@@ -1533,8 +1623,16 @@ function avisoUnico(){
   const sab=SAB.length;
   if(sab)return sabMsg();
   if(LANZ.length)return lanzBar();
-  return pushBox();
+  return protBox()||pushBox();
 }
+function protBox(){
+  if(!FS||!FS.A||FS.prot||OPOID==='toledo')return '';
+  if(Date.now()-(+lsGet('prot-luego')||0)<7*864e5)return '';
+  return `<div class="pushbox una protbox"><div><b>Protege tu perfil</b><span id="pre" class="pe"></span></div><button class="btn gprotb" id="bProt" aria-label="Proteger con Google"><svg class="gico" viewBox="0 0 48 48" width="16" height="16" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Google</span></button><button class="x" id="bProtNo" aria-label="Ahora no">×</button></div>`;
+}
+function bindProt(){const b=document.getElementById('bProt'),no=document.getElementById('bProtNo');
+  if(no)no.onclick=()=>{lsSet('prot-luego',String(Date.now()));render()};
+  if(b)b.onclick=async()=>{b.disabled=true;const r=await proteger();b.disabled=false;if(r==='cancel')return;if(r){const pe=document.getElementById('pre');pe.textContent=r;return}render()}}
 function comBar(){
   if(!PID)return '';
   const sab=SAB.length;
@@ -1751,10 +1849,10 @@ function home(){
   ${avisoUnico()}</div>
   <div id="pie" style="margin-top:auto;padding-top:calc(14px*var(--k,1));width:fit-content;max-width:100%;margin-left:auto;margin-right:auto">
   ${syncNote?`<p class="note" style="margin:0 0 6px">${syncNote}</p>`:''}
-  <div class="pie2"><nav class="cta2 gl" aria-label="Cuenta"><a href="#" id="chName">Cambiar PIN</a><a href="#" id="chNom">Cambiar nombre</a><a href="#" id="lo">Salir</a></nav><span class="pie2b"><a href="#practica" class="mate2 gl" title="Practicar el minijuego" aria-label="Practicar el minijuego">+ − × ÷</a>${temaBtn()}</span></div></div></div>`;
+  <div class="pie2"><nav class="cta2 gl" aria-label="Cuenta">${FS&&FS.prot?'<span class="gprot" title="Perfil protegido con Google" aria-label="Perfil protegido con Google"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span>':'<a href="#" id="chName">Cambiar PIN</a>'}<a href="#" id="chNom">Cambiar nombre</a><a href="#" id="lo">Salir</a></nav><span class="pie2b"><a href="#practica" class="mate2 gl" title="Practicar el minijuego" aria-label="Practicar el minijuego">+ − × ÷</a>${temaBtn()}</span></div></div></div>`;
   bindTira();bindPush();bindComBar();
   bindTema();
-  document.getElementById('chName').onclick=e=>{e.preventDefault();askName(true)};document.getElementById('chNom').onclick=e=>{e.preventDefault();askName('nombre')};
+  const chN=document.getElementById('chName');if(chN)chN.onclick=e=>{e.preventDefault();askName(true)};document.getElementById('chNom').onclick=e=>{e.preventDefault();askName('nombre')};
   document.getElementById('lo').onclick=e=>{e.preventDefault();logout()};
   pintaNov();pintaDsp();cuentaTick();
   encajarHome();ajustarPie();
@@ -2431,28 +2529,40 @@ function finish(){
   document.getElementById('h').onclick=()=>go('inicio');
 }
 
-function askName(change){   // change: false = entrar · true = cambiar PIN · 'nombre' = cambiar nombre
-  homeBtn.hidden=true;const cn=change==='nombre',st='font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)';
+function askName(change){   // change: false = entrar · true = cambiar PIN · 'nombre' = cambiar nombre · 'google' = primera vez con esta cuenta de Google
+  homeBtn.hidden=true;const cn=change==='nombre',gn=change==='google',pinOk=!(cn&&FS&&FS.prot),st='font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)';
+  const avisoG=!change&&lsGet('aviso-google');
+  const correo=gn&&FS&&FS.auth&&FS.auth.currentUser&&FS.auth.currentUser.email||'';
   app.innerHTML=`<form id="nf" class="mode" style="max-width:420px;margin:24px auto">
-  <h2>${cn?'Cambiar nombre':change?'Cambiar PIN':'Entrar'}</h2>
-  ${cn?'<p>Conservas tu progreso y tu puesto en el ranking.</p>':change?'':'<p>¿Primera vez? Elige el PIN que quieras.</p>'}
-  ${!change||cn?`<label class="sr" for="nm">${cn?'Nombre nuevo':'Nombre y apellido'}</label><input id="nm" maxlength="30" autocomplete="name" placeholder="${cn?'Nombre nuevo':'Nombre y apellido'}" style="${st}">`:''}
-  <label class="sr" for="pn">${cn?'PIN actual':'PIN de 4 dígitos'}</label>
-  <input id="pn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="ne" placeholder="${cn?'Tu PIN actual':'PIN de 4 dígitos'}" style="${st};letter-spacing:6px;font-family:monospace">
-  <label class="showpin"><input type="checkbox" id="sp"> Mostrar PIN</label>
+  <h2>${gn?'Casi está':cn?'Cambiar nombre':change?'Cambiar PIN':'Entrar'}</h2>
+  ${!change?`${avisoG?'<p class="note" style="margin:0">Tu perfil está protegido con Google.</p>':''}<button type="button" class="btn gbtn" id="gIn"><svg class="gico" viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Entrar con Google</span></button><div class="osep" aria-hidden="true"><span>o</span></div>`:''}
+  ${gn?`<p>¿Ya tenías perfil? Escribe tu nombre y tu PIN. ¿Eres nuevo? Solo tu nombre.</p>`:cn?'<p>Conservas tu progreso y tu puesto en el ranking.</p>':change?'':'<p>¿Primera vez? Elige el PIN que quieras.</p>'}
+  ${!change||cn||gn?`<label class="sr" for="nm">${cn?'Nombre nuevo':'Nombre y apellido'}</label><input id="nm" maxlength="30" autocomplete="name" placeholder="${cn?'Nombre nuevo':'Nombre y apellido'}" style="${st}">`:''}
+  ${pinOk?`<label class="sr" for="pn">${cn?'PIN actual':'PIN de 4 dígitos'}</label>
+  <input id="pn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="ne" placeholder="${cn?'Tu PIN actual':gn?'PIN (si ya tenías perfil)':'PIN de 4 dígitos'}" style="${st};letter-spacing:6px;font-family:monospace">
+  <label class="showpin"><input type="checkbox" id="sp"> Mostrar PIN</label>`:''}
   <p id="ne" style="color:var(--kot);font-size:13px;margin:0" role="alert" aria-live="polite" hidden></p>
-  <button class="btn" id="nb">${cn?'Guardar nombre':change?'Guardar PIN':'Entrar'}</button>${change?'<button type="button" class="btn sec" id="nc">Cancelar</button>':''}</form>`;
+  <button class="btn" id="nb">${gn?'Continuar':cn?'Guardar nombre':change?'Guardar PIN':'Entrar'}</button>${change&&!gn?'<button type="button" class="btn sec" id="nc">Cancelar</button>':''}
+  ${gn?`<p class="note" style="margin:0;text-align:center">${esc(correo)} · <a href="#" id="gOut">Usar otra cuenta</a></p>`:''}</form>`;
+  const gIn=document.getElementById('gIn');
+  if(gIn)gIn.onclick=async()=>{gIn.disabled=true;const r=await entrarGoogle();gIn.disabled=false;
+    if(r==='nuevo')return askName('google');if(r==='cancel')return;if(r){const ne=document.getElementById('ne');ne.textContent=r;ne.hidden=false;return}
+    go(OPOID==='toledo'?'toledo/territorio':'inicio');render()};
+  const gOut=document.getElementById('gOut');if(gOut)gOut.onclick=e=>{e.preventDefault();logout()};
   const ne=document.getElementById('ne'),nm=document.getElementById('nm'),pn=document.getElementById('pn'),nb=document.getElementById('nb'),sp=document.getElementById('sp');
   if(cn)nm.value=NAME;
   if(sp)sp.onchange=()=>{pn.type=sp.checked?'text':'password';pn.focus()};
   (nm||pn).focus();[nm,pn].forEach(x=>x&&(x.oninput=()=>ne.hidden=true));
   const nc=document.getElementById('nc');if(nc)nc.onclick=()=>go('inicio');
   document.getElementById('nf').onsubmit=async e=>{e.preventDefault();
-    const name=nm?nm.value.trim():NAME,pin=pn.value.trim();
+    const name=nm?nm.value.trim():NAME,pin=pn?pn.value.trim():'';
     const err=msg=>{ne.textContent=msg;ne.hidden=false};
-    if((!change||cn)&&norm(name).length<2)return err('Escribe tu nombre para continuar.');
-    if(!/^[0-9]{4}$/.test(pin))return err('El PIN tiene que tener 4 números.');
-    nb.disabled=true;const r=cn?await changeName(name,pin):change?await changePin(pin):await login(name,pin);nb.disabled=false;
+    if((!change||cn||gn)&&norm(name).length<2)return err('Escribe tu nombre para continuar.');
+    if(pinOk&&!(gn&&!pin)&&!/^[0-9]{4}$/.test(pin))return err('El PIN tiene que tener 4 números.');
+    nb.disabled=true;let r;
+    if(gn)r=pin?(await login(name,pin))||(await reclamar()):await crearConGoogle(name);
+    else r=cn?await changeName(name,pin):change?await changePin(pin):await login(name,pin);
+    nb.disabled=false;
     if(r)return err(r);go(OPOID==='toledo'?'toledo/territorio':'inicio');render()};
 }
 let lastPend=null,lastHora=null;
