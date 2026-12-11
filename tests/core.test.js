@@ -48,3 +48,26 @@ test('verde desde el 70 % del plazo máximo (9/12)', async ()=>{
   setTopeVerde(30);assert.equal(classifyCard({phase:'learning',nominalInterval:12}),'learning','con tope 30, hace falta más de 21');
   setTopeVerde(16);
 });
+
+// v7: escalera que acelera (11/12)
+function escalera(notas,extra={}){
+  const cfg={week:{1:1,2:1,3:1,4:1,5:1,6:1,0:1},timezone:'Europe/Madrid'};
+  let c={id:'x',phase:'new',...extra},t=Date.UTC(2027,0,4,9);const out=[];
+  for(const g of notas){const r=answerCard(c,g,t,cfg);c=r.card;out.push(r.intervalMs>=DAY_MS?Math.round(r.intervalMs/DAY_MS):'m');t=Math.max(c.dueAt,t+60000);}
+  return {out,c};
+}
+test('v7: una tarjeta que siempre se acierta sube 1, 2, 4, 6, 9, 12 días y se gradúa con el tope',()=>{
+  const {out,c}=escalera(Array(7).fill('good'));
+  assert.deepEqual(out,[1,2,4,6,9,12,16]);assert.equal(c.phase,'review');assert.equal(c.bienSeguidas,undefined);
+});
+test('v7: «Difícil» reinicia la racha y se vuelve a subir de uno en uno',()=>{
+  const {out}=escalera(['good','good','good','hard','good','good','good']);
+  assert.deepEqual(out,[1,2,4,3,4,6,8]);
+});
+test('v7: la racha solo vale si la última nota fue «Bien» (otro dispositivo con la versión anterior)',()=>{
+  const cfg={week:{1:1,2:1,3:1,4:1,5:1,6:1,0:1},timezone:'Europe/Madrid'};
+  const base={id:'x',phase:'learning',stepIndex:5,nominalInterval:4,bienSeguidas:4,lastAnsweredAt:Date.UTC(2027,0,4,9)};
+  const t=Date.UTC(2027,0,8,9);
+  assert.equal(answerCard({...base,lastGrade:'good'},'good',t,cfg).card.stepIndex,8);   // racha 5 → salta 3
+  assert.equal(answerCard({...base,lastGrade:'hard'},'good',t,cfg).card.stepIndex,6);   // racha ignorada → salta 1
+});

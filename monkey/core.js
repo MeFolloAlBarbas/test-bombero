@@ -1,4 +1,11 @@
-export const ALGORITHM_VERSION = 6;
+export const ALGORITHM_VERSION = 7;
+// v7 (11/12): (1) Escalera que acelera: en aprendizaje, cada «Bien» seguido salta más escalones (1, 2, 2, 3, 3, 4…: una tarjeta que
+// siempre se acierta vuelve a 1, 2, 4, 6, 9 y 12 días y se gradúa con el tope); «Difícil» u «Otra vez» reinician la racha y se vuelve
+// a subir de uno en uno. La racha se guarda en bienSeguidas y solo vale si la última nota fue «Bien» (si otro dispositivo con la
+// versión anterior respondió otra cosa, se ignora). Las tarjetas que ya están en la escalera siguen en su escalón.
+// (2) Al repartir, la media jornada pesa algo más (capacidad^1,25), para que el sábado no vaya más cargado que un día entero.
+// En simulación con 10.000 tarjetas: −12 % de respuestas al día y el sábado parejo; los olvidos al volver otro día pasan del 6,2 al 7,7 %.
+// Ninguna fecha ya puesta se mueve.
 // v6 (3/12): calendario estricto. Los intervalos se cuentan en días de calendario (la memoria no descansa el domingo) y una
 // tarjeta nunca vuelve más tarde del tope (16 días): si cae en descanso, se adelanta. La media jornada solo recibe la mitad de carga.
 // v5 (3/12): la media jornada cuenta como medio día en los intervalos (días de estudio con peso).
@@ -83,7 +90,7 @@ export function balancedDay(start,n,calendar=DEFAULT_CONFIG.week,load=null,natur
     const score=((Number(load?.(k))||0)+1)/f*(1+.08*Math.abs(off))+(off<0?1e-6:0)+Math.abs(off)*1e-7;if(score<bestScore){bestScore=score;best=k;}}
   return best||addEffectiveDays(nominal,1,calendar);
 }
-// Calendario estricto (3/12): los días cuentan como días de calendario (la memoria no descansa el domingo) y la tarjeta
+// Calendario estricto (3/12; v7: la media jornada se divide por 0,5^1,25 al comparar cargas): los días cuentan como días de calendario (la memoria no descansa el domingo) y la tarjeta
 // NUNCA vuelve más tarde del tope: si su día cae en descanso, se adelanta al día de estudio anterior. El reparto de carga
 // solo mueve dentro de [día previsto − margen, tope] y nunca a un descanso; a igualdad, gana el día más temprano.
 export function strictDay(start,n,calendar=DEFAULT_CONFIG.week,load=null,max=16){
@@ -93,7 +100,7 @@ export function strictDay(start,n,calendar=DEFAULT_CONFIG.week,load=null,max=16)
   let best=null,bestScore=Infinity;
   for(const d of cands){const k=keyFromDayNumber(d),f=effectiveFactor(k,calendar);if(f<=0)continue;const off=d-nominal;
     if(!load){const score=Math.abs(off)+(off>0?.5:0);if(score<bestScore){bestScore=score;best=k;}continue;}   // sin datos de carga: el día de estudio más cercano (antes, mejor)
-    const score=((Number(load?.(k))||0)+1)/f*(1+.08*Math.abs(off))+(off>0?1e-6:0)+Math.abs(off)*1e-7;if(score<bestScore){bestScore=score;best=k;}}
+    const score=((Number(load?.(k))||0)+1)/Math.pow(f,1.25)*(1+.08*Math.abs(off))+(off>0?1e-6:0)+Math.abs(off)*1e-7;if(score<bestScore){bestScore=score;best=k;}}
   if(best)return best;
   // Sin hueco antes (p. ej., 1 día desde el sábado con el domingo de descanso): el primer día de estudio después.
   return nextEffectiveDay(keyFromDayNumber(nominal),calendar,true);
@@ -194,23 +201,23 @@ export function answerCard(card,grade,answeredAt=Date.now(),config={}){
   // Días de retraso reales: los que pasaron más allá del día que se le asignó (el reparto puede mover ±1–2 días sin que eso cuente como retraso).
   const planned=Number.isFinite(card.dueGap)?card.dueGap:null,overdueBy=d=>Math.max(0,late-(planned??d));
   if(fromPhase==='new'){
-    c.phase='learning';c.stepIndex=0;
+    c.phase='learning';c.stepIndex=0;c.bienSeguidas=0;
     if(grade==='again'){c.stepIndex=0;intervalMs=cfg.learningSteps[0];}
     else if(grade==='hard'){c.stepIndex=1;intervalMs=cfg.learningSteps[1];}
     else {c.stepIndex=2;intervalMs=cfg.learningSteps[2];}
   } else if(fromPhase==='learning'){
     const k=c.stepIndex||0,steps=cfg.learningSteps.filter(ms=>ms<MAX*DAY_MS);
-    if(grade==='again'){
+    if(grade==='again'){c.bienSeguidas=0;
       const stepMs=steps[k]||0;
       if(stepMs>=2*DAY_MS){c.phase='relearning';c.stepIndex=0;c.frozenInterval=clamp(Math.round(stepMs/DAY_MS),1,MAX);c.lapses=(c.lapses||0)+1;intervalMs=cfg.relearningStepMs;}
       else {c.stepIndex=0;intervalMs=steps[0];}
     }
-    else if(grade==='hard'){c.stepIndex=Math.max(0,k-1);intervalMs=steps[c.stepIndex];}   // Difícil: baja un escalón (desde 15 min se queda en 15 min)
-    else if(k>=steps.length-1){c.phase='review';c.stepIndex=null;c.nominalInterval=MAX;c.frozenInterval=null;intervalMs=MAX*DAY_MS;graduated=true;}
-    else {c.stepIndex=k===0?2:k+1;
+    else if(grade==='hard'){c.bienSeguidas=0;c.stepIndex=Math.max(0,k-1);intervalMs=steps[c.stepIndex];}   // Difícil: baja un escalón (desde 15 min se queda en 15 min)
+    else if(k>=steps.length-1){c.phase='review';c.stepIndex=null;c.nominalInterval=MAX;c.frozenInterval=null;delete c.bienSeguidas;intervalMs=MAX*DAY_MS;graduated=true;}
+    else {const racha=k>=2?(card.lastGrade==='good'?(Number(card.bienSeguidas)||0):0)+1:0;c.bienSeguidas=racha;c.stepIndex=k===0?2:k+Math.max(1,1+Math.floor(racha/2));
       // Acierto con retraso: si aguantó más días de los previstos, el siguiente escalón es al menos «días reales + 1».
       const stepDays=Math.round((steps[k]||0)/DAY_MS);if(stepDays>=1&&overdueBy(stepDays)>0){const target=stepDays+overdueBy(stepDays)+1;let idx=steps.findIndex((ms,i)=>i>k&&ms>=target*DAY_MS);if(idx<0||target>=MAX)idx=steps.length;c.stepIndex=Math.max(c.stepIndex,idx);}
-      if(c.stepIndex>=steps.length){c.phase='review';c.stepIndex=null;c.nominalInterval=MAX;c.frozenInterval=null;intervalMs=MAX*DAY_MS;graduated=true;}else intervalMs=steps[c.stepIndex];}
+      if(c.stepIndex>=steps.length){c.phase='review';c.stepIndex=null;c.nominalInterval=MAX;c.frozenInterval=null;delete c.bienSeguidas;intervalMs=MAX*DAY_MS;graduated=true;}else intervalMs=steps[c.stepIndex];}
   } else if(fromPhase==='review'){
     const I=clamp(c.nominalInterval||1,1,MAX);
     if(grade==='again'){c.phase='relearning';c.stepIndex=0;c.frozenInterval=I;c.lapses=(c.lapses||0)+1;intervalMs=cfg.relearningStepMs;}

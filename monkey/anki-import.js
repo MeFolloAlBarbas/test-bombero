@@ -1,7 +1,7 @@
-import {readZip,sha256} from './zip-reader.js?v=1797021298';
-import {SQLiteReader} from './sqlite-reader.js?v=1797021298';
-import {putMedia,deleteMedia,getMedia,getAll,getOne,putOne} from './storage.js?v=1797021298';
-import {localDayKey} from './core.js?v=1797021298';
+import {readZip,sha256} from './zip-reader.js?v=1797025830';
+import {SQLiteReader} from './sqlite-reader.js?v=1797025830';
+import {putMedia,deleteMedia,getMedia,getAll,getOne,putOne} from './storage.js?v=1797025830';
+import {localDayKey} from './core.js?v=1797025830';
 
 const MAX_TOTAL=2*1024**3,MAX_FILE=512*1024**2,MAX_MEDIA=100000;
 const FIELD_SEP='\x1f';
@@ -113,7 +113,7 @@ async function decompressZstd(bytes,{maxOutput=MAX_FILE}={}){
   }
   // Current Chrome/Chrome Android do not consistently expose Zstandard in
   // DecompressionStream. Prefer the locally bundled decoder in the import worker.
-  const {decodeZstd}=await import('./zstd-decoder.js?v=1797021298');
+  const {decodeZstd}=await import('./zstd-decoder.js?v=1797025830');
   return decodeZstd(bytes,{maxOutput});
 }
 export async function analyzeAnkiFile(file,{onProgress=()=>{},signal,timezone='Europe/Madrid'}={}){
@@ -183,7 +183,7 @@ export async function stageAndActivateImport(db,analysis,{mode='merge',onProgres
     const maps={decks:'generationDecks',notes:'generationNotes',cards:'generationCards',templates:'generationTemplates',reviews:'generationReviews'};
     const items=[...importDecks.map(x=>['decks',x]),...importNotes.map(x=>['notes',x]),...importCards.map(x=>['cards',x]),...analysis.templates.map(x=>['templates',x]),...(analysis.reviews||[]).map(x=>['reviews',x])];
     let completed=0;for(let i=0;i<items.length;i+=200){if(signal?.aborted)throw new DOMException('Importación cancelada','AbortError');const chunk=items.slice(i,i+200),storeNames=[...new Set(chunk.map(x=>maps[x[0]]))],tx=db.transaction(storeNames,'readwrite');
-      for(const [logical,value] of chunk){const old=logical==='cards'?oldById.get(value.id):null;let v={...value,generation,collectionId:analysis.sourceKey};if(logical==='notes'&&editedNotes.has(v.id)){replacedNotes.add(v.id);v.contentReplacedAt=repAt;}if(old){if(old.localContentOverride&&replaceEdited){replacedCards.add(v.id);v.contentReplacedAt=repAt;}else if(old.localContentOverride){for(const k of ['frontHtml','backHtml','css','tags','fields','templateId','templateName','cardType','noteType'])if(old[k]!==undefined)v[k]=old[k];v.localContentOverride=true;}for(const k of ['phase','stepIndex','nominalInterval','frozenInterval','dueAt','dueDay','dueKind','suspended','conflict','introducedDay','introducedAt','lastAnsweredAt','schedulerAlgorithmVersion','calendarConfigVersion','revision','createdAt','firstAnsweredAt','plannedDay','previousPlannedDay','deletedAt','tombstone','buried','buriedUntilDay','monkeyReviewCount','monkeyAgain','monkeyHard','monkeyGood','monkeyLapses','monkeyScoreSum','monkeyHistory','fsrsS','fsrsD','catchUp','leechAck'])if(old[k]!==undefined)v[k]=old[k];if((old.monkeyReviewCount||0)>0&&old.fsrsS===undefined){delete v.fsrsS;delete v.fsrsD;}v.reviewCount=(v.reviewCount||0)+(old.monkeyReviewCount||0);v.lapses=(v.lapses||0)+(old.monkeyLapses||0);v.reviewFailures=v.lapses;v.totalResponses=(v.sourceReviewCount||0)+(old.monkeyReviewCount||0);v.totalAgain=(v.totalAgain||0)+(old.monkeyAgain||0);v.totalHard=(v.totalHard||0)+(old.monkeyHard||0);v.totalGood=(v.totalGood||0)+(old.monkeyGood||0);v.scoreSum=(v.scoreSum||0)+(old.monkeyScoreSum||0);v.recentHistory=[...(v.recentHistory||[]),...(old.monkeyHistory||[])].sort((a,b)=>(a.answeredAt||0)-(b.answeredAt||0)).slice(-10);v.orphan=false;delete v.orphanedAt;}
+      for(const [logical,value] of chunk){const old=logical==='cards'?oldById.get(value.id):null;let v={...value,generation,collectionId:analysis.sourceKey};if(logical==='notes'&&editedNotes.has(v.id)){replacedNotes.add(v.id);v.contentReplacedAt=repAt;}if(old){if(old.localContentOverride&&replaceEdited){replacedCards.add(v.id);v.contentReplacedAt=repAt;}else if(old.localContentOverride){for(const k of ['frontHtml','backHtml','css','tags','fields','templateId','templateName','cardType','noteType'])if(old[k]!==undefined)v[k]=old[k];v.localContentOverride=true;}for(const k of ['phase','stepIndex','nominalInterval','frozenInterval','dueAt','dueDay','dueKind','suspended','conflict','introducedDay','introducedAt','lastAnsweredAt','schedulerAlgorithmVersion','calendarConfigVersion','revision','createdAt','firstAnsweredAt','plannedDay','previousPlannedDay','deletedAt','tombstone','buried','buriedUntilDay','monkeyReviewCount','monkeyAgain','monkeyHard','monkeyGood','monkeyLapses','monkeyScoreSum','monkeyHistory','fsrsS','fsrsD','catchUp','leechAck','lastGrade','bienSeguidas'])if(old[k]!==undefined)v[k]=old[k];if((old.monkeyReviewCount||0)>0&&old.fsrsS===undefined){delete v.fsrsS;delete v.fsrsD;}v.reviewCount=(v.reviewCount||0)+(old.monkeyReviewCount||0);v.lapses=(v.lapses||0)+(old.monkeyLapses||0);v.reviewFailures=v.lapses;v.totalResponses=(v.sourceReviewCount||0)+(old.monkeyReviewCount||0);v.totalAgain=(v.totalAgain||0)+(old.monkeyAgain||0);v.totalHard=(v.totalHard||0)+(old.monkeyHard||0);v.totalGood=(v.totalGood||0)+(old.monkeyGood||0);v.scoreSum=(v.scoreSum||0)+(old.monkeyScoreSum||0);v.recentHistory=[...(v.recentHistory||[]),...(old.monkeyHistory||[])].sort((a,b)=>(a.answeredAt||0)-(b.answeredAt||0)).slice(-10);v.orphan=false;delete v.orphanedAt;}
         const store=maps[logical];tx.objectStore(store).put({...v,key:`${generation}:${v.id}`});}
       await txComplete(tx);completed+=chunk.length;record.progress=Math.round(completed/items.length*70);record.updatedAt=Date.now();await putOne(db,'imports',record);report({phase:'staging',percent:40+record.progress*.5,message:`Preparando ${completed}/${items.length} elementos…`});}
     // Tarjetas que ya tenías de este mazo y que no vienen en el archivo (p. ej., exportaste solo las 10 nuevas):

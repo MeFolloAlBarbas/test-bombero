@@ -2,7 +2,7 @@
 // Los datos salen del temario de Toledo y viajan cifrados igual que el temario
 // (temario/toledo/territorio.json.enc): se descifran en el navegador con la clave del temario.
 // Las tarjetas se programan con answerCard() de Monkey (mismos botones e intervalos).
-import {answerCard,localDayKey,DEFAULT_CONFIG} from './core.js?v=1797021298';
+import {answerCard,localDayKey,DEFAULT_CONFIG} from './core.js?v=1797025830';
 
 // 10/12 (usuario): «no debería pedir contraseña a nadie para entrar a Territorio. El temario está cifrado; el mapa, no».
 // El mapa y sus datos van sin cifrar; solo las 10 preguntas tipo examen (copiadas del documento 16 del temario) siguen
@@ -442,7 +442,7 @@ export function responder(s,idTarjeta,nota,ahora=Date.now(),config={}){
 // ---------- Sincronización entre dispositivos (9/12) ----------
 // Un solo documento por persona (monkey/{pid}/opos/toledo/territorio/estado) con el estado compacto de cada tarjeta.
 // Al juntar dos estados, de cada tarjeta gana la respuesta más reciente; el historial se une sin repetir.
-const CAMPOS_CARTA=['id','phase','stepIndex','nominalInterval','frozenInterval','lapses','reviewFailures','dueAt','dueDay','dueKind','dueGap','lastAnsweredAt','firstAnsweredAt','lastGrade','totalResponses','totalAgain','totalHard','totalGood','scoreSum','reviewCount','revision','calendarConfigVersion','schedulerAlgorithmVersion','updatedAt','recentHistory'];
+const CAMPOS_CARTA=['id','phase','stepIndex','nominalInterval','frozenInterval','lapses','reviewFailures','dueAt','dueDay','dueKind','dueGap','lastAnsweredAt','firstAnsweredAt','lastGrade','totalResponses','totalAgain','totalHard','totalGood','scoreSum','reviewCount','revision','calendarConfigVersion','schedulerAlgorithmVersion','updatedAt','recentHistory','bienSeguidas'];
 export function compactar(s){
   const c={};for(const [id,x] of Object.entries(s.cartas||{})){const o={};for(const k of CAMPOS_CARTA){const v=x[k];if(v===undefined||v===null)continue;o[k]=k==='recentHistory'?v.slice(-5):v;}c[id]=o;}
   return JSON.stringify({v:1,c,l:(s.log||[]).slice(-600),n:s.nuevas||null,cf:s.config||null,lp:s.lp||null,ri:s.reinicio||null});
