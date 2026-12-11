@@ -2,6 +2,11 @@
  "tipo": "libro-indice",
  "temas": [
   {
+   "slug": "electricidad",
+   "tema": "Electricidad",
+   "fichas": 7
+  },
+  {
    "slug": "hidraulica",
    "tema": "Hidráulica",
    "fichas": 8
