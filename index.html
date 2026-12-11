@@ -913,6 +913,7 @@ html.hv-on{overflow:hidden}
 <script>
 {
 const LS='bm-test-v1',HOURS=Dia.HORAS;
+const API_URL='https://test-bombero-api.pedro-ireneo.workers.dev';let DATC=null;
 let BLOQ=false,LAB={par:[],err:[]},GLOS=[],RANK=null,FS=null,NAME='',BANK=[],S={stats:{},fallos:[],daily:{},start:null},run=null,DB=null,saving=Promise.resolve(),syncNote='';
 const app=document.getElementById('app'),homeBtn=document.getElementById('goHome');
 window.MonkeyContext=()=>({pid:PID||lsGet('pid')||'',uid:FS?.uid||'',name:NAME||lsGet('nombre')||'',fs:FS?.bound?FS.fs:undefined,db:FS?.bound?FS.db:undefined});/* Monkey sincroniza solo cuando este dispositivo ya está vinculado a tu perfil (si no, las reglas lo rechazan) */
@@ -2573,7 +2574,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
 }
 let lastPend=null,lastHora=null;
 // Al cambiar la hora se vuelven a leer plan.json y preguntas.json (por si el calendario ha cambiado)
-function recargarDatos(){return Promise.all([fetch('preguntas.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('plan.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()})]).then(([d,p])=>{if(Array.isArray(d)&&d.length)BANK=d;if(p&&typeof p==='object')FIXED=p}).catch(()=>{})}
+function recargarDatos(){return traerDatos(DATC).then(c=>{DATC=c;BANK=c.d;FIXED=c.p;bmIdb('readwrite',st=>st.put(c,'bank')).catch(()=>{})}).catch(()=>{})}
 setInterval(()=>{if(!BANK.length)return;const m=madrid(),hk=m.key+'-'+m.hour;if(lastHora!==null&&hk!==lastHora){lastHora=hk;recargarDatos().then(chkPend);return}lastHora=hk;chkPend()},30000);
 function chkPend(){if(!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ)showMaquina();const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
 homeBtn.onclick=()=>go(OPOID==='toledo'?'toledo/territorio':'inicio');
@@ -2657,16 +2658,22 @@ fetch('glosario.json',{cache:'no-cache'}).then(r=>r.json()).then(g=>{GLOS=g;glos
 if((location.hash==='#tarjetas'||location.hash.startsWith('#toledo'))&&NAME&&lsGet('key')){try{render()}catch(e){}}
 /* (3/12) Arranque inmediato: se pinta con la última copia guardada de las preguntas y el calendario (si trae las de hoy) y,
    a la vez, se descargan las actuales; si han cambiado, se cambian por debajo y se repinta (no a mitad de una pregunta). */
-(()=>{const idb=(mode,fn)=>new Promise((res,rej)=>{const o=indexedDB.open('bm-cache',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onerror=()=>rej(o.error);
+/* (11/12) Las preguntas vienen del servidor de Cloudflare (/datos): el calendario entero, pero solo las preguntas cuyas horas ya han llegado.
+   La copia guardada se completa con lo nuevo (?desde=último día visto) para no bajar otra vez lo que ya se tiene. */
+const bmIdb=(mode,fn)=>new Promise((res,rej)=>{const o=indexedDB.open('bm-cache',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onerror=()=>rej(o.error);
     o.onsuccess=()=>{const db=o.result,tx=db.transaction('kv',mode),r=fn(tx.objectStore('kv'));tx.oncomplete=()=>{db.close();res(r&&r.result)};tx.onerror=()=>{db.close();rej(tx.error)}}});
+async function traerDatos(prev){const ok=prev&&prev.hoy&&Array.isArray(prev.d);
+  const r=await fetch(API_URL+'/datos'+(ok?'?desde='+prev.hoy:''),{cache:'no-store'});if(!r.ok)throw new Error('datos '+r.status);const x=await r.json();
+  const m=new Map((ok?prev.d:[]).map(q=>[q.id,q]));for(const q of x.banco||[])m.set(q.id,q);
+  const d=[...m.values()],p=x.plan||{};return {d,p,hoy:x.hoy,g:d.length+':'+JSON.stringify(p)}}
+(()=>{const idb=bmIdb;
   let started=false,sig='';
   const start=(d,p,g)=>{BANK=d;FIXED=p||{};sig=g;render();if(!started){started=true;connect()}};
-  const covers=c=>{const ids=(c.p||{})[madrid().key];if(!ids)return false;const have=new Set(c.d.map(q=>q.id));return ids.every(id=>have.has(id))};
-  idb('readonly',st=>st.get('bank')).then(c=>{if(!started&&c&&Array.isArray(c.d)&&covers(c))start(c.d,c.p,c.g)}).catch(()=>{});
-  Promise.all([fetch('preguntas.json',{cache:'no-cache'}).then(r=>r.text()),fetch('plan.json',{cache:'no-cache'}).then(r=>r.ok?r.text():'{}').catch(()=>'{}')]).then(([dt,pt])=>{
-    const g=dt.length+':'+pt,d=JSON.parse(dt),p=JSON.parse(pt||'{}');
-    if(g!==sig)idb('readwrite',st=>st.put({d,p,g},'bank')).catch(()=>{});
-    if(!started)start(d,p,g);else if(g!==sig){BANK=d;FIXED=p||{};sig=g;if(!run)render()}
+  const covers=c=>{const k=madrid(),ids=(c.p||{})[k.key];if(!ids)return false;const have=new Set(c.d.map(q=>q.id));return hrs(k.key).every((h,i)=>abre(h)>k.hour||ids[i]==null||have.has(ids[i]))};
+  idb('readonly',st=>st.get('bank')).then(c=>{if(!started&&c&&c.hoy&&Array.isArray(c.d)&&covers(c)){DATC=c;start(c.d,c.p,c.g)}return c}).catch(()=>null).then(c=>traerDatos(c&&c.hoy?c:null)).then(c=>{
+    DATC=c;const g=c.g;
+    if(g!==sig)idb('readwrite',st=>st.put(c,'bank')).catch(()=>{});
+    if(!started)start(c.d,c.p,g);else if(g!==sig){BANK=c.d;FIXED=c.p||{};sig=g;if(!run)render()}
   }).catch(()=>{if(!started){app.innerHTML='<p class="empty" role="alert">No se han podido cargar las preguntas.</p><div class="nav" style="justify-content:center"><button class="btn" id="retryLoad">Reintentar</button></div>';document.getElementById('retryLoad').onclick=()=>location.reload();}});})();
 }
 </script>
