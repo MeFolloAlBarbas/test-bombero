@@ -1,18 +1,18 @@
-import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask,respondidaTrasTarea,tareaCaducada} from './core.js?v=1797026859';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1797026859';
-import * as drive from './drive.js?v=1797026859';
-import {createSync} from './sync.js?v=1797026859';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1797026859';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797026859';
-import {planLoad,countStudyDays,previsionCarga} from './reparto.js?v=1797026859';
-import {parseSearch,searchCards} from './search.js?v=1797026859';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797026859';
-import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1797026859';
-import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1797026859';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1797026859';
-import {sha256 as sha256hex} from './zip-reader.js?v=1797026859';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1797026859';
-import {analyzeHtml,analyzeFields,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1797026859';
+import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask,respondidaTrasTarea,tareaCaducada} from './core.js?v=1797027487';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1797027487';
+import * as drive from './drive.js?v=1797027487';
+import {createSync} from './sync.js?v=1797027487';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1797027487';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797027487';
+import {planLoad,countStudyDays,previsionCarga} from './reparto.js?v=1797027487';
+import {parseSearch,searchCards} from './search.js?v=1797027487';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797027487';
+import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1797027487';
+import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1797027487';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1797027487';
+import {sha256 as sha256hex} from './zip-reader.js?v=1797027487';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1797027487';
+import {analyzeHtml,analyzeFields,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1797027487';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -114,7 +114,7 @@ function renderView(){$('.mk-ring',root)?.classList.toggle('on',planActive());if
 function treeRows(nodes,depth=0,action='study-deck'){return nodes.filter(nodoVisible).map(d=>{const counts=dueCountsFor(conExt([d.id,...collectDesc(d)]));const kids=d.children.filter(nodoVisible);const expanded=expandedDecks.has(d.id);const ext=action==='study-deck'?extDe(d.id):null;
   const izq=`<button class="mk-expand" data-action="expand" data-id="${esc(d.id)}" aria-label="${expanded?'Contraer':'Expandir'}" ${kids.length?'':'disabled'}>${kids.length?(expanded?'▾':'▸'):'·'}</button><button class="mk-deck-name" data-action="${action}" data-id="${esc(d.id)}">${esc(d.name)}</button><div class="mk-counts"><span class="new" title="">${counts.new}</span><span class="learning">${counts.learning}</span><span class="review">${counts.review}</span></div>`;
   let pieza='',panel='';if(ext){const n=cartasDe(new Set([ext.id,...collectDesc(ext.id)])).length;pieza=`<button class="mk-ext" data-action="ext" data-id="${esc(ext.id)}" aria-expanded="${extOpen===ext.id}" aria-label="${esc(`Extensión de ${d.name}: ${n} tarjetas, ${ext.extOn?'dentro del mazo':'fuera del mazo'}. Arrástrala hacia el mazo para meterla o hacia fuera para sacarla; púlsala para ver sus tarjetas.`)}"><b>Extensión</b><span>${n===1?'1 tarjeta':n+' tarjetas'}</span></button>`;if(extOpen===ext.id)panel=extPanelHTML(d,ext);}
-  return `<div class="mk-deck-wrap"><div class="mk-deck-row${ext?' con-ext'+(ext.extOn?' ext-on':''):''}${ext&&extFlash===d.id?' ext-flash':''}" data-deck="${esc(d.id)}" style="--depth:${depth}">${ext?`<div class="mk-par"><div class="mk-seg">${izq}</div>${pieza}</div>`:izq}<button class="mk-more" data-action="deck-menu" data-id="${esc(d.id)}" aria-label="Opciones del mazo">⋯</button>${masteryLine(d)}</div>${panel}${expanded&&kids.length?`<div class="mk-children">${treeRows(kids,depth+1,action)}</div>`:''}</div>`;}).join('');}
+  return `<div class="mk-deck-wrap"><div class="mk-deck-row${ext?' con-ext'+(ext.extOn?' ext-on':''):''}${ext&&extFlash===d.id?(ext.extOn?' ext-flash':' ext-suelta'):''}" data-deck="${esc(d.id)}" style="--depth:${depth}">${ext?`<div class="mk-par"><div class="mk-seg">${izq}</div>${pieza}</div>`:izq}<button class="mk-more" data-action="deck-menu" data-id="${esc(d.id)}" aria-label="Opciones del mazo">⋯</button>${masteryLine(d)}</div>${panel}${expanded&&kids.length?`<div class="mk-children">${treeRows(kids,depth+1,action)}</div>`:''}</div>`;}).join('');}
 function extPanelHTML(d,ext){const enExt=extTab==='ext',ids=enExt?new Set([ext.id,...collectDesc(ext.id)]):new Set([d.id,...collectDesc(d.id)]);const L=cartasDe(ids);const ver=L.slice(0,60);
   return `<div class="mk-ext-panel"><div class="mk-ext-tabs" role="tablist"><button role="tab" aria-selected="${enExt}" data-action="ext-tab" data-id="ext">Extensión · ${cartasDe(new Set([ext.id,...collectDesc(ext.id)])).length}</button><button role="tab" aria-selected="${!enExt}" data-action="ext-tab" data-id="mazo">Mazo · ${cartasDe(new Set([d.id,...collectDesc(d.id)])).length}</button></div>
   <div class="mk-ext-list">${ver.map(c=>`<div class="mk-ext-item"><span>${esc(textoCarta(c))}</span><button class="mk-quiet" data-action="ext-move" data-id="${esc(c.id)}" data-to="${esc(enExt?d.id:ext.id)}">${enExt?'Al mazo':'A la extensión'}</button></div>`).join('')||'<p class="mk-ext-empty">No hay tarjetas.</p>'}${L.length>ver.length?`<p class="mk-ext-empty">y ${L.length-ver.length} más</p>`:''}</div>
@@ -132,7 +132,7 @@ const TXT=new Map();function textoCarta(c){const k=c.id+':'+(c.revision||0);if(T
 function sugerenciasExt(){let no=[];try{no=JSON.parse(localStorage.getItem('mk-ext-no')||'[]');}catch{}const vivos=cache.decks.filter(d=>!d.deletedAt);const out=[];for(const d of vivos){if(d.extOf||no.includes(d.id))continue;const m=/^extensi[oó]n\s+de\s+(.+)$/i.exec(d.name||'');if(!m)continue;const nom=m[1].trim().toLowerCase();const main=vivos.find(x=>x.id!==d.id&&!x.extOf&&(x.name||'').trim().toLowerCase()===nom&&!extDe(x.id));if(main)out.push({ext:d,main});}return out;}
 function sugerenciaHTML(){const L=sugerenciasExt();if(!L.length)return '';const t=L.length===1?`¿Unir «${esc(L[0].ext.name)}» a «${esc(L[0].main.name)}» como su extensión?`:`${L.length} mazos parecen extensiones de otros (${L.slice(0,3).map(x=>`«${esc(x.ext.name)}»`).join(', ')}${L.length>3?'…':''}). ¿Unirlos a sus mazos?`;return `<div class="mk-ext-sug" role="status"><span>${t}</span><div><button class="mk-quiet" data-action="ext-sug-no">Ahora no</button><button class="mk-primary" data-action="ext-sug-yes">Unir</button></div></div>`;}
 async function guardarMazo(d){d.revision=(d.revision||0)+1;d.localContentOverride=true;await putOne(db,'decks',d);}
-async function enchufar(extId,on){const e=cache.decks.find(x=>x.id===extId);if(!e)return;e.extOn=!!on;await guardarMazo(e);if(on)extFlash=e.extOf;await loadCache();renderView();if(on)setTimeout(()=>{extFlash=null;},900);}
+async function enchufar(extId,on){const e=cache.decks.find(x=>x.id===extId);if(!e)return;e.extOn=!!on;await guardarMazo(e);extFlash=e.extOf;await loadCache();renderView();setTimeout(()=>{extFlash=null;},1000);}
 async function unirExt(extId,mainId){const e=cache.decks.find(x=>x.id===extId);if(!e||extId===mainId)return;const prev=extDe(mainId);if(prev&&prev.id!==extId){delete prev.extOf;delete prev.extOn;await guardarMazo(prev);}e.extOf=mainId;e.extOn=false;await guardarMazo(e);await loadCache();renderView();}
 async function separarExt(extId){const e=cache.decks.find(x=>x.id===extId);if(!e)return;delete e.extOf;delete e.extOn;e.extOf=null;e.extOn=null;await guardarMazo(e);if(extOpen===extId)extOpen=null;await loadCache();renderView();}
 // Pasar una tarjeta de mazo (conserva el progreso). movedDeckId manda sobre el mazo de la importación.
@@ -506,7 +506,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1797026859',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1797027487',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -582,7 +582,7 @@ function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]);
   
-  const {exportApkg}=await import('./anki-export.js?v=1797026859');
+  const {exportApkg}=await import('./anki-export.js?v=1797027487');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards,notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast('Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -992,8 +992,8 @@ async function moveDeck(d,parentId,order){if(!d)return;const siblings=cache.deck
   if(parentId)expandedDecks.add(parentId);await loadCache();treeSnapshot=buildTree(cache.decks);renderView();}
 // Arrastrar la pieza de la extensión: hacia el mazo la enchufa, hacia fuera la desenchufa; un toque abre su lista.
 function extDragStart(e,pz){const id=pz.dataset.id,ext=cache.decks.find(x=>x.id===id);if(!ext)return;const x0=e.clientX;let dx=0,mov=false;try{pz.setPointerCapture(e.pointerId);}catch{}
-  const mv=ev=>{dx=ev.clientX-x0;if(Math.abs(dx)>5)mov=true;if(mov){const lim=ext.extOn?[-2,50]:[-22,50];pz.style.transition='none';pz.style.transform=`translateX(${Math.max(lim[0],Math.min(lim[1],dx))}px)`;}};
-  const up=()=>{pz.removeEventListener('pointermove',mv);pz.removeEventListener('pointerup',up);pz.removeEventListener('pointercancel',up);pz.style.transition='';pz.style.transform='';if(!mov)return;suppressClick=true;setTimeout(()=>{suppressClick=false;},0);if(!ext.extOn&&dx<-10)enchufar(id,true).catch(showError);else if(ext.extOn&&dx>24)enchufar(id,false).catch(showError);};
+  const mv=ev=>{dx=ev.clientX-x0;if(Math.abs(dx)>5)mov=true;if(mov){const lim=ext.extOn?[-2,50]:[-22,50];pz.style.transition='none';pz.style.transform=`translateX(${Math.max(lim[0],Math.min(lim[1],dx))}px)`;const row=pz.closest('.mk-deck-row');row?.classList.toggle('ext-casi',!ext.extOn&&dx<-10);row?.classList.toggle('ext-casi-fuera',ext.extOn&&dx>24);}};
+  const up=()=>{pz.removeEventListener('pointermove',mv);pz.removeEventListener('pointerup',up);pz.removeEventListener('pointercancel',up);pz.style.transition='';pz.style.transform='';pz.closest('.mk-deck-row')?.classList.remove('ext-casi','ext-casi-fuera');if(!mov)return;suppressClick=true;setTimeout(()=>{suppressClick=false;},0);if(!ext.extOn&&dx<-10)enchufar(id,true).catch(showError);else if(ext.extOn&&dx>24)enchufar(id,false).catch(showError);};
   pz.addEventListener('pointermove',mv);pz.addEventListener('pointerup',up);pz.addEventListener('pointercancel',up);}
 function onDeckContext(e){if(view==='library'&&e.target.closest?.('.mk-deck-row'))e.preventDefault();}
 
