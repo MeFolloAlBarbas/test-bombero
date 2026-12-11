@@ -2,7 +2,7 @@
 // Los datos salen del temario de Toledo y viajan cifrados igual que el temario
 // (temario/toledo/territorio.json.enc): se descifran en el navegador con la clave del temario.
 // Las tarjetas se programan con answerCard() de Monkey (mismos botones e intervalos).
-import {answerCard,localDayKey,DEFAULT_CONFIG} from './core.js?v=1797025830';
+import {answerCard,localDayKey,DEFAULT_CONFIG} from './core.js?v=1797026168';
 
 // 10/12 (usuario): «no debería pedir contraseña a nadie para entrar a Territorio. El temario está cifrado; el mapa, no».
 // El mapa y sus datos van sin cifrar; solo las 10 preguntas tipo examen (copiadas del documento 16 del temario) siguen
