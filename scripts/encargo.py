@@ -71,6 +71,29 @@ for p, q in mias:
     out.append('- #%s p.%s: %s → %s' % (q['id'], p, q.get('tq', q['q'][:80]), q.get('ta', q['o'][q['c']])))
 if not mias:
     out.append('(ninguno)')
+# Huecos según el grafo del temario (si está descifrado): conceptos de estas páginas sin pregunta y enlaces con otros temas
+try:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import huecos
+    g, txt, todos = huecos.cargar()
+    nodos = {n['id']: n for n in g['nodes']}
+    pag = lambda n: int((re.findall(r'\d+', n.get('source_location') or '') or [0])[0])
+    mios = [n for n in g['nodes'] if huecos.man(n) == manual and pag(n) in pags]
+    libres = [n for n in mios if not huecos.cubierto(n['label'], txt.get(manual, []))]
+    out += ['', '## Conceptos de estas páginas que el grafo ve SIN ninguna pregunta (prioridad; compruébalo en la página)', '']
+    out += ['- pág. %s · %s' % (pag(n), n['label']) for n in libres] or ['(ninguno)']
+    ids = {n['id'] for n in mios}
+    enl = []
+    for e in g['links']:
+        a, b = nodos.get(e['source']), nodos.get(e['target'])
+        if not a or not b or huecos.man(a) == huecos.man(b): continue
+        if a['id'] in ids or b['id'] in ids:
+            mio, otro = (a, b) if a['id'] in ids else (b, a)
+            enl.append('- [%s] %s (pág. %s) ↔ %s (%s, %s)' % (e.get('relation'), mio['label'], pag(mio), otro['label'], huecos.man(otro), otro.get('source_location')))
+    out += ['', '## Enlaces con otros temas (para preguntas de aplicación, de distinguir conceptos y para el «Ojo»)', '']
+    out += enl[:40] or ['(ninguno)']
+except Exception as ex:
+    out += ['', '(Grafo no disponible: %s)' % ex]
 out += ['', '## Texto de las páginas', '']
 for p in sorted(pags):
     if p in porpag:
