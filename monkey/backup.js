@@ -1,16 +1,16 @@
-import {getAll,putOne,deleteOne,getOne,putMedia,getMedia,deleteMedia} from './storage.js?v=1797026822';
-import {zipStore,readZip,sha256} from './zip-reader.js?v=1797026822';
+import {getAll,putOne,deleteOne,getOne,putMedia,getMedia,deleteMedia} from './storage.js?v=1797026859';
+import {zipStore,readZip,sha256} from './zip-reader.js?v=1797026859';
 
 export const BACKUP_FORMAT='monkey-backup';
 export const DATA_STORES=['decks','notes','cards','templates','tags','reviews','daily','operations','tombstones','conflicts','settings','sessions','tasks','imports'];
-const CARD_PROGRESS_FIELDS=['phase','stepIndex','nominalInterval','frozenInterval','dueAt','dueDay','dueKind','suspended','orphan','conflict','deletedAt','introducedDay','introducedAt','lastAnsweredAt','schedulerAlgorithmVersion','calendarConfigVersion','revision','plannedDay','previousPlannedDay','buried','buriedUntilDay','sourceReviewCount','monkeyReviewCount','monkeyAgain','monkeyHard','monkeyGood','monkeyLapses','monkeyScoreSum','monkeyHistory','reviewCount','lapses','reviewFailures','totalResponses','totalAgain','totalHard','totalGood','scoreSum','recentHistory','firstAnsweredAt','dueGap','fsrsS','fsrsD','catchUp','catchFrom','leechAck','lastGrade','bienSeguidas'];
+const CARD_PROGRESS_FIELDS=['movedDeckId','phase','stepIndex','nominalInterval','frozenInterval','dueAt','dueDay','dueKind','suspended','orphan','conflict','deletedAt','introducedDay','introducedAt','lastAnsweredAt','schedulerAlgorithmVersion','calendarConfigVersion','revision','plannedDay','previousPlannedDay','buried','buriedUntilDay','sourceReviewCount','monkeyReviewCount','monkeyAgain','monkeyHard','monkeyGood','monkeyLapses','monkeyScoreSum','monkeyHistory','reviewCount','lapses','reviewFailures','totalResponses','totalAgain','totalHard','totalGood','scoreSum','recentHistory','firstAnsweredAt','dueGap','fsrsS','fsrsD','catchUp','catchFrom','leechAck','lastGrade','bienSeguidas'];
 const CARD_CONTENT_FIELDS=['frontHtml','backHtml','css','tags','fields','templateId','templateName','cardType','noteType'];
 export function mergeActiveRows(base,generated,{activeGens=new Set(),activeIds=new Set(),keyField='id',store='cards'}={}){
   const map=new Map();
   for(const row of generated){if(!activeGens.has(row.generation))continue;if(activeIds.size&&row.collectionId&&!activeIds.has(row.collectionId))continue;map.set(row[keyField],row);}
   for(const row of base){if(activeIds.size&&row.collectionId&&!activeIds.has(row.collectionId))continue;const key=row[keyField],prior=map.get(key);if(!prior){map.set(key,row);continue;}
     if(store==='cards'){
-      const merged={...prior};for(const field of CARD_PROGRESS_FIELDS)if(row[field]!==undefined)merged[field]=row[field];
+      const merged={...prior};for(const field of CARD_PROGRESS_FIELDS)if(row[field]!==undefined)merged[field]=row[field];if(merged.movedDeckId)merged.deckId=merged.movedDeckId;
       if(row.localContentOverride){for(const field of CARD_CONTENT_FIELDS)if(row[field]!==undefined)merged[field]=row[field];merged.localContentOverride=true;}
       if(row.deletedAt)merged.deletedAt=row.deletedAt;else if(row.deletedAt===null)delete merged.deletedAt;map.set(key,merged);
     }else if(store==='daily')map.set(key,{...prior,...row,plannedByDeck:row.plannedByDeck||prior.plannedByDeck});
@@ -22,7 +22,7 @@ export function mergeActiveRows(base,generated,{activeGens=new Set(),activeIds=n
     }else if(store==='decks'){
       const merged={...prior};if(row.revision!==undefined)merged.revision=row.revision;
       if(row.deletedAt)merged.deletedAt=row.deletedAt;else if(row.deletedAt===null)delete merged.deletedAt;
-      if(row.localContentOverride){for(const field of ['name','fullName','parentId','order','newLimit'])if(row[field]!==undefined)merged[field]=row[field];merged.localContentOverride=true;}
+      if(row.localContentOverride){for(const field of ['name','fullName','parentId','order','newLimit','extOf','extOn'])if(row[field]!==undefined)merged[field]=row[field];merged.localContentOverride=true;}
       map.set(key,merged);
     }else if(store==='templates'){
       const merged={...prior};if(row.revision!==undefined)merged.revision=row.revision;if(row.contentRevision!==undefined)merged.contentRevision=row.contentRevision;
