@@ -62,6 +62,29 @@
      "consultado": "2026-12-11"
     }
    ]
+  },
+  {
+   "id": "golpe-ariete-joukowsky",
+   "tema": "Hidráulica",
+   "titulo": "Golpe de ariete: de qué depende la sobrepresión y qué es cerrar «de golpe»",
+   "resumen": "Cuando el agua que corre por una tubería se frena en seco, su energía se convierte en una onda de presión que viaja por el tubo muy deprisa (en agua y tubo rígido, del orden de 1.400 m/s; menos en tubos que se deforman). La fórmula de Joukowsky dice que la sobrepresión es la densidad del agua por la velocidad de esa onda por la velocidad que llevaba el agua: si va el doble de rápida, el golpe es el doble. Un cierre cuenta como brusco si dura menos de lo que tarda la onda en ir hasta el final de la tubería y volver (2L/c); cerrando más despacio, la sobrepresión baja mucho.",
+   "temario": "El manual de Hidráulica lo llama también pulso de Zhukowski: sobrepresión y depresión al variar bruscamente el caudal, que puede llegar a romper los conductos; para el portador, el riesgo es el aumento brusco de la reacción de la lanza.",
+   "realidad": "Coincide con el temario y añade el porqué de las cifras: la sobrepresión es proporcional a la velocidad del agua, y lo que la evita es cerrar lanzas y válvulas en un tiempo mayor que el de ida y vuelta de la onda.",
+   "contradice": false,
+   "fuentes": [
+    {
+     "url": "https://web.eng.fiu.edu/arleon/courses/Transient_flows/Lectures/Waterhammer.pdf",
+     "titulo": "Florida International University · Waterhammer (apuntes de flujos transitorios)",
+     "consultado": "2026-12-11",
+     "cita": "gradual closure of valve (t > 2 L/C)"
+    },
+    {
+     "url": "https://www.tennessee.gov/content/dam/tn/commerce/documents/tfaca/quick_skills_training/QS_3FiregroundHydraulics_edited.pdf",
+     "titulo": "Tennessee Fire Academy · Fireground Hydraulics (manual de conductor-operador)",
+     "consultado": "2026-12-11",
+     "cita": "closing a nozzle or valve too quickly"
+    }
+   ]
   }
  ]
 }
