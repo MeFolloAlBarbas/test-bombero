@@ -13,15 +13,18 @@ test('el prompt lleva enunciado y opciones, nunca la solución ni la explicació
   const todo = m.map(x => x.content).join('\n');
   assert.match(todo, /butano en una fuga/);
   assert.match(todo, /B\) Hacia abajo\./);
-  assert.match(todo, /RESPUESTA: A, B, C o EN BLANCO/);
+  assert.match(todo, /UNA sola letra \(A, B, C\) o de la palabra BLANCO/);
   assert.doesNotMatch(todo, /SECRETO|Correcta/);
-  assert.match(mensajesExamen({...Q, o4: 'Hacia el techo.'}).map(x => x.content).join('\n'), /D\) Hacia el techo\./);
+  const con4 = mensajesExamen({...Q, o4: 'Hacia el techo.'}).map(x => x.content).join('\n');
+  assert.doesNotMatch(con4, /D\)|Hacia el techo/, 'la 4.ª opción (sabotaje) no entra en la batería');
 });
 
 test('lee la respuesta del modelo en varios formatos', () => {
   assert.deepEqual(leerRespuesta('RESPUESTA: B\nFUENTE: Tema 21, pág. 3'), {letra: 1, valida: true, cita: {tema: 21, pagina: 3}});
   assert.equal(leerRespuesta('Respuesta: en blanco').letra, null);
   assert.equal(leerRespuesta('Respuesta: en blanco').valida, true);
+  assert.equal(leerRespuesta('RESPUESTA: BLANCO').letra, null);
+  assert.equal(leerRespuesta('RESPUESTA: **C**').letra, 2);
   assert.equal(leerRespuesta('C) Igual en todo el local').letra, 2);
   assert.equal(leerRespuesta('B').letra, 1);
   assert.equal(leerRespuesta('RESPUESTA: D').valida, false, 'D no existe con 3 opciones');
