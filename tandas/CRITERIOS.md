@@ -247,6 +247,8 @@ Reparto aproximado de las 90 (para priorizar temas; nunca copiar sus preguntas):
   **Tema 22 (Agua fría): sin `img` y sin `dib`.** No se hacen dibujos de componentes, partes, esquemas ni simbología de ese tema (usuario, 9/12; la web además los oculta).
 - Ids: a partir del mayor id de preguntas.json y del lote pendiente.
 
+- **Nada de texto que se sobreentiende (usuario, 11/12/2026).** Ni en enunciados ni en explicaciones («Por qué», «Ojo», «Para recordar»): nada de avisos sobre el formato como «(una por línea)», «(ver lista)», «a continuación» o «son las siguientes». Si hay una lista, se escribe la lista; el lector ya ve que es una lista. Ejemplo: «Excepciones:» y no «Excepciones (una por línea):».
+
 ## Preguntas de APLICACIÓN (campo `apl: 1`) — PRIORIDAD (usuario, 27/11/2026: «son las que más tenemos que trabajar»)
 Patrón del examen real (preguntas 20, 21, 26, 77 y 88): no preguntan un dato, sino **aplicar un concepto a una situación
 concreta**, y la opción que suena bien es la equivocada. Variantes:

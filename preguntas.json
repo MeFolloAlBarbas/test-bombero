@@ -732,7 +732,7 @@
 "c": 1,
 "que": "Con una sola salida, si el fuego la bloquea <mark>no hay alternativa</mark>; por eso se limita la gente que puede depender de ella.",
 "porque": "Regla general: <mark>100 personas</mark>.",
-"ojo": "Excepciones (una por línea):<br>• <mark>500</mark>: <mark class=\"k\">conjunto de un edificio de viviendas</mark><br>• <mark>50</mark>: <mark class=\"k\">evacuación ascendente de más de 2 m</mark> hasta la salida de planta<br>• <mark>50</mark>: <mark class=\"k\">alumnos de escuelas infantiles, de primaria o de secundaria</mark>",
+"ojo": "Excepciones:<br>• <mark>500</mark>: <mark class=\"k\">conjunto de un edificio de viviendas</mark><br>• <mark>50</mark>: <mark class=\"k\">evacuación ascendente de más de 2 m</mark> hasta la salida de planta<br>• <mark>50</mark>: <mark class=\"k\">alumnos de escuelas infantiles, de primaria o de secundaria</mark>",
 "rec": "Una salida: <mark>100 personas y 25 m</mark> de recorrido.",
 "f": "CTE DB-SI 3, tabla 3.1",
 "o4": "25 personas.",
