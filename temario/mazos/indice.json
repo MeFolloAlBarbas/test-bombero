@@ -160,5 +160,23 @@
   "tipo": "extension",
   "tarjetas": 3,
   "actualizado": "2026-12-11"
+ },
+ {
+  "tema": "Bloque I - Tema 03 - RDL 2-2004 Ley Reguladora de las Haciendas Locales",
+  "archivo": "Haciendas Locales α.apkg.enc",
+  "nombre": "Haciendas Locales α.apkg",
+  "mazo": "Proyecto α::Haciendas Locales α",
+  "tipo": "principal",
+  "tarjetas": 73,
+  "actualizado": "2026-12-11"
+ },
+ {
+  "tema": "Bloque I - Tema 03 - RDL 2-2004 Ley Reguladora de las Haciendas Locales",
+  "archivo": "Extensión de Haciendas Locales α.apkg.enc",
+  "nombre": "Extensión de Haciendas Locales α.apkg",
+  "mazo": "Proyecto α::Extensión de Haciendas Locales α",
+  "tipo": "extension",
+  "tarjetas": 2,
+  "actualizado": "2026-12-11"
  }
 ]
