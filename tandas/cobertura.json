@@ -63,9 +63,9 @@
   },
   "2.9. Rescate en accidentes de tráfico - APRAT II.pdf": {
    "tema": "Tráfico (APRAT)",
-   "hechas": "",
+   "hechas": "3-46",
    "total": null,
-   "nota": "Antes de los lotes ya había preguntas de este tema en preguntas.json: comprobar qué datos están."
+   "nota": "Oleada del 11/12/2026: p. 3-46 (manual entero). No preguntar: esquemas de ángulos de la p. 30, «salidas 2 o 3» de la p. 32, colores de la tabla de sensación térmica."
   },
   "2.11. Edificaciones I 1.pdf": {
    "tema": "Edificaciones (DELICADO)",
@@ -81,9 +81,9 @@
   },
   "2.13. Edificaciones III 1.pdf": {
    "tema": "Edificaciones (DELICADO)",
-   "hechas": "",
+   "hechas": "3-39",
    "total": null,
-   "nota": "Antes de los lotes ya había preguntas de este tema en preguntas.json: comprobar qué datos están."
+   "nota": "Oleada del 11/12/2026: p. 3-39 (contrastado con CTE DB HS1, SE-AE y fuentes técnicas). Siguiente: p. 40-41 (desplomes, bombeos, empujes). Erratas: poliuretano por poliestireno extruido (p. 7), 15 cm frente a 20 cm del CTE (p. 6), E de REI, SO₂ + H₂O = H₂SO₄ (p. 39). No preguntar sin contraste: λ < 0,08, enfoscado 2-3 mm, tiempos HEB-300, ángulos de fisuras."
   },
   "DOC-20240402-WA0027. 1.pdf": {
    "tema": "Técnicas de estabilización (DELICADO)",
@@ -177,15 +177,15 @@
   },
   "DOC-20251111-WA0001..pdf": {
    "tema": "Trabajos en altura (ANETVA cap. II)",
-   "hechas": "",
+   "hechas": "3-75",
    "total": null,
-   "nota": "Antes de los lotes ya había preguntas de este tema en preguntas.json: comprobar qué datos están."
+   "nota": "Oleada del 11/12/2026: p. 3-58 y 67-75. Siguiente: p. 59-66. Erratas fichadas: aislamiento «térmico» del casco UNE-EN 397 (p. 13), «UNE-EN 1981» (p. 20), 1 Kp = 0,001 kN (p. 36)."
   },
   "DOC-20251119-WA0018. 1.pdf": {
    "tema": "Trabajos en altura (ANETVA cap. III)",
-   "hechas": "",
+   "hechas": "3-47",
    "total": null,
-   "nota": "Antes de los lotes ya había preguntas de este tema en preguntas.json: comprobar qué datos están."
+   "nota": "Oleada del 11/12/2026: p. 3-47 (manual entero, 3 tandas). Quedan datos sueltos según huecos.py."
   },
   "DOC-20240402-WA0041..pdf": {
    "tema": "Sanitario (SVB)",
