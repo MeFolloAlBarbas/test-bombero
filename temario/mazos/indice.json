@@ -1,5 +1,23 @@
 [
  {
+  "tema": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+  "archivo": "Conceptos Básicos de Electricidad α.apkg.enc",
+  "nombre": "Conceptos Básicos de Electricidad α.apkg",
+  "mazo": "Proyecto α::Conceptos Básicos de Electricidad α",
+  "tipo": "principal",
+  "tarjetas": 568,
+  "actualizado": "2026-12-11"
+ },
+ {
+  "tema": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+  "archivo": "Extensión de Conceptos Básicos de Electricidad α.apkg.enc",
+  "nombre": "Extensión de Conceptos Básicos de Electricidad α.apkg",
+  "mazo": "Proyecto α::Extensión de Conceptos Básicos de Electricidad α",
+  "tipo": "extension",
+  "tarjetas": 5,
+  "actualizado": "2026-12-11"
+ },
+ {
   "tema": "Bloque II - Tema 19 - Infraestructuras eléctricas",
   "archivo": "Infraestructuras Eléctricas α.apkg.enc",
   "nombre": "Infraestructuras Eléctricas α.apkg",
