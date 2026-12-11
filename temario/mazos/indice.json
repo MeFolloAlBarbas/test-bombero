@@ -88,5 +88,41 @@
   "tipo": "extension",
   "tarjetas": 9,
   "actualizado": "2026-12-11"
+ },
+ {
+  "tema": "Bloque II - Tema 15 - Accesos forzados. Conceptos básicos",
+  "archivo": "Accesos Forzados α.apkg.enc",
+  "nombre": "Accesos Forzados α.apkg",
+  "mazo": "Proyecto α::Accesos Forzados α",
+  "tipo": "principal",
+  "tarjetas": 417,
+  "actualizado": "2026-12-11"
+ },
+ {
+  "tema": "Bloque II - Tema 15 - Accesos forzados. Conceptos básicos",
+  "archivo": "Extensión de Accesos Forzados α.apkg.enc",
+  "nombre": "Extensión de Accesos Forzados α.apkg",
+  "mazo": "Proyecto α::Extensión de Accesos Forzados α",
+  "tipo": "extension",
+  "tarjetas": 8,
+  "actualizado": "2026-12-11"
+ },
+ {
+  "tema": "Bloque II - Tema 16 - Intervenciones en arbolado urbano",
+  "archivo": "Intervenciones en Arbolado Urbano α.apkg.enc",
+  "nombre": "Intervenciones en Arbolado Urbano α.apkg",
+  "mazo": "Proyecto α::Intervenciones en Arbolado Urbano α",
+  "tipo": "principal",
+  "tarjetas": 387,
+  "actualizado": "2026-12-11"
+ },
+ {
+  "tema": "Bloque II - Tema 16 - Intervenciones en arbolado urbano",
+  "archivo": "Extensión de Intervenciones en Arbolado Urbano α.apkg.enc",
+  "nombre": "Extensión de Intervenciones en Arbolado Urbano α.apkg",
+  "mazo": "Proyecto α::Extensión de Intervenciones en Arbolado Urbano α",
+  "tipo": "extension",
+  "tarjetas": 6,
+  "actualizado": "2026-12-11"
  }
 ]
