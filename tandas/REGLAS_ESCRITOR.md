@@ -24,6 +24,8 @@ solo el id. Lo obsoleto se borra. Debe caber en unas 100 líneas y leerse de cor
 - Cálculos (el opositor medio los ve como «algo científico»): receta en palabras y proporciones antes que fórmula
   («cada gramo de aluminio pide 0,214 cal por grado → 2.000 g → 428 cal/grado → 50 grados → unas 21.400 cal»), números
   redondos y truco en `rec` para descartar estimando (1982). Fórmula para aplicar, no memorizar: en el enunciado.
+  Solo cuentas de una o dos operaciones sencillas: si hace falta una fórmula de varios pasos (Kawagoe, ecuación de línea
+  con desnivel), se pregunta el concepto sin números (2105: «más hueco = más fuego») o no se hace (2107).
 - Resaltado: `<mark>` la cifra o dato, `<mark class="k">` (azul) el caso o sujeto al que va unido, para memorizar la
   pareja (<mark>500</mark>: <mark class="k">edificio de viviendas</mark>).
 
