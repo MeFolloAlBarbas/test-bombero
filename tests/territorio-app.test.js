@@ -182,7 +182,7 @@ test('10/12: ruta por bloques: todas las tarjetas en un bloque, «mira» antes d
   const m=await import('../monkey/territorio-app.js');
   const T=crearTarjetas(pkg()),L=m.crearLecciones(pkg(),T);
   const en=L.flatMap(l=>l.tarjetas);assert.equal(new Set(en).size,en.length,'cada tarjeta en un solo bloque');
-  assert.deepEqual(T.filter(t=>!m.esAltitud(t)&&!en.includes(t.id)).map(t=>t.id),[],'ninguna se queda fuera');
+  assert.deepEqual(T.filter(t=>!m.esAltitud(t)&&(m.TERR_EXAMEN||!t.examen)&&!en.includes(t.id)).map(t=>t.id),[],'ninguna se queda fuera');
   assert.ok(L.filter(l=>l.mira.tipo==='mun').every(l=>l.tarjetas.length<=5),'bloques de 5 municipios como mucho');
   let S={v:1,cartas:{},log:[]};
   let r=m.siguiente(T,S,{limite:50,lecciones:L});assert.equal(r.tipo,'mira','primero se mira el bloque');assert.equal(r.leccion.id,L[0].id);
@@ -252,4 +252,14 @@ test('11/12: almacén · sin nube guarda en el dispositivo y lo dice; con error 
   const mala={leer:async()=>{throw new Error('sin conexión')},escribir:async()=>{throw new Error('sin conexión')}};
   const B=m.crearAlmacen({estado:m.estadoVacio(),nube:mala,reloj:relojFalso()});
   await B.leerNube();assert.equal(B.infoNube().estado,'error');assert.equal(B.infoNube().error,'sin conexión');
+});
+
+test('11/12: «¿de qué comarca es?» no sale seguido con la misma respuesta: va en repasos mezclados después',async()=>{
+  const m=await import('../monkey/territorio-app.js');const P=pkg(),T=crearTarjetas(P),L=m.crearLecciones(P,T);
+  const com=new Map();P.comarcas.forEach(c=>c.municipios.forEach(x=>com.set(x,c.id)));
+  assert.ok(!L.some(l=>/-repaso$/.test(l.id)),'ya no hay lección «comarca entera»');
+  for(const l of L.filter(l=>l.id.startsWith('L-mun-mezcla-'))){const cs=l.tarjetas.map(id=>com.get(id.split(':')[1]));
+    if(new Set(cs).size>1)for(let i=1;i<cs.length;i++)assert.notEqual(cs[i],cs[i-1],`${l.id}: dos seguidas de la misma comarca`)}
+  const todas=T.filter(t=>t.id.startsWith('mun-com:')).map(t=>t.id),enLec=new Set(L.flatMap(l=>l.tarjetas));
+  assert.ok(todas.every(id=>enLec.has(id)),'ninguna se pierde');
 });

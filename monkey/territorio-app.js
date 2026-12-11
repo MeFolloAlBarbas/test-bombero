@@ -2,12 +2,14 @@
 // Los datos salen del temario de Toledo y viajan cifrados igual que el temario
 // (temario/toledo/territorio.json.enc): se descifran en el navegador con la clave del temario.
 // Las tarjetas se programan con answerCard() de Monkey (mismos botones e intervalos).
-import {answerCard,localDayKey,DEFAULT_CONFIG} from './core.js?v=1796989742';
+import {answerCard,localDayKey,DEFAULT_CONFIG} from './core.js?v=1796991410';
 
 // 10/12 (usuario): «no debería pedir contraseña a nadie para entrar a Territorio. El temario está cifrado; el mapa, no».
 // El mapa y sus datos van sin cifrar; solo las 10 preguntas tipo examen (copiadas del documento 16 del temario) siguen
 // cifradas aparte y salen si en el dispositivo está guardada la clave del temario.
 export const PAQUETE_URL='temario/toledo/territorio.json';
+// Apartado de preguntas tipo examen: apagado en Territorio desde el 11/12 (irá aparte).
+export const TERR_EXAMEN=false;
 export const EXAMEN_URL='temario/toledo/territorio-examen.json.enc';
 const CLAVE_LS='temarioClave'; // la misma que usa temario.html
 const C=Math.cos(39.85*Math.PI/180);
@@ -346,6 +348,7 @@ export function contador(tarjetas,s,{ahora=Date.now(),limite=NUEVAS_POR_DIA}={})
 // (con sus embalses) → sierras una a una (con sus picos) → lagunas → arroyos → carreteras una a una → tipo examen.
 // Las de altitud van aparte (2 al día).
 const TAM_BLOQUE=5;
+const TAM_REPASO_MUN=10;
 export function crearLecciones(pkg,tarjetas){
   const ix=indexar(pkg),L=[],usadas=new Set(),porId=new Map(tarjetas.map(t=>[t.id,t]));
   const coge=ids=>[...new Set(ids)].filter(id=>porId.has(id)&&!usadas.has(id)&&!esAltitud(porId.get(id))).map(id=>(usadas.add(id),id));
@@ -361,6 +364,14 @@ export function crearLecciones(pkg,tarjetas){
   lec({id:'L-com-todas',grupo:'Comarcas',titulo:'Las 10 comarcas',mira:{tipo:'com',ids:coms.map(c=>c.id),todas:true}},['com-cuantas']);
   // 2 · municipios por comarca: primero las de un municipio; después de oeste a este. Bloques de 5 vecinos.
   const unicas=coms.filter(c=>c.municipios.length===1),resto=coms.filter(c=>c.municipios.length>1);
+  // Repaso mezclado de «¿de qué comarca es?»: va tomando una tarjeta de cada comarca pendiente por turnos, así dos seguidas
+  // casi nunca comparten respuesta. Con final=false se deja fuera la comarca recién aprendida (vuelve en el siguiente repaso).
+  const pend=[];let nRep=0;
+  const repasoMun=final=>{const fuentes=final?pend.filter(x=>x.ids.length):pend.slice(0,-1).filter(x=>x.ids.length);if(!fuentes.length||(!final&&fuentes.length<2))return;
+    // Al final, si solo queda una comarca, sus tarjetas se intercalan en el último repaso en vez de salir seguidas
+    if(final&&fuentes.length===1){const ult=[...L].reverse().find(l=>l.id.startsWith('L-mun-mezcla-'));if(ult){const resto=coge(fuentes[0].ids.splice(0));const t=[];ult.tarjetas.forEach((id,i)=>{t.push(id);if(resto.length)t.push(resto.shift())});ult.tarjetas=t.concat(resto);return}}
+    const ids=[];for(let i=0;ids.length<TAM_REPASO_MUN&&fuentes.some(x=>x.ids.length);i++){const x=fuentes[i%fuentes.length];if(x.ids.length)ids.push(x.ids.shift())}
+    nRep++;lec({id:'L-mun-mezcla-'+nRep,grupo:'Municipios',titulo:'Repaso: ¿de qué comarca es?',n:nRep,mira:{tipo:'com',ids:[...new Set(fuentes.map(x=>x.com))]}},ids)};
   if(unicas.length)lec({id:'L-mun-unicas',grupo:'Municipios',titulo:unicas.map(c=>c.nombre).join(' y '),mira:{tipo:'mun',com:null,ids:unicas.flatMap(c=>c.municipios)}},unicas.flatMap(c=>c.municipios.flatMap(m=>['mun-loc:'+m,'mun-com:'+m])));
   for(const c of resto){
     const libres=new Set(c.municipios),nb=Math.ceil(c.municipios.length/TAM_BLOQUE),bloques=[];
@@ -370,8 +381,12 @@ export function crearLecciones(pkg,tarjetas){
         const sig=[...libres].sort((x,y)=>d2(pto.get(x),cx)-d2(pto.get(y),cx))[0];blk.push(sig);libres.delete(sig)}
       bloques.push(blk)}
     bloques.forEach((blk,i)=>lec({id:`L-mun-${c.id}-${i+1}`,grupo:'Municipios',titulo:c.nombre,com:c.id,n:i+1,de:bloques.length,mira:{tipo:'mun',com:c.id,ids:blk}},blk.map(m=>'mun-loc:'+m)));
-    lec({id:`L-mun-${c.id}-repaso`,grupo:'Municipios',titulo:`${c.nombre} entera`,com:c.id,mira:{tipo:'comarca',com:c.id}},c.municipios.map(m=>'mun-com:'+m));
+    // 11/12: «¿a qué comarca pertenece…?» ya no sale seguido para toda la comarca (todas tenían la misma respuesta).
+    // Esas tarjetas esperan y vuelven después como repaso, mezcladas con las de otras comarcas ya vistas.
+    pend.push({com:c.id,ids:c.municipios.map(m=>'mun-com:'+m)});
+    if(pend.filter(x=>x.ids.length).length>=3){repasoMun(false);repasoMun(false)}
   }
+  while(pend.some(x=>x.ids.length))repasoMun(true);
   // 3 · ríos: el Tajo, sus afluentes (derecha, izquierda), el Guadiana y el resto; cada uno con sus embalses
   const orden=[],visto=new Set(),porCorto=n=>pkg.rios.find(r=>r.corto===n);
   const recorre=r=>{if(!r||visto.has(r.id))return;visto.add(r.id);orden.push(r);for(const n of [...(r.afluentes_der||[]),...(r.afluentes_izq||[]),...(r.afluentes||[])])recorre(porCorto(n))};
@@ -403,8 +418,8 @@ export function crearLecciones(pkg,tarjetas){
   vias.forEach((v,i)=>lec({id:'L-via-'+v.id,grupo:'Carreteras',titulo:v.nombre,n:i+1,de:vias.length,mira:{tipo:'via',via:v.id}},tarjetas.filter(t=>t.ent===v.id&&!t.examen).map(t=>t.id).sort((a,b)=>['via-loc','via-rec','via-com','via-nud'].indexOf(a.split(':')[0])-['via-loc','via-rec','via-com','via-nud'].indexOf(b.split(':')[0]))));
   const cruces=deTipo('mun-via:');for(let i=0;i<cruces.length;i+=6)lec({id:'L-cruces-'+(i/6+1),grupo:'Carreteras',titulo:'Dónde se cruzan',n:i/6+1,de:Math.ceil(cruces.length/6),mira:{tipo:'cruces',ids:cruces.slice(i,i+6).map(id=>id.slice(8))}},cruces.slice(i,i+6));
   // 8 · preguntas tipo examen y lo que quede
-  lec({id:'L-examen',grupo:'Tipo examen',titulo:'Preguntas tipo examen',mira:{tipo:'examen'}},deTipo('exa:'));
-  lec({id:'L-resto',grupo:'Repaso',titulo:'Repaso final',mira:{tipo:'resto'}},tarjetas.map(t=>t.id));
+  if(TERR_EXAMEN)lec({id:'L-examen',grupo:'Tipo examen',titulo:'Preguntas tipo examen',mira:{tipo:'examen'}},deTipo('exa:'));
+  lec({id:'L-resto',grupo:'Repaso',titulo:'Repaso final',mira:{tipo:'resto'}},tarjetas.filter(t=>TERR_EXAMEN||!t.examen).map(t=>t.id));
   return L;
 }
 const acertada=c=>!!c&&!!c.lastGrade&&c.lastGrade!=='again';
@@ -493,7 +508,8 @@ export async function mount(el,{usuario='',volver=null,nube=null,paquete=null,es
   if(!document.getElementById('terr-css')){const l=document.createElement('link');l.id='terr-css';l.rel='stylesheet';l.href=new URL('./territorio-app.css'+new URL(import.meta.url).search,import.meta.url).href;document.head.appendChild(l)}
   el.classList.add('terr');
   el.innerHTML='<p class="terr-msg" role="status">Abriendo Territorio…</p>';
-  const clave=CLAVE_EXAMEN(),exP=clave?fetch(EXAMEN_URL,{cache:'no-cache'}).then(r=>r.ok?r.arrayBuffer():null).then(b=>b?abrirExamen(b,clave):[]).catch(()=>[]):Promise.resolve([]);
+  // 11/12: las preguntas tipo examen salen de Territorio; tendrán su propio apartado (listo con TERR_EXAMEN=true y su pestaña).
+  const clave=TERR_EXAMEN?CLAVE_EXAMEN():'',exP=clave?fetch(EXAMEN_URL,{cache:'no-cache'}).then(r=>r.ok?r.arrayBuffer():null).then(b=>b?abrirExamen(b,clave):[]).catch(()=>[]):Promise.resolve([]);
   let pkg;
   try{pkg=await (paquete||descargarPaquete());if(!pkg||pkg.oposicion!=='toledo'||!Array.isArray(pkg.municipios))throw new Error('paquete')}
   catch(e){el.innerHTML='<p class="terr-msg" role="alert">No se ha podido descargar el mapa de Territorio. Comprueba la conexión y vuelve a intentarlo.</p>';return}
@@ -810,10 +826,15 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
   function calificar(nota){
     const tj=ui.actual;if(!tj||ui.fase!=='respuesta')return;
     if(tj.modo!=='pregunta'&&!ui.resultado&&nota!=='again')return;
+    ui.deshacer={antes:A.estado(),tj,elegida:ui.elegida,resultado:ui.resultado,pulsado:ui.pulsado};
     cambiar(x=>responder(x,tj.id,nota));
     if(ui.vbAntes){vb=ui.vbAntes;ui.vbAntes=null;limitar();aplicar()} // vuelve al zoom que tenías antes de responder
     cargar(tj.id);pintarTarjeta();
   }
+  // 11/12: Ctrl+Z (o Cmd+Z) deshace la última respuesta: la tarjeta vuelve con la solución a la vista para calificarla otra vez.
+  function deshacer(){const d=ui.deshacer;if(!d)return;ui.deshacer=null;const ahora=Date.now();
+    cambiar(()=>{const c={...d.antes.cartas};const v=c[d.tj.id];if(v)c[d.tj.id]={...v,updatedAt:ahora};return {...d.antes,cartas:c}},{subir:'ya'});
+    ui.actual=d.tj;ui.fase='respuesta';ui.elegida=d.elegida;ui.resultado=d.resultado;ui.pulsado=d.pulsado;pintarTarjeta();try{pintarSub()}catch(e){}}
   const enlazarFiltros=()=>{};
   const enlazarRuta=()=>{const b=side.querySelector('#terrRutaBtn');if(b)b.onclick=()=>{ui.verRuta=true;pintarRuta()}};
 
@@ -991,6 +1012,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
   el.querySelector('.terr-seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)cambiarModo(b.dataset.modo)});
   const tecla=e=>{if(!el.isConnected){document.removeEventListener('keydown',tecla);return}
     if(e.target.closest('input,select,textarea'))return;
+    if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&(e.key==='z'||e.key==='Z')){if(ui.modo==='practicar'&&ui.deshacer){e.preventDefault();deshacer()}return}
     if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey){alternarFull();return}
     if(e.key==='Escape'&&el.classList.contains('terr-full')&&!document.fullscreenElement){ponFull(false);return}
     if(e.key==='+'||e.key==='=')zoom(1.6);else if(e.key==='-')zoom(1/1.6);else if(e.key==='0')encajar(FULL,0);
@@ -1023,6 +1045,10 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     return `Sincronizado con tu cuenta ${min<1?'ahora mismo':`hace ${min} min`}. Lo que hagas aquí aparece solo en tus otros dispositivos.`}
   function pintarNube(){const p=el.querySelector('#terrNube');if(p)p.textContent=textoNube()}
   (async()=>{if(esperarNube){try{await esperarNube}catch(e){}}ultimaLectura=Date.now();await leerNube();escucharNube()})();
-  cargar();cambiarModo('practicar');
+  // 11/12: el mapa ocupa el alto que queda en la pantalla (sin barra de desplazamiento al empezar)
+  const ajustarAlto=()=>{if(!el.isConnected){removeEventListener('resize',ajustarAlto);return}const mw=el.querySelector('.terr-mapwrap');if(!mw||el.classList.contains('terr-full'))return;
+    const top=mw.getBoundingClientRect().top+scrollY;el.style.setProperty('--terr-arriba',Math.round(top+20)+'px')};
+  addEventListener('resize',ajustarAlto);new ResizeObserver(()=>requestAnimationFrame(ajustarAlto)).observe(el.querySelector('.terr-side')||el);
+  cargar();cambiarModo('practicar');requestAnimationFrame(ajustarAlto);
   return {tarjetas,estado:()=>A.estado()};
 }
