@@ -4,16 +4,22 @@ service cloud.firestore {
     function vetado(){ return request.auth != null && exists(/databases/$(database)/documents/vetados/$(request.auth.uid)); }
     function bloqueado(p){ return exists(/databases/$(database)/documents/bloqueados/$(p)); }
     function isAdmin(){ return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    // Cuenta protegida con Google (11/12): duenos/{pid} = {uid}. Si existe, solo esa cuenta de Google puede abrir el perfil,
+    // sus mazos de Monkey y vincular dispositivos; el nombre + PIN deja de valer. Si no existe, todo funciona como antes.
+    function google(){ return request.auth != null && request.auth.token.email_verified == true; }
+    function libre(p){ return !exists(/databases/$(database)/documents/duenos/$(p))
+      || get(/databases/$(database)/documents/duenos/$(p)).data.uid == request.auth.uid; }
     // Perfil de cada persona. Su ID sale del nombre + PIN, así que solo
     // se puede abrir sabiendo los dos. No se puede listar.
     match /perfiles/{key} {
-      allow get: if request.auth != null;
+      allow get: if request.auth != null && (resource == null || libre(resource.data.pid) || isAdmin());
       allow create: if request.auth != null && !vetado() && !bloqueado(request.resource.data.pid)
         && (!exists(/databases/$(database)/documents/ranking/$(request.resource.data.pid))
             || get(/databases/$(database)/documents/devices/$(request.auth.uid)).data.pid == request.resource.data.pid
-            || isAdmin());
+            || isAdmin())
+        && (libre(request.resource.data.pid) || isAdmin());
       allow update: if request.auth != null && !vetado() && !bloqueado(resource.data.pid)
-        && request.resource.data.pid == resource.data.pid;
+        && request.resource.data.pid == resource.data.pid && libre(resource.data.pid);
       allow list, delete: if false;
     }
     // Nombres ya registrados (para que nadie use el nombre de otro).
@@ -28,7 +34,28 @@ service cloud.firestore {
       allow read: if (request.auth != null && request.auth.uid == uid) || isAdmin();
       allow write: if request.auth != null && request.auth.uid == uid && !vetado()
         && !bloqueado(request.resource.data.pid)
+        && get(/databases/$(database)/documents/perfiles/$(request.resource.data.key)).data.pid == request.resource.data.pid
+        && libre(request.resource.data.pid);
+    }
+    // Dueño de cada perfil protegido. Se crea una sola vez, desde un dispositivo ya vinculado a ese perfil y con sesión de Google.
+    // Solo el administrador puede quitarlo (por si alguien pierde el acceso a su cuenta de Google).
+    match /duenos/{pid} {
+      allow get: if request.auth != null;
+      allow create: if google() && !vetado() && !bloqueado(pid)
+        && request.resource.data.keys().hasOnly(['uid','t'])
+        && request.resource.data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/devices/$(request.auth.uid)).data.pid == pid;
+      allow list, delete: if isAdmin();
+      allow update: if false;
+    }
+    // A qué perfil lleva cada cuenta de Google (para entrar en un dispositivo nuevo sin nombre ni PIN). Solo la ve su dueño.
+    match /cuentas/{uid} {
+      allow get, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if google() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['key','pid','nombre'])
+        && get(/databases/$(database)/documents/duenos/$(request.resource.data.pid)).data.uid == uid
         && get(/databases/$(database)/documents/perfiles/$(request.resource.data.key)).data.pid == request.resource.data.pid;
+      allow list: if false;
     }
     // Ranking: lo lee cualquiera; cada uno escribe solo su fila.
     // Dispositivos suscritos a los avisos (solo los lee el servidor de avisos).
@@ -48,7 +75,7 @@ service cloud.firestore {
     match /copias/{pid} {
       allow read: if isAdmin();
       allow write: if request.auth != null && !vetado()
-        && get(/databases/$(database)/documents/devices/$(request.auth.uid)).data.pid == pid;
+        && get(/databases/$(database)/documents/devices/$(request.auth.uid)).data.pid == pid && libre(pid);
     }
     // Chulitos (sabotajes): cada uno lanza en su nombre; lo leen la víctima y quien lo lanzó.
     function miPid(){ return get(/databases/$(database)/documents/devices/$(request.auth.uid)).data.pid; }
@@ -120,11 +147,11 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
     // Monkey (tarjetas): el progreso de cada persona. Solo lo leen y escriben sus propios dispositivos
-    // (los que han entrado con su nombre y PIN). Dentro: log/ (envíos), snap/ (foto completa).
+    // (los que han entrado con su nombre y PIN o, si está protegido, con su cuenta de Google). Dentro: log/ (envíos), snap/ (foto completa).
     match /monkey/{pid} {
-      allow read, write: if request.auth != null && miPid() == pid;
+      allow read, write: if request.auth != null && miPid() == pid && libre(pid);
       match /{resto=**} {
-        allow read, write: if request.auth != null && miPid() == pid;
+        allow read, write: if request.auth != null && miPid() == pid && libre(pid);
       }
     }
     match /ranking/{pid} {
