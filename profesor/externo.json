@@ -85,6 +85,29 @@
      "cita": "closing a nozzle or valve too quickly"
     }
    ]
+  },
+  {
+   "id": "color-llama-oxigeno",
+   "tema": "Teoría del fuego",
+   "titulo": "Por qué una llama es azul o amarilla según el aire que recibe",
+   "resumen": "Cuando el gas se mezcla con aire antes de arder (premezcla), el carbono se quema casi del todo y la llama es azul, poco luminosa y más caliente; su color lo dan moléculas excitadas de la propia reacción. Cuando falta aire, quedan partículas de carbono (hollín) que se calientan y brillan: la llama es amarilla, luminosa y ahumada. En los quemadores, la llama con poco oxígeno se llama reductora y la de exceso de oxígeno, oxidante.",
+   "temario": "El manual de Teoría del fuego (pág. 12) dice lo contrario: con mucho oxígeno, llama amarilla luminosa y oxidante; con poco oxígeno, llama azul y reductora. Si cae en el examen, se responde como dice el manual.",
+   "realidad": "Es al revés: mucho oxígeno da llama azul (oxidante si sobra aire) y poco oxígeno da llama amarilla con hollín (reductora). Por eso una caldera con llama amarilla indica mala combustión y riesgo de monóxido.",
+   "contradice": true,
+   "fuentes": [
+    {
+     "url": "https://opentextbc.ca/plumbing3e/chapter/describe-atmospheric-burners/",
+     "titulo": "Plumbing 3e (OpenTextBC) · Quemadores atmosféricos",
+     "consultado": "2026-12-12",
+     "cita": "The reducing flame is a flame with low oxygen"
+    },
+    {
+     "url": "https://van.physics.illinois.edu/ask/listing/27187",
+     "titulo": "Universidad de Illinois, Physics Van · Colores de la llama del mechero Bunsen",
+     "consultado": "2026-12-12",
+     "cita": "produces a yellow sooty diffusion flame"
+    }
+   ]
   }
  ]
 }
