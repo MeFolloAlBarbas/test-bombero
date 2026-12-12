@@ -2321,9 +2321,10 @@ function avisoQ(){
   // a salir en esta pregunta.
   const ops=document.getElementById('ops');if(!ops||ops.dataset.avq)return;ops.dataset.avq=1;
   const fuera=()=>{if(run.avFuera)return;run.avFuera=true;const p=el.querySelector('.sabq');if(!p){return}
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.innerHTML='';return}
-    el.style.height=el.offsetHeight+'px';p.classList.add('fuera');requestAnimationFrame(()=>{el.classList.add('cerrando');el.style.height='0px'});
-    setTimeout(()=>{el.innerHTML='';el.style.height='';el.classList.remove('cerrando')},320)};
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){p.style.visibility='hidden';return}
+    // (12/12) Solo se desvanece: conserva su hueco. Antes se encogía y las opciones subían ~60 px en mitad del toque,
+    // así que el dedo acababa en un hueco o en OTRA opción (caso real: escudo, 18:00).
+    p.classList.add('fuera')};
   ['pointerdown','keydown','focusin'].forEach(ev=>ops.addEventListener(ev,fuera,{once:true,passive:true}));
   // (11/12) Además se desvanece solo a los 4 s, aunque aún no se haya empezado a responder.
   avisoQ.t=setTimeout(fuera,4000);
