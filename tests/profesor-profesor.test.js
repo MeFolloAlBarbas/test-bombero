@@ -143,3 +143,12 @@ test('sinónimos: «apagar» también busca «extinción»; dudas frecuentes de 
   assert.match(enfocar(conDuda, 'por qué sube la viscosidad de los gases si los calientas'), /choques entre capas/);
   assert.equal(enfocar(conDuda, 'no entiendo la viscosidad y Pascal'), null, 'duda general: ficha entera');
 });
+
+test('una ficha con la duda frecuente del alumno va primero aunque el buscador prefiera otra', async () => {
+  const otra = {...FICHA, id: 'caudal', concepto: 'Caudal crítico del agua en el fuego', sencillo: 'El agua en el fuego: el caudal del agua en el fuego cuenta más que el agua total en el fuego.', dudas: undefined};
+  const extincion = {...FICHA, id: 'extincion', concepto: 'Mecanismos de extinción', sencillo: 'Enfriamiento, sofocación, desalimentación e inhibición.',
+    dudas: [{p: '¿Por qué el agua apaga el fuego?', r: 'Sobre todo porque roba calor al evaporarse y enfría el combustible.'}]};
+  const p = new Profesor({temario: temario(), fichas: [otra, extincion], umbral: 0.05, umbralFicha: 0.05});
+  const r = await p.preguntar({modo: 'porque', texto: 'por qué el agua apaga el fuego'});
+  assert.match(r.texto, /roba calor/);
+});

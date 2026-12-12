@@ -84,6 +84,15 @@ const frasesDe = s => String(s ?? '').split(/(?<=[.!?])\s+(?=[¿¡*«(\dA-ZÁÉ�
 // la ficha que hablan de eso, no con la ficha entera (duda real del 12/12: «¿por qué la densidad
 // relativa no tiene unidades?» recibía también viscosidad, Arquímedes y Pascal).
 // Devuelve null si la ficha entera ya es la respuesta o si ninguna frase encaja mejor que el título.
+// La duda frecuente de la ficha que más se parece a la del alumno, si se parece lo bastante.
+export function mejorDuda(ficha, texto) {
+  const q = [...new Set(tokenizar(texto))].filter(t => !GENERICAS.has(t));
+  if (!ficha || !ficha.dudas || !q.length) return null;
+  const cubre = s => { const t = tokenizar(s); return q.filter(x => t.some(y => parecidas(x, y))).length; };
+  const [d] = ficha.dudas.map(d => ({...d, puntos: cubre(d.p)})).sort((a, b) => b.puntos - a.puntos);
+  return d && d.puntos >= Math.max(2, Math.ceil(q.length * 0.6)) ? d : null;
+}
+
 export function enfocar(ficha, texto, {modo = 'facil', max = 3} = {}) {
   const q = [...new Set(tokenizar(texto))].filter(t => !GENERICAS.has(t));
   if (!ficha || !q.length) return null;
@@ -91,8 +100,8 @@ export function enfocar(ficha, texto, {modo = 'facil', max = 3} = {}) {
   const titulo = cubre(ficha.concepto);
   if (titulo === q.length) return null; // duda general sobre lo que la ficha nombra: la ficha entera
   // Una duda frecuente de la ficha que coincide con la del alumno es la mejor respuesta.
-  const dudas = (ficha.dudas || []).map(d => ({...d, p2: cubre(d.p)})).sort((a, b) => b.p2 - a.p2);
-  if (dudas.length && dudas[0].p2 >= Math.max(2, Math.ceil(q.length * 0.6)) && dudas[0].p2 > titulo) return dudas[0].r;
+  const duda = mejorDuda(ficha, texto);
+  if (duda && duda.puntos > titulo) return duda.r;
   if (modo === 'porque' && cubre(ficha.porque) >= Math.max(1, titulo)) return null; // el porqué ya responde
   const candidatas = [ficha.sencillo, ficha.porque, ...(ficha.trampas || [])]
     .flatMap(frasesDe).map((f, i) => ({f, i, p: cubre(f)}))
@@ -153,6 +162,13 @@ export class Profesor {
     const hayEvidencia = material.fichas.length > 0 || evidenciaSuficiente({fragmentos: material.fragmentos}, {umbral: this.umbral});
     if (!hayEvidencia) return {texto: NO_LO_SE, origen: 'abstencion', fuentes: [], estrategia: null};
 
+    // Si alguna ficha tiene como duda frecuente justo la del alumno, esa va primero aunque el buscador
+    // haya puntuado más otra (p. ej. «¿por qué el agua apaga el fuego?» → mecanismos de extinción).
+    if (texto && (modo === 'facil' || modo === 'porque')) {
+      const seguras = fichasSeguras(this.fichas, pendiente);
+      const [mejor] = seguras.map(f => ({f, d: mejorDuda(f, texto)})).filter(x => x.d).sort((a, b) => b.d.puntos - a.d.puntos);
+      if (mejor) material.fichas = [mejor.f, ...material.fichas.filter(f => f.id !== mejor.f.id)];
+    }
     const ficha = material.fichas[0] || null;
     // Fuentes como texto corto y sin repetir (la del fragmento solo si no hay ficha, que ya cita su página).
     const fuentes = [...new Set([
