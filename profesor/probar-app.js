@@ -7,6 +7,7 @@ import {abrirTemaCifrado} from './libro.js';
 import {Profesor} from './profesor.js';
 import {MODOS} from './pedagogia.js';
 import {cargarBancoPublicado, AVISO_SIN_BANCO} from './banco-web.js';
+import {preguntarServidor} from './servidor-web.js';
 
 const REPO = 'https://raw.githubusercontent.com/MeFolloAlBarbas/test-bombero/profesor-ia/';
 const BASE = location.protocol === 'file:' ? REPO : new URL('../', location.href).href;
@@ -14,6 +15,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const conFormato = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
 const LETRAS = 'ABC';
+let historial = [];
 let diag = null, profesor = null, preguntas = [], actual = null, respondida = false, elegida = null;
 
 function estado(txt, frac = null) {
@@ -101,6 +103,25 @@ async function preguntarProfesor(modo) {
     (fuentes.length ? `<p class="fuentes">Fuente: ${fuentes.map(esc).join(' · ')}</p>` : '');
 }
 
+// Profesor IA del servidor: un modelo grande que responde cualquier duda del temario (con límite diario).
+// Si no puede (sin conexión, sin cupo o fuera de la web publicada), responde el profesor local.
+async function preguntarIA() {
+  const duda = $('duda').value.trim();
+  if (duda.length < 3) { estado('Escribe tu duda.'); return; }
+  $('respuesta').innerHTML = '<p class="mut">Pensando…</p>';
+  const r = await preguntarServidor({duda, historial});
+  if (r.ok) {
+    historial = [...historial, {role: 'user', content: duda}, {role: 'assistant', content: r.texto}].slice(-4);
+    $('respuesta').innerHTML = `<p class="origen">Profesor IA del servidor${r.quedan != null ? ` · te quedan ${r.quedan} dudas hoy` : ''}</p>` +
+      `<div class="texto">${conFormato(r.texto)}</div>` +
+      (r.fuentes.length ? `<p class="fuentes">Material consultado: ${r.fuentes.map(esc).join(' · ')}</p>` : '');
+    return;
+  }
+  estado(`${r.error} Te respondo con las fichas y el temario.`);
+  if (profesor) await preguntarProfesor('facil');
+  else $('respuesta').innerHTML = `<p class="mut">${esc(r.error)}</p>`;
+}
+
 async function iniciar() {
   try { $('clave').value = localStorage.getItem('temarioClave') || ''; } catch { /* sin almacenamiento */ }
   diag = await diagnosticar();
@@ -123,6 +144,8 @@ $('pregunta').addEventListener('click', e => {
   elegida = Number(b.dataset.i); respondida = true; pintarPregunta();
   estado(elegida === actual.c ? 'Correcta. Pide la explicación si quieres repasarla.' : `Incorrecta: la buena es la ${LETRAS[actual.c]}. Pide la explicación.`);
 });
+$('preguntar-ia').addEventListener('click', preguntarIA);
+$('nueva').addEventListener('click', () => { historial = []; $('duda').value = ''; $('respuesta').innerHTML = '<p class="mut">Conversación nueva.</p>'; });
 $('modos').addEventListener('click', e => { const b = e.target.closest('[data-modo]'); if (b) preguntarProfesor(b.dataset.modo); });
 $('sin-banco').textContent = AVISO_SIN_BANCO;
 iniciar().catch(e => estado(`Error: ${e && e.message || e}`));

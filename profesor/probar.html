@@ -57,7 +57,9 @@ textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border
 <div id="pregunta"></div></div>
 <h2>Tu duda</h2>
 <textarea id="duda" placeholder="Por ejemplo: no entiendo el factor de caída"></textarea>
-<h2>¿Cómo te lo explico?</h2>
+<div class="fila"><button id="preguntar-ia">Preguntar al profesor IA</button><button id="nueva" class="sec">Conversación nueva</button></div>
+<p class="mut">El profesor IA responde cualquier duda del temario con un modelo en el servidor (hay un límite de dudas al día). Sin conexión, o si se acaba el cupo, responden las fichas.</p>
+<h2>O, solo con las fichas: ¿cómo te lo explico?</h2>
 <div id="modos"></div>
 <h2>Respuesta</h2>
 <div id="respuesta" class="panel"><p class="mut">Aquí aparecerá la explicación.</p></div>
@@ -1520,6 +1522,39 @@ const AVISO_SIN_BANCO = 'Las preguntas del banco son privadas y solo las entrega
 return {API_URL, cargarBancoPublicado, AVISO_SIN_BANCO};
 })();
 
+__m["servidor-web"] = (() => {
+// Cliente del profesor IA del servidor (POST /profesor en el servidor de Cloudflare).
+// Responde con un modelo grande a partir del temario; tiene un límite diario de dudas por dispositivo.
+// Si no hay conexión, se acaba el cupo o la página no es la web publicada (CORS), quien llama usa
+// el profesor local (fichas y temario).
+const {API_URL} = __m["banco-web"];
+
+// Identificador anónimo y aleatorio del dispositivo, solo para contar las dudas del día.
+function idDispositivo(almacen = globalThis.localStorage) {
+  try {
+    let id = almacen.getItem('profesorDispositivo');
+    if (!/^[a-zA-Z0-9-]{8,64}$/.test(id || '')) { id = crypto.randomUUID(); almacen.setItem('profesorDispositivo', id); }
+    return id;
+  } catch { return 'sin-almacen-' + Math.random().toString(36).slice(2, 12); }
+}
+
+// → {ok: true, texto, fuentes, quedan} o {ok: false, error, quedan?, limite?}
+async function preguntarServidor({duda, historial = [], fetchFn = globalThis.fetch, url = API_URL, dispositivo = idDispositivo()} = {}) {
+  let r;
+  try {
+    r = await fetchFn(`${url}/profesor`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({duda, dispositivo, historial})});
+  } catch {
+    return {ok: false, error: 'No hay conexión con el profesor del servidor.'};
+  }
+  let d = {};
+  try { d = await r.json(); } catch { /* respuesta sin JSON */ }
+  if (!r.ok) return {ok: false, error: d.error || `El profesor del servidor no ha respondido (${r.status}).`, quedan: d.quedan, limite: !!d.limite};
+  return {ok: true, texto: String(d.texto || ''), fuentes: d.fuentes || [], quedan: d.quedan};
+}
+
+return {idDispositivo, preguntarServidor};
+})();
+
 __m["probar-app"] = (() => {
 // Página para probar el profesor IA: dudas libres o preguntas del banco, con los modos de explicación.
 // Corre entera en el ordenador; la IA local es opcional (sin ella, responde con fichas y temario).
@@ -1530,6 +1565,7 @@ const {abrirTemaCifrado} = __m["libro"];
 const {Profesor} = __m["profesor"];
 const {MODOS} = __m["pedagogia"];
 const {cargarBancoPublicado, AVISO_SIN_BANCO} = __m["banco-web"];
+const {preguntarServidor} = __m["servidor-web"];
 
 const REPO = 'https://raw.githubusercontent.com/MeFolloAlBarbas/test-bombero/profesor-ia/';
 const BASE = location.protocol === 'file:' ? REPO : new URL('../', location.href).href;
@@ -1537,6 +1573,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const conFormato = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
 const LETRAS = 'ABC';
+let historial = [];
 let diag = null, profesor = null, preguntas = [], actual = null, respondida = false, elegida = null;
 
 function estado(txt, frac = null) {
@@ -1624,6 +1661,25 @@ async function preguntarProfesor(modo) {
     (fuentes.length ? `<p class="fuentes">Fuente: ${fuentes.map(esc).join(' · ')}</p>` : '');
 }
 
+// Profesor IA del servidor: un modelo grande que responde cualquier duda del temario (con límite diario).
+// Si no puede (sin conexión, sin cupo o fuera de la web publicada), responde el profesor local.
+async function preguntarIA() {
+  const duda = $('duda').value.trim();
+  if (duda.length < 3) { estado('Escribe tu duda.'); return; }
+  $('respuesta').innerHTML = '<p class="mut">Pensando…</p>';
+  const r = await preguntarServidor({duda, historial});
+  if (r.ok) {
+    historial = [...historial, {role: 'user', content: duda}, {role: 'assistant', content: r.texto}].slice(-4);
+    $('respuesta').innerHTML = `<p class="origen">Profesor IA del servidor${r.quedan != null ? ` · te quedan ${r.quedan} dudas hoy` : ''}</p>` +
+      `<div class="texto">${conFormato(r.texto)}</div>` +
+      (r.fuentes.length ? `<p class="fuentes">Material consultado: ${r.fuentes.map(esc).join(' · ')}</p>` : '');
+    return;
+  }
+  estado(`${r.error} Te respondo con las fichas y el temario.`);
+  if (profesor) await preguntarProfesor('facil');
+  else $('respuesta').innerHTML = `<p class="mut">${esc(r.error)}</p>`;
+}
+
 async function iniciar() {
   try { $('clave').value = localStorage.getItem('temarioClave') || ''; } catch { /* sin almacenamiento */ }
   diag = await diagnosticar();
@@ -1646,6 +1702,8 @@ $('pregunta').addEventListener('click', e => {
   elegida = Number(b.dataset.i); respondida = true; pintarPregunta();
   estado(elegida === actual.c ? 'Correcta. Pide la explicación si quieres repasarla.' : `Incorrecta: la buena es la ${LETRAS[actual.c]}. Pide la explicación.`);
 });
+$('preguntar-ia').addEventListener('click', preguntarIA);
+$('nueva').addEventListener('click', () => { historial = []; $('duda').value = ''; $('respuesta').innerHTML = '<p class="mut">Conversación nueva.</p>'; });
 $('modos').addEventListener('click', e => { const b = e.target.closest('[data-modo]'); if (b) preguntarProfesor(b.dataset.modo); });
 $('sin-banco').textContent = AVISO_SIN_BANCO;
 iniciar().catch(e => estado(`Error: ${e && e.message || e}`));
