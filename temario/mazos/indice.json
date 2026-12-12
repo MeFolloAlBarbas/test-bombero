@@ -277,5 +277,41 @@
   "tipo": "extension",
   "tarjetas": 46,
   "actualizado": "2026-12-12"
+ },
+ {
+  "tema": "Bloque II - Tema 30 - CTE DB-SI (SI 1 a SI 3)",
+  "archivo": "CTE Seguridad en caso de Incendio I α.apkg.enc",
+  "nombre": "CTE Seguridad en caso de Incendio I α.apkg",
+  "mazo": "Proyecto α::CTE Seguridad en caso de Incendio I α",
+  "tipo": "principal",
+  "tarjetas": 324,
+  "actualizado": "2026-12-12"
+ },
+ {
+  "tema": "Bloque II - Tema 30 - CTE DB-SI (SI 1 a SI 3)",
+  "archivo": "Extensión de CTE Seguridad en caso de Incendio I α.apkg.enc",
+  "nombre": "Extensión de CTE Seguridad en caso de Incendio I α.apkg",
+  "mazo": "Proyecto α::Extensión de CTE Seguridad en caso de Incendio I α",
+  "tipo": "extension",
+  "tarjetas": 4,
+  "actualizado": "2026-12-12"
+ },
+ {
+  "tema": "Bloque II - Tema 31 - CTE DB-SI (SI 4 a SI 6 y Anejo A)",
+  "archivo": "CTE Seguridad en caso de Incendio II α.apkg.enc",
+  "nombre": "CTE Seguridad en caso de Incendio II α.apkg",
+  "mazo": "Proyecto α::CTE Seguridad en caso de Incendio II α",
+  "tipo": "principal",
+  "tarjetas": 244,
+  "actualizado": "2026-12-12"
+ },
+ {
+  "tema": "Bloque II - Tema 31 - CTE DB-SI (SI 4 a SI 6 y Anejo A)",
+  "archivo": "Extensión de CTE Seguridad en caso de Incendio II α.apkg.enc",
+  "nombre": "Extensión de CTE Seguridad en caso de Incendio II α.apkg",
+  "mazo": "Proyecto α::Extensión de CTE Seguridad en caso de Incendio II α",
+  "tipo": "extension",
+  "tarjetas": 10,
+  "actualizado": "2026-12-12"
  }
 ]
