@@ -1,50 +1,46 @@
-// Genera profesor/probar.html: página para probar el profesor IA, en un solo archivo.
+// Genera profesor/probar.html: la página del profesor IA del servidor, en un solo archivo.
 // Uso: node scripts/profesor-probar.mjs
 import {writeFileSync} from 'node:fs';
 import {empaquetar, CSS} from './empaquetar.mjs';
 
 const dir = new URL('../profesor/', import.meta.url);
 const EXTRA = `
-.fila2{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.fila2 label{flex:1 1 140px}
-textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:70px;width:100%}
-.check{display:flex;gap:8px;align-items:center;font-weight:600}.check input{min-height:auto;width:20px;height:20px}
-#modos{display:flex;flex-wrap:wrap;gap:8px}#modos button{font-size:16px}
-.enun{font-weight:500;font-size:18px;margin:4px 0 10px}
-.op{display:flex;gap:10px;width:100%;text-align:left;align-items:flex-start;background:var(--surf);color:var(--ink);border:1.5px solid var(--line);font:16px/1.4 Barlow,system-ui,sans-serif;text-transform:none;letter-spacing:0;padding:10px 12px;margin:6px 0;min-height:44px}
-.op b{font-family:'Barlow Condensed',Barlow,sans-serif;color:var(--nvac)}.op.ok{border-color:var(--ok)}.op.ko{border-color:var(--ko)}
-#respuesta .origen{font-size:13px;color:var(--mut);margin:0 0 6px}#respuesta .texto{font-size:16.5px;line-height:1.6}
-#respuesta .fuentes{font-size:13px;color:var(--mut)}.mut{color:var(--mut)}
+main{max-width:820px}
+textarea{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:64px;width:100%;resize:vertical}
+textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--nvac) 40%,transparent);outline-offset:2px}
+#hilo{display:grid;gap:14px;margin:8px 0 18px}
+.inicio p{color:var(--mut)}.ejemplos{display:grid;gap:8px}
+button.ej{font:500 16px/1.35 Barlow,system-ui,sans-serif;text-transform:none;letter-spacing:0;text-align:left;padding:10px 14px;color:var(--ink);border-color:var(--line)}
+.msg{border-radius:var(--r);padding:12px 16px;max-width:100%}
+.msg.alumno{justify-self:end;background:color-mix(in srgb,var(--nvac) 18%,var(--surf));border:1px solid color-mix(in srgb,var(--nvac) 35%,var(--line));max-width:85%;white-space:pre-wrap}
+.msg.profe{background:var(--surf);border:1px solid var(--line)}
+.msg.error{background:color-mix(in srgb,var(--ko) 10%,var(--surf));border:1px solid var(--ko)}.msg.error p{margin:0 0 4px;font-weight:600}
+.meta{font-size:13px;color:var(--mut);margin:0 0 6px}
+.texto{font-size:16.5px;line-height:1.6}.texto p{margin:0 0 10px}.texto ul,.texto ol{margin:0 0 10px;padding-left:22px}.texto li{margin:3px 0}
+.cita{display:inline-block;font-size:12.5px;line-height:1.3;padding:1px 7px;border-radius:999px;background:var(--card);color:var(--nvac);font-weight:600;white-space:nowrap}
+.fuentes{font-size:13px;color:var(--mut);margin:4px 0 8px}.fuentes summary{cursor:pointer}.fuentes ul{margin:6px 0 0;padding-left:20px}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button.mini{font-size:15px;min-height:36px;padding:0 12px}
+.votos{margin-left:auto;display:flex;gap:4px}.voto{background:transparent;border:1px solid var(--line);min-height:36px;padding:0 10px;font-size:17px}
+.pensando{color:var(--mut)}.pensando span{display:inline-block;width:7px;height:7px;margin-right:3px;border-radius:50%;background:var(--nvac);animation:p 1.2s infinite}
+.pensando span:nth-child(2){animation-delay:.2s}.pensando span:nth-child(3){animation-delay:.4s}
+@keyframes p{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.caja{position:sticky;bottom:0;background:var(--bg);padding:10px 0 12px;display:grid;gap:8px;border-top:1px solid var(--line)}
+#cupo{font-size:13px;color:var(--mut);margin:0}
 `;
 
 const HTML = codigo => `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Profesor IA · probar</title>
+<title>Profesor IA del servidor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
 <style>${CSS}${EXTRA}</style></head><body><main>
-<h1>Profesor IA del servidor</h1><i></i>
-<p>Escribe tu duda y pulsa <b>«Preguntar al profesor IA»</b>: responde un modelo en el servidor que lee el <b>temario</b> y las <b>fichas del profesor</b> y te explica el porqué, con su página. Los botones de abajo responden solo con las fichas, sin el servidor.</p>
-<p id="equipo">Comprobando tu ordenador…</p>
-<section class="panel">
-<label>Clave del temario<input id="clave" type="password" autocomplete="off" placeholder="La misma que usas en la página del temario"></label>
-<label class="check"><input id="usar-ia" type="checkbox"> Usar la IA del ordenador (descarga 0,7–2,3 GB la primera vez)</label>
-<div class="fila"><button id="abrir">Abrir el profesor</button></div>
-<progress id="barra" hidden max="1" value="0"></progress>
-<p id="estado" role="status" aria-live="polite">Cargando…</p>
-</section>
-<section id="trabajo" hidden>
-<p id="sin-banco" class="mut" hidden></p>
-<div id="banco"><h2>Pregunta del banco (opcional)</h2>
-<div class="fila2"><label>Id de la pregunta<input id="id" inputmode="numeric" placeholder="p. ej. 246"></label><button id="cargar" class="sec">Cargar</button><button id="azar" class="sec">Al azar</button><button id="quitar" class="sec">Quitar</button></div>
-<div id="pregunta"></div></div>
-<h2>Tu duda</h2>
-<textarea id="duda" placeholder="Por ejemplo: no entiendo el factor de caída"></textarea>
-<div class="fila"><button id="preguntar-ia">Preguntar al profesor IA</button><button id="nueva" class="sec">Conversación nueva</button></div>
-<p class="mut">El profesor IA responde cualquier duda del temario con un modelo en el servidor (hay un límite de dudas al día). Sin conexión, o si se acaba el cupo, responden las fichas.</p>
-<h2>O, solo con las fichas: ¿cómo te lo explico?</h2>
-<div id="modos"></div>
-<h2>Respuesta</h2>
-<div id="respuesta" class="panel"><p class="mut">Aquí aparecerá la explicación.</p></div>
-</section>
+<h1>Profesor IA</h1><i></i>
+<div id="hilo" aria-live="polite"></div>
+<div class="caja">
+<textarea id="duda" placeholder="Escribe tu duda… (Intro para enviar, Mayús+Intro para otra línea)" aria-label="Tu duda"></textarea>
+<div class="fila"><button id="preguntar">Preguntar</button><button id="nueva" class="sec">Conversación nueva</button></div>
+<p id="cupo">Puedes hacer 10 dudas al día. Las respuestas salen de los manuales del temario de Madrid, con su página.</p>
+</div>
 </main>
 <script type="module">
 const __m = {};

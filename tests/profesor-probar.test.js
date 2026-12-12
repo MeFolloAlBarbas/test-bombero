@@ -17,13 +17,21 @@ test('la página publicada está al día (se regenera con node scripts/profesor-
   } finally { rmSync(dir, {recursive: true, force: true}); }
 });
 
-test('un solo archivo con el profesor dentro, sin la clave ni Firestore', () => {
+test('un solo archivo, solo con el profesor del servidor: sin clave, sin modelo local y sin Firestore', () => {
   const codigo = pagina.split('<script type="module">')[1].split('</script>')[0];
   assert.doesNotMatch(codigo, /^\s*(import|export)\s/m);
-  for (const m of ['profesor', 'perfil', 'pedagogia', 'examen', 'probar-app']) assert.match(codigo, new RegExp(`__m\\["${m}"\\]`), m);
-  assert.match(codigo, /return \{[^}]*añadirMensaje/, 'nombres con ñ bien exportados');
-  assert.doesNotMatch(pagina, /TEMARIO_CLAVE|_6Ajd|firebase|firestore\./i);
-  assert.match(pagina, /type="password"/);
+  for (const m of ['formato', 'servidor-web', 'probar-app']) assert.match(codigo, new RegExp(`__m\\["${m}"\\]`), m);
+  for (const m of ['profesor', 'motor', 'libro', 'temario']) assert.doesNotMatch(codigo, new RegExp(`__m\\["${m}"\\]`), m);
+  assert.doesNotMatch(pagina, /TEMARIO_CLAVE|_6Ajd|firebase|firestore\.|type="password"|web-llm|esm\.run/i);
+});
+
+test('formato de las respuestas: escapa todo, negritas, listas y citas como etiqueta', async () => {
+  const {formatear} = await import('../profesor/formato.js');
+  const h = formatear('La **intensidad** manda [Tema 18, pág. 17].\n\n- Uno\n- Dos <script>\n\n1. Paso\n## Título');
+  assert.match(h, /<p>La <b>intensidad<\/b> manda <span class="cita">Tema 18, pág\. 17<\/span>\.<\/p>/);
+  assert.match(h, /<ul><li>Uno<\/li><li>Dos &lt;script&gt;<\/li><\/ul>/);
+  assert.match(h, /<ol><li>Paso<\/li><\/ol><p><b>Título<\/b><\/p>/);
+  assert.doesNotMatch(h, /<script>/);
 });
 
 test('las preguntas del banco salen del servidor (solo las ya publicadas), nunca de un archivo del repo', async () => {
