@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest?v=4">
-<link rel="stylesheet" href="monkey/monkey.css?v=1797105233">
+<link rel="stylesheet" href="monkey/monkey.css?v=1797106265">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -901,18 +901,18 @@ html.hv-on{overflow:hidden}
 .dsum .hd-dots.big{flex:1;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px}.dsum .hd-dots.big i{width:auto;height:22px;border-radius:5px}
 @media(prefers-reduced-motion:reduce){body::before,.cd b,.tira .sig i{animation:none}}
 </style>
-<script>const APPV='1797105233';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
+<script>const APPV='1797106265';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>try{var t=localStorage.getItem('bm-tema');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
-<header><div class="in"><span class="masc"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">Test Bombero Madrid</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Bombero Especialista Madrid: cambiar oposición">Bombero Especialista Madrid <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false">CPEIS Toledo</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Laboratorio</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page')})()</script>
+<header><div class="in"><span class="masc"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">Test Bombero Madrid</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Bombero Especialista Madrid: cambiar oposición">Bombero Especialista Madrid <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false">CPEIS Toledo</button><button type="button" role="menuitemradio" data-opo="asturias" aria-checked="false">Bombero SEPA Asturias</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Laboratorio</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page')})()</script>
 <main id="app"><p class="empty" role="status">Cargando preguntas…</p></main>
 <script src="firebase-config.js"></script>
-<script src="dia.js?v=1797105233"></script>
-<script src="texto.js?v=1797105233"></script>
-<script src="progreso.js?v=1797105233"></script>
-<script src="banco.js?v=1797105233"></script>
+<script src="dia.js?v=1797106265"></script>
+<script src="texto.js?v=1797106265"></script>
+<script src="progreso.js?v=1797106265"></script>
+<script src="banco.js?v=1797106265"></script>
 <script>
 {
 const LS='bm-test-v1',HOURS=Dia.HORAS;
@@ -926,9 +926,14 @@ window.MonkeyContext=()=>({pid:PID||lsGet('pid')||'',uid:FS?.uid||'',name:NAME||
 const OPO_KEY='opo';
 const OPOS={
   madrid:{id:'madrid',nombre:'Bombero Especialista Madrid',titulo:'Test Bombero Madrid',inicio:'#inicio',nav:[['#inicio','Hoy'],['#tarjetas','Laboratorio'],['#ranking','Ranking']],admin:true},
-  toledo:{id:'toledo',nombre:'CPEIS Toledo',titulo:'CPEIS Toledo',inicio:'#toledo/territorio',nav:[['#toledo/territorio','Territorio'],['#toledo/monkey','Monkey']],admin:false}
+  toledo:{id:'toledo',nombre:'CPEIS Toledo',titulo:'CPEIS Toledo',inicio:'#toledo/territorio',nav:[['#toledo/territorio','Territorio'],['#toledo/monkey','Monkey']],admin:false},
+  // 12/12 (usuario): Asturias (SEPA, BOPA 11/12/2026, 159 plazas) entra como oposición aparte, igual que Toledo. De momento solo Monkey.
+  asturias:{id:'asturias',nombre:'Bombero SEPA Asturias',titulo:'Bombero SEPA Asturias',inicio:'#asturias/monkey',nav:[['#asturias/monkey','Monkey']],admin:false}
 };
-let OPOID=(()=>{try{return localStorage.getItem(LS+'-'+OPO_KEY)==='toledo'?'toledo':'madrid'}catch(e){return 'madrid'}})();
+// Oposiciones con espacio propio (rutas #id/..., Monkey con prefijo y sync en monkey/{pid}/opos/{id}).
+const OPO_APARTE=['toledo','asturias'];
+const opoDeHash=h=>OPO_APARTE.find(id=>h===id||h.startsWith(id+'/'));
+let OPOID=(()=>{try{const v=localStorage.getItem(LS+'-'+OPO_KEY);return OPO_APARTE.includes(v)?v:'madrid'}catch(e){return 'madrid'}})();
 // Territorio se empieza a cargar en cuanto se sabe que se abre Toledo: el módulo y el paquete cifrado viajan a la vez que el resto.
 function terrPrecarga(){if(window.TERR_PRE)return window.TERR_PRE;const mod=import('./monkey/territorio-app.js?v='+APPV);
   return window.TERR_PRE={mod,buf:mod.then(m=>m.descargarPaquete())}}
@@ -937,7 +942,7 @@ const oposicion=()=>OPOS[OPOID]||OPOS.madrid;
 // Toledo abre su propia base local de Monkey (prefijo «toledo_») y sincroniza aparte, en monkey/{pid}/opos/toledo (9/12):
 // sus datos quedan separados de Madrid y no dependen de reglas nuevas en el servidor.
 const __mkCtxMadrid=window.MonkeyContext;
-window.MonkeyContext=()=>{const c=__mkCtxMadrid();return OPOID==='toledo'?Object.assign({},c,{scope:'toledo'}):c};
+window.MonkeyContext=()=>{const c=__mkCtxMadrid();return OPO_APARTE.includes(OPOID)?Object.assign({},c,{scope:OPOID}):c};
 // Cómo se mete un texto en el HTML (escapar + número y unidad sin separar): texto.js (probado en tests/texto.test.js).
 const esc=Texto.esc;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1299,11 +1304,11 @@ function bindTema(){const b=document.getElementById('bTema');if(!b)return;b.oncl
 // Racha quitada de la cabecera (usuario, 11/12): no le gusta cómo queda
 function pintaLlama(){const v=document.getElementById('hllama');if(v)v.remove();return;const hd=document.querySelector('header .in');if(!hd)return;let el=document.getElementById('hllama');
   if(!el){el=document.createElement('div');el.id='hllama';el.className='hllama';el.setAttribute('role','img');const t=document.getElementById('tabs');hd.insertBefore(el,t)}
-  let n=0;try{n=PID&&OPOID!=='toledo'?racha(madrid().key):0}catch(e){}
+  let n=0;try{n=PID&&OPOID==='madrid'?racha(madrid().key):0}catch(e){}
   if(el.dataset.n===String(n))return;el.dataset.n=n;el.hidden=!n;el.innerHTML=n?rachaIncandescente(n,24):'';el.setAttribute('aria-label',n?`${n} día${n>1?'s':''} seguido${n>1?'s':''}`:'')}
 function paintTabs(){
   const h=location.hash||'#inicio';let cur='#inicio';
-  if(OPOID==='toledo')cur=OPOS.toledo.nav.map(x=>x[0]).find(x=>h===x)||'';
+  if(OPOID!=='madrid')cur=oposicion().nav.map(x=>x[0]).find(x=>h===x)||'';
   else cur=h.startsWith('#tarjetas')?'#tarjetas':h.startsWith('#ranking')?'#ranking':h.startsWith('#admin')?'#admin':'#inicio';
   document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 }
@@ -1331,7 +1336,7 @@ function setOpo(id){
   opoTransicion(OPOS[id].nombre,()=>{
     OPOID=id;try{localStorage.setItem(LS+'-'+OPO_KEY,id)}catch(e){}
     resetMonkey();
-    const h=id==='toledo'?'#toledo/territorio':'#inicio';
+    const h=OPOS[id].inicio;
     if(location.hash===h)render();else location.hash=h;
   });
 }
@@ -1357,11 +1362,11 @@ function opoTransicion(nombre,cambia){
     a.onfinish=()=>fx.remove();setTimeout(()=>fx.remove(),1600);
   },520);
 }
-// Un marcador antiguo de Madrid sigue abriendo Madrid; uno de Toledo abre Toledo.
+// Un marcador antiguo de Madrid sigue abriendo Madrid; uno de Toledo abre Toledo; uno de Asturias, Asturias.
 function syncOpoFromHash(h){
-  const tol=h==='toledo'||h.startsWith('toledo/');
+  const tol=opoDeHash(h);
   const madrid=h===''||h==='inicio'||h==='hoy'||h==='tarjetas'||h==='ranking'||h==='admin'||h==='historial'||h==='desempate'||h==='practica'||h.startsWith('dia-');
-  const want=tol?'toledo':madrid?'madrid':OPOID;
+  const want=tol?tol:madrid?'madrid':OPOID;
   if(want!==OPOID){OPOID=want;try{localStorage.setItem(LS+'-'+OPO_KEY,want)}catch(e){}resetMonkey()}
 }
 function toggleOpoMenu(open){
@@ -1383,6 +1388,12 @@ function toledoRender(h){
   // 9/12 noche (usuario): al cambiar a CPEIS Toledo se entra directamente en Territorio, sin pantalla de elegir.
   if(h!=='toledo/territorio'){try{history.replaceState(null,'','#toledo/territorio')}catch(e){}paintTabs()}
   toledoTerritorio();
+}
+function asturiasRender(h){
+  run=null;homeBtn.hidden=true;window.scrollTo(0,0);
+  const hc=document.getElementById('hchu');if(hc)hc.innerHTML='';
+  if(h!=='asturias/monkey'){try{history.replaceState(null,'','#asturias/monkey')}catch(e){}paintTabs()}
+  toledoMonkey();
 }
 function toledoMonkey(){
   // Si Monkey ya está abierto en esta misma pantalla, no se vuelve a montar (conserva la tarjeta en curso).
@@ -1433,6 +1444,7 @@ function render(){
   syncHeader();
   if(!NAME||!lsGet('key')){askName(false);return}
   if(OPOID==='toledo'){pintaLlama();toledoRender(h);return}
+  if(OPOID==='asturias'){pintaLlama();asturiasRender(h);return}
   if(!h.startsWith('ranking'))RK.vista=0;
   if(h!=='ranking')stopRanking();
   if(h!=='desempate'&&h!=='practica'&&DSPJ)dspStop();
@@ -1635,7 +1647,7 @@ function avisoUnico(){
   return protBox()||pushBox();
 }
 function protBox(){
-  if(!FS||!FS.A||FS.prot||OPOID==='toledo')return '';
+  if(!FS||!FS.A||FS.prot||OPOID!=='madrid')return '';
   if(Date.now()-(+lsGet('prot-luego')||0)<7*864e5)return '';
   return `<div class="pushbox una protbox"><div><b>Protege tu perfil</b><span id="pre" class="pe"></span></div><button class="btn gprotb" id="bProt" aria-label="Proteger con Google"><svg class="gico" viewBox="0 0 48 48" width="16" height="16" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Google</span></button><button class="x" id="bProtNo" aria-label="Ahora no">×</button></div>`;
 }
@@ -1969,7 +1981,7 @@ function tarjetas(){
          el mismo, sin abrir Monkey dos veces a la vez (eso dejaba «Abriendo Monkey…» para siempre) ni perder la tarjeta en curso. */
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty" role="status">Abriendo Monkey…</p>';}
       slot.replaceWith(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797105233').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797106265').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();segBind();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();segBind();return}
@@ -2573,7 +2585,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
   const gIn=document.getElementById('gIn');
   if(gIn)gIn.onclick=async()=>{gIn.disabled=true;const r=await entrarGoogle();gIn.disabled=false;
     if(r==='nuevo')return askName('google');if(r==='cancel')return;if(r){const ne=document.getElementById('ne');ne.textContent=r;ne.hidden=false;return}
-    go(OPOID==='toledo'?'toledo/territorio':'inicio');render()};
+    go(oposicion().inicio.slice(1));render()};
   const gOut=document.getElementById('gOut');if(gOut)gOut.onclick=e=>{e.preventDefault();logout()};
   const ne=document.getElementById('ne'),nm=document.getElementById('nm'),pn=document.getElementById('pn'),nb=document.getElementById('nb'),sp=document.getElementById('sp');
   if(cn)nm.value=NAME;
@@ -2589,14 +2601,14 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
     if(gn)r=pin?(await login(name,pin))||(await reclamar()):await crearConGoogle(name);
     else r=cn?await changeName(name,pin):change?await changePin(pin):await login(name,pin);
     nb.disabled=false;
-    if(r)return err(r);go(OPOID==='toledo'?'toledo/territorio':'inicio');render()};
+    if(r)return err(r);go(oposicion().inicio.slice(1));render()};
 }
 let lastPend=null,lastHora=null;
 // Al cambiar la hora se vuelven a pedir al servidor el calendario y las preguntas (por si el calendario ha cambiado)
 function recargarDatos(){return BANCO.refrescar()}
 setInterval(()=>{if(!BANK.length)return;const m=madrid(),hk=m.key+'-'+m.hour;if(lastHora!==null&&hk!==lastHora){lastHora=hk;recargarDatos().then(chkPend);return}lastHora=hk;chkPend()},30000);
 function chkPend(){if(!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ)showMaquina();const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
-homeBtn.onclick=()=>go(OPOID==='toledo'?'toledo/territorio':'inicio');
+homeBtn.onclick=()=>go(oposicion().inicio.slice(1));
 window.addEventListener('hashchange',render);
 loadLocal();
 if(!S.start){S.start=madrid().key}
@@ -2676,7 +2688,7 @@ fetch('laboratorio.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{LAB=d}).
 function cargarGlosario(){if(cargarGlosario.p)return;cargarGlosario.p=fetch('glosario.json',{cache:'no-cache'}).then(r=>r.json()).then(g=>{GLOS=g;glosPrep()}).catch(()=>{cargarGlosario.p=null})}
 if((NAME||lsGet('nombre'))&&lsGet('key'))cargarGlosario();
 /* (3/12) Monkey no necesita las preguntas: si se abre directamente en #tarjetas se pinta ya, sin esperar a preguntas.json. */
-if((location.hash==='#tarjetas'||location.hash.startsWith('#toledo'))&&NAME&&lsGet('key')){try{render()}catch(e){}}
+if((location.hash==='#tarjetas'||opoDeHash(location.hash.slice(1)))&&NAME&&lsGet('key')){try{render()}catch(e){}}
 /* (3/12) Arranque inmediato: se pinta con la última copia guardada de las preguntas y el calendario (si trae las de hoy) y,
    a la vez, se descargan las actuales; si han cambiado, se cambian por debajo y se repinta (no a mitad de una pregunta). */
 /* (11/12) Las preguntas vienen del servidor de Cloudflare (/datos): el calendario entero, pero solo las preguntas cuyas horas ya han llegado.

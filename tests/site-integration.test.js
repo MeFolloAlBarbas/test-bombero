@@ -32,7 +32,8 @@ test('CPEIS Toledo comparte el motor de Monkey con almacenamiento separado y sin
   assert.doesNotMatch(html,/function toledoLaboratorio/);
   assert.match(html,/#toledo\/monkey/);
   assert.match(html,/#toledo\/territorio/);
-  assert.match(html,/OPOID==='toledo'\?Object\.assign\(\{\},c,\{scope:'toledo'\}\)/,'Toledo sincroniza con su propio espacio');
+  assert.match(html,/OPO_APARTE\.includes\(OPOID\)\?Object\.assign\(\{\},c,\{scope:OPOID\}\)/,'Toledo sincroniza con su propio espacio');
+  assert.match(html,/const OPO_APARTE=\['toledo','asturias'\]/);
   assert.doesNotMatch(main,/if\(ctx\.scope\)\{setSyncState\('off'\);return;\}/,'Toledo ya no tiene el sync apagado');
   const sync=read('monkey/sync.js');
   assert.match(sync,/const seg=rutaSync\(ctx\);const base=fs\.doc\(fdb,\.\.\.seg\)/,'Toledo no escribe en el espacio de Madrid');
@@ -361,4 +362,13 @@ test('el guardado en la nube sigue espaciado para no agotar las escrituras gratu
   assert.match(html,/if\(!force&&Date\.now\(\)-t<10\*6e4\)return/,'la copia para el PIN debe esperar 10 min');
   assert.match(html,/visibilitychange[\s\S]*flushCloud\(\);pushRank\.flush\(\)/,'al ocultar la pestaña se debe guardar');
   assert.match(html,/addEventListener\('pagehide',\(\)=>\{flushCloud\(\);pushRank\.flush\(\)\}\)/,'al cerrar se debe guardar');
+});
+
+test('Bombero SEPA Asturias: oposición aparte con su Monkey (12/12)',()=>{
+  const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  assert.match(html,/asturias:\{id:'asturias',nombre:'Bombero SEPA Asturias'/);
+  assert.match(html,/data-opo="asturias"/,'aparece en el selector');
+  assert.match(html,/#asturias\/monkey/);
+  assert.match(html,/function asturiasRender/);
+  assert.doesNotMatch(html,/go\(OPOID==='toledo'/,'la vuelta al inicio sale de OPOS[...].inicio');
 });
