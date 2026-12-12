@@ -11416,5 +11416,1557 @@
 "tema": "Sanitario (SVB)",
 "f": "Soporte vital básico, pág. 16",
 "solo": 1
+},
+{
+"t": "Pirámide del bien jurídico",
+"a": [
+"pirámide del bien jurídico"
+],
+"d": "Jerarquía de bienes para valorar el mal menor en el estado de necesidad: vida, integridad, libertad, seguridad y patrimonio.",
+"tema": "Accesos forzados",
+"f": "Accesos forzados (Tema 15), pág. 8",
+"solo": 1
+},
+{
+"t": "Escudo (cerradura)",
+"a": [
+"escudo"
+],
+"d": "Pieza que tapa el orificio del cilindro y lo protege frente a aperturas destructivas.",
+"tema": "Accesos forzados",
+"f": "Accesos forzados (Tema 15), pág. 18",
+"solo": 1
+},
+{
+"t": "Frontal (cerradura)",
+"a": [
+"frontal"
+],
+"d": "Pletina que tapa el agujero del canto de la puerta donde va la cerradura; en puertas metálicas deja un escalón.",
+"tema": "Accesos forzados",
+"f": "Accesos forzados (Tema 15), pág. 18",
+"solo": 1
+},
+{
+"t": "Cerradura de sobreponer",
+"a": [
+"cerradura de sobreponer",
+"cerraduras de sobreponer",
+"de sobreponer"
+],
+"d": "Cerradura instalada sobre la cara interior de la puerta, no embutida en el canto.",
+"tema": "Accesos forzados",
+"f": "Accesos forzados (Tema 15), pág. 15",
+"solo": 1
+},
+{
+"t": "Cerradura de embutir",
+"a": [
+"cerradura de embutir",
+"cerraduras de embutir",
+"de embutir"
+],
+"d": "Cerradura encastrada dentro de la puerta; no se ve ni desde dentro ni desde fuera. Es la más común.",
+"tema": "Accesos forzados",
+"f": "Accesos forzados (Tema 15), pág. 15",
+"solo": 1
+},
+{
+"t": "Cerradura invisible",
+"a": [
+"cerradura invisible",
+"cerraduras invisibles"
+],
+"d": "Cierre secundario con mando o app; con pilas agotadas se abre sola.",
+"tema": "Accesos forzados",
+"f": "Accesos forzados (Tema 15), pág. 17",
+"solo": 1
+},
+{
+"t": "Retenedor de barra",
+"a": [
+"retenedor de barra"
+],
+"d": "Barra en el cerco que se traba en un tetón y deja la puerta entreabierta; vulnerable a la sierra de sable.",
+"tema": "Accesos forzados",
+"f": "Accesos forzados (Tema 15), pág. 13",
+"solo": 1
+},
+{
+"t": "Denegación de auxilio",
+"a": [
+"denegación de auxilio"
+],
+"d": "Delito (art. 412 CP) del funcionario que, requerido por autoridad competente, no presta el auxilio debido a la Justicia u otro servicio público.",
+"tema": "Accesos forzados",
+"f": "Accesos forzados (Tema 15), pág. 10",
+"solo": 1
+},
+{
+"t": "Desobediencia (delito)",
+"a": [
+"desobediencia"
+],
+"d": "Delito (art. 410 CP) del funcionario que se niega abiertamente a cumplir una resolución judicial.",
+"tema": "Accesos forzados",
+"f": "Accesos forzados (Tema 15), pág. 10",
+"solo": 1
+},
+{
+"t": "Fuerza mayor",
+"a": [
+"fuerza mayor"
+],
+"d": "Suceso imprevisible e inevitable; excluye la indemnización por responsabilidad patrimonial de la Administración.",
+"tema": "Accesos forzados",
+"f": "Accesos forzados (Tema 15), pág. 10",
+"solo": 1
+},
+{
+"t": "Manguito antielectrolítico",
+"a": [
+"manguito antielectrolítico",
+"manguito plástico"
+],
+"d": "Manguito de plástico que aísla la unión entre cobre y acero galvanizado para evitar el par galvánico.",
+"tema": "Agua fría",
+"f": "Agua fría de consumo humano (Tema 22), pág. 10",
+"solo": 1
+},
+{
+"t": "Altura de aspiración",
+"a": [
+"altura de aspiración",
+"aspiración"
+],
+"d": "Desnivel máximo desde el que una bomba puede subir agua: teórico 10,33 m, real 7-8 m.",
+"tema": "Hidráulica",
+"f": "Hidráulica (Tema 04), pág. 15",
+"solo": 1
+},
+{
+"t": "Salvaguarda",
+"a": [
+"salvaguarda"
+],
+"d": "Pieza de la cerradura que frena la guarda para que la petaca no se desplace sola; la leva la levanta al girar la llave.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Guarda",
+"a": [
+"guarda"
+],
+"d": "Parte de la petaca que queda dentro de la cerradura, con rebajes donde encaja la salvaguarda.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Palanca de vinculación",
+"a": [
+"palanca de vinculación"
+],
+"d": "Pieza que retrae el resbalón con la llave, solo cuando ya se han quitado todas las vueltas.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Petaca",
+"a": [
+"petaca"
+],
+"d": "Parte de la cerradura que entra en el marco al cerrar con llave; una pieza sólida o varios bulones.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Resbalón antitarjeta",
+"a": [
+"antitarjeta"
+],
+"d": "Resbalón con varias caras planas que dificulta abrir con una mica.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Cerradura de gorjas",
+"a": [
+"gorjas",
+"gorja"
+],
+"d": "Cerradura sin pernos: unas placas con valles (gorjas) traban el pilar de paso; sus alturas dan la combinación.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Pilar de paso",
+"a": [
+"pilar de paso"
+],
+"d": "En las cerraduras de gorjas, pieza que impide que la petaca se mueva; equivale a la salvaguarda.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Carro",
+"a": [
+"carro"
+],
+"d": "Placa de la cerradura de gorjas que lleva la petaca y el pilar de paso; la mueve el diente de arrastre.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Diente de arrastre",
+"a": [
+"dientes de arrastre",
+"diente de arrastre"
+],
+"d": "Diente de la llave de gorjas que desplaza el carro; igual de largo en las dos palas.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Roldana",
+"a": [
+"roldana"
+],
+"d": "Pieza dorada de las cerraduras Ezcurra que desplaza el carro en lugar del diente de arrastre.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Núcleo (Dierre)",
+"a": [
+"núcleo"
+],
+"d": "Pieza de la cerradura Dierre que sustituye al pilar de paso y permite cambiar la combinación sin cambiar las gorjas.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Escudo protector",
+"a": [
+"escudo",
+"escudos"
+],
+"d": "Pieza que protege el cilindro frente a ataques y tapa el agujero de la puerta.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Lenteja o giraloco",
+"a": [
+"lenteja",
+"giraloco"
+],
+"d": "Disco del escudo que protege el rotor frente a la extracción y el fresado.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Europerfil",
+"a": [
+"perfil europeo",
+"europerfil",
+"cilindro de pera"
+],
+"d": "Cilindro más común, con forma de pera invertida; puede ser doble, medio o de pomo.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Perfil suizo",
+"a": [
+"perfil suizo"
+],
+"d": "Cilindro redondo con corona dentada en vez de leva; se abre casi como el europeo.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Cilindro tubular",
+"a": [
+"tubulares",
+"tubular"
+],
+"d": "Cilindro con el mecanismo paralelo y la clave en la punta de la llave; poco seguro y casi en desuso.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Cilindro de pompas",
+"a": [
+"pompas"
+],
+"d": "Cilindro tubular cuya bocallave parece de gorjas, pero sobresale de la puerta.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Bocallave",
+"a": [
+"bocallave"
+],
+"d": "Hueco del cilindro o perfil de la llave visto de frente; obliga a meter la llave en una posición.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Sistema antirrotura",
+"a": [
+"antirrotura"
+],
+"d": "Pletina con muelle que bloquea los cierres de una cerradura acorazada si se parte o extrae el cilindro.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Fichet",
+"a": [
+"fichet"
+],
+"d": "Marca de cilindros de altísima gama (787, 484, F3D) cuya apertura puede demorarse mucho.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Cilindro europerfil",
+"a": [
+"cilindro europerfil",
+"cilindro europeo",
+"cilindros europeos"
+],
+"d": "Bombín de cerradura con cuerpo de latón, rotor, pernos y contrapernos; el más común en puertas de vivienda.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Puente (cilindro)",
+"a": [
+"puente del cilindro"
+],
+"d": "Zona central y estrecha del cilindro por donde pasa el tornillo; tiene unos 2 mm de material y es por donde se parte.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Rotor",
+"a": [
+"rotor"
+],
+"d": "Pieza del cilindro donde se mete la llave y que gira para abrir; su parte frontal es la bocallave.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Grupilla",
+"a": [
+"grupilla",
+"grupillas"
+],
+"d": "Pieza que retiene el rotor para que no se salga del cuerpo del cilindro.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Leva",
+"a": [
+"leva",
+"leva larga",
+"leva corta",
+"leva dentada"
+],
+"d": "Pieza que gira con el rotor y mueve el mecanismo de la cerradura (guarda, salvaguarda y palanca de vinculación).",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Embrague (cilindro)",
+"a": [
+"embrague de seguridad",
+"doble embrague"
+],
+"d": "Dos piezas unidas por un remache dentro de la leva que hacen que el rotor la arrastre. En el doble embrague, un resorte sustituye al remache.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Pernos y contrapernos",
+"a": [
+"pernos",
+"contrapernos",
+"perno",
+"contraperno",
+"pitones",
+"pines"
+],
+"d": "Cilindros pequeños del bombín: los pernos, de alturas distintas, dan la combinación; los contrapernos, iguales, impiden girar sin llave.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Línea de corte",
+"a": [
+"línea de corte"
+],
+"d": "Línea entre rotor y cuerpo donde deben alinearse pernos y contrapernos para que el rotor gire.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Ganzuado",
+"a": [
+"ganzuado",
+"ganzuar"
+],
+"d": "Apertura de un cilindro colocando los pernos con ganzúas, sin la llave.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Bumping",
+"a": [
+"bumping"
+],
+"d": "Técnica de apertura que intenta alinear de golpe todos los pernos de un cilindro.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Impresioning",
+"a": [
+"impresioning"
+],
+"d": "Técnica para obtener un duplicado de la llave leyendo los pernos del cilindro.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Falso colocado",
+"a": [
+"falso colocado",
+"contrapernos especiales"
+],
+"d": "Contrapernos con formas especiales que se enganchan en la línea de corte al ganzuar.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Volteadores",
+"a": [
+"volteadores",
+"volteador"
+],
+"d": "Dos útiles del maletín de apertura con punta para mover la leva por el hueco del rotor.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Limado de llave",
+"a": [
+"limado de llave"
+],
+"d": "Maniobra típica para abrir cuando hay una llave girada por dentro, aprovechando la holgura del embrague.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Fresado del rotor",
+"a": [
+"fresado del rotor",
+"fresado"
+],
+"d": "Limpiar por completo la línea de corte con fresas de alta velocidad.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Barra antitaladro",
+"a": [
+"barra antitaladro",
+"barras antitaladro",
+"barra anti-taladro",
+"barras anti-taladro",
+"carburo de tungsteno"
+],
+"d": "Barra muy dura en el cilindro que desafila y desvía la broca; casi todos los de llave plana la llevan.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Cilindro precortado",
+"a": [
+"precortado",
+"cilindro precortado"
+],
+"d": "Cilindro con un corte que hace que se parta solo su parte delantera y siga funcionando.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Pernos acerados",
+"a": [
+"perno acerado",
+"pernos acerados",
+"lenteja antitaladro"
+],
+"d": "Primer perno y contraperno de acero (y lenteja acerada) para impedir meter el tornillo de extracción del rotor.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Cerrojo FAC",
+"a": [
+"FAC",
+"cerrojo FAC",
+"cerrojos FAC",
+"sistema T",
+"sistema R",
+"sistema L"
+],
+"d": "Cerrojo de barra con corona dentada en vez de leva. Sistema T: sin mando interior. R: pulsador interior. L: llave por los dos lados.",
+"tema": "Accesos forzados",
+"f": "Manual de accesos forzados"
+},
+{
+"t": "Pandeo",
+"a": [
+"pandeo"
+],
+"d": "Pieza larga y delgada que, comprimida por sus puntas, se curva de lado. Esfuerzo compuesto.",
+"tema": "Edificaciones",
+"f": "Edificaciones I, 4.2.2 Pandeo (pág. 29)",
+"solo": 1
+},
+{
+"t": "Mortero bastardo",
+"a": [
+"mortero bastardo"
+],
+"d": "Mortero de cemento (resistencia) y cal (flexibilidad). Con dos conglomerantes cualesquiera: mortero mixto.",
+"tema": "Edificaciones",
+"f": "Edificaciones I, II.2 Mortero (pág. 39)",
+"solo": 1
+},
+{
+"t": "Clínker",
+"a": [
+"clinker",
+"clínker"
+],
+"d": "Caliza y arcilla calcinadas hasta un principio de fusión; molido da el cemento.",
+"tema": "Edificaciones",
+"f": "Edificaciones I, I.2.2 Cemento (pág. 37)",
+"solo": 1
+},
+{
+"t": "Tapial",
+"a": [
+"tapial",
+"tapia"
+],
+"d": "Muro de tierra apisonada por tongadas dentro de un encofrado. Muy poco resistente; hoy solo en restauración.",
+"tema": "Edificaciones",
+"f": "Edificaciones I, I.1 Aglomerantes (pág. 35)",
+"solo": 1
+},
+{
+"t": "Armadura pretesa / postesa",
+"a": [
+"pretesa",
+"postesa",
+"pretesado",
+"postesado"
+],
+"d": "Pretensado: pretesa se tesa antes de hormigonar (en fábrica); postesa, después de fraguar (en obra).",
+"tema": "Edificaciones",
+"f": "Edificaciones I, II.3 Hormigón (pág. 40)",
+"solo": 1
+},
+{
+"t": "Árido de machaqueo",
+"a": [
+"árido de machaqueo",
+"árido triturado"
+],
+"d": "Árido de roca triturada: más adherencia y resistencia a tracción que el rodado, pero peor puesta en obra.",
+"tema": "Edificaciones",
+"f": "Edificaciones I, I.3 Áridos (pág. 38)",
+"solo": 1
+},
+{
+"t": "Cono de Abrams",
+"a": [
+"cono de Abrams"
+],
+"d": "Molde cónico para medir el asiento (consistencia) del hormigón fresco: seca 0-2 cm … líquida 16-20 cm.",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 42",
+"solo": 1
+},
+{
+"t": "Tendel",
+"a": [
+"tendel"
+],
+"d": "Junta horizontal de mortero entre hiladas de ladrillo (la vertical es la llaga).",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 45",
+"solo": 1
+},
+{
+"t": "Llaga",
+"a": [
+"llaga"
+],
+"d": "Junta vertical de mortero entre ladrillos de una misma hilada.",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 45",
+"solo": 1
+},
+{
+"t": "Soga",
+"a": [
+"soga"
+],
+"d": "Arista mayor (el largo) de un ladrillo; tizón es el ancho y grueso el espesor.",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 45",
+"solo": 1
+},
+{
+"t": "Testa",
+"a": [
+"testa"
+],
+"d": "Cara menor de un ladrillo (tabla la mayor, canto la intermedia).",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 45",
+"solo": 1
+},
+{
+"t": "Mampostería",
+"a": [
+"mampostería",
+"mampuesto"
+],
+"d": "Fábrica de piedras sin labrar, colocadas a mano y calzadas con ripios y mortero.",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 44",
+"solo": 1
+},
+{
+"t": "Sillar",
+"a": [
+"sillar"
+],
+"d": "Piedra labrada, generalmente en paralelepípedo, grande y pesada.",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 44",
+"solo": 1
+},
+{
+"t": "Adobe",
+"a": [
+"adobe",
+"adobes"
+],
+"d": "Ladrillo de barro (arcilla y arena) con fibras, secado al sol y sin cocer.",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 44",
+"solo": 1
+},
+{
+"t": "Termoarcilla",
+"a": [
+"termoarcilla"
+],
+"d": "Bloque cerámico aligerado: los granos añadidos se queman al cocerlo y dejan poros que aíslan.",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 47",
+"solo": 1
+},
+{
+"t": "Inclusor de aire",
+"a": [
+"inclusor de aire"
+],
+"d": "Aditivo que crea burbujas finas en el hormigón para que resista las heladas.",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 43",
+"solo": 1
+},
+{
+"t": "Fundición",
+"a": [
+"fundición"
+],
+"d": "Aleación de hierro con más del 2 % de carbono, moldeada: dura pero quebradiza.",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 48",
+"solo": 1
+},
+{
+"t": "Perfil IPE",
+"a": [
+"IPE"
+],
+"d": "Perfil de acero en I con alas de espesor constante; muy usado en vigas.",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 50",
+"solo": 1
+},
+{
+"t": "Perfil HEB",
+"a": [
+"HEB"
+],
+"d": "Perfil de acero en H, ala casi igual al canto; resiste en dos direcciones, típico de pilares.",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 50",
+"solo": 1
+},
+{
+"t": "Roblón",
+"a": [
+"roblón",
+"roblonado"
+],
+"d": "Remache metido en caliente; sustituido por uniones atornilladas desde 1970.",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 54",
+"solo": 1
+},
+{
+"t": "Madera laminada encolada",
+"a": [
+"madera laminada encolada",
+"madera laminada"
+],
+"d": "Láminas de madera pegadas en capas; se designa GL + resistencia a flexión + h o c.",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 57",
+"solo": 1
+},
+{
+"t": "Madera microlaminada (LVL)",
+"a": [
+"microlaminada",
+"LVL"
+],
+"d": "Chapas finas de madera encoladas con la fibra en la misma dirección.",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 57",
+"solo": 1
+},
+{
+"t": "OSB",
+"a": [
+"OSB"
+],
+"d": "Tablero de virutas orientadas: más resistente a lo largo, en la dirección de las virutas exteriores.",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 58",
+"solo": 1
+},
+{
+"t": "Frondosa",
+"a": [
+"frondosa",
+"frondosas"
+],
+"d": "Madera dura de árboles de hoja caduca (roble, castaño); clases D30-D70.",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 56",
+"solo": 1
+},
+{
+"t": "Conífera",
+"a": [
+"conífera",
+"coníferas"
+],
+"d": "Madera blanda de árboles de hoja perenne (pino, abeto); clases C14-C50.",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 56",
+"solo": 1
+},
+{
+"t": "Aditivo (hormigón)",
+"a": [
+"aditivo",
+"aditivos"
+],
+"d": "Producto que se añade al hormigón (máx. 5 % del peso del cemento) para cambiar agua, fraguado o aire.",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 42",
+"solo": 1
+},
+{
+"t": "Separador (armaduras)",
+"a": [
+"separador",
+"separadores"
+],
+"d": "Pieza pequeña de plástico u hormigón que eleva el armado sobre el encofrado y queda embebida.",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 43",
+"solo": 1
+},
+{
+"t": "Zuncho",
+"a": [
+"zuncho",
+"zunchos"
+],
+"d": "Viga de atado que remata un elemento (p. ej., el canto del forjado) o armadura en hélice que evita el pandeo.",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 53",
+"solo": 1
+},
+{
+"t": "Corruga",
+"a": [
+"corruga",
+"corrugas",
+"corrugado"
+],
+"d": "Resalte de las barras de acero de armar; con corrugas engrosadas se codifica país (España: 7) y fabricante.",
+"tema": "Edificaciones",
+"f": "Edificaciones I (Tema 11), pág. 52",
+"solo": 1
+},
+{
+"t": "Taponamiento cardíaco",
+"a": [
+"taponamiento"
+],
+"d": "Compresión del corazón por sangre acumulada en el pericardio; puede llevar a parada en pocos minutos.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 17",
+"solo": 1
+},
+{
+"t": "Hemotórax",
+"a": [],
+"d": "Sangre en el espacio pleural; masivo si supera los 1.500 ml.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 17",
+"solo": 1
+},
+{
+"t": "Neumotórax a tensión",
+"a": [],
+"d": "Aire en la pleura que colapsa el pulmón de su lado y comprime el otro; urgencia vital con tráquea desviada al lado sano.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 16 y 17",
+"solo": 1
+},
+{
+"t": "Dama de Elche",
+"a": [
+"inmovilizador tetracameral",
+"inmovilizador de cabeza"
+],
+"d": "Inmovilizador de cabeza con almohadillas laterales que, junto al collarín, limita los movimientos laterales.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 9",
+"solo": 1
+},
+{
+"t": "Camilla de cuchara",
+"a": [
+"camilla de palas",
+"camilla telescópica"
+],
+"d": "Soporte cóncavo y radiotransparente que se abre en dos ramas para recoger al herido sin apenas moverlo.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 9",
+"solo": 1
+},
+{
+"t": "Evisceración",
+"a": [],
+"d": "Salida de vísceras por una herida abdominal; no se introducen, se cubren con un paño estéril húmedo.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 19",
+"solo": 1
+},
+{
+"t": "Contusión pulmonar",
+"a": [],
+"d": "Hemorragia en el tejido del pulmón tras un traumatismo; se diagnostica con radiografía.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 16",
+"solo": 1
+},
+{
+"t": "Shock medular",
+"a": [],
+"d": "Bajada de tensión por lesión de las fibras de la médula que controlan los vasos, que se dilatan: piel caliente y seca, pulso lento y tensión baja.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 22",
+"solo": 1
+},
+{
+"t": "Lesión distractora",
+"a": [
+"lesiones distractoras"
+],
+"d": "Lesión muy dolorosa (como una fractura de fémur) que impide al herido notar los síntomas de otra lesión, por ejemplo de la columna.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 21",
+"solo": 1
+},
+{
+"t": "Autoextracción",
+"a": [
+"autoextricación"
+],
+"d": "Salida por su propio pie del accidentado consciente, sin dolor, tóxicos, lesiones distractoras ni signos neurológicos, hasta una camilla próxima; después se completa la inmovilización.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 23",
+"solo": 1
+},
+{
+"t": "Scalp",
+"a": [],
+"d": "Levantamiento de la piel del cuero cabelludo en una herida de la cabeza; se trata con vendaje compresivo.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 25",
+"solo": 1
+},
+{
+"t": "Luxación",
+"a": [
+"luxaciones"
+],
+"d": "Desplazamiento de los extremos óseos de una articulación con pérdida del contacto entre las superficies articulares; se inmoviliza en la posición encontrada.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 27",
+"solo": 1
+},
+{
+"t": "Esguince",
+"a": [
+"esguinces"
+],
+"d": "Lesión de los ligamentos de una articulación: grado I distendidos, grado II rotura parcial, grado III rotura completa.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 27",
+"solo": 1
+},
+{
+"t": "Capacidad residual funcional",
+"a": [],
+"d": "Cantidad de aire que queda en los pulmones tras una espiración normal; disminuye en la embarazada, que tolera peor la hipoxia y la apnea.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 33",
+"solo": 1
+},
+{
+"t": "Desprendimiento de placenta",
+"a": [
+"desprendimiento placentario"
+],
+"d": "Separación de la placenta tras una hemorragia retroplacentaria; mayor causa de muerte fetal tras un trauma cuando la madre sobrevive.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 34",
+"solo": 1
+},
+{
+"t": "Cesárea perimortem",
+"a": [],
+"d": "Cesárea urgente en una embarazada de más de 24 semanas en parada; puede salvar al feto si se hace en los 4-5 minutos tras la parada.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 35",
+"solo": 1
+},
+{
+"t": "Vasoespasmo",
+"a": [
+"vasoespasmo"
+],
+"d": "Contracción de un vaso sanguíneo cortado del todo, que reduce el sangrado de una amputación completa.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 39",
+"solo": 1
+},
+{
+"t": "Dedo banco",
+"a": [
+"dedo banco"
+],
+"d": "Dedo amputado que no se puede reimplantar y del que se sacan tejidos para reconstruir los dedos vecinos.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 39",
+"solo": 1
+},
+{
+"t": "Síndrome compartimental",
+"a": [
+"síndrome compartimental",
+"sindrome compartimental",
+"5P"
+],
+"d": "Músculo que se queda sin riego por la presión dentro de su compartimento. Signos (5P): dolor, sin pulso, parálisis, palidez y parestesias.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 43",
+"solo": 1
+},
+{
+"t": "Vendaje funcional",
+"a": [
+"vendaje funcional"
+],
+"d": "Inmovilización parcial: limita solo el movimiento que duele y deja el resto. Para tendones, músculos y ligamentos.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 44",
+"solo": 1
+},
+{
+"t": "Vendaje recurrente (capelina)",
+"a": [
+"vendaje recurrente",
+"capelina",
+"gorro hipocrático"
+],
+"d": "La venda va y vuelve sobre la punta. Para dedos, cabeza y muñones; en la cabeza se llama capelina o gorro hipocrático.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 45",
+"solo": 1
+},
+{
+"t": "Hematemesis",
+"a": [
+"hematemesis"
+],
+"d": "Vómito de sangre procedente del esófago o del estómago.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 47",
+"solo": 1
+},
+{
+"t": "Otorragia",
+"a": [
+"otorragia"
+],
+"d": "Salida de sangre por el conducto auditivo.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 47",
+"solo": 1
+},
+{
+"t": "Regla de los nueve (Wallace)",
+"a": [
+"regla de los nueve",
+"regla de los 9",
+"Wallace"
+],
+"d": "Extensión de una quemadura en el adulto: cabeza y cuello 9 %, cada brazo 9 %, cada pierna 18 %, tronco delante 18 %, detrás 18 %, genitales 1 %.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 49",
+"solo": 1
+},
+{
+"t": "Flictena",
+"a": [
+"flictena",
+"flictenas"
+],
+"d": "Ampolla de la quemadura de segundo grado superficial.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 49",
+"solo": 1
+},
+{
+"t": "Anhidrosis",
+"a": [
+"anhidrosis"
+],
+"d": "Falta de sudor. Es típica del golpe de calor.",
+"tema": "Atención sanitaria",
+"f": "Atención inicial al paciente politraumatizado (Tema 27), pág. 53",
+"solo": 1
+},
+{
+"t": "Isócrona",
+"a": [
+"isócrona",
+"isócronas"
+],
+"d": "Línea que une los puntos a los que se llega en el mismo tiempo desde una base; decide qué recurso llega antes.",
+"tema": "Tráfico (APRAT)",
+"f": "Manual DGT-APRAT I, llegada de los vehículos de emergencia",
+"solo": 1
+},
+{
+"t": "Arcén",
+"a": [
+"arcén"
+],
+"d": "Franja afirmada contigua a la calzada, no destinada a automóviles salvo en circunstancias excepcionales.",
+"tema": "Tráfico (APRAT)",
+"f": "Manual DGT-APRAT I, recorrido hasta el lugar del accidente",
+"solo": 1
+},
+{
+"t": "Falsa seguridad",
+"a": [
+"falsa seguridad"
+],
+"d": "Sensación de escena segura tras el accidente pese a riesgos no evidentes: inestabilidad, airbags sin activar, vidrios y aristas.",
+"tema": "Tráfico (APRAT)",
+"f": "Manual DGT-APRAT I, servicios sanitarios",
+"solo": 1
+},
+{
+"t": "Preseñalización",
+"a": [
+"preseñalización",
+"preseñalizar"
+],
+"d": "Señales colocadas antes del accidente, a ambos lados de la calzada, para avisar a los que llegan (100 m mínimo en vía convencional).",
+"tema": "Tráfico (APRAT)",
+"f": "Manual DGT-APRAT I, págs. 19-20",
+"solo": 1
+},
+{
+"t": "Vuelta de reconocimiento",
+"a": [
+"vuelta de reconocimiento",
+"vuelta de 360º"
+],
+"d": "Primera tarea del rescate: rodear el escenario 360º sin invadir la zona caliente para identificar riesgos y heridos.",
+"tema": "Tráfico (APRAT)",
+"f": "Manual DGT-APRAT I, pág. 31",
+"solo": 1
+},
+{
+"t": "SRS (airbag)",
+"a": [
+"SRS",
+"Sistema de Retención Suplementario"
+],
+"d": "Sistema de Retención Suplementario: el airbag, que complementa al cinturón. En la pegatina del parabrisas, indica airbags delanteros.",
+"tema": "Tráfico (APRAT)",
+"f": "Manual DGT-APRAT I, sistema de airbag (pág. 37)",
+"solo": 1
+},
+{
+"t": "SIPS",
+"a": [
+"SIPS"
+],
+"d": "Pegatina o anagrama que indica que el vehículo lleva airbags laterales.",
+"tema": "Tráfico (APRAT)",
+"f": "Manual DGT-APRAT I, localización de los airbag y etiquetas (pág. 43)",
+"solo": 1
+},
+{
+"t": "ROPS",
+"a": [
+"ROPS",
+"arco antivuelco",
+"barras antivuelco"
+],
+"d": "Sistema de protección automática frente al vuelco de los descapotables: barras ocultas tras los reposacabezas traseros que salen en 0,25 s.",
+"tema": "Tráfico (APRAT)",
+"f": "Manual DGT-APRAT I, sistema ROPS (pág. 45)",
+"solo": 1
+},
+{
+"t": "Contactor espiral",
+"a": [
+"contactor espiral"
+],
+"d": "Elemento del airbag que mantiene la conexión eléctrica entre el detonador del cojín y la unidad de control aunque gire el volante.",
+"tema": "Tráfico (APRAT)",
+"f": "Manual DGT-APRAT I, componentes del sistema de airbag (pág. 39)",
+"solo": 1
+},
+{
+"t": "Seguridad activa",
+"a": [
+"seguridad activa"
+],
+"d": "Sistemas que ayudan a prevenir el accidente y a que el vehículo responda bien (ABS, control de tracción y de estabilidad).",
+"tema": "Tráfico (APRAT)",
+"f": "Manual DGT-APRAT I, seguridad activa y pasiva (pág. 37)",
+"solo": 1
+},
+{
+"t": "Estabilización de emergencia",
+"a": [
+"estabilización de emergencia"
+],
+"d": "Con una víctima grave que no puede esperar, los rescatadores sujetan el vehículo mientras uno accede a ella.",
+"tema": "Tráfico (APRAT)",
+"f": "Manual DGT-APRAT I, estabilización de emergencia (pág. 49)",
+"solo": 1
+},
+{
+"t": "Vehículo seguro",
+"a": [
+"vehículo seguro"
+],
+"d": "Maniobra rápida, antes de estabilizar, para que el vehículo no se mueva en los primeros momentos.",
+"tema": "Tráfico (APRAT)",
+"f": "Manual DGT-APRAT I, objetivos de la estabilización (pág. 47)",
+"solo": 1
+},
+{
+"t": "ADR",
+"a": [
+"ADR"
+],
+"d": "Acuerdo europeo sobre transporte internacional de mercancías peligrosas por carretera.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 16",
+"solo": 1
+},
+{
+"t": "RID",
+"a": [
+"RID"
+],
+"d": "Reglamento del transporte de mercancías peligrosas por ferrocarril.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 16",
+"solo": 1
+},
+{
+"t": "Mercancía peligrosa",
+"a": [
+"mercancía peligrosa",
+"mercancías peligrosas"
+],
+"d": "Sustancia peligrosa que se transporta, con su traslado regulado por acuerdos internacionales.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 16",
+"solo": 1
+},
+{
+"t": "Sustancia peligrosa",
+"a": [
+"sustancia peligrosa",
+"sustancias peligrosas"
+],
+"d": "Elemento o compuesto que puede desprender humos, gases, vapores o polvos explosivos, inflamables, tóxicos, corrosivos… y causar daños.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 16",
+"solo": 1
+},
+{
+"t": "Residuos tóxicos y peligrosos",
+"a": [
+"residuos tóxicos y peligrosos",
+"RTP"
+],
+"d": "Materiales que su productor destina al abandono y que contienen sustancias peligrosas para la salud o el medio ambiente.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 17",
+"solo": 1
+},
+{
+"t": "pH",
+"a": [
+"pH"
+],
+"d": "Escala de 0 a 14 de la concentración de iones de hidrógeno: 7 neutro, por debajo ácido, por encima básico.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 12",
+"solo": 1
+},
+{
+"t": "Ácido",
+"a": [
+"ácido",
+"ácidos"
+],
+"d": "Sustancia que en agua libera iones H⁺ (pH menor de 7); corrosiva, vuelve rojo el papel tornasol.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 12",
+"solo": 1
+},
+{
+"t": "Base o álcali",
+"a": [
+"base",
+"bases",
+"álcali"
+],
+"d": "Sustancia de pH mayor de 7; las fuertes dañan mucho los tejidos.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 22",
+"solo": 1
+},
+{
+"t": "Solubilidad",
+"a": [
+"solubilidad",
+"se disuelve"
+],
+"d": "Capacidad de una sustancia para disolverse en otra (g por cada 100 g de agua).",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 11",
+"solo": 1
+},
+{
+"t": "Polar / apolar",
+"a": [
+"polar",
+"apolar",
+"apolares",
+"polares"
+],
+"d": "Molécula con o sin separación de cargas; las polares se disuelven en agua.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 11",
+"solo": 1
+},
+{
+"t": "Peróxido orgánico",
+"a": [
+"peróxido orgánico",
+"peróxidos orgánicos"
+],
+"d": "Compuesto de carbono con un enlace oxígeno-oxígeno (O-O): riesgo de ignición y explosión (clase 5.2).",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 19",
+"solo": 1
+},
+{
+"t": "Grupo de embalaje",
+"a": [
+"grupo de embalaje"
+],
+"d": "Nivel de peligrosidad de la materia en el ADR: I muy peligrosa, II media, III menor.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 19",
+"solo": 1
+},
+{
+"t": "Bulto radiactivo",
+"a": [
+"bulto radiactivo",
+"bulto tipo B",
+"bultos"
+],
+"d": "Embalaje de materia radiactiva: exceptuado, industrial, tipo A, tipo B o tipo C, según el riesgo.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 20",
+"solo": 1
+},
+{
+"t": "Blindaje",
+"a": [
+"blindaje"
+],
+"d": "Capas de material que aíslan de una fuente radiactiva.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 20",
+"solo": 1
+},
+{
+"t": "Índice de transporte (IT)",
+"a": [
+"índice de transporte"
+],
+"d": "Nivel máximo de radiación a 1 m del bulto: µSv/h dividido entre 10.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 21",
+"solo": 1
+},
+{
+"t": "Radiámetro",
+"a": [
+"radiámetro"
+],
+"d": "Detector que mide la intensidad de radiación en un lugar (µSv/h; alfa y beta en cps).",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 67",
+"solo": 1
+},
+{
+"t": "Transporte a granel",
+"a": [
+"granel"
+],
+"d": "Transporte de sólidos sin envasar en el propio vehículo, que hace de envase.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 23",
+"solo": 1
+},
+{
+"t": "Jerricán",
+"a": [
+"jerricán",
+"cuñete"
+],
+"d": "Envase de sección rectangular o poligonal, de metal o plástico; máximo 60 L o 120 kg.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 23",
+"solo": 1
+},
+{
+"t": "GRG (IBC)",
+"a": [
+"GRG",
+"IBC"
+],
+"d": "Gran recipiente para granel, manipulado mecánicamente; normalmente hasta 3 m³.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 25",
+"solo": 1
+},
+{
+"t": "Tubo (recipiente a presión)",
+"a": [
+"tubo"
+],
+"d": "Recipiente a presión transportable sin soldaduras, de 150 a 3.000 litros.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 26",
+"solo": 1
+},
+{
+"t": "Válvula Kosangas",
+"a": [
+"Kosangas",
+"bombona de butano"
+],
+"d": "Válvula de la botella doméstica de butano: alimenta la instalación y alivia presión antes de 30 kg/cm².",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 25",
+"solo": 1
+},
+{
+"t": "Aerosol",
+"a": [
+"aerosol",
+"generador de aerosol"
+],
+"d": "Recipiente no recargable con gas a presión y dispositivo de disparo; metal hasta 1.000 ml, plástico o vidrio hasta 500 ml.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 25",
+"solo": 1
+},
+{
+"t": "Mamparo",
+"a": [
+"mamparo",
+"mamparos"
+],
+"d": "Pared interior que divide la cisterna en compartimentos estancos.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 27",
+"solo": 1
+},
+{
+"t": "Rompeolas",
+"a": [
+"rompeolas"
+],
+"d": "Pared interior de la cisterna con huecos que deja pasar la carga y reparte su masa.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 27",
+"solo": 1
+},
+{
+"t": "Virola",
+"a": [
+"virola",
+"virolas"
+],
+"d": "Chapa curvada y soldada que forma el cuerpo de la cuba; los extremos son fondos o casquetes.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 27",
+"solo": 1
+},
+{
+"t": "Grado de llenado",
+"a": [
+"grado de llenado"
+],
+"d": "Máximo porcentaje de llenado de un recipiente: GLP 85 %, gasóleo 97 %, oxígeno líquido 98 %.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 30",
+"solo": 1
+},
+{
+"t": "Presión de cálculo",
+"a": [
+"presión de cálculo"
+],
+"d": "Presión ficticia, al menos igual a la de prueba, que solo sirve para fijar el espesor de las paredes.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 30",
+"solo": 1
+},
+{
+"t": "Cisterna",
+"a": [
+"cisterna",
+"cisternas"
+],
+"d": "Depósito, con sus equipos, en el que el propio vehículo hace de envase de gases o líquidos.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 26",
+"solo": 1
+},
+{
+"t": "Carta de porte",
+"a": [
+"carta de porte"
+],
+"d": "Documento obligatorio que acredita el contrato de transporte y detalla la mercancía peligrosa.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 62",
+"solo": 1
+},
+{
+"t": "GRE (CANUTEC)",
+"a": [
+"GRE",
+"CANUTEC"
+],
+"d": "Guía de respuesta en caso de emergencia para primeros intervinientes; se revisa cada 4 años.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 65",
+"solo": 1
+},
+{
+"t": "Fichas ERIC",
+"a": [
+"ERIC"
+],
+"d": "Fichas de CEFIC para accidentes de transporte terrestre con mucho producto químico.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 65",
+"solo": 1
+},
+{
+"t": "Instrucciones escritas",
+"a": [
+"instrucciones escritas"
+],
+"d": "Documento del ADR para la tripulación, en un idioma que el conductor entienda.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 65",
+"solo": 1
+},
+{
+"t": "Cámara termográfica",
+"a": [
+"cámara térmica",
+"cámara termográfica"
+],
+"d": "Cámara que convierte la radiación infrarroja de las superficies en una imagen de temperaturas.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 67",
+"solo": 1
 }
 ]
