@@ -943,6 +943,9 @@ const oposicion=()=>OPOS[OPOID]||OPOS.madrid;
 // sus datos quedan separados de Madrid y no dependen de reglas nuevas en el servidor.
 const __mkCtxMadrid=window.MonkeyContext;
 window.MonkeyContext=()=>{const c=__mkCtxMadrid();return OPO_APARTE.includes(OPOID)?Object.assign({},c,{scope:OPOID}):c};
+// (12/12) Foto de la biblioteca de Monkey (la guarda monkey/main.js en «mk-foto-<usuario>»): se pinta en cuanto se abre el
+// Laboratorio, antes de descargar Monkey; Monkey la sustituye al terminar de leer la colección (hasta entonces no se puede tocar).
+function fotoMonkey(el){if(window.MK_MOUNTING||window.MonkeyRoot?.()===el||el.querySelector('#mk-view'))return;try{const c=window.MonkeyContext?.()||{},h=localStorage.getItem('mk-foto-'+(c.scope?c.scope+'_':'')+(c.pid||c.uid||'local'));if(h){el.className='monkey-app mk-foto';el.setAttribute('aria-busy','true');el.innerHTML=h}}catch(e){}}
 // Cómo se mete un texto en el HTML (escapar + número y unidad sin separar): texto.js (probado en tests/texto.test.js).
 const esc=Texto.esc;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1404,6 +1407,7 @@ function toledoMonkey(){
   let el=window.MK_EL;
   if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty" role="status">Abriendo Monkey…</p>';}
   slot.replaceWith(el);
+  fotoMonkey(el);
   if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v='+APPV).then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
 }
 // Territorio: mapa y repaso (monkey/territorio-app.js). Los datos viajan cifrados con la clave del temario.
@@ -1982,7 +1986,8 @@ function tarjetas(){
          el mismo, sin abrir Monkey dos veces a la vez (eso dejaba «Abriendo Monkey…» para siempre) ni perder la tarjeta en curso. */
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty" role="status">Abriendo Monkey…</p>';}
       slot.replaceWith(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797114867').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      fotoMonkey(el);
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797114694').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();segBind();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();segBind();return}
