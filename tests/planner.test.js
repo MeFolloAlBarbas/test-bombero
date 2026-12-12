@@ -27,3 +27,29 @@ test('reparto «uno detrás de otro»: las nuevas salen del primer mazo hasta ac
   const nuevas=r.tasks.filter(t=>t.kind==='new').map(t=>t.deckId).join('');
   assert.equal(nuevas,'BBBBBBAA');
 });
+
+test('hermanas: dos tarjetas de la misma nota no salen el mismo día',()=>{
+  const day='2027-01-04',hoy9=Date.parse('2027-01-04T08:00:00Z');
+  const cards=[
+    {id:'a1',noteId:'n1',ordinal:0,deckId:'A',phase:'new',sourceOrder:0},{id:'a2',noteId:'n1',ordinal:1,deckId:'A',phase:'new',sourceOrder:1},
+    {id:'b1',noteId:'n2',ordinal:0,deckId:'A',phase:'review',dueKind:'calendar',dueDay:'2027-01-02',nominalInterval:5},
+    {id:'b2',noteId:'n2',ordinal:1,deckId:'A',phase:'review',dueKind:'calendar',dueDay:'2027-01-03',nominalInterval:5},
+    {id:'c1',noteId:'n3',ordinal:0,deckId:'A',phase:'review',dueKind:'calendar',dueDay:'2027-01-04',nominalInterval:5,lastAnsweredAt:hoy9},
+    {id:'c2',noteId:'n3',ordinal:1,deckId:'A',phase:'review',dueKind:'calendar',dueDay:'2027-01-04',nominalInterval:5},
+    {id:'d1',deckId:'A',phase:'new',sourceOrder:2}];
+  const r=allocateDay({cards,day,now:Date.parse('2027-01-04T10:00:00Z'),config:{timezone:'Europe/Madrid'}});
+  const ids=r.tasks.map(t=>t.cardId||t.id).sort();
+  assert.ok(ids.includes('a1')&&!ids.includes('a2'),'una nueva por nota');
+  assert.ok(ids.includes('b1')&&!ids.includes('b2'),'se queda la más antigua');
+  assert.ok(!ids.includes('c2'),'si ya respondiste una hoy, su hermana espera');
+  assert.ok(ids.includes('d1'),'las tarjetas sin nota no cambian');
+});
+
+test('ponerse al día: las atrasadas salen por riesgo de olvido',()=>{
+  const day='2027-01-20',d=k=>Date.parse(k+'T09:00:00Z');
+  const cards=[
+    {id:'larga',deckId:'A',phase:'review',dueKind:'calendar',dueDay:'2027-01-10',nominalInterval:16,lastAnsweredAt:d('2026-12-25')},  // 26/16 = 1,6
+    {id:'corta',deckId:'A',phase:'review',dueKind:'calendar',dueDay:'2027-01-14',nominalInterval:2,lastAnsweredAt:d('2027-01-12')}];  // 8/2 = 4
+  const r=allocateDay({cards,day,now:d(day),config:{timezone:'Europe/Madrid'}});
+  assert.deepEqual(r.tasks.map(t=>t.cardId),['corta','larga']);
+});

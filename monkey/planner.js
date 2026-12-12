@@ -1,4 +1,4 @@
-import {DAY_MS,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex,balanceWindow} from './core.js?v=1797096510';
+import {DAY_MS,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex,balanceWindow} from './core.js?v=1797099367';
 
 export function cardCost(card,observed={}){
   if(card.phase==='new')return observed.newPerNewCard??3;
@@ -44,11 +44,15 @@ export function allocateDay({cards,day=localDayKey(),config={},capacityTarget,ca
   // Short steps have first claim on capacity, but a large short-step backlog cannot overrun it.
   const short=[],deferredShort=[];let used=0;
   for(const c of shortCandidates){const cost=cardCost(c,observedCosts);if(used+cost<=capacity){short.push(c);used+=cost;}else deferredShort.push(c);}
-  const due=available.filter(c=>c.phase!=='new'&&!isShort(c)&&eligible(c,now,day));
+  // Hermanas (12/12): dos tarjetas de la misma nota no salen el mismo día (una chivaría la respuesta de la otra). Cuenta lo ya
+  // respondido hoy y lo que está en pasos cortos; entre las que vencen, se queda la más antigua y las demás esperan a mañana.
+  const usadas=new Set([...cards.filter(c=>c.noteId&&c.lastAnsweredAt&&localDayKey(c.lastAnsweredAt,cfg.timezone)===day),...shortCandidates].map(c=>c.noteId).filter(Boolean));
+  const due=available.filter(c=>c.phase!=='new'&&!isShort(c)&&eligible(c,now,day)).sort((a,b)=>String(a.dueDay||'').localeCompare(String(b.dueDay||''))||String(a.id).localeCompare(String(b.id)))
+    .filter(c=>{if(!c.noteId)return true;if(usadas.has(c.noteId))return false;usadas.add(c.noteId);return true;});
   // Allocation is strict: oldest theoretical due date, then stable ID. Mastery only affects presentation.
   const dueForAssignment=due.slice().sort((a,b)=>String(a.dueDay||'').localeCompare(String(b.dueDay||''))||String(a.id).localeCompare(String(b.id)));
   const selectedDue=[],deferred=[];
-  const newAvailable=available.filter(c=>c.phase==='new');
+  const newAvailable=available.filter(c=>c.phase==='new').sort((a,b)=>(Number(a.ordinal)||0)-(Number(b.ordinal)||0)).filter(c=>{if(!c.noteId)return true;if(usadas.has(c.noteId))return false;usadas.add(c.noteId);return true;});
   const alreadyIntroduced=cards.filter(c=>c.introducedDay===day).length;
   const unlimitedNew=cfg.globalNewLimit==null&&factor>0,gLimit=factor<=0?0:cfg.globalNewLimit==null?Infinity:Math.ceil(cfg.globalNewLimit*factor);/* media jornada = la mitad de nuevas si hay límite */
   const scaledDeckLimits=factor>0&&factor<1?Object.fromEntries(Object.entries(deckLimits).map(([k,v])=>[k,v==null?v:Math.ceil(Number(v)*factor)])):factor<=0?Object.fromEntries(Object.keys(deckLimits).map(k=>[k,0])):deckLimits;deckLimits=scaledDeckLimits;/* sin límite (2/12): entran todas las nuevas, sin depender de la capacidad */
@@ -72,7 +76,10 @@ export function allocateDay({cards,day=localDayKey(),config={},capacityTarget,ca
   const remainingNew=unlimitedNew?Math.max(0,newAvailable.length-reservedNew.length):Math.max(0,Math.min(globalRoom,Math.floor(Math.max(0,capacity-used)/newCost))-reservedNew.length);
   const additionalNew=takeNewCards({cards:newAvailable.filter(c=>!reservedNew.some(x=>x.id===c.id)),count:remainingNew,day,deckPriority,deckLimits,globalLimit:gLimit,allCards:[...cards,...reservedNew.map(c=>({...c,introducedDay:day}))],proportional:proportionalNew});
   used+=additionalNew.length*newCost;
-  const overdue=selectedDue.filter(c=>c.dueDay<day).sort((a,b)=>String(a.dueDay).localeCompare(String(b.dueDay))||masteryIndex(b).value-masteryIndex(a).value||String(a.id).localeCompare(String(b.id)));
+  // Ponerse al día (12/12): las atrasadas salen por riesgo de olvido (días desde el último repaso / intervalo que tocaba), de más a
+  // menos; así, si no da tiempo a todas, se hacen primero las que más se van a olvidar. A igualdad, la más antigua.
+  const riesgo=c=>{const last=c.lastAnsweredAt?dayNumber(localDayKey(c.lastAnsweredAt,cfg.timezone)):dayNumber(c.dueDay)-Math.max(1,Number(c.nominalInterval)||1);return (dayNumber(day)-last)/Math.max(1,Number(c.nominalInterval)||Number(c.dueGap)||1);};
+  const overdue=selectedDue.filter(c=>c.dueDay<day).sort((a,b)=>riesgo(b)-riesgo(a)||String(a.dueDay).localeCompare(String(b.dueDay))||String(a.id).localeCompare(String(b.id)));
   const dueToday=selectedDue.filter(c=>c.dueDay===day).sort((a,b)=>masteryIndex(b).value-masteryIndex(a).value||String(a.dueDay).localeCompare(String(b.dueDay))||String(a.id).localeCompare(String(b.id)));
   const advancedSorted=advanced.sort((a,b)=>masteryIndex(b).value-masteryIndex(a).value||String(a.dueDay).localeCompare(String(b.dueDay))||String(a.id).localeCompare(String(b.id)));
   const newTasks=[...reservedNew,...additionalNew].map((c,i)=>makeTask(c,'new',i,newCost,day));

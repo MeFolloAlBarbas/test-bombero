@@ -1,4 +1,7 @@
-export const ALGORITHM_VERSION = 8;
+export const ALGORITHM_VERSION = 9;
+// v9 (12/12): modo examen. Con fecha de examen (examDate), en los 60 días anteriores el tope baja poco a poco: 7 + días que faltan / 3
+// (a 30 días, 17; a 21, 14; a 9, 10; nunca menos de 7 ni más del tope elegido). Así, en la recta final cada tarjeta sale varias
+// veces y la última vez cae cerca del examen. Pasado el examen, todo vuelve a lo normal. Ninguna fecha ya puesta se mueve.
 // v8 (11/12): (1) Tras un fallo, la vuelta en repaso también acelera: cada «Bien» seguido suma 1, 2, 2, 3, 3… días (antes +1)
 // hasta el tope. (2) Las tarjetas que ya van al tope pueden adelantarse hasta 8 días si el día está más libre (antes 2), con
 // poca penalización: así el lunes y el martes, que no reciben tarjetas del domingo, dejan de quedarse cortos y el viernes y el
@@ -120,6 +123,11 @@ export function dueFromInterval(answeredAt,interval,calendar=DEFAULT_CONFIG.week
 export function loadFn(dueLoad){if(!dueLoad)return null;if(typeof dueLoad==='function')return dueLoad;return k=>dueLoad[k]||0;}
 // v8: la escalera de días llega hasta el tope que elija la persona (antes se quedaba en 15 días aunque el tope fuera mayor,
 // y la tarjeta saltaba de golpe de 15 al tope). Si los últimos escalones van de día en día, se alargan igual hasta tope − 1.
+// Tope del modo examen (v9): sin fecha, o con el examen a más de 60 días o ya pasado, el tope de siempre.
+export function topeExamen(max,examDate,answeredAt=Date.now(),timezone=DEFAULT_CONFIG.timezone){
+  if(!examDate||!/^\d{4}-\d{2}-\d{2}$/.test(String(examDate)))return max;
+  const faltan=dayNumber(examDate)-dayNumber(localDayKey(answeredAt,timezone));
+  if(faltan<0||faltan>60)return max;return Math.max(Math.min(max,7),Math.min(max,7+Math.floor(faltan/3)));}
 export function escaleraHasta(steps=LEARNING_STEPS,max=16){
   const out=steps.filter(ms=>ms<max*DAY_MS),n=out.length;
   if(n>=2&&out[n-1]>=DAY_MS&&out[n-1]-out[n-2]===DAY_MS)for(let d=out[n-1]/DAY_MS+1;d<max;d++)out.push(d*DAY_MS);
@@ -154,7 +162,7 @@ export function fsrsSteps(cfg={}){const ok=a=>Array.isArray(a)&&a.every(x=>Numbe
 // Intervalo de «Difícil» en un paso, como Anki: media de los dos primeros, o 1,5× si solo hay uno (máximo +1 día).
 const hardStep=(steps,k)=>k===0?(steps.length>1?Math.round((steps[0]+steps[1])/2):Math.min(Math.round(steps[0]*1.5),steps[0]+DAY_MS)):steps[k];
 function answerFsrs(card,grade,answeredAt,cfg){
-  const c={...card};delete c.catchUp;delete c.catchFrom;const fromPhase=c.phase||'new',g=G[grade]||3,MAX=clamp(Math.round(Number(cfg.fsrsMaxInterval)||365),2,36500),ret=clamp(Number(cfg.desiredRetention)||.9,.7,.99);
+  const c={...card};delete c.catchUp;delete c.catchFrom;const fromPhase=c.phase||'new',g=G[grade]||3,MAX=topeExamen(clamp(Math.round(Number(cfg.fsrsMaxInterval)||365),2,36500),cfg.examDate,answeredAt,cfg.timezone),ret=clamp(Number(cfg.desiredRetention)||.9,.7,.99);
   const {learning:LS,relearning:RS}=fsrsSteps(cfg),tz=cfg.timezone||DEFAULT_CONFIG.timezone;
   // Días transcurridos como en Anki: por cambio de día (no por horas). 0 = mismo día.
   const days=c.lastAnsweredAt?Math.max(0,dayNumber(localDayKey(answeredAt,tz))-dayNumber(localDayKey(c.lastAnsweredAt,tz))):0;
@@ -209,7 +217,7 @@ export function answerCard(card,grade,answeredAt=Date.now(),config={}){
   c.recentHistory=[...(c.recentHistory||[]),{grade,score,answeredAt}].slice(-10);
   if(fromPhase==='review'&&grade==='again')c.reviewFailures=(c.reviewFailures||0)+1;
   let intervalMs,graduated=false;
-  const strict=cfg.calendarMode==='strict',natural=cfg.calendarMode==='natural'||strict,MAX=clamp(Math.round(Number(cfg.maxInterval)||16),2,60),late=elapsedEffectiveDays(card.lastAnsweredAt,answeredAt,cfg.week,cfg.timezone,natural);
+  const strict=cfg.calendarMode==='strict',natural=cfg.calendarMode==='natural'||strict,MAX=topeExamen(clamp(Math.round(Number(cfg.maxInterval)||16),2,60),cfg.examDate,answeredAt,cfg.timezone),late=elapsedEffectiveDays(card.lastAnsweredAt,answeredAt,cfg.week,cfg.timezone,natural);
   // Días de retraso reales: los que pasaron más allá del día que se le asignó (el reparto puede mover ±1–2 días sin que eso cuente como retraso).
   const planned=Number.isFinite(card.dueGap)?card.dueGap:null,overdueBy=d=>Math.max(0,late-(planned??d));
   if(fromPhase==='new'){
@@ -218,7 +226,7 @@ export function answerCard(card,grade,answeredAt=Date.now(),config={}){
     else if(grade==='hard'){c.stepIndex=1;intervalMs=cfg.learningSteps[1];}
     else {c.stepIndex=2;intervalMs=cfg.learningSteps[2];}
   } else if(fromPhase==='learning'){
-    const k=c.stepIndex||0,steps=escaleraHasta(cfg.learningSteps,MAX);
+    const steps=escaleraHasta(cfg.learningSteps,MAX),k=Math.min(c.stepIndex||0,steps.length-1);// v9: si el tope baja (modo examen), un escalón que ya no existe cuenta como el último
     if(grade==='again'){c.bienSeguidas=0;
       const stepMs=steps[k]||0;
       if(stepMs>=2*DAY_MS){c.phase='relearning';c.stepIndex=0;c.frozenInterval=clamp(Math.round(stepMs/DAY_MS),1,MAX);c.lapses=(c.lapses||0)+1;intervalMs=cfg.relearningStepMs;}
