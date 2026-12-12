@@ -1,19 +1,19 @@
-import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask,respondidaTrasTarea,tareaCaducada} from './core.js?v=1797096510';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1797096510';
-import * as drive from './drive.js?v=1797096510';
-import {createSync} from './sync.js?v=1797096510';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1797096510';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797096510';
-import {planLoad,countStudyDays,previsionCarga} from './reparto.js?v=1797096510';
-import {abrirGuiado,abrirPlanMazos} from './guiado.js?v=1797096510';
-import {parseSearch,searchCards} from './search.js?v=1797096510';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797096510';
-import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1797096510';
-import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1797096510';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1797096510';
-import {sha256 as sha256hex} from './zip-reader.js?v=1797096510';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1797096510';
-import {analyzeHtml,analyzeFields,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1797096510';
+import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask,respondidaTrasTarea,tareaCaducada} from './core.js?v=1797099367';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1797099367';
+import * as drive from './drive.js?v=1797099367';
+import {createSync} from './sync.js?v=1797099367';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1797099367';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797099367';
+import {planLoad,countStudyDays,previsionCarga} from './reparto.js?v=1797099367';
+import {abrirGuiado,abrirPlanMazos} from './guiado.js?v=1797099367';
+import {parseSearch,searchCards} from './search.js?v=1797099367';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797099367';
+import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1797099367';
+import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1797099367';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1797099367';
+import {sha256 as sha256hex} from './zip-reader.js?v=1797099367';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1797099367';
+import {analyzeHtml,analyzeFields,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1797099367';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -239,6 +239,14 @@ function previsionStats(today){const week={...cache.settings.week},pd=planQuota(
     if(day===today&&q!=null)q=Math.max(0,q-introducedToday());return q;};
   const cards=pd?cache.cards.filter(c=>c.phase!=='new'||pd.has(c.deckId)):cache.cards;
   try{return previsionCarga({cards,today,days:16,config:cache.settings,fail:failRates(),nuevasDia});}catch(e){console.warn('[Monkey] previsión',e);return [];}}
+// «Cómo vas» (12/12): un color por mazo según cuánto aciertas al repasar (últimos 30 días; las extensiones cuentan con su mazo).
+// Verde 90 % o más, ámbar 80–89 %, rojo menos; con menos de 20 repasos, sin color. Los que más flojean, primero.
+function comoVasHTML(now){const desde=now-30*DAY_MS,mazoDe=new Map(),porId=new Map(cache.decks.map(d=>[d.id,d]));
+  for(const c of cache.cards){const d=porId.get(c.deckId);mazoDe.set(c.id,d?.extOf||c.deckId);}
+  const acc=new Map();for(const r of cache.reviews||[]){if(!(Number(r.answeredAt)>=desde)||r.fromPhase==='new')continue;const id=mazoDe.get(r.cardId);if(!id)continue;const a=acc.get(id)||[0,0];a[0]++;if(r.grade!=='again')a[1]++;acc.set(id,a);}
+  const filas=[...acc].map(([id,[n,ok]])=>({nombre:nombreMazo(porId.get(id))||'Mazo',n,p:Math.round(ok/n*100)})).sort((a,b)=>(a.n<20)-(b.n<20)||a.p-b.p);
+  if(!filas.length)return '';
+  return `<section class="mk-comovas"><h3>Cómo vas</h3><ul>${filas.map(x=>{const t=x.n<20?'poco':x.p>=90?'bien':x.p>=80?'medio':'flojo';return `<li class="${t}"><span class="mk-cv-n">${esc(x.nombre)}</span><i class="mk-cv-bar"><b style="width:${x.n<20?0:x.p}%"></b></i><strong>${x.n<20?'—':x.p+' %'}</strong></li>`;}).join('')}</ul></section>`;}
 function statisticsHTML(){
   const now=Date.now(),timezone=cache.settings.timezone||'Europe/Madrid',today=localDayKey(now,timezone),activeCards=cache.cards.filter(c=>!c.deletedAt),eligible=activeCards.filter(c=>!c.suspended&&!c.orphan&&!c.conflict),stats=eligible.map(c=>masteryIndex(c)),avg=stats.length?Math.round(stats.reduce((n,x)=>n+x.value,0)/stats.length):50;
   const phases={new:0,learning:0,review:0};for(const c of eligible){const p=classifyCard(c);if(p)phases[p]++;}
@@ -258,7 +266,7 @@ function statisticsHTML(){
   const forecastHTML=prev.map((d,i)=>{const h=v=>`${(v/pmx*100).toFixed(1)}%`,lbl=i===0?'hoy':new Date(d.day+'T12:00:00Z').toLocaleDateString('es-ES',{weekday:'narrow',day:'numeric',timeZone:'UTC'});
     return `<div class="mk-fc-d${d.factor<=0?' rest':''}" title="${fmtDay(d.day)}: ${d.factor<=0?'descanso':`${r0(d.total)} tarjetas (${r0(d.nuevas)} nuevas, ${r0(d.rojas)} rojas, ${r0(d.verdes)} verdes)`}"><b>${d.factor<=0?'–':r0(d.total)}</b><div class="mk-fc-col"><i class="v" style="height:${h(d.verdes)}"></i><i class="r" style="height:${h(d.rojas)}"></i><i class="n" style="height:${h(d.nuevas)}"></i></div><span>${lbl}</span></div>`;}).join('');
   return `<div class="mk-view-head"><button class="mk-back" data-action="settings">‹ Configuración</button><h2>Estadísticas</h2></div>
-  <div class="mk-stat-grid"><div><b>${activeCards.length.toLocaleString('es-ES')}</b><span>Tarjetas</span></div><div><b>${avg}</b><span>Dominio medio</span></div><div><b>${phases.new}</b><span>Nuevas</span></div><div><b>${phases.learning}</b><span>Aprendizaje</span></div><div><b>${phases.review}</b><span>Revisión</span></div><div><b>${totalResponses.toLocaleString('es-ES')}</b><span>Respuestas</span></div><div><b>${distinctReviewed.toLocaleString('es-ES')}</b><span>Tarjetas repasadas</span></div><div><b>${newIntroduced.toLocaleString('es-ES')}</b><span>Nuevas introducidas</span></div><div><b>${overdue.toLocaleString('es-ES')}</b><span>Atrasadas</span></div><div><b>${longResponses.toLocaleString('es-ES')}</b><span>Respuestas de revisión</span></div><div><b>${avgRecent}</b><span>Reciente (R)</span></div><div><b>${avgHistorical}</b><span>Histórico (H)</span></div><div><b>${avgTrend>0?'+':''}${avgTrend}</b><span>Tendencia (R − H)</span></div><div><b>${avgRegularity}</b><span>Regularidad</span></div><div><b>${Math.round(todayPlan.theoreticalLoadCost||0)}</b><span>Carga teórica estimada</span></div></div>
+  ${comoVasHTML(now)}<div class="mk-stat-grid"><div><b>${activeCards.length.toLocaleString('es-ES')}</b><span>Tarjetas</span></div><div><b>${avg}</b><span>Dominio medio</span></div><div><b>${phases.new}</b><span>Nuevas</span></div><div><b>${phases.learning}</b><span>Aprendizaje</span></div><div><b>${phases.review}</b><span>Revisión</span></div><div><b>${totalResponses.toLocaleString('es-ES')}</b><span>Respuestas</span></div><div><b>${distinctReviewed.toLocaleString('es-ES')}</b><span>Tarjetas repasadas</span></div><div><b>${newIntroduced.toLocaleString('es-ES')}</b><span>Nuevas introducidas</span></div><div><b>${overdue.toLocaleString('es-ES')}</b><span>Atrasadas</span></div><div><b>${longResponses.toLocaleString('es-ES')}</b><span>Respuestas de revisión</span></div><div><b>${avgRecent}</b><span>Reciente (R)</span></div><div><b>${avgHistorical}</b><span>Histórico (H)</span></div><div><b>${avgTrend>0?'+':''}${avgTrend}</b><span>Tendencia (R − H)</span></div><div><b>${avgRegularity}</b><span>Regularidad</span></div><div><b>${Math.round(todayPlan.theoreticalLoadCost||0)}</b><span>Carga teórica estimada</span></div></div>
   <section class="mk-stat-section"><h3>Actividad · últimos 14 días</h3><div class="mk-history">${historyHTML}</div><p class="mk-muted">En cada fila: respuestas · tarjetas distintas · nuevas introducidas · Otra vez / Difícil / Bien.</p></section>
   <div class="mk-stat-columns"><section class="mk-stat-section"><h3>Distribución de intervalos</h3><div class="mk-stat-bars">${intervalsHTML}</div></section><section class="mk-stat-section"><h3>Distribución del dominio</h3><div class="mk-stat-bars">${masteryHTML}</div></section></div>
   <section class="mk-stat-section"><h3>Previsión de 16 días</h3><div class="mk-fc">${forecastHTML}</div><div class="mk-rep-legend mk-fc-leg"><span><i class="n"></i>Nuevas</span><span><i class="r"></i>Rojas</span><span><i class="v"></i>Verdes</span></div><p class="mk-muted">Tarjetas distintas que tocarán cada día. Cuenta las que ya tienes programadas, las nuevas que entrarán (según tu reparto o tu límite) y los repasos que irán generando, con tu porcentaje real de fallos de los últimos 30 días.</p></section>
@@ -507,7 +515,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1797096510',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1797099367',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -584,7 +592,7 @@ function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]);
   
-  const {exportApkg}=await import('./anki-export.js?v=1797096510');
+  const {exportApkg}=await import('./anki-export.js?v=1797099367');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards,notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast('Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
