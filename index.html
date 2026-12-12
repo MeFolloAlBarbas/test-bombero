@@ -1425,6 +1425,7 @@ function toledoTerritorio(){
     .catch(e=>{window.TERR_PRE=null;el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Territorio: '+esc(e&&e.message||e)+'. Recarga la página e inténtalo de nuevo.</p>'});
 }
 function render(){
+  if(NAME&&typeof cargarGlosario==='function')cargarGlosario();
   if(BLOQ){app.innerHTML='<div class="bloq"><h2>Acceso desactivado</h2><p>El administrador ha desactivado tu acceso a la web.</p></div>';document.querySelectorAll('nav,header nav,#tabs').forEach(n=>n.style.display='none');return}
   const h=location.hash.slice(1);
   syncOpoFromHash(h);
@@ -1853,7 +1854,7 @@ function home(){
   <div class="stats">
     <div class="stat"><b>413</b><span>Plazas pendientes</span></div>
     <div class="stat"><b>8,51</b><span>Nota teórica del 152</span></div>
-    ${(()=>{/* Tu nota (28/11): sobre las preguntas que has respondido esta semana; el ranking sigue contando todas */const mx=w&&w.resp;if(!mx)return '<div class="stat"><b>–</b><span>Tu nota</span></div>';const v=Math.round(Math.max(0,w.neta)/mx*1000)/100;return `<div class="stat"><b style="color:${v>=8.51?'var(--okt)':'var(--kot)'}">${v.toFixed(2).replace('.',',')}</b><span>Tu nota</span></div>`})()}
+    ${(()=>{/* Tu nota (28/11): sobre las preguntas que has respondido esta semana; el ranking sigue contando todas */const mx=w&&w.resp;if(!mx)return '<div class="stat"><b aria-label="Sin nota todavía">—</b><span>Tu nota</span></div>';const v=Math.round(Math.max(0,w.neta)/mx*1000)/100;return `<div class="stat"><b style="color:${v>=8.51?'var(--okt)':'var(--kot)'}">${v.toFixed(2).replace('.',',')}</b><span>Tu nota</span></div>`})()}
   </div>
   <div id="dsp"></div><div id="nov"></div>
   ${avisoUnico()}</div>
@@ -2658,7 +2659,9 @@ window.addEventListener('popstate',()=>{const A=document.getElementById('nvart')
 fetch('noticias.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{/* Solo lo reciente (29/11): p1 hasta 60 días, el resto hasta 30; como mucho 6 */const lim=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);NOV=d.filter(x=>x.f>=lim(x.p==1?60:30)).sort((a,b)=>(a.p||9)-(b.p||9)||b.f.localeCompare(a.f)).slice(0,6);pintaNov()}).catch(()=>{});
 /*/NOV*/
 fetch('laboratorio.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{LAB=d}).catch(()=>{});
-fetch('glosario.json',{cache:'no-cache'}).then(r=>r.json()).then(g=>{GLOS=g;glosPrep()}).catch(()=>{});
+/* (12/12) El glosario solo se usa con la sesión iniciada: no se descarga en la pantalla de entrada. */
+function cargarGlosario(){if(cargarGlosario.p)return;cargarGlosario.p=fetch('glosario.json',{cache:'no-cache'}).then(r=>r.json()).then(g=>{GLOS=g;glosPrep()}).catch(()=>{cargarGlosario.p=null})}
+if((NAME||lsGet('nombre'))&&lsGet('key'))cargarGlosario();
 /* (3/12) Monkey no necesita las preguntas: si se abre directamente en #tarjetas se pinta ya, sin esperar a preguntas.json. */
 if((location.hash==='#tarjetas'||location.hash.startsWith('#toledo'))&&NAME&&lsGet('key')){try{render()}catch(e){}}
 /* (3/12) Arranque inmediato: se pinta con la última copia guardada de las preguntas y el calendario (si trae las de hoy) y,
@@ -2671,10 +2674,10 @@ async function traerDatos(prev){const ok=prev&&prev.hoy&&Array.isArray(prev.d);
   const r=await fetch(API_URL+'/datos'+(ok?'?desde='+prev.hoy:''),{cache:'no-store'});if(!r.ok)throw new Error('datos '+r.status);const x=await r.json();
   const m=new Map((ok?prev.d:[]).map(q=>[q.id,q]));for(const q of x.banco||[])m.set(q.id,q);
   const d=[...m.values()],p=x.plan||{};return {d,p,hoy:x.hoy,g:d.length+':'+JSON.stringify(p)}}
-/* (11/12, agente de mejoras) Respaldo si el servidor no responde: los fines de semana con partido, Movistar, DIGI y O2 bloquean IP de Cloudflare.
-   (12/12) Las preguntas ya no están en el repo público, así que el respaldo es la copia guardada en el dispositivo (ver el arranque) y se reintenta el servidor cada minuto. */
-async function traerRespaldo(){throw new Error('sin servidor')}
-const traerConRespaldo=prev=>traerDatos(prev).catch(()=>traerRespaldo(prev));
+/* (11/12, agente de mejoras) Si el servidor no responde (los fines de semana con partido, Movistar, DIGI y O2 bloquean IP de Cloudflare),
+   se arranca con la copia guardada aunque le falten horas, y se vuelve a probar el servidor cada minuto. (12/12: quitado el respaldo
+   con plan.json/preguntas.json de GitHub Pages, que salieron del repo público el 11/12.) */
+const traerConRespaldo=prev=>traerDatos(prev);
 /* Mientras se use el respaldo o la copia, se vuelve a probar el servidor cada minuto. */
 function reintentarServidor(){clearTimeout(reintentarServidor.t);reintentarServidor.t=setTimeout(()=>recargarDatos(),60000)}
 (()=>{const idb=bmIdb;
