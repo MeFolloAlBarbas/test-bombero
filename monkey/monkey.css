@@ -637,3 +637,5 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-comovas strong{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
 .monkey-app .mk-comovas .bien b{background:var(--mk-green)}.monkey-app .mk-comovas .medio b{background:#d9a441}.monkey-app .mk-comovas .flojo b{background:var(--mk-red,#d9534f)}
 .monkey-app .mk-comovas .flojo strong{color:var(--mk-red,#d9534f)}.monkey-app .mk-comovas .poco strong{color:var(--mut,#777);font-weight:500}
+
+.monkey-app .mk-g-wide{grid-column:1/-1;min-height:52px;font-weight:500}
