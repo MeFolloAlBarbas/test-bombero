@@ -570,7 +570,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
 
   el.innerHTML=`
   <div class="terr-top">
-    <div class="terr-tit"><div class="terr-cnt" id="terrSub" aria-label="Tarjetas de hoy"></div><div class="terr-pbar" id="terrProg" aria-hidden="true"><i></i></div></div>
+    <div class="terr-tit"><div class="terr-cnt" id="terrSub" role="button" tabindex="0" aria-label="Tarjetas de hoy"></div><div class="terr-cnt-tip" id="terrSubTip" role="status" hidden></div><div class="terr-pbar" id="terrProg" aria-hidden="true"><i></i></div></div>
     <div class="terr-seg" role="tablist" aria-label="Modo">
       <button role="tab" data-modo="practicar">Practicar</button><button role="tab" data-modo="explorar">Explorar</button><button role="tab" data-modo="esquemas">Esquemas</button>
     </div>
@@ -590,6 +590,10 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     </div>
     <aside class="terr-side" id="terrSide" aria-live="polite"></aside>
   </div>`;
+  /* (12/12) Los contadores no llevan texto: al tocarlos se explica qué es cada número (en el móvil no hay «title» al pasar el ratón). */
+  {const sub=el.querySelector('#terrSub'),tip=el.querySelector('#terrSubTip');let t=0;
+   const ver=()=>{if(!sub.dataset.tip)return;tip.textContent=sub.dataset.tip;tip.hidden=false;clearTimeout(t);t=setTimeout(()=>{tip.hidden=true},2600)};
+   sub.addEventListener('click',ver);sub.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ver()}});}
   const svg=el.querySelector('#terrMap'),side=el.querySelector('#terrSide');
 
   // ---------- dibujo del mapa ----------
@@ -624,9 +628,17 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
   const aUsuario=(ex,ey)=>{const r=svg.getBoundingClientRect();return [vb.x+(ex-r.left)/r.width*vb.w,vb.y+(ey-r.top)/r.height*vb.h]};
   const cajaDe=ids=>{let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const id of ids){const e=elMun.get(id)||elRio.get(id)||elEmb.get(id)||elSie.get(id)||elVia.get(id);if(!e)continue;const b=e.getBBox();x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}
     return x0<Infinity?{x:x0,y:y0,w:x1-x0,h:y1-y0}:null};
+  /* (12/12, agente de mejoras) Encajar contando también los rótulos visibles: en el móvil el nombre de una comarca del borde
+     («CAMPANA DE OROPESA») es más ancho que su trozo de mapa y salía cortado. Dos pasadas, porque el rótulo mide lo mismo en pantalla a cualquier zoom. */
+  const conRotulos=(caja,ids)=>{const set=new Set(ids);let x0=caja.x,y0=caja.y,x1=caja.x+caja.w,y1=caja.y+caja.h;
+    for(const t of gLab.querySelectorAll('.lab-com,.lab-mun')){if(!set.has(t.dataset.id)||!t.getClientRects().length)continue;const b=t.getBBox();if(!b.width)continue;
+      x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}
+    return {x:x0,y:y0,w:x1-x0,h:y1-y0}};
+  const encajarCon=(caja,ids,margen)=>{encajar(caja,margen);for(let i=0;i<3;i++)encajar(conRotulos(caja,ids),margen)};
+  const TODOS=[...pkg.comarcas.map(c=>c.id),...pkg.municipios.map(m=>m.id)],encajarTodo=()=>encajarCon(FULL,TODOS,.04);
   const expandir=ids=>ids.flatMap(id=>ix.by.get(id)?.cat==='comarca'?ix.by.get(id).municipios:[id]);
   new ResizeObserver(()=>{limitar();aplicar()}).observe(svg);
-  requestAnimationFrame(()=>encajar(FULL,0));
+  requestAnimationFrame(()=>encajarTodo());
 
   // gestos: arrastrar, pellizcar, rueda; un toque sin moverse = selección
   const punteros=new Map();let gesto=null,objetivo=null;
@@ -643,7 +655,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
   svg.addEventListener('wheel',e=>{e.preventDefault();const [cx,cy]=aUsuario(e.clientX,e.clientY);zoom(Math.exp(-e.deltaY*(e.deltaMode?.05:e.ctrlKey?.012:.0018)),cx,cy)},{passive:false});
   svg.addEventListener('dblclick',e=>{const [cx,cy]=aUsuario(e.clientX,e.clientY);zoom(1.8,cx,cy)});
   el.querySelector('.terr-ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const z=b.dataset.z;
-    if(z==='in')zoom(1.6);else if(z==='out')zoom(1/1.6);else if(z==='fit')encajar(FULL,0);
+    if(z==='in')zoom(1.6);else if(z==='out')zoom(1/1.6);else if(z==='fit')encajarTodo();
     else if(z==='capas'){const c=el.querySelector('#terrCapas');c.hidden=!c.hidden;b.setAttribute('aria-expanded',String(!c.hidden))}});
   el.querySelector('#terrCapas').addEventListener('change',e=>{const k=e.target.dataset.capa;if(!k)return;e.target.checked?ui.capas.add(k):ui.capas.delete(k);pintarCapas()});
   const pintarCapas=()=>{for(const [k] of CAPAS)el.classList.toggle('sin-'+k,!ui.capas.has(k))};
@@ -690,6 +702,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
   function pintarSub(){
     const c=contador(tarjetas,S,{limite:limiteNuevas()}),cur=ui.modo==='practicar'&&ui.actual?({nueva:'new',cola:'learning',repaso:'review'})[ui.tipo]:'';
     el.querySelector('#terrSub').innerHTML=[['new',c.nuevas,'nuevas'],['learning',c.fallos,'falladas'],['review',c.repasos,'repasos']].map(([k,n,t])=>`<span class="${k}${cur===k?' cur':''}" title="${n} ${t}">${n}</span>`).join('');
+    el.querySelector('#terrSub').dataset.tip=`${c.nuevas} nuevas · ${c.fallos} falladas · ${c.repasos} repasos`;
     const tot=c.hechas+c.nuevas+c.fallos+c.repasos;el.querySelector('#terrProg i').style.width=(tot?Math.round(c.hechas/tot*100):0)+'%';
   }
   const filtrosHTML=()=>''; // 10/12 (usuario): sin «Ruta recomendada», «Todas las comarcas» ni «Cola de fallos»
@@ -745,7 +758,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     else if(m.tipo==='cruces'){tag=`Nuevo${de}`;h='Municipios donde se cruzan carreteras';cuerpo=l.tarjetas.map(id=>{const t=porId.get(id);return `<h4 class="terr-esq-h">${nom(t.ent)}</h4>${bloques(t.r)}`}).join('');capa='via';el.classList.add('con-vias');foco=l.tarjetas.flatMap(id=>porId.get(id).resaltar||[]);marcar(foco,'on',true)}
     else{tag='Nuevo';h=esc(l.titulo);cuerpo=`<p>${l.tarjetas.length} preguntas.</p>`}
     el.dataset.capa=capa;
-    const caja=foco.length?cajaDe(expandir(foco)):null,enc=()=>{if(caja)encajar(caja,.2);else encajar(FULL,0)};enc();requestAnimationFrame(()=>requestAnimationFrame(enc)); // tras el ajuste inicial del mapa
+    const ids=foco.length?[...foco,...expandir(foco)]:[],caja=foco.length?cajaDe(expandir(foco)):null,enc=()=>{if(caja)encajarCon(caja,ids,.2);else encajarTodo()};enc();requestAnimationFrame(()=>requestAnimationFrame(enc)); // tras el ajuste inicial del mapa
     side.innerHTML=`${lineaRuta()}<div class="terr-card terr-mira"><p class="terr-tag terr-tag-nueva">${tag}</p><h3 class="terr-q">${h}</h3><div class="terr-esq-b">${cuerpo}</div>
       <div class="terr-acc"><button class="btn" id="terrEmpezar" type="button">Empezar</button><span class="terr-mut">${l.tarjetas.filter(id=>!S.cartas[id]).length} preguntas</span></div></div>`;
     side.querySelector('#terrEmpezar').onclick=empezarBloque;enlazarRuta();
@@ -757,7 +770,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
   function lineaRuta(){const l=leccionActual(lecciones,S);if(!l)return '';const i=lecciones.indexOf(l);
     return `<button class="terr-rutabtn" id="terrRutaBtn" type="button" title="Ver el orden de la ruta"><span>Bloque ${i+1} de ${lecciones.length}</span><span class="terr-mut">${esc(l.grupo)} · ${esc(l.titulo)}${l.de>1?` ${l.n}/${l.de}`:''}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`}
   function pintarRuta(){
-    limpiar();pintarSub();if(el.dataset.aislar)aislar(null);el.dataset.capa='';encajar(FULL,0);
+    limpiar();pintarSub();if(el.dataset.aislar)aislar(null);el.dataset.capa='';encajarTodo();
     const actual=leccionActual(lecciones,S),hechos=lecciones.filter(l=>leccionHecha(l,S)).length,grupos=[...new Set(lecciones.map(l=>l.grupo))];
     const estado=l=>leccionHecha(l,S)?'hecho':l===actual?'actual':'pendiente';
     side.innerHTML=`<div class="terr-card terr-rutav">
@@ -911,7 +924,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     side.innerHTML=buscar+h;
     side.querySelector('#terrCerrar')?.addEventListener('click',cerrarFicha);
     side.querySelector('#terrAtras')?.addEventListener('click',atras);
-    side.querySelector('#terrAislar')?.addEventListener('click',()=>{const cid=e.cat==='comarca'?e.id:ix.munCom.get(e.id);aislar(ui.aislar===cid?null:cid);if(!ui.aislar)encajar(FULL,0);pintarExplorar()});
+    side.querySelector('#terrAislar')?.addEventListener('click',()=>{const cid=e.cat==='comarca'?e.id:ix.munCom.get(e.id);aislar(ui.aislar===cid?null:cid);if(!ui.aislar)encajarTodo();pintarExplorar()});
     side.querySelector('#terrSync')?.addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Sincronizando…';await leerNube();await subir().catch(()=>{});escucharNube();b.disabled=false;b.textContent='Sincronizar ahora'});
     const br=side.querySelector('#terrReset');if(br){let armado=false,t=null;br.onclick=()=>{
       if(!armado){armado=true;br.classList.add('armado');br.textContent='Se borrará todo, en todos tus dispositivos. Pulsa otra vez';t=setTimeout(()=>{armado=false;br.classList.remove('armado');br.textContent='Reiniciar mi progreso de Territorio'},5000);return}
@@ -976,7 +989,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     const i=U.findIndex(u=>u.id===ui.esq);
     el.classList.remove('tapar');
     if(i<0){ // índice
-      el.dataset.capa='';encajar(FULL,0);
+      el.dataset.capa='';encajarTodo();
       const grupos=[...new Set(U.map(u=>u.g))];
       side.innerHTML=`<div class="terr-card terr-esq-ind"><h3>Esquemas</h3>
         ${grupos.map(g=>{const us=U.filter(u=>u.g===g),abierto=us.length===1||g===ui.esqGrupo;
@@ -987,7 +1000,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
       return;
     }
     const u=U[i];el.dataset.capa=u.capa;
-    if(u.aislarCom)aislar(u.aislarCom);else{if(ui.aislar)aislar(null);if(u.marca.length){marcar(u.marca,'on',true);const caja=cajaDe(expandir(u.marca));if(caja)encajar(caja,.25)}else encajar(FULL,0)}
+    if(u.aislarCom)aislar(u.aislarCom);else{if(ui.aislar)aislar(null);if(u.marca.length){marcar(u.marca,'on',true);const caja=cajaDe(expandir(u.marca));if(caja)encajarCon(caja,[...u.marca,...expandir(u.marca)],.25)}else encajarTodo()}
     side.innerHTML=`<div class="terr-card terr-esq-u">
       <div class="terr-esq-top"><button class="terr-atras" id="esqIndice" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Esquemas</button><span class="terr-mut">${esc(u.g)}</span></div>
       <h3 class="terr-q">${esc(u.t)}</h3>
@@ -1015,7 +1028,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&(e.key==='z'||e.key==='Z')){if(ui.modo==='practicar'&&ui.deshacer){e.preventDefault();deshacer()}return}
     if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey){alternarFull();return}
     if(e.key==='Escape'&&el.classList.contains('terr-full')&&!document.fullscreenElement){ponFull(false);return}
-    if(e.key==='+'||e.key==='=')zoom(1.6);else if(e.key==='-')zoom(1/1.6);else if(e.key==='0')encajar(FULL,0);
+    if(e.key==='+'||e.key==='=')zoom(1.6);else if(e.key==='-')zoom(1/1.6);else if(e.key==='0')encajarTodo();
     else if(ui.modo==='practicar'&&ui.tipo==='mira'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();empezarBloque()}
     else if(ui.modo==='practicar'&&ui.actual){
       if(ui.fase==='pregunta'&&ui.actual.modo==='test'){const k=e.key.toUpperCase(),i='ABCD'.indexOf(k)>=0?'ABCD'.indexOf(k):['1','2','3','4'].indexOf(e.key);if(i>=0)elegir(i)}
