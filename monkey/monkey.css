@@ -527,29 +527,24 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-imp-rep:has(input:checked){border-color:color-mix(in srgb,var(--nvac,#2f6f73) 55%,transparent)}
 /* Extensiones (11/12): mazo y extensión encajan en flecha; dentro, una línea de acento dibuja la unión */
 .monkey-app .mk-deck-row.con-ext{gap:0;border-bottom:1px solid var(--mk-line);padding-top:6px;padding-bottom:6px}
-.monkey-app .mk-deck-row.con-ext .mk-seg{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 22px 0 4px;border-radius:12px 0 0 12px;background:color-mix(in srgb,var(--ink,#888) 5%,transparent);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);transition:background .3s}
-.monkey-app .mk-ext{position:relative;flex:none;width:92px;min-height:44px;margin:0 0 0 16px;padding:0 0 0 12px;border:0;border-radius:0 12px 12px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:grab;touch-action:none;font:500 12px var(--bt,Barlow,sans-serif);color:var(--mut,#888);background:color-mix(in srgb,var(--ink,#888) 3%,transparent);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,12px 50%);transition:margin .45s cubic-bezier(.2,.9,.25,1.15),transform .45s cubic-bezier(.2,.9,.25,1.15),background .3s,color .3s}
-.monkey-app .mk-ext b{font-weight:650;font-size:12.5px;color:inherit}
-.monkey-app .mk-ext span{font-size:11px;opacity:.85}
+.monkey-app .mk-deck-row.con-ext .mk-seg{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 0 0 4px}
+.monkey-app .mk-par{flex:1;min-width:0;display:flex;align-items:center}
+/* Pieza de la extensión, diseño E (12/12, elegido por Pedro): los números del mazo van en una cápsula fina y la extensión es otra al lado, «+N ext.». Fuera: separada y punteada. Dentro: las dos se juntan en una sola cápsula con una línea en medio y la extensión se tiñe del color de acento. */
+.monkey-app .mk-deck-row.con-ext .mk-counts{min-width:0;padding:3px 9px;border:1px solid var(--mk-line);border-radius:8px;transition:border-color .25s,border-radius .25s}
+.monkey-app .mk-ext{--hueco:8px;flex:none;display:flex;align-items:center;margin:0 0 0 calc(var(--hueco) - 1px);padding:0;border:0;background:none;cursor:grab;touch-action:none;font:500 12px var(--bt,Barlow,sans-serif);color:var(--mut,#888);transition:margin .25s cubic-bezier(.2,.8,.2,1)}
+.monkey-app .mk-ext-chip{display:flex;align-items:center;min-height:24px;padding:0 9px;border:1px dashed color-mix(in srgb,var(--mut,#888) 55%,transparent);border-radius:8px;font-variant-numeric:tabular-nums;white-space:nowrap;transition:border-color .25s,background .25s,color .25s,border-radius .25s}
 .monkey-app .mk-ext:active{cursor:grabbing}
-.monkey-app .mk-ext:focus-visible{outline:2px solid var(--nvac);outline-offset:2px}
-/* Dentro: las piezas se juntan dejando 2 px por donde asoma el acento */
-.monkey-app .mk-par{flex:1;min-width:0;display:flex;align-items:stretch;border-radius:12px;overflow:hidden;transition:background .3s,box-shadow .3s}
-.monkey-app .mk-deck-row.ext-on .mk-par,.monkey-app .mk-deck-row.ext-casi .mk-par{background:var(--nvac)}
-.monkey-app .mk-deck-row.ext-on .mk-seg,.monkey-app .mk-deck-row.ext-casi .mk-seg{background:color-mix(in srgb,var(--nvac) 9%,var(--mk-bg,var(--bg)))}
-.monkey-app .mk-deck-row.ext-on .mk-ext{margin-left:-10px;color:var(--ink);background:color-mix(in srgb,var(--nvac) 18%,var(--mk-bg,var(--bg)))}
-.monkey-app .mk-deck-row.ext-flash .mk-par{position:relative}
-.monkey-app .mk-deck-row.ext-flash .mk-par::after{content:"";position:absolute;top:0;bottom:0;left:0;width:30%;pointer-events:none;background:linear-gradient(100deg,transparent,color-mix(in srgb,var(--nvac) 45%,transparent) 45%,color-mix(in srgb,#fff 35%,transparent) 50%,color-mix(in srgb,var(--nvac) 45%,transparent) 55%,transparent);animation:mkBarrido .8s .1s ease-out both}
-.monkey-app .mk-deck-row.ext-casi .mk-ext{color:var(--ink);background:color-mix(in srgb,var(--nvac) 18%,var(--mk-bg,var(--bg)))}
-.monkey-app .mk-deck-row.ext-casi-fuera .mk-par{background:transparent}
-.monkey-app .mk-deck-row.ext-casi-fuera .mk-ext{opacity:.7}
+.monkey-app .mk-ext:focus-visible{outline:none}.monkey-app .mk-ext:focus-visible .mk-ext-chip{outline:2px solid var(--nvac);outline-offset:2px}
+.monkey-app .mk-deck-row.ext-on .mk-ext{--hueco:0px}
+.monkey-app .mk-deck-row.ext-on .mk-counts,.monkey-app .mk-deck-row.ext-casi .mk-counts{border-color:color-mix(in srgb,var(--nvac) 50%,transparent);border-radius:8px 0 0 8px}
+.monkey-app .mk-deck-row.ext-on .mk-ext-chip,.monkey-app .mk-deck-row.ext-casi .mk-ext-chip{border-style:solid;border-color:color-mix(in srgb,var(--nvac) 50%,transparent);border-left-color:color-mix(in srgb,var(--nvac) 35%,transparent);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--nvac) 10%,transparent);color:var(--nvac)}
+.monkey-app .mk-deck-row.ext-casi-fuera .mk-counts{border-color:var(--mk-line);border-radius:8px}
+.monkey-app .mk-deck-row.ext-casi-fuera .mk-ext-chip{border-style:dashed;border-color:color-mix(in srgb,var(--mut,#888) 55%,transparent);border-radius:8px;background:none;color:var(--mut,#888)}
 .monkey-app .mk-deck-row.ext-flash .mk-ext,.monkey-app .mk-deck-row.ext-suelta .mk-ext{animation:mkDesde .16s ease-out both}
-.monkey-app .mk-deck-row.ext-flash .mk-par{animation:mkHalo .9s ease-out}
-.monkey-app .mk-deck-row.ext-flash .mk-counts span{display:inline-block;animation:mkSalto .5s .25s ease-out both}
+.monkey-app .mk-deck-row.ext-flash .mk-ext-chip{animation:mkFicha .7s ease-out}
+@keyframes mkFicha{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--nvac) 40%,transparent)}100%{box-shadow:0 0 0 5px transparent}}
+/* Dentro: las piezas se juntan dejando 2 px por donde asoma el acento */
 @keyframes mkDesde{from{transform:translateX(var(--desde,0px))}to{transform:none}}
-@keyframes mkHalo{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--nvac) 55%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
-@keyframes mkSalto{0%{transform:none}40%{transform:translateY(-3px) scale(1.18)}100%{transform:none}}
-@keyframes mkBarrido{0%{transform:translateX(-120%);opacity:0}20%{opacity:1}100%{transform:translateX(420%);opacity:0}}
 .monkey-app .mk-ext-panel{margin:8px 0 12px;padding:12px;border-radius:16px;border:1px solid var(--gl-b,var(--mk-line));background:var(--gl,transparent);display:flex;flex-direction:column;gap:10px}
 .monkey-app .mk-ext-tabs{display:flex;gap:4px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--ink,#888) 6%,transparent)}
 .monkey-app .mk-ext-tabs button{flex:1;min-height:34px;border:0;border-radius:999px;background:transparent;color:var(--mut);font:600 13px var(--bt,Barlow,sans-serif);cursor:pointer}
@@ -574,7 +569,7 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-pasar-par i{position:absolute;top:4px;left:4px;width:6px;height:6px;border-radius:50%;background:#ffb486;box-shadow:0 0 6px rgba(255,180,134,.8);transition:left .45s cubic-bezier(.2,.9,.25,1.15)}
 .monkey-app .mk-pasar.en-ext .mk-pasar-par i{left:calc(100% - 10px)}
 @media(max-width:420px){.monkey-app .mk-pasar-t{display:none}}
-@media(prefers-reduced-motion:reduce){.monkey-app .mk-deck-row.ext-flash .mk-par::after,.monkey-app .mk-deck-row.ext-flash .mk-ext,.monkey-app .mk-deck-row.ext-suelta .mk-ext,.monkey-app .mk-deck-row.ext-flash .mk-par,.monkey-app .mk-deck-row.ext-flash .mk-counts span{animation:none}.monkey-app .mk-ext,.monkey-app .mk-pasar-par i{transition:none}}
+@media(prefers-reduced-motion:reduce){.monkey-app .mk-deck-row.ext-flash .mk-ext,.monkey-app .mk-deck-row.ext-suelta .mk-ext,.monkey-app .mk-deck-row.ext-flash .mk-ext-chip{animation:none}.monkey-app .mk-ext,.monkey-app .mk-pasar-par i{transition:none}}
 
 /* Configuración guiada (11/12, guiado.js) */
 .monkey-app .mk-guiado{display:flex;flex-direction:column;gap:18px;min-height:min(640px,86vh);width:min(100%,430px);padding:12px 20px calc(18px + env(safe-area-inset-bottom));background:radial-gradient(120% 34% at 50% -6%,rgba(214,110,60,.18),transparent 62%),var(--bg,#fff)}
