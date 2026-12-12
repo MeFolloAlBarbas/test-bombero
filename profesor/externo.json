@@ -108,6 +108,40 @@
      "cita": "produces a yellow sooty diffusion flame"
     }
    ]
+  },
+  {
+   "id": "torniquete-erc-2025",
+   "tema": "Atención sanitaria",
+   "titulo": "Cuándo poner un torniquete según las guías europeas de primeros auxilios",
+   "resumen": "Ante una hemorragia de una extremidad que amenaza la vida, las guías de 2025 del Consejo Europeo de Resucitación piden primero presión directa firme (y vendaje hemostático si se tiene). Si con eso no se controla, se pone el torniquete cuanto antes, unos 5–7 cm por encima de la herida y no sobre una articulación, y no se afloja una vez puesto.",
+   "temario": "El manual de atención al politraumatizado reserva el torniquete para amputaciones o hemorragias que no ceden y avisa de que puede dañar la extremidad.",
+   "realidad": "Coincide en lo esencial (primero presión, torniquete si no basta), pero las guías actuales insisten en no retrasarlo: si la presión falla, se pone enseguida. En el examen, como el manual.",
+   "contradice": false,
+   "fuentes": [
+    {
+     "url": "https://www.resus.org.uk/library/2025-resuscitation-guidelines/first-aid-guidelines",
+     "titulo": "Resuscitation Council UK · Guías ERC 2025 de primeros auxilios",
+     "consultado": "2026-12-12",
+     "cita": "Apply a tourniquet as soon as possible"
+    }
+   ]
+  },
+  {
+   "id": "collarin-restriccion-selectiva",
+   "tema": "Atención sanitaria",
+   "titulo": "Collarín cervical: de sistemático a selectivo",
+   "resumen": "Las guías europeas de primeros auxilios de 2025 piden reducir al mínimo el movimiento del cuello si se sospecha lesión cervical, sujetando la cabeza con las manos si hace falta y sin olvidar que la vía aérea va primero. El collarín no es una medida para cualquier interviniente: solo quien tiene formación específica puede usar collarines y dispositivos de forma selectiva, según su protocolo.",
+   "temario": "El manual trata a todo politraumatizado como posible lesionado medular, con collarín cervical rígido y tablero de forma sistemática.",
+   "realidad": "La tendencia actual es la restricción selectiva del movimiento, no el collarín para todos. En el examen se responde como dice el manual.",
+   "contradice": true,
+   "fuentes": [
+    {
+     "url": "https://www.resus.org.uk/library/2025-resuscitation-guidelines/first-aid-guidelines",
+     "titulo": "Resuscitation Council UK · Guías ERC 2025 de primeros auxilios",
+     "consultado": "2026-12-12",
+     "cita": "Minimise movement of the neck."
+    }
+   ]
   }
  ]
 }

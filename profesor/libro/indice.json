@@ -2,6 +2,11 @@
  "tipo": "libro-indice",
  "temas": [
   {
+   "slug": "atencion-sanitaria",
+   "tema": "Atención sanitaria",
+   "fichas": 10
+  },
+  {
    "slug": "electricidad",
    "tema": "Electricidad",
    "fichas": 7
