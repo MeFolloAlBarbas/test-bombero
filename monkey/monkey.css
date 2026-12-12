@@ -63,7 +63,7 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-mark img{width:86%;height:86%;object-fit:contain;display:block;pointer-events:none}
 .mk-notice{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(224,179,65,.12);border:1px solid rgba(224,179,65,.45);font-size:14px;line-height:1.45}
 /* menú + (2/12) */
-.mk-add-wrap{position:relative}.mk-add{font-size:22px;line-height:1;width:44px;padding-left:0;padding-right:0}
+.mk-add-wrap{position:relative}
 .mk-pop{position:absolute;left:0;top:calc(100% + 6px);z-index:50;min-width:170px;display:flex;flex-direction:column;padding:6px;border-radius:12px;background:#262626;border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .mk-pop[hidden]{display:none}.mk-pop button{border:0;background:transparent;color:inherit;text-align:left;padding:10px 12px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}.mk-pop button:hover,.mk-pop button:focus-visible{background:rgba(255,255,255,.08)}
 .mk-trash-btns{display:flex;gap:8px}.mk-danger-quiet{border:1px solid rgba(224,82,82,.45);background:transparent;color:#e98b8b;border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}.mk-danger-quiet:hover{background:rgba(224,82,82,.12)}.mk-trash-all{margin-top:12px}
@@ -206,7 +206,7 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-tools .mk-ring img{width:24px}
 .monkey-app .mk-tools .mk-ring.on::after{top:4px;right:4px}
 /* Cabecera opción C (3/12): también en el móvil, «Biblioteca» a la izquierda y «+» / «Importar mazo» a la derecha, en una fila */
-@media(max-width:560px){.monkey-app .mk-library-head{flex-direction:row;align-items:center}.monkey-app .mk-library-actions{width:auto;justify-content:flex-end}.monkey-app .mk-library-actions .mk-add{width:38px;min-height:36px}.monkey-app .mk-library-actions .mk-primary{min-height:36px;padding:7px 12px}}
+@media(max-width:560px){.monkey-app .mk-library-head{flex-direction:row;align-items:center}.monkey-app .mk-library-actions{width:auto;justify-content:flex-end}.monkey-app .mk-library-actions .mk-add{min-height:36px}.monkey-app .mk-library-actions .mk-primary{min-height:36px;padding:7px 12px}}
 /* Palabras para números (3/12) */
 .monkey-app .mk-tools .mk-brain svg{display:block}
 .mk-mn{width:min(100%,520px)}
@@ -383,7 +383,7 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 #monkey-root[data-fs="1"] .mk-zoom{bottom:14px;right:14px}
 @media(prefers-reduced-motion:reduce){.mk-zoom{transition:none}}
 /* Botón «+» (crear mazo o tarjeta): icono centrado (9/12) */
-.monkey-app .mk-add{width:44px;min-width:44px;min-height:44px;padding:0;display:inline-grid;place-items:center}
+.monkey-app .mk-add{min-height:44px;padding:0 16px;display:inline-flex;align-items:center;gap:6px}.mk-add-wrap .mk-pop{left:auto;right:0}
 /* ===== Crear y editar con tipos de nota (9/12): la tarjeta se edita tal como se estudia ===== */
 .monkey-app .mk-creator{display:grid;gap:12px}
 .monkey-app .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -604,7 +604,7 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-g-no{width:auto;align-self:flex-start;justify-content:center;min-height:48px;padding:0 22px}.monkey-app .mk-g-no .mk-g-ok{display:none}
 .monkey-app .mk-g-txt{margin:-6px 0 0;font:500 16px/1.5 var(--bt,Barlow,sans-serif);color:var(--mut,#666);text-wrap:pretty}
 .monkey-app .mk-g-glass{display:grid;gap:6px;padding:16px 20px;border-radius:18px;background:color-mix(in srgb,var(--surf,#fff) 78%,transparent);border:1px solid color-mix(in srgb,var(--nvac) 20%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 18px rgba(0,0,0,.1)}
-.monkey-app .mk-g-glass div{display:flex;align-items:baseline;gap:10px}.monkey-app .mk-g-glass span,.monkey-app .mk-g-glass small{color:var(--mut,#666);font:600 16px var(--bt,Barlow,sans-serif)}.monkey-app .mk-g-glass small{font-weight:500;font-size:15px}
+.monkey-app .mk-g-glass div{display:flex;align-items:baseline;gap:10px}.monkey-app .mk-g-glass span,.monkey-app .mk-g-glass small{color:var(--mut,#666);font:600 16px var(--bt,Barlow,sans-serif)}.monkey-app .mk-g-glass small{font-weight:500;font-size:15px}.monkey-app .mk-g-glass .mk-g-luego{margin-top:6px;padding-top:10px;border-top:1px solid var(--mk-line,rgba(127,127,127,.25))}.monkey-app .mk-g-luego b{font:800 26px var(--bc,"Barlow Condensed",sans-serif)}
 .monkey-app .mk-g-num{font:800 56px/1 var(--bc,"Barlow Condensed",sans-serif);font-variant-numeric:tabular-nums}
 .monkey-app .mk-g-rows div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:40px;border-bottom:1px solid var(--line,#ddd);font:500 16px var(--bt,Barlow,sans-serif)}
 .monkey-app .mk-g-rows span{color:var(--mut,#666)}.monkey-app .mk-g-rows b{font-weight:600;font-variant-numeric:tabular-nums}
@@ -731,3 +731,6 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app.mk-foto{cursor:progress}.monkey-app.mk-foto input{pointer-events:none}
 .monkey-app.mk-foto .mk-pendiente{animation:mkPendiente .9s ease-in-out infinite alternate}@keyframes mkPendiente{from{opacity:1}to{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.monkey-app.mk-foto .mk-pendiente{animation:none;opacity:.6}}
+
+/* Resumen de varios mazos importados (12/12) */
+.mk-imp-lote{list-style:none;margin:4px 0 12px;padding:0;font-size:14.5px}.mk-imp-lote li{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid var(--mk-line,rgba(127,127,127,.25))}.mk-imp-lote li:last-child{border-bottom:0}.mk-imp-lote b{font-weight:500;color:var(--mut,#777);font-variant-numeric:tabular-nums}.mk-imp-avisos{margin:0 0 10px;font-size:13.5px;color:var(--mut,#777)}
