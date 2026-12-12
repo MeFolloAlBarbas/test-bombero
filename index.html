@@ -762,7 +762,7 @@ header .tabs a[aria-current],.seg button.on,.terr-seg button[aria-selected=true]
 #app:has(.terr){padding-bottom:16px}
 .nv-tt .nv-dots{flex:none;margin:-8px -6px -8px 0;padding:14px 6px;min-height:44px;align-items:center;gap:5px;max-width:84px;flex-wrap:wrap}
 .nv-tt .nv-dots i{width:5px;height:5px}
-#homeW .pushbox{margin-bottom:0}
+#homeW .pushbox{margin-bottom:0;max-width:none}
 .stat b{font-family:var(--bc);font-weight:800;font-size:calc(30px*max(var(--k,1),.8));line-height:1;font-variant-numeric:tabular-nums}
 .stat span{display:block;margin-top:6px;font-size:12.5px;line-height:1.25}
 /* Inicio: cuenta atrás y tira de las 12 horas */
@@ -936,7 +936,9 @@ const oposicion=()=>OPOS[OPOID]||OPOS.madrid;
 // sus datos quedan separados de Madrid y no dependen de reglas nuevas en el servidor.
 const __mkCtxMadrid=window.MonkeyContext;
 window.MonkeyContext=()=>{const c=__mkCtxMadrid();return OPOID==='toledo'?Object.assign({},c,{scope:'toledo'}):c};
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* Número y unidad nunca se separan al cortar la línea («0,5 m», «15 %», «400 V»): espacio duro. */
+const NBU=/(\d) (?=(?:mm|cm|m|km|m²|m³|kg|g|t|l|L|ml|s|min|h|bar|kPa|Pa|MPa|kN|N|V|kV|A|mA|W|kW|MW|J|kJ|MJ|°C|ºC|°|%|ppm|Hz|dB|lux)(?![\p{L}\d]))/gu;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(NBU,'$1\u00a0');
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const temas=()=>[...new Set(BANK.map(q=>q.t))];
 const L='ABCD';const OT=(q,i)=>i===3?q.o4:q.o[i];
@@ -2381,7 +2383,7 @@ function parecidosHtml(){
 function erratasHtml(){
   const hechas=new Set();for(const k in S.daily)for(const h in S.daily[k])hechas.add(S.daily[k][h].id);
   const V=LAB.err.filter(e=>!e.q||hechas.has(e.q)),falta=LAB.err.length-V.length;
-  return `<p class="lab-in">Fallos de los manuales, contrastados con la norma.</p>`+(V.length?(falta?`<p class="gl-mas">${falta} más por descubrir</p>`:''):`<p class="tj-empty">${falta} por descubrir</p>`)+V.map(e=>`<div class="err"><div class="err-t">${esc(e.t)}</div><div class="err-m">${esc(e.tema)} · ${esc(e.m)}</div><div class="err-b err-d"><span class="err-lb">El manual dice</span><q>${esc(e.dice)}</q></div><div class="err-b err-r"><span class="err-lb">En realidad</span>${e.real}</div><div class="err-f">Fuente: ${esc(e.f)}</div></div>`).join('');
+  return `<p class="lab-in">Fallos de los manuales, contrastados con la norma.</p>`+(V.length?(falta?`<p class="gl-mas">${falta} más por descubrir</p>`:''):`<p class="tj-empty">${falta} por descubrir</p>`)+V.map(e=>`<div class="err"><div class="err-t">${esc(e.t)}</div><div class="err-m">${esc(e.tema)} · ${esc(e.m)}${e.p?` · pág. ${esc(String(e.p).replace(/[\[\]]/g,''))}`:''}</div><div class="err-b err-d"><span class="err-lb">El manual dice</span><q>${esc(e.dice)}</q></div><div class="err-b err-r"><span class="err-lb">En realidad</span>${e.real}</div>${e.f?`<div class="err-f">Fuente: ${esc(e.f)}</div>`:/^https?:\/\//.test(e.fuente||'')?`<div class="err-f">Fuente: <a href="${esc(e.fuente)}" target="_blank" rel="noopener">${esc(new URL(e.fuente).hostname.replace(/^www\./,''))}</a></div>`:''}</div>`).join('');
 }
 // ===== Laboratorio · Normas UNE/EN: se detectan solas en el texto de las preguntas =====
 const NOR_RX=/\b(?:UNE[- ](?:EN[- ])?(?:ISO[- ])?|EN[- ](?:ISO[- ])?)(\d{2,6}(?:-\d+)*)(?::\d{4})?/g;
