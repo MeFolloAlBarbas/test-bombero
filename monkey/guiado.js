@@ -6,17 +6,23 @@
 //  - con todas dentro, cada día de estudio se ve 1 de cada DIV[tope] tarjetas;
 //  - una hora de estudio da para unas 400 respuestas (unos 9 s cada una).
 import '../texto.js?v=1797101773';
-export const RESP_HORA=400,CARGA_POR_NUEVA=14;
+export const RESP_HORA=400,CARGA_POR_NUEVA=14,TARJETAS_POR_DEFECTO=300;
+// 12/12 (Pedro): la pregunta va en tarjetas al día, no en horas. «minutos» se acepta aún (ajustes antiguos): 1 h ≈ 400 tarjetas.
 export const CARTAS={a:2000,b:7000,c:12000,d:5000};
 export const TOPES=[16,30,45];
 const DIV={16:10.2,30:16.3,45:18.7},OLVIDO={16:7,30:8,45:8};
 const DAY=864e5;
+// Consejo de Pedro (12/12): para julio ya hay que sabérselo casi todo. Meta: todas las nuevas dentro antes del 1 de julio siguiente.
+export function consejoJulio({nuevas,fin,semana,hoy=new Date()}){const h=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate());
+  let j=new Date(h.getFullYear(),6,1);if(j<=h)j=new Date(h.getFullYear()+1,6,1);const julio=clave(j);
+  let dias=0;for(let d=new Date(h.getTime()+DAY);d<j;d=new Date(d.getTime()+DAY))dias+=Math.max(0,Number(semana?.[d.getDay()])||0);
+  const hace=Math.ceil(Number(nuevas)/Math.max(1,dias));return {julio,aTiempo:!!fin&&fin<julio,nuevasDia:hace,cargaDia:hace*CARGA_POR_NUEVA};}
 const peso=s=>[1,2,3,4,5,6,0].reduce((a,k)=>a+Math.max(0,Number(s?.[k])||0),0);
 const clave=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const desdeClave=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);};
 
-export function planGuiado({cartas=5000,minutos=60,semana={1:1,2:1,3:1,4:1,5:1,6:.5,0:0},examen=null,tope=null,hoy=new Date()}={}){
-  const W=peso(semana)||1,cap=Math.round(minutos/60*RESP_HORA),hoy0=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate());
+export function planGuiado({cartas=5000,tarjetas=null,minutos=null,semana={1:1,2:1,3:1,4:1,5:1,6:.5,0:0},examen=null,tope=null,hoy=new Date()}={}){
+  const W=peso(semana)||1,cap=Math.round(Number(tarjetas)||(Number(minutos)?Number(minutos)/60*RESP_HORA:TARJETAS_POR_DEFECTO)),hoy0=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate());
   const alDia=tp=>Math.round(cartas/DIV[tp]*5.5/W),cabe=tp=>alDia(tp)<=cap*.85;
   const opciones=TOPES.map(t=>({tope:t,alDia:alDia(t),olvido:OLVIDO[t],cabe:cabe(t)}));
   const cabe16=cabe(16),elegido=TOPES.includes(tope)?tope:(cabe16?16:(TOPES.find(cabe)||45));
@@ -26,32 +32,38 @@ export function planGuiado({cartas=5000,minutos=60,semana={1:1,2:1,3:1,4:1,5:1,6
   else nuevas=Math.floor(cap/CARGA_POR_NUEVA);
   nuevas=Math.max(5,Math.min(cartas,nuevas));
   // Día en que terminan las nuevas, contando la jornada de cada día (media jornada = la mitad de nuevas).
-  let quedan=cartas,d=new Date(hoy0),fin=null;
-  for(let i=0;i<4000&&quedan>0;i++){d=new Date(d.getTime()+DAY);const f=Math.max(0,Number(semana[d.getDay()])||0);quedan-=nuevas*f;if(quedan<=0)fin=clave(d);}
+  const finCon=nd=>{let quedan=cartas,d=new Date(hoy0);for(let i=0;i<6000&&quedan>0;i++){d=new Date(d.getTime()+DAY);const f=Math.max(0,Number(semana[d.getDay()])||0);quedan-=nd*f;if(quedan<=0)return clave(d);}return null;};
+  const fin=finCon(nuevas),finQueCabe=finCon(Math.max(1,Math.floor(cap/CARGA_POR_NUEVA)));
   const prev=[];for(let i=1;i<=16;i++){const x=new Date(hoy0.getTime()+i*DAY),f=Math.max(0,Number(semana[x.getDay()])||0);
     const n=Math.round(nuevas*f),total=Math.round(nuevas*CARGA_POR_NUEVA*f*Math.min(1,.45+i*.07));prev.push({dia:clave(x),wd:x.getDay(),f,nuevas:n,repasos:Math.max(0,total-n)});}
-  return {luegoNoCabe:alDia(elegido)>cap*1.1,cartas,minutos,cap,semana,examen:ex&&ex>hoy0?examen:null,tope:elegido,cabe16,opciones,nuevas,alDia:Math.round(nuevas*CARGA_POR_NUEVA),despues:alDia(elegido),olvido:OLVIDO[elegido],fin,prisa,prevision:prev};
+  return {julio:consejoJulio({nuevas:cartas,fin,semana,hoy:hoy0}),finQueCabe,sinRepasar:Math.max(0,alDia(elegido)-cap),luegoNoCabe:alDia(elegido)>cap*1.1,cartas,tarjetas:cap,cap,semana,examen:ex&&ex>hoy0?examen:null,tope:elegido,cabe16,opciones,nuevas,alDia:Math.round(nuevas*CARGA_POR_NUEVA),despues:alDia(elegido),olvido:OLVIDO[elegido],fin,prisa,prevision:prev};
 }
 
 // ===== Pantallas =====
 const ICO_ATRAS='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+const ICO_TIP='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>';
+const consejoHTML=c=>c.aTiempo?`<p class="mk-g-consejo">${ICO_TIP}<span>Antes de julio tendrás todas las nuevas dentro: así llegas sabiéndote casi todo.</span></p>`:`<p class="mk-g-consejo">${ICO_TIP}<span><b>Consejo:</b> para julio deberías sabértelo casi todo. Harían falta ≈ ${fmt(c.nuevasDia)} nuevas al día (≈ ${fmt(c.cargaDia)} tarjetas al día).</span></p>`;
+// Temario incompleto (12/12, Pedro): con solo unos pocos de sus mazos, los avisos de «no llegas» y el consejo de julio no dicen
+// nada útil (parecería que hay pocas tarjetas). Entonces sale solo esta línea; con todos o casi todos (≥ 80 %), los avisos de siempre.
+const parcialHTML=tm=>`<p class="mk-g-consejo">${ICO_TIP}<span>Tienes ${fmt(tm.tengo)} de ${fmt(tm.total)} temas. Cuando tengas todos, el plan te dirá si llegas a julio.</span></p>`;
 const ICO_OK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const LETRA={1:'L',2:'M',3:'X',4:'J',5:'V',6:'S',0:'D'},NOMBRE={1:'lunes',2:'martes',3:'miércoles',4:'jueves',5:'viernes',6:'sábado',0:'domingo'};
 const fmt=n=>Number(n).toLocaleString('es-ES');
 const fecha=k=>k?desdeClave(k).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:desdeClave(k).getFullYear()!==new Date().getFullYear()?'numeric':undefined}):'—';
-const TIEMPO=[[30,'30 min'],[60,'1 h'],[120,'2 h'],[180,'3 h o más'],[0,'No lo sé']];// «No lo sé» (12/12): se parte de 1 h
-const TIEMPO_TXT={30:'30 minutos',60:'1 hora',120:'2 horas',180:'3 horas'};
+const TIEMPO=[[150,'150'],[300,'300'],[500,'500'],[800,'800 o más'],[0,'No lo sé']];// tarjetas al día; «No lo sé» parte de 300
+const capDe=v=>Number(v)||TARJETAS_POR_DEFECTO;
 const tiempoBtn=(v,l,on)=>`<button type="button" class="mk-g-opt mk-g-big${on?' on':''}${v===0?' mk-g-wide':''}" data-t="${v}">${l}</button>`;
 
 // Devuelve una promesa con el plan elegido, o null si se cierra. inicial: {cartas,semana,examen}; con «cartas» (ya importadas) no se pregunta cuántas.
 export function abrirGuiado(root,inicial={}){return new Promise(resolve=>{
   if(!root)return resolve(null);root.querySelector('.mk-sheet-wrap')?.remove();
-  const st={cartas:Number(inicial.cartas)||0,paso:Number(inicial.cartas)>0?1:0,n:inicial.n||null,t:inicial.minutos||null,semana:{1:1,2:1,3:1,4:1,5:1,6:.5,0:0,...(inicial.semana||{})},examen:inicial.examen||'',sinExamen:false,tope:null};
+  const temario=inicial.temario&&!inicial.temario.completo?inicial.temario:null;
+  const st={cartas:Number(inicial.cartas)||0,paso:Number(inicial.cartas)>0?1:0,n:inicial.n||null,t:inicial.tarjetas||null,semana:{1:1,2:1,3:1,4:1,5:1,6:.5,0:0,...(inicial.semana||{})},examen:inicial.examen||'',sinExamen:false,tope:null};
   delete st.semana.dates;
   const w=document.createElement('div');w.className='mk-sheet-wrap mk-guiado-wrap';
   w.innerHTML='<div class="mk-sheet mk-guiado" role="dialog" aria-modal="true" aria-label="Configurar Monkey"></div>';
   const box=w.firstChild;
-  const plan=()=>planGuiado({cartas:st.cartas||CARTAS[st.n||'d'],minutos:st.t||60,semana:st.semana,examen:st.examen||null,tope:st.tope});
+  const plan=()=>planGuiado({cartas:st.cartas||CARTAS[st.n||'d'],tarjetas:capDe(st.t),semana:st.semana,examen:st.examen||null,tope:st.tope});
   const pasos=()=>{const ps=plan().cabe16?[0,1,2,3,5]:[0,1,2,3,4,5];return st.cartas?ps.slice(1):ps;};
   const puede=()=>[st.n!=null,st.t!=null,peso(st.semana)>0,!!st.examen||st.sinExamen,true,true][st.paso];
   const titulo=t=>`<h3 class="mk-g-h">${t}</h3><span class="mk-g-bar" aria-hidden="true"></span>`;
@@ -61,14 +73,14 @@ export function abrirGuiado(root,inicial={}){return new Promise(resolve=>{
     const puntos=ps.slice(0,-1).map((x,j)=>`<span class="mk-g-dot${j===i?' cur':''}${j<=i||st.paso===5?' on':''}"></span>`).join('');
     let cuerpo='';
     if(st.paso===0)cuerpo=titulo('¿Cuántas tarjetas vas a estudiar?')+`<div class="mk-g-list">${[['a','Menos de 3.000'],['b','3.000 – 10.000'],['c','Más de 10.000'],['d','No lo sé']].map(([v,l])=>opt(st.n===v,`<span>${l}</span>`,`data-n="${v}"`)).join('')}</div>`;
-    else if(st.paso===1)cuerpo=titulo('¿Cuánto tiempo al día?')+`<div class="mk-g-grid">${TIEMPO.map(([v,l])=>tiempoBtn(v,l,st.t===v)).join('')}</div>`;
+    else if(st.paso===1)cuerpo=titulo('¿Cuántas tarjetas al día puedes hacer?')+`<div class="mk-g-grid">${TIEMPO.map(([v,l])=>tiempoBtn(v,l,st.t===v)).join('')}</div>`;
     else if(st.paso===2)cuerpo=titulo('¿Qué días estudias?')+`<div class="mk-g-week">${[1,2,3,4,5,6,0].map(k=>{const v=Number(st.semana[k]);return `<button type="button" class="mk-g-day ${v===1?'full':v===.5?'half':'rest'}" data-d="${k}" aria-label="${NOMBRE[k]}: ${v===1?'jornada entera':v===.5?'media jornada':'descanso'}">${LETRA[k]}</button>`;}).join('')}</div><div class="mk-g-leg"><span><i class="mk-g-sw full"></i>Entera</span><span><i class="mk-g-sw half"></i>Media</span><span><i class="mk-g-sw rest"></i>Descanso</span></div>`;
     else if(st.paso===3)cuerpo=titulo('¿Tienes fecha de examen?')+`<label class="mk-g-date">Fecha<input type="date" class="mk-sheet-input" value="${st.examen}"></label><button type="button" class="mk-g-opt mk-g-no${st.sinExamen?' on':''}" data-noex>Aún no</button>`;
-    else if(st.paso===4)cuerpo=titulo('¿Qué prefieres?')+`<p class="mk-g-txt">Con ${TIEMPO_TXT[st.t||60]} al día no te cabe ver cada tarjeta cada 16 días.</p><div class="mk-g-list">${p.opciones.map(o=>opt(p.tope===o.tope,`<span class="mk-g-two"><b>${{16:'Olvidar menos',30:'Equilibrado',45:'Repasar menos'}[o.tope]}</b><small class="${o.cabe?'':'warn'}">Como mucho cada ${o.tope} días · ≈ ${fmt(o.alDia)} al día · olvidas ≈ ${o.olvido} %</small></span>`,`data-tope="${o.tope}"`)).join('')}</div>`;
+    else if(st.paso===4)cuerpo=titulo('¿Qué prefieres?')+`<p class="mk-g-txt">Con ${fmt(capDe(st.t))} tarjetas al día no te cabe ver cada tarjeta cada 16 días.</p><div class="mk-g-list">${p.opciones.map(o=>opt(p.tope===o.tope,`<span class="mk-g-two"><b>${{16:'Olvidar menos',30:'Equilibrado',45:'Repasar menos'}[o.tope]}</b><small class="${o.cabe?'':'warn'}">Como mucho cada ${o.tope} días · ≈ ${fmt(o.alDia)} al día · olvidas ≈ ${o.olvido} %</small></span>`,`data-tope="${o.tope}"`)).join('')}</div>`;
     else{const mx=Math.max(1,...p.prevision.map(x=>x.nuevas+x.repasos)),h=v=>Math.round(v/mx*92);
       cuerpo=titulo('Tu plan')+`<div class="mk-g-glass"><div><b class="mk-g-num">≈ ${fmt(p.alDia)}</b><span>al día</span></div><small>Cuando entren todas las nuevas, ≈ ${fmt(p.despues)} al día</small></div>`+
-      (p.prisa?`<p class="mk-g-txt warn">Para llegar al examen, cada día te tocarían más tarjetas de las que caben en ${TIEMPO_TXT[st.t||60]}.</p>`:p.luegoNoCabe?`<p class="mk-g-txt warn">Cuando estén todas dentro, cada día te tocarán más de las que caben en ${TIEMPO_TXT[st.t||60]}.</p>`:'')+
-      `<div class="mk-g-rows"><div><span>Cada tarjeta, como mucho</span><b>cada ${p.tope} días</b></div><div><span>Nuevas al día</span><b>${fmt(p.nuevas)}</b></div><div><span>Terminas las nuevas</span><b>${fecha(p.fin)}</b></div></div>`+
+      (temario?'':(p.prisa?`<p class="mk-g-aviso"><b>No llegas al examen con ${fmt(p.cap)} al día.</b> Harían falta ≈ ${fmt(p.alDia)}. Con ${fmt(p.cap)} terminarías las nuevas el ${fecha(p.finQueCabe)}, después del examen.</p>`:p.luegoNoCabe?`<p class="mk-g-aviso"><b>Cuando estén todas dentro te tocarán ≈ ${fmt(p.despues)} al día.</b> Con ${fmt(p.cap)}, cada día se te quedarían ≈ ${fmt(p.sinRepasar)} sin repasar y las irías olvidando.</p>`:''))+
+      `<div class="mk-g-rows"><div><span>Cada tarjeta, como mucho</span><b>cada ${p.tope} días</b></div><div><span>Nuevas al día</span><b>${fmt(p.nuevas)}</b></div><div><span>Terminas las nuevas</span><b>${fecha(p.fin)}</b></div></div>`+(temario?parcialHTML(temario):consejoHTML(p.julio))+
       `<div class="mk-g-chart" role="img" aria-label="Previsión de los próximos 16 días">${p.prevision.map(x=>x.f>0?`<div><i class="rv" style="height:${h(x.repasos)}px"></i><i class="nw" style="height:${h(x.nuevas)}px"></i></div>`:'<div><i class="rest"></i></div>').join('')}</div><div class="mk-g-days">${p.prevision.map(x=>`<span>${LETRA[x.wd]}</span>`).join('')}</div>`;}
     box.innerHTML=`<div class="mk-g-top">${i>0?`<button type="button" class="mk-g-back" data-back aria-label="Atrás">${ICO_ATRAS}</button>`:'<span></span>'}<div class="mk-g-dots">${puntos}</div><span></span></div><div class="mk-g-body">${cuerpo}</div><div class="mk-g-foot">${st.paso===5?'<button type="button" class="mk-g-sec" data-again>Cambiar</button>':''}<button type="button" class="mk-g-pri" data-next ${puede()?'':'disabled'}>${st.paso===5?'Empezar':'Siguiente'}</button></div>`;
     const inp=box.querySelector('input[type=date]');if(inp)inp.oninput=()=>{st.examen=inp.value;st.sinExamen=false;box.querySelector('[data-next]').disabled=!puede();box.querySelector('[data-noex]')?.classList.remove('on');};
@@ -93,16 +105,17 @@ export function abrirGuiado(root,inicial={}){return new Promise(resolve=>{
 // (con un interruptor para las extensiones), a la vez o uno detrás de otro si son varios, y el tiempo y la fecha de examen solo
 // si Monkey aún no los sabe; los días de estudio son los de Configuración. «calcular» lo pone main.js con el reparto real (planLoad) y devuelve
 // {ok,series,span,fin,hoy,pico,noCabe}; aquí solo se enseña. Devuelve una promesa con lo elegido o null.
-// datos: {mazos:[{id,nombre,nuevas,ext:{id,nuevas}|null}], minutos, semana, examen}
+// datos: {mazos:[{id,nombre,nuevas,ext:{id,nuevas}|null}], tarjetas (al día), semana, examen}
 export function abrirPlanMazos(root,datos,calcular){return new Promise(resolve=>{
+  const temario=datos.temario&&!datos.temario.completo?datos.temario:null;
   if(!root)return resolve(null);root.querySelector('.mk-sheet-wrap')?.remove();
-  const st={paso:'mazos',sel:new Set(datos.mazos.map(m=>m.id)),modo:'vez',ext:true,t:datos.minutos||null,semana:{1:1,2:1,3:1,4:1,5:1,6:.5,0:0,...(datos.semana||{})},examen:datos.examen||'',sinExamen:false,res:null};
+  const st={paso:'mazos',sel:new Set(datos.mazos.map(m=>m.id)),modo:'vez',ext:true,t:datos.tarjetas||null,semana:{1:1,2:1,3:1,4:1,5:1,6:.5,0:0,...(datos.semana||{})},examen:datos.examen||'',sinExamen:false,res:null};
   delete st.semana.dates;
   const w=document.createElement('div');w.className='mk-sheet-wrap mk-guiado-wrap';
   w.innerHTML='<div class="mk-sheet mk-guiado" role="dialog" aria-modal="true" aria-label="Cómo quieres estudiar tus mazos"></div>';
   const box=w.firstChild;
   const elegidos=()=>datos.mazos.filter(m=>st.sel.has(m.id)),hayExt=()=>elegidos().some(m=>m.ext);
-  const pasos=()=>['mazos',...(st.sel.size>1?['modo']:[]),...(datos.minutos?[]:['tiempo']),...(datos.examen?[]:['examen']),'plan'];
+  const pasos=()=>['mazos',...(st.sel.size>1?['modo']:[]),...(datos.tarjetas?[]:['tiempo']),...(datos.examen?[]:['examen']),'plan'];
   const puede=()=>({mazos:st.sel.size>0,tiempo:st.t!=null,examen:!!st.examen||st.sinExamen}[st.paso]??true);
   const titulo=t=>`<h3 class="mk-g-h">${t}</h3><span class="mk-g-bar" aria-hidden="true"></span>`;
   const esc=globalThis.Texto.esc;
@@ -113,19 +126,19 @@ export function abrirPlanMazos(root,datos,calcular){return new Promise(resolve=>
     let cuerpo='';
     if(st.paso==='mazos')cuerpo=titulo('¿Qué mazos quieres estudiar?')+`<div class="mk-g-list mk-g-scroll">${datos.mazos.map(m=>opt(st.sel.has(m.id),`<span class="mk-g-two"><b>${esc(m.nombre)}</b><small>${fmt(m.nuevas+(st.ext&&m.ext?m.ext.nuevas:0))} tarjetas</small></span>`,`data-m="${esc(m.id)}"`)).join('')}</div>${datos.mazos.some(m=>m.ext)?`<button type="button" class="mk-g-switch${st.ext?' on':''}" data-ext="${!st.ext}" role="switch" aria-checked="${st.ext}"><span>Con extensiones</span><i aria-hidden="true"></i></button>`:''}`;
     else if(st.paso==='modo')cuerpo=titulo('¿Cómo los quieres estudiar?')+`<div class="mk-g-list">${opt(st.modo==='vez','<span class="mk-g-two"><b>A la vez</b><small>Un poco de cada uno cada día; terminan juntos</small></span>','data-modo="vez"')}${opt(st.modo==='seguido',`<span class="mk-g-two"><b>Uno detrás de otro</b><small>${esc(elegidos().map(m=>m.nombre).join(' → '))}</small></span>`,'data-modo="seguido"')}</div>`;
-    else if(st.paso==='tiempo')cuerpo=titulo('¿Cuánto tiempo al día?')+`<div class="mk-g-grid">${TIEMPO.map(([v,l])=>tiempoBtn(v,l,st.t===v)).join('')}</div>`;
+    else if(st.paso==='tiempo')cuerpo=titulo('¿Cuántas tarjetas al día puedes hacer?')+`<div class="mk-g-grid">${TIEMPO.map(([v,l])=>tiempoBtn(v,l,st.t===v)).join('')}</div>`;
     else if(st.paso==='examen')cuerpo=titulo('¿Tienes fecha de examen?')+`<label class="mk-g-date">Fecha<input type="date" class="mk-sheet-input" value="${st.examen}"></label><button type="button" class="mk-g-opt mk-g-no${st.sinExamen?' on':''}" data-noex>Aún no</button>`;
     else{const r=st.res;
       if(!r||!r.ok)cuerpo=titulo('Tu plan')+`<p class="mk-g-txt warn">No se ha podido calcular el plan. Revisa los días de estudio.</p>`;
       else{const ser=r.series.slice(0,Math.min(r.series.length,32)),mx=Math.max(1,...ser.map(x=>x.nuevas+x.repasos)),h=v=>Math.round(v/mx*92);
         cuerpo=titulo('Tu plan')+`<div class="mk-g-glass"><div><b class="mk-g-num">${fmt(r.pico.total)}</b><span>tarjetas como mucho al día</span></div>${r.hoy?`<small>Hoy, ${fmt(r.hoy.nuevas)} nuevas</small>`:''}</div>`+
-        (r.noCabe?`<p class="mk-g-txt warn">Algunos días pasan de lo que cabe en ${TIEMPO_TXT[st.t||60]}.</p>`:'')+
-        `<div class="mk-g-rows"><div><span>Terminas las nuevas</span><b>${fecha(r.fin)}</b></div></div>`+
+        (r.noCabe&&!temario?`<p class="mk-g-aviso"><b>Algunos días te tocarán ≈ ${fmt(r.pico.total)}, más de las ${fmt(capDe(st.t))} que puedes.</b> Lo que no hagas se irá quedando sin repasar y lo irás olvidando.</p>`:'')+
+        `<div class="mk-g-rows"><div><span>Terminas las nuevas</span><b>${fecha(r.fin)}</b></div></div>`+(temario?parcialHTML(temario):'')+(temario?'':consejoHTML(consejoJulio({nuevas:elegidos().reduce((a,m)=>a+m.nuevas+(st.ext&&m.ext?m.ext.nuevas:0),0),fin:r.fin,semana:st.semana})))+
         `<div class="mk-g-chart" style="grid-template-columns:repeat(${ser.length},minmax(0,1fr))" role="img" aria-label="Carga de los próximos ${ser.length} días">${ser.map(x=>x.factor>0?`<div><i class="rv" style="height:${h(x.repasos)}px"></i><i class="nw" style="height:${h(x.nuevas)}px"></i></div>`:'<div><i class="rest"></i></div>').join('')}</div><div class="mk-g-days" style="grid-template-columns:repeat(${ser.length},minmax(0,1fr))">${ser.map(x=>`<span>${LETRA[desdeClave(x.day).getDay()]}</span>`).join('')}</div>`;}}
     box.innerHTML=`<div class="mk-g-top">${i>0?`<button type="button" class="mk-g-back" data-back aria-label="Atrás">${ICO_ATRAS}</button>`:'<span></span>'}<div class="mk-g-dots">${puntos}</div><span></span></div><div class="mk-g-body">${cuerpo}</div><div class="mk-g-foot">${st.paso==='plan'?'<button type="button" class="mk-g-sec" data-again>Cambiar</button>':''}<button type="button" class="mk-g-pri" data-next ${puede()&&(st.paso!=='plan'||st.res?.ok)?'':'disabled'}>${st.paso==='plan'?'Empezar':'Siguiente'}</button></div>`;
     const inp=box.querySelector('input[type=date]');if(inp)inp.oninput=()=>{st.examen=inp.value;st.sinExamen=false;box.querySelector('[data-next]').disabled=!puede();box.querySelector('[data-noex]')?.classList.remove('on');};
   }
-  const eleccion=()=>({decks:[...st.sel],modo:st.sel.size>1?st.modo:'vez',ext:hayExt()&&st.ext,minutos:st.t||60,semana:st.semana,examen:st.examen||null});
+  const eleccion=()=>({decks:[...st.sel],modo:st.sel.size>1?st.modo:'vez',ext:hayExt()&&st.ext,tarjetas:capDe(st.t),semana:st.semana,examen:st.examen||null});
   const ir=d=>{const ps=pasos(),i=ps.indexOf(st.paso);st.paso=ps[Math.max(0,Math.min(ps.length-1,i+d))];
     if(st.paso==='plan'){box.querySelector('.mk-g-body').innerHTML='<p class="mk-g-txt">Calculando…</p>';setTimeout(()=>{try{st.res=calcular(eleccion());}catch(e){console.warn('[Monkey] plan de mazos',e);st.res=null;}pinta();},20);return;}
     pinta();};

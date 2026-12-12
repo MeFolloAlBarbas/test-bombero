@@ -639,3 +639,9 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-comovas .flojo strong{color:var(--mk-red,#d9534f)}.monkey-app .mk-comovas .poco strong{color:var(--mut,#777);font-weight:500}
 
 .monkey-app .mk-g-wide{grid-column:1/-1;min-height:52px;font-weight:500}
+
+.monkey-app .mk-g-aviso{margin:0;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,#d9a441 55%,transparent);background:color-mix(in srgb,#d9a441 13%,transparent);font:500 15px/1.45 var(--bt,Barlow,sans-serif);color:var(--ink,#222);text-wrap:pretty}
+.monkey-app .mk-g-aviso b{font-weight:700}
+
+.monkey-app .mk-g-consejo{display:flex;gap:10px;align-items:flex-start;margin:0;font:500 14.5px/1.45 var(--bt,Barlow,sans-serif);color:var(--mut,#666);text-wrap:pretty}
+.monkey-app .mk-g-consejo svg{flex:none;margin-top:1px;color:var(--nvac)}.monkey-app .mk-g-consejo b{color:var(--ink,#222);font-weight:600}
