@@ -46,6 +46,30 @@ export function extracto(texto, consulta, max = 450) {
   return texto2;
 }
 
+// Frases de un texto de ficha (las negritas **…** pueden abrir frase).
+const frasesDe = s => String(s ?? '').split(/(?<=[.!?])\s+(?=[¿¡*«(\dA-ZÁÉÍÓÚÑ])/).map(x => x.trim()).filter(x => x.length > 2);
+
+// Una ficha suele juntar varios conceptos («Propiedades del agua: densidad, viscosidad…»). Si la duda
+// pregunta por algo concreto que el título de la ficha no nombra, se responde solo con las frases de
+// la ficha que hablan de eso, no con la ficha entera (duda real del 12/12: «¿por qué la densidad
+// relativa no tiene unidades?» recibía también viscosidad, Arquímedes y Pascal).
+// Devuelve null si la ficha entera ya es la respuesta o si ninguna frase encaja mejor que el título.
+export function enfocar(ficha, texto, {modo = 'facil', max = 3} = {}) {
+  const q = [...new Set(tokenizar(texto))];
+  if (!ficha || q.length < 2) return null;
+  const cubre = s => { const t = new Set(tokenizar(s)); return q.filter(x => t.has(x)).length; };
+  const titulo = cubre(ficha.concepto);
+  if (modo === 'porque' && cubre(ficha.porque) >= Math.max(1, titulo)) return null; // el porqué ya responde
+  const candidatas = [ficha.sencillo, ficha.porque, ...(ficha.trampas || [])]
+    .flatMap(frasesDe).map((f, i) => ({f, i, p: cubre(f)}))
+    .filter((x, i, a) => a.findIndex(y => y.f === x.f) === i);
+  const mejor = Math.max(0, ...candidatas.map(x => x.p));
+  if (mejor < 2 || mejor <= titulo) return null;
+  const elegidas = candidatas.filter(x => x.p === mejor);
+  for (const x of candidatas.filter(x => x.p === mejor - 1 && x.p >= 2)) elegidas.push(x);
+  return elegidas.slice(0, max).sort((a, b) => a.i - b.i).map(x => x.f).join(' ');
+}
+
 export class Profesor {
   // temario: abrirTemarioCifrado(); fichas: lista de fichas del libro; externo: entradas de externo.json;
   // perfil: PerfilAlumno (opcional); motor: de motor.js (opcional; sin él, modo libro).
@@ -105,7 +129,10 @@ export class Profesor {
     if (estrategia) this.usadas.set(clave, [...usadas, estrategia]);
 
     // Respuesta base, sin modelo: la ficha o, si no hay, el fragmento del temario.
-    const base = ficha
+    const enfocada = ficha && (modo === 'facil' || modo === 'porque') ? enfocar(ficha, texto, {modo}) : null;
+    const base = enfocada
+      ? `${enfocada}\n\n(De la ficha «${ficha.concepto}».)`
+      : ficha
       ? respuestaLibro({modo, ficha, usadas, conFuente: false}).texto
       : `Según el ${citaCorta({manual: this.temario.manuales[material.fragmentos[0].manual], pagina: material.fragmentos[0].pagina})}: ${extracto(material.fragmentos[0].texto, consulta)}`;
     const politica = this.politica;
