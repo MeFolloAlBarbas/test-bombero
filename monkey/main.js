@@ -816,7 +816,7 @@ function openRepartoAdd(){if(!root)return;const park=parkedNew();if(!park.n){ope
   const w=document.createElement('div');w.className='mk-sheet-wrap';
   w.innerHTML=`<div class="mk-sheet mk-rep" role="dialog" aria-modal="true" aria-label="Añadir al reparto"><h3>Añadir al reparto</h3>
     <p class="mk-sheet-text">${fmt(park.n)} nueva${park.n===1?'':'s'} de ${names.length===1?`«${esc(names[0])}»`:`${names.length} mazos`}</p>
-    <div class="mk-rep-days" role="radiogroup" aria-label="Cuándo terminar"><button type="button" class="mk-chip" data-o="same" role="radio">Mismo final</button><button type="button" class="mk-chip" data-o="equil" role="radio">Equilibrado</button><button type="button" class="mk-chip" data-o="keep" role="radio">Sin subir</button></div>
+    <div class="mk-rep-days" role="radiogroup" aria-label="Cuándo terminar"><button type="button" class="mk-chip" data-o="same" role="radio">Mismo final</button><button type="button" class="mk-chip" data-o="equil" role="radio">Equilibrado</button><button type="button" class="mk-chip" data-o="keep" role="radio">Sin subir</button></div><p class="mk-rep-why" role="status" hidden></p>
     <div class="mk-rep-legend"><span><i class="r"></i>Lo que ya tenías</span><span><i class="a"></i>Lo que se añade</span></div>
     <div class="mk-rep-chart" aria-hidden="true"></div><div class="mk-rep-axis"></div>
     <div class="mk-rep-stats"><div><small>Calculando…</small><b>&nbsp;</b></div><div><small>&nbsp;</small><b>&nbsp;</b></div></div><div class="mk-rep-err" hidden></div>
@@ -833,14 +833,14 @@ function openRepartoAdd(){if(!root)return;const park=parkedNew();if(!park.n){ope
     stats.innerHTML=`<div><small>Terminas</small><b>${fmtDay(r.end)}</b></div><div><small>Día más cargado</small><b>${fmt(r.peak)}${r.peak>base.peak+1?` <span class="mk-muted">(antes ${fmt(base.peak)})</span>`:''}</b></div>`;};
   const done=()=>{document.removeEventListener('keydown',key,true);sheetHistoryDone(w);w.classList.remove('in');setTimeout(()=>w.remove(),200);};
   const key=e=>{if(e.key==='Escape'){e.preventDefault();done();}};
-  w.addEventListener('click',e=>{if(e.target===w){done();return;}const o=e.target.closest('[data-o]');if(o&&!o.disabled){mode=o.dataset.o;draw();return;}
+  w.addEventListener('click',e=>{if(e.target===w){done();return;}const o=e.target.closest('[data-o]');if(o&&o.dataset.why){/* (12/12) En el móvil no hay «title»: al tocar la opción apagada se explica por qué. */const p=w.querySelector('.mk-rep-why');if(p){p.textContent=o.dataset.why;p.hidden=false;}return;}if(o&&!o.disabled){mode=o.dataset.o;const p=w.querySelector('.mk-rep-why');if(p)p.hidden=true;draw();return;}
     const b=e.target.closest('[data-r]');if(!b)return;if(b.dataset.r==='cancel'){done();return;}
     if(b.dataset.r==='replan'){done();setTimeout(()=>abrirFormularioMazos().catch(showError),210);return;}
     if(b.dataset.r==='apply'){if(!last)return;apply.disabled=true;applyAddPlan(last,park.decks).then(()=>{done();setFlash('library','Añadidas al reparto');renderView();}).catch(e=>{apply.disabled=false;showError(e);});}});
   document.addEventListener('keydown',key,true);root.append(w);sheetHistory(w);
   requestAnimationFrame(()=>{w.classList.add('in');setTimeout(()=>{
     dias.equil=daysKeepingPeak(rest,base,park.decks,1.15)??rest;dias.keep=daysKeepingPeak(rest,base,park.decks);
-    if(dias.keep==null){const k=w.querySelector('[data-o=keep]');k.disabled=true;k.title='No cabe en un año';}
+    if(dias.keep==null){const k=w.querySelector('[data-o=keep]');k.setAttribute('aria-disabled','true');k.dataset.why=`Sin subir tu día más cargado (${fmt(base.peak)}), las nuevas no caben en un año. Prueba «Equilibrado» o «Mismo final».`;k.title=k.dataset.why;}
     draw();},40);});}
 function studySpanDays(n){let got=0;const t0=dayNumber(todayKey());for(let d=0;d<800;d++){if(effectiveFactor(keyFromDayNumber(t0+d),cache.settings.week)>0&&++got>=n)return d+1;}return n;}
 // Ventana de «Repartir la carga»: pides días, ves el gráfico de nuevas + repasos por día y aplicas.
