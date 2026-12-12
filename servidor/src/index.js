@@ -2,7 +2,7 @@
 // /profesor: el profesor IA (POST; ver profesor.js).
 // /datos: el calendario y las preguntas que ya han salido. Las horas que aún no han llegado
 // van como null: su pregunta no sale del servidor hasta que se abre su hora (hora de Madrid).
-import { atenderProfesor } from './profesor.js';
+import { atenderProfesor, valorarRespuesta } from './profesor.js';
 import '../../dia.js'; // deja globalThis.Dia: las mismas reglas de horas que la web
 const Dia = globalThis.Dia;
 const ORIGENES = ['https://mefolloalbarbas.github.io', 'http://localhost:8801'];
@@ -28,7 +28,7 @@ export function planVisible(filas, ahora) {
 // El profesor también atiende a probar.html abierto como archivo (origen «null»), para que el usuario
 // lo pruebe antes de publicarlo; los límites diarios acotan el uso. /datos sigue solo para la web.
 const ORIGENES_PROFESOR = [...ORIGENES, 'null'];
-const permitidos = req => (new URL(req.url).pathname === '/profesor' ? ORIGENES_PROFESOR : ORIGENES);
+const permitidos = req => (new URL(req.url).pathname.startsWith('/profesor') ? ORIGENES_PROFESOR : ORIGENES);
 
 function cabeceras(req) {
   const o = req.headers.get('origin');
@@ -70,6 +70,11 @@ export default {
         // Con cabeceras CORS, para que la página vea el motivo en vez de un «sin conexión».
         return json(req, { error: 'Error interno del profesor', detalle: String((e && e.message) || e).slice(0, 300) }, 500);
       }
+    }
+    if (url.pathname === '/profesor/valorar' && req.method === 'POST') {
+      if (!ORIGENES_PROFESOR.includes(req.headers.get('origin'))) return json(req, { error: 'origen no permitido' }, 403);
+      try { return await valorarRespuesta(req, env, { responder: (obj, status) => json(req, obj, status) }); }
+      catch (e) { return json(req, { error: 'No se ha podido guardar la valoración', detalle: String((e && e.message) || e).slice(0, 300) }, 500); }
     }
     return json(req, { error: 'no encontrado' }, 404);
   },
