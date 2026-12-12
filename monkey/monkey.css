@@ -722,3 +722,6 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-erratas span{flex:1}.monkey-app .mk-erratas b{color:#d99a3c;font-weight:600}
 .monkey-app .mk-erratas button{width:auto;min-height:32px;padding:4px 8px;border:0;background:none;box-shadow:none;color:var(--nvac);font:600 14px var(--bt,Barlow,sans-serif);text-transform:none;letter-spacing:0;cursor:pointer}.monkey-app .mk-erratas .x{color:var(--mut,#777);font-size:18px}
 .monkey-app .mk-drop:not(.active){display:none}
+
+/* Foto de la biblioteca mientras se lee la colección (12/12): se ve igual, pero no se puede tocar hasta que llega la de verdad. */
+.monkey-app.mk-foto{pointer-events:none}
