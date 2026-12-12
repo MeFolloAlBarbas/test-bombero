@@ -14615,5 +14615,798 @@
 "tema": "ACS",
 "f": "Instalaciones de la edificación. ACS, pág. 6",
 "solo": 1
+},
+{
+"t": "Semiconductor",
+"a": [
+"semiconductor",
+"semiconductores"
+],
+"d": "Material que deja pasar la electricidad solo en determinadas condiciones; base de la electrónica (silicio, germanio).",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad"
+},
+{
+"t": "Número atómico",
+"a": [
+"número atómico"
+],
+"d": "Número de protones del núcleo (Z); distingue un elemento químico de otro.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad"
+},
+{
+"t": "Culombio",
+"a": [
+"culombio",
+"coulomb"
+],
+"d": "Unidad de carga eléctrica: 6,25 · 10¹⁸ electrones.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad"
+},
+{
+"t": "Fuerza electromotriz",
+"a": [
+"fuerza electromotriz",
+"FEM"
+],
+"d": "Energía de una fuente (pila, generador) que crea y mantiene la diferencia de potencial e impulsa los electrones. Se mide en voltios.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad"
+},
+{
+"t": "Conductividad",
+"a": [
+"conductividad"
+],
+"d": "Capacidad de un material de dejar pasar la corriente; inversa de la resistividad. Se mide en S/m.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad"
+},
+{
+"t": "Reactancia",
+"a": [
+"reactancia"
+],
+"d": "Oposición de bobinas (inductiva) y condensadores (capacitiva) al paso de la corriente alterna.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad"
+},
+{
+"t": "Impedancia",
+"a": [
+"impedancia"
+],
+"d": "Oposición total al paso de la corriente alterna: suma vectorial de resistencia y reactancia. Se mide en ohmios.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad"
+},
+{
+"t": "Potencia aparente",
+"a": [
+"potencia aparente"
+],
+"d": "Suma vectorial de la potencia activa y la reactiva (Pitágoras). Se mide en VA.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad"
+},
+{
+"t": "Capacitancia",
+"a": [
+"capacitancia"
+],
+"d": "Relación entre la carga máxima que almacena un condensador y la tensión entre sus placas.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad"
+},
+{
+"t": "Autoinducción",
+"a": [
+"autoinducción"
+],
+"d": "Corriente inducida en una bobina con alterna, de sentido contrario a la que la produce; retrasa la corriente 90°.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad"
+},
+{
+"t": "Ley de Lenz",
+"a": [
+"ley de lenz"
+],
+"d": "La corriente inducida tiene sentido opuesto a la variación del flujo que la produce.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad"
+},
+{
+"t": "Ley de Coulomb",
+"a": [
+"ley de coulomb"
+],
+"d": "La fuerza entre dos cargas es proporcional a ellas e inversamente proporcional al cuadrado de la distancia.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad"
+},
+{
+"t": "Separación eléctrica",
+"a": [
+"separación eléctrica"
+],
+"d": "Protección contra contactos indirectos: circuito alimentado por transformador con todos los conductores aislados de tierra.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad"
+},
+{
+"t": "Electrización",
+"a": [
+"electrizarse",
+"electrizado"
+],
+"d": "Paso de la corriente eléctrica por el cuerpo de una persona, que forma parte del circuito; si muere por ello, es electrocución.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad"
+},
+{
+"t": "Umbral de reacción",
+"a": [],
+"d": "Valor mínimo de la corriente que provoca una contracción muscular.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad"
+},
+{
+"t": "Tensión de contacto",
+"a": [],
+"d": "Diferencia de potencial que soporta una persona que toca con la mano una masa en tensión teniendo los pies en el suelo.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad"
+},
+{
+"t": "Instalación en descargo",
+"a": [
+"desenergizada",
+"en descargo"
+],
+"d": "Instalación fuera de servicio con medidas como la puesta a tierra y en cortocircuito que impiden que reciba tensión por accidente; se considera segura.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad"
+},
+{
+"t": "Instalación fuera de servicio",
+"a": [
+"fuera de servicio"
+],
+"d": "Instalación sin tensión que puede recibirla en cualquier momento; a efectos de seguridad se considera siempre con tensión.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad"
+},
+{
+"t": "Trabajador cualificado",
+"a": [
+"cualificado"
+],
+"d": "Trabajador autorizado con conocimientos especializados en instalaciones eléctricas por formación acreditada o experiencia certificada de dos o más años.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad"
+},
+{
+"t": "Jefe de trabajo",
+"a": [],
+"d": "Persona designada por el empresario para dirigir y vigilar los trabajos con riesgo eléctrico; debe ser trabajador cualificado.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad"
+},
+{
+"t": "Trabajo en tensión",
+"a": [
+"trabajos en tensión",
+"trabajo con tensión"
+],
+"d": "Trabajo en el que se toca una parte en tensión o se entra en la zona de peligro, con el cuerpo o con lo que se manipula (RD 614/2001).",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 25",
+"solo": 1
+},
+{
+"t": "Trabajo en proximidad",
+"a": [
+"trabajos en proximidad"
+],
+"d": "Trabajo en las inmediaciones de la zona de peligro, sin entrar en ella; se puede estar o atravesar la zona de proximidad.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 26",
+"solo": 1
+},
+{
+"t": "Trabajador autorizado",
+"a": [
+"autorizados",
+"autorizado"
+],
+"d": "Trabajador autorizado por el empresario para ciertos trabajos con riesgo eléctrico; el bombero se considera autorizado no cualificado.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 28",
+"solo": 1
+},
+{
+"t": "Corte efectivo",
+"a": [],
+"d": "Corte de tensión hecho a distancia desde un ordenador de la compañía; sustituye al corte visible en las nuevas reglamentaciones.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 33",
+"solo": 1
+},
+{
+"t": "Banqueta aislante",
+"a": [
+"banqueta"
+],
+"d": "Plataforma aislante del maletín de emergencia eléctrica; se usa desmontada y apoyada en el suelo. Su marcado indica la tensión garantizada del maletín.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 30",
+"solo": 1
+},
+{
+"t": "Maletín de emergencia eléctrica",
+"a": [
+"maletín CATU",
+"maletín Sibille Safe",
+"Sibille Safe",
+"CATU"
+],
+"d": "Conjunto de EPI y herramientas para intervenir con riesgo eléctrico; modelos de 25 kV y 36 kV, marcas CATU y Sibille Safe.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 29",
+"solo": 1
+},
+{
+"t": "Detector de tensión",
+"a": [
+"detector"
+],
+"d": "Aparato que verifica la ausencia de tensión; el del maletín CATU va de 127 V a 90 kV y solo funciona en alterna.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 30",
+"solo": 1
+},
+{
+"t": "Comprobador de tensión",
+"a": [
+"comprobador"
+],
+"d": "Aparato de BT, en alterna y continua, que indica la presencia y el valor de la tensión hasta 600 V.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 30",
+"solo": 1
+},
+{
+"t": "Cubrecalzado aislante",
+"a": [
+"cubrecalzado"
+],
+"d": "EPI de clase 0 que se pone sobre las botas y protege frente a 1 kV AC y la tensión de paso.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 31",
+"solo": 1
+},
+{
+"t": "Agente limpio",
+"a": [
+"agentes limpios",
+"FM-200",
+"Novec 1230"
+],
+"d": "Gas extintor no conductor que apaga sin dejar residuos (FM-200, Novec 1230); se usa en salas de servidores y laboratorios.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 32",
+"solo": 1
+},
+{
+"t": "Cizalla aislante",
+"a": [
+"cizalla"
+],
+"d": "Herramienta del maletín para cortar cables (26 mm, apertura 30 mm); en la práctica, para redes de BT trenzadas.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 30",
+"solo": 1
+},
+{
+"t": "Pértiga aislante",
+"a": [
+"pértiga"
+],
+"d": "Vara aislante extensible para trabajar a distancia de la tensión; la telescópica del CATU llega a 45 kV.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad (Tema 18), pág. 30",
+"solo": 1
+},
+{
+"t": "Teletrabajo",
+"a": [],
+"d": "Prestación de servicios a distancia, fuera de las dependencias de la Administración y con tecnologías de la información; autorizada, voluntaria y reversible.",
+"tema": "EBEP",
+"f": "TREBEP, art. 47 bis",
+"solo": 1
+},
+{
+"t": "Personal directivo",
+"a": [
+"personal directivo profesional"
+],
+"d": "Quien desarrolla funciones directivas profesionales en una Administración; se designa por mérito, capacidad e idoneidad y se evalúa por resultados.",
+"tema": "EBEP",
+"f": "TREBEP, art. 13",
+"solo": 1
+},
+{
+"t": "Desconexión digital",
+"a": [],
+"d": "Derecho individual del empleado a no atender comunicaciones de trabajo fuera de su tiempo de trabajo.",
+"tema": "EBEP",
+"f": "TREBEP, art. 14 j bis",
+"solo": 1
+},
+{
+"t": "Código de Conducta",
+"a": [
+"Código de Conducta",
+"código de conducta"
+],
+"d": "Conjunto de principios éticos y de conducta de los empleados públicos (arts. 52-54 del TREBEP); además informa la interpretación y aplicación del régimen disciplinario.",
+"tema": "EBEP",
+"f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 15",
+"solo": 1
+},
+{
+"t": "Rehabilitación de la condición de funcionario",
+"a": [
+"rehabilitación"
+],
+"d": "Recuperación de la condición de funcionario: se concede al desaparecer la pérdida de nacionalidad o la incapacidad permanente; tras una inhabilitación penal, solo de forma excepcional (silencio = desestimada).",
+"tema": "EBEP",
+"f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 20",
+"solo": 1
+},
+{
+"t": "Inhabilitación especial",
+"a": [
+"inhabilitación especial"
+],
+"d": "Pena que, firme, hace perder la condición de funcionario solo en los empleos o cargos que especifica la sentencia (la absoluta, en todos).",
+"tema": "EBEP",
+"f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 19",
+"solo": 1
+},
+{
+"t": "Asuntos particulares",
+"a": [
+"asuntos particulares",
+"asuntos propios"
+],
+"d": "Permiso de libre disposición del funcionario: seis días al año.",
+"tema": "EBEP",
+"f": "RDL 5/2015 EBEP (Temas 4 y 5), pág. 13",
+"solo": 1
+},
+{
+"t": "Servicios especiales",
+"a": [
+"servicios especiales"
+],
+"d": "Situación del funcionario que ocupa un cargo público (alto cargo, diputado retribuido, misión internacional de más de 6 meses…): cobra las retribuciones del cargo y sus trienios, y el tiempo le computa.",
+"tema": "EBEP",
+"f": "TREBEP, art. 87",
+"solo": 1
+},
+{
+"t": "Demérito",
+"a": [
+"demérito"
+],
+"d": "Sanción disciplinaria que penaliza al funcionario a efectos de carrera, promoción o movilidad voluntaria.",
+"tema": "EBEP",
+"f": "TREBEP, art. 96",
+"solo": 1
+},
+{
+"t": "Suspensión provisional",
+"a": [
+"suspensión provisional",
+"suspendido provisionalmente"
+],
+"d": "Medida cautelar durante un expediente (máx. 6 meses salvo retraso imputable al interesado) o un proceso judicial; se cobran las retribuciones básicas.",
+"tema": "EBEP",
+"f": "TREBEP, art. 98",
+"solo": 1
+},
+{
+"t": "Relación de puestos de trabajo (RPT)",
+"a": [
+"RPT",
+"relaciones de puestos de trabajo"
+],
+"d": "Instrumento público que ordena los puestos: denominación, grupos, cuerpos o escalas, sistemas de provisión y retribuciones complementarias.",
+"tema": "EBEP",
+"f": "TREBEP, art. 74",
+"solo": 1
+},
+{
+"t": "Plenum",
+"a": [
+"plenum"
+],
+"d": "Espacio entre el forjado y el falso techo por el que pasan las instalaciones.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, pág. 118",
+"solo": 1
+},
+{
+"t": "Linterna",
+"a": [
+"linterna"
+],
+"d": "Lucernario elevado sobre la cubierta, opaco por arriba, que ilumina y ventila por sus lados.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, pág. 109",
+"solo": 1
+},
+{
+"t": "Revoco",
+"a": [
+"revoco"
+],
+"d": "Mortero de cal y arena (encalado con arena) aplicado en varias capas como acabado.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, pág. 117",
+"solo": 1
+},
+{
+"t": "Cubierta caliente",
+"a": [
+"cubierta caliente",
+"cubierta Deck"
+],
+"d": "Cubierta sin cámara de aire entre el aislamiento y el impermeabilizante (ej.: cubierta Deck).",
+"tema": "Edificaciones",
+"f": "Edificaciones III, pág. 110",
+"solo": 1
+},
+{
+"t": "Cuartel",
+"a": [
+"cuartel",
+"paño"
+],
+"d": "En una cubierta plana, cada paño que vierte el agua a uno o varios sumideros; equivale al faldón de las inclinadas.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, pág. 110",
+"solo": 1
+},
+{
+"t": "Puente térmico",
+"a": [
+"puente térmico",
+"puentes térmicos"
+],
+"d": "Zona del cerramiento donde se interrumpe el aislamiento o la cámara y pasa el calor, con riesgo de condensación.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, pág. 113",
+"solo": 1
+},
+{
+"t": "Cubierta SHED",
+"a": [
+"SHED",
+"dientes de sierra"
+],
+"d": "Cubierta en dientes de sierra, con faldones de distinta inclinación; el más empinado suele ir acristalado.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, pág. 108",
+"solo": 1
+},
+{
+"t": "Trasdosado",
+"a": [
+"trasdosado",
+"trasdosados"
+],
+"d": "Revestimiento interior de una fachada o medianera; puede ser directo, semidirecto sobre maestras o autoportante.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, pág. 116",
+"solo": 1
+},
+{
+"t": "Humedad freática",
+"a": [
+"humedad freática",
+"humedades freáticas"
+],
+"d": "Humedad por subida del nivel freático del terreno; afecta sobre todo a los cerramientos bajo rasante sin impermeabilizar.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, pág. 125",
+"solo": 1
+},
+{
+"t": "Humedad de obra",
+"a": [
+"humedad de obra",
+"humedades de obra"
+],
+"d": "Agua sobrante de la construcción que tarda en evaporarse hasta el equilibrio con el ambiente.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, pág. 125",
+"solo": 1
+},
+{
+"t": "Montmorillonita",
+"a": [
+"montmorillonita"
+],
+"d": "Mineral de arcilla que se hincha con el agua y se retrae al secarse; hace expansivos los suelos.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, pág. 127",
+"solo": 1
+},
+{
+"t": "Colapso del terreno",
+"a": [
+"colapso del terreno"
+],
+"d": "Hundimiento brusco y rápido del terreno por desaparición o compactación repentina de un estrato inferior.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, pág. 129",
+"solo": 1
+},
+{
+"t": "Ettringita",
+"a": [
+"ettringita",
+"etringita"
+],
+"d": "Compuesto expansivo que se forma cuando los sulfatos (por ejemplo, el yeso de las aguas selenitosas) reaccionan con el aluminato tricálcico del cemento; hincha y fisura el hormigón.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, pág. 154",
+"solo": 1
+},
+{
+"t": "Aguas selenitosas",
+"a": [
+"aguas selenitosas",
+"agua selenitosa"
+],
+"d": "Aguas cargadas de sulfato de cal (yeso); atacan el hormigón formando ettringita expansiva.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, pág. 154",
+"solo": 1
+},
+{
+"t": "Exudación",
+"a": [
+"exudación",
+"asentamiento plástico"
+],
+"d": "En el hormigón fresco, las partículas gruesas bajan y el agua de amasado sube a la superficie y se evapora; la masa se asienta.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, pág. 153",
+"solo": 1
+},
+{
+"t": "Retracción hidráulica",
+"a": [
+"retracción hidráulica"
+],
+"d": "Encogimiento del hormigón ya fraguado al perder agua; da fisuras muy estrechas, de ancho constante y sin ramificar.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, pág. 153",
+"solo": 1
+},
+{
+"t": "Cortafuegos lineal",
+"a": [
+"cortafuegos lineal",
+"cortafuegos lineales"
+],
+"d": "Revestimiento resistente al fuego aplicado cada cierto número de metros en las bandejas de cables para cortar la propagación.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, pág. 138",
+"solo": 1
+},
+{
+"t": "Ruina inminente",
+"a": [
+"ruina inminente",
+"ruina física"
+],
+"d": "Estado de un edificio abocado al colapso en un plazo inminente; solo cabe el desalojo inmediato y la demolición. Puede aparecer de golpe (socavón, derribo colindante).",
+"tema": "Edificaciones",
+"f": "Edificaciones III, pág. 149",
+"solo": 1
+},
+{
+"t": "Separación de macizos",
+"a": [
+"separación de macizos"
+],
+"d": "Apertura de la unión entre fábrica de ladrillo y hormigón en masa por distinta dilatación y malas trabazones.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, pág. 156",
+"solo": 1
+},
+{
+"t": "Bombeo",
+"a": [
+"bombeo",
+"bombeos"
+],
+"d": "Lesión que aplasta un elemento en vertical y lo abomba o ensancha en su parte central; suele deberse a sección insuficiente.",
+"tema": "Edificaciones",
+"f": "Edificaciones III, pág. 156",
+"solo": 1
+},
+{
+"t": "Organismo notificado",
+"a": [
+"organismo notificado",
+"organismos notificados"
+],
+"d": "Entidad independiente que controla la fabricación de los EPI de categoría III; su número va junto al marcado CE.",
+"tema": "EPI",
+"f": "Guía técnica del INSST de EPI, pág. 12"
+},
+{
+"t": "Declaración UE de conformidad",
+"a": [
+"declaración ue de conformidad"
+],
+"d": "Documento con el que el fabricante declara que el EPI cumple el Reglamento (UE) 2016/425; acompaña al equipo o se da su web.",
+"tema": "EPI",
+"f": "Guía técnica del INSST de EPI, pág. 12"
+},
+{
+"t": "Montura integral",
+"a": [
+"montura integral",
+"gafas de montura integral"
+],
+"d": "Gafas con montura de plástico flexible, ocular panorámico y banda elástica, ajustadas a la cara; protegen desde todos los ángulos.",
+"tema": "EPI",
+"f": "Guía técnica del INSST de EPI (Tema 24), protección ocular y facial, pág. 21"
+},
+{
+"t": "Montura universal",
+"a": [
+"montura universal",
+"gafas de montura universal"
+],
+"d": "Gafas con dos oculares sobre una montura parecida a la de unas graduadas, normalmente con protecciones laterales.",
+"tema": "EPI",
+"f": "Guía técnica del INSST de EPI (Tema 24), protección ocular y facial, pág. 21"
+},
+{
+"t": "Pantalla facial",
+"a": [
+"pantalla facial",
+"pantallas faciales"
+],
+"d": "Protector con un ocular que cubre la región ocular y parte o toda la cara; protege la cara pero no aísla del todo los ojos.",
+"tema": "EPI",
+"f": "Guía técnica del INSST de EPI (Tema 24), protección ocular y facial, pág. 21"
+},
+{
+"t": "Calzado de seguridad",
+"a": [
+"calzado de seguridad"
+],
+"d": "Calzado que protege los dedos frente a impacto y compresión con el mayor nivel (por encima del calzado de protección).",
+"tema": "EPI",
+"f": "Guía técnica del INSST de EPI (Tema 24), protección de pies y piernas, pág. 20"
+},
+{
+"t": "Equipo de línea de aire comprimido",
+"a": [
+"línea de aire comprimido"
+],
+"d": "Equipo aislante de protección respiratoria alimentado por una fuente de aire comprimido limpio y respirable.",
+"tema": "EPI",
+"f": "Guía técnica del INSST de EPI (Tema 24), protección respiratoria, pág. 19"
+},
+{
+"t": "Folleto informativo",
+"a": [
+"folleto informativo"
+],
+"d": "Información del fabricante que acompaña al EPI; debe estar a disposición de los trabajadores y explicarse de forma comprensible.",
+"tema": "EPI",
+"f": "Guía técnica del INSST de EPI (Tema 24), información y formación, pág. 16"
+},
+{
+"t": "Sistema de acceso mediante cuerda",
+"a": [
+"sistema de acceso mediante cuerda",
+"acceso mediante cuerda",
+"acceso por cuerda"
+],
+"d": "Sistema contra caídas con dos líneas estacionarias (de trabajo y de seguridad) ancladas por separado; el usuario se une a ambas con un arnés combinado en dos puntos.",
+"tema": "EPI",
+"f": "Guía técnica del INSST de EPI (Tema 24), pág. 24"
+},
+{
+"t": "Dispositivo de prensión del cuerpo",
+"a": [
+"dispositivo de prensión del cuerpo",
+"dispositivo de prensión"
+],
+"d": "Parte del sistema contra caídas que sujeta el cuerpo: arnés anticaídas, de asiento, cinturón de sujeción o arnés de salvamento.",
+"tema": "EPI",
+"f": "Guía técnica del INSST de EPI (Tema 24), pág. 24"
+},
+{
+"t": "Traje de inmersión",
+"a": [
+"traje de inmersión",
+"trajes de inmersión"
+],
+"d": "EPI para caídas al agua fría: alarga la supervivencia reduciendo el choque por frío y retrasando la hipotermia. De uso continuo o de evacuación.",
+"tema": "EPI",
+"f": "Guía técnica del INSST de EPI (Tema 24), pág. 27"
+},
+{
+"t": "Chaleco salvavidas",
+"a": [
+"chaleco salvavidas",
+"chalecos salvavidas"
+],
+"d": "Equipo de flotación que gira a una persona inconsciente y mantiene sus vías respiratorias fuera del agua: 100, 150, 275 N o fines especiales.",
+"tema": "EPI",
+"f": "Guía técnica del INSST de EPI (Tema 24), pág. 28"
+},
+{
+"t": "Ropa conductora",
+"a": [
+"ropa conductora"
+],
+"d": "Ropa de resistencia eléctrica muy baja para trabajos a potencial en muy alta tensión: apantalla al usuario. Principio opuesto a los EPI dieléctricos.",
+"tema": "EPI",
+"f": "Guía técnica del INSST de EPI (Tema 24), pág. 28"
+},
+{
+"t": "Calzado antiestático",
+"a": [
+"calzado antiestático"
+],
+"d": "Calzado que deja escapar la carga electrostática en atmósferas explosivas; protege del paso de corriente hasta 250 V en alterna.",
+"tema": "EPI",
+"f": "Guía técnica del INSST de EPI (Tema 24), pág. 29"
+},
+{
+"t": "Permeación",
+"a": [
+"permeación"
+],
+"d": "Paso de un producto químico a través del material de un guante o una prenda. Los niveles del fabricante son indicativos.",
+"tema": "EPI",
+"f": "Guía técnica del INSST de EPI (Tema 24), pág. 26"
+},
+{
+"t": "Protector auditivo pasivo",
+"a": [
+"protector auditivo pasivo",
+"protectores pasivos",
+"pasivo"
+],
+"d": "Protector que reduce el ruido solo por su diseño y materiales (absorción y/o reflexión), sin componentes mecánicos ni electrónicos.",
+"tema": "EPI",
+"f": "Guía técnica del INSST de EPI (Tema 24), pág. 23"
+},
+{
+"t": "Tapón premoldeado",
+"a": [
+"tapón premoldeado",
+"tapones premoldeados",
+"premoldeados"
+],
+"d": "Tapón auditivo que se introduce directamente en el conducto, sin darle forma; de silicona, goma o plástico y en varias tallas.",
+"tema": "EPI",
+"f": "Guía técnica del INSST de EPI (Tema 24), pág. 23"
 }
 ]
