@@ -12968,5 +12968,1652 @@
 "tema": "NRBQ",
 "f": "Riesgo NRBQ, pág. 67",
 "solo": 1
+},
+{
+"t": "Virotillo",
+"a": [
+"virotillo"
+],
+"d": "Pie derecho corto de un apeo, para huecos de poca luz o como pieza auxiliar.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 172",
+"solo": 1
+},
+{
+"t": "Muletilla",
+"a": [
+"muletilla",
+"muletillas"
+],
+"d": "Pieza de madera encajada en un hueco del muro (mechinal) que recibe cargas y las pasa a otras piezas del apeo.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 173",
+"solo": 1
+},
+{
+"t": "Empuje activo",
+"a": [
+"empuje activo",
+"empujes activos"
+],
+"d": "Empuje del terreno hacia una excavación cuando pierde el apoyo lateral que tenía.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 169",
+"solo": 1
+},
+{
+"t": "Rana de encofrado",
+"a": [
+"rana de encofrado",
+"ranas de encofrado",
+"ranas"
+],
+"d": "Tensor que se fija a una barra corrugada (pasador) para atar el apeo a la estructura.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 167",
+"solo": 1
+},
+{
+"t": "Guardacabos",
+"a": [
+"guardacabos"
+],
+"d": "Pieza metálica que se pone dentro del ojal de un cable para que no se doble ni se aplaste.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 166",
+"solo": 1
+},
+{
+"t": "Larguero",
+"a": [
+"larguero",
+"largueros",
+"velas"
+],
+"d": "En una entibación, pieza vertical pegada a la pared de la zanja que recoge el empuje del terreno a flexión.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 169",
+"solo": 1
+},
+{
+"t": "Método Quillery",
+"a": [
+"Quillery"
+],
+"d": "Entibación de zanjas metiendo las piezas una a una dentro de la zanja; recomendado hasta unos 3,50 m.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 170",
+"solo": 1
+},
+{
+"t": "Método Pronto",
+"a": [
+"Pronto"
+],
+"d": "Entibación de zanjas con marcos montados fuera y bajados enteros, acodalados desde arriba.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 170",
+"solo": 1
+},
+{
+"t": "Oreja",
+"a": [
+"oreja",
+"orejas"
+],
+"d": "En apeos, tablón que coarta desplazamientos (en la aguja del puente de apeo o en los pies derechos del pilar) o que rigidiza la sopanda contra el punzonamiento.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 176",
+"solo": 1
+},
+{
+"t": "Puente de apeo",
+"a": [
+"puente de apeo",
+"puentes de apeo"
+],
+"d": "Aguja horizontal a flexión apoyada en dos pies derechos.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 178",
+"solo": 1
+},
+{
+"t": "Pescante",
+"a": [
+"pescante",
+"apeo de pescante"
+],
+"d": "Madero que atraviesa el muro en voladizo simétrico y recibe las sopandas de las dos crujías.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 182",
+"solo": 1
+},
+{
+"t": "Cimbra",
+"a": [
+"cimbra",
+"cimbras"
+],
+"d": "Apeo con la forma del intradós de un arco o bóveda; en cúpulas se dispone por giro.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 185",
+"solo": 1
+},
+{
+"t": "Cornisa",
+"a": [
+"cornisa",
+"cornisas"
+],
+"d": "Parte superior y más saliente de un edificio, que aparta la lluvia del muro y lo remata.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 189",
+"solo": 1
+},
+{
+"t": "Arrufo",
+"a": [
+"arrufo"
+],
+"d": "Cedimiento de la zona central de una cimentación.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 196",
+"solo": 1
+},
+{
+"t": "Quebranto",
+"a": [
+"quebranto"
+],
+"d": "Cedimiento de los extremos o esquinas de una cimentación (parcial si cede una esquina, total si ceden todas).",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 196",
+"solo": 1
+},
+{
+"t": "Eflorescencia",
+"a": [
+"eflorescencia",
+"eflorescencias"
+],
+"d": "Manchas o cristales blancos de sales disueltas que cristalizan en la superficie de un muro.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 194",
+"solo": 1
+},
+{
+"t": "Criptoeflorescencia",
+"a": [
+"criptoeflorescencia",
+"criptoeflorescencias"
+],
+"d": "Sales que cristalizan dentro de los poros, se expanden y disgregan el material.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 194",
+"solo": 1
+},
+{
+"t": "Heladicidad",
+"a": [
+"heladicidad"
+],
+"d": "Disgregación de un material porque el agua de sus poros se congela y aumenta de volumen.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 194",
+"solo": 1
+},
+{
+"t": "Elemento testigo",
+"a": [
+"testigo",
+"testigos"
+],
+"d": "Película de yeso o par de vidrios con retícula pegados a ambos lados de una grieta para ver si progresa.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 193",
+"solo": 1
+},
+{
+"t": "Cuarteamiento",
+"a": [
+"cuarteamiento"
+],
+"d": "Fisuras superficiales tipo piel de cocodrilo en una lámina impermeabilizante; estético, sin pérdida de solidez.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 195",
+"solo": 1
+},
+{
+"t": "Rotación interna",
+"a": [
+"rotación interna"
+],
+"d": "Giro de un muro hacia el interior del edificio arrastrado por un forjado con flecha excesiva.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 200",
+"solo": 1
+},
+{
+"t": "Rótula plástica",
+"a": [
+"rótula plástica",
+"rótulas plásticas"
+],
+"d": "Punto de una estructura que, al alcanzar la temperatura crítica, plastifica y deja de absorber más momento, como una articulación.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 202",
+"solo": 1
+},
+{
+"t": "Cartela",
+"a": [
+"cartela",
+"cartelas",
+"cartelado"
+],
+"d": "Pieza que amplía la sección de un nudo para reforzarlo.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 202",
+"solo": 1
+},
+{
+"t": "Spalling",
+"a": [
+"spalling"
+],
+"d": "Desprendimiento casi explosivo de capas de hormigón en un incendio por la presión del vapor del agua interior.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 204",
+"solo": 1
+},
+{
+"t": "Licuefacción",
+"a": [
+"licuefacción",
+"licuación"
+],
+"d": "Pérdida de resistencia de un suelo granular saturado que, con un sismo, se comporta como un líquido pesado.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 206",
+"solo": 1
+},
+{
+"t": "Corrimiento del terreno",
+"a": [
+"corrimiento del terreno",
+"corrimiento"
+],
+"d": "Deslizamiento de un estrato de terreno sobre otro ladera abajo.",
+"tema": "Técnicas de estabilización",
+"f": "Técnicas de estabilización (Tema 14), pág. 201",
+"solo": 1
+},
+{
+"t": "Reaseguro",
+"a": [
+"reaseguro",
+"reaseguros"
+],
+"d": "Instalación montada detrás de la cabecera principal y unida a ella con cuerda, sin carga; sujeta la cuerda si la principal falla.",
+"tema": "Trabajos en altura",
+"f": "NTP 1109"
+},
+{
+"t": "Desvío (trabajos verticales)",
+"a": [
+"desvío",
+"reenvío"
+],
+"d": "Anclaje auxiliar en el que se apoya la cuerda para llevarla a la vertical del trabajador; puede cargar casi el doble que la cuerda.",
+"tema": "Trabajos en altura",
+"f": "NTP 1109"
+},
+{
+"t": "Cono de presiones",
+"a": [
+"cono de presiones",
+"cono de presión"
+],
+"d": "Zona del soporte que reparte la carga de un anclaje químico o mecánico; su radio es de unas 1,5 veces el largo del espárrago.",
+"tema": "Trabajos en altura",
+"f": "NTP 1109"
+},
+{
+"t": "Anclaje mecánico",
+"a": [
+"anclaje mecánico",
+"anclaje de expansión",
+"anclaje expansivo"
+],
+"d": "Anclaje que se sujeta por la presión de su mecanismo de expansión contra el taladro; pide soporte macizo y compacto.",
+"tema": "Trabajos en altura",
+"f": "NTP 1109"
+},
+{
+"t": "Anclaje químico",
+"a": [
+"anclaje químico",
+"anclajes químicos"
+],
+"d": "Anclaje que se sujeta por la adherencia de una resina inyectada en el taladro; casi no presiona el soporte y admite bordes y soportes flojos.",
+"tema": "Trabajos en altura",
+"f": "NTP 1109"
+},
+{
+"t": "Espárrago pasante",
+"a": [
+"espárrago pasante",
+"espárragos pasantes"
+],
+"d": "Anclaje que atraviesa el muro y lo abraza en toda su anchura; se usa en ladrillo hueco o con cámaras grandes.",
+"tema": "Trabajos en altura",
+"f": "NTP 1109"
+},
+{
+"t": "Tres ochos",
+"a": [
+"tres ochos"
+],
+"d": "Reparto de cargas con tres nudos de ocho de doble seno para anclajes a distinto nivel y muy separados.",
+"tema": "Trabajos en altura",
+"f": "NTP 1109"
+},
+{
+"t": "Peto",
+"a": [
+"peto",
+"protección perimetral"
+],
+"d": "Estructura vertical de protección del borde de una cubierta frente a caídas.",
+"tema": "Trabajos en altura",
+"f": "NTP 1109"
+},
+{
+"t": "Fibra plana",
+"a": [
+"fibra plana"
+],
+"d": "Cinta del centro del alma de la cuerda con su marcado (fabricante, norma, tipo, año, materiales).",
+"tema": "Trabajos en altura",
+"f": "NTP 1.110, Seguridad en trabajos verticales (III): equipos"
+},
+{
+"t": "Puño (bloqueador)",
+"a": [
+"puño",
+"bloqueador de puño"
+],
+"d": "Dispositivo de ascenso tipo B con mango; se usa con un estribo para subir con las piernas.",
+"tema": "Trabajos en altura",
+"f": "NTP 1.110, Seguridad en trabajos verticales (III): equipos"
+},
+{
+"t": "Canto vivo",
+"a": [
+"canto vivo"
+],
+"d": "Borde afilado (por ejemplo, del peto de la cubierta) del que hay que proteger las cuerdas.",
+"tema": "Trabajos en altura",
+"f": "NTP 1.111, Seguridad en trabajos verticales (IV): técnicas de progresión"
+},
+{
+"t": "Detentor",
+"a": [
+"detentor",
+"detentores"
+],
+"d": "Válvula regulable en la salida del radiador: ajusta su caudal y, con la llave del radiador, lo aísla sin vaciar el circuito.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 25",
+"solo": 1
+},
+{
+"t": "Suelo radiante",
+"a": [
+"suelo radiante"
+],
+"d": "Calefacción con tubos bajo el suelo: toda la superficie emite calor con agua a 35-40 ºC.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 26",
+"solo": 1
+},
+{
+"t": "Retorno invertido",
+"a": [
+"retorno invertido"
+],
+"d": "Bitubular en la que el retorno parte del radiador más cercano a la caldera y vuelve desde el último.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 24",
+"solo": 1
+},
+{
+"t": "Retorno directo",
+"a": [
+"retorno directo"
+],
+"d": "Bitubular en la que el retorno parte del radiador más alejado de la caldera.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 24",
+"solo": 1
+},
+{
+"t": "Válvula partidora",
+"a": [
+"partidora"
+],
+"d": "Válvula de tres vías que separa un caudal en dos (la que los junta es la mezcladora).",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 5",
+"solo": 1
+},
+{
+"t": "Rotor seco",
+"a": [
+"rotor seco"
+],
+"d": "Bomba en la que el agua no llega al motor; necesita refrigeración exterior, como un ventilador.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 12",
+"solo": 1
+},
+{
+"t": "Rotor húmedo",
+"a": [
+"rotor húmedo"
+],
+"d": "Bomba en la que el fluido llega al rotor y lo refrigera y lubrica.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 12",
+"solo": 1
+},
+{
+"t": "Captador de tubos de vacío",
+"a": [
+"tubos de vacío"
+],
+"d": "Captador solar térmico en forma de peine: tubos de vidrio al vacío que retienen mejor el calor.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 15",
+"solo": 1
+},
+{
+"t": "Protección catódica",
+"a": [
+"protección catódica"
+],
+"d": "Dispositivos que protegen un depósito metálico de la corrosión: ánodo de sacrificio o ánodo electrónico.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 20",
+"solo": 1
+},
+{
+"t": "Intercambiador de placas",
+"a": [
+"intercambiador de placas"
+],
+"d": "Aparato que pasa el calor de un fluido a otro a través de placas metálicas, sin que se mezclen.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 14",
+"solo": 1
+},
+{
+"t": "Caudalímetro",
+"a": [
+"caudalímetro",
+"caudalímetros"
+],
+"d": "En el colector de ida del suelo radiante, regula y mide (en l/min) el caudal de cada circuito.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 26",
+"solo": 1
+},
+{
+"t": "Cabezal termostático",
+"a": [
+"cabezal termostático"
+],
+"d": "En el colector de retorno, corta el circuito de una estancia al llegar a la temperatura, mandado por su termostato.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 26",
+"solo": 1
+},
+{
+"t": "Monotubular",
+"a": [
+"monotubular"
+],
+"d": "Calefacción con los radiadores en serie, en anillo: cada uno recibe agua más fría que el anterior.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 25",
+"solo": 1
+},
+{
+"t": "Bitubular",
+"a": [
+"bitubular"
+],
+"d": "Calefacción con un tubo de ida y otro de retorno; la más utilizada.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 24",
+"solo": 1
+},
+{
+"t": "Válvula de llenado automático",
+"a": [
+"llenado automático"
+],
+"d": "Mantiene constante la presión de un circuito cerrado de calefacción; hay que cerrarla antes de vaciarlo.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 27",
+"solo": 1
+},
+{
+"t": "Fluido caloportador",
+"a": [
+"fluido caloportador"
+],
+"d": "Líquido que transporta el calor (en solar, agua con anticongelante y antioxidante).",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 15",
+"solo": 1
+},
+{
+"t": "Oxidación",
+"a": [
+"oxidación"
+],
+"d": "Pérdida de electrones de un elemento; el que los gana se reduce (oxidación-reducción).",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS (Tema 20), pág. 20",
+"solo": 1
+},
+{
+"t": "Vaso de expansión abierto",
+"a": [
+"vaso de expansión abierto",
+"calderín abierto"
+],
+"d": "Depósito abierto al aire en lo más alto de una calefacción de circuito abierto: absorbe la dilatación del agua y da presión por columna de agua.",
+"tema": "ACS",
+"f": "Manual de ACS"
+},
+{
+"t": "Calentamiento directo e indirecto",
+"a": [
+"calentamiento directo",
+"calentamiento indirecto"
+],
+"d": "Directo: la fuente de calor (llama, resistencia, sol) calienta el agua sin fluido intermedio. Indirecto: un fluido caliente cede su calor a otro por un intercambiador.",
+"tema": "ACS",
+"f": "Manual de ACS",
+"solo": 1
+},
+{
+"t": "Altar",
+"a": [
+"altar"
+],
+"d": "Murete de ladrillo refractario al fondo del hogar de una caldera de sólidos, más alto que la parrilla: impide que salga escoria al cargar o atizar.",
+"tema": "ACS",
+"f": "Manual de ACS"
+},
+{
+"t": "Caja de humos",
+"a": [
+"caja de humos"
+],
+"d": "Espacio de la caldera donde se juntan los humos, ya sin su calor, antes de salir por la chimenea.",
+"tema": "ACS",
+"f": "Manual de ACS"
+},
+{
+"t": "Cenicero",
+"a": [
+"cenicero"
+],
+"d": "Cámara bajo la parrilla de las calderas de sólidos que recoge la escoria y regula la entrada de aire.",
+"tema": "ACS",
+"f": "Manual de ACS"
+},
+{
+"t": "Pellet",
+"a": [
+"pellet",
+"pellets"
+],
+"d": "Biomasa sólida: cilindros de serrín seco prensado a alta presión, unidos por su propia lignina. Muy denso y de gran poder calorífico.",
+"tema": "ACS",
+"f": "Manual de ACS"
+},
+{
+"t": "Gasóleo C",
+"a": [
+"gasóleo C"
+],
+"d": "Gasóleo de calefacción: lleva más parafina que los gasóleos A y B de los vehículos diésel.",
+"tema": "ACS",
+"f": "Manual de ACS"
+},
+{
+"t": "Caldera de condensación",
+"a": [
+"caldera de condensación",
+"calderas de condensación"
+],
+"d": "Caldera estanca de tipo C que enfría los humos hasta condensar su vapor y aprovecha ese calor latente: rendimiento de hasta el 98 % y humos a unos 55 °C.",
+"tema": "ACS",
+"f": "Manual de ACS"
+},
+{
+"t": "PCI y PCS",
+"a": [
+"PCI",
+"PCS",
+"poder calorífico inferior",
+"poder calorífico superior"
+],
+"d": "PCI: calor de la combustión completa de un combustible. PCS: el PCI más el calor de condensar el vapor de agua de los humos.",
+"tema": "ACS",
+"f": "Manual de ACS",
+"solo": 1
+},
+{
+"t": "Grupo de gas",
+"a": [
+"grupo de gas"
+],
+"d": "Instrumento de la tubería de gas de una caldera que controla el flujo y lo mantiene a presión uniforme.",
+"tema": "ACS",
+"f": "Manual de ACS"
+},
+{
+"t": "Bomba de calor",
+"a": [
+"bomba de calor",
+"bombas de calor"
+],
+"d": "Máquina que transporta calor (del aire, el agua o la tierra) en lugar de generarlo: da más calor que la electricidad que consume. Fases: compresión, condensación, expansión y evaporación.",
+"tema": "ACS",
+"f": "Manual de ACS"
+},
+{
+"t": "Válvula de 4 vías",
+"a": [
+"válvula de 4 vías",
+"válvula de inversión"
+],
+"d": "Pieza de las bombas de calor reversibles que invierte el sentido del refrigerante, para dar calor o frío con el mismo equipo.",
+"tema": "ACS",
+"f": "Manual de ACS"
+},
+{
+"t": "Inercia térmica del terreno",
+"a": [
+"inercia térmica del terreno"
+],
+"d": "El subsuelo, a 15-20 m de profundidad, mantiene la misma temperatura todo el año: lo aprovecha la geotermia.",
+"tema": "ACS",
+"f": "Manual de ACS"
+},
+{
+"t": "Caldera de absorción",
+"a": [
+"absorción",
+"caldera de absorción",
+"máquina de absorción"
+],
+"d": "Equipo de frío que, en vez de compresor, usa calor para separar un refrigerante de un absorbente: amoniaco-agua (peligro por fugas de amoniaco) o agua-bromuro de litio (sal inocua).",
+"tema": "ACS",
+"f": "Manual de ACS"
+},
+{
+"t": "Trigeneración",
+"a": [
+"trigeneración"
+],
+"d": "Producción conjunta de calor, electricidad y frío: el calor sobrante de una cogeneración mueve una máquina de absorción.",
+"tema": "ACS",
+"f": "Manual de ACS"
+},
+{
+"t": "Fueloil",
+"a": [
+"fueloil",
+"combustóleo"
+],
+"d": "Combustible líquido pesado derivado del petróleo, muy contaminante: su uso en calderas está prohibido en muchos países.",
+"tema": "ACS",
+"f": "Manual de ACS"
+},
+{
+"t": "Lumbrera",
+"a": [
+"lumbrera",
+"lumbreras"
+],
+"d": "Orificio del cilindro de un motor de dos tiempos que el pistón abre y cierra al moverse; sustituye a las válvulas.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), p. 5 del PDF"
+},
+{
+"t": "Silentblock",
+"a": [
+"silentblock",
+"silentblocks"
+],
+"d": "Pieza de goma dura o caucho que reduce las vibraciones del motor y del órgano de corte.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), p. 4 del PDF"
+},
+{
+"t": "Elastostart",
+"a": [
+"elastostart"
+],
+"d": "Tirador de arranque amortiguado que, con el descompresor, permite arrancar la motosierra casi sin tirones.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), p. 5 del PDF",
+"solo": 1
+},
+{
+"t": "Descompresor",
+"a": [
+"descompresor",
+"válvula de descompresión"
+],
+"d": "Válvula de la cámara de compresión que libera presión para facilitar el arranque y se cierra sola con la primera explosión.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), p. 5 del PDF"
+},
+{
+"t": "Destemple",
+"a": [
+"destemple",
+"destemplar"
+],
+"d": "Pérdida de la dureza de un acero tratado por exceso de calor (por ejemplo, por falta de engrase).",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), p. 13 del PDF"
+},
+{
+"t": "Gripado",
+"a": [
+"gripado",
+"griparse",
+"gripar"
+],
+"d": "Bloqueo del motor cuando el pistón se agarra al cilindro por sobrecalentamiento o falta de lubricación.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), p. 7 del PDF"
+},
+{
+"t": "Corteza incluida",
+"a": [
+"corteza incluida"
+],
+"d": "Unión de dos ramas o troncos codominantes hecha de corteza en vez de madera: no resiste y actúa como cuña que los separa.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), p. 26 del PDF",
+"solo": 1
+},
+{
+"t": "Médula (árbol)",
+"a": [
+"médula"
+],
+"d": "Parte más interna y antigua del tronco, en el centro, de la que nacen las ramas.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), p. 23 del PDF",
+"solo": 1
+},
+{
+"t": "Floema",
+"a": [
+"floema"
+],
+"d": "Capa exterior que forma el cámbium; transporta la savia elaborada hacia la parte superior del árbol.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), p. 23 del PDF",
+"solo": 1
+},
+{
+"t": "Grafiosis",
+"a": [
+"grafiosis"
+],
+"d": "Enfermedad del olmo causada por un hongo que transmite un escarabajo escolítido o pasa por raíces en contacto; tapona los vasos de savia.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), p. 25 del PDF",
+"solo": 1
+},
+{
+"t": "Hongos xilófagos",
+"a": [
+"xilófagos",
+"hongos xilófagos"
+],
+"d": "Hongos que se alimentan de la madera porque no producen clorofila.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), p. 25 del PDF",
+"solo": 1
+},
+{
+"t": "Raíces estranguladoras",
+"a": [
+"raíces estranguladoras"
+],
+"d": "Raíces que crecen en círculo alrededor de la base del tronco y acaban bloqueando la savia; típicas de árboles de contenedor trasplantados.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), p. 25 del PDF",
+"solo": 1
+},
+{
+"t": "Corte en abanico",
+"a": [
+"abanico"
+],
+"d": "Técnica de tala para troncos de unas dos veces la longitud del espadín: se entra por un lateral hasta el centro y se gira respetando la charnela.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), p. 30 del PDF",
+"solo": 1
+},
+{
+"t": "Pinchazo de corazón",
+"a": [
+"pinchazo de corazón"
+],
+"d": "Técnica de tala para troncos mayores que el doble del espadín: se abre un hueco en el centro y luego se hace el abanico.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), p. 30 del PDF",
+"solo": 1
+},
+{
+"t": "Dendrometría",
+"a": [
+"dendrometría"
+],
+"d": "Parte de la dasometría que mide el árbol como ente individual: dimensiones, forma y volumen.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), p. 32 del PDF",
+"solo": 1
+},
+{
+"t": "Cepellón",
+"a": [
+"cepellón"
+],
+"d": "Masa formada por las raíces del árbol y la tierra en la que se arraiga.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), p. 33 del PDF",
+"solo": 1
+},
+{
+"t": "Desrame",
+"a": [
+"desrame",
+"desramar"
+],
+"d": "Fase en la que se quitan todas las ramas del tronco caído; concentra la mayor parte de los accidentes.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), p. 36 del PDF",
+"solo": 1
+},
+{
+"t": "Tronzado",
+"a": [
+"tronzado"
+],
+"d": "Trocear el tronco en partes manejables, desde la parte de la copa hacia la base.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), p. 36 del PDF",
+"solo": 1
+},
+{
+"t": "Firme (cuerda)",
+"a": [
+"firme"
+],
+"d": "Parte de la cuerda que no participa en la elaboración del nudo.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), p. 37 del PDF",
+"solo": 1
+},
+{
+"t": "Por seno",
+"a": [
+"por seno"
+],
+"d": "Forma de hacer un nudo sin usar los extremos de la cuerda.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), p. 37 del PDF",
+"solo": 1
+},
+{
+"t": "Nudo de leñador",
+"a": [
+"nudo de leñador"
+],
+"d": "Nudo provisional que se estrangula al tensarse; sirve para arrastrar, subir o bajar troncos y ramas.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), p. 38 del PDF",
+"solo": 1
+},
+{
+"t": "Corte fitosanitario",
+"a": [
+"fitosanitario"
+],
+"d": "Tercer corte de saneado de una rama: ni pegado ni separado del tronco, algo inclinado para que escurra el agua.",
+"tema": "Arbolado urbano",
+"f": "Manual de arbolado urbano (Ayto. Madrid), p. 39 del PDF",
+"solo": 1
+},
+{
+"t": "Capa límite",
+"a": [
+"capa límite"
+],
+"d": "Lámina de fluido pegada a una pared sólida, que va a la misma velocidad que la pared; el rozamiento se da entre capas de fluido.",
+"tema": "Hidráulica",
+"f": "Manual de hidráulica"
+},
+{
+"t": "Fluido ideal",
+"a": [
+"fluido ideal"
+],
+"d": "Fluido sin viscosidad; aproximación para simplificar cálculos.",
+"tema": "Hidráulica",
+"f": "Manual de hidráulica"
+},
+{
+"t": "Tubo piezométrico",
+"a": [
+"tubos piezométricos",
+"piezométrico"
+],
+"d": "Tubo vertical unido a una conducción que mide la presión estática por la altura a la que sube el líquido.",
+"tema": "Hidráulica",
+"f": "Manual de hidráulica"
+},
+{
+"t": "Pulso de Zhukowski",
+"a": [
+"Zhukowski"
+],
+"d": "Otro nombre del golpe de ariete.",
+"tema": "Hidráulica",
+"f": "Manual de hidráulica"
+},
+{
+"t": "Punto de funcionamiento",
+"a": [
+"punto de funcionamiento"
+],
+"d": "Cruce de la curva de la bomba con la de la instalación: caudal y presión a los que trabaja el sistema.",
+"tema": "Hidráulica",
+"f": "Manual de hidráulica"
+},
+{
+"t": "Eyector de gases",
+"a": [
+"eyector de gases"
+],
+"d": "Sistema de cebado que usa el efecto Venturi de los gases de escape del motor.",
+"tema": "Hidráulica",
+"f": "Manual de hidráulica"
+},
+{
+"t": "BRP (Bomba Rural Pesada)",
+"a": [
+"BRP",
+"Bomba Rural Pesada",
+"Bomba de Pasto"
+],
+"d": "Bomba 4x4 para fuegos rurales y de pastos, también llamada Bomba de Pasto: 4.500 l de agua, bomba de baja presión 10/2000 y premezclador manual.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 13",
+"solo": 1
+},
+{
+"t": "Polibrazo",
+"a": [
+"polibrazo",
+"polibrazos"
+],
+"d": "Camión con gancho (hasta 18 t) que carga y descarga contenedores de material. El de cabina simple lleva además grúa autocargante.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 19",
+"solo": 1
+},
+{
+"t": "ALMA (centro de mando)",
+"a": [
+"ALMA"
+],
+"d": "Furgoneta de centro de mando, con habitáculo interior, generador de 9 kVA y mástil de 3 focos.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 21",
+"solo": 1
+},
+{
+"t": "UALI",
+"a": [
+"UALI"
+],
+"d": "Unidad de Apoyo Logístico a la Intervención; tiene furgonetas de vestuario con plataforma elevadora.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 30",
+"solo": 1
+},
+{
+"t": "BREC",
+"a": [
+"BREC"
+],
+"d": "Búsqueda y Rescate en Estructuras Colapsadas: especialidad de derrumbes (salvamento y desescombro, búsqueda técnica y cinológica).",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 23",
+"solo": 1
+},
+{
+"t": "Búsqueda cinológica",
+"a": [
+"cinológica",
+"búsqueda cinológica"
+],
+"d": "Búsqueda de víctimas con perros adiestrados.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 23",
+"solo": 1
+},
+{
+"t": "Apiladora",
+"a": [
+"apiladora"
+],
+"d": "Máquina con horquilla para elevar cargas; la del cuerpo levanta 5.785 kg.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 25",
+"solo": 1
+},
+{
+"t": "Minicargadora",
+"a": [
+"minicargadora"
+],
+"d": "Máquina pequeña con pala para espacios estrechos: 612 kg y 0,29 m³.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 26",
+"solo": 1
+},
+{
+"t": "Vehículo electroventilador",
+"a": [
+"electroventilador"
+],
+"d": "Camión con ventiladores de presión positiva y aspiración, eléctricos y de gasolina, generador fijo y mástil de iluminación.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 18",
+"solo": 1
+},
+{
+"t": "Cinta con código",
+"a": [
+"fibra plana"
+],
+"d": "Fibra plana que recorre el centro del alma de la cuerda con sus datos (fabricante, norma, fecha); en algunos modelos limita la elasticidad.",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, cuerda de seguridad, pág. 10",
+"solo": 1
+},
+{
+"t": "Cuerda estática",
+"a": [
+"cuerdas estáticas"
+],
+"d": "Cuerda que casi no estira; se usa para manejar cargas y no debe usarse para detener una caída.",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, cuerda de seguridad, pág. 9",
+"solo": 1
+},
+{
+"t": "EVP",
+"a": [
+"Equipo Vertical Personal"
+],
+"d": "Equipo Vertical Personal: el conjunto de dispositivos de seguridad y de trabajo de cada trabajador vertical.",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, sistema de suspensión o trabajo, pág. 14",
+"solo": 1
+},
+{
+"t": "Tuberosidades isquiáticas",
+"a": [
+"tuberosidades isquiáticas",
+"isquiones"
+],
+"d": "Salientes óseos de la pelvis sobre los que se apoya el cuerpo al sentarse.",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, pág. 22",
+"solo": 1
+},
+{
+"t": "Polea",
+"a": [
+"polea",
+"poleas"
+],
+"d": "Dispositivo con una roldana sobre rodamientos que reduce el rozamiento de la cuerda al elevar cargas; se usa con mosquetones simétricos.",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, pág. 25",
+"solo": 1
+},
+{
+"t": "Mosquetón simétrico",
+"a": [
+"mosquetón simétrico",
+"mosquetones simétricos"
+],
+"d": "Conector con forma simétrica respecto a su eje mayor; imprescindible para usar poleas.",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, pág. 25",
+"solo": 1
+},
+{
+"t": "Conservación de la energía",
+"a": [
+"conservación de la energía"
+],
+"d": "Principio: la energía ni se crea ni se destruye, solo se transforma (en una caída, la potencial pasa a cinética).",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, pág. 36-37",
+"solo": 1
+},
+{
+"t": "Paso de nudo",
+"a": [
+"paso de nudo",
+"paso de nudos"
+],
+"d": "Maniobra para pasar los dispositivos de progresión al otro lado de un nudo de la cuerda (daño aislado o empalme).",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, paso de nudos, pág. 67",
+"solo": 1
+},
+{
+"t": "Nudo mariposa",
+"a": [
+"nudo mariposa",
+"mariposa"
+],
+"d": "Nudo en línea que deja un seno en mitad de la cuerda; sirve para aislar un tramo dañado.",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, paso de nudos, pág. 67",
+"solo": 1
+},
+{
+"t": "Trabajador de apoyo",
+"a": [
+"trabajador de apoyo"
+],
+"d": "Compañero que maneja la cuerda auxiliar desde arriba o desde abajo para subir o bajar cargas al trabajador vertical.",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, manipulación de cargas, pág. 78",
+"solo": 1
+},
+{
+"t": "Porta materiales",
+"a": [
+"porta materiales",
+"portamateriales"
+],
+"d": "Anillas o cintas laterales y traseras del arnés para colgar herramientas y material ligero (hasta unos 10 kg).",
+"tema": "Trabajos en altura",
+"f": "Trabajos verticales (Manual ANETVA), Cap. II, sujeción al arnés, pág. 76",
+"solo": 1
+},
+{
+"t": "Red en anillo",
+"a": [
+"red anillada",
+"red en anillo"
+],
+"d": "Red de distribución que se cierra sobre sí misma, alimentada por una o dos fuentes; cada CT recibe corriente por los dos lados.",
+"tema": "Instalaciones eléctricas",
+"f": "Infraestructuras eléctricas, pág. 8",
+"solo": 1
+},
+{
+"t": "Red lineal",
+"a": [
+"red lineal"
+],
+"d": "Red parecida a la radial pero alimentada por sus dos extremos, con los CT en serie.",
+"tema": "Instalaciones eléctricas",
+"f": "Infraestructuras eléctricas, pág. 8",
+"solo": 1
+},
+{
+"t": "Centro de reflexión",
+"a": [
+"centro de reflexión",
+"centros de reflexión"
+],
+"d": "Extremo de una red en huso, opuesto a la subestación, que actúa como espejo de la energía.",
+"tema": "Instalaciones eléctricas",
+"f": "Infraestructuras eléctricas, pág. 9",
+"solo": 1
+},
+{
+"t": "Hilo de línea",
+"a": [
+"hilo de línea",
+"cable unipolar"
+],
+"d": "Nombre profesional del cable unipolar, el que tiene un único hilo conductor.",
+"tema": "Instalaciones eléctricas",
+"f": "Infraestructuras eléctricas, pág. 13",
+"solo": 1
+},
+{
+"t": "Atarjea",
+"a": [
+"atarjea",
+"atarjeas",
+"zanja registrable"
+],
+"d": "Canalización pequeña con tapas de registro que puede levantar una persona sin maquinaria.",
+"tema": "Instalaciones eléctricas",
+"f": "Infraestructuras eléctricas, pág. 13",
+"solo": 1
+},
+{
+"t": "Baliza salvapájaros",
+"a": [
+"baliza salvapájaros",
+"balizas salvapájaros",
+"salvapájaros"
+],
+"d": "Dispositivo en los cables de AT que los hace visibles para reducir la muerte de aves por colisión (RD 1432/2008).",
+"tema": "Instalaciones eléctricas",
+"f": "Infraestructuras eléctricas, pág. 11",
+"solo": 1
+},
+{
+"t": "BTV-C",
+"a": [
+"BTV-C",
+"bases tripolares verticales cerradas"
+],
+"d": "Cuadro de BT de los CT actuales: embarrado aislado de bases tripolares verticales cerradas.",
+"tema": "Instalaciones eléctricas",
+"f": "Infraestructuras eléctricas, pág. 20",
+"solo": 1
+},
+{
+"t": "Pórtico (subestación)",
+"a": [
+"pórtico"
+],
+"d": "Soporte estructural de una subestación que recibe y da salida a las líneas de AT.",
+"tema": "Instalaciones eléctricas",
+"f": "Infraestructuras eléctricas, pág. 14",
+"solo": 1
+},
+{
+"t": "Categoría especial",
+"a": [
+"categoría especial"
+],
+"d": "Categoría de AT de la red de transporte: 220 kV o más y las de menor tensión que formen parte de ella.",
+"tema": "Instalaciones eléctricas",
+"f": "Infraestructuras eléctricas, pág. 10",
+"solo": 1
+},
+{
+"t": "Cinta de señalización",
+"a": [
+"cinta de señalización"
+],
+"d": "Cinta de polietileno enterrada sobre las canalizaciones eléctricas para avisar de su presencia al excavar.",
+"tema": "Instalaciones eléctricas",
+"f": "Infraestructuras eléctricas, pág. 13",
+"solo": 1
+},
+{
+"t": "Caja general de protección (CGP)",
+"a": [
+"caja general de protección",
+"cajas generales de protección",
+"CGP"
+],
+"d": "Primer elemento de la instalación de enlace: aloja los fusibles de la LGA y marca el principio de la propiedad de los usuarios.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 37",
+"solo": 1
+},
+{
+"t": "Caja de protección y medida (CPM)",
+"a": [
+"caja de protección y medida",
+"cajas de protección y medida",
+"CPM"
+],
+"d": "Caja que hace a la vez de CGP y de equipo de medida en suministros de uno o dos usuarios; lleva un contador dentro.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 39",
+"solo": 1
+},
+{
+"t": "Instalación de enlace",
+"a": [
+"instalación de enlace",
+"instalaciones de enlace"
+],
+"d": "Parte de la instalación que une la CGP con la instalación interior del usuario; termina en el cuadro general de mando y protección.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 36",
+"solo": 1
+},
+{
+"t": "Línea general de alimentación (LGA)",
+"a": [
+"línea general de alimentación",
+"LGA"
+],
+"d": "Línea que va de la CGP a la centralización de contadores; sin código de colores obligatorio.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 40",
+"solo": 1
+},
+{
+"t": "Derivación individual (DI)",
+"a": [
+"derivación individual",
+"derivaciones individuales"
+],
+"d": "Línea de cada usuario que nace en el embarrado general de la centralización y llega a su cuadro de mando y protección.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 41",
+"solo": 1
+},
+{
+"t": "Interruptor general de maniobra (IGM)",
+"a": [
+"interruptor general de maniobra",
+"IGM"
+],
+"d": "Interruptor que deja fuera de servicio toda la centralización de contadores; obligatorio con más de dos usuarios.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 41",
+"solo": 1
+},
+{
+"t": "Interruptor de control de potencia (ICP)",
+"a": [
+"interruptor de control de potencia",
+"ICP"
+],
+"d": "Interruptor que pone la compañía para limitar la potencia a la contratada; no se considera de protección.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 42",
+"solo": 1
+},
+{
+"t": "Interruptor general automático (IGA)",
+"a": [
+"interruptor general automático",
+"IGA"
+],
+"d": "Magnetotérmico que protege toda la instalación de la vivienda frente a sobrecargas y cortocircuitos; mínimo 25 A.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 42",
+"solo": 1
+},
+{
+"t": "Masa",
+"a": [
+"masa",
+"masas"
+],
+"d": "Partes metálicas de un aparato que en condiciones normales están aisladas de las partes activas.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 34",
+"solo": 1
+},
+{
+"t": "Conexión equipotencial",
+"a": [
+"conexión equipotencial",
+"conductor equipotencial"
+],
+"d": "Conexión que pone al mismo potencial las partes conductoras accesibles; se hace con un conductor de protección.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 34",
+"solo": 1
+},
+{
+"t": "Contador bidireccional",
+"a": [
+"contador bidireccional",
+"contadores bidireccionales"
+],
+"d": "Contador que mide la energía en los dos sentidos: de la red al usuario y del usuario a la red.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 45",
+"solo": 1
+},
+{
+"t": "Regulador de carga",
+"a": [
+"regulador de carga",
+"reguladores de carga"
+],
+"d": "Equipo entre los paneles solares y la batería que controla su carga y descarga.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 47",
+"solo": 1
+},
+{
+"t": "Guardamotor",
+"a": [
+"guardamotor",
+"guarda motor"
+],
+"d": "Magnetotérmico para motores que protege contra cortocircuitos, sobrecargas y fallos de fase.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 44",
+"solo": 1
+},
+{
+"t": "Final de carrera",
+"a": [
+"final de carrera",
+"interruptor de límite"
+],
+"d": "Sensor que detecta la posición de un elemento móvil y para el motor al final del recorrido.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 44",
+"solo": 1
+},
+{
+"t": "Embarrado de protección",
+"a": [
+"embarrado de protección"
+],
+"d": "Módulo de la centralización donde se conectan las tierras de cada derivación individual.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 41",
+"solo": 1
+},
+{
+"t": "Grado de electrificación",
+"a": [
+"grado de electrificación",
+"electrificación básica",
+"electrificación elevada"
+],
+"d": "Nivel de potencia y número de circuitos de una vivienda: básico o elevado.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 43",
+"solo": 1
+},
+{
+"t": "Conector vampiro",
+"a": [
+"conector vampiro",
+"conector de perforación",
+"conector aéreo"
+],
+"d": "Conector con dientes que muerden el cable para hacer derivaciones en líneas de BT.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 31",
+"solo": 1
+},
+{
+"t": "Driver LED",
+"a": [
+"driver",
+"drivers"
+],
+"d": "Fuente de alimentación de las lámparas LED: convierte la alterna en continua y limita la intensidad.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 30",
+"solo": 1
+},
+{
+"t": "Suministro de socorro",
+"a": [
+"suministro de socorro"
+],
+"d": "Suministro complementario limitado a una potencia mínima del 15 % de la contratada para el suministro normal.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 35",
+"solo": 1
+},
+{
+"t": "Automático de escalera",
+"a": [
+"automático de escalera"
+],
+"d": "Mecanismo que temporiza el alumbrado de una escalera o estancia; se activa con pulsadores.",
+"tema": "Instalaciones eléctricas",
+"f": "Manual de Infraestructuras eléctricas (Ayto. Madrid), p. 44",
+"solo": 1
+},
+{
+"t": "CGEM",
+"a": [
+"CGEM",
+"contenedor de gas con elementos múltiples"
+],
+"d": "Recipientes de gas (botellas, tubos, botellones) unidos por una tubería colectora y montados en un cuadro que no va fijo al vehículo.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 33",
+"solo": 1
+},
+{
+"t": "Vehículo batería",
+"a": [
+"vehículo batería"
+],
+"d": "Vehículo con recipientes de gas unidos por una tubería colectora y montados de forma permanente en él.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 33",
+"solo": 1
+},
+{
+"t": "Disco de ruptura",
+"a": [
+"disco de ruptura"
+],
+"d": "Dispositivo de alivio de presión que actúa por estallido del disco y no vuelve a cerrar.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 37",
+"solo": 1
+},
+{
+"t": "Válvula de cinco efectos",
+"a": [
+"válvula de cinco efectos"
+],
+"d": "Válvula de cisternas atmosféricas con aireación, sobrepresión, depresión, antivuelco y apagallamas.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 38",
+"solo": 1
+},
+{
+"t": "Válvula de exceso de flujo",
+"a": [
+"válvula de exceso de flujo",
+"exceso de flujo"
+],
+"d": "Válvula que deja pasar el producto con normalidad y se cierra si el caudal supera un límite.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 38",
+"solo": 1
+},
+{
+"t": "Tapín",
+"a": [
+"tapín"
+],
+"d": "Boca de inspección de las cisternas de gasolina que actúa como válvula de sobrellenado.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 36",
+"solo": 1
+},
+{
+"t": "MMST",
+"a": [
+"MMST",
+"temperatura máxima de almacenamiento seguro"
+],
+"d": "Temperatura máxima de almacenamiento seguro de un peróxido orgánico; por encima puede descomponerse y explotar.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 19",
+"solo": 1
+},
+{
+"t": "Cisterna portátil",
+"a": [
+"cisterna portátil"
+],
+"d": "Cisterna multimodal con elementos de izado y bancada que se trasborda entre vehículos con producto dentro.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ, pág. 32",
+"solo": 1
+},
+{
+"t": "Amperaje",
+"a": [
+"amperaje"
+],
+"d": "Intensidad de corriente con la que se suelda; aporta la energía que funde el electrodo y la pieza.",
+"tema": "Corte y soldadura",
+"f": "Equipos de corte térmico y soldadura, pág. 21",
+"solo": 1
+},
+{
+"t": "Enclavamiento",
+"a": [
+"enclavamiento"
+],
+"d": "Bloqueo de los elementos de corte (candado, señal) para que nadie pueda volver a dar tensión: 2.ª regla de oro.",
+"tema": "Electricidad",
+"f": "Conceptos básicos de electricidad, pág. 24",
+"solo": 1
+},
+{
+"t": "Aparato de gas tipo B",
+"a": [
+"tipo B"
+],
+"d": "Aparato que toma el aire del local y evacua los humos al exterior por conducto o chimenea.",
+"tema": "ACS",
+"f": "Instalaciones de la edificación. ACS, pág. 6",
+"solo": 1
 }
 ]

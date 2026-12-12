@@ -279,6 +279,14 @@
    "dice": "En itinerarios accesibles, 3 % si la rampa mide menos de 3 m y 6 % si mide menos de 6 m.",
    "real": "CTE DB SUA 1, 4.3.1: 10 % (< 3 m), 8 % (< 6 m) y 6 % en el resto.",
    "fuente": "https://www.codigotecnico.org/pdf/Documentos/SUA/DcmSUA_201002.pdf"
+  },
+  {
+   "t": "Ánodo de magnesio: «elevada electronegatividad»",
+   "tema": "ACS",
+   "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+   "p": 20,
+   "dice": "El magnesio se usa para los ánodos de sacrificio por su elevada electronegatividad.",
+   "real": "El magnesio tiene baja electronegatividad (es muy electropositivo): por eso cede sus electrones antes que el acero del depósito."
   }
  ],
  "nor": [
