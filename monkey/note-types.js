@@ -10,9 +10,11 @@
 //   tarjeta APARTE. Al estudiar la tarjeta N se ven resueltas las anteriores y ocultas las siguientes: es una cadena.
 //   Las notas del formato anterior (enunciado + preguntas 1…8) se pasan solas al nuevo al abrirlas.
 // - «Oclusión de imagen»: zonas rectangulares por grupos; un grupo = una tarjeta; modo «ocultar todas» o «solo una».
+import '../texto.js?v=1797101773';
 import {replaceFields} from './anki-import.js?v=1797101773';
 
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// El contenido de las tarjetas se escapa sin tipografía: se guarda tal cual y no debe cambiar de aspecto.
+const esc=globalThis.Texto.escapar;
 const plain=s=>String(s??'').replace(/<br\s*\/?>/gi,' ').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();
 const lleno=v=>!!plain(v)||/<img\b/i.test(String(v||''));
 const N_ANIDADA=8;

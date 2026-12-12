@@ -5,6 +5,7 @@
 //  - mientras entran las nuevas, la carga diaria ronda 14 veces las nuevas del día, sea cual sea el tope;
 //  - con todas dentro, cada día de estudio se ve 1 de cada DIV[tope] tarjetas;
 //  - una hora de estudio da para unas 400 respuestas (unos 9 s cada una).
+import '../texto.js?v=1797101773';
 export const RESP_HORA=400,CARGA_POR_NUEVA=14;
 export const CARTAS={a:2000,b:7000,c:12000,d:5000};
 export const TOPES=[16,30,45];
@@ -103,7 +104,7 @@ export function abrirPlanMazos(root,datos,calcular){return new Promise(resolve=>
   const pasos=()=>['mazos',...(st.sel.size>1?['modo']:[]),...(datos.minutos?[]:['tiempo']),...(datos.examen?[]:['examen']),'plan'];
   const puede=()=>({mazos:st.sel.size>0,tiempo:st.t!=null,examen:!!st.examen||st.sinExamen}[st.paso]??true);
   const titulo=t=>`<h3 class="mk-g-h">${t}</h3><span class="mk-g-bar" aria-hidden="true"></span>`;
-  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const esc=globalThis.Texto.esc;
   const opt=(on,html,extra='')=>`<button type="button" class="mk-g-opt${on?' on':''}" ${extra}>${html}<span class="mk-g-ok">${ICO_OK}</span></button>`;
   function pinta(){
     const ps=pasos(),i=ps.indexOf(st.paso);
