@@ -2487,7 +2487,18 @@ function fiesta(k){
   [523,659,784,1047,784,1047,1319].forEach((f,i)=>tono(f,i===6?.45:.13,'square',.08,i*.12));[262,330,392].forEach((f,i)=>tono(f,.3,'triangle',.08,.36+i*.12));vib([60,40,60,40,200]);
   ov.querySelector('#fok').onclick=()=>ov.remove();
 }
-function answer(o){
+// Pregunta del día (12/12): antes de guardar se mira la cuenta un momento (como mucho 1,5 s) por si esa hora ya se respondió
+// en otro dispositivo; si es así, no vale una segunda respuesta. Y la respuesta se sube enseguida para que los demás la vean.
+async function answer(o){
+  if(run&&run.mode==='dia'&&run.ctx&&!run.mirada&&DB){
+    run.mirada=true;app.querySelectorAll('#ops .op,#blank').forEach(b=>b.disabled=true);{const cw=document.getElementById('cw');if(cw)cw.remove()}
+    const r=run;try{await Promise.race([pull(true),new Promise(x=>setTimeout(x,1500))])}catch(e){}
+    if(run!==r)return;
+    if((S.daily[r.ctx.k]||{})[r.ctx.h]){aviso('Ya la respondiste en otro dispositivo');go('dia-'+r.ctx.k);return}
+  }
+  answerYa(o);
+}
+function answerYa(o){
   const {q}=run.qs[run.i],blank=o===null,ok=o===q.c;
   if(run.mode==='dia'){
     const {k,h}=run.ctx;
@@ -2496,14 +2507,14 @@ function answer(o){
     if((S.daily[k]||{})[h]){go('dia-'+k);return}
     const esc=!!(S.gasto||{})['esc-'+k+'-'+h];
     if(esc&&!blank&&!ok){run.escFail=true}
-    const ent={id:q.id,a:blank||run.escFail?null:o};if(run.escFail)ent.wa=o;if(esc)ent.esc=1;if(run.sab)ent.sab=run.sab.fromName;
+    const ent={id:q.id,a:blank||run.escFail?null:o,t:Date.now()};if(run.escFail)ent.wa=o;if(esc)ent.esc=1;if(run.sab)ent.sab=run.sab.fromName;
     S.daily[k]=Object.assign({},S.daily[k],{[h]:ent});
     if(run.sab)marcarSabotaje(run.sab,q.id,blank?'bl':run.escFail?'esc':ok?'ok':'ko');
 
     setTimeout(()=>fiesta(k),900);
   }
   if(!blank)record(q,ok);
-  save();
+  save();if(run.mode==='dia')flushCloud();
   if(run.mode==='simulacro'){run.ans.push(o);next();return}
   app.querySelectorAll('#ops .op').forEach(b=>{
     const v=+b.dataset.o;b.disabled=true;
