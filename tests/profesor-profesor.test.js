@@ -107,3 +107,19 @@ test('extracto: se queda con las frases que responden a la consulta', async () =
   const t = 'Donde ρ es la densidad. La ley de Stefan-Boltzmann dice que el calor radiado crece con la cuarta potencia de la temperatura. Otro párrafo sin relación.';
   assert.equal(extracto(t, '¿qué dice la ley de Stefan-Boltzmann?'), 'La ley de Stefan-Boltzmann dice que el calor radiado crece con la cuarta potencia de la temperatura.');
 });
+
+test('enfocar: una duda concreta recibe solo las frases de la ficha que tratan de ella', async () => {
+  const {enfocar} = await import('../profesor/profesor.js');
+  const varias = {...FICHA, id: 'agua-propiedades', concepto: 'Propiedades del agua: viscosidad, Arquímedes y Pascal',
+    porque: 'Todo sale de unas pocas propiedades.',
+    sencillo: '**Densidad relativa:** se compara con el agua a 4 ºC. **Viscosidad:** al calentar baja en los líquidos. **Arquímedes:** empuje igual al peso desalojado.',
+    trampas: ['La densidad relativa no tiene unidades: es un cociente de dos densidades y las unidades se anulan.']};
+  const e = enfocar(varias, '¿por qué la densidad relativa no tiene unidades?');
+  assert.match(e, /no tiene unidades/);
+  assert.doesNotMatch(e, /Viscosidad|Arquímedes/);
+  assert.equal(enfocar(FICHA, 'densidad del gas natural frente al butano'), null, 'si el título ya lo nombra, ficha entera');
+  const p = new Profesor({temario: temario(), fichas: [varias], umbral: 0.05, umbralFicha: 0.05});
+  const r = await p.preguntar({modo: 'facil', texto: '¿por qué la densidad relativa no tiene unidades?'});
+  assert.match(r.texto, /cociente/);
+  assert.doesNotMatch(r.texto, /Viscosidad/);
+});
