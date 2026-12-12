@@ -645,3 +645,8 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 
 .monkey-app .mk-g-consejo{display:flex;gap:10px;align-items:flex-start;margin:0;font:500 14.5px/1.45 var(--bt,Barlow,sans-serif);color:var(--mut,#666);text-wrap:pretty}
 .monkey-app .mk-g-consejo svg{flex:none;margin-top:1px;color:var(--nvac)}.monkey-app .mk-g-consejo b{color:var(--ink,#222);font-weight:600}
+
+/* Ver un mazo: la tarjeta nueva entra por el lado hacia el que se desliza (12/12). Solo transform y opacity. */
+.monkey-app .mk-frame.mk-entra-sig{animation:mkEntraSig .2s ease-out}.monkey-app .mk-frame.mk-entra-ant{animation:mkEntraAnt .2s ease-out}
+@keyframes mkEntraSig{from{opacity:.4;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes mkEntraAnt{from{opacity:.4;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.monkey-app .mk-frame.mk-entra-sig,.monkey-app .mk-frame.mk-entra-ant{animation:none}}
