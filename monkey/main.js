@@ -1,21 +1,21 @@
 import '../texto.js?v=1797101773';
-import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask,respondidaTrasTarea,tareaCaducada} from './core.js?v=1797105202';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1797105202';
-import * as drive from './drive.js?v=1797105202';
-import {createSync} from './sync.js?v=1797105202';
-import {crearColeccion,marcarCambio} from './coleccion.js?v=1797105202';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1797105202';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797105202';
-import {planLoad,countStudyDays,previsionCarga} from './reparto.js?v=1797105202';
-import {abrirGuiado,abrirPlanMazos} from './guiado.js?v=1797105202';
-import {parseSearch,searchCards} from './search.js?v=1797105202';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797105202';
-import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1797105202';
-import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1797105202';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1797105202';
-import {sha256 as sha256hex} from './zip-reader.js?v=1797105202';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1797105202';
-import {analyzeHtml,analyzeFields,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1797105202';
+import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask,respondidaTrasTarea,tareaCaducada} from './core.js?v=1797105233';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1797105233';
+import * as drive from './drive.js?v=1797105233';
+import {createSync} from './sync.js?v=1797105233';
+import {crearColeccion,marcarCambio} from './coleccion.js?v=1797105233';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1797105233';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797105233';
+import {planLoad,countStudyDays,previsionCarga} from './reparto.js?v=1797105233';
+import {abrirGuiado,abrirPlanMazos} from './guiado.js?v=1797105233';
+import {parseSearch,searchCards} from './search.js?v=1797105233';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797105233';
+import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1797105233';
+import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1797105233';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1797105233';
+import {sha256 as sha256hex} from './zip-reader.js?v=1797105233';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1797105233';
+import {analyzeHtml,analyzeFields,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1797105233';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -521,7 +521,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1797105202',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1797105233',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -601,7 +601,7 @@ function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]);
   
-  const {exportApkg}=await import('./anki-export.js?v=1797105202');
+  const {exportApkg}=await import('./anki-export.js?v=1797105233');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards,notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast('Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -774,15 +774,15 @@ async function abrirFormularioMazos(){const datos=datosMazos();if(!datos.mazos.l
     if(e.ext){if(x.extOf!==id)await unirExt(x.id,id);await enchufar(x.id,true);ids.push(x.id);}else if(x.extOf===id&&x.extOn)await enchufar(x.id,false);}
   const res=calcularPlanMazos(e);if(!res.ok){showError(new Error('No se ha podido calcular el plan.'));return;}
   await applyLoadPlan(res.r,{decks:ids,modo:e.modo,orden:e.decks});renderView();toast('Plan listo');}
-// Cuánto del temario de Pedro tiene importado (12/12): con sus mazos «α» de temario.html, se cuentan los temas (mazos principales)
-// y sus tarjetas según temario/mazos/indice.json. Con el 80 % de las tarjetas o más, «completo». Sin mazos suyos, null (no se sabe).
-let indiceMazos=null;
+// Cuánto del temario de Pedro tiene importado (12/12): el temario son 40 temas (Pedro). Se cuentan los temas distintos de sus mazos
+// principales «α» de temario.html que la persona tiene (campo «tema» de temario/mazos/indice.json). Con 32 o más (80 %), «completo».
+// Sin mazos suyos, null (no se sabe). Si el índice trae «temasTotal», manda ese número.
+const TEMAS_TOTAL=40;let indiceMazos=null;
 async function temarioImportado(){try{if(!indiceMazos){const res=await fetch(new URL('temario/mazos/indice.json',location.href),{cache:'no-cache'});if(!res.ok)return null;indiceMazos=await res.json();}}catch{return null;}
-  const lista=(Array.isArray(indiceMazos)?indiceMazos:[]).filter(m=>m.tipo==='principal'),norm=x=>String(x||'').split('::').pop().trim().toLowerCase();
+  const lista=(Array.isArray(indiceMazos)?indiceMazos:indiceMazos?.mazos||[]).filter(m=>m.tipo==='principal'),norm=x=>String(x||'').split('::').pop().trim().toLowerCase();
   const tengo=new Set(cache.decks.filter(d=>!d.deletedAt&&cache.cards.some(c=>c.deckId===d.id&&!c.deletedAt)).map(d=>norm(d.name)));
-  const mios=lista.filter(m=>tengo.has(norm(m.mazo)));if(!mios.length)return null;
-  const tot=lista.reduce((a,m)=>a+(Number(m.tarjetas)||0),0),hay=mios.reduce((a,m)=>a+(Number(m.tarjetas)||0),0);
-  return {tengo:mios.length,total:lista.length,completo:tot>0&&hay/tot>=.8};}
+  const temas=new Set(lista.filter(m=>tengo.has(norm(m.mazo))).map(m=>m.tema||m.mazo));if(!temas.size)return null;
+  const total=Number(indiceMazos?.temasTotal)||TEMAS_TOTAL;return {tengo:temas.size,total,completo:temas.size>=Math.ceil(total*.8)};}
 // Tarjetas al día que la persona dice que puede hacer (12/12; antes se preguntaba en minutos: 1 h ≈ 400 tarjetas).
 function tarjetasDia(){const t=Number(cache.settings.tarjetasDia);if(t>0)return t;const m=Number(cache.settings.minutosDia);return m>0?Math.round(m/60*400):null;}
 function planActive(){const p=cache?.settings?.loadPlan;return !!(p&&p.end>=todayKey());}
