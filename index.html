@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest?v=4">
-<link rel="stylesheet" href="monkey/monkey.css?v=1797116926">
+<link rel="stylesheet" href="monkey/monkey.css?v=1797117139">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -728,8 +728,9 @@ body:has(#app .monkey-app[data-view="study"]) :is(header,.seg),#app .monkey-app[
 #app .monkey-app[data-view="study"] .mk-content-frame{height:calc(100vh - 230px);height:calc(100dvh - 230px)}
 #app .monkey-app[data-view="study"] .mk-study-top>strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
 /* Repaso de las preguntas del día, al final de Hoy (12/12) */
-.repaso{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 14px;margin:18px 0 4px;font-size:14px;color:var(--mut)}
-.repaso a{color:var(--ink);text-decoration:none;font-weight:500}.repaso a:hover{text-decoration:underline;text-underline-offset:3px}
+.repaso{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 4px}
+.repaso a{display:grid;justify-items:center;gap:6px;padding:12px 4px 10px;border-radius:16px;text-decoration:none;color:var(--ink);font-size:13.5px;font-weight:500;background:var(--gl);border:1px solid var(--gl-b);box-shadow:inset 0 1px 0 var(--gl-hi),var(--gl-sh);transition:transform .15s}
+.repaso a:active{transform:scale(.97)}.repaso svg{color:var(--nvac)}
 /* Subpestañas del repaso: texto con raya bajo la activa, sin caja */
 .seg{background:none;border:0;box-shadow:none;padding:0;border-bottom:1px solid var(--line);border-radius:0;backdrop-filter:none}
 .seg button{border-radius:0;background:none;box-shadow:none;min-height:38px;font-size:14px;position:relative}
@@ -922,7 +923,7 @@ html.hv-on{overflow:hidden}
 .dsum .hd-dots.big{flex:1;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px}.dsum .hd-dots.big i{width:auto;height:22px;border-radius:5px}
 @media(prefers-reduced-motion:reduce){body::before,.cd b,.tira .sig i{animation:none}}
 </style>
-<script>const APPV='1797116926';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
+<script>const APPV='1797117139';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>try{var t=localStorage.getItem('bm-tema');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
@@ -930,10 +931,10 @@ html.hv-on{overflow:hidden}
 <header><div class="in"><span class="masc"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">Test Bombero Madrid</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Bombero Especialista Madrid: cambiar oposición">Bombero Especialista Madrid <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false">CPEIS Toledo</button><button type="button" role="menuitemradio" data-opo="asturias" aria-checked="false">Bombero SEPA Asturias</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Monkey</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page')})()</script>
 <main id="app"><p class="empty" role="status">Cargando preguntas…</p></main>
 <script src="firebase-config.js"></script>
-<script src="dia.js?v=1797116926"></script>
-<script src="texto.js?v=1797116926"></script>
-<script src="progreso.js?v=1797116926"></script>
-<script src="banco.js?v=1797116926"></script>
+<script src="dia.js?v=1797117139"></script>
+<script src="texto.js?v=1797117139"></script>
+<script src="progreso.js?v=1797117139"></script>
+<script src="banco.js?v=1797117139"></script>
 <script>
 {
 const LS='bm-test-v1',HOURS=Dia.HORAS;
@@ -2009,7 +2010,7 @@ function tarjetas(){
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty" role="status">Abriendo Monkey…</p>';}
       slot.replaceWith(el);
       fotoMonkey(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797116926').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797117139').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();segBind();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();segBind();return}
@@ -2383,7 +2384,8 @@ function avisoQ(){
 const GL={sub:'glos',busca:'',tema:'Todos',flash:null};
 // Repaso de las preguntas del día (12/12): se abre desde Hoy; Monkey tiene su propia pestaña.
 const REPASO=[['tj','Fallos'],['par','Parecidos'],['err','Erratas'],['nor','Normas']];
-const repasoHtml=()=>`<nav class="repaso" aria-label="Repasar"><span>Repasar</span>${REPASO.map(([k,t])=>`<a href="#repaso-${k}">${t}</a>`).join('')}</nav>`;
+const REPASO_IC={tj:'<path d="M18 6 6 18M6 6l12 12"/>',par:'<rect x="3" y="6" width="8" height="12" rx="2"/><rect x="13" y="6" width="8" height="12" rx="2"/>',err:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',nor:'<path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/>'};
+const repasoHtml=()=>`<nav class="repaso" aria-label="Repasar">${REPASO.map(([k,t])=>`<a href="#repaso-${k}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${REPASO_IC[k]}</svg>${t}</a>`).join('')}</nav>`;
 const gNorm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function glosPrep(){GLOS.forEach((g,i)=>{g.i=i;g.re=g.a.map(a=>new RegExp('(^|[^\\wáéíóúüñÁÉÍÓÚÜÑ])('+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![\\wáéíóúüñÁÉÍÓÚÜÑ])',/^[A-Z0-9./]+$/.test(a)?'':'i'))})}
 function gTexto(q){const t=x=>(x||'').replace(/<[^>]+>/g,' ');return [q.q,...q.o,q.o4,t(q.que),t(q.porque),t(q.ojo),t(q.rec)].join(' ')}
