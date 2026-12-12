@@ -727,5 +727,7 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-erratas button{width:auto;min-height:32px;padding:4px 8px;border:0;background:none;box-shadow:none;color:var(--nvac);font:600 14px var(--bt,Barlow,sans-serif);text-transform:none;letter-spacing:0;cursor:pointer}.monkey-app .mk-erratas .x{color:var(--mut,#777);font-size:18px}
 .monkey-app .mk-drop:not(.active){display:none}
 
-/* Foto de la biblioteca mientras se lee la colección (12/12): se ve igual, pero no se puede tocar hasta que llega la de verdad. */
-.monkey-app.mk-foto{pointer-events:none}
+/* Foto de la biblioteca mientras se lee la colección (12/12): se ve igual; un toque se guarda y se hace al llegar la de verdad. */
+.monkey-app.mk-foto{cursor:progress}.monkey-app.mk-foto input{pointer-events:none}
+.monkey-app.mk-foto .mk-pendiente{animation:mkPendiente .9s ease-in-out infinite alternate}@keyframes mkPendiente{from{opacity:1}to{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.monkey-app.mk-foto .mk-pendiente{animation:none;opacity:.6}}
