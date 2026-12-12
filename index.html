@@ -910,6 +910,7 @@ html.hv-on{overflow:hidden}
 <main id="app"><p class="empty" role="status">Cargando preguntas…</p></main>
 <script src="firebase-config.js"></script>
 <script src="dia.js?v=1797101773"></script>
+<script src="texto.js?v=1797101773"></script>
 <script src="progreso.js?v=1797101773"></script>
 <script src="banco.js?v=1797101773"></script>
 <script>
@@ -937,9 +938,8 @@ const oposicion=()=>OPOS[OPOID]||OPOS.madrid;
 // sus datos quedan separados de Madrid y no dependen de reglas nuevas en el servidor.
 const __mkCtxMadrid=window.MonkeyContext;
 window.MonkeyContext=()=>{const c=__mkCtxMadrid();return OPOID==='toledo'?Object.assign({},c,{scope:'toledo'}):c};
-/* Número y unidad nunca se separan al cortar la línea («0,5 m», «15 %», «400 V»): espacio duro. */
-const NBU=/(\d) (?=(?:mm|cm|m|km|m²|m³|kg|g|t|l|L|ml|s|min|h|bar|kPa|Pa|MPa|kN|N|V|kV|A|mA|W|kW|MW|J|kJ|MJ|°C|ºC|°|%|ppm|Hz|dB|lux)(?![\p{L}\d]))/gu;
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(NBU,'$1\u00a0');
+// Cómo se mete un texto en el HTML (escapar + número y unidad sin separar): texto.js (probado en tests/texto.test.js).
+const esc=Texto.esc;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const temas=()=>[...new Set(BANK.map(q=>q.t))];
 const L='ABCD';const OT=(q,i)=>i===3?q.o4:q.o[i];

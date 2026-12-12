@@ -15,6 +15,8 @@ Glosario de los conceptos de la web y del módulo de código que manda en cada u
 
 - **Banco**: las preguntas y el plan que ve la web, con su origen (servidor o **copia guardada** en el navegador). Si el servidor no responde, se sigue con la copia (aunque le falten horas) y se reintenta cada minuto. `banco.js` (`Banco.crear`); la pantalla solo pone los adaptadores (servidor y copia) y reacciona a sus avisos (`inicio`, `actualizado`, `refresco`, `error`).
 
+- **Texto**: cómo se mete un texto en el HTML. `Texto.esc` (escapar + número y unidad sin separar, «0,5 m») para todo lo que pinta la web, Monkey y Territorio; `Texto.escapar` (solo escapar) para el contenido de las tarjetas, que no cambia de aspecto. `texto.js`; nadie más define su propio `esc`.
+
 ## Progreso y nube
 
 - **Progreso de Madrid**: el estado `S` de cada persona (estadísticas, fallos, días, guardadas, desempates, tirada, gastos, tachones). Se guarda en el navegador y en Firestore.

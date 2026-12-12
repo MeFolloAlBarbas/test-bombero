@@ -2,6 +2,7 @@
 // Los datos salen del temario de Toledo y viajan cifrados igual que el temario
 // (temario/toledo/territorio.json.enc): se descifran en el navegador con la clave del temario.
 // Las tarjetas se programan con answerCard() de Monkey (mismos botones e intervalos).
+import '../texto.js?v=1797101773';
 import {answerCard,localDayKey,DEFAULT_CONFIG} from './core.js?v=1797101773';
 
 // 10/12 (usuario): «no debería pedir contraseña a nadie para entrar a Territorio. El temario está cifrado; el mapa, no».
@@ -484,7 +485,7 @@ export function nivelActual(tarjetas,s){
 // ======================================================================
 // Interfaz
 // ======================================================================
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=globalThis.Texto.esc;
 const SVGNS='http://www.w3.org/2000/svg';
 const ICO={
   mas:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',

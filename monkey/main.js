@@ -1,3 +1,4 @@
+import '../texto.js?v=1797101773';
 import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask,respondidaTrasTarea,tareaCaducada} from './core.js?v=1797101773';
 import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1797101773';
 import * as drive from './drive.js?v=1797101773';
@@ -20,7 +21,7 @@ const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.que
 // Cada oposición usa su propia base local. El prefijo «toledo_» impide que sus mazos,
 // tarjetas y repasos se mezclen con los de Madrid aunque compartan el mismo perfil.
 const scopedUser=ctx=>`${ctx.scope?ctx.scope+'_':''}${ctx.pid||ctx.uid||'local'}`;
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=globalThis.Texto.esc;
 const uid=()=>globalThis.crypto?.randomUUID?.()||`m-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const formatBytes=n=>{if(!Number.isFinite(n)||n<0)return '—';const units=['B','KB','MB','GB','TB'];let i=0,v=n;while(v>=1024&&i<units.length-1){v/=1024;i++;}return `${new Intl.NumberFormat('es-ES',{maximumFractionDigits:1}).format(v)} ${units[i]}`;};
 let root=null,db=null,dbUser=null,rootObserver=null,view='library',deckId=null,deckName='',session=null,currentDeckScope=new Set(),sessionTasks=[],currentTask=null,currentCard=null,revealed=false,busy=false,searchQuery='',searchResults=[],previewCard=null,previewRevealed=false,previewList=[],previewDeckName='',editing=false,importAbort=null,importState=null,objectUrls=[],keyHandler=null,editorSessionMediaIds=[];
