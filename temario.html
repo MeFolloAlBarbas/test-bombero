@@ -128,6 +128,14 @@ function pintar(){
       h+=`<li><button class="tema" data-n="${encodeURIComponent(x.tema)}"><span class="num">${p.t}</span><span class="tit">${p.tit}</span><span class="pg">${x.paginas_pdf} p.</span></button></li>`;}
     h+='</ul>';
   }
+  // Documentos de la convocatoria (bases, examen real): «Extra - Título»
+  const extra=INDICE.filter(x=>x.tema.startsWith('Extra - '));
+  if(extra.length){
+    h+='<h2>Convocatoria</h2><ul>';
+    for(const x of extra)
+      h+=`<li><button class="tema" data-n="${encodeURIComponent(x.tema)}"><span class="num"></span><span class="tit">${x.tema.slice(8)}</span><span class="pg">${x.paginas_pdf} p.</span></button></li>`;
+    h+='</ul>';
+  }
   h+=pintarMazos();
   $('lista').innerHTML=h;
   $('lista').querySelectorAll('.tema').forEach(el=>el.onclick=()=>abrir(el,`temario/pdf/${decodeURIComponent(el.dataset.n)}.pdf.enc`));
