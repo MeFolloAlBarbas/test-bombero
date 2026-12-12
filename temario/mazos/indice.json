@@ -266,7 +266,7 @@
   "nombre": "Teoría del Fuego α.apkg",
   "mazo": "Proyecto α::Teoría del Fuego α",
   "tipo": "principal",
-  "tarjetas": 376,
+  "tarjetas": 383,
   "actualizado": "2026-12-12"
  },
  {
@@ -275,7 +275,7 @@
   "nombre": "Extensión de Teoría del Fuego α.apkg",
   "mazo": "Proyecto α::Extensión de Teoría del Fuego α",
   "tipo": "extension",
-  "tarjetas": 53,
+  "tarjetas": 46,
   "actualizado": "2026-12-12"
  }
 ]
