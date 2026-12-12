@@ -1,236 +1,245 @@
 [
- {
-  "tema": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
-  "archivo": "Conceptos Básicos de Electricidad α.apkg.enc",
-  "nombre": "Conceptos Básicos de Electricidad α.apkg",
-  "mazo": "Proyecto α::Conceptos Básicos de Electricidad α",
-  "tipo": "principal",
-  "tarjetas": 594,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
-  "archivo": "Extensión de Conceptos Básicos de Electricidad α.apkg.enc",
-  "nombre": "Extensión de Conceptos Básicos de Electricidad α.apkg",
-  "mazo": "Proyecto α::Extensión de Conceptos Básicos de Electricidad α",
-  "tipo": "extension",
-  "tarjetas": 23,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque II - Tema 19 - Infraestructuras eléctricas",
-  "archivo": "Infraestructuras Eléctricas α.apkg.enc",
-  "nombre": "Infraestructuras Eléctricas α.apkg",
-  "mazo": "Infraestructuras Eléctricas α",
-  "tipo": "principal",
-  "tarjetas": 567,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque II - Tema 19 - Infraestructuras eléctricas",
-  "archivo": "Extensión de Infraestructuras Eléctricas α.apkg.enc",
-  "nombre": "Extensión de Infraestructuras Eléctricas α.apkg",
-  "mazo": "Extensión de Infraestructuras Eléctricas α",
-  "tipo": "extension",
-  "tarjetas": 3,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
-  "archivo": "ACS α.apkg.enc",
-  "nombre": "ACS α.apkg",
-  "mazo": "Proyecto α::ACS α",
-  "tipo": "principal",
-  "tarjetas": 476,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
-  "archivo": "Extensión de ACS α.apkg.enc",
-  "nombre": "Extensión de ACS α.apkg",
-  "mazo": "Proyecto α::Extensión de ACS α",
-  "tipo": "extension",
-  "tarjetas": 1,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
-  "archivo": "Gas Natural α.apkg.enc",
-  "nombre": "Gas Natural α.apkg",
-  "mazo": "Proyecto α::Gas Natural α",
-  "tipo": "principal",
-  "tarjetas": 382,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
-  "archivo": "Extensión de Gas Natural α.apkg.enc",
-  "nombre": "Extensión de Gas Natural α.apkg",
-  "mazo": "Proyecto α::Extensión de Gas Natural α",
-  "tipo": "extension",
-  "tarjetas": 12,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque II - Tema 22 - Instalaciones de la edificación. Agua fría consumo humano (AFCH)",
-  "archivo": "Agua Fría α.apkg.enc",
-  "nombre": "Agua Fría α.apkg",
-  "mazo": "Proyecto α::Agua Fría α",
-  "tipo": "principal",
-  "tarjetas": 475,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque II - Tema 22 - Instalaciones de la edificación. Agua fría consumo humano (AFCH)",
-  "archivo": "Extensión de Agua Fría α.apkg.enc",
-  "nombre": "Extensión de Agua Fría α.apkg",
-  "mazo": "Proyecto α::Extensión de Agua Fría α",
-  "tipo": "extension",
-  "tarjetas": 9,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque II - Tema 15 - Accesos forzados. Conceptos básicos",
-  "archivo": "Accesos Forzados α.apkg.enc",
-  "nombre": "Accesos Forzados α.apkg",
-  "mazo": "Proyecto α::Accesos Forzados α",
-  "tipo": "principal",
-  "tarjetas": 417,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque II - Tema 15 - Accesos forzados. Conceptos básicos",
-  "archivo": "Extensión de Accesos Forzados α.apkg.enc",
-  "nombre": "Extensión de Accesos Forzados α.apkg",
-  "mazo": "Proyecto α::Extensión de Accesos Forzados α",
-  "tipo": "extension",
-  "tarjetas": 8,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque II - Tema 16 - Intervenciones en arbolado urbano",
-  "archivo": "Intervenciones en Arbolado Urbano α.apkg.enc",
-  "nombre": "Intervenciones en Arbolado Urbano α.apkg",
-  "mazo": "Proyecto α::Intervenciones en Arbolado Urbano α",
-  "tipo": "principal",
-  "tarjetas": 387,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque II - Tema 16 - Intervenciones en arbolado urbano",
-  "archivo": "Extensión de Intervenciones en Arbolado Urbano α.apkg.enc",
-  "nombre": "Extensión de Intervenciones en Arbolado Urbano α.apkg",
-  "mazo": "Proyecto α::Extensión de Intervenciones en Arbolado Urbano α",
-  "tipo": "extension",
-  "tarjetas": 6,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque I - Tema 01 - La Constitución Española de 1978 y Estatuto de Autonomía de la Comunidad de Madrid",
-  "archivo": "Constitución y Estatuto de Madrid α.apkg.enc",
-  "nombre": "Constitución y Estatuto de Madrid α.apkg",
-  "mazo": "Proyecto α::Constitución y Estatuto de Madrid α",
-  "tipo": "principal",
-  "tarjetas": 120,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque I - Tema 01 - La Constitución Española de 1978 y Estatuto de Autonomía de la Comunidad de Madrid",
-  "archivo": "Extensión de Constitución y Estatuto de Madrid α.apkg.enc",
-  "nombre": "Extensión de Constitución y Estatuto de Madrid α.apkg",
-  "mazo": "Proyecto α::Extensión de Constitución y Estatuto de Madrid α",
-  "tipo": "extension",
-  "tarjetas": 8,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque I - Tema 02 - Ley 7-1985 Reguladora de las Bases de Régimen Local",
-  "archivo": "Régimen Local y Capitalidad de Madrid α.apkg.enc",
-  "nombre": "Régimen Local y Capitalidad de Madrid α.apkg",
-  "mazo": "Proyecto α::Régimen Local y Capitalidad de Madrid α",
-  "tipo": "principal",
-  "tarjetas": 160,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque I - Tema 02 - Ley 7-1985 Reguladora de las Bases de Régimen Local",
-  "archivo": "Extensión de Régimen Local y Capitalidad de Madrid α.apkg.enc",
-  "nombre": "Extensión de Régimen Local y Capitalidad de Madrid α.apkg",
-  "mazo": "Proyecto α::Extensión de Régimen Local y Capitalidad de Madrid α",
-  "tipo": "extension",
-  "tarjetas": 3,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque I - Tema 03 - RDL 2-2004 Ley Reguladora de las Haciendas Locales",
-  "archivo": "Haciendas Locales α.apkg.enc",
-  "nombre": "Haciendas Locales α.apkg",
-  "mazo": "Proyecto α::Haciendas Locales α",
-  "tipo": "principal",
-  "tarjetas": 73,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque I - Tema 03 - RDL 2-2004 Ley Reguladora de las Haciendas Locales",
-  "archivo": "Extensión de Haciendas Locales α.apkg.enc",
-  "nombre": "Extensión de Haciendas Locales α.apkg",
-  "mazo": "Proyecto α::Extensión de Haciendas Locales α",
-  "tipo": "extension",
-  "tarjetas": 2,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
-  "archivo": "Estatuto del Empleado Público I α.apkg.enc",
-  "nombre": "Estatuto del Empleado Público I α.apkg",
-  "mazo": "Proyecto α::Estatuto del Empleado Público I α",
-  "tipo": "principal",
-  "tarjetas": 114,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
-  "archivo": "Extensión de Estatuto del Empleado Público I α.apkg.enc",
-  "nombre": "Extensión de Estatuto del Empleado Público I α.apkg",
-  "mazo": "Proyecto α::Extensión de Estatuto del Empleado Público I α",
-  "tipo": "extension",
-  "tarjetas": 1,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
-  "archivo": "Estatuto del Empleado Público II α.apkg.enc",
-  "nombre": "Estatuto del Empleado Público II α.apkg",
-  "mazo": "Proyecto α::Estatuto del Empleado Público II α",
-  "tipo": "principal",
-  "tarjetas": 81,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
-  "archivo": "Procedimiento Administrativo α.apkg.enc",
-  "nombre": "Procedimiento Administrativo α.apkg",
-  "mazo": "Proyecto α::Procedimiento Administrativo α",
-  "tipo": "principal",
-  "tarjetas": 115,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque I - Tema 07 - LO 3-2007 Igualdad efectiva de mujeres y hombres",
-  "archivo": "Igualdad α.apkg.enc",
-  "nombre": "Igualdad α.apkg",
-  "mazo": "Proyecto α::Igualdad α",
-  "tipo": "principal",
-  "tarjetas": 58,
-  "actualizado": "2026-12-11"
- },
- {
-  "tema": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
-  "archivo": "Prevención de Riesgos Laborales α.apkg.enc",
-  "nombre": "Prevención de Riesgos Laborales α.apkg",
-  "mazo": "Proyecto α::Prevención de Riesgos Laborales α",
-  "tipo": "principal",
-  "tarjetas": 90,
-  "actualizado": "2026-12-11"
- }
+  {
+    "tema": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "archivo": "Conceptos Básicos de Electricidad α.apkg.enc",
+    "nombre": "Conceptos Básicos de Electricidad α.apkg",
+    "mazo": "Proyecto α::Conceptos Básicos de Electricidad α",
+    "tipo": "principal",
+    "tarjetas": 594,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
+    "archivo": "Extensión de Conceptos Básicos de Electricidad α.apkg.enc",
+    "nombre": "Extensión de Conceptos Básicos de Electricidad α.apkg",
+    "mazo": "Proyecto α::Extensión de Conceptos Básicos de Electricidad α",
+    "tipo": "extension",
+    "tarjetas": 23,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque II - Tema 19 - Infraestructuras eléctricas",
+    "archivo": "Infraestructuras Eléctricas α.apkg.enc",
+    "nombre": "Infraestructuras Eléctricas α.apkg",
+    "mazo": "Infraestructuras Eléctricas α",
+    "tipo": "principal",
+    "tarjetas": 567,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque II - Tema 19 - Infraestructuras eléctricas",
+    "archivo": "Extensión de Infraestructuras Eléctricas α.apkg.enc",
+    "nombre": "Extensión de Infraestructuras Eléctricas α.apkg",
+    "mazo": "Extensión de Infraestructuras Eléctricas α",
+    "tipo": "extension",
+    "tarjetas": 3,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "archivo": "ACS α.apkg.enc",
+    "nombre": "ACS α.apkg",
+    "mazo": "Proyecto α::ACS α",
+    "tipo": "principal",
+    "tarjetas": 476,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+    "archivo": "Extensión de ACS α.apkg.enc",
+    "nombre": "Extensión de ACS α.apkg",
+    "mazo": "Proyecto α::Extensión de ACS α",
+    "tipo": "extension",
+    "tarjetas": 1,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "archivo": "Gas Natural α.apkg.enc",
+    "nombre": "Gas Natural α.apkg",
+    "mazo": "Proyecto α::Gas Natural α",
+    "tipo": "principal",
+    "tarjetas": 382,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
+    "archivo": "Extensión de Gas Natural α.apkg.enc",
+    "nombre": "Extensión de Gas Natural α.apkg",
+    "mazo": "Proyecto α::Extensión de Gas Natural α",
+    "tipo": "extension",
+    "tarjetas": 12,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque II - Tema 22 - Instalaciones de la edificación. Agua fría consumo humano (AFCH)",
+    "archivo": "Agua Fría α.apkg.enc",
+    "nombre": "Agua Fría α.apkg",
+    "mazo": "Proyecto α::Agua Fría α",
+    "tipo": "principal",
+    "tarjetas": 475,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque II - Tema 22 - Instalaciones de la edificación. Agua fría consumo humano (AFCH)",
+    "archivo": "Extensión de Agua Fría α.apkg.enc",
+    "nombre": "Extensión de Agua Fría α.apkg",
+    "mazo": "Proyecto α::Extensión de Agua Fría α",
+    "tipo": "extension",
+    "tarjetas": 9,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque II - Tema 15 - Accesos forzados. Conceptos básicos",
+    "archivo": "Accesos Forzados α.apkg.enc",
+    "nombre": "Accesos Forzados α.apkg",
+    "mazo": "Proyecto α::Accesos Forzados α",
+    "tipo": "principal",
+    "tarjetas": 417,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque II - Tema 15 - Accesos forzados. Conceptos básicos",
+    "archivo": "Extensión de Accesos Forzados α.apkg.enc",
+    "nombre": "Extensión de Accesos Forzados α.apkg",
+    "mazo": "Proyecto α::Extensión de Accesos Forzados α",
+    "tipo": "extension",
+    "tarjetas": 8,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque II - Tema 16 - Intervenciones en arbolado urbano",
+    "archivo": "Intervenciones en Arbolado Urbano α.apkg.enc",
+    "nombre": "Intervenciones en Arbolado Urbano α.apkg",
+    "mazo": "Proyecto α::Intervenciones en Arbolado Urbano α",
+    "tipo": "principal",
+    "tarjetas": 387,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque II - Tema 16 - Intervenciones en arbolado urbano",
+    "archivo": "Extensión de Intervenciones en Arbolado Urbano α.apkg.enc",
+    "nombre": "Extensión de Intervenciones en Arbolado Urbano α.apkg",
+    "mazo": "Proyecto α::Extensión de Intervenciones en Arbolado Urbano α",
+    "tipo": "extension",
+    "tarjetas": 6,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque I - Tema 01 - La Constitución Española de 1978 y Estatuto de Autonomía de la Comunidad de Madrid",
+    "archivo": "Constitución y Estatuto de Madrid α.apkg.enc",
+    "nombre": "Constitución y Estatuto de Madrid α.apkg",
+    "mazo": "Proyecto α::Constitución y Estatuto de Madrid α",
+    "tipo": "principal",
+    "tarjetas": 120,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque I - Tema 01 - La Constitución Española de 1978 y Estatuto de Autonomía de la Comunidad de Madrid",
+    "archivo": "Extensión de Constitución y Estatuto de Madrid α.apkg.enc",
+    "nombre": "Extensión de Constitución y Estatuto de Madrid α.apkg",
+    "mazo": "Proyecto α::Extensión de Constitución y Estatuto de Madrid α",
+    "tipo": "extension",
+    "tarjetas": 8,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque I - Tema 02 - Ley 7-1985 Reguladora de las Bases de Régimen Local",
+    "archivo": "Régimen Local y Capitalidad de Madrid α.apkg.enc",
+    "nombre": "Régimen Local y Capitalidad de Madrid α.apkg",
+    "mazo": "Proyecto α::Régimen Local y Capitalidad de Madrid α",
+    "tipo": "principal",
+    "tarjetas": 160,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque I - Tema 02 - Ley 7-1985 Reguladora de las Bases de Régimen Local",
+    "archivo": "Extensión de Régimen Local y Capitalidad de Madrid α.apkg.enc",
+    "nombre": "Extensión de Régimen Local y Capitalidad de Madrid α.apkg",
+    "mazo": "Proyecto α::Extensión de Régimen Local y Capitalidad de Madrid α",
+    "tipo": "extension",
+    "tarjetas": 3,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque I - Tema 03 - RDL 2-2004 Ley Reguladora de las Haciendas Locales",
+    "archivo": "Haciendas Locales α.apkg.enc",
+    "nombre": "Haciendas Locales α.apkg",
+    "mazo": "Proyecto α::Haciendas Locales α",
+    "tipo": "principal",
+    "tarjetas": 73,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque I - Tema 03 - RDL 2-2004 Ley Reguladora de las Haciendas Locales",
+    "archivo": "Extensión de Haciendas Locales α.apkg.enc",
+    "nombre": "Extensión de Haciendas Locales α.apkg",
+    "mazo": "Proyecto α::Extensión de Haciendas Locales α",
+    "tipo": "extension",
+    "tarjetas": 2,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "archivo": "Estatuto del Empleado Público I α.apkg.enc",
+    "nombre": "Estatuto del Empleado Público I α.apkg",
+    "mazo": "Proyecto α::Estatuto del Empleado Público I α",
+    "tipo": "principal",
+    "tarjetas": 114,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "archivo": "Extensión de Estatuto del Empleado Público I α.apkg.enc",
+    "nombre": "Extensión de Estatuto del Empleado Público I α.apkg",
+    "mazo": "Proyecto α::Extensión de Estatuto del Empleado Público I α",
+    "tipo": "extension",
+    "tarjetas": 1,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
+    "archivo": "Estatuto del Empleado Público II α.apkg.enc",
+    "nombre": "Estatuto del Empleado Público II α.apkg",
+    "mazo": "Proyecto α::Estatuto del Empleado Público II α",
+    "tipo": "principal",
+    "tarjetas": 81,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
+    "archivo": "Procedimiento Administrativo α.apkg.enc",
+    "nombre": "Procedimiento Administrativo α.apkg",
+    "mazo": "Proyecto α::Procedimiento Administrativo α",
+    "tipo": "principal",
+    "tarjetas": 115,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque I - Tema 07 - LO 3-2007 Igualdad efectiva de mujeres y hombres",
+    "archivo": "Igualdad α.apkg.enc",
+    "nombre": "Igualdad α.apkg",
+    "mazo": "Proyecto α::Igualdad α",
+    "tipo": "principal",
+    "tarjetas": 58,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
+    "archivo": "Prevención de Riesgos Laborales α.apkg.enc",
+    "nombre": "Prevención de Riesgos Laborales α.apkg",
+    "mazo": "Proyecto α::Prevención de Riesgos Laborales α",
+    "tipo": "principal",
+    "tarjetas": 90,
+    "actualizado": "2026-12-11"
+  },
+  {
+    "tema": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
+    "archivo": "Reglamento de Bomberos y Protección Civil α.apkg.enc",
+    "nombre": "Reglamento de Bomberos y Protección Civil α.apkg",
+    "mazo": "Proyecto α::Reglamento de Bomberos y Protección Civil α",
+    "tipo": "principal",
+    "tarjetas": 128,
+    "actualizado": "2026-12-12"
+  }
 ]
