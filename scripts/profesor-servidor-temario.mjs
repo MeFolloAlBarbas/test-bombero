@@ -32,7 +32,7 @@ export function sqlTemario(filas, lote = 40) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const salida = process.argv[2];
-  const clave = process.env.TEMARIO_CLAVE;
+  const clave = (process.env.TEMARIO_CLAVE || '').trim(); // un secreto pegado con espacio o salto de línea
   if (!salida || !clave) { console.error('Uso: TEMARIO_CLAVE=… node scripts/profesor-servidor-temario.mjs <salida.sql fuera del repo>'); process.exit(1); }
   const raiz = new URL('../', import.meta.url);
   if (resolve(salida).startsWith(resolve(new URL('.', raiz).pathname))) { console.error('La salida lleva el temario en claro: escríbela fuera del repositorio.'); process.exit(1); }
