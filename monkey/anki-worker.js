@@ -1,4 +1,4 @@
-import {analyzeAnkiFile} from './anki-import.js?v=1797099929';
+import {analyzeAnkiFile} from './anki-import.js?v=1797099958';
 
 self.addEventListener('message', async event => {
   const data = event.data || {};
