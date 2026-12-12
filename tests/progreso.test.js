@@ -19,6 +19,15 @@ test('si una hora está en los dos lados, gana la de este dispositivo', () => {
   assert.equal(F.daily.d[9].a, 2);
 });
 
+test('si una hora se respondió en dos dispositivos, gana la primera respuesta (12/12, caso del escudo)', () => {
+  const escudo = { id: 1, a: null, wa: 0, esc: 1, t: 1000 }, segunda = { id: 1, a: 1, t: 5000 };
+  assert.deepEqual(fusionar({ daily: { d: { 18: segunda } } }, { daily: { d: { 18: escudo } } }).daily.d[18], escudo);
+  assert.deepEqual(fusionar({ daily: { d: { 18: escudo } } }, { daily: { d: { 18: segunda } } }).daily.d[18], escudo);
+  // Una respuesta sin hora es de antes del cambio: es la más antigua.
+  const vieja = { id: 1, a: 0 };
+  assert.deepEqual(fusionar({ daily: { d: { 18: segunda } } }, { daily: { d: { 18: vieja } } }).daily.d[18], vieja);
+});
+
 test('no modifica lo que recibe', () => {
   const L = { stats: { 1: { ok: 0, ko: 0 } }, daily: { d: {} }, guard: {} };
   const R = { stats: { 1: { ok: 5, ko: 5 } }, daily: { d: { 9: { id: 1, a: 1 } } }, guard: { 3: 100 } };

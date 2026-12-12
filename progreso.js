@@ -7,6 +7,14 @@
   // Espera para agrupar escrituras y lecturas en la nube (guardado, ranking y lectura del perfil).
   const ESPERA_NUBE = 120000;
 
+  // De dos respuestas a la misma hora, la que se dio primero.
+  function primera(l, r) {
+    const tl = l && l.t, tr = r && r.t;
+    if (tl && tr) return tr < tl ? r : l;
+    if (tl && !tr) return r;
+    return l;
+  }
+
   function fusionar(L, R) {
     L = L || {}; R = R || {};
     // Estadísticas por pregunta: se queda el máximo de aciertos y de fallos de cada lado.
@@ -17,9 +25,16 @@
     }
     // Fallos: la unión.
     const fallos = [...new Set([...(R.fallos || []), ...(L.fallos || [])])];
-    // Días: por cada día, las horas de los dos lados; si una hora está en los dos, gana la local.
+    // Días: por cada día, las horas de los dos lados. Si una hora está en los dos (respondida en dos dispositivos),
+    // gana la que se respondió PRIMERO (12/12: cada pregunta del día se responde una sola vez; antes ganaba la local y
+    // una segunda respuesta desde otro dispositivo podía tapar la primera, p. ej. un fallo salvado por el escudo).
+    // Las respuestas llevan t (hora); una sin t es de antes del 12/12, así que es la más antigua. Sin t en ninguna, la local.
     const daily = Object.assign({}, L.daily);
-    for (const k in R.daily || {}) daily[k] = Object.assign({}, R.daily[k], (L.daily || {})[k] || {});
+    for (const k in R.daily || {}) {
+      const l = (L.daily || {})[k] || {}, r = R.daily[k], d = Object.assign({}, r, l);
+      for (const h in r) if (h in l) d[h] = primera(l[h], r[h]);
+      daily[k] = d;
+    }
     // Primer día: el más antiguo.
     const start = R.start && (!L.start || R.start < L.start) ? R.start : L.start;
     // Guardadas: gana la marca más reciente (en valor absoluto: negativa = quitada).
