@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest?v=4">
-<link rel="stylesheet" href="monkey/monkey.css?v=1797116299">
+<link rel="stylesheet" href="monkey/monkey.css?v=1797116565">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -330,7 +330,7 @@ summary{cursor:pointer}
 .gl-t.lock .gl-n{color:var(--mut);letter-spacing:.15em}.gl-t.lock .gl-d{color:var(--mut);font-size:13px}.gl-mas{font-size:13px;color:var(--mut);margin:8px 0 0}
 .gl-n,.gpt{color:#2f6f73}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .gl-n,:root:not([data-theme=light]) .gpt{color:#8fc9cb}}:root[data-theme=dark] .gl-n,:root[data-theme=dark] .gpt{color:#8fc9cb}
 .gl-n{font-size:17px}
-.seg{grid-template-columns:repeat(5,1fr)!important}.seg button{font-size:13px;padding:0 1px}
+.seg{grid-template-columns:repeat(4,1fr)!important}.seg button{font-size:13px;padding:0 1px}
 .nor{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}.nor-n{font-weight:700;font-size:17px}.nor-d{font-size:15px;line-height:1.4;margin:2px 0 4px}.nor-m{font-size:12px;color:var(--mut);margin:0 0 8px}.nor-q{background:var(--card);border-radius:8px;padding:7px 10px;font-size:14px;line-height:1.4;margin:6px 0 0}.nor-q b{color:var(--okt)}
 .lab-in{font-size:14px;color:var(--mut);margin:0 0 14px}
 .par{border:1px solid var(--line);border-radius:12px;margin:0 0 12px;overflow:hidden}.par-c{font-size:12px;color:var(--mut);padding:8px 12px 0}
@@ -548,6 +548,8 @@ input:not([type=checkbox]):not([type=radio]):focus{outline:none;border-color:var
 
 /* Botones: cuatro niveles */
 .btn{font-family:var(--bc);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:18px;border-radius:12px;padding:10px 22px;transition:filter .15s,transform .15s,box-shadow .15s}
+/* Mayúsculas condensadas solo en grande; los secundarios, en tipo frase (12/12) */
+.btn.sec{font-family:var(--bt);font-weight:600;text-transform:none;letter-spacing:0;font-size:15px}
 .btn:not(.sec){background:var(--nvac);color:var(--bg);box-shadow:0 1px 2px rgba(0,0,0,.12),0 6px 16px -8px var(--nvac)}
 .btn:not(.sec):hover{filter:brightness(1.07)}.btn:active{transform:translateY(1px)}
 .btn.sec{background:transparent;color:var(--nvac);border:1.5px solid var(--nvac)}
@@ -556,7 +558,7 @@ input:not([type=checkbox]):not([type=radio]):focus{outline:none;border-color:var
 /* Pregunta */
 .top{font-family:var(--bc);font-size:14.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;line-height:1.3;margin-bottom:14px;color:var(--mut)}
 .qhead2{margin-bottom:6px}
-.qhead2 .meta{display:inline-flex;align-items:center;gap:6px;font-family:var(--bc);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--nvac);background:var(--nvacb);padding:4px 10px;border-radius:999px}
+.qhead2 .meta{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--mut)}
 .enun{font-size:19px;line-height:1.45;font-weight:500;letter-spacing:-.005em;margin:6px 0 20px;text-wrap:pretty}
 #ops{display:grid;gap:10px;margin-bottom:14px}
 .op{display:flex;align-items:center;gap:12px;margin:0;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;font-size:16.5px;line-height:1.4;box-shadow:var(--sh1);transition:border-color .15s,background-color .15s,transform .15s}
@@ -568,14 +570,16 @@ input:not([type=checkbox]):not([type=radio]):focus{outline:none;border-color:var
 .op.okc .ol{background:var(--okt);color:var(--okb)}.op.koc .ol{background:var(--kot);color:var(--kob)}
 .res{font-family:var(--bc);font-size:18px;font-weight:800;letter-spacing:.02em;margin:14px 0 4px}
 
-/* Explicación: tarjetas teñidas con icono dibujado, sin barra lateral */
-.sec2{border:1px solid transparent;border-left-width:1px;border-radius:var(--r);padding:14px 16px 15px;margin:0 0 10px;text-wrap:pretty}
-.sec2.q{border-color:color-mix(in srgb,var(--inl) 28%,transparent)}.sec2.p{border-color:color-mix(in srgb,var(--okl) 30%,transparent)}
-.sec2.o{border-color:color-mix(in srgb,var(--kol) 30%,transparent)}.sec2.r{border-color:color-mix(in srgb,var(--wal) 35%,transparent)}
-.sec2 h4{display:flex;align-items:center;gap:7px;font-family:var(--bc);font-size:14.5px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;margin:0 0 4px}
-.sec2 h4::before{content:"";width:17px;height:17px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+/* Explicación: un solo panel neutro; solo «Ojo» lleva color (12/12) */
+.sec2,.sec2.q,.sec2.p,.sec2.r{background:color-mix(in srgb,var(--ink) 4%,transparent);border:0;border-radius:0;padding:13px 16px 14px;margin:0;text-wrap:pretty}
+.sec2.q{border-radius:var(--r) var(--r) 0 0}.sec2.r{border-radius:0 0 var(--r) var(--r);margin-bottom:14px}
+.sec2+.sec2{border-top:1px solid var(--line)}.sec2.o{background:color-mix(in srgb,var(--kol) 12%,transparent)}
+.sec2 h4,.sec2.q h4,.sec2.p h4,.sec2.r h4{display:flex;align-items:center;gap:7px;font-family:var(--bt);font-size:13.5px;font-weight:600;color:var(--mut);margin:0 0 4px}
+.sec2.o h4{color:var(--kot)}
+.sec2 h4::before{content:"";width:15px;height:15px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
 .sec2.q{--ic:var(--i-info)}.sec2.p{--ic:var(--i-bulb)}.sec2.o{--ic:var(--i-alert)}.sec2.r{--ic:var(--i-pin)}
-.sec2 mark,.enun mark{border-radius:4px;padding:0 3px}
+.sec2 mark{background:none;padding:0;color:inherit;font-weight:600;box-shadow:inset 0 -.35em 0 color-mix(in srgb,var(--hl) 55%,transparent)}
+.enun mark{border-radius:4px;padding:0 3px}
 .src{font-size:13px;margin-top:6px}
 
 /* Ranking: tu fila teñida con borde completo */
@@ -607,7 +611,7 @@ iframe{color-scheme:normal}
 .monkey-app .mk-brand{font-family:var(--bc);font-weight:800;font-size:27px;letter-spacing:.01em}
 .monkey-app .mk-library-head h2,.monkey-app .mk-view-head h2{font-family:var(--bc);font-weight:800;font-size:26px;text-transform:uppercase;letter-spacing:.01em}
 .monkey-app .mk-icon,.monkey-app .mk-sync{min-height:44px;border-radius:12px;background:var(--surf);border-color:var(--line);box-shadow:var(--sh1)}.monkey-app .mk-icon{width:44px}
-.monkey-app .mk-primary,.monkey-app .mk-secondary{font-family:var(--bc);font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:16px;min-height:44px;border-radius:12px;padding:8px 16px}
+.monkey-app .mk-primary,.monkey-app .mk-secondary{font-family:var(--bt);font-weight:600;font-size:15px;min-height:44px;border-radius:12px;padding:8px 16px}
 .monkey-app .mk-primary{box-shadow:0 1px 2px rgba(0,0,0,.12),0 6px 16px -8px var(--nvac)}
 .monkey-app .mk-secondary{background:var(--surf);border-color:var(--line);box-shadow:var(--sh1)}
 .monkey-app .mk-drop{border-radius:var(--r);border-color:var(--line)}
@@ -712,7 +716,24 @@ b.neg,.hd-sem h3 b.neg{color:var(--kot)}
 #avq{transition:height .3s cubic-bezier(.16,1,.3,1)}#avq.cerrando{overflow:hidden}
 #avq .sabq{transition:opacity .2s ease,transform .25s cubic-bezier(.16,1,.3,1)}
 #avq .sabq.fuera{opacity:0;transform:translateY(-6px)}
-.monkey-app .mk-secondary.mk-add{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;display:inline-grid;place-items:center}
+.monkey-app .mk-secondary.mk-add{min-height:44px;padding:0 16px;display:inline-flex;align-items:center;gap:6px}
+/* Inicio de Monkey (12/12): «Repartir la carga» debajo de los mazos; sin plan activo, una fila fina. Drive pendiente = punto ámbar en la nube */
+.monkey-app .mk-deck-list+.mk-rep-card,.monkey-app .mk-empty+.mk-rep-card{margin-top:14px}
+.monkey-app .mk-rep-card:not(.on) .mk-rep-main{padding-top:8px;padding-bottom:8px;min-height:0}.monkey-app .mk-rep-card:not(.on) .mk-rep-main small{display:none}
+.monkey-app[data-drive-pend="1"] .mk-cloud{position:relative}
+.monkey-app[data-drive-pend="1"] .mk-cloud::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#e0a43a;box-shadow:0 0 0 2px var(--bg)}
+/* Monkey es una pestaña (12/12): sin fila de marca; al estudiar se esconden las barras de la web (vuelven con «‹ Biblioteca») */
+.monkey-app .mk-brand{display:none}.monkey-app .mk-top{justify-content:flex-end;border-bottom:0;padding-bottom:4px;margin-bottom:10px}
+body:has(#app .monkey-app[data-view="study"]) :is(header,.seg),#app .monkey-app[data-view="study"] .mk-top{display:none}
+#app .monkey-app[data-view="study"] .mk-content-frame{height:calc(100vh - 230px);height:calc(100dvh - 230px)}
+#app .monkey-app[data-view="study"] .mk-study-top>strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
+/* Repaso de las preguntas del día, al final de Hoy (12/12) */
+.repaso{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 14px;margin:18px 0 4px;font-size:14px;color:var(--mut)}
+.repaso a{color:var(--ink);text-decoration:none;font-weight:500}.repaso a:hover{text-decoration:underline;text-underline-offset:3px}
+/* Subpestañas del repaso: texto con raya bajo la activa, sin caja */
+.seg{background:none;border:0;box-shadow:none;padding:0;border-bottom:1px solid var(--line);border-radius:0;backdrop-filter:none}
+.seg button{border-radius:0;background:none;box-shadow:none;min-height:38px;font-size:14px;position:relative}
+.seg button.on{background:none;box-shadow:none;color:var(--ink);font-weight:600}
 /* Zonas táctiles */
 .bm{min-width:44px}.showpin{min-height:44px}.showpin input{width:20px;height:20px}
 .cico:focus-visible{outline:2px solid var(--nvac);outline-offset:2px}
@@ -750,9 +771,9 @@ background:radial-gradient(min(420px,60vw) 230px at calc(50% - min(260px,30vw)) 
 -webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent);animation:brasa 26s ease-in-out infinite;will-change:transform}
 @keyframes brasa{0%,100%{transform:translate3d(-2%,-2%,0)}50%{transform:translate3d(2%,2%,0)}}
 /* Sin desenfoque de fondo (11/12): detrás solo hay el degradado del fondo, que se ve igual sin él, y el desenfoque era lo que más frenaba al cambiar de pestaña en el móvil */
-.gl,.opo,header .tabs,.seg,.terr-seg,.stat,.nv-tt{background:var(--gl);border:1px solid var(--gl-b);box-shadow:inset 0 1px 0 var(--gl-hi),var(--gl-sh)}
-header .tabs,.seg,.terr-seg{border-radius:16px;padding:5px}
-header .tabs a[aria-current],.seg button.on,.terr-seg button[aria-selected=true]{background:var(--gl-on);box-shadow:inset 0 1px 0 var(--gl-hi),inset 0 -1px 0 rgba(0,0,0,.18)}
+.gl,.opo,header .tabs,.terr-seg,.stat,.nv-tt{background:var(--gl);border:1px solid var(--gl-b);box-shadow:inset 0 1px 0 var(--gl-hi),var(--gl-sh)}
+header .tabs,.terr-seg{border-radius:16px;padding:5px}
+header .tabs a[aria-current],.terr-seg button[aria-selected=true]{background:var(--gl-on);box-shadow:inset 0 1px 0 var(--gl-hi),inset 0 -1px 0 rgba(0,0,0,.18)}
 .terr-seg button[aria-selected=true]{position:relative}
 .stat{border-radius:16px;padding:calc(12px*var(--k,1)) 8px calc(10px*var(--k,1))}
 #homeW .stats{margin-bottom:calc(18px*var(--k,1))}
@@ -901,18 +922,18 @@ html.hv-on{overflow:hidden}
 .dsum .hd-dots.big{flex:1;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px}.dsum .hd-dots.big i{width:auto;height:22px;border-radius:5px}
 @media(prefers-reduced-motion:reduce){body::before,.cd b,.tira .sig i{animation:none}}
 </style>
-<script>const APPV='1797116299';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
+<script>const APPV='1797116565';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>try{var t=localStorage.getItem('bm-tema');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
-<header><div class="in"><span class="masc"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">Test Bombero Madrid</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Bombero Especialista Madrid: cambiar oposición">Bombero Especialista Madrid <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false">CPEIS Toledo</button><button type="button" role="menuitemradio" data-opo="asturias" aria-checked="false">Bombero SEPA Asturias</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Laboratorio</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page')})()</script>
+<header><div class="in"><span class="masc"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">Test Bombero Madrid</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Bombero Especialista Madrid: cambiar oposición">Bombero Especialista Madrid <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false">CPEIS Toledo</button><button type="button" role="menuitemradio" data-opo="asturias" aria-checked="false">Bombero SEPA Asturias</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Monkey</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page')})()</script>
 <main id="app"><p class="empty" role="status">Cargando preguntas…</p></main>
 <script src="firebase-config.js"></script>
-<script src="dia.js?v=1797116299"></script>
-<script src="texto.js?v=1797116299"></script>
-<script src="progreso.js?v=1797116299"></script>
-<script src="banco.js?v=1797116299"></script>
+<script src="dia.js?v=1797116565"></script>
+<script src="texto.js?v=1797116565"></script>
+<script src="progreso.js?v=1797116565"></script>
+<script src="banco.js?v=1797116565"></script>
 <script>
 {
 const LS='bm-test-v1',HOURS=Dia.HORAS;
@@ -925,7 +946,7 @@ window.MonkeyContext=()=>({pid:PID||lsGet('pid')||'',uid:FS?.uid||'',name:NAME||
 // para que un marcador antiguo siga funcionando y para que ningún dato se mezcle con el de Madrid.
 const OPO_KEY='opo';
 const OPOS={
-  madrid:{id:'madrid',nombre:'Bombero Especialista Madrid',titulo:'Test Bombero Madrid',inicio:'#inicio',nav:[['#inicio','Hoy'],['#tarjetas','Laboratorio'],['#ranking','Ranking']],admin:true},
+  madrid:{id:'madrid',nombre:'Bombero Especialista Madrid',titulo:'Test Bombero Madrid',inicio:'#inicio',nav:[['#inicio','Hoy'],['#tarjetas','Monkey'],['#ranking','Ranking']],admin:true},
   toledo:{id:'toledo',nombre:'CPEIS Toledo',titulo:'CPEIS Toledo',inicio:'#toledo/territorio',nav:[['#toledo/territorio','Territorio'],['#toledo/monkey','Monkey']],admin:false},
   // 12/12 (usuario): Asturias (SEPA, BOPA 11/12/2026, 159 plazas) entra como oposición aparte, igual que Toledo. De momento solo Monkey.
   asturias:{id:'asturias',nombre:'Bombero SEPA Asturias',titulo:'Bombero SEPA Asturias',inicio:'#asturias/monkey',nav:[['#asturias/monkey','Monkey']],admin:false}
@@ -1454,7 +1475,7 @@ function render(){
   if(!h.startsWith('ranking'))RK.vista=0;
   if(h!=='ranking')stopRanking();
   if(h!=='desempate'&&h!=='practica'&&DSPJ)dspStop();
-  if(h==='hoy'||h==='inicio'||!h)home();else if(h.startsWith('dia-'))day(h.slice(4));else if(h==='historial')history();else if(h==='tarjetas')tarjetas();else if(h==='ranking')ranking();else if(h==='admin')admin();else if(h==='desempate')desempate();else if(h==='practica')practica();else home();
+  if(h==='hoy'||h==='inicio'||!h)home();else if(h.startsWith('dia-'))day(h.slice(4));else if(h==='historial')history();else if(h==='tarjetas'){if(GL.sub!=='glosario-interno')GL.sub='glos';tarjetas()}else if(h.startsWith('repaso')){const k=h.slice(7);GL.sub=REPASO.some(x=>x[0]===k)?k:'tj';tarjetas()}else if(h==='ranking')ranking();else if(h==='admin')admin();else if(h==='desempate')desempate();else if(h==='practica')practica();else home();
   paintTabs();hdrChu();pintaLlama();if(h!=='desempate'&&h!=='practica'&&needTirada())showMaquina()
 }
 function go(h){if(location.hash==='#'+h)render();else location.hash=h}
@@ -1863,7 +1884,7 @@ function home(){
   if(p){
     const {key,hour}=madrid(),n=hrs(key).filter(x=>abre(x)<=hour&&!(S.daily[key]||{})[x]&&slotQ(key,x)).length;
     app.innerHTML=`<div class="start"><p>Tienes <b>${n}</b> pregunta${n>1?'s':''} pendiente${n>1?'s':''}</p>
-      <button class="go go2" id="bGo">Comenzar</button></div>${avisoUnico()}`;bindPush();bindComBar();
+      <button class="go go2" id="bGo">Comenzar</button></div>${avisoUnico()}${repasoHtml()}`;bindPush();bindComBar();
     document.getElementById('bGo').onclick=irPendiente;return}
   const {key,hour}=madrid(),sun=dow(key)===0,nxt=HOURS.find(x=>x>hour);
   const vals=Object.values(S.stats),ok=vals.reduce((a,s)=>a+s.ok,0),ko=vals.reduce((a,s)=>a+s.ko,0);
@@ -1876,7 +1897,7 @@ function home(){
     ${(()=>{/* Tu nota (28/11): sobre las preguntas que has respondido esta semana; el ranking sigue contando todas */const mx=w&&w.resp;if(!mx)return '<div class="stat"><b aria-label="Sin nota todavía">—</b><span>Tu nota</span></div>';const v=Math.round(Math.max(0,w.neta)/mx*1000)/100;return `<div class="stat"><b style="color:${v>=8.51?'var(--okt)':'var(--kot)'}">${v.toFixed(2).replace('.',',')}</b><span>Tu nota</span></div>`})()}
   </div>
   <div id="dsp"></div><div id="nov"></div>
-  ${avisoUnico()}</div>
+  ${avisoUnico()}${repasoHtml()}</div>
   <div id="pie" style="margin-top:auto;padding-top:calc(14px*var(--k,1));width:fit-content;max-width:100%;margin-left:auto;margin-right:auto">
   ${syncNote?`<p class="note" style="margin:0 0 6px">${syncNote}</p>`:''}
   <div class="pie2"><nav class="cta2 gl" aria-label="Cuenta">${FS&&FS.prot?'<span class="gprot" title="Perfil protegido con Google" aria-label="Perfil protegido con Google"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span>':'<a href="#" id="chName">Cambiar PIN</a>'}<a href="#" id="chNom">Cambiar nombre</a><a href="#" id="lo">Salir</a></nav><span class="pie2b"><a href="#practica" class="mate2 gl" title="Practicar el minijuego" aria-label="Practicar el minijuego">+ − × ÷</a>${temaBtn()}</span></div><p class="legal"><a href="privacidad.html">Privacidad</a></p></div></div>`;
@@ -1972,23 +1993,23 @@ function tarjetasLista(){
   return L.sort((a,b)=>b.t-a.t)}
 const TJ={idx:0};
 function tjMover(d){const i=TJ.idx+d;if(TJ.busy||i<0||i>=(TJ.n||0))return;const wr=document.getElementById('tjW');const ir=()=>{TJ.idx=i;TJ.dir=d;tarjetas();TJ.dir=0;TJ.busy=false};if(!wr||matchMedia('(prefers-reduced-motion:reduce)').matches){ir();return}TJ.busy=true;wr.classList.add('tj-out');setTimeout(ir,270)}
-document.addEventListener('keydown',e=>{if(GL.sub!=='tj'&&location.hash==='#tarjetas')return;if(e.repeat&&location.hash==='#tarjetas'&&[' ','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();return}if(GL.sub==='glos'||location.hash!=='#tarjetas'||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||''))return;const cd=document.getElementById('tjC');if(!cd)return;
+document.addEventListener('keydown',e=>{if(GL.sub!=='tj'&&location.hash.startsWith('#repaso'))return;if(e.repeat&&location.hash.startsWith('#repaso')&&[' ','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();return}if(GL.sub==='glos'||!location.hash.startsWith('#repaso')||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||''))return;const cd=document.getElementById('tjC');if(!cd)return;
   // (8/12) En Fallos la respuesta larga se desplaza con las flechas del ordenador; sin barra visible.
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){const face=cd.querySelector(cd.classList.contains('flip')?'.tj-back':'.tj-face:not(.tj-back)');if(face&&face.scrollHeight>face.clientHeight+2){e.preventDefault();face.scrollBy({top:(e.key==='ArrowDown'?1:-1)*Math.max(48,Math.round(face.clientHeight*.5)),behavior:'smooth'});}return}
   if(e.key==='ArrowRight'){e.preventDefault();tjMover(1)}else if(e.key==='ArrowLeft'){e.preventDefault();tjMover(-1)}else if(e.key===' '||e.code==='Space'){e.preventDefault();cd.classList.toggle('flip')}});
 
 function tarjetas(){
   run=null;homeBtn.hidden=true;gCerrar();
-  const seg=`<div class="seg">${[['glos','Monkey'],['tj','Fallos'],['par','Parecidos'],['err','Erratas'],['nor','Normas']].map(([k,t])=>`<button data-s="${k}" class="${GL.sub===k?'on':''}">${t}</button>`).join('')}</div>`;
+  const seg=REPASO.some(x=>x[0]===GL.sub)?`<div class="seg">${REPASO.map(([k,t])=>`<button data-s="${k}" class="${GL.sub===k?'on':''}">${t}</button>`).join('')}</div>`:'';
   // Pulsar «Monkey» estando ya en Monkey lleva a su biblioteca (desde estudiar, configuración, estadísticas…).
-  const segBind=()=>app.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{if(b.dataset.s==='glos'&&GL.sub==='glos'&&window.MonkeyHome){window.MonkeyHome();return}GL.sub=b.dataset.s;tarjetas()});
-  if(GL.sub==='glos'){if(window.MK_EL&&app.contains(window.MK_EL)&&app.querySelector('.seg button.on[data-s=glos]'))return;app.innerHTML=seg+'<div id="monkey-slot"></div>';segBind();const slot=document.getElementById('monkey-slot');
+  const segBind=()=>app.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{location.hash='repaso-'+b.dataset.s});
+  if(GL.sub==='glos'){if(window.MK_EL&&app.contains(window.MK_EL)&&!app.querySelector('.seg'))return;app.innerHTML=seg+'<div id="monkey-slot"></div>';segBind();const slot=document.getElementById('monkey-slot');
       /* Un único contenedor para Monkey durante toda la visita: si la web se vuelve a pintar (al cargar o al refrescar), se recoloca
          el mismo, sin abrir Monkey dos veces a la vez (eso dejaba «Abriendo Monkey…» para siempre) ni perder la tarjeta en curso. */
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty" role="status">Abriendo Monkey…</p>';}
       slot.replaceWith(el);
       fotoMonkey(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797116299').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797116565').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();segBind();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();segBind();return}
@@ -2360,6 +2381,9 @@ function avisoQ(){
 
 // ===== glosario =====
 const GL={sub:'glos',busca:'',tema:'Todos',flash:null};
+// Repaso de las preguntas del día (12/12): se abre desde Hoy; Monkey tiene su propia pestaña.
+const REPASO=[['tj','Fallos'],['par','Parecidos'],['err','Erratas'],['nor','Normas']];
+const repasoHtml=()=>`<nav class="repaso" aria-label="Repasar"><span>Repasar</span>${REPASO.map(([k,t])=>`<a href="#repaso-${k}">${t}</a>`).join('')}</nav>`;
 const gNorm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function glosPrep(){GLOS.forEach((g,i)=>{g.i=i;g.re=g.a.map(a=>new RegExp('(^|[^\\wáéíóúüñÁÉÍÓÚÜÑ])('+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![\\wáéíóúüñÁÉÍÓÚÜÑ])',/^[A-Z0-9./]+$/.test(a)?'':'i'))})}
 function gTexto(q){const t=x=>(x||'').replace(/<[^>]+>/g,' ');return [q.q,...q.o,q.o4,t(q.que),t(q.porque),t(q.ojo),t(q.rec)].join(' ')}
@@ -2444,7 +2468,7 @@ function alertaPanel(t){const m=document.getElementById('amsg');if(m){m.style.co
 // ===== preguntas guardadas en tus tarjetas =====
 const BMSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 function bmBtn(id){return `<button class="bm${guardada(id)?' on':''}" data-bm="${id}" aria-label="Guardar pregunta">${guardada(id)?'<span>Guardada</span>':''}${BMSVG}</button>`}
-function bmClick(bk,id){if(guardada(id)){confirmarQuitar(()=>{toggleGuardar(id);bk.classList.remove('on');bk.innerHTML=BMSVG;aviso('Quitada de Fallos')});return}const on=toggleGuardar(id);bk.classList.toggle('on',on);bk.innerHTML=(on?'<span>Guardada</span>':'')+BMSVG;if(on){bk.classList.remove('pop');void bk.offsetWidth;bk.classList.add('pop')}aviso(on?'Guardada en Laboratorio → Fallos':'Quitada de Fallos')}
+function bmClick(bk,id){if(guardada(id)){confirmarQuitar(()=>{toggleGuardar(id);bk.classList.remove('on');bk.innerHTML=BMSVG;aviso('Quitada de Fallos')});return}const on=toggleGuardar(id);bk.classList.toggle('on',on);bk.innerHTML=(on?'<span>Guardada</span>':'')+BMSVG;if(on){bk.classList.remove('pop');void bk.offsetWidth;bk.classList.add('pop')}aviso(on?'Guardada en Fallos':'Quitada de Fallos')}
 function guardada(id){return ((S.guard||{})[id]||0)>0}
 function toggleGuardar(id){S.guard=S.guard||{};const on=!guardada(id);S.guard[id]=on?Date.now():-Date.now();save();return on}
 // Las ventanas emergentes se cierran también con el botón «atrás» del móvil
@@ -2625,6 +2649,7 @@ setInterval(()=>{if(!BANK.length)return;const m=madrid(),hk=m.key+'-'+m.hour;if(
 function chkPend(){if(!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ)showMaquina();const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
 homeBtn.onclick=()=>go(oposicion().inicio.slice(1));
 window.addEventListener('hashchange',render);
+document.getElementById('tabs').addEventListener('click',e=>{if(e.target.closest('a[href="#tarjetas"]')&&location.hash==='#tarjetas'&&GL.sub==='glos'&&window.MonkeyHome)window.MonkeyHome()});
 loadLocal();
 if(!S.start){S.start=madrid().key}
 try{NAME=localStorage.getItem(LS+'-nombre')||''}catch(e){}

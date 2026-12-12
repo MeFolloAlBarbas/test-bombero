@@ -7,14 +7,16 @@ import {fileURLToPath} from 'node:url';
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const read=name=>fs.readFileSync(path.join(root,name),'utf8');
 
-test('Monkey sustituye únicamente la pestaña Glosario dentro de Laboratorio',()=>{
+test('Monkey es la pestaña #tarjetas y el repaso de las preguntas (Fallos, Parecidos, Erratas, Normas) se abre desde Hoy',()=>{
   const html=read('index.html');
-  assert.match(html,/\['glos','Monkey'\]/);
+  assert.match(html,/<a href="#tarjetas">Monkey<\/a>/);
+  assert.match(html,/\['#tarjetas','Monkey'\]/);
+  assert.match(html,/const REPASO=\[\['tj','Fallos'\],\['par','Parecidos'\],\['err','Erratas'\],\['nor','Normas'\]\]/);
+  assert.match(html,/h\.startsWith\('repaso'\)/);
   assert.match(html,/import\('\.\/monkey\/main\.js(\?v=\d+)?'\)/);
   assert.match(html,/glosario-interno/);
   assert.match(html,/function glosarioHtml\(/);
   assert.ok(fs.existsSync(path.join(root,'glosario.json')));
-  assert.doesNotMatch(html,/\['monkey','Monkey'\]/i,'No debe crearse otra pestaña superior');
 });
 
 test('la integración reutiliza la identidad existente y mantiene el CSS modular',()=>{
@@ -83,9 +85,9 @@ test('el único Service Worker conserva Firebase Messaging e incorpora los módu
 
 test('Monkey registra el mismo Service Worker existente para habilitar la caché offline',async()=>{const fs=await import('node:fs');const main=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8');const worker=fs.readFileSync(new URL('../firebase-messaging-sw.js',import.meta.url),'utf8');assert.match(main,/new URL\('\.\.\/firebase-messaging-sw\.js',import\.meta\.url\)/);assert.match(main,/serviceWorker\.register\(workerUrl/);assert.match(worker,/const APP_CACHE = 'tbm-app-shell-v8'/);assert.match(worker,/'monkey\/media-utils\.js'/);assert.match(worker,/notificationclick/);});
 
-test('la biblioteca conserva Importar Mazo como acción principal y edición manual como acción secundaria',()=>{
+test('la biblioteca tiene Añadir con Importar mazo como primera acción y edición manual como acción secundaria',()=>{
   const main=read('monkey/main.js');
-  assert.match(main,/data-action="import">Importar Mazo/);
+  assert.match(main,/data-action="add-menu"[^>]*>Añadir.*data-action="import">Importar mazo/);
   assert.match(main,/data-action="create-card">Crear tarjeta/);
   assert.match(main,/data-action="save-card"/);
   assert.match(main,/type:isNew\?'create':'edit-note',entityType:isNew\?'card':'note'/);
