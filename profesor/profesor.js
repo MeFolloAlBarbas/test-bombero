@@ -46,8 +46,35 @@ export function extracto(texto, consulta, max = 450) {
   return texto2;
 }
 
+// Sinónimos para buscar: el alumno pregunta con sus palabras («apagar») y el temario usa otras
+// («extinción»). Solo amplían la búsqueda; no cambian lo que se responde.
+const SINONIMOS = [
+  'apagar apaga apagan apagado extinguir extingue extincion extintor',
+  'quemar quema arder arde combustion inflamar',
+  'calentar calienta caliente calor temperatura',
+  'pesar pesa pesado pesada ligero densidad',
+  'ahogar ahoga asfixia sofocacion',
+  'respirar respiracion respiratoria',
+  'chispa ignicion encendido',
+  'humo humos gases',
+  'electrocucion electrocutar descarga contacto electrico',
+  'derrumbe colapso hundimiento ruina',
+  'grieta grietas fisura fisuras',
+  'herido herida victima paciente',
+  'escalera autoescala',
+  'cuerda cuerdas cordino',
+].map(l => [...new Set(tokenizar(l))]);
+export function ampliar(consulta) {
+  const t = new Set(tokenizar(consulta));
+  const extra = SINONIMOS.filter(g => g.some(x => t.has(x))).flat().filter(x => !t.has(x));
+  return extra.length ? `${consulta} ${[...new Set(extra)].join(' ')}` : consulta;
+}
+
 // Palabras que no dicen de qué va la duda («no entiendo», «explícame», «qué es»…).
 const GENERICAS = new Set(tokenizar('entiendo entender entiende explica explícame explicame explicar significa significado sirve funciona hace pasa cosa duda dudas bien'));
+
+// Misma palabra con distinta terminación que el normalizador no une («gas»/«gase», «viga»/«vigas»).
+const parecidas = (a, b) => a === b || (Math.min(a.length, b.length) >= 3 && Math.abs(a.length - b.length) <= 2 && (a.startsWith(b) || b.startsWith(a)));
 
 // Frases de un texto de ficha (las negritas **…** pueden abrir frase).
 const frasesDe = s => String(s ?? '').split(/(?<=[.!?])\s+(?=[¿¡*«(\dA-ZÁÉÍÓÚÑ])/).map(x => x.trim()).filter(x => x.length > 2);
@@ -60,9 +87,12 @@ const frasesDe = s => String(s ?? '').split(/(?<=[.!?])\s+(?=[¿¡*«(\dA-ZÁÉ�
 export function enfocar(ficha, texto, {modo = 'facil', max = 3} = {}) {
   const q = [...new Set(tokenizar(texto))].filter(t => !GENERICAS.has(t));
   if (!ficha || !q.length) return null;
-  const cubre = s => { const t = new Set(tokenizar(s)); return q.filter(x => t.has(x)).length; };
+  const cubre = s => { const t = tokenizar(s); return q.filter(x => t.some(y => parecidas(x, y))).length; };
   const titulo = cubre(ficha.concepto);
   if (titulo === q.length) return null; // duda general sobre lo que la ficha nombra: la ficha entera
+  // Una duda frecuente de la ficha que coincide con la del alumno es la mejor respuesta.
+  const dudas = (ficha.dudas || []).map(d => ({...d, p2: cubre(d.p)})).sort((a, b) => b.p2 - a.p2);
+  if (dudas.length && dudas[0].p2 >= Math.max(2, Math.ceil(q.length * 0.6)) && dudas[0].p2 > titulo) return dudas[0].r;
   if (modo === 'porque' && cubre(ficha.porque) >= Math.max(1, titulo)) return null; // el porqué ya responde
   const candidatas = [ficha.sencillo, ficha.porque, ...(ficha.trampas || [])]
     .flatMap(frasesDe).map((f, i) => ({f, i, p: cubre(f)}))
@@ -93,11 +123,11 @@ export class Profesor {
     let fichas = [];
     if (this.indiceFichas) {
       const seguras = new Set(fichasSeguras(this.fichas, pendiente).map(f => f.id));
-      fichas = this.indiceFichas.buscar(consulta, {k: 2, filtro: d => seguras.has(d.id)})
+      fichas = this.indiceFichas.buscar(ampliar(consulta), {k: 2, filtro: d => seguras.has(d.id)})
         .filter(r => r.puntos >= this.umbralFicha)
         .map(r => ({...this.fichas.find(f => f.id === r.id), puntos: r.puntos}));
     }
-    const fragmentos = this.temario ? buscarTemario(this.temario, consulta, {k}) : [];
+    const fragmentos = this.temario ? buscarTemario(this.temario, ampliar(consulta), {k}) : [];
     const ids = new Set(fichas.flatMap(f => f.externo || []));
     const externo = this.externo.filter(e => ids.has(e.id));
     return {fichas, fragmentos, externo};
@@ -128,12 +158,19 @@ export class Profesor {
     const fuentes = [...new Set([
       ...(ficha ? ficha.citas.map(citaCorta) : material.fragmentos.slice(0, 2).map(f => citaCorta({manual: this.temario.manuales[f.manual], pagina: f.pagina}))),
     ])];
+    const enfocada = ficha && (modo === 'facil' || modo === 'porque') ? enfocar(ficha, texto, {modo}) : null;
+    // Con una respuesta parcial, solo las páginas de la ficha que el temario también da para la duda.
+    if (enfocada && ficha.citas.length > 1 && this.temario) {
+      const tema = s => (String(s).match(/Temas? [\d y]+/) || [''])[0];
+      const paginas = new Set(material.fragmentos.map(f => `${tema(this.temario.manuales[f.manual])}|${f.pagina}`));
+      const propias = ficha.citas.filter(c => paginas.has(`${tema(c.manual)}|${c.pagina}`));
+      fuentes.splice(0, fuentes.length, ...new Set((propias.length ? propias : ficha.citas.slice(0, 1)).map(citaCorta)));
+    }
     const usadas = this.usadas.get(clave) || [];
     const estrategia = modo === 'noEntiendo' ? siguienteEstrategia(usadas) : null;
     if (estrategia) this.usadas.set(clave, [...usadas, estrategia]);
 
     // Respuesta base, sin modelo: la ficha o, si no hay, el fragmento del temario.
-    const enfocada = ficha && (modo === 'facil' || modo === 'porque') ? enfocar(ficha, texto, {modo}) : null;
     const base = enfocada
       ? `${enfocada}\n\n(De la ficha «${ficha.concepto}».)`
       : ficha

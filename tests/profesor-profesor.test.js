@@ -133,3 +133,13 @@ test('enfocar: «no entiendo X» con X en el título da la ficha entera; una dif
   assert.match(e, /punto de inflamación/);
   assert.doesNotMatch(e, /tetraedro|LII/);
 });
+
+test('sinónimos: «apagar» también busca «extinción»; dudas frecuentes de la ficha responden directo', async () => {
+  const {ampliar, enfocar} = await import('../profesor/profesor.js');
+  assert.match(ampliar('por qué el agua apaga el fuego'), /extincion/);
+  assert.equal(ampliar('plano neutro'), 'plano neutro');
+  const conDuda = {...FICHA, concepto: 'Propiedades del agua: viscosidad y Pascal',
+    dudas: [{p: '¿Por qué la viscosidad de un gas sube al calentarlo?', r: 'En un gas las moléculas están separadas y la viscosidad viene de los choques entre capas; con más temperatura chocan más y frenan más.'}]};
+  assert.match(enfocar(conDuda, 'por qué sube la viscosidad de los gases si los calientas'), /choques entre capas/);
+  assert.equal(enfocar(conDuda, 'no entiendo la viscosidad y Pascal'), null, 'duda general: ficha entera');
+});

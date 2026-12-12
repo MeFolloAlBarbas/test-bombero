@@ -682,7 +682,7 @@ const {descifrar} = __m["temario"];
 
 const NIVELES = ['basico', 'examen'];
 const TIPOS_ESQUEMA = ['pasos', 'arbol', 'tabla'];
-const MAX = {concepto: 90, porque: 700, sencillo: 700, analogia: 400, limite: 300, regla: 160, explica: 400, trampa: 300, paso: 220};
+const MAX = {concepto: 90, porque: 700, sencillo: 700, analogia: 400, limite: 300, regla: 160, explica: 400, trampa: 300, paso: 220, duda: 160, respuesta: 600};
 
 const esTexto = (v, min = 1, max = Infinity) => typeof v === 'string' && v.trim().length >= min && v.length <= max;
 const conHtml = v => /<[a-z/][^>]*>/i.test(v);
@@ -734,6 +734,8 @@ function validarFicha(f, contexto = {}) {
   err.push(...validarEsquema(f.esquema).map(e => p + e));
   if (!f.mnemotecnia || !esTexto(f.mnemotecnia.regla, 3, MAX.regla) || !esTexto(f.mnemotecnia.explica, 10, MAX.explica)) err.push(p + 'mnemotecnia: necesita regla y explicación');
   if (!Array.isArray(f.trampas) || !f.trampas.length || !f.trampas.every(t => esTexto(t, 10, MAX.trampa))) err.push(p + 'trampas: al menos una, con texto');
+  // Dudas frecuentes (opcional): {p: la duda como la diría el alumno, r: la respuesta, con el porqué}.
+  if (f.dudas !== undefined && (!Array.isArray(f.dudas) || !f.dudas.every(d => d && esTexto(d.p, 8, MAX.duda) && esTexto(d.r, 30, MAX.respuesta)))) err.push(p + `dudas: lista de {p ≤ ${MAX.duda}, r entre 30 y ${MAX.respuesta}}`);
   if (!Array.isArray(f.preguntas) || !f.preguntas.length || !f.preguntas.every(Number.isInteger)) err.push(p + 'preguntas: lista de ids del banco');
   else if (contexto.preguntas) {
     const faltan = f.preguntas.filter(id => !contexto.preguntas.has(id));
@@ -757,7 +759,7 @@ function validarFicha(f, contexto = {}) {
   if (f.diferencia !== undefined && (!esTexto(f.diferencia.temario, 10) || !esTexto(f.diferencia.realidad, 10))) err.push(p + 'diferencia: temario y realidad');
   // Texto plano: el panel lo pinta sin HTML (las negritas se marcan con **…**).
   const textos = [f.concepto, f.porque, f.sencillo, f.analogia && f.analogia.texto, f.analogia && f.analogia.limite,
-    f.mnemotecnia && f.mnemotecnia.regla, f.mnemotecnia && f.mnemotecnia.explica, ...(f.trampas || [])].filter(x => typeof x === 'string');
+    f.mnemotecnia && f.mnemotecnia.regla, f.mnemotecnia && f.mnemotecnia.explica, ...(f.trampas || []), ...(f.dudas || []).flatMap(d => [d && d.p, d && d.r])].filter(x => typeof x === 'string');
   if (textos.some(conHtml)) err.push(p + 'sin HTML: usa texto plano');
   return err;
 }
@@ -784,7 +786,7 @@ async function abrirTemaCifrado(buf, clave, sutil) {
   return json;
 }
 
-const textoBusqueda = f => [f.porque, f.sencillo, f.analogia && f.analogia.texto, ...(f.trampas || []),
+const textoBusqueda = f => [f.porque, f.sencillo, f.analogia && f.analogia.texto, ...(f.trampas || []), ...(f.dudas || []).flatMap(d => [d.p, d.r]),
   f.esquema && JSON.stringify(f.esquema).replace(/"[a-z]+":|[{}[\]",]/g, ' ')].filter(Boolean).join(' ');
 
 function indexarFichas(fichas) {
