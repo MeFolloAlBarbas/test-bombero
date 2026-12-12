@@ -13,6 +13,8 @@ Glosario de los conceptos de la web y del módulo de código que manda en cada u
 - **Día hecho**: todas sus horas respondidas. **Día perfecto**: todas acertadas.
 - **Racha**: días hechos seguidos hasta hoy, sin contar domingos ni días sin plan; hoy sin acabar no la rompe. `Dia.racha`. Se muestra como el número incandescente de la cabecera.
 
+- **Banco**: las preguntas y el plan que ve la web, con su origen (servidor o **copia guardada** en el navegador). Si el servidor no responde, se sigue con la copia (aunque le falten horas) y se reintenta cada minuto. `banco.js` (`Banco.crear`); la pantalla solo pone los adaptadores (servidor y copia) y reacciona a sus avisos (`inicio`, `actualizado`, `refresco`, `error`).
+
 ## Progreso y nube
 
 - **Progreso de Madrid**: el estado `S` de cada persona (estadísticas, fallos, días, guardadas, desempates, tirada, gastos, tachones). Se guarda en el navegador y en Firestore.
