@@ -2,6 +2,11 @@
  "tipo": "libro-indice",
  "temas": [
   {
+   "slug": "ascensores",
+   "tema": "Ascensores",
+   "fichas": 8
+  },
+  {
    "slug": "atencion-sanitaria",
    "tema": "Atención sanitaria",
    "fichas": 10
@@ -10,6 +15,11 @@
    "slug": "electricidad",
    "tema": "Electricidad",
    "fichas": 7
+  },
+  {
+   "slug": "epi",
+   "tema": "EPI",
+   "fichas": 12
   },
   {
    "slug": "hidraulica",
