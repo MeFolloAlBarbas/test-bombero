@@ -27,6 +27,7 @@ Glosario de los conceptos de la web y del módulo de código que manda en cada u
 
 - **Estado de Territorio**: tarjetas respondidas, lecciones vistas, configuración y marca de reinicio. Funciones puras en `monkey/territorio-app.js` (`estadoVacio`, `responder`, `fusionarEstados`, `reiniciarEstado`, `compactar`, `expandir`).
 - **Almacén de Territorio**: el módulo que guarda ese estado, lo persiste en el dispositivo y lo sincroniza con la nube (subida a los 8 s, lectura al volver, escucha en directo). `crearAlmacen` en `monkey/territorio-app.js`; la pantalla solo le pide cambios.
+- **Encuadre del mapa**: qué parte del mapa de Toledo se ve (el viewBox): encajar una caja, no salirse del mapa, acercar y alejar, y que los rótulos visibles no salgan cortados. Cálculo puro en `monkey/encuadre.js`; la pantalla mide y aplica.
 - **Reinicio**: borra el progreso y gana a lo antiguo que llegue de otros dispositivos.
 
 ## Monkey

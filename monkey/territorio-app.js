@@ -4,6 +4,7 @@
 // Las tarjetas se programan con answerCard() de Monkey (mismos botones e intervalos).
 import '../texto.js?v=1797101773';
 import {answerCard,localDayKey,DEFAULT_CONFIG} from './core.js?v=1797102228';
+import {encajar as encajarVista,encajarConRotulos,limitar as limitarVista,zoom as zoomVista} from './encuadre.js?v=1797102228';
 
 // 10/12 (usuario): «no debería pedir contraseña a nadie para entrar a Territorio. El temario está cifrado; el mapa, no».
 // El mapa y sus datos van sin cifrar; solo las 10 preguntas tipo examen (copiadas del documento 16 del temario) siguen
@@ -622,20 +623,18 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
   let vb={...FULL};
   const aplicar=()=>{svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);const k=FULL.w/vb.w;svg.style.setProperty('--k',k);el.querySelector('.terr-mapwrap').dataset.zoom=k>2.2?'cerca':k>1.25?'medio':'lejos';
     const px=vb.w/Math.max(1,svg.clientWidth);svg.style.setProperty('--px',px)};
-  const encajar=(box,margen=.25)=>{const r=svg.clientWidth/Math.max(1,svg.clientHeight)||1.6;let w=box.w*(1+margen),h=box.h*(1+margen);if(w/h<r)w=h*r;else h=w/r;
-    w=Math.min(Math.max(w,FULL.w/7),FULL.w*1.15);h=w/r;vb={x:box.x+box.w/2-w/2,y:box.y+box.h/2-h/2,w,h};limitar();aplicar()};
-  const limitar=()=>{vb.w=Math.min(vb.w,FULL.w*1.4);vb.h=vb.w*(svg.clientHeight/Math.max(1,svg.clientWidth)||.6);vb.x=Math.max(FULL.x-vb.w*.6,Math.min(FULL.x+FULL.w-vb.w*.4,vb.x));vb.y=Math.max(FULL.y-vb.h*.6,Math.min(FULL.y+FULL.h-vb.h*.4,vb.y))};
-  const zoom=(f,cx=vb.x+vb.w/2,cy=vb.y+vb.h/2)=>{const w=Math.max(FULL.w/40,Math.min(FULL.w*1.4,vb.w/f)),r=w/vb.w;vb={x:cx-(cx-vb.x)*r,y:cy-(cy-vb.y)*r,w,h:vb.h*r};limitar();aplicar()};
+  // Qué parte del mapa se ve: cálculo puro en encuadre.js (probado en tests/encuadre.test.js); aquí solo se mide y se aplica.
+  const opVista=()=>({pantalla:{ancho:svg.clientWidth,alto:svg.clientHeight},completo:FULL});
+  const encajar=(box,margen=.25)=>{vb=encajarVista(box,{...opVista(),margen});aplicar()};
+  const limitar=()=>{vb=limitarVista(vb,opVista())};
+  const zoom=(f,cx=vb.x+vb.w/2,cy=vb.y+vb.h/2)=>{vb=zoomVista(vb,f,cx,cy,opVista());aplicar()};
   const aUsuario=(ex,ey)=>{const r=svg.getBoundingClientRect();return [vb.x+(ex-r.left)/r.width*vb.w,vb.y+(ey-r.top)/r.height*vb.h]};
   const cajaDe=ids=>{let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const id of ids){const e=elMun.get(id)||elRio.get(id)||elEmb.get(id)||elSie.get(id)||elVia.get(id);if(!e)continue;const b=e.getBBox();x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}
     return x0<Infinity?{x:x0,y:y0,w:x1-x0,h:y1-y0}:null};
-  /* (12/12, agente de mejoras) Encajar contando también los rótulos visibles: en el móvil el nombre de una comarca del borde
-     («CAMPANA DE OROPESA») es más ancho que su trozo de mapa y salía cortado. Dos pasadas, porque el rótulo mide lo mismo en pantalla a cualquier zoom. */
-  const conRotulos=(caja,ids)=>{const set=new Set(ids);let x0=caja.x,y0=caja.y,x1=caja.x+caja.w,y1=caja.y+caja.h;
-    for(const t of gLab.querySelectorAll('.lab-com,.lab-mun')){if(!set.has(t.dataset.id)||!t.getClientRects().length)continue;const b=t.getBBox();if(!b.width)continue;
-      x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}
-    return {x:x0,y:y0,w:x1-x0,h:y1-y0}};
-  const encajarCon=(caja,ids,margen)=>{encajar(caja,margen);for(let i=0;i<3;i++)encajar(conRotulos(caja,ids),margen)};
+  // Encajar contando también los rótulos visibles («CAMPANA DE OROPESA» en el móvil): el rótulo mide lo mismo en pantalla a
+  // cualquier zoom, así que se mide con cada encuadre de prueba (por eso se aplica antes de medir).
+  const rotulosVisibles=ids=>{const set=new Set(ids),out=[];for(const t of gLab.querySelectorAll('.lab-com,.lab-mun')){if(!set.has(t.dataset.id)||!t.getClientRects().length)continue;const b=t.getBBox();if(b.width)out.push({x:b.x,y:b.y,w:b.width,h:b.height})}return out};
+  const encajarCon=(caja,ids,margen)=>{vb=encajarConRotulos(caja,v=>{vb=v;aplicar();return rotulosVisibles(ids)},{...opVista(),margen});aplicar()};
   const TODOS=[...pkg.comarcas.map(c=>c.id),...pkg.municipios.map(m=>m.id)],encajarTodo=()=>encajarCon(FULL,TODOS,.04);
   const expandir=ids=>ids.flatMap(id=>ix.by.get(id)?.cat==='comarca'?ix.by.get(id).municipios:[id]);
   new ResizeObserver(()=>{limitar();aplicar()}).observe(svg);
