@@ -123,3 +123,13 @@ test('enfocar: una duda concreta recibe solo las frases de la ficha que tratan d
   assert.match(r.texto, /cociente/);
   assert.doesNotMatch(r.texto, /Viscosidad/);
 });
+
+test('enfocar: «no entiendo X» con X en el título da la ficha entera; una diferencia concreta, solo sus frases', async () => {
+  const {enfocar} = await import('../profesor/profesor.js');
+  const lista = {...FICHA, concepto: 'Tetraedro del fuego, puntos de inflamación/ignición y límites LII-LSI',
+    sencillo: 'El tetraedro une combustible, comburente, calor y reacción en cadena. El punto de inflamación es cuando los vapores prenden pero se apagan; el de ignición, cuando siguen ardiendo. La mezcla solo arde entre el LII y el LSI.'};
+  assert.equal(enfocar(lista, 'no entiendo el tetraedro del fuego'), null);
+  const e = enfocar(lista, '¿qué diferencia hay entre punto de inflamación y de ignición?');
+  assert.match(e, /punto de inflamación/);
+  assert.doesNotMatch(e, /tetraedro|LII/);
+});

@@ -1322,6 +1322,9 @@ function extracto(texto, consulta, max = 450) {
   return texto2;
 }
 
+// Palabras que no dicen de qué va la duda («no entiendo», «explícame», «qué es»…).
+const GENERICAS = new Set(tokenizar('entiendo entender entiende explica explícame explicame explicar significa significado sirve funciona hace pasa cosa duda dudas bien'));
+
 // Frases de un texto de ficha (las negritas **…** pueden abrir frase).
 const frasesDe = s => String(s ?? '').split(/(?<=[.!?])\s+(?=[¿¡*«(\dA-ZÁÉÍÓÚÑ])/).map(x => x.trim()).filter(x => x.length > 2);
 
@@ -1331,16 +1334,17 @@ const frasesDe = s => String(s ?? '').split(/(?<=[.!?])\s+(?=[¿¡*«(\dA-ZÁÉ�
 // relativa no tiene unidades?» recibía también viscosidad, Arquímedes y Pascal).
 // Devuelve null si la ficha entera ya es la respuesta o si ninguna frase encaja mejor que el título.
 function enfocar(ficha, texto, {modo = 'facil', max = 3} = {}) {
-  const q = [...new Set(tokenizar(texto))];
-  if (!ficha || q.length < 2) return null;
+  const q = [...new Set(tokenizar(texto))].filter(t => !GENERICAS.has(t));
+  if (!ficha || !q.length) return null;
   const cubre = s => { const t = new Set(tokenizar(s)); return q.filter(x => t.has(x)).length; };
   const titulo = cubre(ficha.concepto);
+  if (titulo === q.length) return null; // duda general sobre lo que la ficha nombra: la ficha entera
   if (modo === 'porque' && cubre(ficha.porque) >= Math.max(1, titulo)) return null; // el porqué ya responde
   const candidatas = [ficha.sencillo, ficha.porque, ...(ficha.trampas || [])]
     .flatMap(frasesDe).map((f, i) => ({f, i, p: cubre(f)}))
     .filter((x, i, a) => a.findIndex(y => y.f === x.f) === i);
   const mejor = Math.max(0, ...candidatas.map(x => x.p));
-  if (mejor < 2 || mejor <= titulo) return null;
+  if (mejor < Math.min(2, q.length) || mejor < titulo) return null;
   const elegidas = candidatas.filter(x => x.p === mejor);
   for (const x of candidatas.filter(x => x.p === mejor - 1 && x.p >= 2)) elegidas.push(x);
   return elegidas.slice(0, max).sort((a, b) => a.i - b.i).map(x => x.f).join(' ');
