@@ -158,6 +158,8 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-rep-days span{color:var(--mut,#666);font-size:14px}
 .mk-chip{font:inherit;font-size:14px;min-height:38px;min-width:46px;padding:0 12px;border-radius:999px;border:1px solid var(--mk-line,#d9d9d9);background:transparent;color:inherit;cursor:pointer}
 .mk-chip.on{border-color:currentColor;font-weight:600}
+.mk-chip[aria-disabled=true]{opacity:.45;border-style:dashed}
+.mk-rep-why{margin:8px 0 0;font-size:13px;line-height:1.4;opacity:.8}
 .mk-rep-legend{display:flex;gap:14px;font-size:12px;color:var(--mut,#666);margin-bottom:6px}
 .mk-rep-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .mk-rep-legend i.n,.mk-rep-chart i.n{background:#7f77dd}
