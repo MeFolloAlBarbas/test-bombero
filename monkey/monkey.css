@@ -710,13 +710,17 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-home-search svg{width:19px;height:19px;flex:none}
 .monkey-app .mk-home-search kbd{margin-left:auto;font:500 12px var(--bt,Barlow,sans-serif);border:1px solid var(--line,#ddd);border-radius:6px;padding:1px 6px}
 @media(hover:none){.monkey-app .mk-home-search kbd{display:none}}
-.monkey-app .mk-rep-card{display:flex;align-items:center;gap:14px;width:100%;min-height:0;padding:13px 16px;border-radius:16px;border:1px solid var(--line,#ddd);background:var(--surf,#fff);color:var(--ink,#222);text-align:left;text-transform:none;letter-spacing:0;box-shadow:none;cursor:pointer}
+.monkey-app .mk-rep-card{display:flex;flex-direction:column;border-radius:16px;border:1px solid var(--line,#ddd);background:var(--surf,#fff);overflow:hidden}
 .monkey-app .mk-rep-card.on{border-color:color-mix(in srgb,var(--nvac) 45%,var(--line,#ddd));background:linear-gradient(135deg,color-mix(in srgb,var(--nvac) 12%,var(--surf,#fff)),var(--surf,#fff))}
-.monkey-app .mk-rep-card img{width:38px;height:auto;flex:none}.monkey-app .mk-rep-card:not(.on) img{opacity:.75;filter:saturate(.6)}
-.monkey-app .mk-rep-card .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.monkey-app .mk-rep-card b{font:600 16px var(--bt,Barlow,sans-serif)}
-.monkey-app .mk-rep-card small{font:400 13.5px var(--bt,Barlow,sans-serif);color:var(--mut,#777)}
-.monkey-app .mk-rep-card em{font-style:normal;font-size:20px;color:var(--mut,#777)}
+.monkey-app .mk-rep-main{display:flex;align-items:center;gap:14px;width:100%;min-height:0;padding:13px 16px;border:0;border-radius:0;background:none;color:var(--ink,#222);text-align:left;text-transform:none;letter-spacing:0;box-shadow:none;cursor:pointer}
+.monkey-app .mk-rep-main.mk-ring.on::after{display:none}
+.monkey-app .mk-rep-main img{width:38px;height:auto;flex:none}.monkey-app .mk-rep-card:not(.on) img{opacity:.75;filter:saturate(.6)}
+.monkey-app .mk-rep-main .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.monkey-app .mk-rep-main b{font:600 16px var(--bt,Barlow,sans-serif)}
+.monkey-app .mk-rep-main small{font:400 13.5px var(--bt,Barlow,sans-serif);color:var(--mut,#777)}
+.monkey-app .mk-rep-main em{font-style:normal;font-size:20px;color:var(--mut,#777)}
+.monkey-app .mk-rep-fuera{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:0;padding:10px 16px;border:0;border-top:1px solid color-mix(in srgb,var(--line,#ddd) 70%,transparent);border-radius:0;background:none;box-shadow:none;text-transform:none;letter-spacing:0;font:400 13.5px var(--bt,Barlow,sans-serif);color:var(--mut,#777);cursor:pointer;text-align:left}
+.monkey-app .mk-rep-fuera b{font-weight:600;color:var(--nvac);white-space:nowrap}
 .monkey-app .mk-rep-bar{display:block;height:5px;border-radius:3px;margin-top:3px;background:color-mix(in srgb,var(--ink,#222) 10%,transparent);overflow:hidden}.monkey-app .mk-rep-bar i{display:block;height:100%;background:var(--nvac)}
 .monkey-app .mk-erratas{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:8px 8px 8px 14px;border-radius:12px;font-size:14px;color:var(--ink,#222);background:color-mix(in srgb,#d99a3c 10%,transparent);border:1px solid color-mix(in srgb,#d99a3c 35%,transparent)}
 .monkey-app .mk-erratas span{flex:1}.monkey-app .mk-erratas b{color:#d99a3c;font-weight:600}
