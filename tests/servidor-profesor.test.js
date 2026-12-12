@@ -113,3 +113,15 @@ test('cliente de la web: respuesta, límite y sin conexión', async () => {
   const sin = await preguntarServidor({duda: 'x y z', dispositivo: id, fetchFn: async () => { throw new TypeError('Failed to fetch'); }});
   assert.equal(sin.ok, false);
 });
+
+test('probar.html abierto como archivo (origen «null») puede usar /profesor, pero no /datos', async () => {
+  const env = {DB: dbFalsa(), AI: aiFalsa()};
+  const r = await srv.fetch(pedir({duda: 'qué es el backdraft', dispositivo: 'archivo-123'}, 'null'), env, {}, () => Date.UTC(2026, 11, 12, 10));
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('access-control-allow-origin'), 'null');
+  const pre = await srv.fetch(new Request('https://x/profesor', {method: 'OPTIONS', headers: {origin: 'null'}}), env, {});
+  assert.equal(pre.headers.get('access-control-allow-origin'), 'null');
+  assert.match(pre.headers.get('access-control-allow-methods'), /POST/);
+  const datos = await srv.fetch(new Request('https://x/datos', {headers: {origin: 'null'}}), {DB: {prepare: () => ({all: async () => ({results: []})})}}, {}, () => Date.UTC(2026, 11, 12, 10));
+  assert.equal(datos.headers.get('access-control-allow-origin'), null);
+});

@@ -25,8 +25,14 @@ export function planVisible(filas, ahora) {
   return plan;
 }
 
+// El profesor también atiende a probar.html abierto como archivo (origen «null»), para que el usuario
+// lo pruebe antes de publicarlo; los límites diarios acotan el uso. /datos sigue solo para la web.
+const ORIGENES_PROFESOR = [...ORIGENES, 'null'];
+const permitidos = req => (new URL(req.url).pathname === '/profesor' ? ORIGENES_PROFESOR : ORIGENES);
+
 function cabeceras(req) {
   const o = req.headers.get('origin');
+  const ORIGENES = permitidos(req);
   return {
     'content-type': 'application/json; charset=utf-8',
     'cache-control': 'no-store',
@@ -55,7 +61,7 @@ export default {
     }
     // Profesor IA: solo desde la web (CORS) y con límites diarios; ver profesor.js.
     if (url.pathname === '/profesor' && req.method === 'POST') {
-      if (!ORIGENES.includes(req.headers.get('origin'))) return json(req, { error: 'origen no permitido' }, 403);
+      if (!ORIGENES_PROFESOR.includes(req.headers.get('origin'))) return json(req, { error: 'origen no permitido' }, 403);
       const dia = madrid(reloj()).fecha;
       if (ctx && ctx.waitUntil && Math.random() < 0.05) ctx.waitUntil(env.DB.prepare('DELETE FROM uso WHERE dia < ?1').bind(dia).run());
       return atenderProfesor(req, env, { dia, responder: (obj, status) => json(req, obj, status) });
