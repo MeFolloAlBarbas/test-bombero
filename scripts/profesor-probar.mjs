@@ -38,7 +38,9 @@ const HTML = codigo => `<!DOCTYPE html>
 <div id="pregunta"></div></div>
 <h2>Tu duda</h2>
 <textarea id="duda" placeholder="Por ejemplo: no entiendo el factor de caída"></textarea>
-<h2>¿Cómo te lo explico?</h2>
+<div class="fila"><button id="preguntar-ia">Preguntar al profesor IA</button><button id="nueva" class="sec">Conversación nueva</button></div>
+<p class="mut">El profesor IA responde cualquier duda del temario con un modelo en el servidor (hay un límite de dudas al día). Sin conexión, o si se acaba el cupo, responden las fichas.</p>
+<h2>O, solo con las fichas: ¿cómo te lo explico?</h2>
 <div id="modos"></div>
 <h2>Respuesta</h2>
 <div id="respuesta" class="panel"><p class="mut">Aquí aparecerá la explicación.</p></div>

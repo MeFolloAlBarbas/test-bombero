@@ -7,3 +7,7 @@ workers_dev = true
 binding = "DB"
 database_name = "test-bombero"
 database_id = "__D1_ID__"  # lo pone el despliegue de GitHub (no es secreto, pero así no hay que tocarlo a mano)
+
+# Profesor IA: modelos de Workers AI (asignación gratuita diaria; sin clave API).
+[ai]
+binding = "AI"

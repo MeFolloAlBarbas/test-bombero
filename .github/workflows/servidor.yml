@@ -3,7 +3,7 @@ name: Servidor (Cloudflare)
 on:
   push:
     branches: [cloudflare-prueba, main]
-    paths: ['servidor/**', 'dia.js', '.github/workflows/servidor.yml']
+    paths: ['servidor/**', 'dia.js', '.github/workflows/servidor.yml', 'profesor/libro/**', 'profesor/temario-indice.json.enc', 'scripts/profesor-servidor-temario.mjs']
   workflow_dispatch:
 concurrency: { group: servidor, cancel-in-progress: false }
 jobs:
@@ -27,6 +27,14 @@ jobs:
           sed -i "s/__D1_ID__/$id/" wrangler.toml
       - name: Tablas
         run: wrangler d1 execute test-bombero --remote --file=schema.sql -y
+      - name: Temario del profesor IA (si está el secreto TEMARIO_CLAVE)
+        env:
+          TEMARIO_CLAVE: ${{ secrets.TEMARIO_CLAVE }}
+        run: |
+          if [ -z "$TEMARIO_CLAVE" ]; then echo "Sin TEMARIO_CLAVE: el profesor del servidor no tendrá temario"; exit 0; fi
+          node ../scripts/profesor-servidor-temario.mjs "$RUNNER_TEMP/temario.sql"
+          wrangler d1 execute test-bombero --remote --file="$RUNNER_TEMP/temario.sql" -y
+          rm -f "$RUNNER_TEMP/temario.sql"
       - name: Desplegar
         run: wrangler deploy
       - name: Comprobar

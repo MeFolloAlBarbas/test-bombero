@@ -1,6 +1,8 @@
 // Servidor de test-bombero en Cloudflare (11/12/2026).
+// /profesor: el profesor IA (POST; ver profesor.js).
 // /datos: el calendario y las preguntas que ya han salido. Las horas que aún no han llegado
 // van como null: su pregunta no sale del servidor hasta que se abre su hora (hora de Madrid).
+import { atenderProfesor } from './profesor.js';
 import '../../dia.js'; // deja globalThis.Dia: las mismas reglas de horas que la web
 const Dia = globalThis.Dia;
 const ORIGENES = ['https://mefolloalbarbas.github.io', 'http://localhost:8801'];
@@ -36,7 +38,7 @@ const json = (req, obj, status = 200) => new Response(JSON.stringify(obj), { sta
 export default {
   async fetch(req, env, ctx, reloj = Date.now) {
     const url = new URL(req.url);
-    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cabeceras(req), 'access-control-allow-methods': 'GET', 'access-control-max-age': '86400' } });
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cabeceras(req), 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });
     if (url.pathname === '/salud') return json(req, { ok: true, servicio: 'test-bombero-api', hora: new Date().toISOString() });
     if (url.pathname === '/datos' && req.method === 'GET') {
       const ahora = madrid(reloj());
@@ -50,6 +52,13 @@ export default {
         banco = r.results.map(x => JSON.parse(x.j));
       }
       return json(req, { hoy: ahora.fecha, hora: ahora.hora, plan, banco });
+    }
+    // Profesor IA: solo desde la web (CORS) y con límites diarios; ver profesor.js.
+    if (url.pathname === '/profesor' && req.method === 'POST') {
+      if (!ORIGENES.includes(req.headers.get('origin'))) return json(req, { error: 'origen no permitido' }, 403);
+      const dia = madrid(reloj()).fecha;
+      if (ctx && ctx.waitUntil && Math.random() < 0.05) ctx.waitUntil(env.DB.prepare('DELETE FROM uso WHERE dia < ?1').bind(dia).run());
+      return atenderProfesor(req, env, { dia, responder: (obj, status) => json(req, obj, status) });
     }
     return json(req, { error: 'no encontrado' }, 404);
   },
