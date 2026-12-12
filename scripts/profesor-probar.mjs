@@ -21,8 +21,8 @@ const HTML = codigo => `<!DOCTYPE html>
 <title>Profesor IA · probar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
 <style>${CSS}${EXTRA}</style></head><body><main>
-<h1>Probar el profesor IA</h1><i></i>
-<p>Pregunta una duda o elige una pregunta del banco, respóndela y pide que te la explique. Todo ocurre en tu ordenador. Las explicaciones salen de las <b>fichas del profesor</b> y del <b>temario</b>, con su página; la IA local, si la activas, solo ayuda a decirlo de otra forma.</p>
+<h1>Profesor IA del servidor</h1><i></i>
+<p>Escribe tu duda y pulsa <b>«Preguntar al profesor IA»</b>: responde un modelo en el servidor que lee el <b>temario</b> y las <b>fichas del profesor</b> y te explica el porqué, con su página. Los botones de abajo responden solo con las fichas, sin el servidor.</p>
 <p id="equipo">Comprobando tu ordenador…</p>
 <section class="panel">
 <label>Clave del temario<input id="clave" type="password" autocomplete="off" placeholder="La misma que usas en la página del temario"></label>
