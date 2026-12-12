@@ -1543,12 +1543,12 @@ async function preguntarServidor({duda, historial = [], fetchFn = globalThis.fet
   let r;
   try {
     r = await fetchFn(`${url}/profesor`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({duda, dispositivo, historial})});
-  } catch {
-    return {ok: false, error: 'No hay conexión con el profesor del servidor.'};
+  } catch (e) {
+    return {ok: false, error: 'No hay conexión con el profesor del servidor', detalle: String(e && e.message || e)};
   }
   let d = {};
   try { d = await r.json(); } catch { /* respuesta sin JSON */ }
-  if (!r.ok) return {ok: false, error: d.error || `El profesor del servidor no ha respondido (${r.status}).`, quedan: d.quedan, limite: !!d.limite};
+  if (!r.ok) return {ok: false, error: d.error || 'El profesor del servidor no ha respondido', detalle: [`HTTP ${r.status}`, d.detalle].filter(Boolean).join(': '), quedan: d.quedan, limite: !!d.limite};
   return {ok: true, texto: String(d.texto || ''), fuentes: d.fuentes || [], quedan: d.quedan};
 }
 
@@ -1676,8 +1676,9 @@ async function preguntarIA() {
     return;
   }
   estado(`${r.error} Te respondo con las fichas y el temario.`);
-  if (profesor) await preguntarProfesor('facil');
-  else $('respuesta').innerHTML = `<p class="mut">${esc(r.error)}</p>`;
+  const aviso = `<p class="origen" style="color:var(--ko)">El profesor IA del servidor no ha respondido: ${esc(r.error)}${r.detalle ? ` (${esc(r.detalle)})` : ''}. Abajo, la respuesta de las fichas.</p>`;
+  if (profesor) { await preguntarProfesor('facil'); $('respuesta').insertAdjacentHTML('afterbegin', aviso); }
+  else $('respuesta').innerHTML = aviso;
 }
 
 async function iniciar() {

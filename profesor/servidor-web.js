@@ -18,11 +18,11 @@ export async function preguntarServidor({duda, historial = [], fetchFn = globalT
   let r;
   try {
     r = await fetchFn(`${url}/profesor`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({duda, dispositivo, historial})});
-  } catch {
-    return {ok: false, error: 'No hay conexión con el profesor del servidor.'};
+  } catch (e) {
+    return {ok: false, error: 'No hay conexión con el profesor del servidor', detalle: String(e && e.message || e)};
   }
   let d = {};
   try { d = await r.json(); } catch { /* respuesta sin JSON */ }
-  if (!r.ok) return {ok: false, error: d.error || `El profesor del servidor no ha respondido (${r.status}).`, quedan: d.quedan, limite: !!d.limite};
+  if (!r.ok) return {ok: false, error: d.error || 'El profesor del servidor no ha respondido', detalle: [`HTTP ${r.status}`, d.detalle].filter(Boolean).join(': '), quedan: d.quedan, limite: !!d.limite};
   return {ok: true, texto: String(d.texto || ''), fuentes: d.fuentes || [], quedan: d.quedan};
 }

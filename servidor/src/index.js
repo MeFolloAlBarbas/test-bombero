@@ -64,7 +64,12 @@ export default {
       if (!ORIGENES_PROFESOR.includes(req.headers.get('origin'))) return json(req, { error: 'origen no permitido' }, 403);
       const dia = madrid(reloj()).fecha;
       if (ctx && ctx.waitUntil && Math.random() < 0.05) ctx.waitUntil(env.DB.prepare('DELETE FROM uso WHERE dia < ?1').bind(dia).run());
-      return atenderProfesor(req, env, { dia, responder: (obj, status) => json(req, obj, status) });
+      try {
+        return await atenderProfesor(req, env, { dia, responder: (obj, status) => json(req, obj, status) });
+      } catch (e) {
+        // Con cabeceras CORS, para que la página vea el motivo en vez de un «sin conexión».
+        return json(req, { error: 'Error interno del profesor', detalle: String((e && e.message) || e).slice(0, 300) }, 500);
+      }
     }
     return json(req, { error: 'no encontrado' }, 404);
   },
