@@ -530,7 +530,7 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-deck-row.con-ext .mk-seg{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 0 0 4px}
 .monkey-app .mk-par{flex:1;min-width:0;display:flex;align-items:center}
 /* Pieza de la extensión, diseño E (12/12, elegido por Pedro): los números del mazo van en una cápsula fina y la extensión es otra al lado, «+N ext.». Fuera: separada y punteada. Dentro: las dos se juntan en una sola cápsula con una línea en medio y la extensión se tiñe del color de acento. */
-.monkey-app .mk-deck-row.con-ext .mk-counts{min-width:0;padding:3px 9px;border:1px solid var(--mk-line);border-radius:8px;transition:border-color .25s,border-radius .25s}
+.monkey-app .mk-deck-row .mk-counts{min-width:0;padding:3px 9px;border:1px solid var(--mk-line);border-radius:8px;transition:border-color .25s,border-radius .25s}
 .monkey-app .mk-ext{--hueco:8px;flex:none;display:flex;align-items:center;margin:0 0 0 calc(var(--hueco) - 1px);padding:0;border:0;background:none;cursor:grab;touch-action:none;font:500 12px var(--bt,Barlow,sans-serif);color:var(--mut,#888);transition:margin .25s cubic-bezier(.2,.8,.2,1)}
 .monkey-app .mk-ext-chip{display:flex;align-items:center;min-height:24px;padding:0 9px;border:1px dashed color-mix(in srgb,var(--mut,#888) 55%,transparent);border-radius:8px;font-variant-numeric:tabular-nums;white-space:nowrap;transition:border-color .25s,background .25s,color .25s,border-radius .25s}
 .monkey-app .mk-ext:active{cursor:grabbing}
@@ -561,13 +561,12 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-ext-sug .mk-primary{min-height:36px;padding:0 18px;border-radius:999px;font-size:14px}
 /* Botón de estudio para pasar la tarjeta entre mazo y extensión: miniatura de las dos piezas */
 .monkey-app .mk-pasar{display:flex;align-items:center;gap:8px;margin-left:auto;min-height:36px;padding:0 2px;border:0;background:transparent;color:var(--mut);font:600 12px var(--bt,Barlow,sans-serif);cursor:pointer}
-.monkey-app .mk-pasar-par{position:relative;display:flex;height:28px;border-radius:8px;overflow:hidden;background:var(--nvac)}
-.monkey-app .mk-pasar-par>span{display:flex;align-items:center;font:700 11px var(--bt,Barlow,sans-serif);background:color-mix(in srgb,var(--ink,#888) 6%,var(--mk-bg,var(--bg)));color:var(--mut);transition:background .3s,color .3s}
-.monkey-app .mk-pasar-par .pz-m{padding:0 18px 0 10px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%)}
-.monkey-app .mk-pasar-par .pz-e{margin-left:-6px;padding:0 10px 0 16px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,8px 50%)}
-.monkey-app .mk-pasar:not(.en-ext) .pz-m,.monkey-app .mk-pasar.en-ext .pz-e{background:color-mix(in srgb,var(--nvac) 30%,var(--mk-bg,var(--bg)));color:var(--ink)}
-.monkey-app .mk-pasar-par i{position:absolute;top:4px;left:4px;width:6px;height:6px;border-radius:50%;background:#ffb486;box-shadow:0 0 6px rgba(255,180,134,.8);transition:left .45s cubic-bezier(.2,.9,.25,1.15)}
-.monkey-app .mk-pasar.en-ext .mk-pasar-par i{left:calc(100% - 10px)}
+.monkey-app .mk-pasar-par{position:relative;display:flex;height:26px;border:1px solid var(--mk-line);border-radius:8px;overflow:hidden}
+.monkey-app .mk-pasar-par>span{position:relative;z-index:1;flex:1;min-width:44px;display:flex;align-items:center;justify-content:center;padding:0 10px;font:600 11.5px var(--bt,Barlow,sans-serif);color:var(--mut);transition:color .25s}
+.monkey-app .mk-pasar-par .pz-e{border-left:1px solid var(--mk-line)}
+.monkey-app .mk-pasar:not(.en-ext) .pz-m,.monkey-app .mk-pasar.en-ext .pz-e{color:var(--nvac)}
+.monkey-app .mk-pasar-par i{position:absolute;top:0;bottom:0;left:0;width:50%;background:color-mix(in srgb,var(--nvac) 12%,transparent);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.monkey-app .mk-pasar.en-ext .mk-pasar-par i{transform:translateX(100%)}
 @media(max-width:420px){.monkey-app .mk-pasar-t{display:none}}
 @media(prefers-reduced-motion:reduce){.monkey-app .mk-deck-row.ext-flash .mk-ext,.monkey-app .mk-deck-row.ext-suelta .mk-ext,.monkey-app .mk-deck-row.ext-flash .mk-ext-chip{animation:none}.monkey-app .mk-ext,.monkey-app .mk-pasar-par i{transition:none}}
 
