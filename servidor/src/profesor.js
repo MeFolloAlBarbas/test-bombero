@@ -8,6 +8,8 @@
 // El temario nunca sale entero: solo los fragmentos que van al modelo y las citas de la respuesta.
 
 export const MODELO = '@cf/qwen/qwen3-30b-a3b-fp8';
+// Si el primero falla o no devuelve texto, se prueba el siguiente (y se cuenta en el detalle del error).
+export const MODELOS = [MODELO, '@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/google/gemma-3-12b-it'];
 // Topes por día (hora de Madrid). Con ~2.000 tokens de entrada y ~500 de salida, cada duda gasta
 // ~25 neuronas: 300 dudas ≈ 7.500 de las 10.000 gratuitas, con margen.
 export const LIMITES = {dispositivo: 10, ip: 25, total: 300};
@@ -57,7 +59,8 @@ export function construirMensajes(duda, fragmentos, historial = []) {
 
 // Texto de la respuesta del modelo, sea cual sea el formato de Workers AI; sin el razonamiento interno.
 export function textoModelo(r) {
-  const t = typeof r === 'string' ? r : r && (r.response ?? (r.choices && r.choices[0] && (r.choices[0].message?.content ?? r.choices[0].text)));
+  let t = typeof r === 'string' ? r : r && (r.response ?? (r.choices && r.choices[0] && (r.choices[0].message?.content ?? r.choices[0].text)) ?? r.result?.response);
+  if (t && typeof t === 'object') t = t.content ?? t.text ?? JSON.stringify(t);
   return String(t ?? '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
 }
 
@@ -100,13 +103,18 @@ export async function atenderProfesor(req, env, {dia, responder, limites = LIMIT
     const buscar = async (filtro, k) => ((await env.DB.prepare(`SELECT texto, fuente FROM temario WHERE temario MATCH ?1 AND fuente ${filtro} 'Ficha del profesor%' ORDER BY bm25(temario) LIMIT ?2`).bind(q, k).all()) || {}).results || [];
     fragmentos = [...await buscar('LIKE', K_FICHAS), ...await buscar('NOT LIKE', K)];
   }
-  let texto;
-  try {
-    texto = textoModelo(await env.AI.run(MODELO, {messages: construirMensajes(duda, fragmentos, cuerpo.historial || []), max_tokens: 700, temperature: 0.3}));
-  } catch (e) {
-    return responder({error: 'El profesor no ha podido responder ahora. Inténtalo en un rato.', quedan}, 502);
+  const mensajes = construirMensajes(duda, fragmentos, cuerpo.historial || []);
+  let texto = '', modelo = null; const fallos = [];
+  for (const m of MODELOS) {
+    try {
+      texto = textoModelo(await env.AI.run(m, {messages: mensajes, max_tokens: 900, temperature: 0.3}));
+      if (texto) { modelo = m; break; }
+      fallos.push(`${m.split('/').pop()}: sin texto`);
+    } catch (e) {
+      fallos.push(`${m.split('/').pop()}: ${String((e && e.message) || e).slice(0, 160)}`);
+    }
   }
-  if (!texto) return responder({error: 'El profesor no ha podido responder ahora. Inténtalo en un rato.', quedan}, 502);
+  if (!texto) return responder({error: 'El profesor no ha podido responder ahora. Inténtalo en un rato.', detalle: fallos.join(' | '), quedan}, 502);
   const fuentes = [...new Set(fragmentos.map(f => f.fuente))];
-  return responder({texto, fuentes, quedan, modelo: MODELO});
+  return responder({texto, fuentes, quedan, modelo});
 }

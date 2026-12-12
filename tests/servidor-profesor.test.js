@@ -81,6 +81,12 @@ test('/profesor: límites por dispositivo y total; otros orígenes y peticiones 
   assert.equal((await atenderProfesor(pedir({duda: 'una duda', dispositivo: 'dispositivo-9'}), {DB: dbFalsa()}, {dia: 'd', responder})).status, 503, 'sin Workers AI');
   const fallo = await atenderProfesor(pedir({duda: 'una duda', dispositivo: 'dispositivo-8'}), {DB: dbFalsa(), AI: aiFalsa(new Error('caído'))}, {dia: 'd', responder});
   assert.equal(fallo.status, 502);
+  assert.match((await fallo.json()).detalle, /caído/, 'el detalle dice por qué');
+  // Si el primer modelo falla, responde el siguiente.
+  let n = 0;
+  const ai2 = {run: async () => { n++; if (n === 1) throw new Error('modelo no disponible'); return {response: 'Respuesta del segundo'}; }};
+  const ok2 = await atenderProfesor(pedir({duda: 'una duda', dispositivo: 'dispositivo-7'}), {DB: dbFalsa(), AI: ai2}, {dia: 'd', responder});
+  assert.equal((await ok2.json()).texto, 'Respuesta del segundo');
 });
 
 test('carga del temario en D1: fichas con sus dudas y fragmentos con su página; SQL con comillas escapadas', () => {
