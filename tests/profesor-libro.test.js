@@ -127,3 +127,13 @@ test('una cita ambigua (p. ej. «Tema 08», que hay dos) no vale; el nombre exac
   const capII = ctx.manuales.find(m => m.endsWith('Cap. II'));
   assert.deepEqual(validarFicha(ficha({citas: [{manual: capII, pagina: 3}]}), ctx), []);
 });
+
+test('validador: dudas frecuentes opcionales con pregunta y respuesta', async () => {
+  const {validarFicha} = await import('../profesor/libro.js');
+  const base = {id: 'x-y', tema: 'T', concepto: 'Concepto de prueba', nivel: 'basico', porque: 'Una causa suficientemente larga para pasar el mínimo.',
+    sencillo: 'Una explicación sencilla suficientemente larga para pasar.', analogia: {texto: 'Como una cosa cualquiera', limite: 'Hasta cierto punto nada más'},
+    esquema: {tipo: 'pasos', pasos: ['a', 'b']}, mnemotecnia: {regla: 'Regla', explica: 'Explicación de la regla'}, trampas: ['Una trampa típica'], preguntas: [1], citas: [{manual: 'Tema 04', pagina: 1}]};
+  assert.ok(!validarFicha(base).some(e => /dudas/.test(e)));
+  assert.ok(!validarFicha({...base, dudas: [{p: '¿Por qué pasa esto?', r: 'Porque sí, y aquí va una respuesta con el porqué.'}]}).some(e => /dudas/.test(e)));
+  assert.ok(validarFicha({...base, dudas: [{p: 'x', r: 'corta'}]}).some(e => /dudas/.test(e)));
+});

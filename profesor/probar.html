@@ -697,7 +697,7 @@ const {descifrar} = __m["temario"];
 
 const NIVELES = ['basico', 'examen'];
 const TIPOS_ESQUEMA = ['pasos', 'arbol', 'tabla'];
-const MAX = {concepto: 90, porque: 700, sencillo: 700, analogia: 400, limite: 300, regla: 160, explica: 400, trampa: 300, paso: 220};
+const MAX = {concepto: 90, porque: 700, sencillo: 700, analogia: 400, limite: 300, regla: 160, explica: 400, trampa: 300, paso: 220, duda: 160, respuesta: 600};
 
 const esTexto = (v, min = 1, max = Infinity) => typeof v === 'string' && v.trim().length >= min && v.length <= max;
 const conHtml = v => /<[a-z/][^>]*>/i.test(v);
@@ -749,6 +749,8 @@ function validarFicha(f, contexto = {}) {
   err.push(...validarEsquema(f.esquema).map(e => p + e));
   if (!f.mnemotecnia || !esTexto(f.mnemotecnia.regla, 3, MAX.regla) || !esTexto(f.mnemotecnia.explica, 10, MAX.explica)) err.push(p + 'mnemotecnia: necesita regla y explicación');
   if (!Array.isArray(f.trampas) || !f.trampas.length || !f.trampas.every(t => esTexto(t, 10, MAX.trampa))) err.push(p + 'trampas: al menos una, con texto');
+  // Dudas frecuentes (opcional): {p: la duda como la diría el alumno, r: la respuesta, con el porqué}.
+  if (f.dudas !== undefined && (!Array.isArray(f.dudas) || !f.dudas.every(d => d && esTexto(d.p, 8, MAX.duda) && esTexto(d.r, 30, MAX.respuesta)))) err.push(p + `dudas: lista de {p ≤ ${MAX.duda}, r entre 30 y ${MAX.respuesta}}`);
   if (!Array.isArray(f.preguntas) || !f.preguntas.length || !f.preguntas.every(Number.isInteger)) err.push(p + 'preguntas: lista de ids del banco');
   else if (contexto.preguntas) {
     const faltan = f.preguntas.filter(id => !contexto.preguntas.has(id));
@@ -772,7 +774,7 @@ function validarFicha(f, contexto = {}) {
   if (f.diferencia !== undefined && (!esTexto(f.diferencia.temario, 10) || !esTexto(f.diferencia.realidad, 10))) err.push(p + 'diferencia: temario y realidad');
   // Texto plano: el panel lo pinta sin HTML (las negritas se marcan con **…**).
   const textos = [f.concepto, f.porque, f.sencillo, f.analogia && f.analogia.texto, f.analogia && f.analogia.limite,
-    f.mnemotecnia && f.mnemotecnia.regla, f.mnemotecnia && f.mnemotecnia.explica, ...(f.trampas || [])].filter(x => typeof x === 'string');
+    f.mnemotecnia && f.mnemotecnia.regla, f.mnemotecnia && f.mnemotecnia.explica, ...(f.trampas || []), ...(f.dudas || []).flatMap(d => [d && d.p, d && d.r])].filter(x => typeof x === 'string');
   if (textos.some(conHtml)) err.push(p + 'sin HTML: usa texto plano');
   return err;
 }
@@ -799,7 +801,7 @@ async function abrirTemaCifrado(buf, clave, sutil) {
   return json;
 }
 
-const textoBusqueda = f => [f.porque, f.sencillo, f.analogia && f.analogia.texto, ...(f.trampas || []),
+const textoBusqueda = f => [f.porque, f.sencillo, f.analogia && f.analogia.texto, ...(f.trampas || []), ...(f.dudas || []).flatMap(d => [d.p, d.r]),
   f.esquema && JSON.stringify(f.esquema).replace(/"[a-z]+":|[{}[\]",]/g, ' ')].filter(Boolean).join(' ');
 
 function indexarFichas(fichas) {
@@ -1322,8 +1324,35 @@ function extracto(texto, consulta, max = 450) {
   return texto2;
 }
 
+// Sinónimos para buscar: el alumno pregunta con sus palabras («apagar») y el temario usa otras
+// («extinción»). Solo amplían la búsqueda; no cambian lo que se responde.
+const SINONIMOS = [
+  'apagar apaga apagan apagado extinguir extingue extincion extintor',
+  'quemar quema arder arde combustion inflamar',
+  'calentar calienta caliente calor temperatura',
+  'pesar pesa pesado pesada ligero densidad',
+  'ahogar ahoga asfixia sofocacion',
+  'respirar respiracion respiratoria',
+  'chispa ignicion encendido',
+  'humo humos gases',
+  'electrocucion electrocutar descarga contacto electrico',
+  'derrumbe colapso hundimiento ruina',
+  'grieta grietas fisura fisuras',
+  'herido herida victima paciente',
+  'escalera autoescala',
+  'cuerda cuerdas cordino',
+].map(l => [...new Set(tokenizar(l))]);
+function ampliar(consulta) {
+  const t = new Set(tokenizar(consulta));
+  const extra = SINONIMOS.filter(g => g.some(x => t.has(x))).flat().filter(x => !t.has(x));
+  return extra.length ? `${consulta} ${[...new Set(extra)].join(' ')}` : consulta;
+}
+
 // Palabras que no dicen de qué va la duda («no entiendo», «explícame», «qué es»…).
 const GENERICAS = new Set(tokenizar('entiendo entender entiende explica explícame explicame explicar significa significado sirve funciona hace pasa cosa duda dudas bien'));
+
+// Misma palabra con distinta terminación que el normalizador no une («gas»/«gase», «viga»/«vigas»).
+const parecidas = (a, b) => a === b || (Math.min(a.length, b.length) >= 3 && Math.abs(a.length - b.length) <= 2 && (a.startsWith(b) || b.startsWith(a)));
 
 // Frases de un texto de ficha (las negritas **…** pueden abrir frase).
 const frasesDe = s => String(s ?? '').split(/(?<=[.!?])\s+(?=[¿¡*«(\dA-ZÁÉÍÓÚÑ])/).map(x => x.trim()).filter(x => x.length > 2);
@@ -1336,9 +1365,12 @@ const frasesDe = s => String(s ?? '').split(/(?<=[.!?])\s+(?=[¿¡*«(\dA-ZÁÉ�
 function enfocar(ficha, texto, {modo = 'facil', max = 3} = {}) {
   const q = [...new Set(tokenizar(texto))].filter(t => !GENERICAS.has(t));
   if (!ficha || !q.length) return null;
-  const cubre = s => { const t = new Set(tokenizar(s)); return q.filter(x => t.has(x)).length; };
+  const cubre = s => { const t = tokenizar(s); return q.filter(x => t.some(y => parecidas(x, y))).length; };
   const titulo = cubre(ficha.concepto);
   if (titulo === q.length) return null; // duda general sobre lo que la ficha nombra: la ficha entera
+  // Una duda frecuente de la ficha que coincide con la del alumno es la mejor respuesta.
+  const dudas = (ficha.dudas || []).map(d => ({...d, p2: cubre(d.p)})).sort((a, b) => b.p2 - a.p2);
+  if (dudas.length && dudas[0].p2 >= Math.max(2, Math.ceil(q.length * 0.6)) && dudas[0].p2 > titulo) return dudas[0].r;
   if (modo === 'porque' && cubre(ficha.porque) >= Math.max(1, titulo)) return null; // el porqué ya responde
   const candidatas = [ficha.sencillo, ficha.porque, ...(ficha.trampas || [])]
     .flatMap(frasesDe).map((f, i) => ({f, i, p: cubre(f)}))
@@ -1369,11 +1401,11 @@ class Profesor {
     let fichas = [];
     if (this.indiceFichas) {
       const seguras = new Set(fichasSeguras(this.fichas, pendiente).map(f => f.id));
-      fichas = this.indiceFichas.buscar(consulta, {k: 2, filtro: d => seguras.has(d.id)})
+      fichas = this.indiceFichas.buscar(ampliar(consulta), {k: 2, filtro: d => seguras.has(d.id)})
         .filter(r => r.puntos >= this.umbralFicha)
         .map(r => ({...this.fichas.find(f => f.id === r.id), puntos: r.puntos}));
     }
-    const fragmentos = this.temario ? buscarTemario(this.temario, consulta, {k}) : [];
+    const fragmentos = this.temario ? buscarTemario(this.temario, ampliar(consulta), {k}) : [];
     const ids = new Set(fichas.flatMap(f => f.externo || []));
     const externo = this.externo.filter(e => ids.has(e.id));
     return {fichas, fragmentos, externo};
@@ -1404,12 +1436,19 @@ class Profesor {
     const fuentes = [...new Set([
       ...(ficha ? ficha.citas.map(citaCorta) : material.fragmentos.slice(0, 2).map(f => citaCorta({manual: this.temario.manuales[f.manual], pagina: f.pagina}))),
     ])];
+    const enfocada = ficha && (modo === 'facil' || modo === 'porque') ? enfocar(ficha, texto, {modo}) : null;
+    // Con una respuesta parcial, solo las páginas de la ficha que el temario también da para la duda.
+    if (enfocada && ficha.citas.length > 1 && this.temario) {
+      const tema = s => (String(s).match(/Temas? [\d y]+/) || [''])[0];
+      const paginas = new Set(material.fragmentos.map(f => `${tema(this.temario.manuales[f.manual])}|${f.pagina}`));
+      const propias = ficha.citas.filter(c => paginas.has(`${tema(c.manual)}|${c.pagina}`));
+      fuentes.splice(0, fuentes.length, ...new Set((propias.length ? propias : ficha.citas.slice(0, 1)).map(citaCorta)));
+    }
     const usadas = this.usadas.get(clave) || [];
     const estrategia = modo === 'noEntiendo' ? siguienteEstrategia(usadas) : null;
     if (estrategia) this.usadas.set(clave, [...usadas, estrategia]);
 
     // Respuesta base, sin modelo: la ficha o, si no hay, el fragmento del temario.
-    const enfocada = ficha && (modo === 'facil' || modo === 'porque') ? enfocar(ficha, texto, {modo}) : null;
     const base = enfocada
       ? `${enfocada}\n\n(De la ficha «${ficha.concepto}».)`
       : ficha
@@ -1442,7 +1481,7 @@ class Profesor {
   }
 }
 
-return {politicaPara, cifrasInventadas, extracto, enfocar, Profesor};
+return {politicaPara, cifrasInventadas, extracto, ampliar, enfocar, Profesor};
 })();
 
 __m["banco-web"] = (() => {
