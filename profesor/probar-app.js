@@ -118,8 +118,9 @@ async function preguntarIA() {
     return;
   }
   estado(`${r.error} Te respondo con las fichas y el temario.`);
-  if (profesor) await preguntarProfesor('facil');
-  else $('respuesta').innerHTML = `<p class="mut">${esc(r.error)}</p>`;
+  const aviso = `<p class="origen" style="color:var(--ko)">El profesor IA del servidor no ha respondido: ${esc(r.error)}${r.detalle ? ` (${esc(r.detalle)})` : ''}. Abajo, la respuesta de las fichas.</p>`;
+  if (profesor) { await preguntarProfesor('facil'); $('respuesta').insertAdjacentHTML('afterbegin', aviso); }
+  else $('respuesta').innerHTML = aviso;
 }
 
 async function iniciar() {
