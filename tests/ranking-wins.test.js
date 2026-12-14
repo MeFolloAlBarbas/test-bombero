@@ -218,3 +218,38 @@ test('la semana anterior no da raya hasta que se cierra el desempate',()=>{
   assert.equal(despues.tally.get('ana'),2,'Al cerrarse el desempate aparece la raya del 30/11');
   assert.deepEqual([...despues.crown],['ana']);
 });
+
+// La fila propia se pinta con el estado local en cuanto se responde, sin esperar
+// al envio a la nube (que puede tardar en el movil). El servidor manda si va por delante.
+function localOverlay(docs,m,{pid='pid1',name='Ana',local={},now='2026-12-09'}={}){
+  const fn=new Function('PID','NAME','madrid','monday','weeks','BANK',extract('withLocalRankRow')+'\nreturn withLocalRankRow;')(
+    pid,name,()=>({key:now}),monday,()=>local,['b']
+  );
+  return fn(docs,m);
+}
+test('tu fila muestra al instante lo respondido aunque el envio a la nube no haya llegado',()=>{
+  const docs=[
+    {id:'bea',n:'Bea',w:{'2026-12-07':{neta:3,resp:3}}},
+    {id:'pid1',n:'Ana',w:{'2026-12-07':{neta:1,resp:1}}},
+  ];
+  const out=localOverlay(docs,'2026-12-07',{local:{'2026-12-07':{neta:2,resp:3}}});
+  assert.equal(out.find(d=>d.id==='pid1').w['2026-12-07'].resp,3);
+  assert.equal(out.find(d=>d.id==='bea').w['2026-12-07'].resp,3);
+});
+test('si el servidor tiene mas respuestas de tu perfil, no se tapan con las locales',()=>{
+  const docs=[{id:'pid1',n:'Ana',w:{'2026-12-07':{neta:4,resp:5}}}];
+  const out=localOverlay(docs,'2026-12-07',{local:{'2026-12-07':{neta:2,resp:3}}});
+  assert.equal(out[0].w['2026-12-07'].resp,5);
+});
+test('si todavia no hay fila tuya, se anade con la respuesta recien dada',()=>{
+  const docs=[{id:'bea',n:'Bea',w:{'2026-12-07':{neta:3,resp:3}}}];
+  const out=localOverlay(docs,'2026-12-07',{local:{'2026-12-07':{neta:1,resp:1}}});
+  assert.equal(out.length,2);
+  assert.equal(out.at(-1).id,'pid1');
+  assert.equal(out.at(-1).w['2026-12-07'].resp,1);
+});
+test('la fila local solo se superpone en la semana en curso',()=>{
+  const docs=[{id:'pid1',n:'Ana',w:{'2026-11-30':{neta:1,resp:1}}}];
+  const out=localOverlay(docs,'2026-11-30',{local:{'2026-11-30':{neta:9,resp:9}}});
+  assert.deepEqual(out,docs);
+});

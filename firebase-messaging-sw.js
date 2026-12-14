@@ -1,7 +1,7 @@
 // Service Worker único de Test Bombero Madrid: notificaciones + app shell offline.
 // Mantiene el ámbito existente /test-bombero/ y no cachea datos privados ni Firebase.
 const URL_APP = 'https://mefolloalbarbas.github.io/test-bombero/#inicio';
-const APP_CACHE = 'tbm-app-shell-v8';
+const APP_CACHE = 'tbm-app-shell-v9';
 // Solo la carcasa de la app y Monkey. Sin decoder.wasm (2,5 MB: se descarga solo al importar un Anki moderno)
 // ni imágenes pesadas, para no cargar a todos los usuarios.
 const APP_FILES = [

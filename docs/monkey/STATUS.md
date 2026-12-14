@@ -146,3 +146,5 @@ Se probó en Chrome (Playwright) dentro de la web y con dos mazos reales del usu
 - Almacenamiento: cada reimportación dejaba la generación anterior entera; ahora se borra. Se pide almacenamiento persistente tras importar.
 - Algoritmo v2: un fallo en un escalón de 2 días o más pasa a reaprendizaje (como en repaso) y acertar con retraso cuenta los días reales. La escalera y el tope de 16 días no cambian.
 - Interfaz: al mostrar la respuesta se ve el reverso (como Anki); opción «Fondo de las tarjetas: siempre oscuro»; iconos de sincronización, lápiz y papelera; colores de la web.
+
+- **Ranking móvil (14/12):** la fila propia se pinta al instante con el estado local (semana en curso) aunque el envío tarde; si el servidor trae más respuestas del mismo perfil, manda el servidor. El envío ya no se marca como hecho si falla: `rkSet` propaga errores, `RANK.set` espera las dos escrituras y `pushRankNow` reintenta con espera (sin solapar envíos). Al abrir Ranking se fuerza el envío.
