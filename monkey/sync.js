@@ -20,7 +20,7 @@
 //   cada 2 semanas, la foto: ~6 escrituras + borrar los envíos viejos.
 //   Cada petición cuesta además 1 lectura de las reglas (comprobar que el dispositivo es de esa persona).
 
-import {getAll,getOne,putOne,deleteOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1797263176';
+import {getAll,getOne,putOne,deleteOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1797263508';
 
 // Nombres cortos para que cada tarjeta ocupe poco (~150–250 bytes estudiada; las nuevas sin tocar no se suben).
 const SHORT={movedDeckId:'mv',phase:'p',stepIndex:'si',nominalInterval:'ni',frozenInterval:'fi',dueAt:'da',dueDay:'dd',dueKind:'dk',dueGap:'dg',suspended:'su',introducedDay:'iy',introducedAt:'ia',
@@ -60,7 +60,13 @@ const KEEP_IF_MISSING=new Set(['scheduler','schedulerChosen','fsrsMaxInterval','
 // «quitar reparto» se guarda como {removed:true,createdAt}. Un cambio que no sube la fecha pierde contra la copia
 // local con la misma fecha (14/12: «Añadir al reparto» no la subía y los mazos nuevos no llegaban al otro dispositivo).
 // Devuelve undefined si no hay que tocar nada (el local ya es el bueno).
-export function newerPlan(local,remote){const t=p=>Number(p?.createdAt)||0;if(t(remote)>t(local))return remote;if(t(local)>t(remote)||local)return local??undefined;return undefined;}
+export function newerPlan(local,remote){const t=p=>Number(p?.createdAt)||0;
+  // Dos dispositivos pueden haber añadido mazos al mismo reparto (mismo inicio, ya migrados a v2) con fechas
+  // distintas: se unen para que el que llega tarde no borre los mazos del otro (14/12).
+  if(local&&remote&&!local.removed&&!remote.removed&&local.v===2&&remote.v===2&&local.start&&local.start===remote.start){
+    const ld=local.decks||[],rd=remote.decks||[],decks=[...new Set([...ld,...rd])];
+    if(decks.length>ld.length||decks.length>rd.length)return {...(t(remote)>t(local)?remote:local),decks,createdAt:Math.max(t(local),t(remote))};}
+  if(t(remote)>t(local))return remote;if(t(local)>t(remote)||local)return local??undefined;return undefined;}
 export function settingsState(s){const o={};for(const k of SETTINGS_KEYS)o[k]=s[k];return clean(o);}
 const needsNote=n=>!n.generation||n.localContentOverride||n.contentReplacedAt;
 // Contenido sustituido al importar (11/12): un dispositivo que aún no se ha enterado no debe devolver el contenido viejo.

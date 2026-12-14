@@ -1,21 +1,21 @@
 import '../texto.js?v=1797101773';
-import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask,respondidaTrasTarea,tareaCaducada} from './core.js?v=1797263176';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1797263176';
-import * as drive from './drive.js?v=1797263176';
-import {createSync} from './sync.js?v=1797263176';
-import {crearColeccion,marcarCambio} from './coleccion.js?v=1797263176';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1797263176';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797263176';
-import {planLoad,countStudyDays,previsionCarga} from './reparto.js?v=1797263176';
-import {abrirGuiado,abrirPlanMazos} from './guiado.js?v=1797263176';
-import {parseSearch,searchCards,prepararTexto} from './search.js?v=1797263176';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797263176';
-import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1797263176';
-import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1797263176';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1797263176';
-import {sha256 as sha256hex} from './zip-reader.js?v=1797263176';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1797263176';
-import {analyzeHtml,analyzeFields,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1797263176';
+import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask,respondidaTrasTarea,tareaCaducada} from './core.js?v=1797263508';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock} from './storage.js?v=1797263508';
+import * as drive from './drive.js?v=1797263508';
+import {createSync} from './sync.js?v=1797263508';
+import {crearColeccion,marcarCambio} from './coleccion.js?v=1797263508';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1797263508';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797263508';
+import {planLoad,countStudyDays,previsionCarga} from './reparto.js?v=1797263508';
+import {abrirGuiado,abrirPlanMazos} from './guiado.js?v=1797263508';
+import {parseSearch,searchCards,prepararTexto} from './search.js?v=1797263508';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797263508';
+import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1797263508';
+import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1797263508';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1797263508';
+import {sha256 as sha256hex} from './zip-reader.js?v=1797263508';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1797263508';
+import {analyzeHtml,analyzeFields,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1797263508';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -588,7 +588,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1797263176',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1797263508',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -680,7 +680,7 @@ function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]);
   
-  const {exportApkg}=await import('./anki-export.js?v=1797263176');
+  const {exportApkg}=await import('./anki-export.js?v=1797263508');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards,notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast('Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -796,8 +796,11 @@ function cardsBeforePlan(){return cache.cards.map(c=>movedByPlan(c)?{...c,...unp
 function computeLoadPlan(days,overdue=true,studyDays=false){const fresh=overdue;// al abrir la ventana: todo, como si no hubiera reparto
   return planLoad({cards:fresh?cardsBeforePlan():cache.cards,today:todayKey(),days,config:cache.settings,costs:cache.observedCosts||{},fail:failRates(),overdue,introducedToday:introducedToday(),studyDays,deckIds:fresh?null:planDecks()});}
 async function saveLoadPlan(p){const c={...cache.settings};c.loadPlan=p||{removed:true,createdAt:Date.now()};await putOne(db,'settings',{key:'config',value:c});cache.settings=c;setTopeVerde(c.scheduler==='fsrs'?c.fsrsMaxInterval:c.maxInterval);sync?.schedule?.();}
-async function refreshLoadPlan(force=false){const p=cache.settings.loadPlan;if(!p||p.removed||!p.end)return;const today=todayKey();
-  if(today>p.end){await saveLoadPlan({removed:true,createdAt:Date.now()});return;}
+async function refreshLoadPlan(force=false){let p=cache.settings.loadPlan;if(!p||p.removed||!p.end)return;const today=todayKey();
+  // Los repartos hechos antes del arreglo no subieron createdAt al añadir mazos: se les da versión nueva una sola vez
+  // para que el otro dispositivo acepte también los mazos que ya se añadieron desde el móvil (14/12).
+  if(p.v!==2){await saveLoadPlan({...p,v:2,createdAt:Date.now()});p=cache.settings.loadPlan;}
+  if(today>p.end){await saveLoadPlan({removed:true,createdAt:Date.now(),v:2});return;}
   if(!force&&p.computedFor===today)return;
   const r=computeLoadPlan(dayNumber(p.end)-dayNumber(today)+1,false);if(!r.ok)return;
   await saveLoadPlan({...p,computedFor:today,quota:r.quota,todayBase:introducedToday()});}
@@ -806,7 +809,7 @@ async function applyLoadPlan(r,extra={}){const today=todayKey(),tz=cache.setting
     for(const c of cache.cards){const day=byId.get(c.id);if(!day)continue;const q=st.get(c.id);q.onsuccess=()=>{const b=q.result||structuredClone(c);if(!movedByPlan(b))b.catchFrom=`${b.dueDay||''}|${b.dueAt||0}|${b.dueKind||''}`;b.dueDay=day;b.dueAt=instantForDayStart(day,tz);b.dueKind='calendar';b.catchUp=day;b.plannedDay=null;b.revision=(b.revision||0)+1;st.put(b);};}
     await txDone(tx);
     if(session){const later=new Set(r.moves.filter(m=>m.day>today).map(m=>m.id)),all=await getTasksForSession(db,session.id);for(const t of all)if(t.status==='pending'&&later.has(t.cardId))await deleteOne(db,'tasks',t.id);sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);}}
-  await saveLoadPlan({start:today,end:r.end,days:r.days,computedFor:today,quota:r.quota,todayBase:introducedToday(),createdAt:Date.now(),decks:extra.decks||cache.decks.filter(d=>!d.deletedAt).map(d=>d.id),modo:extra.modo==='seguido'?'seguido':'vez',orden:extra.orden||[]});
+  await saveLoadPlan({start:today,end:r.end,days:r.days,computedFor:today,quota:r.quota,todayBase:introducedToday(),createdAt:Date.now(),v:2,decks:extra.decks||cache.decks.filter(d=>!d.deletedAt).map(d=>d.id),modo:extra.modo==='seguido'?'seguido':'vez',orden:extra.orden||[]});
   await loadCache();if(session)await topUpNewCards(today).catch(()=>{});sync?.schedule?.();}
 // Quitar el reparto: las nuevas vuelven a tu límite normal y las atrasadas que movió y aún no has estudiado vuelven a su
 // fecha de antes (las ya estudiadas siguen su curso).
@@ -882,7 +885,7 @@ function daysKeepingPeak(rest,base,extraDecks,margen=1.03){const tope=base.peak*
 async function applyAddPlan(r,extraDecks){const p=cache.settings.loadPlan,today=todayKey(),now=Date.now();
   // El reparto modificado debe nacer como versión nueva: si conserva el createdAt del plan que ya hay en el otro
   // dispositivo, newerPlan se queda con su copia y los mazos añadidos aquí no aparecen allí (14/12).
-  await saveLoadPlan({...p,end:r.end>p.end?r.end:p.end,days:r.days,computedFor:today,quota:r.quota,todayBase:introducedToday(),decks:[...new Set([...(p.decks||[]),...extraDecks])],createdAt:now,addedAt:now});
+  await saveLoadPlan({...p,end:r.end>p.end?r.end:p.end,days:r.days,computedFor:today,quota:r.quota,todayBase:introducedToday(),decks:[...new Set([...(p.decks||[]),...extraDecks])],createdAt:now,v:2,addedAt:now});
   await loadCache();if(session)await topUpNewCards(today).catch(()=>{});sync?.schedule?.();}
 // Añadir al reparto (rehecho el 12/12, sencillo): una línea, tres opciones en botones pequeños (Mismo final · Equilibrado ·
 // Sin subir; «Equilibrado» marcado: el día más cargado sube como mucho un 15 %), el gráfico y debajo la fecha final y el día

@@ -49,6 +49,13 @@ test('reparto de carga: gana el más reciente aunque otros ajustes remotos ganen
   assert.equal(newerPlan(a,añadido),añadido,'un plan con mazos nuevos gana si su fecha es posterior');
   assert.equal(newerPlan(a,{...a,decks:['m1']}),a,'con la misma fecha gana la copia local: por eso hay que subirla');
   assert.equal(newerPlan(añadido,{removed:true,createdAt:500}).removed,true,'quitar el reparto también llega si es posterior');
+  // Los repartos anteriores al arreglo se migran a v2 en cada dispositivo: si uno ya traía mazos añadidos, se unen.
+  const v2a={start:'2026-12-14',end:'2026-12-30',v:2,decks:['m1'],createdAt:500};
+  const v2b={...v2a,decks:['m1','m2'],createdAt:400};
+  assert.deepEqual(newerPlan(v2a,v2b).decks,['m1','m2'],'los mazos añadidos en el otro dispositivo no se pierden');
+  assert.equal(newerPlan(v2a,v2b).createdAt,500);
+  assert.deepEqual(newerPlan(v2b,v2a).decks,['m1','m2']);
+  assert.equal(newerPlan(v2a,{...v2a,createdAt:600}).createdAt,600,'sin mazos nuevos gana la fecha posterior');
 });
 
 test('Opción B: si los dos dispositivos cambian la tarjeta, se conservan las dos respuestas',()=>{
