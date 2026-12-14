@@ -83,7 +83,7 @@ test('el único Service Worker conserva Firebase Messaging e incorpora los módu
   assert.doesNotMatch(sw,/firebase-admin|serviceAccount|private_key/i);
 });
 
-test('Monkey registra el mismo Service Worker existente para habilitar la caché offline',async()=>{const fs=await import('node:fs');const main=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8');const worker=fs.readFileSync(new URL('../firebase-messaging-sw.js',import.meta.url),'utf8');assert.match(main,/new URL\('\.\.\/firebase-messaging-sw\.js',import\.meta\.url\)/);assert.match(main,/serviceWorker\.register\(workerUrl/);assert.match(worker,/const APP_CACHE = 'tbm-app-shell-v8'/);assert.match(worker,/'monkey\/media-utils\.js'/);assert.match(worker,/notificationclick/);});
+test('Monkey registra el mismo Service Worker existente para habilitar la caché offline',async()=>{const fs=await import('node:fs');const main=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8');const worker=fs.readFileSync(new URL('../firebase-messaging-sw.js',import.meta.url),'utf8');assert.match(main,/new URL\('\.\.\/firebase-messaging-sw\.js',import\.meta\.url\)/);assert.match(main,/serviceWorker\.register\(workerUrl/);assert.match(worker,/const APP_CACHE = 'tbm-app-shell-v9'/);assert.match(worker,/'monkey\/media-utils\.js'/);assert.match(worker,/notificationclick/);});
 
 test('la biblioteca tiene Añadir con Importar mazo como primera acción y edición manual como acción secundaria',()=>{
   const main=read('monkey/main.js');
@@ -101,7 +101,7 @@ test('las versiones de aplicación, archivo de versión y caché del Service Wor
   const sw=read('firebase-messaging-sw.js');
   assert.match(html,new RegExp(`const APPV='${version}'`));
   assert.match(html,new RegExp(`monkey/monkey\\.css\\?v=${version}`));
-  assert.match(sw,/const APP_CACHE = 'tbm-app-shell-v8'/);
+  assert.match(sw,/const APP_CACHE = 'tbm-app-shell-v9'/);
 });
 
 test('todos los recursos precargados por el Service Worker existen en el paquete',()=>{
@@ -244,6 +244,18 @@ test('el ranking corona al último ganador y acumula rayas por semanas ganadas',
   assert.match(html,/function tallyMarks\(n\)/);
   assert.match(html,/\.rkf \.ncell \.cr\{/);
   assert.match(html,/\.rkf \.tally\{/);
+});
+test('el ranking pinta tu fila al instante y no marca un envío fallido como enviado',()=>{
+  const html=read('index.html');
+  assert.match(html,/function withLocalRankRow\(docs,m\)/);
+  assert.match(html,/pushRank\.flush\(\);[\s\S]{0,220}const localNow=\(\)=>/,'Al abrir el ranking se fuerza envio y se muestra la fila local');
+  assert.match(html,/if\(RK\.docs\.length\|\|localNow\(\)\)\{drawRanking\(\);return\}/,'No se queda en "Cargando ranking" si ya hay datos locales');
+  assert.match(html,/const docs=withLocalRankRow\(RK\.docs,m\)/);
+  assert.match(html,/if\(server&&\(server\.resp\|\|0\)>\(local\.resp\|\|0\)\)return docs/);
+  assert.match(html,/Promise\.all\(\[rkSet\(body\),legacy\]\)/);
+  assert.match(html,/return pushRankNow\((true)?\)/);
+  assert.match(html,/pushRank\._fail=true[\s\S]{0,220}pushRank\.busy=null[\s\S]{0,220}if\(failed\)\{pushRank\(\);return\}/);
+  assert.match(html,/if\(e&&e\.code==='not-found'\)return fs\.setDoc[\s\S]{0,300}?throw e;/);
 });
 test('el ranking guarda el historial de semanas sin crecer con las respuestas antiguas',()=>{
   const html=read('index.html');
