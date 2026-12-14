@@ -44,6 +44,11 @@ test('reparto de carga: gana el más reciente aunque otros ajustes remotos ganen
   const {newerPlan}=await import('../monkey/sync.js');
   const a={end:'2026-12-21',createdAt:100},b={end:'2026-12-18',createdAt:200},off={removed:true,createdAt:300};
   assert.equal(newerPlan(a,b),b);assert.equal(newerPlan(b,a),b);assert.equal(newerPlan(b,off),off);assert.equal(newerPlan(a,null),a);assert.equal(newerPlan(null,null),undefined);
+  // 14/12: «Añadir al reparto» cambia los mazos del plan; debe subir createdAt para que el otro dispositivo lo tome.
+  const añadido={...a,decks:['m1'],createdAt:400};
+  assert.equal(newerPlan(a,añadido),añadido,'un plan con mazos nuevos gana si su fecha es posterior');
+  assert.equal(newerPlan(a,{...a,decks:['m1']}),a,'con la misma fecha gana la copia local: por eso hay que subirla');
+  assert.equal(newerPlan(añadido,{removed:true,createdAt:500}).removed,true,'quitar el reparto también llega si es posterior');
 });
 
 test('Opción B: si los dos dispositivos cambian la tarjeta, se conservan las dos respuestas',()=>{

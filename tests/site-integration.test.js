@@ -83,7 +83,7 @@ test('el único Service Worker conserva Firebase Messaging e incorpora los módu
   assert.doesNotMatch(sw,/firebase-admin|serviceAccount|private_key/i);
 });
 
-test('Monkey registra el mismo Service Worker existente para habilitar la caché offline',async()=>{const fs=await import('node:fs');const main=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8');const worker=fs.readFileSync(new URL('../firebase-messaging-sw.js',import.meta.url),'utf8');assert.match(main,/new URL\('\.\.\/firebase-messaging-sw\.js',import\.meta\.url\)/);assert.match(main,/serviceWorker\.register\(workerUrl/);assert.match(worker,/const APP_CACHE = 'tbm-app-shell-v9'/);assert.match(worker,/'monkey\/media-utils\.js'/);assert.match(worker,/notificationclick/);});
+test('Monkey registra el mismo Service Worker existente para habilitar la caché offline',async()=>{const fs=await import('node:fs');const main=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8');const worker=fs.readFileSync(new URL('../firebase-messaging-sw.js',import.meta.url),'utf8');assert.match(main,/new URL\('\.\.\/firebase-messaging-sw\.js',import\.meta\.url\)/);assert.match(main,/serviceWorker\.register\(workerUrl/);assert.match(worker,/const APP_CACHE = 'tbm-app-shell-v10'/);assert.match(worker,/'monkey\/media-utils\.js'/);assert.match(worker,/notificationclick/);});
 
 test('la biblioteca tiene Añadir con Importar mazo como primera acción y edición manual como acción secundaria',()=>{
   const main=read('monkey/main.js');
@@ -95,13 +95,22 @@ test('la biblioteca tiene Añadir con Importar mazo como primera acción y edici
   assert.match(main,/tx=db\.transaction\(\['cards','notes','templates','operations','meta','media'\],'readwrite'\)/);
 });
 
+test('Añadir al reparto sube la versión del plan para que llegue al otro dispositivo',()=>{
+  const main=read('monkey/main.js'),sync=read('monkey/sync.js');
+  assert.match(main,/async function applyAddPlan\(r,extraDecks\)\{const p=cache\.settings\.loadPlan,today=todayKey\(\),now=Date\.now\(\);/);
+  assert.match(main,/async function applyAddPlan[\s\S]*?createdAt:now,addedAt:now\}/,'los mazos nuevos deben nacer como versión posterior del reparto');
+  assert.match(main,/today>p\.end\)\{await saveLoadPlan\(\{removed:true,createdAt:Date\.now\(\)\}\)/,'al terminar el plazo el reparto también se retira con fecha nueva');
+  assert.match(sync,/const SETTINGS_KEYS=.*'loadPlan'/);
+  assert.match(sync,/newerPlan\(cur,r\.s\?\.loadPlan\)/,'el plan sigue eligiéndose por su fecha en la sincronización');
+});
+
 test('las versiones de aplicación, archivo de versión y caché del Service Worker permanecen alineadas',()=>{
   const html=read('index.html');
   const version=read('version.txt').trim();
   const sw=read('firebase-messaging-sw.js');
   assert.match(html,new RegExp(`const APPV='${version}'`));
   assert.match(html,new RegExp(`monkey/monkey\\.css\\?v=${version}`));
-  assert.match(sw,/const APP_CACHE = 'tbm-app-shell-v9'/);
+  assert.match(sw,/const APP_CACHE = 'tbm-app-shell-v10'/);
 });
 
 test('todos los recursos precargados por el Service Worker existen en el paquete',()=>{
