@@ -132,6 +132,28 @@
   "cambios": "cambios/Extensión de Rescate en Accidentes de Tráfico II α.json"
  },
  {
+  "tema": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+  "archivo": "Rescate Apícola y en Ascensores α.apkg.enc",
+  "nombre": "Rescate Apícola y en Ascensores α.apkg",
+  "mazo": "Proyecto α::Rescate Apícola y en Ascensores α",
+  "tipo": "principal",
+  "tarjetas": 493,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Rescate Apícola y en Ascensores α.json"
+ },
+ {
+  "tema": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+  "archivo": "Extensión de Rescate Apícola y en Ascensores α.apkg.enc",
+  "nombre": "Extensión de Rescate Apícola y en Ascensores α.apkg",
+  "mazo": "Proyecto α::Extensión de Rescate Apícola y en Ascensores α",
+  "tipo": "extension",
+  "tarjetas": 12,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Extensión de Rescate Apícola y en Ascensores α.json"
+ },
+ {
   "tema": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
   "archivo": "Conceptos Básicos de Electricidad α.apkg.enc",
   "nombre": "Conceptos Básicos de Electricidad α.apkg",
