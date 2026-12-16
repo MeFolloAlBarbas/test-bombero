@@ -1,22 +1,22 @@
 import '../texto.js?v=1797101773';
-import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask,respondidaTrasTarea,tareaCaducada} from './core.js?v=1797430166';
-import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock,getAllEmpaquetado,empaquetar} from './storage.js?v=1797430166';
-import * as drive from './drive.js?v=1797430166';
-import {createSync} from './sync.js?v=1797430166';
-import {crearColeccion,marcarCambio} from './coleccion.js?v=1797430166';
-import {mazoOscuro,cssDeDia,htmlDeDia} from './colores.js?v=1797430166';
-import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1797430166';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797430166';
-import {planLoad,countStudyDays,previsionCarga} from './reparto.js?v=1797430166';
-import {abrirGuiado,abrirPlanMazos} from './guiado.js?v=1797430166';
-import {parseSearch,searchCards,prepararTexto} from './search.js?v=1797430166';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797430166';
-import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1797430166';
-import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1797430166';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1797430166';
-import {sha256 as sha256hex} from './zip-reader.js?v=1797430166';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1797430166';
-import {analyzeHtml,analyzeFields,apariciones,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1797430166';
+import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask,respondidaTrasTarea,tareaCaducada} from './core.js?v=1797436876';
+import {openMonkeyDB,getAll,getOne,putOne,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDelete,undoDelete,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock,getAllEmpaquetado,empaquetar} from './storage.js?v=1797436876';
+import * as drive from './drive.js?v=1797436876';
+import {createSync} from './sync.js?v=1797436876';
+import {crearColeccion,marcarCambio} from './coleccion.js?v=1797436876';
+import {mazoOscuro,cssDeDia,htmlDeDia} from './colores.js?v=1797436876';
+import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1797436876';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797436876';
+import {planLoad,countStudyDays,previsionCarga} from './reparto.js?v=1797436876';
+import {abrirGuiado,abrirPlanMazos} from './guiado.js?v=1797436876';
+import {parseSearch,searchCards,prepararTexto} from './search.js?v=1797436876';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797436876';
+import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1797436876';
+import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1797436876';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1797436876';
+import {sha256 as sha256hex} from './zip-reader.js?v=1797436876';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES} from './media-utils.js?v=1797436876';
+import {analyzeHtml,analyzeFields,apariciones,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1797436876';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -157,7 +157,7 @@ async function separarExt(extId){const e=cache.decks.find(x=>x.id===extId);if(!e
 async function moverTarjeta(card,destId,{aviso=true}={}){if(!card||!destId||card.deckId===destId)return;const origen=card.deckId;card.movedDeckId=destId;card.deckId=destId;card.revision=(card.revision||0)+1;await putOne(db,'cards',card);await logOperation(db,{type:'move-deck',entityType:'card',entityId:card.id,revision:card.revision});const dest=cache.decks.find(x=>x.id===destId);await loadCache();if(currentCard&&currentCard.id===card.id){currentCard=cache.cards.find(x=>x.id===card.id)||currentCard;}renderView();if(aviso){const ext=dest&&dest.extOf;toast(ext?`Pasada a «${dest.name}»`:`Devuelta a «${dest?.name||'su mazo'}»`,{action:'Deshacer',onAction:()=>{const c=cache.cards.find(x=>x.id===card.id);if(c)moverTarjeta(c,origen,{aviso:false}).catch(showError);}});}}
 // Par mazo ↔ extensión de una tarjeta: {mazo, ext, enExt} o null
 function parDeTarjeta(c){if(!c)return null;const d=cache.decks.find(x=>x.id===c.deckId);if(!d)return null;if(d.extOf){const m=cache.decks.find(x=>x.id===d.extOf&&!x.deletedAt);return m?{mazo:m,ext:d,enExt:true}:null;}const e=extDe(d.id);return e?{mazo:d,ext:e,enExt:false}:null;}
-function pasarHTML(){const p=parDeTarjeta(currentCard);if(!p)return '';const t=p.enExt?`Esta tarjeta está en la extensión. Pulsa para devolverla a «${p.mazo.name}».`:`Esta tarjeta está en «${p.mazo.name}». Pulsa para pasarla a su extensión.`;return `<button class="mk-pasar${p.enExt?' en-ext':''}" data-action="move-card" aria-label="${esc(t)}" title="${esc(t)}"><span class="mk-pasar-t">${p.enExt?'Al mazo':'A la extensión'}</span><span class="mk-pasar-par" aria-hidden="true"><span class="pz-m">Mazo</span><span class="pz-e">Ext.</span><i></i></span></button>`;}
+function pasarHTML(){const p=parDeTarjeta(currentCard);if(!p)return '';const t=p.enExt?`Esta tarjeta está en la extensión. Pulsa para devolverla a «${p.mazo.name}».`:`Esta tarjeta está en «${p.mazo.name}». Pulsa para pasarla a su extensión.`;return `<button class="mk-pasar${p.enExt?' en-ext':''}" data-action="move-card" aria-label="${esc(t)}" title="${esc(t)}"><span class="mk-pasar-par" aria-hidden="true"><span class="pz-m">Mazo</span><span class="pz-e">Ext.</span><i></i></span></button>`;}
 const expandedDecks=new Set();function collectDesc(d){if(d?.suelto)return [];if(typeof d==='string'&&d.startsWith('bloque:'))return idsBloque(Number(d.slice(7)));const out=[];const walk=x=>{for(const c of x.children||[]){out.push(c.id);walk(c);}};const all=treeSnapshot||[];const target=typeof d==='string'?d:d?.id;const find=n=>{for(const x of n){if(x.id===target)return x;const y=find(x.children||[]);if(y)return y;}return null;};const node=find(all);if(node)walk(node);return out;}let treeSnapshot=[];
 async function maybeUpdateAdaptiveCapacity(){if(!Number.isFinite(cache.settings.capacityTarget))return;
   let last=await getOne(db,'settings','capacityAdaptiveUpdatedAt');if(!last){const [active,all]=await Promise.all([getOne(db,'meta','activeGenerationIds'),getAll(db,'generationSettings')]);const ids=new Set(active?.value||[]);last=all.find(x=>x.key==='capacityAdaptiveUpdatedAt'&&ids.has(x.generation));}if(last?.value&&Date.now()-last.value<7*DAY_MS)return;
@@ -636,7 +636,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1797430166',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1797436876',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -728,7 +728,7 @@ function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]);
   
-  const {exportApkg}=await import('./anki-export.js?v=1797430166');
+  const {exportApkg}=await import('./anki-export.js?v=1797436876');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards,notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast('Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
