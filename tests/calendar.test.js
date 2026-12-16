@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {answerCard,balancedDay,balanceWindow,weekday,instantForDayStart,localDayKey,strictDay,dayNumber,keyFromDayNumber,DAY_MS} from '../monkey/core.js';
+import {answerCard,balancedDay,balanceWindow,weekday,instantForDayStart,localDayKey,strictDay,diasDeEstudio,dayNumber,keyFromDayNumber,DAY_MS} from '../monkey/core.js';
 import {allocateDay,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from '../monkey/planner.js';
 const week={1:1,2:1,3:1,4:1,5:1,6:.5,0:0},tz='Europe/Madrid';
 const at=(day,h=18)=>instantForDayStart(day,tz)+h*3600e3;
@@ -47,6 +47,7 @@ test('la media jornada cuenta medio día y el reparto la usa a medias',()=>{
 
 // ===== Calendario estricto (3/12): tope en días de calendario, nunca en descanso, nunca más tarde del tope =====
 const sw={1:1,2:1,3:1,4:1,5:1,6:.5,0:0};
+// Desde la versión 11 (16/12) strictDay solo la usa FSRS; Monkey cuenta en días de estudio.
 test('estricto: 16 días desde un viernes caen en domingo → se adelanta al sábado',()=>{
   // 2027-01-08 es viernes; +16 = 2027-01-24 (domingo) → sábado 23
   assert.equal(strictDay('2027-01-08',16,sw,null,16),'2027-01-23');
@@ -62,18 +63,27 @@ test('estricto: con cualquier carga, nunca descanso, nunca hoy y nunca más all�
     assert.notEqual(weekday(k),0,`${start}+${n}`);assert.ok(gap>=1,`${start}+${n}`);assert.ok(gap<=16,`${start}+${n} → ${gap}`);
     if(n>=2)assert.ok(gap<=Math.max(n+balanceWindow(n),2)&&gap>=1);}
 });
-test('estricto: una tarjeta acertada siempre vuelve como mucho a los 16 días de calendario y nunca en domingo',()=>{
+test('v11: una tarjeta acertada vuelve como mucho a los 16 días de estudio y nunca en domingo',()=>{
   let seed=3;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
   for(let trial=0;trial<40;trial++){let card={id:'p'+trial,phase:'new'},t=at(keyFromDayNumber(dayNumber('2027-01-04')+Math.floor(rnd()*6)),10);
     for(let i=0;i<40;i++){const load={};for(let d=0;d<30;d++)load[keyFromDayNumber(dayNumber(localDayKey(t,tz))+d)]=Math.floor(rnd()*300);
       const g=rnd()<.9?'good':rnd()<.5?'hard':'again';const r=answerCard(card,g,t,{week:sw,timezone:tz,dueLoad:x=>load[x]||0});card=r.card;
-      if(card.dueKind==='calendar'){const gap=dayNumber(card.dueDay)-dayNumber(localDayKey(t,tz));assert.ok(gap<=16,`gap ${gap}`);assert.notEqual(weekday(card.dueDay),0);
+      if(card.dueKind==='calendar'){const gap=diasDeEstudio(localDayKey(t,tz),card.dueDay,sw);assert.equal(card.dueGap,gap);assert.ok(gap<=16,`gap ${gap}`);assert.notEqual(weekday(card.dueDay),0);
         t=instantForDayStart(card.dueDay,tz)+(9+Math.floor(rnd()*10))*3600e3;}
       else t=card.dueAt+60e3;}}
 });
-test('estricto: con tope 15 la tarjeta madura vuelve a los 15 días como mucho',()=>{
-  let card={id:'m',phase:'review',nominalInterval:15,lastAnsweredAt:at('2027-01-04'),dueDay:'2027-01-19',dueGap:15};
-  const r=answerCard(card,'good',at('2027-01-19'),{week:sw,timezone:tz,maxInterval:15});assert.equal(r.card.nominalInterval,15);assert.ok(dayNumber(r.card.dueDay)-dayNumber('2027-01-19')<=15);
+test('v11: los descansos no cuentan en ningún plazo, corto o largo, ni se toman por retraso',()=>{
+  const cfg={week:{...sw,6:1},timezone:tz,maxInterval:16},r=(i,desde,x={})=>answerCard({id:'m',phase:'review',nominalInterval:i,...x},'good',at(desde),cfg).card;
+  const g=r(16,'2027-01-08');assert.equal(g.nominalInterval,16);assert.equal(g.dueDay,'2027-01-27','viernes 8 + 16 días de estudio, con tres domingos');
+  const c=r(1,'2027-01-09',{lastAnsweredAt:at('2027-01-08'),dueKind:'calendar',dueDay:'2027-01-09'});assert.equal(c.nominalInterval,2);assert.equal(c.dueDay,'2027-01-12','sábado + 2 → martes');
+  const vac={...cfg,week:{...cfg.week,dates:Object.fromEntries([11,12,13,14,15,16].map(d=>['2027-01-'+d,0]))}};
+  assert.equal(answerCard({id:'v',phase:'review',nominalInterval:3},'hard',at('2027-01-08'),vac).card.dueDay,'2027-01-18','una semana libre se salta entera');
+  assert.equal(r(5,'2027-01-19',{lastAnsweredAt:at('2027-01-13'),dueKind:'calendar',dueDay:'2027-01-19',dueGap:6}).nominalInterval,6,'a tiempo: sin premio por el domingo');
+  assert.equal(r(5,'2027-01-21',{lastAnsweredAt:at('2027-01-13'),dueKind:'calendar',dueDay:'2027-01-19',dueGap:6}).nominalInterval,8,'dos días tarde');
+});
+test('v11: recolocar fechas respeta el tope en días de estudio',()=>{
+  const c={id:'a',phase:'review',nominalInterval:16,dueKind:'calendar',dueDay:'2027-01-27',lastAnsweredAt:at('2027-01-08')},w={...sw,6:1},o={strict:true,max:16,timezone:tz};
+  assert.deepEqual(rebalanceSchedule([c],'2027-01-10',w,{...o,estudio:true}),[]);
 });
 test('estricto: el reparto de fechas ya programadas nunca pasa del tope ni cae en domingo',()=>{
   const cards=[];for(let i=0;i<300;i++){const last=dayNumber('2027-01-04')+(i%10),n=1+(i%16);const due=strictDay(keyFromDayNumber(last),n,sw,null,16);cards.push({id:'r'+i,phase:'review',nominalInterval:n,dueKind:'calendar',dueDay:due,lastAnsweredAt:instantForDayStart(keyFromDayNumber(last),tz)+10*3600e3});}

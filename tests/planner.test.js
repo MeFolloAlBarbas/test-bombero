@@ -75,10 +75,10 @@ test('techo: media jornada, la mitad; y sin límite de nuevas entran las que que
   const cards=Array.from({length:30},(_,i)=>repaso('c'+i,5,5)),cfg={...cfgT,week:{...semanaT,2:.5}};
   assert.equal(repartirTecho({cards,day:hoyT,config:cfg}).nuevas,20);assert.equal(repartirTecho({cards,day:hoyT,config:cfgT}).nuevas,70);
 });
-test('techo: en meses de estudio ningún día pasa del techo y casi ninguna tarjeta espera más de 30 días',()=>{
+test('techo: en meses de estudio ningún día pasa del techo y casi ninguna tarjeta espera más de un mes',()=>{
   let s=5;const R=()=>(s=s*16807%2147483647)/2147483647,cfg={...cfgT,techoDia:120},N=1800;let cards=Array.from({length:N},(_,i)=>({id:'n'+i,deckId:'a',phase:'new'})),nx=0,peor=0,largas=0,vistas=0;
   for(let d=0;d<240;d++){const day=keyFromDayNumber(dayNumber(hoyT)+d);if(effectiveFactor(day,cfg.week)<=0)continue;const q=Math.min(11,N-nx),e=repartirTecho({cards,day,config:cfg,nuevas:q}).esperan,t=Date.parse(day+'T09:00:00Z');let hoy=0;
-    cards=cards.map((c,i)=>{const nueva=c.phase==='new'&&i<nx+q;if(!nueva&&(c.phase==='new'||c.dueDay>day||e.has(c.id)))return c;hoy++;vistas++;if(c.lastAnsweredAt&&t-c.lastAnsweredAt>30.5*864e5)largas++;
+    cards=cards.map((c,i)=>{const nueva=c.phase==='new'&&i<nx+q;if(!nueva&&(c.phase==='new'||c.dueDay>day||e.has(c.id)))return c;hoy++;vistas++;if(c.lastAnsweredAt&&t-c.lastAnsweredAt>31.5*864e5)largas++;
       let x=answerCard(c,R()<(nueva?.3:.07)?'again':'good',t,cfg).card,k=0;while(x.dueKind==='short')x=answerCard(x,'good',t+(++k)*6e4,cfg).card;return nueva?{...x,introducedDay:day}:x;});
     nx+=q;peor=Math.max(peor,hoy);}
   assert.ok(peor<=120,`pico ${peor}`);assert.ok(largas/vistas<.01,`${largas} de ${vistas}`);

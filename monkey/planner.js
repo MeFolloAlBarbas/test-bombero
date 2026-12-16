@@ -1,4 +1,4 @@
-import {topeExamen,DAY_MS,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex,balanceWindow} from './core.js?v=1797460988';
+import {DAY_MS,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex,balanceWindow,diasDeEstudio,shiftEffective} from './core.js?v=1797460988';
 
 export function cardCost(card,observed={}){
   if(card.phase==='new')return observed.newPerNewCard??3;
@@ -14,7 +14,6 @@ function eligible(card,now,day){
 }
 function makeTask(c,kind,order,cost=0,day=localDayKey()){const phase=classifyCard(c,day)||'new';return {cost,id:`${c.id}:${c.dueAt||c.dueDay||'new'}`,cardId:c.id,deckId:c.deckId,category:phase,originCategory:phase,kind,dueAt:c.dueAt||0,dueDay:c.dueDay||null,order};}
 function priorityIndex(id,arr){const i=arr.indexOf(id);return i<0?arr.length:i;}
-function effectiveDistance(from,to,calendar){let n=0;for(let d=dayNumber(from)+1;d<=dayNumber(to);d++)if(effectiveFactor(keyFromDayNumber(d),calendar)>0)n++;return n;}
 function getNewQueues(cards,deckPriority){const sorted=cards.slice().sort((a,b)=>priorityIndex(a.deckId,deckPriority)-priorityIndex(b.deckId,deckPriority)||(a.sourceOrder??0)-(b.sourceOrder??0)||String(a.id).localeCompare(String(b.id)));const queues=new Map();for(const c of sorted){if(!queues.has(c.deckId))queues.set(c.deckId,[]);queues.get(c.deckId).push(c);}return queues;}
 function takeNewCards({cards,count,day,deckPriority,deckLimits,globalLimit,allCards=cards,proportional=false}){
   const queues=getNewQueues(cards,deckPriority),order=[...new Set([...deckPriority,...queues.keys()])],out=[],perDeck={};
@@ -71,7 +70,7 @@ export function allocateDay({cards,day=localDayKey(),config={},capacityTarget,ca
   let room=Math.max(0,capacity-used);const advanced=[];
   if(room>0&&overloaded.size){const future=available.filter(c=>c.phase!=='new'&&!isShort(c)&&!selectedDue.some(x=>x.id===c.id)&&c.dueDay>day&&overloaded.has(c.dueDay)&&c.nominalInterval>=5)
       .sort((a,b)=>String(a.dueDay).localeCompare(String(b.dueDay))||String(a.id).localeCompare(String(b.id)));
-    for(const c of future){const maxAdvance=Math.min(2,Math.floor(.20*(c.nominalInterval||0))),distance=effectiveDistance(day,c.dueDay,cfg.week);if(!maxAdvance||distance<1||distance>maxAdvance)continue;const cost=cardCost(c,observedCosts);if(room>=cost){advanced.push(c);room-=cost;used+=cost;}}
+    for(const c of future){const maxAdvance=Math.min(2,Math.floor(.20*(c.nominalInterval||0))),distance=diasDeEstudio(day,c.dueDay,cfg.week);if(!maxAdvance||distance<1||distance>maxAdvance)continue;const cost=cardCost(c,observedCosts);if(room>=cost){advanced.push(c);room-=cost;used+=cost;}}
   }
   const remainingNew=unlimitedNew?Math.max(0,newAvailable.length-reservedNew.length):Math.max(0,Math.min(globalRoom,Math.floor(Math.max(0,capacity-used)/newCost))-reservedNew.length);
   const additionalNew=takeNewCards({cards:newAvailable.filter(c=>!reservedNew.some(x=>x.id===c.id)),count:remainingNew,day,deckPriority,deckLimits,globalLimit:gLimit,allCards:[...cards,...reservedNew.map(c=>({...c,introducedDay:day}))],proportional:proportionalNew});
@@ -95,16 +94,18 @@ export function allocateDay({cards,day=localDayKey(),config={},capacityTarget,ca
  */
 export function repartirTecho({cards,day,config={},nuevas=null}){
   const cfg={...DEFAULT_CONFIG,...config,week:{...DEFAULT_CONFIG.week,...(config.week||{})}},tz=cfg.timezone,hoy=dayNumber(day),f=effectiveFactor(day,cfg.week)||1;
-  const techo=Math.round(Number(cfg.techoDia)*f),max=topeExamen(cfg.scheduler==='fsrs'?Number(cfg.fsrsMaxInterval)||365:Number(cfg.maxInterval)||16,cfg.examDate,instantForDayStart(day,tz),tz);
+  const techo=Math.round(Number(cfg.techoDia)*f),fsrs=cfg.scheduler==='fsrs',limite=fsrs?(Number(cfg.fsrsMaxInterval)||365)+13:(Number(cfg.maxInterval)||16)+10;
+  // Días que lleva cada tarjeta desde que salió: de estudio en Monkey, de calendario en FSRS.
+  const llevan=new Map(),lleva=u=>{if(fsrs)return hoy-u;let v=llevan.get(u);if(v==null)llevan.set(u,v=diasDeEstudio(keyFromDayNumber(u),day,cfg.week));return v;};
   const dias=new Map(),dia=ms=>{const k=Math.floor(ms/900e3);let d=dias.get(k);if(d==null)dias.set(k,d=dayNumber(localDayKey(ms,tz)));return d;};
   let usados=0;const tocan=[];
   for(const c of cards){if(c.phase==='new'||c.conflict||!classifyCard(c,day))continue;const ult=c.lastAnsweredAt?dia(c.lastAnsweredAt):null;
     if(ult===hoy){if(c.introducedDay!==day)usados++;continue;}
     if(c.dueKind==='short'){if(c.dueAt&&dia(c.dueAt)<=hoy)usados++;continue;}
     if(!c.dueDay||c.dueDay>day)continue;
-    const n=Math.max(1,Number(c.nominalInterval)||1),van=hoy-(ult??dayNumber(c.dueDay)-n);
-    // Riesgo: días que lleva entre los que le tocaban, y algo más si ya se ha fallado. Si lleva 13 días más que el máximo (29 con 16), la primera.
-    tocan.push({id:c.id,riesgo:van>=max+13?1e6+van:(van+1)/n*(1+.3*(Number(c.lapses)||0))});}
+    const n=Math.max(1,Number(c.nominalInterval)||1),van=ult==null?hoy-dayNumber(c.dueDay)+n:lleva(ult);
+    // Riesgo: días que lleva entre los que le tocaban, y algo más si ya se ha fallado. Si lleva 10 días de estudio más que el máximo (unos 30 de calendario con 16), la primera.
+    tocan.push({id:c.id,riesgo:van>=limite?1e6+van:(van+1)/n*(1+.3*(Number(c.lapses)||0))});}
   const sitio=Math.max(0,techo-usados-(nuevas==null?0:Math.min(nuevas,Math.floor(techo/2))));
   tocan.sort((a,b)=>b.riesgo-a.riesgo||(a.id<b.id?-1:1));
   return {esperan:new Set(tocan.slice(sitio).map(x=>x.id)),nuevas:nuevas==null?Math.max(0,techo-usados-tocan.length):Math.min(nuevas,Math.floor(techo/2))};
@@ -131,17 +132,15 @@ export function updateAdaptiveCapacity({current,target,dailyRecords,weekFactors=
   return Math.min(target,Math.round(clamp(median,.9*current,1.1*current)));
 }
 
-// Mueve «k» días de estudio (k puede ser negativo) saltando los de descanso.
-export function shiftEffective(key,k,calendar=DEFAULT_CONFIG.week){let n=dayNumber(key),left=Math.abs(k),step=k<0?-1:1;for(let i=0;i<800&&left>0;i++){n+=step;if(effectiveFactor(keyFromDayNumber(n),calendar)>0)left--;}return keyFromDayNumber(n);}
 // Reparte las fechas futuras ya programadas (p. ej., las que vienen de Anki o tras cambiar la jornada del sábado/domingo):
 // cada tarjeta se queda dentro de su margen (±1–2 días de estudio según el intervalo) y nunca cae en día de descanso.
 // Devuelve solo los cambios: [{id,dueDay}].
-export function rebalanceSchedule(cards,today=localDayKey(),calendar=DEFAULT_CONFIG.week,{strict=false,max=16,timezone=DEFAULT_CONFIG.timezone}={}){
+export function rebalanceSchedule(cards,today=localDayKey(),calendar=DEFAULT_CONFIG.week,{strict=false,estudio=false,max=16,timezone=DEFAULT_CONFIG.timezone}={}){
   const list=cards.filter(c=>!c.deletedAt&&!c.suspended&&c.phase!=='new'&&c.dueKind!=='short'&&c.dueDay&&c.dueDay>today).sort((a,b)=>a.dueDay.localeCompare(b.dueDay)||String(a.id).localeCompare(String(b.id)));
   const load=new Map(),changes=[];
   if(strict){const t=dayNumber(today);
     // Calendario estricto: nunca más tarde del tope desde el último repaso ni de su fecha actual si ya estaba en el tope; nunca en descanso.
-    for(const c of list){const cur=dayNumber(c.dueDay),last=c.lastAnsweredAt?dayNumber(localDayKey(c.lastAnsweredAt,timezone)):cur-Math.max(1,Number(c.nominalInterval)||1),limit=Math.max(last+max,c.catchUp&&dayNumber(c.catchUp)>=cur?dayNumber(c.catchUp):0), /* atrasada repartida a propósito (Repartir la carga): su día vale */
+    for(const c of list){const cur=dayNumber(c.dueDay),last=c.lastAnsweredAt?dayNumber(localDayKey(c.lastAnsweredAt,timezone)):cur-Math.max(1,Number(c.nominalInterval)||1),limit=Math.max(estudio?dayNumber(shiftEffective(keyFromDayNumber(last),max,calendar)):last+max,c.catchUp&&dayNumber(c.catchUp)>=cur?dayNumber(c.catchUp):0), /* atrasada repartida a propósito (Repartir la carga): su día vale */
         n=Math.max(1,Number(c.nominalInterval)||Number(c.dueGap)||1),w=balanceWindow(n);let best=null,bestScore=Infinity;
       for(let d=cur-Math.max(w,effectiveFactor(c.dueDay,calendar)<=0?4:0);d<=Math.min(cur+w,limit);d++){if(d<=t)continue;const k=keyFromDayNumber(d),f=effectiveFactor(k,calendar);if(f<=0)continue;const off=d-cur;
         const score=((load.get(k)||0)+1)/f*(1+.08*Math.abs(off))+(off>0?1e-6:0)+Math.abs(off)*1e-7;if(score<bestScore){bestScore=score;best=k;}}
@@ -155,10 +154,10 @@ export function rebalanceSchedule(cards,today=localDayKey(),calendar=DEFAULT_CON
 }
 // Tarjetas que se pueden adelantar con seguridad a hoy (para «Ampliar jornada»): ya han pasado al menos el 85 % de los días
 // reales de su intervalo. Primero las más «maduras». Devuelve las tarjetas ordenadas.
-export function safeAdvanceCandidates(cards,today=localDayKey(),{timezone=DEFAULT_CONFIG.timezone,excludeIds=[]}={}){
+export function safeAdvanceCandidates(cards,today=localDayKey(),{timezone=DEFAULT_CONFIG.timezone,excludeIds=[],semana=null/* en el método Monkey, para contar días de estudio */}={}){
   const ex=new Set(excludeIds),t=dayNumber(today);
   return cards.filter(c=>!ex.has(c.id)&&!c.deletedAt&&!c.suspended&&!c.orphan&&!c.conflict&&c.phase!=='new'&&c.dueKind!=='short'&&c.dueDay&&c.dueDay>today&&c.lastAnsweredAt)
-    .map(c=>{const n=Math.max(1,Number(c.nominalInterval)||Number(c.dueGap)||1),elapsed=t-dayNumber(localDayKey(c.lastAnsweredAt,timezone));return {c,ratio:elapsed/n};})
+    .map(c=>{const n=Math.max(1,Number(c.nominalInterval)||Number(c.dueGap)||1),ult=localDayKey(c.lastAnsweredAt,timezone),elapsed=semana?diasDeEstudio(ult,today,semana):t-dayNumber(ult);return {c,ratio:elapsed/n};})
     .filter(x=>x.ratio>=.85).sort((a,b)=>b.ratio-a.ratio||a.c.dueDay.localeCompare(b.c.dueDay)||String(a.c.id).localeCompare(String(b.c.id))).map(x=>x.c);
 }
 // Carga media de un día de estudio completo en los próximos días (para saber cuánto es «media» o «entera» jornada).

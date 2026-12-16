@@ -7,20 +7,19 @@ test('guiado: con poco que estudiar cabe el tope de 16 días',()=>{
   const p=planGuiado({cartas:2000,tarjetas:400,semana,hoy});
   assert.equal(p.cabe16,true);assert.equal(p.tope,16);assert.ok(p.alDia<=p.cap*1.05);
 });
-test('guiado: con 12.000 tarjetas y 1 h no cabe el 16 y propone un tope mayor',()=>{
-  const p=planGuiado({cartas:12000,tarjetas:400,semana,hoy});
+test('guiado: con 18.000 tarjetas y 400 al día no cabe el 16 y propone un tope mayor',()=>{
+  const p=planGuiado({cartas:18000,tarjetas:400,semana,hoy});
   assert.equal(p.cabe16,false);assert.ok(p.tope>16);
   assert.equal(p.nuevas,Math.floor(400/CARGA_POR_NUEVA));assert.equal(p.luegoNoCabe,true,'avisa de que luego no cabe');
   assert.ok(p.fin>'2027-06-01','las nuevas tardan meses');
-});
-test('guiado: con fecha de examen, las nuevas entran antes y avisa si no caben',()=>{
-  const p=planGuiado({cartas:12000,tarjetas:400,semana,examen:'2027-06-01',hoy});
-  assert.ok(p.nuevas>Math.floor(400/CARGA_POR_NUEVA));assert.equal(p.prisa,true);assert.ok(p.fin<'2027-06-01');
 });
 test('guiado: el domingo de descanso no lleva tarjetas en la previsión y el sábado la mitad de nuevas',()=>{
   const p=planGuiado({cartas:5000,tarjetas:800,semana,hoy});
   const dom=p.prevision.find(x=>x.wd===0),sab=p.prevision.find(x=>x.wd===6),lun=p.prevision.find(x=>x.wd===1);
   assert.equal(dom.nuevas+dom.repasos,0);assert.equal(sab.nuevas,Math.round(lun.nuevas/2));
+});
+test('guiado: con todas aprendidas tocan las tarjetas / máximo, sean cuales sean los descansos (Pedro, 16/12)',()=>{
+  for(const w of [{...semana,6:1},{...semana,6:0}]){const d=planGuiado({cartas:13332,tope:16,semana:w,hoy}).despues;assert.ok(d>820&&d<870,String(d));}
 });
 test('guiado: el tope elegido a mano manda',()=>{
   assert.equal(planGuiado({cartas:12000,tarjetas:400,semana,tope:16,hoy}).tope,16);
@@ -33,9 +32,7 @@ test('guiado: «No lo sé» parte de 300 tarjetas y los ajustes antiguos en minu
 
 test('guiado: con 150 al día y 10.000 tarjetas dice cuántas se quedarían sin repasar',()=>{
   const p=planGuiado({cartas:10000,tarjetas:150,semana,hoy});
-  assert.equal(p.luegoNoCabe,true);assert.equal(p.sinRepasar,p.despues-150);assert.ok(p.sinRepasar>300);
-  const q=planGuiado({cartas:10000,tarjetas:150,semana,examen:'2027-10-01',hoy});
-  assert.equal(q.prisa,true);assert.ok(q.finQueCabe>'2027-10-01','al ritmo que cabe, termina después del examen');
+  assert.equal(p.luegoNoCabe,true);assert.equal(p.sinRepasar,p.despues-150);assert.ok(p.sinRepasar>100);
 });
 
 test('guiado: consejo de julio (todas las nuevas dentro antes del 1 de julio)',()=>{
