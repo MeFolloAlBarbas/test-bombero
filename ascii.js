@@ -77,7 +77,7 @@ const PUERTA=[null,
   [(x,t)=>{bloque(x,t,9.5,38,33.3,56,'#7d8f9b',2,3,1);bloque(x,t,42.8,8,47.6,86,'#a9bcc6',2,5,2);x.fillStyle='#d3e0e6';x.fillRect(39,5,52,5);x.fillRect(8,35,34,4);x.fillStyle='#5d6f7a';x.fillRect(3,94,94,5)},
     (x,t,W)=>[46,70,38,86,58,76,42,64,90,52].forEach((h,i)=>bloque(x,t,i*W/10,102-h,W/10-2,h,i%2?'#8fa3ae':'#6c7f8a',2,Math.round(h/13),i))]];
 function puerta(cv,t=.35){
-  const lejos=ancha.matches,[px,alto,w]=lejos?[290,112,58]:[72,72,19],cw=px/w,ch=cw*1.7,h=Math.round(alto/ch),D=Math.min(3,devicePixelRatio||1),u=8;
+  const lejos=ancha.matches,[px,alto,w]=lejos?[290,112,58]:[72,72,19],cw=px/w,ch=cw*1.7,h=Math.round(alto/ch),D=Math.min(3,devicePixelRatio||1),u=lejos?8:4;
   const tema=document.documentElement.dataset.theme,claro=tema?tema==='light':dia.matches,s=lienzo(w*u,Math.round(h*1.7*u)),x=s.getContext('2d'),k=lejos?s.height/100:Math.min(s.width,s.height)/100;
   if(!lejos)x.translate((s.width-100*k)/2,(s.height-100*k)/2);x.scale(k,k);PUERTA[cv.dataset.puerta][+lejos](x,t,s.width/k);
   cv.width=px*D;cv.height=h*ch*D;cv.style.width=px+'px';cv.style.height=h*ch+'px';
@@ -86,12 +86,17 @@ function puerta(cv,t=.35){
     let c=p.k;if(claro){const [R,G,B]=[1,2,3].map(i=>parseInt(c[i],16)*17),q=.98-.42*(.35*R+.5*G+.15*B)/255;c=`rgb(${R*q|0},${G*q*.86|0},${B*q*.8|0})`}
     g.fillStyle=c;if(!lejos){g.globalAlpha=.3;g.fillRect(p.x*cw,p.y*ch,cw+.2,ch+.2)}g.globalAlpha=lejos?.8:1;g.fillText(p.c,(p.x+.5)*cw,(p.y+.5)*ch)}
 }
-/* Pinta las puertas que haya en «el» y las mueve mientras el cursor está encima */
+/* Pinta las puertas que haya en «el» y las mueve: con ratón, mientras el cursor está encima; en el móvil, siempre que se vean */
 function puertas(el){
-  for(const cv of el.querySelectorAll('canvas[data-puerta]')){puerta(cv);const b=cv.closest('button');let r=0,t=.35,u=0;
-    const anda=n=>{if(!cv.isConnected)return;if(n-u>50){t+=Math.min(.1,(n-u)/1000);u=n;puerta(cv,t)}r=requestAnimationFrame(anda)};
-    if(!b.disabled&&matchMedia('(hover:hover)').matches){b.onpointerenter=()=>{if(quieto()||r)return;u=performance.now();r=requestAnimationFrame(anda)};b.onpointerleave=()=>{cancelAnimationFrame(r);r=0}}}
+  const raton=matchMedia('(hover:hover)').matches;
+  for(const cv of el.querySelectorAll('canvas[data-puerta]')){const b=cv.closest('button'),sola=!raton&&!b.disabled&&!quieto();let r=0,t=.35,u=0;
+    // en el móvil el tiempo sale del reloj: si la pantalla se vuelve a pintar, el dibujo sigue donde iba
+    puerta(cv,sola?performance.now()/1000:t);
+    const anda=n=>{if(!cv.isConnected)return;if(n-u>(sola?110:50)){t=sola?n/1000:t+Math.min(.1,(n-u)/1000);u=n;if(!sola||enPantalla(cv))puerta(cv,t)}r=requestAnimationFrame(anda)};
+    if(sola)r=requestAnimationFrame(anda);
+    else if(!b.disabled&&raton){b.onpointerenter=()=>{if(quieto()||r)return;u=performance.now();r=requestAnimationFrame(anda)};b.onpointerleave=()=>{cancelAnimationFrame(r);r=0}}}
 }
+const enPantalla=c=>{const q=c.getBoundingClientRect();return q.height>0&&q.bottom>0&&q.top<innerHeight};
 const repinta=()=>document.querySelectorAll('canvas[data-puerta]').forEach(c=>puerta(c));
 for(const q of [ancha,dia])q.addEventListener('change',repinta);
 new MutationObserver(repinta).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
