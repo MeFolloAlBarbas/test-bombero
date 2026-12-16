@@ -87,7 +87,7 @@ test('Monkey registra el mismo Service Worker existente para habilitar la caché
 
 test('la biblioteca tiene Añadir con Importar mazo como primera acción y edición manual como acción secundaria',()=>{
   const main=read('monkey/main.js');
-  assert.match(main,/data-action="add-menu"[^>]*>.*Añadir.*data-action="import">Importar mazo/);
+  assert.match(main,/data-action="add-menu"[^>]*aria-label="Añadir"[^>]*>.*data-action="import">Importar mazo/);
   assert.match(main,/data-action="create-card">Crear tarjeta/);
   assert.match(main,/data-action="save-card"/);
   assert.match(main,/type:isNew\?'create':'edit-note',entityType:isNew\?'card':'note'/);

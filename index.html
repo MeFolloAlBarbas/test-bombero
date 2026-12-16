@@ -400,6 +400,8 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 body{font-family:var(--bt);font-size:16px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;-webkit-tap-highlight-color:transparent}
 ::selection{background:var(--sel)}
 input,textarea{caret-color:var(--nvac)}
+/* El hueco de la barra de desplazamiento está siempre: sin él, la cabecera se movía 7,5 px entre Hoy y Monkey */
+html{scrollbar-gutter:stable}html:has(.monkey-app:fullscreen),html.mk-fs-lock{scrollbar-gutter:auto}
 html{accent-color:var(--nvac);scrollbar-color:var(--line) transparent}
 :focus-visible{outline:2px solid var(--nvac);outline-offset:2px}
 button,a{touch-action:manipulation}
@@ -624,13 +626,14 @@ b.neg,.hd-sem h3 b.neg{color:var(--kot)}
 @media(prefers-reduced-motion:reduce){.carta,.carta .asc{transition:none}}
 .hoja{text-align:center}.hoja>.asc{margin:0 auto 12px}.hoja h3{font:800 28px/1.05 var(--bc);margin:0 0 6px;padding:0;overflow-wrap:anywhere}.hoja p{margin:0 0 14px;color:var(--mut);font-size:15px}
 .hoja .vic{font-weight:600;min-height:48px;margin:0 0 8px}.hoja>.btn{align-self:center;margin-top:10px}
-.monkey-app .mk-secondary.mk-add{min-height:44px;padding:0 16px;display:inline-flex;align-items:center;gap:6px}
 /* Inicio de Monkey (12/12): «Repartir la carga» debajo de los mazos; sin plan activo, una fila fina. Drive pendiente = punto ámbar en la nube */
 .monkey-app[data-drive-pend="1"] .mk-cloud{position:relative}
 .monkey-app[data-drive-pend="1"] .mk-cloud::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#e0a43a;box-shadow:0 0 0 2px var(--bg)}
 /* Monkey es una pestaña (12/12): la fila del mono se queda (Pedro, 13/12); al estudiar se esconden las barras de la web (vuelven con «‹ Biblioteca») */
 .monkey-app .mk-top{border-bottom:0;padding-bottom:4px;margin-bottom:10px}
-body:has(#app .monkey-app[data-view="study"]) :is(header,.seg),#app .monkey-app[data-view="study"] .mk-top{display:none}
+body:has(#app .monkey-app[data-view="study"]) :is(header .in>:not(.tabs),.seg),#app .monkey-app[data-view="study"] .mk-top{display:none}
+body:has(#app .monkey-app[data-view="study"]) header{padding:0}body:has(#app .monkey-app[data-view="study"]) header .in{padding:0}
+@media(min-width:1000px){body:has(#app .monkey-app[data-view="study"]) main{padding-bottom:24px}}
 #app .monkey-app[data-view="study"]:not([data-fs="1"]):not(:fullscreen) .mk-content-frame{height:calc(100vh - 282px);height:calc(100dvh - 282px)}
 #app .monkey-app[data-view="study"] .mk-study-top>strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
 /* Subpestañas del repaso: texto con raya bajo la activa, sin caja */
@@ -845,10 +848,14 @@ header .tabs a,header .tabs a[aria-current]{min-height:52px;gap:15px;padding:0 1
 header .tabs a[aria-current]{font-weight:700}header .tabs a:hover{background:var(--card)}
 header .tabs a[href="#perfil"]{margin-top:auto}
 }
-/* Al estudiar, sin barra: toda la pantalla para la tarjeta */
-body:has(#app .monkey-app[data-view="study"]){--barra:0px;padding-left:0}
+/* Al estudiar: en el móvil, sin barra; en el ordenador el menú lateral se queda y solo lo tapa la pantalla completa (Pedro, 16/12) */
+@media(max-width:999px){body:has(#app .monkey-app[data-view="study"]){--barra:0px}body:has(#app .monkey-app[data-view="study"]) header .tabs{display:none}}
 .rkf .cara{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font:600 13px/1 var(--bt);letter-spacing:0}
 .rkf .ncell .nl{gap:9px}
+/* Con el ratón encima, la foto crece hacia fuera de la lista: no tapa el nombre ni estorba a la fila de al lado */
+.cara i{width:30px;height:30px;border-radius:50%;background:center/cover;pointer-events:none;transform-origin:100% 50%;transition:transform .28s cubic-bezier(.34,1.4,.64,1),box-shadow .2s}
+@media(hover:hover){.rkf .r:has(.cara i):has(.cara:hover){position:relative;z-index:3}.cara:hover i{transform:scale(3);box-shadow:0 0 0 1px var(--surf),0 4px 10px rgba(0,0,0,.35)}}
+@media(prefers-reduced-motion:reduce){.cara i{transition:none}}
 /* La corona va sobre el nombre, no sobre la foto (30 px de foto + 9 de hueco) */
 .rkf .ncell .cr{left:40px;top:-3px}
 /* Perfil */
@@ -1247,7 +1254,7 @@ async function connect(){
     if(FS.google&&!(key&&pid&&NAME)){const c=await cuentaGoogle();if(c){key=c.key;pid=c.pid;NAME=c.nombre||'';lsSet('nombre',NAME)}}
     FS.prot=FS.google&&!!pid&&lsGet('prot')===pid;
     if(await comprobarBloqueo(pid)){render();return}
-    if(key&&pid&&NAME){await bind(key,pid,NAME);fotos(!!lsGet('foto-p'));await pull(true);await cargarSabotajes(true);await cargarLanzados(true);pushRank.last=null;save();if(pushState()==='on')enablePush(true)}
+    if(key&&pid&&NAME){await bind(key,pid,NAME);fotos(true);await pull(true);await cargarSabotajes(true);await cargarLanzados(true);pushRank.last=null;save();if(pushState()==='on')enablePush(true)}
     adminTab();
     if(!run)render();
     document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){await cargarSabotajes();await cargarLanzados();if(await pull()&&!run)render()}});
@@ -1297,10 +1304,10 @@ function rachaIncandescente(n,alto){const lv=n>=48?5:n>=24?4:n>=12?3:n>=6?2:1,[m
 const FOTO_OK=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/,FOTO_TOPE=6000;
 let FOTOS={t:0,p:{}};try{FOTOS=JSON.parse(localStorage.getItem('bm-rk-fotos'))||FOTOS}catch(e){}
 const fotosRef=()=>FS.fs.doc(FS.db,'rk','fotos');
-// Se leen como mucho cada 6 h. «foto-n» es la última miniatura en la que coincidieron este dispositivo y la nube;
+// Se leen al abrir la web y, con el ranking a la vista, como mucho una vez por minuto (con 6 h, el 16/12 nadie veía las fotos nuevas). «foto-n» es la última miniatura en la que coincidieron este dispositivo y la nube;
 // «foto-p», que aquí hay un cambio sin enviar (y entonces manda este dispositivo).
 async function fotos(forzar){
-  if(!FS||(!forzar&&Date.now()-FOTOS.t<6*36e5))return;
+  if(!FS||(!forzar&&Date.now()-FOTOS.t<6e4))return;
   let P;try{const d=await FS.fs.getDoc(fotosRef());P=(d.exists()&&d.data().p)||{}}catch(e){return}
   FOTOS={t:Date.now(),p:{}};for(const k in P){const f=P[k]&&P[k].f;if(typeof f==='string'&&FOTO_OK.test(f))FOTOS.p[k]=f}
   try{localStorage.setItem('bm-rk-fotos',JSON.stringify(FOTOS))}catch(e){}
@@ -1315,7 +1322,7 @@ async function mini(f){const im=new Image();im.src=f;await im.decode();const c=d
 // Redondel del ranking: la foto o, si no hay, la inicial sobre un color fijo para cada persona.
 const CARAS=['#2f6f73','#8a5a2b','#4d6a8a','#7a4a6a','#4a6b3a','#93443a','#54606a'];
 function cara(id,n){const f=id===PID&&lsGet('foto')||FOTOS.p[id],k=[...String(id)].reduce((a,c)=>(a*31+c.charCodeAt(0))%997,7)%CARAS.length;
-  return `<span class="cara" aria-hidden="true" style="background:${f?`url(${f}) center/cover`:CARAS[k]}">${f?'':esc(String(n||'?').trim().slice(0,1).toUpperCase())}</span>`}
+  return `<span class="cara" aria-hidden="true"${f?'':` style="background:${CARAS[k]}"`}>${f?`<i style="background-image:url(${f})"></i>`:esc(String(n||'?').trim().slice(0,1).toUpperCase())}</span>`}
 const inicial=()=>lsGet('foto')?'':String(NAME||'').trim().slice(0,1).toUpperCase();
 function ponFoto(f){lsSet('foto',f||'');const r=document.documentElement.style;if(f)r.setProperty('--foto',`url(${f})`);else r.removeProperty('--foto')}
 async function leeFoto(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const L=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=256;
@@ -2037,8 +2044,8 @@ function ranking(sel){
       const L=rkFromAgg(d);if(!L.length)return;
       RK.docs=L;rkAll.last=L;guardarCopiaRanking(L);
       if(location.hash==='#ranking')drawRanking();
+      fotos().then(()=>{if(location.hash==='#ranking')drawRanking()});
     },rkErr);
-    fotos().then(()=>{if(location.hash==='#ranking'&&RK.docs.length)drawRanking()});
   }else drawRanking();
 }
 function okOf(r){if(typeof r.ok==='number')return r.ok;const N=Math.round(r.neta*100);for(let w=0;w<=r.resp;w++){const t=N+33*w;if(t%100===0){const ok=t/100;if(ok>=0&&ok+w<=r.resp)return ok}}return 0}
