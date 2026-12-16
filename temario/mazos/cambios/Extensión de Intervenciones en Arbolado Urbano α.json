@@ -29,6 +29,21 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.2",
+   "fecha": "2026-12-16",
+   "tipo": "menor",
+   "motivo": "Retoques del 16/12 aprobados por Pedro: cifras separadas, figuras legibles en el móvil y tablas con la casilla marcada",
+   "cuentas": {
+    "activas": 6
+   },
+   "añadidas": [],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
