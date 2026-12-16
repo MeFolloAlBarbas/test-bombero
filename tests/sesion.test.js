@@ -162,3 +162,21 @@ test('salir mientras decide la siguiente no falla ni deja nada a medias', async 
   assert.notEqual((await s.siguiente()).id, c.id);
   db.close();
 });
+
+test('salir justo al responder no pierde la respuesta; si falla el guardado, no cambia nada', async () => {
+  const { s, db, cache, tareas, carta } = await monta([repaso('a'), repaso('b')]);
+  await s.abrir(new Set(['m1']));
+  const c = await s.siguiente(), guarda = s.responder('good', c);
+  s.cerrar();
+  assert.equal((await guarda).guardado.card.id, c.id);
+  assert.equal((await st.getAll(db, 'reviews')).length, 1);
+  assert.equal((await tareas()).find(t => t.cardId === c.id).status, 'done');
+  await s.abrir(new Set(['m1']));
+  const d = await s.siguiente(), antes = [structuredClone(cache), await carta(d.id), await tareas()], abre = db.transaction;
+  db.transaction = (n, modo, ...r) => { if (modo === 'readwrite') throw new Error('sin espacio'); return abre.call(db, n, modo, ...r); };
+  await assert.rejects(s.responder('good', d), /sin espacio/);
+  db.transaction = abre;
+  assert.deepEqual([structuredClone(cache), await carta(d.id), await tareas()], antes);
+  assert.ok((await s.responder('good', d)).guardado, 'y se puede volver a intentar');
+  db.close();
+});
