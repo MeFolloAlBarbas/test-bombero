@@ -569,7 +569,6 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-pasar:not(.en-ext) .pz-m,.monkey-app .mk-pasar.en-ext .pz-e{color:var(--nvac)}
 .monkey-app .mk-pasar-par i{position:absolute;top:0;bottom:0;left:0;width:50%;background:color-mix(in srgb,var(--nvac) 12%,transparent);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .monkey-app .mk-pasar.en-ext .mk-pasar-par i{transform:translateX(100%)}
-@media(max-width:420px){.monkey-app .mk-pasar-t{display:none}}
 @media(prefers-reduced-motion:reduce){.monkey-app .mk-deck-row.ext-flash .mk-ext,.monkey-app .mk-deck-row.ext-suelta .mk-ext,.monkey-app .mk-deck-row.ext-flash .mk-ext-chip{animation:none}.monkey-app .mk-ext,.monkey-app .mk-pasar-par i{transition:none}}
 
 /* Configuración guiada (11/12, guiado.js) */

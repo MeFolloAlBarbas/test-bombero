@@ -4,7 +4,7 @@
 // o navegar no debe esperar. No envía nada a ningún servidor: usa el diccionario local de la web.
 // - 'analyze': los campos de una tarjeta.
 // - 'analyzeMany' (9/12): toda la colección de una vez, con avisos de progreso; cada palabra se mira una sola vez.
-import { analyzeHtml, loadSpell, setVocabulario } from './spell.js?v=1797430166';
+import { analyzeHtml, loadSpell, setVocabulario } from './spell.js?v=1797436876';
 
 let dictionary = null, vocabFirma = '';
 function spell() {
