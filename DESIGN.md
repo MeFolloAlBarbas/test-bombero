@@ -61,7 +61,9 @@ Sombras: `--sh1`, de reposo (1–2 px), y `--sh2`, elevada (tarjeta de Entrar). 
 - **Rótulo** (cabecera de la pregunta y títulos de bloque): `--bc` 700–800, 14–15 px, mayúsculas, espaciado .07–.09em.
 - **Enunciado**: `--bt` 500, 19 px, interlineado 1.45, `text-wrap: pretty`.
 - **Opciones**: `--bt` 16,5 px. **Texto de lectura**: 15–16,5 px, interlineado 1.55–1.6.
-- **Pixel art** (tirada y Chulito): `Press Start 2P`, solo ahí.
+- **Arte ASCII** (tirada, Chulito, escudo y 50/50): los iconos de `PX.icons` dibujados con signos por `ascii.js`, siempre sobre un cuadro oscuro (`.asc`), también en el tema claro. Solo ahí.
+- **Avisos de comodines** (`.av`, función `avCom`): superficie neutra con borde completo, el dibujo a la izquierda, qué ha pasado y debajo qué supone. Sin fondos de color.
+- **Comodines guardados** (`.pila` y `.carta`): cartas que asoman una debajo de otra; con el cursor (o el primer toque) se despliegan hacia abajo. Sin números.
 - Los números que se comparan llevan `tabular-nums`.
 
 ## Botones
@@ -134,6 +136,7 @@ Como mucho hay un botón principal por pantalla.
 
 ## Registro de cambios
 
+- **16/12/2026:** tirada y comodines en arte ASCII (antes, pixel art con `Press Start 2P`); escudo nuevo en lugar de la mancuerna; avisos rehechos; comodines como cartas. Elegido por Pedro sobre maquetas, con la conductora de siempre.
 - **12/12/2026 · v5**: secciones **Hoy · Monkey · Ranking** (Monkey sustituye a Laboratorio; Fallos, Parecidos, Erratas y Normas se abren desde la fila «Repasar» al final de Hoy, en `#repaso-<tj|par|err|nor>`, con subpestañas de texto sin caja). **Barlow Condensed en mayúsculas solo en tamaño grande** (botón principal, títulos); botones secundarios y etiquetas pequeñas en Barlow 600, tipo frase. **Explicación tras responder en un solo panel neutro**: solo «Ojo» lleva color; los datos marcados, en negrita con subrayado amarillo suave. Monkey sin fila de marca; al estudiar se esconden las barras de la web; un solo botón «Añadir»; Drive pendiente como punto ámbar en la nube.
 
 - **10/12/2026 · v4.2**: **racha incandescente** arriba a la derecha de la cabecera: solo el número de días, pequeño (24 px), como metal al rojo, con un halo que respira; el color sube con la temperatura: rojo apagado 1-5, naranja 6-11, amarillo 12-23, blanco 24-47 y blanco azulado 48+ (sustituye a la llama viva el mismo día). Fuera la racha antigua (pixel art y cuadraditos naranjas) y el botón «Revisar las de hoy». La **tira de horas** se toca: cada cuadrado abre su pregunta en una hoja sobre el fondo difuminado (resultado, opciones, «Por qué» abierto y Qué es · Ojo · Para recordar plegados; ‹ › o deslizando para pasar de pregunta y de día; se cierra tocando fuera, con la X, Esc o atrás). Con ‹ › sobre la tira, o deslizando/arrastrando encima, se va a días anteriores. El cambio de sección deslizando sigue al dedo. Tarjeta para compartir nueva (`img/og-v4.jpg`).
