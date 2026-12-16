@@ -1,62 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import {fileURLToPath} from 'node:url';
-
-const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-
-function extract(name){
-  const start=html.indexOf(`function ${name}(`);
-  assert.ok(start>=0,`No se encuentra ${name} en index.html`);
-  let depth=0;
-  for(let i=html.indexOf('{',start);i<html.length;i++){
-    const c=html[i];
-    if(c==='{')depth++;
-    else if(c==='}'&&--depth===0)return html.slice(start,i+1);
-  }
-  throw new Error(`No se cierra ${name}`);
-}
-
-const source=[extract('rankRows'),extract('weekWinners'),extract('winsInfo')].join('\n');
-// Comparador igual al real (index.html): con las mismas netas manda el desempate y, si
-// falta el desempate, no decide nada (el orden sigue por respuestas).
-const realCmp=(a,b)=>{if(a.neta!==b.neta)return 0;const x=a.des&&a.des.fin?a.des:null,y=b.des&&b.des.fin?b.des:null;if(!x||!y)return 0;return (y.pts-x.pts)||(y.mejor-x.mejor)||(x.fallos-y.fallos)};
-const build=(cmp=realCmp)=>new Function('dspCmp',`${source}\nreturn {rankRows,weekWinners,winsInfo};`)(cmp);
-
-const parse=k=>{const[y,m,d]=k.split('-').map(Number);return Date.UTC(y,m-1,d)};
-const keyOf=ms=>new Date(ms).toISOString().slice(0,10);
-const monday=k=>{const t=parse(k),d=(new Date(t).getUTCDay()+6)%7;return keyOf(t-d*864e5)};
-function writable(nowKey,hour,weeks){
-  const fn=new Function('madrid','monday','keyOf','parse',`${extract('rkTrim')}\n${extract('rkWritableWeeks')}\nreturn rkWritableWeeks;`)(
-    ()=>({key:nowKey,hour}),monday,keyOf,parse
-  );
-  return fn(nowKey,hour,weeks);
-}
-function setRank(nowKey,hour,weeks){
-  const calls=[];
-  const fs={
-    doc:(...p)=>({p}),
-    FieldPath:function(...s){this.s=s},
-    updateDoc:(ref,...args)=>{calls.push({kind:'update',args});return Promise.resolve()},
-    setDoc:(ref,data)=>{calls.push({kind:'set',data});return Promise.resolve()},
-  };
-  const fn=new Function('madrid','monday','keyOf','parse','PID','NAME','FS',`${extract('rkTrim')}\n${extract('rkWritableWeeks')}\n${extract('rkPrevDes')}\n${extract('rkRef')}\n${extract('rkSet')}\nreturn rkSet;`)(
-    ()=>({key:nowKey,hour}),monday,keyOf,parse,'pid1','Ana',{db:{},fs}
-  );
-  return fn({weeks}).then(()=>calls);
-}
+import '../dia.js';
+import '../ranking.js';
+const {Dia,Ranking}=globalThis;
+// Todos los días menos los domingos tienen 12 preguntas: la n.º i del día d es d·100+i.
+const ids=k=>Dia.dow(k)===0?undefined:Array.from({length:12},(_,i)=>Dia.parse(k)/864e5*100+i);
+const en=(key,hour=12,min=0)=>Ranking.crear({ahora:()=>({key,hour,min}),ids});
+const winsInfo=(docs,key,hour=12)=>{const {corona,rayas}=en(key,hour).victorias(docs);return {crown:corona,tally:rayas}};
+const envio=(key,hour,weeks)=>{const {campos,nuevo}=en(key,hour).envio('pid1','Ana',weeks);return {paths:campos.map(([r])=>r.join('/')),valor:p=>campos.find(([r])=>r.join('/')===p)?.[1],nuevo}};
 
 test('la corona es del ganador de la última semana terminada y se mueve a la siguiente',()=>{
-  const {winsInfo}=build();
   const docs=[
     {id:'ana',n:'Ana',w:{'2026-11-16':{neta:20,resp:8},'2026-11-30':{neta:15,resp:9},'2026-12-07':{neta:1,resp:2}}},
     {id:'bea',n:'Bea',w:{'2026-11-23':{neta:13,resp:7},'2026-11-30':{neta:9,resp:8}}},
     {id:'carla',n:'Carla',w:{'2026-11-23':{neta:12,resp:7},'2026-12-07':{neta:99,resp:9}}},
   ];
   const info=winsInfo(docs,'2026-12-07');
-  assert.deepEqual(info.weeks,['2026-11-16','2026-11-23','2026-11-30'],'La semana en curso no cuenta como terminada');
   assert.deepEqual([...info.crown],['ana'],'La corona es de quien ganó la última semana terminada');
   assert.equal(info.tally.get('ana'),2,'Ana gana dos semanas no consecutivas');
   assert.equal(info.tally.get('bea'),1);
@@ -64,7 +23,6 @@ test('la corona es del ganador de la última semana terminada y se mueve a la si
 });
 
 test('si otra persona gana la semana siguiente, la corona pasa a esa persona',()=>{
-  const {winsInfo}=build();
   const docs=[
     {id:'ana',n:'Ana',w:{'2026-11-23':{neta:10,resp:8}}},
     {id:'bea',n:'Bea',w:{'2026-11-30':{neta:11,resp:8}}},
@@ -74,13 +32,6 @@ test('si otra persona gana la semana siguiente, la corona pasa a esa persona',()
 });
 
 test('el desempate decide la corona cuando dos terminan con las mismas netas',()=>{
-  const cmp=(a,b)=>{
-    if(a.neta!==b.neta)return 0;
-    const x=a.des&&a.des.fin?a.des:null,y=b.des&&b.des.fin?b.des:null;
-    if(!x||!y)return (b.resp||0)-(a.resp||0);
-    return (y.pts-x.pts)||(y.mejor-x.mejor)||(x.fallos-y.fallos);
-  };
-  const {winsInfo}=build(cmp);
   const docs=[
     {id:'ana',n:'Ana',w:{'2026-11-23':{neta:10,resp:8,des:{fin:true,pts:4,mejor:2,fallos:1}}}},
     {id:'bea',n:'Bea',w:{'2026-11-23':{neta:10,resp:8,des:{fin:true,pts:7,mejor:3,fallos:0}}}},
@@ -92,10 +43,7 @@ test('el desempate decide la corona cuando dos terminan con las mismas netas',()
 });
 
 test('el historial conserva las semanas antiguas sin las respuestas y mantiene el desempate',()=>{
-  const rkTrim=new Function('madrid','monday','keyOf','parse',`${extract('rkTrim')};return rkTrim;`)(
-    ()=>({key:'2026-12-07'}),()=>'2026-12-07',()=>'2026-11-30',()=>0
-  );
-  const out=rkTrim({
+  const out=en('2026-12-07').recortar({
     '2026-11-16':{neta:1,resp:2,ok:1,ans:{1:'o'}},
     '2026-11-23':{neta:2,resp:3,ok:2,ans:{2:'x1'},des:{fin:true,pts:5}},
     '2026-11-30':{neta:3,resp:4,ok:3,ans:{3:'o'}},
@@ -108,7 +56,6 @@ test('el historial conserva las semanas antiguas sin las respuestas y mantiene e
 });
 
 test('con las mismas netas manda el número de respuestas y no hay doble ganador',()=>{
-  const {winsInfo}=build();
   const docs=[
     {id:'ana',n:'Ana',w:{'2026-11-23':{neta:20,resp:8}}},
     {id:'bea',n:'Bea',w:{'2026-11-23':{neta:20,resp:9}}},
@@ -120,7 +67,6 @@ test('con las mismas netas manda el número de respuestas y no hay doble ganador
 });
 
 test('si el desempate decide, gana quien sacó más puntos aunque tenga menos respuestas',()=>{
-  const {winsInfo}=build();
   const docs=[
     {id:'ana',n:'Ana',w:{'2026-11-23':{neta:20,resp:9,des:{fin:true,pts:4,mejor:2,fallos:1}}}},
     {id:'bea',n:'Bea',w:{'2026-11-23':{neta:20,resp:8,des:{fin:true,pts:7,mejor:3,fallos:0}}}},
@@ -135,8 +81,8 @@ test('un empate real sin desempate da una raya a cada uno y no cambia entre lect
     {id:'ana',n:'Ana',w:{'2026-11-16':{neta:22.67,resp:24}}},
     {id:'bea',n:'Bea',w:{'2026-11-16':{neta:22.67,resp:24}}},
   ];
-  const a=build().winsInfo(docs,'2026-11-23');
-  const b=build().winsInfo(docs,'2026-11-23');
+  const a=winsInfo(docs,'2026-11-23');
+  const b=winsInfo(docs,'2026-11-23');
   assert.deepEqual([...a.crown].sort(),['ana','bea'],'Los dos empataron de verdad');
   assert.equal(a.tally.get('ana'),1);
   assert.equal(a.tally.get('bea'),1);
@@ -144,7 +90,6 @@ test('un empate real sin desempate da una raya a cada uno y no cambia entre lect
 });
 
 test('cada semana ganada cuenta una sola vez aunque se lea muchas veces',()=>{
-  const {winsInfo}=build();
   const docs=[
     {id:'ana',n:'Ana',w:{'2026-11-16':{neta:20,resp:8},'2026-11-23':{neta:10,resp:8},'2026-11-30':{neta:15,resp:9},'2026-12-07':{neta:99,resp:9}}},
     {id:'bea',n:'Bea',w:{'2026-11-16':{neta:19,resp:8},'2026-11-23':{neta:11,resp:8}}},
@@ -154,79 +99,35 @@ test('cada semana ganada cuenta una sola vez aunque se lea muchas veces',()=>{
   assert.equal(info.tally.get('bea'),1,'Gana la semana 23');
 });
 
-test('las semanas cerradas ya no se pueden reescribir',()=>{
-  const weeks={'2026-11-16':{neta:1,resp:2},'2026-11-23':{neta:2,resp:3},'2026-11-30':{neta:3,resp:4},'2026-12-07':{neta:4,resp:5}};
-  assert.deepEqual(Object.keys(writable('2026-12-07',10,weeks)),['2026-12-07'],'El lunes a partir de las 9:00 solo se escribe la semana en curso');
-  assert.deepEqual(Object.keys(writable('2026-12-07',8,weeks)),['2026-12-07'],'El lunes antes de las 9:00 las netas de la semana anterior ya están congeladas');
-  assert.deepEqual(Object.keys(writable('2026-12-06',22,{'2026-11-16':{neta:1,resp:2},'2026-11-23':{neta:2,resp:3},'2026-11-30':{neta:3,resp:4}})),['2026-11-30'],'El domingo solo se escribe la semana en curso');
-});
-
-test('el lunes antes de las 9:00 solo se guarda el desempate de la semana anterior, nunca sus netas',async()=>{
-  const weeks={
-    '2026-11-30':{neta:3,resp:4,ok:3,des:{fin:true,pts:9,mejor:3,fallos:0}},
-    '2026-12-07':{neta:4,resp:5,ok:4},
-  };
-  const calls=await setRank('2026-12-07',8,weeks);
-  assert.equal(calls.length,1);
-  const paths=calls[0].args.filter(x=>x&&x.s).map(x=>x.s.join('/'));
-  assert.ok(paths.includes('p/pid1/weeks/2026-12-07'),'La semana en curso sí se guarda entera');
-  assert.ok(!paths.includes('p/pid1/weeks/2026-11-30'),'La semana anterior no se reescribe entera');
-  assert.ok(paths.includes('p/pid1/weeks/2026-11-30/des'),'Solo se manda el resultado del desempate');
-  const i=calls[0].args.findIndex(x=>x&&x.s&&x.s.join('/')==='p/pid1/weeks/2026-11-30/des');
-  assert.deepEqual(calls[0].args[i+1],weeks['2026-11-30'].des,'Se manda el desempate tal cual');
-});
-
-test('el lunes a partir de las 9:00 ya no se manda ni el desempate de la semana anterior',async()=>{
-  const weeks={
-    '2026-11-30':{neta:3,resp:4,ok:3,des:{fin:true,pts:9,mejor:3,fallos:0}},
-    '2026-12-07':{neta:4,resp:5,ok:4},
-  };
-  const calls=await setRank('2026-12-07',10,weeks);
-  const paths=calls[0].args.filter(x=>x&&x.s).map(x=>x.s.join('/'));
-  assert.ok(!paths.some(p=>p.includes('2026-11-30')),'La semana anterior ya está cerrada del todo');
-  assert.ok(paths.includes('p/pid1/weeks/2026-12-07'));
-});
-
-test('al guardar el ranking solo se mandan las semanas abiertas, sin borrar las antiguas',async()=>{
-  const calls=await setRank('2026-12-07',10,{
-    '2026-11-16':{neta:1,resp:2,ok:1},
-    '2026-11-23':{neta:2,resp:3,ok:2},
-    '2026-11-30':{neta:3,resp:4,ok:3},
-    '2026-12-07':{neta:4,resp:5,ok:4},
-  });
-  assert.equal(calls.length,1);
-  assert.equal(calls[0].kind,'update','Se actualiza por campos, no se reemplaza todo el historial');
-  const paths=calls[0].args.filter(x=>x&&x.s).map(x=>x.s.join('/'));
-  assert.ok(paths.includes('p/pid1/weeks/2026-12-07'),'Manda la semana en curso');
-  assert.ok(!paths.some(p=>p.includes('2026-11-16')),'No manda la semana antigua');
-  assert.ok(!paths.some(p=>p.includes('2026-11-23')),'No manda la semana cerrada');
-  assert.ok(!paths.some(p=>p.includes('2026-11-30')),'El lunes a las 10:00 la anterior ya está cerrada');
-});
+test('solo se manda la semana en curso: las cerradas quedan congeladas',()=>{
+  const weeks={'2026-11-16':{neta:1,resp:2},'2026-11-30':{neta:3,resp:4},'2026-12-07':{neta:4,resp:5}},fila='p/pid1/nombre';
+  for(const h of [8,10])assert.deepEqual(envio('2026-12-07',h,weeks).paths,[fila,'p/pid1/weeks/2026-12-07']);
+  assert.deepEqual(envio('2026-12-06',22,{'2026-11-23':{neta:2,resp:3},'2026-11-30':{neta:3,resp:4}}).paths,[fila,'p/pid1/weeks/2026-11-30'],'el domingo aún es la semana en curso');
+  assert.deepEqual(envio('2026-12-07',10,weeks).nuevo,{p:{pid1:{nombre:'Ana',weeks:{'2026-12-07':{neta:4,resp:5}}}}});});
+test('el lunes antes de las 9:00 se manda el desempate de la semana anterior, nunca sus netas; después, nada',()=>{
+  const des={fin:true,pts:9,mejor:3,fallos:0},weeks={'2026-11-30':{neta:3,resp:4,ok:3,des},'2026-12-07':{neta:4,resp:5,ok:4}},ruta='p/pid1/weeks/2026-11-30/des';
+  const a=envio('2026-12-07',8,weeks);assert.deepEqual(a.paths,['p/pid1/nombre','p/pid1/weeks/2026-12-07',ruta]);assert.equal(a.valor(ruta),des);assert.deepEqual(a.nuevo.p.pid1.weeks['2026-11-30'],{des});
+  assert.ok(!envio('2026-12-07',9,weeks).paths.includes(ruta));
+  assert.ok(!envio('2026-12-07',8,{'2026-11-30':{neta:3,resp:4,des:{...des,fin:false}}}).paths.includes(ruta),'un desempate a medias no se manda');});
 
 test('la semana anterior no da raya hasta que se cierra el desempate',()=>{
-  const {winsInfo}=build();
   const docs=[
     {id:'ana',n:'Ana',w:{'2026-11-23':{neta:10,resp:8},'2026-11-30':{neta:20,resp:8}}},
     {id:'bea',n:'Bea',w:{'2026-11-23':{neta:9,resp:8},'2026-11-30':{neta:19,resp:8}}},
   ];
   // Lunes 07/12 antes de las 9:00: la semana del 30/11 todavía puede cambiar de ganador.
-  const antes=winsInfo(docs,'2026-12-07',k=>k!=='2026-11-30');
+  const antes=winsInfo(docs,'2026-12-07',8);
   assert.equal(antes.tally.get('ana'),1,'Solo cuenta la semana del 23/11');
   assert.deepEqual([...antes.crown],['ana'],'La corona sigue en la última semana ya cerrada');
   // A partir de las 9:00 la semana del 30/11 queda cerrada y su raya aparece una sola vez.
-  const despues=winsInfo(docs,'2026-12-07',k=>true);
+  const despues=winsInfo(docs,'2026-12-07',9);
   assert.equal(despues.tally.get('ana'),2,'Al cerrarse el desempate aparece la raya del 30/11');
   assert.deepEqual([...despues.crown],['ana']);
 });
 
 // La fila propia se pinta con el estado local en cuanto se responde, sin esperar
 // al envio a la nube (que puede tardar en el movil). El servidor manda si va por delante.
-function localOverlay(docs,m,{pid='pid1',name='Ana',local={},now='2026-12-09'}={}){
-  const fn=new Function('PID','NAME','madrid','monday','weeks','BANK',extract('withLocalRankRow')+'\nreturn withLocalRankRow;')(
-    pid,name,()=>({key:now}),monday,()=>local,['b']
-  );
-  return fn(docs,m);
-}
+const localOverlay=(docs,m,{local})=>en('2026-12-09').conMiFila(docs,m,{id:'pid1',n:'Ana',semana:local[m]});
 test('tu fila muestra al instante lo respondido aunque el envio a la nube no haya llegado',()=>{
   const docs=[
     {id:'bea',n:'Bea',w:{'2026-12-07':{neta:3,resp:3}}},
@@ -253,3 +154,29 @@ test('la fila local solo se superpone en la semana en curso',()=>{
   const out=localOverlay(docs,'2026-11-30',{local:{'2026-11-30':{neta:9,resp:9}}});
   assert.deepEqual(out,docs);
 });
+
+// ----- Desempate. Semana del 30/11 al 5/12: 72 preguntas, corte en 50,4 -----
+const M='2026-11-30',ULT=ids('2026-12-05').at(-1),des=(pts,mejor=0,fallos=0)=>({fin:true,pts,mejor,fallos});
+const gente=(...L)=>L.map(([id,neta,d,ans={[ULT]:'o'}])=>({id,n:id,w:{[M]:{neta,resp:70,ans,...(d?{des:d}:{})}}}));
+test('el desempate se abre el sábado a las 20:00 y se cierra el lunes a las 9:00 (desde las 8:58 ya no da tiempo)',()=>{
+  const ab=(k,h,m)=>en(k,h,m).abierto();
+  assert.equal(ab('2026-12-05',19),null);assert.equal(ab('2026-12-05',20),M);assert.equal(ab('2026-12-06',12),M);assert.equal(ab('2026-12-07',8),M);assert.equal(ab('2026-12-07',9),null);assert.equal(ab('2026-12-09'),null);
+  assert.equal(en('2026-12-07',8,57).daTiempo(),true);assert.equal(en('2026-12-07',8,58).daTiempo(),false);});
+test('el corte es el 70 % de las preguntas abiertas hasta ahora',()=>{
+  assert.equal(en('2026-12-06').maximo(M),72);assert.ok(Math.abs(en('2026-12-06').corte(M)-50.4)<1e-9);assert.equal(en('2026-12-01',10).maximo(M),14);});
+test('desempatan quienes tienen las mismas netas y pasan el corte, cada grupo el suyo',()=>{
+  const R=en('2026-12-06'),docs=gente(['a',65],['b',60],['c',60],['d',55],['e',55],['f',40],['g',40]);
+  assert.equal(R.empate(docs,M,'a'),null);assert.equal(R.empate(docs,M,'f'),null,'no pasa el corte');assert.equal(R.empate(docs,M,'nadie'),null);
+  const e=R.empate(docs,M,'d');assert.equal(e.pos,4);assert.equal(e.top,55);assert.deepEqual(e.E.map(r=>r.id),['d','e']);});
+test('el sábado por la noche no hay desempate hasta que todos responden la última pregunta',()=>{
+  const docs=gente(['a',60],['b',60,null,{}]);assert.equal(en('2026-12-05',20).empate(docs,M,'a'),null);assert.ok(en('2026-12-06',0).empate(docs,M,'a'));});
+test('gana quien hace más puntos, luego mejor racha, luego menos fallos; hasta que juegan todos no hay ganador',()=>{
+  const g=(R,...L)=>{const E=R.filas(gente(...L),M);return R.ganador(E,M)?.id??null},dom=en('2026-12-06'),cerrada=en('2026-12-07',9);
+  assert.equal(g(dom,['a',60,des(5)],['b',60,des(7)]),'b');assert.equal(g(dom,['a',60,des(5,4)],['b',60,des(5,3)]),'a');assert.equal(g(dom,['a',60,des(5,4,2)],['b',60,des(5,4,1)]),'b');
+  assert.equal(g(dom,['a',60,des(5)],['b',60,des(5)]),null);assert.equal(g(dom,['a',60,des(0)],['b',60]),null);
+  assert.equal(g(cerrada,['a',60,des(0)],['b',60]),'a','quien no jugó pierde al cerrarse');
+  assert.deepEqual(cerrada.filas(gente(['a',60],['b',60],['c',70]),M).map(r=>[r.id,r.pos]),[['c',1],['a',2],['b',2]]);});
+test('las semanas salen del progreso: netas, respuestas, aciertos y el escudo sin restar',()=>{
+  const q=new Map([1,2,3,4].map(id=>[id,{id,c:0}])),S={daily:{'2026-12-01':{9:{id:1,a:0},10:{id:2,a:1}},'2026-12-05':{9:{id:3,a:null},10:{id:4,a:null,wa:2}}},des:{[M]:des(3),'2026-12-07':des(1)}};
+  assert.deepEqual(Ranking.semanas(S,id=>q.get(id)),{[M]:{neta:.67,resp:4,ok:1,ans:{1:'o',2:'x1',3:'b',4:'b'},des:des(3)}});
+  assert.equal(Ranking.aciertos({neta:21.34,resp:24}),22);assert.equal(Ranking.aciertos({neta:1,resp:2,ok:1}),1);});

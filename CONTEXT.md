@@ -14,6 +14,8 @@ Glosario de los conceptos de la web y del módulo de código que manda en cada u
 - **Racha**: días hechos seguidos hasta hoy, sin contar domingos ni días sin plan; hoy sin acabar no la rompe. `Dia.racha`. Se muestra como el número incandescente de la cabecera.
 
 - **Tema**: de qué parte del temario es una pregunta. La lista, en el orden de las bases y con su grupo de Fallos, está en `temas.js` (`Temas`); un tema nuevo se añade ahí y sale en Fallos y en la Comunidad. Los bloques de Monkey no salen de ella: van por el número de tema del mazo.
+- **Semana**: se nombra por su lunes (`Dia.lunes`) y sus preguntas van de lunes a sábado. Se **cierra** el lunes siguiente a las 9:00; desde entonces no cambia.
+- **Ranking**: la clasificación de la semana por netas, con su **corte** (70 % del máximo posible), el **desempate** (del sábado a las 20:00 al lunes a las 9:00), la **corona** (quien ganó la última semana cerrada) y las **rayas** (semanas ganadas). Todas las reglas, y qué semanas se mandan a la nube, en `ranking.js` (`Ranking.crear`).
 - **Banco**: las preguntas y el plan que ve la web, con su origen (servidor o **copia guardada** en el navegador). Si el servidor no responde, se sigue con la copia (aunque le falten horas) y se reintenta cada minuto. `banco.js` (`Banco.crear`); la pantalla solo pone los adaptadores (servidor y copia) y reacciona a sus avisos (`inicio`, `actualizado`, `refresco`, `error`).
 
 - **Texto**: cómo se mete un texto en el HTML. `Texto.esc` (escapar + número y unidad sin separar, «0,5 m») para todo lo que pinta la web, Monkey y Territorio; `Texto.escapar` (solo escapar) para el contenido de las tarjetas, que no cambia de aspecto. `texto.js`; nadie más define su propio `esc`.
