@@ -22,6 +22,28 @@
   "cambios": "cambios/Extensión de Ventilación de Incendios α.json"
  },
  {
+  "tema": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+  "archivo": "Técnicas de Intervención α.apkg.enc",
+  "nombre": "Técnicas de Intervención α.apkg",
+  "mazo": "Proyecto α::Técnicas de Intervención α",
+  "tipo": "principal",
+  "tarjetas": 338,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Técnicas de Intervención α.json"
+ },
+ {
+  "tema": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
+  "archivo": "Extensión de Técnicas de Intervención α.apkg.enc",
+  "nombre": "Extensión de Técnicas de Intervención α.apkg",
+  "mazo": "Proyecto α::Extensión de Técnicas de Intervención α",
+  "tipo": "extension",
+  "tarjetas": 17,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Extensión de Técnicas de Intervención α.json"
+ },
+ {
   "tema": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
   "archivo": "Conceptos Básicos de Electricidad α.apkg.enc",
   "nombre": "Conceptos Básicos de Electricidad α.apkg",
