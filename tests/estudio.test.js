@@ -1,0 +1,25 @@
+// Reglas de la sesión de estudio que viven en monkey/main.js (no se puede importar sin navegador: se prueban sus funciones sueltas).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {classifyCard,effectiveFactor,answerCard} from '../monkey/core.js';
+const lineas=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8').split('\n');
+const trozo=ini=>{const i=lineas.findIndex(l=>l.startsWith(ini));assert.ok(i>=0,ini);let t='';for(let k=i;k<i+30;k++){t+=lineas[k]+'\n';try{new Function(t);return t;}catch{}}throw new Error(ini);};
+const HOY='2026-12-16';
+const cargar=(cache,currentCard)=>new Function('cache','currentCard','classifyCard','effectiveFactor',`const session=null,todayKey=()=>'${HOY}',localDayKey=todayKey,restDayToday=()=>false,planDecks=()=>null;
+  ${['function vigente(','function pickContent(','const empezada=','function introducedToday(','function planQuota(','function newCfg(','function dueCountsFor(','function curGroup('].map(trozo).join('')}
+  return {vigente,contar:()=>dueCountsFor(new Set(['d'])),grupo:curGroup};`)(cache,currentCard,classifyCard,effectiveFactor);
+const ajustes={timezone:'Europe/Madrid',week:{0:1,1:1,2:1,3:1,4:1,5:1,6:1}};
+
+test('la tarjeta que se estudia lleva el texto vigente y su propio progreso',()=>{
+  const {vigente}=cargar({cards:[{id:'k',frontHtml:'nuevo',backHtml:'nuevo',phase:'new'}]});
+  const c=vigente({id:'k',frontHtml:'viejo',backHtml:'viejo',phase:'review',nominalInterval:9});
+  assert.equal(c.frontHtml,'nuevo');assert.equal(c.phase,'review');assert.equal(c.nominalInterval,9);assert.equal(vigente(undefined),undefined);});
+for(const [nombre,extra] of [['límite fijo',{globalNewLimit:10}],['reparto',{globalNewLimit:null,loadPlan:{start:HOY,end:'2099-01-01',quota:{[HOY]:10}}}]])
+  test(`deshacer la primera respuesta devuelve el contador azul (${nombre})`,()=>{
+    const cards=Array.from({length:40},(_,i)=>({id:'k'+i,deckId:'d',phase:'new'})),{contar}=cargar({cards,settings:{...ajustes,...extra}}),vista={...cards[0],introducedDay:HOY};
+    assert.equal(contar().new,10);cards[0]={...answerCard(vista,'again').card,dueDay:HOY,dueAt:Date.now()};assert.deepEqual(contar(),{new:9,learning:1,review:0});
+    cards[0]=vista;assert.deepEqual(contar(),{new:10,learning:0,review:0});});
+test('el color que se señala al estudiar es el mismo con el que se cuenta',()=>{
+  const c={id:'k',deckId:'d',phase:'learning',nominalInterval:12,dueKind:'calendar',dueDay:HOY},{contar,grupo}=cargar({cards:[c],settings:{...ajustes,globalNewLimit:null}},c);
+  assert.equal(grupo(),'review');assert.equal(contar()[grupo()],1);});
