@@ -8,7 +8,7 @@
 //   5. se avisa a la sincronización para que llegue a los otros dispositivos.
 // Antes cada pantalla hacía «guardar → releer todo → pintar» y la sincronización se avisaba solo dentro de la relectura;
 // al quitar la relectura (tirón de la extensión) se perdió el aviso. Aquí ya no se puede olvidar ninguno de los pasos.
-// La sesión de estudio (calificar tarjetas) todavía no pasa por aquí: es el paso 2, más adelante.
+// Los ajustes también pasan por aquí (16/12). La sesión de estudio (calificar tarjetas) todavía no.
 // Pruebas en tests/coleccion.test.js con adaptadores en memoria.
 
 // cache: el objeto con las listas en memoria (cache.decks, cache.cards…).
@@ -25,7 +25,22 @@ export function crearColeccion({ cache, almacen, derivar = () => {}, pintar = ()
     for (const f of filas) await almacen.guardar(tabla, f);
     sincronizar();
   }
-  return { guardar };
+
+  // Ajustes: solo se dice qué cambia. Va a la memoria en el acto, así dos cambios seguidos no se pisan (antes cada sitio copiaba
+  // los ajustes enteros y, si coincidían dos, se perdía uno). Si no se puede guardar, vuelve a lo de antes y el error llega a quien llama.
+  async function ajustar(cambios) {
+    const antes = cache.settings;
+    cache.settings = { ...antes, ...cambios };
+    derivar('settings');
+    try { await almacen.guardar('settings', { key: 'config', value: cache.settings }); }
+    catch (e) {
+      cache.settings = { ...cache.settings, ...Object.fromEntries(Object.keys(cambios).map(k => [k, antes[k]])) };
+      derivar('settings');
+      throw e;
+    }
+    sincronizar();
+  }
+  return { guardar, ajustar };
 }
 
 // Un mazo cambiado por la persona: sube su revisión y gana a lo que traiga una reimportación.

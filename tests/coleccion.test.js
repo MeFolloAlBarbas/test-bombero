@@ -72,3 +72,33 @@ test('marcarCambio sube la revisión y marca el cambio como propio', () => {
   assert.equal(d.localContentOverride, true);
   assert.equal(marcarCambio({ id: 'b' }).revision, 1);
 });
+
+// ----- Ajustes -----
+const ajustes = (guardar) => {
+  const pasos = [], cache = { settings: { maxInterval: 16, globalNewLimit: null, week: { 0: 0 } } }, disco = {};
+  const col = crearColeccion({ cache, almacen: { guardar: guardar || (async (t, f) => { await new Promise(r => setTimeout(r, 2)); disco[f.key] = structuredClone(f.value); }) }, derivar: t => pasos.push('derivar ' + t), pintar: () => pasos.push('pintar'), sincronizar: () => pasos.push('sincronizar') });
+  return { col, cache, pasos, disco };
+};
+
+test('ajustar guarda solo lo que cambia sobre lo que había, sin repintar, y avisa a la sincronización', async () => {
+  const m = ajustes();
+  await m.col.ajustar({ maxInterval: 30 });
+  assert.deepEqual(m.disco.config, { maxInterval: 30, globalNewLimit: null, week: { 0: 0 } });
+  assert.deepEqual(m.pasos, ['derivar settings', 'sincronizar']);
+});
+
+test('dos ajustes a la vez no se pisan', async () => {
+  const m = ajustes();
+  await Promise.all([m.col.ajustar({ globalNewLimit: 20 }), m.col.ajustar({ loadPlan: { end: '2027-01-01' } })]);
+  for (const s of [m.cache.settings, m.disco.config]) { assert.equal(s.globalNewLimit, 20); assert.equal(s.loadPlan.end, '2027-01-01'); }
+});
+
+test('si un ajuste no se puede guardar, vuelve a lo de antes, sin tocar otros cambios ni avisar', async () => {
+  const m = ajustes(async () => { await null; throw new Error('disco lleno'); });
+  const p = m.col.ajustar({ maxInterval: 30 });
+  m.cache.settings = { ...m.cache.settings, globalNewLimit: 5 };
+  await assert.rejects(p, /disco lleno/);
+  assert.equal(m.cache.settings.maxInterval, 16);
+  assert.equal(m.cache.settings.globalNewLimit, 5);
+  assert.ok(!m.pasos.includes('sincronizar'));
+});
