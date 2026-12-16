@@ -444,7 +444,7 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-rep-cifra{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:0 0 12px;color:var(--mut,#666);font-size:15px}
 .mk-rep-cifra b{font-family:var(--bc,"Barlow Condensed",sans-serif);font-weight:800;font-size:46px;line-height:1;color:var(--ink,#222);font-variant-numeric:tabular-nums}
 .mk-rep .mk-rep-stats b{font-variant-numeric:tabular-nums}
-.mk-rep-lee{margin-left:auto;color:var(--ink,#222);font-variant-numeric:tabular-nums}
+.mk-rep-lee{white-space:nowrap;margin-left:auto;color:var(--ink,#222);font-variant-numeric:tabular-nums}
 .mk-rep-toca{touch-action:pan-y;cursor:crosshair}
 .mk-rep-toca.denso{gap:0}
 .mk-rep-toca.denso .b i.n{border-radius:0}

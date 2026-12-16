@@ -1008,9 +1008,12 @@ const CHEV_REP='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stro
 // Ventana de «Repartir la carga» (rehecha el 16/12): se mueve la fecha final y el reparto cambia al momento. Tocando o
 // recorriendo el gráfico se lee lo que toca cada día. Si hay mazos nuevos fuera del reparto, la misma ventana los añade sin
 // rehacerlo, y dice cuánto era antes el día más cargado.
+// Con más de 500 días, cada barra del gráfico es una semana (media de sus días de estudio): una por día no cabe en el móvil.
+function porSemanas(serie,span){const marca=serie.map((x,i)=>({...x,despues:i>=span}));if(marca.length<=500)return marca;const out=[];
+  for(let i=0;i<marca.length;i+=7){const s=marca.slice(i,i+7),en=s.filter(x=>x.factor>0),m=k=>en.reduce((a,x)=>a+x[k],0)/(en.length||1);out.push({...s[0],semana:true,factor:en.length?1:0,nuevas:m('nuevas'),repasos:m('repasos')});}return out;}
 function openReparto(){if(!root)return;$('.mk-sheet-wrap',root)?.remove();const today=todayKey(),t0=dayNumber(today),p=cache.settings.loadPlan,activo=planActive(),examen=cache.settings.examDate>today?cache.settings.examDate:null,fuera=activo?parkedNew():{n:0},titulo=fuera.n?'Añadir al reparto':'Repartir la carga';
-  const fmt=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'}),fecha=n=>keyFromDayNumber(t0+n-1),diasHasta=k=>dayNumber(k)-t0+1,TOPE=Math.max(365,activo?diasHasta(p.end):0),preparar=()=>fuera.n?planConMazos(fuera.decks):planDesdeCero();
-  const inicio=Math.min(TOPE,activo?diasHasta(p.end):studySpan(today,16,cache.settings.week)||16);let largo=Math.min(TOPE,Math.max(180,inicio,examen?diasHasta(examen):0));
+  const fmt=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'}),fecha=n=>keyFromDayNumber(t0+n-1),diasHasta=k=>dayNumber(k)-t0+1,TOPE=Math.max(365,diasHasta('2028-09-30'),activo?diasHasta(p.end):0)/* tope de Pedro (16/12): septiembre de 2028 */,preparar=()=>fuera.n?planConMazos(fuera.decks):planDesdeCero();
+  const inicio=Math.min(TOPE,activo?diasHasta(p.end):studySpan(today,16,cache.settings.week)||16);let largo=Math.min(TOPE,Math.max(inicio+365,examen?diasHasta(examen):0));// la barra deja siempre un año por delante; sin pasar del tope
   const w=document.createElement('div');w.className='mk-sheet-wrap';
   w.innerHTML=`<div class="mk-sheet mk-rep" role="dialog" aria-modal="true" aria-label="${titulo}" data-noswipe><div class="mk-rep-cab"><h3>${titulo}</h3>${activo?'<button type="button" class="mk-rep-off" data-r="off">Quitar reparto</button>':''}</div>
     <div class="mk-rep-cab"><p class="mk-sheet-text mk-rep-que">&nbsp;</p>${examen?'<button type="button" class="mk-chip" data-examen>Antes del examen</button>':''}</div>
@@ -1031,15 +1034,15 @@ function openReparto(){if(!root)return;$('.mk-sheet-wrap',root)?.remove();const 
   const fallo=t=>{err.textContent=t;err.hidden=false;last=null;ser=[];chart.innerHTML=lee.textContent=q('.mk-rep-axis').innerHTML='';for(const b of [q('.mk-rep-cifra b'),hoy,pico])b.textContent='–';apply.disabled=true;};
   const calcular=()=>{if(!plan)return;let r;try{r=plan(n);}catch(e){console.warn('[Monkey] reparto',e);fallo('No se ha podido calcular el reparto.');return;}
     if(!r.ok){fallo('No hay días de estudio hasta esa fecha. Elige una más tarde.');return;}
-    err.hidden=true;apply.disabled=false;last=r;lee.textContent='';ser=r.series.slice(0,r.span+16);
-    const en=ser.slice(0,r.span).filter(x=>x.factor>0),mx=Math.max(1,...ser.map(total));
+    err.hidden=true;apply.disabled=false;last=r;lee.textContent='';ser=porSemanas(r.series.slice(0,r.span+16),r.span);
+    const en=r.series.slice(0,r.span).filter(x=>x.factor>0),mx=Math.max(1,...ser.map(total));
     q('.mk-rep-cifra b').textContent=fmt(en.reduce((a,x)=>a+total(x),0)/en.length);
-    hoy.textContent=ser[0].factor>0?`${fmt(ser[0].nuevas)} nuevas + ${fmt(ser[0].repasos)} repasos`:'Descanso';pico.innerHTML=antes?`${fmt(r.peak)} <span class="mk-muted">antes ${fmt(antes)}</span>`:`${fmt(r.peak)} tarjetas`;
+    const h=r.series[0];hoy.textContent=h.factor>0?`${fmt(h.nuevas)} nuevas + ${fmt(h.repasos)} repasos`:'Descanso';pico.innerHTML=antes?`${fmt(r.peak)} <span class="mk-muted">antes ${fmt(antes)}</span>`:`${fmt(r.peak)} tarjetas`;
     chart.classList.toggle('denso',ser.length>60);
-    chart.innerHTML=ser.map((x,i)=>`<div class="b${i>=r.span?' after':''}"><i class="n" style="height:${x.nuevas/mx*100}%"></i><i class="r" style="height:${x.repasos/mx*100}%"></i></div>`).join('');
-    q('.mk-rep-axis').innerHTML=`<span>hoy</span><span>${fmtFin(ser.at(-1).day)}</span>`;};
+    chart.innerHTML=ser.map(x=>`<div class="b${x.despues?' after':''}"><i class="n" style="height:${x.nuevas/mx*100}%"></i><i class="r" style="height:${x.repasos/mx*100}%"></i></div>`).join('');
+    q('.mk-rep-axis').innerHTML=`<span>hoy</span><span>${fmtFin(r.series.at(-1).day)}</span>`;};
   const leer=e=>{const c=chart.getBoundingClientRect(),i=Math.max(0,Math.min(ser.length-1,Math.floor((e.clientX-c.left)/c.width*ser.length))),x=ser[i];if(!x)return;
-    chart.querySelector('.ve')?.classList.remove('ve');chart.children[i]?.classList.add('ve');lee.textContent=`${fmtDay(x.day)}: ${x.factor>0?`${fmt(x.nuevas)} + ${fmt(x.repasos)}`:'descanso'}`;};
+    chart.querySelector('.ve')?.classList.remove('ve');chart.children[i]?.classList.add('ve');lee.textContent=`${x.semana?'sem. '+fmtFin(x.day).split(', ').pop():fmtFin(x.day)}: ${x.factor>0?`${fmt(x.nuevas)} + ${fmt(x.repasos)}`:'descanso'}`;};
   const done=()=>{cancelAnimationFrame(cuadro);document.removeEventListener('keydown',key,true);sheetHistoryDone(w);w.classList.remove('in');setTimeout(()=>w.remove(),200);};
   const key=e=>{if(e.key==='Escape'){e.preventDefault();done();}};
   barra.addEventListener('input',()=>poner(+barra.value));cal.addEventListener('change',()=>{if(cal.value)poner(diasHasta(cal.value));else pintar();});
