@@ -160,7 +160,7 @@ summary{cursor:pointer}
 .vsel #vno{flex:0 0 auto}
 .vx{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:50%;background:var(--card);color:var(--ink);font-size:16px;cursor:pointer}
 .vbox h3{margin:0 0 4px;font-size:17px}
-.op.tach{text-decoration:line-through;opacity:.35!important;pointer-events:none}
+.op.tach:not(:disabled){text-decoration:line-through;opacity:.35!important;pointer-events:none}
 
 .qimg{display:flex;justify-content:center;margin:4px 0 14px}.qimg svg{width:auto;height:150px;max-width:100%}
 .fiesta{position:fixed;inset:0;z-index:60;background:rgba(5,12,24,.72);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -445,6 +445,14 @@ input:not([type=checkbox]):not([type=radio]):focus{outline:none;border-color:var
 .op:active:not(:disabled){transform:scale(.99)}
 .op .ol{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--card);font-family:var(--bc);font-weight:800;font-size:16px;color:var(--mut)}
 .op.vot .vt{display:flex;align-items:center;gap:12px}.op .ot{flex:1;min-width:0;overflow-wrap:break-word}.op .ot .gt{display:inline}
+/* Descartar una opción (16/12): la × la tacha sin anularla. Al responder, la opción queda :disabled y todo vuelve a su aspecto normal. */
+.opx{position:relative}.opx>:first-child:not(.vot){padding-right:50px}
+.opx .tx{position:absolute;right:3px;top:50%;width:44px;height:44px;min-height:0;margin:-22px 0 0;padding:0;display:grid;place-items:center;background:none;border:0;border-radius:12px;color:var(--mut);cursor:pointer;touch-action:manipulation}
+.opx .tx svg{width:16px;height:16px}.opx .tx[aria-pressed=true]{color:var(--ink)}@media(hover:hover){.opx .tx:hover{color:var(--ink)}}
+.opx>:disabled+.tx,.op.tach+.tx{display:none}
+.opx>:first-child>span{transition:opacity .18s,text-decoration-color .18s;text-decoration:line-through transparent}
+.opx>.des:not(:disabled)>span{opacity:.5;text-decoration-color:currentColor}.opx>.des>.ol{text-decoration:none}
+@media(prefers-reduced-motion:reduce){.opx>:first-child>span{transition:none}}
 .op.okc,.op.koc{border-width:1.5px;box-shadow:none}
 .op.okc .ol{background:var(--okt);color:var(--okb)}.op.koc .ol{background:var(--kot);color:var(--kob)}
 .res{font-family:var(--bc);font-size:18px;font-weight:800;letter-spacing:.02em;margin:14px 0 4px}
@@ -2172,7 +2180,7 @@ const comEsquina=t=>comSignos(36,3,(x,y)=>Math.max(0,x*1.1-y*.75-.1),comHash(t)%
 function comHTML(p){const v=p.c!=null,fin=v&&!p.suya,tot=(p.elegidas||[]).reduce((a,n)=>a+n,0),pct=i=>Math.round(p.elegidas[i]*100/tot)+' %';
   return `<article class="com-p" data-id="${p.id}" style="${comPal(p.t)}">${comEsquina(p.t)}<div class="com-a">${cara(p.pid,p.n)}<div><b>${esc(p.n)}</b><small>${esc(p.t)}</small></div><button type="button" class="com-mas" data-a="menu" aria-expanded="${COM.men===p.id}" aria-label="${p.suya?'Editar o borrar tu pregunta':'Denunciar'}">${comSvg('<path stroke-width="3" d="M5 12v.1M12 12v.1M19 12v.1"/>')}</button></div>
   ${COM.men!==p.id?'':p.suya?`<div class="com-men"><button type="button" class="com-sec" data-a="editar">Editar las explicaciones</button><p>Si la borras, se pierden también sus respuestas y votos. No se puede deshacer.</p><button type="button" class="com-sec" data-a="borrar">Borrar</button><button type="button" class="com-sec" data-a="menu">Cancelar</button></div>`:p.denunciada?'<div class="com-men"><p>Ya la has denunciado. La revisará el administrador.</p></div>':`<div class="com-men"><p>¿Por qué la denuncias?</p>${COM_MOT.map(m=>`<button type="button" class="com-sec" data-a="denunciar" data-m="${m}">${m}</button>`).join('')}</div>`}
-  <h3>${esc(p.q)}</h3><div class="com-o">${(p.suya?[0,1,2]:comOrden(p)).map(i=>{const k=v&&i===p.c?'ok':v&&i===p.mia?'ko':'';return `<button type="button" data-a="responder" data-o="${i}" class="${k}" ${v?'disabled':''}>${tot?`<i class="vb${COM.nueva===p.id?' sube':''}" style="width:${pct(i).replace(' ','')}"></i>`:''}<span>${esc(p.o[i])}</span>${k?comSvg(k==='ok'?'<path stroke-width="2.8" d="m5 12.5 4.5 4.5L19 7.5"/>':'<path stroke-width="2.8" d="M6 6l12 12M18 6 6 18"/>')+`<span class="sr">${k==='ok'?'Correcta':'Tu respuesta, incorrecta'}</span>`:''}${tot?`<span class="vpc">${pct(i)}</span>`:''}</button>`}).join('')}</div>
+  <h3>${esc(p.q)}</h3><div class="com-o">${(p.suya?[0,1,2]:comOrden(p)).map(i=>{const k=v&&i===p.c?'ok':v&&i===p.mia?'ko':'';const x='c'+p.id+'-'+i,b=`<button type="button" data-a="responder" data-o="${i}" class="${k||(!v&&DESC.has(x)?'des':'')}" ${v?'disabled':''}>${tot?`<i class="vb${COM.nueva===p.id?' sube':''}" style="width:${pct(i).replace(' ','')}"></i>`:''}<span>${esc(p.o[i])}</span>${k?comSvg(k==='ok'?'<path stroke-width="2.8" d="m5 12.5 4.5 4.5L19 7.5"/>':'<path stroke-width="2.8" d="M6 6l12 12M18 6 6 18"/>')+`<span class="sr">${k==='ok'?'Correcta':'Tu respuesta, incorrecta'}</span>`:''}${tot?`<span class="vpc">${pct(i)}</span>`:''}</button>`;return v?b:opDesc(x,p.o[i],b)}).join('')}</div>
   ${v?`<div class="com-x"><h4>Por qué</h4><p>${esc(p.porque)}</p></div>${p.ojo?`<div class="com-x o"><h4>Ojo</h4><p>${esc(p.ojo)}</p></div>`:''}<div class="com-v">${[[1,'si','Me gusta',''],[-1,'no','No me gusta','transform="rotate(180 12 12)"']].map(([n,k,l,g])=>`<button type="button" data-a="votar" data-v="${n}" aria-label="${l}" aria-pressed="${p.voto===n}" ${fin?'':'disabled'}>${comSvg(MANO,g)}${p[k]}</button>`).join('')}${p.resp?'':'<small>Sin respuestas aún</small>'}</div>`:''}</article>`}
 function comPinta(){if(location.hash!=='#comunidad')return;const {preguntas:L,mejor:m,sem}=COM.d,mia=L.some(p=>p.suya&&p.sem===sem);
   app.innerHTML=`<div class="com"><div class="com-cab"><h2>Comunidad</h2>${mia?'':`<button type="button" class="com-pri" data-a="nueva">${comSvg('<path stroke-width="2.4" d="M12 5v14M5 12h14"/>')}Publicar</button>`}</div>${comOnda()}
@@ -2414,6 +2422,11 @@ function drawRanking(){
   if(!RK.vista){const y=app.querySelector('.rkf .r.yo');if(y){RK.vista=1;const b=y.getBoundingClientRect();if(b.bottom>innerHeight-20||b.top<0)setTimeout(()=>y.scrollIntoView({block:'center',behavior:'smooth'}),350)}}
 }
 
+// Opciones descartadas con la ×: solo en memoria, para que sigan tachadas si la pantalla se vuelve a pintar.
+const DESC=new Set();
+const opDesc=(clave,texto,boton)=>`<div class="opx">${boton}<button type="button" class="tx" data-x="${clave}" aria-pressed="${DESC.has(clave)}" aria-label="Descartar: ${esc(texto)}">${comSvg('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div>`;
+app.addEventListener('click',e=>{const b=e.target.closest('.tx');if(!b)return;const k=b.dataset.x,on=!DESC.has(k);
+  on?DESC.add(k):DESC.delete(k);b.setAttribute('aria-pressed',on);b.previousElementSibling.classList.toggle('des',on)});
 function start(mode,qs,ctx){const sab=mode==='dia'&&SAB.length&&qs[0]&&qs[0].o4?SAB[0]:null;run={mode,ctx,sab,qs:qs.map(q=>({q,ord:shuffle(sab?[0,1,2,3]:[0,1,2])})),i:0,ans:[],net:0};homeBtn.hidden=true;show()}
 
 function expl(q){return `
@@ -2433,7 +2446,7 @@ function show(){
   <div class="qhead2"><p class="meta">${esc(q.t)}${q.d==='difícil'?`<span class="chip">${run.mode==='dia'&&run.ctx&&run.ctx.h===20?'Máxima dificultad':'Difícil'}</span>`:''}</p><button class="bm${guardada(q.id)?' on':''}" id="bmk" aria-label="Guardar pregunta">${guardada(q.id)?'<span>Guardada</span>':''}${BMSVG}</button></div>
   <p class="enun">${esc(q.q)}</p>${qimg(q)}
   <div id="avq"></div>
-  <div id="ops">${ord.map((o,k)=>`<button class="op" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="sr">${L[k]}. </span><span class="ot">${esc(OT(q,o))}</span></button>`).join('')}</div>
+  <div id="ops">${ord.map((o,k)=>opDesc(q.id+'-'+o,OT(q,o),`<button class="op${DESC.has(q.id+'-'+o)?' des':''}" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="sr">${L[k]}. </span><span class="ot">${esc(OT(q,o))}</span></button>`)).join('')}</div>
   <div id="after"></div>
   <div class="nav" id="nav"><button class="btn sec" id="blank">Dejar en blanco</button></div>`;
   app.querySelectorAll('#ops .op').forEach(b=>b.onclick=()=>answer(+b.dataset.o));
