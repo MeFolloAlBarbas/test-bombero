@@ -1093,7 +1093,7 @@ async function restoreEditBatchSnapshot(u){
   for(const card of cards.values()){const cur=cache.cards.find(x=>x.id===card.id)||{};tx.objectStore('cards').put({...cur,...pickContent(card),revision:(cur.revision||0)+1});}
   await txDone(tx);await loadCache();sync?.schedule();
 }
-async function undoLastAnswer(){if(busy)return;const u=undoStack[undoStack.length-1];if(!u)return;
+async function undoLastAnswer(){if(busy)return;let u=undoStack[undoStack.length-1];if(!u)return;
   if(u.type==='edit'){if(view!=='study'&&view!=='card'&&view!=='spell')return;undoStack.pop();saveUndo();busy=true;try{await restoreEditSnapshot(u);if(view==='spell'){await refreshSpellCard(u.cardId);busy=false;renderView();return;}const back=cache.cards.find(c=>c.id===currentCard?.id);if(back)currentCard=back;busy=false;renderView();}catch(e){busy=false;undoStack.push(u);saveUndo();throw e;}return;}
   if(u.type==='edit-batch'){if(view!=='study'&&view!=='card'&&view!=='spell')return;undoStack.pop();saveUndo();busy=true;try{await restoreEditBatchSnapshot(u);if(view==='spell'){const filter=spellReview.filter;await openSpellReview(filter,true);spellReview={...spellReview,batch:true,batchResult:null};busy=false;renderView();return;}const back=cache.cards.find(c=>c.id===currentCard?.id);if(back)currentCard=back;busy=false;renderView();}catch(e){busy=false;undoStack.push(u);saveUndo();throw e;}return;}
   if(view!=='study'||!session)return;if(u.sessionId!==session.id){undoStack=undoStack.filter(x=>x.type==='edit');saveUndo();return;}undoStack.pop();saveUndo();busy=true;u={...u,card:vigente(u.card)};
@@ -1378,12 +1378,12 @@ async function onInlineEdit(d){if(!editing)return;if(d.monkeyEdit==='cancel'){es
   if(d.monkeyEdit==='save'){const fields=Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,reCloze(unhydrate(v)).replace(/<br>$/,'')]));if(!Object.keys(fields).length){editing=false;renderView();void 0;return;}
     try{await saveNoteEditor(true,fields);void 0;}catch(e){showError(e);}}}
 // Al deshacer una edición se recupera solo el contenido (el progreso de estudio se queda como esté).
-function pickContent(c){const o={};for(const k of ['frontHtml','backHtml','css','fields','tags','localContentOverride','contentRevision','templateName','noteType'])if(k in c)o[k]=c[k];return o;}
-
 // La fila de «cards» guarda el progreso y una copia del texto del día en que se estudió por primera vez: tras importar una versión
 // nueva, ese texto está viejo. El que vale es el de cache.cards, ya mezclado con la importación (16/12: salía la tarjeta antigua al
 // deshacer y al volver a los 15 minutos).
 function vigente(fila){const c=fila&&cache.cards.find(x=>x.id===fila.id);return c?{...fila,...pickContent(c),templateId:c.templateId,cardType:c.cardType}:fila;}
+function pickContent(c){const o={};for(const k of ['frontHtml','backHtml','css','fields','tags','localContentOverride','contentRevision','templateName','noteType'])if(k in c)o[k]=c[k];return o;}
+
 // ---- Autocorrector ortográfico local (7/12) ----
 // El diccionario se descarga solo al usarlo y nunca sale de este dispositivo. Corrige sin
 // preguntar lo inequívoco; lo dudoso se muestra para elegir. No toca el progreso de repaso.
