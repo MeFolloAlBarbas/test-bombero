@@ -616,6 +616,28 @@
   "cambios": "cambios/Extensión de Corte Térmico y Soldadura α.json"
  },
  {
+  "tema": "Bloque II - Tema 26 - Soporte vital básico",
+  "archivo": "Soporte Vital Básico α.apkg.enc",
+  "nombre": "Soporte Vital Básico α.apkg",
+  "mazo": "Proyecto α::Soporte Vital Básico α",
+  "tipo": "principal",
+  "tarjetas": 316,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Soporte Vital Básico α.json"
+ },
+ {
+  "tema": "Bloque II - Tema 26 - Soporte vital básico",
+  "archivo": "Extensión de Soporte Vital Básico α.apkg.enc",
+  "nombre": "Extensión de Soporte Vital Básico α.apkg",
+  "mazo": "Proyecto α::Extensión de Soporte Vital Básico α",
+  "tipo": "extension",
+  "tarjetas": 6,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Extensión de Soporte Vital Básico α.json"
+ },
+ {
   "tema": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
   "archivo": "Reglamento de Bomberos y Protección Civil α.apkg.enc",
   "nombre": "Reglamento de Bomberos y Protección Civil α.apkg",
