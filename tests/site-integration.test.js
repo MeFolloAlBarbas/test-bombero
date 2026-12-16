@@ -192,6 +192,7 @@ test('en la tarjeta buscada el espacio muestra y vuelve a ocultar la respuesta, 
   const m=read('monkey/main.js');
   const start=m.indexOf('function studyKey'),end=m.indexOf('function onFrameMessage',start),fn=m.slice(start,end);
   assert.match(fn,/previewRevealed=!previewRevealed/,'Espacio alterna la respuesta solo en la vista aislada');
+  assert.match(fn,/k==='Enter'&&!ctrl\)k=' '/,'Intro hace lo mismo que el espacio');
   assert.match(fn,/else answerCurrent\('good'\)/,'En el estudio normal el espacio sigue marcando Bien tras revelar');
 });
 test('la lupa enseña el mismo directorio de mazos y al pulsar uno se recorren sus tarjetas',()=>{
