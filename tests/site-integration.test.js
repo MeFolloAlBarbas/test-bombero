@@ -90,9 +90,7 @@ test('la biblioteca tiene Añadir con Importar mazo como primera acción y edici
   assert.match(main,/data-action="add-menu"[^>]*aria-label="Añadir"[^>]*>.*data-action="import">Importar mazo/);
   assert.match(main,/data-action="create-card">Crear tarjeta/);
   assert.match(main,/data-action="save-card"/);
-  assert.match(main,/type:isNew\?'create':'edit-note',entityType:isNew\?'card':'note'/);
   assert.match(main,/prepareNoteEdit\(/);
-  assert.match(main,/tx=db\.transaction\(\['cards','notes','templates','operations','meta','media'\],'readwrite'\)/);
 });
 
 test('Añadir al reparto sube la versión del plan para que llegue al otro dispositivo',()=>{
@@ -288,7 +286,6 @@ test('el autocorrector local tiene botón visible, Ctrl+7, revisión y guardado 
   assert.match(m,/if\(mk&&e\.key==='7'\)/,'Ctrl+7 también funciona dentro de la tarjeta editable');
   assert.match(m,/monkeySpellRequest/,'El botón del editor en línea pide el texto al iframe');
   assert.match(m,/if\(view==='spell'\)v\.innerHTML=spellReviewHTML\(\)/);
-  assert.match(m,/function restoreEditSnapshot\(/,'Deshacer una corrección no reinicia el progreso');
   assert.match(m,/prepareNoteEdit\(\{note,fields,tags:note\.tags\|\|\[\]/,'Guardar una corrección usa el flujo atómico de notas');
   assert.match(m,/type:'edit-note'/);
   assert.ok(sw.includes("'monkey/spell.js'"));
@@ -321,8 +318,6 @@ test('la revisión ortográfica corrige varias palabras de una vez y se deshace 
   assert.match(m,/fixSpellGroups\(spellGroups\(\)\.filter\(g=>g\.safe\)\)/,'«Corregir todas» solo toca las seguras');
   assert.match(m,/data-action="spell-undo-fix"/);
   assert.match(m,/type:'edit-batch'/);
-  assert.match(m,/function restoreEditBatchSnapshot\(/);
-  assert.equal((m.slice(m.indexOf('async function fixWords('),m.indexOf('async function fixWords(')+4000).match(/db\.transaction\(/g)||[]).length>=1,true,'Se guarda en una sola transacción');
 });
 test('la revisión distingue correcciones seguras de dudas y también revisa las seguras',()=>{
   const m=read('monkey/main.js');

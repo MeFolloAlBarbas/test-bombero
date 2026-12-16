@@ -147,3 +147,42 @@ test('cambiar toca solo esos campos: lo que la memoria no tenía al día no se b
   assert.deepEqual(await getOne(db, 'cards', 'nueva'), { id: 'nueva', revision: 2, suspended: true });
   db.close();
 });
+
+// ----- Editar notas (tests con la base de verdad, en memoria) -----
+const base = async nombre => {
+  const { IDBFactory } = await import('fake-indexeddb');
+  globalThis.indexedDB = new IDBFactory();
+  const st = await import('../monkey/storage.js'), db = await st.openMonkeyDB(nombre), pasos = [];
+  const cache = { cards: [{ id: 'a', noteId: 'n', frontHtml: 'viejo', backHtml: 'reverso', phase: 'new', revision: 2 }, { id: 'z', noteId: 'y', frontHtml: 'otra' }], notes: [{ id: 'n', fields: { Front: 'viejo' }, revision: 1 }, { id: 'y' }], templates: [] };
+  await st.putOne(db, 'cards', { ...cache.cards[0], backHtml: 'reverso de la versión anterior', phase: 'learning', introducedDay: '2026-12-16', revision: 5 });
+  await st.putOne(db, 'meta', { key: 'deviceId', value: 'movil' });
+  const col = crearColeccion({ cache, almacen: { editar: e => st.guardarEdicion(db, e) }, derivar: t => pasos.push('derivar ' + t), pintar: () => pasos.push('pintar'), sincronizar: () => pasos.push('sincronizar') });
+  return { st, db, cache, col, pasos };
+};
+
+test('editar una nota cambia el texto y nunca el progreso, aunque la memoria vaya por detrás', async () => {
+  const { st, db, cache, col, pasos } = await base('editar');
+  await col.editar({ cartas: [{ ...cache.cards[0], frontHtml: 'nuevo', revision: 3 }], notas: [{ id: 'n', fields: { Front: 'nuevo' }, revision: 2 }], registros: [{ type: 'edit-note', entityType: 'note', entityId: 'n', revision: 2 }, { type: 'edit-note', entityType: 'note', entityId: 'y' }] });
+  assert.deepEqual(await st.getOne(db, 'cards', 'a'), { id: 'a', noteId: 'n', frontHtml: 'nuevo', backHtml: 'reverso', phase: 'learning', introducedDay: '2026-12-16', revision: 6 });
+  assert.deepEqual([cache.cards[0].frontHtml, cache.cards[0].revision, cache.cards[1].frontHtml], ['nuevo', 6, 'otra']);
+  assert.deepEqual(cache.notes.map(n => n.id), ['n', 'y']);
+  assert.equal(cache.notes[0].fields.Front, 'nuevo');
+  assert.deepEqual(pasos, ['derivar cards', 'sincronizar']);
+  const ops = await st.getAll(db, 'operations');
+  assert.deepEqual(ops.map(o => [o.sequence, o.deviceId, o.entityId]).sort(), [[1, 'movil', 'n'], [2, 'movil', 'y']]);
+  db.close();
+});
+
+test('una tarjeta nueva se guarda entera; si algo falla, no se guarda nada ni cambia la memoria', async () => {
+  const { st, db, cache, col, pasos } = await base('nueva');
+  await col.editar({ cartas: [{ id: 'b', noteId: 'm', frontHtml: 'b', phase: 'new', revision: 1 }], notas: [{ id: 'm' }], medios: [{ id: 'foto', name: 'f.png' }] });
+  assert.deepEqual(cache.cards.map(c => c.id), ['a', 'z', 'b']);
+  assert.equal((await st.getOne(db, 'cards', 'b')).frontHtml, 'b');
+  assert.ok(await st.getOne(db, 'media', 'foto'));
+  const antes = structuredClone(cache), n = pasos.length;
+  await assert.rejects(col.editar({ cartas: [{ ...cache.cards[0], frontHtml: 'roto' }], notas: [{ id: 'n', f: () => {} }] }));
+  assert.deepEqual(cache, antes);
+  assert.equal(pasos.length, n);
+  assert.equal((await st.getOne(db, 'cards', 'a')).frontHtml, 'viejo');
+  db.close();
+});

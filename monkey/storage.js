@@ -72,6 +72,16 @@ export async function putOne(db,store,value){const tx=db.transaction(store,'read
 // Cambia solo unos campos, sobre lo que haya guardado (o sobre «fila» si aún no estaba): la copia en memoria puede ir por detrás.
 export async function cambiarFila(db,store,fila,cambios){const tx=db.transaction(store,'readwrite'),os=tx.objectStore(store),r=os.get(fila.id);let nueva;
   r.onsuccess=()=>{const base=r.result||{...fila};nueva={...base,...cambios,revision:(base.revision||0)+1};os.put(nueva);};await done(tx);return nueva;}
+// Guarda una edición entera (tarjetas, notas, plantillas, archivos y su registro) o nada. cartas: [{nueva, cambios}]; si la tarjeta ya estaba
+// guardada, solo se cambian sus «cambios» (como cambiarFila). Devuelve id → revisión guardada.
+export async function guardarEdicion(db,{cartas=[],notas=[],plantillas=[],medios=[],registros=[]}){
+  const tx=db.transaction(['cards','notes','templates','media','operations','meta'],'readwrite'),os=n=>tx.objectStore(n),rev=new Map();
+  for(const {nueva,cambios} of cartas){const r=os('cards').get(nueva.id);r.onsuccess=()=>{const f=r.result&&cambios?{...r.result,...cambios,revision:(r.result.revision||0)+1}:nueva;rev.set(nueva.id,f.revision);os('cards').put(f);};}
+  try{for(const n of notas)os('notes').put(n);for(const t of plantillas)os('templates').put(t);for(const m of medios)os('media').put(m);}catch(e){tx.abort();throw e;}// sin anularla, las tarjetas sí se guardarían
+  const d=os('meta').get('deviceId');d.onsuccess=()=>{const deviceId=d.result?.value||'device',q=os('meta').get('operationSequence');q.onsuccess=()=>{let sequence=q.result?.value||0;
+    for(const x of registros)os('operations').put({operationId:createOperationId(deviceId),sequence:++sequence,deviceId,createdAt:Date.now(),...x});if(registros.length)os('meta').put({key:'operationSequence',value:sequence});};};
+  await done(tx);return rev;
+}
 export async function deleteOne(db,store,key){const tx=db.transaction(store,'readwrite');tx.objectStore(store).delete(key);await done(tx);}
 export async function getSetting(db,key,fallback){const x=await getOne(db,'settings',key);return x?x.value:fallback;}
 export async function setSetting(db,key,value){return putOne(db,'settings',{key,value});}

@@ -12,8 +12,9 @@
 // Pruebas en tests/coleccion.test.js con adaptadores en memoria.
 
 // cache: el objeto con las listas en memoria (cache.decks, cache.cards…).
-// almacen.guardar(tabla, fila): escribe una fila (en Monkey, putOne de IndexedDB); almacen.cambiar(tabla, fila, cambios) → la fila guardada; almacen.borrar(items) y almacen.recuperar(items): papelera.
+// almacen.guardar(tabla, fila): escribe una fila (en Monkey, putOne de IndexedDB); almacen.cambiar(tabla, fila, cambios) → la fila guardada; almacen.editar(edición) → Map id → revisión; almacen.borrar(items) y almacen.recuperar(items): papelera.
 // derivar(tabla): recalcula lo que depende de esa tabla. pintar(): repinta la vista. sincronizar(): avisa a la nube.
+import { CARD_CONTENT_FIELDS } from './backup.js?v=1797461901';
 export function crearColeccion({ cache, almacen, derivar = () => {}, pintar = () => {}, sincronizar = () => {} }) {
   async function guardar(tabla, filas, { repintar = true } = {}) {
     filas = (Array.isArray(filas) ? filas : [filas]).filter(Boolean);
@@ -33,6 +34,21 @@ export function crearColeccion({ cache, almacen, derivar = () => {}, pintar = ()
     derivar(tabla);
     if (repintar) pintar();
     fila.revision = (await almacen.cambiar(tabla, fila, cambios)).revision;
+    sincronizar();
+  }
+
+  // Guardar una edición de notas con sus tarjetas: {cartas, notas, plantillas, medios, registros}. O se guarda todo o nada, y la memoria
+  // cambia después. De las tarjetas que ya existían se escribe el texto entero (la fila guardada puede tener el de una versión anterior del
+  // mazo) y, de lo demás, solo lo que cambia: su progreso nunca se escribe desde aquí.
+  async function editar({ cartas = [], notas = [], plantillas = [], ...resto }) {
+    const antes = new Map(cache.cards.map(c => [c.id, c]));
+    const L = cartas.map(nueva => { const v = antes.get(nueva.id); return { nueva, cambios: v && Object.fromEntries(Object.entries(nueva).filter(([k, x]) => k !== 'revision' && (CARD_CONTENT_FIELDS.includes(k) || x !== v[k]))) }; });
+    const revision = await almacen.editar({ cartas: L, notas, plantillas, ...resto });
+    const pon = (tabla, filas, une = (_, n) => n) => { const M = new Map(filas.map(f => [f.id, f])); cache[tabla] = cache[tabla].map(f => { const n = M.get(f.id); M.delete(f.id); return n ? une(f, n) : f; }).concat([...M.values()]); };
+    const cambios = new Map(L.map(x => [x.nueva.id, x.cambios]));
+    pon('cards', cartas, (f, n) => ({ ...f, ...(cambios.get(n.id) || n), revision: revision.get(n.id) }));
+    pon('notes', notas); pon('templates', plantillas);
+    derivar('cards');
     sincronizar();
   }
 
@@ -74,7 +90,7 @@ export function crearColeccion({ cache, almacen, derivar = () => {}, pintar = ()
     sincronizar();
   }
   const borrar = (items, op) => papelera(items, true, op), recuperar = (items, op) => papelera(items, false, op);
-  return { guardar, cambiar, ajustar, borrar, recuperar };
+  return { guardar, cambiar, editar, ajustar, borrar, recuperar };
 }
 
 // Un mazo cambiado por la persona: sube su revisión y gana a lo que traiga una reimportación.
