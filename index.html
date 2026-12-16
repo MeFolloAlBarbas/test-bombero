@@ -155,10 +155,6 @@ summary{cursor:pointer}
 .vbox h3{margin:0 0 4px;font-size:17px}
 .op.tach{text-decoration:line-through;opacity:.35!important;pointer-events:none}
 
-.adcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}.adc{background:var(--card);border-radius:10px;padding:8px;text-align:center}.adc span{display:block;font-size:12px;color:var(--mut)}.adc b{font-size:22px}
-.adh{font-size:15px;margin:16px 0 6px}.adg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14px}.adt{grid-template-columns:minmax(0,9em) 1fr 3em;align-items:center}
-.adn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adbar{height:7px;background:var(--card);border-radius:4px;overflow:hidden}.adbar i{display:block;height:100%}
-.adq{border:0;border-top:1px solid var(--line);border-radius:0;background:none;margin:0;padding:6px 0;font-size:14px}.adq summary>span:last-child{white-space:nowrap}.adq summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}.adq .note{margin:4px 0}
 .qimg{display:flex;justify-content:center;margin:4px 0 14px}.qimg svg{width:auto;height:150px;max-width:100%}
 .fiesta{position:fixed;inset:0;z-index:60;background:rgba(5,12,24,.72);display:flex;align-items:center;justify-content:center;padding:20px}
 .fbox{position:relative;overflow:hidden;background:#0f1b2d;border:2px solid #ffd23c;border-radius:16px;padding:34px 24px 18px;text-align:center;max-width:320px;width:100%;color:#f1f4f8}
@@ -227,19 +223,9 @@ summary{cursor:pointer}
 .rk .pos{text-align:center;font-weight:700}.rk .who b{font-size:15px!important}.rk .sc .ac{font-size:13px!important;opacity:.75}.rk .sc b{font-size:15px!important}
 .rk.yo{box-shadow:inset 0 0 0 2px currentColor}
 .bloq{text-align:center;padding:40px 10px}.bloq h2{font-size:20px;margin:0 0 8px}.bloq p{color:var(--mut)}
-.aexp{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
-.aex,.area{font:inherit;font-size:14px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:6px 12px;min-height:40px}
-.aex.warn{background:var(--kob);color:var(--kot);border-color:var(--kol);font-weight:600}
-.arow{display:grid;grid-template-columns:minmax(0,1fr) 5.5em auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.arow .an{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.arow input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}.arow button{font:inherit;font-size:14px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:6px 12px;min-height:40px}
 .podio{list-style:none;padding:0;margin:0 0 6px}.podio li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;background:var(--card);margin:0 0 5px}.podio .pm{font-size:20px}.podio .pn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.podio .pt{font-size:14px;color:var(--mut);white-space:nowrap}
 .flojos{list-style:none;padding:0;margin:0 0 6px}.flojos li{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:8px;background:var(--kob);color:var(--kot);margin:0 0 5px;font-size:15px}
-.adsec{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;overflow:hidden}
 .fsu{width:100%;border-collapse:collapse;font-size:13px;margin:0 0 12px}.fsu th,.fsu td{text-align:right;padding:3px 6px;border-bottom:1px solid var(--line)}.fsu th:first-child,.fsu td:first-child{text-align:left}
-.adsec>summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center}
-.adsec>summary::-webkit-details-marker{display:none}.adsec>summary::after{content:"›";font-size:22px;line-height:1;color:var(--mut);transition:transform .2s}
-.adsec[open]>summary::after{transform:rotate(90deg)}.adsec[open]>summary{border-bottom:1px solid var(--line)}
-.adbody{padding:10px 14px 14px}.adh2{font-size:14px;margin:12px 0 6px;color:var(--mut)}.adbody .adh2:first-child{margin-top:0}
-.adgrp{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:20px 0 8px}
 .qhead2{display:flex;justify-content:space-between;align-items:center;gap:10px}.qhead2 .meta{margin:0}
 .bm{border:0;background:transparent;padding:6px;margin:-6px -6px -6px 0;cursor:pointer;color:var(--mut);display:flex;align-items:center;gap:6px;font:inherit;font-size:13px;min-height:44px}
 .bm svg{width:26px;height:26px;transition:transform .25s cubic-bezier(.2,1.6,.4,1)}.bm.on{color:#2f6f73}.bm.on svg{transform:scale(1.12)}.bm.on svg path{fill:currentColor}
@@ -566,36 +552,23 @@ b.neg,.hd-sem h3 b.neg{color:var(--kot)}
 .slot[open]{box-shadow:var(--sh2)}
 .slot[open]>.sh{margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .slot>.sh::-webkit-details-marker{display:none}
-/* Panel (9/12): cifras, actividad con barras y secciones como lista agrupada */
-.adcs{gap:8px;margin:0 0 14px}
-.adc{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh1);padding:12px 6px 11px}
-.adc b{display:block;font-family:var(--bc);font-weight:800;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
-.adc span{margin-top:5px;font-family:var(--bc);font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}
-.adsec{background:var(--surf);border-color:var(--line);border-radius:var(--r);box-shadow:var(--sh1)}
-.adsec>summary{font-size:15.5px;font-weight:600;padding:14px 16px;gap:10px}
-.adsec>summary small{margin-left:auto;font-family:var(--bc);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-.adsec>summary::after{content:"";width:16px;height:16px;flex:none;background:var(--mut);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .25s cubic-bezier(.16,1,.3,1)}
-.adsec[open]>summary::after{transform:rotate(90deg)}
-.adsec[open]>summary{border-bottom:1px solid var(--line)}
-.adbody{padding:12px 16px 14px}
-.adgrp{font-family:var(--bc);font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:22px 4px 8px}
-.adgrp~.adsec{margin:0;border-radius:0;border-top-width:0;box-shadow:none}
-.adgrp+.adsec{border-top-width:1px;border-radius:var(--r) var(--r) 0 0}
-.adgrp~.adsec:last-of-type{border-radius:0 0 var(--r) var(--r);box-shadow:var(--sh1)}
-.adl{display:flex;flex-direction:column}
-.ada{display:grid;grid-template-columns:30px minmax(0,1fr) 72px 34px;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
-.ada:first-child{border-top:0}
-.ada.off{grid-template-columns:30px minmax(0,1fr) auto}
-.ada-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--nvacb);color:var(--nvac);font-family:var(--bc);font-weight:800;font-size:13px}
-.ada.off .ada-av{background:var(--card);color:var(--mut)}
-.ada .adn{font-size:15px}
-.ada-bar{height:6px;border-radius:3px;background:var(--card);overflow:hidden}.ada-bar i{display:block;height:100%;border-radius:3px}
-.ada-v{font-family:var(--bc);font-weight:800;font-size:15px;text-align:right;font-variant-numeric:tabular-nums}
-.ada-st{font-size:12.5px;font-weight:600;color:var(--kot);background:var(--kob);padding:3px 9px;border-radius:999px;white-space:nowrap}
-.adh2{font-family:var(--bc);font-weight:700;font-size:13.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:14px 0 6px}
-.adh2:first-child{margin-top:2px}
-.arow input{background:var(--bg)}
-.arow button,.aexp button{font-weight:600;border-radius:10px;background:var(--surf)}
+/* Panel por apartados (16/12) */
+.pan{max-width:640px;margin:0 auto}.pan h2{margin:0 0 18px;font:600 34px/1 var(--bc)}.pan section[hidden]{display:none}
+.pan h3{display:flex;align-items:baseline;gap:10px;margin:26px 0 10px;font:600 21px/1.1 var(--bc)}.pan h3 small{margin-left:auto;font:500 14px var(--bt);color:var(--mut)}
+.pan .note{margin:0 0 8px;font-size:14px;line-height:1.45}.pan .sumh{display:block;margin:14px 0 8px;font:600 15px/1.4 var(--bt);letter-spacing:0;text-transform:none;color:var(--ink);text-align:left}.pan .sumh::before{display:none}
+.plis{border:1px solid var(--line);border-radius:16px;background:var(--surf);overflow:hidden}.plis>*{margin:0;padding:0;border:0;border-radius:0;background:none}.plis>*+*{border-top:1px solid var(--line)}
+.plis summary,.pfu{display:flex;align-items:center;gap:12px;min-height:58px;box-sizing:border-box;padding:8px 14px;list-style:none;font:500 16px/1.35 var(--bt)}.plis summary{cursor:pointer}.plis summary::-webkit-details-marker{display:none}
+.plis summary::after{content:"";flex:none;width:8px;height:8px;border:solid var(--mut);border-width:2px 2px 0 0;transform:rotate(45deg);transition:transform .2s}.plis [open]>summary::after{transform:rotate(135deg)}
+.plis .cara{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#fff;font:600 14px/1 var(--bt)}.plis .cara i{width:34px;height:34px}
+.pn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pfu small,.pq small{display:block;color:var(--mut);font-size:14px;font-weight:400}
+.plis summary>small{flex:none;color:var(--mut);font-size:14px;font-weight:400}.plis summary>b,.ptm b{flex:none;min-width:34px;text-align:right;font:600 18px var(--bc);font-variant-numeric:tabular-nums}
+.pbar{flex:none;width:84px;height:8px;border-radius:4px;background:var(--card);overflow:hidden}.pbar i{display:block;height:100%}@media (max-width:480px){.plis .pbar{width:44px}}
+.plis summary>.ppc{width:50px;text-align:left;font-size:26px;font-weight:700;white-space:nowrap;color:var(--kot)}.pq{flex:1;min-width:0}
+.ptm{display:flex;align-items:center;gap:12px;min-height:40px;font-size:15px}.ptm span:first-child{flex:0 0 42%}.ptm .pbar{flex:1}.ptm b{min-width:46px}
+.pcu{padding:4px 14px 14px}.ppin{display:flex;gap:8px;margin:0 0 8px}.ppin input{flex:1;min-width:0;min-height:44px;box-sizing:border-box;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.pan :is(.ares,.aex,.area){min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--surf);color:var(--ink);font:600 15px var(--bt)}
+.pan .aex{width:100%;margin:8px 0;color:var(--kot)}.pan .aex.warn{background:var(--kob);border-color:var(--kol)}
+.pmsg{margin:0;color:var(--kot);font-weight:600}.pmsg.ok{color:var(--okt)}.pmsg:empty{display:none}
 /* Ventanas emergentes: superficie elevada que se distingue del fondo también en oscuro (9/12) */
 .vbox{background:var(--surf);border:1px solid var(--line);border-radius:20px;box-shadow:0 2px 4px rgba(0,0,0,.08),0 24px 60px -16px rgba(0,0,0,.55);animation:menuIn .35s cubic-bezier(.16,1,.3,1)}
 @media(prefers-reduced-motion:reduce){.vbox{animation:none}}
@@ -2120,6 +2093,7 @@ async function weeklyPopup(vista){
   const close=cierraConAtras(ov,()=>{if(!vista)(lsSet(seen,1),S.rs=Object.assign({},S.rs,{[prev]:1}),save())});
   ov.querySelector('#mclose').onclick=close;ov.onclick=e=>{if(e.target===ov)close()};
 }
+let PANEL='personas';   // apartado abierto: se conserva al volver a pintar
 function panelAdmin(L,R){
   const now=madrid(),today=now.key,m=monday(today),wk=weekDays(m);
   const open=dow(today)!==0&&hasDay(today)?hrs(today).filter(h=>abre(h)<=now.hour).length:0;
@@ -2129,26 +2103,27 @@ function panelAdmin(L,R){
   const st={};for(const d of R){const a=(d.w[m]||{}).ans||{};for(const id in a){const s=st[id]=st[id]||{o:0,x:0,b:0,w:{}};const v=a[id];if(v==='o'||v==='b')s[v]++;else{s.x++;const j=v.slice(1);if(j!=='')s.w[j]=(s.w[j]||0)+1}}}
   const Q=Object.entries(st).map(([id,s])=>({q:byId(+id),...s,n:s.o+s.x+s.b})).filter(r=>r.q&&r.n>=2);
   const tot=Q.reduce((t,r)=>({o:t.o+r.o,n:t.n+r.n}),{o:0,n:0});
-  const card=(l,v)=>`<div class="adc"><b>${v}</b><span>${l}</span></div>`;
-  const av=n=>esc(String(n).trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase());
-  const act=open?L.map(r=>{const a=answered(r.e);if(a){const c=a>=open?'var(--okl)':a>=open/2?'var(--wal)':'var(--kol)';return [a,`<div class="ada"><span class="ada-av">${av(r.n)}</span><span class="adn">${esc(r.n)}</span><span class="ada-bar"><i style="width:${Math.min(100,a/open*100)}%;background:${c}"></i></span><span class="ada-v" style="color:${c}">${a}/${open}</span></div>`]}
-    const lk=last(r.e);let n=0;if(lk)for(let t=parse(lk)+864e5;t<parse(today);t+=864e5){const k=keyOf(t);if(dow(k)!==0&&hasDay(k))n++}
-    return [-1,`<div class="ada off"><span class="ada-av">${av(r.n)}</span><span class="adn">${esc(r.n)}</span><span class="ada-st">${lk?(n?`Sin entrar · ${n} día${n>1?'s':''}`:'Sin entrar hoy'):'Nunca ha respondido'}</span></div>`]}).sort((a,b)=>b[0]-a[0]).map(x=>x[1]).join(''):'';
+  const pct=o=>`${Math.round(o*100)} %`,tono=v=>v<.55?'var(--kol)':v<.7?'var(--wal)':'var(--okl)',barra=(v,c)=>`<span class="pbar"><i style="width:${Math.min(100,Math.round(v*100))}%;background:${c}"></i></span>`;
+  const act=L.map(r=>{const a=answered(r.e);let x='';
+    if(open&&a)x=barra(a/open,a>=open?'var(--okl)':a>=open/2?'var(--wal)':'var(--kol)')+`<b>${a}/${open}</b>`;
+    else if(open){const lk=last(r.e);let n=0;if(lk)for(let t=parse(lk)+864e5;t<parse(today);t+=864e5){const k=keyOf(t);if(dow(k)!==0&&hasDay(k))n++}
+      x=`<small>${lk?(n?`Sin entrar, ${n} día${n>1?'s':''}`:'Sin entrar hoy'):'Nunca ha respondido'}</small>`}
+    return [a,`<details name="persona" data-p="${esc(r.pid)}"><summary>${cara(r.pid,r.n)}<span class="pn">${esc(r.n)}</span>${x}</summary><div class="pcu">
+      <form class="ppin"><input inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN nuevo" aria-label="PIN nuevo de ${esc(r.n)}"><button class="ares">Restablecer PIN</button></form>
+      <p class="note">Conserva todo su progreso. Después debe cambiarlo en su Perfil.</p>
+      ${r.pid!==PID?`<button type="button" class="aex">Expulsar</button><p class="note">Sale del ranking y se bloquean su perfil y sus dispositivos. Se puede deshacer.</p>`:''}<p class="pmsg" role="status"></p></div></details>`]}).sort((a,b)=>b[0]-a[0]).map(x=>x[1]).join('');
   const fail=Q.slice().sort((a,b)=>a.o/a.n-b.o/b.n||b.n-a.n).slice(0,5).filter(r=>r.o/r.n<0.7);
   const failH=fail.map(r=>{const e=Object.entries(r.w).sort((a,b)=>b[1]-a[1])[0];
-    return `<details class="adq"><summary><span class="adn">#${r.q.id} · ${esc(r.q.q)}</span><span style="color:var(--kol);font-weight:600">${Math.round(r.o/r.n*100)} %</span></summary>
-    ${qimg(r.q)}<p class="note">Aciertan ${r.o} de ${r.n} · fallan ${r.x} · en blanco ${r.b}</p>${e?`<p class="note" style="color:var(--kot)">Error más repetido (${e[1]}): ${esc(OT(r.q,+e[0])||'')}</p>`:''}<p class="note" style="color:var(--okt)">Correcta: ${esc(r.q.o[r.q.c])}</p></details>`}).join('');
+    return `<details><summary><b class="ppc">${pct(r.o/r.n)}</b><span class="pq">${esc(r.q.q)}<small>${esc(r.q.t)}</small></span></summary><div class="pcu">
+    ${qimg(r.q)}<p class="note">Pregunta ${r.q.id}. Aciertan ${r.o} de ${r.n}, fallan ${r.x} y en blanco ${r.b}.</p><p class="note" style="color:var(--okt)">Correcta: ${esc(r.q.o[r.q.c])}</p>${e?`<p class="note" style="color:var(--kot)">Error más repetido (${e[1]}): ${esc(OT(r.q,+e[0])||'')}</p>`:''}</div></details>`}).join('');
   const T={};for(const r of Q){const t=T[r.q.t]=T[r.q.t]||{o:0,n:0};t.o+=r.o;t.n+=r.n}
-  const temasH=Object.entries(T).map(([k,t])=>[k,t.o/t.n]).sort((a,b)=>a[1]-b[1]).slice(0,6).map(([k,p])=>{const c=p<0.55?'var(--kol)':p<0.7?'var(--wal)':'var(--okl)',v=Math.round(p*100);
-    return `<span class="adn">${esc(k)}</span><span class="adbar"><i style="width:${v}%;background:${c}"></i></span><span>${v} %</span>`}).join('');
+  const temasH=Object.entries(T).map(([k,t])=>[k,t.o/t.n]).sort((a,b)=>a[1]-b[1]).map(([k,v])=>`<div class="ptm"><span>${esc(k)}</span>${barra(v,tono(v))}<b>${pct(v)}</b></div>`).join('');
   const C={chu:0,esc:0,f50:0},inW=k=>k>=m&&k<=wk[5];
   for(const r of L)for(const id in r.e.gasto||{}){const t=r.e.gasto[id];if(!(t in C))continue;const k=t==='chu'?keyOf(+id.split('-')[1]+36e5):id.split('-').slice(1,4).join('-');if(inW(k))C[t]++}
-  return `<div class="hd-head"><h2>Panel</h2><p>Semana del ${nice(m)} al ${nice(wk[5])}</p></div>
-  <div class="adcs">${card('Participantes',L.length)}${card('Entraron hoy',hoy)}${card('Acierto medio',tot.n?Math.round(tot.o/tot.n*100)+' %':'—')}</div>
-  <details class="adsec" open><summary>Actividad de hoy${open?`<small>${hoy} de ${L.length}</small>`:''}</summary><div class="adbody">${open?`<div class="adl">${act||'<span class="note">Sin participantes.</span>'}</div>`:'<p class="note">Hoy no hay preguntas.</p>'}</div></details>
-  <details class="adsec"><summary>Esta semana</summary><div class="adbody"><h4 class="adh2">Preguntas más falladas</h4>${failH||'<p class="note">Ninguna baja del 70 % de acierto (o aún hay pocas respuestas).</p>'}
-  <h4 class="adh2">Temas más flojos del grupo</h4>${temasH?`<div class="adg adt">${temasH}</div>`:'<p class="note">Todavía no hay respuestas esta semana.</p>'}
-  <h4 class="adh2">Comodines</h4><p class="note">${C.chu} Chulito${C.chu===1?'':'s'} lanzado${C.chu===1?'':'s'} · ${C.esc} escudo${C.esc===1?'':'s'} usado${C.esc===1?'':'s'} · ${C.f50} 50/50</p></div></details>`;
+  return {personas:`<h3>Hoy<small>${open?`${hoy} de ${L.length} han entrado`:'No hay preguntas'}</small></h3>${act?`<div class="plis">${act}</div>`:'<p class="note">Todavía no hay participantes. Aparecen cuando entran en la web.</p>'}`,
+  preguntas:`<h3>Más falladas<small>Esta semana</small></h3>${failH?`<div class="plis">${failH}</div>`:'<p class="note">Ninguna baja del 70 % de acierto, o aún hay pocas respuestas.</p>'}
+  <h3>Aciertos por tema${tot.n?`<small>Media del grupo: ${pct(tot.o/tot.n)}</small>`:''}</h3>${temasH||'<p class="note">Todavía no hay respuestas esta semana.</p>'}
+  <h3>Comodines<small>Esta semana</small></h3><div class="pf-lista"><div>Chulitos lanzados<span>${C.chu}</span></div><div>Escudos usados<span>${C.esc}</span></div><div>50/50 usados<span>${C.f50}</span></div></div>`};
 }
 // Pestaña «Panel»: solo la ve el administrador, en su cuenta, en los dispositivos donde ha puesto el código.
 // Panel (3/12): nadie se identifica como administrador al entrar. El Panel solo aparece en el dispositivo donde
@@ -2189,32 +2164,25 @@ async function admin(msg){
   let BQ=[];try{BQ=(await pide.bloq).docs.map(d=>({pid:d.id,n:d.data().nombre||'(sin nombre)',k:(d.data().uids||[]).length}))}catch(e){}
   const bq=new Set(BQ.map(x=>x.pid));L=L.filter(r=>!bq.has(r.pid));
   if(location.hash!=='#admin')return;
-  app.innerHTML=`${panelAdmin(L,R)}
-  <p class="note" id="amsg" style="font-weight:600;color:var(--okt);text-align:center">${msg||''}</p>
-  <h3 class="adgrp">Herramientas</h3>
-  <details class="adsec"><summary>Consumo de Firebase<small>Este dispositivo</small></summary><div class="adbody"><p class="note" style="margin:0 0 8px">Lo que ha pedido la web desde este dispositivo (Monkey incluido). No incluye las lecturas que hacen las reglas en el servidor ni lo de otras personas: el total del proyecto está en la consola de Firebase → Firestore → Uso.</p>${fsUseHTML()}</div></details>
-  <details class="adsec"><summary>Resumen del lunes</summary><div class="adbody"><p class="note" style="margin:0 0 10px">Muestra el resumen tal como lo verá cada uno, con los datos reales. No se envía a nadie.</p>
-  <button class="go" id="avista" style="font-size:16px;padding:10px">Vista previa del resumen</button></div></details>
-  <details class="adsec"><summary>Restablecer PIN</summary><div class="adbody"><p class="note" style="margin:0 0 8px">Conserva todo su progreso; después debe cambiarlo en «cambiar PIN».</p>
-  ${L.map((r,i)=>`<div class="arow"><b class="an"></b>
-    <input inputmode="numeric" maxlength="4" placeholder="PIN" data-i="${i}" style="width:5em">
-    <button data-i="${i}" class="ares">Restablecer</button></div>`).join('')||'<p class="empty">Todavía no hay participantes con copia guardada. Aparecen cuando entran en la web.</p>'}
-</div></details>
-  <details class="adsec"><summary>Expulsar</summary><div class="adbody"><p class="note" style="margin:0 0 8px">Le quita del ranking y bloquea su perfil y los móviles desde los que ha entrado. Se puede deshacer.</p>
-  ${L.filter(r=>r.pid!==PID).map(r=>`<div class="aexp"><b class="aexn" data-p="${r.pid}"></b><button class="aex" data-p="${r.pid}">Expulsar</button></div>`).join('')}
-  ${BQ.length?`<h4 class="sumh">Expulsados</h4>`+BQ.map(r=>`<div class="aexp"><span><b class="aexn2" data-p="${r.pid}"></b> <small class="mut">· ${r.k} ${r.k===1?'dispositivo':'dispositivos'}</small></span><button class="area" data-p="${r.pid}">Readmitir</button></div>`).join(''):''}</div></details>`;
-  app.querySelectorAll('.an').forEach((el,i)=>el.textContent=L[i].n);
+  const P=panelAdmin(L,R);
+  P.personas+=BQ.length?`<h3>Expulsados</h3><div class="plis">${BQ.map(r=>`<div class="pfu">${cara(r.pid,r.n)}<span class="pn">${esc(r.n)}<small>${r.k} ${r.k===1?'dispositivo':'dispositivos'}</small></span><button type="button" class="area" data-p="${esc(r.pid)}">Readmitir</button></div>`).join('')}</div>`:'';
+  P.ajustes=`<h3>Ajustes</h3><div class="pf-lista"><button type="button" id="avista">Resumen del lunes<span>Vista previa</span></button></div>
+  <p class="note">Se ve como lo verá cada uno, con los datos reales. No se envía a nadie.</p>
+  <h3>Consumo de Firebase<small>Este dispositivo</small></h3><p class="note">Lo que ha pedido la web desde aquí, Monkey incluido. El total del proyecto está en la consola de Firebase: Firestore, Uso.</p>${fsUseHTML()}`;
+  const ap=[['personas','Personas'],['preguntas','Preguntas'],['ajustes','Ajustes']];
+  app.innerHTML=`<div class="pan"><h2>Panel</h2><div class="pf-tema" role="group" aria-label="Apartado">${ap.map(([k,n])=>`<button type="button" data-s="${k}" aria-pressed="${k===PANEL}">${n}</button>`).join('')}</div>
+  <p class="pmsg ok" id="amsg" role="status">${esc(msg||'')}</p>${ap.map(([k])=>`<section data-s="${k}"${k===PANEL?'':' hidden'}>${P[k]}</section>`).join('')}</div>`;
+  for(const b of app.querySelectorAll('.pan>.pf-tema button'))b.onclick=()=>{PANEL=b.dataset.s;for(const x of app.querySelectorAll('.pan [data-s]'))if(x.tagName==='SECTION')x.hidden=x.dataset.s!==PANEL;else x.setAttribute('aria-pressed',String(x===b));document.getElementById('amsg').textContent=''};
   const av=document.getElementById('avista');if(av)av.onclick=()=>weeklyPopup(true);
   const nom=p=>(L.find(r=>r.pid===p)||BQ.find(r=>r.pid===p)||{}).n||'';
-  app.querySelectorAll('.aexn,.aexn2').forEach(el=>el.textContent=nom(el.dataset.p));
-  app.querySelectorAll('.aex').forEach(b=>b.onclick=async()=>{const r=L.find(x=>x.pid===b.dataset.p);
+  const ficha=el=>el.closest('details'),quien=el=>L.find(x=>x.pid===ficha(el).dataset.p);
+  app.querySelectorAll('.aex').forEach(b=>b.onclick=async()=>{const r=quien(b);
     if(!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Seguro? Pulsa otra vez';b.classList.add('warn');setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Expulsar';b.classList.remove('warn')}},4000);return}
     b.disabled=true;b.textContent='Expulsando…';
-    try{const n=await expulsar(r);admin(`${r.n} ha sido expulsado (${n} ${n===1?'dispositivo bloqueado':'dispositivos bloqueados'}).`)}catch(e){b.disabled=false;b.textContent='Expulsar';const m=document.getElementById('amsg');m.style.color='var(--kot)';m.textContent='No se ha podido expulsar. Revisa que las reglas nuevas estén publicadas.'}});
-  app.querySelectorAll('.area').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await readmitir(b.dataset.p);admin(`${nom(b.dataset.p)} vuelve a tener acceso, con su progreso intacto.`)}catch(e){b.disabled=false;const m=document.getElementById('amsg');m.style.color='var(--kot)';m.textContent='No se ha podido readmitir.'}});
-  app.querySelectorAll('.ares').forEach(b=>b.onclick=async()=>{
-    const r=L[+b.dataset.i],pin=app.querySelector(`input[data-i="${b.dataset.i}"]`).value.trim(),m=document.getElementById('amsg');
-    m.style.color='var(--kot)';
+    try{const n=await expulsar(r);admin(`${r.n} ha sido expulsado (${n} ${n===1?'dispositivo bloqueado':'dispositivos bloqueados'}).`)}catch(e){b.disabled=false;b.textContent='Expulsar';ficha(b).querySelector('.pmsg').textContent='No se ha podido expulsar. Revisa que las reglas nuevas estén publicadas.'}});
+  app.querySelectorAll('.area').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await readmitir(b.dataset.p);admin(`${nom(b.dataset.p)} vuelve a tener acceso, con su progreso intacto.`)}catch(e){b.disabled=false;aviso('No se ha podido readmitir.')}});
+  app.querySelectorAll('.ppin').forEach(f=>f.onsubmit=async ev=>{ev.preventDefault();
+    const r=quien(f),pin=f.querySelector('input').value.trim(),m=ficha(f).querySelector('.pmsg');
     if(!/^\d{4}$/.test(pin)){m.textContent='El PIN debe tener 4 cifras.';return}
     try{
       const key=await keyOfLogin(r.n,pin);
