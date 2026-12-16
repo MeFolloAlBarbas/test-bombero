@@ -242,6 +242,28 @@
   "cambios": "cambios/Extensión de Estabilización α.json"
  },
  {
+  "tema": "Bloque II - Tema 17 - Riesgo NRBQ",
+  "archivo": "Riesgo NRBQ α.apkg.enc",
+  "nombre": "Riesgo NRBQ α.apkg",
+  "mazo": "Proyecto α::Riesgo NRBQ α",
+  "tipo": "principal",
+  "tarjetas": 677,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Riesgo NRBQ α.json"
+ },
+ {
+  "tema": "Bloque II - Tema 17 - Riesgo NRBQ",
+  "archivo": "Extensión de Riesgo NRBQ α.apkg.enc",
+  "nombre": "Extensión de Riesgo NRBQ α.apkg",
+  "mazo": "Proyecto α::Extensión de Riesgo NRBQ α",
+  "tipo": "extension",
+  "tarjetas": 136,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Extensión de Riesgo NRBQ α.json"
+ },
+ {
   "tema": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
   "archivo": "Conceptos Básicos de Electricidad α.apkg.enc",
   "nombre": "Conceptos Básicos de Electricidad α.apkg",
