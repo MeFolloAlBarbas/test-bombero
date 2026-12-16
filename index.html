@@ -2114,14 +2114,16 @@ async function admin(msg){
     return;
   }
   app.innerHTML='<p class="empty">Cargando panel…</p>';
-  let L=[],R=[];try{L=(await fs.getDocs(fs.collection(db,'copias'))).docs.map(d=>({pid:d.id,n:d.data().nombre||'(sin nombre)',e:d.data().estado||{}})).sort((a,b)=>a.n.localeCompare(b.n,'es'))}
+  // Las cuatro lecturas a la vez (antes, una detrás de otra). Cada una se espera donde se usa, con su propio aviso si falla.
+  const pide={copias:fs.getDocs(fs.collection(db,'copias')),ranking:fs.getDocs(fs.collection(db,'ranking')),rk:fs.getDoc(rkRef()),bloq:fs.getDocs(fs.collection(db,'bloqueados'))};for(const x of Object.values(pide))x.catch(()=>{});
+  let L=[],R=[];try{L=(await pide.copias).docs.map(d=>({pid:d.id,n:d.data().nombre||'(sin nombre)',e:d.data().estado||{}})).sort((a,b)=>a.n.localeCompare(b.n,'es'))}
   catch(e){if(location.hash!=='#admin')return;app.innerHTML='<p class="empty">No se ha podido cargar la lista. Revisa que las reglas nuevas estén publicadas.</p>';return}
-  try{R=(await fs.getDocs(fs.collection(db,'ranking'))).docs.map(d=>({id:d.id,n:d.data().nombre||'',w:d.data().weeks||{}}))}catch(e){}
+  try{R=(await pide.ranking).docs.map(d=>({id:d.id,n:d.data().nombre||'',w:d.data().weeks||{}}))}catch(e){}
   // Pasa al documento único del ranking a quien todavía no esté (solo lo hace el administrador).
-  try{const ag=await fs.getDoc(rkRef()),live=rkFromAgg(ag),have=new Set(live.map(x=>x.id)),add={};for(const r of R){if(!have.has(r.id)&&r.n)add[r.id]={nombre:r.n,weeks:rkTrim(r.w)}}if(Object.keys(add).length)await fs.setDoc(rkRef(),{p:add},{merge:true});
+  try{const ag=await pide.rk,live=rkFromAgg(ag),have=new Set(live.map(x=>x.id)),add={};for(const r of R){if(!have.has(r.id)&&r.n)add[r.id]={nombre:r.n,weeks:rkTrim(r.w)}}if(Object.keys(add).length)await fs.setDoc(rkRef(),{p:add},{merge:true});
     // Los datos al día están en el documento único del ranking (ranking/{pid} ya no se actualiza en cada respuesta).
     R=[...live,...R.filter(r=>!have.has(r.id))]}catch(e){}
-  let BQ=[];try{BQ=(await fs.getDocs(fs.collection(db,'bloqueados'))).docs.map(d=>({pid:d.id,n:d.data().nombre||'(sin nombre)',k:(d.data().uids||[]).length}))}catch(e){}
+  let BQ=[];try{BQ=(await pide.bloq).docs.map(d=>({pid:d.id,n:d.data().nombre||'(sin nombre)',k:(d.data().uids||[]).length}))}catch(e){}
   const bq=new Set(BQ.map(x=>x.pid));L=L.filter(r=>!bq.has(r.pid));
   if(location.hash!=='#admin')return;
   app.innerHTML=`${panelAdmin(L,R)}
