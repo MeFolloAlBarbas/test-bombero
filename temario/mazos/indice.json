@@ -594,6 +594,28 @@
   "cambios": "cambios/Extensión de Equipos de Protección Individual α.json"
  },
  {
+  "tema": "Bloque II - Tema 25 - Equipos de corte térmico y soldadura",
+  "archivo": "Corte Térmico y Soldadura α.apkg.enc",
+  "nombre": "Corte Térmico y Soldadura α.apkg",
+  "mazo": "Proyecto α::Corte Térmico y Soldadura α",
+  "tipo": "principal",
+  "tarjetas": 297,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Corte Térmico y Soldadura α.json"
+ },
+ {
+  "tema": "Bloque II - Tema 25 - Equipos de corte térmico y soldadura",
+  "archivo": "Extensión de Corte Térmico y Soldadura α.apkg.enc",
+  "nombre": "Extensión de Corte Térmico y Soldadura α.apkg",
+  "mazo": "Proyecto α::Extensión de Corte Térmico y Soldadura α",
+  "tipo": "extension",
+  "tarjetas": 38,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Extensión de Corte Térmico y Soldadura α.json"
+ },
+ {
   "tema": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
   "archivo": "Reglamento de Bomberos y Protección Civil α.apkg.enc",
   "nombre": "Reglamento de Bomberos y Protección Civil α.apkg",
