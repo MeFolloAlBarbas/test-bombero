@@ -584,6 +584,10 @@ b.neg,.hd-sem h3 b.neg{color:var(--kot)}
 .com-o .sube{animation:vb-sube .9s cubic-bezier(.2,.8,.2,1)}@keyframes vb-sube{from{width:0}}@media(prefers-reduced-motion:reduce){.com-o .sube{animation:none}}
 .com-x h4{margin:0 0 3px;font:600 18px/1.2 var(--bc);color:var(--okt)}.com-x.o h4{color:var(--kot)}.com-x p{margin:0;font-size:16px;line-height:1.45;overflow-wrap:anywhere}
 .com-v{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.com-v button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:none;color:var(--ink);font:600 16px var(--bt)}.com-v button[aria-pressed=true]{border-color:var(--kol);background:color-mix(in srgb,var(--kol) 12%,var(--surf))}.com-v button[aria-pressed=true] svg{color:var(--kol);fill:currentColor}
+/* Doble toque: las respuestas ya corregidas dejan pasar el dedo a la tarjeta, y el corazón grande sale donde se toca */
+.com-p{touch-action:manipulation}.com-o button:disabled{pointer-events:none}
+.com-gran{position:absolute;z-index:2;width:84px;height:84px;margin:-42px 0 0 -42px;color:var(--kol);pointer-events:none;animation:comGran .55s ease-out both}.com-gran svg{width:100%;height:100%;fill:currentColor}
+@keyframes comGran{0%{transform:scale(.4);opacity:0}25%{transform:scale(1.15);opacity:1}40%,65%{transform:none;opacity:1}100%{transform:scale(1.1);opacity:0}}@media(prefers-reduced-motion:reduce){.com-gran{animation-name:comGranQ}}@keyframes comGranQ{0%,70%{opacity:1}100%{opacity:0}}
 /* Al dar el corazón: late una vez y suelta un anillo */
 .com-v button svg{transition:transform .08s}.com-v button:active svg{transform:scale(.8)}.com-v .late{position:relative}.com-v .late svg{animation:comLate .25s cubic-bezier(.3,1.4,.5,1)}.com-v .late::after{content:"";position:absolute;left:14px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;border:2px solid var(--kol);pointer-events:none;opacity:0;animation:comAnillo .3s ease-out}
 @keyframes comLate{0%{transform:scale(.6)}45%{transform:scale(1.35)}100%{transform:none}}@keyframes comAnillo{0%{transform:scale(.6);opacity:.8}100%{transform:scale(2.2);opacity:0}}
@@ -2014,7 +2018,15 @@ async function comCorazon(p,foco){const {voto,si}=p,v=voto===1?0:1;
   Object.assign(p,{voto:v,si:si+(v?1:-1)});COM.nueva=0;COM.late=v?p.id:0;if(v)vib(15);comPinta();COM.late=0;foco();
   try{const r=await comApi('/votar',{id:p.id,v});Object.assign(p,r.pregunta)}   // sin repintar: cortaría el latido
   catch(x){Object.assign(p,{voto,si});if(!app.querySelector('.com-f'))comPinta();aviso(x.message)}}
-async function comClic(e){const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,art=b.closest('.com-p'),p=art&&COM.d.preguntas.find(x=>x.id===+art.dataset.id);
+// Dos toques seguidos con el dedo en una pregunta le dan el corazón (nunca lo quitan), y sale uno grande donde se toca.
+async function comDoble(e){const art=e.target.closest('.com-p'),id=art?+art.dataset.id:0,seg=id&&COM.toque?.id===id&&e.timeStamp-COM.toque.t<350;
+  COM.toque=seg?null:{id,t:e.timeStamp};if(!seg||!matchMedia('(pointer:coarse)').matches)return;
+  const p=COM.d.preguntas.find(x=>x.id===id);if(!p||p.suya)return;
+  if(p.c==null)return aviso('Respóndela antes de darle un corazón');
+  let fin;if(p.voto!==1){if(COM.ocup)return;COM.ocup=true;fin=comCorazon(p,()=>{}).finally(()=>{COM.ocup=false})}
+  const ya=app.querySelector(`.com-p[data-id="${id}"]`),c=ya.getBoundingClientRect();ya.insertAdjacentHTML('beforeend',`<span class="com-gran" style="left:${e.clientX-c.left}px;top:${e.clientY-c.top}px">${comSvg(CORAZON)}</span>`);ya.lastChild.onanimationend=x=>x.currentTarget.remove();
+  return fin}
+async function comClic(e){const b=e.target.closest('[data-a]');if(!b)return comDoble(e);COM.toque=null;if(b.disabled)return;const a=b.dataset.a,art=b.closest('.com-p'),p=art&&COM.d.preguntas.find(x=>x.id===+art.dataset.id);
   const foco=s=>app.querySelector(`.com-p[data-id="${p.id}"] ${s}`)?.focus({preventScroll:true});
   if(a==='nueva')return comNueva();
   if(a==='editar')return comEdita(p);
