@@ -660,6 +660,9 @@ header .tabs a[aria-current],.terr-seg button[aria-selected=true]{background:var
 #homeW .nv-tt{padding-top:calc(12px*var(--k,1));padding-bottom:calc(12px*var(--k,1))}
 #app:has(#homeW){padding-top:8px;padding-bottom:16px}
 #app:has(.terr){padding-bottom:16px}
+/* Pantalla principal de Monkey: cabe entera, sin barra de desplazamiento (Pedro, 16/12) */
+#app:has(.mk-puertas){padding-top:8px;padding-bottom:calc(var(--barra,0px) + 12px)}
+@media(max-height:720px){.monkey-app .mk-puerta.mk-puerta{min-height:84px;padding-block:8px}.monkey-app .mk-puertas.mk-puertas{gap:8px}.monkey-app .mk-b-total:has(~.mk-puertas){margin-bottom:14px}.monkey-app .mk-b-total:has(~.mk-puertas) .mk-b-ir{margin-top:14px;min-height:48px}}
 .nv-tt .nv-dots{flex:none;margin:-8px -6px -8px 0;padding:14px 6px;min-height:44px;align-items:center;gap:5px;max-width:84px;flex-wrap:wrap}
 .nv-tt .nv-dots i{width:5px;height:5px}
 #homeW .pushbox{margin-bottom:0;max-width:none}
