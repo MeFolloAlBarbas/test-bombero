@@ -5,7 +5,7 @@ import * as drive from './drive.js?v=1797460343';
 import {createSync} from './sync.js?v=1797460343';
 import {crearColeccion,marcarCambio} from './coleccion.js?v=1797460343';
 import {mazoOscuro,cssDeDia,htmlDeDia} from './colores.js?v=1797460343';
-import {allocateDay,countPending,buildForecast,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1797460343';
+import {allocateDay,repartirTecho,countPending,buildForecast,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1797460343';
 import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797460343';
 import {prepararReparto,diasQueCaben,semanaMasCargada,countStudyDays,studySpan,previsionCarga} from './reparto.js?v=1797460343';
 import {abrirGuiado,abrirPlanMazos} from './guiado.js?v=1797460343';
@@ -374,6 +374,7 @@ function settingsHTML(){const c=cfgActual(),fs=c.scheduler==='fsrs',tope=fs?Math
 ${fs?`<div class="mk-cfg-row col"><span class="l"><b>Retención</b><small>Cuántas quieres recordar al repasarlas.</small></span>${seg('cfg-ret',[['0.9','90 %'],['0.95','95 %']],Number(c.desiredRetention)===.95?'0.95':'0.9')}</div>`:''}
 <div class="mk-cfg-row"><span class="l"><b>Cada tarjeta vuelve</b><small>como mucho a los ${tope} días, contando los descansos</small></span>${step('cfg-tope',tope,'días','días')}</div>
 <div class="mk-cfg-row"><span class="l"><b>Nuevas al día</b><small>${pq!=null?'Las marca «Repartir la carga».':nl==null?'Todas las que haya.':fin?`Terminas las nuevas el ${fin}`:''}</small></span>${pq!=null?`<span class="mk-cfg-val">${pq}</span>`:step('cfg-new',nl==null?'Todas':nl,'','nuevas')}</div>
+<div class="mk-cfg-row"><span class="l"><b>Techo al día</b><small>${Number(c.techoDia)>0?'Si tocan más, esperan las que mejor te sabes, aunque pasen del máximo.':'Te salen todas las que tocan.'}</small></span>${step('cfg-techo',Number(c.techoDia)>0?c.techoDia:'Sin techo','','tarjetas')}</div>
 <div class="mk-cfg-row col"><span class="l"><b>Tu semana</b><small>Toca un día para cambiarlo.</small></span><div class="mk-cfg-week">${[1,2,3,4,5,6,0].map(d=>{const v=Number(c.week?.[d]??1);return `<button data-action="cfg-wd" data-id="${d}" class="${dia(v)}" aria-label="${WD_NAMES[d]}: ${v>=1?'jornada entera':v>0?'media jornada':'descanso'}"><i></i>${'DLMXJVS'[d]}</button>`;}).join('')}</div><div class="mk-cfg-leg"><span class="f"><i></i>Entera</span><span class="h"><i></i>Media</span><span class="r"><i></i>Descanso</span></div></div>
 <label class="mk-cfg-row"><b>Examen</b><input id="mk-exam" type="date" value="${esc(c.examDate||'')}" min="${todayKey()}"></label>
 <button class="mk-cfg-ask" data-action="guiado">Configurar con preguntas</button></section>
@@ -396,6 +397,7 @@ function accionCfg(a,b){const c=cfgActual(),fs=c.scheduler==='fsrs',d=Number(b.d
     case'cfg-tol':{const t={...TOLERANCIA_DEFECTO,...(c.typeTolerance||{})};t[id]=!t[id];ajustar({typeTolerance:t}).catch(showError);return true;}
     case'cfg-tope':{const k=fs?'fsrsMaxInterval':'maxInterval',v=Math.round(Number(c[k])||(fs?365:16)),n=Math.max(2,Math.min(fs?3650:60,cfgPaso(v,d,x=>x<30?1:x<90?5:30)));if(n!==v)cfgLater({[k]:n});return true;}
     case'cfg-new':{const v=c.globalNewLimit,n=v==null?20:Math.max(0,Math.min(100000,cfgPaso(Number(v)||0,d,x=>x<20?1:5)));cfgLater({globalNewLimit:n});return true;}
+    case'cfg-techo':{const v=Number(c.techoDia)||0,n=!v?(d>0?tarjetasDia()||800:0):Math.max(0,Math.min(5000,v+d*50));if(n!==v)cfgLater({techoDia:n<50?0:n});return true;}
     case'cfg-minnew':{const v=Number(c.minimumNewWithBacklog)||0,n=Math.max(0,Math.min(100,v+d));if(n!==v)cfgLater({minimumNewWithBacklog:n});return true;}
     case'cfg-wd':{const w={...(c.week||{})},v=Number(w[id]??1);w[id]=v>=1?.5:v>0?0:1;if([1,2,3,4,5,6,0].every(k=>Number(w[k]??1)===0)){showError(new Error('Deja al menos un día de estudio en la semana.'));return true;}cfgLater({week:w},900);return true;}
     case'cfg-adv':cfgAdv=!cfgAdv;return true;}
@@ -425,7 +427,7 @@ function comoVasHTML(now){const desde=now-30*DAY_MS,mazoDe=new Map(),porId=new M
 function statisticsHTML(){
   const now=Date.now(),timezone=cache.settings.timezone||'Europe/Madrid',today=localDayKey(now,timezone),activeCards=cache.cards.filter(c=>!c.deletedAt),eligible=activeCards.filter(c=>!c.suspended&&!c.orphan&&!c.conflict),stats=eligible.map(c=>masteryIndex(c)),avg=stats.length?Math.round(stats.reduce((n,x)=>n+x.value,0)/stats.length):50;
   const phases={new:0,learning:0,review:0};for(const c of eligible){const p=classifyCard(c);if(p)phases[p]++;}
-  const overdue=eligible.filter(c=>c.phase!=='new'&&(c.dueKind==='short'?(Number(c.dueAt)||Infinity)<=now:!!c.dueDay&&c.dueDay<today)).length;
+  const overdue=eligible.filter(c=>c.phase!=='new'&&!espera(c)&&(c.dueKind==='short'?(Number(c.dueAt)||Infinity)<=now:!!c.dueDay&&c.dueDay<today)).length;
   const intervals=[{label:'Sin intervalo',test:v=>v<=0},{label:'Menos de 1 día',test:v=>v>0&&v<1},{label:'1–3 días',test:v=>v>=1&&v<=3},{label:'4–7 días',test:v=>v>=4&&v<=7},{label:'8–16 días',test:v=>v>=8&&v<=16},{label:'17–30 días',test:v=>v>=17&&v<=30},{label:'Más de 30 días',test:v=>v>30}].map(x=>({...x,count:eligible.filter(c=>x.test(Number(c.nominalInterval)||0)).length}));
   const masteryBands=[{label:'0–19',min:0,max:19},{label:'20–39',min:20,max:39},{label:'40–59',min:40,max:59},{label:'60–79',min:60,max:79},{label:'80–100',min:80,max:100}].map(b=>({...b,count:stats.filter(x=>x.value>=b.min&&x.value<=b.max).length}));
   const limits=Object.fromEntries(cache.decks.map(d=>[d.id,deckLimitOf(d)]));if(!treeSnapshot.length)treeSnapshot=buildTree(cache.decks);
@@ -651,14 +653,15 @@ async function abrirEstudio(id){lastBarGroup='';celebrate=null;finishedGroup=nul
     // Build one shared plan for the whole collection: the daily capacity is not multiplied by opening more decks.
     const limits=Object.fromEntries(cache.decks.map(x=>[x.id,deckLimitOf(x)]));
     const priority=flattenDeckTree(treeSnapshot);
-    const pd=planQuota(day)!=null?planDecks():null,pool=(pd?cache.cards.filter(c=>c.phase!=='new'||pd.has(c.deckId)):cache.cards).filter(c=>!c.conflict);
+    const pd=planQuota(day)!=null?planDecks():null,pool=(pd?cache.cards.filter(c=>c.phase!=='new'||pd.has(c.deckId)):cache.cards).filter(c=>!c.conflict&&!espera(c));
     const planned=allocateDay({cards:pool,day,config:newCfg(day),deckLimits:planQuota(day)!=null?{}:limits,deckPriority:planSeq()?planOrden(priority):priority,observedCosts:cache.observedCosts,proportionalNew:planQuota(day)!=null?(planSeq()?'seq':true):false});
     // Con «todas las nuevas», no se crean miles de tareas de golpe: se van añadiendo de NEW_BATCH en NEW_BATCH (los contadores muestran todas).
     if(newCfg(day).globalNewLimit==null){let n=0;planned.tasks=planned.tasks.filter(t=>t.kind!=='new'||n++<NEW_BATCH);}
     await commitPlanDates(cache.cards,planned,day);
     session=await createDailySession(db,{deckId:'__global__',day,tasks:planned.tasks,capacity:planned.capacity,theoreticalLoadCost:planned.theoreticalLoadCost});
+    const e=conTecho()?.esperan;if(e?.size){session.esperan=[...e];await putOne(db,'sessions',session);}
   }
-  await topUpNewCards(day);
+  await reponerEsperas();await topUpNewCards(day);
   await nextTask();if(!currentCard)await refreshExtraAvailability();view='study';revealed=false;editing=false;renderView();if(currentCard){attachFrameBridge();refreshExtraAvailability().catch(()=>{});}
   await scheduleWaitingRefresh();
 }
@@ -683,7 +686,7 @@ async function nextTask(filas=null){filas=await activateDueTasks(filas);if((newC
   // (3/12) Tareas caducadas: la tarjeta ya se respondió después de crear la tarea (en otro dispositivo, que sincroniza, o por
   // otra tarea) y ya no le toca hoy. Antes salía igualmente, como roja, sin contar en el rojo: el contador se quedaba quieto.
   const porId=new Map(cache.cards.map(c=>[c.id,c])),now0=Date.now(),today0=todayKey(),stale=t=>tareaCaducada(porId.get(t.cardId),t,now0,today0);
-  const fuera=t=>{const c=porId.get(t.cardId);return !!c&&!!(c.deletedAt||c.suspended||faltaTexto(c));};   // eliminada o suspendida: se salta, pero si se recupera vuelve a tocar
+  const fuera=t=>{const c=porId.get(t.cardId);return !!c&&!!(c.deletedAt||c.suspended||faltaTexto(c)||enEspera(t,c));};   // eliminada o suspendida: se salta, pero si se recupera vuelve a tocar
   await traerTexto(sessionTasks,porId);
   const pending=[];for(const t of sessionTasks){if(fuera(t)||t.status!=='pending'||(t.dueAt&&t.dueAt>now0)||(capNew&&t.kind==='new'))continue;if(stale(t)){t.status='done';t.stale=true;await putOne(db,'tasks',t);continue;}pending.push(t);}
   // «Otra vez» manda esa tarjeta al final también si quedara otra tarea pendiente suya (por ejemplo, de otra sesión).
@@ -719,7 +722,7 @@ async function alDiaPlataforma(){clearTimeout(plataformaT);if(!root||!db||!windo
 let adelanto=null,enCola=null;
 function siguientePrevista(filas){if(!filas||editing)return null;const now=Date.now(),day=todayKey(),cap=newCapReached();if(filas.some(t=>t.status==='waiting'&&t.dueAt<=now))return null;
   for(const t of pendientesDe(filas,[...currentDeckScope])){if(t.id===currentTask.id||t.cardId===currentCard.id||(t.dueAt&&t.dueAt>now)||(cap&&t.kind==='new'))continue;
-    const c=cache.cards.find(x=>x.id===t.cardId);if(!c||c.conflict||faltaTexto(c))return null;if(c.deletedAt||c.suspended||tareaCaducada(c,t,now,day))continue;return {task:t,card:c};}
+    const c=cache.cards.find(x=>x.id===t.cardId);if(!c||c.conflict||faltaTexto(c))return null;if(c.deletedAt||c.suspended||enEspera(t,c)||tareaCaducada(c,t,now,day))continue;return {task:t,card:c};}
   return null;}
 async function answerCurrent(grade){if(busy&&adelanto&&revealed){enCola=grade;return;}if(busy||!currentCard||!currentTask)return;
   const ses=session,card0=currentCard,task0=currentTask,filas=tareasAlDia(),v0=db.tareasV;typedAnswer=null;typedFor=null;busy=true;root?.querySelectorAll('.mk-rate').forEach(b=>b.disabled=true);try{
@@ -748,8 +751,9 @@ function updateSessionCounters(){const c=newAwareCounts();const n=$('.mk-session
 async function refreshExtraAvailability(filas=null){
   if(!session||!deckId){extraAvailable=[];return;}const allTasks=filas||await getTasksForSession(db,session.id),used=new Set(allTasks.map(t=>t.cardId)),today=localDayKey(Date.now(),cache.settings.timezone),now=Date.now();
   extraAvailable=currentDeckCardsFor(deckId).filter(c=>!used.has(c.id)&&!c.suspended&&!c.orphan&&!c.conflict&&!c.deletedAt&&!(c.buried&&(!c.buriedUntilDay||c.buriedUntilDay>=today))&&c.phase!=='new'&&(c.dueKind==='short'?(c.dueAt||Infinity)<=now:!!c.dueDay&&c.dueDay<=today));
+  if(conTecho())extraAvailable=extraAvailable.slice(0,100);// con techo, las que esperan se ofrecen de 100 en 100
 }
-async function studyExtra(){if(!extraAvailable.length)return;for(const c of extraAvailable){const task={id:`${session.id}:extra:${c.id}:${Date.now()}`,sessionId:session.id,cardId:c.id,deckId:c.deckId,category:classifyCard(c),originCategory:classifyCard(c),kind:'extra',dueAt:c.dueAt||0,dueDay:c.dueDay||null,order:Date.now(),status:'pending',createdAt:Date.now()};await putOne(db,'tasks',task);}extraAvailable=[];session.status='active';delete session.completedAt;await putOne(db,'sessions',session);await nextTask();renderView();if(currentCard)attachFrameBridge();await scheduleWaitingRefresh();}
+async function studyExtra(){if(!extraAvailable.length)return;for(const c of extraAvailable){extrasHoy.add(c.id);const task={id:`${session.id}:extra:${c.id}:${Date.now()}`,sessionId:session.id,cardId:c.id,deckId:c.deckId,category:classifyCard(c),originCategory:classifyCard(c),kind:'extra',dueAt:c.dueAt||0,dueDay:c.dueDay||null,order:Date.now(),status:'pending',createdAt:Date.now()};await putOne(db,'tasks',task);}extraAvailable=[];session.status='active';delete session.completedAt;await putOne(db,'sessions',session);await nextTask();renderView();if(currentCard)attachFrameBridge();await scheduleWaitingRefresh();}
 async function refreshSession(){await nextTask();await refreshExtraAvailability();renderView();if(currentCard)attachFrameBridge();await scheduleWaitingRefresh();}
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
@@ -952,7 +956,21 @@ const empezada=(c,day)=>c.introducedDay===day&&c.phase!=='new';
 function introducedToday(){const t=todayKey();return cache.cards.filter(c=>empezada(c,t)).length;}
 function planQuota(day=todayKey()){const p=cache?.settings?.loadPlan;if(!p||!p.end||day>p.end||day<(p.start||day))return null;
   return (day===p.computedFor?(p.todayBase||0):0)+(Number(p.quota?.[day])||0);}
-function newCfg(day=todayKey()){const q=planQuota(day);if(q==null)return cache.settings;const f=effectiveFactor(day,cache.settings.week);return {...cache.settings,globalNewLimit:f>0?q/f:0};}
+// Techo de tarjetas al día (16/12): las que hoy esperan y las nuevas que caben. Se guarda mientras no cambien las tarjetas ni los ajustes.
+let techoHoy=null;const extrasHoy=new Set();
+function conTecho(){const s=cache.settings;if(!(Number(s.techoDia)>0)||restDayToday())return null;const day=todayKey(),q=planQuota(day),k=[day,s.techoDia,q,s.globalNewLimit,s.maxInterval,s.fsrsMaxInterval,s.scheduler,s.examDate,effectiveFactor(day,s.week)].join('|');
+  if(techoHoy?.k!==k||techoHoy.cards!==cache.cards){const no=sinEnchufar(),f=effectiveFactor(day,s.week);techoHoy={k,cards:cache.cards,...repartirTecho({cards:no.size?cache.cards.filter(c=>!no.has(c.deckId)):cache.cards,day,config:s,nuevas:q??(s.globalNewLimit==null?null:Math.ceil(s.globalNewLimit*f))})};}
+  return techoHoy;}
+const espera=c=>!!conTecho()?.esperan.has(c.id)&&!extrasHoy.has(c.id);
+// Si el techo sube o se quita con el día empezado, las que esperaban vuelven a la lista de hoy.
+// Tareas creadas antes de poner el techo: se saltan (no se dan por hechas) si la tarjeta hoy espera.
+const enEspera=(t,c)=>(t.kind==='due'||t.kind==='overdue')&&espera(c);
+async function reponerEsperas(){if(!session?.esperan?.length)return;const e=conTecho()?.esperan,vuelven=session.esperan.filter(id=>!e?.has(id));if(!vuelven.length)return;
+  const day=todayKey(),porId=new Map(cache.cards.map(c=>[c.id,c])),all=await getTasksForSession(db,session.id),hay=new Set(all.map(t=>t.cardId));let order=Math.max(0,...all.map(t=>t.order??0))+1;
+  const tx=db.transaction(['tasks','sessions'],'readwrite');for(const id of vuelven){const c=porId.get(id);if(!c||hay.has(id)||!c.dueDay||c.dueDay>day||!classifyCard(c,day))continue;const cat=classifyCard(c,day);
+    tx.objectStore('tasks').put({id:`${session.id}:${id}:${c.dueAt||c.dueDay}`,sessionId:session.id,cardId:id,deckId:c.deckId,category:cat,originCategory:cat,kind:'due',dueAt:c.dueAt||0,dueDay:c.dueDay,order:order++,day,status:'pending',createdAt:Date.now()});}
+  session.esperan=session.esperan.filter(id=>e?.has(id));tx.objectStore('sessions').put(session);await txDone(tx);}
+function newCfg(day=todayKey()){const q=planQuota(day);if(q==null){const t=cache.settings.globalNewLimit==null&&day===todayKey()?conTecho():null;return t?{...cache.settings,globalNewLimit:(t.nuevas+introducedToday())/(effectiveFactor(day,cache.settings.week)||1)}:cache.settings;}const f=effectiveFactor(day,cache.settings.week);return {...cache.settings,globalNewLimit:f>0?q/f:0};}
 function newCapReached(){const q=planQuota(todayKey());return q!=null&&introducedToday()>=q;}
 // Fallos reales de los últimos 30 días (si hay bastantes respuestas); si no, valores típicos.
 function failRates(){const since=Date.now()-30*DAY_MS,acc={new:[0,0],learning:[0,0],review:[0,0]};
@@ -967,7 +985,7 @@ const movedByPlan=c=>!!(c.catchFrom&&c.catchUp&&c.catchUp===c.dueDay);
 function cardsBeforePlan(){return cache.cards.map(c=>movedByPlan(c)?{...c,...unpackFrom(c.catchFrom),catchUp:undefined}:c);}
 // Cada preparar… lee las tarjetas una vez y devuelve la función (días, ¿de estudio?) → reparto, que sale en un instante (16/12).
 const prepararPlan=o=>prepararReparto({cards:cache.cards,today:todayKey(),config:cache.settings,costs:cache.observedCosts||{},fail:failRates(),overdue:false,introducedToday:introducedToday(),...o});
-const planDesdeCero=()=>prepararPlan({cards:cardsBeforePlan(),overdue:true,deckIds:mazosDelReparto()});// al abrir la ventana: todo, como si no hubiera reparto
+const planDesdeCero=techo=>prepararPlan({cards:cardsBeforePlan(),overdue:!techo/* con techo, las atrasadas esperan su turno: no se reparten */,deckIds:mazosDelReparto()});// al abrir la ventana: todo, como si no hubiera reparto
 // Las extensiones sin enchufar (y sus submazos) no cuentan en el reparto: no se estudian hasta que se enchufan (16/12).
 function sinEnchufar(){const out=new Set(cache.decks.filter(d=>!d.extOn&&extOculta(d)).map(d=>d.id));for(let n=-1;n!==out.size;){n=out.size;for(const d of cache.decks)if(out.has(d.parentId))out.add(d.id);}return out;}
 function mazosDelReparto(){const no=sinEnchufar();return new Set(cache.decks.filter(d=>!d.deletedAt&&!no.has(d.id)).map(d=>d.id));}
@@ -1014,10 +1032,10 @@ function datosMazos(){const today=todayKey(),nuevas=new Map();for(const c of cac
 // Se guarda por mazos, máximo y semana: en «Tu plan» se prueban muchas fechas seguidas.
 const semanaDe=e=>({...e.semana,...(cache.settings.week?.dates?{dates:cache.settings.week.dates}:{})});
 let planesMazos=new Map();
-function planDeMazos(e){const k=JSON.stringify([e.decks,e.ext,e.tope,e.semana]);if(planesMazos.has(k))return planesMazos.get(k);const p=prepararMazos(e);planesMazos.set(k,p);return p;}
+function planDeMazos(e){const k=JSON.stringify([e.decks,e.ext,e.tope,e.semana,!!e.techo]);if(planesMazos.has(k))return planesMazos.get(k);const p=prepararMazos(e);planesMazos.set(k,p);return p;}
 function prepararMazos(e){const week=semanaDe(e),ids=new Set(e.decks);
   if(e.ext)for(const id of e.decks){const d=cache.decks.find(x=>x.id===id),x=d&&extParaMazo(d);if(x)ids.add(x.id);}
-  return prepararPlan({cards:cardsBeforePlan(),config:{...cache.settings,week,...(e.tope?{[campoTope()]:e.tope}:{})},overdue:true,deckIds:ids});}
+  return prepararPlan({cards:cardsBeforePlan(),config:{...cache.settings,week,...(e.tope?{[campoTope()]:e.tope}:{})},overdue:!e.techo,deckIds:ids});}
 const campoTope=()=>cache.settings.scheduler==='fsrs'?'fsrsMaxInterval':'maxInterval',LIMITE_REPARTO='2028-09-30';
 // Para cada número de tarjetas al día, en cuántos días se pueden empezar todas con ese máximo entre repasos (null = no caben).
 // Es lo que enseña la pregunta «¿Cuántas tarjetas al día puedes hacer?» (Pedro, 16/12).
@@ -1025,18 +1043,18 @@ function opcionesDeCarga(e,tope,cargas){const plan=planDeMazos({...e,tope}),t0=d
   const m=new Map(diasQueCaben(plan,cargas,max).map(([n,d])=>[n,d&&{dias:d,fin:keyFromDayNumber(t0+d-1)}]));
   m.minimo=semanaMasCargada(plan(max));return m;}// minimo: lo que harían falta al día aun acabando lo más tarde posible
 function cuantasTienen(e){const ids=new Set(e.decks),today=todayKey();if(e.ext)for(const d of cache.decks)if(ids.has(d.id)){const x=extParaMazo(d);if(x)ids.add(x.id);}return cache.cards.filter(c=>ids.has(c.deckId)&&classifyCard(c,today)).length;}
-function calcularPlanMazos(e){const t0=dayNumber(todayKey()),r=planDeMazos(e)(e.dias||Math.max(365,dayNumber(LIMITE_REPARTO)-t0+1));if(!r.ok)return {ok:false};
+function calcularPlanMazos(e){const t0=dayNumber(todayKey()),r=planDeMazos(e)(e.dias||Math.max(365,dayNumber(LIMITE_REPARTO)-t0+1),false,e.techo||0);if(!r.ok)return {ok:false,techo:r.reason==='techo'};
   const en=r.series.slice(0,r.span),fin=[...en].reverse().find(x=>x.nuevas>0)?.day||r.end;
-  return {ok:true,r,series:r.series,span:r.span,fin,hoy:en[0].factor>0?en[0]:null,semana:semanaMasCargada(r),noCabe:!e.dias,cartas:cuantasTienen(e),metodo:cache.settings.scheduler};}
+  return {ok:true,r,series:r.series,span:r.span,fin,hoy:en[0].factor>0?en[0]:null,semana:semanaMasCargada(r),noCabe:!e.dias,exceso:r.exceso,cartas:cuantasTienen(e),metodo:cache.settings.scheduler};}
 // Mando «Nuevas al día» de «Tu plan»: entre qué valores se llega a la meta, y cuántos días dura el reparto con cada uno.
-function ritmoMazos(e,meta){const r=planDeMazos(e)(e.dias||1),week=semanaDe(e),t0=dayNumber(todayKey()),tope=Math.max(365,dayNumber(LIMITE_REPARTO)-t0+1),J=[0];
+function ritmoMazos(e,meta){const r=planDeMazos(e)(e.dias||1,false,0),week=semanaDe(e),t0=dayNumber(todayKey()),tope=Math.max(365,dayNumber(LIMITE_REPARTO)-t0+1),J=[0];
   for(let d=0;d<tope;d++)J.push(J[d]+effectiveFactor(keyFromDayNumber(t0+d),week));
   const N=r.fresh,ultimo=Math.min(tope,Math.max(dayNumber(meta)-t0+1,e.dias||tope)),al=d=>Math.max(1,N/Math.max(.5,J[d])),n=Math.round(al(e.dias||tope)),min=Math.min(n,Math.ceil(al(ultimo)));
   return {n,min,max:Math.max(min,Math.min(N,Math.max(2*n,Math.ceil(al(Math.ceil(ultimo*.3)))))),dias:x=>{const d=J.findIndex(j=>j>=N/x-1e-9);return d>0?d:ultimo;}};}
 async function abrirFormularioMazos(){planesMazos=new Map();const datos=datosMazos();if(!datos.mazos.length){toast('No hay mazos con tarjetas sin empezar');return;}
-  datos.temario=await temarioImportado();datos.tope=cache.settings.schedulerChosen?maxGap():null;const e=await abrirPlanMazos(root,datos,{plan:calcularPlanMazos,opciones:opcionesDeCarga,ritmo:ritmoMazos});if(!e)return;const antes=maxGap();
+  datos.temario=await temarioImportado();datos.tope=cache.settings.schedulerChosen?maxGap():null;datos.techo=Number(cache.settings.techoDia)>0;const e=await abrirPlanMazos(root,datos,{plan:calcularPlanMazos,opciones:opcionesDeCarga,ritmo:ritmoMazos});if(!e)return;const antes=maxGap();
   const week={...e.semana,...(cache.settings.week?.dates?{dates:cache.settings.week.dates}:{})},calendarChanged=[1,2,3,4,5,6,0].some(k=>Number(week[k])!==Number(cache.settings.week?.[k]??1));
-  await coleccion.ajustar({week,...(e.tope?{[campoTope()]:e.tope}:{}),tarjetasDia:e.tarjetas,examDate:e.examen||cache.settings.examDate||null,schedulerChosen:true,calendarConfigVersion:(cache.settings.calendarConfigVersion||1)+(calendarChanged?1:0)});
+  await coleccion.ajustar({week,...(e.tope?{[campoTope()]:e.tope}:{}),tarjetasDia:e.tarjetas,techoDia:e.techo||0,examDate:e.examen||cache.settings.examDate||null,schedulerChosen:true,calendarConfigVersion:(cache.settings.calendarConfigVersion||1)+(calendarChanged?1:0)});
   if(calendarChanged||maxGap()!==antes)await capStrict();if(calendarChanged)await rebalanceAll();
   const ids=[...e.decks];
   for(const id of e.decks){const d=cache.decks.find(x=>x.id===id),x=d&&extParaMazo(d);if(!x)continue;
@@ -1079,7 +1097,7 @@ const CHEV_REP='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stro
 function porSemanas(serie,span){const marca=serie.map((x,i)=>({...x,despues:i>=span}));if(marca.length<=500)return marca;const out=[];
   for(let i=0;i<marca.length;i+=7){const s=marca.slice(i,i+7),en=s.filter(x=>x.factor>0),m=k=>en.reduce((a,x)=>a+x[k],0)/(en.length||1);out.push({...s[0],semana:true,factor:en.length?1:0,nuevas:m('nuevas'),repasos:m('repasos')});}return out;}
 function openReparto(){if(!root)return;$('.mk-sheet-wrap',root)?.remove();const today=todayKey(),t0=dayNumber(today),p=cache.settings.loadPlan,activo=planActive(),examen=cache.settings.examDate>today?cache.settings.examDate:null,fuera=activo?parkedNew():{n:0},titulo=fuera.n?'Añadir al reparto':'Repartir la carga';
-  const fmt=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'}),fecha=n=>keyFromDayNumber(t0+n-1),diasHasta=k=>dayNumber(k)-t0+1,TOPE=Math.max(365,diasHasta(LIMITE_REPARTO),activo?diasHasta(p.end):0)/* tope de Pedro (16/12): septiembre de 2028 */,preparar=()=>fuera.n?planConMazos(fuera.decks):planDesdeCero();
+  const fmt=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'}),fecha=n=>keyFromDayNumber(t0+n-1),diasHasta=k=>dayNumber(k)-t0+1,TOPE=Math.max(365,diasHasta(LIMITE_REPARTO),activo?diasHasta(p.end):0)/* tope de Pedro (16/12): septiembre de 2028 */,preparar=()=>fuera.n?planConMazos(fuera.decks):planDesdeCero(techo);let techo=Number(cache.settings.techoDia)||0,ultimoTecho=techo||tarjetasDia()||800;
   const inicio=Math.min(TOPE,activo?diasHasta(p.end):studySpan(today,16,cache.settings.week)||16);let largo=Math.min(TOPE,Math.max(inicio+365,examen?diasHasta(examen):0));// la barra deja siempre un año por delante; sin pasar del tope
   const w=document.createElement('div');w.className='mk-sheet-wrap';
   w.innerHTML=`<div class="mk-sheet mk-rep" role="dialog" aria-modal="true" aria-label="${titulo}" data-noswipe><div class="mk-rep-cab"><h3>${titulo}</h3>${activo?'<button type="button" class="mk-rep-off" data-r="off">Quitar reparto</button>':''}</div>
@@ -1088,6 +1106,7 @@ function openReparto(){if(!root)return;$('.mk-sheet-wrap',root)?.remove();const 
       <label class="mk-rep-dia"><small>Todas empezadas para el</small><b></b><input type="date" min="${today}" max="${fecha(TOPE)}" aria-label="Fecha final"></label>
       <button type="button" class="mk-rep-paso sig" data-paso="1" aria-label="Un día después">${CHEV_REP}</button></div>
     <input class="mk-rep-barra" type="range" min="1" max="${largo}" value="${inicio}" aria-label="Fecha final">
+    <div class="mk-rep-techo"><button type="button" class="mk-rep-sw" role="switch" data-techo="sw"><i aria-hidden="true"></i><span>No pasar de</span></button><div><button type="button" class="mk-rep-paso" data-techo="-50" aria-label="50 menos">−</button><output></output><button type="button" class="mk-rep-paso" data-techo="50" aria-label="50 más">+</button></div></div>
     <p class="mk-rep-cifra"><b>&nbsp;</b><span>tarjetas al día de media</span></p>
     <div class="mk-rep-stats mk-rep-dos"><div><small>Hoy</small><b>&nbsp;</b></div><div><small>Día más cargado</small><b>&nbsp;</b></div></div>
     <div class="mk-rep-legend"><span><i class="n"></i>Nuevas</span><span><i class="r"></i>Repasos</span><span class="mk-rep-lee"></span></div>
@@ -1099,15 +1118,18 @@ function openReparto(){if(!root)return;$('.mk-sheet-wrap',root)?.remove();const 
   const poner=v=>{n=Math.max(1,Math.min(TOPE,v));if(n>largo)barra.max=largo=n;barra.value=n;pintar();};
   const pintar=()=>{q('.mk-rep-dia b').textContent=fmtFin(fecha(n));barra.setAttribute('aria-valuetext',fmtFin(fecha(n)));cal.value=fecha(n);q('[data-paso="-1"]').disabled=n<=1;q('[data-paso="1"]').disabled=n>=TOPE;if(!cuadro)cuadro=requestAnimationFrame(()=>{cuadro=0;calcular();});};
   const fallo=t=>{err.textContent=t;err.hidden=false;last=null;ser=[];chart.innerHTML=lee.textContent=q('.mk-rep-axis').innerHTML='';for(const b of [q('.mk-rep-cifra b'),hoy,pico])b.textContent='–';apply.disabled=true;};
-  const calcular=()=>{if(!plan)return;let r;try{r=plan(n);}catch(e){console.warn('[Monkey] reparto',e);fallo('No se ha podido calcular el reparto.');return;}
-    if(!r.ok){fallo('No hay días de estudio hasta esa fecha. Elige una más tarde.');return;}
-    err.hidden=true;apply.disabled=false;last=r;lee.textContent='';ser=porSemanas(r.series.slice(0,r.span+16),r.span);
+  const calcular=()=>{if(!plan)return;let r;try{r=plan(n,false,techo);}catch(e){console.warn('[Monkey] reparto',e);fallo('No se ha podido calcular el reparto.');return;}
+    if(!r.ok){fallo(r.reason==='techo'?'Con ese techo no da tiempo a empezarlas todas para esa fecha. Elige una más tarde o sube el techo.':'No hay días de estudio hasta esa fecha. Elige una más tarde.');return;}
+    err.hidden=!(r.exceso>1.75);if(!err.hidden)err.textContent='Muchas esperarán demasiado y las irás olvidando. Acaba más tarde o sube el techo.';apply.disabled=false;last=r;lee.textContent='';ser=porSemanas(r.series.slice(0,r.span+16),r.span);
     const en=r.series.slice(0,r.span).filter(x=>x.factor>0),mx=Math.max(1,...ser.map(total));
     q('.mk-rep-cifra b').textContent=fmt(en.reduce((a,x)=>a+total(x),0)/en.length);
     const h=r.series[0];hoy.textContent=h.factor>0?`${fmt(h.nuevas)} nuevas + ${fmt(h.repasos)} repasos`:'Descanso';pico.innerHTML=antes?`${fmt(r.peak)} <span class="mk-muted">antes ${fmt(antes)}</span>`:`${fmt(r.peak)} tarjetas`;
     chart.classList.toggle('denso',ser.length>60);
     chart.innerHTML=ser.map(x=>`<div class="b${x.despues?' after':''}"><i class="n" style="height:${x.nuevas/mx*100}%"></i><i class="r" style="height:${x.repasos/mx*100}%"></i></div>`).join('');
     q('.mk-rep-axis').innerHTML=`<span>hoy</span><span>${fmtFin(r.series.at(-1).day)}</span>`;};
+  const pintaTecho=()=>{const b=q('[data-techo=sw]');b.setAttribute('aria-checked',String(techo>0));b.classList.toggle('on',techo>0);q('.mk-rep-techo output').textContent=fmt(ultimoTecho);q('.mk-rep-techo').classList.toggle('on',techo>0);};
+  const cambiaTecho=x=>{const habia=techo>0;if(x==='sw')techo=techo?0:ultimoTecho;else{ultimoTecho=Math.max(100,Math.min(5000,ultimoTecho+Number(x)));techo=ultimoTecho;}pintaTecho();
+    if(habia!==(techo>0)&&!fuera.n){q('.mk-rep-cifra b').textContent='…';setTimeout(()=>{if(!w.isConnected)return;plan=preparar();calcular();},30);}else calcular();};
   const leer=e=>{const c=chart.getBoundingClientRect(),i=Math.max(0,Math.min(ser.length-1,Math.floor((e.clientX-c.left)/c.width*ser.length))),x=ser[i];if(!x)return;
     chart.querySelector('.ve')?.classList.remove('ve');chart.children[i]?.classList.add('ve');lee.textContent=`${x.semana?'sem. '+fmtFin(x.day).split(', ').pop():fmtFin(x.day)}: ${x.factor>0?`${fmt(x.nuevas)} + ${fmt(x.repasos)}`:'descanso'}`;};
   const done=()=>{cancelAnimationFrame(cuadro);document.removeEventListener('keydown',key,true);sheetHistoryDone(w);w.classList.remove('in');setTimeout(()=>w.remove(),200);};
@@ -1116,21 +1138,22 @@ function openReparto(){if(!root)return;$('.mk-sheet-wrap',root)?.remove();const 
   cal.addEventListener('click',()=>{try{cal.showPicker();}catch{/* sin selector propio: el campo se abre solo */}});
   chart.addEventListener('pointerdown',leer);chart.addEventListener('pointermove',leer);
   w.addEventListener('click',e=>{if(e.target===w){done();return;}const paso=e.target.closest('[data-paso]');if(paso){poner(n+ +paso.dataset.paso);return;}
+    const tc=e.target.closest('[data-techo]');if(tc){cambiaTecho(tc.dataset.techo);return;}
     if(e.target.closest('[data-examen]')){poner(studySpan(today,Math.max(1,Math.round(countStudyDays(today,examen,cache.settings.week)*.6)),cache.settings.week)||n);return;}
     const b=e.target.closest('[data-r]');if(!b)return;
     if(b.dataset.r==='cancel'){done();return;}
     if(b.dataset.r==='preguntas'){done();setTimeout(()=>abrirFormularioMazos().catch(showError),220);return;}
     if(b.dataset.r==='off'){b.disabled=true;undoLoadPlan().then(()=>{done();renderView();}).catch(e=>{b.disabled=false;showError(e);});return;}
-    if(b.dataset.r==='apply'){if(!last)return;if(!last.fresh&&!last.late){done();return;}apply.disabled=true;
+    if(b.dataset.r==='apply'){if(!last)return;const mismoTecho=techo===(Number(cache.settings.techoDia)||0);if(!last.fresh&&!last.late&&mismoTecho){done();return;}apply.disabled=true;
       // Se rehace con las tarjetas de ahora mismo, por si han cambiado (otro dispositivo) con la ventana abierta.
       const orden=p?.orden?.length?p.orden:flattenDeckTree(buildTree(cache.decks)).filter(id=>cache.cards.some(c=>c.deckId===id&&c.phase==='new'&&classifyCard(c,today)));
-      Promise.resolve().then(()=>{const r=preparar()(n);if(!r.ok)throw new Error('No se ha podido calcular el reparto.');return fuera.n?applyAddPlan(r,fuera.decks):applyLoadPlan(r,{modo:p?.modo,orden});}).then(()=>{done();renderView();}).catch(e=>{apply.disabled=false;showError(e);});}});
+      (mismoTecho?Promise.resolve():ajustar({techoDia:techo})).then(()=>{const r=preparar()(n,false,techo);if(!r.ok)throw new Error('No se ha podido calcular el reparto.');return fuera.n?applyAddPlan(r,fuera.decks):applyLoadPlan(r,{modo:p?.modo,orden});}).then(()=>{done();renderView();}).catch(e=>{apply.disabled=false;showError(e);});}});
   document.addEventListener('keydown',key,true);root.append(w);sheetHistory(w);pintar();
   requestAnimationFrame(()=>{w.classList.add('in');setTimeout(()=>{if(!w.isConnected)return;
-    try{plan=preparar();plan(largo);if(fuera.n)antes=planConMazos()(inicio).peak;}catch(e){console.warn('[Monkey] reparto',e);plan=null;fallo('No se ha podido calcular el reparto.');return;}// el plazo más largo primero: así mover la fecha ya no espera
+    pintaTecho();try{plan=preparar();plan(largo);if(fuera.n)antes=planConMazos()(inicio).peak;}catch(e){console.warn('[Monkey] reparto',e);plan=null;fallo('No se ha podido calcular el reparto.');return;}// el plazo más largo primero: así mover la fecha ya no espera
     calcular();const {fresh,late}=last||plan(largo);
     q('.mk-rep-que').textContent=fuera.n?`${fmt(fuera.n)} nueva${fuera.n===1?'':'s'} de ${fuera.decks.length===1?'1 mazo':`${fuera.decks.length} mazos`}`:fresh||late?[fresh&&`${fmt(fresh)} sin empezar`,late&&`${fmt(late)} atrasada${late===1?'':'s'}`].filter(Boolean).join(' · '):'No tienes tarjetas sin empezar';
-    q('[data-r=preguntas]').hidden=!fresh;if(!fresh&&!late)apply.textContent='Cerrar';},40);});}
+    q('[data-r=preguntas]').hidden=!fresh;if(!fresh&&!late)apply.textContent='Listo';},40);});}
 // Días sueltos (3/12): fechas concretas que cambian el tipo de día (Navidad, un viaje…). Se aplican al momento.
 const DAY_KIND={0:'Descanso',0.5:'Media jornada',1:'Jornada entera'};
 function upcomingDates(c=cache.settings){const t=todayKey();return Object.entries(c.week?.dates||{}).filter(([k])=>k>=t).sort(([a],[b])=>a<b?-1:1);}
@@ -1148,7 +1171,7 @@ async function setDayOverride(day,val){const t=todayKey(),dates=Object.fromEntri
 // Configuración guiada (11/12): la primera vez, unas preguntas sencillas en lugar de «¿más de 12.000 tarjetas?».
 async function askScheduler(){if(cache.settings.schedulerChosen)return true;return abrirConfigGuiada();}
 async function abrirConfigGuiada(){const n=cache.cards.filter(c=>!c.deletedAt).length;
-  const p=await abrirGuiado(root,{preguntarMetodo:!!cache.settings.schedulerChosen,metodo:cache.settings.scheduler==='fsrs'?'fsrs':'monkey',tope:cache.settings.scheduler==='fsrs'?cache.settings.fsrsMaxInterval:cache.settings.maxInterval,temario:await temarioImportado(),cartas:n||null,tarjetas:cache.settings.tarjetasDia||null,semana:cache.settings.week,examen:cache.settings.examDate||''});if(!p)return false;
+  const p=await abrirGuiado(root,{preguntarMetodo:!!cache.settings.schedulerChosen,metodo:cache.settings.scheduler==='fsrs'?'fsrs':'monkey',tope:cache.settings.scheduler==='fsrs'?cache.settings.fsrsMaxInterval:cache.settings.maxInterval,temario:await temarioImportado(),cartas:n||null,tarjetas:cache.settings.tarjetasDia||null,semana:cache.settings.schedulerChosen?cache.settings.week:{...cache.settings.week,0:0}/* la primera vez se propone solo el domingo libre (Pedro, 16/12) */,examen:cache.settings.examDate||''});if(!p)return false;
   const before=maxGap(),week={...p.semana,...(cache.settings.week?.dates?{dates:cache.settings.week.dates}:{})},calendarChanged=[1,2,3,4,5,6,0].some(k=>Number(week[k])!==Number(cache.settings.week?.[k]??1));
   const fsrs=p.metodo==='fsrs';await coleccion.ajustar({scheduler:fsrs?'fsrs':'monkey',schedulerChosen:true,maxInterval:fsrs?cache.settings.maxInterval:p.tope,fsrsMaxInterval:fsrs?p.tope:cache.settings.fsrsMaxInterval,week,globalNewLimit:p.nuevas,examDate:p.examen,tarjetasDia:p.tarjetas,calendarConfigVersion:(cache.settings.calendarConfigVersion||1)+(calendarChanged?1:0)});
   if(calendarChanged||maxGap()!==before)await capStrict();if(calendarChanged)await rebalanceAll();sync?.schedule?.();return true;}
@@ -1540,7 +1563,7 @@ function dueCountsFor(ids){const day=todayKey(),rest=restDayToday()&&!(session?.
   // en aprendizaje no lo traían): si no, al pulsar «Otra vez» el rojo subía en 1 aunque la tarjeta ya era roja (3/12).
   const tz=cache.settings.timezone,pd=planDecks();
   for(const c of cache.cards){if(!ids.has(c.deckId)||c.conflict)continue;const k=classifyCard(c,day);if(!k)continue;if(k==='new'){if(!rest&&(!pd||pd.has(c.deckId)))out.new++;continue;}
-    const due=c.dueKind==='short'?(c.dueAt?localDayKey(c.dueAt,tz):c.dueDay||day):c.dueDay;if(due&&due<=day)out[k]++;}
+    const due=c.dueKind==='short'?(c.dueAt?localDayKey(c.dueAt,tz):c.dueDay||day):c.dueDay;if(due&&due<=day&&!espera(c))out[k]++;}
   const lim=newCfg(day).globalNewLimit;if(lim!=null&&!rest){const f=effectiveFactor(day,cache.settings.week);
     if(planQuota(day)!=null){// Con reparto, el cupo de hoy es de toda la colección: cada mazo enseña su parte (en proporción a sus nuevas).
       // (8/12) El reparto usa un «pozo» estable: nuevas que quedan + las ya empezadas hoy. Así, al estudiar una azul y

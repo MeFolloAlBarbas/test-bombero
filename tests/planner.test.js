@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {allocateDay,countPending,updateAdaptiveCapacity,estimateObservedCosts} from '../monkey/planner.js';
+import {repartirTecho,allocateDay,countPending,updateAdaptiveCapacity,estimateObservedCosts} from '../monkey/planner.js';
+import {keyFromDayNumber,dayNumber,effectiveFactor,answerCard} from '../monkey/core.js';
 const today='2026-12-02';
 test('asigna primero tarjetas vencidas y no excede capacidad',()=>{const cards=Array.from({length:10},(_,i)=>({id:`c${i}`,deckId:'d',phase:'review',dueDay:'2026-12-01',nominalInterval:4,dueKind:'calendar'}));const r=allocateDay({cards,day:today,capacityTarget:5,capacityAdaptive:5,observedCosts:{reviewPerCard:1}});assert.equal(r.tasks.length,5);assert.equal(r.deferred.length,5);});
 test('excluye tarjetas suspendidas, huérfanas y conflictos',()=>{const cards=[{id:'a',phase:'review',dueDay:today},{id:'b',phase:'review',dueDay:today,suspended:true},{id:'c',phase:'review',dueDay:today,orphan:true},{id:'d',phase:'review',dueDay:today,conflict:true}];const r=allocateDay({cards,day:today,capacityTarget:10,capacityAdaptive:10});assert.deepEqual(r.tasks.map(x=>x.cardId),['a']);});
@@ -52,4 +53,33 @@ test('ponerse al día: las atrasadas salen por riesgo de olvido',()=>{
     {id:'corta',deckId:'A',phase:'review',dueKind:'calendar',dueDay:'2027-01-14',nominalInterval:2,lastAnsweredAt:d('2027-01-12')}];  // 8/2 = 4
   const r=allocateDay({cards,day,now:d(day),config:{timezone:'Europe/Madrid'}});
   assert.deepEqual(r.tasks.map(t=>t.cardId),['corta','larga']);
+});
+
+// Techo de tarjetas al día (Pedro, 16/12)
+const semanaT={1:1,2:1,3:1,4:1,5:1,6:1,0:0},hoyT='2027-01-12',cfgT={week:semanaT,timezone:'Europe/Madrid',maxInterval:16,techoDia:100};
+const repaso=(id,intervalo,van,x={})=>({id,deckId:'a',phase:'review',nominalInterval:intervalo,dueKind:'calendar',dueDay:keyFromDayNumber(dayNumber(hoyT)-van+intervalo),lastAnsweredAt:Date.parse(hoyT+'T09:00:00Z')-van*864e5,...x});
+test('techo: salen las de más riesgo, esperan las que mejor se saben y nunca se pasa',()=>{
+  const cards=[...Array.from({length:90},(_,i)=>repaso('largo'+i,16,16)),...Array.from({length:60},(_,i)=>repaso('corto'+i,2,3)),repaso('fallada',16,16,{lapses:3}),repaso('pasada',16,30)];
+  const r=repartirTecho({cards,day:hoyT,config:cfgT,nuevas:20});
+  assert.equal(cards.length-r.esperan.size,80,'80 repasos + 20 nuevas = 100');
+  for(let i=0;i<60;i++)assert.ok(!r.esperan.has('corto'+i));assert.ok(!r.esperan.has('fallada'));assert.ok(!r.esperan.has('pasada'));
+  assert.equal(repartirTecho({cards,day:hoyT,config:{...cfgT,techoDia:500},nuevas:20}).esperan.size,0,'si caben todas, no espera ninguna');
+});
+test('techo: lo respondido hoy ocupa su sitio y la lista no cambia mientras se estudia',()=>{
+  const cards=Array.from({length:200},(_,i)=>repaso('c'+String(i).padStart(3,'0'),3+i%12,3+i%12+i%5)),a=repartirTecho({cards,day:hoyT,config:cfgT,nuevas:0}).esperan;
+  const hechas=new Set(cards.filter(c=>!a.has(c.id)).slice(0,40).map(c=>c.id));
+  const luego=cards.map(c=>hechas.has(c.id)?{...c,lastAnsweredAt:Date.parse(hoyT+'T10:00:00Z'),dueDay:'2027-01-20'}:c);
+  assert.deepEqual([...repartirTecho({cards:luego,day:hoyT,config:cfgT,nuevas:0}).esperan].sort(),[...a].sort());
+});
+test('techo: media jornada, la mitad; y sin límite de nuevas entran las que quepan',()=>{
+  const cards=Array.from({length:30},(_,i)=>repaso('c'+i,5,5)),cfg={...cfgT,week:{...semanaT,2:.5}};
+  assert.equal(repartirTecho({cards,day:hoyT,config:cfg}).nuevas,20);assert.equal(repartirTecho({cards,day:hoyT,config:cfgT}).nuevas,70);
+});
+test('techo: en meses de estudio ningún día pasa del techo y casi ninguna tarjeta espera más de 30 días',()=>{
+  let s=5;const R=()=>(s=s*16807%2147483647)/2147483647,cfg={...cfgT,techoDia:120},N=1800;let cards=Array.from({length:N},(_,i)=>({id:'n'+i,deckId:'a',phase:'new'})),nx=0,peor=0,largas=0,vistas=0;
+  for(let d=0;d<240;d++){const day=keyFromDayNumber(dayNumber(hoyT)+d);if(effectiveFactor(day,cfg.week)<=0)continue;const q=Math.min(11,N-nx),e=repartirTecho({cards,day,config:cfg,nuevas:q}).esperan,t=Date.parse(day+'T09:00:00Z');let hoy=0;
+    cards=cards.map((c,i)=>{const nueva=c.phase==='new'&&i<nx+q;if(!nueva&&(c.phase==='new'||c.dueDay>day||e.has(c.id)))return c;hoy++;vistas++;if(c.lastAnsweredAt&&t-c.lastAnsweredAt>30.5*864e5)largas++;
+      let x=answerCard(c,R()<(nueva?.3:.07)?'again':'good',t,cfg).card,k=0;while(x.dueKind==='short')x=answerCard(x,'good',t+(++k)*6e4,cfg).card;return nueva?{...x,introducedDay:day}:x;});
+    nx+=q;peor=Math.max(peor,hoy);}
+  assert.ok(peor<=120,`pico ${peor}`);assert.ok(largas/vistas<.01,`${largas} de ${vistas}`);
 });
