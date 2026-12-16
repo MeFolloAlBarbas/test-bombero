@@ -117,7 +117,7 @@ export function prepararReparto({cards,today,config={},costs={},fail={},overdue=
     return p;};
 
   return (days,inStudy=false)=>{
-  const asked=Math.max(1,Math.min(365,Math.round(Number(days))||1)),N=inStudy?studySpan(today,asked,cfg.week):asked;
+  const asked=Math.max(1,Math.min(inStudy?365:800,Math.round(Number(days))||1)),N=inStudy?studySpan(today,asked,cfg.week):asked;
   if(!N)return {ok:false,reason:'no-study-days',days:asked,fresh:0,late:0};
   const hasta=N+17;if(hasta>H)ampliar(Math.max(hasta,H*2));
   const studyDays=[...Array(N).keys()].filter(d=>F[d]>0);
