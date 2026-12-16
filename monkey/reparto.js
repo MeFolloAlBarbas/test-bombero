@@ -149,6 +149,14 @@ export function prepararReparto({cards,today,config={},costs={},fail={},overdue=
   };
 }
 
+/** Tarjetas al día (por jornada entera) en la semana más cargada del reparto. Un día suelto más alto no cuenta: se compensa en la semana. */
+export function semanaMasCargada(r){const s=r.series.slice(0,r.span);let max=0;
+  for(let i=0;i<Math.max(1,s.length-6);i++){let t=0,f=0;for(const x of s.slice(i,i+7)){t+=x.nuevas+x.repasos;f+=x.factor;}if(f>0)max=Math.max(max,t/Math.max(1,f));}return Math.round(max);}
+/** Para cada carga al día, los menos días de calendario en que se empiezan todas sin pasarla ([carga, días|null]). plan = prepararReparto(…). */
+export function diasQueCaben(plan,cargas,max){const cabe=(d,n)=>{const r=plan(d);return r.ok&&semanaMasCargada(r)<=n*1.03;};
+  plan(max);let hasta=max;return [...cargas].sort((a,b)=>a-b).map(n=>{if(!cabe(hasta,n)&&(hasta===max||!cabe(hasta=max,n)))return [n,null];
+    let lo=0,hi=hasta;while(hi-lo>1){const m=(lo+hi)>>1;cabe(m,n)?hi=m:lo=m;}hasta=hi;return [n,hi];});}
+
 /** Días de calendario (contando hoy) que hacen falta para tener «n» días de estudio; 0 si no los hay en un año. */
 export function studySpan(today,n,week){const t0=dayNumber(today);let got=0;
   for(let d=0;d<800;d++){if(effectiveFactor(keyFromDayNumber(t0+d),week)>0&&++got>=n)return d+1;}return 0;}
