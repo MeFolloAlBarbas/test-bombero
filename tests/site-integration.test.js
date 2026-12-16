@@ -397,3 +397,11 @@ test('Bombero SEPA Asturias: oposición aparte con su Monkey (12/12)',()=>{
   assert.match(html,/function asturiasRender/);
   assert.doesNotMatch(html,/go\(OPOID==='toledo'/,'la vuelta al inicio sale de OPOS[...].inicio');
 });
+
+test('Toledo y Asturias ocultas por ahora (16/12)',()=>{
+  const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  assert.match(html,/const OPO_OCULTAS=\['toledo','asturias'\]/);
+  assert.match(html,/data-opo="toledo" aria-checked="false" hidden>/);
+  assert.match(html,/data-opo="asturias" aria-checked="false" hidden>/);
+  assert.match(html,/!OPO_OCULTAS\.includes\(v\)\?v:'madrid'/,'quien la tenía guardada vuelve a Madrid');
+});
