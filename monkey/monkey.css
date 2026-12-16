@@ -206,7 +206,7 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-tools .mk-ring img{width:24px}
 .monkey-app .mk-tools .mk-ring.on::after{top:4px;right:4px}
 /* Cabecera opción C (3/12): también en el móvil, «Biblioteca» a la izquierda y «+» / «Importar mazo» a la derecha, en una fila */
-@media(max-width:560px){.monkey-app .mk-library-head{flex-direction:row;align-items:center}.monkey-app .mk-library-actions{width:auto;justify-content:flex-end}.monkey-app .mk-library-actions .mk-add{min-height:36px}.monkey-app .mk-library-actions .mk-primary{min-height:36px;padding:7px 12px}}
+@media(max-width:560px){.monkey-app .mk-library-head{flex-direction:row;align-items:center}.monkey-app .mk-library-actions{width:auto;justify-content:flex-end}.monkey-app .mk-library-actions .mk-primary{min-height:36px;padding:7px 12px}}
 /* Palabras para números (3/12) */
 .monkey-app .mk-tools .mk-brain svg{display:block}
 .mk-mn{width:min(100%,520px)}
@@ -383,7 +383,7 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 #monkey-root[data-fs="1"] .mk-zoom{bottom:14px;right:14px}
 @media(prefers-reduced-motion:reduce){.mk-zoom{transition:none}}
 /* Botón «+» (crear mazo o tarjeta): icono centrado (9/12) */
-.monkey-app .mk-add{min-height:44px;padding:0 16px;display:inline-flex;align-items:center;gap:6px}.mk-add-wrap .mk-pop{left:auto;right:0}
+.mk-add-wrap .mk-pop{left:auto;right:0}
 /* ===== Crear y editar con tipos de nota (9/12): la tarjeta se edita tal como se estudia ===== */
 .monkey-app .mk-creator{display:grid;gap:12px}
 .monkey-app .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -729,13 +729,11 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-puerta .tx>b{font:600 27px/1 var(--bc)}
 .monkey-app .mk-puerta small{font:400 14px var(--bt);color:var(--mut)}
 .monkey-app .mk-puerta>strong{font:700 42px/1 var(--bc);font-variant-numeric:tabular-nums}
-.monkey-app .mk-add-wrap{margin-top:16px;width:max-content}
-.monkey-app .mk-add-wrap .mk-add{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surf);color:var(--ink);box-shadow:none;font:600 15px var(--bt);text-transform:none;letter-spacing:0}
 .monkey-app .mk-rep-fuera{margin-top:14px;border:1px solid var(--line);border-radius:12px}
 .monkey-app .mk-b-n .new{color:color-mix(in srgb,var(--mk-blue) 80%,var(--ink))}.monkey-app .mk-b-n .learning{color:color-mix(in srgb,var(--mk-red) 80%,var(--ink))}.monkey-app .mk-b-n .review{color:color-mix(in srgb,var(--mk-green) 80%,var(--ink))}
-.monkey-app .mk-add-wrap .mk-pop{left:0;right:auto;top:auto;bottom:calc(100% + 6px);background:var(--surf);border-color:var(--line);box-shadow:var(--sh2)}.monkey-app .mk-add-wrap .mk-pop button{color:var(--ink);box-shadow:none;text-transform:none;letter-spacing:0}.monkey-app .mk-add-wrap .mk-pop button:hover{background:var(--card)}
+.monkey-app .mk-add-wrap .mk-pop{background:var(--surf);border-color:var(--line);box-shadow:var(--sh2)}.monkey-app .mk-add-wrap .mk-pop button{color:var(--ink);box-shadow:none;text-transform:none;letter-spacing:0}.monkey-app .mk-add-wrap .mk-pop button:hover{background:var(--card)}
 .monkey-app .mk-deck-row .mk-expand:disabled{opacity:1;font:600 18px var(--bc);color:var(--mut)}
-@media(max-width:560px){.monkey-app .mk-menu-btn{width:40px;min-height:40px;padding:0;justify-content:center}.monkey-app .mk-menu-btn>span,.monkey-app .mk-menu-btn .mk-chev{display:none}}
+@media(max-width:560px){.monkey-app .mk-actions{gap:4px}.monkey-app .mk-actions>*{flex:none}.monkey-app .mk-menu-btn{width:40px;min-height:40px;padding:0;justify-content:center}.monkey-app .mk-menu-btn>span,.monkey-app .mk-menu-btn .mk-chev{display:none}}
 .monkey-app .mk-card-area:has(.mk-osc){background:#2c2c2e}
 .mk-search-hint:empty{display:none}
 /* Buscador por temas y extensión en mosaico (16/12) */
@@ -778,3 +776,5 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .monkey-app .mk-mosaico button{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:160px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surf);color:var(--ink);box-shadow:none;text-align:left;text-transform:none;letter-spacing:0;cursor:pointer;overflow-wrap:anywhere}
 .monkey-app .mk-mosaico b{font:600 15px/1.3 var(--bt)}.monkey-app .mk-mosaico span{font:500 14px/1.35 var(--bt);color:var(--nvac)}
 .monkey-app .mk-x-sep{display:block;margin:18px auto 0}
+/* Con cinco botones, en los móviles estrechos queda solo el mono */
+@media(max-width:380px){.monkey-app .mk-brand strong{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
