@@ -14,6 +14,47 @@
    "importantes": [],
    "retiradas": [],
    "sustituidas": {}
+  },
+  {
+   "version": "1.1",
+   "fecha": "2026-12-16",
+   "tipo": "menor",
+   "motivo": "Correcciones de Pedro (16/12): preguntas que dicen la magnitud y el ámbito, términos del manual, una cifra por tarjeta, frases largas en apartados, listas largas por grupos, imágenes legibles y tablas con la casilla marcada",
+   "cuentas": {
+    "activas": 568
+   },
+   "añadidas": [
+    "2770320524537314"
+   ],
+   "modificadas": [
+    "1793095984802",
+    "1793099452930",
+    "1793120019340",
+    "1793270673812",
+    "1793271818961",
+    "1793274560941",
+    "1793274617650",
+    "1793274679314",
+    "1793294808346",
+    "1793357055720",
+    "1793360431526",
+    "1794936958884",
+    "1794936980291",
+    "1794937012334",
+    "1794937061355",
+    "1794937093519",
+    "1794938742047",
+    "1795024912062",
+    "1795026861032",
+    "1795110087209",
+    "1795110193234",
+    "1795111089778",
+    "1795111510997"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
