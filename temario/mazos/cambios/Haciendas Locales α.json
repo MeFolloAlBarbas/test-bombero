@@ -1,0 +1,19 @@
+{
+ "mazo": "Haciendas Locales α",
+ "versiones": [
+  {
+   "version": "1.0",
+   "fecha": "2026-12-16",
+   "tipo": "inicial",
+   "motivo": "Registro inicial: los ids de hoy pasan a ser permanentes",
+   "cuentas": {
+    "activas": 73
+   },
+   "añadidas": [],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {}
+  }
+ ]
+}
