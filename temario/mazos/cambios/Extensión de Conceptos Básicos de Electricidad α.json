@@ -29,6 +29,30 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.2",
+   "fecha": "2026-12-16",
+   "tipo": "menor",
+   "motivo": "Barrido del 16/12: palabras del manual, una cifra por tarjeta, tablas con la casilla marcada y figuras legibles en el móvil",
+   "cuentas": {
+    "activas": 23
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1122327805085448",
+    "1366933111359963",
+    "2065208951565253",
+    "2257756288301500",
+    "3083044567432747",
+    "3682340174514255",
+    "411741211699479",
+    "667595768799894"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
