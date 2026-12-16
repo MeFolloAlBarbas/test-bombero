@@ -14,6 +14,23 @@
    "importantes": [],
    "retiradas": [],
    "sustituidas": {}
+  },
+  {
+   "version": "1.1",
+   "fecha": "2026-12-16",
+   "tipo": "menor",
+   "motivo": "Correcciones de Pedro (16/12): Reales Decretos a la extensión; respuestas con condiciones en apartados; una cifra por tarjeta",
+   "cuentas": {
+    "activas": 12
+   },
+   "añadidas": [
+    "1238273496321118",
+    "2404299031577135"
+   ],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {}
   }
  ]
 }
