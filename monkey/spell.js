@@ -382,7 +382,23 @@ export function groupIssues(issues=[]){
 export async function createSpell(affData,dicData){
   if(!affData||!dicData)throw new Error('Faltan los archivos del diccionario.');
   const {Typo}=await import('./vendor/typo/typo.mjs');
-  return new Typo(SPELL_LOCALE,affData,dicData);
+  const spell=new Typo(SPELL_LOCALE,affData,dicData);
+  // Las sugerencias de Typo prueban todas las palabras a dos cambios: casi 3 s por palabra desconocida en un ordenador (16/12).
+  spell.suggest=(word,limit=8)=>sugerir(word,w=>spell.check(w),limit);
+  return spell;
+}
+// Candidatas a un solo cambio (tilde, letra cambiada, de más, de menos o dos en otro orden) y, si no hay, a ese cambio más una tilde.
+// Si ni así aparece ninguna, casi seguro es un tecnicismo. Van primero las que solo cambian tildes o ñ.
+const LETRAS='aábcdeéfghiíjklmnñoópqrstuúüvwxyz',TILDE={a:'á',e:'é',i:'í',o:'ó',u:'ú'};
+export function sugerir(word,existe,limit=8){
+  const w=String(word).toLowerCase(),uno=new Set();
+  for(let i=0;i<w.length;i++)for(const c of LETRAS)if(foldWord(c)===foldWord(w[i]))uno.add(w.slice(0,i)+c+w.slice(i+1));
+  for(let i=0;i<w.length-1;i++)uno.add(w.slice(0,i)+w[i+1]+w[i]+w.slice(i+2));
+  for(let i=0;i<w.length;i++)uno.add(w.slice(0,i)+w.slice(i+1));
+  for(let i=0;i<=w.length;i++)for(const c of LETRAS){if(i<w.length)uno.add(w.slice(0,i)+c+w.slice(i+1));uno.add(w.slice(0,i)+c+w.slice(i));}
+  uno.delete(w);let out=[...uno].filter(x=>x.length>2&&existe(x));
+  if(!out.length){const sin=[...uno].filter(x=>!/[áéíóú]/.test(x)),dos=new Set();for(const x of sin)for(let i=0;i<x.length;i++)if(TILDE[x[i]])dos.add(x.slice(0,i)+TILDE[x[i]]+x.slice(i+1));out=[...dos].filter(existe);}
+  const may=word!==w&&word[0]!==w[0];return out.slice(0,limit).map(x=>may?x[0].toUpperCase()+x.slice(1):x);
 }
 
 let sharedSpell=null,sharedLoad=null;
