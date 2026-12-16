@@ -30,3 +30,10 @@ test('los mazos del temario van por bloques (Bomberil, Legislación, Edificacion
   const L3=['Teoría del Fuego α','Accesos Forzados α','ACS α','Vehículos del SEI α','Constitución y Estatuto de Madrid α','Igualdad α','Reglamento de Bomberos y Protección Civil α'];
   assert.deepEqual([...L3].sort((a,b)=>v(a)-v(b)),L3);
   assert.equal(v('Extensión de ACS α'),v('ACS α')+1);assert.equal(Object.keys(o).length,L.length);});
+test('el turno entre dispositivos no retrasa el estudio: se pide aparte, se suelta si ya has salido y, si lo tiene otro, avisa y sale',async()=>{
+  const monta=libre=>{const r={soltado:0,fuera:0,aviso:''},s={acquireLease:async()=>libre,releaseLease:()=>r.soltado++};
+    const m=new Function('sync','r',`let leaseActive=false,busy=false,editing=false,view='study';const goLibrary=()=>r.fuera++,showError=e=>r.aviso=e.message;
+      ${trozo('function pedirTurno(')}${trozo('function aplicarTurno(')}return {pedirTurno,aplicarTurno,salir:()=>leaseActive=false,activo:()=>leaseActive};`)(s,r);return {m,r};};
+  let {m,r}=monta(true);m.aplicarTurno(await m.pedirTurno());assert.equal(m.activo(),true);assert.equal(m.pedirTurno(),null);assert.deepEqual(r,{soltado:0,fuera:0,aviso:''});
+  ({m,r}=monta(true));let t=m.pedirTurno();m.salir();m.aplicarTurno(await t);assert.equal(r.soltado,1,'no deja bloqueado el otro dispositivo');
+  ({m,r}=monta(false));m.aplicarTurno(await m.pedirTurno());assert.equal(r.fuera,1);assert.equal(m.activo(),false);assert.match(r.aviso,/otro dispositivo/);});
