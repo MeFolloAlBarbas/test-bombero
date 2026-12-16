@@ -509,7 +509,7 @@ const CLAVE_EXAMEN=()=>{try{return localStorage.getItem(CLAVE_LS)}catch(e){retur
 export async function mount(el,{usuario='',volver=null,nube=null,paquete=null,esperarNube=null}={}){
   if(!document.getElementById('terr-css')){const l=document.createElement('link');l.id='terr-css';l.rel='stylesheet';l.href=new URL('./territorio-app.css'+new URL(import.meta.url).search,import.meta.url).href;document.head.appendChild(l)}
   el.classList.add('terr');
-  el.innerHTML='<p class="terr-msg" role="status">Abriendo Territorio…</p>';
+  el.innerHTML='<div class="esq" aria-busy="true"><p class="sr" role="status">Abriendo Territorio…</p><div class="esq-c" aria-hidden="true"><i style="--h:44px;--r:14px"></i><i style="--h:340px;--r:14px"></i></div><p class="esq-l" aria-hidden="true">Está tardando más de lo normal</p></div>';
   // 11/12: las preguntas tipo examen salen de Territorio; tendrán su propio apartado (listo con TERR_EXAMEN=true y su pestaña).
   const clave=TERR_EXAMEN?CLAVE_EXAMEN():'',exP=clave?fetch(EXAMEN_URL,{cache:'no-cache'}).then(r=>r.ok?r.arrayBuffer():null).then(b=>b?abrirExamen(b,clave):[]).catch(()=>[]):Promise.resolve([]);
   let pkg;
