@@ -585,7 +585,7 @@ b.neg,.hd-sem h3 b.neg{color:var(--kot)}
 .com-x h4{margin:0 0 3px;font:600 18px/1.2 var(--bc);color:var(--okt)}.com-x.o h4{color:var(--kot)}.com-x p{margin:0;font-size:16px;line-height:1.45;overflow-wrap:anywhere}
 .com-v{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.com-v button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:none;color:var(--ink);font:600 16px var(--bt)}.com-v button[aria-pressed=true]{border-color:var(--kol);background:color-mix(in srgb,var(--kol) 12%,var(--surf))}.com-v button[aria-pressed=true] svg{color:var(--kol);fill:currentColor}
 /* Al dar el corazón: late una vez y suelta un anillo */
-.com-v button svg{transition:transform .12s}.com-v button:active svg{transform:scale(.8)}.com-v .late{position:relative}.com-v .late svg{animation:comLate .45s cubic-bezier(.3,1.4,.5,1)}.com-v .late::after{content:"";position:absolute;left:14px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;border:2px solid var(--kol);pointer-events:none;opacity:0;animation:comAnillo .5s ease-out}
+.com-v button svg{transition:transform .08s}.com-v button:active svg{transform:scale(.8)}.com-v .late{position:relative}.com-v .late svg{animation:comLate .25s cubic-bezier(.3,1.4,.5,1)}.com-v .late::after{content:"";position:absolute;left:14px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;border:2px solid var(--kol);pointer-events:none;opacity:0;animation:comAnillo .3s ease-out}
 @keyframes comLate{0%{transform:scale(.6)}45%{transform:scale(1.35)}100%{transform:none}}@keyframes comAnillo{0%{transform:scale(.6);opacity:.8}100%{transform:scale(2.2);opacity:0}}
 @media(prefers-reduced-motion:reduce){.com-v .late svg,.com-v .late::after{animation:none}.com-v button svg{transition:none}}.com-v button:disabled{cursor:default;color:var(--mut)}.com-v small{margin-left:auto;font-size:14px;color:var(--mut)}
 .com-v .com-ex{gap:4px;margin-left:auto;padding:0 0 0 4px;border-color:transparent;color:var(--mut)}.com-v .com-ex[aria-expanded=true] svg{transform:rotate(180deg)}.com-nota{margin:-4px 0 14px;font-size:15px;line-height:1.4;color:var(--mut)}
@@ -2009,6 +2009,11 @@ function comPinta(){if(location.hash!=='#comunidad')return;const {preguntas:L,me
   ${m?`<button type="button" class="com-mejor" data-a="mejor" data-n="${m.id}" style="${comPal(m.t)}">${comEsquina(m.t)}<small>La mejor de la semana pasada</small><b>${esc(m.q)}</b><span>${cara(m.pid,m.n)}${esc(m.n||'Alguien')}${comSvg(CORAZON)}${m.si}</span></button>`:''}
   ${L.map(comHTML).join('')||'<p class="empty">Todavía no hay preguntas. Publica la primera.</p>'}</div>`;
   app.querySelector('.com').onclick=comClic}
+// El corazón cambia al tocarlo, sin esperar al servidor; si no se guarda, vuelve a como estaba.
+async function comCorazon(p,foco){const {voto,si}=p,v=voto===1?0:1;
+  Object.assign(p,{voto:v,si:si+(v?1:-1)});COM.nueva=0;COM.late=v?p.id:0;if(v)vib(15);comPinta();COM.late=0;foco();
+  try{const r=await comApi('/votar',{id:p.id,v});Object.assign(p,r.pregunta)}   // sin repintar: cortaría el latido
+  catch(x){Object.assign(p,{voto,si});if(!app.querySelector('.com-f'))comPinta();aviso(x.message)}}
 async function comClic(e){const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,art=b.closest('.com-p'),p=art&&COM.d.preguntas.find(x=>x.id===+art.dataset.id);
   const foco=s=>app.querySelector(`.com-p[data-id="${p.id}"] ${s}`)?.focus({preventScroll:true});
   if(a==='nueva')return comNueva();
@@ -2016,10 +2021,12 @@ async function comClic(e){const b=e.target.closest('[data-a]');if(!b||b.disabled
   if(a==='mejor'){const x=app.querySelector(`.com-p[data-id="${+b.dataset.n}"]`);if(x)x.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
   if(a==='menu'){COM.men=COM.men===p.id?0:p.id;comPinta();foco('.com-mas');return}
   if(a==='explica'){if(!COM.exp.delete(p.id))COM.exp.add(p.id);COM.nueva=0;comPinta();foco('.com-ex');return}
-  if(COM.ocup)return;COM.ocup=true;art.setAttribute('aria-busy','true');
-  try{const r=await comApi('/'+a,{id:p.id,...(a==='responder'?{o:+b.dataset.o}:a==='votar'?{v:p.voto===1?0:1}:a==='denunciar'?{motivo:b.dataset.m}:{})});
+  if(COM.ocup)return;COM.ocup=true;
+  if(a==='votar')try{return await comCorazon(p,()=>foco('.com-v button'))}finally{COM.ocup=false}
+  art.setAttribute('aria-busy','true');
+  try{const r=await comApi('/'+a,{id:p.id,...(a==='responder'?{o:+b.dataset.o}:a==='denunciar'?{motivo:b.dataset.m}:{})});
     COM.d.preguntas=r.borrada?COM.d.preguntas.filter(x=>x!==p):COM.d.preguntas.map(x=>x===p?r.pregunta:x);if(a==='denunciar')aviso('Denuncia enviada');if(r.borrada){aviso('Pregunta borrada');if(COM.d.mejor?.id===p.id)COM.d.mejor=null}
-    COM.nueva=a==='responder'?p.id:0;if(a==='responder')COM.exp.add(p.id),vib(+b.dataset.o===r.pregunta.c?20:[30,40,30]);if(a!=='votar')COM.men=0;COM.late=a==='votar'&&r.pregunta.voto===1?p.id:0;if(COM.late)vib(15);comPinta();COM.late=0;if(a==='responder')foco('.com-v button');else if(a==='votar')foco('.com-v button')}
+    COM.nueva=a==='responder'?p.id:0;if(a==='responder')COM.exp.add(p.id),vib(+b.dataset.o===r.pregunta.c?20:[30,40,30]);COM.men=0;comPinta();if(a==='responder')foco('.com-v button')}
   catch(x){art.removeAttribute('aria-busy');aviso(x.message)}finally{COM.ocup=false}}
 async function comunidad(){run=null;homeBtn.hidden=true;if(COM.pid!==PID){COM.d=null;COM.t=0;COM.pid=PID}else if(app.querySelector('.com-f'))return;   // volver a la pestaña no borra lo que se está escribiendo
   if(!app.querySelector('.com')||!COM.d){window.scrollTo(0,0);COM.men=0;COM.exp.clear()}
