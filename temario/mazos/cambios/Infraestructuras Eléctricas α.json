@@ -55,6 +55,21 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.2",
+   "fecha": "2026-12-16",
+   "tipo": "menor",
+   "motivo": "Barrido del 16/12: las partes importantes de cada pregunta, en amarillo",
+   "cuentas": {
+    "activas": 568
+   },
+   "añadidas": [],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
