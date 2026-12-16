@@ -1,37 +1,35 @@
 [
  {
-  "id": "2026-11-12-lista-fisicas",
-  "f": "2026-11-12",
+  "id": "2026-12-16-aptos-definitiva",
+  "p": 1,
+  "f": "2026-12-16",
   "src": "Especialista del Ayuntamiento",
   "il": "lista",
-  "tit": "Especialista del Ayuntamiento: lista definitiva de físicas",
-  "ent": "El tribunal rechaza las alegaciones a la maza y al corte en madera. Falta el antidopaje.",
+  "tit": "Especialista del Ayuntamiento: lista definitiva de aptos",
+  "ent": "El tribunal eleva a definitiva la lista de quienes han aprobado el tercer ejercicio, el reconocimiento médico.",
   "txt": [
-   "El tribunal de las 152 plazas se reunió el 11 de noviembre y cerró el segundo ejercicio. La lista de quienes lo superaron pasa de provisional a definitiva.",
-   "Se han rechazado todas las alegaciones presentadas contra dos pruebas: el desplazamiento de carga con maza y el corte en madera. Tampoco se revisarán marcas: el tribunal comprobó que los tiempos de las federaciones de atletismo y natación y las fichas firmadas por cada aspirante coinciden con las notas provisionales. Cada persona recibirá la respuesta a su alegación de forma individual.",
-   "La lista queda condicionada al resultado del control antidopaje. Quien no esté de acuerdo puede presentar recurso de alzada en el plazo de un mes desde la publicación."
+   "El 16 de diciembre apareció en el Tablón de Edictos del Ayuntamiento el anuncio del tribunal de las 152 plazas de Bombero/a Especialista. Convierte en definitiva la relación provisional de aspirantes que aprobaron el tercer ejercicio.",
+   "La lista y un anexo complementario van en PDF adjuntos al edicto. El texto del anuncio no se ha podido leer desde aquí, así que no constan el número de aptos ni qué viene después."
   ],
-  "clave": "El anuncio aún no da fecha para el siguiente ejercicio.",
-  "url": "https://www.madrid.es/UnidadWeb/Contenidos/Oposiciones/2025/BomberoEspecialista2025/Ficheros/anuciodef2.pdf",
-  "doc": "Ver el anuncio oficial (PDF)",
-  "p": 1
+  "clave": "Abre los PDF del edicto: ahí está tu nombre y, si lo hay, el siguiente paso.",
+  "url": "https://sede.madrid.es/portal/site/tramites/menuitem.1f3361415fda829be152e15284f1a5a0/?vgnextoid=777eef05e9972a10VgnVCM200000f921e388RCRD&vgnextchannel=5527814231ede410VgnVCM1000000b205a0aRCRD&vgnextfmt=default",
+  "doc": "Ver el edicto oficial"
  },
  {
-  "id": "2026-11-12-reconocimiento-medico",
+  "id": "2026-12-16-aprobados-oposicion",
   "p": 1,
-  "f": "2026-11-12",
+  "f": "2026-12-16",
   "src": "Especialista del Ayuntamiento",
-  "il": "calendario",
-  "tit": "Especialista del Ayuntamiento: reconocimiento médico",
-  "ent": "El tercer ejercicio, el reconocimiento médico, se celebró del 16 al 19 de noviembre.",
+  "il": "lista",
+  "tit": "Especialista del Ayuntamiento: aprobados de la oposición",
+  "ent": "El tribunal publica la relación de aprobados de la fase de oposición de las 152 plazas.",
   "txt": [
-   "El tribunal de las 152 plazas acordó el 11 de noviembre convocar al tercer ejercicio, el reconocimiento médico, a quienes figuran en la lista definitiva de aprobados de las pruebas físicas. Las citas fueron los días 16, 17, 18 y 19 de noviembre, por turnos según el anexo del anuncio.",
-   "La prueba se hizo en dos sitios: el laboratorio del Centro Municipal de Salud de la calle Montesa, 22, y el Instituto Médico Fabiola de Mora y Aragón, en la Dehesa de la Villa. La realiza el Servicio de Prevención de Riesgos Laborales del Ayuntamiento y comprueba que nadie esté en el cuadro de exclusiones médicas de las bases.",
-   "Según las bases, se cita a 167 aspirantes (las 152 plazas más un 10 %), los de mejor nota global; la cifra puede ampliarse si hay eliminados. Era obligatorio entregar el primer día la autorización del Anexo II y llevar DNI, NIE, pasaporte o carné de conducir."
+   "El mismo 16 de diciembre se publicó otro edicto del tribunal de las 152 plazas: según su ficha en la sede, hace pública la relación de aprobados de la fase de oposición.",
+   "La relación va en el PDF del anuncio y su anexo; no se ha podido abrir su contenido, así que no constan cifras ni fechas posteriores."
   ],
-  "clave": "Queda pendiente la lista de aptos del reconocimiento médico.",
-  "url": "https://www.madrid.es/UnidadWeb/Contenidos/Oposiciones/2025/BomberoEspecialista2025/Ficheros/152plaBomberosAnuncioTercerEjer.pdf",
-  "doc": "Ver el anuncio oficial (PDF)"
+  "clave": "Dato tomado de la ficha del edicto; confirma en el PDF oficial.",
+  "url": "https://sede.madrid.es/portal/site/tramites/menuitem.1f3361415fda829be152e15284f1a5a0/?vgnextoid=fbeeef05e9972a10VgnVCM200000f921e388RCRD&vgnextchannel=5527814231ede410VgnVCM1000000b205a0aRCRD&vgnextfmt=default",
+  "doc": "Ver el edicto oficial"
  },
  {
   "id": "2026-11-17-cam-plantilla",
@@ -52,20 +50,20 @@
   "doc": "Ver la página oficial"
  },
  {
-  "id": "2026-11-27-conductor-plantilla-orientacion",
+  "id": "2026-12-16-conductor-plantilla-def",
   "p": 4,
-  "f": "2026-11-27",
+  "f": "2026-12-16",
   "src": "Conductor · Ayto.",
   "il": "lista",
   "num": "68",
-  "tit": "Conductor del Ayuntamiento: plantilla de orientación",
+  "tit": "Conductor del Ayuntamiento: alegaciones y plantilla",
   "txt": [
-   "En la oposición de 68 plazas de Bombero/a Conductor/a Especialista, la prueba de orientación en la ciudad de Madrid se convocó para el 25 de noviembre. El 27 se publicaron el cuestionario y la plantilla correctora provisional.",
-   "A la prueba estaban llamadas las 223 personas de la lista definitiva del test de conocimientos. A 7 de diciembre las notas de orientación seguían pendientes, sin fecha anunciada."
+   "El tribunal de las 68 plazas de Bombero/a Conductor/a Especialista publicó el 16 de diciembre su anuncio con la resolución de las alegaciones y la plantilla correctora de la segunda prueba del primer ejercicio, la orientación en la ciudad de Madrid.",
+   "El contenido está en los PDF adjuntos al edicto (anuncio y anexo); no se ha podido leerlo desde aquí, así que no constan notas ni la fecha de la siguiente prueba."
   ],
-  "clave": "Dato tomado de una academia, no del anuncio oficial; confírmalo en la sede del Ayuntamiento.",
-  "url": "https://formacion.ninja/blog/bombero-conductor-ayuntamiento-madrid",
-  "doc": "Leer la noticia"
+  "clave": "Mira en el PDF si cambió alguna respuesta de la plantilla.",
+  "url": "https://sede.madrid.es/portal/site/tramites/menuitem.1f3361415fda829be152e15284f1a5a0/?vgnextoid=fadca05b46972a10VgnVCM200000f921e388RCRD&vgnextchannel=5527814231ede410VgnVCM1000000b205a0aRCRD&vgnextfmt=default",
+  "doc": "Ver el edicto oficial"
  },
  {
   "id": "2026-12-09-villarrubia-parque",
