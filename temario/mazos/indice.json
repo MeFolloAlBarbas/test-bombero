@@ -49,9 +49,9 @@
   "nombre": "ACS α.apkg",
   "mazo": "Proyecto α::ACS α",
   "tipo": "principal",
-  "tarjetas": 477,
+  "tarjetas": 480,
   "actualizado": "2026-12-16",
-  "version": "1.3",
+  "version": "1.4",
   "cambios": "cambios/ACS α.json"
  },
  {
