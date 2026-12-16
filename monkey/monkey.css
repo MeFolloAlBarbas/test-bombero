@@ -701,8 +701,8 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 
 /* Foto de la biblioteca mientras se lee la colección (12/12): se ve igual; un toque se guarda y se hace al llegar la de verdad. */
 .monkey-app.mk-foto{cursor:progress}.monkey-app.mk-foto input{pointer-events:none}
-.monkey-app.mk-foto .mk-pendiente{animation:mkPendiente .9s ease-in-out infinite alternate}@keyframes mkPendiente{from{opacity:1}to{opacity:.55}}
-@media (prefers-reduced-motion:reduce){.monkey-app.mk-foto .mk-pendiente{animation:none;opacity:.6}}
+.monkey-app .mk-pendiente{animation:mkPendiente .9s ease-in-out infinite alternate}@keyframes mkPendiente{from{opacity:1}to{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.monkey-app .mk-pendiente{animation:none;opacity:.6}}
 
 /* Resumen de varios mazos importados (12/12) */
 .mk-imp-lote{list-style:none;margin:4px 0 12px;padding:0;font-size:14.5px}.mk-imp-lote li{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid var(--mk-line,rgba(127,127,127,.25))}.mk-imp-lote li:last-child{border-bottom:0}.mk-imp-lote b{font-weight:500;color:var(--mut,#777);font-variant-numeric:tabular-nums}.mk-imp-avisos{margin:0 0 10px;font-size:13.5px;color:var(--mut,#777)}
