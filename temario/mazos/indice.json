@@ -550,6 +550,28 @@
   "cambios": "cambios/Extensión de Seguridad en Trabajos Verticales α.json"
  },
  {
+  "tema": "Bloque II - Tema 24 - Equipos de protección individual de las vías respiratorias",
+  "archivo": "Equipos de Protección Individual α.apkg.enc",
+  "nombre": "Equipos de Protección Individual α.apkg",
+  "mazo": "Proyecto α::Equipos de Protección Individual α",
+  "tipo": "principal",
+  "tarjetas": 368,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Equipos de Protección Individual α.json"
+ },
+ {
+  "tema": "Bloque II - Tema 24 - Equipos de protección individual de las vías respiratorias",
+  "archivo": "Extensión de Equipos de Protección Individual α.apkg.enc",
+  "nombre": "Extensión de Equipos de Protección Individual α.apkg",
+  "mazo": "Proyecto α::Extensión de Equipos de Protección Individual α",
+  "tipo": "extension",
+  "tarjetas": 43,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Extensión de Equipos de Protección Individual α.json"
+ },
+ {
   "tema": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
   "archivo": "Reglamento de Bomberos y Protección Civil α.apkg.enc",
   "nombre": "Reglamento de Bomberos y Protección Civil α.apkg",
