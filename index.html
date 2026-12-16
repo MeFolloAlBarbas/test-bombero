@@ -800,7 +800,7 @@ html.hv-on{overflow:hidden}
 @media(prefers-color-scheme:light){:root:not([data-theme=dark]) .hv-velo{background:rgba(19,34,35,.35)}}
 .hv-hoja{position:relative;width:min(560px,100%);max-height:calc(100dvh - 28px);display:flex;flex-direction:column;border-radius:22px;background:color-mix(in srgb,var(--surf) 94%,transparent);border:1px solid var(--gl-b);box-shadow:0 30px 60px -20px rgba(0,0,0,.7),inset 0 1px 0 var(--gl-hi);animation:hvH .26s cubic-bezier(.16,1,.3,1)}
 .hv-top{display:flex;align-items:center;gap:8px;padding:14px 14px 0 16px}
-.hv-h{font:800 18px var(--bc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hv-h{flex:none;font:800 18px var(--bc);font-variant-numeric:tabular-nums;white-space:nowrap}
 .hv-tag{font:700 12px var(--bc);letter-spacing:.08em;text-transform:uppercase;color:var(--nvac);background:var(--nvacb);padding:3px 9px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .hv-res{margin-left:auto;font:800 15px var(--bc);padding:3px 9px;border-radius:999px;white-space:nowrap}
 .hv-res.ok{color:var(--okt);background:var(--okb)}.hv-res.ko{color:var(--kot);background:var(--kob)}.hv-res.bl{color:var(--mut);background:var(--card)}
@@ -809,10 +809,7 @@ html.hv-on{overflow:hidden}
 .hv-c{overflow:auto;padding:10px 16px 4px;overscroll-behavior:contain}
 .hv-c .enun{margin:4px 0 12px}
 .hv-c .op{margin-bottom:8px}
-.hv-ex .sec2{display:none}.hv-ex .sec2.p,.hv-ex .sec2.ver{display:block}.hv-ex .src{font-size:12.5px}
-.hv-mas{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
-.hv-mas button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);font:600 13px var(--bt);cursor:pointer}
-.hv-mas button[aria-expanded=true]{border-color:var(--nvac);color:var(--ink);background:var(--nvacb)}
+.hv-ex .src{font-size:12.5px}
 .hv-nav{display:flex;align-items:center;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--line)}
 .hv-nav button{flex:none;width:44px;height:44px;min-height:0;display:grid;place-items:center;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--surf);color:var(--ink);cursor:pointer}
 .hv-nav button:disabled{opacity:.3;cursor:default}
@@ -1678,11 +1675,10 @@ function pintaHora(k,h,dir){const ov=document.getElementById('hv');if(!ov)return
   const hj=ov.querySelector('.hv-hoja');hj.setAttribute('aria-label',`Pregunta de las ${hlab(h)}`);
   hj.innerHTML=`<div class="hv-top"><span class="hv-h">${k===madrid().key?'':diaCorto(k)+' · '}${hlab(h)}</span><span class="hv-tag">${esc(q.t)}</span><span class="hv-res ${cls}">${res}</span>${bmBtn(q.id)}<button type="button" class="hv-x" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
   <div class="hv-c${dir?(dir<0?' ent-d':' ent-i'):''}"><p class="enun">${esc(q.q)}</p>${qimg(q)}${(de.sab&&q.o4?[0,1,2,3]:[0,1,2]).map(o=>`<div class="op rv ${o===q.c?'okc':o===ch?'koc':''}" data-o="${o}"><span class="ot">${esc(OT(q,o))}</span></div>`).join('')}
-  <div class="hv-ex">${expl(q)}</div><div class="hv-mas" role="group" aria-label="Más explicación"><button type="button" data-x="q" aria-expanded="false">Qué es</button><button type="button" data-x="o" aria-expanded="false">Ojo</button><button type="button" data-x="r" aria-expanded="false">Para recordar</button></div></div>
+  <div class="hv-ex">${expl(q)}</div></div>
   <div class="hv-nav"><button type="button" class="hv-pv" aria-label="Pregunta anterior"${pv?'':' disabled'}>${CHL}</button><ol class="tira mini" aria-hidden="true">${hs.map((x,i)=>`<li class="${rs[i]==='no'?'fu':rs[i]}${x===h?' sel':''}"><i></i></li>`).join('')}</ol><button type="button" class="hv-nx" aria-label="Pregunta siguiente"${nx?'':' disabled'}>${CHR}</button></div>`;
   hj.querySelector('.hv-x').onclick=()=>ov._cerrar();
   const bk=hj.querySelector('[data-bm]');if(bk)bk.onclick=e=>{e.preventDefault();bmClick(bk,q.id)};
-  hj.querySelectorAll('.hv-mas button').forEach(b=>b.onclick=()=>{const sc=hj.querySelector('.hv-ex .sec2.'+b.dataset.x),v=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',v);if(sc)sc.classList.toggle('ver',v)});
   if(pv)hj.querySelector('.hv-pv').onclick=()=>pintaHora(pv[0],pv[1],-1);if(nx)hj.querySelector('.hv-nx').onclick=()=>pintaHora(nx[0],nx[1],1);
   const c=hj.querySelector('.hv-c');try{marcarTerminos(c,q)}catch(e){}votosEn(c.querySelectorAll('.op.rv'),q.id);
   if(!dir)setTimeout(()=>{const x=hj.querySelector('.hv-x');if(x)x.focus({preventScroll:true})},30)}
