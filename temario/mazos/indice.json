@@ -324,9 +324,9 @@
   "nombre": "Teoría del Fuego α.apkg",
   "mazo": "Proyecto α::Teoría del Fuego α",
   "tipo": "principal",
-  "tarjetas": 394,
+  "tarjetas": 447,
   "actualizado": "2026-12-16",
-  "version": "1.0",
+  "version": "1.1",
   "cambios": "cambios/Teoría del Fuego α.json"
  },
  {
@@ -335,9 +335,9 @@
   "nombre": "Extensión de Teoría del Fuego α.apkg",
   "mazo": "Proyecto α::Extensión de Teoría del Fuego α",
   "tipo": "extension",
-  "tarjetas": 46,
+  "tarjetas": 54,
   "actualizado": "2026-12-16",
-  "version": "1.0",
+  "version": "1.1",
   "cambios": "cambios/Extensión de Teoría del Fuego α.json"
  },
  {
