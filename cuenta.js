@@ -73,6 +73,9 @@
         .then(() => { local.guardar('copia-' + pid, String(Date.now())); local.guardar('copia-act-' + pid, act); }).catch(() => {});
     }
 
+    // Otro perfil u otro nombre: la copia va ya, porque el Panel restablece el PIN con el nombre que lee en ella.
+    function copiaSiEsOtro() { const de = yo.pid + '|' + yo.nombre; copiar(local.leer('copia-de') !== de); local.guardar('copia-de', de); }
+
     // Ata este dispositivo al perfil y lo deja abierto. Solo escribe si ha cambiado o hace 7 días que no se comprueba.
     async function vincular(key, pid, nombre) {
       const n = nube(), { fs, uid } = n, marca = uid + '|' + key + '|' + pid, c = (local.leer('dev-ok') || '').split('#');
@@ -88,7 +91,7 @@
       yo = { key, pid, nombre };
       local.guardar('aviso-google', ''); local.guardar('key', key); local.guardar('pid', pid); local.guardar('nombre', nombre);
       vinculada({ ...yo });
-      copiar(local.leer('copia-de') !== pid); local.guardar('copia-de', pid);
+      copiaSiEsOtro();
     }
 
     // Al abrir la web: el perfil que recuerda este navegador o, con sesión de Google, el de esa cuenta. Aún no lo vincula.
@@ -161,7 +164,7 @@
           await fs.setDoc(doc('nombres', n), { creado: Date.now() });
           await fs.updateDoc(perfil(), { nombre });
           await fs.setDoc(doc('cuentas', uid), { key: yo.key, pid: yo.pid, nombre });
-          yo.nombre = nombre; local.guardar('nombre', nombre); vinculada({ ...yo });
+          yo.nombre = nombre; local.guardar('nombre', nombre); vinculada({ ...yo }); copiaSiEsOtro();
         } else {
           await alDia();
           if (await claveDe(yo.nombre, pin) !== yo.key) return 'El PIN no es correcto.';

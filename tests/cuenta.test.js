@@ -70,3 +70,6 @@ test('primera vez con Google: perfil nuevo protegido, o unir el que ya tenía co
 test('si el perfil ya es de una cuenta de Google, el dispositivo antiguo sale y lo dice; al cerrar sesión se olvida la cuenta',async()=>{const {N,a,b}=await dos();
   N.fs.getDoc=async()=>{throw Object.assign(new Error('no'),{code:'permission-denied'})};await b.leer(true);assert.equal(b.recargas(),1);assert.equal(b.aviso(),'1');assert.equal(b.dias(),'d1,d2');
   await a.salir();assert.deepEqual(a.quien(),{key:'',pid:'',nombre:''});});
+test('al cambiar el nombre, la copia del Panel lo lleva enseguida (con él se restablece el PIN)',async()=>{const {N,a}=await dos(),de=x=>N.D.get('copias/'+x.quien().pid).nombre;
+  await a.cambiarNombre('Ana Nueva','1111');assert.equal(de(a),'Ana Nueva');
+  const g=aparato(N,'u5',[],'G1');await g.entrar('Ana Nueva','1111');await g.proteger();await g.cambiarNombre('Ana Tercera');assert.equal(de(g),'Ana Tercera');});
