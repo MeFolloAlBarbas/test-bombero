@@ -25,11 +25,21 @@ test('el color que se señala al estudiar es el mismo con el que se cuenta',()=>
   assert.equal(grupo(),'review');assert.equal(contar()[grupo()],1);});
 test('los mazos del temario van por bloques (Bomberil, Legislación, Edificaciones) y en el orden de las bases',()=>{
   const I=JSON.parse(fs.readFileSync(new URL('../temario/mazos/indice.json',import.meta.url),'utf8')),L=Array.isArray(I)?I:I.mazos;
-  const o=new Function(`${trozo('const claveMazo=').replace(',posTema=d=>ordenTemas[claveMazo(d.name)]??1e6','')}${trozo('function ordenDeBases(')}return ordenDeBases;`)()(L);
+  const o=new Function(`${trozo('const claveMazo=')}${trozo('function ordenDeBases(')}return ordenDeBases;`)()(L);
   const v=n=>{assert.ok(o[n.toLowerCase()]>0,n);return o[n.toLowerCase()];};
   const L3=['Teoría del Fuego α','Accesos Forzados α','ACS α','Vehículos del SEI α','Constitución y Estatuto de Madrid α','Igualdad α','Reglamento de Bomberos y Protección Civil α'];
   assert.deepEqual([...L3].sort((a,b)=>v(a)-v(b)),L3);
-  assert.equal(v('Extensión de ACS α'),v('ACS α')+1);assert.equal(Object.keys(o).length,L.length);});
+  assert.equal(v('Extensión de ACS α'),v('ACS α')+1);assert.equal(Object.keys(o).filter(k=>k[0]!=='#').length,L.length);
+  for(const m of L)if(m.id)assert.equal(o['#'+m.id],v(m.mazo.split('::').pop()),m.mazo);});
+test('un mazo con el nombre cambiado se reconoce por su id o por el de sus tarjetas, y el que junta varios temas se detecta',()=>{
+  const orden={'acs α':1040,'#20':1040,'#11':3022,'#12':3024,'#112':3025},cards=[{deckId:'x',sourceDeckId:'20'},{deckId:'x'},{deckId:'m'},{deckId:'m'},{deckId:'m',sourceDeckId:'20'},
+    {deckId:'e',sourceDeckId:'11'},{deckId:'e',sourceDeckId:'11'},{deckId:'e',sourceDeckId:'12'},{deckId:'p',sourceDeckId:'12'},{deckId:'p',sourceDeckId:'11',movedDeckId:'p'},{deckId:'q',sourceDeckId:'12'},{deckId:'q',sourceDeckId:'112'}];
+  const decks=['x','m','e','p','q'].map(id=>({id,name:id}));
+  const f=new Function('ordenTemas','cache','localStorage',`${trozo('const claveMazo=')}let temaCartas;${trozo('function temasPorCartas(')}${trozo('function mazosMezclados(')}${trozo('const extCartas=')}${trozo('function nombreFila(')}${trozo('function numTema(')}
+    temaCartas=temasPorCartas(cache.cards,ordenTemas);return {posTema,mazosMezclados,nombreFila};`)(orden,{cards,decks},{getItem:()=>null});
+  assert.equal(f.posTema({id:'anki-deck:k:20',name:'Otro'}),1040);assert.equal(f.posTema(decks[0]),1040);assert.equal(f.posTema(decks[1]),1e6,'un mazo propio con una tarjeta suelta sigue siendo propio');assert.equal(f.posTema(decks[2]),3022);
+  assert.deepEqual(f.mazosMezclados().map(x=>[x.d.id,x.n]),[['e',2]],'ni lo pasado a mano ni la extensión cuentan');
+  assert.equal(f.nombreFila({id:'x',name:'20. ACS'}),'ACS');assert.equal(f.nombreFila({id:'x',name:'7. ACS'}),'7. ACS');});
 test('el turno entre dispositivos no retrasa el estudio: se pide aparte, se suelta si ya has salido y, si lo tiene otro, avisa y sale',async()=>{
   const monta=libre=>{const r={soltado:0,fuera:0,aviso:''},s={acquireLease:async()=>libre,releaseLease:()=>r.soltado++};
     const m=new Function('sync','r',`let leaseActive=false,busy=false,editing=false,view='study';const goLibrary=()=>r.fuera++,showError=e=>r.aviso=e.message;

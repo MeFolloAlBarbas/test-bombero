@@ -8,7 +8,8 @@
   "tarjetas": 330,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Ventilación de Incendios α.json"
+  "cambios": "cambios/Ventilación de Incendios α.json",
+  "id": "1796064099501"
  },
  {
   "tema": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
@@ -19,7 +20,8 @@
   "tarjetas": 19,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Extensión de Ventilación de Incendios α.json"
+  "cambios": "cambios/Extensión de Ventilación de Incendios α.json",
+  "id": "1796064099511"
  },
  {
   "tema": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
@@ -30,7 +32,8 @@
   "tarjetas": 338,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Técnicas de Intervención α.json"
+  "cambios": "cambios/Técnicas de Intervención α.json",
+  "id": "1796064099521"
  },
  {
   "tema": "Bloque II - Tema 03 - Incendios de interior. Técnicas de intervención",
@@ -41,7 +44,8 @@
   "tarjetas": 17,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Extensión de Técnicas de Intervención α.json"
+  "cambios": "cambios/Extensión de Técnicas de Intervención α.json",
+  "id": "1796064099531"
  },
  {
   "tema": "Bloque II - Tema 04 - Hidráulica",
@@ -52,7 +56,8 @@
   "tarjetas": 293,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Hidráulica α.json"
+  "cambios": "cambios/Hidráulica α.json",
+  "id": "1796064099541"
  },
  {
   "tema": "Bloque II - Tema 04 - Hidráulica",
@@ -63,7 +68,8 @@
   "tarjetas": 43,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Extensión de Hidráulica α.json"
+  "cambios": "cambios/Extensión de Hidráulica α.json",
+  "id": "1796064099551"
  },
  {
   "tema": "Bloque II - Tema 05 - Incendios de vegetación",
@@ -74,7 +80,8 @@
   "tarjetas": 294,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Incendios de Vegetación α.json"
+  "cambios": "cambios/Incendios de Vegetación α.json",
+  "id": "1796064099561"
  },
  {
   "tema": "Bloque II - Tema 05 - Incendios de vegetación",
@@ -85,7 +92,8 @@
   "tarjetas": 12,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Extensión de Incendios de Vegetación α.json"
+  "cambios": "cambios/Extensión de Incendios de Vegetación α.json",
+  "id": "1796064099571"
  },
  {
   "tema": "Bloque II - Tema 08 - Rescate en accidentes de tráfico (DGT-APRAT) I",
@@ -96,7 +104,8 @@
   "tarjetas": 306,
   "actualizado": "2026-12-16",
   "version": "1.1",
-  "cambios": "cambios/Rescate en Accidentes de Tráfico I α.json"
+  "cambios": "cambios/Rescate en Accidentes de Tráfico I α.json",
+  "id": "1796064099601"
  },
  {
   "tema": "Bloque II - Tema 08 - Rescate en accidentes de tráfico (DGT-APRAT) I",
@@ -107,7 +116,8 @@
   "tarjetas": 18,
   "actualizado": "2026-12-16",
   "version": "1.1",
-  "cambios": "cambios/Extensión de Rescate en Accidentes de Tráfico I α.json"
+  "cambios": "cambios/Extensión de Rescate en Accidentes de Tráfico I α.json",
+  "id": "1796064099611"
  },
  {
   "tema": "Bloque II - Tema 09 - Rescate en accidentes de tráfico (DGT-APRAT) II",
@@ -118,7 +128,8 @@
   "tarjetas": 316,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Rescate en Accidentes de Tráfico II α.json"
+  "cambios": "cambios/Rescate en Accidentes de Tráfico II α.json",
+  "id": "1796064099621"
  },
  {
   "tema": "Bloque II - Tema 09 - Rescate en accidentes de tráfico (DGT-APRAT) II",
@@ -129,7 +140,8 @@
   "tarjetas": 19,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Extensión de Rescate en Accidentes de Tráfico II α.json"
+  "cambios": "cambios/Extensión de Rescate en Accidentes de Tráfico II α.json",
+  "id": "1796064099631"
  },
  {
   "tema": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
@@ -140,7 +152,8 @@
   "tarjetas": 493,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Rescate Apícola y en Ascensores α.json"
+  "cambios": "cambios/Rescate Apícola y en Ascensores α.json",
+  "id": "1796064099641"
  },
  {
   "tema": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
@@ -151,7 +164,8 @@
   "tarjetas": 12,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Extensión de Rescate Apícola y en Ascensores α.json"
+  "cambios": "cambios/Extensión de Rescate Apícola y en Ascensores α.json",
+  "id": "1796064099651"
  },
  {
   "tema": "Bloque II - Tema 11 - Edificaciones I",
@@ -162,7 +176,8 @@
   "tarjetas": 477,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Edificaciones I α.json"
+  "cambios": "cambios/Edificaciones I α.json",
+  "id": "1796064099661"
  },
  {
   "tema": "Bloque II - Tema 11 - Edificaciones I",
@@ -173,7 +188,8 @@
   "tarjetas": 70,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Extensión de Edificaciones I α.json"
+  "cambios": "cambios/Extensión de Edificaciones I α.json",
+  "id": "1796064099671"
  },
  {
   "tema": "Bloque II - Tema 12 - Edificaciones II",
@@ -184,7 +200,8 @@
   "tarjetas": 473,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Edificaciones II α.json"
+  "cambios": "cambios/Edificaciones II α.json",
+  "id": "1796064099681"
  },
  {
   "tema": "Bloque II - Tema 12 - Edificaciones II",
@@ -195,7 +212,8 @@
   "tarjetas": 11,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Extensión de Edificaciones II α.json"
+  "cambios": "cambios/Extensión de Edificaciones II α.json",
+  "id": "1796064099691"
  },
  {
   "tema": "Bloque II - Tema 13 - Edificaciones III",
@@ -206,7 +224,8 @@
   "tarjetas": 491,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Edificaciones III α.json"
+  "cambios": "cambios/Edificaciones III α.json",
+  "id": "1796064099701"
  },
  {
   "tema": "Bloque II - Tema 13 - Edificaciones III",
@@ -217,7 +236,8 @@
   "tarjetas": 77,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Extensión de Edificaciones III α.json"
+  "cambios": "cambios/Extensión de Edificaciones III α.json",
+  "id": "1796064099711"
  },
  {
   "tema": "Bloque II - Tema 14 - Técnicas de estabilización de sistemas constructivos y terrenos",
@@ -228,7 +248,8 @@
   "tarjetas": 485,
   "actualizado": "2026-12-16",
   "version": "1.1",
-  "cambios": "cambios/Estabilización α.json"
+  "cambios": "cambios/Estabilización α.json",
+  "id": "1796064099721"
  },
  {
   "tema": "Bloque II - Tema 14 - Técnicas de estabilización de sistemas constructivos y terrenos",
@@ -239,7 +260,8 @@
   "tarjetas": 51,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Extensión de Estabilización α.json"
+  "cambios": "cambios/Extensión de Estabilización α.json",
+  "id": "1796064099731"
  },
  {
   "tema": "Bloque II - Tema 17 - Riesgo NRBQ",
@@ -250,7 +272,8 @@
   "tarjetas": 677,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Riesgo NRBQ α.json"
+  "cambios": "cambios/Riesgo NRBQ α.json",
+  "id": "1796064099741"
  },
  {
   "tema": "Bloque II - Tema 17 - Riesgo NRBQ",
@@ -261,7 +284,8 @@
   "tarjetas": 136,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Extensión de Riesgo NRBQ α.json"
+  "cambios": "cambios/Extensión de Riesgo NRBQ α.json",
+  "id": "1796064099751"
  },
  {
   "tema": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
@@ -272,7 +296,8 @@
   "tarjetas": 613,
   "actualizado": "2026-12-16",
   "version": "1.2",
-  "cambios": "cambios/Conceptos Básicos de Electricidad α.json"
+  "cambios": "cambios/Conceptos Básicos de Electricidad α.json",
+  "id": "1796064099181"
  },
  {
   "tema": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
@@ -283,7 +308,8 @@
   "tarjetas": 23,
   "actualizado": "2026-12-16",
   "version": "1.2",
-  "cambios": "cambios/Extensión de Conceptos Básicos de Electricidad α.json"
+  "cambios": "cambios/Extensión de Conceptos Básicos de Electricidad α.json",
+  "id": "1796064099191"
  },
  {
   "tema": "Bloque II - Tema 19 - Infraestructuras eléctricas",
@@ -294,7 +320,8 @@
   "tarjetas": 607,
   "actualizado": "2026-12-16",
   "version": "1.3",
-  "cambios": "cambios/Infraestructuras Eléctricas α.json"
+  "cambios": "cambios/Infraestructuras Eléctricas α.json",
+  "id": "1792742062643"
  },
  {
   "tema": "Bloque II - Tema 19 - Infraestructuras eléctricas",
@@ -316,7 +343,8 @@
   "tarjetas": 476,
   "actualizado": "2026-12-16",
   "version": "1.5",
-  "cambios": "cambios/ACS α.json"
+  "cambios": "cambios/ACS α.json",
+  "id": "1795449766302"
  },
  {
   "tema": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
@@ -327,7 +355,8 @@
   "tarjetas": 1,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Extensión de ACS α.json"
+  "cambios": "cambios/Extensión de ACS α.json",
+  "id": "1796064099051"
  },
  {
   "tema": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
@@ -338,7 +367,8 @@
   "tarjetas": 400,
   "actualizado": "2026-12-16",
   "version": "1.2",
-  "cambios": "cambios/Gas Natural α.json"
+  "cambios": "cambios/Gas Natural α.json",
+  "id": "1796064099031"
  },
  {
   "tema": "Bloque II - Tema 21 - Instalaciones de la edificación. Gas natural",
@@ -349,7 +379,8 @@
   "tarjetas": 12,
   "actualizado": "2026-12-16",
   "version": "1.2",
-  "cambios": "cambios/Extensión de Gas Natural α.json"
+  "cambios": "cambios/Extensión de Gas Natural α.json",
+  "id": "1796064099041"
  },
  {
   "tema": "Bloque II - Tema 22 - Instalaciones de la edificación. Agua fría consumo humano (AFCH)",
@@ -360,7 +391,8 @@
   "tarjetas": 487,
   "actualizado": "2026-12-16",
   "version": "1.2",
-  "cambios": "cambios/Agua Fría α.json"
+  "cambios": "cambios/Agua Fría α.json",
+  "id": "1796064035406"
  },
  {
   "tema": "Bloque II - Tema 22 - Instalaciones de la edificación. Agua fría consumo humano (AFCH)",
@@ -371,7 +403,8 @@
   "tarjetas": 9,
   "actualizado": "2026-12-16",
   "version": "1.1",
-  "cambios": "cambios/Extensión de Agua Fría α.json"
+  "cambios": "cambios/Extensión de Agua Fría α.json",
+  "id": "1796064099071"
  },
  {
   "tema": "Bloque II - Tema 15 - Accesos forzados. Conceptos básicos",
@@ -382,7 +415,8 @@
   "tarjetas": 424,
   "actualizado": "2026-12-16",
   "version": "1.1",
-  "cambios": "cambios/Accesos Forzados α.json"
+  "cambios": "cambios/Accesos Forzados α.json",
+  "id": "1796064099201"
  },
  {
   "tema": "Bloque II - Tema 15 - Accesos forzados. Conceptos básicos",
@@ -393,7 +427,8 @@
   "tarjetas": 8,
   "actualizado": "2026-12-16",
   "version": "1.1",
-  "cambios": "cambios/Extensión de Accesos Forzados α.json"
+  "cambios": "cambios/Extensión de Accesos Forzados α.json",
+  "id": "1796064099211"
  },
  {
   "tema": "Bloque II - Tema 16 - Intervenciones en arbolado urbano",
@@ -404,7 +439,8 @@
   "tarjetas": 393,
   "actualizado": "2026-12-16",
   "version": "1.3",
-  "cambios": "cambios/Intervenciones en Arbolado Urbano α.json"
+  "cambios": "cambios/Intervenciones en Arbolado Urbano α.json",
+  "id": "1796064099221"
  },
  {
   "tema": "Bloque II - Tema 16 - Intervenciones en arbolado urbano",
@@ -415,7 +451,8 @@
   "tarjetas": 6,
   "actualizado": "2026-12-16",
   "version": "1.2",
-  "cambios": "cambios/Extensión de Intervenciones en Arbolado Urbano α.json"
+  "cambios": "cambios/Extensión de Intervenciones en Arbolado Urbano α.json",
+  "id": "1796064099231"
  },
  {
   "tema": "Bloque I - Tema 01 - La Constitución Española de 1978 y Estatuto de Autonomía de la Comunidad de Madrid",
@@ -426,7 +463,8 @@
   "tarjetas": 120,
   "actualizado": "2026-12-16",
   "version": "1.1",
-  "cambios": "cambios/Constitución y Estatuto de Madrid α.json"
+  "cambios": "cambios/Constitución y Estatuto de Madrid α.json",
+  "id": "1796064099241"
  },
  {
   "tema": "Bloque I - Tema 01 - La Constitución Española de 1978 y Estatuto de Autonomía de la Comunidad de Madrid",
@@ -437,7 +475,8 @@
   "tarjetas": 8,
   "actualizado": "2026-12-16",
   "version": "1.1",
-  "cambios": "cambios/Extensión de Constitución y Estatuto de Madrid α.json"
+  "cambios": "cambios/Extensión de Constitución y Estatuto de Madrid α.json",
+  "id": "1796064099251"
  },
  {
   "tema": "Bloque I - Tema 02 - Ley 7-1985 Reguladora de las Bases de Régimen Local",
@@ -448,7 +487,8 @@
   "tarjetas": 165,
   "actualizado": "2026-12-16",
   "version": "1.1",
-  "cambios": "cambios/Régimen Local y Capitalidad de Madrid α.json"
+  "cambios": "cambios/Régimen Local y Capitalidad de Madrid α.json",
+  "id": "1796064099261"
  },
  {
   "tema": "Bloque I - Tema 02 - Ley 7-1985 Reguladora de las Bases de Régimen Local",
@@ -459,7 +499,8 @@
   "tarjetas": 3,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Extensión de Régimen Local y Capitalidad de Madrid α.json"
+  "cambios": "cambios/Extensión de Régimen Local y Capitalidad de Madrid α.json",
+  "id": "1796064099271"
  },
  {
   "tema": "Bloque I - Tema 03 - RDL 2-2004 Ley Reguladora de las Haciendas Locales",
@@ -470,7 +511,8 @@
   "tarjetas": 76,
   "actualizado": "2026-12-16",
   "version": "1.2",
-  "cambios": "cambios/Haciendas Locales α.json"
+  "cambios": "cambios/Haciendas Locales α.json",
+  "id": "1796064099281"
  },
  {
   "tema": "Bloque I - Tema 03 - RDL 2-2004 Ley Reguladora de las Haciendas Locales",
@@ -481,7 +523,8 @@
   "tarjetas": 3,
   "actualizado": "2026-12-16",
   "version": "1.1",
-  "cambios": "cambios/Extensión de Haciendas Locales α.json"
+  "cambios": "cambios/Extensión de Haciendas Locales α.json",
+  "id": "1796064099291"
  },
  {
   "tema": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
@@ -492,7 +535,8 @@
   "tarjetas": 123,
   "actualizado": "2026-12-16",
   "version": "1.2",
-  "cambios": "cambios/Estatuto del Empleado Público I α.json"
+  "cambios": "cambios/Estatuto del Empleado Público I α.json",
+  "id": "1796064099301"
  },
  {
   "tema": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
@@ -503,7 +547,8 @@
   "tarjetas": 2,
   "actualizado": "2026-12-16",
   "version": "1.1",
-  "cambios": "cambios/Extensión de Estatuto del Empleado Público I α.json"
+  "cambios": "cambios/Extensión de Estatuto del Empleado Público I α.json",
+  "id": "1796064099311"
  },
  {
   "tema": "Bloque I - Temas 04 y 05 - RDL 5-2015 Estatuto Básico del Empleado Público",
@@ -514,7 +559,8 @@
   "tarjetas": 85,
   "actualizado": "2026-12-16",
   "version": "1.1",
-  "cambios": "cambios/Estatuto del Empleado Público II α.json"
+  "cambios": "cambios/Estatuto del Empleado Público II α.json",
+  "id": "1796064099321"
  },
  {
   "tema": "Bloque I - Tema 06 - Ley 39-2015 Procedimiento Administrativo Común",
@@ -525,7 +571,8 @@
   "tarjetas": 117,
   "actualizado": "2026-12-16",
   "version": "1.1",
-  "cambios": "cambios/Procedimiento Administrativo α.json"
+  "cambios": "cambios/Procedimiento Administrativo α.json",
+  "id": "1796064099341"
  },
  {
   "tema": "Bloque I - Tema 07 - LO 3-2007 Igualdad efectiva de mujeres y hombres",
@@ -536,7 +583,8 @@
   "tarjetas": 58,
   "actualizado": "2026-12-16",
   "version": "1.1",
-  "cambios": "cambios/Igualdad α.json"
+  "cambios": "cambios/Igualdad α.json",
+  "id": "1796064099361"
  },
  {
   "tema": "Bloque I - Tema 08 - Ley 31-1995 Prevención de Riesgos Laborales",
@@ -547,7 +595,8 @@
   "tarjetas": 91,
   "actualizado": "2026-12-16",
   "version": "1.2",
-  "cambios": "cambios/Prevención de Riesgos Laborales α.json"
+  "cambios": "cambios/Prevención de Riesgos Laborales α.json",
+  "id": "1796064099381"
  },
  {
   "tema": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
@@ -558,7 +607,8 @@
   "tarjetas": 266,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Seguridad en Trabajos Verticales α.json"
+  "cambios": "cambios/Seguridad en Trabajos Verticales α.json",
+  "id": "1796064099761"
  },
  {
   "tema": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
@@ -569,7 +619,8 @@
   "tarjetas": 30,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Extensión de Seguridad en Trabajos Verticales α.json"
+  "cambios": "cambios/Extensión de Seguridad en Trabajos Verticales α.json",
+  "id": "1796064099771"
  },
  {
   "tema": "Bloque II - Tema 24 - Equipos de protección individual de las vías respiratorias",
@@ -580,7 +631,8 @@
   "tarjetas": 368,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Equipos de Protección Individual α.json"
+  "cambios": "cambios/Equipos de Protección Individual α.json",
+  "id": "1796064099781"
  },
  {
   "tema": "Bloque II - Tema 24 - Equipos de protección individual de las vías respiratorias",
@@ -591,7 +643,8 @@
   "tarjetas": 43,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Extensión de Equipos de Protección Individual α.json"
+  "cambios": "cambios/Extensión de Equipos de Protección Individual α.json",
+  "id": "1796064099791"
  },
  {
   "tema": "Bloque II - Tema 25 - Equipos de corte térmico y soldadura",
@@ -602,7 +655,8 @@
   "tarjetas": 297,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Corte Térmico y Soldadura α.json"
+  "cambios": "cambios/Corte Térmico y Soldadura α.json",
+  "id": "1796064099801"
  },
  {
   "tema": "Bloque II - Tema 25 - Equipos de corte térmico y soldadura",
@@ -613,7 +667,8 @@
   "tarjetas": 38,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Extensión de Corte Térmico y Soldadura α.json"
+  "cambios": "cambios/Extensión de Corte Térmico y Soldadura α.json",
+  "id": "1796064099811"
  },
  {
   "tema": "Bloque II - Tema 26 - Soporte vital básico",
@@ -624,7 +679,8 @@
   "tarjetas": 316,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Soporte Vital Básico α.json"
+  "cambios": "cambios/Soporte Vital Básico α.json",
+  "id": "1796064099821"
  },
  {
   "tema": "Bloque II - Tema 26 - Soporte vital básico",
@@ -635,7 +691,8 @@
   "tarjetas": 6,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Extensión de Soporte Vital Básico α.json"
+  "cambios": "cambios/Extensión de Soporte Vital Básico α.json",
+  "id": "1796064099831"
  },
  {
   "tema": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
@@ -646,7 +703,8 @@
   "tarjetas": 628,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Paciente Politraumatizado α.json"
+  "cambios": "cambios/Paciente Politraumatizado α.json",
+  "id": "1796064099841"
  },
  {
   "tema": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
@@ -657,7 +715,8 @@
   "tarjetas": 17,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Extensión de Paciente Politraumatizado α.json"
+  "cambios": "cambios/Extensión de Paciente Politraumatizado α.json",
+  "id": "1796064099851"
  },
  {
   "tema": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
@@ -668,7 +727,8 @@
   "tarjetas": 484,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Urgencias α.json"
+  "cambios": "cambios/Urgencias α.json",
+  "id": "1796064099861"
  },
  {
   "tema": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
@@ -679,7 +739,8 @@
   "tarjetas": 21,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Extensión de Urgencias α.json"
+  "cambios": "cambios/Extensión de Urgencias α.json",
+  "id": "1796064099871"
  },
  {
   "tema": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
@@ -690,7 +751,8 @@
   "tarjetas": 128,
   "actualizado": "2026-12-16",
   "version": "1.2",
-  "cambios": "cambios/Reglamento de Bomberos y Protección Civil α.json"
+  "cambios": "cambios/Reglamento de Bomberos y Protección Civil α.json",
+  "id": "1796064099401"
  },
  {
   "tema": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
@@ -701,7 +763,8 @@
   "tarjetas": 231,
   "actualizado": "2026-12-16",
   "version": "1.3",
-  "cambios": "cambios/Vehículos del SEI α.json"
+  "cambios": "cambios/Vehículos del SEI α.json",
+  "id": "1796064099421"
  },
  {
   "tema": "Bloque II - Tema 32 - Información básica de los vehículos del SEI",
@@ -712,7 +775,8 @@
   "tarjetas": 161,
   "actualizado": "2026-12-16",
   "version": "1.2",
-  "cambios": "cambios/Extensión de Vehículos del SEI α.json"
+  "cambios": "cambios/Extensión de Vehículos del SEI α.json",
+  "id": "1796064099431"
  },
  {
   "tema": "Bloque II - Tema 01 - Teoría del fuego",
@@ -723,7 +787,8 @@
   "tarjetas": 447,
   "actualizado": "2026-12-16",
   "version": "1.1",
-  "cambios": "cambios/Teoría del Fuego α.json"
+  "cambios": "cambios/Teoría del Fuego α.json",
+  "id": "1796064099441"
  },
  {
   "tema": "Bloque II - Tema 01 - Teoría del fuego",
@@ -734,7 +799,8 @@
   "tarjetas": 54,
   "actualizado": "2026-12-16",
   "version": "1.1",
-  "cambios": "cambios/Extensión de Teoría del Fuego α.json"
+  "cambios": "cambios/Extensión de Teoría del Fuego α.json",
+  "id": "1796064099451"
  },
  {
   "tema": "Bloque II - Tema 30 - CTE DB-SI (SI 1 a SI 3)",
@@ -745,7 +811,8 @@
   "tarjetas": 322,
   "actualizado": "2026-12-16",
   "version": "1.2",
-  "cambios": "cambios/CTE Seguridad en caso de Incendio I α.json"
+  "cambios": "cambios/CTE Seguridad en caso de Incendio I α.json",
+  "id": "1796064099461"
  },
  {
   "tema": "Bloque II - Tema 30 - CTE DB-SI (SI 1 a SI 3)",
@@ -756,7 +823,8 @@
   "tarjetas": 7,
   "actualizado": "2026-12-16",
   "version": "1.2",
-  "cambios": "cambios/Extensión de CTE Seguridad en caso de Incendio I α.json"
+  "cambios": "cambios/Extensión de CTE Seguridad en caso de Incendio I α.json",
+  "id": "1796064099471"
  },
  {
   "tema": "Bloque II - Tema 31 - CTE DB-SI (SI 4 a SI 6 y Anejo A)",
@@ -767,7 +835,8 @@
   "tarjetas": 244,
   "actualizado": "2026-12-16",
   "version": "1.2",
-  "cambios": "cambios/CTE Seguridad en caso de Incendio II α.json"
+  "cambios": "cambios/CTE Seguridad en caso de Incendio II α.json",
+  "id": "1796064099481"
  },
  {
   "tema": "Bloque II - Tema 31 - CTE DB-SI (SI 4 a SI 6 y Anejo A)",
@@ -778,7 +847,8 @@
   "tarjetas": 12,
   "actualizado": "2026-12-16",
   "version": "1.2",
-  "cambios": "cambios/Extensión de CTE Seguridad en caso de Incendio II α.json"
+  "cambios": "cambios/Extensión de CTE Seguridad en caso de Incendio II α.json",
+  "id": "1796064099491"
  },
  {
   "tema": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. II",
@@ -789,7 +859,8 @@
   "tarjetas": 414,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Trabajos Verticales α.json"
+  "cambios": "cambios/Trabajos Verticales α.json",
+  "id": "1796064099581"
  },
  {
   "tema": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. II",
@@ -800,6 +871,7 @@
   "tarjetas": 24,
   "actualizado": "2026-12-16",
   "version": "1.0",
-  "cambios": "cambios/Extensión de Trabajos Verticales α.json"
+  "cambios": "cambios/Extensión de Trabajos Verticales α.json",
+  "id": "1796064099591"
  }
 ]
