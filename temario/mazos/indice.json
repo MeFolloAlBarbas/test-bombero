@@ -198,6 +198,28 @@
   "cambios": "cambios/Extensión de Edificaciones II α.json"
  },
  {
+  "tema": "Bloque II - Tema 13 - Edificaciones III",
+  "archivo": "Edificaciones III α.apkg.enc",
+  "nombre": "Edificaciones III α.apkg",
+  "mazo": "Proyecto α::Edificaciones III α",
+  "tipo": "principal",
+  "tarjetas": 491,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Edificaciones III α.json"
+ },
+ {
+  "tema": "Bloque II - Tema 13 - Edificaciones III",
+  "archivo": "Extensión de Edificaciones III α.apkg.enc",
+  "nombre": "Extensión de Edificaciones III α.apkg",
+  "mazo": "Proyecto α::Extensión de Edificaciones III α",
+  "tipo": "extension",
+  "tarjetas": 77,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Extensión de Edificaciones III α.json"
+ },
+ {
   "tema": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
   "archivo": "Conceptos Básicos de Electricidad α.apkg.enc",
   "nombre": "Conceptos Básicos de Electricidad α.apkg",
