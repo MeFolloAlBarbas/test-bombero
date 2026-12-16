@@ -44,6 +44,28 @@
   "cambios": "cambios/Extensión de Técnicas de Intervención α.json"
  },
  {
+  "tema": "Bloque II - Tema 04 - Hidráulica",
+  "archivo": "Hidráulica α.apkg.enc",
+  "nombre": "Hidráulica α.apkg",
+  "mazo": "Proyecto α::Hidráulica α",
+  "tipo": "principal",
+  "tarjetas": 293,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Hidráulica α.json"
+ },
+ {
+  "tema": "Bloque II - Tema 04 - Hidráulica",
+  "archivo": "Extensión de Hidráulica α.apkg.enc",
+  "nombre": "Extensión de Hidráulica α.apkg",
+  "mazo": "Proyecto α::Extensión de Hidráulica α",
+  "tipo": "extension",
+  "tarjetas": 43,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Extensión de Hidráulica α.json"
+ },
+ {
   "tema": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
   "archivo": "Conceptos Básicos de Electricidad α.apkg.enc",
   "nombre": "Conceptos Básicos de Electricidad α.apkg",
