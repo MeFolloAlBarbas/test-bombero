@@ -2352,8 +2352,10 @@ function glosarioBind(){
   if(GL.flash!==null){const el=document.getElementById('gl'+GL.flash);GL.flash=null;if(el)setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),60)}
 }
 function parecidosHtml(){
-  const vis=gVistos(),idx=t=>{const g=GLOS.find(x=>x.t===t);return g?g.i:-1};
-  const L=LAB.par.filter(p=>p.g.some(t=>vis.has(idx(t)))),falta=LAB.par.length-L.length;
+  // Solo se buscan los términos de las parejas en lo respondido; antes se buscaban los 1.500 del glosario en cada pregunta (16/12).
+  const ids=new Set();for(const k in S.daily)for(const x in S.daily[k])ids.add(S.daily[k][x].id);
+  const R=BANK.filter(q=>ids.has(q.id)).map(q=>[q,gTexto(q)]),visto=t=>{const g=GLOS.find(x=>x.t===t);return !!g&&R.some(([q,T])=>(!g.solo||g.tema===q.t)&&g.re.some(r=>r.test(T)))};
+  const L=LAB.par.filter(p=>p.g.some(visto)),falta=LAB.par.length-L.length;
   let h=`<p class="lab-in">Parejas que el examen mezcla a propósito.</p>`;
   h+=L.map(p=>`<div class="par"><div class="par-c">${esc(p.tema)}</div><div class="par-2"><div class="par-l"><div class="gl-n">${esc(p.a)}</div><div class="par-d">${esc(p.ad)}</div></div><div class="par-l"><div class="gl-n">${esc(p.b)}</div><div class="par-d">${esc(p.bd)}</div></div></div><div class="par-k">${p.clave}</div></div>`).join('');
   if(!L.length)h+=`<p class="tj-empty">${falta} por descubrir</p>`;
@@ -2652,9 +2654,9 @@ function nvCerrar(){const A=document.getElementById('nvart');if(A&&A.classList.c
 window.addEventListener('popstate',()=>{const A=document.getElementById('nvart');if(A)A.classList.remove('on');document.documentElement.classList.remove('nv-lock')});
 fetch('noticias.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{/* Solo lo reciente (29/11): p1 hasta 60 días, el resto hasta 30; como mucho 6 */const lim=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);NOV=d.filter(x=>x.f>=lim(x.p==1?60:30)).sort((a,b)=>(a.p||9)-(b.p||9)||b.f.localeCompare(a.f)).slice(0,6);pintaNov()}).catch(()=>{});
 /*/NOV*/
-fetch('laboratorio.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{LAB=d}).catch(()=>{});
+fetch('laboratorio.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{LAB=d;if(location.hash.startsWith('#repaso-')&&BANK.length)render()}).catch(()=>{});
 /* (12/12) El glosario solo se usa con la sesión iniciada: no se descarga en la pantalla de entrada. */
-function cargarGlosario(){if(cargarGlosario.p)return;cargarGlosario.p=fetch('glosario.json',{cache:'no-cache'}).then(r=>r.json()).then(g=>{GLOS=g;glosPrep()}).catch(()=>{cargarGlosario.p=null})}
+function cargarGlosario(){if(cargarGlosario.p)return;cargarGlosario.p=fetch('glosario.json',{cache:'no-cache'}).then(r=>r.json()).then(g=>{GLOS=g;glosPrep();if(location.hash==='#repaso-par'&&BANK.length)render()}).catch(()=>{cargarGlosario.p=null})}
 if((NAME||lsGet('nombre'))&&lsGet('key'))cargarGlosario();
 /* (3/12) Monkey no necesita las preguntas: si se abre directamente en #tarjetas se pinta ya, sin esperar a preguntas.json. */
 if((location.hash==='#tarjetas'||opoDeHash(location.hash.slice(1)))&&NAME&&lsGet('key')){try{render()}catch(e){}}
