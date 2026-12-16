@@ -410,3 +410,8 @@ test('Fallos se agrupa en Legislación, CTE + Vehículos, Bomberil y Edificacion
   const [g,orden]=new Function(`${html.slice(a,b)}return [grupoFallo,Object.keys(GRUPOS_FALLOS)];`)();
   assert.deepEqual(orden,['Legislación','CTE + Vehículos','Bomberil','Edificaciones']);
   assert.deepEqual(['Procedimiento administrativo','Protección civil','CTE DB-SI','Vehículos','NRBQ','Técnicas de estabilización'].map(g),['Legislación','Legislación','CTE + Vehículos','CTE + Vehículos','Bomberil','Edificaciones']);});
+test('la foto del ranking se amplía al tocarla y mantener pulsado sigue marcando favorito',()=>{
+  const html=read('index.html');
+  assert.match(html,/cara\(r\.id,r\.n,true\)/);
+  assert.match(html,/if\(!larga\)foto\.setAttribute\('aria-pressed'/);
+});
