@@ -220,6 +220,28 @@
   "cambios": "cambios/Extensión de Edificaciones III α.json"
  },
  {
+  "tema": "Bloque II - Tema 14 - Técnicas de estabilización de sistemas constructivos y terrenos",
+  "archivo": "Estabilización α.apkg.enc",
+  "nombre": "Estabilización α.apkg",
+  "mazo": "Proyecto α::Estabilización α",
+  "tipo": "principal",
+  "tarjetas": 484,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Estabilización α.json"
+ },
+ {
+  "tema": "Bloque II - Tema 14 - Técnicas de estabilización de sistemas constructivos y terrenos",
+  "archivo": "Extensión de Estabilización α.apkg.enc",
+  "nombre": "Extensión de Estabilización α.apkg",
+  "mazo": "Proyecto α::Extensión de Estabilización α",
+  "tipo": "extension",
+  "tarjetas": 51,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Extensión de Estabilización α.json"
+ },
+ {
   "tema": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
   "archivo": "Conceptos Básicos de Electricidad α.apkg.enc",
   "nombre": "Conceptos Básicos de Electricidad α.apkg",
