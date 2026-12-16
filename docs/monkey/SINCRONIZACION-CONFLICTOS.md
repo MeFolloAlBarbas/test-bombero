@@ -26,6 +26,14 @@ conservar todo, no pisar nada y pedir al usuario que elija.
    Al elegir, se aplica ese estado, se quita `conflict`, se borra el registro y se sube el
    resultado como cambio nuevo.
 
+## El botón «Sincronizar ahora» (16/12/2026)
+
+Antes era «Sincronizar todo de nuevo» y vaciaba `syncMeta`: daba por buena una foto antigua del servidor, devolvía atrás
+ajustes, notas y mazos, y dejaba en conflicto lo estudiado después de la foto. Ahora `resync()` nunca olvida lo sincronizado:
+lee los envíos y la foto, aplica solo lo más nuevo que lo ya sincronizado (primero las tarjetas, para detectar conflictos),
+envía lo pendiente y avisa si no hay conexión. La `m` de cada envío siempre es mayor que la última conocida, aunque el reloj
+de otro dispositivo vaya adelantado. Pruebas: `tests/resync.test.js`.
+
 ## Bloqueo entre dispositivos
 
 - Al empezar a estudiar, el dispositivo pide un **lease** (alquiler) en
