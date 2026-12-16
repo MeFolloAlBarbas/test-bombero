@@ -911,6 +911,7 @@ button.cara{position:relative;padding:0;margin:0;border:0;background:none;cursor
 <main id="app"><p class="sr" role="status">Cargando preguntas…</p></main>
 <script src="firebase-config.js"></script>
 <script src="dia.js?v=1797459532"></script>
+<script src="ranking.js?v=1"></script>
 <script src="temas.js?v=1797459532"></script>
 <script src="texto.js?v=1797459532"></script>
 <script src="ascii.js?v=1797459532"></script>
@@ -982,41 +983,18 @@ function madrid(){
   const p={};MADF0.formatToParts(new Date()).forEach(x=>p[x.type]=x.value);
   return {key:`${p.year}-${p.month}-${p.day}`,hour:+p.hour,min:+p.minute};
 }
-const parse=k=>{const [y,m,d]=k.split('-').map(Number);return Date.UTC(y,m-1,d)};
-const dow=k=>new Date(parse(k)).getUTCDay();
+const {parse,dow,keyOf,lunes:monday,diasSemana:weekDays}=Dia;
 const nice=k=>{const t=new Date(parse(k));return `${DIAS[t.getUTCDay()]} ${t.getUTCDate()} de ${MESES[t.getUTCMonth()]}`};
-const keyOf=ms=>new Date(ms).toISOString().slice(0,10);
-const monday=k=>{const t=parse(k),d=(new Date(t).getUTCDay()+6)%7;return keyOf(t-d*864e5)};
-const weekDays=m=>[0,1,2,3,4,5].map(i=>keyOf(parse(m)+i*864e5));
-const MAXW=72,CUT=0.7;
-function weeks(){const w={};for(const k in S.daily){const m=monday(k);w[m]=w[m]||{neta:0,resp:0,ok:0};w[m].ans=w[m].ans||{};for(const d of Object.values(S.daily[k])){const q=byId(d.id);if(q)w[m].ans[d.id]=Dia.codigo(d,q)}w[m].ok+=Dia.aciertosDia(S.daily[k],byId);w[m].neta=Math.round((w[m].neta+netaDay(k))*100)/100;w[m].resp+=Object.keys(S.daily[k]).length}for(const m in S.des||{})if(w[m])w[m].des=S.des[m];return w}
+// Puestos, corte, desempate, corona, rayas y qué se manda a la nube: ranking.js (probado en tests/ranking.test.js).
+const RANKING=Ranking.crear({ahora:madrid,ids:k=>FIXED[k]});
+const weeks=()=>Ranking.semanas(S,byId);
 // Ranking agregado: todas las filas en un único documento (rk/todo) para que cada visita lea 1 documento y no N.
 // Guarda el historial de semanas para contar las victorias; las antiguas van sin el detalle de respuestas.
 function rkRef(){return FS.fs.doc(FS.db,'rk','todo')}
-// Se guarda el historial para poder contar las semanas ganadas. La semana actual y la anterior van
-// completas (las usa el resumen); las más antiguas se quedan solo con el resultado, sin las respuestas.
-function rkTrim(w){const m=monday(madrid().key),p=keyOf(parse(m)-7*864e5),o={};for(const k in w||{}){const v=w[k];if(!v)continue;o[k]=k>=p?v:{neta:v.neta,resp:v.resp,ok:v.ok,...(v.des?{des:v.des}:{})}}return o}
-// Una semana cerrada deja de reescribirse: sus netas quedan congeladas al terminar la semana.
-// Así el historial no cambia y las rayitas no saltan de una persona a otra cuando otro móvil
-// sube datos incompletos. La semana en curso se guarda entera; de la anterior solo se admite
-// el resultado del desempate hasta el lunes a las 9:00.
-function rkWritableWeeks(nowKey,hour,weeks){
-  const cur=monday(nowKey),o={};
-  for(const k in weeks||{})if(k>=cur)o[k]=weeks[k];
-  return o;
-}
-function rkPrevDes(nowKey,hour,weeks){
-  const cur=monday(nowKey),prev=keyOf(parse(cur)-7*864e5);
-  if(!(nowKey===cur&&hour<9))return null;
-  const d=weeks&&weeks[prev]&&weeks[prev].des;
-  return d&&d.fin?d:null;
-}
-function rkSet(body){const {fs}=FS,now=madrid(),all=rkTrim(body.weeks||{}),v=rkWritableWeeks(now.key,now.hour,all),prev=keyOf(parse(monday(now.key))-7*864e5),d=rkPrevDes(now.key,now.hour,all);
-  const args=[new fs.FieldPath('p',PID,'nombre'),NAME];for(const k in v)args.push(new fs.FieldPath('p',PID,'weeks',k),v[k]);
-  if(d)args.push(new fs.FieldPath('p',PID,'weeks',prev,'des'),d);
+function rkSet(body){const {fs}=FS,{campos,nuevo}=RANKING.envio(PID,NAME,body.weeks);
   // Si falla, el error se propaga para que pushRankNow no lo marque como enviado y lo reintente.
-  return fs.updateDoc(rkRef(),...args).catch(e=>{
-    if(e&&e.code==='not-found')return fs.setDoc(rkRef(),{p:{[PID]:{nombre:NAME,weeks:Object.assign({},v,d?{[prev]:Object.assign({},v[prev],{des:d})}:{})}}},{merge:true});
+  return fs.updateDoc(rkRef(),...campos.flatMap(([ruta,v])=>[new fs.FieldPath(...ruta),v])).catch(e=>{
+    if(e&&e.code==='not-found')return fs.setDoc(rkRef(),nuevo,{merge:true});
     throw e;
   })}
 function rkDel(pid){const {fs}=FS;return fs.updateDoc(rkRef(),new fs.FieldPath('p',pid),fs.deleteField()).catch(()=>{})}
@@ -1674,27 +1652,14 @@ function proxPregunta(key,hour,nxt,sun){
 // Se abre el sábado a las 20:00 (cuando todos los empatados han contestado la última) y hay que terminarlo antes del lunes a las 8:59.
 // No hace falta jugar a la vez. Todos reciben la misma secuencia de preguntas (semilla = semana) y la dificultad sube por número de pregunta.
 // El resultado se guarda en S.des[semana] y viaja con la fila del ranking (weeks[semana].des).
-function dspSemana(){const n=madrid(),d=dow(n.key);if((d===6&&n.hour>=20)||d===0)return monday(n.key);if(d===1&&n.hour<9)return keyOf(parse(n.key)-7*864e5);return null}
-function dspPuedeEmpezar(){const n=madrid();return !(dow(n.key)===1&&n.hour===8&&n.min>=58)}
-function dspCerrado(m){const n=madrid(),l=keyOf(parse(m)+7*864e5);return n.key>l||(n.key===l&&n.hour>=9)}
-function dspUltima(m){const sab=keyOf(parse(m)+5*864e5),hs=hasDay(sab)?hrs(sab):[];return hs.length?slotQ(sab,hs[hs.length-1]):null}
-function dspHecho(r,m){if(madrid().key>keyOf(parse(m)+5*864e5))return true;const q=dspUltima(m);return !!(q&&r.ans&&(q.id in r.ans))}
-// Desempatan todos los grupos empatados que han pasado el corte (desde el 29/11), no solo el 1.º puesto.
-function dspGrupos(docs,m){const R=docs.filter(d=>d.w[m]&&d.w[m].resp>0).map(d=>({id:d.id,n:d.n,...d.w[m]})),cut=maxSoFar(m)*CUT,G={};
-  for(const r of R)if(r.neta>cut)(G[r.neta]=G[r.neta]||[]).push(r);
-  return Object.entries(G).filter(([,E])=>E.length>1&&E.every(r=>dspHecho(r,m))).map(([t,E])=>({m,top:+t,E,pos:1+R.filter(r=>r.neta>+t).length})).sort((a,b)=>a.pos-b.pos)}
-function dspEmpate(docs,m){return dspGrupos(docs,m).find(g=>g.E.some(r=>r.id===PID))||null}
-const dspRes=(r,m)=>r.des&&r.des.fin?r.des:(dspCerrado(m)?{pts:-1,mejor:-1,fallos:1e9}:null);
-function dspCmp(a,b,m){if(a.neta!==b.neta)return 0;const x=dspRes(a,m),y=dspRes(b,m);if(!x||!y)return 0;return y.pts-x.pts||y.mejor-x.mejor||x.fallos-y.fallos}
 const dspSeed=m=>Math.round(parse(m)/864e5);
 const dspNombres=L=>{const n=L.map(r=>'<b>'+esc(r.n)+'</b>');return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' y '+n[n.length-1]};
-function dspGanador(E,m){if(!E.every(r=>dspRes(r,m)))return null;const L=E.slice().sort((a,b)=>dspCmp(a,b,m));return dspCmp(L[0],L[1],m)?L[0]:null}
-function dspFilasHtml(E,m){return '<div class="dspl">'+E.slice().sort((a,b)=>dspCmp(a,b,m)).map(r=>{const d=r.id===PID&&S.des&&S.des[m]?S.des[m]:r.des;
+function dspFilasHtml(E,m){return '<div class="dspl">'+RANKING.ordenar(E,m).map(r=>{const d=r.id===PID&&S.des&&S.des[m]?S.des[m]:r.des;
   return `<div class="dspr${r.id===PID?' yo':''}"><span>${esc(r.n)}</span>${d&&d.fin?`<span>${d.pts} pts</span>`:'<span class="pd">Aún no ha jugado</span>'}</div>`}).join('')+'</div>'}
-async function pintaDsp(){const el=document.getElementById('dsp'),m=dspSemana();if(!el||!m||!FS)return;
+async function pintaDsp(){const el=document.getElementById('dsp'),m=RANKING.abierto();if(!el||!m||!FS)return;
   let docs=[];try{docs=await rkAll()}catch(e){return}
-  const E=dspEmpate(docs,m);if(!E||!E.E.some(r=>r.id===PID)||!document.getElementById('dsp'))return;
-  const mia=S.des&&S.des[m],otros=E.E.filter(r=>r.id!==PID),g=dspGanador(E.E,m);
+  const E=RANKING.empate(docs,m,PID);if(!E||!E.E.some(r=>r.id===PID)||!document.getElementById('dsp'))return;
+  const mia=S.des&&S.des[m],otros=E.E.filter(r=>r.id!==PID),g=RANKING.ganador(E.E,m);
   let h=`<div class="dspc"><h3>Desempate</h3>`;
   if(!mia){h+=`${dspFilasHtml(E.E,m)}<button class="go" id="bDsp">JUGAR</button>`}
   else{h+=dspFilasHtml(E.E,m)+(g?`<div class="dspres ${g.id===PID?'ok':'ko'}">${g.id===PID?'¡Has ganado el desempate!':esc(g.n)+' gana el desempate'}</div>`:`<div class="dspres wa">Esperando a que ${otros.length>1?'jueguen los demás':'juegue'}</div>`)}
@@ -1732,15 +1697,15 @@ function prFinal(j){const rec=+lsGet('prbest')||0,nuevo=j.pts>rec;if(nuevo)lsSet
   document.getElementById('g').onclick=prEmpezar}
 async function desempate(){
   run=null;homeBtn.hidden=true;window.scrollTo(0,0);
-  const m=dspSemana();
+  const m=RANKING.abierto();
   if(m&&S.des&&S.des[m]){if(!S.des[m].fin){S.des[m].fin=true;save()}return dspFinal(m)}
   if(!m){app.innerHTML='<p class="empty">Ahora mismo no hay ningún desempate abierto.</p>';return}
   if(!FS){app.innerHTML='<p class="empty">Conectando con la base de datos… vuelve a intentarlo en unos segundos.</p>';return}
   app.innerHTML=esq('Cargando…');
   let docs=[];try{docs=await rkAll()}catch(e){}
-  const E=dspEmpate(docs,m);
+  const E=RANKING.empate(docs,m,PID);
   if(!E||!E.E.some(r=>r.id===PID)){app.innerHTML='<p class="empty">No tienes ningún desempate pendiente.</p>';return}
-  if(!dspPuedeEmpezar()){app.innerHTML='<p class="empty">Ya no da tiempo: el desempate tenía que estar terminado antes de las 8:59.</p>';return}
+  if(!RANKING.daTiempo()){app.innerHTML='<p class="empty">Ya no da tiempo: el desempate tenía que estar terminado antes de las 8:59.</p>';return}
   app.innerHTML=dspPortada('Desempate','Un solo intento. Si sales a mitad, cuenta lo que llevabas.');
   document.getElementById('g').onclick=()=>{if(DSPJ)return;S.des=S.des||{};S.des[m]={pts:0,mejor:0,fallos:0,aciertos:0,ini:Date.now(),fin:false};save();
     DSPJ={m,seed:dspSeed(m),i:0,pts:0,racha:0,mejor:0,aciertos:0,fallos:0,fin:Date.now()+60000};
@@ -1763,7 +1728,7 @@ async function dspFinal(m){const d=S.des[m];
   <div id="dspRiv"></div><button class="go" id="g">VOLVER AL INICIO</button></div>`;
   document.getElementById('g').onclick=()=>go('inicio');
   if(!FS)return;let docs=[];try{docs=await rkAll()}catch(e){return}
-  const E=dspEmpate(docs,m),el=document.getElementById('dspRiv');if(!E||!el)return;const g=dspGanador(E.E,m);
+  const E=RANKING.empate(docs,m,PID),el=document.getElementById('dspRiv');if(!E||!el)return;const g=RANKING.ganador(E.E,m);
   el.innerHTML=dspFilasHtml(E.E,m)+(g?`<div class="dspres ${g.id===PID?'ok':'ko'}">${g.id===PID?'¡Has ganado el desempate!':esc(g.n)+' gana el desempate'}</div>`:'<div class="dspres wa">Falta que jueguen los demás</div>')}
 function home(){
   run=null;homeBtn.hidden=true;window.scrollTo(0,0);
@@ -1924,7 +1889,6 @@ const RKC='bm-rk-copia';
 let RK={unsub:null,docs:(()=>{try{const c=JSON.parse(localStorage.getItem(RKC)||'null');return c&&Array.isArray(c.L)?c.L:[]}catch(e){return []}})(),sel:null};
 function guardarCopiaRanking(L){try{localStorage.setItem(RKC,JSON.stringify({t:Date.now(),L}))}catch(e){}}
 function stopRanking(){if(RK.unsub){RK.unsub();RK.unsub=null}}
-function maxSoFar(m){const now=madrid();let n=0;for(const k of weekDays(m)){if(k>now.key)break;if(k<'2026-11-20'||!hasDay(k))continue;n+=k<now.key?hrs(k).length:hrs(k).filter(h=>abre(h)<=now.hour).length}return n}
 function ranking(sel){
   run=null;homeBtn.hidden=true;window.scrollTo(0,0);
   if(sel!==undefined)RK.sel=sel;
@@ -1948,7 +1912,6 @@ function ranking(sel){
     },rkErr);
   }else drawRanking();
 }
-function okOf(r){if(typeof r.ok==='number')return r.ok;const N=Math.round(r.neta*100);for(let w=0;w<=r.resp;w++){const t=N+33*w;if(t%100===0){const ok=t/100;if(ok>=0&&ok+w<=r.resp)return ok}}return 0}
 function summary(m,docs,now){
   const ids=new Set();for(const k of weekDays(m)){if(k>=now.key||k<'2026-11-20'||!hasDay(k))continue;for(const h of hrs(k)){const q=slotQ(k,h);if(q)ids.add(q.id)}}
   if(!ids.size)return `<h3 class="sumt">Resumen de la semana</h3><p class="note" style="text-align:center">Aparecerá cuando termine el primer día de la semana.</p>`;
@@ -1970,10 +1933,10 @@ function summary(m,docs,now){
 // Aviso de empate al entrar (29/11): sale cada vez que entras mientras tengas un desempate sin jugar
 async function dspPopup(){
   if(!FS||!BANK.length||dspPopup.done)return;dspPopup.done=true;
-  const m=dspSemana();if(!m||(S.des&&S.des[m]))return;
+  const m=RANKING.abierto();if(!m||(S.des&&S.des[m]))return;
   const h=(location.hash||'').slice(1);if(h==='desempate'||h==='practica')return;
   let docs=RK.docs;if(!docs.length){try{docs=await rkAll()}catch(e){return}}
-  const E=dspEmpate(docs,m);if(!E||document.querySelector('.modal'))return;
+  const E=RANKING.empate(docs,m,PID);if(!E||document.querySelector('.modal'))return;
   const L=E.E.slice().sort((a,b)=>b.resp-a.resp),otros=E.E.filter(r=>r.id!==PID);
   const hd='<div class="hd"><span></span><span></span><span>NETAS</span><span>RESP.</span></div>';
   const filas=L.map((r,i)=>`<div class="r${i%2?' z':''}${E.pos<=3?' t'+E.pos:''}${r.id===PID?' yo':''}"><span class="p"><b>${E.pos}</b></span><span class="n pn"></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`).join('');
@@ -1996,14 +1959,13 @@ async function weeklyPopup(vista){
   if(!vista&&(lsGet(seen)||(S.rs||{})[prev]||![1,2].includes(dow(now.key))))return;
   let docs=RK.docs;
   if(!docs.length){try{docs=await rkAll()}catch(e){weeklyPopup.done=false;return}}
-  const rows=docs.filter(d=>d.w[prev]&&d.w[prev].resp>0).map(d=>({id:d.id,n:d.n,...d.w[prev]})).sort((a,b)=>b.neta-a.neta||dspCmp(a,b,prev)||b.resp-a.resp);
+  const rows=RANKING.filas(docs,prev);
   if(!rows.length){if(vista){alertaPanel('Todavía no hay respuestas esa semana.');return}(lsSet(seen,1),S.rs=Object.assign({},S.rs,{[prev]:1}),save());return}
-  const max=maxSoFar(prev),cut=max*CUT;let pos=0,prev2=null,mine=null;
-  rows.forEach((r,i)=>{if(r.neta!==prev2||(i&&(dspCmp(rows[i-1],r,prev)||(rows[i-1].resp||0)!==(r.resp||0)))){pos=i+1;prev2=r.neta}r.pos=pos;if(r.id===PID)mine={pos,...r}});
+  const cut=RANKING.corte(prev),mine=rows.find(r=>r.id===PID);
   const top=rows.filter(r=>r.pos<=3);   // podio con empates: si hay dos terceros salen los dos
-  const podium=top.map((r,i)=>`<div class="r t${r.pos}${i%2?' z':''}${r.id===PID?' yo':''}"><span class="p"><b>${r.pos}</b></span><span class="n pn"></span><span class="g">${fmt(r.neta)}</span><span class="l">${okOf(r)}/${r.resp||0}</span></div>`).join('');
+  const podium=top.map((r,i)=>`<div class="r t${r.pos}${i%2?' z':''}${r.id===PID?' yo':''}"><span class="p"><b>${r.pos}</b></span><span class="n pn"></span><span class="g">${fmt(r.neta)}</span><span class="l">${Ranking.aciertos(r)}/${r.resp||0}</span></div>`).join('');
   const hd='<div class="hd"><span></span><span></span><span>NETAS</span><span>RESP.</span></div>';
-  const me=mine?`<h4 class="sumh">Tu semana</h4>${hd}<div class="r yo"><span class="p"><b>${mine.pos}</b></span><span class="n">Tú</span><span class="g">${fmt(mine.neta)}</span><span class="l">${okOf(mine)}/${mine.resp||0}</span></div><p class="corte ${mine.neta>cut?'ok':'ko'}">${mine.neta>cut?'PASASTE EL CORTE':'NO PASASTE EL CORTE'} · ${fmt(cut)} NETAS</p>`:'<p class="note" style="text-align:center">La semana pasada no respondiste ninguna pregunta.</p>';
+  const me=mine?`<h4 class="sumh">Tu semana</h4>${hd}<div class="r yo"><span class="p"><b>${mine.pos}</b></span><span class="n">Tú</span><span class="g">${fmt(mine.neta)}</span><span class="l">${Ranking.aciertos(mine)}/${mine.resp||0}</span></div><p class="corte ${mine.neta>cut?'ok':'ko'}">${mine.neta>cut?'PASASTE EL CORTE':'NO PASASTE EL CORTE'} · ${fmt(cut)} NETAS</p>`:'<p class="note" style="text-align:center">La semana pasada no respondiste ninguna pregunta.</p>';
   const ov=document.createElement('div');ov.className='modal';
   ov.innerHTML=`<div class="mbox wkr">${vista?'<p class="note" style="text-align:center;margin:0 0 6px;color:var(--int);font-weight:600">Vista previa (solo la ves tú)</p>':''}<div class="rkf"><h2>SEMANA PASADA</h2>
   <p class="fecha">Del ${nice(prev)} al ${nice(keyOf(parse(prev)+5*864e5))}</p>
@@ -2164,7 +2126,7 @@ async function admin(msg){
   catch(e){if(location.hash!=='#admin')return;app.innerHTML='<p class="empty">No se ha podido cargar la lista. Revisa que las reglas nuevas estén publicadas.</p>';return}
   try{R=(await pide.ranking).docs.map(d=>({id:d.id,n:d.data().nombre||'',w:d.data().weeks||{}}))}catch(e){}
   // Pasa al documento único del ranking a quien todavía no esté (solo lo hace el administrador).
-  try{const ag=await pide.rk,live=rkFromAgg(ag),have=new Set(live.map(x=>x.id)),add={};for(const r of R){if(!have.has(r.id)&&r.n)add[r.id]={nombre:r.n,weeks:rkTrim(r.w)}}if(Object.keys(add).length)await fs.setDoc(rkRef(),{p:add},{merge:true});
+  try{const ag=await pide.rk,live=rkFromAgg(ag),have=new Set(live.map(x=>x.id)),add={};for(const r of R){if(!have.has(r.id)&&r.n)add[r.id]={nombre:r.n,weeks:RANKING.recortar(r.w)}}if(Object.keys(add).length)await fs.setDoc(rkRef(),{p:add},{merge:true});
     // Los datos al día están en el documento único del ranking (ranking/{pid} ya no se actualiza en cada respuesta).
     R=[...live,...R.filter(r=>!have.has(r.id))]}catch(e){}
   let BQ=[];try{BQ=(await pide.bloq).docs.map(d=>({pid:d.id,n:d.data().nombre||'(sin nombre)',k:(d.data().uids||[]).length}))}catch(e){}
@@ -2199,20 +2161,6 @@ async function admin(msg){
 // Corona y rayas de semanas ganadas: se calculan con lo que ya viaja en el ranking.
 // La corona es de quien quedó primero en la última semana terminada; las rayas
 // cuentan todas las semanas ganadas, sean seguidas o no.
-function rankRows(docs,m){
-  const rows=docs.filter(d=>d.w[m]&&d.w[m].resp>0).map(d=>({id:d.id,n:d.n,...d.w[m]})).sort((a,b)=>b.neta-a.neta||dspCmp(a,b,m)||b.resp-a.resp);
-  let pos=0,prev=null;
-  rows.forEach((r,i)=>{if(r.neta!==prev||(i&&(dspCmp(rows[i-1],r,m)||(rows[i-1].resp||0)!==(r.resp||0)))){pos=i+1;prev=r.neta}r.pos=pos;});
-  return rows;
-}
-function weekWinners(docs,m){return rankRows(docs,m).filter(r=>r.pos===1).map(r=>r.id)}
-function winsInfo(docs,cur,settled){
-  const weeks=[...new Set(docs.flatMap(d=>Object.keys(d.w||{}).filter(k=>k<cur&&d.w[k]&&d.w[k].resp>0)))].filter(k=>!settled||settled(k)).sort();
-  const tally=new Map();let crown=new Set();
-  for(const w of weeks)for(const id of weekWinners(docs,w))tally.set(id,(tally.get(id)||0)+1);
-  if(weeks.length)crown=new Set(weekWinners(docs,weeks[weeks.length-1]));
-  return {weeks,crown,tally};
-}
 function tallyMarks(n){
   if(!n)return '';
   const xs=[2,5,8,11],tops=[2.5,1.5,3,2],bots=[11.5,11.5,11,12];
@@ -2224,39 +2172,24 @@ function tallyMarks(n){
   return `<span class="tally" aria-label="${n} semana${n===1?'':'s'} ganada${n===1?'':'s'}">${h}</span>`;
 }
 const CROWN='<svg class="cr" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 8.2 7.6 11 12 3.6 16.4 11l4.8-2.8L19 19H5L2.8 8.2z" fill="currentColor"/></svg>';
-// Tu fila se pinta con lo que acabas de responder aunque el envío a la nube aún no haya llegado;
-// si el servidor trae más respuestas de tu perfil (otro dispositivo), manda el servidor.
-// Solo semana en curso y solo tu fila: las semanas cerradas y las de otros no se tocan.
-function withLocalRankRow(docs,m){
-  if(!PID||!NAME||!BANK.length)return docs;
-  if(m!==monday(madrid().key))return docs;
-  const local=weeks()[m];
-  if(!local||!local.resp)return docs;
-  const out=docs.slice(),i=out.findIndex(d=>d.id===PID);
-  if(i<0)return [...out,{id:PID,n:NAME,w:{[m]:local}}];
-  const server=out[i].w&&out[i].w[m];
-  if(server&&(server.resp||0)>(local.resp||0))return docs;
-  out[i]={...out[i],n:NAME,w:{...(out[i].w||{}),[m]:local}};
-  return out;
-}
 function drawRanking(){
   const now=madrid(),cur=monday(now.key);
   const weeksAll=[...new Set([cur,...RK.docs.flatMap(d=>Object.keys(d.w))])].filter(w=>w<=cur).sort().reverse();
   const RK_SOLO_ACTUAL=true; // de momento, solo la semana en curso
   const m=RK_SOLO_ACTUAL?cur:(RK.sel&&weeksAll.includes(RK.sel)?RK.sel:weeksAll[0]);
-  const docs=withLocalRankRow(RK.docs,m);
+  const docs=PID&&NAME&&BANK.length?RANKING.conMiFila(RK.docs,m,{id:PID,n:NAME,semana:weeks()[m]}):RK.docs;
   const live=m===cur&&dow(now.key)!==0;
-  const max=maxSoFar(m),cut=max*CUT;
-  const rows=rankRows(docs,m);
-  const {crown,tally}=winsInfo(docs,cur,dspCerrado);
+  const max=RANKING.maximo(m),cut=RANKING.corte(m);
+  const rows=RANKING.filas(docs,m);
+  const {corona,rayas}=RANKING.victorias(docs);
   const end=keyOf(parse(m)+5*864e5);
   const firstKo=rows.findIndex(r=>!(r.neta>cut)),cutRow=`<div class="cut">CORTE · ${fmt(cut)}</div>`;
   const html=`<div class="rkf">
   <h2 class="sr">Ranking semanal</h2>
   ${!RK_SOLO_ACTUAL&&weeksAll.length>1?`<select id="wk" aria-label="Semana" style="margin:0 0 14px">${weeksAll.map(w=>`<option value="${w}" ${w===m?'selected':''}>${w===cur?'Semana actual':'Semana del '+nice(w)}</option>`).join('')}</select>`:''}
   ${rows.length?`<div class="hd"><span></span><span></span><span>NETAS</span><span>RESP.</span></div>`:''}
-  ${rows.map((r,i)=>{const nwin=tally.get(r.id)||0;
-    return `${max&&i===firstKo?cutRow:''}<div class="r${i===0?' lead':''}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===PID?' yo':''}${crown.has(r.id)?' crowned':''}" style="--i:${i}" data-k="${i}"><span class="p"><b>${r.pos}</b></span><span class="n ncell">${crown.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n,true)}<span class="nm"></span>${tallyMarks(nwin)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${live?'Todavía nadie ha respondido esta semana.':'Nadie respondió preguntas esa semana.'}</p>`}
+  ${rows.map((r,i)=>{const nwin=rayas.get(r.id)||0;
+    return `${max&&i===firstKo?cutRow:''}<div class="r${i===0?' lead':''}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===PID?' yo':''}${corona.has(r.id)?' crowned':''}" style="--i:${i}" data-k="${i}"><span class="p"><b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n,true)}<span class="nm"></span>${tallyMarks(nwin)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${live?'Todavía nadie ha respondido esta semana.':'Nadie respondió preguntas esa semana.'}</p>`}
   ${max&&rows.length&&firstKo<0?cutRow:''}
   </div>`;
   // Se pinta varias veces por visita (copia guardada, conexión y cada cambio de Firebase): con lo mismo no se toca,

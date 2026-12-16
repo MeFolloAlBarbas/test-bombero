@@ -243,14 +243,11 @@ test('Fallos oculta la barra de desplazamiento y admite dedo y flechas',()=>{
 });
 test('el ranking corona al último ganador y acumula rayas por semanas ganadas',()=>{
   const html=read('index.html');
-  assert.match(html,/function rankRows\(docs,m\)/);
-  assert.match(html,/function winsInfo\(docs,cur,settled\)/);
-  assert.match(html,/winsInfo\(docs,cur,dspCerrado\)/,'Las rayas solo cuentan semanas cerradas');
   assert.match(html,/if\(!L\.length\)return;/,'Una lectura vacía no borra los datos buenos');
   assert.equal((html.match(/collection\(F?S?\.?db,'ranking'\)/gi)||[]).length,1,'Solo el Panel lee la colección antigua: el ranking sale siempre de rk/todo');
   assert.match(html,/rkAll\.last=L/,'Se guarda la última lista buena del documento único');
-  assert.match(html,/crown\.has\(r\.id\)\?' crowned'/);
-  assert.match(html,/crown\.has\(r\.id\)\?CROWN:''/);
+  assert.match(html,/corona\.has\(r\.id\)\?' crowned'/);
+  assert.match(html,/corona\.has\(r\.id\)\?CROWN:''/);
   assert.match(html,/tallyMarks\(nwin\)/);
   assert.match(html,/function tallyMarks\(n\)/);
   assert.match(html,/\.rkf \.ncell \.cr\{/);
@@ -258,22 +255,12 @@ test('el ranking corona al último ganador y acumula rayas por semanas ganadas',
 });
 test('el ranking pinta tu fila al instante y no marca un envío fallido como enviado',()=>{
   const html=read('index.html');
-  assert.match(html,/function withLocalRankRow\(docs,m\)/);
   assert.match(html,/pushRank\.flush\(\);[\s\S]{0,220}const localNow=\(\)=>/,'Al abrir el ranking se fuerza envio y se muestra la fila local');
   assert.match(html,/if\(RK\.docs\.length\|\|localNow\(\)\)\{drawRanking\(\);return\}/,'No se queda en "Cargando ranking" si ya hay datos locales');
-  assert.match(html,/const docs=withLocalRankRow\(RK\.docs,m\)/);
-  assert.match(html,/if\(server&&\(server\.resp\|\|0\)>\(local\.resp\|\|0\)\)return docs/);
   assert.match(html,/Promise\.all\(\[rkSet\(body\),legacy\]\)/);
   assert.match(html,/return pushRankNow\((true)?\)/);
   assert.match(html,/pushRank\._fail=true[\s\S]{0,220}pushRank\.busy=null[\s\S]{0,220}if\(failed\)\{pushRank\(\);return\}/);
   assert.match(html,/if\(e&&e\.code==='not-found'\)return fs\.setDoc[\s\S]{0,300}?throw e;/);
-});
-test('el ranking guarda el historial de semanas sin crecer con las respuestas antiguas',()=>{
-  const html=read('index.html');
-  const start=html.indexOf('function rkTrim'),end=html.indexOf('\n',start),fn=html.slice(start,end);
-  assert.match(fn,/o\[k\]=k>=p\?v:\{neta:v\.neta,resp:v\.resp,ok:v\.ok/);
-  assert.match(fn,/\.\.\.\(v\.des\?\{des:v\.des\}:\{\}\)/);
-  assert.doesNotMatch(fn,/if\(w\[m\]\)o\[m\]=w\[m\];if\(w\[p\]\)o\[p\]=w\[p\]/,'Ya no se tiran las semanas anteriores');
 });
 test('al reimportar un mazo se borran sus generaciones anteriores (no crece el almacenamiento)',()=>{
   const a=read('monkey/anki-import.js');

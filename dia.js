@@ -60,6 +60,9 @@
   const parse = k => { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m - 1, d); };
   const keyOf = t => new Date(t).toISOString().slice(0, 10);
   const dow = k => new Date(parse(k)).getUTCDay();
+  // Una semana se nombra por su lunes; sus días de preguntas son de lunes a sábado.
+  const lunes = k => keyOf(parse(k) - ((dow(k) + 6) % 7) * 864e5);
+  const diasSemana = m => [0, 1, 2, 3, 4, 5].map(i => keyOf(parse(m) + i * 864e5));
 
   // ----- Racha -----
   // Días seguidos hechos hasta hoy. Hoy cuenta si ya está hecho; si no, la racha sigue viva.
@@ -80,6 +83,6 @@
     HORAS, HX, horas, abre, etiquetaHora, indiceHora, idDeHora,
     puntos, resultado, codigo,
     clasesDia, netasDia, aciertosDia, diaHecho, diaPerfecto,
-    parse, keyOf, dow, racha,
+    parse, keyOf, dow, lunes, diasSemana, racha,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

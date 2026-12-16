@@ -1,0 +1,149 @@
+// Ranking semanal: reglas puras (16/12/2026). Quién va en cada puesto, el corte, el desempate, cuándo se cierra una semana,
+// la corona y las rayas, y qué se puede mandar a la nube. No toca la pantalla ni Firebase: la pantalla le pregunta y pinta.
+// Se carga en index.html como script normal (deja globalThis.Ranking) y en las pruebas con import. Usa globalThis.Dia.
+//
+// docs: [{id, n: nombre, w: {lunes: semana}}] · semana: {neta, resp, ok, ans?, des?} · una semana se nombra por su lunes (AAAA-MM-DD).
+// ans: {idPregunta: código de Dia.codigo} · des: el desempate {pts, mejor, fallos, aciertos, ini, fin}.
+(function (root) {
+  'use strict';
+  const { parse, keyOf, dow, lunes, horas, abre, idDeHora } = root.Dia, DIA = 864e5;
+  const CORTE = 0.7;                  // hay que superar el 70 % del máximo posible
+  const PRIMER_DIA = '2026-11-20';    // antes no hubo ranking
+  const suma = (k, n) => keyOf(parse(k) + n * DIA);
+
+  // Las semanas de una persona, a partir de su progreso (S): netas, respuestas, aciertos y desempate.
+  function semanas(S, byId) {
+    const w = {};
+    for (const k in S.daily) {
+      const m = lunes(k), d = S.daily[k], s = w[m] = w[m] || { neta: 0, resp: 0, ok: 0, ans: {} };
+      for (const e of Object.values(d)) { const q = byId(e.id); if (q) s.ans[e.id] = root.Dia.codigo(e, q); }
+      s.ok += root.Dia.aciertosDia(d, byId);
+      s.neta = Math.round((s.neta + root.Dia.netasDia(d, byId)) * 100) / 100;
+      s.resp += Object.keys(d).length;
+    }
+    for (const m in S.des || {}) if (w[m]) w[m].des = S.des[m];
+    return w;
+  }
+
+  // Aciertos de una fila; las antiguas no los guardaban y se deducen de las netas (acierto +1, fallo −0,33).
+  function aciertos(r) {
+    if (typeof r.ok === 'number') return r.ok;
+    const N = Math.round(r.neta * 100);
+    for (let w = 0; w <= r.resp; w++) { const t = N + 33 * w; if (t % 100 === 0) { const ok = t / 100; if (ok >= 0 && ok + w <= r.resp) return ok; } }
+    return 0;
+  }
+
+  // ahora() → {key: 'AAAA-MM-DD', hour, min} en hora de Madrid; ids(día) → preguntas de ese día en el plan (undefined si no hay).
+  function crear({ ahora, ids }) {
+    const actual = () => lunes(ahora().key);
+    const deSemana = (docs, m) => docs.filter(d => d.w[m] && d.w[m].resp > 0).map(d => ({ id: d.id, n: d.n, ...d.w[m] }));
+
+    // Una semana queda cerrada el lunes siguiente a las 9:00: hasta entonces se puede jugar el desempate.
+    function cerrada(m) { const n = ahora(), l = suma(m, 7); return n.key > l || (n.key === l && n.hour >= 9); }
+
+    // Desempate: solo entre quienes tienen las mismas netas. Quien no lo ha jugado al cerrarse la semana pierde; antes, no decide nada (0).
+    const jugado = (r, m) => r.des && r.des.fin ? r.des : cerrada(m) ? { pts: -1, mejor: -1, fallos: 1e9 } : null;
+    function desempata(a, b, m) {
+      if (a.neta !== b.neta) return 0;
+      const x = jugado(a, m), y = jugado(b, m);
+      return x && y ? y.pts - x.pts || y.mejor - x.mejor || x.fallos - y.fallos : 0;
+    }
+
+    // La clasificación de una semana, con su puesto (pos): netas, desempate y respuestas. Quien empata en todo comparte puesto.
+    function filas(docs, m) {
+      const L = deSemana(docs, m).sort((a, b) => b.neta - a.neta || desempata(a, b, m) || b.resp - a.resp);
+      L.forEach((r, i) => { const p = L[i - 1]; r.pos = p && p.neta === r.neta && !desempata(p, r, m) && p.resp === r.resp ? p.pos : i + 1; });
+      return L;
+    }
+
+    // Corona: quien ganó la última semana cerrada. Rayas: cuántas semanas cerradas ha ganado cada uno (Map id → n).
+    function victorias(docs) {
+      const cur = actual(), S = [...new Set(docs.flatMap(d => Object.keys(d.w || {}).filter(k => k < cur && d.w[k] && d.w[k].resp > 0)))].filter(cerrada).sort();
+      const rayas = new Map(); let corona = new Set();
+      for (const m of S) {
+        corona = new Set(filas(docs, m).filter(r => r.pos === 1).map(r => r.id));
+        for (const id of corona) rayas.set(id, (rayas.get(id) || 0) + 1);
+      }
+      return { corona, rayas };
+    }
+
+    // Preguntas abiertas hasta ahora en esa semana, y netas que hay que superar para pasar el corte.
+    function maximo(m) {
+      const n = ahora(); let t = 0;
+      for (let i = 0; i < 6; i++) {
+        const k = suma(m, i); if (k > n.key) break;
+        if (k < PRIMER_DIA || !ids(k)) continue;
+        const H = horas(ids(k)); t += k < n.key ? H.length : H.filter(h => abre(h) <= n.hour).length;
+      }
+      return t;
+    }
+    const corte = m => maximo(m) * CORTE;
+
+    // Tu fila, con lo que acabas de responder aunque el envío aún no haya llegado; si la nube trae más respuestas tuyas (otro
+    // dispositivo), manda la nube. Solo la semana en curso: las cerradas y las filas de otros no se tocan.
+    function conMiFila(docs, m, { id, n, semana }) {
+      if (m !== actual() || !semana || !semana.resp) return docs;
+      const i = docs.findIndex(d => d.id === id);
+      if (i < 0) return [...docs, { id, n, w: { [m]: semana } }];
+      const nube = docs[i].w && docs[i].w[m];
+      if (nube && (nube.resp || 0) > semana.resp) return docs;
+      const out = docs.slice(); out[i] = { ...docs[i], n, w: { ...docs[i].w, [m]: semana } };
+      return out;
+    }
+
+    // ----- Qué viaja a la nube -----
+    // Historial: la semana actual y la anterior, completas (las usa el resumen); las más antiguas, solo el resultado, sin respuestas.
+    function recortar(w) {
+      const desde = suma(actual(), -7), o = {};
+      for (const k in w || {}) { const v = w[k]; if (v) o[k] = k >= desde ? v : { neta: v.neta, resp: v.resp, ok: v.ok, ...(v.des ? { des: v.des } : {}) }; }
+      return o;
+    }
+    // Las netas de una semana quedan congeladas al terminar: así las rayas no saltan de una persona a otra cuando otro móvil sube
+    // datos incompletos. Solo se manda la semana en curso y, el lunes hasta las 9:00, el desempate de la anterior.
+    // campos: [[ruta, valor]] para actualizar el documento; nuevo: el documento entero, si aún no existe.
+    function envio(id, nombre, w) {
+      const n = ahora(), cur = actual(), ant = suma(cur, -7), abiertas = {};
+      for (const k in w || {}) if (k >= cur && w[k]) abiertas[k] = w[k];
+      const des = n.key === cur && n.hour < 9 && w && w[ant] && w[ant].des, vale = !!(des && des.fin);
+      return {
+        campos: [[['p', id, 'nombre'], nombre], ...Object.keys(abiertas).map(k => [['p', id, 'weeks', k], abiertas[k]]), ...(vale ? [[['p', id, 'weeks', ant, 'des'], des]] : [])],
+        nuevo: { p: { [id]: { nombre, weeks: { ...abiertas, ...(vale ? { [ant]: { des } } : {}) } } } },
+      };
+    }
+
+    // ----- Desempate -----
+    // Se juega del sábado a las 20:00 al lunes a las 9:00. abierto() → la semana que se desempata, o null.
+    function abierto() {
+      const n = ahora(), d = dow(n.key);
+      if ((d === 6 && n.hour >= 20) || d === 0) return lunes(n.key);
+      return d === 1 && n.hour < 9 ? suma(n.key, -7) : null;
+    }
+    // El lunes, desde las 8:58 ya no da tiempo a terminarlo.
+    const daTiempo = () => { const n = ahora(); return !(dow(n.key) === 1 && n.hour === 8 && n.min >= 58); };
+    // ¿Ha terminado su semana? Pasado el sábado, sí; el mismo sábado, cuando ha respondido la última pregunta.
+    function terminada(r, m) {
+      const sab = suma(m, 5); if (ahora().key > sab) return true;
+      const L = ids(sab); if (!L) return false;
+      const id = idDeHora(L, horas(L).at(-1));
+      return id != null && !!r.ans && id in r.ans;
+    }
+    // Desempatan todos los grupos empatados que han pasado el corte (desde el 29/11), no solo el 1.º puesto.
+    // El grupo de esa persona: {top: netas, pos: puesto en juego, E: filas}, o null.
+    function empate(docs, m, id) {
+      const R = deSemana(docs, m), yo = R.find(r => r.id === id);
+      if (!yo || !(yo.neta > corte(m))) return null;
+      const E = R.filter(r => r.neta === yo.neta);
+      return E.length > 1 && E.every(r => terminada(r, m)) ? { top: yo.neta, pos: 1 + R.filter(r => r.neta > yo.neta).length, E } : null;
+    }
+    const ordenar = (E, m) => E.slice().sort((a, b) => desempata(a, b, m));
+    // Quién gana el grupo, o null si falta alguien por jugar o siguen empatados.
+    function ganador(E, m) {
+      if (!E.every(r => jugado(r, m))) return null;
+      const L = ordenar(E, m); return desempata(L[0], L[1], m) ? L[0] : null;
+    }
+
+    return { actual, filas, victorias, maximo, corte, conMiFila, recortar, envio, abierto, daTiempo, empate, ordenar, ganador };
+  }
+
+  root.Ranking = { crear, semanas, aciertos };
+})(typeof window !== 'undefined' ? window : globalThis);
