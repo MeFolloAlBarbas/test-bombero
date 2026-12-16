@@ -46,6 +46,14 @@ test('las denuncias no ocultan nada y solo las ve el administrador',async()=>{
   const D=(await pide(9,'/denuncias')).denuncias;assert.equal(D.length,1);assert.deepEqual(D[0].motivos.sort(),['Copiada','Ofensiva']);
   assert.equal((await pide(2,'/descartar',{id})).s,403);await pide(9,'/descartar',{id});assert.equal((await pide(9,'/denuncias')).denuncias.length,0);
 });
+test('editar: solo su autor, y solo las explicaciones',async()=>{
+  const porque='El aceite arde a más de 300 °C.',ojo='No usar agua.';
+  for(const n of [2,9])assert.equal((await pide(n,'/editar',{id,porque,ojo})).s,403);
+  for(const mal of [{porque:''},{porque:'x'.repeat(301)},{porque,ojo:'x'.repeat(201)}])assert.equal((await pide(1,'/editar',{id,...mal})).s,400);
+  const r=(await pide(1,'/editar',{id,porque,ojo,q:'Otra pregunta distinta?',o:['x','y','z'],c:2})).pregunta;assert.deepEqual([r.porque,r.ojo,r.q,r.o,r.c,r.resp,r.si],[porque,ojo,P.q,P.o,0,2,1]);
+  assert.equal((await pide(2,'')).preguntas.find(x=>x.id===id).porque,porque,'los demás ven la nueva');
+  assert.equal((await pide(1,'/editar',{id,porque,ojo:''})).pregunta.ojo,'','el Ojo se puede quitar');
+});
 test('borrar: solo su autor o el administrador, y no deja restos',async()=>{
   assert.equal((await pide(2,'/borrar',{id})).s,403);assert.equal((await pide(1,'/borrar',{id})).borrada,id);
   for(const t of ['com_respuestas','com_votos','com_denuncias'])assert.equal(sq.prepare(`SELECT COUNT(*) n FROM ${t} WHERE id=?`).get(id).n,0);
