@@ -7,7 +7,7 @@
 // acertarla o fallarla (qué intervalo le da y a qué estado pasa), y con eso propaga el número ESPERADO de repasos día a día
 // (aciertos y fallos con su probabilidad), repartiéndolos en la ventana de equilibrado del propio Monkey. Es rápido
 // (no simula tarjeta a tarjeta) y da el mismo resultado para los mismos datos.
-import {answerCard,classifyCard,casiMadura,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,instantForDayStart,balanceWindow,DEFAULT_CONFIG,DAY_MS} from './core.js?v=1797455909';
+import {answerCard,classifyCard,casiMadura,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,instantForDayStart,balanceWindow,DEFAULT_CONFIG,DAY_MS} from './core.js?v=1797456727';
 
 // Ritmo de nuevas (16/12): ningún día entran más de un 25 % por encima de repartir por igual las que faltan. Sin este límite, el
 // primer día, aún sin repasos, se llenaba de nuevas (1.281 de 13.332 en el caso de Pedro) y sus repasos daban picos a los pocos días.
