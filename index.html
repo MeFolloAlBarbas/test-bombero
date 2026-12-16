@@ -725,6 +725,9 @@ header .in{position:relative}
 .tj-stage .tj-mal{background:color-mix(in srgb,var(--kol) 13%,transparent);color:var(--kot)}
 .tj-stage .tj-rec{border:0;border-radius:12px;background:color-mix(in srgb,var(--wal) 12%,transparent);box-shadow:inset 3px 0 0 var(--wal)}
 .tj-acts{grid-template-columns:auto 1fr auto;gap:16px}
+/* En ordenador, la tarjeta no ocupa todo el ancho (Pedro, 16/12) */
+.tj-stage,.tj-acts{max-width:480px;margin-left:auto;margin-right:auto}
+@media(min-width:560px){.tj-grupos{justify-content:safe center}}
 .tj-acts .tj-nav{width:50px;height:50px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--ink);border:1px solid var(--gl-b)!important;background:var(--gl)}
 .tj-acts .tj-nav:not(:disabled):hover{background:var(--gl-on)}
 .tj-n{display:flex;flex-direction:column;align-items:center;gap:7px;font:600 14px/1 var(--bc);letter-spacing:.04em;font-variant-numeric:tabular-nums}
