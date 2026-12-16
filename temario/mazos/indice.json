@@ -638,6 +638,28 @@
   "cambios": "cambios/Extensión de Soporte Vital Básico α.json"
  },
  {
+  "tema": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+  "archivo": "Urgencias α.apkg.enc",
+  "nombre": "Urgencias α.apkg",
+  "mazo": "Proyecto α::Urgencias α",
+  "tipo": "principal",
+  "tarjetas": 484,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Urgencias α.json"
+ },
+ {
+  "tema": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
+  "archivo": "Extensión de Urgencias α.apkg.enc",
+  "nombre": "Extensión de Urgencias α.apkg",
+  "mazo": "Proyecto α::Extensión de Urgencias α",
+  "tipo": "extension",
+  "tarjetas": 21,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Extensión de Urgencias α.json"
+ },
+ {
   "tema": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
   "archivo": "Reglamento de Bomberos y Protección Civil α.apkg.enc",
   "nombre": "Reglamento de Bomberos y Protección Civil α.apkg",
