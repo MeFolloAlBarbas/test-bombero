@@ -77,3 +77,20 @@ test('una tarjeta nueva borrada en otro dispositivo también se borra aquí',asy
   await A.sync.resync();await A.carga();assert.ok(A.tarjeta('b').deletedAt);});
 test('sin respuesta del servidor, avisa en vez de quedarse esperando',async t=>{const {srv,A}=await conFotoAntigua(t);t.mock.timers.enable({apis:['setTimeout']});
   srv.fs.getDocs=()=>new Promise(()=>{});const r=assert.rejects(A.sync.resync(),/No hay conexión/);t.mock.timers.tick(30_000);await r;bien(A);});
+
+// Monkey recoloca el día de una tarjeta sin que se responda: no es un conflicto (16/12).
+const recoloca=async(X,id,dia)=>{await putOne(X.db,'cards',{...await getOne(X.db,'cards',id),dueDay:dia});await X.carga();};
+const manda=(srv,s,m=Date.now()+5)=>srv.fs.setDoc(srv.fs.doc({},'monkey','p','log','otro'+m),{dev:'B',t:srv.fs.serverTimestamp(),e:{'c:a':{s,m}}});
+test('misma respuesta recolocada en los dos dispositivos: ni conflicto ni diferencias',async t=>{const {srv,A}=await conFotoAntigua(t),B=await dispositivo(srv,'B');t.after(()=>B.sync.stop());await B.sync.start();await espera();
+  A.sync.pause();await recoloca(A,'a','2026-12-20');await recoloca(B,'a','2026-12-22');await B.envia();await A.sync.start();await espera();await A.envia();await espera();
+  for(const X of [A,B]){assert.ok(!X.tarjeta('a').conflict);assert.equal((await X.sync.conflicts()).length,0);assert.equal(X.tarjeta('a').dueDay,'2026-12-22');}});
+test('recolocada aquí y respondida después en el otro: vale la respuesta',async t=>{const {srv,A}=await conFotoAntigua(t);A.sync.pause();await recoloca(A,'a','2026-12-20');
+  await manda(srv,{p:'review',ni:9,la:(T+3*864e5).toString(36),h:'g'+Math.round(2*86400).toString(36)+',g0'});await A.sync.start();await espera();assert.ok(!A.tarjeta('a').conflict);assert.equal(A.tarjeta('a').nominalInterval,9);});
+test('respondida aquí y recolocada en el otro: no se pierde la respuesta y se envía',async t=>{const {srv,A}=await conFotoAntigua(t);A.sync.pause();const a=await getOne(A.db,'cards','a');
+  await putOne(A.db,'cards',{...a,nominalInterval:9,lastAnsweredAt:T+3*864e5,recentHistory:[...a.recentHistory,{grade:'good',score:1,answeredAt:T+3*864e5}]});await A.carga();
+  const m=Date.now()+6e5;await manda(srv,{p:'review',ni:5,dd:'2026-12-22',la:(T+864e5).toString(36),h:'g0'},m);await A.sync.start();await espera();assert.ok(!A.tarjeta('a').conflict);assert.equal(A.tarjeta('a').nominalInterval,9);
+  await A.envia();const B=await dispositivo(srv,'C');t.after(()=>B.sync.stop());await B.sync.start();await espera();assert.equal(B.tarjeta('a').nominalInterval,9);});
+test('al abrir se quitan los conflictos falsos guardados y se dejan los de verdad',async t=>{const {A}=await conFotoAntigua(t),{cardState}=await import('../monkey/sync.js');await A.estudia('b',T,4);await A.envia();
+  for(const [id,remote] of [['a',{...cardState(A.tarjeta('a')),dd:'2026-12-25'}],['b',{p:'review',ni:8,la:(T+5e6).toString(36),h:'g0'}]]){const c=A.tarjeta(id);
+    await putOne(A.db,'conflicts',{id:'c:'+id,cardId:id,local:cardState(c),remote,remoteM:Date.now()});await putOne(A.db,'cards',{...c,conflict:true});}await A.carga();
+  A.sync.pause();await A.sync.start();await espera();assert.deepEqual((await A.sync.conflicts()).map(x=>x.cardId),['b']);assert.equal(A.tarjeta('a').conflict,false);assert.equal(A.tarjeta('a').dueDay,'2026-12-25');assert.equal(A.tarjeta('a').nominalInterval,5);assert.equal(A.tarjeta('b').conflict,true);});
