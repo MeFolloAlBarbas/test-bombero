@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest?v=4">
-<link rel="stylesheet" href="monkey/monkey.css?v=1797263508">
+<link rel="stylesheet" href="monkey/monkey.css?v=1797419075">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -526,6 +526,7 @@ h1,h2,h3,.start h2{text-wrap:balance}
 /* Cabecera: píldora y selector de secciones sobre superficie con sombra suave */
 .opo{min-height:44px;background:var(--surf);box-shadow:var(--sh1);border:1px solid var(--line);font-weight:600}
 .opo .chev{width:14px;height:14px;opacity:.6}
+.opo.solo{cursor:default}.opo.solo .chev{display:none}
 header .tabs{background:var(--card);border-radius:12px;padding:4px}
 header .tabs a{padding:11px 4px;border-radius:9px;font-weight:500;position:relative;transition:color .2s}
 header .tabs a[aria-current]{background:var(--surf);box-shadow:var(--sh1);font-weight:600}
@@ -927,18 +928,18 @@ html.hv-on{overflow:hidden}
 .priv2{color:var(--mut);text-decoration:none;font-size:12px;opacity:.8;padding:8px 6px}.priv2:hover{opacity:1;color:var(--ink)}
 .priv2:focus-visible{outline:2px solid var(--nvac);outline-offset:2px;border-radius:6px}
 </style>
-<script>const APPV='1797263508';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
+<script>const APPV='1797419075';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>try{var t=localStorage.getItem('bm-tema');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
-<header><div class="in"><span class="masc"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">Test Bombero Madrid</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Bombero Especialista Madrid: cambiar oposición">Bombero Especialista Madrid <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false">CPEIS Toledo</button><button type="button" role="menuitemradio" data-opo="asturias" aria-checked="false">Bombero SEPA Asturias</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Monkey</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page')})()</script>
+<header><div class="in"><span class="masc"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">Test Bombero Madrid</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Bombero Especialista Madrid: cambiar oposición">Bombero Especialista Madrid <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false" hidden>CPEIS Toledo</button><button type="button" role="menuitemradio" data-opo="asturias" aria-checked="false" hidden>Bombero SEPA Asturias</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Monkey</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page')})()</script>
 <main id="app"><p class="empty" role="status">Cargando preguntas…</p></main>
 <script src="firebase-config.js"></script>
-<script src="dia.js?v=1797263508"></script>
-<script src="texto.js?v=1797263508"></script>
-<script src="progreso.js?v=1797263508"></script>
-<script src="banco.js?v=1797263508"></script>
+<script src="dia.js?v=1797419075"></script>
+<script src="texto.js?v=1797419075"></script>
+<script src="progreso.js?v=1797419075"></script>
+<script src="banco.js?v=1797419075"></script>
 <script>
 {
 const LS='bm-test-v1',HOURS=Dia.HORAS;
@@ -958,8 +959,11 @@ const OPOS={
 };
 // Oposiciones con espacio propio (rutas #id/..., Monkey con prefijo y sync en monkey/{pid}/opos/{id}).
 const OPO_APARTE=['toledo','asturias'];
-const opoDeHash=h=>OPO_APARTE.find(id=>h===id||h.startsWith(id+'/'));
-let OPOID=(()=>{try{const v=localStorage.getItem(LS+'-'+OPO_KEY);return OPO_APARTE.includes(v)?v:'madrid'}catch(e){return 'madrid'}})();
+// 16/12 (usuario): de momento Toledo y Asturias quedan ocultas. No salen en el selector y sus enlaces abren Madrid.
+// Sus datos no se tocan: para volver a enseñarlas basta con quitarlas de esta lista y el «hidden» de su botón en el menú.
+const OPO_OCULTAS=['toledo','asturias'];
+const opoDeHash=h=>OPO_APARTE.find(id=>!OPO_OCULTAS.includes(id)&&(h===id||h.startsWith(id+'/')));
+let OPOID=(()=>{try{const v=localStorage.getItem(LS+'-'+OPO_KEY);return OPO_APARTE.includes(v)&&!OPO_OCULTAS.includes(v)?v:'madrid'}catch(e){return 'madrid'}})();
 // Territorio se empieza a cargar en cuanto se sabe que se abre Toledo: el módulo y el paquete cifrado viajan a la vez que el resto.
 function terrPrecarga(){if(window.TERR_PRE)return window.TERR_PRE;const mod=import('./monkey/territorio-app.js?v='+APPV);
   return window.TERR_PRE={mod,buf:mod.then(m=>m.descargarPaquete())}}
@@ -1367,7 +1371,7 @@ function syncHeader(){
   const o=oposicion();
   const t=document.getElementById('appTitle');if(t)t.textContent=o.titulo;
   if(document.title!==o.titulo)document.title=o.titulo;
-  const b=document.getElementById('opoBtn');if(b)b.setAttribute('aria-label',o.nombre+': cambiar oposición');if(b)b.innerHTML=esc(o.nombre)+' <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+  const b=document.getElementById('opoBtn');if(b)b.setAttribute('aria-label',b.classList.contains('solo')?o.nombre:o.nombre+': cambiar oposición');if(b)b.innerHTML=esc(o.nombre)+' <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
   const menu=document.getElementById('opoMenu');if(menu)menu.querySelectorAll('[data-opo]').forEach(x=>x.setAttribute('aria-checked',String(x.dataset.opo===OPOID)));
   const tabs=document.getElementById('tabs');
   if(tabs&&tabs.dataset.opo!==o.id){
@@ -1426,7 +1430,10 @@ function toggleOpoMenu(open){
   m.hidden=!show;b.setAttribute('aria-expanded',String(show));
 }
 (()=>{const b=document.getElementById('opoBtn'),m=document.getElementById('opoMenu');if(!b||!m)return;
-  b.onclick=e=>{e.stopPropagation();toggleOpoMenu()};
+  // Con una sola oposición visible, el botón solo muestra el nombre: sin flecha ni menú.
+  const solo=Object.keys(OPOS).every(id=>id==='madrid'||OPO_OCULTAS.includes(id));
+  if(solo){b.classList.add('solo');b.removeAttribute('aria-haspopup');b.removeAttribute('aria-expanded');b.setAttribute('aria-disabled','true')}
+  b.onclick=e=>{e.stopPropagation();if(!solo)toggleOpoMenu()};
   m.querySelectorAll('[data-opo]').forEach(x=>x.onclick=()=>{toggleOpoMenu(false);setOpo(x.dataset.opo)});
   document.addEventListener('click',e=>{if(m.hidden||m.contains(e.target)||b.contains(e.target))return;toggleOpoMenu(false)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden){toggleOpoMenu(false);b.focus()}});
@@ -2027,7 +2034,7 @@ function tarjetas(){
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty" role="status">Abriendo Monkey…</p>';}
       slot.replaceWith(el);
       fotoMonkey(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797263508').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797419075').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();return}
