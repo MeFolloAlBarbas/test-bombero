@@ -60,8 +60,8 @@ test('reparto de carga: gana el más reciente aunque otros ajustes remotos ganen
 
 test('Opción B: si los dos dispositivos cambian la tarjeta, se conservan las dos respuestas',()=>{
   const base={id:'a',generation:'g',deckId:'d',phase:'review'};
-  const local=cardState({...base,lastAnsweredAt:1000,totalResponses:5,recentHistory:[{grade:'good',answeredAt:1000}]});
-  const remote=cardState({...base,lastAnsweredAt:2000,totalResponses:6,recentHistory:[{grade:'again',answeredAt:2000}]});
+  const local=cardState({...base,lastAnsweredAt:1e6,totalResponses:5,recentHistory:[{grade:'good',answeredAt:1e6}]});
+  const remote=cardState({...base,lastAnsweredAt:2e6,totalResponses:6,recentHistory:[{grade:'again',answeredAt:2e6}]});
   // Los dos cambiaron desde la última sincronización y el remoto es nuevo: conflicto.
   assert.equal(conflictDetected({localChanged:true,localState:local,remote:{m:20,s:remote},storedM:10}),true);
   // Solo cambió uno: se aplica lo remoto con normalidad.

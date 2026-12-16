@@ -83,9 +83,15 @@ export function remoteWins({localChanged,localCard,remote,storedM}){if((remote.m
 // Opción B (6/12): si este dispositivo ha cambiado la tarjeta desde la última sincronización Y a la vez
 // ha llegado un cambio remoto nuevo, no se aplica uno sobre otro: se conserva todo y se marca la tarjeta
 // en conflicto. Nunca «la última escritura gana».
+// Solo hay algo que elegir si cada dispositivo tiene una respuesta que el otro no conoce. Monkey también cambia tarjetas sin que se
+// respondan (recoloca su día al repartir la carga o al traer un mazo) y eso no es un conflicto (16/12): sigue la de la última respuesta.
+const ultima=s=>parseInt(s?.la||'0',36)||0;
+const conoce=(s,t)=>!t||ultima(s)===t||unpackHistory(s?.h,ultima(s)).some(x=>Math.abs(x.answeredAt-t)<=5000);   // el historial viaja redondeado a segundos, y cada viaje redondea otra vez
 export function conflictDetected({localChanged,localState,remote,storedM}){
   if(!localChanged||!localState)return false;
   if((remote?.m||0)<=(storedM||0))return false;
+  const rs=remote.s||{},l=ultima(localState),t=ultima(rs);
+  if(!localState.del===!rs.del&&(conoce(rs,l)||(t&&conoce(localState,t))))return false;
   return hash(JSON.stringify(localState))!==hash(JSON.stringify(remote.s||{}));
 }
 // Une las respuestas recientes de los dos dispositivos sin duplicarlas y sin perder ninguna.
@@ -141,6 +147,15 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     await putOne(db(),'cards',next);await deleteOne(db(),'conflicts','c:'+cardId);
     await loadMeta();delete meta.h['c:'+cardId];meta.m['c:'+cardId]=Math.max(Date.now(),meta.m['c:'+cardId]||0);await saveMeta();onStatus('ok');return true;}
 
+  // Quita los conflictos que no lo eran (los guardados antes del 16/12). El historial de aquí no cuenta: al marcarlos se mezcló con el otro.
+  async function limpiaConflictos(){const L=await conflicts();if(!L.length)return;const by=new Map(getCache().cards.map(c=>[c.id,c])),put=[],fuera=[];
+    for(const x of L){const c=by.get(x.cardId);if(!c?.conflict){if(c)fuera.push(x);continue;}
+      const l=ultima(x.local);if(!l||l!==c.lastAnsweredAt||!x.local.del!==!x.remote?.del||!conoce(x.remote,l))continue;
+      const remota=remoteWins({localChanged:true,localCard:c,remote:{s:x.remote,m:x.remoteM},storedM:0}),k='c:'+c.id;
+      put.push({...applyCardState(c,remota?x.remote:x.local,c.id),conflict:false,updatedAt:Date.now()});fuera.push(x);delete meta.h[k];meta.m[k]=Math.max(meta.m[k]||0,x.remoteM||0);}   // sin h se vuelve a enviar y todos quedan igual
+    if(!fuera.length)return;const tx=db().transaction(['cards','conflicts'],'readwrite');for(const c of put)tx.objectStore('cards').put(c);for(const x of fuera)tx.objectStore('conflicts').delete(x.id);
+    await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=tx.onabort=()=>rej(tx.error);});await saveMeta();if(put.length)await onRemote({touched:new Set(put.map(c=>c.id))});}
+
   // Todo lo que hay ahora en este dispositivo, en forma compacta: {clave: estado}.
   function localStates(){const cache=getCache(),out={};
     for(const c of cache.cards){const st=cardState(c);if(!isPlainNew(st))out['c:'+c.id]=st;}
@@ -186,7 +201,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
           conflictsToSave.push({id:'c:'+id,cardId:id,deckId:local?.deckId||null,local:current[k],remote:r.s,remoteM:r.m,createdAt:Date.now()});
           applied[k]=r;meta.m[k]=r.m;continue;
         }
-        if(!remoteWins({localChanged,localCard:local,remote:r,storedM:meta.m[k]}))continue;const next=applyCardState(local,r.s,id);
+        if(!remoteWins({localChanged,localCard:local,remote:r,storedM:meta.m[k]})){meta.m[k]=Math.max(meta.m[k]||0,r.m||0);continue;}const next=applyCardState(local,r.s,id);
         if(!next){pending[id]=r;continue;}if(local&&!!local.deletedAt!==!!r.s.del)(r.s.del?del:undel).push({entityType:'card',id});putCards.push(next);touched.add(id);}
       else if(type==='d'){if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;const local=cache.decks.find(d=>d.id===id);if(local&&!!local.deletedAt!==!!r.s.deletedAt)(r.s.deletedAt?del:undel).push({entityType:'deck',id});const nd={...(local||{}),...r.s,id,localContentOverride:true,revision:(local?.revision||0)+1};if(!r.s.deletedAt)nd.deletedAt=null;for(const f of ['parentId','newLimit','newLimitUser'])if(!(f in r.s))delete nd[f];putDecks.push(nd);}
       else if(type==='n'){if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;const local=cache.notes.find(n=>n.id===id);const nn=xViejo(local,r.s)?{...local,id,revision:(local?.revision||0)+1,deletedAt:r.s.deletedAt}:{...(local||{}),...r.s,id,revision:(local?.revision||0)+1};if(!r.s.deletedAt)nn.deletedAt=null;putNotes.push(nn);}
@@ -229,7 +244,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
       const prunedTo=info?.prunedTo?.toMillis?.()||0;
       if(info?.snapT&&(!meta.lastT||prunedTo>meta.lastT)){const snap=await readSnapshot();await applyAndReload(snap);meta.lastT=info.upTo?.toMillis?.()||0;meta.seen=[];meta.snapT=info.snapT.toMillis();await saveMeta();}
       else if(info?.snapT)meta.snapT=info.snapT.toMillis();})().catch(e=>{ok=false;console.warn('[Monkey] sincronización (inicio):',e);onStatus('error',e);}).finally(()=>{pulling=null;});
-    await pulling;if(stopped)return;if(!ok){retryLater();return;}fails=0;startedOk=true;listen();schedule(4_000);
+    await pulling;if(stopped)return;if(!ok){retryLater();return;}await limpiaConflictos().catch(e=>console.warn('[Monkey] conflictos:',e));if(stopped)return;fails=0;startedOk=true;listen();schedule(4_000);
     // Una vez por sesión: si hay envíos de hace más de 14 días, se rehace la foto y se borran (los dispositivos usados en las últimas 2 semanas nunca necesitan descargar la foto).
     setTimeout(async()=>{if(stopped)return;try{const old=await fs.getDocs(fs.query(logCol,fs.where('t','<',fs.Timestamp.fromMillis(Date.now()-keepMs())),fs.limit(1)));if(old.size)await compact();}catch(e){console.warn('[Monkey] sincronización (limpieza):',e);}},Number(globalThis.__mkCleanupDelay)||20_000);}
   function listen(){unsub?.();const q=fs.query(logCol,fs.where('t','>=',fs.Timestamp.fromMillis(meta.lastT||0)),fs.orderBy('t'));
