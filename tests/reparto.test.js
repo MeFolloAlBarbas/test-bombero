@@ -101,6 +101,6 @@ test('reparto: mover la fecha con prepararReparto da lo mismo que calcular cada 
 });
 
 test('reparto: un plazo de más de un año en días de calendario llega hasta su fecha',()=>{
-  const r=planLoad({cards:deck({fresh:800}),today,days:423,config:{week,timezone:tz}});
-  assert.equal(r.span,423);assert.equal(Object.values(r.quota).reduce((a,b)=>a+b,0),800);
+  const r=planLoad({cards:deck({fresh:800}),today,days:1095,config:{week,timezone:tz}});
+  assert.equal(r.span,1095);assert.equal(Object.values(r.quota).reduce((a,b)=>a+b,0),800);
 });
