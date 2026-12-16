@@ -31,6 +31,32 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.2",
+   "fecha": "2026-12-16",
+   "tipo": "menor",
+   "motivo": "Barrido del 16/12: tablas de cifras y plazos con la casilla marcada, listas largas por grupos, una cifra por tarjeta y frases largas en apartados",
+   "cuentas": {
+    "activas": 91
+   },
+   "añadidas": [
+    "2770855941517862"
+   ],
+   "modificadas": [
+    "1036032700288860",
+    "1076335215956343",
+    "2099617282190246",
+    "2350069562781667"
+   ],
+   "importantes": [
+    "1036032700288860"
+   ],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {
+    "2770855941517862": "1036032700288860"
+   }
   }
  ]
 }
