@@ -93,9 +93,9 @@
   "nombre": "Agua Fría α.apkg",
   "mazo": "Proyecto α::Agua Fría α",
   "tipo": "principal",
-  "tarjetas": 475,
+  "tarjetas": 487,
   "actualizado": "2026-12-16",
-  "version": "1.1",
+  "version": "1.2",
   "cambios": "cambios/Agua Fría α.json"
  },
  {
@@ -106,7 +106,7 @@
   "tipo": "extension",
   "tarjetas": 9,
   "actualizado": "2026-12-16",
-  "version": "1.0",
+  "version": "1.1",
   "cambios": "cambios/Extensión de Agua Fría α.json"
  },
  {
