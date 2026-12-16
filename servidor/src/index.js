@@ -2,6 +2,7 @@
 // /datos: el calendario y las preguntas que ya han salido. Las horas que aún no han llegado
 // van como null: su pregunta no sale del servidor hasta que se abre su hora (hora de Madrid).
 import { atenderComunidad } from './comunidad.js'; // /comunidad: preguntas de los usuarios
+import { atenderMazos } from './mazos.js'; // /mazos: las tarjetas de la plataforma
 import '../../dia.js'; // deja globalThis.Dia: las mismas reglas de horas que la web
 const Dia = globalThis.Dia;
 const ORIGENES = ['https://mefolloalbarbas.github.io', 'http://localhost:8801'];
@@ -53,6 +54,7 @@ export default {
       return json(req, { hoy: ahora.fecha, hora: ahora.hora, plan, banco });
     }
     if (/^\/comunidad(\/|$)/.test(url.pathname)) return atenderComunidad(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
+    if (/^\/mazos(\/|$)/.test(url.pathname)) return atenderMazos(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status), cabeceras: cabeceras(req) });
     return json(req, { error: 'no encontrado' }, 404);
   },
 };

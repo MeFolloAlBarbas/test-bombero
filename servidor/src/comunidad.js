@@ -7,7 +7,7 @@ const RECUERDO = 3 * 36e5;   // cada cuánto se vuelve a mirar en Firebase quié
 export const TOPES = { q: 160, o: 120, porque: 300, ojo: 200 };
 export const MOTIVOS = ['Dato incorrecto', 'Copiada', 'Ofensiva', 'Otro motivo'];
 
-class Fallo extends Error { constructor(estado, texto) { super(texto); this.estado = estado; } }
+export class Fallo extends Error { constructor(estado, texto) { super(texto); this.estado = estado; } }
 const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const objeto = s => JSON.parse(new TextDecoder().decode(b64(s)));
 
@@ -36,19 +36,19 @@ async function doc(ruta, token) {
   if (!r.ok) throw new Fallo(r.status === 403 ? 403 : 503, 'No se puede comprobar tu perfil ahora.');
   const f = (await r.json()).fields || {}; return Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.stringValue]));
 }
-async function quien(req, env, yo, ahora) {
+export async function quien(req, env, yo, ahora) {
   const token = (req.headers.get('authorization') || '').replace(/^Bearer /, ''), uid = await uidDe(token, ahora);
   const g = await env.DB.prepare('SELECT pid, nombre, t FROM com_gente WHERE uid = ?1').bind(uid).first();
   if (g && g.pid === yo && ahora - g.t < RECUERDO) return { uid, pid: g.pid, token };
   const dv = await doc(`devices/${uid}`, token);
   if (!dv || !dv.pid || dv.pid !== yo) throw new Fallo(403, 'Este dispositivo no tiene abierto ese perfil.');
   const [perfil, veto, bloqueo] = await Promise.all([doc(`perfiles/${dv.key}`, token), doc(`vetados/${uid}`, token), doc(`bloqueados/${dv.pid}`, token)]);
-  if (veto || bloqueo) throw new Fallo(403, 'No tienes acceso a la Comunidad.');
+  if (veto || bloqueo) throw new Fallo(403, 'No tienes acceso.');
   if (!perfil || perfil.pid !== dv.pid || !perfil.nombre) throw new Fallo(403, 'No se encuentra tu perfil.');
   await env.DB.prepare('INSERT INTO com_gente (uid, pid, nombre, t) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (uid) DO UPDATE SET pid = ?2, nombre = ?3, t = ?4').bind(uid, dv.pid, perfil.nombre.slice(0, 30), ahora).run();
   return { uid, pid: dv.pid, token };
 }
-const esAdmin = async y => { const a = await doc(`admins/${y.uid}`, y.token); return !!a && (!a.pid || a.pid === y.pid); };
+export const esAdmin = async y => { const a = await doc(`admins/${y.uid}`, y.token); return !!a && (!a.pid || a.pid === y.pid); };
 
 // Lunes de la semana de una fecha AAAA-MM-DD (ya en hora de Madrid).
 export function lunes(fecha, semanas = 0) {

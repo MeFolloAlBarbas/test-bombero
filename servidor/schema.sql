@@ -13,3 +13,9 @@ CREATE TABLE IF NOT EXISTS com_conteo (id INTEGER PRIMARY KEY, o0 INTEGER NOT NU
 INSERT INTO com_conteo SELECT id, SUM(o = 0), SUM(o = 1), SUM(o = 2) FROM com_respuestas WHERE id NOT IN (SELECT id FROM com_conteo) GROUP BY id;
 CREATE TABLE IF NOT EXISTS com_votos (id INTEGER NOT NULL, pid TEXT NOT NULL, v INTEGER NOT NULL, PRIMARY KEY (id, pid));
 CREATE TABLE IF NOT EXISTS com_denuncias (id INTEGER NOT NULL, pid TEXT NOT NULL, motivo TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (id, pid));
+-- Mazos de la plataforma (16/12/2026). El contenido va dentro del propio servidor (servidor/publico); aquí solo quién tiene acceso y qué tarjetas se le han dado.
+CREATE TABLE IF NOT EXISTS maz_acceso (pid TEXT PRIMARY KEY, t INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS maz_entregas (pid TEXT NOT NULL, dia TEXT NOT NULL, mazo TEXT NOT NULL, ids TEXT NOT NULL, PRIMARY KEY (pid, dia, mazo));
+-- Firma de los enlaces de las imágenes: se inventa sola la primera vez y no sale de la base de datos.
+CREATE TABLE IF NOT EXISTS maz_firma (id INTEGER PRIMARY KEY CHECK (id = 1), k TEXT NOT NULL);
+INSERT OR IGNORE INTO maz_firma VALUES (1, hex(randomblob(32)));

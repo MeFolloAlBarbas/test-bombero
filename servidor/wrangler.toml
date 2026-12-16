@@ -7,3 +7,9 @@ workers_dev = true
 binding = "DB"
 database_name = "test-bombero"
 database_id = "__D1_ID__"  # lo pone el despliegue de GitHub (no es secreto, pero así no hay que tocarlo a mano)
+
+# Los mazos (los genera scripts/mazos-servidor.mjs al desplegar). run_worker_first: ningún archivo se sirve sin pasar por src/mazos.js.
+[assets]
+directory = "./publico"
+binding = "ASSETS"
+run_worker_first = true
