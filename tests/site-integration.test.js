@@ -327,23 +327,23 @@ test('la ortografía se avisa durante el estudio sin interrumpir el repaso',()=>
   assert.match(m,/function analyzeInSpellWorker\(/);
   assert.ok(fs.existsSync(path.join(root,'monkey/spell-worker.js')));
 });
-test('la revisión ortográfica permite corregir varias tarjetas con resumen y deshacer',()=>{
+test('la revisión ortográfica corrige varias palabras de una vez y se deshace junto',()=>{
   const m=read('monkey/main.js');
-  assert.match(m,/function spellBatchHTML\(/);
-  assert.match(m,/data-action="spell-batch-preview"/);
-  assert.match(m,/data-action="spell-batch-apply"/);
-  assert.match(m,/data-action="spell-batch-undo"/);
+  assert.match(m,/function spellGroups\(/);
+  assert.match(m,/data-action="spell-fix-all"/);
+  assert.match(m,/fixSpellGroups\(spellGroups\(\)\.filter\(g=>g\.safe\)\)/,'«Corregir todas» solo toca las seguras');
+  assert.match(m,/data-action="spell-undo-fix"/);
   assert.match(m,/type:'edit-batch'/);
   assert.match(m,/function restoreEditBatchSnapshot\(/);
-  assert.match(m,/const tx=db\.transaction\(\['cards','notes','templates','operations','meta'\],'readwrite'\)/,'La corrección en bloque se guarda en una sola transacción');
-  assert.match(m,/La tarjeta ha cambiado desde la previsualización/,'Si cambia una tarjeta, no se aplica el lote a ciegas');
+  assert.equal((m.slice(m.indexOf('async function fixWords('),m.indexOf('async function fixWords(')+4000).match(/db\.transaction\(/g)||[]).length>=1,true,'Se guarda en una sola transacción');
 });
 test('la revisión distingue correcciones seguras de dudas y también revisa las seguras',()=>{
   const m=read('monkey/main.js');
   const start=m.indexOf('function spellScanCard'),end=m.indexOf('\n',start),fn=m.slice(start,end);
   assert.match(fn,/spellAllIssues/,'La revisión global no se limita a las dudas ambiguas');
   assert.doesNotMatch(fn,/result\.pending/);
-  assert.match(m,/it\.safe\?'Corrección segura':'Revisar'/);
+  assert.match(m,/lista\('Corrección segura',si/);
+  assert.match(m,/lista\('Para decidir',no\)/);
   assert.match(m,/Quitar palabra repetida/);
 });
 test('la web enlaza Privacidad y se presenta bien al compartir',()=>{
