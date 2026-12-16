@@ -66,16 +66,18 @@ export function validar(b) {
   if (p.q.length > TOPES.q || p.o.some(x => x.length > TOPES.o) || p.porque.length > TOPES.porque || p.ojo.length > TOPES.ojo) throw new Fallo(400, 'Algún texto es demasiado largo.');
   return p;
 }
-const FILA = `SELECT p.*, (SELECT nombre FROM com_gente g WHERE g.pid = p.pid ORDER BY t DESC LIMIT 1) AS nombre, r.o AS mia, v.v AS voto, d.motivo AS denuncia
-  FROM com_preguntas p LEFT JOIN com_respuestas r ON r.id = p.id AND r.pid = ?1 LEFT JOIN com_votos v ON v.id = p.id AND v.pid = ?1 LEFT JOIN com_denuncias d ON d.id = p.id AND d.pid = ?1`;
+const FILA = `SELECT p.*, (SELECT nombre FROM com_gente g WHERE g.pid = p.pid ORDER BY t DESC LIMIT 1) AS nombre, r.o AS mia, v.v AS voto, d.motivo AS denuncia, n.o0, n.o1, n.o2
+  FROM com_preguntas p LEFT JOIN com_conteo n ON n.id = p.id LEFT JOIN com_respuestas r ON r.id = p.id AND r.pid = ?1 LEFT JOIN com_votos v ON v.id = p.id AND v.pid = ?1 LEFT JOIN com_denuncias d ON d.id = p.id AND d.pid = ?1`;
 // La solución, los votos y los aciertos solo viajan a quien la escribió o ya la ha respondido.
 function publica(f, pid) {
   const x = { id: f.id, pid: f.pid, n: f.nombre || 'Alguien', sem: f.sem, t: f.tema, q: f.q, o: JSON.parse(f.o), suya: f.pid === pid, denunciada: f.denuncia != null };
-  return x.suya || f.mia != null ? { ...x, mia: f.mia, c: f.c, porque: f.porque, ojo: f.ojo, si: f.si, no: f.no, resp: f.resp, bien: f.bien, voto: f.voto || 0 } : x;
+  return x.suya || f.mia != null ? { ...x, mia: f.mia, c: f.c, porque: f.porque, ojo: f.ojo, si: f.si, no: f.no, resp: f.resp, bien: f.bien, elegidas: [f.o0 || 0, f.o1 || 0, f.o2 || 0], voto: f.voto || 0 } : x;
 }
 // Se recuentan al cambiar: leer el muro no tiene que sumar miles de filas (límite diario de D1).
 const RECUENTO = `UPDATE com_preguntas SET resp = (SELECT COUNT(*) FROM com_respuestas WHERE id = ?1), bien = (SELECT COUNT(*) FROM com_respuestas r WHERE r.id = ?1 AND r.o = com_preguntas.c),
   si = (SELECT COUNT(*) FROM com_votos WHERE id = ?1 AND v = 1), no = (SELECT COUNT(*) FROM com_votos WHERE id = ?1 AND v = -1) WHERE id = ?1`;
+const CONTEO = `INSERT INTO com_conteo SELECT ?1, SUM(o = 0), SUM(o = 1), SUM(o = 2) FROM com_respuestas WHERE id = ?1
+  ON CONFLICT (id) DO UPDATE SET o0 = excluded.o0, o1 = excluded.o1, o2 = excluded.o2`;
 
 export async function atenderComunidad(req, env, { fecha, ahora, responder }) {
   try {
@@ -105,7 +107,7 @@ export async function atenderComunidad(req, env, { fecha, ahora, responder }) {
       if (f.pid === y.pid) throw new Fallo(403, 'Es tu pregunta.');
       if (![0, 1, 2].includes(b.o)) throw new Fallo(400, 'Elige una respuesta.');
       // La primera respuesta es la que vale.
-      await db.batch([db.prepare('INSERT INTO com_respuestas (id, pid, o) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING').bind(f.id, y.pid, b.o), db.prepare(RECUENTO).bind(f.id)]);
+      await db.batch([db.prepare('INSERT INTO com_respuestas (id, pid, o) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING').bind(f.id, y.pid, b.o), db.prepare(RECUENTO).bind(f.id), db.prepare(CONTEO).bind(f.id)]);
     } else if (ruta === '/votar') {
       if (f.pid === y.pid) throw new Fallo(403, 'No puedes votar tu pregunta.');
       if (f.mia == null) throw new Fallo(403, 'Respóndela antes de votar.');
@@ -122,7 +124,7 @@ export async function atenderComunidad(req, env, { fecha, ahora, responder }) {
       await db.prepare('UPDATE com_preguntas SET porque = ?2, ojo = ?3 WHERE id = ?1').bind(f.id, p.porque, p.ojo).run();
     } else if (ruta === '/borrar') {
       if (f.pid !== y.pid && !await esAdmin(y)) throw new Fallo(403, 'Solo puede borrarla quien la escribió.');
-      await db.batch(['com_respuestas', 'com_votos', 'com_denuncias', 'com_preguntas'].map(t => db.prepare(`DELETE FROM ${t} WHERE id = ?1`).bind(f.id)));
+      await db.batch(['com_respuestas', 'com_conteo', 'com_votos', 'com_denuncias', 'com_preguntas'].map(t => db.prepare(`DELETE FROM ${t} WHERE id = ?1`).bind(f.id)));
       return responder({ borrada: f.id });
     } else if (ruta === '/descartar') {
       if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');
