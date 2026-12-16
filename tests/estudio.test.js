@@ -47,3 +47,13 @@ test('el turno entre dispositivos no retrasa el estudio: se pide aparte, se suel
   let {m,r}=monta(true);m.aplicarTurno(await m.pedirTurno());assert.equal(m.activo(),true);assert.equal(m.pedirTurno(),null);assert.deepEqual(r,{soltado:0,fuera:0,aviso:''});
   ({m,r}=monta(true));let t=m.pedirTurno();m.salir();m.aplicarTurno(await t);assert.equal(r.soltado,1,'no deja bloqueado el otro dispositivo');
   ({m,r}=monta(false));m.aplicarTurno(await m.pedirTurno());assert.equal(r.fuera,1);assert.equal(m.activo(),false);assert.match(r.aviso,/otro dispositivo/);});
+test('un mazo propio y vacío no sale en Bomberil; con tarjetas, con extensión o si es un tema, sí',()=>{
+  const nodo=(id,children=[])=>({id,name:id,children}),decks=['acs α','vacio','propio','con-ext','ext','borradas'].map(id=>({id,name:id,...(id==='ext'?{extOf:'con-ext'}:{})}));
+  const cache={decks,cards:[{deckId:'propio'},{deckId:'ext'},{deckId:'borradas',deletedAt:1}]},arbol=[nodo('carpeta',decks.map(d=>({...nodo(d.id),...d})))];
+  const b=new Function('cache','treeSnapshot','ordenTemas',`let temaCartas=new Map();const expandedDecks=null,idsBloque=null,BLOQUES=['','','',''];
+    ${['const claveMazo=','const extDe=','const extOculta=','function nodoVisible(','function conExt(','function scopeCon(','function cartasDe(','function bloques('].map(trozo).join('')}
+    function collectDesc(id){return [];}return bloques;`)(cache,arbol,{'acs α':1040});
+  assert.deepEqual(b()[1].map(d=>d.id),['acs α','propio','con-ext']);});
+test('el resumen del día solo enseña aciertos y minutos si todo se ha respondido en este dispositivo',()=>{
+  const pinta=otros=>new Function('cache',`const todayKey=()=>'${HOY}',dayNumbers=()=>({n:357,ok:11,min:0,dom:0});${trozo('function daySummaryHTML(')}return daySummaryHTML();`)({remoteDaily:{[HOY]:otros}});
+  assert.match(pinta(0),/aciertos/);assert.match(pinta(348),/357/);assert.doesNotMatch(pinta(348),/aciertos|min</);});
