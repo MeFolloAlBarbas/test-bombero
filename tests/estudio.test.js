@@ -23,9 +23,10 @@ for(const [nombre,extra] of [['límite fijo',{globalNewLimit:10}],['reparto',{gl
 test('el color que se señala al estudiar es el mismo con el que se cuenta',()=>{
   const c={id:'k',deckId:'d',phase:'learning',nominalInterval:12,dueKind:'calendar',dueDay:HOY},{contar,grupo}=cargar({cards:[c],settings:{...ajustes,globalNewLimit:null}},c);
   assert.equal(grupo(),'review');assert.equal(contar()[grupo()],1);});
-test('los mazos del temario van en el orden de las bases, con cada extensión detrás del suyo',()=>{
+test('los mazos del temario van por bloques (Bomberil, Legislación, Edificaciones) y en el orden de las bases',()=>{
   const I=JSON.parse(fs.readFileSync(new URL('../temario/mazos/indice.json',import.meta.url),'utf8')),L=Array.isArray(I)?I:I.mazos;
   const o=new Function(`${trozo('const claveMazo=').replace(',posTema=d=>ordenTemas[claveMazo(d.name)]??1e6','')}${trozo('function ordenDeBases(')}return ordenDeBases;`)()(L);
   const v=n=>{assert.ok(o[n.toLowerCase()]>0,n);return o[n.toLowerCase()];};
-  assert.ok(v('Constitución y Estatuto de Madrid α')<v('Igualdad α'));assert.ok(v('Igualdad α')<v('Teoría del Fuego α'));assert.ok(v('Teoría del Fuego α')<v('Accesos Forzados α'));
+  const L3=['Teoría del Fuego α','Accesos Forzados α','ACS α','Vehículos del SEI α','Constitución y Estatuto de Madrid α','Igualdad α','Reglamento de Bomberos y Protección Civil α'];
+  assert.deepEqual([...L3].sort((a,b)=>v(a)-v(b)),L3);
   assert.equal(v('Extensión de ACS α'),v('ACS α')+1);assert.equal(Object.keys(o).length,L.length);});

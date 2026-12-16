@@ -164,12 +164,15 @@ async function maybeUpdateAdaptiveCapacity(){if(!Number.isFinite(cache.settings.
 }
 function libraryHTML(){treeSnapshot=buildTree(cache.decks.filter(d=>!d.deletedAt&&!isEmptyDefault(d)));const rows=treeRows(treeSnapshot);return `<div class="mk-home-top"><button class="mk-home-search" data-action="search">${ICON.search}<span>Buscar en tus tarjetas</span><kbd aria-hidden="true">/</kbd></button></div>${erratasHTML()}${driveNoticeHTML()}<div class="mk-library-head"><div class="mk-lib-title">${flashFor('library')?`<h2 class="mk-done-title" data-flash data-restore="Biblioteca">${esc(flashFor('library'))}</h2>`:'<h2>Biblioteca</h2>'}</div><div class="mk-library-actions"><div class="mk-add-wrap"><button class="mk-primary mk-add" data-action="add-menu" aria-expanded="false">Añadir <span aria-hidden="true">▾</span></button><div class="mk-pop" hidden><button data-action="import">Importar mazo</button><button data-action="create-deck">Crear mazo</button><button data-action="create-card">Crear tarjeta</button></div></div></div></div><div class="mk-drop" data-dropzone><span>Arrastra aquí un .apkg o .colpkg</span></div>${sugerenciaHTML()}${rows?`<div class="mk-deck-list">${rows}</div>`:`<div class="mk-empty"><h3>No hay mazos todavía</h3></div>`}${repartoCardHTML()}`;}
 function flattenDeckTree(nodes){return nodes.flatMap(d=>[d.id,...flattenDeckTree(d.children||[])]);}
-// Los mazos del temario van en el orden de las bases (bloque y tema, según temario/mazos/indice.json); los demás, detrás y como siempre.
+// Los mazos del temario van por bloques y en el orden de las bases (temario/mazos/indice.json); los demás, detrás y como siempre.
 let ordenTemas={};try{ordenTemas=JSON.parse(localStorage.getItem('mk-orden-temas')||'{}')||{};}catch{}
 const claveMazo=x=>String(x||'').split('::').pop().trim().toLowerCase(),posTema=d=>ordenTemas[claveMazo(d.name)]??1e6;
 async function cargarOrdenTemas(){const I=await leerIndiceMazos();if(!I)return;const n=ordenDeBases(I);if(JSON.stringify(n)===JSON.stringify(ordenTemas))return;
   ordenTemas=n;try{localStorage.setItem('mk-orden-temas',JSON.stringify(n));}catch{}treeSnapshot=buildTree(cache.decks);if(view==='library')renderView();}
-function ordenDeBases(I){const o={};for(const m of I){const t=/^Bloque (I+) - Temas? (\d+)/.exec(m.tema||'');if(t)o[claveMazo(m.mazo||m.nombre)]=t[1].length*1000+Number(t[2])*2+(m.tipo==='extension'?1:0);}return o;}
+// Tres bloques (Pedro, 16/12): Bomberil (el resto, con Teoría del Fuego primero), Legislación (bloque I y, al final, el Reglamento: II-29)
+// y Edificaciones (II-11 a II-14). Dentro de cada uno, el orden de las bases.
+function ordenDeBases(I){const o={};for(const m of I){const t=/^Bloque (I+) - Temas? (\d+)/.exec(m.tema||'');if(!t)continue;const esp=t[1]==='II',n=Number(t[2]),ley=!esp||n===29,edif=esp&&n>=11&&n<=14;
+  o[claveMazo(m.mazo||m.nombre)]=(ley?2:edif?3:1)*1000+n*2+(m.tipo==='extension'?1:0);}return o;}
 function buildTree(decks){const byId=new Map(decks.map(d=>[d.id,{...d,children:[]} ]));const roots=[];for(const d of byId.values()){const p=byId.get(d.parentId);if(p)p.children.push(d);else roots.push(d);}const sort=(a,prefix='')=>{a.sort((x,y)=>posTema(x)-posTema(y)||(x.order??0)-(y.order??0)||x.name.localeCompare(y.name,'es'));for(const d of a){d.fullName=prefix?`${prefix}::${d.name}`:d.name;sort(d.children,d.fullName);}};sort(roots);return roots;}
 function currentDeckCards(){const ids=scopeCon(deckId);return cache.cards.filter(c=>ids.has(c.deckId)&&!c.suspended&&!c.orphan&&!c.conflict&&!c.deletedAt);}
 function studyHTML(){
