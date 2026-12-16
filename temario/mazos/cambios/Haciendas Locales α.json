@@ -41,6 +41,26 @@
     "3284345091150395": "3550090688308793",
     "3506927029241720": "3550090688308793"
    }
+  },
+  {
+   "version": "1.2",
+   "fecha": "2026-12-16",
+   "tipo": "menor",
+   "motivo": "Barrido del 16/12: tablas de cifras y plazos con la casilla marcada, listas largas por grupos, una cifra por tarjeta y frases largas en apartados",
+   "cuentas": {
+    "activas": 76
+   },
+   "añadidas": [],
+   "modificadas": [
+    "4372242949759598",
+    "4473841202797908",
+    "482753324496947",
+    "970675025366610"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
