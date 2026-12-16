@@ -14,6 +14,34 @@
    "importantes": [],
    "retiradas": [],
    "sustituidas": {}
+  },
+  {
+   "version": "1.1",
+   "fecha": "2026-12-16",
+   "tipo": "menor",
+   "motivo": "Fuera las tarjetas de los croquis del Anexo I (Pedro: «los croquis no nos los vamos a estudiar»)",
+   "cuentas": {
+    "activas": 306
+   },
+   "añadidas": [],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [
+    "1179601508820742",
+    "1276806039670269",
+    "1745092049050820",
+    "1815595926403861",
+    "261600451968979",
+    "2663309401779923",
+    "3416579678121978",
+    "3777796730679043",
+    "4401259775869328",
+    "502012320013820",
+    "883003582851130",
+    "893677128771197"
+   ],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
