@@ -10,24 +10,32 @@ jobs:
   desplegar:
     runs-on: ubuntu-latest
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       WRANGLER_SEND_METRICS: 'false'
     defaults: { run: { working-directory: servidor } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npm i -g wrangler@4
+      # La clave de Cloudflare solo la ven los pasos que la usan, nunca la instalación; versión exacta para no bajar código nuevo sin querer.
+      - run: npm i -g wrangler@4.173.1
       - name: Base de datos (la crea la primera vez)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           id=$(wrangler d1 list --json | jq -r '.[] | select(.name=="test-bombero") | .uuid')
           if [ -z "$id" ]; then wrangler d1 create test-bombero; id=$(wrangler d1 list --json | jq -r '.[] | select(.name=="test-bombero") | .uuid'); fi
           test -n "$id"
           sed -i "s/__D1_ID__/$id/" wrangler.toml
       - name: Tablas
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: wrangler d1 execute test-bombero --remote --file=schema.sql -y
       - name: Desplegar
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: wrangler deploy
       - name: Comprobar
         run: |
