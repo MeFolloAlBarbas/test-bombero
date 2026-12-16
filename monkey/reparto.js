@@ -37,6 +37,11 @@ function caer(from,gap,F,H,max){const out=new Map();let total=0,dentro=0;const p
   const fueraH=[...ventana(gap,max)].filter(([g])=>from+g>=H).reduce((a,[,pw])=>a+pw,0),escala=(total-fueraH)/dentro;
   return [...out].map(([d,v])=>[d,v*escala/total]);}
 
+// v11: en el método Monkey, la ventana va en días de estudio (como estudioDay).
+function caerEstudio(from,gap,F,H,max){const w=balanceWindow(gap),hi=Math.min(Math.max(gap,max),gap+w),out=[];let total=0;
+  for(let x=from+1,m=0;m<hi;x++){const f=x<H?F[x]:1;if(!(f>0))continue;if(++m<gap-w)continue;const p=pesoDia(f);total+=p;if(x<H)out.push([x,p]);}
+  return out.map(([x,p])=>[x,p/total]);}
+
 function makeModel(cfg,fail){
   const pcfg={...cfg,week:ALL_DAYS,dueLoad:undefined},refDay='2027-01-06',T=instantForDayStart(refDay,cfg.timezone)+10*3600e3,ref0=dayNumber(refDay);
   const reps=new Map(),trans=new Map();
@@ -103,7 +108,7 @@ export function prepararReparto({cards,today,config={},costs={},fail={},overdue=
 
   // Calendario y repasos esperados hasta el día H. Si se pide un plazo más largo, se rehace con más días.
   let H=0,F,base,caidas,perfiles,ultimoSuelto;
-  const landing=(from,gap)=>{const m=caidas[from]||(caidas[from]=[]);return m[gap]||(m[gap]=caer(from,gap,F,H,max));};
+  const landing=(from,gap)=>{const m=caidas[from]||(caidas[from]=[]);return m[gap]||(m[gap]=(cfg.scheduler==='fsrs'?caer:caerEstudio)(from,gap,F,H,max));};
   // Reparte v tarjetas en el estado k, repasadas el día d, entre los días en que volverán.
   const avanzar=(mass,d,k,v)=>{for(const [p,gap,next] of pasos(k))for(const [dd,w] of landing(d,gap)){const m=mass[dd]||(mass[dd]=[]);m[next]=(m[next]||0)+v*p*w;}};
   // Propaga una masa de tarjetas: mass[d][estado] = cuántas se repasan el día d. Devuelve repasos esperados por día.
@@ -164,9 +169,6 @@ export function diasQueCaben(plan,cargas,max){const cabe=(d,n)=>{const r=plan(d)
 /** Días de calendario (contando hoy) que hacen falta para tener «n» días de estudio; 0 si no los hay en un año. */
 export function studySpan(today,n,week){const t0=dayNumber(today);let got=0;
   for(let d=0;d<800;d++){if(effectiveFactor(keyFromDayNumber(t0+d),week)>0&&++got>=n)return d+1;}return 0;}
-/** Cuántos días de estudio hay entre hoy y «end», ambos incluidos. */
-export function countStudyDays(today,end,week){const a=dayNumber(today),b=dayNumber(end);let n=0;
-  for(let d=a;d<=b;d++)if(effectiveFactor(keyFromDayNumber(d),week)>0)n++;return n;}
 /** Intercala tarjetas de varios mazos en proporción a cuántas tiene cada uno, respetando el orden dentro de cada mazo. */
 export function mixByDeck(list){const groups=new Map();for(const c of list){const k=c.deckId??'';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(c);}
   if(groups.size<2)return list.slice();const g=[...groups.values()].map(q=>({q,n:q.length,i:0})),out=[];
@@ -186,7 +188,7 @@ export function previsionCarga({cards,today,days=16,config={},fail={},nuevasDia=
   const max=cfg.scheduler==='fsrs'?Math.max(2,Number(cfg.fsrsMaxInterval)||365):Math.max(2,Number(cfg.maxInterval)||16);
   const pf={new:fail.new??.3,learning:fail.learning??.1,review:fail.review??.06},model=makeModel(cfg,pf),tz=cfg.timezone;
   const reps=new Map();const grupo=k=>{if(k==='new')return 'nuevas';const [ph,,iv]=k.split('|');return casiMadura({phase:ph,nominalInterval:Number(iv)},max)?'verdes':'rojas';};
-  const lc=new Map(),landing=(from,gap)=>{const k=from*1000+gap;if(!lc.has(k))lc.set(k,caer(from,gap,F,H,max));return lc.get(k);};
+  const lc=new Map(),landing=(from,gap)=>{const k=from*1000+gap;if(!lc.has(k))lc.set(k,(cfg.scheduler==='fsrs'?caer:caerEstudio)(from,gap,F,H,max));return lc.get(k);};
   const mass=[],add=(d,k,v)=>{(mass[d]||(mass[d]=new Map())).set(k,((mass[d].get(k))||0)+v);};
   const live=cards.filter(c=>classifyCard(c,today));let quedan=live.filter(c=>c.phase==='new').length;
   for(const c of live){if(c.phase==='new')continue;

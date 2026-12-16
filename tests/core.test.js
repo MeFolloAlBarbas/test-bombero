@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {answerCard,previewAnswers,relearningIntervals,dueFromInterval,localDayKey,instantForDayStart,DAY_MS,countDeckCards,classifyCard,topeExamen} from '../monkey/core.js';
+import {answerCard,previewAnswers,relearningIntervals,dueFromInterval,localDayKey,instantForDayStart,DAY_MS,countDeckCards,classifyCard} from '../monkey/core.js';
 
 test('primer aprendizaje: 15 min, 12 h, 1 d',()=>{const p=previewAnswers({phase:'new'});assert.deepEqual(p.map(x=>x.intervalMs),[900000,43200000,DAY_MS]);});
 test('transiciones iniciales de aprendizaje',()=>{const now=Date.UTC(2026,11,1,10);for(const [grade,phase,step,due] of [['again','learning',0,900000],['hard','learning',1,43200000],['good','learning',2,DAY_MS]]){const r=answerCard({id:'c',phase:'new'},grade,now);assert.equal(r.card.phase,phase);assert.equal(r.card.stepIndex,step);assert.equal(r.intervalMs,due);}});
@@ -88,13 +88,8 @@ test('v8: con un tope mayor, la escalera sigue de día en día hasta el tope (no
   assert.deepEqual(out,[1,2,4,6,9,12,16,20,25,30]);assert.equal(c.phase,'review');
 });
 
-test('v9: modo examen: el tope baja al acercarse el examen y nunca rompe la escalera',()=>{
-  const cfg={week:{1:1,2:1,3:1,4:1,5:1,6:1,0:1},timezone:'Europe/Madrid',maxInterval:16,examDate:'2027-02-01'};
-  assert.equal(topeExamen(16,'2027-02-01',Date.UTC(2027,0,11,9)),14);   // faltan 21 días
-  assert.equal(topeExamen(16,'2027-02-01',Date.UTC(2027,0,23,9)),10);   // faltan 9
-  assert.equal(topeExamen(16,'2027-02-01',Date.UTC(2027,1,2,9)),16);    // ya pasó
-  // Tarjeta en el escalón de 11 días cuando el tope ya es 10: se gradúa con el tope del momento, sin fallar.
-  const r=answerCard({id:'x',phase:'learning',stepIndex:12,nominalInterval:11,lastAnsweredAt:Date.UTC(2027,0,12,9),lastGrade:'good',bienSeguidas:6},'good',Date.UTC(2027,0,23,9),cfg);
+test('si el tope baja y la tarjeta está en un escalón que ya no existe, se gradúa con el tope nuevo',()=>{
+  const r=answerCard({id:'x',phase:'learning',stepIndex:12,nominalInterval:11,lastAnsweredAt:Date.UTC(2027,0,12,9),lastGrade:'good',bienSeguidas:6},'good',Date.UTC(2027,0,23,9),{week:{1:1,2:1,3:1,4:1,5:1,6:1,0:1},timezone:'Europe/Madrid',maxInterval:10});
   assert.equal(r.card.phase,'review');assert.ok(Math.round(r.intervalMs/DAY_MS)<=10);
 });
 test('v10: los tres botones dan siempre plazos distintos y en orden',()=>{

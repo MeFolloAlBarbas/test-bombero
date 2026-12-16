@@ -1,10 +1,11 @@
-export const ALGORITHM_VERSION = 10;
+export const ALGORITHM_VERSION = 11;
+// v11 (16/12, Pedro): en el método Monkey todos los plazos, del primero al máximo, se cuentan en días de estudio: los de descanso
+// no cuentan (16 días con el domingo libre son 18 o 19 de calendario). La media jornada cuenta como un día. Así, con todas
+// aprendidas, cada día de estudio tocan las tarjetas / 16, sean cuales sean los descansos. FSRS sigue en días de calendario, porque
+// su modelo de memoria los necesita. Se quita el modo examen (v9) hasta que haya fecha. Ninguna fecha ya puesta se mueve.
 // v10 (16/12, Pedro): «Difícil» nunca coincide con otro botón. En la escalera no baja de 12 h (antes, desde 15 min o 12 h daba los
 // mismos 15 min que «Otra vez»); tras un fallo en repaso da siempre menos que «Bien» (12 h, 1 o 2 días cuando «Bien» da 1, 2 o 3).
 // Ninguna fecha ya puesta se mueve.
-// v9 (12/12): modo examen. Con fecha de examen (examDate), en los 60 días anteriores el tope baja poco a poco: 7 + días que faltan / 3
-// (a 30 días, 17; a 21, 14; a 9, 10; nunca menos de 7 ni más del tope elegido). Así, en la recta final cada tarjeta sale varias
-// veces y la última vez cae cerca del examen. Pasado el examen, todo vuelve a lo normal. Ninguna fecha ya puesta se mueve.
 // v8 (11/12): (1) Tras un fallo, la vuelta en repaso también acelera: cada «Bien» seguido suma 1, 2, 2, 3, 3… días (antes +1)
 // hasta el tope. (2) Las tarjetas que ya van al tope pueden adelantarse hasta 8 días si el día está más libre (antes 2), con
 // poca penalización: así el lunes y el martes, que no reciben tarjetas del domingo, dejan de quedarse cortos y el viernes y el
@@ -33,7 +34,7 @@ export const DEFAULT_CONFIG = Object.freeze({
   relearningStepMs: 15*60_000,
   globalNewLimit: null, // null = todas las nuevas (2/12)
   minimumNewWithBacklog: 0,
-  maxInterval: 16, // tope de días entre dos repasos
+  maxInterval: 16, // tope entre dos repasos (días de estudio)
   calendarMode: 'strict', // calendario estricto (3/12): días de calendario, tope que nunca se pasa, nunca en descanso (se adelanta)
   capacityTarget: Infinity, // sin tope de repasos (2/12)
   capacityAdaptive: Infinity
@@ -64,6 +65,9 @@ export function nextEffectiveDay(key,calendar=DEFAULT_CONFIG.week,include=false)
   for(let i=0;i<370;i++,n++){const k=keyFromDayNumber(n);if(effectiveFactor(k,calendar)>0)return k;}
   throw new Error('No se encuentra un día efectivo en los próximos 370 días');
 }
+// Cuántos días de estudio hay después de «from» y hasta «to» incluido, y cuál es el n-ésimo después de «from» (negativo, antes).
+export function diasDeEstudio(from,to,calendar=DEFAULT_CONFIG.week){let n=0;for(let d=dayNumber(from)+1,b=dayNumber(to);d<=b;d++)if(effectiveFactor(keyFromDayNumber(d),calendar)>0)n++;return n;}
+export function shiftEffective(key,k,calendar=DEFAULT_CONFIG.week){let n=dayNumber(key),left=Math.abs(k),step=k<0?-1:1;for(let i=0;i<800&&left>0;i++){n+=step;if(effectiveFactor(keyFromDayNumber(n),calendar)>0)left--;}return keyFromDayNumber(n);}
 // Días de estudio con peso (3/12, decisión del usuario): la jornada completa cuenta 1, la media jornada 0,5 y el descanso 0.
 // Un intervalo de N días termina en el primer día de estudio en que la suma de pesos llega a N.
 export function addEffectiveDays(fromKey,count,calendar=DEFAULT_CONFIG.week){
@@ -116,21 +120,23 @@ export function strictDay(start,n,calendar=DEFAULT_CONFIG.week,load=null,max=16)
   // Sin hueco antes (p. ej., 1 día desde el sábado con el domingo de descanso): el primer día de estudio después.
   return nextEffectiveDay(keyFromDayNumber(nominal),calendar,true);
 }
-export function dueFromInterval(answeredAt,interval,calendar=DEFAULT_CONFIG.week,timeZone=DEFAULT_CONFIG.timezone,load=null,natural=false,strict=false,max=16){
+// v11: lo mismo en días de estudio (método Monkey). Con los descansos fuera de la cuenta, ningún día de la semana se queda corto.
+export function estudioDay(start,n,calendar=DEFAULT_CONFIG.week,load=null,max=16){
+  const w=load?balanceWindow(n):0;let k=start,best=null,bestScore=Infinity;
+  for(let m=1;m<=Math.min(Math.max(n,max),n+w);m++){k=nextEffectiveDay(k,calendar);if(m<n-w)continue;const off=m-n;
+    const score=((Number(load?.(k))||0)+1)/Math.pow(effectiveFactor(k,calendar),1.25)*(1+.08*Math.abs(off))+(off>0?1e-6:0)+Math.abs(off)*1e-7;if(score<bestScore){bestScore=score;best=k;}}
+  return best;
+}
+export function dueFromInterval(answeredAt,interval,calendar=DEFAULT_CONFIG.week,timeZone=DEFAULT_CONFIG.timezone,load=null,natural=false,strict=false,max=16,estudio=false){
   if(interval<DAY_MS)return {dueAt:answeredAt+interval,dueDay:localDayKey(answeredAt+interval,timeZone),kind:'short'};
   const start=localDayKey(answeredAt,timeZone);
-  const n=Math.max(1,Math.round(interval/DAY_MS)),dueDay=strict?strictDay(start,n,calendar,load,max):balancedDay(start,n,calendar,load,natural);
+  const n=Math.max(1,Math.round(interval/DAY_MS)),dueDay=estudio?estudioDay(start,n,calendar,load,max):strict?strictDay(start,n,calendar,load,max):balancedDay(start,n,calendar,load,natural);
   return {dueAt:instantForDayStart(dueDay,timeZone),dueDay,kind:'calendar'};
 }
 // Convierte un mapa {día: nº de tarjetas} en la función de carga que usa el reparto.
 export function loadFn(dueLoad){if(!dueLoad)return null;if(typeof dueLoad==='function')return dueLoad;return k=>dueLoad[k]||0;}
 // v8: la escalera de días llega hasta el tope que elija la persona (antes se quedaba en 15 días aunque el tope fuera mayor,
 // y la tarjeta saltaba de golpe de 15 al tope). Si los últimos escalones van de día en día, se alargan igual hasta tope − 1.
-// Tope del modo examen (v9): sin fecha, o con el examen a más de 60 días o ya pasado, el tope de siempre.
-export function topeExamen(max,examDate,answeredAt=Date.now(),timezone=DEFAULT_CONFIG.timezone){
-  if(!examDate||!/^\d{4}-\d{2}-\d{2}$/.test(String(examDate)))return max;
-  const faltan=dayNumber(examDate)-dayNumber(localDayKey(answeredAt,timezone));
-  if(faltan<0||faltan>60)return max;return Math.max(Math.min(max,7),Math.min(max,7+Math.floor(faltan/3)));}
 export function escaleraHasta(steps=LEARNING_STEPS,max=16){
   const out=steps.filter(ms=>ms<max*DAY_MS),n=out.length;
   if(n>=2&&out[n-1]>=DAY_MS&&out[n-1]-out[n-2]===DAY_MS)for(let d=out[n-1]/DAY_MS+1;d<max;d++)out.push(d*DAY_MS);
@@ -165,7 +171,7 @@ export function fsrsSteps(cfg={}){const ok=a=>Array.isArray(a)&&a.every(x=>Numbe
 // Intervalo de «Difícil» en un paso, como Anki: media de los dos primeros, o 1,5× si solo hay uno (máximo +1 día).
 const hardStep=(steps,k)=>k===0?(steps.length>1?Math.round((steps[0]+steps[1])/2):Math.min(Math.round(steps[0]*1.5),steps[0]+DAY_MS)):steps[k];
 function answerFsrs(card,grade,answeredAt,cfg){
-  const c={...card};delete c.catchUp;delete c.catchFrom;const fromPhase=c.phase||'new',g=G[grade]||3,MAX=topeExamen(clamp(Math.round(Number(cfg.fsrsMaxInterval)||365),2,36500),cfg.examDate,answeredAt,cfg.timezone),ret=clamp(Number(cfg.desiredRetention)||.9,.7,.99);
+  const c={...card};delete c.catchUp;delete c.catchFrom;const fromPhase=c.phase||'new',g=G[grade]||3,MAX=clamp(Math.round(Number(cfg.fsrsMaxInterval)||365),2,36500),ret=clamp(Number(cfg.desiredRetention)||.9,.7,.99);
   const {learning:LS,relearning:RS}=fsrsSteps(cfg),tz=cfg.timezone||DEFAULT_CONFIG.timezone;
   // Días transcurridos como en Anki: por cambio de día (no por horas). 0 = mismo día.
   const days=c.lastAnsweredAt?Math.max(0,dayNumber(localDayKey(answeredAt,tz))-dayNumber(localDayKey(c.lastAnsweredAt,tz))):0;
@@ -220,16 +226,17 @@ export function answerCard(card,grade,answeredAt=Date.now(),config={}){
   c.recentHistory=[...(c.recentHistory||[]),{grade,score,answeredAt}].slice(-10);
   if(fromPhase==='review'&&grade==='again')c.reviewFailures=(c.reviewFailures||0)+1;
   let intervalMs,graduated=false;
-  const strict=cfg.calendarMode==='strict',natural=cfg.calendarMode==='natural'||strict,MAX=topeExamen(clamp(Math.round(Number(cfg.maxInterval)||16),2,60),cfg.examDate,answeredAt,cfg.timezone),late=elapsedEffectiveDays(card.lastAnsweredAt,answeredAt,cfg.week,cfg.timezone,natural);
+  const strict=cfg.calendarMode==='strict',natural=cfg.calendarMode==='natural'||strict,MAX=clamp(Math.round(Number(cfg.maxInterval)||16),2,60);
+  const ultimo=card.lastAnsweredAt?localDayKey(card.lastAnsweredAt,cfg.timezone):null,late=!strict?elapsedEffectiveDays(card.lastAnsweredAt,answeredAt,cfg.week,cfg.timezone,natural):ultimo?diasDeEstudio(ultimo,localDayKey(answeredAt,cfg.timezone),cfg.week):0;
   // Días de retraso reales: los que pasaron más allá del día que se le asignó (el reparto puede mover ±1–2 días sin que eso cuente como retraso).
-  const planned=Number.isFinite(card.dueGap)?card.dueGap:null,overdueBy=d=>Math.max(0,late-(planned??d));
+  const planned=strict&&ultimo&&card.dueDay&&card.dueKind!=='short'?diasDeEstudio(ultimo,card.dueDay,cfg.week):Number.isFinite(card.dueGap)?card.dueGap:null,overdueBy=d=>Math.max(0,late-(planned??d));
   if(fromPhase==='new'){
     c.phase='learning';c.stepIndex=0;c.bienSeguidas=0;
     if(grade==='again'){c.stepIndex=0;intervalMs=cfg.learningSteps[0];}
     else if(grade==='hard'){c.stepIndex=1;intervalMs=cfg.learningSteps[1];}
     else {c.stepIndex=2;intervalMs=cfg.learningSteps[2];}
   } else if(fromPhase==='learning'){
-    const steps=escaleraHasta(cfg.learningSteps,MAX),k=Math.min(c.stepIndex||0,steps.length-1);// v9: si el tope baja (modo examen), un escalón que ya no existe cuenta como el último
+    const steps=escaleraHasta(cfg.learningSteps,MAX),k=Math.min(c.stepIndex||0,steps.length-1);// si el tope baja, un escalón que ya no existe cuenta como el último
     if(grade==='again'){c.bienSeguidas=0;
       const stepMs=steps[k]||0;
       if(stepMs>=2*DAY_MS){c.phase='relearning';c.stepIndex=0;c.frozenInterval=clamp(Math.round(stepMs/DAY_MS),1,MAX);c.lapses=(c.lapses||0)+1;intervalMs=cfg.relearningStepMs;}
@@ -255,8 +262,8 @@ export function answerCard(card,grade,answeredAt=Date.now(),config={}){
   if(c.phase==='relearning'&&intervalMs<DAY_MS)c.nominalInterval=0;
   c.plannedDay=null;
   c.calendarConfigVersion=cfg.calendarConfigVersion||c.calendarConfigVersion||1;
-  const due=dueFromInterval(answeredAt,intervalMs,cfg.week,cfg.timezone,loadFn(cfg.dueLoad),natural,strict,MAX);
-  c.dueAt=due.dueAt;c.dueDay=due.dueDay;c.dueKind=due.kind;c.dueGap=due.kind==='calendar'?elapsedEffectiveDays(answeredAt,due.dueAt,cfg.week,cfg.timezone,natural):null;c.reviewCount=(c.reviewCount||0)+1;
+  const due=dueFromInterval(answeredAt,intervalMs,cfg.week,cfg.timezone,loadFn(cfg.dueLoad),natural,strict,MAX,strict);
+  c.dueAt=due.dueAt;c.dueDay=due.dueDay;c.dueKind=due.kind;c.dueGap=due.kind!=='calendar'?null:strict?diasDeEstudio(localDayKey(answeredAt,cfg.timezone),due.dueDay,cfg.week):elapsedEffectiveDays(answeredAt,due.dueAt,cfg.week,cfg.timezone,natural);c.reviewCount=(c.reviewCount||0)+1;
   c.revision=(c.revision||0)+1;c.updatedAt=answeredAt;
   return {card:c,fromPhase,toPhase:c.phase,intervalMs,due,graduated};
 }

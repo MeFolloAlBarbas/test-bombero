@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planLoad,prepararReparto,diasQueCaben,semanaMasCargada,studySpan,countStudyDays,mixByDeck,previsionCarga} from '../monkey/reparto.js';
-import {keyFromDayNumber,dayNumber,effectiveFactor,answerCard,strictDay} from '../monkey/core.js';
+import {planLoad,prepararReparto,diasQueCaben,semanaMasCargada,studySpan,mixByDeck,previsionCarga} from '../monkey/reparto.js';
+import {keyFromDayNumber,dayNumber,effectiveFactor,answerCard,strictDay,diasDeEstudio} from '../monkey/core.js';
 
 const week={1:1,2:1,3:1,4:1,5:1,6:.5,0:0},tz='Europe/Madrid',today='2026-12-07'; // lunes
 function deck({rev=600,fresh=1000,late=0}={}){const t0=dayNumber(today),cards=[];
@@ -59,7 +59,7 @@ test('reparto: con studyDays, «días» cuenta solo días de estudio (los doming
   // Desde el jueves 3/12 con domingo de descanso: 16 días de estudio llegan hasta el lunes 21/12 (19 de calendario).
   const r=planLoad({cards:deck({fresh:500,late:100}),today:'2026-12-03',days:16,config:{week,timezone:tz},studyDays:true});
   assert.ok(r.ok);assert.equal(r.days,16);assert.equal(r.studyDays,16);assert.equal(r.span,19);assert.equal(r.end,'2026-12-21');
-  assert.equal(countStudyDays('2026-12-03',r.end,week),16);
+  assert.equal(diasDeEstudio('2026-12-02',r.end,week),16);
   assert.equal(Object.values(r.quota).reduce((a,b)=>a+b,0),500);
   for(const k of Object.keys(r.quota))assert.ok(k<=r.end);
   // Sin la opción, sigue contando días de calendario.
@@ -96,7 +96,8 @@ test('v8: la previsión no echa al sábado todo lo del domingo (media jornada, l
   const p=previsionCarga({cards,today,days:16,config:{week,timezone:'Europe/Madrid',maxInterval:16},fail:{new:0,learning:0,review:0}});
   const seg=p.slice(7,14),sab=seg.find(x=>new Date(x.day+'T12:00:00Z').getUTCDay()===6),lab=seg.filter(x=>x.factor===1);
   const media=lab.reduce((a,x)=>a+x.total,0)/lab.length;
-  assert.ok(sab.total<=media*.75,`sábado ${sab.total.toFixed(0)} frente a ${media.toFixed(0)} entre semana`);
+  // v11: en días de estudio, la tanda de prueba se reparte también en la semana siguiente; en régimen, el sábado se queda en la mitad.
+  assert.ok(sab.total<=media*.85,`sábado ${sab.total.toFixed(0)} frente a ${media.toFixed(0)} entre semana`);
 });
 
 test('reparto: mover la fecha con prepararReparto da lo mismo que calcular cada plazo desde cero, también con días sueltos',()=>{
