@@ -1,7 +1,7 @@
 // Service Worker único de Test Bombero Madrid: notificaciones + app shell offline.
 // Mantiene el ámbito existente /test-bombero/ y no cachea datos privados ni Firebase.
 const URL_APP = 'https://mefolloalbarbas.github.io/test-bombero/#inicio';
-const APP_CACHE = 'tbm-app-shell-v11';
+const APP_CACHE = 'tbm-app-shell-v12';
 // Solo la carcasa de la app y Monkey. Sin decoder.wasm (2,5 MB: se descarga solo al importar un Anki moderno)
 // ni imágenes pesadas, para no cargar a todos los usuarios.
 const APP_FILES = [
@@ -11,6 +11,8 @@ const APP_FILES = [
   'monkey/search.js','monkey/anki-import.js','monkey/anki-worker.js','monkey/sqlite-reader.js',
   'monkey/zip-reader.js','monkey/backup.js','monkey/media-utils.js','monkey/zstd-decoder.js',
   'monkey/sync.js','monkey/plataforma.js','monkey/drive.js','monkey/reparto.js','monkey/guiado.js','monkey/mnemo.js','monkey/mnemo-palabras.json','monkey/anki-export.js','monkey/sqlite-writer.js','monkey/territorio.js','monkey/territorio-app.js','monkey/territorio-app.css',
+  'monkey/coleccion.js','monkey/sesion.js','monkey/colores.js','monkey/note-types.js','monkey/encuadre.js',
+  'texto.js','dia.js','progreso.js','banco.js','temas.js','cuenta.js','ranking.js','ascii.js',
   'monkey/vendor/zstd/wasm_exec.js','monkey/monkey.css',
   'img/favicon.png','img/icon-192.png','img/icon-512.png'
 ];

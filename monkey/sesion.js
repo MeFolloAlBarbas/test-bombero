@@ -1,0 +1,329 @@
+// Sesión de estudio de Monkey (17/12/2026, último paso de la revisión de arquitectura).
+// Manda en la lista de hoy: qué tarjetas entran, cuál sale ahora, qué se guarda al responder y cómo se deshace. No pinta nada: main.js
+// enseña lo que esta pieza decide. Es la única que escribe en «tasks» y «sessions»; nadie más fabrica tareas a mano.
+//   const s = crearSesion({ cache, base, reglas });
+//   await s.abrir(mazos);                     // Set con los ids de los mazos que se estudian
+//   const carta = await s.siguiente();        // la que toca, o null si hoy no queda nada
+//   const r = await s.responder('good', carta, { config });   // { guardado, deshacer } · { enOtroSitio } · { repetida }
+//   await s.siguiente('good');                // tras responder: usa la lista ya leída y manda «Otra vez» al final
+//   await s.deshacer(r.deshacer);             // vuelve la tarjeta, su tarea y el resumen del día
+// Para leer: s.fila (la sesión de hoy, null si no hay), s.ambito, s.tareas (pendientes del ámbito), s.extras y s.proxima (la siguiente que espera).
+// base(): la base de datos abierta. reglas: lo que deciden los ajustes (reparto, techo, límite de nuevas); ver REGLAS en main.js.
+// El orden, los intervalos y los contadores no se deciden aquí: están en core.js y planner.js.
+// Pruebas en tests/sesion.test.js, con la base de datos de verdad en memoria.
+import { classifyCard, createOperationId, deferTask, localDayKey, nextEffectiveDay, orderTaskQueue, respondidaTrasTarea, tareaCaducada } from './core.js?v=1797461901';
+import { closePriorSessions, createDailySession, getAll, getOne, getTasksForSession, markIntroducedAtomic, pendientesDe, putOne, saveAnswerAtomic } from './storage.js?v=1797461901';
+import { estimateObservedCosts } from './planner.js?v=1797461901';
+import { faltaTexto } from './plataforma.js?v=1797461901';
+
+// Con «todas las nuevas» no se crean miles de tareas de golpe: se van añadiendo de tanda en tanda (los contadores muestran todas).
+export const TANDA_NUEVAS = 40;
+
+export function crearSesion({ cache, base, reglas }) {
+  let fila = null, ambito = new Set(), tareas = [], tarea = null, extras = [], proxima = null, ultimaId = null, dispositivo = {};
+  // Lista de hoy ya leída: se lee con la tarjeta en pantalla para no esperarla al responder. Vale solo si nadie ha escrito en «tasks» desde
+  // entonces (db.tareasV, en storage.js: cuenta cualquier escritura).
+  let leidas = null;
+
+  const enMemoria = id => cache.cards.find(c => c.id === id);
+  const dentro = t => ambito.has(t.deckId);
+  const leer = () => getTasksForSession(base(), fila.id);
+  const pendientes = filas => { tareas = pendientesDe(filas, [...ambito]); };
+  const alDia = () => leidas && leidas.s === fila?.id && leidas.v === base().tareasV ? leidas.filas : null;
+  const trasLaUltima = filas => filas.reduce((n, t) => Math.max(n, t.order ?? 0), 0) + 1;
+
+  // Todo lo que cambia la lista de hoy pasa por aquí, en una sola escritura: tareas nuevas o cambiadas, las que se quitan y la propia sesión.
+  async function escribe(filas, { quitar = [], sesion = false } = {}) {
+    if (!filas.length && !quitar.length && !sesion) return;
+    const tx = base().transaction(['tasks', 'sessions'], 'readwrite');
+    const fin = new Promise((si, no) => { tx.oncomplete = () => si(); tx.onerror = tx.onabort = () => no(tx.error || new Error('No se ha podido guardar la lista de hoy.')); });
+    for (const t of filas) tx.objectStore('tasks').put(t);
+    for (const t of quitar) tx.objectStore('tasks').delete(t.id);
+    if (sesion) tx.objectStore('sessions').put(fila);
+    await fin;
+  }
+  function nuevaTarea(c, marca, resto) {
+    const grupo = classifyCard(c, reglas.hoy()) || 'review';
+    return { id: `${fila.id}:${marca}`, sessionId: fila.id, cardId: c.id, deckId: c.deckId, category: grupo, originCategory: grupo, dueAt: c.dueAt || 0, dueDay: c.dueDay || null, status: 'pending', createdAt: Date.now(), ...resto };
+  }
+  const reabre = () => { fila.status = 'active'; delete fila.completedAt; };
+
+  // ----- Abrir y cerrar -----
+  // Un solo plan al día para toda la colección: abrir otro mazo no multiplica lo que toca hoy.
+  async function abrir(mazos) {
+    const db = base(), dia = reglas.hoy();
+    ultimaId = null; proxima = null; ambito = mazos;
+    const hecha = await getOne(db, 'sessions', `${dia}:__global__`);
+    if (hecha) fila = hecha;
+    else {
+      await closePriorSessions(db, dia);
+      const plan = reglas.planDeHoy(dia);
+      if (reglas.todasLasNuevas(dia)) { let n = 0; plan.tasks = plan.tasks.filter(t => t.kind !== 'new' || n++ < TANDA_NUEVAS); }
+      await ponerFechas(plan, dia);
+      fila = await createDailySession(db, { deckId: '__global__', day: dia, tasks: plan.tasks, capacity: plan.capacity, theoreticalLoadCost: plan.theoreticalLoadCost });
+      const esperan = reglas.esperan();
+      if (esperan?.size) { fila.esperan = [...esperan]; await escribe([], { sesion: true }); }
+    }
+    await reponerEsperas();
+    await completarNuevas(dia);
+  }
+  function cerrar() { fila = null; tareas = []; ambito = new Set(); tarea = null; proxima = null; }
+
+  // Marca el día planificado de las tarjetas asignadas, en una sola escritura.
+  async function ponerFechas(plan, dia) {
+    const hoy = new Set(plan.tasks.map(t => t.cardId)), luego = new Set(plan.deferred || []), siguienteDia = nextEffectiveDay(dia, cache.settings.week), cambios = [];
+    for (const c of cache.cards) {
+      let para = c.plannedDay ?? null;
+      if (hoy.has(c.id)) para = dia; else if (luego.has(c.id)) para = siguienteDia; else if (para && para < dia && c.dueDay && c.dueDay > dia) para = null;
+      if (para !== (c.plannedDay ?? null)) cambios.push([c, para]);
+    }
+    if (!cambios.length) return;
+    const tx = base().transaction('cards', 'readwrite'), st = tx.objectStore('cards'), ahora = Date.now();
+    const fin = new Promise((si, no) => { tx.oncomplete = () => si(); tx.onerror = tx.onabort = () => no(tx.error || new Error('No se ha podido guardar el plan de hoy.')); });
+    for (const [c, para] of cambios) {
+      const q = st.get(c.id);
+      q.onsuccess = () => { const f = q.result || { ...c }; f.previousPlannedDay = f.plannedDay ?? null; f.plannedDay = para; f.planDateChangedAt = ahora; f.revision = (f.revision || 0) + 1; st.put(f); };
+      c.plannedDay = para; c.revision = (c.revision || 0) + 1;
+    }
+    await fin;
+  }
+
+  // Si el techo sube o se quita con el día empezado, las que esperaban vuelven a la lista de hoy.
+  async function reponerEsperas() {
+    if (!fila?.esperan?.length) return;
+    const aun = reglas.esperan(), vuelven = fila.esperan.filter(id => !aun?.has(id));
+    if (!vuelven.length) return;
+    const dia = reglas.hoy(), porId = new Map(cache.cards.map(c => [c.id, c])), todas = await leer(), hay = new Set(todas.map(t => t.cardId)), meter = [];
+    let order = trasLaUltima(todas);
+    for (const id of vuelven) { const c = porId.get(id); if (c && !hay.has(id) && c.dueDay && c.dueDay <= dia && classifyCard(c, dia)) meter.push(nuevaTarea(c, `${id}:${c.dueAt || c.dueDay}`, { kind: 'due', order: order++, day: dia })); }
+    fila.esperan = fila.esperan.filter(id => aun?.has(id));
+    await escribe(meter, { sesion: true });
+  }
+
+  // Con «todas las nuevas» o con reparto, mantiene siempre unas cuantas nuevas preparadas de los mazos que se estudian.
+  // Devuelve true si ha añadido alguna. «filas»: la lista de hoy, si ya está leída.
+  async function completarNuevas(dia = reglas.hoy(), filas = null) {
+    const cupo = reglas.cupo(dia);
+    if ((cupo == null && !reglas.todasLasNuevas(dia)) || !fila || (reglas.descanso() && !(fila.extended > 0))) return false;
+    const ses = fila, todas = filas || await leer(), hay = new Set(todas.map(t => t.cardId));
+    if (fila !== ses) return false;
+    const preparadas = todas.filter(t => t.status === 'pending' && t.kind === 'new' && dentro(t)).length;
+    const caben = (cupo != null ? Math.min(TANDA_NUEVAS, cupo - reglas.empezadasHoy()) : TANDA_NUEVAS) - preparadas;
+    if (caben <= 0) return false;
+    const mazos = reglas.mazos(), libres = cache.cards.filter(c => c.phase === 'new' && (!mazos || mazos.has(c.deckId)) && !c.deletedAt && !c.suspended && !c.orphan && !c.conflict && !hay.has(c.id) && dentro(c));
+    if (!libres.length) return false;
+    const nuevas = reglas.repartirNuevas(libres, dia).filter(t => t.kind === 'new').slice(0, caben), ahora = Date.now();
+    let order = trasLaUltima(todas);
+    await escribe(nuevas.map(t => ({ ...t, sourceTaskId: t.id, id: `${fila.id}:${t.cardId}:${t.dueAt || t.dueDay || 'new'}`, sessionId: fila.id, day: dia, status: 'pending', order: order++, createdAt: ahora })));
+    return nuevas.length > 0;
+  }
+
+  // ----- Qué tarjeta toca -----
+  // Las que esperaban unos minutos y ya han vencido pasan a pendientes, las primeras.
+  async function activar(filas = null) {
+    if (!fila) return null;
+    const ses = fila, todas = filas || await leer(), ahora = Date.now(), toca = todas.filter(t => t.status === 'waiting' && t.dueAt <= ahora);
+    for (const t of toca) { t.status = 'pending'; t.kind = 'short'; t.order = -1; }
+    await escribe(toca);
+    if (fila === ses) pendientes(todas);
+    return todas;
+  }
+  // Tareas de antes de poner el techo: se saltan (no se dan por hechas) si la tarjeta hoy espera.
+  const espera = (t, c) => (t.kind === 'due' || t.kind === 'overdue') && reglas.espera(c);
+  // Eliminada, suspendida, sin texto o en espera: se salta, pero si se recupera vuelve a tocar.
+  const seSalta = (t, c) => !!(c.deletedAt || c.suspended || faltaTexto(c) || espera(t, c));
+
+  // La tarjeta que toca ahora. «nota»: la que se acaba de poner, si viene de responder. Si se sale de la sesión mientras decide, devuelve null.
+  async function siguiente(nota = null) {
+    const ses = fila, db = base();
+    if (!ses) return null;
+    let filas = await activar(nota ? alDia() : null);
+    if (fila !== ses) return null;
+    if ((reglas.todasLasNuevas() || reglas.cupo() != null) && tareas.filter(t => t.kind === 'new').length < 10 && await completarNuevas(undefined, filas)) {
+      if (fila !== ses) return null;
+      filas = await leer(); pendientes(filas);
+    }
+    const lleno = reglas.cupoLleno();
+    if (lleno) {
+      const sobran = filas.filter(t => t.status === 'pending' && t.kind === 'new');
+      if (sobran.length) { await escribe([], { quitar: sobran }); tareas = tareas.filter(t => !sobran.includes(t)); }
+    }
+    const porId = new Map(cache.cards.map(c => [c.id, c])), ahora = Date.now(), hoy = reglas.hoy();
+    const salta = t => { const c = porId.get(t.cardId); return !!c && seSalta(t, c); };
+    // Ya respondida después de crear la tarea (en otro dispositivo o por otra tarea) y sin tocarle hoy: antes salía igual, como roja.
+    const caducada = t => tareaCaducada(porId.get(t.cardId), t, ahora, hoy), jubila = t => { t.status = 'done'; t.stale = true; return putOne(db, 'tasks', t); };
+    await reglas.traer(tareas, porId);
+    if (fila !== ses) return null;
+    const cola = [];
+    for (const t of tareas) {
+      if (salta(t) || t.status !== 'pending' || (t.dueAt && t.dueAt > ahora) || (lleno && t.kind === 'new')) continue;
+      if (caducada(t)) { await jubila(t); continue; }
+      cola.push(t);
+    }
+    // «Otra vez» manda esa tarjeta al final también si quedara otra tarea pendiente suya (por ejemplo, de otra sesión).
+    let toca = (nota === 'again' ? deferTask(cola, ultimaId) : cola)[0] || null;
+    if (!toca) {
+      // Si no queda nada por hacer ahora, las que vuelven más tarde HOY salen ya, la más próxima primero: si te toca hoy, la haces hoy.
+      const zona = cache.settings.timezone, todas = await getTasksForSession(db, ses.id);
+      const luego = orderTaskQueue(todas.filter(t => !salta(t) && (t.status === 'waiting' || (t.status === 'pending' && t.dueAt > ahora)) && dentro(t) && t.dueAt && localDayKey(t.dueAt, zona) <= hoy), { lastCardId: ultimaId, lastGrade: nota });
+      for (const t of luego) {
+        if (caducada(t)) { await jubila(t); continue; }
+        t.status = 'pending'; t.kind = 'short'; t.order = -1; await putOne(db, 'tasks', t); toca = t; break;
+      }
+    }
+    if (fila !== ses) return null;
+    tarea = toca;
+    if (!toca) {
+      const quedan = (await getTasksForSession(db, ses.id)).some(t => t.status === 'pending' || t.status === 'waiting');
+      if (!quedan && ses.status !== 'completed') { ses.status = 'completed'; ses.completedAt = Date.now(); await putOne(db, 'sessions', ses); }
+      return null;
+    }
+    let carta = porId.get(toca.cardId) || await getOne(db, 'cards', toca.cardId);
+    if (!carta || carta.conflict) { toca.status = 'done'; if (carta) toca.conflict = true; await putOne(db, 'tasks', toca); return siguiente(nota); }
+    if (!await getOne(db, 'cards', carta.id)) await putOne(db, 'cards', carta);
+    if (carta.phase === 'new' && !carta.introducedDay) { await markIntroducedAtomic(db, carta.id, hoy, await quien()); carta = reglas.vigente(await getOne(db, 'cards', carta.id)) || carta; }
+    return fila === ses ? carta : null;
+  }
+
+  // Como Anki: la siguiente sale en el acto mientras se guarda la respuesta. Esto dice cuál será, sin leer ni escribir nada; siguiente() decide
+  // después igual que siempre y, si eligiera otra, manda. Si cambia el orden allí, hay que cambiarlo aquí. null = mejor esperar.
+  function prevista(actual) {
+    const filas = alDia(), ahora = Date.now(), hoy = reglas.hoy();
+    if (!filas || !tarea || filas.some(t => t.status === 'waiting' && t.dueAt <= ahora)) return null;
+    const lleno = reglas.cupoLleno();
+    for (const t of pendientesDe(filas, [...ambito])) {
+      if (t.id === tarea.id || t.cardId === actual.id || (t.dueAt && t.dueAt > ahora) || (lleno && t.kind === 'new')) continue;
+      const c = enMemoria(t.cardId);
+      if (!c || c.conflict || faltaTexto(c)) return null;
+      if (seSalta(t, c) || tareaCaducada(c, t, ahora, hoy)) continue;
+      return c;
+    }
+    return null;
+  }
+
+  // ----- Responder y deshacer -----
+  async function quien() {
+    const db = base();
+    if (dispositivo.db !== db) dispositivo = { db, id: (await getOne(db, 'meta', 'deviceId'))?.value || 'device' };
+    return dispositivo.id;
+  }
+  async function responder(nota, carta, { config = cache.settings } = {}) {
+    const db = base(), ses = fila, esta = tarea, filas = alDia(), v = db.tareasV, dia = reglas.hoy();
+    const [aparato, guardada, resumen] = await Promise.all([quien(), getOne(db, 'cards', carta.id), getOne(db, 'daily', dia)]);
+    // La fila puede haber cambiado con la tarjeta en pantalla (reparto de fechas, sincronización, otra pestaña). Si no se ha respondido en otro
+    // sitio, se sigue con la fila al día; antes fallaba siempre y no se podía pasar de esa tarjeta.
+    if (guardada && (guardada.revision || 0) !== (carta.revision || 0)) {
+      if ((guardada.lastAnsweredAt || 0) !== (carta.lastAnsweredAt || 0)) { esta.status = 'done'; await putOne(db, 'tasks', esta); return { enOtroSitio: true }; }
+      carta = reglas.vigente(guardada);
+    }
+    const opId = createOperationId(aparato), antes = { card: structuredClone(guardada || carta), task: structuredClone(esta), day: dia, daily: resumen, sessionId: ses.id, opId };
+    const r = await saveAnswerAtomic(db, { cardId: carta.id, grade: nota, sessionId: ses.id, taskId: esta.id, answeredAt: Date.now(), config, deviceId: aparato, operationId: opId, expectedRevision: carta.revision || 0 });
+    if (fila === ses) ultimaId = carta.id;
+    if (r.duplicate) return { repetida: true };
+    r.card = reglas.vigente(r.card);
+    ponCarta(r.card);
+    if (r.review) cache.reviews.push(r.review);
+    const i = cache.daily.findIndex(d => d.day === r.daily.day);
+    if (i >= 0) cache.daily[i] = r.daily; else { cache.daily.push(r.daily); cache.daily.sort((a, b) => a.day < b.day ? -1 : 1); }
+    cache.observedCosts = estimateObservedCosts(cache.daily, { weekFactors: cache.settings.week });
+    // Solo ha escrito esta respuesta: la lista leída sigue valiendo, con estos dos cambios.
+    if (filas && db.tareasV === v + 1) {
+      const k = filas.findIndex(t => t.id === r.task?.id); if (k >= 0) filas[k] = r.task;
+      if (r.vuelve) filas.push(r.vuelve);
+      leidas = { s: ses.id, v: db.tareasV, filas };
+    }
+    return { guardado: r, deshacer: { ...antes, waitingId: `${ses.id}:${r.card.id}:${r.card.dueAt}` } };
+  }
+  function ponCarta(c) { const i = cache.cards.findIndex(x => x.id === c.id); if (i >= 0) cache.cards[i] = c; else cache.cards.push(c); }
+
+  // u: lo que devolvió responder(). Vuelve la tarjeta como estaba (con el texto vigente), su tarea y el resumen del día; devuelve la tarjeta.
+  async function deshacer(u) {
+    const db = base(), carta = reglas.vigente(u.card), tx = db.transaction(['cards', 'reviews', 'daily', 'tasks', 'operations'], 'readwrite'), os = n => tx.objectStore(n);
+    const fin = new Promise((si, no) => { tx.oncomplete = () => si(); tx.onerror = tx.onabort = () => no(tx.error || new Error('No se ha podido deshacer')); });
+    os('cards').put(carta); os('reviews').delete(u.opId); os('operations').delete(u.opId);
+    if (u.waitingId !== u.task.id) os('tasks').delete(u.waitingId);
+    os('tasks').put(u.task);
+    if (u.daily) os('daily').put(u.daily); else os('daily').delete(u.day);
+    await fin;
+    ponCarta(carta);
+    cache.daily = await getAll(db, 'daily');
+    cache.reviews = cache.reviews.filter(x => x.id !== u.opId);
+    if (fila) { pendientes(await leer()); tarea = u.task; }
+    return carta;
+  }
+
+  // ----- Cambios en la lista de hoy -----
+  // Lee la lista con la tarjeta en pantalla (la usa la respuesta) y apunta cuál es la próxima que espera. Devuelve la lista, o null si se ha salido.
+  async function mirarEsperas() {
+    const ses = fila, db = base(), v = db.tareasV;
+    if (!ses) { proxima = null; return null; }
+    const filas = await leer();
+    if (fila !== ses) return null;
+    if (v === db.tareasV) leidas = { s: ses.id, v, filas };
+    proxima = filas.filter(t => t.status === 'waiting' && dentro(t)).sort((a, b) => a.dueAt - b.dueAt)[0] || null;
+    return filas;
+  }
+  // Repasos de estas cartas que tocan ya y no están en la lista de hoy.
+  async function buscarExtras(cartas, filas = null) {
+    const ses = fila;
+    if (!ses) { extras = []; return; }
+    const hay = new Set((filas || await leer()).map(t => t.cardId)), hoy = reglas.hoy(), ahora = Date.now();
+    extras = cartas.filter(c => !hay.has(c.id) && !c.suspended && !c.orphan && !c.conflict && !c.deletedAt && !(c.buried && (!c.buriedUntilDay || c.buriedUntilDay >= hoy)) && c.phase !== 'new' && (c.dueKind === 'short' ? (c.dueAt || Infinity) <= ahora : !!c.dueDay && c.dueDay <= hoy));
+    if (reglas.esperan()) extras = extras.slice(0, 100);   // con techo, las que esperan se ofrecen de 100 en 100
+  }
+  async function estudiarExtras() {
+    if (!fila || !extras.length) return false;
+    const ahora = Date.now(), meter = extras;
+    extras = []; reabre();
+    for (const c of meter) reglas.noEsperar(c);
+    await escribe(meter.map(c => nuevaTarea(c, `extra:${c.id}:${ahora}`, { kind: 'extra', order: ahora })), { sesion: true });
+    return true;
+  }
+  // Ampliar el día de descanso (o la media jornada): «parte» es lo que se suma de jornada.
+  async function ampliar(cartas, parte) {
+    const ahora = Date.now();
+    fila.extended = Math.min(1, (fila.extended || 0) + parte); reabre();
+    await escribe(cartas.map((c, i) => nuevaTarea(c, `extend:${c.id}`, { kind: c.phase === 'new' ? 'new' : 'advanced', dueAt: 0, order: ahora + i })), { sesion: true });
+  }
+  // El reparto ha pasado estas tarjetas (Set de ids) a otro día.
+  async function quitar(ids) {
+    if (!fila) return;
+    const todas = await leer(), fuera = todas.filter(t => t.status === 'pending' && ids.has(t.cardId));
+    await escribe([], { quitar: fuera });
+    pendientes(todas.filter(t => !fuera.includes(t)));
+  }
+  // Se ha quitado el reparto: las que vuelven a tocar hoy entran otra vez.
+  async function devolver(ids) {
+    if (!fila || !ids.length) return;
+    const hoy = reglas.hoy(), zona = cache.settings.timezone, ahora = Date.now(), todas = await leer(), hay = new Set(todas.filter(t => t.status === 'pending').map(t => t.cardId)), meter = [];
+    let order = trasLaUltima(todas);
+    for (const id of ids) {
+      const c = enMemoria(id);
+      if (!c || hay.has(id) || !classifyCard(c, hoy)) continue;
+      const dia = c.dueKind === 'short' ? localDayKey(c.dueAt || ahora, zona) : c.dueDay;
+      if (dia && dia <= hoy) meter.push(nuevaTarea(c, `undo:${id}:${ahora}`, { kind: 'extra', order: order++ }));
+    }
+    await escribe(meter);
+    pendientes([...todas, ...meter]);
+  }
+  // Cambios llegados de otro dispositivo (Set de ids): lo ya respondido allí sale de la lista; lo que vence entra.
+  async function conciliar(tocadas) {
+    if (!fila || !tocadas?.size) return;
+    const todas = await leer(), abiertas = new Set(), porId = new Map(cache.cards.map(c => [c.id, c])), ahora = Date.now(), hoy = reglas.hoy(), cambian = [], entran = [];
+    let order = trasLaUltima(todas);
+    for (const t of todas) if (t.status === 'pending' || t.status === 'waiting') {
+      if (tocadas.has(t.cardId) && respondidaTrasTarea(porId.get(t.cardId), t)) { t.status = 'done'; t.doneElsewhere = true; cambian.push(t); } else abiertas.add(t.cardId);
+    }
+    for (const id of tocadas) {
+      const c = porId.get(id);
+      if (abiertas.has(id) || !c || c.deletedAt || c.suspended || c.conflict || c.phase === 'new') continue;
+      const corta = c.dueKind === 'short';
+      if (corta ? c.dueDay === hoy : c.dueDay && c.dueDay <= hoy) entran.push(nuevaTarea(c, `sync:${id}:${c.dueAt || c.dueDay}`, { kind: corta ? 'short' : 'due', dueAt: corta ? c.dueAt : 0, order: order++, status: corta && c.dueAt > ahora ? 'waiting' : 'pending' }));
+    }
+    await escribe([...cambian, ...entran]);
+    pendientes(await leer());   // se relee: si la tarea ya existía (hecha), la de antes queda sustituida
+  }
+
+  return { abrir, cerrar, siguiente, prevista, responder, deshacer, activar, completarNuevas, mirarEsperas, buscarExtras, estudiarExtras, ampliar, quitar, devolver, conciliar,
+    get fila() { return fila; }, get ambito() { return ambito; }, get tareas() { return tareas; }, get extras() { return extras; }, get proxima() { return proxima; } };
+}

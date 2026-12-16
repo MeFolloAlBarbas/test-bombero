@@ -1,0 +1,164 @@
+// La sesión de estudio entera (monkey/sesion.js) con la base de datos de verdad, en memoria.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { IDBFactory } from 'fake-indexeddb';
+import * as st from '../monkey/storage.js';
+import { DEFAULT_CONFIG, localDayKey, DAY_MS } from '../monkey/core.js';
+import { allocateDay } from '../monkey/planner.js';
+import { crearSesion } from '../monkey/sesion.js';
+
+const HOY = localDayKey(Date.now()), dia = n => localDayKey(Date.now() + n * DAY_MS);
+const repaso = (id, extra = {}) => ({ id, noteId: 'n' + id, deckId: 'm1', phase: 'review', nominalInterval: 10, dueKind: 'calendar', dueDay: HOY, dueAt: Date.now() - 36e5, lastAnsweredAt: Date.now() - 10 * DAY_MS, introducedDay: '2020-01-01', revision: 1, ...extra });
+const nueva = (id, extra = {}) => ({ id, noteId: 'n' + id, deckId: 'm1', phase: 'new', dueKind: 'new', revision: 1, ...extra });
+
+async function monta(cards, ajustes = {}, cambiaReglas = {}) {
+  globalThis.indexedDB = new IDBFactory();
+  const db = await st.openMonkeyDB('sesion'), cache = { cards, daily: [], reviews: [], settings: { ...DEFAULT_CONFIG, week: { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 }, globalNewLimit: null, ...ajustes } };
+  for (const c of cards) await st.putOne(db, 'cards', structuredClone(c));
+  await st.putOne(db, 'meta', { key: 'deviceId', value: 'movil' });
+  const plan = (cartas, day) => allocateDay({ cards: cartas, day, config: { ...cache.settings, capacityTarget: Infinity, capacityAdaptive: Infinity } });
+  const reglas = { hoy: () => HOY, descanso: () => false, vigente: f => f, empezadasHoy: () => cache.cards.filter(c => c.introducedDay === HOY && c.phase !== 'new').length, cupo: () => null, cupoLleno: () => false,
+    todasLasNuevas: () => cache.settings.globalNewLimit == null, mazos: () => null, espera: () => false, esperan: () => null, noEsperar() {}, traer: async () => {}, planDeHoy: d => plan(cache.cards, d), repartirNuevas: (c, d) => plan(c, d).tasks, ...cambiaReglas };
+  const s = crearSesion({ cache, base: () => db, reglas });
+  return { db, cache, s, reglas, tareas: () => st.getAll(db, 'tasks'), carta: id => st.getOne(db, 'cards', id) };
+}
+const estudia = async (s, carta, nota) => { const r = await s.responder(nota, carta); return [await s.siguiente(nota), r]; };
+
+test('responder guarda la tarjeta y pasa a otra; «Otra vez» vuelve al final y la lista se acaba', async () => {
+  const { s, db, cache, carta } = await monta([repaso('a'), repaso('b'), repaso('c')]);
+  await s.abrir(new Set(['m1']));
+  let c = await s.siguiente(); const primera = c.id, vistas = [];
+  [c] = await estudia(s, c, 'again');
+  while (c && vistas.length < 20) { vistas.push(c.id); [c] = await estudia(s, c, 'good'); }
+  assert.equal(vistas.length >= 3, true);
+  assert.equal(new Set(vistas.slice(0, 3)).size, 3);
+  assert.equal(vistas[2], primera, 'la fallada sale la última');
+  assert.equal(s.fila.status, 'completed');
+  assert.equal(s.tareas.length, 0);
+  assert.equal(cache.reviews.length, vistas.length + 1);
+  assert.deepEqual(await carta('a'), cache.cards.find(x => x.id === 'a'), 'memoria y base de datos dicen lo mismo');
+  db.close();
+});
+
+test('la tarjeta que se adelanta en pantalla es la que luego toca', async () => {
+  const { s, db } = await monta([...Array.from({ length: 12 }, (_, i) => repaso('r' + i)), ...Array.from({ length: 60 }, (_, i) => nueva('n' + i, { sourceOrder: i }))]);
+  await s.abrir(new Set(['m1', 'm2']));
+  let c = await s.siguiente(), adelantadas = 0;
+  for (let i = 0; i < 40; i++) {
+    await s.mirarEsperas();
+    const nota = ['good', 'again', 'hard', 'good'][i % 4], guarda = s.responder(nota, c), prev = s.prevista(c);
+    await guarda;
+    const sig = await s.siguiente(nota);
+    if (prev) { adelantadas++; assert.equal(sig.id, prev.id, 'paso ' + i); }
+    c = sig;
+  }
+  assert.ok(adelantadas > 25, String(adelantadas));
+  db.close();
+});
+
+test('deshacer devuelve la tarjeta, su tarea, el resumen del día y quita el repaso', async () => {
+  const { s, db, cache, tareas, carta } = await monta([repaso('a'), repaso('b')]);
+  await s.abrir(new Set(['m1', 'm2']));
+  const c = await s.siguiente(), antes = { carta: await carta(c.id), tareas: await tareas(), dia: await st.getAll(db, 'daily') };
+  const [, r] = await estudia(s, c, 'again');
+  assert.notDeepEqual(await carta(c.id), antes.carta);
+  assert.equal((await tareas()).length, 3, 'la que vuelve dentro de un rato');
+  const vuelta = await s.deshacer(r.deshacer);
+  assert.equal(vuelta.id, c.id);
+  assert.deepEqual(await carta(c.id), antes.carta);
+  assert.deepEqual(await tareas(), antes.tareas);
+  assert.deepEqual(await st.getAll(db, 'daily'), antes.dia);
+  assert.equal(cache.reviews.length, 0);
+  assert.equal((await estudia(s, vuelta, 'good'))[1].guardado.card.id, c.id, 'se puede volver a responder');
+  db.close();
+});
+
+test('si la tarjeta se respondió en otro sitio no se responde dos veces; si solo cambió su plan, sí se guarda', async () => {
+  const { s, db, tareas, carta } = await monta([repaso('a'), repaso('b')]);
+  await s.abrir(new Set(['m1', 'm2']));
+  const c = await s.siguiente();
+  await st.putOne(db, 'cards', { ...await carta(c.id), revision: 9, lastAnsweredAt: Date.now() });
+  assert.deepEqual(await s.responder('good', c), { enOtroSitio: true });
+  assert.equal((await st.getAll(db, 'reviews')).length, 0);
+  const d = await s.siguiente();
+  assert.notEqual(d.id, c.id);
+  await st.putOne(db, 'cards', { ...await carta(d.id), revision: 9 });
+  assert.ok((await s.responder('good', d)).guardado);
+  assert.equal((await tareas()).filter(t => t.status === 'done').length, 2);
+  db.close();
+});
+
+test('con todas las nuevas se preparan de 40 en 40, y con cupo no se pasa de él', async () => {
+  const mazo = () => Array.from({ length: 100 }, (_, i) => nueva('n' + i, { sourceOrder: i }));
+  const uno = await monta(mazo());
+  await uno.s.abrir(new Set(['m1', 'm2']));
+  assert.equal((await uno.tareas()).length, 40);
+  let c = await uno.s.siguiente();
+  assert.equal(c.introducedDay, HOY);
+  for (let i = 0; i < 32; i++) [c] = await estudia(uno.s, c, 'good');
+  assert.ok((await uno.tareas()).filter(t => t.kind === 'new').length > 40);
+  uno.db.close();
+  const dos = await monta(mazo(), { globalNewLimit: 3 }, { cupo: () => 3 });
+  dos.reglas.cupoLleno = () => dos.reglas.empezadasHoy() >= 3;
+  await dos.s.abrir(new Set(['m1', 'm2']));
+  c = await dos.s.siguiente(); const vistas = new Set();
+  while (c && vistas.size < 10) { vistas.add(c.id); [c] = await estudia(dos.s, c, 'good'); }
+  assert.equal(vistas.size, 3);
+  dos.db.close();
+});
+
+test('lo respondido en otro dispositivo sale de la lista y lo que vence entra', async () => {
+  const { s, db, cache, tareas } = await monta([repaso('a'), repaso('b'), repaso('c', { dueDay: dia(5), dueAt: Date.now() + 5 * DAY_MS })]);
+  await s.abrir(new Set(['m1', 'm2']));
+  Object.assign(cache.cards[0], { lastAnsweredAt: Date.now() + 5, dueDay: dia(9), dueAt: Date.now() + 9 * DAY_MS });
+  Object.assign(cache.cards[2], { dueDay: HOY, dueAt: Date.now() - 1 });
+  await s.conciliar(new Set(['a', 'c']));
+  assert.deepEqual(s.tareas.map(t => t.cardId).sort(), ['b', 'c']);
+  assert.equal((await tareas()).find(t => t.cardId === 'a').doneElsewhere, true);
+  db.close();
+});
+
+test('el reparto quita de hoy y devuelve a hoy; extras y ampliar reabren la sesión', async () => {
+  const { s, db, cache } = await monta([repaso('a'), repaso('b'), repaso('x', { deckId: 'm2', dueDay: dia(3), dueAt: Date.now() + 3 * DAY_MS })]);
+  await s.abrir(new Set(['m1', 'm2']));
+  await s.quitar(new Set(['a']));
+  assert.deepEqual(s.tareas.map(t => t.cardId), ['b']);
+  await s.devolver(['a', 'x', 'no-existe']);
+  assert.deepEqual(s.tareas.map(t => t.cardId).sort(), ['a', 'b']);
+  let c = await s.siguiente(); while (c) [c] = await estudia(s, c, 'good');
+  assert.equal(s.fila.status, 'completed');
+  Object.assign(cache.cards.find(y => y.id === 'x'), { dueDay: HOY, dueAt: Date.now() - 1 });
+  await s.buscarExtras(cache.cards);
+  assert.deepEqual(s.extras.map(y => y.id), ['x']);
+  assert.equal(await s.estudiarExtras(), true);
+  assert.equal(s.fila.status, 'active');
+  assert.equal((await s.siguiente()).id, 'x');
+  await s.ampliar([cache.cards[0]], .5);
+  assert.equal((await st.getOne(db, 'sessions', s.fila.id)).extended, .5);
+  db.close();
+});
+
+test('las que el techo dejó esperando no salen, y vuelven si se sube', async () => {
+  let esperan = new Set(['b', 'c']);
+  const { s, db } = await monta([repaso('a'), repaso('b'), repaso('c')], {}, { espera: c => !!esperan?.has(c.id), esperan: () => esperan });
+  await s.abrir(new Set(['m1', 'm2']));
+  let c = await s.siguiente(); assert.equal(c.id, 'a');
+  [c] = await estudia(s, c, 'good'); assert.equal(c, null);
+  esperan = new Set(['c']); s.cerrar(); await s.abrir(new Set(['m1', 'm2']));
+  assert.equal((await s.siguiente()).id, 'b');
+  assert.deepEqual(s.fila.esperan, ['c']);
+  db.close();
+});
+
+test('salir mientras decide la siguiente no falla ni deja nada a medias', async () => {
+  const { s, db } = await monta([repaso('a'), repaso('b')]);
+  await s.abrir(new Set(['m1', 'm2']));
+  const c = await s.siguiente(), guarda = s.responder('good', c); await guarda;
+  const p = s.siguiente('good'); s.cerrar();
+  assert.equal(await p, null);
+  assert.equal(await s.siguiente(), null);
+  assert.equal(await s.mirarEsperas(), null);
+  await s.abrir(new Set(['m1', 'm2']));
+  assert.notEqual((await s.siguiente()).id, c.id);
+  db.close();
+});

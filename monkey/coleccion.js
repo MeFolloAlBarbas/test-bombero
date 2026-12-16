@@ -8,7 +8,7 @@
 //   5. se avisa a la sincronización para que llegue a los otros dispositivos.
 // Antes cada pantalla hacía «guardar → releer todo → pintar» y la sincronización se avisaba solo dentro de la relectura;
 // al quitar la relectura (tirón de la extensión) se perdió el aviso. Aquí ya no se puede olvidar ninguno de los pasos.
-// Los ajustes, las tarjetas sueltas y la papelera también pasan por aquí (16/12). La sesión de estudio (calificar tarjetas) todavía no.
+// Los ajustes, las tarjetas sueltas y la papelera también pasan por aquí (16/12). Desde el 17/12, también las notas editadas. Calificar tarjetas va en sesion.js.
 // Pruebas en tests/coleccion.test.js con adaptadores en memoria.
 
 // cache: el objeto con las listas en memoria (cache.decks, cache.cards…).
