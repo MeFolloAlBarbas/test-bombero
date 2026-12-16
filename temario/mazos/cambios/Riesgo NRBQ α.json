@@ -1,0 +1,19 @@
+{
+ "mazo": "Riesgo NRBQ α",
+ "versiones": [
+  {
+   "version": "1.0",
+   "fecha": "2026-12-16",
+   "tipo": "inicial",
+   "motivo": "Mazo nuevo",
+   "cuentas": {
+    "activas": 677
+   },
+   "añadidas": [],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {}
+  }
+ ]
+}
