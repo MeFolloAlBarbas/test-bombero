@@ -21,6 +21,7 @@ Glosario de los conceptos de la web y del módulo de código que manda en cada u
 
 - **Progreso de Madrid**: el estado `S` de cada persona (estadísticas, fallos, días, guardadas, desempates, tirada, gastos, tachones). Se guarda en el navegador y en Firestore.
 - **Fusión**: al juntar el progreso de dos dispositivos nunca se pierde nada; si una hora está en los dos, gana la local. `progreso.js` (`Progreso.fusionar`).
+- **Mudanza de perfil**: cambiar el PIN o el nombre (o restablecer el PIN desde el Panel) pasa el perfil a otra clave. La antigua queda marcada (`movido`) y no sirve para entrar; los dispositivos que la usaban piden entrar de nuevo, y lo respondido en ellos se junta al entrar. `mudar` en `index.html`; pruebas en `tests/cuenta.test.js`.
 - **Espera de la nube**: las escrituras y lecturas se agrupan cada 2 minutos (`Progreso.ESPERA_NUBE`), para no gastar el plan gratuito de Firebase.
 
 ## CPEIS Toledo · Territorio
