@@ -117,3 +117,12 @@ test('cargas al día: más tarjetas, antes se acaba; y lo que no cabe se dice (P
   assert.equal(m.get(100),null);assert.ok(m.get(800)<m.get(500));
   for(const n of [500,800])assert.ok(semanaMasCargada(plan(m.get(n)))<=n*1.03,`${n} al día no se pasa`);
 });
+
+test('techo en el reparto: ningún día lo pasa, entran todas las nuevas y, si no caben, lo dice',()=>{
+  const plan=prepararReparto({cards:deck({rev:200,fresh:6000}),today,config:{week,timezone:tz,maxInterval:16}}),sin=plan(150),con=plan(150,false,500);
+  assert.ok(sin.peak>500);assert.ok(con.peak<=500);assert.ok(con.exceso>1);
+  for(const x of con.series)assert.ok(x.nuevas+x.repasos<=Math.max(1,500*x.factor)+.5,x.day);
+  assert.equal(Object.values(con.quota).reduce((a,b)=>a+b,0),6000);
+  assert.equal(plan(20,false,200).reason,'techo');
+  const p=previsionCarga({cards:deck({rev:3000,fresh:0}),today,days:16,config:{week,timezone:tz,techoDia:120}});for(const x of p)assert.ok(x.total<=120*x.factor+.01);
+});

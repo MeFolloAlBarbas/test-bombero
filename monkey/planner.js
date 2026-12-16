@@ -1,4 +1,4 @@
-import {DAY_MS,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex,balanceWindow} from './core.js?v=1797460343';
+import {topeExamen,DAY_MS,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex,balanceWindow} from './core.js?v=1797460343';
 
 export function cardCost(card,observed={}){
   if(card.phase==='new')return observed.newPerNewCard??3;
@@ -85,6 +85,29 @@ export function allocateDay({cards,day=localDayKey(),config={},capacityTarget,ca
   const newTasks=[...reservedNew,...additionalNew].map((c,i)=>makeTask(c,'new',i,newCost,day));
   const tasks=[...short.map((c,i)=>makeTask(c,'short',i,cardCost(c,observedCosts),day)),...overdue.map((c,i)=>makeTask(c,'overdue',i,cardCost(c,observedCosts),day)),...dueToday.map((c,i)=>makeTask(c,'due',i,cardCost(c,observedCosts),day)),...advancedSorted.map((c,i)=>makeTask(c,'advanced',i,cardCost(c,observedCosts),day)),...newTasks];
   return {day,capacity,reserved:used,remaining:Math.max(0,capacity-used),theoreticalLoadCost,tasks:tasks.map((t,i)=>({...t,order:i})),pending:countPending(tasks),deferred:[...deferredShort.map(c=>c.id),...deferred.map(c=>c.id)],newIntroduced:newTasks.length,overdue:due.filter(c=>c.dueDay<day).length,overloadedFuture:[...overloaded]};
+}
+/**
+ * Techo de tarjetas al día (Pedro, 16/12; opcional, config.techoDia): si tocan más, salen las que más riesgo tienen de olvidarse y
+ * las demás esperan, aunque pasen del máximo entre repasos. No se cambia ninguna fecha: solo se decide quién sale hoy, igual en todos
+ * los dispositivos. Lo ya respondido hoy ocupa su sitio, así que la lista no varía mientras se estudia.
+ * nuevas: las de hoy (cuentan dentro del techo), o null si no hay límite: entonces entran las que quepan después de los repasos.
+ * Devuelve {esperan:Set de ids, nuevas:número}.
+ */
+export function repartirTecho({cards,day,config={},nuevas=null}){
+  const cfg={...DEFAULT_CONFIG,...config,week:{...DEFAULT_CONFIG.week,...(config.week||{})}},tz=cfg.timezone,hoy=dayNumber(day),f=effectiveFactor(day,cfg.week)||1;
+  const techo=Math.round(Number(cfg.techoDia)*f),max=topeExamen(cfg.scheduler==='fsrs'?Number(cfg.fsrsMaxInterval)||365:Number(cfg.maxInterval)||16,cfg.examDate,instantForDayStart(day,tz),tz);
+  const dias=new Map(),dia=ms=>{const k=Math.floor(ms/900e3);let d=dias.get(k);if(d==null)dias.set(k,d=dayNumber(localDayKey(ms,tz)));return d;};
+  let usados=0;const tocan=[];
+  for(const c of cards){if(c.phase==='new'||c.conflict||!classifyCard(c,day))continue;const ult=c.lastAnsweredAt?dia(c.lastAnsweredAt):null;
+    if(ult===hoy){if(c.introducedDay!==day)usados++;continue;}
+    if(c.dueKind==='short'){if(c.dueAt&&dia(c.dueAt)<=hoy)usados++;continue;}
+    if(!c.dueDay||c.dueDay>day)continue;
+    const n=Math.max(1,Number(c.nominalInterval)||1),van=hoy-(ult??dayNumber(c.dueDay)-n);
+    // Riesgo: días que lleva entre los que le tocaban, y algo más si ya se ha fallado. Si lleva 13 días más que el máximo (29 con 16), la primera.
+    tocan.push({id:c.id,riesgo:van>=max+13?1e6+van:(van+1)/n*(1+.3*(Number(c.lapses)||0))});}
+  const sitio=Math.max(0,techo-usados-(nuevas==null?0:Math.min(nuevas,Math.floor(techo/2))));
+  tocan.sort((a,b)=>b.riesgo-a.riesgo||(a.id<b.id?-1:1));
+  return {esperan:new Set(tocan.slice(sitio).map(x=>x.id)),nuevas:nuevas==null?Math.max(0,techo-usados-tocan.length):Math.min(nuevas,Math.floor(techo/2))};
 }
 export function countPending(tasks){const o={new:0,learning:0,review:0};for(const t of tasks){if(t.status==='done')continue;const k=t.originCategory||t.category;if(k==='new')o.new++;else if(k==='learning'||k==='relearning')o.learning++;else if(k==='review')o.review++;}return o;}
 export function nextShortSteps(cards,now=Date.now(),day=localDayKey()){

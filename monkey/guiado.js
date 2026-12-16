@@ -26,7 +26,7 @@ const desdeClave=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-
 
 // Valor de una tabla por tope (16, 30, 45) para cualquier otro máximo: en línea recta entre los dos más cercanos.
 const entre=(T,x)=>{const t=Math.max(16,Math.min(45,x)),[a,b]=t<=30?[16,30]:[30,45];return T[a]+(T[b]-T[a])*(t-a)/(b-a);};
-export function planGuiado({cartas=5000,tarjetas=null,minutos=null,semana={1:1,2:1,3:1,4:1,5:1,6:.5,0:0},examen=null,tope=null,nuevasDia=null,metodo='monkey',hoy=new Date()}={}){
+export function planGuiado({cartas=5000,tarjetas=null,minutos=null,semana={1:1,2:1,3:1,4:1,5:1,6:1,0:0},examen=null,tope=null,nuevasDia=null,metodo='monkey',hoy=new Date()}={}){
   const W=peso(semana)||1,cap=Math.round(Number(tarjetas)||(Number(minutos)?Number(minutos)/60*RESP_HORA:TARJETAS_POR_DEFECTO)),hoy0=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate());
   const fs=metodo==='fsrs',alDia=tp=>Math.round(cartas/entre(fs?DIV_FSRS:DIV,tp)*5.5/W),cabe=tp=>alDia(tp)<=cap*.85;
   const opciones=TOPES.map(t=>({tope:t,alDia:alDia(t),fallos:(fs?FALLOS_FSRS:FALLOS)[t],cabe:cabe(t)}));
@@ -81,7 +81,7 @@ export function abrirGuiado(root,inicial={}){return new Promise(resolve=>{
   const temario=inicial.temario&&!inicial.temario.completo?inicial.temario:null;
   // Método (12/12, Pedro): al repetir el cuestionario se pregunta, con el que ya usa marcado; la primera vez, Monkey sin preguntar.
   const preguntaMetodo=!!inicial.preguntarMetodo;
-  const st={metodo:inicial.metodo==='fsrs'?'fsrs':'monkey',cartas:Number(inicial.cartas)||0,paso:preguntaMetodo?6:Number(inicial.cartas)>0?2:0,n:inicial.n||null,t:inicial.tarjetas||null,semana:{1:1,2:1,3:1,4:1,5:1,6:.5,0:0,...(inicial.semana||{})},examen:inicial.examen||'',sinExamen:false,tope:preguntaMetodo&&TOPES.includes(Number(inicial.tope))?Number(inicial.tope):null/* la primera vez, el que pida la carga elegida */};
+  const st={metodo:inicial.metodo==='fsrs'?'fsrs':'monkey',cartas:Number(inicial.cartas)||0,paso:preguntaMetodo?6:Number(inicial.cartas)>0?2:0,n:inicial.n||null,t:inicial.tarjetas||null,semana:{1:1,2:1,3:1,4:1,5:1,6:1,0:0,...(inicial.semana||{})},examen:inicial.examen||'',sinExamen:false,tope:preguntaMetodo&&TOPES.includes(Number(inicial.tope))?Number(inicial.tope):null/* la primera vez, el que pida la carga elegida */};
   delete st.semana.dates;st.aj={};
   const w=document.createElement('div');w.className='mk-sheet-wrap mk-guiado-wrap';
   w.innerHTML='<div class="mk-sheet mk-guiado" role="dialog" aria-modal="true" aria-label="Configurar Monkey"></div>';
@@ -139,7 +139,7 @@ export function abrirGuiado(root,inicial={}){return new Promise(resolve=>{
 export function abrirPlanMazos(root,datos,calcular){return new Promise(resolve=>{
   const temario=datos.temario&&!datos.temario.completo?datos.temario:null;
   if(!root)return resolve(null);root.querySelector('.mk-sheet-wrap')?.remove();
-  const st={paso:'mazos',sel:new Set(datos.mazos.map(m=>m.id)),modo:'vez',ext:true,t:CARGAS.includes(datos.tarjetas)?datos.tarjetas:null,semana:{1:1,2:1,3:1,4:1,5:1,6:.5,0:0,...(datos.semana||{})},examen:datos.examen||'',sinExamen:false,res:null,fijo:!!datos.tope,porTope:new Map(),calculo:0,listo:false,aj:{},ritmo:null};
+  const st={paso:'mazos',sel:new Set(datos.mazos.map(m=>m.id)),modo:'vez',ext:true,t:CARGAS.includes(datos.tarjetas)?datos.tarjetas:null,semana:{1:1,2:1,3:1,4:1,5:1,6:1,0:0,...(datos.semana||{})},examen:datos.examen||'',sinExamen:false,res:null,fijo:!!datos.tope,porTope:new Map(),calculo:0,listo:false,aj:{},ritmo:null,techo:!!datos.techo};
   delete st.semana.dates;
   const w=document.createElement('div');w.className='mk-sheet-wrap mk-guiado-wrap';
   w.innerHTML='<div class="mk-sheet mk-guiado" role="dialog" aria-modal="true" aria-label="Cómo quieres estudiar tus mazos"></div>';
@@ -150,11 +150,12 @@ export function abrirPlanMazos(root,datos,calcular){return new Promise(resolve=>
   const titulo=t=>`<h3 class="mk-g-h">${t}</h3><span class="mk-g-bar" aria-hidden="true"></span>`;
   const esc=globalThis.Texto.esc;
   const opt=(on,html,extra='')=>`<button type="button" class="mk-g-opt${on?' on':''}" ${extra}>${html}<span class="mk-g-ok">${ICO_OK}</span></button>`;
-  const resultado=()=>{const r=st.res;if(!r||!r.ok)return '<p class="mk-g-txt warn">No se ha podido calcular el plan. Revisa los días de estudio.</p>';
+  const resultado=()=>{const r=st.res;if(!r||!r.ok)return '<p class="mk-g-txt warn">'+(st.res?.techo?'Con ese techo no da tiempo a empezarlas todas. Baja las nuevas al día o quita el techo.':'No se ha podido calcular el plan. Revisa los días de estudio.')+'</p>';
     const ser=r.series.slice(0,Math.min(r.series.length,32)),mx=Math.max(1,...ser.map(x=>x.nuevas+x.repasos)),h=v=>Math.round(v/mx*92);
-        const aviso=(r.noCabe||r.semana>(elegida().n||0)*1.06)&&!temario;return `<div class="mk-g-glass"><div><b class="mk-g-num">${fmt(r.semana)}</b><span>al día, la semana más cargada</span></div>${r.hoy?`<small>Hoy, ${fmt(r.hoy.nuevas)} nuevas</small>`:''}</div>`+
+        const aviso=!st.techo&&(r.noCabe||r.semana>(elegida().n||0)*1.06)&&!temario,espera=st.techo&&r.exceso>1.75;return `<div class="mk-g-glass"><div><b class="mk-g-num">${fmt(r.semana)}</b><span>al día, la semana más cargada</span></div>${r.hoy?`<small>Hoy, ${fmt(r.hoy.nuevas)} nuevas</small>`:''}</div>`+
         (aviso?`<p class="mk-g-aviso"><b>Acabarás con ≈ ${fmt(r.semana)} al día, más de las ${fmt(elegida().n)} que puedes.</b> Lo que no hagas se irá quedando sin repasar y lo irás olvidando.</p>`:'')+
-        `<div class="mk-g-rows"><div><span>Terminas las nuevas</span><b class="${r.fin>metaDe()?'warn':''}">${fecha(r.fin)}</b></div><div><span>Con todas aprendidas</span><b>≈ ${fmt(planGuiado({cartas:r.cartas,semana:st.semana,tope:eleccion().tope,metodo:r.metodo}).despues)} al día</b></div></div>`+(temario?parcialHTML(temario):'')+(temario||aviso?'':consejoHTML(consejoJulio({nuevas:elegidos().reduce((a,m)=>a+m.nuevas+(st.ext&&m.ext?m.ext.nuevas:0),0),fin:r.fin,semana:st.semana})))+
+        (espera?'<p class="mk-g-aviso"><b>Muchas esperarán demasiado.</b> Las irás olvidando: baja las nuevas al día para acabar más tarde.</p>':'')+
+        `<div class="mk-g-rows"><div><span>Terminas las nuevas</span><b class="${r.fin>metaDe()?'warn':''}">${fecha(r.fin)}</b></div><div><span>Con todas aprendidas</span><b>≈ ${fmt(planGuiado({cartas:r.cartas,semana:st.semana,tope:eleccion().tope,metodo:r.metodo}).despues)} al día</b></div></div>`+(temario?parcialHTML(temario):'')+(temario||aviso||espera?'':consejoHTML(consejoJulio({nuevas:elegidos().reduce((a,m)=>a+m.nuevas+(st.ext&&m.ext?m.ext.nuevas:0),0),fin:r.fin,semana:st.semana})))+
         `<div class="mk-g-chart" style="grid-template-columns:repeat(${ser.length},minmax(0,1fr))" role="img" aria-label="Carga de los próximos ${ser.length} días">${ser.map(x=>x.factor>0?`<div><i class="rv" style="height:${h(x.repasos)}px"></i><i class="nw" style="height:${h(x.nuevas)}px"></i></div>`:'<div><i class="rest"></i></div>').join('')}</div><div class="mk-g-days" style="grid-template-columns:repeat(${ser.length},minmax(0,1fr))">${ser.map(x=>`<span>${LETRA[desdeClave(x.day).getDay()]}</span>`).join('')}</div>`;};
   function pinta(){
     const ps=pasos(),i=ps.indexOf(st.paso);
@@ -168,7 +169,7 @@ export function abrirPlanMazos(root,datos,calcular){return new Promise(resolve=>
         return cargaOpt(n,st.t===n,`Acabas en ${mesDe(o.fin)}${o.aTiempo?'':`, después ${meta==='julio'?'de julio':'del examen'}`}`,st.fijo?'':`Repaso, como mucho cada ${o.tope} días`,!o.aTiempo);}).join('')}${cargaOpt(0,st.t===0,s?(s.aTiempo?`Con ${fmt(s.n)} al día llegas ${meta==='julio'?'a julio':'al examen'}`:`Te ponemos ${fmt(s.n)}, la que antes acaba`):st.listo?'Ninguna de estas te da tiempo':'Calculando…',!s&&st.listo?faltan():'')}</div>`+
       (datos.tope?`<button type="button" class="mk-g-switch${st.fijo?' on':''}" data-fijo role="switch" aria-checked="${st.fijo}"><span>Mantener mi máximo de ${fmt(datos.tope)} días</span><i aria-hidden="true"></i></button>`:'');}
     else if(st.paso==='examen')cuerpo=titulo('¿Tienes fecha de examen?')+`<label class="mk-g-date">Fecha<input type="date" class="mk-sheet-input" value="${st.examen}"></label><button type="button" class="mk-g-opt mk-g-no${st.sinExamen?' on':''}" data-noex>Aún no</button>`;
-    else cuerpo=titulo('Tu plan')+(st.res?.ok&&st.ritmo?`<div class="mk-g-mandos">${mando('nuevas','Nuevas al día',Math.max(st.ritmo.min,Math.min(st.ritmo.max,st.ritmo.n)),st.ritmo.min,st.ritmo.max)}${mando('tope','Repaso, como mucho cada',elegida().tope,Math.min(TOPE_MIN,elegida().tope),Math.max(TOPE_MAX,elegida().tope),' días')}</div>`:'')+`<div data-res>${resultado()}</div>`;
+    else cuerpo=titulo('Tu plan')+(st.ritmo?`<div class="mk-g-mandos">${mando('nuevas','Nuevas al día',Math.max(st.ritmo.min,Math.min(st.ritmo.max,st.ritmo.n)),st.ritmo.min,st.ritmo.max)}${mando('tope','Repaso, como mucho cada',elegida().tope,Math.min(TOPE_MIN,elegida().tope),Math.max(TOPE_MAX,elegida().tope),' días')}<button type="button" class="mk-g-switch${st.techo?' on':''}" data-techo role="switch" aria-checked="${st.techo}"><span class="mk-g-two"><span>No pasar nunca de ${fmt(elegida().n)} al día</span><small>Si tocan más, esperan las que mejor te sabes</small></span><i aria-hidden="true"></i></button></div>`:'')+`<div data-res>${resultado()}</div>`;
     box.innerHTML=`<div class="mk-g-top">${i>0?`<button type="button" class="mk-g-back" data-back aria-label="Atrás">${ICO_ATRAS}</button>`:'<span></span>'}<div class="mk-g-dots">${puntos}</div><span></span></div><div class="mk-g-body">${cuerpo}</div><div class="mk-g-foot">${st.paso==='plan'?'<button type="button" class="mk-g-sec" data-again>Cambiar</button>':''}<button type="button" class="mk-g-pri" data-next ${puede()&&(st.paso!=='plan'||st.res?.ok)?'':'disabled'}>${st.paso==='plan'?'Empezar':'Siguiente'}</button></div>`;
     ponMandos(box,(id,v)=>{if(id==='tope')st.aj.tope=v;else st.aj.dias=st.ritmo.dias(v);try{st.res=calcular.plan(eleccion());}catch(e){console.warn('[Monkey] plan de mazos',e);st.res=null;}return resultado();});
     const inp=box.querySelector('input[type=date]');if(inp)inp.oninput=()=>{st.examen=inp.value;st.sinExamen=false;box.querySelector('[data-next]').disabled=!puede();box.querySelector('[data-noex]')?.classList.remove('on');};
@@ -178,7 +179,7 @@ export function abrirPlanMazos(root,datos,calcular){return new Promise(resolve=>
   const metaDe=()=>st.examen||consejoJulio({nuevas:0,semana:st.semana}).julio,opcion=n=>n?elegirCarga(st.porTope,n,metaDe()):cargaSugerida(st.porTope,metaDe());
   // Si no cabe de ninguna forma: el máximo más largo y la fecha más lejana, y el plan lo avisa.
   const elegida=()=>opcion(st.t)||{n:st.t||TARJETAS_POR_DEFECTO,tope:Math.max(...st.porTope.keys()),dias:null};
-  const eleccion=()=>{const o=elegida();return {...base(),tarjetas:o.n,tope:st.aj.tope||o.tope,dias:st.aj.dias||o.dias};};
+  const eleccion=()=>{const o=elegida();return {...base(),tarjetas:o.n,techo:st.techo?o.n:0,tope:st.aj.tope||o.tope,dias:st.aj.dias||o.dias};};
   // Las respuestas se van rellenando: primero con el máximo más corto, y solo se prueban los demás si hacen falta.
   const calcularOpciones=()=>{const vez=++st.calculo;st.porTope=new Map();st.listo=false;const topes=st.fijo?[datos.tope]:[...TOPES];
     const sigue=()=>{if(vez!==st.calculo||!w.isConnected)return;const t=topes.shift();
@@ -192,7 +193,7 @@ export function abrirPlanMazos(root,datos,calcular){return new Promise(resolve=>
   box.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
     if(b.dataset.m){st.sel.has(b.dataset.m)?st.sel.delete(b.dataset.m):st.sel.add(b.dataset.m);pinta();}
     else if(b.dataset.modo){st.modo=b.dataset.modo;pinta();}else if(b.dataset.ext){st.ext=b.dataset.ext==='true';pinta();}
-    else if(b.dataset.t){st.t=Number(b.dataset.t);pinta();}else if(b.hasAttribute('data-fijo')){st.fijo=!st.fijo;calcularOpciones();pinta();}
+    else if(b.dataset.t){st.t=Number(b.dataset.t);pinta();}else if(b.hasAttribute('data-techo')){st.techo=!st.techo;b.classList.toggle('on',st.techo);b.setAttribute('aria-checked',st.techo);try{st.res=calcular.plan(eleccion());}catch(e){console.warn('[Monkey] plan de mazos',e);st.res=null;}box.querySelector('[data-res]').innerHTML=resultado();box.querySelector('[data-next]').disabled=!st.res?.ok;}else if(b.hasAttribute('data-fijo')){st.fijo=!st.fijo;calcularOpciones();pinta();}
     else if(b.hasAttribute('data-noex')){st.sinExamen=true;st.examen='';pinta();}
     else if(b.hasAttribute('data-back'))ir(-1);else if(b.hasAttribute('data-again')){st.paso='mazos';pinta();}
     else if(b.hasAttribute('data-next')){if(st.paso==='plan')fin(eleccion());else ir(1);}};

@@ -33,7 +33,7 @@ const COUNTERS=['reviewCount','lapses','reviewFailures','totalResponses','totalA
 const TIMES=['dueAt','lastAnsweredAt','firstAnsweredAt','introducedAt'];
 const DEFAULTS={phase:'new',nominalInterval:0,dueAt:0,dueKind:'new',sourceReviewCount:0,monkeyReviewCount:0,monkeyAgain:0,monkeyHard:0,monkeyGood:0,monkeyLapses:0,monkeyScoreSum:0,reviewCount:0,lapses:0,reviewFailures:0,totalResponses:0,totalAgain:0,totalHard:0,totalGood:0,scoreSum:0};
 const LOCAL_ONLY=new Set(['revision','plannedDay','previousPlannedDay','planDateChangedAt','monkeyHistory','orphan','conflict','generation','key','deckPath','deckName','recentHistory']);
-const SETTINGS_KEYS=['week','globalNewLimit','minimumNewWithBacklog','cardTheme','timezone','calendarConfigVersion','calendarMode','maxInterval','scheduler','schedulerChosen','fsrsMaxInterval','desiredRetention','loadPlan','examDate','minutosDia','tarjetasDia'];
+const SETTINGS_KEYS=['week','globalNewLimit','minimumNewWithBacklog','cardTheme','timezone','calendarConfigVersion','calendarMode','maxInterval','scheduler','schedulerChosen','fsrsMaxInterval','desiredRetention','loadPlan','examDate','minutosDia','tarjetasDia','techoDia'];
 const THROTTLE_MS=5*60_000,MAX_LOG=250,KEEP_LOG_MS=14*864e5,MAX_ENTRY=1500,MAX_BYTES=700_000,DAILY_DAYS=90;
 // Reparte [clave, valor] en grupos que quepan holgados en un documento de Firestore (límite 1 MiB).
 export function splitBySize(pairs,maxBytes=MAX_BYTES){const out=[];let cur=[],size=0;for(const p of pairs){const n=JSON.stringify(p).length;if(cur.length&&size+n>maxBytes){out.push(cur);cur=[];size=0;}cur.push(p);size+=n;}if(cur.length)out.push(cur);return out;}
@@ -55,7 +55,7 @@ const isPlainNew=s=>!Object.keys(s).length;
 export function deckState(d){const x={};for(const [k,v] of Object.entries(d))if(!['children','revision','generation','key','id'].includes(k))x[k]=v;return clean(x);}
 export function noteState(n){const x={};for(const [k,v] of Object.entries(n))if(!['revision','generation','key','id'].includes(k))x[k]=v;return clean(x);}
 // El método de estudio solo cambia si el otro dispositivo lo trae (uno con versión vieja no lo borra).
-const KEEP_IF_MISSING=new Set(['scheduler','schedulerChosen','fsrsMaxInterval','desiredRetention','maxInterval','calendarMode']);
+const KEEP_IF_MISSING=new Set(['techoDia','scheduler','schedulerChosen','fsrsMaxInterval','desiredRetention','maxInterval','calendarMode']);
 // De dos repartos de carga, el más reciente (createdAt = fecha de su última versión: crear, añadir mazos o quitar);
 // «quitar reparto» se guarda como {removed:true,createdAt}. Un cambio que no sube la fecha pierde contra la copia
 // local con la misma fecha (14/12: «Añadir al reparto» no la subía y los mazos nuevos no llegaban al otro dispositivo).

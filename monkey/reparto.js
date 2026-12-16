@@ -119,7 +119,7 @@ export function prepararReparto({cards,today,config={},costs={},fail={},overdue=
     if(!p){const mass=[];for(const [k,v] of tipo?mezcla:[[num('new'),1]])avanzar(mass,s0,k,v);guardado.set(s0,p=propagate(mass,s0+1).subarray(s0));}
     return p;};
 
-  return (days,inStudy=false)=>{
+  return (days,inStudy=false,techo=Number(cfg.techoDia)||0)=>{
   const asked=Math.max(1,Math.min(inStudy?365:1100,Math.round(Number(days))||1)),N=inStudy?studySpan(today,asked,cfg.week):asked;
   if(!N)return {ok:false,reason:'no-study-days',days:asked,fresh:0,late:0};
   const hasta=N+17;if(hasta>H)ampliar(Math.max(hasta,Math.min(H*2,1120)));
@@ -130,21 +130,25 @@ export function prepararReparto({cards,today,config={},costs={},fail={},overdue=
   //    la mitad) con atrasadas primero y luego nuevas, contando los repasos que ya tiene y los que generan las de días
   //    anteriores. Se busca el menor L con el que todo entra antes de terminar. Así entran más nuevas al principio y menos
   //    según crecen los repasos, y la carga queda lo más plana posible, sin pasar nunca del ritmo de nuevas.
+  const medio=techo?Math.floor(techo/2):Infinity;// con techo, las nuevas nunca ocupan más de la mitad
   const run=L=>{const extra=new Float64Array(hasta),q=new Array(N).fill(0),o=new Array(N).fill(0);let leftN=fresh.length,leftO=late.length,jornadas=studyDays.reduce((a,d)=>a+F[d],0);
     for(const d of studyDays){let room=L*F[d]-(base[d]+extra[d])*cRev-(d===0?introducedToday*cNew:0);
       o[d]=Math.min(leftO,Math.max(0,Math.floor(room/cRev)));room-=o[d]*cRev;leftO-=o[d];
       if(o[d])sumar(extra,1,d,o[d]);
-      const hoy=d===0?introducedToday:0,tope=Math.ceil(RITMO*(leftN+hoy)/jornadas*F[d])-hoy;jornadas-=F[d];
+      const hoy=d===0?introducedToday:0,tope=Math.min(Math.ceil(RITMO*(leftN+hoy)/jornadas*F[d]),Math.floor(medio*F[d]))-hoy;jornadas-=F[d];
       q[d]=Math.max(0,Math.min(leftN,Math.floor(room/cNew),tope));leftN-=q[d];
       if(q[d])sumar(extra,0,d,q[d]);}
     return {q,o,extra,ok:leftN===0&&leftO===0};};
+  if(techo&&fresh.length>medio*studyDays.reduce((a,d)=>a+F[d],0))return {ok:false,reason:'techo',days:asked,fresh:fresh.length,late:late.length};
   let hi=Math.max(1,...Array.from(base.subarray(0,hasta),(b,d)=>F[d]>0?b*cRev/F[d]:0))+cNew+1;for(let i=0;i<60&&!run(hi).ok;i++)hi*=2;
   let lo=0;for(let it=0;it<60&&hi-lo>.05;it++){const m=(lo+hi)/2;run(m).ok?hi=m:lo=m;}
   const r=run(hi),quota={},moves=[];let oi=0;
   for(let d=0;d<N;d++){const k=keyFromDayNumber(today0+d);if(F[d]>0)quota[k]=r.q[d];for(let i=0;i<r.o[d];i++)moves.push({id:lateOrder[oi++].id,day:k});}
   const series=[...Array(hasta)].map((_,d)=>({day:keyFromDayNumber(today0+d),factor:F[d],nuevas:(d<N?r.q[d]:0)+(d===0?introducedToday:0),repasos:F[d]>0?Math.round(base[d]+r.extra[d]+(d<N?r.o[d]:0)):0,atrasadas:d<N?r.o[d]:0}));
+  // Con techo, lo que no cabe un día espera a los siguientes. «exceso»: cuánto pediría la semana más cargada sin techo, entre el techo.
+  let exceso=0;if(techo){exceso=semanaMasCargada({series,span:N})/techo;let cola=0;for(const x of series){if(!(x.factor>0))continue;const pide=x.repasos+cola,cabe=Math.max(0,Math.round(techo*x.factor)-x.nuevas);x.repasos=Math.min(pide,cabe);cola=pide-x.repasos;}}
   const inPlan=series.slice(0,N).filter(x=>x.factor>0);
-  return {ok:true,days:asked,span:N,studyDays:studyDays.length,today,end:keyFromDayNumber(today0+N-1),fresh:fresh.length,late:late.length,quota,moves,series,
+  return {ok:true,exceso,days:asked,span:N,studyDays:studyDays.length,today,end:keyFromDayNumber(today0+N-1),fresh:fresh.length,late:late.length,quota,moves,series,
     peak:Math.max(0,...inPlan.map(x=>x.nuevas+x.repasos))};
   };
 }
@@ -190,10 +194,14 @@ export function previsionCarga({cards,today,days=16,config={},fail={},nuevasDia=
     // Un día de descanso no se estudia: lo que cae ahí se adelanta al día de estudio anterior (o al siguiente si es hoy).
     while(d>0&&F[d]<=0)d--;if(F[d]<=0){while(d<H&&F[d]<=0)d++;if(d>=H)continue;}
     const gap=c.lastAnsweredAt?Math.max(1,dayNumber(due)-dayNumber(localDayKey(c.lastAnsweredAt,tz))):1;add(d,model.remember(c,gap),1);}
-  const out=[];
+  const out=[],techo=Number(cfg.techoDia)||0;
   for(let d=0;d<days;d++){const day=keyFromDayNumber(today0+d),row={day,factor:F[d],nuevas:0,rojas:0,verdes:0,total:0};
     if(F[d]>0&&quedan>0){const q=nuevasDia(day);const n=Math.min(quedan,q==null?quedan:Math.max(0,q));if(n>0){add(d,'new',n);quedan-=n;}}
-    const m=mass[d];if(m){for(const [k,v] of m){if(v<1e-6)continue;row[grupo(k)]+=v;
+    const m=mass[d];
+    // Techo al día: salen primero las de intervalo más corto; lo que no cabe pasa al siguiente día de estudio.
+    if(m&&techo&&F[d]>0){let sitio=Math.max(0,techo*F[d]-(m.get('new')||0)),s=d+1;while(s<H&&F[s]<=0)s++;
+      for(const [k,v] of [...m].filter(([k])=>k!=='new').sort((a,b)=>Number(a[0].split('|')[2])-Number(b[0].split('|')[2]))){const va=Math.min(v,sitio);sitio-=va;if(va<v){m.set(k,va);if(s<H)add(s,k,v-va);}}}
+    if(m){for(const [k,v] of m){if(v<1e-6)continue;row[grupo(k)]+=v;
       for(const [p,gap,next] of model.transitions(k))for(const [dd,w] of landing(d,gap))add(dd,next,v*p*w);}mass[d]=null;}
     row.total=row.nuevas+row.rojas+row.verdes;out.push(row);}
   return out;
