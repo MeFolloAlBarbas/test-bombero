@@ -328,9 +328,6 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .rkf .p{font-style:italic}
 .rkf .r .p b{display:inline-block;min-width:24px;padding:1px 4px;transform:skewX(-12deg);border-radius:2px;font-weight:800}
 .rkf .r.t1 .p b{background:#d9a514;color:#16120a}.rkf .r.t2 .p b{background:#b9c0c8;color:#14171b}.rkf .r.t3 .p b{background:#c47a3d;color:#1a0f06}
-.rkf .r{animation:rkin .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms)}.rkf.ya .r{animation:none}
-@keyframes rkin{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.rkf .r{animation:none}}
 .rkf .r{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
 .rkf .r.fav .n{color:var(--nvac)}
 .note.cuenta a.mate{white-space:nowrap;flex:none;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:15px;letter-spacing:.08em;background:var(--nvacb);padding:1px 7px;border-radius:6px}.note.cuenta a{color:var(--nvac);text-decoration:none;font-weight:600}.note.cuenta a:hover{text-decoration:underline}
@@ -340,7 +337,7 @@ html.nv-lock,html.nv-lock body{overflow:hidden}
 .go:hover{background:var(--nvac);filter:brightness(1.08)}.go:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
 .wkr .rkf h2{font-size:clamp(22px,7vw,30px)}.wkr .rkf .fecha{margin:-4px 0 12px;text-align:center;color:var(--mut);font-size:15px;letter-spacing:.03em}
 .wkr .rkf .corte{margin:6px 0 2px;text-align:center;font-weight:800;letter-spacing:.08em;font-size:15px}.wkr .rkf .corte.ok{color:var(--okt)}.wkr .rkf .corte.ko{color:var(--kol)}
-.wkr .rkf .r{animation:none}
+
 .sumh{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:15px;color:var(--mut);margin:18px 0 8px;display:flex;align-items:center;gap:8px}
 .sumh:before{content:"";width:16px;height:4px;background:var(--nvac);transform:skewX(-25deg);flex:none}
 .sumq summary{align-items:center}.sumpct{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:19px;font-weight:800;min-width:2.6em}
@@ -2210,14 +2207,13 @@ function drawRanking(){
   ${!RK_SOLO_ACTUAL&&weeksAll.length>1?`<select id="wk" aria-label="Semana" style="margin:0 0 14px">${weeksAll.map(w=>`<option value="${w}" ${w===m?'selected':''}>${w===cur?'Semana actual':'Semana del '+nice(w)}</option>`).join('')}</select>`:''}
   ${rows.length?`<div class="hd"><span></span><span></span><span>NETAS</span><span>RESP.</span></div>`:''}
   ${rows.map((r,i)=>{const nwin=rayas.get(r.id)||0;
-    return `${max&&i===firstKo?cutRow:''}<div class="r${i===0?' lead':''}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===PID?' yo':''}${corona.has(r.id)?' crowned':''}" style="--i:${i}" data-k="${i}"><span class="p"><b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n,true)}<span class="nm"></span>${tallyMarks(nwin)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${live?'Todavía nadie ha respondido esta semana.':'Nadie respondió preguntas esa semana.'}</p>`}
+    return `${max&&i===firstKo?cutRow:''}<div class="r${i===0?' lead':''}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===PID?' yo':''}${corona.has(r.id)?' crowned':''}" data-k="${i}"><span class="p"><b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n,true)}<span class="nm"></span>${tallyMarks(nwin)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${live?'Todavía nadie ha respondido esta semana.':'Nadie respondió preguntas esa semana.'}</p>`}
   ${max&&rows.length&&firstKo<0?cutRow:''}
   </div>`;
-  // Se pinta varias veces por visita (copia guardada, conexión y cada cambio de Firebase): con lo mismo no se toca,
-  // y si ya estaba en pantalla las filas no vuelven a entrar animadas (13/12: «aparece dos veces»).
-  const clave=html+rows.map(r=>r.n).join('|'),ya=!!app.querySelector(':scope>.rkf');
-  if(ya&&RK.clave===clave)return;
-  RK.clave=clave;app.innerHTML=html;if(ya)app.firstElementChild.classList.add('ya');
+  // Se pinta varias veces por visita (copia guardada, conexión y cada cambio de Firebase): con lo mismo no se toca.
+  const clave=html+rows.map(r=>r.n).join('|');
+  if(RK.clave===clave&&app.querySelector(':scope>.rkf'))return;
+  RK.clave=clave;app.innerHTML=html;
   app.querySelectorAll('.rkf .nm').forEach((el,i)=>el.textContent=rows[i].n);
   let fav=[];try{fav=JSON.parse(lsGet('rkfav')||'[]')}catch(e){}
   app.querySelectorAll('.rkf .r[data-k]').forEach(el=>{const id=rows[+el.dataset.k].id;if(fav.includes(id))el.classList.add('fav');
@@ -2230,7 +2226,7 @@ function drawRanking(){
     ['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,off));
     el.addEventListener('contextmenu',e=>e.preventDefault())});
   const wk=document.getElementById('wk');if(wk)wk.onchange=()=>{RK.sel=wk.value;drawRanking()};
-  // Al abrir el ranking, si tu fila no se ve, se desplaza para dejarte en el centro (solo la primera vez en cada visita)
+  // Al abrir el ranking, si tu fila no se ve, se desplaza para dejarte en el centro (solo la primera vez en cada visita; Pedro, 16/12: esto se queda, las filas sin animación)
   if(!RK.vista){const y=app.querySelector('.rkf .r.yo');if(y){RK.vista=1;const b=y.getBoundingClientRect();if(b.bottom>innerHeight-20||b.top<0)setTimeout(()=>y.scrollIntoView({block:'center',behavior:'smooth'}),350)}}
 }
 
