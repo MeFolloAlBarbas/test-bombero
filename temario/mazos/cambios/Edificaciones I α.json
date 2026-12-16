@@ -1,0 +1,19 @@
+{
+ "mazo": "Edificaciones I α",
+ "versiones": [
+  {
+   "version": "1.0",
+   "fecha": "2026-12-16",
+   "tipo": "inicial",
+   "motivo": "Mazo nuevo",
+   "cuentas": {
+    "activas": 477
+   },
+   "añadidas": [],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {}
+  }
+ ]
+}

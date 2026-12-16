@@ -154,6 +154,28 @@
   "cambios": "cambios/Extensión de Rescate Apícola y en Ascensores α.json"
  },
  {
+  "tema": "Bloque II - Tema 11 - Edificaciones I",
+  "archivo": "Edificaciones I α.apkg.enc",
+  "nombre": "Edificaciones I α.apkg",
+  "mazo": "Proyecto α::Edificaciones I α",
+  "tipo": "principal",
+  "tarjetas": 477,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Edificaciones I α.json"
+ },
+ {
+  "tema": "Bloque II - Tema 11 - Edificaciones I",
+  "archivo": "Extensión de Edificaciones I α.apkg.enc",
+  "nombre": "Extensión de Edificaciones I α.apkg",
+  "mazo": "Proyecto α::Extensión de Edificaciones I α",
+  "tipo": "extension",
+  "tarjetas": 70,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Extensión de Edificaciones I α.json"
+ },
+ {
   "tema": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
   "archivo": "Conceptos Básicos de Electricidad α.apkg.enc",
   "nombre": "Conceptos Básicos de Electricidad α.apkg",
