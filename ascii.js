@@ -60,7 +60,7 @@ const llama=(x,t,cx,base,H0,W0)=>[[1,'#d8321f'],[.76,'#fa821e'],[.52,'#ffc93c'],
   x.fillStyle=c;x.beginPath();x.moveTo(X+s*1.5,y(1));b(s+W*.06,.8,W*.3,.66,W*.36,.52);b(W*.4,.58,W*.4,.64,W*.37,.72);b(W*.56,.54,W*.58,.3,W*.44,.14);b(W*.34,.03,W*.16,0,0,0);
   b(-W*.3,0,-W*.52,.14,-W*.5,.34);b(-W*.48,.52,-W*.2,.62,-W*.14,.78);b(-W*.1,.86,s-W*.02,.94,s*1.5,1);x.fill()});
 function balanza(x,t){
-  const r=(c,...q)=>{x.fillStyle=c;x.fillRect(...q)},a=Math.sin(t*2.4)*.13,p=s=>[50+s*39*Math.cos(a),25+s*39*Math.sin(a)];
+  const r=(c,...q)=>{x.fillStyle=c;x.fillRect(...q)},a=Math.sin(t*1.5)*.13,p=s=>[50+s*39*Math.cos(a),25+s*39*Math.sin(a)];
   r('#d9a93a',46,18,8,68);r('#b4832a',24,86,52,8);r('#b4832a',34,79,32,8);x.fillStyle='#ffe08a';x.beginPath();x.arc(50,13,8,0,7);x.fill();
   x.lineCap='round';x.strokeStyle='#f0c552';x.lineWidth=7;x.beginPath();x.moveTo(...p(-1));x.lineTo(...p(1));x.stroke();
   for(const [X,Y] of [p(-1),p(1)]){x.strokeStyle='#9c8a5a';x.lineWidth=3;x.beginPath();x.moveTo(X-11,Y+32);x.lineTo(X,Y);x.lineTo(X+11,Y+32);x.stroke();x.fillStyle='#ffd766';x.beginPath();x.arc(X,Y+32,15,0,Math.PI);x.fill()}
