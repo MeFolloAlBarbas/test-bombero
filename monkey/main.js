@@ -2003,7 +2003,9 @@ async function fixWordInCards(cards,word,replacement,dup=false){
 const FS_ICON={on:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   off:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>'};
 function isFs(){return !!root&&(document.fullscreenElement===root||document.webkitFullscreenElement===root||root.dataset.fs==='1');}
-function fsButton(){const on=isFs();return `<button class="mk-icon mk-fs-btn" data-action="fullscreen" aria-label="${on?'Salir de pantalla completa (Esc)':'Pantalla completa (F)'}" title="${on?'Salir de pantalla completa (Esc)':'Pantalla completa (F)'}">${on?FS_ICON.off:FS_ICON.on}</button>`;}
+// En el móvil, estudiando ya no se ve la cabecera ni la barra: la pantalla completa solo aporta si esconde la barra del navegador.
+// Con la app instalada o sin esa función (iPhone) no cambia nada, así que no se ofrece (4.9, 16/12).
+function fsButton(){const on=isFs();if(!on&&matchMedia('(pointer:coarse)').matches&&(matchMedia('(display-mode:standalone)').matches||navigator.standalone||!(root?.requestFullscreen||root?.webkitRequestFullscreen)))return '';return `<button class="mk-icon mk-fs-btn" data-action="fullscreen" aria-label="${on?'Salir de pantalla completa (Esc)':'Pantalla completa (F)'}" title="${on?'Salir de pantalla completa (Esc)':'Pantalla completa (F)'}">${on?FS_ICON.off:FS_ICON.on}</button>`;}
 function studyBack(){return isFs()?'<button class="mk-back" data-action="fullscreen" aria-label="Salir de pantalla completa">‹</button>':'<button class="mk-back" data-action="library">‹ Biblioteca</button>';}
 // Pantalla completa que sobrevive a cambiar de app en el móvil: el navegador la quita al salir; Monkey la mantiene
 // ocupando toda la ventana y, al primer toque al volver, la vuelve a pedir de verdad.
