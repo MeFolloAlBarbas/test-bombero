@@ -777,7 +777,9 @@ async function openMnemo(){if(!root)return;$('.mk-sheet-wrap',root)?.remove();
   document.addEventListener('keydown',key,true);root.append(w);sheetHistory(w);mnLoad().catch(()=>{});requestAnimationFrame(()=>{w.classList.add('in');inp.focus();});}
 // ===== Repartir la carga (3/12) =====
 // El plan se guarda en ajustes (loadPlan) y se recalcula solo cada día con lo que quede por empezar, hasta su último día.
-function introducedToday(){const t=todayKey();return cache.cards.filter(c=>c.introducedDay===t).length;}
+// Empezada ese día de verdad: al enseñarla se le pone la fecha, pero si se deshace vuelve a ser nueva y no gasta cupo (16/12).
+const empezada=(c,day)=>c.introducedDay===day&&c.phase!=='new';
+function introducedToday(){const t=todayKey();return cache.cards.filter(c=>empezada(c,t)).length;}
 function planQuota(day=todayKey()){const p=cache?.settings?.loadPlan;if(!p||!p.end||day>p.end||day<(p.start||day))return null;
   return (day===p.computedFor?(p.todayBase||0):0)+(Number(p.quota?.[day])||0);}
 function newCfg(day=todayKey()){const q=planQuota(day);if(q==null)return cache.settings;const f=effectiveFactor(day,cache.settings.week);return {...cache.settings,globalNewLimit:f>0?q/f:0};}
@@ -1195,7 +1197,7 @@ function extendPlan(amount){const scope=currentDeckScope.size?currentDeckCardsFo
   const room=extendRoom(),share=room>0?Math.min(1,amount/room):0;
   const ripe=safeAdvanceCandidates(scope,today,{timezone:cache.settings.timezone,excludeIds:[...inSession]});
   const fresh=scope.filter(c=>c.phase==='new'&&!c.deletedAt&&!c.suspended&&!c.orphan&&!c.conflict&&!inSession.has(c.id)).sort((a,b)=>(a.sourceOrder??0)-(b.sourceOrder??0));
-  const lim=newCfg(today).globalNewLimit,introduced=cache.cards.filter(c=>c.introducedDay===today).length;
+  const lim=newCfg(today).globalNewLimit,introduced=cache.cards.filter(c=>empezada(c,today)).length;
   const newCount=lim==null?Math.ceil(fresh.length*share):Math.max(0,Math.ceil(lim*amount)-introduced);
   return {cand:[...ripe.slice(0,Math.ceil(ripe.length*share)),...fresh.slice(0,newCount)]};}
 function extendHTML(){const room=extendRoom();if(room<=0||!session)return '';const opts=room>=1?[[.5,'Estudiar media jornada'],[1,'Estudiar jornada entera']]:[[room,'Ampliar a jornada entera']];
@@ -1326,12 +1328,12 @@ function dueCountsFor(ids){const day=todayKey(),rest=restDayToday()&&!(session?.
     if(planQuota(day)!=null){// Con reparto, el cupo de hoy es de toda la colección: cada mazo enseña su parte (en proporción a sus nuevas).
       // (8/12) El reparto usa un «pozo» estable: nuevas que quedan + las ya empezadas hoy. Así, al estudiar una azul y
       // convertirla en roja, el contador baja de una en una en vez de quedarse clavado por el redondeo proporcional.
-      const totalQuota=Math.ceil(lim*f),intro=cache.cards.filter(c=>c.introducedDay===day),introAll=intro.filter(c=>!pd||pd.has(c.deckId)).length;
+      const totalQuota=Math.ceil(lim*f),intro=cache.cards.filter(c=>empezada(c,day)),introAll=intro.filter(c=>!pd||pd.has(c.deckId)).length;
       let all=0;for(const c of cache.cards)if(c.phase==='new'&&classifyCard(c,day)&&(!pd||pd.has(c.deckId)))all++;
       const poolAll=all+introAll,introScope=intro.filter(c=>ids.has(c.deckId)&&(!pd||pd.has(c.deckId))).length;
       const quotaScope=poolAll?Math.round(totalQuota*(out.new+introScope)/poolAll):0;
       out.new=Math.max(0,Math.min(out.new,quotaScope-introScope));}
-    else{const done=cache.cards.filter(c=>c.introducedDay===day&&ids.has(c.deckId)).length;out.new=Math.min(out.new,Math.max(0,Math.ceil(lim*f)-done));}}
+    else{const done=cache.cards.filter(c=>empezada(c,day)&&ids.has(c.deckId)).length;out.new=Math.min(out.new,Math.max(0,Math.ceil(lim*f)-done));}}
   return out;}
 async function dailyCleanup(){const last=(await getOne(db,'settings','cleanupDay'))?.value;const today=todayKey();if(last===today)return;await pruneOperations(db);await putOne(db,'settings',{key:'cleanupDay',value:today});}
 
