@@ -14,6 +14,24 @@
    "importantes": [],
    "retiradas": [],
    "sustituidas": {}
+  },
+  {
+   "version": "1.1",
+   "fecha": "2026-12-16",
+   "tipo": "menor",
+   "motivo": "Correcciones de Pedro (16/12): preguntas que dicen la magnitud y el ámbito, términos del manual, una cifra por tarjeta, frases largas en apartados, listas largas por grupos, imágenes legibles y tablas con la casilla marcada",
+   "cuentas": {
+    "activas": 387
+   },
+   "añadidas": [],
+   "modificadas": [
+    "3149043561627587",
+    "3811668599551812"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
