@@ -7,7 +7,7 @@ import {crearColeccion,marcarCambio} from './coleccion.js?v=1797457913';
 import {mazoOscuro,cssDeDia,htmlDeDia} from './colores.js?v=1797457913';
 import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1797457913';
 import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797457913';
-import {prepararReparto,countStudyDays,studySpan,previsionCarga} from './reparto.js?v=1797457913';
+import {prepararReparto,diasQueCaben,semanaMasCargada,countStudyDays,studySpan,previsionCarga} from './reparto.js?v=1797457913';
 import {abrirGuiado,abrirPlanMazos} from './guiado.js?v=1797457913';
 import {parseSearch,searchCards,prepararTexto,normalizeSearch} from './search.js?v=1797457913';
 import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797457913';
@@ -968,7 +968,10 @@ const movedByPlan=c=>!!(c.catchFrom&&c.catchUp&&c.catchUp===c.dueDay);
 function cardsBeforePlan(){return cache.cards.map(c=>movedByPlan(c)?{...c,...unpackFrom(c.catchFrom),catchUp:undefined}:c);}
 // Cada preparar… lee las tarjetas una vez y devuelve la función (días, ¿de estudio?) → reparto, que sale en un instante (16/12).
 const prepararPlan=o=>prepararReparto({cards:cache.cards,today:todayKey(),config:cache.settings,costs:cache.observedCosts||{},fail:failRates(),overdue:false,introducedToday:introducedToday(),...o});
-const planDesdeCero=()=>prepararPlan({cards:cardsBeforePlan(),overdue:true});// al abrir la ventana: todo, como si no hubiera reparto
+const planDesdeCero=()=>prepararPlan({cards:cardsBeforePlan(),overdue:true,deckIds:mazosDelReparto()});// al abrir la ventana: todo, como si no hubiera reparto
+// Las extensiones sin enchufar (y sus submazos) no cuentan en el reparto: no se estudian hasta que se enchufan (16/12).
+function sinEnchufar(){const out=new Set(cache.decks.filter(d=>!d.extOn&&extOculta(d)).map(d=>d.id));for(let n=-1;n!==out.size;){n=out.size;for(const d of cache.decks)if(out.has(d.parentId))out.add(d.id);}return out;}
+function mazosDelReparto(){const no=sinEnchufar();return new Set(cache.decks.filter(d=>!d.deletedAt&&!no.has(d.id)).map(d=>d.id));}
 async function saveLoadPlan(p){const c={...cache.settings};c.loadPlan=p||{removed:true,createdAt:Date.now()};await putOne(db,'settings',{key:'config',value:c});cache.settings=c;setTopeVerde(c.scheduler==='fsrs'?c.fsrsMaxInterval:c.maxInterval);sync?.schedule?.();}
 async function refreshLoadPlan(force=false){let p=cache.settings.loadPlan;if(!p||p.removed||!p.end)return;const today=todayKey();
   // Los repartos hechos antes del arreglo no subieron createdAt al añadir mazos: se les da versión nueva una sola vez
@@ -983,7 +986,7 @@ async function applyLoadPlan(r,extra={}){const today=todayKey(),tz=cache.setting
     for(const c of cache.cards){const day=byId.get(c.id);if(!day)continue;const q=st.get(c.id);q.onsuccess=()=>{const b=q.result||structuredClone(c);if(!movedByPlan(b))b.catchFrom=`${b.dueDay||''}|${b.dueAt||0}|${b.dueKind||''}`;b.dueDay=day;b.dueAt=instantForDayStart(day,tz);b.dueKind='calendar';b.catchUp=day;b.plannedDay=null;b.revision=(b.revision||0)+1;st.put(b);};}
     await txDone(tx);
     if(session){const later=new Set(r.moves.filter(m=>m.day>today).map(m=>m.id)),all=await getTasksForSession(db,session.id);const borra=db.transaction('tasks','readwrite');for(const t of all)if(t.status==='pending'&&later.has(t.cardId))borra.objectStore('tasks').delete(t.id);await txDone(borra);sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);}}
-  await saveLoadPlan({start:today,end:r.end,days:r.days,computedFor:today,quota:r.quota,todayBase:introducedToday(),createdAt:Date.now(),v:2,decks:extra.decks||cache.decks.filter(d=>!d.deletedAt).map(d=>d.id),modo:extra.modo==='seguido'?'seguido':'vez',orden:extra.orden||[]});
+  await saveLoadPlan({start:today,end:r.end,days:r.days,computedFor:today,quota:r.quota,todayBase:introducedToday(),createdAt:Date.now(),v:2,decks:extra.decks||[...mazosDelReparto()],modo:extra.modo==='seguido'?'seguido':'vez',orden:extra.orden||[]});
   await loadCache();if(session)await topUpNewCards(today).catch(()=>{});sync?.schedule?.();}
 // Quitar el reparto: las nuevas vuelven a tu límite normal y las atrasadas que movió y aún no has estudiado vuelven a su
 // fecha de antes (las ya estudiadas siguen su curso).
@@ -1009,25 +1012,37 @@ function datosMazos(){const today=todayKey(),nuevas=new Map();for(const c of cac
   const mazos=orden.map(id=>porId.get(id)).filter(d=>d&&!d.extOf&&!/^extensi[oó]n\s+de\s/i.test(nombreMazo(d))&&(nuevas.get(d.id)||0)>0)
     .map(d=>{const e=extParaMazo(d);return {id:d.id,nombre:nombreMazo(d),nuevas:nuevas.get(d.id)||0,ext:e?{id:e.id,nuevas:nuevas.get(e.id)||0}:null};});
   return {mazos,tarjetas:tarjetasDia(),semana:cache.settings.week,examen:cache.settings.examDate&&cache.settings.examDate>today?cache.settings.examDate:''};}
-function planDeMazos(e){const week={...e.semana,...(cache.settings.week?.dates?{dates:cache.settings.week.dates}:{})},ids=new Set(e.decks);
+// Se guarda por mazos, máximo y semana: en «Tu plan» se prueban muchas fechas seguidas.
+const semanaDe=e=>({...e.semana,...(cache.settings.week?.dates?{dates:cache.settings.week.dates}:{})});
+let planesMazos=new Map();
+function planDeMazos(e){const k=JSON.stringify([e.decks,e.ext,e.tope,e.semana]);if(planesMazos.has(k))return planesMazos.get(k);const p=prepararMazos(e);planesMazos.set(k,p);return p;}
+function prepararMazos(e){const week=semanaDe(e),ids=new Set(e.decks);
   if(e.ext)for(const id of e.decks){const d=cache.decks.find(x=>x.id===id),x=d&&extParaMazo(d);if(x)ids.add(x.id);}
-  return prepararPlan({cards:cardsBeforePlan(),config:{...cache.settings,week},overdue:true,deckIds:ids});}
-function diasPara(tarjetas,planFn){const cap=Number(tarjetas)||300,ok=n=>{const r=planFn(n,true);return r.ok&&r.series.slice(0,r.span).every(x=>x.factor<=0||(x.nuevas+x.repasos)/x.factor<=cap*1.02);};
-  if(ok(1))return 1;let lo=1,hi=2;while(hi<365&&!ok(hi)){lo=hi;hi=Math.min(365,hi*2);}if(!ok(hi))return 365;while(hi-lo>1){const m=(lo+hi)>>1;ok(m)?hi=m:lo=m;}return hi;}
-function calcularPlanMazos(e){const today=todayKey(),week={...e.semana},plan=planDeMazos(e);
-  const dias=e.examen&&e.examen>today?Math.max(1,Math.round(countStudyDays(today,e.examen,week)*.6)):diasPara(e.tarjetas,plan);
-  const r=plan(dias,true);if(!r.ok)return {ok:false};const en=r.series.slice(0,r.span),cap=Number(e.tarjetas)||300;
-  const pico=en.reduce((a,x)=>x.nuevas+x.repasos>a.nuevas+a.repasos?x:a,en[0]);const fin=[...en].reverse().find(x=>x.nuevas>0)?.day||r.end;
-  return {ok:true,r,series:r.series,span:r.span,fin,hoy:en[0].factor>0?en[0]:null,pico:{total:Math.round(pico.nuevas+pico.repasos)},noCabe:en.some(x=>x.factor>0&&(x.nuevas+x.repasos)/x.factor>cap*1.05)};}
-async function abrirFormularioMazos(){const datos=datosMazos();if(!datos.mazos.length){toast('No hay mazos con tarjetas sin empezar');return;}
-  datos.temario=await temarioImportado();const e=await abrirPlanMazos(root,datos,calcularPlanMazos);if(!e)return;
+  return prepararPlan({cards:cardsBeforePlan(),config:{...cache.settings,week,...(e.tope?{[campoTope()]:e.tope}:{})},overdue:true,deckIds:ids});}
+const campoTope=()=>cache.settings.scheduler==='fsrs'?'fsrsMaxInterval':'maxInterval',LIMITE_REPARTO='2028-09-30';
+// Para cada número de tarjetas al día, en cuántos días se pueden empezar todas con ese máximo entre repasos (null = no caben).
+// Es lo que enseña la pregunta «¿Cuántas tarjetas al día puedes hacer?» (Pedro, 16/12).
+function opcionesDeCarga(e,tope,cargas){const plan=planDeMazos({...e,tope}),t0=dayNumber(todayKey()),max=Math.max(365,dayNumber(LIMITE_REPARTO)-t0+1);
+  const m=new Map(diasQueCaben(plan,cargas,max).map(([n,d])=>[n,d&&{dias:d,fin:keyFromDayNumber(t0+d-1)}]));
+  m.minimo=semanaMasCargada(plan(max));return m;}// minimo: lo que harían falta al día aun acabando lo más tarde posible
+function cuantasTienen(e){const ids=new Set(e.decks),today=todayKey();if(e.ext)for(const d of cache.decks)if(ids.has(d.id)){const x=extParaMazo(d);if(x)ids.add(x.id);}return cache.cards.filter(c=>ids.has(c.deckId)&&classifyCard(c,today)).length;}
+function calcularPlanMazos(e){const t0=dayNumber(todayKey()),r=planDeMazos(e)(e.dias||Math.max(365,dayNumber(LIMITE_REPARTO)-t0+1));if(!r.ok)return {ok:false};
+  const en=r.series.slice(0,r.span),fin=[...en].reverse().find(x=>x.nuevas>0)?.day||r.end;
+  return {ok:true,r,series:r.series,span:r.span,fin,hoy:en[0].factor>0?en[0]:null,semana:semanaMasCargada(r),noCabe:!e.dias,cartas:cuantasTienen(e),metodo:cache.settings.scheduler};}
+// Mando «Nuevas al día» de «Tu plan»: entre qué valores se llega a la meta, y cuántos días dura el reparto con cada uno.
+function ritmoMazos(e,meta){const r=planDeMazos(e)(e.dias||1),week=semanaDe(e),t0=dayNumber(todayKey()),tope=Math.max(365,dayNumber(LIMITE_REPARTO)-t0+1),J=[0];
+  for(let d=0;d<tope;d++)J.push(J[d]+effectiveFactor(keyFromDayNumber(t0+d),week));
+  const N=r.fresh,ultimo=Math.min(tope,Math.max(dayNumber(meta)-t0+1,e.dias||tope)),al=d=>Math.max(1,N/Math.max(.5,J[d])),n=Math.round(al(e.dias||tope)),min=Math.min(n,Math.ceil(al(ultimo)));
+  return {n,min,max:Math.max(min,Math.min(N,Math.max(2*n,Math.ceil(al(Math.ceil(ultimo*.3)))))),dias:x=>{const d=J.findIndex(j=>j>=N/x-1e-9);return d>0?d:ultimo;}};}
+async function abrirFormularioMazos(){planesMazos=new Map();const datos=datosMazos();if(!datos.mazos.length){toast('No hay mazos con tarjetas sin empezar');return;}
+  datos.temario=await temarioImportado();datos.tope=cache.settings.schedulerChosen?maxGap():null;const e=await abrirPlanMazos(root,datos,{plan:calcularPlanMazos,opciones:opcionesDeCarga,ritmo:ritmoMazos});if(!e)return;const antes=maxGap();
   const week={...e.semana,...(cache.settings.week?.dates?{dates:cache.settings.week.dates}:{})},calendarChanged=[1,2,3,4,5,6,0].some(k=>Number(week[k])!==Number(cache.settings.week?.[k]??1));
-  const c={...cache.settings,week,tarjetasDia:e.tarjetas,examDate:e.examen||cache.settings.examDate||null,schedulerChosen:true,calendarConfigVersion:(cache.settings.calendarConfigVersion||1)+(calendarChanged?1:0)};
-  await putOne(db,'settings',{key:'config',value:c});cache.settings=c;if(calendarChanged){await capStrict();await rebalanceAll();}
+  const c={...cache.settings,week,...(e.tope?{[campoTope()]:e.tope}:{}),tarjetasDia:e.tarjetas,examDate:e.examen||cache.settings.examDate||null,schedulerChosen:true,calendarConfigVersion:(cache.settings.calendarConfigVersion||1)+(calendarChanged?1:0)};
+  await putOne(db,'settings',{key:'config',value:c});cache.settings=c;setTopeVerde(maxGap());if(calendarChanged||maxGap()!==antes)await capStrict();if(calendarChanged)await rebalanceAll();
   const ids=[...e.decks];
   for(const id of e.decks){const d=cache.decks.find(x=>x.id===id),x=d&&extParaMazo(d);if(!x)continue;
     if(e.ext){if(x.extOf!==id)await unirExt(x.id,id);await enchufar(x.id,true);ids.push(x.id);}else if(x.extOf===id&&x.extOn)await enchufar(x.id,false);}
-  const res=calcularPlanMazos(e);if(!res.ok){showError(new Error('No se ha podido calcular el plan.'));return;}
+  planesMazos=new Map();const res=calcularPlanMazos(e);planesMazos=new Map();if(!res.ok){showError(new Error('No se ha podido calcular el plan.'));return;}
   await applyLoadPlan(res.r,{decks:ids,modo:e.modo,orden:e.decks});renderView();toast('Plan listo');}
 // Cuánto del temario de Pedro tiene importado (12/12): el temario son 40 temas (Pedro). Se cuentan los temas distintos de sus mazos
 // principales «α» de temario.html que la persona tiene (campo «tema» de temario/mazos/indice.json). Con 32 o más (80 %), «completo».
@@ -1048,7 +1063,7 @@ function planActive(){const p=cache?.settings?.loadPlan;return !!(p&&p.end>=toda
 // sigue igual (las atrasadas movidas no se tocan) y las nuevas se reparten encima, rellenando primero los días más ligeros.
 // La fecha final la elige la persona en la misma ventana de «Repartir la carga»; al abrirla sale la del reparto (16/12).
 // Las extensiones desenchufadas no cuentan (16/12): se enchufan cuando la persona quiere, y entonces sí se avisa.
-function parkedNew(){const pd=planDecks();if(!pd)return {n:0,decks:[]};const t=todayKey(),by=new Map(),fuera=new Set(cache.decks.filter(d=>!d.extOn&&extOculta(d)).map(d=>d.id));
+function parkedNew(){const pd=planDecks();if(!pd)return {n:0,decks:[]};const t=todayKey(),by=new Map(),fuera=sinEnchufar();
   for(const c of cache.cards)if(c.phase==='new'&&!pd.has(c.deckId)&&!fuera.has(c.deckId)&&!c.conflict&&classifyCard(c,t))by.set(c.deckId,(by.get(c.deckId)||0)+1);
   return {n:[...by.values()].reduce((a,b)=>a+b,0),decks:[...by.keys()]};}
 function planConMazos(extraDecks=[]){return prepararPlan({deckIds:new Set([...(planDecks()||[]),...extraDecks])});}
@@ -1065,7 +1080,7 @@ const CHEV_REP='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stro
 function porSemanas(serie,span){const marca=serie.map((x,i)=>({...x,despues:i>=span}));if(marca.length<=500)return marca;const out=[];
   for(let i=0;i<marca.length;i+=7){const s=marca.slice(i,i+7),en=s.filter(x=>x.factor>0),m=k=>en.reduce((a,x)=>a+x[k],0)/(en.length||1);out.push({...s[0],semana:true,factor:en.length?1:0,nuevas:m('nuevas'),repasos:m('repasos')});}return out;}
 function openReparto(){if(!root)return;$('.mk-sheet-wrap',root)?.remove();const today=todayKey(),t0=dayNumber(today),p=cache.settings.loadPlan,activo=planActive(),examen=cache.settings.examDate>today?cache.settings.examDate:null,fuera=activo?parkedNew():{n:0},titulo=fuera.n?'Añadir al reparto':'Repartir la carga';
-  const fmt=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'}),fecha=n=>keyFromDayNumber(t0+n-1),diasHasta=k=>dayNumber(k)-t0+1,TOPE=Math.max(365,diasHasta('2028-09-30'),activo?diasHasta(p.end):0)/* tope de Pedro (16/12): septiembre de 2028 */,preparar=()=>fuera.n?planConMazos(fuera.decks):planDesdeCero();
+  const fmt=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'}),fecha=n=>keyFromDayNumber(t0+n-1),diasHasta=k=>dayNumber(k)-t0+1,TOPE=Math.max(365,diasHasta(LIMITE_REPARTO),activo?diasHasta(p.end):0)/* tope de Pedro (16/12): septiembre de 2028 */,preparar=()=>fuera.n?planConMazos(fuera.decks):planDesdeCero();
   const inicio=Math.min(TOPE,activo?diasHasta(p.end):studySpan(today,16,cache.settings.week)||16);let largo=Math.min(TOPE,Math.max(inicio+365,examen?diasHasta(examen):0));// la barra deja siempre un año por delante; sin pasar del tope
   const w=document.createElement('div');w.className='mk-sheet-wrap';
   w.innerHTML=`<div class="mk-sheet mk-rep" role="dialog" aria-modal="true" aria-label="${titulo}" data-noswipe><div class="mk-rep-cab"><h3>${titulo}</h3>${activo?'<button type="button" class="mk-rep-off" data-r="off">Quitar reparto</button>':''}</div>

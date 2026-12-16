@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planLoad,prepararReparto,studySpan,countStudyDays,mixByDeck,previsionCarga} from '../monkey/reparto.js';
+import {planLoad,prepararReparto,diasQueCaben,semanaMasCargada,studySpan,countStudyDays,mixByDeck,previsionCarga} from '../monkey/reparto.js';
 import {keyFromDayNumber,dayNumber,effectiveFactor,answerCard,strictDay} from '../monkey/core.js';
 
 const week={1:1,2:1,3:1,4:1,5:1,6:.5,0:0},tz='Europe/Madrid',today='2026-12-07'; // lunes
@@ -110,4 +110,10 @@ test('reparto: mover la fecha con prepararReparto da lo mismo que calcular cada 
 test('reparto: un plazo de más de un año en días de calendario llega hasta su fecha',()=>{
   const r=planLoad({cards:deck({fresh:800}),today,days:1095,config:{week,timezone:tz}});
   assert.equal(r.span,1095);assert.equal(Object.values(r.quota).reduce((a,b)=>a+b,0),800);
+});
+
+test('cargas al día: más tarjetas, antes se acaba; y lo que no cabe se dice (Pedro, 16/12)',()=>{
+  const plan=prepararReparto({cards:deck({rev:0,fresh:6000}),today,config:{week,timezone:tz,maxInterval:30}}),m=new Map(diasQueCaben(plan,[100,500,800],600));
+  assert.equal(m.get(100),null);assert.ok(m.get(800)<m.get(500));
+  for(const n of [500,800])assert.ok(semanaMasCargada(plan(m.get(n)))<=n*1.03,`${n} al día no se pasa`);
 });

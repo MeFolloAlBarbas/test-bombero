@@ -774,3 +774,17 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .monkey-app .mk-mia-ver img{max-width:100%;max-height:100%;min-width:min(86vw,520px);min-height:0;object-fit:contain;border-radius:14px;background:#fff}
 @keyframes mkMia{from{opacity:0;transform:rotate(3deg) scale(.85)}}
 @media(prefers-reduced-motion:reduce){.monkey-app .mk-mia{animation:none;transition:none}}
+
+.monkey-app .mk-g-carga{justify-content:flex-start;gap:16px;min-height:60px;padding:9px 16px}
+.monkey-app .mk-g-carga>b{flex:0 0 64px;font:800 26px/1 var(--bc,"Barlow Condensed",sans-serif);font-variant-numeric:tabular-nums}
+.monkey-app .mk-g-carga[data-t="0"]>b{font-size:19px}
+.monkey-app .mk-g-carga .mk-g-two>span{font-weight:600;font-size:16px}.monkey-app .mk-g-carga .mk-g-two>.warn{color:var(--wat,#9a5b13)}
+.monkey-app .mk-guiado [data-res]{display:flex;flex-direction:column;gap:20px}
+.monkey-app .mk-g-mandos{display:grid;gap:10px}
+.monkey-app .mk-g-mando>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:500 16px var(--bt,Barlow,sans-serif)}
+.monkey-app .mk-g-mando span{color:var(--mut,#666)}.monkey-app .mk-g-mando b{font-weight:600;font-variant-numeric:tabular-nums}
+.monkey-app .mk-g-mando>div:last-child{display:flex;align-items:center;gap:8px}
+.monkey-app .mk-g-mando input{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--nvac);cursor:pointer;touch-action:pan-y}
+.monkey-app .mk-g-mando button{flex:0 0 44px;height:44px;border-radius:12px;border:1px solid var(--line,#ddd);background:transparent;color:var(--nvac);font:600 22px/1 var(--bt,Barlow,sans-serif);cursor:pointer;touch-action:manipulation}
+.monkey-app .mk-guiado .mk-g-num{flex:none}
+.monkey-app .mk-g-rows b.warn{color:var(--wat,#9a5b13)}
