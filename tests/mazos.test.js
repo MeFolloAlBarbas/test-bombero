@@ -1,0 +1,74 @@
+// Mazos de la plataforma, de punta a punta: .apkg inventado → scripts/mazos-servidor.mjs → servidor (SQLite real, Firebase simulado) → Monkey.
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {DatabaseSync} from 'node:sqlite';
+import srv from '../servidor/src/index.js';import {generar} from '../scripts/mazos-servidor.mjs';import {exportApkg} from '../monkey/anki-export.js';import {huella,compacta,expande} from '../monkey/plataforma.js';
+let hay=true;try{await import('fake-indexeddb/auto');}catch{hay=false;}
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mazos-')),AHORA=Date.UTC(2026,11,16,11),DIA=864e5,N=130;
+async function publica(version,cambia=x=>x,quita=[]){const de=path.join(tmp,'apkg');fs.mkdirSync(de,{recursive:true});
+  const deck={id:'d',name:'Prueba α',sourceDeckId:'1796'},cards=[];
+  for(let i=1;i<=N;i++){if(quita.includes(i))continue;const f=cambia({P:`Pregunta ${i}?`,R:`Respuesta ${i} <img src="f${i%5}.png">`},i);cards.push({id:'c'+i,deckId:'d',sourceCardId:String(9000+i),frontHtml:f.P,backHtml:f.P+'<hr id="answer">'+f.R,phase:'new',ordinal:0,sourceOrder:i});}
+  const media=[0,1,2,3,4].map(i=>({id:'m'+i,name:`f${i}.png`}));
+  const {blob}=await exportApkg({deckIds:new Set(['d']),decks:[deck],cards,notes:[],templates:[],media,getMedia:async id=>new Blob(['imagen '+id]),today:'2026-01-01'});
+  fs.writeFileSync(path.join(de,'Prueba α.apkg'),Buffer.from(await blob.arrayBuffer()));
+  return (await generar(de,path.join(tmp,'pub'),{elegidos:['Prueba α'],indice:[{nombre:'Prueba α.apkg',mazo:'Prueba α',tipo:'principal',tarjetas:cards.length,version}]}))[0];}
+const sq=new DatabaseSync(':memory:');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
+const num=(s,a)=>Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(m=>m[1]))].map(n=>[`?${n}`,a[n-1]]));
+const prep=s=>({s,a:[],bind(...a){return {...this,a}},_(){return sq.prepare(this.s)},async all(){return {results:this._().all(num(this.s,this.a))}},async first(){return this._().get(num(this.s,this.a))??null},async run(){return this._().run(num(this.s,this.a))}});
+const env={DB:{prepare:prep},ASSETS:{async fetch(u){const f=path.join(tmp,'pub',new URL(u).pathname);return fs.existsSync(f)?new Response(fs.readFileSync(f)):new Response('',{status:404})}}};
+const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
+const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b=x=>Buffer.from(x).toString('base64url');
+async function sesion(uid,ahora){const t=b(JSON.stringify({alg:'RS256',kid:'k1'}))+'.'+b(JSON.stringify({aud:'test-bombero-7268b',iss:'https://securetoken.google.com/test-bombero-7268b',sub:uid,iat:ahora/1000-10,exp:ahora/1000+3600}));return t+'.'+b(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',par.privateKey,new TextEncoder().encode(t))))}
+const FB={'admins/u9':{pid:'p9'}};for(const n of [1,2,3,9]){FB[`devices/u${n}`]={pid:'p'+n,key:'k'+n};FB[`perfiles/k${n}`]={pid:'p'+n,nombre:'N'+n}}
+globalThis.fetch=async u=>{u=String(u);if(u.includes('/jwk/'))return Response.json({keys:[jwk]});const d=FB[decodeURIComponent(u.split('/documents/')[1])];return d?Response.json({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{stringValue:v}]))}):new Response('{}',{status:404})};
+async function pide(n,ruta,datos,ahora=AHORA){const h={authorization:'Bearer '+await sesion('u'+n,ahora)};
+  return srv.fetch(datos?new Request('https://x/mazos'+ruta,{method:'POST',headers:h,body:JSON.stringify({yo:'p'+n,...datos})}):new Request(`https://x/mazos${ruta}${ruta.includes('?')?'&':'?'}yo=p${n}`,{headers:h}),env,{},()=>ahora);}
+const ok=async r=>{const j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error),{estado:r.status});return j;};
+const api=(n,x={})=>({ahora:AHORA,async mazos(){return ok(await pide(n,'',null,this.ahora))},async lista(sk){return ok(await pide(n,'/lista?sk='+sk,null,this.ahora))},async tarjetas(sk,ids){return ok(await pide(n,'/tarjetas',{sk,ids},this.ahora))},
+  async imagen(u){const r=await srv.fetch(new Request('https://x'+u),env,{},()=>this.ahora);if(!r.ok)throw new Error('imagen');return new Uint8Array(await r.arrayBuffer())},...x});
+const ids=(a,z)=>Array.from({length:z-a+1},(_,i)=>String(9000+a+i));
+
+test('compactar y expandir deja las filas idénticas',()=>{const L=[{a:1,b:[1]},{a:1,b:[2],c:null},{b:[1]}];assert.deepEqual(expande(compacta(L)),L);});
+let info;
+test('servidor: sin acceso no se ve nada; el administrador lo da y lo quita',async()=>{
+  info=await publica('1.0');assert.equal(info.n,N);
+  assert.deepEqual(await ok(await pide(1,'')),{acceso:false,mazos:[]});for(const r of [pide(1,'/lista?sk='+info.sk),pide(1,'/tarjetas',{sk:info.sk,ids:ids(1,1)}),pide(1,'/acceso',{pid:'p1',dar:true})])assert.equal((await r).status,403);
+  assert.equal((await srv.fetch(new Request(`https://x/${info.sk}/b0.json`),env,{},()=>AHORA)).status,404,'los archivos no se sirven sueltos');
+  for(const p of ['p1','p2'])await ok(await pide(9,'/acceso',{pid:p,dar:true}));assert.equal((await ok(await pide(1,''))).mazos[0].huella,info.huella);
+  await ok(await pide(9,'/acceso',{pid:'p3',dar:true}));assert.deepEqual((await ok(await pide(9,'/acceso',{pid:'p3',dar:false}))).con.sort(),['p1','p2']);assert.equal((await pide(3,'/lista?sk='+info.sk)).status,403);
+});
+test('servidor: la lista no lleva texto, las tandas tienen tope y las imágenes caducan',async()=>{
+  const L=await (await pide(1,'/lista?sk='+info.sk)).text();assert.ok(!/Pregunta|Respuesta/.test(L));
+  assert.equal((await pide(1,'/tarjetas',{sk:info.sk,ids:ids(1,61)})).status,400);assert.equal((await pide(1,'/tarjetas',{sk:'../m',ids:ids(1,1)})).status,400);
+  const r=await ok(await pide(1,'/tarjetas',{sk:info.sk,ids:['9001','1','constructor']}));assert.deepEqual(Object.keys(r.tarjetas),['9001'],'un id inventado no devuelve nada');
+  const u=Object.values(r.img)[0],pe=(x,t=AHORA)=>srv.fetch(new Request('https://x'+x),env,{},()=>t).then(q=>q.status);assert.equal(await pe(u),200);assert.equal(await pe(u,AHORA+16*6e4),403);assert.equal(await pe(u.replace(/s=./,m=>m==='s=0'?'s=1':'s=0')),403);
+});
+test('servidor: 700 nuevas al día como mucho; volver a pedirlas no cuenta',async()=>{
+  sq.prepare('INSERT INTO maz_entregas VALUES (?,?,?,?)').run('p2','2026-12-16','otro',JSON.stringify(Array.from({length:690},(_,i)=>i)));
+  let r=await ok(await pide(2,'/tarjetas',{sk:info.sk,ids:ids(1,20)}));assert.equal(Object.keys(r.tarjetas).length,10);assert.equal(r.tope,true);
+  r=await ok(await pide(2,'/tarjetas',{sk:info.sk,ids:ids(1,10)}));assert.equal(Object.keys(r.tarjetas).length,10);assert.equal(r.tope,false);
+  r=await ok(await pide(2,'/tarjetas',{sk:info.sk,ids:ids(1,20)},AHORA+DIA));assert.equal(Object.keys(r.tarjetas).length,20,'al día siguiente, sí');sq.exec("DELETE FROM maz_entregas");
+});
+test('Monkey: el mazo aparece, se rellena, se corrige y se retira sin perder progreso',{skip:!hay&&'falta fake-indexeddb'},async()=>{
+  const {openMonkeyDB,getAll,getOne,putOne}=await import('../monkey/storage.js'),{mergeActiveRows}=await import('../monkey/backup.js'),{analyzeAnkiFile,stageAndActivateImport}=await import('../monkey/anki-import.js'),{ponerseAlDia,rellenar,faltaTexto,mazosPuestos}=await import('../monkey/plataforma.js');
+  const ver=async db=>{const [c,gc,ag]=await Promise.all([getAll(db,'cards'),getAll(db,'generationCards'),getOne(db,'meta','activeGenerationIds')]);return mergeActiveRows(c,gc,{activeGens:new Set(ag?.value||[]),store:'cards'}).sort((a,b)=>a.sourceOrder-b.sourceOrder);};
+  const db=await openMonkeyDB('plat'),A=api(1);let r=await ponerseAlDia(db,A,await ver(db));assert.equal(r.hechos[0].nuevas,N);
+  let v=await ver(db);assert.equal(v.length,N);assert.ok(v.every(faltaTexto));assert.equal((await ponerseAlDia(db,A,v)).hechos.length,0,'la segunda vez no hace nada');
+  assert.equal((await rellenar(db,A,v.slice(0,70))).hechas,70);v=await ver(db);assert.equal(v.filter(faltaTexto).length,60);assert.match(v[0].frontHtml,/Pregunta 1\?/);assert.equal((await getAll(db,'media')).length,5);
+  // Igual que importando el archivo a mano: mismos ids y mismo texto.
+  const an=await analyzeAnkiFile(new File([fs.readFileSync(path.join(tmp,'apkg','Prueba α.apkg'))],'Prueba α.apkg')),otra=new Map(an.cards.map(c=>[c.id,c]));for(const c of v.slice(0,70))assert.equal(await huella(c),await huella(otra.get(c.id)));
+  // Estudia la 1 y la 2; se publica una versión que corrige la 1 y la 100, añade nada y retira la 2.
+  for(const i of [0,1])await putOne(db,'cards',{...v[i],phase:'review',dueDay:'2026-12-20',nominalInterval:6,monkeyReviewCount:4});
+  const antes=info.huella;info=await publica('1.1',(f,i)=>i===1||i===100?{...f,R:'CORREGIDA '+i}:f,[2]);assert.notEqual(info.huella,antes);
+  // Se corta a mitad: todo queda como estaba y el siguiente intento termina.
+  const roto=api(1,{async tarjetas(){throw new Error('sin conexión')}});await assert.rejects(ponerseAlDia(db,roto,await ver(db)));v=await ver(db);assert.equal(v.length,N);assert.match(v[0].backHtml,/Respuesta 1 /);
+  const mala=api(1,{async tarjetas(...a){const x=await api(1).tarjetas(...a);for(const c of Object.values(x.tarjetas))c.backHtml+='!';return x}});await assert.rejects(ponerseAlDia(db,mala,v),/incompleta/);assert.match((await ver(db))[0].backHtml,/Respuesta 1 /);
+  r=await ponerseAlDia(db,A,v);assert.deepEqual([r.hechos[0].cambiadas,r.hechos[0].retiradas,r.hechos[0].nuevas],[1,1,0]);
+  v=await ver(db);assert.match(v[0].backHtml,/CORREGIDA 1$/);assert.deepEqual([v[0].phase,v[0].dueDay,v[0].nominalInterval,v[0].monkeyReviewCount],['review','2026-12-20',6,4]);
+  const dos=v.find(c=>c.sourceCardId==='9002');assert.ok(dos.deletedAt,'la retirada va a la papelera');assert.equal(dos.monkeyReviewCount,4,'con su historial');assert.equal((await getAll(db,'media')).length,5);
+  await rellenar(db,A,v);v=await ver(db);assert.ok(!v.some(faltaTexto));assert.match(v.find(c=>c.sourceCardId==='9100').backHtml,/CORREGIDA 100/);assert.equal((await mazosPuestos(db))[info.sk].version,'1.1');
+  // La copia de seguridad lleva el progreso, nunca el contenido.
+  const {exportMonkeyBackup}=await import('../monkey/backup.js'),copia=Buffer.from(await (await exportMonkeyBackup(db)).arrayBuffer()).toString('latin1');assert.ok(!/Pregunta \d|Respuesta \d|CORREGIDA|imagen m/.test(copia));assert.ok(copia.includes('"monkeyReviewCount":4'));
+  // Otra persona que ya había importado el archivo viejo a mano: pasa a la versión oficial y conserva su progreso.
+  const d2=await openMonkeyDB('plat2');await stageAndActivateImport(d2,an);let w=await ver(d2);await putOne(d2,'cards',{...w[0],phase:'review',dueDay:'2026-12-22',monkeyReviewCount:2});
+  r=await ponerseAlDia(d2,api(2),await ver(d2));assert.deepEqual([r.hechos[0].cambiadas,r.hechos[0].retiradas,r.hechos[0].nuevas],[2,1,0]);
+  w=(await ver(d2)).filter(c=>!c.deletedAt);v=v.filter(c=>!c.deletedAt);assert.equal(w[0].dueDay,'2026-12-22');assert.equal(w.length,v.length);for(let i=0;i<w.length;i++)assert.deepEqual([w[i].id,await huella(w[i])],[v[i].id,await huella(v[i])],'las dos personas tienen exactamente lo mismo');
+});

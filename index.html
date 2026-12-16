@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest?v=4">
-<link rel="stylesheet" href="monkey/monkey.css?v=1797456727">
+<link rel="stylesheet" href="monkey/monkey.css?v=1797457041">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -605,8 +605,8 @@ b.neg,.hd-sem h3 b.neg{color:var(--kot)}
 .plis summary>.ppc{width:50px;text-align:left;font-size:26px;font-weight:700;white-space:nowrap;color:var(--kot)}.pq{flex:1;min-width:0;overflow-wrap:anywhere}
 .ptm{display:flex;align-items:center;gap:12px;min-height:40px;font-size:15px}.ptm span:first-child{flex:0 0 42%}.ptm .pbar{flex:1}.ptm b{min-width:46px}
 .pcu{padding:4px 14px 14px}.ppin{display:flex;gap:8px;margin:0 0 8px}.ppin input{flex:1;min-width:0;min-height:44px;box-sizing:border-box;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
-.pan :is(.ares,.aex,.area){min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--surf);color:var(--ink);font:600 15px var(--bt)}
-.pan .aex{width:100%;margin:8px 0;color:var(--kot)}.pan .aex.warn{background:var(--kob);border-color:var(--kol)}
+.pan :is(.ares,.aex,.area,.amz){min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--surf);color:var(--ink);font:600 15px var(--bt)}
+.pan :is(.aex,.amz){width:100%;margin:8px 0}.pan .aex{color:var(--kot)}.pan .aex.warn{background:var(--kob);border-color:var(--kol)}
 .pmsg{margin:0;color:var(--kot);font-weight:600}.pmsg.ok{color:var(--okt)}.pmsg:empty{display:none}
 /* Ventanas emergentes: superficie elevada que se distingue del fondo también en oscuro (9/12) */
 .vbox{background:var(--surf);border:1px solid var(--line);border-radius:20px;box-shadow:0 2px 4px rgba(0,0,0,.08),0 24px 60px -16px rgba(0,0,0,.55);animation:menuIn .35s cubic-bezier(.16,1,.3,1)}
@@ -895,7 +895,7 @@ button.cara{position:relative;padding:0;margin:0;border:0;background:none;cursor
 .pf-lista span{margin-left:auto;color:var(--mut);font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pf-lista .sal{color:var(--kot)}
 </style>
-<script>const APPV='1797456727';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
+<script>const APPV='1797457041';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>try{var t=localStorage.getItem('bm-tema');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
@@ -903,11 +903,11 @@ button.cara{position:relative;padding:0;margin:0;border:0;background:none;cursor
 <header><div class="in"><span class="masc"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">Test Bombero Madrid</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Bombero Especialista Madrid: cambiar oposición">Bombero Especialista Madrid <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false" hidden>CPEIS Toledo</button><button type="button" role="menuitemradio" data-opo="asturias" aria-checked="false" hidden>Bombero SEPA Asturias</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Monkey</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a><a href="#perfil" data-ini="">Perfil</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':h==='perfil'?h:'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page');try{const f=localStorage.getItem('bm-test-v1-foto'),n=localStorage.getItem('bm-test-v1-nombre')||'';if(f)document.documentElement.style.setProperty('--foto',`url(${f})`);else document.querySelector('header .tabs a[href="#perfil"]').dataset.ini=n.trim().slice(0,1).toUpperCase()}catch(e){}})()</script>
 <main id="app"><p class="sr" role="status">Cargando preguntas…</p></main>
 <script src="firebase-config.js"></script>
-<script src="dia.js?v=1797456727"></script>
-<script src="texto.js?v=1797456727"></script>
-<script src="ascii.js?v=1797456727"></script>
-<script src="progreso.js?v=1797456727"></script>
-<script src="banco.js?v=1797456727"></script>
+<script src="dia.js?v=1797457041"></script>
+<script src="texto.js?v=1797457041"></script>
+<script src="ascii.js?v=1797457041"></script>
+<script src="progreso.js?v=1797457041"></script>
+<script src="banco.js?v=1797457041"></script>
 <script>
 {
 const LS='bm-test-v1',HOURS=Dia.HORAS;
@@ -2037,7 +2037,7 @@ function tarjetas(){
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML=esq('Abriendo Monkey…','mk');}
       slot.replaceWith(el);
       fotoMonkey(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797456727').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797457041').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();return}
@@ -2169,11 +2169,15 @@ async function weeklyPopup(vista){
 }
 // ===== Comunidad (16/12): una pregunta por persona y semana. Todo lo guarda y lo comprueba el servidor (servidor/src/comunidad.js). =====
 const COM={d:null,t:0,men:0,nueva:0,pid:''};
-async function comApi(ruta,datos){
+const comApi=(ruta,datos)=>servidorApi('/comunidad'+ruta,datos,'La Comunidad no responde ahora.');
+async function servidorApi(ruta,datos,falla){
   if(!FS||!FS.bound||!PID)throw new Error('Conectando… Prueba en unos segundos.');
   const h={authorization:'Bearer '+await FS.auth.currentUser.getIdToken()};let r;
-  try{r=await fetch(API_URL+'/comunidad'+ruta+(datos?'':'?yo='+encodeURIComponent(PID)),datos?{method:'POST',headers:{...h,'content-type':'application/json'},body:JSON.stringify({yo:PID,...datos})}:{headers:h,cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'La Comunidad no responde ahora.');return j}
+  try{r=await fetch(API_URL+ruta+(datos?'':(ruta.includes('?')?'&':'?')+'yo='+encodeURIComponent(PID)),datos?{method:'POST',headers:{...h,'content-type':'application/json'},body:JSON.stringify({yo:PID,...datos})}:{headers:h,cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||falla);return j}
+// Mazos de la plataforma (monkey/plataforma.js y servidor/src/mazos.js).
+window.MonkeyMazos=(ruta,datos)=>servidorApi('/mazos'+ruta,datos,'Los mazos no responden ahora.');
+window.MonkeyMazos.imagen=async u=>{const r=await fetch(API_URL+u,{cache:'no-store'});if(!r.ok)throw new Error('No se ha podido traer una imagen.');return new Uint8Array(await r.arrayBuffer())};
 const comSvg=(d,g='')=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g ${g}>${d}</g></svg>`;
 const MANO='<path d="M7 11v8H4v-8ZM7 11l4-7a2 2 0 0 1 2 2v4h5a2 2 0 0 1 2 2.3l-1 5A2 2 0 0 1 17 19H7"/>',COM_MOT=['Dato incorrecto','Copiada','Ofensiva','Otro motivo'];
 // Cada uno ve las respuestas en un orden fijo suyo: quien escribe suele poner la buena la primera.
@@ -2237,6 +2241,10 @@ function comNueva(){let g={};try{g=JSON.parse(lsGet('com-borrador'))||{}}catch(e
     try{const r=await comApi('/publicar',{tema:d.t,q:d.q,o:[d.o0,d.o1,d.o2],c:+d.c,porque:d.porque,ojo:d.ojo});lsSet('com-borrador','');COM.d.preguntas.unshift(r.pregunta);COM.men=0;aviso('Publicada');if(location.hash==='#comunidad'){comPinta();window.scrollTo(0,0)}}
     catch(x){b.disabled=false;b.textContent='Publicar';er.textContent=x.message}}}
 let PANEL='personas';   // apartado abierto: se conserva al volver a pintar
+// Quién tiene los mazos de la plataforma. Si el servidor no responde, el botón no sale.
+async function panelMazos(){let con;try{con=new Set((await window.MonkeyMazos('/acceso')).con)}catch(e){return}
+  for(const b of app.querySelectorAll('.amz')){const pid=b.closest('details').dataset.p,m=b.closest('details').querySelector('.pmsg'),pinta=()=>{b.textContent=con.has(pid)?'Quitar los mazos':'Dar los mazos';b.hidden=false};pinta();
+    b.onclick=async()=>{b.disabled=true;try{con=new Set((await window.MonkeyMazos('/acceso',{pid,dar:!con.has(pid)})).con);pinta();m.textContent=con.has(pid)?'Le saldrán al abrir Monkey.':'Ya no recibirá tarjetas nuevas.'}catch(e){m.textContent=e.message}b.disabled=false}}}
 function panelAdmin(L,R){
   const now=madrid(),today=now.key,m=monday(today),wk=weekDays(m);
   const open=dow(today)!==0&&hasDay(today)?hrs(today).filter(h=>abre(h)<=now.hour).length:0;
@@ -2254,7 +2262,7 @@ function panelAdmin(L,R){
     return [a,`<details name="persona" data-p="${esc(r.pid)}"><summary>${cara(r.pid,r.n)}<span class="pn">${esc(r.n)}</span>${x}</summary><div class="pcu">
       <form class="ppin"><input inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN nuevo" aria-label="PIN nuevo de ${esc(r.n)}"><button class="ares">Restablecer PIN</button></form>
       <p class="note">Conserva todo su progreso. Después debe cambiarlo en su Perfil.</p>
-      ${r.pid!==PID?`<button type="button" class="aex">Expulsar</button><p class="note">Sale del ranking y se bloquean su perfil y sus dispositivos. Se puede deshacer.</p>`:''}<p class="pmsg" role="status"></p></div></details>`]}).sort((a,b)=>b[0]-a[0]).map(x=>x[1]).join('');
+      ${r.pid!==PID?`<button type="button" class="amz" hidden></button><button type="button" class="aex">Expulsar</button><p class="note">Sale del ranking y se bloquean su perfil y sus dispositivos. Se puede deshacer.</p>`:''}<p class="pmsg" role="status"></p></div></details>`]}).sort((a,b)=>b[0]-a[0]).map(x=>x[1]).join('');
   const fail=Q.slice().sort((a,b)=>a.o/a.n-b.o/b.n||b.n-a.n).slice(0,5).filter(r=>r.o/r.n<0.7);
   const failH=fail.map(r=>{const e=Object.entries(r.w).sort((a,b)=>b[1]-a[1])[0];
     return `<details><summary><b class="ppc">${pct(r.o/r.n)}</b><span class="pq">${esc(r.q.q)}<small>${esc(r.q.t)}</small></span></summary><div class="pcu">
@@ -2324,7 +2332,7 @@ async function admin(msg){
   app.innerHTML=`<div class="pan"><h2>Panel</h2><div class="pf-tema" role="group" aria-label="Apartado">${ap.map(([k,n])=>`<button type="button" data-s="${k}" aria-pressed="${k===PANEL}">${n}</button>`).join('')}</div>
   <p class="pmsg ok" id="amsg" role="status">${esc(msg||'')}</p>${ap.map(([k])=>`<section data-s="${k}"${k===PANEL?'':' hidden'}>${P[k]}</section>`).join('')}</div>`;
   for(const b of app.querySelectorAll('.pan>.pf-tema button'))b.onclick=()=>{PANEL=b.dataset.s;for(const x of app.querySelectorAll('.pan [data-s]'))if(x.tagName==='SECTION')x.hidden=x.dataset.s!==PANEL;else x.setAttribute('aria-pressed',String(x===b));document.getElementById('amsg').textContent=''};
-  panelDenuncias();
+  panelDenuncias();panelMazos();
   const av=document.getElementById('avista');if(av)av.onclick=()=>weeklyPopup(true);
   const nom=p=>(L.find(r=>r.pid===p)||BQ.find(r=>r.pid===p)||{}).n||'';
   const ficha=el=>el.closest('details'),quien=el=>L.find(x=>x.pid===ficha(el).dataset.p);

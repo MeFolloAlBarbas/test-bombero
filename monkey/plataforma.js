@@ -1,0 +1,64 @@
+// Mazos de la plataforma: aparecen solos, sin importar nada. Primero llega la lista de tarjetas (sin texto) y después, por tandas,
+// el contenido de las que tocan. Los ids son los mismos que al importar el .apkg: quien ya lo tenía conserva su progreso.
+import {getAll,getOne,putOne,putMedia,softDeleteMany} from './storage.js?v=1797457041';
+import {stageAndActivateImport} from './anki-import.js?v=1797457041';
+export const TANDA=60,CONTENIDO=['frontHtml','backHtml','fields'];
+const enc=new TextEncoder(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+// Huella del contenido: la publica el servidor y la vuelve a calcular cada dispositivo; si no coinciden, la tarjeta no es la oficial.
+export async function huella(c){return hex(await crypto.subtle.digest('SHA-256',enc.encode(JSON.stringify([c.frontHtml||'',c.backHtml||'',Object.entries(c.fields||{})])))).slice(0,16);}
+// Las filas se parecen mucho: viaja una entera y, de las demás, solo lo que cambia.
+export function compacta(filas){const base=filas[0]||{};return {base,filas:filas.map(f=>{const x={};for(const k of Object.keys(f))if(JSON.stringify(f[k])!==JSON.stringify(base[k]))x[k]=f[k];const sin=Object.keys(base).filter(k=>!(k in f));if(sin.length)x._sin=sin;return x;})};}
+export function expande({base,filas}){return filas.map(({_sin,...x})=>{const f={...structuredClone(base),...x};for(const k of _sin||[])delete f[k];return f;});}
+const trozos=(L,n)=>Array.from({length:Math.ceil(L.length/n)},(_,i)=>L.slice(i*n,i*n+n));
+export const faltaTexto=c=>!!c&&c.sinTexto===true;
+
+// Pide el contenido de unas tarjetas, comprueba que es el oficial y guarda antes sus imágenes: si hay texto, hay imagen.
+async function traer(db,api,sk,ids,oficial){const out=new Map(),fotos=[];let tope=false;
+  for(const L of trozos(ids,TANDA)){const r=await api.tarjetas(sk,L);tope=tope||!!r.tope;
+    for(const [id,c] of Object.entries(r.tarjetas)){const h=oficial.get(id);if(h&&await huella(c)!==h)throw new Error('Una tarjeta ha llegado incompleta. Se volverá a pedir.');}
+    const medios=new Map(Object.values(r.tarjetas).flatMap(c=>c.m||[]).map(m=>[m.id,m]));
+    for(const G of trozos([...medios.values()],6))await Promise.all(G.map(async m=>{if(await getOne(db,'media',m.id))return;
+      const bytes=await api.imagen(r.img[m.s]);if(hex(await crypto.subtle.digest('SHA-256',bytes))!==m.s)throw new Error('Una imagen ha llegado incompleta. Se volverá a pedir.');
+      await putMedia(db,{id:m.id,name:m.n,mime:m.t,blob:new Blob([bytes],{type:m.t}),sha256:m.s,collectionId:sk});fotos.push(await getOne(db,'media',m.id));}));
+    for(const [id,c] of Object.entries(r.tarjetas))out.set(id,c);
+    if(r.tope)break;}
+  return {out,tope,fotos};}
+
+const CLAVE='plataforma';
+export async function mazosPuestos(db){return (await getOne(db,'settings',CLAVE))?.value||{};}
+// Importar a mano el archivo de un mazo de la plataforma puede dejarlo en otra versión: se vuelve a comprobar al abrir.
+export async function revisarAlAbrir(db,sk){const p=await mazosPuestos(db);if(p[sk]){p[sk].huella=null;await putOne(db,'settings',{key:CLAVE,value:p});}}
+// Pone o actualiza un mazo. `tarjetas`: las de Monkey ya mezcladas (cache.cards). Todo o nada: si algo falla, se queda como estaba.
+export async function ponerMazo(db,api,info,tarjetas,{deviceId='device'}={}){
+  const L=await api.lista(info.sk),notas=expande(L.notas),cartas=expande(L.cartas);
+  if(!cartas.length||cartas.length!==info.n||L.huella!==info.huella)throw new Error('La lista del mazo ha llegado incompleta.');
+  const mias=new Map(tarjetas.filter(c=>c.collectionId===info.sk).map(c=>[c.id,c])),oficial=new Map(cartas.map(c=>[c.sourceCardId,c.h])),cambian=[];
+  for(const c of cartas){const v=mias.get(c.id);if(v&&!faltaTexto(v)&&!v.localContentOverride&&await huella(v)!==c.h)cambian.push(c.sourceCardId);}
+  const {out,tope}=cambian.length?await traer(db,api,info.sk,cambian,oficial):{out:new Map(),tope:false,fotos:[]};
+  const texto=new Map();
+  const cards=cartas.map(({h,...c})=>{const v=mias.get(c.id),n=out.get(c.sourceCardId)||(v&&!faltaTexto(v)?v:null);
+    if(!n)return {...c,frontHtml:'',backHtml:'',fields:{},sinTexto:true};const t=Object.fromEntries(CONTENIDO.map(k=>[k,n[k]]));texto.set(c.noteId,t.fields);return {...c,...t};});
+  const notes=notas.map(n=>({...n,fields:texto.get(n.id)||{}}));
+  const medios=(await getAll(db,'media')).filter(m=>m.collectionId===info.sk);   // las que ya están: sin ellas, la importación las borraría
+  await stageAndActivateImport(db,{sourceKey:info.sk,decks:L.mazos,notes,cards,templates:L.plantillas,reviews:[],media:medios,warnings:[],sourceCounts:{notes:notes.length,cards:cards.length,decks:L.mazos.length,models:1,media:medios.length,reviews:0}});
+  // Las que ya no están en el mazo van a la papelera, con su historial. Si faltan muchas de golpe, algo va mal y no se toca nada.
+  const estan=new Set(cartas.map(c=>c.id)),fuera=[...mias.values()].filter(c=>c.source==='anki'&&!c.deletedAt&&!estan.has(c.id));
+  if(fuera.length&&fuera.length<=Math.max(10,mias.size*.2))await softDeleteMany(db,fuera.map(c=>({entityType:'card',id:c.id,revision:c.revision||0})),deviceId);
+  const puestos=await mazosPuestos(db);puestos[info.sk]={huella:tope?null:info.huella,version:info.version,nombre:info.nombre};await putOne(db,'settings',{key:CLAVE,value:puestos});
+  return {cambiadas:out.size,retiradas:fuera.length,nuevas:cartas.filter(c=>!mias.has(c.id)).length,tope};
+}
+// Al abrir Monkey: deja cada mazo en la versión oficial. Devuelve lo que ha cambiado; sin conexión no hace nada.
+export async function ponerseAlDia(db,api,tarjetas,opciones){const {acceso,mazos}=await api.mazos(),puestos=await mazosPuestos(db),hechos=[];
+  for(const m of mazos)if(puestos[m.sk]?.huella!==m.huella)hechos.push({...m,...await ponerMazo(db,api,m,tarjetas,opciones)});
+  return {acceso,hechos};}
+// Rellena el texto de unas tarjetas de la lista y lo deja también en las de memoria.
+export async function rellenar(db,api,tarjetas,notas){const por=new Map(),fotos=[];let tope=false,hechas=0;
+  for(const c of tarjetas)if(faltaTexto(c)){if(!por.has(c.collectionId))por.set(c.collectionId,[]);por.get(c.collectionId).push(c);}
+  for(const [sk,L] of por){const r=await traer(db,api,sk,L.map(c=>c.sourceCardId),new Map());tope=tope||r.tope;fotos.push(...r.fotos);
+    const gens=new Set((await getOne(db,'meta','activeGenerationIds'))?.value||[]),gen=(await getAll(db,'generationDecks')).find(d=>d.collectionId===sk&&gens.has(d.generation))?.generation;
+    const tx=db.transaction(['generationCards','generationNotes','cards'],'readwrite'),pon=(st,key,t)=>{const s=tx.objectStore(st),q=s.get(key);q.onsuccess=()=>{const f=q.result;if(!f)return;Object.assign(f,t);delete f.sinTexto;s.put(f);};};
+    const listo=new Promise((si,no)=>{tx.oncomplete=si;tx.onerror=tx.onabort=()=>no(tx.error||new Error('No se ha podido guardar.'));});
+    for(const c of L){const n=r.out.get(c.sourceCardId);if(!n)continue;const t=Object.fromEntries(CONTENIDO.map(k=>[k,n[k]]));pon('generationCards',`${gen}:${c.id}`,t);pon('generationNotes',`${gen}:${c.noteId}`,{fields:t.fields});pon('cards',c.id,t);}
+    await listo;
+    for(const c of L){const n=r.out.get(c.sourceCardId);if(!n)continue;for(const k of CONTENIDO)c[k]=n[k];delete c.sinTexto;const no=notas?.get(c.noteId);if(no)no.fields=n.fields;hechas++;}}
+  return {hechas,tope,fotos};}

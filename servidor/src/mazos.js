@@ -1,0 +1,66 @@
+// Mazos de la plataforma: mismo contenido para todos, sin archivos que descargar. La lista de tarjetas (sin texto) la ve quien
+// tiene acceso; el texto se pide por tandas y cada cuenta recibe como mucho TOPE tarjetas nunca vistas al día.
+import { Fallo, quien, esAdmin } from './comunidad.js';
+export const TOPE = 700, TANDA = 60;
+const VIDA = 15 * 6e4;   // lo que dura el enlace de una imagen
+const SK = /^[0-9a-f]{20}$/, SHA = /^[0-9a-f]{64}$/;
+
+async function archivo(env, ruta) {
+  const r = await env.ASSETS.fetch('https://mazos.local/' + ruta);
+  if (!r.ok) throw new Fallo(404, 'Ese mazo no está disponible.');
+  return r;
+}
+const leer = async (env, ruta) => (await archivo(env, ruta)).json();
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+let llave;
+async function firmaDe(env) {
+  llave ??= (async () => crypto.subtle.importKey('raw', new TextEncoder().encode((await env.DB.prepare('SELECT k FROM maz_firma').first()).k), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']))().catch(e => { llave = null; throw e; });
+  return llave;
+}
+
+export async function atenderMazos(req, env, { fecha, ahora, responder, cabeceras }) {
+  try {
+    const url = new URL(req.url), ruta = url.pathname.slice('/mazos'.length), db = env.DB;
+    if (req.method === 'GET' && ruta === '/img') {
+      const s = url.searchParams.get('s') || '', e = +url.searchParams.get('e'), f = url.searchParams.get('f') || '';
+      if (!SHA.test(s) || !SHA.test(f) || !(e > ahora)) throw new Fallo(403, 'Enlace caducado.');
+      const k = await firmaDe(env), bytes = Uint8Array.from(f.match(/../g), x => parseInt(x, 16));
+      if (!await crypto.subtle.verify('HMAC', k, bytes, new TextEncoder().encode(`${s}|${e}`))) throw new Fallo(403, 'Enlace no válido.');
+      return new Response((await archivo(env, 'm/' + s)).body, { headers: { ...cabeceras, 'content-type': 'application/octet-stream' } });
+    }
+    let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > 6000) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
+    const y = await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora);
+    if (ruta === '/acceso') {
+      if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');
+      if (req.method === 'POST') {
+        if (typeof b.pid !== 'string' || !b.pid || b.pid.length > 80) throw new Fallo(400, 'Falta la persona.');
+        await (b.dar ? db.prepare('INSERT INTO maz_acceso (pid, t) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(b.pid, ahora) : db.prepare('DELETE FROM maz_acceso WHERE pid = ?1').bind(b.pid)).run();
+      }
+      return responder({ con: (await db.prepare('SELECT pid FROM maz_acceso').all()).results.map(x => x.pid) });
+    }
+    const puede = !!await db.prepare('SELECT 1 AS si FROM maz_acceso WHERE pid = ?1').bind(y.pid).first() || await esAdmin(y);
+    if (req.method === 'GET' && ruta === '') return responder({ acceso: puede, mazos: puede ? await leer(env, 'mazos.json') : [] });
+    if (!puede) throw new Fallo(403, 'No tienes acceso a este mazo.');
+    const sk = req.method === 'POST' ? b.sk : url.searchParams.get('sk');
+    if (!SK.test(sk || '')) throw new Fallo(400, 'Falta el mazo.');
+    if (req.method === 'GET' && ruta === '/lista') return new Response((await archivo(env, sk + '/lista.json')).body, { headers: cabeceras });
+    if (req.method !== 'POST' || ruta !== '/tarjetas') throw new Fallo(404, 'no encontrado');
+
+    if (!Array.isArray(b.ids) || !b.ids.length || b.ids.length > TANDA) throw new Fallo(400, `Pide entre 1 y ${TANDA} tarjetas.`);
+    const donde = await leer(env, sk + '/bloques.json'), pedidas = [...new Set(b.ids.map(String))].filter(id => Object.hasOwn(donde, id));
+    const { results } = await db.prepare('SELECT mazo, dia, ids FROM maz_entregas WHERE pid = ?1 AND (mazo = ?2 OR dia = ?3)').bind(y.pid, sk, fecha).all();
+    const dadas = new Set(); let hoy = 0;
+    for (const r of results) { const L = JSON.parse(r.ids); if (r.mazo === sk) L.forEach(x => dadas.add(x)); if (r.dia === fecha) hoy += L.length; }
+    // Volver a pedir una ya entregada (otro dispositivo, una corrección) no cuenta.
+    const nuevas = pedidas.filter(id => !dadas.has(id)).slice(0, Math.max(0, TOPE - hoy)), van = pedidas.filter(id => dadas.has(id)).concat(nuevas);
+    const bloques = await Promise.all([...new Set(van.map(id => donde[id]))].map(n => leer(env, `${sk}/b${n}.json`))), todo = Object.assign({}, ...bloques);
+    if (nuevas.length) await db.prepare(`INSERT INTO maz_entregas (pid, dia, mazo, ids) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (pid, dia, mazo) DO UPDATE SET
+      ids = (SELECT json_group_array(value) FROM (SELECT value FROM json_each(maz_entregas.ids) UNION SELECT value FROM json_each(excluded.ids)))`).bind(y.pid, fecha, sk, JSON.stringify(nuevas)).run();
+    const k = await firmaDe(env), e = ahora + VIDA, img = {};
+    for (const s of new Set(van.flatMap(id => (todo[id].m || []).map(m => m.s)))) img[s] = `/mazos/img?s=${s}&e=${e}&f=${hex(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(`${s}|${e}`)))}`;
+    return responder({ tarjetas: Object.fromEntries(van.map(id => [id, todo[id]])), img, tope: pedidas.length > van.length });
+  } catch (e) {
+    if (!(e instanceof Fallo)) console.error(e);
+    return responder({ error: e instanceof Fallo ? e.message : 'Los mazos no responden ahora. Prueba dentro de un rato.' }, e.estado || 500);
+  }
+}
