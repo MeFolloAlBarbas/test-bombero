@@ -16,7 +16,7 @@ Antes de subir un cambio de interfaz, el administrador ve capturas de antes y de
 
 Es una aplicación de trabajo, así que el diseño se nota en la precisión: alineación, ritmo, sombras suaves y detalles cuidados. No va en decoración.
 
-**Brasa y cristal (v4).** Detrás de la cabecera de cada pantalla hay un resplandor difuminado de brasa y verde azulado que se mueve muy despacio (26 s) y se funde con el fondo hacia abajo (`body::before`). Lo que flota encima es de cristal (`--gl`, desenfoque 16 px, borde `--gl-b` y brillo interior `--gl-hi`): la píldora de oposición, los selectores de secciones y apartados (también Practicar · Explorar · Esquemas), las cifras de Inicio y la noticia. Nada más lleva cristal. El único **metal** (degradado `--mt` que se desplaza en 14 s) es la cuenta atrás de Inicio. Con `prefers-reduced-motion` todo se queda quieto.
+**Brasa y cristal (v4).** Detrás de la cabecera de cada pantalla hay un resplandor difuminado de brasa y verde azulado que se mueve muy despacio (26 s) y se funde con el fondo hacia abajo (`body::before`). Lo que flota encima es de cristal (`--gl`, desenfoque 16 px, borde `--gl-b` y brillo interior `--gl-hi`): los selectores de secciones y apartados (también Practicar · Explorar · Esquemas), las cifras de Inicio y la noticia. Nada más lleva cristal. El único **metal** (degradado `--mt` que se desplaza en 14 s) es la cuenta atrás de Inicio. Con `prefers-reduced-motion` todo se queda quieto.
 
 ## Principios
 
@@ -79,7 +79,7 @@ Como mucho hay un botón principal por pantalla.
 
 ## Componentes
 
-- **Cabecera**: mascota y píldora de oposición (superficie con chevron SVG). Debajo, el selector de secciones: carril hundido `--card`, pestaña activa en `--surf` con sombra `--sh1` y la barra oblicua.
+- **Cabecera**: mascota y nombre de la oposición como título (`--bc` 800, mayúsculas, sin fondo; con chevron SVG si se puede cambiar). Debajo, el selector de secciones: carril hundido `--card`, pestaña activa en `--surf` con sombra `--sh1` y la barra oblicua.
 - **Inicio con preguntas pendientes**: titular «Hola, Nombre» con la barra oblicua. Debajo, «Tienes N preguntas pendientes.» y después COMENZAR.
 - **Inicio sin pendientes**: «Próxima pregunta en» y la cuenta atrás en metal (`--bc` 800, 72 px; 60 px si pasa de una hora), que se actualiza cada segundo y abre la pregunta al llegar a cero. Debajo, la tira de las horas del día (`.tira`): verde acierto, rojo fallo, gris en blanco y la siguiente con borde `--nvac` que late. Luego las tres cifras de cristal, la noticia (punto rojo, titular y chevron, sin rótulo) y el aviso de notificaciones en una fila (campana, «Activa los avisos» y ACTIVAR). El pie solo lleva Cambiar PIN · Cambiar nombre · Salir y «+ − × ÷».
 - **Pregunta**: fila de metadatos (píldora de tema y marcador) → enunciado → opciones → DEJAR EN BLANCO. En las preguntas del día no hay rótulo de hora ni fecha, ni barra de progreso (decisión del usuario, 9/12): la pregunta va sola. En simulacros y repasos, el rótulo dice «Pregunta N de M» y lleva barra.
@@ -141,6 +141,7 @@ Como mucho hay un botón principal por pantalla.
 - **16/12/2026:** tarjetas de Monkey: fundido de 0,09 s (`startViewTransition` dentro del marco) al mostrar la respuesta y al pasar de tarjeta; lo que no cambia se queda quieto y la imagen llega ya colocada. Con `prefers-reduced-motion`, en seco.
 - **16/12/2026:** cada opción sin responder lleva una × a la derecha (Hoy y Comunidad). La tacha y la atenúa; otro toque lo quita. La opción tachada se puede elegir igual, y al responder desaparecen las × y los tachados.
 - **16/12/2026:** en la Comunidad, al responder, cada opción enseña qué porcentaje de la gente la eligió, con su barra, como en las preguntas del día (sustituye a «Acierta el N %»).
+- **16/12/2026:** la píldora de la oposición pasa a título sin fondo (Pedro: la píldora «no pega con la estética»).
 - **16/12/2026 · v6.2**: al cargar no sale «Cargando…», sino la silueta de la pantalla que llega (`esq(texto, tipo)` en `index.html`: Comunidad, Ranking, Monkey, Hoy y lista), con su título de verdad desde el principio. Late despacio; con `prefers-reduced-motion`, quieta. A los 8 s avisa: «Está tardando más de lo normal». El texto de carga queda solo para lectores de pantalla.
 - **16/12/2026 · v6.1**: al estudiar en el ordenador se queda el menú lateral (solo lo tapa la pantalla completa; en el móvil la barra se sigue escondiendo). «Añadir» pasa a ser el «+» de la cabecera de Monkey. La foto del ranking crece al pasar el cursor (30 → 90 px, hacia fuera de la lista). El hueco de la barra de desplazamiento está siempre reservado: la cabecera no se mueve entre secciones. Las tres puertas de Monkey llevan dibujos ASCII (`Ascii.puertas`): paisaje de fondo desde 640 px y dibujo suelto en el móvil; se mueven con el cursor encima.
 - **16/12/2026:** tirada y comodines en arte ASCII (antes, pixel art con `Press Start 2P`); escudo nuevo en lugar de la mancuerna; avisos rehechos; comodines como cartas. Elegido por Pedro sobre maquetas, con la conductora de siempre.
