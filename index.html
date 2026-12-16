@@ -925,7 +925,7 @@ window.MonkeyContext=()=>{const c=__mkCtxMadrid();return OPO_APARTE.includes(OPO
 // (12/12) Foto de la biblioteca de Monkey (la guarda monkey/main.js en «mk-foto-<usuario>»): se pinta en cuanto se abre el
 // Laboratorio, antes de descargar Monkey; Monkey la sustituye al terminar de leer la colección. Un toque mientras tanto se guarda
 // (MK_PENDIENTE) y Monkey lo hace en cuanto está listo; la fila tocada se marca para que se vea que se ha recibido.
-function fotoMonkey(el){if(window.MK_MOUNTING||window.MonkeyRoot?.()===el||el.querySelector('#mk-view'))return;try{const c=window.MonkeyContext?.()||{},h=localStorage.getItem('mk-foto-'+(c.scope?c.scope+'_':'')+(c.pid||c.uid||'local'));if(h){el.className='monkey-app mk-foto';el.setAttribute('aria-busy','true');el.innerHTML=h;if(!el.dataset.fotoClic){el.dataset.fotoClic='1';el.addEventListener('click',ev=>{if(!el.classList.contains('mk-foto'))return;ev.preventDefault();ev.stopPropagation();const b=ev.target.closest('[data-action]');if(!b)return;window.MK_PENDIENTE={a:b.dataset.action,id:b.dataset.id||''};for(const x of el.querySelectorAll('.mk-pendiente'))x.classList.remove('mk-pendiente');(b.closest('.mk-deck-row')||b).classList.add('mk-pendiente')},true)}}}catch(e){}}
+function fotoMonkey(el){if(window.MK_MOUNTING||window.MonkeyRoot?.()===el||el.querySelector('#mk-view'))return;try{const c=window.MonkeyContext?.()||{},h=localStorage.getItem('mk-foto-'+(c.scope?c.scope+'_':'')+(c.pid||c.uid||'local'));if(h){el.className='monkey-app mk-foto';el.setAttribute('aria-busy','true');el.innerHTML=h;Ascii.puertas(el);if(!el.dataset.fotoClic){el.dataset.fotoClic='1';el.addEventListener('click',ev=>{if(!el.classList.contains('mk-foto'))return;ev.preventDefault();ev.stopPropagation();const b=ev.target.closest('[data-action]');if(!b)return;window.MK_PENDIENTE={a:b.dataset.action,id:b.dataset.id||''};for(const x of el.querySelectorAll('.mk-pendiente'))x.classList.remove('mk-pendiente');(b.closest('.mk-deck-row')||b).classList.add('mk-pendiente')},true)}}}catch(e){}}
 // Cómo se mete un texto en el HTML (escapar + número y unidad sin separar): texto.js (probado en tests/texto.test.js).
 const esc=Texto.esc;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -982,7 +982,7 @@ function rkSet(body){const {fs}=FS,now=madrid(),all=rkTrim(body.weeks||{}),v=rkW
     throw e;
   })}
 function rkDel(pid){const {fs}=FS;return fs.updateDoc(rkRef(),new fs.FieldPath('p',pid),fs.deleteField()).catch(()=>{})}
-function rkFromAgg(d){const p=(d.exists()&&d.data().p)||{};return Object.entries(p).map(([id,v])=>({id,n:(v&&v.nombre)||'Participante',w:(v&&v.weeks)||{}}))}
+function rkFromAgg(d){const p=(d.exists()&&d.data().p)||{};return Object.entries(p).map(([id,v])=>({id,n:(v&&v.nombre)||'Participante',w:(v&&v.weeks)||{},f:(v&&v.f)||''}))}
 async function rkAll(){const {fs}=FS;
   try{const L=rkFromAgg(await fs.getDoc(rkRef()));if(L.length)return rkAll.last=L}catch(e){}
   // Si la lectura falla un momento, vale la última lista buena (la de esta visita o la copia del navegador).
@@ -1254,7 +1254,7 @@ async function connect(){
     if(FS.google&&!(key&&pid&&NAME)){const c=await cuentaGoogle();if(c){key=c.key;pid=c.pid;NAME=c.nombre||'';lsSet('nombre',NAME)}}
     FS.prot=FS.google&&!!pid&&lsGet('prot')===pid;
     if(await comprobarBloqueo(pid)){render();return}
-    if(key&&pid&&NAME){await bind(key,pid,NAME);fotos(true);await pull(true);await cargarSabotajes(true);await cargarLanzados(true);pushRank.last=null;save();if(pushState()==='on')enablePush(true)}
+    if(key&&pid&&NAME){await bind(key,pid,NAME);fotos(undefined,!!lsGet('foto-p'));await pull(true);await cargarSabotajes(true);await cargarLanzados(true);pushRank.last=null;save();if(pushState()==='on')enablePush(true)}
     adminTab();
     if(!run)render();
     document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){await cargarSabotajes();await cargarLanzados();if(await pull()&&!run)render()}});
@@ -1304,18 +1304,23 @@ function rachaIncandescente(n,alto){const lv=n>=48?5:n>=24?4:n>=12?3:n>=6?2:1,[m
 const FOTO_OK=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/,FOTO_TOPE=6000;
 let FOTOS={t:0,p:{}};try{FOTOS=JSON.parse(localStorage.getItem('bm-rk-fotos'))||FOTOS}catch(e){}
 const fotosRef=()=>FS.fs.doc(FS.db,'rk','fotos');
-// Se leen al abrir la web y, con el ranking a la vista, como mucho una vez por minuto (con 6 h, el 16/12 nadie veía las fotos nuevas). «foto-n» es la última miniatura en la que coincidieron este dispositivo y la nube;
-// «foto-p», que aquí hay un cambio sin enviar (y entonces manda este dispositivo).
-async function fotos(forzar){
-  if(!FS||(!forzar&&Date.now()-FOTOS.t<6e4))return;
+// Cada fila de rk/todo lleva en «f» la marca de su última foto. El ranking ya lee ese documento, así que las fotos solo se vuelven
+// a leer cuando cambia alguna marca (y una vez al día, por si una versión antigua subió una sin marca). «foto-n» es la última
+// miniatura en la que coincidieron este dispositivo y la nube; «foto-p», que aquí hay un cambio sin enviar (y entonces manda este dispositivo).
+const marcaFotos=L=>L.filter(x=>x.f).map(x=>x.id+x.f).sort().join();
+async function fotos(marca=FOTOS.m,forzar){
+  if(!FS)return;
+  if(forzar||marca!==FOTOS.m||Date.now()-FOTOS.t>864e5){
   let P;try{const d=await FS.fs.getDoc(fotosRef());P=(d.exists()&&d.data().p)||{}}catch(e){return}
-  FOTOS={t:Date.now(),p:{}};for(const k in P){const f=P[k]&&P[k].f;if(typeof f==='string'&&FOTO_OK.test(f))FOTOS.p[k]=f}
-  try{localStorage.setItem('bm-rk-fotos',JSON.stringify(FOTOS))}catch(e){}
+  FOTOS={t:Date.now(),m:marca,p:{}};for(const k in P){const f=P[k]&&P[k].f;if(typeof f==='string'&&FOTO_OK.test(f))FOTOS.p[k]=f}
+  try{localStorage.setItem('bm-rk-fotos',JSON.stringify(FOTOS))}catch(e){}}
   if(!PID||!FS.bound)return;const nube=FOTOS.p[PID]||'',antes=lsGet('foto-n')||'';
   if(lsGet('foto-p'))await subeFoto(lsGet('foto')||'');else if(nube!==antes){ponFoto(nube);lsSet('foto-n',nube);paintTabs()}else if(!nube&&lsGet('foto'))await subeFoto(lsGet('foto'))}
 async function subeFoto(f){lsSet('foto-p','1');if(!FS||!FS.bound)return false;const {fs}=FS;
   try{const n=f?await mini(f):'';
-    if(n)await fs.setDoc(fotosRef(),{p:{[PID]:{nombre:NAME,f:n}}},{merge:true});else await fs.updateDoc(fotosRef(),new fs.FieldPath('p',PID),fs.deleteField());
+    const b=fs.writeBatch(FS.db),campo=k=>new fs.FieldPath('p',PID,k);   // la foto y su marca, o las dos o ninguna
+    if(n)b.set(fotosRef(),{p:{[PID]:{nombre:NAME,f:n}}},{merge:true});else b.update(fotosRef(),new fs.FieldPath('p',PID),fs.deleteField());
+    b.update(rkRef(),campo('nombre'),NAME,campo('f'),n?Date.now().toString(36):fs.deleteField());await b.commit();
     lsSet('foto-n',n);lsSet('foto-p','');if(n)FOTOS.p[PID]=n;else delete FOTOS.p[PID];try{localStorage.setItem('bm-rk-fotos',JSON.stringify(FOTOS))}catch(e){}return true}catch(e){return false}}
 async function mini(f){const im=new Image();im.src=f;await im.decode();const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').drawImage(im,0,0,128,128);
   for(let q=.8;q>.1;q-=.1){const n=c.toDataURL('image/jpeg',q);if(n.length<=FOTO_TOPE)return n}throw new Error('foto')}
@@ -2044,7 +2049,7 @@ function ranking(sel){
       const L=rkFromAgg(d);if(!L.length)return;
       RK.docs=L;rkAll.last=L;guardarCopiaRanking(L);
       if(location.hash==='#ranking')drawRanking();
-      fotos().then(()=>{if(location.hash==='#ranking')drawRanking()});
+      fotos(marcaFotos(L)).then(()=>{if(location.hash==='#ranking')drawRanking()});
     },rkErr);
   }else drawRanking();
 }

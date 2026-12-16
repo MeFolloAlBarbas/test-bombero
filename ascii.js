@@ -5,7 +5,7 @@ const N=96,RAMP='.:-=+*xoX%#@',FIRE=' ..::-=+*xX%#&@',WORD='BOMBEROS',MONO='ui-m
 const quieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const hex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.min(15,Math.round(v/17)).toString(16)).join('');
 const lienzo=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
-const self={iconos:{},ficha,vuela,maquina};
+const self={iconos:{},ficha,vuela,maquina,puertas};
 
 /* Imagen -> signos: una celda por signo, elegido según la luz; el rojo del camión se escribe con BOMBEROS */
 function signos(src,w,h,letras){
@@ -52,6 +52,49 @@ function vuela(el,k,px,w){
     for(const p of L){const q=1-Math.pow(1-Math.max(0,Math.min(1,(T-p.d)/.6)),3);if(q)pon(p,(1-q)*p.a,(1-q)*p.b)}
     if(T<1&&c.isConnected)requestAnimationFrame(f)})(t0);
 }
+
+/* ---- Puertas de Monkey (Pedro, 16/12): paisaje de fondo en pantallas anchas, dibujo suelto en el móvil ---- */
+const ancha=matchMedia('(min-width:640px)'),dia=matchMedia('(prefers-color-scheme:light)');
+const llama=(x,t,cx,base,H0,W0)=>[[1,'#d8321f'],[.76,'#fa821e'],[.52,'#ffc93c'],[.27,'#fff6dc']].forEach(([e,c])=>{
+  const s=Math.sin(t*5)*W0*.1,H=H0*(1+Math.sin(t*8)*.04)*e,W=W0*e,X=cx,y=q=>base-H*q,b=(...p)=>x.bezierCurveTo(X+p[0],y(p[1]),X+p[2],y(p[3]),X+p[4],y(p[5]));
+  x.fillStyle=c;x.beginPath();x.moveTo(X+s*1.5,y(1));b(s+W*.06,.8,W*.3,.66,W*.36,.52);b(W*.4,.58,W*.4,.64,W*.37,.72);b(W*.56,.54,W*.58,.3,W*.44,.14);b(W*.34,.03,W*.16,0,0,0);
+  b(-W*.3,0,-W*.52,.14,-W*.5,.34);b(-W*.48,.52,-W*.2,.62,-W*.14,.78);b(-W*.1,.86,s-W*.02,.94,s*1.5,1);x.fill()});
+function balanza(x,t){
+  const r=(c,...q)=>{x.fillStyle=c;x.fillRect(...q)},a=Math.sin(t*2.4)*.13,p=s=>[50+s*39*Math.cos(a),25+s*39*Math.sin(a)];
+  r('#d9a93a',46,18,8,68);r('#b4832a',24,86,52,8);r('#b4832a',34,79,32,8);x.fillStyle='#ffe08a';x.beginPath();x.arc(50,13,8,0,7);x.fill();
+  x.lineCap='round';x.strokeStyle='#f0c552';x.lineWidth=7;x.beginPath();x.moveTo(...p(-1));x.lineTo(...p(1));x.stroke();
+  for(const [X,Y] of [p(-1),p(1)]){x.strokeStyle='#9c8a5a';x.lineWidth=3;x.beginPath();x.moveTo(X-11,Y+32);x.lineTo(X,Y);x.lineTo(X+11,Y+32);x.stroke();x.fillStyle='#ffd766';x.beginPath();x.arc(X,Y+32,15,0,Math.PI);x.fill()}
+}
+function bloque(x,t,X,Y,w,h,c,nx,ny,n){
+  x.fillStyle=c;x.fillRect(X,Y,w,h);const a=w/(nx*2+1),b=h/(ny*2+1);
+  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){x.fillStyle=(i*7+j*5+n+Math.floor(t*2.2)*(i+j*2+1))%4?'#ffd766':'#2b4a58';x.fillRect(X+a*(1+2*i),Y+b*(1+2*j),a*1.15,b*1.1)}
+}
+// [suelto (100 x 100), paisaje (W x 100)] de Bomberil, Legislación y Edificaciones; t mueve el dibujo
+const PUERTA=[null,
+  [(x,t)=>llama(x,t,50,98,97,80),(x,t,W)=>{for(let i=0;i<11;i++)llama(x,t+i*1.7,i*W/10,108,52+38*Math.abs(Math.sin(i*2.3+.6)),W/6.2)}],
+  [balanza,(x,t,W)=>{const r=(c,...q)=>{x.fillStyle=c;x.fillRect(...q)};for(const i of [0,1,7,8]){const X=W*(.06+i*.115);r('#8d8468',X,26,W*.06,66);r('#cdbf95',X+W*.012,26,W*.018,66);r('#cdbf95',X-W*.012,20,W*.084,6)}
+    r('#b5a77c',0,92,W,9);r('#b5a77c',0,12,W,7);x.translate(W*.52-50,2);x.scale(1,.95);balanza(x,t)}],
+  [(x,t)=>{bloque(x,t,9.5,38,33.3,56,'#7d8f9b',2,3,1);bloque(x,t,42.8,8,47.6,86,'#a9bcc6',2,5,2);x.fillStyle='#d3e0e6';x.fillRect(39,5,52,5);x.fillRect(8,35,34,4);x.fillStyle='#5d6f7a';x.fillRect(3,94,94,5)},
+    (x,t,W)=>[46,70,38,86,58,76,42,64,90,52].forEach((h,i)=>bloque(x,t,i*W/10,102-h,W/10-2,h,i%2?'#8fa3ae':'#6c7f8a',2,Math.round(h/13),i))]];
+function puerta(cv,t=.35){
+  const lejos=ancha.matches,[px,alto,w]=lejos?[290,112,58]:[72,72,19],cw=px/w,ch=cw*1.7,h=Math.round(alto/ch),D=Math.min(3,devicePixelRatio||1),u=8;
+  const tema=document.documentElement.dataset.theme,claro=tema?tema==='light':dia.matches,s=lienzo(w*u,Math.round(h*1.7*u)),x=s.getContext('2d'),k=lejos?s.height/100:Math.min(s.width,s.height)/100;
+  if(!lejos)x.translate((s.width-100*k)/2,(s.height-100*k)/2);x.scale(k,k);PUERTA[cv.dataset.puerta][+lejos](x,t,s.width/k);
+  cv.width=px*D;cv.height=h*ch*D;cv.style.width=px+'px';cv.style.height=h*ch+'px';
+  const g=cv.getContext('2d');g.scale(D,D);g.font=`700 ${ch}px ${MONO}`;g.textAlign='center';g.textBaseline='middle';
+  for(const p of signos(s,w,h)){
+    let c=p.k;if(claro){const [R,G,B]=[1,2,3].map(i=>parseInt(c[i],16)*17),q=.98-.42*(.35*R+.5*G+.15*B)/255;c=`rgb(${R*q|0},${G*q*.86|0},${B*q*.8|0})`}
+    g.fillStyle=c;if(!lejos){g.globalAlpha=.3;g.fillRect(p.x*cw,p.y*ch,cw+.2,ch+.2)}g.globalAlpha=lejos?.8:1;g.fillText(p.c,(p.x+.5)*cw,(p.y+.5)*ch)}
+}
+/* Pinta las puertas que haya en «el» y las mueve mientras el cursor está encima */
+function puertas(el){
+  for(const cv of el.querySelectorAll('canvas[data-puerta]')){puerta(cv);const b=cv.closest('button');let r=0,t=.35,u=0;
+    const anda=n=>{if(!cv.isConnected)return;if(n-u>50){t+=Math.min(.1,(n-u)/1000);u=n;puerta(cv,t)}r=requestAnimationFrame(anda)};
+    if(!b.disabled&&matchMedia('(hover:hover)').matches){b.onpointerenter=()=>{if(quieto()||r)return;u=performance.now();r=requestAnimationFrame(anda)};b.onpointerleave=()=>{cancelAnimationFrame(r);r=0}}}
+}
+const repinta=()=>document.querySelectorAll('canvas[data-puerta]').forEach(c=>puerta(c));
+for(const q of [ancha,dia])q.addEventListener('change',repinta);
+new MutationObserver(repinta).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
 /* ---- La tirada ---- */
 const TR=33,RX=[24,47,70],RW=21,RY=9,RH=13,GW=64,GH=36; // medidas en signos: camión, ventanas de los rodillos y premio
