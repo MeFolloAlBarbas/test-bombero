@@ -29,6 +29,32 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.2",
+   "fecha": "2026-12-16",
+   "tipo": "menor",
+   "motivo": "Preguntas más claras, tablas con la casilla marcada y la camilla del brazo de 70 m",
+   "cuentas": {
+    "activas": 161
+   },
+   "añadidas": [
+    "4311401538610284"
+   ],
+   "modificadas": [
+    "1646854356695344",
+    "1788166130156035",
+    "282885328845689",
+    "285960169501370",
+    "3388097083639597",
+    "3810414009836864"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {
+    "4311401538610284": "2284848499715901"
+   }
   }
  ]
 }
