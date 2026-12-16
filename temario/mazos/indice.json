@@ -66,6 +66,28 @@
   "cambios": "cambios/Extensión de Hidráulica α.json"
  },
  {
+  "tema": "Bloque II - Tema 05 - Incendios de vegetación",
+  "archivo": "Incendios de Vegetación α.apkg.enc",
+  "nombre": "Incendios de Vegetación α.apkg",
+  "mazo": "Proyecto α::Incendios de Vegetación α",
+  "tipo": "principal",
+  "tarjetas": 294,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Incendios de Vegetación α.json"
+ },
+ {
+  "tema": "Bloque II - Tema 05 - Incendios de vegetación",
+  "archivo": "Extensión de Incendios de Vegetación α.apkg.enc",
+  "nombre": "Extensión de Incendios de Vegetación α.apkg",
+  "mazo": "Proyecto α::Extensión de Incendios de Vegetación α",
+  "tipo": "extension",
+  "tarjetas": 12,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Extensión de Incendios de Vegetación α.json"
+ },
+ {
   "tema": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
   "archivo": "Conceptos Básicos de Electricidad α.apkg.enc",
   "nombre": "Conceptos Básicos de Electricidad α.apkg",
