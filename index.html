@@ -859,6 +859,8 @@ header .tabs a[href="#perfil"]{margin-top:auto}
 /* Con el ratón encima, la foto crece hacia fuera de la lista: no tapa el nombre ni estorba a la fila de al lado */
 .cara i{width:30px;height:30px;border-radius:50%;background:center/cover;pointer-events:none;transform-origin:100% 50%;transition:transform .28s cubic-bezier(.34,1.4,.64,1),box-shadow .2s}
 @media(hover:hover){.rkf .r:has(.cara i):has(.cara:hover){position:relative;z-index:3}.cara:hover i{transform:scale(3);box-shadow:0 0 0 1px var(--surf),0 4px 10px rgba(0,0,0,.35)}}
+.rkf .r:has(.cara[aria-pressed=true]){position:relative;z-index:3}.cara[aria-pressed=true] i{transform:scale(3);box-shadow:0 0 0 1px var(--surf),0 4px 10px rgba(0,0,0,.35)}
+button.cara{position:relative;padding:0;margin:0;border:0;background:none;cursor:pointer}button.cara:after{content:"";position:absolute;inset:-7px}
 @media(prefers-reduced-motion:reduce){.cara i{transition:none}}
 /* La corona va sobre el nombre, no sobre la foto (30 px de foto + 9 de hueco) */
 .rkf .ncell .cr{left:40px;top:-3px}
@@ -1330,8 +1332,11 @@ async function mini(f){const im=new Image();im.src=f;await im.decode();const c=d
   for(let q=.8;q>.1;q-=.1){const n=c.toDataURL('image/jpeg',q);if(n.length<=FOTO_TOPE)return n}throw new Error('foto')}
 // Redondel del ranking: la foto o, si no hay, la inicial sobre un color fijo para cada persona.
 const CARAS=['#2f6f73','#8a5a2b','#4d6a8a','#7a4a6a','#4a6b3a','#93443a','#54606a'];
-function cara(id,n){const f=id===PID&&lsGet('foto')||FOTOS.p[id],k=[...String(id)].reduce((a,c)=>(a*31+c.charCodeAt(0))%997,7)%CARAS.length;
+function cara(id,n,ampliable){const f=id===PID&&lsGet('foto')||FOTOS.p[id],k=[...String(id)].reduce((a,c)=>(a*31+c.charCodeAt(0))%997,7)%CARAS.length;
+  if(f&&ampliable)return `<button type="button" class="cara" aria-pressed="false" aria-label="Ampliar la foto de ${esc(n)}"><i style="background-image:url(${f})"></i></button>`;
   return `<span class="cara" aria-hidden="true"${f?'':` style="background:${CARAS[k]}"`}>${f?`<i style="background-image:url(${f})"></i>`:esc(String(n||'?').trim().slice(0,1).toUpperCase())}</span>`}
+// En el móvil no hay cursor que la haga crecer: crece al tocarla y vuelve al tocar otra vez o en cualquier otro sitio.
+document.addEventListener('pointerdown',e=>document.querySelectorAll('.cara[aria-pressed=true]').forEach(b=>{if(!b.contains(e.target))b.setAttribute('aria-pressed','false')}));
 const inicial=()=>lsGet('foto')?'':String(NAME||'').trim().slice(0,1).toUpperCase();
 function ponFoto(f){lsSet('foto',f||'');const r=document.documentElement.style;if(f)r.setProperty('--foto',`url(${f})`);else r.removeProperty('--foto')}
 async function leeFoto(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const L=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=256;
@@ -2349,7 +2354,7 @@ function drawRanking(){
   ${!RK_SOLO_ACTUAL&&weeksAll.length>1?`<select id="wk" aria-label="Semana" style="margin:0 0 14px">${weeksAll.map(w=>`<option value="${w}" ${w===m?'selected':''}>${w===cur?'Semana actual':'Semana del '+nice(w)}</option>`).join('')}</select>`:''}
   ${rows.length?`<div class="hd"><span></span><span></span><span>NETAS</span><span>RESP.</span></div>`:''}
   ${rows.map((r,i)=>{const nwin=tally.get(r.id)||0;
-    return `${max&&i===firstKo?cutRow:''}<div class="r${i===0?' lead':''}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===PID?' yo':''}${crown.has(r.id)?' crowned':''}" style="--i:${i}" data-k="${i}"><span class="p"><b>${r.pos}</b></span><span class="n ncell">${crown.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n)}<span class="nm"></span>${tallyMarks(nwin)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${live?'Todavía nadie ha respondido esta semana.':'Nadie respondió preguntas esa semana.'}</p>`}
+    return `${max&&i===firstKo?cutRow:''}<div class="r${i===0?' lead':''}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===PID?' yo':''}${crown.has(r.id)?' crowned':''}" style="--i:${i}" data-k="${i}"><span class="p"><b>${r.pos}</b></span><span class="n ncell">${crown.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n,true)}<span class="nm"></span>${tallyMarks(nwin)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${live?'Todavía nadie ha respondido esta semana.':'Nadie respondió preguntas esa semana.'}</p>`}
   ${max&&rows.length&&firstKo<0?cutRow:''}
   </div>`;
   // Se pinta varias veces por visita (copia guardada, conexión y cada cambio de Firebase): con lo mismo no se toca,
@@ -2360,8 +2365,9 @@ function drawRanking(){
   app.querySelectorAll('.rkf .nm').forEach((el,i)=>el.textContent=rows[i].n);
   let fav=[];try{fav=JSON.parse(lsGet('rkfav')||'[]')}catch(e){}
   app.querySelectorAll('.rkf .r[data-k]').forEach(el=>{const id=rows[+el.dataset.k].id;if(fav.includes(id))el.classList.add('fav');
-    let t=null,x0=0,y0=0;const off=()=>{clearTimeout(t);t=null};
-    el.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;off();t=setTimeout(()=>{t=null;let f=[];try{f=JSON.parse(lsGet('rkfav')||'[]')}catch(e){}
+    let t=null,x0=0,y0=0,larga=false;const off=()=>{clearTimeout(t);t=null};
+    const foto=el.querySelector('button.cara');if(foto)foto.onclick=()=>{if(!larga)foto.setAttribute('aria-pressed',foto.getAttribute('aria-pressed')!=='true');larga=false};   // mantener pulsado sigue marcando favorito
+    el.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;off();larga=false;t=setTimeout(()=>{t=null;larga=true;let f=[];try{f=JSON.parse(lsGet('rkfav')||'[]')}catch(e){}
       const on=!f.includes(id);f=on?[...f,id]:f.filter(v=>v!==id);lsSet('rkfav',f.length?JSON.stringify(f):'');
       el.classList.toggle('fav',on);el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');vib(on?[30,40,30]:20)},550)});
     el.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)off()});
