@@ -1,9 +1,10 @@
 import '../texto.js?v=1797101773';
-import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,nextEffectiveDay,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,orderTaskQueue,deferTask,respondidaTrasTarea,tareaCaducada,diasDeEstudio,shiftEffective} from './core.js?v=1797461901';
-import {openMonkeyDB,getAll,getOne,putOne,cambiarFila,guardarEdicion,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,saveAnswerAtomic,createDailySession,getSessionTasks,pendientesDe,getTasksForSession,closePriorSessions,addTaskIfMissing,logOperation,markIntroducedAtomic,recordIncident,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock,getAllEmpaquetado,empaquetar} from './storage.js?v=1797461901';
+import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,diasDeEstudio,shiftEffective} from './core.js?v=1797461901';
+import {openMonkeyDB,getAll,getOne,putOne,cambiarFila,guardarEdicion,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,logOperation,recordIncident,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock,getAllEmpaquetado,empaquetar} from './storage.js?v=1797461901';
 import * as drive from './drive.js?v=1797461901';
 import {createSync} from './sync.js?v=1797461901';
 import {crearColeccion,marcarCambio} from './coleccion.js?v=1797461901';
+import {crearSesion} from './sesion.js?v=1797461901';
 import {mazoOscuro,cssDeDia,htmlDeDia} from './colores.js?v=1797461901';
 import {allocateDay,repartirTecho,countPending,buildForecast,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1797461901';
 import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797461901';
@@ -27,7 +28,7 @@ const scopedUser=ctx=>`${ctx.scope?ctx.scope+'_':''}${ctx.pid||ctx.uid||'local'}
 const esc=globalThis.Texto.esc;
 const uid=()=>globalThis.crypto?.randomUUID?.()||`m-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const formatBytes=n=>{if(!Number.isFinite(n)||n<0)return '—';const units=['B','KB','MB','GB','TB'];let i=0,v=n;while(v>=1024&&i<units.length-1){v/=1024;i++;}return `${new Intl.NumberFormat('es-ES',{maximumFractionDigits:1}).format(v)} ${units[i]}`;};
-let root=null,db=null,dbUser=null,rootObserver=null,view='library',deckId=null,deckName='',session=null,currentDeckScope=new Set(),sessionTasks=[],currentTask=null,currentCard=null,revealed=false,busy=false,searchQuery='',searchResults=[],previewCard=null,previewRevealed=false,previewList=[],previewDeckName='',editing=false,importAbort=null,importState=null,objectUrls=[],keyHandler=null,editorSessionMediaIds=[];
+let root=null,db=null,dbUser=null,rootObserver=null,view='library',deckId=null,deckName='',currentCard=null,revealed=false,busy=false,searchQuery='',searchResults=[],previewCard=null,previewRevealed=false,previewList=[],previewDeckName='',editing=false,importAbort=null,importState=null,objectUrls=[],keyHandler=null,editorSessionMediaIds=[];
 let cache={decks:[],cards:[],notes:[],templates:[],reviews:[],media:[],daily:[],tombstones:[],observedCosts:{reviewPerCard:1.15,newPerNewCard:3,shortStep:1},settings:{...DEFAULT_CONFIG},activeCollections:[]};let rootBound=false;
 // Autocorrector local: panel del editor, revisión desde Buscar y términos ignorados por dispositivo.
 let spellEditorUndo=null,spellEditorBusy=false,spellIgnores=null;
@@ -43,13 +44,13 @@ const spellWorkerPending=new Map();
 export async function mount(target){
   if(root&&root!==target)unmount();root=target;const ctx=window.MonkeyContext?.()||{};const user=scopedUser(ctx);
   if(!(db&&dbUser===user))pintarFoto(user);
-  if(!db||dbUser!==user){if(db)db.close();deviceIdMemo=null;mediaUrlCache.clear();mediaUrlBytes=0;mediaByNameLen=-1;db=await openMonkeyDB(user);dbUser=user;}
+  if(!db||dbUser!==user){if(db)db.close();mediaUrlCache.clear();mediaUrlBytes=0;mediaByNameLen=-1;db=await openMonkeyDB(user);dbUser=user;}
   // Register the existing site worker (the same file used by Firebase Messaging) so its app-shell cache is available offline.
   if('serviceWorker' in navigator){const workerUrl=new URL('../firebase-messaging-sw.js',import.meta.url);navigator.serviceWorker.register(workerUrl,{updateViaCache:'none'}).catch(e=>console.warn('[Monkey] No se pudo activar la caché offline:',e));}
   await withProfileLock(db,'maintenance',()=>recoverInterruptedImports(db));await loadCache();if(cache.settings.needsRecount)await recountEffective().catch(e=>console.warn('[Monkey] recuento',e));if(cache.settings.needsStrictCap){await capStrict().catch(e=>console.warn('[Monkey] tope estricto',e));await coleccion.ajustar({needsStrictCap:false});}if(!cache.settings.cap16V1){await capLongIntervals().catch(e=>console.warn('[Monkey] tope 16 días',e));await coleccion.ajustar({cap16V1:true});}if(cache.settings.needsRebalance)await rebalanceAll().catch(e=>console.warn('[Monkey] reparto',e));loadUndo();let resume=null;try{resume=sessionStorage.getItem(studyKey2());}catch(e){}view='library';startSyncWhenReady();dailyCleanup().catch(()=>{});cargarOrdenTemas().catch(e=>console.warn('[Monkey] orden de temas',e));pintarErratas();setTimeout(()=>{const f=()=>contarErratas().catch(e=>console.warn('[Monkey] erratas',e));window.requestIdleCallback?requestIdleCallback(f,{timeout:20000}):f();},6000);requestPersistentStorage().catch(()=>{});render();{const p=window.MK_PENDIENTE;window.MK_PENDIENTE=null;if(p&&view==='library'){const b=[...root.querySelectorAll('[data-action]')].find(x=>x.dataset.action===p.a&&(x.dataset.id||'')===p.id);b?.click();}}if(cache.settings.loadPlan)setTimeout(()=>refreshLoadPlan().then(()=>{if(root&&view==='library')renderView();}).catch(e=>console.warn('[Monkey] plan de carga',e)),50);if(drive.configured())drive.load().then(ok=>{if(!ok||!root)return;if(view==='library'||view==='settings')renderView();driveWork().catch(driveFail);});if(resume&&(resume.startsWith('bloque:')||cache.decks.some(d=>d.id===resume&&!d.deletedAt)))startStudy(resume).catch(showError);window.MonkeyUnmount=unmount;window.MonkeyRoot=()=>root;
   if(typeof MutationObserver!=='undefined'&&!rootObserver){rootObserver=new MutationObserver(()=>{if(root&&!root.isConnected)unmount();});rootObserver.observe(document.documentElement,{childList:true,subtree:true});}
 }
-function unmount(){histPushed=false;ignorePop=0;if(sync){const s=sync;sync=null;leaseActive=false;s.releaseLease().catch(()=>{});s.flushNow().finally(()=>s.stop());}clearTimeout(syncWait);discardEditorMedia().catch(()=>{});clearTimeout(plataformaT);if(waitTimer)clearTimeout(waitTimer);waitTimer=null;waitingTask=null;importAbort?.abort();importState=null;for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];if(root&&rootBound){root.removeEventListener('click',onClick);root.removeEventListener('change',onChange);root.removeEventListener('focusout',rememberEditorField);root.removeEventListener('dragover',onDragOver);root.removeEventListener('dragleave',onDragLeave);root.removeEventListener('drop',onDrop);root.removeEventListener('pointerdown',onDeckPointerDown);root.removeEventListener('contextmenu',onDeckContext);}rootBound=false;root=null;currentCard=null;currentTask=null;session=null;sessionTasks=[];currentDeckScope=new Set();view='library';previewCard=null;previewRevealed=false;previewList=[];previewDeckName='';}
+function unmount(){histPushed=false;ignorePop=0;if(sync){const s=sync;sync=null;leaseActive=false;s.releaseLease().catch(()=>{});s.flushNow().finally(()=>s.stop());}clearTimeout(syncWait);discardEditorMedia().catch(()=>{});clearTimeout(plataformaT);if(waitTimer)clearTimeout(waitTimer);waitTimer=null;importAbort?.abort();importState=null;for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];if(root&&rootBound){root.removeEventListener('click',onClick);root.removeEventListener('change',onChange);root.removeEventListener('focusout',rememberEditorField);root.removeEventListener('dragover',onDragOver);root.removeEventListener('dragleave',onDragLeave);root.removeEventListener('drop',onDrop);root.removeEventListener('pointerdown',onDeckPointerDown);root.removeEventListener('contextmenu',onDeckContext);}rootBound=false;root=null;currentCard=null;sesion.cerrar();view='library';previewCard=null;previewRevealed=false;previewList=[];previewDeckName='';}
 async function loadCache(){
   const [decks,cards,notes,media,daily,settings,active,activeGens,gd,gn,gc,gs,gDaily,tombstones]=await Promise.all([getAll(db,'decks'),getAll(db,'cards'),getAll(db,'notes'),getAll(db,'media'),getAll(db,'daily'),getOne(db,'settings','config'),getOne(db,'meta','activeCollectionIds'),getOne(db,'meta','activeGenerationIds'),getAll(db,'generationDecks'),getAllEmpaquetado(db,'generationNotes'),getAllEmpaquetado(db,'generationCards'),getAll(db,'generationSettings'),getAll(db,'generationDaily'),getAll(db,'tombstones')]);
   const [baseReviews,generatedReviews,baseTemplates,generatedTemplates]=await Promise.all([getAll(db,'reviews'),getAll(db,'generationReviews'),getAll(db,'templates'),getAll(db,'generationTemplates')]);
@@ -65,6 +66,15 @@ const topeVerde=()=>setTopeVerde(cache.settings.scheduler==='fsrs'?cache.setting
 function rutasTarjetas(){const deckById=new Map(cache.decks.map(d=>[d.id,d]));for(const c of cache.cards){const p=[];let d=deckById.get(c.deckId),guard=0;while(d&&guard++<30){p.unshift(d.name);d=deckById.get(d.parentId);}c.deckPath=p.join('::');c.deckName=c.deckPath;}}
 // Cambios de la biblioteca: memoria → pintar → guardar → sincronizar, en monkey/coleccion.js (tests/coleccion.test.js).
 const coleccion=crearColeccion({cache,almacen:{guardar:(t,f)=>putOne(db,t,f),cambiar:(t,f,c)=>cambiarFila(db,t,f,c),editar:e=>guardarEdicion(db,e),borrar:L=>softDeleteMany(db,L),recuperar:L=>undoDeleteMany(db,L)},derivar:t=>{if(t==='settings')return topeVerde();cache.cards=[...cache.cards];/* lista nueva: lo calculado con la anterior (conTecho) ya no vale */if(t==='papelera')treeSnapshot=buildTree(cache.decks);else rutasTarjetas();},pintar:()=>renderView(),sincronizar:()=>sync?.schedule()});
+// REGLAS: lo que deciden los ajustes (reparto, techo, límite de nuevas) sobre la lista de hoy. La lista la lleva monkey/sesion.js (tests/sesion.test.js).
+const sesion=crearSesion({cache,base:()=>db,reglas:{
+  hoy:()=>todayKey(),descanso:()=>restDayToday(),vigente:f=>vigente(f),empezadasHoy:()=>introducedToday(),
+  cupo:(dia=todayKey())=>planQuota(dia),cupoLleno:()=>newCapReached(),todasLasNuevas:(dia=todayKey())=>newCfg(dia).globalNewLimit==null,mazos:()=>planQuota()!=null?planDecks():null,
+  espera:c=>espera(c),esperan:()=>conTecho()?.esperan||null,noEsperar:c=>extrasHoy.add(c.id),traer:(tareas,porId)=>traerTexto(tareas,porId),
+  planDeHoy(dia){const pd=planQuota(dia)!=null?planDecks():null;return repartoDelDia(cache.cards.filter(c=>(c.phase!=='new'||!pd||pd.has(c.deckId))&&!c.conflict&&!espera(c)),dia,newCfg(dia));},
+  repartirNuevas:(cartas,dia)=>repartoDelDia(cartas,dia,planQuota(dia)!=null?{...cache.settings,globalNewLimit:null}:newCfg(dia)).tasks}});
+function repartoDelDia(cards,day,config){const conCupo=planQuota(day)!=null,orden=flattenDeckTree(treeSnapshot.length?treeSnapshot:buildTree(cache.decks));
+  return allocateDay({cards,day,config,deckLimits:conCupo?{}:Object.fromEntries(cache.decks.map(x=>[x.id,deckLimitOf(x)])),deckPriority:planSeq()?planOrden(orden):orden,observedCosts:cache.observedCosts,proportionalNew:conCupo?(planSeq()?'seq':true):false});}
 const ICON={foto:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 5 5ZM4 16.5l4.8-4.8 3.5 3.5 2.7-2.7 4.8 4.5"/><path d="M15.5 9.2v.1"/></svg>',mas:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',cloudOk:'<svg class="c-ok" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 8a4.5 4.5 0 0 1 0 9.98"/><path d="m9 13 2.2 2.2L15.5 11"/></svg>',cloudSpin:'<svg class="c-spin" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg>',cloudErr:'<svg class="c-err" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 8a4.5 4.5 0 0 1 0 9.98"/><path d="M12 10v3.5M12 16.5h.01"/></svg>',tools:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="3.5"/></svg>',code:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 4-3 16"/></svg>',search:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',spell:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 16 5-12 5 12"/><path d="M6 12h6"/><path d="m14 19 2.5 2.5L21 17"/></svg>',ring:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="13.5" rx="8.5" ry="6"/><ellipse cx="12" cy="13.5" rx="5" ry="3"/><path d="m10 4.5 2-2 2 2-2 2.5z"/></svg>',more:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/></svg>',plus:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',brain:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5c-.6-1.6-2-2.5-3.6-2.5C6.3 3 4.7 4.6 4.7 6.6c-1.5.5-2.6 2-2.6 3.7 0 1 .4 2 1 2.6-.6.7-1 1.6-1 2.6 0 2 1.5 3.6 3.4 3.8.5 1.6 2 2.7 3.7 2.7 1.5 0 2.8-.9 3.4-2.1"/><path d="M12 5.5c.6-1.6 2-2.5 3.6-2.5 2.1 0 3.7 1.6 3.7 3.6 1.5.5 2.6 2 2.6 3.7 0 1-.4 2-1 2.6.6.7 1 1.6 1 2.6 0 2-1.5 3.6-3.4 3.8-.5 1.6-2 2.7-3.7 2.7-1.5 0-2.8-.9-3.4-2.1"/><path d="M12 5.5v15.8M8.6 8.6c1 .2 1.8 1 2 2M4.9 12.9c1.2-.6 2.6-.4 3.6.4M15.4 8.6c-1 .2-1.8 1-2 2M19.1 12.9c-1.2-.6-2.6-.4-3.6.4M8.2 17.1c.8-.6 1.9-.7 2.8-.2M15.8 17.1c-.8-.6-1.9-.7-2.8-.2"/></svg>',sync:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>',edit:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',undo:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',pausa:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg>',trash:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>'};
 // Menú de herramientas (9/12): un solo botón que despliega cada función con su nombre.
 function toggleToolsMenu(open){const btn=$('.mk-menu-btn',root),menu=$('.mk-menu',root);if(!btn||!menu)return;const on=open??btn.getAttribute('aria-expanded')!=='true';btn.setAttribute('aria-expanded',String(on));menu.classList.toggle('open',on);
@@ -97,7 +107,7 @@ function swapStudyView(v,html){const tmp=document.createElement('div');tmp.inner
   oldArea.className=newArea.className;if(canLive(oldFrame,newFrame)&&liveRender(oldFrame,newFrame.getAttribute('srcdoc')||''))return;const box=oldFrame.parentElement;for(const f of box.querySelectorAll('.mk-content-frame.mk-leaving'))f.remove();
   oldFrame.classList.add('mk-leaving');newFrame.classList.add('mk-incoming');box.append(newFrame);
   const done=()=>{if(!newFrame.isConnected)return;oldFrame.remove();newFrame.classList.remove('mk-incoming');};newFrame.addEventListener('load',done,{once:true});setTimeout(done,600);}
-function goLibrary(){splitReturn=null;discardEditorMedia().catch(showError);if(waitTimer)clearTimeout(waitTimer);waitingTask=null;if(leaseActive){leaseActive=false;sync?.releaseLease().catch(()=>{});}view='library';currentCard=null;currentTask=null;session=null;sessionTasks=[];currentDeckScope=new Set();previewCard=null;previewRevealed=false;previewList=[];previewDeckName='';editing=false;editingHtml=false;renderView();}
+function goLibrary(){splitReturn=null;discardEditorMedia().catch(showError);if(waitTimer)clearTimeout(waitTimer);if(leaseActive){leaseActive=false;sync?.releaseLease().catch(()=>{});}view='library';currentCard=null;sesion.cerrar();previewCard=null;previewRevealed=false;previewList=[];previewDeckName='';editing=false;editingHtml=false;renderView();}
 // Botón «atrás» del móvil/navegador (3/12): dentro de Monkey vuelve a la pantalla anterior de Monkey (desde estudiar,
 // a la biblioteca), en vez de salir de Monkey. Se guarda una sola entrada en el historial mientras no estás en la biblioteca.
 let histPushed=false,ignorePop=0,closingByPop=false;
@@ -251,10 +261,10 @@ const REVELAR='<button class="mk-reveal" data-action="reveal">Mostrar respuesta<
 let notasListas=null;
 function notasHTML(){const html=`${leechHTML(currentCard)}<div class="mk-ratings">${previewAnswers(currentCard,schedConfig(currentCard.id)).map(p=>`<button class="mk-rate ${p.grade}" data-action="answer" data-grade="${p.grade}" ${busy&&!adelanto?'disabled':''}><span>${esc(p.display)}</span><b>${p.label}</b></button>`).join('')}</div>`;notasListas={c:currentCard,t:Date.now(),html};return html;}
 function studyHTML(){
-  if(!currentCard){if(!cartasDe(currentDeckScope).length)return `<div class="mk-study-top">${studyBack()}<strong>${esc(deckName)}</strong></div><div class="mk-empty"><h3>Este mazo está vacío</h3><button class="mk-primary" data-action="library">Volver a la biblioteca</button></div>`;
-    if(sessionTasks.length===0&&!waitingTask)return `<div class="mk-study-top">${studyBack()}<strong>${esc(deckName)}</strong>${fsButton()}</div>${finishBar()}<div class="mk-empty">${restDayToday()&&!(session?.extended>0)?'<h3>Hoy es tu día de descanso</h3><p>No hay nada programado. Si te apetece estudiar, puedes adelantar repasos sin perjudicar el aprendizaje.</p>':'<h3>Mazo completado por hoy</h3><p>No quedan tarjetas pendientes en la lista de hoy para este mazo.</p>'}${daySummaryHTML()}${extendHTML()}${extraAvailable.length?`<button class="mk-secondary" data-action="study-extra">Estudiar pendientes extra (${extraAvailable.length})</button>`:''}<button class="mk-primary" data-action="library">Volver a la biblioteca</button></div>`;const sin=new Set(cache.cards.filter(faltaTexto).map(c=>c.id)),faltan=sessionTasks.filter(t=>t.status==='pending'&&sin.has(t.cardId)).length;
+  if(!currentCard){if(!cartasDe(sesion.ambito).length)return `<div class="mk-study-top">${studyBack()}<strong>${esc(deckName)}</strong></div><div class="mk-empty"><h3>Este mazo está vacío</h3><button class="mk-primary" data-action="library">Volver a la biblioteca</button></div>`;
+    if(sesion.tareas.length===0&&!sesion.proxima)return `<div class="mk-study-top">${studyBack()}<strong>${esc(deckName)}</strong>${fsButton()}</div>${finishBar()}<div class="mk-empty">${restDayToday()&&!(sesion.fila?.extended>0)?'<h3>Hoy es tu día de descanso</h3><p>No hay nada programado. Si te apetece estudiar, puedes adelantar repasos sin perjudicar el aprendizaje.</p>':'<h3>Mazo completado por hoy</h3><p>No quedan tarjetas pendientes en la lista de hoy para este mazo.</p>'}${daySummaryHTML()}${extendHTML()}${sesion.extras.length?`<button class="mk-secondary" data-action="study-extra">Estudiar pendientes extra (${sesion.extras.length})</button>`:''}<button class="mk-primary" data-action="library">Volver a la biblioteca</button></div>`;const sin=new Set(cache.cards.filter(faltaTexto).map(c=>c.id)),faltan=sesion.tareas.filter(t=>t.status==='pending'&&sin.has(t.cardId)).length;
     if(faltan)return `<div class="mk-study-top">${studyBack()}<strong>${esc(deckName)}</strong>${fsButton()}</div><div class="mk-empty"><h3>Faltan tarjetas por recibir</h3><p>${faltan===1?'La siguiente llegará':`Las ${faltan} siguientes llegarán`} cuando haya conexión.</p><button class="mk-secondary" data-action="refresh-session">Volver a intentarlo</button></div>`;
-    return `<div class="mk-study-top">${studyBack()}<strong>${esc(deckName)}</strong>${fsButton()}</div><div class="mk-empty"><h3>Próximo paso pendiente</h3><p>${waitingTask?`Disponible a las ${new Intl.DateTimeFormat('es-ES',{hour:'2-digit',minute:'2-digit',timeZone:cache.settings.timezone}).format(new Date(waitingTask.dueAt))}`:'La siguiente tarjeta todavía no ha alcanzado su vencimiento.'}</p>${extraAvailable.length?`<button class="mk-secondary" data-action="study-extra">Estudiar pendientes extra (${extraAvailable.length})</button>`:''}<button class="mk-secondary" data-action="refresh-session">Actualizar</button></div>`;}
+    return `<div class="mk-study-top">${studyBack()}<strong>${esc(deckName)}</strong>${fsButton()}</div><div class="mk-empty"><h3>Próximo paso pendiente</h3><p>${sesion.proxima?`Disponible a las ${new Intl.DateTimeFormat('es-ES',{hour:'2-digit',minute:'2-digit',timeZone:cache.settings.timezone}).format(new Date(sesion.proxima.dueAt))}`:'La siguiente tarjeta todavía no ha alcanzado su vencimiento.'}</p>${sesion.extras.length?`<button class="mk-secondary" data-action="study-extra">Estudiar pendientes extra (${sesion.extras.length})</button>`:''}<button class="mk-secondary" data-action="refresh-session">Actualizar</button></div>`;}
   const counts=newAwareCounts(),notas=notasHTML();const ed=editing&&!editingHtml?editableSides(currentCard):null;const front=ed?renderFrame(ed.front,ed.css,true,currentCard):renderFrame(currentCard.frontHtml,currentCard.css,false,currentCard);const back=ed?renderFrame(ed.back,ed.css,true,currentCard):renderFrame(shownBack(currentCard),currentCard.css,false,currentCard);
   return `<div class="mk-study-top">${studyBack()}<strong>${esc(deckName)}</strong><div class="mk-study-secondary">${undoStack.length?`<button class="mk-icon mk-icon-sm" data-action="undo-answer" aria-label="Deshacer la última respuesta (Ctrl+Z)" title="Deshacer (Ctrl+Z)">${ICON.undo}</button>`:''}${miaBoton(currentCard)}<button class="mk-icon mk-icon-sm" data-action="edit-current" aria-label="Editar (E)" title="Editar (E)">${ICON.edit}</button><button class="mk-icon mk-icon-sm mk-susp" data-action="delete-current" aria-label="Eliminar la tarjeta: va a la papelera" title="Eliminar">${ICON.trash}</button>${studySpellSlotHTML()}${pasarHTML()}</div>${fsButton()}</div><div class="mk-session-line"><div class="mk-session-counts">${countsSpans(counts)}</div>${comboHTML()}</div>${progressHTML(counts)}<div class="mk-card-area"><div class="mk-frame">${revealed?back:front}</div></div>${studySpellPanelHTML()}${editing&&editingHtml?editorInlineHTML():''}<div class="mk-study-controls">${editing&&!editingHtml?inlineEditBarHTML():!revealed?REVELAR:notas}</div>`;
 }
@@ -452,7 +462,7 @@ function statisticsHTML(){
 function transferHTML(){return `<div class="mk-view-head"><button class="mk-back" data-action="library">‹ Biblioteca</button><h2>Sincronización y copias</h2></div><div class="mk-transfer">${syncInfoHTML()}<div id="mk-conflicts"></div><h3 class="mk-sub">Copia de seguridad</h3><p class="mk-muted">Por si acaso: guarda en un archivo <code>.monkey</code> todo lo de este dispositivo (mazos, imágenes y progreso) y podrás restaurarlo cuando quieras.</p><button class="mk-primary" data-action="export-backup">Exportar copia</button><button class="mk-secondary" data-action="choose-restore">Restaurar copia</button><div id="mk-transfer-status"></div></div>`;}
 // ===== Crear y editar con tipos de nota (9/12, MASTER §5.2) =====
 // La tarjeta se edita tal como se estudia: el mismo marco y el mismo aspecto, y se escribe directamente sobre ella.
-let draft=null,typedAnswer=null,typedFor=null,deviceIdMemo=null;
+let draft=null,typedAnswer=null,typedFor=null;
 const mkNames=c=>cache.media.filter(m=>!m.collectionId||!c?.collectionId||m.collectionId===c.collectionId).map(m=>m.name).filter(Boolean);
 function lastTipo(){try{const t=localStorage.getItem('mk-last-type');return esTipoMonkey(t)?t:'mk-basic';}catch{return 'mk-basic';}}
 function abrirBorrador({tipo,campos,tags=[],card,nuevo,volver='library',ord=0}){draft={tipo,campos:{...camposVacios(tipo),...normalizar(tipo,campos)},tags:[...tags],lado:'q',ord,modo:'editar',nuevo,volver,ioGrupo:1,ioSel:null,ioUrl:null};editingCard=card;editingNewCard=nuevo;
@@ -555,7 +565,7 @@ async function guardarNotaMonkey({tipo,campos,tags,card,nuevo,deck}){
   return {cards,sobran,note};}
 
 function editorHTML(){if(draft&&editingCard)return creadorHTML();const c=editingCard; if(!c)return libraryHTML();return `<div class="mk-view-head"><button class="mk-back" data-action="library">‹ Biblioteca</button><h2>${editingNewCard?'Crear tarjeta':'Editar tarjeta'}</h2></div>${editFieldsHTML(c)}`;}
-let editingCard=null,editingNewCard=false,extraAvailable=[],recentDeleteBatch=[];
+let editingCard=null,editingNewCard=false,recentDeleteBatch=[];
 // Preguntas anidadas (cloze) importadas antes del 3/12: la respuesta revelada no llevaba <span class="cloze">, así que no
 // salía con el color de la nota (el azul de Pedro). Se vuelve a pintar desde los campos al mostrarla.
 const backFix=new Map();
@@ -639,63 +649,16 @@ function aplicarTurno({s,libre}){if(sync!==s||!leaseActive){if(libre)s.releaseLe
   if(busy||editing||view==='editor'){setTimeout(()=>aplicarTurno({s,libre}),300);return;}
   leaseActive=false;goLibrary();showError(new Error('Esta cuenta está estudiando en otro dispositivo. Termina allí (o espera 5 minutos sin actividad) y vuelve a intentarlo.'));}
 async function startStudy(id){const turno=pedirTurno();try{await abrirEstudio(id);}finally{turno?.then(aplicarTurno).catch(showError);}}
-async function abrirEstudio(id){lastBarGroup='';celebrate=null;finishedGroup=null;lastAnsweredCardId=null;lastAnsweredGrade=null;
-  waitingTask=null;deckId=id;const d=cache.decks.find(x=>x.id===id);deckName=d?.fullName||d?.name||(id.startsWith('bloque:')?BLOQUES[Number(id.slice(7))]:'Mazo');
-  currentDeckScope=scopeCon(id);
-  const day=localDayKey(Date.now(),cache.settings.timezone),globalSessionId=`${day}:__global__`;
+async function abrirEstudio(id){lastBarGroup='';celebrate=null;finishedGroup=null;deckId=id;const d=cache.decks.find(x=>x.id===id);deckName=d?.fullName||d?.name||(id.startsWith('bloque:')?BLOQUES[Number(id.slice(7))]:'Mazo');
   if(!treeSnapshot.length)treeSnapshot=buildTree(cache.decks);
-  const existing=await getOne(db,'sessions',globalSessionId);
-  if(existing){session=existing;}
-  else{
-    await closePriorSessions(db,day);
-    // Build one shared plan for the whole collection: the daily capacity is not multiplied by opening more decks.
-    const limits=Object.fromEntries(cache.decks.map(x=>[x.id,deckLimitOf(x)]));
-    const priority=flattenDeckTree(treeSnapshot);
-    const pd=planQuota(day)!=null?planDecks():null,pool=(pd?cache.cards.filter(c=>c.phase!=='new'||pd.has(c.deckId)):cache.cards).filter(c=>!c.conflict&&!espera(c));
-    const planned=allocateDay({cards:pool,day,config:newCfg(day),deckLimits:planQuota(day)!=null?{}:limits,deckPriority:planSeq()?planOrden(priority):priority,observedCosts:cache.observedCosts,proportionalNew:planQuota(day)!=null?(planSeq()?'seq':true):false});
-    // Con «todas las nuevas», no se crean miles de tareas de golpe: se van añadiendo de NEW_BATCH en NEW_BATCH (los contadores muestran todas).
-    if(newCfg(day).globalNewLimit==null){let n=0;planned.tasks=planned.tasks.filter(t=>t.kind!=='new'||n++<NEW_BATCH);}
-    await commitPlanDates(cache.cards,planned,day);
-    session=await createDailySession(db,{deckId:'__global__',day,tasks:planned.tasks,capacity:planned.capacity,theoreticalLoadCost:planned.theoreticalLoadCost});
-    const e=conTecho()?.esperan;if(e?.size){session.esperan=[...e];await putOne(db,'sessions',session);}
-  }
-  await reponerEsperas();await topUpNewCards(day);
+  await sesion.abrir(scopeCon(id));
   await nextTask();if(!currentCard)await refreshExtraAvailability();view='study';revealed=false;editing=false;renderView();if(currentCard){attachFrameBridge();refreshExtraAvailability().catch(()=>{});}
   await scheduleWaitingRefresh();
 }
-// Marca el día planificado de las tarjetas asignadas (una sola transacción; antes era una escritura y una operación por tarjeta).
-async function commitPlanDates(cards,plan,day){
-  const assigned=new Set(plan.tasks.map(t=>t.cardId)),deferred=new Set(plan.deferred||[]),next=nextEffectiveDay(day,cache.settings.week),changes=[];
-  for(const c of cards){let target=c.plannedDay??null;if(assigned.has(c.id))target=day;else if(deferred.has(c.id))target=next;else if(target&&target<day&&c.dueDay&&c.dueDay>day)target=null;if(target!==(c.plannedDay??null))changes.push([c,target]);}
-  if(!changes.length)return;const tx=db.transaction('cards','readwrite'),st=tx.objectStore('cards'),now=Date.now();
-  for(const [c,target] of changes){const q=st.get(c.id);q.onsuccess=()=>{const base=q.result||{...c};base.previousPlannedDay=base.plannedDay??null;base.plannedDay=target;base.planDateChangedAt=now;base.revision=(base.revision||0)+1;st.put(base);};c.plannedDay=target;c.revision=(c.revision||0)+1;}
-  await txDone(tx);
-}
 function currentDeckCardsFor(id){const ids=new Set([id,...collectDesc(id)]);return cache.cards.filter(c=>ids.has(c.deckId));}
 function txComplete(tx){return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||new Error('Transacción IndexedDB fallida'));});}
-// Lista de hoy ya leída: se lee con la tarjeta en pantalla para no esperarla al responder. Vale solo si nadie ha escrito en «tasks» desde entonces
-// (db.tareasV, en storage.js: cuenta cualquier escritura); si no, se vuelve a leer.
-let tareasListas=null;
-async function leerTareas(){const s=session.id,v=db.tareasV,filas=await getTasksForSession(db,s);if(v===db.tareasV)tareasListas={s,v,filas};return filas;}
-function tareasAlDia(){const t=tareasListas;tareasListas=null;return t&&t.s===session?.id&&t.v===db.tareasV?t.filas:null;}
-async function activateDueTasks(filas=null){if(!session)return;const all=filas||await getTasksForSession(db,session.id),now=Date.now(),toca=all.filter(t=>t.sessionId===session?.id&&t.status==='waiting'&&t.dueAt<=now);
-  if(toca.length){const tx=db.transaction('tasks','readwrite');for(const t of toca){t.status='pending';t.kind='short';t.order=-1;tx.objectStore('tasks').put(t);}await txDone(tx);}if(session)sessionTasks=pendientesDe(all,[...currentDeckScope]);return all;}
-async function nextTask(filas=null){filas=await activateDueTasks(filas);if((newCfg().globalNewLimit==null||planQuota(todayKey())!=null)&&sessionTasks.filter(t=>t.kind==='new'&&t.status==='pending').length<10){if(await topUpNewCards(undefined,filas)){filas=await getTasksForSession(db,session.id);sessionTasks=pendientesDe(filas,[...currentDeckScope]);}}const capNew=newCapReached();if(capNew){const extra=filas.filter(t=>t.status==='pending'&&t.kind==='new');if(extra.length){for(const t of extra)await deleteOne(db,'tasks',t.id);sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);}}
-  // (3/12) Tareas caducadas: la tarjeta ya se respondió después de crear la tarea (en otro dispositivo, que sincroniza, o por
-  // otra tarea) y ya no le toca hoy. Antes salía igualmente, como roja, sin contar en el rojo: el contador se quedaba quieto.
-  const porId=new Map(cache.cards.map(c=>[c.id,c])),now0=Date.now(),today0=todayKey(),stale=t=>tareaCaducada(porId.get(t.cardId),t,now0,today0);
-  const fuera=t=>{const c=porId.get(t.cardId);return !!c&&!!(c.deletedAt||c.suspended||faltaTexto(c)||enEspera(t,c));};   // eliminada o suspendida: se salta, pero si se recupera vuelve a tocar
-  await traerTexto(sessionTasks,porId);
-  const pending=[];for(const t of sessionTasks){if(fuera(t)||t.status!=='pending'||(t.dueAt&&t.dueAt>now0)||(capNew&&t.kind==='new'))continue;if(stale(t)){t.status='done';t.stale=true;await putOne(db,'tasks',t);continue;}pending.push(t);}
-  // «Otra vez» manda esa tarjeta al final también si quedara otra tarea pendiente suya (por ejemplo, de otra sesión).
-  const ordered=lastAnsweredGrade==='again'?deferTask(pending,lastAnsweredCardId):pending;
-  let task=ordered[0]||null;
-  // (3/12) Si no queda nada por hacer ahora, las que vuelven más tarde HOY (pasos de 15 min, Difícil…) salen ya, sin esperar:
-  // si te toca hoy, la haces hoy. La más próxima primero.
-  if(!task){const all=await getTasksForSession(db,session.id),tz0=cache.settings.timezone;
-    const cand=orderTaskQueue(all.filter(t=>!fuera(t)&&t.sessionId===session.id&&(t.status==='waiting'||(t.status==='pending'&&t.dueAt>now0))&&(!currentDeckScope.size||currentDeckScope.has(t.deckId))&&t.dueAt&&localDayKey(t.dueAt,tz0)<=today0),{lastCardId:lastAnsweredCardId,lastGrade:lastAnsweredGrade});
-    for(const t of cand){if(stale(t)){t.status='done';t.stale=true;await putOne(db,'tasks',t);continue;}t.status='pending';t.kind='short';t.order=-1;await putOne(db,'tasks',t);task=t;break;}}if(!task){currentTask=null;currentCard=null;revealed=false;const all=await getTasksForSession(db,session.id),unfinished=all.some(t=>t.sessionId===session.id&&(t.status==='pending'||t.status==='waiting'));if(!unfinished&&session.status!=='completed'){session.status='completed';session.completedAt=Date.now();await putOne(db,'sessions',session);}return;}currentTask=task;currentCard=cache.cards.find(c=>c.id===task.cardId)||await getOne(db,'cards',task.cardId);if(!currentCard){task.status='done';await putOne(db,'tasks',task);return nextTask();}if(currentCard.conflict){task.status='done';task.conflict=true;await putOne(db,'tasks',task);return nextTask();}const baseCard=await getOne(db,'cards',currentCard.id);if(!baseCard)await putOne(db,'cards',currentCard);if(currentCard.phase==='new'&&!currentCard.introducedDay){await markIntroducedAtomic(db,currentCard.id,localDayKey(Date.now(),cache.settings.timezone),(await getOne(db,'meta','deviceId'))?.value||'device');currentCard=vigente(await getOne(db,'cards',currentCard.id))||currentCard;}
-  revealed=revealed&&currentCard.id===adelanto;}   // si ya has destapado la tarjeta adelantada, sigue destapada
+// La tarjeta que toca ahora. «nota»: la que se acaba de poner. Si ya has destapado la tarjeta adelantada, sigue destapada.
+async function nextTask(nota=null){currentCard=await sesion.siguiente(nota);revealed=revealed&&!!currentCard&&currentCard.id===adelanto;}   // si ya has destapado la tarjeta adelantada, sigue destapada
 // Mazos de la plataforma (monkey/plataforma.js): el texto llega por tandas. Se espera solo si falta el de la siguiente tarjeta; si a las
 // que vienen detrás les queda poco, se adelanta sin esperar.
 let trayendo=null;
@@ -718,40 +681,26 @@ async function alDiaPlataforma(){clearTimeout(plataformaT);if(!root||!db||!windo
 // Como Anki: la siguiente tarjeta sale en el acto y la respuesta se guarda a la vez. «adelanto» es la tarjeta enseñada mientras se guarda;
 // nextTask() decide igual que siempre y, si eligiera otra, manda. Lo que se responda mientras tanto espera en «enCola».
 let adelanto=null,enCola=null;
-function siguientePrevista(filas){if(!filas||editing)return null;const now=Date.now(),day=todayKey(),cap=newCapReached();if(filas.some(t=>t.status==='waiting'&&t.dueAt<=now))return null;
-  for(const t of pendientesDe(filas,[...currentDeckScope])){if(t.id===currentTask.id||t.cardId===currentCard.id||(t.dueAt&&t.dueAt>now)||(cap&&t.kind==='new'))continue;
-    const c=cache.cards.find(x=>x.id===t.cardId);if(!c||c.conflict||faltaTexto(c))return null;if(c.deletedAt||c.suspended||enEspera(t,c)||tareaCaducada(c,t,now,day))continue;return {task:t,card:c};}
-  return null;}
-async function answerCurrent(grade){if(busy&&adelanto&&revealed){enCola=grade;return;}if(busy||!currentCard||!currentTask)return;
-  const ses=session,card0=currentCard,task0=currentTask,filas=tareasAlDia(),v0=db.tareasV;typedAnswer=null;typedFor=null;busy=true;root?.querySelectorAll('.mk-rate').forEach(b=>b.disabled=true);try{
-    const uDay=localDayKey(Date.now(),cache.settings.timezone),lee=Promise.all([deviceIdMemo?null:getOne(db,'meta','deviceId'),getOne(db,'cards',card0.id),getOne(db,'daily',uDay)]);lee.catch(()=>{});
-    const prev=siguientePrevista(filas);if(prev){currentCard=prev.card;currentTask=prev.task;revealed=false;if(pintaCara()){adelanto=prev.card.id;const m=$('.mk-study-controls',root);if(m)m.innerHTML=REVELAR;$('.mk-mia',root)?.remove();}else{currentCard=card0;currentTask=task0;revealed=true;}}
-    const [devRow,cardRow,dailyRow]=await lee;if(!deviceIdMemo)deviceIdMemo=devRow?.value||'device';const device=deviceIdMemo;const opId=`${device}:${uid()}`;
-    // La fila puede haber cambiado con la tarjeta en pantalla (reparto de fechas, sincronización, otra pestaña). Si no se ha respondido
-    // en otro sitio, se sigue con la fila al día; antes fallaba siempre y no se podía pasar de esa tarjeta.
-    let card=card0;if(cardRow&&(cardRow.revision||0)!==(card.revision||0)){
-      if((cardRow.lastAnsweredAt||0)!==(card.lastAnsweredAt||0)){await loadCache();task0.status='done';await putOne(db,'tasks',task0);adelanto=enCola=null;await nextTask();busy=false;renderView();toast('Esa tarjeta ya la has respondido en otro sitio.');return;}
-      card=vigente(cardRow);}
-    const before={card:structuredClone(cardRow||card),task:structuredClone(task0),day:uDay,daily:dailyRow,sessionId:ses.id,opId};const r=await saveAnswerAtomic(db,{cardId:card.id,grade,sessionId:ses.id,taskId:task0.id,answeredAt:Date.now(),config:schedConfig(card.id),deviceId:device,operationId:opId,expectedRevision:card.revision||0});
-    sync?.schedule();if(r.duplicate){await loadCache();}else{r.card=vigente(r.card);if(r.review)cache.reviews.push(r.review);noteAnswer(grade,r);undoStack.push({...before,combo:prevCombo,waitingId:`${before.sessionId}:${r.card.id}:${r.card.dueAt}`});if(undoStack.length>100)undoStack.shift();saveUndo();const idx=cache.cards.findIndex(c=>c.id===card.id);if(idx>=0)cache.cards[idx]=r.card;else cache.cards.push(r.card);{const i=cache.daily.findIndex(d=>d.day===r.daily.day);if(i>=0)cache.daily[i]=r.daily;else{cache.daily.push(r.daily);cache.daily.sort((a,b)=>a.day<b.day?-1:1);}}cache.observedCosts=estimateObservedCosts(cache.daily,{weekFactors:cache.settings.week});
-      if(filas){const i=filas.findIndex(t=>t.id===r.task?.id);if(i>=0)filas[i]=r.task;if(r.vuelve)filas.push(r.vuelve);}}
-    if(session!==ses||view!=='study'){adelanto=enCola=null;busy=false;if(view==='library')renderView();return;}   // has salido mientras se guardaba
-    lastAnsweredCardId=card.id;lastAnsweredGrade=grade;if(!adelanto){currentTask=null;currentCard=null;revealed=false;}
-    const vale=filas&&!r.duplicate&&db.tareasV===v0+1;await nextTask(vale?filas:null);if(vale&&db.tareasV===v0+1)tareasListas={s:ses.id,v:db.tareasV,filas};   // solo ha escrito esta respuesta: la lista sigue valiendo para la siguiente
-    lastAnsweredGrade=null;if(!currentCard)await refreshExtraAvailability();const cola=revealed&&currentCard?.id===adelanto?enCola:null;adelanto=enCola=null;busy=false;renderView();if(cola){answerCurrent(cola).catch(showError);return;}
+async function answerCurrent(grade){if(busy&&adelanto&&revealed){enCola=grade;return;}if(busy||!currentCard||!sesion.fila)return;
+  const ses=sesion.fila,card0=currentCard;typedAnswer=null;typedFor=null;busy=true;root?.querySelectorAll('.mk-rate').forEach(b=>b.disabled=true);try{
+    const guarda=sesion.responder(grade,card0,{config:schedConfig(card0.id)});guarda.catch(()=>{});
+    const prev=editing?null:sesion.prevista(card0);if(prev){currentCard=prev;revealed=false;if(pintaCara()){adelanto=prev.id;const m=$('.mk-study-controls',root);if(m)m.innerHTML=REVELAR;$('.mk-mia',root)?.remove();}else{currentCard=card0;revealed=true;}}
+    const r=await guarda;
+    if(r.enOtroSitio){await loadCache();adelanto=enCola=null;await nextTask();busy=false;renderView();toast('Esa tarjeta ya la has respondido en otro sitio.');return;}
+    sync?.schedule();if(r.repetida)await loadCache();else{noteAnswer(grade,r.guardado);apilaDeshacer({...r.deshacer,combo:prevCombo});}
+    if(sesion.fila!==ses||view!=='study'){adelanto=enCola=null;busy=false;if(view==='library')renderView();return;}   // has salido mientras se guardaba
+    if(!adelanto){currentCard=null;revealed=false;}
+    await nextTask(grade);if(!currentCard)await refreshExtraAvailability();const cola=revealed&&currentCard?.id===adelanto?enCola:null;adelanto=enCola=null;busy=false;renderView();if(cola){answerCurrent(cola).catch(showError);return;}
     scheduleWaitingRefresh().then(f=>{if(f&&currentCard)return refreshExtraAvailability(f);}).catch(()=>{});
-  }catch(e){if(adelanto){currentCard=card0;currentTask=task0;revealed=true;}adelanto=enCola=null;busy=false;await recordIncident(db,'answer-save-failed',localDayKey(Date.now(),cache.settings.timezone)).catch(()=>{});renderView();throw e;}}
-let waitTimer=null,waitingTask=null,lastAnsweredCardId=null,lastAnsweredGrade=null;async function scheduleWaitingRefresh(){if(waitTimer)clearTimeout(waitTimer);if(!session||view!=='study'){waitingTask=null;return;}const all=await leerTareas();if(!session||view!=='study')return;/* has salido mientras se leía */const next=all.filter(t=>t.sessionId===session.id&&t.status==='waiting'&&(!currentDeckScope.size||currentDeckScope.has(t.deckId))).sort((a,b)=>a.dueAt-b.dueAt)[0];waitingTask=next||null;if(!currentCard)renderView();if(next){const delay=Math.max(500,Math.min(60000,next.dueAt-Date.now()));waitTimer=setTimeout(async()=>{if(view!=='study'||!session)return;const hadCard=!!currentCard;await activateDueTasks();if(!hadCard){await nextTask();renderView();if(currentCard)attachFrameBridge();}else{sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);updateSessionCounters();}scheduleWaitingRefresh();},delay);}}
+  }catch(e){if(adelanto){currentCard=card0;revealed=true;}adelanto=enCola=null;busy=false;await recordIncident(db,'answer-save-failed',localDayKey(Date.now(),cache.settings.timezone)).catch(()=>{});renderView();throw e;}}
+let waitTimer=null;async function scheduleWaitingRefresh(){if(waitTimer)clearTimeout(waitTimer);if(view!=='study')return;const filas=await sesion.mirarEsperas();if(!filas||view!=='study')return;/* has salido mientras se leía */
+  const next=sesion.proxima;if(!currentCard)renderView();if(next){const delay=Math.max(500,Math.min(60000,next.dueAt-Date.now()));waitTimer=setTimeout(async()=>{if(view!=='study'||!sesion.fila)return;if(currentCard){await sesion.activar();updateSessionCounters();}else{await nextTask();renderView();if(currentCard)attachFrameBridge();}scheduleWaitingRefresh();},delay);}return filas;}
 // Como en Anki: se subraya, con su color, el número del grupo al que pertenece la tarjeta que tienes delante.
 function curGroup(){return currentCard?classifyCard(currentCard,todayKey())||'':'';}   // la misma regla que cuenta los grupos (16/12)
 function countsSpans(c){const g=curGroup();return ['new','learning','review'].map(k=>`<span class="${k}${g===k?' cur':''}">${c[k]}</span>`).join('');}
 function updateSessionCounters(){const c=newAwareCounts();const n=$('.mk-session-counts',root);if(n)n.innerHTML=countsSpans(c);const pb=$('.mk-progress',root);if(pb){$('.mk-pdeck',root)?.remove();pb.outerHTML=progressHTML(c);}}
-async function refreshExtraAvailability(filas=null){
-  if(!session||!deckId){extraAvailable=[];return;}const allTasks=filas||await getTasksForSession(db,session.id),used=new Set(allTasks.map(t=>t.cardId)),today=localDayKey(Date.now(),cache.settings.timezone),now=Date.now();
-  extraAvailable=currentDeckCardsFor(deckId).filter(c=>!used.has(c.id)&&!c.suspended&&!c.orphan&&!c.conflict&&!c.deletedAt&&!(c.buried&&(!c.buriedUntilDay||c.buriedUntilDay>=today))&&c.phase!=='new'&&(c.dueKind==='short'?(c.dueAt||Infinity)<=now:!!c.dueDay&&c.dueDay<=today));
-  if(conTecho())extraAvailable=extraAvailable.slice(0,100);// con techo, las que esperan se ofrecen de 100 en 100
-}
-async function studyExtra(){if(!extraAvailable.length)return;for(const c of extraAvailable){extrasHoy.add(c.id);const task={id:`${session.id}:extra:${c.id}:${Date.now()}`,sessionId:session.id,cardId:c.id,deckId:c.deckId,category:classifyCard(c),originCategory:classifyCard(c),kind:'extra',dueAt:c.dueAt||0,dueDay:c.dueDay||null,order:Date.now(),status:'pending',createdAt:Date.now()};await putOne(db,'tasks',task);}extraAvailable=[];session.status='active';delete session.completedAt;await putOne(db,'sessions',session);await nextTask();renderView();if(currentCard)attachFrameBridge();await scheduleWaitingRefresh();}
+const refreshExtraAvailability=(filas=null)=>sesion.buscarExtras(deckId?currentDeckCardsFor(deckId):[],filas);
+async function studyExtra(){if(!await sesion.estudiarExtras())return;await nextTask();renderView();if(currentCard)attachFrameBridge();await scheduleWaitingRefresh();}
 async function refreshSession(){await nextTask();await refreshExtraAvailability();renderView();if(currentCard)attachFrameBridge();await scheduleWaitingRefresh();}
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
@@ -876,7 +825,7 @@ async function saveNoteEditor(inline,fieldOverride=null){
   const templateChanges=template&&Object.keys(templateFields).some(k=>templateFields[k]!==template[k])?templateFields:null;
   const siblings=isNew?[sourceCard]:cache.cards.filter(c=>c.noteId===sourceCard.noteId&&!c.deletedAt);
   // Para poder deshacer la edición con Ctrl+Z: cómo estaban la nota y sus tarjetas antes de guardar.
-  const editBefore=isNew||templateChanges?null:{type:'edit',noteBefore:structuredClone(baseNote),cardsBefore:siblings.map(c=>structuredClone(c)),cardId:sourceCard.id,sessionId:session?.id};
+  const editBefore=isNew||templateChanges?null:{type:'edit',noteBefore:structuredClone(baseNote),cardsBefore:siblings.map(c=>structuredClone(c)),cardId:sourceCard.id,sessionId:sesion.fila?.id};
   if(templateChanges){const affectedCount=cache.cards.filter(card=>{const n=cache.notes.find(x=>x.id===card.noteId);return !card.deletedAt&&String(n?.modelId)===String(template.sourceModelId)&&(!template.collectionId||!card.collectionId||card.collectionId===template.collectionId);}).length;if(!inline&&(await sheet({title:'Cambio en la plantilla',text:`La plantilla pertenece al tipo de nota completo y puede afectar a ${affectedCount} tarjetas. El contenido se regenerará sin reiniciar su progreso. ¿Guardar?`,options:[{label:'Guardar igualmente',value:'ok',primary:true},{label:'Cancelar',value:null,quiet:true}]}))?.value!=='ok')return;}
   let deck=null;
   if(isNew){const deckId=$('#mk-edit-deck',root)?.value;try{localStorage.setItem('mk-last-deck',deckId||'');}catch{}deck=cache.decks.find(d=>d.id===deckId&&!d.deletedAt);if(!deck)throw new Error('Selecciona un mazo válido antes de guardar.');sourceCard.deckId=deck.id;sourceCard.collectionId=deck.collectionId||'manual';sourceCard.source='manual';sourceCard.noteType='Básica';sourceCard.cardType='Básica';sourceCard.templateId='manual-basic';sourceCard.templateName='Básica';sourceCard.createdAt=Date.now();sourceCard.firstAnsweredAt=null;sourceCard.phase='new';sourceCard.stepIndex=null;sourceCard.nominalInterval=0;sourceCard.dueAt=0;sourceCard.dueDay=null;sourceCard.dueKind='new';sourceCard.suspended=false;sourceCard.orphan=false;sourceCard.conflict=false;}
@@ -958,14 +907,6 @@ function conTecho(){const s=cache.settings;if(!(Number(s.techoDia)>0)||restDayTo
   if(techoHoy?.k!==k||techoHoy.cards!==cache.cards){const no=sinEnchufar(),f=effectiveFactor(day,s.week);techoHoy={k,cards:cache.cards,...repartirTecho({cards:no.size?cache.cards.filter(c=>!no.has(c.deckId)):cache.cards,day,config:s,nuevas:q??(s.globalNewLimit==null?null:Math.ceil(s.globalNewLimit*f))})};}
   return techoHoy;}
 const espera=c=>!!conTecho()?.esperan.has(c.id)&&!extrasHoy.has(c.id);
-// Si el techo sube o se quita con el día empezado, las que esperaban vuelven a la lista de hoy.
-// Tareas creadas antes de poner el techo: se saltan (no se dan por hechas) si la tarjeta hoy espera.
-const enEspera=(t,c)=>(t.kind==='due'||t.kind==='overdue')&&espera(c);
-async function reponerEsperas(){if(!session?.esperan?.length)return;const e=conTecho()?.esperan,vuelven=session.esperan.filter(id=>!e?.has(id));if(!vuelven.length)return;
-  const day=todayKey(),porId=new Map(cache.cards.map(c=>[c.id,c])),all=await getTasksForSession(db,session.id),hay=new Set(all.map(t=>t.cardId));let order=Math.max(0,...all.map(t=>t.order??0))+1;
-  const tx=db.transaction(['tasks','sessions'],'readwrite');for(const id of vuelven){const c=porId.get(id);if(!c||hay.has(id)||!c.dueDay||c.dueDay>day||!classifyCard(c,day))continue;const cat=classifyCard(c,day);
-    tx.objectStore('tasks').put({id:`${session.id}:${id}:${c.dueAt||c.dueDay}`,sessionId:session.id,cardId:id,deckId:c.deckId,category:cat,originCategory:cat,kind:'due',dueAt:c.dueAt||0,dueDay:c.dueDay,order:order++,day,status:'pending',createdAt:Date.now()});}
-  session.esperan=session.esperan.filter(id=>e?.has(id));tx.objectStore('sessions').put(session);await txDone(tx);}
 function newCfg(day=todayKey()){const q=planQuota(day);if(q==null){const t=cache.settings.globalNewLimit==null&&day===todayKey()?conTecho():null;return t?{...cache.settings,globalNewLimit:(t.nuevas+introducedToday())/(effectiveFactor(day,cache.settings.week)||1)}:cache.settings;}const f=effectiveFactor(day,cache.settings.week);return {...cache.settings,globalNewLimit:f>0?q/f:0};}
 function newCapReached(){const q=planQuota(todayKey());return q!=null&&introducedToday()>=q;}
 // Fallos reales de los últimos 30 días (si hay bastantes respuestas); si no, valores típicos.
@@ -998,9 +939,9 @@ async function applyLoadPlan(r,extra={}){const today=todayKey(),tz=cache.setting
   if(r.moves.length){const byId=new Map(r.moves.map(m=>[m.id,m.day]));const tx=db.transaction('cards','readwrite'),st=tx.objectStore('cards');
     for(const c of cache.cards){const day=byId.get(c.id);if(!day)continue;const q=st.get(c.id);q.onsuccess=()=>{const b=q.result||structuredClone(c);if(!movedByPlan(b))b.catchFrom=`${b.dueDay||''}|${b.dueAt||0}|${b.dueKind||''}`;b.dueDay=day;b.dueAt=instantForDayStart(day,tz);b.dueKind='calendar';b.catchUp=day;b.plannedDay=null;b.revision=(b.revision||0)+1;st.put(b);};}
     await txDone(tx);
-    if(session){const later=new Set(r.moves.filter(m=>m.day>today).map(m=>m.id)),all=await getTasksForSession(db,session.id);const borra=db.transaction('tasks','readwrite');for(const t of all)if(t.status==='pending'&&later.has(t.cardId))borra.objectStore('tasks').delete(t.id);await txDone(borra);sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);}}
+    await sesion.quitar(new Set(r.moves.filter(m=>m.day>today).map(m=>m.id)));}
   await saveLoadPlan({start:today,end:r.end,days:r.days,computedFor:today,quota:r.quota,todayBase:introducedToday(),createdAt:Date.now(),v:2,decks:extra.decks||[...mazosDelReparto()],modo:extra.modo==='seguido'?'seguido':'vez',orden:extra.orden||[]});
-  await loadCache();if(session)await topUpNewCards(today).catch(()=>{});sync?.schedule?.();}
+  await loadCache();await sesion.completarNuevas(today).catch(()=>{});sync?.schedule?.();}
 // Quitar el reparto: las nuevas vuelven a tu límite normal y las atrasadas que movió y aún no has estudiado vuelven a su
 // fecha de antes (las ya estudiadas siguen su curso).
 async function undoLoadPlan(){const back=cache.cards.filter(movedByPlan);
@@ -1008,10 +949,7 @@ async function undoLoadPlan(){const back=cache.cards.filter(movedByPlan);
     for(const c of back){const q=st.get(c.id);q.onsuccess=()=>{const b=q.result||structuredClone(c);if(!movedByPlan(b))return;Object.assign(b,unpackFrom(b.catchFrom));delete b.catchUp;delete b.catchFrom;b.plannedDay=null;b.revision=(b.revision||0)+1;st.put(b);};}
     await txDone(tx);}
   await saveLoadPlan(null);await loadCache();
-  if(session&&back.length){const today=todayKey(),all=await getTasksForSession(db,session.id),have=new Set(all.filter(t=>t.status==='pending').map(t=>t.cardId));let order=Math.max(0,...all.map(t=>t.order??0))+1;
-    for(const c0 of back){const c=cache.cards.find(x=>x.id===c0.id);if(!c||have.has(c.id)||!classifyCard(c,today))continue;const due=c.dueKind==='short'?localDayKey(c.dueAt||Date.now(),cache.settings.timezone):c.dueDay;if(!due||due>today)continue;
-      await putOne(db,'tasks',{id:`${session.id}:undo:${c.id}:${Date.now()}`,sessionId:session.id,cardId:c.id,deckId:c.deckId,category:classifyCard(c,today),originCategory:classifyCard(c,today),kind:'extra',dueAt:c.dueAt||0,dueDay:c.dueDay||null,order:order++,status:'pending',createdAt:Date.now()});}
-    sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);}
+  await sesion.devolver(back.map(c=>c.id));
   sync?.schedule?.();}
 // Reparto «uno detrás de otro» (11/12): orden de los mazos guardado en el reparto; los que no estén, detrás.
 function planSeq(){const p=cache?.settings?.loadPlan;return !!(p&&p.modo==='seguido'&&p.end>=todayKey());}
@@ -1084,7 +1022,7 @@ async function applyAddPlan(r,extraDecks){const p=cache.settings.loadPlan,today=
   // El reparto modificado debe nacer como versión nueva: si conserva el createdAt del plan que ya hay en el otro
   // dispositivo, newerPlan se queda con su copia y los mazos añadidos aquí no aparecen allí (14/12).
   await saveLoadPlan({...p,end:r.end,days:r.days,computedFor:today,quota:r.quota,todayBase:introducedToday(),decks:[...new Set([...(p.decks||[]),...extraDecks])],createdAt:now,v:2,addedAt:now});
-  await loadCache();if(session)await topUpNewCards(today).catch(()=>{});sync?.schedule?.();}
+  await loadCache();await sesion.completarNuevas(today).catch(()=>{});sync?.schedule?.();}
 const CHEV_REP='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>';
 // Ventana de «Repartir la carga» (rehecha el 16/12): se mueve la fecha final y el reparto cambia al momento. Tocando o
 // recorriendo el gráfico se lee lo que toca cada día. Si hay mazos nuevos fuera del reparto, la misma ventana los añade sin
@@ -1291,7 +1229,7 @@ async function mediosPara(tokens,card){const out={};for(const t of tokens){const
 async function precargarMedios(htmls,card){for(const html of htmls)await mediosPara(tokensMedia(html),card);}
 // Mientras se mira la pregunta: se preparan la respuesta y las próximas tarjetas de la sesión.
 let precargaRun=0;function precargarSiguientes(){const run=++precargaRun,c=currentCard;if(!c)return;const go=async()=>{if(run!==precargaRun)return;const manda=async x=>{const h=x.frontHtml+x.backHtml;await precargarMedios([h],x);if(run!==precargaRun)return;const m=mediosListos(h,x);if(Object.keys(m).length)marcoVivo()?.contentWindow.postMessage({monkeyMedia:m},'*');};await manda(c);
-    const ids=sessionTasks.filter(t=>t.status==='pending'&&t.cardId!==c.id).slice(0,3).map(t=>t.cardId);for(const id of ids){if(run!==precargaRun)return;const n=cache.cards.find(x=>x.id===id);if(n)await manda(n);}};
+    const ids=sesion.tareas.filter(t=>t.status==='pending'&&t.cardId!==c.id).slice(0,3).map(t=>t.cardId);for(const id of ids){if(run!==precargaRun)return;const n=cache.cards.find(x=>x.id===id);if(n)await manda(n);}};
   (window.requestIdleCallback||(f=>setTimeout(f,60)))(()=>{go().catch(()=>{});});}
 function blobToDataURL(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob);});}
 
@@ -1342,27 +1280,13 @@ async function restoreEdit(u){const notas=new Map(),cartas=new Map(),ahora=new M
 async function undoLastAnswer(){if(busy)return;let u=undoStack[undoStack.length-1];if(!u)return;
   if(u.type==='edit'){if(view!=='study'&&view!=='card'&&view!=='spell')return;undoStack.pop();saveUndo();busy=true;try{await restoreEdit(u);if(view==='spell'){spellReview.hechas--;await refreshSpellCard(u.cardId);busy=false;renderView();return;}if(currentCard)currentCard=await tarjetaAlDia(currentCard.id)||currentCard;busy=false;renderView();}catch(e){busy=false;undoStack.push(u);saveUndo();throw e;}return;}
   if(u.type==='edit-batch'){if(view!=='study'&&view!=='card'&&view!=='spell')return;undoStack.pop();saveUndo();busy=true;try{await restoreEdit(u);if(view==='spell'){const {filter,hechas}=spellReview;await openSpellReview(filter,true);spellReview.hechas=hechas-1;busy=false;renderView();return;}if(currentCard)currentCard=await tarjetaAlDia(currentCard.id)||currentCard;busy=false;renderView();}catch(e){busy=false;undoStack.push(u);saveUndo();throw e;}return;}
-  if(view!=='study'||!session)return;if(u.sessionId!==session.id){undoStack=undoStack.filter(x=>x.type==='edit');saveUndo();return;}undoStack.pop();saveUndo();busy=true;u={...u,card:vigente(u.card)};
-  try{await new Promise((resolve,reject)=>{const tx=db.transaction(['cards','reviews','daily','tasks','operations'],'readwrite');tx.objectStore('cards').put(u.card);tx.objectStore('reviews').delete(u.opId);tx.objectStore('operations').delete(u.opId);const t=tx.objectStore('tasks');if(u.waitingId!==u.task.id)t.delete(u.waitingId);t.put(u.task);if(u.daily)tx.objectStore('daily').put(u.daily);else tx.objectStore('daily').delete(u.day);tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||new Error('No se ha podido deshacer'));});
-    const idx=cache.cards.findIndex(c=>c.id===u.card.id);if(idx>=0)cache.cards[idx]=u.card;else cache.cards.push(u.card);cache.daily=await getAll(db,'daily');cache.reviews=cache.reviews.filter(x=>x.id!==u.opId);if(u.combo)Object.assign(combo,u.combo);
-    sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);currentCard=u.card;currentTask=u.task;revealed=false;editing=false;busy=false;renderView();void 0;sync?.schedule();
+  if(view!=='study'||!sesion.fila)return;if(u.sessionId!==sesion.fila.id){undoStack=undoStack.filter(x=>x.type==='edit');saveUndo();return;}undoStack.pop();saveUndo();busy=true;
+  try{currentCard=await sesion.deshacer(u);if(u.combo)Object.assign(combo,u.combo);revealed=false;editing=false;busy=false;renderView();sync?.schedule();
   }catch(e){busy=false;undoStack.push(u);saveUndo();throw e;}}
 
 // El límite de nuevas que traen los mazos de Anki no se aplica (2/12): solo cuenta el que pongas tú en Monkey.
 function deckLimitOf(d){return d?.newLimitUser?d.newLimit??null:null;}
 function migrateSettings(c){let toca=false;if(!c.modeEffV1){c.modeEffV1=true;if(c.calendarMode!=='effective'&&c.calendarMode!=='strict'){c.calendarMode='effective';}toca=true;}if(!c.noCapV1){c.noCapV1=true;c.capacityTarget=Infinity;c.capacityAdaptive=Infinity;c.needsRebalance=true;toca=true;}if(c.globalNewLimit===20&&!c.newLimitV2){c.globalNewLimit=null;c.newLimitV2=true;toca=true;}if(!c.strictV1){c.strictV1=true;c.calendarMode='strict';c.maxInterval=16;c.needsStrictCap=true;toca=true;}if(toca&&db)putOne(db,'settings',{key:'config',value:c}).catch(()=>{});return c;}
-// Con «todas las nuevas», la sesión del día se completa con las nuevas que aún no tenga (p. ej., tras importar otro mazo).
-const NEW_BATCH=40;let sessionCardIds=new Set();
-function scopeNewFresh(){const pd=planQuota()!=null?planDecks():null;return cache.cards.filter(c=>c.phase==='new'&&(!pd||pd.has(c.deckId))&&!c.deletedAt&&!c.suspended&&!c.orphan&&!c.conflict&&!sessionCardIds.has(c.id)&&(!currentDeckScope.size||currentDeckScope.has(c.deckId)));}
-// Con «todas las nuevas», mantiene siempre unas cuantas nuevas preparadas en la lista de hoy (del mazo que estás estudiando).
-// Devuelve true si ha añadido tarjetas. «filas»: la lista de hoy, si ya está leída.
-async function topUpNewCards(day=todayKey(),filas=null){const pq=planQuota(day);if((newCfg(day).globalNewLimit!=null&&pq==null)||!session||restDayToday()&&!(session.extended>0))return;const all=filas||await getTasksForSession(db,session.id);sessionCardIds=new Set(all.map(t=>t.cardId));
-  const pendingNew=all.filter(t=>t.status==='pending'&&t.kind==='new'&&(!currentDeckScope.size||currentDeckScope.has(t.deckId))).length,need=pq!=null?Math.min(NEW_BATCH,pq-introducedToday())-pendingNew:NEW_BATCH-pendingNew;if(need<=0)return;
-  const fresh=scopeNewFresh();if(!fresh.length)return;
-  const plan=allocateDay({cards:fresh,day,config:pq!=null?{...cache.settings,globalNewLimit:null}:newCfg(day),deckLimits:pq!=null?{}:Object.fromEntries(cache.decks.map(x=>[x.id,deckLimitOf(x)])),deckPriority:planSeq()?planOrden(flattenDeckTree(treeSnapshot.length?treeSnapshot:buildTree(cache.decks))):flattenDeckTree(treeSnapshot.length?treeSnapshot:buildTree(cache.decks)),observedCosts:cache.observedCosts,proportionalNew:pq!=null?(planSeq()?'seq':true):false});
-  const news=plan.tasks.filter(t=>t.kind==='new').slice(0,need);if(!news.length)return;let base=Math.max(0,...all.map(t=>t.order??0))+1;const tx=db.transaction('tasks','readwrite'),now=Date.now();
-  for(const t of news){tx.objectStore('tasks').put({...t,sourceTaskId:t.id,id:`${session.id}:${t.cardId}:${t.dueAt||t.dueDay||'new'}`,sessionId:session.id,day,status:'pending',order:base++,createdAt:now});sessionCardIds.add(t.cardId);}await txDone(tx);return true;}
-
 // Arrastrar un mazo encima de otro lo convierte en submazo (como en Anki). Soltarlo fuera de cualquier mazo lo saca al nivel principal.
 // Ratón: basta con arrastrar. Táctil: mantener pulsado medio segundo y arrastrar.
 let deckDrag=null,suppressClick=false;
@@ -1438,23 +1362,21 @@ async function rebalanceAll(){const tz=cache.settings.timezone,changes=rebalance
   if(changes.length){const tx=db.transaction('cards','readwrite'),st=tx.objectStore('cards');for(const ch of changes){const c=cache.cards.find(x=>x.id===ch.id);if(!c)continue;const base=await new Promise(r=>{const q=st.get(c.id);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);})||structuredClone(c);base.dueDay=ch.dueDay;base.dueAt=instantForDayStart(ch.dueDay,tz);base.dueGap=!base.lastAnsweredAt?null:isFsrs()?elapsedEffectiveDays(base.lastAnsweredAt,base.dueAt,cache.settings.week,tz,true):diasDeEstudio(localDayKey(base.lastAnsweredAt,tz),ch.dueDay,cache.settings.week);base.revision=(base.revision||0)+1;st.put(base);}await txDone(tx);}
   if(cache.settings.needsRebalance)await coleccion.ajustar({needsRebalance:false});if(changes.length)await loadCache();return changes.length;}
 // «Ampliar jornada»: en media jornada o en descanso, adelanta repasos que ya están casi maduros (≥ 85 % de su intervalo).
-function extendRoom(){const f=effectiveFactor(todayKey(),cache.settings.week);return Math.max(0,Math.round((1-f-(session?.extended||0))*100)/100);}
+function extendRoom(){const f=effectiveFactor(todayKey(),cache.settings.week);return Math.max(0,Math.round((1-f-(sesion.fila?.extended||0))*100)/100);}
 // Qué se añade: repasos casi maduros (los más maduros primero) y, como en un día normal, nuevas según tu límite.
 // share = parte de lo que queda por ampliar hoy (descanso: media = la mitad, entera = todo; sábado a media: completar = todo).
-function extendPlan(amount){const scope=currentDeckScope.size?currentDeckCardsFor(deckId):cache.cards,today=todayKey(),inSession=new Set(sessionTasks.map(t=>t.cardId));
+function extendPlan(amount){const scope=sesion.ambito.size?currentDeckCardsFor(deckId):cache.cards,today=todayKey(),inSession=new Set(sesion.tareas.map(t=>t.cardId));
   const room=extendRoom(),share=room>0?Math.min(1,amount/room):0;
   const ripe=safeAdvanceCandidates(scope,today,{timezone:cache.settings.timezone,excludeIds:[...inSession],semana:isFsrs()?null:cache.settings.week});
   const fresh=scope.filter(c=>c.phase==='new'&&!c.deletedAt&&!c.suspended&&!c.orphan&&!c.conflict&&!inSession.has(c.id)).sort((a,b)=>(a.sourceOrder??0)-(b.sourceOrder??0));
   const lim=newCfg(today).globalNewLimit,introduced=cache.cards.filter(c=>empezada(c,today)).length;
   const newCount=lim==null?Math.ceil(fresh.length*share):Math.max(0,Math.ceil(lim*amount)-introduced);
   return {cand:[...ripe.slice(0,Math.ceil(ripe.length*share)),...fresh.slice(0,newCount)]};}
-function extendHTML(){const room=extendRoom();if(room<=0||!session)return '';const opts=room>=1?[[.5,'Estudiar media jornada'],[1,'Estudiar jornada entera']]:[[room,'Ampliar a jornada entera']];
+function extendHTML(){const room=extendRoom();if(room<=0||!sesion.fila)return '';const opts=room>=1?[[.5,'Estudiar media jornada'],[1,'Estudiar jornada entera']]:[[room,'Ampliar a jornada entera']];
   const btns=opts.map(([a,l])=>{const n=extendPlan(a).cand.length;return n?`<button class="mk-secondary" data-action="extend-day" data-amount="${a}">${l} · ${n} tarjeta${n===1?'':'s'}</button>`:'';}).join('');
   return btns?`<div class="mk-extend">${btns}</div>`:'<p class="mk-muted">Ahora mismo no hay repasos que se puedan adelantar sin perjudicar el aprendizaje.</p>';}
-async function extendDay(amount){if(!session||!(amount>0))return;const {cand}=extendPlan(amount);if(!cand.length){toast('No hay repasos que adelantar ahora mismo');return;}
-  const now=Date.now(),tx=db.transaction('tasks','readwrite');let i=0;for(const c of cand){const cat=classifyCard(c)||'review';tx.objectStore('tasks').put({id:`${session.id}:extend:${c.id}`,sessionId:session.id,cardId:c.id,deckId:c.deckId,category:cat,originCategory:cat,kind:c.phase==='new'?'new':'advanced',dueAt:0,dueDay:c.dueDay||null,order:now+i++,status:'pending',createdAt:now});}await txDone(tx);
-  session.extended=Math.min(1,(session.extended||0)+amount);session.status='active';delete session.completedAt;await putOne(db,'sessions',session);
-  sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);await nextTask();renderView();if(currentCard)attachFrameBridge();}
+async function extendDay(amount){if(!sesion.fila||!(amount>0))return;const {cand}=extendPlan(amount);if(!cand.length){toast('No hay repasos que adelantar ahora mismo');return;}
+  await sesion.ampliar(cand,amount);await nextTask();renderView();if(currentCard)attachFrameBridge();}
 
 // ---- Sincronización entre dispositivos (ver sync.js) ----
 let sync=null,syncWait=null,syncState='off',syncTries=0,leaseActive=false;
@@ -1546,20 +1468,15 @@ function driveNoticeHTML(){if(root)root.dataset.drivePend='';if(!drive.configure
 function driveSettingsHTML(){if(!drive.configured())return `<p class="mk-muted">Cada dispositivo necesita importar una vez el mismo archivo de Anki: el contenido de los mazos importados y las imágenes no viajan, solo tu progreso.</p>`;
   return `<h3 class="mk-sub">Google Drive</h3>${drive.isOn()?`<p>Conectado en este dispositivo.</p><button class="mk-quiet" data-action="drive-off">Desconectar Google Drive</button>`:`<p>Los mazos que importes pasan solos a tus otros dispositivos.</p><button class="mk-primary" data-action="drive-sync">Conectar Google Drive</button><p class="mk-muted">Usa la misma cuenta de Google en todos tus dispositivos.</p>`}`;}
 // Cambios llegados de otro dispositivo: recargar y ajustar la lista de hoy (lo ya respondido allí sale de la lista; lo que vence entra).
-async function onRemoteChanges(r){await loadCache();if(r.files){driveWork().catch(driveFail);if(view==='library')renderView();}if(!treeSnapshot.length||view==='library')treeSnapshot=buildTree(cache.decks);await reconcileSession(r.touched);
+async function onRemoteChanges(r){await loadCache();if(r.files){driveWork().catch(driveFail);if(view==='library')renderView();}if(!treeSnapshot.length||view==='library')treeSnapshot=buildTree(cache.decks);await sesion.conciliar(r.touched);
   if(view==='study'){if(!currentCard||r.touched.has(currentCard.id)){await nextTask();renderView();if(currentCard)attachFrameBridge();}}
   else if(view==='library'||view==='settings'||view==='statistics'||view==='transfer')renderView();}
-async function reconcileSession(touched){if(!session||!touched?.size)return;const all=await getTasksForSession(db,session.id),open=new Map(),now=Date.now(),today=todayKey(),tx=db.transaction('tasks','readwrite'),st=tx.objectStore('tasks');let order=Math.max(0,...all.map(t=>t.order??0))+1;
-  for(const t of all)if(t.status==='pending'||t.status==='waiting'){const c=cache.cards.find(x=>x.id===t.cardId);if(touched.has(t.cardId)&&respondidaTrasTarea(c,t)){t.status='done';t.doneElsewhere=true;st.put(t);}else open.set(t.cardId,t);}
-  for(const id of touched){if(open.has(id))continue;const c=cache.cards.find(x=>x.id===id);if(!c||c.deletedAt||c.suspended||c.conflict||c.phase==='new')continue;const short=c.dueKind==='short';
-    if(short&&c.dueDay===today||(!short&&c.dueDay&&c.dueDay<=today)){const cat=classifyCard(c)||'review';st.put({id:`${session.id}:sync:${c.id}:${c.dueAt||c.dueDay}`,sessionId:session.id,cardId:c.id,deckId:c.deckId,category:cat,originCategory:cat,kind:short?'short':'due',dueAt:short?c.dueAt:0,dueDay:c.dueDay,order:order++,status:short&&c.dueAt>now?'waiting':'pending',createdAt:now});}}
-  await txDone(tx);sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);}
 if(typeof document!=='undefined'&&!window.__mkSyncHide){window.__mkSyncHide=1;const hide=()=>{if(document.visibilityState==='hidden'){const s=sync;s?.flushNow().finally(()=>{if(document.visibilityState==='hidden')s?.pause?.();});}else sync?.resume?.();};document.addEventListener('visibilitychange',hide);addEventListener('pagehide',()=>sync?.flushNow());}
 
-function newAwareCounts(){const ids=currentDeckScope.size?currentDeckScope:new Set(cache.decks.map(d=>d.id)),c=dueCountsFor(ids);for(const t of sessionTasks)if(t.status==='pending'&&t.kind==='advanced')c.review++;return c;}
+function newAwareCounts(){const ids=sesion.ambito.size?sesion.ambito:new Set(cache.decks.map(d=>d.id)),c=dueCountsFor(ids);for(const t of sesion.tareas)if(t.status==='pending'&&t.kind==='advanced')c.review++;return c;}
 // Contadores iguales en la biblioteca y al estudiar (2/12): azul = nuevas que tocan hoy; rojo = en aprendizaje que vencen hoy
 // (incluidas las de 15 min); verde = repasos que vencen hoy o atrasados.
-function dueCountsFor(ids){const day=todayKey(),rest=restDayToday()&&!(session?.day===day&&session?.extended>0),out={new:0,learning:0,review:0};
+function dueCountsFor(ids){const day=todayKey(),rest=restDayToday()&&!(sesion.fila?.day===day&&sesion.fila?.extended>0),out={new:0,learning:0,review:0};
   // Las de pasos cortos (10-15 min) cuentan por el día de su vencimiento aunque no tengan dueDay (las importadas de Anki
   // en aprendizaje no lo traían): si no, al pulsar «Otra vez» el rojo subía en 1 aunque la tarjeta ya era roja (3/12).
   const tz=cache.settings.timezone,pd=planDecks();
@@ -2031,7 +1948,7 @@ async function saveSpellFields(card,fieldsPatch){
   const mediaNames=cache.media.filter(m=>!m.collectionId||!card.collectionId||m.collectionId===card.collectionId).map(m=>m.name).filter(Boolean);
   const prepared=prepareNoteEdit({note,fields,tags:note.tags||[],cards:cache.cards,notes:cache.notes,templates:cache.templates,mediaNames,templateId:template?.id||null,templateChanges:null});
   await coleccion.editar({cartas:prepared.cards,notas:[prepared.note],plantillas:prepared.templates,registros:[{type:'edit-note',entityType:'note',entityId:prepared.note.id,revision:prepared.note.revision,payload:{fields:Object.keys(fieldsPatch),spell:true,affectedCards:prepared.cards.length}}]});
-  apilaDeshacer({type:'edit',noteBefore:baseNote,cardsBefore,cardId:card.id,sessionId:session?.id||null});
+  apilaDeshacer({type:'edit',noteBefore:baseNote,cardsBefore,cardId:card.id,sessionId:sesion.fila?.id||null});
 }
 // Cambia «word» por «replacement» en todas las apariciones (escritas igual) de esas tarjetas, en una sola operación que
 // se deshace de una vez. Devuelve cuántas notas cambió.
@@ -2052,7 +1969,7 @@ async function fixWords(cambios){
   if(!plans.length)return 0;
   await coleccion.editar({cartas:plans.flatMap(p=>p.prepared.cards),notas:plans.map(p=>p.prepared.note),plantillas:plans.flatMap(p=>p.prepared.templates),
     registros:plans.map(p=>({type:'edit-note',entityType:'note',entityId:p.noteId,revision:p.prepared.note.revision,payload:{fields:p.changedFields,spell:true,batch:plans.length>1,affectedCards:p.prepared.cards.length}}))});
-  apilaDeshacer(plans.length>1?{type:'edit-batch',entries:plans.map(p=>({noteBefore:p.beforeNote,cardsBefore:p.cardsBefore,cardId:p.cardId})),sessionId:session?.id||null}:{type:'edit',noteBefore:plans[0].beforeNote,cardsBefore:plans[0].cardsBefore,cardId:plans[0].cardId,sessionId:session?.id||null});
+  apilaDeshacer(plans.length>1?{type:'edit-batch',entries:plans.map(p=>({noteBefore:p.beforeNote,cardsBefore:p.cardsBefore,cardId:p.cardId})),sessionId:sesion.fila?.id||null}:{type:'edit',noteBefore:plans[0].beforeNote,cardsBefore:plans[0].cardsBefore,cardId:plans[0].cardId,sessionId:sesion.fila?.id||null});
   spellStudy.cache.clear();return plans.length;
 }
 
@@ -2201,8 +2118,8 @@ let lastBarGroup='',celebrate=null,celebrateAt=0,celebrateTimer=0,finishedGroup=
 // lo que estás estudiando (los mismos números de arriba). Una tarjeta cuenta cuando ya no está en ese grupo para hoy (una
 // azul empezada, una roja o verde que no vuelve hoy): pulsar «Otra vez» en una roja no la hace avanzar. Encima, el mazo de la tarjeta que se ve (si estudias un mazo con submazos).
 function finishBar(){const h=progressHTML(newAwareCounts());return finishedGroup?h:'';}
-function progressHTML(counts){const scope=currentDeckScope.size?currentDeckScope:null,day=todayKey(),tz=cache.settings.timezone,dk=currentCard?.deckId;
-  const sub=dk&&currentDeckScope.size>1?cache.decks.find(d=>d.id===dk):null,byId=new Map(cache.cards.map(c=>[c.id,c])),first=new Map(),done={new:0,learning:0,review:0};
+function progressHTML(counts){const scope=sesion.ambito.size?sesion.ambito:null,day=todayKey(),tz=cache.settings.timezone,dk=currentCard?.deckId;
+  const sub=dk&&sesion.ambito.size>1?cache.decks.find(d=>d.id===dk):null,byId=new Map(cache.cards.map(c=>[c.id,c])),first=new Map(),done={new:0,learning:0,review:0};
   for(const r of todayReviews(scope).sort((a,b)=>(a.answeredAt||0)-(b.answeredAt||0)))if(!first.has(r.cardId))first.set(r.cardId,r.fromGroup||GROUP_OF[r.fromPhase]||'review');
   for(const [id,g] of first){const c=byId.get(id);if(!c)continue;const k=classifyCard(c,day);const due=!k||k==='new'?null:c.dueKind==='short'?(c.dueAt?localDayKey(c.dueAt,tz):day):c.dueDay;if(k===g&&due&&due<=day)continue;done[g]++;}
   const cg=curGroup(),now=Date.now();

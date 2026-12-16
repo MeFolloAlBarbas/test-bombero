@@ -6,7 +6,7 @@ import {classifyCard,effectiveFactor,answerCard} from '../monkey/core.js';
 const lineas=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8').split('\n');
 const trozo=ini=>{const i=lineas.findIndex(l=>l.startsWith(ini));assert.ok(i>=0,ini);let t='';for(let k=i;k<i+30;k++){t+=lineas[k]+'\n';try{new Function(t);return t;}catch{}}throw new Error(ini);};
 const HOY='2026-12-16';
-const cargar=(cache,currentCard)=>new Function('cache','currentCard','classifyCard','effectiveFactor',`const session=null,conTecho=()=>null,espera=()=>false,todayKey=()=>'${HOY}',localDayKey=todayKey,restDayToday=()=>false,planDecks=()=>null;
+const cargar=(cache,currentCard)=>new Function('cache','currentCard','classifyCard','effectiveFactor',`const sesion={fila:null},conTecho=()=>null,espera=()=>false,todayKey=()=>'${HOY}',localDayKey=todayKey,restDayToday=()=>false,planDecks=()=>null;
   ${['function vigente(','function pickContent(','const empezada=','function introducedToday(','function planQuota(','function newCfg(','function dueCountsFor(','function curGroup('].map(trozo).join('')}
   return {vigente,contar:()=>dueCountsFor(new Set(['d'])),grupo:curGroup};`)(cache,currentCard,classifyCard,effectiveFactor);
 const ajustes={timezone:'Europe/Madrid',week:{0:1,1:1,2:1,3:1,4:1,5:1,6:1}};
