@@ -7,7 +7,7 @@ import {crearColeccion,marcarCambio} from './coleccion.js?v=1797444157';
 import {mazoOscuro,cssDeDia,htmlDeDia} from './colores.js?v=1797444157';
 import {allocateDay,countPending,buildForecast,updateAdaptiveCapacity,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1797444157';
 import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797444157';
-import {planLoad,countStudyDays,previsionCarga} from './reparto.js?v=1797444157';
+import {prepararReparto,countStudyDays,studySpan,previsionCarga} from './reparto.js?v=1797444157';
 import {abrirGuiado,abrirPlanMazos} from './guiado.js?v=1797444157';
 import {parseSearch,searchCards,prepararTexto,normalizeSearch} from './search.js?v=1797444157';
 import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797444157';
@@ -913,8 +913,9 @@ function planDecks(){const p=cache?.settings?.loadPlan;if(!p||!Array.isArray(p.d
 const unpackFrom=s=>{const [dueDay,dueAt,dueKind]=String(s||'').split('|');return {dueDay:dueDay||null,dueAt:Number(dueAt)||0,dueKind:dueKind||'calendar'};};
 const movedByPlan=c=>!!(c.catchFrom&&c.catchUp&&c.catchUp===c.dueDay);
 function cardsBeforePlan(){return cache.cards.map(c=>movedByPlan(c)?{...c,...unpackFrom(c.catchFrom),catchUp:undefined}:c);}
-function computeLoadPlan(days,overdue=true,studyDays=false){const fresh=overdue;// al abrir la ventana: todo, como si no hubiera reparto
-  return planLoad({cards:fresh?cardsBeforePlan():cache.cards,today:todayKey(),days,config:cache.settings,costs:cache.observedCosts||{},fail:failRates(),overdue,introducedToday:introducedToday(),studyDays,deckIds:fresh?null:planDecks()});}
+// Cada preparar… lee las tarjetas una vez y devuelve la función (días, ¿de estudio?) → reparto, que sale en un instante (16/12).
+const prepararPlan=o=>prepararReparto({cards:cache.cards,today:todayKey(),config:cache.settings,costs:cache.observedCosts||{},fail:failRates(),overdue:false,introducedToday:introducedToday(),...o});
+const planDesdeCero=()=>prepararPlan({cards:cardsBeforePlan(),overdue:true});// al abrir la ventana: todo, como si no hubiera reparto
 async function saveLoadPlan(p){const c={...cache.settings};c.loadPlan=p||{removed:true,createdAt:Date.now()};await putOne(db,'settings',{key:'config',value:c});cache.settings=c;setTopeVerde(c.scheduler==='fsrs'?c.fsrsMaxInterval:c.maxInterval);sync?.schedule?.();}
 async function refreshLoadPlan(force=false){let p=cache.settings.loadPlan;if(!p||p.removed||!p.end)return;const today=todayKey();
   // Los repartos hechos antes del arreglo no subieron createdAt al añadir mazos: se les da versión nueva una sola vez
@@ -922,13 +923,13 @@ async function refreshLoadPlan(force=false){let p=cache.settings.loadPlan;if(!p|
   if(p.v!==2){await saveLoadPlan({...p,v:2,createdAt:Date.now()});p=cache.settings.loadPlan;}
   if(today>p.end){await saveLoadPlan({removed:true,createdAt:Date.now(),v:2});return;}
   if(!force&&p.computedFor===today)return;
-  const r=computeLoadPlan(dayNumber(p.end)-dayNumber(today)+1,false);if(!r.ok)return;
+  const r=prepararPlan({deckIds:planDecks()})(dayNumber(p.end)-dayNumber(today)+1);if(!r.ok)return;
   await saveLoadPlan({...p,computedFor:today,quota:r.quota,todayBase:introducedToday()});}
 async function applyLoadPlan(r,extra={}){const today=todayKey(),tz=cache.settings.timezone;
   if(r.moves.length){const byId=new Map(r.moves.map(m=>[m.id,m.day]));const tx=db.transaction('cards','readwrite'),st=tx.objectStore('cards');
     for(const c of cache.cards){const day=byId.get(c.id);if(!day)continue;const q=st.get(c.id);q.onsuccess=()=>{const b=q.result||structuredClone(c);if(!movedByPlan(b))b.catchFrom=`${b.dueDay||''}|${b.dueAt||0}|${b.dueKind||''}`;b.dueDay=day;b.dueAt=instantForDayStart(day,tz);b.dueKind='calendar';b.catchUp=day;b.plannedDay=null;b.revision=(b.revision||0)+1;st.put(b);};}
     await txDone(tx);
-    if(session){const later=new Set(r.moves.filter(m=>m.day>today).map(m=>m.id)),all=await getTasksForSession(db,session.id);for(const t of all)if(t.status==='pending'&&later.has(t.cardId))await deleteOne(db,'tasks',t.id);sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);}}
+    if(session){const later=new Set(r.moves.filter(m=>m.day>today).map(m=>m.id)),all=await getTasksForSession(db,session.id);const borra=db.transaction('tasks','readwrite');for(const t of all)if(t.status==='pending'&&later.has(t.cardId))borra.objectStore('tasks').delete(t.id);await txDone(borra);sessionTasks=await getSessionTasks(db,session.id,[...currentDeckScope]);}}
   await saveLoadPlan({start:today,end:r.end,days:r.days,computedFor:today,quota:r.quota,todayBase:introducedToday(),createdAt:Date.now(),v:2,decks:extra.decks||cache.decks.filter(d=>!d.deletedAt).map(d=>d.id),modo:extra.modo==='seguido'?'seguido':'vez',orden:extra.orden||[]});
   await loadCache();if(session)await topUpNewCards(today).catch(()=>{});sync?.schedule?.();}
 // Quitar el reparto: las nuevas vuelven a tu límite normal y las atrasadas que movió y aún no has estudiado vuelven a su
@@ -955,14 +956,14 @@ function datosMazos(){const today=todayKey(),nuevas=new Map();for(const c of cac
   const mazos=orden.map(id=>porId.get(id)).filter(d=>d&&!d.extOf&&!/^extensi[oó]n\s+de\s/i.test(nombreMazo(d))&&(nuevas.get(d.id)||0)>0)
     .map(d=>{const e=extParaMazo(d);return {id:d.id,nombre:nombreMazo(d),nuevas:nuevas.get(d.id)||0,ext:e?{id:e.id,nuevas:nuevas.get(e.id)||0}:null};});
   return {mazos,tarjetas:tarjetasDia(),semana:cache.settings.week,examen:cache.settings.examDate&&cache.settings.examDate>today?cache.settings.examDate:''};}
-function planDeMazos(e,dias){const week={...e.semana,...(cache.settings.week?.dates?{dates:cache.settings.week.dates}:{})},ids=new Set(e.decks);
+function planDeMazos(e){const week={...e.semana,...(cache.settings.week?.dates?{dates:cache.settings.week.dates}:{})},ids=new Set(e.decks);
   if(e.ext)for(const id of e.decks){const d=cache.decks.find(x=>x.id===id),x=d&&extParaMazo(d);if(x)ids.add(x.id);}
-  return planLoad({cards:cardsBeforePlan(),today:todayKey(),days:dias,studyDays:true,config:{...cache.settings,week},costs:cache.observedCosts||{},fail:failRates(),overdue:true,introducedToday:introducedToday(),deckIds:ids});}
-function diasPara(tarjetas,planFn){const cap=Number(tarjetas)||300,ok=n=>{const r=planFn(n);return r.ok&&r.series.slice(0,r.span).every(x=>x.factor<=0||(x.nuevas+x.repasos)/x.factor<=cap*1.02);};
+  return prepararPlan({cards:cardsBeforePlan(),config:{...cache.settings,week},overdue:true,deckIds:ids});}
+function diasPara(tarjetas,planFn){const cap=Number(tarjetas)||300,ok=n=>{const r=planFn(n,true);return r.ok&&r.series.slice(0,r.span).every(x=>x.factor<=0||(x.nuevas+x.repasos)/x.factor<=cap*1.02);};
   if(ok(1))return 1;let lo=1,hi=2;while(hi<365&&!ok(hi)){lo=hi;hi=Math.min(365,hi*2);}if(!ok(hi))return 365;while(hi-lo>1){const m=(lo+hi)>>1;ok(m)?hi=m:lo=m;}return hi;}
-function calcularPlanMazos(e){const today=todayKey(),week={...e.semana};
-  const dias=e.examen&&e.examen>today?Math.max(1,Math.round(countStudyDays(today,e.examen,week)*.6)):diasPara(e.tarjetas,n=>planDeMazos(e,n));
-  const r=planDeMazos(e,dias);if(!r.ok)return {ok:false};const en=r.series.slice(0,r.span),cap=Number(e.tarjetas)||300;
+function calcularPlanMazos(e){const today=todayKey(),week={...e.semana},plan=planDeMazos(e);
+  const dias=e.examen&&e.examen>today?Math.max(1,Math.round(countStudyDays(today,e.examen,week)*.6)):diasPara(e.tarjetas,plan);
+  const r=plan(dias,true);if(!r.ok)return {ok:false};const en=r.series.slice(0,r.span),cap=Number(e.tarjetas)||300;
   const pico=en.reduce((a,x)=>x.nuevas+x.repasos>a.nuevas+a.repasos?x:a,en[0]);const fin=[...en].reverse().find(x=>x.nuevas>0)?.day||r.end;
   return {ok:true,r,series:r.series,span:r.span,fin,hoy:en[0].factor>0?en[0]:null,pico:{total:Math.round(pico.nuevas+pico.repasos)},noCabe:en.some(x=>x.factor>0&&(x.nuevas+x.repasos)/x.factor>cap*1.05)};}
 async function abrirFormularioMazos(){const datos=datosMazos();if(!datos.mazos.length){toast('No hay mazos con tarjetas sin empezar');return;}
@@ -997,12 +998,10 @@ function planActive(){const p=cache?.settings?.loadPlan;return !!(p&&p.end>=toda
 function parkedNew(){const pd=planDecks();if(!pd)return {n:0,decks:[]};const t=todayKey(),by=new Map(),fuera=new Set(cache.decks.filter(d=>!d.extOn&&extOculta(d)).map(d=>d.id));
   for(const c of cache.cards)if(c.phase==='new'&&!pd.has(c.deckId)&&!fuera.has(c.deckId)&&!c.conflict&&classifyCard(c,t))by.set(c.deckId,(by.get(c.deckId)||0)+1);
   return {n:[...by.values()].reduce((a,b)=>a+b,0),decks:[...by.keys()]};}
-function planAddLoad(days,extraDecks){const pd=planDecks()||new Set();
-  return planLoad({cards:cache.cards,today:todayKey(),days,studyDays:true,config:cache.settings,costs:cache.observedCosts||{},fail:failRates(),overdue:false,introducedToday:introducedToday(),deckIds:new Set([...pd,...extraDecks])});}
-function planBaseLoad(days){return planLoad({cards:cache.cards,today:todayKey(),days,studyDays:true,config:cache.settings,costs:cache.observedCosts||{},fail:failRates(),overdue:false,introducedToday:introducedToday(),deckIds:planDecks()||new Set()});}
+function planConMazos(extraDecks=[]){return prepararPlan({deckIds:new Set([...(planDecks()||[]),...extraDecks])});}
 // Primer número de días de estudio (desde lo que queda del reparto) con el que el día más cargado no supera al de ahora
 // (con «margen» 1,15: no sube más de un 15 %; es la opción «Equilibrado» de Añadir al reparto).
-function daysKeepingPeak(rest,base,extraDecks,margen=1.03){const tope=base.peak*margen+1,ok=n=>{const r=planAddLoad(n,extraDecks);return r.ok&&r.peak<=tope;};
+function daysKeepingPeak(rest,base,plan,margen=1.03){const tope=base.peak*margen+1,ok=n=>{const r=plan(n,true);return r.ok&&r.peak<=tope;};
   if(ok(rest))return rest;let lo=rest,hi=rest*2+10;while(hi<365&&!ok(hi)){lo=hi;hi=Math.min(365,hi*2);}if(!ok(hi))return null;
   while(hi-lo>1){const m=(lo+hi)>>1;ok(m)?hi=m:lo=m;}return hi;}
 async function applyAddPlan(r,extraDecks){const p=cache.settings.loadPlan,today=todayKey(),now=Date.now();
@@ -1016,7 +1015,7 @@ async function applyAddPlan(r,extraDecks){const p=cache.settings.loadPlan,today=
 function openRepartoAdd(){if(!root)return;const park=parkedNew();if(!park.n){openReparto();return;}$('.mk-sheet-wrap',root)?.remove();
   const today=todayKey(),p=cache.settings.loadPlan,rest=Math.max(1,countStudyDays(today,p.end,{...cache.settings.week})),fmt=n=>Math.round(n).toLocaleString('es-ES');
   const names=park.decks.map(id=>cache.decks.find(d=>d.id===id)).filter(Boolean).map(d=>nombreMazo(d)||'Mazo');
-  const base=planBaseLoad(rest),dias={same:rest,equil:null,keep:null};
+  const planBase=planConMazos(),plan=planConMazos(park.decks),base=planBase(rest,true),dias={same:rest,equil:null,keep:null};
   const w=document.createElement('div');w.className='mk-sheet-wrap';
   w.innerHTML=`<div class="mk-sheet mk-rep" role="dialog" aria-modal="true" aria-label="Añadir al reparto"><h3>Añadir al reparto</h3>
     <p class="mk-sheet-text">${fmt(park.n)} nueva${park.n===1?'':'s'} de ${names.length===1?`«${esc(names[0])}»`:`${names.length} mazos`}</p>
@@ -1028,9 +1027,9 @@ function openRepartoAdd(){if(!root)return;const park=parkedNew();if(!park.n){ope
   const chart=w.querySelector('.mk-rep-chart'),axis=w.querySelector('.mk-rep-axis'),stats=w.querySelector('.mk-rep-stats'),err=w.querySelector('.mk-rep-err'),apply=w.querySelector('[data-r=apply]');
   let mode='equil',last=null;
   const draw=()=>{const n=dias[mode]??rest;w.querySelectorAll('[data-o]').forEach(b=>{const on=b.dataset.o===mode;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});
-    let r;try{r=planAddLoad(n,park.decks);}catch(e){console.warn('[Monkey] reparto',e);r={ok:false};}
+    let r;try{r=plan(n,true);}catch(e){console.warn('[Monkey] reparto',e);r={ok:false};}
     if(!r.ok){err.textContent='No se ha podido calcular. Revisa tu calendario.';err.hidden=false;last=null;chart.innerHTML='';stats.innerHTML='';apply.disabled=true;return;}
-    err.hidden=true;last=r;apply.disabled=false;const bs=planBaseLoad(Math.max(n,rest)),span=r.span,ser=r.series.slice(0,span+10),tot=x=>x.nuevas+x.repasos;
+    err.hidden=true;last=r;apply.disabled=false;const bs=planBase(Math.max(n,rest),true),span=r.span,ser=r.series.slice(0,span+10),tot=x=>x.nuevas+x.repasos;
     const mx=Math.max(1,...ser.map(tot),...bs.series.slice(0,span+10).map(tot));
     chart.innerHTML=ser.map((x,i)=>{const b=bs.series[i]?tot(bs.series[i]):0,t=tot(x),old=Math.min(b,t),add=Math.max(0,t-b);return `<div class="b${i>=span?' after':''}${x.factor<=0?' rest':''}" title="${fmtDay(x.day)}: ${fmt(t)} tarjetas"><i class="a" style="height:${add/mx*100}%"></i><i class="r" style="height:${old/mx*100}%"></i></div>`;}).join('');
     axis.innerHTML=`<span>hoy</span><span>${fmtDay(r.end)}</span><span>+10</span>`;
@@ -1043,46 +1042,65 @@ function openRepartoAdd(){if(!root)return;const park=parkedNew();if(!park.n){ope
     if(b.dataset.r==='apply'){if(!last)return;apply.disabled=true;applyAddPlan(last,park.decks).then(()=>{done();setFlash('library','Añadidas al reparto');renderView();}).catch(e=>{apply.disabled=false;showError(e);});}});
   document.addEventListener('keydown',key,true);root.append(w);sheetHistory(w);
   requestAnimationFrame(()=>{w.classList.add('in');setTimeout(()=>{
-    dias.equil=daysKeepingPeak(rest,base,park.decks,1.15)??rest;dias.keep=daysKeepingPeak(rest,base,park.decks);
+    dias.equil=daysKeepingPeak(rest,base,plan,1.15)??rest;dias.keep=daysKeepingPeak(rest,base,plan);
     if(dias.keep==null){const k=w.querySelector('[data-o=keep]');k.setAttribute('aria-disabled','true');k.dataset.why=`Sin subir tu día más cargado (${fmt(base.peak)}), las nuevas no caben en un año. Prueba «Equilibrado» o «Mismo final».`;k.title=k.dataset.why;}
     draw();},40);});}
-function studySpanDays(n){let got=0;const t0=dayNumber(todayKey());for(let d=0;d<800;d++){if(effectiveFactor(keyFromDayNumber(t0+d),cache.settings.week)>0&&++got>=n)return d+1;}return n;}
-// Ventana de «Repartir la carga»: pides días, ves el gráfico de nuevas + repasos por día y aplicas.
-function openReparto(){if(!root)return;$('.mk-sheet-wrap',root)?.remove();const today=todayKey();
-  const fresh=cache.cards.filter(c=>c.phase==='new'&&classifyCard(c,today)).length,tz=cache.settings.timezone,late=cardsBeforePlan().filter(c=>{if(c.phase==='new'||!classifyCard(c,today))return false;const d=c.dueKind==='short'?(c.dueAt?localDayKey(c.dueAt,tz):null):c.dueKind==='calendar'?c.dueDay:null;return !!d&&d<today;}).length;
-  const repDecks=flattenDeckTree(buildTree(cache.decks)).filter(id=>cache.cards.some(c=>c.deckId===id&&c.phase==='new'&&classifyCard(c,today)));let modo=cache.settings.loadPlan?.modo==='seguido'?'seguido':'vez';
-  const p=cache.settings.loadPlan,start=p&&p.end>=today?Math.max(1,countStudyDays(today,p.end,{...cache.settings.week})):16;
-  const w=document.createElement('div');w.className='mk-sheet-wrap';const fmt=n=>Math.round(n).toLocaleString('es-ES');
-  w.innerHTML=`<div class="mk-sheet mk-rep" role="dialog" aria-modal="true" aria-label="Repartir la carga"><h3>Repartir la carga</h3>${planActive()?`<p class="mk-rep-active">Reparto activo hasta el ${fmtDay(cache.settings.loadPlan.end)}</p>`:''}
-    <p class="mk-sheet-text">${fresh?`Tienes ${fmt(fresh)} tarjeta${fresh===1?'':'s'} sin empezar`:'No tienes tarjetas sin empezar'}${late?`${fresh?' y':'. Tienes'} ${fmt(late)} atrasada${late===1?'':'s'}`:''}. ¿En cuántos días de estudio quieres que estén todas en circulación?</p>
-    <div class="mk-rep-days"><button type="button" class="mk-chip" data-n="10">10</button><button type="button" class="mk-chip" data-n="16">16</button><button type="button" class="mk-chip" data-n="20">20</button>${cache.settings.examDate&&cache.settings.examDate>today?'<button type="button" class="mk-chip" data-auto="examen">Antes del examen</button>':''}<input class="mk-sheet-input mk-rep-n" type="number" inputmode="numeric" min="1" max="365" value="${start}" aria-label="Días de estudio"><span>días</span></div>
-    <div class="mk-rep-legend"><span><i class="n"></i>Nuevas</span><span><i class="r"></i>Repasos</span></div>
-    <div class="mk-rep-chart" aria-hidden="true"></div><div class="mk-rep-axis"></div>
-    <div class="mk-rep-stats"></div>
-    <div class="mk-rep-err" hidden></div>
-    <div class="mk-rep-actions">${planActive()?`<button type="button" class="quiet mk-rep-off" data-r="off">Quitar reparto</button>`:''}${fresh?'<button type="button" class="quiet" data-r="preguntas">Con preguntas</button>':''}<button type="button" class="quiet" data-r="cancel">Cancelar</button><button type="button" class="primary" data-r="apply">${fresh||late?'Aplicar':'Cerrar'}</button></div></div>`;
-  const inp=w.querySelector('.mk-rep-n'),chart=w.querySelector('.mk-rep-chart'),axis=w.querySelector('.mk-rep-axis'),stats=w.querySelector('.mk-rep-stats'),err=w.querySelector('.mk-rep-err'),apply=w.querySelector('[data-r=apply]');let last=null,timer=null;
-  let seq=0;const draw=()=>{const my=++seq;stats.innerHTML='<div><small>Calculando…</small><b>&nbsp;</b></div><div><small>&nbsp;</small><b>&nbsp;</b></div>';setTimeout(()=>{if(my===seq)drawNow();},30);};
-  const drawNow=()=>{const n=Math.round(Number(inp.value));w.querySelectorAll('.mk-rep-days .mk-chip').forEach(c=>c.classList.toggle('on',+(c.dataset.n||c.dataset.val)===n));
-    if(!(n>=1&&n<=365)){err.textContent='Escribe un número de días entre 1 y 365.';err.hidden=false;last=null;stats.innerHTML='';chart.innerHTML='';return;}
-    let r;try{r=computeLoadPlan(n,true,true);}catch(e){console.warn('[Monkey] reparto',e);err.textContent='No se ha podido calcular el reparto.';err.hidden=false;last=null;return;}
-    if(!r.ok){err.textContent='No hay días de estudio en el próximo año. Revisa tu calendario.';err.hidden=false;last=null;chart.innerHTML='';stats.innerHTML='';return;}
-    err.hidden=true;last=r;const span=r.span;const ser=r.series.slice(0,Math.min(r.series.length,span+16)),mx=Math.max(1,...ser.map(x=>x.nuevas+x.repasos));
-    chart.innerHTML=ser.map((x,i)=>`<div class="b${i>=span?' after':''}${x.factor<=0?' rest':''}" title="${fmtDay(x.day)}: ${fmt(x.nuevas)} nuevas + ${fmt(x.repasos)} repasos"><i class="n" style="height:${x.nuevas/mx*100}%"></i><i class="r" style="height:${x.repasos/mx*100}%"></i></div>`).join('');
-    axis.innerHTML=`<span>hoy</span><span>${span===1?'':fmtDay(r.end)}</span><span>+16</span>`;
-    const t0=r.series[0],busiest=r.series.slice(0,span).reduce((a,x)=>x.nuevas+x.repasos>a.nuevas+a.repasos?x:a,r.series[0]);
-    stats.innerHTML=`<div><small>Hoy</small><b>${t0.factor>0?`${fmt(t0.nuevas)} nuevas + ${fmt(t0.repasos)} repasos`:'Descanso'}</b></div><div><small>Día más cargado</small><b>${fmt(busiest.nuevas+busiest.repasos)} tarjetas</b></div>`;};
-  const later=()=>{clearTimeout(timer);timer=setTimeout(draw,250);};
-  const done=()=>{document.removeEventListener('keydown',key,true);sheetHistoryDone(w);w.classList.remove('in');setTimeout(()=>w.remove(),200);};
-  const key=e=>{if(e.key==='Escape'){e.preventDefault();done();}else if(e.key==='Enter'&&document.activeElement===inp){e.preventDefault();draw();}};
-  w.addEventListener('click',e=>{if(e.target===w){done();return;}const chip=e.target.closest('.mk-chip');
-    if(chip?.dataset.auto){stats.innerHTML='<div><small>Calculando…</small><b>&nbsp;</b></div><div><small>&nbsp;</small><b>&nbsp;</b></div>';setTimeout(()=>{const n=chip.dataset.auto==='examen'?Math.max(1,Math.round(countStudyDays(today,cache.settings.examDate,{...cache.settings.week})*.6)):16;chip.dataset.val=n;inp.value=n;draw();},20);return;}
-    if(chip){inp.value=chip.dataset.n;draw();return;}const b=e.target.closest('[data-r]');if(!b)return;
+const CHEV_REP='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>';
+// Ventana de «Repartir la carga» (rehecha el 16/12): se mueve la fecha final y el reparto cambia al momento. Tocando o
+// recorriendo el gráfico se lee lo que toca cada día.
+function openReparto(){if(!root)return;$('.mk-sheet-wrap',root)?.remove();const today=todayKey(),t0=dayNumber(today),p=cache.settings.loadPlan,activo=planActive(),examen=cache.settings.examDate>today?cache.settings.examDate:null;
+  const fmt=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'}),fecha=n=>keyFromDayNumber(t0+n-1),diasHasta=k=>dayNumber(k)-t0+1,TOPE=365;
+  const inicio=Math.min(TOPE,activo?diasHasta(p.end):studySpan(today,16,cache.settings.week)||16);let largo=Math.min(TOPE,Math.max(180,inicio,examen?diasHasta(examen):0));
+  const w=document.createElement('div');w.className='mk-sheet-wrap';
+  w.innerHTML=`<div class="mk-sheet mk-rep" role="dialog" aria-modal="true" aria-label="Repartir la carga" data-noswipe><div class="mk-rep-cab"><h3>Repartir la carga</h3>${activo?'<button type="button" class="mk-rep-off" data-r="off">Quitar reparto</button>':''}</div>
+    <div class="mk-rep-cab"><p class="mk-sheet-text mk-rep-que">&nbsp;</p>${examen?'<button type="button" class="mk-chip" data-examen>Antes del examen</button>':''}</div>
+    <div class="mk-rep-fecha"><button type="button" class="mk-rep-paso" data-paso="-1" aria-label="Un día antes">${CHEV_REP}</button>
+      <label class="mk-rep-dia"><small>Todas empezadas para el</small><b></b><input type="date" min="${today}" max="${fecha(TOPE)}" aria-label="Fecha final"></label>
+      <button type="button" class="mk-rep-paso sig" data-paso="1" aria-label="Un día después">${CHEV_REP}</button></div>
+    <input class="mk-rep-barra" type="range" min="1" max="${largo}" value="${inicio}" aria-label="Fecha final">
+    <p class="mk-rep-cifra"><b>&nbsp;</b><span>tarjetas al día de media</span></p>
+    <div class="mk-rep-stats mk-rep-dos"><div><small>Hoy</small><b>&nbsp;</b></div><div><small>Día más cargado</small><b>&nbsp;</b></div></div>
+    <div class="mk-rep-legend"><span><i class="n"></i>Nuevas</span><span><i class="r"></i>Repasos</span><span class="mk-rep-lee"></span></div>
+    <div class="mk-rep-chart mk-rep-toca" aria-hidden="true"></div><div class="mk-rep-axis"></div>
+    <div class="mk-rep-err" role="alert" hidden></div>
+    <div class="mk-rep-actions"><button type="button" class="quiet mk-rep-re" data-r="preguntas" hidden>Con preguntas</button><button type="button" class="quiet" data-r="cancel">Cancelar</button><button type="button" class="primary" data-r="apply" disabled>Aplicar</button></div></div>`;
+  const q=x=>w.querySelector(x),barra=q('.mk-rep-barra'),cal=q('.mk-rep-dia input'),chart=q('.mk-rep-chart'),lee=q('.mk-rep-lee'),err=q('.mk-rep-err'),apply=q('[data-r=apply]'),[hoy,pico]=w.querySelectorAll('.mk-rep-stats b');
+  let n=inicio,plan=null,last=null,ser=[],cuadro=0;const total=x=>x.nuevas+x.repasos;
+  const poner=v=>{n=Math.max(1,Math.min(TOPE,v));if(n>largo)barra.max=largo=n;barra.value=n;pintar();};
+  const pintar=()=>{q('.mk-rep-dia b').textContent=fmtDay(fecha(n));barra.setAttribute('aria-valuetext',fmtDay(fecha(n)));cal.value=fecha(n);q('[data-paso="-1"]').disabled=n<=1;q('[data-paso="1"]').disabled=n>=TOPE;if(!cuadro)cuadro=requestAnimationFrame(()=>{cuadro=0;calcular();});};
+  const fallo=t=>{err.textContent=t;err.hidden=false;last=null;ser=[];chart.innerHTML=lee.textContent=q('.mk-rep-axis').innerHTML='';for(const b of [q('.mk-rep-cifra b'),hoy,pico])b.textContent='–';apply.disabled=true;};
+  const calcular=()=>{if(!plan)return;let r;try{r=plan(n);}catch(e){console.warn('[Monkey] reparto',e);fallo('No se ha podido calcular el reparto.');return;}
+    if(!r.ok){fallo('No hay días de estudio hasta esa fecha. Elige una más tarde.');return;}
+    err.hidden=true;apply.disabled=false;last=r;lee.textContent='';ser=r.series.slice(0,r.span+16);
+    const en=ser.slice(0,r.span).filter(x=>x.factor>0),mx=Math.max(1,...ser.map(total));
+    q('.mk-rep-cifra b').textContent=fmt(en.reduce((a,x)=>a+total(x),0)/en.length);
+    hoy.textContent=ser[0].factor>0?`${fmt(ser[0].nuevas)} nuevas + ${fmt(ser[0].repasos)} repasos`:'Descanso';pico.textContent=`${fmt(r.peak)} tarjetas`;
+    chart.classList.toggle('denso',ser.length>60);
+    chart.innerHTML=ser.map((x,i)=>`<div class="b${i>=r.span?' after':''}"><i class="n" style="height:${x.nuevas/mx*100}%"></i><i class="r" style="height:${x.repasos/mx*100}%"></i></div>`).join('');
+    q('.mk-rep-axis').innerHTML=`<span>hoy</span><span>${fmtDay(ser.at(-1).day)}</span>`;};
+  const leer=e=>{const c=chart.getBoundingClientRect(),i=Math.max(0,Math.min(ser.length-1,Math.floor((e.clientX-c.left)/c.width*ser.length))),x=ser[i];if(!x)return;
+    chart.querySelector('.ve')?.classList.remove('ve');chart.children[i]?.classList.add('ve');lee.textContent=`${fmtDay(x.day)}: ${x.factor>0?`${fmt(x.nuevas)} + ${fmt(x.repasos)}`:'descanso'}`;};
+  const done=()=>{cancelAnimationFrame(cuadro);document.removeEventListener('keydown',key,true);sheetHistoryDone(w);w.classList.remove('in');setTimeout(()=>w.remove(),200);};
+  const key=e=>{if(e.key==='Escape'){e.preventDefault();done();}};
+  barra.addEventListener('input',()=>poner(+barra.value));cal.addEventListener('change',()=>{if(cal.value)poner(diasHasta(cal.value));else pintar();});
+  cal.addEventListener('click',()=>{try{cal.showPicker();}catch{/* sin selector propio: el campo se abre solo */}});
+  chart.addEventListener('pointerdown',leer);chart.addEventListener('pointermove',leer);
+  w.addEventListener('click',e=>{if(e.target===w){done();return;}const paso=e.target.closest('[data-paso]');if(paso){poner(n+ +paso.dataset.paso);return;}
+    if(e.target.closest('[data-examen]')){poner(studySpan(today,Math.max(1,Math.round(countStudyDays(today,examen,cache.settings.week)*.6)),cache.settings.week)||n);return;}
+    const b=e.target.closest('[data-r]');if(!b)return;
     if(b.dataset.r==='cancel'){done();return;}
     if(b.dataset.r==='preguntas'){done();setTimeout(()=>abrirFormularioMazos().catch(showError),220);return;}
     if(b.dataset.r==='off'){b.disabled=true;undoLoadPlan().then(()=>{done();renderView();}).catch(e=>{b.disabled=false;showError(e);});return;}
-    if(b.dataset.r==='apply'){if(!fresh&&!late){done();return;}if(!last||+inp.value!==last.days){drawNow();if(!last)return;}apply.disabled=true;applyLoadPlan(last,{modo,orden:cache.settings.loadPlan?.orden?.length?cache.settings.loadPlan.orden:repDecks}).then(()=>{done();renderView();}).catch(e=>{apply.disabled=false;showError(e);});}});
-  inp.addEventListener('input',later);document.addEventListener('keydown',key,true);root.append(w);sheetHistory(w);requestAnimationFrame(()=>{w.classList.add('in');draw();});}
+    if(b.dataset.r==='apply'){if(!last)return;if(!last.fresh&&!last.late){done();return;}apply.disabled=true;
+      // Se rehace con las tarjetas de ahora mismo, por si han cambiado (otro dispositivo) con la ventana abierta.
+      const orden=p?.orden?.length?p.orden:flattenDeckTree(buildTree(cache.decks)).filter(id=>cache.cards.some(c=>c.deckId===id&&c.phase==='new'&&classifyCard(c,today)));
+      Promise.resolve().then(()=>{const r=planDesdeCero()(n);if(!r.ok)throw new Error('No se ha podido calcular el reparto.');return applyLoadPlan(r,{modo:p?.modo,orden});}).then(()=>{done();renderView();}).catch(e=>{apply.disabled=false;showError(e);});}});
+  document.addEventListener('keydown',key,true);root.append(w);sheetHistory(w);pintar();
+  requestAnimationFrame(()=>{w.classList.add('in');setTimeout(()=>{if(!w.isConnected)return;
+    try{plan=planDesdeCero();plan(largo);}catch(e){console.warn('[Monkey] reparto',e);plan=null;fallo('No se ha podido calcular el reparto.');return;}// el plazo más largo primero: así mover la fecha ya no espera
+    calcular();const {fresh,late}=last||plan(largo);
+    q('.mk-rep-que').textContent=fresh||late?[fresh&&`${fmt(fresh)} sin empezar`,late&&`${fmt(late)} atrasada${late===1?'':'s'}`].filter(Boolean).join(' · '):'No tienes tarjetas sin empezar';
+    q('[data-r=preguntas]').hidden=!fresh;if(!fresh&&!late)apply.textContent='Cerrar';},40);});}
 // Días sueltos (3/12): fechas concretas que cambian el tipo de día (Navidad, un viaje…). Se aplican al momento.
 const DAY_KIND={0:'Descanso',0.5:'Media jornada',1:'Jornada entera'};
 function upcomingDates(c=cache.settings){const t=todayKey();return Object.entries(c.week?.dates||{}).filter(([k])=>k>=t).sort(([a],[b])=>a<b?-1:1);}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planLoad,studySpan,countStudyDays,mixByDeck,previsionCarga} from '../monkey/reparto.js';
+import {planLoad,prepararReparto,studySpan,countStudyDays,mixByDeck,previsionCarga} from '../monkey/reparto.js';
 import {keyFromDayNumber,dayNumber,effectiveFactor,answerCard,strictDay} from '../monkey/core.js';
 
 const week={1:1,2:1,3:1,4:1,5:1,6:.5,0:0},tz='Europe/Madrid',today='2026-12-07'; // lunes
@@ -90,4 +90,12 @@ test('v8: la previsión no echa al sábado todo lo del domingo (media jornada, l
   const seg=p.slice(7,14),sab=seg.find(x=>new Date(x.day+'T12:00:00Z').getUTCDay()===6),lab=seg.filter(x=>x.factor===1);
   const media=lab.reduce((a,x)=>a+x.total,0)/lab.length;
   assert.ok(sab.total<=media*.75,`sábado ${sab.total.toFixed(0)} frente a ${media.toFixed(0)} entre semana`);
+});
+
+test('reparto: mover la fecha con prepararReparto da lo mismo que calcular cada plazo desde cero, también con días sueltos',()=>{
+  for(const dates of [null,{'2026-12-25':0,'2027-01-06':0}]){
+    const o={cards:deck({fresh:900,late:120}),today,config:{week:{...week,...(dates?{dates}:{})},timezone:tz}},plan=prepararReparto(o);
+    plan(120);// el plazo más largo primero, como la ventana
+    for(const days of [1,5,16,45,100]){const a=plan(days),b=planLoad({...o,days});
+      assert.deepEqual(a.quota,b.quota);assert.deepEqual(a.moves,b.moves);assert.deepEqual(a.series.slice(0,a.span),b.series.slice(0,b.span));assert.equal(a.peak,b.peak);}}
 });
