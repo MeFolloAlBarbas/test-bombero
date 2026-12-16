@@ -71,11 +71,11 @@ const FILA = `SELECT p.*, (SELECT nombre FROM com_gente g WHERE g.pid = p.pid OR
 // La solución, los votos y los aciertos solo viajan a quien la escribió o ya la ha respondido.
 function publica(f, pid) {
   const x = { id: f.id, pid: f.pid, n: f.nombre || 'Alguien', sem: f.sem, t: f.tema, q: f.q, o: JSON.parse(f.o), suya: f.pid === pid, denunciada: f.denuncia != null };
-  return x.suya || f.mia != null ? { ...x, mia: f.mia, c: f.c, porque: f.porque, ojo: f.ojo, si: f.si, no: f.no, resp: f.resp, bien: f.bien, elegidas: [f.o0 || 0, f.o1 || 0, f.o2 || 0], voto: f.voto || 0 } : x;
+  return x.suya || f.mia != null ? { ...x, mia: f.mia, c: f.c, porque: f.porque, ojo: f.ojo, si: f.si, resp: f.resp, bien: f.bien, elegidas: [f.o0 || 0, f.o1 || 0, f.o2 || 0], voto: f.voto || 0 } : x;
 }
 // Se recuentan al cambiar: leer el muro no tiene que sumar miles de filas (límite diario de D1).
 const RECUENTO = `UPDATE com_preguntas SET resp = (SELECT COUNT(*) FROM com_respuestas WHERE id = ?1), bien = (SELECT COUNT(*) FROM com_respuestas r WHERE r.id = ?1 AND r.o = com_preguntas.c),
-  si = (SELECT COUNT(*) FROM com_votos WHERE id = ?1 AND v = 1), no = (SELECT COUNT(*) FROM com_votos WHERE id = ?1 AND v = -1) WHERE id = ?1`;
+  si = (SELECT COUNT(*) FROM com_votos WHERE id = ?1 AND v = 1) WHERE id = ?1`;
 const CONTEO = `INSERT INTO com_conteo SELECT ?1, SUM(o = 0), SUM(o = 1), SUM(o = 2) FROM com_respuestas WHERE id = ?1
   ON CONFLICT (id) DO UPDATE SET o0 = excluded.o0, o1 = excluded.o1, o2 = excluded.o2`;
 
@@ -87,7 +87,7 @@ export async function atenderComunidad(req, env, { fecha, ahora, responder }) {
     const una = async id => { const f = Number.isInteger(id) && await db.prepare(`${FILA} WHERE p.id = ?2`).bind(y.pid, id).first(); if (!f) throw new Fallo(404, 'Esa pregunta ya no está.'); return f; };
     if (req.method === 'GET' && ruta === '') {
       const [L, m] = await Promise.all([db.prepare(`${FILA} ORDER BY p.id DESC LIMIT 50`).bind(y.pid).all(),
-        db.prepare('SELECT id, pid, q, tema AS t, si, (SELECT nombre FROM com_gente g WHERE g.pid = p.pid ORDER BY t DESC LIMIT 1) AS n FROM com_preguntas p WHERE sem = ?1 AND si > no ORDER BY si - no DESC, id LIMIT 1').bind(lunes(fecha, -1)).first()]);
+        db.prepare('SELECT id, pid, q, tema AS t, si, (SELECT nombre FROM com_gente g WHERE g.pid = p.pid ORDER BY t DESC LIMIT 1) AS n FROM com_preguntas p WHERE sem = ?1 AND si > 0 ORDER BY si DESC, id LIMIT 1').bind(lunes(fecha, -1)).first()]);
       return responder({ sem, preguntas: L.results.map(f => publica(f, y.pid)), mejor: m || null });
     }
     if (req.method === 'GET' && ruta === '/denuncias') {
@@ -111,7 +111,7 @@ export async function atenderComunidad(req, env, { fecha, ahora, responder }) {
     } else if (ruta === '/votar') {
       if (f.pid === y.pid) throw new Fallo(403, 'No puedes votar tu pregunta.');
       if (f.mia == null) throw new Fallo(403, 'Respóndela antes de votar.');
-      if (![-1, 0, 1].includes(b.v)) throw new Fallo(400, 'Voto no válido.');
+      if (![0, 1].includes(b.v)) throw new Fallo(400, 'Voto no válido.');
       await db.batch([b.v ? db.prepare('INSERT INTO com_votos (id, pid, v) VALUES (?1, ?2, ?3) ON CONFLICT (id, pid) DO UPDATE SET v = ?3').bind(f.id, y.pid, b.v) : db.prepare('DELETE FROM com_votos WHERE id = ?1 AND pid = ?2').bind(f.id, y.pid), db.prepare(RECUENTO).bind(f.id)]);
     } else if (ruta === '/denunciar') {
       if (f.pid === y.pid) throw new Fallo(403, 'Es tu pregunta.');
