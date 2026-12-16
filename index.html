@@ -75,6 +75,13 @@ header .tabs a[aria-current]{background:var(--bg);color:var(--ink);font-weight:6
 main{max-width:720px;margin:auto;padding:20px max(5vw,16px) 56px}
 button{font:inherit;cursor:pointer;border-radius:8px;min-height:44px;-webkit-appearance:none;appearance:none}
 button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--inl);outline-offset:2px}
+/* Carga (16/12): la silueta de lo que va a salir. Aparece a los 0,15 s (si llega antes, no parpadea) y el aviso, a los 8 s. */
+.esq{position:relative}.esq-c{display:flex;flex-direction:column;gap:14px;animation:esq-in .3s .15s both,esq-late 1.6s .45s ease-in-out infinite alternate}
+.esq-c i{display:block;width:var(--w,100%);height:var(--h,14px);border-radius:var(--r,8px);background:color-mix(in srgb,var(--mut) 20%,var(--bg))}.esq-c .fila{display:flex;align-items:center;gap:10px}.esq-c .fila i{flex:none}.esq-c .der{margin-left:auto}
+.esq .com-p{margin:0;gap:14px}.esq .com-cab{min-height:44px}.esq-c .rf{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 8px;border-top:1px solid var(--line)}
+.esq-l{position:absolute;z-index:1;left:0;right:0;top:120px;width:max-content;max-width:90%;margin:auto;padding:12px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surf);box-shadow:var(--sh2);font:600 16px/1.3 var(--bt);text-align:center;animation:esq-in .3s 8s both}
+@keyframes esq-in{from{opacity:0}}@keyframes esq-late{to{opacity:.5}}
+@media(prefers-reduced-motion:reduce){.esq-c{animation:none}.esq-l{animation:esq-in 1ms 8s both}}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .showpin{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);cursor:pointer}
 .showpin input{width:auto;min-height:auto;margin:0;accent-color:var(--inl)}
@@ -888,7 +895,7 @@ button.cara{position:relative;padding:0;margin:0;border:0;background:none;cursor
 </head>
 <body>
 <header><div class="in"><span class="masc"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">Test Bombero Madrid</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Bombero Especialista Madrid: cambiar oposición">Bombero Especialista Madrid <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false" hidden>CPEIS Toledo</button><button type="button" role="menuitemradio" data-opo="asturias" aria-checked="false" hidden>Bombero SEPA Asturias</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Monkey</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a><a href="#perfil" data-ini="">Perfil</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':h==='perfil'?h:'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page');try{const f=localStorage.getItem('bm-test-v1-foto'),n=localStorage.getItem('bm-test-v1-nombre')||'';if(f)document.documentElement.style.setProperty('--foto',`url(${f})`);else document.querySelector('header .tabs a[href="#perfil"]').dataset.ini=n.trim().slice(0,1).toUpperCase()}catch(e){}})()</script>
-<main id="app"><p class="empty" role="status">Cargando preguntas…</p></main>
+<main id="app"><p class="sr" role="status">Cargando preguntas…</p></main>
 <script src="firebase-config.js"></script>
 <script src="dia.js?v=1797446035"></script>
 <script src="texto.js?v=1797446035"></script>
@@ -898,6 +905,16 @@ button.cara{position:relative;padding:0;margin:0;border:0;background:none;cursor
 <script>
 {
 const LS='bm-test-v1',HOURS=Dia.HORAS;
+// Silueta de carga (16/12): en vez de «Cargando…», la forma de la pantalla que llega. k: com · rk · mk · hoy · lista.
+const esqI=(w,h,r,c='')=>`<i class="${c}" style="--w:${w};--h:${h}px;--r:${r}px"></i>`,ESQ={
+  com:()=>`<article class="com-p"><div class="fila">${esqI('34px',34,17)}<div>${esqI('110px',13,6)}<div style="height:6px"></div>${esqI('70px',11,6)}</div></div>${esqI('94%',20,7)}${esqI('58%',20,7)}<div class="com-o">${esqI('100%',50,13).repeat(3)}</div></article>`.repeat(2),
+  rk:()=>[46,62,38,54,44,58,36,50,42,56].map(w=>`<div class="rf">${esqI('22px',18,5)}${esqI('30px',30,15)}${esqI(w*.8+'%',16,6)}${esqI('44px',16,6,'der')}</div>`).join(''),
+  mk:()=>esqI('100%',150,18)+esqI('100%',112,18).repeat(3),
+  hoy:()=>`<div style="display:grid;justify-items:center;gap:18px;padding-top:40px">${esqI('170px',16,7)}${esqI('230px',64,14)}${esqI('100%',30,10)}${esqI('100%',54,16)}</div>`,
+  lista:()=>esqI('45%',30,9)+esqI('100%',64,14).repeat(4)};
+// El título de verdad sale desde el principio: al llegar los datos no se mueve.
+const ESQ_CAB={com:()=>`<div class="com-cab"><h2>Comunidad</h2></div>${comOnda()}`,rk:()=>'<div class="rkf"><h2>RANKING SEMANAL</h2></div>'};
+function esq(t,k='lista'){return `<div class="esq${k==='com'?' com':''}" aria-busy="true"><p class="sr" role="status">${t}</p>${ESQ_CAB[k]?.()||''}<div class="esq-c" style="${k==='rk'?'gap:0':''}" aria-hidden="true">${ESQ[k]()}</div><p class="esq-l" aria-hidden="true">Está tardando más de lo normal</p></div>`}
 const API_URL='https://test-bombero-api.pedro-ireneo.workers.dev';
 let BLOQ=false,LAB={par:[],err:[]},GLOS=[],RANK=null,FS=null,NAME='',BANK=[],S={stats:{},fallos:[],daily:{},start:null},run=null,DB=null,saving=Promise.resolve(),syncNote='';
 const app=document.getElementById('app'),homeBtn=document.getElementById('goHome');
@@ -1260,7 +1277,7 @@ async function connect(){
     if(FS.google&&!(key&&pid&&NAME)){const c=await cuentaGoogle();if(c){key=c.key;pid=c.pid;NAME=c.nombre||'';lsSet('nombre',NAME)}}
     FS.prot=FS.google&&!!pid&&lsGet('prot')===pid;
     if(await comprobarBloqueo(pid)){render();return}
-    if(key&&pid&&NAME){await bind(key,pid,NAME);fotos(undefined,!!lsGet('foto-p'));await pull(true);await cargarSabotajes(true);await cargarLanzados(true);pushRank.last=null;save();if(pushState()==='on')enablePush(true)}
+    if(key&&pid&&NAME){await bind(key,pid,NAME);if(location.hash==='#comunidad'&&!run)comunidad();fotos(undefined,!!lsGet('foto-p'));await pull(true);await cargarSabotajes(true);await cargarLanzados(true);pushRank.last=null;save();if(pushState()==='on')enablePush(true)}
     adminTab();
     if(!run)render();
     document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){await cargarSabotajes();await cargarLanzados();if(await pull()&&!run)render()}});
@@ -1458,7 +1475,7 @@ function toledoMonkey(){
   app.innerHTML='<div id="monkey-slot"></div>';
   const slot=document.getElementById('monkey-slot');
   let el=window.MK_EL;
-  if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty" role="status">Abriendo Monkey…</p>';}
+  if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML=esq('Abriendo Monkey…','mk');}
   slot.replaceWith(el);
   fotoMonkey(el);
   if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v='+APPV).then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
@@ -1850,7 +1867,7 @@ async function desempate(){
   if(m&&S.des&&S.des[m]){if(!S.des[m].fin){S.des[m].fin=true;save()}return dspFinal(m)}
   if(!m){app.innerHTML='<p class="empty">Ahora mismo no hay ningún desempate abierto.</p>';return}
   if(!FS){app.innerHTML='<p class="empty">Conectando con la base de datos… vuelve a intentarlo en unos segundos.</p>';return}
-  app.innerHTML='<p class="empty">Cargando…</p>';
+  app.innerHTML=esq('Cargando…');
   let docs=[];try{docs=await rkAll()}catch(e){}
   const E=dspEmpate(docs,m);
   if(!E||!E.E.some(r=>r.id===PID)){app.innerHTML='<p class="empty">No tienes ningún desempate pendiente.</p>';return}
@@ -1999,7 +2016,7 @@ function tarjetas(){
   if(GL.sub==='glos'){if(window.MK_EL&&app.contains(window.MK_EL)&&!app.querySelector('.seg'))return;app.innerHTML=seg+'<div id="monkey-slot"></div>';const slot=document.getElementById('monkey-slot');
       /* Un único contenedor para Monkey durante toda la visita: si la web se vuelve a pintar (al cargar o al refrescar), se recoloca
          el mismo, sin abrir Monkey dos veces a la vez (eso dejaba «Abriendo Monkey…» para siempre) ni perder la tarjeta en curso. */
-      let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty" role="status">Abriendo Monkey…</p>';}
+      let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML=esq('Abriendo Monkey…','mk');}
       slot.replaceWith(el);
       fotoMonkey(el);
       if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797446035').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
@@ -2051,9 +2068,9 @@ function ranking(sel){
     // Aún conectando: se enseña la copia si la hay; connect() vuelve a llamar a ranking() en cuanto hay Firebase.
     if(RK.docs.length||localNow()){drawRanking();return}
     if(syncNote){app.innerHTML='<p class="empty" role="alert">El ranking necesita conexión con la base de datos.</p><div class="nav" style="justify-content:center"><button class="btn" id="rkRetry">Reintentar</button></div>';document.getElementById('rkRetry').onclick=()=>{if(FS)render();else location.reload()};return}
-    app.innerHTML='<p class="empty" role="status">Cargando ranking…</p>';return}
+    app.innerHTML=esq('Cargando ranking…','rk');return}
   if(!RK.unsub){
-    if(RK.docs.length||localNow())drawRanking();else app.innerHTML='<p class="empty" role="status">Cargando ranking…</p>';
+    if(RK.docs.length||localNow())drawRanking();else app.innerHTML=esq('Cargando ranking…','rk');
     const rkErr=()=>{if(RK.docs.length){stopRanking();return}app.innerHTML='<p class="empty" role="alert">No se ha podido cargar el ranking. Inténtalo de nuevo en un momento.</p><div class="nav" style="justify-content:center"><button class="btn" id="rkRetry">Reintentar</button></div>';stopRanking();document.getElementById('rkRetry').onclick=()=>ranking()};
     // Una sola fuente (16/12): el documento único rk/todo. La colección antigua ranking/{pid} no se actualiza desde el 2/12 y,
     // al usarse de respaldo, enseñaba otro ranking; ahora, si la lectura falla o viene vacía, se queda lo último bueno.
@@ -2147,6 +2164,7 @@ function comOrden(p){const n=[...(PID+p.id)].reduce((a,c)=>(a*31+c.charCodeAt(0)
 const COM_PAL=[['#e5283c','#ff9a5c'],['#e08700','#ffd23c'],['#e0187c','#ff9ccb'],['#7a45ff','#c9a2ff'],['#d93fae','#ffb3e6'],['#2468e8','#7fc4ff'],['#ef4159','#ffc93c'],['#f0620f','#ffc55c'],['#a03cf0','#ff9aea'],['#00a394','#7fe8c0']];
 const comHash=t=>[...String(t)].reduce((a,c)=>(a*33+c.charCodeAt(0))%99991,5),comPal=t=>{const [a,b]=COM_PAL[comHash(t)%COM_PAL.length];return `--f:${a};--g:${b}`};
 function comSignos(n,filas,peso,s=0){let o='';for(let y=0;y<filas;y++){for(let x=0;x<n;x++){const v=peso(x/n,y/filas)*(.72+.28*Math.sin(x*.55+y*1.1+s)*Math.sin(x*.21-y*.7+s));o+=' .:-=+*x'[Math.max(0,Math.min(7,Math.round(v*7)))]}o+='\n'}return `<pre class="com-asc" aria-hidden="true">${o}</pre>`}
+const comOnda=()=>comSignos(110,3,(x,y)=>.95-Math.abs(y-.33-.3*Math.sin(x*9))*1.5);
 const comEsquina=t=>comSignos(36,3,(x,y)=>Math.max(0,x*1.1-y*.75-.1),comHash(t)%17);
 function comHTML(p){const v=p.c!=null,fin=v&&!p.suya;
   return `<article class="com-p" data-id="${p.id}" style="${comPal(p.t)}">${comEsquina(p.t)}<div class="com-a">${cara(p.pid,p.n)}<div><b>${esc(p.n)}</b><small>${esc(p.t)}</small></div><button type="button" class="com-mas" data-a="menu" aria-expanded="${COM.men===p.id}" aria-label="${p.suya?'Editar o borrar tu pregunta':'Denunciar'}">${comSvg('<path stroke-width="3" d="M5 12v.1M12 12v.1M19 12v.1"/>')}</button></div>
@@ -2154,7 +2172,7 @@ function comHTML(p){const v=p.c!=null,fin=v&&!p.suya;
   <h3>${esc(p.q)}</h3><div class="com-o">${(p.suya?[0,1,2]:comOrden(p)).map(i=>{const k=v&&i===p.c?'ok':v&&i===p.mia?'ko':'';return `<button type="button" data-a="responder" data-o="${i}" class="${k}" ${v?'disabled':''}><span>${esc(p.o[i])}</span>${k?comSvg(k==='ok'?'<path stroke-width="2.8" d="m5 12.5 4.5 4.5L19 7.5"/>':'<path stroke-width="2.8" d="M6 6l12 12M18 6 6 18"/>')+`<span class="sr">${k==='ok'?'Correcta':'Tu respuesta, incorrecta'}</span>`:''}</button>`}).join('')}</div>
   ${v?`<div class="com-x"><h4>Por qué</h4><p>${esc(p.porque)}</p></div>${p.ojo?`<div class="com-x o"><h4>Ojo</h4><p>${esc(p.ojo)}</p></div>`:''}<div class="com-v">${[[1,'si','Me gusta',''],[-1,'no','No me gusta','transform="rotate(180 12 12)"']].map(([n,k,l,g])=>`<button type="button" data-a="votar" data-v="${n}" aria-label="${l}" aria-pressed="${p.voto===n}" ${fin?'':'disabled'}>${comSvg(MANO,g)}${p[k]}</button>`).join('')}<small>${p.resp?`Acierta el ${Math.round(p.bien/p.resp*100)} %`:'Sin respuestas aún'}</small></div>`:''}</article>`}
 function comPinta(){if(location.hash!=='#comunidad')return;const {preguntas:L,mejor:m,sem}=COM.d,mia=L.some(p=>p.suya&&p.sem===sem);
-  app.innerHTML=`<div class="com"><div class="com-cab"><h2>Comunidad</h2>${mia?'':`<button type="button" class="com-pri" data-a="nueva">${comSvg('<path stroke-width="2.4" d="M12 5v14M5 12h14"/>')}Publicar</button>`}</div>${comSignos(110,3,(x,y)=>.95-Math.abs(y-.33-.3*Math.sin(x*9))*1.5)}
+  app.innerHTML=`<div class="com"><div class="com-cab"><h2>Comunidad</h2>${mia?'':`<button type="button" class="com-pri" data-a="nueva">${comSvg('<path stroke-width="2.4" d="M12 5v14M5 12h14"/>')}Publicar</button>`}</div>${comOnda()}
   ${m?`<button type="button" class="com-mejor" data-a="mejor" data-n="${m.id}" style="${comPal(m.t)}">${comEsquina(m.t)}<small>La mejor de la semana pasada</small><b>${esc(m.q)}</b><span>${cara(m.pid,m.n)}${esc(m.n||'Alguien')}${comSvg(MANO)}${m.si}</span></button>`:''}
   ${L.map(comHTML).join('')||'<p class="empty">Todavía no hay preguntas. Publica la primera.</p>'}</div>`;
   app.querySelector('.com').onclick=comClic}
@@ -2171,7 +2189,9 @@ async function comClic(e){const b=e.target.closest('[data-a]');if(!b||b.disabled
   catch(x){art.removeAttribute('aria-busy');aviso(x.message)}finally{COM.ocup=false}}
 async function comunidad(){run=null;homeBtn.hidden=true;if(COM.pid!==PID){COM.d=null;COM.t=0;COM.pid=PID}else if(app.querySelector('.com-f'))return;   // volver a la pestaña no borra lo que se está escribiendo
   if(!app.querySelector('.com')||!COM.d){window.scrollTo(0,0);COM.men=0}
-  if(COM.d)comPinta();else app.innerHTML='<p class="empty">Cargando la Comunidad…</p>';
+  if(COM.d)comPinta();
+  else if(syncNote&&!FS?.bound){app.innerHTML='<p class="empty" role="alert">La Comunidad necesita conexión con la base de datos.</p><button type="button" class="go" id="comOtra">Volver a intentarlo</button>';document.getElementById('comOtra').onclick=()=>location.reload();return}
+  else app.innerHTML=esq('Cargando la Comunidad…','com');
   if(!FS||!FS.bound||Date.now()-COM.t<6e4)return;   // al terminar de conectar se vuelve a pintar esta pantalla
   try{const d=await comApi('');COM.d=d;COM.t=Date.now();if(location.hash==='#comunidad'&&!app.querySelector('.com-f'))comPinta()}
   catch(e){if(location.hash!=='#comunidad'||COM.d)return;app.innerHTML=`<p class="empty" role="alert">${esc(e.message)}</p><button type="button" class="go" id="comOtra">Volver a intentarlo</button>`;document.getElementById('comOtra').onclick=comunidad}}
@@ -2263,7 +2283,7 @@ async function admin(msg){
       try{await fs.setDoc(fs.doc(db,'admins',uid),{code:c,t:Date.now(),pid:PID,nombre:NAME.slice(0,30)});admin()}catch(e){document.getElementById('aerr').textContent='Código incorrecto.'}};
     return;
   }
-  app.innerHTML='<p class="empty">Cargando panel…</p>';
+  app.innerHTML=esq('Cargando panel…');
   // Las cuatro lecturas a la vez (antes, una detrás de otra). Cada una se espera donde se usa, con su propio aviso si falla.
   const pide={copias:fs.getDocs(fs.collection(db,'copias')),ranking:fs.getDocs(fs.collection(db,'ranking')),rk:fs.getDoc(rkRef()),bloq:fs.getDocs(fs.collection(db,'bloqueados'))};for(const x of Object.values(pide))x.catch(()=>{});
   let L=[],R=[];try{L=(await pide.copias).docs.map(d=>({pid:d.id,n:d.data().nombre||'(sin nombre)',e:d.data().estado||{}})).sort((a,b)=>a.n.localeCompare(b.n,'es'))}
@@ -2733,6 +2753,7 @@ loadLocal();
 if(!S.start){S.start=madrid().key}
 try{NAME=localStorage.getItem(LS+'-nombre')||''}catch(e){}
 if(!lsGet('key'))NAME='';
+if(NAME){syncHeader();paintTabs();app.innerHTML=esq('Cargando…',{'#comunidad':'com','#ranking':'rk','#tarjetas':'mk','':'hoy','#inicio':'hoy','#hoy':'hoy'}[location.hash])}   // hasta el primer render(), la silueta de la sección abierta
 /*NOV*/
 let NOV=[],NVall=false;
 const NVIL={
