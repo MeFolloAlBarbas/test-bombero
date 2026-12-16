@@ -1,0 +1,19 @@
+{
+ "mazo": "Paciente Politraumatizado α",
+ "versiones": [
+  {
+   "version": "1.0",
+   "fecha": "2026-12-16",
+   "tipo": "inicial",
+   "motivo": "Mazo nuevo",
+   "cuentas": {
+    "activas": 628
+   },
+   "añadidas": [],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {}
+  }
+ ]
+}

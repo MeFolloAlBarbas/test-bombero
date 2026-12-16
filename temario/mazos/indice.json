@@ -638,6 +638,28 @@
   "cambios": "cambios/Extensión de Soporte Vital Básico α.json"
  },
  {
+  "tema": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+  "archivo": "Paciente Politraumatizado α.apkg.enc",
+  "nombre": "Paciente Politraumatizado α.apkg",
+  "mazo": "Proyecto α::Paciente Politraumatizado α",
+  "tipo": "principal",
+  "tarjetas": 628,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Paciente Politraumatizado α.json"
+ },
+ {
+  "tema": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+  "archivo": "Extensión de Paciente Politraumatizado α.apkg.enc",
+  "nombre": "Extensión de Paciente Politraumatizado α.apkg",
+  "mazo": "Proyecto α::Extensión de Paciente Politraumatizado α",
+  "tipo": "extension",
+  "tarjetas": 17,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Extensión de Paciente Politraumatizado α.json"
+ },
+ {
   "tema": "Bloque II - Tema 28 - Urgencias cardiocirculatorias, respiratorias y otras",
   "archivo": "Urgencias α.apkg.enc",
   "nombre": "Urgencias α.apkg",
