@@ -658,7 +658,7 @@ async function abrirEstudio(id){lastBarGroup='';celebrate=null;finishedGroup=nul
 function currentDeckCardsFor(id){const ids=new Set([id,...collectDesc(id)]);return cache.cards.filter(c=>ids.has(c.deckId));}
 function txComplete(tx){return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||new Error('Transacción IndexedDB fallida'));});}
 // La tarjeta que toca ahora. «nota»: la que se acaba de poner. Si ya has destapado la tarjeta adelantada, sigue destapada.
-async function nextTask(nota=null){currentCard=await sesion.siguiente(nota);revealed=revealed&&!!currentCard&&currentCard.id===adelanto;}   // si ya has destapado la tarjeta adelantada, sigue destapada
+async function nextTask(nota=null){currentCard=await sesion.siguiente(nota);revealed=revealed&&!!currentCard&&currentCard.id===adelanto;}
 // Mazos de la plataforma (monkey/plataforma.js): el texto llega por tandas. Se espera solo si falta el de la siguiente tarjeta; si a las
 // que vienen detrás les queda poco, se adelanta sin esperar.
 let trayendo=null;
