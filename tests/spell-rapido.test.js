@@ -14,3 +14,4 @@ test('se corrige en todas sus apariciones sin tocar etiquetas ni enlaces',()=>{c
   assert.equal(r.text,'<a href="x/prevencion">La prevención</a> y Prevencion, <b>prevención</b>. www.prevencion.es');});
 test('quita solo la palabra repetida que se ha elegido',()=>{const html='agua de de la la red',r=applyCorrections(html,apariciones(html,'de',true).map(x=>({...x,replacement:''})));
   assert.equal(r.text,'agua de la la red');});
+test('una sigla seguida de la misma palabra no es una repetición',()=>{assert.equal(apariciones('El DB-SE se completa','se',true).length,0);assert.equal(apariciones('De de agua','de',true).length,1);assert.equal(apariciones('EL EL AGUA','EL',true).length,1);});

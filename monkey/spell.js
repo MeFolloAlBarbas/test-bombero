@@ -297,6 +297,7 @@ function duplicadas(src,tokens,issues){
     const a=tokens[k-1],b=tokens[k];
     if(a.word.length<2||b.word.length<2)continue;
     if(a.word.toLowerCase()!==b.word.toLowerCase())continue;
+    const sigla=w=>w===w.toUpperCase();if(sigla(a.word)!==sigla(b.word))continue;   // «el DB-SE se completa»: una sigla y una palabra
     if(!/^\s+$/u.test(src.slice(a.end,b.start)))continue;
     if(issues.some(x=>x.kind==='duplicate'&&x.start===a.end&&x.end===b.end))continue;
     issues.push({word:b.word,start:a.end,end:b.end,kind:'duplicate',suggestions:[],safe:true,replacement:''});

@@ -30,7 +30,7 @@ let root=null,db=null,dbUser=null,rootObserver=null,view='library',deckId=null,d
 let cache={decks:[],cards:[],notes:[],templates:[],reviews:[],media:[],daily:[],tombstones:[],observedCosts:{reviewPerCard:1.15,newPerNewCard:3,shortStep:1},settings:{...DEFAULT_CONFIG},activeCollections:[]};let rootBound=false;
 // Autocorrector local: panel del editor, revisión desde Buscar y términos ignorados por dispositivo.
 let spellEditorUndo=null,spellEditorBusy=false,spellIgnores=null;
-let spellReview={items:[],index:0,filter:'',loading:false,error:'',token:0,batch:false,selected:new Set(),preview:null,busy:false,batchResult:null,batchError:''};
+let spellReview={items:[],open:'',filter:'',loading:false,error:'',token:0,busy:false,hechas:0};
 // Aviso discreto de ortografía en la tarjeta que se está estudiando. No modifica nada
 // hasta que el usuario elige una sugerencia.
 let spellStudy={cardId:null,items:[],open:false,token:0,cache:new Map()};
@@ -128,7 +128,7 @@ const FOTO_MAX=400000;let fotoT=0;
 const fotoKey=u=>`mk-foto-${u||'local'}`;
 function pintarFoto(user){try{if(!root||root.querySelector('#mk-view'))return;const h=localStorage.getItem(fotoKey(user));if(!h)return;root.className='monkey-app mk-foto';root.setAttribute('aria-busy','true');root.innerHTML=h;}catch{}}
 function guardarFoto(){clearTimeout(fotoT);fotoT=setTimeout(()=>{try{if(!root||view!=='library'||bloque||extOpen||root.classList.contains('mk-foto')||$('.mk-sheet-wrap',root)||$('.mk-menu.open',root)||$('.mk-progress-overlay:not([hidden])',root))return;const h=root.innerHTML;if(h.length<FOTO_MAX)localStorage.setItem(fotoKey(dbUser),h);}catch{}},800);}
-function renderView(){if(view==='library')guardarFoto();else if(!deckDrag)quitarFantasmas();$('.mk-ring',root)?.classList.toggle('on',planActive());if(root){root.dataset.view=view;for(const t of root.querySelectorAll('.mk-tool'))t.setAttribute('aria-pressed',String((t.dataset.action==='search'&&view==='search')||(t.dataset.action==='spell-review'&&view==='spell')));}if(view!=='editor'&&!(editing&&(view==='study'||view==='card')))spellEditorUndo=null;queueMicrotask(syncEscLock);if(view!=='study'&&view!=='card'&&isFs())toggleFullscreen(false);rememberStudy();const v=$('#mk-view',root);if(!v)return;for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];if(view==='library'){v.innerHTML=libraryHTML();window.Ascii?.puertas(v);}else if(view==='study')swapStudyView(v,studyHTML());else if(view==='card')swapStudyView(v,previewHTML());else if(view==='search'){v.innerHTML=searchHTML();hydrateFrames();}else if(view==='spell')v.innerHTML=spellReviewHTML();else if(view==='settings')v.innerHTML=settingsHTML();else if(view==='statistics')v.innerHTML=statisticsHTML();else if(view==='editor')v.innerHTML=editorHTML();else if(view==='transfer'){v.innerHTML=transferHTML();paintSyncStats().catch(()=>{});paintConflicts().catch(()=>{});}if((view==='study'&&currentCard)||(view==='card'&&previewCard)||(view==='editor'&&draft))hydrateFrames();if(view==='study'&&currentCard&&!revealed)precargarSiguientes();if(view==='editor'&&draft)bindCreador();if(view==='editor'||((view==='study'||view==='card')&&editing&&editingHtml))hydrateRich();if(view==='spell')bindSpellSwipe();if(view==='study'||view==='card')scheduleStudySpell();pendingFlash=null;armHistory();}
+function renderView(){if(view==='library')guardarFoto();else if(!deckDrag)quitarFantasmas();$('.mk-ring',root)?.classList.toggle('on',planActive());if(root){root.dataset.view=view;for(const t of root.querySelectorAll('.mk-tool'))t.setAttribute('aria-pressed',String((t.dataset.action==='search'&&view==='search')||(t.dataset.action==='spell-review'&&view==='spell')));}if(view!=='editor'&&!(editing&&(view==='study'||view==='card')))spellEditorUndo=null;queueMicrotask(syncEscLock);if(view!=='study'&&view!=='card'&&isFs())toggleFullscreen(false);rememberStudy();const v=$('#mk-view',root);if(!v)return;for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];if(view==='library'){v.innerHTML=libraryHTML();window.Ascii?.puertas(v);}else if(view==='study')swapStudyView(v,studyHTML());else if(view==='card')swapStudyView(v,previewHTML());else if(view==='search'){v.innerHTML=searchHTML();hydrateFrames();}else if(view==='spell')v.innerHTML=spellReviewHTML();else if(view==='settings')v.innerHTML=settingsHTML();else if(view==='statistics')v.innerHTML=statisticsHTML();else if(view==='editor')v.innerHTML=editorHTML();else if(view==='transfer'){v.innerHTML=transferHTML();paintSyncStats().catch(()=>{});paintConflicts().catch(()=>{});}if((view==='study'&&currentCard)||(view==='card'&&previewCard)||(view==='editor'&&draft))hydrateFrames();if(view==='study'&&currentCard&&!revealed)precargarSiguientes();if(view==='editor'&&draft)bindCreador();if(view==='editor'||((view==='study'||view==='card')&&editing&&editingHtml))hydrateRich();if(view==='study'||view==='card')scheduleStudySpell();pendingFlash=null;armHistory();}
 function treeRows(nodes,depth=0,action='study-deck'){return nodes.filter(nodoVisible).map(d=>{const counts=dueCountsFor(conExt([d.id,...collectDesc(d)]));const kids=d.children.filter(nodoVisible);const expanded=expandedDecks.has(d.id);const ext=action==='study-deck'?extDe(d.id):null;
   const izq=`<button class="mk-expand" data-action="expand" data-id="${esc(d.id)}" aria-label="${expanded?'Contraer':'Expandir'}" ${kids.length?'':'disabled'}>${kids.length?(expanded?'▾':'▸'):bloque&&action==='study-deck'?numTema(d):'·'}</button><button class="mk-deck-name" data-action="${action}" data-id="${esc(d.id)}">${esc(bloque&&action==='study-deck'?d.name.replace(/\s*α$/,''):d.name)}</button><div class="mk-counts"><span class="new" title="">${counts.new}</span><span class="learning">${counts.learning}</span><span class="review">${counts.review}</span></div>`;
   let pieza='';if(ext){const n=cartasDe(new Set([ext.id,...collectDesc(ext.id)])).length;pieza=`<button class="mk-ext" data-noswipe data-action="ext" data-id="${esc(ext.id)}"${extDesde&&extDesde.id===ext.id?` style="--desde:${extDesde.px}px"`:''} aria-label="${esc(`Extensión de ${d.name}: ${n} tarjetas, ${ext.extOn?'dentro del mazo':'fuera del mazo'}. Arrástrala hacia el mazo para meterla o hacia fuera para sacarla; púlsala para ver sus tarjetas.`)}"><span class="mk-ext-chip">+${n} ext.</span></button>`;}
@@ -542,7 +542,7 @@ function templateEditorHTML(c){const t=templateForCard(c);if(!t)return '';const 
 function mediaPickerHTML(){return `<label class="mk-file-btn"><span>Adjuntar imagen, audio o vídeo</span><input type="file" hidden data-media-picker multiple accept="image/png,image/jpeg,image/gif,image/webp,audio/mpeg,audio/ogg,audio/wav,video/mp4,video/webm"></label><p class="mk-muted">Se inserta en el último campo en el que has escrito.</p>`;}
 function editFieldsHTML(c){const deckOptions=editingNewCard?`<label>Mazo<select id="mk-edit-deck">${cache.decks.filter(d=>!d.deletedAt&&(!isEmptyDefault(d)||d.id===c.deckId)).sort((a,b)=>(a.fullName||a.name).localeCompare(b.fullName||b.name,'es')).map(d=>`<option value="${esc(d.id)}" ${d.id===c.deckId?'selected':''}>${esc((d.fullName||d.name).split('::').join(' › '))}</option>`).join('')}</select></label>`:'';return `<div class="mk-editor">${deckOptions}<h3>Campos de la nota</h3>${editorFieldsHTML(c)}${mediaPickerHTML()}<label>Etiquetas<input id="mk-tags" value="${esc((noteForCard(c).tags||c.tags||[]).join(' '))}"></label>${templateEditorHTML(c)}<div class="mk-row"><button class="mk-tbtn mk-spell-btn" data-action="spell-editor" title="Corregir ortografía (Ctrl+7)">${ICON.spell}<span>Corregir ortografía</span><kbd>Ctrl+7</kbd></button><button class="mk-primary" data-action="save-card">Guardar</button><button class="mk-secondary" data-action="cancel-edit">Cancelar</button></div></div>`;}
 function editorInlineHTML(card=currentCard){return `<div class="mk-inline-editor"><h3>Editar nota</h3>${editorFieldsHTML(card)}${mediaPickerHTML()}<label>Etiquetas<input id="mk-tags" value="${esc((noteForCard(card).tags||[]).join(' '))}"></label>${templateEditorHTML(card)}<button class="mk-tbtn mk-spell-btn" data-action="spell-editor" title="Corregir ortografía (Ctrl+7)">${ICON.spell}<span>Corregir ortografía</span><kbd>Ctrl+7</kbd></button><button class="mk-primary" data-action="save-inline">Guardar cambios</button><button class="mk-secondary" data-action="cancel-inline">Cancelar</button></div>`;}
-function onClick(e){if(suppressClick){e.preventDefault();return;}const b=e.target.closest('[data-action]');if(!b)return;if(b.dataset.action==='tools-menu'){toggleToolsMenu();return;}if(b.closest('.mk-menu'))toggleToolsMenu(false);const a=b.dataset.action,id=b.dataset.id;if(view==='editor'&&draft&&accionCreador(a,b))return;if(a.startsWith('cfg-')&&accionCfg(a,b))return;if(cfgPend)cfgFlush();switch(a){case'import':closeAddMenu();$('#mk-file',root).click();break;case'search':if(view==='search'){view='library';renderView();break;}view='search';searchQuery='';buscaBloque=0;ponResultados([]);renderView();$('#mk-search-q',root)?.focus();calentarBusqueda();break;case'search-more':{buscaMostrados+=BUSCA_PAGINA;const r=$('.mk-results',root);if(r)r.innerHTML=searchResultRows();break;}case'busca-borra':searchQuery='';ponResultados([]);pintaBusqueda();{const i=$('#mk-search-q',root);i.value='';i.focus();}break;case'busca-bloque':buscaBloque=Number(id)||0;buscaMostrados=BUSCA_PAGINA;ponResultados(buscaGrupos.flatMap(g=>g.L));pintaBusqueda();break;case'preview-edit':previewList=searchResults.slice();previewDeckName='';previewRevealed=true;previewVolver='search';view='card';renderView();$('[data-action=edit-current]',root)?.click();break;case'preview-card':{const c=cache.cards.find(x=>x.id===id);if(!c)break;if(view==='search'&&buscaAncho()){previewCard=c;for(const f of root.querySelectorAll('.mk-fila'))f.classList.toggle('sel',f.contains(b));pintaPanel();break;}previewVolver=view;previewList=view==='library'&&extOpen?extCartas(extOpen):searchResults.slice();previewDeckName='';previewCard=c;previewRevealed=false;editing=false;editingHtml=false;view='card';renderView();attachFrameBridge();break;}case'preview-reveal':previewRevealed=true;renderView();attachFrameBridge();break;case'back-search':previewCard=null;previewRevealed=false;previewList=[];previewDeckName='';editing=false;editingHtml=false;view=previewVolver;renderView();break;case'settings':view=view==='settings'?'library':'settings';renderView();break;case'reparto':parkedNew().n?openRepartoAdd():openReparto();break;case'reparto-add':openRepartoAdd();break;case'mnemo':openMnemo().catch(showError);break;case'leech-ok':ackLeech(currentCard).then(()=>renderView()).catch(showError);break;case'leech-edit':ackLeech(currentCard).then(()=>{$('[data-action=edit-current]',root)?.click();}).catch(showError);break;case'leech-split':splitLeech().catch(showError);break;case'add-date':{const k=$('#mk-date',root)?.value,v=Number($('#mk-date-kind',root)?.value);if(!/^\d{4}-\d{2}-\d{2}$/.test(k||'')){showError(new Error('Elige una fecha.'));break;}if(k<todayKey()){showError(new Error('Elige hoy o una fecha futura.'));break;}setDayOverride(k,v).catch(showError);break;}case'del-date':setDayOverride(id,null).catch(showError);break;case'statistics':view='statistics';renderView();break;case'guiado':abrirConfigGuiada().then(ok=>{if(ok){renderView();savedFeedback();}}).catch(showError);break;case'backup':view=view==='transfer'?'library':'transfer';renderView();break;case'library':goLibrary();break;case'bloque':bloque=Number(id)||0;renderView();scrollTo(0,0);break;case'expand':e.stopPropagation();expandedDecks.has(id)?expandedDecks.delete(id):expandedDecks.add(id);renderView();break;case'study-deck':b.classList.add('mk-pendiente');startStudy(id).catch(showError).finally(()=>b.classList.remove('mk-pendiente'));break;case'preview-deck':openPreviewDeck(id);break;case'deck-menu':deckMenu(id);break;case'ext':extOpen=id||null;renderView();scrollTo(0,0);break;case'ext-toggle':{const e2=cache.decks.find(x=>x.id===id);if(e2&&!!e2.extOn!==!!b.dataset.v)enchufar(id,!e2.extOn).catch(showError);break;}case'ext-unlink':separarExt(id).catch(showError);break;case'ext-sug-yes':(async()=>{for(const x of sugerenciasExt())await unirExt(x.ext.id,x.main.id);toast('Extensiones unidas: arrástralas hacia su mazo para enchufarlas');})().catch(showError);break;case'ext-sug-no':{let no=[];try{no=JSON.parse(localStorage.getItem('mk-ext-no')||'[]');}catch{}for(const x of sugerenciasExt())no.push(x.ext.id);try{localStorage.setItem('mk-ext-no',JSON.stringify(no));}catch{}renderView();break;}case'move-card':{const mc=view==='card'?previewCard:currentCard,pr=parDeTarjeta(mc);if(pr)moverTarjeta(mc,pr.enExt?pr.mazo.id:pr.ext.id).catch(showError);break;}case'reveal':revealed=true;renderView();attachFrameBridge();break;case'answer':answerCurrent(b.dataset.grade).catch(showError);break;case'refresh-session':refreshSession().catch(showError);break;case'study-extra':studyExtra().catch(showError);break;case'extend-day':extendDay(Number(b.dataset.amount)).catch(showError);break;case'edit-current':{{const cc=view==='card'?previewCard:currentCard,nn=cc&&noteForCard(cc);if(!editing&&nn&&TIPOS[nn.modelId]?.io){editCard(cc.id,view);break;}}if(editing)discardEditorMedia().catch(showError);editing=!editing;const card=view==='card'?previewCard:currentCard;editingHtml=editing&&!editableSides(card);renderView();if(view==='card')attachFrameBridge();break;}case'inline-save':askFrameSave();break;case'edit-html':editingHtml=true;renderView();break;case'delete-current':eliminarTarjeta(currentCard).catch(showError);break;case'edit-card':editCard(id);break;case'create-card':closeAddMenu();createCard().catch(showError);break;case'delete-card':eliminarTarjeta(cache.cards.find(c=>c.id===id)).catch(showError);break;case'purge-card':purgeFromTrash('card',id).catch(showError);break;case'suspend-card':toggleSuspend(cache.cards.find(c=>c.id===id)).catch(showError);break;case'save-card':if(editorSessionMediaIds.length)drivePrime();(draft?guardarBorrador():saveEditedCard()).catch(showError);break;case'drive-sync':drive.requestToken().then(()=>{renderView();return driveWork();}).catch(driveFail);break;case'drive-off':drive.disconnect();renderView();toast('Google Drive desconectado en este dispositivo');break;case'cancel-edit':if(draft){salirBorrador().catch(showError);break;}discardEditorMedia().catch(showError);editingCard=null;editingNewCard=false;if(splitReturn){const back=splitReturn;splitReturn=null;startStudy(back).catch(showError);break;}view='library';renderView();break;case'save-inline':if(editorSessionMediaIds.length)drivePrime();saveInlineEdit().catch(showError);break;case'spell-editor':if(draft&&view==='editor'){askFrameSpell();break;}runEditorSpellcheck().catch(showError);break;case'spell-close':{const p=$('#mk-spell-panel',root);if(p)p.hidden=true;break;}case'spell-undo':undoEditorSpellcheck().catch(showError);break;case'spell-editor-fix':applyEditorSpellFix(b.dataset.f,b.dataset.word,b.dataset.repl).catch(showError);break;case'spell-review':spellDesde=view==='spell'?spellDesde:view;openSpellReview();break;case'erratas-close':erratasGuardar({cerrado:erratasLeer().n});renderView();break;case'spell-review-exit':backFromSpellReview();break;case'spell-prev':moveSpellReview(-1);break;case'spell-next':moveSpellReview(1);break;case'spell-fix':applySpellReviewFix(id,b.dataset.f,b.dataset.word,b.dataset.repl).catch(showError);break;case'spell-ignore':ignoreSpellReviewItem(id,b.dataset.f,b.dataset.word,b.dataset.dup==='1');break;case'spell-rescan':openSpellReview(spellReview.filter,true,true);break;case'spell-batch-toggle':spellReview.batch=!spellReview.batch;spellReview.preview=null;spellReview.batchError='';renderView();break;case'spell-batch-preview':previewSpellBatch().catch(showError);break;case'spell-batch-apply':applySpellBatch().catch(showError);break;case'spell-batch-cancel':spellReview.preview=null;renderView();break;case'spell-batch-undo':undoSpellBatch().catch(showError);break;case'study-spell':spellStudy.open=!spellStudy.open;paintStudySpell();break;case'study-spell-fix':applyStudySpellFix(id,b.dataset.f,b.dataset.word,b.dataset.repl).catch(showError);break;case'study-spell-ignore':ignoreStudySpellItem(id,b.dataset.f,b.dataset.word);break;case'cancel-inline':discardEditorMedia().catch(showError);editing=false;editingHtml=false;renderView();break;case'cancel-import':importAbort?.abort();break;case'export-backup':exportBackup().catch(showError);break;case'choose-restore':$('#mk-restore',root).click();break;case'undo-delete':undoDeleted(id).catch(showError);break;case'undo-batch':undoDeleteBatch().catch(showError);break;case'restore-tombstone':undoDelete(db,b.dataset.type,id).then(loadCache).then(renderView).catch(showError);break;case'restore-card':undoDelete(db,'card',id).then(loadCache).then(renderView).catch(showError);break;case'conflict-local':case'conflict-remote':(async()=>{if(!sync)return;const ok=await sync.resolveConflict(id,a==='conflict-remote'?'remote':'local');if(ok){await loadCache();await sync.flushNow();renderView();toast('Conflicto resuelto');}})().catch(showError);break;case'resync':(async()=>{if(!sync){toast('La sincronización aún no está conectada');return;}setSyncState('syncing');busyBtn('[data-action=resync]','Sincronizando…');try{await sync.resync();}catch(e){const b=$('[data-action=resync]',root);if(b){b.disabled=false;b.textContent=b.dataset.orig||'Sincronizar ahora';}throw e;}await loadCache();renderView();flashBtn('[data-action=resync]','Sincronizado ✓');})().catch(showError);break;case'fullscreen':toggleFullscreen();break;case'undo-answer':undoLastAnswer().catch(showError);break;case'add-menu':toggleAddMenu();break;case'create-deck':closeAddMenu();createDeck().catch(showError);break;case'toggle-html':toggleFieldHtml(b.dataset.f);break;case'purge-deck':purgeFromTrash('deck',id).catch(showError);break;case'purge-cards':purgeFromTrash('cards').catch(showError);break;case'purge-all':purgeFromTrash('all').catch(showError);break;case'restore-deck':restoreDeck(id).catch(showError);break;case'restore-cards':restoreLooseCards().catch(showError);break;}}
+function onClick(e){if(suppressClick){e.preventDefault();return;}const b=e.target.closest('[data-action]');if(!b)return;if(b.dataset.action==='tools-menu'){toggleToolsMenu();return;}if(b.closest('.mk-menu'))toggleToolsMenu(false);const a=b.dataset.action,id=b.dataset.id;if(view==='editor'&&draft&&accionCreador(a,b))return;if(a.startsWith('cfg-')&&accionCfg(a,b))return;if(cfgPend)cfgFlush();switch(a){case'import':closeAddMenu();$('#mk-file',root).click();break;case'search':if(view==='search'){view='library';renderView();break;}view='search';searchQuery='';buscaBloque=0;ponResultados([]);renderView();$('#mk-search-q',root)?.focus();calentarBusqueda();break;case'search-more':{buscaMostrados+=BUSCA_PAGINA;const r=$('.mk-results',root);if(r)r.innerHTML=searchResultRows();break;}case'busca-borra':searchQuery='';ponResultados([]);pintaBusqueda();{const i=$('#mk-search-q',root);i.value='';i.focus();}break;case'busca-bloque':buscaBloque=Number(id)||0;buscaMostrados=BUSCA_PAGINA;ponResultados(buscaGrupos.flatMap(g=>g.L));pintaBusqueda();break;case'preview-edit':previewList=searchResults.slice();previewDeckName='';previewRevealed=true;previewVolver='search';view='card';renderView();$('[data-action=edit-current]',root)?.click();break;case'preview-card':{const c=cache.cards.find(x=>x.id===id);if(!c)break;if(view==='search'&&buscaAncho()){previewCard=c;for(const f of root.querySelectorAll('.mk-fila'))f.classList.toggle('sel',f.contains(b));pintaPanel();break;}previewVolver=view;previewList=view==='library'&&extOpen?extCartas(extOpen):searchResults.slice();previewDeckName='';previewCard=c;previewRevealed=false;editing=false;editingHtml=false;view='card';renderView();attachFrameBridge();break;}case'preview-reveal':previewRevealed=true;renderView();attachFrameBridge();break;case'back-search':previewCard=null;previewRevealed=false;previewList=[];previewDeckName='';editing=false;editingHtml=false;view=previewVolver;renderView();break;case'settings':view=view==='settings'?'library':'settings';renderView();break;case'reparto':parkedNew().n?openRepartoAdd():openReparto();break;case'reparto-add':openRepartoAdd();break;case'mnemo':openMnemo().catch(showError);break;case'leech-ok':ackLeech(currentCard).then(()=>renderView()).catch(showError);break;case'leech-edit':ackLeech(currentCard).then(()=>{$('[data-action=edit-current]',root)?.click();}).catch(showError);break;case'leech-split':splitLeech().catch(showError);break;case'add-date':{const k=$('#mk-date',root)?.value,v=Number($('#mk-date-kind',root)?.value);if(!/^\d{4}-\d{2}-\d{2}$/.test(k||'')){showError(new Error('Elige una fecha.'));break;}if(k<todayKey()){showError(new Error('Elige hoy o una fecha futura.'));break;}setDayOverride(k,v).catch(showError);break;}case'del-date':setDayOverride(id,null).catch(showError);break;case'statistics':view='statistics';renderView();break;case'guiado':abrirConfigGuiada().then(ok=>{if(ok){renderView();savedFeedback();}}).catch(showError);break;case'backup':view=view==='transfer'?'library':'transfer';renderView();break;case'library':goLibrary();break;case'bloque':bloque=Number(id)||0;renderView();scrollTo(0,0);break;case'expand':e.stopPropagation();expandedDecks.has(id)?expandedDecks.delete(id):expandedDecks.add(id);renderView();break;case'study-deck':b.classList.add('mk-pendiente');startStudy(id).catch(showError).finally(()=>b.classList.remove('mk-pendiente'));break;case'preview-deck':openPreviewDeck(id);break;case'deck-menu':deckMenu(id);break;case'ext':extOpen=id||null;renderView();scrollTo(0,0);break;case'ext-toggle':{const e2=cache.decks.find(x=>x.id===id);if(e2&&!!e2.extOn!==!!b.dataset.v)enchufar(id,!e2.extOn).catch(showError);break;}case'ext-unlink':separarExt(id).catch(showError);break;case'ext-sug-yes':(async()=>{for(const x of sugerenciasExt())await unirExt(x.ext.id,x.main.id);toast('Extensiones unidas: arrástralas hacia su mazo para enchufarlas');})().catch(showError);break;case'ext-sug-no':{let no=[];try{no=JSON.parse(localStorage.getItem('mk-ext-no')||'[]');}catch{}for(const x of sugerenciasExt())no.push(x.ext.id);try{localStorage.setItem('mk-ext-no',JSON.stringify(no));}catch{}renderView();break;}case'move-card':{const mc=view==='card'?previewCard:currentCard,pr=parDeTarjeta(mc);if(pr)moverTarjeta(mc,pr.enExt?pr.mazo.id:pr.ext.id).catch(showError);break;}case'reveal':revealed=true;renderView();attachFrameBridge();break;case'answer':answerCurrent(b.dataset.grade).catch(showError);break;case'refresh-session':refreshSession().catch(showError);break;case'study-extra':studyExtra().catch(showError);break;case'extend-day':extendDay(Number(b.dataset.amount)).catch(showError);break;case'edit-current':{{const cc=view==='card'?previewCard:currentCard,nn=cc&&noteForCard(cc);if(!editing&&nn&&TIPOS[nn.modelId]?.io){editCard(cc.id,view);break;}}if(editing)discardEditorMedia().catch(showError);editing=!editing;const card=view==='card'?previewCard:currentCard;editingHtml=editing&&!editableSides(card);renderView();if(view==='card')attachFrameBridge();break;}case'inline-save':askFrameSave();break;case'edit-html':editingHtml=true;renderView();break;case'delete-current':eliminarTarjeta(currentCard).catch(showError);break;case'edit-card':editCard(id);break;case'create-card':closeAddMenu();createCard().catch(showError);break;case'delete-card':eliminarTarjeta(cache.cards.find(c=>c.id===id)).catch(showError);break;case'purge-card':purgeFromTrash('card',id).catch(showError);break;case'suspend-card':toggleSuspend(cache.cards.find(c=>c.id===id)).catch(showError);break;case'save-card':if(editorSessionMediaIds.length)drivePrime();(draft?guardarBorrador():saveEditedCard()).catch(showError);break;case'drive-sync':drive.requestToken().then(()=>{renderView();return driveWork();}).catch(driveFail);break;case'drive-off':drive.disconnect();renderView();toast('Google Drive desconectado en este dispositivo');break;case'cancel-edit':if(draft){salirBorrador().catch(showError);break;}discardEditorMedia().catch(showError);editingCard=null;editingNewCard=false;if(splitReturn){const back=splitReturn;splitReturn=null;startStudy(back).catch(showError);break;}view='library';renderView();break;case'save-inline':if(editorSessionMediaIds.length)drivePrime();saveInlineEdit().catch(showError);break;case'spell-editor':if(draft&&view==='editor'){askFrameSpell();break;}runEditorSpellcheck().catch(showError);break;case'spell-close':{const p=$('#mk-spell-panel',root);if(p)p.hidden=true;break;}case'spell-undo':undoEditorSpellcheck().catch(showError);break;case'spell-editor-fix':applyEditorSpellFix(b.dataset.f,b.dataset.word,b.dataset.repl).catch(showError);break;case'spell-review':spellDesde=view==='spell'?spellDesde:view;openSpellReview();break;case'erratas-close':erratasGuardar({cerrado:erratasLeer().n});renderView();break;case'spell-review-exit':backFromSpellReview();break;case'spell-open':spellReview.open=spellReview.open===b.dataset.k?'':b.dataset.k;renderView();$$('.mk-orto-pal',root).find(x=>x.dataset.k===b.dataset.k)?.focus({preventScroll:true});break;case'spell-fix':fixSpellGroups(spellGroups().filter(g=>g.k===b.dataset.k),b.dataset.repl).catch(showError);break;case'spell-fix-all':fixSpellGroups(spellGroups().filter(g=>g.safe)).catch(showError);break;case'spell-undo-fix':undoSpellFix().catch(showError);break;case'spell-own':{const f=$('.mk-orto .mk-spell-own',root);if(f){f.hidden=!f.hidden;b.setAttribute('aria-expanded',String(!f.hidden));if(!f.hidden)f.querySelector('input').select();}break;}case'spell-ignore':{const g=spellGroups().find(g=>g.k===b.dataset.k);if(g&&!spellReview.busy)ignoreSpellGroup(g);break;}case'spell-rescan':openSpellReview(spellReview.filter,true,true);break;case'study-spell':spellStudy.open=!spellStudy.open;paintStudySpell();break;case'study-spell-fix':applyStudySpellFix(id,b.dataset.f,b.dataset.word,b.dataset.repl).catch(showError);break;case'study-spell-ignore':ignoreStudySpellItem(id,b.dataset.f,b.dataset.word);break;case'cancel-inline':discardEditorMedia().catch(showError);editing=false;editingHtml=false;renderView();break;case'cancel-import':importAbort?.abort();break;case'export-backup':exportBackup().catch(showError);break;case'choose-restore':$('#mk-restore',root).click();break;case'undo-delete':undoDeleted(id).catch(showError);break;case'undo-batch':undoDeleteBatch().catch(showError);break;case'restore-tombstone':undoDelete(db,b.dataset.type,id).then(loadCache).then(renderView).catch(showError);break;case'restore-card':undoDelete(db,'card',id).then(loadCache).then(renderView).catch(showError);break;case'conflict-local':case'conflict-remote':(async()=>{if(!sync)return;const ok=await sync.resolveConflict(id,a==='conflict-remote'?'remote':'local');if(ok){await loadCache();await sync.flushNow();renderView();toast('Conflicto resuelto');}})().catch(showError);break;case'resync':(async()=>{if(!sync){toast('La sincronización aún no está conectada');return;}setSyncState('syncing');busyBtn('[data-action=resync]','Sincronizando…');try{await sync.resync();}catch(e){const b=$('[data-action=resync]',root);if(b){b.disabled=false;b.textContent=b.dataset.orig||'Sincronizar ahora';}throw e;}await loadCache();renderView();flashBtn('[data-action=resync]','Sincronizado ✓');})().catch(showError);break;case'fullscreen':toggleFullscreen();break;case'undo-answer':undoLastAnswer().catch(showError);break;case'add-menu':toggleAddMenu();break;case'create-deck':closeAddMenu();createDeck().catch(showError);break;case'toggle-html':toggleFieldHtml(b.dataset.f);break;case'purge-deck':purgeFromTrash('deck',id).catch(showError);break;case'purge-cards':purgeFromTrash('cards').catch(showError);break;case'purge-all':purgeFromTrash('all').catch(showError);break;case'restore-deck':restoreDeck(id).catch(showError);break;case'restore-cards':restoreLooseCards().catch(showError);break;}}
 let lastEditorField='Front';
 function rememberEditorField(e){if(e.target?.matches?.('[data-note-field]'))lastEditorField=e.target.dataset.noteField||'Front';}
 async function attachEditorMedia(files){
@@ -557,7 +557,7 @@ async function attachEditorMedia(files){
   }catch(error){for(const id of created){await deleteMedia(db,id).catch(()=>{});cache.media=cache.media.filter(m=>m.id!==id);}throw error;}
 }
 async function discardEditorMedia(){const ids=editorSessionMediaIds.splice(0);for(const id of ids){await deleteMedia(db,id).catch(()=>{});cache.media=cache.media.filter(m=>m.id!==id);}}
-function onChange(e){if(e.target?.id==='mk-spell-deck'){spellReview.filter=e.target.value;spellReview.index=0;spellReview.selected=new Set();spellReview.preview=null;renderView();return;}if(e.target?.id==='mk-spell-select-all'){const ids=spellReviewCards().map(c=>c.cardId);spellReview.selected=e.target.checked?new Set(ids):new Set();spellReview.preview=null;renderView();return;}if(e.target?.matches?.('[data-spell-card]')){const cardId=e.target.dataset.spellCard;if(e.target.checked)spellReview.selected.add(cardId);else spellReview.selected.delete(cardId);spellReview.preview=null;renderView();return;}if(e.target?.id==='mk-exam'){const v=e.target.value;if(!v||v>=todayKey())ajustar({examDate:v||null}).catch(showError);return;}if(e.target?.id==='mk-timezone'){const z=e.target.value.trim()||'Europe/Madrid';try{new Intl.DateTimeFormat('en',{timeZone:z});}catch{showError(new Error('Zona horaria no válida (por ejemplo, Europe/Madrid).'));return;}if(z!==cache.settings.timezone)ajustar({timezone:z}).catch(showError);return;}if(e.target?.id==='mk-vibra'){try{localStorage.setItem('mk-vibra',e.target.checked?'1':'0');}catch{}if(e.target.checked)vibra([10]);return;}if(e.target?.matches?.('[data-media-picker]')&&e.target.files?.length){const files=[...e.target.files];e.target.value='';attachEditorMedia(files).catch(showError);return;}if(e.target.id==='mk-file'&&e.target.files?.[0]){const fs=[...e.target.files];e.target.value='';const bk=fs.find(f=>/\.monkey$/i.test(f.name));if(bk)restoreFile(bk).catch(showError);else importFiles(fs).catch(showError);}if(e.target.id==='mk-restore'&&e.target.files?.[0]){const f=e.target.files[0];e.target.value='';restoreFile(f).catch(showError);}}
+function onChange(e){if(e.target?.id==='mk-spell-deck'){spellReview.filter=e.target.value;spellReview.open='';renderView();return;}if(e.target?.id==='mk-exam'){const v=e.target.value;if(!v||v>=todayKey())ajustar({examDate:v||null}).catch(showError);return;}if(e.target?.id==='mk-timezone'){const z=e.target.value.trim()||'Europe/Madrid';try{new Intl.DateTimeFormat('en',{timeZone:z});}catch{showError(new Error('Zona horaria no válida (por ejemplo, Europe/Madrid).'));return;}if(z!==cache.settings.timezone)ajustar({timezone:z}).catch(showError);return;}if(e.target?.id==='mk-vibra'){try{localStorage.setItem('mk-vibra',e.target.checked?'1':'0');}catch{}if(e.target.checked)vibra([10]);return;}if(e.target?.matches?.('[data-media-picker]')&&e.target.files?.length){const files=[...e.target.files];e.target.value='';attachEditorMedia(files).catch(showError);return;}if(e.target.id==='mk-file'&&e.target.files?.[0]){const fs=[...e.target.files];e.target.value='';const bk=fs.find(f=>/\.monkey$/i.test(f.name));if(bk)restoreFile(bk).catch(showError);else importFiles(fs).catch(showError);}if(e.target.id==='mk-restore'&&e.target.files?.[0]){const f=e.target.files[0];e.target.value='';restoreFile(f).catch(showError);}}
 function onDragOver(e){if(e.dataTransfer?.types?.includes('Files')){e.preventDefault();$('.mk-drop',root)?.classList.add('active');}}
 function onDragLeave(e){if(!root.contains(e.relatedTarget))$('.mk-drop',root)?.classList.remove('active');}
 function onDrop(e){if(!e.dataTransfer?.files?.length)return;e.preventDefault();$('.mk-drop',root)?.classList.remove('active');importFiles([...e.dataTransfer.files]).catch(showError);}
@@ -569,7 +569,7 @@ function onKeyDown(e){if(!root||!root.isConnected||e.defaultPrevented)return;
   if(e.target?.matches?.('input,textarea,select,[contenteditable=true]')||$('.mk-sheet-wrap',root))return;
   if(view==='library'&&e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();$('.mk-home-search',root)?.click();return;}
   if(view==='library'&&e.key==='Escape'&&(bloque||extOpen)&&!$('.mk-menu.open',root)){e.preventDefault();goHome().catch(showError);return;}
-  if(view==='spell'){if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();moveSpellReview(e.key==='ArrowLeft'?-1:1);}else if(e.key==='Escape'){e.preventDefault();backFromSpellReview();}return;}
+  if(view==='spell'){if(e.key==='Escape'){e.preventDefault();backFromSpellReview();}return;}
   if(view!=='study'&&view!=='card')return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){const f=$('.mk-content-frame',root);if(f){e.preventDefault();f.contentWindow?.postMessage({monkeyScroll:e.key==='ArrowDown'?90:-90},'*');}return;}
   if(editing&&!editingHtml&&e.key==='Escape'){e.preventDefault();editEscape();return;}
@@ -1182,8 +1182,8 @@ async function restoreEditBatchSnapshot(u){
   await txDone(tx);await loadCache();sync?.schedule();
 }
 async function undoLastAnswer(){if(busy)return;let u=undoStack[undoStack.length-1];if(!u)return;
-  if(u.type==='edit'){if(view!=='study'&&view!=='card'&&view!=='spell')return;undoStack.pop();saveUndo();busy=true;try{await restoreEditSnapshot(u);if(view==='spell'){await refreshSpellCard(u.cardId);busy=false;renderView();return;}const back=cache.cards.find(c=>c.id===currentCard?.id);if(back)currentCard=back;busy=false;renderView();}catch(e){busy=false;undoStack.push(u);saveUndo();throw e;}return;}
-  if(u.type==='edit-batch'){if(view!=='study'&&view!=='card'&&view!=='spell')return;undoStack.pop();saveUndo();busy=true;try{await restoreEditBatchSnapshot(u);if(view==='spell'){const filter=spellReview.filter;await openSpellReview(filter,true);spellReview={...spellReview,batch:true,batchResult:null};busy=false;renderView();return;}const back=cache.cards.find(c=>c.id===currentCard?.id);if(back)currentCard=back;busy=false;renderView();}catch(e){busy=false;undoStack.push(u);saveUndo();throw e;}return;}
+  if(u.type==='edit'){if(view!=='study'&&view!=='card'&&view!=='spell')return;undoStack.pop();saveUndo();busy=true;try{await restoreEditSnapshot(u);if(view==='spell'){spellReview.hechas--;await refreshSpellCard(u.cardId);busy=false;renderView();return;}const back=cache.cards.find(c=>c.id===currentCard?.id);if(back)currentCard=back;busy=false;renderView();}catch(e){busy=false;undoStack.push(u);saveUndo();throw e;}return;}
+  if(u.type==='edit-batch'){if(view!=='study'&&view!=='card'&&view!=='spell')return;undoStack.pop();saveUndo();busy=true;try{await restoreEditBatchSnapshot(u);if(view==='spell'){const {filter,hechas}=spellReview;await openSpellReview(filter,true);spellReview.hechas=hechas-1;busy=false;renderView();return;}const back=cache.cards.find(c=>c.id===currentCard?.id);if(back)currentCard=back;busy=false;renderView();}catch(e){busy=false;undoStack.push(u);saveUndo();throw e;}return;}
   if(view!=='study'||!session)return;if(u.sessionId!==session.id){undoStack=undoStack.filter(x=>x.type==='edit');saveUndo();return;}undoStack.pop();saveUndo();busy=true;u={...u,card:vigente(u.card)};
   try{await new Promise((resolve,reject)=>{const tx=db.transaction(['cards','reviews','daily','tasks','operations'],'readwrite');tx.objectStore('cards').put(u.card);tx.objectStore('reviews').delete(u.opId);tx.objectStore('operations').delete(u.opId);const t=tx.objectStore('tasks');if(u.waitingId!==u.task.id)t.delete(u.waitingId);t.put(u.task);if(u.daily)tx.objectStore('daily').put(u.daily);else tx.objectStore('daily').delete(u.day);tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||new Error('No se ha podido deshacer'));});
     const idx=cache.cards.findIndex(c=>c.id===u.card.id);if(idx>=0)cache.cards[idx]=u.card;else cache.cards.push(u.card);cache.daily=await getAll(db,'daily');cache.reviews=cache.reviews.filter(x=>x.id!==u.opId);if(u.combo)Object.assign(combo,u.combo);
@@ -1488,15 +1488,21 @@ function spellVocab(){const firma=`${dbUser}|${cache.notes.length}|${cache.cards
   if(spellVocabMemo.firma!==firma){const textos=cache.notes.length?cache.notes.filter(n=>!n.deletedAt).map(n=>Object.values(n.fields||{}).join(' ')):cache.cards.map(c=>`${c.frontHtml||''} ${c.backHtml||''}`);
     spellVocabMemo={firma,map:contarVocabulario(textos)};setVocabulario(spellVocabMemo.map);}
   return spellVocabMemo;}
+// La línea de la tarjeta donde está la palabra, tal como se lee (sin etiquetas, con su puntuación), recortada alrededor.
+function spellDonde(text,word){const t=text.toLowerCase(),w=String(word||'').toLowerCase(),letra=c=>/[\p{L}\p{M}]/u.test(c||'');
+  for(let i=w?t.indexOf(w):-1;i>=0;i=t.indexOf(w,i+1))if(!letra(t[i-1])&&!letra(t[i+w.length]))return i;return -1;}
 function spellContext(html,word){
-  const flat=tokenizeHtml(String(html||'')).map(t=>t.word).join(' ');
-  const i=flat.toLowerCase().indexOf(String(word||'').toLowerCase());
-  if(i<0)return '';
-  const a=Math.max(0,i-70),b=Math.min(flat.length,i+String(word).length+70);
-  return `${a>0?'…':''}${flat.slice(a,b)}${b<flat.length?'…':''}`;
+  const ent={nbsp:' ',amp:'&',lt:'<',gt:'>',quot:'"'};
+  for(const l of String(html||'').replace(/<(?:br|hr|\/?(?:p|div|li|ul|ol|h\d|table|tr|td|th))\b[^>]*>/gi,'\n').replace(/<\/?[a-z][^>]*>/gi,'').replace(/\{\{c\d+::|\}\}/g,'').replace(/&(nbsp|amp|lt|gt|quot);/g,(_,e)=>ent[e]).split('\n')){
+    const linea=l.replace(/\s+/g,' ').trim(),i=spellDonde(linea,word);if(i<0)continue;
+    const n=String(word).length;let a=Math.max(0,i-70),b=Math.min(linea.length,i+n+70);
+    if(a)a=linea.indexOf(' ',a)+1;if(b<linea.length)b=Math.max(i+n,linea.lastIndexOf(' ',b));
+    return `${a>0?'…':''}${linea.slice(a,b)}${b<linea.length?'…':''}`;
+  }
+  return '';
 }
 function spellContextHTML(context,word){
-  const text=String(context||''),i=text.toLowerCase().indexOf(String(word||'').toLowerCase());
+  const text=String(context||''),i=spellDonde(text,word);
   if(i<0)return esc(text)||'<span class="mk-muted">(sin contexto)</span>';
   return `${esc(text.slice(0,i))}<mark>${esc(text.slice(i,i+String(word).length))}</mark>${esc(text.slice(i+String(word).length))}`;
 }
@@ -1527,7 +1533,7 @@ function spellIssuesForCard(card,byField){
   const fields=spellCardFields(card),out=[];
   for(const [field,issues] of Object.entries(byField||{})){
     const text=String(fields[field]??'');
-    for(const issue of issues||[])if(issue.kind!=='duplicate'||!loadSpellIgnores().has(spellIgnoreKey(card.id,field,'='+issue.word)))out.push({...issue,field,cardId:card.id,deckId:card.deckId,deckPath:card.deckPath||'',context:spellContext(text,issue.word)});
+    for(const issue of issues||[])if(issue.kind!=='duplicate'||!loadSpellIgnores().has(spellIgnoreKey(card.id,field,'='+issue.word)))out.push({...issue,field,cardId:card.id,deckId:card.deckId,deckPath:card.deckPath||'',context:spellContext(text,issue.kind==='duplicate'?`${issue.word} ${issue.word}`:issue.word)});
   }
   return groupIssues(out);
 }
@@ -1595,7 +1601,7 @@ function spellSuggestionButtons(issue,action){
 }
 if(typeof document!=='undefined'&&!window.__mkSpellOwn){window.__mkSpellOwn=1;document.addEventListener('submit',e=>{const f=e.target.closest?.('.mk-spell-own');if(!f)return;e.preventDefault();
   const v=f.querySelector('input').value.trim(),{id,f:fld,word,own}=f.dataset;if(!v||v===word)return;
-  const run={'spell-fix':()=>applySpellReviewFix(id,fld,word,v),'study-spell-fix':()=>applyStudySpellFix(id,fld,word,v),'spell-editor-fix':()=>applyEditorSpellFix(fld,word,v)}[own];run?.().catch(showError);});}
+  const run={'spell-fix':()=>fixSpellGroups(spellGroups().filter(g=>g.k===f.dataset.k),v),'study-spell-fix':()=>applyStudySpellFix(id,fld,word,v),'spell-editor-fix':()=>applyEditorSpellFix(fld,word,v)}[own];run?.().catch(showError);});}
 function studySpellSlotHTML(){return '<span class="mk-spell-slot" id="mk-study-spell"></span>';}
 function studySpellPanelHTML(){return '<div class="mk-spell-panel" id="mk-study-spell-panel" hidden></div>';}
 function spellStudyCard(){return view==='study'?currentCard:view==='card'?previewCard:null;}
@@ -1767,7 +1773,7 @@ async function revisarColeccion(completo,progress=()=>{}){await cargarTecnicas()
 // Palabras técnicas del temario que ya están revisadas en la web (glosario y parecidos): nunca se marcan.
 let spellTecnicas=null;
 async function cargarTecnicas(){if(spellTecnicas)return;const set=new Set();
-  for(const f of ['glosario.json','laboratorio.json'])try{const t=JSON.stringify(await (await fetch(new URL('../'+f,import.meta.url))).json()).replace(/\\[nt]/g,' ').replace(/<[^>]*>/g,'');for(const m of t.toLowerCase().matchAll(/[\p{L}\p{M}]{3,}/gu))set.add(m[0]);}catch{}
+  for(const f of ['glosario.json','laboratorio.json'])try{const t=JSON.stringify(await (await fetch(new URL('../'+f,import.meta.url))).json()).replace(/\\[nt]/g,' ').replace(/<\/?[a-z][^>]*>/gi,'');for(const m of t.toLowerCase().matchAll(/[\p{L}\p{M}]{3,}/gu))set.add(m[0]);}catch{}
   if(set.size)spellTecnicas=set;}
 // El aviso de la biblioteca dice siempre lo que queda de verdad, se salga como se salga de la revisión.
 function guardarPendientes(){erratasGuardar({n:spellReview.items.length,dia:todayKey(),cartas:cache.cards.filter(c=>!c.deletedAt).length});}
@@ -1775,7 +1781,7 @@ function spellScanCard(card,spell,whitelist){return spellAllIssues(card,spell,wh
 async function openSpellReview(filter='',force=false,completo=false){
   if(!force&&view==='spell'&&!spellReview.loading&&spellReview.items.length)return;
   view='spell';const token=++spellReview.token;
-  spellReview={items:[],index:0,filter,loading:true,error:'',token,batch:false,selected:new Set(),preview:null,busy:false,batchResult:null,batchError:''};
+  spellReview={items:[],open:'',filter,loading:true,error:'',token,busy:false,hechas:0};
   renderView();
   try{
     const whitelist=spellWhitelist(),cards=cache.cards.filter(c=>!c.deletedAt),items=[];
@@ -1798,139 +1804,62 @@ async function openSpellReview(filter='',force=false,completo=false){
   }catch(e){if(token!==spellReview.token)return;spellReview.loading=false;spellReview.error=e?.message||String(e);renderView();}
 }
 function spellVisibleItems(){return spellReview.items.filter(it=>!spellReview.filter||it.deckId===spellReview.filter);}
-function spellReviewCards(){
+// Una fila por palabra (escrita igual y con la misma corrección), con todas las tarjetas donde está. Las seguras, primero.
+function spellGroups(){
   const map=new Map();
   for(const it of spellVisibleItems()){
-    let group=map.get(it.cardId);
-    if(!group){const card=cache.cards.find(c=>c.id===it.cardId);group={cardId:it.cardId,deckPath:it.deckPath||card?.deckPath||'',front:plain(card?.frontHtml||'').slice(0,110),items:[],safe:0,manual:0};map.set(it.cardId,group);}
-    group.items.push(it);if(it.safe)group.safe++;else group.manual++;
+    const dup=it.kind==='duplicate',to=dup?it.word:it.safe&&it.replacement||it.suggestions?.[0]||'',k=[dup?'dup':it.safe?'si':'no',it.word,to].join('|');
+    let g=map.get(k);if(!g)map.set(k,g={k,dup,safe:!!it.safe,word:it.word,from:dup?`${it.word} ${it.word}`:it.word,to,items:[]});
+    g.items.push(it);
   }
-  return [...map.values()].sort((a,b)=>a.deckPath.localeCompare(b.deckPath,'es')||a.front.localeCompare(b.front,'es'));
+  for(const g of map.values())g.n=new Set(g.items.map(it=>it.cardId)).size;
+  return [...map.values()].sort((a,b)=>b.safe-a.safe||b.n-a.n||a.word.localeCompare(b.word,'es'));
 }
-function spellBatchHTML(){
-  const cards=spellReviewCards();
-  if(!cards.length)return `<div class="mk-spell-empty"><b>Sin dudas pendientes</b><p class="mk-muted">${spellReview.filter?'No hay dudas en este mazo.':'No se han encontrado dudas en las tarjetas.'}</p><button class="mk-secondary" data-action="spell-rescan">Volver a analizar</button></div>`;
-  const selected=spellReview.selected||new Set(),all=cards.every(c=>selected.has(c.cardId));
-  const rows=cards.map(g=>`<label class="mk-spell-batch-row"><input type="checkbox" data-spell-card="${esc(g.cardId)}" ${selected.has(g.cardId)?'checked':''}><span class="mk-spell-batch-main"><b>${esc(g.front||'(Sin pregunta)')}</b><small>${esc(g.deckPath||'Sin mazo')} · ${g.items.length} ${g.items.length===1?'duda':'dudas'} (${g.safe} ${g.safe===1?'segura':'seguras'}, ${g.manual} a revisar)</small></span></label>`).join('');
-  const preview=spellReview.preview;
-  const summary=preview?`<div class="mk-spell-batch-preview"><b>Resumen antes de guardar</b><ul>${preview.plans.map(p=>`<li><span>${esc(p.front||'(Sin pregunta)')}</span><small>${p.applied} ${p.applied===1?'corrección segura':'correcciones seguras'}${p.manual?` · ${p.manual} ${p.manual===1?'duda pendiente':'dudas pendientes'}`:''}</small></li>`).join('')}</ul><p class="mk-muted">${preview.totalApplied} ${preview.totalApplied===1?'corrección':'correcciones'} en ${preview.cards} ${preview.cards===1?'tarjeta':'tarjetas'}.${preview.totalManual?` ${preview.totalManual} ${preview.totalManual===1?'duda seguirá pendiente':'dudas seguirán pendientes'} de revisión manual.`:' No queda nada pendiente en la selección.'}</p><div class="mk-spell-actions"><button class="mk-primary" data-action="spell-batch-apply" ${spellReview.busy?'disabled':''}>Aplicar ${preview.totalApplied} ${preview.totalApplied===1?'corrección':'correcciones'}</button><button class="mk-quiet" data-action="spell-batch-cancel">Cancelar</button></div></div>`:'';
-  const error=spellReview.batchError?`<p class="mk-error">${esc(spellReview.batchError)}</p>`:'';
-  const result=spellReview.batchResult?`<div class="mk-spell-batch-result"><b>${spellReview.batchResult.cards} ${spellReview.batchResult.cards===1?'tarjeta corregida':'tarjetas corregidas'}</b><p class="mk-muted">${spellReview.batchResult.corrections} ${spellReview.batchResult.corrections===1?'corrección segura aplicada':'correcciones seguras aplicadas'}.${spellReview.batchResult.manual?` ${spellReview.batchResult.manual} ${spellReview.batchResult.manual===1?'duda sigue pendiente':'dudas siguen pendientes'} de revisión manual.`:' No queda nada pendiente en esas tarjetas.'}</p>${undoStack[undoStack.length-1]?.type==='edit-batch'?`<button class="mk-secondary" data-action="spell-batch-undo">Deshacer el lote</button>`:''}</div>`:'';
-  return `<div class="mk-spell-batch"><div class="mk-spell-toolbar"><label class="mk-check"><input type="checkbox" id="mk-spell-select-all" ${all?'checked':''}> Seleccionar todas (${cards.length})</label><span class="mk-muted">${selected.size} seleccionadas</span></div><div class="mk-spell-batch-list">${rows}</div>${preview?summary:`<button class="mk-primary" data-action="spell-batch-preview" ${selected.size&&!spellReview.busy?'':'disabled'}>Previsualizar correcciones seguras</button>`}${error}${result}</div>`;
+const spellTarjetas=n=>`${n.toLocaleString('es-ES')} ${n===1?'tarjeta':'tarjetas'}`;
+// Corrige de una vez los grupos dados; todo se deshace junto.
+async function fixSpellGroups(groups,replacement){
+  if(!groups.length||spellReview.busy||busy)return;
+  const porId=new Map(cache.cards.map(c=>[c.id,c])),fila=$$('.mk-orto-fila',root).findIndex(x=>x.dataset.k===groups[0].k);
+  spellReview.busy=true;if(groups.length>1){renderView();await new Promise(r=>setTimeout(r,30));}
+  let n=0;try{n=await fixWords(groups.map(g=>({cards:g.items.map(it=>porId.get(it.cardId)).filter(Boolean),word:g.word,replacement:g.dup?'':replacement??g.to,dup:g.dup})));}
+  finally{spellReview.busy=false;if(!n&&view==='spell')renderView();}
+  if(!n){toast('Esa palabra ya no está en las tarjetas.');await openSpellReview(spellReview.filter,true);return;}
+  const fuera=new Set(groups.flatMap(g=>g.items));spellReview.items=spellReview.items.filter(it=>!fuera.has(it));spellReview.hechas++;spellReview.open='';
+  guardarPendientes();if(view!=='spell')return;renderView();
+  const filas=$$('.mk-orto-fila',root);if(groups.length===1)filas[Math.min(fila,filas.length-1)]?.querySelector('button')?.focus({preventScroll:true});
+  toast(groups.length>1?`${groups.length} palabras corregidas en ${spellTarjetas(n)}`:`«${groups[0].from}» → «${groups[0].dup?groups[0].word:replacement??groups[0].to}» en ${spellTarjetas(n)}`,{action:'Deshacer',onAction:()=>undoSpellFix().catch(showError),ms:9000});
 }
-async function previewSpellBatch(){
-  if(spellReview.busy)return;
-  const cards=spellReviewCards().filter(g=>spellReview.selected.has(g.cardId));
-  if(!cards.length)return;
-  spellReview.busy=true;spellReview.batchError='';spellReview.preview=null;spellReview.batchResult=null;renderView();
-  try{
-    const spell=await loadSpell(),whitelist=spellWhitelist(),plans=[],seen=new Set();
-    for(const group of cards){
-      const card=cache.cards.find(c=>c.id===group.cardId);if(!card)continue;
-      const note=noteForCard(card);if(seen.has(note.id))continue;seen.add(note.id);
-      const fields=spellCardFields(card);
-      const result=correctFields(fields,{spell,whitelist,ignored:spellIgnoredForCard(card)});
-      const changedFields=Object.keys(fields).filter(f=>String(fields[f]??'')!==String(result.fields[f]??''));
-      if(!changedFields.length)continue;
-      const beforeNote=structuredClone(note);
-      const cardsBefore=cache.cards.filter(c=>c.noteId===note.id&&!c.deletedAt).map(c=>structuredClone(c));
-      const template=findCardTemplate(card,note,cache.templates);
-      const mediaNames=cache.media.filter(m=>!m.collectionId||!card.collectionId||m.collectionId===card.collectionId).map(m=>m.name).filter(Boolean);
-      const prepared=prepareNoteEdit({note,fields:result.fields,tags:note.tags||[],cards:cache.cards,notes:cache.notes,templates:cache.templates,mediaNames,templateId:template?.id||null,templateChanges:null});
-      plans.push({cardId:card.id,noteId:note.id,noteRevision:note.revision||0,beforeNote,cardsBefore,prepared,changedFields,applied:result.applied,manual:group.items.filter(x=>!x.safe).length,front:group.front,deckPath:group.deckPath});
-    }
-    if(!plans.length){spellReview.preview=null;spellReview.batchError='No hay correcciones seguras en la selección. Las dudas ambiguas deben revisarse una a una.';}
-    else spellReview.preview={plans,cards:plans.length,totalApplied:plans.reduce((n,p)=>n+p.applied,0),totalManual:plans.reduce((n,p)=>n+p.manual,0)};
-  }catch(e){spellReview.preview=null;spellReview.batchError=e?.message||String(e);}
-  finally{spellReview.busy=false;renderView();}
-}
-async function applySpellBatch(){
-  const preview=spellReview.preview;
-  if(!preview?.plans?.length||spellReview.busy)return;
-  for(const plan of preview.plans){
-    const note=cache.notes.find(n=>n.id===plan.noteId);
-    if(!note||(note.revision||0)!==plan.noteRevision){spellReview.preview=null;spellReview.batchError='La tarjeta ha cambiado desde la previsualización. Vuelve a analizarla antes de aplicar los cambios.';renderView();return;}
-  }
-  spellReview.busy=true;spellReview.batchError='';renderView();
-  try{
-    const device=(await getOne(db,'meta','deviceId'))?.value||'device',now=Date.now();
-    const tx=db.transaction(['cards','notes','templates','operations','meta'],'readwrite');
-    for(const plan of preview.plans){
-      for(const card of plan.prepared.cards)tx.objectStore('cards').put(card);
-      tx.objectStore('notes').put(plan.prepared.note);
-      for(const template of plan.prepared.templates)tx.objectStore('templates').put(template);
-    }
-    const seqReq=tx.objectStore('meta').get('operationSequence');
-    seqReq.onsuccess=()=>{
-      let sequence=seqReq.result?.value||0;
-      for(const plan of preview.plans){
-        sequence++;
-        tx.objectStore('operations').put({operationId:`${device}:${uid()}`,sequence,deviceId:device,type:'edit-note',entityType:'note',entityId:plan.noteId,revision:plan.prepared.note.revision,createdAt:now,payload:{fields:plan.changedFields,spell:true,batch:true,affectedCards:plan.prepared.cards.length}});
-      }
-      tx.objectStore('meta').put({key:'operationSequence',value:sequence});
-    };
-    await txComplete(tx);
-    undoStack.push({type:'edit-batch',entries:preview.plans.map(p=>({noteBefore:p.beforeNote,cardsBefore:p.cardsBefore,cardId:p.cardId})),sessionId:session?.id||null});
-    if(undoStack.length>100)undoStack.shift();saveUndo();
-    await loadCache();sync?.schedule();
-    const result={cards:preview.cards,corrections:preview.totalApplied,manual:preview.totalManual};
-    const filter=spellReview.filter;
-    await openSpellReview(filter,true);
-    spellReview={...spellReview,batch:true,batchResult:result};
-    renderView();
-  }catch(e){spellReview.busy=false;spellReview.batchError=e?.message||String(e);renderView();}
-}
-async function undoSpellBatch(){
-  if(undoStack[undoStack.length-1]?.type!=='edit-batch'){toast('Solo se puede deshacer el último lote si no hay cambios posteriores.');return;}
+async function undoSpellFix(){
+  if(!/^edit/.test(undoStack[undoStack.length-1]?.type||'')){toast('Ya no se puede deshacer.');return;}
   await undoLastAnswer();
-}
-function moveSpellReview(delta){
-  const items=spellVisibleItems();if(!items.length)return;
-  spellReview.index=(spellReview.index+delta+items.length)%items.length;
-  renderView();
-  $('.mk-spell-review',root)?.scrollIntoView({block:'nearest'});
 }
 let spellDesde='library';
 function backFromSpellReview(){if(view!=='spell')return;if(!spellReview.loading&&!spellReview.error)guardarPendientes();spellReview.token++;spellReview.loading=false;view=spellDesde==='search'?'search':'library';renderView();}
-function bindSpellSwipe(){
-  const el=$('.mk-spell-review',root);if(!el)return;let x=null,y=0;
-  el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;x=e.clientX;y=e.clientY;},{passive:true});
-  el.addEventListener('pointerup',e=>{if(x==null)return;const dx=e.clientX-x,dy=e.clientY-y;x=null;if(Math.abs(dx)>=50&&Math.abs(dx)>Math.abs(dy)*1.3)moveSpellReview(dx<0?1:-1);},{passive:true});
+function spellFilaHTML(g){
+  const abierta=spellReview.open===g.k,it=g.items[0],k=`data-k="${esc(g.k)}"`,otras=(it.suggestions||[]).filter(x=>!g.safe||x!==g.to);
+  const txt=g.safe?`<span><s>${esc(g.from)}</s> <b>${esc(g.to)}</b></span>`:`<b>${esc(g.word)}</b>`;
+  return `<div class="mk-orto-fila" ${k}><div class="mk-orto-cab"><button type="button" class="mk-orto-pal" data-action="spell-open" ${k} aria-expanded="${abierta}">${txt}<small>${spellTarjetas(g.n)}</small></button>${g.safe?`<button type="button" class="mk-orto-ok" data-action="spell-fix" ${k} aria-label="Cambiar ${esc(g.from)} por ${esc(g.to)}" ${spellReview.busy?'disabled':''}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`:''}</div>${abierta?`<div class="mk-orto-det"><p>${spellContextHTML(it.context,g.from)}</p><small>${esc(String(it.deckPath||'Sin mazo').split('::').join(' › '))}</small>${otras.length?`<div class="mk-orto-op">${otras.map(x=>`<button type="button" data-action="spell-fix" ${k} data-repl="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}<div class="mk-orto-op dos"><button type="button" data-action="spell-ignore" ${k}>No es una falta</button>${g.dup?'':`<button type="button" data-action="spell-own" aria-expanded="false">Escribir otra</button>`}</div>${g.dup?'':`<form class="mk-spell-own" data-own="spell-fix" ${k} data-word="${esc(g.word)}" hidden><input type="text" value="${esc(g.word)}" aria-label="Escribe tú la corrección de ${esc(g.word)}" spellcheck="false" autocomplete="off" autocapitalize="off"><button type="submit">Cambiar</button></form>`}</div>`:''}</div>`;
 }
 function spellReviewHTML(){
-  const items=spellVisibleItems();
-  if(spellReview.index>=items.length)spellReview.index=Math.max(0,items.length-1);
-  if(spellReview.index<0)spellReview.index=0;
-  const it=items[spellReview.index];
-  const decks=cache.decks.filter(d=>!d.deletedAt).sort((a,b)=>(a.fullName||a.name).localeCompare(b.fullName||b.name,'es'));
-  const toolbar=`<div class="mk-spell-toolbar"><label>Mazo<select id="mk-spell-deck"><option value="">Todos los mazos</option>${decks.map(d=>`<option value="${esc(d.id)}" ${d.id===spellReview.filter?'selected':''}>${esc((d.fullName||d.name).split('::').join(' › '))}</option>`).join('')}</select></label><button class="mk-quiet" data-action="spell-batch-toggle">${spellReview.batch?'Revisión individual':'Corrección en bloque'}</button><button class="mk-quiet" data-action="spell-rescan">Volver a analizar</button></div>`;
-  let body='';
-  if(spellReview.loading)body='<p class="mk-muted" id="mk-spell-status">Cargando diccionario y analizando tarjetas…</p>';
-  else if(spellReview.error)body=`<p class="mk-error">${esc(spellReview.error)}</p><button class="mk-secondary" data-action="spell-rescan">Volver a intentarlo</button>`;
-  else if(spellReview.batch)body=spellBatchHTML();
-  else if(!items.length)body=`<div class="mk-spell-empty"><b>Sin dudas pendientes</b><p class="mk-muted">${spellReview.filter?'No hay dudas en este mazo.':'No se han encontrado dudas en las tarjetas.'}</p><button class="mk-secondary" data-action="spell-rescan">Volver a analizar</button></div>`;
-  else body=`<div class="mk-spell-review"><div class="mk-spell-meta"><span>${spellReview.index+1} de ${items.length}</span><span>${esc(it.deckPath||'Sin mazo')}</span></div><p class="mk-spell-context">${spellContextHTML(it.context,it.word)}</p><div class="mk-spell-target"><b>${esc(it.word)}</b>${(()=>{const n=it.kind==='word'?new Set(spellReview.items.filter(x=>x.kind==='word'&&x.word===it.word).map(x=>x.cardId)).size:1;return n>1?`<small>en ${n} tarjetas</small>`:it.count>1?`<small>${it.count} veces en este campo</small>`:'';})()}<small>${it.safe?'Corrección segura':'Revisar'} · ${esc(it.field)}</small></div><p class="mk-muted">Lo que elijas se aplica a todas las tarjetas donde está escrita igual. Las tarjetas conservan su progreso.</p><div class="mk-spell-sugg">${spellSuggestionButtons(it,'spell-fix')}</div><div class="mk-spell-actions"><button class="mk-quiet" data-action="spell-ignore" data-id="${esc(it.cardId)}" data-f="${esc(it.field)}" data-word="${esc(it.word)}" data-dup="${it.kind==='duplicate'?1:0}" title="${it.kind==='duplicate'?'Deja de marcarla aquí':'Deja de marcarla en todas las tarjetas'}">No es una falta</button></div></div><div class="mk-spell-nav"><button class="mk-secondary" data-action="spell-prev" ${items.length<2?'disabled':''}>← Anterior</button><span>${spellReview.index+1} / ${items.length}</span><button class="mk-secondary" data-action="spell-next" ${items.length<2?'disabled':''}>Siguiente →</button></div>`;
-  return `<div class="mk-view-head"><button class="mk-back" data-action="spell-review-exit">‹ ${spellDesde==='search'?'Buscar':'Biblioteca'}</button><h2>Revisar ortografía</h2></div>${toolbar}${body}`;
+  const cab=`<div class="mk-view-head"><button class="mk-back" data-action="spell-review-exit">‹ ${spellDesde==='search'?'Buscar':'Biblioteca'}</button><h2>Ortografía</h2></div>`;
+  if(spellReview.loading)return `${cab}<p class="mk-muted" id="mk-spell-status">Cargando diccionario y analizando tarjetas…</p>`;
+  if(spellReview.error)return `${cab}<p class="mk-error">${esc(spellReview.error)}</p><button class="mk-secondary" data-action="spell-rescan">Volver a intentarlo</button>`;
+  const G=spellGroups(),si=G.filter(g=>g.safe),no=G.filter(g=>!g.safe),deshacer=spellReview.hechas>0&&/^edit/.test(undoStack[undoStack.length-1]?.type||'');
+  const mazos=new Map(spellReview.items.map(it=>[it.deckId,it.deckPath||'Sin mazo']));if(spellReview.filter&&!mazos.has(spellReview.filter))mazos.set(spellReview.filter,cache.decks.find(d=>d.id===spellReview.filter)?.fullName||'Sin mazo');
+  const filtro=mazos.size>1||spellReview.filter?`<select id="mk-spell-deck" aria-label="Mazo"><option value="">Todos los mazos</option>${[...mazos].sort((a,b)=>a[1].localeCompare(b[1],'es')).map(([id,n])=>`<option value="${esc(id)}" ${id===spellReview.filter?'selected':''}>${esc(n.split('::').join(' › '))}</option>`).join('')}</select>`:'';
+  const barra=filtro||deshacer?`<div class="mk-orto-barra">${filtro}${deshacer?`<button type="button" data-action="spell-undo-fix">Deshacer</button>`:''}</div>`:'';
+  const lista=(t,L,b='')=>L.length?`<div class="mk-orto-tit"><h3>${t}<small>${L.length.toLocaleString('es-ES')} ${L.length===1?'palabra':'palabras'}</small></h3>${b}</div><div class="mk-orto-lista">${L.map(spellFilaHTML).join('')}</div>`:'';
+  return `${cab}<div class="mk-orto">${barra}${G.length?lista('Corrección segura',si,si.length>1?`<button type="button" class="mk-primary" data-action="spell-fix-all" ${spellReview.busy?'disabled':''}>${spellReview.busy?'Corrigiendo…':'Corregir todas'}</button>`:'')+lista('Para decidir',no):`<div class="mk-spell-empty"><b>Sin faltas pendientes</b>${spellReview.filter?'<p class="mk-muted">En este mazo.</p>':''}</div>`}<button type="button" class="mk-quiet mk-orto-re" data-action="spell-rescan">Volver a analizar</button></div>`;
 }
-function ignoreSpellReviewItem(cardId,field,word,dup){
-  // Palabra repetida («de de»): se recuerda solo en esa tarjeta. Antes el botón no hacía nada con ellas.
-  if(dup){loadSpellIgnores().add(spellIgnoreKey(cardId,field,'='+word));saveSpellIgnores();
-    spellReview.items=spellReview.items.filter(it=>!(it.kind==='duplicate'&&it.cardId===cardId&&it.field===field&&it.word===word));guardarPendientes();renderView();return;}
-  const w=String(word).toLowerCase();acceptSpellWord(w);spellStudy.cache.clear();
-  const n=new Set(spellReview.items.filter(it=>it.kind==='word'&&it.word.toLowerCase()===w).map(it=>it.cardId)).size;
-  spellReview.items=spellReview.items.filter(it=>!(it.kind==='word'&&it.word.toLowerCase()===w));
-  if(n>1)toast(`«${word}» ya no se marcará (${n} tarjetas)`);
-  guardarPendientes();if(!spellReview.items.some(it=>it.cardId===cardId))spellReview.selected.delete(cardId);
-  const items=spellVisibleItems();if(spellReview.index>=items.length)spellReview.index=Math.max(0,items.length-1);
-  renderView();
+function ignoreSpellGroup(g){
+  if(g.dup){for(const it of g.items)loadSpellIgnores().add(spellIgnoreKey(it.cardId,it.field,'='+it.word));saveSpellIgnores();const fuera=new Set(g.items);spellReview.items=spellReview.items.filter(it=>!fuera.has(it));}
+  else{const w=g.word.toLowerCase();acceptSpellWord(w);spellStudy.cache.clear();spellReview.items=spellReview.items.filter(it=>!(it.kind==='word'&&it.word.toLowerCase()===w));}
+  toast(`«${g.from}» ya no se marcará`);spellReview.open='';guardarPendientes();renderView();
 }
 async function refreshSpellCard(cardId){
   const card=cache.cards.find(c=>c.id===cardId);if(!card||view!=='spell')return;
   const fresh=spellIssuesForCard(card,(await analyzeManyInSpellWorker([{id:card.id,fields:spellCardFields(card),ignored:{}}],spellWhitelist()).catch(()=>({})))[card.id]||{});
   spellReview.items=[...spellReview.items.filter(it=>it.cardId!==cardId),...fresh];
-  const items=spellVisibleItems(),pos=items.findIndex(it=>it.cardId===cardId);
-  if(pos>=0)spellReview.index=pos;
-  else if(spellReview.index>=items.length)spellReview.index=Math.max(0,items.length-1);
   guardarPendientes();renderView();
 }
 async function saveSpellFields(card,fieldsPatch){
@@ -1949,30 +1878,20 @@ async function saveSpellFields(card,fieldsPatch){
   if(undoStack.length>100)undoStack.shift();saveUndo();
   await loadCache();sync?.schedule();
 }
-async function applySpellReviewFix(cardId,field,word,replacement){
-  // (9/12) Una corrección vale para todas las tarjetas donde la palabra está escrita igual.
-  const card=cache.cards.find(c=>c.id===cardId);if(!card)return;
-  const dup=String(replacement)==='';
-  const targets=dup?[card]:[...new Map(spellReview.items.filter(it=>it.kind==='word'&&it.word===word).map(it=>[noteForCard(cache.cards.find(c=>c.id===it.cardId)||card).id,cache.cards.find(c=>c.id===it.cardId)])).values()].filter(Boolean);
-  if(!targets.some(c=>c.id===cardId))targets.unshift(card);
-  if(spellReview.busy)return;spellReview.busy=true;let n;try{n=await fixWordInCards(targets,word,replacement,dup);}finally{spellReview.busy=false;}
-  if(!n){toast('Esa palabra ya no está en las tarjetas.');await refreshSpellCard(cardId);return;}
-  const ids=new Set(targets.map(c=>c.id));
-  spellReview.items=spellReview.items.filter(it=>!(ids.has(it.cardId)&&it.word===word&&(dup?it.kind==='duplicate':it.kind==='word')));
-  const items=spellVisibleItems();if(spellReview.index>=items.length)spellReview.index=Math.max(0,items.length-1);
-  toast(n>1?`Corregido en ${n} tarjetas: ${word} → ${replacement}`:`Corregido: ${word} → ${replacement||'(palabra repetida)'}`,{action:'Deshacer',onAction:()=>undoLastAnswer().catch(showError)});
-  guardarPendientes();renderView();
-}
 // Cambia «word» por «replacement» en todas las apariciones (escritas igual) de esas tarjetas, en una sola operación que
 // se deshace de una vez. Devuelve cuántas notas cambió.
-async function fixWordInCards(cards,word,replacement,dup=false){
-  const plans=[],seen=new Set();   // sin diccionario ni recuentos: ya se sabe qué palabra es y en qué tarjetas está
-  for(const card of cards){const note=noteForCard(card);if(seen.has(note.id))continue;seen.add(note.id);
+function fixWordInCards(cards,word,replacement,dup=false){return fixWords([{cards,word,replacement,dup}]);}
+async function fixWords(cambios){
+  const plans=[],porNota=new Map(),medios=new Map();   // sin diccionario ni recuentos: ya se sabe qué palabra es y en qué tarjetas está
+  for(const x of cambios)for(const card of x.cards){const note=noteForCard(card);let e=porNota.get(note.id);if(!e)porNota.set(note.id,e={card,note,xs:new Set()});e.xs.add(x);}
+  for(const {card,note,xs} of porNota.values()){
     const fields=spellCardFields(card),patch={};
-    for(const [f,v] of Object.entries(fields)){const issues=apariciones(String(v??''),word,dup);
-      if(!issues.length)continue;const fixed=applyCorrections(String(v??''),issues.map(x=>({...x,replacement:String(replacement)})));if(fixed.applied)patch[f]=fixed.text;}
+    for(const [f,v] of Object.entries(fields)){let t=String(v??'');
+      for(const x of xs){const issues=apariciones(t,x.word,x.dup);if(issues.length)t=applyCorrections(t,issues.map(i=>({...i,replacement:String(x.replacement)}))).text;}
+      if(t!==String(v??''))patch[f]=t;}
     if(!Object.keys(patch).length)continue;
-    const template=findCardTemplate(card,note,cache.templates),mediaNames=cache.media.filter(m=>!m.collectionId||!card.collectionId||m.collectionId===card.collectionId).map(m=>m.name).filter(Boolean);
+    const col=card.collectionId||'';if(!medios.has(col))medios.set(col,cache.media.filter(m=>!m.collectionId||!col||m.collectionId===col).map(m=>m.name).filter(Boolean));
+    const template=findCardTemplate(card,note,cache.templates),mediaNames=medios.get(col);
     const prepared=prepareNoteEdit({note,fields:{...(note.fields||{}),...patch},tags:note.tags||[],cards:cache.cards,notes:cache.notes,templates:cache.templates,mediaNames,templateId:template?.id||null,templateChanges:null});
     plans.push({cardId:card.id,noteId:note.id,beforeNote:structuredClone(note),cardsBefore:cache.cards.filter(c=>c.noteId===note.id&&!c.deletedAt).map(c=>structuredClone(c)),prepared,changedFields:Object.keys(patch)});}
   if(!plans.length)return 0;
