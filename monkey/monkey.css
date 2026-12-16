@@ -748,3 +748,4 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-deck-row .mk-expand:disabled{opacity:1;font:600 18px var(--bc);color:var(--mut)}
 @media(max-width:560px){.monkey-app .mk-menu-btn{width:40px;min-height:40px;padding:0;justify-content:center}.monkey-app .mk-menu-btn>span,.monkey-app .mk-menu-btn .mk-chev{display:none}}
 .monkey-app .mk-card-area:has(.mk-osc){background:#2c2c2e}
+.mk-result{cursor:pointer}.mk-search-hint:empty{display:none}
