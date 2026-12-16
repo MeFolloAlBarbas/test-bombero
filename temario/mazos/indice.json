@@ -88,6 +88,28 @@
   "cambios": "cambios/Extensión de Incendios de Vegetación α.json"
  },
  {
+  "tema": "Bloque II - Tema 08 - Rescate en accidentes de tráfico (DGT-APRAT) I",
+  "archivo": "Rescate en Accidentes de Tráfico I α.apkg.enc",
+  "nombre": "Rescate en Accidentes de Tráfico I α.apkg",
+  "mazo": "Proyecto α::Rescate en Accidentes de Tráfico I α",
+  "tipo": "principal",
+  "tarjetas": 318,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Rescate en Accidentes de Tráfico I α.json"
+ },
+ {
+  "tema": "Bloque II - Tema 08 - Rescate en accidentes de tráfico (DGT-APRAT) I",
+  "archivo": "Extensión de Rescate en Accidentes de Tráfico I α.apkg.enc",
+  "nombre": "Extensión de Rescate en Accidentes de Tráfico I α.apkg",
+  "mazo": "Proyecto α::Extensión de Rescate en Accidentes de Tráfico I α",
+  "tipo": "extension",
+  "tarjetas": 19,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Extensión de Rescate en Accidentes de Tráfico I α.json"
+ },
+ {
   "tema": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
   "archivo": "Conceptos Básicos de Electricidad α.apkg.enc",
   "nombre": "Conceptos Básicos de Electricidad α.apkg",
