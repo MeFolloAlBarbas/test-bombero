@@ -286,6 +286,10 @@ function revisarPalabra(word,spell,token){
     return {kind:'word',suggestions,safe:!!safe,replacement:safe||null,_len:safe?safe.length:0};
   }
 }
+// Dónde está una palabra concreta (escrita igual) en un HTML, sin diccionario: para corregirla en el acto.
+export function apariciones(html,word,dup=false){const src=String(html??''),tokens=tokenizeHtml(src);
+  if(dup)return duplicadas(src,tokens,[]).issues.filter(x=>x.word===word);
+  return tokens.filter(t=>t.word===word&&!isUrlContext(src,t)).map(t=>({...t,kind:'word'}));}
 function duplicadas(src,tokens,issues){
   // Palabras repetidas seguidas: «de de», «la la». Solo si están en el mismo texto y
   // separadas por espacios, para no borrar etiquetas ni formato.
