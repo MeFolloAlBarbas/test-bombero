@@ -1199,18 +1199,20 @@ async function pintaMia(){const c=tarjetaVista(),area=root&&$('.mk-card-area',ro
   area.append(b);}
 // Crece desde la esquina hasta ocupar la pantalla. Se cierra tocando, con Escape, espacio o Intro, o con el botón atrás.
 function verMia(b){const src=b.querySelector('img');if(!src||$('.mk-sheet-wrap',root))return;const w=document.createElement('div'),img=new Image();w.className='mk-sheet-wrap mk-mia-ver';w.tabIndex=-1;w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Tu imagen ampliada. Toca para cerrar');img.alt='Tu imagen';img.src=src.src;w.append(img);
+  const pie=document.createElement('div');pie.innerHTML='<button type="button">Cambiar</button><button type="button">Quitar</button>';const [cambia,quita]=pie.children,c=tarjetaVista();w.append(pie);
+  pie.onclick=e=>{e.stopPropagation();const x=e.target.closest('button');if(!x)return;fin();setTimeout(()=>{const f=laMia(c);if(x===cambia)hojaMia(true).catch(showError);else if(f)quitaMia(c,f).catch(showError);},220);};   // tras el cierre, para que el paso atrás del historial no cierre la hoja nueva
   const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches,vuela=inv=>{const a=b.getBoundingClientRect(),z=img.getBoundingClientRect();if(quieto||!z.width||!b.isConnected)return null;
     const de={transform:`translate(${a.left+a.width/2-z.left-z.width/2}px,${a.top+a.height/2-z.top-z.height/2}px) scale(${Math.max(a.width/z.width,a.height/z.height)})`,opacity:.3},L=[de,{transform:'none',opacity:1}];return img.animate(inv?L.reverse():L,{duration:inv?180:260,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});};
   const fin=()=>{document.removeEventListener('keydown',key,true);sheetHistoryDone(w);vuela(true);w.classList.remove('in');b.style.visibility='';setTimeout(()=>w.remove(),200);if(b.isConnected)b.focus({preventScroll:true});};
-  const key=e=>{if(['Escape',' ','Enter'].includes(e.key)){e.preventDefault();e.stopPropagation();fin();}};
+  const key=e=>{if(e.key==='Tab'){e.preventDefault();e.stopPropagation();(document.activeElement===cambia?quita:cambia).focus();}else if(e.key!=='Escape'&&pie.contains(e.target))e.stopPropagation();else if(['Escape',' ','Enter'].includes(e.key)){e.preventDefault();e.stopPropagation();fin();}};
   w.onclick=fin;document.addEventListener('keydown',key,true);root.append(w);sheetHistory(w);w.focus({preventScroll:true});
   (img.decode?.()||Promise.resolve()).catch(()=>{}).then(()=>{if(!w.isConnected)return;w.classList.add('in');vuela(false);b.style.visibility='hidden';});}
-async function hojaMia(){const c=tarjetaVista();if(!c||busy||editing)return;const hay=laMia(c),tactil=matchMedia('(pointer:coarse)').matches;
+async function hojaMia(cambia=false){const c=tarjetaVista();if(!c||busy||editing)return;const hay=laMia(c),tactil=matchMedia('(pointer:coarse)').matches;
   const elige=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{const f=inp.files[0];if(f)guardaMia(f,c).catch(showError);};inp.click();};
-  if(tactil&&!hay)return elige();   // en el móvil solo se coge de la galería (Pedro, 16/12)
+  if(tactil&&(!hay||cambia))return elige();   // en el móvil solo se coge de la galería (Pedro, 16/12)
   const pega=e=>{const f=[...(e.clipboardData?.items||[])].find(i=>i.kind==='file'&&i.type.startsWith('image/'))?.getAsFile();if(!f)return;e.preventDefault();const w=$('.mk-sheet-wrap',root);if(w)closeSheetEsc(w);guardaMia(f,c).catch(showError);};
   document.addEventListener('paste',pega);
-  const x=await sheet({title:hay?'Tu imagen':'Añadir tu imagen',text:'Sale al ver la respuesta de esta tarjeta. Solo la ves tú.',options:[{label:tactil?'Elegir de la galería':'Elegir una imagen',value:'archivo',primary:!hay&&!tactil},...(!tactil&&navigator.clipboard?.read?[{label:'Pegar',value:'pegar'}]:[]),...(hay?[{label:'Quitar la imagen',value:'quitar',danger:true}]:[]),{label:'Cancelar',value:null,quiet:true}]});
+  const x=await sheet({title:cambia?'Cambiar tu imagen':hay?'Tu imagen':'Añadir tu imagen',text:'Sale al ver la respuesta de esta tarjeta. Solo la ves tú.',options:[{label:tactil?'Elegir de la galería':'Elegir una imagen',value:'archivo',primary:(!hay||cambia)&&!tactil},...(!tactil&&navigator.clipboard?.read?[{label:'Pegar',value:'pegar'}]:[]),...(hay&&!cambia?[{label:'Quitar la imagen',value:'quitar',danger:true}]:[]),{label:'Cancelar',value:null,quiet:true}]});
   document.removeEventListener('paste',pega);const v=x?.value;if(!v)return;
   if(v==='quitar')return quitaMia(c,hay);
   if(v==='pegar'){let f=null;try{for(const i of await navigator.clipboard.read()){const t=i.types.find(t=>t.startsWith('image/'));if(t){f=await i.getType(t);break;}}}catch{throw new Error('El navegador no ha dejado leer lo copiado. Prueba con «Elegir».');}
