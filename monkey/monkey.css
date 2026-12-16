@@ -668,7 +668,8 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 /* Resumen de varios mazos importados (12/12) */
 .mk-imp-lote{list-style:none;margin:4px 0 12px;padding:0;font-size:14.5px}.mk-imp-lote li{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid var(--mk-line,rgba(127,127,127,.25))}.mk-imp-lote li:last-child{border-bottom:0}.mk-imp-todo{margin-right:auto;padding-left:0;white-space:nowrap}.mk-imp-lote b{font-weight:500;color:var(--mut,#777);font-variant-numeric:tabular-nums}.mk-imp-lote b.fuera{color:var(--wat,#b7791f)}.mk-imp-avisos{margin:0 0 10px;font-size:13.5px;color:var(--mut,#777)}
 .monkey-app .mk-trash-lista summary{cursor:pointer;padding:8px 0;font-size:13px;color:var(--mut,#888)}
-.monkey-app .mk-trash-lista .mk-trash-row span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.monkey-app .mk-trash-row>span{min-width:0;overflow-wrap:anywhere}.monkey-app .mk-trash-btns{flex:none}
+.monkey-app .mk-trash-carta{flex-direction:column;align-items:stretch;gap:14px;padding:14px 0}.monkey-app .mk-trash-carta p{margin:8px 0 0;white-space:pre-line;color:var(--mut,#888)}
 /* Pantalla principal por bloques (16/12) */
 .monkey-app .mk-cab{position:relative;width:40px;height:40px;min-height:0;padding:0;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--surf);color:var(--ink);box-shadow:none;cursor:pointer}
 .monkey-app .mk-b-cab{margin:0 0 6px}
