@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest?v=4">
-<link rel="stylesheet" href="monkey/monkey.css?v=1797423287">
+<link rel="stylesheet" href="monkey/monkey.css?v=1797423928">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -614,12 +614,13 @@ b.neg,.hd-sem h3 b.neg{color:var(--kot)}
 .cw{display:flex;justify-content:center;gap:26px;margin:18px 0 6px}
 .pila{--c:46px;--x:min(3px,9px/max(1,var(--n) - 1));--y0:min(11px,24px/max(1,var(--n) - 1));--y:var(--y0);position:relative;display:flex;align-items:center;gap:calc(12px + (var(--n) - 1)*var(--x));height:calc(var(--c) + (var(--n) - 1)*var(--y0));font-weight:600}
 .pila::before{content:"";flex:none;width:var(--c)}
-.carta{position:absolute;left:0;top:0;width:var(--c);height:var(--c);min-height:0;margin:0;padding:0;border:0;border-radius:12px;background:none;cursor:pointer;transform:translate(calc(var(--i)*var(--x)),calc(var(--i)*var(--y)));transition:transform .28s cubic-bezier(.16,1,.3,1);box-shadow:0 0 0 1.5px var(--bg),0 3px 8px rgba(0,0,0,.3)}
-.carta::after{content:"";position:absolute;inset:-3px}
+.carta{position:absolute;left:0;top:0;width:var(--c);height:var(--c);min-height:0;margin:0;padding:0;border:0;border-radius:12px;background:none;cursor:pointer;transform:translate(calc(var(--i)*var(--x)),calc(var(--i)*var(--y) + var(--d,0px))) rotate(calc((var(--i) - (var(--n) - 1)/2)*var(--g,0deg)));transition:transform .42s cubic-bezier(.25,1.25,.4,1)}
 .hchu{margin-left:auto;align-self:center}.hchu .cw{margin:0}.hchu .pila{--c:40px;--x:min(3px,9px/max(1,var(--n) - 1));--y0:min(9px,16px/max(1,var(--n) - 1));gap:calc((var(--n) - 1)*var(--x));padding-right:calc((var(--n) - 1)*var(--x))}
-.pila.abre,.pila:has(:focus-visible){z-index:31;--y:min(var(--c) + 4px,250px/max(1,var(--n) - 1))}
-@media(hover:hover){.pila:hover{z-index:31;--y:min(var(--c) + 4px,250px/max(1,var(--n) - 1))}.carta:hover{z-index:1}.carta:hover .asc{transform:scale(1.14)}}
-.carta .asc{transition:transform .18s ease}.carta:focus-visible{outline:2px solid var(--nvac);outline-offset:2px;z-index:1}
+/* Al señalarla, la baraja solo se afloja; la carta señalada se ve porque las de debajo se apartan (sin subirla por encima, para no tapar la siguiente) */
+.pila.abre,.pila:has(:focus-visible){z-index:31;--x:min(4px,16px/max(1,var(--n) - 1));--y:min(17px,84px/max(1,var(--n) - 1));--g:min(2deg,8deg/max(1,var(--n) - 1))}
+.carta:focus-visible~.carta{--d:13px}.carta:focus-visible{outline:2px solid var(--nvac);outline-offset:2px}
+@media(hover:hover){.pila:not(:has(.carta:only-of-type)):hover{z-index:31;--x:min(4px,16px/max(1,var(--n) - 1));--y:min(17px,84px/max(1,var(--n) - 1));--g:min(2deg,8deg/max(1,var(--n) - 1))}.carta:hover~.carta{--d:13px}.carta:hover .asc{transform:translateX(-3px) scale(1.05)}}
+.carta .asc{box-shadow:inset 0 0 0 1px rgba(143,201,203,.22),0 0 0 1.5px var(--bg),0 3px 8px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.25,1.25,.4,1)}
 @media(prefers-reduced-motion:reduce){.carta,.carta .asc{transition:none}}
 .hoja{text-align:center}.hoja>.asc{margin:0 auto 12px}.hoja h3{font:800 28px/1.05 var(--bc);margin:0 0 6px;padding:0;overflow-wrap:anywhere}.hoja p{margin:0 0 14px;color:var(--mut);font-size:15px}
 .hoja .vic{font-weight:600;min-height:48px;margin:0 0 8px}.hoja>.btn{align-self:center;margin-top:10px}
@@ -833,7 +834,7 @@ html.hv-on{overflow:hidden}
 .priv2{color:var(--mut);text-decoration:none;font-size:12px;opacity:.8;padding:8px 6px}.priv2:hover{opacity:1;color:var(--ink)}
 .priv2:focus-visible{outline:2px solid var(--nvac);outline-offset:2px;border-radius:6px}
 </style>
-<script>const APPV='1797423287';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
+<script>const APPV='1797423928';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>try{var t=localStorage.getItem('bm-tema');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
@@ -841,11 +842,11 @@ html.hv-on{overflow:hidden}
 <header><div class="in"><span class="masc"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">Test Bombero Madrid</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Bombero Especialista Madrid: cambiar oposición">Bombero Especialista Madrid <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false" hidden>CPEIS Toledo</button><button type="button" role="menuitemradio" data-opo="asturias" aria-checked="false" hidden>Bombero SEPA Asturias</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Monkey</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page')})()</script>
 <main id="app"><p class="empty" role="status">Cargando preguntas…</p></main>
 <script src="firebase-config.js"></script>
-<script src="dia.js?v=1797423287"></script>
-<script src="texto.js?v=1797423287"></script>
-<script src="ascii.js?v=1797423287"></script>
-<script src="progreso.js?v=1797423287"></script>
-<script src="banco.js?v=1797423287"></script>
+<script src="dia.js?v=1797423928"></script>
+<script src="texto.js?v=1797423928"></script>
+<script src="ascii.js?v=1797423928"></script>
+<script src="progreso.js?v=1797423928"></script>
+<script src="banco.js?v=1797423928"></script>
 <script>
 {
 const LS='bm-test-v1',HOURS=Dia.HORAS;
@@ -1913,7 +1914,7 @@ function tarjetas(){
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty" role="status">Abriendo Monkey…</p>';}
       slot.replaceWith(el);
       fotoMonkey(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797423287').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797423928').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();return}
