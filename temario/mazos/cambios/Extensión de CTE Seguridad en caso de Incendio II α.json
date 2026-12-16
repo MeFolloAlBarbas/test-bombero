@@ -31,6 +31,21 @@
    "importantes": [],
    "retiradas": [],
    "sustituidas": {}
+  },
+  {
+   "version": "1.2",
+   "fecha": "2026-12-16",
+   "tipo": "menor",
+   "motivo": "Barrido del 16/12: «+ de» y números en cifra, amarillos corregidos y tablas estrechas con la casilla marcada, legibles en el móvil",
+   "cuentas": {
+    "activas": 12
+   },
+   "añadidas": [],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }

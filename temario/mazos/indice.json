@@ -346,9 +346,9 @@
   "nombre": "CTE Seguridad en caso de Incendio I α.apkg",
   "mazo": "Proyecto α::CTE Seguridad en caso de Incendio I α",
   "tipo": "principal",
-  "tarjetas": 321,
+  "tarjetas": 322,
   "actualizado": "2026-12-16",
-  "version": "1.1",
+  "version": "1.2",
   "cambios": "cambios/CTE Seguridad en caso de Incendio I α.json"
  },
  {
@@ -359,7 +359,7 @@
   "tipo": "extension",
   "tarjetas": 7,
   "actualizado": "2026-12-16",
-  "version": "1.1",
+  "version": "1.2",
   "cambios": "cambios/Extensión de CTE Seguridad en caso de Incendio I α.json"
  },
  {
@@ -370,7 +370,7 @@
   "tipo": "principal",
   "tarjetas": 244,
   "actualizado": "2026-12-16",
-  "version": "1.1",
+  "version": "1.2",
   "cambios": "cambios/CTE Seguridad en caso de Incendio II α.json"
  },
  {
@@ -381,7 +381,7 @@
   "tipo": "extension",
   "tarjetas": 12,
   "actualizado": "2026-12-16",
-  "version": "1.1",
+  "version": "1.2",
   "cambios": "cambios/Extensión de CTE Seguridad en caso de Incendio II α.json"
  }
 ]
