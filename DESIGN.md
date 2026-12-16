@@ -138,7 +138,7 @@ Como mucho hay un botón principal por pantalla.
 ## Registro de cambios
 
 - **16/12/2026:** Monkey, Comunidad, Ranking y Perfil ya no llevan su nombre en grande: lo dice el menú. Queda un `h2.sr` para lectores de pantalla. En Comunidad, la onda y «Publicar» comparten fila.
-- **16/12/2026:** tarjetas de Monkey: fundido de 0,09 s (`startViewTransition` dentro del marco) al mostrar la respuesta y al pasar de tarjeta; lo que no cambia se queda quieto y la imagen llega ya colocada. Con `prefers-reduced-motion`, en seco.
+- **16/12/2026:** tarjetas de Monkey: cambio en seco y al instante, sin fundido (se probó el 16/12 y Pedro prefirió la velocidad de Anki); la imagen llega ya decodificada, sin salto de altura.
 - **16/12/2026:** cada opción sin responder lleva una × a la derecha (Hoy y Comunidad). La tacha y la atenúa; otro toque lo quita. La opción tachada se puede elegir igual, y al responder desaparecen las × y los tachados.
 - **16/12/2026:** en la Comunidad, al responder, cada opción enseña qué porcentaje de la gente la eligió, con su barra, como en las preguntas del día (sustituye a «Acierta el N %»).
 - **16/12/2026:** la píldora de la oposición pasa a título sin fondo (Pedro: la píldora «no pega con la estética»).
