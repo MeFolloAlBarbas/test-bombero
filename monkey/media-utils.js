@@ -17,3 +17,11 @@ export function sniffMediaBytes(bytes){
 }
 
 export const EDITOR_MEDIA_MAX_BYTES=64*1024**2;
+
+// ---- Imagen propia de cada tarjeta (16/12, opción 2 de Pedro) ----
+// El enlace va en la ficha del archivo (driveFiles['m:'+id].tj = id de la tarjeta): ya viaja entre dispositivos y no toca el mazo.
+export const MIAS='mias';
+/** La imagen vigente de una tarjeta: {key, ...ficha} o null. Si dos dispositivos pusieron una a la vez, la más reciente. */
+export function miaDe(files,cardId){let r=null;for(const [key,f] of Object.entries(files||{}))if(f?.tj===cardId&&!f.del&&(!r||(f.t||0)>(r.t||0)))r={key,...f};return r;}
+/** Medidas para que el lado largo no pase de `max`, sin agrandar. */
+export function encoge(w,h,max=1600){const q=Math.min(1,max/Math.max(w,h,1));return [Math.max(1,Math.round(w*q)),Math.max(1,Math.round(h*q))];}
