@@ -137,6 +137,7 @@ Como mucho hay un botón principal por pantalla.
 
 ## Registro de cambios
 
+- **16/12/2026:** tarjetas de Monkey: fundido de 0,14 s (`startViewTransition` dentro del marco) al mostrar la respuesta y al pasar de tarjeta; lo que no cambia se queda quieto y la imagen llega ya colocada. Con `prefers-reduced-motion`, en seco.
 - **16/12/2026:** cada opción sin responder lleva una × a la derecha (Hoy y Comunidad). La tacha y la atenúa; otro toque lo quita. La opción tachada se puede elegir igual, y al responder desaparecen las × y los tachados.
 - **16/12/2026:** en la Comunidad, al responder, cada opción enseña qué porcentaje de la gente la eligió, con su barra, como en las preguntas del día (sustituye a «Acierta el N %»).
 - **16/12/2026 · v6.2**: al cargar no sale «Cargando…», sino la silueta de la pantalla que llega (`esq(texto, tipo)` en `index.html`: Comunidad, Ranking, Monkey, Hoy y lista), con su título de verdad desde el principio. Late despacio; con `prefers-reduced-motion`, quieta. A los 8 s avisa: «Está tardando más de lo normal». El texto de carga queda solo para lectores de pantalla.
