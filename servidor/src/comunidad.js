@@ -115,6 +115,11 @@ export async function atenderComunidad(req, env, { fecha, ahora, responder }) {
       if (f.pid === y.pid) throw new Fallo(403, 'Es tu pregunta.');
       if (!MOTIVOS.includes(b.motivo)) throw new Fallo(400, 'Elige un motivo.');
       await db.prepare('INSERT INTO com_denuncias (id, pid, motivo, t) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (id, pid) DO UPDATE SET motivo = ?3').bind(f.id, y.pid, b.motivo, ahora).run();
+    } else if (ruta === '/editar') {
+      if (f.pid !== y.pid) throw new Fallo(403, 'Solo puede editarla quien la escribió.');
+      // Solo las explicaciones: la pregunta, las respuestas y la correcta se quedan como estaban al responder los demás.
+      const p = validar({ ...f, o: JSON.parse(f.o), porque: b.porque, ojo: b.ojo });
+      await db.prepare('UPDATE com_preguntas SET porque = ?2, ojo = ?3 WHERE id = ?1').bind(f.id, p.porque, p.ojo).run();
     } else if (ruta === '/borrar') {
       if (f.pid !== y.pid && !await esAdmin(y)) throw new Fallo(403, 'Solo puede borrarla quien la escribió.');
       await db.batch(['com_respuestas', 'com_votos', 'com_denuncias', 'com_preguntas'].map(t => db.prepare(`DELETE FROM ${t} WHERE id = ?1`).bind(f.id)));
