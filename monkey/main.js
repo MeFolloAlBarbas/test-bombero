@@ -171,17 +171,18 @@ function libraryHTML(){treeSnapshot=buildTree(cache.decks.filter(d=>!d.deletedAt
   const pie=`<div class="mk-drop" data-dropzone><span>Arrastra aquí un .apkg o .colpkg</span></div>${sugerenciaHTML()}${fueraRepartoHTML()}`;
   if(bloque)return `<div class="mk-b-cab"><button class="mk-back" data-action="bloque" data-id="0">‹ Monkey</button></div>${aviso}${totalHTML(bloque,BLOQUES[bloque])}<div class="mk-deck-list">${treeRows(B[bloque])}</div>${pie}`;
   const rows=temario?'':treeRows(treeSnapshot);
-  return `${erratasHTML()}${driveNoticeHTML()}${aviso}${temario||rows?totalHTML(0,''):''}${temario?`<div class="mk-puertas">${B.map((l,i)=>i&&(i<4||l.length)?puertaHTML(i,l.length):'').join('')}</div>`:rows?`<div class="mk-deck-list">${rows}</div>`:`<div class="mk-empty"><h3>No hay mazos todavía</h3></div>`}${pie}${nuevo}`;}
-// Pantalla principal por bloques del temario (Pedro, 16/12: «tres puertas»). bloque: 0 = las puertas; 1 a 4 = dentro de una.
+  return `${erratasHTML()}${driveNoticeHTML()}${aviso}${temario||rows?totalHTML(0,''):''}${temario?`<div class="mk-puertas">${[1,2,3].map(i=>puertaHTML(i,B[i].length)).join('')}</div>${B[4].length?`<div class="mk-deck-list mk-fuera">${treeRows(B[4])}</div>`:''}`:rows?`<div class="mk-deck-list">${rows}</div>`:`<div class="mk-empty"><h3>No hay mazos todavía</h3></div>`}${pie}${nuevo}`;}
+// Pantalla principal por bloques del temario (Pedro, 16/12: «tres puertas»). bloque: 0 = las puertas; 1 a 3 = dentro de una.
+// El 4 son los mazos de fuera del temario: sin puerta (Pedro: «no quiero lo de Mis mazos»), en filas debajo.
 // «bloque:N» vale como identificador de mazo para estudiar (collectDesc); «bloque:0» son todos.
-const BLOQUES=['Monkey','Bomberil','Legislación','Edificaciones','Mis mazos'];let bloque=0;
+const BLOQUES=['Monkey','Bomberil','Legislación','Edificaciones',''];let bloque=0;
 function bloques(){const B=BLOQUES.map(()=>[]),tiene=d=>posTema(d)<1e6||d.children.some(tiene);
   const mira=d=>{if(!nodoVisible(d))return;if(posTema(d)<1e6)B[Math.floor(posTema(d)/1000)].push(d);
     else if(d.children.some(tiene)){if(cache.cards.some(c=>c.deckId===d.id&&!c.deletedAt))B[4].push({...d,children:[],suelto:true});d.children.forEach(mira);}   // la carpeta del temario: sus tarjetas sueltas, aparte
     else B[4].push(d);};
   treeSnapshot.forEach(mira);return B;}
 function idsBloque(n){const out=[],anda=d=>{if(extOculta(d))return;out.push(d.id);d.children.forEach(anda);};bloques().forEach((l,i)=>{if(!n||n===i)l.forEach(anda);});return out;}
-const ICON_B=['','<path d="M12 3c.6 3.2 4.8 5.2 4.8 10a4.8 4.8 0 0 1-9.6 0c0-1.9.8-3.1 1.7-4.2.3 1.3 1 2 1.8 2.2C10.3 8.200 10.8 5 12 3Z"/>','<path d="M12 4v16M7.5 20h9M5 7h14M5 7l-2.5 6h5ZM19 7l-2.5 6h5Z"/>','<path d="M4 20.5v-14l8-3v17M12 9.5h8v11M2.5 20.5h19M7 9.5h2M7 13h2M7 16.5h2M15 13h2M15 16.5h2"/>','<path d="M3.5 18.5v-12A1.5 1.5 0 0 1 5 5h4l2 2.5h8A1.5 1.5 0 0 1 20.5 9v9.5A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5Z"/>'];
+const ICON_B=['','<path d="M12 3c.6 3.2 4.8 5.2 4.8 10a4.8 4.8 0 0 1-9.6 0c0-1.9.8-3.1 1.7-4.2.3 1.3 1 2 1.8 2.2C10.3 8.200 10.8 5 12 3Z"/>','<path d="M12 4v16M7.5 20h9M5 7h14M5 7l-2.5 6h5ZM19 7l-2.5 6h5Z"/>','<path d="M4 20.5v-14l8-3v17M12 9.5h8v11M2.5 20.5h19M7 9.5h2M7 13h2M7 16.5h2M15 13h2M15 16.5h2"/>'];
 const sumaC=c=>c.new+c.learning+c.review;
 function totalHTML(n,titulo){const c=dueCountsFor(scopeCon('bloque:'+n));
   return `<div class="mk-b-total">${titulo?`<h2>${titulo}</h2>`:''}<b>${sumaC(c)}</b><span class="hoy">para hoy</span><div class="mk-b-n">${countsSpans(c)}</div><button class="mk-primary mk-b-ir" data-action="study-deck" data-id="bloque:${n}">Estudiar</button></div>`;}

@@ -748,3 +748,4 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-add-wrap .mk-pop{left:0;right:auto;top:auto;bottom:calc(100% + 6px);background:var(--surf);border-color:var(--line);box-shadow:var(--sh2)}.monkey-app .mk-add-wrap .mk-pop button{color:var(--ink);box-shadow:none;text-transform:none;letter-spacing:0}.monkey-app .mk-add-wrap .mk-pop button:hover{background:var(--card)}
 .monkey-app .mk-deck-row .mk-expand:disabled{opacity:1;font:600 18px var(--bc);color:var(--mut)}
 @media(max-width:560px){.monkey-app .mk-menu-btn{width:40px;min-height:40px;padding:0;justify-content:center}.monkey-app .mk-menu-btn>span,.monkey-app .mk-menu-btn .mk-chev{display:none}}
+.monkey-app .mk-fuera{margin-top:18px}
