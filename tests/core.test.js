@@ -9,9 +9,9 @@ test('revisión nominal 15: Otra vez 15 min, Difícil 14 d, Bien 16 d',()=>{cons
 test('reaprendizaje congela intervalo y recupera H/G',()=>{const r=answerCard({id:'c',phase:'review',nominalInterval:15},'again',Date.UTC(2026,11,1,10));assert.equal(r.card.phase,'relearning');assert.equal(r.card.frozenInterval,15);const g=answerCard(r.card,'good',Date.UTC(2026,11,1,10)+900000);assert.equal(g.card.phase,'review');assert.equal(g.card.nominalInterval,9);});
 test('intervalos de días vencen a medianoche local',()=>{const start=Date.UTC(2026,10,6,14,30);const r=dueFromInterval(start,DAY_MS,{0:0,1:1,2:1,3:1,4:1,5:1,6:1},'Europe/Madrid');assert.equal(r.dueDay,'2026-11-07');assert.equal(r.dueAt,instantForDayStart('2026-11-07','Europe/Madrid'));});
 test('calendario omite domingo descanso',()=>{const start=Date.UTC(2026,10,7,14);const r=dueFromInterval(start,DAY_MS,{0:0,1:1,2:1,3:1,4:1,5:1,6:1},'Europe/Madrid');assert.equal(r.dueDay,'2026-11-09');});
-test('contadores excluyen suspendidas, huérfanas y conflictos',()=>{const cards=[{id:'1',deckId:'a',phase:'new'},{id:'2',deckId:'b',phase:'learning'},{id:'3',deckId:'b',phase:'review'},{id:'4',deckId:'b',phase:'review',suspended:true},{id:'5',deckId:'b',phase:'new',orphan:true}];assert.deepEqual(countDeckCards(cards,'a',['b']),{new:1,learning:1,review:1});});
+test('contadores excluyen suspendidas, huérfanas y conflictos',()=>{const cards=[{id:'1',deckId:'a',phase:'new'},{id:'2',deckId:'b',phase:'learning'},{id:'3',deckId:'b',phase:'review',nominalInterval:16},{id:'4',deckId:'b',phase:'review',suspended:true},{id:'5',deckId:'b',phase:'new',orphan:true}];assert.deepEqual(countDeckCards(cards,'a',['b']),{new:1,learning:1,review:1});});
 test('zona horaria y cambio DST producen días locales correctos',()=>{const a=instantForDayStart('2026-03-29','Europe/Madrid'),b=instantForDayStart('2026-03-30','Europe/Madrid');assert.equal(b-a,23*3600000);assert.equal(localDayKey(a,'Europe/Madrid'),'2026-03-29');});
-test('tarjetas enterradas se excluyen solo hasta el día de liberación',()=>{const c={phase:'review',buried:true,buriedUntilDay:'2026-12-02'};assert.equal(classifyCard(c,'2026-12-02'),null);assert.equal(classifyCard(c,'2026-12-03'),'review');});
+test('tarjetas enterradas se excluyen solo hasta el día de liberación',()=>{const c={phase:'review',nominalInterval:16,buried:true,buriedUntilDay:'2026-12-02'};assert.equal(classifyCard(c,'2026-12-02'),null);assert.equal(classifyCard(c,'2026-12-03'),'review');});
 
 // ---- Algoritmo v2 (2/12) ----
 const T=Date.UTC(2026,11,1,10),D=86400000;
@@ -45,6 +45,8 @@ test('verde desde el 70 % del plazo máximo (9/12)', async ()=>{
   assert.equal(classifyCard({phase:'learning',nominalInterval:11}),'learning','11 días de 16 aún es roja');
   assert.equal(classifyCard({phase:'learning',nominalInterval:12}),'review','12 días de 16 (más del 70 %) ya es verde');
   assert.equal(classifyCard({phase:'relearning',nominalInterval:14}),'learning','reaprendiendo sigue roja');
+  assert.equal(classifyCard({phase:'review',nominalInterval:3}),'learning','de repaso con 3 días (vuelve de reaprender) sigue roja');
+  assert.equal(classifyCard({phase:'review',nominalInterval:16}),'review','de repaso con el máximo es verde');
   setTopeVerde(30);assert.equal(classifyCard({phase:'learning',nominalInterval:12}),'learning','con tope 30, hace falta más de 21');
   setTopeVerde(16);
 });
