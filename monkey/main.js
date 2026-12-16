@@ -926,8 +926,9 @@ function planActive(){const p=cache?.settings?.loadPlan;return !!(p&&p.end>=toda
 // Los mazos que entran después de repartir no se quedan esperando: se suman al reparto sin rehacerlo. Lo que ya tenías
 // sigue igual (las atrasadas movidas no se tocan) y las nuevas se reparten encima, rellenando primero los días más ligeros.
 // Se proponen dos finales: el mismo del reparto (más carga al día) o el primero con el que tu día más cargado no sube.
-function parkedNew(){const pd=planDecks();if(!pd)return {n:0,decks:[]};const t=todayKey(),by=new Map();
-  for(const c of cache.cards)if(c.phase==='new'&&!pd.has(c.deckId)&&!c.conflict&&classifyCard(c,t))by.set(c.deckId,(by.get(c.deckId)||0)+1);
+// Las extensiones desenchufadas no cuentan (16/12): se enchufan cuando la persona quiere, y entonces sí se avisa.
+function parkedNew(){const pd=planDecks();if(!pd)return {n:0,decks:[]};const t=todayKey(),by=new Map(),fuera=new Set(cache.decks.filter(d=>!d.extOn&&extOculta(d)).map(d=>d.id));
+  for(const c of cache.cards)if(c.phase==='new'&&!pd.has(c.deckId)&&!fuera.has(c.deckId)&&!c.conflict&&classifyCard(c,t))by.set(c.deckId,(by.get(c.deckId)||0)+1);
   return {n:[...by.values()].reduce((a,b)=>a+b,0),decks:[...by.keys()]};}
 function planAddLoad(days,extraDecks){const pd=planDecks()||new Set();
   return planLoad({cards:cache.cards,today:todayKey(),days,studyDays:true,config:cache.settings,costs:cache.observedCosts||{},fail:failRates(),overdue:false,introducedToday:introducedToday(),deckIds:new Set([...pd,...extraDecks])});}
