@@ -280,7 +280,7 @@ export function analyzeHtml(html,{spell,whitelist=BASE_WHITELIST,ignoredWords=ne
     const suggestions=FRECUENTES.size?ordenarPorContexto(word,m.suggestions,vecino(k-1),vecino(k+1)):m.suggestions;
     issues.push({...token,...m,suggestions});
   }
-  return duplicadas(src,tokens,issues);
+  return duplicadas(src,tokens,issues,w=>spell.check(w));
 }
 // Lo que se sabe de una palabra, sin su posición: null si está bien; si no, sus sugerencias.
 function revisarPalabra(word,spell,token){
@@ -309,7 +309,7 @@ function revisarPalabra(word,spell,token){
 export function apariciones(html,word,dup=false){const src=String(html??''),tokens=tokenizeHtml(src);
   if(dup)return duplicadas(src,tokens,[]).issues.filter(x=>x.word===word);
   return tokens.filter(t=>t.word===word&&!isUrlContext(src,t)).map(t=>({...t,kind:'word'}));}
-function duplicadas(src,tokens,issues){
+function duplicadas(src,tokens,issues,existe=()=>true){
   // Palabras repetidas seguidas: «de de», «la la». Solo si están en el mismo texto y
   // separadas por espacios, para no borrar etiquetas ni formato.
   for(let k=1;k<tokens.length;k++){
@@ -318,6 +318,8 @@ function duplicadas(src,tokens,issues){
     if(a.word.toLowerCase()!==b.word.toLowerCase())continue;
     const sigla=w=>w===w.toUpperCase();if(sigla(a.word)!==sigla(b.word))continue;   // «el DB-SE se completa»: una sigla y una palabra
     if(!/^\s+$/u.test(src.slice(a.end,b.start)))continue;
+    if(/^\p{Lu}/u.test(a.word)&&b.word===b.word.toLowerCase()&&!existe(b.word))continue;   // nombre científico: «Natrix natrix»
+    if(b.word==='para'&&tokens[k-2]?.word.toLowerCase()==='se')continue;   // «cuándo se para para evaluar»
     if(issues.some(x=>x.kind==='duplicate'&&x.start===a.end&&x.end===b.end))continue;
     issues.push({word:b.word,start:a.end,end:b.end,kind:'duplicate',suggestions:[],safe:true,replacement:''});
   }
