@@ -906,6 +906,7 @@ button.cara{position:relative;padding:0;margin:0;border:0;background:none;cursor
 <main id="app"><p class="sr" role="status">Cargando preguntas…</p></main>
 <script src="firebase-config.js"></script>
 <script src="dia.js?v=1797458813"></script>
+<script src="temas.js?v=1"></script>
 <script src="texto.js?v=1797458813"></script>
 <script src="ascii.js?v=1797458813"></script>
 <script src="cuenta.js?v=1797458813"></script>
@@ -1863,9 +1864,6 @@ function tarjetasLista(){
     if(!(q.id in resp)&&pendienteHoyOFuturo(q.id))continue;vistos.add(q.id);L.push({q,tu:resp[q.id],t,g:true,nr:!(q.id in resp)})}
   return L.sort((a,b)=>b.t-a.t)}
 const TJ={idx:0};
-// Grupos de Fallos (Pedro, 16/12), en su orden. Lo que no está en la lista es Bomberil; Edificaciones lleva II-11 a II-14, como en Monkey.
-const GRUPOS_FALLOS={'Legislación':['Constitución','Estatuto CAM','Régimen local','Haciendas locales','EBEP','Procedimiento administrativo','Igualdad','PRL','Reglamento Bomberos','Protección civil'],'CTE + Vehículos':['CTE DB-SI','Vehículos'],'Bomberil':[],'Edificaciones':['Edificaciones','Técnicas de estabilización']};
-const grupoFallo=t=>Object.keys(GRUPOS_FALLOS).find(g=>GRUPOS_FALLOS[g].includes(t))||'Bomberil';
 function tjMover(d){const i=TJ.idx+d;if(TJ.busy||i<0||i>=(TJ.n||0))return;const wr=document.getElementById('tjW');const ir=()=>{TJ.idx=i;TJ.dir=d;tarjetas();TJ.dir=0;TJ.busy=false};if(!wr||matchMedia('(prefers-reduced-motion:reduce)').matches){ir();return}TJ.busy=true;wr.classList.add('tj-out');setTimeout(ir,270)}
 document.addEventListener('keydown',e=>{if(GL.sub!=='tj'&&location.hash.startsWith('#repaso'))return;if(e.repeat&&location.hash.startsWith('#repaso')&&[' ','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();return}if(GL.sub==='glos'||!location.hash.startsWith('#repaso')||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||''))return;const cd=document.getElementById('tjC');if(!cd)return;
   // (8/12) En Fallos la respuesta larga se desplaza con las flechas del ordenador; sin barra visible.
@@ -1889,8 +1887,8 @@ function tarjetas(){
   if(GL.sub==='err'){app.innerHTML=seg+erratasHtml();return}
   if(GL.sub==='nor'){app.innerHTML=seg+normasHtml();return}
   // Fallos por grupos (16/12): se filtra con las píldoras; sin elegir, todas.
-  const T=tarjetasLista(),grupos=Object.keys(GRUPOS_FALLOS).map(g=>[g,T.filter(x=>grupoFallo(x.q.t)===g).length]).filter(g=>g[1]);if(!grupos.some(g=>g[0]===TJ.grupo))TJ.grupo='';
-  const L=TJ.grupo?T.filter(x=>grupoFallo(x.q.t)===TJ.grupo):T;if(TJ.idx>=L.length)TJ.idx=0;const c=L[TJ.idx],corrido=app.querySelector('.tj-grupos')?.scrollLeft||0;
+  const T=tarjetasLista(),grupos=Temas.GRUPOS.map(g=>[g,T.filter(x=>Temas.grupo(x.q.t)===g).length]).filter(g=>g[1]);if(!grupos.some(g=>g[0]===TJ.grupo))TJ.grupo='';
+  const L=TJ.grupo?T.filter(x=>Temas.grupo(x.q.t)===TJ.grupo):T;if(TJ.idx>=L.length)TJ.idx=0;const c=L[TJ.idx],corrido=app.querySelector('.tj-grupos')?.scrollLeft||0;
   const filtro=grupos.length>1?`<div class="gl-ts tj-grupos" data-noswipe role="group" aria-label="Filtrar por grupo">${[['',T.length],...grupos].map(([g,n])=>`<button type="button" data-grupo="${g}" class="${g===TJ.grupo?'on':''}" aria-pressed="${g===TJ.grupo}">${g||'Todas'} <small>${n}</small></button>`).join('')}</div>`:'';
   if(!c){app.innerHTML=seg+'<div class="tj-empty">Aquí irán las que falles, dejes en blanco o guardes.</div>';return}
   const tq=c.q.tq||c.q.q,ta=c.q.ta||OT(c.q,c.q.c);
@@ -2062,8 +2060,6 @@ async function comunidad(){run=null;homeBtn.hidden=true;if(COM.pid!==PID){COM.d=
   if(!FS||!FS.bound||Date.now()-COM.t<6e4)return;   // al terminar de conectar se vuelve a pintar esta pantalla
   try{const d=await comApi('');COM.d=d;COM.t=Date.now();if(location.hash==='#comunidad'&&!app.querySelector('.com-f'))comPinta()}
   catch(e){if(location.hash!=='#comunidad'||COM.d)return;app.innerHTML=`<p class="empty" role="alert">${esc(e.message)}</p><button type="button" class="go" id="comOtra">Volver a intentarlo</button>`;document.getElementById('comOtra').onclick=comunidad}}
-// Temas en el orden del Anexo III de las bases (los nombres no son los de las preguntas de la web: ANETVA y NTP van aparte).
-const COM_TEMAS='Constitución|Estatuto CAM|Régimen local|Haciendas locales|EBEP|Procedimiento administrativo|Igualdad|PRL|Teoría del fuego|Incendios de interior|Hidráulica|Incendios de vegetación|Trabajos verticales (ANETVA)|Tráfico (APRAT)|Apícola|Ascensores|Edificaciones|Técnicas de estabilización|Accesos forzados|Arbolado urbano|NRBQ|Electricidad|Instalaciones eléctricas|ACS|Gas y GLP|Agua fría|Trabajos verticales (NTP)|EPI|Corte y soldadura|Sanitario (SVB)|Atención sanitaria|Patología cardiovascular|Síntomas clínicos|Reglamento Bomberos|Protección civil|CTE DB-SI|Vehículos'.split('|');
 const comCampo=(g,k,t,n,f)=>`<label><span class="l">${t}<small></small></span><textarea name="${k}" rows="${f}" maxlength="${n}" ${k==='ojo'?'':'required'}>${esc(g[k]||'')}</textarea></label>`;
 const comCuenta=f=>f.querySelectorAll('textarea').forEach(t=>t.previousElementSibling.querySelector('small').textContent=`${t.value.length}/${t.maxLength}`);
 // Solo las explicaciones: cambiar la pregunta o las respuestas falsearía lo que otros ya han respondido.
@@ -2078,7 +2074,7 @@ function comEdita(p){
 function comNueva(){let g={};try{g=JSON.parse(lsGet('com-borrador'))||{}}catch(e){}
   app.innerHTML=`<div class="com"><button type="button" class="com-atras" id="comAtras">‹ Comunidad</button><form class="com-f"><div class="com-cab"><h2>Tu pregunta</h2></div>${comCampo(g,'q','Pregunta',160,2)}
   <fieldset><legend class="l">Respuestas, marca la correcta</legend>${[0,1,2].map(i=>`<div class="com-r"><input type="radio" name="c" value="${i}" aria-label="La respuesta ${i+1} es la correcta" ${String(g.c)===String(i)?'checked':''} required><input type="text" name="o${i}" maxlength="120" aria-label="Respuesta ${i+1}" value="${esc(g['o'+i]||'')}" autocomplete="off" required></div>`).join('')}</fieldset>
-  ${comCampo(g,'porque','Por qué',300,3)}${comCampo(g,'ojo','Ojo (opcional)',200,1)}<label><span class="l">Tema</span><select name="t" required><option value="">Elige el tema</option>${[...COM_TEMAS,'Otro'].map(t=>`<option ${t===g.t?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
+  ${comCampo(g,'porque','Por qué',300,3)}${comCampo(g,'ojo','Ojo (opcional)',200,1)}<label><span class="l">Tema</span><select name="t" required><option value="">Elige el tema</option>${[...Temas.COMUNIDAD,'Otro'].map(t=>`<option ${t===g.t?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
   <p class="com-e" role="alert"></p><button class="com-pri">Publicar</button><p class="note">Una por semana. Escríbela con tus palabras, sin copiar de manuales ni de academias.</p></form></div>`;
   window.scrollTo(0,0);const f=app.querySelector('.com-f'),datos=()=>Object.fromEntries(new FormData(f));comCuenta(f);
   const volver=()=>COM.d?comPinta():comunidad();document.getElementById('comAtras').onclick=volver;f.oninput=()=>{comCuenta(f);lsSet('com-borrador',JSON.stringify(datos()))};
