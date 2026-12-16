@@ -1124,14 +1124,16 @@ function verMia(b){const src=b.querySelector('img');if(!src||$('.mk-sheet-wrap',
   w.onclick=fin;document.addEventListener('keydown',key,true);root.append(w);sheetHistory(w);w.focus({preventScroll:true});
   (img.decode?.()||Promise.resolve()).catch(()=>{}).then(()=>{if(!w.isConnected)return;w.classList.add('in');vuela(false);b.style.visibility='hidden';});}
 async function hojaMia(){const c=tarjetaVista();if(!c||busy||editing)return;const hay=laMia(c),tactil=matchMedia('(pointer:coarse)').matches;
+  const elige=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{const f=inp.files[0];if(f)guardaMia(f,c).catch(showError);};inp.click();};
+  if(tactil&&!hay)return elige();   // en el móvil solo se coge de la galería (Pedro, 16/12)
   const pega=e=>{const f=[...(e.clipboardData?.items||[])].find(i=>i.kind==='file'&&i.type.startsWith('image/'))?.getAsFile();if(!f)return;e.preventDefault();const w=$('.mk-sheet-wrap',root);if(w)closeSheetEsc(w);guardaMia(f,c).catch(showError);};
   document.addEventListener('paste',pega);
-  const x=await sheet({title:hay?'Tu imagen':'Añadir tu imagen',text:'Sale al ver la respuesta de esta tarjeta. Solo la ves tú.',options:[...(tactil?[{label:'Hacer una foto',value:'camara'}]:[]),{label:tactil?'Elegir de la galería':'Elegir una imagen',value:'archivo',primary:!hay&&!tactil},...(navigator.clipboard?.read?[{label:'Pegar',value:'pegar'}]:[]),...(hay?[{label:'Quitar la imagen',value:'quitar',danger:true}]:[]),{label:'Cancelar',value:null,quiet:true}]});
+  const x=await sheet({title:hay?'Tu imagen':'Añadir tu imagen',text:'Sale al ver la respuesta de esta tarjeta. Solo la ves tú.',options:[{label:tactil?'Elegir de la galería':'Elegir una imagen',value:'archivo',primary:!hay&&!tactil},...(!tactil&&navigator.clipboard?.read?[{label:'Pegar',value:'pegar'}]:[]),...(hay?[{label:'Quitar la imagen',value:'quitar',danger:true}]:[]),{label:'Cancelar',value:null,quiet:true}]});
   document.removeEventListener('paste',pega);const v=x?.value;if(!v)return;
   if(v==='quitar')return quitaMia(c,hay);
   if(v==='pegar'){let f=null;try{for(const i of await navigator.clipboard.read()){const t=i.types.find(t=>t.startsWith('image/'));if(t){f=await i.getType(t);break;}}}catch{throw new Error('El navegador no ha dejado leer lo copiado. Prueba con «Elegir».');}
     if(!f){toast('No hay ninguna imagen copiada.');return;}return guardaMia(f,c);}
-  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';if(v==='camara')inp.capture='environment';inp.onchange=()=>{const f=inp.files[0];if(f)guardaMia(f,c).catch(showError);};inp.click();}
+  elige();}
 // Se reduce antes de guardarla (lado largo de 1.600 px) y se sube al Drive de cada uno si lo tiene conectado.
 async function guardaMia(file,c){if(file.size>EDITOR_MEDIA_MAX_BYTES)throw new Error('La imagen es demasiado grande (máximo 64 MB).');
   let bmp;try{bmp=await createImageBitmap(file);}catch{throw new Error('No se ha podido abrir esa imagen. Prueba con una en JPG o PNG.');}
