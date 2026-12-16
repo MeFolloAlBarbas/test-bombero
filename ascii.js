@@ -56,7 +56,7 @@ function vuela(el,k,px,w){
 /* ---- Puertas de Monkey (Pedro, 16/12): paisaje de fondo en pantallas anchas, dibujo suelto en el móvil ---- */
 const ancha=matchMedia('(min-width:640px)'),dia=matchMedia('(prefers-color-scheme:light)');
 const llama=(x,t,cx,base,H0,W0)=>[[1,'#d8321f'],[.76,'#fa821e'],[.52,'#ffc93c'],[.27,'#fff6dc']].forEach(([e,c])=>{
-  const s=Math.sin(t*5)*W0*.1,H=H0*(1+Math.sin(t*8)*.04)*e,W=W0*e,X=cx,y=q=>base-H*q,b=(...p)=>x.bezierCurveTo(X+p[0],y(p[1]),X+p[2],y(p[3]),X+p[4],y(p[5]));
+  const s=Math.sin(t*3)*W0*.1,H=H0*(1+Math.sin(t*5)*.04)*e,W=W0*e,X=cx,y=q=>base-H*q,b=(...p)=>x.bezierCurveTo(X+p[0],y(p[1]),X+p[2],y(p[3]),X+p[4],y(p[5]));
   x.fillStyle=c;x.beginPath();x.moveTo(X+s*1.5,y(1));b(s+W*.06,.8,W*.3,.66,W*.36,.52);b(W*.4,.58,W*.4,.64,W*.37,.72);b(W*.56,.54,W*.58,.3,W*.44,.14);b(W*.34,.03,W*.16,0,0,0);
   b(-W*.3,0,-W*.52,.14,-W*.5,.34);b(-W*.48,.52,-W*.2,.62,-W*.14,.78);b(-W*.1,.86,s-W*.02,.94,s*1.5,1);x.fill()});
 function balanza(x,t){
