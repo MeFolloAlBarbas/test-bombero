@@ -1,5 +1,27 @@
 [
  {
+  "tema": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+  "archivo": "Ventilación de Incendios α.apkg.enc",
+  "nombre": "Ventilación de Incendios α.apkg",
+  "mazo": "Proyecto α::Ventilación de Incendios α",
+  "tipo": "principal",
+  "tarjetas": 330,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Ventilación de Incendios α.json"
+ },
+ {
+  "tema": "Bloque II - Tema 02 - Incendios de interior. Ventilación de incendios",
+  "archivo": "Extensión de Ventilación de Incendios α.apkg.enc",
+  "nombre": "Extensión de Ventilación de Incendios α.apkg",
+  "mazo": "Proyecto α::Extensión de Ventilación de Incendios α",
+  "tipo": "extension",
+  "tarjetas": 19,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Extensión de Ventilación de Incendios α.json"
+ },
+ {
   "tema": "Bloque II - Tema 18 - Conceptos básicos de electricidad",
   "archivo": "Conceptos Básicos de Electricidad α.apkg.enc",
   "nombre": "Conceptos Básicos de Electricidad α.apkg",
