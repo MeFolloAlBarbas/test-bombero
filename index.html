@@ -646,6 +646,8 @@ b.neg,.hd-sem h3 b.neg{color:var(--kot)}
 body:has(#app .monkey-app[data-view="study"]) :is(header .in>:not(.tabs),.seg),#app .monkey-app[data-view="study"] .mk-top{display:none}
 body:has(#app .monkey-app[data-view="study"]) header{padding:0}body:has(#app .monkey-app[data-view="study"]) header .in{padding:0}
 @media(min-width:1000px){body:has(#app .monkey-app[data-view="study"]) main{padding-bottom:24px}}
+/* sin el margen de abajo: con los tres botones de la respuesta, la página medía 2 px más que la pantalla y salía la barra */
+#app .monkey-app[data-view="study"]:not([data-fs="1"]):not(:fullscreen){padding-bottom:0}
 #app .monkey-app[data-view="study"]:not([data-fs="1"]):not(:fullscreen) .mk-content-frame{height:calc(100vh - 282px);height:calc(100dvh - 282px)}
 #app .monkey-app[data-view="study"] .mk-study-top>strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
 /* Subpestañas del repaso: texto con raya bajo la activa, sin caja */
