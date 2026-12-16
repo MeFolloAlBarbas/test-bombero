@@ -50,7 +50,7 @@ export async function getAll(db,store){return req(db.transaction(store,'readonly
 const EMPAQUETADOS=new Set(['generationCards','generationNotes']),paqueteId=n=>'paquete:'+n;
 // Cualquier escritura en esos almacenes borra su copia en la misma transacción: nunca puede quedarse vieja.
 export function vigilarPaquetes(db){const abrir=db.transaction.bind(db);
-  db.transaction=(stores,mode,opts)=>{const lista=[].concat(stores),vigila=mode==='readwrite'&&lista.some(n=>EMPAQUETADOS.has(n));
+  db.transaction=(stores,mode,opts)=>{const lista=[].concat(stores);if(mode==='readwrite'&&lista.includes('tasks'))db.tareasV=(db.tareasV||0)+1;const vigila=mode==='readwrite'&&lista.some(n=>EMPAQUETADOS.has(n));
     const tx=abrir(vigila?[...new Set([...lista,'searchIndex'])]:stores,mode,opts);if(!vigila)return tx;
     const abre=tx.objectStore.bind(tx),vistos=new Map();
     tx.objectStore=n=>{if(vistos.has(n))return vistos.get(n);const st=abre(n);vistos.set(n,st);
@@ -107,6 +107,7 @@ export async function saveAnswerAtomic(db,{cardId,grade,sessionId,taskId,answere
         const review={id:opId,operationId:opId,cardId,grade,fromPhase:transition.fromPhase,fromGroup:classifyCard(old),toPhase:transition.toPhase,answeredAt,intervalMs:transition.intervalMs,dueAt:card.dueAt,dueDay:card.dueDay};
         const taskReq=taskId?tasks.get(taskId):null;
         const finish=()=>{
+          result={duplicate:false,card,transition,review,operationId:opId};
           cards.put(card);reviews.put(review);
           const day=localDayKey(answeredAt,config.timezone),dr=daily.get(day);
           dr.onsuccess=()=>{const updateDaily=d=>{
@@ -115,7 +116,7 @@ export async function saveAnswerAtomic(db,{cardId,grade,sessionId,taskId,answere
             if(!d.introducedCardIds.includes(cardId)&&(transition.fromPhase==='review'||(['learning','relearning'].includes(transition.fromPhase)&&old.dueKind==='calendar'))){
               d.longResponses=(d.longResponses||0)+1;d.longDistinctCards=d.longDistinctCards||[];if(!d.longDistinctCards.includes(cardId))d.longDistinctCards.push(cardId);
             }
-            daily.put(d);
+            daily.put(d);result.daily=d;
           };
           if(dr.result)updateDaily(dr.result);else{
             const gens=tx.objectStore('meta').get('activeGenerationIds');gens.onsuccess=()=>{
@@ -129,14 +130,13 @@ export async function saveAnswerAtomic(db,{cardId,grade,sessionId,taskId,answere
             const seq=(metaTx.result?.value||0)+1;tx.objectStore('meta').put({key:'operationSequence',value:seq});
             ops.put({operationId:opId,sequence:seq,sequenceId:seq,deviceId:deviceId||'device',type:'answer',entityType:'card',entityId:cardId,revision:card.revision,createdAt:answeredAt,formatVersion:1,payload:{grade,cardId,answeredAt}});
           };
-          if(taskReq?.result){const t=taskReq.result;t.status='done';t.completedAt=answeredAt;t.operationId=opId;tasks.put(t);}
+          if(taskReq?.result){const t=taskReq.result;t.status='done';t.completedAt=answeredAt;t.operationId=opId;tasks.put(t);result.task=t;}
           // Re-entry of a short step is part of the same transaction as the answer.
           // A reload between the answer commit and task creation can therefore never lose it.
           if(sessionId&&transition.intervalMs<86400000&&card.dueDay===day&&card.dueAt>answeredAt){
             const id=`${sessionId}:${card.id}:${card.dueAt}`,nextReq=tasks.get(id);
-            nextReq.onsuccess=()=>{if(!nextReq.result)tasks.put({id,sessionId,cardId:card.id,deckId:card.deckId,originCategory:classifyCard(card),dueAt:card.dueAt,status:'waiting',order:card.dueAt,createdAt:answeredAt,sourceTaskId:taskId||null});};
+            nextReq.onsuccess=()=>{if(!nextReq.result)tasks.put(result.vuelve={id,sessionId,cardId:card.id,deckId:card.deckId,originCategory:classifyCard(card),dueAt:card.dueAt,status:'waiting',order:card.dueAt,createdAt:answeredAt,sourceTaskId:taskId||null});};
           }
-          result={duplicate:false,card,transition,review,operationId:opId};
         };
         if(taskReq)taskReq.onsuccess=finish;else finish();
       };
@@ -157,7 +157,8 @@ export async function closePriorSessions(db,currentDay){
   const tx=db.transaction(['sessions','tasks'],'readwrite'),sessions=tx.objectStore('sessions').getAll(),tasks=tx.objectStore('tasks').getAll();let a=false,b=false,oldIds=new Set();const finish=()=>{if(!a||!b)return;for(const s of sessions.result)if(s.day<currentDay&&s.status==='active'){s.status='replanned';s.closedAt=Date.now();tx.objectStore('sessions').put(s);oldIds.add(s.id);}const keep=new Set(sessions.result.filter(s=>s.day>=currentDay).map(s=>s.id));/* las listas de días anteriores ya no sirven: se borran para que no se acumulen (2/12) */for(const t of tasks.result)if(!keep.has(t.sessionId))tx.objectStore('tasks').delete(t.id);for(const s of sessions.result)if(s.day<currentDay){if(!oldIds.has(s.id)&&s.status==='active'){s.status='replanned';s.closedAt=Date.now();}tx.objectStore('sessions').put({id:s.id,day:s.day,deckId:s.deckId,status:s.status,closedAt:s.closedAt||Date.now()});}};sessions.onsuccess=()=>{a=true;finish();};tasks.onsuccess=()=>{b=true;finish();};await done(tx);
 }
 export async function getTasksForSession(db,sessionId){const tx=db.transaction('tasks','readonly'),complete=done(tx),rows=await req(tx.objectStore('tasks').index('sessionId').getAll(sessionId));await complete;return rows;}
-export async function getSessionTasks(db,sessionId,deckScope=null){const all=await getTasksForSession(db,sessionId),allowed=deckScope?new Set(deckScope):null;return all.filter(t=>t.status==='pending'&&(!allowed||allowed.has(t.deckId))).sort((a,b)=>(a.order??0)-(b.order??0)||a.dueAt-b.dueAt);}
+export async function getSessionTasks(db,sessionId,deckScope=null){return pendientesDe(await getTasksForSession(db,sessionId),deckScope);}
+export function pendientesDe(all,deckScope=null){const allowed=deckScope?new Set(deckScope):null;return all.filter(t=>t.status==='pending'&&(!allowed||allowed.has(t.deckId))).sort((a,b)=>(a.order??0)-(b.order??0)||a.dueAt-b.dueAt);}
 export async function addTaskIfMissing(db,sessionId,card,originPhase,dueAt){
   const id=`${sessionId}:${card.id}:${dueAt}`;const old=await getOne(db,'tasks',id);if(old)return old;
   const task={id,sessionId,cardId:card.id,originCategory:originPhase||taskOriginCategory(card),dueAt,status:'pending',order:dueAt,createdAt:Date.now()};await putOne(db,'tasks',task);return task;
