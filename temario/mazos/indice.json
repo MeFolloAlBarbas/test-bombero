@@ -225,9 +225,9 @@
   "nombre": "Estabilización α.apkg",
   "mazo": "Proyecto α::Estabilización α",
   "tipo": "principal",
-  "tarjetas": 484,
+  "tarjetas": 485,
   "actualizado": "2026-12-16",
-  "version": "1.0",
+  "version": "1.1",
   "cambios": "cambios/Estabilización α.json"
  },
  {
@@ -313,9 +313,9 @@
   "nombre": "ACS α.apkg",
   "mazo": "Proyecto α::ACS α",
   "tipo": "principal",
-  "tarjetas": 480,
+  "tarjetas": 476,
   "actualizado": "2026-12-16",
-  "version": "1.4",
+  "version": "1.5",
   "cambios": "cambios/ACS α.json"
  },
  {

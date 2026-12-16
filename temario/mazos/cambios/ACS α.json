@@ -114,6 +114,26 @@
     "4304140463220680": "1796060282906",
     "2439967330821030": "4474932200773242"
    }
+  },
+  {
+   "version": "1.5",
+   "fecha": "2026-12-16",
+   "tipo": "menor",
+   "motivo": "Fuera 4 tarjetas de la caldera de carbón que no están en el manual (Pedro)",
+   "cuentas": {
+    "activas": 476
+   },
+   "añadidas": [],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [
+    "1795773129679",
+    "1795773415915",
+    "1795773801920",
+    "1795773998311"
+   ],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }

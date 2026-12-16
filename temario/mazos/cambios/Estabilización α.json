@@ -14,6 +14,23 @@
    "importantes": [],
    "retiradas": [],
    "sustituidas": {}
+  },
+  {
+   "version": "1.1",
+   "fecha": "2026-12-16",
+   "tipo": "menor",
+   "motivo": "Tarjeta nueva: el hormigón de alta resistencia, el más vulnerable al spalling (pregunta 40 del examen)",
+   "cuentas": {
+    "activas": 485
+   },
+   "añadidas": [
+    "2266430696046164"
+   ],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
