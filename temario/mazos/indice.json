@@ -515,5 +515,27 @@
   "actualizado": "2026-12-16",
   "version": "1.2",
   "cambios": "cambios/Extensión de CTE Seguridad en caso de Incendio II α.json"
+ },
+ {
+  "tema": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. II",
+  "archivo": "Trabajos Verticales α.apkg.enc",
+  "nombre": "Trabajos Verticales α.apkg",
+  "mazo": "Proyecto α::Trabajos Verticales α",
+  "tipo": "principal",
+  "tarjetas": 414,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Trabajos Verticales α.json"
+ },
+ {
+  "tema": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. II",
+  "archivo": "Extensión de Trabajos Verticales α.apkg.enc",
+  "nombre": "Extensión de Trabajos Verticales α.apkg",
+  "mazo": "Proyecto α::Extensión de Trabajos Verticales α",
+  "tipo": "extension",
+  "tarjetas": 24,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Extensión de Trabajos Verticales α.json"
  }
 ]
