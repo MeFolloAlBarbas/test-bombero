@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest?v=4">
-<link rel="stylesheet" href="monkey/monkey.css?v=1797419075">
+<link rel="stylesheet" href="monkey/monkey.css?v=1797419117">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -44,10 +44,10 @@
 --inb:#e6f1fb;--int:#0c447c;--inl:#378add;--wab:#faeeda;--wat:#633806;--wal:#ba7517;--hl:#fff3a3}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a1a;--ink:#ececec;--mut:#a0a0a0;--line:#3a3a3a;--card:#262626;
 --okb:#173404;--okt:#c0dd97;--okl:#639922;--kob:#501313;--kot:#f7c1c1;--kol:#e24b4a;
---inb:#042c53;--int:#b5d4f4;--inl:#378add;--wab:#412402;--wat:#fac775;--wal:#ba7517;--hl:#5c4d0a}}
+--inb:#042c53;--int:#b5d4f4;--inl:#378add;--wab:#412402;--wat:#fac775;--wal:#ba7517;--hl:#5c4d0a;--hlm:rgba(240,190,40,.42)}}
 :root[data-theme=dark]{--bg:#1a1a1a;--ink:#ececec;--mut:#a0a0a0;--line:#3a3a3a;--card:#262626;
 --okb:#173404;--okt:#c0dd97;--okl:#639922;--kob:#501313;--kot:#f7c1c1;--kol:#e24b4a;
---inb:#042c53;--int:#b5d4f4;--inl:#378add;--wab:#412402;--wat:#fac775;--wal:#ba7517;--hl:#5c4d0a}
+--inb:#042c53;--int:#b5d4f4;--inl:#378add;--wab:#412402;--wat:#fac775;--wal:#ba7517;--hl:#5c4d0a;--hlm:rgba(240,190,40,.42)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
 header{padding:20px max(5vw,16px) 0}
@@ -579,7 +579,8 @@ input:not([type=checkbox]):not([type=radio]):focus{outline:none;border-color:var
 .sec2.o h4{color:var(--kot)}
 .sec2 h4::before{content:"";width:15px;height:15px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
 .sec2.q{--ic:var(--i-info)}.sec2.p{--ic:var(--i-bulb)}.sec2.o{--ic:var(--i-alert)}.sec2.r{--ic:var(--i-pin)}
-.sec2 mark{background:none;padding:0;color:inherit;font-weight:600;box-shadow:inset 0 -.35em 0 color-mix(in srgb,var(--hl) 55%,transparent)}
+/* Resaltado de rotulador (13/12, Pedro: «demasiado sutil»; sirve para repasar de un vistazo) */
+.sec2 mark{background:linear-gradient(transparent 30%,var(--hlm,var(--hl)) 30%,var(--hlm,var(--hl)) 92%,transparent 92%);padding:0 3px;margin:0 -1px;color:inherit;font-weight:700;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .enun mark{border-radius:4px;padding:0 3px}
 .src{font-size:13px;margin-top:6px}
 
@@ -928,7 +929,7 @@ html.hv-on{overflow:hidden}
 .priv2{color:var(--mut);text-decoration:none;font-size:12px;opacity:.8;padding:8px 6px}.priv2:hover{opacity:1;color:var(--ink)}
 .priv2:focus-visible{outline:2px solid var(--nvac);outline-offset:2px;border-radius:6px}
 </style>
-<script>const APPV='1797419075';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
+<script>const APPV='1797419117';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>try{var t=localStorage.getItem('bm-tema');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
@@ -936,10 +937,10 @@ html.hv-on{overflow:hidden}
 <header><div class="in"><span class="masc"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">Test Bombero Madrid</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Bombero Especialista Madrid: cambiar oposición">Bombero Especialista Madrid <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false" hidden>CPEIS Toledo</button><button type="button" role="menuitemradio" data-opo="asturias" aria-checked="false" hidden>Bombero SEPA Asturias</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Monkey</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page')})()</script>
 <main id="app"><p class="empty" role="status">Cargando preguntas…</p></main>
 <script src="firebase-config.js"></script>
-<script src="dia.js?v=1797419075"></script>
-<script src="texto.js?v=1797419075"></script>
-<script src="progreso.js?v=1797419075"></script>
-<script src="banco.js?v=1797419075"></script>
+<script src="dia.js?v=1797419117"></script>
+<script src="texto.js?v=1797419117"></script>
+<script src="progreso.js?v=1797419117"></script>
+<script src="banco.js?v=1797419117"></script>
 <script>
 {
 const LS='bm-test-v1',HOURS=Dia.HORAS;
@@ -2034,7 +2035,7 @@ function tarjetas(){
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML='<p class="empty" role="status">Abriendo Monkey…</p>';}
       slot.replaceWith(el);
       fotoMonkey(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797419075').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797419117').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();return}
