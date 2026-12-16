@@ -85,6 +85,7 @@ rotacional rotándola rotarla rugaas secarlo seccionable sedación separándola 
 soldable soldeo suplementa supra taladrarlo telemáticamente teluro tensador tergitas terrestris tetaniza tirolina
 tórica tracciona traccionadas traccionados transportín tremens trépano triage trier tronzadoras tubito tudor túmido
 turid turones ubicarlos uni variador variadores vigilarle vipera visitables voltearle xantia yesones zirconio
+anterio cimenta craneo estadíos europeus protusión
 http https www ftp mailto
 `.trim().split(/\s+/));
 
