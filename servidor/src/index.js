@@ -1,6 +1,7 @@
 // Servidor de test-bombero en Cloudflare (11/12/2026).
 // /datos: el calendario y las preguntas que ya han salido. Las horas que aún no han llegado
 // van como null: su pregunta no sale del servidor hasta que se abre su hora (hora de Madrid).
+import { atenderComunidad } from './comunidad.js'; // /comunidad: preguntas de los usuarios
 import '../../dia.js'; // deja globalThis.Dia: las mismas reglas de horas que la web
 const Dia = globalThis.Dia;
 const ORIGENES = ['https://mefolloalbarbas.github.io', 'http://localhost:8801'];
@@ -36,7 +37,7 @@ const json = (req, obj, status = 200) => new Response(JSON.stringify(obj), { sta
 export default {
   async fetch(req, env, ctx, reloj = Date.now) {
     const url = new URL(req.url);
-    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cabeceras(req), 'access-control-allow-methods': 'GET', 'access-control-max-age': '86400' } });
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cabeceras(req), 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type, authorization', 'access-control-max-age': '86400' } });
     if (url.pathname === '/salud') return json(req, { ok: true, servicio: 'test-bombero-api', hora: new Date().toISOString() });
     if (url.pathname === '/datos' && req.method === 'GET') {
       const ahora = madrid(reloj());
@@ -51,6 +52,7 @@ export default {
       }
       return json(req, { hoy: ahora.fecha, hora: ahora.hora, plan, banco });
     }
+    if (/^\/comunidad(\/|$)/.test(url.pathname)) return atenderComunidad(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     return json(req, { error: 'no encontrado' }, 404);
   },
 };

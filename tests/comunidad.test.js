@@ -1,0 +1,58 @@
+// Comunidad (servidor/src/comunidad.js) con una base SQLite de verdad y Firebase simulado.
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';
+import srv from '../servidor/src/index.js';import {lunes} from '../servidor/src/comunidad.js';
+const AHORA=Date.UTC(2026,11,16,11),SEMANA=7*864e5;   // miércoles 16/12
+const sq=new DatabaseSync(':memory:');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
+// D1 usa ?1, ?2 repetibles, igual que SQLite.
+const num=(s,a)=>Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(m=>m[1]))].map(n=>[`?${n}`,a[n-1]]));
+const prep=s=>({s,a:[],bind(...a){return {...this,a}},_(){return sq.prepare(this.s)},async all(){return {results:this._().all(num(this.s,this.a))}},async first(){return this._().get(num(this.s,this.a))??null},async run(){return this._().run(num(this.s,this.a))}});
+const env={DB:{prepare:prep,async batch(L){sq.exec('BEGIN');try{for(const x of L)await x.run();sq.exec('COMMIT')}catch(e){sq.exec('ROLLBACK');throw e}}}};
+const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
+const otra=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
+const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b=x=>Buffer.from(x).toString('base64url');
+async function sesion(uid,ahora=AHORA,{clave=par,...mas}={}){const t=b(JSON.stringify({alg:'RS256',kid:'k1'}))+'.'+b(JSON.stringify({aud:'test-bombero-7268b',iss:'https://securetoken.google.com/test-bombero-7268b',sub:uid,iat:ahora/1000-10,exp:ahora/1000+3600,...mas}));return t+'.'+b(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',clave.privateKey,new TextEncoder().encode(t))))}
+const FB={};for(const [u,p,n] of [['u1','p1','Marta'],['u2','p2','Iván'],['u3','p3','Lucía'],['u9','p9','Pedro']]){FB[`devices/${u}`]={pid:p,key:'k'+p};FB[`perfiles/k${p}`]={pid:p,nombre:n}}FB['admins/u9']={pid:'p9'};
+let lecturas=0;globalThis.fetch=async(u,o)=>{u=String(u);if(u.includes('/jwk/'))return Response.json({keys:[jwk]});lecturas++;assert.match(o.headers.authorization,/^Bearer /);const d=FB[decodeURIComponent(u.split('/documents/')[1])];return d?Response.json({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{stringValue:v}]))}):new Response('{}',{status:404})};
+async function pide(n,ruta,datos,{ahora=AHORA,token,yo='p'+n}={}){token??=await sesion('u'+n,ahora);const h={authorization:'Bearer '+token,origin:'https://mefolloalbarbas.github.io'};
+  const r=await srv.fetch(datos?new Request('https://x/comunidad'+ruta,{method:'POST',headers:h,body:JSON.stringify({yo,...datos})}):new Request(`https://x/comunidad${ruta}?yo=${yo}`,{headers:h}),env,{},()=>ahora);return {s:r.status,...await r.json()}}
+const P={tema:'Teoría del Fuego',q:'Qué incendios son de clase F?',o:['Aceites de cocina','Metales','Gases'],c:0,porque:'Arden a temperaturas muy altas.',ojo:''};
+test('el lunes de cada semana',()=>{assert.equal(lunes('2026-12-16'),'2026-12-14');assert.equal(lunes('2026-12-20'),'2026-12-14');assert.equal(lunes('2026-12-14'),'2026-12-14');assert.equal(lunes('2027-01-02',-1),'2026-12-21')});
+test('sin una sesión auténtica no se entra',async()=>{
+  for(const token of ['','a.b.c',await sesion('u1',AHORA,{clave:otra}),await sesion('u1',AHORA,{aud:'otro'}),await sesion('u1',AHORA-2*36e5)])assert.equal((await pide(1,'',null,{token})).s,401);
+  assert.equal((await pide(1,'',null,{yo:'p2'})).s,403,'no vale decir que eres otro');
+  FB['vetados/u3']={pid:'p3'};assert.equal((await pide(3,'')).s,403,'expulsado');delete FB['vetados/u3'];
+});
+let id;
+test('una por semana, con los datos completos',async()=>{
+  for(const mal of [{q:'corta'},{o:['a','b']},{o:['a','A','b']},{c:3},{porque:''},{tema:''},{q:'x'.repeat(161)}])assert.equal((await pide(1,'/publicar',{...P,...mal})).s,400);
+  const r=await pide(1,'/publicar',P);assert.equal(r.s,200);id=r.pregunta.id;assert.equal(r.pregunta.n,'Marta');assert.equal(r.pregunta.suya,true);
+  assert.equal((await pide(1,'/publicar',P)).s,409);assert.equal((await pide(1,'/publicar',{...P,q:'Otra pregunta distinta?'},{ahora:AHORA+SEMANA})).s,200,'la semana siguiente sí');
+});
+test('la solución solo viaja a quien ya ha respondido, y la primera respuesta es la que vale',async()=>{
+  const antes=(await pide(2,'')).preguntas.find(x=>x.id===id);for(const k of ['c','porque','ojo','si','no','bien'])assert.ok(!(k in antes),k);
+  assert.equal((await pide(2,'/votar',{id,v:1})).s,403,'votar exige responder');
+  const r=(await pide(2,'/responder',{id,o:1})).pregunta;assert.deepEqual([r.c,r.mia,r.resp,r.bien],[0,1,1,0]);
+  assert.equal((await pide(2,'/responder',{id,o:0})).pregunta.mia,1);assert.equal((await pide(1,'/responder',{id,o:0})).s,403);
+});
+test('un voto por persona, que se puede cambiar o quitar',async()=>{
+  await pide(3,'/responder',{id,o:0});await pide(3,'/votar',{id,v:1});await pide(2,'/votar',{id,v:1});await pide(2,'/votar',{id,v:1});
+  let r=(await pide(2,'/votar',{id,v:-1})).pregunta;assert.deepEqual([r.si,r.no,r.voto,r.resp,r.bien],[1,1,-1,2,1]);
+  r=(await pide(2,'/votar',{id,v:0})).pregunta;assert.deepEqual([r.si,r.no,r.voto],[1,0,0]);assert.equal((await pide(1,'/votar',{id,v:1})).s,403);
+  const m=(await pide(2,'',null,{ahora:AHORA+SEMANA})).mejor;assert.deepEqual([m.id,m.n,m.si],[id,'Marta',1]);assert.equal((await pide(2,'')).mejor,null);
+});
+test('las denuncias no ocultan nada y solo las ve el administrador',async()=>{
+  assert.equal((await pide(2,'/denunciar',{id,motivo:'porque sí'})).s,400);assert.equal((await pide(2,'/denunciar',{id,motivo:'Copiada'})).pregunta.denunciada,true);await pide(3,'/denunciar',{id,motivo:'Ofensiva'});
+  assert.ok((await pide(3,'')).preguntas.some(x=>x.id===id));assert.equal((await pide(2,'/denuncias')).s,403);
+  const D=(await pide(9,'/denuncias')).denuncias;assert.equal(D.length,1);assert.deepEqual(D[0].motivos.sort(),['Copiada','Ofensiva']);
+  assert.equal((await pide(2,'/descartar',{id})).s,403);await pide(9,'/descartar',{id});assert.equal((await pide(9,'/denuncias')).denuncias.length,0);
+});
+test('borrar: solo su autor o el administrador, y no deja restos',async()=>{
+  assert.equal((await pide(2,'/borrar',{id})).s,403);assert.equal((await pide(1,'/borrar',{id})).borrada,id);
+  for(const t of ['com_respuestas','com_votos','com_denuncias'])assert.equal(sq.prepare(`SELECT COUNT(*) n FROM ${t} WHERE id=?`).get(id).n,0);
+  assert.equal((await pide(2,'/responder',{id,o:0})).s,404);assert.equal((await pide(1,'/publicar',P)).s,200,'puede volver a publicar esta semana');
+  const suya=(await pide(1,'')).preguntas[0].id;assert.equal((await pide(9,'/borrar',{id:suya})).s,200);
+});
+test('Firebase se consulta una vez cada pocas horas, y una etiqueta es solo texto',async()=>{
+  await pide(2,'');lecturas=0;await pide(2,'');assert.equal(lecturas,0);await pide(2,'',null,{ahora:AHORA+SEMANA+4*36e5});assert.equal(lecturas,4);
+  const r=await pide(3,'/publicar',{...P,q:'<img src=x onerror=alert(1)> qué es?'});assert.equal(r.pregunta.q,'<img src=x onerror=alert(1)> qué es?');
+});
