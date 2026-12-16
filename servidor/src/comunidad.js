@@ -85,7 +85,7 @@ export async function atenderComunidad(req, env, { fecha, ahora, responder }) {
     const una = async id => { const f = Number.isInteger(id) && await db.prepare(`${FILA} WHERE p.id = ?2`).bind(y.pid, id).first(); if (!f) throw new Fallo(404, 'Esa pregunta ya no está.'); return f; };
     if (req.method === 'GET' && ruta === '') {
       const [L, m] = await Promise.all([db.prepare(`${FILA} ORDER BY p.id DESC LIMIT 50`).bind(y.pid).all(),
-        db.prepare('SELECT id, pid, q, si, (SELECT nombre FROM com_gente g WHERE g.pid = p.pid ORDER BY t DESC LIMIT 1) AS n FROM com_preguntas p WHERE sem = ?1 AND si > no ORDER BY si - no DESC, id LIMIT 1').bind(lunes(fecha, -1)).first()]);
+        db.prepare('SELECT id, pid, q, tema AS t, si, (SELECT nombre FROM com_gente g WHERE g.pid = p.pid ORDER BY t DESC LIMIT 1) AS n FROM com_preguntas p WHERE sem = ?1 AND si > no ORDER BY si - no DESC, id LIMIT 1').bind(lunes(fecha, -1)).first()]);
       return responder({ sem, preguntas: L.results.map(f => publica(f, y.pid)), mejor: m || null });
     }
     if (req.method === 'GET' && ruta === '/denuncias') {
