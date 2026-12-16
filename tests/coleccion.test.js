@@ -102,3 +102,48 @@ test('si un ajuste no se puede guardar, vuelve a lo de antes, sin tocar otros ca
   assert.equal(m.cache.settings.globalNewLimit, 5);
   assert.ok(!m.pasos.includes('sincronizar'));
 });
+
+// ----- Papelera -----
+const papelera = falla => {
+  const pasos = [], cache = { decks: [{ id: 'm', revision: 1 }], cards: [{ id: 'a', deckId: 'm', revision: 4 }, { id: 'b', deckId: 'm' }], tombstones: [{ id: 'card:z', entityType: 'card', entityId: 'z', deletedAt: 1 }] };
+  const op = n => async L => { pasos.push([n, L]); if (falla) throw new Error('disco lleno'); };
+  const col = crearColeccion({ cache, almacen: { borrar: op('borrar'), recuperar: op('recuperar') }, pintar: () => pasos.push('pintar'), sincronizar: () => pasos.push('sincronizar') });
+  return { col, cache, pasos };
+};
+
+test('borrar marca la fila y la lleva a la papelera en el acto; recuperar la devuelve igual que estaba', async () => {
+  const m = papelera();
+  const p = m.col.borrar([{ entityType: 'card', id: 'a' }, { entityType: 'deck', id: 'm' }]);
+  assert.ok(m.cache.cards[0].deletedAt && m.cache.decks[0].deletedAt && !m.cache.cards[1].deletedAt, 'sin esperar a la base de datos');
+  assert.deepEqual(m.cache.tombstones.map(t => t.id), ['card:a', 'deck:m', 'card:z']);
+  await p;
+  assert.deepEqual(m.pasos, ['pintar', ['borrar', [{ entityType: 'card', id: 'a', revision: 4 }, { entityType: 'deck', id: 'm', revision: 1 }]], 'sincronizar']);
+  await m.col.recuperar([{ entityType: 'card', id: 'a' }, { entityType: 'card', id: 'b' }]);
+  assert.deepEqual(m.pasos.at(-2)[1].map(x => x.id), ['a'], 'b no estaba en la papelera');
+  assert.equal('deletedAt' in m.cache.cards[0], false);
+  assert.equal(m.cache.cards[0].revision, 6, 'cada cambio sube la revisión');
+  assert.deepEqual(m.cache.tombstones.map(t => t.id), ['deck:m', 'card:z']);
+});
+
+test('si la papelera no se puede guardar, todo vuelve a como estaba y no se avisa a la sincronización', async () => {
+  const m = papelera(true), antes = structuredClone(m.cache);
+  await assert.rejects(m.col.borrar([{ entityType: 'card', id: 'a' }]), /disco lleno/);
+  assert.deepEqual(m.cache, antes);
+  assert.ok(!m.pasos.includes('sincronizar'));
+});
+
+test('cambiar toca solo esos campos: lo que la memoria no tenía al día no se borra', async () => {
+  const { IDBFactory } = await import('fake-indexeddb');
+  globalThis.indexedDB = new IDBFactory();
+  const { openMonkeyDB, putOne, getOne, cambiarFila } = await import('../monkey/storage.js');
+  const db = await openMonkeyDB('cambiar'), vieja = { id: 'a', deckId: 'm', revision: 2 }, pasos = [];
+  await putOne(db, 'cards', { ...vieja, revision: 5, introducedDay: '2026-12-16' });
+  const col = crearColeccion({ cache: { cards: [vieja] }, almacen: { cambiar: (t, f, c) => cambiarFila(db, t, f, c) }, pintar: () => pasos.push('pintar'), sincronizar: () => pasos.push('sincronizar') });
+  await col.cambiar('cards', vieja, { deckId: 'ext', movedDeckId: 'ext' });
+  assert.deepEqual(await getOne(db, 'cards', 'a'), { id: 'a', deckId: 'ext', movedDeckId: 'ext', revision: 6, introducedDay: '2026-12-16' });
+  assert.equal(vieja.revision, 6);
+  assert.deepEqual(pasos, ['pintar', 'sincronizar']);
+  await col.cambiar('cards', { id: 'nueva', revision: 1 }, { suspended: true }, { repintar: false });
+  assert.deepEqual(await getOne(db, 'cards', 'nueva'), { id: 'nueva', revision: 2, suspended: true });
+  db.close();
+});
