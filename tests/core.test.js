@@ -4,7 +4,7 @@ import {answerCard,previewAnswers,relearningIntervals,dueFromInterval,localDayKe
 test('primer aprendizaje: 15 min, 12 h, 1 d',()=>{const p=previewAnswers({phase:'new'});assert.deepEqual(p.map(x=>x.intervalMs),[900000,43200000,DAY_MS]);});
 test('transiciones iniciales de aprendizaje',()=>{const now=Date.UTC(2026,11,1,10);for(const [grade,phase,step,due] of [['again','learning',0,900000],['hard','learning',1,43200000],['good','learning',2,DAY_MS]]){const r=answerCard({id:'c',phase:'new'},grade,now);assert.equal(r.card.phase,phase);assert.equal(r.card.stepIndex,step);assert.equal(r.intervalMs,due);}});
 test('Bien gradúa desde el último paso a 16 días',()=>{const r=answerCard({id:'c',phase:'learning',stepIndex:16},'good',Date.UTC(2026,11,1,10));assert.equal(r.card.phase,'review');assert.equal(r.card.nominalInterval,16);});
-test('reaprendizaje H/G para todos los intervalos 1..16',()=>{const expectedH=[1,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3],expectedG=[1,2,3,4,4,4,4,5,6,6,7,8,8,9,9,10];for(let i=1;i<=16;i++){const r=relearningIntervals(i);assert.equal(r.hard,expectedH[i-1]);assert.equal(r.good,expectedG[i-1]);}});
+test('reaprendizaje H/G para todos los intervalos 1..16',()=>{const expectedH=[0,1,2,3,3,3,3,3,3,3,3,3,3,3,3,3],expectedG=[1,2,3,4,4,4,4,5,6,6,7,8,8,9,9,10];for(let i=1;i<=16;i++){const r=relearningIntervals(i);assert.equal(r.hard,expectedH[i-1]);assert.equal(r.good,expectedG[i-1]);}});
 test('revisión nominal 15: Otra vez 15 min, Difícil 14 d, Bien 16 d',()=>{const p=previewAnswers({phase:'review',nominalInterval:15});assert.deepEqual(p.map(x=>x.intervalMs),[900000,14*DAY_MS,16*DAY_MS]);});
 test('reaprendizaje congela intervalo y recupera H/G',()=>{const r=answerCard({id:'c',phase:'review',nominalInterval:15},'again',Date.UTC(2026,11,1,10));assert.equal(r.card.phase,'relearning');assert.equal(r.card.frozenInterval,15);const g=answerCard(r.card,'good',Date.UTC(2026,11,1,10)+900000);assert.equal(g.card.phase,'review');assert.equal(g.card.nominalInterval,9);});
 test('intervalos de días vencen a medianoche local',()=>{const start=Date.UTC(2026,10,6,14,30);const r=dueFromInterval(start,DAY_MS,{0:0,1:1,2:1,3:1,4:1,5:1,6:1},'Europe/Madrid');assert.equal(r.dueDay,'2026-11-07');assert.equal(r.dueAt,instantForDayStart('2026-11-07','Europe/Madrid'));});
@@ -96,4 +96,13 @@ test('v9: modo examen: el tope baja al acercarse el examen y nunca rompe la esca
   // Tarjeta en el escalón de 11 días cuando el tope ya es 10: se gradúa con el tope del momento, sin fallar.
   const r=answerCard({id:'x',phase:'learning',stepIndex:12,nominalInterval:11,lastAnsweredAt:Date.UTC(2027,0,12,9),lastGrade:'good',bienSeguidas:6},'good',Date.UTC(2027,0,23,9),cfg);
   assert.equal(r.card.phase,'review');assert.ok(Math.round(r.intervalMs/DAY_MS)<=10);
+});
+test('v10: los tres botones dan siempre plazos distintos y en orden',()=>{
+  const T=Date.UTC(2026,11,15,9),cfg={week:{0:0,1:1,2:1,3:1,4:1,5:1,6:.5}},ver=c=>previewAnswers({id:'x',lastAnsweredAt:T-DAY_MS,...c},cfg,T).map(x=>x.intervalMs);
+  const casos=[{phase:'new'},...Array.from({length:17},(_,i)=>({phase:'learning',stepIndex:i})),...Array.from({length:15},(_,i)=>({phase:'review',nominalInterval:i+1})),...Array.from({length:16},(_,i)=>({phase:'relearning',stepIndex:0,frozenInterval:i+1}))];
+  for(const c of casos){const [a,h,g]=ver(c);assert.ok(a<h&&h<g,JSON.stringify(c)+' → '+[a,h,g].map(x=>x/36e5+' h'));}
+  assert.deepEqual(ver({phase:'learning',stepIndex:0}),[15*60000,12*36e5,DAY_MS]);
+  // iba a 1 día, fallada y «Difícil»: 12 h en la escalera, y de ahí «Bien» vuelve a 1 día
+  const d=answerCard({id:'x',phase:'relearning',stepIndex:0,frozenInterval:1,lapses:2,lastAnsweredAt:T},'hard',T,cfg).card;assert.equal(d.phase,'learning');assert.equal(d.lapses,2);assert.equal(d.frozenInterval,null);
+  assert.equal(answerCard(d,'good',T+12*36e5,cfg).intervalMs,DAY_MS);
 });

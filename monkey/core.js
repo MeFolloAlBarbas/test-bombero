@@ -1,4 +1,7 @@
-export const ALGORITHM_VERSION = 9;
+export const ALGORITHM_VERSION = 10;
+// v10 (16/12, Pedro): «Difícil» nunca coincide con otro botón. En la escalera no baja de 12 h (antes, desde 15 min o 12 h daba los
+// mismos 15 min que «Otra vez»); tras un fallo en repaso da siempre menos que «Bien» (12 h, 1 o 2 días cuando «Bien» da 1, 2 o 3).
+// Ninguna fecha ya puesta se mueve.
 // v9 (12/12): modo examen. Con fecha de examen (examDate), en los 60 días anteriores el tope baja poco a poco: 7 + días que faltan / 3
 // (a 30 días, 17; a 21, 14; a 9, 10; nunca menos de 7 ni más del tope elegido). Así, en la recta final cada tarjeta sale varias
 // veces y la última vez cae cerca del examen. Pasado el examen, todo vuelve a lo normal. Ninguna fecha ya puesta se mueve.
@@ -41,7 +44,7 @@ export function relearningIntervals(interval,max=16){
   const I=Math.max(1,Math.min(max,Math.trunc(interval)||1));
   const H=Math.min(I,Math.max(Math.min(3,I),roundHalfUp(3*I/16)));
   const G=Math.min(I,Math.max(Math.min(3,I),H+1,roundHalfUp(10*I/16)));
-  return {hard:H,good:G};
+  return {hard:Math.min(H,G-1),good:G};   // hard 0 = 12 h
 }
 export function clamp(n,min,max){return Math.max(min,Math.min(max,n));}
 // Formateadores de fecha reutilizados (11/12): crear un Intl.DateTimeFormat es caro y localDayKey se llama cientos de veces por tarjeta
@@ -232,7 +235,7 @@ export function answerCard(card,grade,answeredAt=Date.now(),config={}){
       if(stepMs>=2*DAY_MS){c.phase='relearning';c.stepIndex=0;c.frozenInterval=clamp(Math.round(stepMs/DAY_MS),1,MAX);c.lapses=(c.lapses||0)+1;intervalMs=cfg.relearningStepMs;}
       else {c.stepIndex=0;intervalMs=steps[0];}
     }
-    else if(grade==='hard'){c.bienSeguidas=0;c.stepIndex=Math.max(0,k-1);intervalMs=steps[c.stepIndex];}   // Difícil: baja un escalón (desde 15 min se queda en 15 min)
+    else if(grade==='hard'){c.bienSeguidas=0;c.stepIndex=Math.max(1,k-1);intervalMs=steps[c.stepIndex];}   // Difícil: baja un escalón, sin pasar de 12 h
     else if(k>=steps.length-1){c.phase='review';c.stepIndex=null;c.nominalInterval=MAX;c.frozenInterval=null;delete c.bienSeguidas;intervalMs=MAX*DAY_MS;graduated=true;}
     else {const racha=k>=2?(card.lastGrade==='good'?(Number(card.bienSeguidas)||0):0)+1:0;c.bienSeguidas=racha;c.stepIndex=k===0?2:k+Math.max(1,1+Math.floor(racha/2));
       // Acierto con retraso: si aguantó más días de los previstos, el siguiente escalón es al menos «días reales + 1».
@@ -245,6 +248,7 @@ export function answerCard(card,grade,answeredAt=Date.now(),config={}){
   } else if(fromPhase==='relearning'){
     const I=clamp(c.frozenInterval||c.nominalInterval||1,1,MAX);
     if(grade==='again'){c.stepIndex=0;intervalMs=cfg.relearningStepMs;}
+    else if(grade==='hard'&&!relearningIntervals(I,MAX).hard){c.bienSeguidas=0;c.phase='learning';c.stepIndex=1;c.frozenInterval=null;intervalMs=cfg.learningSteps[1];}   // iba a 1 día: 12 h y de vuelta a la escalera
     else {const r=relearningIntervals(I,MAX);c.bienSeguidas=0;c.phase='review';c.stepIndex=null;c.nominalInterval=grade==='hard'?r.hard:r.good;c.frozenInterval=null;intervalMs=c.nominalInterval*DAY_MS;}
   } else throw new Error(`Fase desconocida: ${fromPhase}`);
   if(c.phase==='learning')c.nominalInterval=intervalMs>=DAY_MS?Math.round(intervalMs/DAY_MS):0;
