@@ -533,7 +533,7 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-par{flex:1;min-width:0;display:flex;align-items:center}
 /* Pieza de la extensión, diseño E (12/12, elegido por Pedro): los números del mazo van en una cápsula fina y la extensión es otra al lado, «+N ext.». Fuera: separada y punteada. Dentro: las dos se juntan en una sola cápsula con una línea en medio y la extensión se tiñe del color de acento. */
 .monkey-app .mk-deck-row .mk-counts{min-width:0;padding:3px 9px;border:1px solid var(--mk-line);border-radius:8px;transition:border-color .25s,border-radius .25s}
-.monkey-app .mk-ext{--hueco:8px;flex:none;display:flex;align-items:center;margin:0 0 0 calc(var(--hueco) - 1px);padding:0;border:0;background:none;cursor:grab;touch-action:none;font:500 12px var(--bt,Barlow,sans-serif);color:var(--mut,#888);transition:margin .25s cubic-bezier(.2,.8,.2,1)}
+.monkey-app .mk-ext{--hueco:8px;flex:none;display:flex;align-items:center;margin:0 0 0 calc(var(--hueco) - 1px);padding:0;border:0;background:none;cursor:grab;touch-action:pan-y;font:500 12px var(--bt,Barlow,sans-serif);color:var(--mut,#888);transition:margin .25s cubic-bezier(.2,.8,.2,1)}
 .monkey-app .mk-ext-chip{display:flex;align-items:center;min-height:24px;padding:0 9px;border:1px dashed color-mix(in srgb,var(--mut,#888) 55%,transparent);border-radius:8px;font-variant-numeric:tabular-nums;white-space:nowrap;transition:border-color .25s,background .25s,color .25s,border-radius .25s}
 .monkey-app .mk-ext:active{cursor:grabbing}
 .monkey-app .mk-ext:focus-visible{outline:none}.monkey-app .mk-ext:focus-visible .mk-ext-chip{outline:2px solid var(--nvac);outline-offset:2px}
