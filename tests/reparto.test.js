@@ -99,3 +99,8 @@ test('reparto: mover la fecha con prepararReparto da lo mismo que calcular cada 
     for(const days of [1,5,16,45,100]){const a=plan(days),b=planLoad({...o,days});
       assert.deepEqual(a.quota,b.quota);assert.deepEqual(a.moves,b.moves);assert.deepEqual(a.series.slice(0,a.span),b.series.slice(0,b.span));assert.equal(a.peak,b.peak);}}
 });
+
+test('reparto: un plazo de más de un año en días de calendario llega hasta su fecha',()=>{
+  const r=planLoad({cards:deck({fresh:800}),today,days:423,config:{week,timezone:tz}});
+  assert.equal(r.span,423);assert.equal(Object.values(r.quota).reduce((a,b)=>a+b,0),800);
+});
