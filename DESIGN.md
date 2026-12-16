@@ -137,6 +137,7 @@ Como mucho hay un botón principal por pantalla.
 
 ## Registro de cambios
 
+- **16/12/2026:** cada opción sin responder lleva una × a la derecha (Hoy y Comunidad). La tacha y la atenúa; otro toque lo quita. La opción tachada se puede elegir igual, y al responder desaparecen las × y los tachados.
 - **16/12/2026:** en la Comunidad, al responder, cada opción enseña qué porcentaje de la gente la eligió, con su barra, como en las preguntas del día (sustituye a «Acierta el N %»).
 - **16/12/2026 · v6.2**: al cargar no sale «Cargando…», sino la silueta de la pantalla que llega (`esq(texto, tipo)` en `index.html`: Comunidad, Ranking, Monkey, Hoy y lista), con su título de verdad desde el principio. Late despacio; con `prefers-reduced-motion`, quieta. A los 8 s avisa: «Está tardando más de lo normal». El texto de carga queda solo para lectores de pantalla.
 - **16/12/2026 · v6.1**: al estudiar en el ordenador se queda el menú lateral (solo lo tapa la pantalla completa; en el móvil la barra se sigue escondiendo). «Añadir» pasa a ser el «+» de la cabecera de Monkey. La foto del ranking crece al pasar el cursor (30 → 90 px, hacia fuera de la lista). El hueco de la barra de desplazamiento está siempre reservado: la cabecera no se mueve entre secciones. Las tres puertas de Monkey llevan dibujos ASCII (`Ascii.puertas`): paisaje de fondo desde 640 px y dibujo suelto en el móvil; se mueven con el cursor encima.
