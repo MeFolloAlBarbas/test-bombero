@@ -841,13 +841,14 @@ body:has(.monkey-app[data-view="editor"],:is(input:not([type=checkbox],[type=rad
 @media(min-width:1000px){
 body{padding-left:232px}
 header .tabs{left:0;top:0;bottom:0;width:232px;box-sizing:border-box;flex-direction:column;gap:4px;padding:26px 16px 22px;border-right:1px solid var(--line)}
-header .tabs::before{content:"Test Bombero";padding:0 14px;margin-bottom:26px;font:600 25px/1.2 var(--bc);color:var(--ink)}
 header .tabs a,header .tabs a[aria-current]{min-height:52px;gap:15px;padding:0 14px;border-radius:12px;font-size:17px;text-align:left;color:var(--ink)}
 header .tabs a[aria-current]{font-weight:700}header .tabs a:hover{background:var(--card)}
 header .tabs a[href="#perfil"]{margin-top:auto}
 }
 /* Al estudiar, sin barra: toda la pantalla para la tarjeta */
 body:has(#app .monkey-app[data-view="study"]){--barra:0px;padding-left:0}
+.rkf .cara{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font:600 13px/1 var(--bt);letter-spacing:0}
+.rkf .ncell .nl{gap:9px}
 /* Perfil */
 .perfil{max-width:440px;margin:0 auto}
 .perfil h2{margin:0;font:600 34px/1 var(--bc)}
@@ -973,12 +974,10 @@ function rkSet(body){const {fs}=FS,now=madrid(),all=rkTrim(body.weeks||{}),v=rkW
   })}
 function rkDel(pid){const {fs}=FS;return fs.updateDoc(rkRef(),new fs.FieldPath('p',pid),fs.deleteField()).catch(()=>{})}
 function rkFromAgg(d){const p=(d.exists()&&d.data().p)||{};return Object.entries(p).map(([id,v])=>({id,n:(v&&v.nombre)||'Participante',w:(v&&v.weeks)||{}}))}
-async function rkAll(){const {fs,db}=FS;
+async function rkAll(){const {fs}=FS;
   try{const L=rkFromAgg(await fs.getDoc(rkRef()));if(L.length)return rkAll.last=L}catch(e){}
-  // Si la lectura falla un momento, se sigue usando la última lista buena: el ranking y las
-  // rayitas no cambian por un corte de red. Solo si nunca se ha leído se usa la colección antigua.
-  if(rkAll.last)return rkAll.last;
-  try{return rkAll.last=(await fs.getDocs(fs.collection(db,'ranking'))).docs.map(d=>({id:d.id,n:d.data().nombre||'Participante',w:d.data().weeks||{}}))}catch(e){return []}}
+  // Si la lectura falla un momento, vale la última lista buena (la de esta visita o la copia del navegador).
+  return rkAll.last||RK.docs}
 // El ranking se escribe como mucho una vez cada 2 minutos (y al salir o al abrir el ranking), no en cada respuesta.
 function pushRank(){if(!RANK||!NAME)return;if(!pushRank.t)pushRank.t=setTimeout(pushRankNow,Progreso.ESPERA_NUBE)}
 pushRank.flush=()=>{if(pushRank.t){clearTimeout(pushRank.t);pushRank.t=null}return pushRankNow(true)};
@@ -1134,7 +1133,7 @@ function pushBox(){
   return `<div class="pushbox"><div><b>Activa los avisos</b><span>${st==='denied'?'Tienes las notificaciones bloqueadas para esta web: actívalas en los ajustes del navegador.':'En iPhone: añade la web a la pantalla de inicio y ábrela desde ahí para poder recibir avisos.'}</span><span id="pe" class="pe"></span></div></div>`;
 }
 function bindPush(){bindProt();const b=document.getElementById('bPush');if(b)b.onclick=async()=>{b.disabled=true;const r=await enablePush(false);b.disabled=false;if(r){const pe=document.getElementById('pe');pe.textContent=r}else render()}}
-async function logout(){lsSet('key','');lsSet('pid','');lsSet('nombre','');lsSet('prot','');lsSet('dev-ok','');lsSet('foto','');try{localStorage.removeItem(LS)}catch(e){}try{if(FS&&FS.google)await FS.A.signOut(FS.auth)}catch(e){}location.hash='';location.reload()}
+async function logout(){lsSet('key','');lsSet('pid','');lsSet('nombre','');lsSet('prot','');lsSet('dev-ok','');lsSet('foto','');lsSet('foto-n','');lsSet('foto-p','');localStorage.removeItem('bm-rk-fotos');try{localStorage.removeItem(LS)}catch(e){}try{if(FS&&FS.google)await FS.A.signOut(FS.auth)}catch(e){}location.hash='';location.reload()}
 // ===== Cuenta protegida con Google (11/12) =====
 // Un perfil «protegido» tiene duenos/{pid} = {uid de Google}. Las reglas de Firestore solo dejan leer el perfil, los mazos
 // de Monkey y vincular dispositivos a quien entra con esa cuenta de Google: el nombre y el PIN dejan de valer para él.
@@ -1246,7 +1245,7 @@ async function connect(){
     if(FS.google&&!(key&&pid&&NAME)){const c=await cuentaGoogle();if(c){key=c.key;pid=c.pid;NAME=c.nombre||'';lsSet('nombre',NAME)}}
     FS.prot=FS.google&&!!pid&&lsGet('prot')===pid;
     if(await comprobarBloqueo(pid)){render();return}
-    if(key&&pid&&NAME){await bind(key,pid,NAME);await pull(true);await cargarSabotajes(true);await cargarLanzados(true);pushRank.last=null;save();if(pushState()==='on')enablePush(true)}
+    if(key&&pid&&NAME){await bind(key,pid,NAME);fotos(!!lsGet('foto-p'));await pull(true);await cargarSabotajes(true);await cargarLanzados(true);pushRank.last=null;save();if(pushState()==='on')enablePush(true)}
     adminTab();
     if(!run)render();
     document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){await cargarSabotajes();await cargarLanzados();if(await pull()&&!run)render()}});
@@ -1290,7 +1289,31 @@ let LVU=0;
 function rachaIncandescente(n,alto){const lv=n>=48?5:n>=24?4:n>=12?3:n>=6?2:1,[mid,core,g]=IC_P[lv],t=String(n),u='ic'+(++LVU),W=27*t.length+8,H=66,w=Math.round(alto*W/H);
   const TX=`x="${W/2}" y="60" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="64" letter-spacing="-1"`;
   return `<span class="ic"><svg viewBox="0 0 ${W} ${H}" width="${w}" height="${alto}" overflow="visible" aria-hidden="true"><defs><linearGradient id="c${u}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${mid}"/><stop offset=".22" stop-color="${core}"/><stop offset=".8" stop-color="${core}"/><stop offset="1" stop-color="${mid}"/></linearGradient><clipPath id="p${u}"><text ${TX}>${t}</text></clipPath><filter id="e${u}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="h${u}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.6"/></filter><filter id="w${u}" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9"/></filter></defs><text ${TX} fill="rgba(${g},.32)" filter="url(#w${u})" class="ic-w">${t}</text><text ${TX} fill="rgba(${g},.6)" filter="url(#h${u})" class="ic-h">${t}</text><text ${TX} fill="url(#c${u})">${t}</text><g clip-path="url(#p${u})"><text ${TX} fill="none" stroke="${mid}" stroke-opacity=".75" stroke-width="3.4" filter="url(#e${u})">${t}</text></g></svg></span>`}
-// Perfil (16/12): alias, foto, aspecto, acceso, privacidad y salir. La foto se guarda reducida y solo en este dispositivo.
+// Perfil (16/12): alias, foto, aspecto, acceso, privacidad y salir.
+// Fotos: en el dispositivo a 256 px y en rk/fotos (p.<pid> = {nombre,f}) una miniatura que ven los demás en el ranking y tus otros aparatos.
+// shortcut: todas en un documento de 1 MB, unas 170 fotos; al acercarse, pasar a un documento por persona.
+const FOTO_OK=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/,FOTO_TOPE=6000;
+let FOTOS={t:0,p:{}};try{FOTOS=JSON.parse(localStorage.getItem('bm-rk-fotos'))||FOTOS}catch(e){}
+const fotosRef=()=>FS.fs.doc(FS.db,'rk','fotos');
+// Se leen como mucho cada 6 h. «foto-n» es la última miniatura en la que coincidieron este dispositivo y la nube;
+// «foto-p», que aquí hay un cambio sin enviar (y entonces manda este dispositivo).
+async function fotos(forzar){
+  if(!FS||(!forzar&&Date.now()-FOTOS.t<6*36e5))return;
+  let P;try{const d=await FS.fs.getDoc(fotosRef());P=(d.exists()&&d.data().p)||{}}catch(e){return}
+  FOTOS={t:Date.now(),p:{}};for(const k in P){const f=P[k]&&P[k].f;if(typeof f==='string'&&FOTO_OK.test(f))FOTOS.p[k]=f}
+  try{localStorage.setItem('bm-rk-fotos',JSON.stringify(FOTOS))}catch(e){}
+  if(!PID||!FS.bound)return;const nube=FOTOS.p[PID]||'',antes=lsGet('foto-n')||'';
+  if(lsGet('foto-p'))await subeFoto(lsGet('foto')||'');else if(nube!==antes){ponFoto(nube);lsSet('foto-n',nube);paintTabs()}else if(!nube&&lsGet('foto'))await subeFoto(lsGet('foto'))}
+async function subeFoto(f){lsSet('foto-p','1');if(!FS||!FS.bound)return false;const {fs}=FS;
+  try{const n=f?await mini(f):'';
+    if(n)await fs.setDoc(fotosRef(),{p:{[PID]:{nombre:NAME,f:n}}},{merge:true});else await fs.updateDoc(fotosRef(),new fs.FieldPath('p',PID),fs.deleteField());
+    lsSet('foto-n',n);lsSet('foto-p','');if(n)FOTOS.p[PID]=n;else delete FOTOS.p[PID];try{localStorage.setItem('bm-rk-fotos',JSON.stringify(FOTOS))}catch(e){}return true}catch(e){return false}}
+async function mini(f){const im=new Image();im.src=f;await im.decode();const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').drawImage(im,0,0,128,128);
+  for(let q=.8;q>.1;q-=.1){const n=c.toDataURL('image/jpeg',q);if(n.length<=FOTO_TOPE)return n}throw new Error('foto')}
+// Redondel del ranking: la foto o, si no hay, la inicial sobre un color fijo para cada persona.
+const CARAS=['#2f6f73','#8a5a2b','#4d6a8a','#7a4a6a','#4a6b3a','#93443a','#54606a'];
+function cara(id,n){const f=id===PID&&lsGet('foto')||FOTOS.p[id],k=[...String(id)].reduce((a,c)=>(a*31+c.charCodeAt(0))%997,7)%CARAS.length;
+  return `<span class="cara" aria-hidden="true" style="background:${f?`url(${f}) center/cover`:CARAS[k]}">${f?'':esc(String(n||'?').trim().slice(0,1).toUpperCase())}</span>`}
 const inicial=()=>lsGet('foto')?'':String(NAME||'').trim().slice(0,1).toUpperCase();
 function ponFoto(f){lsSet('foto',f||'');const r=document.documentElement.style;if(f)r.setProperty('--foto',`url(${f})`);else r.removeProperty('--foto')}
 async function leeFoto(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const L=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=256;
@@ -1305,8 +1328,8 @@ function perfil(){
     for(const x of app.querySelectorAll('.pf-tema button'))x.setAttribute('aria-pressed',String(x===b));setTimeout(()=>r.classList.remove('tema-cambia'),450)};
   const pin=document.getElementById('chName'),quita=document.getElementById('pfQuita');if(pin)pin.onclick=()=>askName(true);
   document.getElementById('chNom').onclick=()=>askName('nombre');document.getElementById('lo').onclick=()=>logout();
-  if(quita)quita.onclick=()=>{ponFoto('');render()};
-  document.getElementById('pfFoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{ponFoto(await leeFoto(f));render()}catch(x){aviso('Esa imagen no se puede abrir. Prueba con una foto JPG o PNG.')}};
+  if(quita)quita.onclick=async()=>{ponFoto('');render();if(!await subeFoto(''))aviso('Quitada aquí. Se quitará del ranking cuando haya conexión.')};
+  document.getElementById('pfFoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const im=await leeFoto(f);ponFoto(im);render();aviso(await subeFoto(im)?'Foto guardada. También se ve en el ranking.':'Foto guardada en este dispositivo.')}catch(x){aviso('Esa imagen no se puede abrir. Prueba con una foto JPG o PNG.')}};
 }
 // Racha quitada de la cabecera (usuario, 11/12): no le gusta cómo queda
 function pintaLlama(){const v=document.getElementById('hllama');if(v)v.remove();return;const hd=document.querySelector('header .in');if(!hd)return;let el=document.getElementById('hllama');
@@ -1989,7 +2012,7 @@ function tarjetas(){
 // (12/12) Copia del ranking en este navegador: al abrir Ranking se pinta al momento con lo último que se vio y se pone al día
 // en cuanto llega Firebase (antes, «Cargando ranking…» en cada visita y error si Firebase aún no había conectado).
 const RKC='bm-rk-copia';
-let RK={unsub:null,docs:(()=>{try{const c=JSON.parse(localStorage.getItem(RKC)||'null');return c&&Array.isArray(c.L)?c.L:[]}catch(e){return []}})(),sel:null,agg:false};
+let RK={unsub:null,docs:(()=>{try{const c=JSON.parse(localStorage.getItem(RKC)||'null');return c&&Array.isArray(c.L)?c.L:[]}catch(e){return []}})(),sel:null};
 function guardarCopiaRanking(L){try{localStorage.setItem(RKC,JSON.stringify({t:Date.now(),L}))}catch(e){}}
 function stopRanking(){if(RK.unsub){RK.unsub();RK.unsub=null}}
 function maxSoFar(m){const now=madrid();let n=0;for(const k of weekDays(m)){if(k>now.key)break;if(k<'2026-11-20'||!hasDay(k))continue;n+=k<now.key?hrs(k).length:hrs(k).filter(h=>abre(h)<=now.hour).length}return n}
@@ -2006,31 +2029,14 @@ function ranking(sel){
   if(!RK.unsub){
     if(RK.docs.length||localNow())drawRanking();else app.innerHTML='<p class="empty" role="status">Cargando ranking…</p>';
     const rkErr=()=>{if(RK.docs.length){stopRanking();return}app.innerHTML='<p class="empty" role="alert">No se ha podido cargar el ranking. Inténtalo de nuevo en un momento.</p><div class="nav" style="justify-content:center"><button class="btn" id="rkRetry">Reintentar</button></div>';stopRanking();document.getElementById('rkRetry').onclick=()=>ranking()};
-    const rkCol=()=>FS.fs.onSnapshot(FS.fs.collection(FS.db,'ranking'),qs=>{RK.docs=qs.docs.map(d=>({id:d.id,n:d.data().nombre||'Participante',w:d.data().weeks||{}}));if(location.hash==='#ranking')drawRanking()},rkErr);
-    // El documento único (rk/todo) es la única fuente buena para las rayitas y la corona.
-    // La colección antigua (ranking/{pid}) solo se usa si el documento único no existe o no
-    // se puede leer, y nunca sustituye a datos buenos: así una lectura momentáneamente vacía
-    // no cambia el ranking ni mueve las rayitas.
-    let uCol=null;
-    const stopCol=()=>{if(uCol){uCol();uCol=null}};
-    const useCol=()=>{
-      // Si ya hay datos buenos (aunque ahora la lectura venga vacía), se siguen mostrando:
-      // nunca se cambia a la colección antigua ni se borra el ranking por un corte momentáneo.
-      if(RK.agg||RK.docs.length){
-        if(RK.docs.length&&location.hash==='#ranking')drawRanking();
-        return;
-      }
-      if(uCol)return;
-      uCol=rkCol();
-    };
-    const u=FS.fs.onSnapshot(rkRef(),d=>{
-      const L=rkFromAgg(d);
-      if(!L.length){useCol();return}
-      RK.agg=true;stopCol();
+    // Una sola fuente (16/12): el documento único rk/todo. La colección antigua ranking/{pid} no se actualiza desde el 2/12 y,
+    // al usarse de respaldo, enseñaba otro ranking; ahora, si la lectura falla o viene vacía, se queda lo último bueno.
+    RK.unsub=FS.fs.onSnapshot(rkRef(),d=>{
+      const L=rkFromAgg(d);if(!L.length)return;
       RK.docs=L;rkAll.last=L;guardarCopiaRanking(L);
       if(location.hash==='#ranking')drawRanking();
-    },()=>{useCol()});
-    RK.unsub=()=>{u();stopCol()};
+    },rkErr);
+    fotos().then(()=>{if(location.hash==='#ranking'&&RK.docs.length)drawRanking()});
   }else drawRanking();
 }
 function okOf(r){if(typeof r.ok==='number')return r.ok;const N=Math.round(r.neta*100);for(let w=0;w<=r.resp;w++){const t=N+33*w;if(t%100===0){const ok=t/100;if(ok>=0&&ok+w<=r.resp)return ok}}return 0}
@@ -2257,7 +2263,7 @@ function drawRanking(){
   const live=m===cur&&dow(now.key)!==0;
   const max=maxSoFar(m),cut=max*CUT;
   const rows=rankRows(docs,m);
-  const {crown,tally}=RK.agg?winsInfo(docs,cur,dspCerrado):{crown:new Set(),tally:new Map()};
+  const {crown,tally}=winsInfo(docs,cur,dspCerrado);
   const end=keyOf(parse(m)+5*864e5);
   const firstKo=rows.findIndex(r=>!(r.neta>cut)),cutRow=`<div class="cut">CORTE · ${fmt(cut)}</div>`;
   const html=`<div class="rkf">
@@ -2265,7 +2271,7 @@ function drawRanking(){
   ${!RK_SOLO_ACTUAL&&weeksAll.length>1?`<select id="wk" aria-label="Semana" style="margin:0 0 14px">${weeksAll.map(w=>`<option value="${w}" ${w===m?'selected':''}>${w===cur?'Semana actual':'Semana del '+nice(w)}</option>`).join('')}</select>`:''}
   ${rows.length?`<div class="hd"><span></span><span></span><span>NETAS</span><span>RESP.</span></div>`:''}
   ${rows.map((r,i)=>{const nwin=tally.get(r.id)||0;
-    return `${max&&i===firstKo?cutRow:''}<div class="r${i===0?' lead':''}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===PID?' yo':''}${crown.has(r.id)?' crowned':''}" style="--i:${i}" data-k="${i}"><span class="p"><b>${r.pos}</b></span><span class="n ncell">${crown.has(r.id)?CROWN:''}<span class="nl"><span class="nm"></span>${tallyMarks(nwin)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${live?'Todavía nadie ha respondido esta semana.':'Nadie respondió preguntas esa semana.'}</p>`}
+    return `${max&&i===firstKo?cutRow:''}<div class="r${i===0?' lead':''}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===PID?' yo':''}${crown.has(r.id)?' crowned':''}" style="--i:${i}" data-k="${i}"><span class="p"><b>${r.pos}</b></span><span class="n ncell">${crown.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n)}<span class="nm"></span>${tallyMarks(nwin)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${live?'Todavía nadie ha respondido esta semana.':'Nadie respondió preguntas esa semana.'}</p>`}
   ${max&&rows.length&&firstKo<0?cutRow:''}
   </div>`;
   // Se pinta varias veces por visita (copia guardada, conexión y cada cambio de Firebase): con lo mismo no se toca,
@@ -2468,7 +2474,7 @@ async function expulsar(r){
   b.set(fs.doc(db,'bloqueados',r.pid),{nombre:r.n.slice(0,30),t:Date.now(),uids});
   uids.forEach(u=>b.set(fs.doc(db,'vetados',u),{pid:r.pid,t:Date.now()}));
   b.delete(fs.doc(db,'ranking',r.pid));
-  await b.commit();await rkDel(r.pid);return uids.length;
+  await b.commit();await rkDel(r.pid);await FS.fs.updateDoc(fotosRef(),new FS.fs.FieldPath('p',r.pid),FS.fs.deleteField()).catch(()=>{});return uids.length;
 }
 async function readmitir(pid){
   const {fs,db}=FS;const d=await fs.getDoc(fs.doc(db,'bloqueados',pid));const uids=(d.exists()&&d.data().uids)||[];

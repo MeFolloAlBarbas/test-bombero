@@ -152,7 +152,7 @@ test('la pantalla completa se pide también en el móvil, sin cambiar el aspecto
   const m=read('monkey/main.js'),css=read('monkey/monkey.css');
   assert.doesNotMatch(m,/const req=coarse\?null:/,'El móvil ya no debe renunciar a la pantalla completa nativa');
   assert.match(m,/const req=root\.requestFullscreen\|\|root\.webkitRequestFullscreen/);
-  assert.match(css,/#monkey-root:fullscreen,#monkey-root\[data-fs="1"\]\{background:#161616;color:#eee;overflow:auto;padding:18px max\(18px,calc\(\(100vw - 980px\)\/2\)\);box-sizing:border-box\}/,'El estilo de la pantalla completa no debe cambiar');
+  assert.match(css,/#monkey-root:fullscreen,#monkey-root\[data-fs="1"\]\{background:var\(--bg\);color:var\(--ink\);overflow:auto;padding:18px max\(18px,calc\(\(100vw - 980px\)\/2\)\);box-sizing:border-box\}/,'El estilo de la pantalla completa sigue el modo día o noche (Pedro, 16/12)');
 });
 test('desde Buscar se abre una tarjeta aislada para ver enunciado y respuesta, sin valorarla',()=>{
   const m=read('monkey/main.js');
@@ -245,9 +245,8 @@ test('el ranking corona al último ganador y acumula rayas por semanas ganadas',
   assert.match(html,/function rankRows\(docs,m\)/);
   assert.match(html,/function winsInfo\(docs,cur,settled\)/);
   assert.match(html,/winsInfo\(docs,cur,dspCerrado\)/,'Las rayas solo cuentan semanas cerradas');
-  assert.match(html,/RK\.agg\?winsInfo/,'Si la fuente es la colección antigua no se inventan rayas');
-  assert.match(html,/if\(RK\.agg\|\|RK\.docs\.length\)/,'Una lectura vacía no borra los datos buenos');
-  assert.match(html,/RK\.agg=true;stopCol\(\)/,'El documento único manda y la colección antigua se deja de leer');
+  assert.match(html,/if\(!L\.length\)return;/,'Una lectura vacía no borra los datos buenos');
+  assert.equal((html.match(/collection\(F?S?\.?db,'ranking'\)/gi)||[]).length,1,'Solo el Panel lee la colección antigua: el ranking sale siempre de rk/todo');
   assert.match(html,/rkAll\.last=L/,'Se guarda la última lista buena del documento único');
   assert.match(html,/crown\.has\(r\.id\)\?' crowned'/);
   assert.match(html,/crown\.has\(r\.id\)\?CROWN:''/);
