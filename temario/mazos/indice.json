@@ -528,6 +528,28 @@
   "cambios": "cambios/Prevención de Riesgos Laborales α.json"
  },
  {
+  "tema": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+  "archivo": "Seguridad en Trabajos Verticales α.apkg.enc",
+  "nombre": "Seguridad en Trabajos Verticales α.apkg",
+  "mazo": "Proyecto α::Seguridad en Trabajos Verticales α",
+  "tipo": "principal",
+  "tarjetas": 266,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Seguridad en Trabajos Verticales α.json"
+ },
+ {
+  "tema": "Bloque II - Tema 23 - Seguridad en trabajos verticales (NTP del INSST)",
+  "archivo": "Extensión de Seguridad en Trabajos Verticales α.apkg.enc",
+  "nombre": "Extensión de Seguridad en Trabajos Verticales α.apkg",
+  "mazo": "Proyecto α::Extensión de Seguridad en Trabajos Verticales α",
+  "tipo": "extension",
+  "tarjetas": 30,
+  "actualizado": "2026-12-16",
+  "version": "1.0",
+  "cambios": "cambios/Extensión de Seguridad en Trabajos Verticales α.json"
+ },
+ {
   "tema": "Bloque II - Tema 29 - Reglamento del Cuerpo de Bomberos del Ayuntamiento de Madrid",
   "archivo": "Reglamento de Bomberos y Protección Civil α.apkg.enc",
   "nombre": "Reglamento de Bomberos y Protección Civil α.apkg",
