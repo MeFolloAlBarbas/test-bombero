@@ -1451,9 +1451,9 @@ async function contarErratas(){const e=erratasLeer(),cards=cache.cards.filter(c=
   erratasGuardar({n:items.length,dia:todayKey(),cartas:cards.length});if(view==='library')renderView();}
 function driveNoticeHTML(){if(root)root.dataset.drivePend='';if(!drive.configured())return '';if(driveBusy)return `<p class="mk-notice mk-drive-notice" id="mk-drive-note">${esc(driveMsg||'Sincronizando con Google Drive…')}</p>`;
   const {down,up}=drivePending(),btn=label=>`<button class="mk-secondary" data-action="drive-sync">${label}</button>`,nm=f=>`«${esc(String(f.name||'mazo').replace(/\.(apkg|colpkg)$/i,''))}»`;
-  if(down.length){const a=down.filter(([,f])=>f.k==='a').map(([,f])=>f),n=down.length-a.length;
-    const what=a.length?`${a.length===1?'Tu mazo':'Tus mazos'} ${[...new Set(a.map(nm))].join(', ')} ${a.length===1?'está':'están'} en otro dispositivo${n?` (y ${n===1?'1 imagen':n+' imágenes'})`:''}.`:`Faltan ${n===1?'1 imagen':n+' imágenes'} de tus otros dispositivos.`;
-    return `<div class="mk-notice mk-drive-notice"><span>${what}</span>${btn(drive.isOn()?'Traer aquí':'Conectar Google Drive')}</div>`;}
+  if(down.length){const a=[...new Set(down.filter(([,f])=>f.k==='a').map(([,f])=>nm(f)))],n=down.length;   // con varios mazos, solo cuántos: la lista entera llenaba la pantalla
+    const what=a.length?`<b>${a.length===1?a[0]:a.length+' mazos'}</b> en otro dispositivo`:`<b>${n===1?'1 imagen':n+' imágenes'}</b> en otro dispositivo`;
+    return `<p class="mk-erratas mk-drive"><span>${what}</span><button data-action="drive-sync">${drive.isOn()?'Traer aquí':'Conectar Google Drive'}</button></p>`;}
   if(up.length&&!(drive.isOn()&&drive.hasToken())){if(root)root.dataset.drivePend='1';return '';const a=up.map(k=>cache.driveFiles[k]).filter(f=>f.k==='a');
     return `<div class="mk-notice mk-drive-notice"><span>${a.length?`${[...new Set(a.map(nm))].join(', ')} aún no está en tu Google Drive`:'Hay imágenes nuevas que aún no están en tu Google Drive'}: tus otros dispositivos no lo tienen.</span>${btn(drive.isOn()?'Subir ahora':'Conectar Google Drive')}</div>`;}
   return '';}
