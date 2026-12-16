@@ -666,6 +666,7 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-erratas{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:8px 8px 8px 14px;border-radius:12px;font-size:14px;color:var(--ink,#222);background:color-mix(in srgb,#d99a3c 10%,transparent);border:1px solid color-mix(in srgb,#d99a3c 35%,transparent)}
 .monkey-app .mk-erratas span{flex:1}.monkey-app .mk-erratas b{color:#d99a3c;font-weight:600}
 .monkey-app .mk-erratas button{width:auto;min-height:32px;padding:4px 8px;border:0;background:none;box-shadow:none;color:var(--nvac);font:600 14px var(--bt,Barlow,sans-serif);text-transform:none;letter-spacing:0;cursor:pointer}.monkey-app .mk-erratas .x{color:var(--mut,#777);font-size:18px}
+.monkey-app .mk-drive{background:color-mix(in srgb,var(--nvac) 10%,transparent);border-color:color-mix(in srgb,var(--nvac) 35%,transparent)}.monkey-app .mk-drive b{color:inherit}.monkey-app .mk-drive button{flex:none}
 .monkey-app .mk-drop:not(.active){display:none}
 
 /* Foto de la biblioteca mientras se lee la colección (12/12): se ve igual; un toque se guarda y se hace al llegar la de verdad. */
