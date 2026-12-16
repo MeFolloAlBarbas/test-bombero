@@ -8,11 +8,11 @@
 //   5. se avisa a la sincronización para que llegue a los otros dispositivos.
 // Antes cada pantalla hacía «guardar → releer todo → pintar» y la sincronización se avisaba solo dentro de la relectura;
 // al quitar la relectura (tirón de la extensión) se perdió el aviso. Aquí ya no se puede olvidar ninguno de los pasos.
-// Los ajustes también pasan por aquí (16/12). La sesión de estudio (calificar tarjetas) todavía no.
+// Los ajustes, las tarjetas sueltas y la papelera también pasan por aquí (16/12). La sesión de estudio (calificar tarjetas) todavía no.
 // Pruebas en tests/coleccion.test.js con adaptadores en memoria.
 
 // cache: el objeto con las listas en memoria (cache.decks, cache.cards…).
-// almacen.guardar(tabla, fila): escribe una fila (en Monkey, putOne de IndexedDB).
+// almacen.guardar(tabla, fila): escribe una fila (en Monkey, putOne de IndexedDB); almacen.cambiar(tabla, fila, cambios) → la fila guardada; almacen.borrar(items) y almacen.recuperar(items): papelera.
 // derivar(tabla): recalcula lo que depende de esa tabla. pintar(): repinta la vista. sincronizar(): avisa a la nube.
 export function crearColeccion({ cache, almacen, derivar = () => {}, pintar = () => {}, sincronizar = () => {} }) {
   async function guardar(tabla, filas, { repintar = true } = {}) {
@@ -23,6 +23,16 @@ export function crearColeccion({ cache, almacen, derivar = () => {}, pintar = ()
     derivar(tabla);
     if (repintar) pintar();
     for (const f of filas) await almacen.guardar(tabla, f);
+    sincronizar();
+  }
+
+  // Cambiar unos campos de una tarjeta (mazo, suspendida…). En la base se cambian solo esos: la copia en memoria puede ir por detrás
+  // en otros (día planificado, primera vez vista) y escribirla entera los borraría.
+  async function cambiar(tabla, fila, cambios, { repintar = true } = {}) {
+    Object.assign(fila, cambios);
+    derivar(tabla);
+    if (repintar) pintar();
+    fila.revision = (await almacen.cambiar(tabla, fila, cambios)).revision;
     sincronizar();
   }
 
@@ -40,7 +50,31 @@ export function crearColeccion({ cache, almacen, derivar = () => {}, pintar = ()
     }
     sincronizar();
   }
-  return { guardar, ajustar };
+
+  // Papelera: borrar y recuperar tarjetas y mazos. items: [{entityType: 'card' | 'deck', id}]. La fila sigue en memoria, marcada, y en
+  // pantalla se ve en el acto. Si no se puede guardar, vuelve a lo de antes y el error llega a quien llama.
+  async function papelera(items, borrar, { repintar = true } = {}) {
+    if (!borrar) { const hay = new Set(cache.tombstones.map(t => t.id)); items = items.filter(x => hay.has(x.entityType + ':' + x.id)); }
+    if (!items.length) return;
+    const ahora = Date.now(), claves = new Set(items.map(x => x.entityType + ':' + x.id)), antes = cache.tombstones, filas = [];
+    for (const [tabla, tipo] of [['cards', 'card'], ['decks', 'deck']]) for (const f of cache[tabla] || []) if (claves.has(tipo + ':' + f.id)) filas.push([f, f.deletedAt, f.revision]);
+    const revision = new Map(filas.map(([f, , n]) => [f.id, n]));
+    cache.tombstones = antes.filter(t => !claves.has(t.id));
+    if (borrar) cache.tombstones.unshift(...items.map(x => ({ id: x.entityType + ':' + x.id, entityType: x.entityType, entityId: x.id, deletedAt: ahora, undone: false })));
+    for (const [f] of filas) { if (borrar) f.deletedAt = ahora; else delete f.deletedAt; f.revision = (f.revision || 0) + 1; }
+    derivar('papelera');
+    if (repintar) pintar();
+    try { await almacen[borrar ? 'borrar' : 'recuperar'](items.map(x => ({ entityType: x.entityType, id: x.id, revision: revision.get(x.id) }))); }
+    catch (e) {
+      cache.tombstones = antes;
+      for (const [f, d, n] of filas) { if (d) f.deletedAt = d; else delete f.deletedAt; f.revision = n; }
+      derivar('papelera'); pintar();
+      throw e;
+    }
+    sincronizar();
+  }
+  const borrar = (items, op) => papelera(items, true, op), recuperar = (items, op) => papelera(items, false, op);
+  return { guardar, cambiar, ajustar, borrar, recuperar };
 }
 
 // Un mazo cambiado por la persona: sube su revisión y gana a lo que traiga una reimportación.
