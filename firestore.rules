@@ -132,7 +132,8 @@ service cloud.firestore {
     }
     // Ranking agregado: un único documento con la fila de cada uno (p.<pid>).
     // Lo lee cualquiera; cada persona solo puede cambiar o borrar su propia fila. El administrador, todo.
-    function filaOk(m){ return !(miPid() in m) || (m[miPid()].nombre is string && m[miPid()].nombre.size() <= 30 && m[miPid()].keys().hasOnly(['nombre','weeks'])); }
+    function filaOk(m){ return !(miPid() in m) || (m[miPid()].nombre is string && m[miPid()].nombre.size() <= 30 && m[miPid()].keys().hasOnly(['nombre','weeks','f'])
+      && m[miPid()].get('f','').size() <= 6000); }  // f: miniatura de la foto (rk/fotos)
     match /rk/{d} {
       allow read: if true;
       // Lo barato primero y el admin al final: a una persona normal no se le cobra la comprobación de admin.
