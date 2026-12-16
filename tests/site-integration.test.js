@@ -156,7 +156,7 @@ test('la pantalla completa se pide también en el móvil, sin cambiar el aspecto
 });
 test('desde Buscar se abre una tarjeta aislada para ver enunciado y respuesta, sin valorarla',()=>{
   const m=read('monkey/main.js');
-  assert.match(m,/function searchResultRows\(\)\{[^}]*data-action="preview-card"/);
+  assert.match(m,/function filaResultado\(c,T\)\{[\s\S]{0,900}data-action="preview-card"/);
   assert.match(m,/else if\(view==='card'\)swapStudyView\(v,previewHTML\(\)\)/);
   assert.match(m,/case'preview-card'/);
   assert.match(m,/case'preview-reveal'/);
@@ -198,7 +198,7 @@ test('la lupa enseña el mismo directorio de mazos y al pulsar uno se recorren s
   const m=read('monkey/main.js');
   assert.match(m,/function searchHTML\(\)\{treeSnapshot=buildTree\(/);
   assert.match(m,/treeRows\(treeSnapshot,0,'preview-deck'\)/);
-  assert.match(m,/dirs\.hidden=!!q/,'Al borrar la búsqueda vuelve a verse el directorio');
+  assert.match(m,/dirs\.hidden=q;/,'Al borrar la búsqueda vuelve a verse el directorio');
   assert.match(m,/case'preview-deck':openPreviewDeck\(id\)/);
   assert.match(m,/previewList=previewDeckCards\(id\)/);
 });
@@ -296,7 +296,7 @@ test('el autocorrector local tiene botón visible, Ctrl+7, revisión y guardado 
   assert.match(m,/from '\.\/spell\.js\?v=\d+'/);
   assert.match(m,/Ctrl\+7 ortografía/);
   assert.match(m,/data-action="spell-editor"[^>]*>(?:\$\{ICON\.spell\})?(?:<span>)?Corregir ortografía/);
-  assert.match(m,/data-action="spell-review">Revisar ortografía/);
+  assert.match(m,/data-action="spell-review">.{0,90}Revisar ortografía/);
   assert.match(m,/if\(mk&&e\.key==='7'\)/,'Ctrl+7 también funciona dentro de la tarjeta editable');
   assert.match(m,/monkeySpellRequest/,'El botón del editor en línea pide el texto al iframe');
   assert.match(m,/if\(view==='spell'\)v\.innerHTML=spellReviewHTML\(\)/);
