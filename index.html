@@ -908,6 +908,7 @@ button.cara{position:relative;padding:0;margin:0;border:0;background:none;cursor
 <script src="dia.js?v=1797458270"></script>
 <script src="texto.js?v=1797458270"></script>
 <script src="ascii.js?v=1797458270"></script>
+<script src="cuenta.js?v=1"></script>
 <script src="progreso.js?v=1797458270"></script>
 <script src="banco.js?v=1797458270"></script>
 <script>
@@ -924,7 +925,7 @@ const esqI=(w,h,r,c='')=>`<i class="${c}" style="--w:${w};--h:${h}px;--r:${r}px"
 const ESQ_CAB={com:()=>`<h2 class="sr">Comunidad</h2><div class="com-cab">${comOnda()}</div>`};
 function esq(t,k='lista'){return `<div class="esq${k==='com'?' com':''}" aria-busy="true"><p class="sr" role="status">${t}</p>${ESQ_CAB[k]?.()||''}<div class="esq-c" style="${k==='rk'?'gap:0':''}" aria-hidden="true">${ESQ[k]()}</div><p class="esq-l" aria-hidden="true">Está tardando más de lo normal</p></div>`}
 const API_URL='https://test-bombero-api.pedro-ireneo.workers.dev';
-let BLOQ=false,LAB={par:[],err:[]},GLOS=[],RANK=null,FS=null,NAME='',BANK=[],S={stats:{},fallos:[],daily:{},start:null},run=null,DB=null,saving=Promise.resolve(),syncNote='';
+let BLOQ=false,LAB={par:[],err:[]},GLOS=[],RANK=null,FS=null,NAME='',BANK=[],S={stats:{},fallos:[],daily:{},start:null},run=null,saving=Promise.resolve(),syncNote='';
 const app=document.getElementById('app'),homeBtn=document.getElementById('goHome');
 window.MonkeyContext=()=>({pid:PID||lsGet('pid')||'',uid:FS?.uid||'',name:NAME||lsGet('nombre')||'',fs:FS?.bound?FS.fs:undefined,db:FS?.bound?FS.db:undefined});/* Monkey sincroniza solo cuando este dispositivo ya está vinculado a tu perfil (si no, las reglas lo rechazan) */
 // ===== Oposiciones =====
@@ -1053,108 +1054,23 @@ let cloudT=null;
 function save(){
   try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
   pushRank();
-  if(DB){clearTimeout(cloudT);cloudT=setTimeout(flushCloud,Progreso.ESPERA_NUBE)}   // agrupa los guardados: como mucho uno cada 2 min, y siempre al salir
+  if(CUENTA.abierta()){clearTimeout(cloudT);cloudT=setTimeout(flushCloud,Progreso.ESPERA_NUBE)}   // agrupa los guardados: como mucho uno cada 2 min, y siempre al salir
 }
-function flushCloud(){if(!cloudT||!DB)return;clearTimeout(cloudT);cloudT=null;saving=saving.then(()=>DB.set()).catch(()=>{syncNote='No se ha podido guardar en tu cuenta; queda guardado en este navegador.'})}
+function flushCloud(){if(!cloudT)return;clearTimeout(cloudT);cloudT=null;saving=saving.then(()=>CUENTA.guardar()).catch(()=>{syncNote='No se ha podido guardar en tu cuenta; queda guardado en este navegador.'})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flushCloud();pushRank.flush()}});addEventListener('pagehide',()=>{flushCloud();pushRank.flush()});addEventListener('hashchange',()=>{if(!run)flushCloud();if(location.hash==='#ranking')pushRank.flush()});
-// JSON con las claves ordenadas: para comparar estados sin que influya el orden.
-const stable=v=>v&&typeof v==='object'?(Array.isArray(v)?'['+v.map(stable).join(',')+']':'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}'):JSON.stringify(v);
 // Fusión del progreso entre dispositivos: reglas en progreso.js (probadas en tests/progreso.test.js).
 function merge(r){if(!r)return;Object.assign(S,Progreso.fusionar(S,r))}
-const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const rnd=n=>{const a=new Uint32Array(n);crypto.getRandomValues(a);return [...a].map(x=>ABC[x%ABC.length]).join('')};
 const lsGet=k=>{try{return localStorage.getItem(LS+'-'+k)||''}catch(e){return ''}};
 const lsSet=(k,v)=>{try{v?localStorage.setItem(LS+'-'+k,v):localStorage.removeItem(LS+'-'+k)}catch(e){}};
-const norm=n=>n.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-async function keyOfLogin(name,pin){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(norm(name)+'|'+pin+'|test-bombero'));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-let KEY='',PID='',PREF=null,READY=null;
-// Mudanza de perfil (16/12): al cambiar PIN o nombre, el perfil pasa a otra clave y la antigua queda marcada (movido): ya no sirve
-// para entrar, y los dispositivos que la usaban piden entrar de nuevo (Pedro, 16/12). Va en un solo envío: o se hace entero o no cambia nada.
-async function mudar(viejos,key,datos,nombreNuevo){
-  const {fs,db}=FS,b=fs.writeBatch(db);
-  if(nombreNuevo)b.set(fs.doc(db,'nombres',nombreNuevo),{creado:Date.now()});
-  b.set(fs.doc(db,'perfiles',key),{...datos,creado:Date.now()});
-  for(const ref of viejos)b.update(ref,{estado:{},nombre:datos.nombre,movido:true});
-  await b.commit();
-}
-// Leer el perfil del servidor: como mucho cada 2 min salvo que se fuerce (los datos se fusionan sumando, así que nada se pierde).
-async function pull(force){
-  if(!PREF)return false;
-  if(!force&&pull.t&&Date.now()-pull.t<Progreso.ESPERA_NUBE)return false;
-  try{const sn=await FS.fs.getDoc(PREF);if(!sn.exists()){pull.server=null;return false}const before=JSON.stringify(S),d=sn.data();
-    if(d.movido){pull.server=undefined;pull.t=0;cuentaAjena('pin');return false}
-    pull.t=Date.now();pull.server=d.estado||{};merge(pull.server);return JSON.stringify(S)!==before}catch(e){pull.server=undefined;pull.t=0;if(e&&e.code==='permission-denied'&&FS&&!FS.prot)cuentaAjena();return false}
-}
-async function bind(key,pid,name){
-  const {fs,db,uid}=FS;
-  let same=false;const dk=uid+'|'+key+'|'+pid,dc=(lsGet('dev-ok')||'').split('#');if(dc[0]===dk&&Date.now()-(+dc[1]||0)<7*864e5)same=true;   // vinculado y comprobado hace menos de 7 días
-  else try{const dv=await fs.getDoc(fs.doc(db,'devices',uid));const old=dv.exists()&&dv.data().pid;same=dv.exists()&&dv.data().key===key&&old===pid;if(old&&old!==pid){await rkDel(old);await fs.deleteDoc(fs.doc(db,'ranking',old))}}catch(e){}
-  if(!lsGet('rkuid-limpio')){try{await fs.deleteDoc(fs.doc(db,'ranking',uid));lsSet('rkuid-limpio','1')}catch(e){}}   // limpieza antigua: una sola vez por dispositivo
-  if(!same)await fs.setDoc(fs.doc(db,'devices',uid),{key,pid});FS.bound=true;lsSet('dev-ok',dk+'#'+Date.now());   // solo si ha cambiado
-  KEY=key;PID=pid;NAME=name;lsSet('aviso-google','');lsSet('key',key);lsSet('pid',pid);lsSet('nombre',name);adminTab();
-  PREF=fs.doc(db,'perfiles',key);
-  // Copia (sirve para restablecer el PIN y es de donde el Panel saca la «Actividad de hoy»): se escribe cuando cambia
-  // la actividad (respuestas nuevas en los tests del día), como máximo una vez cada 10 min, y como mínimo una vez cada 12 h o al entrar con otro perfil.
-  const ACT=()=>{const d=S.daily||{},k=Object.keys(d).filter(x=>Object.keys(d[x]||{}).length).sort().pop()||'';return k+':'+(k?Object.keys(d[k]).length:0)};
-  const COPY=force=>{const t=+(lsGet('copia-'+PID)||0),act=ACT(),changed=lsGet('copia-act-'+PID)!==act;if(!force&&Date.now()-t<10*6e4)return;if(!changed&&Date.now()-t<12*36e5)return;fs.setDoc(fs.doc(db,'copias',PID),{estado:JSON.parse(JSON.stringify(S)),nombre:NAME,actualizado:Date.now()}).then(()=>{lsSet('copia-'+PID,String(Date.now()));lsSet('copia-act-'+PID,act)}).catch(()=>{})};
-  // Si no se ha podido leer la cuenta no se escribe: taparía lo respondido en otro dispositivo. updateDoc conserva la marca de la mudanza.
-  DB={set:async()=>{await pull();if(pull.server===undefined)throw new Error('cuenta sin leer');if(pull.server&&stable(JSON.parse(JSON.stringify(S)))===stable(pull.server))return;const est=JSON.parse(JSON.stringify(S));const dat={estado:est,pid:PID,nombre:NAME,actualizado:Date.now()};await(pull.server?fs.updateDoc(PREF,dat):fs.setDoc(PREF,dat));pull.server=est;COPY()}};COPY(lsGet('copia-de')!==PID);lsSet('copia-de',PID);
+let PID='';
+// Entrar, cambiar PIN o nombre, proteger con Google y guardar el perfil en la nube: cuenta.js (probado en tests/cuenta.test.js).
+const CUENTA=Cuenta.crear({nube:()=>FS,local:{leer:lsGet,guardar:lsSet},progreso:{ver:()=>S,juntar:merge},soltar:rkDel,
+  fuera:()=>{location.hash='';location.reload()},cambiada:()=>{pushRank.last=null;save()},
+  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();
   // La clasificación vive en rk/todo; ranking/{pid} solo hace falta que exista (lo usan las reglas): se escribe al cambiar de nombre o la primera vez.
   // Se espera a las dos escrituras: solo se marca enviado si llegaron de verdad.
-  RANK={set:body=>{const tag=PID+'|'+NAME;const legacy=lsGet('rkdoc')===tag?Promise.resolve():fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME,...body}).then(()=>lsSet('rkdoc',tag));return Promise.all([rkSet(body),legacy]).then(()=>undefined)}}; if(BANK.length)pushRank();setTimeout(async()=>{await dspPopup();const w=()=>document.querySelector('.modal.dspm')?setTimeout(w,800):weeklyPopup();w()},1500);
-}
-async function login(name,pin){
-  if(!FS)return 'Conectando con la base de datos… espera unos segundos y vuelve a probar.';
-  const {fs,db}=FS,key=await keyOfLogin(name,pin),n=norm(name);
-  try{
-    const sn=await fs.getDoc(fs.doc(db,'perfiles',key));
-    if(sn.exists()){const d=sn.data();if(d.movido)return 'Ese nombre o ese PIN ya no valen porque se cambiaron. Entra con los nuevos.';await bind(key,d.pid,d.nombre||name.trim());merge(d.estado||{})}
-    else{
-      const nm=await fs.getDoc(fs.doc(db,'nombres',n));
-      if(nm.exists())return 'Ese nombre ya está registrado y el PIN no coincide. Si eres tú, revisa el PIN; si no, añade tu apellido.';
-      await fs.setDoc(fs.doc(db,'nombres',n),{creado:Date.now()});
-      const pid=rnd(16);
-      await fs.setDoc(fs.doc(db,'perfiles',key),{estado:JSON.parse(JSON.stringify(S)),pid,nombre:name.trim(),creado:Date.now()});
-      await bind(key,pid,name.trim());
-    }
-    pushRank.last=null;save();return '';
-  }catch(e){return e&&e.code==='permission-denied'?'Este perfil está protegido con Google. Pulsa «Entrar con Google».':'No se ha podido entrar. Comprueba la conexión e inténtalo de nuevo.'}
-}
-// Pasa el perfil abierto a otra clave. Antes se lee la cuenta: si no se puede, se cancela y todo queda como estaba.
-async function mudarme(key,nombre,n){
-  await mudar([PREF],key,{estado:JSON.parse(JSON.stringify(S)),pid:PID,nombre},n);
-  lsSet('key',key);lsSet('nombre',nombre);   // hecho: si se corta aquí, al recargar ya se abre el perfil nuevo
-  await bind(key,PID,nombre);
-}
-async function cuentaLeida(){await pull(true);if(!pull.server)throw new Error('cuenta sin leer')}
-async function changePin(pin){
-  const {fs,db}=FS;
-  try{
-    await cuentaLeida();
-    const key=await keyOfLogin(NAME,pin);if(key===KEY)return '';
-    if((await fs.getDoc(fs.doc(db,'perfiles',key))).exists())return 'Ese PIN no se puede usar. Elige otro.';
-    await mudarme(key,NAME);return '';
-  }catch(e){return 'No se ha podido cambiar el PIN. Inténtalo de nuevo.'}
-}
-// Cambiar el nombre (30/11): el perfil va con nombre+PIN, así que se pide el PIN actual para moverlo al nombre nuevo
-async function changeName(name,pin){
-  const {fs,db}=FS,n=norm(name);
-  if(n===norm(NAME))return '';
-  if(FS.prot){try{
-    if((await fs.getDoc(fs.doc(db,'nombres',n))).exists())return 'Ese nombre ya lo usa otra persona. Prueba añadiendo tu segundo apellido.';
-    await fs.setDoc(fs.doc(db,'nombres',n),{creado:Date.now()});
-    await fs.updateDoc(PREF,{nombre:name.trim()});
-    await fs.setDoc(fs.doc(db,'cuentas',FS.uid),{key:KEY,pid:PID,nombre:name.trim()});
-    NAME=name.trim();lsSet('nombre',NAME);pushRank.last=null;save();return '';
-  }catch(e){return 'No se ha podido cambiar el nombre. Inténtalo de nuevo.'}}
-  try{
-    await cuentaLeida();
-    if(await keyOfLogin(NAME,pin)!==KEY)return 'El PIN no es correcto.';
-    if((await fs.getDoc(fs.doc(db,'nombres',n))).exists())return 'Ese nombre ya lo usa otra persona. Prueba añadiendo tu segundo apellido.';
-    await mudarme(await keyOfLogin(name,pin),name.trim(),n);
-    pushRank.last=null;save();return '';
-  }catch(e){return 'No se ha podido cambiar el nombre. Inténtalo de nuevo.'}
-}
+  RANK={set:body=>{const {fs,db}=FS,tag=PID+'|'+NAME;const legacy=lsGet('rkdoc')===tag?Promise.resolve():fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME,...body}).then(()=>lsSet('rkdoc',tag));return Promise.all([rkSet(body),legacy]).then(()=>undefined)}}; if(BANK.length)pushRank();setTimeout(async()=>{await dspPopup();const w=()=>document.querySelector('.modal.dspm')?setTimeout(w,800):weeklyPopup();w()},1500);
+}});
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 function pushState(){
   if(!window.FIREBASE_VAPID)return 'off';
@@ -1185,78 +1101,7 @@ function pushBox(){
   return `<div class="pushbox"><div><b>Activa los avisos</b><span>${st==='denied'?'Tienes las notificaciones bloqueadas para esta web: actívalas en los ajustes del navegador.':'En iPhone: añade la web a la pantalla de inicio y ábrela desde ahí para poder recibir avisos.'}</span><span id="pe" class="pe"></span></div></div>`;
 }
 function bindPush(){bindProt();const b=document.getElementById('bPush');if(b)b.onclick=async()=>{b.disabled=true;const r=await enablePush(false);b.disabled=false;if(r){const pe=document.getElementById('pe');pe.textContent=r}else render()}}
-async function logout(){lsSet('key','');lsSet('pid','');lsSet('nombre','');lsSet('prot','');lsSet('dev-ok','');lsSet('foto','');lsSet('foto-n','');lsSet('foto-p','');localStorage.removeItem('bm-rk-fotos');try{localStorage.removeItem(LS)}catch(e){}try{if(FS&&FS.google)await FS.A.signOut(FS.auth)}catch(e){}location.hash='';location.reload()}
-// ===== Cuenta protegida con Google (11/12) =====
-// Un perfil «protegido» tiene duenos/{pid} = {uid de Google}. Las reglas de Firestore solo dejan leer el perfil, los mazos
-// de Monkey y vincular dispositivos a quien entra con esa cuenta de Google: el nombre y el PIN dejan de valer para él.
-// cuentas/{uid} guarda a qué perfil lleva cada cuenta de Google, para entrar en un dispositivo nuevo sin nombre ni PIN.
-const proveedorGoogle=()=>{const p=new FS.A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p};
-async function cuentaGoogle(){try{const s=await FS.fs.getDoc(FS.fs.doc(FS.db,'cuentas',FS.uid));return s.exists()?s.data():null}catch(e){return null}}
-function errGoogle(e){const c=(e&&e.code)||'';
-  if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-cancelled')return 'cancel';
-  if(c==='auth/popup-blocked')return 'El navegador ha bloqueado la ventana de Google. Permite las ventanas emergentes de esta web y vuelve a probar.';
-  if(c==='auth/unauthorized-domain'||c==='auth/operation-not-allowed')return 'La entrada con Google todavía no está activada.';
-  if(c==='auth/network-request-failed')return 'Sin conexión. Inténtalo de nuevo.';
-  return 'No se ha podido conectar con Google. Inténtalo de nuevo.'}
-// Deja la sesión de Firebase con una cuenta de Google. Si este navegador estaba en anónimo, la convierte (conserva el uid,
-// y con él el administrador y el vínculo del dispositivo); si esa cuenta de Google ya existía, entra con ella.
-async function usarGoogle(){
-  const {auth,A}=FS;
-  try{
-    if(auth.currentUser&&auth.currentUser.isAnonymous){
-      try{await A.linkWithPopup(auth.currentUser,proveedorGoogle())}
-      catch(e){if(e.code!=='auth/credential-already-in-use')throw e;const cr=A.GoogleAuthProvider.credentialFromError(e);if(!cr)throw e;await A.signInWithCredential(auth,cr)}
-    }else if(!auth.currentUser||auth.currentUser.isAnonymous)await A.signInWithPopup(auth,proveedorGoogle());
-    await auth.currentUser.getIdToken(true);
-    if(FS.uid!==auth.currentUser.uid){FS.uid=auth.currentUser.uid;FS.bound=false;lsSet('dev-ok','')}
-    FS.google=true;return '';
-  }catch(e){return errGoogle(e)}
-}
-// Vuelve a una sesión anónima nueva (cuando la cuenta de Google elegida no sirve para este perfil).
-async function volverAnonimo(){const {auth,A}=FS;try{await A.signOut(auth);await A.signInAnonymously(auth);FS.uid=auth.currentUser.uid;FS.google=false;FS.prot=false;FS.bound=false;lsSet('dev-ok','');if(KEY&&PID)await bind(KEY,PID,NAME)}catch(e){}}
-// Ata el perfil con el que se ha entrado a la cuenta de Google de esta sesión.
-async function reclamar(){
-  const {fs,db,uid}=FS;
-  try{
-    await bind(KEY,PID,NAME);
-    const dref=fs.doc(db,'duenos',PID),d=await fs.getDoc(dref);
-    if(d.exists()&&d.data().uid!==uid)return 'Este perfil ya está protegido con otra cuenta de Google.';
-    if(!d.exists())await fs.setDoc(dref,{uid,t:Date.now()});
-    await fs.setDoc(fs.doc(db,'cuentas',uid),{key:KEY,pid:PID,nombre:NAME});
-    lsSet('prot',PID);FS.prot=true;return '';
-  }catch(e){return 'No se ha podido proteger la cuenta. Inténtalo de nuevo.'}
-}
-async function proteger(){
-  if(!FS||!PID||!KEY)return 'Conectando… inténtalo en unos segundos.';
-  const r=await usarGoogle();if(r)return r;
-  const c=await cuentaGoogle();
-  if(c&&c.pid&&c.pid!==PID){await volverAnonimo();return `Esa cuenta de Google ya protege el perfil de ${c.nombre||'otra persona'}. Elige otra.`}
-  return reclamar();
-}
-// «Entrar con Google» en la pantalla de entrada: '' si ya tenía perfil; 'nuevo' si esta cuenta de Google aún no lleva a ninguno.
-async function entrarGoogle(){
-  if(!FS)return 'Conectando con la base de datos… espera unos segundos y vuelve a probar.';
-  const r=await usarGoogle();if(r)return r;
-  const c=await cuentaGoogle();if(!c)return 'nuevo';
-  try{await bind(c.key,c.pid,c.nombre||'');lsSet('prot',c.pid);FS.prot=true;await pull(true);pushRank.last=null;save();return ''}
-  catch(e){return 'No se ha podido entrar. Inténtalo de nuevo.'}
-}
-// Perfil nuevo creado directamente con Google (sin PIN): su clave es aleatoria, así que nadie puede adivinarla.
-async function crearConGoogle(name){
-  const {fs,db,uid}=FS,n=norm(name),nombre=name.trim();
-  try{
-    if((await fs.getDoc(fs.doc(db,'nombres',n))).exists())return 'Ese nombre ya está registrado. Si es tuyo, escribe también tu PIN; si no, añade tu apellido.';
-    await fs.setDoc(fs.doc(db,'nombres',n),{creado:Date.now()});
-    const pid=rnd(16),key='g-'+rnd(32);
-    await fs.setDoc(fs.doc(db,'perfiles',key),{estado:JSON.parse(JSON.stringify(S)),pid,nombre,creado:Date.now()});
-    await bind(key,pid,nombre);
-    await fs.setDoc(fs.doc(db,'duenos',pid),{uid,t:Date.now()});
-    await fs.setDoc(fs.doc(db,'cuentas',uid),{key,pid,nombre});
-    lsSet('prot',pid);FS.prot=true;pushRank.last=null;save();return '';
-  }catch(e){return 'No se ha podido crear el perfil. Inténtalo de nuevo.'}
-}
-// Este navegador apunta a un perfil protegido con Google, o cuyo PIN o nombre ha cambiado ('pin'): se sale y se pide entrar. Lo respondido se queda en el navegador y se junta al entrar.
-function cuentaAjena(motivo='1'){if(cuentaAjena.hecho)return;cuentaAjena.hecho=true;lsSet('key','');lsSet('pid','');lsSet('nombre','');lsSet('dev-ok','');lsSet('aviso-google',motivo);location.hash='';location.reload()}
+async function logout(){lsSet('foto','');lsSet('foto-n','');lsSet('foto-p','');localStorage.removeItem('bm-rk-fotos');try{localStorage.removeItem(LS)}catch(e){}await CUENTA.salir();location.hash='';location.reload()}
 // ===== Contador de operaciones de Firebase (2/12): cuenta en este dispositivo lecturas, escrituras y eliminaciones por colección =====
 // Solo cuenta lo que pide la web; las lecturas que hacen las reglas de seguridad en el servidor no se ven desde aquí.
 const FSU={k:'fsuse',d:null,t:null,
@@ -1293,14 +1138,12 @@ async function connect(){
     const u=auth.currentUser;
     FS={fs:fsCount(fs),db,uid:u.uid,app:appF,B,auth,A,google:!u.isAnonymous};
     if(location.hash==='#ranking'&&!run)ranking();
-    let key=lsGet('key'),pid=lsGet('pid');
-    if(FS.google&&!(key&&pid&&NAME)){const c=await cuentaGoogle();if(c){key=c.key;pid=c.pid;NAME=c.nombre||'';lsSet('nombre',NAME)}}
-    FS.prot=FS.google&&!!pid&&lsGet('prot')===pid;
+    const {key,pid,nombre}=await CUENTA.recordar();NAME=nombre;
     if(await comprobarBloqueo(pid)){render();return}
-    if(key&&pid&&NAME){await bind(key,pid,NAME);if(location.hash==='#comunidad'&&!run)comunidad();fotos(undefined,!!lsGet('foto-p'));await pull(true);await cargarSabotajes(true);await cargarLanzados(true);pushRank.last=null;save();if(pushState()==='on')enablePush(true)}
+    if(key&&pid&&NAME){await CUENTA.vincular(key,pid,NAME);if(location.hash==='#comunidad'&&!run)comunidad();fotos(undefined,!!lsGet('foto-p'));await CUENTA.leer(true);await cargarSabotajes(true);await cargarLanzados(true);pushRank.last=null;save();if(pushState()==='on')enablePush(true)}
     adminTab();
     if(!run)render();
-    document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){await cargarSabotajes();await cargarLanzados();if(await pull()&&!run)render()}});
+    document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){await cargarSabotajes();await cargarLanzados();if(await CUENTA.leer()&&!run)render()}});
   }catch(e){syncNote='No se ha podido conectar con la base de datos; el progreso queda en este navegador.';if(!run)render()}
 }
 
@@ -1722,7 +1565,7 @@ function protBox(){
 }
 function bindProt(){const b=document.getElementById('bProt'),no=document.getElementById('bProtNo');
   if(no)no.onclick=()=>{lsSet('prot-luego',String(Date.now()));render()};
-  if(b)b.onclick=async()=>{b.disabled=true;const r=await proteger();b.disabled=false;if(r==='cancel')return;if(r){const pe=document.getElementById('pre');pe.textContent=r;return}render()}}
+  if(b)b.onclick=async()=>{b.disabled=true;const r=await CUENTA.proteger();b.disabled=false;if(r==='cancel')return;if(r){const pe=document.getElementById('pre');pe.textContent=r;return}render()}}
 function comBar(){
   if(!PID)return '';
   const sab=SAB.length;
@@ -1759,7 +1602,7 @@ function cuentaHtml(key,hour,nxt,sun){
   TK=(sun||!hasDay(key))?(diaVecino(key,-1)||key):key;
   return `<div class="cd"><p>Próxima pregunta en</p><b id="cdN" class="${r>=36e5?'lg':''}" role="timer">${fmtCuenta(r)}</b></div><div id="tiraW" class="tiraw" data-noswipe>${tiraHtml(TK)}</div>`;
 }
-async function irPendiente(){if(sinBajar())await recargarDatos();await pull(true);await cargarSabotajes();home.go=!!pending();if(!home.go&&sinBajar())aviso('La pregunta aún no ha llegado. Inténtalo en un momento.');home()}
+async function irPendiente(){if(sinBajar())await recargarDatos();await CUENTA.leer(true);await cargarSabotajes();home.go=!!pending();if(!home.go&&sinBajar())aviso('La pregunta aún no ha llegado. Inténtalo en un momento.');home()}
 // Tira de horas (10/12): un cuadrado por hora; se toca para ver la pregunta; ‹ › o deslizando sobre ella se va a días anteriores
 let TK='';
 const hoyDe=k=>k===madrid().key;
@@ -2346,13 +2189,8 @@ async function admin(msg){
   app.querySelectorAll('.ppin').forEach(f=>f.onsubmit=async ev=>{ev.preventDefault();
     const r=quien(f),pin=f.querySelector('input').value.trim(),m=ficha(f).querySelector('.pmsg');
     if(!/^\d{4}$/.test(pin)){m.textContent='El PIN debe tener 4 cifras.';return}
-    try{
-      const key=await keyOfLogin(r.n,pin);
-      if((await fs.getDoc(fs.doc(db,'duenos',r.pid))).exists()){m.textContent=r.n+' entra con Google: no usa PIN.';return}
-      if((await fs.getDoc(fs.doc(db,'perfiles',key))).exists()){m.textContent='Ese PIN no se puede usar para '+r.n+'. Elige otro.';return}
-      await restablecer(r,key);
-      admin(`Listo: ${r.n} ya puede entrar con su nombre y el PIN ${pin}.`);
-    }catch(e){m.textContent='No se ha podido restablecer. Inténtalo de nuevo.'}
+    const e=await CUENTA.restablecer(r.pid,r.n,pin);if(e){m.textContent=e;return}
+    admin(`Listo: ${r.n} ya puede entrar con su nombre y el PIN ${pin}.`);
   });
 }
 // Corona y rayas de semanas ganadas: se calculan con lo que ya viaja en el ranking.
@@ -2617,15 +2455,6 @@ async function comprobarBloqueo(pid){
   if(!BLOQ)lsSet('bloq-ok',ck+'#'+Date.now());
   return BLOQ;
 }
-// PIN nuevo puesto desde el Panel: junta la copia con lo que haya en los perfiles que usan sus dispositivos, y esos dejan de valer.
-async function restablecer(r,key){
-  const {fs,db}=FS,c=await fs.getDoc(fs.doc(db,'copias',r.pid)),viejos=[];let estado=(c.data()||{}).estado||{};
-  const ds=await fs.getDocs(fs.query(fs.collection(db,'devices'),fs.where('pid','==',r.pid)));
-  for(const k of new Set(ds.docs.map(d=>d.data().key).filter(Boolean))){
-    const ref=fs.doc(db,'perfiles',k),p=await fs.getDoc(ref),d=p.exists()?p.data():null;if(!d||d.movido||d.pid!==r.pid)continue;
-    estado=Progreso.fusionar(estado,d.estado);viejos.push(ref)}
-  await mudar(viejos,key,{estado:JSON.parse(JSON.stringify(estado)),pid:r.pid,nombre:r.n,restablecido:true});
-}
 async function expulsar(r){
   const {fs,db}=FS;let uids=[];
   try{uids=(await fs.getDocs(fs.query(fs.collection(db,'devices'),fs.where('pid','==',r.pid)))).docs.map(d=>d.id)}catch(e){}
@@ -2681,9 +2510,9 @@ function fiesta(k){
 // Pregunta del día (12/12): antes de guardar se mira la cuenta un momento (como mucho 1,5 s) por si esa hora ya se respondió
 // en otro dispositivo; si es así, no vale una segunda respuesta. Y la respuesta se sube enseguida para que los demás la vean.
 async function answer(o){
-  if(run&&run.mode==='dia'&&run.ctx&&!run.mirada&&DB){
+  if(run&&run.mode==='dia'&&run.ctx&&!run.mirada&&CUENTA.abierta()){
     run.mirada=true;app.querySelectorAll('#ops .op,#blank').forEach(b=>b.disabled=true);{const cw=document.getElementById('cw');if(cw)cw.remove()}
-    const r=run;try{await Promise.race([pull(true),new Promise(x=>setTimeout(x,1500))])}catch(e){}
+    const r=run;try{await Promise.race([CUENTA.leer(true),new Promise(x=>setTimeout(x,1500))])}catch(e){}
     if(run!==r)return;
     if((S.daily[r.ctx.k]||{})[r.ctx.h]){aviso('Ya la respondiste en otro dispositivo');go('dia-'+r.ctx.k);return}
   }
@@ -2760,7 +2589,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
   <button class="btn" id="nb">${gn?'Continuar':cn?'Guardar nombre':change?'Guardar PIN':'Entrar'}</button>${change&&!gn?'<button type="button" class="btn sec" id="nc">Cancelar</button>':''}
   ${gn?`<p class="note" style="margin:0;text-align:center">${esc(correo)} · <a href="#" id="gOut">Usar otra cuenta</a></p>`:''}</form>${!change?'<p class="legal">Preguntas tipo test cada día, repaso y ranking semanal para preparar la oposición.<br><a href="privacidad.html">Privacidad</a></p>':''}`;
   const gIn=document.getElementById('gIn');
-  if(gIn)gIn.onclick=async()=>{gIn.disabled=true;const r=await entrarGoogle();gIn.disabled=false;
+  if(gIn)gIn.onclick=async()=>{gIn.disabled=true;const r=await CUENTA.entrarConGoogle();gIn.disabled=false;
     if(r==='nuevo')return askName('google');if(r==='cancel')return;if(r){const ne=document.getElementById('ne');ne.textContent=r;ne.hidden=false;return}
     go(oposicion().inicio.slice(1));render()};
   const gOut=document.getElementById('gOut');if(gOut)gOut.onclick=e=>{e.preventDefault();logout()};
@@ -2772,11 +2601,11 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
   document.getElementById('nf').onsubmit=async e=>{e.preventDefault();
     const name=nm?nm.value.trim():NAME,pin=pn?pn.value.trim():'';
     const err=msg=>{ne.textContent=msg;ne.hidden=false};
-    if((!change||cn||gn)&&norm(name).length<2)return err('Escribe tu nombre para continuar.');
+    if((!change||cn||gn)&&Cuenta.norm(name).length<2)return err('Escribe tu nombre para continuar.');
     if(pinOk&&!(gn&&!pin)&&!/^[0-9]{4}$/.test(pin))return err('El PIN tiene que tener 4 números.');
     nb.disabled=true;let r;
-    if(gn)r=pin?(await login(name,pin))||(await reclamar()):await crearConGoogle(name);
-    else r=cn?await changeName(name,pin):change?await changePin(pin):await login(name,pin);
+    if(gn)r=await CUENTA.estrenarGoogle(name,pin);
+    else r=cn?await CUENTA.cambiarNombre(name,pin):change?await CUENTA.cambiarPin(pin):await CUENTA.entrar(name,pin);
     nb.disabled=false;
     if(r)return err(r);go(change&&!gn?'perfil':oposicion().inicio.slice(1));render()};
 }
