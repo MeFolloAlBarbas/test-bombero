@@ -15408,5 +15408,419 @@
 "d": "Tapón auditivo que se introduce directamente en el conducto, sin darle forma; de silicona, goma o plástico y en varias tallas.",
 "tema": "EPI",
 "f": "Guía técnica del INSST de EPI (Tema 24), pág. 23"
+},
+{
+"t": "LOAEL",
+"a": [],
+"d": "Dosis más baja de una sustancia con la que ya aparece algún efecto. El escalón anterior, sin efecto, es el NOEL o NOAEL.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17)"
+},
+{
+"t": "Poise",
+"a": [],
+"d": "Unidad con la que se mide la viscosidad, es decir, lo que le cuesta fluir a un líquido.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17)"
+},
+{
+"t": "Tubo buzo",
+"a": [
+"tubo buzo",
+"tubos buzo"
+],
+"d": "Tubo interior de una cisterna que baja hasta el fondo para descargar siempre líquido, aunque la salida esté arriba.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 40"
+},
+{
+"t": "Parasol (cisterna)",
+"a": [
+"parasol"
+],
+"d": "Plancha curvada sobre la cisterna, separada unos 4 cm, que evita que el sol suba la presión interior. Típica del GLP.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 40"
+},
+{
+"t": "Válvula COH",
+"a": [
+"COH",
+"corte hidráulico"
+],
+"d": "Válvula que se mantiene abierta con presión hidráulica; con fuego se funde su fusible, pierde la presión y cierra.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 44"
+},
+{
+"t": "Cisterna intermodal",
+"a": [
+"intermodal",
+"intermodales"
+],
+"d": "Cisterna que viaja en al menos dos medios de transporte (carretera y barco o ferrocarril); lleva anclajes para izarla y amarrarla.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 28"
+},
+{
+"t": "Rotura dúctil",
+"a": [
+"dúctil",
+"rotura dúctil"
+],
+"d": "Rotura en pocos fragmentos de gran tamaño; la frágil da fragmentos más pequeños.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 47"
+},
+{
+"t": "Pirofórico",
+"a": [
+"pirofórico",
+"pirofórica",
+"pirofóricos",
+"pirofóricas"
+],
+"d": "Que arde solo al tocar el aire, sin chispa ni llama.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 52"
+},
+{
+"t": "Placa-etiqueta",
+"a": [
+"placa-etiqueta",
+"placas-etiquetas"
+],
+"d": "Rombo de peligro que va en las paredes de vehículos, cisternas y contenedores; mide al menos 25 × 25 cm.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 54"
+},
+{
+"t": "Número CAS",
+"a": [
+"número CAS"
+],
+"d": "Número de identificación única de cada compuesto químico, asignado por la Sociedad Americana de Química.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 63"
+},
+{
+"t": "FEAT",
+"a": [
+"FEAT"
+],
+"d": "Herramienta de evaluación ambiental rápida: identifica los impactos agudos e inmediatos de una fuga química.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 56"
+},
+{
+"t": "Retorno venoso",
+"a": [
+"retorno venoso"
+],
+"d": "Sangre que vuelve por las venas al corazón y lo llena antes del siguiente latido o compresión.",
+"tema": "Sanitario (SVB)",
+"f": "Soporte vital básico (pág. 11)"
+},
+{
+"t": "Línea intermamilar",
+"a": [
+"línea intermamilar"
+],
+"d": "Línea imaginaria que une los dos pezones; marca la altura donde se comprime el pecho del adulto.",
+"tema": "Sanitario (SVB)",
+"f": "Soporte vital básico (pág. 10)"
+},
+{
+"t": "FIO2",
+"a": [
+"FIO2"
+],
+"d": "Fracción inspiratoria de oxígeno: porcentaje de oxígeno que respira el paciente. En el aire ambiente es el 21 %.",
+"tema": "Sanitario (SVB)",
+"f": "Soporte vital básico (Cuerpo de Bomberos de la Comunidad de Madrid)"
+},
+{
+"t": "SpCO",
+"a": [
+"SpCO"
+],
+"d": "Porcentaje de hemoglobina ocupada por monóxido de carbono, medido en el dedo con un pulsicooxímetro.",
+"tema": "Sanitario (SVB)",
+"f": "Soporte vital básico (Cuerpo de Bomberos de la Comunidad de Madrid)"
+},
+{
+"t": "Cánula de Guedel",
+"a": [
+"cánula de Guedel",
+"cánulas de Guedel",
+"cánula orofaríngea"
+],
+"d": "Tubo curvo y corto que se mete por la boca hasta la orofaringe para que la lengua no tape el paso del aire.",
+"tema": "Sanitario (SVB)",
+"f": "Soporte vital básico (Cuerpo de Bomberos de la Comunidad de Madrid)"
+},
+{
+"t": "Mascarilla Venturi",
+"a": [
+"mascarilla Venturi",
+"mascarilla tipo Venturi"
+],
+"d": "Mascarilla de alto flujo que da una concentración de oxígeno constante, entre 24 y 50 %.",
+"tema": "Sanitario (SVB)",
+"f": "Soporte vital básico (Cuerpo de Bomberos de la Comunidad de Madrid)"
+},
+{
+"t": "Aleteo nasal",
+"a": [
+"aleteo nasal"
+],
+"d": "Apertura exagerada de los orificios nasales al coger aire; indica esfuerzo para respirar.",
+"tema": "Sanitario (SVB)",
+"f": "Soporte vital básico (Cuerpo de Bomberos de la Comunidad de Madrid)"
+},
+{
+"t": "Estilo Utstein",
+"a": [
+"Utstein",
+"estilo Utstein"
+],
+"d": "Glosario y modelo común para registrar los datos de las paradas cardíacas fuera del hospital y poder compararlos.",
+"tema": "Sanitario (SVB)",
+"f": "Soporte vital básico"
+},
+{
+"t": "Hiperpotasemia",
+"a": [
+"hiperpotasemia"
+],
+"d": "Exceso de potasio en la sangre. Puede causar arritmias mortales.",
+"tema": "Sanitario (SVB)",
+"f": "Soporte vital básico"
+},
+{
+"t": "Fibrinolítico",
+"a": [
+"fibrinolítico"
+],
+"d": "Fármaco que deshace los trombos (coágulos) que tapan un vaso.",
+"tema": "Sanitario (SVB)",
+"f": "Soporte vital básico"
+},
+{
+"t": "Interoperabilidad",
+"a": [
+"interoperabilidad",
+"interoperables",
+"interoperable"
+],
+"d": "Capacidad de dos sistemas informáticos, como los registros de dos Administraciones, para conectarse e intercambiar datos y documentos.",
+"tema": "Procedimiento administrativo",
+"f": "Ley 39/2015, art. 16"
+},
+{
+"t": "Declaración responsable",
+"a": [
+"declaración responsable"
+],
+"d": "Documento en el que el interesado afirma, bajo su responsabilidad, que cumple los requisitos y tiene los papeles que lo demuestran. Permite empezar el mismo día.",
+"tema": "Procedimiento administrativo",
+"f": "Ley 39/2015, art. 69"
+},
+{
+"t": "Recusación",
+"a": [
+"recusación"
+],
+"d": "Petición del interesado para que se aparte del asunto a quien lo lleva, por dudar de su imparcialidad.",
+"tema": "Procedimiento administrativo",
+"f": "Ley 39/2015, art. 74"
+},
+{
+"t": "Incoación",
+"a": [
+"incoación"
+],
+"d": "Apertura o inicio formal de un expediente o procedimiento.",
+"tema": "Procedimiento administrativo",
+"f": "Ley 39/2015, art. 71"
+},
+{
+"t": "Oliguria",
+"a": [
+"oliguria"
+],
+"d": "Disminución de la cantidad de orina.",
+"tema": "Patología cardiovascular",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 3"
+},
+{
+"t": "Nodo sinusal",
+"a": [
+"nodo sinusal"
+],
+"d": "Punto del corazón donde nace el impulso eléctrico de cada latido; es su marcapasos natural.",
+"tema": "Patología cardiovascular",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 4"
+},
+{
+"t": "Extrasístole",
+"a": [
+"extrasístole",
+"extrasístoles"
+],
+"d": "Latido prematuro que nace fuera del nodo sinusal; muy frecuente y casi siempre benigno.",
+"tema": "Patología cardiovascular",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 5"
+},
+{
+"t": "Ingurgitación yugular",
+"a": [
+"ingurgitación yugular"
+],
+"d": "Venas del cuello engrosadas que se ven con el paciente tumbado.",
+"tema": "Patología cardiovascular",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 6"
+},
+{
+"t": "Síncope vasovagal",
+"a": [
+"síncope vasovagal",
+"vasovagal"
+],
+"d": "Desmayo en el que el nervio vago frena el corazón; típico tras mucho rato de pie o con calor.",
+"tema": "Patología cardiovascular",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 7"
+},
+{
+"t": "Hipotensión ortostática",
+"a": [
+"hipotensión ortostática",
+"ortostático"
+],
+"d": "Bajada de tensión al pasar rápido de tumbado a sentado o de pie.",
+"tema": "Patología cardiovascular",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 7"
+},
+{
+"t": "Posición de Trendelenburg",
+"a": [
+"posición de trendelenburg",
+"trendelenburg"
+],
+"d": "Tumbado boca arriba con las piernas más altas que la cabeza.",
+"tema": "Patología cardiovascular",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 8"
+},
+{
+"t": "Focalidad neurológica",
+"a": [
+"focalidad neurológica"
+],
+"d": "Fallo neurológico en una parte concreta del cuerpo: falta de sensibilidad o dificultad para mover un brazo o una pierna.",
+"tema": "Patología cardiovascular",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 8"
+},
+{
+"t": "Eclampsia",
+"a": [
+"eclampsia"
+],
+"d": "Complicación grave del embarazo con tensión muy alta y convulsiones.",
+"tema": "Patología cardiovascular",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 9"
+},
+{
+"t": "Prurito",
+"a": [
+"prurito"
+],
+"d": "Picor de la piel.",
+"tema": "Patología cardiovascular",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 11"
+},
+{
+"t": "Afasia",
+"a": [
+"afasia"
+],
+"d": "Pérdida de la capacidad para comprender o emitir el lenguaje por un daño en el cerebro.",
+"tema": "Síntomas clínicos",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 18"
+},
+{
+"t": "Espasticidad",
+"a": [
+"espasticidad"
+],
+"d": "Aumento del tono de un músculo, que queda tenso y rígido.",
+"tema": "Síntomas clínicos",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 19"
+},
+{
+"t": "Meninges",
+"a": [
+"meninges"
+],
+"d": "Las tres capas que protegen el cerebro y la médula espinal.",
+"tema": "Síntomas clínicos",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 21"
+},
+{
+"t": "Atonía uterina",
+"a": [
+"atonía uterina",
+"atonía"
+],
+"d": "Falta de tono del músculo del útero después del parto; es la causa principal de la hemorragia postparto.",
+"tema": "Atención sanitaria",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28), pág. 29"
+},
+{
+"t": "Sentido anterógrado",
+"a": [
+"sentido anterógrado"
+],
+"d": "Regla del triaje: la víctima clasificada avanza siempre hacia su destino previsto, sin retroceder.",
+"tema": "Atención sanitaria",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28)"
+},
+{
+"t": "Noria de evacuación",
+"a": [
+"noria de evacuación",
+"norias de evacuación",
+"norias de traslado"
+],
+"d": "Ir y venir de equipos o ambulancias que trasladan heridos de una zona a la siguiente.",
+"tema": "Atención sanitaria",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28)"
+},
+{
+"t": "Puesto Médico Avanzado",
+"a": [
+"Puesto Médico Avanzado"
+],
+"d": "Lugar seguro y próximo al accidente, en la zona de socorro, donde se asiste y estabiliza a los heridos.",
+"tema": "Atención sanitaria",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28)"
+},
+{
+"t": "SHORT",
+"a": [
+"SHORT"
+],
+"d": "Método de triaje de origen español: Sale caminando, Habla, Obedece, Respira, Taponar hemorragias.",
+"tema": "Atención sanitaria",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28)"
+},
+{
+"t": "Centro Coordinador de Urgencias",
+"a": [
+"Centro Coordinador de Urgencias",
+"CCU"
+],
+"d": "Centro que recibe la información del incidente y establece el hospital de destino.",
+"tema": "Atención sanitaria",
+"f": "Urgencias cardiocirculatorias y respiratorias (Tema 28)"
 }
 ]
