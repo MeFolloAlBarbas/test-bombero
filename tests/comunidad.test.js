@@ -29,15 +29,15 @@ test('una por semana, con los datos completos',async()=>{
   assert.equal((await pide(1,'/publicar',P)).s,409);assert.equal((await pide(1,'/publicar',{...P,q:'Otra pregunta distinta?'},{ahora:AHORA+SEMANA})).s,200,'la semana siguiente sí');
 });
 test('la solución solo viaja a quien ya ha respondido, y la primera respuesta es la que vale',async()=>{
-  const antes=(await pide(2,'')).preguntas.find(x=>x.id===id);for(const k of ['c','porque','ojo','si','no','bien','elegidas'])assert.ok(!(k in antes),k);
+  const antes=(await pide(2,'')).preguntas.find(x=>x.id===id);for(const k of ['c','porque','ojo','si','bien','elegidas'])assert.ok(!(k in antes),k);
   assert.equal((await pide(2,'/votar',{id,v:1})).s,403,'votar exige responder');
   const r=(await pide(2,'/responder',{id,o:1})).pregunta;assert.deepEqual([r.c,r.mia,r.resp,r.bien],[0,1,1,0]);
   assert.equal((await pide(2,'/responder',{id,o:0})).pregunta.mia,1);assert.equal((await pide(1,'/responder',{id,o:0})).s,403);
 });
-test('un voto por persona, que se puede cambiar o quitar',async()=>{
+test('un corazón por persona, que se puede quitar; no hay voto en contra',async()=>{
   await pide(3,'/responder',{id,o:0});await pide(3,'/votar',{id,v:1});await pide(2,'/votar',{id,v:1});await pide(2,'/votar',{id,v:1});
-  let r=(await pide(2,'/votar',{id,v:-1})).pregunta;assert.deepEqual([r.si,r.no,r.voto,r.resp,r.bien],[1,1,-1,2,1]);assert.deepEqual(r.elegidas,[1,1,0],'cuántos eligieron cada opción');
-  r=(await pide(2,'/votar',{id,v:0})).pregunta;assert.deepEqual([r.si,r.no,r.voto],[1,0,0]);assert.equal((await pide(1,'/votar',{id,v:1})).s,403);
+  assert.equal((await pide(2,'/votar',{id,v:-1})).s,400);let r=(await pide(2,'')).preguntas.find(x=>x.id===id);assert.deepEqual([r.si,r.voto,r.resp,r.bien],[2,1,2,1]);assert.deepEqual(r.elegidas,[1,1,0],'cuántos eligieron cada opción');
+  r=(await pide(2,'/votar',{id,v:0})).pregunta;assert.deepEqual([r.si,r.voto],[1,0]);assert.equal((await pide(1,'/votar',{id,v:1})).s,403);
   const m=(await pide(2,'',null,{ahora:AHORA+SEMANA})).mejor;assert.deepEqual([m.id,m.n,m.si],[id,'Marta',1]);assert.equal((await pide(2,'')).mejor,null);
 });
 test('las denuncias no ocultan nada y solo las ve el administrador',async()=>{

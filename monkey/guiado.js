@@ -161,7 +161,7 @@ export function abrirPlanMazos(root,datos,calcular){return new Promise(resolve=>
     const puntos=ps.slice(0,-1).map((x,j)=>`<span class="mk-g-dot${j===i?' cur':''}${j<=i||st.paso==='plan'?' on':''}"></span>`).join('');
     let cuerpo='';
     if(st.paso==='mazos')cuerpo=titulo('¿Qué mazos quieres estudiar?')+`<div class="mk-g-list mk-g-scroll">${datos.mazos.map(m=>opt(st.sel.has(m.id),`<span class="mk-g-two"><b>${esc(m.nombre)}</b><small>${fmt(m.nuevas+(st.ext&&m.ext?m.ext.nuevas:0))} tarjetas</small></span>`,`data-m="${esc(m.id)}"`)).join('')}</div>${datos.mazos.some(m=>m.ext)?`<button type="button" class="mk-g-switch${st.ext?' on':''}" data-ext="${!st.ext}" role="switch" aria-checked="${st.ext}"><span>Con extensiones</span><i aria-hidden="true"></i></button>`:''}`;
-    else if(st.paso==='modo')cuerpo=titulo('¿Cómo los quieres estudiar?')+`<div class="mk-g-list">${opt(st.modo==='vez','<span class="mk-g-two"><b>A la vez</b><small>Un poco de cada uno cada día; terminan juntos</small></span>','data-modo="vez"')}${opt(st.modo==='seguido',`<span class="mk-g-two"><b>Uno detrás de otro</b><small>${esc(elegidos().map(m=>m.nombre).join(' → '))}</small></span>`,'data-modo="seguido"')}</div>`;
+    else if(st.paso==='modo')cuerpo=titulo('¿Cómo los quieres estudiar?')+`<div class="mk-g-list">${opt(st.modo==='vez','<span class="mk-g-two"><b>A la vez</b><small>Un poco de cada uno cada día; terminan juntos</small></span>','data-modo="vez"')}${opt(st.modo==='seguido','<span class="mk-g-two"><b>Uno detrás de otro</b><small>En el orden de la lista; acabas uno y empiezas el siguiente</small></span>','data-modo="seguido"')}</div>`;
     else if(st.paso==='tiempo'){const meta=st.examen?'el examen':'julio',s=st.listo?cargaSugerida(st.porTope,metaDe()):null;
       cuerpo=titulo('¿Cuántas tarjetas al día puedes hacer?')+`<div class="mk-g-list">${CARGAS.map(n=>{const o=opcion(n);if(!o&&!st.listo||o&&!o.aTiempo&&!st.listo)return cargaOpt(n,st.t===n,'Calculando…','&nbsp;');
         if(!o)return cargaOpt(n,st.t===n,'No te da tiempo',faltan(),true);
@@ -173,7 +173,7 @@ export function abrirPlanMazos(root,datos,calcular){return new Promise(resolve=>
     ponMandos(box,(id,v)=>{if(id==='tope')st.aj.tope=v;else st.aj.dias=st.ritmo.dias(v);try{st.res=calcular.plan(eleccion());}catch(e){console.warn('[Monkey] plan de mazos',e);st.res=null;}return resultado();});
     const inp=box.querySelector('input[type=date]');if(inp)inp.oninput=()=>{st.examen=inp.value;st.sinExamen=false;box.querySelector('[data-next]').disabled=!puede();box.querySelector('[data-noex]')?.classList.remove('on');};
   }
-  const base=()=>({decks:[...st.sel],modo:st.sel.size>1?st.modo:'vez',ext:hayExt()&&st.ext,semana:st.semana,examen:st.examen||null});
+  const base=()=>({decks:elegidos().map(m=>m.id),modo:st.sel.size>1?st.modo:'vez',ext:hayExt()&&st.ext,semana:st.semana,examen:st.examen||null});
   const faltan=()=>{const m=Math.min(...[...st.porTope.values()].map(x=>x.minimo||Infinity));return Number.isFinite(m)?`Harían falta al menos ≈ ${fmt(Math.ceil(m/10)*10)} al día`:'';};
   const metaDe=()=>st.examen||consejoJulio({nuevas:0,semana:st.semana}).julio,opcion=n=>n?elegirCarga(st.porTope,n,metaDe()):cargaSugerida(st.porTope,metaDe());
   // Si no cabe de ninguna forma: el máximo más largo y la fecha más lejana, y el plan lo avisa.
