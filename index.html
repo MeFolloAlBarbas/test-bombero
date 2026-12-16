@@ -202,7 +202,7 @@ summary{cursor:pointer}
 .gl-s{width:100%;font:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin:0 0 10px}
 .gl-ts{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:0 0 6px;scrollbar-width:none}
 .gl-ts button{flex-shrink:0;font:inherit;font-size:13px;white-space:nowrap;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:4px 12px;min-height:0}
-.tj-temas{max-width:100%}.tj-temas small{opacity:.6;font-size:11.5px}.gl-ts button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tj-grupos{max-width:100%}.tj-grupos small{opacity:.6;font-size:11.5px}.gl-ts button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .gl-l{font-size:13px;font-weight:700;color:var(--mut);margin:16px 0 4px;border-bottom:1px solid var(--line);padding-bottom:2px}
 .gl-t{padding:9px 0;border-bottom:1px solid var(--line)}.gl-n{font-weight:700}.gl-d{font-size:15px;line-height:1.45}.gl-f{font-size:12px;color:var(--mut);margin-top:2px}
 .gl-t.flash{animation:glf 1.8s ease-out}@keyframes glf{0%,30%{background:rgba(55,138,221,.18)}100%{background:transparent}}
@@ -1950,6 +1950,9 @@ function tarjetasLista(){
     if(!(q.id in resp)&&pendienteHoyOFuturo(q.id))continue;vistos.add(q.id);L.push({q,tu:resp[q.id],t,g:true,nr:!(q.id in resp)})}
   return L.sort((a,b)=>b.t-a.t)}
 const TJ={idx:0};
+// Grupos de Fallos (Pedro, 16/12), en su orden. Lo que no está en la lista es Bomberil; Edificaciones lleva II-11 a II-14, como en Monkey.
+const GRUPOS_FALLOS={'Legislación':['Constitución','Estatuto CAM','Régimen local','Haciendas locales','EBEP','Procedimiento administrativo','Igualdad','PRL','Reglamento Bomberos','Protección civil'],'CTE + Vehículos':['CTE DB-SI','Vehículos'],'Bomberil':[],'Edificaciones':['Edificaciones','Técnicas de estabilización']};
+const grupoFallo=t=>Object.keys(GRUPOS_FALLOS).find(g=>GRUPOS_FALLOS[g].includes(t))||'Bomberil';
 function tjMover(d){const i=TJ.idx+d;if(TJ.busy||i<0||i>=(TJ.n||0))return;const wr=document.getElementById('tjW');const ir=()=>{TJ.idx=i;TJ.dir=d;tarjetas();TJ.dir=0;TJ.busy=false};if(!wr||matchMedia('(prefers-reduced-motion:reduce)').matches){ir();return}TJ.busy=true;wr.classList.add('tj-out');setTimeout(ir,270)}
 document.addEventListener('keydown',e=>{if(GL.sub!=='tj'&&location.hash.startsWith('#repaso'))return;if(e.repeat&&location.hash.startsWith('#repaso')&&[' ','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();return}if(GL.sub==='glos'||!location.hash.startsWith('#repaso')||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||''))return;const cd=document.getElementById('tjC');if(!cd)return;
   // (8/12) En Fallos la respuesta larga se desplaza con las flechas del ordenador; sin barra visible.
@@ -1972,16 +1975,16 @@ function tarjetas(){
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();return}
   if(GL.sub==='err'){app.innerHTML=seg+erratasHtml();return}
   if(GL.sub==='nor'){app.innerHTML=seg+normasHtml();return}
-  // Fallos por temas (16/12): se filtra con las píldoras; sin elegir, todas.
-  const T=tarjetasLista(),temas=new Map();for(const x of T)temas.set(x.q.t,(temas.get(x.q.t)||0)+1);if(!temas.has(TJ.tema))TJ.tema='';
-  const L=TJ.tema?T.filter(x=>x.q.t===TJ.tema):T;if(TJ.idx>=L.length)TJ.idx=0;const c=L[TJ.idx],corrido=app.querySelector('.tj-temas')?.scrollLeft||0;
-  const filtro=temas.size>1?`<div class="gl-ts tj-temas" data-noswipe role="group" aria-label="Filtrar por tema">${[['',T.length],...[...temas].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'es'))].map(([t,n])=>`<button type="button" data-tema="${esc(t)}" class="${t===TJ.tema?'on':''}" aria-pressed="${t===TJ.tema}">${esc(t||'Todas')} <small>${n}</small></button>`).join('')}</div>`:'';
+  // Fallos por grupos (16/12): se filtra con las píldoras; sin elegir, todas.
+  const T=tarjetasLista(),grupos=Object.keys(GRUPOS_FALLOS).map(g=>[g,T.filter(x=>grupoFallo(x.q.t)===g).length]).filter(g=>g[1]);if(!grupos.some(g=>g[0]===TJ.grupo))TJ.grupo='';
+  const L=TJ.grupo?T.filter(x=>grupoFallo(x.q.t)===TJ.grupo):T;if(TJ.idx>=L.length)TJ.idx=0;const c=L[TJ.idx],corrido=app.querySelector('.tj-grupos')?.scrollLeft||0;
+  const filtro=grupos.length>1?`<div class="gl-ts tj-grupos" data-noswipe role="group" aria-label="Filtrar por grupo">${[['',T.length],...grupos].map(([g,n])=>`<button type="button" data-grupo="${g}" class="${g===TJ.grupo?'on':''}" aria-pressed="${g===TJ.grupo}">${g||'Todas'} <small>${n}</small></button>`).join('')}</div>`:'';
   if(!c){app.innerHTML=seg+'<div class="tj-empty">Aquí irán las que falles, dejes en blanco o guardes.</div>';return}
   const tq=c.q.tq||c.q.q,ta=c.q.ta||OT(c.q,c.q.c);
   app.innerHTML=seg+filtro+`<div class="tj-stage">${L.length>1?'<div class="tj-pila p2"></div><div class="tj-pila"></div>':''}<div class="tj-wrap${TJ.dir>0?' tj-in-r':TJ.dir<0?' tj-in-l':''}" id="tjW"><div class="tj-card" id="tjC"><div class="tj-face">${c.g?`<button class="tj-mk" aria-label="Quitar de tus tarjetas">${BMSVG}Guardada</button>`:''}<h3 class="tj-t">${esc(c.q.t)}</h3><div class="tj-q">${esc(tq)}</div>${qimg(c.q)}<div class="tj-hint" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></div></div>
   <div class="tj-face tj-back"><h3 class="tj-t">${esc(c.q.t)}</h3><p class="tj-bq">${esc(tq)}</p><div class="tj-ok">✓ ${esc(ta)}</div>${c.nr?'<div class="tj-mal">No la respondiste</div>':c.tu===c.q.c?'<div class="tj-bien">La acertaste</div>':`<div class="tj-mal">${c.tu===null||c.tu===undefined?'La dejaste en blanco':'Tú respondiste: '+esc(OT(c.q,c.tu))}</div>`}${c.q.rec?`<div class="tj-rec"><b>Para recordar:</b> ${c.q.rec}</div>`:''}${c.q.que?`<p class="tj-ex">${c.q.que}</p>`:''}${c.q.porque?`<p class="tj-ex">${c.q.porque}</p>`:''}${c.q.ojo?`<p class="tj-ex tj-ojo"><b>Ojo:</b> ${c.q.ojo}</p>`:''}</div></div></div></div>
   <div class="tj-acts"><button class="tj-nav gl" id="tjP" aria-label="Anterior" ${TJ.idx?'':'disabled'}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><span class="tj-n"><span><b>${TJ.idx+1}</b> / ${L.length}</span><i style="--p:${((TJ.idx+1)/L.length*100).toFixed(1)}%"></i></span><button class="tj-nav gl" id="tjN" aria-label="Siguiente" ${TJ.idx<L.length-1?'':'disabled'}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>`;
-  {const f=app.querySelector('.tj-temas');if(f){f.scrollLeft=corrido;f.querySelectorAll('button').forEach(b=>b.onclick=()=>{TJ.tema=b.dataset.tema;TJ.idx=0;tarjetas()})}}
+  {const f=app.querySelector('.tj-grupos');if(f){f.scrollLeft=corrido;f.querySelectorAll('button').forEach(b=>b.onclick=()=>{TJ.grupo=b.dataset.grupo;TJ.idx=0;tarjetas()})}}
   marcarTerminos(app.querySelector('.tj-back'),c.q);
   {const mk=app.querySelector('.tj-mk');if(mk)mk.onclick=e=>{e.stopPropagation();confirmarQuitar(()=>{toggleGuardar(c.q.id);aviso('Quitada de Fallos');TJ.idx=Math.max(0,Math.min(TJ.idx,L.length-2));tarjetas()})}}
   const cd=document.getElementById('tjC');TJ.n=L.length;

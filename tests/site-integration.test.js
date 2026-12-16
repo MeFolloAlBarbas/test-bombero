@@ -405,3 +405,8 @@ test('Toledo y Asturias ocultas por ahora (16/12)',()=>{
   assert.match(html,/data-opo="asturias" aria-checked="false" hidden>/);
   assert.match(html,/!OPO_OCULTAS\.includes\(v\)\?v:'madrid'/,'quien la tenía guardada vuelve a Madrid');
 });
+test('Fallos se agrupa en Legislación, CTE + Vehículos, Bomberil y Edificaciones',()=>{
+  const html=read('index.html'),a=html.indexOf('const GRUPOS_FALLOS='),b=html.indexOf('\n',html.indexOf('const grupoFallo='));
+  const [g,orden]=new Function(`${html.slice(a,b)}return [grupoFallo,Object.keys(GRUPOS_FALLOS)];`)();
+  assert.deepEqual(orden,['Legislación','CTE + Vehículos','Bomberil','Edificaciones']);
+  assert.deepEqual(['Procedimiento administrativo','Protección civil','CTE DB-SI','Vehículos','NRBQ','Técnicas de estabilización'].map(g),['Legislación','Legislación','CTE + Vehículos','CTE + Vehículos','Bomberil','Edificaciones']);});
