@@ -9,6 +9,9 @@
 // (no simula tarjeta a tarjeta) y da el mismo resultado para los mismos datos.
 import {answerCard,classifyCard,casiMadura,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,instantForDayStart,balanceWindow,DEFAULT_CONFIG,DAY_MS} from './core.js?v=1797449726';
 
+// Ritmo de nuevas (16/12): ningún día entran más de un 25 % por encima de repartir por igual las que faltan. Sin este límite, el
+// primer día, aún sin repasos, se llenaba de nuevas (1.281 de 13.332 en el caso de Pedro) y sus repasos daban picos a los pocos días.
+const RITMO=1.25;
 const ALL_DAYS={0:1,1:1,2:1,3:1,4:1,5:1,6:1};
 // v8 (11/12): la racha de «Bien» seguidos cambia el salto siguiente, así que forma parte del estado.
 const racha=c=>c.lastGrade==='good'?(Number(c.bienSeguidas)||0):0;
@@ -126,12 +129,13 @@ export function prepararReparto({cards,today,config={},costs={},fail={},overdue=
   // 3) «Llenar hasta un nivel»: cada día de estudio se completa hasta el nivel L (por jornada entera; la media jornada,
   //    la mitad) con atrasadas primero y luego nuevas, contando los repasos que ya tiene y los que generan las de días
   //    anteriores. Se busca el menor L con el que todo entra antes de terminar. Así entran más nuevas al principio y menos
-  //    según crecen los repasos, y la carga queda lo más plana posible.
-  const run=L=>{const extra=new Float64Array(hasta),q=new Array(N).fill(0),o=new Array(N).fill(0);let leftN=fresh.length,leftO=late.length;
+  //    según crecen los repasos, y la carga queda lo más plana posible, sin pasar nunca del ritmo de nuevas.
+  const run=L=>{const extra=new Float64Array(hasta),q=new Array(N).fill(0),o=new Array(N).fill(0);let leftN=fresh.length,leftO=late.length,jornadas=studyDays.reduce((a,d)=>a+F[d],0);
     for(const d of studyDays){let room=L*F[d]-(base[d]+extra[d])*cRev-(d===0?introducedToday*cNew:0);
       o[d]=Math.min(leftO,Math.max(0,Math.floor(room/cRev)));room-=o[d]*cRev;leftO-=o[d];
       if(o[d])sumar(extra,1,d,o[d]);
-      q[d]=Math.min(leftN,Math.max(0,Math.floor(room/cNew)));leftN-=q[d];
+      const hoy=d===0?introducedToday:0,tope=Math.ceil(RITMO*(leftN+hoy)/jornadas*F[d])-hoy;jornadas-=F[d];
+      q[d]=Math.max(0,Math.min(leftN,Math.floor(room/cNew),tope));leftN-=q[d];
       if(q[d])sumar(extra,0,d,q[d]);}
     return {q,o,extra,ok:leftN===0&&leftO===0};};
   let hi=Math.max(1,...Array.from(base.subarray(0,hasta),(b,d)=>F[d]>0?b*cRev/F[d]:0))+cNew+1;for(let i=0;i<60&&!run(hi).ok;i++)hi*=2;

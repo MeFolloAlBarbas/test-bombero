@@ -19,11 +19,18 @@ for(const [fresh,days] of [[1000,10],[5000,20],[300,16],[40,3]]){
     assert.equal(r.end,keyFromDayNumber(dayNumber(today)+days-1));
   });
 }
-test('reparto: la carga de las jornadas enteras queda igualada (las nuevas bajan según suben los repasos)',()=>{
-  const r=planLoad({cards:deck({fresh:2000}),today,days:12,config:{week,timezone:tz}});
-  const full=r.series.slice(0,12).filter(x=>x.factor===1&&x.nuevas>0).map(x=>x.nuevas*3+x.repasos*1.15);
-  const mx=Math.max(...full),mn=Math.min(...full);assert.ok((mx-mn)/mx<.05,`desigual ${mn}–${mx}`);
-  const news=r.series.slice(0,12).filter(x=>x.factor===1).map(x=>x.nuevas);assert.ok(news[0]>=news.at(-1));
+test('reparto: el primer día no se dispara; las nuevas van a un ritmo parecido y bajan según suben los repasos (Pedro, 16/12)',()=>{
+  // Su caso: 13.332 nuevas y casi ningún repaso; antes salían 1.281 nuevas el primer día y un pico de 2.387.
+  for(const costs of [{},{newPerNewCard:1.2,reviewPerCard:1.1}]){const r=planLoad({cards:deck({rev:22,fresh:13332}),today,days:105,config:{week,timezone:tz},costs});
+    const full=r.series.slice(0,r.span).filter(x=>x.factor===1),media=13332/r.series.slice(0,r.span).reduce((a,x)=>a+x.factor,0);
+    assert.equal(Object.values(r.quota).reduce((a,b)=>a+b,0),13332);
+    assert.ok(Math.max(...full.map(x=>x.nuevas))<=media*1.25+1,'ningún día pasa del ritmo');
+    assert.ok(full[0].nuevas>=full.at(-1).nuevas,'las nuevas no suben al final');
+    assert.ok(r.peak<1900,`pico ${r.peak}`);}
+});
+test('reparto: las nuevas ya empezadas hoy cuentan en el ritmo y todas caben aunque quede un solo día',()=>{
+  const o={cards:deck({fresh:300}),today,config:{week,timezone:tz}},q=i=>planLoad({...o,days:12,introducedToday:i}).quota[today];
+  assert.ok(q(20)<q(0));const u=planLoad({...o,days:1,introducedToday:200});assert.equal(u.quota[today],300);
 });
 test('reparto: respeta los días sueltos de descanso y las atrasadas entran primero, las más urgentes antes',()=>{
   const cal={...week,dates:{'2026-12-09':0}};
