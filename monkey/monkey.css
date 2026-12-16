@@ -789,3 +789,5 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .monkey-app .mk-g-mando button{flex:0 0 44px;height:44px;border-radius:12px;border:1px solid var(--line,#ddd);background:transparent;color:var(--nvac);font:600 22px/1 var(--bt,Barlow,sans-serif);cursor:pointer;touch-action:manipulation}
 .monkey-app .mk-guiado .mk-g-num{flex:none}
 .monkey-app .mk-g-rows b.warn{color:var(--wat,#9a5b13)}
+.monkey-app .mk-drive .mk-cuales{padding:4px 0;color:inherit;font:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px}
+.monkey-app .mk-sheet-text{max-height:50vh;overflow:auto}
