@@ -23,7 +23,7 @@ export async function openMonkeyDB(uid){
     r.onupgradeneeded=()=>{const d=r.result;for(const [n,s] of Object.entries(STORES)){let st=d.objectStoreNames.contains(n)?r.transaction.objectStore(n):d.createObjectStore(n,{keyPath:s.keyPath});for(const [ix,key] of (s.indexes||[])){if(!st.indexNames.contains(ix))st.createIndex(ix,key,{unique:false});}}};
     r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(new Error('Cierra otras pestañas de Monkey para actualizar el almacenamiento.'));
   });
-  db.onversionchange=()=>db.close();
+  db.onversionchange=()=>db.close();vigilarPaquetes(db);
   const deviceId=await getOrCreateDeviceId();
   const tx=db.transaction(['meta','settings'],'readwrite');
   tx.objectStore('meta').put({key:'schemaVersion',value:DB_VERSION});
@@ -45,6 +45,28 @@ export function txPromise(db,stores,mode,fn){
   });
 }
 export async function getAll(db,store){return req(db.transaction(store,'readonly').objectStore(store).getAll());}
+// Contenido importado en un solo texto (16/12, 4.23): leerlo de un tirón cuesta la cuarta parte que fila a fila. Es una copia
+// derivada en «searchIndex»: el original no se toca, y si la copia falta o no cuadra se lee el original como siempre.
+const EMPAQUETADOS=new Set(['generationCards','generationNotes']),paqueteId=n=>'paquete:'+n;
+// Cualquier escritura en esos almacenes borra su copia en la misma transacción: nunca puede quedarse vieja.
+export function vigilarPaquetes(db){const abrir=db.transaction.bind(db);
+  db.transaction=(stores,mode,opts)=>{const lista=[].concat(stores),vigila=mode==='readwrite'&&lista.some(n=>EMPAQUETADOS.has(n));
+    const tx=abrir(vigila?[...new Set([...lista,'searchIndex'])]:stores,mode,opts);if(!vigila)return tx;
+    const abre=tx.objectStore.bind(tx),vistos=new Map();
+    tx.objectStore=n=>{if(vistos.has(n))return vistos.get(n);const st=abre(n);vistos.set(n,st);
+      if(EMPAQUETADOS.has(n)){let borrado=false;for(const m of ['put','add','delete','clear']){const f=st[m].bind(st);st[m]=(...a)=>{if(!borrado){borrado=true;abre('searchIndex').delete(paqueteId(n));}return f(...a);};}}
+      return st;};
+    return tx;};}
+export async function getAllEmpaquetado(db,store){
+  const tx=db.transaction([store,'searchIndex'],'readonly'),[n,p]=await Promise.all([req(tx.objectStore(store).count()),req(tx.objectStore('searchIndex').get(paqueteId(store)))]);
+  if(p&&p.n===n)try{return JSON.parse(p.texto);}catch{}
+  return getAll(db,store);}
+// Rehace las copias que falten. Lee y escribe en la misma transacción para que nadie cambie nada en medio.
+export async function empaquetar(db){for(const store of EMPAQUETADOS){
+  const ve=db.transaction([store,'searchIndex'],'readonly'),[n,p]=await Promise.all([req(ve.objectStore(store).count()),req(ve.objectStore('searchIndex').get(paqueteId(store)))]);
+  if(!n||p?.n===n)continue;
+  const tx=db.transaction([store,'searchIndex'],'readwrite'),q=tx.objectStore(store).getAll();
+  q.onsuccess=()=>tx.objectStore('searchIndex').put({id:paqueteId(store),n:q.result.length,texto:JSON.stringify(q.result)});await done(tx);}}
 export async function getOne(db,store,key){return req(db.transaction(store,'readonly').objectStore(store).get(key));}
 export async function putOne(db,store,value){const tx=db.transaction(store,'readwrite');tx.objectStore(store).put(value);await done(tx);return value;}
 export async function deleteOne(db,store,key){const tx=db.transaction(store,'readwrite');tx.objectStore(store).delete(key);await done(tx);}
