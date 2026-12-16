@@ -495,8 +495,6 @@ iframe{color-scheme:normal}
 .seg :is(button,a).on::after{content:"";position:absolute;left:50%;bottom:5px;width:14px;height:3px;margin-left:-7px;background:var(--nvac);transform:skewX(-25deg)}
 .tj-face{background:var(--surf);border-color:var(--line);border-radius:18px;box-shadow:var(--sh2)}
 /* Monkey con la misma voz */
-.monkey-app .mk-mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(160deg,#1f3a3c,#0f1f20);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 18px -8px rgba(0,0,0,.6)}:root[data-theme=light] .monkey-app .mk-mark{background:linear-gradient(160deg,#2f6f73,#1b4a4d)}@media(prefers-color-scheme:light){:root:not([data-theme=dark]) .monkey-app .mk-mark{background:linear-gradient(160deg,#2f6f73,#1b4a4d)}}
-.monkey-app .mk-brand{font-family:var(--bc);font-weight:800;font-size:27px;letter-spacing:.01em}
 .monkey-app .mk-library-head h2,.monkey-app .mk-view-head h2{font-family:var(--bc);font-weight:800;font-size:26px;text-transform:uppercase;letter-spacing:.01em}
 .monkey-app .mk-icon,.monkey-app .mk-sync{min-height:44px;border-radius:12px;background:var(--surf);border-color:var(--line);box-shadow:var(--sh1)}.monkey-app .mk-icon{width:44px}
 .monkey-app .mk-primary,.monkey-app .mk-secondary{font-family:var(--bt);font-weight:600;font-size:15px;min-height:44px;border-radius:12px;padding:8px 16px}
@@ -569,7 +567,7 @@ b.neg,.hd-sem h3 b.neg{color:var(--kot)}
 .slot>.sh::-webkit-details-marker{display:none}
 /* Comunidad (16/12): muro de preguntas de los usuarios */
 .com{max-width:640px;margin:0 auto}.com-asc{margin:0;overflow:hidden;pointer-events:none;user-select:none;font:700 9px/9px ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:transparent;-webkit-background-clip:text;background-clip:text}
-.com>.com-asc{margin:-4px 0 14px;background-image:linear-gradient(90deg,#ff5a6e,#ff9a3c,#ffc93c,#ff6ab5,#a45cff,#3d8bff,#1fc2a7)}:is(.com-p,.com-mejor)>.com-asc{position:absolute;top:0;right:0;background-image:linear-gradient(250deg,var(--f),var(--g));opacity:.6}
+.com-cab>.com-asc{flex:1;min-width:0;background-image:linear-gradient(90deg,#ff5a6e,#ff9a3c,#ffc93c,#ff6ab5,#a45cff,#3d8bff,#1fc2a7)}:is(.com-p,.com-mejor)>.com-asc{position:absolute;top:0;right:0;background-image:linear-gradient(250deg,var(--f),var(--g));opacity:.6}
 .com-a small{color:color-mix(in srgb,var(--f) 62%,var(--ink))!important;font-weight:600}
 .com-cab{display:flex;align-items:center;gap:12px;margin:0 0 14px}.com-cab h2{flex:1;margin:0;font:600 34px/1 var(--bc)}
 .com button{font-family:var(--bt);cursor:pointer}.com-atras{min-height:44px;margin:-8px 0 4px;padding:0;border:0;background:none;color:var(--mut);font-size:15px}.com-pri,.com-sec{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:13px;font:600 16px var(--bt)}
@@ -884,7 +882,6 @@ button.cara{position:relative;padding:0;margin:0;border:0;background:none;cursor
 .rkf .ncell .cr{left:40px;top:-3px}
 /* Perfil */
 .perfil{max-width:440px;margin:0 auto}
-.perfil h2{margin:0;font:600 34px/1 var(--bc)}
 .pf-cara{display:flex;flex-direction:column;align-items:center;margin:22px 0 26px}
 .pf-foto{position:relative;width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:var(--foto,none) center/cover no-repeat #2f6f73;color:#fff;font:600 44px/1 var(--bt)}
 .pf-foto label{position:absolute;right:-8px;bottom:-6px;width:44px;height:44px;box-sizing:border-box;border-radius:50%;border:3px solid var(--bg);background:var(--surf);color:var(--ink);display:grid;place-items:center;cursor:pointer}
@@ -923,8 +920,8 @@ const esqI=(w,h,r,c='')=>`<i class="${c}" style="--w:${w};--h:${h}px;--r:${r}px"
   mk:()=>esqI('100%',150,18)+esqI('100%',112,18).repeat(3),
   hoy:()=>`<div style="display:grid;justify-items:center;gap:18px;padding-top:40px">${esqI('170px',16,7)}${esqI('230px',64,14)}${esqI('100%',30,10)}${esqI('100%',54,16)}</div>`,
   lista:()=>esqI('45%',30,9)+esqI('100%',64,14).repeat(4)};
-// El título de verdad sale desde el principio: al llegar los datos no se mueve.
-const ESQ_CAB={com:()=>`<div class="com-cab"><h2>Comunidad</h2></div>${comOnda()}`,rk:()=>'<div class="rkf"><h2>RANKING SEMANAL</h2></div>'};
+// La cabecera de verdad sale desde el principio: al llegar los datos no se mueve.
+const ESQ_CAB={com:()=>`<h2 class="sr">Comunidad</h2><div class="com-cab">${comOnda()}</div>`};
 function esq(t,k='lista'){return `<div class="esq${k==='com'?' com':''}" aria-busy="true"><p class="sr" role="status">${t}</p>${ESQ_CAB[k]?.()||''}<div class="esq-c" style="${k==='rk'?'gap:0':''}" aria-hidden="true">${ESQ[k]()}</div><p class="esq-l" aria-hidden="true">Está tardando más de lo normal</p></div>`}
 const API_URL='https://test-bombero-api.pedro-ireneo.workers.dev';
 let BLOQ=false,LAB={par:[],err:[]},GLOS=[],RANK=null,FS=null,NAME='',BANK=[],S={stats:{},fallos:[],daily:{},start:null},run=null,DB=null,saving=Promise.resolve(),syncNote='';
@@ -1371,7 +1368,7 @@ async function leeFoto(file){const url=URL.createObjectURL(file);try{const im=ne
   c.getContext('2d').drawImage(im,(im.naturalWidth-L)/2,(im.naturalHeight-L)/2,L,L,0,0,256,256);return c.toDataURL('image/jpeg',.85)}finally{URL.revokeObjectURL(url)}}
 function perfil(){
   run=null;homeBtn.hidden=true;const prot=FS?FS.prot:lsGet('pid')&&lsGet('prot')===lsGet('pid'),t=document.documentElement.dataset.theme||'',foto=lsGet('foto');
-  app.innerHTML=`<div class="perfil"><h2>Perfil</h2><div class="pf-cara"><div class="pf-foto">${esc(inicial())}<label><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg><input type="file" id="pfFoto" accept="image/*" aria-label="Cambiar foto"></label></div><b>${esc(NAME)}</b>${foto?'<button type="button" id="pfQuita">Quitar foto</button>':''}</div>
+  app.innerHTML=`<div class="perfil"><h2 class="sr">Perfil</h2><div class="pf-cara"><div class="pf-foto">${esc(inicial())}<label><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg><input type="file" id="pfFoto" accept="image/*" aria-label="Cambiar foto"></label></div><b>${esc(NAME)}</b>${foto?'<button type="button" id="pfQuita">Quitar foto</button>':''}</div>
   <div class="pf-tema" role="group" aria-label="Aspecto">${[['light','Día'],['dark','Noche'],['','Automático']].map(([v,n])=>`<button type="button" data-t="${v}" aria-pressed="${v===t}">${n}</button>`).join('')}</div>
   <div class="pf-lista"><button type="button" id="chNom">Alias<span>${esc(NAME)}</span></button>${prot?'<div>Acceso<span>Protegido con Google</span></div>':'<button type="button" id="chName">Cambiar PIN</button>'}<a href="privacidad.html">Privacidad</a></div>
   <div class="pf-lista"><button type="button" class="sal" id="lo">Cerrar sesión</button></div></div>`;
@@ -2183,7 +2180,7 @@ function comHTML(p){const v=p.c!=null,fin=v&&!p.suya,tot=(p.elegidas||[]).reduce
   <h3>${esc(p.q)}</h3><div class="com-o">${(p.suya?[0,1,2]:comOrden(p)).map(i=>{const k=v&&i===p.c?'ok':v&&i===p.mia?'ko':'';const x='c'+p.id+'-'+i,b=`<button type="button" data-a="responder" data-o="${i}" class="${k||(!v&&DESC.has(x)?'des':'')}" ${v?'disabled':''}>${tot?`<i class="vb${COM.nueva===p.id?' sube':''}" style="width:${pct(i).replace(' ','')}"></i>`:''}<span>${esc(p.o[i])}</span>${k?comSvg(k==='ok'?'<path stroke-width="2.8" d="m5 12.5 4.5 4.5L19 7.5"/>':'<path stroke-width="2.8" d="M6 6l12 12M18 6 6 18"/>')+`<span class="sr">${k==='ok'?'Correcta':'Tu respuesta, incorrecta'}</span>`:''}${tot?`<span class="vpc">${pct(i)}</span>`:''}</button>`;return v?b:opDesc(x,p.o[i],b)}).join('')}</div>
   ${v?`<div class="com-x"><h4>Por qué</h4><p>${esc(p.porque)}</p></div>${p.ojo?`<div class="com-x o"><h4>Ojo</h4><p>${esc(p.ojo)}</p></div>`:''}<div class="com-v">${[[1,'si','Me gusta',''],[-1,'no','No me gusta','transform="rotate(180 12 12)"']].map(([n,k,l,g])=>`<button type="button" data-a="votar" data-v="${n}" aria-label="${l}" aria-pressed="${p.voto===n}" ${fin?'':'disabled'}>${comSvg(MANO,g)}${p[k]}</button>`).join('')}${p.resp?'':'<small>Sin respuestas aún</small>'}</div>`:''}</article>`}
 function comPinta(){if(location.hash!=='#comunidad')return;const {preguntas:L,mejor:m,sem}=COM.d,mia=L.some(p=>p.suya&&p.sem===sem);
-  app.innerHTML=`<div class="com"><div class="com-cab"><h2>Comunidad</h2>${mia?'':`<button type="button" class="com-pri" data-a="nueva">${comSvg('<path stroke-width="2.4" d="M12 5v14M5 12h14"/>')}Publicar</button>`}</div>${comOnda()}
+  app.innerHTML=`<div class="com"><h2 class="sr">Comunidad</h2><div class="com-cab">${comOnda()}${mia?'':`<button type="button" class="com-pri" data-a="nueva">${comSvg('<path stroke-width="2.4" d="M12 5v14M5 12h14"/>')}Publicar</button>`}</div>
   ${m?`<button type="button" class="com-mejor" data-a="mejor" data-n="${m.id}" style="${comPal(m.t)}">${comEsquina(m.t)}<small>La mejor de la semana pasada</small><b>${esc(m.q)}</b><span>${cara(m.pid,m.n)}${esc(m.n||'Alguien')}${comSvg(MANO)}${m.si}</span></button>`:''}
   ${L.map(comHTML).join('')||'<p class="empty">Todavía no hay preguntas. Publica la primera.</p>'}</div>`;
   app.querySelector('.com').onclick=comClic}
@@ -2394,7 +2391,7 @@ function drawRanking(){
   const end=keyOf(parse(m)+5*864e5);
   const firstKo=rows.findIndex(r=>!(r.neta>cut)),cutRow=`<div class="cut">CORTE · ${fmt(cut)}</div>`;
   const html=`<div class="rkf">
-  <h2>RANKING SEMANAL</h2>
+  <h2 class="sr">Ranking semanal</h2>
   ${!RK_SOLO_ACTUAL&&weeksAll.length>1?`<select id="wk" aria-label="Semana" style="margin:0 0 14px">${weeksAll.map(w=>`<option value="${w}" ${w===m?'selected':''}>${w===cur?'Semana actual':'Semana del '+nice(w)}</option>`).join('')}</select>`:''}
   ${rows.length?`<div class="hd"><span></span><span></span><span>NETAS</span><span>RESP.</span></div>`:''}
   ${rows.map((r,i)=>{const nwin=tally.get(r.id)||0;

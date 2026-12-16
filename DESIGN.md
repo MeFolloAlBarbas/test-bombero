@@ -12,7 +12,7 @@ Antes de subir un cambio de interfaz, el administrador ve capturas de antes y de
 
 **Papel técnico con tinta verde azulada.** Los neutros no son grises: están teñidos del verde azulado de la marca. El texto de lectura va en Barlow y los rótulos en Barlow Condensed, como los de un parque de bomberos.
 
-**Gesto propio: la barra oblicua.** Es una barra corta, inclinada −25°, en `--nvac`, la misma que lleva debajo el título del ranking. Marca lo importante o lo activo: la pestaña actual, el saludo de inicio, los títulos de tarjeta (ENTRAR) y el título del ranking. No se usa como adorno en ningún otro sitio.
+**Gesto propio: la barra oblicua.** Es una barra corta, inclinada −25°, en `--nvac`. Marca lo importante o lo activo: la pestaña actual, el saludo de inicio y los títulos de tarjeta (ENTRAR). No se usa como adorno en ningún otro sitio.
 
 Es una aplicación de trabajo, así que el diseño se nota en la precisión: alineación, ritmo, sombras suaves y detalles cuidados. No va en decoración.
 
@@ -56,7 +56,7 @@ Sombras: `--sh1`, de reposo (1–2 px), y `--sh2`, elevada (tarjeta de Entrar). 
 
 - `--bt` = Barlow (400, 500, 600, 700): todo el texto de lectura.
 - `--bc` = Barlow Condensed (700, 800): rótulos, botones, titulares y números del ranking.
-- **Titular de pantalla** (Hola, Pedro; RANKING SEMANAL): `--bc` 800, 34–44 px, con la barra oblicua debajo.
+- **Titular de pantalla** (Hola, Pedro; nunca el nombre de la sección en la que ya se está): `--bc` 800, 34–44 px, con la barra oblicua debajo.
 - **Título de tarjeta** (ENTRAR): `--bc` 800, 28 px, mayúsculas, con la barra oblicua.
 - **Rótulo** (cabecera de la pregunta y títulos de bloque): `--bc` 700–800, 14–15 px, mayúsculas, espaciado .07–.09em.
 - **Enunciado**: `--bt` 500, 19 px, interlineado 1.45, `text-wrap: pretty`.
@@ -137,6 +137,7 @@ Como mucho hay un botón principal por pantalla.
 
 ## Registro de cambios
 
+- **16/12/2026:** Monkey, Comunidad, Ranking y Perfil ya no llevan su nombre en grande: lo dice el menú. Queda un `h2.sr` para lectores de pantalla. En Comunidad, la onda y «Publicar» comparten fila.
 - **16/12/2026:** tarjetas de Monkey: fundido de 0,09 s (`startViewTransition` dentro del marco) al mostrar la respuesta y al pasar de tarjeta; lo que no cambia se queda quieto y la imagen llega ya colocada. Con `prefers-reduced-motion`, en seco.
 - **16/12/2026:** cada opción sin responder lleva una × a la derecha (Hoy y Comunidad). La tacha y la atenúa; otro toque lo quita. La opción tachada se puede elegir igual, y al responder desaparecen las × y los tachados.
 - **16/12/2026:** en la Comunidad, al responder, cada opción enseña qué porcentaje de la gente la eligió, con su barra, como en las preguntas del día (sustituye a «Acierta el N %»).
