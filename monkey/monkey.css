@@ -371,17 +371,7 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-rich{background:var(--surf,#fff);border:1px solid var(--line,#ddd);transition:border-color .15s,box-shadow .15s}
 .monkey-app .mk-rich:focus{border-color:var(--nvac,#2f6f73);box-shadow:0 0 0 3px var(--nvacb,rgba(47,111,115,.12))}
 .monkey-app .mk-mi.mk-ring,.monkey-app .mk-mi.mk-brain{display:flex;justify-content:flex-start;align-items:center}
-/* Zoom dentro de la tarjeta (9/12): control pequeño en la esquina; no amplía la página */
 .monkey-app .mk-card-area{position:relative}
-.mk-zoom{position:absolute;right:10px;bottom:10px;z-index:3;display:inline-flex;align-items:center;border:1px solid var(--line,#ddd);border-radius:999px;background:color-mix(in srgb,var(--surf,#fff) 88%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:var(--sh1,none);opacity:.55;transition:opacity .2s}
-.mk-zoom:hover,.mk-zoom:focus-within,.mk-zoom.on{opacity:1}
-@media(hover:none){.mk-zoom{opacity:.85}}
-.mk-zoom button{min-width:34px;min-height:34px;padding:0 6px;border:0;background:transparent;color:var(--ink,#222);font:inherit;font-size:12.5px;font-weight:600;display:grid;place-items:center;border-radius:999px;cursor:pointer}
-.mk-zoom .mk-zoom-v{min-width:48px;font-variant-numeric:tabular-nums;color:var(--mut,#777)}
-.mk-zoom.on .mk-zoom-v{color:var(--nvac,#2f6f73)}
-.mk-zoom button:hover{background:var(--nvacb,rgba(47,111,115,.1))}
-#monkey-root[data-fs="1"] .mk-zoom{bottom:14px;right:14px}
-@media(prefers-reduced-motion:reduce){.mk-zoom{transition:none}}
 /* Botón «+» (crear mazo o tarjeta): icono centrado (9/12) */
 .mk-add-wrap .mk-pop{left:auto;right:0}
 /* ===== Crear y editar con tipos de nota (9/12): la tarjeta se edita tal como se estudia ===== */
@@ -503,7 +493,6 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 /* Estudio premium (11/12): la tarjeta como pieza de cristal, botones de nota y de respuesta al estilo de la web */
 .monkey-app .mk-card-area{border-radius:22px;padding:10px 12px;background:radial-gradient(130% 90% at 0% 0%,rgba(216,112,72,.09),transparent 55%),radial-gradient(120% 90% at 100% 100%,rgba(47,111,115,.11),transparent 60%),var(--surf,#fff);border:1px solid var(--gl-b,var(--mk-line));box-shadow:inset 0 1px 0 var(--gl-hi,rgba(255,255,255,.6)),0 1px 2px rgba(0,0,0,.08),0 24px 48px -26px rgba(0,0,0,.45);isolation:isolate}
 .monkey-app .mk-card-area::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1px;background:linear-gradient(140deg,rgba(255,180,134,.5),transparent 32%,transparent 70%,rgba(143,201,203,.42));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;z-index:-1}
-.monkey-app .mk-card-area .mk-zoom{background:var(--gl,rgba(255,255,255,.6));border:1px solid var(--gl-b,var(--mk-line));box-shadow:inset 0 1px 0 var(--gl-hi,transparent)}
 #monkey-root[data-fs="1"] .mk-card-area{border-radius:18px}
 .monkey-app .mk-reveal{min-height:52px;border-radius:16px;font:800 19px/1 var(--bc,"Barlow Condensed",sans-serif);letter-spacing:.04em;background:linear-gradient(180deg,color-mix(in srgb,var(--nvac) 88%,#fff),var(--nvac));color:var(--bg);border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px -12px var(--nvac);transition:transform .15s cubic-bezier(.2,.8,.2,1)}
 .monkey-app .mk-reveal:active{transform:scale(.98)}
