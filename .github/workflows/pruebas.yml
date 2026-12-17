@@ -20,3 +20,22 @@ jobs:
         run: npm install --no-save --no-package-lock fake-indexeddb@6.2.9
       - name: Pruebas de Node
         run: node --test tests/*.test.js
+
+  # La web entera en un navegador de verdad, con Firebase inventado (tests/navegador/web.mjs).
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/temario/**/*.enc
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Navegador
+        run: npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps --only-shell chromium
+      - name: Usar la web como una persona
+        run: node tests/navegador/web.mjs

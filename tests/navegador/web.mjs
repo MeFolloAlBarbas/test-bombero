@@ -1,0 +1,55 @@
+// Abre la web en un navegador de verdad y la usa como una persona. Salta si algo no abre, si sale un error o si se pierde progreso.
+//   npm install --no-save playwright fake-indexeddb && npx playwright install chromium && node tests/navegador/web.mjs
+// Todo es inventado: Firebase simulado (firebase.mjs), una pregunta y un mazo de 30 tarjetas. Nada sale a internet.
+import {chromium} from 'playwright';
+import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';
+import {crearNube,MODULOS} from './firebase.mjs';
+const RAIZ=path.resolve(import.meta.dirname,'../..'),MAZO=path.join(import.meta.dirname,'mazo.apkg'),TIPOS={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.wasm':'application/wasm','.woff2':'font/woff2'};
+const web=http.createServer((q,r)=>{const f=path.join(RAIZ,decodeURIComponent(new URL(q.url,'http://x').pathname));if(!f.startsWith(RAIZ)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404).end();return;}r.writeHead(200,{'content-type':TIPOS[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r);});
+await new Promise(si=>web.listen(0,'127.0.0.1',si));
+const URL_WEB=`http://localhost:${web.address().port}`,nube=crearNube(),errores=[],fuera=new Set(),navegador=await chromium.launch();
+const PREGUNTA={plan:{'2026-01-05':['q1']},preguntas:[{id:'q1',t:'ACS',q:'¿Pregunta inventada?',o:['a','b','c'],o4:'d',c:0,porque:'p'}]};
+class Dispositivo{
+  static async abre(nombre,viewport){const d=new Dispositivo(),c=await navegador.newContext({viewport,serviceWorkers:'block',locale:'es-ES',timezoneId:'Europe/Madrid'}),g=await c.newPage();Object.assign(d,{nombre,g});
+    g.setDefaultTimeout(20000);await g.exposeFunction('__op',j=>{const a=JSON.parse(j);return JSON.stringify(nube.op(a.uid,a));});
+    g.on('pageerror',e=>/sandboxed/.test(e.message)||errores.push(`${nombre}: ${e.message}`));g.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|sandboxed/.test(m.text()))errores.push(`${nombre}: ${m.text().slice(0,300)}`);});
+    await g.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname==='localhost')return r.continue();const m=MODULOS[path.basename(u.pathname)],js={'access-control-allow-origin':'*'};
+      if(m)return r.fulfill({body:m,contentType:'text/javascript',headers:js});if(u.pathname.endsWith('/datos'))return r.fulfill({json:PREGUNTA,headers:js});fuera.add(u.hostname);return r.abort();});
+    await g.goto(URL_WEB+'/index.html#inicio');return d;}
+  limpia(){return this.g.evaluate(()=>document.querySelectorAll('#maq,body>.modal,.maq-ov').forEach(x=>x.remove()));}
+  async entra(pin){const {g}=this;await g.waitForSelector('#nm');await g.waitForTimeout(600);await g.fill('#nm','Ana Prueba');await g.fill('#pn',pin);await g.click('#nb');
+    await g.waitForFunction(()=>!document.querySelector('#nb')||document.querySelector('#ne')?.textContent.trim());await g.waitForTimeout(600);await this.limpia();return g.evaluate(()=>document.querySelector('#ne')?.textContent.trim()||'');}
+  async ve(hash,espera='#app'){await this.g.evaluate(h=>{location.hash=h},hash);await this.g.waitForSelector(espera);await this.g.waitForTimeout(700);const t=await this.texto('#app');assert.ok(t.length>20,`${hash} sale vacía`);assert.doesNotMatch(t,/No se ha podido abrir|is not defined|undefined|\bNaN\b/,`${hash}: ${t.slice(0,200)}`);return t;}
+  texto(q){return this.g.evaluate(q=>(document.querySelector(q)?.innerText||'').replace(/\s+/g,' '),q);}
+  async monkey(){await this.ve('#tarjetas','.monkey-app:not(.mk-foto) #mk-view');this.pid=await this.g.evaluate(()=>localStorage.getItem('bm-test-v1-pid'));}
+  // Pulsa una acción de Monkey; si su botón está en un menú cerrado, la lanza igual.
+  accion(a,id){return this.g.evaluate(([a,id])=>{const r=document.querySelector('.monkey-app');let b=[...r.querySelectorAll(`[data-action="${a}"]`)].find(x=>!id||x.dataset.id===id);if(b)return b.click();b=document.createElement('button');b.dataset.action=a;if(id)b.dataset.id=id;r.append(b);b.click();b.remove();},[a,id]);}
+  async importa(){const {g}=this,[f]=await Promise.all([g.waitForEvent('filechooser'),this.accion('import')]);await f.setFiles(MAZO);
+    for(let i=0;i<150&&!(i>5&&!await g.locator('#mk-import-progress').count());i++){await g.waitForTimeout(200);for(const q of ['#mk-import-progress button.mk-primary','#mk-import-progress .mk-secondary']){const b=g.locator(q).first();if(await b.isVisible().catch(()=>false)&&await b.isEnabled().catch(()=>false)){await b.click({timeout:1000}).catch(()=>{});break;}}}
+    await this.cierraHojas();await this.accion('library');await g.waitForSelector('.mk-deck-row');this.mazo=await g.evaluate(()=>document.querySelector('.mk-deck-row').dataset.deck);}
+  cierraHojas(){return this.g.evaluate(()=>document.querySelectorAll('.mk-sheet-wrap').forEach(x=>x.remove()));}
+  async estudia(){await this.accion('study-deck',this.mazo);await this.g.waitForSelector('.mk-reveal');}
+  async responde(nota){const {g}=this;await g.waitForSelector('.mk-reveal');await this.accion('reveal');await g.waitForSelector(`.mk-rate[data-grade=${nota}]:not([disabled])`);await g.evaluate(n=>document.querySelector(`.mk-rate[data-grade=${n}]`).click(),nota);await g.waitForTimeout(350);}
+  // Pasar a otra aplicación y volver: es cuando se envía y se recibe todo.
+  async visible(si){await this.g.evaluate(v=>{Object.defineProperty(document,'visibilityState',{value:v,configurable:true});document.dispatchEvent(new Event('visibilitychange'));},si?'visible':'hidden');await this.g.waitForTimeout(1800);await this.limpia();}
+  datos(){return this.g.evaluate(async pid=>{const o=await new Promise(r=>{const q=indexedDB.open('monkey_user_'+pid);q.onsuccess=()=>r(q.result);}),g=s=>new Promise(r=>{const q=o.transaction(s).objectStore(s).getAll();q.onsuccess=()=>r(q.result);}),c=await g('cards'),n=await g('notes'),re=await g('reviews');o.close();
+    return {estudiadas:c.filter(x=>x.lastAnsweredAt).map(x=>[x.id,x.phase,x.dueDay,x.lastAnsweredAt].join()).sort(),respuestas:re.length,textos:n.map(x=>JSON.stringify(x.fields)).join()};},this.pid);}
+}
+const paso=async(n,f)=>{const t=Date.now();try{await f();console.log(`ok    ${n} (${((Date.now()-t)/1000).toFixed(1)} s)`);}catch(e){console.error(`FALLA ${n}\n${e.stack}`);if(errores.length)console.error('Errores de la web:\n'+[...new Set(errores)].join('\n'));for(const d of [pc,movil])if(d)console.error(`En pantalla (${d.nombre}): ${(await d.texto('body').catch(()=>'?')).slice(0,400)}`);await navegador.close();process.exit(1);}};
+const sinErrores=()=>assert.deepEqual([...new Set(errores)],[],'la web ha dado errores');
+let pc,movil;
+await paso('entrar con un nombre nuevo',async()=>{pc=await Dispositivo.abre('ordenador',{width:1280,height:800});assert.equal(await pc.entra('1111'),'');});
+await paso('todas las pantallas abren',async()=>{for(const h of ['#hoy','#ranking','#perfil','#repaso-tj','#repaso-par','#repaso-err','#repaso-nor'])await pc.ve(h);sinErrores();});
+await paso('importar un mazo',async()=>{await pc.monkey();await pc.importa();assert.match(await pc.texto('.mk-deck-row'),/Mazo de prueba.*30/);sinErrores();});
+await paso('estudiar, deshacer y editar',async()=>{await pc.estudia();for(const n of ['good','again','hard','good'])await pc.responde(n);let d=await pc.datos();assert.equal(d.respuestas,4);assert.equal(d.estudiadas.length,4);
+  await pc.accion('undo-answer');await pc.g.waitForTimeout(500);assert.equal((await pc.datos()).respuestas,3,'deshacer quita la respuesta');await pc.responde('good');
+  await pc.g.waitForSelector('.mk-reveal');const antes=await pc.datos();await pc.accion('edit-current');await pc.g.waitForTimeout(400);await pc.accion('edit-html');await pc.g.waitForSelector('[data-note-field]',{state:'attached'});await pc.g.evaluate(()=>{document.querySelector('[data-note-field]').innerHTML='Texto cambiado';});await pc.accion('save-inline');await pc.g.waitForTimeout(900);
+  d=await pc.datos();assert.match(d.textos,/Texto cambiado/);assert.deepEqual(d.estudiadas,antes.estudiadas,'editar no toca el progreso');sinErrores();});
+await paso('las demás pantallas de Monkey abren',async()=>{await pc.accion('library');await pc.g.waitForTimeout(400);for(const a of ['statistics','settings','search','reparto','spell-review','backup']){await pc.accion(a);await pc.g.waitForTimeout(900);const t=await pc.texto('.monkey-app');assert.ok(t.length>40,a+' sale vacía');assert.doesNotMatch(t,/is not defined|undefined|\bNaN\b/,a);await pc.cierraHojas();await pc.accion('library');await pc.g.waitForTimeout(300);}sinErrores();});
+await paso('al recargar no se pierde nada',async()=>{const antes=await pc.datos();await pc.visible(false);await pc.g.reload();await pc.g.waitForTimeout(2500);await pc.limpia();await pc.monkey();await pc.g.waitForSelector('.mk-deck-row');assert.deepEqual(await pc.datos(),antes);sinErrores();});
+await paso('el progreso llega al móvil y vuelve',async()=>{movil=await Dispositivo.abre('móvil',{width:390,height:844});assert.equal(await movil.entra('1111'),'');await movil.monkey();await movil.importa();await movil.visible(false);await movil.visible(true);await pc.visible(false);await movil.g.waitForTimeout(1500);
+  assert.deepEqual((await movil.datos()).estudiadas,(await pc.datos()).estudiadas);await movil.estudia();for(const n of ['good','again'])await movil.responde(n);await movil.accion('library');await movil.visible(false);await pc.visible(true);await pc.g.waitForTimeout(1500);assert.deepEqual((await pc.datos()).estudiadas,(await movil.datos()).estudiadas);sinErrores();});
+await paso('cambiar el PIN echa al otro dispositivo',async()=>{await pc.ve('#perfil');await pc.g.click('#chName');await pc.g.waitForSelector('#pn');await pc.g.fill('#pn','2222');await pc.g.click('#nb');await pc.g.waitForTimeout(2000);assert.equal([...nube.D.keys()].filter(k=>k.startsWith('devices/')).length,1);
+  await movil.visible(true);await movil.g.reload();await movil.g.waitForSelector('#nm');assert.notEqual(await movil.entra('1111'),'','el PIN antiguo no entra');assert.equal(await movil.entra('2222'),'');});
+await paso('las páginas sueltas abren',async()=>{for(const p of ['temario.html','privacidad.html','404.html']){await pc.g.goto(`${URL_WEB}/${p}`);await pc.g.waitForTimeout(500);assert.ok((await pc.texto('body')).length>40,p);}sinErrores();});
+await navegador.close();web.close();console.log(`Todo bien. Peticiones a otros sitios (cortadas): ${[...fuera].join(', ')||'ninguna'}`);
