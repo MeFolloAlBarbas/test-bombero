@@ -17,7 +17,7 @@ async function monta(cards, ajustes = {}, cambiaReglas = {}) {
   for (const c of cards) await st.putOne(db, 'cards', structuredClone(c));
   await st.putOne(db, 'meta', { key: 'deviceId', value: 'movil' });
   const plan = (cartas, day) => allocateDay({ cards: cartas, day, config: { ...cache.settings, capacityTarget: Infinity, capacityAdaptive: Infinity } });
-  const reglas = { hoy: () => HOY, descanso: () => false, vigente: f => f, empezadasHoy: () => cache.cards.filter(c => c.introducedDay === HOY && c.phase !== 'new').length, cupo: () => null, limiteFijo: () => cache.settings.globalNewLimit ?? null, cupoLleno: () => false,
+  const reglas = { hoy: () => HOY, azules: () => 0, descanso: () => false, vigente: f => f, empezadasHoy: () => cache.cards.filter(c => c.introducedDay === HOY && c.phase !== 'new').length, cupo: () => null, limiteFijo: () => cache.settings.globalNewLimit ?? null, cupoLleno: () => false,
     todasLasNuevas: () => cache.settings.globalNewLimit == null, mazos: () => null, espera: () => false, esperan: () => null, noEsperar() {}, traer: async () => {}, planDeHoy: d => plan(cache.cards, d), repartirNuevas: (c, d) => plan(c, d).tasks, ...cambiaReglas };
   const s = crearSesion({ cache, base: () => db, reglas });
   return { db, cache, s, reglas, tareas: () => st.getAll(db, 'tasks'), carta: id => st.getOne(db, 'cards', id) };
@@ -254,4 +254,31 @@ test('una tarjeta que vuelve a ser nueva después de darse por hecha hoy vuelve 
   await s.conciliar(new Set(['a']));
   assert.equal((await s.siguiente())?.id, 'a');
   db.close();
+});
+
+test('repitiendo «Otra vez» en las rojas, la azul sale igual aunque ya hayan vencido', async () => {
+  const roja = id => repaso(id, { phase: 'learning', nominalInterval: 1, stepIndex: 2 }), { s, db } = await monta([roja('r1'), roja('r2'), roja('r3'), nueva('azul')]), real = Date.now;
+  let mas = 0; Date.now = () => real() + mas;
+  try {
+    await s.abrir(new Set(['m1']));
+    let c = await s.siguiente(); const vistas = [];
+    while (vistas.length < 8 && c.id !== 'azul') { vistas.push(c.id); mas += 8 * 60e3; await s.mirarEsperas(); await s.responder('again', c); c = await s.siguiente('again'); }
+    assert.equal(c.id, 'azul', vistas.join(' '));
+  } finally { Date.now = real; db.close(); }
+});
+
+test('tras una vuelta a las rojas sale la azul que marca el contador, aunque no esté en la lista de hoy; luego siguen las rojas', async () => {
+  const roja = id => repaso(id, { phase: 'learning', nominalInterval: 1, stepIndex: 2 }), azules = { azules: () => cache.cards.filter(c => c.phase === 'new' && !c.deletedAt).length };
+  let cache;
+  // Con límite fijo (la lista no se rellena sola) y con cupo cuyo último hueco lo ocupa una nueva eliminada después de prepararla.
+  for (const cambia of [{ todasLasNuevas: () => false }, { todasLasNuevas: () => false, cupo: () => 1 }]) {
+    const m = await monta([roja('r1'), roja('r2'), roja('r3'), nueva('vieja', { sourceOrder: 0 })], { globalNewLimit: 1 }, { ...azules, ...cambia }), { s, db } = m; cache = m.cache;
+    await s.abrir(new Set(['m1']));
+    cache.cards = [...cache.cards.map(c => c.id === 'vieja' ? { ...c, deletedAt: 1 } : c), nueva('azul', { sourceOrder: 1 })];
+    let c = await s.siguiente(); const vistas = [];
+    while (vistas.length < 8) { vistas.push(c.id); await s.mirarEsperas(); c = (await estudia(s, c, 'again'))[0]; }
+    assert.equal(vistas.indexOf('azul'), 3, vistas.join(' '));
+    assert.equal(vistas.filter(x => x === 'azul').length <= 2, true); assert.equal(new Set(vistas).size, 4);
+    db.close();
+  }
 });

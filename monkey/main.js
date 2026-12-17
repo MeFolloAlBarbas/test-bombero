@@ -78,7 +78,7 @@ function rutasTarjetas(){const deckById=new Map(cache.decks.map(d=>[d.id,d]));fo
 const coleccion=crearColeccion({cache,almacen:{guardar:(t,f)=>putOne(db,t,f),cambiar:(t,f,c)=>cambiarFila(db,t,f,c),editar:e=>guardarEdicion(db,e),borrar:L=>softDeleteMany(db,L),recuperar:L=>undoDeleteMany(db,L)},derivar:t=>{if(t==='settings')return topeVerde();cache.cards=[...cache.cards];/* lista nueva: lo calculado con la anterior (conTecho) ya no vale */if(t==='papelera')treeSnapshot=buildTree(cache.decks);else rutasTarjetas();},pintar:()=>renderView(),sincronizar:()=>sync?.schedule()});
 // REGLAS: lo que deciden los ajustes (reparto, techo, límite de nuevas) sobre la lista de hoy. La lista la lleva monkey/sesion.js (tests/sesion.test.js).
 const sesion=crearSesion({cache,base:()=>db,reglas:{
-  hoy:()=>todayKey(),descanso:()=>restDayToday(),vigente:f=>vigente(f),empezadasHoy:()=>introducedToday(),
+  hoy:()=>todayKey(),azules:ids=>dueCountsFor(ids).new,descanso:()=>restDayToday(),vigente:f=>vigente(f),empezadasHoy:()=>introducedToday(),
   cupo:(dia=todayKey())=>planQuota(dia),cupoLleno:()=>newCapReached(),limiteFijo:(dia=todayKey())=>planQuota(dia)!=null?null:cache.settings.globalNewLimit??null,todasLasNuevas:(dia=todayKey())=>newCfg(dia).globalNewLimit==null,mazos:()=>planQuota()!=null?planDecks():null,
   espera:c=>espera(c),esperan:()=>conTecho()?.esperan||null,noEsperar:c=>extrasHoy.add(c.id),traer:(tareas,porId)=>traerTexto(tareas,porId),
   planDeHoy(dia){const pd=planQuota(dia)!=null?planDecks():null;return repartoDelDia(cache.cards.filter(c=>(c.phase!=='new'||!pd||pd.has(c.deckId))&&!c.conflict&&!espera(c)),dia,newCfg(dia));},

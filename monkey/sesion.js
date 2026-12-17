@@ -107,6 +107,11 @@ export function crearSesion({ cache, base, reglas }) {
     await escribe(meter, { sesion: true });
   }
 
+  // Nuevas de lo que se estudia sin tarea abierta hoy. Una que sigue siendo nueva con su tarea ya hecha (se deshizo en otro dispositivo) cuenta.
+  function nuevasLibres(todas) {
+    const mazos = reglas.mazos(), hay = new Set(todas.filter(t => t.status === 'pending' || t.status === 'waiting').map(t => t.cardId));
+    return cache.cards.filter(c => c.phase === 'new' && (!mazos || mazos.has(c.deckId)) && !c.deletedAt && !c.suspended && !c.orphan && !c.conflict && !hay.has(c.id) && dentro(c));
+  }
   // Con «todas las nuevas» o con reparto, mantiene siempre unas cuantas nuevas preparadas de los mazos que se estudian.
   // Devuelve true si ha añadido alguna. «filas»: la lista de hoy, si ya está leída.
   async function completarNuevas(dia = reglas.hoy(), filas = null) {
@@ -114,12 +119,10 @@ export function crearSesion({ cache, base, reglas }) {
     if ((cupo == null && !reglas.todasLasNuevas(dia)) || !fila || (reglas.descanso() && !(fila.extended > 0))) return false;
     const ses = fila, todas = filas || await leer();
     if (fila !== ses) return false;
-    // Solo las abiertas: una tarjeta que sigue siendo nueva con su tarea ya hecha (se deshizo en otro dispositivo) vuelve a entrar.
-    const hay = new Set(todas.filter(t => t.status === 'pending' || t.status === 'waiting').map(t => t.cardId));
     const preparadas = todas.filter(t => t.status === 'pending' && t.kind === 'new' && dentro(t)).length;
     const caben = (cupo != null ? Math.min(TANDA_NUEVAS, cupo - reglas.empezadasHoy()) : TANDA_NUEVAS) - preparadas;
     if (caben <= 0) return false;
-    const mazos = reglas.mazos(), libres = cache.cards.filter(c => c.phase === 'new' && (!mazos || mazos.has(c.deckId)) && !c.deletedAt && !c.suspended && !c.orphan && !c.conflict && !hay.has(c.id) && dentro(c));
+    const libres = nuevasLibres(todas);
     if (!libres.length) return false;
     const nuevas = reglas.repartirNuevas(libres, dia).filter(t => t.kind === 'new').slice(0, caben), ahora = Date.now();
     let order = trasLaUltima(todas);
@@ -141,6 +144,10 @@ export function crearSesion({ cache, base, reglas }) {
   const espera = (t, c) => (t.kind === 'due' || t.kind === 'overdue') && reglas.espera(c);
   // Eliminada, suspendida, sin texto o en espera: se salta, pero si se recupera vuelve a tocar.
   const seSalta = (t, c) => !!(c.deletedAt || c.suspended || faltaTexto(c) || espera(t, c));
+
+  // Las de «Otra vez» ya vencidas van primero, pero nunca dos seguidas si queda otra por ver: repitiendo unas pocas rojas, la azul no salía
+  // (Pedro, 17/12). «tarea» es la que se acaba de responder.
+  const alterna = cola => tarea?.kind === 'short' && cola.find(t => t.kind !== 'short') || cola[0] || null;
 
   // La tarjeta que toca ahora. «nota»: la que se acaba de poner, si viene de responder. Si se sale de la sesión mientras decide, devuelve null.
   async function siguiente(nota = null) {
@@ -170,7 +177,14 @@ export function crearSesion({ cache, base, reglas }) {
       cola.push(t);
     }
     // «Otra vez» manda esa tarjeta al final también si quedara otra tarea pendiente suya (por ejemplo, de otra sesión).
-    let toca = (nota === 'again' ? deferTask(cola, ultimaId) : cola)[0] || null;
+    const orden = nota === 'again' ? deferTask(cola, ultimaId) : cola;
+    let toca = nota ? alterna(orden) : orden[0] || null;
+    // Vista la vuelta de rojas, las azules que marca el contador salen antes de repetirlas, aunque la lista de hoy se las hubiera dejado (Pedro, 17/12).
+    if (!toca && reglas.azules(ambito) > 0) {
+      const todas = await leer(); if (fila !== ses) return null;
+      const c = nuevasLibres(todas).filter(c => !faltaTexto(c)).sort((a, b) => (a.sourceOrder ?? 0) - (b.sourceOrder ?? 0))[0];
+      if (c) { toca = nuevaTarea(c, `${c.id}:new`, { kind: 'new', order: trasLaUltima(todas), day: hoy }); await escribe([toca]); tareas.push(toca); }
+    }
     if (!toca) {
       // Si no queda nada por hacer ahora, las que vuelven más tarde HOY salen ya, la más próxima primero: si te toca hoy, la haces hoy.
       const zona = cache.settings.timezone, todas = await getTasksForSession(db, ses.id);
@@ -200,14 +214,17 @@ export function crearSesion({ cache, base, reglas }) {
     const filas = alDia(), ahora = Date.now(), hoy = reglas.hoy();
     if (!filas || !tarea || filas.some(t => t.status === 'waiting' && t.dueAt <= ahora)) return null;
     const lleno = reglas.cupoLleno();
+    const cola = [];
     for (const t of pendientesDe(filas, [...ambito])) {
       if (t.id === tarea.id || t.cardId === actual.id || (t.dueAt && t.dueAt > ahora) || (lleno && t.kind === 'new')) continue;
       const c = enMemoria(t.cardId);
       if (!c || c.conflict || faltaTexto(c)) return null;
       if (seSalta(t, c) || tareaCaducada(c, t, ahora, hoy)) continue;
-      return c;
+      cola.push(t);
+      if (tarea.kind !== 'short' || t.kind !== 'short') break;
     }
-    return null;
+    const t = alterna(cola);
+    return t && enMemoria(t.cardId);
   }
 
   // ----- Responder y deshacer -----
