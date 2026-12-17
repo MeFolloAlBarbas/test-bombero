@@ -2,7 +2,7 @@
 // y recuerda qué ha visto cada uno. Las de Hoy que aún no han salido, y la reserva para Hoy, no se dan nunca.
 import { Fallo, quien, esAdmin } from './comunidad.js';
 import { TEMAS, PREGUNTAS, CUANTAS, temaDe, reservada, elegir, corregir, puntua } from '../../test-reglas.js';
-export const TOPE = 600;   // preguntas al día por persona: estudiar cabe de sobra; llevarse el banco entero, no
+export const TOPE = 300;   // preguntas al día por persona: estudiar cabe de sobra; llevarse el banco entero, no
 const NO_VIAJAN = ['src', 'dt', 'tq', 'ta', 'o4', 'int', 'ex', 'dib', 'ded', 'apl'];
 const dias = fecha => Math.round(Date.parse(fecha + 'T00:00:00Z') / 864e5);
 
