@@ -1,6 +1,9 @@
 -- Base de datos del servidor (D1). Preguntas del día y su calendario.
 CREATE TABLE IF NOT EXISTS preguntas (id INTEGER PRIMARY KEY, j TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS plan (fecha TEXT PRIMARY KEY, ids TEXT NOT NULL);
+-- Preguntas corregidas (17/12/2026): se apuntan solas al cambiar el texto, para que lleguen también a quien ya las tenía guardadas.
+CREATE TABLE IF NOT EXISTS correcciones (n INTEGER PRIMARY KEY AUTOINCREMENT, id INTEGER NOT NULL);
+CREATE TRIGGER IF NOT EXISTS al_corregir AFTER UPDATE OF j ON preguntas WHEN old.j <> new.j BEGIN INSERT INTO correcciones (id) VALUES (new.id); END;
 -- Desempate del ranking (17/12/2026): las 50 preguntas de cada semana (su lunes), en JSON.
 CREATE TABLE IF NOT EXISTS desempate (semana TEXT PRIMARY KEY, j TEXT NOT NULL);
 -- Comunidad (16/12/2026). com_gente recuerda unas horas a qué perfil pertenece cada sesión.

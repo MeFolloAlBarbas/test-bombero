@@ -2800,7 +2800,7 @@ const bmIdb=(mode,fn)=>new Promise((res,rej)=>{const o=indexedDB.open('bm-cache'
 let arrancado=false;
 const enInicio=()=>location.hash===''||location.hash==='#inicio'||location.hash==='#hoy';
 const BANCO=Banco.crear({
-  servidor:{traer:desde=>fetch(API_URL+'/datos'+(desde?'?desde='+desde:''),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('datos '+r.status);return r.json()})},
+  servidor:{traer:(desde,c)=>fetch(API_URL+'/datos'+(desde?'?desde='+desde+'&c='+c:''),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('datos '+r.status);return r.json()})},
   copia:{leer:()=>bmIdb('readonly',st=>st.get('bank')),guardar:c=>bmIdb('readwrite',st=>st.put(c,'bank'))},
   ahora:()=>{const m=madrid();return {dia:m.key,hora:m.hour}},
   avisar:(c,motivo)=>{

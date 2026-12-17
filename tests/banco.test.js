@@ -14,6 +14,7 @@ const respuesta = (hora, desde) => ({
   hoy: DIA,
   plan: { [DIA]: ids.map((id, i) => (9 + i <= hora ? id : null)) },
   banco: preg(hora - 8).filter((q, i) => !desde || 9 + i === hora),
+  c: 0,
 });
 
 function montaje({ copiaInicial = null, servidorCae = false, hora = 12 } = {}) {
@@ -144,4 +145,21 @@ test('sin reloj propio usa el del sistema sin romperse (en el navegador, setTime
     assert.equal(programado, 1);
     assert.equal(banco.estado().reintentando, true);
   } finally { globalThis.setTimeout = real; globalThis.clearTimeout = realC; }
+});
+
+test('una pregunta corregida sustituye a la guardada, se guarda y avisa, aunque no haya ninguna nueva', async () => {
+  const avisos = [], guardadas = [], pedidos = [], vieja = copiaHasta(12);
+  const b = crear({ servidor: { traer: async (desde, c) => { pedidos.push([desde, c]); return { ...respuesta(12, DIA), banco: [{ id: 'q0', q: 'CORREGIDA' }], c: 7 }; } },
+    copia: { leer: async () => vieja, guardar: async c => { guardadas.push(c); } }, ahora: () => ({ dia: DIA, hora: 12 }), avisar: (d, m) => avisos.push([m, d.d.find(q => q.id === 'q0').q]) });
+  await b.arrancar(); await b.refrescar();
+  assert.deepEqual(pedidos, [[DIA, 0], [DIA, 7]]);
+  assert.deepEqual(avisos, [['inicio', 'Pregunta q0'], ['actualizado', 'CORREGIDA']]);
+  assert.deepEqual([guardadas.length, guardadas[0].d.length, guardadas[0].c], [1, 4, 7]);
+});
+
+test('una copia de antes de apuntar las correcciones se pide entera una vez', async () => {
+  const pedidos = [], vieja = copiaHasta(12); delete vieja.c;
+  const b = crear({ servidor: { traer: async (...a) => { pedidos.push(a); return respuesta(12, a[0]); } }, copia: { leer: async () => vieja, guardar: async () => {} }, ahora: () => ({ dia: DIA, hora: 12 }), avisar: () => {} });
+  await b.arrancar(); await b.refrescar();
+  assert.deepEqual(pedidos, [[null], [DIA, 0]]);
 });

@@ -11,7 +11,7 @@ test('plan visible: pasado entero, hoy hasta la hora abierta, futuro vacío',()=
 });
 test('/datos solo devuelve preguntas ya salidas',async()=>{
   const preg=id=>({id,q:'P'+id,o:['a','b','c'],c:0});
-  const env={DB:{prepare:sql=>({all:async()=>sql.startsWith('SELECT fecha')?{results:filas}:{results:[]},bind:arr=>({all:async()=>({results:JSON.parse(arr).map(id=>({j:JSON.stringify(preg(id))}))})})})}};
+  const env={DB:{prepare:sql=>({all:async()=>({results:sql.startsWith('SELECT fecha')?filas:[]}),bind:arr=>({all:async()=>({results:JSON.parse(arr).map(id=>({j:JSON.stringify(preg(id))}))})})})}};
   const res=await srv.fetch(new Request('https://x/datos',{headers:{origin:'https://mefolloalbarbas.github.io'}}),env,{},()=>Date.UTC(2026,11,11,9,30)); // 10:30 en Madrid
   assert.equal(res.headers.get('access-control-allow-origin'),'https://mefolloalbarbas.github.io');
   const d=await res.json();const ids=d.banco.map(q=>q.id).sort((a,b)=>a-b);
@@ -22,7 +22,7 @@ test('/datos solo devuelve preguntas ya salidas',async()=>{
 });
 
 test('/datos no vuelve a leer la base de datos en cada visita, y al abrirse una hora sale la pregunta nueva en el acto',async()=>{
-  let n=0;const env={DB:{prepare:sql=>({all:async()=>{n++;return {results:filas};},bind:arr=>({all:async()=>({results:JSON.parse(arr).map(id=>({j:JSON.stringify({id})}))})})})}},pide=ms=>srv.fetch(new Request('https://x/datos?desde=2026-12-11'),env,{},()=>ms).then(r=>r.json()).then(d=>d.banco.map(q=>q.id));
+  let n=0;const env={DB:{prepare:sql=>({all:async()=>{if(!sql.startsWith('SELECT fecha'))return {results:[]};n++;return {results:filas};},bind:arr=>({all:async()=>({results:JSON.parse(arr).map(id=>({j:JSON.stringify({id})}))})})})}},pide=ms=>srv.fetch(new Request('https://x/datos?desde=2026-12-11'),env,{},()=>ms).then(r=>r.json()).then(d=>d.banco.map(q=>q.id));
   const h=Date.UTC(2026,11,11,8,59,50);for(let i=0;i<50;i++)assert.deepEqual(await pide(h),[21]);assert.equal(n,1);assert.deepEqual(await pide(h+10000),[21,22]);assert.equal(n,2);
 });
 test('/desempate: las de la semana solo con el desempate abierto; para practicar, las de una semana ya cerrada',async()=>{
@@ -37,4 +37,16 @@ test('/desempate: las de la semana solo con el desempate abierto; para practicar
   assert.deepEqual(await pide('?practica=1',21,7,0),['vieja']);
   assert.deepEqual(await pide('?practica=1',21,8,0),['nueva']);
   assert.deepEqual(await pide('',26,19,0),['nueva'],'sin las de su semana, las últimas que haya');
+});
+
+test('/datos con correcciones: la base de datos las apunta sola y llegan a quien ya tenía la pregunta, nunca antes de su hora',async()=>{
+  const {DatabaseSync}=await import('node:sqlite'),fs=await import('node:fs'),sq=new DatabaseSync(':memory:');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
+  const DB={prepare:s=>{const q=(...a)=>({results:sq.prepare(s).all(...a)});return {all:async()=>q(),bind:(...a)=>({all:async()=>q(...a)})};}};
+  const pon=(id,q)=>sq.prepare('INSERT INTO preguntas (id, j) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET j=excluded.j').run(id,JSON.stringify({id,q}));   // como scripts/cargar_d1.py del repo de datos
+  for(const f of filas){sq.prepare('INSERT INTO plan VALUES (?,?)').run(f.fecha,f.ids);for(const id of JSON.parse(f.ids))pon(id,'P'+id);}
+  let ms=Date.UTC(2026,11,11,9,30);const pide=async q=>{ms+=12e4;const d=await (await srv.fetch(new Request('https://x/datos'+q),{DB},{},()=>ms)).json();return [d.c,d.banco.map(x=>x.q).sort().join()];};
+  assert.deepEqual(await pide('?desde=2026-12-11&c=0'),[0,'P21,P22']);pon(3,'P3');assert.deepEqual(await pide('?desde=2026-12-11&c=0'),[0,'P21,P22'],'el mismo texto no es una corrección');
+  pon(3,'BIEN3');pon(21,'BIEN21');pon(45,'BIEN45');
+  assert.deepEqual(await pide('?desde=2026-12-11&c=0'),[3,'BIEN21,BIEN3,P22'],'la 45 es de mañana: no sale');
+  assert.deepEqual(await pide('?desde=2026-12-11&c=3'),[3,'BIEN21,P22'],'la 3 ya la tiene');assert.deepEqual(await pide('?desde=2026-12-11'),[3,'BIEN21,P22'],'una web sin actualizar, como antes');
 });

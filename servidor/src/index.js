@@ -38,23 +38,26 @@ const json = (req, obj, status = 200) => new Response(JSON.stringify(obj), { sta
 
 // La respuesta de /datos es la misma para todos durante la hora: se guarda 2 minutos en memoria y no se lee la base de datos en cada visita.
 let guardadas = { clave: '', m: new Map() };
-async function datosDe(env, ahora, desde, ms) {
+async function datosDe(env, ahora, desde, c, ms) {
   const clave = `${ahora.fecha}|${ahora.hora}|${Math.floor(ms / 12e4)}`;
   if (guardadas.clave !== clave || guardadas.m.size > 60 || guardadas.db !== env.DB) guardadas = { clave, db: env.DB, m: new Map() };
-  const { m } = guardadas;
-  if (!m.has(desde)) m.set(desde, await leerDatos(env, ahora, desde));   // el texto ya leído, nunca la promesa: Cloudflare no deja esperar la de otra visita
-  return m.get(desde);
+  const { m } = guardadas, k = `${desde}|${c}`;
+  if (!m.has(k)) m.set(k, await leerDatos(env, ahora, desde, c));   // el texto ya leído, nunca la promesa: Cloudflare no deja esperar la de otra visita
+  return m.get(k);
 }
-async function leerDatos(env, ahora, desde) {
+// `c`: la última corrección que conoce el dispositivo. Además de lo nuevo, lleva las corregidas después, siempre que ya hayan salido.
+async function leerDatos(env, ahora, desde, c) {
   const { results } = await env.DB.prepare('SELECT fecha, ids FROM plan ORDER BY fecha').all();
   const plan = planVisible(results, ahora);
   const ids = [...new Set(Object.entries(plan).filter(([f]) => f >= desde).flatMap(([, L]) => L.filter(x => x != null)))];
+  const salidas = new Set(Object.values(plan).flat()), hechas = (await env.DB.prepare('SELECT id, MAX(n) AS n FROM correcciones GROUP BY id').all()).results;
+  if (c != null) for (const x of hechas) if (x.n > c && salidas.has(x.id) && !ids.includes(x.id)) ids.push(x.id);
   let banco = [];
   if (ids.length) {
     const r = await env.DB.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all();
     banco = r.results.map(x => JSON.parse(x.j));
   }
-  return JSON.stringify({ hoy: ahora.fecha, hora: ahora.hora, plan, banco });
+  return JSON.stringify({ hoy: ahora.fecha, hora: ahora.hora, plan, banco, c: Math.max(0, ...hechas.map(x => x.n)) });
 }
 
 export default {
@@ -65,7 +68,8 @@ export default {
     if (url.pathname === '/datos' && req.method === 'GET') {
       const ahora = madrid(reloj());
       const desde = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('desde') || '') ? url.searchParams.get('desde') : '';
-      return new Response(await datosDe(env, ahora, desde, reloj()), { headers: cabeceras(req) });
+      const c = /^\d{1,9}$/.test(url.searchParams.get('c') || '') ? +url.searchParams.get('c') : null;
+      return new Response(await datosDe(env, ahora, desde, c, reloj()), { headers: cabeceras(req) });
     }
     // Preguntas del desempate: las de la semana, solo con el desempate abierto. ?practica=1: las de la última semana ya cerrada.
     // Si a una semana le faltan las suyas, valen las últimas que haya: así el desempate siempre se puede jugar.

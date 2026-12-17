@@ -9,14 +9,14 @@
   const REINTENTO = 60000;
 
   const valida = c => !!(c && c.hoy && Array.isArray(c.d));
-  const firma = (d, p) => d.length + ':' + JSON.stringify(p);
+  const firma = (d, p, c) => d.length + ':' + (c || 0) + ':' + JSON.stringify(p);   // c: la última corrección recibida
 
   // Junta lo guardado con lo que manda el servidor: las preguntas nuevas sustituyen a las de igual id; el plan, el del servidor.
   function fusionar(prev, x) {
     const m = new Map((valida(prev) ? prev.d : []).map(q => [q.id, q]));
     for (const q of (x && x.banco) || []) m.set(q.id, q);
     const d = [...m.values()], p = (x && x.plan) || {};
-    return { d, p, hoy: x.hoy, g: firma(d, p) };
+    return { d, p, hoy: x.hoy, c: x.c, g: firma(d, p, x.c) };
   }
 
   // ¿La copia trae todas las horas ya abiertas de hoy? Si no, hay que esperar al servidor antes de pintar.
@@ -37,6 +37,8 @@
   function crear({ servidor, copia, ahora, avisar, reloj = { esperar: (fn, ms) => setTimeout(fn, ms), cancelar: t => clearTimeout(t) } }) {
     let actual = null, origen = null, mostrado = false, t = null;
     const reintentar = () => { reloj.cancelar(t); t = reloj.esperar(() => { t = null; refrescar(); }, REINTENTO); };
+    // Solo lo nuevo y lo corregido desde la copia. Una copia de antes del 17/12 no sabe qué correcciones tiene (sin `c`): se pide entera una vez.
+    const pedir = c => valida(c) && c.c != null ? servidor.traer(c.hoy, c.c) : servidor.traer(null);
     const guardar = c => Promise.resolve().then(() => copia.guardar(c)).catch(() => {});
 
     async function arrancar() {
@@ -45,7 +47,7 @@
       if (!valida(c)) c = null;
       if (c && cubre(c, ahora())) { actual = c; origen = 'copia'; mostrado = true; avisar(c, 'inicio'); }
       try {
-        const n = fusionar(c, await servidor.traer(c ? c.hoy : null));
+        const n = fusionar(c, await pedir(c));
         const cambia = !actual || n.g !== actual.g;
         actual = n; origen = 'servidor';
         if (cambia) guardar(n);
@@ -60,7 +62,7 @@
 
     async function refrescar() {
       try {
-        const n = fusionar(actual, await servidor.traer(valida(actual) ? actual.hoy : null));
+        const n = fusionar(actual, await pedir(actual));
         const cambia = !actual || n.g !== actual.g, venia = origen === 'copia';
         actual = n; origen = 'servidor'; reloj.cancelar(t); t = null;
         if (cambia) { guardar(n); avisar(n, venia ? 'actualizado' : 'refresco'); }
