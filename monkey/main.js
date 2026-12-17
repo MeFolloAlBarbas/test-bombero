@@ -940,11 +940,14 @@ const prepararPlan=(deckIds,{week=cache.settings.week,tope=maxGap()}={})=>prepar
 function idsDe(e){const ids=new Set(e.decks);for(const id of e.decks){const x=extParaMazo(cache.decks.find(d=>d.id===id)||{});if(x){if(e.ext)ids.add(x.id);else ids.delete(x.id);}}return ids;}
 // La primera vez se propone solo el domingo libre (Pedro, 16/12).
 const semanaInicial=()=>cache.settings.schedulerChosen?cache.settings.week:{...cache.settings.week,0:0};
-// Para cada número de tarjetas al día, con cuántas nuevas cabe y cuándo se acaba (null = no cabe ni acabando lo más tarde posible).
-// Es lo que enseña «¿Cuántas tarjetas al día puedes hacer?» (Pedro, 16/12). minimo: lo que haría falta al día acabando lo más tarde posible.
-function opcionesDeCarga(e,tope,cargas){const week=semanaInicial(),plan=prepararPlan(idsDe(e),{week,tope}),t0=dayNumber(todayKey()),menos=nuevasPara(plan(1,0).fresh,LIMITE_PLAN,week);
-  const m=new Map(nuevasQueCaben(plan,cargas,menos).map(([c,n])=>{if(n==null)return [c,null];const fin=plan(n,0).fin;return [c,{nuevas:n,fin,dias:dayNumber(fin)-t0+1}];}));
-  m.minimo=plan(menos,0).semana;return m;}
+// Para cada número de tarjetas al día, con cuántas nuevas cabe y cuándo se acaba. Es lo que enseña «¿Cuántas tarjetas al día puedes
+// hacer?» (Pedro, 16/12). Primero, sin pasarse ninguna semana; si así no se llega a julio pero el número sí da para repasarlas todas
+// una vez aprendidas, las nuevas que llegan a julio, diciendo cuánto sube la semana más cargada (pico; Pedro, 17/12). null = no da.
+function opcionesDeCarga(e,tope,cargas){const week=semanaInicial(),plan=prepararPlan(idsDe(e),{week,tope}),t0=dayNumber(todayKey()),julio=metaJulio(),{fresh}=plan(1,0);
+  const nj=nuevasPara(fresh,julio,week),aJulio=plan(nj,0),o=(n,r)=>({nuevas:n,fin:r.fin,dias:dayNumber(r.fin)-t0+1});
+  const m=new Map(nuevasQueCaben(plan,cargas,nuevasPara(fresh,LIMITE_PLAN,week)).map(([c,n])=>{const r=n&&plan(n,0);if(r&&r.fin<=julio)return [c,o(n,r)];
+    return [c,aJulio.estable<=c*1.03?{...o(nj,aJulio),pico:aJulio.semana}:r?o(n,r):null];}));
+  m.minimo=aJulio.estable;return m;}
 async function abrirFormularioMazos(){const datos=datosMazos();if(!datos.mazos.length){toast('No hay mazos con tarjetas sin empezar');return false;}
   datos.tope=cache.settings.schedulerChosen?maxGap():null;const e=await abrirPlanMazos(root,datos,{opciones:opcionesDeCarga});if(!e)return false;
   const ok=await abrirPlan(e);if(ok&&root)renderView();return ok;}
