@@ -240,7 +240,7 @@ export function crearSesion({ cache, base, reglas }) {
     if (r.duplicate) return { repetida: true };
     r.card = reglas.vigente(r.card);
     ponCarta(r.card);
-    if (r.review) cache.reviews.push(r.review);
+    if (r.review && !cache.reviews.some(x => x.id === r.review.id)) cache.reviews.push(r.review);   // puede haber llegado ya con el historial
     const i = cache.daily.findIndex(d => d.day === r.daily.day);
     if (i >= 0) cache.daily[i] = r.daily; else { cache.daily.push(r.daily); cache.daily.sort((a, b) => a.day < b.day ? -1 : 1); }
     cache.observedCosts = estimateObservedCosts(cache.daily, { weekFactors: cache.settings.week });

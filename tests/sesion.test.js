@@ -201,3 +201,12 @@ test('al sacar un mazo del plan con el día empezado, sus nuevas preparadas sale
   const t = (await m.tareas()).filter(x => x.kind === 'new');
   assert.equal(t.length, 20); assert.ok(t.every(x => x.deckId === 'm1'));
 });
+
+test('el historial por tandas trae todas las respuestas una vez, y al abrir solo las del último día', async () => {
+  const { db } = await monta([]);
+  globalThis.IDBKeyRange = (await import('fake-indexeddb')).IDBKeyRange;
+  for (let i = 0; i < 25; i++) await st.putOne(db, 'reviews', { id: 'r' + i, cardId: 'a', answeredAt: 1000 + i });
+  for (const n of [1, 5, 10, 25, 30]) assert.deepEqual((await st.getAllPorTandas(db, 'reviews', n)).map(x => x.id), (await st.getAll(db, 'reviews')).map(x => x.id), 'de ' + n + ' en ' + n);
+  assert.deepEqual((await st.repasosDesde(db, 1023)).map(x => x.id).sort(), ['r23', 'r24']);
+  db.close();
+});
