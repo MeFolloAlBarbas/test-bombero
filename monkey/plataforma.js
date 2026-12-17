@@ -62,3 +62,14 @@ export async function rellenar(db,api,tarjetas,notas){const por=new Map(),fotos=
     await listo;
     for(const c of L){const n=r.out.get(c.sourceCardId);if(!n)continue;for(const k of CONTENIDO)c[k]=n[k];delete c.sinTexto;const no=notas?.get(c.noteId);if(no)no.fields=n.fields;hechas++;}}
   return {hechas,tope,fotos};}
+
+// Tarjetas antiguas (17/12): las que siguen en Monkey y ya no están en el mazo publicado. `oficiales`: [{sk,nombre,ids}] de todos los mazos.
+// Son las del mismo mazo que se retiraron y las de un archivo anterior con otra clave que cayó en un mazo del mismo nombre. Las creadas a mano no
+// se tocan, ni las de un mazo que no esté entero en su última versión: ahí la nueva aún no está y se perdería el dato (`faltan`).
+const nombreMazo=s=>String(s||'').split('::').pop().replace(/\s*α\s*$/,'').trim().toLowerCase();
+export function antiguas(tarjetas,oficiales){const claves=new Map(oficiales.map(o=>[o.sk,o])),nombres=new Map(oficiales.map(o=>[nombreMazo(o.nombre),o])),tengo=new Map(),viejas=new Map(),ids=new Map(oficiales.map(o=>[o.sk,new Set(o.ids)]));
+  for(const c of tarjetas){if(c.source!=='anki')continue;const suyo=claves.get(c.collectionId);
+    if(suyo&&ids.get(suyo.sk).has(c.sourceCardId)){tengo.set(suyo,(tengo.get(suyo)||0)+1);continue;}
+    const o=suyo||nombres.get(nombreMazo(c.deckPath||c.deckName));if(o&&!c.deletedAt)viejas.set(o,[...(viejas.get(o)||[]),c]);}
+  const mazos=[],faltan=[];for(const o of oficiales)if(viejas.has(o)){if((tengo.get(o)||0)===o.ids.length)mazos.push({nombre:o.nombre,cartas:viejas.get(o)});else faltan.push(o.nombre);}
+  return {mazos,faltan};}

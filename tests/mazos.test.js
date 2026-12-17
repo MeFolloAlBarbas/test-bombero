@@ -72,3 +72,13 @@ test('Monkey: el mazo aparece, se rellena, se corrige y se retira sin perder pro
   r=await ponerseAlDia(d2,api(2),await ver(d2));assert.deepEqual([r.hechos[0].cambiadas,r.hechos[0].retiradas,r.hechos[0].nuevas],[2,1,0]);
   w=(await ver(d2)).filter(c=>!c.deletedAt);v=v.filter(c=>!c.deletedAt);assert.equal(w[0].dueDay,'2026-12-22');assert.equal(w.length,v.length);for(let i=0;i<w.length;i++)assert.deepEqual([w[i].id,await huella(w[i])],[v[i].id,await huella(v[i])],'las dos personas tienen exactamente lo mismo');
 });
+
+test('tarjetas antiguas: retiradas y de un archivo anterior; nunca las propias ni las de un mazo incompleto',async()=>{
+  const {antiguas}=await import('../monkey/plataforma.js'),of=[{sk:'a',nombre:'Gas α',ids:['1','2']},{sk:'b',nombre:'Agua α',ids:['1','2']}],c=(collectionId,sourceCardId,deckPath,x={})=>({source:'anki',collectionId,sourceCardId,deckPath,...x});
+  const vieja=c('a','3','Proyecto α::Gas α'),otra=c('z','9','Gas α'),r=antiguas([c('a','1','Proyecto α::Gas α'),c('a','2','Gas α',{deletedAt:5}),vieja,otra,c('a','4','Gas α',{deletedAt:5}),c('z','8','Mi mazo'),c('local','7','Gas α',{source:'manual'}),c('b','1','Agua α'),c('b','3','Agua α')],of);
+  assert.deepEqual(r,{mazos:[{nombre:'Gas α',cartas:[vieja,otra]}],faltan:['Agua α']});
+});
+test('servidor: los ids de los mazos publicados, sin texto y solo con sesión',async()=>{
+  const r=await pide(3,'/oficiales');assert.equal(r.status,200,'también sin los mazos dados');const L=await r.json();assert.equal(L[0].sk,info.sk);assert.equal(L[0].ids.length,info.n);assert.deepEqual(Object.keys(L[0]),['sk','nombre','ids']);
+  assert.notEqual((await srv.fetch(new Request('https://x/mazos/oficiales'),env,{},()=>AHORA)).status,200);
+});

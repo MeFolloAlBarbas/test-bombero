@@ -38,6 +38,7 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
       }
       return responder({ con: (await db.prepare('SELECT pid FROM maz_acceso').all()).results.map(x => x.pid) });
     }
+    if (req.method === 'GET' && ruta === '/oficiales') return new Response((await archivo(env, 'oficiales.json')).body, { headers: cabeceras });   // solo ids: vale también para quien importa los archivos a mano
     const puede = !!await db.prepare('SELECT 1 AS si FROM maz_acceso WHERE pid = ?1').bind(y.pid).first() || await esAdmin(y);
     if (req.method === 'GET' && ruta === '') return responder({ acceso: puede, mazos: puede ? await leer(env, 'mazos.json') : [] });
     if (!puede) throw new Fallo(403, 'No tienes acceso a este mazo.');
