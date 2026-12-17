@@ -66,9 +66,13 @@ async function loadCache(rapido=false){
   cache.plataforma=new Set(Object.keys(await mazosPuestos(db)));
   cache.remoteDaily=remoteDailySum((await getOne(db,'settings','syncDaily'))?.value);sync?.schedule();
   rutasTarjetas();
-  clearTimeout(empaquetarT);empaquetarT=setTimeout(()=>{const f=()=>{if(db)empaquetar(db).catch(e=>console.warn('[Monkey] copia rápida',e));};window.requestIdleCallback?requestIdleCallback(f,{timeout:15000}):f();},4000);
+  empaquetarLuego();
 }
+// Copia rápida de la colección (decenas de MB): bloquea la pantalla un rato, así que se hace al salir de la web o tras medio minuto en la
+// biblioteca. Antes, a los 4 s de abrir, coincidía con pulsar «Estudiar» (17/12).
 let empaquetarT=0;
+function empaquetarLuego(){clearTimeout(empaquetarT);let quieto=0;const va=()=>{quieto=view==='library'?quieto+1:0;if(quieto>7)empaquetarYa();else empaquetarT=setTimeout(va,4000);};empaquetarT=setTimeout(va,4000);}
+function empaquetarYa(){if(!empaquetarT)return;clearTimeout(empaquetarT);empaquetarT=0;if(db)empaquetar(db).catch(e=>console.warn('[Monkey] copia rápida',e));}
 const topeVerde=()=>setTopeVerde(cache.settings.scheduler==='fsrs'?cache.settings.fsrsMaxInterval:cache.settings.maxInterval);
 // Ruta de mazos de cada tarjeta («Tema 18::Extensión»): depende de los nombres y del árbol de mazos.
 function rutasTarjetas(){const deckById=new Map(cache.decks.map(d=>[d.id,d]));for(const c of cache.cards){const p=[];let d=deckById.get(c.deckId),guard=0;while(d&&guard++<30){p.unshift(d.name);d=deckById.get(d.parentId);}c.deckPath=p.join('::');c.deckName=c.deckPath;}}
@@ -217,10 +221,11 @@ function libraryHTML(){treeSnapshot=buildTree(cache.decks.filter(d=>!d.deletedAt
 const soyAdmin=()=>!!window.MonkeyContext?.()?.admin,enPuerta=d=>posTema(d)<1e6&&(soyAdmin()||!!cache.plataforma?.has(d.collectionId));
 // «bloque:N» vale como identificador de mazo para estudiar (collectDesc); «bloque:0» son todos.
 const BLOQUES=['Monkey','Bomberil','Legislación','Edificaciones'];let bloque=0;
-function bloques(){const B=BLOQUES.map(()=>[]),propios=B[soyAdmin()?1:0],tiene=d=>enPuerta(d)||d.children.some(tiene);
+function bloques(){const con=new Set();for(const c of cache.cards)if(!c.deletedAt)con.add(c.deckId);   // mazos con tarjetas: una pasada, no una por mazo
+  const B=BLOQUES.map(()=>[]),propios=B[soyAdmin()?1:0],tiene=d=>enPuerta(d)||d.children.some(tiene);
   const mira=d=>{if(!nodoVisible(d))return;if(enPuerta(d))B[Math.floor(posTema(d)/1000)].push(d);
-    else if(d.children.some(tiene)){if(cache.cards.some(c=>c.deckId===d.id&&!c.deletedAt))propios.push({...d,children:[],suelto:true});d.children.forEach(mira);}   // la carpeta del temario: sus tarjetas sueltas, aparte
-    else if(extDe(d.id)||cartasDe(scopeCon(d.id)).length)propios.push(d);};   // uno propio y vacío no sale (Pedro, 16/12: «Edificaciones», vacío, dentro de Bomberil)
+    else if(d.children.some(tiene)){if(con.has(d.id))propios.push({...d,children:[],suelto:true});d.children.forEach(mira);}   // la carpeta del temario: sus tarjetas sueltas, aparte
+    else if(extDe(d.id)||[...scopeCon(d.id)].some(id=>con.has(id)))propios.push(d);};   // uno propio y vacío no sale (Pedro, 16/12: «Edificaciones», vacío, dentro de Bomberil)
   treeSnapshot.forEach(mira);B[1].sort((x,y)=>posTema(x)-posTema(y));return B;}
 function idsBloque(n){const out=[],anda=d=>{if(extOculta(d))return;out.push(d.id);d.children.forEach(anda);};bloques().forEach((l,i)=>{if(!n||n===i)l.forEach(anda);});return out;}
 const sumaC=c=>c.new+c.learning+c.review;
@@ -656,7 +661,10 @@ function pedirTurno(){if(!sync||leaseActive)return null;const s=sync;leaseActive
 function aplicarTurno({s,libre}){if(sync!==s||!leaseActive){if(libre)s.releaseLease();return;}if(libre)return;
   if(busy||editing||view==='editor'){setTimeout(()=>aplicarTurno({s,libre}),300);return;}
   leaseActive=false;goLibrary();showError(new Error('Esta cuenta está estudiando en otro dispositivo. Termina allí (o espera 5 minutos sin actividad) y vuelve a intentarlo.'));}
-async function startStudy(id){const turno=pedirTurno();try{await abrirEstudio(id);}finally{turno?.then(aplicarTurno).catch(showError);}}
+let abriendo=null;   // mientras se abre el estudio, lo que trabaja en segundo plano espera
+async function startStudy(id){const turno=pedirTurno(),p=abriendo=abrirEstudio(id);try{await p;}finally{if(abriendo===p)abriendo=null;turno?.then(aplicarTurno).catch(showError);}}
+// Para bucles largos de fondo: cada 12 ms deja pasar a la pantalla.
+function aRatos(){let t=performance.now();return async()=>{if(performance.now()-t<12)return;await new Promise(r=>setTimeout(r,0));if(abriendo)await abriendo.catch(()=>{});t=performance.now();};}
 async function abrirEstudio(id){lastBarGroup='';celebrate=null;finishedGroup=null;deckId=id;const d=cache.decks.find(x=>x.id===id);deckName=d?.fullName||d?.name||(id.startsWith('bloque:')?BLOQUES[Number(id.slice(7))]:'Mazo');
   if(!treeSnapshot.length)treeSnapshot=buildTree(cache.decks);
   await sesion.abrir(scopeCon(id));
@@ -1465,7 +1473,7 @@ function driveSettingsHTML(){if(!drive.configured())return `<p class="mk-muted">
 async function onRemoteChanges(r){await loadCache();await migrarPlan();if(r.files){driveWork().catch(driveFail);if(view==='library')renderView();}if(!treeSnapshot.length||view==='library')treeSnapshot=buildTree(cache.decks);await sesion.conciliar(r.touched);
   if(view==='study'){if(!currentCard||r.touched.has(currentCard.id)){await nextTask();renderView();if(currentCard)attachFrameBridge();}}
   else if(view==='library'||view==='settings'||view==='statistics'||view==='transfer')renderView();}
-if(typeof document!=='undefined'&&!window.__mkSyncHide){window.__mkSyncHide=1;const hide=()=>{if(document.visibilityState==='hidden'){const s=sync;s?.flushNow().finally(()=>{if(document.visibilityState==='hidden')s?.pause?.();});}else{sync?.resume?.();tocaMazos();}};document.addEventListener('visibilitychange',hide);addEventListener('pagehide',()=>sync?.flushNow());}
+if(typeof document!=='undefined'&&!window.__mkSyncHide){window.__mkSyncHide=1;const hide=()=>{if(document.visibilityState==='hidden'){empaquetarYa();const s=sync;s?.flushNow().finally(()=>{if(document.visibilityState==='hidden')s?.pause?.();});}else{sync?.resume?.();tocaMazos();}};document.addEventListener('visibilitychange',hide);addEventListener('pagehide',()=>sync?.flushNow());}
 
 function newAwareCounts(){const ids=sesion.ambito.size?sesion.ambito:new Set(cache.decks.map(d=>d.id)),c=dueCountsFor(ids);for(const t of sesion.tareas)if(t.status==='pending'&&t.kind==='advanced')c.review++;return c;}
 // Contadores iguales en la biblioteca y al estudiar (2/12): azul = nuevas que tocan hoy; rojo = en aprendizaje que vencen hoy
@@ -1844,10 +1852,10 @@ async function spellCorrectFrame(source,fields){
 async function revisarColeccion(completo,progress=()=>{}){await cargarTecnicas();
   const porNota=new Map();for(const c of cache.cards)if(!c.deletedAt){const k=c.noteId||c.id;if(!porNota.has(k))porNota.set(k,c);}   // una nota con varias tarjetas se revisa una vez
   const limpias=completo?{}:(await getOne(db,'settings','spellLimpias'))?.value||{},bien={},mirar=[];
-  for(const [k,c] of porNota){const f=spellSignature(spellCardFields(c));if(limpias[k]===f)bien[k]=f;else mirar.push([k,c,f]);}
+  const respira=aRatos();for(const [k,c] of porNota){await respira();const f=spellSignature(spellCardFields(c));if(limpias[k]===f)bien[k]=f;else mirar.push([k,c,f]);}
   const payload=mirar.map(([,c])=>{const ig=spellIgnoredForCard(c),ignored={};for(const [f,w] of Object.entries(ig))ignored[f]=[...w];return {id:c.id,fields:spellCardFields(c),ignored};});
   const res=payload.length?await analyzeManyInSpellWorker(payload,spellWhitelist(),progress):{},items=[];
-  for(const [k,c,f] of mirar){const L=spellIssuesForCard(c,res[c.id]||{});if(L.length)items.push(...L);else bien[k]=f;}
+  for(const [k,c,f] of mirar){await respira();const L=spellIssuesForCard(c,res[c.id]||{});if(L.length)items.push(...L);else bien[k]=f;}
   await putOne(db,'settings',{key:'spellLimpias',value:bien});return items;}
 // Palabras técnicas del temario que ya están revisadas en la web (glosario y parecidos): nunca se marcan.
 let spellTecnicas=null;
@@ -2116,9 +2124,9 @@ let lastBarGroup='',celebrate=null,celebrateAt=0,celebrateTimer=0,finishedGroup=
 // azul empezada, una roja o verde que no vuelve hoy): pulsar «Otra vez» en una roja no la hace avanzar. Encima, el mazo de la tarjeta que se ve (si estudias un mazo con submazos).
 function finishBar(){const h=progressHTML(newAwareCounts());return finishedGroup?h:'';}
 function progressHTML(counts){const scope=sesion.ambito.size?sesion.ambito:null,day=todayKey(),tz=cache.settings.timezone,dk=currentCard?.deckId;
-  const sub=dk&&sesion.ambito.size>1?cache.decks.find(d=>d.id===dk):null,byId=new Map(cache.cards.map(c=>[c.id,c])),first=new Map(),done={new:0,learning:0,review:0};
+  const sub=dk&&sesion.ambito.size>1?cache.decks.find(d=>d.id===dk):null,first=new Map(),done={new:0,learning:0,review:0};
   for(const r of todayReviews(scope).sort((a,b)=>(a.answeredAt||0)-(b.answeredAt||0)))if(!first.has(r.cardId))first.set(r.cardId,r.fromGroup||GROUP_OF[r.fromPhase]||'review');
-  for(const [id,g] of first){const c=byId.get(id);if(!c)continue;const k=classifyCard(c,day);const due=!k||k==='new'?null:c.dueKind==='short'?(c.dueAt?localDayKey(c.dueAt,tz):day):c.dueDay;if(k===g&&due&&due<=day)continue;done[g]++;}
+  if(first.size)for(const c of cache.cards){const g=first.get(c.id);if(!g)continue;const k=classifyCard(c,day);const due=!k||k==='new'?null:c.dueKind==='short'?(c.dueAt?localDayKey(c.dueAt,tz):day):c.dueDay;if(k===g&&due&&due<=day)continue;done[g]++;}
   const cg=curGroup(),now=Date.now();
   // Se dispara una sola vez por bloque (lastBarGroup pasa a cg, también a '' al acabar el mazo: antes, en la pantalla final, cada
   // repintado volvía a lanzar el relleno). Al acabar el mazo la barra se queda llena y brillando suave mientras sigas ahí.

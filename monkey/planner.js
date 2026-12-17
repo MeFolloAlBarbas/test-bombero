@@ -51,7 +51,7 @@ export function allocateDay({cards,day=localDayKey(),config={},capacityTarget,ca
   for(const c of shortCandidates){const cost=cardCost(c,observedCosts);if(used+cost<=capacity){short.push(c);used+=cost;}else deferredShort.push(c);}
   // Hermanas (12/12): dos tarjetas de la misma nota no salen el mismo día (una chivaría la respuesta de la otra). Cuenta lo ya
   // respondido hoy y lo que está en pasos cortos; entre las que vencen, se queda la más antigua y las demás esperan a mañana.
-  const usadas=new Set([...cards.filter(c=>c.noteId&&c.lastAnsweredAt&&localDayKey(c.lastAnsweredAt,cfg.timezone)===day),...shortCandidates].map(c=>c.noteId).filter(Boolean));
+  const dayStart=instantForDayStart(day,cfg.timezone),usadas=new Set([...cards.filter(c=>c.noteId&&c.lastAnsweredAt>=dayStart&&c.lastAnsweredAt<=dayEnd),...shortCandidates].map(c=>c.noteId).filter(Boolean));
   const due=available.filter(c=>c.phase!=='new'&&!isShort(c)&&eligible(c,now,day)).sort((a,b)=>String(a.dueDay||'').localeCompare(String(b.dueDay||''))||String(a.id).localeCompare(String(b.id)))
     .filter(c=>{if(!c.noteId)return true;if(usadas.has(c.noteId))return false;usadas.add(c.noteId);return true;});
   // Allocation is strict: oldest theoretical due date, then stable ID. Mastery only affects presentation.
@@ -84,7 +84,7 @@ export function allocateDay({cards,day=localDayKey(),config={},capacityTarget,ca
   // Ponerse al día (12/12): las atrasadas salen por riesgo de olvido (días desde el último repaso / intervalo que tocaba), de más a
   // menos; así, si no da tiempo a todas, se hacen primero las que más se van a olvidar. A igualdad, la más antigua.
   const riesgo=c=>{const last=c.lastAnsweredAt?dayNumber(localDayKey(c.lastAnsweredAt,cfg.timezone)):dayNumber(c.dueDay)-Math.max(1,Number(c.nominalInterval)||1);return (dayNumber(day)-last)/Math.max(1,Number(c.nominalInterval)||Number(c.dueGap)||1);};
-  const overdue=selectedDue.filter(c=>c.dueDay<day).sort((a,b)=>riesgo(b)-riesgo(a)||String(a.dueDay).localeCompare(String(b.dueDay))||String(a.id).localeCompare(String(b.id)));
+  const atrasadas=selectedDue.filter(c=>c.dueDay<day),r=new Map(atrasadas.map(c=>[c.id,riesgo(c)])),overdue=atrasadas.sort((a,b)=>r.get(b.id)-r.get(a.id)||String(a.dueDay).localeCompare(String(b.dueDay))||String(a.id).localeCompare(String(b.id)));
   const dueToday=selectedDue.filter(c=>c.dueDay===day).sort((a,b)=>masteryIndex(b).value-masteryIndex(a).value||String(a.dueDay).localeCompare(String(b.dueDay))||String(a.id).localeCompare(String(b.id)));
   const advancedSorted=advanced.sort((a,b)=>masteryIndex(b).value-masteryIndex(a).value||String(a.dueDay).localeCompare(String(b.dueDay))||String(a.id).localeCompare(String(b.id)));
   const newTasks=[...reservedNew,...additionalNew].map((c,i)=>makeTask(c,'new',i,newCost,day));

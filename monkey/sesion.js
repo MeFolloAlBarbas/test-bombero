@@ -11,7 +11,7 @@
 // base(): la base de datos abierta. reglas: lo que deciden los ajustes (reparto, techo, límite de nuevas); ver REGLAS en main.js.
 // El orden, los intervalos y los contadores no se deciden aquí: están en core.js y planner.js.
 // Pruebas en tests/sesion.test.js, con la base de datos de verdad en memoria.
-import { classifyCard, createOperationId, deferTask, localDayKey, nextEffectiveDay, orderTaskQueue, respondidaTrasTarea, tareaCaducada } from './core.js?v=1797519161';
+import { classifyCard, createOperationId, deferTask, localDayKey, orderTaskQueue, respondidaTrasTarea, tareaCaducada } from './core.js?v=1797519161';
 import { closePriorSessions, createDailySession, getAll, getOne, getTasksForSession, markIntroducedAtomic, pendientesDe, putOne, saveAnswerAtomic } from './storage.js?v=1797519161';
 import { estimateObservedCosts } from './planner.js?v=1797519161';
 import { faltaTexto } from './plataforma.js?v=1797519161';
@@ -59,7 +59,6 @@ export function crearSesion({ cache, base, reglas }) {
       await closePriorSessions(db, dia);
       const plan = reglas.planDeHoy(dia);
       if (reglas.todasLasNuevas(dia)) { let n = 0; plan.tasks = plan.tasks.filter(t => t.kind !== 'new' || n++ < TANDA_NUEVAS); }
-      await ponerFechas(plan, dia);
       fila = await createDailySession(db, { deckId: '__global__', day: dia, tasks: plan.tasks, capacity: plan.capacity, theoreticalLoadCost: plan.theoreticalLoadCost });
       const esperan = reglas.esperan();
       if (esperan?.size) fila.esperan = [...esperan];
@@ -70,25 +69,6 @@ export function crearSesion({ cache, base, reglas }) {
     await completarNuevas(dia);
   }
   function cerrar() { fila = null; tareas = []; ambito = new Set(); tarea = null; proxima = null; }
-
-  // Marca el día planificado de las tarjetas asignadas, en una sola escritura.
-  async function ponerFechas(plan, dia) {
-    const hoy = new Set(plan.tasks.map(t => t.cardId)), luego = new Set(plan.deferred || []), siguienteDia = nextEffectiveDay(dia, cache.settings.week), cambios = [];
-    for (const c of cache.cards) {
-      let para = c.plannedDay ?? null;
-      if (hoy.has(c.id)) para = dia; else if (luego.has(c.id)) para = siguienteDia; else if (para && para < dia && c.dueDay && c.dueDay > dia) para = null;
-      if (para !== (c.plannedDay ?? null)) cambios.push([c, para]);
-    }
-    if (!cambios.length) return;
-    const tx = base().transaction('cards', 'readwrite'), st = tx.objectStore('cards'), ahora = Date.now();
-    const fin = new Promise((si, no) => { tx.oncomplete = () => si(); tx.onerror = tx.onabort = () => no(tx.error || new Error('No se ha podido guardar el plan de hoy.')); });
-    for (const [c, para] of cambios) {
-      const q = st.get(c.id);
-      q.onsuccess = () => { const f = q.result || { ...c }; f.previousPlannedDay = f.plannedDay ?? null; f.plannedDay = para; f.planDateChangedAt = ahora; f.revision = (f.revision || 0) + 1; st.put(f); };
-      c.plannedDay = para; c.revision = (c.revision || 0) + 1;
-    }
-    await fin;
-  }
 
   // Si «Nuevas al día» cambia con el día empezado, entran o salen las nuevas sin empezar hasta cumplir el límite. Una jornada ampliada no se recorta.
   async function ajustarAlLimite(dia) {
