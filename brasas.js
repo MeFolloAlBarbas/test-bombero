@@ -5,7 +5,7 @@
   const TAU = Math.PI * 2, SALTO = 200, GIRO = 240;
   const azar = (a, b) => a + Math.random() * (b - a), sale = t => 1 - (1 - t) ** 3, entra = t => t ** 2.1;
   const curva = (a, m, b, t) => { const u = 1 - t; return [u * u * a[0] + 2 * u * t * m[0] + t * t * b[0], u * u * a[1] + 2 * u * t * m[1] + t * t * b[1]]; };
-  // Cuántas salen: 16 con 5 puntos, 28 con 10 y 76 con 30.
+  // Cuántas salen: 6 con 1 punto, 16 con 5 puntos, 28 con 10 y 76 con 30.
   const cuantas = p => Math.min(90, Math.round(4 + 2.4 * p));
 
   let sprites, lienzo, cx, vivas = [];
@@ -33,7 +33,7 @@
   // desde: la respuesta acertada · anillo: el del menú · llega(parte): cada brasa que entra · fin: ha entrado la última
   function vuela(desde, anillo, puntos, llega, fin) {
     if (!sprites) prepara();
-    const R = desde.getBoundingClientRect(), a = [R.right - 96, Math.max(60, Math.min(innerHeight - 100, R.top + R.height / 2))], b = centro(anillo), N = cuantas(puntos), t0 = performance.now(), paso = Math.min(13, 560 / N);
+    const R = desde.getBoundingClientRect(), a = [R.width < 150 ? R.left + R.width / 2 : R.right - 96, Math.max(60, Math.min(innerHeight - 100, R.top + R.height / 2))], b = centro(anillo), N = cuantas(puntos), t0 = performance.now(), paso = Math.min(13, 560 / N);
     // a 96 px del borde, para no pisar el porcentaje. En el móvil caen en arco hacia abajo; en el ordenador, hacia el menú de la izquierda
     const m = [Math.abs(b[0] - a[0]) < 200 ? a[0] - 120 : a[0] + (b[0] - a[0]) * .4, a[1] + (b[1] - a[1]) * .45], ancho = puntos > 10 ? 1.5 : 1; let van = 0;
     for (let k = 0; k < N; k++) {
@@ -46,7 +46,8 @@
         } });
     }
     if (!lienzo) { lienzo = document.createElement('canvas'); lienzo.className = 'brasas'; lienzo.setAttribute('aria-hidden', 'true'); document.body.appendChild(lienzo); cx = lienzo.getContext('2d'); requestAnimationFrame(cuadro); }
-    const t = document.createElement('span'); t.className = 'brasas-n'; t.setAttribute('aria-hidden', 'true'); t.textContent = '+' + puntos; t.style.left = a[0] + 'px'; t.style.top = a[1] + 'px'; document.body.appendChild(t); t.onanimationend = () => t.remove();
+    const t = document.createElement('span'); t.className = 'brasas-n'; t.setAttribute('aria-hidden', 'true'); t.textContent = '+' + puntos; t.style.left = (R.width < 150 ? R.right + 20 : a[0]) + 'px';   // junto a un botón pequeño, sin taparlo
+    t.style.top = a[1] + 'px'; document.body.appendChild(t); t.onanimationend = () => t.remove();
   }
   root.Brasas = { vuela, cuantas };
 })(typeof window !== 'undefined' ? window : globalThis);
