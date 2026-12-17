@@ -2115,7 +2115,7 @@ async function servidorApi(ruta,datos,falla){
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||falla);return j}
 // Mazos de la plataforma (monkey/plataforma.js y servidor/src/mazos.js).
 window.MonkeyMazos=(ruta,datos)=>servidorApi('/mazos'+ruta,datos,'Los mazos no responden ahora.');
-window.MonkeyMazos.imagen=async u=>{const r=await fetch(API_URL+u,{cache:'no-store'});if(!r.ok)throw new Error('No se ha podido traer una imagen.');return new Uint8Array(await r.arrayBuffer())};
+window.MonkeyMazos.paquete=async p=>{const r=await fetch(API_URL+'/mazos/paquete',{method:'POST',body:JSON.stringify(p),cache:'no-store'});/* sin cabeceras propias: así el navegador no hace una petición previa */if(!r.ok)throw new Error('No se han podido traer las imágenes.');return new Uint8Array(await r.arrayBuffer())};
 const comSvg=(d,g='')=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g ${g}>${d}</g></svg>`;
 const CORAZON='<path d="M12 20.5 4.2 12.7a5 5 0 0 1 7.1-7.1l.7.7.7-.7a5 5 0 0 1 7.1 7.1Z"/>',COM_MOT=['Dato incorrecto','Copiada','Ofensiva','Otro motivo'];
 // Cada uno ve las respuestas en un orden fijo suyo: quien escribe suele poner la buena la primera.
@@ -2204,7 +2204,7 @@ let PANEL='personas';   // apartado abierto: se conserva al volver a pintar
 // Quién tiene los mazos de la plataforma. Si el servidor no responde, el botón no sale.
 async function panelMazos(){let con;try{con=new Set((await window.MonkeyMazos('/acceso')).con)}catch(e){return}
   for(const b of app.querySelectorAll('.amz')){const pid=b.closest('details').dataset.p,m=b.closest('details').querySelector('.pmsg'),pinta=()=>{b.textContent=con.has(pid)?'Quitar los mazos':'Dar los mazos';b.hidden=false};pinta();
-    b.onclick=async()=>{b.disabled=true;try{con=new Set((await window.MonkeyMazos('/acceso',{pid,dar:!con.has(pid)})).con);pinta();m.textContent=con.has(pid)?'Le saldrán al abrir Monkey.':'Ya no recibirá tarjetas nuevas.'}catch(e){m.textContent=e.message}b.disabled=false}}}
+    b.onclick=async()=>{b.disabled=true;try{con=new Set((await window.MonkeyMazos('/acceso',{pid,dar:!con.has(pid)})).con);pinta();m.textContent=con.has(pid)?'Le saldrán en Monkey a partir de mañana. Para tenerlos ya: Sincronización y copias → «Sincronizar ahora».':'Ya no recibirá tarjetas nuevas.'}catch(e){m.textContent=e.message}b.disabled=false}}}
 function panelAdmin(L,R){
   const now=madrid(),today=now.key,m=monday(today),wk=weekDays(m);
   const open=dow(today)!==0&&hasDay(today)?hrs(today).filter(h=>abre(h)<=now.hour).length:0;

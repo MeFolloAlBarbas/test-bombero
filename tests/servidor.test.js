@@ -21,6 +21,10 @@ test('/datos solo devuelve preguntas ya salidas',async()=>{
   const otro=await srv.fetch(new Request('https://x/datos',{headers:{origin:'https://malo.example'}}),env,{},()=>Date.UTC(2026,11,11,9,30));assert.equal(otro.headers.get('access-control-allow-origin'),null);
 });
 
+test('/datos no vuelve a leer la base de datos en cada visita, y al abrirse una hora sale la pregunta nueva en el acto',async()=>{
+  let n=0;const env={DB:{prepare:sql=>({all:async()=>{n++;return {results:filas};},bind:arr=>({all:async()=>({results:JSON.parse(arr).map(id=>({j:JSON.stringify({id})}))})})})}},pide=ms=>srv.fetch(new Request('https://x/datos?desde=2026-12-11'),env,{},()=>ms).then(r=>r.json()).then(d=>d.banco.map(q=>q.id));
+  const h=Date.UTC(2026,11,11,8,59,50);for(let i=0;i<50;i++)assert.deepEqual(await pide(h),[21]);assert.equal(n,1);assert.deepEqual(await pide(h+10000),[21,22]);assert.equal(n,2);
+});
 test('/desempate: las de la semana solo con el desempate abierto; para practicar, las de una semana ya cerrada',async()=>{
   const sem={'2026-12-07':'[{"q":"vieja"}]','2026-12-14':'[{"q":"nueva"}]'};
   const env={DB:{prepare:sql=>({bind:m=>({all:async()=>{const k=Object.keys(sem).filter(s=>sql.includes('<=')?s<=m:s<m).sort().at(-1);return{results:k?[{j:sem[k]}]:[]}}})})}};

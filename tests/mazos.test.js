@@ -23,7 +23,7 @@ async function pide(n,ruta,datos,ahora=AHORA){const h={authorization:'Bearer '+a
   return srv.fetch(datos?new Request('https://x/mazos'+ruta,{method:'POST',headers:h,body:JSON.stringify({yo:'p'+n,...datos})}):new Request(`https://x/mazos${ruta}${ruta.includes('?')?'&':'?'}yo=p${n}`,{headers:h}),env,{},()=>ahora);}
 const ok=async r=>{const j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error),{estado:r.status});return j;};
 const api=(n,x={})=>({ahora:AHORA,async mazos(){return ok(await pide(n,'',null,this.ahora))},async lista(sk){return ok(await pide(n,'/lista?sk='+sk,null,this.ahora))},async tarjetas(sk,ids){return ok(await pide(n,'/tarjetas',{sk,ids},this.ahora))},
-  async imagen(u){const r=await srv.fetch(new Request('https://x'+u),env,{},()=>this.ahora);if(!r.ok)throw new Error('imagen');return new Uint8Array(await r.arrayBuffer())},...x});
+async paquete(p){const r=await srv.fetch(new Request('https://x/mazos/paquete',{method:'POST',body:JSON.stringify(p)}),env,{},()=>this.ahora);if(!r.ok)throw new Error('imagen');this.paquetes=(this.paquetes||0)+1;return new Uint8Array(await r.arrayBuffer())},...x});
 const ids=(a,z)=>Array.from({length:z-a+1},(_,i)=>String(9000+a+i));
 
 test('compactar y expandir deja las filas idénticas',()=>{const L=[{a:1,b:[1]},{a:1,b:[2],c:null},{b:[1]}];assert.deepEqual(expande(compacta(L)),L);});
@@ -39,7 +39,8 @@ test('servidor: la lista no lleva texto, las tandas tienen tope y las imágenes 
   const L=await (await pide(1,'/lista?sk='+info.sk)).text();assert.ok(!/Pregunta|Respuesta/.test(L));
   assert.equal((await pide(1,'/tarjetas',{sk:info.sk,ids:ids(1,61)})).status,400);assert.equal((await pide(1,'/tarjetas',{sk:'../m',ids:ids(1,1)})).status,400);
   const r=await ok(await pide(1,'/tarjetas',{sk:info.sk,ids:['9001','1','constructor']}));assert.deepEqual(Object.keys(r.tarjetas),['9001'],'un id inventado no devuelve nada');
-  const u=Object.values(r.img)[0],pe=(x,t=AHORA)=>srv.fetch(new Request('https://x'+x),env,{},()=>t).then(q=>q.status);assert.equal(await pe(u),200);assert.equal(await pe(u,AHORA+16*6e4),403);assert.equal(await pe(u.replace(/s=./,m=>m==='s=0'?'s=1':'s=0')),403);
+  const p=r.paquetes[0],pe=(x,t=AHORA)=>srv.fetch(new Request('https://x/mazos/paquete',{method:'POST',body:JSON.stringify({...p,faltan:[0],...x})}),env,{},()=>t).then(async q=>{await q.arrayBuffer().catch(()=>{});return q.status;});
+  assert.equal(await pe(),200);assert.equal(await pe({},AHORA+16*6e4),403);assert.equal(await pe({l:['0'.repeat(64)]}),403,'una lista cambiada no vale');for(const faltan of [[],[0,0],[9],['0']])assert.equal(await pe({faltan}),400);
 });
 test('servidor: 700 nuevas al día como mucho; volver a pedirlas no cuenta',async()=>{
   sq.prepare('INSERT INTO maz_entregas VALUES (?,?,?,?)').run('p2','2026-12-16','otro',JSON.stringify(Array.from({length:690},(_,i)=>i)));
@@ -142,4 +143,10 @@ test('mazos solos: una edición propia se respeta; cuando se publica igual, la t
   assert.deepEqual([tarde.frontHtml,!!tarde.localContentOverride],['MÍA',false],'otro dispositivo sin actualizar no devuelve la edición antigua');
   const n=await ver('notes','generationNotes');assert.deepEqual(n.map(x=>[x.id,x.fields.F,!!x.localContentOverride]).sort(),[['n1','MÍA',false],['n3','OTRA',true]]);
   assert.deepEqual(await va(await hace('4',{1:'MÍA corregida',2:'MÍA corregida',3:'c4'})),{1:'MÍA corregida,false,4',2:'MÍA corregida,false,4',3:'OTRA,true,4'},'y la corrección siguiente llega');
+});
+test('las imágenes llegan en paquetes: pocas peticiones, solo las que faltan, y una rota no se guarda',{skip:!hay&&'falta fake-indexeddb'},async()=>{
+  const {openMonkeyDB,getAll,getOne}=await import('../monkey/storage.js'),{mergeActiveRows}=await import('../monkey/backup.js'),{ponerseAlDia,rellenar,faltaTexto}=await import('../monkey/plataforma.js');await ok(await pide(9,'/acceso',{pid:'p2',dar:true}));sq.exec('DELETE FROM maz_entregas');
+  const db=await openMonkeyDB('paq'),ver=async()=>mergeActiveRows(await getAll(db,'cards'),await getAll(db,'generationCards'),{activeGens:new Set((await getOne(db,'meta','activeGenerationIds')).value),store:'cards'});
+  const A=api(2);await ponerseAlDia(db,A,[]);const mala=api(2,{async paquete(p){const b=await A.paquete(p);b[b.length-1]^=1;return b}});await assert.rejects(rellenar(db,mala,(await ver()).slice(0,20)),/incompleta/);assert.ok((await ver()).every(faltaTexto),'sin todas sus imágenes no hay texto');
+  A.paquetes=0;await rellenar(db,A,await ver());assert.equal(A.paquetes,1);assert.equal((await getAll(db,'media')).length,5);assert.ok(!(await ver()).some(faltaTexto));
 });
