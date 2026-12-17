@@ -7,6 +7,9 @@ import { DEFAULT_CONFIG, localDayKey, DAY_MS } from '../monkey/core.js';
 import { allocateDay } from '../monkey/planner.js';
 import { crearSesion } from '../monkey/sesion.js';
 
+// Reloj a mediodía de Madrid: un «Otra vez» (15 min) dado después de las 23:45 caería en el día siguiente y la prueba fallaría según la hora.
+{ const D = Date, desfase = D.parse(new D().toLocaleDateString('sv', { timeZone: 'Europe/Madrid' }) + 'T12:00:00+01:00') - D.now();
+  globalThis.Date = class extends D { constructor(...a) { super(...(a.length ? a : [D.now() + desfase])); } static now() { return D.now() + desfase; } }; }
 const HOY = localDayKey(Date.now()), dia = n => localDayKey(Date.now() + n * DAY_MS);
 const repaso = (id, extra = {}) => ({ id, noteId: 'n' + id, deckId: 'm1', phase: 'review', nominalInterval: 10, dueKind: 'calendar', dueDay: HOY, dueAt: Date.now() - 36e5, lastAnsweredAt: Date.now() - 10 * DAY_MS, introducedDay: '2020-01-01', revision: 1, ...extra });
 const nueva = (id, extra = {}) => ({ id, noteId: 'n' + id, deckId: 'm1', phase: 'new', dueKind: 'new', revision: 1, ...extra });
