@@ -242,3 +242,16 @@ test('una tarjeta que ya estaba en la extensión sin enchufar no sale al estudia
   assert.equal((await s.siguiente()).id, c.id);
   db.close();
 });
+
+test('una tarjeta que vuelve a ser nueva después de darse por hecha hoy vuelve a salir', async () => {
+  const { s, db, cache } = await monta([nueva('a')]);
+  await s.abrir(new Set(['m1']));
+  // Se responde en otro dispositivo y allí se deshace: aquí la tarea ya constaba como hecha.
+  cache.cards = [{ ...nueva('a'), phase: 'learning', lastAnsweredAt: Date.now() + 1000, dueKind: 'calendar', dueDay: dia(1) }];
+  await s.conciliar(new Set(['a']));
+  assert.equal(await s.siguiente(), null);
+  cache.cards = [nueva('a')];
+  await s.conciliar(new Set(['a']));
+  assert.equal((await s.siguiente())?.id, 'a');
+  db.close();
+});

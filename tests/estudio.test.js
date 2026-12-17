@@ -33,6 +33,11 @@ test('con un plan, las nuevas salen solo de sus mazos, en proporción, y suman e
   const decks=[{id:'a'},{id:'b'},{id:'x'}],cards=[['a',300],['b',100],['x',300]].flatMap(([d,n])=>Array.from({length:n},(_,i)=>({id:d+i,deckId:d,phase:'new'})));
   const {contar}=cargar({cards,decks,settings:{...ajustes,globalNewLimit:100,loadPlan:{v:3,modo:'vez',orden:[],fuera:['x']}}});
   assert.deepEqual([['a'],['b'],['x'],['a','b','x']].map(x=>contar(x).new),[75,25,0,100]);});
+test('con el cupo del plan gastado en otros mazos, no se anuncia una azul que hoy ya no sale',()=>{
+  const decks=[{id:'a'},{id:'b'}],cards=[['a',300],['b',100]].flatMap(([d,n])=>Array.from({length:n},(_,i)=>({id:d+i,deckId:d,phase:'new'})));
+  const {contar}=cargar({cards,decks,settings:{...ajustes,globalNewLimit:100,loadPlan:{v:3,modo:'vez',orden:[],fuera:[]}}});
+  const empieza=n=>{for(let i=0;i<n;i++)cards[i]={...cards[i],phase:'review',dueDay:'2027-01-01',introducedDay:HOY};};
+  empieza(99);assert.equal(contar(['b']).new,1);empieza(100);assert.equal(contar(['b']).new,0);});
 test('lo anterior pasa al plan una vez: el reparto, con su fecha final; el límite, con su número',async()=>{
   const migra=async(settings,decks)=>{const cache={settings:{...ajustes,...settings},decks:decks||[{id:'a'},{id:'b'}],cards:['a','b'].flatMap(d=>Array.from({length:60},(_,i)=>({id:d+i,deckId:d,phase:'new'})))};
     await new Function('cache','classifyCard','effectiveFactor','dayNumber','keyFromDayNumber','diasDeEstudio',`const todayKey=()=>'${HOY}',sinEnchufar=()=>new Set(),coleccion={ajustar:async p=>Object.assign(cache.settings,p)};

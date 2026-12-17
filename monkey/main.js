@@ -1501,7 +1501,7 @@ function dueCountsFor(ids){const day=todayKey(),rest=restDayToday()&&!(sesion.fi
       let all=0;for(const c of cache.cards)if(c.phase==='new'&&classifyCard(c,day)&&(!pd||pd.has(c.deckId)))all++;
       const poolAll=all+introAll,introScope=intro.filter(c=>ids.has(c.deckId)&&(!pd||pd.has(c.deckId))).length;
       const quotaScope=poolAll?Math.round(totalQuota*(out.new+introScope)/poolAll):0;
-      out.new=Math.max(0,Math.min(out.new,quotaScope-introScope));}
+      out.new=Math.max(0,Math.min(out.new,quotaScope-introScope,totalQuota-intro.length));/* si otros mazos han gastado el cupo, aquí ya no salen (17/12) */}
     else{// Límite fijo: también es de toda la colección; cada mazo enseña su parte, la misma que le toca al estudiar.
       const hay=new Map(),hechas=new Map(),mas=(m,id)=>m.set(id,(m.get(id)||0)+1);
       for(const c of cache.cards){const ya=empezada(c,day);if(ya)mas(hechas,c.deckId);if(ya||(!c.conflict&&classifyCard(c,day)==='new'))mas(hay,c.deckId);}
