@@ -281,8 +281,7 @@ test('el autocorrector local tiene botón visible, Ctrl+7, revisión y guardado 
   assert.match(m,/if\(mk&&e\.key==='7'\)/,'Ctrl+7 también funciona dentro de la tarjeta editable');
   assert.match(m,/monkeySpellRequest/,'El botón del editor en línea pide el texto al iframe');
   assert.match(m,/if\(view==='spell'\)v\.innerHTML=spellReviewHTML\(\)/);
-  assert.match(m,/prepareNoteEdit\(\{note,fields,tags:note\.tags\|\|\[\]/,'Guardar una corrección usa el flujo atómico de notas');
-  assert.match(m,/type:'edit-note'/);
+  assert.match(m,/type:'edit-note',[^\n]{0,160}spell:true,batch:/,'Guardar una corrección usa el flujo atómico de notas');
   assert.ok(sw.includes("'monkey/spell.js'"));
   assert.ok(sw.includes("'monkey/vendor/typo/typo.mjs'"));
   assert.match(sw,/woff2\?\|aff\|dic/,'El diccionario se guarda en la caché al usarlo por primera vez');
@@ -292,18 +291,12 @@ test('el autocorrector local tiene botón visible, Ctrl+7, revisión y guardado 
   assert.match(priv,/LibreOffice\/Apache OpenOffice/);
   assert.match(priv,/no se envía a ningún servicio externo/);
 });
-test('la ortografía se avisa durante el estudio sin interrumpir el repaso',()=>{
+test('la ortografía no se avisa al estudiar; se revisa toda la colección en un worker',()=>{
   const m=read('monkey/main.js');
-  assert.match(m,/function refreshStudySpell\(/);
-  assert.match(m,/id="mk-study-spell"/);
-  assert.match(m,/id="mk-study-spell-panel"/);
-  assert.match(m,/data-action="study-spell"/);
-  assert.match(m,/function applyStudySpellFix\(/);
-  assert.match(m,/La tarjeta conserva su progreso/);
-  assert.match(m,/if\(view==='study'\|\|view==='card'\)scheduleStudySpell\(\)/,'La tarjeta se revisa después de pintarse');
-  assert.match(m,/function scheduleStudySpell\(/);
-  assert.match(m,/new Worker\(spellWorkerUrl\(\),\{type:'module'\}\)/,'El análisis no debe bloquear el pase de tarjeta');
-  assert.match(m,/function analyzeInSpellWorker\(/);
+  assert.doesNotMatch(m,/study-spell/,'fuera el botón de la tarjeta (Pedro, 17/12)');
+  assert.match(m,/data-action="spell-review"/);
+  assert.match(m,/new Worker\(spellWorkerUrl\(\),\{type:'module'\}\)/,'El análisis no debe bloquear la pantalla');
+  assert.match(m,/function analyzeManyInSpellWorker\(/);
   assert.ok(fs.existsSync(path.join(root,'monkey/spell-worker.js')));
 });
 test('la revisión ortográfica corrige varias palabras de una vez y se deshace junto',()=>{
