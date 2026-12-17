@@ -87,7 +87,8 @@ export async function atenderComunidad(req, env, { fecha, ahora, responder }) {
     const y = await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora), sem = lunes(fecha);
     const una = async id => { const f = Number.isInteger(id) && await db.prepare(`${FILA} WHERE p.id = ?2`).bind(y.pid, id).first(); if (!f) throw new Fallo(404, 'Esa pregunta ya no está.'); return f; };
     if (req.method === 'GET' && ruta === '') {
-      const [L, m] = await Promise.all([db.prepare(`${FILA} ORDER BY p.id DESC LIMIT 50`).bind(y.pid).all(),
+      // Esta semana y la pasada, enteras (con su mejor), y como poco las 50 últimas. Por id, para no recorrer toda la tabla en cada visita.
+      const [L, m] = await Promise.all([db.prepare(`${FILA} WHERE p.id >= MIN(IFNULL((SELECT MIN(id) FROM com_preguntas WHERE sem >= ?2), 1e15), IFNULL((SELECT id FROM com_preguntas ORDER BY id DESC LIMIT 1 OFFSET 49), 0)) ORDER BY p.id DESC`).bind(y.pid, lunes(fecha, -1)).all(),
         db.prepare('SELECT id, pid, q, tema AS t, si, (SELECT nombre FROM com_gente g WHERE g.pid = p.pid ORDER BY t DESC LIMIT 1) AS n FROM com_preguntas p WHERE sem = ?1 AND si > 0 ORDER BY si DESC, id LIMIT 1').bind(lunes(fecha, -1)).first()]);
       return responder({ sem, preguntas: L.results.map(f => publica(f, y.pid)), mejor: m || null });
     }
