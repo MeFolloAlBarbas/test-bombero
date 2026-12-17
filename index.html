@@ -2125,7 +2125,7 @@ async function panelDenuncias(){const c=document.getElementById('comDen');if(!c)
 const admTag=()=>FS?FS.uid+'|'+(PID||''):'';
 function adminTab(){const t=document.getElementById('tabAdmin');if(!t)return;t.hidden=!(FS&&lsGet('adm-si')===admTag());}
 /* (3/12) La mascota animada pesa 1,5 MB y competía con las preguntas y Monkey al cargar: se pone cuando la página ya ha terminado. */
-(()=>{const im=document.getElementById('mascImg');if(!im)return;const swap=()=>{const a=new Image();a.onload=()=>{im.src=a.src};a.src='img/mascota-cuerpo.webp?v=2'};const go=()=>{if(window.MK_MOUNTING)return setTimeout(go,500);(window.requestIdleCallback||setTimeout)(swap)};const later=()=>setTimeout(go,1500);if(document.readyState==='complete')later();else addEventListener('load',later,{once:true})})();
+(()=>{const im=document.getElementById('mascImg');if(!im)return;if(navigator.connection?.saveData||matchMedia('(prefers-reduced-motion:reduce)').matches)return;/* se queda quieta y no descarga la animación */const swap=()=>{const a=new Image();a.onload=()=>{im.src=a.src};a.onerror=()=>{a.onerror=null;a.src='img/mascota-cuerpo.webp?v=2'};a.src='img/mascota-cuerpo.avif'};/* AVIF: 347 KB en vez de 1.458 */const go=()=>{if(window.MK_MOUNTING)return setTimeout(go,500);(window.requestIdleCallback||setTimeout)(swap)};const later=()=>setTimeout(go,1500);if(document.readyState==='complete')later();else addEventListener('load',later,{once:true})})();
 (()=>{let n=0,t0=0;const m=document.querySelector('header .masc');if(!m)return;m.addEventListener('click',()=>{const now=Date.now();if(now-t0>2000)n=0;t0=now;if(++n>=5){n=0;location.hash='#admin'}})})();
 async function admin(msg){
   run=null;homeBtn.hidden=true;window.scrollTo(0,0);
@@ -2615,8 +2615,9 @@ function pintaNov(){
   clearInterval(NVT);
   const el=document.getElementById('nov');if(!el||!NOV.length){if(el)el.innerHTML='';return}
   if(NVI>=NOV.length)NVI=0;
-  el.innerHTML=`<div class="nv-tt" id="nvTT" role="button" tabindex="0" aria-label="Última hora"><i class="nv-p" aria-hidden="true"></i><div class="nv-tw"><span id="nvTx">${nvTit(NOV[NVI])}</span></div><button class="nv-dots${NVall?' open':''}" id="nvAll" aria-label="${NVall?'Ocultar':'Ver todas'} las noticias">${NOV.map((n,i)=>`<i class="${i===NVI?'on':''}"></i>`).join('')}</button></div>
-  ${NVall?`<div class="nv-list">${NOV.map((n,i)=>`<div class="nv-li" data-n="${i}"><div class="nv-m">${nvMeta(n)}</div><h4>${esc(n.tit)}</h4></div>`).join('')}</div>`:''}`;
+  el.innerHTML=`<div class="nv-tt" id="nvTT"><i class="nv-p" aria-hidden="true"></i><div class="nv-tw" role="button" tabindex="0"><span id="nvTx">${nvTit(NOV[NVI])}</span></div><button class="nv-dots${NVall?' open':''}" id="nvAll" aria-label="${NVall?'Ocultar':'Ver todas'} las noticias">${NOV.map((n,i)=>`<i class="${i===NVI?'on':''}"></i>`).join('')}</button></div>
+  ${NVall?`<div class="nv-list">${NOV.map((n,i)=>`<div class="nv-li" data-n="${i}" role="button" tabindex="0"><div class="nv-m">${nvMeta(n)}</div><h4>${esc(n.tit)}</h4></div>`).join('')}</div>`:''}`;
+  el.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}};
   const T=document.getElementById('nvTT');
   T.onclick=()=>{if(NVsw){NVsw=false;return}nvAbrir(NOV[NVI])};
   let x0=null,y0=0;
