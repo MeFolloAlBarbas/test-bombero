@@ -29,6 +29,12 @@ function takeNewCards({cards,count,day,deckPriority,deckLimits,globalLimit,allCa
   let progress=true;while(out.length<count&&progress){progress=false;for(const id of order){if(out.length>=count)break;const q=queues.get(id);if(!q?.length)continue;const used=(already[id]||0)+(perDeck[id]||0),limit=limits.get(id)??globalLimit;if(used>=limit)continue;out.push(q.shift());perDeck[id]=(perDeck[id]||0)+1;progress=true;}}
   return out;
 }
+// Con límite fijo, cuántas de las nuevas de hoy son de cada mazo: mismos turnos que takeNewCards. «hay»: nuevas que quedan + empezadas hoy.
+export function partesNuevas({hay,total,orden=[],limites={}}){
+  const partes=new Map([...new Set([...orden,...hay.keys()])].filter(id=>hay.get(id)>0).map(id=>[id,0]));
+  for(let sigue=true;sigue&&total>0;){sigue=false;for(const [id,n] of partes){if(total<=0)break;if(n>=Math.min(hay.get(id),limites[id]??Infinity))continue;partes.set(id,n+1);total--;sigue=true;}}
+  return partes;
+}
 function overloadedFutureDays(cards,day,capacity,config,observedCosts,now){
   const loads=new Map();for(const c of cards){if(c.phase==='new'||isShort(c)||!c.dueDay||c.dueDay<=day||c.suspended||c.orphan||c.conflict||c.deletedAt||(c.buried&&(!c.buriedUntilDay||c.buriedUntilDay>=day)))continue;loads.set(c.dueDay,(loads.get(c.dueDay)||0)+cardCost(c,observedCosts));}
   const overloaded=new Set();for(const [d,load] of loads){const cap=Math.floor(capacity*(effectiveFactor(d,config.week)||0));if(load>cap)overloaded.add(d);}return overloaded;
