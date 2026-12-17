@@ -113,9 +113,8 @@ export function prepararReparto({cards,today,config={},fail={},deckIds=null,intr
 /** Tarjetas por día de estudio en la semana más cargada. Un día suelto más alto no cuenta: se compensa en la semana. */
 export function semanaMasCargada(s){let max=0;
   for(let i=0;i<Math.max(1,s.length-6);i++){let t=0,f=0;for(const x of s.slice(i,i+7)){t+=x.nuevas+x.repasos;f+=x.factor;}if(f>0)max=Math.max(max,t/Math.max(1,f));}return Math.round(max);}
-/** Para cada carga al día, las nuevas al día que caben sin pasarla (null si ni «minimo» cabe). plan = prepararReparto(…). */
-export function nuevasQueCaben(plan,cargas,minimo){const cabe=(n,c)=>plan(n,0).semana<=c*1.03;
-  return cargas.map(c=>{if(!cabe(minimo,c))return [c,null];let lo=minimo,hi=Math.max(minimo+1,c);while(hi-lo>1){const m=(lo+hi)>>1;cabe(m,c)?lo=m:hi=m;}return [c,lo];});}
+// Meta de Pedro (12/12): para julio ya hay que sabérselo casi todo; todas las nuevas, dentro antes del 1 de julio siguiente.
+export const metaJulio=(hoy=new Date())=>`${hoy.getFullYear()+(hoy.getMonth()>5?1:0)}-07-01`;
 
 /**
  * Previsión de carga (9/12): cuántas tarjetas tocarán cada día de los próximos «days», contando también los repasos que

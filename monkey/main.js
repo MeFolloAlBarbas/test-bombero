@@ -8,8 +8,7 @@ import {crearSesion} from './sesion.js?v=1797488424';
 import {mazoOscuro,cssDeDia,htmlDeDia} from './colores.js?v=1797488424';
 import {allocateDay,repartirTecho,countPending,buildForecast,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad,partesNuevas} from './planner.js?v=1797488424';
 import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797488424';
-import {prepararReparto,nuevasQueCaben,previsionCarga} from './reparto.js?v=1797488424';
-import {abrirPlanMazos,metaJulio} from './guiado.js?v=1797488424';
+import {prepararReparto,metaJulio,previsionCarga} from './reparto.js?v=1797488424';
 import {parseSearch,searchCards,prepararTexto,normalizeSearch} from './search.js?v=1797488424';
 import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797488424';
 import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1797488424';
@@ -714,11 +713,8 @@ async function importFiles(files){const ok=files.filter(f=>/\.(apkg|colpkg)$/i.t
     if(!root)return;if(impParar)ok.slice(i+1).forEach(fuera);if(!impParar&&impNext)continue;
     if(st!=='done'&&hechos.length){importState={file:'',percent:100};showImportProgress();importState=null;impResumen(impLote);}break;}
   impNext=null;impLote=[];impTanda=false;if(!hechos.length)return;
-  // 12/12: el cuestionario sale DESPUÉS de importar (ya se sabe cuántas tarjetas hay). La primera vez sale
-  // solo; después, con un mazo de temario.html, se ofrece.
-  const alfa=hechos.some(f=>/ α\.apkg$/i.test(f.name)),hay=cache.cards.some(c=>!c.deletedAt);if(!hay)return;
-  if(!cache.settings.schedulerChosen)abrirFormularioMazos().catch(showError);
-  else if(alfa){const a=(await sheet({title:'Tus mazos',text:'¿Preparamos cómo vas a estudiarlos?',options:[{label:'Sí',value:'yes',primary:true},{label:'Ahora no',value:null,quiet:true}]}))?.value;if(a)abrirFormularioMazos().catch(showError);}}
+  // La primera vez, después de importar (ya se sabe cuántas tarjetas hay), sale «Tu plan». Luego, los mazos nuevos entran solos.
+  if(!cache.settings.schedulerChosen&&cache.cards.some(c=>!c.deletedAt)&&await abrirPlan()&&root)renderView();}
 async function importFile(file){
   if(importState)throw new Error('Ya hay una importación en curso.');importAbort=new AbortController();importState={file:file.name,percent:0,message:'Leyendo el archivo…'};showImportProgress();
   if(driveBusy){impProgress('Esperando a que termine Google Drive…');while(driveBusy)await new Promise(r=>setTimeout(r,300));impProgress('Leyendo el archivo…');}
@@ -934,24 +930,11 @@ function datosMazos(){const today=todayKey(),nuevas=new Map();for(const c of cac
   const orden=flattenDeckTree(buildTree(cache.decks)),porId=new Map(cache.decks.filter(d=>!d.deletedAt).map(d=>[d.id,d]));
   const mazos=orden.map(id=>porId.get(id)).filter(d=>d&&!d.extOf&&!/^extensi[oó]n\s+de\s/i.test(nombreMazo(d))&&(nuevas.get(d.id)||0)>0)
     .map(d=>{const e=extParaMazo(d);return {id:d.id,nombre:nombreMazo(d),nuevas:nuevas.get(d.id)||0,ext:e?{id:e.id,nuevas:nuevas.get(e.id)||0,on:enchufada(e,d.id)}:null};});
-  return {mazos,tarjetas:tarjetasDia()};}
+  return mazos;}
 const campoTope=()=>cache.settings.scheduler==='fsrs'?'fsrsMaxInterval':'maxInterval',LIMITE_PLAN='2028-09-30';// tope de Pedro (16/12)
 const prepararPlan=(deckIds,{week=cache.settings.week,tope=maxGap()}={})=>prepararReparto({cards:cache.cards,today:todayKey(),config:{...cache.settings,week,[campoTope()]:tope},fail:failRates(),introducedToday:introducedToday(),deckIds});
-// Mazos elegidos en el cuestionario, con sus extensiones o sin ellas.
-function idsDe(e){const ids=new Set(e.decks);for(const id of e.decks){const x=extParaMazo(cache.decks.find(d=>d.id===id)||{});if(x){if(e.ext??enchufada(x,id))ids.add(x.id);else ids.delete(x.id);}}return ids;}
 // La primera vez se propone solo el domingo libre (Pedro, 16/12).
 const semanaInicial=()=>cache.settings.schedulerChosen?cache.settings.week:{...cache.settings.week,0:0};
-// Para cada número de tarjetas al día, con cuántas nuevas cabe y cuándo se acaba. Es lo que enseña «¿Cuántas tarjetas al día puedes
-// hacer?» (Pedro, 16/12). Primero, sin pasarse ninguna semana; si así no se llega a julio pero el número sí da para repasarlas todas
-// una vez aprendidas, las nuevas que llegan a julio, diciendo cuánto sube la semana más cargada (pico; Pedro, 17/12). null = no da.
-function opcionesDeCarga(e,tope,cargas){const week=semanaInicial(),plan=prepararPlan(idsDe(e),{week,tope}),t0=dayNumber(todayKey()),julio=metaJulio(),{fresh}=plan(1,0);
-  const nj=nuevasPara(fresh,julio,week),aJulio=plan(nj,0),o=(n,r)=>({nuevas:n,fin:r.fin,dias:dayNumber(r.fin)-t0+1});
-  const m=new Map(nuevasQueCaben(plan,cargas,nuevasPara(fresh,LIMITE_PLAN,week)).map(([c,n])=>{const r=n&&plan(n,0);if(r&&r.fin<=julio)return [c,o(n,r)];
-    return [c,aJulio.estable<=c*1.03?{...o(nj,aJulio),pico:aJulio.semana}:r?o(n,r):null];}));
-  m.minimo=aJulio.estable;return m;}
-async function abrirFormularioMazos(){const datos=datosMazos();if(!datos.mazos.length){toast('No hay mazos con tarjetas sin empezar');return false;}
-  datos.tope=cache.settings.schedulerChosen?maxGap():null;const e=await abrirPlanMazos(root,datos,{opciones:opcionesDeCarga});if(!e)return false;
-  const ok=await abrirPlan(e);if(ok&&root)renderView();return ok;}
 // Sin mazos suyos, null (no se sabe). Si el índice trae «temasTotal», manda ese número.
 const TEMAS_TOTAL=40;let indiceMazos=null;
 async function leerIndiceMazos(){try{if(!indiceMazos){const res=await fetch(new URL('temario/mazos/indice.json',location.href),{cache:'no-cache'});if(!res.ok)return null;indiceMazos=await res.json();}}catch{return null;}
@@ -963,24 +946,24 @@ async function temarioImportado(){const I=await leerIndiceMazos();if(!I)return n
   const total=Number(indiceMazos?.temasTotal)||TEMAS_TOTAL;return {tengo:temas.size,total,completo:temas.size>=Math.ceil(total*.8)};}
 // Tarjetas al día que la persona dice que puede hacer (12/12; antes se preguntaba en minutos: 1 h ≈ 400 tarjetas).
 function tarjetasDia(){const t=Number(cache.settings.tarjetasDia);if(t>0)return t;const m=Number(cache.settings.minutosDia);return m>0?Math.round(m/60*400):null;}
-// Guarda el plan. «e»: lo contestado en el cuestionario, si viene de ahí.
-async function guardarPlan(v,e){const s=cache.settings,antes=maxGap(),cambia=[1,2,3,4,5,6,0].some(k=>Number(v.week[k]??1)!==Number(s.week?.[k]??1));
-  if(e)for(const id of e.decks){const x=extParaMazo(cache.decks.find(d=>d.id===id)||{});if(!x)continue;const on=e.ext??enchufada(x,id);if(x.extOf!==id)await unirExt(x.id,id);await enchufar(x.id,on);}
-  await coleccion.ajustar({week:v.week,globalNewLimit:v.n,[campoTope()]:v.tope,techoDia:v.techo,schedulerChosen:true,...(e?{tarjetasDia:e.tarjetas}:{}),calendarConfigVersion:(s.calendarConfigVersion||1)+(cambia?1:0),loadPlan:{v:3,modo:v.modo,orden:v.orden,fuera:[...v.fuera],createdAt:Date.now()}});
+// Guarda el plan. Los mazos «Extensión de X» sueltos se unen al suyo, desenchufados: no se estudian hasta que se enchufan.
+async function guardarPlan(v){const s=cache.settings,antes=maxGap(),cambia=[1,2,3,4,5,6,0].some(k=>Number(v.week[k]??1)!==Number(s.week?.[k]??1));
+  for(const m of datosMazos())if(m.ext&&cache.decks.find(d=>d.id===m.ext.id).extOf!==m.id)await unirExt(m.ext.id,m.id);
+  await coleccion.ajustar({week:v.week,globalNewLimit:v.n,[campoTope()]:v.tope,techoDia:v.techo,schedulerChosen:true,calendarConfigVersion:(s.calendarConfigVersion||1)+(cambia?1:0),loadPlan:{v:3,modo:v.modo,orden:v.orden,fuera:[...v.fuera],createdAt:Date.now()}});
   if(cambia||maxGap()!==antes)await capStrict();if(cambia)await rebalanceAll();
   await loadCache();await sesion.completarNuevas(todayKey()).catch(()=>{});sync?.schedule?.();}
 // Pantalla «Tu plan»: nuevas al día y fecha final son el mismo mando visto de dos formas. El gráfico va por semanas y llega hasta que la
-// carga se estabiliza. Devuelve true si se guarda. «e»: propuesta del cuestionario.
-async function abrirPlan(e=null){if(!root)return false;$('.mk-sheet-wrap',root)?.remove();const s=cache.settings,p=planFijo(),today=todayKey(),fs=s.scheduler==='fsrs',temario=await temarioImportado();if(!root)return false;
-  const fmt=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'}),mazos=datosMazos().mazos,conExtension=m=>!!m.ext&&(e?e.ext??m.ext.on:!sinEnchufar().has(m.ext.id));
-  const v={week:{...(e?semanaInicial():s.week)},tope:e?.tope||maxGap(),techo:Number(s.techoDia)||0,modo:e?.modo||p?.modo||'vez',orden:e?.decks||(p?.orden?.length?p.orden:mazos.map(m=>m.id)),fuera:new Set(e?mazos.filter(m=>!e.decks.includes(m.id)).flatMap(m=>[m.id,m.ext?.id].filter(Boolean)):p?.fuera||[])};
-  let ultimoTecho=v.techo||e?.tarjetas||tarjetasDia()||800,plan=null,last=null,sem=[],cuadro=0,espera=0;
-  const dentro=()=>{const no=sinEnchufar(),ids=new Set(cache.decks.filter(d=>!d.deletedAt&&!no.has(d.id)).map(d=>d.id));if(e)for(const m of mazos)if(m.ext)(e.ext??m.ext.on)?ids.add(m.ext.id):ids.delete(m.ext.id);for(const id of v.fuera)ids.delete(id);return ids;};
+// carga se estabiliza. Devuelve true si se guarda.
+async function abrirPlan(){if(!root)return false;$('.mk-sheet-wrap',root)?.remove();const s=cache.settings,p=planFijo(),today=todayKey(),fs=s.scheduler==='fsrs',temario=await temarioImportado();if(!root)return false;
+  const fmt=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'}),mazos=datosMazos(),conExtension=m=>!!m.ext?.on;
+  const v={week:{...semanaInicial()},tope:maxGap(),techo:Number(s.techoDia)||0,modo:p?.modo||'vez',orden:p?.orden.length?p.orden:mazos.map(m=>m.id),fuera:new Set(p?.fuera||[])};
+  let ultimoTecho=v.techo||tarjetasDia()||800,plan=null,last=null,sem=[],cuadro=0,espera=0;
+  const dentro=()=>{const no=sinEnchufar(),ids=new Set(cache.decks.filter(d=>!d.deletedAt&&!no.has(d.id)).map(d=>d.id));for(const m of mazos)if(m.ext&&!m.ext.on)ids.delete(m.ext.id);for(const id of v.fuera)ids.delete(id);return ids;};
   const cuantas=()=>{const ids=dentro();return cache.cards.filter(c=>ids.has(c.deckId)&&esNueva(c,today)).length;};
-  const sin=cuantas();v.n=e?e.nuevas||nuevasPara(sin,LIMITE_PLAN,v.week):s.globalNewLimit??nuevasPara(sin,metaJulio(),v.week);
+  v.n=s.globalNewLimit??nuevasPara(cuantas(),metaJulio(),v.week);
   const paso=(k,txt)=>`<div class="mk-cfg-step"><button type="button" data-${k}="-1" aria-label="${txt}: menos">−</button><output data-v="${k}"></output><button type="button" data-${k}="1" aria-label="${txt}: más">+</button></div>`;
   const w=document.createElement('div');w.className='mk-sheet-wrap';
-  w.innerHTML=`<div class="mk-sheet mk-rep mk-plan" role="dialog" aria-modal="true" aria-label="Tu plan" data-noswipe><div class="mk-rep-cab"><h3>Tu plan</h3>${mazos.length?'<button type="button" class="mk-plan-preg" data-r="preguntas">Con preguntas</button>':''}</div>
+  w.innerHTML=`<div class="mk-sheet mk-rep mk-plan" role="dialog" aria-modal="true" aria-label="Tu plan" data-noswipe><div class="mk-rep-cab"><h3>Tu plan</h3></div>
     <div class="mk-rep-stats"><div><small>Semana más cargada</small><b data-v="semana">&nbsp;</b></div><div><small>Con todas aprendidas</small><b data-v="estable">&nbsp;</b></div></div>
     <div class="mk-rep-legend"><span><i class="n"></i>Nuevas</span><span><i class="r"></i>Repasos</span><span class="mk-rep-lee"></span></div>
     <div class="mk-rep-chart mk-rep-toca" role="img" aria-label="Tarjetas al día, por semanas"></div><div class="mk-rep-axis"></div>
@@ -1003,7 +986,7 @@ async function abrirPlan(e=null){if(!root)return false;$('.mk-sheet-wrap',root)?
   const calcular=()=>{if(!plan)return;const r=last=plan(v.n,v.techo),julio=metaJulio();
     val('semana',`${fmt(r.semana)} al día`);val('estable',`≈ ${fmt(r.estable)} al día`);lee.textContent='';
     const fin=q('[data-v=fin]');fin.textContent=!r.fresh?'Ya están todas':r.fin?fmtFin(r.fin):'Después de 2029';cal.value=r.fin||'';const tarde=r.fresh>0&&!(r.fin<=julio)&&(!temario||temario.completo);fin.classList.toggle('warn',tarde);
-    const aviso=r.exceso>1.75?'Muchas esperarán demasiado y las irás olvidando. Baja las nuevas o sube el techo.':e&&!v.techo&&r.semana>e.tarjetas*1.06?`Algunas semanas pasarás de las ${fmt(e.tarjetas)} al día que puedes. Baja las nuevas o pon un techo.`:tarde?`Para julio deberías sabértelo casi todo: harían falta ${fmt(nuevasPara(r.fresh,julio,v.week))} nuevas al día.`:'';
+    const aviso=r.exceso>1.75?'Muchas esperarán demasiado y las irás olvidando. Baja las nuevas o sube el techo.':tarde?`Para julio deberías sabértelo casi todo: harían falta ${fmt(nuevasPara(r.fresh,julio,v.week))} nuevas al día.`:'';
     err.textContent=aviso;err.hidden=!aviso;
     sem=[];for(let i=0;i+7<=r.series.length;i+=7){const t=r.series.slice(i,i+7).filter(x=>x.factor>0),m=k=>t.reduce((a,x)=>a+x[k],0)/(t.length||1);sem.push({day:r.series[i].day,nuevas:m('nuevas'),repasos:m('repasos')});}
     const mx=Math.max(1,...sem.map(x=>x.nuevas+x.repasos)),mes=k=>new Date(k+'T12:00:00Z').toLocaleDateString('es-ES',{month:'short',timeZone:'UTC'}).replace('.','');
@@ -1029,8 +1012,7 @@ async function abrirPlan(e=null){if(!root)return false;$('.mk-sheet-wrap',root)?
       else if(D.modo){v.modo=D.modo;mandos();}
       else if(D.mazo){const m=mazos.find(y=>y.id===D.mazo),fuera=!v.fuera.has(m.id);for(const id of [m.id,m.ext?.id])if(id)fuera?v.fuera.add(id):v.fuera.delete(id);rehacer();}
       else if(D.r==='cancel')done(false);
-      else if(D.r==='preguntas'){done(false);setTimeout(()=>abrirFormularioMazos().catch(showError),220);}
-      else if(D.r==='apply'){apply.disabled=true;guardarPlan(v,e).then(()=>done(true)).catch(y=>{apply.disabled=false;showError(y);});}});
+      else if(D.r==='apply'){apply.disabled=true;guardarPlan(v).then(()=>done(true)).catch(y=>{apply.disabled=false;showError(y);});}});
     document.addEventListener('keydown',key,true);root.append(w);sheetHistory(w);mandos();requestAnimationFrame(()=>w.classList.add('in'));rehacer(40);});}
 // Días sueltos (3/12): fechas concretas que cambian el tipo de día (Navidad, un viaje…). Se aplican al momento.
 const DAY_KIND={0:'Descanso',1:'Estudio'};
@@ -1223,7 +1205,7 @@ async function undoLastAnswer(){if(busy)return;let u=undoStack[undoStack.length-
 
 // El límite de nuevas que traen los mazos de Anki no se aplica (2/12): solo cuenta el que pongas tú en Monkey.
 function deckLimitOf(d){return d?.newLimitUser?d.newLimit??null:null;}
-function migrateSettings(c){let toca=false;if(c.desiredRetention!=null&&c.desiredRetention!==.9){c.desiredRetention=.9;toca=true;}/* sin elegir retención (Pedro, 17/12) */if(!c.modeEffV1){c.modeEffV1=true;if(c.calendarMode!=='effective'&&c.calendarMode!=='strict'){c.calendarMode='effective';}toca=true;}if(!c.noCapV1){c.noCapV1=true;c.capacityTarget=Infinity;c.capacityAdaptive=Infinity;c.needsRebalance=true;toca=true;}if(c.globalNewLimit===20&&!c.newLimitV2){c.globalNewLimit=null;c.newLimitV2=true;toca=true;}if(!c.strictV1){c.strictV1=true;c.calendarMode='strict';c.maxInterval=16;c.needsStrictCap=true;toca=true;}if(toca&&db)putOne(db,'settings',{key:'config',value:c}).catch(()=>{});return c;}
+function migrateSettings(c){let toca=false;if(c.desiredRetention!=null&&c.desiredRetention!==.9){c.desiredRetention=.9;toca=true;}/* sin elegir retención (Pedro, 17/12) */if(!c.modeEffV1){c.modeEffV1=true;if(c.calendarMode!=='effective'&&c.calendarMode!=='strict'){c.calendarMode='effective';}toca=true;}if(!c.noCapV1){c.noCapV1=true;c.capacityTarget=Infinity;c.capacityAdaptive=Infinity;c.needsRebalance=true;toca=true;}if(c.globalNewLimit===20&&!c.newLimitV2&&c.loadPlan?.v!==3){c.globalNewLimit=null;c.newLimitV2=true;toca=true;}if(!c.strictV1){c.strictV1=true;c.calendarMode='strict';c.maxInterval=16;c.needsStrictCap=true;toca=true;}if(toca&&db)putOne(db,'settings',{key:'config',value:c}).catch(()=>{});return c;}
 // Arrastrar un mazo encima de otro lo convierte en submazo (como en Anki). Soltarlo fuera de cualquier mazo lo saca al nivel principal.
 // Ratón: basta con arrastrar. Táctil: mantener pulsado medio segundo y arrastrar.
 let deckDrag=null,suppressClick=false;

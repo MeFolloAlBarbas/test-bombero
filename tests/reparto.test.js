@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {prepararReparto,nuevasQueCaben,previsionCarga} from '../monkey/reparto.js';
+import {prepararReparto,metaJulio,previsionCarga} from '../monkey/reparto.js';
 import {keyFromDayNumber,dayNumber,effectiveFactor,strictDay} from '../monkey/core.js';
 
 const week={1:1,2:1,3:1,4:1,5:1,6:.5,0:0},tz='Europe/Madrid',today='2026-12-07'; // lunes
@@ -66,9 +66,12 @@ test('v8: la previsión no echa al sábado todo lo del domingo (un sábado a 0,5
   assert.ok(sab.total>vie.total*.7&&sab.total<vie.total*1.3,`sábado ${sab.total.toFixed(0)} frente a ${vie.total.toFixed(0)} el viernes`);
 });
 
-test('cargas al día: caben más nuevas cuanto más se puede hacer; y lo que no cabe se dice (Pedro, 16/12)',()=>{
-  const p=plan({rev:0,fresh:6000},{config:{week,timezone:tz,maxInterval:30}}),m=new Map(nuevasQueCaben(p,[100,500,800],12));
-  assert.equal(m.get(100),null);assert.ok(m.get(800)>m.get(500));for(const n of [500,800])assert.ok(p(m.get(n)).semana<=n*1.03,`${n} al día no se pasa`);
+test('la meta es el 1 de julio siguiente',()=>{
+  assert.equal(metaJulio(new Date(2026,11,17)),'2027-07-01');assert.equal(metaJulio(new Date(2027,5,30)),'2027-07-01');assert.equal(metaJulio(new Date(2027,6,1)),'2028-07-01');
+});
+test('el índice de mazos lista los temas principales con sus tarjetas',async()=>{
+  const fs=await import('node:fs');const idx=JSON.parse(fs.readFileSync(new URL('../temario/mazos/indice.json',import.meta.url)));
+  const p=idx.filter(m=>m.tipo==='principal');assert.ok(p.length>5);assert.ok(p.every(m=>m.mazo&&Number(m.tarjetas)>0));
 });
 test('techo en el plan: ningún día lo pasa y las nuevas ocupan como mucho la mitad',()=>{
   const p=plan({rev:200,fresh:6000}),sin=p(100),con=p(100,500);assert.ok(sin.semana>500);assert.ok(con.exceso>1);

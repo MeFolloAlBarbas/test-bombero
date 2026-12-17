@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {classifyCard,effectiveFactor,answerCard,dayNumber,keyFromDayNumber,diasDeEstudio} from '../monkey/core.js';
 import {partesNuevas,allocateDay} from '../monkey/planner.js';
-import {prepararReparto,nuevasQueCaben} from '../monkey/reparto.js';
 const lineas=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8').split('\n');
 const trozo=ini=>{const i=lineas.findIndex(l=>l.startsWith(ini));assert.ok(i>=0,ini);let t='';for(let k=i;k<i+30;k++){t+=lineas[k]+'\n';try{new Function(t);return t;}catch{}}throw new Error(ini);};
 const HOY='2026-12-16';
@@ -80,12 +79,3 @@ test('un mazo propio y vacío no sale en Bomberil; con tarjetas, con extensión 
 test('el resumen del día solo enseña aciertos y minutos si todo se ha respondido en este dispositivo',()=>{
   const pinta=otros=>new Function('cache',`const todayKey=()=>'${HOY}',dayNumbers=()=>({n:357,ok:11,min:0,dom:0});${trozo('function daySummaryHTML(')}return daySummaryHTML();`)({remoteDaily:{[HOY]:otros}});
   assert.match(pinta(0),/aciertos/);assert.match(pinta(348),/357/);assert.doesNotMatch(pinta(348),/aciertos|min</);});
-
-test('cuestionario: si el número da para repasarlas todas aprendidas, se llega a julio y se dice el pico (Pedro, 17/12)',()=>{
-  const cards=Array.from({length:13332},(_,i)=>({id:'n'+i,deckId:'d',phase:'new'}));
-  const m=new Function('cards','prepararReparto','nuevasQueCaben','dayNumber','keyFromDayNumber','diasDeEstudio',`const todayKey=()=>'2026-12-17',introducedToday=()=>0,semanaInicial=()=>({0:0,1:1,2:1,3:1,4:1,5:1,6:1}),idsDe=()=>new Set(['d']),metaJulio=()=>'2027-07-01',LIMITE_PLAN='2028-09-30',
-    prepararPlan=(deckIds,{week,tope})=>prepararReparto({cards,today:todayKey(),config:{week,maxInterval:tope},deckIds});
-    ${['const ayer=','const nuevasPara=','function opcionesDeCarga('].map(trozo).join('')}return opcionesDeCarga({},16,[300,800,1200,1500]);`)(cards,prepararReparto,nuevasQueCaben,dayNumber,keyFromDayNumber,diasDeEstudio);
-  assert.equal(m.get(300),null);assert.equal(m.get(800),null);assert.ok(m.minimo>850&&m.minimo<1000,`hacen falta ${m.minimo}`);
-  const x=m.get(1200);assert.ok(x.fin<='2027-07-01');assert.ok(x.pico>1200&&x.pico<1400,`pico ${x.pico}`);
-  const y=m.get(1500);assert.ok(y.fin<x.fin);assert.equal(y.pico,undefined);});
