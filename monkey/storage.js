@@ -45,6 +45,10 @@ export function txPromise(db,stores,mode,fn){
   });
 }
 export async function getAll(db,store){return req(db.transaction(store,'readonly').objectStore(store).getAll());}
+// Historial de respuestas: solo el último día (para abrir) o entero por tandas, para no parar la pantalla con decenas de miles de filas.
+export const repasosDesde=(db,t)=>req(db.transaction('reviews','readonly').objectStore('reviews').index('answeredAt').getAll(IDBKeyRange.lowerBound(t)));
+export async function getAllPorTandas(db,store,n=3000){const out=[];let ult;
+  for(;;){const st=db.transaction(store,'readonly').objectStore(store),L=await req(st.getAll(ult===undefined?undefined:IDBKeyRange.lowerBound(ult,true),n));for(const x of L)out.push(x);if(L.length<n)return out;ult=L.at(-1)[st.keyPath];}}
 // Contenido importado en un solo texto (16/12, 4.23): leerlo de un tirón cuesta la cuarta parte que fila a fila. Es una copia
 // derivada en «searchIndex»: el original no se toca, y si la copia falta o no cuadra se lee el original como siempre.
 const EMPAQUETADOS=new Set(['generationCards','generationNotes']),paqueteId=n=>'paquete:'+n;
