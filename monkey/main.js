@@ -378,7 +378,7 @@ function finNuevas(q,week){const n=cache.cards.filter(c=>c.phase==='new'&&!c.del
 function settingsHTML(){const c=cfgActual(),fs=c.scheduler==='fsrs',tope=fs?Math.round(Number(c.fsrsMaxInterval)||365):Math.round(Number(c.maxInterval)||16),pq=planQuota(todayKey()),nl=c.globalNewLimit,fin=pq==null&&nl!=null?finNuevas(nl,c.week):'',tol={...TOLERANCIA_DEFECTO,...(c.typeTolerance||{})};
   const step=(act,val,unit='',label='')=>`<div class="mk-cfg-step"><button data-action="${act}" data-d="-1" aria-label="Menos ${label}">−</button><output>${val}${unit?`<span>${unit}</span>`:''}</output><button data-action="${act}" data-d="1" aria-label="Más ${label}">+</button></div>`;
   const seg=(act,opts,cur)=>`<div class="mk-cfg-seg" role="group">${opts.map(([v,l])=>`<button data-action="${act}" data-id="${v}" class="${String(cur)===String(v)?'on':''}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`;
-  const dia=v=>v>=1?'f':v>0?'h':'r';
+  const dia=v=>v>0?'f':'r';
   return `<div class="mk-view-head"><button class="mk-back" data-action="library">‹ Biblioteca</button><h2>Configuración</h2><span class="mk-cfg-ok" aria-live="polite"></span></div><div class="mk-cfg">
 <section class="mk-cfg-blk"><h3>Tu plan</h3>
 <div class="mk-cfg-row col"><b>Método</b>${seg('cfg-sched',[['monkey','Monkey'],['fsrs','FSRS de Anki']],fs?'fsrs':'monkey')}<small>${fs?'Aprende de tus respuestas y te saca cada tarjeta justo antes de que la olvides.':'Cada acierto sube la tarjeta un escalón y cada fallo la baja unos pocos, sin volver al principio.'}</small></div>
@@ -386,7 +386,7 @@ ${fs?`<div class="mk-cfg-row col"><span class="l"><b>Retención</b><small>Cuánt
 <div class="mk-cfg-row"><span class="l"><b>Cada tarjeta vuelve</b><small>como mucho a los ${tope} días${fs?', contando los descansos':' de estudio'}</small></span>${step('cfg-tope',tope,'días','días')}</div>
 <div class="mk-cfg-row"><span class="l"><b>Nuevas al día</b><small>${pq!=null?'Las marca «Repartir la carga».':nl==null?'Todas las que haya.':fin?`Terminas las nuevas el ${fin}`:''}</small></span>${pq!=null?`<span class="mk-cfg-val">${pq}</span>`:step('cfg-new',nl==null?'Todas':nl,'','nuevas')}</div>
 <div class="mk-cfg-row"><span class="l"><b>Techo al día</b><small>${Number(c.techoDia)>0?'Si tocan más, esperan las que mejor te sabes, aunque pasen del máximo.':'Te salen todas las que tocan.'}</small></span>${step('cfg-techo',Number(c.techoDia)>0?c.techoDia:'Sin techo','','tarjetas')}</div>
-<div class="mk-cfg-row col"><span class="l"><b>Tu semana</b><small>Toca un día para cambiarlo.</small></span><div class="mk-cfg-week">${[1,2,3,4,5,6,0].map(d=>{const v=Number(c.week?.[d]??1);return `<button data-action="cfg-wd" data-id="${d}" class="${dia(v)}" aria-label="${WD_NAMES[d]}: ${v>=1?'jornada entera':v>0?'media jornada':'descanso'}"><i></i>${'DLMXJVS'[d]}</button>`;}).join('')}</div><div class="mk-cfg-leg"><span class="f"><i></i>Entera</span><span class="h"><i></i>Media</span><span class="r"><i></i>Descanso</span></div></div>
+<div class="mk-cfg-row col"><span class="l"><b>Tu semana</b><small>Toca un día para cambiarlo.</small></span><div class="mk-cfg-week">${[1,2,3,4,5,6,0].map(d=>{const v=Number(c.week?.[d]??1);return `<button data-action="cfg-wd" data-id="${d}" class="${dia(v)}" aria-label="${WD_NAMES[d]}: ${v>0?'estudio':'descanso'}"><i></i>${'DLMXJVS'[d]}</button>`;}).join('')}</div><div class="mk-cfg-leg"><span class="f"><i></i>Estudio</span><span class="r"><i></i>Descanso</span></div></div>
 <button class="mk-cfg-ask" data-action="guiado">Configurar con preguntas</button></section>
 <section class="mk-cfg-blk"><h3>Al estudiar</h3>
 <label class="mk-cfg-row"><span class="l"><b>Vibrar al responder</b><small>Solo en este dispositivo.</small></span><input id="mk-vibra" class="mk-cfg-sw" type="checkbox" ${vibraOn()?'checked':''}></label>
@@ -409,7 +409,7 @@ function accionCfg(a,b){const c=cfgActual(),fs=c.scheduler==='fsrs',d=Number(b.d
     case'cfg-new':{const v=c.globalNewLimit,n=v==null?20:Math.max(0,Math.min(100000,cfgPaso(Number(v)||0,d,x=>x<20?1:5)));cfgLater({globalNewLimit:n});return true;}
     case'cfg-techo':{const v=Number(c.techoDia)||0,n=!v?(d>0?tarjetasDia()||800:0):Math.max(0,Math.min(5000,v+d*50));if(n!==v)cfgLater({techoDia:n<50?0:n});return true;}
     case'cfg-minnew':{const v=Number(c.minimumNewWithBacklog)||0,n=Math.max(0,Math.min(100,v+d));if(n!==v)cfgLater({minimumNewWithBacklog:n});return true;}
-    case'cfg-wd':{const w={...(c.week||{})},v=Number(w[id]??1);w[id]=v>=1?.5:v>0?0:1;if([1,2,3,4,5,6,0].every(k=>Number(w[k]??1)===0)){showError(new Error('Deja al menos un día de estudio en la semana.'));return true;}cfgLater({week:w},900);return true;}
+    case'cfg-wd':{const w={...(c.week||{})},v=Number(w[id]??1);w[id]=v>0?0:1;if([1,2,3,4,5,6,0].every(k=>Number(w[k]??1)===0)){showError(new Error('Deja al menos un día de estudio en la semana.'));return true;}cfgLater({week:w},900);return true;}
     case'cfg-adv':cfgAdv=!cfgAdv;return true;}
   return false;}
 // Guarda un cambio de la Configuración y recoloca las tarjetas si hace falta (tope, método, semana o zona horaria).
@@ -840,7 +840,7 @@ async function saveNoteEditor(inline,fieldOverride=null){
   if(editBefore)apilaDeshacer(editBefore);
   editing=false;editingHtml=false;if(inline){const updated=cache.cards.find(c=>c.id===sourceCard.id)||null;if(view==='card'){previewCard=updated;if(previewCard)previewList=previewList.map(c=>c.id===previewCard.id?previewCard:c);renderView();attachFrameBridge();}else{currentCard=await tarjetaAlDia(sourceCard.id);renderView();}}else{editingCard=null;view='library';renderView();}
 }
-// Cada día de la semana: jornada entera (cuenta 1 día en los intervalos), media jornada (0,5) o descanso (0).
+// Cada día de la semana: estudio (1) o descanso (0).
 const WD_NAMES={1:'Lunes',2:'Martes',3:'Miércoles',4:'Jueves',5:'Viernes',6:'Sábado',0:'Domingo'};
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 // ===== Tarjetas que fallas mucho (3/12) =====
@@ -1088,12 +1088,12 @@ function openReparto(){if(!root)return;$('.mk-sheet-wrap',root)?.remove();const 
     q('.mk-rep-que').textContent=fuera.n?`${fmt(fuera.n)} nueva${fuera.n===1?'':'s'} de ${fuera.decks.length===1?'1 mazo':`${fuera.decks.length} mazos`}`:fresh||late?[fresh&&`${fmt(fresh)} sin empezar`,late&&`${fmt(late)} atrasada${late===1?'':'s'}`].filter(Boolean).join(' · '):'No tienes tarjetas sin empezar';
     q('[data-r=preguntas]').hidden=!fresh;if(!fresh&&!late)apply.textContent='Listo';},40);});}
 // Días sueltos (3/12): fechas concretas que cambian el tipo de día (Navidad, un viaje…). Se aplican al momento.
-const DAY_KIND={0:'Descanso',0.5:'Media jornada',1:'Jornada entera'};
+const DAY_KIND={0:'Descanso',1:'Estudio'};
 function upcomingDates(c=cache.settings){const t=todayKey();return Object.entries(c.week?.dates||{}).filter(([k])=>k>=t).sort(([a],[b])=>a<b?-1:1);}
 // Una fecha final a más de medio año lleva el año, para que no se confunda (16/12).
 function fmtFin(k){return fmtDay(k)+(dayNumber(k)-dayNumber(todayKey())>180?' '+k.slice(0,4):'');}
 function fmtDay(k){return new Date(k+'T12:00:00Z').toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});}
-function datesHTML(c){const list=upcomingDates(c);return `<div class="mk-dates"><span class="mk-dates-title">Días sueltos</span><div class="mk-dates-add"><input id="mk-date" type="date" min="${todayKey()}" aria-label="Fecha"><select id="mk-date-kind" aria-label="Tipo de día"><option value="0">Descanso</option><option value="0.5">Media jornada</option><option value="1">Jornada entera</option></select><button class="mk-secondary" data-action="add-date">Añadir</button></div>${list.length?`<ul class="mk-dates-list">${list.map(([k,v])=>`<li><span>${fmtDay(k)}</span><span class="mk-muted">${DAY_KIND[v]??v}</span><button class="mk-icon-btn" data-action="del-date" data-id="${k}" aria-label="Quitar ${fmtDay(k)}">×</button></li>`).join('')}</ul>`:''}</div>`;}
+function datesHTML(c){const list=upcomingDates(c);return `<div class="mk-dates"><span class="mk-dates-title">Días sueltos</span><div class="mk-dates-add"><input id="mk-date" type="date" min="${todayKey()}" aria-label="Fecha"><select id="mk-date-kind" aria-label="Tipo de día"><option value="0">Descanso</option><option value="1">Estudio</option></select><button class="mk-secondary" data-action="add-date">Añadir</button></div>${list.length?`<ul class="mk-dates-list">${list.map(([k,v])=>`<li><span>${fmtDay(k)}</span><span class="mk-muted">${DAY_KIND[v>0?1:0]}</span><button class="mk-icon-btn" data-action="del-date" data-id="${k}" aria-label="Quitar ${fmtDay(k)}">×</button></li>`).join('')}</ul>`:''}</div>`;}
 async function setDayOverride(day,val){const t=todayKey(),dates=Object.fromEntries(Object.entries(cache.settings.week?.dates||{}).filter(([k])=>k>=t));
   if(val==null)delete dates[day];else dates[day]=val;
   const week={...cache.settings.week};if(Object.keys(dates).length)week.dates=dates;else delete week.dates;
@@ -1361,7 +1361,7 @@ const isFsrs=()=>cache.settings.scheduler==='fsrs',isStrict=()=>cache.settings.c
 async function rebalanceAll(){const tz=cache.settings.timezone,changes=rebalanceSchedule(cache.cards,todayKey(),cache.settings.week,{strict:isStrict(),estudio:!isFsrs(),max:maxGap(),timezone:tz});
   if(changes.length){const tx=db.transaction('cards','readwrite'),st=tx.objectStore('cards');for(const ch of changes){const c=cache.cards.find(x=>x.id===ch.id);if(!c)continue;const base=await new Promise(r=>{const q=st.get(c.id);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);})||structuredClone(c);base.dueDay=ch.dueDay;base.dueAt=instantForDayStart(ch.dueDay,tz);base.dueGap=!base.lastAnsweredAt?null:isFsrs()?elapsedEffectiveDays(base.lastAnsweredAt,base.dueAt,cache.settings.week,tz,true):diasDeEstudio(localDayKey(base.lastAnsweredAt,tz),ch.dueDay,cache.settings.week);base.revision=(base.revision||0)+1;st.put(base);}await txDone(tx);}
   if(cache.settings.needsRebalance)await coleccion.ajustar({needsRebalance:false});if(changes.length)await loadCache();return changes.length;}
-// «Ampliar jornada»: en media jornada o en descanso, adelanta repasos que ya están casi maduros (≥ 85 % de su intervalo).
+// «Estudiar hoy»: en un día de descanso, adelanta repasos que ya están casi maduros (≥ 85 % de su intervalo).
 function extendRoom(){const f=effectiveFactor(todayKey(),cache.settings.week);return Math.max(0,Math.round((1-f-(sesion.fila?.extended||0))*100)/100);}
 // Qué se añade: repasos casi maduros (los más maduros primero) y, como en un día normal, nuevas según tu límite.
 // share = parte de lo que queda por ampliar hoy (descanso: media = la mitad, entera = todo; sábado a media: completar = todo).
@@ -1372,7 +1372,7 @@ function extendPlan(amount){const scope=sesion.ambito.size?currentDeckCardsFor(d
   const lim=newCfg(today).globalNewLimit,introduced=cache.cards.filter(c=>empezada(c,today)).length;
   const newCount=lim==null?Math.ceil(fresh.length*share):Math.max(0,Math.ceil(lim*amount)-introduced);
   return {cand:[...ripe.slice(0,Math.ceil(ripe.length*share)),...fresh.slice(0,newCount)]};}
-function extendHTML(){const room=extendRoom();if(room<=0||!sesion.fila)return '';const opts=room>=1?[[.5,'Estudiar media jornada'],[1,'Estudiar jornada entera']]:[[room,'Ampliar a jornada entera']];
+function extendHTML(){const room=extendRoom();if(room<=0||!sesion.fila)return '';const opts=[[room,'Estudiar hoy']];
   const btns=opts.map(([a,l])=>{const n=extendPlan(a).cand.length;return n?`<button class="mk-secondary" data-action="extend-day" data-amount="${a}">${l} · ${n} tarjeta${n===1?'':'s'}</button>`:'';}).join('');
   return btns?`<div class="mk-extend">${btns}</div>`:'<p class="mk-muted">Ahora mismo no hay repasos que se puedan adelantar sin perjudicar el aprendizaje.</p>';}
 async function extendDay(amount){if(!sesion.fila||!(amount>0))return;const {cand}=extendPlan(amount);if(!cand.length){toast('No hay repasos que adelantar ahora mismo');return;}

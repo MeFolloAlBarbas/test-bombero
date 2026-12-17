@@ -21,6 +21,8 @@ export function consejoJulio({nuevas,fin,semana,hoy=new Date()}){const h=new Dat
   let dias=0;for(let d=new Date(h.getTime()+DAY);d<j;d=new Date(d.getTime()+DAY))dias+=Math.max(0,Number(semana?.[d.getDay()])||0);
   const hace=Math.ceil(Number(nuevas)/Math.max(1,dias));return {julio,aTiempo:!!fin&&fin<julio,nuevasDia:hace,cargaDia:hace*CARGA_POR_NUEVA};}
 const diasSemana=s=>[1,2,3,4,5,6,0].filter(k=>Number(s?.[k])>0).length;
+// Una semana guardada con medias jornadas (quitadas el 17/12) pasa a días enteros.
+const sinMedias=s=>Object.fromEntries([1,2,3,4,5,6,0].filter(k=>s?.[k]!=null).map(k=>[k,Number(s[k])>0?1:0]));
 const peso=s=>[1,2,3,4,5,6,0].reduce((a,k)=>a+Math.max(0,Number(s?.[k])||0),0);
 const clave=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const desdeClave=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);};
@@ -33,7 +35,7 @@ export function planGuiado({cartas=5000,tarjetas=null,minutos=null,semana={1:1,2
   const opciones=TOPES.map(t=>({tope:t,alDia:alDia(t),fallos:(fs?FALLOS_FSRS:FALLOS)[t],cabe:cabe(t)}));
   const cabe16=cabe(16),elegido=Number(tope)>=2?Number(tope):(cabe16?16:(TOPES.find(cabe)||45));
   const nuevas=Math.max(5,Math.min(cartas,Number(nuevasDia)||Math.floor(cap/CARGA_POR_NUEVA)));
-  // Día en que terminan las nuevas, contando la jornada de cada día (media jornada = la mitad de nuevas).
+  // Día en que terminan las nuevas, contando solo los días de estudio.
   const finCon=nd=>{let quedan=cartas,d=new Date(hoy0);for(let i=0;i<6000&&quedan>0;i++){d=new Date(d.getTime()+DAY);const f=Math.max(0,Number(semana[d.getDay()])||0);quedan-=nd*f;if(quedan<=0)return clave(d);}return null;};
   const fin=finCon(nuevas);
   const prev=[];for(let i=1;i<=16;i++){const x=new Date(hoy0.getTime()+i*DAY),f=Math.max(0,Number(semana[x.getDay()])||0);
@@ -78,7 +80,7 @@ export function abrirGuiado(root,inicial={}){return new Promise(resolve=>{
   const temario=inicial.temario&&!inicial.temario.completo?inicial.temario:null;
   // Método (12/12, Pedro): al repetir el cuestionario se pregunta, con el que ya usa marcado; la primera vez, Monkey sin preguntar.
   const preguntaMetodo=!!inicial.preguntarMetodo;
-  const st={metodo:inicial.metodo==='fsrs'?'fsrs':'monkey',cartas:Number(inicial.cartas)||0,paso:preguntaMetodo?6:Number(inicial.cartas)>0?2:0,n:inicial.n||null,t:inicial.tarjetas||null,semana:{1:1,2:1,3:1,4:1,5:1,6:1,0:0,...(inicial.semana||{})},tope:preguntaMetodo&&TOPES.includes(Number(inicial.tope))?Number(inicial.tope):null/* la primera vez, el que pida la carga elegida */};
+  const st={metodo:inicial.metodo==='fsrs'?'fsrs':'monkey',cartas:Number(inicial.cartas)||0,paso:preguntaMetodo?6:Number(inicial.cartas)>0?2:0,n:inicial.n||null,t:inicial.tarjetas||null,semana:{1:1,2:1,3:1,4:1,5:1,6:1,0:0,...sinMedias(inicial.semana)},tope:preguntaMetodo&&TOPES.includes(Number(inicial.tope))?Number(inicial.tope):null/* la primera vez, el que pida la carga elegida */};
   delete st.semana.dates;st.aj={};
   const w=document.createElement('div');w.className='mk-sheet-wrap mk-guiado-wrap';
   w.innerHTML='<div class="mk-sheet mk-guiado" role="dialog" aria-modal="true" aria-label="Configurar Monkey"></div>';
@@ -103,7 +105,7 @@ export function abrirGuiado(root,inicial={}){return new Promise(resolve=>{
     else if(st.paso===0)cuerpo=titulo('¿Cuántas tarjetas vas a estudiar?')+`<div class="mk-g-list">${[['a','Menos de 3.000'],['b','3.000 – 10.000'],['c','Más de 10.000'],['d','No lo sé']].map(([v,l])=>opt(st.n===v,`<span>${l}</span>`,`data-n="${v}"`)).join('')}</div>`;
     else if(st.paso===1)cuerpo=titulo('¿Cuántas tarjetas al día puedes hacer?')+`<div class="mk-g-list">${CARGAS.map(v=>{const q=planGuiado({cartas:st.cartas||CARTAS[st.n||'d'],tarjetas:v,semana:st.semana,tope:preguntaMetodo?st.tope:null,metodo:st.metodo});
       return cargaOpt(v,st.t===v,q.luegoNoCabe?'No te da para repasarlas todas':`Acabas en ${mesDe(q.fin)}`,q.luegoNoCabe?`Al final te tocarían ≈ ${fmt(q.despues)} al día`:`Repaso, como mucho cada ${q.tope} días`,q.luegoNoCabe);}).join('')}${cargaOpt(0,st.t===0,`Empieza con ${fmt(TARJETAS_POR_DEFECTO)}`,'Lo puedes cambiar cuando quieras')}</div>`;
-    else if(st.paso===2)cuerpo=titulo('¿Qué días estudias?')+`<div class="mk-g-week">${[1,2,3,4,5,6,0].map(k=>{const v=Number(st.semana[k]);return `<button type="button" class="mk-g-day ${v===1?'full':v===.5?'half':'rest'}" data-d="${k}" aria-label="${NOMBRE[k]}: ${v===1?'jornada entera':v===.5?'media jornada':'descanso'}">${LETRA[k]}</button>`;}).join('')}</div><div class="mk-g-leg"><span><i class="mk-g-sw full"></i>Entera</span><span><i class="mk-g-sw half"></i>Media</span><span><i class="mk-g-sw rest"></i>Descanso</span></div>`;
+    else if(st.paso===2)cuerpo=titulo('¿Qué días estudias?')+`<div class="mk-g-week">${[1,2,3,4,5,6,0].map(k=>{const v=Number(st.semana[k]);return `<button type="button" class="mk-g-day ${v>0?'full':'rest'}" data-d="${k}" aria-label="${NOMBRE[k]}: ${v>0?'estudio':'descanso'}">${LETRA[k]}</button>`;}).join('')}</div><div class="mk-g-leg"><span><i class="mk-g-sw full"></i>Estudio</span><span><i class="mk-g-sw rest"></i>Descanso</span></div>`;
     else if(st.paso===4)cuerpo=titulo(preguntaMetodo?'¿Cuánto puede tardar una tarjeta en volver?':'¿Qué prefieres?')+(p.cabe16||!st.t?'':`<p class="mk-g-txt">Con ${fmt(capDe(st.t))} tarjetas al día no te cabe ver cada tarjeta cada 16 días.</p>`)+`<div class="mk-g-list">${p.opciones.map(o=>opt(p.tope===o.tope,`<span class="mk-g-two"><b>${{16:'Olvidar menos',30:'Equilibrado',45:'Repasar menos'}[o.tope]}</b><small class="${o.cabe||!st.t?'':'warn'}">Como mucho cada ${o.tope} días · ≈ ${fmt(o.alDia)} al día · fallas 1 de cada ${o.fallos}</small></span>`,`data-tope="${o.tope}"`)).join('')}</div>`;
     else cuerpo=titulo('Tu plan')+mandosGuiado(p)+`<div data-res>${resultado(p)}</div>`;
     box.innerHTML=`<div class="mk-g-top">${i>0?`<button type="button" class="mk-g-back" data-back aria-label="Atrás">${ICO_ATRAS}</button>`:'<span></span>'}<div class="mk-g-dots">${puntos}</div><span></span></div><div class="mk-g-body">${cuerpo}</div><div class="mk-g-foot">${st.paso===5?'<button type="button" class="mk-g-sec" data-again>Cambiar</button>':''}<button type="button" class="mk-g-pri" data-next ${puede()?'':'disabled'}>${st.paso===5?'Empezar':'Siguiente'}</button></div>`;
@@ -113,7 +115,7 @@ export function abrirGuiado(root,inicial={}){return new Promise(resolve=>{
   box.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
     if(b.dataset.metodo){st.metodo=b.dataset.metodo;pinta();}
     else if(b.dataset.n){st.n=b.dataset.n;pinta();}else if(b.dataset.t){st.t=Number(b.dataset.t);pinta();}
-    else if(b.dataset.d){const k=b.dataset.d,v=Number(st.semana[k]);st.semana={...st.semana,[k]:v===1?.5:v===.5?0:1};pinta();}
+    else if(b.dataset.d){const k=b.dataset.d,v=Number(st.semana[k]);st.semana={...st.semana,[k]:v>0?0:1};pinta();}
     else if(b.dataset.tope){st.tope=Number(b.dataset.tope);pinta();}
     else if(b.hasAttribute('data-back'))ir(-1);else if(b.hasAttribute('data-again')){st.paso=pasos()[0];pinta();}
     else if(b.hasAttribute('data-next')){if(st.paso===5)fin({...plan(),metodo:st.metodo});else ir(1);}};
@@ -132,7 +134,7 @@ export function abrirGuiado(root,inicial={}){return new Promise(resolve=>{
 export function abrirPlanMazos(root,datos,calcular){return new Promise(resolve=>{
   const temario=datos.temario&&!datos.temario.completo?datos.temario:null;
   if(!root)return resolve(null);root.querySelector('.mk-sheet-wrap')?.remove();
-  const st={paso:'mazos',sel:new Set(datos.mazos.map(m=>m.id)),modo:'vez',ext:true,t:CARGAS.includes(datos.tarjetas)?datos.tarjetas:null,semana:{1:1,2:1,3:1,4:1,5:1,6:1,0:0,...(datos.semana||{})},res:null,fijo:!!datos.tope,porTope:new Map(),calculo:0,listo:false,aj:{},ritmo:null,techo:!!datos.techo};
+  const st={paso:'mazos',sel:new Set(datos.mazos.map(m=>m.id)),modo:'vez',ext:true,t:CARGAS.includes(datos.tarjetas)?datos.tarjetas:null,semana:{1:1,2:1,3:1,4:1,5:1,6:1,0:0,...sinMedias(datos.semana)},res:null,fijo:!!datos.tope,porTope:new Map(),calculo:0,listo:false,aj:{},ritmo:null,techo:!!datos.techo};
   delete st.semana.dates;
   const w=document.createElement('div');w.className='mk-sheet-wrap mk-guiado-wrap';
   w.innerHTML='<div class="mk-sheet mk-guiado" role="dialog" aria-modal="true" aria-label="Cómo quieres estudiar tus mazos"></div>';

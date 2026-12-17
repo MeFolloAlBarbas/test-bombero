@@ -71,9 +71,9 @@ test('techo: lo respondido hoy ocupa su sitio y la lista no cambia mientras se e
   const luego=cards.map(c=>hechas.has(c.id)?{...c,lastAnsweredAt:Date.parse(hoyT+'T10:00:00Z'),dueDay:'2027-01-20'}:c);
   assert.deepEqual([...repartirTecho({cards:luego,day:hoyT,config:cfgT,nuevas:0}).esperan].sort(),[...a].sort());
 });
-test('techo: media jornada, la mitad; y sin límite de nuevas entran las que quepan',()=>{
+test('techo: un 0,5 guardado cuenta entero; y sin límite de nuevas entran las que quepan',()=>{
   const cards=Array.from({length:30},(_,i)=>repaso('c'+i,5,5)),cfg={...cfgT,week:{...semanaT,2:.5}};
-  assert.equal(repartirTecho({cards,day:hoyT,config:cfg}).nuevas,20);assert.equal(repartirTecho({cards,day:hoyT,config:cfgT}).nuevas,70);
+  assert.equal(repartirTecho({cards,day:hoyT,config:cfg}).nuevas,70);assert.equal(repartirTecho({cards,day:hoyT,config:cfgT}).nuevas,70);
 });
 test('techo: en meses de estudio ningún día pasa del techo y casi ninguna tarjeta espera más de un mes',()=>{
   let s=5;const R=()=>(s=s*16807%2147483647)/2147483647,cfg={...cfgT,techoDia:120},N=1800;let cards=Array.from({length:N},(_,i)=>({id:'n'+i,deckId:'a',phase:'new'})),nx=0,peor=0,largas=0,vistas=0;

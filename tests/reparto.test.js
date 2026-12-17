@@ -89,15 +89,14 @@ test('previsión (9/12): cuenta los repasos que generan las nuevas, no solo lo y
   assert.ok(p.reduce((a,d)=>a+d.nuevas,0)<=50+1e-9,'nunca más nuevas de las que hay');
 });
 
-test('v8: la previsión no echa al sábado todo lo del domingo (media jornada, la mitad)',()=>{
+test('v8: la previsión no echa al sábado todo lo del domingo (un sábado a 0,5 cuenta entero)',()=>{
   const week={1:1,2:1,3:1,4:1,5:1,6:.5,0:0},today='2027-01-04';
   const days=['2027-01-04','2027-01-05','2027-01-06','2027-01-07','2027-01-08','2027-01-09'];
   const cards=[];let i=0;for(const d of days)for(let k=0;k<(d==='2027-01-09'?50:100);k++)cards.push({id:'r'+(i++),deckId:'d',phase:'review',nominalInterval:7,dueKind:'calendar',dueDay:d,dueGap:7,lastAnsweredAt:Date.parse(d+'T09:00:00Z')-7*864e5});
   const p=previsionCarga({cards,today,days:16,config:{week,timezone:'Europe/Madrid',maxInterval:16},fail:{new:0,learning:0,review:0}});
-  const seg=p.slice(7,14),sab=seg.find(x=>new Date(x.day+'T12:00:00Z').getUTCDay()===6),lab=seg.filter(x=>x.factor===1);
-  const media=lab.reduce((a,x)=>a+x.total,0)/lab.length;
-  // v11: en días de estudio, la tanda de prueba se reparte también en la semana siguiente; en régimen, el sábado se queda en la mitad.
-  assert.ok(sab.total<=media*.85,`sábado ${sab.total.toFixed(0)} frente a ${media.toFixed(0)} entre semana`);
+  const seg=p.slice(7,14),sab=seg.find(x=>new Date(x.day+'T12:00:00Z').getUTCDay()===6),vie=seg.find(x=>new Date(x.day+'T12:00:00Z').getUTCDay()===5);
+  // v11: en días de estudio, la tanda de prueba se reparte también en la semana siguiente.
+  assert.ok(sab.total>vie.total*.7&&sab.total<vie.total*1.3,`sábado ${sab.total.toFixed(0)} frente a ${vie.total.toFixed(0)} el viernes`);
 });
 
 test('reparto: mover la fecha con prepararReparto da lo mismo que calcular cada plazo desde cero, también con días sueltos',()=>{
