@@ -1326,6 +1326,8 @@ function abreCarta(c,nueva){
   const inclina=ev=>{if(ev.beta==null||ev.gamma==null)return;const n=[ev.gamma,ev.beta];base||=n;if(Math.abs(n[0]-base[0])>60)base=n;base=base.map((b,i)=>b+(n[i]-b)*.01);giro=n.map((v,i)=>(v-base[i])/38)},oye=()=>addEventListener('deviceorientation',inclina),pide=window.DeviceOrientationEvent?.requestPermission;
   // En iPhone hay que pedir permiso, y solo al tocar la carta. Chrome también tiene esa función, pero avisa sin pedirlo.
   if(!quieta){oye();if(pide&&matchMedia('(pointer:coarse)').matches)e.addEventListener('click',()=>{if(!giro)pide.call(DeviceOrientationEvent).then(r=>{if(r==='granted'&&d.isConnected){removeEventListener('deviceorientation',inclina);oye()}}).catch(()=>{})},{once:true})}
+  // Pulsar fuera de la carta también cierra; no si se empezó a arrastrar en ella y se soltó fuera.
+  let fuera=false;d.onpointerdown=ev=>{fuera=!ev.target.closest('button')};d.onclick=ev=>{if(fuera&&!ev.target.closest('button'))d.close()};
   d.querySelector('#kdC').onclick=()=>d.close();const P=d.querySelector('#kdP');if(P)P.onclick=()=>{d.close();ponCarta(puesta?0:c.p)};
   d.onclose=()=>{d.remove();removeEventListener('deviceorientation',inclina);if(nueva&&location.hash==='#perfil')render()};
   document.body.appendChild(d);d.showModal();requestAnimationFrame(mueve);
