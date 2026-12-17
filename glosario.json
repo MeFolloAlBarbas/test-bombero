@@ -15822,5 +15822,126 @@
 "d": "Centro que recibe la información del incidente y establece el hospital de destino.",
 "tema": "Atención sanitaria",
 "f": "Urgencias cardiocirculatorias y respiratorias (Tema 28)"
+},
+{
+"t": "Gaza",
+"a": [
+"gaza"
+],
+"d": "Bucle que queda formado después de hacer un nudo.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura"
+},
+{
+"t": "Flecha",
+"a": [
+"flecha"
+],
+"d": "En una línea de anclaje horizontal, distancia máxima entre la recta que une sus extremos y el cable deformado.",
+"tema": "Trabajos en altura",
+"f": "Manual de trabajos en altura"
+},
+{
+"t": "Decúbito lateral",
+"a": [
+"decúbito lateral"
+],
+"d": "Tumbado de costado.",
+"tema": "Tráfico (APRAT)",
+"f": "Manual DGT-APRAT II"
+},
+{
+"t": "Tabla espinal corta",
+"a": [
+"tabla corta"
+],
+"d": "Tabla que llega de la cabeza a la pelvis. Sujeta la espalda de una víctima sentada antes de pasarla a la tabla larga.",
+"tema": "Tráfico (APRAT)",
+"f": "Manual DGT-APRAT II"
+},
+{
+"t": "Chisquero",
+"a": [
+"chisquero"
+],
+"d": "Útil que da la chispa para encender la llama del soplete de oxicorte.",
+"tema": "Corte y soldadura",
+"f": "Manual de Equipos de corte térmico y soldadura"
+},
+{
+"t": "Distanciador (plasma)",
+"a": [
+"distanciador"
+],
+"d": "Pieza de la punta de la antorcha de plasma que se apoya en el metal y guarda la separación justa con el electrodo.",
+"tema": "Corte y soldadura",
+"f": "Equipos de corte térmico y soldadura (Tema 25), p. 12"
+},
+{
+"t": "Euroconector",
+"a": [
+"Euroconector",
+"euroconector"
+],
+"d": "Conexión roscada en la que se enchufa la antorcha al equipo de plasma.",
+"tema": "Corte y soldadura",
+"f": "Equipos de corte térmico y soldadura (Tema 25), p. 11"
+},
+{
+"t": "Polaridad directa",
+"a": [
+"polaridad directa"
+],
+"d": "Conexión con el electrodo al polo negativo y la masa al positivo: da más energía a la pieza y penetra más.",
+"tema": "Corte y soldadura",
+"f": "Equipos de corte térmico y soldadura (Tema 25), p. 16"
+},
+{
+"t": "AWS",
+"a": [
+"AWS"
+],
+"d": "Sociedad americana de soldadura; su clasificación nombra los electrodos (E-6013, por ejemplo).",
+"tema": "Corte y soldadura",
+"f": "Equipos de corte térmico y soldadura (Tema 25), p. 17"
+},
+{
+"t": "Baño de fusión",
+"a": [
+"baño de fusión"
+],
+"d": "Charco de metal fundido que se forma en la zona donde se corta o se suelda.",
+"tema": "Corte y soldadura",
+"f": "Equipos de corte térmico y soldadura (Tema 25), p. 12"
+},
+{
+"t": "Metal base",
+"a": [
+"Metal base",
+"Material base"
+],
+"d": "El metal de la pieza que se va a soldar.",
+"tema": "Corte y soldadura",
+"f": "Equipos de corte térmico y soldadura"
+},
+{
+"t": "Metal de aportación",
+"a": [
+"Metal de aportación",
+"Material de aportación",
+"Metal de aporte"
+],
+"d": "Metal que se añade al soldar para rellenar la unión; sale del núcleo del electrodo.",
+"tema": "Corte y soldadura",
+"f": "Equipos de corte térmico y soldadura"
+},
+{
+"t": "Apagallamas",
+"a": [
+"apagallamas"
+],
+"d": "Pieza del venteo de un depósito que impide que la llama de fuera entre en él.",
+"tema": "NRBQ",
+"f": "Riesgo NRBQ (Tema 17), pág. 44"
 }
 ]
