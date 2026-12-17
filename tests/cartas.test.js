@@ -17,9 +17,9 @@ test('salvada por el escudo o en blanco: cuenta como recuperada al acertarla des
   assert.equal(puntos({daily:{[H]:{9:{id:'a',a:null,wa:1}}},stats:{a:{ok:1,ko:1}}},byId,()=>false),5);});
 test('una pregunta retirada del banco no quita los puntos de su acierto',()=>{
   assert.equal(puntos({daily:{[H]:{9:{id:'vieja',a:2}}},stats:{vieja:{ok:1,ko:0}}},byId,()=>false),10);});
-test('Comunidad: 10 por acertar, 50 por publicar; entre dispositivos se suma y nunca se pierde ni se repite',()=>{
+test('Comunidad: 10 por acertar, 30 por publicar; entre dispositivos se suma y nunca se pierde ni se repite',()=>{
   const f=globalThis.Progreso.fusionar,A={com:{p:{'2026-12-14':1},a:{7:1}}},B={com:{p:{'2026-12-14':1,'2026-12-21':1},a:{7:1,9:1}}},v=S=>puntos({daily:{},stats:{},...S},byId,()=>false);
-  assert.equal(v(A),60);assert.equal(v(f(A,B)),120);assert.deepEqual(f(A,B).com,f(B,A).com);assert.equal(v(f({},A)),60);assert.equal(v(f(A,{})),60);assert.ok(!('com' in f({},{})));});
+  assert.equal(v(A),40);assert.equal(v(f(A,B)),80);assert.deepEqual(f(A,B).com,f(B,A).com);assert.equal(v(f({},A)),40);assert.equal(v(f(A,{})),40);assert.ok(!('com' in f({},{})));});
 test('los niveles suben de uno en uno, sin saltos atrás, hasta las diez cartas',()=>{
   let a=nivel(0);assert.deepEqual([a.p,a.n,a.de],[0,1,0]);
   for(let x=5;x<=52000;x+=5){const b=nivel(x);assert.ok(b.de>=0&&b.de<b.a,`en ${x}`);assert.ok(b.p===a.p?b.n===a.n||b.n===a.n+1:b.p===a.p+1&&b.n===1&&a.n===20,`en ${x}`);a=b}
