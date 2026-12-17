@@ -86,10 +86,9 @@ test('el único Service Worker conserva Firebase Messaging e incorpora los módu
 
 test('Monkey registra el mismo Service Worker existente para habilitar la caché offline',async()=>{const fs=await import('node:fs');const main=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8');const worker=fs.readFileSync(new URL('../firebase-messaging-sw.js',import.meta.url),'utf8');assert.match(main,/new URL\('\.\.\/firebase-messaging-sw\.js',import\.meta\.url\)/);assert.match(main,/serviceWorker\.register\(workerUrl/);assert.match(worker,/const APP_CACHE = 'tbm-app-shell-v12'/);assert.match(worker,/'monkey\/media-utils\.js'/);assert.match(worker,/notificationclick/);});
 
-test('la biblioteca tiene Añadir con Importar mazo como primera acción y edición manual como acción secundaria',()=>{
+test('Herramientas tiene Tu plan y Añadir, con Importar mazo primero',()=>{
   const main=read('monkey/main.js');
-  assert.match(main,/data-action="add-menu"[^>]*aria-label="Añadir"[^>]*>.*data-action="import">Importar mazo/);
-  assert.match(main,/data-action="create-card">Crear tarjeta/);
+  assert.match(main,/id="mk-menu".*data-action="reparto".*data-action="import".*data-action="create-deck".*data-action="create-card".*data-action="spell-review"/);
   assert.match(main,/data-action="save-card"/);
   assert.match(main,/prepareNoteEdit\(/);
 });
