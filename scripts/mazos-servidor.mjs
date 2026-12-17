@@ -1,10 +1,10 @@
 // Convierte los .apkg publicados en lo que sirve el servidor (servidor/publico). Lo ejecuta el despliegue; nada de esto va al repo.
-// Uso: node scripts/mazos-servidor.mjs <carpeta con los .apkg> [destino]   Los mazos, en servidor/mazos.json.
+// Uso: node scripts/mazos-servidor.mjs <carpeta con los .apkg> [destino]   Salen todos los de temario/mazos/indice.json.
 // Usa el importador de Monkey: cada tarjeta sale con el mismo id y el mismo texto que al importar el archivo a mano.
 import fs from 'node:fs';import path from 'node:path';import {createHash} from 'node:crypto';
 import {analyzeAnkiFile} from '../monkey/anki-import.js';import {huella,compacta,CONTENIDO} from '../monkey/plataforma.js';
 const raiz=new URL('..',import.meta.url),lee=f=>JSON.parse(fs.readFileSync(new URL(f,raiz),'utf8')),POR_BLOQUE=20;
-export async function generar(origen,destino,{elegidos=lee('servidor/mazos.json'),indice=lee('temario/mazos/indice.json'),cambios=f=>f?lee('temario/mazos/'+f.split('/').map(encodeURIComponent).join('/')).versiones:[]}={}){
+export async function generar(origen,destino,{indice=lee('temario/mazos/indice.json'),elegidos=indice.map(m=>m.nombre.replace(/\.apkg$/,'')),cambios=f=>f?lee('temario/mazos/'+f.split('/').map(encodeURIComponent).join('/')).versiones:[]}={}){
   fs.rmSync(destino,{recursive:true,force:true});fs.mkdirSync(path.join(destino,'m'),{recursive:true});const salen=[],oficiales=[];
   const pon=(f,x)=>{const p=path.join(destino,f);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,JSON.stringify(x));};
   for(const nombre of elegidos)if(!indice.some(m=>m.nombre===nombre+'.apkg'))throw new Error(`«${nombre}» no está en el índice.`);
