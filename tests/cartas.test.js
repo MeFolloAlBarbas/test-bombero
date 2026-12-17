@@ -2,7 +2,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import '../dia.js';import '../ranking.js';import '../progreso.js';import '../cartas.js';
 import fs from 'node:fs';
-const {puntos,nivel,leer,escribir,MAX}=globalThis.Cartas,Q={a:{c:0},b:{c:1},d:{c:2}},byId=id=>Q[id];
+const {puntos,nivel,leer,ganadas,escribir,MAX}=globalThis.Cartas,Q={a:{c:0},b:{c:1},d:{c:2}},byId=id=>Q[id];
 const H='2026-12-15';
 test('puntos: acierto 10, recuperada 5, día completo 20; repetir y fallar no cambian nada',()=>{
   const S={daily:{[H]:{9:{id:'a',a:0},10:{id:'b',a:0}}},stats:{a:{ok:1,ko:0},b:{ok:0,ko:1}}};
@@ -36,14 +36,15 @@ test('ritmo: cuesta con solo las gratuitas y va bien respondiendo a diario',()=>
   assert.ok(semanas(a,10)>1.5*semanas(d,10),'200 un solo día cunden menos que 40 cada día');});
 if(process.env.RITMO)for(const [n,p] of Object.entries(PERFILES))console.log(n.padEnd(32),String(Math.round(p)).padStart(5),Array.from({length:10},(_,i)=>semanas(p,i+1)).join(' · '));
 test('la carta del ranking: lo que no tenga su forma se ignora',()=>{
-  assert.deepEqual(leer(escribir(4,321,12)),{p:4,ok:321,r:12});
-  for(const c of ['',undefined,'0.5.1','11.5.1','4.x.1','4.1.1)"','4.1.1.1'])assert.equal(leer(c),null,String(c));});
+  assert.deepEqual(leer(escribir(4,321,12,6)),{p:4,ok:321,r:12});assert.deepEqual(leer('4.321.12'),{p:4,ok:321,r:12},'fila de antes');
+  assert.deepEqual(['4.321.12.6','0.5.1.3','4.321.12','0.5.1','',undefined,'2.1.1.99'].map(ganadas),[6,3,4,0,0,0,0],'cuenta las conseguidas, aunque no lleve ninguna puesta');
+  for(const c of ['',undefined,'0.5.1','11.5.1','4.x.1','4.1.1)"','4.1.1.1.1'])assert.equal(leer(c),null,String(c));});
 test('envío: la carta va en la fila solo si la hay, y las reglas la dejan pasar',()=>{
   const R=globalThis.Ranking.crear({ahora:()=>({key:'2026-12-17',hour:12,min:0}),ids:()=>undefined}),w={'2026-12-14':{neta:1,resp:1}};
   assert.ok(!R.envio('p1','Ana',w).campos.some(([r])=>r[2]==='c'));
   const e=R.envio('p1','Ana',w,'4.321.12');assert.deepEqual(e.campos.find(([r])=>r[2]==='c'),[['p','p1','c'],'4.321.12']);assert.equal(e.nuevo.p.p1.c,'4.321.12');
   const regla=/function filaOk[\s\S]*?hasOnly\(\[(.*?)\]\)[\s\S]*?get\('c',''\)\.size\(\) <= (\d+)/.exec(fs.readFileSync(new URL('../firestore.rules',import.meta.url),'utf8'));
-  for(const campo of Object.keys(e.nuevo.p.p1))assert.ok(regla[1].includes(`'${campo}'`),campo);assert.ok(escribir(10,999999,9999).length<=+regla[2]);});
+  for(const campo of Object.keys(e.nuevo.p.p1))assert.ok(regla[1].includes(`'${campo}'`),campo);assert.ok(escribir(10,999999,9999,10).length<=+regla[2]);});
 test('dos dispositivos: gana la carta puesta más tarde y lo descubierto no se pierde',()=>{
   const f=globalThis.Progreso.fusionar,A={carta:{p:3,t:20,v:3}},B={carta:{p:1,t:10,v:4}};
   assert.deepEqual(f(A,B).carta,{p:3,t:20,v:4});assert.deepEqual(f(B,A).carta,{p:3,t:20,v:4});
