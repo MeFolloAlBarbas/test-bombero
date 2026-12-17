@@ -760,9 +760,9 @@
   "nombre": "Vehículos del SEI α.apkg",
   "mazo": "Proyecto α::Vehículos del SEI α",
   "tipo": "principal",
-  "tarjetas": 231,
-  "actualizado": "2026-12-16",
-  "version": "1.3",
+  "tarjetas": 169,
+  "actualizado": "2026-12-17",
+  "version": "1.4",
   "cambios": "cambios/Vehículos del SEI α.json",
   "id": "1796064099421"
  },
