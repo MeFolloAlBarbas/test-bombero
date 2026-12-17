@@ -2161,16 +2161,20 @@ function comCopia(){try{const c=JSON.parse(lsGet('com-copia')||'null');return c&
 function comPuntos(id,de='.com-o .ok'){if(COM.pid!==PID||!cartasHay())return;const c=S.com||{},p={...c.p},a={...c.a},m={...c.m},n=()=>[p,a,m].reduce((t,o)=>t+Object.keys(o).length,0),n0=n(),antes=miNivel();
   for(const x of COM.d.preguntas)if(x.suya)p[x.sem]=1;else{if(x.c!=null&&x.mia===x.c)a[x.id]=1;if(x.voto===1)m[x.id]=1}
   if(n()===n0)return;S.com={p,a,m};save();const o=app.querySelector(`.com-p[data-id="${id}"]`);subeNivel(antes,o?.querySelector('.com-o'),o?.querySelector(de))}
-function comPinta(){comGuarda();if(location.hash!=='#comunidad')return;const {preguntas:L,mejor:m,sem}=COM.d,mia=L.some(p=>p.suya&&p.sem===sem);
+// Con ids, solo cambian esas preguntas: repintarlas todas les quita el alto ya medido (content-visibility) y la pantalla pega saltos.
+function comPinta(...ids){comGuarda();if(location.hash!=='#comunidad')return;
+  const una=ids.filter(Boolean).map(id=>[app.querySelector(`.com-p[data-id="${id}"]`),COM.d.preguntas.find(x=>x.id===id)]);
+  if(una.length&&una.every(([a,p])=>a&&p)){for(const [a,p] of una){a.insertAdjacentHTML('afterend',comHTML(p));a.nextElementSibling.style.contentVisibility='visible';a.remove()}return}
+  const {preguntas:L,mejor:m,sem}=COM.d,mia=L.some(p=>p.suya&&p.sem===sem);
   app.innerHTML=`<div class="com"><h2 class="sr">Comunidad</h2><div class="com-cab">${comOnda()}${mia?'':`<button type="button" class="com-pri" data-a="nueva">${comSvg('<path stroke-width="2.4" d="M12 5v14M5 12h14"/>')}Publicar</button>`}</div>${COM_NOTA}
   ${m?`<button type="button" class="com-mejor" data-a="mejor" data-n="${m.id}" style="${comPal(m.t)}">${comEsquina(m.t)}<small>La mejor de la semana pasada</small><b>${esc(m.q)}</b><span>${cara(m.pid,m.n)}${esc(m.n||'Alguien')}${comSvg(CORAZON)}${m.si}</span></button>`:''}
   ${L.map(comHTML).join('')||'<p class="empty">Todavía no hay preguntas. Publica la primera.</p>'}</div>`;
   app.querySelector('.com').onclick=comClic}
 // El corazón cambia al tocarlo, sin esperar al servidor; si no se guarda, vuelve a como estaba.
 async function comCorazon(p,foco){const {voto,si}=p,v=voto===1?0:1;
-  Object.assign(p,{voto:v,si:si+(v?1:-1)});COM.nueva=0;COM.late=v?p.id:0;if(v)vib(15);comPinta();COM.late=0;foco();
+  Object.assign(p,{voto:v,si:si+(v?1:-1)});COM.nueva=0;COM.late=v?p.id:0;if(v)vib(15);comPinta(p.id);COM.late=0;foco();
   try{const r=await comApi('/votar',{id:p.id,v});Object.assign(p,r.pregunta);comPuntos(p.id,'.com-v [data-a=votar]')}   // sin repintar: cortaría el latido
-  catch(x){Object.assign(p,{voto,si});if(!app.querySelector('.com-f'))comPinta();aviso(x.message)}}
+  catch(x){Object.assign(p,{voto,si});if(!app.querySelector('.com-f'))comPinta(p.id);aviso(x.message)}}
 // Dos toques seguidos con el dedo en una pregunta le dan el corazón (nunca lo quitan), y sale uno grande donde se toca.
 async function comDoble(e){const art=e.target.closest('.com-p'),id=art?+art.dataset.id:0,seg=id&&COM.toque?.id===id&&e.timeStamp-COM.toque.t<350;
   COM.toque=seg?null:{id,t:e.timeStamp};if(!seg||!matchMedia('(pointer:coarse)').matches)return;
@@ -2185,14 +2189,14 @@ async function comClic(e){const foto=e.target.closest('button.cara');if(foto){CO
   if(a==='nueva')return comNueva();
   if(a==='editar')return comEdita(p);
   if(a==='mejor'){const x=app.querySelector(`.com-p[data-id="${+b.dataset.n}"]`);if(x){app.querySelector('.com').classList.add('todo');/* con los tamaños reales, para caer justo en ella */x.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}return}
-  if(a==='menu'){COM.men=COM.men===p.id?0:p.id;comPinta();foco('.com-mas');return}
-  if(a==='explica'){if(!COM.exp.delete(p.id))COM.exp.add(p.id);COM.nueva=0;comPinta();foco('.com-ex');return}
+  if(a==='menu'){const antes=COM.men;COM.men=antes===p.id?0:p.id;comPinta(antes!==p.id&&antes,p.id);foco('.com-mas');return}
+  if(a==='explica'){if(!COM.exp.delete(p.id))COM.exp.add(p.id);COM.nueva=0;comPinta(p.id);foco('.com-ex');return}
   if(COM.ocup)return;COM.ocup=true;
   if(a==='votar')try{return await comCorazon(p,()=>foco('.com-v button'))}finally{COM.ocup=false}
   art.setAttribute('aria-busy','true');
   try{const r=await comApi('/'+a,{id:p.id,...(a==='responder'?{o:+b.dataset.o}:a==='denunciar'?{motivo:b.dataset.m}:{})});
     COM.d.preguntas=r.borrada?COM.d.preguntas.filter(x=>x!==p):COM.d.preguntas.map(x=>x===p?r.pregunta:x);if(a==='denunciar')aviso('Denuncia enviada');if(r.borrada){aviso('Pregunta borrada');if(COM.d.mejor?.id===p.id)COM.d.mejor=null}
-    COM.nueva=a==='responder'?p.id:0;if(a==='responder')COM.exp.add(p.id),vib(+b.dataset.o===r.pregunta.c?20:[30,40,30]);COM.men=0;comPinta();if(a==='responder'){foco('.com-v button');comPuntos(p.id)}}
+    COM.nueva=a==='responder'?p.id:0;if(a==='responder')COM.exp.add(p.id),vib(+b.dataset.o===r.pregunta.c?20:[30,40,30]);{const antes=COM.men;COM.men=0;if(r.borrada)comPinta();else comPinta(antes!==p.id&&antes,p.id)}if(a==='responder'){foco('.com-v button');comPuntos(p.id)}}
   catch(x){art.removeAttribute('aria-busy');aviso(x.message)}finally{COM.ocup=false}}
 async function comunidad(){run=null;homeBtn.hidden=true;if(COM.pid!==PID){COM.d=comCopia();COM.t=0;COM.pid=PID}else if(app.querySelector('.com-f'))return;   // volver a la pestaña no borra lo que se está escribiendo
   if(!app.querySelector('.com')||!COM.d){window.scrollTo(0,0);COM.men=0;COM.exp.clear()}
