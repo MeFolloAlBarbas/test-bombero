@@ -94,15 +94,10 @@ test('la biblioteca tiene Añadir con Importar mazo como primera acción y edici
   assert.match(main,/prepareNoteEdit\(/);
 });
 
-test('Añadir al reparto sube la versión del plan para que llegue al otro dispositivo',()=>{
+test('el plan viaja entre dispositivos y gana el más reciente',()=>{
   const main=read('monkey/main.js'),sync=read('monkey/sync.js');
-  assert.match(main,/async function applyAddPlan\(r,extraDecks\)\{const p=cache\.settings\.loadPlan,today=todayKey\(\),now=Date\.now\(\);/);
-  assert.match(main,/async function applyAddPlan[\s\S]*?createdAt:now,v:2,addedAt:now\}/,'los mazos nuevos deben nacer como versión posterior del reparto');
-  assert.match(main,/today>p\.end\)\{await saveLoadPlan\(\{removed:true,createdAt:Date\.now\(\),v:2\}\)/,'al terminar el plazo el reparto también se retira con fecha nueva');
-  assert.match(main,/if\(p\.v!==2\)\{await saveLoadPlan\(\{\.\.\.p,v:2,createdAt:Date\.now\(\)\}\);p=cache\.settings\.loadPlan;\}/,'los repartos antiguos se migran una sola vez');
-  assert.match(sync,/const SETTINGS_KEYS=.*'loadPlan'/);
-  assert.match(sync,/newerPlan\(cur,r\.s\?\.loadPlan\)/,'el plan sigue eligiéndose por su fecha en la sincronización');
-  assert.match(sync,/local\.v===2&&remote\.v===2&&local\.start&&local\.start===remote\.start/,'los mazos añadidos en dos dispositivos se unen');
+  assert.match(main,/loadPlan:\{v:3,modo:v\.modo,orden:v\.orden,fuera:\[\.\.\.v\.fuera\],createdAt:Date\.now\(\)\}/);
+  assert.match(sync,/const SETTINGS_KEYS=.*'loadPlan'/);assert.match(sync,/newerPlan\(cur,r\.s\?\.loadPlan\)/);
 });
 
 test('las versiones de aplicación, archivo de versión y caché del Service Worker permanecen alineadas',()=>{
