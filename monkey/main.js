@@ -929,15 +929,16 @@ function resumenPlan(){const s=cache.settings,n=s.globalNewLimit,pd=planDecks(),
   return {titulo:n==null?'Todas las nuevas que haya':`${n} nuevas al día`,detalle:[fin&&`Todas dentro el ${fmtFin(fin)}`,`Cada tarjeta vuelve como mucho a los ${maxGap()} días`,techo&&`Techo de ${techo} al día`].filter(Boolean).join(' · ')};}
 const nombreMazo=d=>String(d?.name||'').split('::').pop().trim();
 function extParaMazo(d){const e=extDe(d.id);if(e)return e;const s=sugerenciasExt().find(x=>x.main.id===d.id);return s?s.ext:null;}
+const enchufada=(x,id)=>x.extOf===id&&!!x.extOn;
 function datosMazos(){const today=todayKey(),nuevas=new Map();for(const c of cache.cards)if(c.phase==='new'&&classifyCard(c,today))nuevas.set(c.deckId,(nuevas.get(c.deckId)||0)+1);
   const orden=flattenDeckTree(buildTree(cache.decks)),porId=new Map(cache.decks.filter(d=>!d.deletedAt).map(d=>[d.id,d]));
   const mazos=orden.map(id=>porId.get(id)).filter(d=>d&&!d.extOf&&!/^extensi[oó]n\s+de\s/i.test(nombreMazo(d))&&(nuevas.get(d.id)||0)>0)
-    .map(d=>{const e=extParaMazo(d);return {id:d.id,nombre:nombreMazo(d),nuevas:nuevas.get(d.id)||0,ext:e?{id:e.id,nuevas:nuevas.get(e.id)||0}:null};});
+    .map(d=>{const e=extParaMazo(d);return {id:d.id,nombre:nombreMazo(d),nuevas:nuevas.get(d.id)||0,ext:e?{id:e.id,nuevas:nuevas.get(e.id)||0,on:enchufada(e,d.id)}:null};});
   return {mazos,tarjetas:tarjetasDia()};}
 const campoTope=()=>cache.settings.scheduler==='fsrs'?'fsrsMaxInterval':'maxInterval',LIMITE_PLAN='2028-09-30';// tope de Pedro (16/12)
 const prepararPlan=(deckIds,{week=cache.settings.week,tope=maxGap()}={})=>prepararReparto({cards:cache.cards,today:todayKey(),config:{...cache.settings,week,[campoTope()]:tope},fail:failRates(),introducedToday:introducedToday(),deckIds});
 // Mazos elegidos en el cuestionario, con sus extensiones o sin ellas.
-function idsDe(e){const ids=new Set(e.decks);for(const id of e.decks){const x=extParaMazo(cache.decks.find(d=>d.id===id)||{});if(x){if(e.ext)ids.add(x.id);else ids.delete(x.id);}}return ids;}
+function idsDe(e){const ids=new Set(e.decks);for(const id of e.decks){const x=extParaMazo(cache.decks.find(d=>d.id===id)||{});if(x){if(e.ext??enchufada(x,id))ids.add(x.id);else ids.delete(x.id);}}return ids;}
 // La primera vez se propone solo el domingo libre (Pedro, 16/12).
 const semanaInicial=()=>cache.settings.schedulerChosen?cache.settings.week:{...cache.settings.week,0:0};
 // Para cada número de tarjetas al día, con cuántas nuevas cabe y cuándo se acaba. Es lo que enseña «¿Cuántas tarjetas al día puedes
@@ -964,17 +965,17 @@ async function temarioImportado(){const I=await leerIndiceMazos();if(!I)return n
 function tarjetasDia(){const t=Number(cache.settings.tarjetasDia);if(t>0)return t;const m=Number(cache.settings.minutosDia);return m>0?Math.round(m/60*400):null;}
 // Guarda el plan. «e»: lo contestado en el cuestionario, si viene de ahí.
 async function guardarPlan(v,e){const s=cache.settings,antes=maxGap(),cambia=[1,2,3,4,5,6,0].some(k=>Number(v.week[k]??1)!==Number(s.week?.[k]??1));
-  if(e)for(const id of e.decks){const x=extParaMazo(cache.decks.find(d=>d.id===id)||{});if(!x)continue;if(e.ext){if(x.extOf!==id)await unirExt(x.id,id);await enchufar(x.id,true);}else if(x.extOf===id&&x.extOn)await enchufar(x.id,false);}
+  if(e)for(const id of e.decks){const x=extParaMazo(cache.decks.find(d=>d.id===id)||{});if(!x)continue;const on=e.ext??enchufada(x,id);if(x.extOf!==id)await unirExt(x.id,id);await enchufar(x.id,on);}
   await coleccion.ajustar({week:v.week,globalNewLimit:v.n,[campoTope()]:v.tope,techoDia:v.techo,schedulerChosen:true,...(e?{tarjetasDia:e.tarjetas}:{}),calendarConfigVersion:(s.calendarConfigVersion||1)+(cambia?1:0),loadPlan:{v:3,modo:v.modo,orden:v.orden,fuera:[...v.fuera],createdAt:Date.now()}});
   if(cambia||maxGap()!==antes)await capStrict();if(cambia)await rebalanceAll();
   await loadCache();await sesion.completarNuevas(todayKey()).catch(()=>{});sync?.schedule?.();}
 // Pantalla «Tu plan»: nuevas al día y fecha final son el mismo mando visto de dos formas. El gráfico va por semanas y llega hasta que la
 // carga se estabiliza. Devuelve true si se guarda. «e»: propuesta del cuestionario.
 async function abrirPlan(e=null){if(!root)return false;$('.mk-sheet-wrap',root)?.remove();const s=cache.settings,p=planFijo(),today=todayKey(),fs=s.scheduler==='fsrs',temario=await temarioImportado();if(!root)return false;
-  const fmt=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'}),mazos=datosMazos().mazos,conExtension=m=>!!m.ext&&(e?e.ext:!sinEnchufar().has(m.ext.id));
+  const fmt=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'}),mazos=datosMazos().mazos,conExtension=m=>!!m.ext&&(e?e.ext??m.ext.on:!sinEnchufar().has(m.ext.id));
   const v={week:{...(e?semanaInicial():s.week)},tope:e?.tope||maxGap(),techo:Number(s.techoDia)||0,modo:e?.modo||p?.modo||'vez',orden:e?.decks||(p?.orden?.length?p.orden:mazos.map(m=>m.id)),fuera:new Set(e?mazos.filter(m=>!e.decks.includes(m.id)).flatMap(m=>[m.id,m.ext?.id].filter(Boolean)):p?.fuera||[])};
   let ultimoTecho=v.techo||e?.tarjetas||tarjetasDia()||800,plan=null,last=null,sem=[],cuadro=0,espera=0;
-  const dentro=()=>{const no=sinEnchufar(),ids=new Set(cache.decks.filter(d=>!d.deletedAt&&!no.has(d.id)).map(d=>d.id));if(e)for(const m of mazos)if(m.ext)e.ext?ids.add(m.ext.id):ids.delete(m.ext.id);for(const id of v.fuera)ids.delete(id);return ids;};
+  const dentro=()=>{const no=sinEnchufar(),ids=new Set(cache.decks.filter(d=>!d.deletedAt&&!no.has(d.id)).map(d=>d.id));if(e)for(const m of mazos)if(m.ext)(e.ext??m.ext.on)?ids.add(m.ext.id):ids.delete(m.ext.id);for(const id of v.fuera)ids.delete(id);return ids;};
   const cuantas=()=>{const ids=dentro();return cache.cards.filter(c=>ids.has(c.deckId)&&esNueva(c,today)).length;};
   const sin=cuantas();v.n=e?e.nuevas||nuevasPara(sin,LIMITE_PLAN,v.week):s.globalNewLimit??nuevasPara(sin,metaJulio(),v.week);
   const paso=(k,txt)=>`<div class="mk-cfg-step"><button type="button" data-${k}="-1" aria-label="${txt}: menos">−</button><output data-v="${k}"></output><button type="button" data-${k}="1" aria-label="${txt}: más">+</button></div>`;
