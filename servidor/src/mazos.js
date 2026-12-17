@@ -39,7 +39,11 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
       return responder({ con: (await db.prepare('SELECT pid FROM maz_acceso').all()).results.map(x => x.pid) });
     }
     if (req.method === 'GET' && ruta === '/oficiales') return new Response((await archivo(env, 'oficiales.json')).body, { headers: cabeceras });   // solo ids: vale también para quien importa los archivos a mano
-    const puede = !!await db.prepare('SELECT 1 AS si FROM maz_acceso WHERE pid = ?1').bind(y.pid).first() || await esAdmin(y);
+    const hay = t => db.prepare(`SELECT 1 AS si FROM ${t} WHERE pid = ?1`).bind(y.pid).first();
+    let dueno = !!await hay('maz_duenos'); const dado = !dueno && !!await hay('maz_acceso');
+    // Quien entra con acceso dado no es el administrador casi nunca: se le pregunta a Firebase solo al abrir.
+    if (!dueno && (!dado || ruta === '') && await esAdmin(y)) { dueno = true; await db.prepare('INSERT INTO maz_duenos VALUES (?1) ON CONFLICT DO NOTHING').bind(y.pid).run(); }
+    const puede = dueno || dado;
     if (req.method === 'GET' && ruta === '') return responder({ acceso: puede, mazos: puede ? await leer(env, 'mazos.json') : [] });
     if (!puede) throw new Fallo(403, 'No tienes acceso a este mazo.');
     const sk = req.method === 'POST' ? b.sk : url.searchParams.get('sk');
@@ -53,9 +57,9 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
     const dadas = new Set(); let hoy = 0;
     for (const r of results) { const L = JSON.parse(r.ids); if (r.mazo === sk) L.forEach(x => dadas.add(x)); if (r.dia === fecha) hoy += L.length; }
     // Volver a pedir una ya entregada (otro dispositivo, una corrección) no cuenta.
-    const nuevas = pedidas.filter(id => !dadas.has(id)).slice(0, Math.max(0, TOPE - hoy)), van = pedidas.filter(id => dadas.has(id)).concat(nuevas);
+    const nuevas = pedidas.filter(id => !dadas.has(id)).slice(0, dueno ? TANDA : Math.max(0, TOPE - hoy)), van = pedidas.filter(id => dadas.has(id)).concat(nuevas);
     const bloques = await Promise.all([...new Set(van.map(id => donde[id]))].map(n => leer(env, `${sk}/b${n}.json`))), todo = Object.assign({}, ...bloques);
-    if (nuevas.length) await db.prepare(`INSERT INTO maz_entregas (pid, dia, mazo, ids) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (pid, dia, mazo) DO UPDATE SET
+    if (nuevas.length && !dueno) await db.prepare(`INSERT INTO maz_entregas (pid, dia, mazo, ids) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (pid, dia, mazo) DO UPDATE SET
       ids = (SELECT json_group_array(value) FROM (SELECT value FROM json_each(maz_entregas.ids) UNION SELECT value FROM json_each(excluded.ids)))`).bind(y.pid, fecha, sk, JSON.stringify(nuevas)).run();
     const k = await firmaDe(env), e = ahora + VIDA, img = {};
     for (const s of new Set(van.flatMap(id => (todo[id].m || []).map(m => m.s)))) img[s] = `/mazos/img?s=${s}&e=${e}&f=${hex(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(`${s}|${e}`)))}`;
