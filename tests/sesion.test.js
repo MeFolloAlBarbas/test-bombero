@@ -118,13 +118,9 @@ test('lo respondido en otro dispositivo sale de la lista y lo que vence entra', 
   db.close();
 });
 
-test('el reparto quita de hoy y devuelve a hoy; extras y ampliar reabren la sesión', async () => {
+test('extras y ampliar reabren la sesión', async () => {
   const { s, db, cache } = await monta([repaso('a'), repaso('b'), repaso('x', { deckId: 'm2', dueDay: dia(3), dueAt: Date.now() + 3 * DAY_MS })]);
   await s.abrir(new Set(['m1', 'm2']));
-  await s.quitar(new Set(['a']));
-  assert.deepEqual(s.tareas.map(t => t.cardId), ['b']);
-  await s.devolver(['a', 'x', 'no-existe']);
-  assert.deepEqual(s.tareas.map(t => t.cardId).sort(), ['a', 'b']);
   let c = await s.siguiente(); while (c) [c] = await estudia(s, c, 'good');
   assert.equal(s.fila.status, 'completed');
   Object.assign(cache.cards.find(y => y.id === 'x'), { dueDay: HOY, dueAt: Date.now() - 1 });
@@ -194,4 +190,14 @@ test('cambiar «Nuevas al día» con el día empezado ajusta la lista de hoy', a
     m.s.cerrar(); await m.s.abrir(todos);
     assert.equal((await m.tareas()).filter(t => t.kind === 'new').length, n, 'volver a entrar no cambia nada');
   }
+});
+
+test('al sacar un mazo del plan con el día empezado, sus nuevas preparadas salen de hoy', async () => {
+  let dentro = new Set(['m1', 'm2']);
+  const m = await monta(['m1', 'm2'].flatMap(d => Array.from({ length: 30 }, (_, i) => nueva(d + i, { deckId: d }))), { globalNewLimit: 20 }, { cupo: () => 20, limiteFijo: () => null, mazos: () => dentro });
+  await m.s.abrir(new Set(['m1', 'm2'])); m.s.cerrar();
+  dentro = new Set(['m1']);
+  await m.s.abrir(new Set(['m1', 'm2']));
+  const t = (await m.tareas()).filter(x => x.kind === 'new');
+  assert.equal(t.length, 20); assert.ok(t.every(x => x.deckId === 'm1'));
 });

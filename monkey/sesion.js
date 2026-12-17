@@ -92,7 +92,8 @@ export function crearSesion({ cache, base, reglas }) {
 
   // Si «Nuevas al día» cambia con el día empezado, entran o salen las nuevas sin empezar hasta cumplir el límite. Una jornada ampliada no se recorta.
   async function ajustarAlLimite(dia) {
-    const limite = reglas.limiteFijo(dia);
+    const limite = reglas.limiteFijo(dia), mazos = reglas.mazos();
+    if (mazos) await escribe([], { quitar: (await leer()).filter(t => t.kind === 'new' && t.status === 'pending' && !mazos.has(t.deckId)) });// mazos que ya no están en el plan
     if (fila.limite === limite) return;
     fila.limite = limite;
     if (limite == null || fila.extended > 0) return escribe([], { sesion: true });
@@ -302,27 +303,6 @@ export function crearSesion({ cache, base, reglas }) {
     fila.extended = Math.min(1, (fila.extended || 0) + parte); reabre();
     await escribe(cartas.map((c, i) => nuevaTarea(c, `extend:${c.id}`, { kind: c.phase === 'new' ? 'new' : 'advanced', dueAt: 0, order: ahora + i })), { sesion: true });
   }
-  // El reparto ha pasado estas tarjetas (Set de ids) a otro día.
-  async function quitar(ids) {
-    if (!fila) return;
-    const todas = await leer(), fuera = todas.filter(t => t.status === 'pending' && ids.has(t.cardId));
-    await escribe([], { quitar: fuera });
-    pendientes(todas.filter(t => !fuera.includes(t)));
-  }
-  // Se ha quitado el reparto: las que vuelven a tocar hoy entran otra vez.
-  async function devolver(ids) {
-    if (!fila || !ids.length) return;
-    const hoy = reglas.hoy(), zona = cache.settings.timezone, ahora = Date.now(), todas = await leer(), hay = new Set(todas.filter(t => t.status === 'pending').map(t => t.cardId)), meter = [];
-    let order = trasLaUltima(todas);
-    for (const id of ids) {
-      const c = enMemoria(id);
-      if (!c || hay.has(id) || !classifyCard(c, hoy)) continue;
-      const dia = c.dueKind === 'short' ? localDayKey(c.dueAt || ahora, zona) : c.dueDay;
-      if (dia && dia <= hoy) meter.push(nuevaTarea(c, `undo:${id}:${ahora}`, { kind: 'extra', order: order++ }));
-    }
-    await escribe(meter);
-    pendientes([...todas, ...meter]);
-  }
   // Cambios llegados de otro dispositivo (Set de ids): lo ya respondido allí sale de la lista; lo que vence entra.
   async function conciliar(tocadas) {
     if (!fila || !tocadas?.size) return;
@@ -341,6 +321,6 @@ export function crearSesion({ cache, base, reglas }) {
     pendientes(await leer());   // se relee: si la tarea ya existía (hecha), la de antes queda sustituida
   }
 
-  return { abrir, cerrar, siguiente, prevista, responder, deshacer, activar, completarNuevas, mirarEsperas, buscarExtras, estudiarExtras, ampliar, quitar, devolver, conciliar,
+  return { abrir, cerrar, siguiente, prevista, responder, deshacer, activar, completarNuevas, mirarEsperas, buscarExtras, estudiarExtras, ampliar, conciliar,
     get fila() { return fila; }, get ambito() { return ambito; }, get tareas() { return tareas; }, get extras() { return extras; }, get proxima() { return proxima; } };
 }
