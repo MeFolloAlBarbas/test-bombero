@@ -1115,7 +1115,6 @@ async function guardaMia(file,c){if(file.size>EDITOR_MEDIA_MAX_BYTES)throw new E
 async function quitaMia(c,f){const ficha=cache.driveFiles[f.key];cache.driveFiles[f.key]={...ficha,del:1,t:Date.now()};await saveDriveFiles();renderView();let vuelve=false;
   toast('Imagen quitada',{action:'Deshacer',ms:8000,onAction:async()=>{vuelve=true;cache.driveFiles[f.key]={...ficha,t:Date.now()};await saveDriveFiles();renderView();}});
   setTimeout(()=>{if(!vuelve)borraMia(f.key).catch(e=>console.warn('[Monkey] imagen',e));},9000);}
-// shortcut: al eliminar una tarjeta para siempre, su imagen se queda guardada; limpiarla si llegan a ocupar demasiado.
 async function borraMia(key){const f=cache.driveFiles[key];if(!f)return;const id=key.slice(2);delete cache.driveLocal.out[key];if(f.id){cache.driveLocal.rm[key]=f.id;cache.driveFiles[key]={k:'m',tj:f.tj,del:1,t:Date.now()};}else delete cache.driveFiles[key];
   await saveDriveFiles();await saveDriveLocal();await deleteMedia(db,id).catch(()=>{});mediaBlobCache.delete(id);cache.media=cache.media.filter(m=>m.id!==id);if(f.id){sync?.schedule();driveWork().catch(driveFail);}}
 // Al pulsar una imagen dentro de lo editable sale un marco con un tirador en la esquina: arrastrando se cambia el ancho
@@ -1995,12 +1994,13 @@ async function purgeFromTrash(kind,id){const {deckT,loose}=trashGroups();let dec
   if(kind==='cards'||kind==='all'){for(const t of loose)cardIds.add(t.entityId);label=label||(loose.length===1?'1 tarjeta':`${loose.length} tarjetas`);}
   if(kind==='all'){for(const t of deckT)addDeck(t.entityId);label='todo lo que hay en la papelera';}
   for(const c of cache.cards)if(deckIds.has(c.deckId)&&c.deletedAt)cardIds.add(c.id);
-  const n=cardIds.size,ok=await sheet({title:'Eliminar para siempre',text:`Se eliminará ${label}${n?` (${n===1?'1 tarjeta':n.toLocaleString('es-ES')+' tarjetas'} con su progreso)`:''}. No se podrá recuperar.`,options:[{label:'Eliminar para siempre',value:'ok',danger:true},{label:'Cancelar',value:null,quiet:true}]});
+  const n=cardIds.size,ok=await sheet({title:'Eliminar para siempre',text:`Se eliminará ${label}${n?` (${n===1?'1 tarjeta':n.toLocaleString('es-ES')+' tarjetas'} con su progreso${Object.values(cache.driveFiles).some(f=>f.tj&&!f.del&&cardIds.has(f.tj))?' y sus imágenes añadidas':''})`:''}. No se podrá recuperar.`,options:[{label:'Eliminar para siempre',value:'ok',danger:true},{label:'Cancelar',value:null,quiet:true}]});
   if(ok?.value!=='ok')return;
   // Primero se envía que está borrada: si no, otro dispositivo la devolvería. Sin red, Firestore espera para siempre: 4 s como mucho.
   if(sync)await Promise.race([sync.flushNow(),new Promise(r=>setTimeout(r,4000))]);
   await purgeEntities(deckIds,cardIds);await loadCache();treeSnapshot=buildTree(cache.decks);setFlash('trash',kind==='all'?'Papelera vaciada ✓':'Eliminado para siempre ✓');renderView();}
 async function purgeEntities(deckIds,cardIds){
+  for(const [key,f] of Object.entries(cache.driveFiles))if(f.tj&&!f.del&&cardIds.has(f.tj))await borraMia(key);   // la foto añadida a la tarjeta, también en Drive
   const purgedCols=new Set([...cache.cards.filter(c=>cardIds.has(c.id)).map(c=>c.collectionId),...cache.decks.filter(d=>deckIds.has(d.id)).map(d=>d.collectionId)].filter(Boolean)),aliveCols=new Set(cache.cards.filter(c=>!cardIds.has(c.id)).map(c=>c.collectionId));
   const noteIds=new Set();for(const c of cache.cards)if(cardIds.has(c.id)&&c.noteId)noteIds.add(c.noteId);for(const c of cache.cards)if(!cardIds.has(c.id)&&c.noteId)noteIds.delete(c.noteId);   // notas que se quedan sin tarjetas
   const gen={generationCards:cardIds,generationDecks:deckIds,generationNotes:noteIds},genKeys={};

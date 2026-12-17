@@ -30,25 +30,26 @@ export async function uidDe(token, ahora) {
   return d.sub;
 }
 // Lee un documento con la sesión de la propia persona: mandan las reglas de Firestore, sin clave especial en el servidor.
-async function doc(ruta, token) {
-  const r = await fetch(FIRESTORE + ruta.split('/').map(encodeURIComponent).join('/'), { headers: { authorization: `Bearer ${token}` } });
+// «sesion»: { token, check }; check es el permiso de App Check que manda la web (vacío si está apagado).
+async function doc(ruta, { token, check }) {
+  const r = await fetch(FIRESTORE + ruta.split('/').map(encodeURIComponent).join('/'), { headers: { authorization: `Bearer ${token}`, ...(check ? { 'x-firebase-appcheck': check } : {}) } });
   if (r.status === 404) return null;
   if (!r.ok) throw new Fallo(r.status === 403 ? 403 : 503, 'No se puede comprobar tu perfil ahora.');
   const f = (await r.json()).fields || {}; return Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.stringValue]));
 }
 export async function quien(req, env, yo, ahora) {
-  const token = (req.headers.get('authorization') || '').replace(/^Bearer /, ''), uid = await uidDe(token, ahora);
+  const token = (req.headers.get('authorization') || '').replace(/^Bearer /, ''), uid = await uidDe(token, ahora), sesion = { token, check: req.headers.get('x-firebase-appcheck') || '' };
   const g = await env.DB.prepare('SELECT pid, nombre, t FROM com_gente WHERE uid = ?1').bind(uid).first();
-  if (g && g.pid === yo && ahora - g.t < RECUERDO) return { uid, pid: g.pid, token };
-  const dv = await doc(`devices/${uid}`, token);
+  if (g && g.pid === yo && ahora - g.t < RECUERDO) return { uid, pid: g.pid, sesion };
+  const dv = await doc(`devices/${uid}`, sesion);
   if (!dv || !dv.pid || dv.pid !== yo) throw new Fallo(403, 'Este dispositivo no tiene abierto ese perfil.');
-  const [perfil, veto, bloqueo] = await Promise.all([doc(`perfiles/${dv.key}`, token), doc(`vetados/${uid}`, token), doc(`bloqueados/${dv.pid}`, token)]);
+  const [perfil, veto, bloqueo] = await Promise.all([doc(`perfiles/${dv.key}`, sesion), doc(`vetados/${uid}`, sesion), doc(`bloqueados/${dv.pid}`, sesion)]);
   if (veto || bloqueo) throw new Fallo(403, 'No tienes acceso.');
   if (!perfil || perfil.pid !== dv.pid || !perfil.nombre) throw new Fallo(403, 'No se encuentra tu perfil.');
   await env.DB.prepare('INSERT INTO com_gente (uid, pid, nombre, t) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (uid) DO UPDATE SET pid = ?2, nombre = ?3, t = ?4').bind(uid, dv.pid, perfil.nombre.slice(0, 30), ahora).run();
-  return { uid, pid: dv.pid, token };
+  return { uid, pid: dv.pid, sesion };
 }
-export const esAdmin = async y => { const a = await doc(`admins/${y.uid}`, y.token); return !!a && (!a.pid || a.pid === y.pid); };
+export const esAdmin = async y => { const a = await doc(`admins/${y.uid}`, y.sesion); return !!a && (!a.pid || a.pid === y.pid); };
 
 // Lunes de la semana de una fecha AAAA-MM-DD (ya en hora de Madrid).
 export function lunes(fecha, semanas = 0) {
