@@ -7,7 +7,7 @@
 <title>Temario</title>
 <link rel="icon" href="img/favicon.png">
 <link rel="stylesheet" href="fuentes/fuentes.css">
-<script>try{var t=localStorage.getItem('bm-tema');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>var t='dark';try{if(localStorage.getItem('bm-tema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t</script>
 <style>
 /* Diseño v4 (10/12/2026): los mismos colores, letras, brasa y cristal que la web. Guía en DESIGN.md */
 :root{--bg:#f4f7f6;--fg:#132223;--card:#ffffff;--line:#d6e0de;--ac:#2f6f73;--mut:#566768;--gl:rgba(255,255,255,.55);--gl-b:rgba(19,34,35,.10);--gl-hi:rgba(255,255,255,.9);

@@ -15,7 +15,7 @@ const APP_FILES = [
   'texto.js','dia.js','progreso.js','cartas.js','brasas.js','banco.js','temas.js','cuenta.js','ranking.js','ascii.js','test-pantalla.js','test-pantalla.css','test-reglas.js',
   'monkey/vendor/zstd/wasm_exec.js','monkey/monkey.css',
   'fuentes/fuentes.css','fuentes/barlow-condensed-latin-400.woff2','fuentes/barlow-condensed-latin-600-italic.woff2','fuentes/barlow-condensed-latin-700.woff2','fuentes/barlow-condensed-latin-800.woff2','fuentes/barlow-latin-400.woff2','fuentes/barlow-latin-500.woff2','fuentes/barlow-latin-600.woff2','fuentes/barlow-latin-700.woff2',
-  'img/favicon.png','img/icon-192.png','img/icon-512.png'
+  'img/favicon.png','img/icon-192.png','img/icon-512.png','img/menu-test.svg','img/menu-ranking.webp','img/menu-comunidad.webp'
 ];
 const scopeURL = new URL('./', self.registration.scope);
 const scoped = path => new URL(path, scopeURL).toString();

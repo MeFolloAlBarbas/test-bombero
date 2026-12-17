@@ -330,7 +330,7 @@ test('la web enlaza Privacidad y se presenta bien al compartir',()=>{
   assert.doesNotMatch(read('monkey/main.js'),/href="privacidad.html"/);
   assert.ok(fs.existsSync(path.join(root,'img/og-v4.jpg')));
   const priv=read('privacidad.html');
-  assert.match(priv,/prefers-color-scheme:dark/);
+  assert.match(priv,/:root:not\(\[data-theme=light\]\)\{color-scheme:dark/);for(const p of ['index.html','temario.html','404.html','privacidad.html'])assert.match(read(p),/var t='dark';try\{if\(localStorage.getItem\('bm-tema'\)==='light'\)t='light'\}/,p+': oscuro si no se ha elegido día');
   assert.match(priv,/href="\.\/"/);
 });
 test('el acceso pide nombre y PIN con etiquetas y permite enseñar el PIN',()=>{

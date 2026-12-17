@@ -18,7 +18,7 @@ test('tandas: 10 o 20 de un tema, 20 o 30 de varios, sin repetir; simulacro con 
   const r=elegir({tipo:'tema',temas:['ACS','NRBQ','EPI'],n:30,porTema});assert.equal(new Set(r).size,30);for(const t of ['ACS','NRBQ','EPI'])assert.equal(r.filter(x=>de(x)===t).length,10);
   const s=elegir({tipo:'sim',porTema});assert.equal(new Set(s).size,90);for(const b of Object.values(BLOQUES))for(const t in b)assert.equal(s.filter(x=>de(x)===t).length,b[t],t);
   assert.deepEqual(s.map(x=>TEMAS.indexOf(de(x))),s.map(x=>TEMAS.indexOf(de(x))).sort((a,b)=>a-b));
-  porTema.set('ACS',[1]);assert.equal(new Set(elegir({tipo:'sim',porTema})).size,90,'si a un tema le faltan, se completa');
+  porTema.set('ACS',[99999]);assert.equal(new Set(elegir({tipo:'sim',porTema})).size,90,'si a un tema le faltan, se completa');
   assert.equal(elegir({tipo:'tema',temas:['ACS'],n:20,porTema}).length,1,'no hay más: no se repite');});
 test('nota como en el examen y descanso de tres semanas para volver a puntuar',()=>{
   assert.deepEqual(corregir([0,1,null,0],[0,0,0,0]),{ok:2,ko:1,bl:1,nota:4.17});assert.equal(corregir([1,1,1],[0,0,0]).nota,0,'nunca baja de cero');
