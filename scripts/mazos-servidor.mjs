@@ -4,7 +4,7 @@
 import fs from 'node:fs';import path from 'node:path';import {createHash} from 'node:crypto';
 import {analyzeAnkiFile} from '../monkey/anki-import.js';import {huella,compacta,CONTENIDO} from '../monkey/plataforma.js';
 const raiz=new URL('..',import.meta.url),lee=f=>JSON.parse(fs.readFileSync(new URL(f,raiz),'utf8')),POR_BLOQUE=20;
-export async function generar(origen,destino,{elegidos=lee('servidor/mazos.json'),indice=lee('temario/mazos/indice.json')}={}){
+export async function generar(origen,destino,{elegidos=lee('servidor/mazos.json'),indice=lee('temario/mazos/indice.json'),cambios=f=>f?lee('temario/mazos/'+f.split('/').map(encodeURIComponent).join('/')).versiones:[]}={}){
   fs.rmSync(destino,{recursive:true,force:true});fs.mkdirSync(path.join(destino,'m'),{recursive:true});const salen=[],oficiales=[];
   const pon=(f,x)=>{const p=path.join(destino,f);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,JSON.stringify(x));};
   for(const nombre of elegidos)if(!indice.some(m=>m.nombre===nombre+'.apkg'))throw new Error(`«${nombre}» no está en el índice.`);
@@ -19,7 +19,7 @@ export async function generar(origen,destino,{elegidos=lee('servidor/mazos.json'
     for(const [i,c] of a.cards.entries()){const t=Object.fromEntries(CONTENIDO.map(k=>[k,c[k]])),resto=Object.fromEntries(Object.entries(c).filter(([k])=>!CONTENIDO.includes(k)));
       const usa=new Set((c.frontHtml+c.backHtml+c.css).match(/monkey-media:[^"')\s>]+/g)||[]);for(const u of usa)if(!medios.has(u))throw new Error(`«${nombre}»: falta la imagen ${u} de la tarjeta ${c.sourceCardId}.`);
       cartas.push({...resto,h:await huella(t)});const b=Math.floor(i/POR_BLOQUE);donde[c.sourceCardId]=b;(bloques[b]??={})[c.sourceCardId]={...t,m:[...usa].map(u=>medios.get(u))};}
-    const L={mazos:a.decks,plantillas:a.templates,notas:compacta(a.notes.map(({fields,...n})=>n)),cartas:compacta(cartas)};
+    const L={mazos:a.decks,plantillas:a.templates,notas:compacta(a.notes.map(({fields,...n})=>n)),cartas:compacta(cartas),retiradas:[...new Set(cambios(ficha.cambios).flatMap(v=>v.retiradas))].filter(id=>!donde.hasOwnProperty(id))};
     L.huella=createHash('sha256').update(JSON.stringify(L)).digest('hex').slice(0,16);
     pon(`${a.sourceKey}/lista.json`,L);pon(`${a.sourceKey}/bloques.json`,donde);bloques.forEach((b,i)=>pon(`${a.sourceKey}/b${i}.json`,b));
     salen.push({sk:a.sourceKey,nombre,mazo:ficha.mazo,tipo:ficha.tipo,version:ficha.version,huella:L.huella,n:a.cards.length});}

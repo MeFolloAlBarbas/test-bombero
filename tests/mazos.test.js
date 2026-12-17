@@ -91,3 +91,27 @@ test('servidor: los ids de los mazos publicados, sin texto y solo con sesión',a
   const r=await pide(3,'/oficiales');assert.equal(r.status,200,'también sin los mazos dados');const L=await r.json();assert.equal(L[0].sk,info.sk);assert.equal(L[0].ids.length,info.n);assert.deepEqual(Object.keys(L[0]),['sk','nombre','ids']);
   assert.notEqual((await srv.fetch(new Request('https://x/mazos/oficiales'),env,{},()=>AHORA)).status,200);
 });
+test('servidor: el dueño lo es en todos sus dispositivos, también donde no puso el código del Panel, y sin tope',async()=>{
+  FB['devices/u8']={pid:'p9',key:'k9'};const p9=async datos=>{const h={authorization:'Bearer '+await sesion('u8',AHORA)};return srv.fetch(datos?new Request('https://x/mazos/tarjetas',{method:'POST',headers:h,body:JSON.stringify({yo:'p9',...datos})}):new Request('https://x/mazos?yo=p9',{headers:h}),env,{},()=>AHORA);};
+  sq.exec('DELETE FROM maz_duenos');assert.equal((await ok(await p9())).acceso,false);await ok(await pide(9,''));assert.equal((await ok(await p9())).acceso,true);
+  sq.prepare('INSERT INTO maz_entregas VALUES (?,?,?,?)').run('p9','2026-12-17','otro',JSON.stringify(Array.from({length:700},(_,i)=>i)));
+  const r=await ok(await p9({sk:info.sk,ids:ids(3,22)}));assert.equal(Object.keys(r.tarjetas).length,20);assert.equal(r.tope,false);
+  await ok(await pide(9,'/acceso',{pid:'p3',dar:true}));await ok(await pide(3,''));assert.equal(sq.prepare("SELECT COUNT(*) n FROM maz_duenos").get().n,1,'dar los mazos no hace dueño');
+});
+test('mazos solos: lo retirado se va aunque sea mucho, lo raro no, y una tarjeta cambia de mazo y vuelve con lo estudiado',{skip:!hay&&'falta fake-indexeddb'},async()=>{
+  const {openMonkeyDB,getAll,getOne,putOne}=await import('../monkey/storage.js'),{mergeActiveRows,exportMonkeyBackup}=await import('../monkey/backup.js'),{ponerseAlDia,mudadas,heredar}=await import('../monkey/plataforma.js');
+  const db=await openMonkeyDB('solos'),P=k=>k.repeat(20),ver=async()=>{const [c,gc,ag]=await Promise.all([getAll(db,'cards'),getAll(db,'generationCards'),getOne(db,'meta','activeGenerationIds')]);return mergeActiveRows(c,gc,{activeGens:new Set(ag?.value||[]),store:'cards'});};
+  let N2=0;const hace=pub=>{N2++;const L=Object.fromEntries(Object.entries(pub).map(([k,{ids,retiradas=[]}])=>[P(k),{huella:k+N2,retiradas,mazos:[{id:'d'+k,name:'M'+k,fullName:'M'+k,collectionId:P(k)}],plantillas:[],notas:compacta(ids.map(i=>({id:`n:${k}:${i}`,deckId:'d'+k}))),cartas:compacta(ids.map(i=>({id:`anki-card:${P(k)}:${i}`,noteId:`n:${k}:${i}`,deckId:'d'+k,sourceCardId:i,source:'anki',collectionId:P(k),phase:'new',css:''})))}]));
+    for(const l of Object.values(L)){const h=expande(l.cartas).map(c=>({...c,h:'h'}));l.cartas=compacta(h);}
+    return {async mazos(){return {acceso:true,mazos:Object.entries(L).map(([sk,l])=>({sk,nombre:'M',huella:l.huella,n:expande(l.cartas).length}))}},async lista(sk){return structuredClone(L[sk])}};};
+  const todas=Array.from({length:40},(_,i)=>'t'+i),va=async(pub,o)=>{const r=await ponerseAlDia(db,hace(pub),await ver(),o);const M=mudadas(await ver(),new Set([P('a'),P('b')]));for(const x of M)await putOne(db,'cards',heredar(x));return r;};
+  const viva=async k=>(await ver()).filter(c=>c.collectionId===P(k)&&!c.deletedAt).map(c=>c.sourceCardId);
+  let r=await va({a:{ids:todas},b:{ids:['x']}},{sigue:()=>false});assert.equal(r.quedan,2,'si no se puede seguir, queda para luego');
+  await va({a:{ids:todas},b:{ids:['x']}});const c0=(await ver()).find(c=>c.sourceCardId==='t0');await putOne(db,'cards',{...c0,phase:'review',monkeyReviewCount:4,nominalInterval:9});
+  await va({a:{ids:todas.slice(20)},b:{ids:['x']}});assert.equal((await viva('a')).length,40,'faltan 20 de golpe y no constan como retiradas: no se toca nada');
+  await va({a:{ids:todas.slice(20),retiradas:todas.slice(0,20)},b:{ids:['x','t0']}});assert.equal((await viva('a')).length,20);let b=(await ver()).find(c=>c.sourceCardId==='t0'&&!c.deletedAt);assert.deepEqual([b.collectionId,b.phase,b.monkeyReviewCount,b.nominalInterval],[P('b'),'review',4,9]);
+  await putOne(db,'cards',{...b,monkeyReviewCount:6,nominalInterval:12});
+  await va({a:{ids:['t0',...todas.slice(20)]},b:{ids:['x'],retiradas:['t0']}});b=(await ver()).filter(c=>c.sourceCardId==='t0'&&!c.deletedAt);assert.deepEqual(b.map(c=>[c.collectionId,c.monkeyReviewCount,c.nominalInterval]),[[P('a'),6,12]],'vuelve con lo último estudiado');
+  await putOne(db,'cards',{...(await ver()).find(c=>c.sourceCardId==='t30'),backHtml:'TEXTO PROPIO',localContentOverride:true});const copia=async o=>Buffer.from(await (await exportMonkeyBackup(db,o)).arrayBuffer()).toString('latin1');
+  assert.ok(!(await copia()).includes('TEXTO PROPIO'));assert.ok((await copia({conPlataforma:true})).includes('TEXTO PROPIO'),'la de Pedro lleva sus ediciones');
+});

@@ -1,6 +1,6 @@
 // Mazos de la plataforma: aparecen solos, sin importar nada. Primero llega la lista de tarjetas (sin texto) y después, por tandas,
 // el contenido de las que tocan. Los ids son los mismos que al importar el .apkg: quien ya lo tenía conserva su progreso.
-import {getAll,getOne,putOne,putMedia,softDeleteMany} from './storage.js?v=1797510430';
+import {getAll,getOne,putOne,putMedia,softDeleteMany,undoDeleteMany} from './storage.js?v=1797510430';
 import {stageAndActivateImport} from './anki-import.js?v=1797510430';
 import {CARD_PROGRESS_FIELDS} from './backup.js?v=1797510430';
 export const TANDA=60,CONTENIDO=['frontHtml','backHtml','fields'];
@@ -35,6 +35,16 @@ export async function ponerMazo(db,api,info,tarjetas,{deviceId='device'}={}){
   if(!cartas.length||cartas.length!==info.n||L.huella!==info.huella)throw new Error('La lista del mazo ha llegado incompleta.');
   const mias=new Map(tarjetas.filter(c=>c.collectionId===info.sk).map(c=>[c.id,c])),oficial=new Map(cartas.map(c=>[c.sourceCardId,c.h])),cambian=[];
   for(const c of cartas){const v=mias.get(c.id);if(v&&!faltaTexto(v)&&!v.localContentOverride&&await huella(v)!==c.h)cambian.push(c.sourceCardId);}
+  // Las que ya no están en el mazo van a la papelera, con su historial. Si faltan muchas de golpe y no constan como retiradas, algo va mal y no se toca nada.
+  const estan=new Set(cartas.map(c=>c.id)),retiradas=new Set(L.retiradas||[]),sobran=[...mias.values()].filter(c=>c.source==='anki'&&!c.deletedAt&&!estan.has(c.id)),raras=sobran.filter(c=>!retiradas.has(c.sourceCardId));
+  const fuera=raras.length<=Math.max(10,mias.size*.2)?sobran:sobran.filter(c=>retiradas.has(c.sourceCardId));
+  // Una que vuelve a este mazo después de haber pasado por otro: aquí está en la papelera y allí, viva.
+  const vivas=new Set(tarjetas.filter(c=>!c.deletedAt&&c.collectionId!==info.sk).map(c=>c.sourceCardId)),vuelven=cartas.filter(c=>mias.get(c.id)?.deletedAt&&vivas.has(c.sourceCardId));
+  const fila=L=>L.map(c=>({entityType:'card',id:c.id,revision:c.revision||0}));
+  const ordenar=async()=>{await softDeleteMany(db,fila(fuera),deviceId);await undoDeleteMany(db,fila(vuelven),deviceId);};
+  const apunta=async tope=>{const puestos=await mazosPuestos(db);puestos[info.sk]={huella:tope?null:info.huella,version:info.version,nombre:info.nombre};await putOne(db,'settings',{key:CLAVE,value:puestos});};
+  // Ya estaba todo, tarjeta a tarjeta (lo normal en quien lo importó a mano): no se reescribe el mazo.
+  if(!cambian.length&&cartas.every(c=>mias.has(c.id)&&mias.get(c.id).css===c.css)){await ordenar();await apunta(false);return {cambiadas:0,retiradas:fuera.length,nuevas:0,vuelven:vuelven.length,tope:false};}
   const {out,tope}=cambian.length?await traer(db,api,info.sk,cambian,oficial):{out:new Map(),tope:false,fotos:[]};
   const texto=new Map();
   const cards=cartas.map(({h,...c})=>{const v=mias.get(c.id),n=out.get(c.sourceCardId)||(v&&!faltaTexto(v)?v:null);
@@ -42,16 +52,18 @@ export async function ponerMazo(db,api,info,tarjetas,{deviceId='device'}={}){
   const notes=notas.map(n=>({...n,fields:texto.get(n.id)||{}}));
   const medios=(await getAll(db,'media')).filter(m=>m.collectionId===info.sk);   // las que ya están: sin ellas, la importación las borraría
   await stageAndActivateImport(db,{sourceKey:info.sk,decks:L.mazos,notes,cards,templates:L.plantillas,reviews:[],media:medios,warnings:[],sourceCounts:{notes:notes.length,cards:cards.length,decks:L.mazos.length,models:1,media:medios.length,reviews:0}});
-  // Las que ya no están en el mazo van a la papelera, con su historial. Si faltan muchas de golpe, algo va mal y no se toca nada.
-  const estan=new Set(cartas.map(c=>c.id)),fuera=[...mias.values()].filter(c=>c.source==='anki'&&!c.deletedAt&&!estan.has(c.id));
-  if(fuera.length&&fuera.length<=Math.max(10,mias.size*.2))await softDeleteMany(db,fuera.map(c=>({entityType:'card',id:c.id,revision:c.revision||0})),deviceId);
-  const puestos=await mazosPuestos(db);puestos[info.sk]={huella:tope?null:info.huella,version:info.version,nombre:info.nombre};await putOne(db,'settings',{key:CLAVE,value:puestos});
-  return {cambiadas:out.size,retiradas:fuera.length,nuevas:cartas.filter(c=>!mias.has(c.id)).length,tope};
+  await ordenar();await apunta(tope);
+  return {cambiadas:out.size,retiradas:fuera.length,vuelven:vuelven.length,nuevas:cartas.filter(c=>!mias.has(c.id)).length,tope};
 }
-// Al abrir Monkey: deja cada mazo en la versión oficial. Devuelve lo que ha cambiado; sin conexión no hace nada.
-export async function ponerseAlDia(db,api,tarjetas,opciones){const {acceso,mazos}=await api.mazos(),puestos=await mazosPuestos(db),hechos=[];
-  for(const m of mazos)if(puestos[m.sk]?.huella!==m.huella)hechos.push({...m,...await ponerMazo(db,api,m,tarjetas,opciones)});
-  return {acceso,hechos};}
+// Deja cada mazo en la versión oficial. Devuelve lo que ha cambiado; sin conexión no hace nada. `turno` envuelve cada mazo (el cerrojo del
+// perfil), `paso` cuenta por cuál va y, si `sigue` dice que no, los que falten quedan para la próxima (`quedan`).
+export async function ponerseAlDia(db,api,tarjetas,{turno=f=>f(),paso=()=>{},sigue=()=>true,...opciones}={}){const {acceso,mazos}=await api.mazos(),puestos=await mazosPuestos(db),hechos=[],L=mazos.filter(m=>puestos[m.sk]?.huella!==m.huella);let quedan=L.length;
+  for(const m of L){if(!sigue())break;paso(L.length-quedan+1,L.length);hechos.push({...m,...await turno(()=>ponerMazo(db,api,m,tarjetas,opciones))});quedan--;}
+  return {acceso,hechos,quedan};}
+// Tarjetas que han cambiado de mazo: la buena está viva en un mazo de la plataforma y la otra, con más repasos, en la papelera.
+export function mudadas(tarjetas,puestos){const buenas=new Map();for(const c of tarjetas)if(c.source==='anki'&&!c.deletedAt&&puestos.has(c.collectionId))buenas.set(c.sourceCardId,c);const out=new Map();
+  for(const c of tarjetas){const a=c.deletedAt&&c.source==='anki'&&buenas.get(c.sourceCardId);if(a&&a.collectionId!==c.collectionId&&(c.monkeyReviewCount||0)>((out.get(a.id)?.de||a).monkeyReviewCount||0))out.set(a.id,{de:c,a});}
+  return [...out.values()];}
 // Rellena el texto de unas tarjetas de la lista y lo deja también en las de memoria.
 export async function rellenar(db,api,tarjetas,notas){const por=new Map(),fotos=[];let tope=false,hechas=0;
   for(const c of tarjetas)if(faltaTexto(c)){if(!por.has(c.collectionId))por.set(c.collectionId,[]);por.get(c.collectionId).push(c);}
