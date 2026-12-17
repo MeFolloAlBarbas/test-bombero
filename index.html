@@ -931,8 +931,8 @@ dialog.kd[open]{display:grid;align-content:center;justify-items:center;gap:20px}
 .kd-f{position:absolute;inset:-12%;z-index:-1;background:var(--a) center/cover;filter:blur(40px) brightness(.42)}.kd p{margin:0;font-size:16px}.kd .nav{margin:0;justify-content:center}
 .kd .btn{background:#eef4f4;color:#0f1515}.kd .btn.sec{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.4)}
 .kd-e{perspective:900px;touch-action:none;cursor:grab;padding:0;border:0;background:none;color:inherit;font:inherit;border-radius:1em}
-.kd-g{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:transform .18s ease-out}.kd-g.mece{animation:kdMece 7s ease-in-out infinite}
-@keyframes kdMece{0%,100%{transform:rotateX(3deg) rotateY(-9deg)}50%{transform:rotateX(-3deg) rotateY(9deg)}}
+.kd-g{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d}
+@media(max-width:600px){dialog.kd:not(.ke){font-size:min(21px,2.35dvh,5.4vw)}}
 .kd-v{position:relative;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,.1,.2,1)}.kd-v>*{-webkit-backface-visibility:hidden;backface-visibility:hidden}.kd-v.tap{transform:rotateY(180deg)}
 .k-rev{background:repeating-linear-gradient(-65deg,#17393c 0 .9em,#1d474b .9em 1.8em);color:#8fc9cb;display:grid;place-items:center}.k-rev span{font:italic 800 2.6em/1 var(--bc)}
 .kd-v .k-rev{position:absolute;inset:0;transform:rotateY(180deg);border-radius:1em;box-shadow:inset 0 0 0 .5em #0f2628}.kd-v .k-rev span{font-size:7em}
@@ -960,7 +960,7 @@ header .tabs a[href="#perfil"]:has(.aro)::before,header .tabs a[href="#perfil"][
 .brasas{position:fixed;inset:0;width:100%;height:100%;z-index:98;pointer-events:none}.brasas-n{position:fixed;z-index:99;pointer-events:none;translate:-50% -50%;font:800 26px/1 var(--bc);color:#d9581d;text-shadow:0 0 1px var(--bg),0 2px 10px var(--bg);animation:brasaN 1s ease-out both}
 :root[data-theme=dark] .brasas-n{color:#ffb070}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .brasas-n{color:#ffb070}}
 @keyframes brasaN{0%{opacity:0;transform:translateY(6px) scale(.4)}20%{opacity:1;transform:scale(1.2)}70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px) scale(.9)}}
-@media(prefers-reduced-motion:reduce){.kd-g,.kd-g.mece,.kd-v,.aro svg .ll{animation:none;transition:none}.kz i.va{animation:none;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.kd-v,.aro svg .ll{animation:none;transition:none}.kz i.va{animation:none;visibility:hidden}}
 </style>
 <script>const APPV='1797533295';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>try{var t=localStorage.getItem('bm-tema');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -1308,18 +1308,25 @@ function ponCarta(p){S.carta={v:0,...S.carta,p,t:Date.now()};save();pushRank.flu
 function abreCarta(c,nueva){
   const mia=c.id===PID,puesta=mia&&(S.carta||{}).p===c.p,otros=RK.docs.filter(d=>d.id!==PID&&Cartas.ganadas(d.c)>=c.p).length,n=otros+(cartasHay()&&miNivel().p>=c.p?1:0);
   const d=document.createElement('dialog');d.className='kd';d.dataset.noswipe='';d.style.cssText=cartaFondo(c.p);d.setAttribute('aria-label',`Carta ${c.p}, ${Cartas.NOMBRES[c.p]}`);
-  d.innerHTML=`<div class="kd-f"></div><p id="kdT" role="status">${nueva?'Toca para descubrirla':Cartas.NOMBRES[c.p]}</p><button type="button" class="kd-e" aria-label="${nueva?'Descubrir la carta':'Carta de '+esc(c.n)}"><div class="kd-g mece"><div class="kd-v${nueva?' tap':''}">${cartaHtml(c)}<div class="k-rev"><span>?</span></div></div></div></button>
+  d.innerHTML=`<div class="kd-f"></div><p id="kdT" role="status">${nueva?'Toca para descubrirla':Cartas.NOMBRES[c.p]}</p><button type="button" class="kd-e" aria-label="${nueva?'Descubrir la carta':'Carta de '+esc(c.n)}"><div class="kd-g"><div class="kd-v${nueva?' tap':''}">${cartaHtml(c)}<div class="k-rev"><span>?</span></div></div></div></button>
   <p class="kd-d">${RK.docs.length&&n?n===1?'Solo la ha conseguido 1 persona':`La han conseguido ${n} personas`:''}</p><div class="nav kd-d">${mia?`<button type="button" class="btn" id="kdP">${puesta?'Quitármela':'Ponérmela'}</button>`:''}<button type="button" class="btn sec" id="kdC">${nueva?'Ahora no':'Cerrar'}</button></div>`;
-  const e=d.querySelector('.kd-e'),g=d.querySelector('.kd-g'),v=d.querySelector('.kd-v'),k=d.querySelector('.k'),pie=d.querySelectorAll('.kd-d'),ver=x=>pie.forEach(p=>p.style.visibility=x?'':'hidden');
+  const e=d.querySelector('.kd-e'),g=d.querySelector('.kd-g'),v=d.querySelector('.kd-v'),luz=d.querySelector('.k'),pie=d.querySelectorAll('.kd-d'),ver=x=>pie.forEach(p=>p.style.visibility=x?'':'hidden');
   if(nueva)ver(false);
   e.onclick=()=>{if(!v.classList.contains('tap'))return;v.classList.remove('tap');S.carta={p:0,t:0,...S.carta,v:Math.max((S.carta||{}).v||0,c.p)};save();paintTabs();document.getElementById('kdT').textContent=Cartas.NOMBRES[c.p];e.setAttribute('aria-label','Carta de '+c.n);ver(true);vib([30,40,60])};
-  // Se inclina hacia el dedo (o el ratón) y la luz lo sigue
-  e.onpointermove=ev=>{if(v.classList.contains('tap'))return;const r=e.getBoundingClientRect(),x=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,(ev.clientY-r.top)/r.height));g.classList.remove('mece');
-    g.style.setProperty('--ry',(x-.5)*38+'deg');g.style.setProperty('--rx',(.5-y)*30+'deg');k.style.setProperty('--x',x*100+'%');k.style.setProperty('--y',y*100+'%')};
-  e.onpointerleave=e.onpointercancel=()=>{g.style.cssText='';g.classList.add('mece')};
+  // Se inclina y la luz la recorre: hacia el dedo o el ratón; si no, con la inclinación del móvil; y sin nada de eso, sola. Solo se mueve mientras está abierta.
+  const quieta=matchMedia('(prefers-reduced-motion:reduce)').matches,entre=v=>Math.max(0,Math.min(1,v));let dedo=null,giro=null,base=null,x=.5,y=.5,t0=0;
+  const mueve=t=>{if(!d.isConnected)return;requestAnimationFrame(mueve);const k=1-Math.exp(-Math.min(60,t-(t0||t))/110),a=quieta?0:giro?.35:1;t0=t;
+    const [X,Y]=dedo||[entre(.5+a*.4*Math.sin(t/1150)+(giro?giro[0]:0)),entre(.5+a*.3*Math.sin(t/1700+1)+(giro?giro[1]:0))];if(Math.abs(X-x)+Math.abs(Y-y)<.0005)return;x+=(X-x)*k;y+=(Y-y)*k;
+    g.style.transform=`rotateX(${((.5-y)*30).toFixed(2)}deg) rotateY(${((x-.5)*38).toFixed(2)}deg)`;luz.style.setProperty('--x',(x*100).toFixed(1)+'%');luz.style.setProperty('--y',(y*100).toFixed(1)+'%')};
+  e.onpointermove=e.onpointerdown=ev=>{const r=e.getBoundingClientRect();if(!v.classList.contains('tap'))dedo=[entre((ev.clientX-r.left)/r.width),entre((ev.clientY-r.top)/r.height)]};
+  e.onpointerleave=e.onpointercancel=()=>{dedo=null};
+  // La postura de partida se va ajustando sola: da igual cómo se sujete el móvil.
+  const inclina=ev=>{if(ev.beta==null||ev.gamma==null)return;const n=[ev.gamma,ev.beta];base||=n;if(Math.abs(n[0]-base[0])>60)base=n;base=base.map((b,i)=>b+(n[i]-b)*.01);giro=n.map((v,i)=>(v-base[i])/38)},oye=()=>addEventListener('deviceorientation',inclina),pide=window.DeviceOrientationEvent?.requestPermission;
+  // En iPhone hay que pedir permiso, y solo al tocar la carta. Chrome también tiene esa función, pero avisa sin pedirlo.
+  if(!quieta){oye();if(pide&&matchMedia('(pointer:coarse)').matches)e.addEventListener('click',()=>{if(!giro)pide.call(DeviceOrientationEvent).then(r=>{if(r==='granted'&&d.isConnected){removeEventListener('deviceorientation',inclina);oye()}}).catch(()=>{})},{once:true})}
   d.querySelector('#kdC').onclick=()=>d.close();const P=d.querySelector('#kdP');if(P)P.onclick=()=>{d.close();ponCarta(puesta?0:c.p)};
-  d.onclose=()=>{d.remove();if(nueva&&location.hash==='#perfil')render()};
-  document.body.appendChild(d);d.showModal();
+  d.onclose=()=>{d.remove();removeEventListener('deviceorientation',inclina);if(nueva&&location.hash==='#perfil')render()};
+  document.body.appendChild(d);d.showModal();requestAnimationFrame(mueve);
 }
 const cartaMia=p=>({p,id:PID,n:NAME,ok:Cartas.aciertos(S),r:racha(madrid().key),v:RANKING.victorias(RK.docs).rayas.get(PID)||0});
 // Tras responder: el anillo de Perfil avanza y, si la carta está completa, se descubre. Las piezas nuevas solo se ven en Perfil (Pedro, 17/12).
