@@ -69,3 +69,9 @@ test('el permiso de App Check de la persona llega a Firebase; sin él no se mand
   const r=await import('../servidor/src/comunidad.js');for(const [manda,espera] of [['permiso',['permiso','permiso','permiso','permiso']],[null,[undefined,undefined,undefined,undefined]]]){CHECKS.length=0;
     const h={authorization:'Bearer '+await sesion('u1',AHORA)};if(manda)h['x-firebase-appcheck']=manda;
     await r.quien(new Request('https://x/',{headers:h}),{DB:{prepare:()=>({bind:()=>({first:async()=>null,run:async()=>{}})})}},'p1',AHORA);assert.deepEqual(CHECKS,espera);}});
+test('el muro trae enteras esta semana y la pasada, y como poco las 50 últimas',async()=>{
+  const mete=(sem,n)=>{for(let i=0;i<n;i++)sq.prepare("INSERT INTO com_preguntas (pid,sem,tema,q,o,c,porque,ojo,t) VALUES (?,?,'ACS','¿Pregunta inventada?','[\"a\",\"b\",\"c\"]',0,'Porque sí, claro.','',0)").run(sem+i,sem)};
+  mete('2027-03-01',40);mete('2027-03-08',55);const mejor=sq.prepare("SELECT MIN(id) AS id FROM com_preguntas WHERE sem='2027-03-08'").get().id;sq.prepare('UPDATE com_preguntas SET si=9 WHERE id=?').run(mejor);mete('2027-03-15',58);
+  const r=await pide(2,'',null,{ahora:Date.UTC(2027,2,17,11)});assert.equal(r.mejor.id,mejor);assert.equal(r.preguntas.length,113);assert.ok(r.preguntas.some(x=>x.id===mejor),'la mejor está en el muro');assert.ok(r.preguntas.every((x,i,L)=>!i||x.id<L[i-1].id),'de la más nueva a la más antigua');
+  assert.equal((await pide(2,'',null,{ahora:Date.UTC(2027,5,16,11)})).preguntas.length,50);
+});
