@@ -17,10 +17,11 @@ export const faltaTexto=c=>!!c&&c.sinTexto===true;
 async function traer(db,api,sk,ids,oficial){const out=new Map(),fotos=[];let tope=false;
   for(const L of trozos(ids,TANDA)){const r=await api.tarjetas(sk,L);tope=tope||!!r.tope;
     for(const [id,c] of Object.entries(r.tarjetas)){const h=oficial.get(id);if(h&&await huella(c)!==h)throw new Error('Una tarjeta ha llegado incompleta. Se volverá a pedir.');}
-    const medios=new Map(Object.values(r.tarjetas).flatMap(c=>c.m||[]).map(m=>[m.id,m]));
-    for(const G of trozos([...medios.values()],6))await Promise.all(G.map(async m=>{if(await getOne(db,'media',m.id))return;
-      const bytes=await api.imagen(r.img[m.s]);if(hex(await crypto.subtle.digest('SHA-256',bytes))!==m.s)throw new Error('Una imagen ha llegado incompleta. Se volverá a pedir.');
-      await putMedia(db,{id:m.id,name:m.n,mime:m.t,blob:new Blob([bytes],{type:m.t}),sha256:m.s,collectionId:sk});fotos.push(await getOne(db,'media',m.id));}));
+    const faltan=new Map();for(const m of new Map(Object.values(r.tarjetas).flatMap(c=>c.m||[]).map(m=>[m.id,m])).values())if(!await getOne(db,'media',m.id))faltan.set(m.s,[...(faltan.get(m.s)||[]),m]);
+    for(const p of r.paquetes||[]){const pide=p.l.flatMap((s,i)=>faltan.has(s)?[i]:[]);if(!pide.length)continue;const bytes=await api.paquete({...p,faltan:pide});let j=0;
+      for(const i of pide){const s=p.l[i],L=faltan.get(s),foto=bytes.slice(j,j+=L[0].z);if(hex(await crypto.subtle.digest('SHA-256',foto))!==s)throw new Error('Una imagen ha llegado incompleta. Se volverá a pedir.');
+        for(const m of L){await putMedia(db,{id:m.id,name:m.n,mime:m.t,blob:new Blob([foto],{type:m.t}),sha256:s,collectionId:sk});fotos.push(await getOne(db,'media',m.id));}faltan.delete(s);}}
+    if(faltan.size)throw new Error('Faltan imágenes. Se volverán a pedir.');
     for(const [id,c] of Object.entries(r.tarjetas))out.set(id,c);
     if(r.tope)break;}
   return {out,tope,fotos};}
@@ -70,10 +71,10 @@ export async function ponerMazo(db,api,info,tarjetas,{deviceId='device'}={}){
 }
 // Deja cada mazo en la versión oficial. Devuelve lo que ha cambiado; sin conexión no hace nada. `turno` envuelve cada mazo (el cerrojo del
 // perfil), `paso` cuenta por cuál va y, si `sigue` dice que no, los que falten quedan para la próxima (`quedan`). `fallo`: el primer error, si lo ha habido.
-export async function ponerseAlDia(db,api,tarjetas,{turno=f=>f(),paso=()=>{},sigue=()=>true,...opciones}={}){const {acceso,mazos}=await api.mazos(),puestos=await mazosPuestos(db),hechos=[],L=mazos.filter(m=>puestos[m.sk]?.huella!==m.huella);let fallo=null,mal=0,i=0;
+export async function ponerseAlDia(db,api,tarjetas,{turno=f=>f(),paso=()=>{},sigue=()=>true,...opciones}={}){const {acceso,todo,mazos}=await api.mazos(),puestos=await mazosPuestos(db),hechos=[],L=mazos.filter(m=>puestos[m.sk]?.huella!==m.huella);let fallo=null,mal=0,i=0;
   // Si un mazo falla, los demás siguen; al segundo fallo se deja (lo normal es que no haya red). Los que falten, la próxima vez.
   for(const m of L){if(mal>1||!sigue())break;paso(++i,L.length);try{hechos.push({...m,...await turno(()=>ponerMazo(db,api,m,tarjetas,opciones))});}catch(e){fallo=fallo||e;mal++;}}
-  return {acceso,hechos,quedan:L.length-hechos.length,fallo};}
+  return {acceso,todo,hechos,quedan:L.length-hechos.length,fallo};}
 // Tarjetas que han cambiado de mazo: la buena está viva en un mazo de la plataforma y la otra, con más repasos, en la papelera.
 export function mudadas(tarjetas,puestos){const buenas=new Map();for(const c of tarjetas)if(c.source==='anki'&&!c.deletedAt&&puestos.has(c.collectionId))buenas.set(c.sourceCardId,c);const out=new Map();
   for(const c of tarjetas){const a=c.deletedAt&&c.source==='anki'&&buenas.get(c.sourceCardId);if(a&&a.collectionId!==c.collectionId&&(c.monkeyReviewCount||0)>((out.get(a.id)?.de||a).monkeyReviewCount||0))out.set(a.id,{de:c,a});}

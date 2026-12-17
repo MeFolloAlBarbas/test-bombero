@@ -36,6 +36,27 @@ function cabeceras(req) {
 }
 const json = (req, obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: cabeceras(req) });
 
+// La respuesta de /datos es la misma para todos durante la hora: se guarda 2 minutos en memoria y no se lee la base de datos en cada visita.
+let guardadas = { clave: '', m: new Map() };
+async function datosDe(env, ahora, desde, ms) {
+  const clave = `${ahora.fecha}|${ahora.hora}|${Math.floor(ms / 12e4)}`;
+  if (guardadas.clave !== clave || guardadas.m.size > 60 || guardadas.db !== env.DB) guardadas = { clave, db: env.DB, m: new Map() };
+  const { m } = guardadas;
+  if (!m.has(desde)) m.set(desde, await leerDatos(env, ahora, desde));   // el texto ya leído, nunca la promesa: Cloudflare no deja esperar la de otra visita
+  return m.get(desde);
+}
+async function leerDatos(env, ahora, desde) {
+  const { results } = await env.DB.prepare('SELECT fecha, ids FROM plan ORDER BY fecha').all();
+  const plan = planVisible(results, ahora);
+  const ids = [...new Set(Object.entries(plan).filter(([f]) => f >= desde).flatMap(([, L]) => L.filter(x => x != null)))];
+  let banco = [];
+  if (ids.length) {
+    const r = await env.DB.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all();
+    banco = r.results.map(x => JSON.parse(x.j));
+  }
+  return JSON.stringify({ hoy: ahora.fecha, hora: ahora.hora, plan, banco });
+}
+
 export default {
   async fetch(req, env, ctx, reloj = Date.now) {
     const url = new URL(req.url);
@@ -44,15 +65,7 @@ export default {
     if (url.pathname === '/datos' && req.method === 'GET') {
       const ahora = madrid(reloj());
       const desde = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('desde') || '') ? url.searchParams.get('desde') : '';
-      const { results } = await env.DB.prepare('SELECT fecha, ids FROM plan ORDER BY fecha').all();
-      const plan = planVisible(results, ahora);
-      const ids = [...new Set(Object.entries(plan).filter(([f]) => f >= desde).flatMap(([, L]) => L.filter(x => x != null)))];
-      let banco = [];
-      if (ids.length) {
-        const r = await env.DB.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all();
-        banco = r.results.map(x => JSON.parse(x.j));
-      }
-      return json(req, { hoy: ahora.fecha, hora: ahora.hora, plan, banco });
+      return new Response(await datosDe(env, ahora, desde, reloj()), { headers: cabeceras(req) });
     }
     // Preguntas del desempate: las de la semana, solo con el desempate abierto. ?practica=1: las de la última semana ya cerrada.
     // Si a una semana le faltan las suyas, valen las últimas que haya: así el desempate siempre se puede jugar.
