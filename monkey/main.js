@@ -6,7 +6,7 @@ import {createSync} from './sync.js?v=1797464765';
 import {crearColeccion,marcarCambio} from './coleccion.js?v=1797464765';
 import {crearSesion} from './sesion.js?v=1797464765';
 import {mazoOscuro,cssDeDia,htmlDeDia} from './colores.js?v=1797464765';
-import {allocateDay,repartirTecho,countPending,buildForecast,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1797464765';
+import {allocateDay,repartirTecho,countPending,buildForecast,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad,partesNuevas} from './planner.js?v=1797464765';
 import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797464765';
 import {prepararReparto,diasQueCaben,semanaMasCargada,studySpan,previsionCarga} from './reparto.js?v=1797464765';
 import {abrirGuiado,abrirPlanMazos} from './guiado.js?v=1797464765';
@@ -1491,7 +1491,13 @@ function dueCountsFor(ids){const day=todayKey(),rest=restDayToday()&&!(sesion.fi
       const poolAll=all+introAll,introScope=intro.filter(c=>ids.has(c.deckId)&&(!pd||pd.has(c.deckId))).length;
       const quotaScope=poolAll?Math.round(totalQuota*(out.new+introScope)/poolAll):0;
       out.new=Math.max(0,Math.min(out.new,quotaScope-introScope));}
-    else{const done=cache.cards.filter(c=>empezada(c,day)&&ids.has(c.deckId)).length;out.new=Math.min(out.new,Math.max(0,Math.ceil(lim*f)-done));}}
+    else{// Límite fijo: también es de toda la colección; cada mazo enseña su parte, la misma que le toca al estudiar.
+      const hay=new Map(),hechas=new Map(),mas=(m,id)=>m.set(id,(m.get(id)||0)+1);
+      for(const c of cache.cards){const ya=empezada(c,day);if(ya)mas(hechas,c.deckId);if(ya||(!c.conflict&&classifyCard(c,day)==='new'))mas(hay,c.deckId);}
+      const limites=Object.fromEntries(cache.decks.map(d=>[d.id,deckLimitOf(d)]).filter(x=>x[1]!=null).map(([id,v])=>[id,Math.ceil(v*f)]));
+      const partes=partesNuevas({hay,total:Math.ceil(lim*f),orden:flattenDeckTree(treeSnapshot),limites});let n=0;
+      for(const id of ids)n+=Math.max(0,(partes.get(id)||0)-(hechas.get(id)||0));
+      out.new=Math.min(out.new,n);}}
   return out;}
 async function dailyCleanup(){const last=(await getOne(db,'settings','cleanupDay'))?.value;const today=todayKey();if(last===today)return;await pruneOperations(db);await putOne(db,'settings',{key:'cleanupDay',value:today});}
 

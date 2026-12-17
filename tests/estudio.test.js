@@ -3,12 +3,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {classifyCard,effectiveFactor,answerCard} from '../monkey/core.js';
+import {partesNuevas,allocateDay} from '../monkey/planner.js';
 const lineas=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8').split('\n');
 const trozo=ini=>{const i=lineas.findIndex(l=>l.startsWith(ini));assert.ok(i>=0,ini);let t='';for(let k=i;k<i+30;k++){t+=lineas[k]+'\n';try{new Function(t);return t;}catch{}}throw new Error(ini);};
 const HOY='2026-12-16';
-const cargar=(cache,currentCard)=>new Function('cache','currentCard','classifyCard','effectiveFactor',`const sesion={fila:null},conTecho=()=>null,espera=()=>false,todayKey=()=>'${HOY}',localDayKey=todayKey,restDayToday=()=>false,planDecks=()=>null;
-  ${['function vigente(','function pickContent(','const empezada=','function introducedToday(','function planQuota(','function newCfg(','function dueCountsFor(','function curGroup('].map(trozo).join('')}
-  return {vigente,contar:()=>dueCountsFor(new Set(['d'])),grupo:curGroup};`)(cache,currentCard,classifyCard,effectiveFactor);
+const cargar=(cache,currentCard)=>new Function('cache','currentCard','classifyCard','effectiveFactor','partesNuevas',`const treeSnapshot=cache.decks||=[],sesion={fila:null},conTecho=()=>null,espera=()=>false,todayKey=()=>'${HOY}',localDayKey=todayKey,restDayToday=()=>false,planDecks=()=>null;
+  ${['function vigente(','function pickContent(','const empezada=','function introducedToday(','function planQuota(','function newCfg(','function deckLimitOf(','function flattenDeckTree(','function dueCountsFor(','function curGroup('].map(trozo).join('')}
+  return {vigente,contar:(ids=['d'])=>dueCountsFor(new Set(ids)),grupo:curGroup};`)(cache,currentCard,classifyCard,effectiveFactor,partesNuevas);
 const ajustes={timezone:'Europe/Madrid',week:{0:1,1:1,2:1,3:1,4:1,5:1,6:1}};
 
 test('la tarjeta que se estudia lleva el texto vigente y su propio progreso',()=>{
@@ -20,6 +21,14 @@ for(const [nombre,extra] of [['límite fijo',{globalNewLimit:10}],['reparto',{gl
     const cards=Array.from({length:40},(_,i)=>({id:'k'+i,deckId:'d',phase:'new'})),{contar}=cargar({cards,settings:{...ajustes,...extra}}),vista={...cards[0],introducedDay:HOY};
     assert.equal(contar().new,10);cards[0]={...answerCard(vista,'again').card,dueDay:HOY,dueAt:Date.now()};assert.deepEqual(contar(),{new:9,learning:1,review:0});
     cards[0]=vista;assert.deepEqual(contar(),{new:10,learning:0,review:0});});
+test('con límite fijo, el total se reparte entre los mazos igual que al estudiar',()=>{
+  const decks=[{id:'a'},{id:'b',newLimitUser:true,newLimit:10},{id:'c'},{id:'e'}],cards=[['a',300],['b',300],['c',300],['e',5]].flatMap(([d,n])=>Array.from({length:n},(_,i)=>({id:d+i,deckId:d,phase:'new'})));
+  const settings={...ajustes,globalNewLimit:100},{contar}=cargar({cards,decks,settings}),ids=decks.map(d=>d.id);
+  const lista=allocateDay({cards,day:HOY,config:settings,deckPriority:ids,deckLimits:{b:10}}).tasks;
+  for(const d of ids)assert.equal(contar([d]).new,lista.filter(t=>t.deckId===d).length,d);
+  assert.equal(contar(ids).new,100);
+  cards[0]={...cards[0],phase:'review',dueDay:'2027-01-01',introducedDay:HOY};
+  assert.equal(contar(['a']).new,lista.filter(t=>t.deckId==='a').length-1);assert.equal(contar(ids).new,99);});
 test('el color que se señala al estudiar es el mismo con el que se cuenta',()=>{
   const c={id:'k',deckId:'d',phase:'learning',nominalInterval:12,dueKind:'calendar',dueDay:HOY},{contar,grupo}=cargar({cards:[c],settings:{...ajustes,globalNewLimit:null}},c);
   assert.equal(grupo(),'review');assert.equal(contar()[grupo()],1);});
