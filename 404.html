@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" sizes="48x48" href="/test-bombero/img/favicon.png?v=4">
 <link rel="stylesheet" href="/test-bombero/fuentes/fuentes.css">
-<script>try{var t=localStorage.getItem('bm-tema');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>var t='dark';try{if(localStorage.getItem('bm-tema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t</script>
 <style>
 :root{--bg:#f4f7f6;--ink:#132223;--mut:#566768;--nvac:#2f6f73;color-scheme:light}
 :root[data-theme=dark]{--bg:#0f1515;--ink:#e6eeee;--mut:#97a8a8;--nvac:#8fc9cb;color-scheme:dark}

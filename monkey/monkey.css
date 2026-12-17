@@ -19,7 +19,7 @@
 .monkey-app .mk-toast.in{opacity:1;transform:translate(-50%,0)}
 .monkey-app .mk-toast span{flex:1;line-height:1.35}
 .monkey-app .mk-toast button{border:0;background:transparent;color:var(--nvac);font:inherit;font-weight:700;padding:4px 6px;cursor:pointer;white-space:nowrap}
-@media (prefers-color-scheme:light){.monkey-app .mk-toast button{color:#8fc9cb}}
+:root[data-theme=light] .monkey-app .mk-toast button{color:#8fc9cb}
 .monkey-app .mk-sheet-wrap{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.42);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .18s}
 .monkey-app .mk-sheet-wrap.in{opacity:1}
 .monkey-app .mk-sheet{width:min(100%,460px);background:var(--bg,#fff);color:var(--ink,#222);border-radius:16px 16px 0 0;padding:18px 16px calc(14px + env(safe-area-inset-bottom));transform:translateY(24px);transition:transform .2s}
