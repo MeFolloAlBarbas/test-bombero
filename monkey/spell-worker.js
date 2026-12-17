@@ -2,7 +2,6 @@
 //
 // Analiza fuera del hilo principal: cargar el diccionario (unos 680 KB) y calcular sugerencias puede tardar, y estudiar
 // o navegar no debe esperar. No envía nada a ningún servidor: usa el diccionario local de la web.
-// - 'analyze': los campos de una tarjeta.
 // - 'analyzeMany' (9/12): toda la colección de una vez, con avisos de progreso; cada palabra se mira una sola vez.
 import { analyzeHtml, loadSpell, setVocabulario } from './spell.js?v=1797523780';
 
@@ -26,15 +25,11 @@ function analizar(engine, fields, ignored, whitelist) {
 
 self.onmessage = async event => {
   const message = event.data || {};
-  if (message.type !== 'analyze' && message.type !== 'analyzeMany') return;
+  if (message.type !== 'analyzeMany') return;
   try {
     const engine = await spell();
     vocabulario(message);
     const whitelist = new Set(Array.isArray(message.whitelist) ? message.whitelist : []);
-    if (message.type === 'analyze') {
-      self.postMessage({ type: 'result', id: message.id, issues: analizar(engine, message.fields, message.ignored, whitelist) });
-      return;
-    }
     const cards = message.cards || [], out = {};
     let last = Date.now();
     for (let i = 0; i < cards.length; i++) {
