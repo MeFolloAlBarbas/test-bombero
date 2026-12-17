@@ -8,14 +8,20 @@ const IZ=ic('<path d="m15 5-7 7 7 7"/>'),DE=ic('<path d="m9 5 7 7-7 7"/>'),X=ic(
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],fecha=d=>`${+d.slice(8)} ${MES[d.slice(5,7)-1]}`;
 const nota=x=>x.toFixed(2).replace('.',','),reloj=s=>`${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
 const tri=(a,k,b)=>`<div class="tt-tri" aria-hidden="true">${[[a,'--okl'],[k,'--kol'],[b,'--line']].map(([v,c])=>v?`<i style="--v:${v};--c:var(${c})"></i>`:'').join('')}</div>`;
-// Tabla de bloques con una raya por pregunta. F: [[bloque, preguntas, rayas llenas, cifra]]
-const rayas=(F,cab)=>`<table class="tt-ra"><thead><tr><th scope="col">${cab[0]}</th><td></td><th scope="col">${cab[1]}</th>${cab[2]?`<th scope="col">${cab[2]}</th>`:''}</tr></thead><tbody>${F.map(([g,n,v,x])=>`<tr><th scope="row">${g}</th><td aria-hidden="true"><i style="--n:${n};--v:${v}"></i></td><td>${n}</td>${cab[2]?`<td><b>${x}</b></td>`:''}</tr>`).join('')}</tbody></table>`;
+const notaDe=x=>Math.max(0,(x.ok-x.ko/3)*10/x.n);
+// Cifra grande. Con gira, los números ruedan hasta su sitio (solo al abrir Test).
+const cifra=(t,gira)=>`<b class="tt-num${gira?' gira':''}"><span class="sr">${t}</span>${[...t].map(c=>c===','?'<span aria-hidden="true">,</span>':`<span aria-hidden="true" style="--d:${c}"><i></i></span>`).join('')}</b>`;
+// La línea de los simulacros, del más antiguo al último. La altura abarca al menos 3 puntos, para no exagerar los cambios pequeños.
+function linea(A){const V=A.map(notaDe),lo=Math.min(...V),hi=Math.max(...V),al=Math.max(3,hi-lo),y=v=>100-((v-(lo+hi-al)/2)/al)*100,x=i=>i*100/(V.length-1);
+  return `<div class="tt-li" role="img" aria-label="Tus simulacros: ${A.map((a,i)=>`${fecha(a.dia)}, ${nota(V[i])}`).join('; ')}"><div aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${V.map((v,i)=>x(i)+','+y(v)).join(' ')}" vector-effect="non-scaling-stroke"/></svg>${V.map((v,i)=>`<i style="left:${x(i)}%;top:${y(v)}%">${i<V.length-1?`<b>${nota(v)}</b>`:''}</i><span style="left:${x(i)}%">${fecha(A[i].dia)}</span>`).join('')}</div></div>`}
+// Los seis bloques. F: [[bloque, texto, tanto por ciento de la barra o null, cifra]]
+const bloques=F=>`<ul class="tt-bl">${F.map(([g,t,v,c])=>`<li${v===null?' class="sin"':''}>${g}<span>${t}</span>${v===null?'':`<i style="--v:${v}%"></i><b>${c}</b>`}</li>`).join('')}</ul>`;
 
 // h: lo que pone index.html → app, api(ruta,datos), leer(), guardar(x), esc, desc(clave,texto,botón), tachada(clave), tachar(clave), expl(q), img(q), premia(tanda,x,desde), aviso(t), sinAcceso()
 export function crear(h){
   const {app,esc}=h,$=s=>app.querySelector(s),$$=s=>[...app.querySelectorAll(s)],ancho=()=>matchMedia('(min-width:1180px)').matches;
   // M: lo que se guarda → {sim, tema: tandas a medias · envios: acabadas sin enviar · d: última respuesta del servidor · aj: ajustes elegidos}
-  let M={envios:[],aj:{reloj:'pausa',modo:'practica',n:20},...h.leer()},vista='portada',ap='sim',R=null,ocup=false,desde=0;const SEL=new Set(),ABR=new Set();
+  let M={envios:[],aj:{reloj:'pausa',modo:'practica',n:20},...h.leer()},vista='portada',gira=true,ap='sim',R=null,ocup=false,desde=0;const SEL=new Set(),ABR=new Set();
   const guarda=()=>h.guardar(M),aqui=()=>location.hash==='#test';
 
   // ----- Reloj: con «se para», solo cuenta mientras la tanda está abierta y a la vista; con «sigue», la hora a la que acaba es fija.
@@ -36,22 +42,25 @@ export function crear(h){
   const interruptor=(k,ops,t)=>`<div class="tt-sg" data-aj="${k}" role="group" aria-label="${t}">${ops.map(([v,x])=>`<button type="button" data-v="${v}" aria-pressed="${M.aj[k]===v}">${x}</button>`).join('')}</div>`;
 
   // ----- Portada
-  const medias=r=>{const sim=r.tipo==='sim',F=Object.entries(BLOQUES).map(([g,T])=>{const l=r.qs.map((q,i)=>q.t in T?i:-1).filter(i=>i>=0),v=l.filter(i=>r.a[i]!==null).length;return [g,l.length,v,v]}).filter(f=>f[1]);
-    return `<section class="tt-hr"><div class="tt-in"><h2>${esc(nombre(r))}</h2><ul class="tt-da"><li><b>${contestadas(r)}</b> de ${r.qs.length} contestadas</li>${sim?`<li><b id="ttQ">${reloj(queda(r))}</b> por delante</li>`:''}</ul><div class="tt-co"><button type="button" class="btn" id="ttSigue">Seguir</button><button type="button" class="btn sec" id="ttTira">Descartar</button></div></div>${rayas(F,['Bloque','Preguntas','Hechas'])}</section>`};
+  const medias=r=>{const sim=r.tipo==='sim',n=contestadas(r),F=Object.entries(BLOQUES).map(([g,T])=>{const l=r.qs.map((q,i)=>q.t in T?i:-1).filter(i=>i>=0),v=l.filter(i=>r.a[i]!==null).length;return [g,l.length,v]}).filter(f=>f[1]);
+    return `<section class="tt-hr"><div>${cifra(String(n),gira)}<p class="tt-su">de ${r.qs.length} contestadas${sim?`, quedan <b id="ttQ">${reloj(queda(r))}</b>`:''}</p>${sim?'':`<p class="tt-su">${esc(nombre(r))}</p>`}</div><div class="tt-co"><button type="button" class="btn" id="ttSigue">Seguir</button><button type="button" class="btn sec" id="ttTira">Descartar</button></div></section>${bloques(F.map(([g,n,v])=>[g,`${n} ${n===1?'pregunta':'preguntas'}`,v*100/n,v+'/'+n]))}`};
   const pct=T=>{let ok=0,n=0;for(const t of T){const x=M.d?.temas?.[t];if(x){ok+=x[0];n+=x[1]}}return n?Math.round(ok*100/n):null};
   function bloque([g,T]){T=Object.keys(T);const k=T.filter(t=>SEL.has(t)).length,ab=ABR.has(g),p=pct(T);
-    const cifra=x=>x===null?'':`<u style="--v:${x}%"></u><em>${x} %</em>`;
-    return `<div class="tt-bq"><div><button type="button" class="to" data-to="${g}" role="checkbox" aria-checked="${k===T.length?'true':k?'mixed':'false'}" aria-label="Todo ${g}"><span class="tt-cx">${OK}</span></button><button type="button" class="ab" data-g="${g}" aria-expanded="${ab}"><span>${g}<small>${k?`${k} de ${T.length} temas`:T.length+' temas'}</small></span>${cifra(p)}${CH}</button></div>${ab?`<ul>${T.map(t=>`<li><button type="button" data-t="${t}" role="checkbox" aria-checked="${SEL.has(t)}"><span class="tt-cx">${OK}</span><span>${t}</span>${cifra(pct([t]))}</button></li>`).join('')}</ul>`:''}</div>`}
-  // Lo que cae en el examen, por bloques; las rayas llenas son tu porcentaje de aciertos.
-  const examen=()=>{const hay=pct(TEMAS)!==null;return rayas(Object.entries(BLOQUES).map(([g,T])=>{const n=Object.values(T).reduce((a,x)=>a+x),p=pct(Object.keys(T));return [g,n,Math.round(n*(p||0)/100),p===null?'':p+' %']}),['Bloque','Preguntas',hay&&'Aciertos'])};
-  function portada(){vista='portada';const sim=ap==='sim',r=M[ap],N=CUANTAS(SEL.size),antes=M.d?.antes||[];if(!N.includes(M.aj.n))M.aj.n=20;
+    const bar=x=>x===null?'':`<u style="--v:${x}%"></u><em>${x} %</em>`;
+    return `<div class="tt-bq"><div><button type="button" class="to" data-to="${g}" role="checkbox" aria-checked="${k===T.length?'true':k?'mixed':'false'}" aria-label="Todo ${g}"><span class="tt-cx">${OK}</span></button><button type="button" class="ab" data-g="${g}" aria-expanded="${ab}"><span>${g}<small>${k?`${k} de ${T.length} temas`:T.length+' temas'}</small></span>${bar(p)}${CH}</button></div>${ab?`<ul>${T.map(t=>`<li><button type="button" data-t="${t}" role="checkbox" aria-checked="${SEL.has(t)}"><span class="tt-cx">${OK}</span><span>${t}</span>${bar(pct([t]))}</button></li>`).join('')}</ul>`:''}</div>`}
+  // Lo que cae en el examen, por bloques, con tu porcentaje de aciertos.
+  const examen=()=>bloques(Object.entries(BLOQUES).map(([g,T])=>{const p=pct(Object.keys(T));return [g,Object.values(T).reduce((a,x)=>a+x)+' preguntas',pct(TEMAS)===null?null:p||0,p===null?'':p+' %']}));
+  // Sin simulacros hechos, en el sitio de la nota va lo que es un simulacro.
+  function ultima(A){const u=A[A.length-1],p=A[A.length-2];if(!u)return `<h3 class="tt-no">${PREGUNTAS} preguntas, <br>${MINUTOS} minutos</h3><p class="tt-su">Cada fallo resta 0,33</p>`;
+    const d=p?Math.round(notaDe(u)*100)-Math.round(notaDe(p)*100):0,q=p&&(p.dia===u.dia?'el anterior':'el '+fecha(p.dia));
+    return cifra(nota(notaDe(u)),gira)+`<p class="tt-su">${!p?fecha(u.dia):d?`<b${d>0?' class="mas"':''}>${nota(Math.abs(d)/100)} ${d>0?'más':'menos'}</b> que ${q}`:'Igual que '+q}</p>`}
+  function portada(){vista='portada';const sim=ap==='sim',r=M[ap],N=CUANTAS(SEL.size),antes=[...M.d?.antes||[]].reverse();if(!N.includes(M.aj.n))M.aj.n=20;
     raiz(`<h2 class="sr">Test</h2><div class="seg" role="group" aria-label="Test">${[['sim','Simulacro'],['tema','Por temas']].map(([k,t])=>`<button type="button" data-ap="${k}" class="${ap===k?'on':''}" aria-pressed="${ap===k}">${t}</button>`).join('')}</div>`+
-    (sim?(r?medias(r):`<section class="tt-hr"><div class="tt-in"><ul class="tt-da"><li><b>${PREGUNTAS}</b> preguntas</li><li><b>${MINUTOS}</b> minutos</li></ul><p>Cada fallo resta 0,33</p><div class="tt-co"><p aria-hidden="true">Si sales, el reloj</p>${interruptor('reloj',[['pausa','Se para'],['examen','Sigue']],'Si sales, el reloj')}<button type="button" class="btn" id="ttEm">Empezar</button></div></div>${examen()}</section>`)+
-      (antes.length?`<table class="tt-hi"><thead><tr><th scope="col">Anteriores</th><td></td><th scope="col">Aciertos</th><th scope="col">Fallos</th><th scope="col">En blanco</th><th scope="col">Nota</th></tr></thead><tbody>${antes.map(x=>`<tr><th scope="row">${fecha(x.dia)}</th><td>${tri(x.ok,x.ko,x.n-x.ok-x.ko)}</td><td>${x.ok}</td><td>${x.ko}</td><td>${x.n-x.ok-x.ko}</td><td><b>${nota(Math.max(0,(x.ok-x.ko/3)*10/x.n))}</b></td></tr>`).join('')}</tbody></table>`:'')
+    (sim?(r?medias(r):`<section class="tt-hr"><div>${ultima(antes)}</div><div class="tt-co"><div class="tt-re"><span aria-hidden="true">Si sales, el reloj</span>${interruptor('reloj',[['pausa','se para'],['examen','sigue']],'Si sales, el reloj')}</div><button type="button" class="btn" id="ttEm">Empezar</button></div></section>${antes.length>1?linea(antes):''}${examen()}`)
     :r?medias(r):`<div class="tt-pt"><aside class="tt-aj"><div class="tt-mo" data-aj="modo" role="group" aria-label="Modo">${[['practica','Práctica','Ves la respuesta al contestar'],['simulacro','Simulacro','No ves la respuesta hasta terminar']].map(([v,t,d])=>`<button type="button" data-v="${v}" aria-pressed="${M.aj.modo===v}"><i aria-hidden="true"></i><span>${t}<small>${d}</small></span></button>`).join('')}</div><div class="tt-nu"><span>Preguntas</span>${interruptor('n',N.map(x=>[x,x]),'Cuántas preguntas')}</div>
       <div class="tt-tb${SEL.size?'':' no'}"><span role="status">${!SEL.size?'Elige los temas':SEL.size===1?esc([...SEL][0]):SEL.size+' temas'}${SEL.size?`<small>${M.aj.n} preguntas</small>`:''}</span><button type="button" class="btn" id="ttEm" ${SEL.size?'':'disabled'}>Empezar</button></div></aside>
       <section class="tt-pn"><h3 class="tt-h">Temas${pct(TEMAS)===null?'':'<span>Aciertos</span>'}</h3>${Object.entries(BLOQUES).map(bloque).join('')}</section></div>`));
-    const re=s=>{const y=scrollY;portada();scrollTo(0,y);$(s)?.focus({preventScroll:true})},con=(a,f)=>$$(`[${a}]`).forEach(b=>b.onclick=()=>f(b.getAttribute(a),b));
+    if(M.d)gira=false;const re=s=>{const y=scrollY;portada();scrollTo(0,y);$(s)?.focus({preventScroll:true})},con=(a,f)=>$$(`[${a}]`).forEach(b=>b.onclick=()=>f(b.getAttribute(a),b));
     con('data-ap',k=>{ap=k;re(`[data-ap=${k}]`);scrollTo(0,0)});con('data-v',(v,b)=>{const k=b.closest('[data-aj]').dataset.aj;M.aj[k]=k==='n'?+v:v;guarda();re(`[data-aj=${k}] [data-v="${v}"]`)});
     con('data-g',g=>{ABR.has(g)?ABR.delete(g):ABR.add(g);re(`[data-g="${g}"]`)});con('data-to',g=>{const T=Object.keys(BLOQUES[g]),q=T.every(t=>SEL.has(t));T.forEach(t=>q?SEL.delete(t):SEL.add(t));re(`[data-to="${g}"]`)});con('data-t',t=>{SEL.has(t)?SEL.delete(t):SEL.add(t);re(`[data-t="${t}"]`)});
     const e=$('#ttEm');if(e)e.onclick=()=>empieza(e,sim);if(!r)return;
