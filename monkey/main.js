@@ -69,7 +69,7 @@ const coleccion=crearColeccion({cache,almacen:{guardar:(t,f)=>putOne(db,t,f),cam
 // REGLAS: lo que deciden los ajustes (reparto, techo, límite de nuevas) sobre la lista de hoy. La lista la lleva monkey/sesion.js (tests/sesion.test.js).
 const sesion=crearSesion({cache,base:()=>db,reglas:{
   hoy:()=>todayKey(),descanso:()=>restDayToday(),vigente:f=>vigente(f),empezadasHoy:()=>introducedToday(),
-  cupo:(dia=todayKey())=>planQuota(dia),cupoLleno:()=>newCapReached(),todasLasNuevas:(dia=todayKey())=>newCfg(dia).globalNewLimit==null,mazos:()=>planQuota()!=null?planDecks():null,
+  cupo:(dia=todayKey())=>planQuota(dia),cupoLleno:()=>newCapReached(),limiteFijo:(dia=todayKey())=>planQuota(dia)!=null?null:cache.settings.globalNewLimit??null,todasLasNuevas:(dia=todayKey())=>newCfg(dia).globalNewLimit==null,mazos:()=>planQuota()!=null?planDecks():null,
   espera:c=>espera(c),esperan:()=>conTecho()?.esperan||null,noEsperar:c=>extrasHoy.add(c.id),traer:(tareas,porId)=>traerTexto(tareas,porId),
   planDeHoy(dia){const pd=planQuota(dia)!=null?planDecks():null;return repartoDelDia(cache.cards.filter(c=>(c.phase!=='new'||!pd||pd.has(c.deckId))&&!c.conflict&&!espera(c)),dia,newCfg(dia));},
   repartirNuevas:(cartas,dia)=>repartoDelDia(cartas,dia,planQuota(dia)!=null?{...cache.settings,globalNewLimit:null}:newCfg(dia)).tasks}});

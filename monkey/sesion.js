@@ -54,7 +54,7 @@ export function crearSesion({ cache, base, reglas }) {
     const db = base(), dia = reglas.hoy();
     ultimaId = null; proxima = null; ambito = mazos;
     const hecha = await getOne(db, 'sessions', `${dia}:__global__`);
-    if (hecha) fila = hecha;
+    if (hecha) { fila = hecha; await ajustarAlLimite(dia); }
     else {
       await closePriorSessions(db, dia);
       const plan = reglas.planDeHoy(dia);
@@ -62,7 +62,9 @@ export function crearSesion({ cache, base, reglas }) {
       await ponerFechas(plan, dia);
       fila = await createDailySession(db, { deckId: '__global__', day: dia, tasks: plan.tasks, capacity: plan.capacity, theoreticalLoadCost: plan.theoreticalLoadCost });
       const esperan = reglas.esperan();
-      if (esperan?.size) { fila.esperan = [...esperan]; await escribe([], { sesion: true }); }
+      if (esperan?.size) fila.esperan = [...esperan];
+      fila.limite = reglas.limiteFijo(dia);
+      await escribe([], { sesion: true });
     }
     await reponerEsperas();
     await completarNuevas(dia);
@@ -86,6 +88,21 @@ export function crearSesion({ cache, base, reglas }) {
       c.plannedDay = para; c.revision = (c.revision || 0) + 1;
     }
     await fin;
+  }
+
+  // Si «Nuevas al día» cambia con el día empezado, entran o salen las nuevas sin empezar hasta cumplir el límite. Una jornada ampliada no se recorta.
+  async function ajustarAlLimite(dia) {
+    const limite = reglas.limiteFijo(dia);
+    if (fila.limite === limite) return;
+    fila.limite = limite;
+    if (limite == null || fila.extended > 0) return escribe([], { sesion: true });
+    const todas = await leer(), hay = new Set(todas.map(t => t.cardId)), porId = new Map(cache.cards.map(c => [c.id, c]));
+    const plan = reglas.planDeHoy(dia).tasks.filter(t => t.kind === 'new'), tocan = new Set(plan.map(t => t.cardId));
+    const quitar = todas.filter(t => t.kind === 'new' && t.status === 'pending' && !tocan.has(t.cardId) && porId.get(t.cardId)?.introducedDay !== dia);
+    let order = trasLaUltima(todas);
+    const meter = plan.filter(t => !hay.has(t.cardId)).map(t => nuevaTarea(porId.get(t.cardId), `${t.cardId}:new`, { kind: 'new', order: order++, day: dia }));
+    if (meter.length) reabre();
+    await escribe(meter, { quitar, sesion: true });
   }
 
   // Si el techo sube o se quita con el día empezado, las que esperaban vuelven a la lista de hoy.
