@@ -558,7 +558,8 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-cfg .mk-dates-title{font-weight:600;font-size:16px}.monkey-app .mk-cfg .mk-dates-add input,.monkey-app .mk-cfg .mk-dates-add select{border:1px solid var(--line,#ddd);border-radius:10px;background:transparent;color:var(--ink,#222);padding:8px 10px;font:500 15px var(--bt,Barlow,sans-serif)}
 /* Inicio (12/12): nube de sincronización, buscador, tarjeta del reparto, aviso de erratas y menú agrupado */
 .monkey-app .mk-actions{display:flex;align-items:center;gap:8px}
-.monkey-app .mk-cloud{width:40px;height:40px;min-height:0;padding:0;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line,#ddd);background:var(--surf,#fff);color:var(--mut,#777);box-shadow:none;cursor:pointer}
+.monkey-app .mk-cloud{width:40px;height:40px;min-height:0;padding:0;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line,#ddd);background:var(--surf,#fff);color:var(--mut,#777);box-shadow:none;cursor:default}
+.monkey-app:is([data-sync=error],[data-sync=denied],[data-drive-pend="1"]) .mk-cloud{cursor:pointer}
 .monkey-app .mk-cloud svg{display:none;grid-area:1/1}
 .monkey-app .mk-cloud .c-ok{display:block}
 [data-sync=ok] .mk-cloud{color:var(--nvac)}
