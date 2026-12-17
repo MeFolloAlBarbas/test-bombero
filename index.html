@@ -910,7 +910,7 @@ button.cara{position:relative;min-height:0;padding:0;margin:0;border:0;backgroun
 .pf-lista>*{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;box-sizing:border-box;padding:0 16px;border:0;border-radius:0;background:none;color:var(--ink);font:500 16px var(--bt);text-align:left;text-decoration:none}
 .pf-lista>*+*{border-top:1px solid var(--line)}
 .pf-lista span{margin-left:auto;color:var(--mut);font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pf-acc{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1px;border:1px solid var(--line);border-radius:14px;background:var(--line);overflow:hidden}.pf-acc:has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:1fr 1fr}
+.pf-acc{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1px;border:1px solid var(--line);border-radius:14px;background:var(--line);overflow:hidden}.pf-acc:has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:1fr 1fr}.pf-acc:has(>:nth-child(4))>:last-child:nth-child(odd){grid-column:1/-1}
 .pf-acc>*{display:grid;place-items:center;min-height:48px;box-sizing:border-box;padding:4px;border:0;border-radius:0;background:var(--surf);color:var(--ink);font:500 14.5px/1.2 var(--bt);text-align:center;text-decoration:none}
 .pf-acc .sal{color:var(--kot)}
 body:has(.perfil) header .in>:not(.tabs){display:none}body:has(.perfil) :is(header,header .in){padding:0}
@@ -1401,7 +1401,7 @@ function perfil(){
   run=null;homeBtn.hidden=true;const prot=FS?FS.prot:lsGet('pid')&&lsGet('prot')===lsGet('pid'),t=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),foto=lsGet('foto');
   app.innerHTML=`<div class="perfil"><h2 class="sr">Perfil</h2><div class="pf-cara"><div class="pf-foto">${esc(inicial())}<label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg><input type="file" id="pfFoto" accept="image/*" aria-label="Cambiar foto"></label></div><div><b>${esc(NAME)}</b><button type="button" id="chNom">Cambiar alias</button>${foto?'<button type="button" id="pfQuita">Quitar foto</button>':''}</div></div>${cartasPerfil()}
   <div class="pf-tema" role="group" aria-label="Aspecto">${[['light','Día'],['dark','Noche']].map(([v,n])=>`<button type="button" data-t="${v}" aria-pressed="${v===t}">${n}</button>`).join('')}</div>
-  <div class="pf-acc">${prot?'<div>Protegido con Google</div>':'<button type="button" id="chName">Cambiar PIN</button>'}${pushState()==='ask'?'<button type="button" id="pfPush">Activar avisos</button>':''}<a href="privacidad.html">Privacidad</a><button type="button" class="sal" id="lo">Cerrar sesión</button></div></div>`;
+  <div class="pf-acc">${prot?'<div>Protegido con Google</div>':'<button type="button" id="chName">Cambiar PIN</button>'}${pushState()==='ask'?'<button type="button" id="pfPush">Activar avisos</button>':''}${esAdmin()?'<a href="#admin" id="tabAdmin">Panel</a>':''}<a href="privacidad.html">Privacidad</a><button type="button" class="sal" id="lo">Cerrar sesión</button></div></div>`;
   for(const b of app.querySelectorAll('.pf-tema button'))b.onclick=()=>{const r=document.documentElement,v=b.dataset.t;r.classList.add('tema-cambia');r.dataset.theme=v;try{localStorage.setItem('bm-tema',v)}catch(e){}
     for(const x of app.querySelectorAll('.pf-tema button'))x.setAttribute('aria-pressed',String(x===b));setTimeout(()=>r.classList.remove('tema-cambia'),450)};
   // Carrusel de cartas: tocar una que no está en el centro la trae; tocar la del centro la abre.
@@ -1422,7 +1422,7 @@ function pintaLlama(){const v=document.getElementById('hllama');if(v)v.remove();
 function paintTabs(){
   const h=location.hash||'#inicio';let cur='#inicio';
   if(OPOID!=='madrid')cur=oposicion().nav.map(x=>x[0]).find(x=>h===x)||'';
-  else cur=h.startsWith('#tarjetas')?'#tarjetas':h.startsWith('#ranking')?'#ranking':h.startsWith('#admin')?'#admin':h==='#perfil'||h==='#comunidad'||h==='#test'?h:'#inicio';
+  else cur=h.startsWith('#tarjetas')?'#tarjetas':h.startsWith('#ranking')?'#ranking':h.startsWith('#admin')?'#perfil':h==='#perfil'||h==='#comunidad'||h==='#test'?h:'#inicio';
   document.querySelectorAll('#tabs a,header a[href="#perfil"]').forEach(a=>a.getAttribute('href')===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   const pf=document.querySelector('header a[href="#perfil"]');if(pf){pf.dataset.ini=inicial();pintaAro(pf)}
   document.body.classList.toggle('sin-cab',OPOID==='madrid'&&cur!=='#inicio');
@@ -1441,7 +1441,7 @@ function syncHeader(){
   const tabs=document.getElementById('tabs');
   if(tabs&&tabs.dataset.opo!==o.id+nav.length){
     tabs.dataset.opo=o.id+nav.length;document.querySelectorAll('header a[href="#perfil"]').forEach(a=>a.remove());
-    const L=nav.map(([href,label])=>`<a href="${href}">${label}</a>`);if(o.admin)L.splice(-1,0,'<a href="#admin" id="tabAdmin" hidden>Panel</a>');tabs.innerHTML=L.join('');ponPerfil();
+    const L=nav.map(([href,label])=>`<a href="${href}">${label}</a>`);tabs.innerHTML=L.join('');ponPerfil();
     if(o.admin)adminTab();
   }
   paintTabs();
@@ -2348,7 +2348,9 @@ async function panelDenuncias(){const c=document.getElementById('comDen');if(!c)
 // Panel (3/12): nadie se identifica como administrador al entrar. El Panel solo aparece en el dispositivo donde
 // el administrador lo ha abierto a propósito (5 toques seguidos en la mascota o la dirección #admin) y se ha identificado.
 const admTag=()=>FS?FS.uid+'|'+(PID||''):'';
-function adminTab(){const t=document.getElementById('tabAdmin');if(!t)return;t.hidden=!(FS&&lsGet('adm-si')===admTag());}
+// El Panel va dentro de Perfil, solo para el administrador (Pedro, 18/12).
+function esAdmin(){return oposicion().admin&&!!FS&&lsGet('adm-si')===admTag();}
+function adminTab(){if(location.hash==='#perfil'&&!document.getElementById('tabAdmin')!==!esAdmin())perfil();}
 /* (3/12) La mascota animada pesa 1,5 MB y competía con las preguntas y Monkey al cargar: se pone cuando la página ya ha terminado. */
 (()=>{const im=document.getElementById('mascImg');if(!im)return;if(navigator.connection?.saveData||matchMedia('(prefers-reduced-motion:reduce)').matches)return;/* se queda quieta y no descarga la animación */const swap=()=>{const a=new Image();a.onload=()=>{im.src=a.src};a.onerror=()=>{a.onerror=null;a.src='img/mascota-cuerpo.webp?v=2'};a.src='img/mascota-cuerpo.avif'};/* AVIF: 347 KB en vez de 1.458 */const go=()=>{if(window.MK_MOUNTING)return setTimeout(go,500);(window.requestIdleCallback||setTimeout)(swap)};const later=()=>setTimeout(go,1500);if(document.readyState==='complete')later();else addEventListener('load',later,{once:true})})();
 (()=>{let n=0,t0=0;const m=document.querySelector('header .masc');if(!m)return;m.addEventListener('click',()=>{const now=Date.now();if(now-t0>2000)n=0;t0=now;if(++n>=5){n=0;location.hash='#admin'}})})();
