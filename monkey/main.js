@@ -674,8 +674,11 @@ const apiMazos={mazos:()=>window.MonkeyMazos(''),lista:sk=>window.MonkeyMazos('/
 // Si el servidor no responde (o ha llegado a su límite del día) se espera cada vez más, hasta 1 h, en vez de insistir con cada tarjeta.
 let pausaHasta=0,pausaN=0;const enPausa=()=>Date.now()<pausaHasta,sinPausa=()=>{pausaHasta=pausaN=0;},pausa=()=>{pausaHasta=Date.now()+Math.min(60,2**pausaN++)*6e4;};
 if(typeof addEventListener==='function')addEventListener('online',sinPausa);
-function pideTexto(cards){if(trayendo||!window.MonkeyMazos||!cards.length||enPausa())return trayendo;const d=db;
-  return trayendo=rellenar(d,apiMazos,cards.slice(0,60),new Map(cache.notes.map(n=>[n.id,n]))).then(r=>{sinPausa();if(d===db)cache.media.push(...r.fotos);if(r.tope)toast('Hoy ya has recibido 700 tarjetas nuevas. Mañana, más.');return r;},e=>{pausa();throw e;}).finally(()=>{trayendo=null;});}
+const sePide=cards=>!!window.MonkeyMazos&&cards.length>0&&!enPausa();
+function trae(cards){const d=db;return rellenar(d,apiMazos,cards,new Map(cache.notes.map(n=>[n.id,n]))).then(r=>{sinPausa();if(d===db)cache.media.push(...r.fotos);if(r.tope)toast('Hoy ya has recibido 700 tarjetas nuevas. Mañana, más.');return r;},e=>{pausa();throw e;});}
+// Un lote cada vez. Las próximas de la sesión van siempre delante de las de la reserva.
+let proximas=[];
+function pideTexto(cards){if(trayendo)return trayendo;const L=[...new Set([...proximas.filter(faltaTexto),...cards])].slice(0,60);if(!sePide(L))return null;return trayendo=trae(L).finally(()=>{trayendo=null;});}
 // Reserva para poder estudiar sin conexión o con el servidor caído: los repasos de la próxima semana y unas 300 nuevas, repartidas entre los
 // mazos del plan (sin plan, entre todos, menos las extensiones desenchufadas). Pedro (`todo`) lo tiene todo, también para el buscador.
 const RESERVA=300;
@@ -690,9 +693,11 @@ async function llenarReserva(todo,quedan=0){if(llenando)return;llenando=true;con
     if(d===db&&!enPausa()&&!quedan)avisaMazos('Mazos al día');}
   catch(e){if(d===db)avisaMazos(MAZOS_FALLO);console.warn('[Monkey] reserva:',e);}finally{llenando=false;}}
 const MAZOS_FALLO='El servidor de los mazos no responde. Puedes seguir con las tarjetas que ya tienes; se volverá a intentar solo.';
-async function traerTexto(tareas,porId){const vienen=tareas.filter(t=>t.status==='pending').slice(0,80).map(t=>porId.get(t.cardId)).filter(c=>c&&!c.deletedAt&&!c.suspended),i=vienen.findIndex(faltaTexto);if(i<0||i>25)return;
-  const p=pideTexto(vienen.filter(faltaTexto));if(i>0||!p){p?.catch(()=>{});return;}
-  try{await p;if(faltaTexto(vienen[0]))await pideTexto(vienen.filter(faltaTexto));}catch(e){toast(e.message||'No se han podido traer las tarjetas.');}}
+async function traerTexto(tareas,porId){const vienen=tareas.filter(t=>t.status==='pending').slice(0,80).map(t=>porId.get(t.cardId)).filter(c=>c&&!c.deletedAt&&!c.suspended),i=vienen.findIndex(faltaTexto);proximas=vienen.filter(faltaTexto);if(i<0||i>25)return;
+  // Falta la que toca: se pide ya, con unas pocas de su mazo (una sola petición), sin esperar al lote que esté en marcha.
+  const ya=i===0?proximas.filter(c=>c.collectionId===vienen[0].collectionId).slice(0,5):[],va=sePide(ya)?trae(ya):null;
+  pideTexto(proximas.filter(c=>!ya.includes(c)))?.catch(()=>{});
+  try{await va;}catch(e){toast(e.message||'No se han podido traer las tarjetas.');}}
 // Al abrir: deja los mazos en la versión oficial. Solo en la biblioteca, para no cambiar nada bajo la tarjeta que se estudia.
 let plataformaT=0;
 // Al volver a la página o a la biblioteca también, como mucho cada 10 minutos; después de «Sincronizar ahora», siempre.
