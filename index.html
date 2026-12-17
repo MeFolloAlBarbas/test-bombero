@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="Entrenamiento diario tipo test para la oposición de Bombero Especialista del Ayuntamiento de Madrid: preguntas, repaso y ranking semanal.">
 <meta name="twitter:image" content="https://mefolloalbarbas.github.io/test-bombero/img/og-v4.jpg">
 <link rel="manifest" href="manifest.webmanifest?v=4">
-<link rel="stylesheet" href="monkey/monkey.css?v=1797545698">
+<link rel="stylesheet" href="monkey/monkey.css?v=1797546083">
 <link rel="stylesheet" href="fuentes/fuentes.css">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -925,6 +925,23 @@ div.k::after{content:"";position:absolute;inset:.42em;border:.11em solid rgba(25
 .k-da{display:grid;grid-template-columns:1.25fr 1fr 1.1fr;gap:.6em;margin-top:.6em}.k-da span{font:500 .8em/1.2 var(--bt)}.k-da b{display:block;font:800 1.8em/1 var(--bc);font-variant-numeric:tabular-nums}
 /* La fila del ranking viste la carta de su dueño */
 .rkf .r.kf{position:relative;min-height:54px;margin:4px 0;border:0;border-radius:13px;color:#fff;background:linear-gradient(90deg,rgba(5,9,10,.72),rgba(5,9,10,.42) 42%,rgba(5,9,10,.24) 62%,rgba(5,9,10,.64)),var(--a) center var(--c)/cover #10181a;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+/* Mensajes entre participantes (charla.js): se abren al tocar el nombre, debajo de su fila */
+.rkf .nm.ab{all:unset;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;cursor:pointer;padding:9px 0;margin:-9px 0}.rkf .nm.ab:focus-visible{outline:2px solid var(--nvac);outline-offset:-2px;border-radius:6px}@media(hover:hover){.rkf .r:not(.kf) .nm.ab:hover{color:var(--nvac)}}.rkf .r.kf .nl:has(.ab){position:relative;z-index:2;pointer-events:none}.rkf .r.kf .nl:has(.ab)>:is(.ab,button){pointer-events:auto}
+.rkf .bo{flex:none;display:grid;color:var(--nvac)}.rkf .bo svg{display:block}.rkf .bo.es{color:var(--mut);opacity:.75}.rkf .r.kf .bo{color:#fff}
+.rkf .fu{margin-top:16px}
+.ch{padding:2px 8px 12px 44px;font:400 16px/1.4 var(--bt);letter-spacing:0}.ch.z{background:var(--card)}
+.ch :is(.quikchat-title-area,.quikchat-scroll-bottom,.quikchat-user-label,.quikchat-timestamp,[hidden]){display:none!important}
+.ch .quikchat-messages-area{display:flex;flex-direction:column;gap:4px;max-height:min(46dvh,340px);overflow-y:auto;scrollbar-width:thin}
+.ch .quikchat-message{max-width:84%;padding:8px 13px;border-radius:17px;background:var(--card);overflow-wrap:anywhere;white-space:pre-wrap}.ch .quikchat-message *{text-align:left!important}.ch.z .quikchat-align-left{background:var(--surf)}
+.ch .quikchat-align-left{align-self:flex-start;border-bottom-left-radius:5px}.ch .quikchat-align-right{align-self:flex-end;background:var(--nvac);color:var(--bg);border-bottom-right-radius:5px}
+.ch .quikchat-input-area{display:flex;align-items:center;gap:4px;padding-top:8px}
+.ch textarea{flex:1;min-width:0;width:auto;height:44px;min-height:44px;max-height:120px;margin:0;padding:10px 15px;border:1px solid var(--line);border-radius:22px;background:var(--surf);color:var(--ink);font:400 16px/1.4 var(--bt);resize:none;outline:0;scrollbar-width:none}.ch textarea:focus{border-color:var(--nvac)}.ch textarea:disabled{opacity:.6}
+.ch :is(.quikchat-input-send-btn,.ch-p){flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--nvac);cursor:pointer}.ch .ch-p{width:36px;color:var(--mut)}.ch button:disabled{opacity:.4}
+@media(prefers-reduced-motion:no-preference){.ch .quikchat-message{animation:chE .24s cubic-bezier(.16,1,.3,1)}.ch .quikchat-message.va{opacity:0;transform:translateY(-8px);transition:opacity .2s,transform .2s;animation:none}}@keyframes chE{from{opacity:0;transform:translateY(8px)}}
+@media(min-width:1280px){.rkf{position:relative;transition:transform .28s cubic-bezier(.16,1,.3,1)}.rkf:has(.ch){transform:translateX(calc(-1*max(0px,342px - (100vw - 232px - 720px)/2)))}
+  .rkf .ch{position:absolute;left:calc(100% + 22px);width:300px;margin-top:calc(-1*var(--fh,46px));padding:12px 8px 8px 12px;border:1px solid var(--line);border-radius:18px;background:var(--surf);box-shadow:var(--sh2)}.ch::before{content:"";position:absolute;left:-6px;top:17px;width:10px;height:10px;border:solid var(--line);border-width:0 0 1px 1px;background:var(--surf);transform:rotate(45deg)}.ch .quikchat-message,.ch.z .quikchat-align-left{max-width:92%}.ch.z .quikchat-align-left{background:var(--card)}.ch .quikchat-message.quikchat-align-right{background:var(--nvac)}.ch .quikchat-messages-area:empty+*,.ch .quikchat-messages-wrapper:has(.quikchat-messages-area:empty)+.quikchat-input-area{padding-top:0}.ch textarea{background:var(--bg);padding-inline:13px}.rkf .r:has([aria-expanded=true]) .nm{color:var(--nvac)}.rkf .r.kf:has([aria-expanded=true]) .nm{color:#9fe6e8}}
+@media(min-width:1280px) and (prefers-reduced-motion:reduce){.rkf{transition:none}}
+body.msj header .tabs a[href="#ranking"]::after{content:"";position:absolute;left:calc(50% + 10px);top:6px;bottom:auto;width:9px;height:9px;margin:0;border:2px solid var(--surf);border-radius:50%;box-sizing:content-box;background:var(--nvac);transform:none}@media(min-width:1000px){body.msj header .tabs a[href="#ranking"]::after{left:34px;top:9px}}
 .rkf .r.kf+.r{border-top-color:transparent}.rkf .r.kf .l,.rkf .r.kf .tally{color:rgba(255,255,255,.82)}.rkf .r.kf .p b{text-shadow:none}.rkf .r.kf.yo{outline:2px solid var(--nvac);outline-offset:-2px;box-shadow:none}
 .rkf .r.kf .n{color:#fff}.rkf .r.kf.fav .n{color:#9fe6e8}.rkf .r.kf .cara{z-index:2;box-shadow:0 0 0 2px #fff;text-shadow:none}
 .kf-b{position:absolute;inset:0;z-index:1;min-height:0;padding:0;border:0;background:none;border-radius:13px}
@@ -965,7 +982,7 @@ header .tabs a[href="#perfil"]:has(.aro)::before,header .tabs a[href="#perfil"][
 @keyframes brasaN{0%{opacity:0;transform:translateY(6px) scale(.4)}20%{opacity:1;transform:scale(1.2)}70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px) scale(.9)}}
 @media(prefers-reduced-motion:reduce){.kd-v,.aro svg .ll{animation:none;transition:none}.kz i.va{animation:none;visibility:hidden}}
 </style>
-<script>const APPV='1797545698';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
+<script>const APPV='1797546083';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>var t='dark';try{if(localStorage.getItem('bm-tema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
@@ -973,16 +990,16 @@ header .tabs a[href="#perfil"]:has(.aro)::before,header .tabs a[href="#perfil"][
 <header><div class="in"><span class="masc"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">Test Bombero Madrid</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Bombero Especialista Madrid: cambiar oposición">Bombero Especialista Madrid <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false" hidden>CPEIS Toledo</button><button type="button" role="menuitemradio" data-opo="asturias" aria-checked="false" hidden>Bombero SEPA Asturias</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Monkey</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a><a href="#perfil" data-ini="">Perfil</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':h==='perfil'?h:'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page');try{const f=localStorage.getItem('bm-test-v1-foto'),n=localStorage.getItem('bm-test-v1-nombre')||'';if(f)document.documentElement.style.setProperty('--foto',`url(${f})`);else document.querySelector('header .tabs a[href="#perfil"]').dataset.ini=n.trim().slice(0,1).toUpperCase()}catch(e){}})()</script>
 <main id="app"><p class="sr" role="status">Cargando preguntas…</p></main>
 <script src="firebase-config.js"></script>
-<script src="dia.js?v=1797545698"></script>
-<script src="ranking.js?v=1797545698"></script>
-<script src="temas.js?v=1797545698"></script>
-<script src="texto.js?v=1797545698"></script>
-<script src="ascii.js?v=1797545698"></script>
-<script src="cuenta.js?v=1797545698"></script>
-<script src="cartas.js?v=1797545698"></script>
-<script src="brasas.js?v=1797545698"></script>
-<script src="progreso.js?v=1797545698"></script>
-<script src="banco.js?v=1797545698"></script>
+<script src="dia.js?v=1797546083"></script>
+<script src="ranking.js?v=1797546083"></script>
+<script src="temas.js?v=1797546083"></script>
+<script src="texto.js?v=1797546083"></script>
+<script src="ascii.js?v=1797546083"></script>
+<script src="cuenta.js?v=1797546083"></script>
+<script src="cartas.js?v=1797546083"></script>
+<script src="brasas.js?v=1797546083"></script>
+<script src="progreso.js?v=1797546083"></script>
+<script src="banco.js?v=1797546083"></script>
 <script>
 {
 const LS='bm-test-v1',HOURS=Dia.HORAS;
@@ -1115,7 +1132,7 @@ let PID='';
 // Entrar, cambiar PIN o nombre, proteger con Google y guardar el perfil en la nube: cuenta.js (probado en tests/cuenta.test.js).
 const CUENTA=Cuenta.crear({nube:()=>FS,local:{leer:lsGet,guardar:lsSet},progreso:{ver:()=>S,juntar:merge},soltar:rkDel,
   fuera:()=>{location.hash='';location.reload()},cambiada:()=>{pushRank.last=null;save()},
-  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(miraTest);
+  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(miraTest);setTimeout(ponCharla);
   // La clasificación vive en rk/todo; ranking/{pid} solo hace falta que exista (lo usan las reglas): se escribe al cambiar de nombre o la primera vez.
   // Se espera a las dos escrituras: solo se marca enviado si llegaron de verdad.
   RANK={set:body=>{const {fs,db}=FS,tag=PID+'|'+NAME;const legacy=lsGet('rkdoc')===tag?Promise.resolve():fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME,...body}).then(()=>lsSet('rkdoc',tag));return Promise.all([rkSet(body),legacy]).then(()=>undefined)}}; if(BANK.length)pushRank();setTimeout(async()=>{await dspPopup();const w=()=>document.querySelector('.modal.dspm')?setTimeout(w,800):weeklyPopup();w()},1500);
@@ -2023,7 +2040,7 @@ function tarjetas(){
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML=esq('Abriendo Monkey…','mk');}
       slot.replaceWith(el);
       fotoMonkey(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797545698').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797546083').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();return}
@@ -2059,6 +2076,9 @@ function tarjetas(){
 // (12/12) Copia del ranking en este navegador: al abrir Ranking se pinta al momento con lo último que se vio y se pone al día
 // en cuanto llega Firebase (antes, «Cargando ranking…» en cada visita y error si Firebase aún no había conectado).
 const RKC='bm-rk-copia';
+// Mensajes entre participantes: charla.js se carga al conectar; sin sus reglas publicadas, el ranking se queda como siempre.
+let CHARLA=null;
+async function ponCharla(){if(CHARLA||!PID)return;try{const m=await import('./charla.js?v='+APPV);if(CHARLA)return;CHARLA=m.crear({nube:()=>FS,pid:PID,leer:lsGet,guardar:lsSet,aviso,cambia:()=>{if(location.hash==='#ranking'&&RK.docs.length)drawRanking()},kit:()=>import('./quikchat.js?v='+APPV)})}catch(e){}}
 let RK={unsub:null,docs:(()=>{try{const c=JSON.parse(localStorage.getItem(RKC)||'null');return c&&Array.isArray(c.L)?c.L:[]}catch(e){return []}})(),sel:null};
 function guardarCopiaRanking(L){try{localStorage.setItem(RKC,JSON.stringify({t:Date.now(),L}))}catch(e){}}
 function stopRanking(){if(RK.unsub){RK.unsub();RK.unsub=null}}
@@ -2401,23 +2421,28 @@ function drawRanking(){
   const cartas=new Map(docs.map(d=>[d.id,Cartas.leer(d.id===PID&&cartasHay()?miCarta():d.c)]));
   const end=keyOf(parse(m)+5*864e5);
   const firstKo=rows.findIndex(r=>!(r.neta>cut)),cutRow=`<div class="cut">CORTE · ${fmt(cut)}</div>`;
+  const msj=CHARLA?.activa()?CHARLA:null,enTabla=new Set(rows.map(r=>r.id)),abreMsj=id=>msj&&id!==PID?`<button type="button" class="nm ab" data-m="${esc(id)}" aria-expanded="false"></button>${msj.bocadillo(id)}`:'<span class="nm"></span>';
+  // Quien te ha escrito puede no haber respondido esta semana: sale debajo de la tabla, para que el mensaje no se quede sin sitio.
+  const fuera=msj?msj.otros().filter(id=>!enTabla.has(id)).map(id=>({id,n:RK.docs.find(d=>d.id===id)?.n||'Participante'})):[];
   const html=`<div class="rkf">
   <h2 class="sr">Ranking semanal</h2>
   ${!RK_SOLO_ACTUAL&&weeksAll.length>1?`<select id="wk" aria-label="Semana" style="margin:0 0 14px">${weeksAll.map(w=>`<option value="${w}" ${w===m?'selected':''}>${w===cur?'Semana actual':'Semana del '+nice(w)}</option>`).join('')}</select>`:''}
   ${rows.length?`<div class="hd"><span></span><span></span><span>NETAS</span><span>RESP.</span></div>`:''}
   ${rows.map((r,i)=>{const nwin=rayas.get(r.id)||0,k=cartas.get(r.id);
-    return `${max&&i===firstKo?cutRow:''}<div class="r${i===0?' lead':''}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===PID?' yo':''}${corona.has(r.id)?' crowned':''}${k?' kf':''}" data-k="${i}"${k?` style="${cartaFondo(k.p)};--c:${CARTA_Y[k.p]}%"`:''}>${k?`<button type="button" class="kf-b" aria-label="Ver la carta de ${esc(r.n)}"></button>`:''}<span class="p"><b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n,true)}<span class="nm"></span>${tallyMarks(nwin)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${live?'Todavía nadie ha respondido esta semana.':'Nadie respondió preguntas esa semana.'}</p>`}
+    return `${max&&i===firstKo?cutRow:''}<div class="r${i===0?' lead':''}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===PID?' yo':''}${corona.has(r.id)?' crowned':''}${k?' kf':''}" data-k="${i}"${k?` style="${cartaFondo(k.p)};--c:${CARTA_Y[k.p]}%"`:''}>${k?`<button type="button" class="kf-b" aria-label="Ver la carta de ${esc(r.n)}"></button>`:''}<span class="p"><b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n,true)}${abreMsj(r.id)}${tallyMarks(nwin)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${live?'Todavía nadie ha respondido esta semana.':'Nadie respondió preguntas esa semana.'}</p>`}
   ${max&&rows.length&&firstKo<0?cutRow:''}
+  ${fuera.length?`<div class="fu">${fuera.map(r=>`<div class="r"><span></span><span class="n ncell"><span class="nl">${cara(r.id,r.n)}${abreMsj(r.id)}</span></span></div>`).join('')}</div>`:''}
   </div>`;
   // Se pinta varias veces por visita (copia guardada, conexión y cada cambio de Firebase): con lo mismo no se toca.
-  const clave=html+rows.map(r=>r.n).join('|');
+  const nombres=[...rows,...fuera].map(r=>r.n),clave=html+nombres.join('|');
   if(RK.clave===clave&&app.querySelector(':scope>.rkf'))return;
-  RK.clave=clave;app.innerHTML=html;
-  app.querySelectorAll('.rkf .nm').forEach((el,i)=>el.textContent=rows[i].n);
+  RK.clave=clave;CHARLA?.guarda();app.innerHTML=html;
+  app.querySelectorAll('.rkf .nm').forEach((el,i)=>el.textContent=nombres[i]);app.querySelectorAll('.rkf .fu .ab').forEach((b,i)=>b.onclick=()=>CHARLA.abre(fuera[i].id,fuera[i].n));CHARLA?.coloca();
   let fav=[];try{fav=JSON.parse(lsGet('rkfav')||'[]')}catch(e){}
   app.querySelectorAll('.rkf .r[data-k]').forEach(el=>{const id=rows[+el.dataset.k].id;if(fav.includes(id))el.classList.add('fav');
     let t=null,x0=0,y0=0,larga=false;const off=()=>{clearTimeout(t);t=null};
     const foto=el.querySelector('button.cara');if(foto)foto.onclick=()=>{if(!larga)foto.setAttribute('aria-pressed',foto.getAttribute('aria-pressed')!=='true');larga=false};   // mantener pulsado sigue marcando favorito
+    const ab=el.querySelector('.ab');if(ab)ab.onclick=()=>{if(!larga)CHARLA.abre(id,rows[+el.dataset.k].n);larga=false};
     const kb=el.querySelector('.kf-b');if(kb)kb.onclick=()=>{if(!larga)abreCarta({...cartas.get(id),id,n:rows[+el.dataset.k].n,v:rayas.get(id)||0});larga=false};
     el.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;off();larga=false;t=setTimeout(()=>{t=null;larga=true;let f=[];try{f=JSON.parse(lsGet('rkfav')||'[]')}catch(e){}
       const on=!f.includes(id);f=on?[...f,id]:f.filter(v=>v!==id);lsSet('rkfav',f.length?JSON.stringify(f):'');

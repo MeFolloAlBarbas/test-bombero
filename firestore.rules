@@ -163,6 +163,25 @@ service cloud.firestore {
         allow read, write: if request.auth != null && miPid() == pid && libre(pid);
       }
     }
+    // Mensajes entre participantes: un documento por pareja con el último turno, {de, para, m: mensajes, t}.
+    // Quien escribe añade de uno en uno hasta 4; la respuesta del otro los sustituye. Solo lo leen los dos (ni siquiera el administrador).
+    function txt(x){ return x is string && x.size() > 0 && x.size() <= 300; }
+    function textos(m){ return m is list && m.size() >= 1 && m.size() <= 4 && txt(m[0]) && (m.size() < 2 || txt(m[1])) && (m.size() < 3 || txt(m[2])) && (m.size() < 4 || txt(m[3])); }
+    function charlaOk(id, d){ return d.keys().hasOnly(['de','para','m','t']) && d.de == miPid() && d.para is string && d.para != d.de
+      && id == (d.de < d.para ? d.de + '_' + d.para : d.para + '_' + d.de) && d.t == request.time && textos(d.m); }
+    function suya(d){ return d.de == miPid() || d.para == miPid(); }
+    match /charlas/{id} {
+      allow get: if request.auth != null && libre(miPid()) && (resource == null ? id.split('_').hasAny([miPid()]) : suya(resource.data));
+      allow list: if request.auth != null && libre(miPid()) && suya(resource.data);
+      allow create: if request.auth != null && !vetado() && libre(miPid()) && charlaOk(id, request.resource.data) && request.resource.data.m.size() == 1
+        && exists(/databases/$(database)/documents/ranking/$(request.resource.data.para));
+      allow update: if request.auth != null && !vetado() && libre(miPid()) && charlaOk(id, request.resource.data)
+        && (resource.data.de == miPid()
+          ? request.resource.data.m.size() == resource.data.m.size() + 1 && request.resource.data.m.hasAll(resource.data.m)
+          : request.resource.data.m.size() == 1);
+      // Limpiar lo que lleva 7 días sin respuesta.
+      allow delete: if request.auth != null && libre(miPid()) && suya(resource.data) && resource.data.t < request.time - duration.value(7, 'd');
+    }
     match /ranking/{pid} {
       allow read: if true;
       allow create, update: if request.auth != null && !vetado() && !bloqueado(pid)
