@@ -42,9 +42,11 @@
     return { p, n: k + 1, de: x - hasta(p, k), a: hasta(p, k + 1) - hasta(p, k) };
   }
 
-  // Lo que viaja en la fila del ranking: «carta.aciertos.racha». Lo escribe cada persona: lo que no tenga esa forma se ignora.
-  const escribir = (p, ok, r) => `${p}.${ok}.${r}`;
-  function leer(c) { const m = /^([1-9]|10)\.(\d{1,6})\.(\d{1,4})$/.exec(c || ''); return m && { p: +m[1], ok: +m[2], r: +m[3] }; }
+  // Lo que viaja en la fila del ranking: «carta puesta.aciertos.racha.cartas conseguidas». Lo escribe cada persona: lo que no tenga esa forma se ignora.
+  const escribir = (p, ok, r, g) => `${p}.${ok}.${r}.${g}`, FORMA = /^(\d|10)\.(\d{1,6})\.(\d{1,4})(?:\.(\d|10))?$/;
+  function leer(c) { const m = FORMA.exec(c || ''); return m && +m[1] ? { p: +m[1], ok: +m[2], r: +m[3] } : null; }
+  // Se ganan siempre en el mismo orden: quien tiene 3 tiene la 1, la 2 y la 3. Las filas de antes del 17/12 por la tarde no llevan el número: cuenta la puesta.
+  function ganadas(c) { const m = FORMA.exec(c || ''); return m ? Math.max(+m[1], +(m[4] || 0)) : 0; }
 
-  root.Cartas = { NOMBRES, MAX, NIVELES, puntos, aciertos, nivel, escribir, leer };
+  root.Cartas = { NOMBRES, MAX, NIVELES, puntos, aciertos, nivel, escribir, leer, ganadas };
 })(typeof window !== 'undefined' ? window : globalThis);

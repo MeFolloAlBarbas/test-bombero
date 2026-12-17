@@ -1299,7 +1299,7 @@ const CARTA_Y=[0,44,38,56,50,52,45,40,78,62,55],  // qué franja del dibujo se v
 const cartasHay=()=>!!(PID&&BANK.length&&OPOID==='madrid');
 const misPuntos=()=>Cartas.puntos(S,byId,diaHecho),miNivel=()=>{const x=misPuntos();return {...Cartas.nivel(x),x}};
 let AROX=null;   // mientras vuelan las brasas, los puntos que ya han llegado al anillo
-const miCarta=()=>S.carta?Cartas.escribir(S.carta.p||0,Cartas.aciertos(S),racha(madrid().key)):'';
+const miCarta=()=>S.carta?Cartas.escribir(S.carta.p||0,Cartas.aciertos(S),racha(madrid().key),miNivel().p):'';
 const cartaFondo=p=>`--a:url(img/cartas/${p}.webp)`;
 // va: cuántas de esas piezas se destapan a la vista, una tras otra
 const cartaPieza=(p,n,va=0)=>`<div class="kz" style="${cartaFondo(p)}" aria-hidden="true">${CARTA_ORDEN.map((_,i)=>{const j=CARTA_ORDEN.indexOf(i);return `<i class="${j>=n?'':j<n-va?'ya':'va'}"${va>1&&j<n&&j>=n-va?` style="animation-delay:${(.7+(j-n+va)*.16).toFixed(2)}s"`:''}></i>`}).join('')}</div>`;
@@ -1308,10 +1308,10 @@ function cartaHtml(c){const f=(n,t)=>`<span><b>${n.toLocaleString('es-ES')}</b>$
 function ponCarta(p){S.carta={v:0,...S.carta,p,t:Date.now()};save();pushRank.flush();if(!run)render()}   // con una pregunta abierta no se repinta: se perdería la explicación
 // c: {p, id, n, ok, r, v}. nueva: llega boca abajo y se descubre al tocarla.
 function abreCarta(c,nueva){
-  const mia=c.id===PID,puesta=mia&&(S.carta||{}).p===c.p,otros=RK.docs.filter(d=>d.id!==PID&&(Cartas.leer(d.c)||{}).p===c.p).length,n=otros+(mia?puesta||nueva?1:0:0),N=RK.docs.length;
+  const mia=c.id===PID,puesta=mia&&(S.carta||{}).p===c.p,otros=RK.docs.filter(d=>d.id!==PID&&Cartas.ganadas(d.c)>=c.p).length,n=otros+(cartasHay()&&miNivel().p>=c.p?1:0);
   const d=document.createElement('dialog');d.className='kd';d.dataset.noswipe='';d.style.cssText=cartaFondo(c.p);d.setAttribute('aria-label',`Carta ${c.p}, ${Cartas.NOMBRES[c.p]}`);
   d.innerHTML=`<div class="kd-f"></div><p id="kdT" role="status">${nueva?'Toca para descubrirla':Cartas.NOMBRES[c.p]}</p><button type="button" class="kd-e" aria-label="${nueva?'Descubrir la carta':'Carta de '+esc(c.n)}"><div class="kd-g mece"><div class="kd-v${nueva?' tap':''}">${cartaHtml(c)}<div class="k-rev"><span>?</span></div></div></div></button>
-  <p class="kd-d">${N&&n?n===1?`Solo la lleva 1 de ${N}`:`La llevan ${n} de ${N}`:''}</p><div class="nav kd-d">${mia?`<button type="button" class="btn" id="kdP">${puesta?'Quitármela':'Ponérmela'}</button>`:''}<button type="button" class="btn sec" id="kdC">${nueva?'Ahora no':'Cerrar'}</button></div>`;
+  <p class="kd-d">${RK.docs.length&&n?n===1?'Solo la ha conseguido 1 persona':`La han conseguido ${n} personas`:''}</p><div class="nav kd-d">${mia?`<button type="button" class="btn" id="kdP">${puesta?'Quitármela':'Ponérmela'}</button>`:''}<button type="button" class="btn sec" id="kdC">${nueva?'Ahora no':'Cerrar'}</button></div>`;
   const e=d.querySelector('.kd-e'),g=d.querySelector('.kd-g'),v=d.querySelector('.kd-v'),k=d.querySelector('.k'),pie=d.querySelectorAll('.kd-d'),ver=x=>pie.forEach(p=>p.style.visibility=x?'':'hidden');
   if(nueva)ver(false);
   e.onclick=()=>{if(!v.classList.contains('tap'))return;v.classList.remove('tap');S.carta={p:0,t:0,...S.carta,v:Math.max((S.carta||{}).v||0,c.p)};save();paintTabs();document.getElementById('kdT').textContent=Cartas.NOMBRES[c.p];e.setAttribute('aria-label','Carta de '+c.n);ver(true);vib([30,40,60])};
