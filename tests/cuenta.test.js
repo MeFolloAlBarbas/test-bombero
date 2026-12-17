@@ -94,3 +94,7 @@ test('nadie ve ni suelta los dispositivos de otra persona',async()=>{const {N,a}
   assert.equal(await a.cambiarPin('2222'),'');assert.ok(N.D.has('devices/u3'));assert.ok(N.D.has('devices/u1'));assert.ok(!N.D.has('devices/u2'));});
 test('con las reglas antiguas publicadas, cambiar el PIN sigue funcionando (solo que no suelta los otros dispositivos)',async()=>{const {N,a}=await dos();
   a.FS.fs.getDocs=async()=>{throw Object.assign(new Error('no'),{code:'permission-denied'})};assert.equal(await a.cambiarPin('2222'),'');assert.ok(N.D.has('devices/u2'));});
+
+test('con el vínculo caducado (más de 7 días) y el PIN cambiado en otro sitio, al abrir pide entrar en vez de quedarse a medias',async()=>{const {N,a,b}=await dos();assert.equal(await a.cambiarPin('2222'),'');
+  const c=aparato(N,'u2');Object.assign(c.ls,b.ls);delete c.ls['dev-ok'];const y=await c.recordar();await assert.rejects(c.vincular(y.key,y.pid,y.nombre));assert.equal(c.recargas(),1);assert.equal(c.aviso(),'pin');assert.equal(c.quien().key,'');
+  assert.equal(await c.entrar('Ana Prueba','2222'),'','con el PIN nuevo entra');});
