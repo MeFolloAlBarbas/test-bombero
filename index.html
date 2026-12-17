@@ -904,7 +904,8 @@ button.cara{position:relative;min-height:0;padding:0;margin:0;border:0;backgroun
 .pf-acc{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1px;border:1px solid var(--line);border-radius:14px;background:var(--line);overflow:hidden}.pf-acc:has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:1fr 1fr}
 .pf-acc>*{display:grid;place-items:center;min-height:48px;box-sizing:border-box;padding:4px;border:0;border-radius:0;background:var(--surf);color:var(--ink);font:500 14.5px/1.2 var(--bt);text-align:center;text-decoration:none}
 .pf-acc .sal{color:var(--kot)}
-#app:has(.perfil){padding-bottom:calc(var(--barra,0px) + 12px)}.perfil:has(.pf-acc>:nth-child(4)){--pf:443px}
+body:has(.perfil) header .in>:not(.tabs){display:none}body:has(.perfil) :is(header,header .in){padding:0}
+#app:has(.perfil){padding-top:calc(env(safe-area-inset-top) + 20px);padding-bottom:calc(var(--barra,0px) + 12px)}.perfil:has(.pf-acc>:nth-child(4)){--pf:383px}
 /* Cartas de prestigio (17/12). La carta mide 15 × 21 em: cambia de tamaño con font-size. Dibujos en img/cartas */
 .k{--x:50%;--y:50%;position:relative;width:15em;height:21em;border-radius:1em;background:var(--a) center/cover #10181a;color:#fff;overflow:hidden;box-shadow:0 1.2em 2.4em -1em rgba(0,0,0,.7);text-align:left}
 .k::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.68) 82%,rgba(0,0,0,.8))}
@@ -937,7 +938,7 @@ dialog.kd[open]{display:grid;align-content:center;justify-items:center;gap:20px}
 .kn{display:flex;align-items:center;gap:18px;margin:0 0 18px}.kn b{display:block;font:800 27px/1 var(--bc)}.kn>div:last-child{flex:1;min-width:0;color:var(--mut);font-size:15px;line-height:1.4}.kn b{color:var(--ink);margin-bottom:6px}
 .kn-b{height:8px;margin-top:12px;border-radius:8px;background:var(--card);overflow:hidden}.kn-b i{display:block;height:100%;border-radius:8px;background:var(--nvac)}
 #after .kn{gap:14px;margin:0 0 16px}#after .kz{width:64px;border-radius:8px}
-.kc{--al:clamp(128px,calc(100dvh - var(--pf,394px) - var(--barra,0px)),340px);display:flex;align-items:center;gap:14px;margin:0 -16px;padding:10px calc(50% - var(--al)*5/14) 18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}.kc::-webkit-scrollbar{display:none}
+.kc{--al:clamp(128px,calc(100dvh - var(--pf,334px) - var(--barra,0px)),340px);display:flex;align-items:center;gap:14px;margin:0 -16px;padding:10px calc(50% - var(--al)*5/14) 18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}.kc::-webkit-scrollbar{display:none}
 .kc>*,.kc .kz{flex:none;width:calc(var(--al)*5/7);min-height:0;aspect-ratio:5/7;box-sizing:border-box;scroll-snap-align:center;padding:0;border:0;border-radius:15px;background:var(--a,none) center/cover;box-shadow:0 14px 26px -14px rgba(0,0,0,.6)}.kc .kz{border-radius:15px}
 @supports(animation-timeline:view(inline)){.kc>*{animation:kcV linear both;animation-timeline:view(inline)}}@keyframes kcV{0%,100%{transform:scale(.72)}50%{transform:none}}
 .kc .k-rev{background:repeating-linear-gradient(-65deg,#17393c 0 10px,#1d474b 10px 20px);box-shadow:inset 0 0 0 5px #0f2628,0 14px 26px -14px rgba(0,0,0,.6)}.kc .k-rev span{font-size:72px}.kc [aria-current]{outline:3px solid var(--nvac);outline-offset:3px}
