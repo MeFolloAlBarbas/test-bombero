@@ -308,7 +308,7 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-spell-panel{background:var(--surf,#fff);border-color:var(--line,#ddd);border-radius:14px;box-shadow:var(--sh2,none);padding:14px 16px}
 .monkey-app .mk-spell-row{border-color:var(--line,#ddd)}
 .monkey-app .mk-spell-context mark{background:var(--hl,#fff3a3);border-radius:4px;padding:0 2px;color:inherit}
-.monkey-app .mk-error{border-left:0;border:1px solid color-mix(in srgb,var(--kol,#e24b4a) 35%,transparent);background:var(--kob,#fcebeb);color:var(--kot,#791f1f);border-radius:12px;padding:12px 14px;font-size:14px}
+.monkey-app .mk-error{border-left:0;border:1px solid color-mix(in srgb,var(--kol,#e5484d) 35%,transparent);background:var(--kob,#fdecec);color:var(--kot,#8c1d22);border-radius:12px;padding:12px 14px;font-size:14px}
 .monkey-app .mk-row{flex-wrap:wrap}
 .monkey-app .mk-row>.mk-spell-btn,.monkey-app .mk-spell-btn{flex:1 1 100%;justify-content:center}
 .monkey-app .mk-spell-btn kbd{margin-left:auto;font:inherit;font-size:12px;font-weight:600;color:var(--mut,#777);background:var(--card,#eee);border-radius:6px;padding:2px 6px}
