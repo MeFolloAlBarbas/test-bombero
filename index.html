@@ -1135,7 +1135,13 @@ function pushBox(){
   return `<div class="pushbox"><div><b>Activa los avisos</b><span>${st==='denied'?'Tienes las notificaciones bloqueadas para esta web: actívalas en los ajustes del navegador.':'En iPhone: añade la web a la pantalla de inicio y ábrela desde ahí para poder recibir avisos.'}</span><span id="pe" class="pe"></span></div>${x}</div>`;
 }
 function bindPush(){bindProt();const b=document.getElementById('bPush'),no=document.getElementById('bPushNo');if(no)no.onclick=()=>{lsSet('push-luego',String(Date.now()));render()};if(b)b.onclick=async()=>{b.disabled=true;const r=await enablePush(false);b.disabled=false;if(r){const pe=document.getElementById('pe');pe.textContent=r}else render()}}
-async function logout(){lsSet('foto','');lsSet('com-copia','');lsSet('foto-n','');lsSet('foto-p','');localStorage.removeItem('bm-rk-fotos');try{localStorage.removeItem(LS)}catch(e){}await CUENTA.salir();location.hash='';location.reload()}
+// Antes de borrar lo de este navegador se sube a la cuenta. Sin conexión, Firebase ni contesta ni falla: a los 8 s se pregunta.
+async function logout(b){
+  if(lsGet('key')){b.disabled=true;b.textContent='Guardando…';clearTimeout(cloudT);cloudT=null;
+    const ok=await Promise.race([saving.then(()=>CUENTA.guardar()).then(()=>true,()=>false),new Promise(r=>setTimeout(r,8000))]);
+    if(!ok){b.disabled=false;b.textContent='Cerrar sesión';save();return confirmar(salir,'No hay conexión con tu cuenta. Si sales ahora, puedes perder lo último que hayas respondido.','Seguir dentro','Salir')}}
+  return salir()}
+async function salir(){lsSet('foto','');lsSet('com-copia','');lsSet('foto-n','');lsSet('foto-p','');localStorage.removeItem('bm-rk-fotos');try{localStorage.removeItem(LS)}catch(e){}await CUENTA.salir();location.hash='';location.reload()}
 // ===== Contador de operaciones de Firebase (2/12): cuenta en este dispositivo lecturas, escrituras y eliminaciones por colección =====
 // Solo cuenta lo que pide la web; las lecturas que hacen las reglas de seguridad en el servidor no se ven desde aquí.
 const FSU={k:'fsuse',d:null,t:null,
@@ -1175,16 +1181,19 @@ async function connect(){
     // Seguridad (11/12): si este navegador ya entró con Google se respeta esa sesión; si no, sesión anónima como siempre.
     await auth.authStateReady();if(!auth.currentUser)await A.signInAnonymously(auth);
     const u=auth.currentUser;
-    FS={fs:fsCount(fs),db,uid:u.uid,app:appF,B,auth,A,google:!u.isAnonymous};
+    FS={fs:fsCount(fs),db,uid:u.uid,app:appF,B,auth,A,google:!u.isAnonymous};syncNote='';
     if(location.hash==='#ranking'&&!run)ranking();
     const {key,pid,nombre}=await CUENTA.recordar();NAME=nombre;
     if(await comprobarBloqueo(pid)){render();return}
     if(key&&pid&&NAME){await CUENTA.vincular(key,pid,NAME);if(location.hash==='#comunidad'&&!run)comunidad();fotos(undefined,!!lsGet('foto-p'));await CUENTA.leer(true);await cargarSabotajes(true);await cargarLanzados(true);pushRank.last=null;save();if(pushState()==='on')enablePush(true)}
     adminTab();
-    if(!run)render();
+    if(!run&&![...document.querySelectorAll('#nf input')].some(i=>i.value))render();   // al reconectar, sin borrar lo que se esté escribiendo para entrar
     setTimeout(estrenaCartas,2500);
     document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){await cargarSabotajes();await cargarLanzados();if(await CUENTA.leer()&&!run)render()}});
-  }catch(e){syncNote='No se ha podido conectar con la base de datos; el progreso queda en este navegador.';if(!run)render()}
+  }catch(e){const primera=!syncNote;syncNote='No se ha podido conectar con la base de datos; el progreso queda en este navegador.';if(primera&&!run)render();
+    if(FS?.bound||e?.code==='permission-denied')return;   // sin permiso, insistir solo gasta lecturas
+    // Se vuelve a probar solo: al volver la red o, si el navegador no avisa, cada minuto.
+    const otra=()=>{clearTimeout(t);removeEventListener('online',otra);connect()},t=setTimeout(otra,Banco.REINTENTO);addEventListener('online',otra)}
 }
 
 function record(q,ok){
@@ -1329,7 +1338,7 @@ function perfil(){
     for(const x of kc.children)x.onclick=()=>{const r=x.getBoundingClientRect(),k=kc.getBoundingClientRect();if(Math.abs(r.left+r.width/2-k.left-k.width/2)>30)alCentro(x,true);else if(x.dataset.nueva||x.dataset.carta)abreCarta(cartaMia(+(x.dataset.nueva||x.dataset.carta)),!!x.dataset.nueva)}}
   const pin=document.getElementById('chName'),quita=document.getElementById('pfQuita');if(pin)pin.onclick=()=>askName(true);
   const av=document.getElementById('pfPush');if(av)av.onclick=async()=>{av.disabled=true;const r=await enablePush(false);render();aviso(r||'Avisos activados.')};
-  document.getElementById('chNom').onclick=()=>askName('nombre');document.getElementById('lo').onclick=()=>logout();
+  document.getElementById('chNom').onclick=()=>askName('nombre');document.getElementById('lo').onclick=e=>logout(e.currentTarget);
   if(quita)quita.onclick=async()=>{ponFoto('');render();if(!await subeFoto(''))aviso('Quitada aquí. Se quitará del ranking cuando haya conexión.')};
   document.getElementById('pfFoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const im=await leeFoto(f);ponFoto(im);render();aviso(await subeFoto(im)?'Foto guardada. También se ve en el ranking.':'Foto guardada en este dispositivo.')}catch(x){aviso('Esa imagen no se puede abrir. Prueba con una foto JPG o PNG.')}};
 }
@@ -2515,8 +2524,9 @@ function toggleGuardar(id){S.guard=S.guard||{};const on=!guardada(id);S.guard[id
 // Las ventanas emergentes se cierran también con el botón «atrás» del móvil
 function cierraConAtras(ov,alCerrar){window.history.pushState({md:1},'');const pop=()=>{window.removeEventListener('popstate',pop);if(ov.isConnected){ov.remove();alCerrar&&alCerrar()}};window.addEventListener('popstate',pop);
   return ()=>{if(!ov.isConnected)return;ov.remove();window.removeEventListener('popstate',pop);alCerrar&&alCerrar();if(window.history.state&&window.history.state.md)window.history.back()}}
-function confirmarQuitar(si){const ov=document.createElement('div');ov.className='modal';
-  ov.innerHTML='<div class="mbox cq"><p class="cq-t">¿Quitar esta pregunta de Fallos?</p><div class="cq-b"><button class="btn sec" id="cqNo">Mantener</button><button class="btn cq-si" id="cqSi">Quitar</button></div></div>';
+const confirmarQuitar=si=>confirmar(si,'¿Quitar esta pregunta de Fallos?','Mantener','Quitar');
+function confirmar(si,texto,no,ok){const ov=document.createElement('div');ov.className='modal';
+  ov.innerHTML=`<div class="mbox cq"><p class="cq-t">${texto}</p><div class="cq-b"><button class="btn sec" id="cqNo">${no}</button><button class="btn cq-si" id="cqSi">${ok}</button></div></div>`;
   document.body.appendChild(ov);const fin=cierraConAtras(ov);ov.onclick=e=>{if(e.target===ov)fin()};ov.querySelector('#cqNo').onclick=fin;ov.querySelector('#cqSi').onclick=()=>{fin();si()}}
 function aviso(t){let e=document.getElementById('aviso');if(!e){e=document.createElement('div');e.id='aviso';e.className='aviso';document.body.appendChild(e)}e.textContent=t;e.classList.remove('show');void e.offsetWidth;e.classList.add('show');clearTimeout(aviso.t);aviso.t=setTimeout(()=>e.classList.remove('show'),1700)}
 function pendienteHoyOFuturo(id){const hoy=madrid().key;for(const k in FIXED){if(k>=hoy&&FIXED[k].includes(id))return true}return false}
@@ -2667,7 +2677,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
   if(gIn)gIn.onclick=async()=>{gIn.disabled=true;const r=await CUENTA.entrarConGoogle();gIn.disabled=false;
     if(r==='nuevo')return askName('google');if(r==='cancel')return;if(r){const ne=document.getElementById('ne');ne.textContent=r;ne.hidden=false;return}
     go(oposicion().inicio.slice(1));render()};
-  const gOut=document.getElementById('gOut');if(gOut)gOut.onclick=e=>{e.preventDefault();logout()};
+  const gOut=document.getElementById('gOut');if(gOut)gOut.onclick=e=>{e.preventDefault();salir()};
   const ne=document.getElementById('ne'),nm=document.getElementById('nm'),pn=document.getElementById('pn'),nb=document.getElementById('nb'),sp=document.getElementById('sp');
   if(cn)nm.value=NAME;
   if(sp)sp.onchange=()=>{pn.type=sp.checked?'text':'password';pn.focus()};

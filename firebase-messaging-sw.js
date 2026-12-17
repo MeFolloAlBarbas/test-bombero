@@ -1,7 +1,7 @@
 // Service Worker único de Test Bombero Madrid: notificaciones + app shell offline.
 // Mantiene el ámbito existente /test-bombero/ y no cachea datos privados ni Firebase.
 const URL_APP = 'https://mefolloalbarbas.github.io/test-bombero/#inicio';
-const APP_CACHE = 'tbm-app-shell-v13';
+const APP_CACHE = 'tbm-app-shell-v14';
 // Solo la carcasa de la app y Monkey. Sin decoder.wasm (2,5 MB: se descarga solo al importar un Anki moderno)
 // ni imágenes pesadas, para no cargar a todos los usuarios.
 const APP_FILES = [
@@ -47,17 +47,19 @@ self.addEventListener('fetch', event => {
   if (!isNavigation && !isAppStatic) return;
   event.respondWith((async () => {
     const cache = await caches.open(APP_CACHE);
+    // Cada página en su sitio: si no, Privacidad o el temario sustituían a la web y salían en su lugar sin conexión (17/12).
+    const clave = url.pathname.endsWith('/') ? scoped('index.html') : url.origin + url.pathname;
     // Todo de la red primero (así nunca se mezclan versiones tras una actualización); la caché solo sin conexión.
     {
       try {
         // 10/12: la página se pide siempre sin la caché HTTP del navegador (GitHub Pages la guarda 10 minutos), para que una
         // versión recién publicada se vea al abrir la web y no tras esperar o pulsar Ctrl+F5. Los módulos llevan ?v= y no lo necesitan.
         const response = isNavigation ? await fetch(request.url, {cache: 'no-cache', credentials: 'same-origin'}) : await fetch(request);
-        if (response.ok && response.type === 'basic') await cache.put(isNavigation ? scoped('index.html') : new URL(url.pathname, url.origin).toString(), response.clone());
+        if (response.ok && response.type === 'basic') await cache.put(clave, response.clone());
         return response;
       } catch {
         if (!isNavigation) return (await cache.match(request, {ignoreSearch: true})) || Response.error();
-        return (await cache.match(request)) || (await cache.match(scoped('index.html')));
+        return (await cache.match(clave)) || (await cache.match(scoped('index.html')));
       }
     }
   })());

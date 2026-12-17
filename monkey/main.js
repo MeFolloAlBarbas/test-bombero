@@ -1348,7 +1348,7 @@ function remoteDailySum(v){const out={};for(const [k,x] of Object.entries(v||{})
 function startSyncWhenReady(){clearTimeout(syncWait);if(sync||!root)return;const ctx=window.MonkeyContext?.()||{};
   // Si Monkey se abrió antes de saber quién eres (base «local») y ahora ya se sabe, se vuelve a abrir con tus datos.
   if(ctx.pid&&dbUser&&dbUser!==scopedUser(ctx)){const t=root;mount(t).catch(showError);return;}
-  if(!ctx.fs||!ctx.db||!ctx.pid||(dbUser&&dbUser!==scopedUser(ctx))){setSyncState(ctx.pid?'waiting':'off');if(syncTries++<120)syncWait=setTimeout(startSyncWhenReady,5000);return;}
+  if(!ctx.fs||!ctx.db||!ctx.pid||(dbUser&&dbUser!==scopedUser(ctx))){setSyncState(ctx.pid?'waiting':'off');syncWait=setTimeout(startSyncWhenReady,syncTries++<120?5000:60000);return;}
   (async()=>{const deviceId=(await getOne(db,'meta','deviceId'))?.value||'device';
     sync=createSync({getDb:()=>db,ctx,deviceId,getCache:()=>cache,reload:loadCache,onStatus:setSyncState,onRemote:onRemoteChanges});await sync.start();})().catch(e=>{console.warn('[Monkey] sincronización:',e);setSyncState('error');}).then(()=>alDiaPlataforma()).catch(e=>console.warn('[Monkey] mazos de la plataforma:',e));}
 window.MonkeySyncNow=()=>sync?.flushNow();

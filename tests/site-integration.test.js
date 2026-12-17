@@ -84,7 +84,7 @@ test('el único Service Worker conserva Firebase Messaging e incorpora los módu
   assert.doesNotMatch(sw,/firebase-admin|serviceAccount|private_key/i);
 });
 
-test('Monkey registra el mismo Service Worker existente para habilitar la caché offline',async()=>{const fs=await import('node:fs');const main=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8');const worker=fs.readFileSync(new URL('../firebase-messaging-sw.js',import.meta.url),'utf8');assert.match(main,/new URL\('\.\.\/firebase-messaging-sw\.js',import\.meta\.url\)/);assert.match(main,/serviceWorker\.register\(workerUrl/);assert.match(worker,/const APP_CACHE = 'tbm-app-shell-v13'/);assert.match(worker,/'monkey\/media-utils\.js'/);assert.match(worker,/notificationclick/);});
+test('Monkey registra el mismo Service Worker existente para habilitar la caché offline',async()=>{const fs=await import('node:fs');const main=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8');const worker=fs.readFileSync(new URL('../firebase-messaging-sw.js',import.meta.url),'utf8');assert.match(main,/new URL\('\.\.\/firebase-messaging-sw\.js',import\.meta\.url\)/);assert.match(main,/serviceWorker\.register\(workerUrl/);assert.match(worker,/const APP_CACHE = 'tbm-app-shell-v14'/);assert.match(worker,/'monkey\/media-utils\.js'/);assert.match(worker,/notificationclick/);});
 
 test('Herramientas tiene Tu plan y Añadir, con Importar mazo primero',()=>{
   const main=read('monkey/main.js');
@@ -105,7 +105,7 @@ test('las versiones de aplicación, archivo de versión y caché del Service Wor
   const sw=read('firebase-messaging-sw.js');
   assert.match(html,new RegExp(`const APPV='${version}'`));
   assert.match(html,new RegExp(`monkey/monkey\\.css\\?v=${version}`));
-  assert.match(sw,/const APP_CACHE = 'tbm-app-shell-v13'/);
+  assert.match(sw,/const APP_CACHE = 'tbm-app-shell-v14'/);
 });
 
 test('todos los recursos precargados por el Service Worker existen en el paquete',()=>{
