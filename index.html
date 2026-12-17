@@ -582,7 +582,7 @@ b.neg,.hd-sem h3 b.neg{color:var(--kot)}
 .com-x h4{margin:0 0 3px;font:600 18px/1.2 var(--bc);color:var(--okt)}.com-x.o h4{color:var(--kot)}.com-x p{margin:0;font-size:16px;line-height:1.45;overflow-wrap:anywhere}
 .com-v{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.com-v button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:none;color:var(--ink);font:600 16px var(--bt)}.com-v button[aria-pressed=true]{border-color:var(--kol);background:color-mix(in srgb,var(--kol) 12%,var(--surf))}.com-v button[aria-pressed=true] svg{color:var(--kol);fill:currentColor}
 /* Doble toque: las respuestas ya corregidas dejan pasar el dedo a la tarjeta, y el corazón grande sale donde se toca */
-.com-p{touch-action:manipulation}.com-o button:disabled{pointer-events:none}
+.com-p{touch-action:manipulation}.com-p[data-id]{content-visibility:auto;contain-intrinsic-size:auto 330px}.com-o button:disabled{pointer-events:none}
 .com{position:relative}.com-gran{position:absolute;z-index:2;width:104px;height:104px;margin:-56px 0 0 -52px;pointer-events:none;filter:drop-shadow(0 6px 14px rgb(0 0 0/.28));animation:comGran .9s both}.com-gran svg{display:block;width:100%;height:100%}
 /* Salta con rebote e inclinado (--r), aguanta y sale volando hacia arriba */
 @keyframes comGran{0%{transform:rotate(var(--r)) scale(0);opacity:0;animation-timing-function:ease-out}14%{transform:rotate(var(--r)) scale(1.22);opacity:1}24%{transform:rotate(var(--r)) scale(.92)}33%,58%{transform:rotate(var(--r));opacity:1;animation-timing-function:cubic-bezier(.5,0,.9,.6)}100%{transform:translateY(-150px) rotate(0deg) scale(.75);opacity:0}}
@@ -1088,7 +1088,7 @@ function pushBox(){
   return `<div class="pushbox"><div><b>Activa los avisos</b><span>${st==='denied'?'Tienes las notificaciones bloqueadas para esta web: actívalas en los ajustes del navegador.':'En iPhone: añade la web a la pantalla de inicio y ábrela desde ahí para poder recibir avisos.'}</span><span id="pe" class="pe"></span></div></div>`;
 }
 function bindPush(){bindProt();const b=document.getElementById('bPush');if(b)b.onclick=async()=>{b.disabled=true;const r=await enablePush(false);b.disabled=false;if(r){const pe=document.getElementById('pe');pe.textContent=r}else render()}}
-async function logout(){lsSet('foto','');lsSet('foto-n','');lsSet('foto-p','');localStorage.removeItem('bm-rk-fotos');try{localStorage.removeItem(LS)}catch(e){}await CUENTA.salir();location.hash='';location.reload()}
+async function logout(){lsSet('foto','');lsSet('com-copia','');lsSet('foto-n','');lsSet('foto-p','');localStorage.removeItem('bm-rk-fotos');try{localStorage.removeItem(LS)}catch(e){}await CUENTA.salir();location.hash='';location.reload()}
 // ===== Contador de operaciones de Firebase (2/12): cuenta en este dispositivo lecturas, escrituras y eliminaciones por colección =====
 // Solo cuenta lo que pide la web; las lecturas que hacen las reglas de seguridad en el servidor no se ven desde aquí.
 const FSU={k:'fsuse',d:null,t:null,
@@ -2007,7 +2007,10 @@ function comHTML(p){const v=p.c!=null,fin=v&&!p.suya,tot=(p.elegidas||[]).reduce
   ${COM.men!==p.id?'':p.suya?`<div class="com-men"><button type="button" class="com-sec" data-a="editar">Editar las explicaciones</button><p>Si la borras, se pierden también sus respuestas y corazones. No se puede deshacer.</p><button type="button" class="com-sec" data-a="borrar">Borrar</button><button type="button" class="com-sec" data-a="menu">Cancelar</button></div>`:p.denunciada?'<div class="com-men"><p>Ya la has denunciado. La revisará el administrador.</p></div>':`<div class="com-men"><p>¿Por qué la denuncias?</p>${COM_MOT.map(m=>`<button type="button" class="com-sec" data-a="denunciar" data-m="${m}">${m}</button>`).join('')}</div>`}
   <h3>${esc(p.q)}</h3><div class="com-o">${(p.suya?[0,1,2]:comOrden(p)).map(i=>{const k=v&&i===p.c?'ok':v&&i===p.mia?'ko':'';const x='c'+p.id+'-'+i,b=`<button type="button" data-a="responder" data-o="${i}" class="${k||(!v&&DESC.has(x)?'des':'')}" ${v?'disabled':''}>${tot?`<i class="vb${COM.nueva===p.id?' sube':''}" style="width:${pct(i).replace(' ','')}"></i>`:''}<span>${esc(p.o[i])}</span>${k?comSvg(k==='ok'?'<path stroke-width="2.8" d="m5 12.5 4.5 4.5L19 7.5"/>':'<path stroke-width="2.8" d="M6 6l12 12M18 6 6 18"/>')+`<span class="sr">${k==='ok'?'Correcta':'Tu respuesta, incorrecta'}</span>`:''}${tot?`<span class="vpc">${pct(i)}</span>`:''}</button>`;return v?b:opDesc(x,p.o[i],b)}).join('')}</div>
   ${v?`<div class="com-v"><button type="button" data-a="votar" class="${COM.late===p.id?'late':''}" aria-label="Me gusta, ${p.si}" aria-pressed="${p.voto===1}" ${fin?'':'disabled'}>${comSvg(CORAZON)}${p.si}</button><button type="button" class="com-ex" data-a="explica" aria-expanded="${COM.exp.has(p.id)}">Explicación${comSvg('<path d="m6 9 6 6 6-6"/>')}</button>${p.resp?'':'<small>Sin respuestas aún</small>'}</div>${COM.exp.has(p.id)?`<div class="com-x"><h4>Por qué</h4><p>${esc(p.porque)}</p></div>${p.ojo?`<div class="com-x o"><h4>Ojo</h4><p>${esc(p.ojo)}</p></div>`:''}`:''}`:''}</article>`}
-function comPinta(){if(location.hash!=='#comunidad')return;const {preguntas:L,mejor:m,sem}=COM.d,mia=L.some(p=>p.suya&&p.sem===sem);
+// Última copia del muro en el dispositivo: sale al momento mientras el servidor contesta. Se borra al salir.
+const comGuarda=()=>setTimeout(()=>{if(COM.d&&COM.pid===PID)lsSet('com-copia',JSON.stringify({pid:PID,d:COM.d}))},0);
+function comCopia(){try{const c=JSON.parse(lsGet('com-copia')||'null');return c&&c.pid===PID&&Array.isArray(c.d?.preguntas)?c.d:null}catch(e){return null}}
+function comPinta(){comGuarda();if(location.hash!=='#comunidad')return;const {preguntas:L,mejor:m,sem}=COM.d,mia=L.some(p=>p.suya&&p.sem===sem);
   app.innerHTML=`<div class="com"><h2 class="sr">Comunidad</h2><div class="com-cab">${comOnda()}${mia?'':`<button type="button" class="com-pri" data-a="nueva">${comSvg('<path stroke-width="2.4" d="M12 5v14M5 12h14"/>')}Publicar</button>`}</div>${COM_NOTA}
   ${m?`<button type="button" class="com-mejor" data-a="mejor" data-n="${m.id}" style="${comPal(m.t)}">${comEsquina(m.t)}<small>La mejor de la semana pasada</small><b>${esc(m.q)}</b><span>${cara(m.pid,m.n)}${esc(m.n||'Alguien')}${comSvg(CORAZON)}${m.si}</span></button>`:''}
   ${L.map(comHTML).join('')||'<p class="empty">Todavía no hay preguntas. Publica la primera.</p>'}</div>`;
@@ -2039,13 +2042,13 @@ async function comClic(e){const b=e.target.closest('[data-a]');if(!b)return comD
     COM.d.preguntas=r.borrada?COM.d.preguntas.filter(x=>x!==p):COM.d.preguntas.map(x=>x===p?r.pregunta:x);if(a==='denunciar')aviso('Denuncia enviada');if(r.borrada){aviso('Pregunta borrada');if(COM.d.mejor?.id===p.id)COM.d.mejor=null}
     COM.nueva=a==='responder'?p.id:0;if(a==='responder')COM.exp.add(p.id),vib(+b.dataset.o===r.pregunta.c?20:[30,40,30]);COM.men=0;comPinta();if(a==='responder')foco('.com-v button')}
   catch(x){art.removeAttribute('aria-busy');aviso(x.message)}finally{COM.ocup=false}}
-async function comunidad(){run=null;homeBtn.hidden=true;if(COM.pid!==PID){COM.d=null;COM.t=0;COM.pid=PID}else if(app.querySelector('.com-f'))return;   // volver a la pestaña no borra lo que se está escribiendo
+async function comunidad(){run=null;homeBtn.hidden=true;if(COM.pid!==PID){COM.d=comCopia();COM.t=0;COM.pid=PID}else if(app.querySelector('.com-f'))return;   // volver a la pestaña no borra lo que se está escribiendo
   if(!app.querySelector('.com')||!COM.d){window.scrollTo(0,0);COM.men=0;COM.exp.clear()}
   if(COM.d)comPinta();
   else if(syncNote&&!FS?.bound){app.innerHTML='<p class="empty" role="alert">La Comunidad necesita conexión con la base de datos.</p><button type="button" class="go" id="comOtra">Volver a intentarlo</button>';document.getElementById('comOtra').onclick=()=>location.reload();return}
   else app.innerHTML=esq('Cargando la Comunidad…','com');
   if(!FS||!FS.bound||Date.now()-COM.t<6e4)return;   // al terminar de conectar se vuelve a pintar esta pantalla
-  try{const d=await comApi('');COM.d=d;COM.t=Date.now();if(location.hash==='#comunidad'&&!app.querySelector('.com-f'))comPinta()}
+  try{const antes=JSON.stringify(COM.d),d=await comApi('');if(COM.ocup||JSON.stringify(COM.d)!==antes)return;/* has respondido mientras llegaba: ya es más antiguo que lo que ves */COM.t=Date.now();if(JSON.stringify(d)===antes&&app.querySelector('.com-p[data-id]'))return;COM.d=d;if(app.querySelector('.com-f'))comGuarda();else comPinta()}
   catch(e){if(location.hash!=='#comunidad'||COM.d)return;app.innerHTML=`<p class="empty" role="alert">${esc(e.message)}</p><button type="button" class="go" id="comOtra">Volver a intentarlo</button>`;document.getElementById('comOtra').onclick=comunidad}}
 const comCampo=(g,k,t,n,f)=>`<label><span class="l">${t}<small></small></span><textarea name="${k}" rows="${f}" maxlength="${n}" ${k==='ojo'?'':'required'}>${esc(g[k]||'')}</textarea></label>`;
 const comCuenta=f=>f.querySelectorAll('textarea').forEach(t=>t.previousElementSibling.querySelector('small').textContent=`${t.value.length}/${t.maxLength}`);
