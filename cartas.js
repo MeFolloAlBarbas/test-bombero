@@ -20,6 +20,9 @@
         if (q ? e.a === q.c : s.ok && !s.ko) t += 10; else if (s.ok) t += 5;   // pregunta retirada del banco: vale lo que digan las estadísticas
       }
     }
+    // Pestaña Test (S.test = {tanda: [día, aciertos que puntúan, respondidas]}, lo da el servidor): por día, 10 por acierto hasta 40 y 2 desde ahí, y +40 por llegar a 30 respondidas.
+    const dias = {}; for (const [d, ok, n] of Object.values(S.test || {})) { const x = dias[d] ||= [0, 0]; x[0] += ok; x[1] += n; }
+    for (const [ok, n] of Object.values(dias)) t += 10 * Math.min(ok, 40) + 2 * Math.max(0, ok - 40) + (n >= 30 ? 40 : 0);
     const com = S.com || {};
     return t + 10 * Object.keys(com.a || {}).length + 30 * Object.keys(com.p || {}).length + Object.keys(com.m || {}).length;
   }

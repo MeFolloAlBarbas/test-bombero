@@ -26,3 +26,8 @@ CREATE TABLE IF NOT EXISTS maz_duenos (pid TEXT PRIMARY KEY);
 -- Firma de los enlaces de las imágenes: se inventa sola la primera vez y no sale de la base de datos.
 CREATE TABLE IF NOT EXISTS maz_firma (id INTEGER PRIMARY KEY CHECK (id = 1), k TEXT NOT NULL);
 INSERT OR IGNORE INTO maz_firma VALUES (1, hex(randomblob(32)));
+-- Pestaña Test (17/12/2026): quién tiene acceso, sus tandas y, en una sola fila por persona, qué preguntas ha visto: {id: [acertó, día, último día acertada]}.
+CREATE TABLE IF NOT EXISTS test_acceso (pid TEXT PRIMARY KEY, t INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS test_tandas (id INTEGER PRIMARY KEY AUTOINCREMENT, pid TEXT NOT NULL, dia TEXT NOT NULL, tipo TEXT NOT NULL, n INTEGER NOT NULL, ids TEXT NOT NULL, ok INTEGER, ko INTEGER, puntuan INTEGER, fin TEXT);
+CREATE INDEX IF NOT EXISTS test_tandas_pid ON test_tandas (pid, dia);
+CREATE TABLE IF NOT EXISTS test_vistas (pid TEXT PRIMARY KEY, j TEXT NOT NULL);

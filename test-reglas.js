@@ -1,0 +1,59 @@
+// Reglas de la pestaña Test (17/12/2026): temas y bloques, reparto del simulacro, qué preguntas se reservan para Hoy y en qué orden salen.
+// Puras: las usan el servidor (servidor/src/test.js), la pantalla (test-pantalla.js) y las pruebas.
+export const MINUTOS = 90, PREGUNTAS = 90;
+// Cuántas cayeron de cada tema en el último examen (152 plazas). El simulacro copia este reparto y este orden.
+export const BLOQUES = {
+  'Legislación': { 'Constitución': 2, 'Estatuto CAM': 0, 'Régimen local': 1, 'Haciendas locales': 3, 'EBEP': 4, 'Procedimiento administrativo': 2, 'Igualdad': 3, 'PRL': 2, 'Reglamento Bomberos': 1, 'Protección civil': 1 },
+  'Fuego': { 'Teoría del fuego': 3, 'Incendios de interior': 3, 'Hidráulica': 2, 'Incendios de vegetación': 2, 'CTE DB-SI': 4 },
+  'Edificios e instalaciones': { 'Edificaciones': 6, 'Técnicas de estabilización': 2, 'Accesos forzados': 1, 'Ascensores': 1, 'Electricidad': 2, 'Instalaciones eléctricas': 4, 'ACS': 5, 'Gas y GLP': 2, 'Agua fría': 4 },
+  'Rescate': { 'Tráfico (APRAT)': 7, 'Trabajos verticales (ANETVA)': 4, 'Trabajos verticales (NTP)': 2, 'Corte y soldadura': 2, 'Arbolado urbano': 2, 'Apícola': 1, 'NRBQ': 3 },
+  'Sanitario': { 'Soporte vital básico': 2, 'Politraumatizado': 2, 'Urgencias': 1 },
+  'Equipos': { 'EPI': 2, 'Vehículos': 2 },
+};
+export const TEMAS = Object.values(BLOQUES).flatMap(b => Object.keys(b));
+// Con un tema, 10 o 20; con varios, 20 o 30 (Pedro, 17/12).
+export const CUANTAS = temas => (temas > 1 ? [20, 30] : [10, 20]);
+
+// El banco junta los dos manuales de trabajos verticales y reparte lo sanitario en cuatro nombres: manda el manual del que sale (m).
+const SUELTOS = { 'Sanitario (SVB)': 'Soporte vital básico', 'Atención sanitaria': 'Politraumatizado', 'Patología cardiovascular': 'Urgencias', 'Síntomas clínicos': 'Urgencias' };
+export function temaDe(t, m) {
+  if (t === 'Trabajos en altura') return /Tema 23\b/.test(m || '') ? 'Trabajos verticales (NTP)' : 'Trabajos verticales (ANETVA)';
+  if (!SUELTOS[t]) return t;
+  return /Tema 26\b/.test(m || '') ? 'Soporte vital básico' : /Tema 27\b/.test(m || '') ? 'Politraumatizado' : /Tema 28\b/.test(m || '') ? 'Urgencias' : SUELTOS[t];
+}
+// Las que aún no han salido en Hoy y se guardan para Hoy: así quien paga no llega al ranking con la pregunta vista. Son las especiales
+// (intervención, examen, dibujo y deducir) y una de cada tres. scripts/plan.py del repo de datos usa la misma regla: cambiar las dos a la vez.
+export const reservada = q => !!(q.int || q.ex || q.dib || q.ded) || q.id % 3 === 0;
+
+const baraja = (a, azar) => { a = a.slice(); for (let i = a.length; i-- > 1;) { const j = Math.floor(azar() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// De un tema: nuevas, con una fallada de cada cuatro; después el resto de falladas y, al final, las acertadas hace más tiempo.
+// vistas: {id: [1 si la última vez la acertó, día de la última vez, último día en que la acertó]}
+export function cola(ids, vistas, azar) {
+  const nuevas = [], mal = [], bien = [];
+  for (const id of baraja(ids, azar)) { const v = vistas[id]; (v ? (v[0] ? bien : mal) : nuevas).push(id); }
+  mal.sort((a, b) => vistas[a][1] - vistas[b][1]); bien.sort((a, b) => vistas[a][1] - vistas[b][1]);
+  const r = [];
+  while (nuevas.length) { if (mal.length && r.length % 4 === 3) r.push(mal.shift()); r.push(nuevas.shift()); }
+  return r.concat(mal, bien);
+}
+// porTema: Map tema → ids. Devuelve los ids de la tanda: menos de n solo si no hay más.
+export function elegir({ tipo, temas, n, porTema, vistas = {}, azar = Math.random }) {
+  const colas = new Map(TEMAS.map(t => [t, tipo === 'sim' || temas.includes(t) ? cola(porTema.get(t) || [], vistas, azar) : []]));
+  if (tipo === 'sim') {
+    const van = new Map(); let faltan = 0;
+    for (const b of Object.values(BLOQUES)) for (const t in b) { const L = colas.get(t).splice(0, b[t]); van.set(t, L); faltan += b[t] - L.length; }
+    while (faltan) { const t = TEMAS.reduce((a, x) => (colas.get(x).length > colas.get(a).length ? x : a)); if (!colas.get(t).length) break; van.get(t).push(colas.get(t).shift()); faltan--; }
+    return TEMAS.flatMap(t => van.get(t));
+  }
+  const r = [], con = baraja(temas, azar);
+  for (let k = 0; r.length < n && con.some(t => colas.get(t).length); k++) { const x = colas.get(con[k % con.length]).shift(); if (x !== undefined) r.push(x); }
+  return baraja(r, azar);
+}
+// a: la opción elegida de cada pregunta o null; c: la buena. Cada fallo resta un tercio de un acierto.
+export function corregir(a, c) {
+  let ok = 0, ko = 0; a.forEach((x, i) => { if (x != null) x === c[i] ? ok++ : ko++; });
+  return { ok, ko, bl: a.length - ok - ko, nota: Math.max(0, Math.round((ok - ko / 3) * 1000 / a.length) / 100) };
+}
+// Volver a acertar una pregunta da puntos para la carta si hace tres semanas o más que no se acertaba.
+export const DESCANSO = 21;
+export const puntua = (v, dia) => !v || !v[2] || dia - v[2] >= DESCANSO;

@@ -1,0 +1,72 @@
+// Pestaña Test: reglas (test-reglas.js), servidor (servidor/src/test.js, con SQLite real y Firebase simulado) y sus puntos para la carta.
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';
+import '../progreso.js';import '../cartas.js';
+import srv from '../servidor/src/index.js';import {TOPE} from '../servidor/src/test.js';
+import {BLOQUES,TEMAS,CUANTAS,temaDe,reservada,cola,elegir,corregir,puntua} from '../test-reglas.js';
+
+test('el reparto suma 90 y lleva todos los temas del banco',()=>{
+  assert.equal(Object.values(BLOQUES).flatMap(b=>Object.values(b)).reduce((a,x)=>a+x),90);assert.equal(new Set(TEMAS).size,TEMAS.length);
+  const banco=[...fs.readFileSync(new URL('../temas.js',import.meta.url),'utf8').matchAll(/\['([^']+)', (?:LEY|CTE|BOM|EDI)(?:, '([^']+)')?\]/g)].map(m=>m[2]||m[1]);
+  assert.ok(banco.length>30);for(const t of banco)assert.ok(TEMAS.includes(temaDe(t)),t);
+  assert.equal(temaDe('Trabajos en altura','Bloque II - Tema 23 - NTP'),'Trabajos verticales (NTP)');assert.equal(temaDe('Síntomas clínicos','Bloque II - Tema 27 - x'),'Politraumatizado');});
+test('orden: nuevas con una fallada de cada cuatro; las acertadas, al final y la más antigua primero',()=>{
+  const v={1:[0,5,0],2:[0,3,0],3:[1,9,9],4:[1,2,2]},c=cola([1,2,3,4,11,12,13,14,15],v,()=>.5);
+  assert.deepEqual(c.slice(-2),[4,3]);assert.equal(c[3],2,'la fallada hace más tiempo, en cuarto lugar');assert.equal(c.length,9);assert.ok(c.slice(0,3).every(x=>x>10));});
+test('tandas: 10 o 20 de un tema, 20 o 30 de varios, sin repetir; simulacro con el reparto y el orden del examen',()=>{
+  assert.deepEqual([CUANTAS(1),CUANTAS(4)],[[10,20],[20,30]]);
+  const porTema=new Map(TEMAS.map((t,i)=>[t,Array.from({length:40},(_,k)=>i*100+k)])),de=id=>TEMAS[Math.floor(id/100)];
+  const r=elegir({tipo:'tema',temas:['ACS','NRBQ','EPI'],n:30,porTema});assert.equal(new Set(r).size,30);for(const t of ['ACS','NRBQ','EPI'])assert.equal(r.filter(x=>de(x)===t).length,10);
+  const s=elegir({tipo:'sim',porTema});assert.equal(new Set(s).size,90);for(const b of Object.values(BLOQUES))for(const t in b)assert.equal(s.filter(x=>de(x)===t).length,b[t],t);
+  assert.deepEqual(s.map(x=>TEMAS.indexOf(de(x))),s.map(x=>TEMAS.indexOf(de(x))).sort((a,b)=>a-b));
+  porTema.set('ACS',[1]);assert.equal(new Set(elegir({tipo:'sim',porTema})).size,90,'si a un tema le faltan, se completa');
+  assert.equal(elegir({tipo:'tema',temas:['ACS'],n:20,porTema}).length,1,'no hay más: no se repite');});
+test('nota como en el examen y descanso de tres semanas para volver a puntuar',()=>{
+  assert.deepEqual(corregir([0,1,null,0],[0,0,0,0]),{ok:2,ko:1,bl:1,nota:4.17});assert.equal(corregir([1,1,1],[0,0,0]).nota,0,'nunca baja de cero');
+  assert.ok(puntua(undefined,100));assert.ok(puntua([0,90,0],100));assert.ok(!puntua([0,99,90],100));assert.ok(puntua([1,79,79],100));});
+test('puntos de la carta: por día y sin perder nada entre dispositivos',()=>{
+  const {puntos}=globalThis.Cartas,p=t=>puntos({daily:{},stats:{},test:t},()=>null,()=>false);
+  assert.equal(p({1:['2026-12-18',7,10]}),70);assert.equal(p({1:['2026-12-18',20,20],2:['2026-12-18',25,30]}),400+10+40);assert.equal(p({1:['2026-12-18',20,20],2:['2026-12-19',20,20]}),400);
+  const f=globalThis.Progreso.fusionar,A={test:{1:['a',1,1]}},B={test:{2:['b',1,1]}};assert.deepEqual(f(A,B).test,f(B,A).test);assert.ok(!('test' in f({},{})));});
+
+// ---- Servidor
+const sq=new DatabaseSync(':memory:');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
+const num=(s,a)=>Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(m=>m[1]))].map(n=>[`?${n}`,a[n-1]]));
+const prep=s=>({s,a:[],bind(...a){return {...this,a}},async all(){return {results:sq.prepare(this.s).all(num(this.s,this.a))}},async first(){return sq.prepare(this.s).get(num(this.s,this.a))??null},async run(){return sq.prepare(this.s).run(num(this.s,this.a))}});
+const env={DB:{prepare:prep}},AHORA=Date.UTC(2026,11,18,11),DIA=864e5;
+let id=0;const pon=x=>{id++;sq.prepare('INSERT INTO preguntas VALUES (?,?)').run(id,JSON.stringify({id,d:'normal',q:`P${id}`,o:['a','b','c'],c:id%3,o4:'d',que:'',porque:'',ojo:'',rec:'',f:'',src:{m:'x'},dt:['z'],...x}));return id;};
+for(const t of TEMAS)for(let k=0;k<30;k++)pon({t});
+const especial=pon({t:'ACS',int:1}),manana=pon({t:'ACS'}),ayer=pon({t:'ACS',ex:1}),hoy=pon({t:'ACS'});
+for(const [f,ids] of [['2026-12-17',[ayer]],['2026-12-18',[hoy]],['2026-12-19',[manana]]])sq.prepare('INSERT INTO plan VALUES (?,?)').run(f,JSON.stringify(ids));
+const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
+const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b64=x=>Buffer.from(x).toString('base64url');
+async function sesion(uid,ahora){const t=b64(JSON.stringify({alg:'RS256',kid:'k1'}))+'.'+b64(JSON.stringify({aud:'test-bombero-7268b',iss:'https://securetoken.google.com/test-bombero-7268b',sub:uid,iat:ahora/1000-10,exp:ahora/1000+3600}));
+  return t+'.'+b64(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',par.privateKey,new TextEncoder().encode(t))));}
+const FB={'admins/u9':{pid:'p9'}};for(const n of [1,2,9]){FB[`devices/u${n}`]={pid:'p'+n,key:'k'+n};FB[`perfiles/k${n}`]={pid:'p'+n,nombre:'N'+n}}
+globalThis.fetch=async u=>{u=String(u);if(u.includes('/jwk/'))return Response.json({keys:[jwk]});const d=FB[decodeURIComponent(u.split('/documents/')[1])];return d?Response.json({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{stringValue:v}]))}):new Response('',{status:404})};
+async function pide(n,ruta,datos,ahora=AHORA,est=200){const h={authorization:'Bearer '+await sesion('u'+n,ahora)};
+  const r=await srv.fetch(datos?new Request('https://x/test'+ruta,{method:'POST',headers:h,body:JSON.stringify({yo:'p'+n,...datos})}):new Request(`https://x/test${ruta}?yo=p${n}`,{headers:h}),env,{},()=>ahora);
+  const j=await r.json();assert.equal(r.status,est,JSON.stringify(j));return j;}
+const ids=r=>r.preguntas.map(q=>q.id);
+
+test('servidor: sin acceso no sale ni una pregunta; lo da y lo quita el administrador',async()=>{
+  assert.deepEqual(await pide(1,''),{acceso:false});await pide(1,'/empezar',{tipo:'sim'},AHORA,403);await pide(1,'/acceso',{pid:'p1',dar:true},AHORA,403);
+  assert.deepEqual(await pide(9,'/acceso',{pid:'p1',dar:true}),{con:['p1']});assert.deepEqual(await pide(1,''),{acceso:true,temas:{},antes:[]});
+  await pide(9,'/acceso',{pid:'p2',dar:true});assert.deepEqual(await pide(9,'/acceso',{pid:'p2',dar:false}),{con:['p1']});assert.equal((await pide(9,'')).acceso,true,'el administrador entra siempre');});
+test('servidor: nunca da las de Hoy que no han salido ni la reserva; al pasar su día, sí',async()=>{
+  const vistas=new Set();for(let i=0;i<25;i++)for(const x of ids(await pide(9,'/empezar',{tipo:'tema',temas:['ACS'],n:20})))vistas.add(x);
+  for(const x of [especial,manana,hoy])assert.ok(!vistas.has(x),String(x));assert.ok(vistas.has(ayer),'la de ayer ya se puede');
+  for(const x of vistas)assert.ok(x===ayer||!reservada({id:x}),`la ${x} es de la reserva`);
+  const r=await pide(9,'/empezar',{tipo:'tema',temas:['ACS'],n:10});for(const k of ['src','dt','o4'])assert.ok(!(k in r.preguntas[0]),k);
+  const despues=new Set();for(let i=0;i<25;i++)for(const x of ids(await pide(9,'/empezar',{tipo:'tema',temas:['ACS'],n:20},AHORA+2*DIA)))despues.add(x);assert.ok(despues.has(hoy)&&despues.has(manana));});
+test('servidor: corrige, guarda una sola vez y primero salen las nuevas',async()=>{
+  const r=await pide(1,'/empezar',{tipo:'tema',temas:['EPI'],n:10}),a=r.preguntas.map((q,i)=>i<6?q.c:i<9?(q.c+1)%3:null);
+  await pide(1,'/acabar',{id:r.id,a:a.slice(1)},AHORA,400);await pide(1,'/acabar',{id:r.id,a:a.map(()=>7)},AHORA,400);await pide(9,'/acabar',{id:r.id,a},AHORA,404);
+  const bien={dia:'2026-12-18',puntuan:6,respondidas:9};assert.deepEqual(await pide(1,'/acabar',{id:r.id,a}),bien);assert.deepEqual(await pide(1,'/acabar',{id:r.id,a:a.map(()=>null)},AHORA+DIA),bien,'repetir el envío no cambia nada');
+  assert.deepEqual((await pide(1,'')).temas,{EPI:[6,9]});
+  const s=await pide(1,'/empezar',{tipo:'tema',temas:['EPI'],n:10}),ya=new Set(ids(r).filter((_,i)=>a[i]===r.preguntas[i].c));assert.ok(!ids(s).some(x=>ya.has(x)),'las acertadas, al final');
+  const t=await pide(1,'/empezar',{tipo:'tema',temas:['EPI'],n:20}),todo=t.preguntas.map(q=>q.c),u=await pide(1,'/acabar',{id:t.id,a:todo});assert.equal(u.puntuan,20-ids(t).filter(x=>ya.has(x)).length,'acertar otra vez antes de tres semanas no puntúa');});
+test('servidor: el simulacro lleva el reparto y queda en las notas; tope diario y datos raros',async()=>{
+  const r=await pide(1,'/empezar',{tipo:'sim'});assert.equal(r.preguntas.length,90);for(const b of Object.values(BLOQUES))for(const t in b)assert.equal(r.preguntas.filter(q=>q.t===t).length,b[t],t);
+  await pide(1,'/acabar',{id:r.id,a:r.preguntas.map((q,i)=>i<60?q.c:i<80?(q.c+1)%3:null)});assert.deepEqual((await pide(1,'')).antes,[{dia:'2026-12-18',n:90,ok:60,ko:20}]);
+  for(const x of [{tipo:'tema',temas:[],n:10},{tipo:'tema',temas:['Inventado'],n:10},{tipo:'tema',temas:['EPI'],n:30},{tipo:'tema',temas:['EPI','ACS'],n:10},{tipo:'otro'}])await pide(1,'/empezar',x,AHORA,400);
+  sq.prepare('INSERT INTO test_tandas (pid, dia, tipo, n, ids) VALUES (?,?,?,?,?)').run('p1','2026-12-18','tema',TOPE-200,'[]');await pide(1,'/empezar',{tipo:'sim'},AHORA,429);await pide(1,'/empezar',{tipo:'sim'},AHORA+DIA);});
