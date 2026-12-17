@@ -59,8 +59,8 @@ test('Monkey: el mazo aparece, se rellena, se corrige y se retira sin perder pro
   for(const i of [0,1])await putOne(db,'cards',{...v[i],phase:'review',dueDay:'2026-12-20',nominalInterval:6,monkeyReviewCount:4});
   const antes=info.huella;info=await publica('1.1',(f,i)=>i===1||i===100?{...f,R:'CORREGIDA '+i}:f,[2]);assert.notEqual(info.huella,antes);
   // Se corta a mitad: todo queda como estaba y el siguiente intento termina.
-  const roto=api(1,{async tarjetas(){throw new Error('sin conexión')}});await assert.rejects(ponerseAlDia(db,roto,await ver(db)));v=await ver(db);assert.equal(v.length,N);assert.match(v[0].backHtml,/Respuesta 1 /);
-  const mala=api(1,{async tarjetas(...a){const x=await api(1).tarjetas(...a);for(const c of Object.values(x.tarjetas))c.backHtml+='!';return x}});await assert.rejects(ponerseAlDia(db,mala,v),/incompleta/);assert.match((await ver(db))[0].backHtml,/Respuesta 1 /);
+  const roto=api(1,{async tarjetas(){throw new Error('sin conexión')}});assert.equal((await ponerseAlDia(db,roto,await ver(db))).fallo.message,'sin conexión');v=await ver(db);assert.equal(v.length,N);assert.match(v[0].backHtml,/Respuesta 1 /);
+  const mala=api(1,{async tarjetas(...a){const x=await api(1).tarjetas(...a);for(const c of Object.values(x.tarjetas))c.backHtml+='!';return x}});assert.match((await ponerseAlDia(db,mala,v)).fallo.message,/incompleta/);assert.match((await ver(db))[0].backHtml,/Respuesta 1 /);
   r=await ponerseAlDia(db,A,v);assert.deepEqual([r.hechos[0].cambiadas,r.hechos[0].retiradas,r.hechos[0].nuevas],[1,1,0]);
   v=await ver(db);assert.match(v[0].backHtml,/CORREGIDA 1$/);assert.deepEqual([v[0].phase,v[0].dueDay,v[0].nominalInterval,v[0].monkeyReviewCount],['review','2026-12-20',6,4]);
   const dos=v.find(c=>c.sourceCardId==='9002');assert.ok(dos.deletedAt,'la retirada va a la papelera');assert.equal(dos.monkeyReviewCount,4,'con su historial');assert.equal((await getAll(db,'media')).length,5);
@@ -114,4 +114,32 @@ test('mazos solos: lo retirado se va aunque sea mucho, lo raro no, y una tarjeta
   await va({a:{ids:['t0',...todas.slice(20)]},b:{ids:['x'],retiradas:['t0']}});b=(await ver()).filter(c=>c.sourceCardId==='t0'&&!c.deletedAt);assert.deepEqual(b.map(c=>[c.collectionId,c.monkeyReviewCount,c.nominalInterval]),[[P('a'),6,12]],'vuelve con lo último estudiado');
   await putOne(db,'cards',{...(await ver()).find(c=>c.sourceCardId==='t30'),backHtml:'TEXTO PROPIO',localContentOverride:true});const copia=async o=>Buffer.from(await (await exportMonkeyBackup(db,o)).arrayBuffer()).toString('latin1');
   assert.ok(!(await copia()).includes('TEXTO PROPIO'));assert.ok((await copia({conPlataforma:true})).includes('TEXTO PROPIO'),'la de Pedro lleva sus ediciones');
+});
+test('mazos solos: si uno falla, los demás llegan y se cuentan; sin red se deja de insistir',{skip:!hay&&'falta fake-indexeddb'},async()=>{
+  const {openMonkeyDB}=await import('../monkey/storage.js'),{ponerseAlDia,mazosPuestos}=await import('../monkey/plataforma.js'),sks=['a','b','c','d','e'].map(k=>k.repeat(20));let pedidas=0;
+  const hace=malo=>({async mazos(){return {acceso:true,mazos:sks.map(sk=>({sk,nombre:sk[0],huella:'h',n:1}))}},async lista(sk){pedidas++;if(malo(sk))throw new Error('no llega');
+    return {huella:'h',mazos:[{id:'d'+sk,name:sk[0],fullName:sk[0],collectionId:sk}],plantillas:[],notas:compacta([{id:'n'+sk,deckId:'d'+sk}]),cartas:compacta([{id:'t'+sk,noteId:'n'+sk,deckId:'d'+sk,sourceCardId:'1'+sk,source:'anki',collectionId:sk,phase:'new',css:'',h:'h'}])}}});
+  const db=await openMonkeyDB('unofalla');let r=await ponerseAlDia(db,hace(sk=>sk[0]==='b'),[]);
+  assert.deepEqual([r.hechos.map(h=>h.sk[0]).join(''),r.quedan,r.fallo.message],['acde',1,'no llega']);assert.equal(Object.keys(await mazosPuestos(db)).length,4);
+  r=await ponerseAlDia(db,hace(()=>false),[]);assert.deepEqual([r.hechos.map(h=>h.sk[0]).join(''),r.quedan,r.fallo],['b',0,null],'la próxima vez solo se pide el que faltaba');
+  pedidas=0;r=await ponerseAlDia(await openMonkeyDB('sinred'),hace(sk=>sk[0]!=='a'),[]);assert.deepEqual([r.hechos.length,r.quedan,pedidas],[1,4,3]);
+});
+test('mazos solos: una edición propia se respeta; cuando se publica igual, la tarjeta vuelve a recibir correcciones',{skip:!hay&&'falta fake-indexeddb'},async()=>{
+  const {openMonkeyDB,getAll,getOne,putOne}=await import('../monkey/storage.js'),{mergeActiveRows}=await import('../monkey/backup.js'),{ponerseAlDia,rellenar}=await import('../monkey/plataforma.js'),sk='a'.repeat(20);
+  const db=await openMonkeyDB('editadas'),ver=async(st='cards',gst='generationCards')=>{const [c,gc,ag]=await Promise.all([getAll(db,st),getAll(db,gst),getOne(db,'meta','activeGenerationIds')]);return mergeActiveRows(c,gc,{activeGens:new Set(ag?.value||[]),store:st});};
+  const cont=t=>({frontHtml:t,backHtml:t+'!',fields:{F:t}});
+  // La 1 y la 2 son de la misma nota; la 3 va sola.
+  const hace=async(h,T)=>{const cartas=[];for(const [i,t] of Object.entries(T))cartas.push({id:'c'+i,noteId:i==='3'?'n3':'n1',deckId:'d',sourceCardId:i,source:'anki',collectionId:sk,phase:'new',css:'',h:await huella(cont(t))});
+    const l={huella:h,mazos:[{id:'d',name:'M',fullName:'M',collectionId:sk}],plantillas:[],notas:compacta([{id:'n1',deckId:'d'},{id:'n3',deckId:'d'}]),cartas:compacta(cartas)};
+    return {async mazos(){return {acceso:true,mazos:[{sk,nombre:'M',huella:h,n:3}]}},async lista(){return structuredClone(l)},async tarjetas(_,ids){return {tarjetas:Object.fromEntries(ids.map(i=>[i,cont(T[i])])),img:{}}}};};
+  const va=async api=>{const r=await ponerseAlDia(db,api,await ver());assert.equal(r.fallo,null);await rellenar(db,api,await ver());return Object.fromEntries((await ver()).map(c=>[c.sourceCardId,[c.frontHtml,!!c.localContentOverride,c.monkeyReviewCount||0].join()]));};
+  await va(await hace('1',{1:'a',2:'a',3:'c'}));
+  const edita=async(i,t)=>{const c=(await ver()).find(x=>x.sourceCardId===i),n=(await ver('notes','generationNotes')).find(x=>x.id===c.noteId);await putOne(db,'cards',{...c,...cont(t),localContentOverride:true,monkeyReviewCount:4});await putOne(db,'notes',{...n,fields:{F:t},localContentOverride:true});};
+  await edita('1','MÍA');await edita('2','MÍA');await edita('3','OTRA');
+  assert.deepEqual(await va(await hace('2',{1:'b',2:'b',3:'c2'})),{1:'MÍA,true,4',2:'MÍA,true,4',3:'OTRA,true,4'},'lo editado no se pisa');
+  assert.deepEqual(await va(await hace('3',{1:'MÍA',2:'MÍA',3:'c3'})),{1:'MÍA,false,4',2:'MÍA,false,4',3:'OTRA,true,4'},'publicada igual: deja de ser edición propia');
+  const {applyCardState,cardState}=await import('../monkey/sync.js'),una=(await ver()).find(c=>c.id==='c1'),tarde=applyCardState(una,{...cardState({...una,generation:null}),x:{...cont('VIEJA'),localContentOverride:true}},'c1');
+  assert.deepEqual([tarde.frontHtml,!!tarde.localContentOverride],['MÍA',false],'otro dispositivo sin actualizar no devuelve la edición antigua');
+  const n=await ver('notes','generationNotes');assert.deepEqual(n.map(x=>[x.id,x.fields.F,!!x.localContentOverride]).sort(),[['n1','MÍA',false],['n3','OTRA',true]]);
+  assert.deepEqual(await va(await hace('4',{1:'MÍA corregida',2:'MÍA corregida',3:'c4'})),{1:'MÍA corregida,false,4',2:'MÍA corregida,false,4',3:'OTRA,true,4'},'y la corrección siguiente llega');
 });

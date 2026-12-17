@@ -29,19 +29,32 @@ const CLAVE='plataforma';
 export async function mazosPuestos(db){return (await getOne(db,'settings',CLAVE))?.value||{};}
 // Importar a mano el archivo de un mazo de la plataforma puede dejarlo en otra versión: se vuelve a comprobar al abrir.
 export async function revisarAlAbrir(db,sk){const p=await mazosPuestos(db);if(p[sk]){p[sk].huella=null;await putOne(db,'settings',{key:CLAVE,value:p});}}
+// Tarjetas que la persona editó y cuyo texto ya es el publicado: se les quita la marca de edición propia. Con ella no volverían a recibir correcciones.
+async function soltarEditadas(db,L,vigentes){if(!L.length)return;const ya=Date.now();   // contentReplacedAt: otro dispositivo sin actualizar no devuelve la edición antigua (sync.js)
+  const gens=new Set((await getOne(db,'meta','activeGenerationIds'))?.value||[]),ids=new Set(L.map(c=>c.id)),suyas=new Set(L.map(c=>c.noteId));
+  for(const c of vigentes)if(!ids.has(c.id))suyas.delete(c.noteId);   // una nota con varias tarjetas, solo si están todas
+  const filas=async(st,I)=>(await getAll(db,st)).filter(x=>gens.has(x.generation)&&I.has(x.id)),gc=await filas('generationCards',ids),gn=await filas('generationNotes',suyas),porId=new Map(L.map(c=>[c.id,c])),campos=new Map(L.map(c=>[c.noteId,c.fields]));
+  const tx=db.transaction(['cards','notes','generationCards','generationNotes'],'readwrite'),listo=new Promise((si,no)=>{tx.oncomplete=si;tx.onerror=tx.onabort=()=>no(tx.error||new Error('No se ha podido guardar.'));});
+  const limpia=(st,id,K)=>{const t=tx.objectStore(st),q=t.get(id);q.onsuccess=()=>{const f=q.result;if(!f?.localContentOverride)return;for(const k of K)delete f[k];delete f.localContentOverride;f.revision=(f.revision||0)+1;t.put(f);};};
+  for(const f of gc){const v=porId.get(f.id);for(const k of CONTENIDO)f[k]=v[k];delete f.localContentOverride;f.contentReplacedAt=ya;tx.objectStore('generationCards').put(f);}
+  for(const f of gn){f.fields=campos.get(f.id);delete f.localContentOverride;f.contentReplacedAt=ya;tx.objectStore('generationNotes').put(f);}
+  const conBase=new Set(gc.map(f=>f.id)),conNota=new Set(gn.map(f=>f.id));
+  for(const id of ids)if(conBase.has(id))limpia('cards',id,[...CONTENIDO,'css','tags','templateId','templateName','cardType','noteType']);
+  for(const id of suyas)if(conNota.has(id))limpia('notes',id,['fields','tags','modelName','modelId']);
+  await listo;}
 // Pone o actualiza un mazo. `tarjetas`: las de Monkey ya mezcladas (cache.cards). Todo o nada: si algo falla, se queda como estaba.
 export async function ponerMazo(db,api,info,tarjetas,{deviceId='device'}={}){
   const L=await api.lista(info.sk),notas=expande(L.notas),cartas=expande(L.cartas);
   if(!cartas.length||cartas.length!==info.n||L.huella!==info.huella)throw new Error('La lista del mazo ha llegado incompleta.');
-  const mias=new Map(tarjetas.filter(c=>c.collectionId===info.sk).map(c=>[c.id,c])),oficial=new Map(cartas.map(c=>[c.sourceCardId,c.h])),cambian=[];
-  for(const c of cartas){const v=mias.get(c.id);if(v&&!faltaTexto(v)&&!v.localContentOverride&&await huella(v)!==c.h)cambian.push(c.sourceCardId);}
+  const mias=new Map(tarjetas.filter(c=>c.collectionId===info.sk).map(c=>[c.id,c])),oficial=new Map(cartas.map(c=>[c.sourceCardId,c.h])),cambian=[],iguales=[];
+  for(const c of cartas){const v=mias.get(c.id);if(!v||faltaTexto(v))continue;const igual=await huella(v)===c.h;if(v.localContentOverride){if(igual)iguales.push(v);}else if(!igual)cambian.push(c.sourceCardId);}
   // Las que ya no están en el mazo van a la papelera, con su historial. Si faltan muchas de golpe y no constan como retiradas, algo va mal y no se toca nada.
   const estan=new Set(cartas.map(c=>c.id)),retiradas=new Set(L.retiradas||[]),sobran=[...mias.values()].filter(c=>c.source==='anki'&&!c.deletedAt&&!estan.has(c.id)),raras=sobran.filter(c=>!retiradas.has(c.sourceCardId));
   const fuera=raras.length<=Math.max(10,mias.size*.2)?sobran:sobran.filter(c=>retiradas.has(c.sourceCardId));
   // Una que vuelve a este mazo después de haber pasado por otro: aquí está en la papelera y allí, viva.
   const vivas=new Set(tarjetas.filter(c=>!c.deletedAt&&c.collectionId!==info.sk).map(c=>c.sourceCardId)),vuelven=cartas.filter(c=>mias.get(c.id)?.deletedAt&&vivas.has(c.sourceCardId));
   const fila=L=>L.map(c=>({entityType:'card',id:c.id,revision:c.revision||0}));
-  const ordenar=async()=>{await softDeleteMany(db,fila(fuera),deviceId);await undoDeleteMany(db,fila(vuelven),deviceId);};
+  const ordenar=async()=>{await softDeleteMany(db,fila(fuera),deviceId);await undoDeleteMany(db,fila(vuelven),deviceId);await soltarEditadas(db,iguales,cartas);};
   const apunta=async tope=>{const puestos=await mazosPuestos(db);puestos[info.sk]={huella:tope?null:info.huella,version:info.version,nombre:info.nombre};await putOne(db,'settings',{key:CLAVE,value:puestos});};
   // Ya estaba todo, tarjeta a tarjeta (lo normal en quien lo importó a mano): no se reescribe el mazo.
   if(!cambian.length&&cartas.every(c=>mias.has(c.id)&&mias.get(c.id).css===c.css)){await ordenar();await apunta(false);return {cambiadas:0,retiradas:fuera.length,nuevas:0,vuelven:vuelven.length,tope:false};}
@@ -56,10 +69,11 @@ export async function ponerMazo(db,api,info,tarjetas,{deviceId='device'}={}){
   return {cambiadas:out.size,retiradas:fuera.length,vuelven:vuelven.length,nuevas:cartas.filter(c=>!mias.has(c.id)).length,tope};
 }
 // Deja cada mazo en la versión oficial. Devuelve lo que ha cambiado; sin conexión no hace nada. `turno` envuelve cada mazo (el cerrojo del
-// perfil), `paso` cuenta por cuál va y, si `sigue` dice que no, los que falten quedan para la próxima (`quedan`).
-export async function ponerseAlDia(db,api,tarjetas,{turno=f=>f(),paso=()=>{},sigue=()=>true,...opciones}={}){const {acceso,mazos}=await api.mazos(),puestos=await mazosPuestos(db),hechos=[],L=mazos.filter(m=>puestos[m.sk]?.huella!==m.huella);let quedan=L.length;
-  for(const m of L){if(!sigue())break;paso(L.length-quedan+1,L.length);hechos.push({...m,...await turno(()=>ponerMazo(db,api,m,tarjetas,opciones))});quedan--;}
-  return {acceso,hechos,quedan};}
+// perfil), `paso` cuenta por cuál va y, si `sigue` dice que no, los que falten quedan para la próxima (`quedan`). `fallo`: el primer error, si lo ha habido.
+export async function ponerseAlDia(db,api,tarjetas,{turno=f=>f(),paso=()=>{},sigue=()=>true,...opciones}={}){const {acceso,mazos}=await api.mazos(),puestos=await mazosPuestos(db),hechos=[],L=mazos.filter(m=>puestos[m.sk]?.huella!==m.huella);let fallo=null,mal=0,i=0;
+  // Si un mazo falla, los demás siguen; al segundo fallo se deja (lo normal es que no haya red). Los que falten, la próxima vez.
+  for(const m of L){if(mal>1||!sigue())break;paso(++i,L.length);try{hechos.push({...m,...await turno(()=>ponerMazo(db,api,m,tarjetas,opciones))});}catch(e){fallo=fallo||e;mal++;}}
+  return {acceso,hechos,quedan:L.length-hechos.length,fallo};}
 // Tarjetas que han cambiado de mazo: la buena está viva en un mazo de la plataforma y la otra, con más repasos, en la papelera.
 export function mudadas(tarjetas,puestos){const buenas=new Map();for(const c of tarjetas)if(c.source==='anki'&&!c.deletedAt&&puestos.has(c.collectionId))buenas.set(c.sourceCardId,c);const out=new Map();
   for(const c of tarjetas){const a=c.deletedAt&&c.source==='anki'&&buenas.get(c.sourceCardId);if(a&&a.collectionId!==c.collectionId&&(c.monkeyReviewCount||0)>((out.get(a.id)?.de||a).monkeyReviewCount||0))out.set(a.id,{de:c,a});}
