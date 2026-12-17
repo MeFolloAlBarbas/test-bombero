@@ -8,7 +8,8 @@
   const DESDE = '2026-12-14';   // se estrenaron el 17/12 contando esa semana entera (Pedro). Adelantar la fecha regala más; retrasarla quitaría cartas.
 
   // De las preguntas del día desde DESDE: +10 por acertarla, +5 si se acierta después de haberla fallado o dejado en blanco, +20 por día
-  // completo. Repetir una ya acertada no suma y fallar nunca resta.
+  // completo. Repetir una ya acertada no suma y fallar nunca resta. De la Comunidad (S.com = {p: semanas en que publicó, a: ids acertadas},
+  // Pedro, 17/12): +10 por acertar una pregunta y +50 por publicar la suya, una por semana. Estos números tampoco pueden bajar.
   function puntos(S, byId, diaHecho) {
     let t = 0;
     for (const k in S.daily) {
@@ -19,7 +20,8 @@
         if (q ? e.a === q.c : s.ok && !s.ko) t += 10; else if (s.ok) t += 5;   // pregunta retirada del banco: vale lo que digan las estadísticas
       }
     }
-    return t;
+    const com = S.com || {};
+    return t + 10 * Object.keys(com.a || {}).length + 50 * Object.keys(com.p || {}).length;
   }
   const aciertos = S => Object.values(S.stats || {}).filter(s => s.ok).length;
 
