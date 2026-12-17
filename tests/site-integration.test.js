@@ -386,3 +386,7 @@ test('la foto del ranking se amplía al tocarla y mantener pulsado sigue marcand
   assert.match(html,/cara\(r\.id,r\.n,true\)/);
   assert.match(html,/if\(!larga\)foto\.setAttribute\('aria-pressed'/);
 });
+
+test('la nube solo informa: los ajustes de sincronización se abren desde Herramientas (Pedro, 17/12)',()=>{
+  const main=read('monkey/main.js');assert.match(main,/class="mk-cloud" data-action="nube"/);assert.match(main,/role="menuitem" data-action="backup"/);assert.doesNotMatch(main,/case'nube':[^;]*transfer/);
+});
