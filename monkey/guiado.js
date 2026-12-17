@@ -12,8 +12,8 @@ const fmt=n=>Number(n).toLocaleString('es-ES',{useGrouping:'always'});
 export const CARGAS=[300,500,800,1200];
 const mesDe=k=>new Date(k+'T12:00:00').toLocaleDateString('es-ES',{month:'long',year:'numeric'});
 // Elige el máximo entre repasos para una carga: el más corto (se olvida menos) con el que se llega a la meta; si con ninguno, el que
-// acaba antes, y solo se alarga el máximo si adelanta más de un mes. porTope: Map(tope → Map(carga → {dias,fin,nuevas}|null)).
-export function elegirCarga(porTope,n,meta){let mejor=null;for(const [tope,res] of [...porTope].sort((a,b)=>a[0]-b[0])){const x=res.get(n);if(!x)continue;const o={n,tope,dias:x.dias,fin:x.fin,nuevas:x.nuevas,aTiempo:x.fin<=meta};
+// acaba antes, y solo se alarga el máximo si adelanta más de un mes. porTope: Map(tope → Map(carga → {dias,fin,nuevas,pico}|null)).
+export function elegirCarga(porTope,n,meta){let mejor=null;for(const [tope,res] of [...porTope].sort((a,b)=>a[0]-b[0])){const x=res.get(n);if(!x)continue;const o={n,tope,dias:x.dias,fin:x.fin,nuevas:x.nuevas,pico:x.pico,aTiempo:x.fin<=meta};
     if(o.aTiempo)return o;if(!mejor||o.dias<mejor.dias-30)mejor=o;}return mejor;}
 // «No lo sé»: la carga más pequeña con la que se llega a la meta; si con ninguna, la que antes acaba.
 export function cargaSugerida(porTope,meta){const L=CARGAS.map(n=>elegirCarga(porTope,n,meta)).filter(Boolean);return L.find(o=>o.aTiempo)||L.at(-1)||null;}
@@ -43,7 +43,7 @@ export function abrirPlanMazos(root,datos,calcular){return new Promise(resolve=>
     else if(st.paso==='tiempo'){const s=st.listo?cargaSugerida(st.porTope,metaDe()):null;
       cuerpo=titulo('¿Cuántas tarjetas al día puedes hacer?')+`<div class="mk-g-list">${CARGAS.map(n=>{const o=opcion(n);if(!o&&!st.listo||o&&!o.aTiempo&&!st.listo)return cargaOpt(n,st.t===n,'Calculando…','&nbsp;');
         if(!o)return cargaOpt(n,st.t===n,'No te da tiempo',faltan(),true);
-        return cargaOpt(n,st.t===n,`Acabas en ${mesDe(o.fin)}${o.aTiempo?'':', después de julio'}`,st.fijo?'':`Repaso, como mucho cada ${o.tope} días`,!o.aTiempo);}).join('')}${cargaOpt(0,st.t===0,s?(s.aTiempo?`Con ${fmt(s.n)} al día llegas a julio`:`Te ponemos ${fmt(s.n)}, la que antes acaba`):st.listo?'Ninguna de estas te da tiempo':'Calculando…',!s&&st.listo?faltan():'')}</div>`+
+        return cargaOpt(n,st.t===n,`Acabas en ${mesDe(o.fin)}${o.aTiempo?'':', después de julio'}`,[o.pico&&`La semana más cargada, ≈ ${fmt(Math.round(o.pico/10)*10)}`,!st.fijo&&`Repaso, como mucho cada ${o.tope} días`].filter(Boolean).join(' · '),!o.aTiempo);}).join('')}${cargaOpt(0,st.t===0,s?(s.aTiempo?`Con ${fmt(s.n)} al día llegas a julio`:`Te ponemos ${fmt(s.n)}, la que antes acaba`):st.listo?'Ninguna de estas te da tiempo':'Calculando…',!s&&st.listo?faltan():'')}</div>`+
       (datos.tope?`<button type="button" class="mk-g-switch${st.fijo?' on':''}" data-fijo role="switch" aria-checked="${st.fijo}"><span>Mantener mi máximo de ${fmt(datos.tope)} días</span><i aria-hidden="true"></i></button>`:'');}
     box.innerHTML=`<div class="mk-g-top">${i>0?`<button type="button" class="mk-g-back" data-back aria-label="Atrás">${ICO_ATRAS}</button>`:'<span></span>'}<div class="mk-g-dots">${puntos}</div><span></span></div><div class="mk-g-body">${cuerpo}</div><div class="mk-g-foot"><button type="button" class="mk-g-pri" data-next ${puede()?'':'disabled'}>${st.paso==='tiempo'?'Ver tu plan':'Siguiente'}</button></div>`;
   }
