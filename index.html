@@ -934,7 +934,7 @@ function esq(t,k='lista'){return `<div class="esq${k==='com'?' com':''}" aria-bu
 const API_URL='https://test-bombero-api.pedro-ireneo.workers.dev';
 let BLOQ=false,LAB={par:[],err:[]},GLOS=[],RANK=null,FS=null,NAME='',BANK=[],S={stats:{},fallos:[],daily:{},start:null},run=null,saving=Promise.resolve(),syncNote='';
 const app=document.getElementById('app'),homeBtn=document.getElementById('goHome');
-window.MonkeyContext=()=>({pid:PID||lsGet('pid')||'',uid:FS?.uid||'',name:NAME||lsGet('nombre')||'',fs:FS?.bound?FS.fs:undefined,db:FS?.bound?FS.db:undefined});/* Monkey sincroniza solo cuando este dispositivo ya está vinculado a tu perfil (si no, las reglas lo rechazan) */
+window.MonkeyContext=()=>({pid:PID||lsGet('pid')||'',admin:!!PID&&(lsGet('adm-si')||'').endsWith('|'+PID),uid:FS?.uid||'',name:NAME||lsGet('nombre')||'',fs:FS?.bound?FS.fs:undefined,db:FS?.bound?FS.db:undefined});/* Monkey sincroniza solo cuando este dispositivo ya está vinculado a tu perfil (si no, las reglas lo rechazan) */
 // ===== Oposiciones =====
 // Madrid conserva sus rutas (#inicio, #tarjetas, #ranking). Toledo usa su propio espacio (#toledo/...)
 // para que un marcador antiguo siga funcionando y para que ningún dato se mezcle con el de Madrid.

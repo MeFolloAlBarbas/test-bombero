@@ -63,6 +63,7 @@ async function loadCache(rapido=false){
   const [baseReviews,generatedReviews,baseTemplates,generatedTemplates]=await Promise.all([rapido?repasosDesde(db,Date.now()-26*36e5):getAll(db,'reviews'),rapido?[]:getAll(db,'generationReviews'),getAll(db,'templates'),getAll(db,'generationTemplates')]);
   const ids=new Set(active?.value||[]),gens=new Set(activeGens?.value||[]);
   cache.decks=mergeActiveRows(decks,gd,{activeGens:gens,activeIds:ids,store:'decks'});cache.notes=mergeActiveRows(notes,gn,{activeGens:gens,activeIds:ids,store:'notes'});cache.cards=mergeActiveRows(cards,gc,{activeGens:gens,activeIds:ids,store:'cards'});cache.reviews=mergeActiveRows(baseReviews,generatedReviews,{activeGens:gens,activeIds:ids,store:'reviews'});cache.templates=mergeActiveRows(baseTemplates,generatedTemplates,{activeGens:gens,activeIds:ids,store:'templates'});cache.media=media.filter(x=>!ids.size||ids.has(x.collectionId)||x.collectionId==='manual'||x.collectionId===MIAS);cache.driveFiles=(await getOne(db,'settings','driveFiles'))?.value||{};cache.driveLocal=(await getOne(db,'settings','driveLocal'))?.value||{applied:{},out:{},rm:{}};cache.tombstones=tombstones.filter(x=>!x.undone).sort((a,b)=>b.deletedAt-a.deletedAt);const dailyMap=new Map();for(const x of gDaily)if(gens.has(x.generation)&&(!ids.size||ids.has(x.collectionId)))dailyMap.set(x.day,x);for(const x of daily)dailyMap.set(x.day,x);cache.daily=[...dailyMap.values()].sort((a,b)=>a.day.localeCompare(b.day));const genConfig=gs.find(x=>gens.has(x.generation)&&x.key==='config');cache.settings=migrateSettings({...DEFAULT_CONFIG,...(settings?.value||genConfig?.value||{}),week:{...DEFAULT_CONFIG.week,...(settings?.value?.week||genConfig?.value?.week||{})}});cache.settings.capacityTarget=Infinity;cache.settings.capacityAdaptive=Infinity;topeVerde();/* sin tope de repasos (2/12) */cache.observedCosts=estimateObservedCosts(cache.daily,{weekFactors:cache.settings.week});cache.activeCollections=[...ids];
+  cache.plataforma=new Set(Object.keys(await mazosPuestos(db)));
   cache.remoteDaily=remoteDailySum((await getOne(db,'settings','syncDaily'))?.value);sync?.schedule();
   rutasTarjetas();
   clearTimeout(empaquetarT);empaquetarT=setTimeout(()=>{const f=()=>{if(db)empaquetar(db).catch(e=>console.warn('[Monkey] copia rápida',e));};window.requestIdleCallback?requestIdleCallback(f,{timeout:15000}):f();},4000);
@@ -202,22 +203,24 @@ function pasarHTML(c=currentCard){const p=parDeTarjeta(c);if(!p)return '';const 
 const expandedDecks=new Set();function collectDesc(d){if(d?.suelto)return [];if(typeof d==='string'&&d.startsWith('bloque:'))return idsBloque(Number(d.slice(7)));const out=[];const walk=x=>{for(const c of x.children||[]){out.push(c.id);walk(c);}};const all=treeSnapshot||[];const target=typeof d==='string'?d:d?.id;const find=n=>{for(const x of n){if(x.id===target)return x;const y=find(x.children||[]);if(y)return y;}return null;};const node=find(all);if(node)walk(node);return out;}let treeSnapshot=[];
 function libraryHTML(){treeSnapshot=buildTree(cache.decks.filter(d=>!d.deletedAt&&!isEmptyDefault(d)));
   if(extOpen){const h=extHTML();if(h)return h;extOpen=null;}
-  const B=bloques(),temario=B.some(l=>l.some(d=>posTema(d)<1e6));if(bloque&&(!temario||!B[bloque].length))bloque=0;
+  const B=bloques(),temario=B.some(l=>l.some(enPuerta));if(bloque&&(!temario||!B[bloque].length))bloque=0;
   const ok=flashFor('library'),aviso=ok?`<p class="mk-done-title mk-b-ok" data-flash>${esc(ok)}</p>`:'';
   const pie=`<div class="mk-drop" data-dropzone><span>Arrastra aquí un .apkg o .colpkg</span></div>${sugerenciaHTML()}`,mezcla=mezclaHTML();
   if(bloque)return `<div class="mk-b-cab"><button class="mk-back" data-action="bloque" data-id="0">‹ Monkey</button></div>${aviso}${mezcla}${totalHTML(bloque,BLOQUES[bloque])}<div class="mk-deck-list">${treeRows(B[bloque])}</div>${pie}`;
-  const rows=temario?'':treeRows(treeSnapshot);
+  const rows=treeRows(temario?B[0]:treeSnapshot);
   // Quien no tiene los mazos del temario ve las tres puertas cerradas, con «Próximamente» (Pedro, 17/12). Solo en Madrid y, si hay mazos, cuando ya se sabe cuáles son del temario.
   const puertas=temario||(!window.MonkeyContext?.()?.scope&&(!rows||Object.keys(ordenTemas).length))?`<div class="mk-puertas">${[1,2,3].map(i=>puertaHTML(i,temario?B[i].length:0)).join('')}</div>`:'';
   return `${erratasHTML()}${driveNoticeHTML()}${aviso}${mezcla}${temario||rows?totalHTML(0,''):''}${rows?`<div class="mk-deck-list">${rows}</div>`:''}${puertas}${temario||rows?'':`<div class="mk-empty"><h3>${puertas?'Todavía no tienes mazos propios':'No hay mazos todavía'}</h3><button class="mk-primary" data-action="import">Importar mazo</button></div>`}${pie}`;}
 // Pantalla principal por bloques del temario (Pedro, 16/12: «tres puertas»). bloque: 0 = las puertas; 1 a 3 = dentro de una.
-// Los mazos de fuera del temario van en Bomberil, detrás de los temas (Pedro, 16/12).
+// En las puertas solo entran los mazos de Pedro: los que da la plataforma y, en su cuenta, los suyos. Los de cada persona van fuera, en B[0],
+// aunque se llamen como un tema (Pedro, 17/12: «ahí van a estar los que yo voy a vender»). Los de Pedro ajenos al temario, en Bomberil, detrás (16/12).
+const soyAdmin=()=>!!window.MonkeyContext?.()?.admin,enPuerta=d=>posTema(d)<1e6&&(soyAdmin()||!!cache.plataforma?.has(d.collectionId));
 // «bloque:N» vale como identificador de mazo para estudiar (collectDesc); «bloque:0» son todos.
 const BLOQUES=['Monkey','Bomberil','Legislación','Edificaciones'];let bloque=0;
-function bloques(){const B=BLOQUES.map(()=>[]),tiene=d=>posTema(d)<1e6||d.children.some(tiene);
-  const mira=d=>{if(!nodoVisible(d))return;if(posTema(d)<1e6)B[Math.floor(posTema(d)/1000)].push(d);
-    else if(d.children.some(tiene)){if(cache.cards.some(c=>c.deckId===d.id&&!c.deletedAt))B[1].push({...d,children:[],suelto:true});d.children.forEach(mira);}   // la carpeta del temario: sus tarjetas sueltas, aparte
-    else if(extDe(d.id)||cartasDe(scopeCon(d.id)).length)B[1].push(d);};   // uno propio y vacío no sale (Pedro, 16/12: «Edificaciones», vacío, dentro de Bomberil)
+function bloques(){const B=BLOQUES.map(()=>[]),propios=B[soyAdmin()?1:0],tiene=d=>enPuerta(d)||d.children.some(tiene);
+  const mira=d=>{if(!nodoVisible(d))return;if(enPuerta(d))B[Math.floor(posTema(d)/1000)].push(d);
+    else if(d.children.some(tiene)){if(cache.cards.some(c=>c.deckId===d.id&&!c.deletedAt))propios.push({...d,children:[],suelto:true});d.children.forEach(mira);}   // la carpeta del temario: sus tarjetas sueltas, aparte
+    else if(extDe(d.id)||cartasDe(scopeCon(d.id)).length)propios.push(d);};   // uno propio y vacío no sale (Pedro, 16/12: «Edificaciones», vacío, dentro de Bomberil)
   treeSnapshot.forEach(mira);B[1].sort((x,y)=>posTema(x)-posTema(y));return B;}
 function idsBloque(n){const out=[],anda=d=>{if(extOculta(d))return;out.push(d.id);d.children.forEach(anda);};bloques().forEach((l,i)=>{if(!n||n===i)l.forEach(anda);});return out;}
 const sumaC=c=>c.new+c.learning+c.review;
@@ -350,9 +353,9 @@ const BUSCA_PAGINA=100;let buscaMostrados=BUSCA_PAGINA;
 function masResultadosHTML(){const resto=searchResults.length-buscaMostrados;return resto>0?`<button class="mk-secondary mk-results-more" data-action="search-more">Mostrar ${Math.min(resto,BUSCA_PAGINA)} más · quedan ${resto}</button>`:'';}
 // Resultados agrupados por tema (Pedro, 16/12). Las tarjetas de una extensión salen en el grupo de su mazo.
 let buscaBloque=0,buscaGrupos=[];
-function agrupar(L){const porId=new Map(cache.decks.map(d=>[d.id,d])),G=new Map(),memo=new Map(),temario=cache.decks.some(d=>posTema(d)<1e6);
+function agrupar(L){const porId=new Map(cache.decks.map(d=>[d.id,d])),G=new Map(),memo=new Map(),temario=cache.decks.some(enPuerta);
   const de=id=>{if(memo.has(id))return memo.get(id);let d=porId.get(id);const m=d?.extOf&&porId.get(d.extOf);if(m&&!m.deletedAt)d=m;let a=d,k=0;while(a&&posTema(a)===1e6&&k++<30)a=porId.get(a.parentId);
-    const g={id:d?.id||'',num:a===d&&d?numTema(d):'·',nombre:sinAlfa(d?.name)||'Sin mazo',pos:a?posTema(a):1e6,bloque:!temario?0:a?Math.floor(posTema(a)/1000):1,L:[]},o=G.get(g.id)||g;G.set(g.id,o);memo.set(id,o);return o;};
+    const g={id:d?.id||'',num:a===d&&d?numTema(d):'·',nombre:sinAlfa(d?.name)||'Sin mazo',pos:a?posTema(a):1e6,bloque:!temario?0:a&&enPuerta(a)?Math.floor(posTema(a)/1000):soyAdmin()?1:0,L:[]},o=G.get(g.id)||g;G.set(g.id,o);memo.set(id,o);return o;};
   for(const c of L)de(c.deckId).L.push(c);
   return [...G.values()].filter(g=>g.L.length).sort((x,y)=>x.pos-y.pos||x.nombre.localeCompare(y.nombre,'es',{numeric:true}));}
 function ponResultados(L){buscaGrupos=agrupar(L);if(buscaBloque&&!buscaGrupos.some(g=>g.bloque===buscaBloque))buscaBloque=0;
@@ -1075,7 +1078,7 @@ async function undoDeleteBatch(){const b=recentDeleteBatch;recentDeleteBatch=[];
 async function createDeck(){const name=await askText({title:'Mazo nuevo',placeholder:'Nombre del mazo',okText:'Crear'});if(!name?.trim())return;const collectionId=cache.activeCollections[0]||'manual',d={id:uid(),name:name.trim(),fullName:name.trim(),parentId:null,order:cache.decks.length,source:'manual',collectionId,revision:1,contentRevision:1};
   if(!cache.activeCollections.length){await putOne(db,'meta',{key:'activeCollectionIds',value:[collectionId]});cache.activeCollections=[collectionId];}   // primer mazo de una colección vacía
   await coleccion.guardar('decks',d);await logOperation(db,{type:'create',entityType:'deck',entityId:d.id,revision:d.revision,payload:{name:d.name,parentId:null}});
-  if(bloques().some(l=>l.some(x=>posTema(x)<1e6)))toast(`«${d.name}» creado. Saldrá en Bomberil con su primera tarjeta`);}
+  if(soyAdmin()&&bloques().some(l=>l.some(enPuerta)))toast(`«${d.name}» creado. Saldrá en Bomberil con su primera tarjeta`);}
 async function createCard(){const all=cache.decks.filter(d=>!d.deletedAt),decks=all.filter(d=>!isEmptyDefault(d)).length?all.filter(d=>!isEmptyDefault(d)):all;if(!decks.length)throw new Error('Crea primero un mazo para guardar la tarjeta.');let last='';try{last=localStorage.getItem('mk-last-deck')||'';}catch{}const pick=decks.find(d=>d.id===(deckId||last))||decks.find(d=>d.id===last)||decks[0];const id=uid(),tipo=lastTipo();abrirBorrador({tipo,campos:{},card:{id,noteId:uid(),deckId:pick.id,collectionId:pick.collectionId||'manual',source:'manual',frontHtml:'',backHtml:'',tags:[],revision:0,contentRevision:0},nuevo:true});view='editor';renderView();}
 let buscaT=0;document.addEventListener('input',e=>{if(e.target?.id==='mk-search-q'&&root?.contains(e.target)){searchQuery=e.target.value;clearTimeout(buscaT);buscaT=setTimeout(()=>buscarAhora(),searchResults.length>2000?140:70);}});
 // Al abrir el buscador, el texto de las tarjetas se prepara en trozos de 150 sin bloquear la pantalla (1,4 s de una vez con 6000 tarjetas).
