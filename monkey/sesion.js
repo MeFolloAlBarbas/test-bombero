@@ -65,10 +65,19 @@ export function crearSesion({ cache, base, reglas }) {
       fila.limite = reglas.limiteFijo(dia);
       await escribe([], { sesion: true });
     }
+    await recolocar();
     await reponerEsperas();
     await completarNuevas(dia);
   }
   function cerrar() { fila = null; tareas = []; ambito = new Set(); tarea = null; proxima = null; }
+
+  // Tareas de tarjetas que han cambiado de mazo sin pasar por mudar() (en otro dispositivo o antes del 17/12): van al mazo de su tarjeta. Si no,
+  // una tarjeta ya pasada a una extensión sin enchufar seguía saliendo al estudiar el mazo.
+  async function recolocar() {
+    const mazo = new Map(cache.cards.map(c => [c.id, c.deckId])), mal = (await leer()).filter(t => (t.status === 'pending' || t.status === 'waiting') && mazo.has(t.cardId) && mazo.get(t.cardId) !== t.deckId);
+    for (const t of mal) t.deckId = mazo.get(t.cardId);
+    await escribe(mal);
+  }
 
   // Si «Nuevas al día» cambia con el día empezado, entran o salen las nuevas sin empezar hasta cumplir el límite. Una jornada ampliada no se recorta.
   async function ajustarAlLimite(dia) {

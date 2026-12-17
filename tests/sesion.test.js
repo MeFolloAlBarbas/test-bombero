@@ -228,3 +228,17 @@ test('pasar la tarjeta a la extensión trae la siguiente; deshacer la devuelve l
     db.close();
   }
 });
+
+test('una tarjeta que ya estaba en la extensión sin enchufar no sale al estudiar el mazo', async () => {
+  const { s, db, cache } = await monta([repaso('a'), repaso('b')]);
+  await s.abrir(new Set(['m1']));
+  const c = await s.siguiente(), x = cache.cards.find(y => y.id === c.id);
+  x.deckId = 'ext'; await st.putOne(db, 'cards', structuredClone(x));   // sin mudar(): su tarea de hoy sigue apuntando al mazo
+  await s.abrir(new Set(['m1']));
+  const otra = await s.siguiente();
+  assert.notEqual(otra.id, c.id);
+  assert.equal((await estudia(s, otra, 'good'))[0], null);
+  await s.abrir(new Set(['ext']));
+  assert.equal((await s.siguiente()).id, c.id);
+  db.close();
+});
