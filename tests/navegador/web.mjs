@@ -1,7 +1,6 @@
 // Abre la web en un navegador de verdad y la usa como una persona. Salta si algo no abre, si sale un error o si se pierde progreso.
 //   npm install --no-save playwright fake-indexeddb && npx playwright install chromium && node tests/navegador/web.mjs
 // Todo es inventado: Firebase simulado (firebase.mjs), una pregunta y un mazo de 30 tarjetas. Nada sale a internet.
-process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS='1';   // para simular también lo que pide el modo sin conexión
 import {chromium} from 'playwright';
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';
 import {crearNube,MODULOS} from './firebase.mjs';
@@ -18,7 +17,7 @@ class Dispositivo{
     g.setDefaultTimeout(20000);await g.exposeFunction('__op',j=>{const a=JSON.parse(j);return JSON.stringify(nube.op(a.uid,a));});
     g.on('pageerror',e=>/sandboxed/.test(e.message)||errores.push(`${nombre}: ${e.message}`));g.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|sandboxed/.test(m.text()))errores.push(`${nombre}: ${m.text().slice(0,300)}`);});
     d.red=true;if(hora)await g.clock.setFixedTime(new Date(hora));
-    await c.route('**/*',r=>{const u=new URL(r.request().url());if(!d.red)return r.abort('internetdisconnected');if(u.hostname==='localhost')return r.continue();
+    await c.route('**/*',r=>{const u=new URL(r.request().url());if(!d.red){d.cortadas=(d.cortadas||0)+1;return r.abort('internetdisconnected');}if(u.hostname==='localhost')return r.continue();
       if(u.pathname.endsWith('-compat.js'))return r.fulfill({body:'self.firebase={initializeApp(){},messaging:()=>({onBackgroundMessage(){}})}',contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}});
       const m=MODULOS[path.basename(u.pathname)],js={'access-control-allow-origin':'*'};
       if(m)return r.fulfill({body:m,contentType:'text/javascript',headers:js});if(u.pathname.endsWith('/datos'))return r.fulfill({json:DATOS,headers:js});fuera.add(u.hostname);return r.abort();});
@@ -82,7 +81,7 @@ await paso('responder las preguntas del día y salir en el ranking',async()=>{fo
   await pulsa('siguiente pregunta');await g.waitForFunction(()=>/inventada 2/.test(document.querySelector('#app').innerText));await pulsa('opción mala uno');await g.waitForTimeout(700);
   assert.match(await d.ve('#ranking'),/Persona 0.*Persona 1/i);assert.match(await d.ve('#repaso-tj'),/inventada 2/,'el fallo sale en Fallos');sinErrores();await g.context().close();});
 await paso('sin conexión se abre, se estudia y no se pierde nada',async()=>{const d=await Dispositivo.abre('sin red',{width:390,height:844},{sinRed:true}),{g}=d;assert.equal(await d.entra('4444','Carla Prueba'),'');await d.monkey();await d.importa();await g.evaluate(()=>navigator.serviceWorker.ready.then(()=>{}));await g.waitForTimeout(1500);
-  d.red=false;await g.goto(URL_WEB+'/index.html#hoy');await g.waitForTimeout(2500);await d.limpia();await d.monkey();await g.waitForSelector('.mk-deck-row');await d.cierraHojas();await d.estudia();for(const n of ['good','again'])await d.responde(n);const antes=await d.datos();assert.equal(antes.respuestas,2);
+  d.red=false;await g.reload();assert.ok(d.cortadas>5,'la recarga no ha pedido nada a la red');await g.waitForTimeout(2500);await d.limpia();await d.monkey();await g.waitForSelector('.mk-deck-row');await d.cierraHojas();await d.estudia();for(const n of ['good','again'])await d.responde(n);const antes=await d.datos();assert.equal(antes.respuestas,2);
   d.red=true;await g.reload();await g.waitForTimeout(2500);await d.limpia();await d.monkey();assert.deepEqual(await d.datos(),antes);sinErrores();await g.context().close();});
 await paso('las páginas sueltas abren',async()=>{for(const p of ['temario.html','privacidad.html','404.html']){await pc.g.goto(`${URL_WEB}/${p}`);await pc.g.waitForTimeout(500);assert.ok((await pc.texto('body')).length>40,p);}sinErrores();});
 await navegador.close();web.close();console.log(`Todo bien. Peticiones a otros sitios (cortadas): ${[...fuera].join(', ')||'ninguna'}`);
