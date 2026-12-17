@@ -686,7 +686,8 @@ async function alDiaPlataforma(){clearTimeout(plataformaT);if(!root||!db||!windo
   plataformaVez=Date.now();let r;const d=db,device=(await getOne(d,'meta','deviceId'))?.value||'device';
   try{r=await ponerseAlDia(d,apiMazos,cache.cards,{deviceId:device,turno:f=>withProfileLock(d,'maintenance',f),sigue:()=>d===db&&view==='library'&&!busy,paso:(i,n)=>avisaMazos(n>1?`Actualizando mazos: ${i} de ${n}`:'Actualizando mazos',true)});}
   catch(e){if(d===db)avisaMazos('Los mazos no se han podido comprobar: '+(e.message||'error'));throw e;}
-  if(d!==db)return;const {hechos,quedan,acceso}=r;if(quedan)luego();avisaMazos(quedan?`Quedan ${quedan} mazos por actualizar`:acceso?'Mazos al día':'');
+  if(d!==db)return;const {hechos,quedan,acceso,fallo}=r;if(fallo)console.warn('[Monkey] mazos de la plataforma:',fallo);else if(quedan)luego();   // con un fallo se vuelve a probar al volver a la biblioteca o a la página
+  avisaMazos(quedan?`${quedan===1?'Queda 1 mazo':`Quedan ${quedan} mazos`} por actualizar${fallo?`: ${fallo.message||'error'}`:''}`:acceso?'Mazos al día':'');
   if(hechos.length){await loadCache();await sync?.applyPending().catch(e=>console.warn('[Monkey]',e));await loadCache();await pasarEstudio(mudadas(cache.cards,cache.plataforma));await capLongIntervals().catch(e=>console.warn('[Monkey] tope 16 días',e));const n=hechos.filter(h=>h.nuevas===h.n),sks=new Set(n.map(h=>h.sk));
     for(const x of sugerenciasExt())if(sks.has(x.ext.collectionId))await unirExt(x.ext.id,x.main.id);   // la extensión llega ya unida a su mazo
     treeSnapshot=buildTree(cache.decks);if(root&&view==='library')renderView();const suma=k=>hechos.reduce((x,h)=>x+(h.nuevas===h.n?0:h[k]),0),dice=(k,u,v)=>{const c=suma(k);return c?`${c.toLocaleString('es-ES')} ${c===1?u:v}`:'';},t=[dice('nuevas','nueva','nuevas'),dice('cambiadas','corregida','corregidas'),dice('retiradas','retirada','retiradas')].filter(Boolean).join(', ');
