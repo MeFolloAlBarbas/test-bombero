@@ -20,11 +20,11 @@ export function cargaSugerida(porTope,meta){const L=CARGAS.map(n=>elegirCarga(po
 const cargaOpt=(n,on,linea,detalle,mal)=>`<button type="button" class="mk-g-opt mk-g-carga${on?' on':''}" data-t="${n}"><b>${n?fmt(n):'No lo sé'}</b><span class="mk-g-two"><span class="${mal?'warn':''}">${linea}</span>${detalle?`<small>${detalle}</small>`:''}</span></button>`;
 
 // opciones(elección,tope,cargas), de main.js, dice con cuántas nuevas cabe cada carga y cuándo se acaba. Devuelve una promesa con
-// {decks,modo,ext,tarjetas,tope,nuevas} o null si se cierra.
-// datos: {mazos:[{id,nombre,nuevas,ext:{id,nuevas}|null}], tarjetas (al día), tope (si ya lo eligió)}
+// {decks,modo,ext (true, false o null: dejarlas como estén),tarjetas,tope,nuevas} o null si se cierra.
+// datos: {mazos:[{id,nombre,nuevas,ext:{id,nuevas,on}|null}], tarjetas (al día), tope (si ya lo eligió)}
 export function abrirPlanMazos(root,datos,calcular){return new Promise(resolve=>{
   if(!root)return resolve(null);root.querySelector('.mk-sheet-wrap')?.remove();
-  const st={paso:'mazos',sel:new Set(datos.mazos.map(m=>m.id)),modo:'vez',ext:true,t:CARGAS.includes(datos.tarjetas)?datos.tarjetas:null,fijo:!!datos.tope,porTope:new Map(),calculo:0,listo:false};
+  const st={paso:'mazos',sel:new Set(datos.mazos.map(m=>m.id)),modo:'vez',ext:null/* apagadas de serie (Pedro, 17/12); null = sin tocar: cada una sigue como esté */,t:CARGAS.includes(datos.tarjetas)?datos.tarjetas:null,fijo:!!datos.tope,porTope:new Map(),calculo:0,listo:false};
   const w=document.createElement('div');w.className='mk-sheet-wrap mk-guiado-wrap';
   w.innerHTML='<div class="mk-sheet mk-guiado" role="dialog" aria-modal="true" aria-label="Cómo quieres estudiar tus mazos"></div>';
   const box=w.firstChild;
@@ -38,7 +38,7 @@ export function abrirPlanMazos(root,datos,calcular){return new Promise(resolve=>
     const ps=pasos(),i=ps.indexOf(st.paso);
     const puntos=ps.map((x,j)=>`<span class="mk-g-dot${j===i?' cur':''}${j<=i?' on':''}"></span>`).join('');
     let cuerpo='';
-    if(st.paso==='mazos')cuerpo=titulo('¿Qué mazos quieres estudiar?')+`<div class="mk-g-list mk-g-scroll">${datos.mazos.map(m=>opt(st.sel.has(m.id),`<span class="mk-g-two"><b>${esc(m.nombre)}</b><small>${fmt(m.nuevas+(st.ext&&m.ext?m.ext.nuevas:0))} tarjetas</small></span>`,`data-m="${esc(m.id)}"`)).join('')}</div>${datos.mazos.some(m=>m.ext)?`<button type="button" class="mk-g-switch${st.ext?' on':''}" data-ext="${!st.ext}" role="switch" aria-checked="${st.ext}"><span>Con extensiones</span><i aria-hidden="true"></i></button>`:''}`;
+    if(st.paso==='mazos')cuerpo=titulo('¿Qué mazos quieres estudiar?')+`<div class="mk-g-list mk-g-scroll">${datos.mazos.map(m=>opt(st.sel.has(m.id),`<span class="mk-g-two"><b>${esc(m.nombre)}</b><small>${fmt(m.nuevas+(m.ext&&(st.ext??m.ext.on)?m.ext.nuevas:0))} tarjetas</small></span>`,`data-m="${esc(m.id)}"`)).join('')}</div>${datos.mazos.some(m=>m.ext)?`<button type="button" class="mk-g-switch${st.ext?' on':''}" data-ext="${!st.ext}" role="switch" aria-checked="${!!st.ext}"><span>Con extensiones</span><i aria-hidden="true"></i></button>`:''}`;
     else if(st.paso==='modo')cuerpo=titulo('¿Cómo los quieres estudiar?')+`<div class="mk-g-list">${opt(st.modo==='vez','<span class="mk-g-two"><b>A la vez</b><small>Un poco de cada uno cada día; terminan juntos</small></span>','data-modo="vez"')}${opt(st.modo==='seguido','<span class="mk-g-two"><b>Uno detrás de otro</b><small>En el orden de la lista; acabas uno y empiezas el siguiente</small></span>','data-modo="seguido"')}</div>`;
     else if(st.paso==='tiempo'){const s=st.listo?cargaSugerida(st.porTope,metaDe()):null;
       cuerpo=titulo('¿Cuántas tarjetas al día puedes hacer?')+`<div class="mk-g-list">${CARGAS.map(n=>{const o=opcion(n);if(!o&&!st.listo||o&&!o.aTiempo&&!st.listo)return cargaOpt(n,st.t===n,'Calculando…','&nbsp;');
@@ -47,7 +47,7 @@ export function abrirPlanMazos(root,datos,calcular){return new Promise(resolve=>
       (datos.tope?`<button type="button" class="mk-g-switch${st.fijo?' on':''}" data-fijo role="switch" aria-checked="${st.fijo}"><span>Mantener mi máximo de ${fmt(datos.tope)} días</span><i aria-hidden="true"></i></button>`:'');}
     box.innerHTML=`<div class="mk-g-top">${i>0?`<button type="button" class="mk-g-back" data-back aria-label="Atrás">${ICO_ATRAS}</button>`:'<span></span>'}<div class="mk-g-dots">${puntos}</div><span></span></div><div class="mk-g-body">${cuerpo}</div><div class="mk-g-foot"><button type="button" class="mk-g-pri" data-next ${puede()?'':'disabled'}>${st.paso==='tiempo'?'Ver tu plan':'Siguiente'}</button></div>`;
   }
-  const base=()=>({decks:elegidos().map(m=>m.id),modo:st.sel.size>1?st.modo:'vez',ext:hayExt()&&st.ext});
+  const base=()=>({decks:elegidos().map(m=>m.id),modo:st.sel.size>1?st.modo:'vez',ext:hayExt()?st.ext:null});
   const faltan=()=>{const m=Math.min(...[...st.porTope.values()].map(x=>x.minimo||Infinity));return Number.isFinite(m)?`Harían falta al menos ≈ ${fmt(Math.ceil(m/10)*10)} al día`:'';};
   const metaDe=()=>metaJulio(),opcion=n=>n?elegirCarga(st.porTope,n,metaDe()):cargaSugerida(st.porTope,metaDe());
   // Si no cabe de ninguna forma: el máximo más largo, y «Tu plan» lo avisa (nuevas: null).
