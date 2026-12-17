@@ -207,7 +207,9 @@ function libraryHTML(){treeSnapshot=buildTree(cache.decks.filter(d=>!d.deletedAt
   const pie=`<div class="mk-drop" data-dropzone><span>Arrastra aquí un .apkg o .colpkg</span></div>${sugerenciaHTML()}`,mezcla=mezclaHTML();
   if(bloque)return `<div class="mk-b-cab"><button class="mk-back" data-action="bloque" data-id="0">‹ Monkey</button></div>${aviso}${mezcla}${totalHTML(bloque,BLOQUES[bloque])}<div class="mk-deck-list">${treeRows(B[bloque])}</div>${pie}`;
   const rows=temario?'':treeRows(treeSnapshot);
-  return `${erratasHTML()}${driveNoticeHTML()}${aviso}${mezcla}${temario||rows?totalHTML(0,''):''}${temario?`<div class="mk-puertas">${[1,2,3].map(i=>puertaHTML(i,B[i].length)).join('')}</div>`:rows?`<div class="mk-deck-list">${rows}</div>`:`<div class="mk-empty"><h3>No hay mazos todavía</h3><button class="mk-primary" data-action="import">Importar mazo</button></div>`}${pie}`;}
+  // Quien no tiene los mazos del temario ve las tres puertas cerradas, con «Próximamente» (Pedro, 17/12). Solo en Madrid y, si hay mazos, cuando ya se sabe cuáles son del temario.
+  const puertas=temario||(!window.MonkeyContext?.()?.scope&&(!rows||Object.keys(ordenTemas).length))?`<div class="mk-puertas">${[1,2,3].map(i=>puertaHTML(i,temario?B[i].length:0)).join('')}</div>`:'';
+  return `${erratasHTML()}${driveNoticeHTML()}${aviso}${mezcla}${temario||rows?totalHTML(0,''):''}${rows?`<div class="mk-deck-list">${rows}</div>`:''}${puertas}${temario||rows?'':`<div class="mk-empty"><h3>${puertas?'Todavía no tienes mazos propios':'No hay mazos todavía'}</h3><button class="mk-primary" data-action="import">Importar mazo</button></div>`}${pie}`;}
 // Pantalla principal por bloques del temario (Pedro, 16/12: «tres puertas»). bloque: 0 = las puertas; 1 a 3 = dentro de una.
 // Los mazos de fuera del temario van en Bomberil, detrás de los temas (Pedro, 16/12).
 // «bloque:N» vale como identificador de mazo para estudiar (collectDesc); «bloque:0» son todos.
@@ -222,7 +224,7 @@ const sumaC=c=>c.new+c.learning+c.review;
 function totalHTML(n,titulo){const c=dueCountsFor(scopeCon('bloque:'+n));
   return `<div class="mk-b-total">${titulo?`<h2>${titulo}</h2>`:''}<b>${sumaC(c)}</b><span class="hoy">para hoy</span><div class="mk-b-n">${countsSpans(c)}</div><button class="mk-primary mk-b-ir" data-action="study-deck" data-id="bloque:${n}">Estudiar</button></div>`;}
 function puertaHTML(n,hay){const c=hay?dueCountsFor(scopeCon('bloque:'+n)):null;
-  return `<button class="mk-puerta" data-action="bloque" data-id="${n}"${hay?'':' disabled'}><span class="ic" aria-hidden="true"><canvas data-puerta="${n}"></canvas></span><span class="tx"><b>${BLOQUES[n]}</b>${c?`<span class="mk-b-n">${countsSpans(c)}</span>`:'<small>Sin mazos todavía</small>'}</span>${c?`<strong>${sumaC(c)}</strong>`:''}</button>`;}
+  return `<button class="mk-puerta" data-action="bloque" data-id="${n}"${hay?'':' disabled'}><span class="ic" aria-hidden="true"><canvas data-puerta="${n}"></canvas></span><span class="tx"><b>${BLOQUES[n]}</b>${c?`<span class="mk-b-n">${countsSpans(c)}</span>`:'<small>Próximamente</small>'}</span>${c?`<strong>${sumaC(c)}</strong>`:''}</button>`;}
 function flattenDeckTree(nodes){return nodes.flatMap(d=>[d.id,...flattenDeckTree(d.children||[])]);}
 // Los mazos del temario van por bloques y en el orden de las bases (temario/mazos/indice.json); los demás, detrás y como siempre.
 let ordenTemas={};try{ordenTemas=JSON.parse(localStorage.getItem('mk-orden-temas')||'{}')||{};}catch{}

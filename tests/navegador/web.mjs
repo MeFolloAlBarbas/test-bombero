@@ -40,6 +40,10 @@ const sinErrores=()=>assert.deepEqual([...new Set(errores)],[],'la web ha dado e
 let pc,movil;
 await paso('entrar con un nombre nuevo',async()=>{pc=await Dispositivo.abre('ordenador',{width:1280,height:800});assert.equal(await pc.entra('1111'),'');});
 await paso('todas las pantallas abren',async()=>{for(const h of ['#hoy','#ranking','#perfil','#repaso-tj','#repaso-par','#repaso-err','#repaso-nor'])await pc.ve(h);sinErrores();});
+const cerradas=()=>pc.g.evaluate(()=>{const L=[...document.querySelectorAll('.mk-puerta')];L.forEach(b=>b.click());return L.map(b=>[b.disabled,b.querySelector('.tx').innerText.replace(/\s+/g,' ')].join());});
+const PROXIMAMENTE=['Bomberil','Legislación','Edificaciones'].map(n=>`true,${n} Próximamente`);
+await paso('sin los mazos del temario, las tres puertas salen cerradas',async()=>{await pc.monkey();assert.deepEqual(await cerradas(),PROXIMAMENTE);assert.equal(await pc.g.locator('.mk-puerta').count(),3,'no se entra');
+  await pc.importa();await pc.g.waitForSelector('.mk-puerta');assert.deepEqual(await cerradas(),PROXIMAMENTE,'un mazo propio no las abre');sinErrores();});
 await paso('importar un mazo',async()=>{await pc.monkey();await pc.importa();assert.match(await pc.texto('.mk-deck-row'),/Mazo de prueba.*30/);sinErrores();});
 await paso('estudiar, deshacer y editar',async()=>{await pc.estudia();for(const n of ['good','again','hard','good'])await pc.responde(n);let d=await pc.datos();assert.equal(d.respuestas,4);assert.equal(d.estudiadas.length,4);
   await pc.accion('undo-answer');await pc.g.waitForTimeout(500);assert.equal((await pc.datos()).respuestas,3,'deshacer quita la respuesta');await pc.responde('good');
