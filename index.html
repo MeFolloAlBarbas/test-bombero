@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="Entrenamiento diario tipo test para la oposición de Bombero Especialista del Ayuntamiento de Madrid: preguntas, repaso y ranking semanal.">
 <meta name="twitter:image" content="https://mefolloalbarbas.github.io/test-bombero/img/og-v4.jpg">
 <link rel="manifest" href="manifest.webmanifest?v=4">
-<link rel="stylesheet" href="monkey/monkey.css?v=1797533076">
+<link rel="stylesheet" href="monkey/monkey.css?v=1797533295">
 <link rel="stylesheet" href="fuentes/fuentes.css">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -939,9 +939,7 @@ dialog.kd[open]{display:grid;align-content:center;justify-items:center;gap:20px}
 /* Nivel: cada uno destapa una de las 20 piezas de la carta siguiente */
 .kz{position:relative;flex:none;width:132px;aspect-ratio:5/7;border-radius:12px;overflow:hidden;display:grid;grid-template:repeat(5,1fr)/repeat(4,1fr);background:var(--a) center/cover}
 .kz i{background:color-mix(in srgb,var(--nvac) 16%,var(--card))}.kz i.ya{visibility:hidden}.kz i.va{animation:kzVa .6s .5s cubic-bezier(.5,0,.2,1) forwards}@keyframes kzVa{to{opacity:0;transform:scale(.3) rotate(25deg)}}
-.kn{display:flex;align-items:center;gap:18px;margin:0 0 18px}.kn b{display:block;font:800 27px/1 var(--bc)}.kn>div:last-child{flex:1;min-width:0;color:var(--mut);font-size:15px;line-height:1.4}.kn b{color:var(--ink);margin-bottom:6px}
 .kn-b{height:8px;margin-top:12px;border-radius:8px;background:var(--card);overflow:hidden}.kn-b i{display:block;height:100%;border-radius:8px;background:var(--nvac)}
-#after .kn{gap:14px;margin:0 0 16px}:is(#after,.com) .kz{width:64px;border-radius:8px}.com .kn{gap:14px;margin:14px 0}
 .kc{--al:clamp(128px,calc(100dvh - var(--pf,317px) - var(--barra,0px)),340px);display:flex;align-items:center;gap:14px;margin:0 -16px;padding:10px calc(50% - var(--al)*5/14) 18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}.kc::-webkit-scrollbar{display:none}
 .kc>*,.kc .kz{flex:none;width:calc(var(--al)*5/7);min-height:0;aspect-ratio:5/7;box-sizing:border-box;scroll-snap-align:center;padding:0;border:0;border-radius:15px;background:var(--a,none) center/cover;box-shadow:0 14px 26px -14px rgba(0,0,0,.6)}.kc .kz{border-radius:15px}
 @supports(animation-timeline:view(inline)){.kc>*{animation:kcV linear both;animation-timeline:view(inline)}}@keyframes kcV{0%,100%{transform:scale(.72)}50%{transform:none}}
@@ -964,7 +962,7 @@ header .tabs a[href="#perfil"]:has(.aro)::before,header .tabs a[href="#perfil"][
 @keyframes brasaN{0%{opacity:0;transform:translateY(6px) scale(.4)}20%{opacity:1;transform:scale(1.2)}70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px) scale(.9)}}
 @media(prefers-reduced-motion:reduce){.kd-g,.kd-g.mece,.kd-v,.aro svg .ll{animation:none;transition:none}.kz i.va{animation:none;visibility:hidden}}
 </style>
-<script>const APPV='1797533076';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
+<script>const APPV='1797533295';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>try{var t=localStorage.getItem('bm-tema');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
@@ -972,16 +970,16 @@ header .tabs a[href="#perfil"]:has(.aro)::before,header .tabs a[href="#perfil"][
 <header><div class="in"><span class="masc"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">Test Bombero Madrid</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Bombero Especialista Madrid: cambiar oposición">Bombero Especialista Madrid <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false" hidden>CPEIS Toledo</button><button type="button" role="menuitemradio" data-opo="asturias" aria-checked="false" hidden>Bombero SEPA Asturias</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Monkey</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a><a href="#perfil" data-ini="">Perfil</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':h==='perfil'?h:'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page');try{const f=localStorage.getItem('bm-test-v1-foto'),n=localStorage.getItem('bm-test-v1-nombre')||'';if(f)document.documentElement.style.setProperty('--foto',`url(${f})`);else document.querySelector('header .tabs a[href="#perfil"]').dataset.ini=n.trim().slice(0,1).toUpperCase()}catch(e){}})()</script>
 <main id="app"><p class="sr" role="status">Cargando preguntas…</p></main>
 <script src="firebase-config.js"></script>
-<script src="dia.js?v=1797533076"></script>
-<script src="ranking.js?v=1797533076"></script>
-<script src="temas.js?v=1797533076"></script>
-<script src="texto.js?v=1797533076"></script>
-<script src="ascii.js?v=1797533076"></script>
-<script src="cuenta.js?v=1797533076"></script>
-<script src="cartas.js?v=1797533076"></script>
-<script src="brasas.js?v=1797533076"></script>
-<script src="progreso.js?v=1797533076"></script>
-<script src="banco.js?v=1797533076"></script>
+<script src="dia.js?v=1797533295"></script>
+<script src="ranking.js?v=1797533295"></script>
+<script src="temas.js?v=1797533295"></script>
+<script src="texto.js?v=1797533295"></script>
+<script src="ascii.js?v=1797533295"></script>
+<script src="cuenta.js?v=1797533295"></script>
+<script src="cartas.js?v=1797533295"></script>
+<script src="brasas.js?v=1797533295"></script>
+<script src="progreso.js?v=1797533295"></script>
+<script src="banco.js?v=1797533295"></script>
 <script>
 {
 const LS='bm-test-v1',HOURS=Dia.HORAS;
@@ -1324,18 +1322,16 @@ function abreCarta(c,nueva){
   document.body.appendChild(d);d.showModal();
 }
 const cartaMia=p=>({p,id:PID,n:NAME,ok:Cartas.aciertos(S),r:racha(madrid().key),v:RANKING.victorias(RK.docs).rayas.get(PID)||0});
-// Tras responder: si se ha subido de nivel, una pieza más (junto al resultado, nunca encima de la pregunta); si la carta está completa, se descubre.
+// Tras responder: el anillo de Perfil avanza y, si la carta está completa, se descubre. Las piezas nuevas solo se ven en Perfil (Pedro, 17/12).
 // Los puntos recién ganados vuelan como brasas desde la respuesta buena hasta el anillo, que avanza con cada una.
 function vuelaPuntos(desde,g,x0){
   const an=document.querySelector('.aro svg');if(!(g>0)||!desde||!an||!an.getClientRects().length||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   if(AROX===null)AROX=x0;const quedan=()=>{vuelaPuntos.n--;if(!vuelaPuntos.n)AROX=null;paintTabs()};vuelaPuntos.n=(vuelaPuntos.n||0)+1;let k=0;
   // dos cuadros después: en Comunidad la pregunta aún se recoloca al repintarla
   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!desde.isConnected||!an.isConnected)return quedan();try{Brasas.vuela(desde,an,g,q=>{AROX+=g*q;const a=document.querySelector('header a[href="#perfil"]');if(a)pintaAro(a);if(!(k++%7))document.querySelector('.aro svg')?.animate([{scale:1},{scale:1.2,filter:'drop-shadow(0 0 5px #ef8a3e)'},{scale:1}],{duration:260,easing:'ease-out'})},()=>{vib(12);quedan()})}catch(e){console.warn('brasas',e);quedan()}}))}
-function subeNivel(antes,res=document.querySelector('#after>:first-child'),desde=document.querySelector('#ops .okc')){
+function subeNivel(antes,desde=document.querySelector('#ops .okc')){
   if(!antes)return;const s=miNivel(),r=run;vuelaPuntos(desde,s.x-antes.x,antes.x);paintTabs();
-  if(s.p>antes.p){const abre=()=>{if(run!==r)return;if(document.querySelector('.fiesta'))return setTimeout(abre,500);abreCarta(cartaMia(s.p),true)};setTimeout(abre,1200);return}
-  if(s.n===antes.n||s.p===Cartas.MAX)return;const f=Cartas.NIVELES+1-s.n;
-  if(res)res.insertAdjacentHTML('afterend',`<div class="kn" role="status">${cartaPieza(s.p+1,s.n-1,1)}<div><b>Nivel ${s.n}</b>${f===1?'Te falta 1 pieza':`Te faltan ${f} piezas`}</div></div>`)}
+  if(s.p>antes.p){const abre=()=>{if(run!==r)return;if(document.querySelector('.fiesta'))return setTimeout(abre,500);abreCarta(cartaMia(s.p),true)};setTimeout(abre,1200)}}
 // La primera vez: lo acertado esta semana destapa sus piezas delante de cada uno. Espera a que esté en Hoy, sin pregunta ni otra ventana abierta.
 function estrenaCartas(){
   if(S.carta||OPOID!=='madrid')return;const s=cartasHay()?miNivel():null,n=s&&(s.p?Cartas.NIVELES:s.n-1);
@@ -2014,7 +2010,7 @@ function tarjetas(){
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML=esq('Abriendo Monkey…','mk');}
       slot.replaceWith(el);
       fotoMonkey(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797533076').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797533295').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();return}
@@ -2160,7 +2156,7 @@ async function test(){run=null;homeBtn.hidden=true;if(!conTest()){go('inicio');r
     try{if(!document.getElementById('ttCss')){const l=document.createElement('link');l.id='ttCss';l.rel='stylesheet';l.href='test-pantalla.css?v='+APPV;await new Promise((ok,no)=>{l.onload=ok;l.onerror=()=>{l.remove();no(new Error())};document.head.appendChild(l)})}
       const m=await import('./test-pantalla.js?v='+APPV);TEST={pid,...m.crear({app,esc,api:testApi,expl,img:qimg,desc:opDesc,tachada:c=>DESC.has(c),aviso,leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
         terminos:(e,q)=>{try{marcarTerminos(e,q)}catch(x){console.warn('glosario',x)}},
-        premia:(id,x,desde)=>{if((S.test||{})[id])return;const antes=cartasHay()?miNivel():null;S.test={...S.test,[id]:x};save();if(desde)subeNivel(antes,null,desde);else paintTabs()},
+        premia:(id,x,desde)=>{if((S.test||{})[id])return;const antes=cartasHay()?miNivel():null;S.test={...S.test,[id]:x};save();if(desde)subeNivel(antes,desde);else paintTabs()},
         sinAcceso:()=>{lsSet('test-si','');syncHeader();if(location.hash==='#test'){go('inicio');aviso('Ya no tienes acceso a Test')}}})}}
     catch(e){if(location.hash==='#test'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir Test.</p><button type="button" class="go" id="ttOtra">Volver a intentarlo</button>';document.getElementById('ttOtra').onclick=test}return}}
   if(location.hash==='#test')TEST.abrir()}
@@ -2188,7 +2184,7 @@ function comCopia(){try{const c=JSON.parse(lsGet('com-copia')||'null');return c&
 // Puntos de la Comunidad: se apuntan en S.com (cartas.js) lo que publicas, lo que aciertas y los corazones que das. Lo ya hecho antes se apunta al abrirla.
 function comPuntos(id,de='.com-o .ok'){if(COM.pid!==PID||!cartasHay())return;const c=S.com||{},p={...c.p},a={...c.a},m={...c.m},n=()=>[p,a,m].reduce((t,o)=>t+Object.keys(o).length,0),n0=n(),antes=miNivel();
   for(const x of COM.d.preguntas)if(x.suya)p[x.sem]=1;else{if(x.c!=null&&x.mia===x.c)a[x.id]=1;if(x.voto===1)m[x.id]=1}
-  if(n()===n0)return;S.com={p,a,m};save();const o=app.querySelector(`.com-p[data-id="${id}"]`);subeNivel(antes,o?.querySelector('.com-o'),o?.querySelector(de))}
+  if(n()===n0)return;S.com={p,a,m};save();const o=app.querySelector(`.com-p[data-id="${id}"]`);subeNivel(antes,o?.querySelector(de))}
 // Con ids, solo cambian esas preguntas: repintarlas todas les quita el alto ya medido (content-visibility) y la pantalla pega saltos.
 function comPinta(...ids){comGuarda();if(location.hash!=='#comunidad')return;
   const una=ids.filter(Boolean).map(id=>[app.querySelector(`.com-p[data-id="${id}"]`),COM.d.preguntas.find(x=>x.id===id)]);
