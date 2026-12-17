@@ -194,7 +194,16 @@ async function enchufar(extId,on){const e=cache.decks.find(x=>x.id===extId);if(!
 async function unirExt(extId,mainId){const e=cache.decks.find(x=>x.id===extId);if(!e||extId===mainId)return;const prev=extDe(mainId),filas=[];if(prev&&prev.id!==extId){delete prev.extOf;delete prev.extOn;filas.push(marcarCambio(prev));}e.extOf=mainId;e.extOn=false;filas.push(marcarCambio(e));await coleccion.guardar('decks',filas);}
 async function separarExt(extId){const e=cache.decks.find(x=>x.id===extId);if(!e)return;delete e.extOf;delete e.extOn;e.extOf=null;e.extOn=null;if(extOpen===extId)extOpen=null;await coleccion.guardar('decks',marcarCambio(e));}
 // Pasar una tarjeta de mazo (conserva el progreso). movedDeckId manda sobre el mazo de la importación.
-async function moverTarjeta(card,destId,{aviso=true}={}){card=card&&cache.cards.find(x=>x.id===card.id);if(!card||!destId||card.deckId===destId)return;const origen=card.deckId,dest=cache.decks.find(x=>x.id===destId);const cambios={movedDeckId:destId,deckId:destId},actual=currentCard?.id===card.id?currentCard:null;if(actual)Object.assign(actual,cambios);await coleccion.cambiar('cards',card,cambios);if(actual)actual.revision=card.revision;await logOperation(db,{type:'move-deck',entityType:'card',entityId:card.id,revision:card.revision});if(aviso){const ext=dest&&dest.extOf;toast(ext?`Pasada a «${dest.name}»`:`Devuelta a «${dest?.name||'su mazo'}»`,{action:'Deshacer',onAction:()=>{const c=cache.cards.find(x=>x.id===card.id);if(c)moverTarjeta(c,origen,{aviso:false}).catch(showError);}});}}
+// Estudiando, al pasarla a la extensión (o si sale de lo que se estudia) viene la siguiente; «Deshacer» la trae de vuelta a la pantalla.
+async function moverTarjeta(card,destId,{deshace=false}={}){card=card&&cache.cards.find(x=>x.id===card.id);if(busy||!card||!destId||card.deckId===destId)return;
+  const origen=card.deckId,dest=cache.decks.find(x=>x.id===destId),cambios={movedDeckId:destId,deckId:destId},actual=currentCard?.id===card.id?currentCard:null,ses=sesion.fila;
+  const pasa=view==='study'&&(deshace?sesion.ambito.has(destId):!!actual&&(!!dest?.extOf||!sesion.ambito.has(destId)));
+  if(actual)Object.assign(actual,cambios);busy=pasa;
+  try{await coleccion.cambiar('cards',card,cambios,{repintar:!pasa});if(actual)actual.revision=card.revision;await sesion.mudar(card,{primera:deshace});
+    await logOperation(db,{type:'move-deck',entityType:'card',entityId:card.id,revision:card.revision});
+    if(pasa&&view==='study'&&sesion.fila===ses){currentCard=null;revealed=false;await refreshSession();}
+  }finally{if(pasa)busy=false;}
+  if(!deshace)toast(dest?.extOf?`Pasada a «${dest.name}»`:`Devuelta a «${dest?.name||'su mazo'}»`,{action:'Deshacer',onAction:()=>moverTarjeta(card,origen,{deshace:true}).catch(showError)});}
 // Par mazo ↔ extensión de una tarjeta: {mazo, ext, enExt} o null
 function parDeTarjeta(c){if(!c)return null;const d=cache.decks.find(x=>x.id===c.deckId);if(!d)return null;if(d.extOf){const m=cache.decks.find(x=>x.id===d.extOf&&!x.deletedAt);return m?{mazo:m,ext:d,enExt:true}:null;}const e=extDe(d.id);return e||esPrincipal(d)?{mazo:d,ext:e,enExt:false}:null;}
 // Un tema sin extensión publicada la estrena con la primera tarjeta que se le pasa. Id fijo (la misma en todos los dispositivos) y el nombre que
