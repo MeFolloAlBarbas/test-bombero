@@ -2,6 +2,7 @@
 // el contenido de las que tocan. Los ids son los mismos que al importar el .apkg: quien ya lo tenía conserva su progreso.
 import {getAll,getOne,putOne,putMedia,softDeleteMany} from './storage.js?v=1797507507';
 import {stageAndActivateImport} from './anki-import.js?v=1797507507';
+import {CARD_PROGRESS_FIELDS} from './backup.js?v=1797507507';
 export const TANDA=60,CONTENIDO=['frontHtml','backHtml','fields'];
 const enc=new TextEncoder(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 // Huella del contenido: la publica el servidor y la vuelve a calcular cada dispositivo; si no coinciden, la tarjeta no es la oficial.
@@ -66,10 +67,18 @@ export async function rellenar(db,api,tarjetas,notas){const por=new Map(),fotos=
 // Tarjetas antiguas (17/12): las que siguen en Monkey y ya no están en el mazo publicado. `oficiales`: [{sk,nombre,ids}] de todos los mazos.
 // Son las del mismo mazo que se retiraron y las de un archivo anterior con otra clave que cayó en un mazo del mismo nombre. Las creadas a mano no
 // se tocan, ni las de un mazo que no esté entero en su última versión: ahí la nueva aún no está y se perdería el dato (`faltan`).
+// Una tarjeta que cambia de mazo (principal ↔ extensión) llega en otro archivo, con otro id de Monkey y el mismo de Anki: `pasan` empareja las
+// dos para que la nueva herede lo estudiado. Se mira aquí y no al importar, porque solo la lista publicada dice cuál de las dos es la buena.
 const nombreMazo=s=>String(s||'').split('::').pop().replace(/\s*α\s*$/,'').trim().toLowerCase();
-export function antiguas(tarjetas,oficiales){const claves=new Map(oficiales.map(o=>[o.sk,o])),nombres=new Map(oficiales.map(o=>[nombreMazo(o.nombre),o])),tengo=new Map(),viejas=new Map(),ids=new Map(oficiales.map(o=>[o.sk,new Set(o.ids)]));
+export function antiguas(tarjetas,oficiales){const claves=new Map(oficiales.map(o=>[o.sk,o])),nombres=new Map(oficiales.map(o=>[nombreMazo(o.nombre),o])),ids=new Map(oficiales.map(o=>[o.sk,new Set(o.ids)]));
+  const destino=new Map(),buenas=new Map(),tengo=new Map(),viejas=new Map(),pasan=[],faltan=new Set(),otras=[];for(const o of oficiales)for(const id of o.ids)destino.set(id,o);
   for(const c of tarjetas){if(c.source!=='anki')continue;const suyo=claves.get(c.collectionId);
-    if(suyo&&ids.get(suyo.sk).has(c.sourceCardId)){tengo.set(suyo,(tengo.get(suyo)||0)+1);continue;}
-    const o=suyo||nombres.get(nombreMazo(c.deckPath||c.deckName));if(o&&!c.deletedAt)viejas.set(o,[...(viejas.get(o)||[]),c]);}
-  const mazos=[],faltan=[];for(const o of oficiales)if(viejas.has(o)){if((tengo.get(o)||0)===o.ids.length)mazos.push({nombre:o.nombre,cartas:viejas.get(o)});else faltan.push(o.nombre);}
-  return {mazos,faltan};}
+    if(suyo&&ids.get(suyo.sk).has(c.sourceCardId)){tengo.set(suyo,(tengo.get(suyo)||0)+1);buenas.set(c.sourceCardId,c);}else otras.push([c,suyo]);}
+  for(const [c,suyo] of otras){const o=suyo||nombres.get(nombreMazo(c.deckPath||c.deckName));if(!o)continue;const d=destino.get(c.sourceCardId),b=buenas.get(c.sourceCardId);
+    if(d&&!b){if(!c.deletedAt)faltan.add(d.nombre);continue;}   // ahora va en otro mazo que aún no se ha importado
+    if(b&&!b.deletedAt&&(c.monkeyReviewCount||0)>(b.monkeyReviewCount||0))pasan.push({de:c,a:b});
+    if(!c.deletedAt)viejas.set(o,[...(viejas.get(o)||[]),c]);}
+  const mazos=[];for(const o of oficiales)if(viejas.has(o)){if((tengo.get(o)||0)===o.ids.length)mazos.push({nombre:o.nombre,cartas:viejas.get(o)});else faltan.add(o.nombre);}
+  return {mazos,faltan:[...faltan],pasan};}
+const SIN_HEREDAR=new Set(['movedDeckId','deletedAt','conflict','orphan','revision']);
+export const heredar=({de,a})=>({...a,...Object.fromEntries(CARD_PROGRESS_FIELDS.filter(k=>!SIN_HEREDAR.has(k)&&de[k]!==undefined).map(k=>[k,de[k]]))});
