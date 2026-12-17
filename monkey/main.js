@@ -337,7 +337,7 @@ function cardLookCss(card,css){const mobile=typeof matchMedia==='function'&&matc
   return '';}   // ordenador + importada con CSS propio: se respeta tal cual
 function renderFrame(html,css='',editable=false,card=null){
   const dark=cache?.settings?.cardTheme==='dark';
-  // El interior de la tarjeta sigue el modo elegido en la web; solo en «Automático», el del dispositivo (4.4, 16/12).
+  // El interior de la tarjeta sigue el modo elegido en la web; si no ha elegido, el del dispositivo (4.4, 16/12).
   const tema=document.documentElement.dataset.theme,noche=tema==='dark'?'all':tema==='light'?'not all':'(prefers-color-scheme:dark)';
   // Al editar no se aclara: lo que se guarda sale de la propia tarjeta.
   const aclara=!dark&&!matchMedia(noche).matches&&mazoOscuro(css);if(aclara&&!editable){html=htmlDeDia(html);css=cssDeDia(css);}
