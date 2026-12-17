@@ -1,6 +1,7 @@
 // Abre la web en un navegador de verdad y la usa como una persona. Salta si algo no abre, si sale un error o si se pierde progreso.
 //   npm install --no-save playwright fake-indexeddb && npx playwright install chromium && node tests/navegador/web.mjs
 // Todo es inventado: Firebase simulado (firebase.mjs), una pregunta y un mazo de 30 tarjetas. Nada sale a internet.
+process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS='1';   // para simular también lo que pide el modo sin conexión
 import {chromium} from 'playwright';
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';
 import {crearNube,MODULOS} from './firebase.mjs';
@@ -8,16 +9,22 @@ const RAIZ=path.resolve(import.meta.dirname,'../..'),MAZO=path.join(import.meta.
 const web=http.createServer((q,r)=>{const f=path.join(RAIZ,decodeURIComponent(new URL(q.url,'http://x').pathname));if(!f.startsWith(RAIZ)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404).end();return;}r.writeHead(200,{'content-type':TIPOS[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r);});
 await new Promise(si=>web.listen(0,'127.0.0.1',si));
 const URL_WEB=`http://localhost:${web.address().port}`,nube=crearNube(),errores=[],fuera=new Set(),navegador=await chromium.launch();
-const PREGUNTA={plan:{'2026-01-05':['q1']},preguntas:[{id:'q1',t:'ACS',q:'¿Pregunta inventada?',o:['a','b','c'],o4:'d',c:0,porque:'p'}]};
+const pregunta=n=>({id:'q'+n,t:'ACS',q:`¿Pregunta inventada ${n}?`,o:['Opción buena','Opción mala uno','Opción mala dos'],o4:'Opción cuatro',c:0,que:'Qué es.',porque:'Porque sí.',ojo:'Ojo.',rec:'Recuerda esto.',f:'Prueba'});
+// Cuatro preguntas de un miércoles (solo las ve quien abre con «hora»); los demás las tienen como días pasados.
+const DATOS={hoy:'2026-12-16',plan:{'2026-12-16':['q1','q2','q3','q4']},banco:[1,2,3,4].map(pregunta)};
+const abiertos=[];
 class Dispositivo{
-  static async abre(nombre,viewport){const d=new Dispositivo(),c=await navegador.newContext({viewport,serviceWorkers:'block',locale:'es-ES',timezoneId:'Europe/Madrid'}),g=await c.newPage();Object.assign(d,{nombre,g});
+  static async abre(nombre,viewport,{hora,sinRed=false}={}){const d=new Dispositivo();abiertos.push(d);const c=await navegador.newContext({viewport,serviceWorkers:sinRed?'allow':'block',locale:'es-ES',timezoneId:'Europe/Madrid'}),g=await c.newPage();Object.assign(d,{nombre,g});
     g.setDefaultTimeout(20000);await g.exposeFunction('__op',j=>{const a=JSON.parse(j);return JSON.stringify(nube.op(a.uid,a));});
     g.on('pageerror',e=>/sandboxed/.test(e.message)||errores.push(`${nombre}: ${e.message}`));g.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|sandboxed/.test(m.text()))errores.push(`${nombre}: ${m.text().slice(0,300)}`);});
-    await g.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname==='localhost')return r.continue();const m=MODULOS[path.basename(u.pathname)],js={'access-control-allow-origin':'*'};
-      if(m)return r.fulfill({body:m,contentType:'text/javascript',headers:js});if(u.pathname.endsWith('/datos'))return r.fulfill({json:PREGUNTA,headers:js});fuera.add(u.hostname);return r.abort();});
+    d.red=true;if(hora)await g.clock.setFixedTime(new Date(hora));
+    await c.route('**/*',r=>{const u=new URL(r.request().url());if(!d.red)return r.abort('internetdisconnected');if(u.hostname==='localhost')return r.continue();
+      if(u.pathname.endsWith('-compat.js'))return r.fulfill({body:'self.firebase={initializeApp(){},messaging:()=>({onBackgroundMessage(){}})}',contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}});
+      const m=MODULOS[path.basename(u.pathname)],js={'access-control-allow-origin':'*'};
+      if(m)return r.fulfill({body:m,contentType:'text/javascript',headers:js});if(u.pathname.endsWith('/datos'))return r.fulfill({json:DATOS,headers:js});fuera.add(u.hostname);return r.abort();});
     await g.goto(URL_WEB+'/index.html#inicio');return d;}
   limpia(){return this.g.evaluate(()=>document.querySelectorAll('#maq,body>.modal,.maq-ov').forEach(x=>x.remove()));}
-  async entra(pin){const {g}=this;await g.waitForSelector('#nm');await g.waitForTimeout(600);await g.fill('#nm','Ana Prueba');await g.fill('#pn',pin);await g.click('#nb');
+  async entra(pin,quien='Ana Prueba'){const {g}=this;await g.waitForSelector('#nm');await g.waitForTimeout(600);await g.fill('#nm',quien);await g.fill('#pn',pin);await g.click('#nb');
     await g.waitForFunction(()=>!document.querySelector('#nb')||document.querySelector('#ne')?.textContent.trim());await g.waitForTimeout(600);await this.limpia();return g.evaluate(()=>document.querySelector('#ne')?.textContent.trim()||'');}
   async ve(hash,espera='#app'){await this.g.evaluate(h=>{location.hash=h},hash);await this.g.waitForSelector(espera);await this.g.waitForTimeout(700);const t=await this.texto('#app');assert.ok(t.length>20,`${hash} sale vacía`);assert.doesNotMatch(t,/No se ha podido abrir|is not defined|undefined|\bNaN\b/,`${hash}: ${t.slice(0,200)}`);return t;}
   texto(q){return this.g.evaluate(q=>(document.querySelector(q)?.innerText||'').replace(/\s+/g,' '),q);}
@@ -35,7 +42,7 @@ class Dispositivo{
   datos(){return this.g.evaluate(async pid=>{const o=await new Promise(r=>{const q=indexedDB.open('monkey_user_'+pid);q.onsuccess=()=>r(q.result);}),g=s=>new Promise(r=>{const q=o.transaction(s).objectStore(s).getAll();q.onsuccess=()=>r(q.result);}),c=await g('cards'),n=await g('notes'),re=await g('reviews');o.close();
     return {estudiadas:c.filter(x=>x.lastAnsweredAt).map(x=>[x.id,x.phase,x.dueDay,x.lastAnsweredAt].join()).sort(),respuestas:re.length,textos:n.map(x=>JSON.stringify(x.fields)).join()};},this.pid);}
 }
-const paso=async(n,f)=>{const t=Date.now();try{await f();console.log(`ok    ${n} (${((Date.now()-t)/1000).toFixed(1)} s)`);}catch(e){console.error(`FALLA ${n}\n${e.stack}`);if(errores.length)console.error('Errores de la web:\n'+[...new Set(errores)].join('\n'));for(const d of [pc,movil])if(d)console.error(`En pantalla (${d.nombre}): ${(await d.texto('body').catch(()=>'?')).slice(0,400)}`);await navegador.close();process.exit(1);}};
+const paso=async(n,f)=>{const t=Date.now();try{await f();console.log(`ok    ${n} (${((Date.now()-t)/1000).toFixed(1)} s)`);}catch(e){console.error(`FALLA ${n}\n${e.stack}`);if(errores.length)console.error('Errores de la web:\n'+[...new Set(errores)].join('\n'));for(const d of abiertos)console.error(`En pantalla (${d.nombre}): ${(await d.texto('body').catch(()=>'?')).slice(0,400)}`);await navegador.close();process.exit(1);}};
 const sinErrores=()=>assert.deepEqual([...new Set(errores)],[],'la web ha dado errores');
 let pc,movil;
 await paso('entrar con un nombre nuevo',async()=>{pc=await Dispositivo.abre('ordenador',{width:1280,height:800});assert.equal(await pc.entra('1111'),'');});
@@ -68,5 +75,14 @@ await paso('el progreso llega al móvil y vuelve',async()=>{movil=await Disposit
   assert.deepEqual((await movil.datos()).estudiadas,(await pc.datos()).estudiadas);await movil.estudia();for(const n of ['good','again'])await movil.responde(n);await movil.accion('library');await movil.visible(false);await pc.visible(true);await pc.g.waitForTimeout(1500);assert.deepEqual((await pc.datos()).estudiadas,(await movil.datos()).estudiadas);sinErrores();});
 await paso('cambiar el PIN echa al otro dispositivo',async()=>{await pc.ve('#perfil');await pc.g.click('#chName');await pc.g.waitForSelector('#pn');await pc.g.fill('#pn','2222');await pc.g.click('#nb');await pc.g.waitForTimeout(2000);assert.equal([...nube.D.keys()].filter(k=>k.startsWith('devices/')).length,1);
   await movil.visible(true);await movil.g.reload();await movil.g.waitForSelector('#nm');assert.notEqual(await movil.entra('1111'),'','el PIN antiguo no entra');assert.equal(await movil.entra('2222'),'');});
+await paso('responder las preguntas del día y salir en el ranking',async()=>{for(let i=0;i<40;i++){const D=nube.D.get('rk/todo')||{p:{}};D.p['p'+i]={nombre:'Persona '+i,weeks:{'2026-12-14':{resp:20,ok:15,neta:20-i/3},'2026-12-07':{resp:60,ok:50,neta:60-i}}};nube.D.set('rk/todo',D);}
+  const d=await Dispositivo.abre('día',{width:390,height:844},{hora:'2026-12-16T12:30:00+01:00'}),{g}=d;assert.equal(await d.entra('3333','Bea Prueba'),'');assert.match(await d.ve('#hoy'),/4 preguntas pendientes/);
+  const pulsa=t=>g.evaluate(t=>[...document.querySelectorAll('#app button')].find(b=>b.textContent.toLowerCase().includes(t)).click(),t);
+  await pulsa('comenzar');await g.waitForSelector('#ops .op');await pulsa('opción buena');await g.waitForFunction(()=>/\+1 neta/.test(document.querySelector('#app').innerText));assert.match(await d.texto('#app'),/Recuerda esto/);
+  await pulsa('siguiente pregunta');await g.waitForFunction(()=>/inventada 2/.test(document.querySelector('#app').innerText));await pulsa('opción mala uno');await g.waitForTimeout(700);
+  assert.match(await d.ve('#ranking'),/Persona 0.*Persona 1/i);assert.match(await d.ve('#repaso-tj'),/inventada 2/,'el fallo sale en Fallos');sinErrores();await g.context().close();});
+await paso('sin conexión se abre, se estudia y no se pierde nada',async()=>{const d=await Dispositivo.abre('sin red',{width:390,height:844},{sinRed:true}),{g}=d;assert.equal(await d.entra('4444','Carla Prueba'),'');await d.monkey();await d.importa();await g.evaluate(()=>navigator.serviceWorker.ready.then(()=>{}));await g.waitForTimeout(1500);
+  d.red=false;await g.goto(URL_WEB+'/index.html#hoy');await g.waitForTimeout(2500);await d.limpia();await d.monkey();await g.waitForSelector('.mk-deck-row');await d.cierraHojas();await d.estudia();for(const n of ['good','again'])await d.responde(n);const antes=await d.datos();assert.equal(antes.respuestas,2);
+  d.red=true;await g.reload();await g.waitForTimeout(2500);await d.limpia();await d.monkey();assert.deepEqual(await d.datos(),antes);sinErrores();await g.context().close();});
 await paso('las páginas sueltas abren',async()=>{for(const p of ['temario.html','privacidad.html','404.html']){await pc.g.goto(`${URL_WEB}/${p}`);await pc.g.waitForTimeout(500);assert.ok((await pc.texto('body')).length>40,p);}sinErrores();});
 await navegador.close();web.close();console.log(`Todo bien. Peticiones a otros sitios (cortadas): ${[...fuera].join(', ')||'ninguna'}`);

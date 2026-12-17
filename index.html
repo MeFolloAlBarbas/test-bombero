@@ -2307,7 +2307,7 @@ function tallyMarks(n){
   for(let g=0;g<Math.floor(n/5);g++)h+=`<svg viewBox="0 0 16 13" aria-hidden="true"><path d="${trazos(4)}M14 1.5 1 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
   const r=n%5;
   if(r){const w=xs[r-1]+2;h+=`<svg viewBox="0 0 ${w} 13" style="width:${Math.round(w*.95)}px" aria-hidden="true"><path d="${trazos(r)}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`}
-  return `<span class="tally" aria-label="${n} semana${n===1?'':'s'} ganada${n===1?'':'s'}">${h}</span>`;
+  return `<span class="tally" role="img" aria-label="${n} semana${n===1?'':'s'} ganada${n===1?'':'s'}">${h}</span>`;
 }
 const CROWN='<svg class="cr" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 8.2 7.6 11 12 3.6 16.4 11l4.8-2.8L19 19H5L2.8 8.2z" fill="currentColor"/></svg>';
 function drawRanking(){
