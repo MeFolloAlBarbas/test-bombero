@@ -78,6 +78,13 @@ await paso('pasar una tarjeta a la extensión trae la siguiente',async()=>{const
   assert.notEqual(await marco(),una,'sale otra');assert.equal(await g.locator('.mk-pasar.en-ext').count(),0);assert.match(await pc.texto('.mk-toast'),/Pasada a «Extensión de prueba»/);
   if(process.env.CAPTURA)await g.screenshot({path:process.env.CAPTURA+'.ext.png'});
   await g.click('.mk-toast button');await g.waitForTimeout(900);assert.equal(await marco(),una,'deshacer la trae de vuelta');sinErrores();});
+await paso('viendo la extensión, pasar una tarjeta al mazo trae la siguiente',async()=>{const {g}=pc,ext='ext:'+pc.mazo,marco=async()=>{await g.waitForTimeout(500);return (await g.frameLocator('.mk-card-area iframe').first().locator('body').innerText()).trim();},cuenta=()=>pc.texto('.mk-session-counts'),pasa=()=>g.click('[data-action="move-card"]');
+  await pc.accion('library');await pc.estudia();for(let i=0;i<3;i++){await marco();await pasa();await g.waitForSelector('.mk-toast');await g.waitForTimeout(900);}
+  await pc.accion('library');await pc.accion('ext',ext);await g.waitForSelector('.mk-mosaico');assert.equal(await g.locator('.mk-mosaico button').count(),3);
+  await g.click('.mk-mosaico button >> nth=1');const una=await marco();assert.match(await cuenta(),/2 ?\/ ?3/);await pasa();const otra=await marco();assert.notEqual(otra,una,'sale la siguiente');assert.match(await cuenta(),/2 ?\/ ?2/);assert.equal(await g.locator('.mk-pasar.en-ext').count(),1);
+  if(process.env.CAPTURA)await g.screenshot({path:process.env.CAPTURA+'.ver.png'});
+  await g.click('.mk-toast button');assert.equal(await marco(),una,'deshacer la trae de vuelta');assert.match(await cuenta(),/2 ?\/ ?3/);
+  for(let i=0;i<3;i++){await pasa();await g.waitForTimeout(500);}assert.match(await pc.texto('#mk-view'),/La extensión está vacía/i);await pc.accion('ext','');assert.match(await pc.texto('.mk-deck-row'),/\+0 ext/i);sinErrores();});
 await paso('deshacer varias veces seguidas: el botón no se mueve y no se pierde ningún toque',async()=>{const {g}=pc;await pc.accion('library');await g.setViewportSize({width:390,height:844});await pc.estudia();
   const sitio=()=>g.evaluate(()=>{const r=document.querySelector('[data-action=undo-answer]').getBoundingClientRect();return [r.x,r.y,r.width].map(Math.round).join()});const antes=await sitio(),n=(await pc.datos()).respuestas;
   for(const x of ['good','good','good'])await pc.responde(x);await g.evaluate(()=>{document.querySelector('.mk-varia').innerHTML='<button class="mk-pasar"><span class="mk-pasar-par"><span class="pz-m">Mazo</span><span class="pz-e">Ext.</span><i></i></span></button>';});assert.equal(await sitio(),antes,'lo que solo sale en algunas tarjetas no lo mueve');
