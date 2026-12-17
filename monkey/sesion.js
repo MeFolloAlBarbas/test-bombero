@@ -112,8 +112,10 @@ export function crearSesion({ cache, base, reglas }) {
   async function completarNuevas(dia = reglas.hoy(), filas = null) {
     const cupo = reglas.cupo(dia);
     if ((cupo == null && !reglas.todasLasNuevas(dia)) || !fila || (reglas.descanso() && !(fila.extended > 0))) return false;
-    const ses = fila, todas = filas || await leer(), hay = new Set(todas.map(t => t.cardId));
+    const ses = fila, todas = filas || await leer();
     if (fila !== ses) return false;
+    // Solo las abiertas: una tarjeta que sigue siendo nueva con su tarea ya hecha (se deshizo en otro dispositivo) vuelve a entrar.
+    const hay = new Set(todas.filter(t => t.status === 'pending' || t.status === 'waiting').map(t => t.cardId));
     const preparadas = todas.filter(t => t.status === 'pending' && t.kind === 'new' && dentro(t)).length;
     const caben = (cupo != null ? Math.min(TANDA_NUEVAS, cupo - reglas.empezadasHoy()) : TANDA_NUEVAS) - preparadas;
     if (caben <= 0) return false;
