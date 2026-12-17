@@ -4,6 +4,7 @@
 import { atenderComunidad } from './comunidad.js'; // /comunidad: preguntas de los usuarios
 import { atenderMazos } from './mazos.js'; // /mazos: las tarjetas de la plataforma
 import '../../dia.js'; // deja globalThis.Dia: las mismas reglas de horas que la web
+import '../../ranking.js'; // deja globalThis.Ranking: cuándo está abierto el desempate
 const Dia = globalThis.Dia;
 const ORIGENES = ['https://mefolloalbarbas.github.io', 'http://localhost:8801'];
 
@@ -52,6 +53,15 @@ export default {
         banco = r.results.map(x => JSON.parse(x.j));
       }
       return json(req, { hoy: ahora.fecha, hora: ahora.hora, plan, banco });
+    }
+    // Preguntas del desempate: las de la semana, solo con el desempate abierto. ?practica=1: las de la última semana ya cerrada.
+    // Si a una semana le faltan las suyas, valen las últimas que haya: así el desempate siempre se puede jugar.
+    if (url.pathname === '/desempate' && req.method === 'GET') {
+      const a = madrid(reloj()), R = globalThis.Ranking.crear({ ahora: () => ({ key: a.fecha, hour: a.hora }) }), abierta = R.abierto();
+      const practica = url.searchParams.has('practica');
+      if (!practica && !abierta) return json(req, { preguntas: [] });
+      const r = await env.DB.prepare(`SELECT j FROM desempate WHERE semana ${practica ? '<' : '<='} ?1 ORDER BY semana DESC LIMIT 1`).bind(abierta || R.actual()).all();
+      return json(req, { preguntas: r.results.length ? JSON.parse(r.results[0].j) : [] });
     }
     if (/^\/comunidad(\/|$)/.test(url.pathname)) return atenderComunidad(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (/^\/mazos(\/|$)/.test(url.pathname)) return atenderMazos(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status), cabeceras: cabeceras(req) });

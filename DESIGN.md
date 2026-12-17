@@ -137,6 +137,7 @@ Como mucho hay un botón principal por pantalla.
 
 ## Registro de cambios
 
+- **17/12/2026:** el desempate pasa de cuentas a preguntas rápidas con las mismas piezas que la pregunta del día (tema, enunciado y opciones A, B y C). Sin emojis ni minijuegos dibujados. Con ratón, cada opción enseña su tecla (1, 2, 3). El enunciado reserva su altura: las opciones no se mueven.
 - **16/12/2026:** Monkey, Comunidad, Ranking y Perfil ya no llevan su nombre en grande: lo dice el menú. Queda un `h2.sr` para lectores de pantalla. En Comunidad, la onda y «Publicar» comparten fila.
 - **16/12/2026:** tarjetas de Monkey: cambio en seco y al instante, sin fundido (se probó el 16/12 y Pedro prefirió la velocidad de Anki); la imagen llega ya decodificada, sin salto de altura.
 - **16/12/2026:** cada opción sin responder lleva una × a la derecha (Hoy y Comunidad). La tacha y la atenúa; otro toque lo quita. La opción tachada se puede elegir igual, y al responder desaparecen las × y los tachados.

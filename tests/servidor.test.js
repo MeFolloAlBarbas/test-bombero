@@ -20,3 +20,17 @@ test('/datos solo devuelve preguntas ya salidas',async()=>{
   assert.deepEqual(d2.banco.map(q=>q.id),[21,22]);
   const otro=await srv.fetch(new Request('https://x/datos',{headers:{origin:'https://malo.example'}}),env,{},()=>Date.UTC(2026,11,11,9,30));assert.equal(otro.headers.get('access-control-allow-origin'),null);
 });
+
+test('/desempate: las de la semana solo con el desempate abierto; para practicar, las de una semana ya cerrada',async()=>{
+  const sem={'2026-12-07':'[{"q":"vieja"}]','2026-12-14':'[{"q":"nueva"}]'};
+  const env={DB:{prepare:sql=>({bind:m=>({all:async()=>{const k=Object.keys(sem).filter(s=>sql.includes('<=')?s<=m:s<m).sort().at(-1);return{results:k?[{j:sem[k]}]:[]}}})})}};
+  const pide=async(ruta,...t)=>(await (await srv.fetch(new Request('https://x/desempate'+ruta),env,{},()=>Date.UTC(2026,11,...t))).json()).preguntas.map(p=>p.q);
+  assert.deepEqual(await pide('',19,18,59),[],'sábado 19:59: cerrado');
+  assert.deepEqual(await pide('',19,19,0),['nueva'],'sábado 20:00');
+  assert.deepEqual(await pide('',21,7,59),['nueva'],'lunes 8:59');
+  assert.deepEqual(await pide('',21,8,0),[],'lunes 9:00: cerrado');
+  assert.deepEqual(await pide('?practica=1',20,12,0),['vieja'],'practicar no enseña las de la semana en juego');
+  assert.deepEqual(await pide('?practica=1',21,7,0),['vieja']);
+  assert.deepEqual(await pide('?practica=1',21,8,0),['nueva']);
+  assert.deepEqual(await pide('',26,19,0),['nueva'],'sin las de su semana, las últimas que haya');
+});
