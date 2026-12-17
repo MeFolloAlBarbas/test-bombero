@@ -881,7 +881,7 @@ header .tabs a[href="#perfil"]{margin-top:auto}
 .rkf .r:has(.cara[aria-pressed=true]){position:relative;z-index:3}.cara[aria-pressed=true] i{transform:scale(3);box-shadow:0 0 0 1px var(--surf),0 4px 10px rgba(0,0,0,.35)}
 /* En Comunidad la foto está a la izquierda: crece hacia dentro de la tarjeta, que recorta lo que se sale */
 .com-a .cara i{transform-origin:0 0}.com-a:has(.cara:hover),.com-a:has(.cara[aria-pressed=true]){z-index:3}
-button.cara{position:relative;padding:0;margin:0;border:0;background:none;cursor:pointer}button.cara:after{content:"";position:absolute;inset:-7px}
+button.cara{position:relative;min-height:0;padding:0;margin:0;border:0;background:none;cursor:pointer}button.cara:after{content:"";position:absolute;inset:-7px}
 @media(prefers-reduced-motion:reduce){.cara i{transition:none}}
 /* La corona va sobre el nombre, no sobre la foto (30 px de foto + 9 de hueco) */
 .rkf .ncell .cr{left:40px;top:-3px}
@@ -901,6 +901,54 @@ button.cara{position:relative;padding:0;margin:0;border:0;background:none;cursor
 .pf-lista>*+*{border-top:1px solid var(--line)}
 .pf-lista span{margin-left:auto;color:var(--mut);font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pf-lista .sal{color:var(--kot)}
+/* Cartas de prestigio (17/12). La carta mide 15 × 21 em: cambia de tamaño con font-size. Dibujos en img/cartas */
+.k{--x:50%;--y:50%;position:relative;width:15em;height:21em;border-radius:1em;background:var(--a) center/cover #10181a;color:#fff;overflow:hidden;box-shadow:0 1.2em 2.4em -1em rgba(0,0,0,.7);text-align:left}
+.k::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.68) 82%,rgba(0,0,0,.8))}
+.k::after{content:"";position:absolute;inset:.42em;border:.11em solid rgba(255,255,255,.6);border-radius:.7em}
+.k-br{position:absolute;inset:0;opacity:var(--o);mix-blend-mode:color-dodge;background:repeating-linear-gradient(115deg,#ff5a8a55 0,#ffd75a55 6%,#5affb055 12%,#5ac8ff55 18%,#b45aff55 24%,#ff5a8a55 30%) calc(var(--x)*2) calc(var(--y)*2)/220% 220%,radial-gradient(circle at var(--x) var(--y),rgba(255,255,255,.8),transparent 42%)}
+.k-nu{position:absolute;top:.22em;left:.36em;font:italic 800 2.9em/1.1 var(--bc);text-shadow:0 .05em .25em rgba(0,0,0,.5)}
+.k-pie{position:absolute;left:1.1em;right:1.1em;bottom:1.1em}.k-qn{display:flex;align-items:center;gap:.6em}
+.k-qn .cara{flex:none;display:grid;place-items:center;width:2.5em;height:2.5em;border-radius:50%;box-shadow:0 0 0 .13em #fff;font:600 1em var(--bt)}.k-qn .cara i{width:100%;height:100%}
+.k-qn b{font:800 1.55em/1.15 var(--bc);text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.k-da{display:grid;grid-template-columns:1.25fr 1fr 1.1fr;gap:.6em;margin-top:.6em}.k-da span{font:500 .8em/1.2 var(--bt)}.k-da b{display:block;font:800 1.8em/1 var(--bc);font-variant-numeric:tabular-nums}
+/* La fila del ranking viste la carta de su dueño */
+.rkf .r.kf{position:relative;min-height:54px;margin:4px 0;border:0;border-radius:13px;color:#fff;background:linear-gradient(90deg,rgba(5,9,10,.72),rgba(5,9,10,.42) 42%,rgba(5,9,10,.24) 62%,rgba(5,9,10,.64)),var(--a) center var(--c)/cover #10181a;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.rkf .r.kf+.r{border-top-color:transparent}.rkf .r.kf .l,.rkf .r.kf .tally{color:rgba(255,255,255,.82)}.rkf .r.kf .p b{text-shadow:none}.rkf .r.kf.yo{outline:2px solid var(--nvac);outline-offset:-2px;box-shadow:none}
+.rkf .r.kf .n{color:#fff}.rkf .r.kf.fav .n{color:#9fe6e8}.rkf .r.kf .cara{z-index:2;box-shadow:0 0 0 2px #fff;text-shadow:none}
+.kf-b{position:absolute;inset:0;z-index:1;min-height:0;padding:0;border:0;background:none;border-radius:13px}
+/* Carta abierta */
+dialog.kd{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;border:0;box-sizing:border-box;background:#05080a;color:#eef4f4;overflow:hidden;text-align:center;font-size:min(17.5px,2.35dvh,4.6vw)}
+dialog.kd[open]{display:grid;align-content:center;justify-items:center;gap:20px}dialog.kd::backdrop{background:#05080a}
+.kd-f{position:absolute;inset:-12%;z-index:-1;background:var(--a) center/cover;filter:blur(40px) brightness(.42)}.kd p{margin:0;font-size:16px}.kd .nav{margin:0;justify-content:center}
+.kd .btn{background:#eef4f4;color:#0f1515}.kd .btn.sec{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.4)}
+.kd-e{perspective:900px;touch-action:none;cursor:grab;padding:0;border:0;background:none;color:inherit;font:inherit;border-radius:1em}
+.kd-g{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:transform .18s ease-out}.kd-g.mece{animation:kdMece 7s ease-in-out infinite}
+@keyframes kdMece{0%,100%{transform:rotateX(3deg) rotateY(-9deg)}50%{transform:rotateX(-3deg) rotateY(9deg)}}
+.kd-v{position:relative;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,.1,.2,1)}.kd-v>*{-webkit-backface-visibility:hidden;backface-visibility:hidden}.kd-v.tap{transform:rotateY(180deg)}
+.k-rev{background:repeating-linear-gradient(-65deg,#17393c 0 .9em,#1d474b .9em 1.8em);color:#8fc9cb;display:grid;place-items:center}.k-rev span{font:italic 800 2.6em/1 var(--bc)}
+.kd-v .k-rev{position:absolute;inset:0;transform:rotateY(180deg);border-radius:1em;box-shadow:inset 0 0 0 .5em #0f2628}.kd-v .k-rev span{font-size:7em}
+/* Nivel: cada uno destapa una de las 20 piezas de la carta siguiente */
+.kz{position:relative;flex:none;width:132px;aspect-ratio:5/7;border-radius:12px;overflow:hidden;display:grid;grid-template:repeat(5,1fr)/repeat(4,1fr);background:var(--a) center/cover}
+.kz i{background:color-mix(in srgb,var(--nvac) 16%,var(--card))}.kz i.ya{visibility:hidden}.kz i.va{animation:kzVa .6s .5s cubic-bezier(.5,0,.2,1) forwards}@keyframes kzVa{to{opacity:0;transform:scale(.3) rotate(25deg)}}
+.kn{display:flex;align-items:center;gap:18px;margin:0 0 18px}.kn b{display:block;font:800 27px/1 var(--bc)}.kn>div:last-child{flex:1;min-width:0;color:var(--mut);font-size:15px;line-height:1.4}.kn b{color:var(--ink);margin-bottom:6px}
+.kn-b{height:8px;margin-top:12px;border-radius:8px;background:var(--card);overflow:hidden}.kn-b i{display:block;height:100%;border-radius:8px;background:var(--nvac)}
+#after .kn{gap:14px;margin:0 0 16px}#after .kz{width:64px;border-radius:8px}
+.kc{display:flex;align-items:center;gap:14px;margin:0 -16px 14px;padding:14px calc(50% - 84px) 22px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}.kc::-webkit-scrollbar{display:none}
+.kc>*{flex:none;width:168px;min-height:0;aspect-ratio:5/7;box-sizing:border-box;scroll-snap-align:center;padding:0;border:0;border-radius:15px;background:var(--a,none) center/cover;box-shadow:0 14px 26px -14px rgba(0,0,0,.6)}.kc .kz{border-radius:15px}
+@supports(animation-timeline:view(inline)){.kc>*{animation:kcV linear both;animation-timeline:view(inline)}}@keyframes kcV{0%,100%{transform:scale(.72)}50%{transform:none}}
+.kc .k-rev{background:repeating-linear-gradient(-65deg,#17393c 0 10px,#1d474b 10px 20px);box-shadow:inset 0 0 0 5px #0f2628,0 14px 26px -14px rgba(0,0,0,.6)}.kc .k-rev span{font-size:72px}.kc [aria-current]{outline:3px solid var(--nvac);outline-offset:3px}
+/* El mazo de las que quedan: tres dorsos algo girados */
+.kc .kq{position:relative;background:none;box-shadow:none}.kq i{position:absolute;inset:0;border-radius:15px;background:repeating-linear-gradient(-65deg,#17393c 0 10px,#1d474b 10px 20px);box-shadow:inset 0 0 0 5px #0f2628,0 6px 14px -8px rgba(0,0,0,.6)}.kq i:nth-child(1){transform:rotate(7deg) translateX(9px)}.kq i:nth-child(2){transform:rotate(3deg) translateX(4px)}.kq i:only-of-type{transform:none}
+.kn-c{margin:0 0 28px;text-align:center;color:var(--mut);font-size:15px;line-height:1.4}.kn-c b{display:block;margin-bottom:4px;font:800 27px/1 var(--bc);color:var(--ink)}.kn-c .kn-b{max-width:240px;margin:12px auto 0}
+/* Estreno de las cartas */
+.ke h2{font:800 34px/1.05 var(--bc)}.ke .kz{width:min(230px,56vw,36dvh);border-radius:18px;box-shadow:0 24px 50px -20px #000}.ke .kz i{background:#22393b}.ke p b{display:block;margin-bottom:6px;font:800 27px/1 var(--bc)}.ke p{max-width:300px;line-height:1.45}
+/* Anillo del nivel en el icono de Perfil */
+header .tabs a[href="#perfil"]{position:relative}.aro{position:relative;width:0;height:0}.aro svg{position:absolute;width:34px;height:34px;transform:rotate(-90deg);fill:none;stroke-width:2.5;stroke:var(--line);overflow:visible}
+.aro svg .ll{stroke:var(--nvac);stroke-linecap:round;transition:stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1)}.aro b{position:absolute;min-width:18px;box-sizing:border-box;padding:0 4px;border:1px solid var(--line);border-radius:9px;background:var(--surf);color:var(--ink);font:700 11.5px/15px var(--bt);text-align:center;font-variant-numeric:tabular-nums}.aro.hay b{background:var(--nvac);border-color:transparent;color:var(--bg)}
+header .tabs a[href="#perfil"]:has(.aro)::before,header .tabs a[href="#perfil"][aria-current]:has(.aro)::before{box-shadow:none}
+@media(max-width:999px){.aro{order:-1}.aro svg{left:-17px;top:-4px}.aro b{left:7px;top:-7px}header .tabs a[href="#perfil"]:has(.aro){gap:5px}header .tabs a[href="#perfil"]:has(.aro) .aro{margin-bottom:-5px}}
+@media(min-width:1000px){.aro svg{left:-4px;top:-17px}.aro b{left:18px;top:-19px}header .tabs a[href="#perfil"] .aro{order:-1;margin-right:-15px}}
+@media(prefers-reduced-motion:reduce){.kd-g,.kd-g.mece,.kd-v,.aro svg .ll{animation:none;transition:none}.kz i.va{animation:none;visibility:hidden}}
 </style>
 <script>const APPV='1797507960';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>try{var t=localStorage.getItem('bm-tema');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -916,6 +964,7 @@ button.cara{position:relative;padding:0;margin:0;border:0;background:none;cursor
 <script src="texto.js?v=1797507960"></script>
 <script src="ascii.js?v=1797507960"></script>
 <script src="cuenta.js?v=1797507960"></script>
+<script src="cartas.js?v=1797507960"></script>
 <script src="progreso.js?v=1797507960"></script>
 <script src="banco.js?v=1797507960"></script>
 <script>
@@ -991,14 +1040,15 @@ const weeks=()=>Ranking.semanas(S,byId);
 // Ranking agregado: todas las filas en un único documento (rk/todo) para que cada visita lea 1 documento y no N.
 // Guarda el historial de semanas para contar las victorias; las antiguas van sin el detalle de respuestas.
 function rkRef(){return FS.fs.doc(FS.db,'rk','todo')}
-function rkSet(body){const {fs}=FS,{campos,nuevo}=RANKING.envio(PID,NAME,body.weeks);
+function rkSet(body){const {fs}=FS,{campos,nuevo}=RANKING.envio(PID,NAME,body.weeks,body.c);
   // Si falla, el error se propaga para que pushRankNow no lo marque como enviado y lo reintente.
   return fs.updateDoc(rkRef(),...campos.flatMap(([ruta,v])=>[new fs.FieldPath(...ruta),v])).catch(e=>{
     if(e&&e.code==='not-found')return fs.setDoc(rkRef(),nuevo,{merge:true});
+    if(e&&e.code==='permission-denied'&&body.c)return rkSet({...body,c:''});   // reglas sin el campo «c»: el resultado llega igual, sin la carta
     throw e;
   })}
 function rkDel(pid){const {fs}=FS;return fs.updateDoc(rkRef(),new fs.FieldPath('p',pid),fs.deleteField()).catch(()=>{})}
-function rkFromAgg(d){const p=(d.exists()&&d.data().p)||{};return Object.entries(p).map(([id,v])=>({id,n:(v&&v.nombre)||'Participante',w:(v&&v.weeks)||{},f:(v&&v.f)||''}))}
+function rkFromAgg(d){const p=(d.exists()&&d.data().p)||{};return Object.entries(p).map(([id,v])=>({id,n:(v&&v.nombre)||'Participante',w:(v&&v.weeks)||{},f:(v&&v.f)||'',c:(v&&v.c)||''}))}
 async function rkAll(){const {fs}=FS;
   try{const L=rkFromAgg(await fs.getDoc(rkRef()));if(L.length)return rkAll.last=L}catch(e){}
   // Si la lectura falla un momento, vale la última lista buena (la de esta visita o la copia del navegador).
@@ -1008,7 +1058,7 @@ function pushRank(){if(!RANK||!NAME)return;if(!pushRank.t)pushRank.t=setTimeout(
 pushRank.flush=()=>{if(pushRank.t){clearTimeout(pushRank.t);pushRank.t=null}return pushRankNow(true)};
 function pushRankNow(force){pushRank.t=null;if(!RANK||!NAME||!BANK.length)return Promise.resolve();
   if(pushRank.busy){pushRank.pend=force?'flush':(pushRank.pend||'timer');return pushRank.busy}
-  const body={weeks:weeks(),nombre:NAME};const s=JSON.stringify(body);
+  const cuerpo=()=>({weeks:weeks(),nombre:NAME,c:miCarta()}),body=cuerpo();const s=JSON.stringify(body);
   // rk2-: invalida la marca vieja que algunas versiones pudieron guardar como 'enviado' sin haber llegado.
   if(pushRank.last==null)pushRank.last=lsGet('rk2-'+PID)||null;
   if(s===pushRank.last)return Promise.resolve();
@@ -1016,7 +1066,7 @@ function pushRankNow(force){pushRank.t=null;if(!RANK||!NAME||!BANK.length)return
   const p=Promise.resolve(RANK.set(body)).then(()=>{lsSet('rk2-'+PID,s)}).catch(()=>{pushRank.last=null;pushRank._fail=true}).finally(()=>{
     const failed=!!pushRank._fail;pushRank._fail=false;
     pushRank.busy=null;const pend=pushRank.pend;pushRank.pend=false;
-    const dirty=(()=>{try{return JSON.stringify({weeks:weeks(),nombre:NAME})!==pushRank.last}catch(e){return false}})();
+    const dirty=(()=>{try{return JSON.stringify(cuerpo())!==pushRank.last}catch(e){return false}})();
     if(!dirty) return;
     if(failed){pushRank();return} // fallo: reintento con espera (no bucle)
     if(pend==='flush')pushRank.flush(); else pushRank();
@@ -1132,6 +1182,7 @@ async function connect(){
     if(key&&pid&&NAME){await CUENTA.vincular(key,pid,NAME);if(location.hash==='#comunidad'&&!run)comunidad();fotos(undefined,!!lsGet('foto-p'));await CUENTA.leer(true);await cargarSabotajes(true);await cargarLanzados(true);pushRank.last=null;save();if(pushState()==='on')enablePush(true)}
     adminTab();
     if(!run)render();
+    setTimeout(estrenaCartas,2500);
     document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){await cargarSabotajes();await cargarLanzados();if(await CUENTA.leer()&&!run)render()}});
   }catch(e){syncNote='No se ha podido conectar con la base de datos; el progreso queda en este navegador.';if(!run)render()}
 }
@@ -1210,14 +1261,73 @@ const inicial=()=>lsGet('foto')?'':String(NAME||'').trim().slice(0,1).toUpperCas
 function ponFoto(f){lsSet('foto',f||'');const r=document.documentElement.style;if(f)r.setProperty('--foto',`url(${f})`);else r.removeProperty('--foto')}
 async function leeFoto(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const L=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=256;
   c.getContext('2d').drawImage(im,(im.naturalWidth-L)/2,(im.naturalHeight-L)/2,L,L,0,0,256,256);return c.toDataURL('image/jpeg',.85)}finally{URL.revokeObjectURL(url)}}
+// ===== Cartas de prestigio (17/12): reglas en cartas.js. S.carta = {p: la puesta (0 = ninguna), t: cuándo, v: la última descubierta} =====
+const CARTA_Y=[0,44,38,56,50,52,45,40,78,62,55],  // qué franja del dibujo se ve en la fila del ranking (%)
+  CARTA_ORDEN=[7,12,2,17,9,0,14,5,19,11,3,16,8,13,1,18,6,10,4,15];  // en qué orden se destapan las 20 piezas
+const cartasHay=()=>!!(PID&&BANK.length&&OPOID==='madrid');
+const miNivel=()=>Cartas.nivel(Cartas.puntos(S,byId,diaHecho));
+const miCarta=()=>S.carta?Cartas.escribir(S.carta.p||0,Cartas.aciertos(S),racha(madrid().key)):'';
+const cartaFondo=p=>`--a:url(img/cartas/${p}.webp)`;
+// va: cuántas de esas piezas se destapan a la vista, una tras otra
+const cartaPieza=(p,n,va=0)=>`<div class="kz" style="${cartaFondo(p)}" aria-hidden="true">${CARTA_ORDEN.map((_,i)=>{const j=CARTA_ORDEN.indexOf(i);return `<i class="${j>=n?'':j<n-va?'ya':'va'}"${va>1&&j<n&&j>=n-va?` style="animation-delay:${(.7+(j-n+va)*.16).toFixed(2)}s"`:''}></i>`}).join('')}</div>`;
+function cartaHtml(c){const f=(n,t)=>`<span><b>${n.toLocaleString('es-ES')}</b>${t}</span>`;
+  return `<div class="k" style="${cartaFondo(c.p)};--o:${(.14+c.p*.03).toFixed(2)}"><span class="k-br"></span><span class="k-nu">${c.p}</span><div class="k-pie"><div class="k-qn">${cara(c.id,c.n)}<b>${esc(c.n)}</b></div><div class="k-da">${f(c.ok,'aciertos')}${f(c.r,'racha')}${f(c.v,c.v===1?'victoria':'victorias')}</div></div></div>`}
+function ponCarta(p){S.carta={v:0,...S.carta,p,t:Date.now()};save();pushRank.flush();if(!run)render()}   // con una pregunta abierta no se repinta: se perdería la explicación
+// c: {p, id, n, ok, r, v}. nueva: llega boca abajo y se descubre al tocarla.
+function abreCarta(c,nueva){
+  const mia=c.id===PID,puesta=mia&&(S.carta||{}).p===c.p,otros=RK.docs.filter(d=>d.id!==PID&&(Cartas.leer(d.c)||{}).p===c.p).length,n=otros+(mia?puesta||nueva?1:0:0),N=RK.docs.length;
+  const d=document.createElement('dialog');d.className='kd';d.dataset.noswipe='';d.style.cssText=cartaFondo(c.p);d.setAttribute('aria-label',`Carta ${c.p}, ${Cartas.NOMBRES[c.p]}`);
+  d.innerHTML=`<div class="kd-f"></div><p id="kdT" role="status">${nueva?'Toca para descubrirla':Cartas.NOMBRES[c.p]}</p><button type="button" class="kd-e" aria-label="${nueva?'Descubrir la carta':'Carta de '+esc(c.n)}"><div class="kd-g mece"><div class="kd-v${nueva?' tap':''}">${cartaHtml(c)}<div class="k-rev"><span>?</span></div></div></div></button>
+  <p class="kd-d">${N&&n?n===1?`Solo la lleva 1 de ${N}`:`La llevan ${n} de ${N}`:''}</p><div class="nav kd-d">${mia?`<button type="button" class="btn" id="kdP">${puesta?'Quitármela':'Ponérmela'}</button>`:''}<button type="button" class="btn sec" id="kdC">${nueva?'Ahora no':'Cerrar'}</button></div>`;
+  const e=d.querySelector('.kd-e'),g=d.querySelector('.kd-g'),v=d.querySelector('.kd-v'),k=d.querySelector('.k'),pie=d.querySelectorAll('.kd-d'),ver=x=>pie.forEach(p=>p.style.visibility=x?'':'hidden');
+  if(nueva)ver(false);
+  e.onclick=()=>{if(!v.classList.contains('tap'))return;v.classList.remove('tap');S.carta={p:0,t:0,...S.carta,v:Math.max((S.carta||{}).v||0,c.p)};save();paintTabs();document.getElementById('kdT').textContent=Cartas.NOMBRES[c.p];e.setAttribute('aria-label','Carta de '+c.n);ver(true);vib([30,40,60])};
+  // Se inclina hacia el dedo (o el ratón) y la luz lo sigue
+  e.onpointermove=ev=>{if(v.classList.contains('tap'))return;const r=e.getBoundingClientRect(),x=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,(ev.clientY-r.top)/r.height));g.classList.remove('mece');
+    g.style.setProperty('--ry',(x-.5)*38+'deg');g.style.setProperty('--rx',(.5-y)*30+'deg');k.style.setProperty('--x',x*100+'%');k.style.setProperty('--y',y*100+'%')};
+  e.onpointerleave=e.onpointercancel=()=>{g.style.cssText='';g.classList.add('mece')};
+  d.querySelector('#kdC').onclick=()=>d.close();const P=d.querySelector('#kdP');if(P)P.onclick=()=>{d.close();ponCarta(puesta?0:c.p)};
+  d.onclose=()=>{d.remove();if(nueva&&location.hash==='#perfil')render()};
+  document.body.appendChild(d);d.showModal();
+}
+const cartaMia=p=>({p,id:PID,n:NAME,ok:Cartas.aciertos(S),r:racha(madrid().key),v:RANKING.victorias(RK.docs).rayas.get(PID)||0});
+// Tras responder: si se ha subido de nivel, una pieza más (junto al resultado, nunca encima de la pregunta); si la carta está completa, se descubre.
+function subeNivel(antes){
+  if(!antes)return;const s=miNivel(),r=run;paintTabs();
+  if(s.p>antes.p){const abre=()=>{if(run!==r)return;if(document.querySelector('.fiesta'))return setTimeout(abre,500);abreCarta(cartaMia(s.p),true)};setTimeout(abre,1200);return}
+  if(s.n===antes.n||s.p===Cartas.MAX)return;const f=Cartas.NIVELES+1-s.n,res=document.querySelector('#after>:first-child');
+  if(res)res.insertAdjacentHTML('afterend',`<div class="kn" role="status">${cartaPieza(s.p+1,s.n-1,1)}<div><b>Nivel ${s.n}</b>${f===1?'Te falta 1 pieza':`Te faltan ${f} piezas`}</div></div>`)}
+// La primera vez: lo acertado esta semana destapa sus piezas delante de cada uno. Espera a que esté en Hoy, sin pregunta ni otra ventana abierta.
+function estrenaCartas(){
+  if(S.carta||OPOID!=='madrid')return;const s=cartasHay()?miNivel():null,n=s&&(s.p?Cartas.NIVELES:s.n-1);
+  if(!n||run||document.hidden||!enInicio()||document.querySelector('.modal,.maq-ov,#maq,.vbox,.fiesta,.hv,dialog'))return setTimeout(estrenaCartas,2000);
+  const d=document.createElement('dialog');d.className='kd ke';d.dataset.noswipe='';d.style.cssText=cartaFondo(1);d.setAttribute('aria-labelledby','keT');
+  d.innerHTML=`<div class="kd-f"></div><h2 id="keT">Tu primera carta</h2>${cartaPieza(1,n,n)}<p role="status"><b>${s.p?'Completa':'Nivel '+s.n}</b>Con lo que has acertado esta semana ya llevas ${n===1?'1 pieza':n+' piezas'}${s.p?'':'. Cada acierto te acerca a la siguiente'}</p><button type="button" class="btn">${s.p?'Descubrirla':'Vale'}</button>`;
+  d.querySelector('.btn').onclick=()=>d.close();
+  d.onclose=()=>{d.remove();S.carta={p:0,t:0,v:0,...S.carta};save();paintTabs();if(s.p)abreCarta(cartaMia(1),true)};
+  document.body.appendChild(d);d.showModal();
+}
+function cartasPerfil(){
+  if(!cartasHay())return '';const s=miNivel(),c=S.carta||{},f=Math.ceil((s.a-s.de)/10),q=Cartas.NIVELES+1-s.n,fin=s.p===Cartas.MAX;
+  // Las ganadas, la que se está destapando (al centro al abrir) y el mazo de las que quedan
+  return `<div class="kc">${Cartas.NOMBRES.slice(1,s.p+1).map((n,i)=>{const p=i+1;return p>(c.v||0)?`<button type="button" class="k-rev" data-nueva="${p}" aria-label="Descubrir la carta ${p}"><span>?</span></button>`:`<button type="button" data-carta="${p}" style="${cartaFondo(p)}" aria-label="${n}"${c.p===p?' aria-current="true"':''}></button>`}).join('')}${fin?'':cartaPieza(s.p+1,s.n-1)}${s.p<Cartas.MAX-1?`<div class="kq" role="img" aria-label="Quedan ${Cartas.MAX-1-s.p} cartas más">${'<i></i>'.repeat(Math.min(3,Cartas.MAX-1-s.p))}</div>`:''}</div>
+  <div class="kn-c"><b>Nivel ${s.n}</b>${f===1?'1 acierto':f+' aciertos'} para ${fin?'el siguiente nivel':q===1?'completar la carta':`la siguiente pieza. Te faltan ${q}`}<div class="kn-b"><i style="width:${100*s.de/s.a}%"></i></div></div>`}
+// Anillo del nivel en el icono de Perfil; el número se enciende si hay una carta sin descubrir.
+function pintaAro(a){let el=a.querySelector('.aro');if(!cartasHay()){if(el)el.remove();return}
+  const s=miNivel(),hay=s.p>((S.carta||{}).v||0);if(!el){el=document.createElement('span');el.innerHTML='<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.6"/><circle class="ll" cx="17" cy="17" r="15.6" pathLength="100" stroke-dasharray="100"/></svg><b></b>';a.appendChild(el)}
+  el.className='aro'+(hay?' hay':'');el.querySelector('.ll').style.strokeDashoffset=100-100*s.de/s.a;el.querySelector('b').textContent=s.n;a.setAttribute('aria-label',`Perfil, nivel ${s.n}${hay?', carta por descubrir':''}`)}
 function perfil(){
   run=null;homeBtn.hidden=true;const prot=FS?FS.prot:lsGet('pid')&&lsGet('prot')===lsGet('pid'),t=document.documentElement.dataset.theme||'',foto=lsGet('foto');
-  app.innerHTML=`<div class="perfil"><h2 class="sr">Perfil</h2><div class="pf-cara"><div class="pf-foto">${esc(inicial())}<label><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg><input type="file" id="pfFoto" accept="image/*" aria-label="Cambiar foto"></label></div><b>${esc(NAME)}</b>${foto?'<button type="button" id="pfQuita">Quitar foto</button>':''}</div>
+  app.innerHTML=`<div class="perfil"><h2 class="sr">Perfil</h2><div class="pf-cara"><div class="pf-foto">${esc(inicial())}<label><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg><input type="file" id="pfFoto" accept="image/*" aria-label="Cambiar foto"></label></div><b>${esc(NAME)}</b>${foto?'<button type="button" id="pfQuita">Quitar foto</button>':''}</div>${cartasPerfil()}
   <div class="pf-tema" role="group" aria-label="Aspecto">${[['light','Día'],['dark','Noche'],['','Automático']].map(([v,n])=>`<button type="button" data-t="${v}" aria-pressed="${v===t}">${n}</button>`).join('')}</div>
   <div class="pf-lista"><button type="button" id="chNom">Alias<span>${esc(NAME)}</span></button>${prot?'<div>Acceso<span>Protegido con Google</span></div>':'<button type="button" id="chName">Cambiar PIN</button>'}${pushState()==='ask'?'<button type="button" id="pfPush">Avisos<span>Activar</span></button>':''}<a href="privacidad.html">Privacidad</a></div>
   <div class="pf-lista"><button type="button" class="sal" id="lo">Cerrar sesión</button></div></div>`;
   for(const b of app.querySelectorAll('.pf-tema button'))b.onclick=()=>{const r=document.documentElement,v=b.dataset.t;r.classList.add('tema-cambia');if(v)r.dataset.theme=v;else delete r.dataset.theme;try{v?localStorage.setItem('bm-tema',v):localStorage.removeItem('bm-tema')}catch(e){}
     for(const x of app.querySelectorAll('.pf-tema button'))x.setAttribute('aria-pressed',String(x===b));setTimeout(()=>r.classList.remove('tema-cambia'),450)};
+  // Carrusel de cartas: tocar una que no está en el centro la trae; tocar la del centro la abre.
+  const kc=app.querySelector('.kc');if(kc){const alCentro=(x,suave)=>kc.scrollTo({left:x.offsetLeft-kc.offsetLeft-(kc.clientWidth-x.offsetWidth)/2,behavior:suave&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'});
+    alCentro(kc.querySelector('.k-rev,.kz')||kc.lastElementChild);
+    for(const x of kc.children)x.onclick=()=>{const r=x.getBoundingClientRect(),k=kc.getBoundingClientRect();if(Math.abs(r.left+r.width/2-k.left-k.width/2)>30)alCentro(x,true);else if(x.dataset.nueva||x.dataset.carta)abreCarta(cartaMia(+(x.dataset.nueva||x.dataset.carta)),!!x.dataset.nueva)}}
   const pin=document.getElementById('chName'),quita=document.getElementById('pfQuita');if(pin)pin.onclick=()=>askName(true);
   const av=document.getElementById('pfPush');if(av)av.onclick=async()=>{av.disabled=true;const r=await enablePush(false);render();aviso(r||'Avisos activados.')};
   document.getElementById('chNom').onclick=()=>askName('nombre');document.getElementById('lo').onclick=()=>logout();
@@ -1234,7 +1344,7 @@ function paintTabs(){
   if(OPOID!=='madrid')cur=oposicion().nav.map(x=>x[0]).find(x=>h===x)||'';
   else cur=h.startsWith('#tarjetas')?'#tarjetas':h.startsWith('#ranking')?'#ranking':h.startsWith('#admin')?'#admin':h==='#perfil'||h==='#comunidad'?h:'#inicio';
   document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  const pf=document.querySelector('#tabs a[href="#perfil"]');if(pf)pf.dataset.ini=inicial();
+  const pf=document.querySelector('#tabs a[href="#perfil"]');if(pf){pf.dataset.ini=inicial();pintaAro(pf)}
 }
 function syncHeader(){
   const o=oposicion();
@@ -2210,14 +2320,15 @@ function drawRanking(){
   const max=RANKING.maximo(m),cut=RANKING.corte(m);
   const rows=RANKING.filas(docs,m);
   const {corona,rayas}=RANKING.victorias(docs);
+  const cartas=new Map(docs.map(d=>[d.id,Cartas.leer(d.id===PID&&cartasHay()?miCarta():d.c)]));
   const end=keyOf(parse(m)+5*864e5);
   const firstKo=rows.findIndex(r=>!(r.neta>cut)),cutRow=`<div class="cut">CORTE · ${fmt(cut)}</div>`;
   const html=`<div class="rkf">
   <h2 class="sr">Ranking semanal</h2>
   ${!RK_SOLO_ACTUAL&&weeksAll.length>1?`<select id="wk" aria-label="Semana" style="margin:0 0 14px">${weeksAll.map(w=>`<option value="${w}" ${w===m?'selected':''}>${w===cur?'Semana actual':'Semana del '+nice(w)}</option>`).join('')}</select>`:''}
   ${rows.length?`<div class="hd"><span></span><span></span><span>NETAS</span><span>RESP.</span></div>`:''}
-  ${rows.map((r,i)=>{const nwin=rayas.get(r.id)||0;
-    return `${max&&i===firstKo?cutRow:''}<div class="r${i===0?' lead':''}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===PID?' yo':''}${corona.has(r.id)?' crowned':''}" data-k="${i}"><span class="p"><b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n,true)}<span class="nm"></span>${tallyMarks(nwin)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${live?'Todavía nadie ha respondido esta semana.':'Nadie respondió preguntas esa semana.'}</p>`}
+  ${rows.map((r,i)=>{const nwin=rayas.get(r.id)||0,k=cartas.get(r.id);
+    return `${max&&i===firstKo?cutRow:''}<div class="r${i===0?' lead':''}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===PID?' yo':''}${corona.has(r.id)?' crowned':''}${k?' kf':''}" data-k="${i}"${k?` style="${cartaFondo(k.p)};--c:${CARTA_Y[k.p]}%"`:''}>${k?`<button type="button" class="kf-b" aria-label="Ver la carta de ${esc(r.n)}"></button>`:''}<span class="p"><b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n,true)}<span class="nm"></span>${tallyMarks(nwin)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${live?'Todavía nadie ha respondido esta semana.':'Nadie respondió preguntas esa semana.'}</p>`}
   ${max&&rows.length&&firstKo<0?cutRow:''}
   </div>`;
   // Se pinta varias veces por visita (copia guardada, conexión y cada cambio de Firebase): con lo mismo no se toca.
@@ -2229,6 +2340,7 @@ function drawRanking(){
   app.querySelectorAll('.rkf .r[data-k]').forEach(el=>{const id=rows[+el.dataset.k].id;if(fav.includes(id))el.classList.add('fav');
     let t=null,x0=0,y0=0,larga=false;const off=()=>{clearTimeout(t);t=null};
     const foto=el.querySelector('button.cara');if(foto)foto.onclick=()=>{if(!larga)foto.setAttribute('aria-pressed',foto.getAttribute('aria-pressed')!=='true');larga=false};   // mantener pulsado sigue marcando favorito
+    const kb=el.querySelector('.kf-b');if(kb)kb.onclick=()=>{if(!larga)abreCarta({...cartas.get(id),id,n:rows[+el.dataset.k].n,v:rayas.get(id)||0});larga=false};
     el.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;off();larga=false;t=setTimeout(()=>{t=null;larga=true;let f=[];try{f=JSON.parse(lsGet('rkfav')||'[]')}catch(e){}
       const on=!f.includes(id);f=on?[...f,id]:f.filter(v=>v!==id);lsSet('rkfav',f.length?JSON.stringify(f):'');
       el.classList.toggle('fav',on);el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');vib(on?[30,40,30]:20)},550)});
@@ -2482,7 +2594,7 @@ async function answer(o){
   answerYa(o);
 }
 function answerYa(o){
-  const {q}=run.qs[run.i],blank=o===null,ok=o===q.c;
+  const {q}=run.qs[run.i],blank=o===null,ok=o===q.c,antes=cartasHay()?miNivel():null;
   if(run.mode==='dia'){
     const {k,h}=run.ctx;
     const today=madrid().key;
@@ -2509,6 +2621,7 @@ function answerYa(o){
   const pts=blank||run.escFail?'0 netas':ok?'+1 neta':'−0,33 netas';
   document.getElementById('after').innerHTML=`${run.escFail?`<div style="margin:0 0 14px">${avCom('manc','<b>El escudo te ha salvado</b>',pts)}</div>`:`<p class="res" style="color:var(${blank?'--mut':ok?'--okt':'--kot'});margin-bottom:14px">${pts}</p>`}${expl(q)}`;
   try{marcarTerminos(app,q)}catch(e){console.warn('glosario',e)}   // un fallo aquí no puede dejar la pregunta sin botón de seguir
+  subeNivel(antes);
   const last=run.i+1>=run.qs.length;
   const more=run.mode==='dia'&&pending();
   document.getElementById('nav').innerHTML=`<button class="btn" id="nx">${run.mode==='dia'?(more?'Siguiente pregunta':'Continuar'):last?'Terminar':'Siguiente'}</button>`;

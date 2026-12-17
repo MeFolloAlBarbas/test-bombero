@@ -101,13 +101,13 @@
     // Las netas de una semana quedan congeladas al terminar: así las rayas no saltan de una persona a otra cuando otro móvil sube
     // datos incompletos. Solo se manda la semana en curso y, el lunes hasta las 9:00, el desempate de la anterior.
     // campos: [[ruta, valor]] para actualizar el documento; nuevo: el documento entero, si aún no existe.
-    function envio(id, nombre, w) {
+    function envio(id, nombre, w, c) {   // c: su carta de prestigio (cartas.js), si la hay
       const n = ahora(), cur = actual(), ant = suma(cur, -7), abiertas = {};
       for (const k in w || {}) if (k >= cur && w[k]) abiertas[k] = w[k];
       const des = n.key === cur && n.hour < 9 && w && w[ant] && w[ant].des, vale = !!(des && des.fin);
       return {
-        campos: [[['p', id, 'nombre'], nombre], ...Object.keys(abiertas).map(k => [['p', id, 'weeks', k], abiertas[k]]), ...(vale ? [[['p', id, 'weeks', ant, 'des'], des]] : [])],
-        nuevo: { p: { [id]: { nombre, weeks: { ...abiertas, ...(vale ? { [ant]: { des } } : {}) } } } },
+        campos: [[['p', id, 'nombre'], nombre], ...(c ? [[['p', id, 'c'], c]] : []), ...Object.keys(abiertas).map(k => [['p', id, 'weeks', k], abiertas[k]]), ...(vale ? [[['p', id, 'weeks', ant, 'des'], des]] : [])],
+        nuevo: { p: { [id]: { nombre, ...(c ? { c } : {}), weeks: { ...abiertas, ...(vale ? { [ant]: { des } } : {}) } } } },
       };
     }
 
