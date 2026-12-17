@@ -59,7 +59,8 @@
       const estado = foto(progreso.ver());
       if (servidor && estable(estado) === estable(servidor)) return;
       const d = { estado, pid: yo.pid, nombre: yo.nombre, actualizado: Date.now() };
-      await (servidor ? nube().fs.updateDoc(perfil(), d) : nube().fs.setDoc(perfil(), d));   // updateDoc conserva la marca «movido»
+      try { await (servidor ? nube().fs.updateDoc(perfil(), d) : nube().fs.setDoc(perfil(), d)); }   // updateDoc conserva la marca «movido»
+      catch (e) { if (e && e.code === 'permission-denied') await leer(true); throw e; }   // ha cambiado el PIN en otro sitio: leerlo lo dice y pide entrar
       servidor = estado; copiar();
     }
 
@@ -139,6 +140,16 @@
       await mudar([perfil()], key, { estado: foto(progreso.ver()), pid, nombre }, nombreNuevo);
       local.guardar('key', key); local.guardar('nombre', nombre);   // hecho: si se corta aquí, al recargar ya se abre el perfil nuevo
       await vincular(key, pid, nombre);
+      await soltarDispositivos(pid, nube().uid);
+    }
+    // Los demás dispositivos del perfil pierden el acceso (Monkey, ranking, Comunidad) hasta que entren con los datos nuevos. Si falla no se
+    // deshace el cambio: la clave antigua ya no sirve para volver a vincularse.
+    async function soltarDispositivos(pid, menos) {
+      const { fs, db } = nube();
+      try {
+        const ds = await fs.getDocs(fs.query(fs.collection(db, 'devices'), fs.where('pid', '==', pid)));
+        await Promise.allSettled(ds.docs.filter(d => d.id !== menos).map(d => fs.deleteDoc(doc('devices', d.id))));
+      } catch (e) {}
     }
     // Antes de mudarse hay que leer la cuenta: si no se puede, se cancela y todo queda como estaba.
     async function alDia() { await leer(true); if (!servidor) throw new Error('cuenta sin leer'); }
@@ -191,6 +202,7 @@
           estado = root.Progreso.fusionar(estado, d.estado); viejos.push(r);
         }
         await mudar(viejos, key, { estado: foto(estado), pid, nombre, restablecido: true });
+        await soltarDispositivos(pid, nube().uid);
         return '';
       } catch (e) { return 'No se ha podido restablecer. Inténtalo de nuevo.'; }
     }
