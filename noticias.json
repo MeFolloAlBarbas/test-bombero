@@ -50,6 +50,22 @@
   "doc": "Ver la página oficial"
  },
  {
+  "id": "2026-12-01-toledo-admitidos",
+  "p": 3,
+  "f": "2026-12-01",
+  "src": "Toledo",
+  "il": "lista",
+  "num": 8,
+  "tit": "Toledo: lista definitiva de admitidos, 8 plazas",
+  "txt": [
+   "El 1 de diciembre se publicó la lista definitiva de admitidos y excluidos del proceso del Ayuntamiento de Toledo, que según la ficha de la convocatoria cubre 8 plazas de Bombero-Conductor por concurso-oposición libre.",
+   "La lista figura en el Boletín Oficial de la Provincia de Toledo. No consta aún la fecha del examen: hay que mirarla en el documento oficial."
+  ],
+  "clave": "Datos tomados de un agregador que cita el BOP; confirma en el boletín oficial.",
+  "url": "https://bop.diputoledo.es/webEbop/DocGet?id=26115497;0&insert_number=5514&insert_year=2026",
+  "doc": "Ver el anuncio en el BOP"
+ },
+ {
   "id": "2026-12-16-conductor-plantilla-def",
   "p": 4,
   "f": "2026-12-16",
@@ -77,21 +93,6 @@
    "La plantilla es de 31 personas: un sargento jefe de parque, 6 cabos y 24 bomberos-conductores. Cuenta con 7 vehículos, entre ellos dos bombas rurales pesadas y una ligera."
   ],
   "url": "https://www.clm24.es/provincias/toledo/parque-bomberos-villarrubia-santiago-cubre-12-municipios/20261209205148486675.html",
-  "doc": "Leer la noticia"
- },
- {
-  "id": "2026-12-06-cam-36-camiones",
-  "p": 5,
-  "f": "2026-12-06",
-  "src": "Comunidad de Madrid",
-  "il": "camion",
-  "num": "36",
-  "tit": "Comunidad de Madrid: 36 camiones para Bomberos",
-  "txt": [
-   "La Comunidad de Madrid anunció el 6 de diciembre la adjudicación de 36 bombas rurales pesadas por cerca de 35 millones de euros. Es la compra cuya inversión ya se había autorizado en julio, no una partida añadida.",
-   "Los camiones llegarán de forma escalonada, 12 cada año durante tres años, con equipos de excarcelación incluidos. El objetivo es que cada uno de los 22 parques tenga al menos dos de estos vehículos."
-  ],
-  "url": "https://www.estrelladigital.es/espana/madrid/comunidad-madrid-adjudica-cerca-35-millones-compra-36-nuevos-camiones-bomberos/20261207080742454710.html",
   "doc": "Leer la noticia"
  }
 ]
