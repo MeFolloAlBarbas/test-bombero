@@ -60,9 +60,6 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 #monkey-root:fullscreen .mk-back,#monkey-root[data-fs="1"] .mk-back{font-size:26px;line-height:1;padding:2px 10px}
 .mk-notice{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(224,179,65,.12);border:1px solid rgba(224,179,65,.45);font-size:14px;line-height:1.45}
 /* menú + (2/12) */
-.mk-add-wrap{position:relative}
-.mk-pop{position:absolute;left:0;top:calc(100% + 6px);z-index:50;min-width:170px;display:flex;flex-direction:column;padding:6px;border-radius:12px;background:#262626;border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.mk-pop[hidden]{display:none}.mk-pop button{border:0;background:transparent;color:inherit;text-align:left;padding:10px 12px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}.mk-pop button:hover,.mk-pop button:focus-visible{background:rgba(255,255,255,.08)}
 .mk-trash-btns{display:flex;gap:8px}.mk-danger-quiet{border:1px solid rgba(224,82,82,.45);background:transparent;color:#e98b8b;border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}.mk-danger-quiet:hover{background:rgba(224,82,82,.12)}.mk-trash-all{margin-top:12px}
 /* motivación, en limpio (2/12) */
 .mk-session-line{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -129,7 +126,6 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-study-top{display:flex;align-items:center;gap:8px}
 .mk-study-top>strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mk-study-top .mk-study-secondary{display:flex;gap:6px;margin:0;justify-content:flex-end}
-.mk-pop button{white-space:nowrap}
 .mk-fmt{position:fixed;z-index:1000;display:flex;gap:4px;padding:5px;border-radius:10px;background:#262626;border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 20px rgba(0,0,0,.45)}.mk-fmt button{font:700 15px system-ui,sans-serif;min-width:34px;height:32px;border:0;border-radius:7px;background:#333;cursor:pointer}.mk-fmt button:last-child{color:#ddd;font-weight:400}
 .monkey-app .mk-week{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .monkey-app .mk-week label{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:4px}.monkey-app .mk-week select{width:100%;min-width:0}
@@ -170,8 +166,6 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-rep-actions button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 20px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--mut,#777);cursor:pointer}
 .mk-rep-actions button.primary{background:var(--nvac,#222);border-color:var(--nvac,#222);color:var(--bg,#fff)}
 .mk-rep-actions button:disabled{opacity:.6}
-.monkey-app .mk-ring{display:inline-flex;align-items:center;justify-content:center}
-.monkey-app .mk-ring img{width:28px;height:auto;display:block;pointer-events:none;user-select:none}
 /* Aviso de tarjeta muy fallada (3/12) */
 .monkey-app .mk-leech{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--mk-line);border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:.88rem}
 .monkey-app .mk-leech-text{flex:1 1 180px;color:var(--mut,#666)}
@@ -182,8 +176,6 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-leech-list li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--mk-line)}
 .monkey-app .mk-leech-list li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .monkey-app .mk-leech-list small{color:var(--mut,#777);white-space:nowrap}
-.monkey-app .mk-ring{position:relative}
-.monkey-app .mk-ring.on::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--mk-green,#4f9b61)}
 .monkey-app .mk-saved,.monkey-app .mk-primary.mk-saved{background:var(--mk-green,#4f9b61)!important;border-color:var(--mk-green,#4f9b61)!important;color:#fff!important;transition:background .2s}
 
 .monkey-app .mk-done{color:var(--mk-green,#4f9b61);font-weight:600;margin:10px 0 0}
@@ -192,8 +184,6 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-tools{display:inline-flex;align-items:stretch;border:1px solid var(--mk-line);border-radius:8px;overflow:hidden}
 .monkey-app .mk-tools .mk-icon{border:0;border-radius:0;border-right:1px solid var(--mk-line);min-width:38px}
 .monkey-app .mk-tools .mk-icon:last-child{border-right:0}
-.monkey-app .mk-tools .mk-ring img{width:24px}
-.monkey-app .mk-tools .mk-ring.on::after{top:4px;right:4px}
 /* Cabecera opción C (3/12): también en el móvil, «Biblioteca» a la izquierda y «+» / «Importar mazo» a la derecha, en una fila */
 @media(max-width:560px){.monkey-app .mk-library-head{flex-direction:row;align-items:center}.monkey-app .mk-library-actions{width:auto;justify-content:flex-end}.monkey-app .mk-library-actions .mk-primary{min-height:36px;padding:7px 12px}}
 /* Palabras para números (3/12) */
@@ -289,8 +279,7 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-mi{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 10px;border:0;border-radius:11px;background:transparent;color:var(--ink,#222);text-align:left;font:inherit;cursor:pointer;position:relative;
   opacity:0;transform:translateY(4px);transition:background-color .15s,opacity .2s ease,transform .3s cubic-bezier(.16,1,.3,1)}
 .mk-menu.open .mk-mi{opacity:1;transform:none}
-.mk-menu.open .mk-mi:nth-child(2){transition-delay:0s,.025s,.025s}.mk-menu.open .mk-mi:nth-child(3){transition-delay:0s,.05s,.05s}.mk-menu.open .mk-mi:nth-child(4){transition-delay:0s,.075s,.075s}
-.mk-menu.open .mk-mi:nth-child(6){transition-delay:0s,.1s,.1s}.mk-menu.open .mk-mi:nth-child(7){transition-delay:0s,.125s,.125s}
+.mk-menu.open .mk-mi:nth-child(n+5){transition-delay:0s,.04s,.04s}.mk-menu.open .mk-mi:nth-child(n+9){transition-delay:0s,.08s,.08s}
 .mk-mi:hover,.mk-mi:focus-visible{background:var(--nvacb,rgba(47,111,115,.1));outline:none}
 .mk-mi-ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--card,#eee);color:var(--nvac,#2f6f73)}
 .mk-mi-ic svg{width:18px;height:18px}.mk-mi-ic img{width:24px;height:auto}
@@ -299,8 +288,6 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-mi-tx small{font-size:12.5px;color:var(--mut,#777);line-height:1.25}
 .mk-mi-sep{display:block;height:1px;margin:5px 10px;background:var(--line,#ddd)}
 .mk-mi[aria-pressed=true] .mk-mi-ic{background:var(--nvac,#2f6f73);color:var(--bg,#fff)}
-.mk-mi.mk-ring.on .mk-mi-tx b::after{content:"Activo";margin-left:7px;font-family:var(--bc,"Barlow Condensed",sans-serif);font-weight:800;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--okt,#27500a);background:var(--okb,#eaf3de);padding:1px 6px;border-radius:6px;vertical-align:1px}
-.mk-mi.mk-ring.on::after{display:none}
 /* Estado de la sincronización: punto en el botón y en su opción */
 .mk-st{position:absolute;width:7px;height:7px;border-radius:50%;background:transparent}
 .mk-menu-btn .mk-st{top:6px;right:6px}.mk-mi .mk-st{left:36px;top:12px;box-shadow:0 0 0 2px var(--surf,#fff)}
@@ -332,10 +319,9 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 /* Campos del editor visibles en claro y en oscuro (antes eran blancos sobre blanco en claro) */
 .monkey-app .mk-rich{background:var(--surf,#fff);border:1px solid var(--line,#ddd);transition:border-color .15s,box-shadow .15s}
 .monkey-app .mk-rich:focus{border-color:var(--nvac,#2f6f73);box-shadow:0 0 0 3px var(--nvacb,rgba(47,111,115,.12))}
-.monkey-app .mk-mi.mk-ring,.monkey-app .mk-mi.mk-brain{display:flex;justify-content:flex-start;align-items:center}
+.monkey-app .mk-mi.mk-brain{display:flex;justify-content:flex-start;align-items:center}
 .monkey-app .mk-card-area{position:relative}
 /* Botón «+» (crear mazo o tarjeta): icono centrado (9/12) */
-.mk-add-wrap .mk-pop{left:auto;right:0}
 /* ===== Crear y editar con tipos de nota (9/12): la tarjeta se edita tal como se estudia ===== */
 .monkey-app .mk-creator{display:grid;gap:12px}
 .monkey-app .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -659,7 +645,7 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-puerta small{font:400 14px var(--bt);color:var(--mut)}
 .monkey-app .mk-puerta>strong{font:700 42px/1 var(--bc);font-variant-numeric:tabular-nums}
 .monkey-app .mk-b-n .new{color:color-mix(in srgb,var(--mk-blue) 80%,var(--ink))}.monkey-app .mk-b-n .learning{color:color-mix(in srgb,var(--mk-red) 80%,var(--ink))}.monkey-app .mk-b-n .review{color:color-mix(in srgb,var(--mk-green) 80%,var(--ink))}
-.monkey-app .mk-add-wrap .mk-pop{background:var(--surf);border-color:var(--line);box-shadow:var(--sh2)}.monkey-app .mk-add-wrap .mk-pop button{color:var(--ink);box-shadow:none;text-transform:none;letter-spacing:0}.monkey-app .mk-add-wrap .mk-pop button:hover{background:var(--card)}
+
 .monkey-app .mk-deck-row .mk-expand:disabled{opacity:1;font:600 18px var(--bc);color:var(--mut)}
 @media(max-width:560px){.monkey-app .mk-actions{gap:4px}.monkey-app .mk-actions>*{flex:none}.monkey-app .mk-menu-btn{width:40px;min-height:40px;padding:0;justify-content:center}.monkey-app .mk-menu-btn>span,.monkey-app .mk-menu-btn .mk-chev{display:none}}
 .monkey-app .mk-card-area:has(.mk-osc){background:#2c2c2e}
