@@ -1,4 +1,6 @@
-export const ALGORITHM_VERSION = 11;
+export const ALGORITHM_VERSION = 12;
+// v12 (17/12, Pedro): fuera las medias jornadas. Un día es de estudio o de descanso; un 0,5 guardado cuenta como estudio. Al repartir,
+// ese día recibe lo mismo que los demás. Ninguna fecha ya puesta se mueve.
 // v11 (16/12, Pedro): en el método Monkey todos los plazos, del primero al máximo, se cuentan en días de estudio: los de descanso
 // no cuentan (16 días con el domingo libre son 18 o 19 de calendario). La media jornada cuenta como un día. Así, con todas
 // aprendidas, cada día de estudio tocan las tarjetas / 16, sean cuales sean los descansos. FSRS sigue en días de calendario, porque
@@ -58,8 +60,9 @@ export function localDayKey(ms=Date.now(),timeZone=DEFAULT_CONFIG.timezone){
 export function dayNumber(key){const [y,m,d]=key.split('-').map(Number);return Math.floor(Date.UTC(y,m-1,d)/DAY_MS);}
 export function keyFromDayNumber(n){return new Date(n*DAY_MS).toISOString().slice(0,10);}
 export function weekday(key){return new Date(dayNumber(key)*DAY_MS).getUTCDay();}
-// Días sueltos (3/12): calendar.dates = {'2026-12-25':0, …} manda sobre el día de la semana (0 descanso, 0.5 media, 1 entera).
-export function effectiveFactor(key,calendar=DEFAULT_CONFIG.week){const o=calendar?.dates?.[key];if(o!=null&&Number.isFinite(Number(o)))return Number(o);return Number(calendar?.[weekday(key)]??1);}
+// Días sueltos (3/12): calendar.dates = {'2026-12-25':0, …} manda sobre el día de la semana (0 descanso, 1 estudio).
+// Sin medias jornadas (Pedro, 17/12): un 0,5 guardado de antes cuenta como día de estudio entero.
+export function effectiveFactor(key,calendar=DEFAULT_CONFIG.week){const o=calendar?.dates?.[key];return Number(o!=null&&Number.isFinite(Number(o))?o:calendar?.[weekday(key)]??1)>0?1:0;}
 export function nextEffectiveDay(key,calendar=DEFAULT_CONFIG.week,include=false){
   let n=dayNumber(key)+(include?0:1);
   for(let i=0;i<370;i++,n++){const k=keyFromDayNumber(n);if(effectiveFactor(k,calendar)>0)return k;}

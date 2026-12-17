@@ -11,9 +11,9 @@ test('el reparto nunca cae en día de descanso y elige el día menos cargado',()
   assert.equal(balancedDay('2027-01-04',8,week,k=>load[k]||0,true),'2027-01-12');
   for(let n=1;n<=16;n++)for(const start of ['2027-01-08','2027-01-09','2027-01-06']){const d=balancedDay(start,n,week,()=>0,true);assert.notEqual(weekday(d),0,`${start}+${n}`);}
 });
-test('media jornada: el sábado recibe la mitad de repasos',()=>{
+test('sin medias jornadas (17/12): un sábado guardado a 0,5 recibe repasos como un día entero',()=>{
   const load={};for(let i=0;i<600;i++){const start=['2027-01-04','2027-01-05','2027-01-06','2027-01-07','2027-01-08'][i%5];const d=balancedDay(start,6+(i%9),week,k=>load[k]||0,true);load[d]=(load[d]||0)+1;}
-  const sat=load['2027-01-16'],fri=load['2027-01-15'],mon=load['2027-01-18'];assert.ok(!load['2027-01-17']);assert.ok(sat<fri*.7&&sat>fri*.3,`sábado ${sat}, viernes ${fri}`);assert.ok(mon<fri*1.4,`lunes ${mon}`);
+  const sat=load['2027-01-16'],fri=load['2027-01-15'],mon=load['2027-01-18'];assert.ok(!load['2027-01-17']);assert.ok(sat>fri*.7&&sat<fri*1.4,`sábado ${sat}, viernes ${fri}`);assert.ok(mon<fri*1.4,`lunes ${mon}`);
 });
 test('sin tope de repasos: un día normal planifica todo lo que vence; el domingo de descanso nada',()=>{
   const cards=Array.from({length:3000},(_,i)=>({id:'c'+i,deckId:'d',phase:'review',nominalInterval:5,dueDay:'2027-01-11',dueKind:'calendar',dueAt:instantForDayStart('2027-01-11',tz)}));
@@ -35,14 +35,14 @@ test('ampliar jornada solo adelanta tarjetas casi maduras',()=>{
   assert.ok(typicalDayLoad(cards,'2027-01-17',week)>0);
 });
 test('por defecto los días de descanso no cuentan en el intervalo',()=>{
-  // Respondida el viernes con un intervalo de 3 días: sábado (media, 0,5), lunes (1,5), martes (2,5), miércoles (3,5) → vence el miércoles (el domingo no cuenta).
+  // Respondida el viernes con un intervalo de 3 días: sábado (1), lunes (2), martes (3) → vence el martes (el domingo no cuenta).
   const c={id:'y',phase:'review',nominalInterval:2,lastAnsweredAt:at('2027-01-06'),dueDay:'2027-01-08',dueGap:2};
-  const r=answerCard(c,'good',at('2027-01-08'),{week,timezone:tz,calendarMode:'effective'});assert.equal(r.card.nominalInterval,3);assert.equal(r.card.dueDay,'2027-01-13');
+  const r=answerCard(c,'good',at('2027-01-08'),{week,timezone:tz,calendarMode:'effective'});assert.equal(r.card.nominalInterval,3);assert.equal(r.card.dueDay,'2027-01-12');
 });
-test('la media jornada cuenta medio día y el reparto la usa a medias',()=>{
-  // Viernes + 1 día: el sábado (0,5) no llega → lunes.
+test('un 0,5 guardado cuenta como un día entero en el intervalo',()=>{
+  // Viernes + 1 día: el sábado ya es un día de estudio.
   const c={id:'h',phase:'review',nominalInterval:0,lastAnsweredAt:at('2027-01-07'),dueDay:'2027-01-08',dueGap:1};
-  const r=answerCard({...c,phase:'learning',stepIndex:1},'good',at('2027-01-08'),{week,timezone:tz,calendarMode:'effective'});assert.equal(r.card.dueDay,'2027-01-11');
+  const r=answerCard({...c,phase:'learning',stepIndex:1},'good',at('2027-01-08'),{week,timezone:tz,calendarMode:'effective'});assert.equal(r.card.dueDay,'2027-01-09');
 });
 
 // ===== Calendario estricto (3/12): tope en días de calendario, nunca en descanso, nunca más tarde del tope =====
@@ -136,11 +136,11 @@ test('FSRS: una tarjeta que viene del método Monkey conserva su memoria', () =>
   assert.equal(r.card.phase,'review');assert.ok(r.card.nominalInterval>16,'debería alargar');assert.ok(r.card.fsrsS>16);
 });
 
-test('v7: al repartir, la media jornada pesa más que la mitad de un día entero',()=>{
+test('al repartir, un sábado guardado a 0,5 pesa como un día entero',()=>{
   const week={1:1,2:1,3:1,4:1,5:1,6:.5,0:0};
   const carga={'2027-01-13':30,'2027-01-14':30,'2027-01-15':10,'2027-01-16':4};
-  // 11 días desde el lunes 4/1 → viernes 15/1. Con la regla de v6, el sábado (4 tarjetas en media jornada) ganaba al viernes (10).
-  assert.equal(strictDay('2027-01-04',11,week,k=>carga[k]||0,16),'2027-01-15');
+  // 11 días desde el lunes 4/1 → viernes 15/1. El sábado (4 tarjetas) gana al viernes (10).
+  assert.equal(strictDay('2027-01-04',11,week,k=>carga[k]||0,16),'2027-01-16');
   // Si el sábado está claramente más libre, sigue pudiendo elegirse.
   assert.equal(strictDay('2027-01-04',11,week,k=>({...carga,'2027-01-16':1})[k]||0,16),'2027-01-16');
 });

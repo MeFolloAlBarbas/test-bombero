@@ -548,8 +548,6 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-g-day,.monkey-app .mk-g-sw{border-radius:12px;box-sizing:border-box}
 .monkey-app .mk-g-day{height:64px;font:800 20px var(--bc,"Barlow Condensed",sans-serif);cursor:pointer}
 .monkey-app .mk-g-day.full,.monkey-app .mk-g-sw.full{background:var(--nvac);color:var(--bg,#fff);border:1.5px solid var(--nvac)}
-.monkey-app .mk-g-day.half{padding-bottom:30px}
-.monkey-app .mk-g-day.half,.monkey-app .mk-g-sw.half{background:linear-gradient(to top,var(--nvac) 50%,var(--surf,#fff) 50%);color:var(--ink,#222);border:1.5px solid var(--nvac)}
 .monkey-app .mk-g-day.rest,.monkey-app .mk-g-sw.rest{background:transparent;color:var(--mut,#777);border:1.5px dashed var(--line,#ccc)}
 .monkey-app .mk-g-leg{display:flex;justify-content:center;gap:16px;font:500 14px var(--bt,Barlow,sans-serif);color:var(--mut,#666)}
 .monkey-app .mk-g-leg span{display:flex;align-items:center;gap:6px}.monkey-app .mk-g-sw{display:inline-block;width:14px;height:14px;border-radius:4px}
@@ -628,7 +626,6 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-cfg-week i,.monkey-app .mk-cfg-leg i{display:block;border-radius:50%;border:1.5px solid var(--nvac)}
 .monkey-app .mk-cfg-week i{width:36px;height:36px;transition:background .15s}
 .monkey-app .mk-cfg-week .f i,.monkey-app .mk-cfg-leg .f i{background:var(--nvac)}
-.monkey-app .mk-cfg-week .h i,.monkey-app .mk-cfg-leg .h i{background:linear-gradient(to top,var(--nvac) 50%,transparent 50%)}
 .monkey-app .mk-cfg-week .r i,.monkey-app .mk-cfg-leg .r i{border-style:dashed;border-color:var(--mut,#888);opacity:.7}
 .monkey-app .mk-cfg-leg{display:flex;gap:14px;font-size:12.5px;color:var(--mut,#666)}.monkey-app .mk-cfg-leg span{display:flex;align-items:center;gap:5px}.monkey-app .mk-cfg-leg i{width:11px;height:11px}
 .monkey-app .mk-cfg-row input[type=date],.monkey-app .mk-cfg-row input:not([type]),.monkey-app .mk-cfg-row select{width:auto;max-width:60%;border:1px solid var(--line,#ddd);border-radius:10px;background:transparent;color:var(--ink,#222);padding:8px 10px;font:500 15px var(--bt,Barlow,sans-serif);color-scheme:inherit}
