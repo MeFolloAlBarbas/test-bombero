@@ -89,12 +89,12 @@ function puerta(cv,t=.35){
 /* Pinta las puertas que haya en «el» y las mueve: con ratón, mientras el cursor está encima; en el móvil, siempre que se vean */
 function puertas(el){
   const raton=matchMedia('(hover:hover)').matches;
-  for(const cv of el.querySelectorAll('canvas[data-puerta]')){const b=cv.closest('button'),sola=!raton&&!b.disabled&&!quieto();let r=0,t=.35,u=0;
+  for(const cv of el.querySelectorAll('canvas[data-puerta]')){const b=cv.closest('button'),sola=!raton&&!quieto();let r=0,t=.35,u=0;
     // en el móvil el tiempo sale del reloj: si la pantalla se vuelve a pintar, el dibujo sigue donde iba
     puerta(cv,sola?performance.now()/1000:t);
     const anda=n=>{if(!cv.isConnected)return;if(n-u>(sola?110:50)){t=sola?n/1000:t+Math.min(.1,(n-u)/1000);u=n;if(!sola||enPantalla(cv))puerta(cv,t)}r=requestAnimationFrame(anda)};
     if(sola)r=requestAnimationFrame(anda);
-    else if(!b.disabled&&raton){b.onpointerenter=()=>{if(quieto()||r)return;u=performance.now();r=requestAnimationFrame(anda)};b.onpointerleave=()=>{cancelAnimationFrame(r);r=0}}}
+    else if(raton){b.onpointerenter=()=>{if(quieto()||r)return;u=performance.now();r=requestAnimationFrame(anda)};b.onpointerleave=()=>{cancelAnimationFrame(r);r=0}}}
 }
 const enPantalla=c=>{const q=c.getBoundingClientRect();return q.height>0&&q.bottom>0&&q.top<innerHeight};
 const repinta=()=>document.querySelectorAll('canvas[data-puerta]').forEach(c=>puerta(c));
