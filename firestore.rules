@@ -1,6 +1,8 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // CÓDIGO DE ADMINISTRADOR: cambia CODIGO_ADMIN por el tuyo, dejando las comillas. Solo en la consola de Firebase, nunca en GitHub.
+    function codigo(){ return 'CODIGO_ADMIN'; }
     function vetado(){ return request.auth != null && exists(/databases/$(database)/documents/vetados/$(request.auth.uid)); }
     function bloqueado(p){ return exists(/databases/$(database)/documents/bloqueados/$(p)); }
     function isAdmin(){ return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
@@ -69,11 +71,11 @@ service cloud.firestore {
       allow read, delete: if false;
     }
     // Administración: un dispositivo pasa a ser administrador escribiendo el código correcto.
-    // El código real NO está en GitHub: se pone solo en la consola de Firebase.
+    // El código real se pone arriba del todo, en codigo(). Si se publica sin cambiarlo, no vale ninguno (el de relleno es público).
     match /admins/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
       allow create: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.code == 'CODIGO_ADMIN';
+        && request.resource.data.code == codigo() && codigo() != 'CODIGO_' + 'ADMIN';
       allow list, update, delete: if false;
     }
     // Copia del progreso de cada participante, para poder restablecer su PIN.
@@ -138,7 +140,8 @@ service cloud.firestore {
     // Ranking agregado: un único documento con la fila de cada uno (p.<pid>).
     // Lo lee cualquiera; cada persona solo puede cambiar o borrar su propia fila. El administrador, todo.
     function filaOk(m){ return !(miPid() in m) || (m[miPid()].nombre is string && m[miPid()].nombre.size() <= 30 && m[miPid()].keys().hasOnly(['nombre','weeks','f','c'])
-      && m[miPid()].get('f','').size() <= 6000 && m[miPid()].get('c','').size() <= 20); }  // f: miniatura de la foto (rk/fotos) · c: carta de prestigio
+      && m[miPid()].get('f','').size() <= 6000   // f: miniatura de la foto (rk/fotos)
+      && m[miPid()].get('c','') is string && m[miPid()].get('c','').size() <= 20); }  // c: carta de prestigio puesta, «carta.aciertos.racha»
     match /rk/{d} {
       allow read: if true;
       // Lo barato primero y el admin al final: a una persona normal no se le cobra la comprobación de admin.
