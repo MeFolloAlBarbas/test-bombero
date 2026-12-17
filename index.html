@@ -932,7 +932,7 @@ dialog.kd[open]{display:grid;align-content:center;justify-items:center;gap:20px}
 .kz i{background:color-mix(in srgb,var(--nvac) 16%,var(--card))}.kz i.ya{visibility:hidden}.kz i.va{animation:kzVa .6s .5s cubic-bezier(.5,0,.2,1) forwards}@keyframes kzVa{to{opacity:0;transform:scale(.3) rotate(25deg)}}
 .kn{display:flex;align-items:center;gap:18px;margin:0 0 18px}.kn b{display:block;font:800 27px/1 var(--bc)}.kn>div:last-child{flex:1;min-width:0;color:var(--mut);font-size:15px;line-height:1.4}.kn b{color:var(--ink);margin-bottom:6px}
 .kn-b{height:8px;margin-top:12px;border-radius:8px;background:var(--card);overflow:hidden}.kn-b i{display:block;height:100%;border-radius:8px;background:var(--nvac)}
-#after .kn{gap:14px;margin:0 0 16px}#after .kz{width:64px;border-radius:8px}
+#after .kn{gap:14px;margin:0 0 16px}:is(#after,.com) .kz{width:64px;border-radius:8px}.com .kn{gap:14px;margin:14px 0}
 .kc{--al:clamp(128px,calc(100dvh - var(--pf,334px) - var(--barra,0px)),340px);display:flex;align-items:center;gap:14px;margin:0 -16px;padding:10px calc(50% - var(--al)*5/14) 18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}.kc::-webkit-scrollbar{display:none}
 .kc>*,.kc .kz{flex:none;width:calc(var(--al)*5/7);min-height:0;aspect-ratio:5/7;box-sizing:border-box;scroll-snap-align:center;padding:0;border:0;border-radius:15px;background:var(--a,none) center/cover;box-shadow:0 14px 26px -14px rgba(0,0,0,.6)}.kc .kz{border-radius:15px}
 @supports(animation-timeline:view(inline)){.kc>*{animation:kcV linear both;animation-timeline:view(inline)}}@keyframes kcV{0%,100%{transform:scale(.72)}50%{transform:none}}
@@ -1301,10 +1301,10 @@ function abreCarta(c,nueva){
 }
 const cartaMia=p=>({p,id:PID,n:NAME,ok:Cartas.aciertos(S),r:racha(madrid().key),v:RANKING.victorias(RK.docs).rayas.get(PID)||0});
 // Tras responder: si se ha subido de nivel, una pieza más (junto al resultado, nunca encima de la pregunta); si la carta está completa, se descubre.
-function subeNivel(antes){
+function subeNivel(antes,res=document.querySelector('#after>:first-child')){
   if(!antes)return;const s=miNivel(),r=run;paintTabs();
   if(s.p>antes.p){const abre=()=>{if(run!==r)return;if(document.querySelector('.fiesta'))return setTimeout(abre,500);abreCarta(cartaMia(s.p),true)};setTimeout(abre,1200);return}
-  if(s.n===antes.n||s.p===Cartas.MAX)return;const f=Cartas.NIVELES+1-s.n,res=document.querySelector('#after>:first-child');
+  if(s.n===antes.n||s.p===Cartas.MAX)return;const f=Cartas.NIVELES+1-s.n;
   if(res)res.insertAdjacentHTML('afterend',`<div class="kn" role="status">${cartaPieza(s.p+1,s.n-1,1)}<div><b>Nivel ${s.n}</b>${f===1?'Te falta 1 pieza':`Te faltan ${f} piezas`}</div></div>`)}
 // La primera vez: lo acertado esta semana destapa sus piezas delante de cada uno. Espera a que esté en Hoy, sin pregunta ni otra ventana abierta.
 function estrenaCartas(){
@@ -2134,6 +2134,10 @@ function comHTML(p){const v=p.c!=null,fin=v&&!p.suya,tot=(p.elegidas||[]).reduce
 // Última copia del muro en el dispositivo: sale al momento mientras el servidor contesta. Se borra al salir.
 const comGuarda=()=>setTimeout(()=>{if(COM.d&&COM.pid===PID)lsSet('com-copia',JSON.stringify({pid:PID,d:COM.d}))},0);
 function comCopia(){try{const c=JSON.parse(lsGet('com-copia')||'null');return c&&c.pid===PID&&Array.isArray(c.d?.preguntas)?c.d:null}catch(e){return null}}
+// Puntos de la Comunidad: se apuntan en S.com (cartas.js) lo que publicas y lo que aciertas. Lo ya hecho antes se apunta al abrirla.
+function comPuntos(id){if(COM.pid!==PID||!cartasHay())return;const c=S.com||{},p={...c.p},a={...c.a},n=()=>Object.keys(p).length+Object.keys(a).length,n0=n(),antes=miNivel();
+  for(const x of COM.d.preguntas)if(x.suya)p[x.sem]=1;else if(x.c!=null&&x.mia===x.c)a[x.id]=1;
+  if(n()===n0)return;S.com={p,a};save();subeNivel(antes,app.querySelector(`.com-p[data-id="${id}"] .com-o`))}
 function comPinta(){comGuarda();if(location.hash!=='#comunidad')return;const {preguntas:L,mejor:m,sem}=COM.d,mia=L.some(p=>p.suya&&p.sem===sem);
   app.innerHTML=`<div class="com"><h2 class="sr">Comunidad</h2><div class="com-cab">${comOnda()}${mia?'':`<button type="button" class="com-pri" data-a="nueva">${comSvg('<path stroke-width="2.4" d="M12 5v14M5 12h14"/>')}Publicar</button>`}</div>${COM_NOTA}
   ${m?`<button type="button" class="com-mejor" data-a="mejor" data-n="${m.id}" style="${comPal(m.t)}">${comEsquina(m.t)}<small>La mejor de la semana pasada</small><b>${esc(m.q)}</b><span>${cara(m.pid,m.n)}${esc(m.n||'Alguien')}${comSvg(CORAZON)}${m.si}</span></button>`:''}
@@ -2165,7 +2169,7 @@ async function comClic(e){const foto=e.target.closest('button.cara');if(foto){CO
   art.setAttribute('aria-busy','true');
   try{const r=await comApi('/'+a,{id:p.id,...(a==='responder'?{o:+b.dataset.o}:a==='denunciar'?{motivo:b.dataset.m}:{})});
     COM.d.preguntas=r.borrada?COM.d.preguntas.filter(x=>x!==p):COM.d.preguntas.map(x=>x===p?r.pregunta:x);if(a==='denunciar')aviso('Denuncia enviada');if(r.borrada){aviso('Pregunta borrada');if(COM.d.mejor?.id===p.id)COM.d.mejor=null}
-    COM.nueva=a==='responder'?p.id:0;if(a==='responder')COM.exp.add(p.id),vib(+b.dataset.o===r.pregunta.c?20:[30,40,30]);COM.men=0;comPinta();if(a==='responder')foco('.com-v button')}
+    COM.nueva=a==='responder'?p.id:0;if(a==='responder')COM.exp.add(p.id),vib(+b.dataset.o===r.pregunta.c?20:[30,40,30]);COM.men=0;comPinta();if(a==='responder'){foco('.com-v button');comPuntos(p.id)}}
   catch(x){art.removeAttribute('aria-busy');aviso(x.message)}finally{COM.ocup=false}}
 async function comunidad(){run=null;homeBtn.hidden=true;if(COM.pid!==PID){COM.d=comCopia();COM.t=0;COM.pid=PID}else if(app.querySelector('.com-f'))return;   // volver a la pestaña no borra lo que se está escribiendo
   if(!app.querySelector('.com')||!COM.d){window.scrollTo(0,0);COM.men=0;COM.exp.clear()}
@@ -2173,7 +2177,7 @@ async function comunidad(){run=null;homeBtn.hidden=true;if(COM.pid!==PID){COM.d=
   else if(syncNote&&!FS?.bound){app.innerHTML='<p class="empty" role="alert">La Comunidad necesita conexión con la base de datos.</p><button type="button" class="go" id="comOtra">Volver a intentarlo</button>';document.getElementById('comOtra').onclick=()=>location.reload();return}
   else app.innerHTML=esq('Cargando la Comunidad…','com');
   if(!FS||!FS.bound||Date.now()-COM.t<6e4)return;   // al terminar de conectar se vuelve a pintar esta pantalla
-  try{const antes=JSON.stringify(COM.d),d=await comApi('');if(COM.ocup||JSON.stringify(COM.d)!==antes)return;/* has respondido mientras llegaba: ya es más antiguo que lo que ves */COM.t=Date.now();if(JSON.stringify(d)===antes&&app.querySelector('.com-p[data-id]'))return;COM.d=d;if(app.querySelector('.com-f'))comGuarda();else comPinta()}
+  try{const antes=JSON.stringify(COM.d),d=await comApi('');if(COM.ocup||JSON.stringify(COM.d)!==antes)return;/* has respondido mientras llegaba: ya es más antiguo que lo que ves */COM.t=Date.now();if(JSON.stringify(d)===antes&&app.querySelector('.com-p[data-id]'))return;COM.d=d;if(app.querySelector('.com-f'))comGuarda();else comPinta();comPuntos()}
   catch(e){if(location.hash!=='#comunidad'||COM.d)return;app.innerHTML=`<p class="empty" role="alert">${esc(e.message)}</p><button type="button" class="go" id="comOtra">Volver a intentarlo</button>`;document.getElementById('comOtra').onclick=comunidad}}
 const comCampo=(g,k,t,n,f)=>`<label><span class="l">${t}<small></small></span><textarea name="${k}" rows="${f}" maxlength="${n}" ${k==='ojo'?'':'required'}>${esc(g[k]||'')}</textarea></label>`;
 const comCuenta=f=>f.querySelectorAll('textarea').forEach(t=>t.previousElementSibling.querySelector('small').textContent=`${t.value.length}/${t.maxLength}`);
@@ -2190,11 +2194,11 @@ function comNueva(){let g={};try{g=JSON.parse(lsGet('com-borrador'))||{}}catch(e
   app.innerHTML=`<div class="com"><button type="button" class="com-atras" id="comAtras">‹ Comunidad</button><form class="com-f"><div class="com-cab"><h2>Tu pregunta</h2></div>${comCampo(g,'q','Pregunta',160,2)}
   <fieldset><legend class="l">Respuestas, marca la correcta</legend>${[0,1,2].map(i=>`<div class="com-r"><input type="radio" name="c" value="${i}" aria-label="La respuesta ${i+1} es la correcta" ${String(g.c)===String(i)?'checked':''} required><input type="text" name="o${i}" maxlength="120" aria-label="Respuesta ${i+1}" value="${esc(g['o'+i]||'')}" autocomplete="off" required></div>`).join('')}</fieldset>
   ${comCampo(g,'porque','Por qué',300,3)}${comCampo(g,'ojo','Ojo (opcional)',200,1)}<label><span class="l">Tema</span><select name="t" required><option value="">Elige el tema</option>${[...Temas.COMUNIDAD,'Otro'].map(t=>`<option ${t===g.t?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
-  <p class="com-e" role="alert"></p><button class="com-pri">Publicar</button><p class="note">Una por semana. Escríbela con tus palabras, sin copiar de manuales ni de academias.</p></form></div>`;
+  <p class="com-e" role="alert"></p><button class="com-pri">Publicar</button><p class="note">Una por semana. Publicarla suma como 5 aciertos para tu carta. Escríbela con tus palabras, sin copiar de manuales ni de academias.</p></form></div>`;
   window.scrollTo(0,0);const f=app.querySelector('.com-f'),datos=()=>Object.fromEntries(new FormData(f));comCuenta(f);
   const volver=()=>COM.d?comPinta():comunidad();document.getElementById('comAtras').onclick=volver;f.oninput=()=>{comCuenta(f);lsSet('com-borrador',JSON.stringify(datos()))};
   f.onsubmit=async e=>{e.preventDefault();const d=datos(),b=f.querySelector('.com-pri'),er=f.querySelector('.com-e');if(b.disabled)return;b.disabled=true;b.textContent='Publicando…';er.textContent='';
-    try{const r=await comApi('/publicar',{tema:d.t,q:d.q,o:[d.o0,d.o1,d.o2],c:+d.c,porque:d.porque,ojo:d.ojo});lsSet('com-borrador','');COM.d.preguntas.unshift(r.pregunta);COM.men=0;aviso('Publicada');if(location.hash==='#comunidad'){comPinta();window.scrollTo(0,0)}}
+    try{const r=await comApi('/publicar',{tema:d.t,q:d.q,o:[d.o0,d.o1,d.o2],c:+d.c,porque:d.porque,ojo:d.ojo});lsSet('com-borrador','');COM.d.preguntas.unshift(r.pregunta);COM.men=0;aviso('Publicada');if(location.hash==='#comunidad'){comPinta();window.scrollTo(0,0)}comPuntos(r.pregunta.id)}
     catch(x){b.disabled=false;b.textContent='Publicar';er.textContent=x.message}}}
 let PANEL='personas';   // apartado abierto: se conserva al volver a pintar
 // Quién tiene los mazos de la plataforma. Si el servidor no responde, el botón no sale.

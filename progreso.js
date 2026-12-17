@@ -51,7 +51,9 @@
     const rs = Object.assign({}, R.rs, L.rs);
     // Cartas de prestigio: {p: la puesta, t: cuándo se puso, v: la última descubierta}. Gana la puesta más reciente; lo descubierto no se pierde.
     const a = L.carta, b = R.carta, carta = a && b ? { ...((b.t || 0) > (a.t || 0) ? b : a), v: Math.max(a.v || 0, b.v || 0) } : a || b;
-    return { stats, fallos, daily, start, guard, des, tir, gasto, tach, rs, ...(carta ? { carta } : {}) };
+    // Comunidad: semanas en que publicó y preguntas acertadas. La unión: aunque la pregunta se borre, sus puntos se quedan.
+    const com = L.com || R.com ? { p: { ...L.com?.p, ...R.com?.p }, a: { ...L.com?.a, ...R.com?.a } } : null;
+    return { stats, fallos, daily, start, guard, des, tir, gasto, tach, rs, ...(carta ? { carta } : {}), ...(com ? { com } : {}) };
   }
 
   root.Progreso = { ESPERA_NUBE, fusionar };
