@@ -1,7 +1,7 @@
 // Pestaña Test (17/12/2026): simulacro de 90 y preguntas por temas. Qué preguntas tocan y cuánto puntúan lo decide el servidor
 // (servidor/src/test.js) con las reglas de test-reglas.js; aquí se elige, se responde y se repasa.
 // La tanda abierta vive en este navegador y se guarda en cada respuesta; si al acabar no hay conexión, queda en cola y se envía después.
-import {BLOQUES,TEMAS,CUANTAS,MINUTOS,PREGUNTAS,corregir} from './test-reglas.js?v=1797533013';
+import {BLOQUES,TEMAS,CUANTAS,MINUTOS,PREGUNTAS,corregir} from './test-reglas.js?v=1797533076';
 
 const L='ABC',ic=(d,w=24)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IZ=ic('<path d="m15 5-7 7 7 7"/>'),DE=ic('<path d="m9 5 7 7-7 7"/>'),X=ic('<path d="M6 6l12 12M18 6 6 18"/>'),OK=ic('<path d="m5 12 5 5 9-10"/>',16),CH=ic('<path d="m9 6 6 6-6 6"/>',18),FL=ic('<path d="M6 21V4h12l-2.5 4L18 12H6"/>'),MP=ic('<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',20);
@@ -17,7 +17,7 @@ function papel(M){const n=M.length,C=n>45?3:2,F=Math.ceil(n/C),W=30+C*92;let g='
 const EJEMPLO=Array.from({length:PREGUNTAS},(_,i)=>({k:i<37&&i%11!==6?(i*7+(i>>2))%3:null}));
 const marcas=(r,fin)=>r.qs.map((q,i)=>({k:r.a[i]==null?null:r.ord[i].indexOf(r.a[i]),ok:fin||r.modo==='practica'&&r.a[i]!=null?r.ord[i].indexOf(q.c):null}));
 
-// h: lo que pone index.html → app, api(ruta,datos), leer(), guardar(x), esc, desc(clave,texto,botón), tachada(clave), tachar(clave), expl(q), img(q), premia(tanda,x,tras,desde), aviso(t), sinAcceso()
+// h: lo que pone index.html → app, api(ruta,datos), leer(), guardar(x), esc, desc(clave,texto,botón), tachada(clave), tachar(clave), expl(q), img(q), premia(tanda,x,desde), aviso(t), sinAcceso()
 export function crear(h){
   const {app,esc}=h,$=s=>app.querySelector(s),$$=s=>[...app.querySelectorAll(s)],ancho=()=>matchMedia('(min-width:1180px)').matches;
   // M: lo que se guarda → {sim, tema: tandas a medias · envios: acabadas sin enviar · d: última respuesta del servidor · aj: ajustes elegidos}
@@ -33,11 +33,11 @@ export function crear(h){
   // Cada 20 s se guarda el reloj: si el navegador se cierra de golpe, no se regala ni se pierde tiempo.
   setInterval(()=>{if(desde){para();anda()}},20000);
   document.addEventListener('visibilitychange',()=>document.hidden?para():(anda(),aqui()&&envia()));addEventListener('pagehide',para);
-  function deja(){para();document.body.classList.remove('tt-r');document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove());if(vista!=='portada'){vista='portada';R=null}}
+  function deja(){para();document.body.classList.remove('tt-r','tt-f');document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove());if(vista!=='portada'){vista='portada';R=null}}
   addEventListener('hashchange',()=>{if(!aqui())deja()});
 
   function ventana(html,titulo){const d=document.createElement('dialog');d.className='tt-d';d.dataset.noswipe='';if(titulo)d.setAttribute('aria-label',titulo);d.innerHTML=html;d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d}
-  const raiz=(html,c='')=>{app.innerHTML=`<div class="tt ${c}" ${c.includes('re')?'data-noswipe':''}>${html}</div>`;document.body.classList.toggle('tt-r',vista==='resp')};
+  const raiz=(html,c='')=>{app.innerHTML=`<div class="tt ${c}" ${c.includes('re')?'data-noswipe':''}>${html}</div>`;document.body.classList.toggle('tt-r',vista==='resp');document.body.classList.toggle('tt-f',vista==='fin')};
   const contestadas=r=>r.a.filter(x=>x!==null).length,nombre=r=>r.tipo==='sim'?'Simulacro':r.temas.length===1?r.temas[0]:r.temas.length+' temas';
   const interruptor=(k,ops,t)=>`<div class="tt-sg" data-aj="${k}" role="group" aria-label="${t}">${ops.map(([v,x])=>`<button type="button" data-v="${v}" aria-pressed="${M.aj[k]===v}">${x}</button>`).join('')}</div>`;
 
@@ -66,17 +66,17 @@ export function crear(h){
 
   // ----- Respondiendo
   function abre(r){R=r;vista='resp';anda();pregunta()}
-  const est=i=>{const a=R.a[i];return a!==null?(R.modo==='practica'?(a===R.qs[i].c?'ok':'ko'):'m'):R.vis.includes(i)&&i!==R.i?'bl':''};
+  const est=i=>{const a=R.a[i];return a!==null?(R.modo==='practica'||vista==='fin'?(a===R.qs[i].c?'ok':'ko'):'m'):vista==='fin'||R.vis.includes(i)&&i!==R.i?'bl':''};
   const DICE={ok:', acertada',ko:', fallada',m:', contestada',bl:', en blanco'};
   function hoja(){const n=R.qs.length,cd=n>45?3:2;return `<div class="tt-hj${n>45?'':' po'}" style="--rm:${Math.ceil(n/2)};--rd:${Math.ceil(n/cd)};--cd:${cd}">${R.a.map((a,i)=>{const e=est(i);
-    return `<button type="button" data-i="${i}" class="${e==='bl'?'bl':''}${R.dud.includes(i)?' d':''}" ${i===R.i?'aria-current="true"':''} aria-label="Pregunta ${i+1}${DICE[e]||''}${R.dud.includes(i)?', dudosa':''}"><b>${i+1}</b>${R.ord[i].map(o=>`<i class="${o===a?e:e==='ko'&&o===R.qs[i].c?'bu':''}"></i>`).join('')}</button>`}).join('')}</div>`}
+    return `<button type="button" data-i="${i}" class="${e==='bl'&&vista!=='fin'?'bl':''}${R.dud.includes(i)?' d':''}" ${i===R.i?'aria-current="true"':''} aria-label="Pregunta ${i+1}${DICE[e]||''}${R.dud.includes(i)?', dudosa':''}"><b>${i+1}</b>${R.ord[i].map(o=>`<i class="${o===a?e:(e==='ko'||e==='bl'&&vista==='fin')&&o===R.qs[i].c?'bu':''}"></i>`).join('')}</button>`}).join('')}</div>`}
   function cuenta(){const c={};R.a.forEach((_,i)=>{const e=est(i)||'q';c[e]=(c[e]||0)+1});const pr=R.modo==='practica';
     return `<ul class="tt-ct">${[...(pr?[['ok','Aciertos'],['ko','Fallos']]:[['m','Contestadas']]),['bl','En blanco'],['q','Por hacer']].map(([k,t])=>`<li><i class="${k}"></i>${t}<b>${c[k]||0}</b></li>`).join('')}${pr?'':`<li><i class="d"></i>Dudosas<b>${R.dud.length}</b></li>`}</ul>`}
   const acaba=()=>R.modo==='practica'?'Terminar':'Entregar';
   // Con preguntas sin responder, el propio botón pide confirmarlo.
   function pideEntrega(b,antes=()=>{}){b.onclick=()=>{const f=R.qs.length-contestadas(R);if(f&&!b.dataset.s){b.dataset.s=1;b.textContent=`${f===1?'Queda 1':'Quedan '+f} sin responder. ¿${acaba()}?`;b.classList.remove('sec');b.classList.add('ask');return}antes();entrega()}}
   function pregunta(quieta){const i=R.i,q=R.qs[i],n=R.qs.length,pr=R.modo==='practica',a=R.a[i],ya=pr&&a!==null,ult=i===n-1,hechas=contestadas(R);if(!R.vis.includes(i))R.vis.push(i);guarda();const y=scrollY;
-    raiz(`<div><div class="tt-rt"><button type="button" id="ttX" aria-label="Salir">${X}</button><b aria-label="Pregunta ${i+1} de ${n}">${i+1} <span>/ ${n}</span></b>${R.tipo==='sim'?`<time id="ttRj" role="timer" aria-label="Tiempo que queda">${reloj(queda(R))}</time>`:'<span></span>'}</div><div class="tt-rp" aria-hidden="true"><i style="transform:scaleX(${hechas/n})"></i></div>
+    raiz(`<div class="tt-q"><div class="tt-rt"><button type="button" id="ttX" aria-label="Salir">${X}</button><b aria-label="Pregunta ${i+1} de ${n}">${i+1} <span>/ ${n}</span></b>${R.tipo==='sim'?`<time id="ttRj" role="timer" aria-label="Tiempo que queda">${reloj(queda(R))}</time>`:'<span></span>'}</div><div class="tt-rp" aria-hidden="true"><i style="transform:scaleX(${hechas/n})"></i></div>
     <div class="tt-en"><p class="enun">${esc(q.q)}</p>${pr?'':`<button type="button" class="tt-du" id="ttDu" aria-pressed="${R.dud.includes(i)}" aria-label="Dudosa">${FL}</button>`}</div>${h.img(q)}
     <div class="tt-op" id="ttOp">${R.ord[i].map((o,k)=>{const c=`t${q.id}-${o}`,b=`<button type="button" class="op${ya?' rv'+(o===q.c?' okc':o===a?' koc':''):a===o?' sel':''}${!ya&&h.tachada(c)?' des':''}" data-o="${o}" ${ya?'disabled':`aria-pressed="${a===o}"`}><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}</span></button>`;return ya?`<div class="opx">${b}</div>`:h.desc(c,q.o[o],b)}).join('')}</div>${ya?`<div id="ttEx">${h.expl(q)}</div>`:''}
     <div class="tt-rn${ult?' fin':''}"><button type="button" id="ttAn" aria-label="Anterior" ${i?'':'disabled'}>${IZ}<span>Anterior</span></button><button type="button" class="ma" id="ttMa">${MP}${pr?'Preguntas':`${hechas} de ${n}`}</button><button type="button" id="ttSi" class="sg${ult||a!==null?' si':''}" ${ult?'':'aria-label="Siguiente"'}>${ult?acaba():`<span>Siguiente</span>${DE}`}</button></div></div>
@@ -87,30 +87,40 @@ export function crear(h){
     $('#ttX').onclick=salir;$('#ttAn').onclick=()=>ir(i-1);$('#ttMa').onclick=mapa;$('#ttSi').onclick=()=>!ult?ir(i+1):hechas===n?entrega():mapa()}
   function responde(o){const i=R.i;if(R.modo==='practica'&&R.a[i]!==null)return;R.a[i]=R.a[i]===o?null:o;pregunta(true);$(`#ttOp [data-o="${o}"]:not(:disabled)`)?.focus({preventScroll:true})}
   function ir(i){if(i<0||i>=R.qs.length)return;R.i=i;pregunta()}
-  function mapa(){const d=ventana(`${hoja()}<button type="button" class="btn${contestadas(R)<R.qs.length?' sec':''}">${acaba()}</button>`,'Preguntas');d.querySelectorAll('.tt-hj button').forEach(b=>b.onclick=()=>{d.close();ir(+b.dataset.i)});d.querySelector('[aria-current]').scrollIntoView({block:'center'});pideEntrega(d.querySelector('.btn'),()=>d.close())}
+  function mapa(){const fin=vista==='fin',d=ventana(hoja()+(fin?'':`<button type="button" class="btn${contestadas(R)<R.qs.length?' sec':''}">${acaba()}</button>`),'Preguntas');d.querySelectorAll('.tt-hj button').forEach(b=>b.onclick=()=>{d.close();fin?mira(+b.dataset.i):ir(+b.dataset.i)});d.querySelector('[aria-current]').scrollIntoView({block:'center'});if(!fin)pideEntrega(d.querySelector('.btn'),()=>d.close())}
   function salir(){const d=ventana(`<h2>¿Quieres salir?</h2><p>${R.reloj==='examen'?'El reloj sigue corriendo.':'Se guarda y sigues donde lo dejaste.'}</p><button type="button" class="btn">Seguir</button><button type="button" class="btn sec">Salir</button>`,'Salir'),[a,b]=d.querySelectorAll('.btn');a.onclick=()=>d.close();b.onclick=()=>{d.close();ap=R.tipo;deja();portada();scrollTo(0,0)}}
+  const pasa=k=>vista==='fin'?salta(k):ir(R.i+k);
   // Atajos: 1, 2 y 3 responden; las flechas cambian de pregunta.
-  document.addEventListener('keydown',e=>{if(vista!=='resp'||!aqui()||document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey||e.repeat&&!e.key.startsWith('Arrow'))return;
-    if(e.key==='ArrowLeft')ir(R.i-1);else if(e.key==='ArrowRight')ir(R.i+1);else if(e.key==='1'||e.key==='2'||e.key==='3')responde(R.ord[R.i][e.key-1]);else return;e.preventDefault()});
-  let t0=null;app.addEventListener('touchstart',e=>{t0=vista==='resp'&&aqui()&&e.touches.length===1?e.touches[0]:null},{passive:true});
-  app.addEventListener('touchend',e=>{if(!t0||vista!=='resp')return;const t=e.changedTouches[0],x=t.clientX-t0.clientX;if(Math.abs(x)>70&&Math.abs(t.clientY-t0.clientY)<45)ir(R.i+(x<0?1:-1))},{passive:true});
+  document.addEventListener('keydown',e=>{if(vista==='portada'||!aqui()||document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey||e.repeat&&!e.key.startsWith('Arrow'))return;
+    if(e.key==='ArrowLeft')pasa(-1);else if(e.key==='ArrowRight')pasa(1);else if(vista==='fin')return;else if(e.key==='1'||e.key==='2'||e.key==='3')responde(R.ord[R.i][e.key-1]);else return;e.preventDefault()});
+  let t0=null;app.addEventListener('touchstart',e=>{t0=aqui()&&e.target.closest('.tt-q')&&e.touches.length===1?e.touches[0]:null},{passive:true});
+  app.addEventListener('touchend',e=>{if(!t0||vista==='portada')return;const t=e.changedTouches[0],x=t.clientX-t0.clientX;if(Math.abs(x)>70&&Math.abs(t.clientY-t0.clientY)<45)pasa(x<0?1:-1)},{passive:true});
 
   // ----- Resultado
-  function entrega(){const r=R;document.querySelectorAll('dialog.tt-d').forEach(d=>d.close());desde=0;delete M[r.tipo];M.envios.push({id:r.id,a:r.a});guarda();vista='fin';r.ver='f';resultado();scrollTo(0,0);envia(r)}
+  function entrega(){const r=R;document.querySelectorAll('dialog.tt-d').forEach(d=>d.close());desde=0;delete M[r.tipo];M.envios.push({id:r.id,a:r.a});guarda();vista='fin';r.i=Math.max(0,r.a.findIndex((a,i)=>a!==r.qs[i].c));resultado();scrollTo(0,0);envia(r)}
   // Los puntos llegan cuando el servidor ha corregido la tanda. Si falla la conexión, se reintenta al volver a Test.
   async function envia(r){if(envia.va)return envia.va;envia.va=(async()=>{for(const x of [...M.envios]){
-      try{const p=await h.api('/acabar',x);M.envios=M.envios.filter(y=>y!==x);guarda();const mia=r?.id===x.id&&vista==='fin'&&aqui();h.premia(x.id,[p.dia,p.puntuan,p.respondidas],mia?$('.tt-nt'):null,mia?$('.tt-nt>b'):null)}
+      try{const p=await h.api('/acabar',x);M.envios=M.envios.filter(y=>y!==x);guarda();const mia=r?.id===x.id&&vista==='fin'&&aqui();h.premia(x.id,[p.dia,p.puntuan,p.respondidas],mia?$('.tt-nt>b'):null)}
       catch(e){if(e.estado===400||e.estado===404){M.envios=M.envios.filter(y=>y!==x);guarda();continue}if(r)h.aviso('Sin conexión: tus puntos se sumarán cuando vuelva.');break}}})();
     try{await envia.va}finally{envia.va=null}if(r)refresca()}
-  function resultado(){const r=R,n=r.qs.length,c=r.qs.map(q=>q.c),{ok,ko,bl,nota:x}=corregir(r.a,c),T={};
-    r.qs.forEach((q,i)=>{const t=T[q.t]||=[0,0];t[1]++;if(r.a[i]===q.c)t[0]++});if(!ko&&bl)r.ver='b';
+  // Arriba, la nota en una franja. Debajo se repasan de una en una las falladas y en blanco (o todas, si no hay ninguna); la hoja abre cualquiera.
+  const repaso=()=>{const m=R.qs.map((_,i)=>i).filter(i=>R.a[i]!==R.qs[i].c);return m.length?m:R.qs.map((_,i)=>i)};
+  const vecina=k=>{const l=repaso();return k>0?l.find(i=>i>R.i):l.filter(i=>i<R.i).pop()};
+  function salta(k){const i=vecina(k);if(i!==undefined)mira(i)}
+  function mira(i){R.i=i;const y=scrollY;resultado();const q=$('.tt-q').getBoundingClientRect().top+scrollY-12;scrollTo(0,Math.min(y,q))}
+  function resultado(){const r=R,n=r.qs.length,{ok,ko,bl,nota:x}=corregir(r.a,r.qs.map(q=>q.c)),i=r.i,q=r.qs[i],a=r.a[i],T={},l=repaso(),pos=l.indexOf(i),mal=ok<n;
+    r.qs.forEach((q,i)=>{const t=T[q.t]||=[0,0];t[1]++;if(r.a[i]===q.c)t[0]++});
     const B=Object.entries(BLOQUES).map(([g,l])=>{const t=Object.keys(l).filter(k=>T[k]).map(k=>[k,...T[k]]).sort((p,q)=>p[1]/p[2]-q[1]/q[2]);return [g,t.reduce((s,y)=>s+y[1],0),t.reduce((s,y)=>s+y[2],0),t]}).filter(b=>b[2]).sort((p,q)=>p[1]/p[2]-q[1]/q[2]);
-    const V=r.qs.map((q,i)=>({q,i,a:r.a[i]})).filter(y=>r.ver==='f'?y.a!==null&&y.a!==y.q.c:y.a===null),fila=(t,a,b)=>`<span>${t}</span><i style="--v:${a*100/b}%"></i><b>${a}/${b}</b>`;
-    raiz(`<h2 class="tt-tit">${esc(nombre(r))}</h2><section class="tt-hr tt-nt">${papel(marcas(r,true))}<b class="l${nota(x).length}" aria-label="Nota: ${nota(x)} sobre 10">${nota(x)}</b><div class="tt-co">${tri(ok,ko,bl)}<dl>${[[ok,'Aciertos'],[ko,'Fallos'],[bl,'En blanco']].map(([v,t])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl></div></section>
-    <h3 class="tt-h">Por temas</h3><section class="tt-pn">${B.map(([g,a,b,t])=>`<details class="tt-rg" ${B.length===1?'open':''}><summary>${fila(g,a,b)}${CH}</summary><ul>${t.map(y=>`<li>${fila(...y)}</li>`).join('')}</ul></details>`).join('')}</section>
-    ${ko+bl?`<h3 class="tt-h">Repaso</h3><div class="tt-re">${ko&&bl?`<div class="seg">${[['f','Fallos'],['b','En blanco']].map(([k,t])=>`<button type="button" data-k="${k}" class="${r.ver===k?'on':''}" aria-pressed="${r.ver===k}">${t}</button>`).join('')}</div>`:''}<section class="tt-pn">${V.map(({q,i,a})=>`<details class="tt-fa" data-i="${i}"><summary><b>${i+1}</b><span>${esc(q.q)}</span></summary><div>${h.img(q)}${r.ord[i].map((o,k)=>`<div class="op rv${o===q.c?' okc':o===a?' koc':''}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}</span></div>`).join('')}${h.expl(q)}</div></details>`).join('')}</section></div>`:''}
+    const fila=(t,a,b)=>`<span>${t}</span><i style="--v:${a*100/b}%"></i><b>${a}/${b}</b>`,abiertos=$$('.tt-rg[open]').map(d=>d.dataset.g);
+    raiz(`<section class="tt-nt"><button type="button" id="ttAtras" aria-label="Volver a Test">${IZ}</button><b aria-label="Nota: ${nota(x)} sobre 10">${nota(x)}</b><h2>${esc(nombre(r))}</h2><dl>${[[ok,'Aciertos','ok'],[ko,'Fallos','ko'],[bl,'En blanco','']].map(([v,t,c])=>`<div><dt><i class="${c}"></i>${t}</dt><dd>${v}</dd></div>`).join('')}</dl></section>${tri(ok,ko,bl)}
+    <div class="tt-fi"><div class="tt-q" data-noswipe><p class="tt-cu" role="status"><b>Pregunta ${i+1}</b>${mal&&pos>=0?`<span>${pos+1} de ${l.length} ${ko&&bl?'por repasar':ko?(l.length===1?'fallo':'fallos'):'en blanco'}</span>`:''}</p>
+      <p class="enun">${esc(q.q)}</p>${h.img(q)}<div class="tt-op">${r.ord[i].map((o,k)=>`<div class="op rv${o===q.c?' okc':o===a?' koc':''}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}</span>${o===a?'<span class="sr"> (tu respuesta)</span>':''}</div>`).join('')}</div><div id="ttEx">${h.expl(q)}</div>
+      <div class="tt-rn"><button type="button" id="ttAn" aria-label="${mal?'Fallo anterior':'Anterior'}" ${vecina(-1)===undefined?'disabled':''}>${IZ}<span>Anterior</span></button><button type="button" class="ma" id="ttMa">${MP}Preguntas</button><button type="button" class="sg si" id="ttSi" aria-label="${mal?'Fallo siguiente':'Siguiente'}" ${vecina(1)===undefined?'disabled':''}><span>Siguiente</span>${DE}</button></div></div>
+    <aside class="tt-pl" aria-label="Preguntas">${hoja()}</aside></div>
+    <h3 class="tt-h">Por temas</h3><section class="tt-pn">${B.map(([g,a,b,t])=>`<details class="tt-rg" data-g="${g}" ${B.length===1||abiertos.includes(g)?'open':''}><summary>${fila(g,a,b)}${CH}</summary><ul>${t.map(y=>`<li>${fila(...y)}</li>`).join('')}</ul></details>`).join('')}</section>
     <button type="button" class="btn tt-fin" id="ttVolver">Volver a Test</button>`);
-    $$('[data-k]').forEach(b=>b.onclick=()=>{r.ver=b.dataset.k;const y=scrollY,kn=$('.kn');resultado();if(kn)$('.tt-nt').after(kn);scrollTo(0,y)});$('#ttVolver').onclick=()=>{ap=r.tipo;R=null;portada();scrollTo(0,0)}}
+    h.terminos($('#ttEx'),q);$('#ttAn').onclick=()=>salta(-1);$('#ttSi').onclick=()=>salta(1);$('#ttMa').onclick=mapa;$$('.tt-pl .tt-hj button').forEach(b=>b.onclick=()=>mira(+b.dataset.i));
+    $('#ttVolver').onclick=$('#ttAtras').onclick=()=>{ap=r.tipo;R=null;portada();scrollTo(0,0)}}
 
   // ----- Datos del servidor: acceso, aciertos por tema y notas anteriores
   async function refresca(){try{const d=await h.api('');if(!d.acceso){deja();return h.sinAcceso()}const nuevo=JSON.stringify(d)!==JSON.stringify(M.d);M.d=d;guarda();if(nuevo&&aqui()&&vista==='portada'&&!document.querySelector('dialog[open]')&&!ocup){const y=scrollY;portada();scrollTo(0,y)}}catch(e){if(!M.d&&aqui()&&vista==='portada')h.aviso(e.message)}}
