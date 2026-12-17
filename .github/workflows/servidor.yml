@@ -3,7 +3,7 @@ name: Servidor (Cloudflare)
 on:
   push:
     branches: [cloudflare-prueba, main]
-    paths: ['servidor/**', 'dia.js', 'ranking.js', 'temario/mazos/**', 'scripts/mazos-servidor.mjs', '.github/workflows/servidor.yml']
+    paths: ['servidor/**', 'dia.js', 'ranking.js', 'test-reglas.js', 'temario/mazos/**', 'scripts/mazos-servidor.mjs', '.github/workflows/servidor.yml']
   workflow_dispatch:
 concurrency: { group: servidor, cancel-in-progress: false }
 jobs:

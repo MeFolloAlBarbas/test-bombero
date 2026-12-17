@@ -53,7 +53,9 @@
     const a = L.carta, b = R.carta, carta = a && b ? { ...((b.t || 0) > (a.t || 0) ? b : a), v: Math.max(a.v || 0, b.v || 0) } : a || b;
     // Comunidad: semanas en que publicó, preguntas acertadas y corazones dados. La unión: aunque la pregunta se borre, sus puntos se quedan.
     const com = L.com || R.com ? { p: { ...L.com?.p, ...R.com?.p }, a: { ...L.com?.a, ...R.com?.a }, m: { ...L.com?.m, ...R.com?.m } } : null;
-    return { stats, fallos, daily, start, guard, des, tir, gasto, tach, rs, ...(carta ? { carta } : {}), ...(com ? { com } : {}) };
+    // Tandas de la pestaña Test: la unión; cada una la corrige el servidor una sola vez.
+    const test = L.test || R.test ? { ...L.test, ...R.test } : null;
+    return { stats, fallos, daily, start, guard, des, tir, gasto, tach, rs, ...(carta ? { carta } : {}), ...(com ? { com } : {}), ...(test ? { test } : {}) };
   }
 
   root.Progreso = { ESPERA_NUBE, fusionar };
