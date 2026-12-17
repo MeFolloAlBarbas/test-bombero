@@ -64,7 +64,7 @@ Sombras: `--sh1`, de reposo (1–2 px), y `--sh2`, elevada (tarjeta de Entrar). 
 - **Arte ASCII** (tirada, Chulito, escudo y 50/50): los iconos de `PX.icons` dibujados con signos por `ascii.js`, siempre sobre un cuadro oscuro (`.asc`), también en el tema claro. Solo ahí.
 - **Avisos de comodines** (`.av`, función `avCom`): superficie neutra con borde completo, el dibujo a la izquierda, qué ha pasado y debajo qué supone. Sin fondos de color.
 - **Comodines guardados** (`.pila` y `.carta`): cartas que asoman una debajo de otra; con el cursor (o el primer toque) se despliegan hacia abajo. Sin números.
-- **Brasas** (`brasas.js`, 17/12): al ganar puntos, vuelan de la respuesta buena al anillo de Perfil, que avanza con cada una. Más puntos, más brasas (28 con 10, 76 con 30). Duran algo más de un segundo, no reciben toques y con «reducir movimiento» no salen. Solo para experiencia.
+- **Brasas** (`brasas.js`, 17/12): al ganar puntos, vuelan de la respuesta buena al anillo de Perfil, que avanza con cada una. Más puntos, más brasas (6 con 1, 28 con 10, 76 con 30). Duran algo más de un segundo, no reciben toques y con «reducir movimiento» no salen. Solo para experiencia.
 - Los números que se comparan llevan `tabular-nums`.
 
 ## Botones
