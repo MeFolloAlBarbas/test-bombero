@@ -1,5 +1,5 @@
-import {getAll,putOne,deleteOne,getOne,putMedia,getMedia,deleteMedia} from './storage.js?v=1797515870';
-import {zipStore,readZip,sha256} from './zip-reader.js?v=1797515870';
+import {getAll,putOne,deleteOne,getOne,putMedia,getMedia,deleteMedia} from './storage.js?v=1797516215';
+import {zipStore,readZip,sha256} from './zip-reader.js?v=1797516215';
 
 export const BACKUP_FORMAT='monkey-backup';
 export const DATA_STORES=['decks','notes','cards','templates','tags','reviews','daily','operations','tombstones','conflicts','settings','sessions','tasks','imports'];
