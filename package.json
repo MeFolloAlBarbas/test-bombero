@@ -5,6 +5,6 @@
   "scripts": {
     "test": "node --test tests/*.test.js",
     "navegador": "node tests/navegador/web.mjs",
-    "check": "node scripts/check-inline.mjs && for f in dia.js ranking.js progreso.js cartas.js cuenta.js banco.js temas.js texto.js ascii.js monkey/*.js firebase-messaging-sw.js tests/*.js tests/navegador/*.mjs servidor/src/*.js; do node --check \"$f\" || exit 1; done"
+    "check": "node scripts/check-inline.mjs && for f in dia.js ranking.js progreso.js cartas.js brasas.js cuenta.js banco.js temas.js texto.js ascii.js monkey/*.js firebase-messaging-sw.js tests/*.js tests/navegador/*.mjs servidor/src/*.js; do node --check \"$f\" || exit 1; done"
   }
 }
