@@ -137,6 +137,8 @@ Como mucho hay un botón principal por pantalla.
 
 ## Registro de cambios
 
+- **17/12/2026 · cartas de prestigio:** el único sitio con ilustración a todo color. Carta de 15 × 21 em con dibujo, número, foto, nombre y tres cifras; se inclina hacia el dedo y la luz lo sigue. En el ranking, el dibujo es el fondo de la fila de quien la lleva (54 px, radio 13 px, velo oscuro para que se lea el texto blanco); las demás filas no cambian. El favorito, sobre carta, en `#9fe6e8`. En Perfil, un carrusel: a la izquierda las ganadas, en el centro la que se está destapando (20 piezas) y a la derecha el mazo boca abajo de las que quedan; debajo, el nivel y su barra. Nunca casillas vacías (Pedro: «no me gusta la presentacion de los 10 huecos»). En la barra, un anillo fino alrededor de la foto de Perfil con el número de nivel, que se rellena si hay una carta por descubrir. El aviso de nivel va dentro de la explicación, nunca encima de la pregunta.
+- **17/12/2026:** la foto del ranking ya no estira su fila (medía 44 px de alto en vez de 30).
 - **17/12/2026:** el desempate pasa de cuentas a preguntas rápidas con las mismas piezas que la pregunta del día (tema, enunciado y opciones A, B y C). Sin emojis ni minijuegos dibujados. Con ratón, cada opción enseña su tecla (1, 2, 3). El enunciado reserva su altura: las opciones no se mueven.
 - **16/12/2026:** Monkey, Comunidad, Ranking y Perfil ya no llevan su nombre en grande: lo dice el menú. Queda un `h2.sr` para lectores de pantalla. En Comunidad, la onda y «Publicar» comparten fila.
 - **16/12/2026:** tarjetas de Monkey: cambio en seco y al instante, sin fundido (se probó el 16/12 y Pedro prefirió la velocidad de Anki); la imagen llega ya decodificada, sin salto de altura.

@@ -1,0 +1,45 @@
+// Cartas de prestigio (17/12/2026): reglas puras. Cuántos puntos tiene una persona, en qué nivel y prestigio está y qué carta enseña
+// en el ranking. Los puntos no se guardan: salen siempre del progreso (S), así no hay nada que sincronizar. Se carga en index.html como script normal (deja globalThis.Cartas) y en las pruebas con import.
+(function (root) {
+  'use strict';
+  const NOMBRES = ['', 'Duna', 'Marea', 'Cumbre', 'Tormenta', 'Ciudad', 'Aurora', 'Eclipse', 'Nebulosa', 'Oro', 'Prisma'];
+  const MAX = 10, NIVELES = 20;
+
+  const DESDE = '2026-12-14';   // se estrenaron el 17/12 contando esa semana entera (Pedro). Adelantar la fecha regala más; retrasarla quitaría cartas.
+
+  // De las preguntas del día desde DESDE: +10 por acertarla, +5 si se acierta después de haberla fallado o dejado en blanco, +20 por día
+  // completo. Repetir una ya acertada no suma y fallar nunca resta.
+  function puntos(S, byId, diaHecho) {
+    let t = 0;
+    for (const k in S.daily) {
+      if (k < DESDE) continue;
+      if (diaHecho(k)) t += 20;
+      for (const e of Object.values(S.daily[k])) {
+        const q = byId(e.id), s = (S.stats || {})[e.id] || {};
+        if (q ? e.a === q.c : s.ok && !s.ko) t += 10; else if (s.ok) t += 5;   // pregunta retirada del banco: vale lo que digan las estadísticas
+      }
+    }
+    return t;
+  }
+  const aciertos = S => Object.values(S.stats || {}).filter(s => s.ok).length;
+
+  // Cuánto cuesta cada carta (Pedro, 17/12): que cueste con solo las 50 gratuitas a la semana y vaya bien a quien responde a diario con la
+  // suscripción, con el examen en julio o agosto de 2027. La 1.ª, 620 puntos: una semana
+  // de las de ahora (72 preguntas, 70 % de aciertos). Cada una, 925 más que la anterior (unas 107 preguntas). El ritmo de cada perfil está en tests/cartas.test.js.
+  // Ya publicado, estos números solo pueden bajar: subirlos quitaría cartas ganadas.
+  const total = p => 620 + 925 * p;
+  const hasta = (p, k) => Math.round(total(p) * (0.4 * k + 0.6 * k * (k - 1) / (NIVELES - 1)) / NIVELES);
+  // p: cartas ganadas (0-10) · n: nivel (1-20; con las diez, sin tope) · de y a: puntos hechos y necesarios en este nivel
+  function nivel(x) {
+    let p = 0; while (p < MAX && x >= total(p)) x -= total(p++);
+    if (p === MAX) return { p, n: Math.floor(x / 450) + 1, de: x % 450, a: 450 };
+    let k = 0; while (x >= hasta(p, k + 1)) k++;
+    return { p, n: k + 1, de: x - hasta(p, k), a: hasta(p, k + 1) - hasta(p, k) };
+  }
+
+  // Lo que viaja en la fila del ranking: «carta.aciertos.racha». Lo escribe cada persona: lo que no tenga esa forma se ignora.
+  const escribir = (p, ok, r) => `${p}.${ok}.${r}`;
+  function leer(c) { const m = /^([1-9]|10)\.(\d{1,6})\.(\d{1,4})$/.exec(c || ''); return m && { p: +m[1], ok: +m[2], r: +m[3] }; }
+
+  root.Cartas = { NOMBRES, MAX, NIVELES, puntos, aciertos, nivel, escribir, leer };
+})(typeof window !== 'undefined' ? window : globalThis);

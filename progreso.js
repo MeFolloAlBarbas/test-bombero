@@ -49,7 +49,9 @@
     const tach = Object.assign({}, R.tach, L.tach);
     // Resúmenes semanales ya vistos (en cualquier dispositivo): la unión.
     const rs = Object.assign({}, R.rs, L.rs);
-    return { stats, fallos, daily, start, guard, des, tir, gasto, tach, rs };
+    // Cartas de prestigio: {p: la puesta, t: cuándo se puso, v: la última descubierta}. Gana la puesta más reciente; lo descubierto no se pierde.
+    const a = L.carta, b = R.carta, carta = a && b ? { ...((b.t || 0) > (a.t || 0) ? b : a), v: Math.max(a.v || 0, b.v || 0) } : a || b;
+    return { stats, fallos, daily, start, guard, des, tir, gasto, tach, rs, ...(carta ? { carta } : {}) };
   }
 
   root.Progreso = { ESPERA_NUBE, fusionar };
