@@ -283,6 +283,14 @@ export function crearSesion({ cache, base, reglas }) {
     fila.extended = Math.min(1, (fila.extended || 0) + parte); reabre();
     await escribe(cartas.map((c, i) => nuevaTarea(c, `extend:${c.id}`, { kind: c.phase === 'new' ? 'new' : 'advanced', dueAt: 0, order: ahora + i })), { sesion: true });
   }
+  // La tarjeta ha pasado a otro mazo (a su extensión o de vuelta): lo que le queda hoy va con ella. Si sigue en lo que se estudia sale la
+  // última; con «primera», la próxima (al deshacer). Vale también sin la sesión abierta.
+  async function mudar(carta, { primera = false } = {}) {
+    const todas = await getTasksForSession(base(), `${reglas.hoy()}:__global__`), suyas = todas.filter(t => t.cardId === carta.id && (t.status === 'pending' || t.status === 'waiting'));
+    const order = primera ? todas.reduce((n, t) => Math.min(n, t.order ?? 0), 0) - 1 : trasLaUltima(todas);
+    for (const t of suyas) { t.deckId = carta.deckId; t.order = order; }
+    await escribe(suyas);
+  }
   // Cambios llegados de otro dispositivo (Set de ids): lo ya respondido allí sale de la lista; lo que vence entra.
   async function conciliar(tocadas) {
     if (!fila || !tocadas?.size) return;
@@ -301,6 +309,6 @@ export function crearSesion({ cache, base, reglas }) {
     pendientes(await leer());   // se relee: si la tarea ya existía (hecha), la de antes queda sustituida
   }
 
-  return { abrir, cerrar, siguiente, prevista, responder, deshacer, activar, completarNuevas, mirarEsperas, buscarExtras, estudiarExtras, ampliar, conciliar,
+  return { abrir, cerrar, siguiente, prevista, responder, deshacer, activar, completarNuevas, mirarEsperas, buscarExtras, estudiarExtras, ampliar, mudar, conciliar,
     get fila() { return fila; }, get ambito() { return ambito; }, get tareas() { return tareas; }, get extras() { return extras; }, get proxima() { return proxima; } };
 }

@@ -210,3 +210,21 @@ test('el historial por tandas trae todas las respuestas una vez, y al abrir solo
   assert.deepEqual((await st.repasosDesde(db, 1023)).map(x => x.id).sort(), ['r23', 'r24']);
   db.close();
 });
+
+test('pasar la tarjeta a la extensión trae la siguiente; deshacer la devuelve la primera', async () => {
+  for (const enchufada of [false, true]) {
+    const { s, db, cache } = await monta([repaso('a'), repaso('b'), repaso('c')]);
+    await s.abrir(new Set(enchufada ? ['m1', 'ext'] : ['m1']));
+    const c = await s.siguiente(), mueve = async (deckId, op) => { const x = cache.cards.find(y => y.id === c.id); x.deckId = deckId; await st.putOne(db, 'cards', structuredClone(x)); await s.mudar(x, op); return s.siguiente(); };
+    let sig = await mueve('ext');
+    assert.notEqual(sig.id, c.id);
+    assert.equal((await mueve('m1', { primera: true })).id, c.id, 'deshacer');
+    sig = await mueve('ext');
+    const vistas = [];
+    while (sig && vistas.length < 10) { vistas.push(sig.id); [sig] = await estudia(s, sig, 'good'); }
+    assert.equal(vistas.length, enchufada ? 3 : 2);
+    if (enchufada) assert.equal(vistas[2], c.id, 'enchufada, sale la última');
+    else { await s.abrir(new Set(['ext'])); assert.equal((await s.siguiente()).id, c.id, 'sigue tocando hoy en la extensión'); }
+    db.close();
+  }
+});
