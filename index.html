@@ -1172,15 +1172,15 @@ function fsUseHTML(){const all=FSU.get(),days=Object.keys(all).sort().reverse().
 let APPCHECK=null;
 async function ponAppCheck(app,B){if(!window.FIREBASE_APPCHECK)return;
   try{const C=await import(B+'firebase-app-check.js'),c=C.initializeAppCheck(app,{provider:new C.ReCaptchaEnterpriseProvider(window.FIREBASE_APPCHECK),isTokenAutoRefreshEnabled:true});APPCHECK=async()=>(await C.getToken(c)).token}catch(e){console.warn('App Check',e)}}
-async function connect(){
+async function connect(){console.log('TZ connect');
   try{
     const cfg=window.FIREBASE_CONFIG;if(!cfg||!cfg.apiKey){syncNote='Falta configurar Firebase.';if(!run)render();return}
     const V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
-    const [{initializeApp},A,fs]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+    const [{initializeApp},A,fs]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);console.log('TZ modulos',String(initializeApp).slice(0,60));
     const appF=initializeApp(cfg);await ponAppCheck(appF,B);const auth=A.getAuth(appF),db=fs.getFirestore(appF);
     // Seguridad (11/12): si este navegador ya entró con Google se respeta esa sesión; si no, sesión anónima como siempre.
-    await auth.authStateReady();if(!auth.currentUser)await A.signInAnonymously(auth);
-    const u=auth.currentUser;
+    await auth.authStateReady();console.log('TZ auth lista',!!auth.currentUser);if(!auth.currentUser)await A.signInAnonymously(auth);
+    const u=auth.currentUser;console.log('TZ sesion');
     FS={fs:fsCount(fs),db,uid:u.uid,app:appF,B,auth,A,google:!u.isAnonymous};syncNote='';
     if(location.hash==='#ranking'&&!run)ranking();
     const {key,pid,nombre}=await CUENTA.recordar();NAME=nombre;
@@ -1190,10 +1190,10 @@ async function connect(){
     if(!run&&![...document.querySelectorAll('#nf input')].some(i=>i.value))render();   // al reconectar, sin borrar lo que se esté escribiendo para entrar
     setTimeout(estrenaCartas,2500);
     document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){await cargarSabotajes();await cargarLanzados();if(await CUENTA.leer()&&!run)render()}});
-  }catch(e){const primera=!syncNote;syncNote='No se ha podido conectar con la base de datos; el progreso queda en este navegador.';if(primera&&!run)render();
+  }catch(e){console.log('TZ error',e&&e.code,String(e&&e.message).slice(0,200));const primera=!syncNote;syncNote='No se ha podido conectar con la base de datos; el progreso queda en este navegador.';if(primera&&!run)render();
     if(FS?.bound||e?.code==='permission-denied')return;   // sin permiso, insistir solo gasta lecturas
     // Se vuelve a probar solo: al volver la red o, si el navegador no avisa, cada minuto.
-    const otra=()=>{clearTimeout(t);removeEventListener('online',otra);connect()},t=setTimeout(otra,Banco.REINTENTO);addEventListener('online',otra)}
+    console.log('TZ armada');const otra=()=>{console.log('TZ otra');clearTimeout(t);removeEventListener('online',otra);connect()},t=setTimeout(otra,Banco.REINTENTO);addEventListener('online',otra)}
 }
 
 function record(q,ok){
