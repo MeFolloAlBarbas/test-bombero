@@ -80,7 +80,7 @@ Como mucho hay un botón principal por pantalla.
 ## Componentes
 
 - **Cabecera**: mascota y nombre de la oposición como título (`--bc` 800, mayúsculas, sin fondo; con chevron SVG si se puede cambiar). Debajo, el selector de secciones: carril hundido `--card`, pestaña activa en `--surf` con sombra `--sh1` y la barra oblicua.
-- **Inicio con preguntas pendientes**: titular «Hola, Nombre» con la barra oblicua. Debajo, «Tienes N preguntas pendientes.» y después COMENZAR.
+- **Inicio con preguntas pendientes**: titular «Hola, Nombre» con la barra oblicua. Debajo, «Tienes **N preguntas** pendientes», con la misma letra y tamaño que la frase, y después COMENZAR.
 - **Inicio sin pendientes**: «Próxima pregunta en» y la cuenta atrás en metal (`--bc` 800, 72 px; 60 px si pasa de una hora), que se actualiza cada segundo y abre la pregunta al llegar a cero. Debajo, la tira de las horas del día (`.tira`): verde acierto, rojo fallo, gris en blanco y la siguiente con borde `--nvac` que late. Luego las tres cifras de cristal, la noticia (punto rojo, titular y chevron, sin rótulo) y el aviso de notificaciones en una fila (campana, «Activa los avisos» y ACTIVAR). El pie solo lleva Cambiar PIN · Cambiar nombre · Salir y «+ − × ÷».
 - **Pregunta**: fila de metadatos (píldora de tema y marcador) → enunciado → opciones → DEJAR EN BLANCO. En las preguntas del día no hay rótulo de hora ni fecha, ni barra de progreso (decisión del usuario, 9/12): la pregunta va sola. En simulacros y repasos, el rótulo dice «Pregunta N de M» y lleva barra.
 - **Opción**: superficie `--surf`, borde `--line`, radio 14 px, letra en una casilla de 30 px. Al pasar el dedo o el ratón, el borde se tiñe de `--nvac`. Correcta: tinte verde con la casilla `--okt`. Errónea elegida: tinte rojo con la casilla `--kot`. El porcentaje de votos va a la derecha con `tabular-nums`.
@@ -140,6 +140,7 @@ Como mucho hay un botón principal por pantalla.
 - **17/12/2026:** el desempate pasa de cuentas a preguntas rápidas con las mismas piezas que la pregunta del día (tema, enunciado y opciones A, B y C). Sin emojis ni minijuegos dibujados. Con ratón, cada opción enseña su tecla (1, 2, 3). El enunciado reserva su altura: las opciones no se mueven.
 - **16/12/2026:** Monkey, Comunidad, Ranking y Perfil ya no llevan su nombre en grande: lo dice el menú. Queda un `h2.sr` para lectores de pantalla. En Comunidad, la onda y «Publicar» comparten fila.
 - **16/12/2026:** tarjetas de Monkey: cambio en seco y al instante, sin fundido (se probó el 16/12 y Pedro prefirió la velocidad de Anki); la imagen llega ya decodificada, sin salto de altura.
+- **17/12/2026:** la × de descartar son dos barras oblicuas cortadas en plano, como la barra de la marca; la de atrás, atenuada. Al descartar, las dos en `--nvac`. El corazón de la Comunidad va sin óvalo ni fondo: solo el dibujo y su número.
 - **16/12/2026:** cada opción sin responder lleva una × a la derecha (Hoy y Comunidad). La tacha y la atenúa; otro toque lo quita. La opción tachada se puede elegir igual, y al responder desaparecen las × y los tachados.
 - **16/12/2026:** en la Comunidad, al responder, cada opción enseña qué porcentaje de la gente la eligió, con su barra, como en las preguntas del día (sustituye a «Acierta el N %»).
 - **16/12/2026:** la píldora de la oposición pasa a título sin fondo (Pedro: la píldora «no pega con la estética»).
