@@ -17,7 +17,7 @@ async function monta(cards, ajustes = {}, cambiaReglas = {}) {
   for (const c of cards) await st.putOne(db, 'cards', structuredClone(c));
   await st.putOne(db, 'meta', { key: 'deviceId', value: 'movil' });
   const plan = (cartas, day) => allocateDay({ cards: cartas, day, config: { ...cache.settings, capacityTarget: Infinity, capacityAdaptive: Infinity } });
-  const reglas = { hoy: () => HOY, descanso: () => false, vigente: f => f, empezadasHoy: () => cache.cards.filter(c => c.introducedDay === HOY && c.phase !== 'new').length, cupo: () => null, cupoLleno: () => false,
+  const reglas = { hoy: () => HOY, descanso: () => false, vigente: f => f, empezadasHoy: () => cache.cards.filter(c => c.introducedDay === HOY && c.phase !== 'new').length, cupo: () => null, limiteFijo: () => cache.settings.globalNewLimit ?? null, cupoLleno: () => false,
     todasLasNuevas: () => cache.settings.globalNewLimit == null, mazos: () => null, espera: () => false, esperan: () => null, noEsperar() {}, traer: async () => {}, planDeHoy: d => plan(cache.cards, d), repartirNuevas: (c, d) => plan(c, d).tasks, ...cambiaReglas };
   const s = crearSesion({ cache, base: () => db, reglas });
   return { db, cache, s, reglas, tareas: () => st.getAll(db, 'tasks'), carta: id => st.getOne(db, 'cards', id) };
@@ -179,4 +179,19 @@ test('salir justo al responder no pierde la respuesta; si falla el guardado, no 
   assert.deepEqual([structuredClone(cache), await carta(d.id), await tareas()], antes);
   assert.ok((await s.responder('good', d)).guardado, 'y se puede volver a intentar');
   db.close();
+});
+
+test('cambiar «Nuevas al día» con el día empezado ajusta la lista de hoy', async () => {
+  const mazos = ['m1', 'm2', 'm3'], todos = new Set(mazos), colec = () => mazos.flatMap(d => Array.from({ length: 200 }, (_, i) => nueva(d + i, { deckId: d })));
+  for (const [antes, ahora] of [[null, 100], [40, 100], [200, 100]]) {
+    const m = await monta(colec(), { globalNewLimit: antes });
+    await m.s.abrir(todos);
+    await estudia(m.s, await m.s.siguiente(), 'good');
+    m.s.cerrar(); m.cache.settings.globalNewLimit = ahora;
+    await m.s.abrir(todos);
+    const n = (await m.tareas()).filter(t => t.kind === 'new').length;
+    assert.ok(n >= 100 && n <= 101, `${antes} → ${ahora}: ${n}`);
+    m.s.cerrar(); await m.s.abrir(todos);
+    assert.equal((await m.tareas()).filter(t => t.kind === 'new').length, n, 'volver a entrar no cambia nada');
+  }
 });
