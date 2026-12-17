@@ -433,8 +433,8 @@ input:not([type=checkbox]):not([type=radio]):focus{outline:none;border-color:var
 /* Descartar una opción (16/12): la × la tacha sin anularla. Al responder, la opción queda :disabled y todo vuelve a su aspecto normal. */
 .opx{position:relative}.opx>:first-child:not(.vot){padding-right:50px}
 .opx .tx{position:absolute;right:3px;top:50%;width:44px;height:44px;min-height:0;margin:-22px 0 0;padding:0;display:grid;place-items:center;background:none;border:0;border-radius:12px;color:var(--mut);cursor:pointer;touch-action:manipulation}
-/* Dos barras oblicuas cortadas en plano, como la de la marca; al descartar se encienden las dos. */
-.opx .tx svg{width:20px;height:20px;transition:transform .15s}.opx .tx path:first-child{opacity:.5;transition:opacity .15s}.opx .tx:active svg{transform:scale(.8)}.opx .tx[aria-pressed=true]{color:var(--nvac)}.opx .tx[aria-pressed=true] path{opacity:1}@media(prefers-reduced-motion:reduce){.opx .tx :is(svg,path){transition:none}}@media(hover:hover){.opx .tx[aria-pressed=false]:hover{color:var(--ink)}}
+/* La letra de la opción, tachada (Pedro, 17/12); al descartar, la flecha de deshacer */
+.opx .tx b{position:relative;display:grid;place-items:center;width:22px;height:22px;font:500 15px/1 var(--bt)}.opx .tx b::after{content:"";position:absolute;left:1px;right:1px;top:50%;height:1.5px;margin-top:-.75px;background:currentColor}.opx .tx svg,.opx .tx[aria-pressed=true] b{display:none}.opx .tx[aria-pressed=true] svg{display:block;width:22px;height:22px}.opx .tx :is(b,svg){transition:transform .15s}.opx .tx:active :is(b,svg){transform:scale(.8)}@media(prefers-reduced-motion:reduce){.opx .tx :is(svg,b){transition:none}}@media(hover:hover){.opx .tx[aria-pressed=false]:hover{color:var(--ink)}}
 .opx>:disabled+.tx,.op.tach+.tx{display:none}
 .opx>:first-child>span{transition:opacity .18s,text-decoration-color .18s;text-decoration:line-through transparent}
 .opx>.des:not(:disabled)>span{opacity:.5;text-decoration-color:currentColor}.opx>.des>.ol{text-decoration:none}
@@ -867,13 +867,15 @@ header .tabs a,header .tabs a[aria-current]{min-height:52px;gap:15px;padding:0 1
 header .tabs a[aria-current]{font-weight:700}header .tabs a:hover{background:var(--card)}
 header .tabs a[href="#perfil"]{margin-top:auto}
 }
+/* La mascota y el título, solo en Hoy (Pedro, 17/12). En las demás oposiciones se quedan: ahí se cambia de una a otra */
+.sin-cab header .in>:is(.masc,.opo-wrap){display:none}.sin-cab header{padding-block:0}.sin-cab header .in{height:0;padding-bottom:0}
 /* Con la pestaña Test, Perfil es la foto de arriba a la derecha en el móvil (Pedro, 17/12) */
 @media(max-width:999px){
 .con-test header .in{justify-content:flex-start;flex-wrap:nowrap;padding-right:54px}.con-test header .opo{font-size:18px;text-align:left}
 .con-test header .in>a[href="#perfil"]{position:absolute;right:-4px;top:0;display:grid;place-items:center;width:44px;height:44px;font-size:0;text-decoration:none}
 .con-test header .in>a[href="#perfil"]::before{content:attr(data-ini);grid-area:1/1;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--foto,none) center/cover no-repeat #2f6f73;color:#fff;font:600 13px/1 var(--bt)}
 .con-test header .in>a[href="#perfil"] .aro{grid-area:1/1;place-self:center;margin:0}.con-test header .in>a[href="#perfil"] .aro svg{left:-18px;top:-18px;width:36px;height:36px}.con-test header .in>a[href="#perfil"] .aro b{left:8px;top:-22px}
-body:has(.tt) header .in>:is(.masc,.opo-wrap){display:none}body:has(.tt) header{padding-block:0}body:has(.tt) header .in{height:0;padding-bottom:0}body:has(.tt) header .in>a[href="#perfil"]{top:calc(env(safe-area-inset-top) + 15px);z-index:3}body:has(.tt) main{padding-top:calc(env(safe-area-inset-top) + 14px)}.tt>.sr+.seg{margin-right:56px}
+/* Sitio para la foto: lo primero de cada sección se queda a su izquierda */.con-test.sin-cab:not(:has(.tt,.pf)) main::before{content:"";float:right;width:52px;height:38px}.con-test.sin-cab main :is(.rkf,.empty,.esq:not(.com)),.con-test.sin-cab main>[aria-busy]{clear:right}body.sin-cab header .in>a[href="#perfil"]{top:calc(env(safe-area-inset-top) + 15px);z-index:3}body:has(.tt) main{padding-top:calc(env(safe-area-inset-top) + 14px)}.tt>.sr+.seg{margin-right:56px}
 }
 /* Al estudiar: en el móvil, sin barra; en el ordenador el menú lateral se queda y solo lo tapa la pantalla completa (Pedro, 16/12) */
 @media(max-width:999px){body:has(#app .monkey-app[data-view="study"]){--barra:0px}body:has(#app .monkey-app[data-view="study"]) header .tabs{display:none}}
@@ -1388,6 +1390,7 @@ function paintTabs(){
   else cur=h.startsWith('#tarjetas')?'#tarjetas':h.startsWith('#ranking')?'#ranking':h.startsWith('#admin')?'#admin':h==='#perfil'||h==='#comunidad'||h==='#test'?h:'#inicio';
   document.querySelectorAll('#tabs a,header a[href="#perfil"]').forEach(a=>a.getAttribute('href')===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   const pf=document.querySelector('header a[href="#perfil"]');if(pf){pf.dataset.ini=inicial();pintaAro(pf)}
+  document.body.classList.toggle('sin-cab',OPOID==='madrid'&&cur!=='#inicio');
 }
 // Test (17/12): solo para quien tiene acceso. Con ella, Perfil sale de la barra del móvil y pasa a la foto, arriba a la derecha; en el ordenador sigue abajo en el menú.
 const conTest=()=>OPOID==='madrid'&&!!PIDT()&&lsGet('test-si')===PIDT(),PIDT=()=>PID||lsGet('pid');
@@ -2183,7 +2186,7 @@ const comEsquina=t=>comSignos(36,3,(x,y)=>Math.max(0,x*1.1-y*.75-.1),comHash(t)%
 function comHTML(p){const v=p.c!=null,fin=v&&!p.suya,tot=(p.elegidas||[]).reduce((a,n)=>a+n,0),pct=i=>Math.round(p.elegidas[i]*100/tot)+' %';
   return `<article class="com-p" data-id="${p.id}" style="${comPal(p.t)}">${comEsquina(p.t)}<div class="com-a">${cara(p.pid,p.n,true)}<div><b>${esc(p.n)}</b><small>${esc(p.t)}</small></div><button type="button" class="com-mas" data-a="menu" aria-expanded="${COM.men===p.id}" aria-label="${p.suya?'Editar o borrar tu pregunta':'Denunciar'}">${comSvg('<path stroke-width="3" d="M5 12v.1M12 12v.1M19 12v.1"/>')}</button></div>
   ${COM.men!==p.id?'':p.suya?`<div class="com-men"><button type="button" data-a="editar">Editar las explicaciones</button><p>Si la borras, se pierden también sus respuestas y corazones. No se puede deshacer.</p><button type="button" data-a="borrar">Borrar</button><button type="button" data-a="menu">Cancelar</button></div>`:p.denunciada?'<div class="com-men"><p>Ya la has denunciado. La revisará el administrador.</p></div>':`<div class="com-men"><p>¿Por qué la denuncias?</p>${COM_MOT.map(m=>`<button type="button" data-a="denunciar" data-m="${m}">${m}</button>`).join('')}</div>`}
-  <h3>${esc(p.q)}</h3><div class="com-o">${(p.suya?[0,1,2]:comOrden(p)).map(i=>{const k=v&&i===p.c?'ok':v&&i===p.mia?'ko':'';const x='c'+p.id+'-'+i,b=`<button type="button" data-a="responder" data-o="${i}" class="${k||(!v&&DESC.has(x)?'des':'')}" ${v?'disabled':''}>${tot?`<i class="vb${COM.nueva===p.id?' sube':''}" style="width:${pct(i).replace(' ','')}"></i>`:''}<span>${esc(p.o[i])}</span>${k?`<span class="sr">${k==='ok'?'Correcta':'Tu respuesta, incorrecta'}</span>`:''}${tot?`<span class="vpc">${pct(i)}</span>`:''}</button>`;return v?b:opDesc(x,p.o[i],b)}).join('')}</div>
+  <h3>${esc(p.q)}</h3><div class="com-o">${(p.suya?[0,1,2]:comOrden(p)).map((i,j)=>{const k=v&&i===p.c?'ok':v&&i===p.mia?'ko':'';const x='c'+p.id+'-'+i,b=`<button type="button" data-a="responder" data-o="${i}" class="${k||(!v&&DESC.has(x)?'des':'')}" ${v?'disabled':''}>${tot?`<i class="vb${COM.nueva===p.id?' sube':''}" style="width:${pct(i).replace(' ','')}"></i>`:''}<span>${esc(p.o[i])}</span>${k?`<span class="sr">${k==='ok'?'Correcta':'Tu respuesta, incorrecta'}</span>`:''}${tot?`<span class="vpc">${pct(i)}</span>`:''}</button>`;return v?b:opDesc(x,p.o[i],b,'ABC'[j])}).join('')}</div>
   ${v?`<div class="com-v"><button type="button" data-a="votar" class="${COM.late===p.id?'late':''}" aria-label="Me gusta, ${p.si}" aria-pressed="${p.voto===1}" ${fin?'':'disabled'}>${comSvg(CORAZON)}${p.si}</button><button type="button" class="com-ex" data-a="explica" aria-expanded="${COM.exp.has(p.id)}">Explicación${comSvg('<path d="m6 9 6 6 6-6"/>')}</button>${p.resp?'':'<small>Sin respuestas aún</small>'}</div>${COM.exp.has(p.id)?`<div class="com-x"><div class="sec2 p"><h4>Por qué</h4><p>${esc(p.porque)}</p></div>${p.ojo?`<div class="sec2 o"><h4>Ojo</h4><p>${esc(p.ojo)}</p></div>`:''}</div>`:''}`:''}</article>`}
 // Última copia del muro en el dispositivo: sale al momento mientras el servidor contesta. Se borra al salir.
 const comGuarda=()=>setTimeout(()=>{if(COM.d&&COM.pid===PID)lsSet('com-copia',JSON.stringify({pid:PID,d:COM.d}))},0);
@@ -2422,9 +2425,9 @@ function drawRanking(){
   if(!RK.vista){const y=app.querySelector('.rkf .r.yo');if(y){RK.vista=1;const b=y.getBoundingClientRect();if(b.bottom>innerHeight-20||b.top<0)setTimeout(()=>y.scrollIntoView({block:'center',behavior:'smooth'}),350)}}
 }
 
-// Opciones descartadas con la ×: solo en memoria, para que sigan tachadas si la pantalla se vuelve a pintar.
+// Opciones descartadas: solo en memoria, para que sigan tachadas si la pantalla se vuelve a pintar.
 const DESC=new Set();
-const opDesc=(clave,texto,boton)=>`<div class="opx">${boton}<button type="button" class="tx" data-x="${clave}" aria-pressed="${DESC.has(clave)}" aria-label="Descartar: ${esc(texto)}">${comSvg('<path d="M14 4h5.5L10 20H4.5Z"/><path d="M4.5 4H10l9.5 16H14Z"/>','fill="currentColor" stroke="none"')}</button></div>`;
+const opDesc=(clave,texto,boton,letra)=>`<div class="opx">${boton}<button type="button" class="tx" data-x="${clave}" aria-pressed="${DESC.has(clave)}" aria-label="Descartar: ${esc(texto)}"><b aria-hidden="true">${letra}</b>${comSvg('<path d="M8.500 6 5 9.500 8.500 13"/><path d="M5 9.500h9a4.500 4.500 0 0 1 0 9h-3.500"/>').replace('stroke-width="2"','stroke-width="1.6"')}</button></div>`;
 app.addEventListener('click',e=>{const b=e.target.closest('.tx');if(!b)return;const k=b.dataset.x,on=!DESC.has(k);
   on?DESC.add(k):DESC.delete(k);b.setAttribute('aria-pressed',on);b.previousElementSibling.classList.toggle('des',on)});
 function start(mode,qs,ctx){const sab=mode==='dia'&&SAB.length&&qs[0]&&qs[0].o4?SAB[0]:null;run={mode,ctx,sab,qs:qs.map(q=>({q,ord:shuffle(sab?[0,1,2,3]:[0,1,2])})),i:0,ans:[],net:0};homeBtn.hidden=true;show()}
@@ -2446,7 +2449,7 @@ function show(){
   <div class="qhead2"><p class="meta">${esc(q.t)}${q.d==='difícil'?`<span class="chip">${run.mode==='dia'&&run.ctx&&run.ctx.h===20?'Máxima dificultad':'Difícil'}</span>`:''}</p><button class="bm${guardada(q.id)?' on':''}" id="bmk" aria-label="Guardar pregunta">${guardada(q.id)?'<span>Guardada</span>':''}${BMSVG}</button></div>
   <p class="enun">${esc(q.q)}</p>${qimg(q)}
   <div id="avq"></div>
-  <div id="ops">${ord.map((o,k)=>opDesc(q.id+'-'+o,OT(q,o),`<button class="op${DESC.has(q.id+'-'+o)?' des':''}" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="sr">${L[k]}. </span><span class="ot">${esc(OT(q,o))}</span></button>`)).join('')}</div>
+  <div id="ops">${ord.map((o,k)=>opDesc(q.id+'-'+o,OT(q,o),`<button class="op${DESC.has(q.id+'-'+o)?' des':''}" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="sr">${L[k]}. </span><span class="ot">${esc(OT(q,o))}</span></button>`,L[k])).join('')}</div>
   <div id="after"></div>
   <div class="nav" id="nav"><button class="btn sec" id="blank">Dejar en blanco</button></div>`;
   app.querySelectorAll('#ops .op').forEach(b=>b.onclick=()=>answer(+b.dataset.o));

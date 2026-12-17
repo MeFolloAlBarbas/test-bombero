@@ -53,7 +53,7 @@ body.tt-r::before{display:none}body.tt-r header .in>:not(.tabs,a){display:none}b
 .tt .enun{font-weight:400;letter-spacing:-.01em}
 .tt-op{display:grid;gap:10px;margin-bottom:20px}.tt .op.rv{display:flex}.tt .op.sel{border-color:var(--nvac);background:var(--nvacb)}.tt .op.sel .ol{background:var(--nvac);color:var(--bg)}.tt .op{min-height:56px;box-shadow:none;background:none}.tt .op.okc{background:var(--okb)}.tt .op.koc{background:var(--kob)}.tt .op:is(.okc,.koc){font-weight:500}
 .tt .op .ol{width:31px;height:31px;border:1.5px solid var(--aro);border-radius:50%;font:600 14.5px/1 var(--bt)}.tt .op:not(.sel,.okc,.koc) .ol{background:none}.tt .op.sel .ol,.tt .op:is(.okc,.koc) .ol{border-color:transparent}.tt .op:focus-visible{outline-color:var(--nvac)}
-@media(hover:hover){.tt .opx:not(:hover,:focus-within) .tx[aria-pressed=false]{opacity:.35}}
+@media(hover:hover){.tt .opx:not(:hover,:focus-within) .tx[aria-pressed=false]{opacity:.65}}
 .tt-rn{position:sticky;bottom:0;z-index:4;display:grid;grid-template-columns:56px 1fr 56px;gap:10px;padding:10px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 22%)}.tt-rn.fin{grid-template-columns:56px 1fr 1fr}
 .tt-rn button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0;border:1px solid var(--line);border-radius:26px;background:var(--surf);color:var(--ink);font:500 16px var(--bt);font-variant-numeric:tabular-nums;cursor:pointer}.tt-rn button:disabled{opacity:.35;cursor:default}.tt-rn .si{background:var(--nvac);border-color:var(--nvac);color:var(--bg)}.tt-rn span{display:none}
 @media(max-width:999px){.tt-rn{position:fixed;left:0;right:0;padding-inline:max(5vw,16px)}}
