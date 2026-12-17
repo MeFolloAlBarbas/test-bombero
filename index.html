@@ -1178,6 +1178,13 @@ function fsUseHTML(){const all=FSU.get(),days=Object.keys(all).sort().reverse().
 let APPCHECK=null;
 async function ponAppCheck(app,B){if(!window.FIREBASE_APPCHECK)return;
   try{const C=await import(B+'firebase-app-check.js'),c=C.initializeAppCheck(app,{provider:new C.ReCaptchaEnterpriseProvider(window.FIREBASE_APPCHECK),isTokenAutoRefreshEnabled:true});APPCHECK=async()=>(await C.getToken(c)).token}catch(e){console.warn('App Check',e)}}
+// Si los archivos de Firebase no bajaron al abrir, Chrome puede recordar el fallo y reintentar no sirve: con red, hay que recargar.
+// Nunca con algo a medias, y como mucho una vez cada 10 min por si el fallo es otro.
+async function recargaSiHayRed(){
+  if(!await fetch('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js',{cache:'no-store'}).then(r=>r.ok,()=>false))return;
+  if(FS||run||DSPJ||document.querySelector('.modal,dialog,.maq-ov,.com-f,#nvart.on,#terr-root,.monkey-app[data-view]:not([data-view=library])')||[...document.querySelectorAll('input:not([type=checkbox],[type=radio],[type=file]),textarea')].some(i=>i.value))return;
+  try{if(Date.now()-(+sessionStorage.getItem('bm-recarga')||0)<6e5)return;sessionStorage.setItem('bm-recarga',String(Date.now()))}catch(e){return}
+  location.reload()}
 async function connect(){
   try{
     const cfg=window.FIREBASE_CONFIG;if(!cfg||!cfg.apiKey){syncNote='Falta configurar Firebase.';if(!run)render();return}
@@ -1199,7 +1206,8 @@ async function connect(){
   }catch(e){const primera=!syncNote;syncNote='No se ha podido conectar con la base de datos; el progreso queda en este navegador.';if(primera&&!run)render();
     if(FS?.bound||e?.code==='permission-denied')return;   // sin permiso, insistir solo gasta lecturas
     // Se vuelve a probar solo: al volver la red o, si el navegador no avisa, cada minuto.
-    const otra=()=>{clearTimeout(t);removeEventListener('online',otra);connect()},t=setTimeout(otra,Banco.REINTENTO);addEventListener('online',otra)}
+    const otra=()=>{clearTimeout(t);removeEventListener('online',otra);connect()},t=setTimeout(otra,Banco.REINTENTO);addEventListener('online',otra);
+    if(!FS)recargaSiHayRed()}
 }
 
 function record(q,ok){
