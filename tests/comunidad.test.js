@@ -12,7 +12,7 @@ const otra=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLeng
 const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b=x=>Buffer.from(x).toString('base64url');
 async function sesion(uid,ahora=AHORA,{clave=par,...mas}={}){const t=b(JSON.stringify({alg:'RS256',kid:'k1'}))+'.'+b(JSON.stringify({aud:'test-bombero-7268b',iss:'https://securetoken.google.com/test-bombero-7268b',sub:uid,iat:ahora/1000-10,exp:ahora/1000+3600,...mas}));return t+'.'+b(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',clave.privateKey,new TextEncoder().encode(t))))}
 const FB={};for(const [u,p,n] of [['u1','p1','Marta'],['u2','p2','Iván'],['u3','p3','Lucía'],['u9','p9','Pedro']]){FB[`devices/${u}`]={pid:p,key:'k'+p};FB[`perfiles/k${p}`]={pid:p,nombre:n}}FB['admins/u9']={pid:'p9'};
-let lecturas=0;globalThis.fetch=async(u,o)=>{u=String(u);if(u.includes('/jwk/'))return Response.json({keys:[jwk]});lecturas++;assert.match(o.headers.authorization,/^Bearer /);const d=FB[decodeURIComponent(u.split('/documents/')[1])];return d?Response.json({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{stringValue:v}]))}):new Response('{}',{status:404})};
+let lecturas=0;const CHECKS=[];globalThis.fetch=async(u,o)=>{u=String(u);if(u.includes('/jwk/'))return Response.json({keys:[jwk]});lecturas++;assert.match(o.headers.authorization,/^Bearer /);CHECKS.push(o.headers['x-firebase-appcheck']);const d=FB[decodeURIComponent(u.split('/documents/')[1])];return d?Response.json({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{stringValue:v}]))}):new Response('{}',{status:404})};
 async function pide(n,ruta,datos,{ahora=AHORA,token,yo='p'+n}={}){token??=await sesion('u'+n,ahora);const h={authorization:'Bearer '+token,origin:'https://mefolloalbarbas.github.io'};
   const r=await srv.fetch(datos?new Request('https://x/comunidad'+ruta,{method:'POST',headers:h,body:JSON.stringify({yo,...datos})}):new Request(`https://x/comunidad${ruta}?yo=${yo}`,{headers:h}),env,{},()=>ahora);return {s:r.status,...await r.json()}}
 const P={tema:'Teoría del Fuego',q:'Qué incendios son de clase F?',o:['Aceites de cocina','Metales','Gases'],c:0,porque:'Arden a temperaturas muy altas.',ojo:''};
@@ -64,3 +64,8 @@ test('Firebase se consulta una vez cada pocas horas, y una etiqueta es solo text
   await pide(2,'');lecturas=0;await pide(2,'');assert.equal(lecturas,0);await pide(2,'',null,{ahora:AHORA+SEMANA+4*36e5});assert.equal(lecturas,4);
   const r=await pide(3,'/publicar',{...P,q:'<img src=x onerror=alert(1)> qué es?'});assert.equal(r.pregunta.q,'<img src=x onerror=alert(1)> qué es?');
 });
+
+test('el permiso de App Check de la persona llega a Firebase; sin él no se manda nada',async()=>{
+  const r=await import('../servidor/src/comunidad.js');for(const [manda,espera] of [['permiso',['permiso','permiso','permiso','permiso']],[null,[undefined,undefined,undefined,undefined]]]){CHECKS.length=0;
+    const h={authorization:'Bearer '+await sesion('u1',AHORA)};if(manda)h['x-firebase-appcheck']=manda;
+    await r.quien(new Request('https://x/',{headers:h}),{DB:{prepare:()=>({bind:()=>({first:async()=>null,run:async()=>{}})})}},'p1',AHORA);assert.deepEqual(CHECKS,espera);}});

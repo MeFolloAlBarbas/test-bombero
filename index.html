@@ -21,11 +21,9 @@
 <meta name="twitter:title" content="Test Bombero Madrid">
 <meta name="twitter:description" content="Entrenamiento diario tipo test para la oposición de Bombero Especialista del Ayuntamiento de Madrid: preguntas, repaso y ranking semanal.">
 <meta name="twitter:image" content="https://mefolloalbarbas.github.io/test-bombero/img/og-v4.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="stylesheet" href="monkey/monkey.css?v=1797490484">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fuentes/fuentes.css">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
 <link rel="apple-touch-icon" href="img/apple-touch-icon-v3.png">
@@ -751,7 +749,7 @@ header .tabs a[aria-current],.terr-seg button[aria-selected=true]{background:var
 .gbtn .gico{flex:none}
 .osep{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:2px 0}.osep:before,.osep:after{content:"";flex:1;height:1px;background:var(--line)}
 .protbox b:before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z'/%3E%3C/svg%3E")}
-.protbox .x{flex:none;background:none!important;color:var(--mut)!important;border:0;font-size:20px;line-height:1;padding:4px 6px;min-height:auto;cursor:pointer}
+.pushbox .x{flex:none;background:none!important;color:var(--mut)!important;border:0;font-size:20px;line-height:1;padding:4px 6px;min-height:auto;cursor:pointer}
 .btn.gprotb{display:inline-flex;align-items:center;gap:8px}.pushbox .gprotb span{display:inline;color:inherit;font-size:inherit}.pushbox.una .gprotb{padding-left:14px;padding-right:16px}.protbox>div{flex:1;min-width:0}.gprotb .gico{flex:none;background:#fff;border-radius:50%;padding:2px;box-sizing:content-box}
 /* Ranking: las filas dejan ver la brasa; tu fila es de cristal y se distingue sin «(tú)» */
 .rkf .r.z{background:color-mix(in srgb,var(--card) 72%,transparent)}
@@ -1085,11 +1083,12 @@ async function enablePush(silent){
   }catch(e){return 'No se ha podido activar los avisos. Inténtalo de nuevo.'}
 }
 function pushBox(){
-  const st=pushState();if(st==='on'||st==='off')return '';
-  if(st==='ask')return `<div class="pushbox una"><div><b>Activa los avisos</b><span id="pe" class="pe"></span></div><button class="btn" id="bPush">Activar</button></div>`;
-  return `<div class="pushbox"><div><b>Activa los avisos</b><span>${st==='denied'?'Tienes las notificaciones bloqueadas para esta web: actívalas en los ajustes del navegador.':'En iPhone: añade la web a la pantalla de inicio y ábrela desde ahí para poder recibir avisos.'}</span><span id="pe" class="pe"></span></div></div>`;
+  const st=pushState();if(st==='on'||st==='off'||Date.now()-(+lsGet('push-luego')||0)<30*864e5)return '';   // cerrado: un mes; mientras, se activan en Perfil
+  const x='<button class="x" id="bPushNo" aria-label="Ahora no">×</button>';
+  if(st==='ask')return `<div class="pushbox una"><div><b>Activa los avisos</b><span id="pe" class="pe"></span></div><button class="btn" id="bPush">Activar</button>${x}</div>`;
+  return `<div class="pushbox"><div><b>Activa los avisos</b><span>${st==='denied'?'Tienes las notificaciones bloqueadas para esta web: actívalas en los ajustes del navegador.':'En iPhone: añade la web a la pantalla de inicio y ábrela desde ahí para poder recibir avisos.'}</span><span id="pe" class="pe"></span></div>${x}</div>`;
 }
-function bindPush(){bindProt();const b=document.getElementById('bPush');if(b)b.onclick=async()=>{b.disabled=true;const r=await enablePush(false);b.disabled=false;if(r){const pe=document.getElementById('pe');pe.textContent=r}else render()}}
+function bindPush(){bindProt();const b=document.getElementById('bPush'),no=document.getElementById('bPushNo');if(no)no.onclick=()=>{lsSet('push-luego',String(Date.now()));render()};if(b)b.onclick=async()=>{b.disabled=true;const r=await enablePush(false);b.disabled=false;if(r){const pe=document.getElementById('pe');pe.textContent=r}else render()}}
 async function logout(){lsSet('foto','');lsSet('com-copia','');lsSet('foto-n','');lsSet('foto-p','');localStorage.removeItem('bm-rk-fotos');try{localStorage.removeItem(LS)}catch(e){}await CUENTA.salir();location.hash='';location.reload()}
 // ===== Contador de operaciones de Firebase (2/12): cuenta en este dispositivo lecturas, escrituras y eliminaciones por colección =====
 // Solo cuenta lo que pide la web; las lecturas que hacen las reglas de seguridad en el servidor no se ven desde aquí.
@@ -1116,12 +1115,17 @@ function fsUseHTML(){const all=FSU.get(),days=Object.keys(all).sort().reverse().
   return days.map(day=>{const o=all[day],cats=Object.entries(o).sort((a,b)=>(b[1][0]+b[1][1]*2)-(a[1][0]+a[1][1]*2)),t=cats.reduce((s,[,c])=>[s[0]+c[0],s[1]+c[1],s[2]+c[2]],[0,0,0]);
     return `<h4 class="sumh">${day===madrid().key?'Hoy':esc(day)} · ${t[0]} lecturas, ${t[1]} escrituras, ${t[2]} eliminaciones <small class="mut">(${(t[0]/L.r*100).toFixed(1)} % · ${(t[1]/L.w*100).toFixed(1)} % · ${(t[2]/L.d*100).toFixed(1)} % del límite diario)</small></h4>
     <table class="fsu"><tr><th>Colección</th><th>Lect.</th><th>Escr.</th><th>Elim.</th></tr>${cats.map(([k,c])=>`<tr><td>${esc(k)}</td><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td></tr>`).join('')}</table>`}).join('')}
+// App Check: Firebase solo atiende a esta web. Apagado mientras firebase-config.js no lleve la clave (window.FIREBASE_APPCHECK). Si falla, se
+// sigue sin él: quien decide si hace falta es la consola de Firebase («Aplicar»).
+let APPCHECK=null;
+async function ponAppCheck(app,B){if(!window.FIREBASE_APPCHECK)return;
+  try{const C=await import(B+'firebase-app-check.js'),c=C.initializeAppCheck(app,{provider:new C.ReCaptchaEnterpriseProvider(window.FIREBASE_APPCHECK),isTokenAutoRefreshEnabled:true});APPCHECK=async()=>(await C.getToken(c)).token}catch(e){console.warn('App Check',e)}}
 async function connect(){
   try{
     const cfg=window.FIREBASE_CONFIG;if(!cfg||!cfg.apiKey){syncNote='Falta configurar Firebase.';if(!run)render();return}
     const V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
     const [{initializeApp},A,fs]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
-    const appF=initializeApp(cfg),auth=A.getAuth(appF),db=fs.getFirestore(appF);
+    const appF=initializeApp(cfg);await ponAppCheck(appF,B);const auth=A.getAuth(appF),db=fs.getFirestore(appF);
     // Seguridad (11/12): si este navegador ya entró con Google se respeta esa sesión; si no, sesión anónima como siempre.
     await auth.authStateReady();if(!auth.currentUser)await A.signInAnonymously(auth);
     const u=auth.currentUser;
@@ -1214,11 +1218,12 @@ function perfil(){
   run=null;homeBtn.hidden=true;const prot=FS?FS.prot:lsGet('pid')&&lsGet('prot')===lsGet('pid'),t=document.documentElement.dataset.theme||'',foto=lsGet('foto');
   app.innerHTML=`<div class="perfil"><h2 class="sr">Perfil</h2><div class="pf-cara"><div class="pf-foto">${esc(inicial())}<label><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg><input type="file" id="pfFoto" accept="image/*" aria-label="Cambiar foto"></label></div><b>${esc(NAME)}</b>${foto?'<button type="button" id="pfQuita">Quitar foto</button>':''}</div>
   <div class="pf-tema" role="group" aria-label="Aspecto">${[['light','Día'],['dark','Noche'],['','Automático']].map(([v,n])=>`<button type="button" data-t="${v}" aria-pressed="${v===t}">${n}</button>`).join('')}</div>
-  <div class="pf-lista"><button type="button" id="chNom">Alias<span>${esc(NAME)}</span></button>${prot?'<div>Acceso<span>Protegido con Google</span></div>':'<button type="button" id="chName">Cambiar PIN</button>'}<a href="privacidad.html">Privacidad</a></div>
+  <div class="pf-lista"><button type="button" id="chNom">Alias<span>${esc(NAME)}</span></button>${prot?'<div>Acceso<span>Protegido con Google</span></div>':'<button type="button" id="chName">Cambiar PIN</button>'}${pushState()==='ask'?'<button type="button" id="pfPush">Avisos<span>Activar</span></button>':''}<a href="privacidad.html">Privacidad</a></div>
   <div class="pf-lista"><button type="button" class="sal" id="lo">Cerrar sesión</button></div></div>`;
   for(const b of app.querySelectorAll('.pf-tema button'))b.onclick=()=>{const r=document.documentElement,v=b.dataset.t;r.classList.add('tema-cambia');if(v)r.dataset.theme=v;else delete r.dataset.theme;try{v?localStorage.setItem('bm-tema',v):localStorage.removeItem('bm-tema')}catch(e){}
     for(const x of app.querySelectorAll('.pf-tema button'))x.setAttribute('aria-pressed',String(x===b));setTimeout(()=>r.classList.remove('tema-cambia'),450)};
   const pin=document.getElementById('chName'),quita=document.getElementById('pfQuita');if(pin)pin.onclick=()=>askName(true);
+  const av=document.getElementById('pfPush');if(av)av.onclick=async()=>{av.disabled=true;const r=await enablePush(false);render();aviso(r||'Avisos activados.')};
   document.getElementById('chNom').onclick=()=>askName('nombre');document.getElementById('lo').onclick=()=>logout();
   if(quita)quita.onclick=async()=>{ponFoto('');render();if(!await subeFoto(''))aviso('Quitada aquí. Se quitará del ranking cuando haya conexión.')};
   document.getElementById('pfFoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const im=await leeFoto(f);ponFoto(im);render();aviso(await subeFoto(im)?'Foto guardada. También se ve en el ranking.':'Foto guardada en este dispositivo.')}catch(x){aviso('Esa imagen no se puede abrir. Prueba con una foto JPG o PNG.')}};
@@ -1988,7 +1993,7 @@ const COM_NOTA='<p class="com-nota">La pregunta más votada gana la semana. El l
 const comApi=(ruta,datos)=>servidorApi('/comunidad'+ruta,datos,'La Comunidad no responde ahora.');
 async function servidorApi(ruta,datos,falla){
   if(!FS||!FS.bound||!PID)throw new Error('Conectando… Prueba en unos segundos.');
-  const h={authorization:'Bearer '+await FS.auth.currentUser.getIdToken()};let r;
+  const h={authorization:'Bearer '+await FS.auth.currentUser.getIdToken()},ac=APPCHECK&&await APPCHECK().catch(()=>'');let r;if(ac)h['x-firebase-appcheck']=ac;
   try{r=await fetch(API_URL+ruta+(datos?'':(ruta.includes('?')?'&':'?')+'yo='+encodeURIComponent(PID)),datos?{method:'POST',headers:{...h,'content-type':'application/json'},body:JSON.stringify({yo:PID,...datos})}:{headers:h,cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||falla);return j}
 // Mazos de la plataforma (monkey/plataforma.js y servidor/src/mazos.js).
