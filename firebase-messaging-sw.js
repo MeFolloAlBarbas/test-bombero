@@ -10,7 +10,7 @@ const APP_FILES = [
   'monkey/spell.js','monkey/spell-worker.js','monkey/vendor/typo/typo.mjs',
   'monkey/search.js','monkey/anki-import.js','monkey/anki-worker.js','monkey/sqlite-reader.js',
   'monkey/zip-reader.js','monkey/backup.js','monkey/media-utils.js','monkey/zstd-decoder.js',
-  'monkey/sync.js','monkey/plataforma.js','monkey/drive.js','monkey/reparto.js','monkey/guiado.js','monkey/mnemo.js','monkey/mnemo-palabras.json','monkey/anki-export.js','monkey/sqlite-writer.js','monkey/territorio.js','monkey/territorio-app.js','monkey/territorio-app.css',
+  'monkey/sync.js','monkey/plataforma.js','monkey/drive.js','monkey/reparto.js','monkey/mnemo.js','monkey/mnemo-palabras.json','monkey/anki-export.js','monkey/sqlite-writer.js','monkey/territorio.js','monkey/territorio-app.js','monkey/territorio-app.css',
   'monkey/coleccion.js','monkey/sesion.js','monkey/colores.js','monkey/note-types.js','monkey/encuadre.js',
   'texto.js','dia.js','progreso.js','banco.js','temas.js','cuenta.js','ranking.js','ascii.js',
   'monkey/vendor/zstd/wasm_exec.js','monkey/monkey.css',
