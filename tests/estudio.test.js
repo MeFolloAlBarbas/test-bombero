@@ -72,10 +72,12 @@ test('el turno entre dispositivos no retrasa el estudio: se pide aparte, se suel
 test('un mazo propio y vacío no sale en Bomberil; con tarjetas, con extensión o si es un tema, sí',()=>{
   const nodo=(id,children=[])=>({id,name:id,children}),decks=['acs α','vacio','propio','con-ext','ext','borradas'].map(id=>({id,name:id,...(id==='ext'?{extOf:'con-ext'}:{})}));
   const cache={decks,cards:[{deckId:'propio'},{deckId:'ext'},{deckId:'borradas',deletedAt:1}]},arbol=[nodo('carpeta',decks.map(d=>({...nodo(d.id),...d})))];
-  const b=new Function('cache','treeSnapshot','ordenTemas',`let temaCartas=new Map();const expandedDecks=null,idsBloque=null,BLOQUES=['','','',''];
-    ${['const claveMazo=','const extDe=','const extOculta=','function nodoVisible(','function conExt(','function scopeCon(','function cartasDe(','function bloques('].map(trozo).join('')}
-    function collectDesc(id){return [];}return bloques;`)(cache,arbol,{'acs α':1040});
-  assert.deepEqual(b()[1].map(d=>d.id),['acs α','propio','con-ext']);});
+  const monta=(admin,plataforma=[])=>new Function('cache','treeSnapshot','ordenTemas','window',`let temaCartas=new Map();const expandedDecks=null,idsBloque=null,BLOQUES=['','','',''];
+    ${['const claveMazo=','const extDe=','const extOculta=','function nodoVisible(','function conExt(','function scopeCon(','function cartasDe(','const soyAdmin=','function bloques('].map(trozo).join('')}
+    function collectDesc(id){return id==='carpeta'?['propio']:[];}return bloques;`)({...cache,plataforma:new Set(plataforma)},arbol,{'acs α':1040},{MonkeyContext:()=>({admin})})().map(l=>l.map(d=>d.id));
+  assert.deepEqual(monta(true)[1],['acs α','propio','con-ext']);
+  assert.deepEqual(monta(false),[['carpeta'],[],[],[]],'los mazos de otra persona no entran en las puertas, aunque se llamen como un tema');
+  arbol[0].children[0].collectionId='sk';assert.deepEqual(monta(false,['sk']),[['propio','con-ext'],['acs α'],[],[]],'los que da la plataforma, sí');});
 test('el resumen del día solo enseña aciertos y minutos si todo se ha respondido en este dispositivo',()=>{
   const pinta=otros=>new Function('cache',`const todayKey=()=>'${HOY}',dayNumbers=()=>({n:357,ok:11,min:0,dom:0});${trozo('function daySummaryHTML(')}return daySummaryHTML();`)({remoteDaily:{[HOY]:otros}});
   assert.match(pinta(0),/aciertos/);assert.match(pinta(348),/357/);assert.doesNotMatch(pinta(348),/aciertos|min</);});

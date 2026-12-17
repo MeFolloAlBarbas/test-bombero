@@ -43,7 +43,15 @@ await paso('todas las pantallas abren',async()=>{for(const h of ['#hoy','#rankin
 const cerradas=()=>pc.g.evaluate(()=>{const L=[...document.querySelectorAll('.mk-puerta')];L.forEach(b=>b.click());return L.map(b=>[b.disabled,b.querySelector('.tx').innerText.replace(/\s+/g,' ')].join());});
 const PROXIMAMENTE=['Bomberil','Legislación','Edificaciones'].map(n=>`true,${n} Próximamente`);
 await paso('sin los mazos del temario, las tres puertas salen cerradas',async()=>{await pc.monkey();assert.deepEqual(await cerradas(),PROXIMAMENTE);assert.equal(await pc.g.locator('.mk-puerta').count(),3,'no se entra');
-  await pc.importa();await pc.g.waitForSelector('.mk-puerta');assert.deepEqual(await cerradas(),PROXIMAMENTE,'un mazo propio no las abre');sinErrores();});
+  await pc.importa();await pc.g.waitForSelector('.mk-puerta');assert.deepEqual(await cerradas(),PROXIMAMENTE,'un mazo propio no las abre');
+  const nombre=await pc.g.evaluate(()=>document.querySelector('.mk-deck-name').innerText.trim().toLowerCase()),orden=o=>pc.g.evaluate(o=>localStorage.setItem('mk-orden-temas',JSON.stringify(o)),o);
+  await pc.g.route('**/indice.json*',r=>r.abort());await orden({[nombre]:1040});await pc.visible(false);await pc.g.reload();await pc.g.waitForTimeout(2500);await pc.limpia();await pc.monkey();await pc.g.waitForSelector('.mk-deck-row');
+  assert.deepEqual(await cerradas(),PROXIMAMENTE,'ni aunque se llame como un tema');
+  // El administrador sí los tiene dentro.
+  const adm=v=>pc.g.evaluate(v=>{localStorage.setItem('bm-test-v1-adm-si',v?'x|'+localStorage.getItem('bm-test-v1-pid'):'');},v),pinta=async()=>{await pc.accion('search');await pc.g.waitForTimeout(300);await pc.accion('library');await pc.g.waitForTimeout(400);};
+  await adm(true);await pinta();assert.equal(await pc.g.locator('.mk-puerta:not([disabled])').count(),1);assert.equal(await pc.g.locator('.mk-deck-row').count(),0);
+  if(process.env.CAPTURA)await pc.g.screenshot({path:process.env.CAPTURA});
+  await adm(false);await pinta();assert.deepEqual(await cerradas(),PROXIMAMENTE);await orden({});await pc.g.unroute('**/indice.json*');sinErrores();});
 await paso('importar un mazo',async()=>{await pc.monkey();await pc.importa();assert.match(await pc.texto('.mk-deck-row'),/Mazo de prueba.*30/);sinErrores();});
 await paso('estudiar, deshacer y editar',async()=>{await pc.estudia();for(const n of ['good','again','hard','good'])await pc.responde(n);let d=await pc.datos();assert.equal(d.respuestas,4);assert.equal(d.estudiadas.length,4);
   await pc.accion('undo-answer');await pc.g.waitForTimeout(500);assert.equal((await pc.datos()).respuestas,3,'deshacer quita la respuesta');await pc.responde('good');
