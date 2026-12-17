@@ -93,3 +93,8 @@ dialog.tt-d{width:min(460px,calc(100vw - 24px));max-height:88dvh;padding:20px;bo
 .tt-rg ul{padding:0 0 10px!important}.tt-rg li{min-height:38px;font-size:15px;color:var(--mut)}.tt-rg li b{font-weight:400;color:var(--ink)}.tt-rg li i{opacity:.75}@media(max-width:480px){.tt-rg summary,.tt-rg li{grid-template-columns:minmax(0,1fr) 20% 50px 18px;gap:10px}}
 .tt .tt-fin{display:block;margin:26px auto 0}
 @media(prefers-reduced-motion:reduce){.tt-bq svg,.tt-rg svg{transition:none}}
+/* Portada en el ordenador sin barra de desplazamiento: lo que le falta de alto a la ventana (--k) se reparte entre la nota, la línea, los bloques y los márgenes */
+@media(min-width:1000px){main:has(.tt-hr){--k:clamp(0px,(760px - 100dvh)*1.4,224px);padding-bottom:calc(56px - var(--k)*.14)}main:has(.tt-li){--k:clamp(0px,950px - 100dvh,320px)}
+  .tt-hr{padding-top:calc(14px - var(--k)*.04)}.tt-num{font-size:calc(168px - var(--k)*.22)}.tt-no{font-size:calc(76px - var(--k)*.08)}
+  .tt-li{margin-top:calc(44px - var(--k)*.08);padding-top:calc(30px - var(--k)*.03)}.tt-li>div{height:calc(104px - var(--k)*.17)}
+  .tt-hr~.tt-bl{margin-top:calc(48px - var(--k)*.07)!important}.tt-li+.tt-bl{margin-top:calc(74px - var(--k)*.07)!important}.tt-hr~.tt-bl li{min-height:calc(54px - var(--k)*.055)}}
