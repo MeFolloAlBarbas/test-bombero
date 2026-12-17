@@ -14,11 +14,13 @@ service cloud.firestore {
     match /perfiles/{key} {
       allow get: if request.auth != null && (resource == null || libre(resource.data.pid) || isAdmin());
       allow create: if request.auth != null && !vetado() && !bloqueado(request.resource.data.pid)
-        && (!exists(/databases/$(database)/documents/ranking/$(request.resource.data.pid))
-            || get(/databases/$(database)/documents/devices/$(request.auth.uid)).data.pid == request.resource.data.pid
-            || isAdmin())
+        // Con el identificador de otra persona no se puede crear un perfil: solo sus dispositivos (o el administrador).
+        && (isAdmin() || (!exists(/databases/$(database)/documents/ranking/$(request.resource.data.pid))
+              && !exists(/databases/$(database)/documents/copias/$(request.resource.data.pid)))
+            || get(/databases/$(database)/documents/devices/$(request.auth.uid)).data.pid == request.resource.data.pid)
         && (libre(request.resource.data.pid) || isAdmin());
       allow update: if request.auth != null && !vetado() && !bloqueado(resource.data.pid)
+        && resource.data.get('movido', false) != true   // PIN o nombre antiguos: no se pueden volver a activar
         && request.resource.data.pid == resource.data.pid && libre(resource.data.pid);
       allow list, delete: if false;
     }
@@ -31,10 +33,13 @@ service cloud.firestore {
     }
     // Cada dispositivo apunta al perfil con el que ha entrado.
     match /devices/{uid} {
-      allow read: if (request.auth != null && request.auth.uid == uid) || isAdmin();
-      allow write: if request.auth != null && request.auth.uid == uid && !vetado()
+      allow get: if (request.auth != null && request.auth.uid == uid) || isAdmin();
+      // Al cambiar el PIN o el nombre, tus otros dispositivos se sueltan: se buscan por tu pid y se borran.
+      allow list, delete: if isAdmin() || (request.auth != null && resource.data.pid == miPid());
+      allow create, update: if request.auth != null && request.auth.uid == uid && !vetado()
         && !bloqueado(request.resource.data.pid)
         && get(/databases/$(database)/documents/perfiles/$(request.resource.data.key)).data.pid == request.resource.data.pid
+        && get(/databases/$(database)/documents/perfiles/$(request.resource.data.key)).data.get('movido', false) != true
         && libre(request.resource.data.pid);
     }
     // Dueño de cada perfil protegido. Se crea una sola vez, desde un dispositivo ya vinculado a ese perfil y con sesión de Google.
