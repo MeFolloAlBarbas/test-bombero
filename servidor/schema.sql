@@ -1,6 +1,8 @@
 -- Base de datos del servidor (D1). Preguntas del día y su calendario.
 CREATE TABLE IF NOT EXISTS preguntas (id INTEGER PRIMARY KEY, j TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS plan (fecha TEXT PRIMARY KEY, ids TEXT NOT NULL);
+-- Desempate del ranking (17/12/2026): las 50 preguntas de cada semana (su lunes), en JSON.
+CREATE TABLE IF NOT EXISTS desempate (semana TEXT PRIMARY KEY, j TEXT NOT NULL);
 -- Comunidad (16/12/2026). com_gente recuerda unas horas a qué perfil pertenece cada sesión.
 CREATE TABLE IF NOT EXISTS com_gente (uid TEXT PRIMARY KEY, pid TEXT NOT NULL, nombre TEXT NOT NULL, t INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS com_gente_pid ON com_gente (pid, t);
