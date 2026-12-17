@@ -126,6 +126,10 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-study-top{display:flex;align-items:center;gap:8px}
 .mk-study-top>strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mk-study-top .mk-study-secondary{display:flex;gap:6px;margin:0;justify-content:flex-end}
+.mk-study-secondary .mk-icon:disabled{opacity:.35}.mk-study-top button{touch-action:manipulation}
+/* Móvil: los botones arriba, siempre en el mismo sitio; el nombre del mazo, entero, debajo */
+@media(max-width:600px){.mk-study-top:has(.mk-varia){flex-wrap:wrap;gap:6px 4px;margin-bottom:8px}.mk-study-top .mk-study-secondary{gap:4px}.mk-study-top .mk-study-secondary:not(.mk-varia){flex:none;margin-left:auto}.mk-study-top:has(.mk-varia) .mk-back{padding-right:0}
+#app .monkey-app[data-view] .mk-study-top>strong:has(+.mk-varia){order:1;display:block;flex:1 1 40%;height:20px;line-height:20px;white-space:nowrap}.mk-varia{order:2;flex:none;height:20px;align-items:center}.monkey-app .mk-varia button{min-height:0;height:28px}.monkey-app .mk-varia .mk-icon{width:32px;min-width:32px}.monkey-app .mk-varia .mk-pasar-par>span{min-width:38px;padding:0 5px}}
 .mk-fmt{position:fixed;z-index:1000;display:flex;gap:4px;padding:5px;border-radius:10px;background:#262626;border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 20px rgba(0,0,0,.45)}.mk-fmt button{font:700 15px system-ui,sans-serif;min-width:34px;height:32px;border:0;border-radius:7px;background:#333;cursor:pointer}.mk-fmt button:last-child{color:#ddd;font-weight:400}
 .monkey-app .mk-week{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .monkey-app .mk-week label{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:4px}.monkey-app .mk-week select{width:100%;min-width:0}
