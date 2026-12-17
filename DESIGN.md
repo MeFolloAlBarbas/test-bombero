@@ -42,8 +42,8 @@ Es una aplicación de trabajo, así que el diseño se nota en la precisión: ali
 | `--mut` | #566768 | #97a8a8 | Texto secundario y rótulos |
 | `--nvac` | #2f6f73 | #8fc9cb | **Acción y marca** |
 | `--nvacb` | 10 % de `--nvac` | 12 % | Tintes de marca: tu fila, píldora de tema, anillo de foco |
-| `--okb / --okt / --okl` | verdes | verdes (fondo #18280f) | Acierto y «Por qué» |
-| `--kob / --kot / --kol` | rojos | rojos (fondo #2f1617) | Fallo y «Ojo» |
+| `--okb / --okt / --okl` | verdes | verdes (fondo #10281b) | Acierto y «Por qué» |
+| `--kob / --kot / --kol` | rojos | rojos (fondo #3a1719) | Fallo y «Ojo» |
 | `--inb / --int / --inl` | azules | azules (fondo #14263a) | «Qué es» |
 | `--wab / --wat / --wal` | ámbar | ámbar (fondo #2d2110) | «Para recordar» y avisos |
 | `--hl` | #fdeeb0 | #5a4a12 | `<mark>` de datos clave |
@@ -90,6 +90,7 @@ Como mucho hay un botón principal por pantalla.
 - **Avisos**: tinte ámbar, borde completo suave e icono de campana SVG.
 - **Mensajes del ranking** (`charla.js`, `.ch`, 17/12): se abren al tocar el nombre, sin título ni ventana; desde 1280 px de ancho, al lado de la fila, y por debajo, dentro de ella. Los tuyos a la derecha en `--nvac`, los del otro a la izquierda en `--card`. Junto al nombre, un bocadillo solo si hay algo: lleno (nuevo), en línea (sin contestar) o gris (esperas respuesta). Punto en la pestaña Ranking si hay algo nuevo. Una campana para silenciar.
 - **Hoy con un poco de Test** (18/12): enunciado más grande y fino, letras A/B/C sin caja, botones en píldora con letra normal (también «Comenzar»), y Fallos, Parecidos, Erratas y Normas con líneas finas en vez de cajas. Ranking y Comunidad vuelven a los iconos de línea.
+- **Acierto y fallo: esmeralda y coral** (Pedro, 18/12, 00:16). Claro: verde #18a058, rojo #e5484d. Oscuro: #2fbf71 y #f2555a. Sustituyen al verde oliva #639922 y al rojo #e24b4a.
 - **Laboratorio**: selector de apartados igual que el de secciones (pestaña activa con barra oblicua). Las tarjetas de Fallos son `--surf` con radio 18 px y sombra `--sh2`.
 - **Monkey**: la misma voz. Título y cabeceras en `--bc` mayúsculas, botones de icono de 44 px sobre `--surf`, botones principales en `--nvac` y estado vacío en tarjeta.
 - **Días anteriores** (`#historial`): titular con barra oblicua y media de netas por día. Los días se agrupan por semanas, con el total de cada semana. Cada día es una casilla con el día, sus netas y 12 puntos, uno por hora (verde acierto, rojo fallo, gris en blanco, apagado sin responder). Sin leyenda: los colores se entienden solos.
