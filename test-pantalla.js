@@ -18,7 +18,7 @@ function linea(A){const V=A.map(notaDe),lo=Math.min(...V),hi=Math.max(...V),al=M
 // Los seis bloques. F: [[bloque, texto, tanto por ciento de la barra o null, cifra]]
 const bloques=F=>`<ul class="tt-bl">${F.map(([g,t,v,c])=>`<li${v===null?' class="sin"':''}>${g}<span>${t}</span>${v===null?'':`<i style="--v:${v}%"></i><b>${c}</b>`}</li>`).join('')}</ul>`;
 
-// h: lo que pone index.html → app, api(ruta,datos), leer(), guardar(x), esc, desc(clave,texto,botón), tachada(clave), tachar(clave), expl(q), img(q), premia(tanda,x,desde), aviso(t), sinAcceso()
+// h: lo que pone index.html → app, api(ruta,datos), leer(), guardar(x), esc, desc(clave,texto,botón,letra), tachada(clave), tachar(clave), expl(q), img(q), premia(tanda,x,desde), aviso(t), sinAcceso()
 export function crear(h){
   const {app,esc}=h,$=s=>app.querySelector(s),$$=s=>[...app.querySelectorAll(s)],ancho=()=>matchMedia('(min-width:1180px)').matches;
   // M: lo que se guarda → {sim, tema: tandas a medias · envios: acabadas sin enviar · d: última respuesta del servidor · aj: ajustes elegidos}
@@ -54,7 +54,7 @@ export function crear(h){
   // Lo que cae en el examen, por bloques, con tu porcentaje de aciertos.
   const examen=()=>bloques(Object.entries(BLOQUES).map(([g,T])=>{const p=pct(Object.keys(T));return [g,Object.values(T).reduce((a,x)=>a+x)+' preguntas',pct(TEMAS)===null?null:p||0,p===null?'–':p+' %']}));
   // Sin simulacros hechos, en el sitio de la nota va lo que es un simulacro.
-  function ultima(A){const u=A[A.length-1],p=A[A.length-2];if(!u)return `<h3 class="tt-no">${PREGUNTAS} preguntas, <br>${MINUTOS} minutos</h3><p class="tt-su">Cada fallo resta 0,33</p>`;
+  function ultima(A){const u=A[A.length-1],p=A[A.length-2];if(!u)return `<h3 class="tt-no">${PREGUNTAS} preguntas<br>${MINUTOS} minutos</h3><p class="tt-su">Cada fallo resta 0,33</p>`;
     const d=p?Math.round(notaDe(u)*100)-Math.round(notaDe(p)*100):0,q=p&&(p.dia===u.dia?'el anterior':'el '+fecha(p.dia));
     return cifra(nota(notaDe(u)),gira)+`<p class="tt-su">${!p?fecha(u.dia):d?`<b${d>0?' class="mas"':''}>${nota(Math.abs(d)/100)} ${d>0?'más':'menos'}</b> que ${q}`:'Igual que '+q}</p>`}
   function portada(){vista='portada';const sim=ap==='sim',r=M[ap],N=CUANTAS(SEL.size),antes=[...M.d?.antes||[]].reverse();if(!N.includes(M.aj.n))M.aj.n=20;
@@ -89,7 +89,7 @@ export function crear(h){
   function pregunta(quieta){const i=R.i,q=R.qs[i],n=R.qs.length,pr=R.modo==='practica',a=R.a[i],ya=pr&&a!==null,ult=i===n-1,hechas=contestadas(R);if(!R.vis.includes(i))R.vis.push(i);guarda();const y=scrollY;
     raiz(`<div class="tt-q"><div class="tt-rt"><button type="button" id="ttX" aria-label="Salir">${X}</button><b aria-label="Pregunta ${i+1} de ${n}">${i+1} <span>/ ${n}</span></b>${R.tipo==='sim'?`<div><time id="ttRj" role="timer" aria-label="Tiempo que queda">${reloj(queda(R))}</time><button type="button" id="ttPa" aria-label="Pausa">${PA}</button></div>`:'<span></span>'}</div><div class="tt-rp" aria-hidden="true"><i style="transform:scaleX(${hechas/n})"></i></div>
     <div class="tt-en"><p class="enun">${esc(q.q)}</p>${pr?'':`<button type="button" class="tt-du" id="ttDu" aria-pressed="${R.dud.includes(i)}" aria-label="Dudosa">${FL}</button>`}</div>${h.img(q)}
-    <div class="tt-op" id="ttOp">${R.ord[i].map((o,k)=>{const c=`t${q.id}-${o}`,b=`<button type="button" class="op${ya?' rv'+(o===q.c?' okc':o===a?' koc':''):a===o?' sel':''}${!ya&&h.tachada(c)?' des':''}" data-o="${o}" ${ya?'disabled':`aria-pressed="${a===o}"`}><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}</span></button>`;return ya?`<div class="opx">${b}</div>`:h.desc(c,q.o[o],b)}).join('')}</div>${ya?`<div id="ttEx">${h.expl(q)}</div>`:''}
+    <div class="tt-op" id="ttOp">${R.ord[i].map((o,k)=>{const c=`t${q.id}-${o}`,b=`<button type="button" class="op${ya?' rv'+(o===q.c?' okc':o===a?' koc':''):a===o?' sel':''}${!ya&&h.tachada(c)?' des':''}" data-o="${o}" ${ya?'disabled':`aria-pressed="${a===o}"`}><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}</span></button>`;return ya?`<div class="opx">${b}</div>`:h.desc(c,q.o[o],b,L[k])}).join('')}</div>${ya?`<div id="ttEx">${h.expl(q)}</div>`:''}
     <div class="tt-rn${ult?' fin':''}"><button type="button" id="ttAn" aria-label="Anterior" ${i?'':'disabled'}>${IZ}<span>Anterior</span></button><button type="button" class="ma" id="ttMa">${MP}${pr?'Preguntas':`${hechas} de ${n}`}</button><button type="button" id="ttSi" class="sg${ult||a!==null?' si':''}" ${ult?'':'aria-label="Siguiente"'}>${ult?acaba():`<span>Siguiente</span>${DE}`}</button></div></div>
     <aside class="tt-pl${quieta?' ya':''}" aria-label="Preguntas">${hoja()}${cuenta()}<button type="button" class="btn${ult||hechas===n?'':' sec'}" id="ttFin">${acaba()}</button></aside>`,'re');
     scrollTo(0,quieta?y:0);if(ya)h.terminos($('#ttEx'),q);
