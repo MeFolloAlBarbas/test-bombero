@@ -15,7 +15,7 @@ const APP_FILES = [
   'texto.js','dia.js','progreso.js','cartas.js','banco.js','temas.js','cuenta.js','ranking.js','ascii.js',
   'monkey/vendor/zstd/wasm_exec.js','monkey/monkey.css',
   'fuentes/fuentes.css','fuentes/barlow-condensed-latin-400.woff2','fuentes/barlow-condensed-latin-600-italic.woff2','fuentes/barlow-condensed-latin-700.woff2','fuentes/barlow-condensed-latin-800.woff2','fuentes/barlow-latin-400.woff2','fuentes/barlow-latin-500.woff2','fuentes/barlow-latin-600.woff2','fuentes/barlow-latin-700.woff2',
-  'img/favicon.png','img/icon-192.png','img/icon-512.png'
+  'img/favicon.png','img/icon-192.png','img/icon-512.png','img/aviso.png','img/aviso-llama.png'
 ];
 const scopeURL = new URL('./', self.registration.scope);
 const scoped = path => new URL(path, scopeURL).toString();
@@ -93,7 +93,7 @@ messaging.onBackgroundMessage(p => {
   const d = p.data || {};
   // 11/12: un aviso que llega con más de 20 minutos de retraso ya no sirve (la pregunta lleva rato abierta): no se enseña
   if (d.t && Date.now() - Number(d.t) > 20 * 60 * 1000) return;
-  return self.registration.showNotification(d.title || 'Nueva pregunta', { icon: 'img/icon-192.png', badge: 'img/favicon.png',
+  return self.registration.showNotification(d.title || 'Nueva pregunta', { icon: 'img/aviso.png', badge: 'img/aviso-llama.png',
     body: d.body || '', tag: 'pregunta', renotify: true, data: { link: d.link || URL_APP }
   });
 });

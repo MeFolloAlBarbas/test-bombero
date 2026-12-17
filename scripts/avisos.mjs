@@ -38,8 +38,8 @@ for (let i = 0; i < tokens.length; i += 500) {
   const r = await admin.messaging().sendEachForMulticast({
     tokens: lote,
     data: extra
-      ? { title: '🚒 Preguntas de las 20:00', body: 'Hoy son dos: la de siempre y la extra de deducir. Respóndelas hoy: mañana solo se podrán revisar.', link, t }
-      : { title: `🚒 Pregunta de las ${hour}:00`, body: 'Ya tienes una pregunta nueva. Respóndela hoy: mañana solo se podrá revisar.', link, t },
+      ? { title: 'Dos preguntas a las 20:00', body: 'Hasta las 00:00', link, t }
+      : { title: `Pregunta de las ${hour}:00`, body: 'Hasta las 00:00', link, t },
     webpush: { headers: { Urgency: 'high', TTL: '900' } }
   });
   ok += r.successCount;
