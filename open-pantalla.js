@@ -26,7 +26,7 @@ export function crear(h){
     const accion=!h.sesion()?boton('Apuntarme','opIn'):D.estado==='antes'?(D.apuntado?boton('Apuntado','',1):boton('Apuntarme','opAp'))
       :D.estado==='abierto'&&!i?boton('Empezar','opEm'):i&&!i.entregado&&Date.now()<i.limite?boton('Seguir','opEm')
       :`<p class="opn-m">${i?'Entregado. ':''}El ranking sale a las 21:00</p>`;
-    raiz(`<button type="button" class="opn-sh" id="opSh" aria-label="Compartir el Open">${SH}</button>
+    raiz(`<button type="button" class="opn-sh" id="opSh">${SH}<span>Compartir</span></button>
       <h2 class="opn-t"><span>Open</span><span>Gratis</span></h2><p class="opn-s">Con los temas nuevos</p>
       <p class="opn-f">Sábado ${dia} de ${mes(f)}</p><p class="opn-h">${D.estado==='abierto'?'Abierto hasta las 20:00':'De 10:00 a 20:00'}</p>
       ${D.estado==='antes'?`<div class="opn-cd" role="timer" aria-label="Falta para que empiece" id="opCd"></div>`:''}
@@ -85,7 +85,7 @@ export function crear(h){
   // ----- Ranking y repaso
   async function ranking(f){vista='ranking';clearInterval(reloj);let r;try{r=await h.api('/ranking?fecha='+f)}catch(e){h.aviso(e.message);return}if(!aqui())return;
     const y=r.yo,fila=x=>`<li class="${y&&x.p===y.p?'yo':''}"><b>${x.p}</b><span>${esc(x.nombre)}</span><em>${nota(x.nota)}</em></li>`;
-    raiz(`<button type="button" class="opn-sh" id="opSh" aria-label="Compartir el Open">${SH}</button><p class="opn-s">Open de ${mes(f)}</p>
+    raiz(`<button type="button" class="opn-sh" id="opSh">${SH}<span>Compartir</span></button><p class="opn-s">Open de ${mes(f)}</p>
       ${y?`<b class="opn-p" aria-label="Puesto ${y.p}">${y.p}</b><p class="opn-h">de ${r.total} · nota ${nota(y.nota)}</p><dl class="opn-ok"><div><dt>Aciertos</dt><dd>${y.ok}</dd></div><div><dt>Fallos</dt><dd>${y.ko}</dd></div><div><dt>En blanco</dt><dd>${y.bl}</dd></div></dl>`:`<p class="opn-m">No hiciste este Open. Se presentaron ${r.total}.</p>`}
       <ol class="opn-ls">${r.lista.map(fila).join('')}${y&&y.p>10?`<li class="hueco" aria-hidden="true">…</li>${fila(y)}`:''}</ol>
       ${y&&(y.ko||y.bl)?`<button type="button" class="btn sec opn-b" id="opRe">Repasar ${y.ko?`los ${y.ko} fallos`:'las de en blanco'}</button>`:''}`,'opn');

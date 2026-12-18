@@ -104,7 +104,7 @@ dialog.tt-d{width:min(460px,calc(100vw - 24px));max-height:88dvh;padding:20px;bo
 @media(max-width:760px){.tt-ex li:not(.sin){grid-template-columns:1fr auto 64px 44px}.tt-ex li:not(.sin) span{display:block;font-size:13px}}
 /* Open (18/12/2026): portada como el cartel, una sola pantalla; ranking con tu puesto en grande. */
 .opn{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:calc(100svh - 190px);padding:12px 0 8px}
-.opn-sh{position:absolute;top:-6px;right:-6px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.opn-sh{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px 0 12px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .opn-t{margin:14px 0 0!important;font:800 112px/.85 var(--bc);text-transform:uppercase}
 .opn-t span{display:block;color:var(--ink)}
 .opn-t span+span{font-size:84px;color:var(--nvac)}
