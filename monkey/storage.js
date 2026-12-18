@@ -74,8 +74,10 @@ export async function empaquetar(db){for(const store of EMPAQUETADOS){
 export async function getOne(db,store,key){return req(db.transaction(store,'readonly').objectStore(store).get(key));}
 export async function putOne(db,store,value){const tx=db.transaction(store,'readwrite');tx.objectStore(store).put(value);await done(tx);return value;}
 // Cambia solo unos campos, sobre lo que haya guardado (o sobre «fila» si aún no estaba): la copia en memoria puede ir por detrás.
-export async function cambiarFila(db,store,fila,cambios){const tx=db.transaction(store,'readwrite'),os=tx.objectStore(store),r=os.get(fila.id);let nueva;
-  r.onsuccess=()=>{const base=r.result||{...fila};nueva={...base,...cambios,revision:(base.revision||0)+1};os.put(nueva);};await done(tx);return nueva;}
+export async function cambiarFila(db,store,fila,cambios){return (await cambiarFilas(db,store,[[fila,cambios]]))[0];}
+// Varias a la vez, en una sola transacción: [[fila, cambios], …] → las filas guardadas, en el mismo orden.
+export async function cambiarFilas(db,store,lista){const tx=db.transaction(store,'readwrite'),os=tx.objectStore(store),out=[];
+  lista.forEach(([fila,cambios],i)=>{const r=os.get(fila.id);r.onsuccess=()=>{const base=r.result||{...fila};out[i]={...base,...cambios,revision:(base.revision||0)+1};os.put(out[i]);};});await done(tx);return out;}
 // Guarda una edición entera (tarjetas, notas, plantillas, archivos y su registro) o nada. cartas: [{nueva, cambios}]; si la tarjeta ya estaba
 // guardada, solo se cambian sus «cambios» (como cambiarFila). Devuelve id → revisión guardada.
 export async function guardarEdicion(db,{cartas=[],notas=[],plantillas=[],medios=[],registros=[]}){
