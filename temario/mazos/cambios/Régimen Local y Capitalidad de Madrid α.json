@@ -58,6 +58,26 @@
     "57264230119000": "89666338346197",
     "1263736429786852": "89666338346197"
    }
+  },
+  {
+   "version": "1.2",
+   "fecha": "2026-12-18",
+   "tipo": "menor",
+   "motivo": "Ley 4/2026: nueva competencia propia 25.2.q (discapacidad); se aclara la fecha de la letra p",
+   "cuentas": {
+    "activas": 166
+   },
+   "añadidas": [
+    "3180740614454770"
+   ],
+   "modificadas": [
+    "2608421896304635",
+    "57264230119000",
+    "89666338346197"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {}
   }
  ]
 }
