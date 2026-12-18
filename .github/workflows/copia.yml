@@ -1,12 +1,17 @@
 name: Copia de seguridad
-# Cada domingo a las 4:17 (hora de Madrid, 3:17 UTC): Firestore y la base de datos de Cloudflare, cifradas con COPIA_CLAVE.
+# Cada domingo a las 9:17 de Madrid en invierno (8:17 UTC): justo después de que Firebase renueve la cuota (9:00 de Madrid) y el día con menos uso: Firestore y la base de datos de Cloudflare, cifradas con COPIA_CLAVE.
 # El repo es público y cualquiera con cuenta de GitHub puede descargar el archivo: sin la clave no sirve de nada.
 # Para recuperar: Actions → Copia de seguridad → la que toque → descargar «copia», y
 #   openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in copia.tar.enc -out copia.tar   (pide la clave)
 on:
   schedule:
-    - cron: '17 3 * * 0'
+    - cron: '17 8 * * 0'
   workflow_dispatch:
+    inputs:
+      solo_contar:
+        description: 'Solo contar los documentos (casi no gasta cuota)'
+        type: boolean
+        default: false
 jobs:
   copia:
     runs-on: ubuntu-latest
@@ -19,18 +24,26 @@ jobs:
         env: { COPIA_CLAVE: '${{ secrets.COPIA_CLAVE }}' }
         run: test ${#COPIA_CLAVE} -ge 20 || { echo "Falta el secreto COPIA_CLAVE (20 caracteres o más)"; exit 1; }
       - run: npm install --no-save --no-package-lock firebase-admin@12.7.0 wrangler@4.173.1
+      - name: Contar
+        if: ${{ inputs.solo_contar }}
+        env: { FIREBASE_SA: '${{ secrets.FIREBASE_SA }}' }
+        run: node scripts/copia.mjs contar
       - name: Firestore
+        if: ${{ !inputs.solo_contar }}
         env: { FIREBASE_SA: '${{ secrets.FIREBASE_SA }}' }
         run: mkdir -p copia && node scripts/copia.mjs exportar copia/firestore.json
       - name: Base de datos de Cloudflare
+        if: ${{ !inputs.solo_contar }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler d1 export test-bombero --remote --output copia/d1.sql
       - name: Cifrar
+        if: ${{ !inputs.solo_contar }}
         env: { COPIA_CLAVE: '${{ secrets.COPIA_CLAVE }}' }
         run: tar -cf - copia | openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:COPIA_CLAVE -out copia.tar.enc && rm -rf copia
       - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.solo_contar }}
         with:
           name: copia
           path: copia.tar.enc

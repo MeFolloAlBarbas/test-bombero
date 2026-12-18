@@ -1,5 +1,6 @@
 // Copia de seguridad de Firestore (18/12/2026). La lanza .github/workflows/copia.yml cada semana; necesita el secreto FIREBASE_SA.
-// Uso: node scripts/copia.mjs exportar copia.json      → todos los documentos, con sus subcolecciones
+// Uso: node scripts/copia.mjs contar                 → solo cuántos documentos hay (casi no gasta)
+//      node scripts/copia.mjs exportar copia.json      → todos los documentos, con sus subcolecciones
 //      node scripts/copia.mjs restaurar copia.json      → solo cuenta lo que escribiría
 //      node scripts/copia.mjs restaurar copia.json si   → lo escribe de verdad (pisa lo que haya con el mismo nombre; no borra nada)
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -26,19 +27,23 @@ export function deJson(v, F, db) {
   return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deJson(x, F, db)]));
 }
 
+// Subcolecciones, por su nombre, estén donde estén (firestore.rules: votos/{q}/quien y monkey/{pid}/**, también monkey/{pid}/opos/{x}/…).
+// shortcut: una subcolección nueva no se copia hasta añadirla aquí; recorrer documento por documento gastaba 3 lecturas por documento.
+export const SUB = ['quien', 'log', 'snap', 'sync', 'opos', 'territorio'];
+
+// Contar cuesta 1 lectura por cada 1.000 documentos: se hace antes de leer nada.
+export async function contar(db) {
+  const cols = await db.listCollections(), consultas = [...cols, ...SUB.map(n => db.collectionGroup(n))], nombres = [...cols.map(c => c.id), ...SUB.map(n => '…/' + n)], cuantos = {};
+  let total = 0; for (const [i, q] of consultas.entries()) total += cuantos[nombres[i]] = (await q.count().get()).data().count;
+  return { consultas, total, cuantos };
+}
+
 export async function exportar(db, F) {
-  const docs = {}; let lecturas = 0;
-  async function recorre(colecciones) {
-    for (const c of colecciones) {
-      // listDocuments también da los documentos que no existen pero tienen subcolecciones debajo (p. ej. monkey/{pid}/…).
-      const refs = await c.listDocuments(); lecturas += 2 * refs.length + 1;
-      if (lecturas > TOPE) throw new Error(`Más de ${TOPE} lecturas: copia parada para no gastar la cuota del día.`);
-      for (const s of refs.length ? await db.getAll(...refs) : []) if (s.exists) docs[s.ref.path] = aJson(s.data(), F);
-      for (const r of refs) await recorre(await r.listCollections());
-    }
-  }
-  await recorre(await db.listCollections());
-  return { fecha: new Date().toISOString(), lecturas, docs };
+  const { consultas, total } = await contar(db);
+  if (total > TOPE) throw new Error(`Hay ${total} documentos y el tope es ${TOPE}: copia no hecha para no gastar la cuota del día.`);
+  const docs = {};
+  for (const q of consultas) for (const d of (await q.get()).docs) docs[d.ref.path] = aJson(d.data(), F);
+  return { fecha: new Date().toISOString(), lecturas: total, docs };
 }
 
 export async function restaurar(db, F, copia, deVerdad) {
@@ -56,7 +61,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const admin = (await import('firebase-admin')).default, F = admin.firestore;
   admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SA)) });
   const db = admin.firestore();
-  if (orden === 'exportar') {
+  if (orden === 'contar') {
+    const { total, cuantos } = await contar(db);
+    console.log(`${total} documentos (tope ${TOPE}):`, JSON.stringify(cuantos));
+  } else if (orden === 'exportar') {
     const c = await exportar(db, F);
     writeFileSync(archivo, JSON.stringify(c));
     console.log(`${Object.keys(c.docs).length} documentos, ${c.lecturas} lecturas.`);
