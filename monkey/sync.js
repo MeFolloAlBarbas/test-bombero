@@ -21,6 +21,7 @@
 //   Cada petición cuesta además 1 lectura de las reglas (comprobar que el dispositivo es de esa persona).
 
 import {getAll,getOne,putOne,deleteOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1797604578';
+import {localDayKey} from './core.js?v=1797604578';
 
 // Nombres cortos para que cada tarjeta ocupe poco (~150–250 bytes estudiada; las nuevas sin tocar no se suben).
 const SHORT={movedDeckId:'mv',phase:'p',stepIndex:'si',nominalInterval:'ni',frozenInterval:'fi',dueAt:'da',dueDay:'dd',dueKind:'dk',dueGap:'dg',suspended:'su',introducedDay:'iy',introducedAt:'ia',
@@ -285,6 +286,46 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     await flushing;await flush(true);
     if(Object.keys(changedStates()).length)throw new Error('No se ha podido enviar lo de este dispositivo. Inténtalo de nuevo en un momento.');
     await aplica(()=>true);}
+  // Volver a como estaba a una hora (18/12: deshacer llega solo a 100 respuestas). Cada tarjeta que cambió después vuelve a lo último que
+  // llegó al servidor antes de esa hora (o a «nueva») y se envía a los demás dispositivos. Aquí se quitan también las respuestas, la lista
+  // de hoy y el resumen de los días tocados. Mazos, notas y ajustes no se tocan. Devuelve cuántas tarjetas han vuelto.
+  async function volverA(cut){
+    const sinRed=()=>new Error('No hay conexión con el servidor. Inténtalo cuando vuelva.');
+    if(!unsub){clearTimeout(retry);retry=null;await start();if(!unsub)throw sinRed();}
+    await flushing;await flush(true);if(Object.keys(changedStates()).length)throw new Error('No se ha podido enviar lo de este dispositivo. Inténtalo de nuevo en un momento.');
+    const logs=await fs.getDocs(logCol);if(logs.metadata?.fromCache)throw sinRed();
+    const antes={},tocadas=new Set(),mira=(k,v)=>{if(!k.startsWith('c:'))return;if((v.m||0)>cut)tocadas.add(k);else if(!antes[k]||(antes[k].m||0)<=(v.m||0))antes[k]=v;};
+    for(const [k,v] of Object.entries(await readSnapshot()))mira(k,v);logs.forEach(doc=>{for(const [k,v] of Object.entries(doc.data().e||{}))mira(k,v);});
+    const now=Date.now(),entries={};for(const k of tocadas)entries[k]={s:antes[k]?.s||{},m:Math.max(now,(meta.m[k]||0)+1)};
+    if(tocadas.size)await applyAndReload(entries);
+    // Lo que se queda solo aquí: historial de cada tarjeta, respuestas, lista de hoy y resumen del día. Se lee de la base de datos, no de la
+    // memoria, que puede ir por detrás de lo que se acaba de aplicar.
+    const d=db(),tz=getCache().settings?.timezone,quitadas=[],dias=new Set(),cards=[];
+    const guardadas=await getAll(d,'cards');for(const c of guardadas)if((c.monkeyHistory||[]).some(x=>(x.answeredAt||0)>cut))cards.push({...c,monkeyHistory:c.monkeyHistory.filter(x=>(x.answeredAt||0)<=cut)});
+    for(const r of await getAll(d,'reviews'))if((r.answeredAt||0)>cut){quitadas.push(r);dias.add(localDayKey(r.answeredAt,tz));}
+    const quedan=(await getAll(d,'reviews')).filter(r=>(r.answeredAt||0)<=cut),nueva=new Set(guardadas.filter(c=>(c.phase||'new')==='new').map(c=>c.id));
+    const sesiones=(await getAll(d,'sessions')).filter(s=>dias.has(s.day)),tareas=await getAll(d,'tasks'),diarios=(await getAll(d,'daily')).filter(x=>dias.has(x.day));
+    const tx=d.transaction(['cards','reviews','operations','tasks','sessions','daily'],'readwrite'),os=n=>tx.objectStore(n);
+    for(const c of cards)os('cards').put(c);
+    for(const r of quitadas){os('reviews').delete(r.id);os('operations').delete(r.operationId||r.id);}
+    const borraDia=new Set();
+    for(const s of sesiones){const suyas=tareas.filter(t=>t.sessionId===s.id);
+      // La lista se hizo después: se borra entera con su resumen y se rehace al abrir. Si no, vuelve cada tarea a como estaba.
+      if((s.createdAt||0)>cut){os('sessions').delete(s.id);for(const t of suyas)os('tasks').delete(t.id);if(!quedan.some(r=>localDayKey(r.answeredAt,tz)===s.day))borraDia.add(s.day);continue;}
+      for(const t of suyas){if((t.createdAt||0)>cut)os('tasks').delete(t.id);else if((t.completedAt||0)>cut){const {completedAt,operationId,...x}=t;os('tasks').put({...x,status:'pending'});}}
+      if(s.status!=='active'&&(s.completedAt||0)>cut){const {completedAt,...x}=s;os('sessions').put({...x,status:'active'});}}
+    for(const x of diarios){if(borraDia.has(x.day)){os('daily').delete(x.day);continue;}
+      const fuera=quitadas.filter(r=>localDayKey(r.answeredAt,tz)===x.day),hoy=quedan.filter(r=>localDayKey(r.answeredAt,tz)===x.day),largo=r=>r.fromPhase==='review',intro=new Set(x.introducedCardIds||[]);
+      const introducedCardIds=[...intro].filter(id=>!nueva.has(id));
+      os('daily').put({...x,responses:hoy.length,distinctCards:[...new Set(hoy.map(r=>r.cardId))],introducedCardIds,newIntroduced:Math.max(0,(x.newIntroduced||0)-(intro.size-introducedCardIds.length)),
+        newResponses:Math.max(0,(x.newResponses||0)-fuera.filter(r=>intro.has(r.cardId)).length),longResponses:Math.max(0,(x.longResponses||0)-fuera.filter(largo).length),
+        longDistinctCards:[...new Set(hoy.filter(largo).map(r=>r.cardId))]});}
+    await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=tx.onabort=()=>rej(tx.error);});
+    // Que los demás dispositivos dejen de contar las respuestas quitadas: el resumen de un día borrado viaja vacío.
+    const vacios=Object.fromEntries([...borraDia].map(day=>[`y:${day}:${deviceId}`,{s:{},m:now}]));
+    if(Object.keys(vacios).length){await fs.setDoc(fs.doc(logCol),{dev:deviceId,t:fs.serverTimestamp(),e:vacios});for(const k of Object.keys(vacios))delete meta.h[k];}
+    for(const k of tocadas)meta.h[k]='volver';await saveMeta();await reload();await flush(true);   // h que no coincide con nada: se envían todas, también las que vuelven a «nueva»
+    return tocadas.size;}
   // Tras eliminar algo para siempre aquí: se olvida, para no enviarlo como si hubiera vuelto a «nueva».
   async function forget(keys){if(!meta)await loadMeta();for(const k of keys){delete meta.h[k];delete meta.m[k];}for(const k of Object.keys(meta.h))if(k.startsWith('k:'))delete meta.h[k];await saveMeta();}
   async function stats(){const pending=(await getOne(db(),'settings','syncPending'))?.value||{};const cache=getCache();return {progress:cache.cards.filter(c=>c.phase&&c.phase!=='new').length,pending:Object.keys(pending).length,lastSent:lastFlush,lastRecv};}
@@ -292,5 +333,5 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   function pause(){unsub?.();unsub=null;}
   function resume(){if(stopped||!startedOk||unsub)return;listen();}
   function stop(){stopped=true;clearTimeout(timer);clearTimeout(retry);unsub?.();unsub=null;}
-  return {start,flush,schedule:()=>schedule(),flushNow:()=>flush(true),stop,pause,resume,applyPending,compact,resync,stats,forget,acquireLease,renewLease,releaseLease,conflicts,resolveConflict};
+  return {start,flush,schedule:()=>schedule(),flushNow:()=>flush(true),stop,pause,resume,applyPending,compact,resync,volverA,stats,forget,acquireLease,renewLease,releaseLease,conflicts,resolveConflict};
 }

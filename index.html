@@ -2413,6 +2413,7 @@ function adminTab(){if(location.hash==='#perfil'&&!document.getElementById('tabA
 /* (3/12) La mascota animada pesa 1,5 MB y competía con las preguntas y Monkey al cargar: se pone cuando la página ya ha terminado. */
 (()=>{const im=document.getElementById('mascImg');if(!im)return;if(navigator.connection?.saveData||matchMedia('(prefers-reduced-motion:reduce)').matches)return;/* se queda quieta y no descarga la animación */const swap=()=>{const a=new Image();a.onload=()=>{im.src=a.src};a.onerror=()=>{a.onerror=null;a.src='img/mascota-cuerpo.webp?v=2'};a.src='img/mascota-cuerpo.avif'};/* AVIF: 347 KB en vez de 1.458 */const go=()=>{if(window.MK_MOUNTING)return setTimeout(go,500);(window.requestIdleCallback||setTimeout)(swap)};const later=()=>setTimeout(go,1500);if(document.readyState==='complete')later();else addEventListener('load',later,{once:true})})();
 (()=>{let n=0,t0=0;const m=document.querySelector('header .masc');if(!m)return;m.addEventListener('click',()=>{const now=Date.now();if(now-t0>2000)n=0;t0=now;if(++n>=5){n=0;location.hash='#admin'}})})();
+const ADMC={};
 async function admin(msg){
   run=null;homeBtn.hidden=true;window.scrollTo(0,0);
   if(!FS){app.innerHTML='<p class="empty">Conectando con la base de datos… vuelve a intentarlo en unos segundos.</p>';return}
@@ -2433,7 +2434,9 @@ async function admin(msg){
   }
   app.innerHTML=esq('Cargando panel…');
   // Las cuatro lecturas a la vez (antes, una detrás de otra). Cada una se espera donde se usa, con su propio aviso si falla.
-  const pide={copias:fs.getDocs(fs.collection(db,'copias')),ranking:fs.getDocs(fs.collection(db,'ranking')),rk:fs.getDoc(rkRef()),bloq:fs.getDocs(fs.collection(db,'bloqueados'))};for(const x of Object.values(pide))x.catch(()=>{});
+  // 18/12: las listas enteras (~140 lecturas) se reusan 10 min; tras expulsar, readmitir o cambiar un PIN (llega msg) se vuelven a leer.
+  const lee=(k,f)=>{const c=ADMC[k];if(!msg&&c&&Date.now()-c.t<6e5)return c.p;const p=f();ADMC[k]={t:Date.now(),p};p.catch(()=>{delete ADMC[k]});return p};
+  const pide={copias:lee('copias',()=>fs.getDocs(fs.collection(db,'copias'))),ranking:lee('ranking',()=>fs.getDocs(fs.collection(db,'ranking'))),rk:fs.getDoc(rkRef()),bloq:lee('bloq',()=>fs.getDocs(fs.collection(db,'bloqueados')))};for(const x of Object.values(pide))x.catch(()=>{});
   let L=[],R=[];try{L=(await pide.copias).docs.map(d=>({pid:d.id,n:d.data().nombre||'(sin nombre)',e:d.data().estado||{}})).sort((a,b)=>a.n.localeCompare(b.n,'es'))}
   catch(e){if(location.hash!=='#admin')return;app.innerHTML='<p class="empty">No se ha podido cargar la lista. Revisa que las reglas nuevas estén publicadas.</p>';return}
   try{R=(await pide.ranking).docs.map(d=>({id:d.id,n:d.data().nombre||'',w:d.data().weeks||{}}))}catch(e){}
