@@ -410,6 +410,24 @@
     "2952010146074625": "924420130819177",
     "2146605445852651": "3178730049213452"
    }
+  },
+  {
+   "version": "1.2",
+   "fecha": "2026-12-18",
+   "tipo": "menor",
+   "motivo": "«examen real» pasa a «examen oficial» (Pedro, 18/12)",
+   "cuentas": {
+    "activas": 447
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1878233772387205",
+    "3127901976336153"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
