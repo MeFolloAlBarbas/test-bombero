@@ -14,6 +14,28 @@
    "importantes": [],
    "retiradas": [],
    "sustituidas": {}
+  },
+  {
+   "version": "1.1",
+   "fecha": "2026-12-18",
+   "tipo": "menor",
+   "motivo": "Bases del 18/12/2026: salen las urgencias neurológicas y psiquiátricas y las emergencias gestacionales",
+   "cuentas": {
+    "activas": 14
+   },
+   "añadidas": [],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [
+    "2724569171089395",
+    "3603998218224626",
+    "4038009787699808",
+    "484364432885534",
+    "537122498325097",
+    "564427349123203",
+    "949663689922448"
+   ],
+   "sustituidas": {}
   }
  ]
 }

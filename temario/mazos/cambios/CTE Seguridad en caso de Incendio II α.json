@@ -87,6 +87,26 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.3",
+   "fecha": "2026-12-18",
+   "tipo": "menor",
+   "motivo": "RD 164/2025 (entra en las bases del 18/12/2026): la escalera no protegida ya no es salida de planta y cambia la puesta en funcionamiento de las instalaciones",
+   "cuentas": {
+    "activas": 243
+   },
+   "añadidas": [],
+   "modificadas": [
+    "4284009940219245"
+   ],
+   "importantes": [
+    "4284009940219245"
+   ],
+   "retiradas": [
+    "11704574444693"
+   ],
+   "sustituidas": {}
   }
  ]
 }
