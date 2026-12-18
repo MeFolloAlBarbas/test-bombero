@@ -44,7 +44,7 @@ small{display:block;margin-top:22px;color:var(--mut);font-size:14px}
 const fallo=t=>{$('estado').textContent=t;$('llevar').disabled=false;$('ir').hidden=false};
 let mudado=null,vacio=false;try{mudado=localStorage.getItem('bm-mudado');vacio=!localStorage.length&&!(await indexedDB.databases()).length}catch(e){}
 if(mudado||vacio)return ir();   // ya se mudó, o no hay nada que llevar: directo a la nueva
-$('llevar').onclick=()=>{const w=window.open(N+'/traer.html');
+$('llevar').onclick=()=>{const w=window.open(N+'/traer');
   if(!w)return fallo('El navegador no ha dejado abrir la web nueva. Vuelve a pulsar «Continuar»; si sigue sin abrirse, entra en mefolloalbarbas.es: lo que está en la nube te espera allí.');
   $('llevar').disabled=true;$('estado').textContent='Llevando tus datos…';
   const plazo=setTimeout(()=>fallo('La web nueva no ha contestado. Vuelve a pulsar «Continuar» o entra directamente.'),30000);

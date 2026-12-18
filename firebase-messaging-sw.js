@@ -55,6 +55,9 @@ self.addEventListener('fetch', event => {
         // 10/12: la página se pide siempre sin la caché HTTP del navegador (GitHub Pages la guarda 10 minutos), para que una
         // versión recién publicada se vea al abrir la web y no tras esperar o pulsar Ctrl+F5. Los módulos llevan ?v= y no lo necesitan.
         const response = isNavigation ? await fetch(request.url, {cache: 'no-cache', credentials: 'same-origin'}) : await fetch(request);
+        // 18/12: Cloudflare manda /pagina.html a /pagina. Una navegación no admite una respuesta redirigida (Chrome da ERR_FAILED):
+        // se le devuelve la redirección para que el navegador la siga él.
+        if (isNavigation && response.redirected) return Response.redirect(response.url, 302);
         if (response.ok && response.type === 'basic') await cache.put(clave, response.clone());
         return response;
       } catch {
