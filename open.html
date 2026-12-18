@@ -17,10 +17,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#121212">
 <link rel="canonical" href="https://mefolloalbarbas.es/open">
-<!-- El enlace y el QR del cartel (18/12/2026): abre la web directamente en el Open. -->
-<script>location.replace('../#open')</script>
+<!-- El enlace y el QR del cartel (18/12/2026): abre la web directamente en el Open. Es open.html y no open/index.html: Cloudflare
+     manda /open a /open/ y Chrome, con la web instalada (service worker), daba ERR_FAILED en esa redirección. -->
+<script>location.replace('/#open')</script>
 </head>
 <body style="background:#121212;color:#ececec;font-family:sans-serif">
-<p><a href="../#open" style="color:#8fc9cb">Ir al Open</a></p>
+<p><a href="/#open" style="color:#8fc9cb">Ir al Open</a></p>
 </body>
 </html>
