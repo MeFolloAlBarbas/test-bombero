@@ -1,24 +1,24 @@
 import '../texto.js?v=1797101773';
-import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,diasDeEstudio,shiftEffective} from './core.js?v=1797622422';
-import {openMonkeyDB,getAll,repasosDesde,getAllPorTandas,getOne,putOne,cambiarFila,guardarEdicion,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,logOperation,recordIncident,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock,getAllEmpaquetado,empaquetar} from './storage.js?v=1797622422';
-import * as drive from './drive.js?v=1797622422';
-import {createSync} from './sync.js?v=1797622422';
-import {crearColeccion,marcarCambio} from './coleccion.js?v=1797622422';
-import {crearSesion} from './sesion.js?v=1797622422';
-import {mazoOscuro,cssDeDia,htmlDeDia} from './colores.js?v=1797622422';
-import {ficha,fichaCss,letraFicha,cargaLetra} from './ficha.js?v=1797622422';
-import {allocateDay,repartirTecho,countPending,buildForecast,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad,partesNuevas} from './planner.js?v=1797622422';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797622422';
-import {prepararReparto,metaJulio,previsionCarga} from './reparto.js?v=1797622422';
-import {parseSearch,searchCards,prepararTexto,normalizeSearch} from './search.js?v=1797622422';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797622422';
-import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1797622422';
-import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1797622422';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1797622422';
-import {sha256 as sha256hex} from './zip-reader.js?v=1797622422';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES,miaDe,encoge,MIAS} from './media-utils.js?v=1797622422';
-import {analyzeHtml,analyzeFields,apariciones,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1797622422';
-import {ponerMazo,ponerseAlDia,rellenar,faltaTexto,mazosPuestos,revisarAlAbrir,antiguas,heredar,mudadas} from './plataforma.js?v=1797622422';
+import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,diasDeEstudio,shiftEffective} from './core.js?v=1797622552';
+import {openMonkeyDB,getAll,repasosDesde,getAllPorTandas,getOne,putOne,cambiarFila,guardarEdicion,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,logOperation,recordIncident,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock,getAllEmpaquetado,empaquetar} from './storage.js?v=1797622552';
+import * as drive from './drive.js?v=1797622552';
+import {createSync} from './sync.js?v=1797622552';
+import {crearColeccion,marcarCambio} from './coleccion.js?v=1797622552';
+import {crearSesion} from './sesion.js?v=1797622552';
+import {mazoOscuro,cssDeDia,htmlDeDia} from './colores.js?v=1797622552';
+import {ficha,fichaCss,letraFicha,cargaLetra} from './ficha.js?v=1797622552';
+import {allocateDay,repartirTecho,countPending,buildForecast,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad,partesNuevas} from './planner.js?v=1797622552';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797622552';
+import {prepararReparto,metaJulio,previsionCarga} from './reparto.js?v=1797622552';
+import {parseSearch,searchCards,prepararTexto,normalizeSearch} from './search.js?v=1797622552';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797622552';
+import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1797622552';
+import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1797622552';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.js?v=1797622552';
+import {sha256 as sha256hex} from './zip-reader.js?v=1797622552';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES,miaDe,encoge,MIAS} from './media-utils.js?v=1797622552';
+import {analyzeHtml,analyzeFields,apariciones,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1797622552';
+import {ponerMazo,ponerseAlDia,rellenar,faltaTexto,mazosPuestos,revisarAlAbrir,antiguas,heredar,mudadas} from './plataforma.js?v=1797622552';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -835,7 +835,7 @@ let adelanto=null,enCola=null;
 async function answerCurrent(grade){if(busy&&adelanto&&revealed){enCola=grade;return;}if(busy||!currentCard||!sesion.fila)return;
   const ses=sesion.fila,card0=currentCard;typedAnswer=null;typedFor=null;busy=true;root?.querySelectorAll('.mk-rate').forEach(b=>b.disabled=true);try{
     const guarda=sesion.responder(grade,card0,{config:schedConfig(card0.id)});guarda.catch(()=>{});
-    const prev=editing?null:sesion.prevista(card0);if(prev){currentCard=prev;revealed=false;if(pintaCara()){adelanto=prev.id;const m=$('.mk-study-controls',root);if(m)m.innerHTML=REVELAR;$('.mk-mia',root)?.remove();}else{currentCard=card0;revealed=true;}}
+    const prev=editing?null:sesion.prevista(card0);if(prev){currentCard=prev;revealed=false;if(pintaCara()){adelanto=prev.id;const g=curGroup();root.querySelectorAll('.mk-session-counts>span').forEach(s=>s.classList.toggle('cur',s.classList.contains(g)));/* el subrayado azul/rojo/verde cambia a la vez que la tarjeta */const m=$('.mk-study-controls',root);if(m)m.innerHTML=REVELAR;$('.mk-mia',root)?.remove();}else{currentCard=card0;revealed=true;}}
     const r=await guarda;
     if(r.enOtroSitio){await loadCache();adelanto=enCola=null;await nextTask();busy=false;renderView();toast('Esa tarjeta ya la has respondido en otro sitio.');return;}
     sync?.schedule();if(r.repetida)await loadCache();else{noteAnswer(grade,r.guardado);apilaDeshacer({...r.deshacer,combo:prevCombo});}
@@ -856,7 +856,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1797622422',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1797622552',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -946,7 +946,7 @@ const ICON_CHECK='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" st
 function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e);const el=root?($('#mk-transfer-status',root)||$('#mk-view',root)):null;if(el){let n=$('.mk-error',el);if(!n){n=document.createElement('p');n.className='mk-error';el.prepend(n);}n.textContent=msg;}else toast(msg);}
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]),puestos=await mazosPuestos(db);
-  const {exportApkg}=await import('./anki-export.js?v=1797622422');
+  const {exportApkg}=await import('./anki-export.js?v=1797622552');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards.filter(c=>!puestos[c.collectionId]),notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast(cache.cards.some(c=>ids.has(c.deckId)&&puestos[c.collectionId])?'Los mazos de la plataforma no se exportan. Tu progreso ya se guarda solo.':'Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
