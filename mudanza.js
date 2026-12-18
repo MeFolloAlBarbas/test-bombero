@@ -37,8 +37,8 @@ const Mudanza = (() => {
   // Monkey ya abierto en la web nueva (18/12, Pedro): antes no se traía nada y la persona se quedaba con lo de la nube, que
   // puede ir atrasado y no lleva el historial de repasos. Ahora se juntan: en cada tarjeta gana la respuesta más reciente
   // y de lo demás (repasos, días, mazos, notas…) se añade lo que falte, sin pisar lo que ya hay.
-  const respuesta = c => Number(c && c.lastAnsweredAt) || 0;
-  const masNueva = (vieja, nueva) => respuesta(vieja) > respuesta(nueva) || (respuesta(vieja) === respuesta(nueva) && (Number(vieja && vieja.updatedAt) || 0) > (Number(nueva && nueva.updatedAt) || 0) && respuesta(vieja) > 0);
+  // Qué versión gana: la misma regla que al sincronizar (monkey/gana.js). Una tarjeta sin responder en la vieja no pisa la nueva.
+  const masNueva = (vieja, nueva) => (Number(vieja && vieja.lastAnsweredAt) || 0) > 0 && Gana.gana(nueva, vieja);
   const TARJETAS = new Set(['cards', 'generationCards']), NO_TOCAR = new Set(['settings', 'meta', 'sessions', 'tasks', 'imports']);
   async function juntarBase(b) {
     const db = await pide(indexedDB.open(b.name)); let n = 0;

@@ -20,8 +20,10 @@
 //   cada 2 semanas, la foto: ~6 escrituras + borrar los envíos viejos.
 //   Cada petición cuesta además 1 lectura de las reglas (comprobar que el dispositivo es de esa persona).
 
-import {getAll,getOne,putOne,deleteOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1797634679';
-import {localDayKey} from './core.js?v=1797634679';
+import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1797632518';
+import {localDayKey} from './core.js?v=1797632518';
+import {} from './gana.js?v=1797632518';   // deja globalThis.Gana (también es un script normal para la mudanza)
+const {gana}=globalThis.Gana;
 
 // Nombres cortos para que cada tarjeta ocupe poco (~150–250 bytes estudiada; las nuevas sin tocar no se suben).
 const SHORT={movedDeckId:'mv',phase:'p',stepIndex:'si',nominalInterval:'ni',frozenInterval:'fi',dueAt:'da',dueDay:'dd',dueKind:'dk',dueGap:'dg',suspended:'su',introducedDay:'iy',introducedAt:'ia',
@@ -84,24 +86,6 @@ export function applyCardState(local,s,id){if(!local&&!s.x)return null;const c={
 export function remoteWins({localChanged,localCard,remote,storedM}){if((remote.m||0)<(storedM||0))return false;if(!localChanged)return true;
   const la=localCard?.lastAnsweredAt||0,ra=remote.s?.la?parseInt(remote.s.la,36):0;if(ra!==la)return ra>la;return (remote.m||0)>(localCard?.updatedAt||0);}
 
-// Opción B (6/12): si este dispositivo ha cambiado la tarjeta desde la última sincronización Y a la vez
-// ha llegado un cambio remoto nuevo, no se aplica uno sobre otro: se conserva todo y se marca la tarjeta
-// en conflicto. Nunca «la última escritura gana».
-// Solo hay algo que elegir si cada dispositivo tiene una respuesta que el otro no conoce. Monkey también cambia tarjetas sin que se
-// respondan (recoloca su día al repartir la carga o al traer un mazo) y eso no es un conflicto (16/12): sigue la de la última respuesta.
-const ultima=s=>parseInt(s?.la||'0',36)||0;
-const conoce=(s,t)=>!t||ultima(s)===t||unpackHistory(s?.h,ultima(s)).some(x=>Math.abs(x.answeredAt-t)<=5000);   // el historial viaja redondeado a segundos, y cada viaje redondea otra vez
-// Misma última respuesta y menos estudio (sin fase o con menos respuestas): otro dispositivo la ha dejado «nueva» sin responderla
-// (al traer o reimportar un mazo). No pisa lo estudiado aquí; lo de aquí se vuelve a enviar para arreglar a los demás (18/12).
-export function pierdeEstudio(local,remote){const la=ultima(local);if(!la||la!==ultima(remote))return false;
-  const n=s=>{const e=expandCard(s);return (e.totalResponses||0)+(e.monkeyReviewCount||0);};return (!remote?.p&&!!local?.p)||n(remote)<n(local);}
-export function conflictDetected({localChanged,localState,remote,storedM}){
-  if(!localChanged||!localState)return false;
-  if((remote?.m||0)<=(storedM||0))return false;
-  const rs=remote.s||{},l=ultima(localState),t=ultima(rs);
-  if(!localState.del===!rs.del&&(conoce(rs,l)||(t&&conoce(localState,t))))return false;
-  return hash(JSON.stringify(localState))!==hash(JSON.stringify(remote.s||{}));
-}
 // Une las respuestas recientes de los dos dispositivos sin duplicarlas y sin perder ninguna.
 export function mergeRecentHistories(a,b){
   const seen=new Map();
@@ -135,7 +119,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
 
   // Bloqueo entre dispositivos (Fase 3): mientras uno estudia, los demás no empiezan a estudiar la misma
   // cuenta. Si no hay red se deja estudiar igual (el estudio nunca depende de Firestore); en cuanto vuelve
-  // la conexión, los conflictos de la Opción B evitan que una respuesta pise a otra.
+  // la conexión, gana la respuesta más reciente y lo estudiado no baja (monkey/gana.js).
   const leaseRef=()=>fs.doc(fdb,...seg,'sync','lease');
   const LEASE_TTL=5*60_000;
   function leaseHeartbeat(){clearInterval(leaseTimer);leaseTimer=setInterval(()=>{renewLease().catch(()=>{});},LEASE_TTL-60_000);}
@@ -153,20 +137,12 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   async function releaseLease(){clearInterval(leaseTimer);leaseTimer=null;leaseHeld=false;if(nube){try{await nube('/bloqueo',{dev:deviceId,que:'soltar'});}catch(e){}return;}
     try{await fs.runTransaction(fdb,async tx=>{const sn=await tx.get(leaseRef());const d=sn.exists()?sn.data():null;if(d&&d.owner===deviceId)tx.delete(leaseRef());return true;});}catch(e){}}
   async function conflicts(){try{return await getAll(db(),'conflicts');}catch(e){return [];}}
-  async function resolveConflict(cardId,which){const rec=await getOne(db(),'conflicts','c:'+cardId);if(!rec)return false;
-    const local=await getOne(db(),'cards',cardId);if(!local){await deleteOne(db(),'conflicts','c:'+cardId);return false;}
-    const chosen=which==='remote'?rec.remote:rec.local;const next=applyCardState(local,chosen,cardId)||{...local};
-    next.conflict=false;next.revision=(local.revision||0)+1;next.updatedAt=Date.now();
-    await putOne(db(),'cards',next);await deleteOne(db(),'conflicts','c:'+cardId);
-    await loadMeta();delete meta.h['c:'+cardId];meta.m['c:'+cardId]=Math.max(Date.now(),meta.m['c:'+cardId]||0);await saveMeta();onStatus('ok');return true;}
-
-  // Quita los conflictos que no lo eran (los guardados antes del 16/12). El historial de aquí no cuenta: al marcarlos se mezcló con el otro.
-  async function limpiaConflictos(){const L=await conflicts();if(!L.length)return;const by=new Map(getCache().cards.map(c=>[c.id,c])),put=[],fuera=[];
-    for(const x of L){const c=by.get(x.cardId);if(!c?.conflict){if(c)fuera.push(x);continue;}
-      const l=ultima(x.local);if(!l||l!==c.lastAnsweredAt||!x.local.del!==!x.remote?.del||!conoce(x.remote,l))continue;
-      const remota=remoteWins({localChanged:true,localCard:c,remote:{s:x.remote,m:x.remoteM},storedM:0}),k='c:'+c.id;
-      put.push({...applyCardState(c,remota?x.remote:x.local,c.id),conflict:false,updatedAt:Date.now()});fuera.push(x);delete meta.h[k];meta.m[k]=Math.max(meta.m[k]||0,x.remoteM||0);}   // sin h se vuelve a enviar y todos quedan igual
-    if(!fuera.length)return;const tx=db().transaction(['cards','conflicts'],'readwrite');for(const c of put)tx.objectStore('cards').put(c);for(const x of fuera)tx.objectStore('conflicts').delete(x.id);
+  // Desde el 18/12 no hay conflictos (como Anki, gana el cambio más reciente): los guardados por versiones anteriores se resuelven al abrir
+  // con la misma regla. El historial de aquí se queda: al marcarlos se unió con el del otro. Sin h, se vuelve a enviar y todos quedan igual.
+  async function limpiaConflictos(){const L=await conflicts();if(!L.length)return;const by=new Map(getCache().cards.map(c=>[c.id,c])),put=[];
+    for(const x of L){const c=by.get(x.cardId);if(!c?.conflict)continue;const otra=applyCardState(c,x.remote||{},c.id),k='c:'+c.id;
+      put.push({...(gana(c,{...otra,updatedAt:x.remoteM},{cambiada:true})?otra:c),recentHistory:c.recentHistory,conflict:false,updatedAt:Date.now()});delete meta.h[k];meta.m[k]=Math.max(meta.m[k]||0,x.remoteM||0);}
+    const tx=db().transaction(['cards','conflicts'],'readwrite');for(const c of put)tx.objectStore('cards').put(c);for(const x of L)tx.objectStore('conflicts').delete(x.id);
     await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=tx.onabort=()=>rej(tx.error);});await saveMeta();if(put.length)await onRemote({touched:new Set(put.map(c=>c.id))});}
 
   // Todo lo que hay ahora en este dispositivo, en forma compacta: {clave: estado}.
@@ -198,28 +174,15 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
 
   // Aplicar estados remotos con la regla de «gana lo más reciente».
   async function applyEntries(entries){const cache=getCache(),current=localStates(),cardsById=new Map(cache.cards.map(c=>[c.id,c]));
-    const putCards=[],putDecks=[],putNotes=[],del=[],undel=[],files={},conflictsToSave=[],resueltos=[],pending=(await getOne(db(),'settings','syncPending'))?.value||{};let settings=null,daily={},touched=new Set(),reenviar=false;const applied={},d=db();
+    const putCards=[],putDecks=[],putNotes=[],del=[],undel=[],files={},pending=(await getOne(db(),'settings','syncPending'))?.value||{};let settings=null,daily={},touched=new Set(),reenviar=false;const applied={},d=db();
     for(const [k,r] of Object.entries(entries)){const localChanged=current[k]&&hash(JSON.stringify(current[k]))!==meta.h[k];const [type,...rest]=k.split(':'),id=rest.join(':');
-      if(type==='c'){const local=cardsById.get(id);
-        // Ya estaba en conflicto: no se pisa nada; si llega otro cambio remoto más nuevo, se guarda con los demás.
-        // Si lo último del servidor es igual a lo de aquí, ya no hay nada que elegir: se quita la marca (16/12). El historial no se
-        // compara: al marcar el conflicto se unió con el otro, y lo que viaja va redondeado a segundos.
-        const sinHist=x=>{const {h,...o}=x||{};return hash(JSON.stringify(o));};
-        if(local?.conflict&&(r.m||0)>(meta.m[k]||0)&&sinHist(current[k])===sinHist(r.s)){putCards.push({...applyCardState(local,r.s,id),conflict:false});touched.add(id);resueltos.push('c:'+id);applied[k]=r;meta.m[k]=r.m;continue;}
-        if(local?.conflict){if((r.m||0)>(meta.m[k]||0)){conflictsToSave.push({id:'c:'+id,cardId:id,deckId:local.deckId||null,local:current[k],remote:r.s,remoteM:r.m,createdAt:Date.now()});applied[k]=r;meta.m[k]=r.m;}continue;}
-        // Opción B: los dos dispositivos han cambiado la tarjeta. Se conservan las dos respuestas, se marca la
-        // tarjeta en conflicto (queda fuera de la planificación) y se ofrece resolverla. Nunca gana la última.
-        if(current[k]&&(r.m||0)>(meta.m[k]||0)&&pierdeEstudio(current[k],r.s)){meta.m[k]=r.m;delete meta.h[k];reenviar=true;continue;}
-        if(conflictDetected({localChanged,localState:current[k],remote:r,storedM:meta.m[k]})){
-          const rh=unpackHistory(r.s?.h,parseInt(r.s?.la||'0',36)||0);
-          const merged=mergeRecentHistories(local?.recentHistory,rh);
-          const next=local?{...local,conflict:true,recentHistory:merged,revision:(local.revision||0)+1}:null;
-          if(next){putCards.push(next);touched.add(id);}
-          conflictsToSave.push({id:'c:'+id,cardId:id,deckId:local?.deckId||null,local:current[k],remote:r.s,remoteM:r.m,createdAt:Date.now()});
-          applied[k]=r;meta.m[k]=r.m;continue;
-        }
-        if(!remoteWins({localChanged,localCard:local,remote:r,storedM:meta.m[k]})){meta.m[k]=Math.max(meta.m[k]||0,r.m||0);continue;}const next=applyCardState(local,r.s,id);
-        if(!next){if(!pending[id]||(pending[id].m||0)<=(r.m||0))pending[id]=r;continue;}if(local&&!!local.deletedAt!==!!r.s.del)(r.s.del?del:undel).push({entityType:'card',id});putCards.push(next);touched.add(id);}
+      if(type==='c'){const local=cardsById.get(id);if((r.m||0)<(meta.m[k]||0))continue;   // aquí ya llegó algo más nuevo
+        const next=applyCardState(local,r.s,id);
+        if(!next){if(!pending[id]||(pending[id].m||0)<=(r.m||0))pending[id]=r;continue;}
+        // Gana lo de aquí: se vuelve a enviar con una marca mayor para que los demás dispositivos queden igual (18/12).
+        if(local&&!gana(local,{...next,updatedAt:r.m},{cambiada:!!localChanged})){meta.m[k]=Math.max(meta.m[k]||0,r.m||0);delete meta.h[k];reenviar=true;continue;}
+        if(localChanged)next.recentHistory=mergeRecentHistories(local?.recentHistory,next.recentHistory);   // se respondió en los dos: el historial guarda las dos
+        next.conflict=false;if(local&&!!local.deletedAt!==!!r.s.del)(r.s.del?del:undel).push({entityType:'card',id});putCards.push(next);touched.add(id);}
       else if(type==='d'){if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;const local=cache.decks.find(d=>d.id===id);if(local&&!!local.deletedAt!==!!r.s.deletedAt)(r.s.deletedAt?del:undel).push({entityType:'deck',id});const nd={...(local||{}),...r.s,id,localContentOverride:true,revision:(local?.revision||0)+1};if(!r.s.deletedAt)nd.deletedAt=null;for(const f of ['parentId','newLimit','newLimitUser'])if(!(f in r.s))delete nd[f];putDecks.push(nd);}
       else if(type==='n'){if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;const local=cache.notes.find(n=>n.id===id);const nn=xViejo(local,r.s)?{...local,id,revision:(local?.revision||0)+1,deletedAt:r.s.deletedAt}:{...(local||{}),...r.s,id,revision:(local?.revision||0)+1};if(!r.s.deletedAt)nn.deletedAt=null;putNotes.push(nn);}
       else if(type==='s'){if(remoteWins({localChanged,remote:r,storedM:meta.m[k]}))settings=r.s;
@@ -232,9 +195,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
       else if(type==='y'){const day=rest[0],dev=rest.slice(1).join(':');if(dev!==deviceId)daily[`${day}|${dev}`]=r.s;}
       applied[k]=r;meta.m[k]=r.m||0;}
     if(del.length)await softDeleteMany(d,del,deviceId);if(undel.length)await undoDeleteMany(d,undel,deviceId);
-    for(const c of conflictsToSave)await putOne(d,'conflicts',c);
     if(putCards.length||putDecks.length||putNotes.length){const tx=d.transaction(['cards','decks','notes'],'readwrite');for(const c of putCards)tx.objectStore('cards').put(c);for(const x of putDecks)tx.objectStore('decks').put(x);for(const n of putNotes)tx.objectStore('notes').put(n);await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=tx.onabort=()=>rej(tx.error);});}
-    for(const id of resueltos)await deleteOne(d,'conflicts',id);
     if(settings){const cur=(await getOne(d,'settings','config'))?.value||{};await putOne(d,'settings',{key:'config',value:{...cur,...Object.fromEntries(SETTINGS_KEYS.filter(k=>!KEEP_IF_MISSING.has(k)||settings[k]!=null).map(k=>[k,settings[k]??null])),week:settings.week||cur.week}});}
     if(Object.keys(daily).length){const cur=(await getOne(d,'settings','syncDaily'))?.value||{};Object.assign(cur,daily);const since=new Date(Date.now()-DAILY_DAYS*864e5).toISOString().slice(0,10);for(const k of Object.keys(cur))if(k.split('|')[0]<since)delete cur[k];await putOne(d,'settings',{key:'syncDaily',value:cur});}
     const nFiles=Object.keys(files).length;if(nFiles){const cur=(await getOne(d,'settings','driveFiles'))?.value||{};for(const [id,v] of Object.entries(files))cur[id]=v;await putOne(d,'settings',{key:'driveFiles',value:cur});}
@@ -386,5 +347,5 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   function pause(){unsub?.();unsub=null;pausado=true;}
   function resume(){pausado=false;if(stopped||!startedOk)return;if(nube){traerNube().catch(e=>{console.warn('[Monkey] sincronización (nube):',e);onStatus('error',e);});return;}if(unsub)return;listen();}
   function stop(){stopped=true;clearTimeout(timer);clearTimeout(retry);clearInterval(sondeo);unsub?.();unsub=null;}
-  return {start,flush,schedule:()=>schedule(),flushNow:()=>flush(true),stop,pause,resume,applyPending,compact,resync,volverA,stats,forget,acquireLease,renewLease,releaseLease,conflicts,resolveConflict};
+  return {start,flush,schedule:()=>schedule(),flushNow:()=>flush(true),stop,pause,resume,applyPending,compact,resync,volverA,stats,forget,acquireLease,renewLease,releaseLease};
 }
