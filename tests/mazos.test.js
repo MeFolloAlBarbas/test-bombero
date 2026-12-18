@@ -169,7 +169,7 @@ test('demo: sale de los mazos publicados, la prueba cualquiera con perfil y, al 
   let v=await ver();assert.deepEqual(v.map(c=>c.sourceCardId),['9003','9010','9001'],'en el orden elegido');assert.match(v[0].frontHtml,/Pregunta 3\?/);
   await putOne(db,'cards',{...v[0],phase:'review',monkeyReviewCount:3,nominalInterval:5});
   // Le dan el temario: la demo va a la papelera y la misma tarjeta del temario hereda lo estudiado.
-  await ok(await pide(9,'/acceso',{pid:'p3',dar:true}));assert.equal((await ok(await pide(3,''))).demo,undefined);
+  await ok(await pide(9,'/acceso',{pid:'p3',dar:true}));assert.equal((await ok(await pide(3,''))).acceso,true);
   await ponerseAlDia(db,A,await ver());v=await ver();await softDeleteMany(db,v.filter(c=>c.collectionId===demo.sk).map(c=>({entityType:'card',id:c.id,revision:c.revision||0})));
   for(const x of mudadas(await ver(),new Set([info.sk])))await putOne(db,'cards',heredar(x));
   const b=(await ver()).find(c=>c.sourceCardId==='9003'&&!c.deletedAt);assert.deepEqual([b.collectionId,b.phase,b.monkeyReviewCount,b.nominalInterval],[info.sk,'review',3,5]);

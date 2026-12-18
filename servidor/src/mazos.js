@@ -51,7 +51,7 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
     const puede = dueno || dado;
     // La demo (18/12) la puede probar cualquiera con perfil; quien ya tiene los mazos no la necesita.
     const demo = await archivo(env, 'demo.json').then(r => r.json(), () => null);
-    if (req.method === 'GET' && ruta === '') return responder({ acceso: puede, ...(dueno && { todo: true }), mazos: puede ? await leer(env, 'mazos.json') : [], ...(!puede && demo && { demo }) });
+    if (req.method === 'GET' && ruta === '') return responder({ acceso: puede, ...(dueno && { todo: true }), mazos: puede ? await leer(env, 'mazos.json') : [], ...(demo && { demo }) });   // también a quien la tiene: el administrador la prueba con «Ver como alumno»
     const sk = req.method === 'POST' ? b.sk : url.searchParams.get('sk');
     if (!puede && (!demo || sk !== demo.sk)) throw new Fallo(403, 'No tienes acceso a este mazo.');
     if (!SK.test(sk || '')) throw new Fallo(400, 'Falta el mazo.');
