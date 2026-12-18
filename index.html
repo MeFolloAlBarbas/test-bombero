@@ -917,13 +917,30 @@ button.cara{position:relative;min-height:0;padding:0;margin:0;border:0;backgroun
 .pf-lista>*{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;box-sizing:border-box;padding:0 16px;border:0;border-radius:0;background:none;color:var(--ink);font:500 16px var(--bt);text-align:left;text-decoration:none}
 .pf-lista>*+*{border-top:1px solid var(--line)}
 .pf-lista span{margin-left:auto;color:var(--mut);font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pf-rot{margin:22px 0 8px;font:800 14px var(--bc);text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
-.pf-sus .pf-tema button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px}
-.pf-sus .pf-tema small{font:500 13px var(--bt);color:var(--mut);font-variant-numeric:tabular-nums}
-.sus-chk{display:flex;gap:10px;align-items:flex-start;margin:4px 0 14px;font:14.5px/1.5 var(--bt);color:var(--ink)}
-.sus-chk input{flex:none;width:20px;height:20px;margin:2px 0 0}
+.pf-rot{margin:22px 0 10px;font:600 13px var(--bt);letter-spacing:.02em;color:var(--mut)}
+.sus-seg{display:flex;gap:2px;padding:4px;margin-bottom:12px;border-radius:999px;background:var(--card)}
+.sus-seg button{flex:1;min-height:40px;border:0;border-radius:999px;background:none;color:var(--mut);font:600 14.5px var(--bt)}
+.sus-seg button[aria-checked=true]{background:var(--surf);color:var(--ink);box-shadow:var(--sh1)}
+.sus-ficha,.sus-act{padding:20px 20px 18px;border:1px solid var(--line);border-radius:20px;background:var(--surf);box-shadow:var(--sh1)}
+.sus-pr{display:flex;align-items:baseline;gap:6px;font:300 44px/1 var(--bt);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sus-pr small{font:500 15px var(--bt);color:var(--mut);letter-spacing:0}
+.sus-iva{margin:6px 0 14px;font:13px var(--bt);color:var(--mut)}
+.sus-inc{list-style:none;margin:0 0 4px;padding:14px 0 0;border-top:1px solid var(--line)}
+.sus-inc li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font:15px/1.45 var(--bt)}
+.sus-inc svg{flex:none;margin-top:3px;color:var(--okl)}
+.sus-chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font:14px/1.5 var(--bt);color:var(--ink)}
+.sus-chk input{flex:none;width:19px;height:19px;margin:2px 0 0}
 .sus-chk a{color:var(--nvac);text-underline-offset:2px}
-.pf-sus .btn{width:100%;margin-bottom:18px}.pf-sus .btn:disabled{opacity:.45}
+.sus-va{display:block;width:100%;min-height:50px;border:0;border-radius:999px;background:var(--nvac);color:var(--bg);font:600 16.5px var(--bt);box-shadow:var(--sh1);cursor:pointer}
+.sus-va:disabled{opacity:.45;cursor:default}
+.sus-nota{margin:14px 0 0;font:14.5px/1.5 var(--bt);color:var(--mut)}
+.sus-seguro{display:flex;justify-content:center;align-items:center;gap:6px;margin:10px 0 18px;font:13px var(--bt);color:var(--mut)}
+.sus-act{padding-bottom:4px;margin-bottom:18px}
+.sus-cab{display:flex;align-items:center;gap:10px}.sus-cab b{font:600 18px var(--bt)}
+.sus-pill{padding:3px 9px;border-radius:999px;background:var(--okb);color:var(--okt);font:600 12px var(--bt)}
+.sus-ren{margin:6px 0 12px;font:14.5px var(--bt);color:var(--mut);font-variant-numeric:tabular-nums}
+.sus-fil{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:500 15.5px var(--bt);text-align:left}
+.sus-fil.rojo{color:var(--kot)}.sus-fil span{color:var(--mut);font-size:20px}
 .pf-acc{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1px;border:1px solid var(--line);border-radius:14px;background:var(--line);overflow:hidden}.pf-acc:has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:1fr 1fr}.pf-acc:has(>:nth-child(4))>:last-child:nth-child(odd){grid-column:1/-1}
 .pf-acc>*{display:grid;place-items:center;min-height:48px;box-sizing:border-box;padding:4px;border:0;border-radius:0;background:var(--surf);color:var(--ink);font:500 14.5px/1.2 var(--bt);text-align:center;text-decoration:none}
 .pf-acc .sal{color:var(--kot)}
@@ -2226,22 +2243,29 @@ async function servidorApi(ruta,datos,falla){
   const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||falla),{estado:r.status});return j}
 // ===== Suscripción (18/12): Stripe en modo de prueba, solo la ve el administrador. El acceso lo da el servidor al recibir el aviso firmado de Stripe. =====
 const pagoApi=(ruta,datos)=>servidorApi('/pago'+ruta,datos,'Los pagos no responden ahora.');
-const SUS={mazos:['Tarjetas','9,90 €'],test:['Test','7,90 €'],ambos:['Las dos','14,90 €']};
-async function pintaSus(prot){const el=document.getElementById('pfSus');if(!el)return;el.innerHTML='<h3 class="pf-rot">Suscripción</h3><p class="note">Cargando…</p>';
-  let s;try{s=await pagoApi('')}catch(e){el.innerHTML=`<h3 class="pf-rot">Suscripción</h3><p class="note">${esc(e.message)}</p>`;return}
+const SUS={mazos:['Tarjetas','9,90',['Todos los mazos del temario en Monkey','Los mazos de los temas nuevos, cuando salgan, sin pagar más','Correcciones al día, sin hacer nada']],
+  test:['Test','7,90',['Simulacros de 90 preguntas y preguntas por temas','Las preguntas de los temas nuevos, cuando salgan, sin pagar más','Correcciones al día, sin hacer nada']],
+  ambos:['Las dos','14,90',['Todos los mazos del temario en Monkey','Simulacros de 90 preguntas y preguntas por temas','Los temas nuevos, cuando salgan, sin pagar más','Correcciones al día, sin hacer nada'],'Ahorras 2,90&nbsp;€ al mes']};
+const I_OK='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const I_CANDADO='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
+async function pintaSus(prot){const el=document.getElementById('pfSus');if(!el)return;const rot='<h3 class="pf-rot">Suscripción</h3>';el.innerHTML=rot+'<p class="note">Cargando…</p>';
+  let s;try{s=await pagoApi('')}catch(e){el.innerHTML=rot+`<p class="note">${esc(e.message)}</p>`;return}
   const fecha=ms=>new Date(ms).toLocaleDateString('es-ES',{day:'numeric',month:'long'}),va=(b,ruta,datos)=>async()=>{b.disabled=true;try{const r=await pagoApi(ruta,datos);if(r.url)location.href=r.url;else{aviso('Hecho.');pintaSus(prot)}}catch(e){aviso(e.message);b.disabled=false}};
-  if(s.licencias.length){
-    el.innerHTML=`<h3 class="pf-rot">Suscripción</h3><div class="pf-lista">${s.licencias.map(l=>`<div>${SUS[l.producto][0]}<span>hasta el ${fecha(l.hasta)}</span></div>`).join('')}
-      <button type="button" id="susPortal">Gestionar suscripción<span>Baja, tarjeta y recibos</span></button><button type="button" id="susDes">Desistir del contrato</button></div>`;
-    const p=document.getElementById('susPortal');p.onclick=va(p,'/portal',{});
+  const L=s.licencias,ps=new Set(L.map(l=>l.producto));
+  if(L.length){const p=ps.has('mazos')&&ps.has('test')?'ambos':[...ps][0],hasta=Math.min(...L.map(l=>l.hasta));
+    el.innerHTML=rot+`<div class="sus-act"><div class="sus-cab"><b>${SUS[p][0]}</b><span class="sus-pill">Activa</span></div><p class="sus-ren">Pagado hasta el ${fecha(hasta)} · ${SUS[p][1]}&nbsp;€/mes</p>
+      <button type="button" class="sus-fil" id="susPortal">Gestionar suscripción<span aria-hidden="true">›</span></button><button type="button" class="sus-fil rojo" id="susDes">Desistir del contrato<span aria-hidden="true">›</span></button></div>`;
+    const q=document.getElementById('susPortal');q.onclick=va(q,'/portal',{});
     const d=document.getElementById('susDes');d.onclick=()=>confirmar(va(d,'/desistir',{}),'Se corta tu suscripción ahora y pierdes el acceso. Si aún tienes derecho a desistir, te devolvemos el dinero.','Volver','Desistir');return}
   let elegido='ambos';
-  el.innerHTML=`<h3 class="pf-rot">Suscripción</h3><div class="pf-tema" role="group" aria-label="Qué contratar">${Object.entries(SUS).map(([k,[n,p]])=>`<button type="button" data-p="${k}" aria-pressed="${k===elegido}">${n}<small>${p}</small></button>`).join('')}</div>
-    ${prot?`<label class="sus-chk"><input type="checkbox" id="susOk"><span>Quiero empezar ya. Sé que, al empezar a usarlo, pierdo el derecho a desistir en 14 días. <a href="condiciones.html">Condiciones</a></span></label>
-    <button type="button" class="btn" id="susVa" disabled></button>`:'<p class="note">Para contratar, protege antes tu perfil con Google.</p>'}`;
-  const b=document.getElementById('susVa'),ok=document.getElementById('susOk'),pon=()=>{if(b)b.textContent=`Contratar · ${SUS[elegido][1]} al mes`};pon();
-  for(const x of el.querySelectorAll('.pf-tema button'))x.onclick=()=>{elegido=x.dataset.p;for(const y of el.querySelectorAll('.pf-tema button'))y.setAttribute('aria-pressed',String(y===x));pon()};
-  if(ok)ok.onchange=()=>{b.disabled=!ok.checked};if(b)b.onclick=()=>va(b,'/empezar',{producto:elegido,acepto:ok.checked})()}
+  const ficha=()=>{const [,precio,incluye,extra]=SUS[elegido];return `<div class="sus-pr">${precio}&nbsp;€<small>al mes</small></div><p class="sus-iva">IVA incluido${extra?' · '+extra:''}</p>
+    <ul class="sus-inc">${incluye.map(x=>`<li>${I_OK}${x}</li>`).join('')}</ul>`};
+  el.innerHTML=rot+`<div class="sus-seg" role="radiogroup" aria-label="Qué contratar">${Object.entries(SUS).map(([k,[n]])=>`<button type="button" role="radio" data-p="${k}" aria-checked="${k===elegido}">${n}</button>`).join('')}</div>
+    <div class="sus-ficha"><div id="susFicha">${ficha()}</div>${prot?`<label class="sus-chk"><input type="checkbox" id="susOk"><span>Quiero empezar ya y sé que, al usarlo, pierdo el derecho a desistir en 14 días. <a href="condiciones.html">Condiciones</a></span></label>
+    <button type="button" class="sus-va" id="susVa" disabled>Contratar</button>`:'<p class="sus-nota">Para contratar, protege antes tu perfil con Google.</p>'}</div>
+    <p class="sus-seguro">${I_CANDADO}Pago seguro con Stripe · Baja cuando quieras</p>`;
+  for(const x of el.querySelectorAll('.sus-seg button'))x.onclick=()=>{elegido=x.dataset.p;for(const y of el.querySelectorAll('.sus-seg button'))y.setAttribute('aria-checked',String(y===x));document.getElementById('susFicha').innerHTML=ficha()};
+  const b=document.getElementById('susVa'),ok=document.getElementById('susOk');if(ok)ok.onchange=()=>{b.disabled=!ok.checked};if(b)b.onclick=()=>va(b,'/empezar',{producto:elegido,acepto:ok.checked})()}
 // ===== Test (17/12): la pantalla está en test-pantalla.js; a quien tiene acceso se le descarga nada más cargar la web. =====
 const testApi=(ruta,datos)=>servidorApi('/test'+ruta,datos,'Test no responde ahora.');
 let TEST=null,ttVa=null;
