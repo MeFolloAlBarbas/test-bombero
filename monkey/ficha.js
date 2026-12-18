@@ -12,7 +12,9 @@ const imagenes=h=>h.replace(/(?:<br\s*\/?>\s*)+(?=<img)/g,'').replace(/(<img[^>]
 export function ficha(html){
   const [del,...resto]=String(html||'').split(/<hr id="?answer"?\s*\/?>/),c=/^\s*([^<]+)<br\s*\/?><span style="font-size: ?14px;[^"]*">([\s\S]*?)<\/span>(?:<br\s*\/?>)+([\s\S]*)$/.exec(del);if(!c)return null;
   let s=`<header><b>${c[1]}</b><span>${c[2].replace(/(?:&nbsp;|\s|\u00a0)+/g,' ')}</span></header><div class="q">${imagenes(c[3])}</div>`;
-  if(resto.length){const det=resto.join('<hr>').trim(),n=/(?:<br\s*\/?>)+<div style="max-width: ?40em;[^"]*">([\s\S]*)<\/div>$/.exec(det);let r=n?det.slice(0,n.index):det;
+  if(resto.length){let det=resto.join('<hr>').trim(),n=/(?:<br\s*\/?>)+<div style="max-width: ?40em;[^"]*">([\s\S]*)<\/div>$/.exec(det)
+    // Nota escrita a mano en el editor (sin su bloque): la última línea que empieza por «* ».
+    if(!n){const m=/(?:<br\s*\/?>\s*|<div>\s*)+(?:<i>\s*)?(\*\s(?:(?!<br|<div|<\/div>|<\/i>)[\s\S])*)(?:<\/i>)?\s*(?:<\/div>)?(?:\s*<br\s*\/?>)*\s*$/.exec(det);if(m&&m.index)n={index:m.index,1:`<i>${m[1].trim()}</i>`};}let r=n?det.slice(0,n.index):det;
     const t=plano(r),palabra=Math.max(0,...t.split(/\s+/).map(x=>x.length)),clase=/<div/.test(r)?'lista':t.length<=14?'corta':t.length<=26&&palabra<=16?'frase':t.length<=110?'media':'larga';
     r=r.replace(/<div style="margin:[^"]*">((?:<[^>]*>)*)(?:-|(\d+)\.)\s/g,(m,a,d)=>(d?`<div class="li num" data-n="${d}">`:'<div class="li">')+a)
       .replace(/<div style="margin:[^"]*">/g,'<div class="ln">').replace(/<div style="display: ?flex;[^"]*">/g,'<div class="lado">').replace(/<div style="(?:display: ?table|text-align: ?left);[^"]*">/g,'<div>');

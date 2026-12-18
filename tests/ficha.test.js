@@ -14,3 +14,5 @@ test('notas, listas, imágenes y colores quedan con su estructura',()=>{const h=
 test('al quitar el rótulo de la nota no cambian símbolos ni unidades',()=>{const n=t=>/<span>([^<]*)<\/span><\/div><\/div><\/div>$/.exec(ficha(del('x')+'<hr id=answer>y'+notas('* Truco: '+t)))[1];
   for(const t of ['h = 5 − 2d','kW y kVA','km por hora','cm² justos','pH bajo','230 V'])assert.equal(n(t),t);assert.equal(n('a 24 m'),'a 24 m');assert.equal(n('el natural sube'),'El natural sube');assert.equal(n('a más calor'),'A más calor');});
 test('siempre oscuro no depende del modo de la web',()=>{assert.doesNotMatch(fichaCss(''),/@media (all|not all|\(prefers)/);assert.match(fichaCss('not all'),/@media not all\{:root/);});
+
+test('nota escrita a mano al final, sin su bloque',()=>{for(const det of ['Abajo<br><br>* Truco: el retorno nace arriba','Abajo<div><br></div><div>* Truco: el retorno nace arriba</div>','Abajo<br><br><i>* Truco: el retorno nace arriba</i><br>']){const h=ficha(del('Pregunta')+'<hr id=answer>'+det);assert.match(h,/<b>Truco<\/b><span>El retorno nace arriba<\/span>/);assert.doesNotMatch(h,/class="r[^"]*">[^]*\*/);}});
