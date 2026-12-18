@@ -86,3 +86,12 @@ test('en la nube: sincronizar ahora y volver a como estaba funcionan igual',asyn
 test('en la nube: un solo dispositivo estudiando a la vez',async t=>{const env={DB:d1().DB};
   const A=await dispositivo(null,'A',nubeDe(env,'uA')),B=await dispositivo(null,'B',nubeDe(env,'uB'));t.after(()=>{A.sync.stop();B.sync.stop();});
   assert.equal(await A.sync.acquireLease(),true);assert.equal(await B.sync.acquireLease(),false);await A.sync.releaseLease();assert.equal(await B.sync.acquireLease(),true);await B.sync.releaseLease();});
+
+test('en la nube: una tarjeta que otro deja «nueva» sin responderla no borra lo estudiado, y el otro lo recupera',async t=>{const env={DB:d1().DB};
+  const A=await dispositivo(null,'A',nubeDe(env,'uA')),B=await dispositivo(null,'B',nubeDe(env,'uB'));t.after(()=>{A.sync.stop();B.sync.stop();});
+  await A.sync.start();await B.sync.start();await espera();
+  await A.estudia('a',T,5);await A.envia();await B.sync.resync();await B.carga();assert.equal(B.tarjeta('a').phase,'review');
+  // B la deja nueva conservando la última respuesta (lo que pasó el 18/12 con 1.150 tarjetas de Pedro) y lo envía.
+  await putOne(B.db,'cards',{...await getOne(B.db,'cards','a'),phase:'new',nominalInterval:0,recentHistory:[]});await B.carga();await B.envia();
+  await A.sync.resync();await A.carga();assert.deepEqual([A.tarjeta('a').phase,A.tarjeta('a').nominalInterval],['review',5],'A no lo pierde');
+  await A.envia();await B.sync.resync();await B.carga();assert.deepEqual([B.tarjeta('a').phase,B.tarjeta('a').nominalInterval],['review',5],'B lo recupera');});

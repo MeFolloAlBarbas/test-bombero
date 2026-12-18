@@ -20,8 +20,8 @@
 //   cada 2 semanas, la foto: ~6 escrituras + borrar los envíos viejos.
 //   Cada petición cuesta además 1 lectura de las reglas (comprobar que el dispositivo es de esa persona).
 
-import {getAll,getOne,putOne,deleteOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1797632364';
-import {localDayKey} from './core.js?v=1797632364';
+import {getAll,getOne,putOne,deleteOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1797632400';
+import {localDayKey} from './core.js?v=1797632400';
 
 // Nombres cortos para que cada tarjeta ocupe poco (~150–250 bytes estudiada; las nuevas sin tocar no se suben).
 const SHORT={movedDeckId:'mv',phase:'p',stepIndex:'si',nominalInterval:'ni',frozenInterval:'fi',dueAt:'da',dueDay:'dd',dueKind:'dk',dueGap:'dg',suspended:'su',introducedDay:'iy',introducedAt:'ia',
@@ -91,6 +91,10 @@ export function remoteWins({localChanged,localCard,remote,storedM}){if((remote.m
 // respondan (recoloca su día al repartir la carga o al traer un mazo) y eso no es un conflicto (16/12): sigue la de la última respuesta.
 const ultima=s=>parseInt(s?.la||'0',36)||0;
 const conoce=(s,t)=>!t||ultima(s)===t||unpackHistory(s?.h,ultima(s)).some(x=>Math.abs(x.answeredAt-t)<=5000);   // el historial viaja redondeado a segundos, y cada viaje redondea otra vez
+// Misma última respuesta y menos estudio (sin fase o con menos respuestas): otro dispositivo la ha dejado «nueva» sin responderla
+// (al traer o reimportar un mazo). No pisa lo estudiado aquí; lo de aquí se vuelve a enviar para arreglar a los demás (18/12).
+export function pierdeEstudio(local,remote){const la=ultima(local);if(!la||la!==ultima(remote))return false;
+  const n=s=>{const e=expandCard(s);return (e.totalResponses||0)+(e.monkeyReviewCount||0);};return (!remote?.p&&!!local?.p)||n(remote)<n(local);}
 export function conflictDetected({localChanged,localState,remote,storedM}){
   if(!localChanged||!localState)return false;
   if((remote?.m||0)<=(storedM||0))return false;
@@ -194,7 +198,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
 
   // Aplicar estados remotos con la regla de «gana lo más reciente».
   async function applyEntries(entries){const cache=getCache(),current=localStates(),cardsById=new Map(cache.cards.map(c=>[c.id,c]));
-    const putCards=[],putDecks=[],putNotes=[],del=[],undel=[],files={},conflictsToSave=[],resueltos=[],pending=(await getOne(db(),'settings','syncPending'))?.value||{};let settings=null,daily={},touched=new Set();const applied={},d=db();
+    const putCards=[],putDecks=[],putNotes=[],del=[],undel=[],files={},conflictsToSave=[],resueltos=[],pending=(await getOne(db(),'settings','syncPending'))?.value||{};let settings=null,daily={},touched=new Set(),reenviar=false;const applied={},d=db();
     for(const [k,r] of Object.entries(entries)){const localChanged=current[k]&&hash(JSON.stringify(current[k]))!==meta.h[k];const [type,...rest]=k.split(':'),id=rest.join(':');
       if(type==='c'){const local=cardsById.get(id);
         // Ya estaba en conflicto: no se pisa nada; si llega otro cambio remoto más nuevo, se guarda con los demás.
@@ -205,6 +209,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
         if(local?.conflict){if((r.m||0)>(meta.m[k]||0)){conflictsToSave.push({id:'c:'+id,cardId:id,deckId:local.deckId||null,local:current[k],remote:r.s,remoteM:r.m,createdAt:Date.now()});applied[k]=r;meta.m[k]=r.m;}continue;}
         // Opción B: los dos dispositivos han cambiado la tarjeta. Se conservan las dos respuestas, se marca la
         // tarjeta en conflicto (queda fuera de la planificación) y se ofrece resolverla. Nunca gana la última.
+        if(current[k]&&(r.m||0)>(meta.m[k]||0)&&pierdeEstudio(current[k],r.s)){meta.m[k]=r.m;delete meta.h[k];reenviar=true;continue;}
         if(conflictDetected({localChanged,localState:current[k],remote:r,storedM:meta.m[k]})){
           const rh=unpackHistory(r.s?.h,parseInt(r.s?.la||'0',36)||0);
           const merged=mergeRecentHistories(local?.recentHistory,rh);
@@ -234,6 +239,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     if(Object.keys(daily).length){const cur=(await getOne(d,'settings','syncDaily'))?.value||{};Object.assign(cur,daily);const since=new Date(Date.now()-DAILY_DAYS*864e5).toISOString().slice(0,10);for(const k of Object.keys(cur))if(k.split('|')[0]<since)delete cur[k];await putOne(d,'settings',{key:'syncDaily',value:cur});}
     const nFiles=Object.keys(files).length;if(nFiles){const cur=(await getOne(d,'settings','driveFiles'))?.value||{};for(const [id,v] of Object.entries(files))cur[id]=v;await putOne(d,'settings',{key:'driveFiles',value:cur});}
     await putOne(d,'settings',{key:'syncPending',value:pending});
+    if(reenviar)schedule(1000);
     return {cards:putCards.length,decks:putDecks.length,notes:putNotes.length,settings:!!settings,files:nFiles,touched,applied};}
   // Tras aplicar y recargar, lo que hay ahora aquí cuenta como ya sincronizado (evita devolver el mismo cambio en bucle).
   // 18/12 (Pedro, tras la mudanza): si un mazo se instaló mientras llegaban los envíos, sus tarjetas podían quedarse con el estado de la
