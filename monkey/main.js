@@ -423,7 +423,8 @@ function cardLookCss(card,css){const mobile=typeof matchMedia==='function'&&matc
 const bloqueada=c=>!!c&&!soyAdmin()&&(!!cache.plataforma?.has(c.collectionId)||deMisMazos(c)),noEditable=()=>toast('Las tarjetas del temario no se pueden editar');
 // Una tarjeta pasada a la extensión de un tema sigue con la ficha, aunque la extensión se haya creado en el dispositivo (Pedro, 18/12).
 const extPrincipal=c=>{const d=c&&cache.decks.find(x=>x.id===c.deckId);return d?.extOf?{deckId:d.extOf}:null;};
-function deMisMazos(c,sinDemo){let d=c&&cache.decks.find(x=>x.id===c.deckId);for(let i=0;d&&i<8;i++){if(enPuerta(d)||!sinDemo&&esDemo(d))return true;d=d.parentId&&cache.decks.find(x=>x.id===d.parentId);}return false;}
+function deMisMazos(c,sinDemo){if(!sinDemo&&cache.demo&&c?.collectionId===cache.demo)return true;   // por la tarjeta: el mazo «Demo» puede venir de una versión anterior (Pedro, 19/12: se podían copiar y editar)
+  let d=c&&cache.decks.find(x=>x.id===c.deckId);for(let i=0;d&&i<8;i++){if(enPuerta(d)||!sinDemo&&esDemo(d))return true;d=d.parentId&&cache.decks.find(x=>x.id===d.parentId);}return false;}
 function renderFrame(html,css='',editable=false,card=null){
   const dark=cache?.settings?.cardTheme==='dark';
   // El interior de la tarjeta sigue el modo elegido en la web; si no ha elegido, el del dispositivo (4.4, 16/12).

@@ -103,7 +103,9 @@ await paso('sin los mazos del temario, las tres puertas salen cerradas',async()=
   // Se publica otra versión de la demo: al volver a abrir, «Probar demo» espera a cambiarla y abre la nueva (Pedro, 18/12: «no me deja entrar»).
   MZ.dir='pub2';MZ.demo=JSON.parse(MZ.lee('demo.json'));await pc.g.reload();await pc.g.waitForTimeout(2000);await pc.limpia();await pc.monkey();await pc.g.waitForSelector('.mk-alumno');
   await pc.limpia();await pc.g.click('.mk-demo [data-action=demo]');await pc.g.waitForSelector('.mk-reveal');await pc.accion('library');await pc.g.waitForSelector('.mk-demo .mk-b-n');
-  assert.equal(await pc.g.evaluate(()=>[...document.querySelectorAll('.mk-demo .mk-b-n span')].reduce((a,x)=>a+Number(x.textContent),0)),7,'la demo nueva, con sus 7');MZ.dir='pub';MZ.demo=JSON.parse(MZ.lee('demo.json'));
+  assert.equal(await pc.g.evaluate(()=>[...document.querySelectorAll('.mk-demo .mk-b-n span')].reduce((a,x)=>a+Number(x.textContent),0)),7,'la demo nueva, con sus 7');
+  // Tras cambiar de versión, la demo sigue sin poder editarse ni copiarse (Pedro, 19/12).
+  await pc.limpia();await pc.g.click('.mk-demo [data-action=demo]');await pc.g.waitForSelector('.mk-reveal');assert.equal(await pc.g.locator('[data-action=edit-current]').count(),0,'sin botón de editar');assert.equal(await pc.g.frameLocator('.mk-content-frame').locator('body').evaluate(b=>getComputedStyle(b).userSelect),'none','ni se copia');await pc.accion('library');MZ.dir='pub';MZ.demo=JSON.parse(MZ.lee('demo.json'));
   await pc.limpia();await pc.accion('alumno');await pc.g.waitForSelector('.mk-puerta:not([disabled])');assert.equal(await pc.g.locator('.mk-alumno, .mk-demo').count(),0,'de vuelta, sin la demo');assert.equal(await pc.g.locator('.mk-puerta:not([disabled])').count(),1);
   if(process.env.CAPTURA)await pc.g.screenshot({path:process.env.CAPTURA});
   await adm(false);await pinta();assert.deepEqual(await cerradas(),PROXIMAMENTE);await orden({});await pc.g.unroute('**/indice.json*');sinErrores();});
