@@ -49,6 +49,25 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.3",
+   "fecha": "2026-12-18",
+   "tipo": "menor",
+   "motivo": "RD 164/2025: última modificación del DB-SI",
+   "cuentas": {
+    "activas": 7
+   },
+   "añadidas": [],
+   "modificadas": [
+    "2989729203760936",
+    "3836799535980701"
+   ],
+   "importantes": [
+    "3836799535980701"
+   ],
+   "retiradas": [],
+   "sustituidas": {}
   }
  ]
 }
