@@ -15,7 +15,7 @@ export function crear(h){
   const deja=()=>{clearInterval(reloj);reloj=0;if(R)sube();R=null;vista='portada';document.body.classList.remove('tt-r');document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove())};
   addEventListener('hashchange',()=>{if(!aqui())deja()});
   function ventana(html,titulo){const d=document.createElement('dialog');d.className='tt-d';d.setAttribute('aria-label',titulo);d.innerHTML=html;d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d}
-  async function comparte(){const t='Open gratis con los temas nuevos: 95 preguntas como en el examen oficial.';
+  async function comparte(){const f=D?.fecha,t=`Open gratis${f?` el sábado ${+f.slice(8)} de ${mes(f)}`:''}, con los temas nuevos: 90 preguntas en 95 minutos, como el examen oficial. Apúntate:`;
     try{if(navigator.share)return await navigator.share({title:'Open gratis',text:t,url:ENLACE});await navigator.clipboard.writeText(ENLACE);h.aviso('Enlace copiado')}catch(e){}}
 
   // ----- Portada: como el cartel (Pedro, 18/12: «demasiado cargada» la versión larga)
@@ -37,8 +37,11 @@ export function crear(h){
     clearInterval(reloj);cd();reloj=setInterval(cd,2e4);
     $('#opSh').onclick=comparte;const on=(id,f)=>{const b=$(id);if(b)b.onclick=()=>f(b)};
     on('#opIn',h.entrar);on('#opAnt',()=>ranking(D.anterior));
-    on('#opAp',async b=>{b.disabled=true;try{Object.assign(D,await h.api('/apuntar',{}));h.aviso('Te avisamos el sábado');h.inicio()}catch(e){h.aviso(e.message);b.disabled=false}});
+    on('#opAp',async b=>{b.disabled=true;try{Object.assign(D,await h.api('/apuntar',{}));apuntado()}catch(e){h.aviso(e.message);b.disabled=false}});
     on('#opEm',b=>i?empieza(b):confirma(b))}
+  // Al apuntarse, que se lo pasen a alguien: es cuando más ganas hay (Pedro, 18/12). Al cerrar, a Hoy, como antes.
+  function apuntado(){const d=ventana(`<h2>Estás dentro</h2><p>Te avisamos el sábado ${+D.fecha.slice(8)} a las 10:00.</p><button type="button" class="btn">Invitar a alguien</button><button type="button" class="btn sec">Volver a Hoy</button>`,'Apuntado'),[a,c]=d.querySelectorAll('.btn');
+    a.onclick=async()=>{await comparte();d.close()};c.onclick=()=>d.close();d.addEventListener('close',h.inicio)}
   function confirma(b){const d=ventana(`<h2>¿Empiezas el Open?</h2><p>Tienes ${D.minutos} minutos desde ahora. El reloj no se para, aunque cierres la web. Solo se puede hacer una vez.</p><button type="button" class="btn">Empezar</button><button type="button" class="btn sec">Ahora no</button>`,'Empezar el Open'),[a,c]=d.querySelectorAll('.btn');
     a.onclick=()=>{d.close();empieza(b)};c.onclick=()=>d.close()}
 
