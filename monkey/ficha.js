@@ -4,7 +4,8 @@ const TINTAS={'255, 255, 127':'a','170, 255, 255':'z','255, 170, 255':'m'};
 const plano=h=>h.replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/&[a-z]+;/g,'.').trim();
 // Mayúscula al quitar «* Ojo:», salvo en símbolos y unidades («h = 5 − 2d», «km»).
 const inicial=h=>h.replace(/^((?:<[^>]*>)*)([aeoy](?= \p{Ll})|(?!(?:km|kg|cm|mm|mg|ml|mca)(?!\p{L}))\p{Ll}{2})(?![\p{Lu}²³])/u,(m,a,b)=>a+b[0].toUpperCase()+b.slice(1));
-function nota(h){const m=/^<i>\s*\*\s*(?:(Por qué|Ojo|Truco|Dudosa|En la intervención|Por ejemplo):\s*)?([\s\S]*)<\/i>$/.exec(h.trim());if(!m)return `<div class="n">${h}</div>`;
+// Tolera lo que deja el editor: «&nbsp;», la cursiva a medias o un salto al final.
+function nota(h){const m=/^\*\s*(?:(Por qué|Ojo|Truco|Dudosa|En la intervención|Por ejemplo):\s*)?([\s\S]*)$/.exec(h.replace(/&nbsp;/g,' ').replace(/<\/?i>/g,'').replace(/(?:\s*<br\s*\/?>)+\s*$/,'').trim());if(!m)return `<div class="n">${h}</div>`;
   return m[1]?`<div class="n con${/^(Ojo|Dudosa)$/.test(m[1])?' ojo':''}${m[1].length>8?' largo':''}"><b>${m[1]}</b><span>${inicial(m[2])}</span></div>`:`<div class="n">${inicial(m[2])}</div>`;}
 // Las tablas y los esquemas anchos van a todo el ancho; las fotos, a su tamaño.
 const imagenes=h=>h.replace(/(?:<br\s*\/?>\s*)+(?=<img)/g,'').replace(/(<img[^>]*) style="max-width: ?min\(92%[^"]*"/g,'$1 data-ancha').replace(/(<img[^>]*) style="max-height: ?260px;[^"]*"/g,'$1');
@@ -14,13 +15,13 @@ export function ficha(html){
   let s=`<header><b>${c[1]}</b><span>${c[2].replace(/(?:&nbsp;|\s|\u00a0)+/g,' ')}</span></header><div class="q">${imagenes(c[3])}</div>`;
   if(resto.length){let det=resto.join('<hr>').trim(),n=/(?:<br\s*\/?>)+<div style="max-width: ?40em;[^"]*">([\s\S]*)<\/div>$/.exec(det)
     // Nota escrita a mano en el editor (sin su bloque): la última línea que empieza por «* ».
-    if(!n){const m=/(?:<br\s*\/?>\s*|<div>\s*)+(?:<i>\s*)?(\*\s(?:(?!<br|<div|<\/div>|<\/i>)[\s\S])*)(?:<\/i>)?\s*(?:<\/div>)?(?:\s*<br\s*\/?>)*\s*$/.exec(det);if(m&&m.index)n={index:m.index,1:`<i>${m[1].trim()}</i>`};}let r=n?det.slice(0,n.index):det;
+    if(!n){const m=/(?:<br\s*\/?>\s*|<div>\s*)+(?:<i>\s*)?(\*(?:\s|&nbsp;)(?:(?!<br|<div|<\/div>|<\/i>)[\s\S])*)(?:<\/i>)?\s*(?:<\/div>)?(?:\s*<br\s*\/?>)*\s*$/.exec(det);if(m&&m.index)n={index:m.index,1:`<i>${m[1].trim()}</i>`};}let r=n?det.slice(0,n.index):det;
     const t=plano(r),palabra=Math.max(0,...t.split(/\s+/).map(x=>x.length)),clase=/<div/.test(r)?'lista':t.length<=14?'corta':t.length<=26&&palabra<=16?'frase':t.length<=110?'media':'larga';
     r=r.replace(/<div style="margin:[^"]*">((?:<[^>]*>)*)(?:-|(\d+)\.)\s/g,(m,a,d)=>(d?`<div class="li num" data-n="${d}">`:'<div class="li">')+a)
       .replace(/<div style="margin:[^"]*">/g,'<div class="ln">').replace(/<div style="display: ?flex;[^"]*">/g,'<div class="lado">').replace(/<div style="(?:display: ?table|text-align: ?left);[^"]*">/g,'<div>');
     // Respuesta con una foto detrás: al lado, para que quepa sin desplazarse (en el móvil, debajo).
     r=imagenes(r).replace(/^(?!<div class="lado">)((?:(?!<img)[\s\S])+)(<img(?![^>]*data-ancha)[^>]*>)$/,'<div class="lado"><div><div>$1</div></div>$2</div>');
-    s+=`<div class="r ${clase}">${r}</div>`;if(n)s+=`<div class="notas">${n[1].split(/<br\s*\/?>(?=\s*<i>)/).map(nota).join('')}</div>`;}
+    s+=`<div class="r ${clase}">${r}</div>`;if(n)s+=`<div class="notas">${n[1].split(/<br\s*\/?>(?=\s*(?:<i>\s*)?\*)/).map(nota).join('')}</div>`;}
   return '<div class="f">'+s.replace(/style="color: ?rgb\(([\d, ]+)\);?"/g,(m,x)=>TINTAS[x]?`class="${TINTAS[x]}"`:m)+'</div>';}
 const NOCHE=':root{--i:#e6eeee;--u:#97a8a8;--l:#2f3e3f;--v:#8fc9cb;--a:#f4e08a;--z:#a5e3f0;--m:#e6bdf2;--k:#f29a94}';
 // En el ordenador el marco de la tarjeta mide unos 556 px: por eso el móvil empieza en 440.
