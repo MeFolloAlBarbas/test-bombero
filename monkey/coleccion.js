@@ -12,13 +12,14 @@
 // Pruebas en tests/coleccion.test.js con adaptadores en memoria.
 
 // cache: el objeto con las listas en memoria (cache.decks, cache.cards…).
-// almacen.guardar(tabla, fila): escribe una fila (en Monkey, putOne de IndexedDB); almacen.cambiar(tabla, fila, cambios) → la fila guardada; almacen.editar(edición) → Map id → revisión; almacen.borrar(items) y almacen.recuperar(items): papelera.
+// almacen.guardar(tabla, fila): escribe una fila (en Monkey, putOne de IndexedDB); almacen.cambiar(tabla, [[fila, cambios], …]) → las filas guardadas; almacen.editar(edición) → Map id → revisión; almacen.borrar(items) y almacen.recuperar(items): papelera.
 // derivar(tabla): recalcula lo que depende de esa tabla. pintar(): repinta la vista. sincronizar(): avisa a la nube.
 import { CARD_CONTENT_FIELDS } from './backup.js?v=1797634679';
 export function crearColeccion({ cache, almacen, derivar = () => {}, pintar = () => {}, sincronizar = () => {} }) {
   async function guardar(tabla, filas, { repintar = true } = {}) {
     filas = (Array.isArray(filas) ? filas : [filas]).filter(Boolean);
     if (!filas.length) return;
+    for (const f of filas) marcarCambio(f);   // cambiada por la persona: gana a lo que traiga una reimportación
     const lista = cache[tabla] || (cache[tabla] = []);
     for (const f of filas) if (!lista.includes(f)) { const i = lista.findIndex(x => x.id === f.id); if (i >= 0) lista[i] = f; else lista.push(f); }
     derivar(tabla);
@@ -27,15 +28,22 @@ export function crearColeccion({ cache, almacen, derivar = () => {}, pintar = ()
     sincronizar();
   }
 
-  // Cambiar unos campos de una tarjeta (mazo, suspendida…). En la base se cambian solo esos: la copia en memoria puede ir por detrás
-  // en otros (día planificado, primera vez vista) y escribirla entera los borraría.
-  async function cambiar(tabla, fila, cambios, { repintar = true } = {}) {
-    Object.assign(fila, cambios);
+  // Cambiar unos campos de una tarjeta (mazo, suspendida, fecha del reparto…). En la base se cambian solo esos: la copia en memoria puede
+  // ir por detrás en otros (día planificado, primera vez vista) y escribirla entera los borraría. Una tarjeta cambiada lleva la hora del
+  // cambio (updatedAt): con la misma última respuesta, gana el cambio más reciente (monkey/gana.js, como Anki).
+  // cambiarVarias(tabla, [[fila, cambios], …]): muchas a la vez (el reparto, el tope de días), en una sola escritura.
+  async function cambiarVarias(tabla, lista, { repintar = true } = {}) {
+    if (!lista.length) return;
+    const ahora = Date.now();
+    if (tabla === 'cards') lista = lista.map(([f, c]) => [f, { ...c, updatedAt: ahora }]);
+    for (const [f, c] of lista) Object.assign(f, c);
     derivar(tabla);
     if (repintar) pintar();
-    fila.revision = (await almacen.cambiar(tabla, fila, cambios)).revision;
+    const guardadas = await almacen.cambiar(tabla, lista);
+    lista.forEach(([f], i) => { f.revision = guardadas[i].revision; });
     sincronizar();
   }
+  const cambiar = (tabla, fila, cambios, op) => cambiarVarias(tabla, [[fila, cambios]], op);
 
   // Guardar una edición de notas con sus tarjetas: {cartas, notas, plantillas, medios, registros}. O se guarda todo o nada, y la memoria
   // cambia después. De las tarjetas que ya existían se escribe el texto entero (la fila guardada puede tener el de una versión anterior del
@@ -90,8 +98,8 @@ export function crearColeccion({ cache, almacen, derivar = () => {}, pintar = ()
     sincronizar();
   }
   const borrar = (items, op) => papelera(items, true, op), recuperar = (items, op) => papelera(items, false, op);
-  return { guardar, cambiar, editar, ajustar, borrar, recuperar };
+  return { guardar, cambiar, cambiarVarias, editar, ajustar, borrar, recuperar };
 }
 
-// Un mazo cambiado por la persona: sube su revisión y gana a lo que traiga una reimportación.
+// Un mazo cambiado por la persona: sube su revisión y gana a lo que traiga una reimportación. Lo hace guardar: nadie más tiene que acordarse.
 export function marcarCambio(fila) { fila.revision = (fila.revision || 0) + 1; fila.localContentOverride = true; return fila; }

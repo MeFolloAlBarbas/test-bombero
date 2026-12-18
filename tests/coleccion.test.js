@@ -21,6 +21,8 @@ test('orden: derivar → pintar → guardar → sincronizar', async () => {
   await m.col.guardar('decks', ext);
   assert.deepEqual(m.pasos, ['derivar decks', 'pintar', 'guardar decks:b', 'sincronizar']);
   assert.equal(m.db.get('decks:b').extOn, true);
+  assert.equal(m.db.get('decks:b').revision, 1, 'guardar marca el cambio: quien llama no tiene que acordarse');
+  assert.equal(m.db.get('decks:b').localContentOverride, true);
 });
 
 test('se pinta antes de esperar a la base de datos (sin tirón)', async () => {
@@ -135,16 +137,20 @@ test('si la papelera no se puede guardar, todo vuelve a como estaba y no se avis
 test('cambiar toca solo esos campos: lo que la memoria no tenía al día no se borra', async () => {
   const { IDBFactory } = await import('fake-indexeddb');
   globalThis.indexedDB = new IDBFactory();
-  const { openMonkeyDB, putOne, getOne, cambiarFila } = await import('../monkey/storage.js');
+  const { openMonkeyDB, putOne, getOne, cambiarFilas } = await import('../monkey/storage.js');
   const db = await openMonkeyDB('cambiar'), vieja = { id: 'a', deckId: 'm', revision: 2 }, pasos = [];
   await putOne(db, 'cards', { ...vieja, revision: 5, introducedDay: '2026-12-16' });
-  const col = crearColeccion({ cache: { cards: [vieja] }, almacen: { cambiar: (t, f, c) => cambiarFila(db, t, f, c) }, pintar: () => pasos.push('pintar'), sincronizar: () => pasos.push('sincronizar') });
+  const col = crearColeccion({ cache: { cards: [vieja] }, almacen: { cambiar: (t, L) => cambiarFilas(db, t, L) }, pintar: () => pasos.push('pintar'), sincronizar: () => pasos.push('sincronizar') });
+  const antes = Date.now();
   await col.cambiar('cards', vieja, { deckId: 'ext', movedDeckId: 'ext' });
-  assert.deepEqual(await getOne(db, 'cards', 'a'), { id: 'a', deckId: 'ext', movedDeckId: 'ext', revision: 6, introducedDay: '2026-12-16' });
+  const { updatedAt, ...resto } = await getOne(db, 'cards', 'a');
+  assert.deepEqual(resto, { id: 'a', deckId: 'ext', movedDeckId: 'ext', revision: 6, introducedDay: '2026-12-16' });
+  assert.ok(updatedAt >= antes && vieja.updatedAt === updatedAt, 'lleva la hora del cambio: con la misma respuesta gana el más reciente');
   assert.equal(vieja.revision, 6);
   assert.deepEqual(pasos, ['pintar', 'sincronizar']);
   await col.cambiar('cards', { id: 'nueva', revision: 1 }, { suspended: true }, { repintar: false });
-  assert.deepEqual(await getOne(db, 'cards', 'nueva'), { id: 'nueva', revision: 2, suspended: true });
+  const { updatedAt: _, ...nueva } = await getOne(db, 'cards', 'nueva');
+  assert.deepEqual(nueva, { id: 'nueva', revision: 2, suspended: true });
   db.close();
 });
 
@@ -184,5 +190,22 @@ test('una tarjeta nueva se guarda entera; si algo falla, no se guarda nada ni ca
   assert.deepEqual(cache, antes);
   assert.equal(pasos.length, n);
   assert.equal((await st.getOne(db, 'cards', 'a')).frontHtml, 'viejo');
+  db.close();
+});
+
+test('cambiarVarias: muchas tarjetas en una sola escritura, con la hora del cambio y un solo aviso', async () => {
+  const { IDBFactory } = await import('fake-indexeddb');
+  globalThis.indexedDB = new IDBFactory();
+  const { openMonkeyDB, putOne, getOne, cambiarFilas } = await import('../monkey/storage.js');
+  const db = await openMonkeyDB('varias'), a = { id: 'a', dueDay: '2026-12-30' }, b = { id: 'b', dueDay: '2026-12-31' }, pasos = [];
+  await putOne(db, 'cards', { ...a, revision: 3, lastAnsweredAt: 7 });
+  const col = crearColeccion({ cache: { cards: [a, b] }, almacen: { cambiar: (t, L) => { pasos.push('guardar'); return cambiarFilas(db, t, L); } }, sincronizar: () => pasos.push('sincronizar') });
+  await col.cambiarVarias('cards', [[a, { dueDay: '2026-12-21' }], [b, { dueDay: '2026-12-22' }]], { repintar: false });
+  assert.equal((await getOne(db, 'cards', 'a')).dueDay, '2026-12-21');
+  assert.equal((await getOne(db, 'cards', 'a')).lastAnsweredAt, 7, 'lo que no cambia se queda');
+  assert.equal((await getOne(db, 'cards', 'b')).dueDay, '2026-12-22');
+  assert.ok(a.updatedAt && a.updatedAt === b.updatedAt);
+  assert.equal(a.revision, 4);
+  assert.deepEqual(pasos, ['guardar', 'sincronizar']);
   db.close();
 });
