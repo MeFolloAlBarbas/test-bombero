@@ -226,7 +226,7 @@ function libraryHTML(){treeSnapshot=buildTree(cache.decks.filter(d=>!d.deletedAt
   if(bloque)return `<div class="mk-b-cab"><button class="mk-back" data-action="bloque" data-id="0">‹ Monkey</button></div>${aviso}${mezcla}${totalHTML(bloque,BLOQUES[bloque])}<div class="mk-deck-list">${treeRows(B[bloque])}</div>${pie}`;
   const rows=treeRows(temario?B[0]:treeSnapshot.filter(d=>!esDemo(d)));
   // Quien no tiene los mazos del temario ve las tres puertas cerradas, con «Próximamente» (Pedro, 17/12). Solo en Madrid y, si hay mazos, cuando ya se sabe cuáles son del temario.
-  const puertas=temario||(!window.MonkeyContext?.()?.scope&&(!rows||Object.keys(ordenTemas).length))?`${temario?'':demoHTML()}<div class="mk-puertas">${[1,2,3].map(i=>puertaHTML(i,temario?B[i].length:0)).join('')}</div>`:'';
+  const puertas=temario||(!window.MonkeyContext?.()?.scope&&(!rows||Object.keys(ordenTemas).length))?`${temario||!veoDemo()?'':demoHTML()}<div class="mk-puertas">${[1,2,3].map(i=>puertaHTML(i,temario?B[i].length:0)).join('')}</div>`:'';
   return `<p class="mk-notice" role="status" data-mazos="curso"${mazosCurso?'':' hidden'}>${esc(mazosCurso)}</p>${erratasHTML()}${driveNoticeHTML()}${aviso}${mezcla}${temario&&rows?caras(puertas,rows):`${temario||rows?totalHTML(0,''):''}${puertas}${rows?`<div class="mk-deck-list">${rows}</div>`:''}`}${temario||rows?'':`<div class="mk-empty"><h3>${puertas?'Todavía no tienes mazos propios':'No hay mazos todavía'}</h3><button class="mk-primary" data-action="import">Importar mazo</button></div>`}${pie}`;}
 // Solo si ya tiene mazos del temario (con las puertas cerradas, todo junto como antes). Con tus mazos y los de cada persona, dos caras como un cuaderno: el temario (las puertas) y «Tus mazos» (Pedro, 18/12).
 let cara='temario';try{cara=localStorage.getItem('mk-cara')==='propios'?'propios':'temario';}catch{}
@@ -243,6 +243,9 @@ function caras(puertas,rows){const t=cara==='temario',b=(id,x)=>`<button data-ac
 // Colgado = lo da la plataforma o, en la cuenta de Pedro, es un mazo publicado (su número de Anki está en el índice) importado a mano.
 // La demo (Pedro, 18/12): 80 tarjetas del temario para quien aún no lo tiene. Va aparte, debajo de las puertas, y nunca entre sus mazos.
 const esDemo=d=>!!cache.demo&&d?.collectionId===cache.demo;
+// Hasta abrirla a todos, la demo solo sale en el dispositivo que entró con «?demo» en la dirección (Pedro, 18/12: «quiero probar antes la demo entera»).
+const DEMO_ABIERTA=false;try{if(new URLSearchParams(location.search).has('demo'))localStorage.setItem('mk-demo','1');}catch{}
+const veoDemo=()=>{if(DEMO_ABIERTA||cache.demo)return true;try{return localStorage.getItem('mk-demo')==='1';}catch{return false;}};
 const soyAdmin=()=>!!window.MonkeyContext?.()?.admin,enPuerta=d=>posTema(d)<1e6&&(!!cache.plataforma?.has(d.collectionId)||soyAdmin()&&ordenTemas['#'+idMazo(d)]!=null);
 // «bloque:N» vale como identificador de mazo para estudiar (collectDesc); «bloque:0» son todos.
 const BLOQUES=['Monkey','Bomberil','Legislación','Edificaciones'];let bloque=0;

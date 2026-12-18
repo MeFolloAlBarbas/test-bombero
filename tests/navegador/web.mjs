@@ -66,7 +66,9 @@ const cerradas=()=>pc.g.evaluate(()=>{const L=[...document.querySelectorAll('.mk
 const PROXIMAMENTE=['Bomberil','Legislación','Edificaciones'].map(n=>`true,${n} Próximamente`);
 await paso('sin los mazos del temario, las tres puertas salen cerradas',async()=>{await pc.monkey();assert.deepEqual(await cerradas(),PROXIMAMENTE);assert.equal(await pc.g.locator('.mk-puerta').count(),3,'no se entra');
   // La demo, debajo de las puertas: «Probar demo» la pone y la abre; con la ficha de los mazos de Pedro (Pedro, 18/12).
-  await pc.limpia();await pc.accion('demo');await pc.g.waitForSelector('.mk-reveal');await pc.accion('library');await pc.g.waitForSelector('.mk-demo [data-action=study-deck]');assert.ok(await pc.g.evaluate(()=>document.querySelector('.mk-demo').compareDocumentPosition(document.querySelector('.mk-puertas'))&Node.DOCUMENT_POSITION_FOLLOWING),'arriba, antes de las puertas');
+  assert.equal(await pc.g.locator('.mk-demo').count(),0,'sin «?demo», la demo aún no sale');
+  await pc.g.evaluate(()=>localStorage.setItem('mk-demo','1'));await pc.accion('library');await pc.g.waitForSelector('.mk-demo [data-action=demo]');
+  await pc.limpia();await pc.g.click('.mk-demo [data-action=demo]');await pc.g.waitForSelector('.mk-reveal');await pc.accion('library');await pc.g.waitForSelector('.mk-demo [data-action=study-deck]');assert.ok(await pc.g.evaluate(()=>document.querySelector('.mk-demo').compareDocumentPosition(document.querySelector('.mk-puertas'))&Node.DOCUMENT_POSITION_FOLLOWING),'arriba, antes de las puertas');
   assert.match(await pc.texto('.mk-demo'),/Probar demo/);assert.equal(await pc.g.locator('.mk-deck-row').count(),0,'la demo no sale entre los mazos');assert.deepEqual(await cerradas(),PROXIMAMENTE,'ni abre las puertas');
   await pc.importa();await pc.g.waitForSelector('.mk-puerta');assert.deepEqual(await cerradas(),PROXIMAMENTE,'un mazo propio no las abre');
   const nombre=await pc.g.evaluate(()=>document.querySelector('.mk-deck-name').innerText.trim().toLowerCase()),orden=o=>pc.g.evaluate(o=>localStorage.setItem('mk-orden-temas',JSON.stringify(o)),o);
