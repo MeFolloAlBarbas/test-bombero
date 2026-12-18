@@ -22,6 +22,19 @@
   const enBlanco = a => a === null || a === undefined;
   const puntos = (a, q) => (enBlanco(a) ? 0 : a === q.c ? 1 : -0.33);
 
+  // La entrada que se guarda al responder una hora (18/12: antes la armaba index.html). opcion: la elegida, o null en blanco.
+  // Con escudo comprado (escudo: true), un fallo vale 0: se guarda a:null y la opción real en wa. sab: quién la saboteó.
+  // Si la hora ya tiene entrada (en este dispositivo o en otro), no vale una segunda: se devuelve null.
+  function responder(daily, dia, hora, { id, opcion, correcta, escudo = false, sab = null, ahora = Date.now() }) {
+    if ((daily[dia] || {})[hora]) return null;
+    const salva = escudo && !enBlanco(opcion) && opcion !== correcta;
+    const e = { id, a: salva ? null : opcion, t: ahora };
+    if (salva) e.wa = opcion;
+    if (escudo) e.esc = 1;
+    if (sab) e.sab = sab;
+    return e;
+  }
+
   // Devuelve todo lo que una pantalla necesita saber de una hora respondida (o no).
   //   clase: 'ok' acierto · 'ko' fallo · 'bl' en blanco o salvada por el escudo · 'no' sin responder
   function resultado(e, q) {
@@ -91,7 +104,7 @@
 
   root.Dia = {
     HORAS, HX, horas, abre, etiquetaHora, indiceHora, idDeHora,
-    puntos, resultado, codigo,
+    puntos, resultado, responder, codigo,
     clasesDia, netasDia, aciertosDia, diaHecho, diaPerfecto,
     parse, keyOf, dow, lunes, diasSemana, racha,
     OPEN, PRIMER_OPEN, sabadoOpen, esOpen, proximoOpen,
