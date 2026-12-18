@@ -203,7 +203,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
           applied[k]=r;meta.m[k]=r.m;continue;
         }
         if(!remoteWins({localChanged,localCard:local,remote:r,storedM:meta.m[k]})){meta.m[k]=Math.max(meta.m[k]||0,r.m||0);continue;}const next=applyCardState(local,r.s,id);
-        if(!next){pending[id]=r;continue;}if(local&&!!local.deletedAt!==!!r.s.del)(r.s.del?del:undel).push({entityType:'card',id});putCards.push(next);touched.add(id);}
+        if(!next){if(!pending[id]||(pending[id].m||0)<=(r.m||0))pending[id]=r;continue;}if(local&&!!local.deletedAt!==!!r.s.del)(r.s.del?del:undel).push({entityType:'card',id});putCards.push(next);touched.add(id);}
       else if(type==='d'){if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;const local=cache.decks.find(d=>d.id===id);if(local&&!!local.deletedAt!==!!r.s.deletedAt)(r.s.deletedAt?del:undel).push({entityType:'deck',id});const nd={...(local||{}),...r.s,id,localContentOverride:true,revision:(local?.revision||0)+1};if(!r.s.deletedAt)nd.deletedAt=null;for(const f of ['parentId','newLimit','newLimitUser'])if(!(f in r.s))delete nd[f];putDecks.push(nd);}
       else if(type==='n'){if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;const local=cache.notes.find(n=>n.id===id);const nn=xViejo(local,r.s)?{...local,id,revision:(local?.revision||0)+1,deletedAt:r.s.deletedAt}:{...(local||{}),...r.s,id,revision:(local?.revision||0)+1};if(!r.s.deletedAt)nn.deletedAt=null;putNotes.push(nn);}
       else if(type==='s'){if(remoteWins({localChanged,remote:r,storedM:meta.m[k]}))settings=r.s;
@@ -224,13 +224,15 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     await putOne(d,'settings',{key:'syncPending',value:pending});
     return {cards:putCards.length,decks:putDecks.length,notes:putNotes.length,settings:!!settings,files:nFiles,touched,applied};}
   // Tras aplicar y recargar, lo que hay ahora aquí cuenta como ya sincronizado (evita devolver el mismo cambio en bucle).
-  async function applyAndReload(entries){const r=await applyEntries(entries);if(r.cards||r.decks||r.notes||r.settings||r.files)await onRemote(r);const now=localStates();
-    for(const [k,v] of Object.entries(r.applied))meta.h[k]=hash(JSON.stringify(now[k]??v.s));await saveMeta();return r;}
+  // 18/12 (Pedro, tras la mudanza): si un mazo se instaló mientras llegaban los envíos, sus tarjetas podían quedarse con el estado de la
+  // foto (más viejo) y lo más nuevo, guardado aparte como pendiente, no se aplicaba nunca. Tras cada aplicación se repasan los pendientes.
+  async function applyAndReload(entries,repasar=true){const r=await applyEntries(entries);if(r.cards||r.decks||r.notes||r.settings||r.files)await onRemote(r);const now=localStates();
+    for(const [k,v] of Object.entries(r.applied))meta.h[k]=hash(JSON.stringify(now[k]??v.s));await saveMeta();if(repasar)await applyPending();return r;}
 
   // Estados que llegaron para tarjetas que este dispositivo aún no tenía (p. ej., antes de importar el mazo): se aplican al importarlo.
   async function applyPending(){const pending=(await getOne(db(),'settings','syncPending'))?.value||{};const ids=Object.keys(pending);if(!ids.length)return 0;
     const known=new Set(getCache().cards.map(c=>c.id)),ready={};for(const id of ids)if(known.has(id)){ready['c:'+id]=pending[id];delete pending[id];}
-    if(!Object.keys(ready).length)return 0;await putOne(db(),'settings',{key:'syncPending',value:pending});const r=await applyAndReload(ready);return r.cards;}
+    if(!Object.keys(ready).length)return 0;await putOne(db(),'settings',{key:'syncPending',value:pending});const r=await applyAndReload(ready,false);return r.cards;}
 
   async function readSnapshot(){const qs=await fs.getDocs(snapCol),all={};qs.forEach(doc=>Object.assign(all,doc.data().e||{}));return all;}
   async function handleLogDocs(docs){const entries={};let maxT=meta.lastT,seen=new Set(meta.seen),count=0;
@@ -245,7 +247,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
       const prunedTo=info?.prunedTo?.toMillis?.()||0;
       if(info?.snapT&&(!meta.lastT||prunedTo>meta.lastT)){const snap=await readSnapshot();await applyAndReload(snap);meta.lastT=info.upTo?.toMillis?.()||0;meta.seen=[];meta.snapT=info.snapT.toMillis();await saveMeta();}
       else if(info?.snapT)meta.snapT=info.snapT.toMillis();})().catch(e=>{ok=false;console.warn('[Monkey] sincronización (inicio):',e);onStatus('error',e);}).finally(()=>{pulling=null;});
-    await pulling;if(stopped)return;if(!ok){retryLater();return;}await limpiaConflictos().catch(e=>console.warn('[Monkey] conflictos:',e));if(stopped)return;fails=0;startedOk=true;listen();schedule(4_000);
+    await pulling;if(stopped)return;if(!ok){retryLater();return;}await limpiaConflictos().catch(e=>console.warn('[Monkey] conflictos:',e));await applyPending().catch(e=>console.warn('[Monkey] pendientes:',e));if(stopped)return;fails=0;startedOk=true;listen();schedule(4_000);
     // Una vez por sesión: si hay envíos de hace más de 14 días, se rehace la foto y se borran (los dispositivos usados en las últimas 2 semanas nunca necesitan descargar la foto).
     setTimeout(async()=>{if(stopped)return;try{const old=await fs.getDocs(fs.query(logCol,fs.where('t','<',fs.Timestamp.fromMillis(Date.now()-keepMs())),fs.limit(1)));if(old.size)await compact();}catch(e){console.warn('[Monkey] sincronización (limpieza):',e);}},Number(globalThis.__mkCleanupDelay)||20_000);}
   function listen(){unsub?.();const q=fs.query(logCol,fs.where('t','>=',fs.Timestamp.fromMillis(meta.lastT||0)),fs.orderBy('t'));
