@@ -61,3 +61,9 @@ test('la copia conserva cambios locales del nombre y límite de mazos',()=>{
   const [merged]=mergeActiveRows(base,generated,{activeGens:new Set(['g1']),activeIds:new Set(['col1']),store:'decks'});
   assert.equal(merged.name,'Editado');assert.equal(merged.fullName,'Editado');assert.equal(merged.order,2);assert.equal(merged.newLimit,8);assert.equal(merged.revision,3);
 });
+
+test('al juntar lo importado con lo guardado, la hora del último cambio es la guardada (19/12)', async () => {
+  const {mergeActiveRows} = await import('../monkey/backup.js');
+  const [c] = mergeActiveRows([{ id: 'a', updatedAt: 5000, phase: 'review' }], [{ id: 'a', generation: 'g', updatedAt: 1000, phase: 'new' }], { activeGens: new Set(['g']), activeIds: new Set(), store: 'cards' });
+  assert.equal(c.updatedAt, 5000);
+});

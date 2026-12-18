@@ -145,3 +145,7 @@ test('mazos y notas: si los dos los cambian, gana el cambio hecho más tarde (co
   await A.sync.start();await espera();assert.equal(A.ver().decks[0].name,'Aquí, más tarde');
   await srv.fs.setDoc(srv.fs.doc({},'monkey','p','log','mazo2'),{dev:'B',t:srv.fs.serverTimestamp(),e:{'d:d':{s:{name:'Allí, después',updatedAt:Date.now()+6e5},m:Date.now()+10}}});
   await espera();assert.equal(A.ver().decks[0].name,'Allí, después');});
+test('mazos: borrar gana a editar, como en Anki',async t=>{const {srv,A}=await conFotoAntigua(t);A.sync.pause();
+  await putOne(A.db,'decks',{id:'d',name:'Editado aquí',updatedAt:Date.now()+6e5});await A.carga();
+  await srv.fs.setDoc(srv.fs.doc({},'monkey','p','log','borra-d'),{dev:'B',t:srv.fs.serverTimestamp(),e:{'d:d':{s:{name:'Mazo',deletedAt:Date.now(),updatedAt:Date.now()},m:Date.now()+5}}});
+  await A.sync.start();await espera();await A.carga();assert.ok(A.ver().decks.find(d=>d.id==='d')?.deletedAt,'el borrado del otro se aplica aunque aquí se editara más tarde');});
