@@ -40,7 +40,7 @@ small{display:block;margin-top:22px;color:var(--mut);font-size:14px}
 </main>
 <script>
 (()=>{const V=Mudanza.VIEJA,est=t=>document.getElementById('estado').textContent=t;
-if(!window.opener){est('Esta página se abre desde la web antigua, con el botón «Llevar mis datos».');return}
+if(!window.opener){est('Esta página se abre desde la web antigua, con el botón «Continuar».');return}
 addEventListener('message',async e=>{if(e.origin!==V||e.source!==window.opener||!e.data||!e.data.mudanza)return;
   try{await Mudanza.meter(e.data.mudanza);e.source.postMessage('hecho',V);est('¡Listo!');window.close();setTimeout(()=>location.replace('./#inicio'),500)/* la pestaña vieja ya pasa a la nueva: esta sobra */}
   catch(x){est('No se han podido guardar tus datos: '+x.message);e.source.postMessage({error:x.message},V)}});
