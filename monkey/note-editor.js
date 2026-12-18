@@ -1,5 +1,5 @@
-import {mapMediaRefs,replaceFields} from './anki-import.js?v=1797602401';
-import {esTipoMonkey,pintar} from './note-types.js?v=1797602401';
+import {mapMediaRefs,replaceFields} from './anki-import.js?v=1797603107';
+import {esTipoMonkey,pintar} from './note-types.js?v=1797603107';
 
 export function findCardTemplate(card,note,templates){
   if(!note?.modelId)return null;
