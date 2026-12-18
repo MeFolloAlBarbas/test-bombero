@@ -43,4 +43,4 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: wrangler deploy
       - name: Comprobar
-        run: sleep 10 && for p in / /traer.html /monkey/main.js; do curl -fsSL -o /dev/null -w "$p %{http_code}\n" "https://test-bombero-web.pedro-ireneo.workers.dev$p"; done
+        run: sleep 10 && for p in / /traer.html /monkey/main.js /__/firebase/init.json; do curl -fsSL -o /dev/null -w "$p %{http_code}\n" "https://test-bombero-web.pedro-ireneo.workers.dev$p"; done
