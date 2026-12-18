@@ -2,7 +2,7 @@ name: Web (Cloudflare)
 # Publica la web en el Worker test-bombero-web (mefolloalbarbas.es). GitHub Pages sigue publicando la dirección vieja, que hace de puente.
 on:
   push:
-    branches: [main, mudanza-dominio]
+    branches: [main]
     paths-ignore: ['servidor/**', 'tests/**', 'docs/**', '*.md']
   workflow_dispatch:
 concurrency: { group: web, cancel-in-progress: true }
