@@ -68,6 +68,9 @@ export function newerPlan(local,remote){const t=p=>Number(p?.createdAt)||0;
     const ld=local.decks||[],rd=remote.decks||[],decks=[...new Set([...ld,...rd])];
     if(decks.length>ld.length||decks.length>rd.length)return {...(t(remote)>t(local)?remote:local),decks,createdAt:Math.max(t(local),t(remote))};}
   if(t(remote)>t(local))return remote;if(t(local)>t(remote)||local)return local??undefined;return undefined;}
+// Desde el plan v3, «nuevas al día» (globalNewLimit) es el número del plan: viaja con el plan que gana, no con el resto de ajustes.
+// Si no, un plan sin su número saca todas las nuevas (18/12, tras la mudanza: 465 nuevas con un plan de 69). undefined: no hay plan v3.
+export function nuevasDelPlan(plan,local,remote){return plan?.v===3?((plan===remote?.loadPlan&&plan!==local?.loadPlan?remote:local)?.globalNewLimit??null):undefined;}
 export function settingsState(s){const o={};for(const k of SETTINGS_KEYS)o[k]=s[k];return clean(o);}
 const needsNote=n=>!n.generation||n.localContentOverride||n.contentReplacedAt;
 // Contenido sustituido al importar (11/12): un dispositivo que aún no se ha enterado no debe devolver el contenido viejo.
@@ -217,7 +220,8 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
       else if(type==='s'){if(remoteWins({localChanged,remote:r,storedM:meta.m[k]}))settings=r.s;
         // El reparto de carga gana por fecha propia (createdAt), venga de donde venga: que otro cambio de ajustes no lo borre.
         const cur=cache.settings?.loadPlan,want=newerPlan(cur,r.s?.loadPlan)??cur,will=settings?settings.loadPlan:cur;
-        if(JSON.stringify(will??null)!==JSON.stringify(want??null)){settings=settings||{...settingsState(cache.settings||{})};settings.loadPlan=want??null;}}
+        if(JSON.stringify(will??null)!==JSON.stringify(want??null)){settings=settings||{...settingsState(cache.settings||{})};settings.loadPlan=want??null;}
+        const n=nuevasDelPlan(want,cache.settings,r.s);if(n!==undefined&&n!==((settings||cache.settings||{}).globalNewLimit??null)){settings=settings||{...settingsState(cache.settings||{})};settings.globalNewLimit=n;}}
       else if(type==='f'){if(remoteWins({localChanged,remote:r,storedM:meta.m[k]}))files[id]=r.s;}
       else if(type==='k'){}   // recuentos por dispositivo de versiones antiguas: ya no se usan (Google Drive trae el mazo)
       else if(type==='y'){const day=rest[0],dev=rest.slice(1).join(':');if(dev!==deviceId)daily[`${day}|${dev}`]=r.s;}

@@ -103,3 +103,12 @@ test('contenido sustituido al importar: se sube y otro dispositivo no puede devo
   // Sin sustitución, todo sigue como antes: una tarjeta del mazo sin editar no sube contenido
   assert.equal(cardState({id:'c2',generation:'g2',frontHtml:'x',phase:'new'}).x,undefined);
 });
+
+test('«nuevas al día» viaja con el plan que gana, no con el resto de ajustes (18/12)',async()=>{
+  const {nuevasDelPlan}=await import('../monkey/sync.js');
+  const viejo={v:3,createdAt:100},nuevo={v:3,createdAt:200};
+  assert.equal(nuevasDelPlan(viejo,{loadPlan:viejo,globalNewLimit:69},{loadPlan:viejo}),69,'ajustes remotos sin número no dejan el plan sin tope');
+  assert.equal(nuevasDelPlan(nuevo,{loadPlan:viejo},{loadPlan:nuevo,globalNewLimit:69}),69,'si gana el plan remoto, trae su número');
+  assert.equal(nuevasDelPlan(viejo,{loadPlan:viejo,globalNewLimit:null},{loadPlan:nuevo,globalNewLimit:69}),null,'el plan local, con su número');
+  assert.equal(nuevasDelPlan(undefined,{},{globalNewLimit:5}),undefined,'sin plan v3 no se toca');
+});
