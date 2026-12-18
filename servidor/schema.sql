@@ -34,3 +34,8 @@ CREATE TABLE IF NOT EXISTS test_vistas (pid TEXT PRIMARY KEY, j TEXT NOT NULL);
 -- Accesos pagados (18/12/2026): los escribirá solo el aviso firmado de Stripe, nunca la web. producto: 'mazos' o 'test'; hasta: ms.
 -- Los accesos que da el administrador a mano (maz_acceso, test_acceso) siguen igual y no caducan.
 CREATE TABLE IF NOT EXISTS licencias (pid TEXT NOT NULL, producto TEXT NOT NULL, hasta INTEGER NOT NULL, ref TEXT, PRIMARY KEY (pid, producto));
+-- Open (18/12/2026): examen gratis el último sábado de cada mes. ids: las 95 en el orden del examen (90 y 5 de reserva); anuladas: posiciones (0-89).
+CREATE TABLE IF NOT EXISTS open_examenes (fecha TEXT PRIMARY KEY, ids TEXT NOT NULL, anuladas TEXT NOT NULL DEFAULT '[]');
+CREATE TABLE IF NOT EXISTS open_apuntados (fecha TEXT NOT NULL, pid TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (fecha, pid));
+-- Un intento por persona y Open. a: sus respuestas (se guardan mientras hace el examen); ok/ko/bl: al corregirlo; fin: al entregarlo.
+CREATE TABLE IF NOT EXISTS open_intentos (fecha TEXT NOT NULL, pid TEXT NOT NULL, nombre TEXT NOT NULL, inicio INTEGER NOT NULL, a TEXT, fin INTEGER, ok INTEGER, ko INTEGER, bl INTEGER, nota REAL, PRIMARY KEY (fecha, pid));

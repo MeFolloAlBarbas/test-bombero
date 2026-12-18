@@ -1,6 +1,7 @@
 // Envía el aviso de la pregunta de la hora a todos los dispositivos suscritos.
 // Lo lanza GitHub Actions (.github/workflows/avisos.yml). Necesita el secreto FIREBASE_SA.
 import admin from 'firebase-admin';
+import '../dia.js'; // Dia.sabadoOpen: el día del Open
 
 // Hora de la pregunta a avisar: si se ejecuta en los últimos 10 minutos de una hora
 // (lo normal, a las :58), avisa de la que se abre a la hora siguiente. Si GitHub lo
@@ -30,14 +31,17 @@ const repes = snap.docs.filter(d => viejos.has(d.id));
 await Promise.all(repes.map(d => d.ref.delete()));
 if (repes.length) console.log('Tokens repetidos borrados:', repes.length);
 // 18/12: cada uno elige cuántos avisos (campo frec): h, cada hora; mt, a las 9:00 y a las 20:00; d, solo a las 20:00.
-const quiere = f => force || (f === 'd' ? hour === 20 : f === 'mt' ? hour === 9 || hour === 20 : true);
+// Open (18/12/2026): el último sábado del mes, a las 10:00 el aviso del Open llega a todos, elijan los avisos que elijan.
+const open = hour === 10 && day === globalThis.Dia.sabadoOpen(day);
+const cada = f => force || (f === 'd' ? hour === 20 : f === 'mt' ? hour === 9 || hour === 20 : true);
+const quiere = f => open || cada(f);
 const docs = snap.docs.filter(d => !viejos.has(d.id) && quiere(d.data().frec));
 const tokens = docs.map(d => d.id);
-const resumen = new Set(docs.filter(d => d.data().frec === 'd').map(d => d.id));
+const resumen = new Set(docs.filter(d => d.data().frec === 'd').map(d => d.id)), soloOpen = new Set(docs.filter(d => !cada(d.data().frec)).map(d => d.id));
 console.log('Dispositivos:', tokens.length);
 // A las 20:00, si el día tiene la extra de deducir (13.º id), se manda UN solo aviso para las dos
 const extra = hour === 20 && (plan[day] || []).length > 12;
-const link = 'https://mefolloalbarbas.es/#inicio';
+const link = open ? 'https://mefolloalbarbas.es/#open' : 'https://mefolloalbarbas.es/#inicio';
 // 11/12: si el móvil retiene el aviso (ahorro de batería, sin conexión), mejor que no llegue a que llegue tarde:
 // caduca a los 15 minutos en el servicio de avisos y el móvil descarta los que lleven más de 20 minutos (campo t).
 const t = String(Date.now());
@@ -46,7 +50,9 @@ for (let i = 0; i < tokens.length; i += 500) {
   const lote = tokens.slice(i, i + 500);
   const r = await admin.messaging().sendEach(lote.map(token => ({
     token,
-    data: resumen.has(token)
+    data: open
+      ? { title: 'Hoy es el Open gratis', body: soloOpen.has(token) ? 'Empieza cuando quieras, hasta las 20:00.' : 'Empieza cuando quieras, hasta las 20:00. Y ya tienes la pregunta de las 10:00.', link, t }
+      : resumen.has(token)
       ? { title: 'Las preguntas de hoy', body: 'Tienes hasta las 00:00', link, t }
       : extra
       ? { title: 'Dos preguntas a las 20:00', body: 'Hasta las 00:00', link, t }

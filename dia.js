@@ -79,10 +79,18 @@
     return n;
   }
 
+  // ----- Open (18/12/2026): examen gratis el último sábado de cada mes, de 10:00 a 20:00; ranking a las 21:00 -----
+  const OPEN = { abre: 10, cierra: 20, ranking: 21 };
+  // El último sábado del mes de k.
+  const sabadoOpen = k => { const [y, m] = k.split('-').map(Number), fin = Date.UTC(y, m, 0); return keyOf(fin - ((new Date(fin).getUTCDay() + 1) % 7) * 864e5); };
+  // El de este mes si aún no ha pasado; si no, el del mes siguiente.
+  const proximoOpen = k => { const s = sabadoOpen(k); return s >= k ? s : sabadoOpen(keyOf(parse(k.slice(0, 8) + '01') + 32 * 864e5)); };
+
   root.Dia = {
     HORAS, HX, horas, abre, etiquetaHora, indiceHora, idDeHora,
     puntos, resultado, codigo,
     clasesDia, netasDia, aciertosDia, diaHecho, diaPerfecto,
     parse, keyOf, dow, lunes, diasSemana, racha,
+    OPEN, sabadoOpen, proximoOpen,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

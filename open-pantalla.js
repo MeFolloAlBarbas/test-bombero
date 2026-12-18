@@ -1,0 +1,93 @@
+// Open (18/12/2026): el examen gratis del último sábado de cada mes. Qué preguntas tocan, el reloj y la nota los lleva el servidor
+// (servidor/src/open.js); aquí se apunta uno, hace el examen y ve el ranking. Usa las piezas de test-pantalla.css.
+// Las respuestas se guardan en este navegador en cada toque y en el servidor cada 2 minutos; si se acaba el tiempo, se entrega solo.
+const L='ABC',ic=(d,w=24)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IZ=ic('<path d="m15 5-7 7 7 7"/>'),DE=ic('<path d="m9 5 7 7-7 7"/>'),X=ic('<path d="M6 6l12 12M18 6 6 18"/>'),MP=ic('<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',20),SH=ic('<path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',21);
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],mes=f=>MESES[f.slice(5,7)-1];
+const nota=x=>x.toFixed(2).replace('.',','),mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`,dd=n=>String(n).padStart(2,'0');
+export const ENLACE='https://mefolloalbarbas.es/open';
+
+// h: lo que pone index.html → app, esc, api(ruta,datos), publico() (sin sesión), sesion(), entrar(), expl(q), img(q), aviso(t), leer(k), guardar(k,x)
+export function crear(h){
+  const {app,esc}=h,$=s=>app.querySelector(s),aqui=()=>location.hash==='#open';
+  let D=null,R=null,vista='portada',reloj=0,subido='';
+  const raiz=(html,c='')=>{app.innerHTML=`<div class="tt ${c}">${html}</div>`;document.body.classList.toggle('tt-r',vista==='examen')};
+  const deja=()=>{clearInterval(reloj);reloj=0;if(R)sube();R=null;vista='portada';document.body.classList.remove('tt-r');document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove())};
+  addEventListener('hashchange',()=>{if(!aqui())deja()});
+  function ventana(html,titulo){const d=document.createElement('dialog');d.className='tt-d';d.setAttribute('aria-label',titulo);d.innerHTML=html;d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d}
+  async function comparte(){const t='Open gratis con los temas nuevos: 95 preguntas como en el examen oficial.';
+    try{if(navigator.share)return await navigator.share({title:'Open gratis',text:t,url:ENLACE});await navigator.clipboard.writeText(ENLACE);h.aviso('Enlace copiado')}catch(e){}}
+
+  // ----- Portada: como el cartel (Pedro, 18/12: «demasiado cargada» la versión larga)
+  async function portada(){vista='portada';
+    try{D=h.sesion()?await h.api(''):await h.publico()}catch(e){if(!D){app.innerHTML=`<p class="empty" role="alert">${esc(e.message)}</p>`;return}}
+    if(D.estado==='ranking'&&D.intento)return ranking(D.fecha);
+    const f=D.fecha,dia=+f.slice(8),i=D.intento,boton=(t,id,dis)=>`<button type="button" class="btn opn-b" id="${id}" ${dis?'disabled':''}>${t}</button>`;
+    const accion=!h.sesion()?boton('Apuntarme','opIn'):D.estado==='antes'?(D.apuntado?boton('Apuntado','',1):boton('Apuntarme','opAp'))
+      :D.estado==='abierto'&&!i?boton('Empezar','opEm'):i&&!i.entregado&&Date.now()<i.limite?boton('Seguir','opEm')
+      :`<p class="opn-m">${i?'Entregado. ':''}El ranking sale a las 21:00</p>`;
+    raiz(`<button type="button" class="opn-sh" id="opSh" aria-label="Compartir el Open">${SH}</button>
+      <h2 class="opn-t"><span>Open</span><span>Gratis</span></h2><p class="opn-s">Con los temas nuevos</p>
+      <p class="opn-f">Sábado ${dia} de ${mes(f)}</p><p class="opn-h">${D.estado==='abierto'?'Abierto hasta las 20:00':'De 10:00 a 20:00'}</p>
+      ${D.estado==='antes'?`<div class="opn-cd" role="timer" aria-label="Falta para que empiece" id="opCd"></div>`:''}
+      <div class="opn-pie"><p class="opn-l">90 preguntas · ${D.minutos} minutos · fallo −0,33</p>${accion}<p class="opn-n">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'}</p>
+      ${D.anterior&&D.estado==='antes'&&h.sesion()?`<button type="button" class="opn-a" id="opAnt">Resultados de ${mes(D.anterior)}</button>`:''}</div>`,'opn');
+    const cd=()=>{const e=$('#opCd');if(!e)return clearInterval(reloj);let m=Math.max(0,Math.floor((D.abre-Date.now())/6e4));if(!m&&aqui())return portada();
+      e.innerHTML=[[Math.floor(m/1440),'días'],[Math.floor(m/60)%24,'horas'],[m%60,'minutos']].map(([v,t])=>`<div><b>${dd(v)}</b><span>${t}</span></div>`).join('')};
+    clearInterval(reloj);cd();reloj=setInterval(cd,2e4);
+    $('#opSh').onclick=comparte;const on=(id,f)=>{const b=$(id);if(b)b.onclick=()=>f(b)};
+    on('#opIn',h.entrar);on('#opAnt',()=>ranking(D.anterior));
+    on('#opAp',async b=>{b.disabled=true;try{Object.assign(D,await h.api('/apuntar',{}));portada();h.aviso('Te avisamos el sábado')}catch(e){h.aviso(e.message);b.disabled=false}});
+    on('#opEm',b=>i?empieza(b):confirma(b))}
+  function confirma(b){const d=ventana(`<h2>¿Empiezas el Open?</h2><p>Tienes ${D.minutos} minutos desde ahora. El reloj no se para, aunque cierres la web. Solo se puede hacer una vez.</p><button type="button" class="btn">Empezar</button><button type="button" class="btn sec">Ahora no</button>`,'Empezar el Open'),[a,c]=d.querySelectorAll('.btn');
+    a.onclick=()=>{d.close();empieza(b)};c.onclick=()=>d.close()}
+
+  // ----- Examen
+  async function empieza(b){b.disabled=true;
+    try{const r=await h.api('/empezar',{}),k='open-'+r.fecha,m=h.leer(k)||{};
+      R={...r,k,a:m.a||r.a||Array(r.preguntas.length).fill(null),ord:m.ord||r.preguntas.map(()=>[0,1,2].sort(()=>Math.random()-.5)),i:m.i||0};subido=JSON.stringify(r.a);
+      vista='examen';clearInterval(reloj);reloj=setInterval(tic,500);pregunta()}
+    catch(e){h.aviso(e.message);b.disabled=false}}
+  const guarda=()=>h.guardar(R.k,{a:R.a,ord:R.ord,i:R.i});
+  // Cada 2 minutos y al salir, lo que haya cambiado va al servidor: si el móvil se apaga, cuenta lo guardado.
+  async function sube(){const a=JSON.stringify(R.a);if(a===subido)return;try{await h.api('/guardar',{a:R.a});subido=a}catch(e){}}
+  let ultima=0;function tic(){if(!R)return;const s=Math.max(0,Math.ceil((R.limite-Date.now())/1e3)),e=$('#opRj');if(e){e.textContent=mmss(s);e.classList.toggle('poco',s<300)}
+    if(!s){entrega(true);return}if(Date.now()-ultima>12e4){ultima=Date.now();sube()}}
+  const hechas=()=>R.a.filter(x=>x!==null).length;
+  function hoja(){return `<div class="tt-hj" style="--rm:48;--rd:32;--cd:3">${R.a.map((a,i)=>`<button type="button" data-i="${i}" ${i===R.i?'aria-current="true"':''} aria-label="Pregunta ${i+1}${a!==null?', contestada':''}${i>=90?', de reserva':''}"><b>${i+1}</b>${R.ord[i].map(o=>`<i class="${o===a?'m':''}"></i>`).join('')}</button>`).join('')}</div>`}
+  function pregunta(){const i=R.i,q=R.preguntas[i],n=R.preguntas.length,a=R.a[i],ult=i===n-1;guarda();
+    raiz(`<div class="tt-q"><div class="tt-rt"><button type="button" id="opX" aria-label="Salir">${X}</button><b aria-label="Pregunta ${i+1} de ${n}">${i+1} <span>/ ${n}</span></b><div><time id="opRj" role="timer" aria-label="Tiempo que queda">${mmss(Math.max(0,Math.ceil((R.limite-Date.now())/1e3)))}</time></div></div><div class="tt-rp" aria-hidden="true"><i style="transform:scaleX(${hechas()/n})"></i></div>
+      ${i>=90?'<p class="opn-r">De reserva: solo cuenta si se anula alguna</p>':''}<div class="tt-en"><p class="enun">${esc(q.q)}</p></div>${h.img(q)}
+      <div class="tt-op">${R.ord[i].map((o,k)=>`<button type="button" class="op${a===o?' sel':''}" data-o="${o}" aria-pressed="${a===o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}</span></button>`).join('')}</div>
+      <div class="tt-rn${ult?' fin':''}"><button type="button" id="opAn" aria-label="Anterior" ${i?'':'disabled'}>${IZ}<span>Anterior</span></button><button type="button" class="ma" id="opMa">${MP}${hechas()} de ${n}</button><button type="button" id="opSi" class="sg${ult||a!==null?' si':''}">${ult?'Entregar':`<span>Siguiente</span>${DE}`}</button></div></div>`,'re');
+    scrollTo(0,0);app.querySelectorAll('.tt-op .op').forEach(b=>b.onclick=()=>{const o=+b.dataset.o;R.a[i]=R.a[i]===o?null:o;pregunta();$(`[data-o="${o}"]`)?.focus({preventScroll:true})});
+    $('#opAn').onclick=()=>ir(i-1);$('#opSi').onclick=()=>ult?pideEntrega():ir(i+1);$('#opMa').onclick=mapa;$('#opX').onclick=salir}
+  function ir(i){if(i<0||i>=R.preguntas.length)return;R.i=i;pregunta()}
+  function mapa(){const d=ventana(hoja()+'<button type="button" class="btn sec">Entregar</button>','Preguntas');d.querySelectorAll('.tt-hj button').forEach(b=>b.onclick=()=>{d.close();ir(+b.dataset.i)});d.querySelector('[aria-current]')?.scrollIntoView({block:'center'});d.querySelector('.btn').onclick=()=>{d.close();pideEntrega()}}
+  function pideEntrega(){const f=R.a.slice(0,90).filter(x=>x===null).length,d=ventana(`<h2>¿Entregas el Open?</h2><p>${f?`${f===1?'Queda 1 pregunta':`Quedan ${f} preguntas`} sin responder. `:''}Después ya no se puede cambiar.</p><button type="button" class="btn">Entregar</button><button type="button" class="btn sec">Seguir</button>`,'Entregar'),[a,b]=d.querySelectorAll('.btn');
+    a.onclick=()=>{d.close();entrega()};b.onclick=()=>d.close()}
+  function salir(){const d=ventana(`<h2>¿Quieres salir?</h2><p>El reloj sigue corriendo. Puedes volver y seguir mientras te quede tiempo.</p><button type="button" class="btn">Seguir</button><button type="button" class="btn sec">Salir</button>`,'Salir'),[a,b]=d.querySelectorAll('.btn');a.onclick=()=>d.close();b.onclick=()=>{d.close();deja();portada()}}
+  async function entrega(solo){if(entrega.va||!R)return;entrega.va=1;clearInterval(reloj);reloj=0;document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove());
+    try{await h.api('/guardar',{a:R.a,entregar:true});const min=Math.max(1,Math.round((Date.now()-R.inicio)/6e4));h.guardar(R.k,null);R=null;vista='fin';
+      raiz(`<h2 class="opn-f">Entregado</h2><p class="opn-h">${solo?'Se ha acabado el tiempo.':`Has tardado ${min} minutos.`}</p><p class="opn-m">El ranking sale a las 21:00, cuando hayan acabado todos.</p><button type="button" class="btn sec opn-b" id="opVu">Volver</button>`,'opn');$('#opVu').onclick=portada}
+    catch(e){h.aviso(e.message);if(R&&Date.now()<R.limite){reloj=setInterval(tic,500);pregunta()}else{vista='fin';raiz(`<p class="opn-m" role="alert">${esc(e.message)}</p><button type="button" class="btn opn-b" id="opOt">Volver a intentarlo</button>`,'opn');$('#opOt').onclick=()=>entrega(solo)}}
+    finally{entrega.va=0}}
+
+  // ----- Ranking y repaso
+  async function ranking(f){vista='ranking';clearInterval(reloj);let r;try{r=await h.api('/ranking?fecha='+f)}catch(e){h.aviso(e.message);return}if(!aqui())return;
+    const y=r.yo,fila=x=>`<li class="${y&&x.p===y.p?'yo':''}"><b>${x.p}</b><span>${esc(x.nombre)}</span><em>${nota(x.nota)}</em></li>`;
+    raiz(`<button type="button" class="opn-sh" id="opSh" aria-label="Compartir el Open">${SH}</button><p class="opn-s">Open de ${mes(f)}</p>
+      ${y?`<b class="opn-p" aria-label="Puesto ${y.p}">${y.p}</b><p class="opn-h">de ${r.total} · nota ${nota(y.nota)}</p><dl class="opn-ok"><div><dt>Aciertos</dt><dd>${y.ok}</dd></div><div><dt>Fallos</dt><dd>${y.ko}</dd></div><div><dt>En blanco</dt><dd>${y.bl}</dd></div></dl>`:`<p class="opn-m">No hiciste este Open. Se presentaron ${r.total}.</p>`}
+      <ol class="opn-ls">${r.lista.map(fila).join('')}${y&&y.p>10?`<li class="hueco" aria-hidden="true">…</li>${fila(y)}`:''}</ol>
+      ${y&&(y.ko||y.bl)?`<button type="button" class="btn sec opn-b" id="opRe">Repasar ${y.ko?`los ${y.ko} fallos`:'las de en blanco'}</button>`:''}`,'opn');
+    $('#opSh').onclick=comparte;const b=$('#opRe');if(b)b.onclick=async()=>{b.disabled=true;try{repaso(await h.api(`/ranking?fecha=${f}&repaso=1`),f)}catch(e){h.aviso(e.message);b.disabled=false}}}
+  function repaso(r,f){const l=r.preguntas.map((_,i)=>i).filter(i=>i<90&&r.a[i]!==r.preguntas[i].c);let k=0;
+    const pinta=()=>{const i=l[k],q=r.preguntas[i],a=r.a[i];
+      raiz(`<div class="tt-q"><p class="tt-cu" role="status"><b>Pregunta ${i+1}</b><span>${k+1} de ${l.length}</span></p><p class="enun">${esc(q.q)}</p>${h.img(q)}
+        <div class="tt-op">${[0,1,2].map(o=>`<div class="op rv${o===q.c?' okc':o===a?' koc':''}"><span class="ol" aria-hidden="true">${L[o]}</span><span class="ot">${esc(q.o[o])}</span>${o===a?'<span class="sr"> (tu respuesta)</span>':''}</div>`).join('')}</div><div id="opEx">${h.expl(q)}</div>
+        <div class="tt-rn"><button type="button" id="opAn" ${k?'':'disabled'}>${IZ}<span>Anterior</span></button><button type="button" class="ma" id="opVu">Ranking</button><button type="button" class="sg si" id="opSi" ${k<l.length-1?'':'disabled'}><span>Siguiente</span>${DE}</button></div></div>`,'re');
+      scrollTo(0,0);$('#opAn').onclick=()=>{k--;pinta()};$('#opSi').onclick=()=>{k++;pinta()};$('#opVu').onclick=()=>ranking(f)};
+    pinta()}
+
+  return {abrir(){if(vista==='examen'&&R)return pregunta();portada()}};
+}
