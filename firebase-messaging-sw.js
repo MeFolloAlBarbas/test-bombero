@@ -1,6 +1,6 @@
 // Service Worker único de Test Bombero Madrid: notificaciones + app shell offline.
-// Mantiene el ámbito existente /test-bombero/ y no cachea datos privados ni Firebase.
-const URL_APP = 'https://mefolloalbarbas.github.io/test-bombero/#inicio';
+// Vale en las dos direcciones (mefolloalbarbas.es y la vieja de GitHub): el ámbito es la carpeta donde se registró. No cachea datos privados ni Firebase.
+const URL_APP = self.registration.scope + '#inicio';
 const APP_CACHE = 'tbm-app-shell-v14';
 // Solo la carcasa de la app y Monkey. Sin decoder.wasm (2,5 MB: se descarga solo al importar un Anki moderno)
 // ni imágenes pesadas, para no cargar a todos los usuarios.
@@ -73,7 +73,7 @@ self.addEventListener('notificationclick', e => {
   e.waitUntil((async () => {
     const ws = await clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const w of ws) {
-      if (w.url.includes('/test-bombero/')) {
+      if (w.url.startsWith(self.registration.scope)) {
         try { await w.focus(); } catch (x) {}
         try { if (w.navigate) await w.navigate(link); } catch (x) {}
         return;

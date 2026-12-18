@@ -1,0 +1,10 @@
+# La web en mefolloalbarbas.es (18/12/2026). Solo archivos estáticos, sin código: en Cloudflare son gratis e ilimitados.
+# La carpeta ../_web la prepara .github/workflows/web.yml; la API sigue en servidor/ (test-bombero-api).
+name = "test-bombero-web"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[assets]
+directory = "../_web"
+not_found_handling = "404-page"
+html_handling = "none"  # las direcciones siguen igual que en GitHub Pages (privacidad.html, no /privacidad)
