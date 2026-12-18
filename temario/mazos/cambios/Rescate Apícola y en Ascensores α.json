@@ -14,6 +14,24 @@
    "importantes": [],
    "retiradas": [],
    "sustituidas": {}
+  },
+  {
+   "version": "1.1",
+   "fecha": "2026-12-18",
+   "tipo": "menor",
+   "motivo": "«examen real» pasa a «examen oficial» (Pedro, 18/12)",
+   "cuentas": {
+    "activas": 493
+   },
+   "añadidas": [],
+   "modificadas": [
+    "3466021227732958",
+    "3567376955767707"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
