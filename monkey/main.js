@@ -232,7 +232,7 @@ function libraryHTML(){treeSnapshot=buildTree(cache.decks.filter(d=>!d.deletedAt
   if(bloque)return `<div class="mk-b-cab"><button class="mk-back" data-action="bloque" data-id="0">‹ Monkey</button></div>${aviso}${mezcla}${totalHTML(bloque,BLOQUES[bloque])}<div class="mk-deck-list">${treeRows(B[bloque])}</div>${pie}`;
   const rows=treeRows(temario?B[0]:treeSnapshot.filter(d=>!esDemo(d)));
   // Quien no tiene los mazos del temario ve las tres puertas cerradas, con «Próximamente» (Pedro, 17/12). Solo en Madrid y, si hay mazos, cuando ya se sabe cuáles son del temario.
-  const puertas=temario||(!window.MonkeyContext?.()?.scope&&(!rows||Object.keys(ordenTemas).length))?`${temario||!veoDemo()?'':demoHTML()}<div class="mk-puertas">${[1,2,3].map(i=>puertaHTML(i,temario?B[i].length:0)).join('')}</div>`:'';
+  const puertas=temario||(!window.MonkeyContext?.()?.scope&&(!rows||Object.keys(ordenTemas).length))?`${temario||!veoDemo()?'':demoHTML()}<div class="mk-puertas">${(P=>[1,2,3].map(i=>puertaHTML(i,temario?B[i].length:0,P?.[i])).join(''))(!temario&&veoDemo()&&puertasDemo())}</div>`:'';
   return `${alumno()?'<p class="mk-notice mk-alumno">Estás viendo Monkey como un alumno sin el temario. Nada de esto toca tu Monkey. <button class="mk-link" data-action="alumno">Volver a mi Monkey</button></p>':''}<p class="mk-notice" role="status" data-mazos="curso"${mazosCurso?'':' hidden'}>${esc(mazosCurso)}</p>${erratasHTML()}${driveNoticeHTML()}${aviso}${mezcla}${temario&&rows?caras(puertas,rows):`${temario||rows?totalHTML(0,''):''}${puertas}${rows?`<div class="mk-deck-list">${rows}</div>`:''}`}${temario||rows?'':`<div class="mk-empty"><h3>${puertas?'Todavía no tienes mazos propios':'No hay mazos todavía'}</h3><button class="mk-primary" data-action="import">Importar mazo</button></div>`}${pie}`;}
 // Solo si ya tiene mazos del temario (con las puertas cerradas, todo junto como antes). Con tus mazos y los de cada persona, dos caras como un cuaderno: el temario (las puertas) y «Tus mazos» (Pedro, 18/12).
 let cara='temario';try{cara=localStorage.getItem('mk-cara')==='propios'?'propios':'temario';}catch{}
@@ -267,14 +267,27 @@ function totalHTML(n,titulo){const c=dueCountsFor(scopeCon('bloque:'+n));
   return `<div class="mk-b-total">${titulo?`<h2>${titulo}</h2>`:''}<b>${sumaC(c)}</b><span class="hoy">para hoy</span><div class="mk-b-n">${countsSpans(c)}</div><button class="mk-primary mk-b-ir" data-action="study-deck" data-id="bloque:${n}">Estudiar</button></div>`;}
 // Arriba, donde con el temario sale «Estudiar» (Pedro, 18/12), y con el mismo aspecto.
 function demoHTML(){revisarDemo().catch(e=>console.warn('[Monkey] demo:',e));const d=mazoDemo(),ir=a=>`<button class="mk-primary mk-b-ir" ${a}>Probar demo</button>`;
-  if(!d)return `<div class="mk-b-total mk-demo"><b>80</b><span class="hoy">para hoy</span><div class="mk-b-n">${countsSpans({new:80,learning:0,review:0})}</div>${ir('data-action="demo"')}</div>`;
+  if(!d){const n=demoDe?Object.keys(demoDe).length:80;return `<div class="mk-b-total mk-demo"><b>${n}</b><span class="hoy">para hoy</span><div class="mk-b-n">${countsSpans({new:n,learning:0,review:0})}</div>${ir('data-action="demo"')}</div>`;}
   const c=dueCountsFor(scopeCon(d.id)),vistas=!cache.cards.some(x=>x.collectionId===cache.demo&&!x.deletedAt&&x.phase==='new');
   return `<div class="mk-b-total mk-demo"><b>${sumaC(c)}</b><span class="hoy">para hoy</span><div class="mk-b-n">${countsSpans(c)}</div>${vistas?'<p>Has terminado la demo. El temario completo estará disponible muy pronto.</p>':''}${sumaC(c)?ir('data-action="demo"'):''}</div>`;}
 // Si se publica otra versión de la demo (otra clave), la vieja va a la papelera y se pone la nueva. Una vez cada vez que se abre Monkey.
 // Una vez por colección y apertura. Quien pulse «Probar demo» mientras se revisa espera a que acabe (Pedro, 18/12: «no me deja entrar»).
 let demoRev=null,demoRevDe='';
-function revisarDemo(){if(!cache.demo||!window.MonkeyMazos)return Promise.resolve();if(demoRev&&demoRevDe===dbUser)return demoRev;demoRevDe=dbUser;
-  return demoRev=(async()=>{const d=db,r=await apiMazos.mazos();if(d!==db||!r.demo||r.demo.sk===cache.demo||(r.acceso&&!alumno()))return;
+// Cada puerta, llena con las tarjetas de la demo que son suyas (Pedro, 18/12: «para que parezca más real»). El servidor dice de qué mazo viene cada una.
+let demoDe=null;try{demoDe=JSON.parse(localStorage.getItem('mk-demo-de')||'null');}catch{}
+function guardaDemoDe(demo){const de=demo?.de||null;if(JSON.stringify(de)===JSON.stringify(demoDe))return false;demoDe=de;try{localStorage.setItem('mk-demo-de',JSON.stringify(de));}catch{}return true;}
+const puertaDemo=id=>Math.floor((ordenTemas['#'+demoDe?.[id]]??0)/1000);
+// Sin la demo puesta, todas nuevas. Puesta: rojas y verdes de cada puerta, y las azules de hoy repartidas en proporción a las que le quedan.
+function puertasDemo(){if(!demoDe)return null;const P=[0,1,2,3].map(()=>({new:0,learning:0,review:0})),d=mazoDemo();
+  const hay=new Set(Object.keys(demoDe).map(puertaDemo)),fuera=P.map((x,n)=>hay.has(n)?x:null);   // una puerta sin tarjetas en la demo sigue con «Próximamente»
+  if(!d){for(const id in demoDe)P[puertaDemo(id)].new++;return fuera;}
+  const ids=scopeCon(d.id),T=dueCountsFor(ids),day=todayKey(),q=[0,0,0,0];
+  for(const c of cache.cards)if(ids.has(c.deckId)&&!c.conflict&&!c.deletedAt&&classifyCard(c,day)==='new')q[puertaDemo(c.sourceCardId)]++;
+  const s=q[1]+q[2]+q[3],r=[1,2,3].map(n=>s?T.new*q[n]/s:0);for(const n of [1,2,3]){const c=dueCountsFor(ids,x=>puertaDemo(x.sourceCardId)===n);P[n].learning=c.learning;P[n].review=c.review;P[n].new=Math.floor(r[n-1]);}
+  for(let k=s?T.new-P[1].new-P[2].new-P[3].new:0,o=[1,2,3].sort((a,b)=>r[b-1]%1-r[a-1]%1);k>0&&o.length;k--)P[o.shift()].new++;
+  return fuera;}
+function revisarDemo(){if(!window.MonkeyMazos||!cache.demo&&demoDe)return Promise.resolve();if(demoRev&&demoRevDe===dbUser)return demoRev;demoRevDe=dbUser;
+  return demoRev=(async()=>{const d=db,r=await apiMazos.mazos();if(d!==db)return;if(guardaDemoDe(r.demo)&&view==='library')renderView();if(!cache.demo||!r.demo||r.demo.sk===cache.demo||(r.acceso&&!alumno()))return;
     const device=(await getOne(d,'meta','deviceId'))?.value||'device';await quitarDemo(d,device,{mazos:false});await ponDemo(d,r.demo,device);if(d!==db)return;if(view==='library')renderView();})()
     .catch(e=>{demoRev=null;throw e;});}
 // La importación reutiliza el mazo «Demo» que ya hubiera, aunque esté en la papelera (de una versión anterior): se saca de ella.
@@ -285,13 +298,13 @@ const mazoDemo=()=>{if(!cache.demo)return null;const ids=new Set(cache.cards.fil
 // Abre la demo: si no está, la pone primero. Quien ya tiene los mazos la recibe por el camino de siempre.
 async function probarDemo(b){if(b.disabled)return;b.disabled=true;const texto=b.textContent,d=db;b.textContent='Cargando la demo…';
   try{await revisarDemo().catch(e=>console.warn('[Monkey] demo:',e));if(d!==db)return;let m=mazoDemo();
-    if(!m){const r=await apiMazos.mazos();if(d!==db)return;if(r.acceso&&!alumno()){try{localStorage.removeItem('mk-mazos-no');}catch{}plataformaVez=1;await alDiaPlataforma();return;}
+    if(!m){const r=await apiMazos.mazos();if(d!==db)return;guardaDemoDe(r.demo);if(r.acceso&&!alumno()){try{localStorage.removeItem('mk-mazos-no');}catch{}plataformaVez=1;await alDiaPlataforma();return;}
       if(!r.demo)throw new Error('La demo no está disponible ahora. Prueba dentro de un rato.');
       const device=(await getOne(d,'meta','deviceId'))?.value||'device';await ponDemo(d,r.demo,device);if(d!==db)return;m=mazoDemo();}
     if(m)await startStudy(m.id);else renderView();}
   finally{b.disabled=false;if(b.isConnected)b.textContent=texto;}}
-function puertaHTML(n,hay){const c=hay?dueCountsFor(scopeCon('bloque:'+n)):null;
-  return `<button class="mk-puerta" data-action="bloque" data-id="${n}"${hay?'':' disabled'}><span class="ic" aria-hidden="true"><canvas data-puerta="${n}"></canvas></span><span class="tx"><b>${BLOQUES[n]}</b>${c?`<span class="mk-b-n">${countsSpans(c)}</span>`:'<small>Próximamente</small>'}</span>${c?`<strong>${sumaC(c)}</strong>`:''}</button>`;}
+function puertaHTML(n,hay,demo){const c=hay?dueCountsFor(scopeCon('bloque:'+n)):demo||null;
+  return `<button class="mk-puerta${!hay&&demo?' mk-puerta-demo':''}" data-action="bloque" data-id="${n}"${hay?'':' disabled'}><span class="ic" aria-hidden="true"><canvas data-puerta="${n}"></canvas></span><span class="tx"><b>${BLOQUES[n]}</b>${c?`<span class="mk-b-n">${countsSpans(c)}</span>`:'<small>Próximamente</small>'}</span>${c?`<strong>${sumaC(c)}</strong>`:''}</button>`;}
 function flattenDeckTree(nodes){return nodes.flatMap(d=>[d.id,...flattenDeckTree(d.children||[])]);}
 // Los mazos del temario van por bloques y en el orden de las bases (temario/mazos/indice.json); los demás, detrás y como siempre.
 let ordenTemas={};try{ordenTemas=JSON.parse(localStorage.getItem('mk-orden-temas')||'{}')||{};}catch{}
@@ -1553,11 +1566,11 @@ if(typeof document!=='undefined'&&!window.__mkSyncHide){window.__mkSyncHide=1;co
 function newAwareCounts(){const ids=sesion.ambito.size?sesion.ambito:new Set(cache.decks.map(d=>d.id)),c=dueCountsFor(ids);for(const t of sesion.tareas)if(t.status==='pending'&&t.kind==='advanced')c.review++;return c;}
 // Contadores iguales en la biblioteca y al estudiar (2/12): azul = nuevas que tocan hoy; rojo = en aprendizaje que vencen hoy
 // (incluidas las de 15 min); verde = repasos que vencen hoy o atrasados.
-function dueCountsFor(ids){const day=todayKey(),rest=restDayToday()&&!(sesion.fila?.day===day&&sesion.fila?.extended>0),out={new:0,learning:0,review:0};
+function dueCountsFor(ids,filtro){const day=todayKey(),rest=restDayToday()&&!(sesion.fila?.day===day&&sesion.fila?.extended>0),out={new:0,learning:0,review:0};
   // Las de pasos cortos (10-15 min) cuentan por el día de su vencimiento aunque no tengan dueDay (las importadas de Anki
   // en aprendizaje no lo traían): si no, al pulsar «Otra vez» el rojo subía en 1 aunque la tarjeta ya era roja (3/12).
   const tz=cache.settings.timezone,pd=planDecks();
-  for(const c of cache.cards){if(!ids.has(c.deckId)||c.conflict)continue;const k=classifyCard(c,day);if(!k)continue;if(k==='new'){if(!rest&&(!pd||pd.has(c.deckId)))out.new++;continue;}
+  for(const c of cache.cards){if(!ids.has(c.deckId)||c.conflict||filtro&&!filtro(c))continue;const k=classifyCard(c,day);if(!k)continue;if(k==='new'){if(!rest&&(!pd||pd.has(c.deckId)))out.new++;continue;}
     const due=c.dueKind==='short'?(c.dueAt?localDayKey(c.dueAt,tz):c.dueDay||day):c.dueDay;if(due&&due<=day&&!espera(c))out[k]++;}
   const lim=newCfg(day).globalNewLimit;if(lim!=null&&!rest){const f=effectiveFactor(day,cache.settings.week);
     if(planQuota(day)!=null){// Con reparto, el cupo de hoy es de toda la colección: cada mazo enseña su parte (en proporción a sus nuevas).

@@ -11,7 +11,7 @@ export async function generar(origen,destino,{indice=lee('temario/mazos/indice.j
   for(const ficha of indice){const nombre=ficha.nombre.replace(/\.apkg$/,'');
     const a=await analyzeAnkiFile(new File([fs.readFileSync(path.join(origen,ficha.nombre))],ficha.nombre));
     for(const c of a.cards)if(pide.has(c.sourceCardId)){const usa=new Set(enlaces(c).map(u=>decodeURIComponent(u.slice(13))));   // solo lo que lleva cada una: el resto del mazo no se queda en memoria
-      todas.set(c.sourceCardId,{c,n:a.notes.find(n=>n.id===c.noteId),t:a.templates,m:a.media.filter(m=>usa.has(m.name))});}
+      todas.set(c.sourceCardId,{c,n:a.notes.find(n=>n.id===c.noteId),t:a.templates,de:ficha.id,m:a.media.filter(m=>usa.has(m.name))});}
     if(a.cards.length!==ficha.tarjetas)throw new Error(`«${nombre}»: ${a.cards.length} tarjetas, pero el índice dice ${ficha.tarjetas}.`);
     oficiales.push({sk:a.sourceKey,nombre,ids:a.cards.map(c=>c.sourceCardId)});if(!elegidos.includes(nombre))continue;   // de todos, los ids: Monkey sabe así qué tarjetas son antiguas
     salen.push(await publicar(a,nombre,ficha));}
@@ -24,7 +24,8 @@ export async function generar(origen,destino,{indice=lee('temario/mazos/indice.j
       notes:[...new Map(sel.map(x=>[x.n.id,x.n])).values()],templates:[...new Map(sel.flatMap(x=>x.t).map(t=>[t.id,t])).values()],
       media,getMedia:async id=>media.find(m=>m.id===id).blob,today:'2026-12-18'});
     const a=await analyzeAnkiFile(new File([blob],'Demo.apkg'));if(a.cards.length!==L.length)throw new Error(`Demo: salen ${a.cards.length} tarjetas de ${L.length}.`);
-    pon('demo.json',{...await publicar(a,'Demo',{mazo:'Demo',tipo:'demo',version:demo.version||'1.0'}),demo:true});}
+    // «de»: el mazo de origen de cada tarjeta, para que Monkey llene cada puerta con las suyas (Pedro, 18/12). No cambia la clave.
+    pon('demo.json',{...await publicar(a,'Demo',{mazo:'Demo',tipo:'demo',version:demo.version||'1.0'}),demo:true,de:Object.fromEntries(L.map(id=>[id,todas.get(id).de]))});}
   return salen;
   async function publicar(a,nombre,ficha){
     if(a.cards.some(c=>c.phase!=='new')||a.reviews.length)throw new Error(`«${nombre}» lleva progreso de estudio: no se puede publicar así.`);

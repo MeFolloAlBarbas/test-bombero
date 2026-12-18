@@ -19,7 +19,7 @@ const TST={acceso:false,cae:false,tandas:[],pide(ruta,b){if(ruta==='')return TST
 // Mazos (18/12): solo la demo, hecha con mazo.apkg por el mismo script que el despliegue. Quien no tiene los mazos ve la demo y nada más.
 const {generar}=await import('../../scripts/mazos-servidor.mjs'),{analyzeAnkiFile}=await import('../../monkey/anki-import.js'),PUB=fs.mkdtempSync(path.join((await import('node:os')).tmpdir(),'demo-'));
 {const n=(await analyzeAnkiFile(new File([fs.readFileSync(MAZO)],'mazo.apkg'))).cards;fs.copyFileSync(MAZO,path.join(PUB,'Mazo α.apkg'));
-  await generar(PUB,path.join(PUB,'pub'),{elegidos:[],indice:[{nombre:'Mazo α.apkg',mazo:'Mazo α',tipo:'principal',tarjetas:n.length}],demo:{ids:n.slice(0,5).map(c=>c.sourceCardId)}});
+  await generar(PUB,path.join(PUB,'pub'),{elegidos:[],indice:[{nombre:'Mazo α.apkg',mazo:'Mazo α',tipo:'principal',tarjetas:n.length,id:'1796064099501'}],demo:{ids:n.slice(0,5).map(c=>c.sourceCardId)}});
   await generar(PUB,path.join(PUB,'pub2'),{elegidos:[],indice:[{nombre:'Mazo α.apkg',mazo:'Mazo α',tipo:'principal',tarjetas:n.length}],demo:{version:'1.1',ids:n.slice(5,12).map(c=>c.sourceCardId)}});}   // otra versión: 7 tarjetas
 const MZ={dir:'pub',demo:JSON.parse(fs.readFileSync(path.join(PUB,'pub/demo.json'))),lee:f=>fs.readFileSync(path.join(PUB,MZ.dir,f)),pide(ruta,b){const sk=MZ.demo.sk;
   if(ruta==='')return {json:{acceso:false,mazos:[],demo:MZ.demo}};if(ruta.startsWith('/lista'))return {json:JSON.parse(MZ.lee(sk+'/lista.json'))};
@@ -70,16 +70,19 @@ await paso('pasada la fecha, un perfil sin Google solo puede protegerlo o salir'
 await paso('todas las pantallas abren',async()=>{for(const h of ['#hoy','#ranking','#perfil','#repaso-tj','#repaso-par','#repaso-err','#repaso-nor'])await pc.ve(h);sinErrores();});
 const cerradas=()=>pc.g.evaluate(()=>{const L=[...document.querySelectorAll('.mk-puerta')];L.forEach(b=>b.click());return L.map(b=>[b.disabled,b.querySelector('.tx').innerText.replace(/\s+/g,' ')].join());});
 const PROXIMAMENTE=['Bomberil','Legislación','Edificaciones'].map(n=>`true,${n} Próximamente`);
+// Con la demo, cada puerta se llena con sus tarjetas (Pedro, 18/12). Las 5 de la primera demo son de un mazo de Bomberil (Ventilación), así que las otras dos siguen cerradas.
+const conDemo=async(azul,msg)=>{const c=await cerradas();assert.match(c[0],azul==null?/^true,Bomberil \d+ \d+ \d+$/:new RegExp(`^true,Bomberil ${azul} 0 0$`),msg);assert.deepEqual(c.slice(1),PROXIMAMENTE.slice(1),msg);};
 await paso('sin los mazos del temario, las tres puertas salen cerradas',async()=>{await pc.monkey();assert.deepEqual(await cerradas(),PROXIMAMENTE);assert.equal(await pc.g.locator('.mk-puerta').count(),3,'no se entra');
   // La demo, debajo de las puertas: «Probar demo» la pone y la abre; con la ficha de los mazos de Pedro (Pedro, 18/12).
   assert.equal(await pc.g.locator('.mk-demo').count(),0,'sin «?demo», la demo aún no sale');
   await pc.g.evaluate(()=>localStorage.setItem('mk-demo','1'));await pc.accion('library');await pc.g.waitForSelector('.mk-demo [data-action=demo]');
+  await pc.g.waitForSelector('.mk-puerta .mk-b-n');await conDemo(5,'antes de probarla, Bomberil con sus 5');
   await pc.limpia();await pc.g.click('.mk-demo [data-action=demo]');await pc.g.waitForSelector('.mk-reveal');
   // Quien no es Pedro no edita las tarjetas de sus mazos ni puede seleccionar su texto (Pedro, 18/12).
   assert.equal(await pc.g.locator('[data-action=edit-current]').count(),0,'sin botón de editar');await pc.g.keyboard.press('e');await pc.g.waitForTimeout(300);assert.equal(await pc.g.locator('.mk-inline-bar').count(),0,'ni con la E');
   assert.equal(await pc.g.frameLocator('.mk-content-frame').locator('body').evaluate(b=>getComputedStyle(b).userSelect),'none','el texto no se selecciona');await pc.accion('library');await pc.g.waitForSelector('.mk-demo .mk-b-n');assert.ok(await pc.g.evaluate(()=>document.querySelector('.mk-demo').compareDocumentPosition(document.querySelector('.mk-puertas'))&Node.DOCUMENT_POSITION_FOLLOWING),'arriba, antes de las puertas');
-  assert.match(await pc.texto('.mk-demo'),/Probar demo/);assert.equal(await pc.g.locator('.mk-deck-row').count(),0,'la demo no sale entre los mazos');assert.deepEqual(await cerradas(),PROXIMAMENTE,'ni abre las puertas');
-  await pc.importa();await pc.g.waitForSelector('.mk-puerta');assert.deepEqual(await cerradas(),PROXIMAMENTE,'un mazo propio no las abre');
+  assert.match(await pc.texto('.mk-demo'),/Probar demo/);assert.equal(await pc.g.locator('.mk-deck-row').count(),0,'la demo no sale entre los mazos');await conDemo(null,'ni abre las puertas, pero Bomberil sigue con las suyas');assert.equal(await pc.g.evaluate(()=>[...document.querySelectorAll('.mk-puerta .mk-b-n span')].reduce((a,x)=>a+Number(x.textContent),0)),await pc.g.evaluate(()=>[...document.querySelectorAll('.mk-demo .mk-b-n span')].reduce((a,x)=>a+Number(x.textContent),0)),'las puertas suman lo de arriba');
+  await pc.importa();await pc.g.waitForSelector('.mk-puerta');await conDemo(null,'un mazo propio no las abre');
   const nombre=await pc.g.evaluate(()=>document.querySelector('.mk-deck-name').innerText.trim().toLowerCase()),orden=o=>pc.g.evaluate(o=>localStorage.setItem('mk-orden-temas',JSON.stringify(o)),o);
   await pc.g.route('**/indice.json*',r=>r.abort());await orden({[nombre]:1040});await pc.visible(false);await pc.g.reload();await pc.g.waitForTimeout(2500);await pc.limpia();await pc.monkey();await pc.g.waitForSelector('.mk-deck-row');
   assert.deepEqual(await cerradas(),PROXIMAMENTE,'ni aunque se llame como un tema');
