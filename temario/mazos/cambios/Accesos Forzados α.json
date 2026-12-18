@@ -120,6 +120,23 @@
     "4069595061037245": "2307048365170900",
     "724082651626933": "1743761694243443"
    }
+  },
+  {
+   "version": "1.2",
+   "fecha": "2026-12-18",
+   "tipo": "menor",
+   "motivo": "Nota en la clase 1 de la UNE 1627: qué significa N/A (Pedro, 18/12)",
+   "cuentas": {
+    "activas": 424
+   },
+   "añadidas": [],
+   "modificadas": [
+    "2093474677412552"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
