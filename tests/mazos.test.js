@@ -175,3 +175,13 @@ test('demo: sale de los mazos publicados, la prueba cualquiera con perfil y, al 
   const b=(await ver()).find(c=>c.sourceCardId==='9003'&&!c.deletedAt);assert.deepEqual([b.collectionId,b.phase,b.monkeyReviewCount,b.nominalInterval],[info.sk,'review',3,5]);
   sq.exec('DELETE FROM maz_acceso');
 });
+test('copia: una imagen cuyo archivo ya no está no para la copia; se cuenta como perdida',{skip:!hay&&'falta fake-indexeddb'},async()=>{
+  const {openMonkeyDB,putOne}=await import('../monkey/storage.js'),{exportMonkeyBackup}=await import('../monkey/backup.js'),{readZip}=await import('../monkey/zip-reader.js');
+  const db=await openMonkeyDB('perdida'),nav=Object.getOwnPropertyDescriptor(globalThis,'navigator');
+  await putOne(db,'media',{id:'m1',name:'a.png',mime:'image/png',storage:'opfs',path:'a.png',collectionId:'mias'});
+  await putOne(db,'media',{id:'m2',name:'b.png',mime:'image/png',storage:'idb',blob:new Blob(['bien']),collectionId:'mias'});
+  const dir={getDirectoryHandle:async()=>dir,getFileHandle:async()=>{throw new DOMException('A requested file or directory could not be found','NotFoundError');}};
+  Object.defineProperty(globalThis,'navigator',{value:{storage:{getDirectory:async()=>dir}},configurable:true});
+  try{const zip=await readZip(await exportMonkeyBackup(db)),m=JSON.parse(new TextDecoder().decode(await zip.get('manifest.json')));assert.deepEqual([m.perdidas,m.media.map(x=>x.id)],[1,['m2']]);}
+  finally{nav?Object.defineProperty(globalThis,'navigator',nav):delete globalThis.navigator;}
+});
