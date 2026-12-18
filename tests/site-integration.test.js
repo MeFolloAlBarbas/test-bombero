@@ -23,7 +23,7 @@ test('la integración reutiliza la identidad existente y mantiene el CSS modular
   const html=read('index.html'),main=read('monkey/main.js');
   assert.match(html,/window\.MonkeyContext=\(\)=>\(\{pid:PID\|\|lsGet\('pid'\)\|\|''/);
   assert.match(main,/const ctx=window\.MonkeyContext\?\.\(\)\|\|\{\};const user=scopedUser\(ctx\)/);
-  assert.match(main,/const scopedUser=ctx=>`\$\{ctx\.scope\?ctx\.scope\+'_':''\}\$\{ctx\.pid\|\|ctx\.uid\|\|'local'\}`/,'Toledo debe usar una base local con prefijo propio');
+  assert.match(main,/const scopedUser=ctx=>`\$\{ctx\.scope\?ctx\.scope\+'_':''\}\$\{alumno\(ctx\)\?'alumno_':''\}\$\{ctx\.pid\|\|ctx\.uid\|\|'local'\}`/,'Toledo debe usar una base local con prefijo propio');
   assert.ok(fs.existsSync(path.join(root,'monkey/monkey.css')));
 });
 

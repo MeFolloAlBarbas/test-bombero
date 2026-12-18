@@ -84,6 +84,10 @@ await paso('sin los mazos del temario, las tres puertas salen cerradas',async()=
   await adm(true);await pinta();assert.deepEqual(await cerradas(),PROXIMAMENTE,'al administrador no le basta el nombre');assert.equal(await pc.g.locator('.mk-deck-row').count(),1);
   const num=/:(\d+)$/.exec(pc.mazo)[1];await orden({['#'+num]:1040});await pc.g.reload();await pc.g.waitForTimeout(2500);await pc.limpia();await pc.monkey();await adm(true);await pinta();
   assert.equal(await pc.g.locator('.mk-puerta:not([disabled])').count(),1,'un mazo colgado entra en su puerta');assert.equal(await pc.g.locator('.mk-deck-row').count(),0);
+  // «Ver como alumno» (Pedro, 18/12): otra colección, sin el temario y con la demo; al volver, su Monkey sigue igual.
+  await pc.limpia();await pc.accion('alumno');await pc.g.waitForSelector('.mk-alumno');assert.deepEqual(await cerradas(),PROXIMAMENTE,'como alumno, puertas cerradas');assert.equal(await pc.g.locator('.mk-deck-row').count(),0,'sin sus mazos');
+  await pc.limpia();await pc.g.click('.mk-demo [data-action=demo]');await pc.g.waitForSelector('.mk-reveal');await pc.accion('library');await pc.g.waitForSelector('.mk-demo [data-action=study-deck]');
+  await pc.limpia();await pc.accion('alumno');await pc.g.waitForSelector('.mk-puerta:not([disabled])');assert.equal(await pc.g.locator('.mk-alumno, .mk-demo').count(),0,'de vuelta, sin la demo');assert.equal(await pc.g.locator('.mk-puerta:not([disabled])').count(),1);
   if(process.env.CAPTURA)await pc.g.screenshot({path:process.env.CAPTURA});
   await adm(false);await pinta();assert.deepEqual(await cerradas(),PROXIMAMENTE);await orden({});await pc.g.unroute('**/indice.json*');sinErrores();});
 await paso('importar un mazo',async()=>{await pc.monkey();await pc.importa();assert.match(await pc.texto('.mk-deck-row'),/Mazo de prueba.*30/);sinErrores();});
