@@ -31,7 +31,7 @@ export async function uidDe(token, ahora) {
 }
 // Lee un documento con la sesión de la propia persona: mandan las reglas de Firestore, sin clave especial en el servidor.
 // «sesion»: { token, check }; check es el permiso de App Check que manda la web (vacío si está apagado).
-async function doc(ruta, { token, check }) {
+export async function doc(ruta, { token, check }) {
   const r = await fetch(FIRESTORE + ruta.split('/').map(encodeURIComponent).join('/'), { headers: { authorization: `Bearer ${token}`, ...(check ? { 'x-firebase-appcheck': check } : {}) } });
   if (r.status === 404) return null;
   if (!r.ok) throw new Fallo(r.status === 403 ? 403 : 503, 'No se puede comprobar tu perfil ahora.');

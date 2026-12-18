@@ -1,7 +1,8 @@
 // Borrar todos los datos de una persona (derecho de supresión, 18/12/2026). Lo lanza .github/workflows/borrar.yml a mano.
 // Uso: node scripts/borrar.mjs <pid>       → solo cuenta lo que borraría y deja borrar.sql para la base de datos de Cloudflare
 //      node scripts/borrar.mjs <pid> si    → lo borra de verdad en Firestore y en Firebase Auth
-// Se conserva: `bloqueados` y `vetados` (si alguien está expulsado, sigue estándolo). Lo que pague, en Stripe (facturas).
+// Se conserva: `bloqueados` y `vetados` (si alguien está expulsado, sigue estándolo); `consentimientos` y `desistimientos`, que prueban
+// lo que aceptó o pidió (obligación legal); y lo que pagó, en Stripe (facturas).
 import { writeFileSync } from 'node:fs';
 
 export const PID = /^[A-Za-z0-9_-]{6,80}$/;
@@ -13,7 +14,7 @@ export function sqlBorrar(pid) {
   const p = `'${pid}'`, suyas = `(SELECT id FROM com_preguntas WHERE pid = ${p})`;
   return [
     ...['com_respuestas', 'com_votos', 'com_denuncias', 'com_conteo'].map(t => `DELETE FROM ${t} WHERE id IN ${suyas};`),
-    ...['com_preguntas', 'com_respuestas', 'com_votos', 'com_denuncias', 'com_gente', 'maz_acceso', 'maz_entregas', 'maz_duenos', 'test_acceso', 'test_tandas', 'test_vistas', 'licencias']
+    ...['com_preguntas', 'com_respuestas', 'com_votos', 'com_denuncias', 'com_gente', 'maz_acceso', 'maz_entregas', 'maz_duenos', 'test_acceso', 'test_tandas', 'test_vistas', 'licencias', 'clientes']
       .map(t => `DELETE FROM ${t} WHERE pid = ${p};`),
     'DELETE FROM com_conteo;',
     'INSERT INTO com_conteo SELECT id, SUM(o = 0), SUM(o = 1), SUM(o = 2) FROM com_respuestas GROUP BY id;',

@@ -927,6 +927,13 @@ button.cara{position:relative;min-height:0;padding:0;margin:0;border:0;backgroun
 .pf-lista>*{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;box-sizing:border-box;padding:0 16px;border:0;border-radius:0;background:none;color:var(--ink);font:500 16px var(--bt);text-align:left;text-decoration:none}
 .pf-lista>*+*{border-top:1px solid var(--line)}
 .pf-lista span{margin-left:auto;color:var(--mut);font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-rot{margin:22px 0 8px;font:800 14px var(--bc);text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.pf-sus .pf-tema button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px}
+.pf-sus .pf-tema small{font:500 13px var(--bt);color:var(--mut);font-variant-numeric:tabular-nums}
+.sus-chk{display:flex;gap:10px;align-items:flex-start;margin:4px 0 14px;font:14.5px/1.5 var(--bt);color:var(--ink)}
+.sus-chk input{flex:none;width:20px;height:20px;margin:2px 0 0}
+.sus-chk a{color:var(--nvac);text-underline-offset:2px}
+.pf-sus .btn{width:100%;margin-bottom:18px}.pf-sus .btn:disabled{opacity:.45}
 .pf-acc{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1px;border:1px solid var(--line);border-radius:14px;background:var(--line);overflow:hidden}.pf-acc:has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:1fr 1fr}.pf-acc:has(>:nth-child(4))>:last-child:nth-child(odd){grid-column:1/-1}
 .pf-acc>*{display:grid;place-items:center;min-height:48px;box-sizing:border-box;padding:4px;border:0;border-radius:0;background:var(--surf);color:var(--ink);font:500 14.5px/1.2 var(--bt);text-align:center;text-decoration:none}
 .pf-acc .sal{color:var(--kot)}
@@ -1524,6 +1531,7 @@ function perfil(){
   app.innerHTML=`<div class="perfil"><h2 class="sr">Perfil</h2><div class="pf-cara"><div class="pf-foto">${esc(inicial())}<label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg><input type="file" id="pfFoto" accept="image/*" aria-label="Cambiar foto"></label></div><div><b>${esc(NAME)}</b><button type="button" id="chNom">Cambiar alias</button>${foto?'<button type="button" id="pfQuita">Quitar foto</button>':''}</div></div>${cartasPerfil()}
   <div class="pf-tema" role="group" aria-label="Aspecto">${[['light','Día'],['dark','Noche']].map(([v,n])=>`<button type="button" data-t="${v}" aria-pressed="${v===t}">${n}</button>`).join('')}</div>
   ${pushState()==='on'?`<div class="pf-et" id="pfFrecT">Avisos</div><div class="pf-tema pf-frec" role="group" aria-labelledby="pfFrecT">${FRECS.map(([v,n])=>`<button type="button" data-f="${v}" aria-pressed="${v===(lsGet('push-frec')||'h')}">${n}</button>`).join('')}</div>`:''}
+  ${esAdmin()?'<section class="pf-sus" id="pfSus" aria-label="Suscripción"></section>':''}
   <div class="pf-acc">${prot?'<div>Protegido con Google</div>':'<button type="button" id="chName">Cambiar PIN</button>'}${pushState()==='ask'?'<button type="button" id="pfPush">Activar avisos</button>':''}${soyDueno()?`<button type="button" id="pfNotas">${NOTAS?.cuantas()||'Mis notas'}</button>`:''}${esAdmin()?'<a href="#admin" id="tabAdmin">Panel</a>':''}<a href="privacidad.html"><span data-viaja="t">Privacidad</span></a><button type="button" class="sal" id="lo">Cerrar sesión</button></div></div>`;
   for(const b of app.querySelectorAll('.pf-tema[aria-label=Aspecto] button'))b.onclick=()=>{const r=document.documentElement,v=b.dataset.t;r.classList.add('tema-cambia');r.dataset.theme=v;try{localStorage.setItem('bm-tema',v)}catch(e){}
     elige(b.parentElement.children,b);setTimeout(()=>r.classList.remove('tema-cambia'),450)};
@@ -1531,6 +1539,7 @@ function perfil(){
   const kc=app.querySelector('.kc');if(kc){const alCentro=(x,suave)=>kc.scrollTo({left:x.offsetLeft-kc.offsetLeft-(kc.clientWidth-x.offsetWidth)/2,behavior:suave&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'});
     alCentro(kc.querySelector('.k-rev,.kz')||kc.lastElementChild);
     for(const x of kc.children)x.onclick=()=>{const r=x.getBoundingClientRect(),k=kc.getBoundingClientRect();if(Math.abs(r.left+r.width/2-k.left-k.width/2)>30)alCentro(x,true);else if(x.dataset.nueva||x.dataset.carta)abreCarta(cartaMia(+(x.dataset.nueva||x.dataset.carta)),!!x.dataset.nueva)}}
+  pintaSus(prot);
   const pin=document.getElementById('chName'),quita=document.getElementById('pfQuita');if(pin)pin.onclick=()=>askName(true);
   const marcaFrec=v=>{const L=[...app.querySelectorAll('.pf-frec button')];elige(L,L.find(x=>x.dataset.f===v))};
   for(const b of app.querySelectorAll('.pf-frec button'))b.onclick=async()=>{const v=b.dataset.f,antes=lsGet('push-frec')||'h',t=(lsGet('push-tok')||'').split('|')[0];marcaFrec(v);
@@ -2350,6 +2359,24 @@ async function servidorApi(ruta,datos,falla){
   const h={authorization:'Bearer '+await FS.auth.currentUser.getIdToken()},ac=APPCHECK&&await APPCHECK().catch(()=>'');let r;if(ac)h['x-firebase-appcheck']=ac;
   try{r=await apiFetch(ruta+(datos?'':(ruta.includes('?')?'&':'?')+'yo='+encodeURIComponent(PID)),datos?{method:'POST',headers:{...h,'content-type':'application/json'},body:JSON.stringify({yo:PID,...datos})}:{headers:h,cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||falla),{estado:r.status});return j}
+// ===== Suscripción (18/12): Stripe en modo de prueba, solo la ve el administrador. El acceso lo da el servidor al recibir el aviso firmado de Stripe. =====
+const pagoApi=(ruta,datos)=>servidorApi('/pago'+ruta,datos,'Los pagos no responden ahora.');
+const SUS={mazos:['Tarjetas','9,90 €'],test:['Test','7,90 €'],ambos:['Las dos','14,90 €']};
+async function pintaSus(prot){const el=document.getElementById('pfSus');if(!el)return;el.innerHTML='<h3 class="pf-rot">Suscripción</h3><p class="note">Cargando…</p>';
+  let s;try{s=await pagoApi('')}catch(e){el.innerHTML=`<h3 class="pf-rot">Suscripción</h3><p class="note">${esc(e.message)}</p>`;return}
+  const fecha=ms=>new Date(ms).toLocaleDateString('es-ES',{day:'numeric',month:'long'}),va=(b,ruta,datos)=>async()=>{b.disabled=true;try{const r=await pagoApi(ruta,datos);if(r.url)location.href=r.url;else{aviso('Hecho.');pintaSus(prot)}}catch(e){aviso(e.message);b.disabled=false}};
+  if(s.licencias.length){
+    el.innerHTML=`<h3 class="pf-rot">Suscripción</h3><div class="pf-lista">${s.licencias.map(l=>`<div>${SUS[l.producto][0]}<span>hasta el ${fecha(l.hasta)}</span></div>`).join('')}
+      <button type="button" id="susPortal">Gestionar suscripción<span>Baja, tarjeta y recibos</span></button><button type="button" id="susDes">Desistir del contrato</button></div>`;
+    const p=document.getElementById('susPortal');p.onclick=va(p,'/portal',{});
+    const d=document.getElementById('susDes');d.onclick=()=>confirmar(va(d,'/desistir',{}),'Se corta tu suscripción ahora y pierdes el acceso. Si aún tienes derecho a desistir, te devolvemos el dinero.','Volver','Desistir');return}
+  let elegido='ambos';
+  el.innerHTML=`<h3 class="pf-rot">Suscripción</h3><div class="pf-tema" role="group" aria-label="Qué contratar">${Object.entries(SUS).map(([k,[n,p]])=>`<button type="button" data-p="${k}" aria-pressed="${k===elegido}">${n}<small>${p}</small></button>`).join('')}</div>
+    ${prot?`<label class="sus-chk"><input type="checkbox" id="susOk"><span>Quiero empezar ya. Sé que, al empezar a usarlo, pierdo el derecho a desistir en 14 días. <a href="condiciones.html">Condiciones</a></span></label>
+    <button type="button" class="btn" id="susVa" disabled></button>`:'<p class="note">Para contratar, protege antes tu perfil con Google.</p>'}`;
+  const b=document.getElementById('susVa'),ok=document.getElementById('susOk'),pon=()=>{if(b)b.textContent=`Contratar · ${SUS[elegido][1]} al mes`};pon();
+  for(const x of el.querySelectorAll('.pf-tema button'))x.onclick=()=>{elegido=x.dataset.p;for(const y of el.querySelectorAll('.pf-tema button'))y.setAttribute('aria-pressed',String(y===x));pon()};
+  if(ok)ok.onchange=()=>{b.disabled=!ok.checked};if(b)b.onclick=()=>va(b,'/empezar',{producto:elegido,acepto:ok.checked})()}
 // ===== Test (17/12): la pantalla está en test-pantalla.js; a quien tiene acceso se le descarga nada más cargar la web. =====
 const testApi=(ruta,datos)=>servidorApi('/test'+ruta,datos,'Test no responde ahora.');
 let TEST=null,ttVa=null;

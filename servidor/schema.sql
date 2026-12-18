@@ -61,3 +61,8 @@ CREATE TABLE IF NOT EXISTS dia_traspaso (pid TEXT PRIMARY KEY, t INTEGER NOT NUL
 CREATE TABLE IF NOT EXISTS cartas_evento (carta INTEGER NOT NULL, pid TEXT NOT NULL, n INTEGER NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (carta, pid), UNIQUE (carta, n));
 -- Notas del dueño mientras estudia (22/12/2026). id: «q:123» (pregunta), «c:<id>» (tarjeta) o «w:<hora>» (la web). hecha: ya la ha resuelto Claude.
 CREATE TABLE IF NOT EXISTS notas (id TEXT PRIMARY KEY, t INTEGER NOT NULL, ref TEXT NOT NULL, ctx TEXT NOT NULL, texto TEXT NOT NULL, hecha INTEGER NOT NULL DEFAULT 0);
+-- Stripe (18/12/2026): a qué cliente de Stripe corresponde cada perfil (para «Gestionar suscripción»), la casilla de empezar ya
+-- (prueba de que se aceptó perder el desistimiento) y quién ha pedido desistir (Pedro decide en Stripe si se devuelve el dinero).
+CREATE TABLE IF NOT EXISTS clientes (pid TEXT PRIMARY KEY, cliente TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS consentimientos (pid TEXT NOT NULL, t INTEGER NOT NULL, producto TEXT NOT NULL, sesion TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS desistimientos (pid TEXT NOT NULL, t INTEGER NOT NULL, subs TEXT NOT NULL);

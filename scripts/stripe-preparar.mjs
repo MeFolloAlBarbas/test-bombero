@@ -1,0 +1,38 @@
+// Deja Stripe listo para la web (18/12/2026). Lo lanza .github/workflows/stripe.yml a mano; se puede repetir sin duplicar nada.
+// Crea los precios (IVA incluido), la página de «Gestionar suscripción» y el aviso firmado hacia el servidor.
+// El secreto del aviso solo se escribe en el archivo de AVISO_SECRETO_EN (el workflow lo pasa al Worker y lo borra): nunca sale en el registro.
+import { writeFileSync } from 'node:fs';
+
+const API = 'https://test-bombero-api.pedro-ireneo.workers.dev';
+export const PRECIOS = [['mazos_mes', 'Tarjetas', 990], ['test_mes', 'Test', 790], ['ambos_mes', 'Tarjetas y Test', 1490]];
+export const EVENTOS = ['checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted'];
+
+export async function preparar(stripe, escribirSecreto) {
+  for (const [clave, nombre, centimos] of PRECIOS) {
+    if ((await stripe('prices', { 'lookup_keys[]': clave }, 'GET')).data.length) { console.log(`Precio ${clave}: ya estaba`); continue; }
+    await stripe('prices', { currency: 'eur', unit_amount: String(centimos), 'recurring[interval]': 'month', lookup_key: clave, tax_behavior: 'inclusive', 'product_data[name]': nombre });
+    console.log(`Precio ${clave}: creado (${centimos / 100} € al mes)`);
+  }
+  if (!(await stripe('billing_portal/configurations', { limit: '20' }, 'GET')).data.some(c => c.metadata?.app === 'test-bombero')) {
+    await stripe('billing_portal/configurations', { 'metadata[app]': 'test-bombero', 'business_profile[headline]': 'Test Bombero Madrid',
+      'features[subscription_cancel][enabled]': 'true', 'features[subscription_cancel][mode]': 'at_period_end',
+      'features[payment_method_update][enabled]': 'true', 'features[invoice_history][enabled]': 'true' });
+    console.log('Página de «Gestionar suscripción»: creada');
+  }
+  // El secreto de un aviso solo se puede leer al crearlo: se rehace siempre, así el del Worker es el bueno.
+  for (const w of (await stripe('webhook_endpoints', { limit: '100' }, 'GET')).data) if (w.url === `${API}/pago/aviso`) await stripe('webhook_endpoints/' + w.id, null, 'DELETE');
+  const w = await stripe('webhook_endpoints', { url: `${API}/pago/aviso`, ...Object.fromEntries(EVENTOS.map((e, i) => [`enabled_events[${i}]`, e])) });
+  escribirSecreto(w.secret);
+  console.log('Aviso de pagos hacia el servidor: listo');
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const clave = process.env.STRIPE_SECRET || '';
+  if (!clave.startsWith('sk_test_') && process.env.MODO_REAL !== 'si') { console.error('STRIPE_SECRET tiene que ser la clave de prueba (sk_test_…).'); process.exit(1); }
+  const stripe = async (ruta, datos, metodo = 'POST') => {
+    const r = await fetch('https://api.stripe.com/v1/' + ruta + (metodo === 'GET' && datos ? '?' + new URLSearchParams(datos) : ''), {
+      method: metodo, headers: { authorization: `Bearer ${clave}`, 'content-type': 'application/x-www-form-urlencoded' }, ...(metodo !== 'GET' && datos ? { body: new URLSearchParams(datos) } : {}) });
+    const j = await r.json(); if (!r.ok) throw new Error(`Stripe ${ruta}: ${j.error?.message}`); return j;
+  };
+  await preparar(stripe, s => writeFileSync(process.env.AVISO_SECRETO_EN, s, { mode: 0o600 }));
+}
