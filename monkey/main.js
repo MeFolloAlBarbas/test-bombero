@@ -415,13 +415,15 @@ function cardLookCss(card,css){const mobile=typeof matchMedia==='function'&&matc
 // La ficha solo para las tarjetas de los mazos de las tres puertas (Pedro, 18/12).
 // Quien compra los mazos no edita sus tarjetas ni copia el texto con facilidad; solo Pedro (Pedro, 18/12). Por el mazo del que vienen, también si se pasan a una extensión.
 const bloqueada=c=>!!c&&!soyAdmin()&&(!!cache.plataforma?.has(c.collectionId)||deMisMazos(c)),noEditable=()=>toast('Las tarjetas del temario no se pueden editar');
+// Una tarjeta pasada a la extensión de un tema sigue con la ficha, aunque la extensión se haya creado en el dispositivo (Pedro, 18/12).
+const extPrincipal=c=>{const d=c&&cache.decks.find(x=>x.id===c.deckId);return d?.extOf?{deckId:d.extOf}:null;};
 function deMisMazos(c,sinDemo){let d=c&&cache.decks.find(x=>x.id===c.deckId);for(let i=0;d&&i<8;i++){if(enPuerta(d)||!sinDemo&&esDemo(d))return true;d=d.parentId&&cache.decks.find(x=>x.id===d.parentId);}return false;}
 function renderFrame(html,css='',editable=false,card=null){
   const dark=cache?.settings?.cardTheme==='dark';
   // El interior de la tarjeta sigue el modo elegido en la web; si no ha elegido, el del dispositivo (4.4, 16/12).
   const tema=document.documentElement.dataset.theme,noche=tema==='dark'?'all':tema==='light'?'not all':'(prefers-color-scheme:dark)';
   // Al editar no se aclara: lo que se guarda sale de la propia tarjeta.
-  const fi=editable||!deMisMazos(card)?null:ficha(html);if(fi)html=fi;
+  const fi=editable||!(deMisMazos(card)||deMisMazos(extPrincipal(card)))?null:ficha(html);if(fi)html=fi;
   const aclara=!dark&&!matchMedia(noche).matches&&mazoOscuro(css);if(aclara&&!editable){html=htmlDeDia(html);css=cssDeDia(css);}
   const nonce=uid().replace(/-/g,''),sinCopia=!editable&&bloqueada(card);const safe=sanitizeImportedHtml(html||'');// Al editar sobre fondo blanco, el amarillo, el celeste y el rosa de los mazos de Pedro no se leen: se ven con los tonos de día de la ficha (solo en pantalla, no en lo guardado).
   const tintas=editable&&!dark&&!matchMedia(noche).matches&&!mazoOscuro(css)?'[style*="255, 255, 127"]{color:#7d5c00!important}[style*="170, 255, 255"]{color:#0a6580!important}[style*="255, 170, 255"]{color:#863a9b!important}':'';
