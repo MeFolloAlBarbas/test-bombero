@@ -2254,9 +2254,9 @@ async function openPantalla(){run=null;homeBtn.hidden=true;const sesion=()=>!!(N
       leer:k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}},guardar:(k,x)=>lsSet(k,x?JSON.stringify(x):'')})}
     catch(e){if(location.hash==='#open'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir el Open.</p><button type="button" class="go" id="opOtra">Volver a intentarlo</button>';document.getElementById('opOtra').onclick=openPantalla}return}}
   if(location.hash==='#open')OPEN.abrir()}
-// En Hoy: la semana antes y el mismo día, el aviso del Open; la semana después, sus resultados.
+// En Hoy, siempre: el próximo Open (Pedro, 18/12: «debería empezar a verse desde ya»); el mismo día, que está abierto; la semana después, sus resultados.
 function openLinea(k){const f=Dia.proximoOpen(k),a=Dia.sabadoOpen(k),d=(Dia.parse(f)-Dia.parse(k))/864e5;
-  const t=!d?['Hoy es el Open gratis','Hasta las 20:00']:d<=7?['Open gratis · sábado '+(+f.slice(8)),'Con los temas nuevos']:a<k&&Dia.parse(k)-Dia.parse(a)<=7*864e5?['Resultados del Open','Tu puesto y tus fallos']:null;
+  const t=!d?['Hoy es el Open gratis','Hasta las 20:00']:a<k&&Dia.parse(k)-Dia.parse(a)<=7*864e5?['Resultados del Open','Tu puesto y tus fallos']:['Open gratis · sábado '+(+f.slice(8)),'Con los temas nuevos'];
   return t?`<a class="cambios" href="#open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg><span>${t[0]}<small>${t[1]}</small></span><i aria-hidden="true">›</i></a>`:''}
 // Mazos de la plataforma (monkey/plataforma.js y servidor/src/mazos.js).
 window.MonkeyMazos=(ruta,datos)=>servidorApi('/mazos'+ruta,datos,'Los mazos no responden ahora.');
