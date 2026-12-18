@@ -68,13 +68,6 @@ test('un mazo con el nombre cambiado se reconoce por su id o por el de sus tarje
   assert.equal(f.posTema({id:'anki-deck:k:20',name:'Otro'}),1040);assert.equal(f.posTema(decks[0]),1040);assert.equal(f.posTema(decks[1]),1e6,'un mazo propio con una tarjeta suelta sigue siendo propio');assert.equal(f.posTema(decks[2]),3022);
   assert.deepEqual(f.mazosMezclados().map(x=>[x.d.id,x.n]),[['e',2]],'ni lo pasado a mano ni la extensión cuentan');
   assert.equal(f.nombreFila({id:'x',name:'20. ACS'}),'ACS');assert.equal(f.nombreFila({id:'x',name:'7. ACS'}),'7. ACS');});
-test('el turno entre dispositivos no retrasa el estudio: se pide aparte, se suelta si ya has salido y, si lo tiene otro, avisa y sale',async()=>{
-  const monta=libre=>{const r={soltado:0,fuera:0,aviso:''},s={acquireLease:async()=>libre,releaseLease:()=>r.soltado++};
-    const m=new Function('sync','r',`let leaseActive=false,busy=false,editing=false,view='study';const goLibrary=()=>r.fuera++,showError=e=>r.aviso=e.message;
-      ${trozo('function pedirTurno(')}${trozo('function aplicarTurno(')}return {pedirTurno,aplicarTurno,salir:()=>leaseActive=false,activo:()=>leaseActive};`)(s,r);return {m,r};};
-  let {m,r}=monta(true);m.aplicarTurno(await m.pedirTurno());assert.equal(m.activo(),true);assert.equal(m.pedirTurno(),null);assert.deepEqual(r,{soltado:0,fuera:0,aviso:''});
-  ({m,r}=monta(true));let t=m.pedirTurno();m.salir();m.aplicarTurno(await t);assert.equal(r.soltado,1,'no deja bloqueado el otro dispositivo');
-  ({m,r}=monta(false));m.aplicarTurno(await m.pedirTurno());assert.equal(r.fuera,1);assert.equal(m.activo(),false);assert.match(r.aviso,/otro dispositivo/);});
 test('un mazo propio y vacío no sale en Bomberil; con tarjetas, con extensión o si es un tema, sí',()=>{
   const nodo=(id,children=[])=>({id,name:id,children}),decks=['acs α','vacio','propio','con-ext','ext','borradas'].map(id=>({id,name:id,...(id==='ext'?{extOf:'con-ext'}:{})}));
   const cache={decks,cards:[{deckId:'propio'},{deckId:'ext'},{deckId:'borradas',deletedAt:1}]},arbol=[nodo('carpeta',decks.map(d=>({...nodo(d.id),...d})))];

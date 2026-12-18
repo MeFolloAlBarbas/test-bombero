@@ -94,13 +94,6 @@ export function mergeRecentHistories(a,b){
   }
   return [...seen.values()].sort((x,y)=>x.answeredAt-y.answeredAt).slice(-10);
 }
-// Un bloqueo solo impide estudiar si lo tiene otro dispositivo y no ha caducado.
-export function leaseAvailable(d,deviceId,now=Date.now()){
-  if(!d)return true;
-  const exp=d.expiresAt?.toMillis?.()||Number(d.expiresAt)||0;
-  return !d.owner||d.owner===deviceId||exp<=now;
-}
-
 /** Ruta de Firestore del espacio de sincronización: Madrid en monkey/{pid}; otra oposición en monkey/{pid}/opos/{scope}. */
 export function rutaSync(ctx){const pid=String(ctx?.pid||'');const sc=String(ctx?.scope||'').replace(/[^a-z0-9_-]/gi,'');return sc?['monkey',pid,'opos',sc]:['monkey',pid];}
 export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus=()=>{}}){
@@ -109,7 +102,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   // cada envío (por si hubiera que volver atrás) y se lee una única vez: al subir por primera vez a la nube lo que había allí.
   const {fs,db:fdb,pid,nube}=ctx;const seg=rutaSync(ctx);const base=fs?fs.doc(fdb,...seg):null,logCol=fs?fs.collection(fdb,...seg,'log'):null,snapCol=fs?fs.collection(fdb,...seg,'snap'):null;
   let sondeo=null,pausado=false;
-  let lastRecv=0,meta=null,unsub=null,timer=null,lastFlush=0,flushing=null,pulling=null,stopped=false,logCount=0,retry=null,fails=0,startedOk=false,leaseTimer=null,leaseHeld=false;
+  let lastRecv=0,meta=null,unsub=null,timer=null,lastFlush=0,flushing=null,pulling=null,stopped=false,logCount=0,retry=null,fails=0,startedOk=false;
   // Si algo falla (sin conexión, reglas aún no publicadas…), se reintenta solo: 20 s, 1 min, 3 min, 10 min.
   function retryLater(){if(stopped||retry)return;const ms=[20_000,60_000,180_000,600_000][Math.min(fails++,3)];retry=setTimeout(()=>{retry=null;start().catch(()=>{});},ms);}
   const db=()=>getDb();
@@ -119,25 +112,8 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   function sincronizado(k,st){meta.h[k]=hash(JSON.stringify(st));if(k.startsWith('c:')){if(st?.la)meta.la[k]=st.la;else delete meta.la[k];}}
   const saveMeta=()=>putOne(db(),'settings',{key:'syncMeta',value:meta});
 
-  // Bloqueo entre dispositivos (Fase 3): mientras uno estudia, los demás no empiezan a estudiar la misma
-  // cuenta. Si no hay red se deja estudiar igual (el estudio nunca depende de Firestore); en cuanto vuelve
-  // la conexión, gana la respuesta más reciente y lo estudiado no baja (monkey/gana.js).
-  const leaseRef=()=>fs.doc(fdb,...seg,'sync','lease');
-  const LEASE_TTL=5*60_000;
-  function leaseHeartbeat(){clearInterval(leaseTimer);leaseTimer=setInterval(()=>{renewLease().catch(()=>{});},LEASE_TTL-60_000);}
-  async function acquireLease(ttl=LEASE_TTL){const now=Date.now();
-    if(nube){try{const ok=(await nube('/bloqueo',{dev:deviceId,que:'coger'})).ok;if(ok){leaseHeld=true;leaseHeartbeat();}return ok;}catch(e){console.warn('[Monkey] bloqueo entre dispositivos:',e);return true;}}
-    try{const ok=await fs.runTransaction(fdb,async tx=>{const sn=await tx.get(leaseRef());const d=sn.exists()?sn.data():null;
-        if(!leaseAvailable(d,deviceId,now))return false;
-        tx.set(leaseRef(),{owner:deviceId,expiresAt:fs.Timestamp.fromMillis(now+ttl),updatedAt:fs.Timestamp.fromMillis(now)},{merge:true});return true;});
-      if(ok){leaseHeld=true;leaseHeartbeat();}return ok;
-    }catch(e){console.warn('[Monkey] bloqueo entre dispositivos:',e);return true;}   // sin red: no se bloquea el estudio
-  }
-  async function renewLease(ttl=LEASE_TTL){if(stopped)return false;const now=Date.now();if(nube){try{return (await nube('/bloqueo',{dev:deviceId,que:'renovar'})).ok;}catch(e){return false;}}try{return await fs.runTransaction(fdb,async tx=>{const sn=await tx.get(leaseRef());const d=sn.exists()?sn.data():null;
-      if(!leaseAvailable(d,deviceId,now))return false;tx.set(leaseRef(),{owner:deviceId,expiresAt:fs.Timestamp.fromMillis(now+ttl),updatedAt:fs.Timestamp.fromMillis(now)},{merge:true});return true;});}
-    catch(e){return false;}}
-  async function releaseLease(){clearInterval(leaseTimer);leaseTimer=null;leaseHeld=false;if(nube){try{await nube('/bloqueo',{dev:deviceId,que:'soltar'});}catch(e){}return;}
-    try{await fs.runTransaction(fdb,async tx=>{const sn=await tx.get(leaseRef());const d=sn.exists()?sn.data():null;if(d&&d.owner===deviceId)tx.delete(leaseRef());return true;});}catch(e){}}
+  // Sin bloqueo entre dispositivos (19/12, como Anki): se puede estudiar en dos a la vez; al juntar, gana la respuesta más reciente y lo
+  // estudiado no baja (monkey/gana.js). Así tampoco se gastan lecturas ni escrituras en renovar el bloqueo cada pocos minutos.
   async function conflicts(){try{return await getAll(db(),'conflicts');}catch(e){return [];}}
   // Desde el 18/12 no hay conflictos (como Anki, gana el cambio más reciente): los guardados por versiones anteriores se resuelven al abrir
   // con la misma regla. El historial de aquí se queda: al marcarlos se unió con el del otro. Sin h, se vuelve a enviar y todos quedan igual.
@@ -356,5 +332,5 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   function pause(){unsub?.();unsub=null;pausado=true;}
   function resume(){pausado=false;if(stopped||!startedOk)return;if(nube){traerNube().catch(e=>{console.warn('[Monkey] sincronización (nube):',e);onStatus('error',e);});return;}if(unsub)return;listen();}
   function stop(){stopped=true;clearTimeout(timer);clearTimeout(retry);clearInterval(sondeo);unsub?.();unsub=null;}
-  return {start,flush,schedule:()=>schedule(),flushNow:()=>flush(true),stop,pause,resume,applyPending,compact,resync,volverA,stats,forget,acquireLease,renewLease,releaseLease};
+  return {start,flush,schedule:()=>schedule(),flushNow:()=>flush(true),stop,pause,resume,applyPending,compact,resync,volverA,stats,forget};
 }
