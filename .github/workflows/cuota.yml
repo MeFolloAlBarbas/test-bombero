@@ -1,0 +1,20 @@
+name: Cuota del día
+# Cada hora mira cuánto se ha gastado de los límites gratuitos (scripts/cuota.mjs). Si algo pasa del 60 %, falla y GitHub manda un correo.
+on:
+  schedule:
+    - cron: '41 * * * *'
+  workflow_dispatch:
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock firebase-admin@12.7.0
+      - env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/cuota.mjs
