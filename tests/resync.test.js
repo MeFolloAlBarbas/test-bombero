@@ -139,3 +139,9 @@ test('con la misma respuesta gana el cambio hecho más tarde, no el enviado más
   await manda(srv,{p:'review',ni:5,dd:'2026-12-22',la,ut:(Date.now()-6e5).toString(36)},Date.now()+5);   // enviado ahora, pero cambiado hace 10 min
   await A.sync.start();await espera();assert.equal(A.tarjeta('a').dueDay,'2026-12-28');
   await manda(srv,{p:'review',ni:5,dd:'2026-12-23',la,ut:(Date.now()+6e5).toString(36)},Date.now()+10);await espera();assert.equal(A.tarjeta('a').dueDay,'2026-12-23');});
+test('mazos y notas: si los dos los cambian, gana el cambio hecho más tarde (como Anki)',async t=>{const {srv,A}=await conFotoAntigua(t);A.sync.pause();
+  await putOne(A.db,'decks',{id:'d',name:'Aquí, más tarde',updatedAt:Date.now()});await A.carga();
+  await srv.fs.setDoc(srv.fs.doc({},'monkey','p','log','mazo'),{dev:'B',t:srv.fs.serverTimestamp(),e:{'d:d':{s:{name:'Allí, antes',updatedAt:Date.now()-6e5},m:Date.now()+5}}});
+  await A.sync.start();await espera();assert.equal(A.ver().decks[0].name,'Aquí, más tarde');
+  await srv.fs.setDoc(srv.fs.doc({},'monkey','p','log','mazo2'),{dev:'B',t:srv.fs.serverTimestamp(),e:{'d:d':{s:{name:'Allí, después',updatedAt:Date.now()+6e5},m:Date.now()+10}}});
+  await espera();assert.equal(A.ver().decks[0].name,'Allí, después');});

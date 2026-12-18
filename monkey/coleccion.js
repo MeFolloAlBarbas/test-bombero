@@ -102,4 +102,4 @@ export function crearColeccion({ cache, almacen, derivar = () => {}, pintar = ()
 }
 
 // Un mazo cambiado por la persona: sube su revisión y gana a lo que traiga una reimportación. Lo hace guardar: nadie más tiene que acordarse.
-export function marcarCambio(fila) { fila.revision = (fila.revision || 0) + 1; fila.localContentOverride = true; return fila; }
+export function marcarCambio(fila) { fila.revision = (fila.revision || 0) + 1; fila.localContentOverride = true; fila.updatedAt = Date.now(); return fila; }
