@@ -1179,7 +1179,9 @@ async function enablePush(silent){
     const t=await getToken(getMessaging(FS.app),{vapidKey:window.FIREBASE_VAPID,serviceWorkerRegistration:reg});
     if(!t)return 'No se ha podido activar. Inténtalo de nuevo.';
     // El token solo se guarda si es nuevo, cambia de perfil o hace más de 7 días (antes, en cada visita).
-    const tag=t+'|'+(PID||''),prev=(lsGet('push-tok')||'').split('#');if(!silent||prev[0]!==tag||Date.now()-(+prev[1]||0)>7*864e5){await FS.fs.setDoc(FS.fs.doc(FS.db,'tokens',t),{pid:PID||'',actualizado:Date.now()});lsSet('push-tok',tag+'#'+Date.now());}
+    // 18/12: si este navegador tenía otro token (el de la dirección vieja, que trae la mudanza, o uno caducado), se apunta en «viejo»
+    // y el envío lo borra: así nadie recibe cada aviso dos veces.
+    const tag=t+'|'+(PID||''),prev=(lsGet('push-tok')||'').split('#'),viejo=prev[0].split('|')[0];if(!silent||prev[0]!==tag||Date.now()-(+prev[1]||0)>7*864e5){await FS.fs.setDoc(FS.fs.doc(FS.db,'tokens',t),{pid:PID||'',actualizado:Date.now(),...(viejo&&viejo!==t?{viejo}:{})});lsSet('push-tok',tag+'#'+Date.now());}
     lsSet('push','1');return '';
   }catch(e){return 'No se ha podido activar los avisos. Inténtalo de nuevo.'}
 }
