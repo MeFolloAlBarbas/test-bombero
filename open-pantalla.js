@@ -69,7 +69,7 @@ export function crear(h){
   function salir(){const d=ventana(`<h2>¿Quieres salir?</h2><p>El reloj sigue corriendo. Puedes volver y seguir mientras te quede tiempo.</p><button type="button" class="btn">Seguir</button><button type="button" class="btn sec">Salir</button>`,'Salir'),[a,b]=d.querySelectorAll('.btn');a.onclick=()=>d.close();b.onclick=()=>{d.close();deja();portada()}}
   async function entrega(solo){if(entrega.va||!R)return;entrega.va=1;clearInterval(reloj);reloj=0;document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove());
     try{await h.api('/guardar',{a:R.a,entregar:true});const min=Math.max(1,Math.round((Date.now()-R.inicio)/6e4));h.guardar(R.k,null);R=null;vista='fin';
-      raiz(`<h2 class="opn-f">Entregado</h2><p class="opn-h">${solo?'Se ha acabado el tiempo.':`Has tardado ${min} minutos.`}</p><p class="opn-m">El ranking sale a las 21:00, cuando hayan acabado todos.</p><button type="button" class="btn sec opn-b" id="opVu">Volver</button>`,'opn');$('#opVu').onclick=portada}
+      raiz(`<h2 class="opn-f">Entregado</h2><p class="opn-h">${solo?'Se ha acabado el tiempo.':`Has tardado ${min} ${min===1?'minuto':'minutos'}.`}</p><p class="opn-m">El ranking sale a las 21:00, cuando hayan acabado todos.</p><button type="button" class="btn sec opn-b" id="opVu">Volver</button>`,'opn');$('#opVu').onclick=portada}
     catch(e){h.aviso(e.message);if(R&&Date.now()<R.limite){reloj=setInterval(tic,500);pregunta()}else{vista='fin';raiz(`<p class="opn-m" role="alert">${esc(e.message)}</p><button type="button" class="btn opn-b" id="opOt">Volver a intentarlo</button>`,'opn');$('#opOt').onclick=()=>entrega(solo)}}
     finally{entrega.va=0}}
 
