@@ -268,7 +268,7 @@ function batchTx(db,items,restore,deviceId){
   m.onsuccess=()=>{let seq=m.result?.value||0;const ts=tx.objectStore('tombstones'),ops=tx.objectStore('operations');
     const finish=()=>tx.objectStore('meta').put({key:'operationSequence',value:seq});
     for(const it of items){const type=it.entityType,base=tx.objectStore(BASE_OF[type]),key=`${type}:${it.id}`;
-      const apply=item=>{if(!item)return;if(restore)item.deletedAt=null;else item.deletedAt=now;item.revision=(item.revision||0)+1;base.put(item);};
+      const apply=item=>{if(!item)return;if(restore)item.deletedAt=null;else item.deletedAt=now;item.revision=(item.revision||0)+1;item.updatedAt=now;base.put(item);};   // la hora del cambio: con la misma respuesta gana lo más reciente (gana.js)
       const touch=()=>{const g=base.get(it.id);g.onsuccess=()=>{if(g.result)apply(g.result);else genMap(type).then(map=>apply(structuredClone(map.get(it.id))));};};
       const operationId=createOperationId(deviceId);
       if(restore){const t=ts.get(key);t.onsuccess=()=>{if(!t.result||t.result.undone)return;restored++;t.result.undone=true;t.result.restoredAt=now;ts.put(t.result);seq++;ops.put({operationId,sequence:seq,deviceId,type:'restore',entityType:type,entityId:it.id,revision:(t.result.revision||0)+1,createdAt:now,payload:{}});finish();touch();};}
