@@ -1,20 +1,21 @@
 // La copia de seguridad (scripts/copia.mjs): lo exportado se restaura igual, con subcolecciones y tipos de Firestore.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { exportar, restaurar } from '../scripts/copia.mjs';
+import { exportar, restaurar, TOPE } from '../scripts/copia.mjs';
 
 class Timestamp { constructor(seconds, nanoseconds) { Object.assign(this, { seconds, nanoseconds }); } }
 class GeoPoint { constructor(latitude, longitude) { Object.assign(this, { latitude, longitude }); } }
 class DocumentReference { constructor(path) { this.path = path; } }
 const F = { Timestamp, GeoPoint, DocumentReference };
 
-// Firestore en memoria: rutas «col/doc/col/doc» → datos.
+// Firestore en memoria: rutas «col/doc/col/doc» → datos. Una consulta es una lista de rutas.
 function falso(datos) {
-  const hijos = base => [...new Set(Object.keys(datos).filter(p => p.startsWith(base)).map(p => p.slice(base.length).split('/')[0]))];
-  const col = c => ({ listDocuments: async () => hijos(c + '/').map(id => ref(`${c}/${id}`)) });
-  const ref = p => Object.assign(new DocumentReference(p), { listCollections: async () => hijos(p + '/').map(c => col(`${p}/${c}`)) });
-  const getAll = async (...refs) => refs.map(r => ({ ref: r, exists: r.path in datos, data: () => datos[r.path] }));
-  return { datos, doc: ref, getAll, listCollections: async () => hijos('').map(col), batch: () => { const L = []; return { set: (r, v) => L.push([r.path, v]), commit: async () => { for (const [p, v] of L) datos[p] = v; } }; } };
+  const consulta = filtro => { const rutas = () => Object.keys(datos).filter(filtro); return { count: () => ({ get: async () => ({ data: () => ({ count: rutas().length }) }) }), get: async () => ({ docs: rutas().map(p => ({ ref: ref(p), data: () => datos[p] })) }) }; };
+  const ref = p => new DocumentReference(p), partes = p => p.split('/');
+  const batch = () => { const L = []; return { set: (r, v) => L.push([r.path, v]), commit: async () => { for (const [p, v] of L) datos[p] = v; } }; };
+  return { datos, doc: ref, batch,
+    listCollections: async () => [...new Set(Object.keys(datos).map(p => partes(p)[0]))].map(c => consulta(p => partes(p).length === 2 && partes(p)[0] === c)),
+    collectionGroup: n => consulta(p => partes(p).length > 2 && partes(p).at(-2) === n) };
 }
 
 test('exportar y restaurar dejan los mismos datos', async () => {
@@ -34,4 +35,10 @@ test('exportar y restaurar dejan los mismos datos', async () => {
   assert.equal(a.b.toString(), 'hola');
   assert.deepEqual(a.l, [1, { n: null }]);
   assert.deepEqual(destino.datos['monkey/p1/log/1'], { n: 1 });
+});
+
+test('si hay más documentos que el tope, no lee ninguno', async () => {
+  const d = falso(Object.fromEntries(Array.from({ length: TOPE + 1 }, (_, i) => [`monkey/p/log/${i}`, {}])));
+  let leidas = 0; const cg = d.collectionGroup; d.collectionGroup = n => { const q = cg(n), get = q.get; q.get = async () => { leidas++; return get(); }; return q; };
+  await assert.rejects(exportar(d, F), /tope/); assert.equal(leidas, 0);
 });
