@@ -17,7 +17,8 @@ service cloud.firestore {
       allow get: if request.auth != null && (resource == null || libre(resource.data.pid) || isAdmin());
       allow create: if request.auth != null && !vetado() && !bloqueado(request.resource.data.pid)
         // Con el identificador de otra persona no se puede crear un perfil: solo sus dispositivos (o el administrador).
-        && (isAdmin() || (!exists(/databases/$(database)/documents/ranking/$(request.resource.data.pid))
+        // Un perfil nuevo, solo con una sesión de Google (18/12); los dispositivos ya vinculados pueden mudarlo (cambiar PIN o nombre).
+        && (isAdmin() || (google() && !exists(/databases/$(database)/documents/ranking/$(request.resource.data.pid))
               && !exists(/databases/$(database)/documents/copias/$(request.resource.data.pid)))
             || get(/databases/$(database)/documents/devices/$(request.auth.uid)).data.pid == request.resource.data.pid)
         && (libre(request.resource.data.pid) || isAdmin());
