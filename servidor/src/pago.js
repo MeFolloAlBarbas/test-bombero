@@ -1,7 +1,7 @@
 // Pagos con Stripe (18/12/2026, de momento en modo de prueba). La web nunca ve la tarjeta: se paga en la página de Stripe.
 // El acceso solo lo da el aviso firmado de Stripe (/pago/aviso) escribiendo en `licencias`; nunca lo que diga el navegador.
 // Secretos del Worker (los pone .github/workflows/stripe.yml): STRIPE_SECRET y STRIPE_WEBHOOK_SECRET.
-import { Fallo, quien, doc } from './comunidad.js';
+import { Fallo, quien, doc, esAdmin } from './comunidad.js';
 
 export const PRODUCTOS = { mazos: ['mazos'], test: ['test'], ambos: ['mazos', 'test'] };
 export const PRECIO = { mazos: 'mazos_mes', test: 'test_mes', ambos: 'ambos_mes' };   // lookup_key de cada precio en Stripe
@@ -15,6 +15,34 @@ export async function stripe(env, ruta, datos, metodo = 'POST') {
   const j = await r.json();
   if (!r.ok) { console.error('Stripe', ruta, r.status, j.error?.message); throw new Fallo(502, 'El servicio de pagos no responde ahora. Prueba dentro de un rato.'); }
   return j;
+}
+
+
+// Resumen para Hacienda (solo el administrador). Todo lo que se vende lleva el 21 % de IVA incluido.
+// Medianoche de Madrid del día 1 de un mes, en ms (el cambio de hora lo resuelve Intl).
+export function inicioMesMadrid(anio, mes) {
+  const t = Date.UTC(anio, mes - 1, 1), ver = z => Date.parse(new Date(t).toLocaleString('en-US', { timeZone: z }));
+  return t - (ver('Europe/Madrid') - ver('UTC'));
+}
+// Suma los movimientos de Stripe (céntimos): cobros, devoluciones y comisiones.
+export function sumar(movs) {
+  const r = { cobrado: 0, devuelto: 0, comisiones: 0 };
+  for (const m of movs) {
+    if (m.type === 'charge' || m.type === 'payment') r.cobrado += m.amount;
+    else if (m.type === 'refund' || m.type === 'payment_refund') r.devuelto -= m.amount;
+    else if (m.type === 'stripe_fee') r.comisiones -= m.amount;
+    r.comisiones += m.fee || 0;
+  }
+  const neto = r.cobrado - r.devuelto, base = Math.round(neto / 1.21);
+  return { ...r, neto, base, iva: neto - base };
+}
+async function movimientos(env, desde, hasta) {
+  const L = []; let tras;
+  for (let i = 0; i < 100; i++) {
+    const p = await stripe(env, 'balance_transactions', { limit: '100', 'created[gte]': String(Math.floor(desde / 1000)), 'created[lt]': String(Math.floor(hasta / 1000)), ...(tras && { starting_after: tras }) }, 'GET');
+    L.push(...p.data); if (!p.has_more || !p.data.length) return L; tras = p.data.at(-1).id;
+  }
+  throw new Fallo(500, 'Demasiados movimientos para un trimestre.');
 }
 
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -55,6 +83,13 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
     if (ruta === '/aviso' && req.method === 'POST') { await aviso(req, env, ahora, db); return responder({ ok: true }); }
     let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > 2000) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
     const y = await quien(req, env, req.method === 'POST' ? b.yo : new URL(req.url).searchParams.get('yo'), ahora);
+    if (ruta === '/hacienda' && req.method === 'GET') {
+      if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');
+      const m = /^(\d{4})-([1-4])$/.exec(new URL(req.url).searchParams.get('t') || ''); if (!m) throw new Fallo(400, 'Trimestre no válido.');
+      const anio = +m[1], tri = +m[2], ini = inicioMesMadrid(anio, tri * 3 - 2), fin = tri === 4 ? inicioMesMadrid(anio + 1, 1) : inicioMesMadrid(anio, tri * 3 + 1);
+      const L = await movimientos(env, inicioMesMadrid(anio, 1), Math.min(fin, ahora));
+      return responder({ trimestre: sumar(L.filter(x => x.created * 1000 >= ini)), anio: sumar(L) });
+    }
     const cliente = async () => (await db.prepare('SELECT cliente FROM clientes WHERE pid = ?1').bind(y.pid).first())?.cliente;
     const origen = origenes.includes(req.headers.get('origin')) ? req.headers.get('origin') : origenes[0];
     if (ruta === '' && req.method === 'GET') {
@@ -71,8 +106,10 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
       if (PRODUCTOS[b.producto].some(p => ya.includes(p))) throw new Fallo(409, 'Ya tienes eso contratado. Puedes cambiarlo en «Gestionar suscripción».');
       const precio = (await stripe(env, 'prices', { 'lookup_keys[]': PRECIO[b.producto], active: 'true' }, 'GET')).data[0];
       if (!precio) throw new Fallo(503, 'Ese producto no está a la venta ahora.');
+      const iva = (await stripe(env, 'tax_rates', { active: 'true', limit: '100' }, 'GET')).data.find(t => t.metadata?.app === 'test-bombero');
+      if (!iva) throw new Fallo(503, 'Los pagos aún no están preparados.');
       const c = await cliente(), s = await stripe(env, 'checkout/sessions', {
-        mode: 'subscription', locale: 'es', 'line_items[0][price]': precio.id, 'line_items[0][quantity]': '1',
+        mode: 'subscription', locale: 'es', 'line_items[0][price]': precio.id, 'line_items[0][quantity]': '1', 'line_items[0][tax_rates][0]': iva.id,
         client_reference_id: y.pid, 'subscription_data[metadata][pid]': y.pid, 'subscription_data[metadata][producto]': b.producto,
         'custom_text[submit][message]': 'Has pedido empezar ya: al usarlo pierdes el derecho a desistir en 14 días. Puedes darte de baja cuando quieras en Perfil.',
         success_url: `${origen}/?pago=ok#perfil`, cancel_url: `${origen}/#perfil`, ...(c && { customer: c }) });

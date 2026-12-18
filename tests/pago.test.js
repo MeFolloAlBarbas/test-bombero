@@ -24,6 +24,7 @@ globalThis.fetch = async (u, o = {}) => {
   if (u.startsWith('https://api.stripe.com/')) {
     aStripe.push([o.method || 'GET', u.slice(26).split('?')[0], Object.fromEntries(new URLSearchParams(o.body || u.split('?')[1] || ''))]);
     if (u.includes('/prices')) return Response.json({ data: [{ id: 'price_1' }] });
+    if (u.includes('/tax_rates')) return Response.json({ data: [{ id: 'txr_1', metadata: { app: 'test-bombero' } }] });
     if (u.includes('/checkout/sessions')) return Response.json({ id: 'cs_1', url: 'https://checkout.stripe.com/x' });
     if (u.includes('/billing_portal/configurations')) return Response.json({ data: [{ id: 'bpc_1', metadata: { app: 'test-bombero' } }] });
     if (u.includes('/billing_portal/sessions')) return Response.json({ url: 'https://billing.stripe.com/y' });
@@ -33,7 +34,7 @@ globalThis.fetch = async (u, o = {}) => {
   return d ? Response.json({ fields: Object.fromEntries(Object.entries(d).map(([k, v]) => [k, { stringValue: v }])) }) : new Response('{}', { status: 404 });
 };
 const pide = async (n, ruta, datos) => { const h = { authorization: 'Bearer ' + await sesion('u' + n), origin: 'https://mefolloalbarbas.github.io' };
-  const r = await srv.fetch(datos ? new Request('https://x/pago' + ruta, { method: 'POST', headers: h, body: JSON.stringify({ yo: 'p' + n, ...datos }) }) : new Request(`https://x/pago${ruta}?yo=p${n}`, { headers: h }), env, {}, () => AHORA);
+  const r = await srv.fetch(datos ? new Request('https://x/pago' + ruta, { method: 'POST', headers: h, body: JSON.stringify({ yo: 'p' + n, ...datos }) }) : new Request(`https://x/pago${ruta}${ruta.includes("?")?"&":"?"}yo=p${n}`, { headers: h }), env, {}, () => AHORA);
   return { estado: r.status, ...await r.json() }; };
 async function firma(cuerpo, t = AHORA / 1000, secreto = SECRETO) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(secreto), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return `t=${t},v1=${Buffer.from(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(`${t}.${cuerpo}`))).toString('hex')}`; }
@@ -63,7 +64,7 @@ test('empezar a pagar: solo con Google y la casilla; nunca da acceso por sí sol
   const r = await pide(1, '/empezar', { producto: 'ambos', acepto: true });
   assert.equal(r.url, 'https://checkout.stripe.com/x');
   const [, , d] = aStripe.find(x => x[1] === 'checkout/sessions');
-  assert.equal(d.mode, 'subscription'); assert.equal(d.client_reference_id, 'p1'); assert.equal(d['subscription_data[metadata][producto]'], 'ambos');
+  assert.equal(d.mode, 'subscription'); assert.equal(d['line_items[0][tax_rates][0]'], 'txr_1', 'con el IVA incluido'); assert.equal(d.client_reference_id, 'p1'); assert.equal(d['subscription_data[metadata][producto]'], 'ambos');
   assert.equal(d.success_url, 'https://mefolloalbarbas.github.io/?pago=ok#perfil');
   assert.equal(sq.prepare("SELECT COUNT(*) n FROM consentimientos WHERE pid = 'p1'").get().n, 1, 'queda la prueba de la casilla');
   assert.deepEqual((await pide(1, '')).licencias, [], 'volver de Stripe no da acceso: solo el aviso firmado');
@@ -93,6 +94,7 @@ test('preparar Stripe: no duplica precios ni la página de baja, y rehace el avi
   const hechas = [], hay = { prices: new Set(['test_mes']), portal: false, avisos: [{ id: 'we_viejo', url: 'https://test-bombero-api.pedro-ireneo.workers.dev/pago/aviso' }] };
   const stripe = async (ruta, d, m = 'POST') => { hechas.push([m, ruta, d]);
     if (ruta === 'prices' && m === 'GET') return { data: hay.prices.has(d['lookup_keys[]']) ? [{}] : [] };
+    if (ruta === 'tax_rates' && m === 'GET') return { data: [] };
     if (ruta === 'billing_portal/configurations' && m === 'GET') return { data: hay.portal ? [{ metadata: { app: 'test-bombero' } }] : [] };
     if (ruta === 'webhook_endpoints' && m === 'GET') return { data: hay.avisos };
     if (ruta === 'webhook_endpoints') return { secret: 'whsec_nuevo' };
@@ -103,4 +105,25 @@ test('preparar Stripe: no duplica precios ni la página de baja, y rehace el avi
   assert.ok(hechas.some(([m, r]) => m === 'DELETE' && r === 'webhook_endpoints/we_viejo'));
   assert.deepEqual(Object.values(hechas.findLast(([m, r]) => m === 'POST' && r === 'webhook_endpoints')[2]).slice(1), EVENTOS);
   assert.equal(secreto, 'whsec_nuevo');
+  const iva = hechas.find(([m, r]) => m === 'POST' && r === 'tax_rates')[2]; assert.equal(iva.percentage, '21'); assert.equal(iva.inclusive, 'true');
+});
+
+test('resumen para Hacienda: trimestre en hora de Madrid, IVA incluido y comisiones; solo el administrador', async () => {
+  const { inicioMesMadrid, sumar } = await import('../servidor/src/pago.js');
+  assert.equal(new Date(inicioMesMadrid(2026, 1)).toISOString(), '2025-12-31T23:00:00.000Z');
+  assert.equal(new Date(inicioMesMadrid(2026, 7)).toISOString(), '2026-06-30T22:00:00.000Z', 'en verano, +2');
+  assert.deepEqual(sumar([{ type: 'charge', amount: 1490, fee: 47 }, { type: 'charge', amount: 990, fee: 40 }, { type: 'refund', amount: -990, fee: 0 }, { type: 'stripe_fee', amount: -10, fee: 0 }]),
+    { cobrado: 2480, devuelto: 990, comisiones: 97, neto: 1490, base: 1231, iva: 259 });
+  assert.equal((await pide(2, '/hacienda?t=2026-4')).estado, 403, 'otro usuario no lo ve');
+  FB['admins/u1'] = { pid: 'p1' };
+  const de = s => Math.floor(Date.UTC(2026, ...s) / 1000), pedidas = [];
+  const fetch0 = globalThis.fetch;
+  globalThis.fetch = async (u, o) => { u = String(u); if (u.includes('/balance_transactions')) { const q = new URL(u).searchParams; pedidas.push(Object.fromEntries(q));
+    return Response.json(q.get('starting_after') ? { data: [{ id: 'b3', type: 'charge', amount: 790, fee: 37, created: de([11, 1]) }], has_more: false }
+      : { data: [{ id: 'b1', type: 'charge', amount: 1490, fee: 47, created: de([1, 10]) }, { id: 'b2', type: 'charge', amount: 990, fee: 40, created: de([10, 5]) }], has_more: true }); }
+    return fetch0(u, o); };
+  const r = await pide(1, '/hacienda?t=2026-4'); globalThis.fetch = fetch0; delete FB['admins/u1'];
+  assert.equal(r.trimestre.cobrado, 990 + 790, 'solo octubre-diciembre'); assert.equal(r.anio.cobrado, 1490 + 990 + 790, 'el año entero, para el 130');
+  assert.equal(pedidas[0]['created[gte]'], String(inicioMesMadrid(2026, 1) / 1000)); assert.equal(pedidas[1].starting_after, 'b2', 'sigue página a página');
+  assert.equal((await pide(1, '/hacienda?t=2026-5')).estado, 403, 'sin admin otra vez');
 });
