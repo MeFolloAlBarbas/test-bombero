@@ -41,7 +41,7 @@ test('los nombres cortos de sincronización no se repiten y las marcas nuevas vi
 });
 
 test('reparto de carga: gana el más reciente aunque otros ajustes remotos ganen; quitarlo también viaja',async()=>{
-  const {newerPlan}=await import('../monkey/sync.js');
+  const {newerPlan}=await import('../monkey/plan.js');
   const a={end:'2026-12-21',createdAt:100},b={end:'2026-12-18',createdAt:200},off={removed:true,createdAt:300};
   assert.equal(newerPlan(a,b),b);assert.equal(newerPlan(b,a),b);assert.equal(newerPlan(b,off),off);assert.equal(newerPlan(a,null),a);assert.equal(newerPlan(null,null),undefined);
   // 14/12: «Añadir al reparto» cambia los mazos del plan; debe subir createdAt para que el otro dispositivo lo tome.
@@ -111,7 +111,7 @@ test('contenido sustituido al importar: se sube y otro dispositivo no puede devo
 });
 
 test('«nuevas al día» viaja con el plan que gana, no con el resto de ajustes (18/12)',async()=>{
-  const {nuevasDelPlan}=await import('../monkey/sync.js');
+  const {nuevasDelPlan}=await import('../monkey/plan.js');
   const viejo={v:3,createdAt:100},nuevo={v:3,createdAt:200};
   assert.equal(nuevasDelPlan(viejo,{loadPlan:viejo,globalNewLimit:69},{loadPlan:viejo}),69,'ajustes remotos sin número no dejan el plan sin tope');
   assert.equal(nuevasDelPlan(nuevo,{loadPlan:viejo},{loadPlan:nuevo,globalNewLimit:69}),69,'si gana el plan remoto, trae su número');

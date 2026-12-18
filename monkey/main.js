@@ -5,6 +5,7 @@ import * as drive from './drive.js?v=1797634679';
 import {createSync} from './sync.js?v=1797634679';
 import {crearColeccion,marcarCambio} from './coleccion.js?v=1797634679';
 import {crearSesion} from './sesion.js?v=1797634679';
+import * as Plan from './plan.js?v=1797632518';
 import {mazoOscuro,cssDeDia,htmlDeDia} from './colores.js?v=1797634679';
 import {ficha,fichaCss,letraFicha,cargaLetra} from './ficha.js?v=1797634679';
 import {allocateDay,repartirTecho,countPending,buildForecast,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad,partesNuevas} from './planner.js?v=1797634679';
@@ -1054,16 +1055,16 @@ async function openMnemo(){if(!root)return;$('.mk-sheet-wrap',root)?.remove();
 // Empezada ese día de verdad: al enseñarla se le pone la fecha, pero si se deshace vuelve a ser nueva y no gasta cupo (16/12).
 const empezada=(c,day)=>c.introducedDay===day&&c.phase!=='new';
 function introducedToday(){const t=todayKey();return cache.cards.filter(c=>empezada(c,t)).length;}
-const planFijo=()=>{const p=cache?.settings?.loadPlan;return p?.v===3?p:null;};
+const planFijo=()=>Plan.planFijo(cache?.settings);
 // Nuevas que tocan ese día según el plan (null: sin plan o día de descanso).
-function planQuota(day=todayKey()){const n=cache.settings.globalNewLimit;return planFijo()&&n!=null&&effectiveFactor(day,cache.settings.week)>0?n:null;}
+function planQuota(day=todayKey()){return Plan.cupo(cache.settings,day);}
 // Techo de tarjetas al día (16/12): las que hoy esperan y las nuevas que caben. Se guarda mientras no cambien las tarjetas ni los ajustes.
 let techoHoy=null;const extrasHoy=new Set();
 function conTecho(){const s=cache.settings;if(!(Number(s.techoDia)>0)||restDayToday())return null;const day=todayKey(),q=planQuota(day),k=[day,s.techoDia,q,s.globalNewLimit,s.maxInterval,s.fsrsMaxInterval,s.scheduler,effectiveFactor(day,s.week)].join('|');
   if(techoHoy?.k!==k||techoHoy.cards!==cache.cards){const no=sinEnchufar(),f=effectiveFactor(day,s.week);techoHoy={k,cards:cache.cards,...repartirTecho({cards:no.size?cache.cards.filter(c=>!no.has(c.deckId)):cache.cards,day,config:s,nuevas:q??(s.globalNewLimit==null?null:Math.ceil(s.globalNewLimit*f))})};}
   return techoHoy;}
 const espera=c=>!!conTecho()?.esperan.has(c.id)&&!extrasHoy.has(c.id);
-function newCfg(day=todayKey()){const q=planQuota(day);if(q==null){const t=cache.settings.globalNewLimit==null&&day===todayKey()?conTecho():null;return t?{...cache.settings,globalNewLimit:(t.nuevas+introducedToday())/(effectiveFactor(day,cache.settings.week)||1)}:cache.settings;}const f=effectiveFactor(day,cache.settings.week);return {...cache.settings,globalNewLimit:f>0?q/f:0};}
+function newCfg(day=todayKey()){return Plan.ajustesDelDia(cache.settings,day,{esHoy:day===todayKey(),techo:conTecho,hechas:introducedToday});}
 function newCapReached(){const q=planQuota(todayKey());return q!=null&&introducedToday()>=q;}
 // Fallos reales de los últimos 30 días (si hay bastantes respuestas); si no, valores típicos.
 function failRates(){const since=Date.now()-30*DAY_MS,acc={new:[0,0],learning:[0,0],review:[0,0]};
@@ -1076,7 +1077,7 @@ function sinEnchufar(){const out=new Set(cache.decks.filter(d=>!d.extOn&&extOcul
 const ayer=()=>keyFromDayNumber(dayNumber(todayKey())-1);
 const esNueva=(c,t=todayKey())=>c.phase==='new'&&!c.conflict&&!!classifyCard(c,t);
 // Nuevas al día para tener «quedan» empezadas en esa fecha.
-const nuevasPara=(quedan,fecha,week)=>Math.max(1,Math.ceil((quedan+introducedToday())/Math.max(1,diasDeEstudio(ayer(),fecha,week))));
+const nuevasPara=(quedan,fecha,week)=>Plan.nuevasPara(quedan,fecha,week,{hechas:introducedToday(),ayer:ayer()});
 // Lo anterior al 17/12 pasa al plan una sola vez: un reparto activo, con su misma fecha final; un límite de nuevas, con su número. Con
 // límites propios en algún mazo no se toca nada hasta que la persona guarde su plan.
 async function migrarPlan(){const p=cache.settings.loadPlan,s=cache.settings;if(p?.v===3)return;
