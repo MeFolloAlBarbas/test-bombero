@@ -16,6 +16,7 @@
     return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
   }
 
+  const SOLO_GOOGLE = 'No hay ningún perfil con ese nombre y ese PIN. Para crear uno, pulsa «Entrar con Google».';
   const SIN_NUBE = 'Conectando con la base de datos… espera unos segundos y vuelve a probar.';
   const OCUPADO = 'Ese nombre ya lo usa otra persona. Prueba añadiendo tu segundo apellido.';
 
@@ -119,11 +120,8 @@
           if (d.movido) return 'Ese nombre o ese PIN ya no valen porque se cambiaron. Entra con los nuevos.';
           await vincular(key, d.pid, d.nombre || nombre.trim()); progreso.juntar(d.estado || {});
         } else {
-          if (await leerDoc(doc('nombres', n))) return 'Ese nombre ya está registrado y el PIN no coincide. Si eres tú, revisa el PIN; si no, añade tu apellido.';
-          await fs.setDoc(doc('nombres', n), { creado: Date.now() });
-          const pid = aleatorio(16);
-          await fs.setDoc(doc('perfiles', key), { estado: foto(progreso.ver()), pid, nombre: nombre.trim(), creado: Date.now() });
-          await vincular(key, pid, nombre.trim());
+          if (await leerDoc(doc('nombres', n))) return 'Ese nombre ya está registrado y el PIN no coincide. Revisa el PIN.';
+          return SOLO_GOOGLE;   // Pedro, 18/12: los perfiles nuevos, solo con Google; nombre y PIN solo abren los que ya existen
         }
         cambiada(); return '';
       } catch (e) { return e && e.code === 'permission-denied' ? 'Este perfil está protegido con Google. Pulsa «Entrar con Google».' : 'No se ha podido entrar. Comprueba la conexión e inténtalo de nuevo.'; }
