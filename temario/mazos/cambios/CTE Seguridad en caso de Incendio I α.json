@@ -111,6 +111,24 @@
     "4398987511944740"
    ],
    "sustituidas": {}
+  },
+  {
+   "version": "1.4",
+   "fecha": "2026-12-18",
+   "tipo": "menor",
+   "motivo": "RD 164/2025: trasteros vinculados a las viviendas",
+   "cuentas": {
+    "activas": 321
+   },
+   "añadidas": [],
+   "modificadas": [
+    "218890652126294",
+    "2705387206703330",
+    "3864776554959393"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {}
   }
  ]
 }
