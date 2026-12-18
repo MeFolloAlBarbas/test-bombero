@@ -155,3 +155,23 @@ test('las imágenes llegan en paquetes: pocas peticiones, solo las que faltan, y
   const A=api(2);await ponerseAlDia(db,A,[]);const mala=api(2,{async paquete(p){const b=await A.paquete(p);b[b.length-1]^=1;return b}});await assert.rejects(rellenar(db,mala,(await ver()).slice(0,20)),/incompleta/);assert.ok((await ver()).every(faltaTexto),'sin todas sus imágenes no hay texto');
   A.paquetes=0;await rellenar(db,A,await ver());assert.equal(A.paquetes,1);assert.equal((await getAll(db,'media')).length,5);assert.ok(!(await ver()).some(faltaTexto));
 });
+test('demo: sale de los mazos publicados, la prueba cualquiera con perfil y, al dar el temario, lo estudiado pasa a él',{skip:!hay&&'falta fake-indexeddb'},async()=>{
+  const {openMonkeyDB,getAll,getOne,putOne,softDeleteMany}=await import('../monkey/storage.js'),{mergeActiveRows}=await import('../monkey/backup.js'),{ponerMazo,ponerseAlDia,rellenar,mudadas,heredar,mazosPuestos}=await import('../monkey/plataforma.js');
+  const de=path.join(tmp,'apkg'),idx=[{nombre:'Prueba α.apkg',mazo:'Prueba α',tipo:'principal',tarjetas:(await analyzeN())}];async function analyzeN(){const {analyzeAnkiFile}=await import('../monkey/anki-import.js');return (await analyzeAnkiFile(new File([fs.readFileSync(path.join(de,'Prueba α.apkg'))],'x.apkg'))).cards.length;}
+  const pub=path.join(tmp,'pub');await generar(de,pub,{elegidos:['Prueba α'],indice:idx,demo:{ids:['9003','9010','9001']}});const demo=JSON.parse(fs.readFileSync(path.join(pub,'demo.json')));
+  assert.equal(demo.n,3);await generar(de,pub,{elegidos:['Prueba α'],indice:idx,demo:{ids:['9003','9010','9001']}});assert.equal(JSON.parse(fs.readFileSync(path.join(pub,'demo.json'))).sk,demo.sk,'misma clave al volver a publicar');
+  await assert.rejects(generar(de,path.join(tmp,'pub2'),{elegidos:['Prueba α'],indice:idx,demo:{ids:['1']}}),/Demo: no están/);
+  sq.exec('DELETE FROM maz_acceso');const r=await ok(await pide(3,''));assert.deepEqual([r.acceso,r.mazos.length,r.demo.sk],[false,0,demo.sk]);
+  assert.equal((await pide(3,'/lista?sk='+info.sk)).status,403,'el resto, no');assert.equal((await pide(3,'/tarjetas',{sk:info.sk,ids:['9001']})).status,403);
+  const t=await ok(await pide(3,'/tarjetas',{sk:demo.sk,ids:['9001','9002']}));assert.deepEqual(Object.keys(t.tarjetas),['9001'],'de la demo, solo las suyas');
+  const db=await openMonkeyDB('demo'),ver=async()=>mergeActiveRows(await getAll(db,'cards'),await getAll(db,'generationCards'),{activeGens:new Set((await getOne(db,'meta','activeGenerationIds'))?.value||[]),store:'cards'}).sort((a,b)=>a.sourceOrder-b.sourceOrder);
+  const A=api(3);await ponerMazo(db,A,r.demo,[]);assert.equal((await mazosPuestos(db))[demo.sk].demo,true);await rellenar(db,A,await ver());
+  let v=await ver();assert.deepEqual(v.map(c=>c.sourceCardId),['9003','9010','9001'],'en el orden elegido');assert.match(v[0].frontHtml,/Pregunta 3\?/);
+  await putOne(db,'cards',{...v[0],phase:'review',monkeyReviewCount:3,nominalInterval:5});
+  // Le dan el temario: la demo va a la papelera y la misma tarjeta del temario hereda lo estudiado.
+  await ok(await pide(9,'/acceso',{pid:'p3',dar:true}));assert.equal((await ok(await pide(3,''))).demo,undefined);
+  await ponerseAlDia(db,A,await ver());v=await ver();await softDeleteMany(db,v.filter(c=>c.collectionId===demo.sk).map(c=>({entityType:'card',id:c.id,revision:c.revision||0})));
+  for(const x of mudadas(await ver(),new Set([info.sk])))await putOne(db,'cards',heredar(x));
+  const b=(await ver()).find(c=>c.sourceCardId==='9003'&&!c.deletedAt);assert.deepEqual([b.collectionId,b.phase,b.monkeyReviewCount,b.nominalInterval],[info.sk,'review',3,5]);
+  sq.exec('DELETE FROM maz_acceso');
+});

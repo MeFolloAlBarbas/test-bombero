@@ -594,7 +594,9 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-b-n{display:flex;gap:10px;font:600 16px/1.1 var(--bt);font-variant-numeric:tabular-nums}
 .monkey-app .mk-b-total .mk-b-n{font-size:18px}
 .monkey-app .mk-b-ir{flex-basis:100%;min-height:54px;margin-top:20px;border-radius:14px;background:#2f6f73;color:#fff;font:600 18px var(--bt);text-transform:none;letter-spacing:0}
-.monkey-app .mk-puertas{display:grid;gap:12px}.monkey-app .mk-deck-list+.mk-puertas,.monkey-app .mk-puertas+.mk-empty{margin-top:22px}
+.monkey-app .mk-puertas{display:grid;gap:12px}
+/* Demo (18/12): debajo de las puertas cerradas, con el mismo botón que «Estudiar» */
+.monkey-app .mk-demo{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin-top:22px}.monkey-app .mk-demo p{flex-basis:100%;margin:0;color:var(--mut);font-size:15px;line-height:1.35}.monkey-app .mk-demo .mk-b-n{margin-top:14px}.monkey-app .mk-demo .mk-primary{flex-basis:100%;min-height:54px;margin-top:16px;border-radius:14px;background:#2f6f73;color:#fff;font:600 18px var(--bt);text-transform:none;letter-spacing:0}.monkey-app .mk-deck-list+.mk-puertas,.monkey-app .mk-puertas+.mk-empty{margin-top:22px}
 .monkey-app .mk-puerta{display:flex;align-items:center;gap:16px;width:100%;min-height:104px;padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:var(--surf);color:var(--ink);box-shadow:none;text-align:left;text-transform:none;letter-spacing:0;cursor:pointer;transition:border-color .2s}
 .monkey-app .mk-puerta:disabled{opacity:1;cursor:default}
 @media(hover:hover){.monkey-app .mk-puerta:enabled:hover{border-color:color-mix(in srgb,var(--nvac) 55%,var(--line));background:var(--surf)}}
