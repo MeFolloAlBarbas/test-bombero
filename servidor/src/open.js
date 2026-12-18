@@ -8,7 +8,7 @@ import { madrid } from './index.js';
 import { TEMAS, RESERVA, OPEN_MIN, elegir, corregirOpen } from '../../test-reglas.js';
 const Dia = globalThis.Dia, VIAJAN = ['id', 'q', 'o', 't', 'img'], REPASO = [...VIAJAN, 'c', 'que', 'porque', 'ojo', 'rec', 'f'];
 const GRACIA = 12e4;   // lo que tarda en llegar la entrega hecha en el último segundo
-const fechaOk = f => /^\d{4}-\d{2}-\d{2}$/.test(f || '') && Dia.sabadoOpen(f) === f;
+const fechaOk = f => /^\d{4}-\d{2}-\d{2}$/.test(f || '') && Dia.esOpen(f);
 // La hora h de Madrid de ese día, en ms (en invierno Madrid va una hora por delante de UTC; en verano, dos).
 export const hora = (fecha, h) => { const b = Date.parse(fecha + 'T00:00:00Z'); for (const o of [1, 2]) { const t = b + (h - o) * 36e5, m = madrid(t); if (m.fecha === fecha && m.hora === h) return t; } };
 export const estado = (f, ahora) => ahora < hora(f, Dia.OPEN.abre) ? 'antes' : ahora < hora(f, Dia.OPEN.cierra) ? 'abierto' : ahora < hora(f, Dia.OPEN.ranking) ? 'cerrado' : 'ranking';
