@@ -1,7 +1,7 @@
 // Envía el aviso de la pregunta de la hora a todos los dispositivos suscritos.
 // Lo lanza GitHub Actions (.github/workflows/avisos.yml). Necesita el secreto FIREBASE_SA.
 import admin from 'firebase-admin';
-import '../dia.js'; // Dia.sabadoOpen: el día del Open
+import '../dia.js'; // Dia.esOpen: el día del Open
 
 // Hora de la pregunta a avisar: si se ejecuta en los últimos 10 minutos de una hora
 // (lo normal, a las :58), avisa de la que se abre a la hora siguiente. Si GitHub lo
@@ -32,7 +32,7 @@ await Promise.all(repes.map(d => d.ref.delete()));
 if (repes.length) console.log('Tokens repetidos borrados:', repes.length);
 // 18/12: cada uno elige cuántos avisos (campo frec): h, cada hora; mt, a las 9:00 y a las 20:00; d, solo a las 20:00.
 // Open (18/12/2026): el último sábado del mes, a las 10:00 el aviso del Open llega a todos, elijan los avisos que elijan.
-const open = hour === 10 && day === globalThis.Dia.sabadoOpen(day);
+const open = hour === 10 && globalThis.Dia.esOpen(day);
 const cada = f => force || (f === 'd' ? hour === 20 : f === 'mt' ? hour === 9 || hour === 20 : true);
 const quiere = f => open || cada(f);
 const docs = snap.docs.filter(d => !viejos.has(d.id) && quiere(d.data().frec));

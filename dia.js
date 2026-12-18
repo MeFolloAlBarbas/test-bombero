@@ -84,13 +84,16 @@
   // El último sábado del mes de k.
   const sabadoOpen = k => { const [y, m] = k.split('-').map(Number), fin = Date.UTC(y, m, 0); return keyOf(fin - ((new Date(fin).getUTCDay() + 1) % 7) * 864e5); };
   // El de este mes si aún no ha pasado; si no, el del mes siguiente.
-  const proximoOpen = k => { const s = sabadoOpen(k); return s >= k ? s : sabadoOpen(keyOf(parse(k.slice(0, 8) + '01') + 32 * 864e5)); };
+  // El primero es el de enero de 2027 (Pedro, 18/12/2026: «empezamos en enero, no en diciembre»).
+  const PRIMER_OPEN = '2027-01-30';
+  const esOpen = k => k >= PRIMER_OPEN && sabadoOpen(k) === k;
+  const proximoOpen = k => { if (k < PRIMER_OPEN) return PRIMER_OPEN; const s = sabadoOpen(k); return s >= k ? s : sabadoOpen(keyOf(parse(k.slice(0, 8) + '01') + 32 * 864e5)); };
 
   root.Dia = {
     HORAS, HX, horas, abre, etiquetaHora, indiceHora, idDeHora,
     puntos, resultado, codigo,
     clasesDia, netasDia, aciertosDia, diaHecho, diaPerfecto,
     parse, keyOf, dow, lunes, diasSemana, racha,
-    OPEN, sabadoOpen, proximoOpen,
+    OPEN, PRIMER_OPEN, sabadoOpen, esOpen, proximoOpen,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
