@@ -83,3 +83,10 @@ test('techo: en meses de estudio ningún día pasa del techo y casi ninguna tarj
     nx+=q;peor=Math.max(peor,hoy);}
   assert.ok(peor<=120,`pico ${peor}`);assert.ok(largas/vistas<.01,`${largas} de ${vistas}`);
 });
+
+test('las que tocan hoy salen de la que peor te sabes a la que mejor (18/12)',()=>{
+  const day='2026-12-18',hist=g=>Array.from({length:10},()=>({grade:g}));
+  const card=(id,g)=>({id,deckId:'d',phase:'review',dueDay:day,nominalInterval:5,lastAnsweredAt:Date.parse('2026-12-13T10:00:00Z'),totalResponses:10,scoreSum:g==='good'?10:g==='hard'?5:0,recentHistory:hist(g)});
+  const r=allocateDay({cards:[card('bien','good'),card('mal','again'),card('regular','hard')],day,config:{timezone:'Europe/Madrid'},now:Date.parse('2026-12-18T09:00:00Z')});
+  assert.deepEqual(r.tasks.filter(t=>t.kind==='due').map(t=>t.cardId),['mal','regular','bien']);
+});

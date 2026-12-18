@@ -85,7 +85,8 @@ export function allocateDay({cards,day=localDayKey(),config={},capacityTarget,ca
   // menos; así, si no da tiempo a todas, se hacen primero las que más se van a olvidar. A igualdad, la más antigua.
   const riesgo=c=>{const last=c.lastAnsweredAt?dayNumber(localDayKey(c.lastAnsweredAt,cfg.timezone)):dayNumber(c.dueDay)-Math.max(1,Number(c.nominalInterval)||1);return (dayNumber(day)-last)/Math.max(1,Number(c.nominalInterval)||Number(c.dueGap)||1);};
   const atrasadas=selectedDue.filter(c=>c.dueDay<day),r=new Map(atrasadas.map(c=>[c.id,riesgo(c)])),overdue=atrasadas.sort((a,b)=>r.get(b.id)-r.get(a.id)||String(a.dueDay).localeCompare(String(b.dueDay))||String(a.id).localeCompare(String(b.id)));
-  const dueToday=selectedDue.filter(c=>c.dueDay===day).sort((a,b)=>masteryIndex(b).value-masteryIndex(a).value||String(a.dueDay).localeCompare(String(b.dueDay))||String(a.id).localeCompare(String(b.id)));
+  // Las de hoy, de la que peor te sabes a la que mejor, igual que las atrasadas: si cortas a mitad, lo que queda es lo más seguro (Pedro, 18/12).
+  const dueToday=selectedDue.filter(c=>c.dueDay===day).sort((a,b)=>masteryIndex(a).value-masteryIndex(b).value||String(a.dueDay).localeCompare(String(b.dueDay))||String(a.id).localeCompare(String(b.id)));
   const advancedSorted=advanced.sort((a,b)=>masteryIndex(b).value-masteryIndex(a).value||String(a.dueDay).localeCompare(String(b.dueDay))||String(a.id).localeCompare(String(b.id)));
   const newTasks=[...reservedNew,...additionalNew].map((c,i)=>makeTask(c,'new',i,newCost,day));
   const tasks=[...short.map((c,i)=>makeTask(c,'short',i,cardCost(c,observedCosts),day)),...overdue.map((c,i)=>makeTask(c,'overdue',i,cardCost(c,observedCosts),day)),...dueToday.map((c,i)=>makeTask(c,'due',i,cardCost(c,observedCosts),day)),...advancedSorted.map((c,i)=>makeTask(c,'advanced',i,cardCost(c,observedCosts),day)),...newTasks];
