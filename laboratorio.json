@@ -187,7 +187,7 @@
   {
    "t": "Hidráulica",
    "tema": "Hidráulica",
-   "m": "Bloque II - Tema 04 - Hidráulica",
+   "m": "Bloque II - Tema 05 - Hidráulica",
    "p": 4,
    "dice": "La densidad es una magnitud vectorial.",
    "real": "La densidad es una magnitud escalar (masa / volumen); el propio manual dice que la masa es escalar."
@@ -235,7 +235,7 @@
   {
    "t": "Trabajos en altura",
    "tema": "Trabajos en altura",
-   "m": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. III",
+   "m": "Bloque II - Temas 07 y 08 - Trabajos verticales (Manual ANETVA) - Cap. III",
    "p": [
     44
    ],
@@ -246,7 +246,7 @@
   {
    "t": "Aislamiento eléctrico (casco UNE-EN 397)",
    "tema": "Trabajos en altura",
-   "m": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. II",
+   "m": "Bloque II - Temas 07 y 08 - Trabajos verticales (Manual ANETVA) - Cap. II",
    "p": [
     13
    ],
@@ -256,7 +256,7 @@
   {
    "t": "Norma de la cuerda semiestática",
    "tema": "Trabajos en altura",
-   "m": "Bloque II - Temas 06 y 07 - Trabajos verticales (Manual ANETVA) - Cap. II",
+   "m": "Bloque II - Temas 07 y 08 - Trabajos verticales (Manual ANETVA) - Cap. II",
    "p": [
     20
    ],
@@ -274,7 +274,7 @@
   {
    "t": "Pendiente de rampas en itinerarios accesibles",
    "tema": "Edificaciones",
-   "m": "Bloque II - Tema 12 - Edificaciones II",
+   "m": "Bloque II - Tema 14 - Edificaciones II",
    "p": 48,
    "dice": "En itinerarios accesibles, 3 % si la rampa mide menos de 3 m y 6 % si mide menos de 6 m.",
    "real": "CTE DB SUA 1, 4.3.1: 10 % (< 3 m), 8 % (< 6 m) y 6 % en el resto.",
@@ -283,7 +283,7 @@
   {
    "t": "Ánodo de magnesio: «elevada electronegatividad»",
    "tema": "ACS",
-   "m": "Bloque II - Tema 20 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
+   "m": "Bloque II - Tema 21 - Instalaciones de la edificación. Agua caliente sanitaria (ACS)",
    "p": 20,
    "dice": "El magnesio se usa para los ánodos de sacrificio por su elevada electronegatividad.",
    "real": "El magnesio tiene baja electronegatividad (es muy electropositivo): por eso cede sus electrones antes que el acero del depósito."
@@ -291,7 +291,7 @@
   {
    "t": "Temperatura de cocción del ladrillo",
    "tema": "Edificaciones",
-   "m": "Bloque II - Tema 11 - Edificaciones I",
+   "m": "Bloque II - Tema 13 - Edificaciones I",
    "p": 27,
    "dice": "El ladrillo cerámico se cuece a altas temperaturas (350 ºC).",
    "real": "La cocción cerámica se hace por encima de 850-900 ºC; a 350 ºC la arcilla solo se seca."
@@ -299,7 +299,7 @@
   {
    "t": "Muro de un pie",
    "tema": "Edificaciones",
-   "m": "Bloque II - Tema 11 - Edificaciones I",
+   "m": "Bloque II - Tema 13 - Edificaciones I",
    "p": 28,
    "dice": "Muro de asta o de un pie: grosor 37,5 o 45 cm, soga + tizón.",
    "real": "Un pie es una soga (≈24-25 cm); soga + tizón es pie y medio (≈37 cm). No preguntado."
@@ -307,7 +307,7 @@
   {
    "t": "Ejemplo de designación HA-25/S/20/IIa",
    "tema": "Edificaciones",
-   "m": "Bloque II - Tema 11 - Edificaciones I",
+   "m": "Bloque II - Tema 13 - Edificaciones I",
    "p": 24,
    "dice": "HA-25/S/20/IIa: consistencia plástica.",
    "real": "S es seca; plástica sería P. No preguntado."
@@ -315,7 +315,7 @@
   {
    "t": "Acero y hormigón (dilatación)",
    "tema": "Edificaciones",
-   "m": "Bloque II - Tema 11 - Edificaciones I",
+   "m": "Bloque II - Tema 13 - Edificaciones I",
    "p": 31,
    "dice": "El acero se emplea para suplir las carencias a tracción del acero.",
    "real": "Suple las carencias a tracción del hormigón. No preguntado."
@@ -323,7 +323,7 @@
   {
    "t": "Epístaxis",
    "tema": "Atención sanitaria",
-   "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+   "m": "Bloque II - Tema 28 - Atención inicial al paciente politraumatizado",
    "p": 47,
    "dice": "Escribe «Epíxtasis» para la sangre de las fosas nasales.",
    "real": "El término correcto es epistaxis."
@@ -331,7 +331,7 @@
   {
    "t": "Regla de Lund y Browder",
    "tema": "Atención sanitaria",
-   "m": "Bloque II - Tema 27 - Atención inicial al paciente politraumatizado",
+   "m": "Bloque II - Tema 28 - Atención inicial al paciente politraumatizado",
    "p": 49,
    "dice": "La llama «Regla de Loud y Browder».",
    "real": "Es la regla de Lund y Browder."
@@ -339,7 +339,7 @@
   {
    "t": "Pastillas del generador químico del airbag",
    "tema": "Tráfico (APRAT)",
-   "m": "Bloque II - Tema 08 - Rescate en accidentes de tráfico (DGT-APRAT) I",
+   "m": "Bloque II - Tema 09 - Rescate en accidentes de tráfico (DGT-APRAT) I",
    "p": 41,
    "dice": "Las pastillas del generador químico son de nitruro sódico.",
    "real": "Son de azida sódica (NaN3), que al reaccionar da casi todo nitrógeno; el nitruro sódico es otro compuesto."
@@ -347,7 +347,7 @@
   {
    "t": "NRBQ",
    "tema": "NRBQ",
-   "m": "Bloque II - Tema 17 - Riesgo NRBQ",
+   "m": "Bloque II - Tema 18 - Riesgo NRBQ",
    "p": 12,
    "dice": "Que las sustancias con pH por encima de 7 son ácidas y las de pH por debajo de 7, bases.",
    "real": "Es al revés: pH menor de 7 = ácido; mayor de 7 = básico (el propio manual lo dibuja bien en la pág. 67).",

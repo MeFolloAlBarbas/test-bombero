@@ -8,7 +8,11 @@ test('el reparto suma 90 y lleva todos los temas del banco',()=>{
   assert.equal(Object.values(BLOQUES).flatMap(b=>Object.values(b)).reduce((a,x)=>a+x),90);assert.equal(new Set(TEMAS).size,TEMAS.length);
   const banco=[...fs.readFileSync(new URL('../temas.js',import.meta.url),'utf8').matchAll(/\['([^']+)', (?:LEY|CTE|BOM|EDI)(?:, '([^']+)')?\]/g)].map(m=>m[2]||m[1]);
   assert.ok(banco.length>30);for(const t of banco)assert.ok(TEMAS.includes(temaDe(t)),t);
-  assert.equal(temaDe('Trabajos en altura','Bloque II - Tema 23 - NTP'),'Trabajos verticales (NTP)');assert.equal(temaDe('Síntomas clínicos','Bloque II - Tema 27 - x'),'Politraumatizado');});
+  assert.equal(temaDe('Trabajos en altura','Bloque II - Tema 24 - Seguridad en trabajos verticales (NTP del INSST)'),'Trabajos verticales (NTP)');assert.equal(temaDe('Síntomas clínicos','Bloque II - Tema 28 - Atención inicial al paciente politraumatizado'),'Politraumatizado');
+  assert.equal(temaDe('Atención sanitaria','Bloque II - Tema 27 - Urgencias cardiocirculatorias, respiratorias y otras'),'Urgencias');assert.equal(temaDe('Atención sanitaria','Bloque II - Tema 27 - Soporte vital básico'),'Soporte vital básico');});
+test('bases del 18/12/2026: al menos una de cada tema y como mucho 18 del bloque I (80 % del bloque II)',()=>{
+  for(const b of Object.values(BLOQUES))for(const t in b)assert.ok(b[t]>=1||t==='Estatuto CAM',t); // el Estatuto va en el epígrafe I-1 con la Constitución
+  const {'Reglamento Bomberos':r,'Protección civil':p,...I}=BLOQUES['Legislación'];assert.ok(Object.values(I).reduce((a,x)=>a+x)<=18);});
 test('orden: nuevas con una fallada de cada cuatro; las acertadas, al final y la más antigua primero',()=>{
   const v={1:[0,5,0],2:[0,3,0],3:[1,9,9],4:[1,2,2]},c=cola([1,2,3,4,11,12,13,14,15],v,()=>.5);
   assert.deepEqual(c.slice(-2),[4,3]);assert.equal(c[3],2,'la fallada hace más tiempo, en cuarto lugar');assert.equal(c.length,9);assert.ok(c.slice(0,3).every(x=>x>10));});
@@ -35,7 +39,7 @@ const prep=s=>({s,a:[],bind(...a){return {...this,a}},async all(){return {result
 const env={DB:{prepare:prep}},AHORA=Date.UTC(2026,11,18,11),DIA=864e5;
 let id=0;const pon=x=>{id++;sq.prepare('INSERT INTO preguntas VALUES (?,?)').run(id,JSON.stringify({id,d:'normal',q:`P${id}`,o:['a','b','c'],c:id%3,o4:'d',que:'',porque:'',ojo:'',rec:'',f:'',src:{m:'x'},dt:['z'],...x}));return id;};
 for(const t of TEMAS)for(let k=0;k<30;k++)pon({t});
-const especial=pon({t:'ACS',int:1}),manana=pon({t:'ACS'}),ayer=pon({t:'ACS',ex:1}),hoy=pon({t:'ACS'});
+const especial=pon({t:'ACS',int:1}),manana=pon({t:'ACS'}),ayer=pon({t:'ACS',ex:1}),hoy=pon({t:'ACS'}),fuera=pon({t:'ACS',ex:1,fuera:'2026-12-18'});
 for(const [f,ids] of [['2026-12-17',[ayer]],['2026-12-18',[hoy]],['2026-12-19',[manana]]])sq.prepare('INSERT INTO plan VALUES (?,?)').run(f,JSON.stringify(ids));
 const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
 const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b64=x=>Buffer.from(x).toString('base64url');
@@ -54,10 +58,10 @@ test('servidor: sin acceso no sale ni una pregunta; lo da y lo quita el administ
   await pide(9,'/acceso',{pid:'p2',dar:true});assert.deepEqual(await pide(9,'/acceso',{pid:'p2',dar:false}),{con:['p1']});assert.equal((await pide(9,'')).acceso,true,'el administrador entra siempre');});
 test('servidor: nunca da las de Hoy que no han salido ni la reserva; al pasar su día, sí',async()=>{
   const vistas=new Set();for(let i=0;i<25;i++)for(const x of ids(await pide(9,'/empezar',{tipo:'tema',temas:['ACS'],n:20})))vistas.add(x);
-  for(const x of [especial,manana,hoy])assert.ok(!vistas.has(x),String(x));assert.ok(vistas.has(ayer),'la de ayer ya se puede');
+  for(const x of [especial,manana,hoy,fuera])assert.ok(!vistas.has(x),String(x));assert.ok(vistas.has(ayer),'la de ayer ya se puede');
   for(const x of vistas)assert.ok(x===ayer||!reservada({id:x}),`la ${x} es de la reserva`);
   const r=await pide(9,'/empezar',{tipo:'tema',temas:['ACS'],n:10});for(const k of ['src','dt','o4'])assert.ok(!(k in r.preguntas[0]),k);
-  const despues=new Set();for(let i=0;i<25;i++)for(const x of ids(await pide(9,'/empezar',{tipo:'tema',temas:['ACS'],n:20},AHORA+2*DIA)))despues.add(x);assert.ok(despues.has(hoy)&&despues.has(manana));});
+  const despues=new Set();for(let i=0;i<25;i++)for(const x of ids(await pide(9,'/empezar',{tipo:'tema',temas:['ACS'],n:20},AHORA+2*DIA)))despues.add(x);assert.ok(despues.has(hoy)&&despues.has(manana)&&!despues.has(fuera),'la que ya no entra en el temario no sale nunca');});
 test('servidor: corrige, guarda una sola vez y primero salen las nuevas',async()=>{
   const r=await pide(1,'/empezar',{tipo:'tema',temas:['EPI'],n:10}),a=r.preguntas.map((q,i)=>i<6?q.c:i<9?(q.c+1)%3:null);
   await pide(1,'/acabar',{id:r.id,a:a.slice(1)},AHORA,400);await pide(1,'/acabar',{id:r.id,a:a.map(()=>7)},AHORA,400);await pide(9,'/acabar',{id:r.id,a},AHORA,404);

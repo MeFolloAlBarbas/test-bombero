@@ -1,25 +1,27 @@
 // Reglas de la pestaña Test (17/12/2026): temas y bloques, reparto del simulacro, qué preguntas se reservan para Hoy y en qué orden salen.
 // Puras: las usan el servidor (servidor/src/test.js), la pantalla (test-pantalla.js) y las pruebas.
 export const MINUTOS = 90, PREGUNTAS = 90;
-// Cuántas cayeron de cada tema en el último examen (152 plazas). El simulacro copia este reparto y este orden.
+// Reparto del último examen (152 plazas), ajustado a las bases del 18/12/2026: al menos una de cada epígrafe y al menos el 80 % del
+// bloque II (Legislación lleva 17 del bloque I: tope 18). Entra Buceo en humos (II-4) y ACS baja de 5 a 4. El simulacro sigue este orden.
 export const BLOQUES = {
   'Legislación': { 'Constitución': 2, 'Estatuto CAM': 0, 'Régimen local': 1, 'Haciendas locales': 3, 'EBEP': 4, 'Procedimiento administrativo': 2, 'Igualdad': 3, 'PRL': 2, 'Reglamento Bomberos': 1, 'Protección civil': 1 },
-  'Fuego': { 'Teoría del fuego': 3, 'Incendios de interior': 3, 'Hidráulica': 2, 'Incendios de vegetación': 2, 'CTE DB-SI': 4 },
-  'Edificios e instalaciones': { 'Edificaciones': 6, 'Técnicas de estabilización': 2, 'Accesos forzados': 1, 'Ascensores': 1, 'Electricidad': 2, 'Instalaciones eléctricas': 4, 'ACS': 5, 'Gas y GLP': 2, 'Agua fría': 4 },
+  'Fuego': { 'Teoría del fuego': 3, 'Incendios de interior': 3, 'Buceo en humos': 1, 'Hidráulica': 2, 'Incendios de vegetación': 2, 'CTE DB-SI': 4 },
+  'Edificios e instalaciones': { 'Edificaciones': 6, 'Técnicas de estabilización': 2, 'Accesos forzados': 1, 'Ascensores': 1, 'Electricidad': 2, 'Instalaciones eléctricas': 4, 'ACS': 4, 'Gas y GLP': 2, 'Agua fría': 4 },
   'Rescate': { 'Tráfico (APRAT)': 7, 'Trabajos verticales (ANETVA)': 4, 'Trabajos verticales (NTP)': 2, 'Corte y soldadura': 2, 'Arbolado urbano': 2, 'Apícola': 1, 'NRBQ': 3 },
-  'Sanitario': { 'Soporte vital básico': 2, 'Politraumatizado': 2, 'Urgencias': 1 },
+  'Sanitario': { 'Soporte vital básico': 2, 'Urgencias': 1, 'Politraumatizado': 2 },
   'Equipos': { 'EPI': 2, 'Vehículos': 2 },
 };
 export const TEMAS = Object.values(BLOQUES).flatMap(b => Object.keys(b));
 // Con un tema, 10 o 20; con varios, 20 o 30 (Pedro, 17/12).
 export const CUANTAS = temas => (temas > 1 ? [20, 30] : [10, 20]);
 
-// El banco junta los dos manuales de trabajos verticales y reparte lo sanitario en cuatro nombres: manda el manual del que sale (m).
+// El banco junta los dos manuales de trabajos verticales y reparte lo sanitario en cuatro nombres: manda el manual del que sale (m),
+// por su título (desde el 18/12/2026, SVB y Urgencias son los dos del tema 27).
 const SUELTOS = { 'Sanitario (SVB)': 'Soporte vital básico', 'Atención sanitaria': 'Politraumatizado', 'Patología cardiovascular': 'Urgencias', 'Síntomas clínicos': 'Urgencias' };
 export function temaDe(t, m) {
-  if (t === 'Trabajos en altura') return /Tema 23\b/.test(m || '') ? 'Trabajos verticales (NTP)' : 'Trabajos verticales (ANETVA)';
+  if (t === 'Trabajos en altura') return /\(NTP/.test(m || '') ? 'Trabajos verticales (NTP)' : 'Trabajos verticales (ANETVA)';
   if (!SUELTOS[t]) return t;
-  return /Tema 26\b/.test(m || '') ? 'Soporte vital básico' : /Tema 27\b/.test(m || '') ? 'Politraumatizado' : /Tema 28\b/.test(m || '') ? 'Urgencias' : SUELTOS[t];
+  return /Soporte vital/.test(m || '') ? 'Soporte vital básico' : /politraumatizado/.test(m || '') ? 'Politraumatizado' : /Urgencias/.test(m || '') ? 'Urgencias' : SUELTOS[t];
 }
 // Las que aún no han salido en Hoy y se guardan para Hoy: así quien paga no llega al ranking con la pregunta vista. Son las especiales
 // (intervención, examen, dibujo y deducir) y una de cada tres. scripts/plan.py del repo de datos usa la misma regla: cambiar las dos a la vez.
