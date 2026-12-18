@@ -60,6 +60,15 @@ export function deckState(d){const x={};for(const [k,v] of Object.entries(d))if(
 export function noteState(n){const x={};for(const [k,v] of Object.entries(n))if(!['revision','generation','key','id'].includes(k))x[k]=v;return clean(x);}
 // El método de estudio solo cambia si el otro dispositivo lo trae (uno con versión vieja no lo borra).
 const KEEP_IF_MISSING=new Set(['techoDia','scheduler','schedulerChosen','fsrsMaxInterval','desiredRetention','maxInterval','calendarMode']);
+// Historial completo, como el de Anki (19/12): las respuestas de este dispositivo agrupadas por día (r:día:dispositivo), para que una
+// copia de cualquier dispositivo lleve las de todos y se pueda rehacer el estado de una tarjeta. Una fila por día, no una por respuesta:
+// en la nube, estudiar un día entero añade una sola fila. Cada respuesta: [tarjeta, hora, nota, fase a la que pasa, intervalo, día que toca]
+// (hora e intervalo en base 36; nota y fase, su inicial). Solo las de Monkey: las traídas de Anki ya están en su mazo. Solo en la nube de
+// Cloudflare (Firestore ya va justo de lecturas). Lo de los otros dispositivos se guarda en ajustes (syncHistorial), sin mezclarlo con lo de aquí.
+export function historialPorDias(cache,deviceId){const tz=cache.settings?.timezone||'Europe/Madrid',dias={};
+  for(const r of cache.reviews||[]){if(!r.operationId||r.source||!r.answeredAt)continue;const d=localDayKey(r.answeredAt,tz);
+    (dias[d]||=[]).push([r.cardId,Math.round(r.answeredAt).toString(36),(r.grade||'good')[0],(r.toPhase||'')[0]||'',Math.round(Number(r.intervalMs)||0).toString(36),r.dueDay||'']);}
+  const out={};for(const [d,L] of Object.entries(dias))out[`r:${d}:${deviceId}`]=L.sort((a,b)=>parseInt(a[1],36)-parseInt(b[1],36));return out;}
 export function settingsState(s){const o={};for(const k of SETTINGS_KEYS)o[k]=s[k];return clean(o);}
 const needsNote=n=>!n.generation||n.localContentOverride||n.contentReplacedAt;
 // Contenido sustituido al importar (11/12): un dispositivo que aún no se ha enterado no debe devolver el contenido viejo.
@@ -146,10 +155,13 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     for(const [k,v] of Object.entries(cache.driveFiles||{}))if(v&&(v.id||v.del))out['f:'+k]=clean(v);
     const since=new Date(Date.now()-DAILY_DAYS*864e5).toISOString().slice(0,10);
     for(const d of cache.daily)if(d.day>=since&&!d.remote)out[`y:${d.day}:${deviceId}`]=clean({r:d.responses,n:d.newIntroduced,l:d.longResponses});
+    if(nube&&cache.historialCompleto)Object.assign(out,historialPorDias(cache,deviceId));   // a medio cargar, un día saldría incompleto
     return out;}
   function changedStates(){const all=localStates(),changed={};for(const [k,s] of Object.entries(all)){const h=hash(JSON.stringify(s));if(meta.h[k]!==h)changed[k]=s;}
     // Una tarjeta que vuelve a «nueva» (p. ej., al deshacer su primera respuesta) ya no aparece arriba: se envía vacía.
-    const plain=hash('{}');for(const k of Object.keys(meta.h))if(k.startsWith('c:')&&!(k in all)&&meta.h[k]!==plain)changed[k]={};return changed;}
+    const plain=hash('{}');for(const k of Object.keys(meta.h))if(k.startsWith('c:')&&!(k in all)&&meta.h[k]!==plain)changed[k]={};
+    // Un día cuyas respuestas se han deshecho todas («Volver a como estaba») se envía vacío; solo si el historial ya está entero en memoria.
+    const nada=hash('[]'),mio=':'+deviceId;if(getCache().historialCompleto)for(const k of Object.keys(meta.h))if(k.startsWith('r:')&&k.endsWith(mio)&&!(k in all)&&meta.h[k]!==nada)changed[k]=[];return changed;}
 
   // Enviar lo que ha cambiado (un documento por envío).
   async function flush(force=false){if(stopped)return;if(flushing)return flushing;if(!force&&Date.now()-lastFlush<THROTTLE_MS){schedule();return;}
@@ -165,7 +177,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
 
   // Aplicar estados remotos con la regla de «gana lo más reciente».
   async function applyEntries(entries){const cache=getCache(),current=localStates(),cardsById=new Map(cache.cards.map(c=>[c.id,c]));
-    const putCards=[],putDecks=[],putNotes=[],del=[],undel=[],files={},pending=(await getOne(db(),'settings','syncPending'))?.value||{};let settings=null,daily={},touched=new Set(),reenviar=false;const applied={},d=db();
+    const putCards=[],putDecks=[],putNotes=[],del=[],undel=[],files={},historial={},pending=(await getOne(db(),'settings','syncPending'))?.value||{};let settings=null,daily={},touched=new Set(),reenviar=false;const applied={},d=db();
     for(const [k,r] of Object.entries(entries)){const localChanged=current[k]&&hash(JSON.stringify(current[k]))!==meta.h[k];const [type,...rest]=k.split(':'),id=rest.join(':');
       if(type==='c'){const local=cardsById.get(id);if((r.m||0)<(meta.m[k]||0))continue;   // aquí ya llegó algo más nuevo
         const next=applyCardState(local,r.s,id);
@@ -182,11 +194,13 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
       else if(type==='f'){if(remoteWins({localChanged,remote:r,storedM:meta.m[k]}))files[id]=r.s;}
       else if(type==='k'){}   // recuentos por dispositivo de versiones antiguas: ya no se usan (Google Drive trae el mazo)
       else if(type==='y'){const day=rest[0],dev=rest.slice(1).join(':');if(dev!==deviceId)daily[`${day}|${dev}`]=r.s;}
+      else if(type==='r'){const day=rest[0],dev=rest.slice(1).join(':');if(dev!==deviceId)historial[`${day}|${dev}`]=r.s;}
       applied[k]=r;meta.m[k]=r.m||0;}
     if(del.length)await softDeleteMany(d,del,deviceId);if(undel.length)await undoDeleteMany(d,undel,deviceId);
     if(putCards.length||putDecks.length||putNotes.length){const tx=d.transaction(['cards','decks','notes'],'readwrite');for(const c of putCards)tx.objectStore('cards').put(c);for(const x of putDecks)tx.objectStore('decks').put(x);for(const n of putNotes)tx.objectStore('notes').put(n);await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=tx.onabort=()=>rej(tx.error);});}
     if(settings){const cur=(await getOne(d,'settings','config'))?.value||{};await putOne(d,'settings',{key:'config',value:{...cur,...Object.fromEntries(SETTINGS_KEYS.filter(k=>!KEEP_IF_MISSING.has(k)||settings[k]!=null).map(k=>[k,settings[k]??null])),week:settings.week||cur.week}});}
     if(Object.keys(daily).length){const cur=(await getOne(d,'settings','syncDaily'))?.value||{};Object.assign(cur,daily);const since=new Date(Date.now()-DAILY_DAYS*864e5).toISOString().slice(0,10);for(const k of Object.keys(cur))if(k.split('|')[0]<since)delete cur[k];await putOne(d,'settings',{key:'syncDaily',value:cur});}
+    if(Object.keys(historial).length){const cur=(await getOne(d,'settings','syncHistorial'))?.value||{};for(const [k,L] of Object.entries(historial)){if(Array.isArray(L)&&L.length)cur[k]=L;else delete cur[k];}await putOne(d,'settings',{key:'syncHistorial',value:cur});}
     const nFiles=Object.keys(files).length;if(nFiles){const cur=(await getOne(d,'settings','driveFiles'))?.value||{};for(const [id,v] of Object.entries(files))cur[id]=v;await putOne(d,'settings',{key:'driveFiles',value:cur});}
     await putOne(d,'settings',{key:'syncPending',value:pending});
     if(reenviar)schedule(1000);

@@ -95,3 +95,17 @@ test('en la nube: una tarjeta que otro deja «nueva» sin responderla no borra l
   await putOne(B.db,'cards',{...await getOne(B.db,'cards','a'),phase:'new',nominalInterval:0,recentHistory:[]});await B.carga();await B.envia();
   await A.sync.resync();await A.carga();assert.deepEqual([A.tarjeta('a').phase,A.tarjeta('a').nominalInterval],['review',5],'A no lo pierde');
   await A.envia();await B.sync.resync();await B.carga();assert.deepEqual([B.tarjeta('a').phase,B.tarjeta('a').nominalInterval],['review',5],'B lo recupera');});
+
+test('el historial completo viaja por días, sin mezclarse con lo de aquí, y deshacer un día también llega',async t=>{const env={DB:d1().DB};
+  const A=await dispositivo(null,'A',nubeDe(env,'uA')),B=await dispositivo(null,'B',nubeDe(env,'uB'));t.after(()=>{A.sync.stop();B.sync.stop();});
+  await A.sync.start();await B.sync.start();await espera();
+  const rev=(id,t,grade)=>({id,operationId:'A:'+id,cardId:'a',grade,toPhase:'review',answeredAt:t,intervalMs:864e5,dueDay:'2026-09-20'});
+  const pon=L=>Object.assign(A.ver(),{reviews:L,historialCompleto:true});
+  pon([rev('1',T,'good'),rev('2',T+6e5,'again'),{id:'anki',source:'anki',cardId:'a',answeredAt:T}]);await A.envia();
+  await B.sync.resume();await espera();
+  const h=(await getOne(B.db,'settings','syncHistorial'))?.value||{},[k]=Object.keys(h);
+  assert.equal(Object.keys(h).length,1,'un solo día, una sola fila');assert.match(k,/\|A$/);
+  assert.deepEqual(h[k].map(x=>[x[0],parseInt(x[1],36),x[2]]),[['a',T,'g'],['a',T+6e5,'a']],'solo las de Monkey, en orden');
+  pon([]);await A.envia();await B.sync.resume();await espera();
+  assert.deepEqual((await getOne(B.db,'settings','syncHistorial'))?.value,{},'deshecho en A, desaparece en B');
+  pon([rev('3',T,'good')]);A.ver().historialCompleto=false;await A.envia();assert.ok(!Object.keys((await getOne(B.db,'settings','syncHistorial'))?.value||{}).length,'a medio cargar no se envía');});
