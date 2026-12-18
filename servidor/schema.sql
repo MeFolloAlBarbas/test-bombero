@@ -31,3 +31,6 @@ CREATE TABLE IF NOT EXISTS test_acceso (pid TEXT PRIMARY KEY, t INTEGER NOT NULL
 CREATE TABLE IF NOT EXISTS test_tandas (id INTEGER PRIMARY KEY AUTOINCREMENT, pid TEXT NOT NULL, dia TEXT NOT NULL, tipo TEXT NOT NULL, n INTEGER NOT NULL, ids TEXT NOT NULL, ok INTEGER, ko INTEGER, puntuan INTEGER, fin TEXT);
 CREATE INDEX IF NOT EXISTS test_tandas_pid ON test_tandas (pid, dia);
 CREATE TABLE IF NOT EXISTS test_vistas (pid TEXT PRIMARY KEY, j TEXT NOT NULL);
+-- Accesos pagados (18/12/2026): los escribirá solo el aviso firmado de Stripe, nunca la web. producto: 'mazos' o 'test'; hasta: ms.
+-- Los accesos que da el administrador a mano (maz_acceso, test_acceso) siguen igual y no caducan.
+CREATE TABLE IF NOT EXISTS licencias (pid TEXT NOT NULL, producto TEXT NOT NULL, hasta INTEGER NOT NULL, ref TEXT, PRIMARY KEY (pid, producto));

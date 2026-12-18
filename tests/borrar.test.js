@@ -1,0 +1,28 @@
+// Borrar a una persona (scripts/borrar.mjs): en la base de datos de Cloudflare no queda nada suyo y lo de los demás sigue cuadrando.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import { sqlBorrar } from '../scripts/borrar.mjs';
+
+test('base de datos: se va todo lo suyo, sus preguntas con sus respuestas, y se recuentan las demás', () => {
+  const sq = new DatabaseSync(':memory:');
+  sq.exec(fs.readFileSync(new URL('../servidor/schema.sql', import.meta.url), 'utf8'));
+  const preg = (id, pid) => sq.prepare("INSERT INTO com_preguntas (id, pid, sem, tema, q, o, c, porque, ojo, t, resp, bien, si) VALUES (?, ?, ?, 'T', 'q', '[]', 1, 'p', '', 0, 9, 9, 9)").run(id, pid, 'S' + id);
+  preg(1, 'ana111'); preg(2, 'beto22');
+  for (const [id, pid, o] of [[1, 'beto22', 1], [2, 'ana111', 1], [2, 'cris33', 0]]) sq.prepare('INSERT INTO com_respuestas VALUES (?, ?, ?)').run(id, pid, o);
+  for (const [id, pid] of [[1, 'beto22'], [2, 'ana111'], [2, 'cris33']]) sq.prepare('INSERT INTO com_votos VALUES (?, ?, 1)').run(id, pid);
+  sq.exec("INSERT INTO com_conteo SELECT id, SUM(o = 0), SUM(o = 1), SUM(o = 2) FROM com_respuestas GROUP BY id");
+  sq.exec("INSERT INTO com_gente VALUES ('u1', 'ana111', 'Ana', 0), ('u2', 'beto22', 'Beto', 0)");
+  sq.exec("INSERT INTO test_vistas VALUES ('ana111', '{}'), ('beto22', '{}'); INSERT INTO licencias VALUES ('ana111', 'test', 9, 'sub_x'); INSERT INTO maz_entregas VALUES ('ana111', 'd', 'm', '[]')");
+
+  sq.exec(sqlBorrar('ana111'));
+
+  const n = (t, w = '1') => sq.prepare(`SELECT COUNT(*) AS n FROM ${t} WHERE ${w}`).get().n;
+  for (const t of ['com_preguntas', 'com_respuestas', 'com_votos', 'com_gente', 'test_vistas', 'licencias', 'maz_entregas']) assert.equal(n(t, "pid = 'ana111'"), 0, t);
+  assert.equal(n('com_respuestas', 'id = 1'), 0, 'las respuestas a su pregunta se van con ella');
+  assert.equal(n('com_gente'), 1); assert.equal(n('test_vistas'), 1);
+  assert.deepEqual({ ...sq.prepare('SELECT resp, bien, si FROM com_preguntas WHERE id = 2').get() }, { resp: 1, bien: 0, si: 1 }, 'la de Beto, recontada sin Ana');
+  assert.deepEqual({ ...sq.prepare('SELECT * FROM com_conteo').get() }, { id: 2, o0: 1, o1: 0, o2: 0 });
+  assert.throws(() => sqlBorrar("x'; DROP TABLE plan; --"), /no válido/);
+});

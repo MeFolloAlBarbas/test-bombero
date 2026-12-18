@@ -13,3 +13,7 @@ database_id = "__D1_ID__"  # lo pone el despliegue de GitHub (no es secreto, per
 directory = "./publico"
 binding = "ASSETS"
 run_worker_first = true
+
+# Registros del servidor (gratis): los errores se ven en Cloudflare → Workers → test-bombero-api → Logs.
+[observability]
+enabled = true
