@@ -15943,5 +15943,718 @@
 "d": "Pieza del venteo de un depósito que impide que la llama de fuera entre en él.",
 "tema": "NRBQ",
 "f": "Riesgo NRBQ (Tema 17), pág. 44"
+},
+{
+"t": "Líneas isostáticas",
+"a": [
+"líneas isostáticas",
+"isostáticas"
+],
+"d": "Líneas que unen los puntos de una pieza con tensiones de igual valor; dibujan cómo van las compresiones y tracciones.",
+"tema": "Edificaciones",
+"f": "Edificaciones I, 4.2"
+},
+{
+"t": "Presión litostática",
+"a": [
+"presión litostática"
+],
+"d": "Presión que sufre una roca por el peso de las capas que tiene encima; uno de los factores del metamorfismo.",
+"tema": "Edificaciones",
+"f": "Edificaciones I, 5.1.1"
+},
+{
+"t": "Serie pelítica",
+"a": [
+"serie pelítica"
+],
+"d": "Secuencia metamórfica que parte de la arcilla: pizarra, esquisto, micacita, gneis y migmatita, cada una más resistente.",
+"tema": "Edificaciones",
+"f": "Edificaciones I, 5.1.1"
+},
+{
+"t": "Diagénesis",
+"a": [
+"diagénesis"
+],
+"d": "Procesos físicos y químicos que convierten los sedimentos acumulados en roca sedimentaria.",
+"tema": "Edificaciones",
+"f": "Edificaciones I, 5.1.1"
+},
+{
+"t": "Rocas detríticas",
+"a": [
+"detríticas",
+"rocas detríticas"
+],
+"d": "Rocas sedimentarias formadas por fragmentos de otras rocas (conglomerado, arenisca, lutita). Las no detríticas son de origen químico (caliza, yeso).",
+"tema": "Edificaciones",
+"f": "Edificaciones I, 5.1.1"
+},
+{
+"t": "Aljez",
+"a": [
+"aljez",
+"piedra de aljez"
+],
+"d": "Roca de yeso natural de la que, molida y calcinada, se obtiene el yeso de construcción.",
+"tema": "Edificaciones",
+"f": "Edificaciones I"
+},
+{
+"t": "Berenjeno",
+"a": [
+"berenjeno",
+"berenjenos"
+],
+"d": "Pieza de sección triangular que se pone en las esquinas del encofrado para achaflanar las aristas del hormigón.",
+"tema": "Edificaciones",
+"f": "Edificaciones I"
+},
+{
+"t": "Contraflecha",
+"a": [
+"contraflecha"
+],
+"d": "Deformación de una pieza en sentido contrario a la flecha prevista, típica del pretensado.",
+"tema": "Edificaciones",
+"f": "Edificaciones I"
+},
+{
+"t": "Aparejo",
+"a": [
+"aparejo",
+"aparejos"
+],
+"d": "Forma de disponer la traba de los ladrillos de un muro; simple si todas las hiladas son iguales, compuesto si cambian.",
+"tema": "Edificaciones",
+"f": "Edificaciones I"
+},
+{
+"t": "Hilada",
+"a": [
+"hilada",
+"hiladas"
+],
+"d": "Fila horizontal de ladrillos o sillares colocados uno tras otro en un muro.",
+"tema": "Edificaciones",
+"f": "Edificaciones I"
+},
+{
+"t": "Sillarejo",
+"a": [
+"sillarejo"
+],
+"d": "Fábrica de piedras labradas o desbastadas pequeñas, colocadas a mano.",
+"tema": "Edificaciones",
+"f": "Edificaciones I"
+},
+{
+"t": "Armadura postesa",
+"a": [
+"postesa",
+"postesado",
+"postensado"
+],
+"d": "Armadura de pretensado que se tensa en obra después de hormigonar, dentro de vainas.",
+"tema": "Edificaciones",
+"f": "Edificaciones I"
+},
+{
+"t": "Plastificante",
+"a": [
+"plastificante",
+"reductor de agua"
+],
+"d": "Aditivo que reduce el agua del hormigón manteniendo la trabajabilidad, o la aumenta con la misma agua.",
+"tema": "Edificaciones",
+"f": "Edificaciones I"
+},
+{
+"t": "Humo de sílice",
+"a": [
+"humo de sílice"
+],
+"d": "Polvo muy fino de la fabricación del silicio usado como adición del cemento; letra D en la UNE-EN 197-1.",
+"tema": "Edificaciones",
+"f": "Edificaciones I"
+},
+{
+"t": "Canto (ladrillo)",
+"a": [
+"canto del ladrillo"
+],
+"d": "Cara intermedia del ladrillo, delimitada por la soga y el grueso.",
+"tema": "Edificaciones",
+"f": "Edificaciones I"
+},
+{
+"t": "Hierro dulce",
+"a": [
+"hierro dulce",
+"hierro forjado"
+],
+"d": "Hierro casi puro, con menos del 0,03 % de carbono: muy dúctil y maleable, se oxida con facilidad. Se usa en cerrajería.",
+"tema": "Edificaciones",
+"f": "Edificaciones I, 5.2.2"
+},
+{
+"t": "Humedad de equilibrio higroscópico",
+"a": [
+"humedad de equilibrio"
+],
+"d": "Contenido de humedad con el que la madera, en un ambiente dado, ni gana ni pierde agua.",
+"tema": "Edificaciones",
+"f": "Edificaciones I, 5.3"
+},
+{
+"t": "Anisotropía (madera)",
+"a": [
+"anisotropía"
+],
+"d": "La madera no resiste igual en todas las direcciones: mucho según la fibra y muy poco en perpendicular.",
+"tema": "Edificaciones",
+"f": "Edificaciones I, 5.3"
+},
+{
+"t": "Tablero de fibras (DM)",
+"a": [
+"tablero DM",
+"tablero de fibras"
+],
+"d": "Tablero hecho con fibras de madera, calor y/o presión y un aglomerante sintético. Variantes: densidad media (DM), duro y semiduro.",
+"tema": "Edificaciones",
+"f": "Edificaciones I, 5.3.4"
+},
+{
+"t": "Perfil conformado en frío",
+"a": [
+"conformado en frío"
+],
+"d": "Perfil de acero hecho doblando chapa en frío; secciones abiertas típicas L, U, C, Z y Omega.",
+"tema": "Edificaciones",
+"f": "Edificaciones I, 5.2.2"
+},
+{
+"t": "Tornillo calibrado",
+"a": [
+"tornillos calibrados",
+"calibrado"
+],
+"d": "Tornillo cuyo agujero está ajustado al vástago (en el ordinario es 1 mm mayor); recomendado para nudos rígidos.",
+"tema": "Edificaciones",
+"f": "Edificaciones I, 5.2.3"
+},
+{
+"t": "Aptitud de servicio",
+"a": [
+"aptitud de servicio"
+],
+"d": "Capacidad de la estructura para limitar deformaciones, degradaciones o anomalías inadmisibles para su uso.",
+"tema": "Edificaciones",
+"f": "Edificaciones I, 6.1",
+"solo": 1
+},
+{
+"t": "Animal silvestre urbano",
+"a": [
+"silvestre urbano",
+"silvestres urbanos"
+],
+"d": "Animal salvaje que vive compartiendo territorio con las personas, en el núcleo urbano de ciudades y pueblos. Si es peligroso, se atrapa y se aleja.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10), pág. 6"
+},
+{
+"t": "Animal de compañía exótico",
+"a": [
+"exótico",
+"alóctono"
+],
+"d": "Animal alóctono (de fuera de la zona) que vive en cautividad. Si se suelta y se asilvestra, pasa a la fauna silvestre.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10), pág. 6"
+},
+{
+"t": "Animal de producción",
+"a": [
+"producción",
+"peletería"
+],
+"d": "El criado para producir alimentos o productos animales con fin comercial (incluidos peletería y caza). Es un bien económico protegido.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10), pág. 6"
+},
+{
+"t": "Especie vulnerable",
+"a": [
+"vulnerable"
+],
+"d": "Categoría del Catálogo Español de Especies Amenazadas: riesgo de pasar a en peligro de extinción en un futuro inmediato si no se corrigen los factores adversos.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10), pág. 6"
+},
+{
+"t": "Lazo para perros",
+"a": [
+"lazo"
+],
+"d": "Barra metálica hueca con un cable de acero forrado de plástico que sale por la punta; un dispositivo deslizante permite liberar al animal. Sujeta a distancia.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10), pág. 9"
+},
+{
+"t": "Caja trampa",
+"a": [
+"caja trampa"
+],
+"d": "Caja con puerta de trampilla (se abre desde fuera, no desde dentro) o de puerta abierta que se cierra al pisar una plataforma o tirar del cebo.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10), pág. 10"
+},
+{
+"t": "Gancho para serpientes",
+"a": [
+"gancho"
+],
+"d": "Herramienta más usada para manejar serpientes; en España, de tamaño medio a pequeño (en torno a 1 m).",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10), pág. 12"
+},
+{
+"t": "Ensacadora",
+"a": [
+"ensacadora"
+],
+"d": "Marco con un saco fijado (vale una raqueta sin cuerdas y una funda de almohada) en el que se mete a la serpiente guiándola con el gancho; se cierra con brida.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10), pág. 12-13"
+},
+{
+"t": "Ollares",
+"a": [
+"ollares"
+],
+"d": "Orificios de la nariz del caballo. Dilatados, junto a orejas atrás y cuello bajo, anuncian una agresión.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10), pág. 9"
+},
+{
+"t": "Crotal",
+"a": [
+"crotal"
+],
+"d": "Marca de identificación, normalmente en la oreja, típica del ganado. Junto al microchip, identifica legalmente a los animales.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10), pág. 13",
+"solo": 1
+},
+{
+"t": "SEPRONA",
+"a": [
+"SEPRONA"
+],
+"d": "Servicio de Protección de la Naturaleza de la Guardia Civil; se le puede avisar en rescates de animales silvestres.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10), pág. 14",
+"solo": 1
+},
+{
+"t": "Polinización cruzada",
+"a": [
+"polinización cruzada",
+"polinización directa"
+],
+"d": "La que lleva el polen de una flor a otra; es la más frecuente. En la directa la flor se fecunda a sí misma.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10), pág. 15",
+"solo": 1
+},
+{
+"t": "Res nullius",
+"a": [
+"res nullius"
+],
+"d": "Cosa de nadie. Un enjambre lo es si su dueño deja de perseguirlo y pasan 48 horas: puede reclamarlo quien lo recoja o el dueño de la finca.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10), pág. 16",
+"solo": 1
+},
+{
+"t": "Jalea real",
+"a": [
+"jalea real"
+],
+"d": "Alimento que las obreras dan a las larvas; la que la recibe durante toda la fase de larva, en una celda real, se convierte en reina.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10), pág. 17",
+"solo": 1
+},
+{
+"t": "Celda real",
+"a": [
+"celda real",
+"realera"
+],
+"d": "Celda más grande del panal donde se cría una futura reina.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10), pág. 17",
+"solo": 1
+},
+{
+"t": "Corbículas",
+"a": [
+"corbículas",
+"corbícula",
+"cestillos de polen"
+],
+"d": "Cestillos del tercer par de patas de las obreras donde guardan polen y propóleos.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10), pág. 20",
+"solo": 1
+},
+{
+"t": "Enjambre secundario",
+"a": [
+"enjambre secundario",
+"enjambres secundarios"
+],
+"d": "Enjambre que sale tras el primario con una reina nueva (virgen); necesita vuelos de fecundación y sobrevive peor por tener pocas abejas.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10), pág. 21",
+"solo": 1
+},
+{
+"t": "Hilo de pecorea",
+"a": [
+"hilo de pecorea",
+"tría"
+],
+"d": "Entrada y salida continua de abejas cargadas de alimento en un enjambre establecido.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10)"
+},
+{
+"t": "Langstroth",
+"a": [
+"Langstroth"
+],
+"d": "Modelo de núcleo o colmena de caja de menor volumen; el más indicado para retirar enjambres.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10)"
+},
+{
+"t": "Vespula",
+"a": [
+"Vespula",
+"avispa de chaqueta amarilla"
+],
+"d": "Avispa de chaqueta amarilla: 12-17 mm, negra y amarilla, sin vello; anida en el suelo.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10)"
+},
+{
+"t": "Avispón",
+"a": [
+"avispón",
+"Vespa crabro"
+],
+"d": "Avispa autóctona de hasta 35 mm con el tórax rojo oscuro; anida en huecos a más de 2 m.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10)"
+},
+{
+"t": "Abejorro",
+"a": [
+"abejorro",
+"Bombus terrestris"
+],
+"d": "Himenóptero velludo, negro con franjas amarillas y banda blanca final; veneno menos agresivo que el de la abeja.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10)"
+},
+{
+"t": "Inmunoterapia",
+"a": [
+"inmunoterapia"
+],
+"d": "Tratamiento que acostumbra al alérgico al veneno de himenópteros; según tipo de reacción, sensibilización, edad y riesgo de exposición.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10)"
+},
+{
+"t": "Biocida",
+"a": [
+"biocida",
+"biocidas"
+],
+"d": "Sustancia para eliminar organismos dañinos; en nidos de avispas se evita en lo posible por su riesgo para la salud y el ambiente.",
+"tema": "Apícola",
+"f": "Rescate apícola y de otras especies (Tema 10)"
+},
+{
+"t": "Carga pesada (autoescala)",
+"a": [
+"carga pesada"
+],
+"d": "Función de la autoescala para elevar cargas grandes ancladas al primer tramo: de 2.000 a 4.000 kg según la inclinación.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 4"
+},
+{
+"t": "Camilla bariátrica",
+"a": [
+"camilla bariátrica",
+"bariátrica"
+],
+"d": "Camilla para evacuar a personas de mucho peso; la de las furgonetas de colchones admite 400 kg.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 11"
+},
+{
+"t": "Colchón de salvamento",
+"a": [
+"colchón de salvamento",
+"colchones de salvamento",
+"SP16",
+"SP25",
+"SP60"
+],
+"d": "Colchón hinchable que frena la caída de una persona; el número del modelo (SP16, SP25, SP60) es la altura máxima de caída en metros.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 11"
+},
+{
+"t": "Armella",
+"a": [
+"armella"
+],
+"d": "Anilla metálica de enganche; en los brazos articulados, punto de la grúa en el primer brazo (grúa pesada) o en la cesta (grúa ligera).",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 10"
+},
+{
+"t": "Anemómetro",
+"a": [
+"anemómetro"
+],
+"d": "Aparato que mide la velocidad del viento; lo llevan los brazos articulados, que no se usan con más de 12,5 m/s.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 10"
+},
+{
+"t": "Himenópteros",
+"a": [
+"himenópteros",
+"himenóptero"
+],
+"d": "Grupo de insectos con aguijón al que pertenecen abejas, avispas y avispones.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 22"
+},
+{
+"t": "Grúa autocargante",
+"a": [
+"grúa autocargante",
+"pluma autocargante"
+],
+"d": "Grúa montada en el propio camión para cargar y descargar peso; cuanto más lejos del eje, menos levanta.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 19"
+},
+{
+"t": "kVA",
+"a": [
+"kVA",
+"kilovoltiamperio"
+],
+"d": "Kilovoltiamperio: unidad de la potencia que puede dar un generador eléctrico.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI (Tema 32), pág. 16"
+},
+{
+"t": "Pasteca",
+"a": [
+"pasteca"
+],
+"d": "Polea con gancho por la que pasa el cable de una grúa o cabestrante para reenviar el tiro.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI",
+"solo": 1
+},
+{
+"t": "Prolonga (grúa)",
+"a": [
+"prolonga",
+"prolongas"
+],
+"d": "Tramo extensible del brazo de una grúa; puede ser hidráulica o manual.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI",
+"solo": 1
+},
+{
+"t": "Pontona",
+"a": [
+"pontona"
+],
+"d": "Embarcación de fondo plano y gran estabilidad.",
+"tema": "Vehículos",
+"f": "Información básica de los vehículos del SEI",
+"solo": 1
+},
+{
+"t": "Exigencia básica",
+"a": [
+"exigencia básica",
+"exigencias básicas"
+],
+"d": "Cada objetivo concreto que el CTE fija para un requisito. En incendios son seis (SI 1 a SI 6), una por sección del DB-SI.",
+"tema": "CTE DB-SI",
+"f": "CTE DB-SI, Introducción"
+},
+{
+"t": "Certificación de idoneidad técnica",
+"a": [
+"idoneidad técnica"
+],
+"d": "Documento que acredita que un sistema no convencional funciona como se exige, comprobando sus componentes críticos.",
+"tema": "CTE DB-SI",
+"f": "CTE DB-SI, Introducción V"
+},
+{
+"t": "Zona de uso subsidiario",
+"a": [
+"uso subsidiario"
+],
+"d": "Zona con un uso distinto y secundario del principal del edificio (la vivienda del conserje en un hotel). Si supera ciertos límites, es sector aparte.",
+"tema": "CTE DB-SI",
+"f": "CTE DB-SI, SI 1-1"
+},
+{
+"t": "Espacio diáfano",
+"a": [
+"espacio diáfano",
+"nave diáfana"
+],
+"d": "Recinto amplio sin divisiones interiores. Puede ser un único sector grande si está casi todo en una planta, tiene mucha fachada, salidas directas y nada habitable encima.",
+"tema": "CTE DB-SI",
+"f": "CTE DB-SI, SI 1-1"
+},
+{
+"t": "Zona habitable",
+"a": [
+"zona habitable"
+],
+"d": "Zona donde las personas están de forma habitual (no lo son, por ejemplo, los cuartos de instalaciones).",
+"tema": "CTE DB-SI",
+"f": "CTE DB-SI, Anejo SI A"
+},
+{
+"t": "BROOF (t1)",
+"a": [
+"BROOF (t1)",
+"BROOF"
+],
+"d": "Clase de una cubierta que aguanta bien un fuego exterior (brasas y pavesas que le caen encima).",
+"tema": "CTE DB-SI",
+"f": "CTE DB-SI, SI 2-2 (pág. 19)"
+},
+{
+"t": "Espacio oculto",
+"a": [
+"espacio oculto",
+"espacios ocultos"
+],
+"d": "Hueco que no se ve ni se usa: patinillos, cámaras, falsos techos, suelos elevados. Por ahí el fuego avanza escondido.",
+"tema": "CTE DB-SI",
+"f": "CTE DB-SI, SI 1-3 (pág. 15)"
+},
+{
+"t": "Compuerta cortafuegos",
+"a": [
+"compuerta cortafuegos",
+"compuerta cortafuego",
+"compuertas cortafuego"
+],
+"d": "Trampilla dentro de un conducto que se cierra sola con el fuego para que no pase de un sector a otro.",
+"tema": "CTE DB-SI",
+"f": "CTE DB-SI, SI 1-3 (pág. 15)"
+},
+{
+"t": "Grupo electrógeno",
+"a": [
+"grupo electrógeno"
+],
+"d": "Motor con generador que da electricidad cuando falla la red.",
+"tema": "CTE DB-SI",
+"f": "CTE DB-SI, SI 1-2, tabla 2.1 (pág. 13)"
+},
+{
+"t": "Salida de planta",
+"a": [
+"salida de planta",
+"salidas de planta"
+],
+"d": "Puerta o paso por el que se sale de una planta hacia una escalera protegida, otro sector o el exterior; la tabla 3.1 fija cuántas hace falta y a qué distancia.",
+"tema": "CTE DB-SI",
+"f": "CTE DB-SI, SI 3-3 (pág. 22)",
+"solo": 1
+},
+{
+"t": "Puerta peatonal automática",
+"a": [
+"puerta automática",
+"puertas automáticas",
+"puertas peatonales automáticas"
+],
+"d": "Puerta que se abre sola; ante fallo eléctrico o emergencia debe abrirse y quedar abierta o dejarse abatir empujando (220 N corredera, 150 N abatible). Mantenimiento según UNE 85121.",
+"tema": "CTE DB-SI",
+"f": "CTE DB-SI, SI 3-6 (pág. 28)",
+"solo": 1
+},
+{
+"t": "Salida de emergencia",
+"a": [
+"salida de emergencia",
+"salidas de emergencia"
+],
+"d": "Salida prevista para usarse solo en emergencia; lleva el rótulo «Salida de emergencia».",
+"tema": "CTE DB-SI",
+"f": "CTE DB-SI, SI 3-7 (pág. 28)",
+"solo": 1
+},
+{
+"t": "SIA",
+"a": [
+"SIA",
+"Símbolo Internacional de Accesibilidad"
+],
+"d": "Símbolo Internacional de Accesibilidad: acompaña a las señales de los itinerarios accesibles y al rótulo de las zonas de refugio.",
+"tema": "CTE DB-SI",
+"f": "CTE DB-SI, SI 3-7 (pág. 28)",
+"solo": 1
+},
+{
+"t": "Itinerario accesible",
+"a": [
+"itinerario accesible",
+"itinerarios accesibles"
+],
+"d": "Recorrido que puede usar una persona con discapacidad (definido en el DB SUA); en evacuación lleva a zona de refugio, sector alternativo o salida accesible.",
+"tema": "CTE DB-SI",
+"f": "CTE DB-SI, SI 3-9 (pág. 29)",
+"solo": 1
+},
+{
+"t": "Señal fotoluminiscente",
+"a": [
+"fotoluminiscente",
+"fotoluminiscentes"
+],
+"d": "Señal que brilla sola tras cargarse de luz, visible si falla el alumbrado; normas UNE 23035.",
+"tema": "CTE DB-SI",
+"f": "CTE DB-SI, SI 3-7 (pág. 29)",
+"solo": 1
 }
 ]
