@@ -319,7 +319,10 @@ test('la revisión distingue correcciones seguras de dudas y también revisa las
 test('la web enlaza Privacidad y se presenta bien al compartir',()=>{
   const html=read('index.html');
   assert.match(html,/<meta name="description" content="[^"]+"/);
-  assert.match(html,/<link rel="canonical" href="https:\/\/mefolloalbarbas.github.io\/test-bombero\/">/);
+  assert.match(html,/<link rel="canonical" href="https:\/\/mefolloalbarbas.es\/">/);
+  // 18/12: la dirección vieja solo hace de puente: manda a mudanza.html, que lleva los datos a la nueva.
+  assert.match(html,/location.hostname==='mefolloalbarbas.github.io'\)location.replace\('mudanza.html'/);
+  for(const f of ['mudanza.html','traer.html'])assert.match(read(f),/<script src="mudanza.js"><\/script>/,f);
   assert.match(html,/<meta property="og:image" content="[^"]+og-v4.jpg">/);
   assert.match(html,/<meta name="twitter:card" content="summary_large_image">/);
   // 17/12: las letras van en la web (fuentes/): nada se pide a Google y están sin conexión.
