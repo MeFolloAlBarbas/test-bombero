@@ -52,14 +52,18 @@ async function leerDatos(env, ahora, desde, c) {
   const { results } = await env.DB.prepare('SELECT fecha, ids FROM plan ORDER BY fecha').all();
   const plan = planVisible(results, ahora);
   const ids = [...new Set(Object.entries(plan).filter(([f]) => f >= desde).flatMap(([, L]) => L.filter(x => x != null)))];
-  const salidas = new Set(Object.values(plan).flat()), hechas = (await env.DB.prepare('SELECT id, MAX(n) AS n FROM correcciones GROUP BY id').all()).results;
-  if (c != null) for (const x of hechas) if (x.n > c && salidas.has(x.id) && !ids.includes(x.id)) ids.push(x.id);
+  // 18/12: antes se agrupaba la tabla entera en cada lectura (6.000 filas × cientos de visitas = el 84 % de las filas leídas de D1).
+  // Ahora solo las correcciones posteriores a la que ya conoce el dispositivo, y la última por la clave (1 fila).
+  const salidas = new Set(Object.values(plan).flat());
+  const [hechas, ultima] = await Promise.all([c == null ? [] : env.DB.prepare('SELECT id, MAX(n) AS n FROM correcciones WHERE n > ?1 GROUP BY id').bind(c).all().then(r => r.results),
+    env.DB.prepare('SELECT MAX(n) AS n FROM correcciones').all().then(r => r.results[0]?.n || 0)]);
+  for (const x of hechas) if (salidas.has(x.id) && !ids.includes(x.id)) ids.push(x.id);
   let banco = [];
   if (ids.length) {
     const r = await env.DB.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all();
     banco = r.results.map(x => JSON.parse(x.j));
   }
-  return JSON.stringify({ hoy: ahora.fecha, hora: ahora.hora, plan, banco, c: Math.max(0, ...hechas.map(x => x.n)) });
+  return JSON.stringify({ hoy: ahora.fecha, hora: ahora.hora, plan, banco, c: ultima });
 }
 
 export default {
