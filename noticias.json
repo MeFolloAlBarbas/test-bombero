@@ -1,5 +1,22 @@
 [
  {
+  "id": "2026-12-18-bases-especificas",
+  "p": 1,
+  "f": "2026-12-18",
+  "src": "Especialista del Ayuntamiento",
+  "il": "boe",
+  "tit": "Especialista del Ayuntamiento: nuevas bases específicas",
+  "ent": "El Ayuntamiento publica en el BOAM las bases específicas que regirán la próxima convocatoria de Bombero/a Especialista.",
+  "txt": [
+   "El BOAM nº 10276 del 18 de diciembre recoge el decreto del 17 de diciembre de la Delegada de Vicealcaldía, Portavoz, Seguridad y Emergencias, que aprueba las bases específicas para proveer plazas de funcionario de carrera de Bombero/a Especialista (grupo C1).",
+   "Las bases se negociaron en la Mesa General de Negociación los días 14 y 16 de diciembre. Contra el decreto cabe recurso de reposición en un mes o contencioso-administrativo en dos, desde el día siguiente a su publicación.",
+   "El contenido (pruebas, temario, plazas y plazos) está en un anexo en PDF que no se ha podido abrir desde aquí, así que no constan esos datos."
+  ],
+  "clave": "Descarga el anexo y compara pruebas y temario con lo que estudias.",
+  "url": "https://sede.madrid.es/portal/site/tramites/menuitem.b4c91589e7f6a5d829da39e5a8a409a0/?vgnextoid=e13c1cf6ad382a10VgnVCM100000891ecb1aRCRD&vgnextchannel=741d814231ede410VgnVCM1000000b205a0aRCRD&vgnextfmt=default",
+  "doc": "Ver el anuncio oficial"
+ },
+ {
   "id": "2026-12-16-aptos-definitiva",
   "p": 1,
   "f": "2026-12-16",
@@ -80,19 +97,5 @@
   "clave": "Mira en el PDF si cambió alguna respuesta de la plantilla.",
   "url": "https://sede.madrid.es/portal/site/tramites/menuitem.1f3361415fda829be152e15284f1a5a0/?vgnextoid=fadca05b46972a10VgnVCM200000f921e388RCRD&vgnextchannel=5527814231ede410VgnVCM1000000b205a0aRCRD&vgnextfmt=default",
   "doc": "Ver el edicto oficial"
- },
- {
-  "id": "2026-12-09-villarrubia-parque",
-  "p": 5,
-  "f": "2026-12-09",
-  "src": "Toledo",
-  "il": "camion",
-  "tit": "Toledo: inaugurado el parque de Villarrubia",
-  "txt": [
-   "El Consorcio de Bomberos de Toledo inauguró el 9 de diciembre su parque de Villarrubia de Santiago, el octavo de la red, que ya funcionaba desde julio de 2025. Da cobertura a 12 municipios de la Mesa de Ocaña, entre ellos Ocaña, Yepes y Ontígola.",
-   "La plantilla es de 31 personas: un sargento jefe de parque, 6 cabos y 24 bomberos-conductores. Cuenta con 7 vehículos, entre ellos dos bombas rurales pesadas y una ligera."
-  ],
-  "url": "https://www.clm24.es/provincias/toledo/parque-bomberos-villarrubia-santiago-cubre-12-municipios/20261209205148486675.html",
-  "doc": "Leer la noticia"
  }
 ]
