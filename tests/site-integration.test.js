@@ -320,6 +320,9 @@ test('la web enlaza Privacidad y se presenta bien al compartir',()=>{
   const html=read('index.html');
   assert.match(html,/<meta name="description" content="[^"]+"/);
   assert.match(html,/<link rel="canonical" href="https:\/\/mefolloalbarbas.es\/">/);
+  // 18/12: aviso «Instala la app» en Inicio, después de «Protege tu perfil» y antes de los avisos; no sale si ya está instalada.
+  assert.match(html,/return protBox\(\)\|\|instBox\(\)\|\|pushBox\(\);/);
+  assert.match(html,/function instBox\(\)\{\n  if\(standalone\|\|/);
   // 18/12: la dirección vieja solo hace de puente: manda a mudanza.html, que lleva los datos a la nueva.
   assert.match(html,/location.hostname==='mefolloalbarbas.github.io'\)location.replace\('mudanza.html'/);
   for(const f of ['mudanza.html','traer.html'])assert.match(read(f),/<script src="mudanza.js"><\/script>/,f);

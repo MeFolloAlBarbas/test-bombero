@@ -741,6 +741,7 @@ header .tabs a[aria-current],.terr-seg button[aria-selected=true]{background:var
 .gbtn .gico{flex:none}
 .osep{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:2px 0}.osep:before,.osep:after{content:"";flex:1;height:1px;background:var(--line)}
 .protbox b:before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z'/%3E%3C/svg%3E")}
+.instbox>div{flex:1;min-width:0}.instbox b:before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11m-5-5 5 5 5-5M5 20h14'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11m-5-5 5 5 5-5M5 20h14'/%3E%3C/svg%3E")}
 .pushbox .x{flex:none;background:none!important;color:var(--mut)!important;border:0;font-size:20px;line-height:1;padding:4px 6px;min-height:auto;cursor:pointer}
 .btn.gprotb{display:inline-flex;align-items:center;gap:8px}.pushbox .gprotb span{display:inline;color:inherit;font-size:inherit}.pushbox.una .gprotb{padding-left:14px;padding-right:16px}.protbox>div{flex:1;min-width:0}.gprotb .gico{flex:none;background:#fff;border-radius:50%;padding:2px;box-sizing:content-box}
 /* Ranking: las filas dejan ver la brasa; tu fila es de cristal y se distingue sin «(tú)» */
@@ -1182,13 +1183,26 @@ async function enablePush(silent){
     lsSet('push','1');return '';
   }catch(e){return 'No se ha podido activar los avisos. Inténtalo de nuevo.'}
 }
+// Instalar la web como app (18/12): Android y ordenador, con el botón del navegador; iPhone no lo permite, así que se explica cómo.
+let INST=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;if(document.getElementById('bGo')&&!document.querySelector('.pushbox'))render()});
+addEventListener('appinstalled',()=>{INST=null;lsSet('inst-luego',String(Date.now()))});
+function instBox(){
+  if(standalone||Date.now()-(+lsGet('inst-luego')||0)<30*864e5)return '';   // cerrado: un mes
+  const x='<button class="x" id="bInstNo" aria-label="Ahora no">×</button>';
+  if(INST)return `<div class="pushbox una instbox"><div><b>Instala la app</b><span id="ie" class="pe"></span></div><button class="btn" id="bInst">Instalar</button>${x}</div>`;
+  if(isIOS)return `<div class="pushbox instbox"><div><b>Instala la app</b><span>Pulsa el botón Compartir y después «Añadir a pantalla de inicio». Así no se borra lo que guardas en este iPhone y podrás recibir avisos.</span></div>${x}</div>`;
+  return '';
+}
+function bindInst(){const b=document.getElementById('bInst'),no=document.getElementById('bInstNo');
+  if(no)no.onclick=()=>{lsSet('inst-luego',String(Date.now()));render()};
+  if(b)b.onclick=async()=>{const e=INST;if(!e)return;INST=null;e.prompt();await e.userChoice.catch(()=>{});render()}}
 function pushBox(){
   const st=pushState();if(st==='on'||st==='off'||Date.now()-(+lsGet('push-luego')||0)<30*864e5)return '';   // cerrado: un mes; mientras, se activan en Perfil
   const x='<button class="x" id="bPushNo" aria-label="Ahora no">×</button>';
   if(st==='ask')return `<div class="pushbox una"><div><b>Activa los avisos</b><span id="pe" class="pe"></span></div><button class="btn" id="bPush">Activar</button>${x}</div>`;
   return `<div class="pushbox"><div><b>Activa los avisos</b><span>${st==='denied'?'Tienes las notificaciones bloqueadas para esta web: actívalas en los ajustes del navegador.':'En iPhone: añade la web a la pantalla de inicio y ábrela desde ahí para poder recibir avisos.'}</span><span id="pe" class="pe"></span></div>${x}</div>`;
 }
-function bindPush(){bindProt();const b=document.getElementById('bPush'),no=document.getElementById('bPushNo');if(no)no.onclick=()=>{lsSet('push-luego',String(Date.now()));render()};if(b)b.onclick=async()=>{b.disabled=true;const r=await enablePush(false);b.disabled=false;if(r){const pe=document.getElementById('pe');pe.textContent=r}else render()}}
+function bindPush(){bindProt();bindInst();const b=document.getElementById('bPush'),no=document.getElementById('bPushNo');if(no)no.onclick=()=>{lsSet('push-luego',String(Date.now()));render()};if(b)b.onclick=async()=>{b.disabled=true;const r=await enablePush(false);b.disabled=false;if(r){const pe=document.getElementById('pe');pe.textContent=r}else render()}}
 // Antes de borrar lo de este navegador se sube a la cuenta. Sin conexión, Firebase ni contesta ni falla: a los 8 s se pregunta.
 async function logout(b){
   if(lsGet('key')){b.disabled=true;b.textContent='Guardando…';clearTimeout(cloudT);cloudT=null;
@@ -1748,7 +1762,7 @@ function avisoUnico(){
   const sab=SAB.length;
   if(sab)return sabMsg();
   if(LANZ.length)return lanzBar();
-  return protBox()||pushBox();
+  return protBox()||instBox()||pushBox();
 }
 function protBox(){
   if(!FS||!FS.A||FS.prot||OPOID!=='madrid')return '';
