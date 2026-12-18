@@ -5,6 +5,7 @@ import { atenderComunidad } from './comunidad.js'; // /comunidad: preguntas de l
 import { atenderMazos } from './mazos.js'; // /mazos: las tarjetas de la plataforma
 import { atenderTest } from './test.js'; // /test: simulacros y preguntas por temas
 import { atenderOpen } from './open.js'; // /open: el examen gratis del último sábado de cada mes
+import { atenderMonkey } from './monkey.js'; // /monkey: la sincronización de Monkey (antes en Firestore)
 import '../../dia.js'; // deja globalThis.Dia: las mismas reglas de horas que la web
 import '../../ranking.js'; // deja globalThis.Ranking: cuándo está abierto el desempate
 const Dia = globalThis.Dia;
@@ -89,6 +90,7 @@ export default {
     if (/^\/comunidad(\/|$)/.test(url.pathname)) return atenderComunidad(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (/^\/test(\/|$)/.test(url.pathname)) return atenderTest(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (/^\/open(\/|$)/.test(url.pathname)) return atenderOpen(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
+    if (/^\/monkey(\/|$)/.test(url.pathname)) return atenderMonkey(req, env, { ahora: reloj(), responder: (obj, status) => json(req, obj, status), cabeceras: cabeceras(req) });
     if (/^\/mazos(\/|$)/.test(url.pathname)) return atenderMazos(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status), cabeceras: cabeceras(req) });
     return json(req, { error: 'no encontrado' }, 404);
   },
