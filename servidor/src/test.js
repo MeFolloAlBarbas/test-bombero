@@ -6,17 +6,17 @@ export const TOPE = 300;   // preguntas al día por persona: estudiar cabe de so
 const NO_VIAJAN = ['src', 'dt', 'tq', 'ta', 'o4', 'int', 'ex', 'dib', 'ded', 'apl'];
 const dias = fecha => Math.round(Date.parse(fecha + 'T00:00:00Z') / 864e5);
 
-// Qué ids hay de cada tema. Recorre el banco entero: se guarda media hora en memoria para no leerlo en cada visita.
+// Qué ids hay de cada tema (sin las `fuera`: ya no entran en el temario). Recorre el banco entero: se guarda media hora en memoria para no leerlo en cada visita.
 let indice = {};
 async function porTemaDe(env, fecha, ahora) {
   const clave = `${fecha}|${Math.floor(ahora / 18e5)}`;
   if (indice.clave === clave && indice.db === env.DB) return indice;
   const c = k => `json_extract(j, '$.${k}') AS "${k}"`;
-  const [qs, plan] = await Promise.all([env.DB.prepare(`SELECT id, ${['t', 'int', 'ex', 'dib', 'ded'].map(c)}, json_extract(j, '$.src.m') AS m FROM preguntas`).all(), env.DB.prepare('SELECT fecha, ids FROM plan').all()]);
+  const [qs, plan] = await Promise.all([env.DB.prepare(`SELECT id, ${['t', 'int', 'ex', 'dib', 'ded', 'fuera'].map(c)}, json_extract(j, '$.src.m') AS m FROM preguntas`).all(), env.DB.prepare('SELECT fecha, ids FROM plan').all()]);
   const salida = new Set(), pendiente = new Set();
   for (const p of plan.results) for (const id of JSON.parse(p.ids)) (p.fecha < fecha ? salida : pendiente).add(id);
   const porTema = new Map(TEMAS.map(t => [t, []])), tema = new Map();
-  for (const q of qs.results) { const t = temaDe(q.t, q.m); tema.set(q.id, t); if (!pendiente.has(q.id) && (salida.has(q.id) || !reservada(q))) porTema.get(t)?.push(q.id); }
+  for (const q of qs.results) { const t = temaDe(q.t, q.m); tema.set(q.id, t); if (!q.fuera && !pendiente.has(q.id) && (salida.has(q.id) || !reservada(q))) porTema.get(t)?.push(q.id); }
   return indice = { clave, db: env.DB, porTema, tema };
 }
 

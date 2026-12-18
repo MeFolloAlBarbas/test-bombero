@@ -1069,7 +1069,7 @@ const temas=()=>[...new Set(BANK.map(q=>q.t))];
 const L='ABCD';const OT=(q,i)=>i===3?q.o4:q.o[i];
 const fmt=n=>(Math.round(n*100)/100).toFixed(2).replace('.',',').replace(',00','');
 const byId=id=>BANK.find(q=>q.id===id);
-// Tema 22 (Agua fría): en la web no se muestran imágenes de componentes, partes, esquemas ni simbología (decisión del usuario, MASTER §4.8.3.2).
+// Tema 23 (Agua fría; el 22 hasta el 18/12/2026): en la web no se muestran imágenes de componentes, partes, esquemas ni simbología (decisión del usuario, MASTER §4.8.3.2).
 const sinImg=q=>/agua\s+fr[ií]a/i.test(q.t||'');
 const qimg=q=>q&&q.img&&!sinImg(q)?`<div class="qimg">${q.img}</div>`:'';
 const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];

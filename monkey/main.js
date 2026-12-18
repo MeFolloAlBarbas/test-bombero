@@ -284,8 +284,8 @@ async function separarMezclados(){const I=await leerIndiceMazos(),nombre=new Map
 async function cargarOrdenTemas(){const I=await leerIndiceMazos();if(!I)return;const n=ordenDeBases(I);if(JSON.stringify(n)===JSON.stringify(ordenTemas))return;
   ordenTemas=n;try{localStorage.setItem('mk-orden-temas',JSON.stringify(n));}catch{}treeSnapshot=buildTree(cache.decks);if(view==='library')renderView();}
 // Tres bloques (Pedro, 16/12): Bomberil (el resto, con Teoría del Fuego primero), Legislación (bloque I y, al final, el Reglamento: II-29)
-// y Edificaciones (II-11 a II-14). Dentro de cada uno, el orden de las bases.
-function ordenDeBases(I){const o={};for(const m of I){const t=/^Bloque (I+) - Tema(s?) (\d+)/.exec(m.tema||'');if(!t)continue;const esp=t[1]==='II',n=Number(t[3]),ley=!esp||n===29,edif=esp&&n>=11&&n<=14;
+// y Edificaciones (II-13 a II-15 desde las bases del 18/12/2026). Dentro de cada uno, el orden de las bases.
+function ordenDeBases(I){const o={};for(const m of I){const t=/^Bloque (I+) - Tema(s?) (\d+)/.exec(m.tema||'');if(!t)continue;const esp=t[1]==='II',n=Number(t[3]),ley=!esp||n===29,edif=esp&&n>=13&&n<=15;
   const p=(ley?2:edif?3:1)*1000+n*2+(m.tipo==='extension'?1:0)+(t[2]?.5:0);o[claveMazo(m.mazo||m.nombre)]=p;if(m.id)o['#'+m.id]=p;   /* ,5: el mazo es de dos temas seguidos (4 y 5) */}return o;}
 // El número ya va delante: si el nombre también lo lleva («20. ACS»), sobra.
 function nombreFila(d){const n=sinAlfa(d.name);return n.replace(/^(\d+)\.\s+(?=\S)/,(t,k)=>k===String(numTema(d))?'':t);}
