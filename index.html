@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="Entrenamiento diario tipo test para la oposición de Bombero Especialista del Ayuntamiento de Madrid: preguntas, repaso y ranking semanal.">
 <meta name="twitter:image" content="https://mefolloalbarbas.github.io/test-bombero/img/og-v4.jpg">
 <link rel="manifest" href="manifest.webmanifest?v=4">
-<link rel="stylesheet" href="monkey/monkey.css?v=1797591612">
+<link rel="stylesheet" href="monkey/monkey.css?v=1797592613">
 <link rel="stylesheet" href="fuentes/fuentes.css">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
 <link rel="shortcut icon" href="favicon.ico?v=4">
@@ -849,13 +849,14 @@ header .tabs a[aria-current]{color:var(--ink);font-weight:600}
 header .tabs a[aria-current]::after{content:none}
 header .tabs a::before{content:"";flex:none;width:26px;height:26px;background:var(--ink);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 .tabs a[href="#inicio"]{--i:var(--i-hoy)}.tabs a[href="#inicio"][aria-current]{--i:var(--i-hoy2)}
-.tabs a[href="#test"]{--i:url(img/menu-test.svg)}
+.tabs a[href="#test"]{--i:url(img/menu-test.svg?v=2)}
 /* Ranking y Comunidad vuelven a los iconos de línea (Pedro, 17/12, 23:57) */
 .tabs a[href="#ranking"]{--i:var(--i-rk)}.tabs a[href="#ranking"][aria-current]{--i:var(--i-rk2)}.tabs a[href="#comunidad"]{--i:var(--i-com)}.tabs a[href="#comunidad"][aria-current]{--i:var(--i-com2)}
 .tabs a[href$="territorio"]{--i:var(--i-terr)}.tabs a[href="#admin"]{--i:var(--i-panel)}
 .tabs a:is([href="#tarjetas"],[href$="/monkey"]){--i:var(--i-mono)}
 header .tabs a[href="#inicio"]:not([aria-current])::before{background:linear-gradient(var(--nvac) 0 0) 50% 72%/32% 25% no-repeat var(--ink)}   /* la puerta, en el color de la web */
-header .tabs a:is([href="#tarjetas"],[href$="/monkey"],[href="#test"])::before{width:30px;height:30px;margin:-2px;background:var(--i) center/contain no-repeat;-webkit-mask:none;mask:none}
+header .tabs a[href="#test"]::before{width:36px}   /* «90/0» en el color del texto, sin cuadro (Pedro, 18/12) */
+header .tabs a:is([href="#tarjetas"],[href$="/monkey"])::before{width:30px;height:30px;margin:-2px;background:var(--i) center/contain no-repeat;-webkit-mask:none;mask:none}
 header .tabs a[href="#perfil"]::before{content:attr(data-ini);display:grid;place-items:center;border-radius:50%;background:var(--foto,none) center/cover no-repeat #2f6f73;color:#fff;font:600 12px/1 var(--bt);-webkit-mask:none;mask:none}
 header .tabs a[href="#perfil"][aria-current]::before{box-shadow:0 0 0 2px var(--surf),0 0 0 4px var(--ink)}
 @media(max-width:999px){
@@ -1001,7 +1002,7 @@ header .tabs a[href="#perfil"]:has(.aro)::before,header .tabs a[href="#perfil"][
 .err-t{font-weight:500;font-size:18px}.nor-n{font-weight:500;font-size:19px}.par .gl-n{font-weight:500;font-size:17px}.par-c{padding:0 2px 4px}.par-l{padding:6px 2px 8px}.par-l+.par-l{padding-left:14px}.par-k{border-radius:10px}
 .err-b{border-left:0;border-radius:10px;padding:10px 12px}.err-lb{font-size:13px;font-weight:600;text-transform:none;letter-spacing:0}
 </style>
-<script>const APPV='1797591612';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
+<script>const APPV='1797592613';(function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==APPV){const k='rl'+t;if(!sessionStorage.getItem(k))upd(t,k)}}).catch(()=>{});setTimeout(chk,300000)})();function upd(t,k){/* nunca recargar mientras se usa: espera a que la pestaña se oculte o a 3 min sin tocar nada */const go=()=>{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.replace(location.pathname+'?v='+t+location.hash)};if(upd.on)return;upd.on=1;let last=Date.now();const mark=()=>{last=Date.now()};['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,mark,{passive:true,capture:true}));if(document.hidden)return go();document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(document.hidden)go()},1500)});setInterval(()=>{if(Date.now()-last>180000)go()},30000)}</script>
 <script>var t='dark';try{if(localStorage.getItem('bm-tema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t</script>
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
@@ -1009,16 +1010,16 @@ header .tabs a[href="#perfil"]:has(.aro)::before,header .tabs a[href="#perfil"][
 <header><div class="in"><span class="masc"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">Test Bombero Madrid</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Bombero Especialista Madrid: cambiar oposición">Bombero Especialista Madrid <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false" hidden>CPEIS Toledo</button><button type="button" role="menuitemradio" data-opo="asturias" aria-checked="false" hidden>Bombero SEPA Asturias</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Monkey</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a><a href="#perfil" data-ini="">Perfil</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':h==='perfil'?h:'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page');try{const f=localStorage.getItem('bm-test-v1-foto'),n=localStorage.getItem('bm-test-v1-nombre')||'';if(f)document.documentElement.style.setProperty('--foto',`url(${f})`);else document.querySelector('header .tabs a[href="#perfil"]').dataset.ini=n.trim().slice(0,1).toUpperCase()}catch(e){}})()</script>
 <main id="app"><p class="sr" role="status">Cargando preguntas…</p></main>
 <script src="firebase-config.js"></script>
-<script src="dia.js?v=1797591612"></script>
-<script src="ranking.js?v=1797591612"></script>
-<script src="temas.js?v=1797591612"></script>
-<script src="texto.js?v=1797591612"></script>
-<script src="ascii.js?v=1797591612"></script>
-<script src="cuenta.js?v=1797591612"></script>
-<script src="cartas.js?v=1797591612"></script>
-<script src="brasas.js?v=1797591612"></script>
-<script src="progreso.js?v=1797591612"></script>
-<script src="banco.js?v=1797591612"></script>
+<script src="dia.js?v=1797592613"></script>
+<script src="ranking.js?v=1797592613"></script>
+<script src="temas.js?v=1797592613"></script>
+<script src="texto.js?v=1797592613"></script>
+<script src="ascii.js?v=1797592613"></script>
+<script src="cuenta.js?v=1797592613"></script>
+<script src="cartas.js?v=1797592613"></script>
+<script src="brasas.js?v=1797592613"></script>
+<script src="progreso.js?v=1797592613"></script>
+<script src="banco.js?v=1797592613"></script>
 <script>
 {
 const LS='bm-test-v1',HOURS=Dia.HORAS;
@@ -2060,7 +2061,7 @@ function tarjetas(){
       let el=window.MK_EL;if(!el){el=window.MK_EL=document.createElement('div');el.id='monkey-root';el.innerHTML=esq('Abriendo Monkey…','mk');}
       slot.replaceWith(el);
       fotoMonkey(el);
-      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797591612').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
+      if(!window.MK_MOUNTING&&window.MonkeyRoot?.()!==el){window.MK_MOUNTING=true;import('./monkey/main.js?v=1797592613').then(m=>m.mount(el)).catch(e=>{el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Monkey: '+String(e&&e.message||e).replace(/</g,'&lt;')+'. Recarga la página e inténtalo de nuevo.</p>'}).finally(()=>{window.MK_MOUNTING=false})}
       return}
   if(GL.sub==='glosario-interno'){app.innerHTML=seg+'<button class="home-btn" id="glBack">‹ Volver a Monkey</button>'+glosarioHtml();glosarioBind();const gb=document.getElementById('glBack');if(gb)gb.onclick=()=>{GL.sub='glos';tarjetas()};return}
   if(GL.sub==='par'){app.innerHTML=seg+parecidosHtml();return}
