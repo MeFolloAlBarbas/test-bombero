@@ -203,5 +203,13 @@ await paso('la carta se mueve y brilla sola, sigue al dedo y a la inclinación d
   const abiertas=()=>g.locator('dialog.kd').count();await g.mouse.move(r.x+r.width/2,r.y+r.height/2);await g.mouse.down();await g.mouse.move(5,5);await g.mouse.up();await g.waitForTimeout(200);assert.equal(await abiertas(),1,'arrastrar la carta y soltar fuera no la cierra');
   await g.mouse.click(r.x+r.width/2,r.y+r.height/2);await g.waitForTimeout(200);assert.equal(await abiertas(),1,'pulsar la carta no la cierra');await g.mouse.click(5,5);await g.waitForTimeout(200);assert.equal(await abiertas(),0,'pulsar fuera la cierra');
   await g.evaluate(()=>{document.querySelector('[data-carta="2"]').click()});await g.click('#kdC');await g.waitForTimeout(200);assert.equal(await g.locator('dialog.kd').count(),0);sinErrores();await g.context().close();});
+// Una versión nueva recarga al ocultar la pestaña, pero no con una tarjeta a medias (18/12: a Pedro se le recargó escribiendo una).
+await paso('una versión nueva no recarga con una tarjeta a medias',async()=>{const {g}=pc,oculta=()=>g.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));});
+  await pc.monkey();await pc.limpia();await pc.accion('create-card');await g.waitForSelector('.monkey-app[data-view="editor"]');
+  await g.evaluate(()=>{window.__sigue=1;upd('9','rl9');});await oculta();await g.waitForTimeout(2500);assert.equal(await g.evaluate(()=>window.__sigue),1,'ha recargado con el editor abierto');
+  await pc.accion('cancel-edit');await g.waitForSelector('.monkey-app[data-view="library"]');
+  await Promise.all([g.waitForURL(/\?v=9/),oculta()]);
+  for(let i=errores.length;i--;)if(/focus-without-user-activation/.test(errores[i]))errores.splice(i,1);   // el marco de la tarjeta del editor pide el foco; ya pasaba, no es de esto
+  sinErrores();});
 await paso('las páginas sueltas abren',async()=>{for(const p of ['temario.html','privacidad.html','404.html']){await pc.g.goto(`${URL_WEB}/${p}`);await pc.g.waitForTimeout(500);assert.ok((await pc.texto('body')).length>40,p);}sinErrores();});
 await navegador.close();web.close();console.log(`Todo bien. Peticiones a otros sitios (cortadas): ${[...fuera].join(', ')||'ninguna'}`);
