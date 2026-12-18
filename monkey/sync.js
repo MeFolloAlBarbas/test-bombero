@@ -114,7 +114,11 @@ export function leaseAvailable(d,deviceId,now=Date.now()){
 /** Ruta de Firestore del espacio de sincronización: Madrid en monkey/{pid}; otra oposición en monkey/{pid}/opos/{scope}. */
 export function rutaSync(ctx){const pid=String(ctx?.pid||'');const sc=String(ctx?.scope||'').replace(/[^a-z0-9_-]/gi,'');return sc?['monkey',pid,'opos',sc]:['monkey',pid];}
 export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus=()=>{}}){
-  const {fs,db:fdb,pid}=ctx;const seg=rutaSync(ctx);const base=fs.doc(fdb,...seg),logCol=fs.collection(fdb,...seg,'log'),snapCol=fs.collection(fdb,...seg,'snap');
+  // ctx.nube (18/12): la sincronización va al servidor de Cloudflare (servidor/src/monkey.js) en vez de a Firestore. Sin escucha en tiempo
+  // real: se pregunta al abrir, al volver a la pestaña y cada SONDEO mientras está abierta. Firestore, si está, solo recibe una copia de
+  // cada envío (por si hubiera que volver atrás) y se lee una única vez: al subir por primera vez a la nube lo que había allí.
+  const {fs,db:fdb,pid,nube}=ctx;const seg=rutaSync(ctx);const base=fs?fs.doc(fdb,...seg):null,logCol=fs?fs.collection(fdb,...seg,'log'):null,snapCol=fs?fs.collection(fdb,...seg,'snap'):null;
+  let sondeo=null,pausado=false;
   let lastRecv=0,meta=null,unsub=null,timer=null,lastFlush=0,flushing=null,pulling=null,stopped=false,logCount=0,retry=null,fails=0,startedOk=false,leaseTimer=null,leaseHeld=false;
   // Si algo falla (sin conexión, reglas aún no publicadas…), se reintenta solo: 20 s, 1 min, 3 min, 10 min.
   function retryLater(){if(stopped||retry)return;const ms=[20_000,60_000,180_000,600_000][Math.min(fails++,3)];retry=setTimeout(()=>{retry=null;start().catch(()=>{});},ms);}
@@ -129,16 +133,17 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   const LEASE_TTL=5*60_000;
   function leaseHeartbeat(){clearInterval(leaseTimer);leaseTimer=setInterval(()=>{renewLease().catch(()=>{});},LEASE_TTL-60_000);}
   async function acquireLease(ttl=LEASE_TTL){const now=Date.now();
+    if(nube){try{const ok=(await nube('/bloqueo',{dev:deviceId,que:'coger'})).ok;if(ok){leaseHeld=true;leaseHeartbeat();}return ok;}catch(e){console.warn('[Monkey] bloqueo entre dispositivos:',e);return true;}}
     try{const ok=await fs.runTransaction(fdb,async tx=>{const sn=await tx.get(leaseRef());const d=sn.exists()?sn.data():null;
         if(!leaseAvailable(d,deviceId,now))return false;
         tx.set(leaseRef(),{owner:deviceId,expiresAt:fs.Timestamp.fromMillis(now+ttl),updatedAt:fs.Timestamp.fromMillis(now)},{merge:true});return true;});
       if(ok){leaseHeld=true;leaseHeartbeat();}return ok;
     }catch(e){console.warn('[Monkey] bloqueo entre dispositivos:',e);return true;}   // sin red: no se bloquea el estudio
   }
-  async function renewLease(ttl=LEASE_TTL){if(stopped)return false;const now=Date.now();try{return await fs.runTransaction(fdb,async tx=>{const sn=await tx.get(leaseRef());const d=sn.exists()?sn.data():null;
+  async function renewLease(ttl=LEASE_TTL){if(stopped)return false;const now=Date.now();if(nube){try{return (await nube('/bloqueo',{dev:deviceId,que:'renovar'})).ok;}catch(e){return false;}}try{return await fs.runTransaction(fdb,async tx=>{const sn=await tx.get(leaseRef());const d=sn.exists()?sn.data():null;
       if(!leaseAvailable(d,deviceId,now))return false;tx.set(leaseRef(),{owner:deviceId,expiresAt:fs.Timestamp.fromMillis(now+ttl),updatedAt:fs.Timestamp.fromMillis(now)},{merge:true});return true;});}
     catch(e){return false;}}
-  async function releaseLease(){clearInterval(leaseTimer);leaseTimer=null;leaseHeld=false;
+  async function releaseLease(){clearInterval(leaseTimer);leaseTimer=null;leaseHeld=false;if(nube){try{await nube('/bloqueo',{dev:deviceId,que:'soltar'});}catch(e){}return;}
     try{await fs.runTransaction(fdb,async tx=>{const sn=await tx.get(leaseRef());const d=sn.exists()?sn.data():null;if(d&&d.owner===deviceId)tx.delete(leaseRef());return true;});}catch(e){}}
   async function conflicts(){try{return await getAll(db(),'conflicts');}catch(e){return [];}}
   async function resolveConflict(cardId,which){const rec=await getOne(db(),'conflicts','c:'+cardId);if(!rec)return false;
@@ -175,9 +180,12 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   // Enviar lo que ha cambiado (un documento por envío).
   async function flush(force=false){if(stopped)return;if(flushing)return flushing;if(!force&&Date.now()-lastFlush<THROTTLE_MS){schedule();return;}
     flushing=(async()=>{try{await pulling;const changed=changedStates(),keys=Object.keys(changed);if(!keys.length)return;
-      if(!meta.snapT&&!(await fs.getDoc(base)).exists()){await compact(true);return;}        // primera vez: se sube una foto completa
+      if(!nube&&!meta.snapT&&!(await fs.getDoc(base)).exists()){await compact(true);return;}        // primera vez: se sube una foto completa
+      if(nube&&!meta.enNube)return;   // aún no se ha subido lo de antes (lo hace traerNube al empezar)
       const now=Date.now(),m=Object.fromEntries(keys.map(k=>[k,Math.max(now,(meta.m[k]||0)+1)])),parts=splitBySize(keys.map(k=>[k,{s:changed[k],m:m[k]}]));   // m siempre sube, aunque el reloj del otro dispositivo vaya adelantado
-      for(const part of parts)await fs.setDoc(fs.doc(logCol),{dev:deviceId,t:fs.serverTimestamp(),e:Object.fromEntries(part)});logCount+=parts.length;for(const k of keys){meta.h[k]=hash(JSON.stringify(changed[k]));meta.m[k]=m[k];}lastFlush=now;await saveMeta();onStatus('ok');
+      for(const part of parts){const e=Object.fromEntries(part);
+        if(nube){await nube('/envio',{dev:deviceId,e});if(fs)fs.setDoc(fs.doc(logCol),{dev:deviceId,t:fs.serverTimestamp(),e}).catch(()=>{});}   // la copia en Firestore, sin esperarla
+        else await fs.setDoc(fs.doc(logCol),{dev:deviceId,t:fs.serverTimestamp(),e});}logCount+=parts.length;for(const k of keys){meta.h[k]=hash(JSON.stringify(changed[k]));meta.m[k]=m[k];}lastFlush=now;await saveMeta();onStatus('ok');
     }catch(e){console.warn('[Monkey] sincronización (envío):',e);onStatus('error',e);schedule(60_000);}finally{flushing=null;}})();return flushing;}
   function schedule(ms){if(stopped)return;clearTimeout(timer);timer=setTimeout(()=>flush(true),ms??Math.max(5_000,THROTTLE_MS-(Date.now()-lastFlush)));}
 
@@ -241,8 +249,38 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
       if(t>maxT){maxT=t;seen=new Set([doc.id]);}else if(t===maxT)seen.add(doc.id);}
     let r=null;if(Object.keys(entries).length){r=await applyAndReload(entries);}meta.lastT=maxT;meta.seen=[...seen];await saveMeta();return {r,count};}
 
+  // ===== Nube (Cloudflare) =====
+  const SONDEO=3*6e4;
+  async function fotoNube(){let tras='',e={};for(let i=0;i<400;i++){const r=await nube('/foto?tras='+encodeURIComponent(tras));Object.assign(e,r.e);if(!r.sigue)break;tras=r.tras;}return e;}
+  const encima=(all,e)=>{for(const [k,v] of Object.entries(e||{}))if(!all[k]||(all[k].m||0)<=(v.m||0))all[k]=v;return all;};
+  async function todoNube(){const r=await nube('/cambios?v=0'),all=r.foto?await fotoNube():{};for(const x of r.envios)encima(all,x.e);return all;}
+  async function todoFirestore(){const all=await readSnapshot(),logs=await fs.getDocs(logCol);logs.forEach(d=>encima(all,d.data().e));return all;}
+  // La primera vez que esta persona llega a la nube: todo lo que había en Firestore (también lo de mazos que aquí aún no están instalados)
+  // y, encima, lo de este dispositivo que sea más nuevo. Si dos dispositivos lo hacen a la vez, en cada clave gana la marca mayor.
+  async function subirTodo(){const now=Date.now();let all={};
+    if(fs){try{all=await todoFirestore();}catch(e){console.warn('[Monkey] lo de Firebase no se ha podido leer; se sube lo de este dispositivo:',e);}}
+    const cambiado=changedStates();
+    for(const [k,st] of Object.entries(localStates())){if(all[k]&&(all[k].m||0)>(meta.m[k]||0))continue;   // allí hay algo que aquí no ha llegado: se aplica abajo como siempre (y, si choca, conflicto)
+      const m=k in cambiado?Math.max(now,(meta.m[k]||0)+1):(meta.m[k]||now);if(!all[k]||(all[k].m||0)<=m)all[k]={s:st,m};}
+    for(const part of splitBySize(Object.entries(all)))await nube('/envio',{dev:deviceId,e:Object.fromEntries(part)});
+    const aqui=localStates(),falta=Object.fromEntries(Object.entries(all).filter(([k,v])=>!(k in aqui)||(v.m||0)>(meta.m[k]||0)));
+    for(const [k,v] of Object.entries(all))if(k in aqui&&!(k in falta)){meta.m[k]=v.m;meta.h[k]=hash(JSON.stringify(aqui[k]));}
+    if(Object.keys(falta).length)await applyAndReload(falta);   // lo de Firestore más nuevo que lo de aquí, o que aquí faltaba
+    meta.enNube=true;lastFlush=now;await saveMeta();}
+  let trayendo=null;
+  function traerNube(){if(trayendo)return trayendo;trayendo=(async()=>{const r=await nube('/cambios?v='+(meta.v||0));
+      if(!r.hay&&!meta.enNube){await subirTodo();return;}
+      if(r.foto)await applyAndReload(await fotoNube());
+      const entries={};for(const x of r.envios)if(x.dev!==deviceId)encima(entries,x.e);
+      if(Object.keys(entries).length)await applyAndReload(entries);
+      meta.v=r.v;meta.enNube=true;await saveMeta();lastRecv=Date.now();fails=0;onStatus('ok');})().finally(()=>{trayendo=null;});return trayendo;}
+  function sondear(){clearInterval(sondeo);sondeo=setInterval(()=>{if(!stopped&&!pausado)traerNube().catch(e=>{console.warn('[Monkey] sincronización (nube):',e);onStatus('error',e);});},SONDEO);}
+
   // Recibir: al abrir, mira si hay una foto más nueva; luego escucha los envíos nuevos en tiempo real.
   async function start(){await loadMeta();onStatus('syncing');
+    if(nube){let ok=true;pulling=traerNube().catch(e=>{ok=false;console.warn('[Monkey] sincronización (nube):',e);onStatus('error',e);}).finally(()=>{pulling=null;});
+      await pulling;if(stopped)return;if(!ok){retryLater();return;}await limpiaConflictos().catch(e=>console.warn('[Monkey] conflictos:',e));await applyPending().catch(e=>console.warn('[Monkey] pendientes:',e));
+      if(stopped)return;fails=0;startedOk=true;sondear();schedule(4_000);return;}
     let ok=true;pulling=(async()=>{const b=await fs.getDoc(base);const info=b.exists()?b.data():null;
       const prunedTo=info?.prunedTo?.toMillis?.()||0;
       if(info?.snapT&&(!meta.lastT||prunedTo>meta.lastT)){const snap=await readSnapshot();await applyAndReload(snap);meta.lastT=info.upTo?.toMillis?.()||0;meta.seen=[];meta.snapT=info.snapT.toMillis();await saveMeta();}
@@ -257,7 +295,8 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   // Foto completa + borrado de los envíos de hace más de 2 días.
   // Importante: la foto nueva se construye con lo que ya está en el servidor (foto anterior + envíos que se van a borrar),
   // no con lo que tiene este dispositivo, que puede no tener todos los mazos importados. Solo la primera foto sale del dispositivo.
-  async function compact(initial=false){const now=Date.now();let merged={},prunedTo=0,old=null;const prevBase=(await fs.getDoc(base)).data()||{};
+  async function compact(initial=false){if(nube)return;   // en la nube la foto la rehace el servidor
+    const now=Date.now();let merged={},prunedTo=0,old=null;const prevBase=(await fs.getDoc(base)).data()||{};
     if(initial){for(const [k,st] of Object.entries(localStates()))merged[k]={s:st,m:meta.m[k]||now};}
     else{merged=await readSnapshot();const cut=Math.min(meta.lastT||0,now-keepMs());old=await fs.getDocs(fs.query(logCol,fs.where('t','<=',fs.Timestamp.fromMillis(cut)),fs.orderBy('t')));
       if(!old.size)return;old.forEach(d=>{const x=d.data(),t=x.t?.toMillis?.()||0;if(t>prunedTo)prunedTo=t;for(const [k,v] of Object.entries(x.e||{}))if(!merged[k]||(merged[k].m||0)<=(v.m||0))merged[k]=v;});
@@ -276,10 +315,11 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     // Sin red, Firestore no da error: espera. Con el límite, el botón no se queda en «Sincronizando…» para siempre.
     try{await Promise.race([repasar(sinRed),new Promise((_,no)=>{reloj=setTimeout(()=>no(sinRed()),30_000);})]);onStatus('ok');}catch(e){onStatus('error',e);throw e;}finally{clearTimeout(reloj);}}
   async function repasar(sinRed){
-    if(!unsub){clearTimeout(retry);retry=null;await start();if(!unsub)throw sinRed();}
-    const logs=await fs.getDocs(logCol),all=await readSnapshot();   // los envíos primero: si otro dispositivo rehace la foto entretanto, no se pierde ninguno
-    if(logs.metadata?.fromCache)throw sinRed();
-    logs.forEach(doc=>{for(const [k,v] of Object.entries(doc.data().e||{}))if(!all[k]||(all[k].m||0)<=(v.m||0))all[k]=v;});
+    if(nube?!startedOk:!unsub){clearTimeout(retry);retry=null;await start();if(nube?!startedOk:!unsub)throw sinRed();}
+    let all;if(nube){try{all=await todoNube();}catch(e){throw sinRed();}}
+    else{const logs=await fs.getDocs(logCol);all=await readSnapshot();   // los envíos primero: si otro dispositivo rehace la foto entretanto, no se pierde ninguno
+      if(logs.metadata?.fromCache)throw sinRed();
+      logs.forEach(doc=>{for(const [k,v] of Object.entries(doc.data().e||{}))if(!all[k]||(all[k].m||0)<=(v.m||0))all[k]=v;});}
     const aplica=async vale=>{const c=getCache(),aqui=new Set([...c.cards.map(x=>'c:'+x.id),...c.decks.map(x=>'d:'+x.id),...c.notes.map(x=>'n:'+x.id)]);
       const nuevos=Object.fromEntries(Object.entries(all).filter(([k,v])=>vale(k)&&(v.m||0)>(meta.m[k]||0)&&!((v.s?.del||v.s?.deletedAt)&&!aqui.has(k))));   // lo eliminado para siempre aquí no vuelve a la papelera
       if(Object.keys(nuevos).length)await applyAndReload(nuevos);};
@@ -293,11 +333,12 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   // de hoy y el resumen de los días tocados. Mazos, notas y ajustes no se tocan. Devuelve cuántas tarjetas han vuelto.
   async function volverA(cut){
     const sinRed=()=>new Error('No hay conexión con el servidor. Inténtalo cuando vuelva.');
-    if(!unsub){clearTimeout(retry);retry=null;await start();if(!unsub)throw sinRed();}
+    if(nube?!startedOk:!unsub){clearTimeout(retry);retry=null;await start();if(nube?!startedOk:!unsub)throw sinRed();}
     await flushing;await flush(true);if(Object.keys(changedStates()).length)throw new Error('No se ha podido enviar lo de este dispositivo. Inténtalo de nuevo en un momento.');
-    const logs=await fs.getDocs(logCol);if(logs.metadata?.fromCache)throw sinRed();
     const antes={},tocadas=new Set(),mira=(k,v)=>{if(!k.startsWith('c:'))return;if((v.m||0)>cut)tocadas.add(k);else if(!antes[k]||(antes[k].m||0)<=(v.m||0))antes[k]=v;};
-    for(const [k,v] of Object.entries(await readSnapshot()))mira(k,v);logs.forEach(doc=>{for(const [k,v] of Object.entries(doc.data().e||{}))mira(k,v);});
+    if(nube){let r;try{r=await nube('/cambios?v=0');}catch(e){throw sinRed();}if(r.foto)for(const [k,v] of Object.entries(await fotoNube()))mira(k,v);for(const x of r.envios)for(const [k,v] of Object.entries(x.e||{}))mira(k,v);}
+    else{const logs=await fs.getDocs(logCol);if(logs.metadata?.fromCache)throw sinRed();
+      for(const [k,v] of Object.entries(await readSnapshot()))mira(k,v);logs.forEach(doc=>{for(const [k,v] of Object.entries(doc.data().e||{}))mira(k,v);});}
     const now=Date.now(),entries={};for(const k of tocadas)entries[k]={s:antes[k]?.s||{},m:Math.max(now,(meta.m[k]||0)+1)};
     if(tocadas.size)await applyAndReload(entries);
     // Lo que se queda solo aquí: historial de cada tarjeta, respuestas, lista de hoy y resumen del día. Se lee de la base de datos, no de la
@@ -325,15 +366,15 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=tx.onabort=()=>rej(tx.error);});
     // Que los demás dispositivos dejen de contar las respuestas quitadas: el resumen de un día borrado viaja vacío.
     const vacios=Object.fromEntries([...borraDia].map(day=>[`y:${day}:${deviceId}`,{s:{},m:now}]));
-    if(Object.keys(vacios).length){await fs.setDoc(fs.doc(logCol),{dev:deviceId,t:fs.serverTimestamp(),e:vacios});for(const k of Object.keys(vacios))delete meta.h[k];}
+    if(Object.keys(vacios).length){if(nube)await nube('/envio',{dev:deviceId,e:vacios});else await fs.setDoc(fs.doc(logCol),{dev:deviceId,t:fs.serverTimestamp(),e:vacios});for(const k of Object.keys(vacios))delete meta.h[k];}
     for(const k of tocadas)meta.h[k]='volver';await saveMeta();await reload();await flush(true);   // h que no coincide con nada: se envían todas, también las que vuelven a «nueva»
     return tocadas.size;}
   // Tras eliminar algo para siempre aquí: se olvida, para no enviarlo como si hubiera vuelto a «nueva».
   async function forget(keys){if(!meta)await loadMeta();for(const k of keys){delete meta.h[k];delete meta.m[k];}for(const k of Object.keys(meta.h))if(k.startsWith('k:'))delete meta.h[k];await saveMeta();}
   async function stats(){const pending=(await getOne(db(),'settings','syncPending'))?.value||{};const cache=getCache();return {progress:cache.cards.filter(c=>c.phase&&c.phase!=='new').length,pending:Object.keys(pending).length,lastSent:lastFlush,lastRecv};}
   // Con la pestaña oculta no se escucha (no se gastan lecturas en segundo plano); al volver se reengancha desde el último envío recibido.
-  function pause(){unsub?.();unsub=null;}
-  function resume(){if(stopped||!startedOk||unsub)return;listen();}
-  function stop(){stopped=true;clearTimeout(timer);clearTimeout(retry);unsub?.();unsub=null;}
+  function pause(){unsub?.();unsub=null;pausado=true;}
+  function resume(){pausado=false;if(stopped||!startedOk)return;if(nube){traerNube().catch(e=>{console.warn('[Monkey] sincronización (nube):',e);onStatus('error',e);});return;}if(unsub)return;listen();}
+  function stop(){stopped=true;clearTimeout(timer);clearTimeout(retry);clearInterval(sondeo);unsub?.();unsub=null;}
   return {start,flush,schedule:()=>schedule(),flushNow:()=>flush(true),stop,pause,resume,applyPending,compact,resync,volverA,stats,forget,acquireLease,renewLease,releaseLease,conflicts,resolveConflict};
 }
