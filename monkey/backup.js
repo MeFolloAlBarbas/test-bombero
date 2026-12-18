@@ -1,5 +1,5 @@
-import {getAll,putOne,deleteOne,getOne,putMedia,getMedia,deleteMedia} from './storage.js?v=1797627475';
-import {zipStore,readZip,sha256} from './zip-reader.js?v=1797627475';
+import {getAll,putOne,deleteOne,getOne,putMedia,getMedia,deleteMedia} from './storage.js?v=1797630480';
+import {zipStore,readZip,sha256} from './zip-reader.js?v=1797630480';
 
 export const BACKUP_FORMAT='monkey-backup';
 export const DATA_STORES=['decks','notes','cards','templates','tags','reviews','daily','operations','tombstones','conflicts','settings','sessions','tasks','imports'];
@@ -59,7 +59,8 @@ export async function exportMonkeyBackup(db,{includeMedia=true,conPlataforma=fal
   const propios=new Set(conPlataforma?[]:Object.keys(snapshots.settings.find(x=>x.key==='plataforma')?.value||{}));
   const activeIds=new Set(snapshots.meta.find(x=>x.key==='activeCollectionIds')?.value||[]),activeGens=new Set(snapshots.meta.find(x=>x.key==='activeGenerationIds')?.value||[]),entries=[],manifest={format:BACKUP_FORMAT,version:2,createdAt:Date.now(),deviceId:(await getOne(db,'meta','deviceId'))?.value||null,stores:{},checksums:{},media:[]};
   for(const name of DATA_STORES){let rows=snapshots[name]||[];const genStore=generationMap[name];if(genStore)rows=mergeActiveRows(rows,snapshots[genStore]||[],{activeGens,activeIds,keyField:keyFields[name],store:name});if(propios.size&&name==='cards')rows=rows.map(c=>propios.has(c.collectionId)?{...c,frontHtml:'',backHtml:'',fields:{},sinTexto:true}:c);if(propios.size&&name==='notes')rows=rows.map(n=>propios.has(n.collectionId)?{...n,fields:{}}:n);const bytes=new TextEncoder().encode(JSON.stringify(rows));entries.push([`data/${name}.json`,bytes]);manifest.stores[name]=rows.length;manifest.checksums[`data/${name}.json`]=await sha256(bytes);}
-  if(includeMedia){const media=(snapshots.media||[]).filter(m=>activeIds.size===0||activeIds.has(m.collectionId)||m.collectionId==='mias').filter(m=>!propios.has(m.collectionId));for(const m of media){const blob=await getMedia(db,m.id);if(!blob)continue;const bytes=new Uint8Array(await blob.arrayBuffer()),path=`media/${await sha256(new TextEncoder().encode(String(m.id)))}`;entries.push([path,bytes]);manifest.media.push({id:m.id,name:m.name,mime:m.mime,size:bytes.length,sha256:await sha256(bytes),path});}}
+  if(includeMedia){const media=(snapshots.media||[]).filter(m=>activeIds.size===0||activeIds.has(m.collectionId)||m.collectionId==='mias').filter(m=>!propios.has(m.collectionId));for(const m of media){let bytes;try{const blob=await getMedia(db,m.id);if(!blob)continue;bytes=new Uint8Array(await blob.arrayBuffer());}catch(e){if(e?.name!=='NotFoundError')throw e;manifest.perdidas=(manifest.perdidas||0)+1;continue;}   // su archivo ya no está en el disco: no se puede copiar y no debe parar la copia (18/12)
+    const path=`media/${await sha256(new TextEncoder().encode(String(m.id)))}`;entries.push([path,bytes]);manifest.media.push({id:m.id,name:m.name,mime:m.mime,size:bytes.length,sha256:await sha256(bytes),path});}}
   const manifestBytes=new TextEncoder().encode(JSON.stringify(manifest));entries.unshift(['manifest.json',manifestBytes]);return zipStore(entries);
 }
 export async function inspectMonkeyBackup(file){
