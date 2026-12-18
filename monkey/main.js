@@ -304,7 +304,7 @@ async function probarDemo(b){if(b.disabled)return;b.disabled=true;const texto=b.
     if(m)await startStudy(m.id);else renderView();}
   finally{b.disabled=false;if(b.isConnected)b.textContent=texto;}}
 function puertaHTML(n,hay,demo){const c=hay?dueCountsFor(scopeCon('bloque:'+n)):demo||null;
-  return `<button class="mk-puerta${!hay&&demo?' mk-puerta-demo':''}" data-action="bloque" data-id="${n}"${hay?'':' disabled'}><span class="ic" aria-hidden="true"><canvas data-puerta="${n}"></canvas></span><span class="tx"><b>${BLOQUES[n]}</b>${c?`<span class="mk-b-n">${countsSpans(c)}</span>`:'<small>Próximamente</small>'}</span>${c?`<strong>${sumaC(c)}</strong>`:''}</button>`;}
+  return `<button class="mk-puerta" data-action="bloque" data-id="${n}"${hay?'':' disabled'}><span class="ic" aria-hidden="true"><canvas data-puerta="${n}"></canvas></span><span class="tx"><b>${BLOQUES[n]}</b>${c?`<span class="mk-b-n">${countsSpans(c)}</span>`:'<small>Próximamente</small>'}</span>${c?`<strong>${sumaC(c)}</strong>`:''}</button>`;}
 function flattenDeckTree(nodes){return nodes.flatMap(d=>[d.id,...flattenDeckTree(d.children||[])]);}
 // Los mazos del temario van por bloques y en el orden de las bases (temario/mazos/indice.json); los demás, detrás y como siempre.
 let ordenTemas={};try{ordenTemas=JSON.parse(localStorage.getItem('mk-orden-temas')||'{}')||{};}catch{}

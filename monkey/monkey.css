@@ -601,7 +601,7 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-puerta:disabled{opacity:1;cursor:default}
 @media(hover:hover){.monkey-app .mk-puerta:enabled:hover{border-color:color-mix(in srgb,var(--nvac) 55%,var(--line));background:var(--surf)}}
 .monkey-app .mk-puerta{position:relative;overflow:hidden}.monkey-app .mk-puerta>*{position:relative}
-.monkey-app .mk-puerta .ic{flex:none;width:72px}.monkey-app .mk-puerta canvas{display:block}.monkey-app .mk-puerta:disabled .ic{opacity:.45}.monkey-app .mk-puerta-demo .ic{opacity:1}
+.monkey-app .mk-puerta .ic{flex:none;width:72px}.monkey-app .mk-puerta canvas{display:block}
 @media(min-width:640px){.monkey-app .mk-puerta .ic{position:absolute;right:84px;top:0;width:auto;-webkit-mask:linear-gradient(90deg,transparent,#000 38% 80%,transparent);mask:linear-gradient(90deg,transparent,#000 38% 80%,transparent)}}
 .monkey-app .mk-puerta .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
 .monkey-app .mk-puerta .tx>b{font:600 27px/1 var(--bc)}
