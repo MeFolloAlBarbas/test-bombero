@@ -275,12 +275,10 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-menu-btn[aria-expanded=true] .mk-chev{transform:rotate(180deg)}
 .mk-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:min(300px,calc(100vw - 32px));padding:6px;border:1px solid var(--line,#ddd);border-radius:16px;background:var(--surf,#fff);box-shadow:0 2px 4px rgba(0,0,0,.06),0 18px 44px -12px rgba(0,0,0,.35);
   transform-origin:top right;opacity:0;visibility:hidden;transform:translateY(-6px) scale(.96);pointer-events:none;
-  transition:opacity .18s ease,transform .32s cubic-bezier(.16,1,.3,1),visibility 0s linear .32s}
-.mk-menu.open{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .18s ease,transform .32s cubic-bezier(.16,1,.3,1),visibility 0s}
+  transition:opacity .12s ease,transform .16s cubic-bezier(.16,1,.3,1),visibility 0s linear .16s}
+.mk-menu.open{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .12s ease,transform .16s cubic-bezier(.16,1,.3,1),visibility 0s}
 .mk-mi{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 10px;border:0;border-radius:11px;background:transparent;color:var(--ink,#222);text-align:left;font:inherit;cursor:pointer;position:relative;
-  opacity:0;transform:translateY(4px);transition:background-color .15s,opacity .2s ease,transform .3s cubic-bezier(.16,1,.3,1)}
-.mk-menu.open .mk-mi{opacity:1;transform:none}
-.mk-menu.open .mk-mi:nth-child(n+5){transition-delay:0s,.04s,.04s}.mk-menu.open .mk-mi:nth-child(n+9){transition-delay:0s,.08s,.08s}
+  transition:background-color .15s}   /* sin entrada escalonada: el menú sale de una vez (Pedro, 18/12: «tarda en desplegarse») */
 .mk-mi:hover,.mk-mi:focus-visible{background:var(--nvacb,rgba(47,111,115,.1));outline:none}
 .mk-mi-ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--card,#eee);color:var(--nvac,#2f6f73)}
 .mk-mi-ic svg{width:18px;height:18px}.mk-mi-ic img{width:24px;height:auto}
