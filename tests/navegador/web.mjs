@@ -3,7 +3,7 @@
 // Todo es inventado: Firebase simulado (firebase.mjs), una pregunta y un mazo de 30 tarjetas. Nada sale a internet.
 import {chromium} from 'playwright';
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';
-import {crearNube,MODULOS} from './firebase.mjs';import {TEMAS,elegir,corregir} from '../../test-reglas.js';
+import {crearNube,MODULOS} from './firebase.mjs';import {perfilAntiguo} from '../antiguo.js';import {TEMAS,elegir,corregir} from '../../test-reglas.js';
 const RAIZ=path.resolve(import.meta.dirname,'../..'),MAZO=path.join(import.meta.dirname,'mazo.apkg'),TIPOS={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.wasm':'application/wasm','.woff2':'font/woff2'};
 const web=http.createServer((q,r)=>{const f=path.join(RAIZ,decodeURIComponent(new URL(q.url,'http://x').pathname));if(!f.startsWith(RAIZ)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404).end();return;}r.writeHead(200,{'content-type':TIPOS[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r);});
 await new Promise(si=>web.listen(0,'127.0.0.1',si));
@@ -30,7 +30,7 @@ class Dispositivo{
       if(u.pathname.endsWith('/datos'))return r.fulfill({json:DATOS,headers:js});fuera.add(u.hostname);return r.abort();});
     await g.goto(URL_WEB+'/index.html#inicio');return d;}
   limpia(){return this.g.evaluate(()=>{document.querySelectorAll('#maq,body>.modal,.maq-ov').forEach(x=>x.remove());document.body.style.overflow='';});}
-  async entra(pin,quien='Ana Prueba'){const {g}=this;await g.waitForSelector('#nm');await g.waitForTimeout(600);await g.fill('#nm',quien);await g.fill('#pn',pin);await g.click('#nb');
+  async entra(pin,quien='Ana Prueba'){const {g}=this;perfilAntiguo(nube.D,quien,pin);/* desde el 18/12 los perfiles nuevos solo se crean con Google: estos ya existían */await g.waitForSelector('#nm');await g.waitForTimeout(600);await g.fill('#nm',quien);await g.fill('#pn',pin);await g.click('#nb');
     await g.waitForFunction(()=>!document.querySelector('#nb')||document.querySelector('#ne')?.textContent.trim());await g.waitForTimeout(600);await this.limpia();return g.evaluate(()=>document.querySelector('#ne')?.textContent.trim()||'');}
   async ve(hash,espera='#app'){await this.g.evaluate(h=>{location.hash=h},hash);await this.g.waitForSelector(espera);await this.g.waitForTimeout(700);const t=await this.texto('#app');assert.ok(t.length>20,`${hash} sale vacía`);assert.doesNotMatch(t,/No se ha podido abrir|is not defined|undefined|\bNaN\b/,`${hash}: ${t.slice(0,200)}`);return t;}
   texto(q){return this.g.evaluate(q=>(document.querySelector(q)?.innerText||'').replace(/\s+/g,' '),q);}
@@ -51,7 +51,7 @@ class Dispositivo{
 const paso=async(n,f)=>{const t=Date.now();try{await f();console.log(`ok    ${n} (${((Date.now()-t)/1000).toFixed(1)} s)`);}catch(e){console.error(`FALLA ${n}\n${e.stack}`);if(errores.length)console.error('Errores de la web:\n'+[...new Set(errores)].join('\n'));for(const d of abiertos)console.error(`En pantalla (${d.nombre}): ${(await d.texto('body').catch(()=>'?')).slice(0,400)}`);await navegador.close();process.exit(1);}};
 const sinErrores=()=>assert.deepEqual([...new Set(errores)],[],'la web ha dado errores');
 let pc,movil;
-await paso('entrar con un nombre nuevo',async()=>{pc=await Dispositivo.abre('ordenador',{width:1280,height:800});assert.equal(await pc.entra('1111'),'');});
+await paso('entrar con nombre y PIN',async()=>{pc=await Dispositivo.abre('ordenador',{width:1280,height:800});assert.equal(await pc.entra('1111'),'');});
 await paso('todas las pantallas abren',async()=>{for(const h of ['#hoy','#ranking','#perfil','#repaso-tj','#repaso-par','#repaso-err','#repaso-nor'])await pc.ve(h);sinErrores();});
 const cerradas=()=>pc.g.evaluate(()=>{const L=[...document.querySelectorAll('.mk-puerta')];L.forEach(b=>b.click());return L.map(b=>[b.disabled,b.querySelector('.tx').innerText.replace(/\s+/g,' ')].join());});
 const PROXIMAMENTE=['Bomberil','Legislación','Edificaciones'].map(n=>`true,${n} Próximamente`);

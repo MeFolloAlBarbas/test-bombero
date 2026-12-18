@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {permite} from './reglas.js';
+import {perfilAntiguo} from './antiguo.js';
 import '../progreso.js';
 import '../cuenta.js';
 const {Cuenta,Progreso}=globalThis;
@@ -13,6 +14,7 @@ function nube(){const D=new Map(),n={D,cae:null,cuentasGoogle:new Set()};
     getDoc:async k=>{red(k);return snap(k,D.get(k))},setDoc:async(k,v)=>{red('w:'+k);D.set(k,structuredClone(v))},updateDoc:async(k,v)=>{red('w:'+k);upd(D,k,v)},deleteDoc:async k=>{D.delete(k)},
     getDocs:async({c,w:[f,v]})=>({docs:[...D].filter(([k,d])=>k.startsWith(c+'/')&&d[f]===v).map(([k,d])=>snap(k,d))}),
     writeBatch:()=>{const L=[];return {set:(k,v)=>L.push(['set',k,v]),update:(k,v)=>L.push(['upd',k,v]),commit:async()=>{const M=new Map(D);for(const [t,k,v] of L){red('w:'+k);t==='set'?M.set(k,structuredClone(v)):upd(M,k,v)}D.clear();M.forEach((v,k)=>D.set(k,v))}}}};
+  perfilAntiguo(D,'Ana Prueba','1111');perfilAntiguo(D,'Otra Persona','4444');   // los de las pruebas ya existían con PIN
   return n}
 // El mismo Firestore visto por un dispositivo: cada operación pasa por firestore.rules.
 function vigilado(N,quien){const exige=(q,k,v,D=N.D)=>{if(!permite(D,quien(),q,k,v))throw Object.assign(new Error(`${quien().uid}: ${q} ${k}`),{code:'permission-denied'})};
@@ -98,3 +100,9 @@ test('con las reglas antiguas publicadas, cambiar el PIN sigue funcionando (solo
 test('con el vínculo caducado (más de 7 días) y el PIN cambiado en otro sitio, al abrir pide entrar en vez de quedarse a medias',async()=>{const {N,a,b}=await dos();assert.equal(await a.cambiarPin('2222'),'');
   const c=aparato(N,'u2');Object.assign(c.ls,b.ls);delete c.ls['dev-ok'];const y=await c.recordar();await assert.rejects(c.vincular(y.key,y.pid,y.nombre));assert.equal(c.recargas(),1);assert.equal(c.aviso(),'pin');assert.equal(c.quien().key,'');
   assert.equal(await c.entrar('Ana Prueba','2222'),'','con el PIN nuevo entra');});
+
+test('con nombre y PIN ya no se crea un perfil nuevo: solo con Google (Pedro, 18/12)',async()=>{const N=nube(),n=N.D.size,c=aparato(N,'u1',['d1']);
+  assert.match(await c.entrar('Persona Nueva','1234'),/Entrar con Google/);assert.equal(N.D.size,n,'no se escribe nada');assert.equal(c.quien().pid,'');
+  assert.equal(permite(N.D,{uid:'u1'},'create','perfiles/x',{pid:'NUEVO1',nombre:'X',estado:{}}),false,'las reglas tampoco lo dejan sin Google');
+  assert.equal(permite(N.D,{uid:'u1',google:true},'create','perfiles/x',{pid:'NUEVO1',nombre:'X',estado:{}}),true,'con Google, sí');
+  assert.equal(await c.entrar('Ana Prueba','1111'),'','un perfil antiguo sigue entrando con su PIN');});
