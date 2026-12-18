@@ -10,5 +10,5 @@ self.FIREBASE_CONFIG = {
 // Clave pública para las notificaciones push (Cloud Messaging → Certificados push web).
 self.FIREBASE_VAPID = "BMT_RAuze0uOJ9LFLA6IUPbO7rl7ZsTpBsAvY-8YnjyuST1u4X1nWkQBZNDny1GzJ-LGiztcfuOPY8r3NibBA6g";
 // Clave pública de reCAPTCHA Enterprise para App Check. Vacía = apagado. Pasos en docs/app-check.md.
-self.FIREBASE_APPCHECK = "";
+self.FIREBASE_APPCHECK = "6Lf8zUouAAAAAKNtDJ4a9IrobqZtwegObn-Dv35Z";
 if (typeof window !== 'undefined') { window.FIREBASE_CONFIG = self.FIREBASE_CONFIG; window.FIREBASE_VAPID = self.FIREBASE_VAPID; }
