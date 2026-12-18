@@ -134,6 +134,23 @@
    ],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.6",
+   "fecha": "2026-12-18",
+   "tipo": "menor",
+   "motivo": "El intercambiador de placas (Pe, Ps, Ae y As del dibujo) pasa a la extensión (Pedro, 18/12)",
+   "cuentas": {
+    "activas": 475
+   },
+   "añadidas": [],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [
+    "282972729885593"
+   ],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
