@@ -227,7 +227,7 @@ function libraryHTML(){treeSnapshot=buildTree(cache.decks.filter(d=>!d.deletedAt
   const rows=treeRows(temario?B[0]:treeSnapshot);
   // Quien no tiene los mazos del temario ve las tres puertas cerradas, con «Próximamente» (Pedro, 17/12). Solo en Madrid y, si hay mazos, cuando ya se sabe cuáles son del temario.
   const puertas=temario||(!window.MonkeyContext?.()?.scope&&(!rows||Object.keys(ordenTemas).length))?`<div class="mk-puertas">${[1,2,3].map(i=>puertaHTML(i,temario?B[i].length:0)).join('')}</div>`:'';
-  return `<p class="mk-notice" role="status" data-mazos="curso"${mazosCurso?'':' hidden'}>${esc(mazosCurso)}</p>${erratasHTML()}${driveNoticeHTML()}${aviso}${mezcla}${temario||rows?totalHTML(0,''):''}${rows?`<div class="mk-deck-list">${rows}</div>`:''}${puertas}${temario||rows?'':`<div class="mk-empty"><h3>${puertas?'Todavía no tienes mazos propios':'No hay mazos todavía'}</h3><button class="mk-primary" data-action="import">Importar mazo</button></div>`}${pie}`;}
+  return `<p class="mk-notice" role="status" data-mazos="curso"${mazosCurso?'':' hidden'}>${esc(mazosCurso)}</p>${erratasHTML()}${driveNoticeHTML()}${aviso}${mezcla}${temario||rows?totalHTML(0,''):''}${puertas}${rows?(puertas?`<section class="mk-propios"><h3>Tus mazos</h3><div class="mk-deck-list">${rows}</div></section>`:`<div class="mk-deck-list">${rows}</div>`):''}${temario||rows?'':`<div class="mk-empty"><h3>${puertas?'Todavía no tienes mazos propios':'No hay mazos todavía'}</h3><button class="mk-primary" data-action="import">Importar mazo</button></div>`}${pie}`;}
 // Pantalla principal por bloques del temario (Pedro, 16/12: «tres puertas»). bloque: 0 = las puertas; 1 a 3 = dentro de una.
 // En las puertas solo entran los mazos de Pedro: los que da la plataforma y, en su cuenta, los suyos. Los de cada persona van fuera, en B[0],
 // aunque se llamen como un tema (Pedro, 17/12: «ahí van a estar los que yo voy a vender»). Los de Pedro ajenos al temario, en Bomberil, detrás (16/12).
@@ -353,12 +353,14 @@ function cardLookCss(card,css){const mobile=typeof matchMedia==='function'&&matc
   if(mobile)return CARD_MONKEY_LOOK;   // móvil: tarjeta creada en Monkey para todas
   if(!card||card.source!=='anki'||!String(css||'').trim())return CARD_ANKI_LOOK;   // ordenador: las creadas en Monkey imitan a las importadas
   return '';}   // ordenador + importada con CSS propio: se respeta tal cual
+// La ficha solo para las tarjetas de los mazos de las tres puertas (Pedro, 18/12).
+function deMisMazos(c){let d=c&&cache.decks.find(x=>x.id===c.deckId);for(let i=0;d&&i<8;i++){if(enPuerta(d))return true;d=d.parentId&&cache.decks.find(x=>x.id===d.parentId);}return false;}
 function renderFrame(html,css='',editable=false,card=null){
   const dark=cache?.settings?.cardTheme==='dark';
   // El interior de la tarjeta sigue el modo elegido en la web; si no ha elegido, el del dispositivo (4.4, 16/12).
   const tema=document.documentElement.dataset.theme,noche=tema==='dark'?'all':tema==='light'?'not all':'(prefers-color-scheme:dark)';
   // Al editar no se aclara: lo que se guarda sale de la propia tarjeta.
-  const fi=editable?null:ficha(html);if(fi)html=fi;
+  const fi=editable||!deMisMazos(card)?null:ficha(html);if(fi)html=fi;
   const aclara=!dark&&!matchMedia(noche).matches&&mazoOscuro(css);if(aclara&&!editable){html=htmlDeDia(html);css=cssDeDia(css);}
   const nonce=uid().replace(/-/g,'');const safe=sanitizeImportedHtml(html||'');const style=String(css||'').replace(/<\/style/gi,'<\\/style')+(editable?EDIT_CSS:'');const look=cardLookCss(card,css);// Si la nota trae su propio color para la cloze (p. ej. el azul de Pedro, #aaffff), se respeta también en modo oscuro;
   // solo se cambia el azul por defecto de Anki, que no se lee sobre fondo oscuro.
