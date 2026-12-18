@@ -94,3 +94,22 @@ test('al abrir se quitan los conflictos falsos guardados y se dejan los de verda
   for(const [id,remote] of [['a',{...cardState(A.tarjeta('a')),dd:'2026-12-25'}],['b',{p:'review',ni:8,la:(T+5e6).toString(36),h:'g0'}]]){const c=A.tarjeta(id);
     await putOne(A.db,'conflicts',{id:'c:'+id,cardId:id,local:cardState(c),remote,remoteM:Date.now()});await putOne(A.db,'cards',{...c,conflict:true});}await A.carga();
   A.sync.pause();await A.sync.start();await espera();assert.deepEqual((await A.sync.conflicts()).map(x=>x.cardId),['b']);assert.equal(A.tarjeta('a').conflict,false);assert.equal(A.tarjeta('a').dueDay,'2026-12-25');assert.equal(A.tarjeta('a').nominalInterval,5);assert.equal(A.tarjeta('b').conflict,true);});
+
+// 18/12 (mudanza de Pedro): un dispositivo nuevo recibe la foto (vieja) y los envíos (nuevos) antes de tener el mazo instalado.
+// Al instalarlo, cada tarjeta tiene que quedarse con lo más nuevo, y si algo se quedó pendiente se aplica al volver a empezar.
+async function sinMazo(srv,deviceId){const db=crearDb();let cache;
+  const carga=async()=>{cache={cards:await getAll(db,'cards'),decks:await getAll(db,'decks'),notes:await getAll(db,'notes'),daily:[],settings:(await getOne(db,'settings','config'))?.value||{},driveFiles:{}};};
+  await putOne(db,'settings',{key:'config',value:{maxInterval:16}});await carga();
+  const sync=createSync({getDb:()=>db,ctx:{fs:srv.fs,db:{},pid:'p'},deviceId,getCache:()=>cache,onRemote:carga});
+  return {db,sync,carga,cache:()=>cache,tarjeta:id=>cache.cards.find(c=>c.id===id),async instala(){for(const id of ['a','b','c'])await putOne(db,'cards',{id,deckId:'d',noteId:'n',generation:'g',phase:'new'});await carga();await sync.applyPending();}};}
+test('un dispositivo nuevo sin el mazo se queda con lo más nuevo al instalarlo',async t=>{const {srv,A}=await conFotoAntigua(t);A.sync.stop();
+  const B=await sinMazo(srv,'B');t.after(()=>B.sync.stop());await B.sync.start();await espera();await B.instala();
+  assert.equal(B.tarjeta('a').nominalInterval,5);assert.equal(B.tarjeta('a').lastAnsweredAt,T+864e5);});
+test('un pendiente más nuevo que quedó sin aplicar se aplica al empezar, y uno más viejo nunca pisa',async t=>{const {srv,A}=await conFotoAntigua(t);A.sync.stop();
+  const B=await sinMazo(srv,'B');t.after(()=>B.sync.stop());await B.sync.start();await espera();B.sync.stop();
+  const nuevo=(await getOne(B.db,'settings','syncPending')).value.a,viejo={s:{p:'review',ni:3,la:(T).toString(36)},m:1};
+  await putOne(B.db,'settings',{key:'syncPending',value:{a:viejo}});await B.instala();assert.equal(B.tarjeta('a').nominalInterval,3);   // se quedó con la foto
+  await putOne(B.db,'settings',{key:'syncPending',value:{a:nuevo}});
+  const C=createSync({getDb:()=>B.db,ctx:{fs:srv.fs,db:{},pid:'p'},deviceId:'B',getCache:()=>B.cache(),onRemote:B.carga});t.after(()=>C.stop());
+  await C.start();await espera();await B.carga();assert.equal(B.tarjeta('a').nominalInterval,5);
+  await putOne(B.db,'settings',{key:'syncPending',value:{a:viejo}});await C.applyPending();await B.carga();assert.equal(B.tarjeta('a').nominalInterval,5);});
