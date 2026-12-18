@@ -707,3 +707,7 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .mk-plan-mazo i{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line,#bbb)}.mk-plan-mazo.on i{background:var(--nvac);border-color:var(--nvac);box-shadow:inset 0 0 0 4px var(--bg,#fff)}
 .mk-plan .mk-rep-err{color:var(--wat,#9a5b13);margin:0 0 6px}
 .mk-plan .mk-rep-actions{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom));margin:8px -16px 0;padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:var(--bg,#fff)}
+/* Mazos de cada persona, debajo de las tres puertas (Pedro, 18/12): mismo cuadro que las puertas, con su lista dentro */
+.monkey-app .mk-puertas+.mk-propios{margin-top:12px}.monkey-app .mk-propios{padding:16px 18px 6px;border:1px solid var(--line);border-radius:18px;background:var(--surf)}
+.monkey-app .mk-propios h3{margin:0 0 8px;font:600 27px/1 var(--bc);text-transform:none;letter-spacing:0}
+.monkey-app .mk-propios .mk-deck-list{border-top:0}.monkey-app .mk-propios .mk-deck-row:last-child{border-bottom:0}
