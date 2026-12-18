@@ -49,9 +49,11 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
     // Quien entra con acceso dado no es el administrador casi nunca: se le pregunta a Firebase solo al abrir.
     if (!dueno && (!dado || ruta === '') && await esAdmin(y)) { dueno = true; await db.prepare('INSERT INTO maz_duenos VALUES (?1) ON CONFLICT DO NOTHING').bind(y.pid).run(); }
     const puede = dueno || dado;
-    if (req.method === 'GET' && ruta === '') return responder({ acceso: puede, ...(dueno && { todo: true }), mazos: puede ? await leer(env, 'mazos.json') : [] });
-    if (!puede) throw new Fallo(403, 'No tienes acceso a este mazo.');
+    // La demo (18/12) la puede probar cualquiera con perfil; quien ya tiene los mazos no la necesita.
+    const demo = await archivo(env, 'demo.json').then(r => r.json(), () => null);
+    if (req.method === 'GET' && ruta === '') return responder({ acceso: puede, ...(dueno && { todo: true }), mazos: puede ? await leer(env, 'mazos.json') : [], ...(!puede && demo && { demo }) });
     const sk = req.method === 'POST' ? b.sk : url.searchParams.get('sk');
+    if (!puede && (!demo || sk !== demo.sk)) throw new Fallo(403, 'No tienes acceso a este mazo.');
     if (!SK.test(sk || '')) throw new Fallo(400, 'Falta el mazo.');
     if (req.method === 'GET' && ruta === '/lista') return new Response((await archivo(env, sk + '/lista.json')).body, { headers: cabeceras });
     if (req.method !== 'POST' || ruta !== '/tarjetas') throw new Fallo(404, 'no encontrado');

@@ -16,6 +16,15 @@ const TST={acceso:false,cae:false,tandas:[],pide(ruta,b){if(ruta==='')return TST
   if(ruta==='/empezar'){const porTema=new Map(TEMAS.map((t,i)=>[t,Array.from({length:40},(_,k)=>i*100+k+1)])),ids=elegir({tipo:b.tipo,temas:b.temas||[],n:b.n||90,porTema});TST.tandas.push({ids});
     return {id:TST.tandas.length,preguntas:ids.map(id=>({id,t:TEMAS[Math.floor((id-1)/100)],q:`¿Pregunta de test ${id}, escrita con la largura normal de una pregunta del examen?`,o:['Buena','Mala uno','Mala dos, algo más larga'],c:0,que:'Se para <mark>cada 2 minutos</mark> para <mark class="k">evaluar el ritmo</mark>.',porque:'Porque sí.',ojo:'Ojo.',rec:'Recuerda.',f:'Manual'}))};}
   const t=TST.tandas[b.id-1];t.fin=corregir(b.a,b.a.map(()=>0));return {dia:'2026-12-16',puntuan:t.fin.ok,respondidas:t.fin.ok+t.fin.ko};}};
+// Mazos (18/12): solo la demo, hecha con mazo.apkg por el mismo script que el despliegue. Quien no tiene los mazos ve la demo y nada más.
+const {generar}=await import('../../scripts/mazos-servidor.mjs'),{analyzeAnkiFile}=await import('../../monkey/anki-import.js'),PUB=fs.mkdtempSync(path.join((await import('node:os')).tmpdir(),'demo-'));
+{const n=(await analyzeAnkiFile(new File([fs.readFileSync(MAZO)],'mazo.apkg'))).cards;fs.copyFileSync(MAZO,path.join(PUB,'Mazo α.apkg'));
+  await generar(PUB,path.join(PUB,'pub'),{elegidos:[],indice:[{nombre:'Mazo α.apkg',mazo:'Mazo α',tipo:'principal',tarjetas:n.length}],demo:{ids:n.slice(0,5).map(c=>c.sourceCardId)}});}
+const MZ={demo:JSON.parse(fs.readFileSync(path.join(PUB,'pub/demo.json'))),lee:f=>fs.readFileSync(path.join(PUB,'pub',f)),pide(ruta,b){const sk=MZ.demo.sk;
+  if(ruta==='')return {json:{acceso:false,mazos:[],demo:MZ.demo}};if(ruta.startsWith('/lista'))return {json:JSON.parse(MZ.lee(sk+'/lista.json'))};
+  if(ruta==='/tarjetas'){const d=JSON.parse(MZ.lee(sk+'/bloques.json')),t={};for(const id of b.ids)if(id in d)t[id]=JSON.parse(MZ.lee(`${sk}/b${d[id]}.json`))[id];
+    const f=[...new Set(Object.values(t).flatMap(c=>(c.m||[]).map(m=>m.s)))];return {json:{tarjetas:t,paquetes:f.length?[{l:f,e:Date.now()+9e5,f:'0'.repeat(64)}]:[]}};}
+  if(ruta==='/paquete')return {body:Buffer.concat(b.faltan.map(i=>MZ.lee('m/'+b.l[i]))),contentType:'application/octet-stream'};return {status:404,json:{}};}};
 const abiertos=[];
 class Dispositivo{
   static async abre(nombre,viewport,{hora,sinRed=false}={}){const d=new Dispositivo();abiertos.push(d);const c=await navegador.newContext({viewport,serviceWorkers:sinRed?'allow':'block',locale:'es-ES',timezoneId:'Europe/Madrid'}),g=await c.newPage();Object.assign(d,{nombre,g});
@@ -26,7 +35,7 @@ class Dispositivo{
       if(d.fallosRecordados&&r.request().resourceType()==='script')return r.abort();   // como Chrome cuando recuerda que un módulo no bajó
       if(u.pathname.endsWith('-compat.js'))return r.fulfill({body:'self.firebase={initializeApp(){},messaging:()=>({onBackgroundMessage(){}})}',contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}});
       const m=MODULOS[path.basename(u.pathname)],js={'access-control-allow-origin':'*'};
-      if(m)return r.fulfill({body:m,contentType:'text/javascript',headers:js});if(/^\/test(\/|$)/.test(u.pathname)&&u.hostname.endsWith('workers.dev')){if(TST.cae)return r.abort();const c={...js,'access-control-allow-headers':'*, authorization, content-type','access-control-allow-methods':'GET, POST'};return r.request().method()==='OPTIONS'?r.fulfill({status:204,headers:c}):r.fulfill({json:TST.pide(u.pathname.slice(5),JSON.parse(r.request().postData()||'{}')),headers:c});}
+      if(m)return r.fulfill({body:m,contentType:'text/javascript',headers:js});if(/^\/mazos(\/|$)/.test(u.pathname)&&u.hostname.endsWith('workers.dev')){const c={...js,'access-control-allow-headers':'*, authorization, content-type','access-control-allow-methods':'GET, POST'};return r.request().method()==='OPTIONS'?r.fulfill({status:204,headers:c}):r.fulfill({...MZ.pide(u.pathname.slice(6),JSON.parse(r.request().postData()||'{}')),headers:c});}if(/^\/test(\/|$)/.test(u.pathname)&&u.hostname.endsWith('workers.dev')){if(TST.cae)return r.abort();const c={...js,'access-control-allow-headers':'*, authorization, content-type','access-control-allow-methods':'GET, POST'};return r.request().method()==='OPTIONS'?r.fulfill({status:204,headers:c}):r.fulfill({json:TST.pide(u.pathname.slice(5),JSON.parse(r.request().postData()||'{}')),headers:c});}
       if(u.pathname.endsWith('/datos'))return r.fulfill({json:DATOS,headers:js});fuera.add(u.hostname);return r.abort();});
     await g.goto(URL_WEB+'/index.html#inicio');return d;}
   limpia(){return this.g.evaluate(()=>{document.querySelectorAll('#maq,body>.modal,.maq-ov').forEach(x=>x.remove());document.body.style.overflow='';});}
@@ -56,6 +65,9 @@ await paso('todas las pantallas abren',async()=>{for(const h of ['#hoy','#rankin
 const cerradas=()=>pc.g.evaluate(()=>{const L=[...document.querySelectorAll('.mk-puerta')];L.forEach(b=>b.click());return L.map(b=>[b.disabled,b.querySelector('.tx').innerText.replace(/\s+/g,' ')].join());});
 const PROXIMAMENTE=['Bomberil','Legislación','Edificaciones'].map(n=>`true,${n} Próximamente`);
 await paso('sin los mazos del temario, las tres puertas salen cerradas',async()=>{await pc.monkey();assert.deepEqual(await cerradas(),PROXIMAMENTE);assert.equal(await pc.g.locator('.mk-puerta').count(),3,'no se entra');
+  // La demo, debajo de las puertas: «Probar demo» la pone y la abre; con la ficha de los mazos de Pedro (Pedro, 18/12).
+  await pc.limpia();await pc.accion('demo');await pc.g.waitForSelector('.mk-reveal');await pc.accion('library');await pc.g.waitForSelector('.mk-demo [data-action=study-deck]');
+  assert.match(await pc.texto('.mk-demo'),/Probar demo/);assert.equal(await pc.g.locator('.mk-deck-row').count(),0,'la demo no sale entre los mazos');assert.deepEqual(await cerradas(),PROXIMAMENTE,'ni abre las puertas');
   await pc.importa();await pc.g.waitForSelector('.mk-puerta');assert.deepEqual(await cerradas(),PROXIMAMENTE,'un mazo propio no las abre');
   const nombre=await pc.g.evaluate(()=>document.querySelector('.mk-deck-name').innerText.trim().toLowerCase()),orden=o=>pc.g.evaluate(o=>localStorage.setItem('mk-orden-temas',JSON.stringify(o)),o);
   await pc.g.route('**/indice.json*',r=>r.abort());await orden({[nombre]:1040});await pc.visible(false);await pc.g.reload();await pc.g.waitForTimeout(2500);await pc.limpia();await pc.monkey();await pc.g.waitForSelector('.mk-deck-row');

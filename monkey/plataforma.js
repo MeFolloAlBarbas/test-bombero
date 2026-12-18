@@ -56,7 +56,7 @@ export async function ponerMazo(db,api,info,tarjetas,{deviceId='device'}={}){
   const vivas=new Set(tarjetas.filter(c=>!c.deletedAt&&c.collectionId!==info.sk).map(c=>c.sourceCardId)),vuelven=cartas.filter(c=>mias.get(c.id)?.deletedAt&&vivas.has(c.sourceCardId));
   const fila=L=>L.map(c=>({entityType:'card',id:c.id,revision:c.revision||0}));
   const ordenar=async()=>{await softDeleteMany(db,fila(fuera),deviceId);await undoDeleteMany(db,fila(vuelven),deviceId);await soltarEditadas(db,iguales,cartas);};
-  const apunta=async tope=>{const puestos=await mazosPuestos(db);puestos[info.sk]={huella:tope?null:info.huella,version:info.version,nombre:info.nombre};await putOne(db,'settings',{key:CLAVE,value:puestos});};
+  const apunta=async tope=>{const puestos=await mazosPuestos(db);puestos[info.sk]={huella:tope?null:info.huella,version:info.version,nombre:info.nombre,...(info.demo&&{demo:true})};await putOne(db,'settings',{key:CLAVE,value:puestos});};
   // Ya estaba todo, tarjeta a tarjeta (lo normal en quien lo importó a mano): no se reescribe el mazo.
   if(!cambian.length&&cartas.every(c=>mias.has(c.id)&&mias.get(c.id).css===c.css)){await ordenar();await apunta(false);return {cambiadas:0,retiradas:fuera.length,nuevas:0,vuelven:vuelven.length,tope:false};}
   const {out,tope}=cambian.length?await traer(db,api,info.sk,cambian,oficial):{out:new Map(),tope:false,fotos:[]};
