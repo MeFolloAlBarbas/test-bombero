@@ -19,8 +19,13 @@ export function crear(h){
     try{if(navigator.share)return await navigator.share({title:'Open gratis',text:t,url:ENLACE});await navigator.clipboard.writeText(ENLACE);h.aviso('Enlace copiado')}catch(e){}}
 
   // ----- Portada: como el cartel (Pedro, 18/12: «demasiado cargada» la versión larga)
-  async function portada(){vista='portada';
-    try{D=h.sesion()?await h.api(''):await h.publico()}catch(e){if(!D){app.innerHTML=`<p class="empty" role="alert">${esc(e.message)}</p>`;return}}
+  // Sale al momento con lo último que se vio (en memoria o guardado) y se rehace al llegar el servidor (Pedro, 18/12: «que cargue más rápido»).
+  async function portada(){vista='portada';const ses=h.sesion(),viejo=D||h.leer('opnD');
+    if(viejo?.fecha&&viejo.ses===ses&&!(viejo.estado==='ranking'&&viejo.intento)){D=viejo;pinta();app.querySelectorAll('.opn-pie button').forEach(b=>b.disabled=true)}
+    try{const n=ses?await h.api(''):await h.publico();if(!aqui()||vista!=='portada')return;D={...n,ses};h.guardar('opnD',D)}
+    catch(e){if(!D){app.innerHTML=`<p class="empty" role="alert">${esc(e.message)}</p>`;return}}
+    pinta()}
+  function pinta(){
     if(D.estado==='ranking'&&D.intento)return ranking(D.fecha);
     const f=D.fecha,dia=+f.slice(8),i=D.intento,boton=(t,id,dis)=>`<button type="button" class="btn opn-b" id="${id}" ${dis?'disabled':''}>${t}</button>`;
     const accion=!h.sesion()?boton('Apuntarme','opIn'):D.estado==='antes'?(D.apuntado?boton('Apuntado','',1):boton('Apuntarme','opAp'))
