@@ -68,10 +68,13 @@ const KEEP_IF_MISSING=new Set(['techoDia','scheduler','schedulerChosen','fsrsMax
 // en la nube, estudiar un día entero añade una sola fila. Cada respuesta: [tarjeta, hora, nota, fase a la que pasa, intervalo, día que toca]
 // (hora e intervalo en base 36; nota y fase, su inicial). Solo las de Monkey: las traídas de Anki ya están en su mazo. Solo en la nube de
 // Cloudflare (Firestore ya va justo de lecturas). Lo de los otros dispositivos se guarda en ajustes (syncHistorial), sin mezclarlo con lo de aquí.
-export function historialPorDias(cache,deviceId){const tz=cache.settings?.timezone||'Europe/Madrid',dias={};
-  for(const r of cache.reviews||[]){if(!r.operationId||r.source||!r.answeredAt)continue;const d=localDayKey(r.answeredAt,tz);
+let memoHistorial=null;   // se rehace solo si cambia la lista de respuestas (se lee en cada envío y en cada recepción)
+export function historialPorDias(cache,deviceId){const L=cache.reviews||[],tz=cache.settings?.timezone||'Europe/Madrid',m=memoHistorial;
+  if(m&&m.L===L&&m.n===L.length&&m.tz===tz&&m.dev===deviceId)return m.out;const dias={};
+  for(const r of L){if(!r.operationId||r.source||!r.answeredAt)continue;const d=localDayKey(r.answeredAt,tz);
     (dias[d]||=[]).push([r.cardId,Math.round(r.answeredAt).toString(36),(r.grade||'good')[0],(r.toPhase||'')[0]||'',Math.round(Number(r.intervalMs)||0).toString(36),r.dueDay||'']);}
-  const out={};for(const [d,L] of Object.entries(dias))out[`r:${d}:${deviceId}`]=L.sort((a,b)=>parseInt(a[1],36)-parseInt(b[1],36));return out;}
+  const out={};for(const [d,x] of Object.entries(dias))out[`r:${d}:${deviceId}`]=x.sort((a,b)=>parseInt(a[1],36)-parseInt(b[1],36));
+  memoHistorial={L,n:L.length,tz,dev:deviceId,out};return out;}
 export function settingsState(s){const o={};for(const k of SETTINGS_KEYS)o[k]=s[k];return clean(o);}
 const needsNote=n=>!n.generation||n.localContentOverride||n.contentReplacedAt;
 // Contenido sustituido al importar (11/12): un dispositivo que aún no se ha enterado no debe devolver el contenido viejo.
@@ -159,7 +162,9 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     const putCards=[],putDecks=[],putNotes=[],del=[],undel=[],files={},historial={},pending=(await getOne(db(),'settings','syncPending'))?.value||{};let settings=null,daily={},touched=new Set(),reenviar=false;const applied={},d=db();
     for(const [k,r] of Object.entries(entries)){const localChanged=current[k]&&hash(JSON.stringify(current[k]))!==meta.h[k];const [type,...rest]=k.split(':'),id=rest.join(':');
       // Mazos y notas, como en Anki: si los dos lo han cambiado, gana el cambio hecho más tarde. Si es el de aquí, se vuelve a enviar.
-      const masReciente=local=>{if(!localChanged||!((Number(local?.updatedAt)||0)>(Number(r.s?.updatedAt)||r.m||0)))return false;meta.m[k]=Math.max(meta.m[k]||0,r.m||0);delete meta.h[k];reenviar=true;return true;};
+      // Como en Anki, borrar gana a editar: un borrado que llega se aplica y uno de aquí se queda.
+      const masReciente=local=>{const borraAlli=!!r.s?.deletedAt,borraAqui=!!local?.deletedAt;if(borraAlli&&!borraAqui)return false;
+        if(!localChanged||!((borraAqui&&!borraAlli)||(Number(local?.updatedAt)||0)>(Number(r.s?.updatedAt)||r.m||0)))return false;meta.m[k]=Math.max(meta.m[k]||0,r.m||0);delete meta.h[k];reenviar=true;return true;};
       if(type==='c'){const local=cardsById.get(id);if((r.m||0)<(meta.m[k]||0))continue;   // aquí ya llegó algo más nuevo
         const next=applyCardState(local,r.s,id);
         if(!next){if(!pending[id]||(pending[id].m||0)<=(r.m||0))pending[id]=r;continue;}
