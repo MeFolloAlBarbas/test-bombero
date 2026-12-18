@@ -101,3 +101,27 @@ dialog.tt-d{width:min(460px,calc(100vw - 24px));max-height:88dvh;padding:20px;bo
 /* Título «Lo que cae en el examen»: se lleva el margen de la lista (18/12) */
 @media(max-width:999px){#app .tt-hr~.tt-exh{margin-top:48px!important}#app .tt-li+.tt-exh{margin-top:74px!important}}#app .tt-exh+.tt-bl{margin-top:0!important}
 @media(max-width:760px){.tt-ex li:not(.sin){grid-template-columns:1fr auto 64px 44px}.tt-ex li:not(.sin) span{display:block;font-size:13px}}
+/* Open (18/12/2026): portada como el cartel, una sola pantalla; ranking con tu puesto en grande. */
+.opn{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:calc(100svh - 190px);padding:12px 0 8px}
+.opn-sh{position:absolute;top:-6px;right:-6px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.opn-t{margin:14px 0 0!important;font:800 112px/.85 var(--bc);text-transform:uppercase}
+.opn-t span{display:block;color:var(--ink)}
+.opn-t span+span{font-size:84px;color:var(--nvac)}
+.opn-s{margin:12px 0 0!important;font-size:18px;color:var(--mut)}
+.opn-f{margin:34px 0 0!important;font:800 32px/1 var(--bc);text-transform:uppercase}
+.opn-h{margin:6px 0 0!important;color:var(--mut)}
+.opn-cd{display:flex;gap:28px;justify-content:center;margin-top:28px}
+.opn-cd b{display:block;font:800 44px/1 var(--bc);font-variant-numeric:tabular-nums}.opn-cd span{font-size:12px;color:var(--mut)}
+.opn-pie{margin-top:auto;width:min(100%,380px);padding-top:36px}
+.opn-l{margin:0 0 16px!important;font-size:14px;color:var(--mut)}
+.opn-b{width:100%;min-height:52px;border-radius:999px;font-size:17px}.opn-b:disabled{opacity:1;background:var(--nvacb);color:var(--nvac)}
+.opn-n{margin:10px 0 0!important;font-size:13px;color:var(--mut)}
+.opn-m{margin:18px 0!important;color:var(--mut);font-size:15px}
+.opn-a{margin-top:14px;min-height:44px;border:0;background:none;color:var(--nvac);font:500 15px var(--bt);cursor:pointer}
+.opn-r{margin:0 0 8px!important;font-size:13px;color:var(--amb)}
+.opn-p{display:block;margin-top:8px;font:800 84px/1 var(--bc);color:var(--ink)}
+.opn-ok{display:flex;gap:28px;justify-content:center;margin:18px 0 0}.opn-ok dt{font-size:12px;color:var(--mut)}.opn-ok dd{margin:0;font:700 22px var(--bc)}
+.opn-ls{list-style:none;padding:0;margin:26px 0 22px;width:min(100%,420px);text-align:left}
+.opn-ls li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-radius:10px}
+.opn-ls li.yo{background:var(--nvacb)}.opn-ls li.hueco{display:block;text-align:center;color:var(--mut);padding:2px}
+.opn-ls b{text-align:center;font-weight:600}.opn-ls span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.opn-ls em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}

@@ -8,7 +8,7 @@ const dias = fecha => Math.round(Date.parse(fecha + 'T00:00:00Z') / 864e5);
 
 // Qué ids hay de cada tema (sin las `fuera`: ya no entran en el temario). Recorre el banco entero: se guarda media hora en memoria para no leerlo en cada visita.
 let indice = {};
-async function porTemaDe(env, fecha, ahora) {
+export async function porTemaDe(env, fecha, ahora) {
   const clave = `${fecha}|${Math.floor(ahora / 18e5)}`;
   if (indice.clave === clave && indice.db === env.DB) return indice;
   const c = k => `json_extract(j, '$.${k}') AS "${k}"`;

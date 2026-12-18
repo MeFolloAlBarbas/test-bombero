@@ -1514,7 +1514,7 @@ function opoTransicion(nombre,cambia){
 // Un marcador antiguo de Madrid sigue abriendo Madrid; uno de Toledo abre Toledo; uno de Asturias, Asturias.
 function syncOpoFromHash(h){
   const tol=opoDeHash(h);
-  const madrid=h===''||h==='inicio'||h==='hoy'||h==='tarjetas'||h==='ranking'||h==='comunidad'||h==='test'||h==='admin'||h==='historial'||h==='desempate'||h==='practica'||h.startsWith('dia-');
+  const madrid=h===''||h==='inicio'||h==='hoy'||h==='tarjetas'||h==='ranking'||h==='comunidad'||h==='test'||h==='open'||h==='admin'||h==='historial'||h==='desempate'||h==='practica'||h.startsWith('dia-');
   const want=tol?tol:madrid?'madrid':OPOID;
   if(want!==OPOID){OPOID=want;try{localStorage.setItem(LS+'-'+OPO_KEY,want)}catch(e){}resetMonkey()}
 }
@@ -1595,6 +1595,7 @@ function render(){
   const h=location.hash.slice(1);
   syncOpoFromHash(h);
   syncHeader();
+  if(h==='open'){openPantalla();return}   // el Open se ve sin haber entrado: quien llega desde el cartel aún no tiene cuenta
   if(!NAME||!lsGet('key')){askName(false);return}
   if(h==='perfil'){stopRanking();RK.vista=0;if(DSPJ)dspStop();perfil();paintTabs();hdrChu();return}
   if(OPOID==='toledo'){pintaLlama();toledoRender(h);return}
@@ -1980,6 +1981,7 @@ function home(){
   ${cuentaHtml(key,hour,nxt,sun)}
   ${(()=>{/* Tu nota (17/12): con la cuenta del ranking (netas sobre las preguntas ya abiertas de la semana), para que el corte coincida */const max=RANKING.maximo(monday(key));if(!(w&&w.resp)||!max)return '';const v=Math.max(0,w.neta)/max*10,es=x=>x.toFixed(2).replace('.',',');return `<div class="minota"><div class="mb" aria-hidden="true"><i style="width:${Math.min(100,v*10)}%"></i><u></u></div><p><span>Tu nota de la semana<b>${es(v)}</b></span><span>Corte<b>${es(7)}</b></span></p></div>`})()}
   <a class="cambios" href="cambios-temario.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14l2 2 4-4"/></svg><span>¿Qué cambia del temario?<small>Las bases nuevas, en un vistazo</small></span><i aria-hidden="true">›</i></a>
+  ${openLinea(key)}
   <div id="dsp"></div>
   ${avisoUnico()}</div>
 ${syncNote?`<p class="note" style="margin:auto auto 0;padding-top:14px">${syncNote}</p>`:''}</div>`;
@@ -2240,6 +2242,22 @@ async function test(){run=null;homeBtn.hidden=true;if(!conTest()){go('inicio');r
         sinAcceso:()=>{lsSet('test-si','');syncHeader();if(location.hash==='#test'){go('inicio');aviso('Ya no tienes acceso a Test')}}})}}
     catch(e){if(location.hash==='#test'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir Test.</p><button type="button" class="go" id="ttOtra">Volver a intentarlo</button>';document.getElementById('ttOtra').onclick=test}return}}
   if(location.hash==='#test')TEST.abrir()}
+// ===== Open (18/12): examen gratis el último sábado de cada mes. Pantalla en open-pantalla.js, con los estilos de Test; servidor en servidor/src/open.js. =====
+let OPEN=null,opVa=null;
+const traeOpen=()=>opVa||=Promise.all([import('./open-pantalla.js?v='+APPV),document.querySelector('link[href^="test-pantalla.css"]')||new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='test-pantalla.css?v='+APPV;l.onload=ok;l.onerror=()=>{l.remove();no(new Error())};document.head.appendChild(l)})]).then(x=>x[0]).catch(e=>{opVa=null;throw e});
+async function openPantalla(){run=null;homeBtn.hidden=true;const sesion=()=>!!(NAME&&lsGet('key'));
+  if(sesion()&&!(FS&&FS.bound)){app.innerHTML=esq('Abriendo el Open…');const t0=Date.now();while(!(FS&&FS.bound)&&Date.now()-t0<2e4)await new Promise(ok=>setTimeout(ok,250));if(location.hash!=='#open')return}   // recién entrado, se espera a la conexión
+  if(!OPEN){app.innerHTML=esq('Abriendo el Open…');
+    try{const m=await traeOpen();OPEN=m.crear({app,esc,expl,img:qimg,aviso,sesion,entrar:()=>askName(false),
+      api:(r,d)=>servidorApi('/open'+r,d,'El Open no responde ahora.'),
+      publico:async()=>{let r;try{r=await fetch(API_URL+'/open',{cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'El Open no responde ahora.');return j},
+      leer:k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}},guardar:(k,x)=>lsSet(k,x?JSON.stringify(x):'')})}
+    catch(e){if(location.hash==='#open'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir el Open.</p><button type="button" class="go" id="opOtra">Volver a intentarlo</button>';document.getElementById('opOtra').onclick=openPantalla}return}}
+  if(location.hash==='#open')OPEN.abrir()}
+// En Hoy: la semana antes y el mismo día, el aviso del Open; la semana después, sus resultados.
+function openLinea(k){const f=Dia.proximoOpen(k),a=Dia.sabadoOpen(k),d=(Dia.parse(f)-Dia.parse(k))/864e5;
+  const t=!d?['Hoy es el Open gratis','Hasta las 20:00']:d<=7?['Open gratis · sábado '+(+f.slice(8)),'Con los temas nuevos']:a<k&&Dia.parse(k)-Dia.parse(a)<=7*864e5?['Resultados del Open','Tu puesto y tus fallos']:null;
+  return t?`<a class="cambios" href="#open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg><span>${t[0]}<small>${t[1]}</small></span><i aria-hidden="true">›</i></a>`:''}
 // Mazos de la plataforma (monkey/plataforma.js y servidor/src/mazos.js).
 window.MonkeyMazos=(ruta,datos)=>servidorApi('/mazos'+ruta,datos,'Los mazos no responden ahora.');
 window.MonkeyMazos.paquete=async p=>{const r=await fetch(API_URL+'/mazos/paquete',{method:'POST',body:JSON.stringify(p),cache:'no-store'});/* sin cabeceras propias: así el navegador no hace una petición previa */if(!r.ok)throw new Error('No se han podido traer las imágenes.');return new Uint8Array(await r.arrayBuffer())};
@@ -2818,7 +2836,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
   const gIn=document.getElementById('gIn');
   if(gIn)gIn.onclick=async()=>{gIn.disabled=true;const r=await CUENTA.entrarConGoogle();gIn.disabled=false;
     if(r==='nuevo')return askName('google');if(r==='cancel')return;if(r){const ne=document.getElementById('ne');ne.textContent=r;ne.hidden=false;return}
-    go(oposicion().inicio.slice(1));render()};
+    go(location.hash==='#open'?'open':oposicion().inicio.slice(1));render()};
   const gOut=document.getElementById('gOut');if(gOut)gOut.onclick=e=>{e.preventDefault();salir()};
   const ne=document.getElementById('ne'),nm=document.getElementById('nm'),pn=document.getElementById('pn'),nb=document.getElementById('nb'),sp=document.getElementById('sp');
   if(cn)nm.value=NAME;
@@ -2834,7 +2852,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
     if(gn)r=await CUENTA.estrenarGoogle(name,pin);
     else r=cn?await CUENTA.cambiarNombre(name,pin):change?await CUENTA.cambiarPin(pin):await CUENTA.entrar(name,pin);
     nb.disabled=false;
-    if(r)return err(r);go(change&&!gn?'perfil':oposicion().inicio.slice(1));render()};
+    if(r)return err(r);go(change&&!gn?'perfil':location.hash==='#open'?'open':oposicion().inicio.slice(1));render()};   // quien entra desde el Open vuelve al Open
 }
 let lastPend=null,lastHora=null;
 // Al cambiar la hora se vuelven a pedir al servidor el calendario y las preguntas (por si el calendario ha cambiado)
@@ -2843,7 +2861,7 @@ function recargarDatos(){return BANCO.refrescar()}
    adelantado se pedía antes de tiempo, una sola vez, y había que recargar la página). */
 function repasaHora(){if(!BANK.length)return;const m=madrid(),hk=m.key+'-'+m.hour,cambia=lastHora!==null&&hk!==lastHora;lastHora=hk;if(cambia||sinBajar())recargarDatos().then(chkPend);else chkPend()}
 setInterval(repasaHora,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)repasaHora()});
-function chkPend(){if(!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ&&!['#desempate','#practica','#test'].includes(location.hash))showMaquina();const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
+function chkPend(){if(!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ&&!['#desempate','#practica','#test','#open'].includes(location.hash))showMaquina();const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
 homeBtn.onclick=()=>go(oposicion().inicio.slice(1));
 window.addEventListener('hashchange',render);
 document.getElementById('tabs').addEventListener('click',e=>{if(e.target.closest('a[href="#tarjetas"]')&&location.hash==='#tarjetas'&&GL.sub==='glos'&&window.MonkeyHome)window.MonkeyHome()});
