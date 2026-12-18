@@ -8,7 +8,7 @@ const inicial=h=>h.replace(/^((?:<[^>]*>)*)([aeoy](?= \p{Ll})|(?!(?:km|kg|cm|mm|
 function nota(h){const m=/^\*\s*(?:(Por qué|Ojo|Truco|Dudosa|En la intervención|Por ejemplo):\s*)?([\s\S]*)$/.exec(h.replace(/&nbsp;/g,' ').replace(/<\/?i>/g,'').replace(/(?:\s*<br\s*\/?>)+\s*$/,'').trim());if(!m)return `<div class="n">${h}</div>`;
   return m[1]?`<div class="n con${/^(Ojo|Dudosa)$/.test(m[1])?' ojo':''}${m[1].length>8?' largo':''}"><b>${m[1]}</b><span>${inicial(m[2])}</span></div>`:`<div class="n">${inicial(m[2])}</div>`;}
 // Las tablas y los esquemas anchos van a todo el ancho; las fotos, a su tamaño.
-const imagenes=h=>h.replace(/(?:<br\s*\/?>\s*)+(?=<img)/g,'').replace(/(<img[^>]*) style="max-width: ?min\(92%[^"]*"/g,'$1 data-ancha').replace(/(<img[^>]*) style="max-height: ?260px;[^"]*"/g,'$1');
+const imagenes=h=>h.replace(/(?:<br\s*\/?>\s*)+(?=<img)/g,'').replace(/(<img[^>]*) style="max-width: ?min\(92%(?:, ?(\d+)px)?[^"]*"/g,(m,i,px)=>i+(px?` data-ancha="${px}"`:' data-ancha')).replace(/(<img[^>]*) style="max-height: ?260px;[^"]*"/g,'$1');
 // Devuelve null si la tarjeta no lleva la cabecera de los mazos α: se pinta como siempre.
 export function ficha(html){
   const [del,...resto]=String(html||'').split(/<hr id="?answer"?\s*\/?>/),c=/^\s*([^<]+)<br\s*\/?><span style="font-size: ?14px;[^"]*">([\s\S]*?)<\/span>(?:<br\s*\/?>)+([\s\S]*)$/.exec(del);if(!c)return null;
@@ -22,7 +22,9 @@ export function ficha(html){
     r=r.replace(/<div style="margin:[^"]*">((?:<[^>]*>)*)(?:-|(\d+)\.)\s/g,(m,a,d)=>(d?`<div class="li num" data-n="${d}">`:'<div class="li">')+a)
       .replace(/<div style="margin:[^"]*">/g,'<div class="ln">').replace(/<div style="display: ?flex;[^"]*">/g,'<div class="lado">').replace(/<div style="(?:display: ?table|text-align: ?left);[^"]*">/g,'<div>');
     // Respuesta con una foto detrás: al lado, para que quepa sin desplazarse (en el móvil, debajo).
-    r=imagenes(r).replace(/^(?!<div class="lado">)((?:(?!<img)[\s\S])+)(<img(?![^>]*data-ancha)[^>]*>)$/,'<div class="lado"><div><div>$1</div></div>$2</div>');
+    // Con respuesta corta también van al lado los esquemas de hasta 480 px; los de 640, debajo (Pedro, 18/12).
+    const ancha=/^(corta|frase|media)$/.test(clase)?'data-ancha(?!="(?:[1-3]\\d\\d|4[0-8]\\d)")':'data-ancha';
+    r=imagenes(r).replace(new RegExp(`^(?!<div class="lado">)((?:(?!<img)[\\s\\S])+)(<img(?![^>]*${ancha})[^>]*>)$`),(m,t,img)=>`<div class="lado${/data-ancha/.test(img)?' ancho':''}"><div><div>${t}</div></div>${img}</div>`);
     s+=`<div class="r ${clase}">${r}</div>`;if(n)s+=`<div class="notas">${n[1].split(/<br\s*\/?>(?=\s*(?:<i>\s*)?\*)/).map(nota).join('')}</div>`;}
   return '<div class="f">'+s.replace(/style="color: ?rgb\(([\d, ]+)\);?"/g,(m,x)=>TINTAS[x]?`class="${TINTAS[x]}"`:m)+'</div>';}
 const NOCHE=':root{--i:#e6eeee;--u:#97a8a8;--l:#2f3e3f;--v:#8fc9cb;--a:#f4e08a;--z:#a5e3f0;--m:#e6bdf2;--k:#f29a94}';
@@ -38,6 +40,8 @@ html body.ficha{margin:0!important;font:400 20px/1.45 Barlow,system-ui,sans-seri
 .num{padding-left:40px}.num::before{content:attr(data-n);width:auto;height:auto;background:none;left:0;top:1px;font-size:29px;line-height:1.35;color:var(--v)}
 .f img{display:block;max-width:100%;max-height:340px;border-radius:12px;margin-top:22px}.f img[data-ancha]{width:100%;max-height:none}
 .lado{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);gap:28px;align-items:center}.lado>div:first-child{container-type:inline-size}.corta .lado>div:first-child>div{font-size:min(38px,12cqi)}.frase .lado>div:first-child>div{font-size:min(30px,10cqi)}.lado img{margin:0 0 0 auto}
+/* Esquema al lado de una respuesta corta: el texto ocupa lo justo y el esquema el resto, para que se lea. */
+.lado.ancho{grid-template-columns:fit-content(45%) minmax(0,1fr)}.lado.ancho>div:first-child{container-type:normal}.corta .lado.ancho>div:first-child>div{font-size:38px}.frase .lado.ancho>div:first-child>div{font-size:30px}
 .notas{margin-top:28px;font-size:17.5px;line-height:1.5}.n{border-top:1px solid var(--l);padding:12px 0}.con{display:grid;grid-template-columns:84px minmax(0,1fr)}.con.largo{display:block}.con.largo>b{display:block}.con>b{color:var(--u)}.ojo>b{color:var(--k)}
 /* Los mazos traen «.grande», «.solo-movil» y «.solo-pc» con el corte en 560 px, que aquí también coge al ordenador. */
 @media(min-width:441px){.f .grande{max-width:100%!important;max-height:340px!important}.f .grande[data-ancha]{width:auto}.f .solo-movil{display:none}.f .solo-pc{display:block}}@media(max-width:440px){.f .solo-movil{display:block}.f .solo-pc{display:none}}
