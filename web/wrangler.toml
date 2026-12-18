@@ -7,4 +7,3 @@ workers_dev = true
 [assets]
 directory = "../_web"
 not_found_handling = "404-page"
-html_handling = "none"  # las direcciones siguen igual que en GitHub Pages (privacidad.html, no /privacidad)
