@@ -2259,7 +2259,7 @@ const traeOpen=()=>opVa||=Promise.all([import('./open-pantalla.js?v='+APPV),docu
 async function openPantalla(){run=null;homeBtn.hidden=true;const sesion=()=>!!(NAME&&lsGet('key'));
   if(sesion()&&!(FS&&FS.bound)){app.innerHTML=esq('Abriendo el Open…');const t0=Date.now();while(!(FS&&FS.bound)&&Date.now()-t0<2e4)await new Promise(ok=>setTimeout(ok,250));if(location.hash!=='#open')return}   // recién entrado, se espera a la conexión
   if(!OPEN){app.innerHTML=esq('Abriendo el Open…');
-    try{const m=await traeOpen();OPEN=m.crear({app,esc,expl,img:qimg,aviso,sesion,entrar:()=>askName(false),inicio:()=>go(oposicion().inicio.slice(1)),
+    try{const m=await traeOpen();OPEN=m.crear({app,esc,expl,admin:esAdmin,img:qimg,aviso,sesion,entrar:()=>askName(false),inicio:()=>go(oposicion().inicio.slice(1)),
       api:(r,d)=>servidorApi('/open'+r,d,'El Open no responde ahora.'),
       publico:async()=>{let r;try{r=await fetch(API_URL+'/open',{cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'El Open no responde ahora.');return j},
       leer:k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}},guardar:(k,x)=>lsSet(k,x?JSON.stringify(x):'')})}

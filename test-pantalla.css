@@ -125,3 +125,5 @@ dialog.tt-d{width:min(460px,calc(100vw - 24px));max-height:88dvh;padding:20px;bo
 .opn-ls li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-radius:10px}
 .opn-ls li.yo{background:var(--nvacb)}.opn-ls li.hueco{display:block;text-align:center;color:var(--mut);padding:2px}
 .opn-ls b{text-align:center;font-weight:600}.opn-ls span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.opn-ls em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+.opn-ve{border:0;background:none;color:var(--nvac);font-family:var(--bt);cursor:pointer;min-height:32px;text-decoration:underline;text-underline-offset:3px}
+.opn-ap{list-style:none;margin:12px 0 16px;padding:0;max-height:55vh;overflow:auto;text-align:left}.opn-ap li{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-top:1px solid var(--line)}.opn-ap small{color:var(--mut);white-space:nowrap}

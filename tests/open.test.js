@@ -24,7 +24,7 @@ const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLengt
 const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b64=x=>Buffer.from(x).toString('base64url');
 async function sesion(uid,ahora){const t=b64(JSON.stringify({alg:'RS256',kid:'k1'}))+'.'+b64(JSON.stringify({aud:'test-bombero-7268b',iss:'https://securetoken.google.com/test-bombero-7268b',sub:uid,iat:ahora/1000-10,exp:ahora/1000+3600}));
   return t+'.'+b64(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',par.privateKey,new TextEncoder().encode(t))));}
-const FB={};for(const n of [1,2,3]){FB[`devices/u${n}`]={pid:'p'+n,key:'k'+n};FB[`perfiles/k${n}`]={pid:'p'+n,nombre:'N'+n}}
+const FB={'admins/u9':{pid:'p9'}};for(const n of [1,2,3,9]){FB[`devices/u${n}`]={pid:'p'+n,key:'k'+n};FB[`perfiles/k${n}`]={pid:'p'+n,nombre:'N'+n}}
 globalThis.fetch=async u=>{u=String(u);if(u.includes('/jwk/'))return Response.json({keys:[jwk]});const d=FB[decodeURIComponent(u.split('/documents/')[1])];return d?Response.json({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{stringValue:v}]))}):new Response('',{status:404})};
 async function pide(n,ruta,datos,ahora,est=200){const h=n?{authorization:'Bearer '+await sesion('u'+n,ahora)}:{};
   const r=await srv.fetch(datos?new Request('https://x/open'+ruta,{method:'POST',headers:h,body:JSON.stringify({yo:'p'+n,...datos})}):new Request(`https://x/open${ruta}${ruta.includes('?')?'&':'?'}yo=p${n}`,{headers:h}),env,{},()=>ahora);
@@ -34,6 +34,7 @@ test('servidor: apuntarse antes; examen de 10:00 a 20:00, una vez, sin la buena 
   const d=await pide(0,'',null,H(20,12));assert.equal(d.fecha,'2027-01-30');assert.equal(d.estado,'antes');assert.equal(d.apuntados,0);assert.equal(d.abre,H(30,10));
   await pide(0,'/apuntar',{},H(20,12),401);assert.deepEqual(await pide(1,'/apuntar',{},H(20,12)),{apuntados:1,apuntado:true});await pide(1,'/apuntar',{},H(21,12));
   assert.equal((await pide(1,'',null,H(20,12))).apuntado,true);assert.equal((await pide(2,'',null,H(20,12))).apuntado,false);
+  await pide(1,'/apuntados',null,H(20,12),403);const ap=await pide(9,'/apuntados',null,H(20,12));assert.deepEqual(ap.lista.map(x=>[x.nombre,x.empezo]),[['N1',false]],'el administrador ve quién se ha apuntado');
   await pide(1,'/empezar',{},H(30,9,59),409);
   const e=await pide(1,'/empezar',{},H(30,10,30));assert.equal(e.preguntas.length,95);assert.equal(new Set(e.preguntas.map(q=>q.id)).size,95);
   for(const q of e.preguntas)assert.deepEqual(Object.keys(q).sort(),['id','o','q','t'],'ni la buena, ni la explicación, ni la fuente');
