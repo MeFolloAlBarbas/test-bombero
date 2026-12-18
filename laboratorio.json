@@ -352,6 +352,30 @@
    "dice": "Que las sustancias con pH por encima de 7 son ácidas y las de pH por debajo de 7, bases.",
    "real": "Es al revés: pH menor de 7 = ácido; mayor de 7 = básico (el propio manual lo dibuja bien en la pág. 67).",
    "id": 3926
+  },
+  {
+   "t": "Cifras del número de peligro: lista corrida un puesto",
+   "tema": "NRBQ",
+   "m": "Bloque II - Tema 18 - Riesgo NRBQ",
+   "p": 52,
+   "dice": "La lista general del NIP empieza en el 1 (emanación de gases) y pone el 3 como sólido inflamable.",
+   "real": "En el ADR la lista empieza en el 2 (gases): 3 líquido inflamable, 4 sólido inflamable, 5 comburente, 6 tóxico, 7 radiactivo, 8 corrosivo, 9 reacción violenta espontánea."
+  },
+  {
+   "t": "Dispositivo tipo C en la cuerda de seguridad",
+   "tema": "Trabajos en altura",
+   "m": "Bloque II - Temas 07 y 08 - Trabajos verticales (Manual ANETVA) - Cap. III",
+   "p": 44,
+   "dice": "El dispositivo tipo C se instala en la cuerda de seguridad.",
+   "real": "El dispositivo tipo C (descensor) se instala en la cuerda de trabajo."
+  },
+  {
+   "t": "Llegada de la avispa asiática a Europa",
+   "tema": "Apícola",
+   "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
+   "dice": "Que la avispa asiática penetró en el sur de Europa en la primera década del siglo XX y que en España está en País Vasco y Navarra.",
+   "real": "Llegó a Francia hacia 2004 (primera década del siglo XXI) y hoy está extendida por buena parte del norte peninsular. No se ha preguntado.",
+   "p": 24
   }
  ],
  "nor": [
