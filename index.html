@@ -2792,10 +2792,9 @@ function answerYa(o){
     const {k,h}=run.ctx;
     const today=madrid().key;
     if(k!==today){app.innerHTML='<p class="empty">Este día ya ha terminado: la pregunta solo se podía responder ese día.</p>';return}
-    if((S.daily[k]||{})[h]){go('dia-'+k);return}
-    const esc=!!(S.gasto||{})['esc-'+k+'-'+h];
-    if(esc&&!blank&&!ok){run.escFail=true}
-    const ent={id:q.id,a:blank||run.escFail?null:o,t:Date.now()};if(run.escFail)ent.wa=o;if(esc)ent.esc=1;if(run.sab)ent.sab=run.sab.fromName;
+    const ent=Dia.responder(S.daily,k,h,{id:q.id,opcion:o,correcta:q.c,escudo:!!(S.gasto||{})['esc-'+k+'-'+h],sab:run.sab?.fromName});
+    if(!ent){go('dia-'+k);return}
+    if(ent.wa!==undefined)run.escFail=true;
     S.daily[k]=Object.assign({},S.daily[k],{[h]:ent});
     if(run.sab)marcarSabotaje(run.sab,q.id,blank?'bl':run.escFail?'esc':ok?'ok':'ko');
 

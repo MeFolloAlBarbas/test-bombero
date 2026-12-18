@@ -78,3 +78,14 @@ test('racha: salta domingos y días sin plan, y hoy sin acabar no la rompe', () 
   assert.equal(D.racha('2026-12-10', { cuenta, hecho }), 2);
   assert.equal(D.racha('2026-12-10', { cuenta: () => true, hecho: () => false }), 0);
 });
+
+test('responder una hora: la entrada que se guarda, con escudo y sin segunda respuesta', () => {
+  const r = (daily, x) => Dia.responder(daily, '2026-12-18', 10, { id: 'q1', correcta: 2, ahora: 5, ...x });
+  assert.deepEqual(r({}, { opcion: 2 }), { id: 'q1', a: 2, t: 5 });
+  assert.deepEqual(r({}, { opcion: null }), { id: 'q1', a: null, t: 5 }, 'en blanco');
+  assert.deepEqual(r({}, { opcion: 1, escudo: true }), { id: 'q1', a: null, t: 5, wa: 1, esc: 1 }, 'el escudo salva el fallo');
+  assert.deepEqual(r({}, { opcion: 2, escudo: true }), { id: 'q1', a: 2, t: 5, esc: 1 }, 'con escudo y acierto, cuenta el acierto');
+  assert.deepEqual(r({}, { opcion: 0, sab: 'Ana' }), { id: 'q1', a: 0, t: 5, sab: 'Ana' });
+  assert.equal(r({ '2026-12-18': { 10: { id: 'q1', a: 1 } } }, { opcion: 2 }), null, 'ya respondida (aquí o en otro dispositivo)');
+  assert.equal(Dia.resultado(r({}, { opcion: 1, escudo: true }), { c: 2 }).clase, 'bl');
+});
