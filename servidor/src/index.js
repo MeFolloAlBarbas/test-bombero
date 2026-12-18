@@ -7,7 +7,7 @@ import { atenderTest } from './test.js'; // /test: simulacros y preguntas por te
 import '../../dia.js'; // deja globalThis.Dia: las mismas reglas de horas que la web
 import '../../ranking.js'; // deja globalThis.Ranking: cuándo está abierto el desempate
 const Dia = globalThis.Dia;
-const ORIGENES = ['https://mefolloalbarbas.github.io', 'http://localhost:8801'];
+const ORIGENES = ['https://mefolloalbarbas.es', 'https://mefolloalbarbas.github.io', 'http://localhost:8801'];
 
 const FMT = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' });
 export function madrid(ms = Date.now()) {

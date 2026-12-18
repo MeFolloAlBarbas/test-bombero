@@ -14,6 +14,8 @@ test('/datos solo devuelve preguntas ya salidas',async()=>{
   const env={DB:{prepare:sql=>({all:async()=>({results:sql.startsWith('SELECT fecha')?filas:[]}),bind:arr=>({all:async()=>({results:JSON.parse(arr).map(id=>({j:JSON.stringify(preg(id))}))})})})}};
   const res=await srv.fetch(new Request('https://x/datos',{headers:{origin:'https://mefolloalbarbas.github.io'}}),env,{},()=>Date.UTC(2026,11,11,9,30)); // 10:30 en Madrid
   assert.equal(res.headers.get('access-control-allow-origin'),'https://mefolloalbarbas.github.io');
+  const nueva=await srv.fetch(new Request('https://x/salud',{headers:{origin:'https://mefolloalbarbas.es'}}),env);
+  assert.equal(nueva.headers.get('access-control-allow-origin'),'https://mefolloalbarbas.es');
   const d=await res.json();const ids=d.banco.map(q=>q.id).sort((a,b)=>a-b);
   assert.deepEqual(ids,[1,2,3,4,5,6,7,8,9,10,11,12,21,22]);assert.equal(d.hoy,'2026-12-11');
   const d2=await (await srv.fetch(new Request('https://x/datos?desde=2026-12-11'),env,{},()=>Date.UTC(2026,11,11,9,30))).json();
