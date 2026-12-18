@@ -1451,7 +1451,8 @@ function startSyncWhenReady(){clearTimeout(syncWait);if(sync||!root)return;if(al
   if(!ctx.fs||!ctx.db||!ctx.pid||(dbUser&&dbUser!==scopedUser(ctx))){setSyncState(ctx.pid?'waiting':'off');syncWait=setTimeout(startSyncWhenReady,syncTries++<120?5000:60000);return;}
   (async()=>{const deviceId=(await getOne(db,'meta','deviceId'))?.value||'device';
     // 18/12: la sincronización nueva (Cloudflare, sin escucha en tiempo real), de momento solo en la cuenta de Pedro y sin espacios aparte.
-    const nube=!ctx.scope&&esDueno(ctx)&&window.MonkeyNube?window.MonkeyNube:null;
+    // Si otro dispositivo de la misma cuenta ya se pasó, este también (si no, lo que estudiara aquí no llegaría a los demás).
+    let nube=null;if(!ctx.scope&&window.MonkeyNube){if(esDueno(ctx))nube=window.MonkeyNube;else try{if((await window.MonkeyNube('/cambios?mira=1')).hay)nube=window.MonkeyNube;}catch(e){}}
     sync=createSync({getDb:()=>db,ctx:nube?{...ctx,nube}:ctx,deviceId,getCache:()=>cache,reload:loadCache,onStatus:setSyncState,onRemote:onRemoteChanges});await sync.start();})().catch(e=>{console.warn('[Monkey] sincronización:',e);setSyncState('error');}).then(()=>alDiaPlataforma()).catch(e=>console.warn('[Monkey] mazos de la plataforma:',e));}
 window.MonkeySyncNow=()=>sync?.flushNow();
 // Pestaña «Monkey» pulsada estando ya en Monkey: a la biblioteca. Si estás editando, primero pregunta.

@@ -38,6 +38,7 @@ export async function atenderMonkey(req, env, { ahora, responder, cabeceras = {}
       const v = Math.max(0, Number(url.searchParams.get('v')) || 0);
       // Cada pocos minutos pregunta cada dispositivo: aquí se lee 1 fila (la cuenta de la persona) más los envíos nuevos.
       let base = await db.prepare('SELECT hasta, n, t0 FROM mk_cuenta WHERE pid = ?1').bind(pid).first();
+      if (url.searchParams.has('mira')) return responder({ hay: !!base });   // ¿esta cuenta ya está en la nube? (para que todos sus dispositivos se pasen)
       if (base?.n && (base.n >= JUNTAR_CON || ahora - base.t0 > JUNTAR_TRAS)) base = { hasta: await juntar(db, pid, ahora), n: 0 };
       const foto = !!base && v < base.hasta, desde = foto ? base.hasta : v;
       const { results } = await db.prepare('SELECT v, dev, e FROM mk_envios WHERE pid = ?1 AND v > ?2 ORDER BY v').bind(pid, desde).all();
