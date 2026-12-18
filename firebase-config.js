@@ -1,7 +1,8 @@
 // Configuración del proyecto de Firebase "test-bombero" (no es secreta: es normal que esté en la web).
 self.FIREBASE_CONFIG = {
   apiKey: "AIzaSyCem2ajTMgsxbusuG4hX8MHe7HnL-s3zGE",
-  authDomain: "test-bombero-7268b.firebaseapp.com",
+  // En mefolloalbarbas.es, Google enseña ese nombre al entrar: el Worker de la web pasa /__/ a firebaseapp.com (web/src/index.js).
+  authDomain: self.location && self.location.hostname === "mefolloalbarbas.es" ? "mefolloalbarbas.es" : "test-bombero-7268b.firebaseapp.com",
   projectId: "test-bombero-7268b",
   storageBucket: "test-bombero-7268b.firebasestorage.app",
   messagingSenderId: "546272558520",
