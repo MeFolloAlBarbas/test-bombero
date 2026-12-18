@@ -407,6 +407,26 @@
     "1707067963256414": "1519105623520233",
     "4222846165211981": "3826478397273211"
    }
+  },
+  {
+   "version": "1.3",
+   "fecha": "2026-12-18",
+   "tipo": "menor",
+   "motivo": "Contacto directo (fase-fase, fase-neutro, fase-tierra y neutro-tierra): el dibujo, al lado de la respuesta (Pedro, 18/12)",
+   "cuentas": {
+    "activas": 613
+   },
+   "añadidas": [],
+   "modificadas": [
+    "2150424429760811",
+    "3157644260145826",
+    "3605826695373076",
+    "4039346550438928"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
