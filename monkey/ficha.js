@@ -22,9 +22,10 @@ export function ficha(html){
     r=r.replace(/<div style="margin:[^"]*">((?:<[^>]*>)*)(?:-|(\d+)\.)\s/g,(m,a,d)=>(d?`<div class="li num" data-n="${d}">`:'<div class="li">')+a)
       .replace(/<div style="margin:[^"]*">/g,'<div class="ln">').replace(/<div style="display: ?flex;[^"]*">/g,'<div class="lado">').replace(/<div style="(?:display: ?table|text-align: ?left);[^"]*">/g,'<div>');
     // Respuesta con una foto detrás: al lado, para que quepa sin desplazarse (en el móvil, debajo).
-    // Con respuesta corta también van al lado los esquemas de hasta 480 px; los de 640, debajo (Pedro, 18/12).
-    const ancha=/^(corta|frase|media)$/.test(clase)?'data-ancha(?!="(?:[1-3]\\d\\d|4[0-8]\\d)")':'data-ancha';
-    r=imagenes(r).replace(new RegExp(`^(?!<div class="lado">)((?:(?!<img)[\\s\\S])+)(<img(?![^>]*${ancha})[^>]*>)$`),(m,t,img)=>`<div class="lado${/data-ancha/.test(img)?' ancho':''}"><div><div>${t}</div></div>${img}</div>`);
+    // Con respuesta corta también van al lado los esquemas y fotos de hasta 480 px (Pedro, 18/12). Debajo quedan los de 640
+    // y las tablas (archivos «tab…»), que al lado no se leerían.
+    const ancha=/^(corta|frase|media)$/.test(clase)?'data-ancha(?!="(?:[1-3]\\d\\d|4[0-8]\\d)")|src="(?:monkey-media:)?tab[^"]*"[^>]*data-ancha':'data-ancha';
+    r=imagenes(r).replace(new RegExp(`^(?!<div class="lado">)((?:(?!<img)[\\s\\S])+)(<img(?![^>]*(?:${ancha}))[^>]*>)$`),(m,t,img)=>`<div class="lado${/data-ancha/.test(img)?' ancho':''}"><div><div>${t}</div></div>${img}</div>`);
     s+=`<div class="r ${clase}">${r}</div>`;if(n)s+=`<div class="notas">${n[1].split(/<br\s*\/?>(?=\s*(?:<i>\s*)?\*)/).map(nota).join('')}</div>`;}
   return '<div class="f">'+s.replace(/style="color: ?rgb\(([\d, ]+)\);?"/g,(m,x)=>TINTAS[x]?`class="${TINTAS[x]}"`:m)+'</div>';}
 const NOCHE=':root{--i:#e6eeee;--u:#97a8a8;--l:#2f3e3f;--v:#8fc9cb;--a:#f4e08a;--z:#a5e3f0;--m:#e6bdf2;--k:#f29a94}';
@@ -42,6 +43,8 @@ html body.ficha{margin:0!important;font:400 20px/1.45 Barlow,system-ui,sans-seri
 .lado{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);gap:28px;align-items:center}.lado>div:first-child{container-type:inline-size}.corta .lado>div:first-child>div{font-size:min(38px,12cqi)}.frase .lado>div:first-child>div{font-size:min(30px,10cqi)}.lado img{margin:0 0 0 auto}
 /* Esquema al lado de una respuesta corta: el texto ocupa lo justo y el esquema el resto, para que se lea. */
 .lado.ancho{grid-template-columns:fit-content(45%) minmax(0,1fr)}.lado.ancho>div:first-child{container-type:normal}.corta .lado.ancho>div:first-child>div{font-size:38px}.frase .lado.ancho>div:first-child>div{font-size:30px}
+/* Esquema muy apaisado (más de 1,5 veces ancho que alto; lo marca el puente): al lado se leería pequeño, así que va debajo. */
+.lado.ancho:has(img[data-apaisada]){display:block}.lado.ancho:has(img[data-apaisada])>div:first-child>div{font-size:inherit}.f .lado.ancho:has(img[data-apaisada]) img{margin:22px 0 0}
 .notas{margin-top:28px;font-size:17.5px;line-height:1.5}.n{border-top:1px solid var(--l);padding:12px 0}.con{display:grid;grid-template-columns:84px minmax(0,1fr)}.con.largo{display:block}.con.largo>b{display:block}.con>b{color:var(--u)}.ojo>b{color:var(--k)}
 /* Los mazos traen «.grande», «.solo-movil» y «.solo-pc» con el corte en 560 px, que aquí también coge al ordenador. */
 @media(min-width:441px){.f .grande{max-width:100%!important;max-height:340px!important}.f .grande[data-ancha]{width:auto}.f .solo-movil{display:none}.f .solo-pc{display:block}}@media(max-width:440px){.f .solo-movil{display:block}.f .solo-pc{display:none}}
