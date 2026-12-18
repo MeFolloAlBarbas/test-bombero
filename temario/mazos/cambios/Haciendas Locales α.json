@@ -61,6 +61,22 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.3",
+   "fecha": "2026-12-18",
+   "tipo": "menor",
+   "motivo": "Ley 9/2025: tasa por circular en zonas de bajas emisiones (art. 20.3.v)",
+   "cuentas": {
+    "activas": 77
+   },
+   "añadidas": [
+    "4479002990606140"
+   ],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {}
   }
  ]
 }
