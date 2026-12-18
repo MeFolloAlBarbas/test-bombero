@@ -2031,11 +2031,11 @@ function history(){
 function tarjetasLista(){
   const vistos=new Set(),L=[];
   for(const k of Object.keys(S.daily).sort().reverse())for(const h of Object.keys(S.daily[k]).sort((a,b)=>b-a)){
-    const d=S.daily[k][h],q=byId(d.id);if(!q||vistos.has(q.id))continue;
+    const d=S.daily[k][h],q=byId(d.id);if(!q||q.fuera||vistos.has(q.id))continue;   // fuera: ya no entra en el temario (bases del 18/12/2026)
     const tu=Dia.resultado(d,q).tu;if(tu===q.c)continue;
     vistos.add(q.id);L.push({q,tu,k,t:parse(k)+(+h)*36e5,g:guardada(q.id)})}
   const resp={};for(const k in S.daily)for(const h in S.daily[k]){const d=S.daily[k][h];resp[d.id]=d.wa!==undefined?d.wa:d.a}
-  for(const id in S.guard||{}){const t=S.guard[id];if(t<=0||vistos.has(+id))continue;const q=byId(+id);if(!q)continue;
+  for(const id in S.guard||{}){const t=S.guard[id];if(t<=0||vistos.has(+id))continue;const q=byId(+id);if(!q||q.fuera)continue;
     if(!(q.id in resp)&&pendienteHoyOFuturo(q.id))continue;vistos.add(q.id);L.push({q,tu:resp[q.id],t,g:true,nr:!(q.id in resp)})}
   return L.sort((a,b)=>b.t-a.t)}
 const TJ={idx:0};
