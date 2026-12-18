@@ -17,10 +17,10 @@ export async function generar(origen,destino,{indice=lee('temario/mazos/indice.j
     salen.push(await publicar(a,nombre,ficha));}
   pon('mazos.json',salen);pon('oficiales.json',oficiales);
   // Demo (Pedro, 18/12): un mazo aparte con las tarjetas de temario/mazos/demo.json, que puede probar cualquiera. Se monta como un .apkg más,
-  // con fecha y mazo fijos para que su clave no cambie al volver a publicar.
+  // con fecha y mazo fijos para que su clave no cambie al volver a publicar; al subir su versión cambia la clave y Monkey cambia la demo entera.
   if(demo){const L=demo.ids.map(String),falta=L.filter(id=>!todas.has(id));if(falta.length)throw new Error(`Demo: no están en ningún mazo ${falta.join(', ')}.`);
     const sel=L.map(id=>todas.get(id)),media=[...new Map(sel.flatMap(x=>x.m).map(m=>[m.name,m])).values()];
-    const {blob}=await exportApkg({deckIds:new Set(['demo']),decks:[{id:'demo',name:'Demo',sourceDeckId:'18122026'}],cards:sel.map(({c},i)=>({...c,deckId:'demo',sourceOrder:i})),
+    const {blob}=await exportApkg({deckIds:new Set(['demo']),decks:[{id:'demo',name:'Demo',sourceDeckId:'1812'+String(demo.version||'1.0').replace(/\D/g,'')}],cards:sel.map(({c},i)=>({...c,deckId:'demo',sourceOrder:i})),
       notes:[...new Map(sel.map(x=>[x.n.id,x.n])).values()],templates:[...new Map(sel.flatMap(x=>x.t).map(t=>[t.id,t])).values()],
       media,getMedia:async id=>media.find(m=>m.id===id).blob,today:'2026-12-18'});
     const a=await analyzeAnkiFile(new File([blob],'Demo.apkg'));if(a.cards.length!==L.length)throw new Error(`Demo: salen ${a.cards.length} tarjetas de ${L.length}.`);
