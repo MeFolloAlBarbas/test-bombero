@@ -19,8 +19,9 @@ const TST={acceso:false,cae:false,tandas:[],pide(ruta,b){if(ruta==='')return TST
 // Mazos (18/12): solo la demo, hecha con mazo.apkg por el mismo script que el despliegue. Quien no tiene los mazos ve la demo y nada más.
 const {generar}=await import('../../scripts/mazos-servidor.mjs'),{analyzeAnkiFile}=await import('../../monkey/anki-import.js'),PUB=fs.mkdtempSync(path.join((await import('node:os')).tmpdir(),'demo-'));
 {const n=(await analyzeAnkiFile(new File([fs.readFileSync(MAZO)],'mazo.apkg'))).cards;fs.copyFileSync(MAZO,path.join(PUB,'Mazo α.apkg'));
-  await generar(PUB,path.join(PUB,'pub'),{elegidos:[],indice:[{nombre:'Mazo α.apkg',mazo:'Mazo α',tipo:'principal',tarjetas:n.length}],demo:{ids:n.slice(0,5).map(c=>c.sourceCardId)}});}
-const MZ={demo:JSON.parse(fs.readFileSync(path.join(PUB,'pub/demo.json'))),lee:f=>fs.readFileSync(path.join(PUB,'pub',f)),pide(ruta,b){const sk=MZ.demo.sk;
+  await generar(PUB,path.join(PUB,'pub'),{elegidos:[],indice:[{nombre:'Mazo α.apkg',mazo:'Mazo α',tipo:'principal',tarjetas:n.length}],demo:{ids:n.slice(0,5).map(c=>c.sourceCardId)}});
+  await generar(PUB,path.join(PUB,'pub2'),{elegidos:[],indice:[{nombre:'Mazo α.apkg',mazo:'Mazo α',tipo:'principal',tarjetas:n.length}],demo:{version:'1.1',ids:n.slice(5,12).map(c=>c.sourceCardId)}});}   // otra versión: 7 tarjetas
+const MZ={dir:'pub',demo:JSON.parse(fs.readFileSync(path.join(PUB,'pub/demo.json'))),lee:f=>fs.readFileSync(path.join(PUB,MZ.dir,f)),pide(ruta,b){const sk=MZ.demo.sk;
   if(ruta==='')return {json:{acceso:false,mazos:[],demo:MZ.demo}};if(ruta.startsWith('/lista'))return {json:JSON.parse(MZ.lee(sk+'/lista.json'))};
   if(ruta==='/tarjetas'){const d=JSON.parse(MZ.lee(sk+'/bloques.json')),t={};for(const id of b.ids)if(id in d)t[id]=JSON.parse(MZ.lee(`${sk}/b${d[id]}.json`))[id];
     const f=[...new Set(Object.values(t).flatMap(c=>(c.m||[]).map(m=>m.s)))];return {json:{tarjetas:t,paquetes:f.length?[{l:f,e:Date.now()+9e5,f:'0'.repeat(64)}]:[]}};}
@@ -73,7 +74,7 @@ await paso('sin los mazos del temario, las tres puertas salen cerradas',async()=
   // La demo, debajo de las puertas: «Probar demo» la pone y la abre; con la ficha de los mazos de Pedro (Pedro, 18/12).
   assert.equal(await pc.g.locator('.mk-demo').count(),0,'sin «?demo», la demo aún no sale');
   await pc.g.evaluate(()=>localStorage.setItem('mk-demo','1'));await pc.accion('library');await pc.g.waitForSelector('.mk-demo [data-action=demo]');
-  await pc.limpia();await pc.g.click('.mk-demo [data-action=demo]');await pc.g.waitForSelector('.mk-reveal');await pc.accion('library');await pc.g.waitForSelector('.mk-demo [data-action=study-deck]');assert.ok(await pc.g.evaluate(()=>document.querySelector('.mk-demo').compareDocumentPosition(document.querySelector('.mk-puertas'))&Node.DOCUMENT_POSITION_FOLLOWING),'arriba, antes de las puertas');
+  await pc.limpia();await pc.g.click('.mk-demo [data-action=demo]');await pc.g.waitForSelector('.mk-reveal');await pc.accion('library');await pc.g.waitForSelector('.mk-demo .mk-b-n');assert.ok(await pc.g.evaluate(()=>document.querySelector('.mk-demo').compareDocumentPosition(document.querySelector('.mk-puertas'))&Node.DOCUMENT_POSITION_FOLLOWING),'arriba, antes de las puertas');
   assert.match(await pc.texto('.mk-demo'),/Probar demo/);assert.equal(await pc.g.locator('.mk-deck-row').count(),0,'la demo no sale entre los mazos');assert.deepEqual(await cerradas(),PROXIMAMENTE,'ni abre las puertas');
   await pc.importa();await pc.g.waitForSelector('.mk-puerta');assert.deepEqual(await cerradas(),PROXIMAMENTE,'un mazo propio no las abre');
   const nombre=await pc.g.evaluate(()=>document.querySelector('.mk-deck-name').innerText.trim().toLowerCase()),orden=o=>pc.g.evaluate(o=>localStorage.setItem('mk-orden-temas',JSON.stringify(o)),o);
@@ -86,7 +87,11 @@ await paso('sin los mazos del temario, las tres puertas salen cerradas',async()=
   assert.equal(await pc.g.locator('.mk-puerta:not([disabled])').count(),1,'un mazo colgado entra en su puerta');assert.equal(await pc.g.locator('.mk-deck-row').count(),0);
   // «Ver como alumno» (Pedro, 18/12): otra colección, sin el temario y con la demo; al volver, su Monkey sigue igual.
   await pc.limpia();await pc.accion('alumno');await pc.g.waitForSelector('.mk-alumno');assert.deepEqual(await cerradas(),PROXIMAMENTE,'como alumno, puertas cerradas');assert.equal(await pc.g.locator('.mk-deck-row').count(),0,'sin sus mazos');
-  await pc.limpia();await pc.g.click('.mk-demo [data-action=demo]');await pc.g.waitForSelector('.mk-reveal');await pc.accion('library');await pc.g.waitForSelector('.mk-demo [data-action=study-deck]');
+  await pc.limpia();await pc.g.click('.mk-demo [data-action=demo]');await pc.g.waitForSelector('.mk-reveal');await pc.accion('library');await pc.g.waitForSelector('.mk-demo .mk-b-n');
+  // Se publica otra versión de la demo: al volver a abrir, «Probar demo» espera a cambiarla y abre la nueva (Pedro, 18/12: «no me deja entrar»).
+  MZ.dir='pub2';MZ.demo=JSON.parse(MZ.lee('demo.json'));await pc.g.reload();await pc.g.waitForTimeout(2000);await pc.limpia();await pc.monkey();await pc.g.waitForSelector('.mk-alumno');
+  await pc.limpia();await pc.g.click('.mk-demo [data-action=demo]');await pc.g.waitForSelector('.mk-reveal');await pc.accion('library');await pc.g.waitForSelector('.mk-demo .mk-b-n');
+  assert.equal(await pc.g.evaluate(()=>[...document.querySelectorAll('.mk-demo .mk-b-n span')].reduce((a,x)=>a+Number(x.textContent),0)),7,'la demo nueva, con sus 7');MZ.dir='pub';MZ.demo=JSON.parse(MZ.lee('demo.json'));
   await pc.limpia();await pc.accion('alumno');await pc.g.waitForSelector('.mk-puerta:not([disabled])');assert.equal(await pc.g.locator('.mk-alumno, .mk-demo').count(),0,'de vuelta, sin la demo');assert.equal(await pc.g.locator('.mk-puerta:not([disabled])').count(),1);
   if(process.env.CAPTURA)await pc.g.screenshot({path:process.env.CAPTURA});
   await adm(false);await pinta();assert.deepEqual(await cerradas(),PROXIMAMENTE);await orden({});await pc.g.unroute('**/indice.json*');sinErrores();});
