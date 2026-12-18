@@ -1,7 +1,7 @@
 // Pestaña Test (17/12/2026): simulacro de 90 y preguntas por temas. Qué preguntas tocan y cuánto puntúan lo decide el servidor
 // (servidor/src/test.js) con las reglas de test-reglas.js; aquí se elige, se responde y se repasa.
 // La tanda abierta vive en este navegador y se guarda en cada respuesta; si al acabar no hay conexión, queda en cola y se envía después.
-import {BLOQUES,TEMAS,CUANTAS,MINUTOS,PREGUNTAS,corregir} from './test-reglas.js?v=1797599345';
+import {BLOQUES,TEMAS,CUANTAS,MINUTOS,PREGUNTAS,corregir} from './test-reglas.js?v=1797599685';
 
 const L='ABC',ic=(d,w=24)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IZ=ic('<path d="m15 5-7 7 7 7"/>'),DE=ic('<path d="m9 5 7 7-7 7"/>'),X=ic('<path d="M6 6l12 12M18 6 6 18"/>'),OK=ic('<path d="m5 12 5 5 9-10"/>',16),CH=ic('<path d="m9 6 6 6-6 6"/>',18),FL=ic('<path d="M6 21V4h12l-2.5 4L18 12H6"/>'),MP=ic('<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',20);
