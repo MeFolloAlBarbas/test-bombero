@@ -129,6 +129,31 @@
    "importantes": [],
    "retiradas": [],
    "sustituidas": {}
+  },
+  {
+   "version": "1.5",
+   "fecha": "2026-12-18",
+   "tipo": "menor",
+   "motivo": "RD 164/2025 (bases del 18/12/2026): uso Almacén, alquiler de trasteros, autoservicio y tabla 1.1 con uso principal Almacén",
+   "cuentas": {
+    "activas": 331
+   },
+   "añadidas": [
+    "23282760274572",
+    "2793753086508433",
+    "3132015015127888",
+    "3629836630027155",
+    "3699158562389481",
+    "3877352171422891",
+    "4295476817611324",
+    "4307191809999407",
+    "630109342220327",
+    "942391725890685"
+   ],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {}
   }
  ]
 }
