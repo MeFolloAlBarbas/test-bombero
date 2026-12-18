@@ -13,6 +13,11 @@ export async function preparar(stripe, escribirSecreto) {
     await stripe('prices', { currency: 'eur', unit_amount: String(centimos), 'recurring[interval]': 'month', lookup_key: clave, tax_behavior: 'inclusive', 'product_data[name]': nombre });
     console.log(`Precio ${clave}: creado (${centimos / 100} € al mes)`);
   }
+  // IVA 21 % incluido en el precio: así los recibos separan base e IVA (factura simplificada; el cliente es un particular).
+  if (!(await stripe('tax_rates', { active: 'true', limit: '100' }, 'GET')).data.some(t => t.metadata?.app === 'test-bombero')) {
+    await stripe('tax_rates', { display_name: 'IVA', percentage: '21', inclusive: 'true', country: 'ES', jurisdiction: 'ES', description: 'IVA general', 'metadata[app]': 'test-bombero' });
+    console.log('IVA 21 % incluido: creado');
+  }
   if (!(await stripe('billing_portal/configurations', { limit: '20' }, 'GET')).data.some(c => c.metadata?.app === 'test-bombero')) {
     await stripe('billing_portal/configurations', { 'metadata[app]': 'test-bombero', 'business_profile[headline]': 'Test Bombero Madrid',
       'features[subscription_cancel][enabled]': 'true', 'features[subscription_cancel][mode]': 'at_period_end',

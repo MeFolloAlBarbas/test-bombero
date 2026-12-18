@@ -941,6 +941,7 @@ button.cara{position:relative;min-height:0;padding:0;margin:0;border:0;backgroun
 .sus-ren{margin:6px 0 12px;font:14.5px var(--bt);color:var(--mut);font-variant-numeric:tabular-nums}
 .sus-fil{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:500 15.5px var(--bt);text-align:left}
 .sus-fil.rojo{color:var(--kot)}.sus-fil span{color:var(--mut);font-size:20px}
+.hac>div{min-height:60px;flex-wrap:wrap}.hac small{display:block;width:100%;order:3;margin:-12px 0 10px;font-size:12.5px;color:var(--mut)}.hac>div>span{font-variant-numeric:tabular-nums;color:var(--ink)}
 .pf-acc{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1px;border:1px solid var(--line);border-radius:14px;background:var(--line);overflow:hidden}.pf-acc:has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:1fr 1fr}.pf-acc:has(>:nth-child(4))>:last-child:nth-child(odd){grid-column:1/-1}
 .pf-acc>*{display:grid;place-items:center;min-height:48px;box-sizing:border-box;padding:4px;border:0;border-radius:0;background:var(--surf);color:var(--ink);font:500 14.5px/1.2 var(--bt);text-align:center;text-decoration:none}
 .pf-acc .sal{color:var(--kot)}
@@ -2266,6 +2267,17 @@ async function pintaSus(prot){const el=document.getElementById('pfSus');if(!el)r
     <p class="sus-seguro">${I_CANDADO}Pago seguro con Stripe · Baja cuando quieras</p>`;
   for(const x of el.querySelectorAll('.sus-seg button'))x.onclick=()=>{elegido=x.dataset.p;for(const y of el.querySelectorAll('.sus-seg button'))y.setAttribute('aria-checked',String(y===x));document.getElementById('susFicha').innerHTML=ficha()};
   const b=document.getElementById('susVa'),ok=document.getElementById('susOk');if(ok)ok.onchange=()=>{b.disabled=!ok.checked};if(b)b.onclick=()=>va(b,'/empezar',{producto:elegido,acepto:ok.checked})()}
+// Hacienda (18/12): lo cobrado en Stripe por trimestre, con las casillas del 303 (IVA) y del 130 (IRPF, acumulado del año).
+async function panelHacienda(t){const el=document.getElementById('panHac');if(!el)return;const [a,m]=madrid().key.split('-').map(Number),hoy=`${a}-${Math.ceil(m/3)}`;t=t||hoy;
+  const opts=[];for(let y=a,q=Math.ceil(m/3),i=0;i<6;i++){opts.push(`${y}-${q}`);if(--q===0){q=4;y--}}
+  const eur=c=>(c/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+'\u00a0€',fila=(n,v,c)=>`<div>${n}${c?`<small>${c}</small>`:''}<span>${eur(v)}</span></div>`;
+  el.innerHTML=`<select id="hacT" aria-label="Trimestre" style="margin:0 0 14px">${opts.map(o=>`<option value="${o}"${o===t?' selected':''}>${o.split('-')[1]}.º trimestre de ${o.split('-')[0]}</option>`).join('')}</select><p class="note">Cargando…</p>`;
+  document.getElementById('hacT').onchange=e=>panelHacienda(e.target.value);
+  let r;try{r=await pagoApi('/hacienda?t='+t)}catch(e){el.querySelector('.note').textContent=e.message;return}
+  const {trimestre:q,anio:y}=r;
+  el.querySelector('.note').outerHTML=`<h3>IVA del trimestre · modelo 303</h3><div class="pf-lista hac">${fila('Cobrado',q.cobrado,'IVA incluido')}${q.devuelto?fila('Devuelto',-q.devuelto):''}${fila('Base imponible al 21 %',q.base,'Casilla 07')}${fila('IVA repercutido',q.iva,'Casilla 09')}</div>
+  <h3>IRPF desde el 1 de enero · modelo 130</h3><div class="pf-lista hac">${fila('Ingresos',y.base,'Casilla 01')}${fila('Comisiones de Stripe',y.comisiones,'Súmalas en la casilla 02, con la cuota de autónomo y tus otros gastos')}</div>
+  <p class="note">Sale de Stripe en el momento. Comprueba cada casilla al rellenar el modelo.</p>`}
 // ===== Test (17/12): la pantalla está en test-pantalla.js; a quien tiene acceso se le descarga nada más cargar la web. =====
 const testApi=(ruta,datos)=>servidorApi('/test'+ruta,datos,'Test no responde ahora.');
 let TEST=null,ttVa=null;
@@ -2462,12 +2474,13 @@ async function admin(msg){
   P.ajustes=`<h3>Ajustes</h3><div class="pf-lista"><button type="button" id="avista">Resumen del lunes<span>Vista previa</span></button></div>
   <p class="note">Se ve como lo verá cada uno, con los datos reales. No se envía a nadie.</p>
   <h3>Consumo de Firebase<small>Este dispositivo</small></h3><p class="note">Lo que ha pedido la web desde aquí, Monkey incluido. El total del proyecto está en la consola de Firebase: Firestore, Uso.</p>${fsUseHTML()}`;
-  P.preguntas=`<div id="comDen"></div>`+P.preguntas;
-  const ap=[['personas','Personas'],['preguntas','Preguntas'],['ajustes','Ajustes']];
+  P.preguntas=`<div id="comDen"></div>`+P.preguntas;P.hacienda='<div id="panHac"></div>';
+  const ap=[['personas','Personas'],['preguntas','Preguntas'],['hacienda','Hacienda'],['ajustes','Ajustes']];
   app.innerHTML=`<div class="pan"><h2>Panel</h2><div class="pf-tema" role="group" aria-label="Apartado">${ap.map(([k,n])=>`<button type="button" data-s="${k}" aria-pressed="${k===PANEL}">${n}</button>`).join('')}</div>
   <p class="pmsg ok" id="amsg" role="status">${esc(msg||'')}</p>${ap.map(([k])=>`<section data-s="${k}"${k===PANEL?'':' hidden'}>${P[k]}</section>`).join('')}</div>`;
   for(const b of app.querySelectorAll('.pan>.pf-tema button'))b.onclick=()=>{PANEL=b.dataset.s;for(const x of app.querySelectorAll('.pan [data-s]'))if(x.tagName==='SECTION')x.hidden=x.dataset.s!==PANEL;else x.setAttribute('aria-pressed',String(x===b));document.getElementById('amsg').textContent=''};
   panelDenuncias();panelAccesos('amz',window.MonkeyMazos,'los mazos','Le saldrán en Monkey a partir de mañana. Para tenerlos ya: Sincronización y copias → «Sincronizar ahora».','Ya no recibirá tarjetas nuevas.');panelAccesos('ats',testApi,'acceso a Test','Le saldrá la pestaña al abrir la web, mañana como muy tarde.','Dejará de verla mañana como muy tarde.');
+  panelHacienda();
   const av=document.getElementById('avista');if(av)av.onclick=()=>weeklyPopup(true);
   const nom=p=>(L.find(r=>r.pid===p)||BQ.find(r=>r.pid===p)||{}).n||'';
   const ficha=el=>el.closest('details'),quien=el=>L.find(x=>x.pid===ficha(el).dataset.p);
