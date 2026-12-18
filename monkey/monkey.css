@@ -597,7 +597,6 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-puertas{display:grid;gap:12px}
 /* Demo (18/12): el aviso de terminada, debajo de los contadores */
 .monkey-app .mk-demo p{flex-basis:100%;margin:14px 0 0;color:var(--mut);font-size:15px;line-height:1.35}
-.monkey-app .mk-demo-otra{flex-basis:100%;min-height:44px;margin-top:8px;font-size:15px;text-transform:none;letter-spacing:0}
 .monkey-app .mk-puerta{display:flex;align-items:center;gap:16px;width:100%;min-height:104px;padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:var(--surf);color:var(--ink);box-shadow:none;text-align:left;text-transform:none;letter-spacing:0;cursor:pointer;transition:border-color .2s}
 .monkey-app .mk-puerta:disabled{opacity:1;cursor:default}
 @media(hover:hover){.monkey-app .mk-puerta:enabled:hover{border-color:color-mix(in srgb,var(--nvac) 55%,var(--line));background:var(--surf)}}
