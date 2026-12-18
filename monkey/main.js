@@ -265,21 +265,30 @@ const sumaC=c=>c.new+c.learning+c.review;
 function totalHTML(n,titulo){const c=dueCountsFor(scopeCon('bloque:'+n));
   return `<div class="mk-b-total">${titulo?`<h2>${titulo}</h2>`:''}<b>${sumaC(c)}</b><span class="hoy">para hoy</span><div class="mk-b-n">${countsSpans(c)}</div><button class="mk-primary mk-b-ir" data-action="study-deck" data-id="bloque:${n}">Estudiar</button></div>`;}
 // Arriba, donde con el temario sale «Estudiar» (Pedro, 18/12), y con el mismo aspecto.
-function demoHTML(){revisarDemo().catch(e=>console.warn('[Monkey] demo:',e));const d=cache.demo&&cache.decks.find(x=>x.collectionId===cache.demo&&x.name==='Demo'&&!x.deletedAt),ir=a=>`<button class="mk-primary mk-b-ir" ${a}>Probar demo</button>`;
+function demoHTML(){revisarDemo().catch(e=>console.warn('[Monkey] demo:',e));const d=mazoDemo(),ir=a=>`<button class="mk-primary mk-b-ir" ${a}>Probar demo</button>`;
   if(!d)return `<div class="mk-b-total mk-demo"><b>80</b><span class="hoy">para hoy</span><div class="mk-b-n">${countsSpans({new:80,learning:0,review:0})}</div>${ir('data-action="demo"')}</div>`;
   const c=dueCountsFor(scopeCon(d.id)),vistas=!cache.cards.some(x=>x.collectionId===cache.demo&&!x.deletedAt&&x.phase==='new');
-  return `<div class="mk-b-total mk-demo"><b>${sumaC(c)}</b><span class="hoy">para hoy</span><div class="mk-b-n">${countsSpans(c)}</div>${vistas?'<p>Has terminado la demo. El temario completo estará disponible muy pronto.</p>':''}${sumaC(c)?ir(`data-action="study-deck" data-id="${esc(d.id)}"`):''}</div>`;}
+  return `<div class="mk-b-total mk-demo"><b>${sumaC(c)}</b><span class="hoy">para hoy</span><div class="mk-b-n">${countsSpans(c)}</div>${vistas?'<p>Has terminado la demo. El temario completo estará disponible muy pronto.</p>':''}${sumaC(c)?ir('data-action="demo"'):''}</div>`;}
 // Si se publica otra versión de la demo (otra clave), la vieja va a la papelera y se pone la nueva. Una vez cada vez que se abre Monkey.
-let demoRevisada=false;
-async function revisarDemo(){if(demoRevisada||!cache.demo||!window.MonkeyMazos)return;demoRevisada=true;const d=db,r=await apiMazos.mazos();if(d!==db||!r.demo||r.demo.sk===cache.demo||(r.acceso&&!alumno()))return;
-  const device=(await getOne(d,'meta','deviceId'))?.value||'device';await quitarDemo(d,device);await withProfileLock(d,'maintenance',()=>ponerMazo(d,apiMazos,r.demo,cache.cards,{deviceId:device}));if(d!==db)return;await loadCache();if(view==='library')renderView();}
-// Pone la demo y la abre. Quien ya tiene los mazos la recibe por el camino de siempre.
-async function probarDemo(b){if(b.disabled)return;b.disabled=true;const d=db;
-  try{const r=await apiMazos.mazos();if(d!==db)return;if(r.acceso&&!alumno()){try{localStorage.removeItem('mk-mazos-no');}catch{}plataformaVez=1;await alDiaPlataforma();return;}
-    if(!r.demo)throw new Error('La demo no está disponible ahora. Prueba dentro de un rato.');
-    const device=(await getOne(d,'meta','deviceId'))?.value||'device';await withProfileLock(d,'maintenance',()=>ponerMazo(d,apiMazos,r.demo,cache.cards,{deviceId:device}));if(d!==db)return;
-    await loadCache();const m=cache.decks.find(x=>x.collectionId===cache.demo&&x.name==='Demo'&&!x.deletedAt);if(m)await startStudy(m.id);else renderView();}
-  finally{b.disabled=false;}}
+// Una vez por colección y apertura. Quien pulse «Probar demo» mientras se revisa espera a que acabe (Pedro, 18/12: «no me deja entrar»).
+let demoRev=null,demoRevDe='';
+function revisarDemo(){if(!cache.demo||!window.MonkeyMazos)return Promise.resolve();if(demoRev&&demoRevDe===dbUser)return demoRev;demoRevDe=dbUser;
+  return demoRev=(async()=>{const d=db,r=await apiMazos.mazos();if(d!==db||!r.demo||r.demo.sk===cache.demo||(r.acceso&&!alumno()))return;
+    const device=(await getOne(d,'meta','deviceId'))?.value||'device';await quitarDemo(d,device,{mazos:false});await ponDemo(d,r.demo,device);if(d!==db)return;if(view==='library')renderView();})()
+    .catch(e=>{demoRev=null;throw e;});}
+// La importación reutiliza el mazo «Demo» que ya hubiera, aunque esté en la papelera (de una versión anterior): se saca de ella.
+async function ponDemo(d,info,device){await withProfileLock(d,'maintenance',()=>ponerMazo(d,apiMazos,info,cache.cards,{deviceId:device}));if(d!==db)return;await loadCache();
+  const ids=new Set(cache.cards.filter(c=>c.collectionId===cache.demo&&!c.deletedAt).map(c=>c.deckId)),muertos=cache.decks.filter(x=>x.deletedAt&&ids.has(x.id));
+  if(muertos.length){await undoDeleteMany(d,muertos.map(x=>({entityType:'deck',id:x.id,revision:x.revision||0})),device);await loadCache();}}
+const mazoDemo=()=>{if(!cache.demo)return null;const ids=new Set(cache.cards.filter(c=>c.collectionId===cache.demo&&!c.deletedAt).map(c=>c.deckId));return cache.decks.find(x=>ids.has(x.id)&&x.name==='Demo'&&!x.deletedAt)||null;};
+// Abre la demo: si no está, la pone primero. Quien ya tiene los mazos la recibe por el camino de siempre.
+async function probarDemo(b){if(b.disabled)return;b.disabled=true;const texto=b.textContent,d=db;b.textContent='Cargando la demo…';
+  try{await revisarDemo().catch(e=>console.warn('[Monkey] demo:',e));if(d!==db)return;let m=mazoDemo();
+    if(!m){const r=await apiMazos.mazos();if(d!==db)return;if(r.acceso&&!alumno()){try{localStorage.removeItem('mk-mazos-no');}catch{}plataformaVez=1;await alDiaPlataforma();return;}
+      if(!r.demo)throw new Error('La demo no está disponible ahora. Prueba dentro de un rato.');
+      const device=(await getOne(d,'meta','deviceId'))?.value||'device';await ponDemo(d,r.demo,device);if(d!==db)return;m=mazoDemo();}
+    if(m)await startStudy(m.id);else renderView();}
+  finally{b.disabled=false;if(b.isConnected)b.textContent=texto;}}
 function puertaHTML(n,hay){const c=hay?dueCountsFor(scopeCon('bloque:'+n)):null;
   return `<button class="mk-puerta" data-action="bloque" data-id="${n}"${hay?'':' disabled'}><span class="ic" aria-hidden="true"><canvas data-puerta="${n}"></canvas></span><span class="tx"><b>${BLOQUES[n]}</b>${c?`<span class="mk-b-n">${countsSpans(c)}</span>`:'<small>Próximamente</small>'}</span>${c?`<strong>${sumaC(c)}</strong>`:''}</button>`;}
 function flattenDeckTree(nodes){return nodes.flatMap(d=>[d.id,...flattenDeckTree(d.children||[])]);}
@@ -781,8 +790,8 @@ async function alDiaPlataforma(){clearTimeout(plataformaT);if(!root||!db||!windo
     if(n.length||t)toast(n.length?(n.length===1?`Ya tienes el mazo ${n[0].nombre.replace(/ α$/,'')}`:`Ya tienes ${n.length} mazos nuevos`):`Mazos al día: ${t}`);}
   if(acceso&&(!quedan||fallo))llenarReserva(todo,quedan);}
 // Con el temario ya dado, la demo sobra: va a la papelera y lo estudiado en ella pasa a las mismas tarjetas del temario (mudadas).
-async function quitarDemo(d,device){const sk=cache.demo,fila=(entityType,L)=>L.filter(x=>x.collectionId===sk&&!x.deletedAt).map(x=>({entityType,id:x.id,revision:x.revision||0}));
-  await softDeleteMany(d,[...fila('card',cache.cards),...fila('deck',cache.decks)],device);const P=await mazosPuestos(d);delete P[sk];await putOne(d,'settings',{key:'plataforma',value:P});cache.demo=null;return true;}
+async function quitarDemo(d,device,{mazos=true}={}){const sk=cache.demo,fila=(entityType,L)=>L.filter(x=>x.collectionId===sk&&!x.deletedAt).map(x=>({entityType,id:x.id,revision:x.revision||0}));
+  await softDeleteMany(d,[...fila('card',cache.cards),...(mazos?fila('deck',cache.decks):[])],device);const P=await mazosPuestos(d);delete P[sk];await putOne(d,'settings',{key:'plataforma',value:P});cache.demo=null;return true;}
 // Lo estudiado (y la imagen propia) de una tarjeta que cambia de mazo pasa a la nueva.
 async function pasarEstudio(P){if(!P.length)return;await coleccion.editar({cartas:P.map(heredar)});
   const de=new Map(P.map(x=>[x.de.id,x.a.id]));let fotos=0;for(const [k,f] of Object.entries(cache.driveFiles))if(!f.del&&de.has(f.tj)){cache.driveFiles[k]={...f,tj:de.get(f.tj),t:Date.now()};fotos++;}if(fotos)await saveDriveFiles();}
