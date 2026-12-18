@@ -60,9 +60,11 @@ await paso('sin los mazos del temario, las tres puertas salen cerradas',async()=
   const nombre=await pc.g.evaluate(()=>document.querySelector('.mk-deck-name').innerText.trim().toLowerCase()),orden=o=>pc.g.evaluate(o=>localStorage.setItem('mk-orden-temas',JSON.stringify(o)),o);
   await pc.g.route('**/indice.json*',r=>r.abort());await orden({[nombre]:1040});await pc.visible(false);await pc.g.reload();await pc.g.waitForTimeout(2500);await pc.limpia();await pc.monkey();await pc.g.waitForSelector('.mk-deck-row');
   assert.deepEqual(await cerradas(),PROXIMAMENTE,'ni aunque se llame como un tema');
-  // El administrador sí los tiene dentro.
+  // Al administrador tampoco le basta el nombre: solo entran los mazos colgados (su número de Anki está en el índice). Pedro, 18/12.
   const adm=v=>pc.g.evaluate(v=>{localStorage.setItem('bm-test-v1-adm-si',v?'x|'+localStorage.getItem('bm-test-v1-pid'):'');},v),pinta=async()=>{await pc.accion('search');await pc.g.waitForTimeout(300);await pc.accion('library');await pc.g.waitForTimeout(400);};
-  await adm(true);await pinta();assert.equal(await pc.g.locator('.mk-puerta:not([disabled])').count(),1);assert.equal(await pc.g.locator('.mk-deck-row').count(),0);
+  await adm(true);await pinta();assert.deepEqual(await cerradas(),PROXIMAMENTE,'al administrador no le basta el nombre');assert.equal(await pc.g.locator('.mk-deck-row').count(),1);
+  const num=/:(\d+)$/.exec(pc.mazo)[1];await orden({['#'+num]:1040});await pc.g.reload();await pc.g.waitForTimeout(2500);await pc.limpia();await pc.monkey();await adm(true);await pinta();
+  assert.equal(await pc.g.locator('.mk-puerta:not([disabled])').count(),1,'un mazo colgado entra en su puerta');assert.equal(await pc.g.locator('.mk-deck-row').count(),0);
   if(process.env.CAPTURA)await pc.g.screenshot({path:process.env.CAPTURA});
   await adm(false);await pinta();assert.deepEqual(await cerradas(),PROXIMAMENTE);await orden({});await pc.g.unroute('**/indice.json*');sinErrores();});
 await paso('importar un mazo',async()=>{await pc.monkey();await pc.importa();assert.match(await pc.texto('.mk-deck-row'),/Mazo de prueba.*30/);sinErrores();});

@@ -239,11 +239,13 @@ function caras(puertas,rows){const t=cara==='temario',b=(id,x)=>`<button data-ac
 // Pantalla principal por bloques del temario (Pedro, 16/12: «tres puertas»). bloque: 0 = las puertas; 1 a 3 = dentro de una.
 // En las puertas solo entran los mazos de Pedro: los que da la plataforma y, en su cuenta, los suyos. Los de cada persona van fuera, en B[0],
 // aunque se llamen como un tema (Pedro, 17/12: «ahí van a estar los que yo voy a vender»). Los de Pedro ajenos al temario, en Bomberil, detrás (16/12).
-const soyAdmin=()=>!!window.MonkeyContext?.()?.admin,enPuerta=d=>posTema(d)<1e6&&(soyAdmin()||!!cache.plataforma?.has(d.collectionId));
+// Pedro, 18/12: «en las 3 puertas solo entran mis mazos, los que tenemos colgados en el temario. Fuera van todos los demás, sean o no del temario».
+// Colgado = lo da la plataforma o, en la cuenta de Pedro, es un mazo publicado (su número de Anki está en el índice) importado a mano.
+const soyAdmin=()=>!!window.MonkeyContext?.()?.admin,enPuerta=d=>posTema(d)<1e6&&(!!cache.plataforma?.has(d.collectionId)||soyAdmin()&&ordenTemas['#'+idMazo(d)]!=null);
 // «bloque:N» vale como identificador de mazo para estudiar (collectDesc); «bloque:0» son todos.
 const BLOQUES=['Monkey','Bomberil','Legislación','Edificaciones'];let bloque=0;
 function bloques(){const con=new Set();for(const c of cache.cards)if(!c.deletedAt)con.add(c.deckId);   // mazos con tarjetas: una pasada, no una por mazo
-  const B=BLOQUES.map(()=>[]),propios=B[soyAdmin()?1:0],tiene=d=>enPuerta(d)||d.children.some(tiene);
+  const B=BLOQUES.map(()=>[]),propios=B[0],tiene=d=>enPuerta(d)||d.children.some(tiene);
   const mira=d=>{if(!nodoVisible(d))return;if(enPuerta(d))B[Math.floor(posTema(d)/1000)].push(d);
     else if(d.children.some(tiene)){if(con.has(d.id))propios.push({...d,children:[],suelto:true});d.children.forEach(mira);}   // la carpeta del temario: sus tarjetas sueltas, aparte
     else if(extDe(d.id)||[...scopeCon(d.id)].some(id=>con.has(id)))propios.push(d);};   // uno propio y vacío no sale (Pedro, 16/12: «Edificaciones», vacío, dentro de Bomberil)

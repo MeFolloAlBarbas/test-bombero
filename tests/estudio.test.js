@@ -77,10 +77,12 @@ test('el turno entre dispositivos no retrasa el estudio: se pide aparte, se suel
 test('un mazo propio y vacío no sale en Bomberil; con tarjetas, con extensión o si es un tema, sí',()=>{
   const nodo=(id,children=[])=>({id,name:id,children}),decks=['acs α','vacio','propio','con-ext','ext','borradas'].map(id=>({id,name:id,...(id==='ext'?{extOf:'con-ext'}:{})}));
   const cache={decks,cards:[{deckId:'propio'},{deckId:'ext'},{deckId:'borradas',deletedAt:1}]},arbol=[nodo('carpeta',decks.map(d=>({...nodo(d.id),...d})))];
-  const monta=(admin,plataforma=[])=>new Function('cache','treeSnapshot','ordenTemas','window',`let temaCartas=new Map();const expandedDecks=null,idsBloque=null,BLOQUES=['','','',''];
+  const monta=(admin,plataforma=[],orden={'acs α':1040})=>new Function('cache','treeSnapshot','ordenTemas','window',`let temaCartas=new Map();const expandedDecks=null,idsBloque=null,BLOQUES=['','','',''];
     ${['const claveMazo=','const extDe=','const extOculta=','function nodoVisible(','function conExt(','function scopeCon(','function cartasDe(','const soyAdmin=','function bloques('].map(trozo).join('')}
-    function collectDesc(id){return id==='carpeta'?['propio']:[];}return bloques;`)({...cache,plataforma:new Set(plataforma)},arbol,{'acs α':1040},{MonkeyContext:()=>({admin})})().map(l=>l.map(d=>d.id));
-  assert.deepEqual(monta(true)[1],['acs α','propio','con-ext']);
+    function collectDesc(id){return id==='carpeta'?['propio']:[];}return bloques;`)({...cache,plataforma:new Set(plataforma)},arbol,orden,{MonkeyContext:()=>({admin})})().map(l=>l.map(d=>d.id));
+  assert.deepEqual(monta(true),[['carpeta'],[],[],[]],'tampoco al administrador le basta el nombre (Pedro, 18/12)');
+  const acs=arbol[0].children[0];acs.id='anki-deck:k:123';assert.deepEqual(monta(true,[],{'#123':1040}),[['propio','con-ext'],['anki-deck:k:123'],[],[]],'al administrador, un mazo publicado importado a mano, sí');
+  assert.deepEqual(monta(false,[],{'#123':1040}),[['carpeta'],[],[],[]],'a los demás, solo si lo da la plataforma');acs.id='acs α';
   assert.deepEqual(monta(false),[['carpeta'],[],[],[]],'los mazos de otra persona no entran en las puertas, aunque se llamen como un tema');
   arbol[0].children[0].collectionId='sk';assert.deepEqual(monta(false,['sk']),[['propio','con-ext'],['acs α'],[],[]],'los que da la plataforma, sí');});
 test('el resumen del día solo enseña aciertos y minutos si todo se ha respondido en este dispositivo',()=>{
