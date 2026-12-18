@@ -40,10 +40,12 @@ CREATE TABLE IF NOT EXISTS open_apuntados (fecha TEXT NOT NULL, pid TEXT NOT NUL
 -- Un intento por persona y Open. a: sus respuestas (se guardan mientras hace el examen); ok/ko/bl: al corregirlo; fin: al entregarlo.
 CREATE TABLE IF NOT EXISTS open_intentos (fecha TEXT NOT NULL, pid TEXT NOT NULL, nombre TEXT NOT NULL, inicio INTEGER NOT NULL, a TEXT, fin INTEGER, ok INTEGER, ko INTEGER, bl INTEGER, nota REAL, PRIMARY KEY (fecha, pid));
 -- Sincronización de Monkey (18/12/2026, antes en Firestore). mk_envios: lo que manda cada dispositivo, con un número que solo sube (v).
--- mk_estado: la foto, una fila por clave (tarjeta, mazo, nota, ajustes…); mk_base.hasta: el último envío que ya está en la foto.
+-- mk_estado: la foto, una fila por clave (tarjeta, mazo, nota, ajustes…). mk_cuenta: por persona, hasta qué envío está en la foto (hasta),
+-- cuántos envíos hay encima (n) y de cuándo es el más antiguo (t0), para saber cuándo juntar sin contar la tabla.
 -- mk_bloqueo: qué dispositivo estudia ahora.
 CREATE TABLE IF NOT EXISTS mk_envios (v INTEGER PRIMARY KEY AUTOINCREMENT, pid TEXT NOT NULL, dev TEXT NOT NULL, t INTEGER NOT NULL, e TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS mk_envios_pid ON mk_envios (pid, v);
 CREATE TABLE IF NOT EXISTS mk_estado (pid TEXT NOT NULL, k TEXT NOT NULL, s TEXT, m INTEGER NOT NULL, PRIMARY KEY (pid, k));
-CREATE TABLE IF NOT EXISTS mk_base (pid TEXT PRIMARY KEY, hasta INTEGER NOT NULL, t INTEGER NOT NULL);
+DROP TABLE IF EXISTS mk_base;   -- la primera versión (18/12, sin usar)
+CREATE TABLE IF NOT EXISTS mk_cuenta (pid TEXT PRIMARY KEY, hasta INTEGER NOT NULL, t INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, t0 INTEGER);
 CREATE TABLE IF NOT EXISTS mk_bloqueo (pid TEXT PRIMARY KEY, dev TEXT NOT NULL, hasta INTEGER NOT NULL);

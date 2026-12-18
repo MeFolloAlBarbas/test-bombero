@@ -1450,7 +1450,9 @@ function startSyncWhenReady(){clearTimeout(syncWait);if(sync||!root)return;if(al
   if(ctx.pid&&dbUser&&dbUser!==scopedUser(ctx)){const t=root;mount(t).catch(showError);return;}
   if(!ctx.fs||!ctx.db||!ctx.pid||(dbUser&&dbUser!==scopedUser(ctx))){setSyncState(ctx.pid?'waiting':'off');syncWait=setTimeout(startSyncWhenReady,syncTries++<120?5000:60000);return;}
   (async()=>{const deviceId=(await getOne(db,'meta','deviceId'))?.value||'device';
-    sync=createSync({getDb:()=>db,ctx,deviceId,getCache:()=>cache,reload:loadCache,onStatus:setSyncState,onRemote:onRemoteChanges});await sync.start();})().catch(e=>{console.warn('[Monkey] sincronización:',e);setSyncState('error');}).then(()=>alDiaPlataforma()).catch(e=>console.warn('[Monkey] mazos de la plataforma:',e));}
+    // 18/12: la sincronización nueva (Cloudflare, sin escucha en tiempo real), de momento solo en la cuenta de Pedro y sin espacios aparte.
+    const nube=!ctx.scope&&esDueno(ctx)&&window.MonkeyNube?window.MonkeyNube:null;
+    sync=createSync({getDb:()=>db,ctx:nube?{...ctx,nube}:ctx,deviceId,getCache:()=>cache,reload:loadCache,onStatus:setSyncState,onRemote:onRemoteChanges});await sync.start();})().catch(e=>{console.warn('[Monkey] sincronización:',e);setSyncState('error');}).then(()=>alDiaPlataforma()).catch(e=>console.warn('[Monkey] mazos de la plataforma:',e));}
 window.MonkeySyncNow=()=>sync?.flushNow();
 // Pestaña «Monkey» pulsada estando ya en Monkey: a la biblioteca. Si estás editando, primero pregunta.
 async function goHome(){if(!root)return;{const sw=$('.mk-sheet-wrap',root);if(sw)closeSheetEsc(sw);}if(view==='library'){if(extOpen){extOpen=null;renderView();}else if(bloque){bloque=0;renderView();}return;}

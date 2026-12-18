@@ -5,7 +5,7 @@ import srv from '../servidor/src/index.js';import {JUNTAR_CON,JUNTAR_TRAS,PAGINA
 // D1 sobre SQLite: prepare/bind/first/all/run y batch en una transacción.
 function d1(){const sq=new DatabaseSync(':memory:');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));let leidas=0;
   const st=(sql,a=[])=>({bind:(...b)=>st(sql,b),_sql:sql,_a:a,first:async()=>{const r=sq.prepare(sql).all(...a);leidas+=r.length;return r[0]??null},all:async()=>{const r=sq.prepare(sql).all(...a);leidas+=r.length;return {results:r}},run:async()=>{sq.prepare(sql).run(...a);return {}}});
-  return {sq,leidas:()=>leidas,DB:{prepare:sql=>st(sql),batch:async L=>{sq.exec('BEGIN');try{const out=L.map(s=>sq.prepare(s._sql).all(...s._a));sq.exec('COMMIT');return out}catch(e){sq.exec('ROLLBACK');throw e}}}};}
+  return {sq,leidas:()=>leidas,DB:{prepare:sql=>st(sql),batch:async L=>{sq.exec('BEGIN');try{const out=L.map(s=>({results:sq.prepare(s._sql).all(...s._a)}));sq.exec('COMMIT');return out}catch(e){sq.exec('ROLLBACK');throw e}}}};}
 const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
 const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b64=x=>Buffer.from(x).toString('base64url');
 async function sesion(uid,ahora){const t=b64(JSON.stringify({alg:'RS256',kid:'k1'}))+'.'+b64(JSON.stringify({aud:'test-bombero-7268b',iss:'https://securetoken.google.com/test-bombero-7268b',sub:uid,iat:ahora/1000-10,exp:ahora/1000+3600}));
