@@ -28,12 +28,15 @@ async function examen(env, f, ahora) {
   return lee();
 }
 const preguntas = async (env, ids) => { const r = await env.DB.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(ids).all(), de = new Map(r.results.map(x => { const q = JSON.parse(x.j); return [q.id, q]; })); return JSON.parse(ids).map(id => de.get(id)); };
-// Corrige un intento (al entregarlo o, si nunca se entregó, al salir el ranking: lo que tenga guardado).
-async function corrige(env, f, pid, a, fin) {
-  const x = await env.DB.prepare('SELECT ids, anuladas FROM open_examenes WHERE fecha = ?1').bind(f).first(), qs = await preguntas(env, x.ids);
-  const { ok, ko, bl, nota } = corregirOpen(a, qs.map(q => q?.c), JSON.parse(x.anuladas));
-  await env.DB.prepare('UPDATE open_intentos SET a = ?3, fin = ?4, ok = ?5, ko = ?6, bl = ?7, nota = ?8 WHERE fecha = ?1 AND pid = ?2 AND ok IS NULL').bind(f, pid, JSON.stringify(a), fin, ok, ko, bl, nota).run();
+// Corrige intentos (al entregarlo o, si nunca se entregó, al salir el ranking: lo que tenga guardado). Todos en un solo lote:
+// el plan gratis de Cloudflare solo deja 50 consultas por petición, y un lote cuenta como una.
+async function corrige(env, f, lista) {
+  const x = await env.DB.prepare('SELECT ids, anuladas FROM open_examenes WHERE fecha = ?1').bind(f).first(), qs = await preguntas(env, x.ids), c = qs.map(q => q?.c), an = JSON.parse(x.anuladas);
+  await env.DB.batch(lista.map(({ pid, a, fin }) => { const { ok, ko, bl, nota } = corregirOpen(a, c, an);
+    return env.DB.prepare('UPDATE open_intentos SET a = ?3, fin = ?4, ok = ?5, ko = ?6, bl = ?7, nota = ?8 WHERE fecha = ?1 AND pid = ?2 AND ok IS NULL').bind(f, pid, JSON.stringify(a), fin, ok, ko, bl, nota); }));
 }
+// El ranking ya no cambia después de las 21:00: se guarda 2 minutos en memoria y no se lee entero en cada visita.
+let tabla = {};
 
 export async function atenderOpen(req, env, { fecha, ahora, responder }) {
   try {
@@ -63,8 +66,12 @@ export async function atenderOpen(req, env, { fecha, ahora, responder }) {
       const g = url.searchParams.get('fecha');
       if (!fechaOk(g)) throw new Fallo(400, 'Ese Open no existe.');
       if (ahora < hora(g, Dia.OPEN.ranking)) throw new Fallo(403, 'El ranking sale a las 21:00.');
-      for (const x of (await db.prepare('SELECT pid, a FROM open_intentos WHERE fecha = ?1 AND ok IS NULL').bind(g).all()).results) await corrige(env, g, x.pid, JSON.parse(x.a || 'null') || Array(90 + RESERVA).fill(null), null);
-      const L = (await db.prepare('SELECT pid, nombre, nota, ok, ko, bl, COALESCE(fin, inicio + ?2) - inicio AS ms FROM open_intentos WHERE fecha = ?1 ORDER BY nota DESC, ms ASC').bind(g, OPEN_MIN * 6e4).all()).results;
+      if (tabla.g !== g || tabla.db !== db || ahora - tabla.t > 12e4) {
+        const sin = (await db.prepare('SELECT pid, a FROM open_intentos WHERE fecha = ?1 AND ok IS NULL').bind(g).all()).results;
+        if (sin.length) await corrige(env, g, sin.map(x => ({ pid: x.pid, a: JSON.parse(x.a || 'null') || Array(90 + RESERVA).fill(null), fin: null })));
+        tabla = { g, db, t: ahora, L: (await db.prepare('SELECT pid, nombre, nota, ok, ko, bl, COALESCE(fin, inicio + ?2) - inicio AS ms FROM open_intentos WHERE fecha = ?1 ORDER BY nota DESC, ms ASC').bind(g, OPEN_MIN * 6e4).all()).results };
+      }
+      const L = tabla.L;
       const fila = (x, i) => ({ p: i + 1, nombre: x.nombre, nota: x.nota, ok: x.ok, ko: x.ko, bl: x.bl, min: Math.round(x.ms / 6e4) }), k = L.findIndex(x => x.pid === y.pid);
       const r = { fecha: g, total: L.length, lista: L.slice(0, 10).map(fila), yo: k < 0 ? null : fila(L[k], k) };
       if (k >= 0 && url.searchParams.has('repaso')) { const x = await db.prepare('SELECT ids FROM open_examenes WHERE fecha = ?1').bind(g).first(); r.preguntas = (await preguntas(env, x.ids)).map(q => solo(q || {}, REPASO)); r.a = JSON.parse((await mio(g)).a || '[]'); }
@@ -96,7 +103,7 @@ export async function atenderOpen(req, env, { fecha, ahora, responder }) {
       if (i.fin != null) return responder({ entregado: true });   // ya llegó antes: no cuenta dos veces
       if (!respuestas(b.a)) throw new Fallo(400, 'Datos no válidos.');
       if (ahora > limite(f, i.inicio) + GRACIA) throw new Fallo(409, 'Se ha acabado tu tiempo.');
-      if (b.entregar) await corrige(env, f, y.pid, b.a, ahora);
+      if (b.entregar) await corrige(env, f, [{ pid: y.pid, a: b.a, fin: ahora }]);
       else await db.prepare('UPDATE open_intentos SET a = ?3 WHERE fecha = ?1 AND pid = ?2 AND fin IS NULL').bind(f, y.pid, JSON.stringify(b.a)).run();
       return responder({ entregado: !!b.entregar });
     }
