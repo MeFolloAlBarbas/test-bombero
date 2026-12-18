@@ -53,6 +53,9 @@ const clean=o=>{const out={};for(const [k,v] of Object.entries(o))if(v!==undefin
 export function cardState(c){const s={};for(const k of CARD_KEYS){if(COUNTERS.includes(k)||TIMES.includes(k))continue;const v=c[k];if(v===undefined||v===null||v===false||v===''||DEFAULTS[k]===v)continue;s[SHORT[k]]=v;}
   for(const k of TIMES)if(c[k])s[SHORT[k]]=Math.round(c[k]).toString(36);const n=COUNTERS.map(k=>c[k]?String(c[k]):'').join(',').replace(/,+$/,'');if(n)s.n=n;
   const h=packHistory(c.recentHistory,c.lastAnsweredAt);if(h)s.h=h;if(c.deletedAt)s.del=c.deletedAt;
+  // Hora del último cambio (como el «mod» de Anki): con la misma respuesta, gana el cambio más reciente. Solo si la tarjeta ya viaja:
+  // una nueva sin tocar sigue sin subirse.
+  if(c.updatedAt&&Object.keys(s).length)s.ut=Math.round(c.updatedAt).toString(36);
   if(!c.generation||c.localContentOverride||c.contentReplacedAt){const x={};for(const [k,v] of Object.entries(c))if(!CARD_KEYS.includes(k)&&!LOCAL_ONLY.has(k)&&k!=='deletedAt'&&k!=='id')x[k]=v;s.x=clean(x);}return s;}
 export function expandCard(s){const e={};for(const [k,v] of Object.entries(s||{}))if(LONG[k])e[LONG[k]]=TIMES.includes(LONG[k])?parseInt(v,36):v;if(s?.n){s.n.split(',').forEach((v,i)=>{if(v!=='')e[COUNTERS[i]]=Number(v);});}return e;}
 const isPlainNew=s=>!Object.keys(s).length;
@@ -77,7 +80,7 @@ const xViejo=(local,x)=>!!(local?.contentReplacedAt&&x&&!((x.contentReplacedAt||
 // Aplica el estado remoto a una tarjeta local (devuelve la tarjeta nueva o null si no existe aquí y no trae contenido).
 export function applyCardState(local,s,id){if(!local&&!s.x)return null;const c={...(local||{}),...(local?{}:s.x),id},e=expandCard(s);
   if(local&&s.x&&!xViejo(local,s.x))Object.assign(c,s.x);for(const k of CARD_KEYS){if(k in e)c[k]=e[k];else if(k in DEFAULTS)c[k]=DEFAULTS[k];else delete c[k];}
-  if(c.movedDeckId)c.deckId=c.movedDeckId;c.recentHistory=unpackHistory(s.h,e.lastAnsweredAt||0);if(s.del)c.deletedAt=s.del;else c.deletedAt=null;c.revision=(local?.revision||0)+1;return c;}
+  if(s.ut)c.updatedAt=parseInt(s.ut,36);if(c.movedDeckId)c.deckId=c.movedDeckId;c.recentHistory=unpackHistory(s.h,e.lastAnsweredAt||0);if(s.del)c.deletedAt=s.del;else c.deletedAt=null;c.revision=(local?.revision||0)+1;return c;}
 // ¿Gana lo remoto? Si aquí no ha cambiado nada desde la última sincronización, sí. Si las dos han cambiado, gana la respuesta más reciente.
 export function remoteWins({localChanged,localCard,remote,storedM}){if((remote.m||0)<(storedM||0))return false;if(!localChanged)return true;
   const la=localCard?.lastAnsweredAt||0,ra=remote.s?.la?parseInt(remote.s.la,36):0;if(ra!==la)return ra>la;return (remote.m||0)>(localCard?.updatedAt||0);}
@@ -183,7 +186,8 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
         const next=applyCardState(local,r.s,id);
         if(!next){if(!pending[id]||(pending[id].m||0)<=(r.m||0))pending[id]=r;continue;}
         // Gana lo de aquí: se vuelve a enviar con una marca mayor para que los demás dispositivos queden igual (18/12).
-        if(local&&!gana(local,{...next,updatedAt:r.m},{cambiada:!!localChanged,sincronizada:parseInt(meta.la[k]||'0',36)})){meta.m[k]=Math.max(meta.m[k]||0,r.m||0);delete meta.h[k];reenviar=true;continue;}
+        if(!r.s.ut)next.updatedAt=r.m;   // de versiones anteriores, sin su hora de cambio: la del envío
+        if(local&&!gana(local,next,{cambiada:!!localChanged,sincronizada:parseInt(meta.la[k]||'0',36)})){meta.m[k]=Math.max(meta.m[k]||0,r.m||0);delete meta.h[k];reenviar=true;continue;}
         if(localChanged)next.recentHistory=mergeRecentHistories(local?.recentHistory,next.recentHistory);   // se respondió en los dos: el historial guarda las dos
         next.conflict=false;if(local&&!!local.deletedAt!==!!r.s.del)(r.s.del?del:undel).push({entityType:'card',id});putCards.push(next);touched.add(id);}
       else if(type==='d'){if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;const local=cache.decks.find(d=>d.id===id);if(local&&!!local.deletedAt!==!!r.s.deletedAt)(r.s.deletedAt?del:undel).push({entityType:'deck',id});const nd={...(local||{}),...r.s,id,localContentOverride:true,revision:(local?.revision||0)+1};if(!r.s.deletedAt)nd.deletedAt=null;for(const f of ['parentId','newLimit','newLimitUser'])if(!(f in r.s))delete nd[f];putDecks.push(nd);}

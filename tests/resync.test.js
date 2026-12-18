@@ -134,3 +134,8 @@ test('deshacer en otro dispositivo gana aunque aquí haya una fecha recolocada s
   const a=await getOne(A.db,'cards','a');await putOne(A.db,'cards',{...a,updatedAt:Date.now()-1000});await A.carga();
   await manda(srv,{p:'review',ni:5,la:(T+864e5).toString(36),h:'g0'});await A.sync.start();await espera();
   assert.equal(A.tarjeta('a').nominalInterval,5,'vuelve a como estaba: la respuesta de aquí ya se había enviado');});
+test('con la misma respuesta gana el cambio hecho más tarde, no el enviado más tarde (como el «mod» de Anki)',async t=>{const {srv,A}=await conFotoAntigua(t);A.sync.pause();
+  await recoloca(A,'a','2026-12-28');const a=await getOne(A.db,'cards','a'),la=a.lastAnsweredAt.toString(36);await putOne(A.db,'cards',{...a,updatedAt:Date.now()});await A.carga();
+  await manda(srv,{p:'review',ni:5,dd:'2026-12-22',la,ut:(Date.now()-6e5).toString(36)},Date.now()+5);   // enviado ahora, pero cambiado hace 10 min
+  await A.sync.start();await espera();assert.equal(A.tarjeta('a').dueDay,'2026-12-28');
+  await manda(srv,{p:'review',ni:5,dd:'2026-12-23',la,ut:(Date.now()+6e5).toString(36)},Date.now()+10);await espera();assert.equal(A.tarjeta('a').dueDay,'2026-12-23');});
