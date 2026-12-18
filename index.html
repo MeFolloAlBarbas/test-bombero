@@ -1075,6 +1075,8 @@ function fotoMonkey(el){if(window.MK_MOUNTING||window.MonkeyRoot?.()===el||el.qu
 // Cómo se mete un texto en el HTML (escapar + número y unidad sin separar): texto.js (probado en tests/texto.test.js).
 const esc=Texto.esc;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// Orden de las opciones fijo para cada persona y pregunta (18/12): si la pregunta se vuelve a pintar, las opciones no cambian de sitio bajo el dedo.
+const barajaFija=(a,s)=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);a=a.slice();for(let i=a.length-1;i>0;i--){h=Math.imul(h^h>>>15,2246822507)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const temas=()=>[...new Set(BANK.map(q=>q.t))];
 const L='ABCD';const OT=(q,i)=>i===3?q.o4:q.o[i];
 const fmt=n=>(Math.round(n*100)/100).toFixed(2).replace('.',',').replace(',00','');
@@ -2546,7 +2548,7 @@ const DESC=new Set();
 const opDesc=(clave,texto,boton,letra)=>`<div class="opx">${boton}<button type="button" class="tx" data-x="${clave}" aria-pressed="${DESC.has(clave)}" aria-label="Descartar: ${esc(texto)}"><b aria-hidden="true">${letra}</b>${comSvg('<path d="M8.500 6 5 9.500 8.500 13"/><path d="M5 9.500h9a4.500 4.500 0 0 1 0 9h-3.500"/>').replace('stroke-width="2"','stroke-width="1.6"')}</button></div>`;
 app.addEventListener('click',e=>{const b=e.target.closest('.tx');if(!b)return;const k=b.dataset.x,on=!DESC.has(k);
   on?DESC.add(k):DESC.delete(k);b.setAttribute('aria-pressed',on);b.previousElementSibling.classList.toggle('des',on)});
-function start(mode,qs,ctx){const sab=mode==='dia'&&SAB.length&&qs[0]&&qs[0].o4?SAB[0]:null;run={mode,ctx,sab,qs:qs.map(q=>({q,ord:shuffle(sab?[0,1,2,3]:[0,1,2])})),i:0,ans:[],net:0};homeBtn.hidden=true;show()}
+function start(mode,qs,ctx){const sab=mode==='dia'&&SAB.length&&qs[0]&&qs[0].o4?SAB[0]:null;run={mode,ctx,sab,qs:qs.map(q=>({q,ord:barajaFija(sab?[0,1,2,3]:[0,1,2],q.id+'|'+PID+'|'+(ctx&&ctx.k||''))})),i:0,ans:[],net:0};homeBtn.hidden=true;show()}
 
 function expl(q){return `
   <div class="sec2 q"><h4>Qué es</h4>${q.que}</div>
