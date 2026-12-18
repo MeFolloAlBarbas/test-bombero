@@ -73,6 +73,24 @@
     "924835942900217"
    ],
    "sustituidas": {}
+  },
+  {
+   "version": "1.3",
+   "fecha": "2026-12-18",
+   "tipo": "menor",
+   "motivo": "Imagen de los tipos de entibación rehecha con las tres fotos del manual (imagen 551): en el anverso, numeradas; en el reverso, con su nombre (Pedro, 18/12)",
+   "cuentas": {
+    "activas": 458
+   },
+   "añadidas": [],
+   "modificadas": [
+    "224187638269572",
+    "941519251737643"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
