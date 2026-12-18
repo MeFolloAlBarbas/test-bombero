@@ -14,7 +14,7 @@
 // cache: el objeto con las listas en memoria (cache.decks, cache.cards…).
 // almacen.guardar(tabla, fila): escribe una fila (en Monkey, putOne de IndexedDB); almacen.cambiar(tabla, fila, cambios) → la fila guardada; almacen.editar(edición) → Map id → revisión; almacen.borrar(items) y almacen.recuperar(items): papelera.
 // derivar(tabla): recalcula lo que depende de esa tabla. pintar(): repinta la vista. sincronizar(): avisa a la nube.
-import { CARD_CONTENT_FIELDS } from './backup.js?v=1797588630';
+import { CARD_CONTENT_FIELDS } from './backup.js?v=1797589107';
 export function crearColeccion({ cache, almacen, derivar = () => {}, pintar = () => {}, sincronizar = () => {} }) {
   async function guardar(tabla, filas, { repintar = true } = {}) {
     filas = (Array.isArray(filas) ? filas : [filas]).filter(Boolean);
