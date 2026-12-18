@@ -102,7 +102,7 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 /* Google Drive (2/12) */
 .mk-drive-notice{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(143,201,202,.10);border-color:rgba(143,201,202,.45)}
 .mk-drive-notice span{flex:1 1 220px}
-.mk-conf>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mk-conf button{width:100%;margin:0}.mk-conf small{display:block;font-weight:400;opacity:.75}
+
 .mk-drive-notice button{flex:0 0 auto}
 .mk-imp-drive{margin:12px 0 0;font-size:13px;color:var(--mk-muted,#9aa);text-align:center}
 .mk-imp-drive button{margin-left:4px}

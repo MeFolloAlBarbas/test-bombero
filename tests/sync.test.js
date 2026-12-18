@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cardState,applyCardState,expandCard,packHistory,unpackHistory,remoteWins,splitBySize,hash,conflictDetected,mergeRecentHistories,leaseAvailable,rutaSync} from '../monkey/sync.js';
+import {cardState,applyCardState,expandCard,packHistory,unpackHistory,remoteWins,splitBySize,hash,mergeRecentHistories,leaseAvailable,rutaSync} from '../monkey/sync.js';
 
 test('una tarjeta nueva sin tocar no ocupa nada y una estudiada ocupa poco',()=>{
   assert.deepEqual(cardState({id:'a',generation:'g',phase:'new',nominalInterval:0,dueAt:0,dueKind:'new',totalResponses:0,deckId:'d'}),{});
@@ -58,18 +58,24 @@ test('reparto de carga: gana el más reciente aunque otros ajustes remotos ganen
   assert.equal(newerPlan(v2a,{...v2a,createdAt:600}).createdAt,600,'sin mazos nuevos gana la fecha posterior');
 });
 
-test('Opción B: si los dos dispositivos cambian la tarjeta, se conservan las dos respuestas',()=>{
-  const base={id:'a',generation:'g',deckId:'d',phase:'review'};
-  const local=cardState({...base,lastAnsweredAt:1e6,totalResponses:5,recentHistory:[{grade:'good',answeredAt:1e6}]});
-  const remote=cardState({...base,lastAnsweredAt:2e6,totalResponses:6,recentHistory:[{grade:'again',answeredAt:2e6}]});
-  // Los dos cambiaron desde la última sincronización y el remoto es nuevo: conflicto.
-  assert.equal(conflictDetected({localChanged:true,localState:local,remote:{m:20,s:remote},storedM:10}),true);
-  // Solo cambió uno: se aplica lo remoto con normalidad.
-  assert.equal(conflictDetected({localChanged:false,localState:local,remote:{m:20,s:remote},storedM:10}),false);
-  // El remoto es más antiguo que lo ya visto: no se reaplica.
-  assert.equal(conflictDetected({localChanged:true,localState:local,remote:{m:5,s:remote},storedM:10}),false);
-  // Las dos partes tienen exactamente lo mismo: no hay nada que decidir.
-  assert.equal(conflictDetected({localChanged:true,localState:local,remote:{m:20,s:local},storedM:10}),false);
+test('quién gana una tarjeta: como Anki, el cambio más reciente; lo estudiado no baja',()=>{
+  const {gana}=globalThis.Gana,est={phase:'review',lastAnsweredAt:1e6,totalResponses:5,updatedAt:10};
+  // Solo cambió el otro dispositivo: gana lo suyo, también si vuelve atrás («Volver a como estaba», deshacer).
+  assert.equal(gana(est,{...est,nominalInterval:9},{cambiada:false}),true);
+  assert.equal(gana(est,{phase:'learning',lastAnsweredAt:5e5,totalResponses:4},{cambiada:false}),true);
+  assert.equal(gana(est,{phase:'new'},{cambiada:false}),true,'deshacer la primera respuesta deja la tarjeta nueva');
+  // Cambiaron los dos: gana la respuesta más reciente y, si es la misma, la última modificación.
+  assert.equal(gana(est,{...est,lastAnsweredAt:2e6,totalResponses:6}),true);
+  assert.equal(gana({...est,lastAnsweredAt:3e6},{...est,lastAnsweredAt:2e6,totalResponses:6}),false);
+  assert.equal(gana(est,{...est,dueDay:'2026-12-30',updatedAt:20}),true);
+  assert.equal(gana(est,{...est,dueDay:'2026-12-30',updatedAt:5}),false);
+  // Incidente del 18/12: la misma última respuesta pero sin fase o con menos respuestas no gana nunca, aunque sea más nueva.
+  assert.equal(gana(est,{phase:'new',lastAnsweredAt:1e6,updatedAt:99},{cambiada:false}),false);
+  assert.equal(gana(est,{...est,totalResponses:2,updatedAt:99},{cambiada:false}),false);
+  assert.equal(gana(null,{phase:'review'}),true,'si aquí no está, se toma');
+});
+
+test('se respondió en los dos dispositivos: el historial reciente guarda las dos respuestas',()=>{
   // Al resolver, se conservan las dos respuestas una sola vez cada una.
   const merged=mergeRecentHistories([{grade:'good',answeredAt:1000}],[{grade:'again',answeredAt:2000},{grade:'good',answeredAt:1000}]);
   assert.deepEqual(merged.map(x=>[x.grade,x.answeredAt]),[['good',1000],['again',2000]]);
