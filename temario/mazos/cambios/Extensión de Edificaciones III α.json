@@ -14,6 +14,24 @@
    "importantes": [],
    "retiradas": [],
    "sustituidas": {}
+  },
+  {
+   "version": "1.1",
+   "fecha": "2026-12-18",
+   "tipo": "menor",
+   "motivo": "Bases del 18/12/2026: sale el estado de ruina (evaluación de la seguridad y ruina)",
+   "cuentas": {
+    "activas": 74
+   },
+   "añadidas": [],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [
+    "2728486801335497",
+    "2932037982902333",
+    "430715666071442"
+   ],
+   "sustituidas": {}
   }
  ]
 }

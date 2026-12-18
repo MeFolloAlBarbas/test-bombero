@@ -89,6 +89,28 @@
    "divididas": {
     "2546250965468821": "4278333075657941"
    }
+  },
+  {
+   "version": "1.3",
+   "fecha": "2026-12-18",
+   "tipo": "menor",
+   "motivo": "RD 164/2025 (entra en las bases del 18/12/2026): uso Almacén en vez de «zona de uso industrial»",
+   "cuentas": {
+    "activas": 321
+   },
+   "añadidas": [],
+   "modificadas": [
+    "2711943010336771",
+    "353082709833305"
+   ],
+   "importantes": [
+    "2711943010336771",
+    "353082709833305"
+   ],
+   "retiradas": [
+    "4398987511944740"
+   ],
+   "sustituidas": {}
   }
  ]
 }
