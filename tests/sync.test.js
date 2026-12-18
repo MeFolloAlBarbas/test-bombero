@@ -73,6 +73,15 @@ test('quién gana una tarjeta: como Anki, el cambio más reciente; lo estudiado 
   assert.equal(gana(est,{phase:'new',lastAnsweredAt:1e6,updatedAt:99},{cambiada:false}),false);
   assert.equal(gana(est,{...est,totalResponses:2,updatedAt:99},{cambiada:false}),false);
   assert.equal(gana(null,{phase:'review'}),true,'si aquí no está, se toma');
+  // Lo estudiado es un orden total: de dos versiones con la misma respuesta, solo una gana (si no, se reenviarían para siempre).
+  const A={phase:'new',totalResponses:5,lastAnsweredAt:1e6},B={phase:'learning',totalResponses:3,lastAnsweredAt:1e6};
+  assert.notEqual(gana(A,B,{cambiada:false}),gana(B,A,{cambiada:false}));
+  // Deshacer en el otro mientras aquí hay un cambio sin enviar (p. ej. el reparto): si la respuesta de aquí ya se había sincronizado,
+  // gana lo más reciente (deshacer); si no se había enviado, aquí hay una respuesta que el otro no conoce y se queda.
+  const aqui={...est,dueDay:'2026-12-30',updatedAt:50};
+  assert.equal(gana(aqui,{phase:'new',updatedAt:60},{sincronizada:2e6}),true,'deshacer la primera respuesta');
+  assert.equal(gana(aqui,{...est,lastAnsweredAt:5e5,updatedAt:60},{sincronizada:2e6}),true,'«Volver a como estaba»');
+  assert.equal(gana(aqui,{...est,lastAnsweredAt:5e5,updatedAt:60},{sincronizada:5e5}),false,'la respuesta de aquí aún no había salido');
 });
 
 test('se respondió en los dos dispositivos: el historial reciente guarda las dos respuestas',()=>{

@@ -101,7 +101,10 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   // Si algo falla (sin conexión, reglas aún no publicadas…), se reintenta solo: 20 s, 1 min, 3 min, 10 min.
   function retryLater(){if(stopped||retry)return;const ms=[20_000,60_000,180_000,600_000][Math.min(fails++,3)];retry=setTimeout(()=>{retry=null;start().catch(()=>{});},ms);}
   const db=()=>getDb();
-  async function loadMeta(){meta=(await getOne(db(),'settings','syncMeta'))?.value||{lastT:0,seen:[],h:{},m:{}};meta.h=meta.h||{};meta.m=meta.m||{};meta.seen=meta.seen||[];return meta;}
+  async function loadMeta(){meta=(await getOne(db(),'settings','syncMeta'))?.value||{lastT:0,seen:[],h:{},m:{}};meta.h=meta.h||{};meta.m=meta.m||{};meta.la=meta.la||{};meta.seen=meta.seen||[];return meta;}
+  // Lo último que se ha intercambiado de cada cosa: su huella (h) y, de las tarjetas, su última respuesta (la), para saber si una
+  // respuesta de aquí ya la conocen los demás (gana.js: si otro deshace, no se le devuelve lo deshecho).
+  function sincronizado(k,st){meta.h[k]=hash(JSON.stringify(st));if(k.startsWith('c:')){if(st?.la)meta.la[k]=st.la;else delete meta.la[k];}}
   const saveMeta=()=>putOne(db(),'settings',{key:'syncMeta',value:meta});
 
   // Bloqueo entre dispositivos (Fase 3): mientras uno estudia, los demás no empiezan a estudiar la misma
@@ -126,10 +129,11 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   async function conflicts(){try{return await getAll(db(),'conflicts');}catch(e){return [];}}
   // Desde el 18/12 no hay conflictos (como Anki, gana el cambio más reciente): los guardados por versiones anteriores se resuelven al abrir
   // con la misma regla. El historial de aquí se queda: al marcarlos se unió con el del otro. Sin h, se vuelve a enviar y todos quedan igual.
-  async function limpiaConflictos(){const L=await conflicts();if(!L.length)return;const by=new Map(getCache().cards.map(c=>[c.id,c])),put=[];
-    for(const x of L){const c=by.get(x.cardId);if(!c?.conflict)continue;const otra=applyCardState(c,x.remote||{},c.id),k='c:'+c.id;
+  async function limpiaConflictos(){const L=await conflicts();if(!L.length)return;const by=new Map(getCache().cards.map(c=>[c.id,c])),put=[],fuera=new Set(L);
+    for(const x of L){const c=by.get(x.cardId);if(!c){fuera.delete(x);continue;}   // su mazo no está activo: se resuelve cuando lo esté
+      if(!c.conflict)continue;const otra=applyCardState(c,x.remote||{},c.id),k='c:'+c.id;
       put.push({...(gana(c,{...otra,updatedAt:x.remoteM},{cambiada:true})?otra:c),recentHistory:c.recentHistory,conflict:false,updatedAt:Date.now()});delete meta.h[k];meta.m[k]=Math.max(meta.m[k]||0,x.remoteM||0);}
-    const tx=db().transaction(['cards','conflicts'],'readwrite');for(const c of put)tx.objectStore('cards').put(c);for(const x of L)tx.objectStore('conflicts').delete(x.id);
+    const tx=db().transaction(['cards','conflicts'],'readwrite');for(const c of put)tx.objectStore('cards').put(c);for(const x of fuera)tx.objectStore('conflicts').delete(x.id);
     await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=tx.onabort=()=>rej(tx.error);});await saveMeta();if(put.length)await onRemote({touched:new Set(put.map(c=>c.id))});}
 
   // Todo lo que hay ahora en este dispositivo, en forma compacta: {clave: estado}.
@@ -155,7 +159,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
       const now=Date.now(),m=Object.fromEntries(keys.map(k=>[k,Math.max(now,(meta.m[k]||0)+1)])),parts=splitBySize(keys.map(k=>[k,{s:changed[k],m:m[k]}]));   // m siempre sube, aunque el reloj del otro dispositivo vaya adelantado
       for(const part of parts){const e=Object.fromEntries(part);
         if(nube){await nube('/envio',{dev:deviceId,e});if(fs)fs.setDoc(fs.doc(logCol),{dev:deviceId,t:fs.serverTimestamp(),e}).catch(()=>{});}   // la copia en Firestore, sin esperarla
-        else await fs.setDoc(fs.doc(logCol),{dev:deviceId,t:fs.serverTimestamp(),e});}logCount+=parts.length;for(const k of keys){meta.h[k]=hash(JSON.stringify(changed[k]));meta.m[k]=m[k];}lastFlush=now;await saveMeta();onStatus('ok');
+        else await fs.setDoc(fs.doc(logCol),{dev:deviceId,t:fs.serverTimestamp(),e});}logCount+=parts.length;for(const k of keys){sincronizado(k,changed[k]);meta.m[k]=m[k];}lastFlush=now;await saveMeta();onStatus('ok');
     }catch(e){console.warn('[Monkey] sincronización (envío):',e);onStatus('error',e);schedule(60_000);}finally{flushing=null;}})();return flushing;}
   function schedule(ms){if(stopped)return;clearTimeout(timer);timer=setTimeout(()=>flush(true),ms??Math.max(5_000,THROTTLE_MS-(Date.now()-lastFlush)));}
 
@@ -167,7 +171,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
         const next=applyCardState(local,r.s,id);
         if(!next){if(!pending[id]||(pending[id].m||0)<=(r.m||0))pending[id]=r;continue;}
         // Gana lo de aquí: se vuelve a enviar con una marca mayor para que los demás dispositivos queden igual (18/12).
-        if(local&&!gana(local,{...next,updatedAt:r.m},{cambiada:!!localChanged})){meta.m[k]=Math.max(meta.m[k]||0,r.m||0);delete meta.h[k];reenviar=true;continue;}
+        if(local&&!gana(local,{...next,updatedAt:r.m},{cambiada:!!localChanged,sincronizada:parseInt(meta.la[k]||'0',36)})){meta.m[k]=Math.max(meta.m[k]||0,r.m||0);delete meta.h[k];reenviar=true;continue;}
         if(localChanged)next.recentHistory=mergeRecentHistories(local?.recentHistory,next.recentHistory);   // se respondió en los dos: el historial guarda las dos
         next.conflict=false;if(local&&!!local.deletedAt!==!!r.s.del)(r.s.del?del:undel).push({entityType:'card',id});putCards.push(next);touched.add(id);}
       else if(type==='d'){if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;const local=cache.decks.find(d=>d.id===id);if(local&&!!local.deletedAt!==!!r.s.deletedAt)(r.s.deletedAt?del:undel).push({entityType:'deck',id});const nd={...(local||{}),...r.s,id,localContentOverride:true,revision:(local?.revision||0)+1};if(!r.s.deletedAt)nd.deletedAt=null;for(const f of ['parentId','newLimit','newLimitUser'])if(!(f in r.s))delete nd[f];putDecks.push(nd);}
@@ -191,7 +195,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   // 18/12 (Pedro, tras la mudanza): si un mazo se instaló mientras llegaban los envíos, sus tarjetas podían quedarse con el estado de la
   // foto (más viejo) y lo más nuevo, guardado aparte como pendiente, no se aplicaba nunca. Tras cada aplicación se repasan los pendientes.
   async function applyAndReload(entries,repasar=true){const r=await applyEntries(entries);if(r.cards||r.decks||r.notes||r.settings||r.files)await onRemote(r);const now=localStates();
-    for(const [k,v] of Object.entries(r.applied))meta.h[k]=hash(JSON.stringify(now[k]??v.s));await saveMeta();if(repasar)await applyPending();return r;}
+    for(const [k,v] of Object.entries(r.applied))sincronizado(k,now[k]??v.s);await saveMeta();if(repasar)await applyPending();return r;}
 
   // Estados que llegaron para tarjetas que este dispositivo aún no tenía (p. ej., antes de importar el mazo): se aplican al importarlo.
   async function applyPending(){const pending=(await getOne(db(),'settings','syncPending'))?.value||{};const ids=Object.keys(pending);if(!ids.length)return 0;
@@ -220,7 +224,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
       const m=k in cambiado?Math.max(now,(meta.m[k]||0)+1):(meta.m[k]||now);if(!all[k]||(all[k].m||0)<=m)all[k]={s:st,m};}
     for(const part of splitBySize(Object.entries(all)))await nube('/envio',{dev:deviceId,e:Object.fromEntries(part)});
     const aqui=localStates(),falta=Object.fromEntries(Object.entries(all).filter(([k,v])=>!(k in aqui)||(v.m||0)>(meta.m[k]||0)));
-    for(const [k,v] of Object.entries(all))if(k in aqui&&!(k in falta)){meta.m[k]=v.m;meta.h[k]=hash(JSON.stringify(aqui[k]));}
+    for(const [k,v] of Object.entries(all))if(k in aqui&&!(k in falta)){meta.m[k]=v.m;sincronizado(k,aqui[k]);}
     if(Object.keys(falta).length)await applyAndReload(falta);   // lo de Firestore más nuevo que lo de aquí, o que aquí faltaba
     meta.enNube=true;lastFlush=now;await saveMeta();}
   let trayendo=null;
@@ -262,7 +266,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     prevSnap.forEach(doc=>{if(Number(doc.id)>=chunks.length)batch.delete(doc.ref);});let n=0;old?.forEach(doc=>{if(n++<450)batch.delete(doc.ref);});
     const upTo=Math.max(prunedTo,prevBase.upTo?.toMillis?.()||0);
     batch.set(base,{snapT:fs.serverTimestamp(),upTo:fs.Timestamp.fromMillis(upTo),prunedTo:fs.Timestamp.fromMillis(upTo),chunks:chunks.length,by:deviceId,v:2});await batch.commit();
-    if(initial){for(const [k,v] of Object.entries(merged)){meta.h[k]=hash(JSON.stringify(v.s));meta.m[k]=v.m;}lastFlush=now;}meta.snapT=now;await saveMeta();onStatus('ok');}
+    if(initial){for(const [k,v] of Object.entries(merged)){sincronizado(k,v.s);meta.m[k]=v.m;}lastFlush=now;}meta.snapT=now;await saveMeta();onStatus('ok');}
 
   // «Sincronizar ahora»: envía lo de aquí, repasa todo lo que hay en el servidor (foto y envíos, también los de este dispositivo)
   // y aplica solo lo más nuevo que lo ya sincronizado. No olvida meta: hacerlo daba por buena una foto antigua (16/12: ajustes y
