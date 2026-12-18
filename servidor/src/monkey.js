@@ -20,7 +20,7 @@ async function juntar(db, pid, ahora) {
       ON CONFLICT (pid, k) DO UPDATE SET s = excluded.s, m = excluded.m WHERE excluded.m >= mk_estado.m`).bind(pid, ult.v),
     db.prepare("DELETE FROM mk_estado WHERE pid = ?1 AND (k LIKE 'k:%' OR (k LIKE 'c:%' AND (s IS NULL OR s = '{}')))").bind(pid),
     db.prepare('DELETE FROM mk_envios WHERE pid = ?1 AND v <= ?2').bind(pid, ult.v),
-    db.prepare('INSERT INTO mk_base (pid, hasta, t) VALUES (?1, ?2, ?3) ON CONFLICT (pid) DO UPDATE SET hasta = ?2, t = ?3').bind(pid, ult.v, ahora),
+    db.prepare('UPDATE mk_cuenta SET hasta = ?2, t = ?3, n = (SELECT COUNT(*) FROM mk_envios WHERE pid = ?1), t0 = (SELECT MIN(t) FROM mk_envios WHERE pid = ?1) WHERE pid = ?1').bind(pid, ult.v, ahora),
   ]);
   return ult.v;
 }
@@ -36,13 +36,13 @@ export async function atenderMonkey(req, env, { ahora, responder, cabeceras = {}
     // Lo que hay después de «v». Si el dispositivo se quedó antes de la foto (o empieza de cero), «foto: true»: que la pida por páginas.
     if (ruta === '/cambios' && req.method === 'GET') {
       const v = Math.max(0, Number(url.searchParams.get('v')) || 0);
-      let base = await db.prepare('SELECT hasta FROM mk_base WHERE pid = ?1').bind(pid).first();
-      const viejo = await db.prepare('SELECT COUNT(*) AS n, MIN(t) AS t FROM mk_envios WHERE pid = ?1').bind(pid).first();
-      if (viejo.n >= JUNTAR_CON || (viejo.n && ahora - viejo.t > JUNTAR_TRAS)) base = { hasta: await juntar(db, pid, ahora) };
+      // Cada pocos minutos pregunta cada dispositivo: aquí se lee 1 fila (la cuenta de la persona) más los envíos nuevos.
+      let base = await db.prepare('SELECT hasta, n, t0 FROM mk_cuenta WHERE pid = ?1').bind(pid).first();
+      if (base?.n && (base.n >= JUNTAR_CON || ahora - base.t0 > JUNTAR_TRAS)) base = { hasta: await juntar(db, pid, ahora), n: 0 };
       const foto = !!base && v < base.hasta, desde = foto ? base.hasta : v;
       const { results } = await db.prepare('SELECT v, dev, e FROM mk_envios WHERE pid = ?1 AND v > ?2 ORDER BY v').bind(pid, desde).all();
       const ultimo = results.length ? results.at(-1).v : Math.max(desde, base?.hasta || 0);
-      return texto(cabeceras, `{"v":${ultimo},"hay":${!!base || viejo.n > 0},"foto":${foto},"hasta":${base?.hasta || 0},"envios":[${results.map(r => `{"v":${r.v},"dev":${JSON.stringify(r.dev)},"e":${r.e}}`).join(',')}]}`);
+      return texto(cabeceras, `{"v":${ultimo},"hay":${!!base},"foto":${foto},"hasta":${base?.hasta || 0},"envios":[${results.map(r => `{"v":${r.v},"dev":${JSON.stringify(r.dev)},"e":${r.e}}`).join(',')}]}`);
     }
     // La foto, por páginas de claves (las que van después de «tras»). La arma SQLite, sin pasar por el procesador del servidor.
     if (ruta === '/foto' && req.method === 'GET') {
@@ -56,8 +56,9 @@ export async function atenderMonkey(req, env, { ahora, responder, cabeceras = {}
     if (ruta === '/envio' && req.method === 'POST') {
       if (!DEV.test(String(b.dev || ''))) throw new Fallo(400, 'Falta el dispositivo.');
       if (!b.e || typeof b.e !== 'object' || Array.isArray(b.e) || !Object.keys(b.e).length) throw new Fallo(400, 'No hay nada que guardar.');
-      const r = await db.prepare('INSERT INTO mk_envios (pid, dev, t, e) VALUES (?1, ?2, ?3, ?4) RETURNING v').bind(pid, b.dev, ahora, JSON.stringify(b.e)).first();
-      return responder({ v: r.v });
+      const [r] = await db.batch([db.prepare('INSERT INTO mk_envios (pid, dev, t, e) VALUES (?1, ?2, ?3, ?4) RETURNING v').bind(pid, b.dev, ahora, JSON.stringify(b.e)),
+        db.prepare('INSERT INTO mk_cuenta (pid, hasta, t, n, t0) VALUES (?1, 0, ?2, 1, ?2) ON CONFLICT (pid) DO UPDATE SET n = n + 1, t0 = IFNULL(t0, ?2)').bind(pid, ahora)]);
+      return responder({ v: r.results[0].v });
     }
     // Un solo dispositivo estudiando a la vez (como el bloqueo de Firestore). que: coger, renovar o soltar.
     if (ruta === '/bloqueo' && req.method === 'POST') {

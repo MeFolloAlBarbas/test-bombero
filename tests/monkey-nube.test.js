@@ -1,0 +1,88 @@
+// Sincronización de Monkey con la nube de Cloudflare (18/12): el cliente de verdad (monkey/sync.js) contra el servidor de verdad
+// (servidor/src/monkey.js) sobre SQLite, y Firestore simulado para el paso desde Firebase.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createSync} from '../monkey/sync.js';
+import {getAll,getOne,putOne} from '../monkey/storage.js';
+
+// IndexedDB mínimo en memoria: lo justo para lo que usan sync.js y storage.js.
+const CLAVE={settings:'key',meta:'key',operations:'operationId'};
+function crearDb(){const T={};return {transaction(){const tx={objectStore(n){const m=T[n]||=new Map(),k=CLAVE[n]||'id';
+      const pide=f=>{const r={};queueMicrotask(()=>{r.result=f();r.onsuccess?.();});return r;};
+      return {put:v=>{m.set(v[k],structuredClone(v));return pide(()=>v[k]);},get:id=>pide(()=>structuredClone(m.get(id))),getAll:()=>pide(()=>structuredClone([...m.values()])),delete:id=>{m.delete(id);return pide(()=>{});}};}};
+    setImmediate(()=>tx.oncomplete?.());return tx;}};}
+
+// Firestore mínimo en memoria, compartido por los dispositivos de una prueba.
+class Ts{constructor(m){this.m=m;}toMillis(){return this.m;}static fromMillis(m){return new Ts(m);}}
+function crearServidor(){const D=new Map(),subs=new Set(),estado={falla:false};let n=0,reloj=0;const SRV={};
+  const val=x=>x instanceof Ts?x.m:x,foto=p=>({id:p.split('/').at(-1),ref:p,exists:()=>D.has(p),data:()=>D.get(p)});
+  const pon=(p,d)=>D.set(p,Object.fromEntries(Object.entries(d).map(([k,v])=>[k,v===SRV?new Ts(Date.now()+ ++reloj):v instanceof Ts?v:structuredClone(v)])));
+  const lista=q=>{const c=q.c||q;let a=[...D.keys()].filter(k=>k.startsWith(c+'/')&&!k.slice(c.length+1).includes('/')).map(foto);
+    for(const f of q.f||[])if(f.w){const [k,o,v]=f.w;a=a.filter(d=>{const x=val(d.data()[k]),y=val(v);return o==='>='?x>=y:o==='<='?x<=y:x<y;});}
+    return {docs:a,size:a.length,forEach:g=>a.forEach(g),docChanges:()=>[]};};
+  const avisa=()=>{for(const s of subs)setImmediate(()=>subs.has(s)&&s.cb(lista(s.q)));};
+  const fs={Timestamp:Ts,serverTimestamp:()=>SRV,doc:(a,...s)=>(typeof a==='string'?[a,...(s.length?s:['auto'+ ++n])]:s).join('/'),collection:(a,...s)=>s.join('/'),
+    getDoc:async p=>foto(p),getDocs:async q=>lista(q),setDoc:async(p,d)=>{if(estado.falla)throw new Error('sin red');pon(p,d);avisa();},
+    query:(c,...f)=>({c,f}),where:(...w)=>({w}),orderBy:()=>({}),limit:()=>({}),onSnapshot:(q,cb)=>{const s={q,cb};subs.add(s);setImmediate(()=>subs.has(s)&&cb(lista(q)));return ()=>subs.delete(s);},
+    writeBatch:()=>{const o=[];return {set:(p,d)=>o.push(()=>pon(p,d)),delete:p=>o.push(()=>D.delete(p)),commit:async()=>{o.forEach(f=>f());avisa();}};}};
+  return {fs,estado};}
+
+const espera=()=>new Promise(r=>setTimeout(r,25));
+async function dispositivo(srv,deviceId,nube=null,instalado=true){const db=crearDb();let cache;
+  const carga=async()=>{cache={cards:await getAll(db,'cards'),decks:await getAll(db,'decks'),notes:await getAll(db,'notes'),daily:[],settings:(await getOne(db,'settings','config'))?.value||{},driveFiles:{}};};
+  await putOne(db,'settings',{key:'config',value:{maxInterval:16}});await putOne(db,'decks',{id:'d',name:'Mazo'});await putOne(db,'notes',{id:'n',generation:'g',localContentOverride:true,fields:{Front:'antiguo'}});
+  if(instalado)for(const id of ['a','b','c'])await putOne(db,'cards',{id,deckId:'d',noteId:'n',generation:'g',phase:'new'});await carga();
+  const sync=createSync({getDb:()=>db,ctx:{fs:srv?.fs,db:{},pid:'p',...(nube?{nube}:{})},deviceId,getCache:()=>cache,onRemote:carga,reload:carga});
+  return {db,fs:srv?.fs,sync,async instala(){for(const id of ['a','b','c'])if(!await getOne(db,'cards',id))await putOne(db,'cards',{id,deckId:'d',noteId:'n',generation:'g',phase:'new'});await carga();await sync.applyPending();},carga,ver:()=>cache,tarjeta:id=>cache.cards.find(c=>c.id===id),
+    async estudia(id,t,ni){await putOne(db,'cards',{...await getOne(db,'cards',id),phase:'review',nominalInterval:ni,lastAnsweredAt:t,recentHistory:[{grade:'good',score:1,answeredAt:t-5e7+321},{grade:'good',score:1,answeredAt:t}]});await carga();},
+    async cambia(){await putOne(db,'settings',{key:'config',value:{maxInterval:30,globalNewLimit:20}});await putOne(db,'notes',{id:'n',generation:'g',localContentOverride:true,fields:{Front:'corregido'}});await putOne(db,'decks',{id:'d',name:'Renombrado'});await carga();},
+    async envia(){await sync.flushNow();await espera();}};}
+const T=1790000000000;
+async function conFotoAntigua(t){const srv=crearServidor(),A=await dispositivo(srv,'A');t.after(()=>A.sync.stop());
+  await A.estudia('a',T,3);await A.sync.start();await espera();await A.envia();      // primera foto del servidor
+  await A.estudia('a',T+864e5,5);await A.cambia();await A.envia();return {srv,A};}
+import {DatabaseSync} from 'node:sqlite';import fsn from 'node:fs';import srvCF from '../servidor/src/index.js';
+// D1 sobre SQLite y sesión de Firebase firmada (como en tests/monkey-servidor.test.js).
+function d1(){const sq=new DatabaseSync(':memory:');sq.exec(fsn.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
+  const st=(sql,a=[])=>({bind:(...b)=>st(sql,b),_sql:sql,_a:a,first:async()=>sq.prepare(sql).all(...a)[0]??null,all:async()=>({results:sq.prepare(sql).all(...a)}),run:async()=>{sq.prepare(sql).run(...a);return {}}});
+  return {sq,DB:{prepare:sql=>st(sql),batch:async L=>{sq.exec('BEGIN');try{const out=L.map(s=>({results:sq.prepare(s._sql).all(...s._a)}));sq.exec('COMMIT');return out}catch(e){sq.exec('ROLLBACK');throw e}}}};}
+const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
+const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b64=x=>Buffer.from(x).toString('base64url');
+async function sesion(uid){const ahora=Date.now(),t=b64(JSON.stringify({alg:'RS256',kid:'k1'}))+'.'+b64(JSON.stringify({aud:'test-bombero-7268b',iss:'https://securetoken.google.com/test-bombero-7268b',sub:uid,iat:ahora/1000-10,exp:ahora/1000+3600}));
+  return t+'.'+b64(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',par.privateKey,new TextEncoder().encode(t))));}
+const FB={'devices/uA':{pid:'p',key:'k'},'devices/uB':{pid:'p',key:'k'},'devices/uC':{pid:'p',key:'k'},'perfiles/k':{pid:'p',nombre:'Pedro'}};
+globalThis.fetch=async u=>{u=String(u);if(u.includes('/jwk/'))return Response.json({keys:[jwk]});const d=FB[decodeURIComponent(u.split('/documents/')[1])];return d?Response.json({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{stringValue:v}]))}):new Response('',{status:404})};
+// Lo mismo que window.MonkeyNube en index.html: añade yo y la sesión, y da error con el texto del servidor.
+const nubeDe=(env,uid,cuenta={n:0})=>async(ruta,datos)=>{cuenta.n++;const h={authorization:'Bearer '+await sesion(uid)};
+  const r=await srvCF.fetch(datos?new Request('https://x/monkey'+ruta,{method:'POST',headers:h,body:JSON.stringify({yo:'p',...datos})}):new Request('https://x/monkey'+ruta+(ruta.includes('?')?'&':'?')+'yo=p',{headers:h}),env,{},()=>Date.now());
+  const j=await r.json();if(!r.ok)throw new Error(j.error);return j;};
+
+test('paso a la nube: el primero sube lo de Firebase y lo suyo; otro dispositivo sin el mazo lo recibe todo al instalarlo',async t=>{const {srv,A}=await conFotoAntigua(t);   // en Firebase: a con ni 5 (foto vieja ni 3)
+  await A.estudia('b',T+2*864e5,7);   // b: solo aquí, sin enviar
+  A.sync.stop();const env={DB:d1().DB};
+  const A2=createSync({getDb:()=>A.db,ctx:{fs:srv.fs,db:{},pid:'p',nube:nubeDe(env,'uA')},deviceId:'A',getCache:A.ver,onRemote:A.carga,reload:A.carga});t.after(()=>A2.stop());
+  await A2.start();await espera();
+  const B=await dispositivo(null,'B',nubeDe(env,'uB'),false);t.after(()=>B.sync.stop());await B.sync.start();await espera();await B.instala();
+  assert.equal(B.tarjeta('a').nominalInterval,5,'lo de Firebase');assert.equal(B.tarjeta('b').nominalInterval,7,'lo que solo estaba en A');
+  assert.equal(B.ver().settings.maxInterval,30,'ajustes');assert.equal(B.ver().notes[0]?.fields?.Front,'corregido','notas');});
+
+test('en la nube, lo que estudia uno le llega al otro al preguntar; nada de escuchas',async t=>{const env={DB:d1().DB},cuenta={n:0};
+  const A=await dispositivo(null,'A',nubeDe(env,'uA',cuenta)),B=await dispositivo(null,'B',nubeDe(env,'uB'));t.after(()=>{A.sync.stop();B.sync.stop();});
+  await A.sync.start();await B.sync.start();await espera();
+  await A.estudia('c',T+864e5,4);await A.envia();
+  await B.sync.resume();await espera();await B.carga();assert.equal(B.tarjeta('c').nominalInterval,4);
+  await B.estudia('a',T+2*864e5,6);await B.envia();await A.sync.resume();await espera();await A.carga();assert.equal(A.tarjeta('a').nominalInterval,6);
+  const antes=cuenta.n;await espera();await espera();assert.equal(cuenta.n,antes,'parado: no pregunta solo (salvo cada 3 min)');});
+
+test('en la nube: sincronizar ahora y volver a como estaba funcionan igual',async t=>{const env={DB:d1().DB};
+  const A=await dispositivo(null,'A',nubeDe(env,'uA')),B=await dispositivo(null,'B',nubeDe(env,'uB'));t.after(()=>{A.sync.stop();B.sync.stop();});
+  await A.sync.start();await B.sync.start();await espera();
+  await A.estudia('a',T,3);await A.envia();const corte=Date.now();await new Promise(r=>setTimeout(r,5));
+  await A.estudia('a',T+864e5,9);await A.envia();
+  await B.sync.resync();await B.carga();assert.equal(B.tarjeta('a').nominalInterval,9);
+  assert.equal(await A.sync.volverA(corte),1);await A.carga();assert.equal(A.tarjeta('a').nominalInterval,3);
+  await B.sync.resync();await B.carga();assert.equal(B.tarjeta('a').nominalInterval,3);});
+
+test('en la nube: un solo dispositivo estudiando a la vez',async t=>{const env={DB:d1().DB};
+  const A=await dispositivo(null,'A',nubeDe(env,'uA')),B=await dispositivo(null,'B',nubeDe(env,'uB'));t.after(()=>{A.sync.stop();B.sync.stop();});
+  assert.equal(await A.sync.acquireLease(),true);assert.equal(await B.sync.acquireLease(),false);await A.sync.releaseLease();assert.equal(await B.sync.acquireLease(),true);await B.sync.releaseLease();});
