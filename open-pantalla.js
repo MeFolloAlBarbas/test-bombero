@@ -7,7 +7,7 @@ const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','
 const nota=x=>x.toFixed(2).replace('.',','),mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`,dd=n=>String(n).padStart(2,'0');
 export const ENLACE='https://mefolloalbarbas.es/open';
 
-// h: lo que pone index.html → app, esc, api(ruta,datos), publico() (sin sesión), sesion(), entrar(), expl(q), img(q), aviso(t), leer(k), guardar(k,x)
+// h: lo que pone index.html → app, esc, inicio() (al inicio tras apuntarse; Pedro, 18/12), api(ruta,datos), publico() (sin sesión), sesion(), entrar(), expl(q), img(q), aviso(t), leer(k), guardar(k,x)
 export function crear(h){
   const {app,esc}=h,$=s=>app.querySelector(s),aqui=()=>location.hash==='#open';
   let D=null,R=null,vista='portada',reloj=0,subido='';
@@ -37,7 +37,7 @@ export function crear(h){
     clearInterval(reloj);cd();reloj=setInterval(cd,2e4);
     $('#opSh').onclick=comparte;const on=(id,f)=>{const b=$(id);if(b)b.onclick=()=>f(b)};
     on('#opIn',h.entrar);on('#opAnt',()=>ranking(D.anterior));
-    on('#opAp',async b=>{b.disabled=true;try{Object.assign(D,await h.api('/apuntar',{}));portada();h.aviso('Te avisamos el sábado')}catch(e){h.aviso(e.message);b.disabled=false}});
+    on('#opAp',async b=>{b.disabled=true;try{Object.assign(D,await h.api('/apuntar',{}));h.aviso('Te avisamos el sábado');h.inicio()}catch(e){h.aviso(e.message);b.disabled=false}});
     on('#opEm',b=>i?empieza(b):confirma(b))}
   function confirma(b){const d=ventana(`<h2>¿Empiezas el Open?</h2><p>Tienes ${D.minutos} minutos desde ahora. El reloj no se para, aunque cierres la web. Solo se puede hacer una vez.</p><button type="button" class="btn">Empezar</button><button type="button" class="btn sec">Ahora no</button>`,'Empezar el Open'),[a,c]=d.querySelectorAll('.btn');
     a.onclick=()=>{d.close();empieza(b)};c.onclick=()=>d.close()}
