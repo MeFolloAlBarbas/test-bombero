@@ -94,6 +94,11 @@ await paso('sin los mazos del temario, las tres puertas salen cerradas',async()=
   // «Ver como alumno» (Pedro, 18/12): otra colección, sin el temario y con la demo; al volver, su Monkey sigue igual.
   await pc.limpia();await pc.accion('alumno');await pc.g.waitForSelector('.mk-alumno');assert.deepEqual(await cerradas(),PROXIMAMENTE,'como alumno, puertas cerradas');assert.equal(await pc.g.locator('.mk-deck-row').count(),0,'sin sus mazos');
   await pc.limpia();await pc.g.click('.mk-demo [data-action=demo]');await pc.g.waitForSelector('.mk-reveal');await pc.accion('library');await pc.g.waitForSelector('.mk-demo .mk-b-n');
+  // La demo se repite cuantas veces se quiera (Pedro, 18/12), en la colección de alumno para no tocar la de las pruebas siguientes: con una respondida, «Volver a empezar» la deja como nueva.
+  assert.equal(await pc.g.locator('[data-action=demo-reinicio]').count(),0,'sin responder ninguna, no sale');
+  await pc.limpia();await pc.g.click('.mk-demo [data-action=demo]');await pc.responde('good');await pc.accion('library');
+  await pc.g.click('[data-action=demo-reinicio]');await pc.g.click('.mk-sheet-options .primary');await pc.g.waitForSelector('[data-action=demo-reinicio]',{state:'detached'});
+  assert.equal(await pc.g.evaluate(()=>[...document.querySelectorAll('.mk-demo .mk-b-n span')].map(x=>x.textContent).join(' ')),'5 0 0','vuelve con sus 5 nuevas');
   // Se publica otra versión de la demo: al volver a abrir, «Probar demo» espera a cambiarla y abre la nueva (Pedro, 18/12: «no me deja entrar»).
   MZ.dir='pub2';MZ.demo=JSON.parse(MZ.lee('demo.json'));await pc.g.reload();await pc.g.waitForTimeout(2000);await pc.limpia();await pc.monkey();await pc.g.waitForSelector('.mk-alumno');
   await pc.limpia();await pc.g.click('.mk-demo [data-action=demo]');await pc.g.waitForSelector('.mk-reveal');await pc.accion('library');await pc.g.waitForSelector('.mk-demo .mk-b-n');
