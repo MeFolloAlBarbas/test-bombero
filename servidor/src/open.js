@@ -2,7 +2,7 @@
 // se empieza de 10:00 a 20:00 y el ranking sale a las 21:00 (reglas de fechas en dia.js, nota en test-reglas.js).
 // Las preguntas no salen del servidor hasta que cada uno empieza, y la respuesta buena y la explicación, hasta el ranking.
 import '../../dia.js';
-import { Fallo, quien } from './comunidad.js';
+import { Fallo, quien, esAdmin } from './comunidad.js';
 import { porTemaDe } from './test.js';
 import { madrid } from './index.js';
 import { TEMAS, RESERVA, OPEN_MIN, elegir, corregirOpen } from '../../test-reglas.js';
@@ -51,6 +51,14 @@ export async function atenderOpen(req, env, { fecha, ahora, responder }) {
         intento: i ? { inicio: i.inicio, limite: limite(f, i.inicio), entregado: i.fin != null } : null, anterior: hubo ? antes : null });
     }
     if (!y) throw new Fallo(401, 'Entra con tu cuenta para el Open.');
+    // Quién se ha apuntado (solo el administrador; Pedro, 18/12): nombre, cuándo, y si ya empezó o entregó.
+    if (req.method === 'GET' && ruta === '/apuntados') {
+      if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');
+      const g = fechaOk(url.searchParams.get('fecha')) ? url.searchParams.get('fecha') : f;
+      const r = await db.prepare(`SELECT a.t, COALESCE(i.nombre, (SELECT nombre FROM com_gente WHERE pid = a.pid ORDER BY t DESC LIMIT 1), 'Sin nombre') AS nombre,
+        i.inicio IS NOT NULL AS empezo, i.fin IS NOT NULL AS entrego FROM open_apuntados a LEFT JOIN open_intentos i ON i.fecha = a.fecha AND i.pid = a.pid WHERE a.fecha = ?1 ORDER BY a.t`).bind(g).all();
+      return responder({ fecha: g, lista: r.results.map(x => ({ nombre: x.nombre, t: x.t, empezo: !!x.empezo, entrego: !!x.entrego })) });
+    }
     if (req.method === 'GET' && ruta === '/ranking') {
       const g = url.searchParams.get('fecha');
       if (!fechaOk(g)) throw new Fallo(400, 'Ese Open no existe.');

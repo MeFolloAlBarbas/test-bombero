@@ -7,7 +7,7 @@ const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','
 const nota=x=>x.toFixed(2).replace('.',','),mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`,dd=n=>String(n).padStart(2,'0');
 export const ENLACE='https://mefolloalbarbas.es/open';
 
-// h: lo que pone index.html → app, esc, inicio() (al inicio tras apuntarse; Pedro, 18/12), api(ruta,datos), publico() (sin sesión), sesion(), entrar(), expl(q), img(q), aviso(t), leer(k), guardar(k,x)
+// h: lo que pone index.html → app, esc, admin() (ve la lista de apuntados), inicio() (al inicio tras apuntarse; Pedro, 18/12), api(ruta,datos), publico() (sin sesión), sesion(), entrar(), expl(q), img(q), aviso(t), leer(k), guardar(k,x)
 export function crear(h){
   const {app,esc}=h,$=s=>app.querySelector(s),aqui=()=>location.hash==='#open';
   let D=null,R=null,vista='portada',reloj=0,subido='';
@@ -30,18 +30,23 @@ export function crear(h){
       <h2 class="opn-t"><span>Open</span><span>Gratis</span></h2><p class="opn-s">Con los temas nuevos</p>
       <p class="opn-f">Sábado ${dia} de ${mes(f)}</p><p class="opn-h">${D.estado==='abierto'?'Abierto hasta las 20:00':'De 10:00 a 20:00'}</p>
       ${D.estado==='antes'?`<div class="opn-cd" role="timer" aria-label="Falta para que empiece" id="opCd"></div>`:''}
-      <div class="opn-pie"><p class="opn-l">90 preguntas · ${D.minutos} minutos · fallo −0,33</p>${accion}<p class="opn-n">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'}</p>
+      <div class="opn-pie"><p class="opn-l">90 preguntas · ${D.minutos} minutos · fallo −0,33</p>${accion}${h.admin?.()?`<button type="button" class="opn-n opn-ve" id="opVe">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'} · ver quiénes</button>`:`<p class="opn-n">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'}</p>`}
       ${D.anterior&&D.estado==='antes'&&h.sesion()?`<button type="button" class="opn-a" id="opAnt">Resultados de ${mes(D.anterior)}</button>`:''}</div>`,'opn');
     const cd=()=>{const e=$('#opCd');if(!e)return clearInterval(reloj);let m=Math.max(0,Math.floor((D.abre-Date.now())/6e4));if(!m&&aqui())return portada();
       e.innerHTML=[[Math.floor(m/1440),'días'],[Math.floor(m/60)%24,'horas'],[m%60,'minutos']].map(([v,t])=>`<div><b>${dd(v)}</b><span>${t}</span></div>`).join('')};
     clearInterval(reloj);cd();reloj=setInterval(cd,2e4);
     $('#opSh').onclick=comparte;const on=(id,f)=>{const b=$(id);if(b)b.onclick=()=>f(b)};
-    on('#opIn',h.entrar);on('#opAnt',()=>ranking(D.anterior));
+    on('#opIn',h.entrar);on('#opVe',apuntados);on('#opAnt',()=>ranking(D.anterior));
     on('#opAp',async b=>{b.disabled=true;try{Object.assign(D,await h.api('/apuntar',{}));apuntado()}catch(e){h.aviso(e.message);b.disabled=false}});
     on('#opEm',b=>i?empieza(b):confirma(b))}
   // Al apuntarse, que se lo pasen a alguien: es cuando más ganas hay (Pedro, 18/12). Al cerrar, a Hoy, como antes.
   function apuntado(){const d=ventana(`<h2>Estás dentro</h2><p>Te avisamos el sábado ${+D.fecha.slice(8)} a las 10:00.</p><button type="button" class="btn">Invitar a alguien</button><button type="button" class="btn sec">Volver a Hoy</button>`,'Apuntado'),[a,c]=d.querySelectorAll('.btn');
     a.onclick=async()=>{await comparte();d.close()};c.onclick=()=>d.close();d.addEventListener('close',h.inicio)}
+  // Solo el administrador: quién se ha apuntado, por orden de llegada.
+  async function apuntados(b){b.disabled=true;let r;try{r=await h.api('/apuntados?fecha='+D.fecha)}catch(e){h.aviso(e.message);b.disabled=false;return}b.disabled=false;
+    const hora=t=>new Date(t).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    const d=ventana(`<h2>Apuntados al Open del ${+D.fecha.slice(8)} de ${mes(D.fecha)}</h2><p>${r.lista.length} ${r.lista.length===1?'persona':'personas'}</p><ol class="opn-ap">${r.lista.map(x=>`<li><span>${esc(x.nombre)}</span><small>${x.entrego?'Entregado':x.empezo?'Haciéndolo':hora(x.t)}</small></li>`).join('')}</ol><button type="button" class="btn sec">Cerrar</button>`,'Apuntados');
+    d.querySelector('.btn').onclick=()=>d.close()}
   function confirma(b){const d=ventana(`<h2>¿Empiezas el Open?</h2><p>Tienes ${D.minutos} minutos desde ahora. El reloj no se para, aunque cierres la web. Solo se puede hacer una vez.</p><button type="button" class="btn">Empezar</button><button type="button" class="btn sec">Ahora no</button>`,'Empezar el Open'),[a,c]=d.querySelectorAll('.btn');
     a.onclick=()=>{d.close();empieza(b)};c.onclick=()=>d.close()}
 
