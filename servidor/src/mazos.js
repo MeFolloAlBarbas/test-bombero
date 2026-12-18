@@ -44,7 +44,8 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
     }
     if (req.method === 'GET' && ruta === '/oficiales') return new Response((await archivo(env, 'oficiales.json')).body, { headers: cabeceras });   // solo ids: vale también para quien importa los archivos a mano
     const hay = t => db.prepare(`SELECT 1 AS si FROM ${t} WHERE pid = ?1`).bind(y.pid).first();
-    let dueno = !!await hay('maz_duenos'); const dado = !dueno && !!await hay('maz_acceso');
+    const pagado = () => db.prepare("SELECT 1 AS si FROM licencias WHERE pid = ?1 AND producto = 'mazos' AND hasta > ?2").bind(y.pid, ahora).first();
+    let dueno = !!await hay('maz_duenos'); const dado = !dueno && (!!await hay('maz_acceso') || !!await pagado());
     // Quien entra con acceso dado no es el administrador casi nunca: se le pregunta a Firebase solo al abrir.
     if (!dueno && (!dado || ruta === '') && await esAdmin(y)) { dueno = true; await db.prepare('INSERT INTO maz_duenos VALUES (?1) ON CONFLICT DO NOTHING').bind(y.pid).run(); }
     const puede = dueno || dado;

@@ -2323,7 +2323,7 @@ function panelAdmin(L,R){
     return [a,`<details name="persona" data-p="${esc(r.pid)}"><summary>${cara(r.pid,r.n)}<span class="pn">${esc(r.n)}</span>${x}</summary><div class="pcu">
       <form class="ppin"><input inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN nuevo" aria-label="PIN nuevo de ${esc(r.n)}"><button class="ares">Restablecer PIN</button></form>
       <p class="note">Conserva todo su progreso. Después debe cambiarlo en su Perfil.</p>
-      ${r.pid!==PID?`<button type="button" class="amz" hidden></button><button type="button" class="ats" hidden></button><button type="button" class="aex">Expulsar</button><p class="note">Sale del ranking y se bloquean su perfil y sus dispositivos. Se puede deshacer.</p>`:''}<p class="pmsg" role="status"></p></div></details>`]}).sort((a,b)=>b[0]-a[0]).map(x=>x[1]).join('');
+      ${r.pid!==PID?`<button type="button" class="amz" hidden></button><button type="button" class="ats" hidden></button><button type="button" class="aex">Expulsar</button><p class="note">Sale del ranking y se bloquean su perfil y sus dispositivos. Se puede deshacer.</p>`:''}<p class="note">Si pide borrar sus datos, su pid es <code style="user-select:all">${esc(r.pid)}</code>.</p><p class="pmsg" role="status"></p></div></details>`]}).sort((a,b)=>b[0]-a[0]).map(x=>x[1]).join('');
   const fail=Q.slice().sort((a,b)=>a.o/a.n-b.o/b.n||b.n-a.n).slice(0,5).filter(r=>r.o/r.n<0.7);
   const failH=fail.map(r=>{const e=Object.entries(r.w).sort((a,b)=>b[1]-a[1])[0];
     return `<details><summary><b class="ppc">${pct(r.o/r.n)}</b><span class="pq">${esc(r.q.q)}<small>${esc(r.q.t)}</small></span></summary><div class="pcu">

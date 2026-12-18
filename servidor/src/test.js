@@ -35,7 +35,8 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
     }
     const hay = t => db.prepare(`SELECT 1 AS si FROM ${t} WHERE pid = ?1`).bind(y.pid).first();
     // Igual que en mazos.js: a quien tiene acceso dado solo se le pregunta a Firebase si es el administrador al abrir.
-    let dueno = !!await hay('maz_duenos'); const dado = !dueno && !!await hay('test_acceso');
+    const pagado = () => db.prepare("SELECT 1 AS si FROM licencias WHERE pid = ?1 AND producto = 'test' AND hasta > ?2").bind(y.pid, ahora).first();
+    let dueno = !!await hay('maz_duenos'); const dado = !dueno && (!!await hay('test_acceso') || !!await pagado());
     if (!dueno && (!dado || ruta === '') && await esAdmin(y)) { dueno = true; await db.prepare('INSERT INTO maz_duenos VALUES (?1) ON CONFLICT DO NOTHING').bind(y.pid).run(); }
     const puede = dueno || dado;
     if (req.method === 'GET' && ruta === '' && !puede) return responder({ acceso: false });

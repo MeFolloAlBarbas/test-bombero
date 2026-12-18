@@ -34,6 +34,11 @@ test('servidor: sin acceso no se ve nada; el administrador lo da y lo quita',asy
   assert.equal((await srv.fetch(new Request(`https://x/${info.sk}/b0.json`),env,{},()=>AHORA)).status,404,'los archivos no se sirven sueltos');
   for(const p of ['p1','p2'])await ok(await pide(9,'/acceso',{pid:p,dar:true}));assert.equal((await ok(await pide(1,''))).mazos[0].huella,info.huella);
   await ok(await pide(9,'/acceso',{pid:'p3',dar:true}));assert.deepEqual((await ok(await pide(9,'/acceso',{pid:'p3',dar:false}))).con.sort(),['p1','p2']);assert.equal((await pide(3,'/lista?sk='+info.sk)).status,403);
+  const paga=(producto,hasta)=>sq.prepare('INSERT INTO licencias (pid, producto, hasta) VALUES (?,?,?) ON CONFLICT (pid, producto) DO UPDATE SET hasta=excluded.hasta').run('p3',producto,hasta);
+  paga('test',AHORA+DIA);assert.equal((await ok(await pide(3,''))).acceso,false,'pagar Test no abre los mazos');
+  paga('mazos',AHORA+DIA);assert.equal((await ok(await pide(3,''))).acceso,true,'pagado y en fecha');assert.equal((await pide(3,'/lista?sk='+info.sk)).status,200);
+  paga('mazos',AHORA-1);assert.equal((await ok(await pide(3,''))).acceso,false,'caducado');assert.equal((await pide(3,'/lista?sk='+info.sk)).status,403);
+  sq.exec('DELETE FROM licencias');
 });
 test('servidor: la lista no lleva texto, las tandas tienen tope y las imágenes caducan',async()=>{
   const L=await (await pide(1,'/lista?sk='+info.sk)).text();assert.ok(!/Pregunta|Respuesta/.test(L));
