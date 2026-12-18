@@ -18,9 +18,10 @@ const TST={acceso:false,cae:false,tandas:[],pide(ruta,b){if(ruta==='')return TST
   const t=TST.tandas[b.id-1];t.fin=corregir(b.a,b.a.map(()=>0));return {dia:'2026-12-16',puntuan:t.fin.ok,respondidas:t.fin.ok+t.fin.ko};}};
 const abiertos=[];
 class Dispositivo{
-  static async abre(nombre,viewport,{hora,sinRed=false}={}){const d=new Dispositivo();abiertos.push(d);const c=await navegador.newContext({viewport,serviceWorkers:sinRed?'allow':'block',locale:'es-ES',timezoneId:'Europe/Madrid'}),g=await c.newPage();Object.assign(d,{nombre,g});
+  static async abre(nombre,viewport,{hora,sinRed=false,protHasta='9999-12-31'}={}){const d=new Dispositivo();abiertos.push(d);const c=await navegador.newContext({viewport,serviceWorkers:sinRed?'allow':'block',locale:'es-ES',timezoneId:'Europe/Madrid'}),g=await c.newPage();Object.assign(d,{nombre,g});
     g.setDefaultTimeout(20000);await g.exposeFunction('__op',j=>{const a=JSON.parse(j);return JSON.stringify(nube.op(a.uid,a));});
     g.on('pageerror',e=>/sandboxed/.test(e.message)||errores.push(`${nombre}: ${e.message}`));g.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|sandboxed/.test(m.text()))errores.push(`${nombre}: ${m.text().slice(0,300)}`);});
+    await g.addInitScript(v=>{window.__PROT_HASTA=v},protHasta);   // fecha desde la que hay que proteger el perfil con Google (index.html)
     d.red=true;if(hora)await g.clock.setFixedTime(new Date(hora));
     await c.route('**/*',r=>{const u=new URL(r.request().url());if(!d.red){d.cortadas=(d.cortadas||0)+1;return r.abort('internetdisconnected');}if(u.hostname==='localhost')return r.continue();
       if(d.fallosRecordados&&r.request().resourceType()==='script')return r.abort();   // como Chrome cuando recuerda que un módulo no bajó
@@ -52,6 +53,10 @@ const paso=async(n,f)=>{const t=Date.now();try{await f();console.log(`ok    ${n}
 const sinErrores=()=>assert.deepEqual([...new Set(errores)],[],'la web ha dado errores');
 let pc,movil;
 await paso('entrar con nombre y PIN',async()=>{pc=await Dispositivo.abre('ordenador',{width:1280,height:800});assert.equal(await pc.entra('1111'),'');});
+await paso('pasada la fecha, un perfil sin Google solo puede protegerlo o salir',async()=>{const antes=new Set(nube.D.keys()),d=await Dispositivo.abre('sin Google',{width:390,height:844},{protHasta:'2000-01-01'}),{g}=d;
+  assert.equal(await d.entra('9999','Gema Prueba'),'');await g.waitForSelector('#gProt');assert.match(await d.texto('#app'),/Protege tu perfil.*Conservas todo tu progreso/i);
+  await g.evaluate(()=>{location.hash='#ranking'});await g.waitForTimeout(800);assert.equal(await g.locator('#gProt').count(),1,'tampoco entra en otra pestaña');
+  await g.click('#pSal');await g.waitForSelector('#nm');sinErrores();await g.context().close();for(const k of [...nube.D.keys()])if(k.startsWith('devices/')&&!antes.has(k))nube.D.delete(k);});   // las demás pruebas cuentan los dispositivos
 await paso('todas las pantallas abren',async()=>{for(const h of ['#hoy','#ranking','#perfil','#repaso-tj','#repaso-par','#repaso-err','#repaso-nor'])await pc.ve(h);sinErrores();});
 const cerradas=()=>pc.g.evaluate(()=>{const L=[...document.querySelectorAll('.mk-puerta')];L.forEach(b=>b.click());return L.map(b=>[b.disabled,b.querySelector('.tx').innerText.replace(/\s+/g,' ')].join());});
 const PROXIMAMENTE=['Bomberil','Legislación','Edificaciones'].map(n=>`true,${n} Próximamente`);
