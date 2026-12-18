@@ -1689,7 +1689,7 @@ function cerrarMaquina(){const m=document.getElementById('maq');if(m)m.remove();
 let SAB=[];
 async function cargarSabotajes(force){
   if(!FS||!PID)return;
-  if(!force&&cargarSabotajes.t&&Date.now()-cargarSabotajes.t<3*6e4)return;cargarSabotajes.t=Date.now();   // como mucho cada 3 min
+  if(!force&&cargarSabotajes.t&&Date.now()-cargarSabotajes.t<10*6e4)return;cargarSabotajes.t=Date.now();   // como mucho cada 10 min (18/12; antes 3); al entrar y al ir a la pregunta, siempre
   try{
     const {fs,db}=FS,qs=await fs.getDocs(fs.query(fs.collection(db,'sabotajes'),fs.where('to','==',PID),fs.where('usado','==',false)));
     SAB=qs.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.t-b.t);
@@ -1829,7 +1829,7 @@ function cuentaHtml(key,hour,nxt,sun){
   TK=(sun||!hasDay(key))?(diaVecino(key,-1)||key):key;
   return `<div class="cd"><p>Próxima pregunta en</p><b id="cdN" class="${r>=36e5?'lg':''}" role="timer">${fmtCuenta(r)}</b></div><div id="tiraW" class="tiraw" data-noswipe>${tiraHtml(TK)}</div>`;
 }
-async function irPendiente(){if(sinBajar())await recargarDatos();await CUENTA.leer(true);await cargarSabotajes();home.go=!!pending();if(!home.go&&sinBajar())aviso('La pregunta aún no ha llegado. Inténtalo en un momento.');home()}
+async function irPendiente(){if(sinBajar())await recargarDatos();await CUENTA.leer(true);await cargarSabotajes(true);home.go=!!pending();if(!home.go&&sinBajar())aviso('La pregunta aún no ha llegado. Inténtalo en un momento.');home()}
 // Tira de horas (10/12): un cuadrado por hora; se toca para ver la pregunta; ‹ › o deslizando sobre ella se va a días anteriores
 let TK='';
 const hoyDe=k=>k===madrid().key;
@@ -2435,9 +2435,15 @@ async function admin(msg){
   app.innerHTML=esq('Cargando panel…');
   // Las cuatro lecturas a la vez (antes, una detrás de otra). Cada una se espera donde se usa, con su propio aviso si falla.
   // 18/12: las listas enteras (~140 lecturas) se reusan 10 min; tras expulsar, readmitir o cambiar un PIN (llega msg) se vuelven a leer.
-  const lee=(k,f)=>{const c=ADMC[k];if(!msg&&c&&Date.now()-c.t<6e5)return c.p;const p=f();ADMC[k]={t:Date.now(),p};p.catch(()=>{delete ADMC[k]});return p};
-  const pide={copias:lee('copias',()=>fs.getDocs(fs.collection(db,'copias'))),ranking:lee('ranking',()=>fs.getDocs(fs.collection(db,'ranking'))),rk:fs.getDoc(rkRef()),bloq:lee('bloq',()=>fs.getDocs(fs.collection(db,'bloqueados')))};for(const x of Object.values(pide))x.catch(()=>{});
-  let L=[],R=[];try{L=(await pide.copias).docs.map(d=>({pid:d.id,n:d.data().nombre||'(sin nombre)',e:d.data().estado||{}})).sort((a,b)=>a.n.localeCompare(b.n,'es'))}
+  // 18/12 (tarde): `copias` ya no se lee entera cada vez: la primera vez (y cada 6 h, o tras expulsar/readmitir) sí; después solo las que
+  // han cambiado (`actualizado`, con 10 min de margen por relojes distintos). `ranking` casi no cambia: se reusa 1 h.
+  const lee=(k,f,ms=6e5)=>{const c=ADMC[k];if(!msg&&c&&Date.now()-c.t<ms)return c.p;const p=f();ADMC[k]={t:Date.now(),p};p.catch(()=>{delete ADMC[k]});return p};
+  const copias=async()=>{const c=ADMC.cop,ahora=Date.now();
+    if(msg||!c||ahora-c.full>216e5){const qs=await fs.getDocs(fs.collection(db,'copias'));ADMC.cop={m:new Map(qs.docs.map(d=>[d.id,d.data()])),full:ahora,t:ahora};return ADMC.cop.m}
+    if(ahora-c.t>6e4){const qs=await fs.getDocs(fs.query(fs.collection(db,'copias'),fs.where('actualizado','>',c.t-6e5)));for(const d of qs.docs)c.m.set(d.id,d.data());c.t=ahora}
+    return c.m};
+  const pide={copias:copias(),ranking:lee('ranking',()=>fs.getDocs(fs.collection(db,'ranking')),36e5),rk:fs.getDoc(rkRef()),bloq:lee('bloq',()=>fs.getDocs(fs.collection(db,'bloqueados')))};for(const x of Object.values(pide))x.catch(()=>{});
+  let L=[],R=[];try{L=[...(await pide.copias)].map(([pid,d])=>({pid,n:d.nombre||'(sin nombre)',e:d.estado||{}})).sort((a,b)=>a.n.localeCompare(b.n,'es'))}
   catch(e){if(location.hash!=='#admin')return;app.innerHTML='<p class="empty">No se ha podido cargar la lista. Revisa que las reglas nuevas estén publicadas.</p>';return}
   try{R=(await pide.ranking).docs.map(d=>({id:d.id,n:d.data().nombre||'',w:d.data().weeks||{}}))}catch(e){}
   // Pasa al documento único del ranking a quien todavía no esté (solo lo hace el administrador).
