@@ -215,6 +215,9 @@ await paso('una versión nueva no recarga con una tarjeta a medias',async()=>{co
 await paso('las opciones de la pregunta no cambian de orden al repintar',async()=>{const d=await Dispositivo.abre('orden',{width:1280,height:800},{hora:'2026-12-16T12:30:00+01:00'}),{g}=d;assert.equal(await d.entra('5555','Ana Orden'),'');await d.ve('#hoy');await g.addStyleTag({content:'#maq{display:none!important}'});
   await g.evaluate(()=>[...document.querySelectorAll('#app button')].find(b=>/comenzar/i.test(b.textContent)).click());await g.waitForSelector('#ops .op');const ord=()=>g.evaluate(()=>[...document.querySelectorAll('#ops .op')].map(b=>b.dataset.o).join(''));const a=await ord();
   for(let i=0;i<5;i++){await g.evaluate(()=>dispatchEvent(new HashChangeEvent('hashchange')));await g.waitForTimeout(300);assert.equal(await ord(),a,'se han barajado otra vez');}
-  await g.locator('#ops .op[data-o="0"]').click();await g.waitForFunction(()=>/\+1 neta/.test(document.querySelector('#app').innerText));sinErrores();await g.context().close();});
+  await g.locator('#ops .op[data-o="0"]').click();await g.waitForFunction(()=>/\+1 neta/.test(document.querySelector('#app').innerText));
+  // Con la pregunta o su explicación abiertas, una versión nueva no recarga al ocultar la pestaña (18/12).
+  await g.evaluate(()=>{window.__sigue=1;upd('9','rl9');Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))});await g.waitForTimeout(2500);
+  assert.equal(await g.evaluate(()=>window.__sigue),1,'ha recargado con la explicación abierta');sinErrores();await g.context().close();});
 await paso('las páginas sueltas abren',async()=>{for(const p of ['temario.html','privacidad.html','404.html']){await pc.g.goto(`${URL_WEB}/${p}`);await pc.g.waitForTimeout(500);assert.ok((await pc.texto('body')).length>40,p);}sinErrores();});
 await navegador.close();web.close();console.log(`Todo bien. Peticiones a otros sitios (cortadas): ${[...fuera].join(', ')||'ninguna'}`);
