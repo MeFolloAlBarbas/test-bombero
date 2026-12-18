@@ -45,6 +45,17 @@ async function cloudflare(token, cuenta, ahora) {
   return { 'Cloudflare peticiones': suma(a.w, 'requests'), 'D1 filas leídas': suma(a.d, 'rowsRead'), 'D1 filas escritas': suma(a.d, 'rowsWritten') };
 }
 
+// Detalle (18/12): qué consultas gastan las filas leídas de D1, para saber qué arreglar.
+async function consultasD1(token, cuenta, ahora) {
+  const dia = new Date(ahora).toISOString().slice(0, 10);
+  const query = `query($c: String!, $d: Date!) { viewer { accounts(filter: { accountTag: $c }) {
+    q: d1QueriesAdaptiveGroups(limit: 12, filter: { date: $d }, orderBy: [sum_rowsRead_DESC]) { count dimensions { query } sum { rowsRead rowsWritten } } } } }`;
+  const r = await fetch('https://api.cloudflare.com/client/v4/graphql', { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ query, variables: { c: cuenta, d: dia } }) });
+  const j = await r.json();
+  if (!r.ok || j.errors?.length) throw new Error(JSON.stringify(j.errors || j).slice(0, 300));
+  return j.data.viewer.accounts[0].q.map(x => `${String(x.sum.rowsRead).padStart(9)} filas · ${String(x.count).padStart(6)} veces · ${x.dimensions.query.replace(/\s+/g, ' ').slice(0, 160)}`).join('\n');
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const ahora = Date.now(), usos = {}, fallos = [];
   try {
@@ -54,6 +65,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   try { Object.assign(usos, await cloudflare(process.env.CLOUDFLARE_API_TOKEN, process.env.CLOUDFLARE_ACCOUNT_ID, ahora)); } catch (e) { fallos.push(e.message); }
   const { texto, altos, sinDatos } = informe(usos);
   console.log(texto);
+  try { console.log('\nD1, consultas que más filas leen hoy:\n' + await consultasD1(process.env.CLOUDFLARE_API_TOKEN, process.env.CLOUDFLARE_ACCOUNT_ID, ahora)); } catch (e) { console.log('Sin detalle de D1:', e.message); }
   for (const f of fallos) console.log('No se ha podido medir:', f);
   if (altos.length) { console.log(`::error::Por encima del ${AVISO * 100} %: ${altos.join(', ')}`); process.exit(1); }
   if (sinDatos.length) { console.log(`::error::Sin datos: ${sinDatos.join(', ')}`); process.exit(1); }
