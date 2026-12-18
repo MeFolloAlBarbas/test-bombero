@@ -29,7 +29,11 @@ const viejos = new Set(snap.docs.map(d => d.data().viejo).filter(v => typeof v =
 const repes = snap.docs.filter(d => viejos.has(d.id));
 await Promise.all(repes.map(d => d.ref.delete()));
 if (repes.length) console.log('Tokens repetidos borrados:', repes.length);
-const tokens = snap.docs.map(d => d.id).filter(id => !viejos.has(id));
+// 18/12: cada uno elige cuántos avisos (campo frec): h, cada hora; mt, a las 9:00 y a las 20:00; d, solo a las 20:00.
+const quiere = f => force || (f === 'd' ? hour === 20 : f === 'mt' ? hour === 9 || hour === 20 : true);
+const docs = snap.docs.filter(d => !viejos.has(d.id) && quiere(d.data().frec));
+const tokens = docs.map(d => d.id);
+const resumen = new Set(docs.filter(d => d.data().frec === 'd').map(d => d.id));
 console.log('Dispositivos:', tokens.length);
 // A las 20:00, si el día tiene la extra de deducir (13.º id), se manda UN solo aviso para las dos
 const extra = hour === 20 && (plan[day] || []).length > 12;
@@ -40,13 +44,15 @@ const t = String(Date.now());
 let ok = 0, borrados = 0;
 for (let i = 0; i < tokens.length; i += 500) {
   const lote = tokens.slice(i, i + 500);
-  const r = await admin.messaging().sendEachForMulticast({
-    tokens: lote,
-    data: extra
+  const r = await admin.messaging().sendEach(lote.map(token => ({
+    token,
+    data: resumen.has(token)
+      ? { title: 'Las preguntas de hoy', body: 'Tienes hasta las 00:00', link, t }
+      : extra
       ? { title: 'Dos preguntas a las 20:00', body: 'Hasta las 00:00', link, t }
       : { title: `Pregunta de las ${hour}:00`, body: 'Hasta las 00:00', link, t },
     webpush: { headers: { Urgency: 'high', TTL: '900' } }
-  });
+  })));
   ok += r.successCount;
   await Promise.all(r.responses.map((x, j) => {
     const c = x.error && x.error.code;

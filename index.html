@@ -912,6 +912,7 @@ button.cara{position:relative;min-height:0;padding:0;margin:0;border:0;backgroun
 .pf-cara button{min-height:36px;margin-right:16px;padding:0;border:0;background:none;color:var(--mut);font:500 14px var(--bt)}
 .pf-tema{display:flex;gap:2px;padding:4px;margin-bottom:12px;border-radius:14px;background:var(--card)}
 .pf-tema button{flex:1;min-height:44px;border:0;border-radius:11px;background:none;color:var(--mut);font:600 15px var(--bt)}
+.pf-et{margin:4px 0 6px 4px;color:var(--mut);font:600 13px var(--bt)}
 .pf-tema button[aria-pressed=true]{background:var(--surf);color:var(--ink);box-shadow:var(--sh1)}
 .pf-lista{margin-bottom:18px;border:1px solid var(--line);border-radius:16px;background:var(--surf);overflow:hidden}
 .pf-lista>*{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;box-sizing:border-box;padding:0 16px;border:0;border-radius:0;background:none;color:var(--ink);font:500 16px var(--bt);text-align:left;text-decoration:none}
@@ -1181,7 +1182,7 @@ async function enablePush(silent){
     // El token solo se guarda si es nuevo, cambia de perfil o hace más de 7 días (antes, en cada visita).
     // 18/12: si este navegador tenía otro token (el de la dirección vieja, que trae la mudanza, o uno caducado), se apunta en «viejo»
     // y el envío lo borra: así nadie recibe cada aviso dos veces.
-    const tag=t+'|'+(PID||''),prev=(lsGet('push-tok')||'').split('#'),viejo=prev[0].split('|')[0];if(!silent||prev[0]!==tag||Date.now()-(+prev[1]||0)>7*864e5){await FS.fs.setDoc(FS.fs.doc(FS.db,'tokens',t),{pid:PID||'',actualizado:Date.now(),...(viejo&&viejo!==t?{viejo}:{})});lsSet('push-tok',tag+'#'+Date.now());}
+    const tag=t+'|'+(PID||''),prev=(lsGet('push-tok')||'').split('#'),viejo=prev[0].split('|')[0];if(!silent||prev[0]!==tag||Date.now()-(+prev[1]||0)>7*864e5){await FS.fs.setDoc(FS.fs.doc(FS.db,'tokens',t),{pid:PID||'',actualizado:Date.now(),frec:lsGet('push-frec')||'h',...(viejo&&viejo!==t?{viejo}:{})});lsSet('push-tok',tag+'#'+Date.now());}
     lsSet('push','1');return '';
   }catch(e){return 'No se ha podido activar los avisos. Inténtalo de nuevo.'}
 }
@@ -1198,6 +1199,8 @@ function instBox(){
 function bindInst(){const b=document.getElementById('bInst'),no=document.getElementById('bInstNo');
   if(no)no.onclick=()=>{lsSet('inst-luego',String(Date.now()));render()};
   if(b)b.onclick=async()=>{const e=INST;if(!e)return;INST=null;e.prompt();await e.userChoice.catch(()=>{});render()}}
+// Cuántos avisos quiere cada uno (18/12). El envío (scripts/avisos.mjs) mira el campo frec de cada token.
+const FRECS=[['h','Cada hora','Te avisaremos de cada pregunta, de 9:00 a 20:00.'],['mt','Dos al día','Te avisaremos a las 9:00 y a las 20:00.'],['d','Uno al día','Te avisaremos a las 20:00.']];
 function pushBox(){
   const st=pushState();if(st==='on'||st==='off'||Date.now()-(+lsGet('push-luego')||0)<30*864e5)return '';   // cerrado: un mes; mientras, se activan en Perfil
   const x='<button class="x" id="bPushNo" aria-label="Ahora no">×</button>';
@@ -1423,14 +1426,18 @@ function perfil(){
   run=null;homeBtn.hidden=true;const prot=FS?FS.prot:lsGet('pid')&&lsGet('prot')===lsGet('pid'),t=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),foto=lsGet('foto');
   app.innerHTML=`<div class="perfil"><h2 class="sr">Perfil</h2><div class="pf-cara"><div class="pf-foto">${esc(inicial())}<label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg><input type="file" id="pfFoto" accept="image/*" aria-label="Cambiar foto"></label></div><div><b>${esc(NAME)}</b><button type="button" id="chNom">Cambiar alias</button>${foto?'<button type="button" id="pfQuita">Quitar foto</button>':''}</div></div>${cartasPerfil()}
   <div class="pf-tema" role="group" aria-label="Aspecto">${[['light','Día'],['dark','Noche']].map(([v,n])=>`<button type="button" data-t="${v}" aria-pressed="${v===t}">${n}</button>`).join('')}</div>
+  ${pushState()==='on'?`<div class="pf-et" id="pfFrecT">Avisos</div><div class="pf-tema pf-frec" role="group" aria-labelledby="pfFrecT">${FRECS.map(([v,n])=>`<button type="button" data-f="${v}" aria-pressed="${v===(lsGet('push-frec')||'h')}">${n}</button>`).join('')}</div>`:''}
   <div class="pf-acc">${prot?'<div>Protegido con Google</div>':'<button type="button" id="chName">Cambiar PIN</button>'}${pushState()==='ask'?'<button type="button" id="pfPush">Activar avisos</button>':''}${esAdmin()?'<a href="#admin" id="tabAdmin">Panel</a>':''}<a href="privacidad.html">Privacidad</a><button type="button" class="sal" id="lo">Cerrar sesión</button></div></div>`;
-  for(const b of app.querySelectorAll('.pf-tema button'))b.onclick=()=>{const r=document.documentElement,v=b.dataset.t;r.classList.add('tema-cambia');r.dataset.theme=v;try{localStorage.setItem('bm-tema',v)}catch(e){}
-    for(const x of app.querySelectorAll('.pf-tema button'))x.setAttribute('aria-pressed',String(x===b));setTimeout(()=>r.classList.remove('tema-cambia'),450)};
+  for(const b of app.querySelectorAll('.pf-tema[aria-label=Aspecto] button'))b.onclick=()=>{const r=document.documentElement,v=b.dataset.t;r.classList.add('tema-cambia');r.dataset.theme=v;try{localStorage.setItem('bm-tema',v)}catch(e){}
+    for(const x of app.querySelectorAll('.pf-tema[aria-label=Aspecto] button'))x.setAttribute('aria-pressed',String(x===b));setTimeout(()=>r.classList.remove('tema-cambia'),450)};
   // Carrusel de cartas: tocar una que no está en el centro la trae; tocar la del centro la abre.
   const kc=app.querySelector('.kc');if(kc){const alCentro=(x,suave)=>kc.scrollTo({left:x.offsetLeft-kc.offsetLeft-(kc.clientWidth-x.offsetWidth)/2,behavior:suave&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'});
     alCentro(kc.querySelector('.k-rev,.kz')||kc.lastElementChild);
     for(const x of kc.children)x.onclick=()=>{const r=x.getBoundingClientRect(),k=kc.getBoundingClientRect();if(Math.abs(r.left+r.width/2-k.left-k.width/2)>30)alCentro(x,true);else if(x.dataset.nueva||x.dataset.carta)abreCarta(cartaMia(+(x.dataset.nueva||x.dataset.carta)),!!x.dataset.nueva)}}
   const pin=document.getElementById('chName'),quita=document.getElementById('pfQuita');if(pin)pin.onclick=()=>askName(true);
+  const marcaFrec=v=>{for(const x of app.querySelectorAll('.pf-frec button'))x.setAttribute('aria-pressed',String(x.dataset.f===v))};
+  for(const b of app.querySelectorAll('.pf-frec button'))b.onclick=async()=>{const v=b.dataset.f,antes=lsGet('push-frec')||'h',t=(lsGet('push-tok')||'').split('|')[0];marcaFrec(v);
+    try{if(!FS||!t)throw 0;await FS.fs.setDoc(FS.fs.doc(FS.db,'tokens',t),{frec:v,actualizado:Date.now()},{merge:true});lsSet('push-frec',v);aviso(FRECS.find(f=>f[0]===v)[2])}catch(e){marcaFrec(antes);aviso('No se ha podido guardar. Inténtalo con conexión.')}};
   const av=document.getElementById('pfPush');if(av)av.onclick=async()=>{av.disabled=true;const r=await enablePush(false);render();aviso(r||'Avisos activados.')};
   document.getElementById('chNom').onclick=()=>askName('nombre');document.getElementById('lo').onclick=e=>logout(e.currentTarget);
   if(quita)quita.onclick=async()=>{ponFoto('');render();if(!await subeFoto(''))aviso('Quitada aquí. Se quitará del ranking cuando haya conexión.')};
