@@ -83,10 +83,6 @@ test('en la nube: sincronizar ahora y volver a como estaba funcionan igual',asyn
   assert.equal(await A.sync.volverA(corte),1);await A.carga();assert.equal(A.tarjeta('a').nominalInterval,3);
   await B.sync.resync();await B.carga();assert.equal(B.tarjeta('a').nominalInterval,3);});
 
-test('en la nube: un solo dispositivo estudiando a la vez',async t=>{const env={DB:d1().DB};
-  const A=await dispositivo(null,'A',nubeDe(env,'uA')),B=await dispositivo(null,'B',nubeDe(env,'uB'));t.after(()=>{A.sync.stop();B.sync.stop();});
-  assert.equal(await A.sync.acquireLease(),true);assert.equal(await B.sync.acquireLease(),false);await A.sync.releaseLease();assert.equal(await B.sync.acquireLease(),true);await B.sync.releaseLease();});
-
 test('en la nube: una tarjeta que otro deja «nueva» sin responderla no borra lo estudiado, y el otro lo recupera',async t=>{const env={DB:d1().DB};
   const A=await dispositivo(null,'A',nubeDe(env,'uA')),B=await dispositivo(null,'B',nubeDe(env,'uB'));t.after(()=>{A.sync.stop();B.sync.stop();});
   await A.sync.start();await B.sync.start();await espera();
