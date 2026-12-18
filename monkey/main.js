@@ -113,8 +113,8 @@ const marcoVivo=()=>{const f=root&&$('.mk-card-area .mk-content-frame:not(.mk-le
 // Pinta solo la cara que toca, antes que los números, la barra y los botones (los pone renderView).
 function pintaCara(){const f=marcoVivo(),c=currentCard;if(!f||!c||editing)return false;const t=document.createElement('template');t.innerHTML=renderFrame(revealed?shownBack(c):c.frontHtml,c.css,false,c);const n=t.content.firstElementChild;return canLive(f,n)&&liveRender(f,n.getAttribute('srcdoc'));}
 // Destapar solo cambia la tarjeta y los botones: números y barra siguen igual, y volver a contarlos retrasaba la respuesta con mazos grandes.
-let lentoDe=null;   // tarjeta recién destapada: su respuesta baja sola si no cabe
-function mostrarRespuesta(){revealed=true;lentoDe=currentCard;const m=$('.mk-study-controls',root);if(!m||!pintaCara()){renderView();return;}
+let lentoDe=null;   // tarjeta recién destapada: su respuesta baja sola si no cabe. Solo las de las tres puertas, sin la demo (Pedro, 18/12)
+function mostrarRespuesta(){revealed=true;lentoDe=deMisMazos(currentCard,true)?currentCard:null;const m=$('.mk-study-controls',root);if(!m||!pintaCara()){renderView();return;}
   const l=notasListas;m.innerHTML=l?.c===currentCard&&Date.now()-l.t<6e5&&!busy?l.html:notasHTML();hydrateFrames();pintaMia();}
 function swapStudyView(v,html){const tmp=document.createElement('div');tmp.innerHTML=html;
   const oldArea=v.querySelector('.mk-card-area'),newArea=tmp.querySelector('.mk-card-area'),oldFrame=oldArea?.querySelector('.mk-content-frame:not(.mk-leaving)'),newFrame=newArea?.querySelector('.mk-content-frame'),pOld=oldArea?.parentElement,pNew=newArea?.parentElement;
@@ -402,7 +402,7 @@ function cardLookCss(card,css){const mobile=typeof matchMedia==='function'&&matc
 // La ficha solo para las tarjetas de los mazos de las tres puertas (Pedro, 18/12).
 // Quien compra los mazos no edita sus tarjetas ni copia el texto con facilidad; solo Pedro (Pedro, 18/12). Por el mazo del que vienen, también si se pasan a una extensión.
 const bloqueada=c=>!!c&&!soyAdmin()&&(!!cache.plataforma?.has(c.collectionId)||deMisMazos(c)),noEditable=()=>toast('Las tarjetas del temario no se pueden editar');
-function deMisMazos(c){let d=c&&cache.decks.find(x=>x.id===c.deckId);for(let i=0;d&&i<8;i++){if(enPuerta(d)||esDemo(d))return true;d=d.parentId&&cache.decks.find(x=>x.id===d.parentId);}return false;}
+function deMisMazos(c,sinDemo){let d=c&&cache.decks.find(x=>x.id===c.deckId);for(let i=0;d&&i<8;i++){if(enPuerta(d)||!sinDemo&&esDemo(d))return true;d=d.parentId&&cache.decks.find(x=>x.id===d.parentId);}return false;}
 // Al editar una tarjeta de mis mazos se ve debajo cómo queda como ficha (Pedro, 18/12). Solo se ve: se guarda lo que se escribe en el editor.
 // «campos» son los que se van escribiendo; sin ellos, solo sale si la tarjeta ya es una ficha.
 function fichaViva(card,atras,campos=null){const ed=editing&&!editingHtml&&deMisMazos(card)&&editableSides(card);if(!ed)return '';
