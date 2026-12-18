@@ -226,7 +226,7 @@ function libraryHTML(){treeSnapshot=buildTree(cache.decks.filter(d=>!d.deletedAt
   if(bloque)return `<div class="mk-b-cab"><button class="mk-back" data-action="bloque" data-id="0">‹ Monkey</button></div>${aviso}${mezcla}${totalHTML(bloque,BLOQUES[bloque])}<div class="mk-deck-list">${treeRows(B[bloque])}</div>${pie}`;
   const rows=treeRows(temario?B[0]:treeSnapshot.filter(d=>!esDemo(d)));
   // Quien no tiene los mazos del temario ve las tres puertas cerradas, con «Próximamente» (Pedro, 17/12). Solo en Madrid y, si hay mazos, cuando ya se sabe cuáles son del temario.
-  const puertas=temario||(!window.MonkeyContext?.()?.scope&&(!rows||Object.keys(ordenTemas).length))?`<div class="mk-puertas">${[1,2,3].map(i=>puertaHTML(i,temario?B[i].length:0)).join('')}</div>${temario?'':demoHTML()}`:'';
+  const puertas=temario||(!window.MonkeyContext?.()?.scope&&(!rows||Object.keys(ordenTemas).length))?`${temario?'':demoHTML()}<div class="mk-puertas">${[1,2,3].map(i=>puertaHTML(i,temario?B[i].length:0)).join('')}</div>`:'';
   return `<p class="mk-notice" role="status" data-mazos="curso"${mazosCurso?'':' hidden'}>${esc(mazosCurso)}</p>${erratasHTML()}${driveNoticeHTML()}${aviso}${mezcla}${temario&&rows?caras(puertas,rows):`${temario||rows?totalHTML(0,''):''}${puertas}${rows?`<div class="mk-deck-list">${rows}</div>`:''}`}${temario||rows?'':`<div class="mk-empty"><h3>${puertas?'Todavía no tienes mazos propios':'No hay mazos todavía'}</h3><button class="mk-primary" data-action="import">Importar mazo</button></div>`}${pie}`;}
 // Solo si ya tiene mazos del temario (con las puertas cerradas, todo junto como antes). Con tus mazos y los de cada persona, dos caras como un cuaderno: el temario (las puertas) y «Tus mazos» (Pedro, 18/12).
 let cara='temario';try{cara=localStorage.getItem('mk-cara')==='propios'?'propios':'temario';}catch{}
@@ -256,10 +256,11 @@ function idsBloque(n){const out=[],anda=d=>{if(extOculta(d))return;out.push(d.id
 const sumaC=c=>c.new+c.learning+c.review;
 function totalHTML(n,titulo){const c=dueCountsFor(scopeCon('bloque:'+n));
   return `<div class="mk-b-total">${titulo?`<h2>${titulo}</h2>`:''}<b>${sumaC(c)}</b><span class="hoy">para hoy</span><div class="mk-b-n">${countsSpans(c)}</div><button class="mk-primary mk-b-ir" data-action="study-deck" data-id="bloque:${n}">Estudiar</button></div>`;}
-function demoHTML(){const d=cache.demo&&cache.decks.find(x=>x.collectionId===cache.demo&&x.name==='Demo'&&!x.deletedAt);
-  if(!d)return `<div class="mk-demo"><p>Prueba 80 tarjetas de Bomberil, Legislación y Edificaciones antes de tener el temario.</p><button class="mk-primary" data-action="demo">Probar demo</button></div>`;
+// Arriba, donde con el temario sale «Estudiar» (Pedro, 18/12), y con el mismo aspecto.
+function demoHTML(){const d=cache.demo&&cache.decks.find(x=>x.collectionId===cache.demo&&x.name==='Demo'&&!x.deletedAt),ir=a=>`<button class="mk-primary mk-b-ir" ${a}>Probar demo</button>`;
+  if(!d)return `<div class="mk-b-total mk-demo"><b>80</b><span class="hoy">para hoy</span><div class="mk-b-n">${countsSpans({new:80,learning:0,review:0})}</div>${ir('data-action="demo"')}</div>`;
   const c=dueCountsFor(scopeCon(d.id)),vistas=!cache.cards.some(x=>x.collectionId===cache.demo&&!x.deletedAt&&x.phase==='new');
-  return `<div class="mk-demo"><p>${vistas?'Has terminado la demo. El temario completo estará disponible muy pronto.':'Demo: 80 tarjetas de Bomberil, Legislación y Edificaciones.'}</p>${sumaC(c)?`<div class="mk-b-n">${countsSpans(c)}</div><button class="mk-primary" data-action="study-deck" data-id="${esc(d.id)}">Probar demo</button>`:''}</div>`;}
+  return `<div class="mk-b-total mk-demo"><b>${sumaC(c)}</b><span class="hoy">para hoy</span><div class="mk-b-n">${countsSpans(c)}</div>${vistas?'<p>Has terminado la demo. El temario completo estará disponible muy pronto.</p>':''}${sumaC(c)?ir(`data-action="study-deck" data-id="${esc(d.id)}"`):''}</div>`;}
 // Pone la demo y la abre. Quien ya tiene los mazos la recibe por el camino de siempre.
 async function probarDemo(b){if(b.disabled)return;b.disabled=true;const d=db;
   try{const r=await apiMazos.mazos();if(d!==db)return;if(r.acceso){try{localStorage.removeItem('mk-mazos-no');}catch{}plataformaVez=1;await alDiaPlataforma();return;}
