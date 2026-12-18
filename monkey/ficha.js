@@ -17,7 +17,7 @@ export function ficha(html){
     r=r.replace(/<div style="margin:[^"]*">((?:<[^>]*>)*)(?:-|(\d+)\.)\s/g,(m,a,d)=>(d?`<div class="li num" data-n="${d}">`:'<div class="li">')+a)
       .replace(/<div style="margin:[^"]*">/g,'<div class="ln">').replace(/<div style="display: ?flex;[^"]*">/g,'<div class="lado">').replace(/<div style="(?:display: ?table|text-align: ?left);[^"]*">/g,'<div>');
     // Respuesta con una foto detrás: al lado, para que quepa sin desplazarse (en el móvil, debajo).
-    r=imagenes(r).replace(/^(?!<div class="lado">)((?:(?!<img)[\s\S])+)(<img(?![^>]*data-ancha)[^>]*>)$/,'<div class="lado"><div>$1</div>$2</div>');
+    r=imagenes(r).replace(/^(?!<div class="lado">)((?:(?!<img)[\s\S])+)(<img(?![^>]*data-ancha)[^>]*>)$/,'<div class="lado"><div><div>$1</div></div>$2</div>');
     s+=`<div class="r ${clase}">${r}</div>`;if(n)s+=`<div class="notas">${n[1].split(/<br\s*\/?>(?=\s*<i>)/).map(nota).join('')}</div>`;}
   return '<div class="f">'+s.replace(/style="color: ?rgb\(([\d, ]+)\);?"/g,(m,x)=>TINTAS[x]?`class="${TINTAS[x]}"`:m)+'</div>';}
 const NOCHE=':root{--i:#e6eeee;--u:#97a8a8;--l:#2f3e3f;--v:#8fc9cb;--a:#f4e08a;--z:#a5e3f0;--m:#e6bdf2;--k:#f29a94}';
@@ -32,7 +32,7 @@ html body.ficha{margin:0!important;font:400 20px/1.45 Barlow,system-ui,sans-seri
 .li{position:relative;padding:7px 0 7px 26px}.li::before{content:"";position:absolute;left:3px;top:calc(7px + .69em - 3.5px);width:7px;height:7px;border-radius:50%;background:var(--v)}.ln{padding:4px 0}.li+.ln{padding-top:14px}
 .num{padding-left:40px}.num::before{content:attr(data-n);width:auto;height:auto;background:none;left:0;top:1px;font-size:29px;line-height:1.35;color:var(--v)}
 .f img{display:block;max-width:100%;max-height:340px;border-radius:12px;margin-top:22px}.f img[data-ancha]{width:100%;max-height:none}
-.lado{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);gap:28px;align-items:center}.lado img{margin:0 0 0 auto}
+.lado{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);gap:28px;align-items:center}.lado>div:first-child{container-type:inline-size}.corta .lado>div:first-child>div{font-size:min(38px,12cqi)}.frase .lado>div:first-child>div{font-size:min(30px,10cqi)}.lado img{margin:0 0 0 auto}
 .notas{margin-top:28px;font-size:17.5px;line-height:1.5}.n{border-top:1px solid var(--l);padding:12px 0}.con{display:grid;grid-template-columns:84px minmax(0,1fr)}.con.largo{display:block}.con.largo>b{display:block}.con>b{color:var(--u)}.ojo>b{color:var(--k)}
 /* Los mazos traen «.grande», «.solo-movil» y «.solo-pc» con el corte en 560 px, que aquí también coge al ordenador. */
 @media(min-width:441px){.f .grande{max-width:100%!important;max-height:340px!important}.f .grande[data-ancha]{width:auto}.f .solo-movil{display:none}.f .solo-pc{display:block}}@media(max-width:440px){.f .solo-movil{display:block}.f .solo-pc{display:none}}
