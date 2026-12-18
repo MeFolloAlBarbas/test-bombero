@@ -1,0 +1,75 @@
+// Sincronización de Monkey en Cloudflare (18/12/2026, Pedro: «sí a todo»). Sustituye a la de Firestore (monkey/sync.js), que gastaba la
+// mayoría de las lecturas de Firebase. Mismo modelo: el estado de todo (la «foto») y, encima, los envíos de cada dispositivo
+// ({clave: {s, m}}: estado compacto y su marca; en cada clave gana la marca mayor). Aquí cada envío es una fila con un número que solo
+// sube (v): cada dispositivo pide «lo que haya después del v que ya tengo», sin horas ni relojes. Sin escuchas en tiempo real: como
+// Anki, el dispositivo pregunta al abrir, al volver a la pestaña, cada pocos minutos estudiando y con el botón.
+// El plan gratis de Workers da 10 ms de procesador por petición: nada de leer y reescribir JSON grandes aquí. La foto es una fila por
+// clave (mk_estado) y los envíos se juntan en ella con una sola orden de SQLite; las respuestas se arman con el texto tal cual.
+import { Fallo, quien } from './comunidad.js';
+export const MAX_ENVIO = 900_000, JUNTAR_CON = 150, JUNTAR_TRAS = 2 * 864e5, BLOQUEO = 5 * 6e4, PAGINA = 2500;
+const DEV = /^[A-Za-z0-9_-]{1,64}$/;
+
+// Mete en la foto los envíos que hay: en cada clave gana la marca mayor (a igualdad, el envío posterior).
+// Lo que vuelve a «nueva» (estado vacío) o es temporal (k:) no ocupa sitio.
+async function juntar(db, pid, ahora) {
+  const ult = await db.prepare('SELECT MAX(v) AS v FROM mk_envios WHERE pid = ?1').bind(pid).first();
+  if (!ult?.v) return null;
+  await db.batch([
+    db.prepare(`INSERT INTO mk_estado (pid, k, s, m) SELECT ?1, j.key, json_extract(j.value, '$.s'), IFNULL(json_extract(j.value, '$.m'), 0)
+      FROM mk_envios e, json_each(e.e) j WHERE e.pid = ?1 AND e.v <= ?2 ORDER BY e.v
+      ON CONFLICT (pid, k) DO UPDATE SET s = excluded.s, m = excluded.m WHERE excluded.m >= mk_estado.m`).bind(pid, ult.v),
+    db.prepare("DELETE FROM mk_estado WHERE pid = ?1 AND (k LIKE 'k:%' OR (k LIKE 'c:%' AND (s IS NULL OR s = '{}')))").bind(pid),
+    db.prepare('DELETE FROM mk_envios WHERE pid = ?1 AND v <= ?2').bind(pid, ult.v),
+    db.prepare('INSERT INTO mk_base (pid, hasta, t) VALUES (?1, ?2, ?3) ON CONFLICT (pid) DO UPDATE SET hasta = ?2, t = ?3').bind(pid, ult.v, ahora),
+  ]);
+  return ult.v;
+}
+const texto = (cabeceras, cuerpo) => new Response(cuerpo, { headers: { ...cabeceras, 'content-type': 'application/json; charset=utf-8' } });
+
+export async function atenderMonkey(req, env, { ahora, responder, cabeceras = {} }) {
+  try {
+    const url = new URL(req.url), ruta = url.pathname.slice('/monkey'.length), db = env.DB;
+    let b = {};
+    if (req.method === 'POST') { const t = await req.text(); if (t.length > MAX_ENVIO + 2000) throw new Fallo(413, 'Demasiados datos de una vez.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
+    const y = await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora), pid = y.pid;
+
+    // Lo que hay después de «v». Si el dispositivo se quedó antes de la foto (o empieza de cero), «foto: true»: que la pida por páginas.
+    if (ruta === '/cambios' && req.method === 'GET') {
+      const v = Math.max(0, Number(url.searchParams.get('v')) || 0);
+      let base = await db.prepare('SELECT hasta FROM mk_base WHERE pid = ?1').bind(pid).first();
+      const viejo = await db.prepare('SELECT COUNT(*) AS n, MIN(t) AS t FROM mk_envios WHERE pid = ?1').bind(pid).first();
+      if (viejo.n >= JUNTAR_CON || (viejo.n && ahora - viejo.t > JUNTAR_TRAS)) base = { hasta: await juntar(db, pid, ahora) };
+      const foto = !!base && v < base.hasta, desde = foto ? base.hasta : v;
+      const { results } = await db.prepare('SELECT v, dev, e FROM mk_envios WHERE pid = ?1 AND v > ?2 ORDER BY v').bind(pid, desde).all();
+      const ultimo = results.length ? results.at(-1).v : Math.max(desde, base?.hasta || 0);
+      return texto(cabeceras, `{"v":${ultimo},"hay":${!!base || viejo.n > 0},"foto":${foto},"hasta":${base?.hasta || 0},"envios":[${results.map(r => `{"v":${r.v},"dev":${JSON.stringify(r.dev)},"e":${r.e}}`).join(',')}]}`);
+    }
+    // La foto, por páginas de claves (las que van después de «tras»). La arma SQLite, sin pasar por el procesador del servidor.
+    if (ruta === '/foto' && req.method === 'GET') {
+      const tras = String(url.searchParams.get('tras') || '');
+      const r = await db.prepare(`SELECT json_group_object(k, json_object('s', json(s), 'm', m)) AS j, COUNT(*) AS n, MAX(k) AS ult
+        FROM (SELECT k, s, m FROM mk_estado WHERE pid = ?1 AND k > ?2 ORDER BY k LIMIT ?3)`).bind(pid, tras, PAGINA).first();
+      return texto(cabeceras, `{"e":${r?.n ? r.j : '{}'},"sigue":${(r?.n || 0) >= PAGINA},"tras":${JSON.stringify(r?.ult || tras)}}`);
+    }
+    // Un envío del dispositivo: lo que ha cambiado desde el anterior. La primera vez de todas (o al pasar desde Firebase), todo lo
+    // suyo en varios envíos: se juntan igual que los demás y, si dos dispositivos lo hacen a la vez, en cada tarjeta gana lo más reciente.
+    if (ruta === '/envio' && req.method === 'POST') {
+      if (!DEV.test(String(b.dev || ''))) throw new Fallo(400, 'Falta el dispositivo.');
+      if (!b.e || typeof b.e !== 'object' || Array.isArray(b.e) || !Object.keys(b.e).length) throw new Fallo(400, 'No hay nada que guardar.');
+      const r = await db.prepare('INSERT INTO mk_envios (pid, dev, t, e) VALUES (?1, ?2, ?3, ?4) RETURNING v').bind(pid, b.dev, ahora, JSON.stringify(b.e)).first();
+      return responder({ v: r.v });
+    }
+    // Un solo dispositivo estudiando a la vez (como el bloqueo de Firestore). que: coger, renovar o soltar.
+    if (ruta === '/bloqueo' && req.method === 'POST') {
+      if (!DEV.test(String(b.dev || ''))) throw new Fallo(400, 'Falta el dispositivo.');
+      if (b.que === 'soltar') { await db.prepare('DELETE FROM mk_bloqueo WHERE pid = ?1 AND dev = ?2').bind(pid, b.dev).run(); return responder({ ok: true }); }
+      const r = await db.prepare(`INSERT INTO mk_bloqueo (pid, dev, hasta) VALUES (?1, ?2, ?3) ON CONFLICT (pid) DO UPDATE SET dev = ?2, hasta = ?3
+        WHERE mk_bloqueo.dev = ?2 OR mk_bloqueo.hasta < ?4 RETURNING dev`).bind(pid, b.dev, ahora + BLOQUEO, ahora).first();
+      return responder({ ok: !!r });
+    }
+    throw new Fallo(404, 'No encontrado.');
+  } catch (e) {
+    if (e instanceof Fallo) return responder({ error: e.message }, e.estado);
+    console.error('[monkey]', e); return responder({ error: 'Error del servidor.' }, 500);
+  }
+}
