@@ -23,9 +23,9 @@ async function foto(X){let tras='',e={};for(;;){const r=await X.pide('/foto?tras
 async function todo(X,v=0){const r=await X.pide('/cambios?v='+v),e=r.foto?await foto(X):{};for(const x of r.envios)for(const [k,s] of Object.entries(x.e))if(!e[k]||e[k].m<=s.m)e[k]=s;return {r,e};}
 
 test('primera vez: todo en envíos; otro dispositivo lo recibe; cada persona solo lo suyo',async()=>{const b=d1(),env={DB:b.DB},A=cliente(env,'u1','p1'),B=cliente(env,'u1b','p1');
-  assert.deepEqual(await A.pide('/cambios?v=0'),{v:0,hay:false,foto:false,hasta:0,envios:[]});
+  assert.deepEqual(await A.pide('/cambios?v=0'),{v:0,hay:false,foto:false,hasta:0,envios:[]});assert.deepEqual(await A.pide('/cambios?mira=1'),{hay:false});
   await A.pide('/envio',{dev:'A',e:{'c:a':c(1,3),'c:b':c(1,4)}});const {v:v1}=await A.pide('/envio',{dev:'A',e:{'c:a':c(2,5)}});
-  const {r,e}=await todo(B);assert.equal(r.v,v1);assert.deepEqual(e,{'c:a':c(2,5),'c:b':c(1,4)});
+  assert.deepEqual(await B.pide('/cambios?mira=1'),{hay:true});const {r,e}=await todo(B);assert.equal(r.v,v1);assert.deepEqual(e,{'c:a':c(2,5),'c:b':c(1,4)});
   assert.deepEqual(await B.pide('/cambios?v='+v1),{v:v1,hay:true,foto:false,hasta:0,envios:[]},'al día: nada');
   const otra=cliente(env,'u2','p2');assert.equal((await otra.pide('/cambios?v=0')).hay,false);await otra.pide('/cambios?v=0&yo=p1',undefined,403);});
 
