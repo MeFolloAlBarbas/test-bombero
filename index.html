@@ -2258,6 +2258,7 @@ async function test(){run=null;homeBtn.hidden=true;if(!conTest()){go('inicio');r
 // ===== Open (18/12): examen gratis el último sábado de cada mes. Pantalla en open-pantalla.js, con los estilos de Test; servidor en servidor/src/open.js. =====
 let OPEN=null,opVa=null;
 const traeOpen=()=>opVa||=Promise.all([import('./open-pantalla.js?v='+APPV),document.querySelector('link[href^="test-pantalla.css"]')||new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='test-pantalla.css?v='+APPV;l.onload=ok;l.onerror=()=>{l.remove();no(new Error())};document.head.appendChild(l)})]).then(x=>x[0]).catch(e=>{opVa=null;throw e});
+addEventListener('pointerover',e=>{if(e.target.closest?.('a[href="#open"]'))traeOpen().catch(()=>{})},{passive:true});   // al pasar por el enlace ya se va trayendo la pantalla
 async function openPantalla(){run=null;homeBtn.hidden=true;const sesion=()=>!!(NAME&&lsGet('key'));
   if(sesion()&&!(FS&&FS.bound)){app.innerHTML=esq('Abriendo el Open…');const t0=Date.now();while(!(FS&&FS.bound)&&Date.now()-t0<2e4)await new Promise(ok=>setTimeout(ok,250));if(location.hash!=='#open')return}   // recién entrado, se espera a la conexión
   if(!OPEN){app.innerHTML=esq('Abriendo el Open…');
