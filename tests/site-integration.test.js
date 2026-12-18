@@ -97,7 +97,7 @@ test('Herramientas tiene Tu plan y Añadir, con Importar mazo primero',()=>{
 test('el plan viaja entre dispositivos y gana el más reciente',()=>{
   const main=read('monkey/main.js'),sync=read('monkey/sync.js');
   assert.match(main,/loadPlan:\{v:3,modo:v\.modo,orden:v\.orden,fuera:\[\.\.\.v\.fuera\],createdAt:Date\.now\(\)\}/);
-  assert.match(sync,/const SETTINGS_KEYS=.*'loadPlan'/);assert.match(sync,/newerPlan\(cur,r\.s\?\.loadPlan\)/);
+  assert.match(sync,/const SETTINGS_KEYS=.*'loadPlan'/);assert.match(sync,/planTrasSincronizar\(cache\.settings,r\.s,/);
 });
 
 test('las versiones de aplicación, archivo de versión y caché del Service Worker permanecen alineadas',()=>{

@@ -4,12 +4,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {classifyCard,effectiveFactor,answerCard,dayNumber,keyFromDayNumber,diasDeEstudio} from '../monkey/core.js';
 import {partesNuevas,allocateDay} from '../monkey/planner.js';
+import * as Plan from '../monkey/plan.js';
 const lineas=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8').split('\n');
 const trozo=ini=>{const i=lineas.findIndex(l=>l.startsWith(ini));assert.ok(i>=0,ini);let t='';for(let k=i;k<i+30;k++){t+=lineas[k]+'\n';try{new Function(t);return t;}catch{}}throw new Error(ini);};
 const HOY='2026-12-16';
-const cargar=(cache,currentCard)=>new Function('cache','currentCard','classifyCard','effectiveFactor','partesNuevas',`const treeSnapshot=cache.decks||=[],sesion={fila:null},conTecho=()=>null,espera=()=>false,todayKey=()=>'${HOY}',localDayKey=todayKey,restDayToday=()=>false,sinEnchufar=()=>new Set();
+const cargar=(cache,currentCard)=>new Function('cache','currentCard','classifyCard','effectiveFactor','partesNuevas','Plan',`const treeSnapshot=cache.decks||=[],sesion={fila:null},conTecho=()=>null,espera=()=>false,todayKey=()=>'${HOY}',localDayKey=todayKey,restDayToday=()=>false,sinEnchufar=()=>new Set();
   ${['function vigente(','function pickContent(','const empezada=','function introducedToday(','const planFijo=','function planQuota(','function planDecks(','function newCfg(','function deckLimitOf(','function flattenDeckTree(','function dueCountsFor(','function curGroup('].map(trozo).join('')}
-  return {vigente,contar:(ids=['d'])=>dueCountsFor(new Set(ids)),grupo:curGroup};`)(cache,currentCard,classifyCard,effectiveFactor,partesNuevas);
+  return {vigente,contar:(ids=['d'])=>dueCountsFor(new Set(ids)),grupo:curGroup};`)(cache,currentCard,classifyCard,effectiveFactor,partesNuevas,Plan);
 const ajustes={timezone:'Europe/Madrid',week:{0:1,1:1,2:1,3:1,4:1,5:1,6:1}};
 
 test('la tarjeta que se estudia lleva el texto vigente y su propio progreso',()=>{
@@ -40,8 +41,8 @@ test('con el cupo del plan gastado en otros mazos, no se anuncia una azul que ho
   empieza(99);assert.equal(contar(['b']).new,1);empieza(100);assert.equal(contar(['b']).new,0);});
 test('lo anterior pasa al plan una vez: el reparto, con su fecha final; el límite, con su número',async()=>{
   const migra=async(settings,decks)=>{const cache={settings:{...ajustes,...settings},decks:decks||[{id:'a'},{id:'b'}],cards:['a','b'].flatMap(d=>Array.from({length:60},(_,i)=>({id:d+i,deckId:d,phase:'new'})))};
-    await new Function('cache','classifyCard','effectiveFactor','dayNumber','keyFromDayNumber','diasDeEstudio',`const todayKey=()=>'${HOY}',sinEnchufar=()=>new Set(),coleccion={ajustar:async p=>Object.assign(cache.settings,p)};
-      ${['const empezada=','function introducedToday(','const ayer=','const esNueva=','const nuevasPara=','async function migrarPlan(','function deckLimitOf('].map(trozo).join('')}return migrarPlan();`)(cache,classifyCard,effectiveFactor,dayNumber,keyFromDayNumber,diasDeEstudio);return cache.settings;};
+    await new Function('cache','classifyCard','effectiveFactor','dayNumber','keyFromDayNumber','diasDeEstudio','Plan',`const todayKey=()=>'${HOY}',sinEnchufar=()=>new Set(),coleccion={ajustar:async p=>Object.assign(cache.settings,p)};
+      ${['const empezada=','function introducedToday(','const ayer=','const esNueva=','const nuevasPara=','async function migrarPlan(','function deckLimitOf('].map(trozo).join('')}return migrarPlan();`)(cache,classifyCard,effectiveFactor,dayNumber,keyFromDayNumber,diasDeEstudio,Plan);return cache.settings;};
   let s=await migra({globalNewLimit:null,loadPlan:{v:2,start:HOY,end:'2026-12-21',quota:{},decks:['a'],modo:'seguido',orden:['a'],createdAt:1}});
   assert.equal(s.globalNewLimit,10,'60 nuevas en 6 días');assert.deepEqual([s.loadPlan.v,s.loadPlan.modo,s.loadPlan.fuera],[3,'seguido',['b']]);assert.ok(s.loadPlan.createdAt>1,'gana al plan antiguo del otro dispositivo');
   s=await migra({globalNewLimit:100});assert.equal(s.globalNewLimit,100);assert.deepEqual(s.loadPlan.fuera,[]);

@@ -23,6 +23,7 @@
 import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1797632518';
 import {localDayKey} from './core.js?v=1797632518';
 import {} from './gana.js?v=1797632518';   // deja globalThis.Gana (también es un script normal para la mudanza)
+import {planTrasSincronizar} from './plan.js?v=1797632518';
 const {gana}=globalThis.Gana;
 
 // Nombres cortos para que cada tarjeta ocupe poco (~150–250 bytes estudiada; las nuevas sin tocar no se suben).
@@ -59,20 +60,6 @@ export function deckState(d){const x={};for(const [k,v] of Object.entries(d))if(
 export function noteState(n){const x={};for(const [k,v] of Object.entries(n))if(!['revision','generation','key','id'].includes(k))x[k]=v;return clean(x);}
 // El método de estudio solo cambia si el otro dispositivo lo trae (uno con versión vieja no lo borra).
 const KEEP_IF_MISSING=new Set(['techoDia','scheduler','schedulerChosen','fsrsMaxInterval','desiredRetention','maxInterval','calendarMode']);
-// De dos repartos de carga, el más reciente (createdAt = fecha de su última versión: crear, añadir mazos o quitar);
-// «quitar reparto» se guarda como {removed:true,createdAt}. Un cambio que no sube la fecha pierde contra la copia
-// local con la misma fecha (14/12: «Añadir al reparto» no la subía y los mazos nuevos no llegaban al otro dispositivo).
-// Devuelve undefined si no hay que tocar nada (el local ya es el bueno).
-export function newerPlan(local,remote){const t=p=>Number(p?.createdAt)||0;
-  // Dos dispositivos pueden haber añadido mazos al mismo reparto (mismo inicio, ya migrados a v2) con fechas
-  // distintas: se unen para que el que llega tarde no borre los mazos del otro (14/12).
-  if(local&&remote&&!local.removed&&!remote.removed&&local.v===2&&remote.v===2&&local.start&&local.start===remote.start){
-    const ld=local.decks||[],rd=remote.decks||[],decks=[...new Set([...ld,...rd])];
-    if(decks.length>ld.length||decks.length>rd.length)return {...(t(remote)>t(local)?remote:local),decks,createdAt:Math.max(t(local),t(remote))};}
-  if(t(remote)>t(local))return remote;if(t(local)>t(remote)||local)return local??undefined;return undefined;}
-// Desde el plan v3, «nuevas al día» (globalNewLimit) es el número del plan: viaja con el plan que gana, no con el resto de ajustes.
-// Si no, un plan sin su número saca todas las nuevas (18/12, tras la mudanza: 465 nuevas con un plan de 69). undefined: no hay plan v3.
-export function nuevasDelPlan(plan,local,remote){return plan?.v===3?((plan===remote?.loadPlan&&plan!==local?.loadPlan?remote:local)?.globalNewLimit??null):undefined;}
 export function settingsState(s){const o={};for(const k of SETTINGS_KEYS)o[k]=s[k];return clean(o);}
 const needsNote=n=>!n.generation||n.localContentOverride||n.contentReplacedAt;
 // Contenido sustituido al importar (11/12): un dispositivo que aún no se ha enterado no debe devolver el contenido viejo.
@@ -186,10 +173,8 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
       else if(type==='d'){if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;const local=cache.decks.find(d=>d.id===id);if(local&&!!local.deletedAt!==!!r.s.deletedAt)(r.s.deletedAt?del:undel).push({entityType:'deck',id});const nd={...(local||{}),...r.s,id,localContentOverride:true,revision:(local?.revision||0)+1};if(!r.s.deletedAt)nd.deletedAt=null;for(const f of ['parentId','newLimit','newLimitUser'])if(!(f in r.s))delete nd[f];putDecks.push(nd);}
       else if(type==='n'){if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;const local=cache.notes.find(n=>n.id===id);const nn=xViejo(local,r.s)?{...local,id,revision:(local?.revision||0)+1,deletedAt:r.s.deletedAt}:{...(local||{}),...r.s,id,revision:(local?.revision||0)+1};if(!r.s.deletedAt)nn.deletedAt=null;putNotes.push(nn);}
       else if(type==='s'){if(remoteWins({localChanged,remote:r,storedM:meta.m[k]}))settings=r.s;
-        // El reparto de carga gana por fecha propia (createdAt), venga de donde venga: que otro cambio de ajustes no lo borre.
-        const cur=cache.settings?.loadPlan,want=newerPlan(cur,r.s?.loadPlan)??cur,will=settings?settings.loadPlan:cur;
-        if(JSON.stringify(will??null)!==JSON.stringify(want??null)){settings=settings||{...settingsState(cache.settings||{})};settings.loadPlan=want??null;}
-        const n=nuevasDelPlan(want,cache.settings,r.s);if(n!==undefined&&n!==((settings||cache.settings||{}).globalNewLimit??null)){settings=settings||{...settingsState(cache.settings||{})};settings.globalNewLimit=n;}}
+        // El plan de nuevas gana por fecha propia (createdAt), venga de donde venga: que otro cambio de ajustes no lo borre (monkey/plan.js).
+        const cambia=planTrasSincronizar(cache.settings,r.s,settings||cache.settings||{});if(Object.keys(cambia).length)settings={...(settings||settingsState(cache.settings||{})),...cambia};}
       else if(type==='f'){if(remoteWins({localChanged,remote:r,storedM:meta.m[k]}))files[id]=r.s;}
       else if(type==='k'){}   // recuentos por dispositivo de versiones antiguas: ya no se usan (Google Drive trae el mazo)
       else if(type==='y'){const day=rest[0],dev=rest.slice(1).join(':');if(dev!==deviceId)daily[`${day}|${dev}`]=r.s;}
