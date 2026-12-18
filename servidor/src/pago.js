@@ -1,0 +1,99 @@
+// Pagos con Stripe (18/12/2026, de momento en modo de prueba). La web nunca ve la tarjeta: se paga en la página de Stripe.
+// El acceso solo lo da el aviso firmado de Stripe (/pago/aviso) escribiendo en `licencias`; nunca lo que diga el navegador.
+// Secretos del Worker (los pone .github/workflows/stripe.yml): STRIPE_SECRET y STRIPE_WEBHOOK_SECRET.
+import { Fallo, quien, doc } from './comunidad.js';
+
+export const PRODUCTOS = { mazos: ['mazos'], test: ['test'], ambos: ['mazos', 'test'] };
+export const PRECIO = { mazos: 'mazos_mes', test: 'test_mes', ambos: 'ambos_mes' };   // lookup_key de cada precio en Stripe
+const MARGEN = 2 * 864e5;   // el cobro de la renovación puede tardar un poco: no se corta el acceso justo al acabar el mes
+const TOLERANCIA = 300;     // s: un aviso más viejo que esto se rechaza (repetición)
+
+export async function stripe(env, ruta, datos, metodo = 'POST') {
+  const r = await fetch('https://api.stripe.com/v1/' + ruta + (metodo === 'GET' && datos ? '?' + new URLSearchParams(datos) : ''), {
+    method: metodo, headers: { authorization: `Bearer ${env.STRIPE_SECRET}`, 'content-type': 'application/x-www-form-urlencoded' },
+    ...(metodo !== 'GET' && datos ? { body: new URLSearchParams(datos) } : {}) });
+  const j = await r.json();
+  if (!r.ok) { console.error('Stripe', ruta, r.status, j.error?.message); throw new Fallo(502, 'El servicio de pagos no responde ahora. Prueba dentro de un rato.'); }
+  return j;
+}
+
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+// Firma de Stripe: cabecera «t=…,v1=…»; v1 = HMAC-SHA256(secreto, `${t}.${cuerpo}`).
+export async function firmaValida(cuerpo, cabecera, secreto, ahora) {
+  const partes = String(cabecera || '').split(','), t = partes.find(x => x.startsWith('t='))?.slice(2), v1 = partes.filter(x => x.startsWith('v1=')).map(x => x.slice(3));
+  if (!secreto || !t || !v1.length || Math.abs(ahora / 1000 - Number(t)) > TOLERANCIA) return false;
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(secreto), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const bien = hex(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(`${t}.${cuerpo}`)));
+  return v1.some(x => x.length === bien.length && [...x].reduce((d, c, i) => d | (c.charCodeAt(0) ^ bien.charCodeAt(i)), 0) === 0);
+}
+
+// Hasta cuándo da acceso una suscripción. En las versiones nuevas del API el fin del periodo va en cada línea.
+export function hastaDe(sub, ahora) {
+  if (!['active', 'trialing', 'past_due'].includes(sub.status)) return ahora;
+  const fin = sub.items?.data?.[0]?.current_period_end ?? sub.current_period_end;
+  return fin ? fin * 1000 + MARGEN : ahora;
+}
+
+async function aviso(req, env, ahora, db) {
+  const cuerpo = await req.text();
+  if (!await firmaValida(cuerpo, req.headers.get('stripe-signature'), env.STRIPE_WEBHOOK_SECRET, ahora)) throw new Fallo(400, 'Firma no válida.');
+  const ev = JSON.parse(cuerpo), o = ev.data?.object || {};
+  if (ev.type === 'checkout.session.completed' && o.client_reference_id && o.customer)
+    await db.prepare('INSERT INTO clientes (pid, cliente) VALUES (?1, ?2) ON CONFLICT (pid) DO UPDATE SET cliente = ?2').bind(o.client_reference_id, o.customer).run();
+  if (/^customer\.subscription\.(created|updated|deleted)$/.test(ev.type)) {
+    const { pid, producto } = o.metadata || {};
+    if (!pid || !PRODUCTOS[producto]) { console.error('Suscripción sin pid o producto', o.id); return; }
+    const hasta = ev.type.endsWith('deleted') ? ahora : hastaDe(o, ahora);
+    for (const p of PRODUCTOS[producto]) await db.prepare('INSERT INTO licencias (pid, producto, hasta, ref) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (pid, producto) DO UPDATE SET hasta = ?3, ref = ?4')
+      .bind(pid, p, hasta, o.id).run();
+  }
+}
+
+export async function atenderPago(req, env, { ahora, responder, origenes }) {
+  const db = env.DB, ruta = new URL(req.url).pathname.slice('/pago'.length);
+  try {
+    if (ruta === '/aviso' && req.method === 'POST') { await aviso(req, env, ahora, db); return responder({ ok: true }); }
+    let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > 2000) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
+    const y = await quien(req, env, req.method === 'POST' ? b.yo : new URL(req.url).searchParams.get('yo'), ahora);
+    const cliente = async () => (await db.prepare('SELECT cliente FROM clientes WHERE pid = ?1').bind(y.pid).first())?.cliente;
+    const origen = origenes.includes(req.headers.get('origin')) ? req.headers.get('origin') : origenes[0];
+    if (ruta === '' && req.method === 'GET') {
+      const L = (await db.prepare('SELECT producto, hasta FROM licencias WHERE pid = ?1').bind(y.pid).all()).results;
+      return responder({ licencias: L.filter(l => l.hasta > ahora), cliente: !!await cliente() });
+    }
+    if (req.method !== 'POST') throw new Fallo(404, 'no encontrado');
+    if (ruta === '/empezar') {
+      if (!PRECIO[b.producto]) throw new Fallo(400, 'Elige qué quieres contratar.');
+      if (b.acepto !== true) throw new Fallo(400, 'Marca la casilla para empezar ya.');
+      // Solo perfiles protegidos con Google: un PIN de 4 cifras se puede adivinar y alguien se quedaría con lo que otro ha pagado.
+      if ((await doc(`duenos/${y.pid}`, y.sesion))?.uid !== y.uid) throw new Fallo(403, 'Para contratar, protege antes tu perfil con Google.');
+      const ya = (await db.prepare('SELECT producto FROM licencias WHERE pid = ?1 AND hasta > ?2').bind(y.pid, ahora).all()).results.map(x => x.producto);
+      if (PRODUCTOS[b.producto].some(p => ya.includes(p))) throw new Fallo(409, 'Ya tienes eso contratado. Puedes cambiarlo en «Gestionar suscripción».');
+      const precio = (await stripe(env, 'prices', { 'lookup_keys[]': PRECIO[b.producto], active: 'true' }, 'GET')).data[0];
+      if (!precio) throw new Fallo(503, 'Ese producto no está a la venta ahora.');
+      const c = await cliente(), s = await stripe(env, 'checkout/sessions', {
+        mode: 'subscription', locale: 'es', 'line_items[0][price]': precio.id, 'line_items[0][quantity]': '1',
+        client_reference_id: y.pid, 'subscription_data[metadata][pid]': y.pid, 'subscription_data[metadata][producto]': b.producto,
+        'custom_text[submit][message]': 'Has pedido empezar ya: al usarlo pierdes el derecho a desistir en 14 días. Puedes darte de baja cuando quieras en Perfil.',
+        success_url: `${origen}/?pago=ok#perfil`, cancel_url: `${origen}/#perfil`, ...(c && { customer: c }) });
+      await db.prepare('INSERT INTO consentimientos (pid, t, producto, sesion) VALUES (?1, ?2, ?3, ?4)').bind(y.pid, ahora, b.producto, s.id).run();   // prueba de la casilla (art. 103 m TRLGDCU)
+      return responder({ url: s.url });
+    }
+    const c = await cliente(); if (!c) throw new Fallo(404, 'No tienes ninguna suscripción.');
+    if (ruta === '/portal') {
+      const conf = (await stripe(env, 'billing_portal/configurations', { active: 'true', limit: '20' }, 'GET')).data.find(x => x.metadata?.app === 'test-bombero');
+      return responder({ url: (await stripe(env, 'billing_portal/sessions', { customer: c, return_url: `${origen}/#perfil`, ...(conf && { configuration: conf.id }) })).url });
+    }
+    if (ruta === '/desistir') {
+      // Corta ya las suscripciones; si procede devolver el dinero, Pedro lo hace en Stripe (queda apuntado en `desistimientos`).
+      const subs = (await stripe(env, 'subscriptions', { customer: c, status: 'active' }, 'GET')).data;
+      for (const s of subs) await stripe(env, 'subscriptions/' + s.id, null, 'DELETE');
+      await db.prepare('INSERT INTO desistimientos (pid, t, subs) VALUES (?1, ?2, ?3)').bind(y.pid, ahora, JSON.stringify(subs.map(s => s.id))).run();
+      return responder({ ok: true, canceladas: subs.length });
+    }
+    throw new Fallo(404, 'no encontrado');
+  } catch (e) {
+    if (!(e instanceof Fallo)) console.error(e);
+    return responder({ error: e instanceof Fallo ? e.message : 'Los pagos no responden ahora. Prueba dentro de un rato.' }, e.estado || 500);
+  }
+}

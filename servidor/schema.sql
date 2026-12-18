@@ -34,3 +34,8 @@ CREATE TABLE IF NOT EXISTS test_vistas (pid TEXT PRIMARY KEY, j TEXT NOT NULL);
 -- Accesos pagados (18/12/2026): los escribirá solo el aviso firmado de Stripe, nunca la web. producto: 'mazos' o 'test'; hasta: ms.
 -- Los accesos que da el administrador a mano (maz_acceso, test_acceso) siguen igual y no caducan.
 CREATE TABLE IF NOT EXISTS licencias (pid TEXT NOT NULL, producto TEXT NOT NULL, hasta INTEGER NOT NULL, ref TEXT, PRIMARY KEY (pid, producto));
+-- Stripe (18/12/2026): a qué cliente de Stripe corresponde cada perfil (para «Gestionar suscripción»), la casilla de empezar ya
+-- (prueba de que se aceptó perder el desistimiento) y quién ha pedido desistir (Pedro decide en Stripe si se devuelve el dinero).
+CREATE TABLE IF NOT EXISTS clientes (pid TEXT PRIMARY KEY, cliente TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS consentimientos (pid TEXT NOT NULL, t INTEGER NOT NULL, producto TEXT NOT NULL, sesion TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS desistimientos (pid TEXT NOT NULL, t INTEGER NOT NULL, subs TEXT NOT NULL);

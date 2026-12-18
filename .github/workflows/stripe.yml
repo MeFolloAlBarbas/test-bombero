@@ -1,0 +1,29 @@
+name: Preparar Stripe
+# A mano, después de guardar el secreto STRIPE_SECRET (la clave secreta de Stripe; de momento, la de prueba sk_test_…).
+# Crea precios, «Gestionar suscripción» y el aviso de pagos, y guarda en el servidor STRIPE_SECRET y STRIPE_WEBHOOK_SECRET.
+on:
+  workflow_dispatch:
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock wrangler@4.173.1
+      - name: Stripe
+        env:
+          STRIPE_SECRET: ${{ secrets.STRIPE_SECRET }}
+          AVISO_SECRETO_EN: ${{ runner.temp }}/aviso
+        run: node scripts/stripe-preparar.mjs
+      - name: Claves en el servidor
+        env:
+          STRIPE_SECRET: ${{ secrets.STRIPE_SECRET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          id=$(npx wrangler d1 list --json | jq -r '.[] | select(.name=="test-bombero") | .uuid') && test -n "$id" && sed -i "s/__D1_ID__/$id/" servidor/wrangler.toml
+          printf %s "$STRIPE_SECRET" | npx wrangler secret put STRIPE_SECRET --config servidor/wrangler.toml
+          npx wrangler secret put STRIPE_WEBHOOK_SECRET --config servidor/wrangler.toml < "$RUNNER_TEMP/aviso"
+          rm -f "$RUNNER_TEMP/aviso"
