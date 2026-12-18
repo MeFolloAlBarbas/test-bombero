@@ -24,7 +24,12 @@ const marca = `${day}-${hour}`, est = db.doc('avisos/estado');
 if (!force && (await est.get()).data()?.ultimo === marca) { console.log('Ya enviado:', marca); process.exit(0); }
 
 const snap = await db.collection('tokens').get();
-const tokens = snap.docs.map(d => d.id);
+// 18/12: un token que otro ha marcado como «viejo» es del mismo navegador (la dirección vieja tras la mudanza, o uno caducado): se borra.
+const viejos = new Set(snap.docs.map(d => d.data().viejo).filter(v => typeof v === 'string'));
+const repes = snap.docs.filter(d => viejos.has(d.id));
+await Promise.all(repes.map(d => d.ref.delete()));
+if (repes.length) console.log('Tokens repetidos borrados:', repes.length);
+const tokens = snap.docs.map(d => d.id).filter(id => !viejos.has(id));
 console.log('Dispositivos:', tokens.length);
 // A las 20:00, si el día tiene la extra de deducir (13.º id), se manda UN solo aviso para las dos
 const extra = hour === 20 && (plan[day] || []).length > 12;
