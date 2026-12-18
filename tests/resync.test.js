@@ -113,3 +113,16 @@ test('un pendiente más nuevo que quedó sin aplicar se aplica al empezar, y uno
   const C=createSync({getDb:()=>B.db,ctx:{fs:srv.fs,db:{},pid:'p'},deviceId:'B',getCache:()=>B.cache(),onRemote:B.carga});t.after(()=>C.stop());
   await C.start();await espera();await B.carga();assert.equal(B.tarjeta('a').nominalInterval,5);
   await putOne(B.db,'settings',{key:'syncPending',value:{a:viejo}});await C.applyPending();await B.carga();assert.equal(B.tarjeta('a').nominalInterval,5);});
+
+// 18/12: los envíos se recogen en la foto a los 2 días (antes 14). Un dispositivo que llevaba más sin abrirse se pone al día con la
+// foto, sin perder lo que estudió sin conexión.
+test('tras recoger los envíos en la foto, un dispositivo atrasado se pone al día sin perder lo suyo',async t=>{const {srv,A}=await conFotoAntigua(t);
+  const B=await dispositivo(srv,'B');t.after(()=>B.sync.stop());await B.sync.start();await espera();B.sync.stop();assert.equal(B.tarjeta('a').nominalInterval,5);
+  await B.estudia('b',T+5*864e5,8);                                          // sin conexión
+  await A.estudia('a',T+6*864e5,9);await A.envia();await espera();
+  globalThis.__mkKeepLogMs=1;t.after(()=>{delete globalThis.__mkKeepLogMs;});await espera();await A.sync.compact();
+  assert.equal(srv.fs.getDocs?(await srv.fs.getDocs(srv.fs.query('monkey/p/log'))).size:0,0);   // la foto lo recoge todo
+  const B2=createSync({getDb:()=>B.db,ctx:{fs:srv.fs,db:{},pid:'p'},deviceId:'B',getCache:B.ver,onRemote:B.carga});t.after(()=>B2.stop());
+  await B2.start();await espera();await B2.flushNow();await espera();await B.carga();
+  assert.equal(B.tarjeta('a').nominalInterval,9);assert.equal(B.tarjeta('b').nominalInterval,8);assert.ok(!B.tarjeta('a').conflict&&!B.tarjeta('b').conflict);
+  await A.sync.resync();await espera();assert.equal(A.tarjeta('b').nominalInterval,8);});

@@ -10,9 +10,9 @@
 //   monkey/{pid} → { snapT, upTo, chunks }: cuándo se hizo la última foto y hasta qué envío incluye.
 // Cada oposición tiene su propio espacio (9/12): Madrid usa monkey/{pid} y las demás monkey/{pid}/opos/{oposición}
 // (p. ej. CPEIS Toledo en monkey/{pid}/opos/toledo), con su propio log/, snap/ y sync/. Las reglas ya cubren toda la rama.
-// Los envíos se guardan 14 días; después, el primer dispositivo que se abre rehace la foto y borra los antiguos. Así lo guardado no crece
+// Los envíos se guardan 2 días (18/12, Pedro: con 14 se juntaban 760 y un dispositivo que se ponía al día de cero los leía todos); después, el primer dispositivo que se abre rehace la foto y borra los antiguos. Así lo guardado no crece
 // con el tiempo (≈ 350 bytes por tarjeta estudiada: 12.000 tarjetas ≈ 4 MB, más los envíos de 2 semanas ≈ 1–2 MB) y un dispositivo
-// usado en los últimos 14 días se pone al día solo con los envíos, sin descargar la foto entera.
+// usado en los últimos 2 días se pone al día solo con los envíos, sin descargar la foto entera.
 //
 // Gasto aproximado por persona y día de estudio (cuota gratuita: 20.000 escrituras y 50.000 lecturas al día):
 //   escrituras: 1 por envío (como mucho uno cada 3 min mientras estudias + uno al salir) → ~10–20;
@@ -35,7 +35,7 @@ const TIMES=['dueAt','lastAnsweredAt','firstAnsweredAt','introducedAt'];
 const DEFAULTS={phase:'new',nominalInterval:0,dueAt:0,dueKind:'new',sourceReviewCount:0,monkeyReviewCount:0,monkeyAgain:0,monkeyHard:0,monkeyGood:0,monkeyLapses:0,monkeyScoreSum:0,reviewCount:0,lapses:0,reviewFailures:0,totalResponses:0,totalAgain:0,totalHard:0,totalGood:0,scoreSum:0};
 const LOCAL_ONLY=new Set(['revision','plannedDay','previousPlannedDay','planDateChangedAt','monkeyHistory','orphan','conflict','generation','key','deckPath','deckName','recentHistory']);
 const SETTINGS_KEYS=['week','globalNewLimit','minimumNewWithBacklog','cardTheme','timezone','calendarConfigVersion','calendarMode','maxInterval','scheduler','schedulerChosen','fsrsMaxInterval','desiredRetention','loadPlan','examDate','minutosDia','tarjetasDia','techoDia'];
-const THROTTLE_MS=5*60_000,MAX_LOG=250,KEEP_LOG_MS=14*864e5,MAX_ENTRY=1500,MAX_BYTES=700_000,DAILY_DAYS=90;
+const THROTTLE_MS=5*60_000,MAX_LOG=250,KEEP_LOG_MS=2*864e5,MAX_ENTRY=1500,MAX_BYTES=700_000,DAILY_DAYS=90;
 // Reparte [clave, valor] en grupos que quepan holgados en un documento de Firestore (límite 1 MiB).
 export function splitBySize(pairs,maxBytes=MAX_BYTES){const out=[];let cur=[],size=0;for(const p of pairs){const n=JSON.stringify(p).length;if(cur.length&&size+n>maxBytes){out.push(cur);cur=[];size=0;}cur.push(p);size+=n;}if(cur.length)out.push(cur);return out;}
 
@@ -248,13 +248,13 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
       if(info?.snapT&&(!meta.lastT||prunedTo>meta.lastT)){const snap=await readSnapshot();await applyAndReload(snap);meta.lastT=info.upTo?.toMillis?.()||0;meta.seen=[];meta.snapT=info.snapT.toMillis();await saveMeta();}
       else if(info?.snapT)meta.snapT=info.snapT.toMillis();})().catch(e=>{ok=false;console.warn('[Monkey] sincronización (inicio):',e);onStatus('error',e);}).finally(()=>{pulling=null;});
     await pulling;if(stopped)return;if(!ok){retryLater();return;}await limpiaConflictos().catch(e=>console.warn('[Monkey] conflictos:',e));await applyPending().catch(e=>console.warn('[Monkey] pendientes:',e));if(stopped)return;fails=0;startedOk=true;listen();schedule(4_000);
-    // Una vez por sesión: si hay envíos de hace más de 14 días, se rehace la foto y se borran (los dispositivos usados en las últimas 2 semanas nunca necesitan descargar la foto).
+    // Una vez por sesión: si hay envíos de hace más de 2 días, se rehace la foto y se borran (los dispositivos usados en los últimos 2 días nunca necesitan descargar la foto).
     setTimeout(async()=>{if(stopped)return;try{const old=await fs.getDocs(fs.query(logCol,fs.where('t','<',fs.Timestamp.fromMillis(Date.now()-keepMs())),fs.limit(1)));if(old.size)await compact();}catch(e){console.warn('[Monkey] sincronización (limpieza):',e);}},Number(globalThis.__mkCleanupDelay)||20_000);}
   function listen(){unsub?.();const q=fs.query(logCol,fs.where('t','>=',fs.Timestamp.fromMillis(meta.lastT||0)),fs.orderBy('t'));
     unsub=fs.onSnapshot(q,async qs=>{if(qs.metadata?.hasPendingWrites&&qs.docChanges().every(ch=>ch.doc.data().dev===deviceId))return;
       logCount=qs.size;await handleLogDocs(qs.docs);fails=0;lastRecv=Date.now();onStatus('ok');},e=>{console.warn('[Monkey] sincronización (escucha):',e);onStatus('error',e);unsub?.();unsub=null;retryLater();});}
 
-  // Foto completa + borrado de los envíos de hace más de 14 días.
+  // Foto completa + borrado de los envíos de hace más de 2 días.
   // Importante: la foto nueva se construye con lo que ya está en el servidor (foto anterior + envíos que se van a borrar),
   // no con lo que tiene este dispositivo, que puede no tener todos los mazos importados. Solo la primera foto sale del dispositivo.
   async function compact(initial=false){const now=Date.now();let merged={},prunedTo=0,old=null;const prevBase=(await fs.getDoc(base)).data()||{};
