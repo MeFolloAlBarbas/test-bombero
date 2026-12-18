@@ -9,7 +9,7 @@ async function publica(version,cambia=x=>x,quita=[]){const de=path.join(tmp,'apk
   const media=[0,1,2,3,4].map(i=>({id:'m'+i,name:`f${i}.png`}));
   const {blob}=await exportApkg({deckIds:new Set(['d']),decks:[deck],cards,notes:[],templates:[],media,getMedia:async id=>new Blob(['imagen '+id]),today:'2026-01-01'});
   fs.writeFileSync(path.join(de,'Prueba α.apkg'),Buffer.from(await blob.arrayBuffer()));
-  return (await generar(de,path.join(tmp,'pub'),{elegidos:['Prueba α'],indice:[{nombre:'Prueba α.apkg',mazo:'Prueba α',tipo:'principal',tarjetas:cards.length,version}]}))[0];}
+  return (await generar(de,path.join(tmp,'pub'),{demo:null,elegidos:['Prueba α'],indice:[{nombre:'Prueba α.apkg',mazo:'Prueba α',tipo:'principal',tarjetas:cards.length,version}]}))[0];}
 const sq=new DatabaseSync(':memory:');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
 const num=(s,a)=>Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(m=>m[1]))].map(n=>[`?${n}`,a[n-1]]));
 const prep=s=>({s,a:[],bind(...a){return {...this,a}},_(){return sq.prepare(this.s)},async all(){return {results:this._().all(num(this.s,this.a))}},async first(){return this._().get(num(this.s,this.a))??null},async run(){return this._().run(num(this.s,this.a))}});
