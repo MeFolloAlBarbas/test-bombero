@@ -38,6 +38,9 @@ const TIMES=['dueAt','lastAnsweredAt','firstAnsweredAt','introducedAt','deshecha
 const DEFAULTS={phase:'new',nominalInterval:0,dueAt:0,dueKind:'new',sourceReviewCount:0,monkeyReviewCount:0,monkeyAgain:0,monkeyHard:0,monkeyGood:0,monkeyLapses:0,monkeyScoreSum:0,reviewCount:0,lapses:0,reviewFailures:0,totalResponses:0,totalAgain:0,totalHard:0,totalGood:0,scoreSum:0};
 const LOCAL_ONLY=new Set(['revision','plannedDay','previousPlannedDay','planDateChangedAt','monkeyHistory','orphan','conflict','generation','key','deckPath','deckName','recentHistory']);
 const SETTINGS_KEYS=['week','globalNewLimit','minimumNewWithBacklog','cardTheme','timezone','calendarConfigVersion','calendarMode','maxInterval','scheduler','schedulerChosen','fsrsMaxInterval','desiredRetention','loadPlan','examDate','minutosDia','tarjetasDia','techoDia'];
+// En la nube, envíos de ≤ 100 KB (19/12): el servidor gratuito tiene 10 ms de procesador por petición y uno de 700 KB no le daba
+// tiempo a leerlo (el navegador lo veía como «sin conexión»). Reenviar todo de golpe, como tras una versión nueva, va en varios.
+const ENVIO_NUBE=100_000;
 const THROTTLE_MS=5*60_000,MAX_LOG=250,KEEP_LOG_MS=2*864e5,MAX_ENTRY=1500,MAX_BYTES=700_000,DAILY_DAYS=90;
 // Reparte [clave, valor] en grupos que quepan holgados en un documento de Firestore (límite 1 MiB).
 export function splitBySize(pairs,maxBytes=MAX_BYTES){const out=[];let cur=[],size=0;for(const p of pairs){const n=JSON.stringify(p).length;if(cur.length&&size+n>maxBytes){out.push(cur);cur=[];size=0;}cur.push(p);size+=n;}if(cur.length)out.push(cur);return out;}
@@ -162,7 +165,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     flushing=(async()=>{try{await pulling;const changed=changedStates(),keys=Object.keys(changed);if(!keys.length)return;
       if(!nube&&!meta.snapT&&!(await fs.getDoc(base)).exists()){await compact(true);return;}        // primera vez: se sube una foto completa
       if(nube&&!meta.enNube)return;   // aún no se ha subido lo de antes (lo hace traerNube al empezar)
-      const now=Date.now(),m=Object.fromEntries(keys.map(k=>[k,Math.max(now,(meta.m[k]||0)+1)])),parts=splitBySize(keys.map(k=>[k,{s:changed[k],m:m[k]}]));   // m siempre sube, aunque el reloj del otro dispositivo vaya adelantado
+      const now=Date.now(),m=Object.fromEntries(keys.map(k=>[k,Math.max(now,(meta.m[k]||0)+1)])),parts=splitBySize(keys.map(k=>[k,{s:changed[k],m:m[k]}]),nube?ENVIO_NUBE:MAX_BYTES);   // m siempre sube, aunque el reloj del otro dispositivo vaya adelantado
       for(const part of parts){const e=Object.fromEntries(part);
         if(nube){await nube('/envio',{dev:deviceId,e});if(fs)fs.setDoc(fs.doc(logCol),{dev:deviceId,t:fs.serverTimestamp(),e}).catch(()=>{});}   // la copia en Firestore, sin esperarla
         else await fs.setDoc(fs.doc(logCol),{dev:deviceId,t:fs.serverTimestamp(),e});}logCount+=parts.length;for(const k of keys){sincronizado(k,changed[k]);meta.m[k]=m[k];}lastFlush=now;await saveMeta();onStatus('ok');
@@ -239,7 +242,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     const cambiado=changedStates();
     for(const [k,st] of Object.entries(localStates())){if(all[k]&&(all[k].m||0)>(meta.m[k]||0))continue;   // allí hay algo que aquí no ha llegado: se aplica abajo como siempre (y, si choca, conflicto)
       const m=k in cambiado?Math.max(now,(meta.m[k]||0)+1):(meta.m[k]||now);if(!all[k]||(all[k].m||0)<=m)all[k]={s:st,m};}
-    for(const part of splitBySize(Object.entries(all)))await nube('/envio',{dev:deviceId,e:Object.fromEntries(part)});
+    for(const part of splitBySize(Object.entries(all),ENVIO_NUBE))await nube('/envio',{dev:deviceId,e:Object.fromEntries(part)});
     const aqui=localStates(),falta=Object.fromEntries(Object.entries(all).filter(([k,v])=>!(k in aqui)||(v.m||0)>(meta.m[k]||0)));
     for(const [k,v] of Object.entries(all))if(k in aqui&&!(k in falta)){meta.m[k]=v.m;sincronizado(k,aqui[k]);}
     if(Object.keys(falta).length)await applyAndReload(falta);   // lo de Firestore más nuevo que lo de aquí, o que aquí faltaba
