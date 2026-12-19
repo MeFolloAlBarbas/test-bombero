@@ -15,7 +15,7 @@ export function crear(h){
   const deja=()=>{clearInterval(reloj);reloj=0;if(R)sube();R=null;vista='portada';document.body.classList.remove('tt-r');document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove())};
   addEventListener('hashchange',()=>{if(!aqui())deja()});
   function ventana(html,titulo){const d=document.createElement('dialog');d.className='tt-d';d.setAttribute('aria-label',titulo);d.innerHTML=html;d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d}
-  async function comparte(){const f=D?.fecha,t=`Open gratis${f?` el sábado ${+f.slice(8)} de ${mes(f)}`:''}, con los temas nuevos: 90 preguntas en 95 minutos, como el examen oficial. Apúntate:`;
+  async function comparte(){const f=D?.fecha,t=`Open gratis${f?` el sábado ${+f.slice(8)} de ${mes(f)}`:''}, con los temas nuevos: 95 preguntas en 95 minutos, como el examen oficial. Apúntate:`;
     try{if(navigator.share)return await navigator.share({title:'Open gratis',text:t,url:ENLACE});await navigator.clipboard.writeText(ENLACE);h.aviso('Enlace copiado')}catch(e){}}
 
   // ----- Portada: como el cartel (Pedro, 18/12: «demasiado cargada» la versión larga)
@@ -35,7 +35,7 @@ export function crear(h){
       <h2 class="opn-t"><span>Open</span><span>Gratis</span></h2><p class="opn-s">Con los temas nuevos</p>
       <p class="opn-f">Sábado ${dia} de ${mes(f)}</p><p class="opn-h">${D.estado==='abierto'?'Abierto hasta las 20:00':'De 10:00 a 20:00'}</p>
       ${D.estado==='antes'?`<div class="opn-cd" role="timer" aria-label="Falta para que empiece" id="opCd"></div>`:''}
-      <div class="opn-pie"><p class="opn-l">90 preguntas · ${D.minutos} minutos · fallo −0,33</p>${accion}${h.admin?.()?`<button type="button" class="opn-n opn-ve" id="opVe">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'} · ver quiénes</button>`:`<p class="opn-n">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'}</p>`}
+      <div class="opn-pie"><p class="opn-l">95 preguntas · ${D.minutos} minutos · fallo −0,33</p>${accion}${h.admin?.()?`<button type="button" class="opn-n opn-ve" id="opVe">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'} · ver quiénes</button>`:`<p class="opn-n">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'}</p>`}
       ${D.anterior&&D.estado==='antes'&&h.sesion()?`<button type="button" class="opn-a" id="opAnt">Resultados de ${mes(D.anterior)}</button>`:''}</div>`,'opn');
     const cd=()=>{const e=$('#opCd');if(!e)return clearInterval(reloj);let m=Math.max(0,Math.floor((D.abre-Date.now())/6e4));if(!m&&aqui())return portada();
       e.innerHTML=[[Math.floor(m/1440),'días'],[Math.floor(m/60)%24,'horas'],[m%60,'minutos']].map(([v,t])=>`<div><b>${dd(v)}</b><span>${t}</span></div>`).join('')};
