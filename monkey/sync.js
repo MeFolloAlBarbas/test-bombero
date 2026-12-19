@@ -59,6 +59,9 @@ export function cardState(c){const s={};for(const k of CARD_KEYS){if(COUNTERS.in
   if(!c.generation||c.localContentOverride||c.contentReplacedAt){const x={};for(const [k,v] of Object.entries(c))if(!CARD_KEYS.includes(k)&&!LOCAL_ONLY.has(k)&&k!=='deletedAt'&&k!=='id')x[k]=v;s.x=clean(x);}return s;}
 export function expandCard(s){const e={};for(const [k,v] of Object.entries(s||{}))if(LONG[k])e[LONG[k]]=TIMES.includes(LONG[k])?parseInt(v,36):v;if(s?.n){s.n.split(',').forEach((v,i)=>{if(v!=='')e[COUNTERS[i]]=Number(v);});}return e;}
 const isPlainNew=s=>!Object.keys(s).length;
+// Lo que se envía cuando una tarjeta vuelve de verdad a «nueva» (deshacer su primera respuesta, «Volver a como estaba»). Las demás claves
+// no están: al aplicarla quedan los valores de una nueva. Una tarjeta que simplemente falta no se envía (ver changedStates).
+export const NUEVA=Object.freeze({nv:1});
 export function deckState(d){const x={};for(const [k,v] of Object.entries(d))if(!['children','revision','generation','key','id'].includes(k))x[k]=v;return clean(x);}
 export function noteState(n){const x={};for(const [k,v] of Object.entries(n))if(!['revision','generation','key','id'].includes(k))x[k]=v;return clean(x);}
 // El método de estudio solo cambia si el otro dispositivo lo trae (uno con versión vieja no lo borra).
@@ -140,8 +143,11 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     if(nube&&cache.historialCompleto)Object.assign(out,historialPorDias(cache,deviceId));   // a medio cargar, un día saldría incompleto
     return out;}
   function changedStates(){const all=localStates(),changed={};for(const [k,s] of Object.entries(all)){const h=hash(JSON.stringify(s));if(meta.h[k]!==h)changed[k]=s;}
-    // Una tarjeta que vuelve a «nueva» (p. ej., al deshacer su primera respuesta) ya no aparece arriba: se envía vacía.
-    const plain=hash('{}');for(const k of Object.keys(meta.h))if(k.startsWith('c:')&&!(k in all)&&meta.h[k]!==plain)changed[k]={};
+    // Una tarjeta que vuelve a «nueva» (p. ej., al deshacer su primera respuesta) ya no aparece arriba: se envía con la marca NUEVA.
+    // Solo si está aquí y es nueva de verdad (19/12, como Anki: que falte no es borrarla ni reiniciarla). Si falta un momento de la
+    // memoria (al reimportar su mazo, con su colección desactivada…), no se envía nada: antes se enviaba vacía y la reiniciaba en todos.
+    const ya=new Set([hash('{}'),hash(JSON.stringify(NUEVA))]),aqui=new Set(getCache().cards.map(c=>'c:'+c.id));
+    for(const k of Object.keys(meta.h))if(k.startsWith('c:')&&!(k in all)&&aqui.has(k)&&!ya.has(meta.h[k]))changed[k]=NUEVA;
     // Un día cuyas respuestas se han deshecho todas («Volver a como estaba») se envía vacío; solo si el historial ya está entero en memoria.
     const nada=hash('[]'),mio=':'+deviceId;if(getCache().historialCompleto)for(const k of Object.keys(meta.h))if(k.startsWith('r:')&&k.endsWith(mio)&&!(k in all)&&meta.h[k]!==nada)changed[k]=[];return changed;}
 
@@ -166,6 +172,8 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
       const masReciente=local=>{const borraAlli=!!r.s?.deletedAt,borraAqui=!!local?.deletedAt;if(borraAlli&&!borraAqui)return false;
         if(!localChanged||!((borraAqui&&!borraAlli)||(Number(local?.updatedAt)||0)>(Number(r.s?.updatedAt)||r.m||0)))return false;meta.m[k]=Math.max(meta.m[k]||0,r.m||0);delete meta.h[k];reenviar=true;return true;};
       if(type==='c'){const local=cardsById.get(id);if((r.m||0)<(meta.m[k]||0))continue;   // aquí ya llegó algo más nuevo
+        // Vacía, de una versión anterior: puede ser una tarjeta que allí faltaba, no un reinicio. No borra lo estudiado: lo de aquí se reenvía.
+        if(local?.lastAnsweredAt&&!Object.keys(r.s||{}).length){meta.m[k]=Math.max(meta.m[k]||0,r.m||0);delete meta.h[k];reenviar=true;continue;}
         const next=applyCardState(local,r.s,id);
         if(!next){if(!pending[id]||(pending[id].m||0)<=(r.m||0))pending[id]=r;continue;}
         // Gana lo de aquí: se vuelve a enviar con una marca mayor para que los demás dispositivos queden igual (18/12).
@@ -300,7 +308,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     if(nube){let r;try{r=await nube('/cambios?v=0');}catch(e){throw sinRed();}if(r.foto)for(const [k,v] of Object.entries(await fotoNube()))mira(k,v);for(const x of r.envios)for(const [k,v] of Object.entries(x.e||{}))mira(k,v);}
     else{const logs=await fs.getDocs(logCol);if(logs.metadata?.fromCache)throw sinRed();
       for(const [k,v] of Object.entries(await readSnapshot()))mira(k,v);logs.forEach(doc=>{for(const [k,v] of Object.entries(doc.data().e||{}))mira(k,v);});}
-    const now=Date.now(),entries={};for(const k of tocadas)entries[k]={s:antes[k]?.s||{},m:Math.max(now,(meta.m[k]||0)+1)};
+    const now=Date.now(),entries={};for(const k of tocadas)entries[k]={s:antes[k]?.s||NUEVA,m:Math.max(now,(meta.m[k]||0)+1)};   // sin estado antes del corte: vuelve a nueva
     if(tocadas.size)await applyAndReload(entries);
     // Lo que se queda solo aquí: historial de cada tarjeta, respuestas, lista de hoy y resumen del día. Se lee de la base de datos, no de la
     // memoria, que puede ir por detrás de lo que se acaba de aplicar.

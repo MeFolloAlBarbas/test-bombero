@@ -105,3 +105,12 @@ test('el historial completo viaja por días, sin mezclarse con lo de aquí, y de
   pon([]);await A.envia();await B.sync.resume();await espera();
   assert.deepEqual((await getOne(B.db,'settings','syncHistorial'))?.value,{},'deshecho en A, desaparece en B');
   pon([rev('3',T,'good')]);A.ver().historialCompleto=false;await A.envia();assert.ok(!Object.keys((await getOne(B.db,'settings','syncHistorial'))?.value||{}).length,'a medio cargar no se envía');});
+
+test('una tarjeta que falta un momento en un dispositivo (p. ej., reimportando su mazo) no vuelve a «nueva» en los demás',async t=>{const env={DB:d1().DB};
+  const A=await dispositivo(null,'A',nubeDe(env,'uA')),B=await dispositivo(null,'B',nubeDe(env,'uB'));t.after(()=>{A.sync.stop();B.sync.stop();});
+  await A.sync.start();await B.sync.start();await espera();
+  await A.estudia('a',T,7);await A.envia();await B.sync.resume();await espera();await B.carga();assert.equal(B.tarjeta('a').nominalInterval,7);
+  A.ver().cards=A.ver().cards.filter(c=>c.id!=='a');await A.envia();   // la tarjeta no está en memoria mientras se reimporta
+  await B.sync.resume();await espera();await B.carga();assert.equal(B.tarjeta('a').phase,'review','no se ha reiniciado');assert.equal(B.tarjeta('a').nominalInterval,7);
+  // Y un envío vacío de una versión anterior tampoco borra lo estudiado: B vuelve a enviar lo suyo.
+  await nubeDe(env,'uC')('/envio',{dev:'C',e:{'c:a':{s:{},m:Date.now()+5}}});await B.sync.resume();await espera();await B.carga();assert.equal(B.tarjeta('a').phase,'review');});
