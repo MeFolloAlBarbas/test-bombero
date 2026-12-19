@@ -2557,7 +2557,7 @@ function drawRanking(){
   if(RK.clave===clave&&app.querySelector(':scope>.rkf'))return;
   RK.clave=clave;CHARLA?.guarda();app.innerHTML=html;
   app.querySelectorAll('.rkf .nm').forEach((el,i)=>el.textContent=nombres[i]);app.querySelectorAll('.rkf .fu .ab').forEach((b,i)=>b.onclick=()=>CHARLA.abre(fuera[i].id,fuera[i].n));
-  app.querySelectorAll('.rkf .ab+.bo').forEach(bo=>bo.onclick=()=>bo.previousElementSibling.click());   // el bocadillo abre y cierra como el nombreCHARLA?.coloca();
+  app.querySelectorAll('.rkf .ab+.bo').forEach(bo=>bo.onclick=()=>bo.previousElementSibling.click());CHARLA?.coloca();   // el bocadillo abre y cierra como el nombre
   let fav=[];try{fav=JSON.parse(lsGet('rkfav')||'[]')}catch(e){}
   app.querySelectorAll('.rkf .r[data-k]').forEach(el=>{const id=rows[+el.dataset.k].id;if(fav.includes(id))el.classList.add('fav');
     let t=null,x0=0,y0=0,larga=false;const off=()=>{clearTimeout(t);t=null};
