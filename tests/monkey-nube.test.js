@@ -148,3 +148,12 @@ test('extensiones: una unión que falta en lo que llega no se pierde y se reenv�
   assert.equal(e.extOf,'d','B la recibe');assert.equal(e.extOn,true);
   await putOne(A.db,'decks',{...A.ver().decks.find(d=>d.id==='e'),extOf:null,extOn:null,extSuelta:Date.now()+5,updatedAt:Date.now()+5});await A.carga();await A.envia();
   await B.sync.resume();await espera();await B.carga();assert.ok(!B.ver().decks.find(d=>d.id==='e').extOf,'separada en A, se separa en B');});
+
+test('en la nube, un envío grande (p. ej., todo tras una versión nueva) va en trozos de ≤ 100 KB',async t=>{const env={DB:d1().DB},tam=[];
+  const base=nubeDe(env,'uA'),A=await dispositivo(null,'A',async(ruta,datos)=>{if(ruta==='/envio')tam.push(JSON.stringify(datos).length);return base(ruta,datos);});t.after(()=>A.sync.stop());
+  await A.sync.start();await espera();
+  for(let i=0;i<900;i++)await putOne(A.db,'cards',{id:'x'+i,deckId:'d',noteId:'n',generation:'g',phase:'review',nominalInterval:5,lastAnsweredAt:T+i,updatedAt:T+i,recentHistory:Array.from({length:10},(_,j)=>({grade:'good',answeredAt:T+i-j*1e6}))});
+  await A.carga();tam.length=0;await A.envia();
+  assert.ok(tam.length>1,'en varios envíos');assert.ok(Math.max(...tam)<=110_000,Math.max(...tam));
+  const B=await dispositivo(null,'B',nubeDe(env,'uB'),false);t.after(()=>B.sync.stop());await B.sync.start();await espera();
+  assert.equal(Object.keys((await getOne(B.db,'settings','syncPending'))?.value||{}).filter(k=>k.startsWith('x')).length,900,'llegan todas');});
