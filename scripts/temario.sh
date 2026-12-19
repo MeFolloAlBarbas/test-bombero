@@ -4,12 +4,13 @@
 #   texto (por defecto): un .txt por manual con marcas «=== Página N del PDF ===» (para buscar con grep).
 #   Destino por defecto: /tmp/temario  (NUNCA dentro del repo: el repo es público).
 # Para cifrar un manual nuevo: TEMARIO_CLAVE=... sh scripts/temario.sh cifrar "Bloque II - Tema NN - Título.pdf"
-# Mazos de tarjetas: TEMARIO_CLAVE=... sh scripts/temario.sh mazo "/ruta/<Tema> α.apkg"  (cifra en temario/mazos/)
-#                    TEMARIO_CLAVE=... sh scripts/temario.sh mazos /tmp/mazos       (los descifra fuera del repo)
+# Mazos de tarjetas, con su propia clave (19/12: la del temario la tienen los usuarios; esta, solo Pedro y GitHub):
+#   MAZOS_CLAVE=... sh scripts/temario.sh mazo "/ruta/<Tema> α.apkg"  (cifra en temario/mazos/)
+#   MAZOS_CLAVE=... sh scripts/temario.sh mazos /tmp/mazos       (los descifra fuera del repo)
 set -e
 cd "$(dirname "$0")/.."
-[ -n "$TEMARIO_CLAVE" ] || { echo "Falta TEMARIO_CLAVE"; exit 1; }
 QUE=${1:-texto}; DEST=${2:-/tmp/temario}
+case "$QUE" in mazo|mazos) [ -n "$MAZOS_CLAVE" ] || { echo "Falta MAZOS_CLAVE"; exit 1; };; *) [ -n "$TEMARIO_CLAVE" ] || { echo "Falta TEMARIO_CLAVE"; exit 1; };; esac
 if [ "$QUE" = cifrar ]; then
   f="$2"; n=$(basename "$f" .pdf)
   openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:TEMARIO_CLAVE -in "$f" -out "temario/pdf/$n.pdf.enc"
@@ -20,7 +21,7 @@ fi
 if [ "$QUE" = mazo ]; then
   f="$2"; n=$(basename "$f")
   mkdir -p temario/mazos
-  openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:TEMARIO_CLAVE -in "$f" -out "temario/mazos/$n.enc"
+  openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:MAZOS_CLAVE -in "$f" -out "temario/mazos/$n.enc"
   echo "Cifrado: temario/mazos/$n.enc (actualiza su entrada en temario/mazos/indice.json)"; exit 0
 fi
 [ "$QUE" = mazos ] && DEST=${2:-/tmp/mazos}
@@ -30,7 +31,8 @@ for sub in texto pdf mazos; do
   [ "$QUE" = "$sub" ] || { [ "$QUE" = todo ] && [ "$sub" != mazos ]; } || continue
   for f in temario/$sub/*.enc; do
     n=$(basename "$f" .enc)
-    openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:TEMARIO_CLAVE -in "$f" -out "$DEST/$n"
+    k=TEMARIO_CLAVE; [ "$sub" = mazos ] && k=MAZOS_CLAVE
+    openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:$k -in "$f" -out "$DEST/$n"
   done
 done
 echo "Temario descifrado en $DEST ($(ls "$DEST" | wc -l) archivos)"

@@ -21,7 +21,7 @@ jobs:
       # Los mazos publicados se descifran solo aquí y pasan al servidor. Si algo no cuadra, se para antes de desplegar y sigue la versión anterior.
       - name: Mazos
         working-directory: .
-        env: { TEMARIO_CLAVE: '${{ secrets.TEMARIO_CLAVE }}' }
+        env: { MAZOS_CLAVE: '${{ secrets.MAZOS_CLAVE }}' }
         run: |
           sh scripts/temario.sh mazos "$RUNNER_TEMP/mazos"
           node scripts/mazos-servidor.mjs "$RUNNER_TEMP/mazos"
