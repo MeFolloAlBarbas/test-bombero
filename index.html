@@ -939,7 +939,7 @@ div.k::after{content:"";position:absolute;inset:.42em;border:.11em solid rgba(25
 .rkf .r.kf{position:relative;min-height:54px;margin:4px 0;border:0;border-radius:13px;color:#fff;background:linear-gradient(90deg,rgba(5,9,10,.72),rgba(5,9,10,.42) 42%,rgba(5,9,10,.24) 62%,rgba(5,9,10,.64)),var(--a) center var(--c)/cover #10181a;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 /* Mensajes entre participantes (charla.js): se abren al tocar el nombre, debajo de su fila */
 .rkf .nm.ab{all:unset;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;cursor:pointer;padding:9px 0;margin:-9px 0}.rkf .nm.ab:focus-visible{outline:2px solid var(--nvac);outline-offset:-2px;border-radius:6px}@media(hover:hover){.rkf .r:not(.kf) .nm.ab:hover{color:var(--nvac)}}.rkf .r.kf .nl:has(.ab){position:relative;z-index:2;pointer-events:none}.rkf .r.kf .nl:has(.ab)>:is(.ab,button){pointer-events:auto}
-.rkf .bo{flex:none;display:grid;color:var(--nvac)}.rkf .bo svg{display:block}.rkf .bo.es{color:var(--mut);opacity:.75}.rkf .r.kf .bo{color:#fff}
+.rkf .bo{flex:none;display:grid;color:var(--nvac)}.rkf .ab+.bo{cursor:pointer}.rkf .bo svg{display:block}.rkf .bo.es{color:var(--mut);opacity:.75}.rkf .r.kf .bo{color:#fff}
 .rkf .fu{margin-top:16px}
 .ch{padding:2px 8px 12px 44px;font:400 16px/1.4 var(--bt);letter-spacing:0}.ch.z{background:var(--card)}
 .ch :is(.quikchat-title-area,.quikchat-scroll-bottom,.quikchat-user-label,.quikchat-timestamp,[hidden]){display:none!important}
@@ -2526,7 +2526,8 @@ function drawRanking(){
   const nombres=[...rows,...fuera].map(r=>r.n),clave=html+nombres.join('|');
   if(RK.clave===clave&&app.querySelector(':scope>.rkf'))return;
   RK.clave=clave;CHARLA?.guarda();app.innerHTML=html;
-  app.querySelectorAll('.rkf .nm').forEach((el,i)=>el.textContent=nombres[i]);app.querySelectorAll('.rkf .fu .ab').forEach((b,i)=>b.onclick=()=>CHARLA.abre(fuera[i].id,fuera[i].n));CHARLA?.coloca();
+  app.querySelectorAll('.rkf .nm').forEach((el,i)=>el.textContent=nombres[i]);app.querySelectorAll('.rkf .fu .ab').forEach((b,i)=>b.onclick=()=>CHARLA.abre(fuera[i].id,fuera[i].n));
+  app.querySelectorAll('.rkf .ab+.bo').forEach(bo=>bo.onclick=()=>bo.previousElementSibling.click());   // el bocadillo abre y cierra como el nombreCHARLA?.coloca();
   let fav=[];try{fav=JSON.parse(lsGet('rkfav')||'[]')}catch(e){}
   app.querySelectorAll('.rkf .r[data-k]').forEach(el=>{const id=rows[+el.dataset.k].id;if(fav.includes(id))el.classList.add('fav');
     let t=null,x0=0,y0=0,larga=false;const off=()=>{clearTimeout(t);t=null};
