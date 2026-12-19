@@ -1,0 +1,71 @@
+// Pregunta del día corregida en el servidor (servidor/src/dia.js), con SQLite real y Firebase simulado como en test-tab.test.js.
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';
+import srv from '../servidor/src/index.js';import {tirada} from '../servidor/src/dia.js';
+
+const sq=new DatabaseSync(':memory:');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
+const num=(s,a)=>Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(m=>m[1]))].map(n=>[`?${n}`,a[n-1]]));
+const prep=s=>({s,a:[],bind(...a){return {...this,a}},async all(){return {results:sq.prepare(this.s).all(num(this.s,this.a))}},async first(){return sq.prepare(this.s).get(num(this.s,this.a))??null},async run(){const r=sq.prepare(this.s).run(num(this.s,this.a));return {meta:{changes:Number(r.changes)}}}});
+const env={DB:{prepare:prep,async batch(L){for(const p of L)await p.run();}}};
+// Miércoles 16/12 a las 12:30 en Madrid: abiertas las de 9 a 12. Ayer, martes, completo.
+const AHORA=Date.UTC(2026,11,16,11,30),HOY='2026-12-16',AYER='2026-12-15';
+const Q=id=>({id,t:'ACS',d:'normal',q:'P'+id,o:['a','b','c'],o4:'d',c:id%3,que:'Q'+id,porque:'X'+id,ojo:'O'+id,rec:'R'+id,ta:'T'+id,f:'F'});
+for(let id=1;id<=24;id++)sq.prepare('INSERT INTO preguntas VALUES (?,?)').run(id,JSON.stringify(Q(id)));
+sq.prepare('INSERT INTO plan VALUES (?,?)').run(AYER,JSON.stringify([1,2,3,4,5,6,7,8,9,10,11,12]));
+sq.prepare('INSERT INTO plan VALUES (?,?)').run(HOY,JSON.stringify([13,14,15,16,17,18,19,20,21,22,23,24]));
+
+const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
+const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b64=x=>Buffer.from(x).toString('base64url');
+async function sesion(uid,ahora){const t=b64(JSON.stringify({alg:'RS256',kid:'k1'}))+'.'+b64(JSON.stringify({aud:'test-bombero-7268b',iss:'https://securetoken.google.com/test-bombero-7268b',sub:uid,iat:ahora/1000-10,exp:ahora/1000+3600}));
+  return t+'.'+b64(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',par.privateKey,new TextEncoder().encode(t))));}
+const FB={};for(const n of [1,2,3,4,5])FB[`devices/u${n}`]={pid:'p'+n,key:'k'+n},FB[`perfiles/k${n}`]={pid:'p'+n,nombre:'N'+n};
+globalThis.fetch=async u=>{u=String(u);if(u.includes('/jwk/'))return Response.json({keys:[jwk]});const d=FB[decodeURIComponent(u.split('/documents/')[1])];return d?Response.json({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{stringValue:v}]))}):new Response('',{status:404})};
+async function pide(n,ruta,datos,{ahora=AHORA,est=200,yo='p'+n}={}){const h={authorization:'Bearer '+await sesion('u'+n,ahora)};
+  const r=await srv.fetch(datos?new Request('https://x/dia'+ruta,{method:'POST',headers:h,body:JSON.stringify({yo,...datos})}):new Request(`https://x/dia${ruta}?yo=${yo}`,{headers:h}),env,{},()=>ahora);
+  const j=await r.json();assert.equal(r.status,est,JSON.stringify(j));return j;}
+
+test('/datos: las de hoy salen sin respuesta ni explicación; las de ayer, enteras',async()=>{
+  const d=await (await srv.fetch(new Request('https://x/datos'),env,{},()=>AHORA)).json(),por=new Map(d.banco.map(q=>[q.id,q]));
+  assert.deepEqual([13,14,15,16].map(id=>por.has(id)),[true,true,true,true]);assert.equal(por.has(17),false,'las 13:00 aún no');
+  for(const id of [13,16])for(const k of ['c','que','porque','ojo','rec','ta'])assert.equal(k in por.get(id),false,`${id}.${k}`);
+  assert.equal(por.get(13).q,'P13');assert.equal(por.get(13).o4,'d');assert.equal(por.get(1).c,1);assert.equal(por.get(1).porque,'X1');});
+
+test('responder: solo hoy, con la hora abierta, una vez; devuelve la solución',async()=>{
+  await pide(1,'/responder',{dia:HOY,hora:13,o:0},{est:403});
+  await pide(1,'/responder',{dia:AYER,hora:9,o:0},{est:409});
+  await pide(1,'/responder',{dia:HOY,hora:9,o:7},{est:400});
+  await pide(1,'/responder',{dia:HOY,hora:30,o:0},{est:400});
+  const r=await pide(1,'/responder',{dia:HOY,hora:9,o:1});   // la 13: correcta 1
+  assert.equal(r.e.a,1);assert.equal(r.e.id,13);assert.deepEqual(r.sol,{c:1,que:'Q13',porque:'X13',ojo:'O13',rec:'R13',ta:'T13'});
+  const otra=await pide(1,'/responder',{dia:HOY,hora:9,o:2});assert.equal(otra.ya,true);assert.equal(otra.e.a,1,'vale la primera');
+  const b=await pide(1,'/responder',{dia:HOY,hora:10,o:null});assert.equal(b.e.a,null);
+  const g=await pide(1,'');assert.deepEqual(Object.keys(g.e).sort(),['10','9']);assert.equal(g.sol[13].c,1);assert.equal(g.sol[14].c,2);
+  assert.deepEqual(Object.keys((await pide(2,'')).e),[],'cada uno ve lo suyo');
+  await pide(2,'/responder',{dia:HOY,hora:9,o:0},{yo:'p1',est:403});});
+
+test('tirada: la del servidor, la misma que antes calculaba la web; el domingo no hay',async()=>{
+  const r=await pide(2,'/tirada',{});assert.equal(r.r,await tirada('p2',HOY));
+  await pide(2,'/tirada',{},{ahora:Date.UTC(2026,11,20,11),est:403});});
+
+test('comodines: solo los ganados; el escudo salva un fallo y el 50/50 tacha una falsa',async()=>{
+  await pide(3,'/comodin',{dia:HOY,hora:9,t:'esc'},{est:403});
+  sq.prepare('INSERT INTO dia_tir VALUES (?,?,?)').run('p3','2026-12-14','manc');sq.prepare('INSERT INTO dia_tir VALUES (?,?,?)').run('p3','2026-12-15','ext');
+  assert.deepEqual(await pide(3,'/comodin',{dia:HOY,hora:9,t:'esc'}),{t:'esc'});
+  assert.deepEqual(await pide(3,'/comodin',{dia:HOY,hora:9,t:'esc'}),{t:'esc'},'repetirlo no gasta otro');
+  await pide(3,'/comodin',{dia:HOY,hora:9,t:'f50'},{est:409});
+  await pide(3,'/comodin',{dia:HOY,hora:10,t:'esc'},{est:403});
+  const r=await pide(3,'/responder',{dia:HOY,hora:9,o:0});assert.equal(r.e.a,null);assert.equal(r.e.wa,0);assert.equal(r.e.esc,1);
+  const f=await pide(3,'/comodin',{dia:HOY,hora:10,t:'f50'});assert.equal(f.x.length,1);assert.notEqual(f.x[0],2,'nunca la buena (la 14: correcta 2)');
+  assert.deepEqual((await pide(3,'/comodin',{dia:HOY,hora:10,t:'f50'})).x,f.x);
+  assert.deepEqual((await pide(3,'')).tach,{[HOY+'-10']:f.x});
+  await pide(3,'/comodin',{dia:HOY,hora:9,t:'f50'},{est:409});});
+
+test('traspaso: una vez; tiradas comprobadas, gastos y respuestas de esta semana',async()=>{
+  const dias=['2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-05','2026-12-07','2026-12-08','2026-12-09','2026-12-10','2026-12-11','2026-12-12'],tir={};
+  for(const d of dias)tir[d]=await tirada('p4',d);const falsa=dias.find(d=>tir[d]==='none');tir[falsa]='manc';
+  await pide(4,'/traspaso',{tir,gasto:{'esc-2026-12-03-9':'esc','chu-123':'chu'},daily:{[AYER]:{9:{id:1,a:1,t:5},10:{id:99,a:0}},[HOY]:{9:{id:13,a:2},15:{id:19,a:0}},'2026-12-01':{9:{id:1,a:1}}}});
+  const t=sq.prepare("SELECT dia, r FROM dia_tir WHERE pid='p4'").all();assert.equal(t.find(x=>x.dia===falsa),undefined,'la tirada inventada no entra');assert.equal(t.length,dias.length-1);
+  assert.deepEqual(sq.prepare("SELECT k, t FROM dia_gasto WHERE pid='p4'").all().map(x=>({...x})),[{k:'2026-12-03-9',t:'esc'}]);
+  assert.deepEqual(sq.prepare("SELECT dia, hora, id, a FROM dia_resp WHERE pid='p4' ORDER BY dia, hora").all().map(x=>({...x})),[{dia:AYER,hora:9,id:1,a:1},{dia:HOY,hora:9,id:13,a:2}],'sin la de otra pregunta, la que aún no ha salido ni las de otra semana');
+  assert.equal((await pide(4,'/responder',{dia:HOY,hora:9,o:1})).ya,true);
+  assert.equal((await pide(4,'/traspaso',{daily:{[HOY]:{10:{id:14,a:2}}}})).ya,true);
+  assert.equal(sq.prepare("SELECT COUNT(*) AS n FROM dia_resp WHERE pid='p4'").get().n,2,'la segunda vez no entra nada');});
