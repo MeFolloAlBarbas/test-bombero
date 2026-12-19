@@ -269,7 +269,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     if(initial){for(const [k,st] of Object.entries(localStates()))merged[k]={s:st,m:meta.m[k]||now};}
     else{merged=await readSnapshot();const cut=Math.min(meta.lastT||0,now-keepMs());old=await fs.getDocs(fs.query(logCol,fs.where('t','<=',fs.Timestamp.fromMillis(cut)),fs.orderBy('t')));
       if(!old.size)return;old.forEach(d=>{const x=d.data(),t=x.t?.toMillis?.()||0;if(t>prunedTo)prunedTo=t;for(const [k,v] of Object.entries(x.e||{}))if(!merged[k]||(merged[k].m||0)<=(v.m||0))merged[k]=v;});
-      for(const [k,v] of Object.entries(merged))if((k.startsWith('c:')&&v.s&&!Object.keys(v.s).length)||k.startsWith('k:'))delete merged[k];}   // tarjetas que han vuelto a «nueva»: no ocupan
+      for(const [k,v] of Object.entries(merged))if((k.startsWith('c:')&&v.s&&(!Object.keys(v.s).length||v.s.nv))||k.startsWith('k:'))delete merged[k];}   // tarjetas que han vuelto a «nueva»: no ocupan
     const chunks=splitBySize(Object.entries(merged)).map(part=>Object.fromEntries(part)),prevSnap=await fs.getDocs(snapCol);
     const batch=fs.writeBatch(fdb);chunks.forEach((e,i)=>batch.set(fs.doc(snapCol,String(i)),{e,t:fs.serverTimestamp()}));
     prevSnap.forEach(doc=>{if(Number(doc.id)>=chunks.length)batch.delete(doc.ref);});let n=0;old?.forEach(doc=>{if(n++<450)batch.delete(doc.ref);});
@@ -282,7 +282,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   // notas volvían atrás, y lo estudiado después de la foto quedaba en conflicto).
   async function resync(){let reloj;const sinRed=()=>new Error('No hay conexión con el servidor. Tu progreso sigue guardado aquí y se enviará solo cuando vuelva.');
     // Sin red, Firestore no da error: espera. Con el límite, el botón no se queda en «Sincronizando…» para siempre.
-    try{await Promise.race([repasar(sinRed),new Promise((_,no)=>{reloj=setTimeout(()=>no(sinRed()),30_000);})]);onStatus('ok');}catch(e){onStatus('error',e);throw e;}finally{clearTimeout(reloj);}}
+    try{const r=await Promise.race([repasar(sinRed),new Promise((_,no)=>{reloj=setTimeout(()=>no(sinRed()),30_000);})]);onStatus('ok');return r;}catch(e){onStatus('error',e);throw e;}finally{clearTimeout(reloj);}}
   async function repasar(sinRed){
     if(nube?!startedOk:!unsub){clearTimeout(retry);retry=null;await start();if(nube?!startedOk:!unsub)throw sinRed();}
     let all;if(nube){try{all=await todoNube();}catch(e){throw sinRed();}}
@@ -296,7 +296,18 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     await aplica(k=>k.startsWith('c:'));
     await flushing;await flush(true);
     if(Object.keys(changedStates()).length)throw new Error('No se ha podido enviar lo de este dispositivo. Inténtalo de nuevo en un momento.');
-    await aplica(()=>true);}
+    await aplica(()=>true);porRecuperar=descuadre(all);return {faltan:Object.keys(porRecuperar).length};}
+  // ¿Cuadra con la nube? (19/12, como la comprobación de Anki al acabar de sincronizar). Tras «Sincronizar ahora», lo de aquí ya está enviado
+  // y lo de la nube aplicado: no debería quedar ninguna tarjeta estudiada allí que aquí, con su mazo instalado, salga como nueva.
+  // Si queda alguna, la persona elige: recuperarla de la nube (como «bajar» en Anki) o dejar lo de aquí (como «subir»).
+  let porRecuperar={};
+  function descuadre(all){const c=getCache(),hay=new Set(c.cards.map(x=>x.id)),L=localStates(),nueva=hash(JSON.stringify(NUEVA)),out={};
+    for(const [k,v] of Object.entries(all)){if(!k.startsWith('c:')||k in L||!hay.has(k.slice(2)))continue;const s=v.s||{};
+      if(s.nv||s.del||!(s.p||s.la))continue;if(meta.h[k]===nueva&&(meta.m[k]||0)>=(v.m||0))continue;   // aquí se reinició después: ya se envió
+      out[k]=v;}
+    return out;}
+  async function recuperar(){const L=porRecuperar;porRecuperar={};for(const k of Object.keys(L))delete meta.m[k];if(Object.keys(L).length)await applyAndReload(L);return Object.keys(L).length;}
+  function dejarAqui(){for(const k of Object.keys(porRecuperar))delete meta.h[k];porRecuperar={};schedule(1000);}
   // Volver a como estaba a una hora (18/12: deshacer llega solo a 100 respuestas). Cada tarjeta que cambió después vuelve a lo último que
   // llegó al servidor antes de esa hora (o a «nueva») y se envía a los demás dispositivos. Aquí se quitan también las respuestas, la lista
   // de hoy y el resumen de los días tocados. Mazos, notas y ajustes no se tocan. Devuelve cuántas tarjetas han vuelto.
@@ -345,5 +356,5 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   function pause(){unsub?.();unsub=null;pausado=true;}
   function resume(){pausado=false;if(stopped||!startedOk)return;if(nube){traerNube().catch(e=>{console.warn('[Monkey] sincronización (nube):',e);onStatus('error',e);});return;}if(unsub)return;listen();}
   function stop(){stopped=true;clearTimeout(timer);clearTimeout(retry);clearInterval(sondeo);unsub?.();unsub=null;}
-  return {start,flush,schedule:()=>schedule(),flushNow:()=>flush(true),stop,pause,resume,applyPending,compact,resync,volverA,stats,forget};
+  return {start,flush,schedule:()=>schedule(),flushNow:()=>flush(true),stop,pause,resume,applyPending,compact,resync,recuperar,dejarAqui,volverA,stats,forget};
 }
