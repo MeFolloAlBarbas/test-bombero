@@ -2463,7 +2463,37 @@ async function admin(msg){
   <p class="note">Se ve como lo verá cada uno, con los datos reales. No se envía a nadie.</p>
   <h3>Consumo de Firebase<small>Este dispositivo</small></h3><p class="note">Lo que ha pedido la web desde aquí, Monkey incluido. El total del proyecto está en la consola de Firebase: Firestore, Uso.</p>${fsUseHTML()}`;
   P.preguntas=`<div id="comDen"></div>`+P.preguntas;
-  const ap=[['personas','Personas'],['preguntas','Preguntas'],['ajustes','Ajustes']];
+  // Dónde está alojada cada cosa (Pedro, 19/12). Texto fijo: si cambia la infraestructura, cambiarlo aquí.
+  P.servicios=`<h3>Dónde está cada cosa<small>Al 19/12/2026</small></h3>
+  <p class="note">El usuario abre la web en Cloudflare, entra con Firebase y estudia contra el servidor de Cloudflare. GitHub no atiende a nadie: guarda el código, publica y manda los avisos.</p>
+  <svg class="pinfra" viewBox="0 0 360 548" role="img" aria-label="Esquema: el usuario abre la web y estudia en Cloudflare, entra con Firebase y guarda copias en Google Drive; GitHub publica" style="display:block;width:100%;max-width:480px;margin:4px auto 20px;font-size:11px">
+  <defs><marker id="pinfra-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>
+  <g fill="none" stroke="var(--mut)" stroke-width="1.25"><path d="M24 56V346"/><path d="M24 150H40" marker-end="url(#pinfra-a)"/><path d="M24 262H40" marker-end="url(#pinfra-a)"/><path d="M24 346H40" marker-end="url(#pinfra-a)"/></g>
+  <rect x="8" y="8" width="200" height="48" rx="8" fill="var(--surf)" stroke="var(--line)" stroke-width="1.25"/><text x="20" y="28" font-size="12.5" font-weight="600" fill="var(--ink)">Usuario</text><text x="20" y="45" fill="var(--mut)">Navegador con copia local</text>
+  <rect x="40" y="80" width="312" height="122" rx="8" fill="var(--card)" stroke="var(--line)" stroke-width="1.25"/><text x="52" y="100" font-size="12.5" font-weight="600" fill="var(--ink)">Cloudflare</text>
+  <rect x="52" y="110" width="140" height="80" rx="8" fill="var(--surf)" stroke="var(--line)" stroke-width="1.25"/><text x="62" y="130" font-size="12" font-weight="600" fill="var(--ink)">test-bombero-web</text><text x="62" y="146" fill="var(--mut)">Páginas, código,</text><text x="62" y="162" fill="var(--mut)">temario y mazos</text>
+  <rect x="200" y="110" width="140" height="80" rx="8" fill="var(--surf)" stroke="var(--nvac)" stroke-width="2"/><text x="210" y="130" font-size="12" font-weight="600" fill="var(--ink)">test-bombero-api</text><text x="210" y="146" fill="var(--ink)">Base de datos D1</text><text x="210" y="162" fill="var(--ink)">Monkey, Test,</text><text x="210" y="178" fill="var(--ink)">Comunidad y muro</text>
+  <rect x="40" y="222" width="312" height="80" rx="8" fill="var(--surf)" stroke="var(--line)" stroke-width="1.25"/><text x="52" y="242" font-size="12.5" font-weight="600" fill="var(--ink)">Firebase</text><text x="52" y="258" fill="var(--mut)">Entrada con Google o PIN, perfiles y ranking</text><text x="52" y="274" fill="var(--mut)">Preguntas del día, Territorio y mensajes</text><text x="52" y="290" fill="var(--mut)">Avisos al móvil</text>
+  <rect x="40" y="322" width="312" height="48" rx="8" fill="var(--surf)" stroke="var(--line)" stroke-width="1.25"/><text x="52" y="342" font-size="12.5" font-weight="600" fill="var(--ink)">Google Drive</text><text x="52" y="358" fill="var(--mut)">Copias manuales de Monkey</text>
+  <rect x="8" y="398" width="344" height="142" rx="8" fill="var(--card)" stroke="var(--line)" stroke-width="1.25"/><text x="20" y="418" font-size="12.5" font-weight="600" fill="var(--ink)">GitHub</text><text x="340" y="418" text-anchor="end" fill="var(--mut)">publica; no atiende a usuarios</text>
+  <rect x="20" y="428" width="152" height="48" rx="8" fill="var(--surf)" stroke="var(--line)" stroke-width="1.25"/><text x="30" y="447" font-size="12" font-weight="600" fill="var(--ink)">Repo público</text><text x="30" y="464" fill="var(--mut)">Web y servidor</text>
+  <rect x="188" y="428" width="152" height="48" rx="8" fill="var(--surf)" stroke="var(--line)" stroke-width="1.25"/><text x="198" y="447" font-size="12" font-weight="600" fill="var(--ink)">Repo privado</text><text x="198" y="464" fill="var(--mut)">Preguntas y tandas</text>
+  <rect x="20" y="484" width="152" height="48" rx="8" fill="var(--surf)" stroke="var(--line)" stroke-width="1.25"/><text x="30" y="503" font-size="12" font-weight="600" fill="var(--ink)">Actions</text><text x="30" y="520" fill="var(--mut)">Publica, prueba, avisa</text>
+  <rect x="188" y="484" width="152" height="48" rx="8" fill="var(--surf)" stroke="var(--line)" stroke-width="1.25"/><text x="198" y="503" font-size="12" font-weight="600" fill="var(--ink)">Pages</text><text x="198" y="520" fill="var(--mut)">Dirección antigua</text>
+  </svg>
+  <h3>Dominio y correo<small>DonDominio</small></h3>
+  <p class="note">mefolloalbarbas.es está comprado en DonDominio y vence el 18/12/2027 (renovación en manual). Cloudflare gestiona los DNS, manda <i>www</i> a la dirección principal y reenvía hola@mefolloalbarbas.es a tu Gmail (solo recibe).</p>
+  <h3>Web<small>Cloudflare</small></h3>
+  <p class="note">Worker <code>test-bombero-web</code>: páginas, código, imágenes, temario y mazos cifrados. Se publica sola al subir a <code>main</code>. También pasa a Firebase la entrada con Google, para que salga tu dominio.</p>
+  <h3>Servidor<small>Cloudflare</small></h3>
+  <p class="note">Worker <code>test-bombero-api</code> y base de datos D1: sincronización de Monkey, Test, Comunidad, muro y los datos del Profesor IA. Gratis hasta 100.000 filas escritas al día (unas 350–400 personas estudiando el mismo día).</p>
+  <h3>Cuentas<small>Firebase</small></h3>
+  <p class="note">Plan Blaze con alerta de 10 €. Entrada con Google o nombre + PIN; perfiles, preguntas del día, ranking, Territorio, mensajes y sabotajes; una parte de Monkey que se quitará; avisos al móvil. Es lo primero que se llena al crecer.</p>
+  <h3>Código<small>GitHub</small></h3>
+  <p class="note">Repo público <code>test-bombero</code>: web y servidor. Repo privado <code>test-bombero-datos</code>: preguntas, plan y tandas. Actions publica, pasa las pruebas, manda los avisos y hace la copia de los domingos. Pages es la dirección vieja, que solo hace de puente.</p>
+  <h3>Fuera de los servidores</h3>
+  <p class="note">Cada navegador guarda su copia de Monkey, los ajustes y lo que aún no ha subido. Las copias manuales de Monkey van al Google Drive de cada uno.</p>`;
+  const ap=[['personas','Personas'],['preguntas','Preguntas'],['ajustes','Ajustes'],['servicios','Servicios']];
   app.innerHTML=`<div class="pan"><h2>Panel</h2><div class="pf-tema" role="group" aria-label="Apartado">${ap.map(([k,n])=>`<button type="button" data-s="${k}" aria-pressed="${k===PANEL}">${n}</button>`).join('')}</div>
   <p class="pmsg ok" id="amsg" role="status">${esc(msg||'')}</p>${ap.map(([k])=>`<section data-s="${k}"${k===PANEL?'':' hidden'}>${P[k]}</section>`).join('')}</div>`;
   for(const b of app.querySelectorAll('.pan>.pf-tema button'))b.onclick=()=>{PANEL=b.dataset.s;for(const x of app.querySelectorAll('.pan [data-s]'))if(x.tagName==='SECTION')x.hidden=x.dataset.s!==PANEL;else x.setAttribute('aria-pressed',String(x===b));document.getElementById('amsg').textContent=''};
