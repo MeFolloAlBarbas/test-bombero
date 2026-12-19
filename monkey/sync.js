@@ -132,8 +132,11 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=tx.onabort=()=>rej(tx.error);});await saveMeta();if(put.length)await onRemote({touched:new Set(put.map(c=>c.id))});}
 
   // Todo lo que hay ahora en este dispositivo, en forma compacta: {clave: estado}.
+  // La demo es un simulacro (Pedro, 19/12): sus tarjetas y respuestas se quedan en el dispositivo, sin enviarse ni gastar nube.
+  const deDemo=(c,cache=getCache())=>!!cache.demo&&c.collectionId===cache.demo;
+  let demoMemo=null;const demoIds=()=>{const c=getCache();if(demoMemo?.cards!==c.cards)demoMemo={cards:c.cards,ids:new Set(c.cards.filter(x=>deDemo(x,c)).map(x=>x.id))};return demoMemo.ids;};
   function localStates(){const cache=getCache(),out={};
-    for(const c of cache.cards){const st=cardState(c);if(!isPlainNew(st))out['c:'+c.id]=st;}
+    for(const c of cache.cards){if(deDemo(c,cache))continue;const st=cardState(c);if(!isPlainNew(st))out['c:'+c.id]=st;}
     for(const d of cache.decks)out['d:'+d.id]=deckState(d);
     for(const n of cache.notes)if(needsNote(n))out['n:'+n.id]=noteState(n);
     out['s:config']=settingsState(cache.settings);
@@ -141,13 +144,13 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     for(const [k,v] of Object.entries(cache.driveFiles||{}))if(v&&(v.id||v.del))out['f:'+k]=clean(v);
     const since=new Date(Date.now()-DAILY_DAYS*864e5).toISOString().slice(0,10);
     for(const d of cache.daily)if(d.day>=since&&!d.remote)out[`y:${d.day}:${deviceId}`]=clean({r:d.responses,n:d.newIntroduced,l:d.longResponses});
-    if(nube&&cache.historialCompleto)Object.assign(out,historialPorDias(cache,deviceId));   // a medio cargar, un día saldría incompleto
+    if(nube&&cache.historialCompleto)Object.assign(out,historialPorDias(cache.demo?{...cache,reviews:cache.reviews.filter(r=>!demoIds().has(r.cardId))}:cache,deviceId));   // a medio cargar, un día saldría incompleto
     return out;}
   function changedStates(){const all=localStates(),changed={};for(const [k,s] of Object.entries(all)){const h=hash(JSON.stringify(s));if(meta.h[k]!==h)changed[k]=s;}
     // Una tarjeta que vuelve a «nueva» (p. ej., al deshacer su primera respuesta) ya no aparece arriba: se envía con la marca NUEVA.
     // Solo si está aquí y es nueva de verdad (19/12, como Anki: que falte no es borrarla ni reiniciarla). Si falta un momento de la
     // memoria (al reimportar su mazo, con su colección desactivada…), no se envía nada: antes se enviaba vacía y la reiniciaba en todos.
-    const ya=new Set([hash('{}'),hash(JSON.stringify(NUEVA))]),aqui=new Set(getCache().cards.map(c=>'c:'+c.id));
+    const ya=new Set([hash('{}'),hash(JSON.stringify(NUEVA))]),aqui=new Set(getCache().cards.filter(c=>!deDemo(c)).map(c=>'c:'+c.id));
     for(const k of Object.keys(meta.h))if(k.startsWith('c:')&&!(k in all)&&aqui.has(k)&&!ya.has(meta.h[k]))changed[k]=NUEVA;
     // Un día cuyas respuestas se han deshecho todas («Volver a como estaba») se envía vacío; solo si el historial ya está entero en memoria.
     const nada=hash('[]'),mio=':'+deviceId;if(getCache().historialCompleto)for(const k of Object.keys(meta.h))if(k.startsWith('r:')&&k.endsWith(mio)&&!(k in all)&&meta.h[k]!==nada)changed[k]=[];return changed;}
