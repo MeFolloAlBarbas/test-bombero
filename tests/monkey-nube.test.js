@@ -157,3 +157,12 @@ test('en la nube, un envío grande (p. ej., todo tras una versión nueva) va en 
   assert.ok(tam.length>1,'en varios envíos');assert.ok(Math.max(...tam)<=110_000,Math.max(...tam));
   const B=await dispositivo(null,'B',nubeDe(env,'uB'),false);t.after(()=>B.sync.stop());await B.sync.start();await espera();
   assert.equal(Object.keys((await getOne(B.db,'settings','syncPending'))?.value||{}).filter(k=>k.startsWith('x')).length,900,'llegan todas');});
+
+test('la copia en Firestore no para el envío a la nube aunque falle en el acto, y no lleva el historial',async t=>{const env={DB:d1().DB},srv=crearServidor(),copias=[];
+  const set=srv.fs.setDoc;srv.fs.setDoc=(p,d)=>{if(JSON.stringify(d.e||{}).includes('[['))throw new Error('Nested arrays are not supported');copias.push(Object.keys(d.e||{}));return set(p,d);};
+  const A=await dispositivo(srv,'A',nubeDe(env,'uA')),B=await dispositivo(null,'B',nubeDe(env,'uB'));t.after(()=>{A.sync.stop();B.sync.stop();});
+  await A.sync.start();await B.sync.start();await espera();
+  Object.assign(A.ver(),{historialCompleto:true,reviews:[{id:'1',operationId:'A:1',cardId:'a',grade:'good',answeredAt:T}]});await A.estudia('a',T,6);
+  Object.assign(A.ver(),{historialCompleto:true,reviews:[{id:'1',operationId:'A:1',cardId:'a',grade:'good',answeredAt:T}]});await A.envia();
+  await B.sync.resume();await espera();await B.carga();assert.equal(B.tarjeta('a').nominalInterval,6,'llega por la nube');
+  assert.ok(copias.flat().includes('c:a')&&!copias.flat().some(k=>k.startsWith('r:')),'copia sin historial');});
