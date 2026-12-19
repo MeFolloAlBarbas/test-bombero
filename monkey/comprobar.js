@@ -6,7 +6,7 @@
 // como el 18/12). Se rehace respondiéndolas una a una desde su estado actual, como al estudiar, y se termina con lo que guardó la
 // última respuesta (fase y vencimiento). Lo que el historial no guarda, como las fechas movidas por el reparto, no se recupera.
 // Lo deshecho a propósito no vuelve: la tarjeta guarda cuándo (deshechaEn, como el registro «manual» de Anki al reiniciar) y no cuentan
-// las respuestas de antes de ese momento («Volver a como estaba», «Repetir demo»).
+// las respuestas de antes de ese momento («Volver a como estaba»). La demo no se comprueba: es un simulacro.
 import {answerCard,instantForDayStart} from './core.js?v=1797641062';
 
 const FASE = { n: 'new', l: 'learning', e: 'relearning', r: 'review' };

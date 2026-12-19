@@ -276,7 +276,7 @@ function demoHTML(){revisarDemo().catch(e=>console.warn('[Monkey] demo:',e));con
 const DEMO_NUEVA={...Object.fromEntries(CARD_PROGRESS_FIELDS.filter(k=>!['movedDeckId','deletedAt','conflict','orphan','revision','suspended'].includes(k)).map(k=>[k,null])),
   phase:'new',nominalInterval:0,dueAt:0,dueKind:'new',recentHistory:[],monkeyHistory:[],...Object.fromEntries(['sourceReviewCount','monkeyReviewCount','monkeyAgain','monkeyHard','monkeyGood','monkeyLapses','monkeyScoreSum','reviewCount','lapses','reviewFailures','totalResponses','totalAgain','totalHard','totalGood','scoreSum'].map(k=>[k,0]))};
 async function reiniciarDemo(b){if(b.disabled)return;b.disabled=true;try{demoFin=false;const L=cache.cards.filter(c=>c.collectionId===cache.demo&&!c.deletedAt&&c.phase!=='new');
-  if(L.length)await coleccion.editar({cartas:L.map(c=>({...c,...DEMO_NUEVA,deshechaEn:Date.now()}))});const m=mazoDemo();if(m)await startStudy(m.id);else renderView();}finally{b.disabled=false;}}
+  if(L.length)await coleccion.editar({cartas:L.map(c=>({...c,...DEMO_NUEVA}))});const m=mazoDemo();if(m)await startStudy(m.id);else renderView();}finally{b.disabled=false;}}
 // Si se publica otra versión de la demo (otra clave), la vieja va a la papelera y se pone la nueva. Una vez cada vez que se abre Monkey.
 // Una vez por colección y apertura. Quien pulse «Probar demo» mientras se revisa espera a que acabe (Pedro, 18/12: «no me deja entrar»).
 let demoRev=null,demoRevDe='',demoFin=false;   // demoFin: al estudiarla no quedaba ninguna para ahora (aunque el contador diga que hay): se da por terminada
@@ -1486,7 +1486,7 @@ async function cuadraHoy(){const k='mk-cuadra-'+(dbUser||'');let hoy=todayKey();
 // Comprobar colección (19/12, como «Comprobar base de datos» de Anki): las tarjetas con menos progreso que su historial se rehacen con él,
 // por la Colección (así se guardan y se envían a los demás dispositivos). Reglas en monkey/comprobar.js.
 async function comprobarColeccion(){await historial;const otros=(await getOne(db,'settings','syncHistorial'))?.value||{};
-  const L=Comprobar.atrasadas(cache.cards,Comprobar.historial(cache.reviews,otros),cache.settings),n=L.length;
+  const L=Comprobar.atrasadas(cache.cards.filter(c=>!esDemo(c)),Comprobar.historial(cache.reviews,otros),cache.settings),n=L.length;   // la demo es un simulacro: no se comprueba
   if(!n){toast('Todo en orden: ninguna tarjeta tiene menos progreso que su historial');return;}
   const pick=await sheet({title:'Comprobar colección',text:`${n===1?'1 tarjeta tiene':n+' tarjetas tienen'} menos progreso que su historial de respuestas. Se ${n===1?'puede':'pueden'} rehacer con ese historial; las fechas que movió el reparto no se recuperan.`,
     options:[{label:'Arreglar',value:'ok',primary:true},{label:'Ahora no',value:'no'}]});
