@@ -716,3 +716,23 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 @keyframes mkSale{to{transform:perspective(1100px) rotateY(90deg);opacity:.6}}
 @keyframes mkEntra{from{transform:perspective(1100px) rotateY(-90deg);opacity:.6}to{transform:none;opacity:1}}
 /* Editando una tarjeta de mis mazos: el editor arriba y debajo cómo queda como ficha, cada uno con media altura. */
+
+/* Sincronización y copias (19/12, «profesional y visualmente sencillo»): estado arriba con un solo botón; las acciones, filas de lista
+   agrupadas en tarjetas como el menú de Herramientas (icono en casilla, nombre y una línea). */
+.monkey-app .mk-sc{gap:14px;max-width:560px}
+.monkey-app .mk-sc-estado{display:flex;align-items:center;gap:14px;padding:16px 14px 16px 18px;border:1px solid var(--line,#ddd);border-radius:18px;background:var(--surf,#fff);box-shadow:var(--sh1,none)}
+.monkey-app .mk-sc-estado .mk-sync-dot{flex:none;width:10px;height:10px}
+.monkey-app .mk-sc-tx{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.monkey-app .mk-sc-tx b{font-size:16px;font-weight:600;line-height:1.25}
+.monkey-app .mk-sc-tx small{font-size:12.5px;line-height:1.35;color:var(--mut,#777);font-variant-numeric:tabular-nums}
+.monkey-app .mk-sc-ahora{flex:none;width:auto;min-height:40px;margin:0;padding:0 16px;border:1px solid var(--line,#ddd);border-radius:999px;background:var(--card,#eee);box-shadow:none;color:var(--nvac,#2f6f73);font:600 14px var(--bt,Barlow,sans-serif);text-transform:none;letter-spacing:0;cursor:pointer;transition:border-color .15s}
+.monkey-app .mk-sc-ahora:hover{border-color:var(--nvac,#2f6f73)}
+.monkey-app .mk-sc-ahora:disabled{opacity:.6;cursor:default}
+.monkey-app .mk-sc-grupo{display:flex;flex-direction:column;padding:6px;border:1px solid var(--line,#ddd);border-radius:18px;background:var(--surf,#fff);box-shadow:var(--sh1,none)}
+.monkey-app .mk-sc-fila{margin:0;box-shadow:none;text-transform:none;letter-spacing:0}
+.monkey-app .mk-sc-fila+.mk-sc-fila::before{content:'';position:absolute;top:0;left:58px;right:10px;height:1px;background:var(--line,#ddd)}
+.monkey-app .mk-sc-fila:disabled{opacity:.6;cursor:default}
+.monkey-app .mk-sc-chev{flex:none;margin-left:auto;color:var(--mut,#777)}
+.monkey-app .mk-sc .mk-sc-nota{margin:0 6px;font-size:13px;color:var(--mut,#777)}
+.monkey-app .mk-sc #mk-transfer-status:empty{display:none}
+.monkey-app .mk-sc-fin{flex:none;margin-left:auto;padding-left:8px;font-size:14px;font-weight:600;color:var(--nvac,#2f6f73)}
