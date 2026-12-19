@@ -62,7 +62,9 @@ const isPlainNew=s=>!Object.keys(s).length;
 // Lo que se envía cuando una tarjeta vuelve de verdad a «nueva» (deshacer su primera respuesta, «Volver a como estaba»). Las demás claves
 // no están: al aplicarla quedan los valores de una nueva. Una tarjeta que simplemente falta no se envía (ver changedStates).
 export const NUEVA=Object.freeze({nv:1});
-export function deckState(d){const x={};for(const [k,v] of Object.entries(d))if(!['children','revision','generation','key','id'].includes(k))x[k]=v;return clean(x);}
+// Extensiones (19/12): que falte la unión en un envío no la quita (lo que falta no dice nada); separar viaja como extSuelta (cuándo), y
+// «enchufada» como 1 o 0, para que apagarla también llegue (un false no viajaría).
+export function deckState(d){const x={};for(const [k,v] of Object.entries(d))if(!['children','revision','generation','key','id'].includes(k))x[k]=v;if(d.extOf)x.extOn=d.extOn?1:0;return clean(x);}
 export function noteState(n){const x={};for(const [k,v] of Object.entries(n))if(!['revision','generation','key','id'].includes(k))x[k]=v;return clean(x);}
 // El método de estudio solo cambia si el otro dispositivo lo trae (uno con versión vieja no lo borra).
 const KEEP_IF_MISSING=new Set(['techoDia','scheduler','schedulerChosen','fsrsMaxInterval','desiredRetention','maxInterval','calendarMode']);
@@ -169,7 +171,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
 
   // Aplicar estados remotos con la regla de «gana lo más reciente».
   async function applyEntries(entries){const cache=getCache(),current=localStates(),cardsById=new Map(cache.cards.map(c=>[c.id,c]));
-    const putCards=[],putDecks=[],putNotes=[],del=[],undel=[],files={},historial={},pending=(await getOne(db(),'settings','syncPending'))?.value||{};let settings=null,daily={},touched=new Set(),reenviar=false;const applied={},d=db();
+    const putCards=[],putDecks=[],putNotes=[],del=[],undel=[],files={},historial={},reenviarClaves=[],pending=(await getOne(db(),'settings','syncPending'))?.value||{};let settings=null,daily={},touched=new Set(),reenviar=false;const applied={},d=db();
     for(const [k,r] of Object.entries(entries)){const localChanged=current[k]&&hash(JSON.stringify(current[k]))!==meta.h[k];const [type,...rest]=k.split(':'),id=rest.join(':');
       // Mazos y notas, como en Anki: si los dos lo han cambiado, gana el cambio hecho más tarde. Si es el de aquí, se vuelve a enviar.
       // Como en Anki, borrar gana a editar: un borrado que llega se aplica y uno de aquí se queda.
@@ -185,7 +187,9 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
         if(local&&!gana(local,next,{cambiada:!!localChanged,sincronizada:parseInt(meta.la[k]||'0',36)})){meta.m[k]=Math.max(meta.m[k]||0,r.m||0);delete meta.h[k];reenviar=true;continue;}
         if(localChanged)next.recentHistory=mergeRecentHistories(local?.recentHistory,next.recentHistory);   // se respondió en los dos: el historial guarda las dos
         next.conflict=false;if(local&&!!local.deletedAt!==!!r.s.del)(r.s.del?del:undel).push({entityType:'card',id});putCards.push(next);touched.add(id);}
-      else if(type==='d'){const local=cache.decks.find(d=>d.id===id);if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;if(masReciente(local))continue;if(local&&!!local.deletedAt!==!!r.s.deletedAt)(r.s.deletedAt?del:undel).push({entityType:'deck',id});const nd={...(local||{}),...r.s,id,localContentOverride:true,revision:(local?.revision||0)+1};if(!r.s.deletedAt)nd.deletedAt=null;for(const f of ['parentId','newLimit','newLimitUser'])if(!(f in r.s))delete nd[f];putDecks.push(nd);}
+      else if(type==='d'){const local=cache.decks.find(d=>d.id===id);if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;if(masReciente(local))continue;if(local&&!!local.deletedAt!==!!r.s.deletedAt)(r.s.deletedAt?del:undel).push({entityType:'deck',id});const nd={...(local||{}),...r.s,id,localContentOverride:true,revision:(local?.revision||0)+1};if('extOn' in r.s)nd.extOn=!!r.s.extOn;
+        if(local?.extOf&&!r.s.extOf){if((Number(r.s.extSuelta)||0)>(Number(local.updatedAt)||0)){nd.extOf=null;nd.extOn=null;}   /* la separaron allí, después */
+          else{nd.extOf=local.extOf;nd.extOn=local.extOn;reenviarClaves.push(k);}}   /* allí no sabían de la unión: se queda y se les envía */if(!r.s.deletedAt)nd.deletedAt=null;for(const f of ['parentId','newLimit','newLimitUser'])if(!(f in r.s))delete nd[f];putDecks.push(nd);}
       else if(type==='n'){const local=cache.notes.find(n=>n.id===id);if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;if(masReciente(local))continue;const nn=xViejo(local,r.s)?{...local,id,revision:(local?.revision||0)+1,deletedAt:r.s.deletedAt}:{...(local||{}),...r.s,id,revision:(local?.revision||0)+1};if(!r.s.deletedAt)nn.deletedAt=null;putNotes.push(nn);}
       else if(type==='s'){if(remoteWins({localChanged,remote:r,storedM:meta.m[k]}))settings=r.s;
         // El plan de nuevas gana por fecha propia (createdAt), venga de donde venga: que otro cambio de ajustes no lo borre (monkey/plan.js).
@@ -203,12 +207,12 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     const nFiles=Object.keys(files).length;if(nFiles){const cur=(await getOne(d,'settings','driveFiles'))?.value||{};for(const [id,v] of Object.entries(files))cur[id]=v;await putOne(d,'settings',{key:'driveFiles',value:cur});}
     await putOne(d,'settings',{key:'syncPending',value:pending});
     if(reenviar)schedule(1000);
-    return {cards:putCards.length,decks:putDecks.length,notes:putNotes.length,settings:!!settings,files:nFiles,touched,applied};}
+    return {cards:putCards.length,decks:putDecks.length,notes:putNotes.length,settings:!!settings,files:nFiles,touched,applied,reenviarClaves};}
   // Tras aplicar y recargar, lo que hay ahora aquí cuenta como ya sincronizado (evita devolver el mismo cambio en bucle).
   // 18/12 (Pedro, tras la mudanza): si un mazo se instaló mientras llegaban los envíos, sus tarjetas podían quedarse con el estado de la
   // foto (más viejo) y lo más nuevo, guardado aparte como pendiente, no se aplicaba nunca. Tras cada aplicación se repasan los pendientes.
   async function applyAndReload(entries,repasar=true){const r=await applyEntries(entries);if(r.cards||r.decks||r.notes||r.settings||r.files)await onRemote(r);const now=localStates();
-    for(const [k,v] of Object.entries(r.applied))sincronizado(k,now[k]??v.s);await saveMeta();if(repasar)await applyPending();return r;}
+    for(const [k,v] of Object.entries(r.applied))sincronizado(k,now[k]??v.s);for(const k of r.reenviarClaves||[])delete meta.h[k];if(r.reenviarClaves?.length)schedule(1000);await saveMeta();if(repasar)await applyPending();return r;}
 
   // Estados que llegaron para tarjetas que este dispositivo aún no tenía (p. ej., antes de importar el mazo): se aplican al importarlo.
   async function applyPending(){const pending=(await getOne(db(),'settings','syncPending'))?.value||{};const ids=Object.keys(pending);if(!ids.length)return 0;

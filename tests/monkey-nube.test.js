@@ -136,3 +136,15 @@ test('la demo es un simulacro: sus tarjetas y respuestas no se envían',async t=
   Object.assign(A.ver(),{demo:'demo',historialCompleto:true,reviews:[{id:'1',operationId:'A:1',cardId:'c',grade:'good',answeredAt:T}]});await A.envia();
   await B.sync.resume();await espera();await B.carga();assert.equal(B.tarjeta('c').phase,'new');
   assert.ok(!Object.keys((await getOne(B.db,'settings','syncHistorial'))?.value||{}).length,'ni su historial');});
+
+test('extensiones: una unión que falta en lo que llega no se pierde y se reenvía; separarla sí viaja',async t=>{const env={DB:d1().DB};
+  const A=await dispositivo(null,'A',nubeDe(env,'uA')),B=await dispositivo(null,'B',nubeDe(env,'uB'));t.after(()=>{A.sync.stop();B.sync.stop();});
+  await putOne(A.db,'decks',{id:'e',name:'Extensión de Mazo'});await putOne(B.db,'decks',{id:'e',name:'Extensión de Mazo'});await A.carga();await B.carga();
+  await A.sync.start();await B.sync.start();await espera();
+  await putOne(A.db,'decks',{id:'e',name:'Extensión de Mazo',extOf:'d',extOn:true,localContentOverride:true,updatedAt:Date.now()});await A.carga();   // unida en A
+  await putOne(B.db,'decks',{id:'e',name:'Extensión de mazo'});await B.carga();await B.envia();   // B manda su versión sin la unión, más tarde
+  await A.sync.resume();await espera();await A.carga();assert.equal(A.ver().decks.find(d=>d.id==='e').extOf,'d','A no la pierde');
+  await A.envia();await B.sync.resume();await espera();await B.carga();const e=B.ver().decks.find(d=>d.id==='e');
+  assert.equal(e.extOf,'d','B la recibe');assert.equal(e.extOn,true);
+  await putOne(A.db,'decks',{...A.ver().decks.find(d=>d.id==='e'),extOf:null,extOn:null,extSuelta:Date.now()+5,updatedAt:Date.now()+5});await A.carga();await A.envia();
+  await B.sync.resume();await espera();await B.carga();assert.ok(!B.ver().decks.find(d=>d.id==='e').extOf,'separada en A, se separa en B');});
