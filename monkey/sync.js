@@ -20,21 +20,21 @@
 //   cada 2 semanas, la foto: ~6 escrituras + borrar los envíos viejos.
 //   Cada petición cuesta además 1 lectura de las reglas (comprobar que el dispositivo es de esa persona).
 
-import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1797640385';
-import {localDayKey} from './core.js?v=1797640385';
-import {} from './gana.js?v=1797640385';   // deja globalThis.Gana (también es un script normal para la mudanza)
-import {planTrasSincronizar} from './plan.js?v=1797640385';
+import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1797641062';
+import {localDayKey} from './core.js?v=1797641062';
+import {} from './gana.js?v=1797641062';   // deja globalThis.Gana (también es un script normal para la mudanza)
+import {planTrasSincronizar} from './plan.js?v=1797641062';
 const {gana}=globalThis.Gana;
 
 // Nombres cortos para que cada tarjeta ocupe poco (~150–250 bytes estudiada; las nuevas sin tocar no se suben).
 const SHORT={movedDeckId:'mv',phase:'p',stepIndex:'si',nominalInterval:'ni',frozenInterval:'fi',dueAt:'da',dueDay:'dd',dueKind:'dk',dueGap:'dg',suspended:'su',introducedDay:'iy',introducedAt:'ia',
   lastAnsweredAt:'la',firstAnsweredAt:'fa',lastGrade:'lg',schedulerAlgorithmVersion:'av',buried:'bu',buriedUntilDay:'bd',sourceReviewCount:'sr',monkeyReviewCount:'mr',monkeyAgain:'ma',
-  monkeyHard:'mh',monkeyGood:'mg',monkeyLapses:'ml',monkeyScoreSum:'ms',reviewCount:'rc',lapses:'lp',reviewFailures:'rf',totalResponses:'tr',totalAgain:'ta',totalHard:'th',totalGood:'tg',scoreSum:'ss',fsrsS:'fs',fsrsD:'fd',catchUp:'cu',catchFrom:'cf',leechAck:'lk',bienSeguidas:'bs'};
+  monkeyHard:'mh',monkeyGood:'mg',monkeyLapses:'ml',monkeyScoreSum:'ms',reviewCount:'rc',lapses:'lp',reviewFailures:'rf',totalResponses:'tr',totalAgain:'ta',totalHard:'th',totalGood:'tg',scoreSum:'ss',fsrsS:'fs',fsrsD:'fd',catchUp:'cu',catchFrom:'cf',leechAck:'lk',bienSeguidas:'bs',deshechaEn:'dh'};
 const CARD_KEYS=Object.keys(SHORT),LONG=Object.fromEntries(Object.entries(SHORT).map(([k,v])=>[v,k]));
 // Valores de una tarjeta nueva sin estudiar: no se envían (si falta un campo, vale esto).
 // Contadores juntos en una sola cadena «14,1,,14,…» y fechas en base 36: ~250 bytes por tarjeta estudiada.
 const COUNTERS=['reviewCount','lapses','reviewFailures','totalResponses','totalAgain','totalHard','totalGood','scoreSum','monkeyReviewCount','monkeyAgain','monkeyHard','monkeyGood','monkeyLapses','monkeyScoreSum','sourceReviewCount'];
-const TIMES=['dueAt','lastAnsweredAt','firstAnsweredAt','introducedAt'];
+const TIMES=['dueAt','lastAnsweredAt','firstAnsweredAt','introducedAt','deshechaEn'];   // deshechaEn: cuándo se reinició o se volvió atrás a propósito (comprobar.js)
 const DEFAULTS={phase:'new',nominalInterval:0,dueAt:0,dueKind:'new',sourceReviewCount:0,monkeyReviewCount:0,monkeyAgain:0,monkeyHard:0,monkeyGood:0,monkeyLapses:0,monkeyScoreSum:0,reviewCount:0,lapses:0,reviewFailures:0,totalResponses:0,totalAgain:0,totalHard:0,totalGood:0,scoreSum:0};
 const LOCAL_ONLY=new Set(['revision','plannedDay','previousPlannedDay','planDateChangedAt','monkeyHistory','orphan','conflict','generation','key','deckPath','deckName','recentHistory']);
 const SETTINGS_KEYS=['week','globalNewLimit','minimumNewWithBacklog','cardTheme','timezone','calendarConfigVersion','calendarMode','maxInterval','scheduler','schedulerChosen','fsrsMaxInterval','desiredRetention','loadPlan','examDate','minutosDia','tarjetasDia','techoDia'];
@@ -68,14 +68,15 @@ export function noteState(n){const x={};for(const [k,v] of Object.entries(n))if(
 const KEEP_IF_MISSING=new Set(['techoDia','scheduler','schedulerChosen','fsrsMaxInterval','desiredRetention','maxInterval','calendarMode']);
 // Historial completo, como el de Anki (19/12): las respuestas de este dispositivo agrupadas por día (r:día:dispositivo), para que una
 // copia de cualquier dispositivo lleve las de todos y se pueda rehacer el estado de una tarjeta. Una fila por día, no una por respuesta:
-// en la nube, estudiar un día entero añade una sola fila. Cada respuesta: [tarjeta, hora, nota, fase a la que pasa, intervalo, día que toca]
-// (hora e intervalo en base 36; nota y fase, su inicial). Solo las de Monkey: las traídas de Anki ya están en su mazo. Solo en la nube de
+// en la nube, estudiar un día entero añade una sola fila. Cada respuesta: [tarjeta, hora, nota, fase a la que pasa, intervalo, día que toca,
+// fase de la que venía] (hora e intervalo en base 36; nota, su inicial; fases: n nueva, l aprendizaje, e reaprendizaje, r repaso). Solo las de Monkey: las traídas de Anki ya están en su mazo. Solo en la nube de
 // Cloudflare (Firestore ya va justo de lecturas). Lo de los otros dispositivos se guarda en ajustes (syncHistorial), sin mezclarlo con lo de aquí.
 let memoHistorial=null;   // se rehace solo si cambia la lista de respuestas (se lee en cada envío y en cada recepción)
+const FASE={new:'n',learning:'l',relearning:'e',review:'r'};
 export function historialPorDias(cache,deviceId){const L=cache.reviews||[],tz=cache.settings?.timezone||'Europe/Madrid',m=memoHistorial;
   if(m&&m.L===L&&m.n===L.length&&m.tz===tz&&m.dev===deviceId)return m.out;const dias={};
   for(const r of L){if(!r.operationId||r.source||!r.answeredAt)continue;const d=localDayKey(r.answeredAt,tz);
-    (dias[d]||=[]).push([r.cardId,Math.round(r.answeredAt).toString(36),(r.grade||'good')[0],(r.toPhase||'')[0]||'',Math.round(Number(r.intervalMs)||0).toString(36),r.dueDay||'']);}
+    (dias[d]||=[]).push([r.cardId,Math.round(r.answeredAt).toString(36),(r.grade||'good')[0],FASE[r.toPhase]||'',Math.round(Number(r.intervalMs)||0).toString(36),r.dueDay||'',FASE[r.fromPhase]||'']);}
   const out={};for(const [d,x] of Object.entries(dias))out[`r:${d}:${deviceId}`]=x.sort((a,b)=>parseInt(a[1],36)-parseInt(b[1],36));
   memoHistorial={L,n:L.length,tz,dev:deviceId,out};return out;}
 export function settingsState(s){const o={};for(const k of SETTINGS_KEYS)o[k]=s[k];return clean(o);}
@@ -319,7 +320,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     if(nube){let r;try{r=await nube('/cambios?v=0');}catch(e){throw sinRed();}if(r.foto)for(const [k,v] of Object.entries(await fotoNube()))mira(k,v);for(const x of r.envios)for(const [k,v] of Object.entries(x.e||{}))mira(k,v);}
     else{const logs=await fs.getDocs(logCol);if(logs.metadata?.fromCache)throw sinRed();
       for(const [k,v] of Object.entries(await readSnapshot()))mira(k,v);logs.forEach(doc=>{for(const [k,v] of Object.entries(doc.data().e||{}))mira(k,v);});}
-    const now=Date.now(),entries={};for(const k of tocadas)entries[k]={s:antes[k]?.s||NUEVA,m:Math.max(now,(meta.m[k]||0)+1)};   // sin estado antes del corte: vuelve a nueva
+    const now=Date.now(),entries={};for(const k of tocadas)entries[k]={s:{...(antes[k]?.s||NUEVA),dh:now.toString(36)},m:Math.max(now,(meta.m[k]||0)+1)};   // dh: lo respondido antes de ahora y deshecho no vuelve con «Comprobar colección»   // sin estado antes del corte: vuelve a nueva
     if(tocadas.size)await applyAndReload(entries);
     // Lo que se queda solo aquí: historial de cada tarjeta, respuestas, lista de hoy y resumen del día. Se lee de la base de datos, no de la
     // memoria, que puede ir por detrás de lo que se acaba de aplicar.
