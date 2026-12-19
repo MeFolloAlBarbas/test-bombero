@@ -312,7 +312,12 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     await aplica(k=>k.startsWith('c:'));
     await flushing;await flush(true);
     if(Object.keys(changedStates()).length)throw new Error('No se ha podido enviar lo de este dispositivo. Inténtalo de nuevo en un momento.');
-    await aplica(()=>true);porRecuperar=descuadre(all);return {faltan:Object.keys(porRecuperar).length};}
+    await aplica(()=>true);
+    // Mazos que aquí son extensiones y en la nube no (19/12: el ordenador las envió a Firestore justo antes de volver a la nube y las dio
+    // por enviadas): se vuelven a enviar.
+    const L=localStates();let sinUnion=0;for(const [k,st] of Object.entries(L))if(k.startsWith('d:')&&st.extOf&&all[k]?.s?.extOf!==st.extOf){delete meta.h[k];sinUnion++;}
+    if(sinUnion){await flush(true);if(Object.keys(changedStates()).length)throw new Error('No se ha podido enviar lo de este dispositivo. Inténtalo de nuevo en un momento.');}
+    porRecuperar=descuadre(all);return {faltan:Object.keys(porRecuperar).length,sinUnion};}
   // ¿Cuadra con la nube? (19/12, como la comprobación de Anki al acabar de sincronizar). Tras «Sincronizar ahora», lo de aquí ya está enviado
   // y lo de la nube aplicado: no debería quedar ninguna tarjeta estudiada allí que aquí, con su mazo instalado, salga como nueva.
   // Si queda alguna, la persona elige: recuperarla de la nube (como «bajar» en Anki) o dejar lo de aquí (como «subir»).
