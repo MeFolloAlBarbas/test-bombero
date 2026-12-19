@@ -41,7 +41,8 @@ const SETTINGS_KEYS=['week','globalNewLimit','minimumNewWithBacklog','cardTheme'
 // En la nube, envíos de ≤ 100 KB (19/12): el servidor gratuito tiene 10 ms de procesador por petición y uno de 700 KB no le daba
 // tiempo a leerlo (el navegador lo veía como «sin conexión»). Reenviar todo de golpe, como tras una versión nueva, va en varios.
 const ENVIO_NUBE=100_000;
-const THROTTLE_MS=5*60_000,MAX_LOG=250,KEEP_LOG_MS=2*864e5,MAX_ENTRY=1500,MAX_BYTES=700_000,DAILY_DAYS=90;
+// MAX_BYTES cuenta caracteres y Firestore admite 1 MiB en bytes: con tildes y textos largos, 700.000 caracteres pasaban (19/12).
+const THROTTLE_MS=5*60_000,MAX_LOG=250,KEEP_LOG_MS=2*864e5,MAX_ENTRY=1500,MAX_BYTES=300_000,DAILY_DAYS=90;
 // Reparte [clave, valor] en grupos que quepan holgados en un documento de Firestore (límite 1 MiB).
 export function splitBySize(pairs,maxBytes=MAX_BYTES){const out=[];let cur=[],size=0;for(const p of pairs){const n=JSON.stringify(p).length;if(cur.length&&size+n>maxBytes){out.push(cur);cur=[];size=0;}cur.push(p);size+=n;}if(cur.length)out.push(cur);return out;}
 

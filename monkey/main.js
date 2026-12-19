@@ -1473,7 +1473,10 @@ function startSyncWhenReady(){clearTimeout(syncWait);if(sync||!root)return;if(al
   (async()=>{const deviceId=(await getOne(db,'meta','deviceId'))?.value||'device';
     // 18/12: la sincronización nueva (Cloudflare, sin escucha en tiempo real), de momento solo en la cuenta de Pedro y sin espacios aparte.
     // Si otro dispositivo de la misma cuenta ya se pasó, este también (si no, lo que estudiara aquí no llegaría a los demás).
-    let nube=null;if(!ctx.scope&&window.MonkeyNube){if(esDueno(ctx))nube=window.MonkeyNube;else try{if((await window.MonkeyNube('/cambios?mira=1')).hay)nube=window.MonkeyNube;}catch(e){}}
+    // 19/12: un dispositivo que ya está en la nube la usa siempre, sin preguntar (al ordenador de Pedro le falló la pregunta al abrir y
+    // envió por Firestore, donde lo grande no cabe).
+    let nube=null;if(!ctx.scope&&window.MonkeyNube){if(esDueno(ctx)||(await getOne(db,'settings','syncMeta'))?.value?.enNube)nube=window.MonkeyNube;
+      else try{if((await window.MonkeyNube('/cambios?mira=1')).hay)nube=window.MonkeyNube;}catch(e){}}   // quien aún no está en la nube sigue con Firestore
     sync=createSync({getDb:()=>db,ctx:nube?{...ctx,nube}:ctx,deviceId,getCache:()=>cache,reload:loadCache,onStatus:setSyncState,onRemote:onRemoteChanges});await sync.start();if(nube)historial.then(()=>cuadraHoy()).catch(e=>console.warn('[Monkey] comprobación con la nube:',e));})().catch(e=>{console.warn('[Monkey] sincronización:',e);setSyncState('error');}).then(()=>alDiaPlataforma()).catch(e=>console.warn('[Monkey] mazos de la plataforma:',e));}
 // Si tras sincronizar la nube tiene tarjetas estudiadas que aquí salen como nuevas (como el aviso de Anki cuando no cuadra), se pregunta.
 async function siNoCuadra(x){const n=x?.faltan||0;if(!n||!sync)return;
