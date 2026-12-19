@@ -10,7 +10,15 @@ await new Promise(si=>web.listen(0,'127.0.0.1',si));
 const URL_WEB=`http://localhost:${web.address().port}`,nube=crearNube(),errores=[],fuera=new Set(),navegador=await chromium.launch();
 const pregunta=n=>({id:'q'+n,t:'ACS',q:`¿Pregunta inventada ${n}?`,o:['Opción buena','Opción mala uno','Opción mala dos'],o4:'Opción cuatro',c:0,que:'Qué es.',porque:'Porque sí.',ojo:'Ojo.',rec:'Recuerda esto.',f:'Prueba'});
 // Cuatro preguntas de un miércoles (solo las ve quien abre con «hora»); los demás las tienen como días pasados.
-const DATOS={hoy:'2026-12-16',plan:{'2026-12-16':['q1','q2','q3','q4']},banco:[1,2,3,4].map(pregunta)};
+// Como el servidor de verdad (19/12): las de hoy van sin respuesta ni explicación; las da /dia al responder (servidor/src/dia.js, probado en tests/dia-servidor.test.js).
+const SOLUCION=['c','que','porque','ojo','rec','ta'],sinSol=q=>Object.fromEntries(Object.entries(q).filter(([k])=>!SOLUCION.includes(k))),solDe=q=>Object.fromEntries(SOLUCION.filter(k=>k in q).map(k=>[k,q[k]]));
+const DATOS={hoy:'2026-12-16',plan:{'2026-12-16':['q1','q2','q3','q4']},banco:[1,2,3,4].map(n=>sinSol(pregunta(n)))};
+const DIA={r:{},caido:false,pide(ruta,b,yo){const dia=DATOS.hoy,mio=DIA.r[yo]||={},q=h=>pregunta(h-8);
+  if(ruta==='')return {hoy:dia,e:mio,sol:Object.fromEntries(Object.values(mio).map(e=>[e.id,solDe(pregunta(+e.id.slice(1)))])),tach:{}};
+  if(ruta==='/tirada')return {dia,r:'none'};if(ruta==='/traspaso')return {ok:true};if(ruta==='/comodin')return {status:403,json:{error:'No te quedan comodines de ese tipo.'}};
+  if(ruta==='/responder'){if(b.dia!==dia)return {status:409,json:{error:'Este día ya ha terminado.'}};const p=q(b.hora);if(mio[b.hora])return {ya:true,e:mio[b.hora],sol:solDe(p)};
+    return {e:mio[b.hora]={id:p.id,a:b.o,t:Date.now()},sol:solDe(p)};}
+  return {status:404,json:{}};}};
 // Servidor de la pestaña Test, en pequeño: las reglas de verdad con preguntas inventadas (el de verdad se prueba en tests/test-tab.test.js).
 const TST={acceso:false,cae:false,tandas:[],pide(ruta,b){if(ruta==='')return TST.acceso?{acceso:true,temas:{ACS:[3,4]},antes:TST.tandas.filter(t=>t.fin&&t.ids.length===90).map(t=>({dia:'2026-12-16',n:90,ok:t.fin.ok,ko:t.fin.ko}))}:{acceso:false};
   if(ruta==='/empezar'){const porTema=new Map(TEMAS.map((t,i)=>[t,Array.from({length:40},(_,k)=>i*100+k+1)])),ids=elegir({tipo:b.tipo,temas:b.temas||[],n:b.n||90,porTema});TST.tandas.push({ids});
@@ -37,7 +45,8 @@ class Dispositivo{
       if(d.fallosRecordados&&r.request().resourceType()==='script')return r.abort();   // como Chrome cuando recuerda que un módulo no bajó
       if(u.pathname.endsWith('-compat.js'))return r.fulfill({body:'self.firebase={initializeApp(){},messaging:()=>({onBackgroundMessage(){}})}',contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}});
       const m=MODULOS[path.basename(u.pathname)],js={'access-control-allow-origin':'*'};
-      if(m)return r.fulfill({body:m,contentType:'text/javascript',headers:js});if(/^\/mazos(\/|$)/.test(u.pathname)&&u.hostname.endsWith('workers.dev')){const c={...js,'access-control-allow-headers':'*, authorization, content-type','access-control-allow-methods':'GET, POST'};return r.request().method()==='OPTIONS'?r.fulfill({status:204,headers:c}):r.fulfill({...MZ.pide(u.pathname.slice(6),JSON.parse(r.request().postData()||'{}')),headers:c});}if(/^\/test(\/|$)/.test(u.pathname)&&u.hostname.endsWith('workers.dev')){if(TST.cae)return r.abort();const c={...js,'access-control-allow-headers':'*, authorization, content-type','access-control-allow-methods':'GET, POST'};return r.request().method()==='OPTIONS'?r.fulfill({status:204,headers:c}):r.fulfill({json:TST.pide(u.pathname.slice(5),JSON.parse(r.request().postData()||'{}')),headers:c});}
+      if(m)return r.fulfill({body:m,contentType:'text/javascript',headers:js});if(/^\/mazos(\/|$)/.test(u.pathname)&&u.hostname.endsWith('workers.dev')){const c={...js,'access-control-allow-headers':'*, authorization, content-type','access-control-allow-methods':'GET, POST'};return r.request().method()==='OPTIONS'?r.fulfill({status:204,headers:c}):r.fulfill({...MZ.pide(u.pathname.slice(6),JSON.parse(r.request().postData()||'{}')),headers:c});}if(/^\/dia(\/|$)/.test(u.pathname)&&u.hostname.endsWith('workers.dev')){if(DIA.caido)return r.abort();const c={...js,'access-control-allow-headers':'*, authorization, content-type','access-control-allow-methods':'GET, POST'};if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:c});
+        const b=JSON.parse(r.request().postData()||'{}'),x=DIA.pide(u.pathname.slice(4),b,b.yo||u.searchParams.get('yo'));return r.fulfill(x.status?{...x,headers:c}:{json:x,headers:c});}if(/^\/test(\/|$)/.test(u.pathname)&&u.hostname.endsWith('workers.dev')){if(TST.cae)return r.abort();const c={...js,'access-control-allow-headers':'*, authorization, content-type','access-control-allow-methods':'GET, POST'};return r.request().method()==='OPTIONS'?r.fulfill({status:204,headers:c}):r.fulfill({json:TST.pide(u.pathname.slice(5),JSON.parse(r.request().postData()||'{}')),headers:c});}
       if(u.pathname.endsWith('/datos'))return r.fulfill({json:DATOS,headers:js});fuera.add(u.hostname);return r.abort();});
     await g.goto(URL_WEB+'/index.html#inicio');return d;}
   limpia(){return this.g.evaluate(()=>{document.querySelectorAll('#maq,body>.modal,.maq-ov').forEach(x=>x.remove());document.body.style.overflow='';});}
@@ -147,7 +156,10 @@ await paso('cambiar el PIN echa al otro dispositivo',async()=>{await pc.ve('#per
 await paso('responder las preguntas del día y salir en el ranking',async()=>{for(let i=0;i<40;i++){const D=nube.D.get('rk/todo')||{p:{}};D.p['p'+i]={nombre:'Persona '+i,weeks:{'2026-12-14':{resp:20,ok:15,neta:20-i/3},'2026-12-07':{resp:60,ok:50,neta:60-i}}};nube.D.set('rk/todo',D);}
   const d=await Dispositivo.abre('día',{width:390,height:844},{hora:'2026-12-16T12:30:00+01:00'}),{g}=d;assert.equal(await d.entra('3333','Bea Prueba'),'');assert.match(await d.ve('#hoy'),/4 preguntas pendientes/);
   const pulsa=t=>g.evaluate(t=>[...document.querySelectorAll('#app button')].find(b=>b.textContent.toLowerCase().includes(t)).click(),t);
-  await pulsa('comenzar');await g.waitForSelector('#ops .op');await pulsa('opción buena');await g.waitForFunction(()=>/\+1 neta/.test(document.querySelector('#app').innerText));assert.match(await d.texto('#app'),/Recuerda esto/);
+  await pulsa('comenzar');await g.waitForSelector('#ops .op');
+  assert.doesNotMatch(await d.texto('#app'),/Recuerda esto/,'la explicación no está antes de responder');
+  DIA.caido=true;await pulsa('opción buena');await g.waitForFunction(()=>/Sin conexión/.test(document.querySelector('#aviso')?.textContent||''));assert.equal(await g.locator('#ops .op:not([disabled])').count(),3,'se puede volver a intentar');DIA.caido=false;
+  await pulsa('opción buena');await g.waitForFunction(()=>/\+1 neta/.test(document.querySelector('#app').innerText));assert.match(await d.texto('#app'),/Recuerda esto/);
   await pulsa('siguiente pregunta');await g.waitForFunction(()=>/inventada 2/.test(document.querySelector('#app').innerText));await pulsa('opción mala uno');await g.waitForTimeout(700);
   assert.match(await d.ve('#ranking'),/Persona 0.*Persona 1/i);assert.match(await d.ve('#repaso-tj'),/inventada 2/,'el fallo sale en Fallos');sinErrores();await g.context().close();});
 await paso('sin conexión se abre, se estudia y no se pierde nada',async()=>{const d=await Dispositivo.abre('sin red',{width:390,height:844},{sinRed:true}),{g}=d;assert.equal(await d.entra('4444','Carla Prueba'),'');await d.monkey();await d.importa();await g.evaluate(()=>navigator.serviceWorker.ready.then(()=>{}));await g.waitForTimeout(1500);
@@ -160,11 +172,13 @@ await paso('sin conexión sale la web y no Privacidad; al volver la red conecta 
   const sale=async()=>{await d.ve('#perfil');await d.limpia();await g.click('#lo');};
   assert.equal(await d.entra('5555','Dani Prueba'),'');await g.evaluate(()=>navigator.serviceWorker.register('firebase-messaging-sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{}));await g.waitForTimeout(1500);await g.evaluate(()=>{const S=JSON.parse(localStorage.getItem('bm-test-v1'));S.tir={'2026-12-16':'none'};localStorage.setItem('bm-test-v1',JSON.stringify(S));});await g.reload();await g.waitForTimeout(1500);
   await g.goto(URL_WEB+'/privacidad.html');await g.waitForTimeout(500);d.red=false;await g.goto(URL_WEB+'/index.html#inicio');await g.waitForTimeout(1500);assert.doesNotMatch(await g.title(),/Privacidad/);
-  await responde();assert.equal(respuestas(),0);
-  await sale();await g.waitForSelector('#cqSi');await g.click('#cqNo');await g.waitForTimeout(300);assert.match(await d.texto('#app'),/Cerrar sesión/);assert.equal(await g.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('bm-test-v1')).daily).length),1,'lo respondido sigue aquí');
+  // Sin red no se puede responder (19/12: la corrige el servidor): lo dice y no guarda nada.
+  await responde();assert.match(await g.evaluate(()=>document.querySelector('#aviso')?.textContent||''),/Sin conexión/);assert.equal(await g.locator('#ops .op:not([disabled])').count(),3);
+  assert.equal(await g.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('bm-test-v1')).daily||{}).length),0,'nada guardado');
   d.red=d.fallosRecordados=true;const vuelve=()=>g.evaluate(()=>dispatchEvent(new Event('online')));
   await g.evaluate(()=>{location.hash='#hoy'});await ops();await vuelve();await g.waitForTimeout(1500);assert.equal(await g.locator('#ops .op').count(),3,'con una pregunta abierta no se recarga');
-  await d.ve('#perfil');g.once('domcontentloaded',()=>{d.fallosRecordados=false;});await vuelve();await g.waitForFunction(()=>window.MonkeyContext?.().fs);await d.ve('#ranking');await g.waitForFunction(()=>/Dani Prueba/i.test(document.querySelector('#app').innerText));await d.visible(false);for(let i=0;i<40&&!respuestas();i++)await g.waitForTimeout(250);assert.equal(respuestas(),1,'lo respondido sin red llega solo');
+  await d.ve('#perfil');g.once('domcontentloaded',()=>{d.fallosRecordados=false;});await vuelve();await g.waitForFunction(()=>window.MonkeyContext?.().fs);
+  await responde();await d.ve('#ranking');await g.waitForFunction(()=>/Dani Prueba/i.test(document.querySelector('#app').innerText));await d.visible(false);for(let i=0;i<40&&!respuestas();i++)await g.waitForTimeout(250);assert.equal(respuestas(),1,'con red, se responde y llega a la cuenta');
   await d.visible(true);await responde();await sale();await g.waitForSelector('#nm');assert.equal(respuestas(),2,'cerrar sesión sube lo pendiente');sinErrores();await g.context().close();});
 await paso('Test: sin acceso no sale; con acceso, simulacro y temas con atajos, sin perder nada al salir ni sin conexión',async()=>{
   const sin=await Dispositivo.abre('sin Test',{width:390,height:844});assert.equal(await sin.entra('6666','Eva Prueba'),'');assert.equal(await sin.g.locator('header a[href="#test"]').count(),0);assert.equal(await sin.g.locator('#tabs a[href="#perfil"]').count(),1,'todo como siempre');await sin.g.context().close();

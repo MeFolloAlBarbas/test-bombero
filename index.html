@@ -1153,13 +1153,25 @@ function flushCloud(){if(!cloudT)return;clearTimeout(cloudT);cloudT=null;saving=
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flushCloud();pushRank.flush()}});addEventListener('pagehide',()=>{flushCloud();pushRank.flush()});addEventListener('hashchange',()=>{if(!run)flushCloud();if(location.hash==='#ranking')pushRank.flush()});
 // Fusión del progreso entre dispositivos: reglas en progreso.js (probadas en tests/progreso.test.js).
 function merge(r){if(!r)return;Object.assign(S,Progreso.fusionar(S,r))}
+// Soluciones de las preguntas de hoy ya respondidas (19/12): /datos no las trae hasta mañana. Se guardan solo las de hoy.
+function ponSol(m){let G={};try{G=JSON.parse(localStorage.getItem('bm-sol')||'{}')}catch(e){}const hoy=madrid().key;if(G.dia!==hoy)G={dia:hoy,s:{}};
+  if(m){Object.assign(G.s,m);try{localStorage.setItem('bm-sol',JSON.stringify(G))}catch(e){}}
+  for(const id in G.s){const q=byId(+id)||byId(id);if(q)Object.assign(q,G.s[id])}}
+// Lo de hoy que está en el servidor: las respuestas dadas en otros dispositivos, con su solución, y los 50/50 gastados.
+async function traeDia(){if(!PID)return;try{const d=await diaApi('');if(d.hoy!==madrid().key)return;ponSol(d.sol);
+  let cambia=false;for(const h in d.e)if(!(S.daily[d.hoy]||{})[h]){S.daily[d.hoy]=Object.assign({},S.daily[d.hoy],{[h]:d.e[h]});cambia=true}
+  for(const k in d.tach)if(!(S.tach||{})[k]){S.tach=Object.assign({},S.tach,{[k]:d.tach[k]});cambia=true}
+  if(cambia){save();if(!run&&enInicio())render()}}catch(e){}}
+// Una sola vez por perfil (19/12): las tiradas, los comodines gastados y las respuestas de esta semana pasan al servidor.
+async function traspasoDia(){if(!PID||lsGet('dia-tr')===PID)return;const lun=monday(madrid().key),daily={};for(const k in S.daily)if(k>=lun)daily[k]=S.daily[k];
+  try{await diaApi('/traspaso',{tir:S.tir||{},gasto:S.gasto||{},daily});lsSet('dia-tr',PID)}catch(e){}}
 const lsGet=k=>{try{return localStorage.getItem(LS+'-'+k)||''}catch(e){return ''}};
 const lsSet=(k,v)=>{try{v?localStorage.setItem(LS+'-'+k,v):localStorage.removeItem(LS+'-'+k)}catch(e){}};
 let PID='';
 // Entrar, cambiar PIN o nombre, proteger con Google y guardar el perfil en la nube: cuenta.js (probado en tests/cuenta.test.js).
 const CUENTA=Cuenta.crear({nube:()=>FS,local:{leer:lsGet,guardar:lsSet},progreso:{ver:()=>S,juntar:merge},soltar:rkDel,
   fuera:()=>{location.hash='';location.reload()},cambiada:()=>{pushRank.last=null;save()},
-  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(miraTest);setTimeout(ponCharla);
+  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(miraTest);setTimeout(ponCharla);setTimeout(()=>traspasoDia().then(traeDia));
   // La clasificación vive en rk/todo; ranking/{pid} solo hace falta que exista (lo usan las reglas): se escribe al cambiar de nombre o la primera vez.
   // Se espera a las dos escrituras: solo se marca enviado si llegaron de verdad.
   RANK={set:body=>{const {fs,db}=FS,tag=PID+'|'+NAME;const legacy=lsGet('rkdoc')===tag?Promise.resolve():fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME,...body}).then(()=>lsSet('rkdoc',tag));return Promise.all([rkSet(body),legacy]).then(()=>undefined)}}; if(BANK.length)pushRank();setTimeout(async()=>{await dspPopup();const w=()=>document.querySelector('.modal.dspm')?setTimeout(w,800):weeklyPopup();w()},1500);
@@ -1273,7 +1285,7 @@ async function connect(){
     adminTab();
     if(!run&&![...document.querySelectorAll('#nf input')].some(i=>i.value))render();   // al reconectar, sin borrar lo que se esté escribiendo para entrar
     setTimeout(estrenaCartas,2500);
-    document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){await cargarSabotajes();await cargarLanzados();if(await CUENTA.leer()&&!run)render()}});
+    document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){await cargarSabotajes();await cargarLanzados();if(await CUENTA.leer()&&!run)render();traeDia()}});
   }catch(e){const primera=!syncNote;syncNote='No se ha podido conectar con la base de datos; el progreso queda en este navegador.';if(primera&&!run)render();
     if(FS?.bound||e?.code==='permission-denied')return;   // sin permiso, insistir solo gasta lecturas
     // Se vuelve a probar solo: al volver la red o, si el navegador no avisa, cada minuto.
@@ -1639,12 +1651,8 @@ function comCount(){
 }
 function gastar(id,t){S.gasto=S.gasto||{};if(S.gasto[id])return false;S.gasto[id]=t;save();return true}
 
-// El resultado de cada día depende solo de la persona y la fecha: recargar no cambia nada.
-async function tiradaRes(k){
-  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(PID+'|'+k+'|tirada'));
-  const v=new DataView(b).getUint32(0)/4294967296;
-  return v<0.05?'manc':v<0.10?'ext':v<0.15?'chulito':'none';
-}
+// El resultado de cada día lo da el servidor (19/12; depende solo de la persona y la fecha): recargar no cambia nada.
+const diaApi=(ruta,datos)=>servidorApi('/dia'+ruta,datos,'El servidor no responde ahora.');
 function needTirada(){
   if(!PID||!NAME||!BANK.length)return false;
   const {key,hour,min}=madrid();
@@ -1672,8 +1680,9 @@ function showMaquina(){
   let m=null;try{m=Ascii.maquina(ov.querySelector('canvas'),{tic:SFX.tick,para:()=>{vib(25);SFX.stop()}})}catch(e){}
   b.onclick=async()=>{
     if(b.dataset.done){cerrarMaquina();return}
-    b.disabled=true;vib(20);SFX.lever();
-    const r=await tiradaRes(key),gana=r!=='none';
+    b.disabled=true;vib(20);
+    let r;try{r=(await diaApi('/tirada',{})).r}catch(e){document.getElementById('mres').textContent=e.estado?e.message:'Sin conexión: inténtalo en un momento';b.disabled=false;return}
+    SFX.lever();const gana=r!=='none';
     let fin;
     if(gana)fin=[r,r,r];
     else{do{fin=[0,1,2].map(()=>K[Math.floor(Math.random()*K.length)])}while(fin[0]===fin[1]&&fin[1]===fin[2])}
@@ -2614,9 +2623,12 @@ function show(){
       const row=comIcons(['f50','esc']);
       if(row){document.getElementById('nav').insertAdjacentHTML('afterend',row);
         bindIcons(t=>{
-          if(t==='f50'){if(!gastar('f50-'+id,'f50'))return;const wrong=shuffle(ord.filter(v=>v!==q.c)).slice(0,ord.length===4?2:1);S.tach=Object.assign({},S.tach,{[id]:wrong});save();tachar(wrong)}
-          else{if(!gastar('esc-'+id,'esc'))return;escudoOn()}
-          const cw=document.getElementById('cw');if(cw)cw.remove();
+          if((S.gasto||{})[t+'-'+id]||bindIcons.va)return;bindIcons.va=1;const r=run;
+          diaApi('/comodin',{dia:r.ctx.k,hora:r.ctx.h,t,n:ord.length}).then(x=>{
+            gastar(t+'-'+id,t);if(t==='f50'){S.tach=Object.assign({},S.tach,{[id]:x.x});save()}
+            if(run!==r)return;if(t==='f50')tachar(x.x);else escudoOn();
+            const cw=document.getElementById('cw');if(cw)cw.remove();
+          },e=>aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento')).finally(()=>{bindIcons.va=0});
         });}
     }
     if((S.gasto||{})['esc-'+id])escudoOn();
@@ -2808,23 +2820,27 @@ function fiesta(k){
 }
 // Pregunta del día (12/12): antes de guardar se mira la cuenta un momento (como mucho 1,5 s) por si esa hora ya se respondió
 // en otro dispositivo; si es así, no vale una segunda respuesta. Y la respuesta se sube enseguida para que los demás la vean.
+// Desde el 19/12 la corrige el servidor (/dia/responder): la respuesta y la explicación no están en el navegador hasta responder.
 async function answer(o){
-  if(run&&run.mode==='dia'&&run.ctx&&!run.mirada&&CUENTA.abierta()){
-    run.mirada=true;app.querySelectorAll('#ops .op,#blank').forEach(b=>b.disabled=true);{const cw=document.getElementById('cw');if(cw)cw.remove()}
-    const r=run;try{await Promise.race([CUENTA.leer(true),new Promise(x=>setTimeout(x,1500))])}catch(e){}
+  if(run&&run.mode==='dia'&&run.ctx){
+    if(run.va)return;const r=run,{k,h}=r.ctx,{q}=r.qs[r.i];
+    if(k!==madrid().key){app.innerHTML='<p class="empty">Este día ya ha terminado: la pregunta solo se podía responder ese día.</p>';return}
+    if((S.daily[k]||{})[h]){go('dia-'+k);return}
+    const bs=app.querySelectorAll('#ops .op,#blank');r.va=true;bs.forEach(b=>b.disabled=true);
+    let x;try{x=await diaApi('/responder',{dia:k,hora:h,o,...(r.sab?.fromName?{sab:r.sab.fromName}:{})})}
+    catch(e){r.va=false;if(run!==r)return;bs.forEach(b=>b.disabled=false);aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento');return}
+    ponSol({[q.id]:x.sol});
     if(run!==r)return;
-    if((S.daily[r.ctx.k]||{})[r.ctx.h]){aviso('Ya la respondiste en otro dispositivo');go('dia-'+r.ctx.k);return}
+    {const cw=document.getElementById('cw');if(cw)cw.remove()}
+    if(x.ya){S.daily[k]=Object.assign({},S.daily[k],{[h]:x.e});save();aviso('Ya la respondiste en otro dispositivo');go('dia-'+k);return}
+    answerYa(o,x.e);return;
   }
   answerYa(o);
 }
-function answerYa(o){
+function answerYa(o,ent){
   const {q}=run.qs[run.i],blank=o===null,ok=o===q.c,antes=cartasHay()?miNivel():null;
   if(run.mode==='dia'){
     const {k,h}=run.ctx;
-    const today=madrid().key;
-    if(k!==today){app.innerHTML='<p class="empty">Este día ya ha terminado: la pregunta solo se podía responder ese día.</p>';return}
-    const ent=Dia.responder(S.daily,k,h,{id:q.id,opcion:o,correcta:q.c,escudo:!!(S.gasto||{})['esc-'+k+'-'+h],sab:run.sab?.fromName});
-    if(!ent){go('dia-'+k);return}
     if(ent.wa!==undefined)run.escFail=true;
     S.daily[k]=Object.assign({},S.daily[k],{[h]:ent});
     if(run.sab)marcarSabotaje(run.sab,q.id,blank?'bl':run.escFail?'esc':ok?'ok':'ko');
@@ -3015,9 +3031,10 @@ const BANCO=Banco.crear({
   ahora:()=>{const m=madrid();return {dia:m.key,hora:m.hour}},
   avisar:(c,motivo)=>{
     if(motivo==='error'){if(window.MK_EL&&app.contains(window.MK_EL))return;/* Monkey no necesita las preguntas */app.innerHTML='<p class="empty" role="alert">No se han podido cargar las preguntas.</p><div class="nav" style="justify-content:center"><button class="btn" id="retryLoad">Reintentar</button></div>';document.getElementById('retryLoad').onclick=()=>location.reload();return}
-    BANK=c.d;FIXED=c.p||{};
+    BANK=c.d;FIXED=c.p||{};ponSol();
     if(motivo==='inicio'){render();if(!arrancado){arrancado=true;connect()}}
     else if(motivo==='actualizado'&&!run&&enInicio())render();
+    if(motivo!=='inicio')traeDia();
   }});
 BANCO.arrancar();
 }

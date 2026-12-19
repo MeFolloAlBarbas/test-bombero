@@ -5,8 +5,9 @@ import { atenderComunidad } from './comunidad.js'; // /comunidad: preguntas de l
 import { atenderMazos } from './mazos.js'; // /mazos: las tarjetas de la plataforma
 import { atenderTest } from './test.js'; // /test: simulacros y preguntas por temas
 import { atenderOpen } from './open.js'; // /open: el examen gratis del último sábado de cada mes
+import '../../dia.js'; // deja globalThis.Dia: las mismas reglas de horas que la web (antes que dia.js del servidor, que lo usa)
 import { atenderMonkey } from './monkey.js'; // /monkey: la sincronización de Monkey (antes en Firestore)
-import '../../dia.js'; // deja globalThis.Dia: las mismas reglas de horas que la web
+import { atenderDia, SOLUCION } from './dia.js'; // /dia: responder la pregunta del día, tirada y comodines
 import '../../ranking.js'; // deja globalThis.Ranking: cuándo está abierto el desempate
 const Dia = globalThis.Dia;
 const ORIGENES = ['https://mefolloalbarbas.es', 'https://mefolloalbarbas.github.io', 'http://localhost:8801'];
@@ -63,6 +64,9 @@ async function leerDatos(env, ahora, desde, c) {
   if (ids.length) {
     const r = await env.DB.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all();
     banco = r.results.map(x => JSON.parse(x.j));
+    // Las de hoy van sin la respuesta ni la explicación: se dan al responder (/dia/responder). Mañana llegan enteras.
+    const hoy = new Set(plan[ahora.fecha] || []);
+    for (const q of banco) if (hoy.has(q.id)) for (const k of SOLUCION) delete q[k];
   }
   return JSON.stringify({ hoy: ahora.fecha, hora: ahora.hora, plan, banco, c: ultima });
 }
@@ -90,6 +94,7 @@ export default {
     if (/^\/comunidad(\/|$)/.test(url.pathname)) return atenderComunidad(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (/^\/test(\/|$)/.test(url.pathname)) return atenderTest(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (/^\/open(\/|$)/.test(url.pathname)) return atenderOpen(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
+    if (/^\/dia(\/|$)/.test(url.pathname)) { const m = madrid(reloj()); return atenderDia(req, env, { fecha: m.fecha, hora: m.hora, ahora: reloj(), responder: (obj, status) => json(req, obj, status) }); }
     if (/^\/monkey(\/|$)/.test(url.pathname)) return atenderMonkey(req, env, { ahora: reloj(), responder: (obj, status) => json(req, obj, status), cabeceras: cabeceras(req) });
     if (/^\/mazos(\/|$)/.test(url.pathname)) return atenderMazos(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status), cabeceras: cabeceras(req) });
     return json(req, { error: 'no encontrado' }, 404);

@@ -49,3 +49,10 @@ CREATE TABLE IF NOT EXISTS mk_estado (pid TEXT NOT NULL, k TEXT NOT NULL, s TEXT
 DROP TABLE IF EXISTS mk_base;   -- la primera versión (18/12, sin usar)
 CREATE TABLE IF NOT EXISTS mk_cuenta (pid TEXT PRIMARY KEY, hasta INTEGER NOT NULL, t INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, t0 INTEGER);
 CREATE TABLE IF NOT EXISTS mk_bloqueo (pid TEXT PRIMARY KEY, dev TEXT NOT NULL, hasta INTEGER NOT NULL);
+-- Pregunta del día en el servidor (19/12/2026). dia_resp: una respuesta por persona y hora (a: opción o null; wa: la elegida si la salvó el escudo).
+-- dia_tir: el resultado de la tirada de cada día. dia_gasto: escudo o 50/50 por hora (k: AAAA-MM-DD-hora; x: lo tachado). dia_traspaso: quién ya pasó lo de antes.
+CREATE TABLE IF NOT EXISTS dia_resp (pid TEXT NOT NULL, dia TEXT NOT NULL, hora INTEGER NOT NULL, id INTEGER NOT NULL, a INTEGER, wa INTEGER, esc INTEGER NOT NULL DEFAULT 0, sab TEXT, t INTEGER NOT NULL, PRIMARY KEY (pid, dia, hora));
+CREATE INDEX IF NOT EXISTS dia_resp_dia ON dia_resp (dia);
+CREATE TABLE IF NOT EXISTS dia_tir (pid TEXT NOT NULL, dia TEXT NOT NULL, r TEXT NOT NULL, PRIMARY KEY (pid, dia));
+CREATE TABLE IF NOT EXISTS dia_gasto (pid TEXT NOT NULL, k TEXT NOT NULL, t TEXT NOT NULL, x TEXT, PRIMARY KEY (pid, k));
+CREATE TABLE IF NOT EXISTS dia_traspaso (pid TEXT PRIMARY KEY, t INTEGER NOT NULL);
