@@ -119,15 +119,15 @@ test('si tras sincronizar la nube tiene estudiadas que aquí salen nuevas, se de
   const A=await dispositivo(null,'A',nubeDe(env,'uA')),B=await dispositivo(null,'B',nubeDe(env,'uB'));t.after(()=>{A.sync.stop();B.sync.stop();});
   await A.sync.start();await B.sync.start();await espera();
   await A.estudia('a',T,7);await A.envia();await B.sync.resume();await espera();await B.carga();
-  assert.deepEqual(await B.sync.resync(),{faltan:0},'todo cuadra');
+  assert.equal((await B.sync.resync()).faltan,0,'todo cuadra');
   // Se estropea B por dentro (como el 18/12): la tarjeta sale nueva y B cree que ya está al día.
   const {hash}=await import('../monkey/sync.js');B.sync.stop();
   await putOne(B.db,'cards',{id:'a',deckId:'d',noteId:'n',generation:'g',phase:'new'});const meta=await getOne(B.db,'settings','syncMeta');
   meta.value.h['c:a']=hash('{}');meta.value.m['c:a']=Date.now()+864e5;await putOne(B.db,'settings',meta);await B.carga();
   const B2=createSync({getDb:()=>B.db,ctx:{pid:'p',db:{},nube:nubeDe(env,'uB')},deviceId:'B',getCache:B.ver,onRemote:B.carga,reload:B.carga});t.after(()=>B2.stop());
   await B2.start();await espera();assert.equal(B.tarjeta('a').phase,'new');
-  assert.deepEqual(await B2.resync(),{faltan:1});assert.equal(await B2.recuperar(),1);await B.carga();
-  assert.equal(B.tarjeta('a').nominalInterval,7,'recuperada de la nube');assert.deepEqual(await B2.resync(),{faltan:0});});
+  assert.equal((await B2.resync()).faltan,1);assert.equal(await B2.recuperar(),1);await B.carga();
+  assert.equal(B.tarjeta('a').nominalInterval,7,'recuperada de la nube');assert.equal((await B2.resync()).faltan,0);});
 
 test('la demo es un simulacro: sus tarjetas y respuestas no se envían',async t=>{const env={DB:d1().DB};
   const A=await dispositivo(null,'A',nubeDe(env,'uA')),B=await dispositivo(null,'B',nubeDe(env,'uB'));t.after(()=>{A.sync.stop();B.sync.stop();});
@@ -166,3 +166,14 @@ test('la copia en Firestore no para el envío a la nube aunque falle en el acto,
   Object.assign(A.ver(),{historialCompleto:true,reviews:[{id:'1',operationId:'A:1',cardId:'a',grade:'good',answeredAt:T}]});await A.envia();
   await B.sync.resume();await espera();await B.carga();assert.equal(B.tarjeta('a').nominalInterval,6,'llega por la nube');
   assert.ok(copias.flat().includes('c:a')&&!copias.flat().some(k=>k.startsWith('r:')),'copia sin historial');});
+
+test('«Sincronizar ahora» reenvía la unión de una extensión que la nube no tiene aunque aquí se diera por enviada (19/12)',async t=>{const env={DB:d1().DB};
+  const A=await dispositivo(null,'A',nubeDe(env,'uA')),B=await dispositivo(null,'B',nubeDe(env,'uB'));t.after(()=>{A.sync.stop();B.sync.stop();});
+  await putOne(B.db,'decks',{id:'e',name:'Extensión de Mazo'});await B.carga();await A.sync.start();await B.sync.start();await espera();
+  // A la tiene unida y cree que ya la envió (se fue a Firestore), pero la nube no la tiene.
+  await putOne(A.db,'decks',{id:'e',name:'Extensión de Mazo',extOf:'d',extOn:true,localContentOverride:true});await A.carga();
+  const {hash,deckState}=await import('../monkey/sync.js'),meta=await getOne(A.db,'settings','syncMeta');A.sync.stop();
+  meta.value.h['d:e']=hash(JSON.stringify(deckState(A.ver().decks.find(d=>d.id==='e'))));await putOne(A.db,'settings',meta);
+  const A2=createSync({getDb:()=>A.db,ctx:{pid:'p',db:{},nube:nubeDe(env,'uA')},deviceId:'A',getCache:A.ver,onRemote:A.carga,reload:A.carga});t.after(()=>A2.stop());
+  await A2.start();await espera();assert.equal((await A2.resync()).sinUnion,1);
+  await B.sync.resume();await espera();await B.carga();assert.equal(B.ver().decks.find(d=>d.id==='e').extOf,'d','B la recibe');});
