@@ -177,3 +177,15 @@ test('«Sincronizar ahora» reenvía la unión de una extensión que la nube no 
   const A2=createSync({getDb:()=>A.db,ctx:{pid:'p',db:{},nube:nubeDe(env,'uA')},deviceId:'A',getCache:A.ver,onRemote:A.carga,reload:A.carga});t.after(()=>A2.stop());
   await A2.start();await espera();assert.equal((await A2.resync()).sinUnion,1);
   await B.sync.resume();await espera();await B.carga();assert.equal(B.ver().decks.find(d=>d.id==='e').extOf,'d','B la recibe');});
+
+test('sincronización completa, como la de Anki: subir hace que la nube sea lo de aquí, y bajar que aquí sea lo de la nube',async t=>{const env={DB:d1().DB};
+  const A=await dispositivo(null,'A',nubeDe(env,'uA')),B=await dispositivo(null,'B',nubeDe(env,'uB'));t.after(()=>{A.sync.stop();B.sync.stop();});
+  await A.sync.start();await B.sync.start();await espera();
+  await A.estudia('a',T,7);await A.envia();await B.sync.resume();await espera();await B.carga();
+  // B se ha desordenado: «a» le sale nueva sin saber por qué y «b» estudiada solo aquí. Bajar lo de la nube lo deja como en A.
+  await putOne(B.db,'cards',{id:'a',deckId:'d',noteId:'n',generation:'g',phase:'new'});await B.estudia('b',T,3);B.sync.pause();await B.carga();
+  await B.sync.completa('bajar');await B.carga();
+  assert.equal(B.tarjeta('a').nominalInterval,7,'«a», la de la nube');assert.equal(B.tarjeta('b').phase,'new','«b», nueva como en la nube');
+  // Subir desde A, que ahora tiene «a» estudiada de otra forma: la nube y B pasan a tener lo de A.
+  await A.estudia('a',T+864e5,11);A.sync.pause();await A.carga();await A.sync.completa('subir');
+  await B.sync.resume();await espera();await B.carga();assert.equal(B.tarjeta('a').nominalInterval,11);});

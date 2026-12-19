@@ -299,12 +299,27 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   async function resync(){let reloj;const sinRed=()=>new Error('No hay conexión con el servidor. Tu progreso sigue guardado aquí y se enviará solo cuando vuelva.');
     // Sin red, Firestore no da error: espera. Con el límite, el botón no se queda en «Sincronizando…» para siempre.
     try{const r=await Promise.race([repasar(sinRed),new Promise((_,no)=>{reloj=setTimeout(()=>no(sinRed()),30_000);})]);onStatus('ok');return r;}catch(e){onStatus('error',e);throw e;}finally{clearTimeout(reloj);}}
-  async function repasar(sinRed){
+  // Todo lo que hay en la nube (la foto y los envíos de después).
+  async function todoLoDeAlli(sinRed){
     if(nube?!startedOk:!unsub){clearTimeout(retry);retry=null;await start();if(nube?!startedOk:!unsub)throw sinRed();}
     let all;if(nube){try{all=await todoNube();}catch(e){throw sinRed();}}
     else{const logs=await fs.getDocs(logCol);all=await readSnapshot();   // los envíos primero: si otro dispositivo rehace la foto entretanto, no se pierde ninguno
       if(logs.metadata?.fromCache)throw sinRed();
       logs.forEach(doc=>{for(const [k,v] of Object.entries(doc.data().e||{}))if(!all[k]||(all[k].m||0)<=(v.m||0))all[k]=v;});}
+    return all;}
+  // Sincronización completa, como la de Anki (19/12): para cuando algo no cuadra. «subir»: lo de aquí sustituye a lo de la nube (lo que allí
+  // está estudiado y aquí es nuevo, vuelve a nueva). «bajar»: lo de la nube sustituye a lo de aquí. En los dos casos se mantiene la regla de
+  // que lo estudiado no baja con la misma última respuesta (gana.js): eso no se pierde nunca.
+  async function completa(sentido){const sinRed=()=>new Error('Sin conexión: no se ha podido sincronizar. Inténtalo de nuevo en un momento.');
+    await flushing;const all=await todoLoDeAlli(sinRed),L=localStates(),hay=new Set(getCache().cards.filter(c=>!deDemo(c)).map(c=>'c:'+c.id));
+    if(sentido==='subir'){for(const k of Object.keys(L))delete meta.h[k];for(const k of Object.keys(all))if(k.startsWith('c:')&&!(k in L)&&hay.has(k))meta.h[k]='subir';
+      await flush(true);if(Object.keys(changedStates()).length)throw new Error('No se ha podido enviar lo de este dispositivo. Inténtalo de nuevo en un momento.');return;}
+    const now=Date.now(),entries={};for(const [k,st] of Object.entries(L)){sincronizado(k,st);delete meta.m[k];}
+    for(const [k,v] of Object.entries(all)){delete meta.m[k];entries[k]=v;}
+    for(const k of Object.keys(L))if(k.startsWith('c:')&&!(k in all))entries[k]={s:NUEVA,m:now};
+    await applyAndReload(entries);await saveMeta();}
+  async function repasar(sinRed){
+    const all=await todoLoDeAlli(sinRed);
     const aplica=async vale=>{const c=getCache(),aqui=new Set([...c.cards.map(x=>'c:'+x.id),...c.decks.map(x=>'d:'+x.id),...c.notes.map(x=>'n:'+x.id)]);
       const nuevos=Object.fromEntries(Object.entries(all).filter(([k,v])=>vale(k)&&(v.m||0)>(meta.m[k]||0)&&!((v.s?.del||v.s?.deletedAt)&&!aqui.has(k))));   // lo eliminado para siempre aquí no vuelve a la papelera
       if(Object.keys(nuevos).length)await applyAndReload(nuevos);};
@@ -377,5 +392,5 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   function pause(){unsub?.();unsub=null;pausado=true;}
   function resume(){pausado=false;if(stopped||!startedOk)return;if(nube){traerNube().catch(e=>{console.warn('[Monkey] sincronización (nube):',e);onStatus('error',e);});return;}if(unsub)return;listen();}
   function stop(){stopped=true;clearTimeout(timer);clearTimeout(retry);clearInterval(sondeo);unsub?.();unsub=null;}
-  return {start,flush,schedule:()=>schedule(),flushNow:()=>flush(true),stop,pause,resume,applyPending,compact,resync,recuperar,dejarAqui,volverA,stats,forget};
+  return {start,flush,schedule:()=>schedule(),flushNow:()=>flush(true),stop,pause,resume,applyPending,compact,resync,recuperar,dejarAqui,completa,volverA,stats,forget};
 }
