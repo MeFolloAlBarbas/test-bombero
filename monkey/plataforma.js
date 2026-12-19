@@ -1,8 +1,8 @@
 // Mazos de la plataforma: aparecen solos, sin importar nada. Primero llega la lista de tarjetas (sin texto) y después, por tandas,
 // el contenido de las que tocan. Los ids son los mismos que al importar el .apkg: quien ya lo tenía conserva su progreso.
-import {getAll,getOne,putOne,putMedia,softDeleteMany,undoDeleteMany} from './storage.js?v=1797643705';
-import {stageAndActivateImport} from './anki-import.js?v=1797643705';
-import {CARD_PROGRESS_FIELDS} from './backup.js?v=1797643705';
+import {getAll,getOne,putOne,putMedia,softDeleteMany,undoDeleteMany} from './storage.js?v=1797644213';
+import {stageAndActivateImport} from './anki-import.js?v=1797644213';
+import {CARD_PROGRESS_FIELDS} from './backup.js?v=1797644213';
 export const TANDA=60,CONTENIDO=['frontHtml','backHtml','fields'];
 const enc=new TextEncoder(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 // Huella del contenido: la publica el servidor y la vuelve a calcular cada dispositivo; si no coinciden, la tarjeta no es la oficial.
