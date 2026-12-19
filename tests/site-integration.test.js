@@ -85,7 +85,7 @@ test('el único Service Worker conserva Firebase Messaging e incorpora los módu
   assert.doesNotMatch(sw,/firebase-admin|serviceAccount|private_key/i);
 });
 
-test('Monkey registra el mismo Service Worker existente para habilitar la caché offline',async()=>{const fs=await import('node:fs');const main=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8');const worker=fs.readFileSync(new URL('../firebase-messaging-sw.js',import.meta.url),'utf8');assert.match(main,/new URL\('\.\.\/firebase-messaging-sw\.js',import\.meta\.url\)/);assert.match(main,/serviceWorker\.register\(workerUrl/);assert.match(worker,/const APP_CACHE = 'tbm-app-shell-v14'/);assert.match(worker,/'monkey\/media-utils\.js'/);assert.match(worker,/notificationclick/);});
+test('Monkey registra el mismo Service Worker existente para habilitar la caché offline',async()=>{const fs=await import('node:fs');const main=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8');const worker=fs.readFileSync(new URL('../firebase-messaging-sw.js',import.meta.url),'utf8');assert.match(main,/new URL\('\.\.\/firebase-messaging-sw\.js',import\.meta\.url\)/);assert.match(main,/serviceWorker\.register\(workerUrl/);assert.match(worker,/const APP_CACHE = 'tbm-app-shell-v15'/);assert.match(worker,/'monkey\/media-utils\.js'/);assert.match(worker,/notificationclick/);});
 
 test('Herramientas tiene Tu plan y Añadir, con Importar mazo primero',()=>{
   const main=read('monkey/main.js');
@@ -106,7 +106,7 @@ test('las versiones de aplicación, archivo de versión y caché del Service Wor
   const sw=read('firebase-messaging-sw.js');
   assert.match(html,new RegExp(`const APPV='${version}'`));
   assert.match(html,new RegExp(`monkey/monkey\\.css\\?v=${version}`));
-  assert.match(sw,/const APP_CACHE = 'tbm-app-shell-v14'/);
+  assert.match(sw,/const APP_CACHE = 'tbm-app-shell-v15'/);
 });
 
 test('todos los recursos precargados por el Service Worker existen en el paquete',()=>{
@@ -139,7 +139,8 @@ test('dos .apkg de mazo exportados del mismo perfil de Anki no se sustituyen ent
 test('el Service Worker sirve primero de la red (preguntas y calendario nunca salen desfasados)',()=>{
   const sw=read('firebase-messaging-sw.js');
   assert.doesNotMatch(sw,/'preguntas\.json'|'plan\.json'/);
-  assert.match(sw,/const response = isNavigation \? await fetch\(request\.url, \{cache: 'no-cache'/,'la página, sin la caché HTTP (10\/12)');assert.match(sw,/: await fetch\(request\);/);
+  assert.match(sw,/const red = isNavigation \? fetch\(request\.url, \{cache: 'no-cache'/,'la página, sin la caché HTTP (10\/12)');assert.match(sw,/: fetch\(request\);/);
+  assert.match(sw,/Promise\.race\(\[red,/,'red colgada (bloqueo del fútbol, 19/12): a los 6 s, lo guardado');assert.match(sw,/colgadaHasta = Date\.now\(\) \+ 60000/);
   assert.match(sw,/cache\.add\(scoped\(f\)\)\.catch/);
 });
 test('la pantalla completa se pide también en el móvil, sin cambiar el aspecto',()=>{

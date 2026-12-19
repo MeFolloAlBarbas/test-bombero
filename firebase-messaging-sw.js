@@ -1,7 +1,7 @@
 // Service Worker único de Test Bombero Madrid: notificaciones + app shell offline.
 // Vale en las dos direcciones (mefolloalbarbas.es y la vieja de GitHub): el ámbito es la carpeta donde se registró. No cachea datos privados ni Firebase.
 const URL_APP = self.registration.scope + '#inicio';
-const APP_CACHE = 'tbm-app-shell-v14';
+const APP_CACHE = 'tbm-app-shell-v15';
 // Solo la carcasa de la app y Monkey. Sin decoder.wasm (2,5 MB: se descarga solo al importar un Anki moderno)
 // ni imágenes pesadas, para no cargar a todos los usuarios.
 const APP_FILES = [
@@ -18,6 +18,7 @@ const APP_FILES = [
   'img/favicon.png','img/icon-192.png','img/icon-512.png','img/menu-test.svg'
 ];
 const scopeURL = new URL('./', self.registration.scope);
+let colgadaHasta = 0;
 const scoped = path => new URL(path, scopeURL).toString();
 
 self.addEventListener('install', event => {
@@ -54,7 +55,17 @@ self.addEventListener('fetch', event => {
       try {
         // 10/12: la página se pide siempre sin la caché HTTP del navegador (GitHub Pages la guarda 10 minutos), para que una
         // versión recién publicada se vea al abrir la web y no tras esperar o pulsar Ctrl+F5. Los módulos llevan ?v= y no lo necesitan.
-        const response = isNavigation ? await fetch(request.url, {cache: 'no-cache', credentials: 'same-origin'}) : await fetch(request);
+        const red = isNavigation ? fetch(request.url, {cache: 'no-cache', credentials: 'same-origin'}) : fetch(request);
+        // 19/12: los días de fútbol LaLiga bloquea IPs y la red se queda colgada sin fallar: a los 6 s, lo guardado (si lo hay).
+        // shortcut: lo guardado puede ser de otra versión que lo que ya bajó; si se ve mezclado, recargar al volver la red lo arregla.
+        const guardado = isNavigation ? await cache.match(clave) : await cache.match(request, {ignoreSearch: true});
+        // Tras una espera así, durante un minuto lo guardado va directo: si no, cada archivo esperaría sus 6 s.
+        const response = guardado ? await Promise.race([red, new Promise(r => setTimeout(r, Date.now() < colgadaHasta ? 0 : 6000))]) : await red;
+        if (!response) {
+          colgadaHasta = Date.now() + 60000;
+          event.waitUntil(red.then(r => r.ok && r.type === 'basic' && !r.redirected && cache.put(clave, r.clone())).catch(() => {}));
+          return guardado;
+        }
         // 18/12: Cloudflare manda /pagina.html a /pagina. Una navegación no admite una respuesta redirigida (Chrome da ERR_FAILED):
         // se le devuelve la redirección para que el navegador la siga él.
         if (isNavigation && response.redirected) return Response.redirect(response.url, 302);
@@ -86,17 +97,20 @@ self.addEventListener('notificationclick', e => {
   })());
 });
 
-importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
-importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
-importScripts('firebase-config.js');
-firebase.initializeApp(self.FIREBASE_CONFIG);
-const messaging = firebase.messaging();
-messaging.onBackgroundMessage(p => {
-  if (p.notification) return;
-  const d = p.data || {};
-  // 11/12: un aviso que llega con más de 20 minutos de retraso ya no sirve (la pregunta lleva rato abierta): no se enseña
-  if (d.t && Date.now() - Number(d.t) > 20 * 60 * 1000) return;
-  return self.registration.showNotification(d.title || 'Nueva pregunta', { icon: 'img/aviso.png', badge: 'img/aviso-llama.png',
-    body: d.body || '', tag: 'pregunta', renotify: true, data: { link: d.link || URL_APP }
+// 19/12: si Firebase no se puede bajar (sin red o bloqueado), el Service Worker se instala igual: lo importante es abrir la web sin conexión.
+try {
+  importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+  importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
+  importScripts('firebase-config.js');
+  firebase.initializeApp(self.FIREBASE_CONFIG);
+  const messaging = firebase.messaging();
+  messaging.onBackgroundMessage(p => {
+    if (p.notification) return;
+    const d = p.data || {};
+    // 11/12: un aviso que llega con más de 20 minutos de retraso ya no sirve (la pregunta lleva rato abierta): no se enseña
+    if (d.t && Date.now() - Number(d.t) > 20 * 60 * 1000) return;
+    return self.registration.showNotification(d.title || 'Nueva pregunta', { icon: 'img/aviso.png', badge: 'img/aviso-llama.png',
+      body: d.body || '', tag: 'pregunta', renotify: true, data: { link: d.link || URL_APP }
+    });
   });
-});
+} catch (e) {}
