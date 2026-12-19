@@ -114,3 +114,17 @@ test('una tarjeta que falta un momento en un dispositivo (p. ej., reimportando s
   await B.sync.resume();await espera();await B.carga();assert.equal(B.tarjeta('a').phase,'review','no se ha reiniciado');assert.equal(B.tarjeta('a').nominalInterval,7);
   // Y un envío vacío de una versión anterior tampoco borra lo estudiado: B vuelve a enviar lo suyo.
   await nubeDe(env,'uC')('/envio',{dev:'C',e:{'c:a':{s:{},m:Date.now()+5}}});await B.sync.resume();await espera();await B.carga();assert.equal(B.tarjeta('a').phase,'review');});
+
+test('si tras sincronizar la nube tiene estudiadas que aquí salen nuevas, se detecta y se recuperan (como la comprobación de Anki)',async t=>{const env={DB:d1().DB};
+  const A=await dispositivo(null,'A',nubeDe(env,'uA')),B=await dispositivo(null,'B',nubeDe(env,'uB'));t.after(()=>{A.sync.stop();B.sync.stop();});
+  await A.sync.start();await B.sync.start();await espera();
+  await A.estudia('a',T,7);await A.envia();await B.sync.resume();await espera();await B.carga();
+  assert.deepEqual(await B.sync.resync(),{faltan:0},'todo cuadra');
+  // Se estropea B por dentro (como el 18/12): la tarjeta sale nueva y B cree que ya está al día.
+  const {hash}=await import('../monkey/sync.js');B.sync.stop();
+  await putOne(B.db,'cards',{id:'a',deckId:'d',noteId:'n',generation:'g',phase:'new'});const meta=await getOne(B.db,'settings','syncMeta');
+  meta.value.h['c:a']=hash('{}');meta.value.m['c:a']=Date.now()+864e5;await putOne(B.db,'settings',meta);await B.carga();
+  const B2=createSync({getDb:()=>B.db,ctx:{pid:'p',db:{},nube:nubeDe(env,'uB')},deviceId:'B',getCache:B.ver,onRemote:B.carga,reload:B.carga});t.after(()=>B2.stop());
+  await B2.start();await espera();assert.equal(B.tarjeta('a').phase,'new');
+  assert.deepEqual(await B2.resync(),{faltan:1});assert.equal(await B2.recuperar(),1);await B.carga();
+  assert.equal(B.tarjeta('a').nominalInterval,7,'recuperada de la nube');assert.deepEqual(await B2.resync(),{faltan:0});});
