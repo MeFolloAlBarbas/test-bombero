@@ -168,9 +168,13 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
       if(nube&&!meta.enNube)return;   // aún no se ha subido lo de antes (lo hace traerNube al empezar)
       const now=Date.now(),m=Object.fromEntries(keys.map(k=>[k,Math.max(now,(meta.m[k]||0)+1)])),parts=splitBySize(keys.map(k=>[k,{s:changed[k],m:m[k]}]),nube?ENVIO_NUBE:MAX_BYTES);   // m siempre sube, aunque el reloj del otro dispositivo vaya adelantado
       for(const part of parts){const e=Object.fromEntries(part);
-        if(nube){await nube('/envio',{dev:deviceId,e});if(fs)fs.setDoc(fs.doc(logCol),{dev:deviceId,t:fs.serverTimestamp(),e}).catch(()=>{});}   // la copia en Firestore, sin esperarla
+        if(nube){await nube('/envio',{dev:deviceId,e});copiaFirestore(e);}
         else await fs.setDoc(fs.doc(logCol),{dev:deviceId,t:fs.serverTimestamp(),e});}logCount+=parts.length;for(const k of keys){sincronizado(k,changed[k]);meta.m[k]=m[k];}lastFlush=now;await saveMeta();onStatus('ok');
     }catch(e){console.warn('[Monkey] sincronización (envío):',e);onStatus('error',e);schedule(60_000);}finally{flushing=null;}})();return flushing;}
+  // Copia de cada envío a la nube en Firestore, por si hubiera que volver atrás: sin esperarla y sin que su fallo pare el envío (setDoc
+  // falla en el acto con datos que Firestore no admite). Sin el historial (r:): son listas dentro de listas, y Firestore no las guarda (19/12).
+  function copiaFirestore(e){if(!fs)return;const sin=Object.fromEntries(Object.entries(e).filter(([k])=>!k.startsWith('r:')));if(!Object.keys(sin).length)return;
+    try{fs.setDoc(fs.doc(logCol),{dev:deviceId,t:fs.serverTimestamp(),e:sin}).catch(()=>{});}catch(err){}}
   function schedule(ms){if(stopped)return;clearTimeout(timer);timer=setTimeout(()=>flush(true),ms??Math.max(5_000,THROTTLE_MS-(Date.now()-lastFlush)));}
 
   // Aplicar estados remotos con la regla de «gana lo más reciente».
