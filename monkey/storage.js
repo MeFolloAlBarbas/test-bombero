@@ -1,4 +1,4 @@
-import {answerCard, createOperationId, classifyCard, taskOriginCategory, localDayKey} from './core.js?v=1797719679';
+import {answerCard, createOperationId, classifyCard, taskOriginCategory, localDayKey} from './core.js?v=1797765186';
 
 export const DB_VERSION=4;
 const STORES={
