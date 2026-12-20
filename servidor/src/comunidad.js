@@ -49,6 +49,12 @@ export async function quien(req, env, yo, ahora) {
   await env.DB.prepare('INSERT INTO com_gente (uid, pid, nombre, t) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (uid) DO UPDATE SET pid = ?2, nombre = ?3, t = ?4').bind(uid, dv.pid, perfil.nombre.slice(0, 30), ahora).run();
   return { uid, pid: dv.pid, sesion };
 }
+// Semanas en las que esta persona tiene fila en el ranking (rk/todo, que lee cualquiera). Solo se pide su parte del documento.
+export async function semanasRk(pid, { token, check }) {
+  const r = await fetch(FIRESTORE + 'rk/todo?mask.fieldPaths=' + encodeURIComponent('p.`' + pid.replace(/[`\\]/g, '\\$&') + '`.weeks'), { headers: { authorization: `Bearer ${token}`, ...(check ? { 'x-firebase-appcheck': check } : {}) } });
+  if (!r.ok) throw new Fallo(503, 'No se puede leer el ranking ahora.');
+  return new Set(Object.keys((await r.json()).fields?.p?.mapValue?.fields?.[pid]?.mapValue?.fields?.weeks?.mapValue?.fields || {}));
+}
 export const esAdmin = async y => { const a = await doc(`admins/${y.uid}`, y.sesion); return !!a && (!a.pid || a.pid === y.pid); };
 
 // Lunes de la semana de una fecha AAAA-MM-DD (ya en hora de Madrid).

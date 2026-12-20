@@ -1,10 +1,11 @@
 // Pregunta del día corregida en el servidor (19/12/2026). /datos ya no lleva la respuesta ni la explicación de las preguntas de hoy:
 // se dan al responder, una sola vez por hora y persona. La tirada y los comodines que tocan los puntos (escudo y 50/50) también van aquí.
 // El chulito no cambia puntos: sigue en Firestore.
-import { Fallo, quien } from './comunidad.js';
+import { Fallo, quien, semanasRk } from './comunidad.js';
 export const SOLUCION = ['c', 'que', 'porque', 'ojo', 'rec', 'ta'];   // lo que no viaja de una pregunta de hoy hasta responderla
 const PREMIO = { manc: 'esc', ext: 'f50' };   // resultado de la tirada → comodín que toca los puntos
 const PRIMER_DIA = '2026-11-20';
+export const CORTE = '2026-12-21';   // desde este día cada respuesta se guarda aquí al darla; lo de antes llega una vez por /dia/historia
 
 // El resultado de la tirada de cada día depende solo de la persona y la fecha (la misma fórmula que tiradaRes en index.html).
 export async function tirada(pid, dia) {
@@ -19,7 +20,7 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder }) {
   const Dia = globalThis.Dia;   // dia.js de la web, que carga index.js
   try {
     const url = new URL(req.url), ruta = url.pathname.slice('/dia'.length), db = env.DB;
-    let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > 20000) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
+    let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > (ruta === '/historia' ? 300000 : 20000)) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
     const y = await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora), pid = y.pid;
     const pregunta = async id => JSON.parse((await db.prepare('SELECT j FROM preguntas WHERE id = ?1').bind(id).first())?.j || 'null');
     // La hora tiene que ser de hoy, estar abierta y tener pregunta.
@@ -39,6 +40,19 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder }) {
       const e = {}, s = {};
       for (const x of r.results) { e[x.hora] = entrada(x); const q = await pregunta(x.id); if (q) s[x.id] = sol(q); }
       return responder({ hoy: fecha, e, sol: s, tach: Object.fromEntries(g.results.map(x => [x.k, JSON.parse(x.x)])) });
+    }
+    // Las preguntas pasadas que respondió esta persona, enteras (20/12: /datos ya solo lleva las de hoy). `desde`: el día que ya tiene el
+    // dispositivo, para no repetir; `c`: la última corrección que conoce: vuelven las suyas corregidas después.
+    if (req.method === 'GET' && ruta === '/mias') {
+      const desde = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('desde') || '') ? url.searchParams.get('desde') : '';
+      const c = /^\d{1,9}$/.test(url.searchParams.get('c') || '') ? +url.searchParams.get('c') : null;
+      const [nuevas, corregidas, ultima] = await Promise.all([
+        db.prepare('SELECT DISTINCT id FROM dia_resp WHERE pid = ?1 AND dia >= ?2 AND dia < ?3').bind(pid, desde, fecha).all(),
+        c == null ? { results: [] } : db.prepare('SELECT DISTINCT r.id FROM correcciones k JOIN dia_resp r ON r.id = k.id AND r.pid = ?1 AND r.dia < ?2 WHERE k.n > ?3').bind(pid, fecha, c).all(),
+        db.prepare('SELECT MAX(n) AS n FROM correcciones').first()]);
+      const ids = [...new Set([...nuevas.results, ...corregidas.results].map(x => x.id))];
+      const banco = ids.length ? (await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all()).results.map(x => JSON.parse(x.j)) : [];
+      return responder({ hasta: fecha, c: ultima?.n || 0, banco });
     }
     if (req.method !== 'POST') throw new Fallo(404, 'no encontrado');
 
@@ -106,6 +120,27 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder }) {
         }
       }
       ops.push(db.prepare('INSERT INTO dia_traspaso (pid, t) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(pid, ahora));
+      await db.batch(ops);
+      return responder({ ok: true });
+    }
+    // Una sola vez por persona (20/12): sus respuestas de antes de CORTE, para que /dia/mias tenga sus preguntas pasadas (Fallos en otro dispositivo).
+    // Solo de las semanas en las que ya está en el ranking: un perfil recién hecho no puede pedir preguntas que nunca vio.
+    if (ruta === '/historia') {
+      if (await db.prepare('SELECT 1 AS si FROM dia_historia WHERE pid = ?1').bind(pid).first()) return responder({ ok: true, ya: true });
+      const daily = b.daily && typeof b.daily === 'object' ? b.daily : {}, semanas = await semanasRk(pid, y.sesion);
+      const dias = Object.keys(daily).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= PRIMER_DIA && d < CORTE && d < fecha && semanas.has(Dia.lunes(d))).slice(0, 400);
+      const planes = new Map(dias.length ? (await db.prepare('SELECT fecha, ids FROM plan WHERE fecha IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(dias)).all()).results.map(r => [r.fecha, JSON.parse(r.ids)]) : []);
+      const ops = [], opc = v => (v === null || v === undefined ? null : Number.isInteger(v) && v >= 0 && v <= 3 ? v : undefined);
+      for (const d of dias) {
+        const ids = planes.get(d); if (!ids || !daily[d] || typeof daily[d] !== 'object') continue;
+        for (const hs of Object.keys(daily[d])) {
+          const h = +hs, e = daily[d][hs], a = opc(e?.a), wa = opc(e?.wa);
+          if (!Dia.horas(ids).includes(h) || !e || String(e.id) !== String(Dia.idDeHora(ids, h)) || a === undefined || wa === undefined) continue;
+          ops.push(db.prepare('INSERT INTO dia_resp (pid, dia, hora, id, a, wa, esc, sab, t) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) ON CONFLICT DO NOTHING')
+            .bind(pid, d, h, Dia.idDeHora(ids, h), a, wa, e.esc ? 1 : 0, typeof e.sab === 'string' ? e.sab.slice(0, 30) : null, Number.isFinite(e.t) ? e.t : ahora));
+        }
+      }
+      ops.push(db.prepare('INSERT INTO dia_historia (pid, t) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(pid, ahora));
       await db.batch(ops);
       return responder({ ok: true });
     }

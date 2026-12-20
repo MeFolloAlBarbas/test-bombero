@@ -18,16 +18,18 @@ const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b64=x
 async function sesion(uid,ahora){const t=b64(JSON.stringify({alg:'RS256',kid:'k1'}))+'.'+b64(JSON.stringify({aud:'test-bombero-7268b',iss:'https://securetoken.google.com/test-bombero-7268b',sub:uid,iat:ahora/1000-10,exp:ahora/1000+3600}));
   return t+'.'+b64(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',par.privateKey,new TextEncoder().encode(t))));}
 const FB={};for(const n of [1,2,3,4,5])FB[`devices/u${n}`]={pid:'p'+n,key:'k'+n},FB[`perfiles/k${n}`]={pid:'p'+n,nombre:'N'+n};
-globalThis.fetch=async u=>{u=String(u);if(u.includes('/jwk/'))return Response.json({keys:[jwk]});const d=FB[decodeURIComponent(u.split('/documents/')[1])];return d?Response.json({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{stringValue:v}]))}):new Response('',{status:404})};
+const RK={p3:['2026-12-14']};   // semanas de cada uno en rk/todo
+globalThis.fetch=async u=>{u=String(u);if(u.includes('/jwk/'))return Response.json({keys:[jwk]});
+  if(u.includes('/documents/rk/todo?mask')){const pid=/`([^`]+)`/.exec(decodeURIComponent(u))[1];return Response.json({fields:{p:{mapValue:{fields:RK[pid]?{[pid]:{mapValue:{fields:{weeks:{mapValue:{fields:Object.fromEntries(RK[pid].map(w=>[w,{mapValue:{}}]))}}}}}}:{}}}}})}const d=FB[decodeURIComponent(u.split('/documents/')[1])];return d?Response.json({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{stringValue:v}]))}):new Response('',{status:404})};
 async function pide(n,ruta,datos,{ahora=AHORA,est=200,yo='p'+n}={}){const h={authorization:'Bearer '+await sesion('u'+n,ahora)};
-  const r=await srv.fetch(datos?new Request('https://x/dia'+ruta,{method:'POST',headers:h,body:JSON.stringify({yo,...datos})}):new Request(`https://x/dia${ruta}?yo=${yo}`,{headers:h}),env,{},()=>ahora);
+  const r=await srv.fetch(datos?new Request('https://x/dia'+ruta,{method:'POST',headers:h,body:JSON.stringify({yo,...datos})}):new Request(`https://x/dia${ruta}${ruta.includes('?')?'&':'?'}yo=${yo}`,{headers:h}),env,{},()=>ahora);
   const j=await r.json();assert.equal(r.status,est,JSON.stringify(j));return j;}
 
-test('/datos: las de hoy salen sin respuesta ni explicación; las de ayer, enteras',async()=>{
+test('/datos: solo las de hoy, sin respuesta ni explicación; las de ayer ya no',async()=>{
   const d=await (await srv.fetch(new Request('https://x/datos'),env,{},()=>AHORA)).json(),por=new Map(d.banco.map(q=>[q.id,q]));
   assert.deepEqual([13,14,15,16].map(id=>por.has(id)),[true,true,true,true]);assert.equal(por.has(17),false,'las 13:00 aún no');
   for(const id of [13,16])for(const k of ['c','que','porque','ojo','rec','ta'])assert.equal(k in por.get(id),false,`${id}.${k}`);
-  assert.equal(por.get(13).q,'P13');assert.equal(por.get(13).o4,'d');assert.equal(por.get(1).c,1);assert.equal(por.get(1).porque,'X1');});
+  assert.equal(por.get(13).q,'P13');assert.equal(por.get(13).o4,'d');assert.equal(por.has(1),false);});
 
 test('responder: solo hoy, con la hora abierta, una vez; devuelve la solución',async()=>{
   await pide(1,'/responder',{dia:HOY,hora:13,o:0},{est:403});
@@ -69,3 +71,21 @@ test('traspaso: una vez; tiradas comprobadas, gastos y respuestas de esta semana
   assert.equal((await pide(4,'/responder',{dia:HOY,hora:9,o:1})).ya,true);
   assert.equal((await pide(4,'/traspaso',{daily:{[HOY]:{10:{id:14,a:2}}}})).ya,true);
   assert.equal(sq.prepare("SELECT COUNT(*) AS n FROM dia_resp WHERE pid='p4'").get().n,2,'la segunda vez no entra nada');});
+
+test('/dia/mias: solo las pasadas que respondió esa persona, enteras; desde y correcciones',async()=>{
+  const MAN=AHORA+864e5;   // jueves 17: el miércoles ya es pasado
+  await pide(4,'/responder',{dia:HOY,hora:11,o:0});
+  const m=await pide(4,'/mias',null,{ahora:MAN});const suyas=pid=>sq.prepare("SELECT DISTINCT id FROM dia_resp WHERE pid=? AND dia<'2026-12-17' ORDER BY id").all(pid).map(x=>x.id);
+  assert.equal(m.hasta,'2026-12-17');assert.deepEqual(m.banco.map(q=>q.id).sort((x,y)=>x-y),suyas('p4'));assert.equal(m.banco.find(q=>q.id===15).porque,'X15','entera');
+  assert.equal((await pide(4,'/mias',null,{ahora:AHORA})).banco.some(q=>q.id===15),false,'hoy aún no: la de hoy va por /dia');
+  assert.deepEqual((await pide(5,'/mias',null,{ahora:MAN})).banco.map(q=>q.id).sort((x,y)=>x-y),suyas('p5'),'cada uno, solo lo suyo');assert.equal(suyas('p5').includes(15),false);
+  assert.deepEqual((await pide(4,'/mias?desde=2026-12-17&c='+m.c,null,{ahora:MAN})).banco,[],'ya la tiene');
+  sq.prepare('INSERT INTO correcciones (id) VALUES (15)').run();sq.prepare('INSERT INTO correcciones (id) VALUES (16)').run();
+  assert.deepEqual((await pide(4,'/mias?desde=2026-12-17&c='+m.c,null,{ahora:MAN})).banco.map(q=>q.id),[15],'vuelve la suya corregida, no la de otro');});
+
+test('/dia/historia: una vez, solo días antes del 21/12 de semanas en las que ya estaba en el ranking',async()=>{
+  const daily={[AYER]:{9:{id:1,a:1,t:1}},'2026-12-08':{9:{id:99,a:0,t:1}}};
+  await pide(3,'/historia',{daily:{...daily,[AYER]:{...daily[AYER],10:{id:7,a:0,t:1}}}});   // la de las 10 no es la 7: fuera
+  assert.deepEqual((await pide(3,'/mias')).banco.map(q=>q.id),[1]);
+  assert.equal((await pide(3,'/historia',{daily:{[AYER]:{10:{id:2,a:0,t:1}}}})).ya,true,'solo una vez');
+  await pide(2,'/historia',{daily});assert.deepEqual((await pide(2,'/mias')).banco,[],'sin semanas en el ranking (perfil nuevo): nada');});

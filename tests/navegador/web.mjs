@@ -15,7 +15,7 @@ const SOLUCION=['c','que','porque','ojo','rec','ta'],sinSol=q=>Object.fromEntrie
 const DATOS={hoy:'2026-12-16',plan:{'2026-12-16':['q1','q2','q3','q4']},banco:[1,2,3,4].map(n=>sinSol(pregunta(n)))};
 const DIA={r:{},caido:false,pide(ruta,b,yo){const dia=DATOS.hoy,mio=DIA.r[yo]||={},q=h=>pregunta(h-8);
   if(ruta==='')return {hoy:dia,e:mio,sol:Object.fromEntries(Object.values(mio).map(e=>[e.id,solDe(pregunta(+e.id.slice(1)))])),tach:{}};
-  if(ruta==='/tirada')return {dia,r:'none'};if(ruta==='/traspaso')return {ok:true};if(ruta==='/comodin')return {status:403,json:{error:'No te quedan comodines de ese tipo.'}};
+  if(ruta==='/tirada')return {dia,r:'none'};if(ruta==='/traspaso')return {ok:true};if(ruta==='/historia')return {ok:true};if(ruta.startsWith('/mias'))return {hasta:dia,c:0,banco:[]};if(ruta==='/comodin')return {status:403,json:{error:'No te quedan comodines de ese tipo.'}};
   if(ruta==='/responder'){if(b.dia!==dia)return {status:409,json:{error:'Este día ya ha terminado.'}};const p=q(b.hora);if(mio[b.hora])return {ya:true,e:mio[b.hora],sol:solDe(p)};
     return {e:mio[b.hora]={id:p.id,a:b.o,t:Date.now()},sol:solDe(p)};}
   return {status:404,json:{}};}};

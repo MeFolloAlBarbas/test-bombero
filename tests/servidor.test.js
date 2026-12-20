@@ -9,7 +9,7 @@ test('plan visible: pasado entero, hoy hasta la hora abierta, futuro vacío',()=
   const r=planVisible(filas,{fecha:'2026-12-11',hora:19});assert.equal(r['2026-12-11'][10],31);assert.equal(r['2026-12-11'][11],null);assert.equal(r['2026-12-11'][12],null,'la extra de las 20:00 aún no');
   const t=planVisible(filas,{fecha:'2026-12-11',hora:20});assert.equal(t['2026-12-11'][11],32);assert.equal(t['2026-12-11'][12],33,'la extra abre a las 20:00');
 });
-test('/datos solo devuelve preguntas ya salidas',async()=>{
+test('/datos solo devuelve las preguntas de hoy ya salidas (20/12: las pasadas, por /dia/mias)',async()=>{
   const preg=id=>({id,q:'P'+id,o:['a','b','c'],c:0});
   const env={DB:{prepare:sql=>({all:async()=>({results:sql.startsWith('SELECT fecha')?filas:[]}),bind:arr=>({all:async()=>({results:JSON.parse(arr).map(id=>({j:JSON.stringify(preg(id))}))})})})}};
   const res=await srv.fetch(new Request('https://x/datos',{headers:{origin:'https://mefolloalbarbas.github.io'}}),env,{},()=>Date.UTC(2026,11,11,9,30)); // 10:30 en Madrid
@@ -17,7 +17,7 @@ test('/datos solo devuelve preguntas ya salidas',async()=>{
   const nueva=await srv.fetch(new Request('https://x/salud',{headers:{origin:'https://mefolloalbarbas.es'}}),env);
   assert.equal(nueva.headers.get('access-control-allow-origin'),'https://mefolloalbarbas.es');
   const d=await res.json();const ids=d.banco.map(q=>q.id).sort((a,b)=>a-b);
-  assert.deepEqual(ids,[1,2,3,4,5,6,7,8,9,10,11,12,21,22]);assert.equal(d.hoy,'2026-12-11');
+  assert.deepEqual(ids,[21,22]);assert.equal(d.plan['2026-12-10'].length,12,'el plan pasado sigue (solo ids)');assert.equal(d.hoy,'2026-12-11');
   const d2=await (await srv.fetch(new Request('https://x/datos?desde=2026-12-11'),env,{},()=>Date.UTC(2026,11,11,9,30))).json();
   assert.deepEqual(d2.banco.map(q=>q.id),[21,22]);
   const otro=await srv.fetch(new Request('https://x/datos',{headers:{origin:'https://malo.example'}}),env,{},()=>Date.UTC(2026,11,11,9,30));assert.equal(otro.headers.get('access-control-allow-origin'),null);
@@ -49,6 +49,6 @@ test('/datos con correcciones: la base de datos las apunta sola y llegan a quien
   let ms=Date.UTC(2026,11,11,9,30);const pide=async q=>{ms+=12e4;const d=await (await srv.fetch(new Request('https://x/datos'+q),{DB},{},()=>ms)).json();return [d.c,d.banco.map(x=>x.q).sort().join()];};
   assert.deepEqual(await pide('?desde=2026-12-11&c=0'),[0,'P21,P22']);pon(3,'P3');assert.deepEqual(await pide('?desde=2026-12-11&c=0'),[0,'P21,P22'],'el mismo texto no es una corrección');
   pon(3,'BIEN3');pon(21,'BIEN21');pon(45,'BIEN45');
-  assert.deepEqual(await pide('?desde=2026-12-11&c=0'),[3,'BIEN21,BIEN3,P22'],'la 45 es de mañana: no sale');
-  assert.deepEqual(await pide('?desde=2026-12-11&c=3'),[3,'BIEN21,P22'],'la 3 ya la tiene');assert.deepEqual(await pide('?desde=2026-12-11'),[3,'BIEN21,P22'],'una web sin actualizar, como antes');
+  assert.deepEqual(await pide('?desde=2026-12-11&c=0'),[3,'BIEN21,P22'],'la 45 es de mañana y la 3 de un día pasado (va por /dia/mias): no salen');
+  assert.deepEqual(await pide(''),[3,'BIEN21,P22'],'una web sin actualizar, igual');
 });

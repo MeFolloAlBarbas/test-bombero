@@ -69,7 +69,14 @@
       } catch { reintentar(); }
     }
 
-    return { arrancar, refrescar, estado: () => ({ datos: actual, origen, reintentando: t !== null }) };
+    // Preguntas que llegan por otro camino (20/12: las pasadas que respondió esta persona, /dia/mias): se juntan con la copia igual.
+    function anadir(banco) {
+      if (!actual || !banco || !banco.length) return;
+      actual = fusionar(actual, { banco, plan: actual.p, hoy: actual.hoy, c: actual.c });
+      guardar(actual); avisar(actual, 'actualizado');
+    }
+
+    return { arrancar, refrescar, anadir, estado: () => ({ datos: actual, origen, reintentando: t !== null }) };
   }
 
   root.Banco = { REINTENTO, fusionar, cubre, crear };

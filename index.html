@@ -1182,13 +1182,20 @@ async function traeDia(){if(!PID)return;try{const d=await diaApi('');if(d.hoy!==
 // Una sola vez por perfil (19/12): las tiradas, los comodines gastados y las respuestas de esta semana pasan al servidor.
 async function traspasoDia(){if(!PID||lsGet('dia-tr')===PID)return;const lun=monday(madrid().key),daily={};for(const k in S.daily)if(k>=lun)daily[k]=S.daily[k];
   try{await diaApi('/traspaso',{tir:S.tir||{},gasto:S.gasto||{},daily});lsSet('dia-tr',PID)}catch(e){}}
+// Una sola vez por perfil (20/12): las respuestas de antes del 21/12 pasan al servidor, para que /dia/mias tenga tus preguntas pasadas.
+async function historiaDia(){if(!PID||lsGet('dia-hi')===PID)return;const daily={};for(const k in S.daily)if(k<'2026-12-21')daily[k]=Object.fromEntries(Object.entries(S.daily[k]||{}).map(([h,e])=>[h,e&&{id:e.id,a:e.a,wa:e.wa,esc:e.esc,sab:e.sab,t:e.t}]));
+  try{await diaApi('/historia',{daily});lsSet('dia-hi',PID)}catch(e){}}
+// Las preguntas pasadas que respondiste, enteras (20/12): /datos ya solo trae las de hoy. Se piden una vez al día, o si hay correcciones nuevas.
+async function traeMias(){if(!PID)return;const hoy=madrid().key,c=String(BANCO.estado().datos?.c??''),[p,dia,cm]=lsGet('mias').split('|'),mio=p===PID;
+  if(mio&&dia===hoy&&cm===c)return;
+  try{const d=await diaApi('/mias?desde='+(mio?dia:'')+(mio&&cm?'&c='+cm:''));lsSet('mias',PID+'|'+d.hasta+'|'+d.c);BANCO.anadir(d.banco)}catch(e){}}
 const lsGet=k=>{try{return localStorage.getItem(LS+'-'+k)||''}catch(e){return ''}};
 const lsSet=(k,v)=>{try{v?localStorage.setItem(LS+'-'+k,v):localStorage.removeItem(LS+'-'+k)}catch(e){}};
 let PID='';
 // Entrar, cambiar PIN o nombre, proteger con Google y guardar el perfil en la nube: cuenta.js (probado en tests/cuenta.test.js).
 const CUENTA=Cuenta.crear({nube:()=>FS,local:{leer:lsGet,guardar:lsSet},progreso:{ver:()=>S,juntar:merge},soltar:rkDel,
   fuera:()=>{location.hash='';location.reload()},cambiada:()=>{pushRank.last=null;save()},
-  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(miraTest);setTimeout(ponCharla);setTimeout(()=>traspasoDia().then(traeDia));
+  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(miraTest);setTimeout(ponCharla);setTimeout(()=>traspasoDia().then(historiaDia).then(()=>{traeDia();traeMias()}));
   // La clasificación vive en rk/todo; ranking/{pid} solo hace falta que exista (lo usan las reglas): se escribe al cambiar de nombre o la primera vez.
   // Se espera a las dos escrituras: solo se marca enviado si llegaron de verdad.
   RANK={set:body=>{const {fs,db}=FS,tag=PID+'|'+NAME;const legacy=lsGet('rkdoc')===tag?Promise.resolve():fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME,...body}).then(()=>lsSet('rkdoc',tag));return Promise.all([rkSet(body),legacy]).then(()=>undefined)}}; if(BANK.length)pushRank();setTimeout(async()=>{await dspPopup();const w=()=>document.querySelector('.modal.dspm')?setTimeout(w,800):weeklyPopup();w()},1500);
@@ -1302,7 +1309,7 @@ async function connect(){
     adminTab();
     if(!run&&![...document.querySelectorAll('#nf input')].some(i=>i.value))render();   // al reconectar, sin borrar lo que se esté escribiendo para entrar
     setTimeout(estrenaCartas,2500);
-    document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){await cargarSabotajes();await cargarLanzados();if(await CUENTA.leer()&&!run)render();traeDia()}});
+    document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){await cargarSabotajes();await cargarLanzados();if(await CUENTA.leer()&&!run)render();traeDia();traeMias()}});
   }catch(e){const primera=!syncNote;syncNote='No se ha podido conectar con la base de datos; el progreso queda en este navegador.';if(primera&&!run)render();
     if(FS?.bound||e?.code==='permission-denied')return;   // sin permiso, insistir solo gasta lecturas
     // Se vuelve a probar solo: al volver la red o, si el navegador no avisa, cada minuto.
@@ -3053,7 +3060,7 @@ const BANCO=Banco.crear({
     BANK=c.d;FIXED=c.p||{};ponSol();
     if(motivo==='inicio'){render();if(!arrancado){arrancado=true;connect()}}
     else if(motivo==='actualizado'&&!run&&enInicio())render();
-    if(motivo!=='inicio')traeDia();
+    if(motivo!=='inicio'){traeDia();traeMias()}
   }});
 BANCO.arrancar();
 // 19/12: la web se guarda en el móvil para todos (antes solo al abrir Monkey o activar avisos): si la red se cuelga (bloqueo del fútbol), abre igual.

@@ -41,32 +41,25 @@ function cabeceras(req) {
 const json = (req, obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: cabeceras(req) });
 
 // La respuesta de /datos es la misma para todos durante la hora: se guarda 2 minutos en memoria y no se lee la base de datos en cada visita.
-let guardadas = { clave: '', m: new Map() };
-async function datosDe(env, ahora, desde, c, ms) {
+let guardadas = { clave: '' };
+async function datosDe(env, ahora, ms) {
   const clave = `${ahora.fecha}|${ahora.hora}|${Math.floor(ms / 12e4)}`;
-  if (guardadas.clave !== clave || guardadas.m.size > 60 || guardadas.db !== env.DB) guardadas = { clave, db: env.DB, m: new Map() };
-  const { m } = guardadas, k = `${desde}|${c}`;
-  if (!m.has(k)) m.set(k, await leerDatos(env, ahora, desde, c));   // el texto ya leído, nunca la promesa: Cloudflare no deja esperar la de otra visita
-  return m.get(k);
+  if (guardadas.clave !== clave || guardadas.db !== env.DB) guardadas = { clave, db: env.DB, texto: await leerDatos(env, ahora) };   // el texto ya leído, nunca la promesa: Cloudflare no deja esperar la de otra visita
+  return guardadas.texto;
 }
-// `c`: la última corrección que conoce el dispositivo. Además de lo nuevo, lleva las corregidas después, siempre que ya hayan salido.
-async function leerDatos(env, ahora, desde, c) {
+// Solo las preguntas de hoy (20/12, Pedro: «solo las del día»). Las pasadas que respondió cada uno le llegan por /dia/mias.
+// El plan sigue entero (solo ids): con él se pintan las netas de cada día. `desde` y `c` ya no cambian nada; se aceptan para no romper la web vieja.
+async function leerDatos(env, ahora) {
   const { results } = await env.DB.prepare('SELECT fecha, ids FROM plan ORDER BY fecha').all();
   const plan = planVisible(results, ahora);
-  const ids = [...new Set(Object.entries(plan).filter(([f]) => f >= desde).flatMap(([, L]) => L.filter(x => x != null)))];
-  // 18/12: antes se agrupaba la tabla entera en cada lectura (6.000 filas × cientos de visitas = el 84 % de las filas leídas de D1).
-  // Ahora solo las correcciones posteriores a la que ya conoce el dispositivo, y la última por la clave (1 fila).
-  const salidas = new Set(Object.values(plan).flat());
-  const [hechas, ultima] = await Promise.all([c == null ? [] : env.DB.prepare('SELECT id, MAX(n) AS n FROM correcciones WHERE n > ?1 GROUP BY id').bind(c).all().then(r => r.results),
-    env.DB.prepare('SELECT MAX(n) AS n FROM correcciones').all().then(r => r.results[0]?.n || 0)]);
-  for (const x of hechas) if (salidas.has(x.id) && !ids.includes(x.id)) ids.push(x.id);
+  const ids = (plan[ahora.fecha] || []).filter(x => x != null);
+  const ultima = (await env.DB.prepare('SELECT MAX(n) AS n FROM correcciones').all()).results[0]?.n || 0;   // la última corrección (1 fila): /dia/mias la usa
   let banco = [];
   if (ids.length) {
     const r = await env.DB.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all();
     banco = r.results.map(x => JSON.parse(x.j));
-    // Las de hoy van sin la respuesta ni la explicación: se dan al responder (/dia/responder). Mañana llegan enteras.
-    const hoy = new Set(plan[ahora.fecha] || []);
-    for (const q of banco) if (hoy.has(q.id)) for (const k of SOLUCION) delete q[k];
+    // Sin la respuesta ni la explicación: se dan al responder (/dia/responder) y, desde mañana, por /dia/mias.
+    for (const q of banco) for (const k of SOLUCION) delete q[k];
   }
   return JSON.stringify({ hoy: ahora.fecha, hora: ahora.hora, plan, banco, c: ultima });
 }
@@ -77,10 +70,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cabeceras(req), 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type, authorization, x-firebase-appcheck', 'access-control-max-age': '86400' } });
     if (url.pathname === '/salud') return json(req, { ok: true, servicio: 'test-bombero-api', hora: new Date().toISOString() });
     if (url.pathname === '/datos' && req.method === 'GET') {
-      const ahora = madrid(reloj());
-      const desde = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('desde') || '') ? url.searchParams.get('desde') : '';
-      const c = /^\d{1,9}$/.test(url.searchParams.get('c') || '') ? +url.searchParams.get('c') : null;
-      return new Response(await datosDe(env, ahora, desde, c, reloj()), { headers: cabeceras(req) });
+      return new Response(await datosDe(env, madrid(reloj()), reloj()), { headers: cabeceras(req) });
     }
     // Preguntas del desempate: las de la semana, solo con el desempate abierto. ?practica=1: las de la última semana ya cerrada.
     // Si a una semana le faltan las suyas, valen las últimas que haya: así el desempate siempre se puede jugar.
