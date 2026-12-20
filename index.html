@@ -1008,8 +1008,8 @@ header .tabs a[href="#perfil"]:has(.aro)::before,header .tabs a[href="#perfil"][
 /* Portada de Hoy: la frase grande y fina y el botón en píldora, como Empezar de Test */
 .start>p{font:400 22px/1.3 var(--bt);letter-spacing:-.01em}.start>p b{font-weight:600}
 .start .go.go2{width:min(100%,300px);min-height:52px;padding:0 28px;border-radius:26px;font:500 18px var(--bt);letter-spacing:0;text-transform:none;background:var(--nvac);box-shadow:none}.start .go.go2:hover{transform:none;box-shadow:none;filter:brightness(1.08)}.start .go.go2::before,.start .go.go2::after{display:none}
-/* (20/12) Preguntas, respuestas y explicaciones no se pueden seleccionar ni copiar. Monkey (tarjetas propias), campos y códigos sí. */
-#app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#app .monkey-app,#app :is(input,textarea,[contenteditable],code){-webkit-user-select:text;user-select:text}
+/* (20/12) Preguntas, respuestas y explicaciones no se pueden seleccionar ni copiar. En Monkey, las tarjetas de los mazos de Pedro tampoco (.mk-sc; dentro de la tarjeta lo hace sinCopia en monkey/main.js); las propias, los campos y los códigos sí. */
+#app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#app .monkey-app,#app :is(input,textarea,[contenteditable],code){-webkit-user-select:text;user-select:text}#app .monkey-app .mk-sc,#app .monkey-app .mk-sc *{-webkit-user-select:none;user-select:none}
 /* Fallos, Parecidos, Erratas y Normas: líneas finas en vez de cajas, títulos sin negrita y etiquetas sin mayúsculas */
 .tj-stage .tj-q{font-weight:400;font-size:24px}
 .tj-empty{border:0;border-block:1px solid var(--line);border-radius:0;padding:22px 2px}
@@ -3035,7 +3035,7 @@ if((location.hash==='#tarjetas'||opoDeHash(location.hash.slice(1)))&&NAME&&lsGet
 /* (3/12) Arranque inmediato: se pinta con la última copia guardada de las preguntas y el calendario (si trae las de hoy) y,
    a la vez, se descargan las actuales; si han cambiado, se cambian por debajo y se repinta (no a mitad de una pregunta). */
 /* (20/12) Copiar o cortar dentro de la web no lleva nada al portapapeles (salvo en Monkey, campos y códigos). */
-for(const t of['copy','cut'])document.addEventListener(t,e=>{const n=e.target.nodeType===1?e.target:e.target.parentElement;if(n?.closest('#app')&&!n.closest('.monkey-app,input,textarea,[contenteditable],code'))e.preventDefault()});
+for(const t of['copy','cut'])document.addEventListener(t,e=>{const n=e.target.nodeType===1?e.target:e.target.parentElement;if(n?.closest('.mk-sc')||n?.closest('#app')&&!n.closest('.monkey-app,input,textarea,[contenteditable],code'))e.preventDefault()});
 /* (11/12) Las preguntas vienen del servidor de Cloudflare (/datos): el calendario entero, pero solo las preguntas cuyas horas ya han llegado.
    La copia guardada se completa con lo nuevo (?desde=último día visto) para no bajar otra vez lo que ya se tiene. */
 const bmIdb=(mode,fn)=>new Promise((res,rej)=>{const o=indexedDB.open('bm-cache',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onerror=()=>rej(o.error);
