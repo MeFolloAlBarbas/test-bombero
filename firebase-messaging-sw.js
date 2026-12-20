@@ -42,7 +42,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.endsWith('.enc') || url.pathname.includes('/firestore')) return;
+  if (url.pathname.endsWith('.enc') || url.pathname.includes('/firestore') || url.pathname.startsWith('/api/')) return;   // /api: el servidor, nunca de la caché
   const isNavigation = request.mode === 'navigate' || request.destination === 'document';
   const isAppStatic = /\.(?:js|mjs|css|json|webmanifest|png|webp|svg|ico|woff2?|aff|dic)$/i.test(url.pathname) || url.pathname.endsWith('/');
   if (!isNavigation && !isAppStatic) return;

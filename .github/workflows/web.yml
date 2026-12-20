@@ -1,5 +1,6 @@
-name: Web (Cloudflare)
-# Publica la web en el Worker test-bombero-web (mefolloalbarbas.es). GitHub Pages sigue publicando la dirección vieja, que hace de puente.
+name: Web (Firebase Hosting)
+# 20/12: mefolloalbarbas.es la sirve Firebase Hosting (Google), con /api/… reenviado al servidor por la función `api` (functions/).
+# GitHub Pages sigue publicando lo mismo como reserva. Antes era el Worker test-bombero-web de Cloudflare (bloqueo de LaLiga, 19/12).
 on:
   push:
     branches: [main]
@@ -9,19 +10,19 @@ concurrency: { group: web, cancel-in-progress: true }
 jobs:
   publicar:
     runs-on: ubuntu-latest
-    env:
-      WRANGLER_SEND_METRICS: 'false'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npm i -g wrangler@4.173.1
       # Lo mismo que publica GitHub Pages, sin lo que solo sirve para trabajar. En 404.html las rutas pasan de /test-bombero/ a /.
       - name: Preparar
         run: |
           rsync -a --exclude-from=- ./ _web/ <<'X'
           .git*
           .github
+          .firebaserc
+          firebase.json
+          functions
           _web
           web
           servidor
@@ -32,15 +33,15 @@ jobs:
           firestore.rules
           package*.json
           __pycache__
+          CNAME
           X
-          cp web/_headers _web/_headers
           sed -i 's#/test-bombero/#/#g' _web/404.html
-          test -f _web/index.html && test -f _web/temario.html && test ! -e _web/servidor
+          test -f _web/index.html && test -f _web/temario.html && test ! -e _web/servidor && test ! -e _web/functions
       - name: Publicar
-        working-directory: web
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: wrangler deploy
+        env: { FIREBASE_SA: '${{ secrets.FIREBASE_SA }}' }
+        run: |
+          printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx -y firebase-tools@16.0.1 deploy --only hosting,functions --project test-bombero-7268b --non-interactive --force
       - name: Comprobar
-        run: sleep 10 && for p in / /traer.html /monkey/main.js /__/auth/handler.js; do curl -fsSL -o /dev/null -w "$p %{http_code}\n" "https://test-bombero-web.pedro-ireneo.workers.dev$p"; done
+        run: sleep 10 && for p in / /traer /monkey/main.js /api/salud; do curl -fsSL -o /dev/null -w "$p %{http_code}\n" "https://test-bombero-7268b.web.app$p"; done
