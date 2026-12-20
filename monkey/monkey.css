@@ -736,3 +736,12 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .monkey-app .mk-sc .mk-sc-nota{margin:0 6px;font-size:13px;color:var(--mut,#777)}
 .monkey-app .mk-sc #mk-transfer-status:empty{display:none}
 .monkey-app .mk-sc-fin{flex:none;margin-left:auto;padding-left:8px;font-size:14px;font-weight:600;color:var(--nvac,#2f6f73)}
+/* Pantalla completa en el móvil, inmersiva (Pedro, 20/12): solo la tarjeta, la barra fina y los botones de nota; arriba, iconos pequeños sin marco. */
+@media(max-width:600px){#monkey-root:is(:fullscreen,[data-fs="1"]){padding:max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom))}
+#monkey-root:is(:fullscreen,[data-fs="1"]) :is(.mk-study-top>strong,.mk-varia,.mk-session-line,.mk-pdeck){display:none!important}
+#monkey-root:is(:fullscreen,[data-fs="1"]) .mk-study-top{flex-wrap:nowrap!important;margin:0 0 2px!important}
+#monkey-root:is(:fullscreen,[data-fs="1"]) .mk-study-top :is(.mk-icon,.mk-back){width:34px;height:34px;min-height:34px;padding:0;border:0!important;background:transparent!important;box-shadow:none!important;opacity:.6}
+#monkey-root:is(:fullscreen,[data-fs="1"]) .mk-study-top .mk-icon svg{width:19px;height:19px}
+#monkey-root:is(:fullscreen,[data-fs="1"]) .mk-progress{margin:2px 4px 6px}
+#monkey-root:is(:fullscreen,[data-fs="1"]) .mk-card-area{padding:4px 4px;border-radius:16px}
+#monkey-root:is(:fullscreen,[data-fs="1"]) .mk-content-frame{height:calc(100vh - 150px);height:calc(100dvh - 150px)}}

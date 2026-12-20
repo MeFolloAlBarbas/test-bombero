@@ -21,4 +21,4 @@ test('con respuesta corta, el esquema va al lado y la tabla debajo',()=>{const p
   assert.match(ficha(p+'<img class="grande" src="monkey-media:esq_a.jpg" style="max-width: min(92%, 380px);">'),/<div class="lado ancho">/);
   assert.doesNotMatch(ficha(p+'<img class="grande" src="monkey-media:tab_a.png" style="max-width: min(92%, 480px);">'),/class="lado/);
   assert.doesNotMatch(ficha(p+'<img class="grande" src="esq_b.jpg" style="max-width: min(92%, 640px);">'),/class="lado/);});
-test('cabecera sin subtítulo (Agua Fría, 20/12)',()=>{const h=ficha('AFCH<br><br>A qué parte?<hr id=answer>Precipitación');assert.match(h,/<header><b>AFCH<\/b><\/header><div class="q">A qué parte\?/);assert.doesNotMatch(h,/<span><\/span>/);});
+test('cabecera sin subtítulo (Agua Fría, 20/12)',()=>{const h=ficha('AFCH<br><br>A qué parte?<hr id=answer>Precipitación');assert.match(h,/<header><b>AGUA FRÍA DE CONSUMO HUMANO<\/b><\/header><div class="q">A qué parte\?/);assert.doesNotMatch(h,/<span><\/span>/);});

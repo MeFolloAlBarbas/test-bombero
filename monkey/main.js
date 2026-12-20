@@ -2160,7 +2160,7 @@ function progressHTML(counts){const scope=sesion.ambito.size?sesion.ambito:null,
   if(dg)return `<div class="mk-progress"><div class="mk-pbar g-${dg} done${!cg?' keep':''}" style="--d:${-(now-celebrateAt)}ms" title="${GROUP_NAME[dg]}: terminadas"><i style="width:100%"></i></div></div>`;
   const bars=(cg?[cg]:[]).map(g=>{const left=counts?.[g]||0,total=done[g]+left,p=total?Math.min(1,done[g]/total):0;
     return `<div class="mk-pbar g-${g}${total?'':' empty'}" title="${GROUP_NAME[g]}: ${done[g]} terminadas hoy, quedan ${left}"><i style="width:${(p*100).toFixed(1)}%"></i></div>`;}).join('');
-  return `${sub?`<div class="mk-pdeck">${esc(sub.name)}</div>`:''}<div class="mk-progress">${bars}</div>`;}
+  return `${sub?`<div class="mk-pdeck">${esc(sinAlfa(sub.name))}</div>`:''}<div class="mk-progress">${bars}</div>`;}
 function dayNumbers(){const rs=todayReviews(null),n=rs.length+(cache.remoteDaily?.[todayKey()]||0),ok=rs.filter(r=>r.grade==='good').length;/* Difícil también cuenta como fallo en el % de aciertos (8/12) */let t=0;const ts=rs.map(r=>Number(r.answeredAt)).sort((a,b)=>a-b);for(let i=1;i<ts.length;i++){const g=ts[i]-ts[i-1];if(g<5*60e3)t+=g;}
   const dom=rs.filter(r=>(r.intervalMs||0)>=dominada()*DAY_MS&&r.fromPhase!=='new').length;return {n,ok:rs.length?Math.round(100*ok/rs.length):0,min:Math.round(t/60e3),dom};}
 // De lo respondido en otro dispositivo solo llega cuántas son: con eso, el % y los minutos de aquí engañarían (Pedro, 16/12: «357 tarjetas, 11 %, 0 min»).

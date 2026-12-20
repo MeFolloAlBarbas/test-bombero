@@ -9,12 +9,14 @@ function nota(h){const m=/^\*\s*(?:(Por qué|Ojo|Truco|Dudosa|En la intervenció
   return m[1]?`<div class="n con${/^(Ojo|Dudosa)$/.test(m[1])?' ojo':''}${m[1].length>8?' largo':''}"><b>${m[1]}</b><span>${inicial(m[2])}</span></div>`:`<div class="n">${inicial(m[2])}</div>`;}
 // Las tablas y los esquemas anchos van a todo el ancho; las fotos, a su tamaño.
 const imagenes=h=>h.replace(/(?:<br\s*\/?>\s*)+(?=<img)/g,'').replace(/(<img[^>]*) style="max-width: ?min\(92%(?:, ?(\d+)px)?[^"]*"/g,(m,i,px)=>i+(px?` data-ancha="${px}"`:' data-ancha')).replace(/(<img[^>]*) style="max-height: ?260px;[^"]*"/g,'$1');
+// Cabeceras escritas en siglas: se ven con el nombre entero, como el resto (Pedro, 20/12).
+const SIGLAS={AFCH:'AGUA FRÍA DE CONSUMO HUMANO'};
 // Devuelve null si la tarjeta no lleva la cabecera de los mazos α: se pinta como siempre.
 export function ficha(html){
   const [del,...resto]=String(html||'').split(/<hr id="?answer"?\s*\/?>/),c=/^\s*([^<]+)<br\s*\/?>(?:<span style="font-size: ?14px;[^"]*">([\s\S]*?)<\/span>)?(?:<br\s*\/?>)+([\s\S]*)$/.exec(del);
   // Sin subtítulo (p. ej. «AFCH<br><br>…»), solo si la cabecera es corta y en mayúsculas: así no se toma la pregunta por cabecera.
   if(!c||c[2]==null&&(c[1].trim().length>40||/\p{Ll}/u.test(c[1])))return null;
-  let s=`<header><b>${c[1]}</b>${c[2]?`<span>${c[2].replace(/(?:&nbsp;|\s|\u00a0)+/g,' ')}</span>`:''}</header><div class="q">${imagenes(c[3])}</div>`;
+  let s=`<header><b>${SIGLAS[c[1].trim()]||c[1]}</b>${c[2]?`<span>${c[2].replace(/(?:&nbsp;|\s|\u00a0)+/g,' ')}</span>`:''}</header><div class="q">${imagenes(c[3])}</div>`;
   if(resto.length){let det=resto.join('<hr>').trim(),n=/(?:<br\s*\/?>)+<div style="max-width: ?40em;[^"]*">([\s\S]*)<\/div>$/.exec(det)
     // Nota escrita a mano en el editor (sin su bloque): la última línea que empieza por «* ».
     // Puede quedar dentro del bloque de la respuesta o de la foto: se saca y se cierran esos bloques antes.
