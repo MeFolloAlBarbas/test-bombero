@@ -11,10 +11,10 @@
 // base(): la base de datos abierta. reglas: lo que deciden los ajustes (reparto, techo, límite de nuevas); ver REGLAS en main.js.
 // El orden, los intervalos y los contadores no se deciden aquí: están en core.js y planner.js.
 // Pruebas en tests/sesion.test.js, con la base de datos de verdad en memoria.
-import { classifyCard, createOperationId, deferTask, localDayKey, orderTaskQueue, respondidaTrasTarea, tareaCaducada } from './core.js?v=1797767332';
-import { closePriorSessions, createDailySession, getAll, getOne, getTasksForSession, markIntroducedAtomic, pendientesDe, putOne, saveAnswerAtomic } from './storage.js?v=1797767332';
-import { estimateObservedCosts } from './planner.js?v=1797767332';
-import { faltaTexto } from './plataforma.js?v=1797767332';
+import { classifyCard, createOperationId, deferTask, localDayKey, orderTaskQueue, respondidaTrasTarea, tareaCaducada } from './core.js?v=1797792541';
+import { closePriorSessions, createDailySession, getAll, getOne, getTasksForSession, markIntroducedAtomic, pendientesDe, putOne, saveAnswerAtomic } from './storage.js?v=1797792541';
+import { estimateObservedCosts } from './planner.js?v=1797792541';
+import { faltaTexto } from './plataforma.js?v=1797792541';
 
 // Con «todas las nuevas» no se crean miles de tareas de golpe: se van añadiendo de tanda en tanda (los contadores muestran todas).
 export const TANDA_NUEVAS = 40;
