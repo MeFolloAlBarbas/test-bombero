@@ -3,7 +3,7 @@ const c=(k,t)=>`<span style="color: rgb(${{a:'255, 255, 127',z:'170, 255, 255',m
 const del=q=>`GAS NATURAL<br><span style="font-size: 14px; color: #9a9a9a;">Redes &nbsp;/&nbsp; Presiones</span><br><br>${q}`;
 const notas=(...n)=>'<br>'.repeat(10)+`<div style="max-width: 40em; margin: 0 auto;">${n.map(x=>`<i>${x}</i>`).join('<br>')}</div>`;
 const letras=h=>h.replace(/<header>|<\/(header|div|b|span)>/g,' ').replace(/ data-n="(\d+)">/g,'>$1. ').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/(^|\s)[-*](?=\s)/g,' ').replace(/[\s:]+/g,'').toLowerCase();
-test('lo que no es de un mazo α se pinta como siempre',()=>{for(const h of ['','Hola',null,'<div>TEMA</div><hr id=answer>Respuesta','TEMA<br><br><br>Pregunta<hr id=answer>Respuesta'])assert.equal(ficha(h),null);});
+test('lo que no es de un mazo α se pinta como siempre',()=>{for(const h of ['','Hola',null,'<div>TEMA</div><hr id=answer>Respuesta','Pregunta suelta<br><br>Más<hr id=answer>Respuesta'])assert.equal(ficha(h),null);});
 test('no se pierde ni una palabra',()=>{const L='<div style="display: table; margin: 0 auto; text-align: left; min-width: min(20.0em, 92%);">';
   for(const h of [del('Qué es?'),del('Qué es?')+'<hr id=answer>'+c('z','230&nbsp;V')+notas('* Por qué: el '+c('m','neutro')+' va a tierra.','* Ojo: entre 2 fases hay 400&nbsp;V.','* En la intervención: cortar.','* Dato suelto.'),
     del('Qué 2?')+`<hr id="answer">${L}<div style="margin: 0.45em 0;">- ${c('z','Uno')}</div><div style="margin: 0.45em 0;">2. Dos</div><div style="margin: 0.1em 0;">Sin guion</div></div><br><img src="monkey-media:a.png" style="max-height: 260px; max-width: 70%;">`,
@@ -21,3 +21,4 @@ test('con respuesta corta, el esquema va al lado y la tabla debajo',()=>{const p
   assert.match(ficha(p+'<img class="grande" src="monkey-media:esq_a.jpg" style="max-width: min(92%, 380px);">'),/<div class="lado ancho">/);
   assert.doesNotMatch(ficha(p+'<img class="grande" src="monkey-media:tab_a.png" style="max-width: min(92%, 480px);">'),/class="lado/);
   assert.doesNotMatch(ficha(p+'<img class="grande" src="esq_b.jpg" style="max-width: min(92%, 640px);">'),/class="lado/);});
+test('cabecera sin subtítulo (Agua Fría, 20/12)',()=>{const h=ficha('AFCH<br><br>A qué parte?<hr id=answer>Precipitación');assert.match(h,/<header><b>AFCH<\/b><\/header><div class="q">A qué parte\?/);assert.doesNotMatch(h,/<span><\/span>/);});
