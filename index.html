@@ -2040,7 +2040,7 @@ try{document.fonts&&document.fonts.ready.then(()=>{if(document.getElementById('h
 function day(k){
   run=null;homeBtn.hidden=true;window.scrollTo(0,0);
   const now=madrid(),today=k===now.key,past=k<now.key;
-  if(dow(k)===0||k>now.key){app.innerHTML=`<p class="empty">${dow(k)===0?'Los domingos no hay preguntas.':'Ese día todavía no ha llegado.'}</p>`;return}
+  if(dow(k)===0||k!==now.key){app.innerHTML=`<p class="empty">${dow(k)===0?'Los domingos no hay preguntas.':past?'Solo se pueden ver las preguntas de hoy.':'Ese día todavía no ha llegado.'}</p>`;return}
   const rows=hrs(k).map(h=>{
     const s=slot(k,h),q=s.q,locked=today&&abre(h)>now.hour;
     if(!q)return `<div class="slot lk"><div class="sh"><span class="hr">${hlab(h)}</span><span class="st lk">Sin publicar</span></div></div>`;
@@ -2076,7 +2076,7 @@ function day(k){
 function dayRes(k){return Dia.clasesDia(S.daily[k],FIXED[k],byId)}
 // Día con preguntas anterior o siguiente (sin domingos, sin pasar de hoy ni del primer día).
 function diaVecino(k,dir){const now=madrid().key,first=[S.start||now,...Object.keys(S.daily)].sort()[0];let t=parse(k);
-  for(let i=0;i<14;i++){t+=dir*864e5;const x=keyOf(t);if(x>now||x<first)return null;if(dow(x)!==0&&hasDay(x))return x}return null}
+  for(let i=0;i<14;i++){t+=dir*864e5;const x=keyOf(t);if(x!==now)return null /* (20/12) solo hoy */;if(dow(x)!==0&&hasDay(x))return x}return null}
 // ←/→ pasan de día en la vista de un día
 document.addEventListener('keydown',e=>{if(!location.hash.startsWith('#dia-')||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||''))return;if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const b=document.getElementById(e.key==='ArrowLeft'?'dPrev':'dNext');if(b&&!b.disabled){e.preventDefault();b.click()}});
 
@@ -2090,7 +2090,7 @@ function history(){
   const html=semanas.map(m=>{const ds=weekDays(m).slice(0,6);let tot=0,hay=false;
     const tiles=ds.map((k,i)=>{if(k>now||k<first||!hasDay(k))return `<div class="hd-day vac"><span class="hd-w">${L[i]} ${+k.slice(8)}</span></div>`;
       const rs=dayRes(k),nt=netaDay(k),hoy=k===now,resp=rs.filter(x=>x!=='no').length;hay=true;tot+=nt;if(!hoy){dias++;suma+=nt}
-      return `<button class="hd-day${hoy?' hoy':''}" data-k="${k}" aria-label="${nice(k)}: ${fmt(nt)} netas, ${resp} de ${rs.length} respondidas"><span class="hd-w">${hoy?'Hoy':`${L[i]} ${+k.slice(8)}`}</span><b class="${nt<0?'neg':''}">${fmt(nt)}</b><span class="hd-dots">${rs.map(r=>`<i class="${r}"></i>`).join('')}</span></button>`}).join('');
+      return `<${hoy?'button':'div'} class="hd-day${hoy?' hoy':''}"${hoy?` data-k="${k}"`:''} aria-label="${nice(k)}: ${fmt(nt)} netas, ${resp} de ${rs.length} respondidas"><span class="hd-w">${hoy?'Hoy':`${L[i]} ${+k.slice(8)}`}</span><b class="${nt<0?'neg':''}">${fmt(nt)}</b><span class="hd-dots">${rs.map(r=>`<i class="${r}"></i>`).join('')}</span></${hoy?'button':'div'}>`}).join('');
     if(!hay)return '';
     const f=ds.find(k=>k>=first&&k<=now)||m,u=[...ds].reverse().find(k=>k<=now)||ds[5];
     return `<section class="hd-sem"><h3><span>Semana del ${+f.slice(8)} ${MESES[+f.slice(5,7)-1].slice(0,3)} al ${+u.slice(8)} ${MESES[+u.slice(5,7)-1].slice(0,3)}</span><b class="${tot<0?'neg':''}">${fmt(tot)} netas</b></h3><div class="hd-grid">${tiles}</div></section>`}).join('');
