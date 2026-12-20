@@ -40,6 +40,7 @@ jobs:
       - name: Publicar
         env: { FIREBASE_SA: '${{ secrets.FIREBASE_SA }}' }
         run: |
+          npm ci --prefix functions --no-audit --no-fund
           printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           npx -y firebase-tools@16.0.1 deploy --only hosting,functions --project test-bombero-7268b --non-interactive --force
