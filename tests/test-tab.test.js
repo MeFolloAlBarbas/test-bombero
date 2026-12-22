@@ -85,7 +85,7 @@ test('servidor: la tanda siguiente no repite nada de la anterior, ni falladas, n
   const u=await e(10,N+DIA);assert.ok(!ids(u).some(x=>ids(t).includes(x)),'pasada la medianoche, tampoco la última tanda');
   const w=await e(20,N+2*DIA);assert.ok(falla.every(x=>ids(w).includes(x)));});
 test('servidor: las rápidas no adelantan Hoy ni el desempate; primero las nuevas, después las falladas',async()=>{
-  for(let i=1;i<=id;i++)sq.prepare('INSERT INTO rapidas VALUES (?,?)').run(i,JSON.stringify({id:i,t:'da igual',q:`R${i}`,o:['a','b','c'],c:i%3}));
+  for(let i=1;i<=id;i++)sq.prepare('INSERT INTO rapidas VALUES (?,?)').run(i,JSON.stringify({id:i,t:'da igual',q:`R${i}`,o:['a','b','c'],c:i%3}));sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
   const res=n=>({de:n}),de=[...sq.prepare("SELECT id FROM preguntas WHERE json_extract(j,'$.t')='EPI'").all()].map(x=>x.id),R=de.filter(x=>reservada({id:x})),L=de.filter(x=>!reservada({id:x}));
   sq.prepare('INSERT INTO desempate VALUES (?,?)').run('2026-12-07',JSON.stringify([res(R[0])]));sq.prepare('INSERT INTO desempate VALUES (?,?)').run('2026-12-14',JSON.stringify([res(R[1])]));
   const T=AHORA,r=await pide(9,'/rapidas',{temas:['EPI'],n:50},T);assert.deepEqual(new Set(ids(r)),new Set([...L,R[0]]),'de la reserva, solo la de una semana ya jugada');

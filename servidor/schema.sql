@@ -75,3 +75,6 @@ CREATE TABLE IF NOT EXISTS desistimientos (pid TEXT NOT NULL, t INTEGER NOT NULL
 CREATE TABLE IF NOT EXISTS indice (t TEXT NOT NULL, m TEXT NOT NULL, ids TEXT NOT NULL, esp TEXT NOT NULL, fuera TEXT NOT NULL, PRIMARY KEY (t, m));
 INSERT INTO indice SELECT t, m, json_group_array(id), json_group_array(id) FILTER (WHERE e), json_group_array(id) FILTER (WHERE f) FROM (SELECT id, json_extract(j, '$.t') AS t, IFNULL(json_extract(j, '$.src.m'), '') AS m,
   COALESCE(json_extract(j, '$.int'), json_extract(j, '$.ex'), json_extract(j, '$.dib'), json_extract(j, '$.ded')) IS NOT NULL AS e, json_extract(j, '$.fuera') IS NOT NULL AS f FROM (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM indice)) CROSS JOIN preguntas) WHERE t IS NOT NULL GROUP BY t, m;
+-- Lo mismo para las rápidas: una fila por tema con sus números, en vez de leer las 5.000.
+CREATE TABLE IF NOT EXISTS indice_rap (t TEXT PRIMARY KEY, ids TEXT NOT NULL);
+INSERT INTO indice_rap SELECT json_extract(j, '$.t') AS t, json_group_array(id) FROM (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM indice_rap)) CROSS JOIN rapidas GROUP BY t;

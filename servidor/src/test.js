@@ -87,12 +87,12 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       if (!temas.every(t => TEMAS.includes(t))) throw new Fallo(400, 'Elige algún tema.');
       if (!CUANTAS_RAP.includes(b.n)) throw new Fallo(400, 'Elige cuántas preguntas.');
       const lunes = new Date(Date.parse(fecha + 'T00:00:00Z') - (new Date(fecha + 'T00:00:00Z').getUTCDay() + 6) % 7 * 864e5).toISOString().slice(0, 10);
-      const [{ tema, libre }, g, todas, jugadas] = await Promise.all([porTemaDe(env, fecha, ahora), db.prepare('SELECT j, dia, n FROM rap_vistas WHERE pid = ?1').bind(y.pid).first(), db.prepare('SELECT id FROM rapidas').all(),
+      const [{ tema, libre }, g, todas, jugadas] = await Promise.all([porTemaDe(env, fecha, ahora), db.prepare('SELECT j, dia, n FROM rap_vistas WHERE pid = ?1').bind(y.pid).first(), db.prepare('SELECT ids FROM indice_rap').all(),
         db.prepare("SELECT json_extract(p.value, '$.de') AS id FROM desempate, json_each(desempate.j) p WHERE semana < ?1").bind(lunes).all()]);
       const hoy = g?.dia === fecha ? g.n : 0;
       if (!dueno && hoy + b.n > TOPE_RAP) throw new Fallo(429, 'Has llegado al máximo de rápidas de hoy. Mañana puedes seguir.');
       const v = JSON.parse(g?.j || '{}'), pasadas = new Set(jugadas.results.map(x => x.id)), quiere = new Set(temas.length ? temas : TEMAS), porTema = new Map(), azar = Math.random;
-      for (const { id } of todas.results) { const t = tema.get(id); if (quiere.has(t) && (libre.has(id) || pasadas.has(id))) { if (!porTema.has(t)) porTema.set(t, []); porTema.get(t).push([id in v ? 1 + v[id] : 0, azar(), id]); } }
+      for (const id of todas.results.flatMap(x => JSON.parse(x.ids))) { const t = tema.get(id); if (quiere.has(t) && (libre.has(id) || pasadas.has(id))) { if (!porTema.has(t)) porTema.set(t, []); porTema.get(t).push([id in v ? 1 + v[id] : 0, azar(), id]); } }
       const colas = [...porTema.values()].map(L => L.sort((p, q) => p[0] - q[0] || p[1] - q[1])), ids = [];
       // Una de cada tema por vuelta; dentro de cada vuelta, los temas en orden distinto.
       while (ids.length < b.n && colas.some(L => L.length)) for (const L of colas.sort(() => azar() - .5)) if (L.length && ids.length < b.n) ids.push(L.shift()[2]);
