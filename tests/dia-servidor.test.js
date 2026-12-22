@@ -81,7 +81,9 @@ test('/dia/mias: solo las pasadas que respondió esa persona, enteras; desde y c
   assert.deepEqual((await pide(5,'/mias',null,{ahora:MAN})).banco.map(q=>q.id).sort((x,y)=>x-y),suyas('p5'),'cada uno, solo lo suyo');assert.equal(suyas('p5').includes(15),false);
   assert.deepEqual((await pide(4,'/mias?desde=2026-12-17&c='+m.c,null,{ahora:MAN})).banco,[],'ya la tiene');
   sq.prepare('INSERT INTO correcciones (id) VALUES (15)').run();sq.prepare('INSERT INTO correcciones (id) VALUES (16)').run();
-  assert.deepEqual((await pide(4,'/mias?desde=2026-12-17&c='+m.c,null,{ahora:MAN})).banco.map(q=>q.id),[15],'vuelve la suya corregida, no la de otro');});
+  assert.deepEqual((await pide(4,'/mias?desde=2026-12-17&c='+m.c,null,{ahora:MAN})).banco.map(q=>q.id),[15],'vuelve la suya corregida, no la de otro');
+  const q=/'(SELECT DISTINCT id FROM dia_resp[^']*correcciones[^']*)'/.exec(fs.readFileSync(new URL('../servidor/src/dia.js',import.meta.url),'utf8'))[1];
+  assert.match(sq.prepare('EXPLAIN QUERY PLAN '+q).all('p4','2026-12-17',0).map(x=>x.detail).join(),/LIST SUBQUERY/,'las correcciones se leen una vez, no una por respuesta (22/12: D1 cortó el servidor)');});
 
 test('/dia/historia: una vez, solo días antes del 21/12 de semanas en las que ya estaba en el ranking',async()=>{
   const daily={[AYER]:{9:{id:1,a:1,t:1}},'2026-12-08':{9:{id:99,a:0,t:1}}};

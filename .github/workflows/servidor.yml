@@ -5,6 +5,8 @@ on:
     branches: [cloudflare-prueba, main]
     paths: ['servidor/**', 'dia.js', 'ranking.js', 'test-reglas.js', 'temario/mazos/**', 'scripts/mazos-servidor.mjs', '.github/workflows/servidor.yml']
   workflow_dispatch:
+    inputs:
+      sin_tablas: { type: boolean, default: false, description: 'No tocar la base de datos (por ejemplo, con las lecturas del día agotadas)' }
 concurrency: { group: servidor, cancel-in-progress: false }
 jobs:
   desplegar:
@@ -35,6 +37,7 @@ jobs:
           test -n "$id"
           sed -i "s/__D1_ID__/$id/" wrangler.toml
       - name: Tablas
+        if: ${{ !inputs.sin_tablas }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
