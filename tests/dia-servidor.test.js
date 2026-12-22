@@ -8,7 +8,7 @@ const prep=s=>({s,a:[],bind(...a){return {...this,a}},async all(){return {result
 const env={DB:{prepare:prep,async batch(L){for(const p of L)await p.run();}}};
 // Miércoles 16/12 a las 12:30 en Madrid: abiertas las de 9 a 12. Ayer, martes, completo.
 const AHORA=Date.UTC(2026,11,16,11,30),HOY='2026-12-16',AYER='2026-12-15';
-const Q=id=>({id,t:'ACS',d:'normal',q:'P'+id,o:['a','b','c'],o4:'d',c:id%3,que:'Q'+id,porque:'X'+id,ojo:'O'+id,rec:'R'+id,ta:'T'+id,f:'F'});
+const Q=id=>({id,t:'ACS',d:'normal',q:'P'+id,o:['a','b','c'],o4:'d',c:id%3,que:'Q'+id,porque:'X'+id,ojo:'O'+id,rec:'R'+id,ta:'T'+id,fallo:['E0','E1','E2'],f:'F'});
 for(let id=1;id<=24;id++)sq.prepare('INSERT INTO preguntas VALUES (?,?)').run(id,JSON.stringify(Q(id)));
 sq.prepare('INSERT INTO plan VALUES (?,?)').run(AYER,JSON.stringify([1,2,3,4,5,6,7,8,9,10,11,12]));
 sq.prepare('INSERT INTO plan VALUES (?,?)').run(HOY,JSON.stringify([13,14,15,16,17,18,19,20,21,22,23,24]));
@@ -28,7 +28,7 @@ async function pide(n,ruta,datos,{ahora=AHORA,est=200,yo='p'+n}={}){const h={aut
 test('/datos: solo las de hoy, sin respuesta ni explicación; las de ayer ya no',async()=>{
   const d=await (await srv.fetch(new Request('https://x/datos'),env,{},()=>AHORA)).json(),por=new Map(d.banco.map(q=>[q.id,q]));
   assert.deepEqual([13,14,15,16].map(id=>por.has(id)),[true,true,true,true]);assert.equal(por.has(17),false,'las 13:00 aún no');
-  for(const id of [13,16])for(const k of ['c','que','porque','ojo','rec','ta'])assert.equal(k in por.get(id),false,`${id}.${k}`);
+  for(const id of [13,16])for(const k of ['c','que','porque','ojo','rec','ta','fallo'])assert.equal(k in por.get(id),false,`${id}.${k}`);
   assert.equal(por.get(13).q,'P13');assert.equal(por.get(13).o4,'d');assert.equal(por.has(1),false);});
 
 test('responder: solo hoy, con la hora abierta, una vez; devuelve la solución',async()=>{
@@ -37,7 +37,7 @@ test('responder: solo hoy, con la hora abierta, una vez; devuelve la solución',
   await pide(1,'/responder',{dia:HOY,hora:9,o:7},{est:400});
   await pide(1,'/responder',{dia:HOY,hora:30,o:0},{est:400});
   const r=await pide(1,'/responder',{dia:HOY,hora:9,o:1});   // la 13: correcta 1
-  assert.equal(r.e.a,1);assert.equal(r.e.id,13);assert.deepEqual(r.sol,{c:1,que:'Q13',porque:'X13',ojo:'O13',rec:'R13',ta:'T13'});
+  assert.equal(r.e.a,1);assert.equal(r.e.id,13);assert.deepEqual(r.sol,{c:1,que:'Q13',porque:'X13',ojo:'O13',rec:'R13',ta:'T13',fallo:['E0','E1','E2']});
   const otra=await pide(1,'/responder',{dia:HOY,hora:9,o:2});assert.equal(otra.ya,true);assert.equal(otra.e.a,1,'vale la primera');
   const b=await pide(1,'/responder',{dia:HOY,hora:10,o:null});assert.equal(b.e.a,null);
   const g=await pide(1,'');assert.deepEqual(Object.keys(g.e).sort(),['10','9']);assert.equal(g.sol[13].c,1);assert.equal(g.sol[14].c,2);
