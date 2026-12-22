@@ -188,3 +188,13 @@ test('una semana con respuestas sin su solución no se manda ni tapa la de la nu
   const docs=[{id:'pid1',n:'Ana',w:{[M]:{neta:2,resp:2}}}];assert.equal(en('2026-12-02').conMiFila(docs,M,{id:'pid1',n:'Ana',semana:w[M]}),docs);
   assert.equal(Ranking.semanas(S,()=>undefined)[M].falta,true,'tampoco si falta la pregunta entera');
   assert.equal(Ranking.semanas(S,id=>({id,c:0}))[M].falta,undefined);});
+
+test('limpieza de semanas viejas: queda quien ganó, las rayas y la corona no cambian, y la actual y la pasada siguen enteras',async()=>{
+  const {limpia,aplica}=await import('../scripts/ranking-limpia.mjs');let s=9;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+  const S=['2026-11-16','2026-11-23','2026-11-30','2026-12-07','2026-12-14','2026-12-21','2026-12-28','2027-01-04'],p={};
+  for(let i=0;i<40;i++){const weeks={};for(const m of S)if(rnd()<.8)weeks[m]={neta:Math.floor(rnd()*12),resp:1+Math.floor(rnd()*60),ok:3,ans:{1:'o',2:'x1'},...(rnd()<.3?{des:{fin:true,pts:Math.floor(rnd()*5),mejor:2,fallos:1}}:{})};p['p'+i]={nombre:'N'+i,weeks};}
+  const R=en('2027-01-05'),docs=x=>Object.entries(x).map(([id,v])=>({id,n:v.nombre,w:v.weeks})),v=x=>{const {corona,rayas}=R.victorias(docs(x));return [[...corona].sort(),[...rayas].sort()]};
+  const q=aplica(p,limpia(p,R));assert.deepEqual(v(q),v(p));assert.deepEqual(limpia(q,R),[],'la segunda vez no hay nada que quitar');
+  for(const id in p)for(const m of S){const a=p[id].weeks[m],b=q[id].weeks[m];if(m>='2026-12-28')assert.deepEqual(b,a);else if(a&&m<'2026-12-21')assert.ok(b,'el servidor aún ve que estuvo');if(b&&m<'2026-12-28')assert.equal(b.ans,undefined);}
+  assert.ok(JSON.stringify(q).length<JSON.stringify(p).length*.55);
+});

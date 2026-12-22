@@ -15,8 +15,14 @@ on:
         description: 'Solo contar los documentos (casi no gasta cuota)'
         type: boolean
         default: false
+      ranking:
+        description: 'Ranking: medir o limpiar (sin copia)'
+        type: choice
+        options: ['no', 'medir', 'limpiar']
+        default: 'no'
 jobs:
   copia:
+    if: ${{ !inputs.ranking || inputs.ranking == 'no' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -45,3 +51,16 @@ jobs:
           name: copia
           path: copia.tar.enc
           retention-days: 90
+  # Semanas viejas del ranking (scripts/ranking-limpia.mjs): cada domingo, solo si la copia ha salido bien.
+  ranking:
+    needs: copia
+    if: ${{ !cancelled() && !inputs.solo_contar && (needs.copia.result == 'success' || inputs.ranking == 'medir' || inputs.ranking == 'limpiar') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock firebase-admin@12.7.0
+      - env: { FIREBASE_SA: '${{ secrets.FIREBASE_SA }}' }
+        run: node scripts/ranking-limpia.mjs ${{ inputs.ranking == 'medir' && 'no' || 'si' }}
