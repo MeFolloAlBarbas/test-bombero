@@ -56,6 +56,9 @@ export function elegir({ tipo, temas, n, porTema, vistas = {}, recientes = [], a
   for (let k = 0; r.length < n && con.some(t => colas.get(t).length); k++) { const x = colas.get(con[k % con.length]).shift(); if (x !== undefined) r.push(x); }
   return baraja(r, azar);
 }
+// Rápidas (22/12/2026): una línea, tres opciones muy cortas y sin explicación. Salen de los mismos datos que el banco (mismo número de pregunta).
+// Las que vienen de una pregunta guardada para Hoy son del desempate: aquí entran cuando ya se ha jugado su semana.
+export const CUANTAS_RAP = [25, 50];
 // a: la opción elegida de cada pregunta o null; c: la buena. Cada fallo resta un tercio de un acierto.
 export function corregir(a, c) {
   let ok = 0, ko = 0; a.forEach((x, i) => { if (x != null) x === c[i] ? ok++ : ko++; });

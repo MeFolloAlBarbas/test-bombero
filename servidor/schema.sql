@@ -31,6 +31,9 @@ CREATE TABLE IF NOT EXISTS test_tandas (id INTEGER PRIMARY KEY AUTOINCREMENT, pi
 CREATE INDEX IF NOT EXISTS test_tandas_pid ON test_tandas (pid, dia);
 CREATE TABLE IF NOT EXISTS test_vistas (pid TEXT PRIMARY KEY, j TEXT NOT NULL);
 -- Accesos pagados (18/12/2026): los escribirá solo el aviso firmado de Stripe, nunca la web. producto: 'mazos' o 'test'; hasta: ms.
+-- Rápidas (22/12/2026): id = la pregunta del banco de la que sale. Las carga el repo de datos. rap_vistas: {id: 1 si la última vez la acertó, 0 si no}.
+CREATE TABLE IF NOT EXISTS rapidas (id INTEGER PRIMARY KEY, j TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS rap_vistas (pid TEXT PRIMARY KEY, j TEXT NOT NULL, dia TEXT NOT NULL, n INTEGER NOT NULL);
 -- Los accesos que da el administrador a mano (maz_acceso, test_acceso) siguen igual y no caducan.
 CREATE TABLE IF NOT EXISTS licencias (pid TEXT NOT NULL, producto TEXT NOT NULL, hasta INTEGER NOT NULL, ref TEXT, PRIMARY KEY (pid, producto));
 -- Open (18/12/2026): examen gratis el último sábado de cada mes. ids: las 95 en el orden del examen (90 y 5 de reserva); anuladas: posiciones (0-89).

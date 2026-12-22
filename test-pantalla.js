@@ -1,7 +1,7 @@
-// Pestaña Test (17/12/2026): simulacro de 90 y preguntas por temas. Qué preguntas tocan y cuánto puntúan lo decide el servidor
+// Pestaña Test (17/12/2026): simulacro de 90, preguntas por temas y rápidas. Qué preguntas tocan y cuánto puntúan lo decide el servidor
 // (servidor/src/test.js) con las reglas de test-reglas.js; aquí se elige, se responde y se repasa.
 // La tanda abierta vive en este navegador y se guarda en cada respuesta; si al acabar no hay conexión, queda en cola y se envía después.
-import {BLOQUES,TEMAS,CUANTAS,MINUTOS,PREGUNTAS,corregir} from './test-reglas.js?v=1797954506';
+import {BLOQUES,TEMAS,CUANTAS,CUANTAS_RAP,MINUTOS,PREGUNTAS,corregir} from './test-reglas.js?v=1797954506';
 
 const L='ABC',ic=(d,w=24)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IZ=ic('<path d="m15 5-7 7 7 7"/>'),DE=ic('<path d="m9 5 7 7-7 7"/>'),X=ic('<path d="M6 6l12 12M18 6 6 18"/>'),OK=ic('<path d="m5 12 5 5 9-10"/>',16),CH=ic('<path d="m9 6 6 6-6 6"/>',18),FL=ic('<path d="M6 21V4h12l-2.5 4L18 12H6"/>'),MP=ic('<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',20);
@@ -36,7 +36,7 @@ export function crear(h){
   // Cada 20 s se guarda el reloj: si el navegador se cierra de golpe, no se regala ni se pierde tiempo.
   setInterval(()=>{if(desde){para();anda()}},20000);
   document.addEventListener('visibilitychange',()=>document.hidden?para():(anda(),aqui()&&envia()));addEventListener('pagehide',para);
-  function deja(){para();pausada=false;document.body.classList.remove('tt-r','tt-f');document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove());if(vista!=='portada'){vista='portada';R=null}}
+  function deja(){if(RP){apunta();clearTimeout(RP.t);RP=null}para();pausada=false;document.body.classList.remove('tt-r','tt-f');document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove());if(vista!=='portada'){vista='portada';R=null}}
   addEventListener('hashchange',()=>{if(!aqui())deja()});
 
   function ventana(html,titulo){const d=document.createElement('dialog');d.className='tt-d';d.dataset.noswipe='';if(titulo)d.setAttribute('aria-label',titulo);d.innerHTML=html;d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d}
@@ -47,8 +47,9 @@ export function crear(h){
   // ----- Portada
   const medias=r=>{const sim=r.tipo==='sim',n=contestadas(r),F=Object.entries(BLOQUES).map(([g,T])=>{const l=r.qs.map((q,i)=>q.t in T?i:-1).filter(i=>i>=0),v=l.filter(i=>r.a[i]!==null).length;return [g,l.length,v]}).filter(f=>f[1]);
     return `<section class="tt-hr"><div>${cifra(String(n),gira)}<p class="tt-su">de ${r.qs.length} contestadas${sim?`, quedan <b id="ttQ">${reloj(queda(r))}</b>`:''}</p>${sim?'':`<p class="tt-su">${esc(nombre(r))}</p>`}</div><div class="tt-co"><button type="button" class="btn" id="ttSigue">Seguir</button><button type="button" class="btn sec" id="ttTira">Descartar</button></div></section>${bloques(F.map(([g,n,v])=>[g,`${n} ${n===1?'pregunta':'preguntas'}`,v*100/n,v+'/'+n]))}`};
-  const pct=T=>{let ok=0,n=0;for(const t of T){const x=M.d?.temas?.[t];if(x){ok+=x[0];n+=x[1]}}return n?Math.round(ok*100/n):null};
-  function bloque([g,T]){T=Object.keys(T);const k=T.filter(t=>SEL.has(t)).length,ab=ABR.has(g),p=pct(T);
+  const pctDe=T=>{let ok=0,n=0;for(const t of T){const x=M.d?.temas?.[t];if(x){ok+=x[0];n+=x[1]}}return n?Math.round(ok*100/n):null};
+  const pct=pctDe;
+  function bloque([g,T]){T=Object.keys(T);const k=T.filter(t=>SEL.has(t)).length,ab=ABR.has(g),pct=T=>ap==='rap'?null:pctDe(T),p=pct(T);
     const bar=x=>x===null?'':`<u style="--v:${x}%"></u><em>${x} %</em>`;
     return `<div class="tt-bq"><div><button type="button" class="to" data-to="${g}" role="checkbox" aria-checked="${k===T.length?'true':k?'mixed':'false'}" aria-label="Todo ${g}"><span class="tt-cx">${OK}</span></button><button type="button" class="ab" data-g="${g}" aria-expanded="${ab}"><span>${g}<small>${k?`${k} de ${T.length} temas`:T.length+' temas'}</small></span>${bar(p)}${CH}</button></div>${ab?`<ul>${T.map(t=>`<li><button type="button" data-t="${t}" role="checkbox" aria-checked="${SEL.has(t)}"><span class="tt-cx">${OK}</span><span>${t}</span>${bar(pct([t]))}</button></li>`).join('')}</ul>`:''}</div>`}
   // Lo que cae en el examen, por bloques, con tu porcentaje de aciertos.
@@ -58,16 +59,16 @@ export function crear(h){
   function ultima(A){const u=A[A.length-1],p=A[A.length-2];if(!u)return `<h3 class="tt-no">${PREGUNTAS} preguntas<br>${MINUTOS} minutos</h3><p class="tt-su">Cada fallo resta 0,33</p>`;
     const d=p?Math.round(notaDe(u)*100)-Math.round(notaDe(p)*100):0,q=p&&(p.dia===u.dia?'el anterior':'el '+fecha(p.dia));
     return cifra(nota(notaDe(u)),gira)+`<p class="tt-su">${!p?fecha(u.dia):d?`<b${d>0?' class="mas"':''}>${nota(Math.abs(d)/100)} ${d>0?'más':'menos'}</b> que ${q}`:'Igual que '+q}</p>`}
-  function portada(){vista='portada';const sim=ap==='sim',r=M[ap],N=CUANTAS(SEL.size),antes=[...M.d?.antes||[]].reverse();if(!N.includes(M.aj.n))M.aj.n=20;
-    raiz(`<h2 class="sr">Test</h2><div class="seg" role="group" aria-label="Test">${[['sim','Simulacro'],['tema','Por temas']].map(([k,t])=>`<button type="button" data-ap="${k}" class="${ap===k?'on':''}" aria-pressed="${ap===k}">${t}</button>`).join('')}</div>`+
+  function portada(){vista='portada';const sim=ap==='sim',rap=ap==='rap',r=M[ap],N=rap?CUANTAS_RAP:CUANTAS(SEL.size),antes=[...M.d?.antes||[]].reverse();if(rap&&!N.includes(M.aj.nr))M.aj.nr=25;if(!rap&&!N.includes(M.aj.n))M.aj.n=20;
+    raiz(`<h2 class="sr">Test</h2><div class="seg" role="group" aria-label="Test">${[['sim','Simulacro'],['tema','Por temas'],['rap','Rápidas']].map(([k,t])=>`<button type="button" data-ap="${k}" class="${ap===k?'on':''}" aria-pressed="${ap===k}">${t}</button>`).join('')}</div>`+
     (sim?(r?medias(r):`<section class="tt-hr"><div>${ultima(antes)}</div><div class="tt-co"><button type="button" class="btn" id="ttEm">Empezar</button></div></section>${antes.length>1?linea(antes):''}${examen()}`)
-    :r?medias(r):`<div class="tt-pt"><aside class="tt-aj"><div class="tt-mo" data-aj="modo" role="group" aria-label="Modo">${[['practica','Práctica','Ves la respuesta al contestar'],['simulacro','Simulacro','No ves la respuesta hasta terminar']].map(([v,t,d])=>`<button type="button" data-v="${v}" aria-pressed="${M.aj.modo===v}"><i aria-hidden="true"></i><span>${t}<small>${d}</small></span></button>`).join('')}</div><div class="tt-nu"><span>Preguntas</span>${interruptor('n',N.map(x=>[x,x]),'Cuántas preguntas')}</div>
-      <div class="tt-tb${SEL.size?'':' no'}"><span role="status">${!SEL.size?'Elige los temas':SEL.size===1?esc([...SEL][0]):SEL.size+' temas'}${SEL.size?`<small>${M.aj.n} preguntas</small>`:''}</span><button type="button" class="btn" id="ttEm" ${SEL.size?'':'disabled'}>Empezar</button></div></aside>
-      <section class="tt-pn"><h3 class="tt-h">Temas${pct(TEMAS)===null?'':'<span>Aciertos</span>'}</h3>${Object.entries(BLOQUES).map(bloque).join('')}</section></div>`));
+    :r?medias(r):`<div class="tt-pt"><aside class="tt-aj">${rap?'<p class="tt-su tt-ra">Las que falles vuelven al final.</p>':`<div class="tt-mo" data-aj="modo" role="group" aria-label="Modo">${[['practica','Práctica','Ves la respuesta al contestar'],['simulacro','Simulacro','No ves la respuesta hasta terminar']].map(([v,t,d])=>`<button type="button" data-v="${v}" aria-pressed="${M.aj.modo===v}"><i aria-hidden="true"></i><span>${t}<small>${d}</small></span></button>`).join('')}</div>`}<div class="tt-nu"><span>Preguntas</span>${interruptor(rap?'nr':'n',N.map(x=>[x,x]),'Cuántas preguntas')}</div>
+      <div class="tt-tb${SEL.size||rap?'':' no'}"><span role="status">${!SEL.size?(rap?'Todos los temas':'Elige los temas'):SEL.size===1?esc([...SEL][0]):SEL.size+' temas'}${SEL.size||rap?`<small>${rap?M.aj.nr:M.aj.n} preguntas</small>`:''}</span><button type="button" class="btn" id="ttEm" ${SEL.size||rap?'':'disabled'}>Empezar</button></div></aside>
+      <section class="tt-pn"><h3 class="tt-h">Temas${rap||pct(TEMAS)===null?'':'<span>Aciertos</span>'}</h3>${Object.entries(BLOQUES).map(bloque).join('')}</section></div>`));
     if(M.d)gira=false;const re=s=>{const y=scrollY;portada();scrollTo(0,y);$(s)?.focus({preventScroll:true})},con=(a,f)=>$$(`[${a}]`).forEach(b=>b.onclick=()=>f(b.getAttribute(a),b));
-    con('data-ap',k=>{ap=k;re(`[data-ap=${k}]`);scrollTo(0,0)});con('data-v',(v,b)=>{const k=b.closest('[data-aj]').dataset.aj;M.aj[k]=k==='n'?+v:v;guarda();re(`[data-aj=${k}] [data-v="${v}"]`)});
+    con('data-ap',k=>{ap=k;re(`[data-ap=${k}]`);scrollTo(0,0)});con('data-v',(v,b)=>{const k=b.closest('[data-aj]').dataset.aj;M.aj[k]=k[0]==='n'?+v:v;guarda();re(`[data-aj=${k}] [data-v="${v}"]`)});
     con('data-g',g=>{ABR.has(g)?ABR.delete(g):ABR.add(g);re(`[data-g="${g}"]`)});con('data-to',g=>{const T=Object.keys(BLOQUES[g]),q=T.every(t=>SEL.has(t));T.forEach(t=>q?SEL.delete(t):SEL.add(t));re(`[data-to="${g}"]`)});con('data-t',t=>{SEL.has(t)?SEL.delete(t):SEL.add(t);re(`[data-t="${t}"]`)});
-    const e=$('#ttEm');if(e)e.onclick=()=>empieza(e,sim);if(!r)return;
+    const e=$('#ttEm');if(e)e.onclick=()=>rap?rapidas(e):empieza(e,sim);if(!r)return;
     $('#ttSigue').onclick=()=>abre(r);const d=$('#ttTira');d.onclick=()=>{if(!d.dataset.s){d.dataset.s=1;d.textContent='¿Descartar?';return}delete M[ap];guarda();portada()}}
   async function empieza(b,sim){if(ocup)return;ocup=true;b.disabled=true;
     const aj={...M.aj},temas=sim?[]:TEMAS.filter(t=>SEL.has(t));
@@ -75,6 +76,29 @@ export function crear(h){
       const x={id:r.id,tipo:sim?'sim':'tema',modo:sim?'simulacro':aj.modo,temas,qs:r.preguntas,ord:r.preguntas.map(()=>[0,1,2].sort(()=>Math.random()-.5)),a:Array(n).fill(null),i:0,vis:[],dud:[],...(sim&&{s:MINUTOS*60})};
       M[x.tipo]=x;SEL.clear();guarda();if(aqui())abre(x)}
     catch(e){h.aviso(e.message);b.disabled=false}ocup=false}
+
+  // ----- Rápidas: se responde, se ve la buena y pasa sola. Las falladas vuelven al final hasta acertarlas. No se guardan a medias.
+  let RP=null;
+  async function rapidas(b){if(ocup)return;ocup=true;b.disabled=true;const temas=TEMAS.filter(t=>SEL.has(t)),n=M.aj.nr;
+    try{const r=await h.api('/rapidas',{temas,n});RP={temas,qs:r.preguntas,cola:r.preguntas.map((_,i)=>i),v:{},ord:[0,1,2]};if(aqui()){vista='rap';otra()}}
+    catch(e){h.aviso(e.message);b.disabled=false}ocup=false}
+  const RAP=()=>RP.qs[RP.cola[0]],bien=()=>RP.qs.filter(q=>RP.v[q.id]===1).length;
+  function otra(){if(!RP.cola.length)return finRap();RP.ya=null;RP.ord=[0,1,2].sort(()=>Math.random()-.5);pintaRap();scrollTo(0,0)}
+  function pintaRap(){const q=RAP(),n=RP.qs.length,hechas=n-new Set(RP.cola).size,ya=RP.ya!==null;
+    raiz(`<div class="tt-q"><div class="tt-rt"><button type="button" id="ttX" aria-label="Salir">${X}</button><b aria-label="${hechas} de ${n}">${hechas} <span>/ ${n}</span></b><span></span></div><div class="tt-rp" aria-hidden="true"><i style="transform:scaleX(${hechas/n})"></i></div>
+      <p class="tt-rm">${esc(q.t)}</p><p class="enun">${esc(q.q)}</p><div class="tt-op" id="ttOp">${RP.ord.map((o,k)=>`<button type="button" class="op${ya?' rv'+(o===q.c?' okc':o===RP.ya?' koc':''):''}" data-o="${o}" ${ya?'aria-disabled="true"':''}><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}</span></button>`).join('')}</div>
+      <p class="sr" role="status">${ya?(RP.ya===q.c?'Correcta':'La buena es '+esc(q.o[q.c])):''}</p></div>`,'ra');document.body.classList.add('tt-r');
+    $('#ttX').onclick=dejaRap;$$('#ttOp .op').forEach(b=>b.onclick=e=>{e.stopPropagation();RP.ya===null?elige(+b.dataset.o):sigue()});if(ya)$('.tt-q').onclick=sigue}
+  // Acertada, pasa casi al momento; fallada, da tiempo a leer la buena. Un toque o cualquier atajo la adelanta.
+  function elige(o){const q=RAP(),ok=o===q.c;RP.ya=o;if(!(q.id in RP.v))RP.v[q.id]=ok?1:0;pintaRap();RP.t=setTimeout(sigue,ok?450:1800)}
+  function sigue(){clearTimeout(RP?.t);if(!RP||vista!=='rap'||RP.ya===null)return;const i=RP.cola.shift();if(RP.ya!==RP.qs[i].c)RP.cola.push(i);otra()}
+  function apunta(){if(RP&&Object.keys(RP.v).length){M.vr={...M.vr,...RP.v};guarda()}enviaRap()}
+  async function enviaRap(){if(enviaRap.va||!M.vr)return;enviaRap.va=true;const v=M.vr;try{await h.api('/rapidas/vistas',{v});if(M.vr===v)delete M.vr;guarda()}catch(e){if(e.estado===400){delete M.vr;guarda()}}enviaRap.va=false}
+  function dejaRap(){apunta();clearTimeout(RP.t);RP=null;deja();portada();scrollTo(0,0)}
+  function finRap(){apunta();vista='fin';const n=RP.qs.length,b=bien(),mal=RP.qs.filter(q=>RP.v[q.id]===0);
+    raiz(`<button type="button" class="tt-vu" id="ttVolver">${IZ}Volver a Test</button><section class="tt-hr"><div>${cifra(String(b),true)}<p class="tt-su">de ${n} a la primera</p></div><div class="tt-co"><button type="button" class="btn" id="ttEm">Otras ${n}</button></div></section>
+      ${mal.length?`<h3 class="tt-h">Para repasar</h3><ul class="tt-rl">${mal.map(q=>`<li><span>${esc(q.q)}</span><b>${esc(q.o[q.c])}</b></li>`).join('')}</ul>`:''}`);document.body.classList.remove('tt-r');scrollTo(0,0);
+    $('#ttVolver').onclick=()=>{RP=null;portada();scrollTo(0,0)};$('#ttEm').onclick=e=>rapidas(e.currentTarget)}
 
   // ----- Respondiendo
   function abre(r){R=r;vista='resp';anda();pregunta()}
@@ -106,9 +130,10 @@ export function crear(h){
   const pasa=k=>vista==='fin'?salta(k):ir(R.i+k);
   // Atajos: 1, 2 y 3 responden; las flechas cambian de pregunta.
   document.addEventListener('keydown',e=>{if(vista==='portada'||!aqui()||document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey||e.repeat&&!e.key.startsWith('Arrow'))return;
+    if(vista==='rap'){if(RP.ya!==null){if(/^(1|2|3|Enter| |ArrowRight)$/.test(e.key)){e.preventDefault();sigue()}}else if(/^[123]$/.test(e.key)){e.preventDefault();elige(RP.ord[e.key-1])}return}if(RP)return;
     if(e.key==='ArrowLeft')pasa(-1);else if(e.key==='ArrowRight')pasa(1);else if(vista==='fin')return;else if(e.key==='1'||e.key==='2'||e.key==='3')responde(R.ord[R.i][e.key-1]);else return;e.preventDefault()});
   let t0=null;app.addEventListener('touchstart',e=>{t0=aqui()&&e.target.closest('.tt-q')&&e.touches.length===1?e.touches[0]:null},{passive:true});
-  app.addEventListener('touchend',e=>{if(!t0||vista==='portada')return;const t=e.changedTouches[0],x=t.clientX-t0.clientX;if(Math.abs(x)>70&&Math.abs(t.clientY-t0.clientY)<45)pasa(x<0?1:-1)},{passive:true});
+  app.addEventListener('touchend',e=>{if(!t0||vista==='portada'||RP)return;const t=e.changedTouches[0],x=t.clientX-t0.clientX;if(Math.abs(x)>70&&Math.abs(t.clientY-t0.clientY)<45)pasa(x<0?1:-1)},{passive:true});
 
   // ----- Resultado
   function entrega(){const r=R;document.querySelectorAll('dialog.tt-d').forEach(d=>d.close());desde=0;delete M[r.tipo];M.envios.push({id:r.id,a:r.a});guarda();vista='fin';r.i=Math.max(0,r.a.findIndex((a,i)=>a!==r.qs[i].c));resultado();scrollTo(0,0);envia(r)}
@@ -139,7 +164,7 @@ export function crear(h){
   async function refresca(){try{const d=await h.api('');if(!d.acceso){deja();return h.sinAcceso()}const nuevo=JSON.stringify(d)!==JSON.stringify(M.d);M.d=d;guarda();if(nuevo&&aqui()&&vista==='portada'&&!document.querySelector('dialog[open]')&&!ocup){const y=scrollY;portada();scrollTo(0,y)}}catch(e){if(!M.d&&aqui()&&vista==='portada')h.aviso(e.message)}}
   return {
     // Abrir la pestaña. Si ya está puesta (la web se repinta sola al conectar), no se toca lo que se está haciendo.
-    abrir(){if($('.tt'))return;portada();scrollTo(0,0);envia().then(refresca)},
+    abrir(){if($('.tt'))return;portada();scrollTo(0,0);enviaRap();envia().then(refresca)},
     refresca,
   };
 }

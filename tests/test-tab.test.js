@@ -1,7 +1,7 @@
 // Pestaña Test: reglas (test-reglas.js), servidor (servidor/src/test.js, con SQLite real y Firebase simulado) y sus puntos para la carta.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';
 import '../progreso.js';import '../cartas.js';
-import srv from '../servidor/src/index.js';import {TOPE} from '../servidor/src/test.js';
+import srv from '../servidor/src/index.js';import {TOPE,TOPE_RAP} from '../servidor/src/test.js';
 import {BLOQUES,TEMAS,EN_ESPERA,CUANTAS,temaDe,reservada,cola,elegir,corregir,puntua} from '../test-reglas.js';
 
 test('el reparto suma 90 y lleva todos los temas del banco',()=>{
@@ -84,3 +84,13 @@ test('servidor: la tanda siguiente no repite nada de la anterior, ni falladas, n
   const t=await e(10,N);assert.deepEqual(new Set(ids(t)),new Set(ids(r)),'tema agotado: vuelve lo más antiguo, no la que se acaba de descartar');
   const u=await e(10,N+DIA);assert.ok(!ids(u).some(x=>ids(t).includes(x)),'pasada la medianoche, tampoco la última tanda');
   const w=await e(20,N+2*DIA);assert.ok(falla.every(x=>ids(w).includes(x)));});
+test('servidor: las rápidas no adelantan Hoy ni el desempate; primero las nuevas, después las falladas',async()=>{
+  for(let i=1;i<=id;i++)sq.prepare('INSERT INTO rapidas VALUES (?,?)').run(i,JSON.stringify({id:i,t:'da igual',q:`R${i}`,o:['a','b','c'],c:i%3}));
+  const res=n=>({de:n}),de=[...sq.prepare("SELECT id FROM preguntas WHERE json_extract(j,'$.t')='EPI'").all()].map(x=>x.id),R=de.filter(x=>reservada({id:x})),L=de.filter(x=>!reservada({id:x}));
+  sq.prepare('INSERT INTO desempate VALUES (?,?)').run('2026-12-07',JSON.stringify([res(R[0])]));sq.prepare('INSERT INTO desempate VALUES (?,?)').run('2026-12-14',JSON.stringify([res(R[1])]));
+  const T=AHORA,r=await pide(9,'/rapidas',{temas:['EPI'],n:50},T);assert.deepEqual(new Set(ids(r)),new Set([...L,R[0]]),'de la reserva, solo la de una semana ya jugada');
+  assert.deepEqual(Object.keys(r.preguntas[0]).sort(),['c','id','o','q','t']);assert.ok(r.preguntas.every(q=>q.t==='EPI'));
+  await pide(9,'/rapidas/vistas',{v:Object.fromEntries(L.map((x,i)=>[x,i<3?0:1]))});const s=ids(await pide(9,'/rapidas',{temas:['EPI'],n:25},T));assert.equal(s[0],R[0],'la nueva, primero');assert.deepEqual(new Set(s.slice(1,4)),new Set(L.slice(0,3)),'después, las falladas');
+  const m=await pide(9,'/rapidas',{temas:[],n:25},T);assert.ok(new Set(m.preguntas.map(q=>q.t)).size>20,'sin elegir tema, de todos');assert.ok(!ids(m).includes(fuera)&&!ids(m).includes(especial));
+  for(const x of [{temas:['Inventado'],n:25},{temas:[],n:10}])await pide(9,'/rapidas',x,T,400);for(const v of [{},{a:1},{1:2},[1]])await pide(9,'/rapidas/vistas',{v},T,400);await pide(3,'/rapidas',{temas:[],n:25},T,403).catch(()=>{});
+  for(let i=0;i<TOPE_RAP/50;i++)await pide(1,'/rapidas',{temas:[],n:50},T);await pide(1,'/rapidas',{temas:[],n:25},T,429);await pide(1,'/rapidas',{temas:[],n:25},T+DIA);});

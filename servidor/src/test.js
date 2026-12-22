@@ -1,7 +1,8 @@
 // Pestaña Test (17/12/2026): simulacros y preguntas por temas, solo para quien tiene acceso. El servidor elige las preguntas, las corrige
 // y recuerda qué ha visto cada uno. Las de Hoy que aún no han salido, y la reserva para Hoy, no se dan nunca.
 import { Fallo, quien, esAdmin } from './comunidad.js';
-import { TEMAS, PREGUNTAS, CUANTAS, temaDe, reservada, elegir, corregir, puntua } from '../../test-reglas.js';
+import { TEMAS, PREGUNTAS, CUANTAS, temaDe, reservada, CUANTAS_RAP, elegir, corregir, puntua } from '../../test-reglas.js';
+export const TOPE_RAP = 600;   // rápidas al día por persona
 export const TOPE = 300;   // preguntas al día por persona: estudiar cabe de sobra; llevarse el banco entero, no
 const NO_VIAJAN = ['src', 'dt', 'tq', 'ta', 'o4', 'int', 'ex', 'dib', 'ded', 'apl'];
 const dias = fecha => Math.round(Date.parse(fecha + 'T00:00:00Z') / 864e5);
@@ -14,12 +15,16 @@ export async function porTemaDe(env, fecha, ahora) {
   const [grupos, plan] = await Promise.all([env.DB.prepare('SELECT t, m, ids, esp, fuera FROM indice').all(), env.DB.prepare('SELECT fecha, ids FROM plan').all()]);
   const salida = new Set(), pendiente = new Set();
   for (const p of plan.results) for (const id of JSON.parse(p.ids)) (p.fecha < fecha ? salida : pendiente).add(id);
-  const porTema = new Map(TEMAS.map(t => [t, []])), tema = new Map();
+  const porTema = new Map(TEMAS.map(t => [t, []])), tema = new Map(), libre = new Set();   // libre: se puede estudiar en Rápidas sin adelantar Hoy ni el desempate
   for (const g of grupos.results) {
     const t = temaDe(g.t, g.m), esp = new Set(JSON.parse(g.esp)), fuera = new Set(JSON.parse(g.fuera));
-    for (const id of JSON.parse(g.ids)) { tema.set(id, t); if (!fuera.has(id) && !pendiente.has(id) && (salida.has(id) || !reservada({ id, ex: esp.has(id) }))) porTema.get(t)?.push(id); }
+    for (const id of JSON.parse(g.ids)) {
+      tema.set(id, t); if (fuera.has(id)) continue;
+      const r = reservada({ id, ex: esp.has(id) }); if (!r) libre.add(id);
+      if (!pendiente.has(id) && (salida.has(id) || !r)) porTema.get(t)?.push(id);
+    }
   }
-  return indice = { clave, db: env.DB, porTema, tema };
+  return indice = { clave, db: env.DB, porTema, tema, libre };
 }
 
 export async function atenderTest(req, env, { fecha, ahora, responder }) {
@@ -75,6 +80,32 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       const g = await db.prepare('UPDATE test_tandas SET ok = ?2, ko = ?3, puntuan = ?4, fin = ?5 WHERE id = ?1 AND ok IS NULL RETURNING id').bind(f.id, ok, ko, puntuan, fecha).first();
       if (g) await db.prepare('INSERT INTO test_vistas (pid, j) VALUES (?1, ?2) ON CONFLICT (pid) DO UPDATE SET j = json_patch(test_vistas.j, excluded.j)').bind(y.pid, JSON.stringify(nuevas)).run();
       return responder({ dia: fecha, puntuan, respondidas: ok + ko });
+    }
+    // Rápidas: primero las nuevas, después las falladas y al final las acertadas. Las guardadas para Hoy son del desempate hasta que se juega su semana.
+    if (ruta === '/rapidas') {
+      const temas = [...new Set(Array.isArray(b.temas) ? b.temas : [])];
+      if (!temas.every(t => TEMAS.includes(t))) throw new Fallo(400, 'Elige algún tema.');
+      if (!CUANTAS_RAP.includes(b.n)) throw new Fallo(400, 'Elige cuántas preguntas.');
+      const lunes = new Date(Date.parse(fecha + 'T00:00:00Z') - (new Date(fecha + 'T00:00:00Z').getUTCDay() + 6) % 7 * 864e5).toISOString().slice(0, 10);
+      const [{ tema, libre }, g, todas, jugadas] = await Promise.all([porTemaDe(env, fecha, ahora), db.prepare('SELECT j, dia, n FROM rap_vistas WHERE pid = ?1').bind(y.pid).first(), db.prepare('SELECT id FROM rapidas').all(),
+        db.prepare("SELECT json_extract(p.value, '$.de') AS id FROM desempate, json_each(desempate.j) p WHERE semana < ?1").bind(lunes).all()]);
+      const hoy = g?.dia === fecha ? g.n : 0;
+      if (!dueno && hoy + b.n > TOPE_RAP) throw new Fallo(429, 'Has llegado al máximo de rápidas de hoy. Mañana puedes seguir.');
+      const v = JSON.parse(g?.j || '{}'), pasadas = new Set(jugadas.results.map(x => x.id)), quiere = new Set(temas.length ? temas : TEMAS), porTema = new Map(), azar = Math.random;
+      for (const { id } of todas.results) { const t = tema.get(id); if (quiere.has(t) && (libre.has(id) || pasadas.has(id))) { if (!porTema.has(t)) porTema.set(t, []); porTema.get(t).push([id in v ? 1 + v[id] : 0, azar(), id]); } }
+      const colas = [...porTema.values()].map(L => L.sort((p, q) => p[0] - q[0] || p[1] - q[1])), ids = [];
+      // Una de cada tema por vuelta; dentro de cada vuelta, los temas en orden distinto.
+      while (ids.length < b.n && colas.some(L => L.length)) for (const L of colas.sort(() => azar() - .5)) if (L.length && ids.length < b.n) ids.push(L.shift()[2]);
+      if (!ids.length) throw new Fallo(404, 'Todavía no hay rápidas de esos temas.');
+      const r = await db.prepare('SELECT id, j FROM rapidas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all(), de = new Map(r.results.map(x => [x.id, x.j]));
+      await db.prepare("INSERT INTO rap_vistas (pid, j, dia, n) VALUES (?1, '{}', ?2, ?3) ON CONFLICT (pid) DO UPDATE SET n = CASE WHEN dia = excluded.dia THEN n ELSE 0 END + excluded.n, dia = excluded.dia").bind(y.pid, fecha, ids.length).run();
+      return responder({ preguntas: ids.map(id => { const { q, o, c } = JSON.parse(de.get(id)); return { id, t: tema.get(id), q, o, c }; }) });
+    }
+    if (ruta === '/rapidas/vistas') {
+      const v = b.v && typeof b.v === 'object' && !Array.isArray(b.v) ? Object.entries(b.v) : [];
+      if (!v.length || v.length > 500 || !v.every(([id, x]) => /^\d{1,6}$/.test(id) && (x === 0 || x === 1))) throw new Fallo(400, 'Datos no válidos.');
+      await db.prepare("INSERT INTO rap_vistas (pid, j, dia, n) VALUES (?1, ?2, ?3, 0) ON CONFLICT (pid) DO UPDATE SET j = json_patch(rap_vistas.j, excluded.j)").bind(y.pid, JSON.stringify(Object.fromEntries(v)), fecha).run();
+      return responder({ ok: true });
     }
     throw new Fallo(404, 'no encontrado');
   } catch (e) {
