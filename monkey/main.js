@@ -880,7 +880,7 @@ let adelanto=null,enCola=null;
 async function answerCurrent(grade,mas={}){if(busy&&adelanto&&revealed){enCola=grade;return;}if(busy||!currentCard||!sesion.fila)return;
   const ses=sesion.fila,card0=currentCard;typedAnswer=null;typedFor=null;busy=true;root?.querySelectorAll('.mk-rate').forEach(b=>b.disabled=true);try{
     const guarda=sesion.responder(grade,card0,{config:schedConfig(card0.id),...mas});guarda.catch(()=>{});
-    const prev=editing?null:sesion.prevista(card0);if(prev){currentCard=prev;revealed=false;if(pintaCara()){adelanto=prev.id;const g=curGroup();root.querySelectorAll('.mk-session-counts>span').forEach(s=>s.classList.toggle('cur',s.classList.contains(g)));/* el subrayado azul/rojo/verde cambia a la vez que la tarjeta */const m=$('.mk-study-controls',root);if(m)m.innerHTML=REVELAR;$('.mk-mia',root)?.remove();}else{currentCard=card0;revealed=true;}}
+    const prev=editing?null:sesion.prevista(card0);if(prev){currentCard=prev;revealed=false;if(pintaCara()){adelanto=prev.id;const g=curGroup();root.querySelectorAll('.mk-session-counts>span').forEach(s=>s.classList.toggle('cur',s.classList.contains(g)));const h=$('.mk-progress>i',root);if(h)h.className='g-'+g;/* el subrayado azul/rojo/verde y la barra cambian a la vez que la tarjeta */const m=$('.mk-study-controls',root);if(m)m.innerHTML=REVELAR;$('.mk-mia',root)?.remove();}else{currentCard=card0;revealed=true;}}
     const r=await guarda;
     if(r.enOtroSitio){await loadCache();if(sesion.fila===ses&&view==='study')await nextTask(grade==='again'?'good':grade);adelanto=enCola=null;busy=false;renderView();return;}   // vale la respuesta del otro dispositivo; se sigue sin más (Pedro, 22/12: el aviso no se entendía)
     sync?.schedule();if(r.repetida)await loadCache();else{noteAnswer(grade,r.guardado);apilaDeshacer({...r.deshacer,combo:prevCombo});}
@@ -2193,9 +2193,9 @@ function progressHTML(counts){const scope=sesion.ambito.size?sesion.ambito:null,
   lastBarGroup=cg;if(cg)finishedGroup=null;
   const dg=celebrate&&now-celebrateAt<CELEBRATE_MS?celebrate:!cg&&finishedGroup?finishedGroup:null;
   if(dg)return `<div class="mk-progress"><div class="mk-pbar g-${dg} done${!cg?' keep':''}" style="--d:${-(now-celebrateAt)}ms" title="${GROUP_NAME[dg]}: terminadas"><i style="width:100%"></i></div></div>`;
-  // Lo hecho hoy, apagado; detrás, lo que queda de cada color (Pedro, 22/12).
+  // Lo hecho hoy, del color de la tarjeta que tienes delante; detrás, en gris, lo que queda (Pedro, 22/12).
   const queda=['new','learning','review'].map(g=>[g,counts?.[g]||0]).filter(x=>x[1]),hecho=done.new+done.learning+done.review;
-  return `<div class="mk-progress" role="img" aria-label="${hecho} terminadas hoy; quedan ${queda.map(([g,n])=>n+' '+GROUP_NAME[g].toLowerCase()).join(', ')||'0'}">${[['hecho',hecho],...queda].filter(x=>x[1]).map(([g,n])=>`<i class="g-${g}" style="flex-grow:${n}"></i>`).join('')}</div>`;}
+  return `<div class="mk-progress" role="img" aria-label="${hecho} terminadas hoy; quedan ${queda.map(([g,n])=>n+' '+GROUP_NAME[g].toLowerCase()).join(', ')||'0'}"><i class="g-${cg}" style="flex-grow:${hecho}"></i><i style="flex-grow:${queda.reduce((a,x)=>a+x[1],0)}"></i></div>`;}
 function dayNumbers(){const rs=todayReviews(null),n=rs.length+(cache.remoteDaily?.[todayKey()]||0),ok=rs.filter(r=>r.grade==='good').length;/* Difícil también cuenta como fallo en el % de aciertos (8/12) */let t=0;const ts=rs.map(r=>Number(r.answeredAt)).sort((a,b)=>a-b);for(let i=1;i<ts.length;i++){const g=ts[i]-ts[i-1];if(g<5*60e3)t+=g;}
   const dom=rs.filter(r=>(r.intervalMs||0)>=dominada()*DAY_MS&&r.fromPhase!=='new').length;return {n,ok:rs.length?Math.round(100*ok/rs.length):0,min:Math.round(t/60e3),dom};}
 // De lo respondido en otro dispositivo solo llega cuántas son: con eso, el % y los minutos de aquí engañarían (Pedro, 16/12: «357 tarjetas, 11 %, 0 min»).
