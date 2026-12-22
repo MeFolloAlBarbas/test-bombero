@@ -132,3 +132,10 @@ dialog.tt-d{width:min(460px,calc(100vw - 24px));max-height:88dvh;padding:20px;bo
 .opn-ls b{text-align:center;font-weight:600}.opn-ls span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.opn-ls em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
 .opn-ve{border:0;background:none;color:var(--nvac);font-family:var(--bt);cursor:pointer;min-height:32px;text-decoration:underline;text-underline-offset:3px}
 .opn-ap{list-style:none;margin:12px 0 16px;padding:0;max-height:55vh;overflow:auto;text-align:left}.opn-ap li{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-top:1px solid var(--line)}.opn-ap small{color:var(--mut);white-space:nowrap}
+/* Demo (22/12): el acceso al pago. Fino debajo de la demo; en grande al acabarla o dejarla a medias */
+.tt-pga{display:flex;align-items:center;gap:14px;width:100%;margin-top:28px;padding:16px 16px 16px 20px;border:1px solid var(--line);border-radius:18px;background:var(--surf);color:var(--ink);text-align:left;text-transform:none;letter-spacing:0;font:600 16px/1.25 var(--bt);box-shadow:none;cursor:pointer}
+.tt-pga>span{flex:1;display:grid;gap:3px}.tt-pga small{font-weight:400;font-size:14px;color:var(--mut)}.tt-pga b{font-weight:600;white-space:nowrap}.tt-pga svg{flex:none;color:var(--mut)}
+@media(hover:hover){.tt-pga:hover{border-color:color-mix(in srgb,var(--nvac) 55%,var(--line))}}
+.tt-pg{margin-top:28px;padding:22px 20px 20px;border:1px solid color-mix(in srgb,var(--nvac) 45%,var(--line));border-radius:20px;background:var(--surf)}
+.tt-pg h3{margin:0 0 6px;font:600 22px/1.2 var(--bt)}.tt-pg p{margin:0 0 12px;color:var(--mut);font-size:15px;line-height:1.4}
+.tt-pg .tt-pgp{color:var(--ink);margin-bottom:16px}.tt-pg .tt-pgp b{font:300 30px/1 var(--bt);margin-right:4px}.tt-pg .btn{width:100%}

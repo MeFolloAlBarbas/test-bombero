@@ -94,3 +94,8 @@ test('servidor: las rápidas no adelantan Hoy ni el desempate; primero las nueva
   const m=await pide(9,'/rapidas',{temas:[],n:25},T);assert.ok(new Set(m.preguntas.map(q=>q.t)).size>20,'sin elegir tema, de todos');assert.ok(!ids(m).includes(fuera)&&!ids(m).includes(especial));
   for(const x of [{temas:['Inventado'],n:25},{temas:[],n:10}])await pide(9,'/rapidas',x,T,400);for(const v of [{},{a:1},{1:2},[1]])await pide(9,'/rapidas/vistas',{v},T,400);await pide(3,'/rapidas',{temas:[],n:25},T,403).catch(()=>{});
   for(let i=0;i<TOPE_RAP/50;i++)await pide(1,'/rapidas',{temas:[],n:50},T);await pide(1,'/rapidas',{temas:[],n:25},T,429);await pide(1,'/rapidas',{temas:[],n:25},T+DIA);});
+test('servidor: la demo son 20 fijas, iguales para todos y sin acceso, con su solución; nunca las de Hoy pendientes ni la reserva',async()=>{
+  const a=await pide(2,'/demo'),b=await pide(1,'/demo');assert.equal(a.preguntas.length,20);assert.deepEqual(ids(a),ids(b),'las mismas para todos y cada vez');
+  const q=a.preguntas[0];assert.ok('c' in q&&'porque' in q,'van con la solución');assert.ok(!('src' in q)&&!('o4' in q));
+  for(const x of a.preguntas)assert.ok(![especial,manana,hoy,fuera].includes(x.id)&&x.id%3!==0||x.id===ayer,x.id);
+  assert.ok(new Set(a.preguntas.map(x=>x.t)).size>=10,'repartidas por temas');});

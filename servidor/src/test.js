@@ -27,6 +27,21 @@ export async function porTemaDe(env, fecha, ahora) {
   return indice = { clave, db: env.DB, porTema, tema, libre };
 }
 
+// Demo (22/12/2026): 20 preguntas fijas, iguales para todos, para quien aún no tiene Test. Van con la solución (se corrigen en el
+// navegador y no cuentan para nada). Se eligen la primera vez con el reparto del simulacro (una de cada 4,5 del orden por temas) y se guardan.
+async function demo(env, fecha, ahora) {
+  const lee = async () => JSON.parse((await env.DB.prepare('SELECT ids FROM test_demo WHERE id = 1').first())?.ids || 'null');
+  let ids = await lee();
+  if (!ids) {
+    const sim = elegir({ tipo: 'sim', temas: [], n: PREGUNTAS, porTema: (await porTemaDe(env, fecha, ahora)).porTema });
+    await env.DB.prepare('INSERT INTO test_demo (id, ids) VALUES (1, ?1) ON CONFLICT DO NOTHING').bind(JSON.stringify(Array.from({ length: Math.min(20, sim.length) }, (_, i) => sim[Math.floor(i * sim.length / 20)]))).run();
+    ids = await lee();
+  }
+  const r = await env.DB.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all(), de = new Map();
+  for (const x of r.results) { const q = JSON.parse(x.j); q.t = temaDe(q.t, q.src?.m); for (const k of NO_VIAJAN) delete q[k]; de.set(q.id, q); }
+  return ids.filter(id => de.has(id)).map(id => de.get(id));
+}
+
 export async function atenderTest(req, env, { fecha, ahora, responder }) {
   try {
     const url = new URL(req.url), ruta = url.pathname.slice('/test'.length), db = env.DB;
@@ -40,6 +55,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       }
       return responder({ con: (await db.prepare('SELECT pid FROM test_acceso').all()).results.map(x => x.pid) });
     }
+    if (req.method === 'GET' && ruta === '/demo') return responder({ preguntas: await demo(env, fecha, ahora) });
     const hay = t => db.prepare(`SELECT 1 AS si FROM ${t} WHERE pid = ?1`).bind(y.pid).first();
     // Igual que en mazos.js: a quien tiene acceso dado solo se le pregunta a Firebase si es el administrador al abrir.
     const pagado = () => db.prepare("SELECT 1 AS si FROM licencias WHERE pid = ?1 AND producto = 'test' AND hasta > ?2").bind(y.pid, ahora).first();

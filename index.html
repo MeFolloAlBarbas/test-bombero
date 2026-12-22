@@ -934,6 +934,12 @@ button.cara{position:relative;min-height:0;padding:0;margin:0;border:0;backgroun
 .pf-lista>*+*{border-top:1px solid var(--line)}
 .pf-lista span{margin-left:auto;color:var(--mut);font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pf-rot{margin:22px 0 10px;font:600 13px var(--bt);letter-spacing:.02em;color:var(--mut)}
+/* Suscripción encima de la demo de Test o de Monkey (22/12): ventana centrada en el ordenador; en el móvil, hoja desde abajo */
+dialog.sus-d{width:min(460px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:22px 18px 16px;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);box-shadow:0 30px 60px -20px rgba(0,0,0,.5);overflow:auto;box-sizing:border-box}
+dialog.sus-d::backdrop{background:rgba(8,12,12,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+dialog.sus-d .sus-x{position:absolute;top:8px;right:8px;width:44px;height:44px;min-height:0;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:var(--mut);box-shadow:none}
+dialog.sus-d .pf-rot{margin-top:4px}
+@media(max-width:600px){dialog.sus-d{width:100%;max-width:100%;margin:auto 0 0;border-radius:22px 22px 0 0;border-bottom:0;padding-bottom:max(16px,env(safe-area-inset-bottom))}}
 .sus-seg{display:flex;gap:2px;padding:4px;margin-bottom:12px;border-radius:999px;background:var(--card)}
 .sus-seg button{flex:1;min-height:40px;border:0;border-radius:999px;background:none;color:var(--mut);font:600 14.5px var(--bt)}
 .sus-seg button[aria-checked=true]{background:var(--surf);color:var(--ink);box-shadow:var(--sh1)}
@@ -1612,7 +1618,11 @@ function paintTabs(){
   document.body.classList.toggle('sin-cab',OPOID==='madrid'&&cur!=='#inicio');
 }
 // Test (17/12): solo para quien tiene acceso. Con ella, Perfil sale de la barra del móvil y pasa a la foto, arriba a la derecha; en el ordenador sigue abajo en el menú.
-const conTest=()=>OPOID==='madrid'&&!!PIDT()&&lsGet('test-si')===PIDT(),PIDT=()=>PID||lsGet('pid');
+// Demo de Test (22/12): sin acceso, la pestaña enseña 20 preguntas de prueba y el acceso al pago. Hasta abrirla a todos, solo en el dispositivo
+// que entró con «?demo», igual que la de Monkey (Pedro, 22/12: «como monkey, pero aún no»).
+const DEMO_TEST=false;try{if(new URLSearchParams(location.search).has('demo'))localStorage.setItem('mk-demo','1')}catch(e){}
+const testSi=()=>!!PIDT()&&lsGet('test-si')===PIDT(),demoTest=()=>DEMO_TEST||(()=>{try{return localStorage.getItem('mk-demo')==='1'}catch(e){return false}})();
+const conTest=()=>OPOID==='madrid'&&!!PIDT()&&(testSi()||demoTest()),PIDT=()=>PID||lsGet('pid');
 const MQ_ANCHO=matchMedia('(min-width:1000px)');
 function ponPerfil(){const a=document.querySelector('header a[href="#perfil"]');if(!a)return;const t=document.getElementById('tabs'),fuera=conTest()&&!MQ_ANCHO.matches;document.body.classList.toggle('con-test',conTest());const p=fuera?t.parentNode:t;if(a.parentNode!==p)p.appendChild(a)}
 MQ_ANCHO.addEventListener('change',ponPerfil);
@@ -2395,24 +2405,31 @@ const SUS={mazos:['Tarjetas','9,90',['Todos los mazos del temario en Monkey','Lo
   ambos:['Las dos','14,90',['Todos los mazos del temario en Monkey','Simulacros de 90 preguntas y preguntas por temas','Los temas nuevos, cuando salgan, sin pagar más','Correcciones al día, sin hacer nada'],'Ahorras 2,90&nbsp;€ al mes']};
 const I_OK='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const I_CANDADO='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
-async function pintaSus(prot){const el=document.getElementById('pfSus');if(!el)return;const rot='<h3 class="pf-rot">Suscripción</h3>';el.innerHTML=rot+'<p class="note">Cargando…</p>';
+async function pintaSus(prot,el=document.getElementById('pfSus'),inicial='ambos'){if(!el)return;const rot='<h3 class="pf-rot">Suscripción</h3>';el.innerHTML=rot+'<p class="note">Cargando…</p>';
   let s;try{s=await pagoApi('')}catch(e){el.innerHTML=rot+`<p class="note">${esc(e.message)}</p>`;return}
-  const fecha=ms=>new Date(ms).toLocaleDateString('es-ES',{day:'numeric',month:'long'}),va=(b,ruta,datos)=>async()=>{b.disabled=true;try{const r=await pagoApi(ruta,datos);if(r.url)location.href=r.url;else{aviso('Hecho.');pintaSus(prot)}}catch(e){aviso(e.message);b.disabled=false}};
+  const fecha=ms=>new Date(ms).toLocaleDateString('es-ES',{day:'numeric',month:'long'}),va=(b,ruta,datos)=>async()=>{b.disabled=true;try{const r=await pagoApi(ruta,datos);if(r.url)location.href=r.url;else{aviso('Hecho.');pintaSus(prot,el,inicial)}}catch(e){aviso(e.message);b.disabled=false}};
   const L=s.licencias,ps=new Set(L.map(l=>l.producto));
   if(L.length){const p=ps.has('mazos')&&ps.has('test')?'ambos':[...ps][0],hasta=Math.min(...L.map(l=>l.hasta));
     el.innerHTML=rot+`<div class="sus-act"><div class="sus-cab"><b>${SUS[p][0]}</b><span class="sus-pill">Activa</span></div><p class="sus-ren">Pagado hasta el ${fecha(hasta)} · ${SUS[p][1]}&nbsp;€/mes</p>
       <button type="button" class="sus-fil" id="susPortal">Gestionar suscripción<span aria-hidden="true">›</span></button><button type="button" class="sus-fil rojo" id="susDes">Desistir del contrato<span aria-hidden="true">›</span></button></div>`;
-    const q=document.getElementById('susPortal');q.onclick=va(q,'/portal',{});
-    const d=document.getElementById('susDes');d.onclick=()=>confirmar(va(d,'/desistir',{}),'Se corta tu suscripción ahora y pierdes el acceso. Si aún tienes derecho a desistir, te devolvemos el dinero.','Volver','Desistir');return}
-  let elegido='ambos';
+    const q=el.querySelector('#susPortal');q.onclick=va(q,'/portal',{});
+    const d=el.querySelector('#susDes');d.onclick=()=>confirmar(va(d,'/desistir',{}),'Se corta tu suscripción ahora y pierdes el acceso. Si aún tienes derecho a desistir, te devolvemos el dinero.','Volver','Desistir');return}
+  let elegido=SUS[inicial]?inicial:'ambos';
   const ficha=()=>{const [,precio,incluye,extra]=SUS[elegido];return `<div class="sus-pr">${precio}&nbsp;€<small>al mes</small></div><p class="sus-iva">IVA incluido${extra?' · '+extra:''}</p>
     <ul class="sus-inc">${incluye.map(x=>`<li>${I_OK}${x}</li>`).join('')}</ul>`};
   el.innerHTML=rot+`<div class="sus-seg" role="radiogroup" aria-label="Qué contratar">${Object.entries(SUS).map(([k,[n]])=>`<button type="button" role="radio" data-p="${k}" aria-checked="${k===elegido}">${n}</button>`).join('')}</div>
     <div class="sus-ficha"><div id="susFicha">${ficha()}</div>${prot?`<label class="sus-chk"><input type="checkbox" id="susOk"><span>Quiero empezar ya y sé que, al usarlo, pierdo el derecho a desistir en 14 días. <a href="condiciones.html">Condiciones</a></span></label>
-    <button type="button" class="sus-va" id="susVa" disabled>Contratar</button>`:'<p class="sus-nota">Para contratar, protege antes tu perfil con Google.</p>'}</div>
+    <button type="button" class="sus-va" id="susVa" disabled>Contratar</button>`:'<p class="sus-nota">Para contratar, protege antes tu perfil con Google. Conservas todo tu progreso.</p><button type="button" class="sus-va" id="susProt">Proteger con Google</button>'}</div>
     <p class="sus-seguro">${I_CANDADO}Pago seguro con Stripe · Baja cuando quieras</p>`;
-  for(const x of el.querySelectorAll('.sus-seg button'))x.onclick=()=>{elegido=x.dataset.p;for(const y of el.querySelectorAll('.sus-seg button'))y.setAttribute('aria-checked',String(y===x));document.getElementById('susFicha').innerHTML=ficha()};
-  const b=document.getElementById('susVa'),ok=document.getElementById('susOk');if(ok)ok.onchange=()=>{b.disabled=!ok.checked};if(b)b.onclick=()=>va(b,'/empezar',{producto:elegido,acepto:ok.checked})()}
+  for(const x of el.querySelectorAll('.sus-seg button'))x.onclick=()=>{elegido=x.dataset.p;for(const y of el.querySelectorAll('.sus-seg button'))y.setAttribute('aria-checked',String(y===x));el.querySelector('#susFicha').innerHTML=ficha()};
+  const pr=el.querySelector('#susProt');if(pr)pr.onclick=async()=>{pr.disabled=true;const r=await CUENTA.proteger();pr.disabled=false;if(r==='cancel')return;if(r){aviso(r);return}pintaSus(true,el,elegido)};
+  const b=el.querySelector('#susVa'),ok=el.querySelector('#susOk');if(ok)ok.onchange=()=>{b.disabled=!ok.checked};if(b)b.onclick=()=>va(b,'/empezar',{producto:elegido,acepto:ok.checked})()}
+// La suscripción encima de donde se esté (Pedro, 22/12): desde la demo de Test y de Monkey se contrata sin ir al Perfil.
+function abreSus(producto){document.querySelector('dialog.sus-d')?.close();const d=document.createElement('dialog');d.className='sus-d';d.dataset.noswipe='';d.setAttribute('aria-label','Suscripción');
+  d.innerHTML='<button type="button" class="sus-x" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><section class="pf-sus"></section>';
+  d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();d.querySelector('.sus-x').onclick=()=>d.close();document.body.append(d);d.showModal();
+  pintaSus(FS?FS.prot:lsGet('pid')&&lsGet('prot')===lsGet('pid'),d.querySelector('.pf-sus'),producto)}
+window.abreSus=abreSus;
 // Hacienda (18/12): lo cobrado en Stripe por trimestre, con las casillas del 303 (IVA) y del 130 (IRPF, acumulado del año).
 async function panelHacienda(t){const el=document.getElementById('panHac');if(!el)return;const [a,m]=madrid().key.split('-').map(Number),hoy=`${a}-${Math.ceil(m/3)}`;t=t||hoy;
   const opts=[];for(let y=a,q=Math.ceil(m/3),i=0;i<6;i++){opts.push(`${y}-${q}`);if(--q===0){q=4;y--}}
@@ -2436,7 +2453,8 @@ async function test(){run=null;homeBtn.hidden=true;if(!conTest()){go('inicio');r
   if(!TEST||TEST.pid!==PIDT()){app.innerHTML=esq('Abriendo Test…');const pid=PIDT(),clave='test-'+pid;
     try{const m=await traeTest();TEST={pid,...m.crear({app,esc,api:testApi,nota:notaBtn,expl,explCorta,tuError,img:qimg,desc:opDesc,tachada:c=>DESC.has(c),aviso,leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
         premia:(id,x,desde)=>{if((S.test||{})[id])return;const antes=cartasHay()?miNivel():null;S.test={...S.test,[id]:x};save();if(desde)subeNivel(antes,desde);else paintTabs()},
-        sinAcceso:()=>{lsSet('test-si','');syncHeader();if(location.hash==='#test'){go('inicio');aviso('Ya no tienes acceso a Test')}}})}}
+        acceso:testSi,pagar:abreSus,
+        sinAcceso:()=>{lsSet('test-si','');syncHeader();if(location.hash==='#test'){if(conTest())TEST.abrir(true);else{go('inicio');aviso('Ya no tienes acceso a Test')}}}})}}
     catch(e){if(location.hash==='#test'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir Test.</p><button type="button" class="go" id="ttOtra">Volver a intentarlo</button>';document.getElementById('ttOtra').onclick=test}return}}
   if(location.hash==='#test')TEST.abrir()}
 // ===== Open (18/12): examen gratis el último sábado de cada mes. Pantalla en open-pantalla.js, con los estilos de Test; servidor en servidor/src/open.js. =====

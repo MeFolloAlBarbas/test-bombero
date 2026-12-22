@@ -18,7 +18,8 @@ function linea(A){const V=A.map(notaDe),lo=Math.min(...V),hi=Math.max(...V),al=M
 // Los seis bloques. F: [[bloque, texto, tanto por ciento de la barra o null, cifra]]
 const bloques=(F,c='')=>`<ul class="tt-bl ${c}">${F.map(([g,t,v,c])=>`<li${v===null?' class="sin"':''}>${g}<span>${t}</span>${v===null?'':`<i style="--v:${v}%"></i><b>${c}</b>`}</li>`).join('')}</ul>`;
 
-// h: lo que pone index.html → app, api(ruta,datos), leer(), guardar(x), esc, desc(clave,texto,botón,letra), tachada(clave), tachar(clave), expl(q), img(q), premia(tanda,x,desde), aviso(t), sinAcceso()
+// h: lo que pone index.html → app, api(ruta,datos), leer(), guardar(x), esc, desc(clave,texto,botón,letra), tachada(clave), tachar(clave), expl(q), img(q), premia(tanda,x,desde), aviso(t), sinAcceso(),
+//   acceso() (si tiene Test; si no, ve la demo), pagar(producto) (abre la suscripción ahí mismo)
 export function crear(h){
   const {app,esc}=h,$=s=>app.querySelector(s),$$=s=>[...app.querySelectorAll(s)],ancho=()=>matchMedia('(min-width:1180px)').matches;
   // M: lo que se guarda → {sim, tema: tandas a medias · envios: acabadas sin enviar · d: última respuesta del servidor · aj: ajustes elegidos}
@@ -41,7 +42,7 @@ export function crear(h){
 
   function ventana(html,titulo){const d=document.createElement('dialog');d.className='tt-d';d.dataset.noswipe='';if(titulo)d.setAttribute('aria-label',titulo);d.innerHTML=html;d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d}
   const raiz=(html,c='')=>{app.innerHTML=`<div class="tt ${c}" ${c.includes('re')?'data-noswipe':''}>${html}</div>`;document.body.classList.toggle('tt-r',vista==='resp');document.body.classList.toggle('tt-f',vista==='fin')};
-  const contestadas=r=>r.a.filter(x=>x!==null).length,nombre=r=>r.tipo==='sim'?'Simulacro':r.temas.length===1?r.temas[0]:r.temas.length+' temas';
+  const contestadas=r=>r.a.filter(x=>x!==null).length,nombre=r=>r.tipo==='demo'?'Demo':r.tipo==='sim'?'Simulacro':r.temas.length===1?r.temas[0]:r.temas.length+' temas';
   const interruptor=(k,ops,t)=>`<div class="tt-sg" data-aj="${k}" role="group" aria-label="${t}">${ops.map(([v,x])=>`<button type="button" data-v="${v}" aria-pressed="${M.aj[k]===v}">${x}</button>`).join('')}</div>`;
 
   // ----- Portada
@@ -59,7 +60,20 @@ export function crear(h){
   function ultima(A){const u=A[A.length-1],p=A[A.length-2];if(!u)return `<h3 class="tt-no">${PREGUNTAS} preguntas<br>${MINUTOS} minutos</h3><p class="tt-su">Cada fallo resta 0,33</p>`;
     const d=p?Math.round(notaDe(u)*100)-Math.round(notaDe(p)*100):0,q=p&&(p.dia===u.dia?'el anterior':'el '+fecha(p.dia));
     return cifra(nota(notaDe(u)),gira)+`<p class="tt-su">${!p?fecha(u.dia):d?`<b${d>0?' class="mas"':''}>${nota(Math.abs(d)/100)} ${d>0?'más':'menos'}</b> que ${q}`:'Igual que '+q}</p>`}
-  function portada(){vista='portada';const sim=ap==='sim',rap=ap==='rap',r=M[ap],N=rap?CUANTAS_RAP:CUANTAS(SEL.size),antes=[...M.d?.antes||[]].reverse();if(rap&&!N.includes(M.aj.nr))M.aj.nr=25;if(!rap&&!N.includes(M.aj.n))M.aj.n=20;
+  // ----- Demo (22/12): 20 preguntas fijas, en práctica, para quien aún no tiene Test. El acceso al pago se ve siempre debajo; al acabarla o
+  // salir a medias, en grande (Pedro, 22/12: «no solo si terminan la demo, también si salen a la mitad»).
+  const PRECIO='7,90';
+  const pago=grande=>grande?`<section class="tt-pg"><h3>Sigue con Test completo</h3><p>Simulacros de ${PREGUNTAS} preguntas como el examen y todas las preguntas por temas, con su explicación.</p><p class="tt-pgp"><b>${PRECIO}&nbsp;€</b> al mes · IVA incluido · Baja cuando quieras</p><button type="button" class="btn" data-paga>Ver planes</button></section>`
+    :`<button type="button" class="tt-pga" data-paga><span>Desbloquear Test completo<small>Simulacros de ${PREGUNTAS} y todas las preguntas por temas</small></span><b>${PRECIO}&nbsp;€/mes</b>${CH}</button>`;
+  const conPago=()=>$$('[data-paga]').forEach(b=>b.onclick=()=>h.pagar('test'));
+  function portadaDemo(){vista='portada';ap='demo';const r=M.demo,probada=!!(r||M.demoFin);
+    raiz(`<h2 class="sr">Test</h2>${r?medias(r).replace('</section>','</section>'+pago(true)):`<section class="tt-hr"><div><h3 class="tt-no">20 preguntas<br>de prueba</h3><p class="tt-su">Ves la respuesta y la explicación al contestar</p></div><div class="tt-co"><button type="button" class="btn" id="ttEm">${M.demoFin?'Repetir la demo':'Probar la demo'}</button></div></section>${pago(probada)}`}${examen()}`);
+    conPago();gira=false;const e=$('#ttEm');if(e)e.onclick=()=>empiezaDemo(e);if(!r)return;
+    $('#ttSigue').onclick=()=>abre(r);const d=$('#ttTira');d.onclick=()=>{if(!d.dataset.s){d.dataset.s=1;d.textContent='¿Descartar?';return}delete M.demo;guarda();portadaDemo()}}
+  async function empiezaDemo(b){if(ocup)return;ocup=true;b.disabled=true;
+    try{const {preguntas:qs}=await h.api('/demo');M.demo={tipo:'demo',modo:'practica',temas:[],qs,ord:qs.map(()=>[0,1,2].sort(()=>Math.random()-.5)),a:Array(qs.length).fill(null),i:0,vis:[],dud:[]};guarda();if(aqui())abre(M.demo)}
+    catch(e){h.aviso(e.message);b.disabled=false}ocup=false}
+  function portada(){if(!h.acceso())return portadaDemo();vista='portada';const sim=ap==='sim',rap=ap==='rap',r=M[ap],N=rap?CUANTAS_RAP:CUANTAS(SEL.size),antes=[...M.d?.antes||[]].reverse();if(rap&&!N.includes(M.aj.nr))M.aj.nr=25;if(!rap&&!N.includes(M.aj.n))M.aj.n=20;
     raiz(`<h2 class="sr">Test</h2><div class="seg" role="group" aria-label="Test">${[['sim','Simulacro'],['tema','Por temas'],['rap','Rápidas']].map(([k,t])=>`<button type="button" data-ap="${k}" class="${ap===k?'on':''}" aria-pressed="${ap===k}">${t}</button>`).join('')}</div>`+
     (sim?(r?medias(r):`<section class="tt-hr"><div>${ultima(antes)}</div><div class="tt-co"><button type="button" class="btn" id="ttEm">Empezar</button></div></section>${antes.length>1?linea(antes):''}${examen()}`)
     :r?medias(r):`<div class="tt-pt"><aside class="tt-aj">${rap?'<p class="tt-su tt-ra">Las que falles vuelven al final.</p>':`<div class="tt-mo" data-aj="modo" role="group" aria-label="Modo">${[['practica','Práctica','Ves la respuesta al contestar'],['simulacro','Simulacro','No ves la respuesta hasta terminar']].map(([v,t,d])=>`<button type="button" data-v="${v}" aria-pressed="${M.aj.modo===v}"><i aria-hidden="true"></i><span>${t}<small>${d}</small></span></button>`).join('')}</div>`}<div class="tt-nu"><span>Preguntas</span>${interruptor(rap?'nr':'n',N.map(x=>[x,x]),'Cuántas preguntas')}</div>
@@ -136,7 +150,7 @@ export function crear(h){
   app.addEventListener('touchend',e=>{if(!t0||vista==='portada'||RP)return;const t=e.changedTouches[0],x=t.clientX-t0.clientX;if(Math.abs(x)>70&&Math.abs(t.clientY-t0.clientY)<45)pasa(x<0?1:-1)},{passive:true});
 
   // ----- Resultado
-  function entrega(){const r=R;document.querySelectorAll('dialog.tt-d').forEach(d=>d.close());desde=0;delete M[r.tipo];M.envios.push({id:r.id,a:r.a});guarda();vista='fin';r.i=Math.max(0,r.a.findIndex((a,i)=>a!==r.qs[i].c));resultado();scrollTo(0,0);envia(r)}
+  function entrega(){const r=R,demo=r.tipo==='demo';document.querySelectorAll('dialog.tt-d').forEach(d=>d.close());desde=0;delete M[r.tipo];if(demo)M.demoFin=true;else M.envios.push({id:r.id,a:r.a});guarda();vista='fin';r.i=Math.max(0,r.a.findIndex((a,i)=>a!==r.qs[i].c));resultado();scrollTo(0,0);if(!demo)envia(r)}
   // Los puntos llegan cuando el servidor ha corregido la tanda. Si falla la conexión, se reintenta al volver a Test.
   async function envia(r){if(envia.va)return envia.va;envia.va=(async()=>{for(const x of [...M.envios]){
       try{const p=await h.api('/acabar',x);M.envios=M.envios.filter(y=>y!==x);guarda();const mia=r?.id===x.id&&vista==='fin'&&aqui();h.premia(x.id,[p.dia,p.puntuan,p.respondidas],mia?$('.tt-nt>b'):null)}
@@ -151,20 +165,20 @@ export function crear(h){
     r.qs.forEach((q,i)=>{const t=T[q.t]||=[0,0];t[1]++;if(r.a[i]===q.c)t[0]++});
     const B=Object.entries(BLOQUES).map(([g,l])=>{const t=Object.keys(l).filter(k=>T[k]).map(k=>[k,...T[k]]).sort((p,q)=>p[1]/p[2]-q[1]/q[2]);return [g,t.reduce((s,y)=>s+y[1],0),t.reduce((s,y)=>s+y[2],0),t]}).filter(b=>b[2]).sort((p,q)=>p[1]/p[2]-q[1]/q[2]);
     const fila=(t,a,b)=>`<span>${t}</span><i style="--v:${a*100/b}%"></i><b>${a}/${b}</b>`,abiertos=$$('.tt-rg[open]').map(d=>d.dataset.g);
-    raiz(`<button type="button" class="tt-vu" id="ttVolver">${IZ}Volver a Test</button><section class="tt-nt"><b aria-label="Nota: ${nota(x)} sobre 10">${nota(x)}</b><h2>${esc(nombre(r))}</h2><dl>${[[ok,'Aciertos','ok'],[ko,'Fallos','ko'],[bl,'En blanco','']].map(([v,t,c])=>`<div><dt><i class="${c}"></i>${t}</dt><dd>${v}</dd></div>`).join('')}</dl></section>${tri(ok,ko,bl)}
+    raiz(`<button type="button" class="tt-vu" id="ttVolver">${IZ}Volver a Test</button><section class="tt-nt"><b aria-label="Nota: ${nota(x)} sobre 10">${nota(x)}</b><h2>${esc(nombre(r))}</h2><dl>${[[ok,'Aciertos','ok'],[ko,'Fallos','ko'],[bl,'En blanco','']].map(([v,t,c])=>`<div><dt><i class="${c}"></i>${t}</dt><dd>${v}</dd></div>`).join('')}</dl></section>${tri(ok,ko,bl)}${r.tipo==='demo'?pago(true):''}
     <div class="tt-fi"><div class="tt-q" data-noswipe><p class="tt-cu" role="status"><b>Pregunta ${i+1}</b>${mal&&pos>=0?`<span>${pos+1} de ${l.length} ${ko&&bl?'por repasar':ko?(l.length===1?'fallo':'fallos'):'en blanco'}</span>`:''}</p>
       <p class="enun">${esc(q.q)}${h.nota(q)}</p>${h.img(q)}<div class="tt-op">${r.ord[i].map((o,k)=>`<div class="op rv${o===q.c?' okc':o===a?' koc':''}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}${o===a?h.tuError(q,o):''}</span>${o===a?'<span class="sr"> (tu respuesta)</span>':''}</div>`).join('')}</div><div id="ttEx">${h.expl(q)}</div>
       <div class="tt-rn"><button type="button" id="ttAn" aria-label="${mal?'Fallo anterior':'Anterior'}" ${vecina(-1)===undefined?'disabled':''}>${IZ}<span>Anterior</span></button><button type="button" class="ma" id="ttMa">${MP}Preguntas</button><button type="button" class="sg si" id="ttSi" aria-label="${mal?'Fallo siguiente':'Siguiente'}" ${vecina(1)===undefined?'disabled':''}><span>Siguiente</span>${DE}</button></div></div>
     <aside class="tt-pl" aria-label="Preguntas">${hoja()}</aside></div>
     <h3 class="tt-h">Por temas</h3><section class="tt-pn">${B.map(([g,a,b,t])=>`<details class="tt-rg" data-g="${g}" ${B.length===1||abiertos.includes(g)?'open':''}><summary>${fila(g,a,b)}${CH}</summary><ul>${t.map(y=>`<li>${fila(...y)}</li>`).join('')}</ul></details>`).join('')}</section>`);
     $('#ttAn').onclick=()=>salta(-1);$('#ttSi').onclick=()=>salta(1);$('#ttMa').onclick=mapa;$$('.tt-pl .tt-hj button').forEach(b=>b.onclick=()=>mira(+b.dataset.i));
-    $('#ttVolver').onclick=()=>{ap=r.tipo;R=null;portada();scrollTo(0,0)}}
+    $('#ttVolver').onclick=()=>{ap=r.tipo;R=null;portada();scrollTo(0,0)};conPago()}
 
   // ----- Datos del servidor: acceso, aciertos por tema y notas anteriores
-  async function refresca(){try{const d=await h.api('');if(!d.acceso){deja();return h.sinAcceso()}const nuevo=JSON.stringify(d)!==JSON.stringify(M.d);M.d=d;guarda();if(nuevo&&aqui()&&vista==='portada'&&!document.querySelector('dialog[open]')&&!ocup){const y=scrollY;portada();scrollTo(0,y)}}catch(e){if(!M.d&&aqui()&&vista==='portada')h.aviso(e.message)}}
+  async function refresca(){if(!h.acceso())return;try{const d=await h.api('');if(!d.acceso){deja();return h.sinAcceso()}const nuevo=JSON.stringify(d)!==JSON.stringify(M.d);M.d=d;guarda();if(nuevo&&aqui()&&vista==='portada'&&!document.querySelector('dialog[open]')&&!ocup){const y=scrollY;portada();scrollTo(0,y)}}catch(e){if(!M.d&&aqui()&&vista==='portada')h.aviso(e.message)}}
   return {
-    // Abrir la pestaña. Si ya está puesta (la web se repinta sola al conectar), no se toca lo que se está haciendo.
-    abrir(){if($('.tt'))return;portada();scrollTo(0,0);enviaRap();envia().then(refresca)},
+    // Abrir la pestaña. Si ya está puesta (la web se repinta sola al conectar), no se toca lo que se está haciendo; con otra (se acaba de perder el acceso), sí.
+    abrir(otra){if(otra)deja();else if($('.tt'))return;portada();scrollTo(0,0);enviaRap();envia().then(refresca)},
     refresca,
   };
 }
