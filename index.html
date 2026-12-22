@@ -2069,7 +2069,7 @@ function home(){
   app.innerHTML=`<div id="homeW" style="display:flex;flex-direction:column"><div>
   ${cuentaHtml(key,hour,nxt,sun)}
   ${(()=>{/* Tu nota (17/12): con la cuenta del ranking (netas sobre las preguntas ya abiertas de la semana), para que el corte coincida */const max=RANKING.maximo(monday(key));if(!(w&&w.resp)||!max)return '';const v=Math.max(0,w.neta)/max*10,es=x=>x.toFixed(2).replace('.',',');return `<div class="minota"><div class="mb" aria-hidden="true"><i style="width:${Math.min(100,v*10)}%"></i><u></u></div><p><span>Tu nota de la semana<b>${es(v)}</b></span><span>Corte<b>${es(7)}</b></span></p></div>`})()}
-  ${cartaHtml(key)}
+  ${repasoCarta(key)}
   <div class="hoy-l">${repasoLista().length?'':repasoFila()}
   <a class="cambios" href="cambios-temario.html"><span data-viaja="t">¿Qué cambia del temario?</span>${FLE}</a>
   ${openLinea(key)}</div>
@@ -2077,7 +2077,7 @@ function home(){
   ${avisoUnico()}</div>
 ${syncNote?`<p class="note" style="margin:auto auto 0;padding-top:14px">${syncNote}</p>`:''}</div>`;
   bindTira();bindPush();bindComBar();
-  pintaDsp();cuentaTick();bindCarta(key);
+  pintaDsp();cuentaTick();bindRepaso(key);
   encajarHome();
 }
 // Inicio sin barra de desplazamiento (10/12): si no cabe, se compacta poco a poco (--k de 1 a 0,45) hasta que quepa en la pantalla
@@ -2784,13 +2784,13 @@ function repasoLista(){
 }
 const repasoFila=()=>`<a href="#repaso"><span>Repaso<small>Tus fallos, erratas, parecidos y normas</small></span><small>${repasoLista().length||''}</small>${FLE}</a>`;
 // Una de Repaso en la portada, en un orden distinto cada día. Las que llevan imagen, solo en la lista: aquí no caben.
-function cartaDe(key){const L=barajaFija(repasoLista().filter(x=>!x.img),key+PID);return L.length?{x:L[((RP.k||0)%L.length+L.length)%L.length],n:L.length}:null}
-function cartaHtml(key){const c=cartaDe(key);if(!c)return '';const {x}=c,on=RP.vuelta===x.id;
+function repasoUna(key){const L=barajaFija(repasoLista().filter(x=>!x.img),key+PID);return L.length?{x:L[((RP.k||0)%L.length+L.length)%L.length],n:L.length}:null}
+function repasoCarta(key){const c=repasoUna(key);if(!c)return '';const {x}=c,on=RP.vuelta===x.id;
   return `<section class="rp-k" id="rpK" aria-label="Repaso"><p class="mut"><span>${esc(x.tema)}</span><span>${REPASO.find(r=>r[0]===x.c)[2]}</span></p>
   <button type="button" id="rpV" aria-expanded="${on}"><span class="t">${x.t}</span></button>${on?`<div class="rp-c">${x.ver(true)}</div>`:''}
   <div class="pie"><a href="#repaso">Ver las ${repasoLista().length}</a>${c.n>1?`<button type="button" data-d="-1" aria-label="Anterior">${FLE.replace('m9 18 6-6-6-6','m15 18-6-6 6-6')}</button><button type="button" data-d="1" aria-label="Siguiente">${FLE}</button>`:''}</div></section>`}
-function bindCarta(key){const k=document.getElementById('rpK');if(!k)return;const pon=q=>{k.outerHTML=cartaHtml(key);bindCarta(key);document.querySelector('#rpK '+q)?.focus({preventScroll:true})};
-  k.querySelector('#rpV').onclick=()=>{const {x}=cartaDe(key);RP.vuelta=RP.vuelta===x.id?'':x.id;pon('#rpV')};
+function bindRepaso(key){const k=document.getElementById('rpK');if(!k)return;const pon=q=>{k.outerHTML=repasoCarta(key);bindRepaso(key);document.querySelector('#rpK '+q)?.focus({preventScroll:true})};
+  k.querySelector('#rpV').onclick=()=>{const {x}=repasoUna(key);RP.vuelta=RP.vuelta===x.id?'':x.id;pon('#rpV')};
   k.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{RP.k=(RP.k||0)+ +b.dataset.d;RP.vuelta='';pon(`[data-d="${b.dataset.d}"]`)})}
 function repaso(){
   run=null;homeBtn.hidden=true;const de=location.hash.slice(8);if(REPASO.some(x=>x[0]===de)){RP.c=de;window.history.replaceState(null,'','#repaso')}   // direcciones de antes: #repaso-tj, -par, -err, -nor

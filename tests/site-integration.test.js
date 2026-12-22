@@ -403,3 +403,6 @@ test('la foto del ranking se amplía al tocarla y mantener pulsado sigue marcand
 test('la nube solo informa: los ajustes de sincronización se abren desde Herramientas (Pedro, 17/12)',()=>{
   const main=read('monkey/main.js');assert.match(main,/class="mk-cloud" data-action="nube"/);assert.match(main,/role="menuitem" data-action="backup"/);assert.doesNotMatch(main,/case'nube':[^;]*transfer/);
 });
+test('index.html no declara dos funciones con el mismo nombre: la segunda pisaría a la primera sin avisar',()=>{
+  const n=[...read('index.html').matchAll(/^(?:async )?function (\w+)\(/gm)].map(m=>m[1]);assert.ok(n.length>100);assert.deepEqual(n.filter((x,i)=>n.indexOf(x)!==i),[]);
+});
