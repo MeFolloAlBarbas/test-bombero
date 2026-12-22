@@ -971,6 +971,12 @@ dialog.sus-d .pf-rot{margin-top:4px}
 #susDes small{display:block;margin-top:2px;color:var(--mut);font:400 13px/1.35 var(--bt)}
 #susDes .sus-mp{flex:none;color:var(--mut);font:500 13px var(--bt)}
 .hac>div{min-height:60px;flex-wrap:wrap}.hac small{display:block;width:100%;order:3;margin:-12px 0 10px;font-size:12.5px;color:var(--mut)}.hac>div>span{font-variant-numeric:tabular-nums;color:var(--ink)}
+.pf-lista{margin-top:6px;border:1px solid var(--line);border-radius:14px;background:var(--surf);overflow:hidden}
+.pf-f{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;box-sizing:border-box;margin:0;padding:0 16px;border:0;border-radius:0;background:none;color:var(--ink);font:500 15.5px var(--bt);text-align:left;text-decoration:none;text-transform:none;letter-spacing:0;box-shadow:none}
+.pf-f+.pf-f{border-top:1px solid var(--line)}.pf-f>span{display:flex;align-items:center;gap:8px;color:var(--mut);font-weight:400}.pf-f .act{color:var(--okl);font-weight:500}
+.pf-sola{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--surf)}
+.pf-pie{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;margin:14px 0 4px;font:13.5px var(--bt)}
+.pf-pie a,.pf-pie button{margin:0;padding:12px 2px;min-height:0;border:0;background:none;box-shadow:none;color:var(--mut);font:inherit;text-transform:none;letter-spacing:0;text-decoration:none}.pf-pie .sal{color:var(--kot)}
 .pf-acc{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1px;border:1px solid var(--line);border-radius:14px;background:var(--line);overflow:hidden}.pf-acc:has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:1fr 1fr}.pf-acc:has(>:nth-child(4))>:last-child:nth-child(odd){grid-column:1/-1}
 .pf-acc>*{display:grid;place-items:center;min-height:48px;box-sizing:border-box;padding:4px;border:0;border-radius:0;background:var(--surf);color:var(--ink);font:500 14.5px/1.2 var(--bt);text-align:center;text-decoration:none}
 .pf-acc .sal{color:var(--kot)}
@@ -1570,21 +1576,30 @@ function pintaAro(a){let el=a.querySelector('.aro');if(!cartasHay()){if(el)el.re
 function perfil(){
   run=null;homeBtn.hidden=true;const prot=FS?FS.prot:lsGet('pid')&&lsGet('prot')===lsGet('pid'),t=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),foto=lsGet('foto');
   app.innerHTML=`<div class="perfil"><h2 class="sr">Perfil</h2><div class="pf-cara"><div class="pf-foto">${esc(inicial())}<label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg><input type="file" id="pfFoto" accept="image/*" aria-label="Cambiar foto"></label></div><div><b>${esc(NAME)}</b><button type="button" id="chNom">Cambiar alias</button>${foto?'<button type="button" id="pfQuita">Quitar foto</button>':''}</div></div>${cartasPerfil()}
-  <div class="pf-tema" role="group" aria-label="Aspecto">${[['light','Día'],['dark','Noche']].map(([v,n])=>`<button type="button" data-t="${v}" aria-pressed="${v===t}">${n}</button>`).join('')}</div>
-  ${pushState()==='on'?`<div class="pf-et" id="pfFrecT">Avisos</div><div class="pf-tema pf-frec" role="group" aria-labelledby="pfFrecT">${FRECS.map(([v,n])=>`<button type="button" data-f="${v}" aria-pressed="${v===(lsGet('push-frec')||'h')}">${n}</button>`).join('')}</div>`:''}
-  ${esAdmin()?'<section class="pf-sus" id="pfSus" aria-label="Suscripción"></section>':''}
-  <div class="pf-acc">${prot?'<div>Protegido con Google</div>':'<button type="button" id="chName">Cambiar PIN</button>'}${pushState()==='ask'?'<button type="button" id="pfPush">Activar avisos</button>':''}${soyDueno()?`<button type="button" id="pfNotas">${NOTAS?.cuantas()||'Mis notas'}</button>`:''}${esAdmin()?'<a href="#admin" id="tabAdmin">Panel</a>':''}<a href="privacidad.html"><span data-viaja="t">Privacidad</span></a><a href="condiciones.html">Condiciones</a><button type="button" class="sal" id="lo">Cerrar sesión</button></div></div>`;
-  for(const b of app.querySelectorAll('.pf-tema[aria-label=Aspecto] button'))b.onclick=()=>{const r=document.documentElement,v=b.dataset.t;r.classList.add('tema-cambia');r.dataset.theme=v;try{localStorage.setItem('bm-tema',v)}catch(e){}
-    elige(b.parentElement.children,b);setTimeout(()=>r.classList.remove('tema-cambia'),450)};
+  <div class="pf-lista">${esAdmin()?fila('pfSusF','Suscripción','…'):''}${fila('pfAsp','Aspecto',t==='dark'?'Noche':'Día')}${pushState()==='on'?fila('pfAv','Avisos',frecNombre()):pushState()==='ask'?fila('pfPush','Avisos','Activar'):''}${fila('pfCta','Cuenta',prot?'Protegida con Google':'Nombre y PIN')}${soyDueno()?fila('pfNotas',NOTAS?.cuantas()||'Mis notas',''):''}${esAdmin()?'<a href="#admin" id="tabAdmin" class="pf-f">Panel<span aria-hidden="true">›</span></a>':''}</div>
+  <p class="pf-pie"><a href="privacidad.html"><span data-viaja="t">Privacidad</span></a><a href="condiciones.html">Condiciones</a><a href="aviso-legal.html">Aviso legal</a><button type="button" class="sal" id="lo">Cerrar sesión</button></p></div>`;
   // Carrusel de cartas: tocar una que no está en el centro la trae; tocar la del centro la abre.
   const kc=app.querySelector('.kc');if(kc){const alCentro=(x,suave)=>kc.scrollTo({left:x.offsetLeft-kc.offsetLeft-(kc.clientWidth-x.offsetWidth)/2,behavior:suave&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'});
     alCentro(kc.querySelector('.k-rev,.kz')||kc.lastElementChild);
     for(const x of kc.children)x.onclick=()=>{const r=x.getBoundingClientRect(),k=kc.getBoundingClientRect();if(Math.abs(r.left+r.width/2-k.left-k.width/2)>30)alCentro(x,true);else if(x.dataset.nueva||x.dataset.carta)abreCarta(cartaMia(+(x.dataset.nueva||x.dataset.carta)),!!x.dataset.nueva)}}
-  pintaSus(prot);
-  const pin=document.getElementById('chName'),quita=document.getElementById('pfQuita');if(pin)pin.onclick=()=>askName(true);
-  const marcaFrec=v=>{const L=[...app.querySelectorAll('.pf-frec button')];elige(L,L.find(x=>x.dataset.f===v))};
-  for(const b of app.querySelectorAll('.pf-frec button'))b.onclick=async()=>{const v=b.dataset.f,antes=lsGet('push-frec')||'h',t=(lsGet('push-tok')||'').split('|')[0];marcaFrec(v);
-    try{if(!FS||!t)throw 0;await FS.fs.setDoc(FS.fs.doc(FS.db,'tokens',t),{frec:v,actualizado:Date.now()},{merge:true});lsSet('push-frec',v);aviso(FRECS.find(f=>f[0]===v)[2])}catch(e){marcaFrec(antes);aviso('No se ha podido guardar. Inténtalo con conexión.')}};
+  // Perfil en una sola lista (Pedro, 22/12: «no quiero abrumar a nadie»): cada fila dice cómo está y abre sus opciones en una hoja.
+  const valor=(id,v)=>{const x=document.querySelector('#'+id+' .pf-v');if(x)x.innerHTML=v};
+  const sus=document.getElementById('pfSusF');if(sus){const pon=()=>pagoApi('').then(r=>{const P=new Set(r.licencias.map(l=>l.producto)),k=P.has('mazos')&&P.has('test')?'ambos':[...P][0];
+      valor('pfSusF',k?`${SUS[k][0]} · <b class="act">Activa</b>`:'Desde 7,90 €/mes');sus.dataset.p=k||'ambos'}).catch(()=>valor('pfSusF',''));pon();
+    sus.onclick=()=>abreSus(sus.dataset.p||'ambos',pon)}
+  document.getElementById('pfAsp').onclick=()=>hoja('Aspecto',el=>{const ahora=document.documentElement.dataset.theme||t;
+    el.innerHTML='<h3 class="pf-rot">Aspecto</h3><div class="pf-tema" role="group" aria-label="Aspecto">'+[['light','Día'],['dark','Noche']].map(([v,n])=>`<button type="button" data-t="${v}" aria-pressed="${v===ahora}">${n}</button>`).join('')+'</div>';
+    for(const b of el.querySelectorAll('button'))b.onclick=()=>{const r=document.documentElement,v=b.dataset.t;r.classList.add('tema-cambia');r.dataset.theme=v;try{localStorage.setItem('bm-tema',v)}catch(e){}
+      elige(b.parentElement.children,b);valor('pfAsp',v==='dark'?'Noche':'Día');setTimeout(()=>r.classList.remove('tema-cambia'),450)}});
+  const avo=document.getElementById('pfAv');if(avo)avo.onclick=()=>hoja('Avisos',el=>{el.innerHTML='<h3 class="pf-rot">Avisos</h3><div class="pf-tema pf-frec" role="group" aria-label="Avisos">'+FRECS.map(([v,n])=>`<button type="button" data-f="${v}" aria-pressed="${v===(lsGet('push-frec')||'h')}">${n}</button>`).join('')+'</div>';
+    const marca=v=>{const L=[...el.querySelectorAll('button')];elige(L,L.find(x=>x.dataset.f===v));valor('pfAv',frecNombre(v))};
+    for(const b of el.querySelectorAll('button'))b.onclick=async()=>{const v=b.dataset.f,antes=lsGet('push-frec')||'h',tk=(lsGet('push-tok')||'').split('|')[0];marca(v);
+      try{if(!FS||!tk)throw 0;await FS.fs.setDoc(FS.fs.doc(FS.db,'tokens',tk),{frec:v,actualizado:Date.now()},{merge:true});lsSet('push-frec',v);aviso(FRECS.find(f=>f[0]===v)[2])}catch(e){marca(antes);aviso('No se ha podido guardar. Inténtalo con conexión.')}}});
+  document.getElementById('pfCta').onclick=()=>hoja('Cuenta',(el,d)=>{el.innerHTML=prot?'<h3 class="pf-rot">Cuenta</h3><p class="sus-nota" style="margin:0 4px 8px">Protegida con Google: entras con tu cuenta de Google en cualquier dispositivo.</p>'
+      :'<h3 class="pf-rot">Cuenta</h3><p class="sus-nota" style="margin:0 4px 12px">Entras con tu nombre y un PIN de 4 cifras. Con Google es más seguro y conservas todo tu progreso.</p><button type="button" class="sus-va" id="ctProt">Proteger con Google</button><button type="button" class="pf-f pf-sola" id="chName">Cambiar PIN<span aria-hidden="true">›</span></button>';
+    const g=el.querySelector('#ctProt');if(g)g.onclick=async()=>{g.disabled=true;const r=await CUENTA.proteger();g.disabled=false;if(r==='cancel')return;if(r){aviso(r);return}d.close();render()};
+    const pin=el.querySelector('#chName');if(pin)pin.onclick=()=>{d.close();askName(true)}});
+  const quita=document.getElementById('pfQuita');
   const av=document.getElementById('pfPush');if(av)av.onclick=async()=>{av.classList.add('va');av.disabled=true;const r=await enablePush(false);render();aviso(r||'Avisos activados.')};
   const nt=document.getElementById('pfNotas');if(nt)nt.onclick=async()=>{await traeNotas();NOTAS?.lista()};
   document.getElementById('chNom').onclick=()=>askName('nombre');document.getElementById('lo').onclick=e=>logout(e.currentTarget);
@@ -2437,11 +2452,16 @@ function mantener(b,f,ms=1500){let t=null;const mp=b.querySelector('.sus-mp'),tx
   const empieza=()=>{if(t||b.disabled)return;b.classList.add('carga');t=setTimeout(()=>{t=null;b.classList.remove('carga');if(navigator.vibrate)navigator.vibrate(30);f()},ms)};
   b.addEventListener('pointerdown',e=>{if(e.button)return;try{b.setPointerCapture(e.pointerId)}catch(x){}empieza()});for(const n of ['pointerup','pointercancel'])b.addEventListener(n,para);
   b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat)empieza()}});b.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')para()});b.addEventListener('contextmenu',e=>e.preventDefault())}
-// La suscripción encima de donde se esté (Pedro, 22/12): desde la demo de Test y de Monkey se contrata sin ir al Perfil.
-function abreSus(producto){document.querySelector('dialog.sus-d')?.close();const d=document.createElement('dialog');d.className='sus-d';d.dataset.noswipe='';d.setAttribute('aria-label','Suscripción');
+// Fila de la lista del Perfil: nombre a la izquierda y, a la derecha, cómo está.
+const fila=(id,n,v)=>`<button type="button" class="pf-f" id="${id}">${n}<span><span class="pf-v">${v}</span><span aria-hidden="true">›</span></span></button>`;
+const frecNombre=(v=lsGet('push-frec')||'h')=>FRECS.find(f=>f[0]===v)?.[1]||'';
+// Hoja encima de donde se esté: la usan las filas del Perfil y la suscripción desde las demos. pinta(sección, diálogo); alCerrar al quitarla.
+function hoja(nombre,pinta,alCerrar){document.querySelector('dialog.sus-d')?.close();const d=document.createElement('dialog');d.className='sus-d';d.dataset.noswipe='';d.setAttribute('aria-label',nombre);
   d.innerHTML='<button type="button" class="sus-x" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><section class="pf-sus"></section>';
-  d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();d.querySelector('.sus-x').onclick=()=>d.close();document.body.append(d);d.showModal();
-  pintaSus(FS?FS.prot:lsGet('pid')&&lsGet('prot')===lsGet('pid'),d.querySelector('.pf-sus'),producto)}
+  d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>{d.remove();alCerrar?.()};d.querySelector('.sus-x').onclick=()=>d.close();document.body.append(d);d.showModal();
+  pinta(d.querySelector('.pf-sus'),d);return d}
+// La suscripción encima de donde se esté (Pedro, 22/12): desde la demo de Test y de Monkey se contrata sin ir al Perfil.
+const abreSus=(producto,alCerrar)=>hoja('Suscripción',el=>pintaSus(FS?FS.prot:lsGet('pid')&&lsGet('prot')===lsGet('pid'),el,producto),alCerrar);
 window.abreSus=abreSus;
 // Hacienda (18/12): lo cobrado en Stripe por trimestre, con las casillas del 303 (IVA) y del 130 (IRPF, acumulado del año).
 async function panelHacienda(t){const el=document.getElementById('panHac');if(!el)return;const [a,m]=madrid().key.split('-').map(Number),hoy=`${a}-${Math.ceil(m/3)}`;t=t||hoy;
