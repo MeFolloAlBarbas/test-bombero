@@ -21,7 +21,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const base = (await cf(D1 + '?name=test-bombero')).find(x => x.name === 'test-bombero').uuid;
   const sql = async (sql, ...params) => (await cf(`${D1}/${base}/query`, { sql, params }))[0].results;
   const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date()), M = Dia.lunes(hoy);
-  const R = await sql('SELECT pid, id, a, wa FROM dia_resp WHERE dia >= ?1', M);
+  const R = await sql('SELECT pid, id, a, wa, t FROM dia_resp WHERE dia >= ?1', M);
   const C = new Map((await sql("SELECT id, json_extract(j, '$.c') AS c FROM preguntas WHERE id IN (SELECT DISTINCT id FROM dia_resp WHERE dia >= ?1)", M)).map(x => [x.id, x]));
 
   const { default: admin } = await import('firebase-admin');
@@ -34,7 +34,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       if (n) cambios.push([pid, w, n]); }
     // Sin nombres: el registro es público.
     console.log(`Semana ${M}: ${tras.length} filas, ${cambios.length} por corregir. Con todo fallado: ${tras.length - tras.filter(w => !todas(w)).length} después de corregir, ${Object.values(p).filter(v => v.weeks?.[M] && todas(v.weeks[M])).length} ahora.`);
-    for (const [, a, b] of cambios) console.log(`  ${a.neta} netas y ${a.resp} respuestas → ${b.neta} y ${b.resp}`);
+    const viejas = cambios.filter(([pid, w]) => R.some(r => r.pid === pid && !(r.id in (w.ans || {})) && r.t < Date.now() - 36e5)).length;
+    console.log(`Con respuestas de hace más de 1 h que su dispositivo no ha mandado: ${viejas}.`);
     if (process.argv[2] === 'si' && cambios.length) { t.update(ref, ...cambios.flatMap(([pid, , n]) => [new F.FieldPath('p', pid, 'weeks', M), n])); console.log('Corregidas.'); }
   });
   process.exit(0);
