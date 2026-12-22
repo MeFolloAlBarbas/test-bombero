@@ -4,7 +4,7 @@
 //
 // El plan (ajustes.loadPlan, v3) guarda el modo, el orden y los mazos que quedan fuera; «nuevas al día» es ajustes.globalNewLimit.
 // Como en Anki, es un ajuste: al sincronizar gana el más reciente (su createdAt), venga con los demás ajustes o no.
-import {effectiveFactor,diasDeEstudio} from './core.js?v=1797978864';
+import {effectiveFactor,diasDeEstudio} from './core.js?v=1797979598';
 
 /** El plan vigente (v3) o null. */
 export const planFijo = ajustes => ajustes?.loadPlan?.v === 3 ? ajustes.loadPlan : null;
