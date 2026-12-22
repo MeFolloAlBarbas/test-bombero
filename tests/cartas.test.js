@@ -24,6 +24,7 @@ test('los niveles suben de uno en uno, sin saltos atrás, hasta las diez cartas'
   let a=nivel(0);assert.deepEqual([a.p,a.n,a.de],[0,1,0]);
   for(let x=1;x<=52000;x++){const b=nivel(x);assert.ok(b.de>=0&&b.de<b.a,`en ${x}`);assert.ok(b.p===a.p?b.n===a.n||b.n===a.n+1:b.p===a.p+1&&b.n===1&&a.n===20,`en ${x}`);a=b}
   assert.equal(nivel(615).p,0);assert.equal(nivel(620).p,1);assert.equal(nivel(47820).p,9);assert.equal(nivel(47825).p,MAX);});
+test('la carta abierta dice cuántos aciertos cuesta desde cero',()=>assert.deepEqual([1,2,3,10].map(globalThis.Cartas.preguntas),[60,220,460,4780]));
 // Ritmo con un 70 % de aciertos. Gratis: 10 preguntas de lunes a viernes. Con suscripción (aún no existe; reglas previstas): 10 puntos por
 // acierto hasta 40 al día y 2 desde ahí, más 40 por llegar a 30 respondidas en el día.
 const gratis=5*(7*10+20),extra=n=>{const a=n*.7;return Math.min(a,40)*10+Math.max(0,a-40)*2+(n>=30?40:0)};

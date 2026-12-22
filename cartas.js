@@ -34,6 +34,8 @@
   // Ya publicado, estos números solo pueden bajar: subirlos quitaría cartas ganadas.
   const total = p => 620 + 925 * p;
   const hasta = (p, k) => Math.round(total(p) * (0.4 * k + 0.6 * k * (k - 1) / (NIVELES - 1)) / NIVELES);
+  // Aciertos que hacen falta desde cero para la carta p, a 10 puntos cada uno y redondeado a decenas: los días completos y la Comunidad rebajan algo la cifra.
+  const preguntas = p => { let x = 0; for (let i = 0; i < p; i++) x += total(i); return Math.round(x / 100) * 10; };
   // p: cartas ganadas (0-10) · n: nivel (1-20; con las diez, sin tope) · de y a: puntos hechos y necesarios en este nivel
   function nivel(x) {
     let p = 0; while (p < MAX && x >= total(p)) x -= total(p++);
@@ -48,5 +50,5 @@
   // Se ganan siempre en el mismo orden: quien tiene 3 tiene la 1, la 2 y la 3. Las filas de antes del 17/12 por la tarde no llevan el número: cuenta la puesta.
   function ganadas(c) { const m = FORMA.exec(c || ''); return m ? Math.max(+m[1] > MAX ? 0 : +m[1], +(m[4] || 0)) : 0; }
 
-  root.Cartas = { NOMBRES, MAX, NIVELES, puntos, aciertos, nivel, escribir, leer, ganadas };
+  root.Cartas = { NOMBRES, MAX, NIVELES, puntos, aciertos, nivel, preguntas, escribir, leer, ganadas };
 })(typeof window !== 'undefined' ? window : globalThis);
