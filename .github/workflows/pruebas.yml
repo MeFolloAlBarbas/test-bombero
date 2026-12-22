@@ -22,7 +22,7 @@ jobs:
         run: npm ci --prefix functions --no-audit --no-fund
       - name: Pruebas de Node
         timeout-minutes: 10
-        run: node --test tests/*.test.js
+        run: npm test   # con el freno de gasto (tests/gasto.mjs)
       - name: Lecturas de la base de datos
         timeout-minutes: 8
         run: npm install --no-save --no-package-lock miniflare@4.20260730.0 && node tests/lecturas.mjs

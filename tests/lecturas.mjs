@@ -11,6 +11,7 @@ const lote=async(tabla,F)=>{for(let i=0;i<F.length;i+=1000)await D.prepare(`INSE
 const TEMAS=(await import('../test-reglas.js')).TEMAS,Q=Array.from({length:6700},(_,i)=>({id:i+1,t:TEMAS[i%TEMAS.length],q:'¿Pregunta inventada '+i+'?',o:['a','b','c'],o4:'d',c:i%3,que:'x'.repeat(300),porque:'y'.repeat(300),ojo:'z',rec:'r',f:'F'}));
 const P=Object.fromEntries(Array.from({length:43},(_,d)=>[new Date(Date.UTC(2026,10,20+d)).toISOString().slice(0,10),Array.from({length:12},(_,h)=>d*12+h+1)])),AHORA=Date.UTC(2026,11,22,18,30);
 await lote('preguntas',Q.map(q=>[q.id,JSON.stringify(q)]));await lote('plan',Object.entries(P).map(([f,i])=>[f,JSON.stringify(i)]));
+for(const s of L.slice(-1))await D.prepare(s).run();   // rehace la tabla «indice», como cada carga de preguntas
 await lote('correcciones (id)',Q.slice(0,2400).map(q=>[q.id]));
 const dias=Object.keys(P).filter(d=>d<'2026-12-22').sort(),R=[];for(let p=1;p<=60;p++)for(const d of dias)P[d].forEach((id,i)=>{if(id)R.push(['p'+p,d,9+i,id,0,0,1])});
 await lote('dia_resp (pid,dia,hora,id,a,esc,t)',R);
@@ -30,7 +31,7 @@ let env=nuevoEnv();const mal=[],pide=async(nombre,tope,ruta,datos,{frio=true}={}
 await pide('/datos',120,'/datos');await pide('/dia, al abrir',20,'/dia');await pide('/dia/mias, la primera vez',3000,'/dia/mias?desde=');
 await pide('/dia/mias, cada día',30,'/dia/mias?desde=2026-12-22&c=2400');await pide('/dia/mias, con 2.400 correcciones',6000,'/dia/mias?desde=2026-12-22&c=0');
 await pide('/dia/responder',20,'/dia/responder',{dia:'2026-12-22',hora:19,o:0});await pide('/cartas',100,'/cartas',{});await pide('/comunidad',600,'/comunidad');
-await pide('/test, al abrir',7000,'/test');await pide('/test/empezar',7500,'/test/empezar',{tipo:'sim'});   // bajar a 300 y 700 cuando se publique la tabla «indice»
+await pide('/test, al abrir',300,'/test');await pide('/test/empezar',700,'/test/empezar',{tipo:'sim'});
 await pide('/monkey/cambios, sin nada',10,'/monkey/cambios?v=5');await pide('/monkey/envio',20,'/monkey/envio',{dev:'d1',e:{'c:1':{s:{ni:2},m:9}}});await pide('/monkey/foto, una página',2600,'/monkey/foto?tras=');
 for(let i=0;i<150;i++)await D.batch([D.prepare("INSERT INTO mk_envios (pid,dev,t,e) VALUES ('p1','d',?1,'{\"c:9\":{\"s\":{\"ni\":3},\"m\":99}}')").bind(AHORA),D.prepare("UPDATE mk_cuenta SET n=n+1,t0=?1 WHERE pid='p1'").bind(AHORA)]);
 await pide('/monkey/cambios, juntando 150 envíos',2000,'/monkey/cambios?v=5');await pide('/open',50,'/open');
