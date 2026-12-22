@@ -1432,14 +1432,14 @@ function ponFoto(f){lsSet('foto',f||'');const r=document.documentElement.style;i
 async function leeFoto(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const L=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=256;
   c.getContext('2d').drawImage(im,(im.naturalWidth-L)/2,(im.naturalHeight-L)/2,L,L,0,0,256,256);return c.toDataURL('image/jpeg',.85)}finally{URL.revokeObjectURL(url)}}
 // ===== Cartas de prestigio (17/12): reglas en cartas.js. S.carta = {p: la puesta (0 = ninguna), t: cuándo, v: la última descubierta} =====
-const CARTA_V=2,   // al cambiar un dibujo, subirlo: las imágenes se guardan un año en el navegador
-  CARTA_COL=['','#af5b25','#296568','#b07b79','#22224a','#5e253a','#408c91','#625247','#906eba','#9c8349','#8a94b3','#562a1f','#9f8b7a'],  // color medio de cada tira: se ve hasta que llega
+const CARTA_V=3,   // al cambiar un dibujo, subirlo: las imágenes se guardan un año en el navegador
+  CARTA_COL=['','#e8a971','#6cb1ab','#b091ab','#3f4367','#7d4e4a','#2aaba6','#3f3434','#45305f','#5c4926','#958884','#4f503c','#6e5663'],  // color medio de cada tira: se ve hasta que llega
   CARTA_ORDEN=[7,12,2,17,9,0,14,5,19,11,3,16,8,13,1,18,6,10,4,15];  // en qué orden se destapan las 20 piezas
 const cartasHay=()=>!!(PID&&BANK.length&&OPOID==='madrid');
 const misPuntos=()=>Cartas.puntos(S,byId,diaHecho),miNivel=()=>{const x=misPuntos();return {...Cartas.nivel(x),x}};
 let AROX=null;   // mientras vuelan las brasas, los puntos que ya han llegado al anillo
 const miCarta=()=>S.carta?Cartas.escribir(S.carta.p||0,Cartas.aciertos(S),racha(madrid().key),miNivel().p):'';
-const cartaImg=p=>`img/cartas/${p}.webp?v=${CARTA_V}`,cartaFondo=p=>`--a:url(${cartaImg(p)})`,cartaFila=p=>`--a:url(${cartaImg('f'+p)});--k:${CARTA_COL[p]}`;   // f: la tira de la fila del ranking (unos 9 KB)
+const cartaImg=p=>`img/cartas/${p}.webp?v=${CARTA_V}`,cartaFondo=p=>`--a:url(${cartaImg(p)})`,cartaFila=p=>`--a:url(${cartaImg('f'+p)});--k:${CARTA_COL[p]}`;   // f: la tira de la fila del ranking: un dibujo más simple, para que el nombre se lea (Pedro, 22/12)
 const cartaTrae=n=>{if(!cartaTrae[n]){cartaTrae[n]=new Image();cartaTrae[n].src=cartaImg(n)}};
 // Las tiras de quienes llevan carta se bajan en cuanto la web está tranquila: al entrar en Ranking ya están.
 const cartasAdelanta=()=>{for(const d of RK.docs){const k=Cartas.leer(d.c);if(k)cartaTrae('f'+k.p)}};
