@@ -1,4 +1,4 @@
-import {DAY_MS,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex,balanceWindow,diasDeEstudio,shiftEffective} from './core.js?v=1797944982';
+import {DAY_MS,topeDe,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex,balanceWindow,diasDeEstudio,shiftEffective} from './core.js?v=1797946607';
 
 export function cardCost(card,observed={}){
   if(card.phase==='new')return observed.newPerNewCard??3;
@@ -71,7 +71,7 @@ export function allocateDay({cards,day=localDayKey(),config={},capacityTarget,ca
   for(const c of dueForAssignment){const cost=cardCost(c,observedCosts);if(used+cost<=capacity){selectedDue.push(c);used+=cost;}else deferred.push(c);}
   const theoreticalLoadCost=shortCandidates.reduce((n,c)=>n+cardCost(c,observedCosts),0)+due.reduce((n,c)=>n+cardCost(c,observedCosts),0);
   // Advance only if a future effective day is over capacity. The theoretical due date stays intact.
-  /* sin tope (lo normal), ningún día futuro está «sobrecargado»: el reparto se hace al programar (core.balancedDay) */
+  /* sin tope (lo normal), ningún día futuro está «sobrecargado»: el reparto se hace al programar (core.estudioDay) */
   const overloaded=capped?overloadedFutureDays(available,day,Math.floor(capTarget),cfg,observedCosts,now):new Set();
   let room=Math.max(0,capacity-used);const advanced=[];
   if(room>0&&overloaded.size){const future=available.filter(c=>c.phase!=='new'&&!isShort(c)&&!selectedDue.some(x=>x.id===c.id)&&c.dueDay>day&&overloaded.has(c.dueDay)&&c.nominalInterval>=5)
@@ -101,9 +101,9 @@ export function allocateDay({cards,day=localDayKey(),config={},capacityTarget,ca
  */
 export function repartirTecho({cards,day,config={},nuevas=null}){
   const cfg={...DEFAULT_CONFIG,...config,week:{...DEFAULT_CONFIG.week,...(config.week||{})}},tz=cfg.timezone,hoy=dayNumber(day),f=effectiveFactor(day,cfg.week)||1;
-  const techo=Math.round(Number(cfg.techoDia)*f),fsrs=cfg.scheduler==='fsrs',limite=fsrs?(Number(cfg.fsrsMaxInterval)||365)+13:(Number(cfg.maxInterval)||16)+10;
-  // Días que lleva cada tarjeta desde que salió: de estudio en Monkey, de calendario en FSRS.
-  const llevan=new Map(),lleva=u=>{if(fsrs)return hoy-u;let v=llevan.get(u);if(v==null)llevan.set(u,v=diasDeEstudio(keyFromDayNumber(u),day,cfg.week));return v;};
+  const techo=Math.round(Number(cfg.techoDia)*f),limite=topeDe(cfg)+10;
+  // Días de estudio que lleva cada tarjeta desde que salió.
+  const llevan=new Map(),lleva=u=>{let v=llevan.get(u);if(v==null)llevan.set(u,v=diasDeEstudio(keyFromDayNumber(u),day,cfg.week));return v;};
   const dias=new Map(),dia=ms=>{const k=Math.floor(ms/900e3);let d=dias.get(k);if(d==null)dias.set(k,d=dayNumber(localDayKey(ms,tz)));return d;};
   let usados=0;const tocan=[];
   for(const c of cards){if(c.phase==='new'||c.conflict||!classifyCard(c,day))continue;const ult=c.lastAnsweredAt?dia(c.lastAnsweredAt):null;

@@ -91,7 +91,7 @@ test('la ruta va de más a menos: primero comarcas, luego sus municipios, y los 
 test('los repasos se guardan con el motor de Monkey y respetan el tope de nuevas',()=>{
   const T=crearTarjetas(pkg());let s=estadoVacio();const t0=Date.UTC(2026,11,9,9);
   s=responder(s,'com-nom:com-a','good',t0);
-  const c=s.cartas['com-nom:com-a'];assert.equal(c.phase,'learning');assert.ok(c.dueAt>t0);assert.equal(c.totalResponses,1);
+  const c=s.cartas['com-nom:com-a'];assert.equal(c.phase,'review');assert.equal(c.nominalInterval,1);assert.ok(c.fsrsS>0);assert.ok(c.dueAt>t0);assert.equal(c.totalResponses,1);
   assert.equal(s.nuevas.n,1);assert.equal(s.log.length,1);
   assert.equal(siguiente(T,s,{ahora:t0,limite:1}).tipo,'limite');
   const r=resumen(T,s,t0);assert.equal(r.vistas,1);assert.equal(r.total,T.length);

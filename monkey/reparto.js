@@ -4,35 +4,17 @@
 // acertarla o fallarla (qué intervalo le da y a qué estado pasa), y con eso propaga el número ESPERADO de repasos día a día
 // (aciertos y fallos con su probabilidad), repartiéndolos en la ventana de equilibrado del propio Monkey. Es rápido
 // (no simula tarjeta a tarjeta) y da el mismo resultado para los mismos datos.
-import {answerCard,classifyCard,casiMadura,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,instantForDayStart,balanceWindow,DEFAULT_CONFIG,DAY_MS} from './core.js?v=1797944982';
+import {answerCard,topeDe,classifyCard,casiMadura,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,instantForDayStart,balanceWindow,DEFAULT_CONFIG,DAY_MS} from './core.js?v=1797946607';
 
 const ALL_DAYS={0:1,1:1,2:1,3:1,4:1,5:1,6:1};
-// v8 (11/12): la racha de «Bien» seguidos cambia el salto siguiente, así que forma parte del estado.
-const racha=c=>c.lastGrade==='good'?(Number(c.bienSeguidas)||0):0;
-const stateKey=c=>c.phase==='new'?'new':`${c.phase}|${c.phase==='review'?'':(c.stepIndex??0)}|${Math.round(Number(c.nominalInterval)||0)}|${racha(c)}`;
-// Dónde cae un repaso de «gap» días, como hace strictDay (v8): dentro de la ventana de equilibrado y, si va al tope, también
-// hasta 8 días antes; el reparto real de la simulación larga (v8) para las del tope fue 52 % en su día y el resto adelantado
-// (12, 8, 9, 8, 6 y 4 % de 1 a 6 días antes). Devuelve [[g, peso], …] sin normalizar; la jornada se aplica después.
-const PESO_TOPE=[.52,.12,.08,.09,.08,.06,.04];
-function ventana(gap,max){const w=balanceWindow(gap),out=[];
-  if(gap+w>max&&gap>=max-1){for(let o=0;o<PESO_TOPE.length;o++){const g=Math.min(max,gap)-o;if(g>=1)out.push([g,PESO_TOPE[o]]);}return out;}
-  for(let g=Math.max(1,gap-w);g<=Math.min(max,gap+w);g++)out.push([g,1]);return out;}
+// v13: el paso siguiente depende de la memoria de la tarjeta. Los estados se agrupan (memoria en saltos de un 40 %, dificultad de 2 en 2)
+// para que sean pocos; una tarjeta de antes, sin memoria guardada, se estima como hace answerCard.
+const cubo=c=>{const S=c.fsrsS>0?c.fsrsS:Math.max(.5,Number(c.nominalInterval)||Number(c.frozenInterval)||1),D=c.fsrsD>=1?c.fsrsD:Math.min(9,5+(Number(c.lapses)||0));return Math.round(Math.log(S)/Math.log(1.4))+'|'+Math.round(D/2);};
+const stateKey=c=>c.phase==='new'?'new':`${c.phase}|${c.phase==='relearning'?Math.round(Number(c.frozenInterval)||0):''}|${Math.round(Number(c.nominalInterval)||0)}|${cubo(c)}`;
 const pesoDia=f=>f>0?Math.pow(f,1.25):0;
-// Reparte un repaso hecho el día «from» con hueco «gap» entre los días donde Monkey lo pondría (como strictDay): los días de
-// estudio de la ventana, según su jornada; si la ventana solo tiene descansos, los 4 días de estudio anteriores; si tampoco,
-// el siguiente. F = jornada por día (desde hoy), H = horizonte. Devuelve [[día, fracción], …]; lo que cae fuera, se pierde.
-function caer(from,gap,F,H,max){const out=new Map();let total=0,dentro=0;const put=(d,v)=>{out.set(d,(out.get(d)||0)+v);dentro+=v;};
-  for(const [g,pw] of ventana(gap,max)){const d=from+g;total+=pw;if(d>=H){continue;}if(F[d]>0)put(d,pw*pesoDia(F[d])/(pesoDia(1)));}
-  if(!dentro&&total){const d0=from+gap;const prev=[];for(let x=Math.min(d0,H)-1;x>from&&x>=d0-4;x--)if(x<H&&F[x]>0)prev.push(x);
-    if(prev.length){const sum=prev.reduce((a,x)=>a+pesoDia(F[x]),0);for(const x of prev)put(x,total*pesoDia(F[x])/sum);}
-    else{let x=d0;while(x<H&&F[x]<=0)x++;if(x<H)put(x,total);}}
-  if(!dentro)return [];
-  // Lo que iba a días de descanso de la ventana se reparte entre los días de estudio de la ventana (en proporción).
-  const fueraH=[...ventana(gap,max)].filter(([g])=>from+g>=H).reduce((a,[,pw])=>a+pw,0),escala=(total-fueraH)/dentro;
-  return [...out].map(([d,v])=>[d,v*escala/total]);}
-
-// v11: en el método Monkey, la ventana va en días de estudio (como estudioDay).
-function caerEstudio(from,gap,F,H,max){const w=balanceWindow(gap),hi=Math.min(Math.max(gap,max),gap+w),out=[];let total=0;
+// Dónde cae un repaso hecho el día «from» con hueco «gap»: los días de estudio de la ventana (como estudioDay). F = jornada por día
+// (desde hoy), H = horizonte. Devuelve [[día, fracción], …]; lo que cae fuera, se pierde.
+function caer(from,gap,F,H,max){const w=balanceWindow(gap),hi=Math.min(Math.max(gap,max),gap+w),out=[];let total=0;
   for(let x=from+1,m=0;m<hi;x++){const f=x<H?F[x]:1;if(!(f>0))continue;if(++m<gap-w)continue;const p=pesoDia(f);total+=p;if(x<H)out.push([x,p]);}
   return out.map(([x,p])=>[x,p/total]);}
 
@@ -65,7 +47,7 @@ function makeModel(cfg,fail){
 const MAX_DIAS=1100;
 export function prepararReparto({cards,today,config={},fail={},deckIds=null,introducedToday=0}){
   const cfg={...DEFAULT_CONFIG,...config,week:{...DEFAULT_CONFIG.week,...(config.week||{})}},today0=dayNumber(today);
-  const max=cfg.scheduler==='fsrs'?Math.max(2,Number(cfg.fsrsMaxInterval)||365):Math.max(2,Number(cfg.maxInterval)||16);
+  const max=topeDe(cfg);
   const model=makeModel(cfg,{new:fail.new??.3,learning:fail.learning??.1,review:fail.review??.06}),cola=Math.max(84,Math.min(300,max*5));
   const dias=new Map(),dia=ms=>{const k=Math.floor(ms/900e3);let d=dias.get(k);if(!d)dias.set(k,d=localDayKey(ms,cfg.timezone));return d;};// el día no cambia dentro de un cuarto de hora
   // Estados de tarjeta numerados, con sus transiciones ya resueltas: [[probabilidad, hueco, estado siguiente], …].
@@ -78,7 +60,7 @@ export function prepararReparto({cards,today,config={},fail={},deckIds=null,intr
     const k=num(model.remember(c,gap)),m=masaBase[d]||(masaBase[d]=[]);m[k]=(m[k]||0)+1;}
   // Calendario y repasos esperados hasta el día H. Si hace falta llegar más lejos, se rehace con más días.
   let H=0,F,base,caidas,perfiles,ultimoSuelto;
-  const landing=(from,gap)=>{const m=caidas[from]||(caidas[from]=[]);return m[gap]||(m[gap]=(cfg.scheduler==='fsrs'?caer:caerEstudio)(from,gap,F,H,max));};
+  const landing=(from,gap)=>{const m=caidas[from]||(caidas[from]=[]);return m[gap]||(m[gap]=caer(from,gap,F,H,max));};
   // Reparte v tarjetas en el estado k, repasadas el día d, entre los días en que volverán.
   const avanzar=(mass,d,k,v)=>{for(const [p,gap,next] of pasos(k))for(const [dd,w] of landing(d,gap)){const m=mass[dd]||(mass[dd]=[]);m[next]=(m[next]||0)+v*p*w;}};
   // Propaga una masa de tarjetas: mass[d][estado] = cuántas se repasan el día d. Devuelve repasos esperados por día.
@@ -126,10 +108,10 @@ export const metaJulio=(hoy=new Date())=>`${hoy.getFullYear()+(hoy.getMonth()>5?
 export function previsionCarga({cards,today,days=16,config={},fail={},nuevasDia=()=>null}){
   const cfg={...DEFAULT_CONFIG,...config,week:{...DEFAULT_CONFIG.week,...(config.week||{})}};
   const today0=dayNumber(today),H=days+1,F=[...Array(H)].map((_,d)=>effectiveFactor(keyFromDayNumber(today0+d),cfg.week));
-  const max=cfg.scheduler==='fsrs'?Math.max(2,Number(cfg.fsrsMaxInterval)||365):Math.max(2,Number(cfg.maxInterval)||16);
+  const max=topeDe(cfg);
   const pf={new:fail.new??.3,learning:fail.learning??.1,review:fail.review??.06},model=makeModel(cfg,pf),tz=cfg.timezone;
   const reps=new Map();const grupo=k=>{if(k==='new')return 'nuevas';const [ph,,iv]=k.split('|');return casiMadura({phase:ph,nominalInterval:Number(iv)},max)?'verdes':'rojas';};
-  const lc=new Map(),landing=(from,gap)=>{const k=from*1000+gap;if(!lc.has(k))lc.set(k,(cfg.scheduler==='fsrs'?caer:caerEstudio)(from,gap,F,H,max));return lc.get(k);};
+  const lc=new Map(),landing=(from,gap)=>{const k=from*1000+gap;if(!lc.has(k))lc.set(k,caer(from,gap,F,H,max));return lc.get(k);};
   const mass=[],add=(d,k,v)=>{(mass[d]||(mass[d]=new Map())).set(k,((mass[d].get(k))||0)+v);};
   const live=cards.filter(c=>classifyCard(c,today));let quedan=live.filter(c=>c.phase==='new').length;
   for(const c of live){if(c.phase==='new')continue;

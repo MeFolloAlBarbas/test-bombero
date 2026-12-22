@@ -192,9 +192,7 @@ test('la tarjeta buscada muestra un contador discreto de posición con el color 
   assert.match(fn,/mk-session-counts/);
   assert.match(fn,/previewList\.findIndex\(x=>x\.id===c\.id\)/);
   assert.match(fn,/previewList\.length\|\|1/);
-  assert.match(fn,/c\.phase==='new'\?'new'/,'Nunca hecha: azul');
-  assert.match(fn,/c\.phase==='learning'\|\|c\.phase==='relearning'/,'En aprendizaje: rojo');
-  assert.match(fn,/c\.phase==='review'\?'review'/,'Aprendida: verde');
+  assert.match(fn,/const phase=classifyCard\(/,'el color, con la misma regla que los contadores');
   assert.match(fn,/<span><span class="\$\{phase\}">\$\{pos\}<\/span>\/\$\{total\}<\/span>/,'Solo el número de posición lleva color; la barra y el total no');
 });
 test('la tarjeta buscada permite recorrer las demás con flechas y deslizando el dedo',()=>{

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {prepararReparto,metaJulio,previsionCarga} from '../monkey/reparto.js';
-import {keyFromDayNumber,dayNumber,effectiveFactor,strictDay} from '../monkey/core.js';
+import {keyFromDayNumber,dayNumber,effectiveFactor,estudioDay,diasDeEstudio} from '../monkey/core.js';
 
 const week={1:1,2:1,3:1,4:1,5:1,6:.5,0:0},tz='Europe/Madrid',today='2026-12-07'; // lunes
 function deck({rev=600,fresh=1000,late=0}={}){const t0=dayNumber(today),cards=[];
@@ -17,9 +17,9 @@ test('plan: entran las mismas nuevas cada día de estudio, ninguna en descanso, 
   assert.equal(con.length,120);assert.ok(con.every(x=>x.nuevas===100&&x.factor===1));assert.equal(con.at(-1).day,r.fin);
   assert.equal(r.fin,'2027-04-24','120 días de estudio librando los domingos');
 });
-test('plan: al acabar las nuevas la carga baja y se estabiliza en tarjetas / 16, más los fallos',()=>{
+test('plan: al acabar las nuevas la carga baja y se estabiliza en tarjetas / 16, más lo que vuelven las falladas',()=>{
   const r=plan({rev:0,fresh:12000})(100);
-  assert.ok(r.semana>1150&&r.semana<1450,`pico ${r.semana}`);assert.ok(r.estable>750&&r.estable<900,`estable ${r.estable}`);
+  assert.ok(r.semana>1150&&r.semana<1450,`pico ${r.semana}`);assert.ok(r.estable>800&&r.estable<980,`estable ${r.estable}`);
 });
 test('plan: coincide con la previsión de las estadísticas',()=>{
   const cards=deck({fresh:900}),r=prepararReparto({cards,today,config:{week,timezone:tz}})(30),p=previsionCarga({cards,today,days:40,config:{week,timezone:tz},nuevasDia:()=>30});
@@ -35,14 +35,14 @@ test('plan: solo entran nuevas de sus mazos, pero los repasos cuentan todos; sin
   const v=prepararReparto({cards:[],today,config:{week,timezone:tz}})(10);assert.equal(v.fresh,0);assert.equal(v.estable,0);assert.equal(v.fin,today);
   assert.equal(plan({fresh:5000})(1).fin,null);
 });
-test('plan: también con FSRS, y probar otro número no cambia el resultado de uno ya probado',()=>{
+test('plan: también con el máximo de quien usaba FSRS, y probar otro número no cambia el resultado de uno ya probado',()=>{
   const f=plan({fresh:800},{config:{week,timezone:tz,scheduler:'fsrs',fsrsMaxInterval:45}}),a=f(40);f(2);assert.deepEqual(f(40),a);
 });
 test('días sueltos: un descanso concreto manda sobre el día de la semana y ninguna tarjeta cae en él',()=>{
   const cal={...week,dates:{'2026-12-10':0,'2026-12-13':1}};
   assert.equal(effectiveFactor('2026-12-10',cal),0);assert.equal(effectiveFactor('2026-12-13',cal),1);assert.equal(effectiveFactor('2026-12-11',cal),1);
-  for(let n=1;n<=16;n++)for(let s=0;s<7;s++){const start=`2026-12-0${1+s}`;const k=strictDay(start,n,cal,null,16);assert.ok(effectiveFactor(k,cal)>0,`${n} ${s} ${k}`);assert.ok(dayNumber(k)-dayNumber(start)<=16||effectiveFactor(keyFromDayNumber(dayNumber(start)+n),cal)<=0);}
-  for(let s=0;s<7;s++){const start=`2026-12-0${1+s}`;const k=strictDay(start,9-s,cal,()=>0,16);if(start<'2026-12-10')assert.notEqual(k,'2026-12-10');}
+  for(let n=1;n<=16;n++)for(let s=0;s<7;s++){const start=`2026-12-0${1+s}`;const k=estudioDay(start,n,cal,null,16);assert.ok(effectiveFactor(k,cal)>0,`${n} ${s} ${k}`);assert.equal(diasDeEstudio(start,k,cal),n);}
+  for(let s=0;s<7;s++){const start=`2026-12-0${1+s}`;const k=estudioDay(start,9-s,cal,()=>0,16);if(start<'2026-12-10')assert.notEqual(k,'2026-12-10');}
 });
 
 

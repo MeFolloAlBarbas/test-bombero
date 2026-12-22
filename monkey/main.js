@@ -1,27 +1,27 @@
 import '../texto.js?v=1797101773';
-import {DEFAULT_CONFIG,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,diasDeEstudio,shiftEffective} from './core.js?v=1797944982';
-import {openMonkeyDB,getAll,repasosDesde,getAllPorTandas,getOne,putOne,cambiarFilas,guardarEdicion,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,logOperation,recordIncident,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock,getAllEmpaquetado,empaquetar} from './storage.js?v=1797944982';
-import * as drive from './drive.js?v=1797944982';
-import {createSync} from './sync.js?v=1797944982';
-import {crearColeccion} from './coleccion.js?v=1797944982';
-import {crearSesion} from './sesion.js?v=1797944982';
-import * as Comprobar from './comprobar.js?v=1797944982';
-import * as Plan from './plan.js?v=1797944982';
-import {mazoOscuro,cssDeDia,htmlDeDia} from './colores.js?v=1797944982';
-import {ficha,fichaCss,letraFicha,cargaLetra} from './ficha.js?v=1797944982';
-import {allocateDay,repartirTecho,countPending,buildForecast,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad,partesNuevas} from './planner.js?v=1797944982';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797944982';
-import {prepararReparto,metaJulio,previsionCarga} from './reparto.js?v=1797944982';
-import {parseSearch,searchCards,prepararTexto,normalizeSearch} from './search.js?v=1797944982';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797944982';
-import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1797944982';
-import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1797944982';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows,CARD_PROGRESS_FIELDS} from './backup.js?v=1797944982';
-import {sha256 as sha256hex} from './zip-reader.js?v=1797944982';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES,miaDe,encoge,MIAS} from './media-utils.js?v=1797944982';
-import {analyzeHtml,analyzeFields,apariciones,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1797944982';
-import {APARTADAS} from './apartadas.js?v=1797944982';
-import {ponerMazo,ponerseAlDia,rellenar,faltaTexto,mazosPuestos,revisarAlAbrir,heredar,mudadas} from './plataforma.js?v=1797944982';
+import {DEFAULT_CONFIG,topeDe,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,diasDeEstudio,shiftEffective} from './core.js?v=1797946607';
+import {openMonkeyDB,getAll,repasosDesde,getAllPorTandas,getOne,putOne,cambiarFilas,guardarEdicion,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,logOperation,recordIncident,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock,getAllEmpaquetado,empaquetar} from './storage.js?v=1797946607';
+import * as drive from './drive.js?v=1797946607';
+import {createSync} from './sync.js?v=1797946607';
+import {crearColeccion} from './coleccion.js?v=1797946607';
+import {crearSesion} from './sesion.js?v=1797946607';
+import * as Comprobar from './comprobar.js?v=1797946607';
+import * as Plan from './plan.js?v=1797946607';
+import {mazoOscuro,cssDeDia,htmlDeDia} from './colores.js?v=1797946607';
+import {ficha,fichaCss,letraFicha,cargaLetra} from './ficha.js?v=1797946607';
+import {allocateDay,repartirTecho,countPending,buildForecast,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad,partesNuevas} from './planner.js?v=1797946607';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797946607';
+import {prepararReparto,metaJulio,previsionCarga} from './reparto.js?v=1797946607';
+import {parseSearch,searchCards,prepararTexto,normalizeSearch} from './search.js?v=1797946607';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797946607';
+import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1797946607';
+import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1797946607';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows,CARD_PROGRESS_FIELDS} from './backup.js?v=1797946607';
+import {sha256 as sha256hex} from './zip-reader.js?v=1797946607';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES,miaDe,encoge,MIAS} from './media-utils.js?v=1797946607';
+import {analyzeHtml,analyzeFields,apariciones,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1797946607';
+import {APARTADAS} from './apartadas.js?v=1797946607';
+import {ponerMazo,ponerseAlDia,rellenar,faltaTexto,mazosPuestos,revisarAlAbrir,heredar,mudadas} from './plataforma.js?v=1797946607';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -86,7 +86,7 @@ const cacheEntera=Object.create(cache,{cards:{get:todasLasCartas}});
 let empaquetarT=0;
 function empaquetarLuego(){clearTimeout(empaquetarT);let quieto=0;const va=()=>{quieto=view==='library'?quieto+1:0;if(quieto>7)empaquetarYa();else empaquetarT=setTimeout(va,4000);};empaquetarT=setTimeout(va,4000);}
 function empaquetarYa(){if(!empaquetarT)return;clearTimeout(empaquetarT);empaquetarT=0;if(db)empaquetar(db).catch(e=>console.warn('[Monkey] copia rápida',e));}
-const topeVerde=()=>setTopeVerde(cache.settings.scheduler==='fsrs'?cache.settings.fsrsMaxInterval:cache.settings.maxInterval);
+const topeVerde=()=>setTopeVerde(maxGap());
 // Ruta de mazos de cada tarjeta («Tema 18::Extensión»): depende de los nombres y del árbol de mazos.
 function rutasTarjetas(){const deckById=new Map(cache.decks.map(d=>[d.id,d]));for(const c of cache.cards){const p=[];let d=deckById.get(c.deckId),guard=0;while(d&&guard++<30){p.unshift(d.name);d=deckById.get(d.parentId);}c.deckPath=p.join('::');c.deckName=c.deckPath;}}
 // Cambios de la biblioteca: memoria → pintar → guardar → sincronizar, en monkey/coleccion.js (tests/coleccion.test.js).
@@ -399,7 +399,7 @@ function previewHTML(){
   if(!c)return `<div class="mk-study-top">${previewBack()}<strong>${esc(sinAlfa(previewDeckName))}</strong>${fsButton()}</div><div class="mk-empty"><h3>No hay tarjetas en este mazo</h3></div>`;
   const ed=editing&&!editingHtml?editableSides(c):null;
   const front=ed?renderFrame(ed.front,ed.css,true,c):renderFrame(c.frontHtml,c.css,false,c),back=ed?renderFrame(ed.back,ed.css,true,c):renderFrame(shownBack(c),c.css,false,c);
-  const phase=c.phase==='new'?'new':(c.phase==='learning'||c.phase==='relearning')?'learning':c.phase==='review'?'review':'';
+  const phase=classifyCard({...c,suspended:false,buried:false})||'';
   const total=previewList.length||1,pos=Math.max(1,previewList.findIndex(x=>x.id===c.id)+1);
   return `<div class="mk-study-top">${previewBack()}<strong>${esc(sinAlfa(c.deckPath||c.deckName||previewDeckName))}</strong><div class="mk-varia">${pasarHTML(c)}${lapiz(c)}</div><div class="mk-study-secondary">${miaBoton(c)}${bloqueada(c)?'':`<button class="mk-icon mk-icon-sm" data-action="edit-current" aria-label="Editar (E)" title="Editar (E)" ${editing?'aria-pressed="true"':''}>${ICON.edit}</button>`}<button class="mk-icon mk-icon-sm" data-action="delete-card" data-id="${esc(c.id)}" aria-label="Eliminar la tarjeta: va a la papelera" title="Eliminar">${ICON.trash}</button></div>${fsButton()}</div><div class="mk-session-line"><div class="mk-session-counts"><span><span class="${phase}">${pos}</span>/${total}</span></div></div><div class="mk-card-area" data-noswipe data-preview-swipe><div class="mk-frame">${previewRevealed?back:front}</div></div>${editing&&editingHtml?editorInlineHTML(c):''}<div class="mk-study-controls">${editing&&!editingHtml?inlineEditBarHTML():previewRevealed?'':`<button class="mk-reveal" data-action="preview-reveal">Mostrar respuesta</button>`}</div>`;
 }
@@ -510,13 +510,9 @@ const cfgPaso=(v,dir,paso)=>dir>0?v+paso(v):v-paso(v-1);
 function cfgLater(patch,ms=700){cfgPend={...(cfgPend||{}),...patch};clearTimeout(cfgT);cfgT=setTimeout(cfgFlush,ms);if(view==='settings')renderView();}
 function cfgFlush(){clearTimeout(cfgT);const p=cfgPend;cfgPend=null;if(p)return ajustar(p).catch(showError);}
 function hayTeclear(){return cache.cards.some(c=>!c.deletedAt&&/<mk-cmp /.test(c.backHtml||''));}
-function settingsHTML(){const c=cfgActual(),fs=c.scheduler==='fsrs',tope=maxGap(),plan=resumenPlan(),tol={...TOLERANCIA_DEFECTO,...(c.typeTolerance||{})};
-  const step=(act,val,unit='',label='')=>`<div class="mk-cfg-step"><button data-action="${act}" data-d="-1" aria-label="Menos ${label}">−</button><output>${val}${unit?`<span>${unit}</span>`:''}</output><button data-action="${act}" data-d="1" aria-label="Más ${label}">+</button></div>`;
-  const seg=(act,opts,cur)=>`<div class="mk-cfg-seg" role="group">${opts.map(([v,l])=>`<button data-action="${act}" data-id="${v}" class="${String(cur)===String(v)?'on':''}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`;
-  const dia=v=>v>0?'f':'r';
+function settingsHTML(){const c=cfgActual(),plan=resumenPlan(),tol={...TOLERANCIA_DEFECTO,...(c.typeTolerance||{})};
   return `<div class="mk-view-head"><button class="mk-back" data-action="library">‹ Biblioteca</button><h2>Configuración</h2><span class="mk-cfg-ok" aria-live="polite"></span></div><div class="mk-cfg">
 <section class="mk-cfg-blk"><h3>Tu plan</h3>
-<div class="mk-cfg-row col"><b>Método</b>${seg('cfg-sched',[['monkey','Monkey'],['fsrs','FSRS de Anki']],fs?'fsrs':'monkey')}<small>${fs?'Aprende de tus respuestas y te saca cada tarjeta justo antes de que la olvides.':'Cada acierto sube la tarjeta un escalón y cada fallo la baja unos pocos, sin volver al principio.'}</small></div>
 <div class="mk-cfg-row"><span class="l"><b>${plan.titulo}</b><small>${plan.detalle}</small></span></div>
 <button class="mk-cfg-ask" data-action="reparto">Cambiar tu plan</button></section>
 <details class="mk-cfg-blk mk-cfg-adv" ${cfgAdv?'open':''}><summary data-action="cfg-adv">Avanzado</summary>
@@ -524,17 +520,16 @@ ${hayTeclear()?`<div class="mk-cfg-row col"><b>Al teclear la respuesta, perdonar
 <div class="mk-cfg-row col">${datesHTML(c)}</div></details>
 ${trashHTML()}</div>`;}
 // Botones de la Configuración (12/12).
-function accionCfg(a,b){const c=cfgActual(),fs=c.scheduler==='fsrs',d=Number(b.dataset.d)||0,id=b.dataset.id;
+function accionCfg(a,b){const c=cfgActual(),id=b.dataset.id;
   switch(a){
-    case'cfg-sched':if((id==='fsrs')!==fs)ajustar({scheduler:id,schedulerChosen:true,...(id==='fsrs'&&!c.fsrsMaxInterval?{fsrsMaxInterval:Math.round(Number(c.maxInterval)||16)}:{})}).catch(showError);return true;
     case'cfg-tol':{const t={...TOLERANCIA_DEFECTO,...(c.typeTolerance||{})};t[id]=!t[id];ajustar({typeTolerance:t}).catch(showError);return true;}
     case'cfg-adv':cfgAdv=!cfgAdv;return true;}
   return false;}
-// Guarda un cambio de la Configuración y recoloca las tarjetas si hace falta (tope, método, semana o zona horaria).
+// Guarda un cambio de la Configuración y recoloca las tarjetas si hace falta (tope, semana o zona horaria).
 async function ajustar(patch){const old=cache.settings,c={...old,...patch};
   const calendarChanged=('week' in patch||'timezone' in patch)&&(c.timezone!==old.timezone||[1,2,3,4,5,6,0].some(k=>Number(c.week?.[k]??1)!==Number(old.week?.[k]??1)));
   const before=maxGap();await coleccion.ajustar(calendarChanged?{...patch,calendarConfigVersion:(old.calendarConfigVersion||1)+1}:patch);
-  if(calendarChanged||maxGap()!==before||c.scheduler!==old.scheduler)await capStrict();
+  if(calendarChanged||maxGap()!==before)await capStrict();
   if(calendarChanged)await rebalanceAll();
   if(view==='settings')renderView();savedFeedback();}
 // Previsión de las estadísticas (9/12): modelo de carga esperada (reparto.js) con las nuevas que entrarán cada día.
@@ -860,7 +855,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1797944982',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1797946607',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -950,7 +945,7 @@ const ICON_CHECK='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" st
 function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e);const el=root?($('#mk-transfer-status',root)||$('#mk-view',root)):null;if(el){let n=$('.mk-error',el);if(!n){n=document.createElement('p');n.className='mk-error';el.prepend(n);}n.textContent=msg;}else toast(msg);}
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]),puestos=await mazosPuestos(db);
-  const {exportApkg}=await import('./anki-export.js?v=1797944982');
+  const {exportApkg}=await import('./anki-export.js?v=1797946607');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards.filter(c=>!puestos[c.collectionId]),notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast(cache.cards.some(c=>ids.has(c.deckId)&&puestos[c.collectionId])?'Los mazos de la plataforma no se exportan. Tu progreso ya se guarda solo.':'Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -1065,9 +1060,9 @@ const espera=c=>!!conTecho()?.esperan.has(c.id)&&!extrasHoy.has(c.id);
 function newCfg(day=todayKey()){return Plan.ajustesDelDia(cache.settings,day,{esHoy:day===todayKey(),techo:conTecho,hechas:introducedToday});}
 function newCapReached(){const q=planQuota(todayKey());return q!=null&&introducedToday()>=q;}
 // Fallos reales de los últimos 30 días (si hay bastantes respuestas); si no, valores típicos.
-function failRates(){const since=Date.now()-30*DAY_MS,acc={new:[0,0],learning:[0,0],review:[0,0]};
-  for(const r of cache.reviews||[]){if(!(r.answeredAt>=since))continue;const k=r.fromPhase==='new'?'new':r.fromPhase==='review'?'review':'learning';acc[k][0]++;if(r.grade==='again')acc[k][1]++;}
-  const pick=(k,def)=>acc[k][0]>=150?Math.min(.6,Math.max(.01,acc[k][1]/acc[k][0])):def;return {new:pick('new',.3),learning:pick('learning',.1),review:pick('review',.06)};}
+function failRates(){const since=Date.now()-30*DAY_MS,acc={new:[0,0],review:[0,0]};
+  for(const r of cache.reviews||[]){if(!(r.answeredAt>=since))continue;const k=r.fromPhase==='new'?'new':'review';/* v13: ya no hay escalera aparte */acc[k][0]++;if(r.grade==='again')acc[k][1]++;}
+  const pick=(k,def)=>acc[k][0]>=150?Math.min(.6,Math.max(.01,acc[k][1]/acc[k][0])):def;return {new:pick('new',.3),learning:.1,review:pick('review',.06)};}
 // Mazos que entran en el plan: todos menos los que se han dejado fuera y las extensiones sin enchufar (null = sin plan).
 function planDecks(){const p=planFijo();if(!p)return null;const fuera=new Set(p.fuera),no=sinEnchufar();return new Set(cache.decks.filter(d=>!d.deletedAt&&!fuera.has(d.id)&&!no.has(d.id)).map(d=>d.id));}
 // Las extensiones sin enchufar (y sus submazos) no cuentan en el reparto: no se estudian hasta que se enchufan (16/12).
@@ -1428,11 +1423,11 @@ const MAX_GAP=16;
 // Si se pasa (o cae en descanso), se adelanta al último día de estudio que cumpla el tope (hoy, si ya no hay otro).
 async function capStrict(){const tz=cache.settings.timezone,week=cache.settings.week,today=todayKey(),tn=dayNumber(today),MAX=maxGap(),changes=[];
   for(const c of cache.cards){if(c.deletedAt||c.phase==='new'||c.dueKind!=='calendar'||!c.dueDay)continue;const longI=(c.nominalInterval||0)>MAX||(c.frozenInterval||0)>MAX;
-    const cur=dayNumber(c.dueDay),last=c.lastAnsweredAt?dayNumber(localDayKey(c.lastAnsweredAt,tz)):tn-Math.max(0,(c.nominalInterval||0)-(cur-tn)),limit=Math.max(isFsrs()?last+MAX:dayNumber(shiftEffective(keyFromDayNumber(last),MAX,week)),c.catchUp&&dayNumber(c.catchUp)>=cur?dayNumber(c.catchUp):0);
+    const cur=dayNumber(c.dueDay),last=c.lastAnsweredAt?dayNumber(localDayKey(c.lastAnsweredAt,tz)):tn-Math.max(0,(c.nominalInterval||0)-(cur-tn)),limit=Math.max(dayNumber(shiftEffective(keyFromDayNumber(last),MAX,week)),c.catchUp&&dayNumber(c.catchUp)>=cur?dayNumber(c.catchUp):0);
     let target=null;if(cur>tn&&(cur>limit||effectiveFactor(c.dueDay,week)<=0)){let d=Math.min(cur,limit);while(d>tn&&effectiveFactor(keyFromDayNumber(d),week)<=0)d--;target=keyFromDayNumber(Math.max(d,tn));}
     if(target||longI)changes.push([c,target,last]);}
   if(!changes.length)return 0;
-  await coleccion.cambiarVarias('cards',changes.map(([c,target,last])=>{const x={};if(target){x.dueDay=target;x.dueAt=instantForDayStart(target,tz);x.dueGap=isFsrs()?dayNumber(target)-last:diasDeEstudio(keyFromDayNumber(last),target,week);}
+  await coleccion.cambiarVarias('cards',changes.map(([c,target,last])=>{const x={};if(target){x.dueDay=target;x.dueAt=instantForDayStart(target,tz);x.dueGap=diasDeEstudio(keyFromDayNumber(last),target,week);}
     if((c.nominalInterval||0)>MAX)x.nominalInterval=MAX;if((c.frozenInterval||0)>MAX)x.frozenInterval=MAX;return [c,x];}),{repintar:false});await loadCache();await rebalanceAll().catch(e=>console.warn('[Monkey] reparto',e));sync?.schedule();return changes.length;}
 async function capLongIntervals(){const tz=cache.settings.timezone,week=cache.settings.week,today=todayKey(),tn=dayNumber(today),changes=[];
   if(isStrict())return capStrict();
@@ -1444,10 +1439,10 @@ async function capLongIntervals(){const tz=cache.settings.timezone,week=cache.se
   if(!changes.length)return 0;
   await coleccion.cambiarVarias('cards',changes.map(([c,target])=>{const x={};if(target){x.dueDay=target;x.dueAt=instantForDayStart(target,tz);x.dueGap=MAX_GAP;}
     if((c.nominalInterval||0)>MAX_GAP)x.nominalInterval=MAX_GAP;if((c.frozenInterval||0)>MAX_GAP)x.frozenInterval=MAX_GAP;return [c,x];}),{repintar:false});await loadCache();await rebalanceAll().catch(e=>console.warn('[Monkey] reparto',e));sync?.schedule();return changes.length;}
-const isFsrs=()=>cache.settings.scheduler==='fsrs',isStrict=()=>cache.settings.calendarMode==='strict'||isFsrs(),maxGap=()=>isFsrs()?Math.max(2,Math.round(Number(cache.settings.fsrsMaxInterval)||365)):Math.max(2,Math.round(Number(cache.settings.maxInterval)||16));
-async function rebalanceAll(){const tz=cache.settings.timezone,changes=rebalanceSchedule(cache.cards,todayKey(),cache.settings.week,{strict:isStrict(),estudio:!isFsrs(),max:maxGap(),timezone:tz});
+const isStrict=()=>cache.settings.calendarMode==='strict'||cache.settings.scheduler==='fsrs',maxGap=()=>cache?.settings?topeDe(cache.settings):16;
+async function rebalanceAll(){const tz=cache.settings.timezone,changes=rebalanceSchedule(cache.cards,todayKey(),cache.settings.week,{strict:isStrict(),estudio:true,max:maxGap(),timezone:tz});
   if(changes.length){const by=new Map(cache.cards.map(c=>[c.id,c]));await coleccion.cambiarVarias('cards',changes.filter(ch=>by.has(ch.id)).map(ch=>{const c=by.get(ch.id),dueAt=instantForDayStart(ch.dueDay,tz);
-    return [c,{dueDay:ch.dueDay,dueAt,dueGap:!c.lastAnsweredAt?null:isFsrs()?elapsedEffectiveDays(c.lastAnsweredAt,dueAt,cache.settings.week,tz,true):diasDeEstudio(localDayKey(c.lastAnsweredAt,tz),ch.dueDay,cache.settings.week)}];}),{repintar:false});}
+    return [c,{dueDay:ch.dueDay,dueAt,dueGap:!c.lastAnsweredAt?null:diasDeEstudio(localDayKey(c.lastAnsweredAt,tz),ch.dueDay,cache.settings.week)}];}),{repintar:false});}
   if(cache.settings.needsRebalance)await coleccion.ajustar({needsRebalance:false});if(changes.length)await loadCache();return changes.length;}
 // «Estudiar hoy»: en un día de descanso, adelanta repasos que ya están casi maduros (≥ 85 % de su intervalo).
 function extendRoom(){const f=effectiveFactor(todayKey(),cache.settings.week);return Math.max(0,Math.round((1-f-(sesion.fila?.extended||0))*100)/100);}
@@ -1455,7 +1450,7 @@ function extendRoom(){const f=effectiveFactor(todayKey(),cache.settings.week);re
 // share = parte de lo que queda por ampliar hoy (descanso: media = la mitad, entera = todo; sábado a media: completar = todo).
 function extendPlan(amount){const scope=sesion.ambito.size?currentDeckCardsFor(deckId):cache.cards,today=todayKey(),inSession=new Set(sesion.tareas.map(t=>t.cardId));
   const room=extendRoom(),share=room>0?Math.min(1,amount/room):0;
-  const ripe=safeAdvanceCandidates(scope,today,{timezone:cache.settings.timezone,excludeIds:[...inSession],semana:isFsrs()?null:cache.settings.week});
+  const ripe=safeAdvanceCandidates(scope,today,{timezone:cache.settings.timezone,excludeIds:[...inSession],semana:cache.settings.week});
   const pd=planDecks(),fresh=scope.filter(c=>c.phase==='new'&&(!pd||pd.has(c.deckId))&&!c.deletedAt&&!c.suspended&&!c.orphan&&!c.conflict&&!inSession.has(c.id)).sort((a,b)=>(a.sourceOrder??0)-(b.sourceOrder??0));
   const lim=newCfg(today).globalNewLimit,introduced=cache.cards.filter(c=>empezada(c,today)).length;
   const newCount=lim==null?Math.ceil(fresh.length*share):Math.max(0,Math.ceil(lim*amount)-introduced);
@@ -2114,8 +2109,8 @@ async function recountEffective(){if(isStrict())return coleccion.ajustar({needsR
   await coleccion.ajustar({needsRecount:false,needsRebalance:true});await loadCache();}
 
 // ---- Motivación, en limpio (2/12): racha de aciertos, progreso de los repasos de hoy, resumen del día, racha de días y dominio ----
-// Una tarjeta está «dominada» cuando ya va por el tope (16 días en el método Monkey; el que elijas en FSRS).
-const dominada=()=>cache?.settings?maxGap():16;
+// Una tarjeta está «dominada» cuando ya va por el tope que elija la persona (16 días de fábrica).
+const dominada=()=>maxGap();
 let combo={n:0,best:0,day:''},prevCombo=null,lastMilestone=0;
 function comboDay(){const d=todayKey();if(combo.day!==d){let saved=null;try{saved=JSON.parse(localStorage.getItem('mk-combo')||'null');}catch{}combo=saved?.day===d?saved:{n:0,best:0,day:d};}return combo;}
 // Racha de tarjetas respondidas seguidas (cuenta cualquier respuesta, también «Otra vez»); se corta tras 10 min sin responder.
