@@ -1,4 +1,4 @@
-import {localDayKey} from './core.js?v=1797950976';
+import {localDayKey} from './core.js?v=1797952333';
 export function normalizeSearch(s){return String(s??'').toLowerCase().normalize('NFD').replace(/([aeiou])\p{M}+/gu,'$1').normalize('NFC');}
 function isWordChar(c){return !!c&&/[\p{L}\p{N}_]/u.test(c);}
 function scan(input){
