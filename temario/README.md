@@ -20,4 +20,5 @@ Nunca subas al repo los archivos descifrados.
 - Cada tema tiene dos: el principal «<Tema> α» y la extensión «Extensión de <Tema> α», en archivos separados.
 - `mazos/indice.json` — cada mazo con su `tema` (nombre del manual), `archivo`, `nombre` (al descifrar), `mazo` (nombre dentro de Monkey), `tipo` (principal/extension), `tarjetas` y `actualizado`.
 - Para añadir o actualizar uno: `MAZOS_CLAVE=… sh scripts/temario.sh mazo "/ruta/<Tema> α.apkg"` y actualizar su entrada en `mazos/indice.json`.
+- El registro de ids y versiones de cada mazo lleva el texto de las tarjetas: está en el repo privado `test-bombero-datos`, `mazos-ids/`. **Nunca aquí.**
 - Para descifrarlos: `MAZOS_CLAVE=… sh scripts/temario.sh mazos /tmp/mazos`.

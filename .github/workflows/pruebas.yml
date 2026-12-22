@@ -18,7 +18,10 @@ jobs:
         run: node scripts/check-inline.mjs
       - name: Base de datos simulada para las pruebas
         run: npm install --no-save --no-package-lock fake-indexeddb@6.2.9
+      - name: Dependencias de la función /api
+        run: npm ci --prefix functions --no-audit --no-fund
       - name: Pruebas de Node
+        timeout-minutes: 10
         run: node --test tests/*.test.js
 
   # La web entera en un navegador de verdad, con Firebase inventado (tests/navegador/web.mjs).

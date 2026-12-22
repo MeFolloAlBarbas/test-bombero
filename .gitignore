@@ -14,3 +14,4 @@ servidor/datos.sql
 servidor/wrangler.dev.toml
 # Mazos en claro: se generan al desplegar el servidor, nunca al repo
 servidor/publico/
+temario/mazos/ids/
