@@ -1550,7 +1550,7 @@ function perfil(){
   <div class="pf-tema" role="group" aria-label="Aspecto">${[['light','Día'],['dark','Noche']].map(([v,n])=>`<button type="button" data-t="${v}" aria-pressed="${v===t}">${n}</button>`).join('')}</div>
   ${pushState()==='on'?`<div class="pf-et" id="pfFrecT">Avisos</div><div class="pf-tema pf-frec" role="group" aria-labelledby="pfFrecT">${FRECS.map(([v,n])=>`<button type="button" data-f="${v}" aria-pressed="${v===(lsGet('push-frec')||'h')}">${n}</button>`).join('')}</div>`:''}
   ${esAdmin()?'<section class="pf-sus" id="pfSus" aria-label="Suscripción"></section>':''}
-  <div class="pf-acc">${prot?'<div>Protegido con Google</div>':'<button type="button" id="chName">Cambiar PIN</button>'}${pushState()==='ask'?'<button type="button" id="pfPush">Activar avisos</button>':''}${soyDueno()?`<button type="button" id="pfNotas">${NOTAS?.cuantas()||'Mis notas'}</button>`:''}${esAdmin()?'<a href="#admin" id="tabAdmin">Panel</a>':''}<a href="privacidad.html"><span data-viaja="t">Privacidad</span></a><button type="button" class="sal" id="lo">Cerrar sesión</button></div></div>`;
+  <div class="pf-acc">${prot?'<div>Protegido con Google</div>':'<button type="button" id="chName">Cambiar PIN</button>'}${pushState()==='ask'?'<button type="button" id="pfPush">Activar avisos</button>':''}${soyDueno()?`<button type="button" id="pfNotas">${NOTAS?.cuantas()||'Mis notas'}</button>`:''}${esAdmin()?'<a href="#admin" id="tabAdmin">Panel</a>':''}<a href="privacidad.html"><span data-viaja="t">Privacidad</span></a><a href="condiciones.html">Condiciones</a><button type="button" class="sal" id="lo">Cerrar sesión</button></div></div>`;
   for(const b of app.querySelectorAll('.pf-tema[aria-label=Aspecto] button'))b.onclick=()=>{const r=document.documentElement,v=b.dataset.t;r.classList.add('tema-cambia');r.dataset.theme=v;try{localStorage.setItem('bm-tema',v)}catch(e){}
     elige(b.parentElement.children,b);setTimeout(()=>r.classList.remove('tema-cambia'),450)};
   // Carrusel de cartas: tocar una que no está en el centro la trae; tocar la del centro la abre.
@@ -3045,7 +3045,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
   <label class="showpin"><input type="checkbox" id="sp"> Mostrar PIN</label>`:''}
   <p id="ne" style="color:var(--kot);font-size:13px;margin:0" role="alert" aria-live="polite" hidden></p>
   <button class="btn" id="nb">${gn?'Continuar':cn?'Guardar nombre':change?'Guardar PIN':'Entrar'}</button>${change&&!gn?'<button type="button" class="btn sec" id="nc">Cancelar</button>':''}
-  ${gn?`<p class="note" style="margin:0;text-align:center">${esc(correo)} · <a href="#" id="gOut">Usar otra cuenta</a></p>`:''}</form>${!change?'<p class="legal">Preguntas tipo test cada día, repaso y ranking semanal para preparar la oposición.<br><a href="privacidad.html">Privacidad</a></p>':''}`;
+  ${gn?`<p class="note" style="margin:0;text-align:center">${esc(correo)} · <a href="#" id="gOut">Usar otra cuenta</a></p>`:''}</form>${!change?'<p class="legal">Preguntas tipo test cada día, repaso y ranking semanal para preparar la oposición.<br><a href="privacidad.html">Privacidad</a> · <a href="aviso-legal.html">Aviso legal</a></p>':''}`;
   const gIn=document.getElementById('gIn');
   if(gIn)gIn.onclick=async()=>{gIn.classList.add('va');gIn.disabled=true;const r=await CUENTA.entrarConGoogle();gIn.disabled=false;
     if(r==='nuevo')return askName('google');if(r==='cancel')return;if(r){const ne=document.getElementById('ne');ne.textContent=r;ne.hidden=false;return}
