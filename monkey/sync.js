@@ -20,10 +20,10 @@
 //   cada 2 semanas, la foto: ~6 escrituras + borrar los envíos viejos.
 //   Cada petición cuesta además 1 lectura de las reglas (comprobar que el dispositivo es de esa persona).
 
-import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1797956669';
-import {localDayKey} from './core.js?v=1797956669';
-import {} from './gana.js?v=1797956669';   // deja globalThis.Gana (también es un script normal para la mudanza)
-import {planTrasSincronizar} from './plan.js?v=1797956669';
+import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1797956956';
+import {localDayKey} from './core.js?v=1797956956';
+import {} from './gana.js?v=1797956956';   // deja globalThis.Gana (también es un script normal para la mudanza)
+import {planTrasSincronizar} from './plan.js?v=1797956956';
 const {gana}=globalThis.Gana;
 
 // Nombres cortos para que cada tarjeta ocupe poco (~150–250 bytes estudiada; las nuevas sin tocar no se suben).
