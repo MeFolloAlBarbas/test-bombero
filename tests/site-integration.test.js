@@ -143,6 +143,29 @@ test('el Service Worker sirve primero de la red (preguntas y calendario nunca sa
   assert.match(sw,/Promise\.race\(\[red,/,'red colgada (bloqueo del fútbol, 19/12): a los 6 s, lo guardado');assert.match(sw,/colgadaHasta = Date\.now\(\) \+ 60000/);
   assert.match(sw,/cache\.add\(scoped\(f\)\)\.catch/);
 });
+test('el Service Worker: lo que lleva ?v= sale de la caché sin pedirlo; con otra versión, de la red; lo demás, siempre de la red',async()=>{
+  const vm=await import('node:vm'),W='https://web/',limpia=u=>u.split('?')[0],M=new Map(),oye={},pedidas=[];let red=true;
+  const u=r=>typeof r==='string'?r:r.url,cache={async add(){},async match(r,o){const k=o?.ignoreSearch?[...M.keys()].find(k=>limpia(k)===limpia(u(r))):u(r);return M.get(k)?.clone();},
+    async put(r,x){M.set(u(r),x);},async delete(r,o){for(const k of [...M.keys()])if(k===u(r)||o?.ignoreSearch&&limpia(k)===limpia(u(r)))M.delete(k);}};
+  const self={registration:{scope:W},location:{origin:'https://web'},addEventListener:(t,f)=>{oye[t]=f;}};
+  vm.runInNewContext(read('firebase-messaging-sw.js'),{self,URL,Response,Date,Promise,setTimeout:(f,n)=>setTimeout(f,n).unref(),caches:{open:async()=>cache,keys:async()=>[]},importScripts(){throw Error('sin red');},
+    fetch:async r=>{if(!red)throw Error('sin red');pedidas.push(u(r));const x=new Response(u(r));Object.defineProperty(x,'type',{value:'basic'});return x;}});
+  const pide=async(ruta,mode='cors')=>{let r;const esperas=[];oye.fetch({request:{method:'GET',url:W+ruta,mode,destination:''},respondWith:p=>{r=p;},waitUntil:p=>esperas.push(p)});const t=await (await r).text();await Promise.all(esperas);return t.replace(W,'');};
+  await pide('dia.js?v=1');assert.equal(await pide('dia.js?v=1'),'dia.js?v=1');assert.equal(pedidas.length,1,'la segunda vez no se pide');
+  assert.equal(await pide('dia.js?v=2'),'dia.js?v=2');assert.equal(pedidas.length,2,'versión nueva: de la red');assert.equal([...M.keys()].length,1,'y no se guardan las dos');
+  await pide('noticias.json');await pide('noticias.json');assert.equal(pedidas.length,4,'sin ?v=, siempre de la red');
+  await pide('index.html','navigate');await pide('index.html','navigate');assert.equal(pedidas.length,6,'la página, siempre de la red');
+  red=false;assert.equal(await pide('noticias.json'),'noticias.json');assert.equal(await pide('index.html','navigate'),'index.html');assert.equal(await pide('dia.js?v=3'),'dia.js?v=2','sin red, lo que haya');
+});
+test('«El servidor no responde» solo sale si de verdad no responde por ninguna ruta, no por un fallo suelto (22/12)',async()=>{
+  const vm=await import('node:vm'),h=read('index.html'),i=h.indexOf('let apiVia=null;'),src=h.slice(i,h.indexOf('\nlet BLOQ',i));
+  const prueba=async vivo=>{const avisos=[],c=vm.createContext({API_URL:'https://srv',location:{hostname:'mefolloalbarbas.es'},navigator:{onLine:true},document:{hidden:false},AbortSignal,Promise,setTimeout:f=>setTimeout(f,0),aviso:t=>avisos.push(t),
+    fetch:async u=>{if(!vivo(u))throw Error('red');return {ok:true};}});vm.runInContext(src,c);
+    await assert.rejects(vm.runInContext("apiFetch('/datos')",c));await new Promise(r=>setTimeout(r,60));return avisos;};
+  assert.deepEqual(await prueba(u=>u.endsWith('/salud')),[],'falla una petición, pero el servidor vive');
+  assert.deepEqual(await prueba(u=>u==='/api/salud'),[],'bloqueado el directo, vive por la reserva');
+  const a=await prueba(()=>false);assert.equal(a.length,1);assert.doesNotMatch(a[0],/LaLiga/);
+});
 test('la pantalla completa se pide también en el móvil, sin cambiar el aspecto',()=>{
   const m=read('monkey/main.js'),css=read('monkey/monkey.css');
   assert.doesNotMatch(m,/const req=coarse\?null:/,'El móvil ya no debe renunciar a la pantalla completa nativa');

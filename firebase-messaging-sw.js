@@ -44,13 +44,20 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith('.enc') || url.pathname.includes('/firestore') || url.pathname.startsWith('/api/')) return;   // /api: el servidor, nunca de la caché
   const isNavigation = request.mode === 'navigate' || request.destination === 'document';
-  const isAppStatic = /\.(?:js|mjs|css|json|webmanifest|png|webp|svg|ico|woff2?|aff|dic)$/i.test(url.pathname) || url.pathname.endsWith('/');
+  const isAppStatic = /\.(?:js|mjs|css|json|webmanifest|png|webp|avif|svg|ico|woff2?|aff|dic)$/i.test(url.pathname) || url.pathname.endsWith('/');
   if (!isNavigation && !isAppStatic) return;
   event.respondWith((async () => {
     const cache = await caches.open(APP_CACHE);
     // Cada página en su sitio: si no, Privacidad o el temario sustituían a la web y salían en su lugar sin conexión (17/12).
     const clave = url.pathname.endsWith('/') ? scoped('index.html') : url.origin + url.pathname;
-    // Todo de la red primero (así nunca se mezclan versiones tras una actualización); la caché solo sin conexión.
+    // 22/12: lo que lleva ?v= y las fuentes no cambian nunca con la misma dirección: directos de la caché, sin esperar a la red.
+    // Al llegar otra versión sustituye a la anterior. Lo demás, de la red primero (así nunca se mezclan versiones); la caché, solo sin conexión.
+    const fijo = !isNavigation && (url.searchParams.has('v') || url.pathname.endsWith('.woff2'));
+    if (fijo) { const ya = await cache.match(request.url); if (ya) return ya; }
+    const guarda = async r => {
+      if (!fijo) return cache.put(clave, r);
+      await cache.delete(request, {ignoreSearch: true}); return cache.put(request.url, r);
+    };
     {
       try {
         // 10/12: la página se pide siempre sin la caché HTTP del navegador (GitHub Pages la guarda 10 minutos), para que una
@@ -63,13 +70,14 @@ self.addEventListener('fetch', event => {
         const response = guardado ? await Promise.race([red, new Promise(r => setTimeout(r, Date.now() < colgadaHasta ? 0 : 6000))]) : await red;
         if (!response) {
           colgadaHasta = Date.now() + 60000;
-          event.waitUntil(red.then(r => r.ok && r.type === 'basic' && !r.redirected && cache.put(clave, r.clone())).catch(() => {}));
+          event.waitUntil(red.then(r => r.ok && r.type === 'basic' && !r.redirected && guarda(r.clone())).catch(() => {}));
           return guardado;
         }
         // 18/12: Cloudflare manda /pagina.html a /pagina. Una navegación no admite una respuesta redirigida (Chrome da ERR_FAILED):
         // se le devuelve la redirección para que el navegador la siga él.
         if (isNavigation && response.redirected) return Response.redirect(response.url, 302);
-        if (response.ok && response.type === 'basic') await cache.put(clave, response.clone());
+        // Sin esperar a que acabe de guardarse: si no, la página no empezaba a pintarse hasta tenerla entera (22/12).
+        if (response.ok && response.type === 'basic') event.waitUntil(guarda(response.clone()).catch(() => {}));
         return response;
       } catch {
         if (!isNavigation) return (await cache.match(request, {ignoreSearch: true})) || Response.error();

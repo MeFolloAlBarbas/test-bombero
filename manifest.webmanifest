@@ -16,7 +16,7 @@
   ],
   "shortcuts": [
     {"name": "Hoy", "short_name": "Hoy", "url": "./#inicio", "icons": [{"src": "img/app-192-v3.png", "sizes": "192x192"}]},
-    {"name": "Laboratorio", "short_name": "Laboratorio", "url": "./#tarjetas", "icons": [{"src": "img/app-192-v3.png", "sizes": "192x192"}]},
+    {"name": "Monkey", "short_name": "Monkey", "url": "./#tarjetas", "icons": [{"src": "img/app-192-v3.png", "sizes": "192x192"}]},
     {"name": "Ranking", "short_name": "Ranking", "url": "./#ranking", "icons": [{"src": "img/app-192-v3.png", "sizes": "192x192"}]}
   ]
 }
