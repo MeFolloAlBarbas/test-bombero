@@ -153,9 +153,9 @@ test('el Service Worker: lo que lleva ?v= sale de la caché sin pedirlo; con otr
   const pide=async(ruta,mode='cors')=>{let r;const esperas=[];oye.fetch({request:{method:'GET',url:W+ruta,mode,destination:''},respondWith:p=>{r=p;},waitUntil:p=>esperas.push(p)});const t=await (await r).text();await Promise.all(esperas);return t.replace(W,'');};
   await pide('dia.js?v=1');assert.equal(await pide('dia.js?v=1'),'dia.js?v=1');assert.equal(pedidas.length,1,'la segunda vez no se pide');
   assert.equal(await pide('dia.js?v=2'),'dia.js?v=2');assert.equal(pedidas.length,2,'versión nueva: de la red');assert.equal([...M.keys()].length,1,'y no se guardan las dos');
-  await pide('noticias.json');await pide('noticias.json');assert.equal(pedidas.length,4,'sin ?v=, siempre de la red');
+  await pide('laboratorio.json');await pide('laboratorio.json');assert.equal(pedidas.length,4,'sin ?v=, siempre de la red');
   await pide('index.html','navigate');await pide('index.html','navigate');assert.equal(pedidas.length,6,'la página, siempre de la red');
-  red=false;assert.equal(await pide('noticias.json'),'noticias.json');assert.equal(await pide('index.html','navigate'),'index.html');assert.equal(await pide('dia.js?v=3'),'dia.js?v=2','sin red, lo que haya');
+  red=false;assert.equal(await pide('laboratorio.json'),'laboratorio.json');assert.equal(await pide('index.html','navigate'),'index.html');assert.equal(await pide('dia.js?v=3'),'dia.js?v=2','sin red, lo que haya');
 });
 test('«El servidor no responde» solo sale si de verdad no responde por ninguna ruta, no por un fallo suelto (22/12)',async()=>{
   const vm=await import('node:vm'),h=read('index.html'),i=h.indexOf('let apiVia=null;'),src=h.slice(i,h.indexOf('\nlet BLOQ',i));
