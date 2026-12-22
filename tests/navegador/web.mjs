@@ -313,7 +313,7 @@ await paso('se pasa del ordenador al móvil y se vuelve sin repetir la tarjeta',
   const a=await abre('dos-ordenador',{width:1280,height:800}),b=await abre('dos-móvil',{width:390,height:844});
   const cuenta=d=>d.texto('.mk-session-counts');await a.estudia();await a.g.waitForTimeout(500);const antes=await cuenta(a);
   await b.estudia();await b.responde('good');await b.g.waitForTimeout(22000);assert.ok(envios.some(x=>Object.keys(x.e).some(k=>k.startsWith('c:'))),'el móvil lo ha enviado solo, sin cerrarlo');
-  await a.g.keyboard.press('Space');await a.g.waitForTimeout(2500);assert.notEqual(await cuenta(a),antes,'el ordenador se ha puesto al día');assert.ok(await a.g.locator('.mk-reveal').isVisible(),'sale la siguiente, sin destapar');
+  await a.g.frameLocator('.mk-card-area iframe').first().locator('body').evaluate(()=>parent.postMessage({monkeyKey:' '},'*'));/* como «Mostrar respuesta» del panel: el toque no sale del marco */await a.g.waitForTimeout(2500);assert.notEqual(await cuenta(a),antes,'el ordenador se ha puesto al día');assert.ok(await a.g.locator('.mk-reveal').isVisible(),'sale la siguiente, sin destapar');
   assert.doesNotMatch(await a.texto('body'),/otro sitio/);await a.g.keyboard.press('Space');await a.g.waitForSelector('.mk-rate[data-grade=good]');await a.responde('good').catch(()=>{});
   sinErrores();for(const d of [a,b])await d.g.context().close().catch(()=>{});});
 // El texto que se toca viaja hasta ser el título (22/12): a otra página y dentro de la web.
