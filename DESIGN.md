@@ -143,6 +143,7 @@ Como mucho hay un botón principal por pantalla.
 
 ## Registro de cambios
 
+- **22/12/2026 · Perfil en una sola lista** (Pedro: «no quiero abrumar a nadie»): debajo del nivel, `.pf-lista` con filas `.pf-f` (nombre a la izquierda, cómo está a la derecha y ›) que abren sus opciones en una hoja (`hoja()`, `dialog.sus-d`: centrada en el ordenador, desde abajo en el móvil). Legal y Cerrar sesión, en el pie (`.pf-pie`). Suscripción con las medidas de Día/Noche (14/11 px); Desistir se mantiene pulsado 1,5 s (`mantener()`).
 - **22/12/2026 · pestañas de Hoy** (`.seg[aria-label=Hoy]`): letra más grande, cada una con su ancho y marca de 26 px. Lo de debajo entra por el lado de la pestaña tocada (`bajoSeg`), con el dedo se pasa de una a otra y, en las listas largas, se quedan arriba. Fuera «Repasar N» de Fallos (Pedro: volverá en la versión de pago, junto a Test). Con una pregunta abierta, tocar «Hoy» vuelve a la portada.
 - **22/12/2026 · v6.5 · el texto viaja** (Pedro): lo que se toca sube hasta ser el título de lo que se abre. `viaje.js`: el origen y el destino llevan el mismo `data-viaja`, también entre páginas. En Hoy, la línea azul de Preguntas · Fallos… viaja de una a otra (`paintTabs`). Fallos: botón «Repasar N» cuando toca (`Progreso.vence`).
 - **22/12/2026 · fuera el glosario** (Pedro): ni palabras que se tocan en las explicaciones ni su página. Y la fila «‹ Hoy ›», hasta que se pueda ir a otros días.
