@@ -291,7 +291,7 @@
    "real": "Son MJ/kg (madera ≈ 16, gasolina ≈ 45 MJ/kg) y es poder calorífico, no calor específico."
   },
   {
-   "t": "Hidráulica",
+   "t": "La densidad: ¿vectorial o escalar?",
    "tema": "Hidráulica",
    "m": "Bloque II - Tema 05 - Hidráulica",
    "p": 4,
@@ -302,7 +302,7 @@
    "t": "Aislante de la cubierta invertida",
    "tema": "Edificaciones",
    "m": "Edificaciones III, 9.1 Cubiertas y 9.1.2, págs. 3 y 7 (imagen 410)",
-   "dice": "Nombra como aislante de la cubierta invertida el «poliuretano extruido (estruído)».",
+   "dice": "El aislante de la cubierta invertida es «poliuretano extruido (estruído)».",
    "real": "La placa rígida azul de la cubierta invertida es <b>poliestireno extruido (XPS)</b>, de celda cerrada y casi sin absorción de agua. «Poliuretano extruido» no es el producto habitual: el poliuretano se usa proyectado o en paneles.",
    "exa": "Si copian la frase literal del manual, el tribunal podría darla por buena tal cual.",
    "f": "Aula Museo de Construcción (UPM), cubierta invertida: «paneles rígidos de poliestireno extruido» · CTE DB HS1 2.4.3.2",
@@ -337,17 +337,6 @@
    "exa": "Si copian la frase literal del manual, el tribunal podría darla por buena tal cual.",
    "f": "Química básica de la lluvia ácida (UNAM, material de Química I)",
    "q": 2199
-  },
-  {
-   "t": "Trabajos en altura",
-   "tema": "Trabajos en altura",
-   "m": "Bloque II - Temas 07 y 08 - Trabajos verticales (Manual ANETVA) - Cap. III",
-   "p": [
-    44
-   ],
-   "dice": "El glosario dice que el dispositivo tipo C (descenso) se instala en la cuerda de seguridad.",
-   "real": "El tipo C va en la cuerda de trabajo (UNE-EN 12841; el propio Cap. II, pág. 16, lo dice así).",
-   "nota": "No preguntar con el texto del glosario; si el tribunal lo copia, la respuesta real es la cuerda de trabajo."
   },
   {
    "t": "Aislamiento eléctrico (casco UNE-EN 397)",
@@ -431,7 +420,7 @@
    "tema": "Atención sanitaria",
    "m": "Bloque II - Tema 28 - Atención inicial al paciente politraumatizado",
    "p": 47,
-   "dice": "Escribe «Epíxtasis» para la sangre de las fosas nasales.",
+   "dice": "«Epíxtasis»: sangre de las fosas nasales.",
    "real": "El término correcto es epistaxis."
   },
   {
@@ -439,7 +428,7 @@
    "tema": "Atención sanitaria",
    "m": "Bloque II - Tema 28 - Atención inicial al paciente politraumatizado",
    "p": 49,
-   "dice": "La llama «Regla de Loud y Browder».",
+   "dice": "«Regla de Loud y Browder».",
    "real": "Es la regla de Lund y Browder."
   },
   {
@@ -451,11 +440,11 @@
    "real": "Son de azida sódica (NaN3), que al reaccionar da casi todo nitrógeno; el nitruro sódico es otro compuesto."
   },
   {
-   "t": "NRBQ",
+   "t": "Ácidos y bases según el pH",
    "tema": "NRBQ",
    "m": "Bloque II - Tema 18 - Riesgo NRBQ",
    "p": 12,
-   "dice": "Que las sustancias con pH por encima de 7 son ácidas y las de pH por debajo de 7, bases.",
+   "dice": "Las sustancias con pH por encima de 7 son ácidas y las de pH por debajo de 7, bases.",
    "real": "Es al revés: pH menor de 7 = ácido; mayor de 7 = básico (el propio manual lo dibuja bien en la pág. 67).",
    "id": 3926
   },
@@ -473,13 +462,13 @@
    "m": "Bloque II - Temas 07 y 08 - Trabajos verticales (Manual ANETVA) - Cap. III",
    "p": 44,
    "dice": "El dispositivo tipo C se instala en la cuerda de seguridad.",
-   "real": "El dispositivo tipo C (descensor) se instala en la cuerda de trabajo."
+   "real": "El tipo C va en la cuerda de trabajo (UNE-EN 12841; el propio Cap. II, pág. 16, lo dice así)."
   },
   {
    "t": "Llegada de la avispa asiática a Europa",
    "tema": "Apícola",
    "m": "Bloque II - Tema 10 - Rescate apícola y de otras especies",
-   "dice": "Que la avispa asiática penetró en el sur de Europa en la primera década del siglo XX y que en España está en País Vasco y Navarra.",
+   "dice": "La avispa asiática penetró en el sur de Europa en la primera década del siglo XX y en España está en País Vasco y Navarra.",
    "real": "Llegó a Francia hacia 2004 (primera década del siglo XXI) y hoy está extendida por buena parte del norte peninsular. No se ha preguntado.",
    "p": 24
   }
