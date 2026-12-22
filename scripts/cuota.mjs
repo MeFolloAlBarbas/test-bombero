@@ -2,7 +2,8 @@
 // Si algo pasa del AVISO, la tarea falla y GitHub manda un correo a Pedro. Necesita FIREBASE_SA, CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID.
 export const AVISO = 0.6;
 const PROYECTO = 'test-bombero-7268b';
-// Límites diarios gratuitos (comprobados el 11/12/2026). Firebase cuenta el día desde medianoche de California; Cloudflare, desde medianoche UTC.
+// Límites diarios gratuitos (comprobados el 11/12/2026). Cloudflare ya es de pago (22/12) y da mucho más; se deja el gratuito como alarma: un día normal no llega al 10 %.
+// Firebase cuenta el día desde medianoche de California; Cloudflare, desde medianoche UTC.
 export const LIMITES = {
   'Firestore lecturas': 50000, 'Firestore escrituras': 20000, 'Firestore borrados': 20000,
   'Cloudflare peticiones': 100000, 'D1 filas leídas': 5000000, 'D1 filas escritas': 100000,

@@ -42,6 +42,7 @@ const env={DB:{prepare:prep}},AHORA=Date.UTC(2026,11,18,11),DIA=864e5;
 let id=0;const pon=x=>{id++;sq.prepare('INSERT INTO preguntas VALUES (?,?)').run(id,JSON.stringify({id,d:'normal',q:`P${id}`,o:['a','b','c'],c:id%3,o4:'d',que:'',porque:'',ojo:'',rec:'',f:'',src:{m:'x'},dt:['z'],...x}));return id;};
 for(const t of TEMAS)for(let k=0;k<30;k++)pon({t});
 const especial=pon({t:'ACS',int:1}),manana=pon({t:'ACS'}),ayer=pon({t:'ACS',ex:1}),hoy=pon({t:'ACS'}),fuera=pon({t:'ACS',ex:1,fuera:'2026-12-18'});
+sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));   // rehace el índice, como cada carga
 for(const [f,ids] of [['2026-12-17',[ayer]],['2026-12-18',[hoy]],['2026-12-19',[manana]]])sq.prepare('INSERT INTO plan VALUES (?,?)').run(f,JSON.stringify(ids));
 const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
 const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b64=x=>Buffer.from(x).toString('base64url');

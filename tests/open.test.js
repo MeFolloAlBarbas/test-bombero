@@ -20,6 +20,7 @@ const num=(s,a)=>Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(
 const prep=s=>({s,a:[],bind(...a){return {...this,a}},async all(){return {results:sq.prepare(this.s).all(num(this.s,this.a))}},async first(){return sq.prepare(this.s).get(num(this.s,this.a))??null},async run(){return sq.prepare(this.s).run(num(this.s,this.a))}});
 const env={DB:{prepare:prep,async batch(L){sq.exec('BEGIN');try{for(const x of L)await x.run();sq.exec('COMMIT')}catch(e){sq.exec('ROLLBACK');throw e}}}},H=(d,h,m=0)=>Date.UTC(2027,0,d,h-1,m);   // hora de Madrid en enero
 let id=0;for(const t of TEMAS)for(let k=0;k<6;k++){id++;sq.prepare('INSERT INTO preguntas VALUES (?,?)').run(id,JSON.stringify({id,q:`P${id}`,o:['a','b','c'],c:id%3,t,que:'Q',porque:'P',ojo:'O',rec:'R',f:'F',src:{m:'x'},dt:['z']}))}
+sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));   // rehace el índice, como cada carga
 const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
 const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b64=x=>Buffer.from(x).toString('base64url');
 async function sesion(uid,ahora){const t=b64(JSON.stringify({alg:'RS256',kid:'k1'}))+'.'+b64(JSON.stringify({aud:'test-bombero-7268b',iss:'https://securetoken.google.com/test-bombero-7268b',sub:uid,iat:ahora/1000-10,exp:ahora/1000+3600}));

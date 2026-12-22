@@ -20,6 +20,10 @@ jobs:
         with: { node-version: 22 }
       # La clave de Cloudflare solo la ven los pasos que la usan, nunca la instalación; versión exacta para no bajar código nuevo sin querer.
       - run: npm i -g wrangler@4.173.1
+      # Freno de gasto: si una consulta del servidor recorre o multiplica tablas grandes (tests/gasto.mjs), no se publica.
+      - name: Pruebas del servidor
+        working-directory: .
+        run: node --import ./tests/gasto.mjs --test tests/*servidor*.test.js tests/open.test.js tests/comunidad.test.js tests/test-tab.test.js tests/gasto.test.js
       # Los mazos publicados se descifran solo aquí y pasan al servidor. Si algo no cuadra, se para antes de desplegar y sigue la versión anterior.
       - name: Mazos
         working-directory: .

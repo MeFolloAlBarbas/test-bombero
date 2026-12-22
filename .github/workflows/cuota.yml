@@ -1,9 +1,11 @@
 name: Cuota del día
-# Cada hora mira cuánto se ha gastado de los límites gratuitos (scripts/cuota.mjs). Si algo pasa del 60 %, falla y GitHub manda un correo.
+# Cada hora mira cuánto se ha gastado de los límites (scripts/cuota.mjs). Si algo pasa del 60 %, falla y GitHub manda un correo.
 on:
   schedule:
     - cron: '41 * * * *'
   workflow_dispatch:
+  # GitHub se salta muchas de las horas (el 22/12, de las 9 a las 15): también se mide después de cada publicación y de cada aviso.
+  workflow_run: { workflows: ['Servidor (Cloudflare)', 'Avisos de pregunta'], types: [completed] }
 jobs:
   medir:
     runs-on: ubuntu-latest

@@ -6,17 +6,19 @@ export const TOPE = 300;   // preguntas al día por persona: estudiar cabe de so
 const NO_VIAJAN = ['src', 'dt', 'tq', 'ta', 'o4', 'int', 'ex', 'dib', 'ded', 'apl'];
 const dias = fecha => Math.round(Date.parse(fecha + 'T00:00:00Z') / 864e5);
 
-// Qué ids hay de cada tema (sin las `fuera`: ya no entran en el temario). Recorre el banco entero: se guarda media hora en memoria para no leerlo en cada visita.
+// Qué ids hay de cada tema (sin las `fuera`: ya no entran en el temario). Sale de la tabla `indice`, no del banco entero, y se guarda media hora en memoria.
 let indice = {};
 export async function porTemaDe(env, fecha, ahora) {
   const clave = `${fecha}|${Math.floor(ahora / 18e5)}`;
   if (indice.clave === clave && indice.db === env.DB) return indice;
-  const c = k => `json_extract(j, '$.${k}') AS "${k}"`;
-  const [qs, plan] = await Promise.all([env.DB.prepare(`SELECT id, ${['t', 'int', 'ex', 'dib', 'ded', 'fuera'].map(c)}, json_extract(j, '$.src.m') AS m FROM preguntas`).all(), env.DB.prepare('SELECT fecha, ids FROM plan').all()]);
+  const [grupos, plan] = await Promise.all([env.DB.prepare('SELECT t, m, ids, esp, fuera FROM indice').all(), env.DB.prepare('SELECT fecha, ids FROM plan').all()]);
   const salida = new Set(), pendiente = new Set();
   for (const p of plan.results) for (const id of JSON.parse(p.ids)) (p.fecha < fecha ? salida : pendiente).add(id);
   const porTema = new Map(TEMAS.map(t => [t, []])), tema = new Map();
-  for (const q of qs.results) { const t = temaDe(q.t, q.m); tema.set(q.id, t); if (!q.fuera && !pendiente.has(q.id) && (salida.has(q.id) || !reservada(q))) porTema.get(t)?.push(q.id); }
+  for (const g of grupos.results) {
+    const t = temaDe(g.t, g.m), esp = new Set(JSON.parse(g.esp)), fuera = new Set(JSON.parse(g.fuera));
+    for (const id of JSON.parse(g.ids)) { tema.set(id, t); if (!fuera.has(id) && !pendiente.has(id) && (salida.has(id) || !reservada({ id, ex: esp.has(id) }))) porTema.get(t)?.push(id); }
+  }
   return indice = { clave, db: env.DB, porTema, tema };
 }
 
