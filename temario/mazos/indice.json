@@ -342,7 +342,7 @@
   "tipo": "principal",
   "tarjetas": 475,
   "actualizado": "2026-12-22",
-  "version": "1.7",
+  "version": "1.8",
   "cambios": "cambios/ACS α.json",
   "id": "1795449766302"
  },
@@ -533,8 +533,8 @@
   "mazo": "Proyecto α::Estatuto del Empleado Público I α",
   "tipo": "principal",
   "tarjetas": 123,
-  "actualizado": "2026-12-18",
-  "version": "1.3",
+  "actualizado": "2026-12-22",
+  "version": "1.4",
   "cambios": "cambios/Estatuto del Empleado Público I α.json",
   "id": "1796064099301"
  },
@@ -570,7 +570,7 @@
   "tipo": "principal",
   "tarjetas": 117,
   "actualizado": "2026-12-22",
-  "version": "1.3",
+  "version": "1.4",
   "cambios": "cambios/Procedimiento Administrativo α.json",
   "id": "1796064099341"
  },
@@ -581,8 +581,8 @@
   "mazo": "Proyecto α::Igualdad α",
   "tipo": "principal",
   "tarjetas": 58,
-  "actualizado": "2026-12-18",
-  "version": "1.2",
+  "actualizado": "2026-12-22",
+  "version": "1.3",
   "cambios": "cambios/Igualdad α.json",
   "id": "1796064099361"
  },
