@@ -198,3 +198,11 @@ test('limpieza de semanas viejas: queda quien ganó, las rayas y la corona no ca
   for(const id in p)for(const m of S){const a=p[id].weeks[m],b=q[id].weeks[m];if(m>='2026-12-28')assert.deepEqual(b,a);else if(a&&m<'2026-12-21')assert.ok(b,'el servidor aún ve que estuvo');if(b&&m<'2026-12-28')assert.equal(b.ans,undefined);}
   assert.ok(JSON.stringify(q).length<JSON.stringify(p).length*.55);
 });
+
+test('reparar el ranking: un acierto apuntado como fallo vuelve a contar, y lo que falta sale del servidor',async()=>{
+  const {repara}=await import('../scripts/ranking-repara.mjs'),byId=id=>({id,c:1}),des={pts:3};
+  assert.deepEqual(repara({neta:-.99,resp:3,ok:0,ans:{1:'x1',2:'x0',3:'x1'},des},[],byId),{neta:1.67,resp:3,ok:2,ans:{1:'o',2:'x0',3:'o'},des},'basta la opción que marcó');
+  assert.deepEqual(repara({neta:-.33,resp:3,ok:0,ans:{1:'x0'}},[{id:1,a:0},{id:2,a:1},{id:3,a:null,wa:2},{id:4,a:1}],byId),{neta:1.67,resp:4,ok:2,ans:{1:'x0',2:'o',3:'b',4:'o'}});
+  assert.equal(repara({neta:.67,resp:2,ok:1,ans:{1:'o',2:'x2'}},[{id:1,a:1},{id:2,a:2}],byId),null,'lo que está bien no se toca');
+  assert.equal(repara({neta:-.33,resp:1,ok:0,ans:{1:'x0'}},[],()=>undefined),null,'sin la solución no se inventa nada');
+});
