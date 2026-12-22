@@ -23,6 +23,9 @@ jobs:
       - name: Pruebas de Node
         timeout-minutes: 10
         run: node --test tests/*.test.js
+      - name: Lecturas de la base de datos
+        timeout-minutes: 8
+        run: npm install --no-save --no-package-lock miniflare@4.20260730.0 && node tests/lecturas.mjs
 
   # La web entera en un navegador de verdad, con Firebase inventado (tests/navegador/web.mjs).
   navegador:

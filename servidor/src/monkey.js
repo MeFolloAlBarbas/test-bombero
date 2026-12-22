@@ -18,7 +18,9 @@ async function juntar(db, pid, ahora) {
     db.prepare(`INSERT INTO mk_estado (pid, k, s, m) SELECT ?1, j.key, json_extract(j.value, '$.s'), IFNULL(json_extract(j.value, '$.m'), 0)
       FROM mk_envios e, json_each(e.e) j WHERE e.pid = ?1 AND e.v <= ?2 ORDER BY e.v
       ON CONFLICT (pid, k) DO UPDATE SET s = excluded.s, m = excluded.m WHERE excluded.m >= mk_estado.m`).bind(pid, ult.v),
-    db.prepare(`DELETE FROM mk_estado WHERE pid = ?1 AND (k LIKE 'k:%' OR (k LIKE 'c:%' AND (s IS NULL OR s = '{}' OR s = '{"nv":1}')))`).bind(pid),
+    // Solo entre lo que acaba de entrar: recorrer toda la foto eran 14.000 filas cada vez (22/12).
+    db.prepare(`DELETE FROM mk_estado WHERE pid = ?1 AND k IN (SELECT j.key FROM mk_envios e, json_each(e.e) j WHERE e.pid = ?1 AND e.v <= ?2)
+      AND (k LIKE 'k:%' OR (k LIKE 'c:%' AND (s IS NULL OR s = '{}' OR s = '{"nv":1}')))`).bind(pid, ult.v),
     db.prepare('DELETE FROM mk_envios WHERE pid = ?1 AND v <= ?2').bind(pid, ult.v),
     db.prepare('UPDATE mk_cuenta SET hasta = ?2, t = ?3, n = (SELECT COUNT(*) FROM mk_envios WHERE pid = ?1), t0 = (SELECT MIN(t) FROM mk_envios WHERE pid = ?1) WHERE pid = ?1').bind(pid, ult.v, ahora),
   ]);

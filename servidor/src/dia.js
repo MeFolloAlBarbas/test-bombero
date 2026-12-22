@@ -46,11 +46,11 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder }) {
     if (req.method === 'GET' && ruta === '/mias') {
       const desde = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('desde') || '') ? url.searchParams.get('desde') : '';
       const c = /^\d{1,9}$/.test(url.searchParams.get('c') || '') ? +url.searchParams.get('c') : null;
-      const [nuevas, corregidas, ultima] = await Promise.all([
+      const ultima = await db.prepare('SELECT MAX(n) AS n FROM correcciones').first();
+      const [nuevas, corregidas] = await Promise.all([
         db.prepare('SELECT DISTINCT id FROM dia_resp WHERE pid = ?1 AND dia >= ?2 AND dia < ?3').bind(pid, desde, fecha).all(),
         // IN y no JOIN (22/12): el JOIN leía correcciones × respuestas (604.000 filas por dispositivo) y D1 cortó el servidor.
-        c == null ? { results: [] } : db.prepare('SELECT DISTINCT id FROM dia_resp WHERE pid = ?1 AND dia < ?2 AND id IN (SELECT id FROM correcciones WHERE n > ?3)').bind(pid, fecha, c).all(),
-        db.prepare('SELECT MAX(n) AS n FROM correcciones').first()]);
+        c == null || c >= (ultima?.n || 0) ? { results: [] } : db.prepare('SELECT DISTINCT id FROM dia_resp WHERE pid = ?1 AND dia < ?2 AND id IN (SELECT id FROM correcciones WHERE n > ?3)').bind(pid, fecha, c).all()]);
       const ids = [...new Set([...nuevas.results, ...corregidas.results].map(x => x.id))];
       const banco = ids.length ? (await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all()).results.map(x => JSON.parse(x.j)) : [];
       return responder({ hasta: fecha, c: ultima?.n || 0, banco });

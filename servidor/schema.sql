@@ -13,9 +13,8 @@ CREATE TABLE IF NOT EXISTS com_preguntas (id INTEGER PRIMARY KEY AUTOINCREMENT, 
   resp INTEGER NOT NULL DEFAULT 0, bien INTEGER NOT NULL DEFAULT 0, si INTEGER NOT NULL DEFAULT 0, no INTEGER NOT NULL DEFAULT 0, UNIQUE (pid, sem));
 CREATE INDEX IF NOT EXISTS com_preguntas_sem ON com_preguntas (sem);
 CREATE TABLE IF NOT EXISTS com_respuestas (id INTEGER NOT NULL, pid TEXT NOT NULL, o INTEGER NOT NULL, PRIMARY KEY (id, pid));
--- Cuántos han elegido cada opción. La segunda línea rellena las preguntas respondidas antes de que existiera esta tabla (16/12).
+-- Cuántos han elegido cada opción.
 CREATE TABLE IF NOT EXISTS com_conteo (id INTEGER PRIMARY KEY, o0 INTEGER NOT NULL, o1 INTEGER NOT NULL, o2 INTEGER NOT NULL);
-INSERT INTO com_conteo SELECT id, SUM(o = 0), SUM(o = 1), SUM(o = 2) FROM com_respuestas WHERE id NOT IN (SELECT id FROM com_conteo) GROUP BY id;
 CREATE TABLE IF NOT EXISTS com_votos (id INTEGER NOT NULL, pid TEXT NOT NULL, v INTEGER NOT NULL, PRIMARY KEY (id, pid));
 CREATE TABLE IF NOT EXISTS com_denuncias (id INTEGER NOT NULL, pid TEXT NOT NULL, motivo TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (id, pid));
 -- Mazos de la plataforma (16/12/2026). El contenido va dentro del propio servidor (servidor/publico); aquí solo quién tiene acceso y qué tarjetas se le han dado.
