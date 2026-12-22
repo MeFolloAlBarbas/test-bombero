@@ -71,4 +71,4 @@ CREATE TABLE IF NOT EXISTS desistimientos (pid TEXT NOT NULL, t INTEGER NOT NULL
 -- lo rehace cada carga de preguntas (scripts/cargar_d1.py del repo de datos: las mismas órdenes, vaciándolo antes). esp: con int, ex, dib o ded (reservadas para Hoy).
 CREATE TABLE IF NOT EXISTS indice (t TEXT NOT NULL, m TEXT NOT NULL, ids TEXT NOT NULL, esp TEXT NOT NULL, fuera TEXT NOT NULL, PRIMARY KEY (t, m));
 INSERT INTO indice SELECT t, m, json_group_array(id), json_group_array(id) FILTER (WHERE e), json_group_array(id) FILTER (WHERE f) FROM (SELECT id, json_extract(j, '$.t') AS t, IFNULL(json_extract(j, '$.src.m'), '') AS m,
-  COALESCE(json_extract(j, '$.int'), json_extract(j, '$.ex'), json_extract(j, '$.dib'), json_extract(j, '$.ded')) IS NOT NULL AS e, json_extract(j, '$.fuera') IS NOT NULL AS f FROM preguntas WHERE NOT EXISTS (SELECT 1 FROM indice)) WHERE t IS NOT NULL GROUP BY t, m;
+  COALESCE(json_extract(j, '$.int'), json_extract(j, '$.ex'), json_extract(j, '$.dib'), json_extract(j, '$.ded')) IS NOT NULL AS e, json_extract(j, '$.fuera') IS NOT NULL AS f FROM (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM indice)) CROSS JOIN preguntas) WHERE t IS NOT NULL GROUP BY t, m;
