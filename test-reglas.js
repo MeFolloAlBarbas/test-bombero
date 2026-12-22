@@ -33,18 +33,19 @@ export const reservada = q => !!(q.int || q.ex || q.dib || q.ded) || q.id % 3 ==
 
 const baraja = (a, azar) => { a = a.slice(); for (let i = a.length; i-- > 1;) { const j = Math.floor(azar() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // De un tema: nuevas, con una fallada de cada cuatro; después el resto de falladas y, al final, las acertadas hace más tiempo.
+// recientes: lo que ya le ha salido hoy o en la última tanda, contestado o no, de lo más antiguo a lo último. Va detrás de todo (22/12/2026).
 // vistas: {id: [1 si la última vez la acertó, día de la última vez, último día en que la acertó]}
-export function cola(ids, vistas, azar) {
-  const nuevas = [], mal = [], bien = [];
-  for (const id of baraja(ids, azar)) { const v = vistas[id]; (v ? (v[0] ? bien : mal) : nuevas).push(id); }
+export function cola(ids, vistas, azar, recientes = []) {
+  const nuevas = [], mal = [], bien = [], orden = new Map(recientes.map((id, i) => [id, i])), ya = ids.filter(id => orden.has(id)).sort((a, b) => orden.get(a) - orden.get(b));
+  for (const id of baraja(ids.filter(id => !orden.has(id)), azar)) { const v = vistas[id]; (v ? (v[0] ? bien : mal) : nuevas).push(id); }
   mal.sort((a, b) => vistas[a][1] - vistas[b][1]); bien.sort((a, b) => vistas[a][1] - vistas[b][1]);
   const r = [];
   while (nuevas.length) { if (mal.length && r.length % 4 === 3) r.push(mal.shift()); r.push(nuevas.shift()); }
-  return r.concat(mal, bien);
+  return r.concat(mal, bien, ya);
 }
 // porTema: Map tema → ids. Devuelve los ids de la tanda: menos de n solo si no hay más.
-export function elegir({ tipo, temas, n, porTema, vistas = {}, azar = Math.random }) {
-  const colas = new Map(TEMAS.map(t => [t, tipo === 'sim' || temas.includes(t) ? cola(porTema.get(t) || [], vistas, azar) : []]));
+export function elegir({ tipo, temas, n, porTema, vistas = {}, recientes = [], azar = Math.random }) {
+  const colas = new Map(TEMAS.map(t => [t, tipo === 'sim' || temas.includes(t) ? cola(porTema.get(t) || [], vistas, azar, recientes) : []]));
   if (tipo === 'sim') {
     const van = new Map(); let faltan = 0;
     for (const b of Object.values(BLOQUES)) for (const t in b) { const L = colas.get(t).splice(0, b[t]); van.set(t, L); faltan += b[t] - L.length; }

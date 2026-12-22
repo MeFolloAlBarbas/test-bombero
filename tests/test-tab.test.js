@@ -16,6 +16,8 @@ test('bases del 18/12/2026: al menos una de cada tema y como mucho 18 del bloque
 test('orden: nuevas con una fallada de cada cuatro; las acertadas, al final y la más antigua primero',()=>{
   const v={1:[0,5,0],2:[0,3,0],3:[1,9,9],4:[1,2,2]},c=cola([1,2,3,4,11,12,13,14,15],v,()=>.5);
   assert.deepEqual(c.slice(-2),[4,3]);assert.equal(c[3],2,'la fallada hace más tiempo, en cuarto lugar');assert.equal(c.length,9);assert.ok(c.slice(0,3).every(x=>x>10));});
+test('lo que acaba de salir va detrás de todo, lo último al final',()=>{
+  const v={1:[0,5,0],2:[0,3,0],3:[1,2,2]};assert.deepEqual(cola([1,2,3,11,12],v,()=>.5,[12,1,12]).slice(-2),[1,12]);assert.equal(cola([1,2,3,11,12],v,()=>.5,[12,1,12]).length,5);});
 test('tandas: 10 o 20 de un tema, 20 o 30 de varios, sin repetir; simulacro con el reparto y el orden del examen',()=>{
   assert.deepEqual([CUANTAS(1),CUANTAS(4)],[[10,20],[20,30]]);
   const porTema=new Map(TEMAS.map((t,i)=>[t,Array.from({length:40},(_,k)=>i*100+k)])),de=id=>TEMAS[Math.floor(id/100)];
@@ -74,3 +76,10 @@ test('servidor: el simulacro lleva el reparto y queda en las notas; tope diario 
   await pide(1,'/acabar',{id:r.id,a:r.preguntas.map((q,i)=>i<60?q.c:i<80?(q.c+1)%3:null)});assert.deepEqual((await pide(1,'')).antes,[{dia:'2026-12-18',n:90,ok:60,ko:20}]);
   for(const x of [{tipo:'tema',temas:[],n:10},{tipo:'tema',temas:['Inventado'],n:10},{tipo:'tema',temas:['EPI'],n:30},{tipo:'tema',temas:['EPI','ACS'],n:10},{tipo:'otro'}])await pide(1,'/empezar',x,AHORA,400);
   sq.prepare('INSERT INTO test_tandas (pid, dia, tipo, n, ids) VALUES (?,?,?,?,?)').run('p1','2026-12-18','tema',TOPE-200,'[]');await pide(1,'/empezar',{tipo:'sim'},AHORA,429);await pide(1,'/empezar',{tipo:'sim'},AHORA+DIA);});
+test('servidor: la tanda siguiente no repite nada de la anterior, ni falladas, ni en blanco, ni de una descartada; al día siguiente vuelven los fallos',async()=>{
+  const e=(n,cuando)=>pide(2,'/empezar',{tipo:'tema',temas:['NRBQ'],n},cuando),N=AHORA+10*DIA;await pide(9,'/acceso',{pid:'p2',dar:true});
+  const r=await e(10,N),falla=ids(r).slice(0,5);await pide(2,'/acabar',{id:r.id,a:r.preguntas.map((q,i)=>i<5?(q.c+1)%3:null)},N);
+  const s=await e(10,N);assert.ok(!ids(s).some(x=>ids(r).includes(x)),'ni falladas ni en blanco');
+  const t=await e(10,N);assert.deepEqual(new Set(ids(t)),new Set(ids(r)),'tema agotado: vuelve lo más antiguo, no la que se acaba de descartar');
+  const u=await e(10,N+DIA);assert.ok(!ids(u).some(x=>ids(t).includes(x)),'pasada la medianoche, tampoco la última tanda');
+  const w=await e(20,N+2*DIA);assert.ok(falla.every(x=>ids(w).includes(x)));});

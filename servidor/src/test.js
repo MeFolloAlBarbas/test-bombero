@@ -53,9 +53,9 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       const sim = b.tipo === 'sim', temas = sim ? [] : [...new Set(Array.isArray(b.temas) ? b.temas : [])];
       if (!sim && (b.tipo !== 'tema' || !temas.length || !temas.every(t => TEMAS.includes(t)))) throw new Fallo(400, 'Elige algún tema.');
       if (!sim && !CUANTAS(temas.length).includes(b.n)) throw new Fallo(400, 'Elige cuántas preguntas.');
-      const n = sim ? PREGUNTAS : b.n, [{ porTema }, v, hoy] = await Promise.all([porTemaDe(env, fecha, ahora), vistas(), db.prepare('SELECT SUM(n) AS n FROM test_tandas WHERE pid = ?1 AND dia = ?2').bind(y.pid, fecha).first()]);
-      if (!dueno && (hoy?.n || 0) + n > TOPE) throw new Fallo(429, 'Has llegado al máximo de preguntas de hoy. Mañana puedes seguir.');
-      const ids = elegir({ tipo: b.tipo, temas, n, porTema, vistas: v }), r = await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all();
+      const n = sim ? PREGUNTAS : b.n, [{ porTema }, v, { results: ultimas }] = await Promise.all([porTemaDe(env, fecha, ahora), vistas(), db.prepare('SELECT dia, n, ids FROM test_tandas WHERE pid = ?1 AND (dia = ?2 OR id = (SELECT MAX(id) FROM test_tandas WHERE pid = ?1)) ORDER BY id').bind(y.pid, fecha).all()]);
+      if (!dueno && ultimas.reduce((a, x) => a + (x.dia === fecha ? x.n : 0), n) > TOPE) throw new Fallo(429, 'Has llegado al máximo de preguntas de hoy. Mañana puedes seguir.');
+      const ids = elegir({ tipo: b.tipo, temas, n, porTema, vistas: v, recientes: ultimas.flatMap(x => JSON.parse(x.ids)) }), r = await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all();
       const de = new Map(r.results.map(x => { const q = JSON.parse(x.j); q.t = temaDe(q.t, q.src?.m); for (const k of NO_VIAJAN) delete q[k]; return [q.id, q]; })), van = ids.filter(id => de.has(id));
       if (!van.length) throw new Fallo(404, 'Todavía no hay preguntas de esos temas.');
       const f = await db.prepare('INSERT INTO test_tandas (pid, dia, tipo, n, ids) VALUES (?1, ?2, ?3, ?4, ?5) RETURNING id').bind(y.pid, fecha, b.tipo, van.length, JSON.stringify(van)).first();
