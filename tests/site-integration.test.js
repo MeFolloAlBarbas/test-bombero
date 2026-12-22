@@ -213,13 +213,10 @@ test('en la tarjeta buscada el espacio muestra y vuelve a ocultar la respuesta, 
   assert.match(fn,/k==='Enter'&&!ctrl\)k=' '/,'Intro hace lo mismo que el espacio');
   assert.match(fn,/else answerCurrent\('good'\)/,'En el estudio normal el espacio sigue marcando Bien tras revelar');
 });
-test('la lupa enseña el mismo directorio de mazos y al pulsar uno se recorren sus tarjetas',()=>{
+test('el buscador no enseña los mazos; las tarjetas de un mazo se ven desde su menú (Pedro, 22/12)',()=>{
   const m=read('monkey/main.js');
-  assert.match(m,/function searchHTML\(\)\{treeSnapshot=buildTree\(/);
-  assert.match(m,/treeRows\(treeSnapshot,0,'preview-deck'\)/);
-  assert.match(m,/dirs\.hidden=q;/,'Al borrar la búsqueda vuelve a verse el directorio');
-  assert.match(m,/case'preview-deck':openPreviewDeck\(id\)/);
-  assert.match(m,/previewList=previewDeckCards\(id\)/);
+  assert.doesNotMatch(m.slice(m.indexOf('function searchHTML('),m.indexOf('function plain(')),/treeRows/);
+  assert.match(m,/if\(choice==='ver'\)\{openPreviewDeck\(id\);return;\}/);assert.match(m,/previewList=previewDeckCards\(id\)/);
 });
 test('el resumen del día ya no muestra la mejor racha',()=>{
   const m=read('monkey/main.js');

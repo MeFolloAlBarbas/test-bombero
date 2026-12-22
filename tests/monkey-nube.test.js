@@ -189,3 +189,10 @@ test('sincronización completa, como la de Anki: subir hace que la nube sea lo d
   // Subir desde A, que ahora tiene «a» estudiada de otra forma: la nube y B pasan a tener lo de A.
   await A.estudia('a',T+864e5,11);A.sync.pause();await A.carga();await A.sync.completa('subir');
   await B.sync.resume();await espera();await B.carga();assert.equal(B.tarjeta('a').nominalInterval,11);});
+
+test('en la nube, lo estudiado sale a los 20 s de la última respuesta y, sin parar, a los 5 minutos; al volver se mira solo si hace rato (22/12)',async t=>{const env={DB:d1().DB},cuenta={n:0};
+  const A=await dispositivo(null,'A',nubeDe(env,'uA',cuenta));t.after(()=>A.sync.stop());await A.sync.start();await espera();await A.envia();
+  assert.equal(await A.sync.mirar(),undefined);const n=cuenta.n;assert.equal(A.sync.mirar(60_000),null,'acaba de mirar');assert.equal(cuenta.n,n);
+  const esperas=[],st=globalThis.setTimeout,ya=Date.now;let ahora=ya();globalThis.setTimeout=(f,ms)=>{esperas.push(ms);return st(()=>{},0);};Date.now=()=>ahora;
+  try{A.sync.schedule();for(let i=0;i<14;i++){ahora+=21_000;A.sync.schedule();}}finally{globalThis.setTimeout=st;Date.now=ya;}
+  assert.equal(esperas[0],20_000);assert.ok(esperas.at(-1)<=6_000,'sin parar de estudiar también acaba saliendo: '+esperas.at(-1));});

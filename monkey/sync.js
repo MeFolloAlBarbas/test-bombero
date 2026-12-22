@@ -20,10 +20,10 @@
 //   cada 2 semanas, la foto: ~6 escrituras + borrar los envíos viejos.
 //   Cada petición cuesta además 1 lectura de las reglas (comprobar que el dispositivo es de esa persona).
 
-import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1797933951';
-import {localDayKey} from './core.js?v=1797933951';
-import {} from './gana.js?v=1797933951';   // deja globalThis.Gana (también es un script normal para la mudanza)
-import {planTrasSincronizar} from './plan.js?v=1797933951';
+import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1797934900';
+import {localDayKey} from './core.js?v=1797934900';
+import {} from './gana.js?v=1797934900';   // deja globalThis.Gana (también es un script normal para la mudanza)
+import {planTrasSincronizar} from './plan.js?v=1797934900';
 const {gana}=globalThis.Gana;
 
 // Nombres cortos para que cada tarjeta ocupe poco (~150–250 bytes estudiada; las nuevas sin tocar no se suben).
@@ -42,7 +42,7 @@ const SETTINGS_KEYS=['week','globalNewLimit','minimumNewWithBacklog','cardTheme'
 // tiempo a leerlo (el navegador lo veía como «sin conexión»). Reenviar todo de golpe, como tras una versión nueva, va en varios.
 const ENVIO_NUBE=100_000;
 // MAX_BYTES cuenta caracteres y Firestore admite 1 MiB en bytes: con tildes y textos largos, 700.000 caracteres pasaban (19/12).
-const THROTTLE_MS=5*60_000,MAX_LOG=250,KEEP_LOG_MS=2*864e5,MAX_ENTRY=1500,MAX_BYTES=300_000,DAILY_DAYS=90;
+const PAUSA=20_000,THROTTLE_MS=5*60_000,MAX_LOG=250,KEEP_LOG_MS=2*864e5,MAX_ENTRY=1500,MAX_BYTES=300_000,DAILY_DAYS=90;
 // Reparte [clave, valor] en grupos que quepan holgados en un documento de Firestore (límite 1 MiB).
 export function splitBySize(pairs,maxBytes=MAX_BYTES){const out=[];let cur=[],size=0;for(const p of pairs){const n=JSON.stringify(p).length;if(cur.length&&size+n>maxBytes){out.push(cur);cur=[];size=0;}cur.push(p);size+=n;}if(cur.length)out.push(cur);return out;}
 
@@ -163,7 +163,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
 
   // Enviar lo que ha cambiado (un documento por envío).
   async function flush(force=false){if(stopped)return;if(flushing)return flushing;if(!force&&Date.now()-lastFlush<THROTTLE_MS){schedule();return;}
-    flushing=(async()=>{try{await pulling;const changed=changedStates(),keys=Object.keys(changed);if(!keys.length)return;
+    desde=0;flushing=(async()=>{try{await pulling;const changed=changedStates(),keys=Object.keys(changed);if(!keys.length)return;
       if(!nube&&!meta.snapT&&!(await fs.getDoc(base)).exists()){await compact(true);return;}        // primera vez: se sube una foto completa
       if(nube&&!meta.enNube)return;   // aún no se ha subido lo de antes (lo hace traerNube al empezar)
       const now=Date.now(),m=Object.fromEntries(keys.map(k=>[k,Math.max(now,(meta.m[k]||0)+1)])),parts=splitBySize(keys.map(k=>[k,{s:changed[k],m:m[k]}]),nube?ENVIO_NUBE:MAX_BYTES);   // m siempre sube, aunque el reloj del otro dispositivo vaya adelantado
@@ -175,7 +175,11 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   // falla en el acto con datos que Firestore no admite). Sin el historial (r:): son listas dentro de listas, y Firestore no las guarda (19/12).
   function copiaFirestore(e){if(!fs)return;const sin=Object.fromEntries(Object.entries(e).filter(([k])=>!k.startsWith('r:')));if(!Object.keys(sin).length)return;
     try{fs.setDoc(fs.doc(logCol),{dev:deviceId,t:fs.serverTimestamp(),e:sin}).catch(()=>{});}catch(err){}}
-  function schedule(ms){if(stopped)return;clearTimeout(timer);timer=setTimeout(()=>flush(true),ms??Math.max(5_000,THROTTLE_MS-(Date.now()-lastFlush)));}
+  // En la nube (22/12): lo estudiado se envía a los 20 s de la última respuesta (al dejar el móvil para seguir en el ordenador) y, sin parar de
+  // estudiar, cada 5 minutos como mucho desde lo primero sin enviar.
+  let desde=0;
+  function schedule(ms){if(stopped)return;clearTimeout(timer);if(nube&&ms==null){desde||=Date.now();ms=Math.max(0,Math.min(PAUSA,desde+THROTTLE_MS-Date.now()));}
+    timer=setTimeout(()=>flush(true),ms??Math.max(5_000,THROTTLE_MS-(Date.now()-lastFlush)));}
 
   // Aplicar estados remotos con la regla de «gana lo más reciente».
   async function applyEntries(entries){const cache=getCache(),current=localStates(),cardsById=new Map(cache.cards.map(c=>[c.id,c]));
@@ -390,7 +394,9 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   async function stats(){const pending=(await getOne(db(),'settings','syncPending'))?.value||{};const cache=getCache();return {progress:cache.cards.filter(c=>c.phase&&c.phase!=='new').length,pending:Object.keys(pending).length,lastSent:lastFlush,lastRecv};}
   // Con la pestaña oculta no se escucha (no se gastan lecturas en segundo plano); al volver se reengancha desde el último envío recibido.
   function pause(){unsub?.();unsub=null;pausado=true;}
-  function resume(){pausado=false;if(stopped||!startedOk)return;if(nube){traerNube().catch(e=>{console.warn('[Monkey] sincronización (nube):',e);onStatus('error',e);});return;}if(unsub)return;listen();}
+  function resume(){pausado=false;if(stopped||!startedOk)return;if(nube)return mirar(0);if(unsub)return;listen();}
+  // Al volver a este dispositivo tras un rato: lo que se haya hecho en otro. Devuelve la espera, o null si no hace falta mirar.
+  function mirar(edad=PAUSA){if(stopped||!startedOk||!nube||Date.now()-lastRecv<edad)return trayendo;return traerNube().catch(e=>{console.warn('[Monkey] sincronización (nube):',e);onStatus('error',e);});}
   function stop(){stopped=true;clearTimeout(timer);clearTimeout(retry);clearInterval(sondeo);unsub?.();unsub=null;}
-  return {start,flush,schedule:()=>schedule(),flushNow:()=>flush(true),stop,pause,resume,applyPending,compact,resync,recuperar,dejarAqui,completa,volverA,stats,forget};
+  return {start,flush,mirar,schedule:()=>schedule(),flushNow:()=>flush(true),stop,pause,resume,applyPending,compact,resync,recuperar,dejarAqui,completa,volverA,stats,forget};
 }
