@@ -933,17 +933,18 @@ button.cara{position:relative;min-height:0;padding:0;margin:0;border:0;backgroun
 .pf-lista>*{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;box-sizing:border-box;padding:0 16px;border:0;border-radius:0;background:none;color:var(--ink);font:500 16px var(--bt);text-align:left;text-decoration:none}
 .pf-lista>*+*{border-top:1px solid var(--line)}
 .pf-lista span{margin-left:auto;color:var(--mut);font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pf-rot{margin:22px 0 10px;font:600 13px var(--bt);letter-spacing:.02em;color:var(--mut)}
+.pf-rot{margin:18px 0 6px 4px;font:600 13px var(--bt);color:var(--mut)}   /* como «Avisos» (.pf-et) */
 /* Suscripción encima de la demo de Test o de Monkey (22/12): ventana centrada en el ordenador; en el móvil, hoja desde abajo */
 dialog.sus-d{width:min(460px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:22px 18px 16px;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);box-shadow:0 30px 60px -20px rgba(0,0,0,.5);overflow:auto;box-sizing:border-box}
 dialog.sus-d::backdrop{background:rgba(8,12,12,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 dialog.sus-d .sus-x{position:absolute;top:8px;right:8px;width:44px;height:44px;min-height:0;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:var(--mut);box-shadow:none}
 dialog.sus-d .pf-rot{margin-top:4px}
 @media(max-width:600px){dialog.sus-d{width:100%;max-width:100%;margin:auto 0 0;border-radius:22px 22px 0 0;border-bottom:0;padding-bottom:max(16px,env(safe-area-inset-bottom))}}
-.sus-seg{display:flex;gap:2px;padding:4px;margin-bottom:12px;border-radius:999px;background:var(--card)}
-.sus-seg button{flex:1;min-height:40px;border:0;border-radius:999px;background:none;color:var(--mut);font:600 14.5px var(--bt)}
+/* Suscripción con las mismas medidas que Día/Noche y los botones del Perfil (Pedro, 22/12: «armonizar todo este apartado») */
+.sus-seg{display:flex;gap:2px;padding:4px;margin-bottom:12px;border-radius:14px;background:var(--card)}
+.sus-seg button{flex:1;min-height:44px;border:0;border-radius:11px;background:none;color:var(--mut);font:600 15px var(--bt)}
 .sus-seg button[aria-checked=true]{background:var(--surf);color:var(--ink);box-shadow:var(--sh1)}
-.sus-ficha,.sus-act{padding:20px 20px 18px;border:1px solid var(--line);border-radius:20px;background:var(--surf);box-shadow:var(--sh1)}
+.sus-ficha,.sus-act{padding:18px 18px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surf)}
 .sus-pr{display:flex;align-items:baseline;gap:6px;font:300 44px/1 var(--bt);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .sus-pr small{font:500 15px var(--bt);color:var(--mut);letter-spacing:0}
 .sus-iva{margin:6px 0 14px;font:13px var(--bt);color:var(--mut)}
@@ -953,16 +954,22 @@ dialog.sus-d .pf-rot{margin-top:4px}
 .sus-chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font:14px/1.5 var(--bt);color:var(--ink)}
 .sus-chk input{flex:none;width:19px;height:19px;margin:2px 0 0}
 .sus-chk a{color:var(--nvac);text-underline-offset:2px}
-.sus-va{display:block;width:100%;min-height:50px;border:0;border-radius:999px;background:var(--nvac);color:var(--bg);font:600 16.5px var(--bt);box-shadow:var(--sh1);cursor:pointer}
+.sus-va{display:block;width:100%;min-height:48px;border:0;border-radius:11px;background:var(--nvac);color:var(--bg);font:600 16.5px var(--bt);box-shadow:var(--sh1);cursor:pointer}
 .sus-va:disabled{opacity:.45;cursor:default}
 .sus-nota{margin:14px 0 0;font:14.5px/1.5 var(--bt);color:var(--mut)}
-.sus-seguro{display:flex;justify-content:center;align-items:center;gap:6px;margin:10px 0 18px;font:13px var(--bt);color:var(--mut)}
-.sus-act{padding-bottom:4px;margin-bottom:18px}
+.sus-seguro{display:flex;justify-content:center;align-items:center;gap:6px;margin:10px 0 12px;font:13px var(--bt);color:var(--mut)}
+.sus-act{padding-bottom:0;margin-bottom:12px}
 .sus-cab{display:flex;align-items:center;gap:10px}.sus-cab b{font:600 18px var(--bt)}
 .sus-pill{padding:3px 9px;border-radius:999px;background:var(--okb);color:var(--okt);font:600 12px var(--bt)}
 .sus-ren{margin:6px 0 12px;font:14.5px var(--bt);color:var(--mut);font-variant-numeric:tabular-nums}
-.sus-fil{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:500 15.5px var(--bt);text-align:left}
-.sus-fil.rojo{color:var(--kot)}.sus-fil span{color:var(--mut);font-size:20px}
+.sus-fil{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:500 14.5px var(--bt);text-align:left}
+.sus-fil.rojo{color:var(--kot)}.sus-fil>span[aria-hidden]{color:var(--mut);font-size:20px}
+/* Desistir: hay que mantenerlo pulsado (Pedro, 22/12); se llena de rojo mientras tanto y, si se suelta antes, no pasa nada */
+#susDes{position:relative;isolation:isolate;gap:12px;margin:0 -18px;width:calc(100% + 36px);padding:12px 18px;min-height:60px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border-radius:0 0 13px 13px}
+#susDes::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--kob);transform:scaleX(0);transform-origin:left;transition:transform .25s ease-out}
+#susDes.carga::before{transform:scaleX(1);transition:transform 1.5s linear}
+#susDes small{display:block;margin-top:2px;color:var(--mut);font:400 13px/1.35 var(--bt)}
+#susDes .sus-mp{flex:none;color:var(--mut);font:500 13px var(--bt)}
 .hac>div{min-height:60px;flex-wrap:wrap}.hac small{display:block;width:100%;order:3;margin:-12px 0 10px;font-size:12.5px;color:var(--mut)}.hac>div>span{font-variant-numeric:tabular-nums;color:var(--ink)}
 .pf-acc{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1px;border:1px solid var(--line);border-radius:14px;background:var(--line);overflow:hidden}.pf-acc:has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:1fr 1fr}.pf-acc:has(>:nth-child(4))>:last-child:nth-child(odd){grid-column:1/-1}
 .pf-acc>*{display:grid;place-items:center;min-height:48px;box-sizing:border-box;padding:4px;border:0;border-radius:0;background:var(--surf);color:var(--ink);font:500 14.5px/1.2 var(--bt);text-align:center;text-decoration:none}
@@ -2411,9 +2418,9 @@ async function pintaSus(prot,el=document.getElementById('pfSus'),inicial='ambos'
   const L=s.licencias,ps=new Set(L.map(l=>l.producto));
   if(L.length){const p=ps.has('mazos')&&ps.has('test')?'ambos':[...ps][0],hasta=Math.min(...L.map(l=>l.hasta));
     el.innerHTML=rot+`<div class="sus-act"><div class="sus-cab"><b>${SUS[p][0]}</b><span class="sus-pill">Activa</span></div><p class="sus-ren">Pagado hasta el ${fecha(hasta)} · ${SUS[p][1]}&nbsp;€/mes</p>
-      <button type="button" class="sus-fil" id="susPortal">Gestionar suscripción<span aria-hidden="true">›</span></button><button type="button" class="sus-fil rojo" id="susDes">Desistir del contrato<span aria-hidden="true">›</span></button></div>`;
+      <button type="button" class="sus-fil" id="susPortal">Gestionar suscripción<span aria-hidden="true">›</span></button><button type="button" class="sus-fil rojo" id="susDes" aria-describedby="susDesN"><span>Desistir del contrato<small id="susDesN">Corta la suscripción ahora. Si aún tienes derecho, te devolvemos el dinero.</small></span><span class="sus-mp">Mantén pulsado</span></button></div>`;
     const q=el.querySelector('#susPortal');q.onclick=va(q,'/portal',{});
-    const d=el.querySelector('#susDes');d.onclick=()=>confirmar(va(d,'/desistir',{}),'Se corta tu suscripción ahora y pierdes el acceso. Si aún tienes derecho a desistir, te devolvemos el dinero.','Volver','Desistir');return}
+    const d=el.querySelector('#susDes');mantener(d,va(d,'/desistir',{}));return}
   let elegido=SUS[inicial]?inicial:'ambos';
   const ficha=()=>{const [,precio,incluye,extra]=SUS[elegido];return `<div class="sus-pr">${precio}&nbsp;€<small>al mes</small></div><p class="sus-iva">IVA incluido${extra?' · '+extra:''}</p>
     <ul class="sus-inc">${incluye.map(x=>`<li>${I_OK}${x}</li>`).join('')}</ul>`};
@@ -2424,6 +2431,12 @@ async function pintaSus(prot,el=document.getElementById('pfSus'),inicial='ambos'
   for(const x of el.querySelectorAll('.sus-seg button'))x.onclick=()=>{elegido=x.dataset.p;for(const y of el.querySelectorAll('.sus-seg button'))y.setAttribute('aria-checked',String(y===x));el.querySelector('#susFicha').innerHTML=ficha()};
   const pr=el.querySelector('#susProt');if(pr)pr.onclick=async()=>{pr.disabled=true;const r=await CUENTA.proteger();pr.disabled=false;if(r==='cancel')return;if(r){aviso(r);return}pintaSus(true,el,elegido)};
   const b=el.querySelector('#susVa'),ok=el.querySelector('#susOk');if(ok)ok.onchange=()=>{b.disabled=!ok.checked};if(b)b.onclick=()=>va(b,'/empezar',{producto:elegido,acepto:ok.checked})()}
+// Botón que hay que mantener pulsado 1,5 s (con el dedo, el ratón, Espacio o Intro); soltarlo antes no hace nada.
+function mantener(b,f,ms=1500){let t=null;const mp=b.querySelector('.sus-mp'),txt=mp?.textContent;
+  const para=()=>{if(!t)return;clearTimeout(t);t=null;b.classList.remove('carga');if(mp){mp.textContent='Sigue pulsando';setTimeout(()=>{mp.textContent=txt},1600)}};
+  const empieza=()=>{if(t||b.disabled)return;b.classList.add('carga');t=setTimeout(()=>{t=null;b.classList.remove('carga');if(navigator.vibrate)navigator.vibrate(30);f()},ms)};
+  b.addEventListener('pointerdown',e=>{if(e.button)return;try{b.setPointerCapture(e.pointerId)}catch(x){}empieza()});for(const n of ['pointerup','pointercancel'])b.addEventListener(n,para);
+  b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat)empieza()}});b.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')para()});b.addEventListener('contextmenu',e=>e.preventDefault())}
 // La suscripción encima de donde se esté (Pedro, 22/12): desde la demo de Test y de Monkey se contrata sin ir al Perfil.
 function abreSus(producto){document.querySelector('dialog.sus-d')?.close();const d=document.createElement('dialog');d.className='sus-d';d.dataset.noswipe='';d.setAttribute('aria-label','Suscripción');
   d.innerHTML='<button type="button" class="sus-x" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><section class="pf-sus"></section>';
