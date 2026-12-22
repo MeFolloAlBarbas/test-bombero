@@ -71,3 +71,14 @@ test('aguanta lados vacíos y la espera de la nube es de 2 minutos', () => {
   assert.deepEqual(F.daily, {});
   assert.equal(ESPERA_NUBE, 120000);
 });
+
+test('Fallos que vuelven: a los 3 días, a los 10 y fuera; un fallo empieza de nuevo',()=>{
+  const {vence,repasada,aprendida,fusionar}=globalThis.Progreso,D=864e5,f=100*D;
+  assert.ok(vence(undefined,f)>f+2*D&&vence(undefined,f)<=f+3*D);
+  const uno=repasada(undefined,f,true,f+3*D);assert.ok(vence(uno,f)>f+12*D&&vence(uno,f)<=f+13*D);
+  const dos=repasada(uno,f,true,f+13*D);assert.ok(aprendida(dos,f));assert.equal(vence(dos,f),Infinity);
+  assert.deepEqual(repasada(uno,f,false,f+13*D),{n:0,t:f+13*D});
+  assert.ok(!aprendida(dos,f+20*D),'fallada otra vez después: vuelve a Fallos');
+  assert.deepEqual(fusionar({rep:{1:uno}},{rep:{1:dos,2:uno}}).rep,{1:dos,2:uno});
+  assert.deepEqual(fusionar({rep:{1:dos}},{rep:{1:uno}}).rep,{1:dos});assert.deepEqual(fusionar({},{}).rep,{});
+});

@@ -1,7 +1,7 @@
 // Pestaña Test (17/12/2026): simulacro de 90 y preguntas por temas. Qué preguntas tocan y cuánto puntúan lo decide el servidor
 // (servidor/src/test.js) con las reglas de test-reglas.js; aquí se elige, se responde y se repasa.
 // La tanda abierta vive en este navegador y se guarda en cada respuesta; si al acabar no hay conexión, queda en cola y se envía después.
-import {BLOQUES,TEMAS,CUANTAS,MINUTOS,PREGUNTAS,corregir} from './test-reglas.js?v=1797942946';
+import {BLOQUES,TEMAS,CUANTAS,MINUTOS,PREGUNTAS,corregir} from './test-reglas.js?v=1797943428';
 
 const L='ABC',ic=(d,w=24)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IZ=ic('<path d="m15 5-7 7 7 7"/>'),DE=ic('<path d="m9 5 7 7-7 7"/>'),X=ic('<path d="M6 6l12 12M18 6 6 18"/>'),OK=ic('<path d="m5 12 5 5 9-10"/>',16),CH=ic('<path d="m9 6 6 6-6 6"/>',18),FL=ic('<path d="M6 21V4h12l-2.5 4L18 12H6"/>'),MP=ic('<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',20);
@@ -93,7 +93,7 @@ export function crear(h){
     <div class="tt-op" id="ttOp">${R.ord[i].map((o,k)=>{const c=`t${q.id}-${o}`,b=`<button type="button" class="op${ya?' rv'+(o===q.c?' okc':o===a?' koc':''):a===o?' sel':''}${!ya&&h.tachada(c)?' des':''}" data-o="${o}" ${ya?'disabled':`aria-pressed="${a===o}"`}><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}${ya&&o===a?h.tuError(q,o):''}</span></button>`;return ya?`<div class="opx">${b}</div>`:h.desc(c,q.o[o],b,L[k])}).join('')}</div>${ya?`<div id="ttEx">${h.explCorta(q,a)}</div>`:''}
     <div class="tt-rn${ult?' fin':''}"><button type="button" id="ttAn" aria-label="Anterior" ${i?'':'disabled'}>${IZ}<span>Anterior</span></button><button type="button" class="ma" id="ttMa">${MP}${pr?'Preguntas':`${hechas} de ${n}`}</button><button type="button" id="ttSi" class="sg${ult||a!==null?' si':''}" ${ult?'':'aria-label="Siguiente"'}>${ult?acaba():`<span>Siguiente</span>${DE}`}</button></div></div>
     <aside class="tt-pl${quieta?' ya':''}" aria-label="Preguntas">${hoja()}${cuenta()}<button type="button" class="btn${ult||hechas===n?'':' sec'}" id="ttFin">${acaba()}</button></aside>`,'re');
-    scrollTo(0,quieta?y:0);if(ya)h.terminos($('#ttEx'),q);
+    scrollTo(0,quieta?y:0);
     $$('#ttOp .op').forEach(b=>b.onclick=()=>responde(+b.dataset.o));$$('.tt-hj button').forEach(b=>b.onclick=()=>ir(+b.dataset.i));pideEntrega($('#ttFin'));
     const d=$('#ttDu');if(d)d.onclick=()=>{R.dud=R.dud.includes(i)?R.dud.filter(x=>x!==i):[...R.dud,i];pregunta(true);$('#ttDu').focus({preventScroll:true})};
     $('#ttX').onclick=salir;const pa=$('#ttPa');if(pa)pa.onclick=pausa;$('#ttAn').onclick=()=>ir(i-1);$('#ttMa').onclick=mapa;$('#ttSi').onclick=()=>!ult?ir(i+1):hechas===n?entrega():mapa()}
@@ -132,7 +132,7 @@ export function crear(h){
       <div class="tt-rn"><button type="button" id="ttAn" aria-label="${mal?'Fallo anterior':'Anterior'}" ${vecina(-1)===undefined?'disabled':''}>${IZ}<span>Anterior</span></button><button type="button" class="ma" id="ttMa">${MP}Preguntas</button><button type="button" class="sg si" id="ttSi" aria-label="${mal?'Fallo siguiente':'Siguiente'}" ${vecina(1)===undefined?'disabled':''}><span>Siguiente</span>${DE}</button></div></div>
     <aside class="tt-pl" aria-label="Preguntas">${hoja()}</aside></div>
     <h3 class="tt-h">Por temas</h3><section class="tt-pn">${B.map(([g,a,b,t])=>`<details class="tt-rg" data-g="${g}" ${B.length===1||abiertos.includes(g)?'open':''}><summary>${fila(g,a,b)}${CH}</summary><ul>${t.map(y=>`<li>${fila(...y)}</li>`).join('')}</ul></details>`).join('')}</section>`);
-    h.terminos($('#ttEx'),q);$('#ttAn').onclick=()=>salta(-1);$('#ttSi').onclick=()=>salta(1);$('#ttMa').onclick=mapa;$$('.tt-pl .tt-hj button').forEach(b=>b.onclick=()=>mira(+b.dataset.i));
+    $('#ttAn').onclick=()=>salta(-1);$('#ttSi').onclick=()=>salta(1);$('#ttMa').onclick=mapa;$$('.tt-pl .tt-hj button').forEach(b=>b.onclick=()=>mira(+b.dataset.i));
     $('#ttVolver').onclick=()=>{ap=r.tipo;R=null;portada();scrollTo(0,0)}}
 
   // ----- Datos del servidor: acceso, aciertos por tema y notas anteriores

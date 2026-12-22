@@ -32,11 +32,12 @@ export function crear(h){
       :D.estado==='abierto'&&!i?boton('Empezar','opEm'):i&&!i.entregado&&Date.now()<i.limite?boton('Seguir','opEm')
       :`<p class="opn-m">${i?'Entregado. ':''}El ranking sale a las 21:00</p>`;
     raiz(`<button type="button" class="opn-sh" id="opSh">${SH}<span>Compartir</span></button>
-      <h2 class="opn-t"><span>Open</span><span>Gratis</span></h2><p class="opn-s">Con los temas nuevos</p>
-      <p class="opn-f">Sábado ${dia} de ${mes(f)}</p><p class="opn-h">${D.estado==='abierto'?'Abierto hasta las 20:00':'De 10:00 a 20:00'}</p>
+      <h2 class="opn-t"><span data-viaja="o1">Open</span><span data-viaja="o2">Gratis</span></h2><p class="opn-s">Con los temas nuevos</p>
+      <p class="opn-f"><span data-viaja="o3">Sábado ${dia} de ${mes(f)}</span></p><p class="opn-h">${D.estado==='abierto'?'Abierto hasta las 20:00':'De 10:00 a 20:00'}</p>
       ${D.estado==='antes'?`<div class="opn-cd" role="timer" aria-label="Falta para que empiece" id="opCd"></div>`:''}
       <div class="opn-pie"><p class="opn-l">95 preguntas · ${D.minutos} minutos · fallo −0,33</p>${accion}${h.admin?.()?`<button type="button" class="opn-n opn-ve" id="opVe">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'} · ver quiénes</button>`:`<p class="opn-n">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'}</p>`}
       ${D.anterior&&D.estado==='antes'&&h.sesion()?`<button type="button" class="opn-a" id="opAnt">Resultados de ${mes(D.anterior)}</button>`:''}</div>`,'opn');
+    llegaViaje(app,app.querySelectorAll('.opn>:not(.opn-t,.opn-f)'));
     const cd=()=>{const e=$('#opCd');if(!e)return clearInterval(reloj);let m=Math.max(0,Math.floor((D.abre-Date.now())/6e4));if(!m&&aqui())return portada();
       e.innerHTML=[[Math.floor(m/1440),'días'],[Math.floor(m/60)%24,'horas'],[m%60,'minutos']].map(([v,t])=>`<div><b>${dd(v)}</b><span>${t}</span></div>`).join('')};
     clearInterval(reloj);cd();reloj=setInterval(cd,2e4);

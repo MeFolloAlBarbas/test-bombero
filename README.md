@@ -25,7 +25,7 @@ Nota: el progreso está ligado al navegador en el que se entra. Si alguien cambi
 
 ## Monkey (candidato integrado de V1)
 
-Monkey aparece en el lugar del acceso Glosario dentro de Laboratorio. No reemplaza Laboratorio ni los apartados Fallos, Parecidos, Erratas y Normas. Se mantienen los datos y las funciones de glosario empleados por las preguntas.
+Monkey tiene su propia pestaña; Fallos, Parecidos, Erratas y Normas se abren desde Hoy. El glosario se quitó el 22/12/2026: sus palabras quedan en `monkey/spell/tecnicas.txt` para el corrector.
 
 El estado, la auditoría y los resultados de pruebas están documentados en [`docs/monkey/STATUS.md`](docs/monkey/STATUS.md), [`docs/monkey/AUDIT-REPORT.md`](docs/monkey/AUDIT-REPORT.md) y [`docs/monkey/TEST-REPORT.md`](docs/monkey/TEST-REPORT.md). La especificación original completa está incluida en [`docs/monkey/MASTER.md`](docs/monkey/MASTER.md).
 

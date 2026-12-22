@@ -14,9 +14,9 @@ test('Monkey es la pestaña #tarjetas y el repaso de las preguntas (Fallos, Pare
   assert.match(html,/const REPASO=\[\['tj','Fallos'\],\['par','Parecidos'\],\['err','Erratas'\],\['nor','Normas'\]\]/);
   assert.match(html,/h\.startsWith\('repaso'\)/);
   assert.match(html,/import\('\.\/monkey\/main\.js(\?v=\d+)?'\)/);
-  assert.match(html,/glosario-interno/);
-  assert.match(html,/function glosarioHtml\(/);
-  assert.ok(fs.existsSync(path.join(root,'glosario.json')));
+  // El glosario se quitó el 22/12: Parecidos lleva sus palabras y el corrector de Monkey, las técnicas.
+  const lab=JSON.parse(read('laboratorio.json'));assert.ok(lab.par.every(p=>p.v.length&&p.v.every(([a])=>a.length)));
+  assert.ok(read('monkey/spell/tecnicas.txt').split(' ').length>3000);
 });
 
 test('la integración reutiliza la identidad existente y mantiene el CSS modular',()=>{

@@ -15,6 +15,14 @@
     return l;
   }
 
+  // Fallos que vuelven (22/12): una pregunta fallada se pregunta otra vez a los 3 días y, si se acierta, a los 10. Con dos aciertos
+  // seguidos sale de Fallos; si se falla, empieza de nuevo. r: {n: aciertos seguidos, t: último repaso}; fallo: cuándo se falló.
+  const DIA = 864e5, PLAZOS = [3, 10];
+  const repaso = (r, fallo) => r && r.t > fallo ? r : { n: 0, t: fallo };
+  const aprendida = (r, fallo) => repaso(r, fallo).n >= PLAZOS.length;
+  const vence = (r, fallo) => { const x = repaso(r, fallo); return aprendida(r, fallo) ? Infinity : x.t + PLAZOS[x.n] * DIA - DIA / 2; };   // medio día de margen: no depende de la hora
+  const repasada = (r, fallo, bien, ahora) => ({ n: bien ? repaso(r, fallo).n + 1 : 0, t: ahora });
+
   function fusionar(L, R) {
     L = L || {}; R = R || {};
     // Estadísticas por pregunta: se queda el máximo de aciertos y de fallos de cada lado.
@@ -40,6 +48,9 @@
     // Guardadas: gana la marca más reciente (en valor absoluto: negativa = quitada).
     const guard = Object.assign({}, L.guard);
     for (const id in R.guard || {}) { const t = R.guard[id]; if (!(id in guard) || Math.abs(t) > Math.abs(guard[id])) guard[id] = t; }
+    // Repasos de Fallos: gana el último hecho.
+    const rep = Object.assign({}, L.rep);
+    for (const id in R.rep || {}) if (!rep[id] || R.rep[id].t > rep[id].t) rep[id] = R.rep[id];
     // Desempates: gana el terminado, y si no, el que empezó antes.
     const des = Object.assign({}, L.des);
     for (const m in R.des || {}) { const a = des[m], b = R.des[m]; if (!a || (b.fin && !a.fin) || (b.ini < a.ini)) des[m] = b; }
@@ -57,8 +68,8 @@
     const com = L.com || R.com ? { p: { ...L.com?.p, ...R.com?.p }, a: { ...L.com?.a, ...R.com?.a }, m: { ...L.com?.m, ...R.com?.m } } : null;
     // Tandas de la pestaña Test: la unión; cada una la corrige el servidor una sola vez.
     const test = L.test || R.test ? { ...L.test, ...R.test } : null;
-    return { stats, fallos, daily, start, guard, des, tir, gasto, tach, rs, ...(carta ? { carta } : {}), ...(cev ? { cev } : {}), ...(com ? { com } : {}), ...(test ? { test } : {}) };
+    return { stats, fallos, daily, start, guard, rep, des, tir, gasto, tach, rs, ...(carta ? { carta } : {}), ...(cev ? { cev } : {}), ...(com ? { com } : {}), ...(test ? { test } : {}) };
   }
 
-  root.Progreso = { ESPERA_NUBE, fusionar };
+  root.Progreso = { ESPERA_NUBE, PLAZOS, aprendida, vence, repasada, fusionar };
 })(typeof window !== 'undefined' ? window : globalThis);
