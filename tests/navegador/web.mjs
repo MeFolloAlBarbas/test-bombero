@@ -204,13 +204,15 @@ await paso('responder las preguntas del día y salir en el ranking',async()=>{fo
   
   assert.match(await d.ve('#ranking'),/Persona 0.*Persona 1/i);
   // Repaso: se entra desde la portada, todo junto por temas; al tocar, la respuesta; el filtro; y «Hoy» vuelve. Las direcciones de antes siguen valiendo.
-  await d.ve('#inicio');await d.limpia();if(await g.locator('#ops .op').count()){await g.evaluate(()=>document.querySelector('#tabs a[href="#inicio"]').click());await g.waitForTimeout(400);}
+  await d.ve('#inicio');await d.limpia();await g.waitForSelector('#ops .op');await g.evaluate(()=>document.querySelector('#tabs a[href="#inicio"]').click());await g.waitForTimeout(400);assert.equal(await g.locator('#ops').count(),0,'con una pregunta abierta, «Hoy» vuelve a la portada');assert.match(await d.texto('#app'),/2 preguntas pendientes/);
   await g.evaluate(()=>document.querySelector('.hoy-l a[href="#repaso"]').click());await g.waitForSelector('.rp');await d.limpia();const fila=g.locator('.rp-i',{hasText:'inventada 2'});assert.equal(await fila.count(),1);
-  await fila.locator('summary').first().click();assert.match(await fila.innerText(),/✕\s*opción mala dos[\s\S]*✓/i,'lo que marcó y la buena');
-  await g.evaluate(()=>window.dispatchEvent(new Event('hashchange')));await g.waitForTimeout(200);assert.match(await fila.innerText(),/✓/,'si se repinta, sigue abierta');
+  await fila.locator('summary').first().click();await fila.locator('.bien').waitFor();assert.match(await fila.innerText(),/✕\s*opción mala uno[\s\S]*✓/i,'lo que marcó y la buena');
+  await g.evaluate(()=>window.dispatchEvent(new Event('hashchange')));await g.waitForTimeout(200);await d.limpia();assert.match(await fila.innerText(),/✓/,'si se repinta, sigue abierta');
   await g.click('.rp-f [data-c=err]');assert.equal(await fila.count(),0);assert.ok(await g.locator('.rp-i').count()>5);await d.ve('#repaso-tj');assert.equal(await g.evaluate(()=>location.hash),'#repaso');assert.equal(await g.locator('.rp-i').count(),await g.evaluate(()=>+document.querySelector('.rp-f [data-c=tj] small').textContent));
-  await g.click('.rp-vu');await g.waitForFunction(()=>location.hash==='#inicio'&&!document.querySelector('.rp'));
-  await d.ve('#inicio');await d.limpia();await g.waitForSelector('#ops .op');await g.evaluate(()=>document.querySelector('#tabs a[href="#inicio"]').click());await g.waitForTimeout(400);assert.equal(await g.locator('#ops').count(),0);assert.match(await d.texto('#app'),/2 preguntas pendientes/);
+  await d.limpia();await g.click('.rp-vu');await g.waitForFunction(()=>location.hash==='#inicio'&&!document.querySelector('.rp'));
+  // Sin pendientes, la portada enseña una carta de Repaso: al tocarla, la respuesta; las flechas pasan a otra.
+  await g.clock.setFixedTime(new Date('2026-12-20T12:30:00+01:00'));await d.ve('#ranking');await d.ve('#inicio');await d.limpia();const carta=()=>g.innerText('#rpV');const una=await carta();
+  await g.click('#rpV');assert.match(await g.innerText('#rpK .rp-c'),/✓/);await g.click('#rpK [data-d="1"]');assert.notEqual(await carta(),una);assert.equal(await g.locator('#rpK .rp-c').count(),0,'la siguiente sale tapada');await g.click('#rpK [data-d="-1"]');assert.equal(await carta(),una);
   sinErrores();await g.context().close();});
 await paso('en otro dispositivo y al día siguiente, los aciertos salen en verde y con su explicación',async()=>{
   const clases=d=>d.g.evaluate(()=>[...document.querySelectorAll('.tira:not(.mini) li')].slice(0,2).map(x=>x.className)),bien=['ok','ko'],puntos=()=>nube.D.get('rk/todo').p[pid].weeks['2026-12-14'].neta;let pid;

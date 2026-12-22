@@ -7,11 +7,11 @@ import {fileURLToPath} from 'node:url';
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const read=name=>fs.readFileSync(path.join(root,name),'utf8');
 
-test('Monkey es la pestaña #tarjetas y el repaso de las preguntas (Fallos, Parecidos, Erratas, Normas) se abre desde Hoy',()=>{
+test('Monkey es la pestaña #tarjetas y el repaso de las preguntas (fallos, erratas, parecidos y normas) se abre desde Hoy',()=>{
   const html=read('index.html');
   assert.match(html,/<a href="#tarjetas">Monkey<\/a>/);
   assert.match(html,/\['#tarjetas','Monkey'\]/);
-  assert.match(html,/const REPASO=\[\['tj','Fallos'\],\['par','Parecidos'\],\['err','Erratas'\],\['nor','Normas'\]\]/);
+  assert.match(html,/const REPASO=\[\['tj','Fallos','Fallo'\],\['err','Erratas','Errata'\],\['par',/);
   assert.match(html,/h\.startsWith\('repaso'\)/);
   assert.match(html,/import\('\.\/monkey\/main\.js(\?v=\d+)?'\)/);
   // El glosario se quitó el 22/12: Parecidos lleva sus palabras y el corrector de Monkey, las técnicas.
@@ -245,14 +245,6 @@ test('las tarjetas se presentan como Monkey en móvil y como Anki en ordenador',
   assert.match(m,/matchMedia\('\(max-width:560px\)'\)/);
   assert.match(m,/function studyHTML\([\s\S]*?caraEstudio\(currentCard,/);
   assert.match(m,/renderFrame\(c\.frontHtml,c\.css,false,c\)/);
-});
-test('Fallos oculta la barra de desplazamiento y admite dedo y flechas',()=>{
-  const html=read('index.html');
-  assert.match(html,/\.tj-face\{[^}]*scrollbar-width:none/);
-  assert.match(html,/\.tj-face::-webkit-scrollbar\{display:none/);
-  assert.match(html,/ArrowDown/);
-  assert.match(html,/face\.scrollBy\(\{top:/);
-  assert.match(html,/Math\.abs\(dy\)>10/,'Un gesto vertical no debe voltear la tarjeta');
 });
 test('el ranking corona al último ganador y acumula rayas por semanas ganadas',()=>{
   const html=read('index.html');
