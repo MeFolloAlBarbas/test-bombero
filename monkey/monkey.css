@@ -551,7 +551,9 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-cfg-link{display:flex;justify-content:space-between;align-items:center;width:100%;padding:16px 18px;font:600 16px var(--bt,Barlow,sans-serif);color:var(--ink,#222);text-align:left;cursor:pointer;min-height:0;box-shadow:none}.monkey-app .mk-cfg-link span{color:var(--mut,#666)}
 .monkey-app .mk-cfg .mk-dates-title{font-weight:600;font-size:16px}.monkey-app .mk-cfg .mk-dates-add input,.monkey-app .mk-cfg .mk-dates-add select{border:1px solid var(--line,#ddd);border-radius:10px;background:transparent;color:var(--ink,#222);padding:8px 10px;font:500 15px var(--bt,Barlow,sans-serif)}
 /* Inicio (12/12): nube de sincronización, buscador, tarjeta del reparto, aviso de erratas y menú agrupado */
-.monkey-app .mk-actions{display:flex;align-items:center;gap:8px}
+.monkey-app .mk-actions{display:flex;flex:none;align-items:center;gap:8px}
+/* Avisos en curso, en la fila de los botones: hasta tres líneas (móvil muy estrecho) sin que nada se mueva */
+.monkey-app .mk-curso{margin:-6px auto -6px 0;min-width:0;font-size:12.5px;line-height:1.3;color:var(--mut,#777);text-wrap:balance;font-variant-numeric:tabular-nums}
 .monkey-app .mk-cloud{width:40px;height:40px;min-height:0;padding:0;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line,#ddd);background:var(--surf,#fff);color:var(--mut,#777);box-shadow:none;cursor:default}
 .monkey-app:is([data-sync=error],[data-sync=denied],[data-drive-pend="1"]) .mk-cloud{cursor:pointer}
 .monkey-app .mk-cloud svg{display:none;grid-area:1/1}
