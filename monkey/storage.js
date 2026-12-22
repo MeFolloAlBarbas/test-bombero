@@ -105,7 +105,7 @@ export async function descendantDeckIds(db,deckId){
 export async function getCardsForDeck(db,deckId,includeChildren=true){
   const ids=includeChildren?await descendantDeckIds(db,deckId):[deckId],set=new Set(ids),all=await getAll(db,'cards');return all.filter(c=>set.has(c.deckId));
 }
-export async function saveAnswerAtomic(db,{cardId,grade,sessionId,taskId,answeredAt=Date.now(),config={},deviceId,operationId,expectedRevision}){
+export async function saveAnswerAtomic(db,{cardId,grade,sessionId,taskId,answeredAt=Date.now(),config={},deviceId,operationId,expectedRevision,largaMal}){
   const opId=operationId||createOperationId(deviceId);
   return new Promise((resolve,reject)=>{
     const stores=['cards','reviews','daily','operations','tasks','sessions','meta','generationDaily'];
@@ -122,6 +122,7 @@ export async function saveAnswerAtomic(db,{cardId,grade,sessionId,taskId,answere
         card.monkeyReviewCount=(old.monkeyReviewCount||0)+1;card.monkeyAgain=(old.monkeyAgain||0)+(grade==='again'?1:0);card.monkeyHard=(old.monkeyHard||0)+(grade==='hard'?1:0);card.monkeyGood=(old.monkeyGood||0)+(grade==='good'?1:0);card.monkeyScoreSum=(old.monkeyScoreSum||0)+(grade==='again'?0:grade==='hard'?.5:1);card.monkeyLapses=(old.monkeyLapses||0)+((old.phase==='review'&&grade==='again')?1:0);card.monkeyHistory=[...(old.monkeyHistory||[]),{grade,score:grade==='again'?0:grade==='hard'?.5:1,answeredAt,operationId:opId,deviceId:deviceId||'device'}].slice(-10);
         card.recentHistory=(card.recentHistory||[]).slice(-10);const last=card.recentHistory.at(-1);
         if(last){last.operationId=opId;last.deviceId=deviceId||'device';}
+        if(largaMal!==undefined)card.largaMal=largaMal;   // qué frases se fallaron en una tarjeta larga (larga.js)
         card.revision=(old.revision||0)+1;
         const review={id:opId,operationId:opId,cardId,grade,fromPhase:transition.fromPhase,fromGroup:classifyCard(old),toPhase:transition.toPhase,answeredAt,intervalMs:transition.intervalMs,dueAt:card.dueAt,dueDay:card.dueDay};
         const taskReq=taskId?tasks.get(taskId):null;

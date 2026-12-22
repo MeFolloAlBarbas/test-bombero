@@ -233,7 +233,7 @@ export function crearSesion({ cache, base, reglas }) {
     if (dispositivo.db !== db) dispositivo = { db, id: (await getOne(db, 'meta', 'deviceId'))?.value || 'device' };
     return dispositivo.id;
   }
-  async function responder(nota, carta, { config = cache.settings } = {}) {
+  async function responder(nota, carta, { config = cache.settings, largaMal } = {}) {
     const db = base(), ses = fila, esta = tarea, filas = alDia(), v = db.tareasV, dia = reglas.hoy();
     const [aparato, guardada, resumen] = await Promise.all([quien(), getOne(db, 'cards', carta.id), getOne(db, 'daily', dia)]);
     // La fila puede haber cambiado con la tarjeta en pantalla (reparto de fechas, sincronización, otra pestaña). Si no se ha respondido en otro
@@ -243,7 +243,7 @@ export function crearSesion({ cache, base, reglas }) {
       carta = reglas.vigente(guardada);
     }
     const opId = createOperationId(aparato), antes = { card: structuredClone(guardada || carta), task: structuredClone(esta), day: dia, daily: resumen, sessionId: ses.id, opId };
-    const r = await saveAnswerAtomic(db, { cardId: carta.id, grade: nota, sessionId: ses.id, taskId: esta.id, answeredAt: Date.now(), config, deviceId: aparato, operationId: opId, expectedRevision: carta.revision || 0 });
+    const r = await saveAnswerAtomic(db, { cardId: carta.id, grade: nota, sessionId: ses.id, taskId: esta.id, answeredAt: Date.now(), config, deviceId: aparato, operationId: opId, expectedRevision: carta.revision || 0, largaMal });
     if (fila === ses) ultimaId = carta.id;
     if (r.duplicate) return { repetida: true };
     r.card = reglas.vigente(r.card);

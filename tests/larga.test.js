@@ -1,0 +1,13 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {datos,frases,notaDe,apunta,apuntadas} from '../monkey/larga.js';import {applyCardState,cardState} from '../monkey/sync.js';import {ficha} from '../monkey/ficha.js';
+const D={p:'¿Está?',e:'Una [escena].',l:['Uno','Dos'],f:[['a',1,''],['b',1,''],['c',0,'Es [b].'],['d',1,''],['e',0,'No.']],x:['¿Cuál?',['a','c','e'],0]};
+const con=d=>`<!--larga ${JSON.stringify(d).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/--/g,'\\u002d\\u002d')}-->`;
+test('larga: lee los datos del reverso y no acepta los que vienen a medias',()=>{assert.deepEqual(datos({backHtml:con(D)+'<div>x</div>'}),D);
+  assert.deepEqual(datos({backHtml:con({...D,e:'a --> b <i>'})}).e,'a --> b <i>');assert.equal(datos({backHtml:'<div>x</div>'}),null);assert.equal(datos({backHtml:'<!--larga {roto}-->'}),null);assert.equal(datos({backHtml:con({...D,f:[]})}),null);assert.equal(datos(null),null);});
+test('larga: la primera vez salen todas; después, lo fallado y dos más, con tres como mínimo',()=>{const [a,b,c]=D.f;assert.equal(frases(D,null).length,5);
+  const n=frases(D,[c]);assert.equal(n.length,3);assert.ok(n.includes(c));assert.equal(frases(D,[]).length,3);assert.equal(new Set(frases(D,[a,b,c])).size,5);});
+test('larga: lo fallado viaja con la tarjeta y vuelve igual en otro dispositivo',()=>{const [a,,c]=D.f;assert.equal(apunta(D,[a,c]),'x0.2');assert.deepEqual(apuntadas(D,'x0.2'),[a,c]);assert.deepEqual(apuntadas(D,apunta(D,[])),[]);assert.equal(apuntadas(D,undefined),null);assert.deepEqual(apuntadas(D,'x9.0'),[a]);
+  const e=applyCardState({id:'k',backHtml:'b'},cardState({id:'k',phase:'review',dueAt:5,lastAnsweredAt:5,largaMal:'x0.2'}),'k');assert.equal(e.largaMal,'x0.2');assert.equal(applyCardState({...e},cardState({id:'k',phase:'review',dueAt:9,lastAnsweredAt:9,largaMal:'x'}),'k').largaMal,'x');});
+test('larga: la nota sale de los fallos',()=>assert.deepEqual([0,1,2,5].map(notaDe),['good','hard','again','again']));
+test('larga: el comentario no se ve en la ficha de siempre',()=>{const f='LEY<br><span style="font-size: 14px; color: #9a9a9a;">Título</span><br><br>Qué regula?<hr id=answer>',r='<div style="display: table; margin: 0 auto;"><div style="margin: 0.45em 0;">- Uno</div></div><br><br><div style="max-width: 40em; margin: 0 auto;"><i>* Ojo: dos</i></div>';
+  assert.equal(ficha(f+con(D)+r).replace(con(D),''),ficha(f+r));});
