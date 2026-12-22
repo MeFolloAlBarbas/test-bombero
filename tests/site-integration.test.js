@@ -243,7 +243,7 @@ test('las tarjetas se presentan como Monkey en móvil y como Anki en ordenador',
   assert.match(m,/const CARD_ANKI_LOOK=/);
   assert.match(m,/function cardLookCss\(card,css\)/);
   assert.match(m,/matchMedia\('\(max-width:560px\)'\)/);
-  assert.match(m,/renderFrame\(currentCard\.frontHtml,currentCard\.css,false,currentCard\)/);
+  assert.match(m,/function studyHTML\([\s\S]*?caraEstudio\(currentCard,/);
   assert.match(m,/renderFrame\(c\.frontHtml,c\.css,false,c\)/);
 });
 test('Fallos oculta la barra de desplazamiento y admite dedo y flechas',()=>{

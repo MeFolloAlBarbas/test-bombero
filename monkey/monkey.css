@@ -117,7 +117,6 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-pbar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;min-width:0;transition:width .5s ease;background:currentColor}
 .mk-pbar.g-new{color:var(--mk-blue)}.mk-pbar.g-learning{color:var(--mk-red)}.mk-pbar.g-review{color:var(--mk-green)}
 .mk-progress>span{top:8px}
-.mk-pdeck{font-size:11px;color:var(--mut,#8a8a8a);margin:6px 0 -4px}
 
 .mk-frame{position:relative}.mk-content-frame.mk-swap,.mk-content-frame.mk-incoming{position:absolute;left:0;right:0;top:0;visibility:hidden}
 
@@ -738,7 +737,7 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .monkey-app .mk-sc-fin{flex:none;margin-left:auto;padding-left:8px;font-size:14px;font-weight:600;color:var(--nvac,#2f6f73)}
 /* Pantalla completa en el móvil, inmersiva (Pedro, 20/12): solo la tarjeta, la barra fina y los botones de nota; arriba, iconos pequeños sin marco. */
 @media(max-width:600px){#monkey-root:is(:fullscreen,[data-fs="1"]){padding:max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom))}
-#monkey-root:is(:fullscreen,[data-fs="1"]) :is(.mk-study-top>strong,.mk-varia>:not(.nt-lapiz),.mk-session-line,.mk-pdeck){display:none!important}
+#monkey-root:is(:fullscreen,[data-fs="1"]) :is(.mk-study-top>strong,.mk-varia>:not(.nt-lapiz),.mk-session-line){display:none!important}
 #monkey-root:is(:fullscreen,[data-fs="1"]) .mk-study-top{flex-wrap:nowrap!important;margin:0 0 2px!important}
 #monkey-root:is(:fullscreen,[data-fs="1"]) .mk-study-top :is(.mk-icon,.mk-back){width:34px;height:34px;min-height:34px;padding:0;border:0!important;background:transparent!important;box-shadow:none!important;opacity:.6}
 #monkey-root:is(:fullscreen,[data-fs="1"]) .mk-study-top .mk-icon svg{width:19px;height:19px}
@@ -761,3 +760,45 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .monkey-app .mk-pg{margin-top:12px;padding:22px 20px 20px;border:1px solid color-mix(in srgb,var(--nvac) 45%,var(--line));border-radius:20px;background:var(--surf)}
 .monkey-app .mk-pg h3{margin:0 0 6px;font:600 22px/1.2 var(--bt)}.monkey-app .mk-pg p{margin:0 0 12px;color:var(--mut);font-size:15px;line-height:1.4}
 .monkey-app .mk-pg .mk-pgp{color:var(--ink);margin-bottom:0}.monkey-app .mk-pg .mk-pgp b{font:300 30px/1 var(--bt);margin-right:4px}
+
+/* Pantalla de estudio (Pedro, 22/12): la tarjeta ocupa la pantalla. En las de los mazos α (.mk-est), el marco llega hasta abajo y los botones van encima,
+   en el hueco que le deja estudio.js (--pie); las demás se ven como siempre, dentro de su caja. */
+.monkey-app[data-view="study"]:has(.mk-card-area:not(.mk-editando)){height:calc(100dvh - var(--est-m,36px));max-width:none;padding:0!important;box-sizing:border-box}
+.monkey-app[data-view="study"]:has(.mk-card-area:not(.mk-editando)) .mk-view{position:relative;display:flex;flex-direction:column;height:100%}
+.monkey-app[data-view="study"] .mk-est-cab{flex:none;gap:4px;min-height:44px;margin:0 0 14px}
+.monkey-app .mk-est-cab .mk-back{display:grid;place-items:center;width:44px;height:44px;margin-left:-14px;padding:0;border-radius:12px;color:var(--mut)}.monkey-app .mk-est-cab .mk-back svg{width:22px;height:22px}
+#app .monkey-app .mk-est-cab>strong{flex:1;min-width:0;font-size:17px;line-height:1.2}
+.monkey-app .mk-marcha{display:flex;align-items:center;gap:20px;width:min(440px,42%);margin-right:12px}
+.monkey-app .mk-marcha .mk-progress{flex:1;display:flex;gap:3px;height:4px;margin:0}
+.monkey-app .mk-marcha .mk-progress>i{position:static;flex:1 1 0;min-width:2px;border-radius:2px;background:var(--mut);opacity:.55;transition:flex-grow .3s}
+.monkey-app .mk-marcha .mk-progress>i.g-new{background:var(--mk-blue);opacity:1}.monkey-app .mk-marcha .mk-progress>i.g-learning{background:var(--mk-red);opacity:1}.monkey-app .mk-marcha .mk-progress>i.g-review{background:var(--mk-green);opacity:1}
+.monkey-app .mk-marcha .mk-session-counts{margin:0;gap:14px;font-size:16px;font-weight:600}.monkey-app .mk-marcha .mk-combo{font-size:14px;white-space:nowrap}.monkey-app .mk-marcha .mk-combo:empty{display:none}
+.monkey-app .mk-est-cab .mk-study-secondary{gap:0;margin:0 -12px 0 0}
+.monkey-app .mk-est-cab .mk-icon{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--mut)}
+@media(hover:hover){.monkey-app .mk-est-cab :is(.mk-icon,.mk-back):hover:not(:disabled){background:var(--card);color:var(--ink)}}
+.mk-mas{position:relative}.mk-mas-m{position:absolute;z-index:41;right:0;top:calc(100% + 4px);width:272px;padding:6px;border:1px solid var(--line);border-radius:16px;background:var(--surf);box-shadow:0 18px 44px -12px rgba(0,0,0,.45)}.mk-mas-m[hidden]{display:none}
+.monkey-app .mk-mas-m .mk-mi{display:flex;justify-content:space-between;min-height:44px;margin:0;padding:0 12px;border-radius:10px;opacity:1;transform:none;color:var(--ink);font:400 15.5px var(--bt,Barlow,sans-serif)}.mk-mas-m .mk-mi b{font-weight:400}.mk-mas-m kbd{font:400 14px var(--bt,Barlow,sans-serif);color:var(--mut)}.monkey-app .mk-mas-m .mk-susp{color:var(--mk-red)}@media(pointer:coarse){.mk-mas-m kbd{display:none}}
+.monkey-app[data-view="study"] .mk-card-area:not(.mk-editando){flex:1;min-height:0}.monkey-app[data-view="study"] .mk-card-area:not(.mk-editando) .mk-frame{height:100%}
+#app .monkey-app[data-view="study"] .mk-card-area:not(.mk-editando) .mk-content-frame{height:100%;min-height:0}
+.monkey-app .mk-card-area.mk-est{padding:0;border:0;border-radius:0;background:none;box-shadow:none}.monkey-app .mk-card-area.mk-est::after{display:none}
+.monkey-app[data-view="study"] .mk-card-area:not(.mk-est){width:100%;max-width:860px;margin-inline:auto;box-sizing:border-box}
+.monkey-app[data-view="study"] .mk-card-area:not(.mk-editando)~.mk-study-controls{flex:none;margin-top:10px}.monkey-app .mk-card-area:not(.mk-est)~.mk-study-controls{width:100%;max-width:860px;margin-inline:auto}
+.monkey-app .mk-card-area.mk-est~.mk-study-controls{position:absolute;left:0;right:0;bottom:0;margin:0}
+.monkey-app .mk-card-area.mk-est~.mk-study-controls>.mk-reveal{position:absolute;bottom:0;opacity:0;pointer-events:none}   /* el botón que se ve va dentro del marco, con el panel */
+.monkey-app[data-view="study"] .mk-ratings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;height:72px;border-radius:28px;overflow:hidden;background:var(--card)}
+.monkey-app[data-view="study"] .mk-rate{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0;height:100%;padding:0;border:0;border-left:1px solid var(--line);border-radius:0;background:none;box-shadow:none}.monkey-app[data-view="study"] .mk-rate:first-child{border-left:0}.monkey-app[data-view="study"] .mk-rate::before{display:none}
+.monkey-app[data-view="study"] .mk-rate b{font:600 20px/1.2 var(--bt,Barlow,sans-serif);letter-spacing:0}.monkey-app[data-view="study"] .mk-rate span{font:500 16px/1.2 var(--bt,Barlow,sans-serif)}
+.monkey-app[data-view="study"] .mk-rate.again{--c:color-mix(in srgb,var(--mk-red) 72%,var(--ink))}.monkey-app[data-view="study"] .mk-rate.hard{--c:color-mix(in srgb,#d39a3a 58%,var(--ink))}.monkey-app[data-view="study"] .mk-rate.good{--c:color-mix(in srgb,var(--mk-green) 68%,var(--ink))}
+@media(hover:hover){.monkey-app[data-view="study"] .mk-rate:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 6%,transparent)}}.monkey-app[data-view="study"] .mk-rate:focus-visible{outline-offset:-4px;border-radius:24px}
+.monkey-app .mk-est~.mk-study-controls .mk-leech{margin-bottom:8px;background:var(--surf)}
+#app .monkey-app[data-view="study"] .mk-card-area.mk-est .mk-mia{top:0;right:0}
+#monkey-root:is(:fullscreen,[data-fs="1"])[data-view="study"]:has(.mk-card-area:not(.mk-editando)){height:100dvh;padding:18px max(24px,calc((100vw - 1300px)/2)) 22px!important}
+@media(max-width:640px){
+.monkey-app[data-view="study"] .mk-est-cab{flex-wrap:wrap;gap:0 2px;margin-bottom:4px}
+#app .monkey-app[data-view="study"] .mk-est-cab>strong{order:0;display:-webkit-box;flex:1 1 0;height:auto;white-space:normal;font-size:16px;line-height:1.2}
+.monkey-app .mk-est-cab .mk-varia{order:0;height:44px}.monkey-app .mk-est-cab .mk-varia button{height:44px}.monkey-app .mk-est-cab .mk-study-secondary{margin-left:0}
+.monkey-app .mk-marcha{order:3;flex:1 1 100%;width:auto;margin:0;gap:16px;min-height:24px}
+.monkey-app[data-view="study"] .mk-card-area.mk-est,.monkey-app .mk-card-area.mk-est~.mk-study-controls{margin-inline:-8px}
+.monkey-app[data-view="study"] .mk-ratings{height:68px;border-radius:24px}.monkey-app[data-view="study"] .mk-rate b{font-size:18px}.monkey-app[data-view="study"] .mk-rate span{font-size:15px}
+#monkey-root:is(:fullscreen,[data-fs="1"])[data-view="study"]:has(.mk-card-area:not(.mk-editando)){padding:max(8px,env(safe-area-inset-top)) 20px max(12px,env(safe-area-inset-bottom))!important}
+#monkey-root:is(:fullscreen,[data-fs="1"]) .mk-est-cab .mk-marcha{display:none}}
