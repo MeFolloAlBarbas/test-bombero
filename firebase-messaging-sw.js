@@ -10,7 +10,7 @@ const APP_FILES = [
   'monkey/spell.js','monkey/spell-worker.js','monkey/vendor/typo/typo.mjs',
   'monkey/search.js','monkey/anki-import.js','monkey/anki-worker.js','monkey/sqlite-reader.js',
   'monkey/zip-reader.js','monkey/backup.js','monkey/media-utils.js','monkey/zstd-decoder.js',
-  'monkey/sync.js','monkey/gana.js','monkey/plan.js','monkey/comprobar.js','monkey/plataforma.js','monkey/drive.js','monkey/reparto.js','monkey/mnemo.js','monkey/mnemo-palabras.json','monkey/anki-export.js','monkey/sqlite-writer.js','monkey/territorio.js','monkey/territorio-app.js','monkey/territorio-app.css',
+  'monkey/sync.js','monkey/gana.js','monkey/plan.js','monkey/comprobar.js','monkey/plataforma.js','monkey/apartadas.js','monkey/drive.js','monkey/reparto.js','monkey/mnemo.js','monkey/mnemo-palabras.json','monkey/anki-export.js','monkey/sqlite-writer.js','monkey/territorio.js','monkey/territorio-app.js','monkey/territorio-app.css',
   'monkey/coleccion.js','monkey/sesion.js','monkey/colores.js','monkey/ficha.js','monkey/note-types.js','monkey/encuadre.js',
   'texto.js','dia.js','progreso.js','cartas.js','brasas.js','banco.js','temas.js','cuenta.js','ranking.js','charla.js','quikchat.js','ascii.js','test-pantalla.js','test-pantalla.css','test-reglas.js',
   'monkey/vendor/zstd/wasm_exec.js','monkey/monkey.css',

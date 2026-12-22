@@ -2,12 +2,12 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';
 import '../progreso.js';import '../cartas.js';
 import srv from '../servidor/src/index.js';import {TOPE} from '../servidor/src/test.js';
-import {BLOQUES,TEMAS,CUANTAS,temaDe,reservada,cola,elegir,corregir,puntua} from '../test-reglas.js';
+import {BLOQUES,TEMAS,EN_ESPERA,CUANTAS,temaDe,reservada,cola,elegir,corregir,puntua} from '../test-reglas.js';
 
 test('el reparto suma 90 y lleva todos los temas del banco',()=>{
   assert.equal(Object.values(BLOQUES).flatMap(b=>Object.values(b)).reduce((a,x)=>a+x),90);assert.equal(new Set(TEMAS).size,TEMAS.length);
   const banco=[...fs.readFileSync(new URL('../temas.js',import.meta.url),'utf8').matchAll(/\['([^']+)', (?:LEY|CTE|BOM|EDI)(?:, '([^']+)')?\]/g)].map(m=>m[2]||m[1]);
-  assert.ok(banco.length>30);for(const t of banco)assert.ok(TEMAS.includes(temaDe(t)),t);
+  assert.ok(banco.length>30);for(const t of banco)assert.notEqual(TEMAS.includes(temaDe(t)),EN_ESPERA.includes(t),t);
   assert.equal(temaDe('Trabajos en altura','Bloque II - Tema 24 - Seguridad en trabajos verticales (NTP del INSST)'),'Trabajos verticales (NTP)');assert.equal(temaDe('Síntomas clínicos','Bloque II - Tema 28 - Atención inicial al paciente politraumatizado'),'Politraumatizado');
   assert.equal(temaDe('Atención sanitaria','Bloque II - Tema 27 - Urgencias cardiocirculatorias, respiratorias y otras'),'Urgencias');assert.equal(temaDe('Atención sanitaria','Bloque II - Tema 27 - Soporte vital básico'),'Soporte vital básico');});
 test('bases del 18/12/2026: al menos una de cada tema y como mucho 18 del bloque I (80 % del bloque II)',()=>{

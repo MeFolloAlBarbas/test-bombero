@@ -177,7 +177,7 @@ $('opo').onchange=()=>{OPO=$('opo').value;try{localStorage.setItem(LSO,OPO)}catc
 fetch('temario/toledo/indice.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{TOL=d;if(CLAVE&&OPO==='toledo')pintar()}).catch(()=>{});
 fetch('temario/indice.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   const clave=x=>{const m=x.tema.match(/^Bloque (I+) - Temas? (\d+)/);return m?(m[1].length*100+ +m[2])*10:9999};
-  INDICE=d.sort((a,b)=>clave(a)-clave(b)||a.tema.localeCompare(b.tema,'es'));
+  INDICE=d.filter(x=>!x.apartado).sort((a,b)=>clave(a)-clave(b)||a.tema.localeCompare(b.tema,'es'));
   let g=null;try{g=localStorage.getItem(LS)}catch(e){}
   if(g)entrar(g,true);
 }).catch(()=>{$('err').textContent='No se ha podido cargar el índice del temario.'});

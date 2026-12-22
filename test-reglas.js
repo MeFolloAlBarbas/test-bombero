@@ -3,13 +3,17 @@
 export const MINUTOS = 90, PREGUNTAS = 90;
 // Reparto del último examen (152 plazas), ajustado a las bases del 18/12/2026: al menos una de cada epígrafe y al menos el 80 % del
 // bloque II (Legislación lleva 17 del bloque I: tope 18). Entra Buceo en humos (II-4) y ACS baja de 5 a 4. El simulacro sigue este orden.
+// En espera (Pedro, 22/12/2026): los temas que se rehacen, apartados hasta que salga su manual. Al volver recuperan su sitio y sus preguntas (Buceo 1,
+// Vegetación 2, Estabilización 2, Ascensores 1, Apícola 1) y bajan los que las tienen prestadas: Teoría del fuego, Incendios de interior, Edificaciones,
+// NRBQ, Urgencias, EPI y Vehículos, una cada uno.
+export const EN_ESPERA = ['Buceo en humos', 'Incendios de vegetación', 'Técnicas de estabilización', 'Ascensores', 'Apícola'];
 export const BLOQUES = {
   'Legislación': { 'Constitución': 2, 'Estatuto CAM': 0, 'Régimen local': 1, 'Haciendas locales': 3, 'EBEP': 4, 'Procedimiento administrativo': 2, 'Igualdad': 3, 'PRL': 2, 'Reglamento Bomberos': 1, 'Protección civil': 1 },
-  'Fuego': { 'Teoría del fuego': 3, 'Incendios de interior': 3, 'Buceo en humos': 1, 'Hidráulica': 2, 'Incendios de vegetación': 2, 'CTE DB-SI': 4 },
-  'Edificios e instalaciones': { 'Edificaciones': 6, 'Técnicas de estabilización': 2, 'Accesos forzados': 1, 'Ascensores': 1, 'Electricidad': 2, 'Instalaciones eléctricas': 4, 'ACS': 4, 'Gas y GLP': 2, 'Agua fría': 4 },
-  'Rescate': { 'Tráfico (APRAT)': 7, 'Trabajos verticales (ANETVA)': 4, 'Trabajos verticales (NTP)': 2, 'Corte y soldadura': 2, 'Arbolado urbano': 2, 'Apícola': 1, 'NRBQ': 3 },
-  'Sanitario': { 'Soporte vital básico': 2, 'Urgencias': 1, 'Politraumatizado': 2 },
-  'Equipos': { 'EPI': 2, 'Vehículos': 2 },
+  'Fuego': { 'Teoría del fuego': 4, 'Incendios de interior': 4, 'Hidráulica': 2, 'CTE DB-SI': 4 },
+  'Edificios e instalaciones': { 'Edificaciones': 7, 'Accesos forzados': 1, 'Electricidad': 2, 'Instalaciones eléctricas': 4, 'ACS': 4, 'Gas y GLP': 2, 'Agua fría': 4 },
+  'Rescate': { 'Tráfico (APRAT)': 7, 'Trabajos verticales (ANETVA)': 4, 'Trabajos verticales (NTP)': 2, 'Corte y soldadura': 2, 'Arbolado urbano': 2, 'NRBQ': 4 },
+  'Sanitario': { 'Soporte vital básico': 2, 'Urgencias': 2, 'Politraumatizado': 2 },
+  'Equipos': { 'EPI': 3, 'Vehículos': 3 },
 };
 export const TEMAS = Object.values(BLOQUES).flatMap(b => Object.keys(b));
 // Con un tema, 10 o 20; con varios, 20 o 30 (Pedro, 17/12).

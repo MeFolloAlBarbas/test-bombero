@@ -201,7 +201,7 @@ export function crearSesion({ cache, base, reglas }) {
       if (!quedan && ses.status !== 'completed') { ses.status = 'completed'; ses.completedAt = Date.now(); await putOne(db, 'sessions', ses); }
       return null;
     }
-    let carta = porId.get(toca.cardId) || await getOne(db, 'cards', toca.cardId);
+    let carta = porId.get(toca.cardId) || (cache.apartadas?.some(c => c.id === toca.cardId) ? null : await getOne(db, 'cards', toca.cardId));
     if (!carta || carta.conflict) { toca.status = 'done'; if (carta) toca.conflict = true; await putOne(db, 'tasks', toca); return siguiente(nota); }
     if (!await getOne(db, 'cards', carta.id)) await putOne(db, 'cards', carta);
     if (carta.phase === 'new' && !carta.introducedDay) { await markIntroducedAtomic(db, carta.id, hoy, await quien()); carta = reglas.vigente(await getOne(db, 'cards', carta.id)) || carta; }

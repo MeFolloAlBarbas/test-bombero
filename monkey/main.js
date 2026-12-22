@@ -20,6 +20,7 @@ import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows,CARD_PROGRESS_FIE
 import {sha256 as sha256hex} from './zip-reader.js?v=1797936754';
 import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES,miaDe,encoge,MIAS} from './media-utils.js?v=1797936754';
 import {analyzeHtml,analyzeFields,apariciones,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1797936754';
+import {APARTADAS} from './apartadas.js?v=1797936754';
 import {ponerMazo,ponerseAlDia,rellenar,faltaTexto,mazosPuestos,revisarAlAbrir,antiguas,heredar,mudadas} from './plataforma.js?v=1797936754';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
@@ -36,7 +37,7 @@ const esc=globalThis.Texto.esc;
 const uid=()=>globalThis.crypto?.randomUUID?.()||`m-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const formatBytes=n=>{if(!Number.isFinite(n)||n<0)return '—';const units=['B','KB','MB','GB','TB'];let i=0,v=n;while(v>=1024&&i<units.length-1){v/=1024;i++;}return `${new Intl.NumberFormat('es-ES',{maximumFractionDigits:1}).format(v)} ${units[i]}`;};
 let root=null,db=null,dbUser=null,rootObserver=null,view='library',deckId=null,deckName='',currentCard=null,revealed=false,busy=false,searchQuery='',searchResults=[],previewCard=null,previewRevealed=false,previewList=[],previewDeckName='',editing=false,importAbort=null,importState=null,objectUrls=[],keyHandler=null,editorSessionMediaIds=[];
-let cache={decks:[],cards:[],notes:[],templates:[],reviews:[],media:[],daily:[],tombstones:[],observedCosts:{reviewPerCard:1.15,newPerNewCard:3,shortStep:1},settings:{...DEFAULT_CONFIG},activeCollections:[]};let rootBound=false;
+let cache={decks:[],cards:[],apartadas:[],notes:[],templates:[],reviews:[],media:[],daily:[],tombstones:[],observedCosts:{reviewPerCard:1.15,newPerNewCard:3,shortStep:1},settings:{...DEFAULT_CONFIG},activeCollections:[]};let rootBound=false;
 // Autocorrector local: panel del editor, revisión desde Buscar y términos ignorados por dispositivo.
 let spellEditorUndo=null,spellEditorBusy=false,spellIgnores=null;
 let spellReview={items:[],open:'',filter:'',loading:false,error:'',token:0,busy:false,hechas:0};
@@ -68,13 +69,18 @@ async function traerHistorial(){const d=db,quieto=()=>new Promise(r=>window.requ
 async function loadCache(rapido=false){
   const [decks,cards,notes,media,daily,settings,active,activeGens,gd,gn,gc,gs,gDaily,tombstones]=await Promise.all([getAll(db,'decks'),getAll(db,'cards'),getAll(db,'notes'),getAll(db,'media'),getAll(db,'daily'),getOne(db,'settings','config'),getOne(db,'meta','activeCollectionIds'),getOne(db,'meta','activeGenerationIds'),getAll(db,'generationDecks'),getAllEmpaquetado(db,'generationNotes'),getAllEmpaquetado(db,'generationCards'),getAll(db,'generationSettings'),getAll(db,'generationDaily'),getAll(db,'tombstones')]);
   const [baseReviews,generatedReviews,baseTemplates,generatedTemplates]=await Promise.all([rapido?repasosDesde(db,Date.now()-26*36e5):getAll(db,'reviews'),rapido?[]:getAll(db,'generationReviews'),getAll(db,'templates'),getAll(db,'generationTemplates')]);
-  const ids=new Set(active?.value||[]),gens=new Set(activeGens?.value||[]);
-  cache.decks=mergeActiveRows(decks,gd,{activeGens:gens,activeIds:ids,store:'decks'});cache.notes=mergeActiveRows(notes,gn,{activeGens:gens,activeIds:ids,store:'notes'});cache.cards=mergeActiveRows(cards,gc,{activeGens:gens,activeIds:ids,store:'cards'});cache.reviews=mergeActiveRows(baseReviews,generatedReviews,{activeGens:gens,activeIds:ids,store:'reviews'});cache.historialCompleto=!rapido;cache.templates=mergeActiveRows(baseTemplates,generatedTemplates,{activeGens:gens,activeIds:ids,store:'templates'});cache.media=media.filter(x=>!ids.size||ids.has(x.collectionId)||x.collectionId==='manual'||x.collectionId===MIAS);cache.driveFiles=(await getOne(db,'settings','driveFiles'))?.value||{};cache.driveLocal=(await getOne(db,'settings','driveLocal'))?.value||{applied:{},out:{},rm:{}};cache.tombstones=tombstones.filter(x=>!x.undone).sort((a,b)=>b.deletedAt-a.deletedAt);const dailyMap=new Map();for(const x of gDaily)if(gens.has(x.generation)&&(!ids.size||ids.has(x.collectionId)))dailyMap.set(x.day,x);for(const x of daily)dailyMap.set(x.day,x);cache.daily=[...dailyMap.values()].sort((a,b)=>a.day.localeCompare(b.day));const genConfig=gs.find(x=>gens.has(x.generation)&&x.key==='config');cache.settings=migrateSettings({...DEFAULT_CONFIG,...(settings?.value||genConfig?.value||{}),week:{...DEFAULT_CONFIG.week,...(settings?.value?.week||genConfig?.value?.week||{})}});cache.settings.capacityTarget=Infinity;cache.settings.capacityAdaptive=Infinity;topeVerde();/* sin tope de repasos (2/12) */cache.observedCosts=estimateObservedCosts(cache.daily,{weekFactors:cache.settings.week});cache.activeCollections=[...ids];
+  const ids=new Set(active?.value||[]),gens=new Set(activeGens?.value||[]),demo=Object.entries(await mazosPuestos(db)).find(([,p])=>p.demo)?.[0],aparte=c=>c.source==='anki'&&c.collectionId!==demo&&APARTADAS.has(String(c.sourceCardId));
+  cache.decks=mergeActiveRows(decks,gd,{activeGens:gens,activeIds:ids,store:'decks'});cache.notes=mergeActiveRows(notes,gn,{activeGens:gens,activeIds:ids,store:'notes'});{const L=mergeActiveRows(cards,gc,{activeGens:gens,activeIds:ids,store:'cards'});cache.apartadas=L.filter(aparte);cache.cards=cache.apartadas.length?L.filter(c=>!aparte(c)):L;
+    const quedan=new Set(cache.cards.filter(c=>!c.deletedAt).map(c=>c.deckId));cache.mazosAparte=new Set(cache.apartadas.map(c=>c.deckId).filter(id=>!quedan.has(id)));}
+  cache.reviews=mergeActiveRows(baseReviews,generatedReviews,{activeGens:gens,activeIds:ids,store:'reviews'});cache.historialCompleto=!rapido;cache.templates=mergeActiveRows(baseTemplates,generatedTemplates,{activeGens:gens,activeIds:ids,store:'templates'});cache.media=media.filter(x=>!ids.size||ids.has(x.collectionId)||x.collectionId==='manual'||x.collectionId===MIAS);cache.driveFiles=(await getOne(db,'settings','driveFiles'))?.value||{};cache.driveLocal=(await getOne(db,'settings','driveLocal'))?.value||{applied:{},out:{},rm:{}};cache.tombstones=tombstones.filter(x=>!x.undone).sort((a,b)=>b.deletedAt-a.deletedAt);const dailyMap=new Map();for(const x of gDaily)if(gens.has(x.generation)&&(!ids.size||ids.has(x.collectionId)))dailyMap.set(x.day,x);for(const x of daily)dailyMap.set(x.day,x);cache.daily=[...dailyMap.values()].sort((a,b)=>a.day.localeCompare(b.day));const genConfig=gs.find(x=>gens.has(x.generation)&&x.key==='config');cache.settings=migrateSettings({...DEFAULT_CONFIG,...(settings?.value||genConfig?.value||{}),week:{...DEFAULT_CONFIG.week,...(settings?.value?.week||genConfig?.value?.week||{})}});cache.settings.capacityTarget=Infinity;cache.settings.capacityAdaptive=Infinity;topeVerde();/* sin tope de repasos (2/12) */cache.observedCosts=estimateObservedCosts(cache.daily,{weekFactors:cache.settings.week});cache.activeCollections=[...ids];
   {const P=await mazosPuestos(db);cache.plataforma=new Set(Object.keys(P));cache.demo=Object.keys(P).find(k=>P[k].demo)||null;}
   cache.remoteDaily=remoteDailySum((await getOne(db,'settings','syncDaily'))?.value);sync?.schedule();
   rutasTarjetas();
   empaquetarLuego();
 }
+// Las de Monkey y las apartadas: para sincronizar y poner al día los mazos, que si no las darían por perdidas.
+let todasDe=null,todasL=[];function todasLasCartas(){if(!cache.apartadas.length)return cache.cards;if(todasDe!==cache.cards){todasDe=cache.cards;todasL=[...cache.cards,...cache.apartadas];}return todasL;}
+const cacheEntera=Object.create(cache,{cards:{get:todasLasCartas}});
 // Copia rápida de la colección (decenas de MB): bloquea la pantalla un rato, así que se hace al salir de la web o tras medio minuto en la
 // biblioteca. Antes, a los 4 s de abrir, coincidía con pulsar «Estudiar» (17/12).
 let empaquetarT=0;
@@ -203,7 +209,7 @@ function decodeEntities(t){if(!t.includes('&'))return t;const e=decodeEntities.e
 let extOpen=null,extFlash=null,extDesde=null;
 const extDe=mainId=>cache.decks.find(d=>!d.deletedAt&&d.extOf===mainId&&d.id!==mainId)||null;
 const extOculta=d=>!!(d.extOf&&cache.decks.some(m=>m.id===d.extOf&&!m.deletedAt));
-function nodoVisible(n){if(extOculta(n))return false;if(!(n.children||[]).length)return true;if(n.children.some(nodoVisible))return true;return cache.cards.some(c=>c.deckId===n.id&&!c.deletedAt);}
+function nodoVisible(n){if(extOculta(n))return false;if(!(n.children||[]).length)return !cache.mazosAparte?.has(n.id);if(n.children.some(nodoVisible))return true;return cache.cards.some(c=>c.deckId===n.id&&!c.deletedAt);}
 function conExt(ids){const s=new Set(ids);for(const id of [...s]){const e=extDe(id);if(e&&e.extOn){s.add(e.id);for(const x of collectDesc(e.id))s.add(x);}}return s;}
 function scopeCon(id){return conExt([id,...collectDesc(id)]);}
 function cartasDe(ids){return cache.cards.filter(c=>ids.has(c.deckId)&&!c.deletedAt);}
@@ -313,7 +319,7 @@ function revisarDemo(){if(!window.MonkeyMazos||!cache.demo&&demoDe)return Promis
     const device=(await getOne(d,'meta','deviceId'))?.value||'device';await quitarDemo(d,device,{mazos:false});await ponDemo(d,r.demo,device);if(d!==db)return;if(view==='library')renderView();})()
     .catch(e=>{demoRev=null;throw e;});}
 // La importación reutiliza el mazo «Demo» que ya hubiera, aunque esté en la papelera (de una versión anterior): se saca de ella.
-async function ponDemo(d,info,device){await withProfileLock(d,'maintenance',()=>ponerMazo(d,apiMazos,info,cache.cards,{deviceId:device}));if(d!==db)return;await loadCache();
+async function ponDemo(d,info,device){await withProfileLock(d,'maintenance',()=>ponerMazo(d,apiMazos,info,todasLasCartas(),{deviceId:device}));if(d!==db)return;await loadCache();
   const ids=new Set(cache.cards.filter(c=>c.collectionId===cache.demo&&!c.deletedAt).map(c=>c.deckId)),muertos=cache.decks.filter(x=>x.deletedAt&&ids.has(x.id));
   if(muertos.length){await undoDeleteMany(d,muertos.map(x=>({entityType:'deck',id:x.id,revision:x.revision||0})),device);await loadCache();}}
 const mazoDemo=()=>{if(!cache.demo)return null;const ids=new Set(cache.cards.filter(c=>c.collectionId===cache.demo&&!c.deletedAt).map(c=>c.deckId));return cache.decks.find(x=>ids.has(x.id)&&x.name==='Demo'&&!x.deletedAt)||null;};
@@ -815,14 +821,14 @@ async function alDiaPlataforma(){clearTimeout(plataformaT);if(!root||!db||!windo
   const yo=todayKey()+'|'+window.MonkeyContext?.()?.pid;plataformaVez||=Date.now();try{if(localStorage.getItem('mk-mazos-no')===yo)return;}catch{}   // quien no tiene los mazos no gasta: se le pregunta una vez al día
   const luego=()=>{plataformaT=setTimeout(()=>alDiaPlataforma().catch(()=>{}),60000);};if(view!=='library'||busy||enPausa())return luego();
   plataformaVez=Date.now();let r;const d=db,device=(await getOne(d,'meta','deviceId'))?.value||'device';
-  try{r=await ponerseAlDia(d,apiMazos,cache.cards,{deviceId:device,turno:f=>withProfileLock(d,'maintenance',f),sigue:()=>d===db&&view==='library'&&!busy,paso:(i,n)=>avisaMazos(n>1?`Actualizando mazos: ${i} de ${n}`:'Actualizando mazos',true)});}
+  try{r=await ponerseAlDia(d,apiMazos,todasLasCartas(),{deviceId:device,turno:f=>withProfileLock(d,'maintenance',f),sigue:()=>d===db&&view==='library'&&!busy,paso:(i,n)=>avisaMazos(n>1?`Actualizando mazos: ${i} de ${n}`:'Actualizando mazos',true)});}
   catch(e){pausa();luego();if(d===db)avisaMazos(MAZOS_FALLO);throw e;}
   if(d!==db)return;const {hechos,quedan,acceso,todo,fallo}=r;if(todo)try{localStorage.setItem('mk-dueno',window.MonkeyContext?.()?.pid||'');}catch{}if(!acceso)try{localStorage.setItem('mk-mazos-no',yo);}catch{}
   // Si no ha llegado ninguno, es el servidor: se espera cada vez más. Si ha fallado uno suelto, se vuelve a probar al volver a la biblioteca o a la página.
   if(fallo)console.warn('[Monkey] mazos de la plataforma:',fallo);if(fallo&&!hechos.length)pausa();else sinPausa();if(quedan&&(!fallo||enPausa()))luego();
   avisaMazos(quedan?`${quedan===1?'Queda 1 mazo':`Quedan ${quedan} mazos`} por actualizar${fallo?`: ${fallo.message||'error'} Se volverá a intentar solo.`:''}`:acceso?'Mazos al día':'');
   const quitada=acceso&&cache.demo?await quitarDemo(d,device):false;
-  if(hechos.length||quitada){await loadCache();await sync?.applyPending().catch(e=>console.warn('[Monkey]',e));await loadCache();await pasarEstudio(mudadas(cache.cards,cache.plataforma));await capLongIntervals().catch(e=>console.warn('[Monkey] tope 16 días',e));const n=hechos.filter(h=>h.nuevas===h.n),sks=new Set(n.map(h=>h.sk));
+  if(hechos.length||quitada){await loadCache();await sync?.applyPending().catch(e=>console.warn('[Monkey]',e));await loadCache();await pasarEstudio(mudadas(todasLasCartas(),cache.plataforma));await capLongIntervals().catch(e=>console.warn('[Monkey] tope 16 días',e));const n=hechos.filter(h=>h.nuevas===h.n),sks=new Set(n.map(h=>h.sk));
     for(const x of sugerenciasExt())if(sks.has(x.ext.collectionId))await unirExt(x.ext.id,x.main.id);   // la extensión llega ya unida a su mazo
     treeSnapshot=buildTree(cache.decks);if(root&&view==='library')renderView();const suma=k=>hechos.reduce((x,h)=>x+(h.nuevas===h.n?0:h[k]),0),dice=(k,u,v)=>{const c=suma(k);return c?`${c.toLocaleString('es-ES')} ${c===1?u:v}`:'';},t=[dice('nuevas','nueva','nuevas'),dice('cambiadas','corregida','corregidas'),dice('retiradas','retirada','retiradas')].filter(Boolean).join(', ');
     if(n.length||t)toast(n.length?(n.length===1?`Ya tienes el mazo ${n[0].nombre.replace(/ α$/,'')}`:`Ya tienes ${n.length} mazos nuevos`):`Mazos al día: ${t}`);}
@@ -834,7 +840,7 @@ async function quitarDemo(d,device,{mazos=true}={}){const sk=cache.demo,fila=(en
 async function pasarEstudio(P){if(!P.length)return;await coleccion.editar({cartas:P.map(heredar)});
   const de=new Map(P.map(x=>[x.de.id,x.a.id]));let fotos=0;for(const [k,f] of Object.entries(cache.driveFiles))if(!f.del&&de.has(f.tj)){cache.driveFiles[k]={...f,tj:de.get(f.tj),t:Date.now()};fotos++;}if(fotos)await saveDriveFiles();}
 // Compara las tarjetas con los mazos publicados y manda a la papelera, de una vez y tras confirmarlo, las que ya no están en ellos.
-async function quitarAntiguas(b){if(b.disabled)return;b.disabled=true;let r;const d=db;try{r=antiguas(cache.cards,await window.MonkeyMazos('/oficiales'));}finally{b.disabled=false;}if(d!==db)return;
+async function quitarAntiguas(b){if(b.disabled)return;b.disabled=true;let r;const d=db;try{r=antiguas(todasLasCartas(),await window.MonkeyMazos('/oficiales'));}finally{b.disabled=false;}if(d!==db)return;
   const L=r.mazos.flatMap(m=>m.cartas),P=r.pasan,pasa=new Set(P.map(x=>x.de.id)),num=n=>n===1?'1 tarjeta':n.toLocaleString('es-ES')+' tarjetas',lista=x=>x.replace(/ α$/,'');
   const prog=L.filter(c=>(c.lastAnsweredAt||c.phase!=='new')&&!pasa.has(c.id)).length;
   const falta=r.faltan.length?`Sin revisar, porque no tienes completa su última versión. Impórtala y vuelve a pulsar:\n${r.faltan.map(x=>'· '+lista(x)).join('\n')}`:'';
@@ -1495,7 +1501,7 @@ function startSyncWhenReady(){clearTimeout(syncWait);if(sync||!root)return;if(al
     // envió por Firestore, donde lo grande no cabe).
     let nube=null;if(!ctx.scope&&window.MonkeyNube){if(esDueno(ctx)||(await getOne(db,'settings','syncMeta'))?.value?.enNube)nube=window.MonkeyNube;
       else try{if((await window.MonkeyNube('/cambios?mira=1')).hay)nube=window.MonkeyNube;}catch(e){}}   // quien aún no está en la nube sigue con Firestore
-    sync=createSync({getDb:()=>db,ctx:nube?{...ctx,nube}:ctx,deviceId,getCache:()=>cache,reload:loadCache,onStatus:setSyncState,onRemote:onRemoteChanges});await sync.start();if(nube)historial.then(()=>cuadraHoy()).catch(e=>console.warn('[Monkey] comprobación con la nube:',e));})().catch(e=>{console.warn('[Monkey] sincronización:',e);setSyncState('error');}).then(()=>alDiaPlataforma()).catch(e=>console.warn('[Monkey] mazos de la plataforma:',e));}
+    sync=createSync({getDb:()=>db,ctx:nube?{...ctx,nube}:ctx,deviceId,getCache:()=>cacheEntera,reload:loadCache,onStatus:setSyncState,onRemote:onRemoteChanges});await sync.start();if(nube)historial.then(()=>cuadraHoy()).catch(e=>console.warn('[Monkey] comprobación con la nube:',e));})().catch(e=>{console.warn('[Monkey] sincronización:',e);setSyncState('error');}).then(()=>alDiaPlataforma()).catch(e=>console.warn('[Monkey] mazos de la plataforma:',e));}
 // Si tras sincronizar la nube tiene tarjetas estudiadas que aquí salen como nuevas (como el aviso de Anki cuando no cuadra), se pregunta.
 async function siNoCuadra(x){const n=x?.faltan||0;if(!n||!sync)return;
   const pick=await sheet({title:'Este dispositivo y la nube no cuadran',text:`En la nube hay ${n===1?'1 tarjeta estudiada':n+' tarjetas estudiadas'} que aquí ${n===1?'sale':'salen'} como ${n===1?'nueva':'nuevas'}.`,
