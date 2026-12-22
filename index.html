@@ -733,14 +733,19 @@ html.hv-on{overflow:hidden}
 .minota .mb{position:relative;height:6px;border-radius:3px;background:var(--line)}.minota .mb i{display:block;height:100%;border-radius:3px;background:var(--nvac)}.minota .mb u{position:absolute;left:70%;top:-5px;width:2px;height:16px;background:var(--cut)}
 .minota p{display:flex;justify-content:space-between;align-items:baseline;margin:calc(10px*var(--k,1)) 0 0}
 .minota b{margin-left:5px;font:800 18px/1 var(--bc);font-variant-numeric:tabular-nums;color:var(--ink)}
-/* Portada de Hoy: Repaso, los cambios del temario y el Open, en una lista fina como la de Perfil (Pedro, 22/12) */
+/* Portada de Hoy: los cambios del temario y el Open, lo primero y con peso (Pedro, 22/12); debajo, la carta de Repaso */
+.hoy-n{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:calc(24px*var(--k,1)) 0 0}
+.hoy-n a{display:flex;flex-direction:column;min-height:calc(116px*var(--k,1));box-sizing:border-box;padding:calc(14px*var(--k,1)) 14px;border:1px solid color-mix(in srgb,var(--nvac) 45%,transparent);border-radius:16px;background:color-mix(in srgb,var(--nvac) 17%,var(--surf));color:var(--ink);text-decoration:none;transition:transform .15s}
+.hoy-n svg{width:26px;height:26px;margin-bottom:calc(12px*var(--k,1));color:var(--nvac)}.hoy-n b{font:600 clamp(18px,5vw,21px)/1.18 var(--bt);letter-spacing:-.01em;text-wrap:balance}.hoy-n small{margin-top:4px;font:400 14px/1.3 var(--bt);color:color-mix(in srgb,var(--ink) 78%,transparent)}
+@media(hover:hover){.hoy-n a:hover{border-color:var(--nvac)}}.hoy-n a:active{transform:scale(.98)}@media(max-height:700px) and (max-width:760px){.hoy-n svg{display:none}}
+/* La fila de Repaso, cuando no hay carta */
 .hoy-l{margin:calc(24px*var(--k,1)) 0 calc(16px*var(--k,1));border:1px solid var(--line);border-radius:16px;background:var(--surf);overflow:hidden}
 .hoy-l a{display:flex;align-items:center;gap:12px;min-height:52px;box-sizing:border-box;padding:8px 14px 8px 16px;color:var(--ink);font:500 17px/1.25 var(--bt);text-decoration:none}.hoy-l a+a{border-top:1px solid var(--line)}
 .hoy-l a>span:first-child{flex:1}.hoy-l small{flex:none;font:400 15px var(--bt);color:var(--mut);font-variant-numeric:tabular-nums}.hoy-l a>span small{display:block;margin-top:2px;font-size:14px;line-height:1.3}.hoy-l a>span:first-child{white-space:nowrap}.hoy-l a>span small{white-space:normal}@media(max-width:360px){.hoy-l a{font-size:16px}.hoy-l small{font-size:14px}}.hoy-l svg{flex:none;width:18px;height:18px;color:var(--mut)}
 @media(hover:hover){.hoy-l a:hover{background:var(--nvacb)}}.hoy-l a:active{background:var(--nvacb)}.hoy-l a:focus-visible{outline-offset:-3px;border-radius:16px}
 [data-viaja]{display:inline-block}
 /* La de la portada */
-.rp-k{margin:calc(24px*var(--k,1)) 0 calc(-8px*var(--k,1));padding:14px 16px 4px;border:1px solid var(--line);border-radius:16px;background:var(--surf)}.rp-k p.mut{display:flex;justify-content:space-between;gap:12px;margin:0}
+.rp-k{margin:calc(14px*var(--k,1)) 0 calc(16px*var(--k,1));padding:14px 16px 4px;border:1px solid var(--line);border-radius:16px;background:var(--surf)}.rp-k p.mut{display:flex;justify-content:space-between;gap:12px;margin:0}
 .rp-k #rpV{display:grid;align-content:center;width:100%;min-height:calc(104px*var(--k,1));padding:8px 0;border:0;border-radius:8px;background:none;color:var(--ink);text-align:left;font:400 19px/1.32 var(--bt)}.rp-k #rpV[aria-expanded=true]{min-height:0;padding:10px 0}.rp-k #rpV[aria-expanded=false] .t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 .rp-k .rp-c{padding-bottom:8px;animation:v3in .24s cubic-bezier(.16,1,.3,1)}.rp-k>.pie{display:flex;align-items:center;border-top:1px solid var(--line)}.rp-k>.pie a{display:flex;align-items:center;min-height:44px;margin-right:auto;color:var(--nvac);font:500 16px var(--bt);text-decoration:none}.rp-k>.pie button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--ink)}.rp-k>.pie button:last-child{margin-right:-12px}.rp-k>.pie svg{width:20px;height:20px}
 html,body{overflow-x:clip}
@@ -2084,10 +2089,8 @@ function home(){
   app.innerHTML=`<div id="homeW" style="display:flex;flex-direction:column"><div>
   ${cuentaHtml(key,hour,nxt,sun)}
   ${(()=>{/* Tu nota (17/12): con la cuenta del ranking (netas sobre las preguntas ya abiertas de la semana), para que el corte coincida */const max=RANKING.maximo(monday(key));if(!(w&&w.resp)||!max)return '';const v=Math.max(0,w.neta)/max*10,es=x=>x.toFixed(2).replace('.',',');return `<div class="minota"><div class="mb" aria-hidden="true"><i style="width:${Math.min(100,v*10)}%"></i><u></u></div><p><span>Tu nota de la semana<b>${es(v)}</b></span><span>Corte<b>${es(7)}</b></span></p></div>`})()}
-  ${repasoCarta(key)}
-  <div class="hoy-l">${repasoLista().length?'':repasoFila()}
-  <a class="cambios" href="cambios-temario.html"><span data-viaja="t">¿Qué cambia del temario?</span>${FLE}</a>
-  ${openLinea(key)}</div>
+  <div class="hoy-n"><a class="cambios" href="cambios-temario.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14l2 2 4-4"/></svg><b><span data-viaja="t">¿Qué cambia del temario?</span></b><small>Las bases nuevas</small></a>${openLinea(key)}</div>
+  ${repasoCarta(key)||`<div class="hoy-l">${repasoFila()}</div>`}
   <div id="dsp"></div>
   ${avisoUnico()}</div>
 ${syncNote?`<p class="note" style="margin:auto auto 0;padding-top:14px">${syncNote}</p>`:''}</div>`;
@@ -2378,8 +2381,8 @@ async function openPantalla(){run=null;homeBtn.hidden=true;const sesion=()=>!!(N
   if(location.hash==='#open')OPEN.abrir()}
 // En Hoy, siempre: el próximo Open (Pedro, 18/12: «debería empezar a verse desde ya»); el mismo día, que está abierto; la semana después, sus resultados.
 function openLinea(k){const f=Dia.proximoOpen(k),a=Dia.sabadoOpen(k),d=(Dia.parse(f)-Dia.parse(k))/864e5,MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-  const OG='<span data-viaja="o1">Open</span> <span data-viaja="o2">gratis</span>',t=!d?['Hoy es el '+OG,'Hasta las 20:00']:Dia.esOpen(a)&&a<k&&Dia.parse(k)-Dia.parse(a)<=7*864e5?['Resultados del Open','']:[OG,'<span data-viaja="o3">Sábado '+(+f.slice(8))+' de '+MES[f.slice(5,7)-1]+'</span>'];
-  return `<a class="cambios" href="#open"><span>${t[0]}</span><small>${t[1]}</small>${FLE}</a>`}
+  const OG='<span data-viaja="o1">Open</span> <span data-viaja="o2">gratis</span>',t=!d?['Hoy es el '+OG,'Hasta las 20:00']:Dia.esOpen(a)&&a<k&&Dia.parse(k)-Dia.parse(a)<=7*864e5?['Resultados del Open','Tu puesto y tus fallos']:[OG,'<span data-viaja="o3">Sábado '+(+f.slice(8))+' de '+MES[f.slice(5,7)-1]+'</span>'];
+  return `<a class="cambios" href="#open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg><b>${t[0]}</b><small>${t[1]}</small></a>`}
 // Mazos de la plataforma (monkey/plataforma.js y servidor/src/mazos.js).
 window.MonkeyMazos=(ruta,datos)=>servidorApi('/mazos'+ruta,datos,'Los mazos no responden ahora.');
 window.MonkeyNube=(ruta,datos)=>servidorApi('/monkey'+ruta,datos,'La nube de Monkey no responde ahora.');   // sincronización de Monkey en Cloudflare (18/12)
