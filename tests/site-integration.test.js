@@ -87,9 +87,10 @@ test('el único Service Worker conserva Firebase Messaging e incorpora los módu
 
 test('Monkey registra el mismo Service Worker existente para habilitar la caché offline',async()=>{const fs=await import('node:fs');const main=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8');const worker=fs.readFileSync(new URL('../firebase-messaging-sw.js',import.meta.url),'utf8');assert.match(main,/new URL\('\.\.\/firebase-messaging-sw\.js',import\.meta\.url\)/);assert.match(main,/serviceWorker\.register\(workerUrl/);assert.match(worker,/const APP_CACHE = 'tbm-app-shell-v15'/);assert.match(worker,/'monkey\/media-utils\.js'/);assert.match(worker,/notificationclick/);});
 
-test('Herramientas tiene Tu plan y Añadir, con Importar mazo primero',()=>{
-  const main=read('monkey/main.js');
-  assert.match(main,/id="mk-menu".*data-action="reparto".*data-action="import".*data-action="create-deck".*data-action="create-card".*data-action="spell-review"/);
+test('Monkey va por apartados, los mismos en la fila del móvil y en el menú lateral, sin «Herramientas» (Pedro, 22/12)',()=>{
+  const main=read('monkey/main.js'),lista=(t,n)=>[...new RegExp(`const ${n}=\\[(.*)\\];`).exec(t)[1].matchAll(/\['(\w+)'/g)].map(m=>m[1]);
+  assert.deepEqual(lista(main,'SECS'),['library','search','tarjetas','plan','statistics','settings']);assert.deepEqual(lista(read('index.html'),'MK_LAT'),lista(main,'SECS'));
+  assert.doesNotMatch(main,/tools-menu/);assert.match(main,/function tarjetasHTML.*\n.*'create-card'.*'create-deck'.*'import'.*'spell-review'.*'mnemo'/);
   assert.match(main,/data-action="save-card"/);
   assert.match(main,/prepareNoteEdit\(/);
 });
@@ -289,7 +290,7 @@ test('el autocorrector local tiene botón visible, Ctrl+7, revisión y guardado 
   assert.match(m,/from '\.\/spell\.js\?v=\d+'/);
   assert.match(m,/Ctrl\+7 ortografía/);
   assert.match(m,/data-action="spell-editor"[^>]*>(?:\$\{ICON\.spell\})?(?:<span>)?Corregir ortografía/);
-  assert.match(m,/data-action="spell-review">.{0,90}Revisar ortografía/);
+  assert.match(m,/'spell-review',ICON.spell,'Revisar ortografía'/);
   assert.match(m,/if\(mk&&e\.key==='7'\)/,'Ctrl+7 también funciona dentro de la tarjeta editable');
   assert.match(m,/monkeySpellRequest/,'El botón del editor en línea pide el texto al iframe');
   assert.match(m,/if\(view==='spell'\)v\.innerHTML=spellReviewHTML\(\)/);
@@ -400,8 +401,8 @@ test('la foto del ranking se amplía al tocarla y mantener pulsado sigue marcand
   assert.match(html,/if\(!larga\)foto\.setAttribute\('aria-pressed'/);
 });
 
-test('la nube solo informa: los ajustes de sincronización se abren desde Herramientas (Pedro, 17/12)',()=>{
-  const main=read('monkey/main.js');assert.match(main,/class="mk-cloud" data-action="nube"/);assert.match(main,/role="menuitem" data-action="backup"/);assert.doesNotMatch(main,/case'nube':[^;]*transfer/);
+test('sin nube arriba: si algo falla, punto ámbar en Ajustes, que es donde está la sincronización (Pedro, 22/12)',()=>{
+  const main=read('monkey/main.js');assert.doesNotMatch(main,/mk-cloud/);assert.match(main,/function setSyncState[^\n]*puntoAjustes\(\)/);assert.match(main,/function settingsHTML[\s\S]{0,600}filaSC\('backup'/);
 });
 test('index.html no declara dos funciones con el mismo nombre: la segunda pisaría a la primera sin avisar',()=>{
   const n=[...read('index.html').matchAll(/^(?:async )?function (\w+)\(/gm)].map(m=>m[1]);assert.ok(n.length>100);assert.deepEqual(n.filter((x,i)=>n.indexOf(x)!==i),[]);
