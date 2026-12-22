@@ -15,7 +15,16 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save --no-package-lock firebase-admin@12.7.0
-      - env:
+      # Desde otra rama solo dice qué cambiaría.
+      - name: Ranking al día con las respuestas del servidor
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/ranking-repara.mjs ${{ github.ref == 'refs/heads/main' && 'si' || 'no' }}
+      - name: Cuota
+        if: ${{ !cancelled() }}
+        env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

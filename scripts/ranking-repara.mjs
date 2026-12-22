@@ -1,7 +1,8 @@
-// Del 20 al 22/12 los dispositivos sin la solución de una pregunta la apuntaban como fallada y así llegó al ranking. La web ya no lo hace
-// (383d051), pero cada fila la escribe su dueño: hasta que vuelve a entrar, sigue mal. Aquí se rehace la semana en curso con lo que guarda el servidor.
+// El ranking lo escribe el dispositivo de cada uno, y a veces se queda atrás o mal: del 20 al 22/12, sin la solución de una pregunta, la apuntaba
+// como fallada (383d051), y si se cierra la web antes de enviar no llega nada. Aquí la semana en curso se rehace con las respuestas que guarda el servidor.
+// Lo lanza cuota.yml (cada hora y tras cada aviso). Sobra cuando el ranking salga entero del servidor.
 // Uso: node scripts/ranking-repara.mjs     → dice qué cambiaría, sin tocar nada
-//      node scripts/ranking-repara.mjs si  → lo corrige. Lo lanza a mano copia.yml (ranking = ver-fallos o corregir-fallos)
+//      node scripts/ranking-repara.mjs si  → lo corrige
 import '../dia.js';
 const { Dia } = globalThis;
 
@@ -22,7 +23,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const sql = async (sql, ...params) => (await cf(`${D1}/${base}/query`, { sql, params }))[0].results;
   const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date()), M = Dia.lunes(hoy);
   const R = await sql('SELECT pid, id, a, wa, t FROM dia_resp WHERE dia >= ?1', M);
-  const C = new Map((await sql("SELECT id, json_extract(j, '$.c') AS c FROM preguntas WHERE id IN (SELECT DISTINCT id FROM dia_resp WHERE dia >= ?1)", M)).map(x => [x.id, x]));
+  const C = new Map((await sql("SELECT id, json_extract(j, '$.c') AS c FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))", JSON.stringify([...new Set(R.map(r => r.id))]))).map(x => [x.id, x]));
 
   const { default: admin } = await import('firebase-admin');
   admin.initializeApp({ credential: admin.credential.cert(JSON.parse(FIREBASE_SA)) });

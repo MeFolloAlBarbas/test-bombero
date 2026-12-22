@@ -16,9 +16,9 @@ on:
         type: boolean
         default: false
       ranking:
-        description: 'Ranking, sin copia: medir o limpiar semanas viejas; ver o corregir aciertos apuntados como fallos'
+        description: 'Ranking: medir o limpiar (sin copia)'
         type: choice
-        options: ['no', 'medir', 'limpiar', 'ver-fallos', 'corregir-fallos']
+        options: ['no', 'medir', 'limpiar']
         default: 'no'
 jobs:
   copia:
@@ -64,18 +64,3 @@ jobs:
       - run: npm install --no-save --no-package-lock firebase-admin@12.7.0
       - env: { FIREBASE_SA: '${{ secrets.FIREBASE_SA }}' }
         run: node scripts/ranking-limpia.mjs ${{ inputs.ranking == 'medir' && 'no' || 'si' }}
-  # Aciertos que llegaron al ranking como fallos (scripts/ranking-repara.mjs): solo a mano.
-  fallos:
-    if: ${{ inputs.ranking == 'ver-fallos' || inputs.ranking == 'corregir-fallos' }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm install --no-save --no-package-lock firebase-admin@12.7.0
-      - env:
-          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: node scripts/ranking-repara.mjs ${{ inputs.ranking == 'corregir-fallos' && 'si' || 'no' }}
