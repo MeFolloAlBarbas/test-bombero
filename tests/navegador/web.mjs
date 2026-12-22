@@ -147,7 +147,9 @@ await paso('pasar una tarjeta a la extensión trae la siguiente',async()=>{const
   const una=await marco();assert.ok(una);await pc.accion('reveal');await g.waitForSelector('.mk-rate');await pc.accion('move-card');await g.waitForSelector('.mk-toast');await g.waitForSelector('.mk-reveal');
   assert.notEqual(await marco(),una,'sale otra');assert.equal(await g.locator('.mk-pasar.en-ext').count(),0);assert.match(await pc.texto('.mk-toast'),/Pasada a «Extensión de prueba»/);
   if(process.env.CAPTURA)await g.screenshot({path:process.env.CAPTURA+'.ext.png'});
-  await g.click('.mk-toast button');await g.waitForTimeout(900);assert.equal(await marco(),una,'deshacer la trae de vuelta');sinErrores();});
+  await g.click('.mk-toast button');await g.waitForTimeout(900);assert.equal(await marco(),una,'deshacer la trae de vuelta');
+  await pc.accion('move-card');await g.waitForTimeout(900);await pc.accion('reveal');await g.waitForSelector('.mk-rate');assert.equal(await g.locator('.mk-rate:disabled').count(),0,'la siguiente se puede responder');
+  const n=(await pc.datos()).respuestas;await g.click('.mk-rate.good');await g.waitForTimeout(700);assert.equal((await pc.datos()).respuestas,n+1);await pc.accion('undo-answer');await g.waitForTimeout(500);await g.click('.mk-toast button');await g.waitForTimeout(900);sinErrores();});
 await paso('viendo la extensión, pasar una tarjeta al mazo trae la siguiente',async()=>{const {g}=pc,ext='ext:'+pc.mazo,marco=async()=>{await g.waitForTimeout(500);return (await g.frameLocator('.mk-card-area iframe').first().locator('body').innerText()).trim();},cuenta=()=>pc.texto('.mk-session-counts'),pasa=()=>pc.accion('move-card');
   await pc.accion('library');await pc.estudia();for(let i=0;i<3;i++){await marco();await pasa();await g.waitForSelector('.mk-toast');await g.waitForTimeout(900);}
   await pc.accion('library');await pc.accion('ext',ext);await g.waitForSelector('.mk-mosaico');assert.equal(await g.locator('.mk-mosaico button').count(),3);
