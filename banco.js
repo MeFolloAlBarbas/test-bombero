@@ -63,7 +63,7 @@
 
     async function refrescar() {
       try {
-        const n = fusionar(actual, await pedir(actual));
+        const x = await pedir(actual), n = fusionar(actual, x);   // «actual» después de esperar: mientras tanto puede haber llegado algo por «anadir»
         const cambia = !actual || n.g !== actual.g, venia = origen === 'copia';
         actual = n; origen = 'servidor'; reloj.cancelar(t); t = null;
         if (cambia) { guardar(n); avisar(n, venia ? 'actualizado' : 'refresco'); }

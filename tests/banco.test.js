@@ -178,3 +178,11 @@ test('añadir antes de tener datos dice que no, para volver a pedirlo', async ()
   const m = montaje(); assert.equal(m.banco.anadir([{ id: 'x', c: 0 }]), false);
   await m.banco.arrancar(); assert.equal(m.banco.anadir([{ id: 'x', c: 0 }]), true);
 });
+
+test('lo que llega mientras se recarga /datos no se pierde (22/12: sin las soluciones de ayer, la semana no se mandaba al ranking)', async () => {
+  let suelta;
+  const b = crear({ servidor: { traer: (() => { let n = 0; return async d => { if (n++) await new Promise(r => { suelta = r; }); return respuesta(12, d); }; })() }, copia: { leer: async () => null, guardar: async () => {} }, ahora: () => ({ dia: DIA, hora: 12 }), avisar: () => {} });
+  await b.arrancar(); const r = b.refrescar(); await Promise.resolve();
+  b.anadir([{ id: 'ayer', c: 1 }]); suelta(); await r;
+  assert.equal(b.estado().datos.d.find(q => q.id === 'ayer')?.c, 1);
+});
