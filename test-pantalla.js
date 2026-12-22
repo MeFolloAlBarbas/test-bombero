@@ -86,7 +86,7 @@ export function crear(h){
   function otra(){if(!RP.cola.length)return finRap();RP.ya=null;RP.ord=[0,1,2].sort(()=>Math.random()-.5);pintaRap();scrollTo(0,0)}
   function pintaRap(){const q=RAP(),n=RP.qs.length,hechas=n-new Set(RP.cola).size,ya=RP.ya!==null;
     raiz(`<div class="tt-q"><div class="tt-rt"><button type="button" id="ttX" aria-label="Salir">${X}</button><b aria-label="${hechas} de ${n}">${hechas} <span>/ ${n}</span></b><span></span></div><div class="tt-rp" aria-hidden="true"><i style="transform:scaleX(${hechas/n})"></i></div>
-      <p class="tt-rm">${esc(q.t)}</p><p class="enun">${esc(q.q)}</p><div class="tt-op" id="ttOp">${RP.ord.map((o,k)=>`<button type="button" class="op${ya?' rv'+(o===q.c?' okc':o===RP.ya?' koc':''):''}" data-o="${o}" ${ya?'aria-disabled="true"':''}><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}</span></button>`).join('')}</div>
+      <div class="tt-en"><p class="enun">${esc(q.q)}</p></div><div class="tt-op" id="ttOp">${RP.ord.map((o,k)=>`<button type="button" class="op${ya?' rv'+(o===q.c?' okc':o===RP.ya?' koc':''):''}" data-o="${o}" ${ya?'aria-disabled="true"':''}><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}</span></button>`).join('')}</div>
       <p class="sr" role="status">${ya?(RP.ya===q.c?'Correcta':'La buena es '+esc(q.o[q.c])):''}</p></div>`,'ra');document.body.classList.add('tt-r');
     $('#ttX').onclick=dejaRap;$$('#ttOp .op').forEach(b=>b.onclick=e=>{e.stopPropagation();RP.ya===null?elige(+b.dataset.o):sigue()});if(ya)$('.tt-q').onclick=sigue}
   // Acertada, pasa casi al momento; fallada, da tiempo a leer la buena. Un toque o cualquier atajo la adelanta.

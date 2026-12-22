@@ -102,10 +102,9 @@ dialog.tt-d{width:min(460px,calc(100vw - 24px));max-height:88dvh;padding:20px;bo
 /* Título «Lo que cae en el examen»: se lleva el margen de la lista (18/12) */
 @media(max-width:999px){#app .tt-hr~.tt-exh{margin-top:48px!important}#app .tt-li+.tt-exh{margin-top:74px!important}}#app .tt-exh+.tt-bl{margin-top:0!important}
 @media(max-width:760px){.tt-ex li:not(.sin){grid-template-columns:1fr auto 64px 44px}.tt-ex li:not(.sin) span{display:block;font-size:13px}}
-/* Rápidas (22/12/2026): el tema arriba, la pregunta grande y las opciones abajo, al alcance del pulgar */
+/* Rápidas (22/12/2026): la pregunta, igual que en el resto de Test (Pedro) */
 .tt .tt-ra{margin:2px 2px 0;text-wrap:pretty}.tt-pt .tt-ra+.tt-nu{margin-top:10px}
-.tt.ra .tt-q{display:flex;flex-direction:column;min-height:calc(100dvh - 130px);max-width:620px;margin-inline:auto}.tt-rm{margin-top:auto!important;color:var(--mut);font-size:15px}.tt.ra .enun{margin:6px 0 28px;font-size:27px;line-height:1.25;text-wrap:balance}.tt.ra .tt-op{margin-bottom:auto}.tt.ra .op{min-height:64px;font-size:19px;transition:none}@media(hover:none){.tt.ra .op:hover:not(.okc,.koc){border-color:var(--line);background:none}}
-@media(max-width:999px){.tt.ra .tt-op{margin-bottom:0}}@media(min-width:1000px){.tt.ra .enun{font-size:34px}.tt.ra .tt-q{min-height:min(calc(100dvh - 110px),640px)}}
+.tt.ra .op{transition:none}@media(hover:none){.tt.ra .op:hover:not(.okc,.koc){border-color:var(--line);background:none}}@media(min-width:1180px){.tt.ra{max-width:710px;margin-inline:auto}}
 .tt-rl{margin-top:0!important}.tt-rl li{display:flex;justify-content:space-between;gap:18px;padding:13px 2px;border-top:1px solid var(--line);line-height:1.35}.tt-rl li:last-child{border-bottom:1px solid var(--line)}.tt-rl span{color:var(--mut)}.tt-rl b{flex:none;max-width:45%;text-align:right;font-weight:500}
 /* Open (18/12/2026): portada como el cartel, una sola pantalla; ranking con tu puesto en grande. */
 .opn{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:calc(100svh - 190px);padding:12px 0 8px}
