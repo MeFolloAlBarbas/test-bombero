@@ -58,3 +58,5 @@ CREATE TABLE IF NOT EXISTS dia_historia (pid TEXT PRIMARY KEY, t INTEGER NOT NUL
 CREATE TABLE IF NOT EXISTS dia_tir (pid TEXT NOT NULL, dia TEXT NOT NULL, r TEXT NOT NULL, PRIMARY KEY (pid, dia));
 CREATE TABLE IF NOT EXISTS dia_gasto (pid TEXT NOT NULL, k TEXT NOT NULL, t TEXT NOT NULL, x TEXT, PRIMARY KEY (pid, k));
 CREATE TABLE IF NOT EXISTS dia_traspaso (pid TEXT PRIMARY KEY, t INTEGER NOT NULL);
+-- Cartas de evento (22/12/2026): quién ha ganado cada una y su número, por orden de llegada.
+CREATE TABLE IF NOT EXISTS cartas_evento (carta INTEGER NOT NULL, pid TEXT NOT NULL, n INTEGER NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (carta, pid), UNIQUE (carta, n));
