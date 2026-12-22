@@ -663,6 +663,13 @@ body:has(#app .monkey-app[data-view="study"]) header{padding:0}body:has(#app .mo
 .seg a{display:grid;place-items:center;text-decoration:none;color:var(--mut)}
 .seg :is(button,a){border-radius:0;background:none;box-shadow:none;min-height:38px;font-size:14px;position:relative}
 .seg :is(button,a).on{background:none;box-shadow:none;color:var(--ink);font-weight:600}
+.seg[aria-label=Hoy]{display:flex;justify-content:space-between}.seg[aria-label=Hoy] a{min-height:44px;font-size:clamp(13px,4vw,16px);padding:0 2px}
+.seg[aria-label=Hoy] a.on::after{bottom:-2px;width:26px;margin-left:-13px}
+@media(hover:hover){.seg[aria-label=Hoy] a:hover{color:var(--ink)}}
+/* En las listas largas (Erratas, Parecidos) las pestañas se quedan arriba; el fondo solo aparece al bajar. */
+@media(prefers-reduced-motion:no-preference){@supports(animation-timeline:scroll()){#app>.seg[aria-label=Hoy]{position:sticky;top:env(safe-area-inset-top);z-index:5}
+#app>.seg[aria-label=Hoy]::before{content:"";position:absolute;inset:calc(-1*env(safe-area-inset-top)) -16px 0;z-index:-1;background:var(--bg);opacity:0;animation:segFondo linear both;animation-timeline:scroll();animation-range:40px 110px}}}
+@keyframes segFondo{to{opacity:1}}
 /* Zonas táctiles */
 .bm{min-width:44px}.showpin{min-height:44px}.showpin input{width:20px;height:20px}
 
@@ -775,7 +782,6 @@ header .in{position:relative}
 .tj-acts{grid-template-columns:auto 1fr auto;gap:16px}
 /* En ordenador, la tarjeta no ocupa todo el ancho (Pedro, 16/12) */
 .tj-stage,.tj-acts{max-width:480px;margin-left:auto;margin-right:auto}
-.tj-rp{display:block;margin:0 auto 14px}
 @media(min-width:560px){.tj-grupos{justify-content:safe center}}
 .tj-acts .tj-nav{width:50px;height:50px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--ink);border:1px solid var(--gl-b)!important;background:var(--gl)}
 .tj-acts .tj-nav:not(:disabled):hover{background:var(--gl-on)}
@@ -1387,13 +1393,17 @@ const netaDay=k=>Dia.netasDia(S.daily[k],byId);
 // ===== Cabecera, selector de oposición y rutas de CPEIS Toledo =====
 // Deslizar el dedo a izquierda o derecha cambia de sección (Hoy · Laboratorio · Ranking…) en el móvil (10/12).
 // No actúa sobre lo que ya usa el gesto (noticia, mapa de Territorio, campos, tarjetas de Monkey) ni durante una pregunta.
-(()=>{let x0=0,y0=0,t0=0,on=false,eje=null,dx=0,lim=null,A=[],i=-1;
+(()=>{let x0=0,y0=0,t0=0,on=false,eje=null,dx=0,lim=null,A=[],i=-1,mov=[];
   const NO='svg,input,textarea,select,[contenteditable],iframe,.nv-tt,.mk-editor,.mk-spell-review,[data-noswipe],#maq,.vbox,#nvart,.hv,.tj-stage';
   const rodaLado=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+2&&/(auto|scroll)/.test(getComputedStyle(e).overflowX))return true}return false};
   const quieto=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const pon=(x,t)=>{app.style.transition=t||'none';app.style.transform=x?`translate3d(${x}px,0,0)`:'';app.style.opacity=x?String(Math.max(.35,1-Math.abs(x)/innerWidth*.9)):''};
+  const mueve=(L,x,t)=>{for(const e of L){e.style.transition=t||'none';e.style.transform=x?`translate3d(${x}px,0,0)`:'';e.style.opacity=x?String(Math.max(.35,1-Math.abs(x)/innerWidth*.9)):''}};
+  // Entre las pestañas de Hoy se mueve solo lo de debajo; entre secciones, todo.
+  const entreSub=()=>!!A[i]?.closest('.seg')&&!!A[i+(dx<0?1:-1)]?.closest('.seg');
+  const pon=(x,t)=>{const L=entreSub()?[...bajoSeg()]:[app];if(mov.length&&mov[0]!==L[0])mueve(mov,0);mov=L;mueve(L,x,t)};
   document.addEventListener('touchstart',e=>{on=false;if(e.touches.length!==1||run||DSPJ)return;const t=e.target;if(t.closest&&t.closest(NO)||rodaLado(t))return;
     A=[...document.querySelectorAll('#tabs a')].filter(a=>a.offsetParent&&!a.hidden);i=A.findIndex(a=>a.hasAttribute('aria-current'));if(i<0)return;
+    const sub=[...app.querySelectorAll('.seg[aria-label=Hoy] a')];if(sub.length){A.splice(i,1,...sub);i+=sub.findIndex(a=>a.classList.contains('on'))}mov=[];
     on=true;eje=null;dx=0;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
   document.addEventListener('touchmove',e=>{if(!on)return;const x=e.touches[0].clientX-x0,y=e.touches[0].clientY-y0;
     if(!eje){if(Math.abs(x)<8&&Math.abs(y)<8)return;eje=Math.abs(x)>Math.abs(y)*1.2?'x':'y';if(eje==='y'){on=false;return}}
@@ -1402,7 +1412,7 @@ const netaDay=k=>Dia.netasDia(S.daily[k],byId);
     if((Math.abs(dx)>innerWidth*.22||(v>.45&&Math.abs(dx)>40))&&j>=0&&j<A.length){
       if(quieto()){pon(0);A[j].click();return}
       const W=innerWidth,sal=dx<0?-W:W;pon(sal,'transform .16s ease-in,opacity .16s ease-in');
-      setTimeout(()=>{A[j].click();pon(-sal*.35);requestAnimationFrame(()=>requestAnimationFrame(()=>pon(0,'transform .26s cubic-bezier(.16,1,.3,1),opacity .26s ease-out')));setTimeout(()=>{app.style.transition='';},300)},160)}
+      setTimeout(()=>{if(entreSub()){A[j].click();return}A[j].click();pon(-sal*.35);requestAnimationFrame(()=>requestAnimationFrame(()=>pon(0,'transform .26s cubic-bezier(.16,1,.3,1),opacity .26s ease-out')));setTimeout(()=>{app.style.transition='';},300)},160)}
     else pon(0,'transform .22s cubic-bezier(.16,1,.3,1),opacity .22s')};
   document.addEventListener('touchend',suelta,{passive:true});document.addEventListener('touchcancel',suelta,{passive:true});
 })();
@@ -1577,7 +1587,7 @@ const quieta=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 // La marca del elegido se desliza desde el anterior. a, b: los dos elementos; ps: el ::before o ::after que la pinta.
 function desliza(a,b,ps){if(!a||!b||a===b||quieta()||!b.animate)return;const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();if(!x.width||!y.width)return;
   const f=getComputedStyle(b,ps).transform;   // la forma que ya tenga la marca se conserva por el camino
-  b.animate([{transform:`translate(${x.left-y.left}px,${x.top-y.top}px) ${f==='none'?'':f}`},{transform:f}],{duration:280,easing:'cubic-bezier(.16,1,.3,1)',pseudoElement:ps})}
+  b.animate([{transform:`translate(${x.left+x.width/2-y.left-y.width/2}px,${x.top-y.top}px) ${f==='none'?'':f}`},{transform:f}],{duration:280,easing:'cubic-bezier(.16,1,.3,1)',pseudoElement:ps})}
 const elige=(L,b)=>{const a=[...L].find(x=>x.getAttribute('aria-pressed')==='true');for(const x of L)x.setAttribute('aria-pressed',String(x===b));desliza(a,b,'::before')};
 // Del esqueleto al contenido sin salto: solo si dio tiempo a verlo. En la Comunidad, además, lo primero entra en cascada; el ranking sale quieto (Pedro, 16/12).
 new MutationObserver(M=>{const t=performance.now();for(const m of M)for(const n of m.addedNodes)if(n.classList?.contains('esq'))n._t=t;
@@ -1585,6 +1595,7 @@ new MutationObserver(M=>{const t=performance.now();for(const m of M)for(const n 
   const L=app.querySelectorAll('.com>:not(.sr)');if(!L.length)return app.animate([{opacity:.25},{opacity:1}],{duration:180,easing:'ease-out'});
   [...L].slice(0,6).forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:260,delay:i*35,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'}))
 }).observe(app,{childList:true});
+const bajoSeg=()=>app.querySelectorAll(':scope>:not(.seg,#homeW),#homeW>:not(:first-child),#homeW>:first-child>:not(.seg)');
 function paintTabs(){
   const h=location.hash||'#inicio';let cur='#inicio';
   if(OPOID!=='madrid')cur=oposicion().nav.map(x=>x[0]).find(x=>h===x)||'';
@@ -1594,7 +1605,9 @@ function paintTabs(){
   // Al cambiar de sección, la marca se desliza y el contenido entra por su lado. Con el dedo ya lo mueve el gesto.
   if(antes&&ahora&&antes!==ahora){desliza(antes,ahora,'::after');if(!app.style.transform&&!app.style.transition&&!quieta()&&app.animate)app.animate([{opacity:.3,transform:`translateX(${antes.compareDocumentPosition(ahora)&4?28:-28}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'})}
   // Preguntas · Fallos · Parecidos…: la línea azul viaja desde la que estaba.
-  const sg=app.querySelector('.seg .on'),de=paintTabs.sg;paintTabs.sg=sg?.getAttribute('href');if(sg&&de&&de!==paintTabs.sg)desliza(sg.parentElement.querySelector(`[href="${de}"]`),sg,'::after');
+  const sg=app.querySelector('.seg .on'),de=paintTabs.sg;paintTabs.sg=sg?.getAttribute('href');if(sg&&de&&de!==paintTabs.sg){const a=sg.parentElement.querySelector(`[href="${de}"]`);desliza(a,sg,'::after');
+    // Lo de debajo entra por el lado de la pestaña tocada; la fila de pestañas no se mueve.
+    if(!app.style.transform&&!quieta())for(const x of bajoSeg())x.animate?.([{opacity:0,transform:`translateX(${a.compareDocumentPosition(sg)&4?28:-28}px)`},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.16,1,.3,1)'})}
   const pf=document.querySelector('header a[href="#perfil"]');if(pf){pf.dataset.ini=inicial();pintaAro(pf)}
   document.body.classList.toggle('sin-cab',OPOID==='madrid'&&cur!=='#inicio');
 }
@@ -2248,13 +2261,11 @@ function tarjetas(){
   const L=TJ.grupo?T.filter(x=>Temas.grupo(x.q.t)===TJ.grupo):T;if(TJ.idx>=L.length)TJ.idx=0;const c=L[TJ.idx],corrido=app.querySelector('.tj-grupos')?.scrollLeft||0;
   const filtro=grupos.length>1?`<div class="gl-ts tj-grupos" data-noswipe role="group" aria-label="Filtrar por grupo">${[['',T.length],...grupos].map(([g,n])=>`<button type="button" data-grupo="${g}" class="${g===TJ.grupo?'on':''}" aria-pressed="${g===TJ.grupo}">${g||'Todas'} <small>${n}</small></button>`).join('')}</div>`:'';
   if(!c){app.innerHTML=seg+'<div class="tj-empty">Aquí irán las que falles, dejes en blanco o guardes.</div>';return}
-  const vence=x=>Progreso.vence(S.rep?.[x.q.id],x.t),toca=L.filter(x=>vence(x)<=Date.now()).sort((a,b)=>vence(a)-vence(b)).slice(0,10);
   const tq=c.q.tq||c.q.q,ta=c.q.ta||OT(c.q,c.q.c);
-  app.innerHTML=seg+(toca.length?`<button class="btn tj-rp" id="tjR">Repasar ${toca.length}</button>`:'')+filtro+`<div class="tj-stage">${L.length>1?'<div class="tj-pila p2"></div><div class="tj-pila"></div>':''}<div class="tj-wrap${TJ.dir>0?' tj-in-r':TJ.dir<0?' tj-in-l':''}" id="tjW"><div class="tj-card" id="tjC"><div class="tj-face">${c.g?`<button class="tj-mk" aria-label="Quitar de tus tarjetas">${BMSVG}Guardada</button>`:''}<h3 class="tj-t">${esc(c.q.t)}${notaBtn(c.q)}</h3><div class="tj-q">${esc(tq)}</div>${qimg(c.q)}<div class="tj-hint" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></div></div>
+  app.innerHTML=seg+filtro+`<div class="tj-stage">${L.length>1?'<div class="tj-pila p2"></div><div class="tj-pila"></div>':''}<div class="tj-wrap${TJ.dir>0?' tj-in-r':TJ.dir<0?' tj-in-l':''}" id="tjW"><div class="tj-card" id="tjC"><div class="tj-face">${c.g?`<button class="tj-mk" aria-label="Quitar de tus tarjetas">${BMSVG}Guardada</button>`:''}<h3 class="tj-t">${esc(c.q.t)}${notaBtn(c.q)}</h3><div class="tj-q">${esc(tq)}</div>${qimg(c.q)}<div class="tj-hint" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></div></div>
   <div class="tj-face tj-back"><h3 class="tj-t">${esc(c.q.t)}${notaBtn(c.q)}</h3><p class="tj-bq">${esc(tq)}</p><div class="tj-ok">✓ ${esc(ta)}</div>${c.nr?'<div class="tj-mal">No la respondiste</div>':c.tu===c.q.c?'<div class="tj-bien">La acertaste</div>':`<div class="tj-mal">${c.tu===null||c.tu===undefined?'La dejaste en blanco':'Tú respondiste: '+esc(OT(c.q,c.tu))}</div>`}${c.q.rec?`<div class="tj-rec"><b>Para recordar:</b> ${c.q.rec}</div>`:''}${c.q.que?`<p class="tj-ex">${c.q.que}</p>`:''}${c.q.porque?`<p class="tj-ex">${c.q.porque}</p>`:''}${c.q.ojo?`<p class="tj-ex tj-ojo"><b>Ojo:</b> ${c.q.ojo}</p>`:''}</div></div></div></div>
   <div class="tj-acts"><button class="tj-nav gl" id="tjP" aria-label="Anterior" ${TJ.idx?'':'disabled'}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><span class="tj-n"><span><b>${TJ.idx+1}</b> / ${L.length}</span><i style="--p:${((TJ.idx+1)/L.length*100).toFixed(1)}%"></i></span><button class="tj-nav gl" id="tjN" aria-label="Siguiente" ${TJ.idx<L.length-1?'':'disabled'}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>`;
   {const f=app.querySelector('.tj-grupos');if(f){f.scrollLeft=corrido;f.querySelectorAll('button').forEach(b=>b.onclick=()=>{TJ.grupo=b.dataset.grupo;TJ.idx=0;tarjetas()})}}
-  {const r=document.getElementById('tjR');if(r)r.onclick=()=>start('fallos',toca.map(x=>x.q),{k:Date.now(),t:Object.fromEntries(toca.map(x=>[x.q.id,x.t]))})}
   {const mk=app.querySelector('.tj-mk');if(mk)mk.onclick=e=>{e.stopPropagation();confirmarQuitar(()=>{toggleGuardar(c.q.id);aviso('Quitada de Fallos');TJ.idx=Math.max(0,Math.min(TJ.idx,L.length-2));tarjetas()})}}
   const cd=document.getElementById('tjC');TJ.n=L.length;
   const fit=()=>{if(!cd.isConnected)return;cd.style.height='';const h=Math.max(Math.max(...[...cd.querySelectorAll('.tj-face')].map(f=>f.scrollHeight)),300);cd.style.height=h+'px';const over=document.documentElement.scrollHeight-innerHeight;if(over>0)cd.style.height=Math.max(300,h-over)+'px'};fit();setTimeout(fit,50);window.onresize=fit;
@@ -2774,7 +2785,7 @@ function show(){
   const {q,ord}=run.qs[run.i],n=run.qs.length,sim=run.mode==='simulacro';
   const title={dia:run.ctx?`Pregunta de las ${hlab(run.ctx.h)} · solo se puede responder hoy`:''}[run.mode]||'';
   app.innerHTML=`
-  ${run.mode==='dia'?'':`<div class="top"><span>${run.mode==='fallos'?'Fallos':title+(sim?'':' · '+fmt(run.net)+' netas')}</span><span>Pregunta ${run.i+1} de ${n}</span></div>`}
+  ${run.mode==='dia'?'':`<div class="top"><span>${title+(sim?'':' · '+fmt(run.net)+' netas')}</span><span>Pregunta ${run.i+1} de ${n}</span></div>`}
   ${run.mode==='dia'?'':`<div class="prog"><i style="width:${run.i*100/n}%"></i></div>`}
   <div class="qhead2"><p class="meta">${esc(q.t)}${q.d==='difícil'?`<span class="chip">${run.mode==='dia'&&run.ctx&&run.ctx.h===20?'Máxima dificultad':'Difícil'}</span>`:''}</p>${notaBtn(q)}<button class="bm${guardada(q.id)?' on':''}" id="bmk" aria-label="Guardar pregunta">${guardada(q.id)?'<span>Guardada</span>':''}${BMSVG}</button></div>
   <p class="enun">${esc(q.q)}</p>${qimg(q)}
@@ -2987,8 +2998,7 @@ function answerYa(o,ent){
 
     setTimeout(()=>fiesta(k),900);
   }
-  const rep=run.mode==='fallos'&&Progreso.repasada(S.rep?.[q.id],run.ctx.t[q.id],ok,Date.now());
-  if(rep){S.rep={...S.rep,[q.id]:rep};run.ans.push(o)}else if(!blank)record(q,ok);   // repasar no cuenta para nada más
+  if(!blank)record(q,ok);
   save();if(run.mode==='dia')flushCloud();
   if(run.mode==='simulacro'){run.ans.push(o);next();return}
   app.querySelectorAll('#ops .op').forEach(b=>{
@@ -2998,7 +3008,7 @@ function answerYa(o,ent){
   {const els=app.querySelectorAll('#ops .op');const vp=(run.mode==='dia'&&!blank)?votar(q.id,o):Promise.resolve();vp.finally(()=>votosEn(els,q.id))}
   const cw=document.getElementById('cw');if(cw)cw.remove();
   run.net+=run.escFail?0:ptsOf(blank?null:o,q);
-  const pts=rep?(rep.n>=Progreso.PLAZOS.length?'Aprendida: sale de Fallos':`Vuelve en ${Progreso.PLAZOS[rep.n]} días`):blank||run.escFail?'0 netas':ok?'+1 neta':'−0,33 netas';
+  const pts=blank||run.escFail?'0 netas':ok?'+1 neta':'−0,33 netas';
   document.getElementById('after').innerHTML=`${run.escFail?`<div style="margin:0 0 14px">${avCom('manc','<b>El escudo te ha salvado</b>',pts)}</div>`:`<p class="res" style="color:var(${blank?'--mut':ok?'--okt':'--kot'});margin-bottom:14px">${pts}</p>`}${explCorta(q,o)}`;
   subeNivel(antes);
   const last=run.i+1>=run.qs.length;
@@ -3011,9 +3021,6 @@ function next(){run.i++;run.i<run.qs.length?show():finish()}
 
 function finish(){
   window.scrollTo(0,0);
-  if(run.mode==='fallos'){
-    app.innerHTML=`<div class="score"><h2>${run.qs.filter(({q},k)=>run.ans[k]===q.c).length} de ${run.qs.length}</h2></div><div class="nav" style="justify-content:center"><button class="btn" id="h">Volver a Fallos</button></div>`;
-    document.getElementById('h').onclick=()=>go('repaso-tj');return}
   if(run.mode!=='simulacro'){
     app.innerHTML=`<div class="score"><h2>Ronda terminada</h2><p>${run.qs.length} preguntas · ${fmt(run.net)} netas</p></div><div class="nav" style="justify-content:center"><button class="btn" id="h">Volver al inicio</button></div>`;
     document.getElementById('h').onclick=()=>go('inicio');return}
@@ -3077,7 +3084,8 @@ setInterval(repasaHora,30000);document.addEventListener('visibilitychange',()=>{
 function chkPend(){if(!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ&&!['#desempate','#practica','#test','#open','#perfil'].includes(location.hash)&&!document.querySelector('.monkey-app:is([data-view=study],[data-view=card],[data-view=editor]),.mk-sheet-wrap,dialog[open],input:focus,textarea:focus'))showMaquina()/* nunca encima de quien estudia o escribe (22/12) */;const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
 homeBtn.onclick=()=>go(oposicion().inicio.slice(1));
 window.addEventListener('hashchange',render);
-document.getElementById('tabs').addEventListener('click',e=>{if(e.target.closest('a[href="#tarjetas"]')&&location.hash==='#tarjetas'&&GL.sub==='glos'&&window.MonkeyHome)window.MonkeyHome()});
+document.getElementById('tabs').addEventListener('click',e=>{if(run&&!run.va&&e.target.closest('a[href="#inicio"]')){home.go=false;if(location.hash==='#inicio')render();return}   // con una pregunta abierta, «Hoy» vuelve a la portada; si no, la abriría otra vez
+  if(e.target.closest('a[href="#tarjetas"]')&&location.hash==='#tarjetas'&&GL.sub==='glos'&&window.MonkeyHome)window.MonkeyHome()});
 loadLocal();
 if(!S.start){S.start=madrid().key}
 try{NAME=localStorage.getItem(LS+'-nombre')||''}catch(e){}

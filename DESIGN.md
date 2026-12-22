@@ -143,6 +143,7 @@ Como mucho hay un botón principal por pantalla.
 
 ## Registro de cambios
 
+- **22/12/2026 · pestañas de Hoy** (`.seg[aria-label=Hoy]`): letra más grande, cada una con su ancho y marca de 26 px. Lo de debajo entra por el lado de la pestaña tocada (`bajoSeg`), con el dedo se pasa de una a otra y, en las listas largas, se quedan arriba. Fuera «Repasar N» de Fallos (Pedro: volverá en la versión de pago, junto a Test). Con una pregunta abierta, tocar «Hoy» vuelve a la portada.
 - **22/12/2026 · v6.5 · el texto viaja** (Pedro): lo que se toca sube hasta ser el título de lo que se abre. `viaje.js`: el origen y el destino llevan el mismo `data-viaja`, también entre páginas. En Hoy, la línea azul de Preguntas · Fallos… viaja de una a otra (`paintTabs`). Fallos: botón «Repasar N» cuando toca (`Progreso.vence`).
 - **22/12/2026 · fuera el glosario** (Pedro): ni palabras que se tocan en las explicaciones ni su página. Y la fila «‹ Hoy ›», hasta que se pueda ir a otros días.
 - **22/12/2026 · fuera de Configuración**: elegir método (v13: uno solo), vibrar, fondo de las tarjetas y «Quitar tarjetas antiguas» (Pedro). Las tarjetas siguen el tema de la web.
