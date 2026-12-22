@@ -63,7 +63,7 @@ function unmount(){histPushed=false;ignorePop=0;if(sync){const s=sync;sync=null;
 let historial=Promise.resolve();
 async function traerHistorial(){const d=db,quieto=()=>new Promise(r=>window.requestIdleCallback?requestIdleCallback(r,{timeout:800}):setTimeout(r,50));
   for(;;){await quieto();if(d!==db)return;const v=d.tareasV,[base,gen,g]=await Promise.all([getAllPorTandas(d,'reviews'),getAllPorTandas(d,'generationReviews'),getOne(d,'meta','activeGenerationIds')]),a=await getOne(d,'meta','activeCollectionIds');if(d!==db)return;
-    if(d.tareasV!==v)continue;   // se ha respondido o deshecho mientras se leía: otra vez
+    if(d.tareasV!==v){await new Promise(r=>setTimeout(r,3000));continue;}   // se ha respondido o deshecho mientras se leía: otra vez, pero no seguida: leer sin parar frenaba cada respuesta (22/12)
     const hoy=todayReviews(null).length;cache.reviews=mergeActiveRows(base,gen,{activeGens:new Set(g?.value||[]),activeIds:new Set(a?.value||[]),store:'reviews'});cache.historialCompleto=true;
     if(root&&(view==='statistics'||view==='library'&&todayReviews(null).length!==hoy))renderView();return;}}
 async function loadCache(rapido=false){
@@ -126,11 +126,13 @@ function pintaCara(){const f=marcoVivo(),c=currentCard;if(!f||!c||editing)return
 // Destapar solo cambia la tarjeta y los botones: números y barra siguen igual, y volver a contarlos retrasaba la respuesta con mazos grandes.
 let lentoDe=null;   // tarjeta recién destapada: su respuesta baja sola si no cabe. Solo las de las tres puertas, sin la demo (Pedro, 18/12)
 // Al volver a este dispositivo (22/12): se mira la nube antes de seguir, por si la tarjeta que quedó en pantalla ya se ha respondido en otro.
-// «vuelta»: esa espera; «Mostrar respuesta» la respeta como mucho 1,5 s, para no destapar una tarjeta que se va a quitar.
-let vuelta=null,ultimoToque=Date.now(),destapando=false;
+// «vuelta»: esa espera; «Mostrar respuesta» la respeta como mucho 1,5 s, para no destapar una tarjeta que se va a quitar. Solo tras 2 minutos sin
+// tocar: con 20 s, leer una tarjeta despacio ya contaba como haberse ido y la respuesta tardaba lo que la red (22/12). Entre 20 s y 2 minutos se
+// destapa ya y se mira a la vez («mirando», 1,5 s como mucho): si esa tarjeta se respondió en otro, se cambia aunque esté destapada.
+let vuelta=null,ultimoToque=Date.now(),destapando=false,mirando=false;
 function alVolver(p){if(p)vuelta=p.finally(()=>{vuelta=null;});}
-if(typeof document!=='undefined'&&!window.__mkVuelta){window.__mkVuelta=1;const toca=()=>{const t=Date.now(),rato=t-ultimoToque;ultimoToque=t;if(rato>20_000)alVolver(sync?.mirar());};
-  for(const e of ['pointerdown','keydown'])document.addEventListener(e,toca,{capture:true,passive:true});addEventListener('focus',()=>alVolver(sync?.mirar()));}
+if(typeof document!=='undefined'&&!window.__mkVuelta){window.__mkVuelta=1;const toca=()=>{const t=Date.now(),rato=t-ultimoToque;ultimoToque=t;if(rato>120_000)alVolver(sync?.mirar());else if(rato>20_000&&sync?.mirar()){mirando=true;setTimeout(()=>{mirando=false;},1500);}};
+  for(const e of ['pointerdown','keydown'])document.addEventListener(e,toca,{capture:true,passive:true});addEventListener('focus',toca);}
 function mostrarRespuesta(){if(destapando)return;if(!vuelta)return destapa();
   const id=currentCard?.id;destapando=true;const b=$('.mk-reveal',root);if(b){b.classList.add('va');b.disabled=true;}
   Promise.race([vuelta,new Promise(r=>setTimeout(r,1500))]).finally(()=>{destapando=false;if(b){b.classList.remove('va');b.disabled=false;}if(view==='study'&&!revealed&&currentCard&&currentCard.id===id)destapa();});}
@@ -1488,7 +1490,7 @@ async function siNoCuadra(x){const n=x?.faltan||0;if(!n||!sync)return;
   if(pick?.value==='nube'){const k=await sync.recuperar();await loadCache();renderView();toast(k===1?'1 tarjeta recuperada':k+' tarjetas recuperadas');}else if(pick?.value==='aqui')sync.dejarAqui();}
 // Una vez al día, con la nube de Cloudflare: la comprobación completa (lee la foto entera, ~1 fila por tarjeta estudiada).
 async function cuadraHoy(){const k='mk-cuadra-'+(dbUser||'');let hoy=todayKey();try{if(localStorage.getItem(k)===hoy)return;}catch{}
-  const x=await sync.resync();try{localStorage.setItem(k,hoy);}catch{}await loadCache();await siNoCuadra(x);}
+  const x=await sync.resync();/* si ha traído algo, onRemoteChanges ya lo ha puesto en memoria */try{localStorage.setItem(k,hoy);}catch{}await siNoCuadra(x);}
 // Comprobar colección (19/12, como «Comprobar base de datos» de Anki): las tarjetas con menos progreso que su historial se rehacen con él,
 // por la Colección (así se guardan y se envían a los demás dispositivos). Reglas en monkey/comprobar.js.
 async function comprobarColeccion(){await historial;const otros=(await getOne(db,'settings','syncHistorial'))?.value||{};
@@ -1592,10 +1594,15 @@ function driveNoticeHTML(){if(root)root.dataset.drivePend='';if(!drive.configure
 function driveSettingsHTML(){if(!drive.configured())return '';const on=drive.isOn();
   return `<div class="mk-sc-grupo">${filaSC(on?'drive-off':'drive-sync',ICON.cloudOk,'Google Drive',on?'Los mazos que importes pasan solos a tus otros dispositivos':'Para que los mazos que importes pasen solos a tus otros dispositivos (misma cuenta en todos)',on?'Desconectar':'Conectar')}</div>`;}
 // Cambios llegados de otro dispositivo: recargar y ajustar la lista de hoy (lo ya respondido allí sale de la lista; lo que vence entra).
-async function onRemoteChanges(r){await loadCache();await migrarPlan();if(r.files){driveWork().catch(driveFail);if(view==='library')renderView();}if(!treeSnapshot.length||view==='library')treeSnapshot=buildTree(cache.decks);await sesion.conciliar(r.touched);
+// Si solo cambian unas tarjetas, se leen esas: mientras se relee la colección entera, guardar una respuesta espera (22/12). Devuelve false si hay que releer todo.
+async function traerCambiadas(r){if(r.decks||r.notes||r.settings||r.files||r.touched.size>300)return false;const d=db,ids=[...r.touched],filas=await Promise.all(ids.map(id=>getOne(d,'cards',id))),en=new Map(cache.cards.map((c,i)=>[c.id,i]));
+  if(d!==db||filas.some((f,i)=>{const c=cache.cards[en.get(ids[i])];return !f||!c||!!f.deletedAt!==!!c.deletedAt||(f.movedDeckId||null)!==(c.movedDeckId||null);}))return false;
+  const L=[...cache.cards];for(const f of filas){const i=en.get(f.id),c=L[i];L[i]={...vigente(f),deckId:c.deckId,deckPath:c.deckPath,deckName:c.deckName};}cache.cards=L;return true;}
+async function onRemoteChanges(r){if(!await traerCambiadas(r)){await loadCache();await migrarPlan();}if(r.files){driveWork().catch(driveFail);if(view==='library')renderView();}if(!treeSnapshot.length||view==='library')treeSnapshot=buildTree(cache.decks);await sesion.conciliar(r.touched);
   // Con la respuesta ya a la vista no se cambia la tarjeta delante de quien la lee: al calificarla se verá que ya estaba hecha y se pasa a la siguiente.
-  if(view==='study'){if(!currentCard||(r.touched.has(currentCard.id)&&!revealed)){await nextTask();renderView();if(currentCard)attachFrameBridge();}}
-  else if(view==='library'||view==='settings'||view==='statistics'||view==='transfer')renderView();}
+  if(view==='study'){if(!currentCard||(r.touched.has(currentCard.id)&&(!revealed||mirando&&!busy))){await nextTask();renderView();if(currentCard)attachFrameBridge();}}
+  else if(view==='library'||view==='settings'||view==='statistics'||view==='transfer')renderView();
+  if(view==='study')scheduleWaitingRefresh().catch(()=>{});}   // conciliar ha cambiado la lista de hoy: se relee ya, para no esperarla al responder
 if(typeof document!=='undefined'&&!window.__mkSyncHide){window.__mkSyncHide=1;const hide=()=>{if(document.visibilityState==='hidden'){empaquetarYa();const s=sync;s?.flushNow().finally(()=>{if(document.visibilityState==='hidden')s?.pause?.();});}else{alVolver(sync?.resume?.());tocaMazos();}};document.addEventListener('visibilitychange',hide);addEventListener('pagehide',()=>sync?.flushNow());}
 
 function newAwareCounts(){const ids=sesion.ambito.size?sesion.ambito:new Set(cache.decks.map(d=>d.id)),c=dueCountsFor(ids);for(const t of sesion.tareas)if(t.status==='pending'&&t.kind==='advanced')c.review++;return c;}
