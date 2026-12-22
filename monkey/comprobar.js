@@ -7,7 +7,7 @@
 // última respuesta (fase y vencimiento). Lo que el historial no guarda, como las fechas movidas por el reparto, no se recupera.
 // Lo deshecho a propósito no vuelve: la tarjeta guarda cuándo (deshechaEn, como el registro «manual» de Anki al reiniciar) y no cuentan
 // las respuestas de antes de ese momento («Volver a como estaba»). La demo no se comprueba: es un simulacro.
-import {answerCard,instantForDayStart} from './core.js?v=1797974473';
+import {answerCard,instantForDayStart} from './core.js?v=1797975529';
 
 const FASE = { n: 'new', l: 'learning', e: 'relearning', r: 'review' };
 /** Historial de una tarjeta, sin repetir: las respuestas de aquí (store reviews) y las de los demás (ajustes syncHistorial). */
