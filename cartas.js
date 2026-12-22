@@ -2,7 +2,7 @@
 // en el ranking. Los puntos no se guardan: salen siempre del progreso (S), así no hay nada que sincronizar. Se carga en index.html como script normal (deja globalThis.Cartas) y en las pruebas con import.
 (function (root) {
   'use strict';
-  const NOMBRES = ['', 'Duna', 'Marea', 'Cumbre', 'Tormenta', 'Ciudad', 'Aurora', 'Eclipse', 'Nebulosa', 'Oro', 'Prisma', 'Navidad'];   // de la 11 en adelante, de evento: las da el servidor (servidor/src/cartas.js)
+  const NOMBRES = ['', 'Duna', 'Marea', 'Cumbre', 'Tormenta', 'Ciudad', 'Aurora', 'Eclipse', 'Nebulosa', 'Oro', 'Prisma', 'Navidad', 'Grafiti'];   // de la 11 en adelante, de evento: las da el servidor (servidor/src/cartas.js)
   const MAX = 10, NIVELES = 20;
 
   const DESDE = '2026-12-14';   // se estrenaron el 17/12 contando esa semana entera (Pedro). Adelantar la fecha regala más; retrasarla quitaría cartas.
@@ -43,7 +43,7 @@
   }
 
   // Lo que viaja en la fila del ranking: «carta puesta.aciertos.racha.cartas conseguidas». Lo escribe cada persona: lo que no tenga esa forma se ignora.
-  const escribir = (p, ok, r, g) => `${p}.${ok}.${r}.${g}`, FORMA = /^(\d|1[01])\.(\d{1,6})\.(\d{1,4})(?:\.(\d|10))?$/;
+  const escribir = (p, ok, r, g) => `${p}.${ok}.${r}.${g}`, FORMA = /^(\d|1[012])\.(\d{1,6})\.(\d{1,4})(?:\.(\d|10))?$/;
   function leer(c) { const m = FORMA.exec(c || ''); return m && +m[1] ? { p: +m[1], ok: +m[2], r: +m[3] } : null; }
   // Se ganan siempre en el mismo orden: quien tiene 3 tiene la 1, la 2 y la 3. Las filas de antes del 17/12 por la tarde no llevan el número: cuenta la puesta.
   function ganadas(c) { const m = FORMA.exec(c || ''); return m ? Math.max(+m[1] > MAX ? 0 : +m[1], +(m[4] || 0)) : 0; }

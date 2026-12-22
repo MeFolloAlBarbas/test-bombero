@@ -26,3 +26,6 @@ test('Navidad: solo el 24 y el 25 de diciembre, hora de Madrid, una por persona 
   assert.deepEqual(await entra(3,M(25,23,59)),{11:{p1:2,p2:1,p3:3}});
   assert.deepEqual(await entra(4,M(26,0,0)),{11:{p1:2,p2:1,p3:3}},'el 26 ya no, y los demás la conservan');});
 test('nadie la consigue en nombre de otro',async()=>{await entra(5,M(24,10),{yo:'p4',est:403});assert.equal(sq.prepare('SELECT COUNT(*) n FROM cartas_evento').get().n,3);});
+test('Grafiti: por tener una pregunta publicada, también de antes; borrarla no la quita',async()=>{const pon=n=>sq.prepare("INSERT INTO com_preguntas (pid,sem,tema,q,o,c,porque,ojo,t) VALUES (?,'2026-12-28','Otro','q','[\"a\",\"b\",\"c\"]',0,'','',1)").run('p'+n);
+  assert.equal((await entra(4,M(28,10)))[12],undefined,'sin publicar, no');pon(4);assert.deepEqual((await entra(4,M(28,11)))[12],{p4:1});pon(1);assert.deepEqual((await entra(1,M(28,12)))[12],{p1:2,p4:1});
+  sq.prepare("DELETE FROM com_preguntas WHERE pid='p4'").run();assert.deepEqual((await entra(4,M(28,13)))[12],{p1:2,p4:1});});

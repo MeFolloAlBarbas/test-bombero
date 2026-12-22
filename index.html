@@ -1349,7 +1349,7 @@ async function connect(){
     adminTab();
     if(!run&&![...document.querySelectorAll('#nf input')].some(i=>i.value))render();   // al reconectar, sin borrar lo que se esté escribiendo para entrar
     setTimeout(estrenaCartas,2500);
-    document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){await cargarSabotajes();await cargarLanzados();if(await CUENTA.leer()&&!run)render();traeDia();traeMias();if(madrid().key<='2026-12-25'&&!misEv().length)traeCartas()}});
+    document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){await cargarSabotajes();await cargarLanzados();if(await CUENTA.leer()&&!run)render();traeDia();traeMias();if(madrid().key<='2026-12-25'&&!cartaEv(11))traeCartas()}});
   }catch(e){const primera=!syncNote;syncNote='No se ha podido conectar con la base de datos; el progreso queda en este navegador.';if(primera&&!run)render();
     if(FS?.bound||e?.code==='permission-denied')return;   // sin permiso, insistir solo gasta lecturas
     // Se vuelve a probar solo: al volver la red o, si el navegador no avisa, cada minuto.
@@ -1433,7 +1433,7 @@ async function leeFoto(file){const url=URL.createObjectURL(file);try{const im=ne
   c.getContext('2d').drawImage(im,(im.naturalWidth-L)/2,(im.naturalHeight-L)/2,L,L,0,0,256,256);return c.toDataURL('image/jpeg',.85)}finally{URL.revokeObjectURL(url)}}
 // ===== Cartas de prestigio (17/12): reglas en cartas.js. S.carta = {p: la puesta (0 = ninguna), t: cuándo, v: la última descubierta} =====
 const CARTA_V=2,   // al cambiar un dibujo, subirlo: las imágenes se guardan un año en el navegador
-  CARTA_COL=['','#af5b25','#296568','#b07b79','#22224a','#5e253a','#408c91','#625247','#906eba','#9c8349','#8a94b3','#562a1f'],  // color medio de cada tira: se ve hasta que llega
+  CARTA_COL=['','#af5b25','#296568','#b07b79','#22224a','#5e253a','#408c91','#625247','#906eba','#9c8349','#8a94b3','#562a1f','#9f8b7a'],  // color medio de cada tira: se ve hasta que llega
   CARTA_ORDEN=[7,12,2,17,9,0,14,5,19,11,3,16,8,13,1,18,6,10,4,15];  // en qué orden se destapan las 20 piezas
 const cartasHay=()=>!!(PID&&BANK.length&&OPOID==='madrid');
 const misPuntos=()=>Cartas.puntos(S,byId,diaHecho),miNivel=()=>{const x=misPuntos();return {...Cartas.nivel(x),x}};
@@ -1447,10 +1447,10 @@ addEventListener('load',()=>(window.requestIdleCallback||setTimeout)(cartasAdela
 // Cartas de evento: {11: {pid: número}}, del servidor. Se piden al entrar; las propias se guardan para verlas sin conexión.
 let EV={};try{EV=JSON.parse(localStorage.getItem('bm-ev'))||{}}catch(e){}
 const cartaEv=p=>(EV[p]||{})[PID],cartaNueva=p=>p>Cartas.MAX?!(S.cev||{})[p]:p>((S.carta||{}).v||0),misEv=()=>Object.keys(EV).map(Number).filter(p=>Cartas.NOMBRES[p]&&cartaEv(p));
-async function traeCartas(){if(!PID||OPOID!=='madrid')return;try{EV=(await servidorApi('/cartas',{})).cartas;localStorage.setItem('bm-ev',JSON.stringify(EV));paintTabs();descubreEv()}catch(e){}}
-// Una carta de evento recién ganada se enseña al estar en Hoy, sin pregunta ni otra ventana. Una vez por visita; si no se abre, espera en Perfil.
-function descubreEv(){const p=misEv().find(cartaNueva);if(!p||descubreEv.ya)return;
-  if(!cartasHay()||run||document.hidden||!enInicio()||document.querySelector('.modal,.maq-ov,#maq,.vbox,.fiesta,.hv,dialog'))return setTimeout(descubreEv,2000);
+async function traeCartas(aqui){if(!PID||OPOID!=='madrid')return;try{EV=(await servidorApi('/cartas',{})).cartas;localStorage.setItem('bm-ev',JSON.stringify(EV));paintTabs();descubreEv(aqui)}catch(e){}}
+// Una carta de evento recién ganada se enseña al estar en Hoy, sin pregunta ni otra ventana. Una vez por visita; si no se abre, espera en Perfil. aqui: acaba de publicar, y también vale la Comunidad.
+function descubreEv(aqui){clearTimeout(descubreEv.t);const p=misEv().find(cartaNueva);if(!p||descubreEv.ya&&!aqui)return;
+  if(!cartasHay()||run||document.hidden||!(enInicio()||aqui&&location.hash==='#comunidad'&&!app.querySelector('.com-f'))||document.querySelector('.modal,.maq-ov,#maq,.vbox,.fiesta,.hv,.ke,dialog')){descubreEv.t=setTimeout(descubreEv,2000,aqui);return}
   descubreEv.ya=true;abreCarta(cartaMia(p),true)}
 // va: cuántas de esas piezas se destapan a la vista, una tras otra
 const cartaPieza=(p,n,va=0)=>`<div class="kz" style="${cartaFondo(p)}" aria-hidden="true">${CARTA_ORDEN.map((_,i)=>{const j=CARTA_ORDEN.indexOf(i);return `<i class="${j>=n?'':j<n-va?'ya':'va'}"${va>1&&j<n&&j>=n-va?` style="animation-delay:${(.7+(j-n+va)*.16).toFixed(2)}s"`:''}></i>`}).join('')}</div>`;
@@ -1485,7 +1485,7 @@ function abreCarta(c,nueva){
   document.body.appendChild(d);d.showModal();requestAnimationFrame(mueve);
   if(mini&&!quieta&&e.animate){const r=e.getBoundingClientRect();e.animate([{transform:`translate(${mini.left+mini.width/2-r.left-r.width/2}px,${mini.top+mini.height/2-r.top-r.height/2}px) scale(${mini.width/r.width})`},{transform:'none'}],{duration:340,easing:'cubic-bezier(.16,1,.3,1)'})}
   // Encima de la imagen, la carta calculada en directo (cartas-motor.js); si el navegador no puede, se queda la imagen.
-  cartaMotor().then(m=>m(luz,c.p)).then(f=>{viva=f}).catch(e=>console.warn('carta',e));
+  cartaMotor().then(m=>m(luz,c.p,cartaImg)).then(f=>{viva=f}).catch(e=>console.warn('carta',e));
 }
 const cartaMotor=()=>cartaMotor.p??=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='cartas-motor.js?v='+APPV;s.onload=()=>ok(CartaViva);s.onerror=()=>{cartaMotor.p=null;s.remove();ko(new Error('sin motor'))};document.head.append(s)});
 const cartaMia=p=>({p,id:PID,n:NAME,ok:Cartas.aciertos(S),r:racha(madrid().key),v:RANKING.victorias(RK.docs).rayas.get(PID)||0});
@@ -2466,11 +2466,11 @@ function comNueva(){let g={};try{g=JSON.parse(lsGet('com-borrador'))||{}}catch(e
   app.innerHTML=`<div class="com"><button type="button" class="com-atras" id="comAtras">‹ Comunidad</button><form class="com-f"><div class="com-cab"><h2>Tu pregunta</h2></div>${comCampo(g,'q','Pregunta',160,2)}
   <fieldset><legend class="l">Respuestas, marca la correcta</legend>${[0,1,2].map(i=>`<div class="com-r"><input type="radio" name="c" value="${i}" aria-label="La respuesta ${i+1} es la correcta" ${String(g.c)===String(i)?'checked':''} required><input type="text" name="o${i}" maxlength="120" aria-label="Respuesta ${i+1}" value="${esc(g['o'+i]||'')}" autocomplete="off" required></div>`).join('')}</fieldset>
   ${comCampo(g,'porque','Por qué',300,3)}${comCampo(g,'ojo','Ojo (opcional)',200,1)}<label><span class="l">Tema</span><select name="t" required><option value="">Elige el tema</option>${[...Temas.COMUNIDAD,'Otro'].map(t=>`<option ${t===g.t?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
-  <p class="com-e" role="alert"></p><button class="com-pri">Publicar</button><p class="note">Una por semana. Publicarla suma como 3 aciertos para tu carta. Escríbela con tus palabras, sin copiar de manuales ni de academias.</p></form></div>`;
+  <p class="com-e" role="alert"></p><button class="com-pri">Publicar</button><p class="note">Una por semana. ${cartaEv(12)||OPOID!=='madrid'?'Publicarla suma como 3 aciertos para tu carta.':'Al publicarla ganas la carta Grafiti.'} Escríbela con tus palabras, sin copiar de manuales ni de academias.</p></form></div>`;
   window.scrollTo(0,0);const f=app.querySelector('.com-f'),datos=()=>Object.fromEntries(new FormData(f));comCuenta(f);
   const volver=()=>COM.d?comPinta():comunidad();document.getElementById('comAtras').onclick=volver;f.oninput=()=>{comCuenta(f);lsSet('com-borrador',JSON.stringify(datos()))};
   f.onsubmit=async e=>{e.preventDefault();const d=datos(),b=f.querySelector('.com-pri'),er=f.querySelector('.com-e');if(b.disabled)return;b.classList.add('va');b.disabled=true;b.textContent='Publicando…';er.textContent='';
-    try{const r=await comApi('/publicar',{tema:d.t,q:d.q,o:[d.o0,d.o1,d.o2],c:+d.c,porque:d.porque,ojo:d.ojo});lsSet('com-borrador','');COM.d.preguntas.unshift(r.pregunta);COM.men=0;aviso('Publicada');if(location.hash==='#comunidad'){comPinta();window.scrollTo(0,0)}comPuntos(r.pregunta.id)}
+    try{const r=await comApi('/publicar',{tema:d.t,q:d.q,o:[d.o0,d.o1,d.o2],c:+d.c,porque:d.porque,ojo:d.ojo});lsSet('com-borrador','');COM.d.preguntas.unshift(r.pregunta);COM.men=0;aviso('Publicada');if(location.hash==='#comunidad'){comPinta();window.scrollTo(0,0)}comPuntos(r.pregunta.id);setTimeout(traeCartas,1800,true)}
     catch(x){b.disabled=false;b.textContent='Publicar';er.textContent=x.message}}}
 let PANEL='personas';   // apartado abierto: se conserva al volver a pintar
 // Quién tiene los mazos de la plataforma. Si el servidor no responde, el botón no sale.
