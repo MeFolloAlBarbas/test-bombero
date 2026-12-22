@@ -178,6 +178,23 @@
     "937170042872850"
    ],
    "sustituidas": {}
+  },
+  {
+   "version": "1.2",
+   "fecha": "2026-12-22",
+   "tipo": "menor",
+   "motivo": "Notas de Pedro mientras estudia (22/12)",
+   "cuentas": {
+    "activas": 335
+   },
+   "añadidas": [],
+   "modificadas": [
+    "2368029452438483"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }

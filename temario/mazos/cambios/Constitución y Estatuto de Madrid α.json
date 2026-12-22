@@ -49,6 +49,23 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.3",
+   "fecha": "2026-12-22",
+   "tipo": "menor",
+   "motivo": "Notas de Pedro mientras estudia (22/12)",
+   "cuentas": {
+    "activas": 120
+   },
+   "añadidas": [],
+   "modificadas": [
+    "2879676653195389"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
