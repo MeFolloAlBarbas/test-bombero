@@ -7,6 +7,7 @@ import { atenderTest } from './test.js'; // /test: simulacros y preguntas por te
 import { atenderOpen } from './open.js'; // /open: el examen gratis del último sábado de cada mes
 import '../../dia.js'; // deja globalThis.Dia: las mismas reglas de horas que la web (antes que dia.js del servidor, que lo usa)
 import { atenderMonkey } from './monkey.js'; // /monkey: la sincronización de Monkey (antes en Firestore)
+import { atenderNotas } from './notas.js'; // /notas: lo que el dueño apunta para mejorar
 import { atenderCartas } from './cartas.js'; // /cartas: las que se ganan por entrar en una fecha
 import { atenderDia, SOLUCION } from './dia.js'; // /dia: responder la pregunta del día, tirada y comodines
 import '../../ranking.js'; // deja globalThis.Ranking: cuándo está abierto el desempate
@@ -86,6 +87,7 @@ export default {
     if (/^\/test(\/|$)/.test(url.pathname)) return atenderTest(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (/^\/open(\/|$)/.test(url.pathname)) return atenderOpen(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (/^\/dia(\/|$)/.test(url.pathname)) { const m = madrid(reloj()); return atenderDia(req, env, { fecha: m.fecha, hora: m.hora, ahora: reloj(), responder: (obj, status) => json(req, obj, status) }); }
+    if (url.pathname === '/notas') return atenderNotas(req, env, { ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (url.pathname === '/cartas') return atenderCartas(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (/^\/monkey(\/|$)/.test(url.pathname)) return atenderMonkey(req, env, { ahora: reloj(), responder: (obj, status) => json(req, obj, status), cabeceras: cabeceras(req) });
     if (/^\/mazos(\/|$)/.test(url.pathname)) return atenderMazos(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status), cabeceras: cabeceras(req) });
