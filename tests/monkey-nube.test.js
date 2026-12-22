@@ -2,7 +2,7 @@
 // (servidor/src/monkey.js) sobre SQLite, y Firestore simulado para el paso desde Firebase.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createSync} from '../monkey/sync.js';
+import {createSync,historialPorDias} from '../monkey/sync.js';
 import {getAll,getOne,putOne} from '../monkey/storage.js';
 
 // IndexedDB mínimo en memoria: lo justo para lo que usan sync.js y storage.js.
@@ -196,3 +196,24 @@ test('en la nube, lo estudiado sale a los 20 s de la última respuesta y, sin pa
   const esperas=[],st=globalThis.setTimeout,ya=Date.now;let ahora=ya();globalThis.setTimeout=(f,ms)=>{esperas.push(ms);return st(()=>{},0);};Date.now=()=>ahora;
   try{A.sync.schedule();for(let i=0;i<14;i++){ahora+=21_000;A.sync.schedule();}}finally{globalThis.setTimeout=st;Date.now=ya;}
   assert.equal(esperas[0],20_000);assert.ok(esperas.at(-1)<=6_000,'sin parar de estudiar también acaba saliendo: '+esperas.at(-1));});
+
+// El envío de los 20 s repasa las tarjetas a trozos para no parar la pantalla (22/12). «lento»: cada tarjeta hace una pausa.
+async function lento(f){const n=performance.now;let t=0;performance.now=()=>t+=20;try{return await f();}finally{performance.now=n;}}
+test('envío a trozos: lo que llega de otro dispositivo a mitad del repaso no se pisa con lo viejo',async t=>{const env={DB:d1().DB};
+  const enviado=[],nA=nubeDe(env,'uA'),A=await dispositivo(null,'A',(r,d)=>{if(r==='/envio')enviado.push(...Object.keys(d.e));return nA(r,d);}),B=await dispositivo(null,'B',nubeDe(env,'uB'));t.after(()=>{A.sync.stop();B.sync.stop();});
+  await A.sync.start();await B.sync.start();await espera();await A.estudia('a',T,3);await A.envia();await B.sync.resume();await espera();await B.carga();
+  await B.estudia('a',T+864e5,9);await B.envia();await A.estudia('b',T,5);
+  enviado.length=0;const st=globalThis.setTimeout;let llega=null,n=0;   // en la primera pausa entra lo de B; el repaso no sigue hasta que está puesto
+  globalThis.setTimeout=(f,ms)=>{if(ms===0&&!llega){n++;llega=A.sync.resume().then(()=>f());return 0;}return st(f,ms);};
+  try{await lento(()=>A.sync.flush(true,true));}finally{globalThis.setTimeout=st;}
+  assert.equal(n,1,'ha hecho pausas');assert.ok(enviado.includes('c:b'));assert.ok(!enviado.includes('c:a'),'la de B no se envía con lo viejo de aquí');assert.equal(A.tarjeta('a').nominalInterval,9);await A.envia();
+  await B.sync.resume();await espera();await B.carga();assert.equal(B.tarjeta('a').nominalInterval,9,'B conserva la suya');assert.equal(B.tarjeta('b').nominalInterval,5,'y recibe lo de A');});
+test('envío a trozos: al cerrar la página se acaba de un tirón, sin esperar a las pausas',async t=>{const env={DB:d1().DB};
+  const A=await dispositivo(null,'A',nubeDe(env,'uA'));t.after(()=>A.sync.stop());await A.sync.start();await espera();await A.envia();await A.estudia('a',T,4);
+  const st=globalThis.setTimeout;globalThis.setTimeout=(f,ms)=>ms===0?0:st(f,ms);   // las pausas no vuelven nunca, como al cerrar
+  try{await lento(async()=>{const x=A.sync.flush(true,true);await new Promise(setImmediate);await Promise.all([x,A.sync.flushNow()]);});}finally{globalThis.setTimeout=st;}
+  const B=await dispositivo(null,'B',nubeDe(env,'uB'));t.after(()=>B.sync.stop());await B.sync.start();await espera();await B.carga();assert.equal(B.tarjeta('a').nominalInterval,4);});
+test('el historial por días, sumando lo nuevo, queda igual que rehecho entero',()=>{const r=i=>({operationId:'o'+i,cardId:'c'+i%5,answeredAt:T+i*36e5,grade:'good',toPhase:'review',fromPhase:'new',intervalMs:864e5}),L=Array.from({length:60},(_,i)=>r(i)),c={reviews:L,settings:{}};
+  historialPorDias(c,'A');for(let i=60;i<90;i++){L.push(r(i));historialPorDias(c,'A');}
+  assert.deepEqual(historialPorDias(c,'A'),historialPorDias({...c,reviews:[...L]},'A'));
+  const antes=historialPorDias(c,'A');c.reviews=L.slice(0,-1);assert.notDeepEqual(historialPorDias(c,'A'),antes,'al deshacer se rehace');});

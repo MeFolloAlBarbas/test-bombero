@@ -80,10 +80,11 @@ const KEEP_IF_MISSING=new Set(['techoDia','scheduler','schedulerChosen','fsrsMax
 let memoHistorial=null;   // se rehace solo si cambia la lista de respuestas (se lee en cada envío y en cada recepción)
 const FASE={new:'n',learning:'l',relearning:'e',review:'r'};
 export function historialPorDias(cache,deviceId){const L=cache.reviews||[],tz=cache.settings?.timezone||'Europe/Madrid',m=memoHistorial;
-  if(m&&m.L===L&&m.n===L.length&&m.tz===tz&&m.dev===deviceId)return m.out;const dias={};
-  for(const r of L){if(!r.operationId||r.source||!r.answeredAt)continue;const d=localDayKey(r.answeredAt,tz);
+  const sigue=m&&m.L===L&&m.n<=L.length&&m.tz===tz&&m.dev===deviceId;if(sigue&&m.n===L.length)return m.out;const dias={};
+  for(const r of sigue?L.slice(m.n):L){   // al responder solo se añade al final: se suma lo nuevo sin rehacer el resto (22/12)
+    if(!r.operationId||r.source||!r.answeredAt)continue;const d=localDayKey(r.answeredAt,tz);
     (dias[d]||=[]).push([r.cardId,Math.round(r.answeredAt).toString(36),(r.grade||'good')[0],FASE[r.toPhase]||'',Math.round(Number(r.intervalMs)||0).toString(36),r.dueDay||'',FASE[r.fromPhase]||'']);}
-  const out={};for(const [d,x] of Object.entries(dias))out[`r:${d}:${deviceId}`]=x.sort((a,b)=>parseInt(a[1],36)-parseInt(b[1],36));
+  const out=sigue?{...m.out}:{};for(const [d,x] of Object.entries(dias))out[`r:${d}:${deviceId}`]=[...(out[`r:${d}:${deviceId}`]||[]),...x].sort((a,b)=>parseInt(a[1],36)-parseInt(b[1],36));
   memoHistorial={L,n:L.length,tz,dev:deviceId,out};return out;}
 export function settingsState(s){const o={};for(const k of SETTINGS_KEYS)o[k]=s[k];return clean(o);}
 const needsNote=n=>!n.generation||n.localContentOverride||n.contentReplacedAt;
@@ -141,8 +142,9 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   // La demo es un simulacro (Pedro, 19/12): sus tarjetas y respuestas se quedan en el dispositivo, sin enviarse ni gastar nube.
   const deDemo=(c,cache=getCache())=>!!cache.demo&&c.collectionId===cache.demo;
   let demoMemo=null;const demoIds=()=>{const c=getCache();if(demoMemo?.cards!==c.cards)demoMemo={cards:c.cards,ids:new Set(c.cards.filter(x=>deDemo(x,c)).map(x=>x.id))};return demoMemo.ids;};
-  function localStates(){const cache=getCache(),out={};
-    for(const c of cache.cards){if(deDemo(c,cache))continue;const st=cardState(c);if(!isPlainNew(st))out['c:'+c.id]=st;}
+  // Con «yield» en cada tarjeta: de un tirón (deUna) o a trozos (aTrozos), con las mismas cuentas.
+  function* pasosEstados(){const cache=getCache(),out={};
+    for(const c of cache.cards){if(deDemo(c,cache))continue;const st=cardState(c);if(!isPlainNew(st))out['c:'+c.id]=st;yield;}
     for(const d of cache.decks)out['d:'+d.id]=deckState(d);
     for(const n of cache.notes)if(needsNote(n))out['n:'+n.id]=noteState(n);
     out['s:config']=settingsState(cache.settings);
@@ -152,18 +154,25 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     for(const d of cache.daily)if(d.day>=since&&!d.remote)out[`y:${d.day}:${deviceId}`]=clean({r:d.responses,n:d.newIntroduced,l:d.longResponses});
     if(nube&&cache.historialCompleto)Object.assign(out,historialPorDias(cache.demo?{...cache,reviews:cache.reviews.filter(r=>!demoIds().has(r.cardId))}:cache,deviceId));   // a medio cargar, un día saldría incompleto
     return out;}
-  function changedStates(){const all=localStates(),changed={};for(const [k,s] of Object.entries(all)){const h=hash(JSON.stringify(s));if(meta.h[k]!==h)changed[k]=s;}
+  const deUna=g=>{let r;do r=g.next();while(!r.done);return r.value;},localStates=()=>deUna(pasosEstados()),changedStates=()=>deUna(pasosCambios());
+  // Cada 8 ms deja pasar a la pantalla: repasar 12.000 tarjetas de un tirón la paraba (22/12). Con prisa (al cerrar o esconder la página), de un
+  // tirón. Si entretanto se han recargado las tarjetas (algo de otro dispositivo), se rehace entero: a medias se podría enviar lo viejo como nuevo.
+  let soltar=null,prisa=false;
+  async function aTrozos(){const L=getCache().cards,g=pasosCambios();let r,t=performance.now();
+    while(!(r=g.next()).done)if(!prisa&&performance.now()-t>8){await new Promise(si=>{soltar=si;setTimeout(si,0);});soltar=null;t=performance.now();if(getCache().cards!==L)return changedStates();}
+    return r.value;}
+  function* pasosCambios(){const all=yield* pasosEstados(),changed={};for(const [k,s] of Object.entries(all)){const h=hash(JSON.stringify(s));if(meta.h[k]!==h)changed[k]=s;yield;}
     // Una tarjeta que vuelve a «nueva» (p. ej., al deshacer su primera respuesta) ya no aparece arriba: se envía con la marca NUEVA.
     // Solo si está aquí y es nueva de verdad (19/12, como Anki: que falte no es borrarla ni reiniciarla). Si falta un momento de la
     // memoria (al reimportar su mazo, con su colección desactivada…), no se envía nada: antes se enviaba vacía y la reiniciaba en todos.
-    const ya=new Set([hash('{}'),hash(JSON.stringify(NUEVA))]),aqui=new Set(getCache().cards.filter(c=>!deDemo(c)).map(c=>'c:'+c.id));
+    const ya=new Set([hash('{}'),hash(JSON.stringify(NUEVA))]),aqui=new Set(getCache().cards.filter(c=>!deDemo(c)&&(c.phase||'new')==='new').map(c=>'c:'+c.id));   // «new» ahora: a trozos, puede haberse respondido después de mirarla
     for(const k of Object.keys(meta.h))if(k.startsWith('c:')&&!(k in all)&&aqui.has(k)&&!ya.has(meta.h[k]))changed[k]=NUEVA;
     // Un día cuyas respuestas se han deshecho todas («Volver a como estaba») se envía vacío; solo si el historial ya está entero en memoria.
     const nada=hash('[]'),mio=':'+deviceId;if(getCache().historialCompleto)for(const k of Object.keys(meta.h))if(k.startsWith('r:')&&k.endsWith(mio)&&!(k in all)&&meta.h[k]!==nada)changed[k]=[];return changed;}
 
   // Enviar lo que ha cambiado (un documento por envío).
-  async function flush(force=false){if(stopped)return;if(flushing)return flushing;if(!force&&Date.now()-lastFlush<THROTTLE_MS){schedule();return;}
-    desde=0;flushing=(async()=>{try{await pulling;const changed=changedStates(),keys=Object.keys(changed);if(!keys.length)return;
+  async function flush(force=false,despacio=false){if(stopped)return;if(!despacio){prisa=true;soltar?.();}if(flushing)return flushing;prisa=!despacio;if(!force&&Date.now()-lastFlush<THROTTLE_MS){schedule();return;}
+    desde=0;flushing=(async()=>{try{await pulling;const changed=despacio?await aTrozos():changedStates(),keys=Object.keys(changed);if(stopped||!keys.length)return;
       if(!nube&&!meta.snapT&&!(await fs.getDoc(base)).exists()){await compact(true);return;}        // primera vez: se sube una foto completa
       if(nube&&!meta.enNube)return;   // aún no se ha subido lo de antes (lo hace traerNube al empezar)
       const now=Date.now(),m=Object.fromEntries(keys.map(k=>[k,Math.max(now,(meta.m[k]||0)+1)])),parts=splitBySize(keys.map(k=>[k,{s:changed[k],m:m[k]}]),nube?ENVIO_NUBE:MAX_BYTES);   // m siempre sube, aunque el reloj del otro dispositivo vaya adelantado
@@ -179,7 +188,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   // estudiar, cada 5 minutos como mucho desde lo primero sin enviar.
   let desde=0;
   function schedule(ms){if(stopped)return;clearTimeout(timer);if(nube&&ms==null){desde||=Date.now();ms=Math.max(0,Math.min(PAUSA,desde+THROTTLE_MS-Date.now()));}
-    timer=setTimeout(()=>flush(true),ms??Math.max(5_000,THROTTLE_MS-(Date.now()-lastFlush)));}
+    timer=setTimeout(()=>flush(true,true),ms??Math.max(5_000,THROTTLE_MS-(Date.now()-lastFlush)));}
 
   // Aplicar estados remotos con la regla de «gana lo más reciente».
   async function applyEntries(entries){const cache=getCache(),current=localStates(),cardsById=new Map(cache.cards.map(c=>[c.id,c]));
