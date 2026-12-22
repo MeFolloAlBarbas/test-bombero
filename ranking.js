@@ -16,7 +16,10 @@
     const w = {};
     for (const k in S.daily) {
       const m = lunes(k), d = S.daily[k], s = w[m] = w[m] || { neta: 0, resp: 0, ok: 0, ans: {} };
-      for (const e of Object.values(d)) { const q = byId(e.id); if (q) s.ans[e.id] = root.Dia.codigo(e, q); }
+      for (const e of Object.values(d)) {
+        const q = byId(e.id); if (q) s.ans[e.id] = root.Dia.codigo(e, q);
+        if (e.a != null && (!q || root.Dia.sinSolucion(q))) s.falta = true;   // sin su solución no se sabe el resultado: esta semana aún no se puede mandar
+      }
       s.ok += root.Dia.aciertosDia(d, byId);
       s.neta = Math.round((s.neta + root.Dia.netasDia(d, byId)) * 100) / 100;
       s.resp += Object.keys(d).length;
@@ -82,7 +85,7 @@
     // Tu fila, con lo que acabas de responder aunque el envío aún no haya llegado; si la nube trae más respuestas tuyas (otro
     // dispositivo), manda la nube. Solo la semana en curso: las cerradas y las filas de otros no se tocan.
     function conMiFila(docs, m, { id, n, semana }) {
-      if (m !== actual() || !semana || !semana.resp) return docs;
+      if (m !== actual() || !semana || !semana.resp || semana.falta) return docs;
       const i = docs.findIndex(d => d.id === id);
       if (i < 0) return [...docs, { id, n, w: { [m]: semana } }];
       const nube = docs[i].w && docs[i].w[m];
@@ -103,7 +106,7 @@
     // campos: [[ruta, valor]] para actualizar el documento; nuevo: el documento entero, si aún no existe.
     function envio(id, nombre, w, c) {   // c: su carta de prestigio (cartas.js), si la hay
       const n = ahora(), cur = actual(), ant = suma(cur, -7), abiertas = {};
-      for (const k in w || {}) if (k >= cur && w[k]) abiertas[k] = w[k];
+      for (const k in w || {}) if (k >= cur && w[k] && !w[k].falta) abiertas[k] = w[k];
       const des = n.key === cur && n.hour < 9 && w && w[ant] && w[ant].des, vale = !!(des && des.fin);
       return {
         campos: [[['p', id, 'nombre'], nombre], ...(c ? [[['p', id, 'c'], c]] : []), ...Object.keys(abiertas).map(k => [['p', id, 'weeks', k], abiertas[k]]), ...(vale ? [[['p', id, 'weeks', ant, 'des'], des]] : [])],

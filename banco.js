@@ -14,7 +14,8 @@
   // Junta lo guardado con lo que manda el servidor: las preguntas nuevas sustituyen a las de igual id; el plan, el del servidor.
   function fusionar(prev, x) {
     const m = new Map((valida(prev) ? prev.d : []).map(q => [q.id, q]));
-    for (const q of (x && x.banco) || []) m.set(q.id, q);
+    // /datos manda las de hoy sin solución: si aquí ya se tenía (porque se respondió), se queda.
+    for (const q of (x && x.banco) || []) { const a = m.get(q.id); m.set(q.id, a && a.c != null && q.c == null ? { ...a, ...q } : q); }
     const d = [...m.values()], p = (x && x.plan) || {};
     return { d, p, hoy: x.hoy, c: x.c, g: firma(d, p, x.c) };
   }
@@ -47,7 +48,7 @@
       if (!valida(c)) c = null;
       if (c && cubre(c, ahora())) { actual = c; origen = 'copia'; mostrado = true; avisar(c, 'inicio'); }
       try {
-        const n = fusionar(c, await pedir(c));
+        const x = await pedir(c), n = fusionar(actual || c, x);   // actual: mientras tanto puede haber llegado algo por «anadir»
         const cambia = !actual || n.g !== actual.g;
         actual = n; origen = 'servidor';
         if (cambia) guardar(n);
@@ -71,12 +72,20 @@
 
     // Preguntas que llegan por otro camino (20/12: las pasadas que respondió esta persona, /dia/mias): se juntan con la copia igual.
     function anadir(banco) {
-      if (!actual || !banco || !banco.length) return;
+      if (!actual) return false;
+      if (!banco || !banco.length) return true;
       actual = fusionar(actual, { banco, plan: actual.p, hoy: actual.hoy, c: actual.c });
-      guardar(actual); avisar(actual, 'actualizado');
+      guardar(actual); avisar(actual, 'actualizado'); return true;
     }
 
-    return { arrancar, refrescar, anadir, estado: () => ({ datos: actual, origen, reintentando: t !== null }) };
+    // Soluciones que da el servidor al responder: {id: {c, que, porque…}}. Se quedan en la copia, también para mañana.
+    function resolver(sol) {
+      if (!actual || !sol) return;
+      let algo = false; for (const q of actual.d) if (sol[q.id]) { Object.assign(q, sol[q.id]); algo = true; }
+      if (algo) guardar(actual);
+    }
+
+    return { arrancar, refrescar, anadir, resolver, estado: () => ({ datos: actual, origen, reintentando: t !== null }) };
   }
 
   root.Banco = { REINTENTO, fusionar, cubre, crear };

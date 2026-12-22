@@ -20,7 +20,10 @@
   // Entrada guardada: {id, a, wa?, esc?, sab?}. a = opción elegida, o null si fue en blanco
   // o si el escudo la salvó (entonces wa guarda la opción que se eligió de verdad).
   const enBlanco = a => a === null || a === undefined;
-  const puntos = (a, q) => (enBlanco(a) ? 0 : a === q.c ? 1 : -0.33);
+  // Desde el 19/12 la solución solo llega al responder: una pregunta puede estar en el dispositivo sin ella. Entonces no se sabe si acertó
+  // (22/12: se comparaba con «nada» y salía todo en rojo).
+  const sinSolucion = q => enBlanco(q.c);
+  const puntos = (a, q) => (enBlanco(a) || sinSolucion(q) ? 0 : a === q.c ? 1 : -0.33);
 
   // La entrada que se guarda al responder una hora (18/12: antes la armaba index.html). opcion: la elegida, o null en blanco.
   // Con escudo comprado (escudo: true), un fallo vale 0: se guarda a:null y la opción real en wa. sab: quién la saboteó.
@@ -36,17 +39,17 @@
   }
 
   // Devuelve todo lo que una pantalla necesita saber de una hora respondida (o no).
-  //   clase: 'ok' acierto · 'ko' fallo · 'bl' en blanco o salvada por el escudo · 'no' sin responder
+  //   clase: 'ok' acierto · 'ko' fallo · 'bl' en blanco o salvada por el escudo · 'pe' respondida, falta la solución · 'no' sin responder
   function resultado(e, q) {
     if (!e || !q) return { hecha: !!e, clase: 'no', puntos: 0, etiqueta: 'Sin responder', escudo: false, tu: undefined };
     const escudo = e.wa !== undefined;
     const blanco = enBlanco(e.a);
-    const clase = escudo || blanco ? 'bl' : e.a === q.c ? 'ok' : 'ko';
+    const clase = escudo || blanco ? 'bl' : sinSolucion(q) ? 'pe' : e.a === q.c ? 'ok' : 'ko';
     return {
       hecha: true,
       clase,
       puntos: escudo ? 0 : puntos(e.a, q),
-      etiqueta: escudo ? 'Escudo' : blanco ? 'En blanco' : clase === 'ok' ? '+1' : '−0,33',
+      etiqueta: escudo ? 'Escudo' : blanco ? 'En blanco' : clase === 'pe' ? 'Respondida' : clase === 'ok' ? '+1' : '−0,33',
       escudo,
       tu: escudo ? e.wa : e.a,
     };
@@ -104,7 +107,7 @@
 
   root.Dia = {
     HORAS, HX, horas, abre, etiquetaHora, indiceHora, idDeHora,
-    puntos, resultado, responder, codigo,
+    puntos, sinSolucion, resultado, responder, codigo,
     clasesDia, netasDia, aciertosDia, diaHecho, diaPerfecto,
     parse, keyOf, dow, lunes, diasSemana, racha,
     OPEN, PRIMER_OPEN, sabadoOpen, esOpen, proximoOpen,

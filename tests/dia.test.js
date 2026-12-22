@@ -89,3 +89,11 @@ test('responder una hora: la entrada que se guarda, con escudo y sin segunda res
   assert.equal(r({ '2026-12-18': { 10: { id: 'q1', a: 1 } } }, { opcion: 2 }), null, 'ya respondida (aquí o en otro dispositivo)');
   assert.equal(Dia.resultado(r({}, { opcion: 1, escudo: true }), { c: 2 }).clase, 'bl');
 });
+
+test('respondida sin la solución en el dispositivo: ni acierto ni fallo (22/12: salía todo en rojo)', () => {
+  const q = { id: 7 }, e = { id: 7, a: 1 };
+  assert.deepEqual([D.resultado(e, q).clase, D.resultado(e, q).puntos, D.resultado(e, q).etiqueta], ['pe', 0, 'Respondida']);
+  assert.equal(D.netasDia({ 9: e }, () => q), 0);
+  assert.equal(D.resultado({ id: 7, a: null }, q).clase, 'bl');
+  assert.equal(D.resultado(e, { id: 7, c: 1 }).clase, 'ok');
+});

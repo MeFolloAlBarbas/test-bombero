@@ -531,7 +531,7 @@ iframe{color-scheme:normal}
 b.neg,.hd-sem h3 b.neg{color:var(--kot)}
 .hd-dots{display:grid;grid-template-columns:repeat(6,6px);gap:3px;margin-top:2px}
 .hd-dots i{width:6px;height:6px;border-radius:2px;background:var(--card)}
-.hd-dots i.ok{background:var(--okl)}.hd-dots i.ko{background:var(--kol)}.hd-dots i.bl{background:var(--mut);opacity:.55}.hd-dots i.no{background:var(--line)}
+.hd-dots i.ok{background:var(--okl)}.hd-dots i.ko{background:var(--kol)}.hd-dots i.bl{background:var(--mut);opacity:.55}.hd-dots i.no{background:var(--line)}.hd-dots i.pe{background:var(--mut);opacity:.3}
 .hd-dots.big{display:flex;gap:4px;justify-content:center;margin:0 0 16px}.hd-dots.big i{width:18px;height:6px;border-radius:3px}
 .hd-ley{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:6px 0 4px;font-size:12.5px;color:var(--mut)}
 .hd-ley span{display:inline-flex;align-items:center;gap:5px}.hd-ley i{width:8px;height:8px;border-radius:2px;display:inline-block;background:var(--card)}
@@ -729,6 +729,7 @@ header .tabs a[aria-current],.terr-seg button[aria-selected=true]{background:var
 .tira i{display:block;width:100%;height:calc(28px*var(--k,1));border-radius:6px;border:1px solid var(--line)}
 .tira .ok i{background:color-mix(in srgb,var(--okl) 85%,transparent);border-color:transparent}
 .tira .ko i{background:color-mix(in srgb,var(--kol) 85%,transparent);border-color:transparent}
+.tira .pe i{background:color-mix(in srgb,var(--mut) 35%,transparent);border-color:transparent}
 .tira .bl i{background:color-mix(in srgb,var(--mut) 45%,transparent);border-color:transparent}
 .tira .ya i{border-style:dashed}
 .tira .sig{color:var(--ink);font-weight:800}
@@ -820,7 +821,7 @@ html.hv-on{overflow:hidden}
 .hv-h{flex:none;font:800 18px var(--bc);font-variant-numeric:tabular-nums;white-space:nowrap}
 .hv-tag{font:700 12px var(--bc);letter-spacing:.08em;text-transform:uppercase;color:var(--nvac);background:var(--nvacb);padding:3px 9px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .hv-res{margin-left:auto;font:800 15px var(--bc);padding:3px 9px;border-radius:999px;white-space:nowrap}
-.hv-res.ok{color:var(--okt);background:var(--okb)}.hv-res.ko{color:var(--kot);background:var(--kob)}.hv-res.bl{color:var(--mut);background:var(--card)}
+.hv-res.ok{color:var(--okt);background:var(--okb)}.hv-res.ko{color:var(--kot);background:var(--kob)}.hv-res:is(.bl,.pe){color:var(--mut);background:var(--card)}
 .hv-top .bm{margin:0}
 .hv-x{flex:none;width:40px;height:40px;min-height:0;display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:var(--card);color:var(--mut);cursor:pointer}
 .hv-c{overflow:auto;padding:10px 16px 4px;overscroll-behavior:contain}
@@ -1173,12 +1174,20 @@ function merge(r){if(!r)return;Object.assign(S,Progreso.fusionar(S,r))}
 // Soluciones de las preguntas de hoy ya respondidas (19/12): /datos no las trae hasta mañana. Se guardan solo las de hoy.
 function ponSol(m){let G={};try{G=JSON.parse(localStorage.getItem('bm-sol')||'{}')}catch(e){}const hoy=madrid().key;if(G.dia!==hoy)G={dia:hoy,s:{}};
   if(m){Object.assign(G.s,m);try{localStorage.setItem('bm-sol',JSON.stringify(G))}catch(e){}}
-  for(const id in G.s){const q=byId(+id)||byId(id);if(q)Object.assign(q,G.s[id])}}
+  for(const id in G.s){const q=byId(+id)||byId(id);if(q)Object.assign(q,G.s[id])}
+  if(m)BANCO.resolver(m);reparaAciertos()}
+// Respuestas a las que aún les falta la solución en este dispositivo (o la pregunta entera, si son de esta semana o la pasada): sus días.
+function sinResolver(){const L=[],w=keyOf(parse(monday(madrid().key))-7*864e5);for(const k in S.daily)for(const h in S.daily[k]){const q=byId(S.daily[k][h].id);if(q?Dia.sinSolucion(q):k>=w)L.push(k)}return L.sort()}
+// Al llegar soluciones que faltaban, se repinta lo que esté a la vista y se manda el resultado bueno al ranking.
+function alResolver(){if(HV)pintaHora(HV.k,HV.h,2);if(!run&&(enInicio()||location.hash.startsWith('#dia-')||location.hash==='#historial'))render();pushRank()}
+// 20-22/12: con la pregunta sin solución delante, un acierto se apuntó como fallo. Se corrige cuando se sabe la buena.
+function reparaAciertos(){for(const k in S.daily)if(k>='2026-12-20')for(const e of Object.values(S.daily[k])){const q=byId(e.id),s=q&&S.stats[q.id];
+  if(s&&!s.ok&&!Dia.sinSolucion(q)&&e.a===q.c){S.stats[q.id]={ok:1,ko:Math.max(0,s.ko-1)};S.fallos=(S.fallos||[]).filter(x=>x!==q.id)}}}
 // Lo de hoy que está en el servidor: las respuestas dadas en otros dispositivos, con su solución, y los 50/50 gastados.
-async function traeDia(){if(!PID)return;try{const d=await diaApi('');if(d.hoy!==madrid().key)return;ponSol(d.sol);
+async function traeDia(){if(!PID)return;try{const d=await diaApi('');if(d.hoy!==madrid().key)return;const antes=sinResolver().length;ponSol(d.sol);const mejor=sinResolver().length<antes;
   let cambia=false;for(const h in d.e)if(!(S.daily[d.hoy]||{})[h]){S.daily[d.hoy]=Object.assign({},S.daily[d.hoy],{[h]:d.e[h]});cambia=true}
   for(const k in d.tach)if(!(S.tach||{})[k]){S.tach=Object.assign({},S.tach,{[k]:d.tach[k]});cambia=true}
-  if(cambia){save();if(!run&&enInicio())render()}}catch(e){}}
+  if(cambia)save();if(cambia||mejor)alResolver()}catch(e){}}
 // Una sola vez por perfil (19/12): las tiradas, los comodines gastados y las respuestas de esta semana pasan al servidor.
 async function traspasoDia(){if(!PID||lsGet('dia-tr')===PID)return;const lun=monday(madrid().key),daily={};for(const k in S.daily)if(k>=lun)daily[k]=S.daily[k];
   try{await diaApi('/traspaso',{tir:S.tir||{},gasto:S.gasto||{},daily});lsSet('dia-tr',PID)}catch(e){}}
@@ -1187,8 +1196,11 @@ async function historiaDia(){if(!PID||lsGet('dia-hi')===PID)return;const daily={
   try{await diaApi('/historia',{daily});lsSet('dia-hi',PID)}catch(e){}}
 // Las preguntas pasadas que respondiste, enteras (20/12): /datos ya solo trae las de hoy. Se piden una vez al día, o si hay correcciones nuevas.
 async function traeMias(){if(!PID)return;const hoy=madrid().key,c=String(BANCO.estado().datos?.c??''),[p,dia,cm]=lsGet('mias').split('|'),mio=p===PID;
-  if(mio&&dia===hoy&&cm===c)return;
-  try{const d=await diaApi('/mias?desde='+(mio?dia:'')+(mio&&cm?'&c='+cm:''));lsSet('mias',PID+'|'+d.hasta+'|'+d.c);BANCO.anadir(d.banco)}catch(e){}}
+  // Si falta alguna de un día anterior, se pide desde ese día aunque hoy ya se haya pedido (como mucho cada 10 min).
+  const f=sinResolver().find(k=>k<hoy),falta=f&&Date.now()-(traeMias.t||0)>6e5;
+  if(mio&&dia===hoy&&cm===c&&!falta)return;traeMias.t=Date.now();
+  try{const antes=sinResolver().length,d=await diaApi('/mias?desde='+(mio?(f&&f<dia?f:dia):'')+(mio&&cm?'&c='+cm:''));
+    if(BANCO.anadir(d.banco)){lsSet('mias',PID+'|'+d.hasta+'|'+d.c);if(sinResolver().length<antes)alResolver()}}catch(e){}}
 const lsGet=k=>{try{return localStorage.getItem(LS+'-'+k)||''}catch(e){return ''}};
 const lsSet=(k,v)=>{try{v?localStorage.setItem(LS+'-'+k,v):localStorage.removeItem(LS+'-'+k)}catch(e){}};
 let PID='';
@@ -1912,7 +1924,7 @@ function pintaHora(k,h,dir){const ov=document.getElementById('hv');if(!ov)return
   const CHL='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',CHR='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
   const hj=ov.querySelector('.hv-hoja');hj.setAttribute('aria-label',`Pregunta de las ${hlab(h)}`);
   hj.innerHTML=`<div class="hv-top"><span class="hv-h">${k===madrid().key?'':diaCorto(k)+' · '}${hlab(h)}</span><span class="hv-tag">${esc(q.t)}</span><span class="hv-res ${cls}">${res}</span>${bmBtn(q.id)}<button type="button" class="hv-x" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-  <div class="hv-c${dir?(dir<0?' ent-d':' ent-i'):''}"><p class="enun">${esc(q.q)}</p>${qimg(q)}${(de.sab&&q.o4?[0,1,2,3]:[0,1,2]).map(o=>`<div class="op rv ${o===q.c?'okc':o===ch?'koc':''}" data-o="${o}"><span class="ot">${esc(OT(q,o))}</span></div>`).join('')}
+  <div class="hv-c${dir&&dir!==2?(dir<0?' ent-d':' ent-i'):''}"><p class="enun">${esc(q.q)}</p>${qimg(q)}${(de.sab&&q.o4?[0,1,2,3]:[0,1,2]).map(o=>`<div class="op rv ${o===q.c?'okc':o===ch&&!Dia.sinSolucion(q)?'koc':''}" data-o="${o}"><span class="ot">${esc(OT(q,o))}</span></div>`).join('')}
   <div class="hv-ex">${expl(q)}</div></div>
   <div class="hv-nav"><button type="button" class="hv-pv" aria-label="Pregunta anterior"${pv?'':' disabled'}>${CHL}</button><ol class="tira mini" aria-hidden="true">${hs.map((x,i)=>`<li class="${rs[i]==='no'?'fu':rs[i]}${x===h?' sel':''}"><i></i></li>`).join('')}</ol><button type="button" class="hv-nx" aria-label="Pregunta siguiente"${nx?'':' disabled'}>${CHR}</button></div>`;
   hj.querySelector('.hv-x').onclick=()=>ov._cerrar();
@@ -2053,7 +2065,7 @@ function day(k){
     if(!q)return `<div class="slot lk"><div class="sh"><span class="hr">${hlab(h)}</span><span class="st lk">Sin publicar</span></div></div>`;
     let state,cls='';
     const de=(S.daily[k]||{})[h]||{};
-    if(s.done){const R=Dia.resultado((S.daily[k]||{})[h],q);state=R.etiqueta;cls={ok:'okr',ko:'kor',bl:'bl'}[R.clase]}
+    if(s.done){const R=Dia.resultado((S.daily[k]||{})[h],q);state=R.etiqueta;cls={ok:'okr',ko:'kor',bl:'bl',pe:'bl'}[R.clase]}
     else if(locked){state='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Aún cerrada" style="vertical-align:-2px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';cls='lk'}
     else if(today){state='Pendiente';cls='pd'}
     else{state='Sin responder';cls='bl'}
@@ -2061,7 +2073,7 @@ function day(k){
     if(locked)return `<div class="slot lk" data-r="lk"><div class="sh">${head}</div></div>`;
     if(today&&!s.done)return `<div class="slot" data-r="pd"><div class="sh">${head}</div></div>`;
     return `<details class="slot" data-q="${q.id}" data-r="${cls}" id="h${h}"><summary class="sh">${head}</summary><div class="qhead2"><p class="sq" style="margin:0">${esc(q.t)}</p>${bmBtn(q.id)}</div><p class="enun">${esc(q.q)}</p>${qimg(q)}
-      ${de.sab?`<div style="margin:0 0 12px">${avCom('chulito',`Chulito de <b>${esc(de.sab)}</b>`,'Tenía 4 opciones')}</div>`:''}${(()=>{const ch=s.a!==null&&s.a!==undefined?s.a:de.wa;return (de.sab&&q.o4?[0,1,2,3]:[0,1,2]).map(o=>`<div class="op rv ${o===q.c?'okc':o===ch?'koc':''}" data-o="${o}"><span class="ot">${esc(OT(q,o))}</span></div>`).join('')})()}${expl(q)}</details>`;
+      ${de.sab?`<div style="margin:0 0 12px">${avCom('chulito',`Chulito de <b>${esc(de.sab)}</b>`,'Tenía 4 opciones')}</div>`:''}${(()=>{const ch=s.a!==null&&s.a!==undefined?s.a:de.wa;return (de.sab&&q.o4?[0,1,2,3]:[0,1,2]).map(o=>`<div class="op rv ${o===q.c?'okc':o===ch&&!Dia.sinSolucion(q)?'koc':''}" data-o="${o}"><span class="ot">${esc(OT(q,o))}</span></div>`).join('')})()}${expl(q)}</details>`;
   }).join('');
   const rs=dayRes(k),nOk=rs.filter(x=>x==='ok').length,nKo=rs.filter(x=>x==='ko').length,nBl=rs.filter(x=>x==='bl').length,prev=diaVecino(k,-1),next=diaVecino(k,1),nt=netaDay(k);
   const CH=d=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d<0?'m15 18-6-6 6-6':'m9 18 6-6-6-6'}"/></svg>`;
@@ -2109,11 +2121,11 @@ function history(){
 function tarjetasLista(){
   const vistos=new Set(),L=[];
   for(const k of Object.keys(S.daily).sort().reverse())for(const h of Object.keys(S.daily[k]).sort((a,b)=>b-a)){
-    const d=S.daily[k][h],q=byId(d.id);if(!q||q.fuera||vistos.has(q.id))continue;   // fuera: ya no entra en el temario (bases del 18/12/2026)
+    const d=S.daily[k][h],q=byId(d.id);if(!q||q.fuera||Dia.sinSolucion(q)||vistos.has(q.id))continue;   // fuera: ya no entra en el temario (bases del 18/12/2026)
     const tu=Dia.resultado(d,q).tu;if(tu===q.c)continue;
     vistos.add(q.id);L.push({q,tu,k,t:parse(k)+(+h)*36e5,g:guardada(q.id)})}
   const resp={};for(const k in S.daily)for(const h in S.daily[k]){const d=S.daily[k][h];resp[d.id]=d.wa!==undefined?d.wa:d.a}
-  for(const id in S.guard||{}){const t=S.guard[id];if(t<=0||vistos.has(+id))continue;const q=byId(+id);if(!q||q.fuera)continue;
+  for(const id in S.guard||{}){const t=S.guard[id];if(t<=0||vistos.has(+id))continue;const q=byId(+id);if(!q||q.fuera||Dia.sinSolucion(q))continue;
     if(!(q.id in resp)&&pendienteHoyOFuturo(q.id))continue;vistos.add(q.id);L.push({q,tu:resp[q.id],t,g:true,nr:!(q.id in resp)})}
   return L.sort((a,b)=>b.t-a.t)}
 const TJ={idx:0};
@@ -2615,7 +2627,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('.tx');if(!b)return;co
   on?DESC.add(k):DESC.delete(k);b.setAttribute('aria-pressed',on);b.previousElementSibling.classList.toggle('des',on)});
 function start(mode,qs,ctx){const sab=mode==='dia'&&SAB.length&&qs[0]&&qs[0].o4?SAB[0]:null;run={mode,ctx,sab,qs:qs.map(q=>({q,ord:barajaFija(sab?[0,1,2,3]:[0,1,2],q.id+'|'+PID+'|'+(ctx&&ctx.k||''))})),i:0,ans:[],net:0};homeBtn.hidden=true;show()}
 
-function expl(q){return `
+function expl(q){if(Dia.sinSolucion(q))return '<p class="src" role="status">Tu respuesta está guardada. La solución llega en cuanto haya conexión con el servidor.</p>';return `
   <div class="sec2 q"><h4>Qué es</h4>${q.que}</div>
   <div class="sec2 p"><h4>Por qué</h4>${q.porque}</div>
   <div class="sec2 o"><h4>Ojo</h4>${q.ojo}</div>
@@ -2853,7 +2865,7 @@ async function answer(o){
     const bs=app.querySelectorAll('#ops .op,#blank');r.va=true;bs.forEach(b=>b.disabled=true);
     let x;try{x=await diaApi('/responder',{dia:k,hora:h,o,...(r.sab?.fromName?{sab:r.sab.fromName}:{})})}
     catch(e){r.va=false;if(run!==r)return;bs.forEach(b=>b.disabled=false);aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento');return}
-    ponSol({[q.id]:x.sol});
+    ponSol({[q.id]:x.sol});Object.assign(q,x.sol);   // q puede no ser ya la del banco, si se recargó con la pregunta delante
     if(run!==r)return;
     {const cw=document.getElementById('cw');if(cw)cw.remove()}
     if(x.ya){S.daily[k]=Object.assign({},S.daily[k],{[h]:x.e});save();aviso('Ya la respondiste en otro dispositivo');go('dia-'+k);return}

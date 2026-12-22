@@ -163,3 +163,18 @@ test('una copia de antes de apuntar las correcciones se pide entera una vez', as
   await b.arrancar(); await b.refrescar();
   assert.deepEqual(pedidos, [[null], [DIA, 0]]);
 });
+
+test('la solución ya recibida no se pierde al recargar /datos, que la manda sin ella, y se guarda en la copia (22/12)', async () => {
+  const m = montaje(); await m.banco.arrancar();
+  m.banco.resolver({ q0: { c: 2, que: 'Qué' } });
+  await Promise.resolve(); await Promise.resolve();
+  assert.equal(m.guardadas.at(-1).d.find(q => q.id === 'q0').c, 2);
+  m.st.hora = 13; await m.banco.refrescar();
+  const q = m.banco.estado().datos.d.find(x => x.id === 'q0');
+  assert.deepEqual([q.c, q.que, q.q], [2, 'Qué', 'Pregunta q0']);
+});
+
+test('añadir antes de tener datos dice que no, para volver a pedirlo', async () => {
+  const m = montaje(); assert.equal(m.banco.anadir([{ id: 'x', c: 0 }]), false);
+  await m.banco.arrancar(); assert.equal(m.banco.anadir([{ id: 'x', c: 0 }]), true);
+});

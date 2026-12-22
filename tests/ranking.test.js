@@ -180,3 +180,11 @@ test('las semanas salen del progreso: netas, respuestas, aciertos y el escudo si
   const q=new Map([1,2,3,4].map(id=>[id,{id,c:0}])),S={daily:{'2026-12-01':{9:{id:1,a:0},10:{id:2,a:1}},'2026-12-05':{9:{id:3,a:null},10:{id:4,a:null,wa:2}}},des:{[M]:des(3),'2026-12-07':des(1)}};
   assert.deepEqual(Ranking.semanas(S,id=>q.get(id)),{[M]:{neta:.67,resp:4,ok:1,ans:{1:'o',2:'x1',3:'b',4:'b'},des:des(3)}});
   assert.equal(Ranking.aciertos({neta:21.34,resp:24}),22);assert.equal(Ranking.aciertos({neta:1,resp:2,ok:1}),1);});
+
+test('una semana con respuestas sin su solución no se manda ni tapa la de la nube (22/12: se mandaban como fallos)',()=>{
+  const S={daily:{'2026-12-01':{9:{id:1,a:0},10:{id:2,a:1}}}},w=Ranking.semanas(S,id=>id===1?{id,c:0}:{id});
+  assert.equal(w[M].falta,true);assert.equal(w[M].neta,1);
+  assert.deepEqual(envio('2026-12-02',12,w).paths,['p/pid1/nombre']);
+  const docs=[{id:'pid1',n:'Ana',w:{[M]:{neta:2,resp:2}}}];assert.equal(en('2026-12-02').conMiFila(docs,M,{id:'pid1',n:'Ana',semana:w[M]}),docs);
+  assert.equal(Ranking.semanas(S,()=>undefined)[M].falta,true,'tampoco si falta la pregunta entera');
+  assert.equal(Ranking.semanas(S,id=>({id,c:0}))[M].falta,undefined);});

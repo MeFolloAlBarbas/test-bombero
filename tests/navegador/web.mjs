@@ -162,6 +162,18 @@ await paso('responder las preguntas del día y salir en el ranking',async()=>{fo
   await pulsa('opción buena');await g.waitForFunction(()=>/\+1 neta/.test(document.querySelector('#app').innerText));assert.match(await d.texto('#app'),/Recuerda esto/);
   await pulsa('siguiente pregunta');await g.waitForFunction(()=>/inventada 2/.test(document.querySelector('#app').innerText));await pulsa('opción mala uno');await g.waitForTimeout(700);
   assert.match(await d.ve('#ranking'),/Persona 0.*Persona 1/i);assert.match(await d.ve('#repaso-tj'),/inventada 2/,'el fallo sale en Fallos');sinErrores();await g.context().close();});
+await paso('en otro dispositivo y al día siguiente, los aciertos salen en verde y con su explicación',async()=>{
+  const clases=d=>d.g.evaluate(()=>[...document.querySelectorAll('.tira:not(.mini) li')].slice(0,2).map(x=>x.className)),bien=['ok','ko'],puntos=()=>nube.D.get('rk/todo').p[pid].weeks['2026-12-14'].neta;let pid;
+  const d2=await Dispositivo.abre('día en el PC',{width:1280,height:800},{hora:'2026-12-16T12:35:00+01:00'});DIA.caido=true;assert.equal(await d2.entra('3333','Bea Prueba'),'');pid=await d2.g.evaluate(()=>localStorage.getItem('bm-test-v1-pid'));const antes=puntos();
+  await d2.g.evaluate(()=>{const m=document.querySelectorAll('#maq,.modal');m.forEach(x=>x.remove());location.hash='#dia-2026-12-16'});await d2.g.waitForSelector('#dRows');
+  const sin=await d2.g.evaluate(()=>({r:[...document.querySelectorAll('.hd-dots.big i')].slice(0,2).map(x=>x.className),t:document.querySelector('#dRows').textContent}));
+  assert.deepEqual(sin.r,['pe','pe'],'sin la solución no es ni acierto ni fallo');assert.doesNotMatch(sin.t,/undefined/);
+  await d2.visible(false);assert.equal(puntos(),antes,'no se mandan puntos falsos al ranking');
+  DIA.caido=false;await d2.visible(true);await d2.g.waitForFunction(()=>document.querySelector('.hd-dots.big i')?.className==='ok');
+  const con=await d2.g.evaluate(()=>({r:[...document.querySelectorAll('.hd-dots.big i')].slice(0,2).map(x=>x.className),t:document.querySelector('#dRows').textContent}));assert.deepEqual(con.r,bien);assert.match(con.t,/Recuerda esto/);
+  // Al recargar /datos (que las manda sin solución) y al día siguiente, siguen bien.
+  await d2.g.evaluate(()=>localStorage.removeItem('bm-sol'));await d2.g.reload();await d2.g.waitForTimeout(2500);assert.deepEqual(await d2.g.evaluate(()=>[...document.querySelectorAll('.hd-dots.big i')].slice(0,2).map(x=>x.className)),bien,'tras recargar');
+  sinErrores();await d2.g.context().close();});
 await paso('sin conexión se abre, se estudia y no se pierde nada',async()=>{const d=await Dispositivo.abre('sin red',{width:390,height:844},{sinRed:true}),{g}=d;assert.equal(await d.entra('4444','Carla Prueba'),'');await d.monkey();await d.importa();await g.evaluate(()=>navigator.serviceWorker.ready.then(()=>{}));await g.waitForTimeout(1500);
   d.red=false;await g.reload();assert.ok(d.cortadas>5,'la recarga no ha pedido nada a la red');await g.waitForTimeout(2500);await d.limpia();await d.monkey();await g.waitForSelector('.mk-deck-row');await d.cierraHojas();await d.estudia();for(const n of ['good','again'])await d.responde(n);const antes=await d.datos();assert.equal(antes.respuestas,2);
   d.red=true;await g.reload();await g.waitForTimeout(2500);await d.limpia();await d.monkey();assert.deepEqual(await d.datos(),antes);sinErrores();await g.context().close();});
