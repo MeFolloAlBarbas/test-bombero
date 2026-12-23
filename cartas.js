@@ -36,19 +36,26 @@
   const hasta = (p, k) => Math.round(total(p) * (0.4 * k + 0.6 * k * (k - 1) / (NIVELES - 1)) / NIVELES);
   // Aciertos que hacen falta desde cero para la carta p, a 10 puntos cada uno y redondeado a decenas: los días completos y la Comunidad rebajan algo la cifra.
   const preguntas = p => { let x = 0; for (let i = 0; i < p; i++) x += total(i); return Math.round(x / 100) * 10; };
-  // p: cartas ganadas (0-10) · n: nivel (1-20; con las diez, sin tope) · de y a: puntos hechos y necesarios en este nivel
+  // Nivel (Pedro, 23/12): uno solo, sin tope, que nunca vuelve a empezar y va aparte de las cartas; con verlo se sabe más o menos cuántas ha acertado.
+  // desde(n): puntos para llegar al nivel n; cada uno cuesta más que el anterior. Endurecido el mismo 23/12, a la hora de estrenarse (Pedro: el 99, solo quien
+  // haga preguntas todos los días sin parar unos 5 meses). El 10, unos 100 aciertos; el 20, unos 400; el 50, 2.240; el 99, 7.910. Desde ahora solo pueden bajar: subirlos quitaría niveles.
+  const desde = n => Math.round(18.8 * (n - 1) ** 1.82);
+  // p: cartas ganadas (0-10) · z: piezas destapadas de la siguiente (0-19) · n: nivel · de y a: puntos hechos y necesarios en este nivel
   function nivel(x) {
+    let n = 1; while (x >= desde(n + 1)) n++;
+    const r = { n, de: x - desde(n), a: desde(n + 1) - desde(n) };
     let p = 0; while (p < MAX && x >= total(p)) x -= total(p++);
-    if (p === MAX) return { p, n: Math.floor(x / 450) + 1, de: x % 450, a: 450 };
-    let k = 0; while (x >= hasta(p, k + 1)) k++;
-    return { p, n: k + 1, de: x - hasta(p, k), a: hasta(p, k + 1) - hasta(p, k) };
+    let z = 0; if (p < MAX) while (x >= hasta(p, z + 1)) z++;
+    return { ...r, p, z };
   }
 
-  // Lo que viaja en la fila del ranking: «carta puesta.aciertos.racha.cartas conseguidas». Lo escribe cada persona: lo que no tenga esa forma se ignora.
-  const escribir = (p, ok, r, g) => `${p}.${ok}.${r}.${g}`, FORMA = /^(\d|1[012])\.(\d{1,6})\.(\d{1,4})(?:\.(\d|10))?$/;
+  // Lo que viaja en la fila del ranking: «carta puesta.aciertos.racha.cartas conseguidas.nivel». Lo escribe cada persona: lo que no tenga esa forma se ignora.
+  const escribir = (p, ok, r, g, n) => `${p}.${ok}.${r}.${g}.${n}`, FORMA = /^(\d|1[012])\.(\d{1,6})\.(\d{1,4})(?:\.(\d|10)(?:\.(\d{1,3}))?)?$/;
   function leer(c) { const m = FORMA.exec(c || ''); return m && +m[1] ? { p: +m[1], ok: +m[2], r: +m[3] } : null; }
   // Se ganan siempre en el mismo orden: quien tiene 3 tiene la 1, la 2 y la 3. Las filas de antes del 17/12 por la tarde no llevan el número: cuenta la puesta.
   function ganadas(c) { const m = FORMA.exec(c || ''); return m ? Math.max(+m[1] > MAX ? 0 : +m[1], +(m[4] || 0)) : 0; }
 
-  root.Cartas = { NOMBRES, MAX, NIVELES, puntos, aciertos, nivel, preguntas, escribir, leer, ganadas };
+  const nivelDe = c => +(FORMA.exec(c || '') || [])[5] || 0;   // 0: fila de antes del 23/12, aún sin nivel
+
+  root.Cartas = { NOMBRES, MAX, NIVELES, puntos, aciertos, nivel, preguntas, escribir, leer, ganadas, nivelDe };
 })(typeof window !== 'undefined' ? window : globalThis);

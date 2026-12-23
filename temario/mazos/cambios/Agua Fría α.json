@@ -102,6 +102,30 @@
     "974127549938263": "1796750592034",
     "3848550406112299": "1796750752809"
    }
+  },
+  {
+   "version": "1.3",
+   "fecha": "2026-12-23",
+   "tipo": "menor",
+   "motivo": "Tarjetas largas: escena, sí o no y pregunta (Pedro, 23/12, resto de temas de Bomberil)",
+   "cuentas": {
+    "activas": 487
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1131652689234147",
+    "1796064330998",
+    "1796064964573",
+    "1796148100854",
+    "1796151150469",
+    "1796313471878",
+    "1796402342234",
+    "1796751776118"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
