@@ -30,7 +30,7 @@ export function crear(h){
   // M: lo que se guarda → {sim, tema: tandas a medias · envios: acabadas sin enviar · d: última respuesta del servidor · aj: ajustes elegidos}
   let M={envios:[],aj:{modo:'practica',n:20},...h.leer()},vista='portada',gira=true,ap='sim',R=null,ocup=false,desde=0,pausada=false;
   // Temas elegidos. MO: 0 todos, 1 los tres bloques más flojos, 2 los de SEL. VE: el bloque que enseña sus temas.
-  const SEL=new Set();let MO=0,VE=null;
+  const SEL=new Set();let MO=0,VE=null,ELI=false;   // ELI: ya ha tocado Empezar en Por temas y elige cómo hacerlo
   // Simulacros empezados cuando el reloj podía seguir corriendo al salir (17/12/2026): les queda el tiempo que les quede ahora.
   if(M.sim?.reloj==='examen')M.sim={...M.sim,s:Math.max(0,(M.sim.fin-Date.now())/1000),reloj:'pausa'};
   const guarda=()=>h.guardar(M),aqui=()=>location.hash==='#test';
@@ -44,7 +44,7 @@ export function crear(h){
   // Cada 20 s se guarda el reloj: si el navegador se cierra de golpe, no se regala ni se pierde tiempo.
   setInterval(()=>{if(desde){para();anda()}},20000);
   document.addEventListener('visibilitychange',()=>document.hidden?para():(anda(),aqui()&&envia()));addEventListener('pagehide',para);
-  function deja(){if(RP){apunta();clearTimeout(RP.t);RP=null}para();pausada=false;document.body.classList.remove('tt-r','tt-f');document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove());if(vista!=='portada'){vista='portada';R=null}}
+  function deja(){ELI=false;if(RP){apunta();clearTimeout(RP.t);RP=null}para();pausada=false;document.body.classList.remove('tt-r','tt-f');document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove());if(vista!=='portada'){vista='portada';R=null}}
   addEventListener('hashchange',()=>{if(!aqui())deja()});
 
   function ventana(html,titulo){const d=document.createElement('dialog');d.className='tt-d';d.dataset.noswipe='';if(titulo)d.setAttribute('aria-label',titulo);d.innerHTML=html;d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d}
@@ -96,22 +96,19 @@ export function crear(h){
   function portada(){if(!h.acceso())return portadaDemo();vista='portada';const sim=ap==='sim',rap=ap==='rap',r=M[ap],antes=[...M.d?.antes||[]].reverse();if(MO===1&&!flojos(datos()))MO=0;
     raiz(`<h2 class="sr">Test</h2><div class="seg" role="group" aria-label="Test">${[['sim','Simulacro'],['tema','Por temas'],['rap','Rápidas']].map(([k,t])=>`<button type="button" data-ap="${k}" class="${ap===k?'on':''}" aria-pressed="${ap===k}">${t}</button>`).join('')}</div>`+
     (sim?(r?medias(r):`<section class="tt-hr"><div>${ultima(antes)}</div><div class="tt-co"><button type="button" class="btn" id="ttEm">Empezar</button></div></section>${antes.length>1?linea(antes):''}${examen()}`)
-    :r?medias(r):`<div class="tt-pt"><aside class="tt-aj"><div class="tt-tb"><span role="status"></span><button type="button" class="btn" id="ttEm">Empezar</button></div></aside>
+    :r?medias(r):ELI&&!rap?`<section class="tt-cv" aria-label="Cómo quieres hacerlo"><button type="button" class="tt-at" id="ttAtr" aria-label="Volver a los temas">${IZ}</button><div>${[['practica','Práctica','Ves la respuesta al contestar'],['simulacro','Simulacro','No ves la respuesta hasta terminar']].map(([v,t,d])=>`<button type="button" data-v="${v}">${t}<small>${d}</small></button>`).join('')}</div></section>`:`<div class="tt-pt"><aside class="tt-aj"><div class="tt-tb"><span role="status"></span><button type="button" class="btn" id="ttEm">Empezar</button></div></aside>
       <section class="tt-pn" aria-label="Temas"><div class="tt-mt"><button type="button" data-mo="0">Un poco de todo</button><button type="button" data-mo="1">Lo que peor llevas</button></div>
         <div class="tt-ar">${ANILLO}<div class="tt-ce"><div role="group" aria-label="Cuántas preguntas"></div>preguntas</div></div><div class="tt-tm" role="group"></div></section></div>`));
     if(M.d)gira=false;const re=s=>{const y=scrollY;portada();scrollTo(0,y);$(s)?.focus({preventScroll:true})},con=(a,f)=>$$(`[${a}]`).forEach(b=>b.onclick=()=>f(b.getAttribute(a),b));
-    con('data-ap',k=>{ap=k;re(`[data-ap=${k}]`);scrollTo(0,0)});
+    con('data-ap',k=>{ap=k;ELI=false;re(`[data-ap=${k}]`);scrollTo(0,0)});
     if($('.tt-an')){$$('.tt-an g').forEach(e=>{e.onclick=()=>toca(e.dataset.g);e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();toca(e.dataset.g)}}});con('data-mo',m=>modo(+m));ponTemas()}
-    const e=$('#ttEm');if(e)e.onclick=()=>rap?rapidas(e):sim?empieza(e,true):comoVa(e);if(!r)return;
+    const e=$('#ttEm');if(e)e.onclick=()=>rap?rapidas(e):sim?empieza(e,true):(ELI=true,re('[data-v]'));con('data-v',(v,b)=>{M.aj.modo=v;empieza(b,false)});const at=$('#ttAtr');if(at)at.onclick=()=>{ELI=false;re('#ttEm')};if(!r)return;
     $('#ttSigue').onclick=()=>abre(r);const d=$('#ttTira');d.onclick=()=>{if(!d.dataset.s){d.dataset.s=1;d.textContent='¿Descartar?';return}delete M[ap];guarda();portada()}}
-  // Por temas: al empezar, en medio de la pantalla solo salen las dos formas de hacerlo (Pedro, 23/12). Tocar fuera vuelve atrás.
-  function comoVa(e){const d=ventana('<button type="button" data-v="practica">Práctica</button><button type="button" data-v="simulacro">Simulacro</button>','Cómo quieres hacerlo');d.classList.add('el');
-    d.querySelectorAll('button').forEach(b=>b.onclick=async()=>{M.aj.modo=b.dataset.v;await empieza(e,false);d.close()})}
   async function empieza(b,sim){if(ocup)return;ocup=true;b.disabled=true;
     const aj={...M.aj},temas=sim?[]:elegidos();
     try{const r=await h.api('/empezar',sim?{tipo:'sim'}:{tipo:'tema',temas,n:aj.n}),n=r.preguntas.length;
       const x={id:r.id,tipo:sim?'sim':'tema',modo:sim?'simulacro':aj.modo,temas,qs:r.preguntas,ord:r.preguntas.map(()=>[0,1,2].sort(()=>Math.random()-.5)),a:Array(n).fill(null),i:0,vis:[],dud:[],...(sim&&{s:MINUTOS*60})};
-      M[x.tipo]=x;SEL.clear();MO=0;VE=null;guarda();if(aqui())abre(x)}
+      M[x.tipo]=x;SEL.clear();MO=0;VE=null;ELI=false;guarda();if(aqui())abre(x)}
     catch(e){h.aviso(e.message);b.disabled=false}ocup=false}
 
   // ----- Rápidas: se responde, se ve la buena y pasa sola. Las falladas vuelven al final hasta acertarlas. No se guardan a medias.
