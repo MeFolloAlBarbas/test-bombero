@@ -6,9 +6,9 @@ export const SOLUCION = ['c', 'que', 'porque', 'ojo', 'rec', 'ta', 'fallo'];   /
 const PREMIO = { manc: 'esc', ext: 'f50' };   // resultado de la tirada → comodín que toca los puntos
 const PRIMER_DIA = '2026-11-20';
 // Las 12 del primer día de quien crea su cuenta (Pedro, 23/12/2026: «que quien entre nuevo le salgan las 12 preguntas que nosotros hemos elegido»), a las
-// mismas horas que las demás y contando para el ranking. Una por hora, de 9 a 20; las dos difíciles, a las 18 y a las 20. Las que no han salido aún en Hoy
+// mismas horas que las demás y contando para el ranking. Una por hora, de 9 a 20; las tres difíciles, a las 17, a las 18 y a las 20. Las que no han salido aún en Hoy
 // están en YA_USADAS_ANTES (scripts/plan.py del repo de datos) para que no vuelvan a salir: al cambiar una, apuntarla también allí.
-export const BIENVENIDA = [5517, 113, 22, 6311, 7, 139, 5307, 377, 75, 2816, 3086, 298];
+export const BIENVENIDA = [5517, 113, 22, 6311, 7, 139, 5307, 377, 6186, 2816, 3086, 298];
 export const CORTE = '2026-12-21';   // desde este día cada respuesta se guarda aquí al darla; lo de antes llega una vez por /dia/historia
 
 // El resultado de la tirada de cada día depende solo de la persona y la fecha (la misma fórmula que tiradaRes en index.html).
