@@ -16,7 +16,7 @@ export function crear(h){
   addEventListener('hashchange',()=>{if(!aqui())deja()});
   function ventana(html,titulo){const d=document.createElement('dialog');d.className='tt-d';d.setAttribute('aria-label',titulo);d.innerHTML=html;d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d}
   async function comparte(){const f=D?.fecha,t=`Open gratis${f?` el sábado ${+f.slice(8)} de ${mes(f)}`:''}, con los temas nuevos: 95 preguntas en 95 minutos, como el examen oficial. Apúntate:`;
-    try{if(navigator.share)return await navigator.share({title:'Open gratis',text:t,url:ENLACE});await navigator.clipboard.writeText(ENLACE);h.aviso('Enlace copiado',true)}catch(e){}}
+    try{if(navigator.share)return await navigator.share({title:'Open gratis',text:t,url:h.enlace?.()||ENLACE});await navigator.clipboard.writeText(h.enlace?.()||ENLACE);h.aviso('Enlace copiado',true)}catch(e){}}
 
   // ----- Portada: como el cartel (Pedro, 18/12: «demasiado cargada» la versión larga)
   // Sale al momento con lo último que se vio (en memoria o guardado) y se rehace al llegar el servidor (Pedro, 18/12: «que cargue más rápido»).
