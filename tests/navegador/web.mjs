@@ -88,9 +88,14 @@ class Dispositivo{
   datos(){return this.g.evaluate(async pid=>{const o=await new Promise(r=>{const q=indexedDB.open('monkey_user_'+pid);q.onsuccess=()=>r(q.result);}),g=s=>new Promise(r=>{const q=o.transaction(s).objectStore(s).getAll();q.onsuccess=()=>r(q.result);}),c=await g('cards'),n=await g('notes'),re=await g('reviews');o.close();
     return {estudiadas:c.filter(x=>x.lastAnsweredAt&&!x.deletedAt)/* las de la papelera no cuentan: el otro dispositivo ya puede haberla vaciado */.map(x=>[x.id,x.phase,x.dueDay,x.lastAnsweredAt].join()).sort(),respuestas:re.length,textos:n.map(x=>JSON.stringify(x.fields)).join()};},this.pid);}
 }
-const paso=async(n,f)=>{const t=Date.now();try{await f();console.log(`ok    ${n} (${((Date.now()-t)/1000).toFixed(1)} s)`);}catch(e){console.error(`FALLA ${n}\n${e.stack}`);if(errores.length)console.error('Errores de la web:\n'+[...new Set(errores)].join('\n'));for(const d of abiertos)console.error(`En pantalla (${d.nombre}): ${(await d.texto('body').catch(()=>'?')).slice(0,400)}`);await navegador.close();process.exit(1);}};
+// En GitHub la tanda va repartida en tres trabajos a la vez (PARTE=1, 2 o 3; .github/workflows/pruebas.yml); sin PARTE, todo seguido.
+// Un paso nuevo va en la parte de los que necesita: entre partes no se comparte nada, salvo «pc» recién entrado.
+const PARTE=process.env.PARTE;let toca=true;
+const parte=async n=>{toca=!PARTE||PARTE===String(n);if(PARTE&&toca&&n>1){pc=await Dispositivo.abre('ordenador',{width:1280,height:800});assert.equal(await pc.entra('1111'),'');}};
+const paso=async(n,f)=>{if(!toca)return;const t=Date.now();try{await f();console.log(`ok    ${n} (${((Date.now()-t)/1000).toFixed(1)} s)`);}catch(e){console.error(`FALLA ${n}\n${e.stack}`);if(errores.length)console.error('Errores de la web:\n'+[...new Set(errores)].join('\n'));for(const d of abiertos)console.error(`En pantalla (${d.nombre}): ${(await d.texto('body').catch(()=>'?')).slice(0,400)}`);await navegador.close();process.exit(1);}};
 const sinErrores=()=>assert.deepEqual([...new Set(errores)],[],'la web ha dado errores');
 let pc,movil;
+await parte(1);
 await paso('entrar con nombre y PIN',async()=>{pc=await Dispositivo.abre('ordenador',{width:1280,height:800});assert.equal(await pc.entra('1111'),'');});
 await paso('pasada la fecha, un perfil sin Google solo puede protegerlo o salir',async()=>{const antes=new Set(nube.D.keys()),d=await Dispositivo.abre('sin Google',{width:390,height:844},{protHasta:'2000-01-01'}),{g}=d;
   assert.equal(await d.entra('9999','Gema Prueba'),'');await g.waitForSelector('#gProt');assert.match(await d.texto('#app'),/Protege tu perfil.*Conservas todo tu progreso/i);
@@ -215,6 +220,7 @@ await paso('las tarjetas apartadas no salen, no van a la papelera y vuelven con 
   await abre(null);assert.equal(await pc.texto('#mk-view'),lista,'vuelven como estaban');assert.deepEqual((await pc.datos()).estudiadas,antes.estudiadas);sinErrores();});
 await paso('cambiar el PIN echa al otro dispositivo',async()=>{await pc.ve('#perfil');await pc.limpia();await pc.g.click('#pfCta');await pc.g.click('dialog.sus-d #chName');await pc.g.waitForSelector('#pn');await pc.g.fill('#pn','2222');await pc.g.click('#nb');await pc.g.waitForTimeout(2000);assert.equal([...nube.D.keys()].filter(k=>k.startsWith('devices/')).length,1);
   await movil.visible(true);await movil.g.reload();await movil.g.waitForSelector('#nm');assert.notEqual(await movil.entra('1111'),'','el PIN antiguo no entra');assert.equal(await movil.entra('2222'),'');});
+await parte(2);
 await paso('responder las preguntas del día y salir en el ranking',async()=>{for(let i=0;i<40;i++){const D=nube.D.get('rk/todo')||{p:{}};D.p['p'+i]={nombre:'Persona '+i,weeks:{'2026-12-14':{resp:20,ok:15,neta:20-i/3},'2026-12-07':{resp:60,ok:50,neta:60-i}}};nube.D.set('rk/todo',D);}
   const d=await Dispositivo.abre('día',{width:390,height:844},{hora:'2026-12-16T12:30:00+01:00'}),{g}=d;assert.equal(await d.entra('3333','Bea Prueba'),'');assert.match(await d.ve('#hoy'),/4 preguntas pendientes/);
   const pulsa=t=>g.evaluate(t=>[...document.querySelectorAll('#app button')].find(b=>b.textContent.toLowerCase().includes(t)).click(),t);
@@ -318,6 +324,7 @@ await paso('mensajes en el ranking: hasta cuatro seguidos, la respuesta los sust
   // Quien no ha respondido esta semana no está en la tabla: su mensaje sale debajo.
   const F=structuredClone(nube.D.get('rk/todo'));F.p[pb].weeks={};nube.D.set('rk/todo',F);await a.g.waitForFunction(p=>document.querySelector(`.rkf .fu [data-m="${p}"]`)?.textContent==='Irene Prueba',pb);await a.g.click('.fu .ab');await a.g.waitForSelector('.ch textarea');await foto(a,'8');
   sinErrores();for(const d of [a,b])await d.g.context().close();});
+await parte(3);
 await paso('carta de Navidad: se descubre al entrar, se pone y viste la fila; el ranking solo baja las tiras, y antes de abrirlo',async()=>{NAVIDAD=true;const D=nube.D.get('rk/todo')||{p:{}};const H=new Date(new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Madrid'})),L=new Date(H-(H.getUTCDay()+6)%7*864e5).toISOString().slice(0,10);/* el lunes, en Madrid: GitHub va en hora universal y de 0:00 a 1:00 salía martes */for(let i=0;i<14;i++)D.p['k'+i]={nombre:'Con carta '+i,weeks:{[L]:{resp:20,ok:18,neta:30-i}},c:`${12-i%12}.300.5.${Math.min(12-i%12,10)}`};nube.D.set('rk/todo',D);
   const d=await Dispositivo.abre('navidad',{width:390,height:844}),{g}=d,img=[],foto=n=>process.env.CAPTURA&&g.screenshot({path:`${process.env.CAPTURA}.nav-${n}.png`});g.on('request',r=>{const m=/img\/cartas\/(\w+)\.webp/.exec(r.url());if(m)img.push(m[1]);});
   assert.equal(await d.entra('8888','Noa Prueba'),'');for(let i=0;i<60&&!await g.locator('dialog.kd .tap').count();i++){await d.limpia();await g.waitForTimeout(400)}await g.click('.kd-e');await g.waitForFunction(()=>document.querySelector('#kdT').textContent==='Navidad');assert.match(await d.texto('.kd-d'),/2 personas/);assert.equal(await d.texto('.k-nu'),'#7');
@@ -389,7 +396,7 @@ await paso('Monkey se descarga entero antes de abrirlo',async()=>{const d=await 
   g.on('request',r=>{const u=new URL(r.url());if(/\/monkey\/[\w-]+\.js$/.test(u.pathname))js.push(u.pathname+u.search)});await g.reload();for(let n=-1,i=0;i<10&&(js.length<=20||js.length!==n);i++){n=js.length;await g.waitForTimeout(3000);}const antes=new Set(js);js.length=0;assert.ok(antes.size>20,'adelantados: '+antes.size);
   await d.limpia();await d.monkey();assert.deepEqual([...new Set(js)].filter(u=>!antes.has(u)),[],'pedidos al abrir que no estaban adelantados');sinErrores();await g.context().close();});
 await paso('una versión nueva no recarga con una tarjeta a medias',async()=>{const {g}=pc,oculta=()=>g.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));});
-  await pc.monkey();await pc.limpia();await pc.accion('create-card');await g.waitForSelector('.monkey-app[data-view="editor"]');
+  await pc.monkey();await pc.limpia();if(!await g.locator('.mk-deck-row').count())await pc.importa();await pc.accion('create-card');await g.waitForSelector('.monkey-app[data-view="editor"]');
   await g.evaluate(()=>{window.__sigue=1;upd('9','rl9');});await oculta();await g.waitForTimeout(2500);assert.equal(await g.evaluate(()=>window.__sigue),1,'ha recargado con el editor abierto');
   await pc.accion('cancel-edit');await g.waitForSelector('.monkey-app[data-view="library"]');
   await Promise.all([g.waitForURL(/\?v=9/),oculta()]);
