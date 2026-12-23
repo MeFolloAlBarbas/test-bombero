@@ -108,7 +108,7 @@ export function crear(h){
       M[x.tipo]=x;SEL.clear();MO=0;VE=null;ELI=false;guarda();if(aqui())abre(x)}
     catch(e){h.aviso(e.message);b.disabled=false}ocup=false}
 
-  // ----- Rápidas: se responde, se ve la buena y pasa sola. Las falladas vuelven al final hasta acertarlas. No se guardan a medias.
+  // ----- Rápidas: se responde, se ve la buena y pasa sola. Cada una sale una vez: la fallada se apunta y sale al acabar, en «Para repasar» (Pedro, 23/12). No se guardan a medias.
   let RP=null;
   async function rapidas(b){if(ocup)return;ocup=true;b.disabled=true;const demo=!h.acceso(),temas=MO?elegidos():[],n=M.aj.nr;
     try{const r=await(demo?h.api('/demo',{tipo:'rap',temas:elegidos()}):h.api('/rapidas',{temas,n,peor:MO===1}));RP={demo,temas,qs:r.preguntas,cola:r.preguntas.map((_,i)=>i),v:{},ord:[0,1,2]};if(aqui()){vista='rap';otra()}}
@@ -121,13 +121,13 @@ export function crear(h){
       <p class="sr" role="status">${ya?(RP.ya===q.c?'Correcta':'La buena es '+esc(q.o[q.c])):''}</p></div>`,'ra');document.body.classList.add('tt-r');
     $('#ttX').onclick=dejaRap;$$('#ttOp .op').forEach(b=>b.onclick=e=>{e.stopPropagation();RP.ya===null?elige(+b.dataset.o):sigue()});if(ya)$('.tt-q').onclick=sigue}
   // Acertada, pasa casi al momento; fallada, da tiempo a leer la buena. Un toque o cualquier atajo la adelanta.
-  function elige(o){const q=RAP(),ok=o===q.c;RP.ya=o;if(!(q.id in RP.v))RP.v[q.id]=ok?1:0;pintaRap();RP.t=setTimeout(sigue,ok?450:1800)}
-  function sigue(){clearTimeout(RP?.t);if(!RP||vista!=='rap'||RP.ya===null)return;const i=RP.cola.shift();if(RP.ya!==RP.qs[i].c)RP.cola.push(i);otra()}
+  function elige(o){const q=RAP(),ok=o===q.c;RP.ya=o;RP.v[q.id]=ok?1:0;pintaRap();RP.t=setTimeout(sigue,ok?450:1800)}
+  function sigue(){clearTimeout(RP?.t);if(!RP||vista!=='rap'||RP.ya===null)return;RP.cola.shift();otra()}
   function apunta(){if(RP?.demo)return;if(RP&&Object.keys(RP.v).length){M.vr={...M.vr,...RP.v};guarda()}enviaRap()}
   async function enviaRap(){if(enviaRap.va||!M.vr)return;enviaRap.va=true;const v=M.vr;try{await h.api('/rapidas/vistas',{v});if(M.vr===v)delete M.vr;guarda();refresca()}catch(e){if(e.estado===400){delete M.vr;guarda()}}enviaRap.va=false}
   function dejaRap(){apunta();clearTimeout(RP.t);RP=null;deja();portada();scrollTo(0,0)}
   function finRap(){apunta();vista='fin';const demo=RP.demo,n=RP.qs.length,b=bien(),mal=RP.qs.filter(q=>RP.v[q.id]===0);
-    raiz(`<button type="button" class="tt-vu" id="ttVolver">${IZ}Volver a Test</button><section class="tt-hr"><div>${cifra(String(b),true)}<p class="tt-su">de ${n} a la primera</p></div><div class="tt-co"><button type="button" class="btn" id="ttEm">${demo?'Repetir':'Otras '+n}</button></div></section>${demo?pago(true):''}
+    raiz(`<button type="button" class="tt-vu" id="ttVolver">${IZ}Volver a Test</button><section class="tt-hr"><div>${cifra(String(b),true)}<p class="tt-su">de ${n} acertadas</p></div><div class="tt-co"><button type="button" class="btn" id="ttEm">${demo?'Repetir':'Otras '+n}</button></div></section>${demo?pago(true):''}
       ${mal.length?`<h3 class="tt-h">Para repasar</h3><ul class="tt-rl">${mal.map(q=>`<li><span>${esc(q.q)}</span><b>${esc(q.o[q.c])}</b></li>`).join('')}</ul>`:''}`);document.body.classList.remove('tt-r');scrollTo(0,0);
     $('#ttVolver').onclick=()=>{RP=null;portada();scrollTo(0,0)};$('#ttEm').onclick=e=>rapidas(e.currentTarget);conPago()}
 
