@@ -40,6 +40,9 @@ CREATE INDEX IF NOT EXISTS test_tandas_pid ON test_tandas (pid, dia);
 -- Ranking de la Comunidad de Madrid: sus tandas acabadas, por fecha.
 CREATE INDEX IF NOT EXISTS test_tandas_bcm ON test_tandas (fin) WHERE tipo GLOB 'bcm-*';
 CREATE TABLE IF NOT EXISTS test_vistas (pid TEXT PRIMARY KEY, j TEXT NOT NULL);
+-- El duelo (24/12/2026): los fallos de Test por aprender (servidor/src/duelo.js). apartados: grupos de preguntas del mismo apartado del temario, [[ids]…]; los carga el repo de datos.
+CREATE TABLE IF NOT EXISTS test_duelo (pid TEXT NOT NULL, opo TEXT NOT NULL, j TEXT NOT NULL, PRIMARY KEY (pid, opo));
+CREATE TABLE IF NOT EXISTS apartados (k TEXT PRIMARY KEY, j TEXT NOT NULL);
 -- Accesos pagados (18/12/2026): los escribirá solo el aviso firmado de Stripe, nunca la web. producto: 'mazos' o 'test'; hasta: ms.
 -- Rápidas (22/12/2026): id = la pregunta del banco de la que sale. Las carga el repo de datos. rap_vistas: {id: 1 si la última vez la acertó, 0 si no}.
 CREATE TABLE IF NOT EXISTS rapidas (id INTEGER PRIMARY KEY, j TEXT NOT NULL);

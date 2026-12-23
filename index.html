@@ -1231,7 +1231,7 @@ let PID='';
 // Entrar, cambiar PIN o nombre, proteger con Google y guardar el perfil en la nube: cuenta.js (probado en tests/cuenta.test.js).
 const CUENTA=Cuenta.crear({nube:()=>FS,local:{leer:lsGet,guardar:lsSet},progreso:{ver:()=>S,juntar:merge},soltar:rkDel,
   fuera:()=>{location.hash='';location.reload()},cambiada:()=>{pushRank.last=null;save()},
-  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(()=>miraTest().then(trasPago));setTimeout(mandaInv);setTimeout(estrenoDia);setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>traspasoDia().then(historiaDia).then(()=>{SOLUCIONES.traer()}));
+  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(()=>miraTest().then(trasPago).then(()=>TEST?.refresca()));   /* al recargar en Test, la primera petición puede salir antes de estar conectado */setTimeout(mandaInv);setTimeout(estrenoDia);setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>traspasoDia().then(historiaDia).then(()=>{SOLUCIONES.traer()}));
   // La clasificación vive en rk/todo; ranking/{pid} solo hace falta que exista (lo usan las reglas): se escribe al cambiar de nombre o la primera vez.
   // Se espera a las dos escrituras: solo se marca enviado si llegaron de verdad.
   RANK={set:body=>{const {fs,db}=FS,tag=PID+'|'+NAME;const legacy=lsGet('rkdoc')===tag?Promise.resolve():fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME,...body}).then(()=>lsSet('rkdoc',tag));return Promise.all([rkSet(body),legacy]).then(()=>undefined)}}; if(BANK.length)pushRank();setTimeout(async()=>{await dspPopup();const w=()=>document.querySelector('.modal.dspm')?setTimeout(w,800):weeklyPopup();w()},1500);
@@ -2525,7 +2525,7 @@ async function test(){const bcm=OPOID==='bcm',psi=bcm&&location.hash==='#bcm/psi
   if(!bcm&&PID&&soyDueno()&&!testSi()&&!comoAlumno()){app.innerHTML=esq('Abriendo Test…');await miraTest();if(location.hash!==aqui)return}
   TEST=TESTS[clave]||null;   // una por oposición, y el alumno con la suya: no pisa la que el dueño tenga a medias
   if(!TEST){app.innerHTML=esq('Abriendo Test…');
-    try{const m=await traeTest();TEST=TESTS[clave]||=m.crear({app,esc,...(bcm&&{opo:op,ruta:aqui,otra:k=>{TT_AP=k;location.hash=k==='psi'?'#bcm/psico':'#bcm/test'}}),api:bcm?(ruta,datos)=>testApi(datos?ruta:ruta+'?opo='+op,datos&&{...datos,opo:op}):testApi,nota:notaBtn,expl,explCorta,tuError,img:qimg,desc:opDesc,tachada:c=>DESC.has(c),aviso,leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
+    try{const m=await traeTest();TEST=TESTS[clave]||=m.crear({app,esc,...(bcm&&{opo:op,ruta:aqui,otra:k=>{TT_AP=k;location.hash=k==='psi'?'#bcm/psico':'#bcm/test'}}),api:bcm?(ruta,datos)=>testApi(datos?ruta:ruta+'?opo='+op,datos&&{...datos,opo:op}):testApi,nota:notaBtn,expl,explCorta,tuError,temario:cuerpoTexto,hoy:()=>madrid().key,img:qimg,desc:opDesc,tachada:c=>DESC.has(c),aviso,leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
         premia:(id,x,desde)=>{if(bcm||(S.test||{})[id])return;const antes=cartasHay()?miNivel():null;S.test={...S.test,[id]:x};save();if(desde)subeNivel(antes,desde);else paintTabs()},
         ...(bcm?{acceso:()=>true}:{acceso:()=>testSi()&&!comoAlumno(),alumno:comoAlumno,dejaAlumno:()=>{try{localStorage.removeItem('mk-alumno')}catch(e){}resetMonkey();render()}}),pagar:abreSus,lateral:k=>{ponLateral();window.MkLateral(k)},
         sinAcceso:()=>{if(bcm){setOpo('madrid');return}lsSet('test-si','');syncHeader();if(location.hash==='#test'){if(conTest())TEST.abrir(true);else{go('inicio');aviso('Ya no tienes acceso a Test')}}}})}
@@ -2947,9 +2947,9 @@ function hojaGastado([t,ep,de,x]){
 const marcas=l=>esc(l).replace(/\{/g,'<mark>').replace(/\}/g,'</mark>'),cabTexto=(t,ep,de)=>`<h3${t.length>12?' class="la"':''}>${esc(t)}</h3>${ep?`<p class="ep">${esc(ep)}</p>`:''}<p class="de">${esc(de)}</p>`;
 // Texto del temario: [título, epígrafe, de dónde, cuerpo, si es nuestro]. En el cuerpo, {subrayado} y ~plegado~ (sale con «Ver el párrafo entero»).
 const TEXTOS=new Map();
+const cuerpoTexto=x=>{const p=l=>{const m=/^~([^~]*)~$/.exec(l),h=marcas(m?m[1]:l);return m?`<p class="mas">${h}</p>`:`<p${l.includes('{')?' class="cl"':''}>${h.replace(/~([^~]*)~/g,'<i class="el">[…]</i><span class="mas">$1</span>')}</p>`};return x.split('\n').map(p).join('')};
 function hojaTexto([t,ep,de,x,nuestro]){
-  const p=l=>{const m=/^~([^~]*)~$/.exec(l),h=marcas(m?m[1]:l);return m?`<p class="mas">${h}</p>`:`<p${l.includes('{')?' class="cl"':''}>${h.replace(/~([^~]*)~/g,'<i class="el">[…]</i><span class="mas">$1</span>')}</p>`};
-  hoja('Temario: '+t,(el,d)=>{d.tabIndex=-1;d.focus();el.className='te-h';el.innerHTML=`${cabTexto(t,ep,de)}<div class="cu">${x.split('\n').map(p).join('')}</div>${x.includes('~')?'<button type="button" class="en">Ver el párrafo entero</button>':''}${nuestro?'<p class="no">Explicado con nuestras palabras.</p>':''}`;
+  hoja('Temario: '+t,(el,d)=>{d.tabIndex=-1;d.focus();el.className='te-h';el.innerHTML=`${cabTexto(t,ep,de)}<div class="cu">${cuerpoTexto(x)}</div>${x.includes('~')?'<button type="button" class="en">Ver el párrafo entero</button>':''}${nuestro?'<p class="no">Explicado con nuestras palabras.</p>':''}`;
     const b=el.querySelector('.en');if(b)b.onclick=()=>{el.querySelector('.cu').classList.add('todo');b.remove()}})}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-te]');if(!b||b.ariaBusy==='true')return;const id=+b.dataset.te;
   if(TEXTOS.has(id))return hojaTexto(TEXTOS.get(id));

@@ -4,6 +4,7 @@ import { Fallo, quien } from './persona.js';
 import { acceso, darAcceso, impago, apuntaDemo } from './acceso.js';
 import { TEMAS, EXAMENES, CUANTAS, temaDe, reservada, CUANTAS_RAP, CUANTAS_DEMO, elegir, corregir, puntua } from '../../test-reglas.js';
 import { TEMA, RAP } from './demo.js';
+import { duHoy, duRepaso, duAcaba, atenderDuelo } from './duelo.js';
 import { lunes } from './comunidad.js';
 export const TOPE_RAP = 600;   // rápidas al día por persona
 export const TOPE = 300;   // preguntas al día por persona: estudiar cabe de sobra; llevarse el banco entero, no
@@ -12,6 +13,7 @@ export const TEXTO_LIMITE = '2027-01-02';   // desde este día, y solo si ya se 
 const seVende = env => /^[sr]k_live_/.test(env.STRIPE_SECRET || '');   // la clave de Stripe es la real: así el límite empieza solo al abrir los cobros
 const DEMO = new Set(Object.values(TEMA).flat());
 const NO_VIAJAN = ['src', 'dt', 'tq', 'ta', 'o4', 'int', 'ex', 'dib', 'ded', 'apl'];
+const limpia = q => { q.t = temaDe(q.t, q.src?.m); for (const k of NO_VIAJAN) delete q[k]; return q; };
 const dias = fecha => Math.round(Date.parse(fecha + 'T00:00:00Z') / 864e5);
 
 // Qué ids hay de cada tema (sin las `fuera`: ya no entran en el temario). Sale de la tabla `indice`, no del banco entero, y se guarda media hora en memoria.
@@ -19,10 +21,10 @@ let indice = {};
 export async function porTemaDe(env, fecha, ahora) {
   const clave = `${fecha}|${Math.floor(ahora / 18e5)}`;
   if (indice.clave === clave && indice.db === env.DB) return indice;
-  const [grupos, plan] = await Promise.all([env.DB.prepare('SELECT t, m, ids, esp, fuera FROM indice').all(), env.DB.prepare('SELECT fecha, ids FROM plan').all()]);
+  const [grupos, plan, apartados] = await Promise.all([env.DB.prepare('SELECT t, m, ids, esp, fuera FROM indice').all(), env.DB.prepare('SELECT fecha, ids FROM plan').all(), env.DB.prepare('SELECT j FROM apartados').all()]);
   const salida = new Set(), pendiente = new Set();
   for (const p of plan.results) for (const id of JSON.parse(p.ids)) (p.fecha < fecha ? salida : pendiente).add(id);
-  const porTema = new Map(TEMAS.concat(EXAMENES.bcm.TEMAS, EXAMENES.psi.TEMAS).map(t => [t, []])), bcm = new Set(EXAMENES.bcm.TEMAS.concat(EXAMENES.psi.TEMAS)), tema = new Map(), libre = new Set(), vale = new Set();   // vale: entra en el temario y no está guardada para un día de Hoy (la demo) · libre: se puede estudiar en Rápidas sin adelantar Hoy ni el desempate
+  const porTema = new Map(TEMAS.concat(EXAMENES.bcm.TEMAS, EXAMENES.psi.TEMAS).map(t => [t, []])), bcm = new Set(EXAMENES.bcm.TEMAS.concat(EXAMENES.psi.TEMAS)), tema = new Map(), libre = new Set(), vale = new Set(), ap = new Map();   // ap: pregunta → las de su mismo apartado del temario (el duelo) · vale: entra en el temario y no está guardada para un día de Hoy (la demo) · libre: se puede estudiar en Rápidas sin adelantar Hoy ni el desempate
   for (const g of grupos.results) {
     const t = temaDe(g.t, g.m), esp = new Set(JSON.parse(g.esp)), fuera = new Set(JSON.parse(g.fuera));
     for (const id of JSON.parse(g.ids)) {
@@ -33,7 +35,8 @@ export async function porTemaDe(env, fecha, ahora) {
       if (!pendiente.has(id) && (salida.has(id) || !r)) porTema.get(t)?.push(id);
     }
   }
-  return indice = { clave, db: env.DB, porTema, tema, libre, vale };
+  for (const x of apartados.results) for (const L of JSON.parse(x.j)) for (const id of L) ap.set(id, L);
+  return indice = { clave, db: env.DB, porTema, tema, libre, vale, ap, dado: new Set([...porTema.values()].flat()) };   // dado: las que Test puede dar
 }
 
 // Demo, para quien aún no tiene Test: preguntas fijas (demo.js) de los temas que elija. Van con la solución: se corrigen en el navegador y no se apunta
@@ -87,6 +90,8 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       await apuntaDemo(db, y.pid, 'test', fecha);
       return responder({ preguntas });
     }
+    // El duelo de la demo: los fallos viven en el navegador; aquí solo se da lo que hace falta para verlos.
+    if (req.method === 'POST' && ruta === '/duelo' && b.demo) return responder(await atenderDuelo(ruta, b, env, y, 'madrid', fecha, await porTemaDe(env, fecha, ahora), limpia, DEMO));
     if (req.method === 'POST' && ruta === '/texto') return responder(await texto(env, y, b.id, fecha, ahora));
     // La Comunidad de Madrid (opo: 'bcm') y su psicotécnico ('psi') están ocultos: solo los abre el dueño (Pedro, 23/12/2026).
     const pide = req.method === 'POST' ? b.opo : url.searchParams.get('opo'), opo = pide === 'bcm' || pide === 'psi' ? pide : 'madrid', examen = EXAMENES[opo], cual = t => (opo === 'madrid' ? t : opo + '-' + t);
@@ -99,7 +104,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
     if (req.method === 'GET' && ruta === '') {
       const [v, { tema }, g, antes] = await Promise.all([vistas(), porTemaDe(env, fecha, ahora), db.prepare('SELECT j FROM rap_vistas WHERE pid = ?1').bind(y.pid).first(), db.prepare("SELECT dia, n, ok, ko FROM test_tandas WHERE pid = ?1 AND tipo = ?2 AND ok IS NOT NULL ORDER BY id DESC LIMIT 5").bind(y.pid, cual('sim')).all()]);
       const suma = (v, ok) => { const r = {}; for (const id in v) { const t = tema.get(+id); if (t) { const x = r[t] ||= [0, 0]; x[0] += ok(v[id]); x[1]++; } } return r; };
-      return responder({ acceso: true, temas: suma(v, x => x[0]), rap: suma(JSON.parse(g?.j || '{}'), x => x), antes: antes.results, ...sinPagar });
+      return responder({ acceso: true, temas: suma(v, x => x[0]), rap: suma(JSON.parse(g?.j || '{}'), x => x), antes: antes.results, ...await duHoy(db, y, opo, fecha, tema), ...sinPagar });
     }
     // Ranking de la Comunidad de Madrid: no tiene Hoy, así que sale de su Test. Cada fallo resta un tercio, como en el examen, y repetir una acertada hace
     // menos de 21 días no suma (puntuan). Va con la forma de ranking.js: esta semana y la pasada, para la corona.
@@ -114,10 +119,10 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       const sim = b.tipo === 'sim', temas = sim ? [] : [...new Set(Array.isArray(b.temas) ? b.temas : [])];
       if (!sim && (b.tipo !== 'tema' || !temas.length || !temas.every(t => examen.TEMAS.includes(t)))) throw new Fallo(400, 'Elige algún tema.');
       if (!sim && !CUANTAS(temas.length).includes(b.n)) throw new Fallo(400, 'Elige cuántas preguntas.');
-      const n = sim ? examen.PREGUNTAS : b.n, [{ porTema }, v, { results: ultimas }] = await Promise.all([porTemaDe(env, fecha, ahora), vistas(), db.prepare('SELECT dia, n, ids FROM test_tandas WHERE pid = ?1 AND (dia = ?2 OR id = (SELECT MAX(id) FROM test_tandas WHERE pid = ?1)) ORDER BY id').bind(y.pid, fecha).all()]);
+      const n = sim ? examen.PREGUNTAS : b.n, [indice, v, { results: ultimas }] = await Promise.all([porTemaDe(env, fecha, ahora), vistas(), db.prepare('SELECT dia, n, ids FROM test_tandas WHERE pid = ?1 AND (dia = ?2 OR id = (SELECT MAX(id) FROM test_tandas WHERE pid = ?1)) ORDER BY id').bind(y.pid, fecha).all()]);
       if (!dueno && ultimas.reduce((a, x) => a + (x.dia === fecha ? x.n : 0), n) > TOPE) throw new Fallo(429, 'Has llegado al máximo de preguntas de hoy. Mañana puedes seguir.');
-      const ids = elegir({ tipo: b.tipo, temas, n, porTema, vistas: v, recientes: ultimas.flatMap(x => JSON.parse(x.ids)), examen }), r = await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all();
-      const de = new Map(r.results.map(x => { const q = JSON.parse(x.j); q.t = temaDe(q.t, q.src?.m); for (const k of NO_VIAJAN) delete q[k]; return [q.id, q]; })), van = ids.filter(id => de.has(id));
+      const ids = elegir({ tipo: b.tipo, temas, n, porTema: indice.porTema, vistas: v, repaso: sim ? [] : await duRepaso(db, y, opo, fecha, indice, v), recientes: ultimas.flatMap(x => JSON.parse(x.ids)), examen }), r = await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all();
+      const de = new Map(r.results.map(x => { const q = limpia(JSON.parse(x.j)); return [q.id, q]; })), van = ids.filter(id => de.has(id));
       if (!van.length) throw new Fallo(404, 'Todavía no hay preguntas de esos temas.');
       const f = await db.prepare('INSERT INTO test_tandas (pid, dia, tipo, n, ids) VALUES (?1, ?2, ?3, ?4, ?5) RETURNING id').bind(y.pid, fecha, cual(b.tipo), van.length, JSON.stringify(van)).first();
       return responder({ id: f.id, preguntas: van.map(id => de.get(id)) });
@@ -130,11 +135,12 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       if (!Array.isArray(a) || a.length !== ids.length || !a.every(x => x === null || Number.isInteger(x) && x >= 0 && x < (EXAMENES[f.tipo.slice(0, 3)] || EXAMENES.madrid).opciones)) throw new Fallo(400, 'Datos no válidos.');
       const [r, v] = await Promise.all([db.prepare("SELECT id, json_extract(j, '$.c') AS c FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))").bind(f.ids).all(), vistas()]);
       const de = new Map(r.results.map(x => [x.id, x.c])), c = ids.map(id => de.get(id)), { ok, ko } = corregir(a, c), hoy = dias(fecha), nuevas = {}; let puntuan = 0;
-      ids.forEach((id, i) => { if (a[i] === null) return; const bien = a[i] === c[i]; if (bien && puntua(v[id], hoy)) puntuan++; nuevas[id] = [bien ? 1 : 0, hoy, bien ? hoy : v[id]?.[2] || 0]; });
+      ids.forEach((id, i) => { if (a[i] === null) return; const bien = a[i] === c[i]; if (bien && puntua(v[id], hoy)) puntuan++; nuevas[id] = [bien ? 1 : 0, hoy, bien ? hoy : v[id]?.[2] || 0]; }); let du = {};
       const g = await db.prepare('UPDATE test_tandas SET ok = ?2, ko = ?3, puntuan = ?4, fin = ?5 WHERE id = ?1 AND ok IS NULL RETURNING id').bind(f.id, ok, ko, puntuan, fecha).first();
-      if (g) await db.prepare('INSERT INTO test_vistas (pid, j) VALUES (?1, ?2) ON CONFLICT (pid) DO UPDATE SET j = json_patch(test_vistas.j, excluded.j)').bind(y.pid, JSON.stringify(nuevas)).run();
-      return responder({ dia: fecha, puntuan, respondidas: ok + ko });
+      if (g) [, du] = await Promise.all([db.prepare('INSERT INTO test_vistas (pid, j) VALUES (?1, ?2) ON CONFLICT (pid) DO UPDATE SET j = json_patch(test_vistas.j, excluded.j)').bind(y.pid, JSON.stringify(nuevas)).run(), f.tipo.startsWith('psi-') ? {} : duAcaba(db, y, f.tipo.startsWith('bcm-') ? 'bcm' : 'madrid', fecha, (await porTemaDe(env, fecha, ahora)).ap, ids, a, c)]);   // el psicotécnico no tiene temario que leer
+      return responder({ dia: fecha, puntuan, respondidas: ok + ko, ...du });
     }
+    if (ruta.startsWith('/duelo')) return responder(await atenderDuelo(ruta, b, env, y, opo, fecha, await porTemaDe(env, fecha, ahora), limpia));
     // Rápidas: primero las nuevas, después las falladas y al final las acertadas; con peor («Lo que peor llevas»), las falladas delante. Las guardadas para Hoy son del desempate hasta que se juega su semana.
     if (ruta === '/rapidas') {
       const temas = [...new Set(Array.isArray(b.temas) ? b.temas : [])];

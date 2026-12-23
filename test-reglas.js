@@ -58,21 +58,22 @@ export function temaDe(t, m) {
 export const reservada = q => !!(q.int || q.ex || q.dib || q.ded) || q.id % 3 === 0;
 
 const baraja = (a, azar) => { a = a.slice(); for (let i = a.length; i-- > 1;) { const j = Math.floor(azar() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-// De un tema: nuevas, con una fallada de cada cuatro; después el resto de falladas y, al final, las acertadas hace más tiempo.
+// De un tema: solo nuevas mientras queden (Pedro, 24/12); después las falladas y, al final, las acertadas hace más tiempo.
+// repaso: nuevas del mismo apartado que un fallo (el duelo), una de cada cuatro.
 // recientes: lo que ya le ha salido hoy o en la última tanda, contestado o no, de lo más antiguo a lo último. Va detrás de todo (22/12/2026).
 // vistas: {id: [1 si la última vez la acertó, día de la última vez, último día en que la acertó]}
-export function cola(ids, vistas, azar, recientes = []) {
-  const nuevas = [], mal = [], bien = [], orden = new Map(recientes.map((id, i) => [id, i])), ya = ids.filter(id => orden.has(id)).sort((a, b) => orden.get(a) - orden.get(b));
-  for (const id of baraja(ids.filter(id => !orden.has(id)), azar)) { const v = vistas[id]; (v ? (v[0] ? bien : mal) : nuevas).push(id); }
+export function cola(ids, vistas, azar, recientes = [], repaso = new Set()) {
+  const nuevas = [], otra = [], mal = [], bien = [], orden = new Map(recientes.map((id, i) => [id, i])), ya = ids.filter(id => orden.has(id)).sort((a, b) => orden.get(a) - orden.get(b));
+  for (const id of baraja(ids.filter(id => !orden.has(id)), azar)) { const v = vistas[id]; (v ? (v[0] ? bien : mal) : repaso.has(id) ? otra : nuevas).push(id); }
   mal.sort((a, b) => vistas[a][1] - vistas[b][1]); bien.sort((a, b) => vistas[a][1] - vistas[b][1]);
   const r = [];
-  while (nuevas.length) { if (mal.length && r.length % 4 === 3) r.push(mal.shift()); r.push(nuevas.shift()); }
-  return r.concat(mal, bien, ya);
+  while (nuevas.length) { if (otra.length && r.length % 4 === 3) r.push(otra.shift()); r.push(nuevas.shift()); }
+  return r.concat(otra, mal, bien, ya);
 }
 // porTema: Map tema → ids. Devuelve los ids de la tanda: menos de n solo si no hay más.
-export function elegir({ tipo, temas, n, porTema, vistas = {}, recientes = [], azar = Math.random, examen = EXAMENES.madrid }) {
-  const { BLOQUES, TEMAS, grupos } = examen, primera = id => (id % 1000) % 5 === 1;
-  const colaDe = t => { const L = porTema.get(t) || []; return grupos?.includes(t) ? cola(L.filter(primera), vistas, azar, recientes.filter(primera)).flatMap(id => [0, 1, 2, 3, 4].map(k => id + k)) : cola(L, vistas, azar, recientes); };
+export function elegir({ tipo, temas, n, porTema, vistas = {}, recientes = [], repaso = [], azar = Math.random, examen = EXAMENES.madrid }) {
+  const { BLOQUES, TEMAS, grupos } = examen, deDuelo = new Set(tipo === 'sim' ? [] : repaso), primera = id => (id % 1000) % 5 === 1;
+  const colaDe = t => { const L = porTema.get(t) || []; return grupos?.includes(t) ? cola(L.filter(primera), vistas, azar, recientes.filter(primera)).flatMap(id => [0, 1, 2, 3, 4].map(k => id + k)) : cola(L, vistas, azar, recientes, deDuelo); };
   const colas = new Map(TEMAS.map(t => [t, tipo === 'sim' || temas.includes(t) ? colaDe(t) : []]));
   if (tipo === 'sim') {
     const van = new Map(); let faltan = 0;
@@ -105,4 +106,28 @@ export function corregirOpen(a, c, anuladas = []) {
   const van = [...Array(PREGUNTAS).keys()].filter(i => !anuladas.includes(i)), res = [...Array(RESERVA).keys()].map(k => PREGUNTAS + k);
   while (van.length < PREGUNTAS && res.length) van.push(res.shift());
   return corregir(van.map(i => a[i] ?? null), van.map(i => c[i]));
+}
+
+// El duelo (24/12/2026): los fallos de Test, de cinco en cinco. Uno por apartado del temario: D = {id fallada: [opción marcada, veces, desde qué día sale, día en que se leyó o 0]}, días en número.
+// Un día se leen (leer) y desde el siguiente se pregunta otra del mismo apartado (preg). Primero los más repetidos, después los que más caen en el examen (peso) y los más antiguos.
+export const DUELO = 5;
+export function duelo(D, hoy, peso = () => 0) {
+  const E = Object.keys(D), hechas = E.filter(k => D[k][3] === hoy).length;
+  return { preg: E.filter(k => D[k][3] && D[k][3] < hoy).sort((a, b) => D[a][3] - D[b][3]).slice(0, DUELO),
+    leer: E.filter(k => !D[k][3] && D[k][2] <= hoy).sort((a, b) => D[b][1] - D[a][1] || peso(b) - peso(a) || D[a][2] - D[b][2]).slice(0, Math.max(0, DUELO - hechas)) };
+}
+// Las tres devuelven solo lo que cambia: {id: nuevo valor, o null si se quita}. Acertar cierra el fallo; fallar otra vez lo devuelve a la lista desde mañana.
+export function duResponde(D, k, id, o, bien, hoy) {
+  const e = D[k]; if (!e || !e[3] || e[3] >= hoy) return {};
+  return bien ? { [k]: null } : { [k]: null, [id]: [o, e[1] + 1, hoy + 1, 0] };
+}
+// apartado(id): el mismo valor para las preguntas del mismo apartado. Si en la tanda se falla y se acierta el mismo, cuenta el fallo.
+export function duTanda(D, ids, a, c, hoy, apartado) {
+  const G = new Map(), P = {}, cerrados = [];   // por apartado: la última que ha fallado, o null si solo ha acertado
+  ids.forEach((id, i) => { if (a[i] == null) return; const g = apartado(id); if (a[i] !== c[i]) G.set(g, i); else if (!G.has(g)) G.set(g, null); });
+  for (const [g, i] of G) {
+    const antes = Object.keys(D).filter(k => apartado(k) === g); for (const k of antes) P[k] = null;
+    if (i === null) cerrados.push(...antes); else P[ids[i]] = [a[i], Math.max(0, ...antes.map(k => D[k][1])) + 1, hoy, 0];
+  }
+  return { P, cerrados };
 }
