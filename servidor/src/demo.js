@@ -1,10 +1,11 @@
 // Demo de Test (Pedro, 23/12/2026: «quiero que elijas las mejores de todas las preguntas que tenemos»): 10 preguntas y 10 rápidas de cada tema, elegidas
 // una a una por claras y bien explicadas, y las que se entienden mejor con dibujo. Las mismas para todos: crear cuentas no da más. Solo números; el
 // texto está en la base de datos. Las de la reserva de Hoy que hay aquí ya no salen en Hoy: están en YA_USADAS_ANTES (scripts/plan.py del repo de
-// datos). Al añadir una de la reserva, ponerla también allí. El Estatuto de la Comunidad de Madrid solo tiene 8 y 5.
+// datos). Al añadir una de la reserva, ponerla también allí.
+// Rápida 429: sale en Hoy el 1/1/2027; hasta que pase, el servidor no la da y del Estatuto hay 9.
 export const TEMA = {
   'Constitución': [7996, 7997, 7988, 8002, 8011, 8003, 7999, 8015, 7994, 8012],
-  'Estatuto CAM': [8024, 8020, 430, 431, 8021, 76, 158, 8023],
+  'Estatuto CAM': [8024, 8020, 430, 431, 8021, 76, 158, 8023, 159, 8022],
   'Régimen local': [7448, 7477, 7523, 7525, 7495, 7474, 7555, 7526, 7505, 7450],
   'Haciendas locales': [7600, 7576, 7582, 7601, 7610, 909, 7589, 7595, 7588, 7615],
   'EBEP': [7867, 7903, 7931, 7871, 7982, 1405, 7934, 7898, 7948, 7984],
@@ -38,7 +39,7 @@ export const TEMA = {
 };
 export const RAP = {
   'Constitución': [434, 421, 424, 410, 437, 413, 439, 416, 8000, 428],
-  'Estatuto CAM': [8024, 431, 158, 430, 76],
+  'Estatuto CAM': [8024, 431, 158, 430, 76, 159, 8019, 8022, 432, 429],
   'Régimen local': [7469, 7456, 971, 7516, 7537, 979, 7550, 7571, 6791, 7532],
   'Haciendas locales': [892, 884, 7618, 905, 7621, 7579, 7613, 895, 7586, 7597],
   'EBEP': [5092, 7909, 7901, 5084, 5063, 5147, 1411, 5105, 1390, 5050],
