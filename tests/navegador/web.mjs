@@ -35,7 +35,8 @@ const TST={acceso:false,temas:{'PRL':[15,25],'Teoría del fuego':[20,24],'Edific
 const {generar}=await import('../../scripts/mazos-servidor.mjs'),{analyzeAnkiFile}=await import('../../monkey/anki-import.js'),PUB=fs.mkdtempSync(path.join((await import('node:os')).tmpdir(),'demo-'));
 {const n=(await analyzeAnkiFile(new File([fs.readFileSync(MAZO)],'mazo.apkg'))).cards;fs.copyFileSync(MAZO,path.join(PUB,'Mazo α.apkg'));
   await generar(PUB,path.join(PUB,'pub'),{elegidos:[],indice:[{nombre:'Mazo α.apkg',mazo:'Mazo α',tipo:'principal',tarjetas:n.length,id:'1796064099501'}],demo:{ids:n.slice(0,5).map(c=>c.sourceCardId)}});
-  await generar(PUB,path.join(PUB,'pub2'),{elegidos:[],indice:[{nombre:'Mazo α.apkg',mazo:'Mazo α',tipo:'principal',tarjetas:n.length}],demo:{version:'1.1',ids:n.slice(5,12).map(c=>c.sourceCardId)}});}   // otra versión: 7 tarjetas
+  await generar(PUB,path.join(PUB,'pub2'),{elegidos:[],indice:[{nombre:'Mazo α.apkg',mazo:'Mazo α',tipo:'principal',tarjetas:n.length}],demo:{version:'1.1',ids:n.slice(5,12).map(c=>c.sourceCardId)}});   // otra versión: 7 tarjetas
+  await generar(PUB,path.join(PUB,'pub3'),{elegidos:[],indice:[{nombre:'Mazo α.apkg',mazo:'Mazo α',tipo:'principal',tarjetas:n.length,id:'1796064099501'}],demo:{ids:n.slice(0,7).map(c=>c.sourceCardId)}});}   // el mismo mazo que «pub», con dos tarjetas más
 const MZ={dir:'pub',demo:JSON.parse(fs.readFileSync(path.join(PUB,'pub/demo.json'))),lee:f=>fs.readFileSync(path.join(PUB,MZ.dir,f)),pide(ruta,b){const sk=MZ.demo.sk;
   if(MZ.caido)return {status:500,json:{error:'caído'}};if(ruta==='')return {json:MZ.acceso?{acceso:true,mazos:[{...MZ.demo,demo:undefined}]}:{acceso:false,mazos:[],demo:MZ.demo}};if(ruta.startsWith('/lista'))return {json:JSON.parse(MZ.lee(sk+'/lista.json'))};
   if(ruta==='/tarjetas'){const d=JSON.parse(MZ.lee(sk+'/bloques.json')),t={};for(const id of b.ids)if(id in d)t[id]=JSON.parse(MZ.lee(`${sk}/b${d[id]}.json`))[id];
@@ -557,6 +558,17 @@ await paso('pagar el mismo día abre Test y los mazos; si falla el cobro se avis
   MZ.caido=true;await abre();assert.equal(await filas(),1);
   await g.evaluate(async pid=>{const o=await new Promise(r=>{const q=indexedDB.open('monkey_user_'+pid);q.onsuccess=()=>r(q.result);});await new Promise(r=>{const t=o.transaction('settings','readwrite');t.objectStore('settings').put({key:'acceso',value:{si:true,t:Date.now()-31*864e5}});t.oncomplete=r;});o.close();},d.pid);
   await abre();assert.match(await d.texto('.mk-pg'),/Conéctate para seguir/);assert.equal(await filas(),0);await foto('sin-conexion');
-  MZ.caido=false;await abre();await g.waitForSelector('.mk-deck-row');MZ.acceso=false;await g.close();});
+  MZ.caido=false;await abre();await g.waitForSelector('.mk-deck-row');
+  // Un mazo cambia con la web en Hoy (23/12): se pone al día sin entrar en Monkey, después de traer el progreso, y entrar no vuelve a pedirlo.
+  const puesta=()=>g.evaluate(async([pid,sk])=>{const o=await new Promise(r=>{const q=indexedDB.open('monkey_user_'+pid);q.onsuccess=()=>r(q.result);}),v=await new Promise(r=>{const q=o.transaction('settings').objectStore('settings').get('plataforma');q.onsuccess=()=>r(q.result?.value);});o.close();return v?.[sk]?.huella;},[d.pid,MZ.demo.sk]),
+    llega=async()=>{for(let i=0;i<100&&await puesta()!==MZ.demo.huella;i++)await g.waitForTimeout(200);assert.equal(await puesta(),MZ.demo.huella);},pon=x=>{MZ.dir=x;MZ.demo=JSON.parse(MZ.lee('demo.json'));},otra=()=>pon(MZ.dir==='pub'?'pub3':'pub'),dir0=MZ.dir,pide=[];
+  g.on('request',r=>{const m=/workers\.dev(\/mazos\/lista|\/monkey\/cambios)/.exec(r.url());if(m&&r.method()==='GET')pide.push(m[1]);});
+  await d.ve('#inicio');otra();pide.length=0;await g.reload();await llega();assert.equal(await g.locator('.monkey-app').count(),0,'sin entrar en Monkey');
+  assert.ok(pide.indexOf('/monkey/cambios')>=0&&pide.indexOf('/monkey/cambios')<pide.indexOf('/mazos/lista'),'primero el progreso: '+pide);
+  await d.limpia();await d.monkey();await g.waitForSelector('.mk-deck-row');await g.waitForTimeout(2500);assert.equal(pide.filter(x=>x==='/mazos/lista').length,1,'una sola vez');assert.equal((await d.datos()).respuestas,1,'lo respondido sigue');
+  // Estudiando no se toca; al salir a Hoy, sí.
+  d.mazo=await g.evaluate(()=>document.querySelector('.mk-deck-row').dataset.deck);await d.estudia();const vieja=await puesta();otra();await g.evaluate(()=>{const f=Date.now;Date.now=()=>f()+11*6e4;});await d.visible(false);await d.visible(true);await g.waitForTimeout(1500);assert.equal(await puesta(),vieja,'estudiando, no');
+  await d.ve('#inicio');await g.waitForFunction(()=>!document.querySelector('.monkey-app'));await d.visible(false);await d.visible(true);await llega();
+  pon(dir0);sinErrores();MZ.acceso=false;await g.close();});
 await paso('las páginas sueltas abren',async()=>{for(const p of ['temario.html','privacidad.html','404.html']){await pc.g.goto(`${URL_WEB}/${p}`);await pc.g.waitForTimeout(500);assert.ok((await pc.texto('body')).length>40,p);}sinErrores();});
 await navegador.close();web.close();console.log(`Todo bien. Peticiones a otros sitios (cortadas): ${[...fuera].join(', ')||'ninguna'}`);
