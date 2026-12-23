@@ -18,12 +18,21 @@ function linea(A){const V=A.map(notaDe),lo=Math.min(...V),hi=Math.max(...V),al=M
 // Los siete bloques. F: [[bloque, texto, tanto por ciento de la barra o null, cifra]]
 const bloques=(F,c='')=>`<ul class="tt-bl ${c}">${F.map(([g,t,v,c])=>`<li${v===null?' class="sin"':''}>${g}<span>${t}</span>${v===null?'':`<i style="--v:${v}%"></i><b>${c}</b>`}</li>`).join('')}</ul>`;
 
+// Psicotécnico: lo que se aprende de cada tipo. En cada pregunta, `ej` pone el ejemplo de esa (Pedro, 23/12: «ayuda entenderlo si puedes ver a lo que se refiere»).
+const TRUCO={
+  'Cubo desplegado':['Busca las caras enfrentadas: en línea recta, sáltate una; en una Z, las dos puntas. Si una opción enseña las dos a la vez, fuera','Coge una cara con dirección, como una flecha o una letra, y mira hacia qué cara queda al plegar. Las caras que van seguidas en fila comparten la de arriba y la de abajo','No pliegues el cubo entero de cabeza: ve descartando hasta que quede una'],
+  'Serie de figuras':['Sigue un solo elemento y olvida el resto: ¿cuánto salta cada vez y hacia dónde?','Tacha las opciones que ya no cumplen y pasa al siguiente elemento','Si no ves la regla, compara la 1.ª con la 3.ª y la 2.ª con la 4.ª: puede ir alternando'],
+  'Comparar cuadros':['Ve fila a fila y no vuelvas atrás','Lee cada casilla en el mismo orden en los dos cuadros','Apunta una raya por cada cambio. No lleves la cuenta de cabeza'],
+  'Contar símbolos':['Decide antes qué vale y qué no','Mira solo esa parte de la casilla, no la leas entera','Cuenta por filas, apunta cada una y suma al final'],
+  'Deducir de un texto':['Haz una línea por cada cosa que se compara','Coloca primero lo fijo, el primero o el último, y encaja el resto','Responde mirando tus líneas, sin volver al texto'],
+  'Piezas giradas':['Elige una parte que destaque y búscala en cada opción','Desde ahí, recorre la pieza: «3 rectos, gira a la derecha, sube uno». Si el recorrido cambia, es esa','Si todas parecen iguales, busca la que está como en un espejo: gira al lado contrario']};
 const en=(r,a)=>[(180+r*Math.sin(a)).toFixed(1),(125-r*Math.cos(a)).toFixed(1)];
 // h: lo que pone index.html → app, api(ruta,datos), leer(), guardar(x), esc, desc(clave,texto,botón,letra), tachada(clave), tachar(clave), expl(q), img(q), premia(tanda,x,desde), aviso(t), sinAcceso(),
 //   lateral(apartado) (lo marca en el menú del ordenador), acceso() (si tiene Test; si no, ve la demo), pagar(producto) (abre la suscripción ahí mismo)
 export function crear(h){
-  const {BLOQUES,TEMAS,PREGUNTAS,MINUTOS,opciones}=EXAMENES[h.opo||'madrid'],RUTA=h.ruta||'#test',APS=[['tema','Por temas'],['sim','Simulacro'],...(h.opo?[]:[['rap','Rápidas']])];   // h.opo: 'bcm', la Comunidad de Madrid
-  const baraja=()=>[...Array(opciones).keys()].sort(()=>Math.random()-.5);
+  const {BLOQUES,TEMAS,PREGUNTAS,MINUTOS,opciones}=EXAMENES[h.opo||'madrid'],RUTA=h.ruta||'#test',PS=h.opo==='psi',APS=[['tema','Por temas'],['sim','Simulacro'],h.opo?['psi','Psicotécnico']:['rap','Rápidas']];   // h.opo: 'bcm', la Comunidad de Madrid; 'psi', su psicotécnico, que es otra pantalla (h.otra)
+  // Psicotécnico: las opciones están dibujadas con su letra, así que no se barajan.
+  const baraja=()=>PS?[0,1,2,3]:[...Array(opciones).keys()].sort(()=>Math.random()-.5);
   // Selector de temas (Pedro, 23/12): un anillo con un tramo igual por bloque. k: pista, f: lo elegido, z: zona que se toca.
   const GR=Object.entries(BLOQUES).map(([g,T])=>[g,Object.keys(T)]);
   const ANILLO=`<svg class="tt-an" viewBox="0 0 360 250" role="group" aria-label="Bloques">${GR.map(([g],i)=>{const w=2*Math.PI/GR.length,m=i*w,d=`d="M${en(94,m-w/2+.075)}A94 94 0 0 1 ${en(94,m+w/2-.075)}"`,[x,y]=en(105,m),[a,b]=en(74,m);
@@ -52,7 +61,7 @@ export function crear(h){
 
   function ventana(html,titulo){const d=document.createElement('dialog');d.className='tt-d';d.dataset.noswipe='';if(titulo)d.setAttribute('aria-label',titulo);d.innerHTML=html;d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d}
   const raiz=(html,c='')=>{app.innerHTML=`<div class="tt ${c}" ${c.includes('re')?'data-noswipe':''}>${html}</div>`;document.body.classList.toggle('tt-r',vista==='resp');document.body.classList.toggle('tt-f',vista==='fin')};
-  const contestadas=r=>r.a.filter(x=>x!==null).length,nombre=r=>r.tipo==='sim'?'Simulacro':r.temas.length===1?r.temas[0]:r.temas.length===TEMAS.length?'Todos los temas':r.temas.length+' temas';
+  const contestadas=r=>r.a.filter(x=>x!==null).length,nombre=r=>r.tipo==='sim'?PS?'Psicotécnico':'Simulacro':r.temas.length===1?r.temas[0]:r.temas.length===TEMAS.length?'Todos los temas':r.temas.length+' temas';
 
   // ----- Portada
   const medias=r=>{const sim=r.tipo==='sim',n=contestadas(r),F=Object.entries(BLOQUES).map(([g,T])=>{const l=r.qs.map((q,i)=>q.t in T?i:-1).filter(i=>i>=0),v=l.filter(i=>r.a[i]!==null).length;return [g,l.length,v]}).filter(f=>f[1]);
@@ -92,18 +101,26 @@ export function crear(h){
   const pago=grande=>grande?`<section class="tt-pg"><h3>Sigue con la Plataforma de Test</h3><p>Simulacros de ${PREGUNTAS} preguntas como el examen y todas las preguntas por temas, con su explicación.</p><p class="tt-pgp"><b>${PRECIO}&nbsp;€</b> al mes · IVA incluido · Baja cuando quieras</p><button type="button" class="btn" data-paga>Ver planes</button></section>`
     :`<button type="button" class="tt-pga" data-paga><span>${window.susAbierta?.()?`Plataforma de Test<small>Simulacros de ${PREGUNTAS} y todas las preguntas por temas</small>`:'Plataforma de Test<small>A la venta el 1 de enero</small>'}</span><b>${PRECIO}&nbsp;€/mes</b>${CH}</button>`;
   const conPago=()=>$$('[data-paga]').forEach(b=>b.onclick=()=>h.pagar('test'));
-  function portada(){const demo=!h.acceso();vista='portada';h.lateral(ap);delete M.demo;const sim=ap==='sim',rap=ap==='rap',r=M[ap],antes=[...M.d?.antes||[]].reverse();if(MO===1&&!flojos(datos(),BLOQUES))MO=0;
-    raiz(`<h2 class="sr">Test</h2>${h.alumno?.()?'<p class="tt-alu">Estás viendo Test como un alumno sin acceso. <button type="button" id="ttAlu">Volver a mi Test</button></p>':''}<div class="seg" role="group" aria-label="Test">${APS.map(([k,t])=>`<button type="button" data-ap="${k}" class="${ap===k?'on':''}" aria-pressed="${ap===k}">${t}</button>`).join('')}</div>`+
+  const seg=ap=>`<div class="seg" role="group" aria-label="Test">${APS.map(([k,t])=>`<button type="button" data-ap="${k}" class="${ap===k?'on':''}" aria-pressed="${ap===k}">${t}</button>`).join('')}</div>`;
+  const cambia=k=>(k==='psi')!==PS?h.otra(k):PS||(deja(),ap=k,portada(),scrollTo(0,0));
+  // Psicotécnico: el examen arriba y, debajo, cada tipo para practicarlo de diez en diez con su explicación.
+  function portadaPsi(){vista='portada';h.lateral('psi');ap=M.sim?'sim':'tema';const r=M[ap],antes=[...M.d?.antes||[]].reverse();
+    raiz(`<h2 class="sr">Psicotécnico</h2>${seg('psi')}${r?medias(r):`<section class="tt-hr"><div>${ultima(antes)}</div><div class="tt-co"><button type="button" class="btn" id="ttEm">Empezar</button></div></section>${antes.length>1?linea(antes):''}
+      <h3 class="tt-h tt-exh">Practicar por tipos${pct(TEMAS)===null?'':'<span>Tus aciertos</span>'}</h3><ul class="ps-l">${TEMAS.map(t=>{const p=pct([t]);return `<li><button type="button" data-ti="${t}">${t}<span>${p===null?'':p+' %'}</span>${CH}</button></li>`}).join('')}</ul>`}`);
+    if(M.d)gira=false;$$('[data-ap]').forEach(b=>b.onclick=()=>cambia(b.dataset.ap));const al=$('#ttAl');if(al)al.onclick=()=>{que=!que;gira=false;const y=scrollY;portadaPsi();scrollTo(0,y);$('#ttAl').focus({preventScroll:true})};
+    const e=$('#ttEm');if(e)e.onclick=()=>empieza(e,true);$$('[data-ti]').forEach(b=>b.onclick=()=>empieza(b,false,[b.dataset.ti]));if(r)conMedias(r)}
+  function conMedias(r){$('#ttSigue').onclick=()=>abre(r);const d=$('#ttTira');d.onclick=()=>{if(!d.dataset.s){d.dataset.s=1;d.textContent='¿Descartar?';return}delete M[ap];guarda();portada()}}
+  function portada(){if(PS)return portadaPsi();const demo=!h.acceso();vista='portada';h.lateral(ap);delete M.demo;const sim=ap==='sim',rap=ap==='rap',r=M[ap],antes=[...M.d?.antes||[]].reverse();if(MO===1&&!flojos(datos(),BLOQUES))MO=0;
+    raiz(`<h2 class="sr">Test</h2>${h.alumno?.()?'<p class="tt-alu">Estás viendo Test como un alumno sin acceso. <button type="button" id="ttAlu">Volver a mi Test</button></p>':''}${seg(ap)}`+
     (sim?(demo?`<section class="tt-hr"><div>${ultima([])}</div><div class="tt-co"><button type="button" class="btn tt-ce1" data-paga>${CA}Empezar</button></div></section>${pago(false)}${examen()}`:r?medias(r):`<section class="tt-hr"><div>${ultima(antes)}</div><div class="tt-co"><button type="button" class="btn" id="ttEm">Empezar</button></div></section>${antes.length>1?linea(antes):''}${examen()}`)
     :r?(demo?medias(r).replace('</section>','</section>'+pago(true)):medias(r)):ELI&&!rap?`<section class="tt-cv" aria-label="Cómo quieres hacerlo"><button type="button" class="tt-at" id="ttAtr" aria-label="Volver a los temas">${IZ}</button><div>${[['practica','Práctica','Ves la respuesta al contestar'],['simulacro','Simulacro','No ves la respuesta hasta terminar']].map(([v,t,d])=>`<button type="button" data-v="${v}">${t}<small>${d}</small></button>`).join('')}</div></section>`:`<section class="tt-pt" aria-label="Temas">${demo?'':'<div class="tt-mt"><button type="button" data-mo="0">Un poco de todo</button><button type="button" data-mo="1">Lo que peor llevas</button></div>'}
         <div class="tt-ar">${ANILLO}<div class="tt-ce"><div role="group" aria-label="Cuántas preguntas"></div>preguntas</div></div><div class="tt-tb"><span class="sr" role="status"></span><button type="button" class="btn" id="ttEm">${demo?'Probar demo':'Empezar'}</button></div><div class="tt-tm" role="group"></div>${demo?pago(false):''}</section>`));
     conPago();{const b=$('#ttAlu');if(b)b.onclick=h.dejaAlumno}if(M.d||demo)gira=false;const re=s=>{const y=scrollY;portada();scrollTo(0,y);$(s)?.focus({preventScroll:true})},con=(a,f)=>$$(`[${a}]`).forEach(b=>b.onclick=()=>f(b.getAttribute(a),b));
-    const al=$('#ttAl');if(al)al.onclick=()=>{que=!que;gira=false;re('#ttAl')};con('data-ap',k=>{ap=k;ELI=false;re(`[data-ap=${k}]`);scrollTo(0,0)});
+    const al=$('#ttAl');if(al)al.onclick=()=>{que=!que;gira=false;re('#ttAl')};con('data-ap',k=>{if(k==='psi')return h.otra(k);ap=k;ELI=false;re(`[data-ap=${k}]`);scrollTo(0,0)});
     if($('.tt-an')){$$('.tt-an g').forEach(e=>{e.onclick=()=>toca(e.dataset.g);e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();toca(e.dataset.g)}}});con('data-mo',m=>modo(+m));ponTemas()}
-    const e=$('#ttEm');if(e)e.onclick=()=>rap?rapidas(e):sim?empieza(e,true):(ELI=true,re('[data-v]'));con('data-v',(v,b)=>{M.aj.modo=v;empieza(b,false)});const at=$('#ttAtr');if(at)at.onclick=()=>{ELI=false;re('#ttEm')};if(!r)return;
-    $('#ttSigue').onclick=()=>abre(r);const d=$('#ttTira');d.onclick=()=>{if(!d.dataset.s){d.dataset.s=1;d.textContent='¿Descartar?';return}delete M[ap];guarda();portada()}}
-  async function empieza(b,sim){if(ocup)return;ocup=true;b.disabled=true;
-    const aj={...M.aj},temas=sim?[]:elegidos(),demo=!h.acceso();
+    const e=$('#ttEm');if(e)e.onclick=()=>rap?rapidas(e):sim?empieza(e,true):(ELI=true,re('[data-v]'));con('data-v',(v,b)=>{M.aj.modo=v;empieza(b,false)});const at=$('#ttAtr');if(at)at.onclick=()=>{ELI=false;re('#ttEm')};if(r)conMedias(r)}
+  async function empieza(b,sim,solo){if(ocup)return;ocup=true;b.disabled=true;
+    const aj=solo?{modo:'practica',n:10}:{...M.aj},temas=sim?[]:solo||elegidos(),demo=!h.acceso();
     try{const r=await h.api(demo?'/demo':'/empezar',demo?{tipo:'tema',temas}:sim?{tipo:'sim'}:{tipo:'tema',temas,n:aj.n}),n=r.preguntas.length;
       const x={id:r.id,tipo:sim?'sim':'tema',modo:sim?'simulacro':aj.modo,temas,qs:r.preguntas,ord:r.preguntas.map(()=>baraja()),a:Array(n).fill(null),i:0,vis:[],dud:[],...(demo&&{demo}),...(sim&&{s:MINUTOS*60})};
       M[x.tipo]=x;SEL.clear();MO=0;VE=null;ELI=false;guarda();if(aqui())abre(x)}
@@ -143,10 +160,14 @@ export function crear(h){
   const acaba=()=>R.modo==='practica'?'Terminar':'Entregar';
   // Con preguntas sin responder, el propio botón pide confirmarlo.
   function pideEntrega(b,antes=()=>{}){b.onclick=()=>{const f=R.qs.length-contestadas(R);if(f&&!b.dataset.s){b.dataset.s=1;b.textContent=`${f===1?'Queda 1':'Quedan '+f} sin responder. ¿${acaba()}?`;b.classList.remove('sec');b.classList.add('ask');return}antes();entrega()}}
+  // Psicotécnico: el dibujo a todo lo ancho; las opciones cortas, en una fila; y debajo, qué falla, la solución dibujada y el truco.
+  const psiDib=q=>(q.intro?`<p class="ps-in">${esc(q.intro)}</p>`:'')+(q.img?`<div class="ps-f">${q.img}</div>`:''),psiFila=q=>PS&&q.o.every(o=>o.length<7)?' ps-4':'';
+  const psiExp=(q,a)=>`<div class="ps-x">${a!==null&&a!==q.c?`<p><b>${esc(q.o[a].replace(/\.$/,''))}:</b> ${esc(q.fallo[a])}</p>`:''}<p>${esc(q.porque)}</p><div class="ps-f">${q.sol}</div><p class="ps-p">${esc(q.pie)}</p></div>
+    <details class="ps-x ps-t" open><summary>Truco para ir más rápido</summary><ol>${TRUCO[q.psi].map((t,i)=>`<li>${t}${q.ej[i]?` <b>(${esc(q.ej[i])})</b>`:''}${t.endsWith('?')&&!q.ej[i]?'':'.'}</li>`).join('')}</ol></details>`;
   function pregunta(quieta){const i=R.i,q=R.qs[i],n=R.qs.length,pr=R.modo==='practica',a=R.a[i],ya=pr&&a!==null,ult=i===n-1,hechas=contestadas(R);if(!R.vis.includes(i))R.vis.push(i);guarda();const y=scrollY;
     raiz(`<div class="tt-q"><div class="tt-rt"><button type="button" id="ttX" aria-label="Salir">${X}</button><b aria-label="Pregunta ${i+1} de ${n}">${i+1} <span>/ ${n}</span></b>${R.tipo==='sim'?`<div><time id="ttRj" role="timer" aria-label="Tiempo que queda">${reloj(queda(R))}</time><button type="button" id="ttPa" aria-label="Pausa">${PA}</button></div>`:'<span></span>'}</div><div class="tt-rp" aria-hidden="true"><i style="transform:scaleX(${hechas/n})"></i></div>
-    <div class="tt-en"><p class="enun">${esc(q.q)}${h.nota(q)}</p>${pr?'':`<button type="button" class="tt-du" id="ttDu" aria-pressed="${R.dud.includes(i)}" aria-label="Dudosa">${FL}</button>`}</div>${h.img(q)}
-    <div class="tt-op" id="ttOp">${R.ord[i].map((o,k)=>{const c=`t${q.id}-${o}`,b=`<button type="button" class="op${ya?' rv'+(o===q.c?' okc':o===a?' koc':''):a===o?' sel':''}${!ya&&h.tachada(c)?' des':''}" data-o="${o}" ${ya?'disabled':`aria-pressed="${a===o}"`}><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}${ya&&o===a?h.tuError(q,o):''}</span></button>`;return ya?`<div class="opx">${b}</div>`:h.desc(c,q.o[o],b,L[k])}).join('')}</div>${ya?`<div id="ttEx">${h.explCorta(q,a)}</div>`:''}
+    <div class="tt-en"><p class="enun">${esc(q.q)}${h.nota(q)}</p>${pr?'':`<button type="button" class="tt-du" id="ttDu" aria-pressed="${R.dud.includes(i)}" aria-label="Dudosa">${FL}</button>`}</div>${PS?psiDib(q):h.img(q)}
+    <div class="tt-op${psiFila(q)}" id="ttOp">${R.ord[i].map((o,k)=>{const c=`t${q.id}-${o}`,b=`<button type="button" class="op${ya?' rv'+(o===q.c?' okc':o===a?' koc':''):a===o?' sel':''}${!ya&&h.tachada(c)?' des':''}" data-o="${o}" ${ya?'disabled':`aria-pressed="${a===o}"`}><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}${ya&&o===a&&!PS?h.tuError(q,o):''}</span></button>`;return ya||PS?`<div class="opx">${b}</div>`:h.desc(c,q.o[o],b,L[k])}).join('')}</div>${ya?`<div id="ttEx">${PS?psiExp(q,a):h.explCorta(q,a)}</div>`:''}
     <div class="tt-rn${ult?' fin':''}"><button type="button" id="ttAn" aria-label="Anterior" ${i?'':'disabled'}>${IZ}<span>Anterior</span></button><button type="button" class="ma" id="ttMa">${MP}${pr?'Preguntas':`${hechas} de ${n}`}</button><button type="button" id="ttSi" class="sg${ult||a!==null?' si':''}" ${ult?'':'aria-label="Siguiente"'}>${ult?acaba():`<span>Siguiente</span>${DE}`}</button></div></div>
     <aside class="tt-pl${quieta?' ya':''}" aria-label="Preguntas">${hoja()}${cuenta()}<button type="button" class="btn${ult||hechas===n?'':' sec'}" id="ttFin">${acaba()}</button></aside>`,'re');
     scrollTo(0,quieta?y:0);
@@ -185,7 +206,7 @@ export function crear(h){
     const fila=(t,a,b)=>`<span>${t}</span><i style="--v:${a*100/b}%"></i><b>${a}/${b}</b>`,abiertos=$$('.tt-rg[open]').map(d=>d.dataset.g);
     raiz(`<button type="button" class="tt-vu" id="ttVolver">${IZ}Volver a Test</button><section class="tt-nt"><b aria-label="Nota: ${nota(x)} sobre 10">${nota(x)}</b><h2>${esc(nombre(r))}</h2><dl>${[[ok,'Aciertos','ok'],[ko,'Fallos','ko'],[bl,'En blanco','']].map(([v,t,c])=>`<div><dt><i class="${c}"></i>${t}</dt><dd>${v}</dd></div>`).join('')}</dl></section>${tri(ok,ko,bl)}${r.demo?pago(true):''}
     <div class="tt-fi"><div class="tt-q" data-noswipe><p class="tt-cu" role="status"><b>Pregunta ${i+1}</b>${mal&&pos>=0?`<span>${pos+1} de ${l.length} ${ko&&bl?'por repasar':ko?(l.length===1?'fallo':'fallos'):'en blanco'}</span>`:''}</p>
-      <p class="enun">${esc(q.q)}${h.nota(q)}</p>${h.img(q)}<div class="tt-op">${r.ord[i].map((o,k)=>`<div class="op rv${o===q.c?' okc':o===a?' koc':''}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}${o===a?h.tuError(q,o):''}</span>${o===a?'<span class="sr"> (tu respuesta)</span>':''}</div>`).join('')}</div><div id="ttEx">${h.expl(q)}</div>
+      <p class="enun">${esc(q.q)}${h.nota(q)}</p>${PS?psiDib(q):h.img(q)}<div class="tt-op${psiFila(q)}">${r.ord[i].map((o,k)=>`<div class="op rv${o===q.c?' okc':o===a?' koc':''}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}${o===a&&!PS?h.tuError(q,o):''}</span>${o===a?'<span class="sr"> (tu respuesta)</span>':''}</div>`).join('')}</div><div id="ttEx">${PS?psiExp(q,a):h.expl(q)}</div>
       <div class="tt-rn"><button type="button" id="ttAn" aria-label="${mal?'Fallo anterior':'Anterior'}" ${vecina(-1)===undefined?'disabled':''}>${IZ}<span>Anterior</span></button><button type="button" class="ma" id="ttMa">${MP}Preguntas</button><button type="button" class="sg si" id="ttSi" aria-label="${mal?'Fallo siguiente':'Siguiente'}" ${vecina(1)===undefined?'disabled':''}><span>Siguiente</span>${DE}</button></div></div>
     <aside class="tt-pl" aria-label="Preguntas">${hoja()}</aside></div>
     <h3 class="tt-h">Por temas</h3><section class="tt-pn">${B.map(([g,a,b,t])=>`<details class="tt-rg" data-g="${g}" ${B.length===1||abiertos.includes(g)?'open':''}><summary>${fila(g,a,b)}${CH}</summary><ul>${t.map(y=>`<li>${fila(...y)}</li>`).join('')}</ul></details>`).join('')}</section>`);
@@ -198,7 +219,7 @@ export function crear(h){
     // Abrir la pestaña. Si ya está puesta (la web se repinta sola al conectar), no se toca lo que se está haciendo; con otra (se acaba de perder el acceso), sí.
     abrir(otra){if(otra)deja();else if($('.tt'))return;portada();scrollTo(0,0);enviaRap();envia().then(refresca)},
     // Desde el menú lateral. cual: el que está abierto.
-    cual:()=>ap,apartado(k){deja();ap=k;portada();scrollTo(0,0)},
+    cual:()=>PS?'psi':ap,apartado:cambia,
     refresca,
   };
 }

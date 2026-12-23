@@ -22,7 +22,7 @@ export async function porTemaDe(env, fecha, ahora) {
   const [grupos, plan] = await Promise.all([env.DB.prepare('SELECT t, m, ids, esp, fuera FROM indice').all(), env.DB.prepare('SELECT fecha, ids FROM plan').all()]);
   const salida = new Set(), pendiente = new Set();
   for (const p of plan.results) for (const id of JSON.parse(p.ids)) (p.fecha < fecha ? salida : pendiente).add(id);
-  const porTema = new Map(TEMAS.concat(EXAMENES.bcm.TEMAS).map(t => [t, []])), bcm = new Set(EXAMENES.bcm.TEMAS), tema = new Map(), libre = new Set(), vale = new Set();   // vale: entra en el temario y no está guardada para un día de Hoy (la demo) · libre: se puede estudiar en Rápidas sin adelantar Hoy ni el desempate
+  const porTema = new Map(TEMAS.concat(EXAMENES.bcm.TEMAS, EXAMENES.psi.TEMAS).map(t => [t, []])), bcm = new Set(EXAMENES.bcm.TEMAS.concat(EXAMENES.psi.TEMAS)), tema = new Map(), libre = new Set(), vale = new Set();   // vale: entra en el temario y no está guardada para un día de Hoy (la demo) · libre: se puede estudiar en Rápidas sin adelantar Hoy ni el desempate
   for (const g of grupos.results) {
     const t = temaDe(g.t, g.m), esp = new Set(JSON.parse(g.esp)), fuera = new Set(JSON.parse(g.fuera));
     for (const id of JSON.parse(g.ids)) {
@@ -88,9 +88,9 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       return responder({ preguntas });
     }
     if (req.method === 'POST' && ruta === '/texto') return responder(await texto(env, y, b.id, fecha, ahora));
-    // La Comunidad de Madrid (opo: 'bcm') está oculta: solo la abre el dueño (Pedro, 23/12/2026).
-    const opo = (req.method === 'POST' ? b.opo : url.searchParams.get('opo')) === 'bcm' ? 'bcm' : 'madrid', examen = EXAMENES[opo], cual = t => (opo === 'bcm' ? 'bcm-' + t : t);
-    const { dueno, puede: tiene } = await acceso(db, y, 'test', ahora, ruta === ''), puede = opo === 'bcm' ? dueno : tiene;
+    // La Comunidad de Madrid (opo: 'bcm') y su psicotécnico ('psi') están ocultos: solo los abre el dueño (Pedro, 23/12/2026).
+    const pide = req.method === 'POST' ? b.opo : url.searchParams.get('opo'), opo = pide === 'bcm' || pide === 'psi' ? pide : 'madrid', examen = EXAMENES[opo], cual = t => (opo === 'madrid' ? t : opo + '-' + t);
+    const { dueno, puede: tiene } = await acceso(db, y, 'test', ahora, ruta === ''), puede = opo === 'madrid' ? tiene : dueno;
     const sinPagar = req.method === 'GET' && ruta === '' ? { impago: await impago(db, y.pid) } : {};   // la web lo mira aquí una vez al día, tenga o no Test
     if (req.method === 'GET' && ruta === '' && !puede) return responder({ acceso: false, ...sinPagar });
     if (!puede) throw new Fallo(403, 'No tienes acceso a Test.');
@@ -127,7 +127,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       if (!f) throw new Fallo(404, 'Esa tanda ya no está.');
       if (f.ok != null) return responder({ dia: f.fin, puntuan: f.puntuan, respondidas: f.ok + f.ko });   // ya llegó antes: no cuenta dos veces
       const ids = JSON.parse(f.ids), a = b.a;
-      if (!Array.isArray(a) || a.length !== ids.length || !a.every(x => x === null || Number.isInteger(x) && x >= 0 && x < EXAMENES[f.tipo.startsWith('bcm-') ? 'bcm' : 'madrid'].opciones)) throw new Fallo(400, 'Datos no válidos.');
+      if (!Array.isArray(a) || a.length !== ids.length || !a.every(x => x === null || Number.isInteger(x) && x >= 0 && x < (EXAMENES[f.tipo.slice(0, 3)] || EXAMENES.madrid).opciones)) throw new Fallo(400, 'Datos no válidos.');
       const [r, v] = await Promise.all([db.prepare("SELECT id, json_extract(j, '$.c') AS c FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))").bind(f.ids).all(), vistas()]);
       const de = new Map(r.results.map(x => [x.id, x.c])), c = ids.map(id => de.get(id)), { ok, ko } = corregir(a, c), hoy = dias(fecha), nuevas = {}; let puntuan = 0;
       ids.forEach((id, i) => { if (a[i] === null) return; const bien = a[i] === c[i]; if (bien && puntua(v[id], hoy)) puntuan++; nuevas[id] = [bien ? 1 : 0, hoy, bien ? hoy : v[id]?.[2] || 0]; });

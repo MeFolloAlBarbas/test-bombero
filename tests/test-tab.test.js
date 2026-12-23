@@ -120,6 +120,15 @@ test('Comunidad de Madrid: 140 con el reparto de su examen, 4 opciones, sin mezc
   await pide(9,'/empezar',{tipo:'tema',temas:['ACS'],n:10,opo:'bcm'},AHORA,400);await pide(9,'/empezar',{tipo:'tema',temas:[E.TEMAS[0]],n:10},AHORA,400);
   const a=r.preguntas.map((_,i)=>i<100?3:i<120?0:null);await pide(9,'/acabar',{id:r.id,a:a.map(()=>4),opo:'bcm'},AHORA,400);await pide(9,'/acabar',{id:r.id,a,opo:'bcm'});
   const cm=await G('?opo=bcm&yo=p9'),mad=await G('?yo=p9');assert.deepEqual(cm.antes,[{dia:'2026-12-18',n:140,ok:100,ko:20}]);assert.ok(!mad.antes.some(x=>x.n===140));assert.ok(ids(await pide(9,'/empezar',{tipo:'sim'})).every(x=>x<900000));});
+test('psicotécnico de la Comunidad: 40 como su examen, los cuadros y los textos de cinco en cinco, y solo para el dueño',async()=>{
+  const E=EXAMENES.psi;assert.equal(Object.values(E.BLOQUES).flatMap(b=>Object.values(b)).reduce((a,x)=>a+x),E.PREGUNTAS);
+  for(const [i,t] of E.TEMAS.entries())for(let k=1;k<=30;k++){const id=936000+i*1000+k;sq.prepare('INSERT INTO preguntas VALUES (?,?)').run(id,JSON.stringify({id,t,q:'P',o:['A','B','C','D'],c:2,porque:'',img:'<svg/>',sol:'<svg/>',ej:['','','']}));}
+  sq.exec('DELETE FROM indice');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));const T=AHORA+40*DIA,juntas=L=>{for(let i=0;i<L.length;i+=5){assert.equal(L[i]%1000%5,1);for(let k=1;k<5;k++)assert.equal(L[i+k],L[i]+k);}};
+  await pide(1,'/empezar',{tipo:'sim',opo:'psi'},T,403);const r=await pide(9,'/empezar',{tipo:'sim',opo:'psi'},T),de=t=>r.preguntas.filter(q=>q.t===t).map(q=>q.id);
+  assert.equal(new Set(ids(r)).size,40);for(const t of E.TEMAS)assert.equal(de(t).length,E.BLOQUES[t][t],t);for(const t of E.grupos)juntas(de(t));assert.ok(r.preguntas[0].sol&&r.preguntas[0].ej);
+  await pide(9,'/acabar',{id:r.id,a:r.preguntas.map(()=>2),opo:'psi'},T);const b=await pide(9,'/empezar',{tipo:'tema',temas:['Texto'],n:10,opo:'psi'},T);juntas(ids(b));assert.ok(ids(b).every(x=>!ids(r).includes(x)),'antes, los que no ha visto');
+  await pide(9,'/empezar',{tipo:'tema',temas:['Cubos'],n:10,opo:'bcm'},T,400);await pide(9,'/empezar',{tipo:'tema',temas:[EXAMENES.bcm.TEMAS[0]],n:10,opo:'psi'},T,400);
+  assert.equal(sq.prepare("SELECT COUNT(*) n FROM test_tandas WHERE tipo GLOB 'psi-*' AND ok=40").get().n,1);assert.ok(ids(await pide(9,'/empezar',{tipo:'sim',opo:'bcm'},T)).every(x=>x<936000));});
 test('ranking de la Comunidad de Madrid: solo su Test, por semanas, y repetir no suma',async()=>{
   const G=async(n,q='')=>srv.fetch(new Request(`https://x/test/ranking?yo=p${n}${q}`,{headers:{authorization:'Bearer '+await sesion('u'+n,AHORA)}}),env,{},()=>AHORA).then(async r=>({s:r.status,...await r.json()}));
   assert.equal((await G(1,'&opo=bcm')).s,403);assert.equal((await G(9)).s,404,'el del Ayuntamiento no sale de Test');sq.exec("DELETE FROM test_tandas WHERE tipo GLOB 'bcm-*'");

@@ -1573,7 +1573,7 @@ new MutationObserver(M=>{const t=performance.now();for(const m of M)for(const n 
 }).observe(app,{childList:true});
 function paintTabs(){
   const h=location.hash||'#inicio';let cur='#inicio';
-  if(OPOID!=='madrid')cur=oposicion().nav.map(x=>x[0]).find(x=>h===x)||'';
+  if(OPOID!=='madrid')cur=oposicion().nav.map(x=>x[0]).find(x=>(h==='#bcm/psico'?'#bcm/test':h)===x)||'';
   else cur=h.startsWith('#tarjetas')?'#tarjetas':h.startsWith('#ranking')?'#ranking':h.startsWith('#admin')?'#perfil':h==='#perfil'||h==='#comunidad'||h==='#test'?h:'#inicio';
   const antes=document.querySelector('#tabs a[aria-current]');
   document.querySelectorAll('#tabs a,header a[href="#perfil"]').forEach(a=>a.getAttribute('href')===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));const ahora=document.querySelector('#tabs a[aria-current]');
@@ -1599,7 +1599,7 @@ window.MkLateral=(cual='library')=>{const L=[...document.querySelectorAll('.mk-l
 // Los de Test (Pedro, 23/12), igual.
 const TT_LAT=[['tema','Por temas'],['sim','Simulacro'],['rap','Rápidas']];
 function ponLateral(){const m=document.querySelector('#tabs a:is([href="#tarjetas"],[href$="/monkey"],[href$="test"])[aria-current]'),tt=!!m?.getAttribute('href').endsWith('test'),de=!m?'':tt?'Test':'Monkey',v=document.querySelector('.mk-lat');if((v?.dataset.de||'')===de)return;v?.remove();document.querySelector('#tabs a[aria-expanded]')?.removeAttribute('aria-expanded');if(!de)return;if(!tt)m.setAttribute('aria-expanded','true');
-  const n=document.createElement('div');n.className='mk-lat';n.dataset.de=de;n.setAttribute('role','group');n.setAttribute('aria-label','Apartados de '+de);n.innerHTML=(tt?OPOID==='bcm'?TT_LAT.slice(0,2):TT_LAT:MK_LAT).map(([a,t])=>`<button type="button" data-sec="${a}">${t}</button>`).join('');m.after(n);
+  const n=document.createElement('div');n.className='mk-lat';n.dataset.de=de;n.setAttribute('role','group');n.setAttribute('aria-label','Apartados de '+de);n.innerHTML=(tt?OPOID==='bcm'?[...TT_LAT.slice(0,2),['psi','Psicotécnico']]:TT_LAT:MK_LAT).map(([a,t])=>`<button type="button" data-sec="${a}">${t}</button>`).join('');m.after(n);
   if(tt){window.MkLateral(TEST?.cual());n.onclick=e=>{const a=e.target.closest('button')?.dataset.sec;if(a)TEST?.apartado(a)};return}
   const fila=()=>document.querySelector('#monkey-root .mk-secs');window.MkLateral(fila()?.querySelector('[aria-current]')?.dataset.id);
   n.onclick=e=>{const a=e.target.closest('button')?.dataset.sec;if(!a)return;const b=fila()?.querySelector(`[data-id="${a}"]`);if(b)b.click();else window.MK_PENDIENTE={a:'sec',id:a};if(!b||b.closest('.mk-foto'))window.MkLateral(a)};}
@@ -1698,7 +1698,7 @@ function bcmRender(h){
   if(h==='bcm/monkey'){window.scrollTo(0,0);toledoMonkey();return}
   if(h==='bcm/ranking'){bcmRanking();return}
   if(h==='bcm/comunidad'){comunidad();return}
-  if(h!=='bcm/test'){try{history.replaceState(null,'','#bcm/test')}catch(e){}paintTabs()}
+  if(h!=='bcm/test'&&h!=='bcm/psico'){try{history.replaceState(null,'','#bcm/test')}catch(e){}paintTabs()}
   test();
 }
 function toledoMonkey(){
@@ -2520,16 +2520,17 @@ async function trasPago(){const [p,t,producto]=lsGet('pago-va').split('|'),vuelv
 // Una vez al día; al dueño, que siempre tiene Test, se le vuelve a preguntar si aquí no consta (Pedro, 23/12: salió de «Ver como alumno» y Test seguía en la demo).
 async function miraTest(){const k=PID+madrid().key,antes=testSi();if(lsGet('test-dia')===k&&(antes||!soyDueno()))return;try{const d=await testApi('');lsSet('test-dia',k);apuntaImpago(d.impago);lsSet('test-si',d.acceso?PID:'');if(d.acceso&&!TEST){let m={};try{m=JSON.parse(lsGet('test-'+PID))||{}}catch(e){}lsSet('test-'+PID,JSON.stringify({...m,d}))}syncHeader();if(!antes&&testSi()&&!comoAlumno()&&location.hash==='#test')TEST?.abrir(true)}catch(e){}}
 // La Comunidad de Madrid usa la misma pantalla con sus temas y sus tandas. Sus aciertos no dan puntos para las cartas ni el ranking de Madrid.
-async function test(){const bcm=OPOID==='bcm',aqui=bcm?'#bcm/test':'#test',clave='test-'+(bcm?'bcm-'+PIDT():PIDT()+(comoAlumno()?'-alumno':''));run=null;homeBtn.hidden=true;if(!bcm&&!conTest()){go('inicio');return}
+let TT_DE='',TT_AP='';   // la pantalla de Test que está puesta y el apartado al que se va desde la otra
+async function test(){const bcm=OPOID==='bcm',psi=bcm&&location.hash==='#bcm/psico',op=psi?'psi':'bcm',aqui=psi?'#bcm/psico':bcm?'#bcm/test':'#test',clave='test-'+(bcm?op+'-'+PIDT():PIDT()+(comoAlumno()?'-alumno':''));run=null;homeBtn.hidden=true;if(!bcm&&!conTest()){go('inicio');return}
   if(!bcm&&PID&&soyDueno()&&!testSi()&&!comoAlumno()){app.innerHTML=esq('Abriendo Test…');await miraTest();if(location.hash!==aqui)return}
   TEST=TESTS[clave]||null;   // una por oposición, y el alumno con la suya: no pisa la que el dueño tenga a medias
   if(!TEST){app.innerHTML=esq('Abriendo Test…');
-    try{const m=await traeTest();TEST=TESTS[clave]||=m.crear({app,esc,...(bcm&&{opo:'bcm',ruta:aqui}),api:bcm?(ruta,datos)=>testApi(datos?ruta:ruta+'?opo=bcm',datos&&{...datos,opo:'bcm'}):testApi,nota:notaBtn,expl,explCorta,tuError,img:qimg,desc:opDesc,tachada:c=>DESC.has(c),aviso,leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
+    try{const m=await traeTest();TEST=TESTS[clave]||=m.crear({app,esc,...(bcm&&{opo:op,ruta:aqui,otra:k=>{TT_AP=k;location.hash=k==='psi'?'#bcm/psico':'#bcm/test'}}),api:bcm?(ruta,datos)=>testApi(datos?ruta:ruta+'?opo='+op,datos&&{...datos,opo:op}):testApi,nota:notaBtn,expl,explCorta,tuError,img:qimg,desc:opDesc,tachada:c=>DESC.has(c),aviso,leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
         premia:(id,x,desde)=>{if(bcm||(S.test||{})[id])return;const antes=cartasHay()?miNivel():null;S.test={...S.test,[id]:x};save();if(desde)subeNivel(antes,desde);else paintTabs()},
         ...(bcm?{acceso:()=>true}:{acceso:()=>testSi()&&!comoAlumno(),alumno:comoAlumno,dejaAlumno:()=>{try{localStorage.removeItem('mk-alumno')}catch(e){}resetMonkey();render()}}),pagar:abreSus,lateral:k=>{ponLateral();window.MkLateral(k)},
         sinAcceso:()=>{if(bcm){setOpo('madrid');return}lsSet('test-si','');syncHeader();if(location.hash==='#test'){if(conTest())TEST.abrir(true);else{go('inicio');aviso('Ya no tienes acceso a Test')}}}})}
     catch(e){if(location.hash===aqui){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir Test.</p><button type="button" class="go" id="ttOtra">Volver a intentarlo</button>';document.getElementById('ttOtra').onclick=test}return}}
-  if(location.hash===aqui)TEST.abrir()}
+  if(location.hash!==aqui)return;const otra=!!TT_DE&&TT_DE!==clave,k=TT_AP;TT_DE=clave;TT_AP='';TEST.abrir(otra);if(k&&k!=='psi'&&!psi)TEST.apartado(k)}
 // ===== Open (18/12): examen gratis el último sábado de cada mes. Pantalla en open-pantalla.js, con los estilos de Test; servidor en servidor/src/open.js. =====
 let OPEN=null,opVa=null;
 const traeOpen=()=>opVa||=Promise.all([import('./open-pantalla.js?v='+APPV),document.querySelector('link[href^="test-pantalla.css"]')||new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='test-pantalla.css?v='+APPV;l.onload=ok;l.onerror=()=>{l.remove();no(new Error())};document.head.appendChild(l)})]).then(x=>x[0]).catch(e=>{opVa=null;throw e});

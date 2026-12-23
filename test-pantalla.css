@@ -140,3 +140,10 @@ dialog.tt-d{width:min(460px,calc(100vw - 24px));max-height:88dvh;padding:20px;bo
 .tt-pt .tt-pga{order:2;margin:2px auto 0;max-width:440px}@media(min-width:1000px){.tt-pt .tt-pga{margin-top:26px}}
 /* «Ver como alumno» (23/12): el mismo aviso que en Monkey */
 .tt-alu{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(224,179,65,.12);border:1px solid rgba(224,179,65,.45);font-size:14px;line-height:1.45}.tt-alu button{min-height:0;padding:0;border:0;background:none;box-shadow:none;color:var(--nvac);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+/* Psicotécnico de la Comunidad (24/12/2026): el dibujo siempre sobre blanco, también en oscuro */
+.ps-f{max-width:440px;margin:0 0 16px;padding:8px;border-radius:12px;background:#fff}:root:not([data-theme=dark]) .ps-f{border:1px solid var(--line)}.ps-f svg{display:block;width:100%;height:auto}
+.ps-in{margin:0 0 16px!important;padding:13px 16px;border-radius:12px;background:var(--card);font-size:16.5px;line-height:1.5}
+.ps-4{grid-template-columns:repeat(4,1fr);max-width:440px}.tt .ps-4 .op{justify-content:center;padding:8px 4px}.ps-4 .ol{display:none!important}.ps-4 .ot{flex:none;font-weight:600;font-size:17.5px}
+.ps-x{max-width:640px;margin:0 0 12px;padding:14px 16px;border-radius:12px;background:var(--card);font-size:16px;line-height:1.5}.ps-x p{margin:0 0 10px}.ps-x .ps-f{margin-bottom:8px}.ps-x .ps-p{margin:0;color:var(--mut);font-size:15px}
+#app .tt .ps-t{border:0;margin-bottom:20px}.ps-t summary{min-height:28px;font-weight:600}.ps-t ol{margin:8px 0 0;padding-left:22px}.ps-t li{margin-bottom:8px}.ps-t li b{font-weight:600;color:var(--amb)}
+#app .ps-l{margin:0!important;padding:0!important;list-style:none}.ps-l button{display:grid;grid-template-columns:1fr auto 18px;align-items:center;gap:12px;width:100%;min-height:54px;padding:0 2px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:500 16px var(--bt);text-align:left;cursor:pointer}.ps-l span,.ps-l svg{color:var(--mut)}.ps-l li:last-child button{border-bottom:1px solid var(--line)}

@@ -29,9 +29,13 @@ const BCM = {
   'Sanitario': { '12. Soporte vital I': 6, '13. Soporte vital II': 5, '14. Psicología': 2, '33. Conductas autolíticas': 2 },
   'Rescate': { '25. Tráfico I': 4, '26. Tráfico II': 1, '27. Trabajos verticales': 1, '30. Abejas': 2, '31. Ascensores y aperturas': 4, '32. Motosierras': 4, '34. Medio acuático': 5 },
 };
+// Psicotécnico de la Comunidad (Pedro, 24/12/2026): cuestionario aparte del mismo ejercicio, con el reparto del 14/11/2026 y 44 minutos.
+// grupos: temas cuyas preguntas van de cinco en cinco, seguidas en su número, con el mismo cuadro o el mismo texto.
+const PSI = { 'Cubos': { 'Cubos': 5 }, 'Series': { 'Series': 10 }, 'Cuadros': { 'Cuadros': 10 }, 'Texto': { 'Texto': 5 }, 'Piezas en 3D': { 'Piezas en 3D': 10 } };
 export const EXAMENES = {
   madrid: { BLOQUES, TEMAS, PREGUNTAS, MINUTOS, opciones: 3 },
   bcm: { BLOQUES: BCM, TEMAS: Object.values(BCM).flatMap(b => Object.keys(b)), PREGUNTAS: 140, MINUTOS: 140, opciones: 4 },
+  psi: { BLOQUES: PSI, TEMAS: Object.keys(PSI), PREGUNTAS: 40, MINUTOS: 44, opciones: 4, grupos: ['Cuadros', 'Texto'] },
 };
 // Los tres bloques con menos aciertos. d: {tema: [acertadas, respondidas]}. Con menos de cuatro bloques de 20 respuestas aún no se sabe: null.
 export function flojos(d = {}, bloques = BLOQUES) {
@@ -67,8 +71,9 @@ export function cola(ids, vistas, azar, recientes = []) {
 }
 // porTema: Map tema → ids. Devuelve los ids de la tanda: menos de n solo si no hay más.
 export function elegir({ tipo, temas, n, porTema, vistas = {}, recientes = [], azar = Math.random, examen = EXAMENES.madrid }) {
-  const { BLOQUES, TEMAS } = examen;
-  const colas = new Map(TEMAS.map(t => [t, tipo === 'sim' || temas.includes(t) ? cola(porTema.get(t) || [], vistas, azar, recientes) : []]));
+  const { BLOQUES, TEMAS, grupos } = examen, primera = id => (id % 1000) % 5 === 1;
+  const colaDe = t => { const L = porTema.get(t) || []; return grupos?.includes(t) ? cola(L.filter(primera), vistas, azar, recientes.filter(primera)).flatMap(id => [0, 1, 2, 3, 4].map(k => id + k)) : cola(L, vistas, azar, recientes); };
+  const colas = new Map(TEMAS.map(t => [t, tipo === 'sim' || temas.includes(t) ? colaDe(t) : []]));
   if (tipo === 'sim') {
     const van = new Map(); let faltan = 0;
     for (const b of Object.values(BLOQUES)) for (const t in b) { const L = colas.get(t).splice(0, b[t]); van.set(t, L); faltan += b[t] - L.length; }
@@ -77,7 +82,7 @@ export function elegir({ tipo, temas, n, porTema, vistas = {}, recientes = [], a
   }
   const r = [], con = baraja(temas, azar);
   for (let k = 0; r.length < n && con.some(t => colas.get(t).length); k++) { const x = colas.get(con[k % con.length]).shift(); if (x !== undefined) r.push(x); }
-  return baraja(r, azar);
+  return grupos ? r : baraja(r, azar);
 }
 // Rápidas (22/12/2026): una línea, tres opciones muy cortas y sin explicación. Salen de los mismos datos que el banco (mismo número de pregunta).
 // Las que vienen de una pregunta guardada para Hoy son del desempate: aquí entran cuando ya se ha jugado su semana.
