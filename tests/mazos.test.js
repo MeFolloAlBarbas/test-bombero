@@ -1,11 +1,12 @@
 // Mazos de la plataforma, de punta a punta: .apkg inventado → scripts/mazos-servidor.mjs → servidor (SQLite real, Firebase simulado) → Monkey.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {DatabaseSync} from 'node:sqlite';
-import srv from '../servidor/src/index.js';import {generar} from '../scripts/mazos-servidor.mjs';import {exportApkg} from '../monkey/anki-export.js';import {huella,compacta,expande} from '../monkey/plataforma.js';
+import srv from '../servidor/src/index.js';import {generar} from '../scripts/mazos-servidor.mjs';import {exportApkg} from '../monkey/anki-export.js';import {huella,compacta,expande} from '../monkey/plataforma.js';import {datos as datosLarga} from '../monkey/larga.js';
+const LARGA='<!--larga {"p":"¿Está?","e":"Una [escena].","l":["Uno"],"f":[["a",1,""],["b",0,"No."]],"x":["¿Cuál?",["a","b","c"],0]}-->';
 let hay=true;try{await import('fake-indexeddb/auto');}catch{hay=false;}
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mazos-')),AHORA=Date.UTC(2026,11,16,11),DIA=864e5,N=130;
 async function publica(version,cambia=x=>x,quita=[]){const de=path.join(tmp,'apkg');fs.mkdirSync(de,{recursive:true});
   const deck={id:'d',name:'Prueba α',sourceDeckId:'1796'},cards=[];
-  for(let i=1;i<=N;i++){if(quita.includes(i))continue;const f=cambia({P:`Pregunta ${i}?`,R:`Respuesta ${i} <img src="f${i%5}.png">`},i);cards.push({id:'c'+i,deckId:'d',sourceCardId:String(9000+i),frontHtml:f.P,backHtml:f.P+'<hr id="answer">'+f.R,phase:'new',ordinal:0,sourceOrder:i});}
+  for(let i=1;i<=N;i++){if(quita.includes(i))continue;const f=cambia({P:`Pregunta ${i}?`,R:(i===10?LARGA:'')+`Respuesta ${i} <img src="f${i%5}.png">`},i);cards.push({id:'c'+i,deckId:'d',sourceCardId:String(9000+i),frontHtml:f.P,backHtml:f.P+'<hr id="answer">'+f.R,phase:'new',ordinal:0,sourceOrder:i});}
   const media=[0,1,2,3,4].map(i=>({id:'m'+i,name:`f${i}.png`}));
   const {blob}=await exportApkg({deckIds:new Set(['d']),decks:[deck],cards,notes:[],templates:[],media,getMedia:async id=>new Blob(['imagen '+id]),today:'2026-01-01'});
   fs.writeFileSync(path.join(de,'Prueba α.apkg'),Buffer.from(await blob.arrayBuffer()));
@@ -163,7 +164,7 @@ test('demo: sale de los mazos publicados, la prueba cualquiera con perfil y, al 
   const t=await ok(await pide(3,'/tarjetas',{sk:demo.sk,ids:['9001','9002']}));assert.deepEqual(Object.keys(t.tarjetas),['9001'],'de la demo, solo las suyas');
   const db=await openMonkeyDB('demo'),ver=async()=>mergeActiveRows(await getAll(db,'cards'),await getAll(db,'generationCards'),{activeGens:new Set((await getOne(db,'meta','activeGenerationIds'))?.value||[]),store:'cards'}).sort((a,b)=>a.sourceOrder-b.sourceOrder);
   const A=api(3);await ponerMazo(db,A,r.demo,[]);assert.equal((await mazosPuestos(db))[demo.sk].demo,true);await rellenar(db,A,await ver());
-  let v=await ver();assert.deepEqual(v.map(c=>c.sourceCardId),['9003','9010','9001'],'en el orden elegido');assert.match(v[0].frontHtml,/Pregunta 3\?/);
+  let v=await ver();assert.deepEqual(v.map(c=>c.sourceCardId),['9003','9010','9001'],'en el orden elegido');assert.match(v[0].frontHtml,/Pregunta 3\?/);assert.equal(datosLarga(v[1])?.p,'¿Está?','una tarjeta larga sigue siéndolo en la demo');
   await putOne(db,'cards',{...v[0],phase:'review',monkeyReviewCount:3,nominalInterval:5});
   // Le dan el temario: la demo va a la papelera y la misma tarjeta del temario hereda lo estudiado.
   await ok(await pide(9,'/acceso',{pid:'p3',dar:true}));assert.equal((await ok(await pide(3,''))).acceso,true);
