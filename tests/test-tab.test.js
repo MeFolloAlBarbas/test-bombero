@@ -99,12 +99,13 @@ test('servidor: las rápidas no adelantan Hoy ni el desempate; primero las nueva
   const m=await pide(9,'/rapidas',{temas:[],n:25},T);assert.ok(new Set(m.preguntas.map(q=>q.t)).size>20,'sin elegir tema, de todos');assert.ok(!ids(m).includes(fuera)&&!ids(m).includes(especial));
   for(const x of [{temas:['Inventado'],n:25},{temas:[],n:10}])await pide(9,'/rapidas',x,T,400);for(const v of [{},{a:1},{1:2},[1]])await pide(9,'/rapidas/vistas',{v},T,400);await pide(3,'/rapidas',{temas:[],n:25},T,403).catch(()=>{});
   for(let i=0;i<TOPE_RAP/50;i++)await pide(1,'/rapidas',{temas:[],n:50},T);await pide(1,'/rapidas',{temas:[],n:25},T,429);await pide(1,'/rapidas',{temas:[],n:25},T+DIA);});
-test('servidor: la demo da las elegidas, 5 por tema, las mismas para todos y sin acceso, y no apunta nada',async()=>{
-  for(const F of [TEMA,RAP]){assert.deepEqual(Object.keys(F),TEMAS);const L=Object.values(F).flat();assert.equal(L.length,160);assert.equal(new Set(L).size,160);assert.ok(!L.some(id=>reservada({id})),'nunca de la reserva de Hoy');}
+test('servidor: la demo da las elegidas, 10 por tema, las mismas para todos y sin acceso, y no apunta nada',async()=>{
+  for(const F of [TEMA,RAP]){assert.deepEqual(Object.keys(F),TEMAS);const L=Object.values(F).flat();assert.equal(L.length,new Set(L).size);for(const t of TEMAS)assert.equal(F[t].length,t==='Estatuto CAM'?(F===TEMA?8:5):10,t);}
   for(const [F,tabla] of [[TEMA,'preguntas'],[RAP,'rapidas']])for(const t of TEMAS)for(const id of F[t]){const j=JSON.stringify({id,t,q:`Q${id}`,o:['a','b','c'],c:1,porque:'x',src:{m:''},o4:'d'});sq.prepare('INSERT OR REPLACE INTO preguntas VALUES (?,?)').run(id,j);if(tabla==='rapidas')sq.prepare('INSERT OR REPLACE INTO rapidas VALUES (?,?)').run(id,j);}
   sq.exec('DELETE FROM indice');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));const T=AHORA+90*DIA,cuanto=()=>['test_tandas','test_vistas','rap_vistas'].map(t=>JSON.stringify(sq.prepare(`SELECT * FROM ${t}`).all())),antes=cuanto();
   for(const [tipo,F] of [['tema',TEMA],['rap',RAP]]){for(const p of [1,2])assert.deepEqual(new Set(ids(await pide(p,'/demo',{tipo,temas:['EPI']},T))),new Set(F.EPI));
-    const v=await pide(2,'/demo',{tipo,temas:['EPI','ACS','PRL']},T);assert.equal(v.preguntas.length,10);for(const q of v.preguntas)assert.ok(['EPI','ACS','PRL'].includes(q.t)&&F[q.t].includes(q.id));
-    assert.equal((await pide(2,'/demo',{tipo,temas:TEMAS},T)).preguntas.length,10);const q=v.preguntas[0];assert.ok('c' in q&&!('src' in q)&&!('o4' in q),'con la solución y sin lo que no viaja');
+    const v=await pide(2,'/demo',{tipo,temas:['EPI','ACS','PRL']},T);assert.equal(v.preguntas.length,tipo==='rap'?25:20);for(const q of v.preguntas)assert.ok(['EPI','ACS','PRL'].includes(q.t)&&F[q.t].includes(q.id));
+    assert.equal((await pide(2,'/demo',{tipo,temas:TEMAS},T)).preguntas.length,tipo==='rap'?25:20);const q=v.preguntas[0];assert.ok('c' in q&&!('src' in q)&&!('o4' in q),'con la solución y sin lo que no viaja');
     for(const temas of [[],['Inventado'],'EPI'])await pide(2,'/demo',{tipo,temas},T,400);}
-  await pide(2,'/demo',{tipo:'sim',temas:['EPI']},T,400);assert.deepEqual(cuanto(),antes,'ni tandas, ni vistas, ni puntos');});
+  await pide(2,'/demo',{tipo:'sim',temas:['EPI']},T,400);assert.deepEqual(cuanto(),antes,'ni tandas, ni vistas, ni puntos');
+  sq.prepare('INSERT INTO plan (fecha, ids) VALUES (?,?)').run('2030-01-01',JSON.stringify([TEMA.EPI[0]]));assert.deepEqual(new Set(ids(await pide(2,'/demo',{tipo:'tema',temas:['EPI']},T+DIA))),new Set(TEMA.EPI.slice(1)),'la que está guardada para Hoy no sale');});

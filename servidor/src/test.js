@@ -17,25 +17,26 @@ export async function porTemaDe(env, fecha, ahora) {
   const [grupos, plan] = await Promise.all([env.DB.prepare('SELECT t, m, ids, esp, fuera FROM indice').all(), env.DB.prepare('SELECT fecha, ids FROM plan').all()]);
   const salida = new Set(), pendiente = new Set();
   for (const p of plan.results) for (const id of JSON.parse(p.ids)) (p.fecha < fecha ? salida : pendiente).add(id);
-  const porTema = new Map(TEMAS.map(t => [t, []])), tema = new Map(), libre = new Set();   // libre: se puede estudiar en Rápidas sin adelantar Hoy ni el desempate
+  const porTema = new Map(TEMAS.map(t => [t, []])), tema = new Map(), libre = new Set(), vale = new Set();   // vale: entra en el temario y no está guardada para un día de Hoy (la demo) · libre: se puede estudiar en Rápidas sin adelantar Hoy ni el desempate
   for (const g of grupos.results) {
     const t = temaDe(g.t, g.m), esp = new Set(JSON.parse(g.esp)), fuera = new Set(JSON.parse(g.fuera));
     for (const id of JSON.parse(g.ids)) {
       tema.set(id, t); if (fuera.has(id)) continue;
       const r = reservada({ id, ex: esp.has(id) }); if (!r) libre.add(id);
+      if (!pendiente.has(id)) vale.add(id);
       if (!pendiente.has(id) && (salida.has(id) || !r)) porTema.get(t)?.push(id);
     }
   }
-  return indice = { clave, db: env.DB, porTema, tema, libre };
+  return indice = { clave, db: env.DB, porTema, tema, libre, vale };
 }
 
 // Demo, para quien aún no tiene Test: preguntas fijas (demo.js) de los temas que elija. Van con la solución: se corrigen en el navegador y no se apunta
-// nada, ni cuenta para los puntos. Si una pasa a estar fuera de temario, deja de salir.
+// nada, ni cuenta para los puntos. Si una pasa a estar fuera de temario o en el calendario de Hoy, deja de salir.
 async function demo(env, b, fecha, ahora) {
   const temas = [...new Set(Array.isArray(b.temas) ? b.temas : [])], rap = b.tipo === 'rap', F = rap ? RAP : TEMA;
   if (!rap && b.tipo !== 'tema' || !temas.length || !temas.every(t => TEMAS.includes(t))) throw new Fallo(400, 'Elige algún tema.');
-  const { tema, libre } = await porTemaDe(env, fecha, ahora);
-  const ids = elegir({ tipo: 'tema', temas, n: CUANTAS_DEMO(temas.length), porTema: new Map(temas.map(t => [t, F[t].filter(id => libre.has(id))])) });
+  const { tema, vale } = await porTemaDe(env, fecha, ahora);
+  const ids = elegir({ tipo: 'tema', temas, n: CUANTAS_DEMO(temas.length, rap), porTema: new Map(temas.map(t => [t, F[t].filter(id => vale.has(id))])) });
   const r = await env.DB.prepare(`SELECT id, j FROM ${rap ? 'rapidas' : 'preguntas'} WHERE id IN (SELECT value FROM json_each(?1))`).bind(JSON.stringify(ids)).all(), de = new Map(r.results.map(x => [x.id, JSON.parse(x.j)]));
   const L = ids.filter(id => de.has(id)).map(id => { const q = de.get(id), t = tema.get(id); if (rap) return { id, t, q: q.q, o: q.o, c: q.c }; for (const k of NO_VIAJAN) delete q[k]; return { ...q, t }; });
   if (!L.length) throw new Fallo(404, 'Todavía no hay preguntas de esos temas.');
