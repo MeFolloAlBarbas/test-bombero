@@ -21,7 +21,7 @@ const DIA={r:{},caido:false,pide(ruta,b,yo){const dia=DATOS.hoy,mio=DIA.r[yo]||=
     return {e:mio[b.hora]={id:p.id,a:b.o,t:Date.now()},sol:solDe(p)};}
   return {status:404,json:{}};}};
 // Servidor de la pestaña Test, en pequeño: las reglas de verdad con preguntas inventadas (el de verdad se prueba en tests/test-tab.test.js).
-const TST={acceso:false,temas:{'PRL':[15,25],'Teoría del fuego':[20,24],'Edificaciones':[13,24],'ACS':[10,21],'NRBQ':[17,23],'EPI':[3,4]},cae:false,tandas:[],pide(ruta,b){if(ruta==='')return TST.acceso?{acceso:true,temas:TST.temas,rap:{},antes:TST.tandas.filter(t=>t.fin&&t.ids.length===90).map(t=>({dia:'2026-12-16',n:90,ok:t.fin.ok,ko:t.fin.ko}))}:{acceso:false};
+const TST={acceso:false,temas:{'PRL':[15,25],'Teoría del fuego':[20,24],'Edificaciones':[13,24],'ACS':[10,21],'NRBQ':[17,23],'EPI':[3,4]},cae:false,tandas:[],pide(ruta,b){if(ruta==='')return TST.acceso?{acceso:true,impago:PG.impago,temas:TST.temas,rap:{},antes:TST.tandas.filter(t=>t.fin&&t.ids.length===90).map(t=>({dia:'2026-12-16',n:90,ok:t.fin.ok,ko:t.fin.ko}))}:{acceso:false};
   if(ruta==='/rapidas/vistas'){Object.assign(TST.rap||={},b.v);return {ok:true}}
   if(ruta==='/rapidas'){const M=[['Procedimiento administrativo','¿Cuántos días dura como mínimo el trámite de audiencia?',['10','5','15']],['CTE DB-SI','¿A qué distancia máxima debe haber un extintor?',['15 m','25 m','10 m']],['Soporte vital básico','RCP en adultos: ¿cuánto se hunde el pecho?',['5-6 cm','2-3 cm','6-7 cm']],['NRBQ','¿Qué siglas indican peligro inmediato para la vida?',['IPVS','TLV','LII']],['Accesos forzados','¿Cuántos dientes tiene cada pala de una llave de gorjas 6+6?',['13','12','7']]];
     return {preguntas:Array.from({length:b.n},(_,i)=>{const [t,q,o]=M[i%M.length];return {id:9000+i,t,q,o,c:0}})};}
@@ -34,10 +34,11 @@ const {generar}=await import('../../scripts/mazos-servidor.mjs'),{analyzeAnkiFil
   await generar(PUB,path.join(PUB,'pub'),{elegidos:[],indice:[{nombre:'Mazo α.apkg',mazo:'Mazo α',tipo:'principal',tarjetas:n.length,id:'1796064099501'}],demo:{ids:n.slice(0,5).map(c=>c.sourceCardId)}});
   await generar(PUB,path.join(PUB,'pub2'),{elegidos:[],indice:[{nombre:'Mazo α.apkg',mazo:'Mazo α',tipo:'principal',tarjetas:n.length}],demo:{version:'1.1',ids:n.slice(5,12).map(c=>c.sourceCardId)}});}   // otra versión: 7 tarjetas
 const MZ={dir:'pub',demo:JSON.parse(fs.readFileSync(path.join(PUB,'pub/demo.json'))),lee:f=>fs.readFileSync(path.join(PUB,MZ.dir,f)),pide(ruta,b){const sk=MZ.demo.sk;
-  if(ruta==='')return {json:{acceso:false,mazos:[],demo:MZ.demo}};if(ruta.startsWith('/lista'))return {json:JSON.parse(MZ.lee(sk+'/lista.json'))};
+  if(MZ.caido)return {status:500,json:{error:'caído'}};if(ruta==='')return {json:MZ.acceso?{acceso:true,mazos:[{...MZ.demo,demo:undefined}]}:{acceso:false,mazos:[],demo:MZ.demo}};if(ruta.startsWith('/lista'))return {json:JSON.parse(MZ.lee(sk+'/lista.json'))};
   if(ruta==='/tarjetas'){const d=JSON.parse(MZ.lee(sk+'/bloques.json')),t={};for(const id of b.ids)if(id in d)t[id]=JSON.parse(MZ.lee(`${sk}/b${d[id]}.json`))[id];
     const f=[...new Set(Object.values(t).flatMap(c=>(c.m||[]).map(m=>m.s)))];return {json:{tarjetas:t,paquetes:f.length?[{l:f,e:Date.now()+9e5,f:'0'.repeat(64)}]:[]}};}
   if(ruta==='/paquete')return {body:Buffer.concat(b.faltan.map(i=>MZ.lee('m/'+b.l[i]))),contentType:'application/octet-stream'};return {status:404,json:{}};}};
+const PG={licencias:[],impago:undefined};   // GET /pago (servidor/src/pago.js, probado en tests/pago.test.js)
 const L0=new Date(Date.now()-(new Date().getDay()+6)%7*864e5).toLocaleDateString('en-CA',{timeZone:'Europe/Madrid'});
 let GRAFITI=null;   // preguntas publicadas en la Comunidad simulada: con alguna, /cartas da la de Grafiti
 let NAVIDAD=false;   // /cartas (servidor/src/cartas.js): con true, quien entra gana la carta de Navidad
@@ -55,6 +56,7 @@ class Dispositivo{
       const m=MODULOS[path.basename(u.pathname)],js={'access-control-allow-origin':'*'};
       if(m)return r.fulfill({body:m,contentType:'text/javascript',headers:js});if(/^\/mazos(\/|$)/.test(u.pathname)&&u.hostname.endsWith('workers.dev')){const c={...js,'access-control-allow-headers':'*, authorization, content-type','access-control-allow-methods':'GET, POST'};return r.request().method()==='OPTIONS'?r.fulfill({status:204,headers:c}):r.fulfill({...MZ.pide(u.pathname.slice(6),JSON.parse(r.request().postData()||'{}')),headers:c});}if(/^\/dia(\/|$)/.test(u.pathname)&&u.hostname.endsWith('workers.dev')){if(DIA.caido)return r.abort();const c={...js,'access-control-allow-headers':'*, authorization, content-type','access-control-allow-methods':'GET, POST'};if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:c});
         const b=JSON.parse(r.request().postData()||'{}'),x=DIA.pide(u.pathname.slice(4),b,b.yo||u.searchParams.get('yo'));return r.fulfill(x.status?{...x,headers:c}:{json:x,headers:c});}if(/^\/test(\/|$)/.test(u.pathname)&&u.hostname.endsWith('workers.dev')){if(TST.cae)return r.abort();const c={...js,'access-control-allow-headers':'*, authorization, content-type','access-control-allow-methods':'GET, POST'};return r.request().method()==='OPTIONS'?r.fulfill({status:204,headers:c}):r.fulfill({json:TST.pide(u.pathname.slice(5),JSON.parse(r.request().postData()||'{}')),headers:c});}
+      if(u.pathname==='/pago'){const c={...js,'access-control-allow-headers':'*, authorization, content-type','access-control-allow-methods':'GET, POST'};return r.request().method()==='OPTIONS'?r.fulfill({status:204,headers:c}):r.fulfill({json:{...PG,cliente:true},headers:c});}
       if(u.pathname==='/cartas'){const c={...js,'access-control-allow-headers':'*, authorization, content-type','access-control-allow-methods':'GET, POST'};return r.request().method()==='OPTIONS'?r.fulfill({status:204,headers:c}):r.fulfill({json:{cartas:NAVIDAD?{11:{[JSON.parse(r.request().postData()).yo]:7,p1:1}}:GRAFITI?.length?{12:{[JSON.parse(r.request().postData()).yo]:3,p1:1,p2:2}}:{}},headers:c});}
       if(GRAFITI&&u.pathname.startsWith('/comunidad')){const c={...js,'access-control-allow-headers':'*, authorization, content-type','access-control-allow-methods':'GET, POST'};if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:c});
         if(u.pathname.endsWith('/publicar')){const b=JSON.parse(r.request().postData());GRAFITI.push({id:1,mia:true,n:'Leo Prueba',pid:b.yo,t:b.tema,q:b.q,o:b.o,c:b.c,porque:b.porque,ojo:b.ojo,sem:L0,resp:0,bien:0,si:0,no:0,voto:0,r:null});return r.fulfill({json:{pregunta:GRAFITI[0]},headers:c});}
@@ -395,5 +397,28 @@ await paso('las opciones de la pregunta no cambian de orden al repintar',async()
   // Con la pregunta o su explicación abiertas, una versión nueva no recarga al ocultar la pestaña (18/12).
   await g.evaluate(()=>{window.__sigue=1;upd('9','rl9');Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))});await g.waitForTimeout(2500);
   assert.equal(await g.evaluate(()=>window.__sigue),1,'ha recargado con la explicación abierta');sinErrores();await g.context().close();});
+await paso('pagar el mismo día abre Test y los mazos; si falla el cobro se avisa; sin acceso, los mazos se guardan con su progreso y vuelven',async()=>{TST.acceso=false;
+  const d=await Dispositivo.abre('acceso',{width:390,height:844}),{g}=d,foto=async n=>{if(process.env.CAPTURA)for(const t of ['light','dark']){await d.limpia();await g.evaluate(()=>document.querySelector('#aviso')?.remove());await g.evaluate(t=>{document.documentElement.dataset.theme=t},t);await g.waitForTimeout(500);await g.screenshot({path:`${process.env.CAPTURA}/${n}-${t}.png`});}},filas=()=>g.locator('.mk-deck-row').count(),
+    manana=async()=>{await g.evaluate(()=>{localStorage.removeItem('bm-test-v1-test-dia');localStorage.removeItem('mk-mazos-no');});await g.reload();await g.waitForTimeout(2500);await d.limpia();};
+  assert.equal(await d.entra('5151','Pau Pago'),'');await d.monkey();await g.waitForFunction(()=>localStorage.getItem('mk-mazos-no'));assert.equal(await filas(),0);assert.equal(await g.locator('.mk-pg').count(),0,'a quien nunca los tuvo no se le dice nada');
+  // Paga y vuelve de Stripe; su aviso tarda unos segundos en llegar al servidor.
+  await g.evaluate(p=>localStorage.setItem('bm-test-v1-pago-va',[p,Date.now(),'ambos'].join('|')),d.pid);setTimeout(()=>{PG.licencias=['mazos','test'].map(producto=>({producto,hasta:Date.now()+30*864e5}));TST.acceso=MZ.acceso=true;},4000);
+  await g.goto(URL_WEB+'/index.html?pago=ok#perfil');await g.waitForFunction(()=>/Suscripción activa/.test(document.querySelector('#aviso')?.textContent||''));await d.limpia();
+  assert.equal(await g.evaluate(()=>location.search),'');assert.ok(await g.locator('#tabs a[href="#test"]').isVisible(),'Test, sin esperar a mañana');
+  await d.monkey();await g.waitForSelector('.mk-deck-row');d.mazo=await g.evaluate(()=>document.querySelector('.mk-deck-row').dataset.deck);await d.estudia();await d.responde('good');await d.accion('library');await g.waitForSelector('.mk-deck-row');const antes=(await d.datos()).estudiadas;assert.equal(antes.length,1);
+  // No se puede cobrar la renovación: sigue dentro, con aviso en Hoy y en la suscripción.
+  PG.impago=Date.now()+10*864e5;await manana();await d.ve('#inicio');await d.limpia();assert.match(await d.texto('#app'),/No hemos podido cobrar tu suscripción Cambia la tarjeta antes del/);await foto('cobro-hoy');
+  await g.click('#bDebe');await g.waitForSelector('.sus-pill.debe');assert.equal(await d.texto('#susPortal'),'Cambiar la tarjeta ›');await foto('cobro-suscripcion');await g.click('.sus-x');
+  // Se acaba el acceso.
+  PG.impago=undefined;PG.licencias=[];TST.acceso=MZ.acceso=false;await manana();await d.monkey();await g.waitForFunction(()=>/Tus mazos están guardados/.test(document.querySelector('.mk-pg')?.textContent||''));
+  assert.equal(await filas(),0,'no se ven');assert.deepEqual((await d.datos()).estudiadas,antes,'el progreso sigue');await foto('mazos-guardados');
+  // Vuelve a pagar: todo como estaba.
+  MZ.acceso=true;await manana();await d.monkey();await g.waitForSelector('.mk-deck-row');assert.equal(await g.locator('.mk-pg').count(),0);assert.deepEqual((await d.datos()).estudiadas,antes);
+  // Con el servidor caído no se cierra nada; tras 30 días sin poder preguntar, sí.
+  const abre=async()=>{await g.reload();await g.waitForTimeout(1500);await d.limpia();await d.monkey();await g.waitForTimeout(1500);};
+  MZ.caido=true;await abre();assert.equal(await filas(),1);
+  await g.evaluate(async pid=>{const o=await new Promise(r=>{const q=indexedDB.open('monkey_user_'+pid);q.onsuccess=()=>r(q.result);});await new Promise(r=>{const t=o.transaction('settings','readwrite');t.objectStore('settings').put({key:'acceso',value:{si:true,t:Date.now()-31*864e5}});t.oncomplete=r;});o.close();},d.pid);
+  await abre();assert.match(await d.texto('.mk-pg'),/Conéctate para seguir/);assert.equal(await filas(),0);await foto('sin-conexion');
+  MZ.caido=false;await abre();await g.waitForSelector('.mk-deck-row');MZ.acceso=false;await g.close();});
 await paso('las páginas sueltas abren',async()=>{for(const p of ['temario.html','privacidad.html','404.html']){await pc.g.goto(`${URL_WEB}/${p}`);await pc.g.waitForTimeout(500);assert.ok((await pc.texto('body')).length>40,p);}sinErrores();});
 await navegador.close();web.close();console.log(`Todo bien. Peticiones a otros sitios (cortadas): ${[...fuera].join(', ')||'ninguna'}`);

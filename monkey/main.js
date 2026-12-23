@@ -23,7 +23,7 @@ import {sha256 as sha256hex} from './zip-reader.js?v=1798016561';
 import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES,miaDe,encoge,MIAS} from './media-utils.js?v=1798016561';
 import {analyzeHtml,analyzeFields,apariciones,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1798016561';
 import {APARTADAS} from './apartadas.js?v=1798016561';
-import {ponerMazo,ponerseAlDia,rellenar,faltaTexto,mazosPuestos,revisarAlAbrir,heredar,mudadas} from './plataforma.js?v=1798016561';
+import {ponerMazo,ponerseAlDia,rellenar,faltaTexto,mazosPuestos,revisarAlAbrir,heredar,mudadas,cerrado} from './plataforma.js?v=1798016561';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -79,11 +79,13 @@ async function traerHistorial(){const d=db,quieto=()=>new Promise(r=>window.requ
 async function loadCache(rapido=false){
   const [decks,cards,notes,media,daily,settings,active,activeGens,gd,gn,gc,gs,gDaily,tombstones,baseReviews,generatedReviews,baseTemplates,generatedTemplates]=await Promise.all([getAll(db,'decks'),getAll(db,'cards'),getAll(db,'notes'),getAll(db,'media'),getAll(db,'daily'),getOne(db,'settings','config'),getOne(db,'meta','activeCollectionIds'),getOne(db,'meta','activeGenerationIds'),getAll(db,'generationDecks'),getAllEmpaquetado(db,'generationNotes'),getAllEmpaquetado(db,'generationCards'),getAll(db,'generationSettings'),getAll(db,'generationDaily'),getAll(db,'tombstones'),
     rapido?repasosDesde(db,Date.now()-26*36e5):getAll(db,'reviews'),rapido?[]:getAll(db,'generationReviews'),getAll(db,'templates'),getAll(db,'generationTemplates')]);
-  const ids=new Set(active?.value||[]),gens=new Set(activeGens?.value||[]),demo=Object.entries(await mazosPuestos(db)).find(([,p])=>p.demo)?.[0],aparte=c=>c.source==='anki'&&c.collectionId!==demo&&APARTADAS.has(String(c.sourceCardId));
+  const ids=new Set(active?.value||[]),gens=new Set(activeGens?.value||[]),P=await mazosPuestos(db),demo=Object.keys(P).find(k=>P[k].demo),suyos=Object.keys(P).some(k=>k!==demo),
+    sinAcceso=c=>!!cache.cerrado&&c.source==='anki'&&c.collectionId!==demo&&!!P[c.collectionId],aparte=c=>c.source==='anki'&&c.collectionId!==demo&&APARTADAS.has(String(c.sourceCardId))||sinAcceso(c);
+  cache.cerrado=suyos?await cerrado(db):'';   // sin acceso a los mazos del temario se apartan: no se ven ni salen a estudiar, pero siguen guardados y sincronizando
   cache.decks=mergeActiveRows(decks,gd,{activeGens:gens,activeIds:ids,store:'decks'});cache.notes=mergeActiveRows(notes,gn,{activeGens:gens,activeIds:ids,store:'notes'});{const L=mergeActiveRows(cards,gc,{activeGens:gens,activeIds:ids,store:'cards'});cache.apartadas=L.filter(aparte);cache.cards=cache.apartadas.length?L.filter(c=>!aparte(c)):L;
     const quedan=new Set(cache.cards.filter(c=>!c.deletedAt).map(c=>c.deckId));cache.mazosAparte=new Set(cache.apartadas.map(c=>c.deckId).filter(id=>!quedan.has(id)));}
   cache.reviews=mergeActiveRows(baseReviews,generatedReviews,{activeGens:gens,activeIds:ids,store:'reviews'});cache.historialCompleto=!rapido;cache.templates=mergeActiveRows(baseTemplates,generatedTemplates,{activeGens:gens,activeIds:ids,store:'templates'});cache.media=media.filter(x=>!ids.size||ids.has(x.collectionId)||x.collectionId==='manual'||x.collectionId===MIAS);cache.driveFiles=(await getOne(db,'settings','driveFiles'))?.value||{};cache.driveLocal=(await getOne(db,'settings','driveLocal'))?.value||{applied:{},out:{},rm:{}};cache.tombstones=tombstones.filter(x=>!x.undone).sort((a,b)=>b.deletedAt-a.deletedAt);const dailyMap=new Map();for(const x of gDaily)if(gens.has(x.generation)&&(!ids.size||ids.has(x.collectionId)))dailyMap.set(x.day,x);for(const x of daily)dailyMap.set(x.day,x);cache.daily=[...dailyMap.values()].sort((a,b)=>a.day.localeCompare(b.day));const genConfig=gs.find(x=>gens.has(x.generation)&&x.key==='config');cache.settings=migrateSettings({...DEFAULT_CONFIG,...(settings?.value||genConfig?.value||{}),week:{...DEFAULT_CONFIG.week,...(settings?.value?.week||genConfig?.value?.week||{})}});cache.settings.capacityTarget=Infinity;cache.settings.capacityAdaptive=Infinity;topeVerde();/* sin tope de repasos (2/12) */cache.observedCosts=estimateObservedCosts(cache.daily,{weekFactors:cache.settings.week});cache.activeCollections=[...ids];
-  {const P=await mazosPuestos(db);cache.plataforma=new Set(Object.keys(P));cache.demo=Object.keys(P).find(k=>P[k].demo)||null;}
+  cache.plataforma=new Set(Object.keys(P));cache.demo=demo||null;
   cache.remoteDaily=remoteDailySum((await getOne(db,'settings','syncDaily'))?.value);sync?.schedule();
   rutasTarjetas();
   empaquetarLuego();
@@ -288,7 +290,7 @@ function libraryHTML(){treeSnapshot=buildTree(cache.decks.filter(d=>!d.deletedAt
   const rows=treeRows(temario?B[0]:treeSnapshot.filter(d=>!esDemo(d)));
   // Quien no tiene los mazos del temario ve las tres puertas cerradas, con «Próximamente» (Pedro, 17/12). Solo en Madrid y, si hay mazos, cuando ya se sabe cuáles son del temario.
   const puertas=temario||(!window.MonkeyContext?.()?.scope&&(!rows||Object.keys(ordenTemas).length))?`${temario||!veoDemo()?'':demoHTML()}<div class="mk-puertas">${(P=>[1,2,3].map(i=>puertaHTML(i,temario?B[i].length:0,P?.[i])).join(''))(!temario&&veoDemo()&&puertasDemo())}</div>`:'';
-  return `${alumno()?'<p class="mk-notice mk-alumno">Estás viendo Monkey como un alumno sin el temario. Nada de esto toca tu Monkey. <button class="mk-link" data-action="alumno">Volver a mi Monkey</button></p>':''}${erratasHTML()}${driveNoticeHTML()}${aviso}${mezcla}${temario&&rows?caras(puertas,rows):`${temario||rows?totalHTML(0,''):''}${puertas}${rows?`<div class="mk-deck-list">${rows}</div>`:''}`}${temario||rows?'':`<div class="mk-empty"><h3>${puertas?'Todavía no tienes mazos propios':'No hay mazos todavía'}</h3><button class="mk-primary" data-action="import">Importar mazo</button></div>`}${pie}`;}
+  return `${alumno()?'<p class="mk-notice mk-alumno">Estás viendo Monkey como un alumno sin el temario. Nada de esto toca tu Monkey. <button class="mk-link" data-action="alumno">Volver a mi Monkey</button></p>':''}${cerradoHTML()}${erratasHTML()}${driveNoticeHTML()}${aviso}${mezcla}${temario&&rows?caras(puertas,rows):`${temario||rows?totalHTML(0,''):''}${puertas}${rows?`<div class="mk-deck-list">${rows}</div>`:''}`}${temario||rows?'':`<div class="mk-empty"><h3>${puertas?'Todavía no tienes mazos propios':'No hay mazos todavía'}</h3><button class="mk-primary" data-action="import">Importar mazo</button></div>`}${pie}`;}
 // Solo si ya tiene mazos del temario (con las puertas cerradas, todo junto como antes). Con tus mazos y los de cada persona, dos caras como un cuaderno: el temario (las puertas) y «Tus mazos» (Pedro, 18/12).
 let cara='temario';try{cara=localStorage.getItem('mk-cara')==='propios'?'propios':'temario';}catch{}
 // La hoja se da la vuelta: la cara de ahora gira hasta ponerse de canto, se cambia y la otra termina el giro.
@@ -324,6 +326,9 @@ function totalHTML(n,titulo){const c=dueCountsFor(scopeCon('bloque:'+n));
 // ahí mismo (window.abreSus, de index.html), con Tarjetas elegido.
 const pagoDemo=grande=>window.abreSus?(grande?`<section class="mk-pg"><h3>Sigue con todo el temario</h3><p>Todos los mazos del temario en Monkey, y los de los temas nuevos sin pagar más.</p><p class="mk-pgp"><b>9,90&nbsp;€</b> al mes · IVA incluido · Baja cuando quieras</p><button type="button" class="mk-primary mk-b-ir" data-action="pagar">Ver planes</button></section>`
   :`<button type="button" class="mk-pga" data-action="pagar"><span>Desbloquear todo el temario<small>Todos los mazos, con las tarjetas de cada tema</small></span><b>9,90&nbsp;€/mes</b><span aria-hidden="true">›</span></button>`):'';
+// Se acabó el acceso a los mazos del temario, o lleva 30 días sin conexión: están guardados, con su progreso (Pedro, 23/12).
+const cerradoHTML=()=>!cache.cerrado?'':cache.cerrado==='conexion'?'<section class="mk-pg" role="status"><h3>Conéctate para seguir</h3><p>Llevas 30 días sin conexión. Tus mazos del temario y tu progreso están guardados y vuelven en cuanto te conectes.</p></section>'
+  :`<section class="mk-pg" role="status"><h3>Tus mazos están guardados</h3><p>Ya no tienes acceso a los mazos del temario. Tu progreso se conserva: si vuelves, sigues donde lo dejaste.</p>${window.susAbierta?.()?'<button type="button" class="mk-primary mk-b-ir" data-action="pagar">Ver planes</button>':''}</section>`;
 // Arriba, donde con el temario sale «Estudiar» (Pedro, 18/12), y con el mismo aspecto.
 function demoHTML(){revisarDemo().catch(e=>console.warn('[Monkey] demo:',e));const d=mazoDemo(),ir=(a,t='Probar demo')=>`<button class="mk-primary mk-b-ir" ${a}>${t}</button>`;
   if(!d){const n=demoDe?Object.keys(demoDe).length:80;return `<div class="mk-b-total mk-demo"><b>${n}</b><span class="hoy">para hoy</span><div class="mk-b-n">${countsSpans({new:n,learning:0,review:0})}</div>${ir('data-action="demo"')}</div>`+pagoDemo(false);}
@@ -368,7 +373,7 @@ async function probarDemo(b){if(b.disabled)return;b.disabled=true;const texto=b.
     if(m)await startStudy(m.id);else renderView();}
   finally{b.disabled=false;if(b.isConnected)b.textContent=texto;}}
 function puertaHTML(n,hay,demo){const c=hay?dueCountsFor(scopeCon('bloque:'+n)):demo||null;
-  return `<button class="mk-puerta" data-action="bloque" data-id="${n}"${hay?'':' disabled'}><span class="ic" aria-hidden="true"><canvas data-puerta="${n}"></canvas></span><span class="tx"><b>${BLOQUES[n]}</b>${c?`<span class="mk-b-n">${countsSpans(c)}</span>`:'<small>Próximamente</small>'}</span>${c?`<strong>${sumaC(c)}</strong>`:''}</button>`;}
+  return `<button class="mk-puerta" data-action="bloque" data-id="${n}"${hay?'':' disabled'}><span class="ic" aria-hidden="true"><canvas data-puerta="${n}"></canvas></span><span class="tx"><b>${BLOQUES[n]}</b>${c?`<span class="mk-b-n">${countsSpans(c)}</span>`:`<small>${cache.cerrado?'Guardado':'Próximamente'}</small>`}</span>${c?`<strong>${sumaC(c)}</strong>`:''}</button>`;}
 function flattenDeckTree(nodes){return nodes.flatMap(d=>[d.id,...flattenDeckTree(d.children||[])]);}
 // Los mazos del temario van por bloques y en el orden de las bases (temario/mazos/indice.json); los demás, detrás y como siempre.
 let ordenTemas={};try{ordenTemas=JSON.parse(localStorage.getItem('mk-orden-temas')||'{}')||{};}catch{}
@@ -868,6 +873,7 @@ async function alDiaPlataforma(){clearTimeout(plataformaT);if(!root||!db||!windo
   try{r=await ponerseAlDia(d,apiMazos,todasLasCartas(),{deviceId:device,turno:f=>withProfileLock(d,'maintenance',f),sigue:()=>d===db&&view==='library'&&!busy,paso:(i,n)=>avisaMazos(n>1?`Actualizando mazos: ${i} de ${n}`:'Actualizando mazos',true)});}
   catch(e){pausa();luego();if(d===db)avisaMazos(MAZOS_FALLO);throw e;}
   if(d!==db)return;const {hechos,quedan,acceso,todo,fallo}=r;if(todo)try{localStorage.setItem('mk-dueno',window.MonkeyContext?.()?.pid||'');}catch{}if(!acceso)try{localStorage.setItem('mk-mazos-no',yo);}catch{}
+  if((cache.cerrado||'')!==(acceso?'':'acceso')&&[...cache.plataforma||[]].some(k=>k!==cache.demo)){await loadCache();if(d!==db)return;treeSnapshot=buildTree(cache.decks);if(root&&view==='library')renderView();}
   // Si no ha llegado ninguno, es el servidor: se espera cada vez más. Si ha fallado uno suelto, se vuelve a probar al volver a la biblioteca o a la página.
   if(fallo)console.warn('[Monkey] mazos de la plataforma:',fallo);if(fallo&&!hechos.length)pausa();else sinPausa();if(quedan&&(!fallo||enPausa()))luego();
   avisaMazos(quedan?`${quedan===1?'Queda 1 mazo':`Quedan ${quedan} mazos`} por actualizar${fallo?`: ${fallo.message||'error'} Se volverá a intentar solo.`:''}`:acceso?'Mazos al día':'');

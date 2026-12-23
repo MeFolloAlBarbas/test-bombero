@@ -28,6 +28,10 @@ async function traer(db,api,sk,ids,oficial){const out=new Map(),fotos=[];let top
 
 const CLAVE='plataforma';
 export async function mazosPuestos(db){return (await getOne(db,'settings',CLAVE))?.value||{};}
+// Acceso a los mazos en este dispositivo: lo último que dijo el servidor y cuándo. Sin acceso, o tras 30 días sin poder preguntarlo, los mazos
+// se esconden con su progreso. Si aún no se ha preguntado nunca, no se esconde nada. Un fallo del servidor no cuenta como un «no».
+const SIN_CONEXION=30*864e5;
+export async function cerrado(db,ahora=Date.now()){const a=(await getOne(db,'settings','acceso'))?.value;return !a?'':!a.si?'acceso':ahora-a.t>SIN_CONEXION?'conexion':'';}
 // Importar a mano el archivo de un mazo de la plataforma puede dejarlo en otra versión: se vuelve a comprobar al abrir.
 export async function revisarAlAbrir(db,sk){const p=await mazosPuestos(db);if(p[sk]){p[sk].huella=null;await putOne(db,'settings',{key:CLAVE,value:p});}}
 // Tarjetas que la persona editó y cuyo texto ya es el publicado: se les quita la marca de edición propia. Con ella no volverían a recibir correcciones.
@@ -71,7 +75,8 @@ export async function ponerMazo(db,api,info,tarjetas,{deviceId='device'}={}){
 }
 // Deja cada mazo en la versión oficial. Devuelve lo que ha cambiado; sin conexión no hace nada. `turno` envuelve cada mazo (el cerrojo del
 // perfil), `paso` cuenta por cuál va y, si `sigue` dice que no, los que falten quedan para la próxima (`quedan`). `fallo`: el primer error, si lo ha habido.
-export async function ponerseAlDia(db,api,tarjetas,{turno=f=>f(),paso=()=>{},sigue=()=>true,...opciones}={}){const {acceso,todo,mazos}=await api.mazos(),puestos=await mazosPuestos(db),hechos=[],L=mazos.filter(m=>puestos[m.sk]?.huella!==m.huella);let fallo=null,mal=0,i=0;
+export async function ponerseAlDia(db,api,tarjetas,{turno=f=>f(),paso=()=>{},sigue=()=>true,...opciones}={}){const {acceso,todo,mazos}=await api.mazos();await putOne(db,'settings',{key:'acceso',value:{si:acceso===true,t:Date.now()}});
+  const puestos=await mazosPuestos(db),hechos=[],L=mazos.filter(m=>puestos[m.sk]?.huella!==m.huella);let fallo=null,mal=0,i=0;
   // Si un mazo falla, los demás siguen; al segundo fallo se deja (lo normal es que no haya red). Los que falten, la próxima vez.
   for(const m of L){if(mal>1||!sigue())break;paso(++i,L.length);try{hechos.push({...m,...await turno(()=>ponerMazo(db,api,m,tarjetas,opciones))});}catch(e){fallo=fallo||e;mal++;}}
   return {acceso,todo,hechos,quedan:L.length-hechos.length,fallo};}

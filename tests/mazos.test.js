@@ -146,6 +146,12 @@ test('las imágenes llegan en paquetes: pocas peticiones, solo las que faltan, y
   const A=api(2);await ponerseAlDia(db,A,[]);const mala=api(2,{async paquete(p){const b=await A.paquete(p);b[b.length-1]^=1;return b}});await assert.rejects(rellenar(db,mala,(await ver()).slice(0,20)),/incompleta/);assert.ok((await ver()).every(faltaTexto),'sin todas sus imágenes no hay texto');
   A.paquetes=0;await rellenar(db,A,await ver());assert.equal(A.paquetes,1);assert.equal((await getAll(db,'media')).length,5);assert.ok(!(await ver()).some(faltaTexto));
 });
+test('sin acceso, o tras 30 días sin conexión, los mazos se cierran; un fallo del servidor no los cierra',{skip:!hay&&'falta fake-indexeddb'},async()=>{
+  const {openMonkeyDB}=await import('../monkey/storage.js'),{ponerseAlDia,cerrado}=await import('../monkey/plataforma.js'),db=await openMonkeyDB('cerrado'),di=acceso=>ponerseAlDia(db,{async mazos(){return {acceso,mazos:[]}}},[]);
+  assert.equal(await cerrado(db),'','sin haber preguntado nunca, abiertos');await di(true);assert.equal(await cerrado(db),'');
+  await assert.rejects(ponerseAlDia(db,{async mazos(){throw new Error('caído')}},[]));assert.equal(await cerrado(db),'');
+  assert.equal(await cerrado(db,Date.now()+29*DIA),'');assert.equal(await cerrado(db,Date.now()+31*DIA),'conexion');
+  await di(false);assert.equal(await cerrado(db),'acceso');await di(true);assert.equal(await cerrado(db),'');});
 test('demo: sale de los mazos publicados, la prueba cualquiera con perfil y, al dar el temario, lo estudiado pasa a él',{skip:!hay&&'falta fake-indexeddb'},async()=>{
   const {openMonkeyDB,getAll,getOne,putOne,softDeleteMany}=await import('../monkey/storage.js'),{mergeActiveRows}=await import('../monkey/backup.js'),{ponerMazo,ponerseAlDia,rellenar,mudadas,heredar,mazosPuestos}=await import('../monkey/plataforma.js');
   const de=path.join(tmp,'apkg'),idx=[{nombre:'Prueba α.apkg',mazo:'Prueba α',tipo:'principal',id:'77',tarjetas:(await analyzeN())}];async function analyzeN(){const {analyzeAnkiFile}=await import('../monkey/anki-import.js');return (await analyzeAnkiFile(new File([fs.readFileSync(path.join(de,'Prueba α.apkg'))],'x.apkg'))).cards.length;}

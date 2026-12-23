@@ -883,7 +883,7 @@ dialog.sus-d .pf-rot{margin-top:4px}
 .sus-seguro{display:flex;justify-content:center;align-items:center;gap:6px;margin:10px 0 12px;font:13px var(--bt);color:var(--mut)}
 .sus-act{padding-bottom:0;margin-bottom:12px}
 .sus-cab{display:flex;align-items:center;gap:10px}.sus-cab b{font:600 18px var(--bt)}
-.sus-pill{padding:3px 9px;border-radius:999px;background:var(--okb);color:var(--okt);font:600 12px var(--bt)}
+.sus-pill{padding:3px 9px;border-radius:999px;background:var(--okb);color:var(--okt);font:600 12px var(--bt)}.sus-pill.debe{background:var(--wab);color:var(--wat)}
 .sus-ren{margin:6px 0 12px;font:14.5px var(--bt);color:var(--mut);font-variant-numeric:tabular-nums}
 .sus-fil{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:500 14.5px var(--bt);text-align:left}
 .sus-fil.rojo{color:var(--kot)}.sus-fil>span[aria-hidden]{color:var(--mut);font-size:20px}
@@ -1197,7 +1197,7 @@ let PID='';
 // Entrar, cambiar PIN o nombre, proteger con Google y guardar el perfil en la nube: cuenta.js (probado en tests/cuenta.test.js).
 const CUENTA=Cuenta.crear({nube:()=>FS,local:{leer:lsGet,guardar:lsSet},progreso:{ver:()=>S,juntar:merge},soltar:rkDel,
   fuera:()=>{location.hash='';location.reload()},cambiada:()=>{pushRank.last=null;save()},
-  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(miraTest);setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>traspasoDia().then(historiaDia).then(()=>{traeDia();traeMias()}));
+  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(()=>miraTest().then(trasPago));setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>traspasoDia().then(historiaDia).then(()=>{traeDia();traeMias()}));
   // La clasificación vive en rk/todo; ranking/{pid} solo hace falta que exista (lo usan las reglas): se escribe al cambiar de nombre o la primera vez.
   // Se espera a las dos escrituras: solo se marca enviado si llegaron de verdad.
   RANK={set:body=>{const {fs,db}=FS,tag=PID+'|'+NAME;const legacy=lsGet('rkdoc')===tag?Promise.resolve():fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME,...body}).then(()=>lsSet('rkdoc',tag));return Promise.all([rkSet(body),legacy]).then(()=>undefined)}}; if(BANK.length)pushRank();setTimeout(async()=>{await dspPopup();const w=()=>document.querySelector('.modal.dspm')?setTimeout(w,800):weeklyPopup();w()},1500);
@@ -1249,7 +1249,7 @@ function pushBox(){
   if(st==='ask')return `<div class="pushbox una"><div><b>Activa los avisos</b><span id="pe" class="pe"></span></div><button class="btn" id="bPush">Activar</button>${x}</div>`;
   return `<div class="pushbox"><div><b>Activa los avisos</b><span>${st==='denied'?'Tienes las notificaciones bloqueadas para esta web: actívalas en los ajustes del navegador.':'En iPhone: añade la web a la pantalla de inicio y ábrela desde ahí para poder recibir avisos.'}</span><span id="pe" class="pe"></span></div>${x}</div>`;
 }
-function bindPush(){bindProt();bindInst();const b=document.getElementById('bPush'),no=document.getElementById('bPushNo');if(no)no.onclick=()=>{lsSet('push-luego',String(Date.now()));render()};if(b)b.onclick=async()=>{b.disabled=true;const r=await enablePush(false);b.disabled=false;if(r){const pe=document.getElementById('pe');pe.textContent=r}else render()}}
+function bindPush(){const bd=document.getElementById('bDebe');if(bd)bd.onclick=()=>abreSus('ambos',()=>{if(!run)render()});bindProt();bindInst();const b=document.getElementById('bPush'),no=document.getElementById('bPushNo');if(no)no.onclick=()=>{lsSet('push-luego',String(Date.now()));render()};if(b)b.onclick=async()=>{b.disabled=true;const r=await enablePush(false);b.disabled=false;if(r){const pe=document.getElementById('pe');pe.textContent=r}else render()}}
 // Antes de borrar lo de este navegador se sube a la cuenta. Sin conexión, Firebase ni contesta ni falla: a los 8 s se pregunta.
 async function logout(b){
   if(lsGet('key')){b.disabled=true;b.textContent='Guardando…';clearTimeout(cloudT);cloudT=null;
@@ -1490,7 +1490,7 @@ function pintaAro(a){let el=a.querySelector('.aro');if(!cartasHay()){if(el)el.re
 function perfil(){
   run=null;homeBtn.hidden=true;const prot=FS?FS.prot:lsGet('pid')&&lsGet('prot')===lsGet('pid'),t=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),foto=lsGet('foto');
   app.innerHTML=`<div class="perfil"><h2 class="sr">Perfil</h2><div class="pf-cara"><div class="pf-foto">${esc(inicial())}<label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg><input type="file" id="pfFoto" accept="image/*" aria-label="Cambiar foto"></label></div><div><b>${esc(NAME)}</b><button type="button" id="chNom">Cambiar alias</button>${foto?'<button type="button" id="pfQuita">Quitar foto</button>':''}</div></div>${cartasPerfil()}
-  <div class="pf-lista">${esAdmin()?fila('pfSusF','Suscripción','…'):''}${fila('pfAsp','Aspecto',t==='dark'?'Noche':'Día')}${pushState()==='on'?fila('pfAv','Avisos',frecNombre()):pushState()==='ask'?fila('pfPush','Avisos','Activar'):''}${fila('pfCta','Cuenta',prot?'Protegida con Google':'Nombre y PIN')}${soyDueno()?fila('pfNotas',NOTAS?.cuantas()||'Mis notas',''):''}${esAdmin()?'<a href="#admin" id="tabAdmin" class="pf-f">Panel<span aria-hidden="true">›</span></a>':''}</div>
+  <div class="pf-lista">${susAbierta()||impagoHasta()?fila('pfSusF','Suscripción','…'):''}${fila('pfAsp','Aspecto',t==='dark'?'Noche':'Día')}${pushState()==='on'?fila('pfAv','Avisos',frecNombre()):pushState()==='ask'?fila('pfPush','Avisos','Activar'):''}${fila('pfCta','Cuenta',prot?'Protegida con Google':'Nombre y PIN')}${soyDueno()?fila('pfNotas',NOTAS?.cuantas()||'Mis notas',''):''}${esAdmin()?'<a href="#admin" id="tabAdmin" class="pf-f">Panel<span aria-hidden="true">›</span></a>':''}</div>
   <p class="pf-pie"><a href="privacidad.html"><span data-viaja="t">Privacidad</span></a><a href="condiciones.html">Condiciones</a><a href="aviso-legal.html">Aviso legal</a><button type="button" class="sal" id="lo">Cerrar sesión</button></p></div>`;
   // Carrusel de cartas: tocar una que no está en el centro la trae; tocar la del centro la abre.
   const kc=app.querySelector('.kc');if(kc){const alCentro=(x,suave)=>kc.scrollTo({left:x.offsetLeft-kc.offsetLeft-(kc.clientWidth-x.offsetWidth)/2,behavior:suave&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'});
@@ -1498,8 +1498,8 @@ function perfil(){
     for(const x of kc.children)x.onclick=()=>{const r=x.getBoundingClientRect(),k=kc.getBoundingClientRect();if(Math.abs(r.left+r.width/2-k.left-k.width/2)>30)alCentro(x,true);else if(x.dataset.nueva||x.dataset.carta)abreCarta(cartaMia(+(x.dataset.nueva||x.dataset.carta)),!!x.dataset.nueva)}}
   // Perfil en una sola lista (Pedro, 22/12: «no quiero abrumar a nadie»): cada fila dice cómo está y abre sus opciones en una hoja.
   const valor=(id,v)=>{const x=document.querySelector('#'+id+' .pf-v');if(x)x.innerHTML=v};
-  const sus=document.getElementById('pfSusF');if(sus){const pon=()=>pagoApi('').then(r=>{const P=new Set(r.licencias.map(l=>l.producto)),k=P.has('mazos')&&P.has('test')?'ambos':[...P][0];
-      valor('pfSusF',k?`${SUS[k][0]} · <b class="act">Activa</b>`:'Desde 7,90 €/mes');sus.dataset.p=k||'ambos'}).catch(()=>valor('pfSusF',''));pon();
+  const sus=document.getElementById('pfSusF');if(sus){const pon=()=>pagoApi('').then(r=>{const P=vePago(r),k=P.has('mazos')&&P.has('test')?'ambos':[...P][0];
+      valor('pfSusF',k?`${SUS[k][0]} · ${r.impago?'<b>Cobro pendiente</b>':'<b class="act">Activa</b>'}`:'Desde 7,90 €/mes');sus.dataset.p=k||'ambos'}).catch(()=>valor('pfSusF',''));pon();
     sus.onclick=()=>abreSus(sus.dataset.p||'ambos',pon)}
   document.getElementById('pfAsp').onclick=()=>hoja('Aspecto',el=>{const ahora=document.documentElement.dataset.theme||t;
     el.innerHTML='<h3 class="pf-rot">Aspecto</h3><div class="pf-tema" role="group" aria-label="Aspecto">'+[['light','Día'],['dark','Noche']].map(([v,n])=>`<button type="button" data-t="${v}" aria-pressed="${v===ahora}">${n}</button>`).join('')+'</div>';
@@ -1874,6 +1874,7 @@ function sabMsg(){
 }
 function avisoUnico(){
   if(!PID)return pushBox();
+  const debe=impagoHasta();if(debe)return `<div class="av" style="padding-left:16px"><div>No hemos podido cobrar tu suscripción<small>${debe>Date.now()?`Cambia la tarjeta antes del ${new Date(debe).toLocaleDateString('es-ES',{day:'numeric',month:'long'})}`:'Cambia la tarjeta para volver a entrar'}</small></div><button type="button" class="lvis" id="bDebe">Cambiar</button></div>`;
   const sab=SAB.length;
   if(sab)return sabMsg();
   if(LANZ.length)return lanzBar();
@@ -2316,11 +2317,11 @@ const I_OK='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="
 const I_CANDADO='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
 async function pintaSus(prot,el=document.getElementById('pfSus'),inicial='ambos'){if(!el)return;const rot='<h3 class="pf-rot">Suscripción</h3>';el.innerHTML=rot+'<p class="note">Cargando…</p>';
   let s;try{s=await pagoApi('')}catch(e){el.innerHTML=rot+`<p class="note">${esc(e.message)}</p>`;return}
-  const fecha=ms=>new Date(ms).toLocaleDateString('es-ES',{day:'numeric',month:'long'}),va=(b,ruta,datos)=>async()=>{b.disabled=true;try{const r=await pagoApi(ruta,datos);if(r.url)location.href=r.url;else{aviso('Hecho.');pintaSus(prot,el,inicial)}}catch(e){aviso(e.message);b.disabled=false}};
-  const L=s.licencias,ps=new Set(L.map(l=>l.producto));
+  const fecha=ms=>new Date(ms).toLocaleDateString('es-ES',{day:'numeric',month:'long'}),va=(b,ruta,datos)=>async()=>{b.disabled=true;try{const r=await pagoApi(ruta,datos);if(r.url)location.href=r.url;else{aviso('Hecho.');olvidaAcceso();pintaSus(prot,el,inicial)}}catch(e){aviso(e.message);b.disabled=false}};
+  const L=s.licencias,ps=vePago(s),debe=s.impago;
   if(L.length){const p=ps.has('mazos')&&ps.has('test')?'ambos':[...ps][0],hasta=Math.min(...L.map(l=>l.hasta));
-    el.innerHTML=rot+`<div class="sus-act"><div class="sus-cab"><b>${SUS[p][0]}</b><span class="sus-pill">Activa</span></div><p class="sus-ren">Pagado hasta el ${fecha(hasta)} · ${SUS[p][1]}&nbsp;€/mes</p>
-      <button type="button" class="sus-fil" id="susPortal">Gestionar suscripción<span aria-hidden="true">›</span></button><button type="button" class="sus-fil rojo" id="susDes" aria-describedby="susDesN"><span>Desistir del contrato<small id="susDesN">Corta la suscripción ahora. Si aún tienes derecho, te devolvemos el dinero.</small></span><span class="sus-mp">Mantén pulsado</span></button></div>`;
+    el.innerHTML=rot+`<div class="sus-act"><div class="sus-cab"><b>${SUS[p][0]}</b><span class="sus-pill${debe?' debe':''}">${debe?'Cobro pendiente':'Activa'}</span></div><p class="sus-ren">${debe?`No hemos podido cobrar la renovación. ${debe>Date.now()?`Cambia la tarjeta antes del ${fecha(debe)} para no perder el acceso.`:'Cambia la tarjeta para volver a entrar. Tu progreso está guardado.'}`:`Pagado hasta el ${fecha(hasta)} · ${SUS[p][1]}&nbsp;€/mes`}</p>
+      <button type="button" class="sus-fil" id="susPortal">${debe?'Cambiar la tarjeta':'Gestionar suscripción'}<span aria-hidden="true">›</span></button><button type="button" class="sus-fil rojo" id="susDes" aria-describedby="susDesN"><span>Desistir del contrato<small id="susDesN">Corta la suscripción ahora. Si aún tienes derecho, te devolvemos el dinero.</small></span><span class="sus-mp">Mantén pulsado</span></button></div>`;
     const q=el.querySelector('#susPortal');q.onclick=va(q,'/portal',{});
     const d=el.querySelector('#susDes');mantener(d,va(d,'/desistir',{}));return}
   let elegido=SUS[inicial]?inicial:'ambos';
@@ -2332,7 +2333,7 @@ async function pintaSus(prot,el=document.getElementById('pfSus'),inicial='ambos'
     <p class="sus-seguro">${I_CANDADO}Pago seguro con Stripe · Baja cuando quieras</p>`;
   for(const x of el.querySelectorAll('.sus-seg button'))x.onclick=()=>{elegido=x.dataset.p;for(const y of el.querySelectorAll('.sus-seg button'))y.setAttribute('aria-checked',String(y===x));el.querySelector('#susFicha').innerHTML=ficha()};
   const pr=el.querySelector('#susProt');if(pr)pr.onclick=async()=>{pr.disabled=true;const r=await CUENTA.proteger();pr.disabled=false;if(r==='cancel')return;if(r){aviso(r);return}pintaSus(true,el,elegido)};
-  const b=el.querySelector('#susVa'),ok=el.querySelector('#susOk');if(ok)ok.onchange=()=>{b.disabled=!ok.checked};if(b)b.onclick=()=>va(b,'/empezar',{producto:elegido,acepto:ok.checked})()}
+  const b=el.querySelector('#susVa'),ok=el.querySelector('#susOk');if(ok)ok.onchange=()=>{b.disabled=!ok.checked};if(b)b.onclick=()=>{lsSet('pago-va',[PID,Date.now(),elegido].join('|'));va(b,'/empezar',{producto:elegido,acepto:ok.checked})()}}
 // Botón que hay que mantener pulsado 1,5 s (con el dedo, el ratón, Espacio o Intro); soltarlo antes no hace nada.
 function mantener(b,f,ms=1500){let t=null;const mp=b.querySelector('.sus-mp'),txt=mp?.textContent;
   const para=()=>{if(!t)return;clearTimeout(t);t=null;b.classList.remove('carga');if(mp){mp.textContent='Sigue pulsando';setTimeout(()=>{mp.textContent=txt},1600)}};
@@ -2425,8 +2426,24 @@ let TEST=null,ttVa=null;
 // Los tres archivos a la vez: uno detrás de otro eran tres esperas de red. Si falla alguno, el siguiente intento empieza de cero.
 const traeTest=()=>ttVa||=Promise.all([import('./test-pantalla.js?v='+APPV),import('./test-reglas.js?v='+APPV),new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='test-pantalla.css?v='+APPV;l.onload=ok;l.onerror=()=>{l.remove();no(new Error())};document.head.appendChild(l)})]).then(x=>x[0]).catch(e=>{ttVa=null;throw e});
 addEventListener('load',()=>setTimeout(()=>{if(conTest())traeTest().catch(()=>{})},800));
+// Acceso a Tarjetas y Test: lo decide el servidor y aquí se recuerda un día. Al pagar, desistir o cambiar la tarjeta se olvida y se vuelve a preguntar (23/12:
+// quien pagaba el mismo día en que ya se le había dicho que no se quedaba sin nada hasta el siguiente).
+const olvidaAcceso=()=>{lsSet('test-dia','');try{localStorage.removeItem('mk-mazos-no')}catch(e){}return miraTest()};
+const apuntaImpago=ms=>lsSet('impago',ms?PID+'|'+ms:''),impagoHasta=()=>{const [p,ms]=lsGet('impago').split('|');return PID&&p===PID?+ms:0};
+// Lo que dice /pago: si debe un cobro y si hay algo pagado que aquí aún no consta (contratado en otro dispositivo, o la tarjeta ya cambiada).
+const vePago=s=>{const P=new Set(s.licencias.map(l=>l.producto));apuntaImpago(s.impago);
+  try{if(!s.impago&&(P.has('test')&&!testSi()||P.has('mazos')&&localStorage.getItem('mk-mazos-no')))olvidaAcceso()}catch(e){}return P};
+const susAbierta=()=>esAdmin();   // la suscripción, solo para el administrador hasta abrir los pagos (4/1/2027): entonces, true
+window.susAbierta=susAbierta;
+// Al volver de Stripe se espera a que su aviso llegue al servidor. Quien pagó y no volvió (se quedó sin conexión) lo tiene al abrir la web.
+async function trasPago(){const [p,t,producto]=lsGet('pago-va').split('|'),vuelve=new URLSearchParams(location.search).has('pago');if(!vuelve&&p!==PID)return;
+  if(vuelve)window.history.replaceState(window.history.state,'',location.pathname+location.hash);
+  const pide=p===PID?producto==='ambos'?['mazos','test']:[producto]:[];
+  for(let i=0;i<(vuelve?15:1);i++){if(i)await new Promise(r=>setTimeout(r,2000));
+    try{const L=(await pagoApi('')).licencias.map(l=>l.producto);if(L.length&&pide.every(x=>L.includes(x))){lsSet('pago-va','');await olvidaAcceso();if(vuelve){aviso('Suscripción activa',true);if(location.hash==='#perfil'&&!run)render()}return}}catch(e){}}
+  if(vuelve)aviso('Tu pago está en camino. Lo tendrás al volver a abrir la web, en unos minutos.');else if(Date.now()-t>864e5)lsSet('pago-va','')}
 // Una vez al día se mira si el administrador ha dado o quitado el acceso.
-async function miraTest(){const k=PID+madrid().key;if(lsGet('test-dia')===k)return;try{const d=await testApi('');lsSet('test-dia',k);lsSet('test-si',d.acceso?PID:'');if(d.acceso&&!TEST){let m={};try{m=JSON.parse(lsGet('test-'+PID))||{}}catch(e){}lsSet('test-'+PID,JSON.stringify({...m,d}))}syncHeader()}catch(e){}}
+async function miraTest(){const k=PID+madrid().key;if(lsGet('test-dia')===k)return;try{const d=await testApi('');lsSet('test-dia',k);apuntaImpago(d.impago);lsSet('test-si',d.acceso?PID:'');if(d.acceso&&!TEST){let m={};try{m=JSON.parse(lsGet('test-'+PID))||{}}catch(e){}lsSet('test-'+PID,JSON.stringify({...m,d}))}syncHeader()}catch(e){}}
 async function test(){run=null;homeBtn.hidden=true;if(!conTest()){go('inicio');return}
   if(!TEST||TEST.pid!==PIDT()){app.innerHTML=esq('Abriendo Test…');const pid=PIDT(),clave='test-'+pid;
     try{const m=await traeTest();TEST={pid,...m.crear({app,esc,api:testApi,nota:notaBtn,expl,explCorta,tuError,img:qimg,desc:opDesc,tachada:c=>DESC.has(c),aviso,leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
@@ -2677,7 +2694,7 @@ async function admin(msg){
   app.innerHTML=`<div class="pan"><h2>Panel</h2><div class="pf-tema" role="group" aria-label="Apartado">${ap.map(([k,n])=>`<button type="button" data-s="${k}" aria-pressed="${k===PANEL}">${n}</button>`).join('')}</div>
   <p class="pmsg ok" id="amsg" role="status">${esc(msg||'')}</p>${ap.map(([k])=>`<section data-s="${k}"${k===PANEL?'':' hidden'}>${P[k]}</section>`).join('')}</div>`;
   for(const b of app.querySelectorAll('.pan>.pf-tema button'))b.onclick=()=>{PANEL=b.dataset.s;for(const x of app.querySelectorAll('.pan [data-s]'))if(x.tagName==='SECTION')x.hidden=x.dataset.s!==PANEL;elige(b.parentElement.children,b);document.getElementById('amsg').textContent=''};
-  panelDenuncias();panelAccesos('amz',window.MonkeyMazos,'los mazos','Le saldrán en Monkey a partir de mañana. Para tenerlos ya: Sincronización y copias → «Sincronizar ahora».','Ya no recibirá tarjetas nuevas.');panelAccesos('ats',testApi,'acceso a Test','Le saldrá la pestaña al abrir la web, mañana como muy tarde.','Dejará de verla mañana como muy tarde.');
+  panelDenuncias();panelAccesos('amz',window.MonkeyMazos,'los mazos','Le saldrán en Monkey a partir de mañana. Para tenerlos ya: Sincronización y copias → «Sincronizar ahora».','Dejará de ver los mazos al abrir Monkey con conexión. Su progreso se guarda.');panelAccesos('ats',testApi,'acceso a Test','Le saldrá la pestaña al abrir la web, mañana como muy tarde.','Dejará de verla mañana como muy tarde.');
   panelHacienda();
   const av=document.getElementById('avista');if(av)av.onclick=()=>weeklyPopup(true);
   const nom=p=>(L.find(r=>r.pid===p)||BQ.find(r=>r.pid===p)||{}).n||'';

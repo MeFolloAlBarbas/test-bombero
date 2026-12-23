@@ -734,7 +734,8 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .monkey-app .mk-pga{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;padding:16px 18px 16px 20px;border:1px solid var(--line);border-radius:18px;background:var(--surf);color:var(--ink);text-align:left;text-transform:none;letter-spacing:0;font:600 16px/1.25 var(--bt);box-shadow:none;cursor:pointer}
 .monkey-app .mk-pga>span:first-child{flex:1;display:grid;gap:3px}.monkey-app .mk-pga small{font-weight:400;font-size:14px;color:var(--mut)}.monkey-app .mk-pga b{font-weight:600;white-space:nowrap}.monkey-app .mk-pga>span:last-child{color:var(--mut);font-size:22px;line-height:1}
 @media(hover:hover){.monkey-app .mk-pga:hover{border-color:color-mix(in srgb,var(--nvac) 55%,var(--line))}}
-.monkey-app .mk-pg{margin-top:12px;padding:22px 20px 20px;border:1px solid color-mix(in srgb,var(--nvac) 45%,var(--line));border-radius:20px;background:var(--surf)}
+.monkey-app .mk-pg[role=status]{margin:0 0 12px}
+.monkey-app .mk-pg:not([role=status]){margin-top:12px}.monkey-app .mk-pg{padding:22px 20px 20px;border:1px solid color-mix(in srgb,var(--nvac) 45%,var(--line));border-radius:20px;background:var(--surf)}
 .monkey-app .mk-pg h3{margin:0 0 6px;font:600 22px/1.2 var(--bt)}.monkey-app .mk-pg p{margin:0 0 12px;color:var(--mut);font-size:15px;line-height:1.4}
 .monkey-app .mk-pg .mk-pgp{color:var(--ink);margin-bottom:0}.monkey-app .mk-pg .mk-pgp b{font:300 30px/1 var(--bt);margin-right:4px}
 
