@@ -50,6 +50,29 @@
     "80756751737303"
    ],
    "sustituidas": {}
+  },
+  {
+   "version": "1.2",
+   "fecha": "2026-12-23",
+   "tipo": "menor",
+   "motivo": "Tarjetas largas: escena, sí o no y pregunta (Pedro, 23/12, resto de temas de Bomberil)",
+   "cuentas": {
+    "activas": 470
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1870255541928033",
+    "2338256655056421",
+    "3328418885122230",
+    "3410876935226119",
+    "3428746266853522",
+    "4070908313997923",
+    "754423701881093"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
