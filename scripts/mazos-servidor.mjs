@@ -39,4 +39,5 @@ export async function generar(origen,destino,{indice=['indice','indice-bcm'].fil
     L.huella=createHash('sha256').update(JSON.stringify(L)).digest('hex').slice(0,16);
     pon(`${a.sourceKey}/lista.json`,L);pon(`${a.sourceKey}/bloques.json`,donde);bloques.forEach((b,i)=>pon(`${a.sourceKey}/b${i}.json`,b));
     return {sk:a.sourceKey,nombre,mazo:ficha.mazo,tipo:ficha.tipo,version:ficha.version,huella:L.huella,n:a.cards.length,...(ficha.opo&&{opo:ficha.opo})};}}
-if(process.argv[1]&&import.meta.url===new URL('file://'+path.resolve(process.argv[1])).href){const [,,de,a='servidor/publico']=process.argv;for(const m of await generar(de,a))console.log(`${m.nombre} ${m.version}: ${m.n} tarjetas, huella ${m.huella}`);}
+if(process.argv[1]&&import.meta.url===new URL('file://'+path.resolve(process.argv[1])).href){const A=process.argv.slice(2),bcm=A[0]==='--bcm'&&!!A.shift(),[de,a='servidor/publico']=A;   // --bcm: solo los de la Comunidad, para comprobarlos
+  for(const m of await generar(de,a,bcm?{indice:lee('temario/mazos/indice-bcm.json').mazos,demo:null}:{}))console.log(`${m.nombre} ${m.version}: ${m.n} tarjetas, huella ${m.huella}`);}

@@ -1,0 +1,26 @@
+name: Mazos de la Comunidad
+# Al subir temario/sobres/*.sobre a la rama comunidad-mazos, los guarda en temario/mazos/ cifrados como los demás (scripts/mazos-sobre.mjs) y borra los sobres.
+on:
+  push: { branches: [comunidad-mazos] }
+permissions: { contents: write }
+concurrency: { group: mazos-comunidad, cancel-in-progress: false }
+jobs:
+  guardar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - env: { MAZOS_CLAVE: '${{ secrets.MAZOS_CLAVE }}' }
+        run: |
+          node scripts/mazos-sobre.mjs publica
+          [ -d temario/sobres ] || exit 0
+          node scripts/mazos-sobre.mjs abre temario/sobres "$RUNNER_TEMP/bcm"
+          rm -f temario/mazos/Comunidad\ -\ *.enc
+          for f in "$RUNNER_TEMP"/bcm/*.apkg; do sh scripts/temario.sh mazo "$f" > /dev/null; done
+          node scripts/mazos-servidor.mjs --bcm "$RUNNER_TEMP/bcm" "$RUNNER_TEMP/publico"
+          git rm -rq --cached temario/sobres && rm -rf temario/sobres
+          git add temario/mazos
+          git -c user.name=mazos -c user.email=mazos@users.noreply.github.com commit -qm "Mazos de la Comunidad, cifrados con la clave de siempre"
+          git push -q origin HEAD:comunidad-mazos
