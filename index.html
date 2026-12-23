@@ -1575,7 +1575,7 @@ const MQ_ANCHO=matchMedia('(min-width:1000px)');
 const MK_LAT=[['library','Mazos'],['search','Buscar'],['tarjetas','Tarjetas'],['plan','Tu plan'],['statistics','Cómo vas'],['settings','Ajustes']];
 window.MkLateral=(cual='library')=>{const L=[...document.querySelectorAll('.mk-lat button')],de=L.find(b=>b.hasAttribute('aria-current')),a=L.find(b=>b.dataset.sec===cual);if(!a||a===de)return;de?.removeAttribute('aria-current');a.setAttribute('aria-current','page');desliza(de,a,'::after')};
 // Los de Test (Pedro, 23/12), igual.
-const TT_LAT=[['sim','Simulacro'],['tema','Por temas'],['rap','Rápidas']];
+const TT_LAT=[['tema','Por temas'],['sim','Simulacro'],['rap','Rápidas']];
 function ponLateral(){const m=document.querySelector('#tabs a:is([href="#tarjetas"],[href$="/monkey"],[href$="test"])[aria-current]'),tt=!!m?.getAttribute('href').endsWith('test'),de=!m?'':tt?'Test':'Monkey',v=document.querySelector('.mk-lat');if((v?.dataset.de||'')===de)return;v?.remove();document.querySelector('#tabs a[aria-expanded]')?.removeAttribute('aria-expanded');if(!de)return;if(!tt)m.setAttribute('aria-expanded','true');
   const n=document.createElement('div');n.className='mk-lat';n.dataset.de=de;n.setAttribute('role','group');n.setAttribute('aria-label','Apartados de '+de);n.innerHTML=(tt?OPOID==='bcm'?TT_LAT.slice(0,2):TT_LAT:MK_LAT).map(([a,t])=>`<button type="button" data-sec="${a}">${t}</button>`).join('');m.after(n);
   if(tt){window.MkLateral(TEST?.cual());n.onclick=e=>{const a=e.target.closest('button')?.dataset.sec;if(a)TEST?.apartado(a)};return}

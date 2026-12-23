@@ -22,7 +22,7 @@ const en=(r,a)=>[(180+r*Math.sin(a)).toFixed(1),(125-r*Math.cos(a)).toFixed(1)];
 // h: lo que pone index.html → app, api(ruta,datos), leer(), guardar(x), esc, desc(clave,texto,botón,letra), tachada(clave), tachar(clave), expl(q), img(q), premia(tanda,x,desde), aviso(t), sinAcceso(),
 //   lateral(apartado) (lo marca en el menú del ordenador), acceso() (si tiene Test; si no, ve la demo), pagar(producto) (abre la suscripción ahí mismo)
 export function crear(h){
-  const {BLOQUES,TEMAS,PREGUNTAS,MINUTOS,opciones}=EXAMENES[h.opo||'madrid'],RUTA=h.ruta||'#test',APS=[['sim','Simulacro'],['tema','Por temas'],...(h.opo?[]:[['rap','Rápidas']])];   // h.opo: 'bcm', la Comunidad de Madrid
+  const {BLOQUES,TEMAS,PREGUNTAS,MINUTOS,opciones}=EXAMENES[h.opo||'madrid'],RUTA=h.ruta||'#test',APS=[['tema','Por temas'],['sim','Simulacro'],...(h.opo?[]:[['rap','Rápidas']])];   // h.opo: 'bcm', la Comunidad de Madrid
   const baraja=()=>[...Array(opciones).keys()].sort(()=>Math.random()-.5);
   // Selector de temas (Pedro, 23/12): un anillo con un tramo igual por bloque. k: pista, f: lo elegido, z: zona que se toca.
   const GR=Object.entries(BLOQUES).map(([g,T])=>[g,Object.keys(T)]);
@@ -30,7 +30,8 @@ export function crear(h){
     return `<g role="button" tabindex="0" data-g="${g}"><path class="k" ${d}/><path class="f" pathLength="100" ${d}/><path class="z" ${d}/><text x="${x}" y="${(+y+4-6*Math.cos(m)).toFixed(1)}" text-anchor="${!i?'middle':m<Math.PI?'start':'end'}">${g}</text><text class="p" x="${a}" y="${+b+4}" text-anchor="middle"></text></g>`}).join('')}</svg>`;
   const {app,esc}=h,$=s=>app.querySelector(s),$$=s=>[...app.querySelectorAll(s)],ancho=()=>matchMedia('(min-width:1180px)').matches;
   // M: lo que se guarda → {sim, tema: tandas a medias · envios: acabadas sin enviar · d: última respuesta del servidor · aj: ajustes elegidos}
-  let M={envios:[],aj:{modo:'practica',n:20},...h.leer()},vista='portada',gira=true,ap='sim',R=null,ocup=false,desde=0,pausada=false;
+  // Se entra por «Por temas» (Pedro, 23/12): sin acceso, el simulacro sale bloqueado. Con uno a medias, por el simulacro.
+  let M={envios:[],aj:{modo:'practica',n:20},...h.leer()},vista='portada',gira=true,ap=M.sim&&h.acceso()?'sim':'tema',R=null,ocup=false,desde=0,pausada=false;
   // Temas elegidos. MO: 0 todos, 1 los tres bloques más flojos, 2 los de SEL. VE: el bloque que enseña sus temas.
   const SEL=new Set();let MO=0,VE=null,ELI=false;   // ELI: ya ha tocado Empezar en Por temas y elige cómo hacerlo
   // Simulacros empezados cuando el reloj podía seguir corriendo al salir (17/12/2026): les queda el tiempo que les quede ahora.
