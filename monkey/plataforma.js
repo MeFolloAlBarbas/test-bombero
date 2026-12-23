@@ -1,8 +1,8 @@
 // Mazos de la plataforma: aparecen solos, sin importar nada. Primero llega la lista de tarjetas (sin texto) y después, por tandas,
 // el contenido de las que tocan. Los ids son los mismos que al importar el .apkg: quien ya lo tenía conserva su progreso.
 import {getAll,getOne,putOne,putMedia,softDeleteMany,undoDeleteMany} from './storage.js?v=1';
-import {stageAndActivateImport} from './anki-import.js?v=1';
-import {CARD_PROGRESS_FIELDS} from './backup.js?v=1';
+import {stageAndActivateImport,buildDeckMergePlan} from './anki-import.js?v=1';
+import {CARD_PROGRESS_FIELDS,CARD_CONTENT_FIELDS} from './backup.js?v=1';
 export const TANDA=60,CONTENIDO=['frontHtml','backHtml','fields'];
 const enc=new TextEncoder(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 // Huella del contenido: la publica el servidor y la vuelve a calcular cada dispositivo; si no coinciden, la tarjeta no es la oficial.
@@ -47,6 +47,20 @@ async function soltarEditadas(db,L,vigentes){if(!L.length)return;const ya=Date.n
   for(const id of ids)if(conBase.has(id))limpia('cards',id,[...CONTENIDO,'css','tags','templateId','templateName','cardType','noteType']);
   for(const id of suyas)if(conNota.has(id))limpia('notes',id,['fields','tags','modelName','modelId']);
   await listo;}
+// Corregir un mazo que ya está: escribe solo las filas que cambian, en una transacción, en vez de rehacerlo entero (23/12: con 45 mazos, minutos
+// en el móvil). Lo estudiado no se toca: se conserva el de cada fila. Devuelve false si el mazo no está o pierde algún submazo: entonces se rehace entero.
+async function corregir(db,sk,{decks,templates,notes,cards}){
+  const [act,ids,gd,bd]=await Promise.all([getOne(db,'meta','activeGenerationIds'),getOne(db,'meta','activeCollectionIds'),getAll(db,'generationDecks'),getAll(db,'decks')]),gens=new Set(act?.value||[]),cols=new Set(ids?.value||[]);
+  const vivos=gd.filter(d=>gens.has(d.generation)),mios=vivos.filter(d=>d.collectionId===sk),gen=mios[0]?.generation;if(!gen||!cols.has(sk)||mios.some(d=>d.generation!==gen))return false;
+  const plan=buildDeckMergePlan(decks,[...vivos,...bd].filter(d=>cols.has(d.collectionId))),M=id=>plan.idMap.get(id)||id,quedan=new Set(plan.decks.map(d=>d.id));if(mios.some(d=>!quedan.has(d.id)))return false;
+  const quiere={generationDecks:plan.decks,generationTemplates:templates,generationNotes:notes.map(n=>({...n,deckId:M(n.deckId)})),generationCards:cards.map(c=>({...c,deckId:M(c.deckId),filteredDeckId:M(c.filteredDeckId)}))};
+  const tx=db.transaction(Object.keys(quiere),'readwrite'),listo=new Promise((si,no)=>{tx.oncomplete=si;tx.onerror=tx.onabort=()=>no(tx.error||new Error('No se ha podido guardar.'));});
+  for(const [st,L] of Object.entries(quiere)){const os=tx.objectStore(st),q=os.getAll(IDBKeyRange.bound(gen+':',gen+';'));   // solo las de este mazo: la clave es «generación:id»
+    q.onsuccess=()=>{const hay=new Map(q.result.map(f=>[f.id,f]));for(const x of L){const f=hay.get(x.id),n={...f,...x,generation:gen,collectionId:sk,key:`${gen}:${x.id}`};
+      if(f&&st==='generationCards'){for(const k of [...CARD_PROGRESS_FIELDS,'createdAt',...(f.localContentOverride?CARD_CONTENT_FIELDS:[])])if(f[k]!==undefined)n[k]=f[k];
+        if(n.movedDeckId)n.deckId=n.movedDeckId;n.orphan=false;if(!x.sinTexto)delete n.sinTexto;}
+      if(!f||Object.keys(n).some(k=>JSON.stringify(n[k])!==JSON.stringify(f[k]))||'sinTexto' in f&&!n.sinTexto)os.put(n);}};}
+  await listo;return true;}
 // Pone o actualiza un mazo. `tarjetas`: las de Monkey ya mezcladas (cache.cards). Todo o nada: si algo falla, se queda como estaba.
 export async function ponerMazo(db,api,info,tarjetas,{deviceId='device'}={}){
   const L=await api.lista(info.sk),notas=expande(L.notas),cartas=expande(L.cartas);
@@ -64,14 +78,16 @@ export async function ponerMazo(db,api,info,tarjetas,{deviceId='device'}={}){
   // Ya estaba todo, tarjeta a tarjeta (lo normal en quien lo importó a mano): no se reescribe el mazo.
   if(!cambian.length&&cartas.every(c=>mias.has(c.id)&&mias.get(c.id).css===c.css)){await ordenar();await apunta(false);return {cambiadas:0,retiradas:fuera.length,nuevas:0,vuelven:vuelven.length,tope:false};}
   const {out,tope}=cambian.length?await traer(db,api,info.sk,cambian,oficial):{out:new Map(),tope:false,fotos:[]};
+  const hecho=()=>({cambiadas:out.size,retiradas:fuera.length,vuelven:vuelven.length,nuevas:cartas.filter(c=>!mias.has(c.id)).length,tope});
   const texto=new Map();
   const cards=cartas.map(({h,...c})=>{const v=mias.get(c.id),n=out.get(c.sourceCardId)||(v&&!faltaTexto(v)?v:null);
     if(!n)return {...c,frontHtml:'',backHtml:'',fields:{},sinTexto:true};const t=Object.fromEntries(CONTENIDO.map(k=>[k,n[k]]));texto.set(c.noteId,t.fields);return {...c,...t};});
   const notes=notas.map(n=>({...n,fields:texto.get(n.id)||{}}));
+  // Si las notas han cambiado de clave, el mazo se rehace: si no, quedarían las viejas sueltas.
+  if(cartas.every(c=>(mias.get(c.id)?.noteId||c.noteId)===c.noteId)&&await corregir(db,info.sk,{decks:L.mazos,templates:L.plantillas,notes,cards})){await ordenar();await apunta(tope);return hecho();}
   const medios=(await getAll(db,'media')).filter(m=>m.collectionId===info.sk);   // las que ya están: sin ellas, la importación las borraría
   await stageAndActivateImport(db,{sourceKey:info.sk,decks:L.mazos,notes,cards,templates:L.plantillas,reviews:[],media:medios,warnings:[],sourceCounts:{notes:notes.length,cards:cards.length,decks:L.mazos.length,models:1,media:medios.length,reviews:0}});
-  await ordenar();await apunta(tope);
-  return {cambiadas:out.size,retiradas:fuera.length,vuelven:vuelven.length,nuevas:cartas.filter(c=>!mias.has(c.id)).length,tope};
+  await ordenar();await apunta(tope);return hecho();
 }
 // Deja cada mazo en la versión oficial. Devuelve lo que ha cambiado; sin conexión no hace nada. `turno` envuelve cada mazo (el cerrojo del
 // perfil), `paso` cuenta por cuál va y, si `sigue` dice que no, los que falten quedan para la próxima (`quedan`). `fallo`: el primer error, si lo ha habido.

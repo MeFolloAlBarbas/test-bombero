@@ -359,6 +359,24 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.9",
+   "fecha": "2026-12-23",
+   "tipo": "menor",
+   "motivo": "Tarjetas que faltaban: lectura de las 3.621 preguntas",
+   "cuentas": {
+    "activas": 628
+   },
+   "añadidas": [
+    "189700788635338",
+    "2223777130158540"
+   ],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
