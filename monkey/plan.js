@@ -56,5 +56,8 @@ export function planTrasSincronizar(local, remoto, quedan) {
   if (JSON.stringify(quedan?.loadPlan ?? null) !== JSON.stringify(plan ?? null)) out.loadPlan = plan ?? null;
   const n = nuevasDelPlan(plan, local, remoto);
   if (n !== undefined && n !== (quedan?.globalNewLimit ?? null)) out.globalNewLimit = n;
+  // Los días de estudio, igual (23/12: el domingo de descanso volvía solo): gana la semana cambiada más tarde (weekAt).
+  const a = Number(local?.weekAt) || 0, b = Number(remoto?.weekAt) || 0, w = a > b ? local : b > a ? remoto : null;
+  if (w?.week && (JSON.stringify(quedan?.week) !== JSON.stringify(w.week) || quedan?.weekAt !== w.weekAt)) { out.week = w.week; out.weekAt = w.weekAt; }
   return out;
 }
