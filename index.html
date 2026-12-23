@@ -852,6 +852,12 @@ button.cara{position:relative;min-height:0;padding:0;margin:0;border:0;backgroun
 .pf-lista span{margin-left:auto;color:var(--mut);font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pf-rot{margin:18px 0 6px 4px;font:600 13px var(--bt);color:var(--mut)}   /* como «Avisos» (.pf-et) */
 /* Suscripción encima de la demo de Test o de Monkey (22/12): ventana centrada en el ordenador; en el móvil, hoja desde abajo */
+/* Panel → Hacienda (23/12): cada fila se abre y explica la casilla */
+.pan .hac[hidden]{display:none}.hac-n{margin:18px 0 4px;font:16px/1.5 var(--bt);text-wrap:pretty}.hac-n span{color:var(--mut)}.hac-n b{display:block;margin:6px 0 10px;font:300 52px/1 var(--bt);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.pan .hac details{margin:0;padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none}.pan .hac summary{display:flex;align-items:center;gap:10px;min-height:60px;margin:0;padding:8px 0;box-sizing:border-box;font:500 16px/1.3 var(--bt);cursor:pointer;list-style:none}.hac summary::-webkit-details-marker{display:none}
+.hac summary span{flex:1;min-width:0;overflow-wrap:anywhere}.hac summary small{display:block;margin-top:2px;font:14px/1.3 var(--bt);color:var(--mut)}.hac summary b{flex:none;font-weight:500;font-variant-numeric:tabular-nums}.hac summary svg{flex:none;color:var(--mut)}.hac details[open] summary svg{transform:rotate(180deg)}
+.hac details>div{margin:0 0 14px;padding:14px 16px;border-radius:14px;background:var(--surf);font:16px/1.55 var(--bt)}.hac details p{margin:0;text-wrap:pretty}.hac details .cu{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--nvac);font-variant-numeric:tabular-nums}.hac details .area{margin-top:12px}.pan .hac>.note{margin-top:18px}
+.hac form>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.hac form label{display:block;margin:0 0 12px;font:500 15px/1.4 var(--bt)}.hac form label:not(.ch) input{display:block;width:100%;min-height:46px;margin-top:5px;padding:0 12px;box-sizing:border-box;font:16px var(--bt)}.hac form .ch{display:flex;gap:10px;align-items:center;min-height:44px;padding:0}.hac form .ch input{flex:none;width:20px;height:20px;min-height:0;margin:0}
 dialog.sus-d{width:min(460px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:22px 18px 16px;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);box-shadow:0 30px 60px -20px rgba(0,0,0,.5);overflow:auto;box-sizing:border-box}
 dialog.sus-d::backdrop{background:rgba(8,12,12,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 dialog.sus-d .sus-x{position:absolute;top:8px;right:8px;width:44px;height:44px;min-height:0;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:var(--mut);box-shadow:none}
@@ -2340,17 +2346,75 @@ function hoja(nombre,pinta,alCerrar){document.querySelector('dialog.sus-d')?.clo
 // La suscripción encima de donde se esté (Pedro, 22/12): desde la demo de Test y de Monkey se contrata sin ir al Perfil.
 const abreSus=(producto,alCerrar)=>hoja('Suscripción',el=>pintaSus(FS?FS.prot:lsGet('pid')&&lsGet('prot')===lsGet('pid'),el,producto),alCerrar);
 window.abreSus=abreSus;
-// Hacienda (18/12): lo cobrado en Stripe por trimestre, con las casillas del 303 (IVA) y del 130 (IRPF, acumulado del año).
+// Hacienda (18/12; con gastos, casillas y explicaciones, 23/12): lo cobrado en Stripe y los gastos apuntados, con las casillas del 303 (IVA) y del 130 (IRPF, acumulado del año).
+let HAC='resumen';
 async function panelHacienda(t){const el=document.getElementById('panHac');if(!el)return;const [a,m]=madrid().key.split('-').map(Number),hoy=`${a}-${Math.ceil(m/3)}`;t=t||hoy;
   const opts=[];for(let y=a,q=Math.ceil(m/3),i=0;i<6;i++){opts.push(`${y}-${q}`);if(--q===0){q=4;y--}}
-  const eur=c=>(c/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+'\u00a0€',fila=(n,v,c)=>`<div>${n}${c?`<small>${c}</small>`:''}<span>${eur(v)}</span></div>`;
+  const eur=c=>((c||0)/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:'always'}).replace('-','−')+'\u00a0€';
+  // Cada fila se abre y explica qué es (Pedro, 23/12: «que también explique las cosas»). v: céntimos o texto.
+  const fila=(n,sub,v,por,cuenta,extra='')=>`<details name="hac"><summary><span>${esc(n)}${sub?`<small>${esc(sub)}</small>`:''}</span><b>${typeof v==='number'?eur(v):v||''}</b><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div><p>${esc(por)}</p>${cuenta?`<p class="cu">${esc(cuenta)}</p>`:''}${extra}</div></details>`;
+  const cab=(n,v,txt)=>`<p class="hac-n"><span>${n}</span><b>${eur(v)}</b>${txt}</p>`,copia='<p class="note">Copia cada casilla en la web de Hacienda y compara el resultado antes de enviar. Lo presentas tú con Cl@ve.</p>';
   el.innerHTML=`<select id="hacT" aria-label="Trimestre" style="margin:0 0 14px">${opts.map(o=>`<option value="${o}"${o===t?' selected':''}>${o.split('-')[1]}.º trimestre de ${o.split('-')[0]}</option>`).join('')}</select><p class="note">Cargando…</p>`;
   document.getElementById('hacT').onchange=e=>panelHacienda(e.target.value);
-  let r;try{r=await pagoApi('/hacienda?t='+t)}catch(e){el.querySelector('.note').textContent=e.message;return}
-  const {trimestre:q,anio:y}=r;
-  el.querySelector('.note').outerHTML=`<h3>IVA del trimestre · modelo 303</h3><div class="pf-lista hac">${fila('Cobrado',q.cobrado,'IVA incluido')}${q.devuelto?fila('Devuelto',-q.devuelto):''}${fila('Base imponible al 21 %',q.base,'Casilla 07')}${fila('IVA repercutido',q.iva,'Casilla 09')}</div>
-  <h3>IRPF desde el 1 de enero · modelo 130</h3><div class="pf-lista hac">${fila('Ingresos',y.base,'Casilla 01')}${fila('Comisiones de Stripe',y.comisiones,'Súmalas en la casilla 02, con la cuota de autónomo y tus otros gastos')}</div>
-  <p class="note">Sale de Stripe en el momento. Comprueba cada casilla al rellenar el modelo.</p>`}
+  let r;try{r=await pagoApi('/hacienda?t='+t)}catch(e){const n=el.querySelector('.note');if(n)n.textContent=e.message;return}
+  if(document.getElementById('hacT')?.value!==t||!el.isConnected)return;   // ha elegido otro trimestre mientras cargaba
+  const [y,q]=t.split('-').map(Number),{trimestre:c,iva:v,irpf:p,gastos:G}=r,plazo=q===4?`del 1 al 30 de enero de ${y+1}`:`del 1 al 20 de ${['abril','julio','octubre'][q-1]}`,
+    pIva=Math.max(0,v.c71),pIrpf=Math.max(0,p.c19),gTot=G.reduce((s,g)=>s+g.base+g.iva,c.comisiones),queda=c.neto-gTot-v.c46;
+  const P={
+    resumen:cab('Aparta para Hacienda',pIva+pIrpf,`Se paga ${plazo}.${t===hoy?' El trimestre no ha acabado: irá cambiando.':''}`)+
+      `<h3>Qué se paga</h3>`+
+      fila('IVA','Modelo 303',pIva,'En cada suscripción cobras un 21 % de IVA. Cada tres meses se lo entregas a Hacienda, quitando el IVA que has pagado tú en tus gastos.',`${eur(v.c09)} cobrado − ${eur(v.c29)} pagado${v.c78?` − ${eur(v.c78)} de trimestres anteriores`:''} = ${eur(v.c71)}`)+
+      fila('IRPF','Modelo 130',pIrpf,'Es un adelanto de tu declaración de la renta: el 20 % de lo que ganas, menos una rebaja de 100 € por trimestre. Aunque salga cero, hay que presentarlo.','El detalle está en IRPF.')+
+      `<h3>Qué te queda</h3>`+
+      fila('Cobrado en Stripe',c.devuelto?'Quitando lo devuelto':'',c.neto,'Lo que han pagado tus clientes, con el IVA dentro. Entra solo desde Stripe.',c.devuelto?`${eur(c.cobrado)} − ${eur(c.devuelto)} devueltos = ${eur(c.neto)}`:'')+
+      fila('Gastos','Con su IVA',-gTot,'Lo que has pagado para que la web funcione, incluida tu cuota de autónomo si la has apuntado.','')+
+      fila('IVA del trimestre','',-v.c46,'Se resta porque no es tuyo: es de Hacienda.','')+
+      fila('Te queda','Antes del IRPF',queda,'Lo que ganas de verdad. En la renta del año siguiente se suma a tus otros ingresos, así que puede tocarte pagar algo más: no lo gastes todo.',`${eur(c.neto)} − ${eur(gTot)} − ${eur(v.c46)} = ${eur(queda)}`)+
+      `<h3>Plazos</h3>`+
+      fila('Abril, julio y octubre','Del 1 al 20 · 303 y 130','','Cada vez presentas los tres meses anteriores. El IVA cuenta solo esos tres meses; el IRPF, todo lo que llevas desde el 1 de enero. Si te pasas de fecha puede haber recargo o multa.')+
+      fila('Enero','Del 1 al 30 · 303, 130 y 390','','Además del último trimestre se presenta el 390, un resumen del IVA de todo el año. Con él no se paga nada.'),
+    gastos:cab('Gastos del trimestre',gTot,'Cada gasto del negocio con factura baja lo que pagas. Guarda siempre la factura.')+
+      `<form id="hacG"><h3>Añadir gasto</h3><label>Qué has pagado<input id="hacC" maxlength="80" required placeholder="Cuota de autónomo"></label><div><label>Fecha<input id="hacF" type="date" required value="${madrid().key.slice(0,10)}"></label><label>Total<input id="hacE" inputmode="decimal" required placeholder="0,00"></label></div><label class="ch"><input id="hacI" type="checkbox"> La factura lleva IVA español del 21\u00a0%</label><button class="btn">Guardar gasto</button></form>`+
+      `<h3>Apuntados</h3>`+
+      fila('Comisiones de Stripe','Entran solas',c.comisiones,'Lo que se queda Stripe por cada cobro. Tú declaras el cobro completo y la comisión aparte, como gasto. No la apuntes tú.')+
+      G.map(g=>fila(g.concepto,g.fecha.split('-').reverse().join('/'),g.base+g.iva,g.iva?'Ayuda dos veces: el importe sin IVA baja el IRPF y su IVA se resta del que entregas.':'No lleva IVA español, así que solo baja el IRPF.',g.iva?`${eur(g.base)} + ${eur(g.iva)} de IVA`:'',`<button type="button" class="area" data-g="${g.id}">Borrar</button>`)).join('')+
+      `<h3>¿Esto lo puedo meter?</h3>`+
+      fila('Cuota, dominio, servidor','','Sí','Son gastos claros de la web. La cuota de autónomo no lleva IVA; las facturas de fuera de España, tampoco.')+
+      fila('Un ordenador','','Depende','Sí, si lo usas solo para la web. No se descuenta de golpe: se reparte en varios años, y eso esta pantalla no lo calcula. Pregunta antes de apuntarlo.')+
+      fila('El móvil','','Depende','Lo seguro es una línea aparte solo para el negocio. Con la línea personal es difícil defenderlo.')+
+      fila('Comida o ropa','','No','Son gastos personales. Hay excepciones, pero no es tu caso normal.'),
+    iva:cab(v.c71<0?'Modelo 303 · a tu favor':'Modelo 303 · a pagar',Math.abs(v.c71),'El IVA que has cobrado menos el IVA que has pagado. Solo cuenta este trimestre.')+
+      `<h3>IVA que has cobrado</h3>`+
+      fila('Ventas sin IVA','Casilla 07',v.c07,'Lo cobrado, quitando el IVA. Hacienda lo llama «base imponible».',`${eur(c.neto)} ÷ 1,21 = ${eur(v.c07)}`)+
+      fila('IVA de esas ventas','Casilla 09',v.c09,'El IVA que han pagado tus clientes dentro del precio. Hacienda lo llama «IVA devengado».',`${eur(c.neto)} − ${eur(v.c07)} = ${eur(v.c09)}`)+
+      `<h3>IVA que has pagado</h3>`+
+      fila('Gastos con IVA español','Casilla 28',v.c28,'Solo los gastos cuya factura lleva IVA español. La cuota de autónomo no lleva, por eso no está aquí.')+
+      fila('IVA de esos gastos','Casilla 29',v.c29,'El IVA que has pagado tú. Se resta del que has cobrado. Hacienda lo llama «IVA deducible».')+
+      fila('Stripe y Cloudflare','Por confirmar con Hacienda','Pendiente','Facturan desde fuera de España. Puede que haya que apuntar su IVA en dos sitios a la vez, sumando y restando. Si es así, el resultado no cambia, pero hay que declararlo. Pregúntalo antes del primer 303.')+
+      `<h3>Resultado</h3>`+
+      fila('Diferencia','Casilla 46',v.c46,'El IVA cobrado menos el pagado.',`${eur(v.c09)} − ${eur(v.c29)} = ${eur(v.c46)}`)+
+      (v.c78?fila('Guardado de antes','Casilla 78',v.c78,'IVA que te salió a favor en trimestres anteriores de este año y que restas ahora.'):'')+
+      fila('Resultado','Casilla 71',v.c71,'Si sale negativo no pagas: marca «a compensar» y se resta en los trimestres siguientes.')+copia,
+    irpf:cab('Modelo 130 · a pagar',pIrpf,'Un adelanto de la renta. Siempre cuenta desde el 1 de enero, no solo el trimestre.')+
+      `<h3>Lo que has ganado</h3>`+
+      fila('Ingresos','Casilla 01',p.c01,'Tus ventas sin IVA desde el 1 de enero. El IVA no cuenta porque no es tuyo.')+
+      fila('Gastos','Casilla 02',p.c02,'Tus gastos desde el 1 de enero, sin el IVA que recuperas en el 303, más un 5 % del beneficio que Hacienda permite por gastos pequeños difíciles de justificar.',`${eur(p.gastos)} + ${eur(p.extra)} = ${eur(p.c02)}`)+
+      fila('Beneficio','Casilla 03',p.c03,'Hacienda lo llama «rendimiento neto».',`${eur(p.c01)} − ${eur(p.c02)} = ${eur(p.c03)}`)+
+      `<h3>Lo que se paga</h3>`+
+      fila('El 20 % del beneficio','Casilla 04',p.c04,'Es el adelanto. Si has perdido dinero, es cero.')+
+      (q>1?fila('Trimestres anteriores','Casilla 05',p.c05,'Lo que ya salió en la casilla 07 de los trimestres anteriores de este año. Se resta para no pagarlo dos veces.'):'')+
+      fila('Queda','Casillas 07 y 12',p.c07,'Si la 07 sale negativa, en la 12 se pone cero.',`${eur(p.c04)} − ${eur(p.c05)} = ${eur(p.c07)}`)+
+      fila('Rebaja por ganar poco','Casilla 13',p.c13,'Son 100 € cada trimestre si el año anterior ganaste 9.000 € o menos con actividades económicas. Si no tuviste actividad, cuenta como cero. Hay que revisarla cada enero.')+
+      (p.c15?fila('Guardado de antes','Casilla 15',p.c15,'Lo que salió negativo en trimestres anteriores de este año y se resta ahora.'):'')+
+      fila('Resultado','Casilla 19',p.c19,q===4?'Si sale negativo o cero no pagas: marca «Negativa». Lo que falte se ajusta en la renta.':'Si sale negativo no pagas: marca «A deducir» y se resta en los trimestres siguientes de este año. Si sale cero, marca «Negativa».',`${eur(Math.max(0,p.c07))} − ${eur(p.c13)}${p.c15?` − ${eur(p.c15)}`:''} = ${eur(p.c19)}`)+copia};
+  const nom={resumen:'Resumen',gastos:'Gastos',iva:'IVA',irpf:'IRPF'};
+  el.querySelector('.note').outerHTML=`<div class="pf-tema" role="group" aria-label="Apartado de Hacienda">${Object.keys(P).map(k=>`<button type="button" data-h="${k}" aria-pressed="${k===HAC}">${nom[k]}</button>`).join('')}</div>${Object.keys(P).map(k=>`<div class="hac" data-h="${k}"${k===HAC?'':' hidden'}>${P[k]}</div>`).join('')}`;
+  for(const b of el.querySelectorAll('.pf-tema button'))b.onclick=()=>{HAC=b.dataset.h;for(const x of el.querySelectorAll('.hac'))x.hidden=x.dataset.h!==HAC;elige(b.parentElement.children,b)};
+  const $=id=>document.getElementById(id);
+  $('hacG').onsubmit=async e=>{e.preventDefault();const b=e.submitter||e.target.querySelector('button'),s=$('hacE').value.replace(/[\s€]/g,''),n=/^\d+([.,]\d{1,2})?$/.test(s)?Math.round(Number(s.replace(',','.'))*100):0;
+    if(!n){aviso('Escribe el importe así: 12,10');$('hacE').focus();return}
+    b.disabled=true;const f=$('hacF').value;try{await pagoApi('/gasto',{concepto:$('hacC').value,fecha:f,total:n,iva:$('hacI').checked});const tf=`${f.slice(0,4)}-${Math.ceil(f.slice(5,7)/3)}`;aviso('Gasto guardado.');panelHacienda(opts.includes(tf)?tf:t)}catch(x){aviso(x.message);b.disabled=false}};
+  for(const b of el.querySelectorAll('[data-g]'))b.onclick=async()=>{if(!b.dataset.si){b.dataset.si=1;b.textContent='¿Seguro? Borrar';return}b.disabled=true;try{await pagoApi('/gasto',{borrar:+b.dataset.g});panelHacienda(t)}catch(x){aviso(x.message);b.disabled=false}}}
 // ===== Test (17/12): la pantalla está en test-pantalla.js; a quien tiene acceso se le descarga nada más cargar la web. =====
 const testApi=(ruta,datos)=>servidorApi('/test'+ruta,datos,'Test no responde ahora.');
 let TEST=null,ttVa=null;
