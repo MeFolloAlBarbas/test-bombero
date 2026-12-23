@@ -32,6 +32,25 @@
     "430715666071442"
    ],
    "sustituidas": {}
+  },
+  {
+   "version": "1.2",
+   "fecha": "2026-12-23",
+   "tipo": "menor",
+   "motivo": "Tarjetas largas: escena, sí o no y pregunta (Pedro, 23/12, extensiones)",
+   "cuentas": {
+    "activas": 74
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1120981835558677",
+    "4134257069525824",
+    "991335653750684"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }

@@ -10,6 +10,7 @@ import { atenderMonkey } from './monkey.js'; // /monkey: la sincronización de M
 import { atenderNotas, atenderSugerencia } from './notas.js'; // /notas: lo que el dueño apunta para mejorar
 import { atenderCartas } from './cartas.js'; // /cartas: las que se ganan por entrar en una fecha
 import { atenderDia, SOLUCION } from './dia.js'; // /dia: responder la pregunta del día, tirada y comodines
+import { atenderInvitar } from './invitar.js'; // /invitar: el mes gratis a quien traiga a más gente
 import { atenderPago } from './pago.js'; // /pago: Stripe
 import '../../ranking.js'; // deja globalThis.Ranking: cuándo está abierto el desempate
 const Dia = globalThis.Dia;
@@ -92,6 +93,7 @@ export default {
     if (url.pathname === '/sugerencia' && req.method === 'POST') return atenderSugerencia(req, env, { ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (url.pathname === '/cartas') return atenderCartas(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (/^\/monkey(\/|$)/.test(url.pathname)) return atenderMonkey(req, env, { ahora: reloj(), responder: (obj, status) => json(req, obj, status), cabeceras: cabeceras(req) });
+    if (/^\/invitar(\/|$)/.test(url.pathname)) return atenderInvitar(req, env, { ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (/^\/pago(\/|$)/.test(url.pathname)) return atenderPago(req, env, { ahora: reloj(), responder: (obj, status) => json(req, obj, status), origenes: ORIGENES });
     if (/^\/mazos(\/|$)/.test(url.pathname)) return atenderMazos(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status), cabeceras: cabeceras(req) });
     return json(req, { error: 'no encontrado' }, 404);
