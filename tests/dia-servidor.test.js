@@ -91,3 +91,25 @@ test('/dia/historia: una vez, solo días antes del 21/12 de semanas en las que y
   assert.deepEqual((await pide(3,'/mias')).banco.map(q=>q.id),[1]);
   assert.equal((await pide(3,'/historia',{daily:{[AYER]:{10:{id:2,a:0,t:1}}}})).ya,true,'solo una vez');
   await pide(2,'/historia',{daily});assert.deepEqual((await pide(2,'/mias')).banco,[],'sin semanas en el ranking (perfil nuevo): nada');});
+
+test('cuenta nueva: su primer día, las 12 de bienvenida; al siguiente, las de todos',async()=>{
+  const {BIENVENIDA:B}=await import('../servidor/src/dia.js');
+  for(const n of [6,7,8,9])FB[`devices/u${n}`]={pid:'p'+n,key:'k'+n},FB[`perfiles/k${n}`]={pid:'p'+n,nombre:'N'+n};
+  const L=JSON.parse(sq.prepare('SELECT ids FROM plan WHERE fecha=?').get(HOY).ids);
+  assert.equal(new Set(B).size,12);for(const id of B)sq.prepare('INSERT OR IGNORE INTO preguntas VALUES (?,?)').run(id,JSON.stringify(Q(id)));
+  assert.equal('nuevo' in await pide(6,''),false,'sin estreno, nada');
+  const {nuevo}=await pide(6,'/estreno',{});assert.equal(nuevo.dia,HOY);assert.deepEqual(nuevo.ids,[...B.slice(0,4),...Array(8).fill(null)],'las cerradas no viajan');
+  assert.equal(nuevo.banco.length,4);for(const q of nuevo.banco)for(const k of ['c','que','porque','ojo','rec','ta','fallo'])assert.equal(k in q,false);
+  assert.deepEqual((await pide(6,'')).nuevo,nuevo,'también en su otro dispositivo');assert.deepEqual((await pide(6,'/estreno',{})).nuevo,nuevo,'repetirlo no cambia nada');
+  await pide(6,'/responder',{dia:HOY,hora:9,id:L[0],o:0},{est:409});   // aún con la de todos en pantalla
+  await pide(6,'/responder',{dia:HOY,hora:13,o:0},{est:403});
+  const r=await pide(6,'/responder',{dia:HOY,hora:9,id:B[0],o:B[0]%3});assert.equal(r.e.id,B[0]);assert.equal(r.sol.c,r.e.a);
+  const MAN=AHORA+864e5;sq.prepare('INSERT INTO plan VALUES (?,?)').run('2026-12-17',JSON.stringify(L));
+  assert.equal('nuevo' in await pide(6,'',null,{ahora:MAN}),false);assert.deepEqual((await pide(6,'/mias',null,{ahora:MAN})).banco.map(q=>q.id),[B[0]]);
+  assert.equal((await pide(6,'/responder',{dia:'2026-12-17',hora:9,o:0},{ahora:MAN})).e.id,L[0],'al día siguiente, la de todos');
+  // Quien ya ha respondido no es nuevo.
+  await pide(7,'/responder',{dia:HOY,hora:9,o:0});assert.equal((await pide(7,'/estreno',{})).nuevo,null);
+  // En domingo, su primer día es el siguiente con preguntas: hasta entonces, todas cerradas.
+  sq.prepare('INSERT INTO plan VALUES (?,?)').run('2026-12-21',JSON.stringify(L));const dom=await pide(8,'/estreno',{},{ahora:Date.UTC(2026,11,20,11)});
+  assert.equal(dom.nuevo.dia,'2026-12-21');assert.deepEqual(dom.nuevo.ids,Array(12).fill(null));assert.deepEqual((await pide(8,'',null,{ahora:Date.UTC(2026,11,21,9)})).nuevo.ids.slice(0,3),[B[0],B[1],null]);
+});

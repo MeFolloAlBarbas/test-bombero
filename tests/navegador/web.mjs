@@ -14,8 +14,10 @@ const pregunta=n=>({id:'q'+n,t:'ACS',q:`¿Pregunta inventada ${n}?`,o:['Opción 
 // Como el servidor de verdad (19/12): las de hoy van sin respuesta ni explicación; las da /dia al responder (servidor/src/dia.js, probado en tests/dia-servidor.test.js).
 const SOLUCION=['c','que','porque','ojo','rec','ta','fallo'],sinSol=q=>Object.fromEntries(Object.entries(q).filter(([k])=>!SOLUCION.includes(k))),solDe=q=>Object.fromEntries(SOLUCION.filter(k=>k in q).map(k=>[k,q[k]]));
 const DATOS={hoy:'2026-12-16',plan:{'2026-12-16':['q1','q2','q3','q4']},banco:[1,2,3,4].map(n=>sinSol(pregunta(n)))};
-const DIA={r:{},caido:false,pide(ruta,b,yo){const dia=DATOS.hoy,mio=DIA.r[yo]||={},q=h=>pregunta(h-8);
-  if(ruta==='')return {hoy:dia,e:mio,sol:Object.fromEntries(Object.values(mio).map(e=>[e.id,solDe(pregunta(+e.id.slice(1)))])),tach:{}};
+// n: cuentas nuevas con las 12 de bienvenida (aquí, q21 a q32) y la hora que es para ellas.
+const DIA={r:{},n:{},caido:false,pide(ruta,b,yo){const dia=DATOS.hoy,mio=DIA.r[yo]||={},q=h=>pregunta(h-8+(DIA.n[yo]?20:0)),nuevo=()=>{const ids=Array.from({length:12},(_,i)=>9+i<=DIA.n[yo]?'q'+(21+i):null);return {dia,ids,banco:ids.filter(Boolean).map(x=>sinSol(pregunta(+x.slice(1))))}};
+  if(ruta==='/estreno'){DIA.n[yo]||=DIA.hora;return {nuevo:nuevo()};}
+  if(ruta==='')return {...(DIA.n[yo]&&{nuevo:nuevo()}),hoy:dia,e:mio,sol:Object.fromEntries(Object.values(mio).map(e=>[e.id,solDe(pregunta(+e.id.slice(1)))])),tach:{}};
   if(ruta==='/tirada')return {dia,r:'none'};if(ruta==='/traspaso')return {ok:true};if(ruta==='/historia')return {ok:true};if(ruta.startsWith('/mias'))return {hasta:dia,c:0,banco:[]};if(ruta==='/comodin')return {status:403,json:{error:'No te quedan comodines de ese tipo.'}};
   if(ruta==='/responder'){if(b.dia!==dia)return {status:409,json:{error:'Este día ya ha terminado.'}};const p=q(b.hora);if(mio[b.hora])return {ya:true,e:mio[b.hora],sol:solDe(p)};
     return {e:mio[b.hora]={id:p.id,a:b.o,t:Date.now()},sol:solDe(p)};}
@@ -105,6 +107,15 @@ const sinErrores=()=>assert.deepEqual([...new Set(errores)],[],'la web ha dado e
 let pc,movil;
 await parte(1);
 await paso('entrar con nombre y PIN',async()=>{pc=await Dispositivo.abre('ordenador',{width:1280,height:800});assert.equal(await pc.entra('1111'),'');});
+await paso('cuenta nueva: la primera pregunta ya es la de bienvenida, también al recargar, y a la hora siguiente sale otra',async()=>{const antes=new Set(nube.D.keys());DIA.hora=10;
+  const d=await Dispositivo.abre('nueva',{width:390,height:844},{hora:'2026-12-16T10:30:00+01:00'}),{g}=d,ve=n=>g.waitForFunction(n=>document.querySelector('#app').innerText.includes(`inventada ${n}?`),n),foto=async n=>{if(process.env.CAPTURA)await g.screenshot({path:`${process.env.CAPTURA}.nueva-${n}.png`});};
+  const comenzar=async()=>{await d.limpia();const b=g.locator('#app button',{hasText:/comenzar/i}).first();if(await b.count())await b.click();};
+  await g.waitForSelector('#gIn');await g.waitForTimeout(600);await g.click('#gIn');await g.waitForSelector('#gOut');await g.fill('#nm','Nora Nueva');await g.click('#nb');await g.waitForSelector('#nb',{state:'detached'});await g.waitForTimeout(600);await foto('entra');
+  await comenzar();await ve(21);await foto('pregunta');await g.click('#ops .op[data-o="0"]');await g.waitForSelector('#nx');assert.match(await d.texto('#after'),/\+1 neta/);
+  await g.reload();await g.waitForTimeout(1500);await comenzar();await ve(22);await g.click('#ops .op[data-o="0"]');await g.waitForSelector('#nx');
+  const yo=Object.keys(DIA.n)[0];assert.deepEqual(Object.values(DIA.r[yo]).map(e=>e.id),['q21','q22']);
+  await g.click('#nx');DIA.n[yo]=11;await g.clock.setFixedTime(new Date('2026-12-16T11:01:00+01:00'));await g.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await g.waitForTimeout(1200);await comenzar();await ve(23);
+  sinErrores();await g.context().close();for(const k of [...nube.D.keys()])if(!antes.has(k))nube.D.delete(k);});
 await paso('pasada la fecha, un perfil sin Google solo puede protegerlo o salir',async()=>{const antes=new Set(nube.D.keys()),d=await Dispositivo.abre('sin Google',{width:390,height:844},{protHasta:'2000-01-01'}),{g}=d;
   assert.equal(await d.entra('9999','Gema Prueba'),'');await g.waitForSelector('#gProt');assert.match(await d.texto('#app'),/Protege tu perfil.*Conservas todo tu progreso/i);
   await g.evaluate(()=>{location.hash='#ranking'});await g.waitForTimeout(800);assert.equal(await g.locator('#gProt').count(),1,'tampoco entra en otra pestaña');

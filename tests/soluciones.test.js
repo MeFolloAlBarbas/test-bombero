@@ -54,3 +54,10 @@ test('si falla la conexión se puede volver a pedir enseguida; sin haber entrado
   const d = await montaje({ api: async () => { throw new Error('sin red'); } }); await d.s.traerHoy(); await d.s.traerPasadas(); await d.s.traerPasadas(); assert.equal(d.pedidas.length, 3);
   d.pid = ''; await d.s.traerHoy(); await d.s.traerPasadas(); assert.equal(d.pedidas.length, 3);
 });
+
+test('cuenta nueva: las 12 de su primer día pasan a la pantalla y se repinta una vez', async () => {
+  const d = await montaje(), dado = []; let cambia = true;
+  const s = globalThis.Soluciones.crear({ banco: { estado: () => ({}), resolver() {} }, pregunta: () => null, progreso: () => d.S, persona: () => 'p1', hoy: () => HOY, caja: { leer: () => '', guardar() {} }, marca: { leer: () => '', guardar() {} },
+    api: async () => ({ ...nada, nuevo: { dia: HOY } }), guardar() {}, avisar: () => { d.avisos++; }, nuevo: x => { dado.push(x); return cambia; } });
+  await s.traerHoy(); assert.equal(d.avisos, 1); cambia = false; await s.traerHoy(); assert.equal(d.avisos, 1); assert.deepEqual(dado, [{ dia: HOY }, { dia: HOY }]);
+});

@@ -1194,7 +1194,15 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function merge(r){if(!r)return;Object.assign(S,Progreso.fusionar(S,r))}
 // Soluciones de la pregunta del día: cuáles faltan, cuándo se piden y qué se corrige al llegar, en soluciones.js (tests/soluciones.test.js).
 const SOLUCIONES=Soluciones.crear({banco:{resolver:m=>BANCO.resolver(m),anadir:b=>BANCO.anadir(b),estado:()=>BANCO.estado()},pregunta:id=>byId(id),progreso:()=>S,persona:()=>PID,hoy:()=>madrid().key,
-  caja:{leer:()=>localStorage.getItem('bm-sol'),guardar:t=>{try{localStorage.setItem('bm-sol',t)}catch(e){}}},marca:{leer:()=>lsGet('mias'),guardar:t=>lsSet('mias',t)},api:r=>diaApi(r),guardar:()=>save(),avisar:()=>alResolver()});
+  caja:{leer:()=>localStorage.getItem('bm-sol'),guardar:t=>{try{localStorage.setItem('bm-sol',t)}catch(e){}}},marca:{leer:()=>lsGet('mias'),guardar:t=>lsSet('mias',t)},api:r=>diaApi(r),guardar:()=>save(),avisar:()=>alResolver(),nuevo:d=>ponNuevo(d)});
+// Cuenta nueva (23/12): su primer día le salen las 12 de bienvenida en vez de las de todos. Las da el servidor (/dia y /dia/estreno) y se guardan aquí para que
+// al recargar salgan ya las buenas. Ese día sustituyen a las del calendario; al pasar, las respondidas llegan enteras por /dia/mias, como cualquiera.
+const suNuevo=()=>{try{const n=JSON.parse(lsGet('nuevo'));return n.p===lsGet('pid')&&n.dia===madrid().key?n:null}catch(e){return null}};
+function mezclaNuevo(){const n=suNuevo();if(!n)return;FIXED={...FIXED,[n.dia]:n.ids};const hay=new Set(BANK.map(q=>q.id));BANK=BANK.concat(n.banco.filter(q=>!hay.has(q.id)))}
+function ponNuevo(d){if(!d)return false;const t=JSON.stringify({p:PID,...d});if(t===lsGet('nuevo'))return false;lsSet('nuevo',t);mezclaNuevo();SOLUCIONES.poner();return true}
+// Al crear la cuenta. Si no llega a la primera, se repite al volver a abrir la web (el servidor lo da solo a quien aún no ha respondido nada).
+async function estrenoDia(){if(!PID||lsGet('estreno')!==PID)return;for(let i=0;i<20&&!FS?.bound;i++)await new Promise(r=>setTimeout(r,250));
+  try{const r=await diaApi('/estreno',{});lsSet('estreno','');if(ponNuevo(r.nuevo))alResolver()}catch(e){}}
 // Al llegar soluciones que faltaban, se repinta lo que esté a la vista y se manda el resultado bueno al ranking.
 function alResolver(){if(HV)pintaHora(HV.k,HV.h,2);if(!run&&(enInicio()||location.hash.startsWith('#dia-')||location.hash==='#historial'))render();pushRank()}
 // Una sola vez por perfil (19/12): las tiradas, los comodines gastados y las respuestas de esta semana pasan al servidor.
@@ -1209,7 +1217,7 @@ let PID='';
 // Entrar, cambiar PIN o nombre, proteger con Google y guardar el perfil en la nube: cuenta.js (probado en tests/cuenta.test.js).
 const CUENTA=Cuenta.crear({nube:()=>FS,local:{leer:lsGet,guardar:lsSet},progreso:{ver:()=>S,juntar:merge},soltar:rkDel,
   fuera:()=>{location.hash='';location.reload()},cambiada:()=>{pushRank.last=null;save()},
-  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(()=>miraTest().then(trasPago));setTimeout(mandaInv);setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>traspasoDia().then(historiaDia).then(()=>{SOLUCIONES.traer()}));
+  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(()=>miraTest().then(trasPago));setTimeout(mandaInv);setTimeout(estrenoDia);setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>traspasoDia().then(historiaDia).then(()=>{SOLUCIONES.traer()}));
   // La clasificación vive en rk/todo; ranking/{pid} solo hace falta que exista (lo usan las reglas): se escribe al cambiar de nombre o la primera vez.
   // Se espera a las dos escrituras: solo se marca enviado si llegaron de verdad.
   RANK={set:body=>{const {fs,db}=FS,tag=PID+'|'+NAME;const legacy=lsGet('rkdoc')===tag?Promise.resolve():fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME,...body}).then(()=>lsSet('rkdoc',tag));return Promise.all([rkSet(body),legacy]).then(()=>undefined)}}; if(BANK.length)pushRank();setTimeout(async()=>{await dspPopup();const w=()=>document.querySelector('.modal.dspm')?setTimeout(w,800):weeklyPopup();w()},1500);
@@ -3120,8 +3128,8 @@ async function answer(o){
     if((S.daily[k]||{})[h]){go('dia-'+k);return}
     const bs=app.querySelectorAll('#ops .op,#blank');r.va=true;bs.forEach(b=>b.disabled=true);
     const toc=app.querySelector(o===null?'#blank':`#ops .op[data-o="${o}"]`);toc?.classList.add('va');   // la tocada se marca ya: corregirla tarda lo que tarde el servidor
-    let x;try{x=await diaApi('/responder',{dia:k,hora:h,o,...(r.sab?.fromName?{sab:r.sab.fromName}:{})})}
-    catch(e){r.va=false;toc?.classList.remove('va');if(run!==r)return;bs.forEach(b=>b.disabled=false);aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento');return}
+    let x;try{x=await diaApi('/responder',{dia:k,hora:h,id:q.id,o,...(r.sab?.fromName?{sab:r.sab.fromName}:{})})}
+    catch(e){r.va=false;toc?.classList.remove('va');if(run!==r)return;bs.forEach(b=>b.disabled=false);aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento');if(e.estado===409)recargarDatos().then(()=>SOLUCIONES.traerHoy());return}
     toc?.classList.remove('va');SOLUCIONES.poner({[q.id]:x.sol});Object.assign(q,x.sol);   // q puede no ser ya la del banco, si se recargó con la pregunta delante
     if(run!==r){if(!(S.daily[k]||{})[h]){S.daily[k]=Object.assign({},S.daily[k],{[h]:x.e});save()}return}   // se salió antes de la contestación: el servidor ya la tiene, aquí también
     {const cw=document.getElementById('cw');if(cw)cw.remove()}
@@ -3214,11 +3222,12 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
     if(gn)r=await CUENTA.estrenarGoogle(name,pin);
     else r=cn?await CUENTA.cambiarNombre(name,pin):change?await CUENTA.cambiarPin(pin):await CUENTA.entrar(name,pin);
     nb.disabled=false;
-    if(r)return err(r);if(gn&&!pin&&lsGet('inv')){lsSet('inv-va',PID+'|'+lsGet('inv'));mandaInv()}lsSet('inv','');go(change&&!gn?'perfil':location.hash==='#open'?'open':oposicion().inicio.slice(1));render()};   // quien entra desde el Open vuelve al Open
+    if(r)return err(r);if(gn&&!pin){lsSet('estreno',PID);await Promise.race([estrenoDia(),new Promise(z=>setTimeout(z,4000))])}   // antes de pintar, para que la primera ya sea la suya
+    if(gn&&!pin&&lsGet('inv')){lsSet('inv-va',PID+'|'+lsGet('inv'));mandaInv()}lsSet('inv','');go(change&&!gn?'perfil':location.hash==='#open'?'open':oposicion().inicio.slice(1));render()};   // quien entra desde el Open vuelve al Open
 }
 let lastPend=null,lastHora=null;
 // Al cambiar la hora se vuelven a pedir al servidor el calendario y las preguntas (por si el calendario ha cambiado)
-function recargarDatos(){return BANCO.refrescar()}
+function recargarDatos(){return BANCO.refrescar().then(()=>suNuevo()&&sinBajar()?SOLUCIONES.traerHoy():0)}
 /* Se pide al servidor al cambiar la hora y mientras falte la pregunta de una hora ya abierta (16/12: con el reloj del dispositivo
    adelantado se pedía antes de tiempo, una sola vez, y había que recargar la página). */
 function repasaHora(){if(!BANK.length)return;const m=madrid(),hk=m.key+'-'+m.hour,cambia=lastHora!==null&&hk!==lastHora;lastHora=hk;if(cambia||sinBajar())recargarDatos().then(chkPend);else chkPend()}
@@ -3256,7 +3265,7 @@ const BANCO=Banco.crear({
   ahora:()=>{const m=madrid();return {dia:m.key,hora:m.hour}},
   avisar:(c,motivo)=>{
     if(motivo==='error'){if(window.MK_EL&&app.contains(window.MK_EL))return;/* Monkey no necesita las preguntas */app.innerHTML='<p class="empty" role="alert">No se han podido cargar las preguntas.</p><div class="nav" style="justify-content:center"><button class="btn" id="retryLoad">Reintentar</button></div>';document.getElementById('retryLoad').onclick=()=>location.reload();return}
-    BANK=c.d;FIXED=c.p||{};SOLUCIONES.poner();
+    BANK=c.d;FIXED=c.p||{};mezclaNuevo();SOLUCIONES.poner();
     if(motivo==='inicio'){render();if(!arrancado){arrancado=true;connect()}}
     else if(motivo==='actualizado'&&!run&&enInicio())render();
     if(motivo!=='inicio'){SOLUCIONES.traer()}

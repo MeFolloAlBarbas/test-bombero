@@ -5,6 +5,10 @@ import { Fallo, quien, semanasRk } from './persona.js';
 export const SOLUCION = ['c', 'que', 'porque', 'ojo', 'rec', 'ta', 'fallo'];   // lo que no viaja de una pregunta de hoy hasta responderla
 const PREMIO = { manc: 'esc', ext: 'f50' };   // resultado de la tirada → comodín que toca los puntos
 const PRIMER_DIA = '2026-11-20';
+// Las 12 del primer día de quien crea su cuenta (Pedro, 23/12/2026: «que quien entre nuevo le salgan las 12 preguntas que nosotros hemos elegido»), a las
+// mismas horas que las demás y contando para el ranking. Una por hora, de 9 a 20; las dos difíciles, a las 18 y a las 20. Las que no han salido aún en Hoy
+// están en YA_USADAS_ANTES (scripts/plan.py del repo de datos) para que no vuelvan a salir: al cambiar una, apuntarla también allí.
+export const BIENVENIDA = [5517, 113, 22, 6311, 7, 139, 5307, 377, 75, 2816, 3086, 298];
 export const CORTE = '2026-12-21';   // desde este día cada respuesta se guarda aquí al darla; lo de antes llega una vez por /dia/historia
 
 // El resultado de la tirada de cada día depende solo de la persona y la fecha (la misma fórmula que tiradaRes en index.html).
@@ -23,9 +27,18 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder }) {
     let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > (ruta === '/historia' ? 300000 : 20000)) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
     const y = await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora), pid = y.pid;
     const pregunta = async id => JSON.parse((await db.prepare('SELECT j FROM preguntas WHERE id = ?1').bind(id).first())?.j || 'null');
+    const estreno = async () => (await db.prepare('SELECT dia FROM dia_nuevo WHERE pid = ?1').bind(pid).first())?.dia;
+    // Las de bienvenida, como /datos: solo las horas abiertas y sin solución. Antes de su día, todas cerradas. Pasado, null.
+    async function bienvenida(dia) {
+      if (!dia || dia < fecha) return null;
+      const ids = BIENVENIDA.map((id, i) => (dia === fecha && Dia.abre(Dia.HORAS[i]) <= hora ? id : null)), ya = ids.filter(x => x != null);
+      const banco = ya.length ? (await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ya)).all()).results.map(x => JSON.parse(x.j)) : [];
+      for (const q of banco) for (const c of SOLUCION) delete q[c];
+      return { dia, ids, banco };
+    }
     // La hora tiene que ser de hoy, estar abierta y tener pregunta.
     async function hueco(h) {
-      const fila = await db.prepare('SELECT ids FROM plan WHERE fecha = ?1').bind(fecha).first(), ids = fila && JSON.parse(fila.ids);
+      const fila = await db.prepare('SELECT ids FROM plan WHERE fecha = ?1').bind(fecha).first(), ids = fila && (await estreno() === fecha ? BIENVENIDA : JSON.parse(fila.ids));
       if (!ids || !Dia.horas(ids).includes(h)) throw new Fallo(400, 'Esa hora no existe.');
       if (Dia.abre(h) > hora) throw new Fallo(403, 'Esa pregunta aún no ha salido.');
       const q = await pregunta(Dia.idDeHora(ids, h)); if (!q) throw new Fallo(404, 'No se encuentra la pregunta.');
@@ -36,10 +49,10 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder }) {
 
     // Lo de hoy de esta persona: sus respuestas con su solución (para sus otros dispositivos) y los 50/50 gastados.
     if (req.method === 'GET' && ruta === '') {
-      const [r, g] = await Promise.all([db.prepare('SELECT * FROM dia_resp WHERE pid = ?1 AND dia = ?2').bind(pid, fecha).all(), db.prepare("SELECT k, x FROM dia_gasto WHERE pid = ?1 AND k LIKE ?2 AND t = 'f50'").bind(pid, fecha + '-%').all()]);
+      const [r, g, dn] = await Promise.all([db.prepare('SELECT * FROM dia_resp WHERE pid = ?1 AND dia = ?2').bind(pid, fecha).all(), db.prepare("SELECT k, x FROM dia_gasto WHERE pid = ?1 AND k LIKE ?2 AND t = 'f50'").bind(pid, fecha + '-%').all(), estreno()]), nuevo = await bienvenida(dn);
       const e = {}, s = {};
       for (const x of r.results) { e[x.hora] = entrada(x); const q = await pregunta(x.id); if (q) s[x.id] = sol(q); }
-      return responder({ hoy: fecha, e, sol: s, tach: Object.fromEntries(g.results.map(x => [x.k, JSON.parse(x.x)])) });
+      return responder({ hoy: fecha, e, sol: s, tach: Object.fromEntries(g.results.map(x => [x.k, JSON.parse(x.x)])), ...(nuevo && { nuevo }) });
     }
     // Las preguntas pasadas que respondió esta persona, enteras (20/12: /datos ya solo lleva las de hoy). `desde`: el día que ya tiene el
     // dispositivo, para no repetir; `c`: la última corrección que conoce: vuelven las suyas corregidas después.
@@ -57,6 +70,15 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder }) {
     }
     if (req.method !== 'POST') throw new Fallo(404, 'no encontrado');
 
+    // Recién creada la cuenta: su primer día es hoy o, si hoy no hay preguntas, el siguiente que tenga. Quien ya ha respondido alguna no es nuevo.
+    if (ruta === '/estreno') {
+      if (!await estreno() && !await db.prepare('SELECT 1 AS si FROM dia_resp WHERE pid = ?1 LIMIT 1').bind(pid).first()) {
+        const d = await db.prepare('SELECT MIN(fecha) AS f FROM plan WHERE fecha >= ?1').bind(fecha).first();
+        if (d?.f) await db.prepare('INSERT INTO dia_nuevo (pid, dia) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(pid, d.f).run();
+      }
+      return responder({ nuevo: await bienvenida(await estreno()) });
+    }
+
     if (ruta === '/tirada') {
       if (Dia.dow(fecha) === 0 || hora < 8) throw new Fallo(403, 'Aún no se puede tirar.');
       const r = await tirada(pid, fecha);
@@ -70,6 +92,7 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder }) {
       if (b.dia !== fecha) throw new Fallo(409, 'Este día ya ha terminado: la pregunta solo se podía responder ese día.');
       const q = await hueco(h);
       if (!(o === null || (Number.isInteger(o) && o >= 0 && o <= (q.o4 ? 3 : 2)))) throw new Fallo(400, 'Respuesta no válida.');
+      if (b.id != null && b.id !== q.id) throw new Fallo(409, 'Esta pregunta ha cambiado. Vuelve a abrirla.');   // otro dispositivo de una cuenta nueva, aún con las de todos
       const ya = await mia(h);
       if (ya) return responder({ ya: true, e: entrada(ya), sol: sol(q) });
       const escudo = !!await db.prepare("SELECT 1 AS si FROM dia_gasto WHERE pid = ?1 AND k = ?2 AND t = 'esc'").bind(pid, k(h)).first();

@@ -4,9 +4,9 @@ import {permite} from '../reglas.js';
 const CON_REGLAS=new Set(['perfiles','devices','copias','duenos','cuentas','charlas']);
 const val=x=>x&&typeof x==='object'&&'__ts' in x?x.__ts:x;
 export function crearNube(){
-  const D=new Map();let version=0,reloj=0;
+  const D=new Map();let version=0,reloj=0,google=false;
   const fija=x=>Array.isArray(x)?x.map(fija):x&&typeof x==='object'?x.__srv?{__ts:reloj=Math.max(reloj+1,Date.now())}:Object.fromEntries(Object.entries(x).map(([k,v])=>[k,fija(v)])):x;
-  const exige=(uid,que,k,nuevo)=>{const p=k.split('/');if(p.length===2&&CON_REGLAS.has(p[0])&&!permite(D,{uid},que,k,nuevo))throw 'permission-denied';};
+  const exige=(uid,que,k,nuevo)=>{const p=k.split('/');if(p.length===2&&CON_REGLAS.has(p[0])&&!permite(D,{uid,google},que,k,nuevo))throw 'permission-denied';};
   function aplica(uid,L){const M=new Map();const lee=k=>M.has(k)?M.get(k):D.get(k);
     for(const o of L){const antes=lee(o.k);let nuevo;
       if(o.t==='del'){exige(uid,'delete',o.k);M.set(o.k,undefined);continue;}
@@ -15,13 +15,13 @@ export function crearNube(){
       exige(uid,antes===undefined?'create':'update',o.k,nuevo);M.set(o.k,nuevo);}
     for(const [k,v] of M)v===undefined?D.delete(k):D.set(k,v);version++;}
   const cumple={'==':(a,b)=>a===b,'>=':(a,b)=>a>=b,'<=':(a,b)=>a<=b,'<':(a,b)=>a<b,'>':(a,b)=>a>b};
-  return {D,op(uid,a){try{
+  return {D,op(uid,a){google=!!a.g;try{
     if(a.t==='get'){exige(uid,'get',a.k);return {r:D.get(a.k)??null};}
     if(a.t==='q'){const r=[...D].filter(([k,v])=>k.startsWith(a.c+'/')&&!k.slice(a.c.length+1).includes('/')&&a.w.every(([f,o,x])=>f in v&&cumple[o](val(v[f]),val(x))));r.forEach(([k])=>exige(uid,'list',k));return {r};}
     aplica(uid,a.L);return {};
   }catch(e){if(typeof e==='string')return {err:e};throw e;}}};
 }
-const FS=`const op=async a=>{const r=JSON.parse(await window.__op(JSON.stringify({uid:localStorage.__uid,...a})));if(r.err)throw Object.assign(new Error(r.err),{code:r.err});return r};
+const FS=`const op=async a=>{const r=JSON.parse(await window.__op(JSON.stringify({uid:localStorage.__uid,g:localStorage.__g,...a})));if(r.err)throw Object.assign(new Error(r.err),{code:r.err});return r};
 export class Timestamp{constructor(m){this.__ts=m}toMillis(){return this.__ts}static fromMillis(m){return new Timestamp(m)}}
 export class FieldPath{constructor(...p){this.p=p}}
 const rev=x=>x&&typeof x==='object'?('__ts' in x?new Timestamp(x.__ts):Array.isArray(x)?x.map(rev):Object.fromEntries(Object.entries(x).map(([k,v])=>[k,rev(v)]))):x;
@@ -35,5 +35,5 @@ getDoc=async r=>sn(r.path,(await op({t:'get',k:r.path})).r),getDocs=async q=>lis
 setDoc=(r,v,o)=>W([{t:'set',k:r.path,v,m:!!o?.merge}]),updateDoc=(r,...a)=>W([{t:'upd',k:r.path,v:E(a)}]),addDoc=(c,v)=>W([{t:'set',k:doc(c).path,v}]),deleteDoc=r=>W([{t:'del',k:r.path}]),
 writeBatch=()=>{const L=[];return {...lote(L),commit:()=>W(L)}},runTransaction=async(_,f)=>{const L=[],r=await f({get:getDoc,...lote(L)});if(L.length)await W(L);return r},
 onSnapshot=(r,...a)=>{const cb=a.find(x=>typeof x==='function');let fin=false,antes=null;const mira=async()=>{if(fin)return;try{const x=r.w?(await op({t:'q',c:r.path,w:r.w})).r:(await op({t:'get',k:r.path})).r,j=JSON.stringify(x);if(!fin&&j!==antes){antes=j;cb(r.w?lista(x):sn(r.path,x))}}catch(e){}setTimeout(mira,300)};mira();return()=>{fin=true}};`;
-const AUTH=`const u={uid:localStorage.__uid||(localStorage.__uid='u'+Math.random().toString(36).slice(2)),isAnonymous:true,getIdToken:async()=>'x'};export const getAuth=()=>({currentUser:u,authStateReady:async()=>{}}),signInAnonymously=async()=>({user:u}),signOut=async()=>{};export class GoogleAuthProvider{}`;
+const AUTH=`const u={uid:localStorage.__uid||(localStorage.__uid='u'+Math.random().toString(36).slice(2)),isAnonymous:!localStorage.__g,getIdToken:async()=>'x'};export const getAuth=()=>({currentUser:u,authStateReady:async()=>{}}),signInAnonymously=async()=>({user:u}),signOut=async()=>{},linkWithPopup=async()=>{u.isAnonymous=false;localStorage.__g=1};export class GoogleAuthProvider{setCustomParameters(){}}`;
 export const MODULOS={'firebase-app.js':'export const initializeApp=()=>({})','firebase-auth.js':AUTH,'firebase-firestore.js':FS};

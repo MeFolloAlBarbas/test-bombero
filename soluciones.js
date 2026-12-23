@@ -10,8 +10,9 @@
 
   // banco: el de banco.js · pregunta(id) → la pregunta que se está usando · progreso() → S · persona() → pid o '' · hoy() → 'AAAA-MM-DD'
   // caja: {leer, guardar} de las soluciones de hoy (texto) · marca: {leer, guardar} de lo último pedido (texto) · api(ruta) → /dia
+  // nuevo(d): las 12 del primer día de una cuenta nueva ({dia, ids, banco}, o undefined); devuelve true si cambian lo que se ve
   // guardar(): S ha cambiado · avisar(): hay soluciones o respuestas nuevas que pintar y mandar al ranking
-  function crear({ banco, pregunta, progreso, persona, hoy, caja, marca, api, guardar, avisar, ahora = Date.now }) {
+  function crear({ banco, pregunta, progreso, persona, hoy, caja, marca, api, guardar, avisar, nuevo = () => false, ahora = Date.now }) {
     const Dia = root.Dia;
     let pedido = { p: '', t: 0 };
 
@@ -46,12 +47,13 @@
       if (!persona()) return;
       try {
         const d = await api(''); if (d.hoy !== hoy()) return;
+        const otras = nuevo(d.nuevo);
         const antes = faltan().length; poner(d.sol); const mejor = faltan().length < antes, S = progreso();
         let cambia = false;
         for (const h in d.e) if (!(S.daily[d.hoy] || {})[h]) { S.daily[d.hoy] = Object.assign({}, S.daily[d.hoy], { [h]: d.e[h] }); cambia = true; }
         for (const k in d.tach) if (!(S.tach || {})[k]) { S.tach = Object.assign({}, S.tach, { [k]: d.tach[k] }); cambia = true; }
         if (cambia) guardar();
-        if (cambia || mejor) avisar();
+        if (cambia || mejor || otras) avisar();
       } catch { /* sin conexión: se vuelve a pedir al volver a la web */ }
     }
 
