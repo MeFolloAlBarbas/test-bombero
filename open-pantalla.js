@@ -11,7 +11,7 @@ export const ENLACE='https://mefolloalbarbas.es/open';
 export function crear(h){
   const {app,esc}=h,$=s=>app.querySelector(s),aqui=()=>location.hash==='#open';
   let D=null,R=null,vista='portada',reloj=0,subido='';
-  const raiz=(html,c='')=>{app.innerHTML=`<div class="tt ${c}">${html}</div>`;document.body.classList.toggle('tt-r',vista==='examen')};
+  const raiz=(html,c='')=>{app.innerHTML=`<div class="tt ${c}">${c==='opn'?`<a class="cruz" href="#inicio" aria-label="Cerrar">${X}</a>`:''}${html}</div>`;document.body.classList.toggle('tt-r',vista==='examen')};
   const deja=()=>{clearInterval(reloj);reloj=0;if(R)sube();R=null;vista='portada';document.body.classList.remove('tt-r');document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove())};
   addEventListener('hashchange',()=>{if(!aqui())deja()});
   function ventana(html,titulo){const d=document.createElement('dialog');d.className='tt-d';d.setAttribute('aria-label',titulo);d.innerHTML=html;d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d}
@@ -37,7 +37,7 @@ export function crear(h){
       ${D.estado==='antes'?`<div class="opn-cd" role="timer" aria-label="Falta para que empiece" id="opCd"></div>`:''}
       <div class="opn-pie"><p class="opn-l">95 preguntas · ${D.minutos} minutos · fallo −0,33</p>${accion}${h.admin?.()?`<button type="button" class="opn-n opn-ve" id="opVe">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'} · ver quiénes</button>`:`<p class="opn-n">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'}</p>`}
       ${D.anterior&&D.estado==='antes'&&h.sesion()?`<button type="button" class="opn-a" id="opAnt">Resultados de ${mes(D.anterior)}</button>`:''}</div>`,'opn');
-    llegaViaje(app,app.querySelectorAll('.opn>:not(.opn-t,.opn-f)'));
+    llegaViaje(app,app.querySelectorAll('.opn>:not(.opn-t,.opn-f,.cruz)'));
     const cd=()=>{const e=$('#opCd');if(!e)return clearInterval(reloj);let m=Math.max(0,Math.floor((D.abre-Date.now())/6e4));if(!m&&aqui())return portada();
       e.innerHTML=[[Math.floor(m/1440),'días'],[Math.floor(m/60)%24,'horas'],[m%60,'minutos']].map(([v,t])=>`<div><b>${dd(v)}</b><span>${t}</span></div>`).join('')};
     clearInterval(reloj);cd();reloj=setInterval(cd,2e4);
