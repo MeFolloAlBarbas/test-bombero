@@ -88,6 +88,11 @@ CREATE INDEX IF NOT EXISTS gastos_fecha ON gastos (fecha);
 CREATE TABLE IF NOT EXISTS impagos (pid TEXT NOT NULL, ref TEXT NOT NULL, desde INTEGER NOT NULL, PRIMARY KEY (pid, ref));
 -- Quién ha pedido que se le avise cuando se abra la venta (23/12/2026). Sin precio cerrado ni compromiso.
 CREATE TABLE IF NOT EXISTS reservas (pid TEXT PRIMARY KEY, producto TEXT NOT NULL, t INTEGER NOT NULL);
+-- Quién ha probado cada demo ('test' o 'monkey') y qué día la primera vez (23/12/2026), para el Panel: una fila por persona y demo.
+-- La de Monkey se llena una vez con lo ya entregado de sus versiones 1.0 a 1.5 (cada versión tiene su clave); la de Test no dejaba rastro.
+CREATE TABLE IF NOT EXISTS demos (pid TEXT NOT NULL, que TEXT NOT NULL, dia TEXT NOT NULL, PRIMARY KEY (pid, que));
+INSERT INTO demos SELECT pid, 'monkey', MIN(dia) FROM (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM demos WHERE que = 'monkey')) CROSS JOIN maz_entregas
+  WHERE mazo IN ('4e7d9135327d2f65cc6c', '41e220b30f59b7e54f0e', '02b6f2bedde76392ac25', 'd6de98a2b3012d29779e', 'c255a85fe454bac9fc4d', '5eff042288b9e14233ee') AND pid NOT IN (SELECT pid FROM maz_duenos) GROUP BY pid;
 -- Invitaciones hasta el primer Open (23/12/2026): el código del enlace de cada uno y, por invitado, quién le trajo (de), cuándo creó la cuenta (t) y cuándo respondió su primera pregunta (ok).
 CREATE TABLE IF NOT EXISTS inv_codigos (pid TEXT PRIMARY KEY, codigo TEXT NOT NULL UNIQUE);
 CREATE TABLE IF NOT EXISTS invitados (pid TEXT PRIMARY KEY, de TEXT NOT NULL, t INTEGER NOT NULL, ok INTEGER);

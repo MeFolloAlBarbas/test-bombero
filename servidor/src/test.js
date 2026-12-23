@@ -1,7 +1,7 @@
 // Pestaña Test (17/12/2026): simulacros y preguntas por temas, solo para quien tiene acceso. El servidor elige las preguntas, las corrige
 // y recuerda qué ha visto cada uno. Las de Hoy que aún no han salido, y la reserva para Hoy, no se dan nunca.
 import { Fallo, quien } from './persona.js';
-import { acceso, darAcceso, impago } from './acceso.js';
+import { acceso, darAcceso, impago, apuntaDemo } from './acceso.js';
 import { TEMAS, EXAMENES, CUANTAS, temaDe, reservada, CUANTAS_RAP, CUANTAS_DEMO, elegir, corregir, puntua } from '../../test-reglas.js';
 import { TEMA, RAP } from './demo.js';
 import { lunes } from './comunidad.js';
@@ -58,7 +58,11 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
     let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > 6000) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
     const y = await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora);
     if (ruta === '/acceso') return responder(await darAcceso(db, y, 'test', ahora, req.method === 'POST' && b));
-    if (req.method === 'POST' && ruta === '/demo') return responder({ preguntas: await demo(env, b, fecha, ahora) });
+    if (req.method === 'POST' && ruta === '/demo') {
+      const preguntas = await demo(env, b, fecha, ahora);
+      await apuntaDemo(db, y.pid, 'test', fecha);
+      return responder({ preguntas });
+    }
     // La Comunidad de Madrid (opo: 'bcm') está oculta: solo la abre el dueño (Pedro, 23/12/2026).
     const opo = (req.method === 'POST' ? b.opo : url.searchParams.get('opo')) === 'bcm' ? 'bcm' : 'madrid', examen = EXAMENES[opo], cual = t => (opo === 'bcm' ? 'bcm-' + t : t);
     const { dueno, puede: tiene } = await acceso(db, y, 'test', ahora, ruta === ''), puede = opo === 'bcm' ? dueno : tiene;

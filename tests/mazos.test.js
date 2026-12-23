@@ -162,6 +162,11 @@ test('demo: sale de los mazos publicados, la prueba cualquiera con perfil y, al 
   sq.exec('DELETE FROM maz_acceso');const r=await ok(await pide(3,''));assert.deepEqual([r.acceso,r.mazos.length,r.demo.sk],[false,0,demo.sk]);
   assert.equal((await pide(3,'/lista?sk='+info.sk)).status,403,'el resto, no');assert.equal((await pide(3,'/tarjetas',{sk:info.sk,ids:['9001']})).status,403);
   const t=await ok(await pide(3,'/tarjetas',{sk:demo.sk,ids:['9001','9002']}));assert.deepEqual(Object.keys(t.tarjetas),['9001'],'de la demo, solo las suyas');
+  // Panel: cuánta gente ha probado cada demo, una vez por persona y sin el dueño. Al publicarlo se cuenta también a quien ya la tenía de antes (schema.sql).
+  const cuantas=async()=>ok(await pide(9,'/demos'));assert.deepEqual(await cuantas(),{test:{n:0,hoy:0},monkey:{n:1,hoy:1}});assert.equal((await pide(3,'/demos')).status,403,'solo el administrador');
+  await ok(await pide(3,'/tarjetas',{sk:demo.sk,ids:['9003']},AHORA+DIA));assert.deepEqual((await cuantas()).monkey,{n:1,hoy:1},'otro día, la misma persona');
+  sq.exec("DELETE FROM demos; INSERT INTO maz_duenos VALUES ('p9') ON CONFLICT DO NOTHING");const entrega=sq.prepare("INSERT INTO maz_entregas VALUES (?,?,?,'[]')"),V13='d6de98a2b3012d29779e';entrega.run('v1','2026-12-15',V13);entrega.run('v1','2026-12-16','5eff042288b9e14233ee');entrega.run('v2','2026-12-16',V13);entrega.run('v3','2026-12-16',info.sk);entrega.run('p9','2026-12-16',V13);
+  for(let i=0;i<2;i++)sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));assert.deepEqual((await cuantas()).monkey,{n:2,hoy:1});sq.exec("DELETE FROM maz_entregas WHERE pid<>'p3'; DELETE FROM demos");
   const db=await openMonkeyDB('demo'),ver=async()=>mergeActiveRows(await getAll(db,'cards'),await getAll(db,'generationCards'),{activeGens:new Set((await getOne(db,'meta','activeGenerationIds'))?.value||[]),store:'cards'}).sort((a,b)=>a.sourceOrder-b.sourceOrder);
   const A=api(3);await ponerMazo(db,A,r.demo,[]);assert.equal((await mazosPuestos(db))[demo.sk].demo,true);await rellenar(db,A,await ver());
   let v=await ver();assert.deepEqual(v.map(c=>c.sourceCardId),['9003','9010','9001'],'en el orden elegido');assert.match(v[0].frontHtml,/Pregunta 3\?/);assert.equal(datosLarga(v[1])?.p,'¿Está?','una tarjeta larga sigue siéndolo en la demo');

@@ -36,3 +36,6 @@ export async function darAcceso(db, y, producto, ahora, b) {
   }
   return { con: (await db.prepare(`SELECT pid FROM ${tabla}`).all()).results.map(x => x.pid) };
 }
+
+// Panel: quién ha probado cada demo, una vez por persona y sin el dueño. Si no se puede apuntar, la demo sale igual.
+export const apuntaDemo = (db, pid, que, fecha) => db.prepare('INSERT INTO demos (pid, que, dia) SELECT ?1, ?2, ?3 WHERE NOT EXISTS (SELECT 1 FROM maz_duenos WHERE pid = ?1) ON CONFLICT DO NOTHING').bind(pid, que, fecha).run().catch(e => console.error(e));

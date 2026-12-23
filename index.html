@@ -2670,6 +2670,9 @@ let PANEL='personas';   // apartado abierto: se conserva al volver a pintar
 async function panelAccesos(clase,api,que,dado,quitado){let con;try{con=new Set((await api('/acceso')).con)}catch(e){return}
   for(const b of app.querySelectorAll('.'+clase)){const pid=b.closest('details').dataset.p,m=b.closest('details').querySelector('.pmsg'),pinta=()=>{b.textContent=(con.has(pid)?'Quitar ':'Dar ')+que;b.hidden=false};pinta();
     b.onclick=async()=>{b.disabled=true;try{con=new Set((await api('/acceso',{pid,dar:!con.has(pid)})).con);pinta();m.textContent=con.has(pid)?dado:quitado}catch(e){m.textContent=e.message}b.disabled=false}}}
+// Cuánta gente ha probado cada demo (Pedro, 23/12). Si el servidor no responde, no sale.
+async function panelDemos(){let r;try{r=await window.MonkeyMazos('/demos')}catch(e){return}const el=document.getElementById('panDemos');
+  if(el)el.innerHTML=`<h3>Demos<small>Personas que las han probado</small></h3><div class="pf-lista">${[['Test',r.test],['Monkey',r.monkey]].map(([n,x])=>`<div>${n}<span>${x.n}${x.hoy?` (${x.hoy} hoy por primera vez)`:''}</span></div>`).join('')}</div>`}
 function panelAdmin(L,R){
   const now=madrid(),today=now.key,m=monday(today),wk=weekDays(m);
   const open=dow(today)!==0&&hasDay(today)?hrs(today).filter(h=>abre(h)<=now.hour).length:0;
@@ -2760,6 +2763,7 @@ async function admin(msg){
   if(location.hash!=='#admin')return;
   const P=panelAdmin(L,R);
   P.personas+=BQ.length?`<h3>Expulsados</h3><div class="plis">${BQ.map(r=>`<div class="pfu">${cara(r.pid,r.n)}<span class="pn">${esc(r.n)}<small>${r.k} ${r.k===1?'dispositivo':'dispositivos'}</small></span><button type="button" class="area" data-p="${esc(r.pid)}">Readmitir</button></div>`).join('')}</div>`:'';
+  P.personas='<div id="panDemos"></div>'+P.personas;
   P.ajustes=`<h3>Ajustes</h3><div class="pf-lista"><button type="button" id="avista">Resumen del lunes<span>Vista previa</span></button></div>
   <p class="note">Se ve como lo verá cada uno, con los datos reales. No se envía a nadie.</p>
   <h3>Consumo de Firebase<small>Este dispositivo</small></h3><p class="note">Lo que ha pedido la web desde aquí, Monkey incluido. El total del proyecto está en la consola de Firebase: Firestore, Uso.</p>${fsUseHTML()}`;
@@ -2799,7 +2803,7 @@ async function admin(msg){
   <p class="pmsg ok" id="amsg" role="status">${esc(msg||'')}</p>${ap.map(([k])=>`<section data-s="${k}"${k===PANEL?'':' hidden'}>${P[k]}</section>`).join('')}</div>`;
   for(const b of app.querySelectorAll('.pan>.pf-tema button'))b.onclick=()=>{PANEL=b.dataset.s;for(const x of app.querySelectorAll('.pan [data-s]'))if(x.tagName==='SECTION')x.hidden=x.dataset.s!==PANEL;elige(b.parentElement.children,b);document.getElementById('amsg').textContent=''};
   panelDenuncias();panelAccesos('amz',window.MonkeyMazos,'los mazos','Le saldrán en Monkey a partir de mañana. Para tenerlos ya: Sincronización y copias → «Sincronizar ahora».','Dejará de ver los mazos al abrir Monkey con conexión. Su progreso se guarda.');panelAccesos('ats',testApi,'acceso a Test','Le saldrá la pestaña al abrir la web, mañana como muy tarde.','Dejará de verla mañana como muy tarde.');
-  panelHacienda();
+  panelHacienda();panelDemos();
   const av=document.getElementById('avista');if(av)av.onclick=()=>weeklyPopup(true);
   const nom=p=>(L.find(r=>r.pid===p)||BQ.find(r=>r.pid===p)||{}).n||'';
   const ficha=el=>el.closest('details'),quien=el=>L.find(x=>x.pid===ficha(el).dataset.p);
