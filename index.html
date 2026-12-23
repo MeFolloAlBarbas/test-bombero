@@ -1931,7 +1931,11 @@ function cuentaHtml(key,hour,nxt,sun){
   TK=(sun||!hasDay(key))?(diaVecino(key,-1)||key):key;
   return `<div class="cd"><p>Próxima pregunta en</p><b id="cdN" class="${r>=36e5?'lg':''}" role="timer">${fmtCuenta(r)}</b></div><div id="tiraW" class="tiraw" data-noswipe>${tiraHtml(TK)}</div>`;
 }
-async function irPendiente(){if(sinBajar())await recargarDatos();await CUENTA.leer(true);await cargarSabotajes(true);home.go=!!pending();if(!home.go&&sinBajar())aviso('La pregunta aún no ha llegado. Inténtalo en un momento.');home()}
+// La cuenta y los Chulitos se esperan 1,5 s como mucho: si ya se respondió en otro dispositivo, lo dice el servidor al responder (23/12: se quedaba parado y sin avisar).
+async function irPendiente(){if(irPendiente.va)return;irPendiente.va=true;const b=document.getElementById('bGo');if(b){b.disabled=true;b.textContent='Cargando…'}
+  try{if(sinBajar())await recargarDatos();await Promise.race([Promise.allSettled([CUENTA.leer(true),cargarSabotajes(true)]),new Promise(r=>setTimeout(r,1500))])}finally{irPendiente.va=false}
+  if(run||!['','#inicio','#hoy'].includes(location.hash))return;   // se ha ido a otra pestaña mientras cargaba
+  home.go=!!pending();if(!home.go&&sinBajar())aviso('La pregunta aún no ha llegado. Inténtalo en un momento.');home()}
 // Tira de horas (10/12): un cuadrado por hora; se toca para ver la pregunta; ‹ › o deslizando sobre ella se va a días anteriores
 let TK='';
 const hoyDe=k=>k===madrid().key;
@@ -2088,7 +2092,7 @@ function home(){
   if(p||sinBajar()){
     const {key,hour}=madrid(),n=hrs(key).filter(x=>abre(x)<=hour&&!(S.daily[key]||{})[x]).length;
     app.innerHTML=`<div class="start"><p>Tienes <b>${n} pregunta${n>1?'s':''}</b> pendiente${n>1?'s':''}</p>
-      <button class="go go2" id="bGo">Comenzar</button></div><div class="hoy-l">${repasoFila()}</div>${avisoUnico()}`;bindPush();bindComBar();
+      <button class="go go2" id="bGo"${irPendiente.va?' disabled':''}>${irPendiente.va?'Cargando…':'Comenzar'}</button></div><div class="hoy-l">${repasoFila()}</div>${avisoUnico()}`;bindPush();bindComBar();
     document.getElementById('bGo').onclick=irPendiente;return}
   const {key,hour}=madrid(),sun=dow(key)===0,nxt=HOURS.find(x=>x>hour);
   const vals=Object.values(S.stats),ok=vals.reduce((a,s)=>a+s.ok,0),ko=vals.reduce((a,s)=>a+s.ko,0);
@@ -2786,6 +2790,7 @@ function show(){
   <div id="after"></div>
   <div class="nav" id="nav"><button class="btn sec" id="blank">Dejar en blanco</button></div>`;
   app.querySelectorAll('#ops .op').forEach(b=>b.onclick=()=>answer(+b.dataset.o));
+  app.inert=true;clearTimeout(show.t);show.t=setTimeout(()=>{app.inert=false},500);   // un segundo toque en «Comenzar» o «Siguiente» no puede caer en una opción
   {const bk=document.getElementById('bmk');bk.onclick=()=>bmClick(bk,q.id)}
   document.getElementById('blank').onclick=()=>sim?(run.ans.push(null),next()):answer(null);
   avisoQ();

@@ -381,6 +381,12 @@ await paso('una versión nueva no recarga con una tarjeta a medias',async()=>{co
   await Promise.all([g.waitForURL(/\?v=9/),oculta()]);
   for(let i=errores.length;i--;)if(/focus-without-user-activation/.test(errores[i]))errores.splice(i,1);   // el marco de la tarjeta del editor pide el foco; ya pasaba, no es de esto
   sinErrores();});
+// «Comenzar» con la nube parada: avisa, abre la pregunta igual y los toques de más no responden (Pedro, 23/12).
+await paso('Comenzar no se queda parado y un toque de más no marca una opción',async()=>{const d=await Dispositivo.abre('comenzar',{width:390,height:844},{hora:'2026-12-16T12:30:00+01:00'}),{g}=d;assert.equal(await d.entra('7373','Eva Comenzar'),'');await d.ve('#hoy');await d.limpia();await g.addStyleTag({content:'#maq,.maq-ov{display:none!important}'});
+  const hechas=()=>Object.values(DIA.r).reduce((n,x)=>n+Object.keys(x).length,0),antes=hechas();await g.evaluate(()=>{window.__op=()=>new Promise(()=>{})});
+  await g.click('#bGo');assert.equal(await d.texto('#bGo'),'Cargando…');assert.ok(await g.locator('#bGo').isDisabled());
+  await g.waitForSelector('#ops .op',{timeout:4000});const c=await g.locator('#ops .op').first().boundingBox();await g.mouse.click(c.x+c.width/2,c.y+c.height/2);await g.waitForTimeout(600);assert.equal(hechas(),antes,'el toque de más no responde');
+  await g.mouse.click(c.x+c.width/2,c.y+c.height/2);await g.waitForFunction(()=>/neta/.test(document.querySelector('#after').innerText));assert.equal(hechas(),antes+1);sinErrores();});
 // Si la pregunta del día se vuelve a pintar, las opciones no cambian de sitio (18/12: al pulsar, se movían y daba por mala la buena).
 await paso('las opciones de la pregunta no cambian de orden al repintar',async()=>{const d=await Dispositivo.abre('orden',{width:1280,height:800},{hora:'2026-12-16T12:30:00+01:00'}),{g}=d;assert.equal(await d.entra('5555','Ana Orden'),'');await d.ve('#hoy');await g.addStyleTag({content:'#maq{display:none!important}'});
   await g.evaluate(()=>[...document.querySelectorAll('#app button')].find(b=>/comenzar/i.test(b.textContent)).click());await g.waitForSelector('#ops .op');const ord=()=>g.evaluate(()=>[...document.querySelectorAll('#ops .op')].map(b=>b.dataset.o).join(''));const a=await ord();
