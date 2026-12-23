@@ -1,0 +1,22 @@
+name: Ensayo de cobro fallido
+# Solo en la rama ensayo-cobro y con la clave de prueba de Stripe. No publica nada.
+on:
+  push:
+    branches: [ensayo-cobro]
+jobs:
+  ensayo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-package-lock wrangler@4.173.1
+      - name: Ensayo
+        env:
+          STRIPE_SECRET: ${{ secrets.STRIPE_SECRET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          id=$(npx wrangler d1 list --json | jq -r '.[] | select(.name=="test-bombero") | .uuid') && test -n "$id" && sed -i "s/__D1_ID__/$id/" servidor/wrangler.toml
+          node scripts/ensayo-cobro.mjs
