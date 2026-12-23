@@ -30,8 +30,8 @@
   "mazo": "Proyecto α::Técnicas de Intervención α",
   "tipo": "principal",
   "tarjetas": 338,
-  "actualizado": "2026-12-22",
-  "version": "1.1",
+  "actualizado": "2026-12-23",
+  "version": "1.2",
   "cambios": "cambios/Técnicas de Intervención α.json",
   "id": "1796064099521"
  },
@@ -294,8 +294,8 @@
   "mazo": "Proyecto α::Conceptos Básicos de Electricidad α",
   "tipo": "principal",
   "tarjetas": 613,
-  "actualizado": "2026-12-18",
-  "version": "1.3",
+  "actualizado": "2026-12-23",
+  "version": "1.4",
   "cambios": "cambios/Conceptos Básicos de Electricidad α.json",
   "id": "1796064099181"
  },
