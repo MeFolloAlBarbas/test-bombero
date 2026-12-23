@@ -127,6 +127,25 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.3",
+   "fecha": "2026-12-23",
+   "tipo": "menor",
+   "motivo": "Datos que faltaban: tercer repaso (Pedro, 23/12, 17:35)",
+   "cuentas": {
+    "activas": 493
+   },
+   "añadidas": [
+    "1691716292253981",
+    "2115577013670191",
+    "4263467015573059"
+   ],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
