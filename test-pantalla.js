@@ -67,7 +67,7 @@ export function crear(h){
       tm.querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=b.dataset.t,T=V[1];if(T.every(x=>SEL.has(x))&&T.length>1){T.forEach(x=>SEL.delete(x));SEL.add(t)}else{SEL.has(t)?SEL.delete(t):SEL.add(t);if(!T.some(x=>SEL.has(x)))T.forEach(x=>SEL.add(x))}ponTemas()})}
     tm.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S.has(b.dataset.t)));
     const A=GR.filter(([,T])=>cu(T)),ent=A.every(([,T])=>cu(T)===T.length);
-    $('.tt-tb span').innerHTML=(MO===0?'Todos los temas':MO===1?'Tus tres más flojos':E.length===1?esc(E[0]):!ent?E.length+' temas':A.length<3?A.map(x=>x[0]).join(' y ').replace(' y I',' e I'):A.length+' bloques')+`<small>${M.aj[k]} preguntas</small>`}
+    $('.tt-tb span').innerHTML=(MO===0?'Todos los temas':MO===1?'Tus tres más flojos':E.length===1?esc(E[0]):!ent?E.length+' temas':A.length<3?A.map(x=>x[0]).join(' y ').replace(' y I',' e I'):A.length+' bloques');const mo=$('.tt-mo');if(mo)mo.innerHTML=`Corregir al ${M.aj.modo==='practica'?'momento':'final'}${ic('<path d="m8 9 4-4 4 4M8 15l4 4 4-4"/>',15)}`}
   function modo(m){if(m===1&&!flojos(datos()))return h.aviso('Aún faltan respuestas para saberlo: al menos 20 en cuatro bloques.');MO=m;VE=null;SEL.clear();ponTemas()}
   // El primer toque deja solo ese bloque; los siguientes suman. En uno ya elegido, primero enseña sus temas y después lo quita.
   function toca(g){const T=GR.find(x=>x[0]===g)[1],con=()=>GR.filter(([,T])=>T.some(t=>SEL.has(t))),hay=MO===2&&T.some(t=>SEL.has(t));if(MO!==2){SEL.clear();MO=2}
@@ -96,13 +96,12 @@ export function crear(h){
   function portada(){if(!h.acceso())return portadaDemo();vista='portada';const sim=ap==='sim',rap=ap==='rap',r=M[ap],antes=[...M.d?.antes||[]].reverse();if(MO===1&&!flojos(datos()))MO=0;
     raiz(`<h2 class="sr">Test</h2><div class="seg" role="group" aria-label="Test">${[['sim','Simulacro'],['tema','Por temas'],['rap','Rápidas']].map(([k,t])=>`<button type="button" data-ap="${k}" class="${ap===k?'on':''}" aria-pressed="${ap===k}">${t}</button>`).join('')}</div>`+
     (sim?(r?medias(r):`<section class="tt-hr"><div>${ultima(antes)}</div><div class="tt-co"><button type="button" class="btn" id="ttEm">Empezar</button></div></section>${antes.length>1?linea(antes):''}${examen()}`)
-    :r?medias(r):`<div class="tt-pt"><aside class="tt-aj"><div class="tt-tb"><span role="status"></span><button type="button" class="btn" id="ttEm">Empezar</button></div></aside>
+    :r?medias(r):`<div class="tt-pt"><aside class="tt-aj"><div class="tt-tb"><div><span role="status"></span>${rap?'':'<button type="button" class="tt-mo"></button>'}</div><button type="button" class="btn" id="ttEm">Empezar</button></div></aside>
       <section class="tt-pn" aria-label="Temas"><div class="tt-mt"><button type="button" data-mo="0">Un poco de todo</button><button type="button" data-mo="1">Lo que peor llevas</button></div>
-        <div class="tt-ar">${ANILLO}<div class="tt-ce"><div role="group" aria-label="Cuántas preguntas"></div>preguntas</div></div><div class="tt-tm" role="group"></div>
-        <div class="tt-mt tt-mo" role="group" aria-label="Cuándo se corrige">${rap?'':[['practica','Corregir al momento'],['simulacro','Corregir al final']].map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${M.aj.modo===v}">${t}</button>`).join('')}</div></section></div>`));
+        <div class="tt-ar">${ANILLO}<div class="tt-ce"><div role="group" aria-label="Cuántas preguntas"></div>preguntas</div></div><div class="tt-tm" role="group"></div></section></div>`));
     if(M.d)gira=false;const re=s=>{const y=scrollY;portada();scrollTo(0,y);$(s)?.focus({preventScroll:true})},con=(a,f)=>$$(`[${a}]`).forEach(b=>b.onclick=()=>f(b.getAttribute(a),b));
-    con('data-ap',k=>{ap=k;re(`[data-ap=${k}]`);scrollTo(0,0)});con('data-v',v=>{M.aj.modo=v;guarda();$$('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))});
-    if($('.tt-an')){$$('.tt-an g').forEach(e=>{e.onclick=()=>toca(e.dataset.g);e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();toca(e.dataset.g)}}});con('data-mo',m=>modo(+m));ponTemas()}
+    con('data-ap',k=>{ap=k;re(`[data-ap=${k}]`);scrollTo(0,0)});
+    if($('.tt-an')){$$('.tt-an g').forEach(e=>{e.onclick=()=>toca(e.dataset.g);e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();toca(e.dataset.g)}}});con('data-mo',m=>modo(+m));const mo=$('.tt-mo');if(mo)mo.onclick=()=>{M.aj.modo=M.aj.modo==='practica'?'simulacro':'practica';guarda();ponTemas()};ponTemas()}
     const e=$('#ttEm');if(e)e.onclick=()=>rap?rapidas(e):empieza(e,sim);if(!r)return;
     $('#ttSigue').onclick=()=>abre(r);const d=$('#ttTira');d.onclick=()=>{if(!d.dataset.s){d.dataset.s=1;d.textContent='¿Descartar?';return}delete M[ap];guarda();portada()}}
   async function empieza(b,sim){if(ocup)return;ocup=true;b.disabled=true;

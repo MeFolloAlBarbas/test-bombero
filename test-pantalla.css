@@ -25,8 +25,8 @@ body:has(.tt)::before{display:none}
 /* Selector de temas: anillo de bloques, con cuántas preguntas en el centro; debajo, los temas del bloque tocado. Solo letra, sin cajas */
 .tt-mt,.tt-tm{display:flex;flex-wrap:wrap;justify-content:center;column-gap:30px}
 :is(.tt-mt,.tt-tm,.tt-ce) button{position:relative;min-height:46px;padding:0;border:0;background:none;color:var(--mut);font:400 16px/1.25 var(--bt);cursor:pointer;transition:color .2s}.tt-mt button{font-size:17px}
-/* En Rápidas va vacío: guarda el sitio para que nada salte al cambiar de pestaña */
-.tt-mo{min-height:46px;column-gap:24px}.tt-tm:not(:empty)+.tt-mo:not(:empty){margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.tt-mo button{font-size:16px}
+/* Cuándo se corrige: en la barra de Empezar; al tocarlo, cambia */
+.tt-mo{position:relative;min-height:0;white-space:nowrap;display:flex;align-items:center;gap:3px;margin-top:2px;padding:0;border:0;background:none;color:var(--mut);font:400 14.5px/1.3 var(--bt);cursor:pointer}.tt-mo:hover{color:var(--ink)}.tt-mo::before{content:"";position:absolute;inset:-12px -8px}
 :is(.tt-mt,.tt-tm,.tt-ce) button:is(:hover,[aria-pressed=true]){color:var(--ink)}.tt-tm small{margin-left:6px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
 :is(.tt-mt,.tt-tm) button::after{content:"";position:absolute;left:50%;bottom:4px;width:16px;height:3px;margin-left:-8px;background:var(--nvac);transform:skewX(-25deg) scaleX(0);transition:transform .2s}:is(.tt-mt,.tt-tm) [aria-pressed=true]::after{transform:skewX(-25deg)}
 .tt-ar{position:relative;max-width:440px;margin:14px auto 10px}.tt-an{display:block;width:100%;overflow:visible}.tt-an g{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
@@ -34,10 +34,12 @@ body:has(.tt)::before{display:none}
 .tt-an .z{stroke:transparent;stroke-width:46;stroke-linecap:butt}.tt-an g:focus-visible .k{stroke:var(--ink);stroke-width:13}
 .tt-an text{font:400 14px var(--bt);fill:var(--mut);transition:fill .2s}.tt-an [aria-pressed]:not([aria-pressed=false]) text{fill:var(--ink)}.tt-an .p{font-size:12px;font-variant-numeric:tabular-nums}
 .tt-ce{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font-size:13.5px;line-height:1;color:var(--mut)}.tt-ce>div{display:flex;gap:4px}.tt-ce button{min-width:48px;font-size:33px;font-weight:300;font-variant-numeric:tabular-nums}
-.tt-tb{position:sticky;bottom:calc(var(--barra,0px) + 10px);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;padding:8px 8px 8px 22px;border:1px solid var(--line);border-radius:34px;background:var(--surf);box-shadow:0 14px 30px -14px #0b222466}.tt-tb span{font-weight:500;line-height:1.25}.tt-tb small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+.tt-tb{position:sticky;bottom:calc(var(--barra,0px) + 10px);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;padding:8px 8px 8px 22px;border:1px solid var(--line);border-radius:34px;background:var(--surf);box-shadow:0 14px 30px -14px #0b222466}.tt-tb span{font-weight:500;line-height:1.25}
+/* En el móvil, la barra al fondo de la pantalla y el anillo con aire: el hueco crece con el alto */
+@media(max-width:1179px){.tt-pt{min-height:calc(100dvh - var(--barra,0px) - 104px)}.tt-pt .tt-pn{--a:clamp(8px,calc(12dvh - 50px),52px);margin-top:var(--a)}.tt-pt .tt-ar{margin-block:var(--a) calc(var(--a)*.7)}.tt-pt .tt-tb{margin-top:auto}}@media(max-width:380px){.tt-tb{padding-left:18px;gap:10px}.tt-tb .btn{padding-inline:20px}}
 @media(min-width:1180px){.tt-pt{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:72px;align-items:start;padding-top:14px}.tt-pt .tt-pn{order:0;margin:0}
   .tt-aj{display:block;order:1;position:sticky;top:24px}
-  .tt-tb{position:static;display:block;margin:0;padding:18px 2px 0;border:0;border-radius:0;background:none;box-shadow:none}.tt-tb .btn{width:100%;margin-top:16px}}
+  .tt-tb{position:static;display:block;margin:0;padding:18px 2px 0;border:0;border-radius:0;background:none;box-shadow:none}.tt-tb>div{min-height:46px}.tt-tb .btn{width:100%;margin-top:16px}}
 /* Respondiendo: solo la pregunta */
 body.tt-r::before{display:none}body.tt-r header .in>:not(.tabs,a){display:none}body.tt-r :is(header,header .in){padding:0}
 @media(max-width:999px){body.tt-r{--barra:0px}body.tt-r header{display:none}body.tt-r main{padding-bottom:96px}}
