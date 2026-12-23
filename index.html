@@ -746,9 +746,9 @@ html.hv-on{overflow:hidden}
 @media(hover:hover){.hoy-l a:hover{background:var(--nvacb)}}.hoy-l a:active{background:var(--nvacb)}.hoy-l a:focus-visible{outline-offset:-3px;border-radius:16px}
 [data-viaja]{display:inline-block}
 /* La de la portada */
-.rp-k{margin:calc(14px*var(--k,1)) 0 calc(16px*var(--k,1));padding:14px 16px 4px;border:1px solid var(--line);border-radius:16px;background:var(--surf)}.rp-k p.mut{display:flex;justify-content:space-between;gap:12px;margin:0}
-.rp-k #rpV{display:grid;align-content:center;width:100%;min-height:calc(104px*var(--k,1));padding:8px 0;border:0;border-radius:8px;background:none;color:var(--ink);text-align:left;font:400 19px/1.32 var(--bt)}.rp-k #rpV[aria-expanded=true]{min-height:0;padding:10px 0}
-.rp-k .rp-c{padding-bottom:8px;animation:v3in .24s cubic-bezier(.16,1,.3,1)}.rp-k>.pie{display:flex;align-items:center;border-top:1px solid var(--line)}.rp-k>.pie a{display:flex;align-items:center;min-height:44px;margin-right:auto;color:var(--nvac);font:500 16px var(--bt);text-decoration:none}.rp-k>.pie button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--ink)}.rp-k>.pie button:last-child{margin-right:-12px}.rp-k>.pie svg{width:20px;height:20px}
+.rp-k{margin:calc(14px*var(--k,1)) 0 calc(16px*var(--k,1));border:1px solid var(--line);border-radius:16px;background:var(--surf)}.rp-k p.mut{display:flex;justify-content:space-between;gap:12px;margin:0}
+.rp-k #rpV{display:block;padding:14px 16px 0;border-radius:16px;color:var(--ink);text-decoration:none}.rp-k .t{display:grid;align-content:center;min-height:calc(104px*var(--k,1));padding:8px 0;font:400 19px/1.32 var(--bt)}
+.rp-k>.pie{display:flex;justify-content:space-between;padding:0 4px 4px}.rp-k>.pie button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--ink)}.rp-k>.pie svg{width:20px;height:20px}
 html,body{overflow-x:clip}
 /* Repaso: fallos, erratas, parecidos y normas con la misma forma, por temas. Se ve la pregunta; al tocarla, la respuesta. */
 .rp{max-width:680px;margin:0 auto}
@@ -761,9 +761,9 @@ html,body{overflow-x:clip}
 .rp-i>summary{align-items:baseline;min-height:52px;padding:14px 0;border-top:1px solid var(--line);font:400 17px/1.4 var(--bt)}.rp-i>summary>span{flex:1;min-width:0}
 .rp-q,.rp-n{display:block}.rp-n{font-size:14px;color:var(--mut)}.rp-q+.rp-n{margin-top:4px}.rp-p{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.rp-p>*{padding-right:12px;overflow-wrap:break-word}.rp-p>*+*{padding:0 0 0 14px;border-left:1px solid var(--line)}.rp-p b{font-size:19px;font-weight:500;line-height:1.3}.rp-c>.rp-p{margin:0 0 12px;font-size:15px;color:var(--mut)}
 .rp-no{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:end}.rp-no b{font-size:30px;font-weight:400;line-height:1.1;color:var(--nvac)}.rp-no .h{padding-bottom:3px;font-size:16px;color:var(--mut)}
-:is(.rp-i:not([open])>summary,#rpV[aria-expanded=false]) :is(.rp-q,.rp-q+.rp-n){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}:is(.rp-i:not([open])>summary,#rpV[aria-expanded=false]) .rp-q+.rp-n{-webkit-line-clamp:2}
-:is(.rp-i[open]>summary,#rpV[aria-expanded=true]) .e{color:var(--mut);text-decoration:line-through 1px var(--kol)}:is(.rp-i[open]>summary,#rpV[aria-expanded=true]) .h{display:none}
-.rp-c{padding:0 0 18px;font:16px/1.45 var(--bt)}.rp-c>p{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;margin:0 0 8px}.rp-c>p>b{font-weight:600}.rp-c .bien{color:var(--okt)}.rp-c>.pie{display:block;margin:0 0 0 28px;font-size:15px;color:var(--mut)}.rp-c .xp{margin:14px 0 0}.rp-c .xp .rec{font-size:17px}
+:is(.rp-i:not([open])>summary,#rpV) :is(.rp-q,.rp-q+.rp-n){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}:is(.rp-i:not([open])>summary,#rpV) .rp-q+.rp-n{-webkit-line-clamp:2}
+.rp-i[open]>summary .e{color:var(--mut);text-decoration:line-through 1px var(--kol)}.rp-i[open]>summary .h{display:none}
+.rp-i{scroll-margin-top:72px}.rp-c{padding:0 0 18px;font:16px/1.45 var(--bt)}.rp-c>p{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;margin:0 0 8px}.rp-c>p>b{font-weight:600}.rp-c .bien{color:var(--okt)}.rp-c>.pie{display:block;margin:0 0 0 28px;font-size:15px;color:var(--mut)}.rp-c .xp{margin:14px 0 0}.rp-c .xp .rec{font-size:17px}
 .rp-c>.mia{display:block;margin:0 0 10px;color:var(--mut)}.rp-a{display:flex;align-items:center;gap:8px;margin-top:4px}.rp-a>button:not(.nt-lapiz){min-height:44px;padding:0;border:0;background:none;color:var(--mut);font:500 15px var(--bt);text-decoration:underline;text-underline-offset:3px}
 .rp-m{margin:16px 0 0;font-size:14px;color:var(--mut)}
 /* Barra de navegación (Pedro, 16/12): abajo en el móvil, a la izquierda en el ordenador. Iconos por destino; el mono conserva su dibujo. */
@@ -2868,9 +2868,9 @@ function normasDe(q){
 const REPASO=[['tj','Fallos','Fallo'],['err','Erratas','Errata'],['par','Parecidos','Parecidos'],['nor','Normas','Norma']],RP={c:'',ab:new Set(),tm:new Map()};
 const FLE='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
 const rpBien=x=>`<p class="bien"><b aria-hidden="true">✓</b><span>${x}</span></p>`;
-const verFallo=(x,corto)=>{const q=x.q,mal=!x.nr&&x.tu!==q.c;
-  const caja=(mal?tuError(q,x.tu):'')+rpBien(esc(q.ta||OT(q,q.c)));return corto?caja:qimg(q)+caja+explCorta(q,q.c)+(x.g||soyDueno()?`<div class="rp-a">${x.g?`<button type="button" data-quita="${q.id}">Quitar de Fallos</button>`:''}${notaBtn(q)}</div>`:'')};
-const verErrata=(e,corto)=>rpBien(e.real)+(corto?'':`<p class="pie">${esc(e.m)}${e.p?`, pág. ${esc(String(e.p).replace(/[\[\]]/g,''))}`:''}${e.f?`<br>Fuente: ${esc(e.f)}`:/^https?:\/\//.test(e.fuente||'')?`<br>Fuente: <a href="${esc(e.fuente)}" target="_blank" rel="noopener">${esc(new URL(e.fuente).hostname.replace(/^www\./,''))}</a>`:''}</p>`);
+const verFallo=x=>{const q=x.q,mal=!x.nr&&x.tu!==q.c;
+  const caja=(mal?tuError(q,x.tu):'')+rpBien(esc(q.ta||OT(q,q.c)));return qimg(q)+caja+explCorta(q,q.c)+(x.g||soyDueno()?`<div class="rp-a">${x.g?`<button type="button" data-quita="${q.id}">Quitar de Fallos</button>`:''}${notaBtn(q)}</div>`:'')};
+const verErrata=e=>rpBien(e.real)+`<p class="pie">${esc(e.m)}${e.p?`, pág. ${esc(String(e.p).replace(/[\[\]]/g,''))}`:''}${e.f?`<br>Fuente: ${esc(e.f)}`:/^https?:\/\//.test(e.fuente||'')?`<br>Fuente: <a href="${esc(e.fuente)}" target="_blank" rel="noopener">${esc(new URL(e.fuente).hostname.replace(/^www\./,''))}</a>`:''}</p>`;
 const verPareja=p=>`<div class="rp-p"><span>${esc(p.ad)}</span><span>${esc(p.bd)}</span></div>${rpBien(p.clave)}`;
 // Lo que se ve sin tocar, con la forma de cada clase (Pedro, 23/12): lo tuyo o lo del manual (.e) se tacha al abrirla.
 const caraFallo=x=>{const q=x.q,mal=!x.nr&&x.tu!==q.c;return `<span class="rp-q">${esc(q.tq||q.q)}</span>${mal?`<span class="rp-n">${x.tu===null||x.tu===undefined?'La dejaste en blanco':`Marcaste <span class="e">${esc(OT(q,x.tu))}</span>`}</span>`:''}`};
@@ -2881,7 +2881,7 @@ function repasoLista(){
   const clave=[hechas.size,BANK.length,LAB.par.length].join();
   if(repasoLista.k!==clave){repasoLista.k=clave;const Q=BANK.filter(q=>hechas.has(q.id)),L=[],falta={};
     const E=LAB.err.filter(e=>!e.q||hechas.has(e.q));falta.err=LAB.err.length-E.length;
-    for(const e of E)L.push({c:'err',id:'e:'+e.t,tema:e.tema,t:`<span class="rp-n">En el manual</span> <span class="rp-q e">${esc(e.dice)}</span>`,ver:c=>verErrata(e,c)});
+    for(const e of E)L.push({c:'err',id:'e:'+e.t,tema:e.tema,t:`<span class="rp-n">En el manual</span> <span class="rp-q e">${esc(e.dice)}</span>`,ver:()=>verErrata(e)});
     // v (laboratorio.json): cómo aparece cada término de la pareja y, si solo vale en un tema, cuál.
     const R=Q.map(q=>[q,gTexto(q)]),rx=a=>new RegExp('(^|[^\\wáéíóúüñÁÉÍÓÚÜÑ])('+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![\\wáéíóúüñÁÉÍÓÚÜÑ])',/^[A-Z0-9./]+$/.test(a)?'':'i');
     const visto=([a,tema])=>a.map(rx).some(r=>R.some(([q,T])=>(!tema||tema===q.t)&&r.test(T))),P=LAB.par.filter(p=>p.v.some(visto));falta.par=LAB.par.length-P.length;
@@ -2892,18 +2892,17 @@ function repasoLista(){
     const num=k=>k.split('-').map(Number),N=Object.values(D).sort((a,b)=>{const x=num(a.k),y=num(b.k);return x[0]-y[0]||(x[1]||0)-(y[1]||0)}),V=N.filter(e=>e.tm.size);falta.nor=N.length-V.length;
     for(const e of V){const [tema,...mas]=e.tm;L.push({c:'nor',id:'n:'+e.k,tema,t:caraNorma(e.n,e.k),ver:()=>rpBien(esc(info[e.k].d||''))+(mas.length?`<p class="pie">También en ${esc(mas.join(', '))}</p>`:'')})}
     repasoLista.L=L;repasoLista.falta=falta}
-  return [...tarjetasLista().map(x=>({c:'tj',id:'q:'+x.q.id,tema:x.q.t,t:caraFallo(x),img:!!qimg(x.q),ver:c=>verFallo(x,c)})),...repasoLista.L];
+  return [...tarjetasLista().map(x=>({c:'tj',id:'q:'+x.q.id,tema:x.q.t,t:caraFallo(x),img:!!qimg(x.q),ver:()=>verFallo(x)})),...repasoLista.L];
 }
 const repasoFila=()=>`<a href="#repaso"><span>Repaso<small>Tus fallos, erratas, parecidos y normas</small></span><small>${repasoLista().length||''}</small>${FLE}</a>`;
 // Una de Repaso en la portada, en un orden distinto cada día. Las que llevan imagen, solo en la lista: aquí no caben.
 function repasoUna(key){const L=barajaFija(repasoLista().filter(x=>!x.img),key+PID);return L.length?{x:L[((RP.k||0)%L.length+L.length)%L.length],n:L.length}:null}
-function repasoCarta(key){const c=repasoUna(key);if(!c)return '';const {x}=c,on=RP.vuelta===x.id;
-  return `<section class="rp-k" id="rpK" aria-label="Repaso"><p class="mut"><span>${esc(x.tema)}</span><span>${REPASO.find(r=>r[0]===x.c)[2]}</span></p>
-  <button type="button" id="rpV" aria-expanded="${on}"><span class="t">${x.t}</span></button>${on?`<div class="rp-c">${x.ver(true)}</div>`:''}
-  <div class="pie"><a href="#repaso">Ver las ${repasoLista().length}</a>${c.n>1?`<button type="button" data-d="-1" aria-label="Anterior">${FLE.replace('m9 18 6-6-6-6','m15 18-6-6 6-6')}</button><button type="button" data-d="1" aria-label="Siguiente">${FLE}</button>`:''}</div></section>`}
+function repasoCarta(key){const c=repasoUna(key);if(!c)return '';const {x}=c;
+  return `<section class="rp-k" id="rpK" aria-label="Repaso"><a id="rpV" href="#repaso"><p class="mut"><span>${esc(x.tema)}</span><span>${REPASO.find(r=>r[0]===x.c)[2]}</span></p><span class="t">${x.t}</span></a>${c.n>1?`
+  <div class="pie"><button type="button" data-d="-1" aria-label="Anterior">${FLE.replace('m9 18 6-6-6-6','m15 18-6-6 6-6')}</button><button type="button" data-d="1" aria-label="Siguiente">${FLE}</button></div>`:''}</section>`}
 function bindRepaso(key){const k=document.getElementById('rpK');if(!k)return;const pon=q=>{k.outerHTML=repasoCarta(key);bindRepaso(key);document.querySelector('#rpK '+q)?.focus({preventScroll:true})};
-  k.querySelector('#rpV').onclick=()=>{const {x}=repasoUna(key);RP.vuelta=RP.vuelta===x.id?'':x.id;pon('#rpV')};
-  k.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{RP.k=(RP.k||0)+ +b.dataset.d;RP.vuelta='';pon(`[data-d="${b.dataset.d}"]`)})}
+  k.querySelector('#rpV').onclick=()=>{const {x}=repasoUna(key);RP.c='';RP.tm=new Map([[x.tema,true]]);RP.ab=new Set([x.id]);RP.ir=x.id};   // entra en Repaso con esa ya abierta, y solo esa
+  k.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{RP.k=(RP.k||0)+ +b.dataset.d;pon(`[data-d="${b.dataset.d}"]`)})}
 function repaso(){
   run=null;homeBtn.hidden=true;const de=location.hash.slice(8);if(REPASO.some(x=>x[0]===de)){RP.c=de;window.history.replaceState(null,'','#repaso')}   // direcciones de antes: #repaso-tj, -par, -err, -nor
   if(!app.querySelector('.rp'))window.scrollTo(0,0);
@@ -2915,6 +2914,7 @@ function repaso(){
   ${temas.map(([t,X])=>`<details class="rp-t" data-t="${esc(t)}"${abre(t)?' open':''}><summary>${esc(t)}<small>${X.length}</small>${FLE.replace('m9 18 6-6-6-6','m6 9 6 6 6-6')}</summary>${X.map(x=>`<details class="rp-i" data-i="${L.indexOf(x)}"${RP.ab.has(x.id)?' open':''}><summary><span>${x.t}</span></summary><div class="rp-c">${RP.ab.has(x.id)?x.ver():''}</div></details>`).join('')}</details>`).join('')||`<p class="rp-m">${RP.c==='tj'?'Aquí irán las que falles, dejes en blanco o guardes.':'Irán saliendo con las preguntas que respondas.'}</p>`}
   ${falta&&L.length?`<p class="rp-m">${falta} más por descubrir</p>`:''}</div>`;
   app.querySelector('.rp-f').onclick=e=>{const b=e.target.closest('button');if(b){RP.c=b.dataset.c;RP.tm.clear();repaso();app.querySelector('.rp-f [aria-pressed=true]').focus({preventScroll:true})}};
+  if(RP.ir){app.querySelector(`.rp-i[data-i="${L.findIndex(x=>x.id===RP.ir)}"]`)?.scrollIntoView();RP.ir=''}
   const rp=app.querySelector('.rp');
   rp.addEventListener('toggle',e=>{const d=e.target;if(d.matches('.rp-t'))RP.tm.set(d.dataset.t,d.open);else if(d.matches('.rp-i')){const x=L[d.dataset.i],c=d.querySelector('.rp-c');d.open?RP.ab.add(x.id):RP.ab.delete(x.id);if(d.open&&!c.firstChild)c.innerHTML=x.ver()}},true);
   rp.addEventListener('click',e=>{const b=e.target.closest('[data-quita]');if(b)confirmarQuitar(()=>{toggleGuardar(+b.dataset.quita);aviso('Quitada de Fallos');repaso()})});
