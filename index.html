@@ -747,8 +747,8 @@ html.hv-on{overflow:hidden}
 .hoy-n svg{width:26px;height:26px;margin-bottom:calc(12px*var(--k,1));color:var(--nvac)}.hoy-n b{font:600 clamp(18px,5vw,21px)/1.18 var(--bt);letter-spacing:-.01em;text-wrap:balance}.hoy-n small{margin-top:4px;font:400 14px/1.3 var(--bt);color:color-mix(in srgb,var(--ink) 78%,transparent)}
 @media(hover:hover){.hoy-n a:hover{border-color:var(--nvac)}}.hoy-n a:active{transform:scale(.98)}
 /* Invita y gana (23/12): a lo ancho, debajo de las dos */
-.hoy-n .inv{grid-column:1/-1;display:flex;align-items:center;gap:14px;min-height:calc(64px*var(--k,1));box-sizing:border-box;padding:calc(10px*var(--k,1)) 14px;border:1px solid var(--line);border-radius:16px;background:var(--surf);color:var(--ink);text-align:left;cursor:pointer;transition:transform .15s}.hoy-n .inv svg{flex:none;margin:0}.hoy-n .inv span{min-width:0}.hoy-n .inv b{display:block;font-size:17px}.hoy-n .inv small{display:block;margin-top:2px;color:var(--mut)}
-@media(hover:hover){.hoy-n .inv:hover{border-color:var(--nvac)}}.hoy-n .inv:active{transform:scale(.98)}
+.inv{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;margin:14px 0 0;box-sizing:border-box;padding:10px 14px;border:1px solid var(--line);border-radius:16px;background:var(--surf);color:var(--ink);text-align:left;cursor:pointer;transition:transform .15s}.inv svg{flex:none;width:26px;height:26px;color:var(--nvac)}.inv span{min-width:0}.inv b{display:block;font:600 17px/1.18 var(--bt);letter-spacing:-.01em}.inv small{display:block;margin-top:2px;font:400 14px/1.3 var(--bt);color:var(--mut)}
+@media(hover:hover){.inv:hover{border-color:var(--nvac)}}.inv:active{transform:scale(.98)}.hoy-n small+small{margin-top:2px}
 .inv-t{margin:4px 44px 8px 2px;font:600 23px/1.2 var(--bt);letter-spacing:-.01em;text-transform:none;color:var(--ink);text-wrap:balance}.inv-p{margin:0 2px 16px;font:16px/1.5 var(--bt)}
 .inv-n{display:grid;grid-template-columns:1fr 1fr;margin:0 0 14px;padding:14px 0;border:1px solid var(--line);border-radius:14px;background:var(--surf);text-align:center}.inv-n div+div{border-left:1px solid var(--line)}.inv-n b{display:block;font:300 40px/1.1 var(--bt);font-variant-numeric:tabular-nums}.inv-n span{font:14px var(--bt);color:var(--mut)}.inv-n~.sus-nota{margin:0 2px 14px}
 .inv-b{margin:8px 2px 0;padding:0;border:0;font:15px/1.45 var(--bt)}.inv-b summary{min-height:44px;display:flex;align-items:center;color:var(--mut);font-weight:500;cursor:pointer}.inv-b ul{margin:0 0 8px;padding-left:18px}.inv-b li{margin:6px 0}
@@ -2117,12 +2117,12 @@ function home(){
   app.innerHTML=`<div id="homeW" style="display:flex;flex-direction:column"><div>
   ${cuentaHtml(key,hour,nxt,sun)}
   ${(()=>{/* Tu nota (17/12): con la cuenta del ranking (netas sobre las preguntas ya abiertas de la semana), para que el corte coincida */const max=RANKING.maximo(monday(key));if(!(w&&w.resp)||!max)return '';const v=Math.max(0,w.neta)/max*10,es=x=>x.toFixed(2).replace('.',',');return `<div class="minota"><div class="mb" aria-hidden="true"><i style="width:${Math.min(100,v*10)}%"></i><u></u></div><p><span>Tu nota de la semana<b>${es(v)}</b></span><span>Corte<b>${es(7)}</b></span></p></div>`})()}
-  <div class="hoy-n"><a class="cambios" href="#manuales"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14l2 2 4-4"/></svg><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small></a>${openLinea(key)}${invLinea()}</div>
+  <div class="hoy-n"><a class="cambios" href="#manuales"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14l2 2 4-4"/></svg><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small></a>${openLinea(key)}</div>
   ${repasoCarta(key)||`<div class="hoy-l">${repasoFila()}</div>`}
   <div id="dsp"></div>
   ${avisoUnico()}${SUGERIR}</div>
 ${syncNote?`<p class="note" style="margin:auto auto 0;padding-top:14px">${syncNote}</p>`:''}</div>`;
-  bindTira();bindPush();bindComBar();document.getElementById('bSug').onclick=sugerir;{const b=document.getElementById('bInv');if(b)b.onclick=invitar;miraInv()}
+  bindTira();bindPush();bindComBar();document.getElementById('bSug').onclick=sugerir;miraInv();
   pintaDsp();cuentaTick();bindRepaso(key);
   encajarHome();
 }
@@ -2489,17 +2489,17 @@ async function paginaTemario(){run=null;homeBtn.hidden=true;const k=location.has
 async function openPantalla(){run=null;homeBtn.hidden=true;const sesion=()=>!!(NAME&&lsGet('key'));
   if(sesion()&&!(FS&&FS.bound)){app.innerHTML=esq('Abriendo el Open…');const t0=Date.now();while(!(FS&&FS.bound)&&Date.now()-t0<2e4)await new Promise(ok=>setTimeout(ok,250));if(location.hash!=='#open')return}   // recién entrado, se espera a la conexión
   if(!OPEN){app.innerHTML=esq('Abriendo el Open…');
-    try{const m=await traeOpen();OPEN=m.crear({app,esc,expl,admin:esAdmin,img:qimg,aviso,sesion,entrar:()=>askName(false),inicio:()=>go(oposicion().inicio.slice(1)),enlace:invEnlace,
+    try{const m=await traeOpen();OPEN=m.crear({app,esc,expl,admin:esAdmin,img:qimg,aviso,sesion,entrar:()=>askName(false),inicio:()=>go(oposicion().inicio.slice(1)),enlace:invEnlace,inv:()=>sesion()?invLinea():'',invitar,
       api:(r,d)=>servidorApi('/open'+r,d,'El Open no responde ahora.'),
       publico:async()=>{let r;try{r=await apiFetch('/open',{cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'El Open no responde ahora.');return j},
       leer:k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}},guardar:(k,x)=>lsSet(k,x?JSON.stringify(x):'')})}
     catch(e){if(location.hash==='#open'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir el Open.</p><button type="button" class="go" id="opOtra">Volver a intentarlo</button>';document.getElementById('opOtra').onclick=openPantalla}return}}
-  if(sesion()&&Date.now()<invFin&&!invDato())traeInv().catch(()=>{});   // lo que se comparta desde el Open también cuenta para el premio
+  if(sesion()&&Date.now()<invFin&&!invDato())traeInv().then(pintaInv,()=>{});   // lo que se comparta desde el Open también cuenta para el premio
   if(location.hash==='#open')OPEN.abrir()}
 // En Hoy, siempre: el próximo Open (Pedro, 18/12: «debería empezar a verse desde ya»); el mismo día, que está abierto; la semana después, sus resultados.
 function openLinea(k){const f=Dia.proximoOpen(k),a=Dia.sabadoOpen(k),d=(Dia.parse(f)-Dia.parse(k))/864e5,MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   const OG='<span data-viaja="o1">Open</span> <span data-viaja="o2">gratis</span>',t=!d?['Hoy es el '+OG,'Hasta las 20:00']:Dia.esOpen(a)&&a<k&&Dia.parse(k)-Dia.parse(a)<=7*864e5?['Resultados del Open','Tu puesto y tus fallos']:[OG,'<span data-viaja="o3">Sábado '+(+f.slice(8))+' de '+MES[f.slice(5,7)-1]+'</span>'];
-  return `<a class="cambios" href="#open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg><b>${t[0]}</b><small>${t[1]}</small></a>`}
+  return `<a class="cambios" href="#open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg><b>${t[0]}</b><small>${t[1]}</small>${invHoy()}</a>`}
 // Invitaciones (Pedro, 23/12): quien traiga a más gente antes del primer Open gana un mes gratis. Cuenta y decide el servidor (servidor/src/invitar.js).
 // Quien llega con el enlace de alguien (?i=CÓDIGO) lo lleva apuntado hasta que crea su cuenta; quien ya tenía cuenta no cuenta.
 try{const i=new URLSearchParams(location.search).get('i');if(i!=null){if(/^[A-Z2-9]{7}$/.test(i)&&!lsGet('key'))lsSet('inv',i);window.history.replaceState(window.history.state,'',location.pathname+location.hash)}}catch(e){}
@@ -2511,10 +2511,13 @@ const traeInv=async()=>{const d={...await servidorApi('/invitar',null,'Las invit
 async function mandaInv(){const [p,codigo]=lsGet('inv-va').split('|');if(!codigo||p!==PID)return;for(let i=0;i<40&&!FS?.bound;i++)await new Promise(r=>setTimeout(r,500));
   try{await servidorApi('/invitar',{codigo},'No se ha podido apuntar la invitación.')}catch(e){if(!(e.estado>=400&&e.estado<500))return}lsSet('inv-va','')}
 const invPuesto=d=>`${d.n} ${d.n===1?'invitado':'invitados'} · ${Date.now()<invFin?'vas':'quedaste'} ${d.puesto}.º`;
+// En Hoy, una línea en la tarjeta del Open; la caja va dentro del Open (Pedro, 23/12: Hoy, «todo demasiado junto y cargado»).
+const invHoy=()=>{const d=invDato();return invHay()&&Date.now()<invFin?`<small id="invH">${d?.puesto?invPuesto(d):'Invita y gana un mes'}</small>`:''};
 function invLinea(){const d=invDato(),va=Date.now()<invFin;if(!invHay()||!va&&!d?.puesto)return '';
   return `<button type="button" class="inv" id="bInv"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.5S9.5 2.5 12 7c2.5-4.5 5-4 5-2.5S15 7 12 7Z"/></svg><span><b>${va?'Invita y gana un mes gratis':'Invitaciones cerradas'}</b><small>${d?.puesto?invPuesto(d):'Trae gente antes del Open'}</small></span></button>`}
 // En Hoy el puesto se refresca cada 10 minutos, y solo a quien ya ha abierto las invitaciones alguna vez.
-async function miraInv(){const d=invDato();if(!d||!invHay()||Date.now()-d.t<6e5)return;try{await traeInv()}catch(e){return}const b=document.getElementById('bInv');if(b){b.outerHTML=invLinea();const n=document.getElementById('bInv');if(n)n.onclick=invitar}}
+async function miraInv(){const d=invDato();if(!d||!invHay()||Date.now()-d.t<6e5)return;try{await traeInv()}catch(e){return}pintaInv()}
+function pintaInv(){const h=document.getElementById('invH'),b=document.getElementById('bInv');if(h)h.outerHTML=invHoy();if(b){b.outerHTML=invLinea();const n=document.getElementById('bInv');if(n)n.onclick=invitar}}
 function invitar(){const va=Date.now()<invFin;hoja('Invita y gana un mes gratis',(el,dlg)=>{
   const pinta=(d,falla)=>{el.innerHTML=`<h3 class="inv-t">${va?'Invita y gana un mes gratis':'Invitaciones cerradas'}</h3>
     <p class="inv-p">${va?'Quien traiga a más gente antes del Open del 30 de enero gana <b>un mes de Test y Tarjetas</b>. Si ya estás suscrito, te regalamos el siguiente.':'El administrador revisa las cuentas y avisa a quien ha ganado.'}</p>
@@ -2527,7 +2530,7 @@ function invitar(){const va=Date.now()<invFin;hoja('Invita y gana un mes gratis'
       try{if(navigator.share)return await navigator.share({title:'Test Bombero Madrid',text,url});await navigator.clipboard.writeText(url);aviso('Enlace copiado',true)}catch(e){if(e?.name!=='AbortError')aviso('No se ha podido compartir')}};
     const l=el.querySelector('#invVe');if(l)l.onclick=async()=>{l.disabled=true;try{const {lista}=await servidorApi('/invitar/lista',null,'Las invitaciones no responden ahora.');
       l.outerHTML=lista.length?lista.map(g=>`<details class="inv-b"><summary>${esc(g.nombre)} · ${g.n}</summary><ul>${g.gente.map(x=>`<li>${esc(x.nombre)}: ${x.resp} ${x.resp===1?'respuesta':'respuestas'}${x.cuenta?'':' (no cuenta)'}</li>`).join('')}</ul></details>`).join(''):'<p class="sus-nota">Nadie ha traído a nadie todavía.</p>'}catch(e){aviso(e.message);l.disabled=false}}};
-  pinta(invDato());traeInv().then(d=>dlg.isConnected&&pinta(d),e=>dlg.isConnected&&pinta(invDato(),e.message))},()=>{const b=document.getElementById('bInv');if(b){b.outerHTML=invLinea();const n=document.getElementById('bInv');if(n)n.onclick=invitar}})}
+  pinta(invDato());traeInv().then(d=>dlg.isConnected&&pinta(d),e=>dlg.isConnected&&pinta(invDato(),e.message))},pintaInv)}
 // Mazos de la plataforma (monkey/plataforma.js y servidor/src/mazos.js).
 window.MonkeyMazos=(ruta,datos)=>servidorApi('/mazos'+ruta,datos,'Los mazos no responden ahora.');
 window.MonkeyNube=(ruta,datos)=>servidorApi('/monkey'+ruta,datos,'La nube de Monkey no responde ahora.');   // sincronización de Monkey en Cloudflare (18/12)

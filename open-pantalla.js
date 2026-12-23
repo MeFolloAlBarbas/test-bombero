@@ -7,7 +7,7 @@ const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','
 const nota=x=>x.toFixed(2).replace('.',','),mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`,dd=n=>String(n).padStart(2,'0');
 export const ENLACE='https://mefolloalbarbas.es/open';
 
-// h: lo que pone index.html → app, esc, admin() (ve la lista de apuntados), inicio() (al inicio tras apuntarse; Pedro, 18/12), api(ruta,datos), publico() (sin sesión), sesion(), entrar(), expl(q), img(q), aviso(t), leer(k), guardar(k,x)
+// h: lo que pone index.html → app, esc, admin() (ve la lista de apuntados), inv() (la caja de invitar, o nada), invitar() (su hoja), inicio() (al inicio tras apuntarse; Pedro, 18/12), api(ruta,datos), publico() (sin sesión), sesion(), entrar(), expl(q), img(q), aviso(t), leer(k), guardar(k,x)
 export function crear(h){
   const {app,esc}=h,$=s=>app.querySelector(s),aqui=()=>location.hash==='#open';
   let D=null,R=null,vista='portada',reloj=0,subido='';
@@ -31,17 +31,18 @@ export function crear(h){
     const accion=!h.sesion()?boton('Apuntarme','opIn'):D.estado==='antes'?(D.apuntado?boton('Apuntado','',1):boton('Apuntarme','opAp'))
       :D.estado==='abierto'&&!i?boton('Empezar','opEm'):i&&!i.entregado&&Date.now()<i.limite?boton('Seguir','opEm')
       :`<p class="opn-m">${i?'Entregado. ':''}El ranking sale a las 21:00</p>`;
-    raiz(`<button type="button" class="opn-sh" id="opSh">${SH}<span>Compartir</span></button>
+    const inv=h.inv?.()||'';   // con sesión y las invitaciones abiertas, desde su caja ya se comparte el enlace propio
+    raiz(`${inv?'':`<button type="button" class="opn-sh" id="opSh">${SH}<span>Compartir</span></button>`}
       <h2 class="opn-t"><span data-viaja="o1">Open</span><span data-viaja="o2">Gratis</span></h2><p class="opn-s">Con los temas nuevos</p>
       <p class="opn-f"><span data-viaja="o3">Sábado ${dia} de ${mes(f)}</span></p><p class="opn-h">${D.estado==='abierto'?'Abierto hasta las 20:00':'De 10:00 a 20:00'}</p>
       ${D.estado==='antes'?`<div class="opn-cd" role="timer" aria-label="Falta para que empiece" id="opCd"></div>`:''}
       <div class="opn-pie"><p class="opn-l">95 preguntas · ${D.minutos} minutos · fallo −0,33</p>${accion}${h.admin?.()?`<button type="button" class="opn-n opn-ve" id="opVe">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'} · ver quiénes</button>`:`<p class="opn-n">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'}</p>`}
-      ${D.anterior&&D.estado==='antes'&&h.sesion()?`<button type="button" class="opn-a" id="opAnt">Resultados de ${mes(D.anterior)}</button>`:''}</div>`,'opn');
+      ${D.anterior&&D.estado==='antes'&&h.sesion()?`<button type="button" class="opn-a" id="opAnt">Resultados de ${mes(D.anterior)}</button>`:''}${inv}</div>`,'opn');
     llegaViaje(app,app.querySelectorAll('.opn>:not(.opn-t,.opn-f,.cruz)'));
     const cd=()=>{const e=$('#opCd');if(!e)return clearInterval(reloj);let m=Math.max(0,Math.floor((D.abre-Date.now())/6e4));if(!m&&aqui())return portada();
       e.innerHTML=[[Math.floor(m/1440),'días'],[Math.floor(m/60)%24,'horas'],[m%60,'minutos']].map(([v,t])=>`<div><b>${dd(v)}</b><span>${t}</span></div>`).join('')};
     clearInterval(reloj);cd();reloj=setInterval(cd,2e4);
-    $('#opSh').onclick=comparte;const on=(id,f)=>{const b=$(id);if(b)b.onclick=()=>f(b)};
+    const on=(id,f)=>{const b=$(id);if(b)b.onclick=()=>f(b)};on('#opSh',comparte);on('#bInv',()=>h.invitar());
     on('#opIn',h.entrar);on('#opVe',apuntados);on('#opAnt',()=>ranking(D.anterior));
     on('#opAp',async b=>{b.disabled=true;try{Object.assign(D,await h.api('/apuntar',{}));apuntado()}catch(e){h.aviso(e.message);b.disabled=false}});
     on('#opEm',b=>i?empieza(b):confirma(b))}
@@ -94,8 +95,8 @@ export function crear(h){
     raiz(`<button type="button" class="opn-sh" id="opSh">${SH}<span>Compartir</span></button><p class="opn-s">Open de ${mes(f)}</p>
       ${y?`<b class="opn-p" aria-label="Puesto ${y.p}">${y.p}</b><p class="opn-h">de ${r.total} · nota ${nota(y.nota)}</p><dl class="opn-ok"><div><dt>Aciertos</dt><dd>${y.ok}</dd></div><div><dt>Fallos</dt><dd>${y.ko}</dd></div><div><dt>En blanco</dt><dd>${y.bl}</dd></div></dl>`:`<p class="opn-m">No hiciste este Open. Se presentaron ${r.total}.</p>`}
       <ol class="opn-ls">${r.lista.map(fila).join('')}${y&&y.p>10?`<li class="hueco" aria-hidden="true">…</li>${fila(y)}`:''}</ol>
-      ${y&&(y.ko||y.bl)?`<button type="button" class="btn sec opn-b" id="opRe">Repasar ${y.ko?`los ${y.ko} fallos`:'las de en blanco'}</button>`:''}`,'opn');
-    $('#opSh').onclick=comparte;const b=$('#opRe');if(b)b.onclick=async()=>{b.disabled=true;try{repaso(await h.api(`/ranking?fecha=${f}&repaso=1`),f)}catch(e){h.aviso(e.message);b.disabled=false}}}
+      ${y&&(y.ko||y.bl)?`<button type="button" class="btn sec opn-b" id="opRe">Repasar ${y.ko?`los ${y.ko} fallos`:'las de en blanco'}</button>`:''}${h.inv?.()||''}`,'opn');
+    $('#opSh').onclick=comparte;const v=$('#bInv');if(v)v.onclick=()=>h.invitar();const b=$('#opRe');if(b)b.onclick=async()=>{b.disabled=true;try{repaso(await h.api(`/ranking?fecha=${f}&repaso=1`),f)}catch(e){h.aviso(e.message);b.disabled=false}}}
   function repaso(r,f){const l=r.preguntas.map((_,i)=>i).filter(i=>i<90&&r.a[i]!==r.preguntas[i].c);let k=0;
     const pinta=()=>{const i=l[k],q=r.preguntas[i],a=r.a[i];
       raiz(`<div class="tt-q"><p class="tt-cu" role="status"><b>Pregunta ${i+1}</b><span>${k+1} de ${l.length}</span></p><p class="enun">${esc(q.q)}</p>${h.img(q)}
