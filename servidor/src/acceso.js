@@ -1,0 +1,38 @@
+// Acceso: qué puede usar cada persona. La única regla para Tarjetas («mazos») y Test, y quién es el dueño.
+// Entra el dueño (el administrador, recordado en maz_duenos), quien lo tiene dado a mano (no caduca) y quien lo ha pagado, hasta su fecha.
+import { Fallo, esAdmin } from './persona.js';
+const A_MANO = { mazos: 'maz_acceso', test: 'test_acceso' };
+export const GRACIA = 14 * 864e5;   // si falla el cobro de la renovación, cuánto se mantiene el acceso: lo que Stripe pasa reintentando
+
+const hay = (db, tabla, pid) => db.prepare(`SELECT 1 AS si FROM ${tabla} WHERE pid = ?1`).bind(pid).first();
+async function admin(db, y) {
+  if (!await esAdmin(y)) return false;
+  await db.prepare('INSERT INTO maz_duenos VALUES (?1) ON CONFLICT DO NOTHING').bind(y.pid).run(); return true;
+}
+export const esDueno = async (db, y) => !!await hay(db, 'maz_duenos', y.pid) || admin(db, y);
+
+// abrir: al abrir la pantalla se mira también si es el administrador; en lo demás no, que es una petición a Firebase y quien tiene acceso casi nunca lo es.
+export async function acceso(db, y, producto, ahora, abrir) {
+  if (await hay(db, 'maz_duenos', y.pid)) return { dueno: true, puede: true };
+  const dado = !!await hay(db, A_MANO[producto], y.pid)
+    || !!await db.prepare('SELECT 1 AS si FROM licencias WHERE pid = ?1 AND producto = ?2 AND hasta > ?3').bind(y.pid, producto, ahora).first();
+  const dueno = (!dado || abrir) && await admin(db, y);
+  return { dueno, puede: dueno || dado };
+}
+
+// Si tiene un cobro sin pagar, hasta cuándo conserva el acceso (ms). Puede ser una fecha ya pasada: entonces está cortado.
+export async function impago(db, pid) {
+  const r = await db.prepare('SELECT MIN(desde) AS d FROM impagos WHERE pid = ?1').bind(pid).first();
+  return r?.d == null ? undefined : r.d + GRACIA;
+}
+
+// «/acceso» de /mazos y de /test: el administrador lo da o lo quita a mano.
+export async function darAcceso(db, y, producto, ahora, b) {
+  if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');
+  const tabla = A_MANO[producto];
+  if (b) {
+    if (typeof b.pid !== 'string' || !b.pid || b.pid.length > 80) throw new Fallo(400, 'Falta la persona.');
+    await (b.dar ? db.prepare(`INSERT INTO ${tabla} (pid, t) VALUES (?1, ?2) ON CONFLICT DO NOTHING`).bind(b.pid, ahora) : db.prepare(`DELETE FROM ${tabla} WHERE pid = ?1`).bind(b.pid)).run();
+  }
+  return { con: (await db.prepare(`SELECT pid FROM ${tabla}`).all()).results.map(x => x.pid) };
+}

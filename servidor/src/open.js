@@ -2,7 +2,7 @@
 // se empieza de 10:00 a 20:00 y el ranking sale a las 21:00 (reglas de fechas en dia.js, nota en test-reglas.js).
 // Las preguntas no salen del servidor hasta que cada uno empieza, y la respuesta buena y la explicación, hasta el ranking.
 import '../../dia.js';
-import { Fallo, quien, esAdmin } from './comunidad.js';
+import { Fallo, quien, esAdmin } from './persona.js';
 import { porTemaDe } from './test.js';
 import { madrid } from './index.js';
 import { TEMAS, RESERVA, OPEN_MIN, elegir, corregirOpen } from '../../test-reglas.js';

@@ -1,6 +1,6 @@
 // Cartas de evento (22/12/2026): se ganan por entrar en unas fechas o por publicar en la Comunidad, no por acertar. La fecha y el número (orden de llegada) los pone el servidor.
 // POST /cartas {yo}: da a quien entra las que le tocan (una vez), y devuelve quién tiene cada una y con qué número: {11: {pid: n}}.
-import { Fallo, quien } from './comunidad.js';
+import { Fallo, quien } from './persona.js';
 export const EVENTOS = [{ carta: 11, desde: '2026-12-24', hasta: '2026-12-25' }];   // 11: Navidad
 const GRAFITI = 12;   // por publicar una pregunta en la Comunidad; vale con las publicadas antes. Borrarla después no la quita
 

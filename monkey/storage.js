@@ -1,4 +1,4 @@
-import {answerCard, createOperationId, classifyCard, taskOriginCategory, localDayKey} from './core.js?v=1797975529';
+import {answerCard, createOperationId, classifyCard, taskOriginCategory, localDayKey} from './core.js?v=1798022128';
 
 export const DB_VERSION=4;
 const STORES={
@@ -61,6 +61,10 @@ export function vigilarPaquetes(db){const abrir=db.transaction.bind(db);
       if(EMPAQUETADOS.has(n)){let borrado=false;for(const m of ['put','add','delete','clear']){const f=st[m].bind(st);st[m]=(...a)=>{if(!borrado){borrado=true;abre('searchIndex').delete(paqueteId(n));}return f(...a);};}}
       return st;};
     return tx;};}
+// Avisa a las demás pestañas de que se ha escrito, para que no den por buena la colección que tienen en memoria.
+export function avisoPestanas(db,alEscribirOtra){if(typeof BroadcastChannel==='undefined')return;const c=new BroadcastChannel(db.name),abrir=db.transaction;c.onmessage=alEscribirOtra;
+  db.transaction=(n,modo,o)=>{const tx=abrir(n,modo,o);if(modo==='readwrite')tx.addEventListener('complete',()=>{try{c.postMessage(1);}catch{}});return tx;};
+  const cerrar=db.close.bind(db);db.close=()=>{c.close();cerrar();};return c;}
 export async function getAllEmpaquetado(db,store){
   const tx=db.transaction([store,'searchIndex'],'readonly'),[n,p]=await Promise.all([req(tx.objectStore(store).count()),req(tx.objectStore('searchIndex').get(paqueteId(store)))]);
   if(p&&p.n===n)try{return JSON.parse(p.texto);}catch{}

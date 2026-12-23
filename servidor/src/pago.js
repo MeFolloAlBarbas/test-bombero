@@ -1,7 +1,8 @@
 // Pagos con Stripe (18/12/2026, de momento en modo de prueba). La web nunca ve la tarjeta: se paga en la página de Stripe.
 // El acceso solo lo da el aviso firmado de Stripe (/pago/aviso) escribiendo en `licencias`; nunca lo que diga el navegador.
 // Secretos del Worker (los pone .github/workflows/stripe.yml): STRIPE_SECRET y STRIPE_WEBHOOK_SECRET.
-import { Fallo, quien, doc, esAdmin } from './comunidad.js';
+import { Fallo, quien, doc, esAdmin } from './persona.js';
+import { GRACIA, impago } from './acceso.js';
 
 export const PRODUCTOS = { mazos: ['mazos'], test: ['test'], ambos: ['mazos', 'test'] };
 export const PRECIO = { mazos: 'mazos_mes', test: 'test_mes', ambos: 'ambos_mes' };   // lookup_key de cada precio en Stripe
@@ -36,6 +37,24 @@ export function sumar(movs) {
   const neto = r.cobrado - r.devuelto, base = Math.round(neto / 1.21);
   return { ...r, neto, base, iva: neto - base };
 }
+// Casillas del 303 y del 130 de un trimestre, en céntimos. Se calculan todos los del año hasta él porque cada uno arrastra lo del anterior.
+// tris: [{ base, iva, comisiones }] de cada trimestre; gastos: [{ tri, base, iva }].
+// shortcut: la rebaja de 100 € (casilla 13) y lo que sobra de IVA solo se siguen dentro del año; revisar los dos en enero de 2028.
+export function modelos(tris, gastos) {
+  let ing = 0, gas = 0, pagado = 0, negativos = 0, compensar = 0, r;
+  const suma = (L, k) => L.reduce((t, x) => t + x[k], 0);
+  tris.forEach((t, i) => {
+    const G = gastos.filter(g => g.tri === i + 1), con = G.filter(g => g.iva), c29 = suma(con, 'iva'), c46 = t.iva - c29, c78 = Math.min(compensar, Math.max(0, c46));
+    compensar += Math.max(0, -c46) - c78;
+    ing += t.base; gas += suma(G, 'base') + t.comisiones;
+    const extra = Math.min(200000, Math.round(Math.max(0, ing - gas) * .05));   // difícil justificación: 5 %, hasta 2.000 € al año
+    const c03 = ing - gas - extra, c04 = Math.round(Math.max(0, c03) * .2), c07 = c04 - pagado, c14 = Math.max(0, c07) - 10000, c15 = Math.min(negativos, Math.max(0, c14)), c19 = c14 - c15;
+    r = { iva: { c07: t.base, c09: t.iva, c28: suma(con, 'base'), c29, c46, c78, c71: c46 - c78 },
+      irpf: { c01: ing, gastos: gas, extra, c02: gas + extra, c03, c04, c05: pagado, c07, c13: 10000, c15, c19 } };
+    pagado += Math.max(0, c07); negativos += Math.max(0, -c19) - c15;
+  });
+  return r;
+}
 async function movimientos(env, desde, hasta) {
   const L = []; let tras;
   for (let i = 0; i < 100; i++) {
@@ -55,11 +74,14 @@ export async function firmaValida(cuerpo, cabecera, secreto, ahora) {
   return v1.some(x => x.length === bien.length && [...x].reduce((d, c, i) => d | (c.charCodeAt(0) ^ bien.charCodeAt(i)), 0) === 0);
 }
 
-// Hasta cuándo da acceso una suscripción. En las versiones nuevas del API el fin del periodo va en cada línea.
-export function hastaDe(sub, ahora) {
-  if (!['active', 'trialing', 'past_due'].includes(sub.status)) return ahora;
-  const fin = sub.items?.data?.[0]?.current_period_end ?? sub.current_period_end;
-  return fin ? fin * 1000 + MARGEN : ahora;
+// Hasta cuándo da acceso una suscripción. En las versiones nuevas del API las fechas del periodo van en cada línea.
+// Si falla la renovación, Stripe ya ha adelantado el fin del periodo: se cuenta desde que empezó lo que está sin pagar (`desde`, ms).
+const periodo = (sub, k) => (sub.items?.data?.[0]?.[k] ?? sub[k] ?? 0) * 1000;
+export function hastaDe(sub, ahora, desde = periodo(sub, 'current_period_start')) {
+  if (sub.status === 'past_due') return desde + GRACIA;
+  if (!['active', 'trialing'].includes(sub.status)) return ahora;
+  const fin = periodo(sub, 'current_period_end');
+  return fin ? fin + MARGEN : ahora;
 }
 
 async function aviso(req, env, ahora, db) {
@@ -71,7 +93,13 @@ async function aviso(req, env, ahora, db) {
   if (/^customer\.subscription\.(created|updated|deleted)$/.test(ev.type)) {
     const { pid, producto } = o.metadata || {};
     if (!pid || !PRODUCTOS[producto]) { console.error('Suscripción sin pid o producto', o.id); return; }
-    const hasta = ev.type.endsWith('deleted') ? ahora : hastaDe(o, ahora);
+    // Se guarda desde cuándo debe, y solo la primera vez: otro mes sin pagar no da otros 14 días.
+    const baja = ev.type.endsWith('deleted'), debe = !baja && ['past_due', 'unpaid'].includes(o.status); let desde;
+    if (debe) {
+      await db.prepare('INSERT INTO impagos (pid, ref, desde) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING').bind(pid, o.id, periodo(o, 'current_period_start') || ahora).run();
+      desde = (await db.prepare('SELECT desde FROM impagos WHERE pid = ?1 AND ref = ?2').bind(pid, o.id).first()).desde;
+    } else await db.prepare('DELETE FROM impagos WHERE pid = ?1 AND ref = ?2').bind(pid, o.id).run();
+    const hasta = baja ? ahora : hastaDe(o, ahora, desde);
     for (const p of PRODUCTOS[producto]) await db.prepare('INSERT INTO licencias (pid, producto, hasta, ref) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (pid, producto) DO UPDATE SET hasta = ?3, ref = ?4')
       .bind(pid, p, hasta, o.id).run();
   }
@@ -86,15 +114,30 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
     if (ruta === '/hacienda' && req.method === 'GET') {
       if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');
       const m = /^(\d{4})-([1-4])$/.exec(new URL(req.url).searchParams.get('t') || ''); if (!m) throw new Fallo(400, 'Trimestre no válido.');
-      const anio = +m[1], tri = +m[2], ini = inicioMesMadrid(anio, tri * 3 - 2), fin = tri === 4 ? inicioMesMadrid(anio + 1, 1) : inicioMesMadrid(anio, tri * 3 + 1);
+      const anio = +m[1], tri = +m[2], fin = tri === 4 ? inicioMesMadrid(anio + 1, 1) : inicioMesMadrid(anio, tri * 3 + 1);
       const L = await movimientos(env, inicioMesMadrid(anio, 1), Math.min(fin, ahora));
-      return responder({ trimestre: sumar(L.filter(x => x.created * 1000 >= ini)), anio: sumar(L) });
+      const tris = Array.from({ length: tri }, (_, i) => { const de = inicioMesMadrid(anio, i * 3 + 1), a = i === 3 ? fin : inicioMesMadrid(anio, i * 3 + 4); return sumar(L.filter(x => x.created * 1000 >= de && x.created * 1000 < a)); });
+      const G = (await db.prepare('SELECT id, fecha, concepto, base, iva FROM gastos WHERE fecha >= ?1 AND fecha <= ?2 ORDER BY fecha, id').bind(`${anio}-01-01`, `${anio}-${String(tri * 3).padStart(2, '0')}-31`).all()).results
+        .map(g => ({ ...g, tri: Math.ceil(+g.fecha.slice(5, 7) / 3) }));
+      return responder({ trimestre: tris.at(-1), ...modelos(tris, G), gastos: G.filter(g => g.tri === tri) });
+    }
+    if (ruta === '/gasto' && req.method === 'POST') {
+      if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');
+      if (b.borrar) { await db.prepare('DELETE FROM gastos WHERE id = ?1').bind(+b.borrar || 0).run(); return responder({ ok: true }); }
+      const concepto = String(b.concepto || '').trim().slice(0, 80), total = b.total, f = String(b.fecha || '');
+      if (!concepto) throw new Fallo(400, 'Escribe qué has pagado.');
+      if (!/^\d{4}-\d\d-\d\d$/.test(f) || new Date(f + 'T00:00:00Z').toJSON()?.slice(0, 10) !== f) throw new Fallo(400, 'Pon la fecha de la factura.');
+      if (!Number.isSafeInteger(total) || total <= 0) throw new Fallo(400, 'Pon el importe de la factura.');
+      const base = b.iva === true ? Math.round(total / 1.21) : total;
+      await db.prepare('INSERT INTO gastos (fecha, concepto, base, iva) VALUES (?1, ?2, ?3, ?4)').bind(f, concepto, base, total - base).run();
+      return responder({ ok: true });
     }
     const cliente = async () => (await db.prepare('SELECT cliente FROM clientes WHERE pid = ?1').bind(y.pid).first())?.cliente;
     const origen = origenes.includes(req.headers.get('origin')) ? req.headers.get('origin') : origenes[0];
     if (ruta === '' && req.method === 'GET') {
-      const L = (await db.prepare('SELECT producto, hasta FROM licencias WHERE pid = ?1').bind(y.pid).all()).results;
-      return responder({ licencias: L.filter(l => l.hasta > ahora), cliente: !!await cliente() });
+      const L = (await db.prepare('SELECT producto, hasta, ref FROM licencias WHERE pid = ?1').bind(y.pid).all()).results, debe = await impago(db, y.pid);
+      const refs = debe ? (await db.prepare('SELECT ref FROM impagos WHERE pid = ?1').bind(y.pid).all()).results.map(x => x.ref) : [];
+      return responder({ licencias: L.filter(l => l.hasta > ahora || refs.includes(l.ref)).map(({ producto, hasta }) => ({ producto, hasta })), cliente: !!await cliente(), impago: debe });   // con un cobro sin pagar, la suscripción sigue ahí aunque esté cortada
     }
     if (req.method !== 'POST') throw new Fallo(404, 'no encontrado');
     if (ruta === '/empezar') {
@@ -102,6 +145,7 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
       if (b.acepto !== true) throw new Fallo(400, 'Marca la casilla para empezar ya.');
       // Solo perfiles protegidos con Google: un PIN de 4 cifras se puede adivinar y alguien se quedaría con lo que otro ha pagado.
       if ((await doc(`duenos/${y.pid}`, y.sesion))?.uid !== y.uid) throw new Fallo(403, 'Para contratar, protege antes tu perfil con Google.');
+      if (await impago(db, y.pid)) throw new Fallo(409, 'Tienes un cobro pendiente. Cambia la tarjeta en «Gestionar suscripción».');
       const ya = (await db.prepare('SELECT producto FROM licencias WHERE pid = ?1 AND hasta > ?2').bind(y.pid, ahora).all()).results.map(x => x.producto);
       if (PRODUCTOS[b.producto].some(p => ya.includes(p))) throw new Fallo(409, 'Ya tienes eso contratado. Puedes cambiarlo en «Gestionar suscripción».');
       const precio = (await stripe(env, 'prices', { 'lookup_keys[]': PRECIO[b.producto], active: 'true' }, 'GET')).data[0];
@@ -109,7 +153,7 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
       const iva = (await stripe(env, 'tax_rates', { active: 'true', limit: '100' }, 'GET')).data.find(t => t.metadata?.app === 'test-bombero');
       if (!iva) throw new Fallo(503, 'Los pagos aún no están preparados.');
       const c = await cliente(), s = await stripe(env, 'checkout/sessions', {
-        mode: 'subscription', locale: 'es', 'line_items[0][price]': precio.id, 'line_items[0][quantity]': '1', 'line_items[0][tax_rates][0]': iva.id,
+        mode: 'subscription', locale: 'es', 'payment_method_types[0]': 'card', 'line_items[0][price]': precio.id, 'line_items[0][quantity]': '1', 'line_items[0][tax_rates][0]': iva.id,
         client_reference_id: y.pid, 'subscription_data[metadata][pid]': y.pid, 'subscription_data[metadata][producto]': b.producto,
         'custom_text[submit][message]': 'Has pedido empezar ya: al usarlo pierdes el derecho a desistir en 14 días. Puedes darte de baja cuando quieras en Perfil.',
         success_url: `${origen}/?pago=ok#perfil`, cancel_url: `${origen}/#perfil`, ...(c && { customer: c }) });
@@ -123,8 +167,10 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
     }
     if (ruta === '/desistir') {
       // Corta ya las suscripciones; si procede devolver el dinero, Pedro lo hace en Stripe (queda apuntado en `desistimientos`).
-      const subs = (await stripe(env, 'subscriptions', { customer: c, status: 'active' }, 'GET')).data;
+      const subs = (await stripe(env, 'subscriptions', { customer: c }, 'GET')).data.filter(s => s.status !== 'incomplete_expired');   // sin «status»: todas las no canceladas, también las que deben un cobro (Stripe seguiría intentando cobrarlas)
       for (const s of subs) await stripe(env, 'subscriptions/' + s.id, null, 'DELETE');
+      // Sin esperar al aviso de Stripe: la web vuelve a mirar el acceso justo después.
+      await db.prepare('UPDATE licencias SET hasta = ?2 WHERE pid = ?1 AND hasta > ?2').bind(y.pid, ahora).run(); await db.prepare('DELETE FROM impagos WHERE pid = ?1').bind(y.pid).run();
       await db.prepare('INSERT INTO desistimientos (pid, t, subs) VALUES (?1, ?2, ?3)').bind(y.pid, ahora, JSON.stringify(subs.map(s => s.id))).run();
       return responder({ ok: true, canceladas: subs.length });
     }

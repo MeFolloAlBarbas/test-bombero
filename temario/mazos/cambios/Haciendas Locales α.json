@@ -97,6 +97,30 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.5",
+   "fecha": "2026-12-22",
+   "tipo": "menor",
+   "motivo": "Tarjetas largas: escena, sí o no y pregunta (Pedro, 22/12, legislación)",
+   "cuentas": {
+    "activas": 77
+   },
+   "añadidas": [],
+   "modificadas": [
+    "2203736759707111",
+    "2264758692645735",
+    "2373911185846960",
+    "2704334844761632",
+    "3217182136472561",
+    "4372242949759598",
+    "4473841202797908",
+    "847155875891099"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }

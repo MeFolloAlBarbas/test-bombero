@@ -1,7 +1,7 @@
 // Pestaña Test (17/12/2026): simulacro de 90, preguntas por temas y rápidas. Qué preguntas tocan y cuánto puntúan lo decide el servidor
 // (servidor/src/test.js) con las reglas de test-reglas.js; aquí se elige, se responde y se repasa.
 // La tanda abierta vive en este navegador y se guarda en cada respuesta; si al acabar no hay conexión, queda en cola y se envía después.
-import {BLOQUES,TEMAS,CUANTAS,CUANTAS_RAP,MINUTOS,PREGUNTAS,corregir} from './test-reglas.js?v=1797975529';
+import {BLOQUES,TEMAS,CUANTAS,CUANTAS_RAP,MINUTOS,PREGUNTAS,corregir,flojos} from './test-reglas.js?v=1798022128';
 
 const L='ABC',ic=(d,w=24)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IZ=ic('<path d="m15 5-7 7 7 7"/>'),DE=ic('<path d="m9 5 7 7-7 7"/>'),X=ic('<path d="M6 6l12 12M18 6 6 18"/>'),OK=ic('<path d="m5 12 5 5 9-10"/>',16),CH=ic('<path d="m9 6 6 6-6 6"/>',18),FL=ic('<path d="M6 21V4h12l-2.5 4L18 12H6"/>'),MP=ic('<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',20);
@@ -15,15 +15,22 @@ const cifra=(t,gira)=>`<b class="tt-num${gira?' gira':''}"><span class="sr">${t}
 // La línea de los simulacros, del más antiguo al último. La altura abarca al menos 3 puntos, para no exagerar los cambios pequeños.
 function linea(A){const V=A.map(notaDe),lo=Math.min(...V),hi=Math.max(...V),al=Math.max(3,hi-lo),y=v=>100-((v-(lo+hi-al)/2)/al)*100,x=i=>i*100/(V.length-1);
   return `<div class="tt-li" role="img" aria-label="Tus simulacros: ${A.map((a,i)=>`${fecha(a.dia)}, ${nota(V[i])}`).join('; ')}"><div aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${V.map((v,i)=>x(i)+','+y(v)).join(' ')}" vector-effect="non-scaling-stroke"/></svg>${V.map((v,i)=>`<i style="left:${x(i)}%;top:${y(v)}%">${i<V.length-1?`<b>${nota(v)}</b>`:''}</i><span style="left:${x(i)}%">${fecha(A[i].dia)}</span>`).join('')}</div></div>`}
-// Los seis bloques. F: [[bloque, texto, tanto por ciento de la barra o null, cifra]]
+// Los siete bloques. F: [[bloque, texto, tanto por ciento de la barra o null, cifra]]
 const bloques=(F,c='')=>`<ul class="tt-bl ${c}">${F.map(([g,t,v,c])=>`<li${v===null?' class="sin"':''}>${g}<span>${t}</span>${v===null?'':`<i style="--v:${v}%"></i><b>${c}</b>`}</li>`).join('')}</ul>`;
+
+// Selector de temas (Pedro, 23/12): un anillo con un tramo igual por bloque. k: pista, f: lo elegido, z: zona que se toca.
+const GR=Object.entries(BLOQUES).map(([g,T])=>[g,Object.keys(T)]),en=(r,a)=>[(180+r*Math.sin(a)).toFixed(1),(125-r*Math.cos(a)).toFixed(1)];
+const ANILLO=`<svg class="tt-an" viewBox="0 0 360 250" role="group" aria-label="Bloques">${GR.map(([g],i)=>{const w=2*Math.PI/GR.length,m=i*w,d=`d="M${en(94,m-w/2+.075)}A94 94 0 0 1 ${en(94,m+w/2-.075)}"`,[x,y]=en(105,m),[a,b]=en(74,m);
+  return `<g role="button" tabindex="0" data-g="${g}"><path class="k" ${d}/><path class="f" pathLength="100" ${d}/><path class="z" ${d}/><text x="${x}" y="${(+y+4-6*Math.cos(m)).toFixed(1)}" text-anchor="${!i?'middle':m<Math.PI?'start':'end'}">${g}</text><text class="p" x="${a}" y="${+b+4}" text-anchor="middle"></text></g>`}).join('')}</svg>`;
 
 // h: lo que pone index.html → app, api(ruta,datos), leer(), guardar(x), esc, desc(clave,texto,botón,letra), tachada(clave), tachar(clave), expl(q), img(q), premia(tanda,x,desde), aviso(t), sinAcceso(),
 //   acceso() (si tiene Test; si no, ve la demo), pagar(producto) (abre la suscripción ahí mismo)
 export function crear(h){
   const {app,esc}=h,$=s=>app.querySelector(s),$$=s=>[...app.querySelectorAll(s)],ancho=()=>matchMedia('(min-width:1180px)').matches;
   // M: lo que se guarda → {sim, tema: tandas a medias · envios: acabadas sin enviar · d: última respuesta del servidor · aj: ajustes elegidos}
-  let M={envios:[],aj:{modo:'practica',n:20},...h.leer()},vista='portada',gira=true,ap='sim',R=null,ocup=false,desde=0,pausada=false;const SEL=new Set(),ABR=new Set();
+  let M={envios:[],aj:{modo:'practica',n:20},...h.leer()},vista='portada',gira=true,ap='sim',R=null,ocup=false,desde=0,pausada=false;
+  // Temas elegidos. MO: 0 todos, 1 los tres bloques más flojos, 2 los de SEL. VE: el bloque que enseña sus temas.
+  const SEL=new Set();let MO=0,VE=null,ELI=false;   // ELI: ya ha tocado Empezar en Por temas y elige cómo hacerlo
   // Simulacros empezados cuando el reloj podía seguir corriendo al salir (17/12/2026): les queda el tiempo que les quede ahora.
   if(M.sim?.reloj==='examen')M.sim={...M.sim,s:Math.max(0,(M.sim.fin-Date.now())/1000),reloj:'pausa'};
   const guarda=()=>h.guardar(M),aqui=()=>location.hash==='#test';
@@ -37,22 +44,35 @@ export function crear(h){
   // Cada 20 s se guarda el reloj: si el navegador se cierra de golpe, no se regala ni se pierde tiempo.
   setInterval(()=>{if(desde){para();anda()}},20000);
   document.addEventListener('visibilitychange',()=>document.hidden?para():(anda(),aqui()&&envia()));addEventListener('pagehide',para);
-  function deja(){if(RP){apunta();clearTimeout(RP.t);RP=null}para();pausada=false;document.body.classList.remove('tt-r','tt-f');document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove());if(vista!=='portada'){vista='portada';R=null}}
+  function deja(){ELI=false;if(RP){apunta();clearTimeout(RP.t);RP=null}para();pausada=false;document.body.classList.remove('tt-r','tt-f');document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove());if(vista!=='portada'){vista='portada';R=null}}
   addEventListener('hashchange',()=>{if(!aqui())deja()});
 
   function ventana(html,titulo){const d=document.createElement('dialog');d.className='tt-d';d.dataset.noswipe='';if(titulo)d.setAttribute('aria-label',titulo);d.innerHTML=html;d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d}
   const raiz=(html,c='')=>{app.innerHTML=`<div class="tt ${c}" ${c.includes('re')?'data-noswipe':''}>${html}</div>`;document.body.classList.toggle('tt-r',vista==='resp');document.body.classList.toggle('tt-f',vista==='fin')};
-  const contestadas=r=>r.a.filter(x=>x!==null).length,nombre=r=>r.tipo==='demo'?'Demo':r.tipo==='sim'?'Simulacro':r.temas.length===1?r.temas[0]:r.temas.length+' temas';
-  const interruptor=(k,ops,t)=>`<div class="tt-sg" data-aj="${k}" role="group" aria-label="${t}">${ops.map(([v,x])=>`<button type="button" data-v="${v}" aria-pressed="${M.aj[k]===v}">${x}</button>`).join('')}</div>`;
+  const contestadas=r=>r.a.filter(x=>x!==null).length,nombre=r=>r.tipo==='demo'?'Demo':r.tipo==='sim'?'Simulacro':r.temas.length===1?r.temas[0]:r.temas.length===TEMAS.length?'Todos los temas':r.temas.length+' temas';
 
   // ----- Portada
   const medias=r=>{const sim=r.tipo==='sim',n=contestadas(r),F=Object.entries(BLOQUES).map(([g,T])=>{const l=r.qs.map((q,i)=>q.t in T?i:-1).filter(i=>i>=0),v=l.filter(i=>r.a[i]!==null).length;return [g,l.length,v]}).filter(f=>f[1]);
     return `<section class="tt-hr"><div>${cifra(String(n),gira)}<p class="tt-su">de ${r.qs.length} contestadas${sim?`, quedan <b id="ttQ">${reloj(queda(r))}</b>`:''}</p>${sim?'':`<p class="tt-su">${esc(nombre(r))}</p>`}</div><div class="tt-co"><button type="button" class="btn" id="ttSigue">Seguir</button><button type="button" class="btn sec" id="ttTira">Descartar</button></div></section>${bloques(F.map(([g,n,v])=>[g,`${n} ${n===1?'pregunta':'preguntas'}`,v*100/n,v+'/'+n]))}`};
-  const pctDe=T=>{let ok=0,n=0;for(const t of T){const x=M.d?.temas?.[t];if(x){ok+=x[0];n+=x[1]}}return n?Math.round(ok*100/n):null};
-  const pct=pctDe;
-  function bloque([g,T]){T=Object.keys(T);const k=T.filter(t=>SEL.has(t)).length,ab=ABR.has(g),pct=T=>ap==='rap'?null:pctDe(T),p=pct(T);
-    const bar=x=>x===null?'':`<u style="--v:${x}%"></u><em>${x} %</em>`;
-    return `<div class="tt-bq"><div><button type="button" class="to" data-to="${g}" role="checkbox" aria-checked="${k===T.length?'true':k?'mixed':'false'}" aria-label="Todo ${g}"><span class="tt-cx">${OK}</span></button><button type="button" class="ab" data-g="${g}" aria-expanded="${ab}"><span>${g}<small>${k?`${k} de ${T.length} temas`:T.length+' temas'}</small></span>${bar(p)}${CH}</button></div>${ab?`<ul>${T.map(t=>`<li><button type="button" data-t="${t}" role="checkbox" aria-checked="${SEL.has(t)}"><span class="tt-cx">${OK}</span><span>${t}</span>${bar(pct([t]))}</button></li>`).join('')}</ul>`:''}</div>`}
+  const pct=(T,D=M.d?.temas)=>{let ok=0,n=0;for(const t of T){const x=D?.[t];if(x){ok+=x[0];n+=x[1]}}return n?Math.round(ok*100/n):null};
+  const datos=()=>ap==='rap'?M.d?.rap:M.d?.temas,elegidos=()=>{const F=MO===1?flojos(datos()):null;return MO===0?TEMAS:TEMAS.filter(t=>F?F.some(g=>t in BLOQUES[g]):SEL.has(t))};
+  // Pone el anillo, los temas y la barra de Empezar al día sin rehacer la portada, para que los tramos se muevan.
+  function ponTemas(){const rap=ap==='rap',D=datos(),E=elegidos(),S=new Set(E),cu=T=>T.filter(t=>S.has(t)).length,N=rap?CUANTAS_RAP:CUANTAS(E.length),k=rap?'nr':'n';if(!N.includes(M.aj[k]))M.aj[k]=rap?25:20;
+    $$('[data-mo]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mo===MO));
+    $$('.tt-an g').forEach((e,i)=>{const [g,T]=GR[i],c=cu(T),p=MO===1?pct(T,D):null;e.setAttribute('aria-pressed',c===T.length?'true':c?'mixed':'false');e.setAttribute('aria-label',g+(p===null?'':`, ${p} % de aciertos`));
+      e.classList.toggle('no',!c&&p===null);e.querySelector('.f').style.strokeDasharray=`${p??(c?c*100/T.length:100)} 200`;e.querySelector('.p').textContent=p===null?'':p+' %'});
+    const ce=$('.tt-ce>div');if(ce.dataset.n!==N+''){ce.dataset.n=N+'';ce.innerHTML=N.map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('');ce.querySelectorAll('button').forEach(b=>b.onclick=()=>{M.aj[k]=+b.dataset.n;guarda();ponTemas()})}
+    ce.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===M.aj[k]));
+    const tm=$('.tt-tm'),V=GR.find(([g])=>g===VE);if((tm.dataset.g||'')!==(VE||'')){tm.dataset.g=VE||'';tm.setAttribute('aria-label',VE?'Temas de '+VE:'Temas');tm.innerHTML=V?V[1].map(t=>{const p=pct([t],D);return `<button type="button" data-t="${t}">${t}${p===null?'':`<small>${p} %</small>`}</button>`}).join(''):'';
+      tm.querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=b.dataset.t,T=V[1];if(T.every(x=>SEL.has(x))&&T.length>1){T.forEach(x=>SEL.delete(x));SEL.add(t)}else{SEL.has(t)?SEL.delete(t):SEL.add(t);if(!T.some(x=>SEL.has(x)))T.forEach(x=>SEL.add(x))}ponTemas()})}
+    tm.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S.has(b.dataset.t)));
+    const A=GR.filter(([,T])=>cu(T)),ent=A.every(([,T])=>cu(T)===T.length);
+    $('.tt-tb span').innerHTML=(MO===0?'Todos los temas':MO===1?'Tus tres más flojos':E.length===1?esc(E[0]):!ent?E.length+' temas':A.length<3?A.map(x=>x[0]).join(' y ').replace(' y I',' e I'):A.length+' bloques')}
+  function modo(m){if(m===1&&!flojos(datos()))return h.aviso('Aún faltan respuestas para saberlo: al menos 20 en cuatro bloques.');MO=m;VE=null;SEL.clear();ponTemas()}
+  // El primer toque deja solo ese bloque; los siguientes suman. En uno ya elegido, primero enseña sus temas y después lo quita.
+  function toca(g){const T=GR.find(x=>x[0]===g)[1],con=()=>GR.filter(([,T])=>T.some(t=>SEL.has(t))),hay=MO===2&&T.some(t=>SEL.has(t));if(MO!==2){SEL.clear();MO=2}
+    if(hay&&VE===g){T.forEach(t=>SEL.delete(t));VE=con().pop()?.[0]||null}else{if(!hay)T.forEach(t=>SEL.add(t));VE=g}
+    if(!SEL.size||SEL.size===TEMAS.length)modo(0);else ponTemas()}
   // Lo que cae en el examen, por bloques, con tu porcentaje de aciertos.
   // «19 de 90»: lo que cae de cada bloque en el examen (Pedro, 18/12: «no se explica sola»).
   const examen=()=>`<h3 class="tt-h tt-exh">Lo que cae en el examen${pct(TEMAS)===null?'':'<span>Tus aciertos</span>'}</h3>`+bloques(Object.entries(BLOQUES).map(([g,T])=>{const p=pct(Object.keys(T));return [g,Object.values(T).reduce((a,x)=>a+x)+' de '+PREGUNTAS,pct(TEMAS)===null?null:p||0,p===null?'–':p+' %']}),'tt-ex');
@@ -73,28 +93,28 @@ export function crear(h){
   async function empiezaDemo(b){if(ocup)return;ocup=true;b.disabled=true;
     try{const {preguntas:qs}=await h.api('/demo');M.demo={tipo:'demo',modo:'practica',temas:[],qs,ord:qs.map(()=>[0,1,2].sort(()=>Math.random()-.5)),a:Array(qs.length).fill(null),i:0,vis:[],dud:[]};guarda();if(aqui())abre(M.demo)}
     catch(e){h.aviso(e.message);b.disabled=false}ocup=false}
-  function portada(){if(!h.acceso())return portadaDemo();vista='portada';const sim=ap==='sim',rap=ap==='rap',r=M[ap],N=rap?CUANTAS_RAP:CUANTAS(SEL.size),antes=[...M.d?.antes||[]].reverse();if(rap&&!N.includes(M.aj.nr))M.aj.nr=25;if(!rap&&!N.includes(M.aj.n))M.aj.n=20;
+  function portada(){if(!h.acceso())return portadaDemo();vista='portada';const sim=ap==='sim',rap=ap==='rap',r=M[ap],antes=[...M.d?.antes||[]].reverse();if(MO===1&&!flojos(datos()))MO=0;
     raiz(`<h2 class="sr">Test</h2><div class="seg" role="group" aria-label="Test">${[['sim','Simulacro'],['tema','Por temas'],['rap','Rápidas']].map(([k,t])=>`<button type="button" data-ap="${k}" class="${ap===k?'on':''}" aria-pressed="${ap===k}">${t}</button>`).join('')}</div>`+
     (sim?(r?medias(r):`<section class="tt-hr"><div>${ultima(antes)}</div><div class="tt-co"><button type="button" class="btn" id="ttEm">Empezar</button></div></section>${antes.length>1?linea(antes):''}${examen()}`)
-    :r?medias(r):`<div class="tt-pt"><aside class="tt-aj">${rap?'<p class="tt-su tt-ra">Las que falles vuelven al final.</p>':`<div class="tt-mo" data-aj="modo" role="group" aria-label="Modo">${[['practica','Práctica','Ves la respuesta al contestar'],['simulacro','Simulacro','No ves la respuesta hasta terminar']].map(([v,t,d])=>`<button type="button" data-v="${v}" aria-pressed="${M.aj.modo===v}"><i aria-hidden="true"></i><span>${t}<small>${d}</small></span></button>`).join('')}</div>`}<div class="tt-nu"><span>Preguntas</span>${interruptor(rap?'nr':'n',N.map(x=>[x,x]),'Cuántas preguntas')}</div>
-      <div class="tt-tb${SEL.size||rap?'':' no'}"><span role="status">${!SEL.size?(rap?'Todos los temas':'Elige los temas'):SEL.size===1?esc([...SEL][0]):SEL.size+' temas'}${SEL.size||rap?`<small>${rap?M.aj.nr:M.aj.n} preguntas</small>`:''}</span><button type="button" class="btn" id="ttEm" ${SEL.size||rap?'':'disabled'}>Empezar</button></div></aside>
-      <section class="tt-pn"><h3 class="tt-h">Temas${rap||pct(TEMAS)===null?'':'<span>Aciertos</span>'}</h3>${Object.entries(BLOQUES).map(bloque).join('')}</section></div>`));
+    :r?medias(r):ELI&&!rap?`<section class="tt-cv" aria-label="Cómo quieres hacerlo"><button type="button" class="tt-at" id="ttAtr" aria-label="Volver a los temas">${IZ}</button><div>${[['practica','Práctica','Ves la respuesta al contestar'],['simulacro','Simulacro','No ves la respuesta hasta terminar']].map(([v,t,d])=>`<button type="button" data-v="${v}">${t}<small>${d}</small></button>`).join('')}</div></section>`:`<div class="tt-pt"><aside class="tt-aj"><div class="tt-tb"><span role="status"></span><button type="button" class="btn" id="ttEm">Empezar</button></div></aside>
+      <section class="tt-pn" aria-label="Temas"><div class="tt-mt"><button type="button" data-mo="0">Un poco de todo</button><button type="button" data-mo="1">Lo que peor llevas</button></div>
+        <div class="tt-ar">${ANILLO}<div class="tt-ce"><div role="group" aria-label="Cuántas preguntas"></div>preguntas</div></div><div class="tt-tm" role="group"></div></section></div>`));
     if(M.d)gira=false;const re=s=>{const y=scrollY;portada();scrollTo(0,y);$(s)?.focus({preventScroll:true})},con=(a,f)=>$$(`[${a}]`).forEach(b=>b.onclick=()=>f(b.getAttribute(a),b));
-    con('data-ap',k=>{ap=k;re(`[data-ap=${k}]`);scrollTo(0,0)});con('data-v',(v,b)=>{const k=b.closest('[data-aj]').dataset.aj;M.aj[k]=k[0]==='n'?+v:v;guarda();re(`[data-aj=${k}] [data-v="${v}"]`)});
-    con('data-g',g=>{ABR.has(g)?ABR.delete(g):ABR.add(g);re(`[data-g="${g}"]`)});con('data-to',g=>{const T=Object.keys(BLOQUES[g]),q=T.every(t=>SEL.has(t));T.forEach(t=>q?SEL.delete(t):SEL.add(t));re(`[data-to="${g}"]`)});con('data-t',t=>{SEL.has(t)?SEL.delete(t):SEL.add(t);re(`[data-t="${t}"]`)});
-    const e=$('#ttEm');if(e)e.onclick=()=>rap?rapidas(e):empieza(e,sim);if(!r)return;
+    con('data-ap',k=>{ap=k;ELI=false;re(`[data-ap=${k}]`);scrollTo(0,0)});
+    if($('.tt-an')){$$('.tt-an g').forEach(e=>{e.onclick=()=>toca(e.dataset.g);e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();toca(e.dataset.g)}}});con('data-mo',m=>modo(+m));ponTemas()}
+    const e=$('#ttEm');if(e)e.onclick=()=>rap?rapidas(e):sim?empieza(e,true):(ELI=true,re('[data-v]'));con('data-v',(v,b)=>{M.aj.modo=v;empieza(b,false)});const at=$('#ttAtr');if(at)at.onclick=()=>{ELI=false;re('#ttEm')};if(!r)return;
     $('#ttSigue').onclick=()=>abre(r);const d=$('#ttTira');d.onclick=()=>{if(!d.dataset.s){d.dataset.s=1;d.textContent='¿Descartar?';return}delete M[ap];guarda();portada()}}
   async function empieza(b,sim){if(ocup)return;ocup=true;b.disabled=true;
-    const aj={...M.aj},temas=sim?[]:TEMAS.filter(t=>SEL.has(t));
+    const aj={...M.aj},temas=sim?[]:elegidos();
     try{const r=await h.api('/empezar',sim?{tipo:'sim'}:{tipo:'tema',temas,n:aj.n}),n=r.preguntas.length;
       const x={id:r.id,tipo:sim?'sim':'tema',modo:sim?'simulacro':aj.modo,temas,qs:r.preguntas,ord:r.preguntas.map(()=>[0,1,2].sort(()=>Math.random()-.5)),a:Array(n).fill(null),i:0,vis:[],dud:[],...(sim&&{s:MINUTOS*60})};
-      M[x.tipo]=x;SEL.clear();guarda();if(aqui())abre(x)}
+      M[x.tipo]=x;SEL.clear();MO=0;VE=null;ELI=false;guarda();if(aqui())abre(x)}
     catch(e){h.aviso(e.message);b.disabled=false}ocup=false}
 
   // ----- Rápidas: se responde, se ve la buena y pasa sola. Las falladas vuelven al final hasta acertarlas. No se guardan a medias.
   let RP=null;
-  async function rapidas(b){if(ocup)return;ocup=true;b.disabled=true;const temas=TEMAS.filter(t=>SEL.has(t)),n=M.aj.nr;
-    try{const r=await h.api('/rapidas',{temas,n});RP={temas,qs:r.preguntas,cola:r.preguntas.map((_,i)=>i),v:{},ord:[0,1,2]};if(aqui()){vista='rap';otra()}}
+  async function rapidas(b){if(ocup)return;ocup=true;b.disabled=true;const temas=MO?elegidos():[],n=M.aj.nr;
+    try{const r=await h.api('/rapidas',{temas,n,peor:MO===1});RP={temas,qs:r.preguntas,cola:r.preguntas.map((_,i)=>i),v:{},ord:[0,1,2]};if(aqui()){vista='rap';otra()}}
     catch(e){h.aviso(e.message);b.disabled=false}ocup=false}
   const RAP=()=>RP.qs[RP.cola[0]],bien=()=>RP.qs.filter(q=>RP.v[q.id]===1).length;
   function otra(){if(!RP.cola.length)return finRap();RP.ya=null;RP.ord=[0,1,2].sort(()=>Math.random()-.5);pintaRap();scrollTo(0,0)}
@@ -107,7 +127,7 @@ export function crear(h){
   function elige(o){const q=RAP(),ok=o===q.c;RP.ya=o;if(!(q.id in RP.v))RP.v[q.id]=ok?1:0;pintaRap();RP.t=setTimeout(sigue,ok?450:1800)}
   function sigue(){clearTimeout(RP?.t);if(!RP||vista!=='rap'||RP.ya===null)return;const i=RP.cola.shift();if(RP.ya!==RP.qs[i].c)RP.cola.push(i);otra()}
   function apunta(){if(RP&&Object.keys(RP.v).length){M.vr={...M.vr,...RP.v};guarda()}enviaRap()}
-  async function enviaRap(){if(enviaRap.va||!M.vr)return;enviaRap.va=true;const v=M.vr;try{await h.api('/rapidas/vistas',{v});if(M.vr===v)delete M.vr;guarda()}catch(e){if(e.estado===400){delete M.vr;guarda()}}enviaRap.va=false}
+  async function enviaRap(){if(enviaRap.va||!M.vr)return;enviaRap.va=true;const v=M.vr;try{await h.api('/rapidas/vistas',{v});if(M.vr===v)delete M.vr;guarda();refresca()}catch(e){if(e.estado===400){delete M.vr;guarda()}}enviaRap.va=false}
   function dejaRap(){apunta();clearTimeout(RP.t);RP=null;deja();portada();scrollTo(0,0)}
   function finRap(){apunta();vista='fin';const n=RP.qs.length,b=bien(),mal=RP.qs.filter(q=>RP.v[q.id]===0);
     raiz(`<button type="button" class="tt-vu" id="ttVolver">${IZ}Volver a Test</button><section class="tt-hr"><div>${cifra(String(b),true)}<p class="tt-su">de ${n} a la primera</p></div><div class="tt-co"><button type="button" class="btn" id="ttEm">Otras ${n}</button></div></section>

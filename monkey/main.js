@@ -1,29 +1,29 @@
 import '../texto.js?v=1797101773';
-import {DEFAULT_CONFIG,topeDe,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,diasDeEstudio,shiftEffective} from './core.js?v=1797975529';
-import {openMonkeyDB,getAll,repasosDesde,getAllPorTandas,getOne,putOne,cambiarFilas,guardarEdicion,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,logOperation,recordIncident,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock,getAllEmpaquetado,empaquetar} from './storage.js?v=1797975529';
-import * as drive from './drive.js?v=1797975529';
-import {createSync} from './sync.js?v=1797975529';
-import {crearColeccion} from './coleccion.js?v=1797975529';
-import {crearSesion} from './sesion.js?v=1797975529';
-import * as Comprobar from './comprobar.js?v=1797975529';
-import * as Plan from './plan.js?v=1797975529';
-import {mazoOscuro,cssDeDia,htmlDeDia} from './colores.js?v=1797975529';
-import {ficha,fichaCss,letraFicha,cargaLetra} from './ficha.js?v=1797975529';
-import {datos as datosLarga,monta as montaLarga,tecla as teclaLarga,olvida as olvidaLarga} from './larga.js?v=1797975529';
-import {motor,estudioCss} from './estudio.js?v=1797975529';
-import {allocateDay,repartirTecho,countPending,buildForecast,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad,partesNuevas} from './planner.js?v=1797975529';
-import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1797975529';
-import {prepararReparto,metaJulio,previsionCarga} from './reparto.js?v=1797975529';
-import {parseSearch,searchCards,prepararTexto,normalizeSearch} from './search.js?v=1797975529';
-import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1797975529';
-import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1797975529';
-import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1797975529';
-import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows,CARD_PROGRESS_FIELDS} from './backup.js?v=1797975529';
-import {sha256 as sha256hex} from './zip-reader.js?v=1797975529';
-import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES,miaDe,encoge,MIAS} from './media-utils.js?v=1797975529';
-import {analyzeHtml,analyzeFields,apariciones,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1797975529';
-import {APARTADAS} from './apartadas.js?v=1797975529';
-import {ponerMazo,ponerseAlDia,rellenar,faltaTexto,mazosPuestos,revisarAlAbrir,heredar,mudadas} from './plataforma.js?v=1797975529';
+import {DEFAULT_CONFIG,topeDe,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,diasDeEstudio,shiftEffective} from './core.js?v=1798022128';
+import {openMonkeyDB,avisoPestanas,getAll,repasosDesde,getAllPorTandas,getOne,putOne,cambiarFilas,guardarEdicion,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,logOperation,recordIncident,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock,getAllEmpaquetado} from './storage.js?v=1798022128';
+import * as drive from './drive.js?v=1798022128';
+import {createSync} from './sync.js?v=1798022128';
+import {crearColeccion} from './coleccion.js?v=1798022128';
+import {crearSesion} from './sesion.js?v=1798022128';
+import * as Comprobar from './comprobar.js?v=1798022128';
+import * as Plan from './plan.js?v=1798022128';
+import {mazoOscuro,cssDeDia,htmlDeDia} from './colores.js?v=1798022128';
+import {ficha,fichaCss,letraFicha,cargaLetra} from './ficha.js?v=1798022128';
+import {datos as datosLarga,monta as montaLarga,tecla as teclaLarga,olvida as olvidaLarga} from './larga.js?v=1798022128';
+import {motor,estudioCss} from './estudio.js?v=1798022128';
+import {allocateDay,repartirTecho,countPending,buildForecast,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad,partesNuevas} from './planner.js?v=1798022128';
+import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1798022128';
+import {prepararReparto,metaJulio,previsionCarga} from './reparto.js?v=1798022128';
+import {parseSearch,searchCards,prepararTexto,normalizeSearch} from './search.js?v=1798022128';
+import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1798022128';
+import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1798022128';
+import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1798022128';
+import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows,CARD_PROGRESS_FIELDS} from './backup.js?v=1798022128';
+import {sha256 as sha256hex} from './zip-reader.js?v=1798022128';
+import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES,miaDe,encoge,MIAS} from './media-utils.js?v=1798022128';
+import {analyzeHtml,analyzeFields,apariciones,applyCorrections,correctFields,groupIssues,loadSpell,BASE_WHITELIST,tokenizeHtml,setVocabulario,contarVocabulario} from './spell.js?v=1798022128';
+import {APARTADAS} from './apartadas.js?v=1798022128';
+import {ponerMazo,ponerseAlDia,rellenar,faltaTexto,mazosPuestos,revisarAlAbrir,heredar,mudadas,cerrado} from './plataforma.js?v=1798022128';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -49,17 +49,25 @@ let spellReview={items:[],open:'',filter:'',loading:false,error:'',token:0,busy:
 let spellWorker=null,spellWorkerSeq=0,spellWorkerFailed=false;
 const spellWorkerPending=new Map();
 
+// La colección se lee una vez y se queda en memoria: al ir a Hoy y volver, Monkey está listo al momento (22/12; antes se leía entera cada vez).
+// Se vuelve a leer si otra pestaña ha escrito (avisoPestanas) o si se salió a medias de una importación.
+let datos=null;
+function traeDatos(user){if(datos?.user===user&&!datos.vieja)return datos.p;const yo=datos={user};
+  yo.p=(async()=>{if(!db||dbUser!==user){if(db)db.close();mediaUrlCache.clear();mediaUrlBytes=0;mediaByNameLen=-1;db=await openMonkeyDB(user);dbUser=user;avisoPestanas(db,()=>{if(datos)datos.vieja=true;});db.onclose=()=>{if(!root)db=datos=null;};/* el móvil puede cerrar la base en segundo plano */}
+    await withProfileLock(db,'maintenance',()=>recoverInterruptedImports(db));await loadCache(true);historial=traerHistorial().catch(e=>console.warn('[Monkey] historial',e));})();
+  yo.p.catch(()=>{if(datos===yo)datos=null;});return yo.p;}
+// La web la llama al rato de abrirse, sin pintar nada: así, al entrar en Monkey, ya está leído.
+export async function adelanta(){const ctx=window.MonkeyContext?.()||{};if(!root&&!datos&&ctx.pid)await traeDatos(scopedUser(ctx));}
 export async function mount(target){
   if(root&&root!==target)unmount();root=target;const ctx=window.MonkeyContext?.()||{};const user=scopedUser(ctx);
   if(!letraFicha)cargaLetra();
   if(!(db&&dbUser===user))pintarFoto(user);
-  if(!db||dbUser!==user){if(db)db.close();mediaUrlCache.clear();mediaUrlBytes=0;mediaByNameLen=-1;db=await openMonkeyDB(user);dbUser=user;}
   // Register the existing site worker (the same file used by Firebase Messaging) so its app-shell cache is available offline.
   if('serviceWorker' in navigator){const workerUrl=new URL('../firebase-messaging-sw.js',import.meta.url);navigator.serviceWorker.register(workerUrl,{updateViaCache:'none'}).catch(e=>console.warn('[Monkey] No se pudo activar la caché offline:',e));}
-  await withProfileLock(db,'maintenance',()=>recoverInterruptedImports(db));await loadCache(true);historial=traerHistorial().catch(e=>console.warn('[Monkey] historial',e));await migrarPlan();if(cache.settings.needsRecount)await recountEffective().catch(e=>console.warn('[Monkey] recuento',e));if(cache.settings.needsStrictCap){await capStrict().catch(e=>console.warn('[Monkey] tope estricto',e));await coleccion.ajustar({needsStrictCap:false});}if(!cache.settings.cap16V1){await capLongIntervals().catch(e=>console.warn('[Monkey] tope 16 días',e));await coleccion.ajustar({cap16V1:true});}if(cache.settings.needsRebalance)await rebalanceAll().catch(e=>console.warn('[Monkey] reparto',e));loadUndo();let resume=null;try{resume=sessionStorage.getItem(studyKey2());}catch(e){}view='library';startSyncWhenReady();dailyCleanup().catch(()=>{});cargarOrdenTemas().catch(e=>console.warn('[Monkey] orden de temas',e));pintarErratas();setTimeout(()=>{const f=()=>contarErratas().catch(e=>console.warn('[Monkey] erratas',e));window.requestIdleCallback?requestIdleCallback(f,{timeout:20000}):f();},6000);requestPersistentStorage().catch(()=>{});render();{const p=window.MK_PENDIENTE;window.MK_PENDIENTE=null;if(p&&view==='library'){const b=[...root.querySelectorAll('[data-action]')].find(x=>x.dataset.action===p.a&&(x.dataset.id||'')===p.id);b?.click();}}if(drive.configured())drive.load().then(ok=>{if(!ok||!root)return;if(view==='library'||view==='settings')renderView();driveWork().catch(driveFail);});if(resume&&(resume.startsWith('bloque:')||cache.decks.some(d=>d.id===resume&&!d.deletedAt)))startStudy(resume).catch(showError);window.MonkeyUnmount=unmount;window.MonkeyRoot=()=>root;
+  await traeDatos(user);if(root!==target){if(!target.isConnected)return;root=target;}/* se salió y se volvió mientras se leía */await migrarPlan();if(cache.settings.needsRecount)await recountEffective().catch(e=>console.warn('[Monkey] recuento',e));if(cache.settings.needsStrictCap){await capStrict().catch(e=>console.warn('[Monkey] tope estricto',e));await coleccion.ajustar({needsStrictCap:false});}if(!cache.settings.cap16V1){await capLongIntervals().catch(e=>console.warn('[Monkey] tope 16 días',e));await coleccion.ajustar({cap16V1:true});}if(cache.settings.needsRebalance)await rebalanceAll().catch(e=>console.warn('[Monkey] reparto',e));loadUndo();let resume=null;try{resume=sessionStorage.getItem(studyKey2());}catch(e){}view='library';startSyncWhenReady();dailyCleanup().catch(()=>{});cargarOrdenTemas().catch(e=>console.warn('[Monkey] orden de temas',e));pintarErratas();setTimeout(()=>{const f=()=>contarErratas().catch(e=>console.warn('[Monkey] erratas',e));window.requestIdleCallback?requestIdleCallback(f,{timeout:20000}):f();},6000);requestPersistentStorage().catch(()=>{});render();{const p=window.MK_PENDIENTE;window.MK_PENDIENTE=null;if(p&&view==='library'){const b=[...root.querySelectorAll('[data-action]')].find(x=>x.dataset.action===p.a&&(x.dataset.id||'')===p.id);b?.click();}}if(drive.configured())drive.load().then(ok=>{if(!ok||!root)return;if(view==='library'||view==='settings')renderView();driveWork().catch(driveFail);});if(resume&&(resume.startsWith('bloque:')||cache.decks.some(d=>d.id===resume&&!d.deletedAt)))startStudy(resume).catch(showError);window.MonkeyUnmount=unmount;window.MonkeyRoot=()=>root;
   if(typeof MutationObserver!=='undefined'&&!rootObserver){rootObserver=new MutationObserver(()=>{if(root&&!root.isConnected)unmount();});rootObserver.observe(document.documentElement,{childList:true,subtree:true});}
 }
-function unmount(){histPushed=false;ignorePop=0;if(sync){const s=sync;sync=null;s.flushNow().finally(()=>s.stop());}clearTimeout(syncWait);discardEditorMedia().catch(()=>{});clearTimeout(plataformaT);if(waitTimer)clearTimeout(waitTimer);waitTimer=null;importAbort?.abort();importState=null;for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];if(root&&rootBound){root.removeEventListener('click',onClick);root.removeEventListener('change',onChange);root.removeEventListener('focusout',rememberEditorField);root.removeEventListener('dragover',onDragOver);root.removeEventListener('dragleave',onDragLeave);root.removeEventListener('drop',onDrop);root.removeEventListener('pointerdown',onDeckPointerDown);root.removeEventListener('contextmenu',onDeckContext);}rootBound=false;root=null;currentCard=null;sesion.cerrar();view='library';previewCard=null;previewRevealed=false;previewList=[];previewDeckName='';}
+function unmount(){histPushed=false;ignorePop=0;if(sync){const s=sync;sync=null;s.flushNow().finally(()=>s.stop());}clearTimeout(syncWait);discardEditorMedia().catch(()=>{});clearTimeout(plataformaT);if(waitTimer)clearTimeout(waitTimer);waitTimer=null;importAbort?.abort();if(importState&&datos)datos.vieja=true;importState=null;for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];if(root&&rootBound){root.removeEventListener('click',onClick);root.removeEventListener('change',onChange);root.removeEventListener('focusout',rememberEditorField);root.removeEventListener('dragover',onDragOver);root.removeEventListener('dragleave',onDragLeave);root.removeEventListener('drop',onDrop);root.removeEventListener('pointerdown',onDeckPointerDown);root.removeEventListener('contextmenu',onDeckContext);}rootBound=false;root=null;currentCard=null;sesion.cerrar();view='library';previewCard=null;previewRevealed=false;previewList=[];previewDeckName='';}
 // Al abrir (rapido) se pinta con las respuestas del último día; el historial entero, que tardaba tanto como todo lo demás, llega justo
 // después. Quien lo necesite completo («Tu plan») espera a «historial».
 let historial=Promise.resolve();
@@ -69,13 +77,15 @@ async function traerHistorial(){const d=db,quieto=()=>new Promise(r=>window.requ
     const hoy=todayReviews(null).length;cache.reviews=mergeActiveRows(base,gen,{activeGens:new Set(g?.value||[]),activeIds:new Set(a?.value||[]),store:'reviews'});cache.historialCompleto=true;
     if(root&&(view==='statistics'||view==='library'&&todayReviews(null).length!==hoy))renderView();return;}}
 async function loadCache(rapido=false){
-  const [decks,cards,notes,media,daily,settings,active,activeGens,gd,gn,gc,gs,gDaily,tombstones]=await Promise.all([getAll(db,'decks'),getAll(db,'cards'),getAll(db,'notes'),getAll(db,'media'),getAll(db,'daily'),getOne(db,'settings','config'),getOne(db,'meta','activeCollectionIds'),getOne(db,'meta','activeGenerationIds'),getAll(db,'generationDecks'),getAllEmpaquetado(db,'generationNotes'),getAllEmpaquetado(db,'generationCards'),getAll(db,'generationSettings'),getAll(db,'generationDaily'),getAll(db,'tombstones')]);
-  const [baseReviews,generatedReviews,baseTemplates,generatedTemplates]=await Promise.all([rapido?repasosDesde(db,Date.now()-26*36e5):getAll(db,'reviews'),rapido?[]:getAll(db,'generationReviews'),getAll(db,'templates'),getAll(db,'generationTemplates')]);
-  const ids=new Set(active?.value||[]),gens=new Set(activeGens?.value||[]),demo=Object.entries(await mazosPuestos(db)).find(([,p])=>p.demo)?.[0],aparte=c=>c.source==='anki'&&c.collectionId!==demo&&APARTADAS.has(String(c.sourceCardId));
+  const [decks,cards,notes,media,daily,settings,active,activeGens,gd,gn,gc,gs,gDaily,tombstones,baseReviews,generatedReviews,baseTemplates,generatedTemplates]=await Promise.all([getAll(db,'decks'),getAll(db,'cards'),getAll(db,'notes'),getAll(db,'media'),getAll(db,'daily'),getOne(db,'settings','config'),getOne(db,'meta','activeCollectionIds'),getOne(db,'meta','activeGenerationIds'),getAll(db,'generationDecks'),getAllEmpaquetado(db,'generationNotes'),getAllEmpaquetado(db,'generationCards'),getAll(db,'generationSettings'),getAll(db,'generationDaily'),getAll(db,'tombstones'),
+    rapido?repasosDesde(db,Date.now()-26*36e5):getAll(db,'reviews'),rapido?[]:getAll(db,'generationReviews'),getAll(db,'templates'),getAll(db,'generationTemplates')]);
+  const ids=new Set(active?.value||[]),gens=new Set(activeGens?.value||[]),P=await mazosPuestos(db),demo=Object.keys(P).find(k=>P[k].demo),suyos=Object.keys(P).some(k=>k!==demo),
+    sinAcceso=c=>!!cache.cerrado&&c.source==='anki'&&c.collectionId!==demo&&!!P[c.collectionId],aparte=c=>c.source==='anki'&&c.collectionId!==demo&&APARTADAS.has(String(c.sourceCardId))||sinAcceso(c);
+  cache.cerrado=suyos?await cerrado(db):'';   // sin acceso a los mazos del temario se apartan: no se ven ni salen a estudiar, pero siguen guardados y sincronizando
   cache.decks=mergeActiveRows(decks,gd,{activeGens:gens,activeIds:ids,store:'decks'});cache.notes=mergeActiveRows(notes,gn,{activeGens:gens,activeIds:ids,store:'notes'});{const L=mergeActiveRows(cards,gc,{activeGens:gens,activeIds:ids,store:'cards'});cache.apartadas=L.filter(aparte);cache.cards=cache.apartadas.length?L.filter(c=>!aparte(c)):L;
     const quedan=new Set(cache.cards.filter(c=>!c.deletedAt).map(c=>c.deckId));cache.mazosAparte=new Set(cache.apartadas.map(c=>c.deckId).filter(id=>!quedan.has(id)));}
   cache.reviews=mergeActiveRows(baseReviews,generatedReviews,{activeGens:gens,activeIds:ids,store:'reviews'});cache.historialCompleto=!rapido;cache.templates=mergeActiveRows(baseTemplates,generatedTemplates,{activeGens:gens,activeIds:ids,store:'templates'});cache.media=media.filter(x=>!ids.size||ids.has(x.collectionId)||x.collectionId==='manual'||x.collectionId===MIAS);cache.driveFiles=(await getOne(db,'settings','driveFiles'))?.value||{};cache.driveLocal=(await getOne(db,'settings','driveLocal'))?.value||{applied:{},out:{},rm:{}};cache.tombstones=tombstones.filter(x=>!x.undone).sort((a,b)=>b.deletedAt-a.deletedAt);const dailyMap=new Map();for(const x of gDaily)if(gens.has(x.generation)&&(!ids.size||ids.has(x.collectionId)))dailyMap.set(x.day,x);for(const x of daily)dailyMap.set(x.day,x);cache.daily=[...dailyMap.values()].sort((a,b)=>a.day.localeCompare(b.day));const genConfig=gs.find(x=>gens.has(x.generation)&&x.key==='config');cache.settings=migrateSettings({...DEFAULT_CONFIG,...(settings?.value||genConfig?.value||{}),week:{...DEFAULT_CONFIG.week,...(settings?.value?.week||genConfig?.value?.week||{})}});cache.settings.capacityTarget=Infinity;cache.settings.capacityAdaptive=Infinity;topeVerde();/* sin tope de repasos (2/12) */cache.observedCosts=estimateObservedCosts(cache.daily,{weekFactors:cache.settings.week});cache.activeCollections=[...ids];
-  {const P=await mazosPuestos(db);cache.plataforma=new Set(Object.keys(P));cache.demo=Object.keys(P).find(k=>P[k].demo)||null;}
+  cache.plataforma=new Set(Object.keys(P));cache.demo=demo||null;
   cache.remoteDaily=remoteDailySum((await getOne(db,'settings','syncDaily'))?.value);sync?.schedule();
   rutasTarjetas();
   empaquetarLuego();
@@ -83,11 +93,12 @@ async function loadCache(rapido=false){
 // Las de Monkey y las apartadas: para sincronizar y poner al día los mazos, que si no las darían por perdidas.
 let todasDe=null,todasL=[];function todasLasCartas(){if(!cache.apartadas.length)return cache.cards;if(todasDe!==cache.cards){todasDe=cache.cards;todasL=[...cache.cards,...cache.apartadas];}return todasL;}
 const cacheEntera=Object.create(cache,{cards:{get:todasLasCartas}});
-// Copia rápida de la colección (decenas de MB): bloquea la pantalla un rato, así que se hace al salir de la web o tras medio minuto en la
-// biblioteca. Antes, a los 4 s de abrir, coincidía con pulsar «Estudiar» (17/12).
-let empaquetarT=0;
-function empaquetarLuego(){clearTimeout(empaquetarT);let quieto=0;const va=()=>{quieto=view==='library'?quieto+1:0;if(quieto>7)empaquetarYa();else empaquetarT=setTimeout(va,4000);};empaquetarT=setTimeout(va,4000);}
-function empaquetarYa(){if(!empaquetarT)return;clearTimeout(empaquetarT);empaquetarT=0;if(db)empaquetar(db).catch(e=>console.warn('[Monkey] copia rápida',e));}
+// Copia rápida de la colección: se rehace en un worker, a los 4 s de leer o cambiar la colección y al salir de la web. Antes la hacía la
+// pantalla tras medio minuto en la biblioteca: si se entraba a estudiar no se rehacía, y abrir tardaba el doble (22/12).
+let empaquetarT=0,empaquetador=null;
+function empaquetarLuego(){clearTimeout(empaquetarT);empaquetarT=setTimeout(empaquetarYa,4000);}
+function empaquetarYa(){clearTimeout(empaquetarT);if(!db||empaquetador||typeof Worker==='undefined')return;const w=empaquetador=new Worker(new URL('./empaqueta-worker.js?v=1798022128',import.meta.url),{type:'module'}),fin=x=>{w.terminate();empaquetador=null;if(x)console.warn('[Monkey] copia rápida',x);};
+  w.onmessage=e=>fin(e.data.error);w.onerror=e=>fin(e.message||'error');w.postMessage(db.name);}
 const topeVerde=()=>setTopeVerde(maxGap());
 // Ruta de mazos de cada tarjeta («Tema 18::Extensión»): depende de los nombres y del árbol de mazos.
 function rutasTarjetas(){const deckById=new Map(cache.decks.map(d=>[d.id,d]));for(const c of cache.cards){const p=[];let d=deckById.get(c.deckId),guard=0;while(d&&guard++<30){p.unshift(d.name);d=deckById.get(d.parentId);}c.deckPath=p.join('::');c.deckName=c.deckPath;}}
@@ -279,7 +290,7 @@ function libraryHTML(){treeSnapshot=buildTree(cache.decks.filter(d=>!d.deletedAt
   const rows=treeRows(temario?B[0]:treeSnapshot.filter(d=>!esDemo(d)));
   // Quien no tiene los mazos del temario ve las tres puertas cerradas, con «Próximamente» (Pedro, 17/12). Solo en Madrid y, si hay mazos, cuando ya se sabe cuáles son del temario.
   const puertas=temario||(!window.MonkeyContext?.()?.scope&&(!rows||Object.keys(ordenTemas).length))?`${temario||!veoDemo()?'':demoHTML()}<div class="mk-puertas">${(P=>[1,2,3].map(i=>puertaHTML(i,temario?B[i].length:0,P?.[i])).join(''))(!temario&&veoDemo()&&puertasDemo())}</div>`:'';
-  return `${alumno()?'<p class="mk-notice mk-alumno">Estás viendo Monkey como un alumno sin el temario. Nada de esto toca tu Monkey. <button class="mk-link" data-action="alumno">Volver a mi Monkey</button></p>':''}${erratasHTML()}${driveNoticeHTML()}${aviso}${mezcla}${temario&&rows?caras(puertas,rows):`${temario||rows?totalHTML(0,''):''}${puertas}${rows?`<div class="mk-deck-list">${rows}</div>`:''}`}${temario||rows?'':`<div class="mk-empty"><h3>${puertas?'Todavía no tienes mazos propios':'No hay mazos todavía'}</h3><button class="mk-primary" data-action="import">Importar mazo</button></div>`}${pie}`;}
+  return `${alumno()?'<p class="mk-notice mk-alumno">Estás viendo Monkey como un alumno sin el temario. Nada de esto toca tu Monkey. <button class="mk-link" data-action="alumno">Volver a mi Monkey</button></p>':''}${cerradoHTML()}${erratasHTML()}${driveNoticeHTML()}${aviso}${mezcla}${temario&&rows?caras(puertas,rows):`${temario||rows?totalHTML(0,''):''}${puertas}${rows?`<div class="mk-deck-list">${rows}</div>`:''}`}${temario||rows?'':`<div class="mk-empty"><h3>${puertas?'Todavía no tienes mazos propios':'No hay mazos todavía'}</h3><button class="mk-primary" data-action="import">Importar mazo</button></div>`}${pie}`;}
 // Solo si ya tiene mazos del temario (con las puertas cerradas, todo junto como antes). Con tus mazos y los de cada persona, dos caras como un cuaderno: el temario (las puertas) y «Tus mazos» (Pedro, 18/12).
 let cara='temario';try{cara=localStorage.getItem('mk-cara')==='propios'?'propios':'temario';}catch{}
 // La hoja se da la vuelta: la cara de ahora gira hasta ponerse de canto, se cambia y la otra termina el giro.
@@ -315,6 +326,9 @@ function totalHTML(n,titulo){const c=dueCountsFor(scopeCon('bloque:'+n));
 // ahí mismo (window.abreSus, de index.html), con Tarjetas elegido.
 const pagoDemo=grande=>window.abreSus?(grande?`<section class="mk-pg"><h3>Sigue con todo el temario</h3><p>Todos los mazos del temario en Monkey, y los de los temas nuevos sin pagar más.</p><p class="mk-pgp"><b>9,90&nbsp;€</b> al mes · IVA incluido · Baja cuando quieras</p><button type="button" class="mk-primary mk-b-ir" data-action="pagar">Ver planes</button></section>`
   :`<button type="button" class="mk-pga" data-action="pagar"><span>Desbloquear todo el temario<small>Todos los mazos, con las tarjetas de cada tema</small></span><b>9,90&nbsp;€/mes</b><span aria-hidden="true">›</span></button>`):'';
+// Se acabó el acceso a los mazos del temario, o lleva 30 días sin conexión: están guardados, con su progreso (Pedro, 23/12).
+const cerradoHTML=()=>!cache.cerrado?'':cache.cerrado==='conexion'?'<section class="mk-pg" role="status"><h3>Conéctate para seguir</h3><p>Llevas 30 días sin conexión. Tus mazos del temario y tu progreso están guardados y vuelven en cuanto te conectes.</p></section>'
+  :`<section class="mk-pg" role="status"><h3>Tus mazos están guardados</h3><p>Ya no tienes acceso a los mazos del temario. Tu progreso se conserva: si vuelves, sigues donde lo dejaste.</p>${window.susAbierta?.()?'<button type="button" class="mk-primary mk-b-ir" data-action="pagar">Ver planes</button>':''}</section>`;
 // Arriba, donde con el temario sale «Estudiar» (Pedro, 18/12), y con el mismo aspecto.
 function demoHTML(){revisarDemo().catch(e=>console.warn('[Monkey] demo:',e));const d=mazoDemo(),ir=(a,t='Probar demo')=>`<button class="mk-primary mk-b-ir" ${a}>${t}</button>`;
   if(!d){const n=demoDe?Object.keys(demoDe).length:80;return `<div class="mk-b-total mk-demo"><b>${n}</b><span class="hoy">para hoy</span><div class="mk-b-n">${countsSpans({new:n,learning:0,review:0})}</div>${ir('data-action="demo"')}</div>`+pagoDemo(false);}
@@ -359,7 +373,7 @@ async function probarDemo(b){if(b.disabled)return;b.disabled=true;const texto=b.
     if(m)await startStudy(m.id);else renderView();}
   finally{b.disabled=false;if(b.isConnected)b.textContent=texto;}}
 function puertaHTML(n,hay,demo){const c=hay?dueCountsFor(scopeCon('bloque:'+n)):demo||null;
-  return `<button class="mk-puerta" data-action="bloque" data-id="${n}"${hay?'':' disabled'}><span class="ic" aria-hidden="true"><canvas data-puerta="${n}"></canvas></span><span class="tx"><b>${BLOQUES[n]}</b>${c?`<span class="mk-b-n">${countsSpans(c)}</span>`:'<small>Próximamente</small>'}</span>${c?`<strong>${sumaC(c)}</strong>`:''}</button>`;}
+  return `<button class="mk-puerta" data-action="bloque" data-id="${n}"${hay?'':' disabled'}><span class="ic" aria-hidden="true"><canvas data-puerta="${n}"></canvas></span><span class="tx"><b>${BLOQUES[n]}</b>${c?`<span class="mk-b-n">${countsSpans(c)}</span>`:`<small>${cache.cerrado?'Guardado':'Próximamente'}</small>`}</span>${c?`<strong>${sumaC(c)}</strong>`:''}</button>`;}
 function flattenDeckTree(nodes){return nodes.flatMap(d=>[d.id,...flattenDeckTree(d.children||[])]);}
 // Los mazos del temario van por bloques y en el orden de las bases (temario/mazos/indice.json); los demás, detrás y como siempre.
 let ordenTemas={};try{ordenTemas=JSON.parse(localStorage.getItem('mk-orden-temas')||'{}')||{};}catch{}
@@ -823,7 +837,7 @@ const apiMazos={mazos:()=>window.MonkeyMazos(''),lista:sk=>window.MonkeyMazos('/
 let pausaHasta=0,pausaN=0;const enPausa=()=>Date.now()<pausaHasta,sinPausa=()=>{pausaHasta=pausaN=0;},pausa=()=>{pausaHasta=Date.now()+Math.min(60,2**pausaN++)*6e4;};
 if(typeof addEventListener==='function')addEventListener('online',sinPausa);
 const sePide=cards=>!!window.MonkeyMazos&&cards.length>0&&!enPausa();
-function trae(cards){const d=db;return rellenar(d,apiMazos,cards,new Map(cache.notes.map(n=>[n.id,n]))).then(r=>{sinPausa();if(d===db)cache.media.push(...r.fotos);if(r.tope)toast('Hoy ya has recibido 700 tarjetas nuevas. Mañana, más.');return r;},e=>{pausa();throw e;});}
+function trae(cards){const d=db;return rellenar(d,apiMazos,cards,new Map(cache.notes.map(n=>[n.id,n]))).then(r=>{sinPausa();if(d===db)cache.media.push(...r.fotos);empaquetarLuego();if(r.tope)toast('Hoy ya has recibido 700 tarjetas nuevas. Mañana, más.');return r;},e=>{pausa();throw e;});}
 // Un lote cada vez. Las próximas de la sesión van siempre delante de las de la reserva.
 let proximas=[];
 function pideTexto(cards){if(trayendo)return trayendo;const L=[...new Set([...proximas.filter(faltaTexto),...cards])].slice(0,60);if(!sePide(L))return null;return trayendo=trae(L).finally(()=>{trayendo=null;});}
@@ -859,6 +873,7 @@ async function alDiaPlataforma(){clearTimeout(plataformaT);if(!root||!db||!windo
   try{r=await ponerseAlDia(d,apiMazos,todasLasCartas(),{deviceId:device,turno:f=>withProfileLock(d,'maintenance',f),sigue:()=>d===db&&view==='library'&&!busy,paso:(i,n)=>avisaMazos(n>1?`Actualizando mazos: ${i} de ${n}`:'Actualizando mazos',true)});}
   catch(e){pausa();luego();if(d===db)avisaMazos(MAZOS_FALLO);throw e;}
   if(d!==db)return;const {hechos,quedan,acceso,todo,fallo}=r;if(todo)try{localStorage.setItem('mk-dueno',window.MonkeyContext?.()?.pid||'');}catch{}if(!acceso)try{localStorage.setItem('mk-mazos-no',yo);}catch{}
+  if((cache.cerrado||'')!==(acceso?'':'acceso')&&[...cache.plataforma||[]].some(k=>k!==cache.demo)){await loadCache();if(d!==db)return;treeSnapshot=buildTree(cache.decks);if(root&&view==='library')renderView();}
   // Si no ha llegado ninguno, es el servidor: se espera cada vez más. Si ha fallado uno suelto, se vuelve a probar al volver a la biblioteca o a la página.
   if(fallo)console.warn('[Monkey] mazos de la plataforma:',fallo);if(fallo&&!hechos.length)pausa();else sinPausa();if(quedan&&(!fallo||enPausa()))luego();
   avisaMazos(quedan?`${quedan===1?'Queda 1 mazo':`Quedan ${quedan} mazos`} por actualizar${fallo?`: ${fallo.message||'error'} Se volverá a intentar solo.`:''}`:acceso?'Mazos al día':'');
@@ -880,7 +895,7 @@ let adelanto=null,enCola=null;
 async function answerCurrent(grade,mas={}){if(busy&&adelanto&&revealed){enCola=grade;return;}if(busy||!currentCard||!sesion.fila)return;
   const ses=sesion.fila,card0=currentCard;typedAnswer=null;typedFor=null;busy=true;root?.querySelectorAll('.mk-rate').forEach(b=>b.disabled=true);try{
     const guarda=sesion.responder(grade,card0,{config:schedConfig(card0.id),...mas});guarda.catch(()=>{});
-    const prev=editing?null:sesion.prevista(card0);if(prev){currentCard=prev;revealed=false;if(pintaCara()){adelanto=prev.id;const g=curGroup();root.querySelectorAll('.mk-session-counts>span').forEach(s=>s.classList.toggle('cur',s.classList.contains(g)));/* el subrayado azul/rojo/verde cambia a la vez que la tarjeta */const m=$('.mk-study-controls',root);if(m)m.innerHTML=REVELAR;$('.mk-mia',root)?.remove();}else{currentCard=card0;revealed=true;}}
+    const prev=editing?null:sesion.prevista(card0);if(prev){currentCard=prev;revealed=false;if(pintaCara()){adelanto=prev.id;const g=curGroup();root.querySelectorAll('.mk-session-counts>span').forEach(s=>s.classList.toggle('cur',s.classList.contains(g)));const h=$('.mk-progress>i',root);if(h)h.className='g-'+g;/* el subrayado azul/rojo/verde y la barra cambian a la vez que la tarjeta */const m=$('.mk-study-controls',root);if(m)m.innerHTML=REVELAR;$('.mk-mia',root)?.remove();}else{currentCard=card0;revealed=true;}}
     const r=await guarda;
     if(r.enOtroSitio){await loadCache();if(sesion.fila===ses&&view==='study')await nextTask(grade==='again'?'good':grade);adelanto=enCola=null;busy=false;renderView();return;}   // vale la respuesta del otro dispositivo; se sigue sin más (Pedro, 22/12: el aviso no se entendía)
     sync?.schedule();if(r.repetida)await loadCache();else{noteAnswer(grade,r.guardado);apilaDeshacer({...r.deshacer,combo:prevCombo});}
@@ -901,7 +916,7 @@ async function refreshSession(){await nextTask();await refreshExtraAvailability(
 function analyzeAnkiFileInWorker(file,{signal,timezone,onProgress}){
   if(typeof Worker==='undefined')return analyzeAnkiFile(file,{signal,timezone,onProgress});
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./anki-worker.js?v=1797975529',import.meta.url),{type:'module'});let settled=false;
+    const worker=new Worker(new URL('./anki-worker.js?v=1798022128',import.meta.url),{type:'module'});let settled=false;
     const finish=(fn,value)=>{if(settled)return;settled=true;signal?.removeEventListener('abort',abort);worker.terminate();fn(value);};
     const abort=()=>finish(reject,new DOMException('Importación cancelada','AbortError'));
     if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});
@@ -991,7 +1006,7 @@ const ICON_CHECK='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" st
 function showError(e){console.error('[Monkey]',e);const msg=e?.message||String(e);const el=root?($('#mk-transfer-status',root)||$('#mk-view',root)):null;if(el){let n=$('.mk-error',el);if(!n){n=document.createElement('p');n.className='mk-error';el.prepend(n);}n.textContent=msg;}else toast(msg);}
 // Exportar un mazo (con sus submazos) a Anki: notas, plantillas, imágenes y progreso, en un .apkg que abre Anki.
 async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const ids=new Set([id,...collectDesc(id)]),puestos=await mazosPuestos(db);
-  const {exportApkg}=await import('./anki-export.js?v=1797975529');
+  const {exportApkg}=await import('./anki-export.js?v=1798022128');
   const r=await exportApkg({deckIds:ids,decks:cache.decks.filter(x=>!x.deletedAt),cards:cache.cards.filter(c=>!puestos[c.collectionId]),notes:cache.notes||[],templates:cache.templates||[],media:cache.media||[],getMedia:mid=>getMedia(db,mid),today:todayKey()});
   if(!r.cards){toast(cache.cards.some(c=>ids.has(c.deckId)&&puestos[c.collectionId])?'Los mazos de la plataforma no se exportan. Tu progreso ya se guarda solo.':'Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -2193,9 +2208,9 @@ function progressHTML(counts){const scope=sesion.ambito.size?sesion.ambito:null,
   lastBarGroup=cg;if(cg)finishedGroup=null;
   const dg=celebrate&&now-celebrateAt<CELEBRATE_MS?celebrate:!cg&&finishedGroup?finishedGroup:null;
   if(dg)return `<div class="mk-progress"><div class="mk-pbar g-${dg} done${!cg?' keep':''}" style="--d:${-(now-celebrateAt)}ms" title="${GROUP_NAME[dg]}: terminadas"><i style="width:100%"></i></div></div>`;
-  // Lo hecho hoy, apagado; detrás, lo que queda de cada color (Pedro, 22/12).
+  // Lo hecho hoy, del color de la tarjeta que tienes delante; detrás, en gris, lo que queda (Pedro, 22/12).
   const queda=['new','learning','review'].map(g=>[g,counts?.[g]||0]).filter(x=>x[1]),hecho=done.new+done.learning+done.review;
-  return `<div class="mk-progress" role="img" aria-label="${hecho} terminadas hoy; quedan ${queda.map(([g,n])=>n+' '+GROUP_NAME[g].toLowerCase()).join(', ')||'0'}">${[['hecho',hecho],...queda].filter(x=>x[1]).map(([g,n])=>`<i class="g-${g}" style="flex-grow:${n}"></i>`).join('')}</div>`;}
+  return `<div class="mk-progress" role="img" aria-label="${hecho} terminadas hoy; quedan ${queda.map(([g,n])=>n+' '+GROUP_NAME[g].toLowerCase()).join(', ')||'0'}"><i class="g-${cg}" style="flex-grow:${hecho}"></i><i style="flex-grow:${queda.reduce((a,x)=>a+x[1],0)}"></i></div>`;}
 function dayNumbers(){const rs=todayReviews(null),n=rs.length+(cache.remoteDaily?.[todayKey()]||0),ok=rs.filter(r=>r.grade==='good').length;/* Difícil también cuenta como fallo en el % de aciertos (8/12) */let t=0;const ts=rs.map(r=>Number(r.answeredAt)).sort((a,b)=>a-b);for(let i=1;i<ts.length;i++){const g=ts[i]-ts[i-1];if(g<5*60e3)t+=g;}
   const dom=rs.filter(r=>(r.intervalMs||0)>=dominada()*DAY_MS&&r.fromPhase!=='new').length;return {n,ok:rs.length?Math.round(100*ok/rs.length):0,min:Math.round(t/60e3),dom};}
 // De lo respondido en otro dispositivo solo llega cuántas son: con eso, el % y los minutos de aquí engañarían (Pedro, 16/12: «357 tarjetas, 11 %, 0 min»).

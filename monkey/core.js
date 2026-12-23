@@ -1,4 +1,6 @@
-export const ALGORITHM_VERSION = 13;
+export const ALGORITHM_VERSION = 14;
+// v14 (23/12, Pedro: «no quiero que haya saltos tan grandes de repente»): «Bien» sube un solo paso desde el plazo que tenía, aunque se acierte con
+// retraso (antes, una de 2 días acertada a los 10 saltaba a 12; ahora, a 3). El retraso sí cuenta en la memoria. Ninguna fecha puesta se mueve.
 // v13 (22/12, Pedro): un solo método. Monkey y FSRS se unen: la memoria de cada tarjeta (fsrsS, días que aguanta; fsrsD, lo difícil que es)
 // dice cuándo volverá, y la escalera ESCALERA hace de freno: aunque la memoria diera para más, se sube un paso cada vez. Las que cuestan van
 // más despacio. Siguen las reglas de Monkey: «Otra vez» 15 min, «Difícil» nunca como otro botón, máximo entre repasos y plazos en días de
@@ -153,8 +155,8 @@ export function answerCard(card,grade,answeredAt=Date.now(),config={}){
     if(ant>=2){c.phase='relearning';c.frozenInterval=ant;c.lapses=(c.lapses||0)+1;if(fromPhase==='review')c.reviewFailures=(c.reviewFailures||0)+1;}
     else c.phase=fromPhase==='relearning'?'relearning':'learning';}
   else{
-    // Un paso más que el plazo que ha aguantado de verdad (si se acierta con retraso, cuenta el retraso). Tras un fallo, como mucho lo que tenía.
-    const aguanta=ant&&ultimo?Math.max(ant,diasDeEstudio(ultimo,hoy,cfg.week)-adelantoReparto(card,ultimo,ant,cfg.week)):ant,freno=fromPhase==='relearning'?congelado:ant?pasoTras(aguanta,MAX):1;
+    // Un paso más que el plazo que tenía. Tras un fallo, como mucho lo que tenía.
+    const freno=fromPhase==='relearning'?congelado:ant?pasoTras(ant,MAX):1;
     const segunMemoria=nota=>fsrsInterval(trasNota(nota),RETENCION,MAX);
     const bien=nueva?1:Math.max(ant,Math.min(freno,segunMemoria(3)));
     n=g===3?bien:nueva?0:Math.min(ant||bien-1,bien-1,segunMemoria(2));
@@ -166,8 +168,6 @@ export function answerCard(card,grade,answeredAt=Date.now(),config={}){
   c.reviewCount=(c.reviewCount||0)+1;c.revision=(c.revision||0)+1;c.updatedAt=answeredAt;
   return {card:c,fromPhase,toPhase:c.phase,intervalMs,due,graduated:n===MAX&&ant<MAX};
 }
-// El reparto puede haberla puesto 1 o 2 días después de su plazo: eso no es retraso suyo.
-function adelantoReparto(card,ultimo,ant,week){return card.dueDay&&card.dueKind!=='short'?Math.max(0,diasDeEstudio(ultimo,card.dueDay,week)-ant):0;}
 export function masteryIndex(card){
   const total=card.totalResponses||0;if(!total)return {value:50,recent:0.5,historical:0.5,confidence:0,trend:0,regularity:0};
   const h=(card.scoreSum||0)/total,history=card.recentHistory||[];let numerator=0,denominator=0;

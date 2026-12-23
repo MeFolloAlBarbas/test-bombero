@@ -1,6 +1,7 @@
 // Pestaña Test (17/12/2026): simulacros y preguntas por temas, solo para quien tiene acceso. El servidor elige las preguntas, las corrige
 // y recuerda qué ha visto cada uno. Las de Hoy que aún no han salido, y la reserva para Hoy, no se dan nunca.
-import { Fallo, quien, esAdmin } from './comunidad.js';
+import { Fallo, quien } from './persona.js';
+import { acceso, darAcceso, impago } from './acceso.js';
 import { TEMAS, PREGUNTAS, CUANTAS, temaDe, reservada, CUANTAS_RAP, elegir, corregir, puntua } from '../../test-reglas.js';
 export const TOPE_RAP = 600;   // rápidas al día por persona
 export const TOPE = 300;   // preguntas al día por persona: estudiar cabe de sobra; llevarse el banco entero, no
@@ -47,29 +48,18 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
     const url = new URL(req.url), ruta = url.pathname.slice('/test'.length), db = env.DB;
     let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > 6000) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
     const y = await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora);
-    if (ruta === '/acceso') {
-      if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');
-      if (req.method === 'POST') {
-        if (typeof b.pid !== 'string' || !b.pid || b.pid.length > 80) throw new Fallo(400, 'Falta la persona.');
-        await (b.dar ? db.prepare('INSERT INTO test_acceso (pid, t) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(b.pid, ahora) : db.prepare('DELETE FROM test_acceso WHERE pid = ?1').bind(b.pid)).run();
-      }
-      return responder({ con: (await db.prepare('SELECT pid FROM test_acceso').all()).results.map(x => x.pid) });
-    }
+    if (ruta === '/acceso') return responder(await darAcceso(db, y, 'test', ahora, req.method === 'POST' && b));
     if (req.method === 'GET' && ruta === '/demo') return responder({ preguntas: await demo(env, fecha, ahora) });
-    const hay = t => db.prepare(`SELECT 1 AS si FROM ${t} WHERE pid = ?1`).bind(y.pid).first();
-    // Igual que en mazos.js: a quien tiene acceso dado solo se le pregunta a Firebase si es el administrador al abrir.
-    const pagado = () => db.prepare("SELECT 1 AS si FROM licencias WHERE pid = ?1 AND producto = 'test' AND hasta > ?2").bind(y.pid, ahora).first();
-    let dueno = !!await hay('maz_duenos'); const dado = !dueno && (!!await hay('test_acceso') || !!await pagado());
-    if (!dueno && (!dado || ruta === '') && await esAdmin(y)) { dueno = true; await db.prepare('INSERT INTO maz_duenos VALUES (?1) ON CONFLICT DO NOTHING').bind(y.pid).run(); }
-    const puede = dueno || dado;
-    if (req.method === 'GET' && ruta === '' && !puede) return responder({ acceso: false });
+    const { dueno, puede } = await acceso(db, y, 'test', ahora, ruta === '');
+    const sinPagar = req.method === 'GET' && ruta === '' ? { impago: await impago(db, y.pid) } : {};   // la web lo mira aquí una vez al día, tenga o no Test
+    if (req.method === 'GET' && ruta === '' && !puede) return responder({ acceso: false, ...sinPagar });
     if (!puede) throw new Fallo(403, 'No tienes acceso a Test.');
     const vistas = async () => JSON.parse((await db.prepare('SELECT j FROM test_vistas WHERE pid = ?1').bind(y.pid).first())?.j || '{}');
 
     if (req.method === 'GET' && ruta === '') {
-      const [v, { tema }, antes] = await Promise.all([vistas(), porTemaDe(env, fecha, ahora), db.prepare("SELECT dia, n, ok, ko FROM test_tandas WHERE pid = ?1 AND tipo = 'sim' AND ok IS NOT NULL ORDER BY id DESC LIMIT 5").bind(y.pid).all()]);
-      const temas = {}; for (const id in v) { const t = tema.get(+id); if (t) { const x = temas[t] ||= [0, 0]; x[0] += v[id][0]; x[1]++; } }
-      return responder({ acceso: true, temas, antes: antes.results });
+      const [v, { tema }, g, antes] = await Promise.all([vistas(), porTemaDe(env, fecha, ahora), db.prepare('SELECT j FROM rap_vistas WHERE pid = ?1').bind(y.pid).first(), db.prepare("SELECT dia, n, ok, ko FROM test_tandas WHERE pid = ?1 AND tipo = 'sim' AND ok IS NOT NULL ORDER BY id DESC LIMIT 5").bind(y.pid).all()]);
+      const suma = (v, ok) => { const r = {}; for (const id in v) { const t = tema.get(+id); if (t) { const x = r[t] ||= [0, 0]; x[0] += ok(v[id]); x[1]++; } } return r; };
+      return responder({ acceso: true, temas: suma(v, x => x[0]), rap: suma(JSON.parse(g?.j || '{}'), x => x), antes: antes.results, ...sinPagar });
     }
     if (req.method !== 'POST') throw new Fallo(404, 'no encontrado');
     if (ruta === '/empezar') {
@@ -97,7 +87,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       if (g) await db.prepare('INSERT INTO test_vistas (pid, j) VALUES (?1, ?2) ON CONFLICT (pid) DO UPDATE SET j = json_patch(test_vistas.j, excluded.j)').bind(y.pid, JSON.stringify(nuevas)).run();
       return responder({ dia: fecha, puntuan, respondidas: ok + ko });
     }
-    // Rápidas: primero las nuevas, después las falladas y al final las acertadas. Las guardadas para Hoy son del desempate hasta que se juega su semana.
+    // Rápidas: primero las nuevas, después las falladas y al final las acertadas; con peor («Lo que peor llevas»), las falladas delante. Las guardadas para Hoy son del desempate hasta que se juega su semana.
     if (ruta === '/rapidas') {
       const temas = [...new Set(Array.isArray(b.temas) ? b.temas : [])];
       if (!temas.every(t => TEMAS.includes(t))) throw new Fallo(400, 'Elige algún tema.');
@@ -108,7 +98,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       const hoy = g?.dia === fecha ? g.n : 0;
       if (!dueno && hoy + b.n > TOPE_RAP) throw new Fallo(429, 'Has llegado al máximo de rápidas de hoy. Mañana puedes seguir.');
       const v = JSON.parse(g?.j || '{}'), pasadas = new Set(jugadas.results.map(x => x.id)), quiere = new Set(temas.length ? temas : TEMAS), porTema = new Map(), azar = Math.random;
-      for (const id of todas.results.flatMap(x => JSON.parse(x.ids))) { const t = tema.get(id); if (quiere.has(t) && (libre.has(id) || pasadas.has(id))) { if (!porTema.has(t)) porTema.set(t, []); porTema.get(t).push([id in v ? 1 + v[id] : 0, azar(), id]); } }
+      for (const id of todas.results.flatMap(x => JSON.parse(x.ids))) { const t = tema.get(id); if (quiere.has(t) && (libre.has(id) || pasadas.has(id))) { if (!porTema.has(t)) porTema.set(t, []); porTema.get(t).push([id in v ? (v[id] ? 2 : b.peor === true ? -1 : 1) : 0, azar(), id]); } }
       const colas = [...porTema.values()].map(L => L.sort((p, q) => p[0] - q[0] || p[1] - q[1])), ids = [];
       // Una de cada tema por vuelta; dentro de cada vuelta, los temas en orden distinto.
       while (ids.length < b.n && colas.some(L => L.length)) for (const L of colas.sort(() => azar() - .5)) if (L.length && ids.length < b.n) ids.push(L.shift()[2]);

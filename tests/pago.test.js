@@ -64,7 +64,7 @@ test('empezar a pagar: solo con Google y la casilla; nunca da acceso por sí sol
   const r = await pide(1, '/empezar', { producto: 'ambos', acepto: true });
   assert.equal(r.url, 'https://checkout.stripe.com/x');
   const [, , d] = aStripe.find(x => x[1] === 'checkout/sessions');
-  assert.equal(d.mode, 'subscription'); assert.equal(d['line_items[0][tax_rates][0]'], 'txr_1', 'con el IVA incluido'); assert.equal(d.client_reference_id, 'p1'); assert.equal(d['subscription_data[metadata][producto]'], 'ambos');
+  assert.equal(d.mode, 'subscription'); assert.equal(d['payment_method_types[0]'], 'card', 'solo tarjeta (con Apple y Google Pay)'); assert.equal(d['line_items[0][tax_rates][0]'], 'txr_1', 'con el IVA incluido'); assert.equal(d.client_reference_id, 'p1'); assert.equal(d['subscription_data[metadata][producto]'], 'ambos');
   assert.equal(d.success_url, 'https://mefolloalbarbas.github.io/?pago=ok#perfil');
   assert.equal(sq.prepare("SELECT COUNT(*) n FROM consentimientos WHERE pid = 'p1'").get().n, 1, 'queda la prueba de la casilla');
   assert.deepEqual((await pide(1, '')).licencias, [], 'volver de Stripe no da acceso: solo el aviso firmado');
@@ -83,8 +83,23 @@ test('avisos de Stripe: dan, renuevan y quitan el acceso; los falsos no hacen na
   assert.equal((await pide(2, '/portal', {})).estado, 404, 'sin suscripción no hay portal');
 });
 
+test('si falla la renovación: 14 días con acceso y luego se corta; otro mes sin pagar no da más', async () => {
+  const D = 864e5, mes = (status, desde) => ({ type: 'customer.subscription.updated', data: { object: sub(status, { items: { data: [{ current_period_start: desde / 1000, current_period_end: (desde + 30 * D) / 1000 }] } }) } });
+  const licencia = () => sq.prepare("SELECT hasta FROM licencias WHERE pid = 'p1' AND producto = 'mazos'").get().hasta;
+  await aviso(mes('active', AHORA)); assert.equal(licencia(), AHORA + 32 * D); assert.equal((await pide(1, '')).impago, undefined);
+  await aviso(mes('past_due', AHORA)); assert.equal(licencia(), AHORA + 14 * D, 'no el mes entero que ya adelanta Stripe');
+  assert.equal((await pide(1, '')).impago, AHORA + 14 * D);
+  await aviso(mes('past_due', AHORA + 30 * D)); assert.equal(licencia(), AHORA + 14 * D, 'el segundo mes no vuelve a dar 14 días');
+  await aviso(mes('active', AHORA)); assert.equal(licencia(), AHORA + 32 * D, 'pagado'); assert.equal((await pide(1, '')).impago, undefined);
+  await aviso(mes('past_due', AHORA - 20 * D));   // el margen ya ha pasado
+  const r = await pide(1, ''); assert.deepEqual(r.licencias.map(l => l.producto).sort(), ['mazos', 'test'], 'la suscripción se sigue viendo, para cambiar la tarjeta'); assert.ok(r.impago < AHORA);
+  assert.match((await pide(1, '/empezar', { producto: 'test', acepto: true })).error, /cobro pendiente/, 'no se contrata otra encima');
+  await aviso({ type: 'customer.subscription.deleted', data: { object: sub('canceled') } }); assert.deepEqual([(await pide(1, '')).licencias, (await pide(1, '')).impago], [[], undefined]);
+});
+
 test('desistir corta la suscripción y queda apuntado', async () => {
-  const r = await pide(1, '/desistir', {});
+  await aviso({ type: 'customer.subscription.created', data: { object: sub('active') } });
+  const r = await pide(1, '/desistir', {}); assert.deepEqual((await pide(1, '')).licencias, [], 'al momento, sin esperar al aviso');
   assert.equal(r.canceladas, 1); assert.ok(aStripe.some(x => x[0] === 'DELETE' && x[1] === 'subscriptions/sub_1'));
   assert.equal(sq.prepare("SELECT subs FROM desistimientos WHERE pid = 'p1'").get().subs, '["sub_1"]');
 });
@@ -123,7 +138,33 @@ test('resumen para Hacienda: trimestre en hora de Madrid, IVA incluido y comisio
       : { data: [{ id: 'b1', type: 'charge', amount: 1490, fee: 47, created: de([1, 10]) }, { id: 'b2', type: 'charge', amount: 990, fee: 40, created: de([10, 5]) }], has_more: true }); }
     return fetch0(u, o); };
   const r = await pide(1, '/hacienda?t=2026-4'); globalThis.fetch = fetch0; delete FB['admins/u1'];
-  assert.equal(r.trimestre.cobrado, 990 + 790, 'solo octubre-diciembre'); assert.equal(r.anio.cobrado, 1490 + 990 + 790, 'el año entero, para el 130');
+  assert.equal(r.trimestre.cobrado, 990 + 790, 'solo octubre-diciembre'); assert.equal(r.irpf.c01, 1231 + 1471, 'el año entero, para el 130');
   assert.equal(pedidas[0]['created[gte]'], String(inicioMesMadrid(2026, 1) / 1000)); assert.equal(pedidas[1].starting_after, 'b2', 'sigue página a página');
   assert.equal((await pide(1, '/hacienda?t=2026-5')).estado, 403, 'sin admin otra vez');
+});
+
+test('casillas del 303 y del 130: arrastran lo de los trimestres anteriores', async () => {
+  const { modelos } = await import('../servidor/src/pago.js');
+  const t1 = { base: 73860, iva: 15540, comisiones: 2820 }, G = [{ tri: 1, base: 26592, iva: 0 }, { tri: 1, base: 1380, iva: 0 }, { tri: 1, base: 1000, iva: 210 }];
+  const a = modelos([t1], G);   // el ejemplo de la maqueta que aprobó Pedro
+  assert.deepEqual(a.iva, { c07: 73860, c09: 15540, c28: 1000, c29: 210, c46: 15330, c78: 0, c71: 15330 });
+  assert.equal(a.irpf.c02, 33895); assert.equal(a.irpf.c03, 39965); assert.equal(a.irpf.c04, 7993); assert.equal(a.irpf.c19, -2007);
+  const b = modelos([t1, { base: 200000, iva: 42000, comisiones: 0 }], G).irpf;
+  assert.equal(b.c05, 7993, 'la casilla 07 de antes, aunque no se pagara'); assert.equal(b.c04, 45993); assert.equal(b.c15, 2007, 'lo negativo de antes'); assert.equal(b.c19, 45993 - 7993 - 10000 - 2007);
+  const c = modelos([{ base: 0, iva: 0, comisiones: 0 }, { base: 1000, iva: 210, comisiones: 0 }], [{ tri: 1, base: 1000, iva: 300 }]);
+  assert.equal(c.iva.c78, 210, 'solo hasta dejarlo a cero'); assert.equal(c.iva.c71, 0); assert.equal(c.irpf.c19, -10000);
+  assert.equal(modelos([{ base: 1e7, iva: 0, comisiones: 0 }], []).irpf.extra, 200000, 'tope de 2.000 €');
+});
+
+test('gastos: solo el administrador los apunta y los borra; separa el IVA y revisa los datos', async () => {
+  const g = { concepto: 'Dominio', fecha: '2026-11-03', total: 1210, iva: true };
+  assert.equal((await pide(1, '/gasto', g)).estado, 403);
+  FB['admins/u1'] = { pid: 'p1' };
+  for (const malo of [{ concepto: ' ' }, { fecha: '2026-02-30' }, { fecha: 'x' }, { total: 0 }, { total: 1.5 }, { total: '12' }]) assert.equal((await pide(1, '/gasto', { ...g, ...malo })).estado, 400, JSON.stringify(malo));
+  assert.equal((await pide(1, '/gasto', g)).ok, true); await pide(1, '/gasto', { ...g, concepto: 'De julio', fecha: '2026-07-31', iva: false });
+  const f0 = globalThis.fetch; globalThis.fetch = async (u, o) => String(u).includes('/balance_transactions') ? Response.json({ data: [], has_more: false }) : f0(u, o);
+  const r = await pide(1, '/hacienda?t=2026-4'); assert.deepEqual(r.gastos.map(x => [x.concepto, x.base, x.iva]), [['Dominio', 1000, 210]]); assert.equal(r.irpf.gastos, 2210, 'el año entero');
+  assert.equal((await pide(1, '/hacienda?t=2026-3')).irpf.gastos, 1210, 'el 31 de julio es del tercero');
+  await pide(1, '/gasto', { borrar: r.gastos[0].id }); assert.equal((await pide(1, '/hacienda?t=2026-4')).gastos.length, 0);
+  globalThis.fetch = f0; delete FB['admins/u1'];
 });

@@ -7,15 +7,22 @@ export const MINUTOS = 90, PREGUNTAS = 90;
 // Vegetación 2, Estabilización 2, Ascensores 1, Apícola 1) y bajan los que las tienen prestadas: Teoría del fuego, Incendios de interior, Edificaciones,
 // NRBQ, Urgencias, EPI y Vehículos, una cada uno.
 export const EN_ESPERA = ['Buceo en humos', 'Incendios de vegetación', 'Técnicas de estabilización', 'Ascensores', 'Apícola'];
+// Siete bloques (Pedro, 23/12/2026).
 export const BLOQUES = {
   'Legislación': { 'Constitución': 2, 'Estatuto CAM': 0, 'Régimen local': 1, 'Haciendas locales': 3, 'EBEP': 4, 'Procedimiento administrativo': 2, 'Igualdad': 3, 'PRL': 2, 'Reglamento Bomberos': 1, 'Protección civil': 1 },
-  'Fuego': { 'Teoría del fuego': 4, 'Incendios de interior': 4, 'Hidráulica': 2, 'CTE DB-SI': 4 },
-  'Edificios e instalaciones': { 'Edificaciones': 7, 'Accesos forzados': 1, 'Electricidad': 2, 'Instalaciones eléctricas': 4, 'ACS': 4, 'Gas y GLP': 2, 'Agua fría': 4 },
-  'Rescate': { 'Tráfico (APRAT)': 7, 'Trabajos verticales (ANETVA)': 4, 'Trabajos verticales (NTP)': 2, 'Corte y soldadura': 2, 'Arbolado urbano': 2, 'NRBQ': 4 },
-  'Sanitario': { 'Soporte vital básico': 2, 'Urgencias': 2, 'Politraumatizado': 2 },
-  'Equipos': { 'EPI': 3, 'Vehículos': 3 },
+  'Fuego': { 'Teoría del fuego': 4, 'Incendios de interior': 4, 'Hidráulica': 2 },
+  'Edificación': { 'Edificaciones': 7, 'CTE DB-SI': 4, 'Accesos forzados': 1 },
+  'Instalaciones': { 'Electricidad': 2, 'Instalaciones eléctricas': 4, 'ACS': 4, 'Agua fría': 4, 'Gas y GLP': 2 },
+  'Rescate': { 'Tráfico (APRAT)': 7, 'Trabajos verticales (ANETVA)': 4, 'Trabajos verticales (NTP)': 2, 'Arbolado urbano': 2, 'NRBQ': 4 },
+  'Sanitario': { 'Soporte vital básico': 2, 'Politraumatizado': 2, 'Urgencias': 2 },
+  'Equipos': { 'EPI': 3, 'Vehículos': 3, 'Corte y soldadura': 2 },
 };
 export const TEMAS = Object.values(BLOQUES).flatMap(b => Object.keys(b));
+// Los tres bloques con menos aciertos. d: {tema: [acertadas, respondidas]}. Con menos de cuatro bloques de 20 respuestas aún no se sabe: null.
+export function flojos(d = {}) {
+  const L = Object.entries(BLOQUES).map(([g, T]) => { let ok = 0, n = 0; for (const t in T) if (d[t]) { ok += d[t][0]; n += d[t][1]; } return [g, n, ok / n]; }).filter(x => x[1] >= 20);
+  return L.length < 4 ? null : L.sort((a, b) => a[2] - b[2]).slice(0, 3).map(x => x[0]);
+}
 // Con un tema, 10 o 20; con varios, 20 o 30 (Pedro, 17/12).
 export const CUANTAS = temas => (temas > 1 ? [20, 30] : [10, 20]);
 

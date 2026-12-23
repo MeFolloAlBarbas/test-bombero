@@ -6,12 +6,7 @@
 .tt-h{display:flex;justify-content:space-between;align-items:baseline;margin:30px 2px 10px!important;font:600 16px var(--bt)}.tt-h span{font-weight:400;font-size:14px;color:var(--mut)}
 .tt .seg{display:flex;justify-content:center;gap:34px;margin:0 0 20px;border:0}.tt .seg button{min-height:44px;padding:0 2px;font-size:16px}.tt .seg button.on{font-weight:500}
 @media(min-width:1180px){body:not(.tt-r) main:has(.tt){max-width:1064px;padding-inline:32px}}
-/* Interruptor de dos opciones */
-.tt-sg{display:flex;background:var(--card);border-radius:24px;padding:3px}
-.tt-sg button{flex:1 0 auto;white-space:nowrap;min-width:52px;min-height:44px;padding:0 15px;border:0;border-radius:22px;background:none;color:var(--mut);font:400 15.5px var(--bt);font-variant-numeric:tabular-nums;cursor:pointer}
-.tt-sg button:hover{color:var(--ink)}.tt-sg button[aria-pressed=true]{background:var(--surf);color:var(--ink);box-shadow:0 1px 3px #1322231f}
-:root[data-theme=dark] .tt-sg button[aria-pressed=true]{background:#33474a}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tt-sg button[aria-pressed=true]{background:#33474a}}
-/* Portada: la última nota en grande, la línea de los simulacros y los seis bloques. Sin cajas; el único color es --nvac */
+/* Portada: la última nota en grande, la línea de los simulacros y los siete bloques. Sin cajas; el único color es --nvac */
 body:has(.tt)::before{display:none}
 .tt .btn,.tt-d .btn{margin:0;min-height:48px;padding:0 28px;border-radius:24px;font:500 17px var(--bt);text-transform:none;letter-spacing:0;box-shadow:none}.tt .btn.sec,.tt-d .btn.sec{border:1px solid var(--line);color:var(--ink);font-size:16px}.tt .btn.sec:hover,.tt-d .btn.sec:hover{border-color:var(--mut)}
 .tt-hr{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;padding-top:14px}
@@ -22,28 +17,31 @@ body:has(.tt)::before{display:none}
 .tt-li{margin-top:44px;padding:30px 26px 34px;border-bottom:1px solid var(--line);margin-bottom:0}.tt-li>div{position:relative;height:104px}.tt-li svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.tt-li polyline{fill:none;stroke:var(--ink);stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
 .tt-li i{position:absolute;width:9px;height:9px;margin:-4.5px;border:1.75px solid var(--ink);border-radius:50%;background:var(--bg);font-style:normal}.tt-li i:last-of-type{width:15px;height:15px;margin:-7.5px;border:3px solid var(--bg);background:var(--nvac)}.tt-li i b{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font:500 15px/1 var(--bt);font-variant-numeric:tabular-nums}.tt-li span{position:absolute;top:calc(100% + 40px);transform:translateX(-50%);color:var(--mut);font-size:15px;line-height:1;white-space:nowrap}
 .tt-bl{margin-top:48px!important}.tt-li+.tt-bl{margin-top:74px!important}.tt-bl li{display:grid;grid-template-columns:1fr 120px 180px 56px;align-items:center;gap:20px;min-height:54px;border-top:1px solid var(--line);line-height:1.25;font-variant-numeric:tabular-nums}.tt-bl li:last-child{border-bottom:1px solid var(--line)}.tt-bl .sin{grid-template-columns:1fr auto}.tt-bl span{color:var(--mut)}.tt-bl b{font-weight:500;text-align:right}
-.tt-bl i,.tt-rg i,.tt-bq u{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--ink) var(--v),var(--line) 0)}
+.tt-bl i,.tt-rg i{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--ink) var(--v),var(--line) 0)}
 .tt-tri{display:flex;gap:2px;height:4px;border-radius:2px;overflow:hidden}.tt-tri i{flex:var(--v) 0 0;background:var(--c)}
 @media(max-width:760px){.tt-hr{flex-direction:column;align-items:stretch;gap:26px;padding-top:26px}.tt-num{font-size:128px}.tt-no{font-size:42px}.tt-co{min-width:0}.tt-li{margin-top:24px;padding-inline:22px}.tt-li>div{height:84px}.tt-bl li{grid-template-columns:1fr 64px 48px;gap:12px}.tt-bl li:not(.sin) span{display:none}}
-/* Por temas: la lista y, al lado, la tanda que se va a hacer. En el móvil, .tt-aj se deshace: modo y cuántas arriba, la barra de Empezar abajo */
+/* Por temas: la lista y, al lado, la tanda que se va a hacer. En el móvil, .tt-aj se deshace y la barra de Empezar va abajo */
 .tt-pt{display:flex;flex-direction:column}.tt-aj{display:contents}.tt-pt .tt-pn{order:1;margin-top:20px}.tt-tb{order:2}
-.tt-mo{border-block:1px solid var(--line)}
-.tt-mo button{display:flex;gap:13px;width:100%;padding:15px 2px;text-align:left;border:0;background:none;color:var(--ink);font:500 16px/1.3 var(--bt);cursor:pointer}.tt-mo button+button{border-top:1px solid var(--line)}.tt-mo button:hover i{border-color:var(--nvac)}
-.tt-mo small{display:block;margin-top:1px;font-size:14.5px;font-weight:400;color:var(--mut);text-wrap:pretty}.tt-mo i{flex:none;width:20px;height:20px;margin-top:1px;border:1.5px solid var(--mut);border-radius:50%}.tt-mo [aria-pressed=true] i{border:6px solid var(--nvac)}
-.tt-nu{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 0}
-.tt-pn .tt-h{margin:0!important;padding:0 32px 12px 2px;border-bottom:1px solid var(--line);font-weight:500}
-.tt-bq{border-top:1px solid var(--line)}.tt-h+.tt-bq{border-top:0}.tt-bq:last-child{border-bottom:1px solid var(--line)}.tt-bq>div{display:grid;grid-template-columns:40px 1fr}
-.tt-bq button{display:flex;align-items:center;gap:14px;min-height:46px;width:100%;padding:0 2px;border:0;background:none;color:var(--ink);font:400 16px/1.25 var(--bt);text-align:left;cursor:pointer}.tt-bq button:hover .tt-cx{border-color:var(--nvac)}.tt-bq button:focus-visible,.tt-rg summary:focus-visible{outline-offset:-3px}
-.tt-bq .ab{min-height:68px;padding-block:9px;padding-left:0}.tt-bq .ab span{flex:1;min-width:0;font-weight:400;font-size:17px}.tt-bq small{display:block;margin-top:2px;font-size:14.5px;font-weight:400;color:var(--mut)}.tt-bq em{min-width:44px;text-align:right;font-style:normal;font-variant-numeric:tabular-nums}.tt-bq .ab em{font-weight:500}.tt-bq li em{margin-right:32px;color:var(--mut)}
-.tt-bq u{flex:none;width:130px}
-.tt-bq svg{flex:none;color:var(--mut);transition:transform .2s cubic-bezier(.16,1,.3,1)}.tt-bq .ab[aria-expanded=true] svg{transform:rotate(90deg)}
-.tt-bq ul{padding:0 0 10px!important}.tt-bq li button{padding-left:40px}.tt-bq li span:nth-child(2){flex:1;min-width:0}
-.tt-cx{flex:none;width:22px;height:22px;border:1.5px solid var(--mut);border-radius:6px;display:grid;place-items:center}.tt-bq .tt-cx svg{color:transparent}[aria-checked=true]>.tt-cx,[aria-checked=mixed]>.tt-cx{background:var(--nvac);border-color:var(--nvac)}.tt-bq [aria-checked=true]>.tt-cx svg{color:var(--bg)}[aria-checked=mixed]>.tt-cx svg{display:none}[aria-checked=mixed]>.tt-cx::after{content:"";width:10px;height:2px;background:var(--bg)}
-.tt-tb{position:sticky;bottom:calc(var(--barra,0px) + 10px);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;padding:8px 8px 8px 22px;border:1px solid var(--line);border-radius:34px;background:var(--surf);box-shadow:0 14px 30px -14px #0b222466}.tt-tb span{font-weight:500;line-height:1.25}.tt-tb small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
-@media(max-width:1179px){.tt-tb.no{display:none}}@media(max-width:640px){.tt-bq u{width:44px}.tt-bq li u{display:none}.tt-bq button{gap:10px}}
+/* Selector de temas: anillo de bloques, con cuántas preguntas en el centro; debajo, los temas del bloque tocado. Solo letra, sin cajas */
+.tt-mt,.tt-tm{display:flex;flex-wrap:wrap;justify-content:center;column-gap:30px}
+:is(.tt-mt,.tt-tm,.tt-ce) button{position:relative;min-height:46px;padding:0;border:0;background:none;color:var(--mut);font:400 16px/1.25 var(--bt);cursor:pointer;transition:color .2s}.tt-mt button{font-size:17px}
+/* Al empezar por temas: en el sitio del anillo, las dos formas de hacerlo y la flecha para volver */
+.tt-cv{position:relative;display:flex;flex-direction:column;min-height:calc(100dvh - var(--barra,0px) - 104px)}@media(min-width:1000px){.tt-cv{min-height:calc(100dvh - 144px)}}.tt-at{align-self:flex-start;width:44px;height:44px;min-height:0;margin-left:-10px;padding:0;border:0;background:none;color:var(--mut);display:grid;place-items:center;cursor:pointer}.tt-at:hover{color:var(--ink)}
+.tt-cv>div{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;padding-bottom:64px}.tt-cv>div button{min-height:96px;padding:0;border:0;background:none;color:var(--ink);font:300 38px/1.1 var(--bt);letter-spacing:-.01em;cursor:pointer}.tt-cv>div button:is(:hover,:active){color:var(--nvac)}.tt-cv small{display:block;margin-top:8px;font:400 16px/1.3 var(--bt);letter-spacing:0;color:var(--mut)}
+@media(prefers-reduced-motion:no-preference){.tt-cv>div{animation:ttE .25s cubic-bezier(.16,1,.3,1)}}@keyframes ttE{from{opacity:0;transform:translateY(8px)}}
+:is(.tt-mt,.tt-tm,.tt-ce) button:is(:hover,[aria-pressed=true]){color:var(--ink)}.tt-tm small{margin-left:6px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+:is(.tt-mt,.tt-tm) button::after{content:"";position:absolute;left:50%;bottom:4px;width:16px;height:3px;margin-left:-8px;background:var(--nvac);transform:skewX(-25deg) scaleX(0);transition:transform .2s}:is(.tt-mt,.tt-tm) [aria-pressed=true]::after{transform:skewX(-25deg)}
+.tt-ar{position:relative;max-width:440px;margin:14px auto 10px}.tt-an{display:block;width:100%;overflow:visible}.tt-an g{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.tt-an path{fill:none;stroke-width:9;stroke-linecap:round}.tt-an .k{stroke:var(--line)}.tt-an .f{stroke:var(--nvac);transition:stroke-dasharray .4s cubic-bezier(.16,1,.3,1),stroke .25s,opacity .25s}.tt-an [aria-pressed=false] .f{stroke:color-mix(in srgb,var(--mut) 60%,var(--bg))}.tt-an .no .f{opacity:0}
+.tt-an .z{stroke:transparent;stroke-width:46;stroke-linecap:butt}.tt-an g:focus-visible .k{stroke:var(--ink);stroke-width:13}
+.tt-an text{font:400 14px var(--bt);fill:var(--mut);transition:fill .2s}.tt-an [aria-pressed]:not([aria-pressed=false]) text{fill:var(--ink)}.tt-an .p{font-size:12px;font-variant-numeric:tabular-nums}
+.tt-ce{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font-size:13.5px;line-height:1;color:var(--mut)}.tt-ce>div{display:flex;gap:4px}.tt-ce button{min-width:48px;font-size:33px;font-weight:300;font-variant-numeric:tabular-nums}
+.tt-tb{position:sticky;bottom:calc(var(--barra,0px) + 10px);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;padding:8px 8px 8px 22px;border:1px solid var(--line);border-radius:34px;background:var(--surf);box-shadow:0 14px 30px -14px #0b222466}.tt-tb span{font-weight:500;line-height:1.25}
+/* En el móvil, la barra al fondo de la pantalla y el anillo con aire: el hueco crece con el alto */
+@media(max-width:1179px){.tt-pt{min-height:calc(100dvh - var(--barra,0px) - 104px)}.tt-pt .tt-pn{--a:clamp(8px,calc(12dvh - 50px),52px);margin-top:var(--a)}.tt-pt .tt-ar{margin-block:var(--a) calc(var(--a)*.7)}.tt-pt .tt-tb{margin-top:auto}}@media(max-width:380px){.tt-tb{padding-left:18px;gap:10px}.tt-tb .btn{padding-inline:20px}}
 @media(min-width:1180px){.tt-pt{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:72px;align-items:start;padding-top:14px}.tt-pt .tt-pn{order:0;margin:0}
-  .tt-aj{display:block;order:1;position:sticky;top:24px}.tt-mo{border-top:0}.tt-mo button:first-child{padding-top:0}.tt-nu{margin:0;padding:14px 2px;border-bottom:1px solid var(--line)}
-  .tt-tb{position:static;display:block;margin:0;padding:18px 2px 0;border:0;border-radius:0;background:none;box-shadow:none}.tt-tb .btn{width:100%;margin-top:16px}.tt-tb.no{color:var(--mut)}.tt-tb.no span{font-weight:400}.tt-tb.no .btn{background:var(--card);color:var(--mut);cursor:default}}
+  .tt-aj{display:block;order:1;position:sticky;top:24px}
+  .tt-tb{position:static;display:block;margin:0;padding:18px 2px 0;border:0;border-radius:0;background:none;box-shadow:none}.tt-tb .btn{width:100%;margin-top:16px}}
 /* Respondiendo: solo la pregunta */
 body.tt-r::before{display:none}body.tt-r header .in>:not(.tabs,a){display:none}body.tt-r :is(header,header .in){padding:0}
 @media(max-width:999px){body.tt-r{--barra:0px}body.tt-r header{display:none}body.tt-r main{padding-bottom:96px}}
@@ -93,7 +91,7 @@ dialog.tt-d{width:min(460px,calc(100vw - 24px));max-height:88dvh;padding:20px;bo
 .tt-rg summary,.tt-rg li{display:grid;grid-template-columns:minmax(0,1fr) 30% 50px 18px;align-items:center;gap:12px;padding:0 2px}.tt-rg summary{min-height:54px}.tt-rg span{white-space:normal;line-height:1.25}.tt-rg summary>span{font-size:16px}.tt-rg b{text-align:right;font-variant-numeric:tabular-nums}.tt-rg b{font-weight:500}.tt-rg svg{color:var(--mut);transition:transform .2s cubic-bezier(.16,1,.3,1)}.tt-rg[open] svg{transform:rotate(90deg)}
 .tt-rg ul{padding:0 0 10px!important}.tt-rg li{min-height:38px;font-size:15px;color:var(--mut)}.tt-rg li b{font-weight:400;color:var(--ink)}.tt-rg li i{opacity:.75}@media(max-width:480px){.tt-rg summary,.tt-rg li{grid-template-columns:minmax(0,1fr) 20% 50px 18px;gap:10px}}
 
-@media(prefers-reduced-motion:reduce){.tt-bq svg,.tt-rg svg{transition:none}}
+@media(prefers-reduced-motion:reduce){:is(.tt-mt,.tt-tm) button::after,.tt-an .f,.tt-rg svg{transition:none}}
 /* Portada en el ordenador sin barra de desplazamiento: lo que le falta de alto a la ventana (--k) se reparte entre la nota, la línea, los bloques y los márgenes */
 @media(min-width:1000px){main:has(.tt-hr){--k:clamp(0px,(800px - 100dvh)*1.4,224px);padding-bottom:calc(56px - var(--k)*.14)}main:has(.tt-li){--k:clamp(0px,990px - 100dvh,320px)}
   .tt-hr{padding-top:calc(14px - var(--k)*.04)}.tt-num{font-size:calc(168px - var(--k)*.22)}.tt-no{font-size:calc(76px - var(--k)*.08)}
@@ -103,7 +101,6 @@ dialog.tt-d{width:min(460px,calc(100vw - 24px));max-height:88dvh;padding:20px;bo
 @media(max-width:999px){#app .tt-hr~.tt-exh{margin-top:48px!important}#app .tt-li+.tt-exh{margin-top:74px!important}}#app .tt-exh+.tt-bl{margin-top:0!important}
 @media(max-width:760px){.tt-ex li:not(.sin){grid-template-columns:1fr auto 64px 44px}.tt-ex li:not(.sin) span{display:block;font-size:13px}}
 /* Rápidas (22/12/2026): la pregunta, igual que en el resto de Test (Pedro) */
-.tt .tt-ra{margin:2px 2px 0;text-wrap:pretty}.tt-pt .tt-ra+.tt-nu{margin-top:10px}
 .tt.ra .op{transition:none}@media(hover:none){.tt.ra .op:hover:not(.okc,.koc){border-color:var(--line);background:none}}@media(min-width:1180px){.tt.ra{max-width:710px;margin-inline:auto}}
 .tt-rl{margin-top:0!important}.tt-rl li{display:flex;justify-content:space-between;gap:18px;padding:13px 2px;border-top:1px solid var(--line);line-height:1.35}.tt-rl li:last-child{border-bottom:1px solid var(--line)}.tt-rl span{color:var(--mut)}.tt-rl b{flex:none;max-width:45%;text-align:right;font-weight:500}
 /* Open (18/12/2026): portada como el cartel, una sola pantalla; ranking con tu puesto en grande. */

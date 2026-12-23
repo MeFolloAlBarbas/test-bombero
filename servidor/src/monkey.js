@@ -5,7 +5,7 @@
 // Anki, el dispositivo pregunta al abrir, al volver a la pestaña, cada pocos minutos estudiando y con el botón.
 // El plan gratis de Workers da 10 ms de procesador por petición: nada de leer y reescribir JSON grandes aquí. La foto es una fila por
 // clave (mk_estado) y los envíos se juntan en ella con una sola orden de SQLite; las respuestas se arman con el texto tal cual.
-import { Fallo, quien } from './comunidad.js';
+import { Fallo, quien } from './persona.js';
 export const MAX_ENVIO = 900_000, JUNTAR_CON = 150, JUNTAR_TRAS = 2 * 864e5, BLOQUEO = 5 * 6e4, PAGINA = 2500;
 const DEV = /^[A-Za-z0-9_-]{1,64}$/;
 

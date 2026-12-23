@@ -53,10 +53,10 @@ test('v13: «Otra vez» vuelve en 15 min y, tras un plazo de 2 días o más, cue
   const g=answerCard(a,'good',T+20*60000,cada).card;assert.equal(g.phase,'review');assert.ok(g.nominalInterval>=1&&g.nominalInterval<8);assert.equal(g.frozenInterval,null);
   const u=answerCard({id:'y',phase:'review',nominalInterval:1,lastAnsweredAt:T-D},'again',T,cada).card;assert.equal(u.phase,'learning');assert.equal(u.lapses||0,0);
 });
-test('v13: acertar con retraso cuenta lo que ha aguantado; caer 1 o 2 días después por el reparto, no',()=>{
-  const c={id:'x',phase:'review',nominalInterval:5,fsrsS:30,fsrsD:3,lastAnsweredAt:T-9*D};
-  assert.equal(answerCard(c,'good',T,cada).card.nominalInterval,12,'aguantó 9: el paso siguiente');
-  assert.equal(answerCard({...c,lastAnsweredAt:T-6*D,dueKind:'calendar',dueDay:localDayKey(T,'Europe/Madrid')},'good',T,cada).card.nominalInterval,8,'puesta un día después: no es retraso');
+test('v14: acertar con retraso sube un solo paso, nunca varios de golpe',()=>{
+  const c={id:'x',phase:'review',nominalInterval:2,fsrsS:30,fsrsD:3};
+  for(const hace of [2,4,10,40])assert.equal(answerCard({...c,lastAnsweredAt:T-hace*D},'good',T,cada).card.nominalInterval,3,`de 2 a 3, a los ${hace} días`);
+  assert.ok(answerCard({...c,lastAnsweredAt:T-10*D},'good',T,cada).card.fsrsS>answerCard({...c,lastAnsweredAt:T-2*D},'good',T,cada).card.fsrsS,'la memoria sí cuenta el retraso');
 });
 test('v13: los tres botones dan siempre plazos distintos y en orden, también en tarjetas de antes y sin memoria guardada',()=>{
   const cfg={week:{0:0,1:1,2:1,3:1,4:1,5:1,6:1}},casos=[{phase:'new'}];

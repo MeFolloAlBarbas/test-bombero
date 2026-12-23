@@ -47,7 +47,7 @@ test('v11: los descansos no cuentan en ningún plazo, corto o largo, ni se toman
   const vac={...cfg,week:{...cfg.week,dates:Object.fromEntries([11,12,13,14,15,16].map(d=>['2027-01-'+d,0]))}};
   assert.equal(answerCard({id:'v',phase:'review',nominalInterval:3},'hard',at('2027-01-08'),vac).card.dueDay,'2027-01-19','3 días de estudio: una semana libre se salta entera');
   assert.equal(r(5,'2027-01-19',{lastAnsweredAt:at('2027-01-13'),dueKind:'calendar',dueDay:'2027-01-19',dueGap:6}).nominalInterval,8,'a tiempo: un paso, sin premio por el domingo');
-  assert.equal(r(5,'2027-01-21',{lastAnsweredAt:at('2027-01-13'),dueKind:'calendar',dueDay:'2027-01-19',dueGap:6}).nominalInterval,8,'dos días tarde: aguantó 7, el paso siguiente es el mismo');
+  assert.equal(r(5,'2027-01-21',{lastAnsweredAt:at('2027-01-13'),dueKind:'calendar',dueDay:'2027-01-19',dueGap:6}).nominalInterval,8,'dos días tarde: el mismo paso');
 });
 test('v11: recolocar fechas respeta el tope en días de estudio',()=>{
   const c={id:'a',phase:'review',nominalInterval:16,dueKind:'calendar',dueDay:'2027-01-27',lastAnsweredAt:at('2027-01-08')},w={...sw,6:1},o={strict:true,max:16,timezone:tz};

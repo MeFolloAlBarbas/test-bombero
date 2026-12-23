@@ -66,7 +66,7 @@ test('Firebase se consulta una vez cada pocas horas, y una etiqueta es solo text
 });
 
 test('el permiso de App Check de la persona llega a Firebase; sin él no se manda nada',async()=>{
-  const r=await import('../servidor/src/comunidad.js');for(const [manda,espera] of [['permiso',['permiso','permiso','permiso','permiso']],[null,[undefined,undefined,undefined,undefined]]]){CHECKS.length=0;
+  const r=await import('../servidor/src/persona.js');for(const [manda,espera] of [['permiso',['permiso','permiso','permiso','permiso']],[null,[undefined,undefined,undefined,undefined]]]){CHECKS.length=0;
     const h={authorization:'Bearer '+await sesion('u1',AHORA)};if(manda)h['x-firebase-appcheck']=manda;
     await r.quien(new Request('https://x/',{headers:h}),{DB:{prepare:()=>({bind:()=>({first:async()=>null,run:async()=>{}})})}},'p1',AHORA);assert.deepEqual(CHECKS,espera);}});
 test('el muro trae enteras esta semana y la pasada, y como poco las 50 últimas',async()=>{
