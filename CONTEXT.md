@@ -25,6 +25,7 @@ Glosario de los conceptos de la web y del módulo de código que manda en cada u
 - **Persona**: quién hace una petición al servidor, comprobado con su sesión de Firebase, nunca por lo que diga la web. `servidor/src/persona.js` (`quien`).
 - **Reserva para Hoy**: las preguntas que Test no da nunca porque aún pueden salir en Hoy (`reservada` en `test-reglas.js`). `scripts/plan.py` del repo de datos solo planifica con ellas: la regla se cambia en los dos sitios a la vez.
 - **Banco**: las preguntas y el plan que ve la web, con su origen (servidor o **copia guardada** en el navegador). Si el servidor no responde, se sigue con la copia (aunque le falten horas) y se reintenta cada minuto. `banco.js` (`Banco.crear`); la pantalla solo pone los adaptadores (servidor y copia) y reacciona a sus avisos (`inicio`, `actualizado`, `refresco`, `error`).
+- **Soluciones**: la respuesta buena y la explicación de una pregunta del día. No están en el dispositivo hasta responderla; hasta entonces la hora sale como «respondida», ni acierto ni fallo. Cuáles faltan, cuándo se piden y qué se corrige al llegar: `soluciones.js` (`Soluciones.crear`).
 
 - **Texto**: cómo se mete un texto en el HTML. `Texto.esc` (escapar + número y unidad sin separar, «0,5 m») para todo lo que pinta la web, Monkey y Territorio; `Texto.escapar` (solo escapar) para el contenido de las tarjetas, que no cambia de aspecto. `texto.js`; nadie más define su propio `esc`.
 

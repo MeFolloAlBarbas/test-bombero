@@ -12,7 +12,7 @@ const APP_FILES = [
   'monkey/zip-reader.js','monkey/backup.js','monkey/media-utils.js','monkey/zstd-decoder.js',
   'monkey/sync.js','monkey/gana.js','monkey/plan.js','monkey/comprobar.js','monkey/plataforma.js','monkey/apartadas.js','monkey/drive.js','monkey/reparto.js','monkey/mnemo.js','monkey/mnemo-palabras.json','monkey/anki-export.js','monkey/sqlite-writer.js','monkey/territorio.js','monkey/territorio-app.js','monkey/territorio-app.css',
   'monkey/coleccion.js','monkey/sesion.js','monkey/colores.js','monkey/ficha.js','monkey/larga.js','monkey/estudio.js','monkey/note-types.js','monkey/encuadre.js',
-  'texto.js','dia.js','progreso.js','viaje.js','cartas.js','brasas.js','banco.js','temas.js','cuenta.js','ranking.js','charla.js','quikchat.js','ascii.js','test-pantalla.js','test-pantalla.css','test-reglas.js',
+  'texto.js','dia.js','progreso.js','viaje.js','cartas.js','brasas.js','banco.js','soluciones.js','temas.js','cuenta.js','ranking.js','charla.js','quikchat.js','ascii.js','test-pantalla.js','test-pantalla.css','test-reglas.js',
   'monkey/vendor/zstd/wasm_exec.js','monkey/monkey.css',
   'fuentes/fuentes.css','fuentes/barlow-condensed-latin-400.woff2','fuentes/barlow-condensed-latin-600-italic.woff2','fuentes/barlow-condensed-latin-700.woff2','fuentes/barlow-condensed-latin-800.woff2','fuentes/barlow-latin-300.woff2','fuentes/barlow-latin-400.woff2','fuentes/barlow-latin-500.woff2','fuentes/barlow-latin-600.woff2','fuentes/barlow-latin-700.woff2',
   'img/favicon.png','img/icon-192.png','img/icon-512.png','img/menu-test.svg'
