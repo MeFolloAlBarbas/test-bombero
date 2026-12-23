@@ -114,17 +114,14 @@ function balanza(x,t){
   const e=x.createRadialGradient(48,9,.5,50,11,7);e.addColorStop(0,'#f8f1dc');e.addColorStop(.5,'#bfa264');e.addColorStop(1,'#4f3d22');x.fillStyle=e;x.beginPath();x.arc(50,11,6.5,0,7);x.fill();
   plato(-lejos);
 }
-/* Sala con columnas que se alejan, luz que entra y la balanza delante */
+/* La balanza sola en el centro, entre columnas de piedra gris */
 function templo(x,t,W){
-  const cx=W*.55,cy=46;
-  x.fillStyle=lineal(x,[0,70],[0,100],[0,'rgba(90,76,48,.15)'],[1,'rgba(170,145,92,.75)']);x.fillRect(0,72,W,28);
-  for(const z of [4.2,3,2.15,1.55,1.12])for(const s of [-1,1]){
-    const e=1/z,X=cx+s*W*.56*e,an=30*e,arr=cy-50*e*1.05,ab=cy+50*e*1.05,l=.35+.65*suave(4.6,1,z),c=(r,g,b)=>`rgb(${r*l|0},${g*l|0},${b*l|0})`;
-    x.fillStyle=lineal(x,[X-an/2,0],[X+an/2,0],[0,c(74,62,42)],[s<0?.72:.28,c(255,240,200)],[1,c(84,70,46)]);x.fillRect(X-an/2,arr,an,ab-arr);
-    x.fillStyle=`rgba(30,24,14,${.55*l})`;for(let i=1;i<5;i++)x.fillRect(X-an/2+an*i/5-an*.025,arr+9*e,an*.05,ab-arr-18*e);
-    x.fillStyle=c(238,216,164);x.fillRect(X-an*.66,arr,an*1.32,6*e);x.fillRect(X-an*.66,ab-6*e,an*1.32,6*e)}
-  const l=x.createRadialGradient(cx,40,2,cx,44,46);l.addColorStop(0,`rgba(255,226,150,${.2+.04*Math.sin(t)})`);l.addColorStop(1,'rgba(255,226,150,0)');x.fillStyle=l;x.fillRect(cx-50,0,100,100);
-  x.save();x.translate(cx-47,3);x.scale(.94,.94);balanza(x,t);x.restore();
+  const cx=W*.55;
+  for(const [z,l] of [[1.75,.42],[1.15,.62]])for(const s of [-1,1]){
+    const e=1/z,X=cx+s*W*.5*e,an=26*e,arr=48-46*e,ab=48+52*e,c=(r,g,b)=>`rgb(${r*l|0},${g*l|0},${b*l|0})`;
+    x.fillStyle=lineal(x,[X-an/2,0],[X+an/2,0],[0,c(52,60,66)],[s<0?.72:.28,c(206,216,222)],[1,c(58,66,72)]);x.fillRect(X-an/2,arr,an,ab-arr);
+    x.fillStyle=c(190,200,206);x.fillRect(X-an*.68,arr,an*1.36,7*e);x.fillRect(X-an*.68,ab-7*e,an*1.36,7*e)}
+  x.save();x.translate(cx-43,2);x.scale(.86,.86);balanza(x,t);x.restore();
 }
 /* Edificio de dos caras: la de la izquierda en sombra, la de la derecha con luz */
 function torre(x,t,X,base,an,al,pisos,nx,n,l=1,fr=.36){
