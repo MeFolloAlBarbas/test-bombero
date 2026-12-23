@@ -83,8 +83,23 @@ test('avisos de Stripe: dan, renuevan y quitan el acceso; los falsos no hacen na
   assert.equal((await pide(2, '/portal', {})).estado, 404, 'sin suscripción no hay portal');
 });
 
+test('si falla la renovación: 14 días con acceso y luego se corta; otro mes sin pagar no da más', async () => {
+  const D = 864e5, mes = (status, desde) => ({ type: 'customer.subscription.updated', data: { object: sub(status, { items: { data: [{ current_period_start: desde / 1000, current_period_end: (desde + 30 * D) / 1000 }] } }) } });
+  const licencia = () => sq.prepare("SELECT hasta FROM licencias WHERE pid = 'p1' AND producto = 'mazos'").get().hasta;
+  await aviso(mes('active', AHORA)); assert.equal(licencia(), AHORA + 32 * D); assert.equal((await pide(1, '')).impago, undefined);
+  await aviso(mes('past_due', AHORA)); assert.equal(licencia(), AHORA + 14 * D, 'no el mes entero que ya adelanta Stripe');
+  assert.equal((await pide(1, '')).impago, AHORA + 14 * D);
+  await aviso(mes('past_due', AHORA + 30 * D)); assert.equal(licencia(), AHORA + 14 * D, 'el segundo mes no vuelve a dar 14 días');
+  await aviso(mes('active', AHORA)); assert.equal(licencia(), AHORA + 32 * D, 'pagado'); assert.equal((await pide(1, '')).impago, undefined);
+  await aviso(mes('past_due', AHORA - 20 * D));   // el margen ya ha pasado
+  const r = await pide(1, ''); assert.deepEqual(r.licencias.map(l => l.producto).sort(), ['mazos', 'test'], 'la suscripción se sigue viendo, para cambiar la tarjeta'); assert.ok(r.impago < AHORA);
+  assert.match((await pide(1, '/empezar', { producto: 'test', acepto: true })).error, /cobro pendiente/, 'no se contrata otra encima');
+  await aviso({ type: 'customer.subscription.deleted', data: { object: sub('canceled') } }); assert.deepEqual([(await pide(1, '')).licencias, (await pide(1, '')).impago], [[], undefined]);
+});
+
 test('desistir corta la suscripción y queda apuntado', async () => {
-  const r = await pide(1, '/desistir', {});
+  await aviso({ type: 'customer.subscription.created', data: { object: sub('active') } });
+  const r = await pide(1, '/desistir', {}); assert.deepEqual((await pide(1, '')).licencias, [], 'al momento, sin esperar al aviso');
   assert.equal(r.canceladas, 1); assert.ok(aStripe.some(x => x[0] === 'DELETE' && x[1] === 'subscriptions/sub_1'));
   assert.equal(sq.prepare("SELECT subs FROM desistimientos WHERE pid = 'p1'").get().subs, '["sub_1"]');
 });

@@ -72,6 +72,8 @@ CREATE TABLE IF NOT EXISTS desistimientos (pid TEXT NOT NULL, t INTEGER NOT NULL
 -- Gastos del negocio para el 303 y el 130 (23/12/2026), en céntimos. Los apunta Pedro en el Panel; las comisiones de Stripe no van aquí: salen de Stripe.
 CREATE TABLE IF NOT EXISTS gastos (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, concepto TEXT NOT NULL, base INTEGER NOT NULL, iva INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS gastos_fecha ON gastos (fecha);
+-- Renovaciones que no se han podido cobrar (23/12/2026): ref = suscripción de Stripe; desde = cuándo empezó el mes sin pagar (ms). Se borra al cobrarse o al darse de baja.
+CREATE TABLE IF NOT EXISTS impagos (pid TEXT NOT NULL, ref TEXT NOT NULL, desde INTEGER NOT NULL, PRIMARY KEY (pid, ref));
 
 -- Demo de Test (22/12/2026): las 20 preguntas fijas, elegidas la primera vez que alguien la pide. Va antes del índice, que tiene que ser lo último del archivo.
 CREATE TABLE IF NOT EXISTS test_demo (id INTEGER PRIMARY KEY, ids TEXT NOT NULL);

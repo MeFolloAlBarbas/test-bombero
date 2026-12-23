@@ -1,7 +1,8 @@
 // Pagos con Stripe (18/12/2026, de momento en modo de prueba). La web nunca ve la tarjeta: se paga en la página de Stripe.
 // El acceso solo lo da el aviso firmado de Stripe (/pago/aviso) escribiendo en `licencias`; nunca lo que diga el navegador.
 // Secretos del Worker (los pone .github/workflows/stripe.yml): STRIPE_SECRET y STRIPE_WEBHOOK_SECRET.
-import { Fallo, quien, doc, esAdmin } from './comunidad.js';
+import { Fallo, quien, doc, esAdmin } from './persona.js';
+import { GRACIA, impago } from './acceso.js';
 
 export const PRODUCTOS = { mazos: ['mazos'], test: ['test'], ambos: ['mazos', 'test'] };
 export const PRECIO = { mazos: 'mazos_mes', test: 'test_mes', ambos: 'ambos_mes' };   // lookup_key de cada precio en Stripe
@@ -73,11 +74,14 @@ export async function firmaValida(cuerpo, cabecera, secreto, ahora) {
   return v1.some(x => x.length === bien.length && [...x].reduce((d, c, i) => d | (c.charCodeAt(0) ^ bien.charCodeAt(i)), 0) === 0);
 }
 
-// Hasta cuándo da acceso una suscripción. En las versiones nuevas del API el fin del periodo va en cada línea.
-export function hastaDe(sub, ahora) {
-  if (!['active', 'trialing', 'past_due'].includes(sub.status)) return ahora;
-  const fin = sub.items?.data?.[0]?.current_period_end ?? sub.current_period_end;
-  return fin ? fin * 1000 + MARGEN : ahora;
+// Hasta cuándo da acceso una suscripción. En las versiones nuevas del API las fechas del periodo van en cada línea.
+// Si falla la renovación, Stripe ya ha adelantado el fin del periodo: se cuenta desde que empezó lo que está sin pagar (`desde`, ms).
+const periodo = (sub, k) => (sub.items?.data?.[0]?.[k] ?? sub[k] ?? 0) * 1000;
+export function hastaDe(sub, ahora, desde = periodo(sub, 'current_period_start')) {
+  if (sub.status === 'past_due') return desde + GRACIA;
+  if (!['active', 'trialing'].includes(sub.status)) return ahora;
+  const fin = periodo(sub, 'current_period_end');
+  return fin ? fin + MARGEN : ahora;
 }
 
 async function aviso(req, env, ahora, db) {
@@ -89,7 +93,13 @@ async function aviso(req, env, ahora, db) {
   if (/^customer\.subscription\.(created|updated|deleted)$/.test(ev.type)) {
     const { pid, producto } = o.metadata || {};
     if (!pid || !PRODUCTOS[producto]) { console.error('Suscripción sin pid o producto', o.id); return; }
-    const hasta = ev.type.endsWith('deleted') ? ahora : hastaDe(o, ahora);
+    // Se guarda desde cuándo debe, y solo la primera vez: otro mes sin pagar no da otros 14 días.
+    const baja = ev.type.endsWith('deleted'), debe = !baja && ['past_due', 'unpaid'].includes(o.status); let desde;
+    if (debe) {
+      await db.prepare('INSERT INTO impagos (pid, ref, desde) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING').bind(pid, o.id, periodo(o, 'current_period_start') || ahora).run();
+      desde = (await db.prepare('SELECT desde FROM impagos WHERE pid = ?1 AND ref = ?2').bind(pid, o.id).first()).desde;
+    } else await db.prepare('DELETE FROM impagos WHERE pid = ?1 AND ref = ?2').bind(pid, o.id).run();
+    const hasta = baja ? ahora : hastaDe(o, ahora, desde);
     for (const p of PRODUCTOS[producto]) await db.prepare('INSERT INTO licencias (pid, producto, hasta, ref) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (pid, producto) DO UPDATE SET hasta = ?3, ref = ?4')
       .bind(pid, p, hasta, o.id).run();
   }
@@ -125,8 +135,9 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
     const cliente = async () => (await db.prepare('SELECT cliente FROM clientes WHERE pid = ?1').bind(y.pid).first())?.cliente;
     const origen = origenes.includes(req.headers.get('origin')) ? req.headers.get('origin') : origenes[0];
     if (ruta === '' && req.method === 'GET') {
-      const L = (await db.prepare('SELECT producto, hasta FROM licencias WHERE pid = ?1').bind(y.pid).all()).results;
-      return responder({ licencias: L.filter(l => l.hasta > ahora), cliente: !!await cliente() });
+      const L = (await db.prepare('SELECT producto, hasta, ref FROM licencias WHERE pid = ?1').bind(y.pid).all()).results, debe = await impago(db, y.pid);
+      const refs = debe ? (await db.prepare('SELECT ref FROM impagos WHERE pid = ?1').bind(y.pid).all()).results.map(x => x.ref) : [];
+      return responder({ licencias: L.filter(l => l.hasta > ahora || refs.includes(l.ref)).map(({ producto, hasta }) => ({ producto, hasta })), cliente: !!await cliente(), impago: debe });   // con un cobro sin pagar, la suscripción sigue ahí aunque esté cortada
     }
     if (req.method !== 'POST') throw new Fallo(404, 'no encontrado');
     if (ruta === '/empezar') {
@@ -134,6 +145,7 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
       if (b.acepto !== true) throw new Fallo(400, 'Marca la casilla para empezar ya.');
       // Solo perfiles protegidos con Google: un PIN de 4 cifras se puede adivinar y alguien se quedaría con lo que otro ha pagado.
       if ((await doc(`duenos/${y.pid}`, y.sesion))?.uid !== y.uid) throw new Fallo(403, 'Para contratar, protege antes tu perfil con Google.');
+      if (await impago(db, y.pid)) throw new Fallo(409, 'Tienes un cobro pendiente. Cambia la tarjeta en «Gestionar suscripción».');
       const ya = (await db.prepare('SELECT producto FROM licencias WHERE pid = ?1 AND hasta > ?2').bind(y.pid, ahora).all()).results.map(x => x.producto);
       if (PRODUCTOS[b.producto].some(p => ya.includes(p))) throw new Fallo(409, 'Ya tienes eso contratado. Puedes cambiarlo en «Gestionar suscripción».');
       const precio = (await stripe(env, 'prices', { 'lookup_keys[]': PRECIO[b.producto], active: 'true' }, 'GET')).data[0];
@@ -155,8 +167,10 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
     }
     if (ruta === '/desistir') {
       // Corta ya las suscripciones; si procede devolver el dinero, Pedro lo hace en Stripe (queda apuntado en `desistimientos`).
-      const subs = (await stripe(env, 'subscriptions', { customer: c, status: 'active' }, 'GET')).data;
+      const subs = (await stripe(env, 'subscriptions', { customer: c }, 'GET')).data.filter(s => s.status !== 'incomplete_expired');   // sin «status»: todas las no canceladas, también las que deben un cobro (Stripe seguiría intentando cobrarlas)
       for (const s of subs) await stripe(env, 'subscriptions/' + s.id, null, 'DELETE');
+      // Sin esperar al aviso de Stripe: la web vuelve a mirar el acceso justo después.
+      await db.prepare('UPDATE licencias SET hasta = ?2 WHERE pid = ?1 AND hasta > ?2').bind(y.pid, ahora).run(); await db.prepare('DELETE FROM impagos WHERE pid = ?1').bind(y.pid).run();
       await db.prepare('INSERT INTO desistimientos (pid, t, subs) VALUES (?1, ?2, ?3)').bind(y.pid, ahora, JSON.stringify(subs.map(s => s.id))).run();
       return responder({ ok: true, canceladas: subs.length });
     }

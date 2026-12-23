@@ -1,7 +1,8 @@
 // Notas de Pedro mientras estudia (22/12/2026): qué mejorar de una pregunta, una tarjeta o la web. Solo el dueño.
 // GET /notas?yo= → las pendientes. POST /notas {yo, notas:[{id, t, ref, ctx, texto}]} → guarda (texto vacío: se quita).
 // Las lee Claude desde el repo privado: .github/workflows/notas.yml de test-bombero-datos.
-import { Fallo, quien, esAdmin } from './comunidad.js';
+import { Fallo, quien } from './persona.js';
+import { esDueno } from './acceso.js';
 const cadena = (x, max) => typeof x === 'string' ? x.slice(0, max) : '';
 
 export async function atenderNotas(req, env, { ahora, responder }) {
@@ -9,7 +10,7 @@ export async function atenderNotas(req, env, { ahora, responder }) {
     const url = new URL(req.url), db = env.DB; let b = {};
     if (req.method === 'POST') { const t = await req.text(); if (t.length > 200000) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
     const y = await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora);
-    if (!await db.prepare('SELECT 1 AS si FROM maz_duenos WHERE pid = ?1').bind(y.pid).first() && !await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');
+    if (!await esDueno(db, y)) throw new Fallo(403, 'Solo para el administrador.');
     if (req.method === 'POST') {
       if (!Array.isArray(b.notas) || b.notas.length > 200) throw new Fallo(400, 'Datos no válidos.');
       const sql = [];

@@ -1,6 +1,7 @@
 // Mazos de la plataforma: mismo contenido para todos, sin archivos que descargar. La lista de tarjetas (sin texto) la ve quien
 // tiene acceso; el texto se pide por tandas y cada cuenta recibe como mucho TOPE tarjetas nunca vistas al día.
-import { Fallo, quien, esAdmin } from './comunidad.js';
+import { Fallo, quien } from './persona.js';
+import { acceso, darAcceso } from './acceso.js';
 export const TOPE = 700, TANDA = 60, POR_PAQUETE = 40;
 const VIDA = 15 * 6e4;   // lo que dura el permiso de un paquete de imágenes
 const SK = /^[0-9a-f]{20}$/, SHA = /^[0-9a-f]{64}$/;
@@ -34,21 +35,9 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
       return new Response(readable, { headers: { ...cabeceras, 'content-type': 'application/octet-stream' } });
     }
     const y = await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora);
-    if (ruta === '/acceso') {
-      if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');
-      if (req.method === 'POST') {
-        if (typeof b.pid !== 'string' || !b.pid || b.pid.length > 80) throw new Fallo(400, 'Falta la persona.');
-        await (b.dar ? db.prepare('INSERT INTO maz_acceso (pid, t) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(b.pid, ahora) : db.prepare('DELETE FROM maz_acceso WHERE pid = ?1').bind(b.pid)).run();
-      }
-      return responder({ con: (await db.prepare('SELECT pid FROM maz_acceso').all()).results.map(x => x.pid) });
-    }
+    if (ruta === '/acceso') return responder(await darAcceso(db, y, 'mazos', ahora, req.method === 'POST' && b));
     if (req.method === 'GET' && ruta === '/oficiales') return new Response((await archivo(env, 'oficiales.json')).body, { headers: cabeceras });   // solo ids: vale también para quien importa los archivos a mano
-    const hay = t => db.prepare(`SELECT 1 AS si FROM ${t} WHERE pid = ?1`).bind(y.pid).first();
-    const pagado = () => db.prepare("SELECT 1 AS si FROM licencias WHERE pid = ?1 AND producto = 'mazos' AND hasta > ?2").bind(y.pid, ahora).first();
-    let dueno = !!await hay('maz_duenos'); const dado = !dueno && (!!await hay('maz_acceso') || !!await pagado());
-    // Quien entra con acceso dado no es el administrador casi nunca: se le pregunta a Firebase solo al abrir.
-    if (!dueno && (!dado || ruta === '') && await esAdmin(y)) { dueno = true; await db.prepare('INSERT INTO maz_duenos VALUES (?1) ON CONFLICT DO NOTHING').bind(y.pid).run(); }
-    const puede = dueno || dado;
+    const { dueno, puede } = await acceso(db, y, 'mazos', ahora, ruta === '');
     // La demo (18/12) la puede probar cualquiera con perfil; quien ya tiene los mazos no la necesita.
     const demo = await archivo(env, 'demo.json').then(r => r.json(), () => null);
     if (req.method === 'GET' && ruta === '') return responder({ acceso: puede, ...(dueno && { todo: true }), mazos: puede ? await leer(env, 'mazos.json') : [], ...(demo && { demo }) });   // también a quien la tiene: el administrador la prueba con «Ver como alumno»
