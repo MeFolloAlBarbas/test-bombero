@@ -2595,7 +2595,7 @@ async function servidorApi(ruta,datos,falla,via){
   const h={authorization:'Bearer '+await FS.auth.currentUser.getIdToken()},ac=APPCHECK&&await APPCHECK().catch(()=>'');let r;if(ac)h['x-firebase-appcheck']=ac;
   try{r=await apiFetch(ruta+(datos?'':(ruta.includes('?')?'&':'?')+'yo='+encodeURIComponent(PID)),datos?{method:'POST',headers:{...h,'content-type':'application/json'},body:JSON.stringify({yo:PID,...datos})}:{headers:h,cache:'no-store'},via)}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||falla),{estado:r.status});return j}
-// ===== Suscripción (18/12): Stripe en modo de prueba, solo la ve el administrador. El acceso lo da el servidor al recibir el aviso firmado de Stripe. =====
+// ===== Suscripción (18/12; abierta a todos el 1/1/2027). El acceso lo da el servidor al recibir el aviso firmado de Stripe. =====
 const pagoApi=(ruta,datos)=>servidorApi('/pago'+ruta,datos,'Los pagos no responden ahora.');
 const SUS={mazos:['Tarjetas','9,90',['Todos los mazos del temario en Monkey','Los mazos de los temas nuevos, cuando salgan, sin pagar más','Correcciones al día, sin hacer nada']],
   test:['Test','7,90',['Simulacros de 90 preguntas y preguntas por temas','Las preguntas de los temas nuevos, cuando salgan, sin pagar más','Correcciones al día, sin hacer nada']],
@@ -2614,7 +2614,7 @@ async function pintaSus(prot,el=document.getElementById('pfSus'),inicial='ambos'
       <button type="button" class="sus-fil" id="susPortal">${debe?'Cambiar la tarjeta':'Gestionar suscripción'}<span aria-hidden="true">›</span></button><button type="button" class="sus-fil rojo" id="susDes" aria-describedby="susDesN"><span>Desistir del contrato<small id="susDesN">Corta la suscripción ahora. Si aún tienes derecho, te devolvemos el dinero.</small></span><span class="sus-mp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="a" cx="12" cy="12" r="9" pathLength="1"/><path d="M8 12.3l2.8 2.8L16 9.5" pathLength="1"/></svg><span>Mantén pulsado</span></span></button></div>`;
     const q=el.querySelector('#susPortal');q.onclick=va(q,'/portal',{});
     const d=el.querySelector('#susDes');mantener(d,va(d,'/desistir',OPOID==='bcm'?{opo:'bcm'}:{}));return}
-  let elegido=SUS[s.reserva||inicial]?s.reserva||inicial:'ambos';if(OPOID!=='bcm')lsSet('reserva',s.reserva?PID+'|'+s.reserva:'');
+  const abierta=susAbierta(),quiere=!abierta&&s.reserva||inicial;let elegido=SUS[quiere]?quiere:'ambos';if(!abierta&&OPOID!=='bcm')lsSet('reserva',s.reserva?PID+'|'+s.reserva:'');
   const ficha=()=>{const [,precio,incluye,extra]=SUS[elegido];return `<div class="sus-pr">${precio}&nbsp;€<small>al mes</small></div><p class="sus-iva">IVA incluido${extra?' · '+extra:''}</p>
     <ul class="sus-inc">${incluye.map(x=>`<li>${I_OK}${x}</li>`).join('')}</ul>`};
   el.innerHTML=rot+`<div class="sus-seg" role="radiogroup" aria-label="Qué contratar">${Object.entries(SUS).map(([k,[n]])=>`<button type="button" role="radio" data-p="${k}" aria-checked="${k===elegido}">${n}</button>`).join('')}</div>
@@ -2689,18 +2689,18 @@ addEventListener('load',()=>setTimeout(()=>{if(conTest()||OPOID==='bcm')traeTest
 const olvidaAcceso=()=>{for(const k of ['','-bcm']){lsSet('test-dia'+k,'');try{localStorage.removeItem('mk-mazos-no'+k)}catch(e){}}return miraTest()};
 const apuntaImpago=ms=>lsSet('impago',ms?PID+'|'+ms:''),impagoHasta=()=>{const [p,ms]=lsGet('impago').split('|');return PID&&p===PID?+ms:0};
 // Lo que dice /pago: si debe un cobro y si hay algo pagado que aquí aún no consta (contratado en otro dispositivo, o la tarjeta ya cambiada).
-const vePago=s=>{const P=new Set(s.licencias.map(l=>l.producto));apuntaImpago(s.impago);
+const vePago=s=>{const P=new Set(s.licencias.map(l=>l.producto));apuntaImpago(s.impago);if(P.size&&OPOID!=='bcm')lsSet('reserva','');
   try{if(!s.impago&&(P.has('test')&&!testSi()||P.has('mazos')&&localStorage.getItem('mk-mazos-no'+opK())))olvidaAcceso()}catch(e){}return P};
 // «Ver como alumno» (se activa en Monkey → Herramientas) vale también en Test (Pedro, 23/12): el dueño ve la demo y los precios como alguien sin acceso. Lo suyo va aparte.
 const comoAlumno=()=>{try{return localStorage.getItem('mk-alumno')==='1'&&!!PID&&(MonkeyContext().admin||localStorage.getItem('mk-dueno')===PID)}catch(e){return false}};
-const susAbierta=()=>MonkeyContext().admin&&!comoAlumno();   // la suscripción, solo para el administrador hasta abrir los pagos (4/1/2027): entonces, true
+const susAbierta=()=>true;   // abierta a todos el 1/1/2027
 window.susAbierta=susAbierta;
 // Al volver de Stripe se espera a que su aviso llegue al servidor. Quien pagó y no volvió (se quedó sin conexión) lo tiene al abrir la web.
 async function trasPago(){const [p,t,producto]=lsGet('pago-va').split('|'),vuelve=new URLSearchParams(location.search).has('pago');if(!vuelve&&p!==PID)return;
   if(vuelve)window.history.replaceState(window.history.state,'',location.pathname+location.hash);
   const pide=p===PID?producto.endsWith('ambos')?['mazos','test'].map(x=>producto.replace('ambos',x)):[producto]:[];
   for(let i=0;i<(vuelve?15:1);i++){if(i)await new Promise(r=>setTimeout(r,2000));
-    try{const L=(await pagoApi('')).licencias.map(l=>l.producto);if(L.length&&pide.every(x=>L.includes(x))){lsSet('pago-va','');await olvidaAcceso();if(vuelve){aviso('Suscripción activa',true);if(location.hash==='#perfil'&&!run)render()}return}}catch(e){}}
+    try{const L=(await pagoApi('')).licencias.map(l=>l.producto);if(L.length&&pide.every(x=>L.includes(x))){lsSet('pago-va','');lsSet('reserva','');await olvidaAcceso();if(vuelve){aviso('Suscripción activa',true);if(location.hash==='#perfil'&&!run)render()}return}}catch(e){}}
   if(vuelve)aviso('Tu pago está en camino. Lo tendrás al volver a abrir la web, en unos minutos.');else if(Date.now()-t>864e5)lsSet('pago-va','')}
 // Una vez al día se mira si el administrador ha dado o quitado el acceso.
 // Una vez al día; al dueño, que siempre tiene Test, se le vuelve a preguntar si aquí no consta (Pedro, 23/12: salió de «Ver como alumno» y Test seguía en la demo).
