@@ -2,7 +2,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';
 import '../progreso.js';import '../cartas.js';
 import srv from '../servidor/src/index.js';import {TOPE,TOPE_RAP} from '../servidor/src/test.js';
-import {BLOQUES,TEMAS,EN_ESPERA,CUANTAS,temaDe,reservada,cola,elegir,corregir,puntua} from '../test-reglas.js';
+import {BLOQUES,TEMAS,EN_ESPERA,CUANTAS,temaDe,reservada,cola,elegir,corregir,puntua,flojos} from '../test-reglas.js';
 
 test('el reparto suma 90 y lleva todos los temas del banco',()=>{
   assert.equal(Object.values(BLOQUES).flatMap(b=>Object.values(b)).reduce((a,x)=>a+x),90);assert.equal(new Set(TEMAS).size,TEMAS.length);
@@ -57,7 +57,7 @@ const ids=r=>r.preguntas.map(q=>q.id);
 
 test('servidor: sin acceso no sale ni una pregunta; lo da y lo quita el administrador',async()=>{
   assert.deepEqual(await pide(1,''),{acceso:false});await pide(1,'/empezar',{tipo:'sim'},AHORA,403);await pide(1,'/acceso',{pid:'p1',dar:true},AHORA,403);
-  assert.deepEqual(await pide(9,'/acceso',{pid:'p1',dar:true}),{con:['p1']});assert.deepEqual(await pide(1,''),{acceso:true,temas:{},antes:[]});
+  assert.deepEqual(await pide(9,'/acceso',{pid:'p1',dar:true}),{con:['p1']});assert.deepEqual(await pide(1,''),{acceso:true,temas:{},rap:{},antes:[]});
   await pide(9,'/acceso',{pid:'p2',dar:true});assert.deepEqual(await pide(9,'/acceso',{pid:'p2',dar:false}),{con:['p1']});assert.equal((await pide(9,'')).acceso,true,'el administrador entra siempre');});
 test('servidor: nunca da las de Hoy que no han salido ni la reserva; al pasar su día, sí',async()=>{
   const vistas=new Set();for(let i=0;i<25;i++)for(const x of ids(await pide(9,'/empezar',{tipo:'tema',temas:['ACS'],n:20})))vistas.add(x);
@@ -84,6 +84,9 @@ test('servidor: la tanda siguiente no repite nada de la anterior, ni falladas, n
   const t=await e(10,N);assert.deepEqual(new Set(ids(t)),new Set(ids(r)),'tema agotado: vuelve lo más antiguo, no la que se acaba de descartar');
   const u=await e(10,N+DIA);assert.ok(!ids(u).some(x=>ids(t).includes(x)),'pasada la medianoche, tampoco la última tanda');
   const w=await e(20,N+2*DIA);assert.ok(falla.every(x=>ids(w).includes(x)));});
+test('flojos: los tres bloques con menos aciertos, y nada mientras falten respuestas',()=>{
+  const d={'NRBQ':[10,20],'EPI':[18,20],'Hidráulica':[5,10],'Teoría del fuego':[1,10]};assert.equal(flojos(),null);assert.equal(flojos({...d,'ACS':[0,19]}),null);
+  assert.deepEqual(flojos({...d,'ACS':[8,20]}),['Fuego','Instalaciones','Rescate']);});
 test('servidor: las rápidas no adelantan Hoy ni el desempate; primero las nuevas, después las falladas',async()=>{
   for(let i=1;i<=id;i++)sq.prepare('INSERT INTO rapidas VALUES (?,?)').run(i,JSON.stringify({id:i,t:'da igual',q:`R${i}`,o:['a','b','c'],c:i%3}));sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
   const res=n=>({de:n}),de=[...sq.prepare("SELECT id FROM preguntas WHERE json_extract(j,'$.t')='EPI'").all()].map(x=>x.id),R=de.filter(x=>reservada({id:x})),L=de.filter(x=>!reservada({id:x}));
@@ -91,6 +94,8 @@ test('servidor: las rápidas no adelantan Hoy ni el desempate; primero las nueva
   const T=AHORA,r=await pide(9,'/rapidas',{temas:['EPI'],n:50},T);assert.deepEqual(new Set(ids(r)),new Set([...L,R[0]]),'de la reserva, solo la de una semana ya jugada');
   assert.deepEqual(Object.keys(r.preguntas[0]).sort(),['c','id','o','q','t']);assert.ok(r.preguntas.every(q=>q.t==='EPI'));
   await pide(9,'/rapidas/vistas',{v:Object.fromEntries(L.map((x,i)=>[x,i<3?0:1]))});const s=ids(await pide(9,'/rapidas',{temas:['EPI'],n:25},T));assert.equal(s[0],R[0],'la nueva, primero');assert.deepEqual(new Set(s.slice(1,4)),new Set(L.slice(0,3)),'después, las falladas');
+  const p=ids(await pide(9,'/rapidas',{temas:['EPI'],n:25,peor:true},T));assert.deepEqual(new Set(p.slice(0,3)),new Set(L.slice(0,3)),'en «Lo que peor llevas», las falladas delante');assert.equal(p[3],R[0]);
+  assert.deepEqual((await pide(9,'','',T)).rap,{EPI:[L.length-3,L.length]},'los aciertos de rápidas, por temas');
   const m=await pide(9,'/rapidas',{temas:[],n:25},T);assert.ok(new Set(m.preguntas.map(q=>q.t)).size>20,'sin elegir tema, de todos');assert.ok(!ids(m).includes(fuera)&&!ids(m).includes(especial));
   for(const x of [{temas:['Inventado'],n:25},{temas:[],n:10}])await pide(9,'/rapidas',x,T,400);for(const v of [{},{a:1},{1:2},[1]])await pide(9,'/rapidas/vistas',{v},T,400);await pide(3,'/rapidas',{temas:[],n:25},T,403).catch(()=>{});
   for(let i=0;i<TOPE_RAP/50;i++)await pide(1,'/rapidas',{temas:[],n:50},T);await pide(1,'/rapidas',{temas:[],n:25},T,429);await pide(1,'/rapidas',{temas:[],n:25},T+DIA);});

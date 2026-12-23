@@ -67,9 +67,9 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
     const vistas = async () => JSON.parse((await db.prepare('SELECT j FROM test_vistas WHERE pid = ?1').bind(y.pid).first())?.j || '{}');
 
     if (req.method === 'GET' && ruta === '') {
-      const [v, { tema }, antes] = await Promise.all([vistas(), porTemaDe(env, fecha, ahora), db.prepare("SELECT dia, n, ok, ko FROM test_tandas WHERE pid = ?1 AND tipo = 'sim' AND ok IS NOT NULL ORDER BY id DESC LIMIT 5").bind(y.pid).all()]);
-      const temas = {}; for (const id in v) { const t = tema.get(+id); if (t) { const x = temas[t] ||= [0, 0]; x[0] += v[id][0]; x[1]++; } }
-      return responder({ acceso: true, temas, antes: antes.results });
+      const [v, { tema }, g, antes] = await Promise.all([vistas(), porTemaDe(env, fecha, ahora), db.prepare('SELECT j FROM rap_vistas WHERE pid = ?1').bind(y.pid).first(), db.prepare("SELECT dia, n, ok, ko FROM test_tandas WHERE pid = ?1 AND tipo = 'sim' AND ok IS NOT NULL ORDER BY id DESC LIMIT 5").bind(y.pid).all()]);
+      const suma = (v, ok) => { const r = {}; for (const id in v) { const t = tema.get(+id); if (t) { const x = r[t] ||= [0, 0]; x[0] += ok(v[id]); x[1]++; } } return r; };
+      return responder({ acceso: true, temas: suma(v, x => x[0]), rap: suma(JSON.parse(g?.j || '{}'), x => x), antes: antes.results });
     }
     if (req.method !== 'POST') throw new Fallo(404, 'no encontrado');
     if (ruta === '/empezar') {
@@ -97,7 +97,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       if (g) await db.prepare('INSERT INTO test_vistas (pid, j) VALUES (?1, ?2) ON CONFLICT (pid) DO UPDATE SET j = json_patch(test_vistas.j, excluded.j)').bind(y.pid, JSON.stringify(nuevas)).run();
       return responder({ dia: fecha, puntuan, respondidas: ok + ko });
     }
-    // Rápidas: primero las nuevas, después las falladas y al final las acertadas. Las guardadas para Hoy son del desempate hasta que se juega su semana.
+    // Rápidas: primero las nuevas, después las falladas y al final las acertadas; con peor («Lo que peor llevas»), las falladas delante. Las guardadas para Hoy son del desempate hasta que se juega su semana.
     if (ruta === '/rapidas') {
       const temas = [...new Set(Array.isArray(b.temas) ? b.temas : [])];
       if (!temas.every(t => TEMAS.includes(t))) throw new Fallo(400, 'Elige algún tema.');
@@ -108,7 +108,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       const hoy = g?.dia === fecha ? g.n : 0;
       if (!dueno && hoy + b.n > TOPE_RAP) throw new Fallo(429, 'Has llegado al máximo de rápidas de hoy. Mañana puedes seguir.');
       const v = JSON.parse(g?.j || '{}'), pasadas = new Set(jugadas.results.map(x => x.id)), quiere = new Set(temas.length ? temas : TEMAS), porTema = new Map(), azar = Math.random;
-      for (const id of todas.results.flatMap(x => JSON.parse(x.ids))) { const t = tema.get(id); if (quiere.has(t) && (libre.has(id) || pasadas.has(id))) { if (!porTema.has(t)) porTema.set(t, []); porTema.get(t).push([id in v ? 1 + v[id] : 0, azar(), id]); } }
+      for (const id of todas.results.flatMap(x => JSON.parse(x.ids))) { const t = tema.get(id); if (quiere.has(t) && (libre.has(id) || pasadas.has(id))) { if (!porTema.has(t)) porTema.set(t, []); porTema.get(t).push([id in v ? (v[id] ? 2 : b.peor === true ? -1 : 1) : 0, azar(), id]); } }
       const colas = [...porTema.values()].map(L => L.sort((p, q) => p[0] - q[0] || p[1] - q[1])), ids = [];
       // Una de cada tema por vuelta; dentro de cada vuelta, los temas en orden distinto.
       while (ids.length < b.n && colas.some(L => L.length)) for (const L of colas.sort(() => azar() - .5)) if (L.length && ids.length < b.n) ids.push(L.shift()[2]);
