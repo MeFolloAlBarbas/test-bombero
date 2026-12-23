@@ -66,6 +66,8 @@ export function elegir({ tipo, temas, n, porTema, vistas = {}, recientes = [], a
 // Rápidas (22/12/2026): una línea, tres opciones muy cortas y sin explicación. Salen de los mismos datos que el banco (mismo número de pregunta).
 // Las que vienen de una pregunta guardada para Hoy son del desempate: aquí entran cuando ya se ha jugado su semana.
 export const CUANTAS_RAP = [25, 50];
+// Demo (Pedro, 23/12/2026): Por temas y Rápidas, con los temas que se quieran, sobre 10 fijas de cada tema (servidor/src/demo.js).
+export const CUANTAS_DEMO = (temas, rap) => Math.min(rap ? 25 : 20, temas * 10);
 // a: la opción elegida de cada pregunta o null; c: la buena. Cada fallo resta un tercio de un acierto.
 export function corregir(a, c) {
   let ok = 0, ko = 0; a.forEach((x, i) => { if (x != null) x === c[i] ? ok++ : ko++; });

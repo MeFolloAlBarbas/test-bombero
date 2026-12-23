@@ -894,7 +894,7 @@ dialog.sus-d .pf-rot{margin-top:4px}
 .sus-chk input{flex:none;width:19px;height:19px;margin:2px 0 0}
 .sus-chk a{color:var(--nvac);text-underline-offset:2px}
 .sus-va{display:block;width:100%;min-height:48px;border:0;border-radius:11px;background:var(--nvac);color:var(--bg);font:600 16.5px var(--bt);box-shadow:var(--sh1);cursor:pointer}
-.sus-va:disabled{opacity:.45;cursor:default}
+.sus-va:disabled{opacity:.45;cursor:default}#susRes{margin-top:14px}#susRes.quita{background:none;color:var(--nvac);border:1px solid var(--line);box-shadow:none}
 .sus-nota{margin:14px 0 0;font:14.5px/1.5 var(--bt);color:var(--mut)}
 .sus-seguro{display:flex;justify-content:center;align-items:center;gap:6px;margin:10px 0 12px;font:13px var(--bt);color:var(--mut)}
 .sus-act{padding-bottom:0;margin-bottom:12px}
@@ -1245,7 +1245,7 @@ function pushBox(){
   if(st==='ask')return `<div class="pushbox una"><div><b>Activa los avisos</b><span id="pe" class="pe"></span></div><button class="btn" id="bPush">Activar</button>${x}</div>`;
   return `<div class="pushbox"><div><b>Activa los avisos</b><span>${st==='denied'?'Tienes las notificaciones bloqueadas para esta web: actívalas en los ajustes del navegador.':'En iPhone: añade la web a la pantalla de inicio y ábrela desde ahí para poder recibir avisos.'}</span><span id="pe" class="pe"></span></div>${x}</div>`;
 }
-function bindPush(){const bd=document.getElementById('bDebe');if(bd)bd.onclick=()=>abreSus('ambos',()=>{if(!run)render()});bindProt();bindInst();const b=document.getElementById('bPush'),no=document.getElementById('bPushNo');if(no)no.onclick=()=>{lsSet('push-luego',String(Date.now()));render()};if(b)b.onclick=async()=>{b.disabled=true;const r=await enablePush(false);b.disabled=false;if(r){const pe=document.getElementById('pe');pe.textContent=r}else render()}}
+function bindPush(){const br=document.getElementById('bRes');if(br)br.onclick=()=>{const p=lsGet('reserva').split('|')[1];abreSus(p,()=>{lsSet('reserva','');if(!run)render()})};const bd=document.getElementById('bDebe');if(bd)bd.onclick=()=>abreSus('ambos',()=>{if(!run)render()});bindProt();bindInst();const b=document.getElementById('bPush'),no=document.getElementById('bPushNo');if(no)no.onclick=()=>{lsSet('push-luego',String(Date.now()));render()};if(b)b.onclick=async()=>{b.disabled=true;const r=await enablePush(false);b.disabled=false;if(r){const pe=document.getElementById('pe');pe.textContent=r}else render()}}
 // Antes de borrar lo de este navegador se sube a la cuenta. Sin conexión, Firebase ni contesta ni falla: a los 8 s se pregunta.
 async function logout(b){
   if(lsGet('key')){b.disabled=true;b.textContent='Guardando…';clearTimeout(cloudT);cloudT=null;
@@ -1550,7 +1550,7 @@ function paintTabs(){
 // Test (17/12): solo para quien tiene acceso. Con ella, Perfil sale de la barra del móvil y pasa a la foto, arriba a la derecha; en el ordenador sigue abajo en el menú.
 // Demo de Test (22/12): sin acceso, la pestaña enseña 20 preguntas de prueba y el acceso al pago. Hasta abrirla a todos, solo en el dispositivo
 // que entró con «?demo», igual que la de Monkey (Pedro, 22/12: «como monkey, pero aún no»).
-const DEMO_TEST=false;try{if(new URLSearchParams(location.search).has('demo'))localStorage.setItem('mk-demo','1')}catch(e){}
+const DEMO_TEST=true;try{if(new URLSearchParams(location.search).has('demo'))localStorage.setItem('mk-demo','1')}catch(e){}
 const testSi=()=>!!PIDT()&&lsGet('test-si')===PIDT(),demoTest=()=>DEMO_TEST||(()=>{try{return localStorage.getItem('mk-demo')==='1'}catch(e){return false}})();
 const conTest=()=>OPOID==='madrid'&&!!PIDT()&&(testSi()||demoTest()),PIDT=()=>PID||lsGet('pid');
 const MQ_ANCHO=matchMedia('(min-width:1000px)');
@@ -1558,9 +1558,9 @@ const MQ_ANCHO=matchMedia('(min-width:1000px)');
 // no está, Monkey lo abre al terminar de cargar. Se pintan aquí para que estén desde el primer momento y el menú no dé un salto.
 const MK_LAT=[['library','Mazos'],['search','Buscar'],['tarjetas','Tarjetas'],['plan','Tu plan'],['statistics','Cómo vas'],['settings','Ajustes']];
 window.MkLateral=(cual='library')=>{const L=[...document.querySelectorAll('.mk-lat button')],de=L.find(b=>b.hasAttribute('aria-current')),a=L.find(b=>b.dataset.sec===cual);if(!a||a===de)return;de?.removeAttribute('aria-current');a.setAttribute('aria-current','page');desliza(de,a,'::after')};
-// Los de Test (Pedro, 23/12), igual; en la demo no hay.
+// Los de Test (Pedro, 23/12), igual.
 const TT_LAT=[['sim','Simulacro'],['tema','Por temas'],['rap','Rápidas']];
-function ponLateral(){const m=document.querySelector('#tabs a:is([href="#tarjetas"],[href$="/monkey"],[href="#test"])[aria-current]'),tt=m?.getAttribute('href')==='#test',de=!m||tt&&!testSi()?'':tt?'Test':'Monkey',v=document.querySelector('.mk-lat');if((v?.dataset.de||'')===de)return;v?.remove();document.querySelector('#tabs a[aria-expanded]')?.removeAttribute('aria-expanded');if(!de)return;if(!tt)m.setAttribute('aria-expanded','true');
+function ponLateral(){const m=document.querySelector('#tabs a:is([href="#tarjetas"],[href$="/monkey"],[href="#test"])[aria-current]'),tt=m?.getAttribute('href')==='#test',de=!m?'':tt?'Test':'Monkey',v=document.querySelector('.mk-lat');if((v?.dataset.de||'')===de)return;v?.remove();document.querySelector('#tabs a[aria-expanded]')?.removeAttribute('aria-expanded');if(!de)return;if(!tt)m.setAttribute('aria-expanded','true');
   const n=document.createElement('div');n.className='mk-lat';n.dataset.de=de;n.setAttribute('role','group');n.setAttribute('aria-label','Apartados de '+de);n.innerHTML=(tt?TT_LAT:MK_LAT).map(([a,t])=>`<button type="button" data-sec="${a}">${t}</button>`).join('');m.after(n);
   if(tt){window.MkLateral(TEST?.cual());n.onclick=e=>{const a=e.target.closest('button')?.dataset.sec;if(a)TEST?.apartado(a)};return}
   const fila=()=>document.querySelector('#monkey-root .mk-secs');window.MkLateral(fila()?.querySelector('[aria-current]')?.dataset.id);
@@ -1874,6 +1874,7 @@ function sabMsg(){
 function avisoUnico(){
   if(!PID)return pushBox();
   const debe=impagoHasta();if(debe)return `<div class="av" style="padding-left:16px"><div>No hemos podido cobrar tu suscripción<small>${debe>Date.now()?`Cambia la tarjeta antes del ${new Date(debe).toLocaleDateString('es-ES',{day:'numeric',month:'long'})}`:'Cambia la tarjeta para volver a entrar'}</small></div><button type="button" class="lvis" id="bDebe">Cambiar</button></div>`;
+  if(susAbierta()&&!esAdmin()&&lsGet('reserva').split('|')[0]===PID)return '<div class="av" style="padding-left:16px"><div>Ya puedes contratar<small>Nos pediste que te avisáramos</small></div><button type="button" class="lvis" id="bRes">Ver planes</button></div>';
   const sab=SAB.length;
   if(sab)return sabMsg();
   if(LANZ.length)return lanzBar();
@@ -2332,14 +2333,15 @@ async function pintaSus(prot,el=document.getElementById('pfSus'),inicial='ambos'
       <button type="button" class="sus-fil" id="susPortal">${debe?'Cambiar la tarjeta':'Gestionar suscripción'}<span aria-hidden="true">›</span></button><button type="button" class="sus-fil rojo" id="susDes" aria-describedby="susDesN"><span>Desistir del contrato<small id="susDesN">Corta la suscripción ahora. Si aún tienes derecho, te devolvemos el dinero.</small></span><span class="sus-mp">Mantén pulsado</span></button></div>`;
     const q=el.querySelector('#susPortal');q.onclick=va(q,'/portal',{});
     const d=el.querySelector('#susDes');mantener(d,va(d,'/desistir',{}));return}
-  let elegido=SUS[inicial]?inicial:'ambos';
+  let elegido=SUS[s.reserva||inicial]?s.reserva||inicial:'ambos';lsSet('reserva',s.reserva?PID+'|'+s.reserva:'');
   const ficha=()=>{const [,precio,incluye,extra]=SUS[elegido];return `<div class="sus-pr">${precio}&nbsp;€<small>al mes</small></div><p class="sus-iva">IVA incluido${extra?' · '+extra:''}</p>
     <ul class="sus-inc">${incluye.map(x=>`<li>${I_OK}${x}</li>`).join('')}</ul>`};
   el.innerHTML=rot+`<div class="sus-seg" role="radiogroup" aria-label="Qué contratar">${Object.entries(SUS).map(([k,[n]])=>`<button type="button" role="radio" data-p="${k}" aria-checked="${k===elegido}">${n}</button>`).join('')}</div>
-    <div class="sus-ficha"><div id="susFicha">${ficha()}</div>${prot?`<label class="sus-chk"><input type="checkbox" id="susOk"><span>Quiero empezar ya y sé que, al usarlo, pierdo el derecho a desistir en 14 días. <a href="condiciones.html">Condiciones</a></span></label>
+    <div class="sus-ficha"><div id="susFicha">${ficha()}</div>${!susAbierta()?`<button type="button" class="sus-va${s.reserva?' quita':''}" id="susRes">${s.reserva?'Quitar el aviso':'Avísame'}</button><p class="sus-nota" id="susResN" role="status">${s.reserva?`Apuntado: <b>${SUS[s.reserva][0]}</b>. Te avisaremos en Hoy el 1 de enero.`:'A la venta el 1 de enero. No se cobra nada ni te compromete a contratar.'}</p>`:prot?`<label class="sus-chk"><input type="checkbox" id="susOk"><span>Quiero empezar ya y sé que, al usarlo, pierdo el derecho a desistir en 14 días. <a href="condiciones.html">Condiciones</a></span></label>
     <button type="button" class="sus-va" id="susVa" disabled>Contratar</button>`:'<p class="sus-nota">Para contratar, protege antes tu perfil con Google. Conservas todo tu progreso.</p><button type="button" class="sus-va" id="susProt">Proteger con Google</button>'}</div>
-    <p class="sus-seguro">${I_CANDADO}Pago seguro con Stripe · Baja cuando quieras</p>`;
-  for(const x of el.querySelectorAll('.sus-seg button'))x.onclick=()=>{elegido=x.dataset.p;for(const y of el.querySelectorAll('.sus-seg button'))y.setAttribute('aria-checked',String(y===x));el.querySelector('#susFicha').innerHTML=ficha()};
+    ${susAbierta()?`<p class="sus-seguro">${I_CANDADO}Pago seguro con Stripe · Baja cuando quieras</p>`:''}`;
+  for(const x of el.querySelectorAll('.sus-seg button'))x.onclick=()=>{elegido=x.dataset.p;for(const y of el.querySelectorAll('.sus-seg button'))y.setAttribute('aria-checked',String(y===x));el.querySelector('#susFicha').innerHTML=ficha();const r=el.querySelector('#susRes');if(s.reserva&&r){const suya=elegido===s.reserva;r.textContent=suya?'Quitar el aviso':'Cambiar a '+SUS[elegido][0];r.classList.toggle('quita',suya)}};
+  const rs=el.querySelector('#susRes');if(rs)rs.onclick=async()=>{rs.disabled=true;const producto=s.reserva&&s.reserva===elegido?null:elegido;try{await pagoApi('/reservar',{producto});await pintaSus(prot,el,elegido)}catch(e){aviso(e.message);rs.disabled=false}};
   const pr=el.querySelector('#susProt');if(pr)pr.onclick=async()=>{pr.disabled=true;const r=await CUENTA.proteger();pr.disabled=false;if(r==='cancel')return;if(r){aviso(r);return}pintaSus(true,el,elegido)};
   const b=el.querySelector('#susVa'),ok=el.querySelector('#susOk');if(ok)ok.onchange=()=>{b.disabled=!ok.checked};if(b)b.onclick=()=>{lsSet('pago-va',[PID,Date.now(),elegido].join('|'));va(b,'/empezar',{producto:elegido,acepto:ok.checked})()}}
 // Botón que hay que mantener pulsado 1,5 s (con el dedo, el ratón, Espacio o Intro); soltarlo antes no hace nada.
@@ -2383,6 +2385,7 @@ async function panelHacienda(t){const el=document.getElementById('panHac');if(!e
       fila('Gastos','Con su IVA',-gTot,'Lo que has pagado para que la web funcione, incluida tu cuota de autónomo si la has apuntado.','')+
       fila('IVA del trimestre','',-v.c46,'Se resta porque no es tuyo: es de Hacienda.','')+
       fila('Te queda','Antes del IRPF',queda,'Lo que ganas de verdad. En la renta del año siguiente se suma a tus otros ingresos, así que puede tocarte pagar algo más: no lo gastes todo.',`${eur(c.neto)} − ${eur(gTot)} − ${eur(v.c46)} = ${eur(queda)}`)+
+      (r.reservas.length?`<h3>Esperando a la venta</h3>`+fila('Personas apuntadas',r.reservas.map(x=>`${SUS[x.producto][0]}: ${x.n}`).join(' · '),String(r.reservas.reduce((t,x)=>t+x.n,0)),'Han pulsado «Avísame» en los planes. No han pagado nada ni están obligadas a contratar.'):'')+
       `<h3>Plazos</h3>`+
       fila('Abril, julio y octubre','Del 1 al 20 · 303 y 130','','Cada vez presentas los tres meses anteriores. El IVA cuenta solo esos tres meses; el IRPF, todo lo que llevas desde el 1 de enero. Si te pasas de fecha puede haber recargo o multa.')+
       fila('Enero','Del 1 al 30 · 303, 130 y 390','','Además del último trimestre se presenta el 390, un resumen del IVA de todo el año. Con él no se paga nada.'),
@@ -3104,7 +3107,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
   <label class="showpin"><input type="checkbox" id="sp"> Mostrar PIN</label>`:''}
   <p id="ne" style="color:var(--kot);font-size:13px;margin:0" role="alert" aria-live="polite" hidden></p>
   <button class="btn" id="nb">${gn?'Continuar':cn?'Guardar nombre':change?'Guardar PIN':'Entrar'}</button>${change&&!gn?'<button type="button" class="btn sec" id="nc">Cancelar</button>':''}
-  ${gn?`<p class="note" style="margin:0;text-align:center">${esc(correo)} · <a href="#" id="gOut">Usar otra cuenta</a></p>`:''}</form>${!change?'<p class="legal">Preguntas tipo test cada día, repaso y ranking semanal para preparar la oposición.<br><a href="privacidad.html">Privacidad</a> · <a href="aviso-legal.html">Aviso legal</a></p>':''}`;
+  ${gn?`<p class="note" style="margin:0;text-align:center">${esc(correo)} · <a href="#" id="gOut">Usar otra cuenta</a></p>`:''}</form>${!change?'<p class="legal">Preguntas tipo test cada día, repaso y ranking semanal para preparar la oposición.<br><a href="privacidad.html">Privacidad</a> · <a href="aviso-legal.html">Aviso legal</a> · <a href="aviso-legal.html#nombre">El nombre</a></p>':''}`;
   const gIn=document.getElementById('gIn');
   if(gIn)gIn.onclick=async()=>{gIn.classList.add('va');gIn.disabled=true;const r=await CUENTA.entrarConGoogle();gIn.disabled=false;
     if(r==='nuevo')return askName('google');if(r==='cancel')return;if(r){const ne=document.getElementById('ne');ne.textContent=r;ne.hidden=false;return}
