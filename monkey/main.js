@@ -34,6 +34,7 @@ const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.que
 // Administrador: el código del Panel en este dispositivo o, si no lo ha puesto aquí, que el servidor le trate como dueño de los mazos.
 const esDueno=(ctx=window.MonkeyContext?.()||{})=>{if(ctx.admin)return true;try{return !!ctx.pid&&localStorage.getItem('mk-dueno')===ctx.pid;}catch{return false;}};
 const alumno=(ctx=window.MonkeyContext?.()||{})=>{if(!esDueno(ctx))return false;try{return localStorage.getItem('mk-alumno')==='1';}catch{return false;}};
+const scopeAhora=()=>window.MonkeyContext?.()?.scope||'';
 const scopedUser=ctx=>`${ctx.scope?ctx.scope+'_':''}${alumno(ctx)?'alumno_':''}${ctx.pid||ctx.uid||'local'}`;
 const esc=globalThis.Texto.esc;
 const uid=()=>globalThis.crypto?.randomUUID?.()||`m-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -60,7 +61,7 @@ function traeDatos(user){if(datos?.user===user&&!datos.vieja)return datos.p;cons
 export async function adelanta(){const ctx=window.MonkeyContext?.()||{};if(!root&&!datos&&ctx.pid)await traeDatos(scopedUser(ctx));}
 export async function mount(target){
   if(root&&root!==target)unmount();root=target;const ctx=window.MonkeyContext?.()||{};const user=scopedUser(ctx);
-  if(!letraFicha)cargaLetra();
+  if(!letraFicha)cargaLetra();leeOrden();
   if(!(db&&dbUser===user))pintarFoto(user);
   // Register the existing site worker (the same file used by Firebase Messaging) so its app-shell cache is available offline.
   if('serviceWorker' in navigator){const workerUrl=new URL('../firebase-messaging-sw.js',import.meta.url);navigator.serviceWorker.register(workerUrl,{updateViaCache:'none'}).catch(e=>console.warn('[Monkey] No se pudo activar la caché offline:',e));}
@@ -222,7 +223,7 @@ function pintarFoto(user){try{if(!root||root.querySelector('#mk-view'))return;co
 function guardarFoto(){clearTimeout(fotoT);fotoT=setTimeout(()=>{try{if(!root||abriendo||view!=='library'||bloque||extOpen||root.classList.contains('mk-foto')||$('.mk-sheet-wrap',root)||$('.mk-progress-overlay:not([hidden])',root))return;const copia=root.cloneNode(true);copia.querySelector('.mk-toast')?.remove();const m=copia.querySelector('.mk-curso');if(m)m.hidden=true;const h=copia.innerHTML;localStorage.removeItem(`mk-foto-${dbUser||'local'}`);if(h.length<FOTO_MAX)localStorage.setItem(fotoKey(dbUser),h);}catch{}},800);}
 function renderView(){if(view==='library')guardarFoto();else if(!deckDrag)quitarFantasmas();if(root){root.dataset.view=view;}if(view!=='editor'&&!(editing&&(view==='study'||view==='card')))spellEditorUndo=null;queueMicrotask(syncEscLock);if(root)marcaSec();if(view!=='study'&&view!=='card'&&isFs())toggleFullscreen(false);rememberStudy();const v=$('#mk-view',root);if(!v)return;for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];if(view==='library'){v.innerHTML=libraryHTML();window.Ascii?.puertas(v);}else if(view==='study'){if(!currentCard&&cache.demo&&deckId&&deckId===mazoDemo()?.id){demoFin=true;return void goLibrary();}/* terminada la demo, a la biblioteca, donde el botón ya dice «Repetir demo» (Pedro, 18/12) */swapStudyView(v,studyHTML());pintaLarga();}else if(view==='card')swapStudyView(v,previewHTML());else if(view==='search'){v.innerHTML=searchHTML();hydrateFrames();}else if(view==='spell')v.innerHTML=spellReviewHTML();else if(view==='tarjetas')v.innerHTML=tarjetasHTML();else if(view==='plan')v.innerHTML='<h2 class="sr">Tu plan</h2><div class="mk-plan-pag" aria-busy="true"></div>';else if(view==='settings')v.innerHTML=settingsHTML();else if(view==='statistics')v.innerHTML=statisticsHTML();else if(view==='editor')v.innerHTML=editorHTML();else if(view==='transfer'){v.innerHTML=transferHTML();paintSyncStats().catch(()=>{});}if((view==='study'&&currentCard)||(view==='card'&&previewCard)||(view==='editor'&&draft))hydrateFrames();if(view==='study'&&currentCard&&!revealed)precargarSiguientes();if(view==='editor'&&draft)bindCreador();if(view==='editor'||((view==='study'||view==='card')&&editing&&editingHtml))hydrateRich();pintaMia();puntoAjustes();if(abriendo&&view==='library')marcaAbriendo();pendingFlash=null;armHistory();}
 function treeRows(nodes,depth=0,action='study-deck'){return nodes.filter(nodoVisible).map(d=>{const counts=dueCountsFor(conExt([d.id,...collectDesc(d)]));const kids=d.children.filter(nodoVisible);const expanded=expandedDecks.has(d.id);const ext=action==='study-deck'?extDe(d.id):null;
-  const izq=`<button class="mk-expand" data-action="expand" data-id="${esc(d.id)}" aria-label="${expanded?'Contraer':'Expandir'}" ${kids.length?'':'disabled'}>${kids.length?(expanded?'▾':'▸'):bloque&&action==='study-deck'?numTema(d):'·'}</button><button class="mk-deck-name" data-action="${action}" data-id="${esc(d.id)}">${esc(bloque&&action==='study-deck'?nombreFila(d):sinAlfa(d.name))}</button><div class="mk-counts"><span class="new" title="">${counts.new}</span><span class="learning">${counts.learning}</span><span class="review">${counts.review}</span></div>`;
+  const izq=`<button class="mk-expand" data-action="expand" data-id="${esc(d.id)}" aria-label="${expanded?'Contraer':'Expandir'}" ${kids.length?'':'disabled'}>${kids.length?(expanded?'▾':'▸'):(bloque||deTema(d))&&action==='study-deck'?numTema(d):'·'}</button><button class="mk-deck-name" data-action="${action}" data-id="${esc(d.id)}">${esc(bloque&&action==='study-deck'?nombreFila(d):sinAlfa(d.name))}</button><div class="mk-counts"><span class="new" title="">${counts.new}</span><span class="learning">${counts.learning}</span><span class="review">${counts.review}</span></div>`;
   let pieza='';if(ext){const n=cartasDe(new Set([ext.id,...collectDesc(ext.id)])).length;pieza=`<button class="mk-ext" data-noswipe data-action="ext" data-id="${esc(ext.id)}"${extDesde&&extDesde.id===ext.id?` style="--desde:${extDesde.px}px"`:''} aria-label="${esc(`Extensión de ${sinAlfa(d.name)}: ${n} tarjetas, ${ext.extOn?'dentro del mazo':'fuera del mazo'}. Arrástrala hacia el mazo para meterla o hacia fuera para sacarla; púlsala para ver sus tarjetas.`)}"><span class="mk-ext-chip">+${n} ext.</span></button>`;}
   return `<div class="mk-deck-wrap"><div class="mk-deck-row${ext?' con-ext'+(ext.extOn?' ext-on':''):''}${ext&&extFlash===d.id?(ext.extOn?' ext-flash':' ext-suelta'):''}" data-deck="${esc(d.id)}" style="--depth:${depth}">${ext?`<div class="mk-par"><div class="mk-seg">${izq}</div>${pieza}</div>`:izq}<button class="mk-more" data-action="deck-menu" data-id="${esc(d.id)}" aria-label="Opciones del mazo">⋯</button>${masteryLine(d)}</div>${expanded&&kids.length?`<div class="mk-children">${treeRows(kids,depth+1,action)}</div>`:''}</div>`;}).join('');}
 // Extensión (16/12, Pedro: «mosaico»): pantalla propia con cada tarjeta a la vista; al pulsar una se abre y se pasa con el dedo.
@@ -287,7 +288,7 @@ function libraryHTML(){treeSnapshot=buildTree(cache.decks.filter(d=>!d.deletedAt
   const ok=flashFor('library'),aviso=ok?`<p class="mk-done-title mk-b-ok" data-flash>${esc(ok)}</p>`:'';
   const pie=`<div class="mk-drop" data-dropzone><span>Arrastra aquí un .apkg o .colpkg</span></div>${sugerenciaHTML()}`,mezcla=mezclaHTML();
   if(bloque)return `<div class="mk-b-cab"><button class="mk-back" data-action="bloque" data-id="0">‹ Mazos</button></div>${aviso}${mezcla}${totalHTML(bloque,BLOQUES[bloque])}<div class="mk-deck-list">${treeRows(B[bloque])}</div>${pie}`;
-  const rows=treeRows(temario?B[0]:treeSnapshot.filter(d=>!esDemo(d)));
+  const rows=treeRows(temario?B[0]:scopeAhora()==='bcm'?treeSnapshot.flatMap(d=>d.children.some(deTema)&&!deTema(d)?d.children:[d]):treeSnapshot.filter(d=>!esDemo(d)));
   // Quien no tiene los mazos del temario ve las tres puertas cerradas, con «Próximamente» (Pedro, 17/12). Solo en Madrid y, si hay mazos, cuando ya se sabe cuáles son del temario.
   const puertas=temario||(!window.MonkeyContext?.()?.scope&&(!rows||Object.keys(ordenTemas).length))?`${temario||!veoDemo()?'':demoHTML()}<div class="mk-puertas">${(P=>[1,2,3].map(i=>puertaHTML(i,temario?B[i].length:0,P?.[i])).join(''))(!temario&&veoDemo()&&puertasDemo())}</div>`:'';
   return `${alumno()?'<p class="mk-notice mk-alumno">Estás viendo Monkey como un alumno sin el temario. Nada de esto toca tu Monkey. <button class="mk-link" data-action="alumno">Volver a mi Monkey</button></p>':''}${cerradoHTML()}${erratasHTML()}${driveNoticeHTML()}${aviso}${mezcla}${temario&&rows?caras(puertas,rows):`${temario||rows?totalHTML(0,''):''}${puertas}${rows?`<div class="mk-deck-list">${rows}</div>`:''}`}${temario||rows?'':`<div class="mk-empty"><h3>${puertas?'Todavía no tienes mazos propios':'No hay mazos todavía'}</h3><button class="mk-primary" data-action="import">Importar mazo</button></div>`}${pie}`;}
@@ -309,7 +310,7 @@ const esDemo=d=>!!cache.demo&&d?.collectionId===cache.demo;
 // Hasta abrirla a todos, la demo solo sale en el dispositivo que entró con «?demo» en la dirección (Pedro, 18/12: «quiero probar antes la demo entera»).
 const DEMO_ABIERTA=true;try{if(new URLSearchParams(location.search).has('demo'))localStorage.setItem('mk-demo','1');}catch{}
 const veoDemo=()=>{if(DEMO_ABIERTA||cache.demo||alumno())return true;try{return localStorage.getItem('mk-demo')==='1';}catch{return false;}};
-const soyAdmin=()=>!!window.MonkeyContext?.()?.admin&&!alumno(),enPuerta=d=>posTema(d)<1e6&&(!!cache.plataforma?.has(d.collectionId)||soyAdmin()&&ordenTemas['#'+idMazo(d)]!=null);
+const soyAdmin=()=>!!window.MonkeyContext?.()?.admin&&!alumno(),enPuerta=d=>posTema(d)<4000&&(!!cache.plataforma?.has(d.collectionId)||soyAdmin()&&ordenTemas['#'+idMazo(d)]!=null);
 // «bloque:N» vale como identificador de mazo para estudiar (collectDesc); «bloque:0» son todos.
 const BLOQUES=['Monkey','Bomberil','Legislación','Edificaciones'];let bloque=0;
 function bloques(){const con=new Set();for(const c of cache.cards)if(!c.deletedAt)con.add(c.deckId);   // mazos con tarjetas: una pasada, no una por mazo
@@ -376,7 +377,9 @@ function puertaHTML(n,hay,demo){const c=hay?dueCountsFor(scopeCon('bloque:'+n)):
   return `<button class="mk-puerta" data-action="bloque" data-id="${n}"${hay?'':' disabled'}><span class="ic" aria-hidden="true"><canvas data-puerta="${n}"></canvas></span><span class="tx"><b>${BLOQUES[n]}</b>${c?`<span class="mk-b-n">${countsSpans(c)}</span>`:`<small>${cache.cerrado?'Guardado':'Próximamente'}</small>`}</span>${c?`<strong>${sumaC(c)}</strong>`:''}</button>`;}
 function flattenDeckTree(nodes){return nodes.flatMap(d=>[d.id,...flattenDeckTree(d.children||[])]);}
 // Los mazos del temario van por bloques y en el orden de las bases (temario/mazos/indice.json); los demás, detrás y como siempre.
-let ordenTemas={};try{ordenTemas=JSON.parse(localStorage.getItem('mk-orden-temas')||'{}')||{};}catch{}
+// La Comunidad de Madrid (scope «bcm») tiene su propio índice, con temas del 1 al 35 en una sola lista: nada de puertas.
+const claveOrden=()=>'mk-orden-temas'+(scopeAhora()?'-'+scopeAhora():'');
+let ordenTemas={};function leeOrden(){ordenTemas={};try{ordenTemas=JSON.parse(localStorage.getItem(claveOrden())||'{}')||{};}catch{}}leeOrden();
 const claveMazo=x=>String(x||'').split('::').pop().trim().toLowerCase(),idMazo=d=>/^anki-deck:[^:]+:(\d+)$/.exec(d.id||'')?.[1],posTema=d=>ordenTemas[claveMazo(d.name)]??ordenTemas['#'+idMazo(d)]??temaCartas.get(d.id)??1e6;
 // Un mazo con el nombre cambiado («20. ACS») se reconoce por su id de Anki o, si se importó dentro de otro, por el de sus tarjetas:
 // el tema más repetido, si al menos la mitad son del temario (Pedro, 16/12: salían como mazos ajenos, al final de Bomberil).
@@ -411,13 +414,15 @@ async function separarMezclados(){const I=await leerIndiceMazos(),nombre=new Map
   if(p?.v===3&&[...p.fuera,...p.orden].some(id=>nuevos.has(id)))await coleccion.ajustar({loadPlan:{...p,fuera:cambia(p.fuera),orden:cambia(p.orden),createdAt:Date.now()}});
   await loadCache();renderView();toast('Listo: un mazo por tema');}
 async function cargarOrdenTemas(){const I=await leerIndiceMazos();if(!I)return;const n=ordenDeBases(I);if(JSON.stringify(n)===JSON.stringify(ordenTemas))return;
-  ordenTemas=n;try{localStorage.setItem('mk-orden-temas',JSON.stringify(n));}catch{}treeSnapshot=buildTree(cache.decks);if(view==='library')renderView();}
+  ordenTemas=n;try{localStorage.setItem(claveOrden(),JSON.stringify(n));}catch{}treeSnapshot=buildTree(cache.decks);if(view==='library')renderView();}
 // Tres bloques (Pedro, 16/12): Bomberil (el resto, con Teoría del Fuego primero), Legislación (bloque I y, al final, el Reglamento: II-29)
 // y Edificaciones (II-13 a II-15 desde las bases del 18/12/2026). Dentro de cada uno, el orden de las bases.
-function ordenDeBases(I){const o={};for(const m of I){const t=/^Bloque (I+) - Tema(s?) (\d+)/.exec(m.tema||'');if(!t)continue;const esp=t[1]==='II',n=Number(t[3]),ley=!esp||n===29,edif=esp&&n>=13&&n<=15;
+function ordenDeBases(I){const o={};for(const m of I){const cm=/^Comunidad - Tema (\d+)/.exec(m.tema||'');if(cm){const p=4000+cm[1]*2+(m.tipo==='extension'?1:0);o[claveMazo(m.mazo)]=p;o['#'+m.id]=p;continue;}
+  const t=/^Bloque (I+) - Tema(s?) (\d+)/.exec(m.tema||'');if(!t)continue;const esp=t[1]==='II',n=Number(t[3]),ley=!esp||n===29,edif=esp&&n>=13&&n<=15;
   const p=(ley?2:edif?3:1)*1000+n*2+(m.tipo==='extension'?1:0)+(t[2]?.5:0);o[claveMazo(m.mazo||m.nombre)]=p;if(m.id)o['#'+m.id]=p;   /* ,5: el mazo es de dos temas seguidos (4 y 5) */}return o;}
 // El número ya va delante: si el nombre también lo lleva («20. ACS»), sobra.
 function nombreFila(d){const n=sinAlfa(d.name);return n.replace(/^(\d+)\.\s+(?=\S)/,(t,k)=>k===String(numTema(d))?'':t);}
+const deTema=d=>posTema(d)>=4000&&posTema(d)<1e6;   // un tema de la Comunidad de Madrid
 function numTema(d){const p=posTema(d)%1000,n=Math.floor(p/2);return posTema(d)<1e6?(p%1?`${n}-${n+1}`:n):'·';}
 function buildTree(decks){temaCartas=temasPorCartas(cache.cards,ordenTemas);const byId=new Map(decks.map(d=>[d.id,{...d,children:[]} ]));const roots=[];for(const d of byId.values()){const p=byId.get(d.parentId);if(p)p.children.push(d);else roots.push(d);}const sort=(a,prefix='')=>{a.sort((x,y)=>posTema(x)-posTema(y)||(x.order??0)-(y.order??0)||x.name.localeCompare(y.name,'es'));for(const d of a){d.fullName=prefix?`${prefix}::${d.name}`:d.name;sort(d.children,d.fullName);}};sort(roots);return roots;}
 function currentDeckCards(){const ids=scopeCon(deckId);return cache.cards.filter(c=>ids.has(c.deckId)&&!c.suspended&&!c.orphan&&!c.conflict&&!c.deletedAt);}
@@ -832,7 +837,7 @@ async function nextTask(nota=null){currentCard=await sesion.siguiente(nota);reve
 // Mazos de la plataforma (monkey/plataforma.js): el texto llega por tandas. Se espera solo si falta el de la siguiente tarjeta; si a las
 // que vienen detrás les queda poco, se adelanta sin esperar.
 let trayendo=null;
-const apiMazos={mazos:()=>window.MonkeyMazos(''),lista:sk=>window.MonkeyMazos('/lista?sk='+sk),tarjetas:(sk,ids)=>window.MonkeyMazos('/tarjetas',{sk,ids}),paquete:p=>window.MonkeyMazos.paquete(p)};
+const apiMazos={mazos:()=>window.MonkeyMazos(scopeAhora()==='bcm'?'?opo=bcm':''),lista:sk=>window.MonkeyMazos('/lista?sk='+sk),tarjetas:(sk,ids)=>window.MonkeyMazos('/tarjetas',{sk,ids}),paquete:p=>window.MonkeyMazos.paquete(p)};
 // Si el servidor no responde (o ha llegado a su límite del día) se espera cada vez más, hasta 1 h, en vez de insistir con cada tarjeta.
 let pausaHasta=0,pausaN=0;const enPausa=()=>Date.now()<pausaHasta,sinPausa=()=>{pausaHasta=pausaN=0;},pausa=()=>{pausaHasta=Date.now()+Math.min(60,2**pausaN++)*6e4;};
 if(typeof addEventListener==='function')addEventListener('online',sinPausa);
@@ -866,7 +871,7 @@ let plataformaT=0;
 function tocaMazos(){if(plataformaVez&&Date.now()-plataformaVez>6e5)alDiaPlataforma().catch(e=>console.warn('[Monkey] mazos de la plataforma:',e));}
 let plataformaVez=0,mazosEstado='',mazosCurso='';
 const avisaMazos=(t,curso=false)=>{mazosEstado=t;mazosCurso=curso?t:'';for(const e of root?.querySelectorAll('[data-mazos]')||[]){const x=e.dataset.mazos==='curso'?mazosCurso:t;e.textContent=x;e.hidden=!x;}};
-async function alDiaPlataforma(){clearTimeout(plataformaT);if(!root||!db||!window.MonkeyMazos||window.MonkeyContext?.()?.scope||alumno())return;
+async function alDiaPlataforma(){clearTimeout(plataformaT);if(!root||!db||!window.MonkeyMazos||scopeAhora()&&scopeAhora()!=='bcm'||alumno())return;
   const yo=todayKey()+'|'+window.MonkeyContext?.()?.pid;plataformaVez||=Date.now();try{if(localStorage.getItem('mk-mazos-no')===yo)return;}catch{}   // quien no tiene los mazos no gasta: se le pregunta una vez al día
   const luego=()=>{plataformaT=setTimeout(()=>alDiaPlataforma().catch(()=>{}),60000);};if(view!=='library'||busy||enPausa())return luego();
   plataformaVez=Date.now();let r;const d=db,device=(await getOne(d,'meta','deviceId'))?.value||'device';
@@ -1156,8 +1161,8 @@ const prepararPlan=(deckIds,{week=cache.settings.week,tope=maxGap()}={})=>prepar
 // La primera vez se propone solo el domingo libre (Pedro, 16/12).
 const semanaInicial=()=>cache.settings.schedulerChosen?cache.settings.week:{...cache.settings.week,0:0};
 // Sin mazos suyos, null (no se sabe). Si el índice trae «temasTotal», manda ese número.
-const TEMAS_TOTAL=40;let indiceMazos=null;
-async function leerIndiceMazos(){try{if(!indiceMazos){const res=await fetch(new URL('temario/mazos/indice.json',location.href),{cache:'no-cache'});if(!res.ok)return null;indiceMazos=await res.json();}}catch{return null;}
+const TEMAS_TOTAL=40;let indiceMazos=null,indiceDe='';
+async function leerIndiceMazos(){const f=scopeAhora()==='bcm'?'indice-bcm':'indice';if(indiceDe!==f){indiceMazos=null;indiceDe=f;}try{if(!indiceMazos){const res=await fetch(new URL(`temario/mazos/${f}.json`,location.href),{cache:'no-cache'});if(!res.ok)return null;indiceMazos=await res.json();}}catch{return null;}
   return Array.isArray(indiceMazos)?indiceMazos:indiceMazos?.mazos||[];}
 async function temarioImportado(){const I=await leerIndiceMazos();if(!I)return null;
   const lista=I.filter(m=>m.tipo==='principal'),orden=ordenDeBases(I);

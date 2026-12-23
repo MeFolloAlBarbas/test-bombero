@@ -2,7 +2,7 @@
 // y recuerda qué ha visto cada uno. Las de Hoy que aún no han salido, y la reserva para Hoy, no se dan nunca.
 import { Fallo, quien } from './persona.js';
 import { acceso, darAcceso, impago } from './acceso.js';
-import { TEMAS, PREGUNTAS, CUANTAS, temaDe, reservada, CUANTAS_RAP, CUANTAS_DEMO, elegir, corregir, puntua } from '../../test-reglas.js';
+import { TEMAS, EXAMENES, CUANTAS, temaDe, reservada, CUANTAS_RAP, CUANTAS_DEMO, elegir, corregir, puntua } from '../../test-reglas.js';
 import { TEMA, RAP } from './demo.js';
 export const TOPE_RAP = 600;   // rápidas al día por persona
 export const TOPE = 300;   // preguntas al día por persona: estudiar cabe de sobra; llevarse el banco entero, no
@@ -17,12 +17,13 @@ export async function porTemaDe(env, fecha, ahora) {
   const [grupos, plan] = await Promise.all([env.DB.prepare('SELECT t, m, ids, esp, fuera FROM indice').all(), env.DB.prepare('SELECT fecha, ids FROM plan').all()]);
   const salida = new Set(), pendiente = new Set();
   for (const p of plan.results) for (const id of JSON.parse(p.ids)) (p.fecha < fecha ? salida : pendiente).add(id);
-  const porTema = new Map(TEMAS.map(t => [t, []])), tema = new Map(), libre = new Set(), vale = new Set();   // vale: entra en el temario y no está guardada para un día de Hoy (la demo) · libre: se puede estudiar en Rápidas sin adelantar Hoy ni el desempate
+  const porTema = new Map(TEMAS.concat(EXAMENES.bcm.TEMAS).map(t => [t, []])), bcm = new Set(EXAMENES.bcm.TEMAS), tema = new Map(), libre = new Set(), vale = new Set();   // vale: entra en el temario y no está guardada para un día de Hoy (la demo) · libre: se puede estudiar en Rápidas sin adelantar Hoy ni el desempate
   for (const g of grupos.results) {
     const t = temaDe(g.t, g.m), esp = new Set(JSON.parse(g.esp)), fuera = new Set(JSON.parse(g.fuera));
     for (const id of JSON.parse(g.ids)) {
       tema.set(id, t); if (fuera.has(id)) continue;
-      const r = reservada({ id, ex: esp.has(id) }); if (!r) libre.add(id);
+      const r = !bcm.has(t) && reservada({ id, ex: esp.has(id) });   // la Comunidad no tiene Hoy: no se guarda ninguna
+       if (!r) libre.add(id);
       if (!pendiente.has(id)) vale.add(id);
       if (!pendiente.has(id) && (salida.has(id) || !r)) porTema.get(t)?.push(id);
     }
@@ -50,28 +51,30 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
     const y = await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora);
     if (ruta === '/acceso') return responder(await darAcceso(db, y, 'test', ahora, req.method === 'POST' && b));
     if (req.method === 'POST' && ruta === '/demo') return responder({ preguntas: await demo(env, b, fecha, ahora) });
-    const { dueno, puede } = await acceso(db, y, 'test', ahora, ruta === '');
+    // La Comunidad de Madrid (opo: 'bcm') está oculta: solo la abre el dueño (Pedro, 23/12/2026).
+    const opo = (req.method === 'POST' ? b.opo : url.searchParams.get('opo')) === 'bcm' ? 'bcm' : 'madrid', examen = EXAMENES[opo], cual = t => (opo === 'bcm' ? 'bcm-' + t : t);
+    const { dueno, puede: tiene } = await acceso(db, y, 'test', ahora, ruta === ''), puede = opo === 'bcm' ? dueno : tiene;
     const sinPagar = req.method === 'GET' && ruta === '' ? { impago: await impago(db, y.pid) } : {};   // la web lo mira aquí una vez al día, tenga o no Test
     if (req.method === 'GET' && ruta === '' && !puede) return responder({ acceso: false, ...sinPagar });
     if (!puede) throw new Fallo(403, 'No tienes acceso a Test.');
     const vistas = async () => JSON.parse((await db.prepare('SELECT j FROM test_vistas WHERE pid = ?1').bind(y.pid).first())?.j || '{}');
 
     if (req.method === 'GET' && ruta === '') {
-      const [v, { tema }, g, antes] = await Promise.all([vistas(), porTemaDe(env, fecha, ahora), db.prepare('SELECT j FROM rap_vistas WHERE pid = ?1').bind(y.pid).first(), db.prepare("SELECT dia, n, ok, ko FROM test_tandas WHERE pid = ?1 AND tipo = 'sim' AND ok IS NOT NULL ORDER BY id DESC LIMIT 5").bind(y.pid).all()]);
+      const [v, { tema }, g, antes] = await Promise.all([vistas(), porTemaDe(env, fecha, ahora), db.prepare('SELECT j FROM rap_vistas WHERE pid = ?1').bind(y.pid).first(), db.prepare("SELECT dia, n, ok, ko FROM test_tandas WHERE pid = ?1 AND tipo = ?2 AND ok IS NOT NULL ORDER BY id DESC LIMIT 5").bind(y.pid, cual('sim')).all()]);
       const suma = (v, ok) => { const r = {}; for (const id in v) { const t = tema.get(+id); if (t) { const x = r[t] ||= [0, 0]; x[0] += ok(v[id]); x[1]++; } } return r; };
       return responder({ acceso: true, temas: suma(v, x => x[0]), rap: suma(JSON.parse(g?.j || '{}'), x => x), antes: antes.results, ...sinPagar });
     }
     if (req.method !== 'POST') throw new Fallo(404, 'no encontrado');
     if (ruta === '/empezar') {
       const sim = b.tipo === 'sim', temas = sim ? [] : [...new Set(Array.isArray(b.temas) ? b.temas : [])];
-      if (!sim && (b.tipo !== 'tema' || !temas.length || !temas.every(t => TEMAS.includes(t)))) throw new Fallo(400, 'Elige algún tema.');
+      if (!sim && (b.tipo !== 'tema' || !temas.length || !temas.every(t => examen.TEMAS.includes(t)))) throw new Fallo(400, 'Elige algún tema.');
       if (!sim && !CUANTAS(temas.length).includes(b.n)) throw new Fallo(400, 'Elige cuántas preguntas.');
-      const n = sim ? PREGUNTAS : b.n, [{ porTema }, v, { results: ultimas }] = await Promise.all([porTemaDe(env, fecha, ahora), vistas(), db.prepare('SELECT dia, n, ids FROM test_tandas WHERE pid = ?1 AND (dia = ?2 OR id = (SELECT MAX(id) FROM test_tandas WHERE pid = ?1)) ORDER BY id').bind(y.pid, fecha).all()]);
+      const n = sim ? examen.PREGUNTAS : b.n, [{ porTema }, v, { results: ultimas }] = await Promise.all([porTemaDe(env, fecha, ahora), vistas(), db.prepare('SELECT dia, n, ids FROM test_tandas WHERE pid = ?1 AND (dia = ?2 OR id = (SELECT MAX(id) FROM test_tandas WHERE pid = ?1)) ORDER BY id').bind(y.pid, fecha).all()]);
       if (!dueno && ultimas.reduce((a, x) => a + (x.dia === fecha ? x.n : 0), n) > TOPE) throw new Fallo(429, 'Has llegado al máximo de preguntas de hoy. Mañana puedes seguir.');
-      const ids = elegir({ tipo: b.tipo, temas, n, porTema, vistas: v, recientes: ultimas.flatMap(x => JSON.parse(x.ids)) }), r = await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all();
+      const ids = elegir({ tipo: b.tipo, temas, n, porTema, vistas: v, recientes: ultimas.flatMap(x => JSON.parse(x.ids)), examen }), r = await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all();
       const de = new Map(r.results.map(x => { const q = JSON.parse(x.j); q.t = temaDe(q.t, q.src?.m); for (const k of NO_VIAJAN) delete q[k]; return [q.id, q]; })), van = ids.filter(id => de.has(id));
       if (!van.length) throw new Fallo(404, 'Todavía no hay preguntas de esos temas.');
-      const f = await db.prepare('INSERT INTO test_tandas (pid, dia, tipo, n, ids) VALUES (?1, ?2, ?3, ?4, ?5) RETURNING id').bind(y.pid, fecha, b.tipo, van.length, JSON.stringify(van)).first();
+      const f = await db.prepare('INSERT INTO test_tandas (pid, dia, tipo, n, ids) VALUES (?1, ?2, ?3, ?4, ?5) RETURNING id').bind(y.pid, fecha, cual(b.tipo), van.length, JSON.stringify(van)).first();
       return responder({ id: f.id, preguntas: van.map(id => de.get(id)) });
     }
     if (ruta === '/acabar') {
@@ -79,7 +82,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       if (!f) throw new Fallo(404, 'Esa tanda ya no está.');
       if (f.ok != null) return responder({ dia: f.fin, puntuan: f.puntuan, respondidas: f.ok + f.ko });   // ya llegó antes: no cuenta dos veces
       const ids = JSON.parse(f.ids), a = b.a;
-      if (!Array.isArray(a) || a.length !== ids.length || !a.every(x => x === null || [0, 1, 2].includes(x))) throw new Fallo(400, 'Datos no válidos.');
+      if (!Array.isArray(a) || a.length !== ids.length || !a.every(x => x === null || Number.isInteger(x) && x >= 0 && x < EXAMENES[f.tipo.startsWith('bcm-') ? 'bcm' : 'madrid'].opciones)) throw new Fallo(400, 'Datos no válidos.');
       const [r, v] = await Promise.all([db.prepare("SELECT id, json_extract(j, '$.c') AS c FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))").bind(f.ids).all(), vistas()]);
       const de = new Map(r.results.map(x => [x.id, x.c])), c = ids.map(id => de.get(id)), { ok, ko } = corregir(a, c), hoy = dias(fecha), nuevas = {}; let puntuan = 0;
       ids.forEach((id, i) => { if (a[i] === null) return; const bien = a[i] === c[i]; if (bien && puntua(v[id], hoy)) puntuan++; nuevas[id] = [bien ? 1 : 0, hoy, bien ? hoy : v[id]?.[2] || 0]; });

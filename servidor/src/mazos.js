@@ -38,12 +38,14 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
     if (ruta === '/acceso') return responder(await darAcceso(db, y, 'mazos', ahora, req.method === 'POST' && b));
     if (req.method === 'GET' && ruta === '/oficiales') return new Response((await archivo(env, 'oficiales.json')).body, { headers: cabeceras });   // solo ids: vale también para quien importa los archivos a mano
     const { dueno, puede } = await acceso(db, y, 'mazos', ahora, ruta === '');
+    const opo = url.searchParams.get('opo') || '';   // los de la Comunidad de Madrid ('bcm') van aparte y, de momento, solo para el dueño
     // La demo (18/12) la puede probar cualquiera con perfil; quien ya tiene los mazos no la necesita.
     const demo = await archivo(env, 'demo.json').then(r => r.json(), () => null);
-    if (req.method === 'GET' && ruta === '') return responder({ acceso: puede, ...(dueno && { todo: true }), mazos: puede ? await leer(env, 'mazos.json') : [], ...(demo && { demo }) });   // también a quien la tiene: el administrador la prueba con «Ver como alumno»
+    if (req.method === 'GET' && ruta === '') return responder({ acceso: puede, ...(dueno && { todo: true }), mazos: puede && (!opo || dueno) ? (await leer(env, 'mazos.json')).filter(m => (m.opo || '') === opo) : [], ...(demo && { demo }) });   // también a quien la tiene: el administrador la prueba con «Ver como alumno»
     const sk = req.method === 'POST' ? b.sk : url.searchParams.get('sk');
     if (!puede && (!demo || sk !== demo.sk)) throw new Fallo(403, 'No tienes acceso a este mazo.');
     if (!SK.test(sk || '')) throw new Fallo(400, 'Falta el mazo.');
+    if (!dueno && (!demo || sk !== demo.sk) && (await leer(env, 'mazos.json')).some(m => m.sk === sk && m.opo)) throw new Fallo(403, 'No tienes acceso a este mazo.');
     if (req.method === 'GET' && ruta === '/lista') return new Response((await archivo(env, sk + '/lista.json')).body, { headers: cabeceras });
     if (req.method !== 'POST' || ruta !== '/tarjetas') throw new Fallo(404, 'no encontrado');
 

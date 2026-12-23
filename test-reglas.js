@@ -18,9 +18,24 @@ export const BLOQUES = {
   'Equipos': { 'EPI': 3, 'Vehículos': 3, 'Corte y soldadura': 2 },
 };
 export const TEMAS = Object.values(BLOQUES).flatMap(b => Object.keys(b));
+// Comunidad de Madrid (Pedro, 23/12/2026): los 35 temas de la Orden 877/2026 con el reparto del examen del 14/11/2026 (140 preguntas, 4 opciones), un
+// minuto por pregunta y sin Rápidas ni psicotécnico. El nombre de cada tema es el `t` de sus preguntas (scripts/comunidad.py del repo de datos).
+const BCM = {
+  'Legislación': { '1. Función pública': 2, '2. Igualdad': 1, '3. Prevención y equipos': 2, '4. Ley de Bomberos': 6, '5. Protección civil': 4, '6. PLATERCAM': 5 },
+  'Cuerpo': { '8. Territorio': 5, '9. Organización del Cuerpo': 8, '10. Mecánica básica': 5, '11. Comunicaciones': 3, '35. Conducción segura': 5 },
+  'Fuego': { '15. Hidráulica': 5, '16. Naturaleza del fuego': 6, '17. Incendios en edificios I': 4, '18. Incendios en edificios II': 5, '19. Vegetación I': 4, '20. Vegetación II': 3 },
+  'Edificación': { '7. CTE DB-SI': 6, '23. Construcción I': 7, '24. Construcción II': 2 },
+  'Riesgos': { '21. Sustancias peligrosas I': 3, '22. Sustancias peligrosas II': 4, '28. Electricidad': 5, '29. Gas': 4 },
+  'Sanitario': { '12. Soporte vital I': 6, '13. Soporte vital II': 5, '14. Psicología': 2, '33. Conductas autolíticas': 2 },
+  'Rescate': { '25. Tráfico I': 4, '26. Tráfico II': 1, '27. Trabajos verticales': 1, '30. Abejas': 2, '31. Ascensores y aperturas': 4, '32. Motosierras': 4, '34. Medio acuático': 5 },
+};
+export const EXAMENES = {
+  madrid: { BLOQUES, TEMAS, PREGUNTAS, MINUTOS, opciones: 3 },
+  bcm: { BLOQUES: BCM, TEMAS: Object.values(BCM).flatMap(b => Object.keys(b)), PREGUNTAS: 140, MINUTOS: 140, opciones: 4 },
+};
 // Los tres bloques con menos aciertos. d: {tema: [acertadas, respondidas]}. Con menos de cuatro bloques de 20 respuestas aún no se sabe: null.
-export function flojos(d = {}) {
-  const L = Object.entries(BLOQUES).map(([g, T]) => { let ok = 0, n = 0; for (const t in T) if (d[t]) { ok += d[t][0]; n += d[t][1]; } return [g, n, ok / n]; }).filter(x => x[1] >= 20);
+export function flojos(d = {}, bloques = BLOQUES) {
+  const L = Object.entries(bloques).map(([g, T]) => { let ok = 0, n = 0; for (const t in T) if (d[t]) { ok += d[t][0]; n += d[t][1]; } return [g, n, ok / n]; }).filter(x => x[1] >= 20);
   return L.length < 4 ? null : L.sort((a, b) => a[2] - b[2]).slice(0, 3).map(x => x[0]);
 }
 // Con un tema, 10 o 20; con varios, 20 o 30 (Pedro, 17/12).
@@ -51,7 +66,8 @@ export function cola(ids, vistas, azar, recientes = []) {
   return r.concat(mal, bien, ya);
 }
 // porTema: Map tema → ids. Devuelve los ids de la tanda: menos de n solo si no hay más.
-export function elegir({ tipo, temas, n, porTema, vistas = {}, recientes = [], azar = Math.random }) {
+export function elegir({ tipo, temas, n, porTema, vistas = {}, recientes = [], azar = Math.random, examen = EXAMENES.madrid }) {
+  const { BLOQUES, TEMAS } = examen;
   const colas = new Map(TEMAS.map(t => [t, tipo === 'sim' || temas.includes(t) ? cola(porTema.get(t) || [], vistas, azar, recientes) : []]));
   if (tipo === 'sim') {
     const van = new Map(); let faltan = 0;

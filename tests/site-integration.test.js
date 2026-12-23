@@ -35,7 +35,7 @@ test('CPEIS Toledo comparte el motor de Monkey con almacenamiento separado y sin
   assert.match(html,/#toledo\/monkey/);
   assert.match(html,/#toledo\/territorio/);
   assert.match(html,/OPO_APARTE\.includes\(OPOID\)\?Object\.assign\(\{\},c,\{scope:OPOID\}\)/,'Toledo sincroniza con su propio espacio');
-  assert.match(html,/const OPO_APARTE=\['toledo','asturias'\]/);
+  assert.match(html,/const OPO_APARTE=\['toledo','asturias','bcm'\]/);
   assert.doesNotMatch(main,/if\(ctx\.scope\)\{setSyncState\('off'\);return;\}/,'Toledo ya no tiene el sync apagado');
   const sync=read('monkey/sync.js');
   assert.match(sync,/const seg=rutaSync\(ctx\);const base=fs\?fs\.doc\(fdb,\.\.\.seg\)/,'Toledo no escribe en el espacio de Madrid');
@@ -396,12 +396,17 @@ test('Bombero SEPA Asturias: oposición aparte con su Monkey (12/12)',()=>{
   assert.doesNotMatch(html,/go\(OPOID==='toledo'/,'la vuelta al inicio sale de OPOS[...].inicio');
 });
 
+test('la Comunidad de Madrid, solo a la vista del administrador (23/12)',()=>{
+  const html=read('index.html'),f=html.match(/const opoOculta=(id=>\{.*?\});   \/\//)[1],con=m=>new Function('OPO_OCULTAS','LS','localStorage','return '+f)(['toledo'],'L',{getItem:k=>m[k]??null});
+  assert.equal(con({})('bcm'),true);assert.equal(con({'L-pid':'p1'})('bcm'),true);assert.equal(con({'L-pid':'p1','L-adm-si':'x|p2'})('bcm'),true);assert.equal(con({'L-pid':'p1','L-adm-si':'x|p1'})('bcm'),false);
+  assert.equal(con({'L-pid':'p1','L-adm-si':'x|p1'})('toledo'),true);assert.match(html,/data-opo="bcm" aria-checked="false" hidden>/);
+});
 test('Toledo y Asturias ocultas por ahora (16/12)',()=>{
   const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
   assert.match(html,/const OPO_OCULTAS=\['toledo','asturias'\]/);
   assert.match(html,/data-opo="toledo" aria-checked="false" hidden>/);
   assert.match(html,/data-opo="asturias" aria-checked="false" hidden>/);
-  assert.match(html,/!OPO_OCULTAS\.includes\(v\)\?v:'madrid'/,'quien la tenía guardada vuelve a Madrid');
+  assert.match(html,/!opoOculta\(v\)\?v:'madrid'/,'quien la tenía guardada vuelve a Madrid');
 });
 test('la foto del ranking se amplía al tocarla y mantener pulsado sigue marcando favorito',()=>{
   const html=read('index.html');

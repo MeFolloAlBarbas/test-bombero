@@ -1,9 +1,9 @@
 // Pestaña Test (17/12/2026): simulacro de 90, preguntas por temas y rápidas. Qué preguntas tocan y cuánto puntúan lo decide el servidor
 // (servidor/src/test.js) con las reglas de test-reglas.js; aquí se elige, se responde y se repasa.
 // La tanda abierta vive en este navegador y se guarda en cada respuesta; si al acabar no hay conexión, queda en cola y se envía después.
-import {BLOQUES,TEMAS,CUANTAS,CUANTAS_RAP,CUANTAS_DEMO,MINUTOS,PREGUNTAS,corregir,flojos} from './test-reglas.js?v=1';
+import {EXAMENES,CUANTAS,CUANTAS_RAP,CUANTAS_DEMO,corregir,flojos} from './test-reglas.js?v=1';
 
-const L='ABC',ic=(d,w=24)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const L='ABCD',ic=(d,w=24)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IZ=ic('<path d="m15 5-7 7 7 7"/>'),DE=ic('<path d="m9 5 7 7-7 7"/>'),X=ic('<path d="M6 6l12 12M18 6 6 18"/>'),OK=ic('<path d="m5 12 5 5 9-10"/>',16),CH=ic('<path d="m9 6 6 6-6 6"/>',18),FL=ic('<path d="M6 21V4h12l-2.5 4L18 12H6"/>'),MP=ic('<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',20);
 const PA=ic('<path d="M9 5v14M15 5v14"/>',22),CA=ic('<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',18);
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],fecha=d=>`${+d.slice(8)} ${MES[d.slice(5,7)-1]}`;
@@ -18,14 +18,16 @@ function linea(A){const V=A.map(notaDe),lo=Math.min(...V),hi=Math.max(...V),al=M
 // Los siete bloques. F: [[bloque, texto, tanto por ciento de la barra o null, cifra]]
 const bloques=(F,c='')=>`<ul class="tt-bl ${c}">${F.map(([g,t,v,c])=>`<li${v===null?' class="sin"':''}>${g}<span>${t}</span>${v===null?'':`<i style="--v:${v}%"></i><b>${c}</b>`}</li>`).join('')}</ul>`;
 
-// Selector de temas (Pedro, 23/12): un anillo con un tramo igual por bloque. k: pista, f: lo elegido, z: zona que se toca.
-const GR=Object.entries(BLOQUES).map(([g,T])=>[g,Object.keys(T)]),en=(r,a)=>[(180+r*Math.sin(a)).toFixed(1),(125-r*Math.cos(a)).toFixed(1)];
-const ANILLO=`<svg class="tt-an" viewBox="0 0 360 250" role="group" aria-label="Bloques">${GR.map(([g],i)=>{const w=2*Math.PI/GR.length,m=i*w,d=`d="M${en(94,m-w/2+.075)}A94 94 0 0 1 ${en(94,m+w/2-.075)}"`,[x,y]=en(105,m),[a,b]=en(74,m);
-  return `<g role="button" tabindex="0" data-g="${g}"><path class="k" ${d}/><path class="f" pathLength="100" ${d}/><path class="z" ${d}/><text x="${x}" y="${(+y+4-6*Math.cos(m)).toFixed(1)}" text-anchor="${!i?'middle':m<Math.PI?'start':'end'}">${g}</text><text class="p" x="${a}" y="${+b+4}" text-anchor="middle"></text></g>`}).join('')}</svg>`;
-
+const en=(r,a)=>[(180+r*Math.sin(a)).toFixed(1),(125-r*Math.cos(a)).toFixed(1)];
 // h: lo que pone index.html → app, api(ruta,datos), leer(), guardar(x), esc, desc(clave,texto,botón,letra), tachada(clave), tachar(clave), expl(q), img(q), premia(tanda,x,desde), aviso(t), sinAcceso(),
 //   lateral(apartado) (lo marca en el menú del ordenador), acceso() (si tiene Test; si no, ve la demo), pagar(producto) (abre la suscripción ahí mismo)
 export function crear(h){
+  const {BLOQUES,TEMAS,PREGUNTAS,MINUTOS,opciones}=EXAMENES[h.opo||'madrid'],RUTA=h.ruta||'#test',APS=[['sim','Simulacro'],['tema','Por temas'],...(h.opo?[]:[['rap','Rápidas']])];   // h.opo: 'bcm', la Comunidad de Madrid
+  const baraja=()=>[...Array(opciones).keys()].sort(()=>Math.random()-.5);
+  // Selector de temas (Pedro, 23/12): un anillo con un tramo igual por bloque. k: pista, f: lo elegido, z: zona que se toca.
+  const GR=Object.entries(BLOQUES).map(([g,T])=>[g,Object.keys(T)]);
+  const ANILLO=`<svg class="tt-an" viewBox="0 0 360 250" role="group" aria-label="Bloques">${GR.map(([g],i)=>{const w=2*Math.PI/GR.length,m=i*w,d=`d="M${en(94,m-w/2+.075)}A94 94 0 0 1 ${en(94,m+w/2-.075)}"`,[x,y]=en(105,m),[a,b]=en(74,m);
+    return `<g role="button" tabindex="0" data-g="${g}"><path class="k" ${d}/><path class="f" pathLength="100" ${d}/><path class="z" ${d}/><text x="${x}" y="${(+y+4-6*Math.cos(m)).toFixed(1)}" text-anchor="${!i?'middle':m<Math.PI?'start':'end'}">${g}</text><text class="p" x="${a}" y="${+b+4}" text-anchor="middle"></text></g>`}).join('')}</svg>`;
   const {app,esc}=h,$=s=>app.querySelector(s),$$=s=>[...app.querySelectorAll(s)],ancho=()=>matchMedia('(min-width:1180px)').matches;
   // M: lo que se guarda → {sim, tema: tandas a medias · envios: acabadas sin enviar · d: última respuesta del servidor · aj: ajustes elegidos}
   let M={envios:[],aj:{modo:'practica',n:20},...h.leer()},vista='portada',gira=true,ap='sim',R=null,ocup=false,desde=0,pausada=false;
@@ -33,7 +35,7 @@ export function crear(h){
   const SEL=new Set();let MO=0,VE=null,ELI=false;   // ELI: ya ha tocado Empezar en Por temas y elige cómo hacerlo
   // Simulacros empezados cuando el reloj podía seguir corriendo al salir (17/12/2026): les queda el tiempo que les quede ahora.
   if(M.sim?.reloj==='examen')M.sim={...M.sim,s:Math.max(0,(M.sim.fin-Date.now())/1000),reloj:'pausa'};
-  const guarda=()=>h.guardar(M),aqui=()=>location.hash==='#test';
+  const guarda=()=>h.guardar(M),aqui=()=>location.hash===RUTA;
 
   // ----- Reloj: solo cuenta con el simulacro abierto, a la vista y sin pausar.
   const queda=r=>Math.max(0,Math.ceil(r.s-(r===R&&desde?(Date.now()-desde)/1000:0)));
@@ -55,7 +57,7 @@ export function crear(h){
   const medias=r=>{const sim=r.tipo==='sim',n=contestadas(r),F=Object.entries(BLOQUES).map(([g,T])=>{const l=r.qs.map((q,i)=>q.t in T?i:-1).filter(i=>i>=0),v=l.filter(i=>r.a[i]!==null).length;return [g,l.length,v]}).filter(f=>f[1]);
     return `<section class="tt-hr"><div>${cifra(String(n),gira)}<p class="tt-su">de ${r.qs.length} contestadas${sim?`, quedan <b id="ttQ">${reloj(queda(r))}</b>`:''}</p>${sim?'':`<p class="tt-su">${esc(nombre(r))}</p>`}</div><div class="tt-co"><button type="button" class="btn" id="ttSigue">Seguir</button><button type="button" class="btn sec" id="ttTira">Descartar</button></div></section>${bloques(F.map(([g,n,v])=>[g,`${n} ${n===1?'pregunta':'preguntas'}`,v*100/n,v+'/'+n]))}`};
   const pct=(T,D=M.d?.temas)=>{let ok=0,n=0;for(const t of T){const x=D?.[t];if(x){ok+=x[0];n+=x[1]}}return n?Math.round(ok*100/n):null};
-  const datos=()=>ap==='rap'?M.d?.rap:M.d?.temas,elegidos=()=>{const F=MO===1?flojos(datos()):null;return MO===0?TEMAS:TEMAS.filter(t=>F?F.some(g=>t in BLOQUES[g]):SEL.has(t))};
+  const datos=()=>ap==='rap'?M.d?.rap:M.d?.temas,elegidos=()=>{const F=MO===1?flojos(datos(),BLOQUES):null;return MO===0?TEMAS:TEMAS.filter(t=>F?F.some(g=>t in BLOQUES[g]):SEL.has(t))};
   // Pone el anillo, los temas y lo elegido (solo para lectores de pantalla: ya se ve en el anillo) al día sin rehacer la portada, para que los tramos se muevan.
   function ponTemas(){const rap=ap==='rap',D=datos(),E=elegidos(),S=new Set(E),cu=T=>T.filter(t=>S.has(t)).length,demo=!h.acceso(),N=demo?[CUANTAS_DEMO(E.length,rap)]:rap?CUANTAS_RAP:CUANTAS(E.length),k=demo?'nd':rap?'nr':'n';if(!N.includes(M.aj[k]))M.aj[k]=demo?N[0]:rap?25:20;
     $$('[data-mo]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mo===MO));
@@ -68,7 +70,7 @@ export function crear(h){
     tm.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S.has(b.dataset.t)));
     const A=GR.filter(([,T])=>cu(T)),ent=A.every(([,T])=>cu(T)===T.length);
     $('.tt-tb span').innerHTML=(MO===0?'Todos los temas':MO===1?'Tus tres más flojos':E.length===1?esc(E[0]):!ent?E.length+' temas':A.length<3?A.map(x=>x[0]).join(' y ').replace(' y I',' e I'):A.length+' bloques')}
-  function modo(m){if(m===1&&!flojos(datos()))return h.aviso('Aún faltan respuestas para saberlo: al menos 20 en cuatro bloques.');MO=m;VE=null;SEL.clear();ponTemas()}
+  function modo(m){if(m===1&&!flojos(datos(),BLOQUES))return h.aviso('Aún faltan respuestas para saberlo: al menos 20 en cuatro bloques.');MO=m;VE=null;SEL.clear();ponTemas()}
   // El primer toque deja solo ese bloque; los siguientes suman. En uno ya elegido, primero enseña sus temas y después lo quita.
   function toca(g){const T=GR.find(x=>x[0]===g)[1],con=()=>GR.filter(([,T])=>T.some(t=>SEL.has(t))),hay=MO===2&&T.some(t=>SEL.has(t));if(MO!==2){SEL.clear();MO=2}
     if(hay&&VE===g){T.forEach(t=>SEL.delete(t));VE=con().pop()?.[0]||null}else{if(!hay)T.forEach(t=>SEL.add(t));VE=g}
@@ -89,8 +91,8 @@ export function crear(h){
   const pago=grande=>grande?`<section class="tt-pg"><h3>Sigue con Test completo</h3><p>Simulacros de ${PREGUNTAS} preguntas como el examen y todas las preguntas por temas, con su explicación.</p><p class="tt-pgp"><b>${PRECIO}&nbsp;€</b> al mes · IVA incluido · Baja cuando quieras</p><button type="button" class="btn" data-paga>Ver planes</button></section>`
     :`<button type="button" class="tt-pga" data-paga><span>${window.susAbierta?.()?`Desbloquear Test completo<small>Simulacros de ${PREGUNTAS} y todas las preguntas por temas</small>`:'Test completo<small>A la venta el 1 de enero</small>'}</span><b>${PRECIO}&nbsp;€/mes</b>${CH}</button>`;
   const conPago=()=>$$('[data-paga]').forEach(b=>b.onclick=()=>h.pagar('test'));
-  function portada(){const demo=!h.acceso();vista='portada';h.lateral(ap);delete M.demo;const sim=ap==='sim',rap=ap==='rap',r=M[ap],antes=[...M.d?.antes||[]].reverse();if(MO===1&&!flojos(datos()))MO=0;
-    raiz(`<h2 class="sr">Test</h2><div class="seg" role="group" aria-label="Test">${[['sim','Simulacro'],['tema','Por temas'],['rap','Rápidas']].map(([k,t])=>`<button type="button" data-ap="${k}" class="${ap===k?'on':''}" aria-pressed="${ap===k}">${t}</button>`).join('')}</div>`+
+  function portada(){const demo=!h.acceso();vista='portada';h.lateral(ap);delete M.demo;const sim=ap==='sim',rap=ap==='rap',r=M[ap],antes=[...M.d?.antes||[]].reverse();if(MO===1&&!flojos(datos(),BLOQUES))MO=0;
+    raiz(`<h2 class="sr">Test</h2><div class="seg" role="group" aria-label="Test">${APS.map(([k,t])=>`<button type="button" data-ap="${k}" class="${ap===k?'on':''}" aria-pressed="${ap===k}">${t}</button>`).join('')}</div>`+
     (sim?(demo?`<section class="tt-hr"><div>${ultima([])}</div><div class="tt-co"><button type="button" class="btn tt-ce1" data-paga>${CA}Empezar</button></div></section>${pago(false)}${examen()}`:r?medias(r):`<section class="tt-hr"><div>${ultima(antes)}</div><div class="tt-co"><button type="button" class="btn" id="ttEm">Empezar</button></div></section>${antes.length>1?linea(antes):''}${examen()}`)
     :r?(demo?medias(r).replace('</section>','</section>'+pago(true)):medias(r)):ELI&&!rap?`<section class="tt-cv" aria-label="Cómo quieres hacerlo"><button type="button" class="tt-at" id="ttAtr" aria-label="Volver a los temas">${IZ}</button><div>${[['practica','Práctica','Ves la respuesta al contestar'],['simulacro','Simulacro','No ves la respuesta hasta terminar']].map(([v,t,d])=>`<button type="button" data-v="${v}">${t}<small>${d}</small></button>`).join('')}</div></section>`:`<section class="tt-pt" aria-label="Temas">${demo?'':'<div class="tt-mt"><button type="button" data-mo="0">Un poco de todo</button><button type="button" data-mo="1">Lo que peor llevas</button></div>'}
         <div class="tt-ar">${ANILLO}<div class="tt-ce"><div role="group" aria-label="Cuántas preguntas"></div>preguntas</div></div><div class="tt-tb"><span class="sr" role="status"></span><button type="button" class="btn" id="ttEm">${demo?'Probar demo':'Empezar'}</button></div><div class="tt-tm" role="group"></div>${demo?pago(false):''}</section>`));
@@ -102,7 +104,7 @@ export function crear(h){
   async function empieza(b,sim){if(ocup)return;ocup=true;b.disabled=true;
     const aj={...M.aj},temas=sim?[]:elegidos(),demo=!h.acceso();
     try{const r=await h.api(demo?'/demo':'/empezar',demo?{tipo:'tema',temas}:sim?{tipo:'sim'}:{tipo:'tema',temas,n:aj.n}),n=r.preguntas.length;
-      const x={id:r.id,tipo:sim?'sim':'tema',modo:sim?'simulacro':aj.modo,temas,qs:r.preguntas,ord:r.preguntas.map(()=>[0,1,2].sort(()=>Math.random()-.5)),a:Array(n).fill(null),i:0,vis:[],dud:[],...(demo&&{demo}),...(sim&&{s:MINUTOS*60})};
+      const x={id:r.id,tipo:sim?'sim':'tema',modo:sim?'simulacro':aj.modo,temas,qs:r.preguntas,ord:r.preguntas.map(()=>baraja()),a:Array(n).fill(null),i:0,vis:[],dud:[],...(demo&&{demo}),...(sim&&{s:MINUTOS*60})};
       M[x.tipo]=x;SEL.clear();MO=0;VE=null;ELI=false;guarda();if(aqui())abre(x)}
     catch(e){h.aviso(e.message);b.disabled=false}ocup=false}
 
@@ -112,7 +114,7 @@ export function crear(h){
     try{const r=await(demo?h.api('/demo',{tipo:'rap',temas:elegidos()}):h.api('/rapidas',{temas,n,peor:MO===1}));RP={demo,temas,qs:r.preguntas,cola:r.preguntas.map((_,i)=>i),v:{},ord:[0,1,2]};if(aqui()){vista='rap';otra()}}
     catch(e){h.aviso(e.message);b.disabled=false}ocup=false}
   const RAP=()=>RP.qs[RP.cola[0]],bien=()=>RP.qs.filter(q=>RP.v[q.id]===1).length;
-  function otra(){if(!RP.cola.length)return finRap();RP.ya=null;RP.ord=[0,1,2].sort(()=>Math.random()-.5);pintaRap();scrollTo(0,0)}
+  function otra(){if(!RP.cola.length)return finRap();RP.ya=null;RP.ord=baraja();pintaRap();scrollTo(0,0)}
   function pintaRap(){const q=RAP(),n=RP.qs.length,hechas=n-new Set(RP.cola).size,ya=RP.ya!==null;
     raiz(`<div class="tt-q"><div class="tt-rt"><button type="button" id="ttX" aria-label="Salir">${X}</button><b aria-label="${hechas} de ${n}">${hechas} <span>/ ${n}</span></b><span></span></div><div class="tt-rp" aria-hidden="true"><i style="transform:scaleX(${hechas/n})"></i></div>
       <div class="tt-en"><p class="enun">${esc(q.q)}</p></div><div class="tt-op" id="ttOp">${RP.ord.map((o,k)=>`<button type="button" class="op${ya?' rv'+(o===q.c?' okc':o===RP.ya?' koc':''):''}" data-o="${o}" ${ya?'aria-disabled="true"':''}><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}</span></button>`).join('')}</div>
@@ -133,7 +135,7 @@ export function crear(h){
   function abre(r){R=r;vista='resp';anda();pregunta()}
   const est=i=>{const a=R.a[i];return a!==null?(R.modo==='practica'||vista==='fin'?(a===R.qs[i].c?'ok':'ko'):'m'):vista==='fin'||R.vis.includes(i)&&i!==R.i?'bl':''};
   const DICE={ok:', acertada',ko:', fallada',m:', contestada',bl:', en blanco'};
-  function hoja(){const n=R.qs.length,cd=n>45?3:2;return `<div class="tt-hj${n>45?'':' po'}" style="--rm:${Math.ceil(n/2)};--rd:${Math.ceil(n/cd)};--cd:${cd}">${R.a.map((a,i)=>{const e=est(i);
+  function hoja(){const n=R.qs.length,cd=n>90?4:n>45?3:2;return `<div class="tt-hj${n>90?' gr':n>45?'':' po'}" style="--rm:${Math.ceil(n/2)};--rd:${Math.ceil(n/cd)};--cd:${cd};--op:${opciones}">${R.a.map((a,i)=>{const e=est(i);
     return `<button type="button" data-i="${i}" class="${e==='bl'&&vista!=='fin'?'bl':''}${R.dud.includes(i)?' d':''}" ${i===R.i?'aria-current="true"':''} aria-label="Pregunta ${i+1}${DICE[e]||''}${R.dud.includes(i)?', dudosa':''}"><b>${i+1}</b>${R.ord[i].map(o=>`<i class="${o===a?e:(e==='ko'||e==='bl'&&vista==='fin')&&o===R.qs[i].c?'bu':''}"></i>`).join('')}</button>`}).join('')}</div>`}
   function cuenta(){const c={};R.a.forEach((_,i)=>{const e=est(i)||'q';c[e]=(c[e]||0)+1});const pr=R.modo==='practica';
     return `<ul class="tt-ct">${[...(pr?[['ok','Aciertos'],['ko','Fallos']]:[['m','Contestadas']]),['bl','En blanco'],['q','Por hacer']].map(([k,t])=>`<li><i class="${k}"></i>${t}<b>${c[k]||0}</b></li>`).join('')}${pr?'':`<li><i class="d"></i>Dudosas<b>${R.dud.length}</b></li>`}</ul>`}
@@ -157,10 +159,10 @@ export function crear(h){
   function pausa(){pausada=true;para();const d=ventana(`<h2>En pausa</h2><p>Quedan ${reloj(queda(R))}</p><button type="button" class="btn">Seguir</button>`,'En pausa');d.classList.add('pa');d.querySelector('.btn').onclick=()=>d.close();d.addEventListener('close',()=>{pausada=false;anda()})}
   function salir(){const d=ventana(`<h2>¿Quieres salir?</h2><p>Se guarda y sigues donde lo dejaste.</p><button type="button" class="btn">Seguir</button><button type="button" class="btn sec">Salir</button>`,'Salir'),[a,b]=d.querySelectorAll('.btn');a.onclick=()=>d.close();b.onclick=()=>{d.close();ap=R.tipo;deja();portada();scrollTo(0,0)}}
   const pasa=k=>vista==='fin'?salta(k):ir(R.i+k);
-  // Atajos: 1, 2 y 3 responden; las flechas cambian de pregunta.
+  // Atajos: los números responden; las flechas cambian de pregunta.
   document.addEventListener('keydown',e=>{if(vista==='portada'||!aqui()||document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey||e.repeat&&!e.key.startsWith('Arrow'))return;
     if(vista==='rap'){if(RP.ya!==null){if(/^(1|2|3|Enter| |ArrowRight)$/.test(e.key)){e.preventDefault();sigue()}}else if(/^[123]$/.test(e.key)){e.preventDefault();elige(RP.ord[e.key-1])}return}if(RP)return;
-    if(e.key==='ArrowLeft')pasa(-1);else if(e.key==='ArrowRight')pasa(1);else if(vista==='fin')return;else if(e.key==='1'||e.key==='2'||e.key==='3')responde(R.ord[R.i][e.key-1]);else return;e.preventDefault()});
+    if(e.key==='ArrowLeft')pasa(-1);else if(e.key==='ArrowRight')pasa(1);else if(vista==='fin')return;else if(/^[1-4]$/.test(e.key)&&e.key<=opciones)responde(R.ord[R.i][e.key-1]);else return;e.preventDefault()});
   let t0=null;app.addEventListener('touchstart',e=>{t0=aqui()&&e.target.closest('.tt-q')&&e.touches.length===1?e.touches[0]:null},{passive:true});
   app.addEventListener('touchend',e=>{if(!t0||vista==='portada'||RP)return;const t=e.changedTouches[0],x=t.clientX-t0.clientX;if(Math.abs(x)>70&&Math.abs(t.clientY-t0.clientY)<45)pasa(x<0?1:-1)},{passive:true});
 

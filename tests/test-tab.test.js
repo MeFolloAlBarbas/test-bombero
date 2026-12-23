@@ -2,7 +2,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';
 import '../progreso.js';import '../cartas.js';
 import srv from '../servidor/src/index.js';import {TOPE,TOPE_RAP} from '../servidor/src/test.js';import {TEMA,RAP} from '../servidor/src/demo.js';
-import {BLOQUES,TEMAS,EN_ESPERA,CUANTAS,temaDe,reservada,cola,elegir,corregir,puntua,flojos} from '../test-reglas.js';
+import {EXAMENES,BLOQUES,TEMAS,EN_ESPERA,CUANTAS,temaDe,reservada,cola,elegir,corregir,puntua,flojos} from '../test-reglas.js';
 
 test('el reparto suma 90 y lleva todos los temas del banco',()=>{
   assert.equal(Object.values(BLOQUES).flatMap(b=>Object.values(b)).reduce((a,x)=>a+x),90);assert.equal(new Set(TEMAS).size,TEMAS.length);
@@ -41,6 +41,7 @@ const prep=s=>({s,a:[],bind(...a){return {...this,a}},async all(){return {result
 const env={DB:{prepare:prep}},AHORA=Date.UTC(2026,11,18,11),DIA=864e5;
 let id=0;const pon=x=>{id++;sq.prepare('INSERT INTO preguntas VALUES (?,?)').run(id,JSON.stringify({id,d:'normal',q:`P${id}`,o:['a','b','c'],c:id%3,o4:'d',que:'',porque:'',ojo:'',rec:'',f:'',src:{m:'x'},dt:['z'],...x}));return id;};
 for(const t of TEMAS)for(let k=0;k<30;k++)pon({t});
+for(const [i,t] of EXAMENES.bcm.TEMAS.entries())for(let k=1;k<=12;k++)sq.prepare('INSERT INTO preguntas VALUES (?,?)').run(901000+i*1000+k,JSON.stringify({id:901000+i*1000+k,t,q:'P',o:['a','b','c','d'],c:3,porque:'',rec:'',f:'',src:{m:'cm'}}));
 const especial=pon({t:'ACS',int:1}),manana=pon({t:'ACS'}),ayer=pon({t:'ACS',ex:1}),hoy=pon({t:'ACS'}),fuera=pon({t:'ACS',ex:1,fuera:'2026-12-18'});
 sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));   // rehace el índice, como cada carga
 for(const [f,ids] of [['2026-12-17',[ayer]],['2026-12-18',[hoy]],['2026-12-19',[manana]]])sq.prepare('INSERT INTO plan VALUES (?,?)').run(f,JSON.stringify(ids));
@@ -109,3 +110,10 @@ test('servidor: la demo da las elegidas, 10 por tema, las mismas para todos y si
     for(const temas of [[],['Inventado'],'EPI'])await pide(2,'/demo',{tipo,temas},T,400);}
   await pide(2,'/demo',{tipo:'sim',temas:['EPI']},T,400);assert.deepEqual(cuanto(),antes,'ni tandas, ni vistas, ni puntos');
   sq.prepare('INSERT INTO plan (fecha, ids) VALUES (?,?)').run('2030-01-01',JSON.stringify([TEMA.EPI[0]]));assert.deepEqual(new Set(ids(await pide(2,'/demo',{tipo:'tema',temas:['EPI']},T+DIA))),new Set(TEMA.EPI.slice(1)),'la que está guardada para Hoy no sale');});
+test('Comunidad de Madrid: 140 con el reparto de su examen, 4 opciones, sin mezclarse con Madrid y solo para el dueño',async()=>{
+  const E=EXAMENES.bcm;assert.equal(E.TEMAS.length,35);assert.equal(Object.values(E.BLOQUES).flatMap(b=>Object.values(b)).reduce((a,x)=>a+x),140);assert.deepEqual(E.TEMAS.map(t=>parseInt(t)).sort((a,b)=>a-b),Array.from({length:35},(_,i)=>i+1));
+  await pide(1,'/empezar',{tipo:'sim',opo:'bcm'},AHORA,403);const G=async q=>srv.fetch(new Request('https://x/test'+q,{headers:{authorization:'Bearer '+await sesion(q.includes('p1')?'u1':'u9',AHORA)}}),env,{},()=>AHORA).then(r=>r.json());assert.equal((await G('?opo=bcm&yo=p1')).acceso,false);
+  const r=await pide(9,'/empezar',{tipo:'sim',opo:'bcm'});assert.equal(new Set(ids(r)).size,140);for(const b of Object.values(E.BLOQUES))for(const t in b)assert.equal(r.preguntas.filter(q=>q.t===t).length,b[t],t);
+  await pide(9,'/empezar',{tipo:'tema',temas:['ACS'],n:10,opo:'bcm'},AHORA,400);await pide(9,'/empezar',{tipo:'tema',temas:[E.TEMAS[0]],n:10},AHORA,400);
+  const a=r.preguntas.map((_,i)=>i<100?3:i<120?0:null);await pide(9,'/acabar',{id:r.id,a:a.map(()=>4),opo:'bcm'},AHORA,400);await pide(9,'/acabar',{id:r.id,a,opo:'bcm'});
+  const cm=await G('?opo=bcm&yo=p9'),mad=await G('?yo=p9');assert.deepEqual(cm.antes,[{dia:'2026-12-18',n:140,ok:100,ko:20}]);assert.ok(!mad.antes.some(x=>x.n===140));assert.ok(ids(await pide(9,'/empezar',{tipo:'sim'})).every(x=>x<900000));});

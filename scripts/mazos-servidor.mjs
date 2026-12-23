@@ -1,10 +1,10 @@
 // Convierte los .apkg publicados en lo que sirve el servidor (servidor/publico). Lo ejecuta el despliegue; nada de esto va al repo.
-// Uso: node scripts/mazos-servidor.mjs <carpeta con los .apkg> [destino]   Salen todos los de temario/mazos/indice.json.
+// Uso: node scripts/mazos-servidor.mjs <carpeta con los .apkg> [destino]   Salen todos los de temario/mazos/indice.json y los de la Comunidad de Madrid (indice-bcm.json, con opo: 'bcm').
 // Usa el importador de Monkey: cada tarjeta sale con el mismo id y el mismo texto que al importar el archivo a mano.
 import fs from 'node:fs';import path from 'node:path';import {createHash} from 'node:crypto';
 import {analyzeAnkiFile} from '../monkey/anki-import.js';import {exportApkg} from '../monkey/anki-export.js';import {huella,compacta,CONTENIDO} from '../monkey/plataforma.js';
 const raiz=new URL('..',import.meta.url),lee=f=>JSON.parse(fs.readFileSync(new URL(f,raiz),'utf8')),POR_BLOQUE=20;
-export async function generar(origen,destino,{indice=lee('temario/mazos/indice.json'),elegidos=indice.map(m=>m.nombre.replace(/\.apkg$/,'')),cambios=f=>f?lee('temario/mazos/'+f.split('/').map(encodeURIComponent).join('/')).versiones:[],demo=fs.existsSync(new URL('temario/mazos/demo.json',raiz))?lee('temario/mazos/demo.json'):null}={}){
+export async function generar(origen,destino,{indice=['indice','indice-bcm'].filter(f=>fs.existsSync(new URL(`temario/mazos/${f}.json`,raiz))).flatMap(f=>{const x=lee(`temario/mazos/${f}.json`);return x.mazos||x;}),elegidos=indice.map(m=>m.nombre.replace(/\.apkg$/,'')),cambios=f=>f?lee('temario/mazos/'+f.split('/').map(encodeURIComponent).join('/')).versiones:[],demo=fs.existsSync(new URL('temario/mazos/demo.json',raiz))?lee('temario/mazos/demo.json'):null}={}){
   fs.rmSync(destino,{recursive:true,force:true});fs.mkdirSync(path.join(destino,'m'),{recursive:true});const salen=[],oficiales=[],todas=new Map(),pide=new Set((demo?.ids||[]).map(String)),enlaces=c=>(c.frontHtml+c.backHtml+c.css).match(/monkey-media:[^"')\s>]+/g)||[];
   const pon=(f,x)=>{const p=path.join(destino,f);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,JSON.stringify(x));};
   for(const nombre of elegidos)if(!indice.some(m=>m.nombre===nombre+'.apkg'))throw new Error(`«${nombre}» no está en el índice.`);
@@ -38,5 +38,5 @@ export async function generar(origen,destino,{indice=lee('temario/mazos/indice.j
     const L={mazos:a.decks,plantillas:a.templates,notas:compacta(a.notes.map(({fields,...n})=>n)),cartas:compacta(cartas),retiradas:[...new Set(cambios(ficha.cambios).flatMap(v=>v.retiradas))].filter(id=>!donde.hasOwnProperty(id))};
     L.huella=createHash('sha256').update(JSON.stringify(L)).digest('hex').slice(0,16);
     pon(`${a.sourceKey}/lista.json`,L);pon(`${a.sourceKey}/bloques.json`,donde);bloques.forEach((b,i)=>pon(`${a.sourceKey}/b${i}.json`,b));
-    return {sk:a.sourceKey,nombre,mazo:ficha.mazo,tipo:ficha.tipo,version:ficha.version,huella:L.huella,n:a.cards.length};}}
+    return {sk:a.sourceKey,nombre,mazo:ficha.mazo,tipo:ficha.tipo,version:ficha.version,huella:L.huella,n:a.cards.length,...(ficha.opo&&{opo:ficha.opo})};}}
 if(process.argv[1]&&import.meta.url===new URL('file://'+path.resolve(process.argv[1])).href){const [,,de,a='servidor/publico']=process.argv;for(const m of await generar(de,a))console.log(`${m.nombre} ${m.version}: ${m.n} tarjetas, huella ${m.huella}`);}
