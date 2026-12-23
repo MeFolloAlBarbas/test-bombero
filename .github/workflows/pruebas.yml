@@ -28,7 +28,9 @@ jobs:
         run: npm install --no-save --no-package-lock miniflare@4.20260730.0 && node tests/lecturas.mjs
 
   # La web entera en un navegador de verdad, con Firebase inventado (tests/navegador/web.mjs).
+  # Repartida en tres a la vez (23/12/2026): seguida tarda unos 10 minutos.
   navegador:
+    strategy: { fail-fast: false, matrix: { parte: [1, 2, 3] } }
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -44,4 +46,5 @@ jobs:
       - name: Navegador
         run: npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps --only-shell chromium
       - name: Usar la web como una persona
+        env: { PARTE: '${{ matrix.parte }}' }
         run: node tests/navegador/web.mjs

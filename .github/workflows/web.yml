@@ -1,6 +1,6 @@
 name: Web (Firebase Hosting)
 # 20/12: mefolloalbarbas.es la sirve Firebase Hosting (Google), con /api/… reenviado al servidor por la función `api` (functions/).
-# GitHub Pages sigue publicando lo mismo como reserva. Antes era el Worker test-bombero-web de Cloudflare (bloqueo de LaLiga, 19/12).
+# GitHub Pages publica lo mismo como reserva, desde aquí (trabajo «reserva»; en Settings → Pages, Source: GitHub Actions). La versión se pone aquí, no en el repo. Antes era el Worker test-bombero-web de Cloudflare (bloqueo de LaLiga, 19/12).
 on:
   push:
     branches: [main]
@@ -17,6 +17,7 @@ jobs:
       # Lo mismo que publica GitHub Pages, sin lo que solo sirve para trabajar. En 404.html las rutas pasan de /test-bombero/ a /.
       - name: Preparar
         run: |
+          sh scripts/version.sh
           rsync -a --exclude-from=- ./ _web/ <<'X'
           .git*
           .github
@@ -37,6 +38,8 @@ jobs:
           X
           sed -i 's#/test-bombero/#/#g' _web/404.html
           test -f _web/index.html && test -f _web/temario.html && test ! -e _web/servidor && test ! -e _web/functions
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _web }
       - name: Publicar
         env: { FIREBASE_SA: '${{ secrets.FIREBASE_SA }}' }
         run: |
@@ -46,3 +49,10 @@ jobs:
           npx -y firebase-tools@16.0.1 deploy --only hosting,functions --project test-bombero-7268b --non-interactive --force
       - name: Comprobar
         run: sleep 10 && for p in / /traer /monkey/main.js /api/salud; do curl -fsSL -o /dev/null -w "$p %{http_code}\n" "https://test-bombero-7268b.web.app$p"; done
+  reserva:
+    needs: publicar
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages }
+    steps:
+      - uses: actions/deploy-pages@v4
