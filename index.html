@@ -2440,7 +2440,7 @@ async function panelHacienda(t){const el=document.getElementById('panHac');if(!e
   for(const b of el.querySelectorAll('[data-g]'))b.onclick=async()=>{if(!b.dataset.si){b.dataset.si=1;b.textContent='¿Seguro? Borrar';return}b.disabled=true;try{await pagoApi('/gasto',{borrar:+b.dataset.g});panelHacienda(t)}catch(x){aviso(x.message);b.disabled=false}}}
 // ===== Test (17/12): la pantalla está en test-pantalla.js; a quien tiene acceso se le descarga nada más cargar la web. =====
 const testApi=(ruta,datos)=>servidorApi('/test'+ruta,datos,'Test no responde ahora.');
-var TEST=null;let ttVa=null;   // var: ponLateral puede mirarlo antes de llegar aquí
+var TEST=null;const TESTS={};let ttVa=null;   // var: ponLateral puede mirarlo antes de llegar aquí
 // Los tres archivos a la vez: uno detrás de otro eran tres esperas de red. Si falla alguno, el siguiente intento empieza de cero.
 const traeTest=()=>ttVa||=Promise.all([import('./test-pantalla.js?v='+APPV),import('./test-reglas.js?v='+APPV),new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='test-pantalla.css?v='+APPV;l.onload=ok;l.onerror=()=>{l.remove();no(new Error())};document.head.appendChild(l)})]).then(x=>x[0]).catch(e=>{ttVa=null;throw e});
 addEventListener('load',()=>setTimeout(()=>{if(conTest())traeTest().catch(()=>{})},800));
@@ -2451,7 +2451,9 @@ const apuntaImpago=ms=>lsSet('impago',ms?PID+'|'+ms:''),impagoHasta=()=>{const [
 // Lo que dice /pago: si debe un cobro y si hay algo pagado que aquí aún no consta (contratado en otro dispositivo, o la tarjeta ya cambiada).
 const vePago=s=>{const P=new Set(s.licencias.map(l=>l.producto));apuntaImpago(s.impago);
   try{if(!s.impago&&(P.has('test')&&!testSi()||P.has('mazos')&&localStorage.getItem('mk-mazos-no')))olvidaAcceso()}catch(e){}return P};
-const susAbierta=()=>esAdmin();   // la suscripción, solo para el administrador hasta abrir los pagos (4/1/2027): entonces, true
+// «Ver como alumno» (se activa en Monkey → Herramientas) vale también en Test (Pedro, 23/12): el dueño ve la demo y los precios como alguien sin acceso. Lo suyo va aparte.
+const comoAlumno=()=>{try{return localStorage.getItem('mk-alumno')==='1'&&!!PID&&(MonkeyContext().admin||localStorage.getItem('mk-dueno')===PID)}catch(e){return false}};
+const susAbierta=()=>esAdmin()&&!comoAlumno();   // la suscripción, solo para el administrador hasta abrir los pagos (4/1/2027): entonces, true
 window.susAbierta=susAbierta;
 // Al volver de Stripe se espera a que su aviso llegue al servidor. Quien pagó y no volvió (se quedó sin conexión) lo tiene al abrir la web.
 async function trasPago(){const [p,t,producto]=lsGet('pago-va').split('|'),vuelve=new URLSearchParams(location.search).has('pago');if(!vuelve&&p!==PID)return;
@@ -2463,10 +2465,11 @@ async function trasPago(){const [p,t,producto]=lsGet('pago-va').split('|'),vuelv
 // Una vez al día se mira si el administrador ha dado o quitado el acceso.
 async function miraTest(){const k=PID+madrid().key;if(lsGet('test-dia')===k)return;try{const d=await testApi('');lsSet('test-dia',k);apuntaImpago(d.impago);lsSet('test-si',d.acceso?PID:'');if(d.acceso&&!TEST){let m={};try{m=JSON.parse(lsGet('test-'+PID))||{}}catch(e){}lsSet('test-'+PID,JSON.stringify({...m,d}))}syncHeader()}catch(e){}}
 async function test(){run=null;homeBtn.hidden=true;if(!conTest()){go('inicio');return}
-  if(!TEST||TEST.pid!==PIDT()){app.innerHTML=esq('Abriendo Test…');const pid=PIDT(),clave='test-'+pid;
-    try{const m=await traeTest();TEST={pid,...m.crear({app,esc,api:testApi,nota:notaBtn,expl,explCorta,tuError,img:qimg,desc:opDesc,tachada:c=>DESC.has(c),aviso,leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
+  const clave='test-'+PIDT()+(comoAlumno()?'-alumno':'');TEST=TESTS[clave]||null;   // el alumno, con su propia tanda: no pisa la que el dueño tenga a medias
+  if(!TEST){app.innerHTML=esq('Abriendo Test…');
+    try{const m=await traeTest();TEST=TESTS[clave]||={...m.crear({app,esc,api:testApi,nota:notaBtn,expl,explCorta,tuError,img:qimg,desc:opDesc,tachada:c=>DESC.has(c),aviso,leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
         premia:(id,x,desde)=>{if((S.test||{})[id])return;const antes=cartasHay()?miNivel():null;S.test={...S.test,[id]:x};save();if(desde)subeNivel(antes,desde);else paintTabs()},
-        acceso:testSi,pagar:abreSus,lateral:k=>{ponLateral();window.MkLateral(k)},
+        acceso:()=>testSi()&&!comoAlumno(),alumno:comoAlumno,dejaAlumno:()=>{try{localStorage.removeItem('mk-alumno')}catch(e){}resetMonkey();render()},pagar:abreSus,lateral:k=>{ponLateral();window.MkLateral(k)},
         sinAcceso:()=>{lsSet('test-si','');syncHeader();if(location.hash==='#test'){if(conTest())TEST.abrir(true);else{go('inicio');aviso('Ya no tienes acceso a Test')}}}})}}
     catch(e){if(location.hash==='#test'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir Test.</p><button type="button" class="go" id="ttOtra">Volver a intentarlo</button>';document.getElementById('ttOtra').onclick=test}return}}
   if(location.hash==='#test')TEST.abrir()}
