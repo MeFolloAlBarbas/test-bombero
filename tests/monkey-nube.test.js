@@ -158,14 +158,11 @@ test('en la nube, un envío grande (p. ej., todo tras una versión nueva) va en 
   const B=await dispositivo(null,'B',nubeDe(env,'uB'),false);t.after(()=>B.sync.stop());await B.sync.start();await espera();
   assert.equal(Object.keys((await getOne(B.db,'settings','syncPending'))?.value||{}).filter(k=>k.startsWith('x')).length,900,'llegan todas');});
 
-test('la copia en Firestore no para el envío a la nube aunque falle en el acto, y no lleva el historial',async t=>{const env={DB:d1().DB},srv=crearServidor(),copias=[];
-  const set=srv.fs.setDoc;srv.fs.setDoc=(p,d)=>{if(JSON.stringify(d.e||{}).includes('[['))throw new Error('Nested arrays are not supported');copias.push(Object.keys(d.e||{}));return set(p,d);};
+test('en la nube ya no se escribe en Firestore',async t=>{const env={DB:d1().DB},srv=crearServidor();let escritos=0;
+  const set=srv.fs.setDoc;srv.fs.setDoc=(p,d)=>{escritos++;return set(p,d);};
   const A=await dispositivo(srv,'A',nubeDe(env,'uA')),B=await dispositivo(null,'B',nubeDe(env,'uB'));t.after(()=>{A.sync.stop();B.sync.stop();});
-  await A.sync.start();await B.sync.start();await espera();
-  Object.assign(A.ver(),{historialCompleto:true,reviews:[{id:'1',operationId:'A:1',cardId:'a',grade:'good',answeredAt:T}]});await A.estudia('a',T,6);
-  Object.assign(A.ver(),{historialCompleto:true,reviews:[{id:'1',operationId:'A:1',cardId:'a',grade:'good',answeredAt:T}]});await A.envia();
-  await B.sync.resume();await espera();await B.carga();assert.equal(B.tarjeta('a').nominalInterval,6,'llega por la nube');
-  assert.ok(copias.flat().includes('c:a')&&!copias.flat().some(k=>k.startsWith('r:')),'copia sin historial');});
+  await A.sync.start();await B.sync.start();await espera();await A.estudia('a',T,6);await A.envia();
+  await B.sync.resume();await espera();await B.carga();assert.equal(B.tarjeta('a').nominalInterval,6,'llega por la nube');assert.equal(escritos,0);});
 
 test('«Sincronizar ahora» reenvía la unión de una extensión que la nube no tiene aunque aquí se diera por enviada (19/12)',async t=>{const env={DB:d1().DB};
   const A=await dispositivo(null,'A',nubeDe(env,'uA')),B=await dispositivo(null,'B',nubeDe(env,'uB'));t.after(()=>{A.sync.stop();B.sync.stop();});
@@ -227,3 +224,19 @@ test('los días de estudio: el cambio más reciente gana y llega al otro, aunque
   await trae(A);assert.equal(S(A).week[0],0,'aquí se queda');assert.equal(S(A).maxInterval,30,'lo demás sí llega');
   await A.envia();await trae(B);assert.equal(S(B).week[0],0,'y llega al otro');
   await pon(B,{week:todos,weekAt:T+1});await B.envia();await trae(A);assert.equal(S(A).week[0],1,'un cambio posterior en el otro sí manda');});
+
+// Paso de todos (23/12): el segundo dispositivo tenía la web abierta y siguió enviando a Firebase después de que el primero pasara la cuenta.
+test('lo que un dispositivo envió a Firebase después de pasar la cuenta a la nube llega a los demás al pasarse él',async t=>{const {srv,A}=await conFotoAntigua(t),env={DB:d1().DB};
+  const B=await dispositivo(srv,'B');await B.sync.start();await espera();A.sync.stop();
+  const A2=createSync({getDb:()=>A.db,ctx:{fs:srv.fs,db:{},pid:'p',nube:nubeDe(env,'uA')},deviceId:'A',getCache:A.ver,onRemote:A.carga,reload:A.carga});t.after(()=>A2.stop());
+  await A2.start();await espera();
+  await B.estudia('c',T+3*864e5,9);await B.envia();B.sync.stop();   // aún en Firebase: B lo da por enviado
+  const B2=createSync({getDb:()=>B.db,ctx:{fs:srv.fs,db:{},pid:'p',nube:nubeDe(env,'uB')},deviceId:'B',getCache:B.ver,onRemote:B.carga,reload:B.carga});t.after(()=>B2.stop());
+  await B2.start();await B2.flushNow();await espera();await A2.resume();await espera();await A.carga();
+  assert.equal(A.tarjeta('c').nominalInterval,9,'lo estudiado en B llega a A');assert.equal(B.tarjeta('a').nominalInterval,5);});
+
+test('si al pasar a la nube no se puede leer lo de Firebase, no se da por pasada: se reintenta',async t=>{const {srv,A}=await conFotoAntigua(t),env={DB:d1().DB};A.sync.stop();
+  const lee=srv.fs.getDocs;srv.fs.getDocs=async()=>{throw new Error('sin red');};const estados=[];
+  const A2=createSync({getDb:()=>A.db,ctx:{fs:srv.fs,db:{},pid:'p',nube:nubeDe(env,'uA')},deviceId:'A',getCache:A.ver,onRemote:A.carga,reload:A.carga,onStatus:s=>estados.push(s)});t.after(()=>A2.stop());
+  await A2.start();assert.ok(estados.includes('error'));assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM mk_envios').first()).n,0,'nada a medias');
+  srv.fs.getDocs=lee;await A2.start();await espera();assert.ok((await env.DB.prepare('SELECT COUNT(*) AS n FROM mk_envios').first()).n>0);});

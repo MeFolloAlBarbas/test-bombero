@@ -112,8 +112,9 @@ export function mergeRecentHistories(a,b){
 export function rutaSync(ctx){const pid=String(ctx?.pid||'');const sc=String(ctx?.scope||'').replace(/[^a-z0-9_-]/gi,'');return sc?['monkey',pid,'opos',sc]:['monkey',pid];}
 export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus=()=>{}}){
   // ctx.nube (18/12): la sincronización va al servidor de Cloudflare (servidor/src/monkey.js) en vez de a Firestore. Sin escucha en tiempo
-  // real: se pregunta al abrir, al volver a la pestaña y cada SONDEO mientras está abierta. Firestore, si está, solo recibe una copia de
-  // cada envío (por si hubiera que volver atrás) y se lee una única vez: al subir por primera vez a la nube lo que había allí.
+  // real: se pregunta al abrir, al volver a la pestaña y cada SONDEO mientras está abierta. Firestore, si está,
+  // se lee una única vez: al subir por primera vez a la nube lo que había allí. Ya no recibe copia de cada envío (23/12): con todos en la
+  // nube nadie la limpiaba y habría parado la copia semanal (scripts/copia.mjs, TOPE). Para volver atrás, la vuelta en el tiempo de D1.
   const {fs,db:fdb,pid,nube}=ctx;const seg=rutaSync(ctx);const base=fs?fs.doc(fdb,...seg):null,logCol=fs?fs.collection(fdb,...seg,'log'):null,snapCol=fs?fs.collection(fdb,...seg,'snap'):null;
   let sondeo=null,pausado=false;
   let lastRecv=0,meta=null,unsub=null,timer=null,lastFlush=0,flushing=null,pulling=null,stopped=false,logCount=0,retry=null,fails=0,startedOk=false;
@@ -177,13 +178,9 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
       if(nube&&!meta.enNube)return;   // aún no se ha subido lo de antes (lo hace traerNube al empezar)
       const now=Date.now(),m=Object.fromEntries(keys.map(k=>[k,Math.max(now,(meta.m[k]||0)+1)])),parts=splitBySize(keys.map(k=>[k,{s:changed[k],m:m[k]}]),nube?ENVIO_NUBE:MAX_BYTES);   // m siempre sube, aunque el reloj del otro dispositivo vaya adelantado
       for(const part of parts){const e=Object.fromEntries(part);
-        if(nube){await nube('/envio',{dev:deviceId,e});copiaFirestore(e);}
+        if(nube){await nube('/envio',{dev:deviceId,e});}
         else await fs.setDoc(fs.doc(logCol),{dev:deviceId,t:fs.serverTimestamp(),e});}logCount+=parts.length;for(const k of keys){sincronizado(k,changed[k]);meta.m[k]=m[k];}lastFlush=now;await saveMeta();onStatus('ok');
     }catch(e){console.warn('[Monkey] sincronización (envío):',e);onStatus('error',e);schedule(60_000);}finally{flushing=null;}})();return flushing;}
-  // Copia de cada envío a la nube en Firestore, por si hubiera que volver atrás: sin esperarla y sin que su fallo pare el envío (setDoc
-  // falla en el acto con datos que Firestore no admite). Sin el historial (r:): son listas dentro de listas, y Firestore no las guarda (19/12).
-  function copiaFirestore(e){if(!fs)return;const sin=Object.fromEntries(Object.entries(e).filter(([k])=>!k.startsWith('r:')));if(!Object.keys(sin).length)return;
-    try{fs.setDoc(fs.doc(logCol),{dev:deviceId,t:fs.serverTimestamp(),e:sin}).catch(()=>{});}catch(err){}}
   // En la nube (22/12): lo estudiado se envía a los 20 s de la última respuesta (al dejar el móvil para seguir en el ordenador) y, sin parar de
   // estudiar, cada 5 minutos como mucho desde lo primero sin enviar.
   let desde=0;
@@ -257,7 +254,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   // La primera vez que esta persona llega a la nube: todo lo que había en Firestore (también lo de mazos que aquí aún no están instalados)
   // y, encima, lo de este dispositivo que sea más nuevo. Si dos dispositivos lo hacen a la vez, en cada clave gana la marca mayor.
   async function subirTodo(){const now=Date.now();let all={};
-    if(fs){try{all=await todoFirestore();}catch(e){console.warn('[Monkey] lo de Firebase no se ha podido leer; se sube lo de este dispositivo:',e);}}
+    if(fs)all=await todoFirestore();   // si no se puede leer, no se pasa: se reintenta (23/12). Seguir sin ello perdía lo de los mazos no instalados aquí
     const cambiado=changedStates();
     for(const [k,st] of Object.entries(localStates())){if(all[k]&&(all[k].m||0)>(meta.m[k]||0))continue;   // allí hay algo que aquí no ha llegado: se aplica abajo como siempre (y, si choca, conflicto)
       const m=k in cambiado?Math.max(now,(meta.m[k]||0)+1):(meta.m[k]||now);if(!all[k]||(all[k].m||0)<=m)all[k]={s:st,m};}
@@ -266,10 +263,14 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     for(const [k,v] of Object.entries(all))if(k in aqui&&!(k in falta)){meta.m[k]=v.m;sincronizado(k,aqui[k]);}
     if(Object.keys(falta).length)await applyAndReload(falta);   // lo de Firestore más nuevo que lo de aquí, o que aquí faltaba
     meta.enNube=true;lastFlush=now;await saveMeta();}
+  // Un dispositivo que se pasa cuando otro ya había pasado la cuenta (23/12): lo que envió a Firebase entretanto lo da por enviado, pero la
+  // nube no lo tiene. Lo que allí falta o es más viejo que lo suyo se vuelve a enviar (sale en el envío que sigue a empezar).
+  function faltanAlli(r,foto){const all={...foto};for(const x of r.envios)encima(all,x.e);for(const k of Object.keys(localStates()))if(meta.m[k]&&(all[k]?.m||0)<meta.m[k])delete meta.h[k];}
   let trayendo=null;
   function traerNube(){if(trayendo)return trayendo;trayendo=(async()=>{const r=await nube('/cambios?v='+(meta.v||0));
       if(!r.hay&&!meta.enNube){await subirTodo();return;}
-      if(r.foto)await applyAndReload(await fotoNube());
+      const llega=!meta.enNube,foto=r.foto?await fotoNube():{};if(llega)faltanAlli(r,foto);
+      if(r.foto)await applyAndReload(foto);
       const entries={};for(const x of r.envios)if(x.dev!==deviceId)encima(entries,x.e);
       if(Object.keys(entries).length)await applyAndReload(entries);
       meta.v=r.v;meta.enNube=true;await saveMeta();lastRecv=Date.now();fails=0;onStatus('ok');})().finally(()=>{trayendo=null;});return trayendo;}
