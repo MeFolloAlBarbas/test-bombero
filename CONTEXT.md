@@ -11,7 +11,7 @@ Glosario de los conceptos de la web y del módulo de código que manda en cada u
 - **Resultado de una hora**: clase (`ok` acierto, `ko` fallo, `bl` en blanco o escudo, `no` sin responder), puntos (+1, −0,33 o 0) y etiqueta. Solo se calcula con `Dia.resultado`.
 - **Netas**: suma de puntos. Acierto +1, fallo −0,33, en blanco 0.
 - **Día hecho**: todas sus horas respondidas. **Día perfecto**: todas acertadas.
-- **Racha**: días hechos seguidos hasta hoy, sin contar domingos ni días sin plan; hoy sin acabar no la rompe. `Dia.racha`. Se muestra como el número incandescente de la cabecera.
+- **Racha**: días hechos seguidos hasta hoy, sin contar domingos ni días sin plan; hoy sin acabar no la rompe. `Dia.racha`. No sale en la cabecera (quitada el 11/12/2026); la usa la carta de prestigio.
 
 - **Tema**: de qué parte del temario es una pregunta. La lista, en el orden de las bases y con su grupo de Fallos, está en `temas.js` (`Temas`); un tema nuevo se añade ahí y sale en Fallos y en la Comunidad. Los bloques de Monkey no salen de ella: van por el número de tema del mazo.
 - **Semana**: se nombra por su lunes (`Dia.lunes`) y sus preguntas van de lunes a sábado. Se **cierra** el lunes siguiente a las 9:00; desde entonces no cambia.
@@ -33,9 +33,9 @@ Glosario de los conceptos de la web y del módulo de código que manda en cada u
 
 - **Cuenta**: con qué perfil se ha entrado en este dispositivo y dónde se guarda su progreso. Entrar, cambiar PIN o nombre, proteger con Google, restablecer un PIN, leer y guardar el perfil: todo en `cuenta.js` (`Cuenta.crear`); nadie más crea, mueve ni vincula perfiles. La pantalla pone los adaptadores y enseña el texto que devuelve cada acción.
 - **Progreso de Madrid**: el estado `S` de cada persona (estadísticas, fallos, días, guardadas, desempates, tirada, gastos, tachones). Se guarda en el navegador y en Firestore.
-- **Fusión**: al juntar el progreso de dos dispositivos nunca se pierde nada; si una hora está en los dos, gana la local. `progreso.js` (`Progreso.fusionar`).
+- **Fusión**: al juntar el progreso de dos dispositivos nunca se pierde nada; si una hora está en los dos, gana la que se respondió primero (`primera`, por su `t`). `progreso.js` (`Progreso.fusionar`).
 - **Mudanza de perfil**: cambiar el PIN o el nombre (o restablecer el PIN desde el Panel) pasa el perfil a otra clave. La antigua queda marcada (`movido`) y no sirve para entrar; los dispositivos que la usaban piden entrar de nuevo, y lo respondido en ellos se junta al entrar. `mudar` en `cuenta.js`.
-- **Espera de la nube**: las escrituras y lecturas se agrupan cada 2 minutos (`Progreso.ESPERA_NUBE`), para no gastar el plan gratuito de Firebase.
+- **Espera de la nube**: las escrituras y lecturas se agrupan cada 2 minutos (`Progreso.ESPERA_NUBE`), para no gastar cuota de Firebase.
 
 ## CPEIS Toledo · Territorio
 
