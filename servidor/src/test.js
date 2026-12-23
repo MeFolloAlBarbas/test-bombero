@@ -32,11 +32,18 @@ export async function porTemaDe(env, fecha, ahora) {
 
 // Demo, para quien aún no tiene Test: preguntas fijas (demo.js) de los temas que elija. Van con la solución: se corrigen en el navegador y no se apunta
 // nada, ni cuenta para los puntos. Si una pasa a estar fuera de temario o en el calendario de Hoy, deja de salir.
+// Siempre las mismas y en el mismo orden para los mismos temas, a cualquiera y las veces que la repita (Pedro, 23/12): una de cada tema por turno, en el
+// orden de demo.js. Con más temas que preguntas, temas salteados, para que haya de todos los bloques.
+function fijas(L, n) {
+  if (L.length > n) L = Array.from({ length: n }, (_, i) => L[Math.floor(i * L.length / n)]);
+  const r = []; for (let k = 0; r.length < n && L.some(x => k < x.length); k++) for (const x of L) if (k < x.length && r.length < n) r.push(x[k]);
+  return r;
+}
 async function demo(env, b, fecha, ahora) {
   const temas = [...new Set(Array.isArray(b.temas) ? b.temas : [])], rap = b.tipo === 'rap', F = rap ? RAP : TEMA;
   if (!rap && b.tipo !== 'tema' || !temas.length || !temas.every(t => TEMAS.includes(t))) throw new Fallo(400, 'Elige algún tema.');
   const { tema, vale } = await porTemaDe(env, fecha, ahora);
-  const ids = elegir({ tipo: 'tema', temas, n: CUANTAS_DEMO(temas.length, rap), porTema: new Map(temas.map(t => [t, F[t].filter(id => vale.has(id))])) });
+  const ids = fijas(TEMAS.filter(t => temas.includes(t)).map(t => F[t].filter(id => vale.has(id))), CUANTAS_DEMO(temas.length, rap));
   const r = await env.DB.prepare(`SELECT id, j FROM ${rap ? 'rapidas' : 'preguntas'} WHERE id IN (SELECT value FROM json_each(?1))`).bind(JSON.stringify(ids)).all(), de = new Map(r.results.map(x => [x.id, JSON.parse(x.j)]));
   const L = ids.filter(id => de.has(id)).map(id => { const q = de.get(id), t = tema.get(id); if (rap) return { id, t, q: q.q, o: q.o, c: q.c }; for (const k of NO_VIAJAN) delete q[k]; return { ...q, t }; });
   if (!L.length) throw new Fallo(404, 'Todavía no hay preguntas de esos temas.');

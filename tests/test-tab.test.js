@@ -106,6 +106,8 @@ test('servidor: la demo da las elegidas, 10 por tema, las mismas para todos y si
   for(const [tipo,F] of [['tema',TEMA],['rap',RAP]]){for(const p of [1,2])assert.deepEqual(new Set(ids(await pide(p,'/demo',{tipo,temas:['EPI']},T))),new Set(F.EPI));
     const v=await pide(2,'/demo',{tipo,temas:['EPI','ACS','PRL']},T);assert.equal(v.preguntas.length,tipo==='rap'?25:20);for(const q of v.preguntas)assert.ok(['EPI','ACS','PRL'].includes(q.t)&&F[q.t].includes(q.id));
     assert.equal((await pide(2,'/demo',{tipo,temas:TEMAS},T)).preguntas.length,tipo==='rap'?25:20);const q=v.preguntas[0];assert.ok('c' in q&&!('src' in q)&&!('o4' in q),'con la solución y sin lo que no viaja');
+    const pocos=['PRL','EPI','ACS'];for(const temas of [pocos,TEMAS]){const a=ids(await pide(1,'/demo',{tipo,temas},T));assert.equal(new Set(a).size,a.length);for(let i=0;i<4;i++)assert.deepEqual(ids(await pide(1+i%2,'/demo',{tipo,temas:i%2?[...temas].reverse():temas},T)),a,'fijas: iguales al repetir, para otra persona y elijas los temas en el orden que elijas');}
+    assert.deepEqual(ids(await pide(1,'/demo',{tipo,temas:pocos},T)).slice(0,3),['PRL','ACS','EPI'].sort((a,b)=>TEMAS.indexOf(a)-TEMAS.indexOf(b)).map(t=>F[t][0]));
     for(const temas of [[],['Inventado'],'EPI'])await pide(2,'/demo',{tipo,temas},T,400);}
   await pide(2,'/demo',{tipo:'sim',temas:['EPI']},T,400);assert.deepEqual(cuanto(),antes,'ni tandas, ni vistas, ni puntos');
   sq.prepare('INSERT INTO plan (fecha, ids) VALUES (?,?)').run('2030-01-01',JSON.stringify([TEMA.EPI[0]]));assert.deepEqual(new Set(ids(await pide(2,'/demo',{tipo:'tema',temas:['EPI']},T+DIA))),new Set(TEMA.EPI.slice(1)),'la que está guardada para Hoy no sale');});
