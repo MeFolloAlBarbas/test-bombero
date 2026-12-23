@@ -1,5 +1,5 @@
 // Demo de Test (Pedro, 23/12/2026: «quiero que elijas las mejores de todas las preguntas que tenemos»): 10 preguntas y 10 rápidas de cada tema, elegidas
-// una a una por claras y bien explicadas, y las que se entienden mejor con dibujo. A cada persona le tocan al azar, siempre las mismas. Solo números; el
+// una a una por claras y bien explicadas, y las que se entienden mejor con dibujo. Las mismas para todos: crear cuentas no da más. Solo números; el
 // texto está en la base de datos. Las de la reserva de Hoy que hay aquí ya no salen en Hoy: están en YA_USADAS_ANTES (scripts/plan.py del repo de
 // datos). Al añadir una de la reserva, ponerla también allí. El Estatuto de la Comunidad de Madrid solo tiene 8 y 5.
 export const TEMA = {
