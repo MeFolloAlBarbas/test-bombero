@@ -356,8 +356,10 @@ function puertasDemo(){if(!demoDe)return null;const P=[0,1,2,3].map(()=>({new:0,
   for(let k=s?T.new-P[1].new-P[2].new-P[3].new:0,o=[1,2,3].sort((a,b)=>r[b-1]%1-r[a-1]%1);k>0&&o.length;k--)P[o.shift()].new++;
   return fuera;}
 function revisarDemo(){if(!window.MonkeyMazos||!cache.demo&&demoDe)return Promise.resolve();if(demoRev&&demoRevDe===dbUser)return demoRev;demoRevDe=dbUser;
-  return demoRev=(async()=>{const d=db,r=await apiMazos.mazos();if(d!==db)return;if(guardaDemoDe(r.demo)&&view==='library')renderView();if(!cache.demo||!r.demo||r.demo.sk===cache.demo||(r.acceso&&!alumno()))return;
-    const device=(await getOne(d,'meta','deviceId'))?.value||'device';await quitarDemo(d,device,{mazos:false});await ponDemo(d,r.demo,device);if(d!==db)return;if(view==='library')renderView();})()
+  return demoRev=(async()=>{const d=db,r=await apiMazos.mazos();if(d!==db)return;if(guardaDemoDe(r.demo)&&view==='library')renderView();if(!cache.demo||!r.demo||(r.acceso&&!alumno()))return;
+    // Misma versión con alguna tarjeta corregida: se corrige sola, como los demás mazos, sin perder lo estudiado (Pedro, 23/12). Con otra versión se cambia entera.
+    const misma=r.demo.sk===cache.demo;if(misma&&(await mazosPuestos(d))[cache.demo]?.huella===r.demo.huella)return;
+    const device=(await getOne(d,'meta','deviceId'))?.value||'device';if(!misma)await quitarDemo(d,device,{mazos:false});await ponDemo(d,r.demo,device);if(d!==db)return;if(view==='library')renderView();})()
     .catch(e=>{demoRev=null;throw e;});}
 // La importación reutiliza el mazo «Demo» que ya hubiera, aunque esté en la papelera (de una versión anterior): se saca de ella.
 async function ponDemo(d,info,device){await withProfileLock(d,'maintenance',()=>ponerMazo(d,apiMazos,info,todasLasCartas(),{deviceId:device}));if(d!==db)return;await loadCache();
