@@ -170,6 +170,34 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.6",
+   "fecha": "2026-12-23",
+   "tipo": "menor",
+   "motivo": "Tarjetas de datos que faltaban (segundo repaso)",
+   "cuentas": {
+    "activas": 204
+   },
+   "añadidas": [
+    "107878717112891",
+    "110588065726625",
+    "1168572205883902",
+    "1365188999156424",
+    "1448117244109514",
+    "2209102997024328",
+    "2505972627763258",
+    "2574650678371850",
+    "2632515616365157",
+    "2750244818600674",
+    "4373771967656035",
+    "470993275011370"
+   ],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
