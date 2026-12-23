@@ -29,3 +29,21 @@ export async function atenderNotas(req, env, { ahora, responder }) {
     console.error(e); return responder({ error: 'Algo ha fallado.' }, 500);
   }
 }
+
+// POST /sugerencia {yo, texto, ctx}: la escribe cualquiera desde la portada (Pedro, 23/12) y le sale al dueño entre sus notas, con quién la manda.
+const POR_DIA = 5;
+export async function atenderSugerencia(req, env, { ahora, responder }) {
+  try {
+    let b; const t = await req.text(); if (t.length > 20000) throw new Fallo(413, 'Demasiado texto.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); }
+    const db = env.DB, y = await quien(req, env, b.yo, ahora), texto = cadena(b.texto, 2000).trim(); if (!texto) throw new Fallo(400, 'Escribe algo antes de enviar.');
+    // «s:<pid>:» hasta «s:<pid>;» son todas las suyas (; va justo detrás de :), por la clave, sin recorrer la tabla.
+    const { n } = await db.prepare('SELECT COUNT(*) AS n FROM notas WHERE id >= ?1 AND id < ?2 AND t > ?3').bind(`s:${y.pid}:`, `s:${y.pid};`, ahora - 864e5).first();
+    if (n >= POR_DIA) throw new Fallo(429, 'Ya has enviado 5 hoy. Prueba mañana.');
+    const g = await db.prepare('SELECT nombre FROM com_gente WHERE uid = ?1').bind(y.uid).first();
+    await db.prepare('INSERT INTO notas (id, t, ref, ctx, texto) VALUES (?1, ?2, ?3, ?4, ?5)').bind(`s:${y.pid}:${ahora}`, ahora, `Sugerencia de ${g?.nombre || 'alguien'}`, cadena(b.ctx, 400), texto).run();
+    return responder({ ok: true });
+  } catch (e) {
+    if (e instanceof Fallo) return responder({ error: e.message }, e.estado);
+    console.error(e); return responder({ error: 'Algo ha fallado.' }, 500);
+  }
+}
