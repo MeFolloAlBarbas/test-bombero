@@ -75,3 +75,12 @@ test('el muro trae enteras esta semana y la pasada, y como poco las 50 últimas'
   const r=await pide(2,'',null,{ahora:Date.UTC(2027,2,17,11)});assert.equal(r.mejor.id,mejor);assert.equal(r.preguntas.length,113);assert.ok(r.preguntas.some(x=>x.id===mejor),'la mejor está en el muro');assert.ok(r.preguntas.every((x,i,L)=>!i||x.id<L[i-1].id),'de la más nueva a la más antigua');
   assert.equal((await pide(2,'',null,{ahora:Date.UTC(2027,5,16,11)})).preguntas.length,50);
 });
+test('la Comunidad de Madrid tiene la suya: 4 respuestas, solo el dueño y sin mezclarse con la otra',async()=>{
+  const G=async n=>srv.fetch(new Request(`https://x/comunidad?opo=bcm&yo=p${n}`,{headers:{authorization:'Bearer '+await sesion('u'+n)}}),env,{},()=>AHORA).then(async r=>({s:r.status,...await r.json()})),Q={...P,tema:'1. Función pública',o:['a','b','c','d'],c:3,opo:'bcm'};
+  assert.equal((await G(1)).s,403);assert.equal((await pide(1,'/publicar',Q)).s,403);
+  const antes=sq.prepare('SELECT COUNT(*) n FROM com_preguntas').get().n;assert.equal((await pide(9,'/publicar',{...Q,o:['a','b','c']})).s,400);assert.equal((await pide(9,'/publicar',{...P,o:Q.o})).s,400,'en la otra siguen siendo tres');
+  const r=await pide(9,'/publicar',Q);assert.equal(r.s,200);assert.deepEqual([r.pregunta.c,r.pregunta.elegidas],[3,[0,0,0,0]]);assert.equal(sq.prepare('SELECT COUNT(*) n FROM com_preguntas').get().n,antes);
+  sq.prepare("INSERT INTO bcm_preguntas (pid,sem,tema,q,o,c,porque,ojo,t) VALUES ('p2','2026-12-14','T','¿Pregunta inventada?','[\"a\",\"b\",\"c\",\"d\"]',3,'Porque sí, claro.','',0)").run();const id=sq.prepare("SELECT id FROM bcm_preguntas WHERE pid='p2'").get().id;
+  assert.equal((await pide(9,'/responder',{id,o:4,opo:'bcm'})).s,400);const x=(await pide(9,'/responder',{id,o:3,opo:'bcm'})).pregunta;assert.deepEqual([x.resp,x.bien,x.elegidas],[1,1,[0,0,0,1]]);assert.equal((await pide(9,'/votar',{id,v:1,opo:'bcm'})).pregunta.si,1);
+  assert.equal((await G(9)).preguntas.length,2);await pide(9,'/borrar',{id,opo:'bcm'});assert.equal((await G(9)).preguntas.length,1);assert.equal(sq.prepare('SELECT COUNT(*) n FROM bcm_conteo').get().n,0);
+});

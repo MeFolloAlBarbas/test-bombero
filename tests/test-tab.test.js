@@ -119,3 +119,9 @@ test('Comunidad de Madrid: 140 con el reparto de su examen, 4 opciones, sin mezc
   await pide(9,'/empezar',{tipo:'tema',temas:['ACS'],n:10,opo:'bcm'},AHORA,400);await pide(9,'/empezar',{tipo:'tema',temas:[E.TEMAS[0]],n:10},AHORA,400);
   const a=r.preguntas.map((_,i)=>i<100?3:i<120?0:null);await pide(9,'/acabar',{id:r.id,a:a.map(()=>4),opo:'bcm'},AHORA,400);await pide(9,'/acabar',{id:r.id,a,opo:'bcm'});
   const cm=await G('?opo=bcm&yo=p9'),mad=await G('?yo=p9');assert.deepEqual(cm.antes,[{dia:'2026-12-18',n:140,ok:100,ko:20}]);assert.ok(!mad.antes.some(x=>x.n===140));assert.ok(ids(await pide(9,'/empezar',{tipo:'sim'})).every(x=>x<900000));});
+test('ranking de la Comunidad de Madrid: solo su Test, por semanas, y repetir no suma',async()=>{
+  const G=async(n,q='')=>srv.fetch(new Request(`https://x/test/ranking?yo=p${n}${q}`,{headers:{authorization:'Bearer '+await sesion('u'+n,AHORA)}}),env,{},()=>AHORA).then(async r=>({s:r.status,...await r.json()}));
+  assert.equal((await G(1,'&opo=bcm')).s,403);assert.equal((await G(9)).s,404,'el del Ayuntamiento no sale de Test');sq.exec("DELETE FROM test_tandas WHERE tipo GLOB 'bcm-*'");
+  const mete=(pid,tipo,fin,ok,ko,p)=>sq.prepare("INSERT INTO test_tandas (pid,dia,tipo,n,ids,ok,ko,puntuan,fin) VALUES (?,?,?,20,'[]',?,?,?,?)").run(pid,fin,tipo,ok,ko,p,fin);
+  mete('p9','bcm-tema','2026-12-14',15,3,15);mete('p9','bcm-sim','2026-12-18',10,1,4);mete('p1','bcm-tema','2026-12-13',9,0,9);mete('p1','bcm-tema','2026-12-06',9,0,9);mete('p1','tema','2026-12-18',20,0,20);
+  const r=await G(9,'&opo=bcm'),de=id=>r.filas.find(f=>f.id===id);assert.equal(r.sem,'2026-12-14');assert.deepEqual(de('p9').w,{'2026-12-14':{neta:17.67,resp:29,ok:25}});assert.deepEqual(de('p1').w,{'2026-12-07':{neta:9,resp:9,ok:9}});});

@@ -17,6 +17,14 @@ CREATE TABLE IF NOT EXISTS com_respuestas (id INTEGER NOT NULL, pid TEXT NOT NUL
 CREATE TABLE IF NOT EXISTS com_conteo (id INTEGER PRIMARY KEY, o0 INTEGER NOT NULL, o1 INTEGER NOT NULL, o2 INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS com_votos (id INTEGER NOT NULL, pid TEXT NOT NULL, v INTEGER NOT NULL, PRIMARY KEY (id, pid));
 CREATE TABLE IF NOT EXISTS com_denuncias (id INTEGER NOT NULL, pid TEXT NOT NULL, motivo TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (id, pid));
+-- La Comunidad de la oposición de la Comunidad de Madrid (23/12/2026): igual, en sus propias tablas y con 4 respuestas. Las usa el mismo código (servidor/src/comunidad.js).
+CREATE TABLE IF NOT EXISTS bcm_preguntas (id INTEGER PRIMARY KEY AUTOINCREMENT, pid TEXT NOT NULL, sem TEXT NOT NULL, tema TEXT NOT NULL, q TEXT NOT NULL, o TEXT NOT NULL, c INTEGER NOT NULL, porque TEXT NOT NULL, ojo TEXT NOT NULL, t INTEGER NOT NULL,
+  resp INTEGER NOT NULL DEFAULT 0, bien INTEGER NOT NULL DEFAULT 0, si INTEGER NOT NULL DEFAULT 0, UNIQUE (pid, sem));
+CREATE INDEX IF NOT EXISTS bcm_preguntas_sem ON bcm_preguntas (sem);
+CREATE TABLE IF NOT EXISTS bcm_respuestas (id INTEGER NOT NULL, pid TEXT NOT NULL, o INTEGER NOT NULL, PRIMARY KEY (id, pid));
+CREATE TABLE IF NOT EXISTS bcm_conteo (id INTEGER PRIMARY KEY, o0 INTEGER NOT NULL, o1 INTEGER NOT NULL, o2 INTEGER NOT NULL, o3 INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS bcm_votos (id INTEGER NOT NULL, pid TEXT NOT NULL, v INTEGER NOT NULL, PRIMARY KEY (id, pid));
+CREATE TABLE IF NOT EXISTS bcm_denuncias (id INTEGER NOT NULL, pid TEXT NOT NULL, motivo TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (id, pid));
 -- Mazos de la plataforma (16/12/2026). El contenido va dentro del propio servidor (servidor/publico); aquí solo quién tiene acceso y qué tarjetas se le han dado.
 CREATE TABLE IF NOT EXISTS maz_acceso (pid TEXT PRIMARY KEY, t INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS maz_entregas (pid TEXT NOT NULL, dia TEXT NOT NULL, mazo TEXT NOT NULL, ids TEXT NOT NULL, PRIMARY KEY (pid, dia, mazo));
@@ -29,6 +37,8 @@ INSERT OR IGNORE INTO maz_firma VALUES (1, hex(randomblob(32)));
 CREATE TABLE IF NOT EXISTS test_acceso (pid TEXT PRIMARY KEY, t INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS test_tandas (id INTEGER PRIMARY KEY AUTOINCREMENT, pid TEXT NOT NULL, dia TEXT NOT NULL, tipo TEXT NOT NULL, n INTEGER NOT NULL, ids TEXT NOT NULL, ok INTEGER, ko INTEGER, puntuan INTEGER, fin TEXT);
 CREATE INDEX IF NOT EXISTS test_tandas_pid ON test_tandas (pid, dia);
+-- Ranking de la Comunidad de Madrid: sus tandas acabadas, por fecha.
+CREATE INDEX IF NOT EXISTS test_tandas_bcm ON test_tandas (fin) WHERE tipo GLOB 'bcm-*';
 CREATE TABLE IF NOT EXISTS test_vistas (pid TEXT PRIMARY KEY, j TEXT NOT NULL);
 -- Accesos pagados (18/12/2026): los escribirá solo el aviso firmado de Stripe, nunca la web. producto: 'mazos' o 'test'; hasta: ms.
 -- Rápidas (22/12/2026): id = la pregunta del banco de la que sale. Las carga el repo de datos. rap_vistas: {id: 1 si la última vez la acertó, 0 si no}.

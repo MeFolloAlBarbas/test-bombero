@@ -1,6 +1,7 @@
 // Comunidad (16/12/2026): una pregunta por persona y semana; los demás la responden y después la votan.
 // Quién es cada uno sale de su sesión de Firebase, comprobada aquí: ni el nombre ni el pid que diga la web valen por sí solos.
 import { Fallo, quien, esAdmin } from './persona.js';
+import { esDueno } from './acceso.js';
 export const TOPES = { q: 160, o: 120, porque: 300, ojo: 200 };
 export const MOTIVOS = ['Dato incorrecto', 'Copiada', 'Ofensiva', 'Otro motivo'];
 
@@ -9,39 +10,44 @@ export function lunes(fecha, semanas = 0) {
   const d = new Date(fecha + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7 + 7 * semanas); return d.toISOString().slice(0, 10);
 }
 const limpio = v => (typeof v === 'string' ? v : '').replace(/\s+/g, ' ').trim();
-export function validar(b) {
+export function validar(b, n = 3) {
   const p = { tema: limpio(b.tema), q: limpio(b.q), o: Array.isArray(b.o) ? b.o.map(limpio) : [], c: b.c, porque: limpio(b.porque), ojo: limpio(b.ojo) };
   if (p.q.length < 10) throw new Fallo(400, 'Escribe la pregunta completa.');
-  if (p.o.length !== 3 || p.o.some(x => !x)) throw new Fallo(400, 'Faltan respuestas: tienen que ser tres.');
-  if (new Set(p.o.map(x => x.toLowerCase())).size !== 3) throw new Fallo(400, 'Hay dos respuestas iguales.');
-  if (![0, 1, 2].includes(p.c)) throw new Fallo(400, 'Marca cuál es la correcta.');
+  if (p.o.length !== n || p.o.some(x => !x)) throw new Fallo(400, `Faltan respuestas: tienen que ser ${n === 4 ? 'cuatro' : 'tres'}.`);
+  if (new Set(p.o.map(x => x.toLowerCase())).size !== n) throw new Fallo(400, 'Hay dos respuestas iguales.');
+  if (!Number.isInteger(p.c) || p.c < 0 || p.c >= n) throw new Fallo(400, 'Marca cuál es la correcta.');
   if (p.porque.length < 10) throw new Fallo(400, 'Explica por qué es la correcta.');
   if (!p.tema || p.tema.length > 80) throw new Fallo(400, 'Elige el tema.');
   if (p.q.length > TOPES.q || p.o.some(x => x.length > TOPES.o) || p.porque.length > TOPES.porque || p.ojo.length > TOPES.ojo) throw new Fallo(400, 'Algún texto es demasiado largo.');
   return p;
 }
-const FILA = `SELECT p.*, (SELECT nombre FROM com_gente g WHERE g.pid = p.pid ORDER BY t DESC LIMIT 1) AS nombre, r.o AS mia, v.v AS voto, d.motivo AS denuncia, n.o0, n.o1, n.o2
+// Cada oposición tiene su Comunidad, en sus propias tablas (bcm_…, la Comunidad de Madrid, con 4 respuestas): ni preguntas ni votos se mezclan. com_gente es la misma: son las personas.
+const cols = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join(', ');
+const FILA = n => `SELECT p.*, (SELECT nombre FROM com_gente g WHERE g.pid = p.pid ORDER BY t DESC LIMIT 1) AS nombre, r.o AS mia, v.v AS voto, d.motivo AS denuncia, ${cols(n, i => 'n.o' + i)}
   FROM com_preguntas p LEFT JOIN com_conteo n ON n.id = p.id LEFT JOIN com_respuestas r ON r.id = p.id AND r.pid = ?1 LEFT JOIN com_votos v ON v.id = p.id AND v.pid = ?1 LEFT JOIN com_denuncias d ON d.id = p.id AND d.pid = ?1`;
 // La solución, los votos y los aciertos solo viajan a quien la escribió o ya la ha respondido.
 function publica(f, pid) {
   const x = { id: f.id, pid: f.pid, n: f.nombre || 'Alguien', sem: f.sem, t: f.tema, q: f.q, o: JSON.parse(f.o), suya: f.pid === pid, denunciada: f.denuncia != null };
-  return x.suya || f.mia != null ? { ...x, mia: f.mia, c: f.c, porque: f.porque, ojo: f.ojo, si: f.si, resp: f.resp, bien: f.bien, elegidas: [f.o0 || 0, f.o1 || 0, f.o2 || 0], voto: f.voto || 0 } : x;
+  return x.suya || f.mia != null ? { ...x, mia: f.mia, c: f.c, porque: f.porque, ojo: f.ojo, si: f.si, resp: f.resp, bien: f.bien, elegidas: JSON.parse(f.o).map((_, i) => f['o' + i] || 0), voto: f.voto || 0 } : x;
 }
 // Se recuentan al cambiar: leer el muro no tiene que sumar miles de filas (límite diario de D1).
 const RECUENTO = `UPDATE com_preguntas SET resp = (SELECT COUNT(*) FROM com_respuestas WHERE id = ?1), bien = (SELECT COUNT(*) FROM com_respuestas r WHERE r.id = ?1 AND r.o = com_preguntas.c),
   si = (SELECT COUNT(*) FROM com_votos WHERE id = ?1 AND v = 1) WHERE id = ?1`;
-const CONTEO = `INSERT INTO com_conteo SELECT ?1, SUM(o = 0), SUM(o = 1), SUM(o = 2) FROM com_respuestas WHERE id = ?1
-  ON CONFLICT (id) DO UPDATE SET o0 = excluded.o0, o1 = excluded.o1, o2 = excluded.o2`;
+const CONTEO = n => `INSERT INTO com_conteo SELECT ?1, ${cols(n, i => `SUM(o = ${i})`)} FROM com_respuestas WHERE id = ?1
+  ON CONFLICT (id) DO UPDATE SET ${cols(n, i => `o${i} = excluded.o${i}`)}`;
 
 export async function atenderComunidad(req, env, { fecha, ahora, responder }) {
   try {
-    const url = new URL(req.url), ruta = url.pathname.slice('/comunidad'.length), db = env.DB;
+    const url = new URL(req.url), ruta = url.pathname.slice('/comunidad'.length);
     let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > 6000) throw new Fallo(413, 'Demasiado texto.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
     const y = await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora), sem = lunes(fecha);
-    const una = async id => { const f = Number.isInteger(id) && await db.prepare(`${FILA} WHERE p.id = ?2`).bind(y.pid, id).first(); if (!f) throw new Fallo(404, 'Esa pregunta ya no está.'); return f; };
+    const bcm = (req.method === 'POST' ? b.opo : url.searchParams.get('opo')) === 'bcm', N = bcm ? 4 : 3, fila = FILA(N);
+    if (bcm && !await esDueno(env.DB, y)) throw new Fallo(403, 'No tienes acceso.');   // oculta: solo la abre el dueño (Pedro, 23/12/2026)
+    const db = { batch: L => env.DB.batch(L), prepare: s => env.DB.prepare(bcm ? s.replace(/\bcom_(?!gente)/g, 'bcm_') : s) };
+    const una = async id => { const f = Number.isInteger(id) && await db.prepare(`${fila} WHERE p.id = ?2`).bind(y.pid, id).first(); if (!f) throw new Fallo(404, 'Esa pregunta ya no está.'); return f; };
     if (req.method === 'GET' && ruta === '') {
       // Esta semana y la pasada, enteras (con su mejor), y como poco las 50 últimas. Por id, para no recorrer toda la tabla en cada visita.
-      const [L, m] = await Promise.all([db.prepare(`${FILA} WHERE p.id >= MIN(IFNULL((SELECT MIN(id) FROM com_preguntas WHERE sem >= ?2), 1e15), IFNULL((SELECT id FROM com_preguntas ORDER BY id DESC LIMIT 1 OFFSET 49), 0)) ORDER BY p.id DESC`).bind(y.pid, lunes(fecha, -1)).all(),
+      const [L, m] = await Promise.all([db.prepare(`${fila} WHERE p.id >= MIN(IFNULL((SELECT MIN(id) FROM com_preguntas WHERE sem >= ?2), 1e15), IFNULL((SELECT id FROM com_preguntas ORDER BY id DESC LIMIT 1 OFFSET 49), 0)) ORDER BY p.id DESC`).bind(y.pid, lunes(fecha, -1)).all(),
         db.prepare('SELECT id, pid, q, tema AS t, si, (SELECT nombre FROM com_gente g WHERE g.pid = p.pid ORDER BY t DESC LIMIT 1) AS n FROM com_preguntas p WHERE sem = ?1 AND si > 0 ORDER BY si DESC, id LIMIT 1').bind(lunes(fecha, -1)).first()]);
       return responder({ sem, preguntas: L.results.map(f => publica(f, y.pid)), mejor: m || null });
     }
@@ -52,7 +58,7 @@ export async function atenderComunidad(req, env, { fecha, ahora, responder }) {
     }
     if (req.method !== 'POST') throw new Fallo(404, 'no encontrado');
     if (ruta === '/publicar') {
-      const p = validar(b);
+      const p = validar(b, N);
       const r = await db.prepare('INSERT INTO com_preguntas (pid, sem, tema, q, o, c, porque, ojo, t) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) ON CONFLICT (pid, sem) DO NOTHING RETURNING id').bind(y.pid, sem, p.tema, p.q, JSON.stringify(p.o), p.c, p.porque, p.ojo, ahora).first();
       if (!r) throw new Fallo(409, 'Ya has publicado esta semana. La próxima, el lunes.');
       return responder({ pregunta: publica(await una(r.id), y.pid) });
@@ -60,9 +66,9 @@ export async function atenderComunidad(req, env, { fecha, ahora, responder }) {
     const f = await una(b.id);
     if (ruta === '/responder') {
       if (f.pid === y.pid) throw new Fallo(403, 'Es tu pregunta.');
-      if (![0, 1, 2].includes(b.o)) throw new Fallo(400, 'Elige una respuesta.');
+      if (!Number.isInteger(b.o) || b.o < 0 || b.o >= N) throw new Fallo(400, 'Elige una respuesta.');
       // La primera respuesta es la que vale.
-      await db.batch([db.prepare('INSERT INTO com_respuestas (id, pid, o) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING').bind(f.id, y.pid, b.o), db.prepare(RECUENTO).bind(f.id), db.prepare(CONTEO).bind(f.id)]);
+      await db.batch([db.prepare('INSERT INTO com_respuestas (id, pid, o) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING').bind(f.id, y.pid, b.o), db.prepare(RECUENTO).bind(f.id), db.prepare(CONTEO(N)).bind(f.id)]);
     } else if (ruta === '/votar') {
       if (f.pid === y.pid) throw new Fallo(403, 'No puedes votar tu pregunta.');
       if (f.mia == null) throw new Fallo(403, 'Respóndela antes de votar.');
@@ -75,7 +81,7 @@ export async function atenderComunidad(req, env, { fecha, ahora, responder }) {
     } else if (ruta === '/editar') {
       if (f.pid !== y.pid) throw new Fallo(403, 'Solo puede editarla quien la escribió.');
       // Solo las explicaciones: la pregunta, las respuestas y la correcta se quedan como estaban al responder los demás.
-      const p = validar({ ...f, o: JSON.parse(f.o), porque: b.porque, ojo: b.ojo });
+      const p = validar({ ...f, o: JSON.parse(f.o), porque: b.porque, ojo: b.ojo }, N);
       await db.prepare('UPDATE com_preguntas SET porque = ?2, ojo = ?3 WHERE id = ?1').bind(f.id, p.porque, p.ojo).run();
     } else if (ruta === '/borrar') {
       if (f.pid !== y.pid && !await esAdmin(y)) throw new Fallo(403, 'Solo puede borrarla quien la escribió.');

@@ -18,7 +18,11 @@ test('base de datos: se va todo lo suyo, sus preguntas con sus respuestas, y se 
   for (const p of ['ana111', 'beto22']) sq.exec(`INSERT INTO mk_envios (pid, dev, t, e) VALUES ('${p}', 'd', 1, '{}'); INSERT INTO mk_estado VALUES ('${p}', 'c:1', '{}', 1); INSERT INTO mk_cuenta (pid, hasta, t) VALUES ('${p}', 0, 1); INSERT INTO mk_bloqueo VALUES ('${p}', 'd', 1)`);
   sq.exec("INSERT INTO notas (id, t, ref, ctx, texto) VALUES ('s:ana111:5', 5, '', '', 'x'), ('s:beto22:5', 5, '', '', 'x'), ('q:1', 5, '', '', 'x')");
 
+  // La otra Comunidad (bcm_…, 4 respuestas) se vacía igual.
+  sq.exec("INSERT INTO bcm_preguntas (id, pid, sem, tema, q, o, c, porque, ojo, t) VALUES (1, 'ana111', 'S', 'T', 'q', '[]', 1, 'p', '', 0), (2, 'beto22', 'S', 'T', 'q', '[]', 3, 'p', '', 0); INSERT INTO bcm_respuestas VALUES (1, 'beto22', 0), (2, 'ana111', 1), (2, 'cris33', 3)");
   sq.exec(sqlBorrar('ana111'));
+  assert.deepEqual(sq.prepare('SELECT id, resp, bien FROM bcm_preguntas').all().map(x => ({ ...x })), [{ id: 2, resp: 1, bien: 1 }]);
+  assert.deepEqual({ ...sq.prepare('SELECT * FROM bcm_conteo').get() }, { id: 2, o0: 0, o1: 0, o2: 0, o3: 1 });
   assert.deepEqual(sq.prepare('SELECT id FROM notas ORDER BY id').all().map(x => x.id), ['q:1', 's:beto22:5'], 'sus sugerencias');
 
   const n = (t, w = '1') => sq.prepare(`SELECT COUNT(*) AS n FROM ${t} WHERE ${w}`).get().n;

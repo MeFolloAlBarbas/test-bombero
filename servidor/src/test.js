@@ -4,6 +4,7 @@ import { Fallo, quien } from './persona.js';
 import { acceso, darAcceso, impago } from './acceso.js';
 import { TEMAS, EXAMENES, CUANTAS, temaDe, reservada, CUANTAS_RAP, CUANTAS_DEMO, elegir, corregir, puntua } from '../../test-reglas.js';
 import { TEMA, RAP } from './demo.js';
+import { lunes } from './comunidad.js';
 export const TOPE_RAP = 600;   // rápidas al día por persona
 export const TOPE = 300;   // preguntas al día por persona: estudiar cabe de sobra; llevarse el banco entero, no
 const NO_VIAJAN = ['src', 'dt', 'tq', 'ta', 'o4', 'int', 'ex', 'dib', 'ded', 'apl'];
@@ -71,6 +72,14 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       const suma = (v, ok) => { const r = {}; for (const id in v) { const t = tema.get(+id); if (t) { const x = r[t] ||= [0, 0]; x[0] += ok(v[id]); x[1]++; } } return r; };
       return responder({ acceso: true, temas: suma(v, x => x[0]), rap: suma(JSON.parse(g?.j || '{}'), x => x), antes: antes.results, ...sinPagar });
     }
+    // Ranking de la Comunidad de Madrid: no tiene Hoy, así que sale de su Test. Cada fallo resta un tercio, como en el examen, y repetir una acertada hace
+    // menos de 21 días no suma (puntuan). Va con la forma de ranking.js: esta semana y la pasada, para la corona.
+    if (req.method === 'GET' && ruta === '/ranking' && opo === 'bcm') {
+      const sem = lunes(fecha), r = await db.prepare(`SELECT pid, fin >= ?2 AS esta, SUM(puntuan) AS p, SUM(ok) AS ok, SUM(ko) AS ko, (SELECT nombre FROM com_gente g WHERE g.pid = x.pid ORDER BY t DESC LIMIT 1) AS n
+        FROM test_tandas x WHERE tipo GLOB 'bcm-*' AND fin >= ?1 GROUP BY pid, esta`).bind(lunes(fecha, -1), sem).all(), L = {};
+      for (const x of r.results) if (x.ok + x.ko) (L[x.pid] ||= { id: x.pid, n: x.n || 'Participante', w: {} }).w[x.esta ? sem : lunes(fecha, -1)] = { neta: Math.round((x.p - x.ko / 3) * 100) / 100, resp: x.ok + x.ko, ok: x.ok };
+      return responder({ sem, filas: Object.values(L) });
+    }
     if (req.method !== 'POST') throw new Fallo(404, 'no encontrado');
     if (ruta === '/empezar') {
       const sim = b.tipo === 'sim', temas = sim ? [] : [...new Set(Array.isArray(b.temas) ? b.temas : [])];
@@ -102,9 +111,8 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       const temas = [...new Set(Array.isArray(b.temas) ? b.temas : [])];
       if (!temas.every(t => TEMAS.includes(t))) throw new Fallo(400, 'Elige algún tema.');
       if (!CUANTAS_RAP.includes(b.n)) throw new Fallo(400, 'Elige cuántas preguntas.');
-      const lunes = new Date(Date.parse(fecha + 'T00:00:00Z') - (new Date(fecha + 'T00:00:00Z').getUTCDay() + 6) % 7 * 864e5).toISOString().slice(0, 10);
       const [{ tema, libre }, g, todas, jugadas] = await Promise.all([porTemaDe(env, fecha, ahora), db.prepare('SELECT j, dia, n FROM rap_vistas WHERE pid = ?1').bind(y.pid).first(), db.prepare('SELECT ids FROM indice_rap').all(),
-        db.prepare("SELECT json_extract(p.value, '$.de') AS id FROM desempate, json_each(desempate.j) p WHERE semana < ?1").bind(lunes).all()]);
+        db.prepare("SELECT json_extract(p.value, '$.de') AS id FROM desempate, json_each(desempate.j) p WHERE semana < ?1").bind(lunes(fecha)).all()]);
       const hoy = g?.dia === fecha ? g.n : 0;
       if (!dueno && hoy + b.n > TOPE_RAP) throw new Fallo(429, 'Has llegado al máximo de rápidas de hoy. Mañana puedes seguir.');
       const v = JSON.parse(g?.j || '{}'), pasadas = new Set(jugadas.results.map(x => x.id)), quiere = new Set(temas.length ? temas : TEMAS), porTema = new Map(), azar = Math.random;

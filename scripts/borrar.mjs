@@ -11,18 +11,23 @@ const norm = n => n.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''
 // Base de datos de Cloudflare. Sus preguntas de la Comunidad se van con todo lo que cuelga de ellas; luego se recuentan las demás.
 export function sqlBorrar(pid) {
   if (!PID.test(pid)) throw new Error('pid no válido');
-  const p = `'${pid}'`, suyas = `(SELECT id FROM com_preguntas WHERE pid = ${p})`;
+  const p = `'${pid}'`;
+  // La Comunidad de cada oposición tiene sus tablas: com_… y bcm_… (con n respuestas por pregunta).
+  const comunidad = (T, n) => [
+    ...['respuestas', 'votos', 'denuncias', 'conteo'].map(t => `DELETE FROM ${T}_${t} WHERE id IN (SELECT id FROM ${T}_preguntas WHERE pid = ${p});`),
+    ...['preguntas', 'respuestas', 'votos', 'denuncias'].map(t => `DELETE FROM ${T}_${t} WHERE pid = ${p};`),
+    `DELETE FROM ${T}_conteo;`,
+    `INSERT INTO ${T}_conteo SELECT id, ${Array.from({ length: n }, (_, i) => `SUM(o = ${i})`).join(', ')} FROM ${T}_respuestas GROUP BY id;`,
+    `UPDATE ${T}_preguntas SET resp = (SELECT COUNT(*) FROM ${T}_respuestas r WHERE r.id = ${T}_preguntas.id),
+  bien = (SELECT COUNT(*) FROM ${T}_respuestas r WHERE r.id = ${T}_preguntas.id AND r.o = ${T}_preguntas.c),
+  si = (SELECT COUNT(*) FROM ${T}_votos v WHERE v.id = ${T}_preguntas.id AND v.v = 1);`,   // igual que RECUENTO en servidor/src/comunidad.js
+  ];
   return [
-    ...['com_respuestas', 'com_votos', 'com_denuncias', 'com_conteo'].map(t => `DELETE FROM ${t} WHERE id IN ${suyas};`),
-    ...['com_preguntas', 'com_respuestas', 'com_votos', 'com_denuncias', 'com_gente', 'maz_acceso', 'maz_entregas', 'maz_duenos', 'test_acceso', 'test_tandas', 'test_vistas', 'licencias', 'impagos', 'clientes', 'mk_envios', 'mk_estado', 'mk_cuenta', 'mk_bloqueo', 'reservas', 'inv_codigos', 'invitados']
+    ...comunidad('com', 3), ...comunidad('bcm', 4),
+    ...['com_gente', 'maz_acceso', 'maz_entregas', 'maz_duenos', 'test_acceso', 'test_tandas', 'test_vistas', 'licencias', 'impagos', 'clientes', 'mk_envios', 'mk_estado', 'mk_cuenta', 'mk_bloqueo', 'reservas', 'inv_codigos', 'invitados']
       .map(t => `DELETE FROM ${t} WHERE pid = ${p};`),
     `DELETE FROM invitados WHERE de = ${p};`,
     `DELETE FROM notas WHERE id >= 's:${pid}:' AND id < 's:${pid};';`,   // sus sugerencias
-    'DELETE FROM com_conteo;',
-    'INSERT INTO com_conteo SELECT id, SUM(o = 0), SUM(o = 1), SUM(o = 2) FROM com_respuestas GROUP BY id;',
-    `UPDATE com_preguntas SET resp = (SELECT COUNT(*) FROM com_respuestas r WHERE r.id = com_preguntas.id),
-  bien = (SELECT COUNT(*) FROM com_respuestas r WHERE r.id = com_preguntas.id AND r.o = com_preguntas.c),
-  si = (SELECT COUNT(*) FROM com_votos v WHERE v.id = com_preguntas.id AND v.v = 1);`,   // igual que RECUENTO en servidor/src/comunidad.js
   ].join('\n');
 }
 

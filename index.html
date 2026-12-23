@@ -794,7 +794,7 @@ header .tabs a::before{content:"";flex:none;width:26px;height:26px;background:va
 .tabs a[href="#inicio"]{--i:var(--i-hoy)}.tabs a[href="#inicio"][aria-current]{--i:var(--i-hoy2)}
 .tabs a[href$="test"]{--i:url(img/menu-test.svg?v=2)}
 /* Ranking y Comunidad vuelven a los iconos de línea (Pedro, 17/12, 23:57) */
-.tabs a[href="#ranking"]{--i:var(--i-rk)}.tabs a[href="#ranking"][aria-current]{--i:var(--i-rk2)}.tabs a[href="#comunidad"]{--i:var(--i-com)}.tabs a[href="#comunidad"][aria-current]{--i:var(--i-com2)}
+.tabs a[href$="ranking"]{--i:var(--i-rk)}.tabs a[href$="ranking"][aria-current]{--i:var(--i-rk2)}.tabs a[href$="comunidad"]{--i:var(--i-com)}.tabs a[href$="comunidad"][aria-current]{--i:var(--i-com2)}
 .tabs a[href$="territorio"]{--i:var(--i-terr)}.tabs a[href="#admin"]{--i:var(--i-panel)}
 .tabs a:is([href="#tarjetas"],[href$="/monkey"]){--i:var(--i-mono)}
 header .tabs a[href="#inicio"]:not([aria-current])::before{background:linear-gradient(var(--nvac) 0 0) 50% 72%/32% 25% no-repeat var(--ink)}   /* la puerta, en el color de la web */
@@ -1082,7 +1082,7 @@ const OPOS={
   // 12/12 (usuario): Asturias (SEPA, BOPA 11/12/2026, 159 plazas) entra como oposición aparte, igual que Toledo. De momento solo Monkey.
   asturias:{id:'asturias',nombre:'Bombero SEPA Asturias',titulo:'Bombero SEPA Asturias',inicio:'#asturias/monkey',nav:[['#asturias/monkey','Monkey'],['#perfil','Perfil']],admin:false},
   // 23/12 (Pedro): Comunidad de Madrid, con su Test (servidor, opo: 'bcm') y sus mazos. «bcm» porque #comunidad ya es la pestaña de las preguntas de la gente.
-  bcm:{id:'bcm',nombre:'Bombero Comunidad de Madrid',titulo:'Bombero Comunidad de Madrid',inicio:'#bcm/test',nav:[['#bcm/test','Test'],['#bcm/monkey','Monkey'],['#perfil','Perfil']],admin:false}
+  bcm:{id:'bcm',nombre:'Bombero Comunidad de Madrid',titulo:'Bombero Comunidad de Madrid',inicio:'#bcm/test',nav:[['#bcm/test','Test'],['#bcm/monkey','Monkey'],['#bcm/ranking','Ranking'],['#bcm/comunidad','Comunidad'],['#perfil','Perfil']],admin:false}
 };
 // Oposiciones con espacio propio (rutas #id/..., Monkey con prefijo y sync en monkey/{pid}/opos/{id}).
 const OPO_APARTE=['toledo','asturias','bcm'];
@@ -1263,7 +1263,7 @@ async function logout(b){
     const ok=await Promise.race([saving.then(()=>CUENTA.guardar()).then(()=>true,()=>false),new Promise(r=>setTimeout(r,8000))]);
     if(!ok){b.disabled=false;b.textContent='Cerrar sesión';save();return confirmar(salir,'No hay conexión con tu cuenta. Si sales ahora, puedes perder lo último que hayas respondido.','Seguir dentro','Salir')}}
   return salir()}
-async function salir(){lsSet('foto','');lsSet('com-copia','');lsSet('foto-n','');lsSet('foto-p','');localStorage.removeItem('bm-rk-fotos');try{localStorage.removeItem(LS)}catch(e){}await CUENTA.salir();location.hash='';location.reload()}
+async function salir(){lsSet('foto','');lsSet('com-copia','');lsSet('com-copia-bcm','');lsSet('foto-n','');lsSet('foto-p','');localStorage.removeItem('bm-rk-fotos');try{localStorage.removeItem(LS)}catch(e){}await CUENTA.salir();location.hash='';location.reload()}
 // ===== Contador de operaciones de Firebase (2/12): cuenta en este dispositivo lecturas, escrituras y eliminaciones por colección =====
 // Solo cuenta lo que pide la web; las lecturas que hacen las reglas de seguridad en el servidor no se ven desde aquí.
 const FSU={k:'fsuse',d:null,t:null,
@@ -1314,7 +1314,7 @@ async function connect(){
     if(location.hash==='#ranking'&&!run)ranking();
     const {key,pid,nombre}=await CUENTA.recordar();NAME=nombre;
     if(await comprobarBloqueo(pid)){render();return}
-    if(key&&pid&&NAME){await CUENTA.vincular(key,pid,NAME);if(location.hash==='#comunidad'&&!run)comunidad();fotos(undefined,!!lsGet('foto-p'));await CUENTA.leer(true);await cargarSabotajes(true);await cargarLanzados(true);pushRank.last=null;save();if(pushState()==='on')enablePush(true)}
+    if(key&&pid&&NAME){await CUENTA.vincular(key,pid,NAME);if(enCom()&&!run)comunidad();fotos(undefined,!!lsGet('foto-p'));await CUENTA.leer(true);await cargarSabotajes(true);await cargarLanzados(true);pushRank.last=null;save();if(pushState()==='on')enablePush(true)}
     adminTab();
     if(!run&&![...document.querySelectorAll('#nf input')].some(i=>i.value))render();   // al reconectar, sin borrar lo que se esté escribiendo para entrar
     setTimeout(estrenaCartas,2500);
@@ -1669,6 +1669,8 @@ function asturiasRender(h){
 function bcmRender(h){
   run=null;homeBtn.hidden=true;const hc=document.getElementById('hchu');if(hc)hc.innerHTML='';
   if(h==='bcm/monkey'){window.scrollTo(0,0);toledoMonkey();return}
+  if(h==='bcm/ranking'){bcmRanking();return}
+  if(h==='bcm/comunidad'){comunidad();return}
   if(h!=='bcm/test'){try{history.replaceState(null,'','#bcm/test')}catch(e){}paintTabs()}
   test();
 }
@@ -2331,7 +2333,9 @@ async function weeklyPopup(vista){
 // ===== Comunidad (16/12): una pregunta por persona y semana. Todo lo guarda y lo comprueba el servidor (servidor/src/comunidad.js). =====
 const COM={d:null,t:0,men:0,exp:new Set(),nueva:0,late:0,pid:''};
 const COM_NOTA='<p class="com-nota">La pregunta más votada gana la semana. El lunes sale aquí arriba.</p>';
-const comApi=(ruta,datos)=>servidorApi('/comunidad'+ruta,datos,'La Comunidad no responde ahora.');
+// La Comunidad de Madrid (bcm) tiene la suya: otras preguntas, 4 respuestas y sus temas. No da puntos para las cartas.
+const comBcm=()=>OPOID==='bcm',enCom=()=>location.hash===(comBcm()?'#bcm/comunidad':'#comunidad'),comDe=()=>(comBcm()?'bcm|':'')+PID,comClave=k=>k+(comBcm()?'-bcm':''),comNum=()=>comBcm()?[0,1,2,3]:[0,1,2];
+const comApi=(ruta,datos,bcm=comBcm())=>servidorApi('/comunidad'+ruta+(bcm&&!datos?'?opo=bcm':''),bcm&&datos?{...datos,opo:'bcm'}:datos,'La Comunidad no responde ahora.');
 async function servidorApi(ruta,datos,falla){
   if(!FS||!FS.bound||!PID)throw new Error('Conectando… Prueba en unos segundos.');
   const h={authorization:'Bearer '+await FS.auth.currentUser.getIdToken()},ac=APPCHECK&&await APPCHECK().catch(()=>'');let r;if(ac)h['x-firebase-appcheck']=ac;
@@ -2550,7 +2554,7 @@ window.MonkeyMazos.paquete=async p=>{const r=await fetch(await apiBase()+'/mazos
 const comSvg=(d,g='')=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g ${g}>${d}</g></svg>`;
 const CORAZON='<path d="M12 20.5 4.2 12.7a5 5 0 0 1 7.1-7.1l.7.7.7-.7a5 5 0 0 1 7.1 7.1Z"/>',COM_MOT=['Dato incorrecto','Copiada','Ofensiva','Otro motivo'];
 // Cada uno ve las respuestas en un orden fijo suyo: quien escribe suele poner la buena la primera.
-function comOrden(p){const n=[...(PID+p.id)].reduce((a,c)=>(a*31+c.charCodeAt(0))%9973,7);return [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]][n%6]}
+function comOrden(p){const n=[...(PID+p.id)].reduce((a,c)=>(a*31+c.charCodeAt(0))%9973,7);if(p.o.length===4){const L=[0,1,2,3];return [4,3,2,1].map((k,i)=>L.splice(Math.floor(n/[1,4,12,24][i])%k,1)[0])}return [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]][n%6]}
 // Adorno discreto: unos signos que se deshacen desde la esquina, con una paleta de flor distinta para cada tema.
 const COM_PAL=[['#e5283c','#ff9a5c'],['#e08700','#ffd23c'],['#e0187c','#ff9ccb'],['#7a45ff','#c9a2ff'],['#d93fae','#ffb3e6'],['#2468e8','#7fc4ff'],['#ef4159','#ffc93c'],['#f0620f','#ffc55c'],['#a03cf0','#ff9aea'],['#00a394','#7fe8c0']];
 const comHash=t=>[...String(t)].reduce((a,c)=>(a*33+c.charCodeAt(0))%99991,5),comPal=t=>{const [a,b]=COM_PAL[comHash(t)%COM_PAL.length];return `--f:${a};--g:${b}`};
@@ -2560,17 +2564,17 @@ const comEsquina=t=>comSignos(36,3,(x,y)=>Math.max(0,x*1.1-y*.75-.1),comHash(t)%
 function comHTML(p){const v=p.c!=null,fin=v&&!p.suya,tot=(p.elegidas||[]).reduce((a,n)=>a+n,0),pct=i=>Math.round(p.elegidas[i]*100/tot)+' %';
   return `<article class="com-p" data-id="${p.id}" style="${comPal(p.t)}">${comEsquina(p.t)}<div class="com-a">${cara(p.pid,p.n,true)}<div><b>${esc(p.n)}</b><small>${esc(p.t)}</small></div><button type="button" class="com-mas" data-a="menu" aria-expanded="${COM.men===p.id}" aria-label="${p.suya?'Editar o borrar tu pregunta':'Denunciar'}">${comSvg('<path stroke-width="3" d="M5 12v.1M12 12v.1M19 12v.1"/>')}</button></div>
   ${COM.men!==p.id?'':p.suya?`<div class="com-men"><button type="button" data-a="editar">Editar las explicaciones</button><p>Si la borras, se pierden también sus respuestas y corazones. No se puede deshacer.</p><button type="button" data-a="borrar">Borrar</button><button type="button" data-a="menu">Cancelar</button></div>`:p.denunciada?'<div class="com-men"><p>Ya la has denunciado. La revisará el administrador.</p></div>':`<div class="com-men"><p>¿Por qué la denuncias?</p>${COM_MOT.map(m=>`<button type="button" data-a="denunciar" data-m="${m}">${m}</button>`).join('')}</div>`}
-  <h3>${esc(p.q)}</h3><div class="com-o">${(p.suya?[0,1,2]:comOrden(p)).map((i,j)=>{const k=v&&i===p.c?'ok':v&&i===p.mia?'ko':'';const x='c'+p.id+'-'+i,b=`<button type="button" data-a="responder" data-o="${i}" class="${k||(!v&&DESC.has(x)?'des':'')}" ${v?'disabled':''}>${tot?`<i class="vb${COM.nueva===p.id?' sube':''}" style="width:${pct(i).replace(' ','')}"></i>`:''}<span>${esc(p.o[i])}</span>${k?`<span class="sr">${k==='ok'?'Correcta':'Tu respuesta, incorrecta'}</span>`:''}${tot?`<span class="vpc">${pct(i)}</span>`:''}</button>`;return v?b:opDesc(x,p.o[i],b,'ABC'[j])}).join('')}</div>
+  <h3>${esc(p.q)}</h3><div class="com-o">${(p.suya?p.o.map((_,i)=>i):comOrden(p)).map((i,j)=>{const k=v&&i===p.c?'ok':v&&i===p.mia?'ko':'';const x='c'+p.id+'-'+i,b=`<button type="button" data-a="responder" data-o="${i}" class="${k||(!v&&DESC.has(x)?'des':'')}" ${v?'disabled':''}>${tot?`<i class="vb${COM.nueva===p.id?' sube':''}" style="width:${pct(i).replace(' ','')}"></i>`:''}<span>${esc(p.o[i])}</span>${k?`<span class="sr">${k==='ok'?'Correcta':'Tu respuesta, incorrecta'}</span>`:''}${tot?`<span class="vpc">${pct(i)}</span>`:''}</button>`;return v?b:opDesc(x,p.o[i],b,'ABCD'[j])}).join('')}</div>
   ${v?`<div class="com-v"><button type="button" data-a="votar" class="${COM.late===p.id?'late':''}" aria-label="Me gusta, ${p.si}" aria-pressed="${p.voto===1}" ${fin?'':'disabled'}>${comSvg(CORAZON)}${p.si}</button><button type="button" class="com-ex" data-a="explica" aria-expanded="${COM.exp.has(p.id)}">Explicación${comSvg('<path d="m6 9 6 6 6-6"/>')}</button>${p.resp?'':'<small>Sin respuestas aún</small>'}</div>${COM.exp.has(p.id)?`<div class="com-x"><div class="sec2 p"><h4>Por qué</h4><p>${esc(p.porque)}</p></div>${p.ojo?`<div class="sec2 o"><h4>Ojo</h4><p>${esc(p.ojo)}</p></div>`:''}</div>`:''}`:''}</article>`}
 // Última copia del muro en el dispositivo: sale al momento mientras el servidor contesta. Se borra al salir.
-const comGuarda=()=>setTimeout(()=>{if(COM.d&&COM.pid===PID)lsSet('com-copia',JSON.stringify({pid:PID,d:COM.d}))},0);
-function comCopia(){try{const c=JSON.parse(lsGet('com-copia')||'null');return c&&c.pid===PID&&Array.isArray(c.d?.preguntas)?c.d:null}catch(e){return null}}
+const comGuarda=()=>setTimeout(()=>{if(COM.d&&COM.pid===comDe())lsSet(comClave('com-copia'),JSON.stringify({pid:PID,d:COM.d}))},0);
+function comCopia(){try{const c=JSON.parse(lsGet(comClave('com-copia'))||'null');return c&&c.pid===PID&&Array.isArray(c.d?.preguntas)?c.d:null}catch(e){return null}}
 // Puntos de la Comunidad: se apuntan en S.com (cartas.js) lo que publicas, lo que aciertas y los corazones que das. Lo ya hecho antes se apunta al abrirla.
-function comPuntos(id,de='.com-o .ok'){if(COM.pid!==PID||!cartasHay())return;const c=S.com||{},p={...c.p},a={...c.a},m={...c.m},n=()=>[p,a,m].reduce((t,o)=>t+Object.keys(o).length,0),n0=n(),antes=miNivel();
+function comPuntos(id,de='.com-o .ok'){if(comBcm()||COM.pid!==PID||!cartasHay())return;const c=S.com||{},p={...c.p},a={...c.a},m={...c.m},n=()=>[p,a,m].reduce((t,o)=>t+Object.keys(o).length,0),n0=n(),antes=miNivel();
   for(const x of COM.d.preguntas)if(x.suya)p[x.sem]=1;else{if(x.c!=null&&x.mia===x.c)a[x.id]=1;if(x.voto===1)m[x.id]=1}
   if(n()===n0)return;S.com={p,a,m};save();const o=app.querySelector(`.com-p[data-id="${id}"]`);subeNivel(antes,o?.querySelector(de))}
 // Con ids, solo cambian esas preguntas: repintarlas todas les quita el alto ya medido (content-visibility) y la pantalla pega saltos.
-function comPinta(...ids){comGuarda();if(location.hash!=='#comunidad')return;
+function comPinta(...ids){comGuarda();if(!enCom())return;
   const una=ids.filter(Boolean).map(id=>[app.querySelector(`.com-p[data-id="${id}"]`),COM.d.preguntas.find(x=>x.id===id)]);
   if(una.length&&una.every(([a,p])=>a&&p)){for(const [a,p] of una){a.insertAdjacentHTML('afterend',comHTML(p));a.nextElementSibling.style.contentVisibility='visible';a.remove()}return}
   const {preguntas:L,mejor:m,sem}=COM.d,mia=L.some(p=>p.suya&&p.sem===sem);
@@ -2606,14 +2610,14 @@ async function comClic(e){const foto=e.target.closest('button.cara');if(foto){CO
     COM.d.preguntas=r.borrada?COM.d.preguntas.filter(x=>x!==p):COM.d.preguntas.map(x=>x===p?r.pregunta:x);if(a==='denunciar')aviso('Denuncia enviada');if(r.borrada){aviso('Pregunta borrada');if(COM.d.mejor?.id===p.id)COM.d.mejor=null}
     COM.nueva=a==='responder'?p.id:0;if(a==='responder')COM.exp.add(p.id),vib(+b.dataset.o===r.pregunta.c?20:[30,40,30]);{const antes=COM.men;COM.men=0;if(r.borrada)comPinta();else comPinta(antes!==p.id&&antes,p.id)}if(a==='responder'){foco('.com-v button');comPuntos(p.id)}}
   catch(x){art.removeAttribute('aria-busy');b.classList.remove('va');b.disabled=false;aviso(x.message)}finally{COM.ocup=false}}
-async function comunidad(){run=null;homeBtn.hidden=true;if(COM.pid!==PID){COM.d=comCopia();COM.t=0;COM.pid=PID}else if(app.querySelector('.com-f'))return;   // volver a la pestaña no borra lo que se está escribiendo
+async function comunidad(){run=null;homeBtn.hidden=true;if(COM.pid!==comDe()){COM.d=comCopia();COM.t=0;COM.pid=comDe();if(app.querySelector('.com'))app.innerHTML='';if(comBcm()&&!COM.temas)import('./test-reglas.js?v='+APPV).then(m=>{COM.temas=m.EXAMENES.bcm.TEMAS}).catch(()=>{})}else if(app.querySelector('.com-f'))return;   // volver a la pestaña no borra lo que se está escribiendo
   if(!app.querySelector('.com')||!COM.d){window.scrollTo(0,0);COM.men=0;COM.exp.clear()}
   if(COM.d)comPinta();
   else if(syncNote&&!FS?.bound){app.innerHTML='<p class="empty" role="alert">La Comunidad necesita conexión con la base de datos.</p><button type="button" class="go" id="comOtra">Volver a intentarlo</button>';document.getElementById('comOtra').onclick=()=>location.reload();return}
   else app.innerHTML=esq('Cargando la Comunidad…','com');
   if(!FS||!FS.bound||Date.now()-COM.t<6e4)return;   // al terminar de conectar se vuelve a pintar esta pantalla
-  try{const antes=JSON.stringify(COM.d),d=await comApi('');if(COM.ocup||JSON.stringify(COM.d)!==antes)return;/* has respondido mientras llegaba: ya es más antiguo que lo que ves */COM.t=Date.now();if(JSON.stringify(d)===antes&&app.querySelector('.com-p[data-id]'))return comPuntos();COM.d=d;if(app.querySelector('.com-f'))comGuarda();else comPinta();comPuntos()}
-  catch(e){if(location.hash!=='#comunidad'||COM.d)return;app.innerHTML=`<p class="empty" role="alert">${esc(e.message)}</p><button type="button" class="go" id="comOtra">Volver a intentarlo</button>`;document.getElementById('comOtra').onclick=comunidad}}
+  const de=comDe();try{const antes=JSON.stringify(COM.d),d=await comApi('');if(COM.ocup||COM.pid!==de||JSON.stringify(COM.d)!==antes)return;/* has respondido mientras llegaba: ya es más antiguo que lo que ves */COM.t=Date.now();if(JSON.stringify(d)===antes&&app.querySelector('.com-p[data-id]'))return comPuntos();COM.d=d;if(app.querySelector('.com-f'))comGuarda();else comPinta();comPuntos()}
+  catch(e){if(!enCom()||COM.d)return;app.innerHTML=`<p class="empty" role="alert">${esc(e.message)}</p><button type="button" class="go" id="comOtra">Volver a intentarlo</button>`;document.getElementById('comOtra').onclick=comunidad}}
 const comCampo=(g,k,t,n,f)=>`<label><span class="l">${t}<small></small></span><textarea name="${k}" rows="${f}" maxlength="${n}" ${k==='ojo'?'':'required'}>${esc(g[k]||'')}</textarea></label>`;
 const comCuenta=f=>f.querySelectorAll('textarea').forEach(t=>t.previousElementSibling.querySelector('small').textContent=`${t.value.length}/${t.maxLength}`);
 // Solo las explicaciones: cambiar la pregunta o las respuestas falsearía lo que otros ya han respondido.
@@ -2625,15 +2629,15 @@ function comEdita(p){
   f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('.com-pri'),er=f.querySelector('.com-e');if(b.disabled)return;b.classList.add('va');b.disabled=true;b.textContent='Guardando…';er.textContent='';
     try{const r=await comApi('/editar',{id:p.id,...Object.fromEntries(new FormData(f))});COM.d.preguntas=COM.d.preguntas.map(x=>x.id===p.id?r.pregunta:x);aviso('Guardado');if(f.isConnected)volver()}
     catch(x){b.disabled=false;b.textContent='Guardar';er.textContent=x.message}}}
-function comNueva(){let g={};try{g=JSON.parse(lsGet('com-borrador'))||{}}catch(e){}
+function comNueva(){let g={};try{g=JSON.parse(lsGet(comClave('com-borrador')))||{}}catch(e){}
   app.innerHTML=`<div class="com"><button type="button" class="com-atras" id="comAtras">‹ Comunidad</button><form class="com-f"><div class="com-cab"><h2>Tu pregunta</h2></div>${comCampo(g,'q','Pregunta',160,2)}
-  <fieldset><legend class="l">Respuestas, marca la correcta</legend>${[0,1,2].map(i=>`<div class="com-r"><input type="radio" name="c" value="${i}" aria-label="La respuesta ${i+1} es la correcta" ${String(g.c)===String(i)?'checked':''} required><input type="text" name="o${i}" maxlength="120" aria-label="Respuesta ${i+1}" value="${esc(g['o'+i]||'')}" autocomplete="off" required></div>`).join('')}</fieldset>
-  ${comCampo(g,'porque','Por qué',300,3)}${comCampo(g,'ojo','Ojo (opcional)',200,1)}<label><span class="l">Tema</span><select name="t" required><option value="">Elige el tema</option>${[...Temas.COMUNIDAD,'Otro'].map(t=>`<option ${t===g.t?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
-  <p class="com-e" role="alert"></p><button class="com-pri">Publicar</button><p class="note">Una por semana. ${cartaEv(12)||OPOID!=='madrid'?'Publicarla suma como 3 aciertos para tu carta.':'Al publicarla ganas la carta Grafiti.'} Escríbela con tus palabras, sin copiar de manuales ni de academias.</p></form></div>`;
+  <fieldset><legend class="l">Respuestas, marca la correcta</legend>${comNum().map(i=>`<div class="com-r"><input type="radio" name="c" value="${i}" aria-label="La respuesta ${i+1} es la correcta" ${String(g.c)===String(i)?'checked':''} required><input type="text" name="o${i}" maxlength="120" aria-label="Respuesta ${i+1}" value="${esc(g['o'+i]||'')}" autocomplete="off" required></div>`).join('')}</fieldset>
+  ${comCampo(g,'porque','Por qué',300,3)}${comCampo(g,'ojo','Ojo (opcional)',200,1)}<label><span class="l">Tema</span><select name="t" required><option value="">Elige el tema</option>${[...(comBcm()?COM.temas||[]:Temas.COMUNIDAD),'Otro'].map(t=>`<option ${t===g.t?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
+  <p class="com-e" role="alert"></p><button class="com-pri">Publicar</button><p class="note">Una por semana. ${comBcm()?'':cartaEv(12)||OPOID!=='madrid'?'Publicarla suma como 3 aciertos para tu carta.':'Al publicarla ganas la carta Grafiti.'} Escríbela con tus palabras, sin copiar de manuales ni de academias.</p></form></div>`;
   window.scrollTo(0,0);const f=app.querySelector('.com-f'),datos=()=>Object.fromEntries(new FormData(f));comCuenta(f);
-  const volver=()=>COM.d?comPinta():comunidad();document.getElementById('comAtras').onclick=volver;f.oninput=()=>{comCuenta(f);lsSet('com-borrador',JSON.stringify(datos()))};
+  const volver=()=>COM.d?comPinta():comunidad();document.getElementById('comAtras').onclick=volver;f.oninput=()=>{comCuenta(f);lsSet(comClave('com-borrador'),JSON.stringify(datos()))};
   f.onsubmit=async e=>{e.preventDefault();const d=datos(),b=f.querySelector('.com-pri'),er=f.querySelector('.com-e');if(b.disabled)return;b.classList.add('va');b.disabled=true;b.textContent='Publicando…';er.textContent='';
-    try{const r=await comApi('/publicar',{tema:d.t,q:d.q,o:[d.o0,d.o1,d.o2],c:+d.c,porque:d.porque,ojo:d.ojo});lsSet('com-borrador','');COM.d.preguntas.unshift(r.pregunta);COM.men=0;aviso('Publicada');if(location.hash==='#comunidad'){comPinta();window.scrollTo(0,0)}comPuntos(r.pregunta.id);setTimeout(traeCartas,1800,true)}
+    try{const r=await comApi('/publicar',{tema:d.t,q:d.q,o:comNum().map(i=>d['o'+i]),c:+d.c,porque:d.porque,ojo:d.ojo});lsSet(comClave('com-borrador'),'');COM.d.preguntas.unshift(r.pregunta);COM.men=0;aviso('Publicada');if(enCom()){comPinta();window.scrollTo(0,0)}comPuntos(r.pregunta.id);if(!comBcm())setTimeout(traeCartas,1800,true)}
     catch(x){b.disabled=false;b.textContent='Publicar';er.textContent=x.message}}}
 let PANEL='personas';   // apartado abierto: se conserva al volver a pintar
 // Quién tiene los mazos de la plataforma. Si el servidor no responde, el botón no sale.
@@ -2672,12 +2676,12 @@ function panelAdmin(L,R){
   <h3>Comodines<small>Esta semana</small></h3><div class="pf-lista"><div>Chulitos lanzados<span>${C.chu}</span></div><div>Escudos usados<span>${C.esc}</span></div><div>50/50 usados<span>${C.f50}</span></div></div>`};
 }
 // Preguntas de la Comunidad que alguien ha denunciado: siguen a la vista hasta que el administrador decide.
-async function panelDenuncias(){const c=document.getElementById('comDen');if(!c)return;let L;try{L=(await comApi('/denuncias')).denuncias}catch(e){c.innerHTML=`<h3>Denuncias</h3><p class="note">${esc(e.message)}</p>`;return}
+async function panelDenuncias(){const c=document.getElementById('comDen');if(!c)return;let L;try{L=(await Promise.all([false,true].map(bcm=>comApi('/denuncias',null,bcm).then(r=>r.denuncias.map(p=>({...p,bcm})))))).flat()}catch(e){c.innerHTML=`<h3>Denuncias</h3><p class="note">${esc(e.message)}</p>`;return}
   const pinta=()=>{const t=app.querySelector('.pan [data-s="preguntas"]');if(t)t.textContent=L.length?`Preguntas (${L.length})`:'Preguntas';
-    c.innerHTML=L.length?`<h3>Denunciadas en la Comunidad</h3><div class="plis">${L.map(p=>`<details data-id="${p.id}"><summary><b class="ppc">${p.motivos.length}</b><span class="pq">${esc(p.q)}<small>${esc(p.n||'Alguien')}, ${esc([...new Set(p.motivos)].join(', ').toLowerCase())}</small></span></summary><div class="pcu">${p.o.map((o,i)=>`<p class="note"${i===p.c?' style="color:var(--okt)"':''}>${i===p.c?'Correcta: ':''}${esc(o)}</p>`).join('')}<p class="note">Por qué: ${esc(p.porque)}</p>${p.ojo?`<p class="note">Ojo: ${esc(p.ojo)}</p>`:''}<button type="button" class="aex" data-d="borrar">Borrar pregunta</button><button type="button" class="area" data-d="descartar">Está bien, quitar denuncias</button><p class="pmsg" role="status"></p></div></details>`).join('')}</div>`:'';
+    c.innerHTML=L.length?`<h3>Denunciadas en la Comunidad</h3><div class="plis">${L.map(p=>`<details data-id="${p.id}"${p.bcm?' data-bcm':''}><summary><b class="ppc">${p.motivos.length}</b><span class="pq">${esc(p.q)}<small>${esc(p.n||'Alguien')}, ${esc([...new Set(p.motivos)].join(', ').toLowerCase())}</small></span></summary><div class="pcu">${p.o.map((o,i)=>`<p class="note"${i===p.c?' style="color:var(--okt)"':''}>${i===p.c?'Correcta: ':''}${esc(o)}</p>`).join('')}<p class="note">Por qué: ${esc(p.porque)}</p>${p.ojo?`<p class="note">Ojo: ${esc(p.ojo)}</p>`:''}<button type="button" class="aex" data-d="borrar">Borrar pregunta</button><button type="button" class="area" data-d="descartar">Está bien, quitar denuncias</button><p class="pmsg" role="status"></p></div></details>`).join('')}</div>`:'';
     c.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const d=b.closest('details'),id=+d.dataset.id;
       if(b.dataset.d==='borrar'&&!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Seguro? Pulsa otra vez';b.classList.add('warn');setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Borrar pregunta';b.classList.remove('warn')}},4000);return}
-      b.disabled=true;try{await comApi('/'+b.dataset.d,{id});L=L.filter(x=>x.id!==id);COM.t=0;pinta()}catch(e){b.disabled=false;d.querySelector('.pmsg').textContent=e.message}})};pinta()}
+      b.disabled=true;try{const bcm='bcm' in d.dataset;await comApi('/'+b.dataset.d,{id},bcm);L=L.filter(x=>x.id!==id||x.bcm!==bcm);COM.t=0;pinta()}catch(e){b.disabled=false;d.querySelector('.pmsg').textContent=e.message}})};pinta()}
 // Pestaña «Panel»: solo la ve el administrador, en su cuenta, en los dispositivos donde ha puesto el código.
 // Panel (3/12): nadie se identifica como administrador al entrar. El Panel solo aparece en el dispositivo donde
 // el administrador lo ha abierto a propósito (5 toques seguidos en la mascota o la dirección #admin) y se ha identificado.
@@ -2799,6 +2803,17 @@ function tallyMarks(n){
   return `<span class="tally" role="img" aria-label="${n} semana${n===1?'':'s'} ganada${n===1?'':'s'}">${h}</span>`;
 }
 const CROWN='<svg class="cr" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 8.2 7.6 11 12 3.6 16.4 11l4.8-2.8L19 19H5L2.8 8.2z" fill="currentColor"/></svg>';
+// Ranking de la Comunidad de Madrid (23/12): el suyo, con lo que hace cada uno en su Test esta semana. Lo suma el servidor; aquí solo se ordena y se pinta.
+const RKB={d:null,pid:''};
+async function bcmRanking(){run=null;homeBtn.hidden=true;window.scrollTo(0,0);if(RKB.pid!==PID){RKB.d=null;RKB.pid=PID}
+  const aqui=()=>location.hash==='#bcm/ranking'&&RKB.pid===PID,pinta=()=>{if(!aqui())return;const {sem,filas}=RKB.d,R=RANKING.filas(filas,sem),{corona}=RANKING.victorias(filas);
+    app.innerHTML=`<div class="rkf"><h2 class="sr">Ranking semanal</h2>${R.length?'<div class="hd"><span></span><span></span><span>NETAS</span><span>RESP.</span></div>':''}
+  ${R.map((r,i)=>`<div class="r${i?'':' lead'}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===PID?' yo':''}${corona.has(r.id)?' crowned':''}"><span class="p"><b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n)}<span class="nm">${esc(r.n)}</span></span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp}</span></div>`).join('')||'<p class="empty">Todavía nadie ha hecho Test esta semana.</p>'}
+  </div><p class="note" style="text-align:center;margin-top:16px">Cuenta lo que haces en Test. Repetir una pregunta que ya acertaste no suma hasta pasados 21 días.</p>`};
+  if(RKB.d)pinta();else app.innerHTML=esq('Cargando ranking…','rk');
+  if(!FS?.bound){if(syncNote&&!RKB.d)falla('El ranking necesita conexión con la base de datos.');return}   // al terminar de conectar se vuelve a pintar esta pantalla
+  try{RKB.d=await testApi('/ranking?opo=bcm');pinta();fotos().then(pinta)}catch(e){if(aqui()&&!RKB.d)falla(e.message)}
+  function falla(t){app.innerHTML=`<p class="empty" role="alert">${esc(t)}</p><button type="button" class="go">Volver a intentarlo</button>`;app.querySelector('.go').onclick=()=>FS?.bound?bcmRanking():location.reload()}}
 function drawRanking(){
   const now=madrid(),cur=monday(now.key);
   const weeksAll=[...new Set([cur,...RK.docs.flatMap(d=>Object.keys(d.w))])].filter(w=>w<=cur).sort().reverse();
@@ -3201,7 +3216,7 @@ loadLocal();
 if(!S.start){S.start=madrid().key}
 try{NAME=localStorage.getItem(LS+'-nombre')||''}catch(e){}
 if(!lsGet('key'))NAME='';
-if(NAME){syncHeader();paintTabs();app.innerHTML=esq('Cargando…',{'#comunidad':'com','#ranking':'rk','#tarjetas':'mk','':'hoy','#inicio':'hoy','#hoy':'hoy'}[location.hash])}   // hasta el primer render(), la silueta de la sección abierta
+if(NAME){syncHeader();paintTabs();app.innerHTML=esq('Cargando…',{'#comunidad':'com','#bcm/comunidad':'com','#ranking':'rk','#bcm/ranking':'rk','#tarjetas':'mk','':'hoy','#inicio':'hoy','#hoy':'hoy'}[location.hash])}   // hasta el primer render(), la silueta de la sección abierta
 fetch('laboratorio.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{LAB=d;if((/^#(repaso|inicio|hoy|$)/.test(location.hash)||!location.hash)&&NAME&&BANK.length&&!run)render()}).catch(()=>{});
 /* (3/12) Monkey no necesita las preguntas: si se abre directamente en #tarjetas se pinta ya, sin esperar a preguntas.json. */
 if((location.hash==='#tarjetas'||opoDeHash(location.hash.slice(1)))&&NAME&&lsGet('key')){try{render()}catch(e){}}
