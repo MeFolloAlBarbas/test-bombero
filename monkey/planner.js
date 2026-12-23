@@ -1,4 +1,4 @@
-import {DAY_MS,topeDe,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex,balanceWindow,diasDeEstudio,shiftEffective} from './core.js?v=1798016841';
+import {DAY_MS,topeDe,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex,balanceWindow,diasDeEstudio,shiftEffective} from './core.js?v=1798017019';
 
 export function cardCost(card,observed={}){
   if(card.phase==='new')return observed.newPerNewCard??3;
