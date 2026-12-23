@@ -754,8 +754,8 @@ html.hv-on{overflow:hidden}
 html,body{overflow-x:clip}
 /* Repaso: fallos, erratas, parecidos y normas con la misma forma, por temas. Se ve la pregunta; al tocarla, la respuesta. */
 .rp{max-width:680px;margin:0 auto}
-.rp-vu{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin-left:-8px;padding:0 12px 0 2px;color:var(--mut);font:500 16px var(--bt);text-decoration:none}.rp-vu svg{width:22px;height:22px}.rp-vu:hover{color:var(--ink)}
-.rp-f{display:flex;margin:4px 0 14px}
+.rp-vu{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:3;display:flex;align-items:center;gap:4px;width:fit-content;min-height:44px;box-sizing:border-box;margin-left:-8px;padding:0 16px 0 8px;border:1px solid var(--line);border-radius:22px;background:var(--surf);color:var(--ink);font:500 16px var(--bt);text-decoration:none}.rp-vu svg{width:22px;height:22px}
+.rp-f{display:flex;margin:10px 0 14px}
 .rp-f button{flex:1 1 auto;min-width:0;padding:6px 2px 9px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--mut);font:500 14px/1.3 var(--bt)}.rp-f small{display:block;font:500 21px/1.25 var(--bt);font-variant-numeric:tabular-nums}.rp-f button:hover,.rp-f button[aria-pressed=true]{color:var(--ink)}.rp-f button[aria-pressed=true]{border-color:var(--nvac)}
 .rp details{margin:0;padding:0;border:0;border-radius:0}.rp summary{display:flex;gap:14px;box-sizing:border-box;list-style:none;-webkit-tap-highlight-color:transparent}.rp summary::-webkit-details-marker{display:none}
 .rp-t>summary{align-items:center;min-height:52px;font:600 16px/1.3 var(--bt);color:var(--nvac)}.rp-t>summary small{margin-left:auto;font:400 15px var(--bt);color:var(--mut);font-variant-numeric:tabular-nums}.rp-t>summary svg{flex:none;width:18px;height:18px;color:var(--mut);transition:transform .2s}.rp-t[open]>summary svg{transform:rotate(180deg)}
@@ -2896,16 +2896,17 @@ function repasoCarta(key){const c=repasoUna(key);if(!c)return '';const {x}=c;
   return `<section class="rp-k" id="rpK" aria-label="Repaso"><a id="rpV" href="#repaso"><p class="mut"><span>${esc(x.tema)}</span><span>${REPASO.find(r=>r[0]===x.c)[2]}</span></p><span class="t">${x.t}</span></a>${c.n>1?`
   <div class="pie"><button type="button" data-d="-1" aria-label="Anterior">${FLE.replace('m9 18 6-6-6-6','m15 18-6-6 6-6')}</button><button type="button" data-d="1" aria-label="Siguiente">${FLE}</button></div>`:''}</section>`}
 function bindRepaso(key){const k=document.getElementById('rpK');if(!k)return;const pon=q=>{k.outerHTML=repasoCarta(key);bindRepaso(key);document.querySelector('#rpK '+q)?.focus({preventScroll:true})};
-  k.querySelector('#rpV').onclick=()=>{const {x}=repasoUna(key);RP.c='';RP.tm=new Map([[x.tema,true]]);RP.ab=new Set([x.id]);RP.ir=x.id};   // entra en Repaso con esa ya abierta, y solo esa
+  k.querySelector('#rpV').onclick=()=>{const {x}=repasoUna(key);RP.c=x.c;RP.tm=new Map([[x.tema,true]]);RP.ab=new Set([x.id]);RP.ir=x.id};   // entra en Repaso con esa ya abierta, y solo esa
   k.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{RP.k=(RP.k||0)+ +b.dataset.d;pon(`[data-d="${b.dataset.d}"]`)})}
 function repaso(){
   run=null;homeBtn.hidden=true;const de=location.hash.slice(8);if(REPASO.some(x=>x[0]===de)){RP.c=de;window.history.replaceState(null,'','#repaso')}   // direcciones de antes: #repaso-tj, -par, -err, -nor
   if(!app.querySelector('.rp'))window.scrollTo(0,0);
-  const T=repasoLista(),L=RP.c?T.filter(x=>x.c===RP.c):T,G=new Map(),orden=t=>{const i=Temas.BANCO.indexOf(t);return i<0?99:i};
+  const T=repasoLista();if(!RP.c)RP.c=(REPASO.find(([c])=>T.some(x=>x.c===c))||REPASO[0])[0];   // sin «Todo» (Pedro, 23/12): se abre la primera que tenga algo
+  const L=T.filter(x=>x.c===RP.c),G=new Map(),orden=t=>{const i=Temas.BANCO.indexOf(t);return i<0?99:i};
   for(const x of L)G.has(x.tema)?G.get(x.tema).push(x):G.set(x.tema,[x]);
-  const temas=[...G].sort((a,b)=>orden(a[0])-orden(b[0])),abre=t=>RP.tm.get(t)??L.length<=25,F=repasoLista.falta,falta=RP.c?F[RP.c]||0:F.err+F.par+F.nor;   // con muchas, los temas salen cerrados
+  const temas=[...G].sort((a,b)=>orden(a[0])-orden(b[0])),abre=t=>RP.tm.get(t)??L.length<=25,F=repasoLista.falta,falta=F[RP.c]||0;   // con muchas, los temas salen cerrados
   app.innerHTML=`<div class="rp"><a class="rp-vu" href="#inicio">${FLE.replace('m9 18 6-6-6-6','m15 18-6-6 6-6')}Hoy</a><h2 class="sr">Repaso</h2>
-  <div class="rp-f" role="group" aria-label="Qué ver">${[['','Todo'],...REPASO].map(([c,t])=>`<button type="button" data-c="${c}" aria-pressed="${c===RP.c}"><small>${c?T.filter(x=>x.c===c).length:T.length}</small> ${t}</button>`).join('')}</div>
+  <div class="rp-f" role="group" aria-label="Qué ver">${REPASO.map(([c,t])=>`<button type="button" data-c="${c}" aria-pressed="${c===RP.c}"><small>${T.filter(x=>x.c===c).length}</small> ${t}</button>`).join('')}</div>
   ${temas.map(([t,X])=>`<details class="rp-t" data-t="${esc(t)}"${abre(t)?' open':''}><summary>${esc(t)}<small>${X.length}</small>${FLE.replace('m9 18 6-6-6-6','m6 9 6 6 6-6')}</summary>${X.map(x=>`<details class="rp-i" data-i="${L.indexOf(x)}"${RP.ab.has(x.id)?' open':''}><summary><span>${x.t}</span></summary><div class="rp-c">${RP.ab.has(x.id)?x.ver():''}</div></details>`).join('')}</details>`).join('')||`<p class="rp-m">${RP.c==='tj'?'Aquí irán las que falles, dejes en blanco o guardes.':'Irán saliendo con las preguntas que respondas.'}</p>`}
   ${falta&&L.length?`<p class="rp-m">${falta} más por descubrir</p>`:''}</div>`;
   app.querySelector('.rp-f').onclick=e=>{const b=e.target.closest('button');if(b){RP.c=b.dataset.c;RP.tm.clear();repaso();app.querySelector('.rp-f [aria-pressed=true]').focus({preventScroll:true})}};
