@@ -14,6 +14,33 @@
    "importantes": [],
    "retiradas": [],
    "sustituidas": {}
+  },
+  {
+   "version": "1.1",
+   "fecha": "2026-12-23",
+   "tipo": "menor",
+   "motivo": "Tarjetas largas: escena, sí o no y pregunta (Pedro, 23/12, Politraumatizado y Soporte Vital)",
+   "cuentas": {
+    "activas": 316
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1226334817760826",
+    "1283563796187160",
+    "1574314233619504",
+    "1825877902222442",
+    "2825324533990628",
+    "2988938785960728",
+    "3450901605251455",
+    "4249383134301603",
+    "506712259055781",
+    "540442786445691",
+    "722449970212179"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
