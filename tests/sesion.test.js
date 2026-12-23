@@ -285,3 +285,15 @@ test('tras una vuelta a las rojas sale la azul que marca el contador, aunque no 
     db.close();
   }
 });
+
+test('cambiar la demo por otra versión el mismo día: las preparadas de la vieja, ya en la papelera, no quitan el sitio a las nuevas', async () => {
+  const { s, db, cache } = await monta(Array.from({ length: 80 }, (_, i) => nueva('v' + i, { sourceOrder: i })), {}, {
+    azules: () => cache.cards.filter(c => c.phase === 'new' && !c.deletedAt).length,
+    traer: async (tareas, porId) => { for (const t of tareas) delete porId.get(t.cardId)?.sinTexto; } });   // el texto se pide para lo que está en la lista
+  await s.abrir(new Set(['m1'])); assert.ok(await s.siguiente());
+  for (const c of cache.cards) c.deletedAt = Date.now();
+  for (let i = 0; i < 80; i++) cache.cards.push(nueva('w' + i, { sourceOrder: i, sinTexto: true }));
+  await s.abrir(new Set(['m1']));
+  const c = await s.siguiente(); assert.match(c?.id || 'ninguna', /^w/);
+  db.close();
+});

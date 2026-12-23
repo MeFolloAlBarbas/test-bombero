@@ -862,7 +862,7 @@ async function llenarReserva(todo,quedan=0){if(llenando)return;llenando=true;con
     if(d===db&&!enPausa()&&!quedan)avisaMazos('Mazos al día');}
   catch(e){if(d===db)avisaMazos(MAZOS_FALLO);console.warn('[Monkey] reserva:',e);}finally{llenando=false;}}
 const MAZOS_FALLO='El servidor de los mazos no responde. Puedes seguir con las tarjetas que ya tienes; se volverá a intentar solo.';
-async function traerTexto(tareas,porId){const vienen=tareas.filter(t=>t.status==='pending').slice(0,80).map(t=>porId.get(t.cardId)).filter(c=>c&&!c.deletedAt&&!c.suspended),i=vienen.findIndex(faltaTexto);proximas=vienen.filter(faltaTexto);if(i<0||i>25)return;
+async function traerTexto(tareas,porId){const vienen=tareas.filter(t=>t.status==='pending').map(t=>porId.get(t.cardId)).filter(c=>c&&!c.deletedAt&&!c.suspended).slice(0,80),i=vienen.findIndex(faltaTexto);proximas=vienen.filter(faltaTexto);if(i<0||i>25)return;
   // Falta la que toca: se pide ya, con unas pocas de su mazo (una sola petición), sin esperar al lote que esté en marcha.
   const ya=i===0?proximas.filter(c=>c.collectionId===vienen[0].collectionId).slice(0,5):[],va=sePide(ya)?trae(ya):null;
   pideTexto(proximas.filter(c=>!ya.includes(c)))?.catch(()=>{});

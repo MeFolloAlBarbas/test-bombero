@@ -112,6 +112,12 @@ export function crearSesion({ cache, base, reglas }) {
     const mazos = reglas.mazos(), hay = new Set(todas.filter(t => t.status === 'pending' || t.status === 'waiting').map(t => t.cardId));
     return cache.cards.filter(c => c.phase === 'new' && (!mazos || mazos.has(c.deckId)) && !c.deletedAt && !c.suspended && !c.orphan && !c.conflict && !hay.has(c.id) && dentro(c));
   }
+  // Nuevas preparadas que de verdad pueden salir. Las de una tarjeta en la papelera o suspendida no cuentan: al cambiar la demo de versión, las
+  // 40 de la vieja ocupaban todo el sitio y no salía ninguna de la nueva (Pedro, 23/12: «no me deja repetir la demo»).
+  function preparadas(filas) {
+    const fuera = new Set(cache.cards.filter(c => c.deletedAt || c.suspended).map(c => c.id));
+    return filas.filter(t => t.status === 'pending' && t.kind === 'new' && dentro(t) && !fuera.has(t.cardId)).length;
+  }
   // Con «todas las nuevas» o con reparto, mantiene siempre unas cuantas nuevas preparadas de los mazos que se estudian.
   // Devuelve true si ha añadido alguna. «filas»: la lista de hoy, si ya está leída.
   async function completarNuevas(dia = reglas.hoy(), filas = null) {
@@ -119,8 +125,7 @@ export function crearSesion({ cache, base, reglas }) {
     if ((cupo == null && !reglas.todasLasNuevas(dia)) || !fila || (reglas.descanso() && !(fila.extended > 0))) return false;
     const ses = fila, todas = filas || await leer();
     if (fila !== ses) return false;
-    const preparadas = todas.filter(t => t.status === 'pending' && t.kind === 'new' && dentro(t)).length;
-    const caben = (cupo != null ? Math.min(TANDA_NUEVAS, cupo - reglas.empezadasHoy()) : TANDA_NUEVAS) - preparadas;
+    const caben = (cupo != null ? Math.min(TANDA_NUEVAS, cupo - reglas.empezadasHoy()) : TANDA_NUEVAS) - preparadas(todas);
     if (caben <= 0) return false;
     const libres = nuevasLibres(todas);
     if (!libres.length) return false;
@@ -155,7 +160,7 @@ export function crearSesion({ cache, base, reglas }) {
     if (!ses) return null;
     let filas = await activar(nota ? alDia() : null);
     if (fila !== ses) return null;
-    if ((reglas.todasLasNuevas() || reglas.cupo() != null) && tareas.filter(t => t.kind === 'new').length < 10 && await completarNuevas(undefined, filas)) {
+    if ((reglas.todasLasNuevas() || reglas.cupo() != null) && preparadas(tareas) < 10 && await completarNuevas(undefined, filas)) {
       if (fila !== ses) return null;
       filas = await leer(); pendientes(filas);
     }
