@@ -32,18 +32,16 @@ export async function porTemaDe(env, fecha, ahora) {
 
 // Demo, para quien aún no tiene Test: preguntas fijas (demo.js) de los temas que elija. Van con la solución: se corrigen en el navegador y no se apunta
 // nada, ni cuenta para los puntos. Si una pasa a estar fuera de temario o en el calendario de Hoy, deja de salir.
-// Siempre las mismas y en el mismo orden para los mismos temas, a cualquiera y las veces que la repita (Pedro, 23/12): una de cada tema por turno, en el
-// orden de demo.js. Con más temas que preguntas, temas salteados, para que haya de todos los bloques.
-function fijas(L, n) {
-  if (L.length > n) L = Array.from({ length: n }, (_, i) => L[Math.floor(i * L.length / n)]);
-  const r = []; for (let k = 0; r.length < n && L.some(x => k < x.length); k++) for (const x of L) if (k < x.length && r.length < n) r.push(x[k]);
-  return r;
+// Al azar entre las elegidas, pero a cada persona le tocan siempre las mismas para los mismos temas: repetir la demo no da otras (Pedro, 23/12).
+function sorteoDe(texto) {
+  let h = 2166136261; for (const c of texto) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return () => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 }
-async function demo(env, b, fecha, ahora) {
-  const temas = [...new Set(Array.isArray(b.temas) ? b.temas : [])], rap = b.tipo === 'rap', F = rap ? RAP : TEMA;
-  if (!rap && b.tipo !== 'tema' || !temas.length || !temas.every(t => TEMAS.includes(t))) throw new Fallo(400, 'Elige algún tema.');
+async function demo(env, pid, b, fecha, ahora) {
+  const pedidos = Array.isArray(b.temas) ? b.temas : [], temas = TEMAS.filter(t => pedidos.includes(t)), rap = b.tipo === 'rap', F = rap ? RAP : TEMA;
+  if (!rap && b.tipo !== 'tema' || !temas.length || !pedidos.every(t => TEMAS.includes(t))) throw new Fallo(400, 'Elige algún tema.');
   const { tema, vale } = await porTemaDe(env, fecha, ahora);
-  const ids = fijas(TEMAS.filter(t => temas.includes(t)).map(t => F[t].filter(id => vale.has(id))), CUANTAS_DEMO(temas.length, rap));
+  const ids = elegir({ tipo: 'tema', temas, n: CUANTAS_DEMO(temas.length, rap), porTema: new Map(temas.map(t => [t, F[t].filter(id => vale.has(id))])), azar: sorteoDe(`${pid}|${b.tipo}|${temas}`) });
   const r = await env.DB.prepare(`SELECT id, j FROM ${rap ? 'rapidas' : 'preguntas'} WHERE id IN (SELECT value FROM json_each(?1))`).bind(JSON.stringify(ids)).all(), de = new Map(r.results.map(x => [x.id, JSON.parse(x.j)]));
   const L = ids.filter(id => de.has(id)).map(id => { const q = de.get(id), t = tema.get(id); if (rap) return { id, t, q: q.q, o: q.o, c: q.c }; for (const k of NO_VIAJAN) delete q[k]; return { ...q, t }; });
   if (!L.length) throw new Fallo(404, 'Todavía no hay preguntas de esos temas.');
@@ -56,7 +54,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
     let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > 6000) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
     const y = await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora);
     if (ruta === '/acceso') return responder(await darAcceso(db, y, 'test', ahora, req.method === 'POST' && b));
-    if (req.method === 'POST' && ruta === '/demo') return responder({ preguntas: await demo(env, b, fecha, ahora) });
+    if (req.method === 'POST' && ruta === '/demo') return responder({ preguntas: await demo(env, y.pid, b, fecha, ahora) });
     const { dueno, puede } = await acceso(db, y, 'test', ahora, ruta === '');
     const sinPagar = req.method === 'GET' && ruta === '' ? { impago: await impago(db, y.pid) } : {};   // la web lo mira aquí una vez al día, tenga o no Test
     if (req.method === 'GET' && ruta === '' && !puede) return responder({ acceso: false, ...sinPagar });
