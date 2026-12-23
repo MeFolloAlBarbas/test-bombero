@@ -188,3 +188,24 @@ test('copia: una imagen cuyo archivo ya no está no para la copia; se cuenta com
   try{const zip=await readZip(await exportMonkeyBackup(db)),m=JSON.parse(new TextDecoder().decode(await zip.get('manifest.json')));assert.deepEqual([m.perdidas,m.media.map(x=>x.id)],[1,['m2']]);}
   finally{nav?Object.defineProperty(globalThis,'navigator',nav):delete globalThis.navigator;}
 });
+test('mazos solos: corregir escribe solo lo que cambia y queda igual que rehaciendo el mazo entero',{skip:!hay&&'falta fake-indexeddb'},async()=>{
+  const {openMonkeyDB,getAll,getOne,putOne}=await import('../monkey/storage.js'),{mergeActiveRows}=await import('../monkey/backup.js'),{analyzeAnkiFile,stageAndActivateImport}=await import('../monkey/anki-import.js'),{ponerseAlDia}=await import('../monkey/plataforma.js');
+  const gen=async db=>(await getOne(db,'meta','activeGenerationIds')).value,ver=async(db,st='cards',gst='generationCards')=>{const g=new Set(await gen(db));return mergeActiveRows(await getAll(db,st),await getAll(db,gst),{activeGens:g,store:st});},apkg=async()=>analyzeAnkiFile(new File([fs.readFileSync(path.join(tmp,'apkg','Prueba α.apkg'))],'Prueba α.apkg'));
+  // Como los mazos de verdad: al corregir, cada nota conserva su clave.
+  info=await publica('2.0');const a0=await apkg(),corrige=async(version,ids,texto)=>{const notes=a0.notes.map((n,i)=>ids.includes(i+1)?{...n,fields:{...n.fields,Reverso:texto+(i+1)}}:n),{blob}=await exportApkg({deckIds:new Set(a0.cards.map(c=>c.deckId)),decks:[{id:a0.cards[0].deckId,name:'Prueba α',sourceDeckId:'1796'}],cards:a0.cards,notes,templates:a0.templates,media:a0.media,getMedia:async id=>a0.media.find(m=>m.id===id).blob,today:'2026-01-01'});
+    fs.writeFileSync(path.join(tmp,'apkg','Prueba α.apkg'),Buffer.from(await blob.arrayBuffer()));await generar(path.join(tmp,'apkg'),path.join(tmp,'pub'),{demo:null,elegidos:['Prueba α'],indice:[{nombre:'Prueba α.apkg',mazo:'Prueba α',tipo:'principal',tarjetas:a0.cards.length,version}]});};
+  const uno=await openMonkeyDB('parche'),dos=await openMonkeyDB('entero');
+  for(const db of [uno,dos]){await stageAndActivateImport(db,await apkg());const v=await ver(db);   // una estudiada, una movida de mazo y una editada a mano
+    await putOne(db,'cards',{...v[0],phase:'review',dueDay:'2026-12-20',nominalInterval:6,monkeyReviewCount:4,reviewCount:4,monkeyHistory:[{grade:'good',answeredAt:1}]});await putOne(db,'cards',{...v[4],movedDeckId:'mio',deckId:'mio',revision:2});await putOne(db,'cards',{...v[5],backHtml:'MÍA',localContentOverride:true});}
+  await corrige('2.1',[1,5,6,8],'CORREGIDA ');
+  const g=await gen(uno);let puestas=0;const abrir=uno.transaction;uno.transaction=(...a)=>{const tx=abrir(...a),os=tx.objectStore.bind(tx);tx.objectStore=n=>{const s=os(n);if(n==='generationCards'&&!s.cuenta){s.cuenta=1;const p=s.put.bind(s);s.put=x=>{puestas++;return p(x);};}return s;};return tx;};
+  const r=await ponerseAlDia(uno,api(9),await ver(uno));assert.equal(r.fallo,null);assert.equal(r.hechos[0].cambiadas,3,'la editada no se pide');assert.deepEqual(await gen(uno),g,'el mazo no se rehace');assert.ok(puestas<=4,`tarjetas escritas: ${puestas}`);
+  await stageAndActivateImport(dos,await apkg());
+  // Se quita solo lo que cambia en cada importación o cuenta internamente: la generación, su clave y los totales, que manda la fila de lo estudiado.
+  const limpia=L=>L.map(({generation,key,...x})=>x).sort((a,b)=>a.id<b.id?-1:1).map(x=>JSON.parse(JSON.stringify(x,Object.keys(x).sort().concat(['Anverso','Reverso','grade','answeredAt']))));
+  assert.deepEqual(limpia(await ver(uno)),limpia(await ver(dos)));for(const [a,b] of [['notes','generationNotes'],['decks','generationDecks'],['templates','generationTemplates']]){const L=async db=>limpia((await ver(db,a,b)).filter(n=>n.id!==a0.notes[5].id));assert.deepEqual(await L(uno),await L(dos),a);}   // la nota de la editada guarda su texto, como antes
+  // Se corta al guardar: no queda a medias.
+  await corrige('2.2',[1,5,6,8,9],'OTRA ');const antes=limpia(await ver(uno)),bien=uno.transaction;uno.transaction=(n,m,...a)=>{const tx=bien(n,m,...a);if(m==='readwrite'&&n.includes?.('generationTemplates')){const os=tx.objectStore.bind(tx);tx.objectStore=x=>{const s=os(x);if(x==='generationCards'){const p=s.put.bind(s);let k=0;s.put=v=>{if(++k===3)tx.abort();return p(v);};}return s;};}return tx;};
+  const roto=await ponerseAlDia(uno,api(9),await ver(uno)).catch(e=>({fallo:e}));assert.ok(roto.fallo);uno.transaction=bien;assert.deepEqual(limpia(await ver(uno)),antes);
+  assert.equal((await ponerseAlDia(uno,api(9),await ver(uno))).fallo,null);assert.match((await ver(uno))[0].backHtml,/OTRA 1/);
+});
