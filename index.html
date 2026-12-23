@@ -3014,7 +3014,9 @@ function repasoLista(){
 }
 const repasoFila=()=>`<a href="#repaso"><span>Repaso<small>Tus fallos, erratas, parecidos y normas</small></span><small>${repasoLista().length||''}</small>${FLE}</a>`;
 // Una de Repaso en la portada, en un orden distinto cada día. Las que llevan imagen, solo en la lista: aquí no caben.
-function repasoUna(key){const L=barajaFija(repasoLista().filter(x=>!x.img),key+PID);return L.length?{x:L[((RP.k||0)%L.length+L.length)%L.length],n:L.length}:null}
+// Las cortas primero (Pedro, 23/12: «las largas hacen que quede todo feo»); las largas, en medio: hacia delante o hacia atrás, se ven antes todas las cortas.
+const rpCorta=x=>x.t.replace(/<[^>]*>/g,'').length<=75;
+function repasoUna(key){const T=barajaFija(repasoLista().filter(x=>!x.img),key+PID),C=T.filter(rpCorta),m=Math.ceil(C.length/2),L=[...C.slice(0,m),...T.filter(x=>!rpCorta(x)),...C.slice(m)];return L.length?{x:L[((RP.k||0)%L.length+L.length)%L.length],n:L.length}:null}
 function repasoCarta(key){const c=repasoUna(key);if(!c)return '';const {x}=c;
   return `<section class="rp-k" id="rpK" aria-label="Repaso"><a id="rpV" href="#repaso"><p class="mut"><span>${esc(x.tema)}</span><span>${REPASO.find(r=>r[0]===x.c)[2]}</span></p><span class="t">${x.t}</span></a>${c.n>1?`
   <div class="pie"><button type="button" data-d="-1" aria-label="Anterior">${FLE.replace('m9 18 6-6-6-6','m15 18-6-6 6-6')}</button><button type="button" data-d="1" aria-label="Siguiente">${FLE}</button></div>`:''}</section>`}
