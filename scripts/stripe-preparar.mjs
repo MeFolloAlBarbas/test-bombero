@@ -34,8 +34,8 @@ export async function preparar(stripe, escribirSecreto) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const clave = process.env.STRIPE_SECRET || '';
-  const bueno = process.env.MODO_REAL === 'si' ? 'sk_live_' : 'sk_test_';   // sin STRIPE_SECRET_REAL, «real» recibiría la de prueba: se para aquí
-  if (!clave.startsWith(bueno)) { console.error(`La clave de Stripe tiene que empezar por ${bueno}`); process.exit(1); }
+  const modo = process.env.MODO_REAL === 'si' ? 'live' : 'test';   // sin STRIPE_SECRET_REAL, «real» recibiría la de prueba: se para aquí
+  if (!new RegExp(`^[sr]k_${modo}_`).test(clave)) { console.error(`La clave de Stripe tiene que empezar por sk_${modo}_ o rk_${modo}_`); process.exit(1); }   // rk_: con permisos limitados
   const stripe = async (ruta, datos, metodo = 'POST') => {
     const r = await fetch('https://api.stripe.com/v1/' + ruta + (metodo === 'GET' && datos ? '?' + new URLSearchParams(datos) : ''), {
       method: metodo, headers: { authorization: `Bearer ${clave}`, 'content-type': 'application/x-www-form-urlencoded' }, ...(metodo !== 'GET' && datos ? { body: new URLSearchParams(datos) } : {}) });
