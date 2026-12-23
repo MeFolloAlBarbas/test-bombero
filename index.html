@@ -245,6 +245,7 @@ summary{cursor:pointer}
 /* Estilo unificado con el ranking (28/11): botón principal y resumen semanal */
 .go{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:var(--nvac);color:var(--bg);border-radius:10px;font-size:30px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
 .go:hover{background:var(--nvac);filter:brightness(1.08)}.go:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.wkr-x{position:sticky;top:8px;z-index:2;width:44px;height:44px;margin:-10px -8px -34px auto;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--card);color:var(--ink)}   /* a la vista aunque se baje */
 .wkr .rkf h2{font-size:clamp(22px,7vw,30px)}.wkr .rkf .fecha{margin:-4px 0 12px;text-align:center;color:var(--mut);font-size:15px;letter-spacing:.03em}
 .wkr .rkf .corte{margin:6px 0 2px;text-align:center;font-weight:800;letter-spacing:.08em;font-size:15px}.wkr .rkf .corte.ok{color:var(--okt)}.wkr .rkf .corte.ko{color:var(--kol)}
 
@@ -2277,7 +2278,7 @@ async function weeklyPopup(vista){
   const hd='<div class="hd"><span></span><span></span><span>NETAS</span><span>RESP.</span></div>';
   const me=mine?`<h4 class="sumh">Tu semana</h4>${hd}<div class="r yo"><span class="p"><b>${mine.pos}</b></span><span class="n">Tú</span><span class="g">${fmt(mine.neta)}</span><span class="l">${Ranking.aciertos(mine)}/${mine.resp||0}</span></div><p class="corte ${mine.neta>cut?'ok':'ko'}">${mine.neta>cut?'PASASTE EL CORTE':'NO PASASTE EL CORTE'} · ${fmt(cut)} NETAS</p>`:'<p class="note" style="text-align:center">La semana pasada no respondiste ninguna pregunta.</p>';
   const ov=document.createElement('div');ov.className='modal';
-  ov.innerHTML=`<div class="mbox wkr">${vista?'<p class="note" style="text-align:center;margin:0 0 6px;color:var(--int);font-weight:600">Vista previa (solo la ves tú)</p>':''}<div class="rkf"><h2>SEMANA PASADA</h2>
+  ov.innerHTML=`<div class="mbox wkr"><button type="button" class="wkr-x" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>${vista?'<p class="note" style="text-align:center;margin:0 0 6px;color:var(--int);font-weight:600">Vista previa (solo la ves tú)</p>':''}<div class="rkf"><h2>SEMANA PASADA</h2>
   <p class="fecha">Del ${nice(prev)} al ${nice(keyOf(parse(prev)+5*864e5))}</p>
   ${me}<h4 class="sumh">Podio</h4>${hd}${podium}</div>
   ${summary(prev,docs,now).replace(/<h3 class="sumt">[^<]*<\/h3>/,'')}
@@ -2285,7 +2286,7 @@ async function weeklyPopup(vista){
   document.body.appendChild(ov);
   ov.querySelectorAll('.wkr .pn').forEach((el,i)=>el.textContent=rows[i].n+(rows[i].id===PID?' (tú)':''));
   const close=cierraConAtras(ov,()=>{if(!vista)(lsSet(seen,1),S.rs=Object.assign({},S.rs,{[prev]:1}),save())});
-  ov.querySelector('#mclose').onclick=close;ov.onclick=e=>{if(e.target===ov)close()};
+  ov.querySelector('#mclose').onclick=ov.querySelector('.wkr-x').onclick=close;ov.onclick=e=>{if(e.target===ov)close()};
 }
 // ===== Comunidad (16/12): una pregunta por persona y semana. Todo lo guarda y lo comprueba el servidor (servidor/src/comunidad.js). =====
 const COM={d:null,t:0,men:0,exp:new Set(),nueva:0,late:0,pid:''};
