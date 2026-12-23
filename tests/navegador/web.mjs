@@ -50,10 +50,10 @@ const NT={n:{},caido:false};   // notas del dueño (servidor/src/notas.js se pru
 const abiertos=[];
 const retiene=()=>{let si,no;const p=new Promise((a,b)=>{si=a;no=b});p.catch(()=>{});return {p,si,no};};   // el servidor contesta cuando lo diga la prueba
 class Dispositivo{
-  static async abre(nombre,viewport,{hora,sinRed=false,protHasta='9999-12-31'}={}){const d=new Dispositivo();abiertos.push(d);const c=await navegador.newContext({viewport,serviceWorkers:sinRed?'allow':'block',locale:'es-ES',timezoneId:'Europe/Madrid'}),g=await c.newPage();Object.assign(d,{nombre,g});
+  static async abre(nombre,viewport,{hora,sinRed=false,protHasta='9999-12-31',protege=false}={}){const d=new Dispositivo();abiertos.push(d);const c=await navegador.newContext({viewport,serviceWorkers:sinRed?'allow':'block',locale:'es-ES',timezoneId:'Europe/Madrid'}),g=await c.newPage();Object.assign(d,{nombre,g});
     g.setDefaultTimeout(20000);await g.exposeFunction('__op',async j=>{const a=JSON.parse(j);if(a.L?.some(o=>o.k.startsWith('charlas/')))await nube.espera;return JSON.stringify(nube.op(a.uid,a));});
     g.on('pageerror',e=>/sandboxed/.test(e.message)||errores.push(`${nombre}: ${e.message}`));g.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|sandboxed/.test(m.text()))errores.push(`${nombre}: ${m.text().slice(0,300)}`);});
-    await g.addInitScript(v=>{window.__PROT_HASTA=v},protHasta);   // fecha desde la que hay que proteger el perfil con Google (index.html)
+    await g.addInitScript(v=>{window.__PROT_HASTA=v},protHasta);if(!protege)await g.addInitScript(()=>{try{localStorage.setItem('bm-test-v1-prot-luego','9e15')}catch(e){}});   // fecha desde la que hay que proteger el perfil con Google (index.html)
     d.red=true;if(hora)await g.clock.setFixedTime(new Date(hora));
     await c.route('**/*',r=>{const u=new URL(r.request().url());if(!d.red){d.cortadas=(d.cortadas||0)+1;return r.abort('internetdisconnected');}if(u.hostname==='localhost')return r.continue();
       if(d.fallosRecordados&&r.request().resourceType()==='script')return r.abort();   // como Chrome cuando recuerda que un módulo no bajó
@@ -109,6 +109,13 @@ await paso('pasada la fecha, un perfil sin Google solo puede protegerlo o salir'
   assert.equal(await d.entra('9999','Gema Prueba'),'');await g.waitForSelector('#gProt');assert.match(await d.texto('#app'),/Protege tu perfil.*Conservas todo tu progreso/i);
   await g.evaluate(()=>{location.hash='#ranking'});await g.waitForTimeout(800);assert.equal(await g.locator('#gProt').count(),1,'tampoco entra en otra pestaña');
   await g.click('#pSal');await g.waitForSelector('#nm');sinErrores();await g.context().close();for(const k of [...nube.D.keys()])if(k.startsWith('devices/')&&!antes.has(k))nube.D.delete(k);});   // las demás pruebas cuentan los dispositivos
+await paso('«Protege tu perfil» sale en una ventana al llegar a la portada, antes que la Tirada, y «Ahora no» la aparta dos días',async()=>{const antes=new Set(nube.D.keys()),d=await Dispositivo.abre('protege',{width:390,height:844},{protege:true,hora:'2026-12-16T12:30:00+01:00'}),{g}=d,foto=async n=>{if(process.env.CAPTURA)await g.screenshot({path:`${process.env.CAPTURA}.prot-${n}.png`});};
+  assert.equal(await d.entra('8383','Olga Prueba'),'');await g.waitForSelector('dialog.prot');assert.match(await d.texto('dialog.prot'),/Protege tu perfil Desde el 16 de enero.*Proteger con Google Ahora no/);assert.equal(await g.locator('#maq,.protbox').count(),0);await foto('noche');
+  await g.evaluate(()=>{document.documentElement.dataset.theme='light'});await foto('dia');await g.setViewportSize({width:1280,height:800});await foto('pc');await g.setViewportSize({width:390,height:844});
+  await g.click('#bProtNo');await g.waitForFunction(()=>!document.querySelector('dialog'));await g.waitForSelector('#maq');await d.limpia();await foto('despues');
+  await g.reload();await g.waitForSelector('.start,#homeW');await g.waitForTimeout(1500);assert.equal(await g.locator('dialog.prot').count(),0);
+  await g.evaluate(()=>localStorage.setItem('bm-test-v1-prot-luego',String(Date.now()-2.1*864e5)));await g.reload();await g.waitForSelector('dialog.prot');   // a los dos días, otra vez
+  sinErrores();await g.context().close();for(const k of [...nube.D.keys()])if(k.startsWith('devices/')&&!antes.has(k))nube.D.delete(k);});
 await paso('todas las pantallas abren',async()=>{for(const h of ['#hoy','#ranking','#perfil','#repaso-tj','#repaso-par','#repaso-err','#repaso-nor'])await pc.ve(h);sinErrores();});
 const cerradas=()=>pc.g.evaluate(()=>{const L=[...document.querySelectorAll('.mk-puerta')];L.forEach(b=>b.click());return L.map(b=>[b.disabled,b.querySelector('.tx').innerText.replace(/\s+/g,' ')].join());});
 const PROXIMAMENTE=['Bomberil','Legislación','Edificaciones'].map(n=>`true,${n} Próximamente`);
@@ -453,9 +460,12 @@ await paso('«Invita y gana»: la tarjeta de Hoy enseña el puesto y el enlace q
   let R={fin:0,codigo:'ABCDEF2',n:0,esperan:0,puesto:null};const V=[];await g.context().route(/workers\.dev\/invitar/,r=>{const c={'access-control-allow-origin':'*','access-control-allow-headers':'authorization, content-type'};if(r.request().method()==='POST'){V.push(r.request().postDataJSON());return r.fulfill({json:{ok:true},headers:c});}return r.fulfill({json:R,headers:c});});
   assert.equal(await d.entra('8282','Inés Prueba'),'');await d.ve('#inicio','#bInv');await g.addStyleTag({content:'#maq,.maq-ov{display:none!important}'});assert.match(await d.texto('#bInv'),/Invita y gana un mes gratis Trae gente antes del Open/);await foto('hoy');
   assert.ok(await g.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),'la portada sigue cabiendo sin desplazarse');
-  R={...R,n:4,esperan:1,puesto:2};await g.click('#bInv');await g.waitForFunction(()=>document.querySelector('.inv-n b')?.textContent==='4');assert.match(await d.texto('.sus-d'),/4 invitados 2\.º tu puesto/);await foto('hoja');
+  assert.ok(await g.evaluate(()=>document.getAnimations().some(a=>a.animationName==='invT'&&a.effect.getTiming().iterations===5)),'el regalo se mueve para quien no lo ha abierto');
+  await g.evaluate(()=>{window.__v=0;const o=new MutationObserver(()=>{const x=document.querySelector('.inv-t [data-viaja=i0]');if(x)window.__v=Math.max(window.__v,x.getAnimations().length)});o.observe(document.body,{subtree:true,childList:true,attributes:true})});
+  R={...R,n:4,esperan:1,puesto:2};await g.click('#bInv');await g.waitForFunction(()=>document.querySelector('.inv-n b')?.textContent==='4');assert.match(await d.texto('.sus-d'),/4 invitados 2\.º tu puesto/);assert.equal(await g.evaluate(()=>window.__v),1,'el texto de la tarjeta viaja hasta el título');await foto('hoja');
   await g.evaluate(()=>{navigator.share=async x=>{window.__c=x.url}});await g.click('#invVa');assert.equal(await g.evaluate(()=>window.__c),'https://mefolloalbarbas.es/open?i=ABCDEF2');
   await g.click('.inv-b summary');await g.waitForTimeout(400);await foto('bases');await g.click('.sus-x');await g.waitForFunction(()=>/4 invitados · vas 2\.º/.test(document.querySelector('#bInv')?.textContent));await foto('hoy2');
+  assert.ok(await g.evaluate(()=>!document.querySelector('#bInv.nv')),'ya abierto, deja de insistir');await g.emulateMedia({reducedMotion:'reduce'});await g.click('#bInv');await g.click('.sus-x');assert.equal(await g.evaluate(()=>document.getAnimations().filter(a=>/^inv/.test(a.animationName)).length),0);await g.emulateMedia({reducedMotion:'no-preference'});
   await g.evaluate(()=>{document.documentElement.dataset.theme='light'});await foto('hoy-dia');await g.click('#bInv');await g.waitForTimeout(400);await foto('hoja-dia');await g.click('.sus-x');
   await g.setViewportSize({width:1280,height:800});await foto('pc');await g.click('#bInv');await g.waitForTimeout(400);await foto('pc-hoja');await g.click('.sus-x');await g.setViewportSize({width:390,height:844});
   // Con cuenta, el enlace de otro no apunta nada; sin cuenta, el código espera a que la cree y la dirección queda limpia.
