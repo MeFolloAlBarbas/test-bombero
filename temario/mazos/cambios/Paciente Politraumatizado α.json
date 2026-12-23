@@ -67,6 +67,23 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.3",
+   "fecha": "2026-12-23",
+   "tipo": "menor",
+   "motivo": "Escena del ABCDE sin la falta de ortografía (nota de Pedro, 23/12)",
+   "cuentas": {
+    "activas": 628
+   },
+   "añadidas": [],
+   "modificadas": [
+    "3133642293926470"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
