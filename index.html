@@ -390,7 +390,8 @@ dialog.sus-d:has(.te-h){overscroll-behavior:contain;padding:26px 24px max(30px,e
 .te-h .ep{margin:12px 0 0;font:600 17px/1.35 var(--bt);text-wrap:balance}.te-h .de{margin:8px 0 0;font:15px/1.4 var(--bt);color:var(--mut)}.te-h .ep+.de{margin-top:3px}
 .te-h .cu{margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}.te-h .cu p{margin:0;font:16px/1.6 var(--bt);color:var(--mut);text-wrap:pretty}.te-h .cu p+p{margin-top:14px}.te-h .cu .cl{font-size:20px;color:var(--ink)}
 :root:root .te-h mark{font-weight:600}.te-h .cu:not(.todo) .mas,.te-h .todo .el{display:none}.te-h .cu:not(.todo) .mas+.cl{margin-top:0}.te-h .el{font-style:normal;color:var(--mut)}.te-h .cl .mas{color:var(--mut)}
-.te-h .en{display:block;min-height:44px;margin:10px 0 -14px;padding:0;border:0;background:none;box-shadow:none;color:var(--nvac);font:600 15px var(--bt);cursor:pointer}.te-h .no{margin:22px 0 0;font:14px/1.45 var(--bt);color:var(--mut)}
+.te-h .en{display:block;min-height:44px;margin:10px 0 -14px;padding:0;border:0;background:none;box-shadow:none;color:var(--nvac);font:600 15px var(--bt);cursor:pointer}.te-h .cu .bo{filter:blur(5px);user-select:none;-webkit-user-select:none}.te-h .ga{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}.te-h .ga p{margin:0 0 16px;font:16px/1.5 var(--bt);color:var(--mut);text-wrap:pretty}.te-h .ga b{display:block;margin-bottom:3px;font-weight:600;color:var(--ink)}.te-h .ga .btn{width:100%}
+.te-h .no{margin:22px 0 0;font:14px/1.45 var(--bt);color:var(--mut)}
 @media(prefers-reduced-motion:no-preference){.te-h mark{animation:teR .8s .25s cubic-bezier(.5,0,.2,1) both}@keyframes teR{from{background-size:0 100%}}}
 .op .mia{display:block;margin-top:7px;font-weight:400;font-size:15.5px;line-height:1.42;color:var(--ink)}
 .src{font-size:13px;margin-top:6px}
@@ -2937,17 +2938,23 @@ const teIc=d=>comSvg(`<path d="${d}"/>`);
 function explCorta(q,o,abierta){if(Dia.sinSolucion(q))return SIN_SOL;
   const te=q.te,sobra=te&&(te[2]||testSi()||madrid().key<'2027-01-02'),que=q.que&&!(sobra&&te[1])?`<h4>Qué es</h4>${q.que}`:'';
   return `<div class="xp">${q.rec?`<p class="rec">${q.rec}</p>`:''}<details${abierta||!q.que||o!==q.c&&!tuError(q,o)?' open':''}><summary>${teIc('M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z')}Ver por qué${teIc('m6 9 6 6 6-6')}</summary><div class="cuer">${q.porque}${q.ojo&&!(q.oj===-1&&(sobra||!te))&&q.oj!==o?`<h4 class="oj">Ojo</h4>${q.ojo}`:''}${que}${sobra?'':`<p class="src">Fuente: ${esc(q.f)}</p>`}</div></details>${te?`<button type="button" class="te" data-te="${q.id}">${teIc('M12 6.500C10 5 7 4.500 3 4.500v13.500c4 0 7 .5 9 2 2-1.500 5-2 9-2V4.500c-4 0-7 .5-9 2zM12 6.500V20')}Ver en el temario<small>${esc(te[0])}</small>${teIc('m9 18 6-6-6-6')}</button>`:''}</div>`}
+// Gastado el del día: se lee la frase que contesta y lo demás sale borroso. Lo borroso es relleno: el servidor no manda el párrafo.
+const BORROSO=['Aquí va el resto del párrafo, con lo que hay que saber antes de llegar a la frase que contesta la pregunta y en qué casos se aplica.','Y aquí sigue el texto, con lo que viene después y ayuda a entenderlo del todo.'].map(t=>`<p class="bo" aria-hidden="true">${t}</p>`);
+function hojaGastado([t,ep,de,x]){
+  hoja('Temario: '+t,(el,d)=>{d.tabIndex=-1;d.focus();el.className='te-h';el.innerHTML=`${cabTexto(t,ep,de)}<div class="cu">${BORROSO[0]}${x?`<p class="cl">${marcas(x)}</p>`:''}${BORROSO[1]}</div><div class="ga"><p><b>Ya has abierto el texto gratis de hoy</b>Con Test o Tarjetas lo lees entero en todas las preguntas. Mañana tienes otro gratis.</p><button type="button" class="btn">Ver los planes</button></div>`;
+    el.querySelector('.btn').onclick=()=>{d.close();abreSus('test')}})}
+const marcas=l=>esc(l).replace(/\{/g,'<mark>').replace(/\}/g,'</mark>'),cabTexto=(t,ep,de)=>`<h3${t.length>12?' class="la"':''}>${esc(t)}</h3>${ep?`<p class="ep">${esc(ep)}</p>`:''}<p class="de">${esc(de)}</p>`;
 // Texto del temario: [título, epígrafe, de dónde, cuerpo, si es nuestro]. En el cuerpo, {subrayado} y ~plegado~ (sale con «Ver el párrafo entero»).
 const TEXTOS=new Map();
 function hojaTexto([t,ep,de,x,nuestro]){
-  const p=l=>{const m=/^~([^~]*)~$/.exec(l),h=esc(m?m[1]:l).replace(/\{/g,'<mark>').replace(/\}/g,'</mark>');return m?`<p class="mas">${h}</p>`:`<p${l.includes('{')?' class="cl"':''}>${h.replace(/~([^~]*)~/g,'<i class="el">[…]</i><span class="mas">$1</span>')}</p>`};
-  hoja('Temario: '+t,(el,d)=>{d.tabIndex=-1;d.focus();el.className='te-h';el.innerHTML=`<h3${t.length>12?' class="la"':''}>${esc(t)}</h3>${ep?`<p class="ep">${esc(ep)}</p>`:''}<p class="de">${esc(de)}</p><div class="cu">${x.split('\n').map(p).join('')}</div>${x.includes('~')?'<button type="button" class="en">Ver el párrafo entero</button>':''}${nuestro?'<p class="no">Explicado con nuestras palabras.</p>':''}`;
+  const p=l=>{const m=/^~([^~]*)~$/.exec(l),h=marcas(m?m[1]:l);return m?`<p class="mas">${h}</p>`:`<p${l.includes('{')?' class="cl"':''}>${h.replace(/~([^~]*)~/g,'<i class="el">[…]</i><span class="mas">$1</span>')}</p>`};
+  hoja('Temario: '+t,(el,d)=>{d.tabIndex=-1;d.focus();el.className='te-h';el.innerHTML=`${cabTexto(t,ep,de)}<div class="cu">${x.split('\n').map(p).join('')}</div>${x.includes('~')?'<button type="button" class="en">Ver el párrafo entero</button>':''}${nuestro?'<p class="no">Explicado con nuestras palabras.</p>':''}`;
     const b=el.querySelector('.en');if(b)b.onclick=()=>{el.querySelector('.cu').classList.add('todo');b.remove()}})}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-te]');if(!b||b.ariaBusy==='true')return;const id=+b.dataset.te;
   if(TEXTOS.has(id))return hojaTexto(TEXTOS.get(id));
   b.ariaBusy='true';
   try{const r=await testApi('/texto',{id});if(r.texto){TEXTOS.set(id,r.texto);hojaTexto(r.texto)}
-    else hoja('Ver en el temario',(el,d)=>{el.className='te-h';el.innerHTML='<h3 class="la">Ya has visto el de hoy</h3><p class="de" style="font-size:17px;margin-top:12px">Mañana puedes abrir otro. Con la suscripción lo tienes en todas las preguntas.</p><button type="button" class="btn" style="margin-top:20px">Ver suscripción</button>';el.querySelector('.btn').onclick=()=>{d.close();abreSus('test')}})}
+    else hojaGastado(r.gastado)}
   catch(x){aviso(x.estado?x.message:'Sin conexión: inténtalo en un momento')}
   finally{b.ariaBusy='false'}});
 

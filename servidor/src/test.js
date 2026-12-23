@@ -8,7 +8,8 @@ import { lunes } from './comunidad.js';
 export const TOPE_RAP = 600;   // rápidas al día por persona
 export const TOPE = 300;   // preguntas al día por persona: estudiar cabe de sobra; llevarse el banco entero, no
 export const TOPE_TEXTOS = 300;   // textos del temario al día por persona, cuando los tiene todos
-export const TEXTO_LIMITE = '2027-01-02';   // desde este día, quien no paga abre uno al día (Pedro, 23/12); la misma fecha, en index.html
+export const TEXTO_LIMITE = '2027-01-02';   // desde este día, y solo si ya se puede pagar, quien no paga abre uno al día (Pedro, 23/12); la misma fecha, en index.html
+const seVende = env => /^[sr]k_live_/.test(env.STRIPE_SECRET || '');   // la clave de Stripe es la real: así el límite empieza solo al abrir los cobros
 const DEMO = new Set(Object.values(TEMA).flat());
 const NO_VIAJAN = ['src', 'dt', 'tq', 'ta', 'o4', 'int', 'ex', 'dib', 'ded', 'apl'];
 const dias = fecha => Math.round(Date.parse(fecha + 'T00:00:00Z') / 864e5);
@@ -56,9 +57,9 @@ async function demo(env, b, fecha, ahora) {
 }
 
 // «Ver en el temario»: quien paga (Test o Tarjetas), en todas. Las de la demo, siempre y a cualquiera. Quien no paga, en todas hasta TEXTO_LIMITE y luego
-// una al día (Pedro, 23/12). La misma se puede volver a abrir.
-async function texto(db, y, id, fecha, ahora) {
-  if (!Number.isInteger(id)) throw new Fallo(400, 'Falta la pregunta.');
+// una al día (Pedro, 23/12). La misma se puede volver a abrir. Gastada, solo viaja la frase subrayada: el resto del párrafo no sale del servidor.
+async function texto(env, y, id, fecha, ahora) {
+  const db = env.DB; if (!Number.isInteger(id)) throw new Fallo(400, 'Falta la pregunta.');
   // El texto lleva la respuesta: el de una pregunta de Hoy, solo tras responderla; el de una que aún no ha salido, nunca.
   if (await db.prepare('SELECT 1 AS si FROM plan p, json_each(p.ids) e WHERE p.fecha >= ?1 AND e.value = ?2').bind(fecha, id).first()
     && !await db.prepare('SELECT 1 AS si FROM dia_resp WHERE pid = ?1 AND dia = ?3 AND id = ?2').bind(y.pid, id, fecha).first()) throw new Fallo(403, 'Primero hay que responder la pregunta.');
@@ -66,12 +67,13 @@ async function texto(db, y, id, fecha, ahora) {
   if (DEMO.has(id)) return { texto: JSON.parse(r.j) };
   const test = await acceso(db, y, 'test', ahora);
   if (id >= 900000 && !test.dueno) throw new Fallo(404, 'Esta pregunta aún no tiene texto.');   // la Comunidad de Madrid, oculta
-  const todas = fecha < TEXTO_LIMITE || test.puede || (await acceso(db, y, 'mazos', ahora)).puede;
+  const todas = fecha < TEXTO_LIMITE || !seVende(env) || test.puede || (await acceso(db, y, 'mazos', ahora)).puede;
   // Una sola orden: dos toques a la vez no abren dos.
   const ok = await db.prepare(`INSERT INTO textos_vistos (pid, dia, id, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT (pid) DO UPDATE SET n = CASE WHEN dia = excluded.dia THEN n ELSE 0 END + (dia <> excluded.dia OR id <> excluded.id), dia = excluded.dia, id = excluded.id
     WHERE dia <> excluded.dia OR id = excluded.id OR n < ?4 RETURNING n`).bind(y.pid, fecha, id, todas ? TOPE_TEXTOS : 1).first();
   if (!ok && todas) throw new Fallo(429, 'Has llegado al máximo de hoy. Mañana puedes seguir.');
-  return ok ? { texto: JSON.parse(r.j) } : { gastado: true };
+  const x = JSON.parse(r.j); if (ok) return { texto: x };
+  return { gastado: [x[0], x[1], x[2], (x[3].match(/\{[^}]*\}/g) || []).join(' […] ').replace(/~/g, '')] };
 }
 
 export async function atenderTest(req, env, { fecha, ahora, responder }) {
@@ -85,7 +87,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       await apuntaDemo(db, y.pid, 'test', fecha);
       return responder({ preguntas });
     }
-    if (req.method === 'POST' && ruta === '/texto') return responder(await texto(db, y, b.id, fecha, ahora));
+    if (req.method === 'POST' && ruta === '/texto') return responder(await texto(env, y, b.id, fecha, ahora));
     // La Comunidad de Madrid (opo: 'bcm') está oculta: solo la abre el dueño (Pedro, 23/12/2026).
     const opo = (req.method === 'POST' ? b.opo : url.searchParams.get('opo')) === 'bcm' ? 'bcm' : 'madrid', examen = EXAMENES[opo], cual = t => (opo === 'bcm' ? 'bcm-' + t : t);
     const { dueno, puede: tiene } = await acceso(db, y, 'test', ahora, ruta === ''), puede = opo === 'bcm' ? dueno : tiene;
