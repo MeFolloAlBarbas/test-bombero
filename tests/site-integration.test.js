@@ -14,9 +14,8 @@ test('Monkey es la pestaña #tarjetas y el repaso de las preguntas (fallos, erra
   assert.match(html,/const REPASO=\[\['tj','Fallos','Fallo'\],\['err','Erratas','Errata'\],\['par',/);
   assert.match(html,/h\.startsWith\('repaso'\)/);
   assert.match(html,/import\('\.\/monkey\/main\.js(\?v=\d+)?'\)/);
-  // El glosario se quitó el 22/12: Parecidos lleva sus palabras y el corrector de Monkey, las técnicas.
+  // El glosario se quitó el 22/12: Parecidos lleva sus palabras.
   const lab=JSON.parse(read('laboratorio.json'));assert.ok(lab.par.every(p=>p.v.length&&p.v.every(([a])=>a.length)));
-  assert.ok(read('monkey/spell/tecnicas.txt').split(' ').length>3000);
 });
 
 test('la integración reutiliza la identidad existente y mantiene el CSS modular',()=>{
@@ -90,7 +89,7 @@ test('Monkey registra el mismo Service Worker existente para habilitar la caché
 test('Monkey va por apartados, los mismos en la fila del móvil y en el menú lateral, sin «Herramientas» (Pedro, 22/12)',()=>{
   const main=read('monkey/main.js'),lista=(t,n)=>[...new RegExp(`const ${n}=\\[(.*)\\];`).exec(t)[1].matchAll(/\['(\w+)'/g)].map(m=>m[1]);
   assert.deepEqual(lista(main,'SECS'),['library','search','tarjetas','plan','statistics','settings']);assert.deepEqual(lista(read('index.html'),'MK_LAT'),lista(main,'SECS'));
-  assert.doesNotMatch(main,/tools-menu/);assert.match(main,/function tarjetasHTML.*\n.*'create-card'.*'create-deck'.*'import'.*'spell-review'.*'mnemo'/);
+  assert.doesNotMatch(main,/tools-menu/);assert.match(main,/function tarjetasHTML.*\n.*'create-card'.*'create-deck'.*'import'.*'mnemo'/);
   assert.match(main,/data-action="save-card"/);
   assert.match(main,/prepareNoteEdit\(/);
 });
@@ -293,49 +292,11 @@ test('la tarjeta abierta desde Buscar se edita con E igual que en el estudio',()
   assert.match(m,/\(view==='study'\|\|view==='card'\)&&editing/,'Salir mientras se edita una tarjeta también avisa');
   assert.match(m,/storePastedImage\(new Uint8Array\(e\.data\.monkeyPasteImage\),view==='card'\?previewCard/,'Pegar una imagen usa la tarjeta abierta');
 });
-test('el autocorrector local tiene botón visible, Ctrl+7, revisión y guardado sin reiniciar repasos',()=>{
-  const m=read('monkey/main.js'),sw=read('firebase-messaging-sw.js'),priv=read('privacidad.html');
-  assert.match(m,/from '\.\/spell\.js\?v=\d+'/);
-  assert.match(m,/Ctrl\+7 ortografía/);
-  assert.match(m,/data-action="spell-editor"[^>]*>(?:\$\{ICON\.spell\})?(?:<span>)?Corregir ortografía/);
-  assert.match(m,/'spell-review',ICON.spell,'Revisar ortografía'/);
-  assert.match(m,/if\(mk&&e\.key==='7'\)/,'Ctrl+7 también funciona dentro de la tarjeta editable');
-  assert.match(m,/monkeySpellRequest/,'El botón del editor en línea pide el texto al iframe');
-  assert.match(m,/if\(view==='spell'\)v\.innerHTML=spellReviewHTML\(\)/);
-  assert.match(m,/type:'edit-note',[^\n]{0,160}spell:true,batch:/,'Guardar una corrección usa el flujo atómico de notas');
-  assert.ok(sw.includes("'monkey/spell.js'"));
-  assert.ok(sw.includes("'monkey/vendor/typo/typo.mjs'"));
-  assert.match(sw,/woff2\?\|aff\|dic/,'El diccionario se guarda en la caché al usarlo por primera vez');
-  assert.ok(fs.existsSync(path.join(root,'monkey/spell/es_ES.aff')));
-  assert.ok(fs.existsSync(path.join(root,'monkey/spell/es_ES.dic')));
-  assert.match(priv,/Typo\.js/);
-  assert.match(priv,/LibreOffice\/Apache OpenOffice/);
-  assert.match(priv,/no se envía a ningún servicio externo/);
-});
-test('la ortografía no se avisa al estudiar; se revisa toda la colección en un worker',()=>{
+test('Monkey ya no lleva corrector propio, pero el del navegador sigue activo al escribir (Pedro, 23/12)',()=>{
   const m=read('monkey/main.js');
-  assert.doesNotMatch(m,/study-spell/,'fuera el botón de la tarjeta (Pedro, 17/12)');
-  assert.match(m,/data-action="spell-review"/);
-  assert.match(m,/new Worker\(spellWorkerUrl\(\),\{type:'module'\}\)/,'El análisis no debe bloquear la pantalla');
-  assert.match(m,/function analyzeManyInSpellWorker\(/);
-  assert.ok(fs.existsSync(path.join(root,'monkey/spell-worker.js')));
-});
-test('la revisión ortográfica corrige varias palabras de una vez y se deshace junto',()=>{
-  const m=read('monkey/main.js');
-  assert.match(m,/function spellGroups\(/);
-  assert.match(m,/data-action="spell-fix-all"/);
-  assert.match(m,/fixSpellGroups\(spellGroups\(\)\.filter\(g=>g\.safe\)\)/,'«Corregir todas» solo toca las seguras');
-  assert.match(m,/data-action="spell-undo-fix"/);
-  assert.match(m,/type:'edit-batch'/);
-});
-test('la revisión distingue correcciones seguras de dudas y también revisa las seguras',()=>{
-  const m=read('monkey/main.js');
-  const start=m.indexOf('function spellScanCard'),end=m.indexOf('\n',start),fn=m.slice(start,end);
-  assert.match(fn,/spellAllIssues/,'La revisión global no se limita a las dudas ambiguas');
-  assert.doesNotMatch(fn,/result\.pending/);
-  assert.match(m,/lista\('Corrección segura',si/);
-  assert.match(m,/lista\('Para decidir',no\)/);
-  assert.match(m,/Quitar palabra repetida/);
+  assert.doesNotMatch(m,/spell-|spell\.js|Ctrl\+7/);assert.doesNotMatch(read('firebase-messaging-sw.js'),/spell|typo/);assert.doesNotMatch(read('privacidad.html'),/Typo\.js/);
+  assert.match(m,/contenteditable="true" spellcheck="true"/);assert.match(m,/f\.spellcheck=true/);
+  assert.match(m,/u\.type==='edit-batch'/,'lo corregido antes de quitarlo aún se puede deshacer');
 });
 test('la web enlaza Privacidad y se presenta bien al compartir',()=>{
   const html=read('index.html');
