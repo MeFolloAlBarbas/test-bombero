@@ -58,15 +58,18 @@ export function crear(h){
     if(sigue){if(!x.tm)faltan.forEach(t=>pon(t,x))}else{const L=[...x.w.querySelectorAll('.quikchat-message')],pone=()=>{x.tm=0;if(ab!==x)return;x.w.querySelectorAll('.quikchat-message').forEach(e=>e.remove());x.m.forEach(t=>pon(t,x))};
       // Lo anterior se desvanece y queda solo la respuesta; si en esos 200 ms llega algo más, sale todo junto al acabar.
       if(L.length&&!matchMedia('(prefers-reduced-motion:reduce)').matches){L.forEach(e=>e.classList.add('va'));clearTimeout(x.tm);x.tm=setTimeout(pone,200)}else pone()}
-    const lleno=v.de===yo&&v.m.length>=TOPE;x.tx.disabled=x.b.disabled=lleno||!!x.envia;x.tx.placeholder=lleno?'Espera su respuesta':'Mensaje'}
+    const lleno=v.de===yo&&v.m.length>=TOPE;x.tx.disabled=lleno;x.b.disabled=lleno||!!x.envia;x.tx.placeholder=lleno?'Espera su respuesta':'Mensaje'}
   function ponAlDia(){const x=ab;if(!x.Kit)return;pinta();if(document.visibilityState==='visible')visto(x.otro)}
-  async function envia(t){const x=ab;t=t.trim().slice(0,LARGO);if(!t||x.envia)return;x.envia=true;x.b.disabled=true;const antes=de(x.otro);
+  async function envia(t){const x=ab;t=t.trim().slice(0,LARGO);if(!t||x.envia)return;const antes=de(x.otro),m0=mios.get(x.otro),s0=suyos.get(x.otro);let ya;try{ya={...turno(antes,yo,x.otro,t),t:Date.now()}}catch(e){return}
+    // Se ve al momento y se guarda a la vez; si no se puede, se quita y el texto vuelve a la caja.
+    x.envia=true;suyos.delete(x.otro);mios.set(x.otro,ya);x.tx.value='';x.tx.style.height='';pinta();
     try{const {fs,db}=h.nube(),r=ref(x.otro);let hay=null;
       // Con transacción: si el otro ha escrito justo antes, su mensaje no se pierde; se enseña y lo tuyo se queda en la caja.
       const n=await fs.runTransaction(db,async tr=>{const d=await tr.get(r);hay=d.exists()?d.data():null;if(hay&&!mismo(hay,antes))throw Error('cambio');const n=turno(hay,yo,x.otro,t);tr.set(r,{...n,t:fs.serverTimestamp()});return n})
         .catch(e=>{if(e.message==='cambio')(hay.de===yo?mios:suyos).set(x.otro,{...hay,t:ms(hay.t)});throw e});
-      suyos.delete(x.otro);mios.set(x.otro,{...n,t:Date.now()});x.tx.value='';x.tx.style.height='';
-    }catch(e){h.aviso(e.message==='cambio'?'Hay un mensaje nuevo. Léelo antes de enviar.':'No se ha enviado. Inténtalo otra vez.')}
+      suyos.delete(x.otro);mios.set(x.otro,{...n,t:Date.now()});
+    }catch(e){if(mios.get(x.otro)===ya){m0?mios.set(x.otro,m0):mios.delete(x.otro);if(s0&&!suyos.has(x.otro))suyos.set(x.otro,s0)}
+      x.tx.value=x.tx.value?t+'\n'+x.tx.value:t;h.aviso(e.message==='cambio'?'Hay un mensaje nuevo. Léelo antes de enviar.':'No se ha enviado. Inténtalo otra vez.')}
     x.envia=false;if(ab===x){pinta();visto(x.otro);if(!x.tx.disabled)x.tx.focus({preventScroll:true})}avisa()}
   addEventListener('hashchange',cierra);document.addEventListener('visibilitychange',()=>{if(ab&&document.visibilityState==='visible'){visto(ab.otro);avisa()}});
   escucha();return {activa,bocadillo,abre,guarda,coloca,otros};

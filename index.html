@@ -2523,11 +2523,11 @@ async function comClic(e){const foto=e.target.closest('button.cara');if(foto){CO
   if(a==='explica'){if(!COM.exp.delete(p.id))COM.exp.add(p.id);COM.nueva=0;comPinta(p.id);foco('.com-ex');return}
   if(COM.ocup)return;COM.ocup=true;
   if(a==='votar')try{return await comCorazon(p,()=>foco('.com-v button'))}finally{COM.ocup=false}
-  art.setAttribute('aria-busy','true');
+  art.setAttribute('aria-busy','true');b.classList.add('va');b.disabled=true;
   try{const r=await comApi('/'+a,{id:p.id,...(a==='responder'?{o:+b.dataset.o}:a==='denunciar'?{motivo:b.dataset.m}:{})});
     COM.d.preguntas=r.borrada?COM.d.preguntas.filter(x=>x!==p):COM.d.preguntas.map(x=>x===p?r.pregunta:x);if(a==='denunciar')aviso('Denuncia enviada');if(r.borrada){aviso('Pregunta borrada');if(COM.d.mejor?.id===p.id)COM.d.mejor=null}
     COM.nueva=a==='responder'?p.id:0;if(a==='responder')COM.exp.add(p.id),vib(+b.dataset.o===r.pregunta.c?20:[30,40,30]);{const antes=COM.men;COM.men=0;if(r.borrada)comPinta();else comPinta(antes!==p.id&&antes,p.id)}if(a==='responder'){foco('.com-v button');comPuntos(p.id)}}
-  catch(x){art.removeAttribute('aria-busy');aviso(x.message)}finally{COM.ocup=false}}
+  catch(x){art.removeAttribute('aria-busy');b.classList.remove('va');b.disabled=false;aviso(x.message)}finally{COM.ocup=false}}
 async function comunidad(){run=null;homeBtn.hidden=true;if(COM.pid!==PID){COM.d=comCopia();COM.t=0;COM.pid=PID}else if(app.querySelector('.com-f'))return;   // volver a la pestaña no borra lo que se está escribiendo
   if(!app.querySelector('.com')||!COM.d){window.scrollTo(0,0);COM.men=0;COM.exp.clear()}
   if(COM.d)comPinta();
@@ -3006,9 +3006,10 @@ async function answer(o){
     if(k!==madrid().key){app.innerHTML='<p class="empty">Este día ya ha terminado: la pregunta solo se podía responder ese día.</p>';return}
     if((S.daily[k]||{})[h]){go('dia-'+k);return}
     const bs=app.querySelectorAll('#ops .op,#blank');r.va=true;bs.forEach(b=>b.disabled=true);
+    const toc=app.querySelector(o===null?'#blank':`#ops .op[data-o="${o}"]`);toc?.classList.add('va');   // la tocada se marca ya: corregirla tarda lo que tarde el servidor
     let x;try{x=await diaApi('/responder',{dia:k,hora:h,o,...(r.sab?.fromName?{sab:r.sab.fromName}:{})})}
-    catch(e){r.va=false;if(run!==r)return;bs.forEach(b=>b.disabled=false);aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento');return}
-    SOLUCIONES.poner({[q.id]:x.sol});Object.assign(q,x.sol);   // q puede no ser ya la del banco, si se recargó con la pregunta delante
+    catch(e){r.va=false;toc?.classList.remove('va');if(run!==r)return;bs.forEach(b=>b.disabled=false);aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento');return}
+    toc?.classList.remove('va');SOLUCIONES.poner({[q.id]:x.sol});Object.assign(q,x.sol);   // q puede no ser ya la del banco, si se recargó con la pregunta delante
     if(run!==r){if(!(S.daily[k]||{})[h]){S.daily[k]=Object.assign({},S.daily[k],{[h]:x.e});save()}return}   // se salió antes de la contestación: el servidor ya la tiene, aquí también
     {const cw=document.getElementById('cw');if(cw)cw.remove()}
     if(x.ya){S.daily[k]=Object.assign({},S.daily[k],{[h]:x.e});save();aviso('Ya la respondiste en otro dispositivo');go('dia-'+k);return}
