@@ -84,7 +84,7 @@ export function crear(h){
   // salir a medias, en grande (Pedro, 22/12: «no solo si terminan la demo, también si salen a la mitad»).
   const PRECIO='7,90';
   const pago=grande=>grande?`<section class="tt-pg"><h3>Sigue con Test completo</h3><p>Simulacros de ${PREGUNTAS} preguntas como el examen y todas las preguntas por temas, con su explicación.</p><p class="tt-pgp"><b>${PRECIO}&nbsp;€</b> al mes · IVA incluido · Baja cuando quieras</p><button type="button" class="btn" data-paga>Ver planes</button></section>`
-    :`<button type="button" class="tt-pga" data-paga><span>Desbloquear Test completo<small>Simulacros de ${PREGUNTAS} y todas las preguntas por temas</small></span><b>${PRECIO}&nbsp;€/mes</b>${CH}</button>`;
+    :`<button type="button" class="tt-pga" data-paga><span>${window.susAbierta?.()?`Desbloquear Test completo<small>Simulacros de ${PREGUNTAS} y todas las preguntas por temas</small>`:'Test completo<small>A la venta el 1 de enero</small>'}</span><b>${PRECIO}&nbsp;€/mes</b>${CH}</button>`;
   const conPago=()=>$$('[data-paga]').forEach(b=>b.onclick=()=>h.pagar('test'));
   function portadaDemo(){vista='portada';ap='demo';h.lateral(ap);const r=M.demo,probada=!!(r||M.demoFin);
     raiz(`<h2 class="sr">Test</h2>${r?medias(r).replace('</section>','</section>'+pago(true)):`<section class="tt-hr"><div><h3 class="tt-no">20 preguntas<br>de prueba</h3><p class="tt-su">Ves la respuesta y la explicación al contestar</p></div><div class="tt-co"><button type="button" class="btn" id="ttEm">${M.demoFin?'Repetir la demo':'Probar la demo'}</button></div></section>${pago(probada)}`}${examen()}`);

@@ -74,6 +74,8 @@ CREATE TABLE IF NOT EXISTS gastos (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha T
 CREATE INDEX IF NOT EXISTS gastos_fecha ON gastos (fecha);
 -- Renovaciones que no se han podido cobrar (23/12/2026): ref = suscripción de Stripe; desde = cuándo empezó el mes sin pagar (ms). Se borra al cobrarse o al darse de baja.
 CREATE TABLE IF NOT EXISTS impagos (pid TEXT NOT NULL, ref TEXT NOT NULL, desde INTEGER NOT NULL, PRIMARY KEY (pid, ref));
+-- Quién ha pedido que se le avise cuando se abra la venta (23/12/2026). Sin precio cerrado ni compromiso.
+CREATE TABLE IF NOT EXISTS reservas (pid TEXT PRIMARY KEY, producto TEXT NOT NULL, t INTEGER NOT NULL);
 
 -- Demo de Test (22/12/2026): las 20 preguntas fijas, elegidas la primera vez que alguien la pide. Va antes del índice, que tiene que ser lo último del archivo.
 CREATE TABLE IF NOT EXISTS test_demo (id INTEGER PRIMARY KEY, ids TEXT NOT NULL);
