@@ -385,7 +385,7 @@ input:not([type=checkbox]):not([type=radio]):focus{outline:none;border-color:var
 :root:root :is(.te-h,.xp) mark{padding:0;border-radius:0;color:inherit;font-weight:inherit;box-shadow:none;background:linear-gradient(transparent 74%,var(--ro) 74%) no-repeat 0 0/100% 100%}:root:root .xp mark.k{background:none;font-weight:600}
 /* Ver en el temario */
 dialog.sus-d:focus{outline:0}
-dialog.sus-d:has(.te-h){padding:26px 24px max(30px,env(safe-area-inset-bottom));background:var(--surf)}
+dialog.sus-d:has(.te-h){overscroll-behavior:contain;padding:26px 24px max(30px,env(safe-area-inset-bottom));background:var(--surf)}
 .te-h h3{margin:0 44px 0 0;font:300 46px/1.02 var(--bt);letter-spacing:-.035em;text-transform:none;color:var(--ink);text-wrap:balance}.te-h h3.la{font-size:34px;line-height:1.08}
 .te-h .ep{margin:12px 0 0;font:600 17px/1.35 var(--bt);text-wrap:balance}.te-h .de{margin:8px 0 0;font:15px/1.4 var(--bt);color:var(--mut)}.te-h .ep+.de{margin-top:3px}
 .te-h .cu{margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}.te-h .cu p{margin:0;font:16px/1.6 var(--bt);color:var(--mut);text-wrap:pretty}.te-h .cu p+p{margin-top:14px}.te-h .cu .cl{font-size:20px;color:var(--ink)}
@@ -2402,10 +2402,21 @@ function mantener(b,f,ms=1500){let t=null;const mp=b.querySelector('.sus-mp'),tx
 // Fila de la lista del Perfil: nombre a la izquierda y, a la derecha, cómo está.
 const fila=(id,n,v)=>`<button type="button" class="pf-f" id="${id}">${n}<span><span class="pf-v">${v}</span><span aria-hidden="true">›</span></span></button>`;
 const frecNombre=(v=lsGet('push-frec')||'h')=>FRECS.find(f=>f[0]===v)?.[1]||'';
+// «Ver en el temario» se quita deslizándola hacia abajo con el dedo (Pedro, 24/12), si no queda texto por encima. Las demás hojas no: en Sugerencias se perdería lo escrito.
+function bajaCierra(d){let x,y,t,va=null;const dy=e=>Math.max(0,e.changedTouches[0].clientY-y);
+  d.addEventListener('touchstart',e=>{va=d.querySelector('.te-h')&&e.touches.length===1&&d.scrollTop<=0?0:null;({clientX:x,clientY:y}=e.touches[0]);t=e.timeStamp},{passive:true});
+  d.addEventListener('touchmove',e=>{if(va===null)return;const h=e.touches[0].clientY-y;if(!va){if(e.touches.length>1||h<=Math.abs(e.touches[0].clientX-x)||!getSelection().isCollapsed){va=null;return}va=1}
+    e.preventDefault();d.style.translate=`0 ${dy(e)}px`},{passive:false});
+  const suelta=e=>{if(!va)return;va=null;const h=dy(e),quieta=matchMedia('(prefers-reduced-motion:reduce)').matches,cierra=e.type==='touchend'&&(h>110||h>30&&h/(e.timeStamp-t)>.5);d.style.translate='';
+    if(quieta)return cierra&&d.close();const o={duration:cierra?200:240,easing:'cubic-bezier(.2,.8,.3,1)',fill:cierra?'forwards':'none'},a=d.animate({translate:[`0 ${h}px`,cierra?'0 100dvh':'0 0']},o);
+    if(cierra){d.animate({opacity:[1,0]},{...o,pseudoElement:'::backdrop'});a.onfinish=()=>d.close()}};
+  d.addEventListener('touchend',suelta);d.addEventListener('touchcancel',suelta)}
 // Hoja encima de donde se esté: la usan las filas del Perfil y la suscripción desde las demos. pinta(sección, diálogo); alCerrar al quitarla.
 function hoja(nombre,pinta,alCerrar){document.querySelector('dialog.sus-d')?.close();const d=document.createElement('dialog');d.className='sus-d';d.dataset.noswipe='';d.setAttribute('aria-label',nombre);
   d.innerHTML='<button type="button" class="sus-x" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><section class="pf-sus"></section>';
-  d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>{d.remove();alCerrar?.()};d.querySelector('.sus-x').onclick=()=>d.close();document.body.append(d);d.showModal();
+  // Pulsar fuera cierra; el margen de dentro también es el propio diálogo, así que se mira dónde se empezó y dónde se soltó.
+  const fuera=e=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};let desde=false;d.onpointerdown=e=>{desde=fuera(e)};
+  d.onclick=e=>{if(desde&&fuera(e))d.close()};bajaCierra(d);d.onclose=()=>{d.remove();alCerrar?.()};d.querySelector('.sus-x').onclick=()=>d.close();document.body.append(d);d.showModal();
   pinta(d.querySelector('.pf-sus'),d);return d}
 // La suscripción encima de donde se esté (Pedro, 22/12): desde la demo de Test y de Monkey se contrata sin ir al Perfil.
 const abreSus=(producto,alCerrar)=>hoja('Suscripción',el=>pintaSus(FS?FS.prot:lsGet('pid')&&lsGet('prot')===lsGet('pid'),el,producto),alCerrar);
