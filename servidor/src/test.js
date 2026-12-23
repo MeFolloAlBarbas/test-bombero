@@ -7,7 +7,9 @@ import { TEMA, RAP } from './demo.js';
 import { lunes } from './comunidad.js';
 export const TOPE_RAP = 600;   // rápidas al día por persona
 export const TOPE = 300;   // preguntas al día por persona: estudiar cabe de sobra; llevarse el banco entero, no
-export const TOPE_TEXTOS = 300;   // textos del temario al día por persona con suscripción
+export const TOPE_TEXTOS = 300;   // textos del temario al día por persona, cuando los tiene todos
+export const TEXTO_LIMITE = '2027-01-02';   // desde este día, quien no paga abre uno al día (Pedro, 23/12); la misma fecha, en index.html
+const DEMO = new Set(Object.values(TEMA).flat());
 const NO_VIAJAN = ['src', 'dt', 'tq', 'ta', 'o4', 'int', 'ex', 'dib', 'ded', 'apl'];
 const dias = fecha => Math.round(Date.parse(fecha + 'T00:00:00Z') / 864e5);
 
@@ -48,23 +50,27 @@ async function demo(env, b, fecha, ahora) {
   const { tema, vale } = await porTemaDe(env, fecha, ahora);
   const ids = fijas(TEMAS.filter(t => temas.includes(t)).map(t => F[t].filter(id => vale.has(id))), CUANTAS_DEMO(temas.length, rap));
   const r = await env.DB.prepare(`SELECT id, j FROM ${rap ? 'rapidas' : 'preguntas'} WHERE id IN (SELECT value FROM json_each(?1))`).bind(JSON.stringify(ids)).all(), de = new Map(r.results.map(x => [x.id, JSON.parse(x.j)]));
-  const L = ids.filter(id => de.has(id)).map(id => { const q = de.get(id), t = tema.get(id); if (rap) return { id, t, q: q.q, o: q.o, c: q.c }; for (const k of NO_VIAJAN) delete q[k]; return { ...q, t }; });
+  const L = ids.filter(id => de.has(id)).map(id => { const q = de.get(id), t = tema.get(id); if (rap) return { id, t, q: q.q, o: q.o, c: q.c }; for (const k of NO_VIAJAN) delete q[k]; if (q.te) q.te[2] = 1; return { ...q, t }; });   // te[2]: su texto se abre siempre
   if (!L.length) throw new Fallo(404, 'Todavía no hay preguntas de esos temas.');
   return L;
 }
 
-// «Ver en el temario»: quien paga (Test o Tarjetas), en todas; quien no, una pregunta al día (Pedro, 23/12). La misma se puede volver a abrir.
+// «Ver en el temario»: quien paga (Test o Tarjetas), en todas. Las de la demo, siempre y a cualquiera. Quien no paga, en todas hasta TEXTO_LIMITE y luego
+// una al día (Pedro, 23/12). La misma se puede volver a abrir.
 async function texto(db, y, id, fecha, ahora) {
   if (!Number.isInteger(id)) throw new Fallo(400, 'Falta la pregunta.');
   // El texto lleva la respuesta: el de una pregunta de Hoy, solo tras responderla; el de una que aún no ha salido, nunca.
   if (await db.prepare('SELECT 1 AS si FROM plan p, json_each(p.ids) e WHERE p.fecha >= ?1 AND e.value = ?2').bind(fecha, id).first()
     && !await db.prepare('SELECT 1 AS si FROM dia_resp WHERE pid = ?1 AND dia = ?3 AND id = ?2').bind(y.pid, id, fecha).first()) throw new Fallo(403, 'Primero hay que responder la pregunta.');
   const r = await db.prepare('SELECT j FROM textos WHERE id = ?1').bind(id).first(); if (!r) throw new Fallo(404, 'Esta pregunta aún no tiene texto.');
-  const paga = (await acceso(db, y, 'test', ahora)).puede || (await acceso(db, y, 'mazos', ahora)).puede;
+  if (DEMO.has(id)) return { texto: JSON.parse(r.j) };
+  const test = await acceso(db, y, 'test', ahora);
+  if (id >= 900000 && !test.dueno) throw new Fallo(404, 'Esta pregunta aún no tiene texto.');   // la Comunidad de Madrid, oculta
+  const todas = fecha < TEXTO_LIMITE || test.puede || (await acceso(db, y, 'mazos', ahora)).puede;
   // Una sola orden: dos toques a la vez no abren dos.
   const ok = await db.prepare(`INSERT INTO textos_vistos (pid, dia, id, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT (pid) DO UPDATE SET n = CASE WHEN dia = excluded.dia THEN n ELSE 0 END + (dia <> excluded.dia OR id <> excluded.id), dia = excluded.dia, id = excluded.id
-    WHERE dia <> excluded.dia OR id = excluded.id OR n < ?4 RETURNING n`).bind(y.pid, fecha, id, paga ? TOPE_TEXTOS : 1).first();
-  if (!ok && paga) throw new Fallo(429, 'Has llegado al máximo de hoy. Mañana puedes seguir.');
+    WHERE dia <> excluded.dia OR id = excluded.id OR n < ?4 RETURNING n`).bind(y.pid, fecha, id, todas ? TOPE_TEXTOS : 1).first();
+  if (!ok && todas) throw new Fallo(429, 'Has llegado al máximo de hoy. Mañana puedes seguir.');
   return ok ? { texto: JSON.parse(r.j) } : { gastado: true };
 }
 

@@ -1,7 +1,7 @@
 // Pestaña Test: reglas (test-reglas.js), servidor (servidor/src/test.js, con SQLite real y Firebase simulado) y sus puntos para la carta.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';
 import '../progreso.js';import '../cartas.js';
-import srv from '../servidor/src/index.js';import {TOPE,TOPE_RAP} from '../servidor/src/test.js';import {TEMA,RAP} from '../servidor/src/demo.js';
+import srv from '../servidor/src/index.js';import {TOPE,TOPE_RAP,TEXTO_LIMITE} from '../servidor/src/test.js';import {TEMA,RAP} from '../servidor/src/demo.js';
 import {EXAMENES,BLOQUES,TEMAS,EN_ESPERA,CUANTAS,temaDe,reservada,cola,elegir,corregir,puntua,flojos} from '../test-reglas.js';
 
 test('el reparto suma 90 y lleva todos los temas del banco',()=>{
@@ -127,14 +127,18 @@ test('ranking de la Comunidad de Madrid: solo su Test, por semanas, y repetir no
   mete('p9','bcm-tema','2026-12-14',15,3,15);mete('p9','bcm-sim','2026-12-18',10,1,4);mete('p1','bcm-tema','2026-12-13',9,0,9);mete('p1','bcm-tema','2026-12-06',9,0,9);mete('p1','tema','2026-12-18',20,0,20);
   const r=await G(9,'&opo=bcm'),de=id=>r.filas.find(f=>f.id===id);assert.equal(r.sem,'2026-12-14');assert.deepEqual(de('p9').w,{'2026-12-14':{neta:17.67,resp:29,ok:25}});assert.deepEqual(de('p1').w,{'2026-12-07':{neta:9,resp:9,ok:9}});});
 
-test('ver en el temario: quien paga, en todas; quien no, una al día; nunca el de una de Hoy sin responder',async()=>{
+test('ver en el temario: quien paga, en todas; quien no, en todas hasta el 1 de enero y luego una al día; la demo, siempre; nunca el de una de Hoy sin responder',async()=>{
   const libre=[id-20,id-21,id-22];for(const x of [...libre,hoy,manana])sq.prepare('INSERT INTO textos VALUES (?,?)').run(x,JSON.stringify(['Art. '+x,'','Ley','{Uno}.',0]));
   for(const t of ['test_acceso','maz_acceso','licencias'])sq.exec(`DELETE FROM ${t} WHERE pid='p2'`);
-  const T=AHORA,ver=(n,x,est,t=T)=>pide(n,'/texto',{id:x},t,est),art=async(...a)=>(await ver(...a)).texto?.[0];
+  const T=Date.parse(TEXTO_LIMITE+'T00:30:00+01:00'),ver=(n,x,est,t=T)=>pide(n,'/texto',{id:x},t,est),art=async(...a)=>(await ver(...a)).texto?.[0],D=TEMA.ACS.slice(0,3),com=901001;
+  for(const x of [...D,com])sq.prepare('INSERT INTO textos VALUES (?,?)').run(x,JSON.stringify(['Art. '+x,'','Ley','{Uno}.',0]));
+  for(const x of libre)assert.equal(await art(2,x,200,T-36e5),'Art. '+x,'el 1 de enero, todos en todas');
+  await ver(2,com,404,T-36e5);await ver(2,com,404);
   assert.equal(await art(2,libre[0]),'Art. '+libre[0]);assert.deepEqual(await ver(2,libre[1]),{gastado:true},'la segunda del día, no');assert.equal(await art(2,libre[0]),'Art. '+libre[0],'la misma se puede volver a abrir');
+  for(const x of D)assert.equal(await art(2,x),'Art. '+x,'la demo, siempre');assert.equal(await art(2,libre[0]),'Art. '+libre[0],'y no gasta la del día');
   assert.equal(await art(2,libre[1],200,T+DIA),'Art. '+libre[1],'mañana, otra');
   for(const x of libre)assert.equal(await art(9,x),'Art. '+x,'quien tiene acceso, todas');
   sq.exec("INSERT INTO licencias VALUES ('p2','mazos',9e15,NULL)");for(const x of libre)assert.equal(await art(2,x,200,T+DIA),'Art. '+x,'quien paga Tarjetas también');sq.exec("DELETE FROM licencias WHERE pid='p2'");
-  await ver(9,hoy,403);await ver(9,manana,403);await ver(9,999999,404);await ver(9,'1',400);
-  sq.prepare("INSERT INTO dia_resp (pid, dia, hora, id, a, t) VALUES ('p9','2026-12-18',9,?,0,1)").run(hoy);assert.equal(await art(9,hoy),'Art. '+hoy,'ya respondida');sq.exec("DELETE FROM dia_resp WHERE pid='p9'");
+  await ver(9,hoy,403,AHORA);await ver(9,manana,403,AHORA);await ver(9,999999,404);await ver(9,'1',400);
+  sq.prepare("INSERT INTO dia_resp (pid, dia, hora, id, a, t) VALUES ('p9','2026-12-18',9,?,0,1)").run(hoy);assert.equal(await art(9,hoy,200,AHORA),'Art. '+hoy,'ya respondida');sq.exec("DELETE FROM dia_resp WHERE pid='p9'");
 });
