@@ -9,7 +9,7 @@
    "tipo": "principal",
    "tarjetas": 389,
    "actualizado": "2026-12-23",
-   "version": "1.1",
+   "version": "1.2",
    "id": "1796064200011",
    "opo": "bcm"
   },
@@ -21,7 +21,7 @@
    "tipo": "principal",
    "tarjetas": 263,
    "actualizado": "2026-12-23",
-   "version": "1.1",
+   "version": "1.2",
    "id": "1796064200021",
    "opo": "bcm"
   },
@@ -33,7 +33,7 @@
    "tipo": "principal",
    "tarjetas": 272,
    "actualizado": "2026-12-23",
-   "version": "1.1",
+   "version": "1.2",
    "id": "1796064200031",
    "opo": "bcm"
   },
@@ -81,7 +81,7 @@
    "tipo": "principal",
    "tarjetas": 201,
    "actualizado": "2026-12-23",
-   "version": "1.1",
+   "version": "1.2",
    "id": "1796064200071",
    "opo": "bcm"
   },
@@ -249,7 +249,7 @@
    "tipo": "principal",
    "tarjetas": 98,
    "actualizado": "2026-12-23",
-   "version": "1.1",
+   "version": "1.2",
    "id": "1796064200201",
    "opo": "bcm"
   },
