@@ -1,7 +1,7 @@
 // Pestaña Test: reglas (test-reglas.js), servidor (servidor/src/test.js, con SQLite real y Firebase simulado) y sus puntos para la carta.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';
 import '../progreso.js';import '../cartas.js';
-import srv from '../servidor/src/index.js';import {TOPE,TOPE_RAP} from '../servidor/src/test.js';
+import srv from '../servidor/src/index.js';import {TOPE,TOPE_RAP} from '../servidor/src/test.js';import {TEMA,RAP} from '../servidor/src/demo.js';
 import {BLOQUES,TEMAS,EN_ESPERA,CUANTAS,temaDe,reservada,cola,elegir,corregir,puntua,flojos} from '../test-reglas.js';
 
 test('el reparto suma 90 y lleva todos los temas del banco',()=>{
@@ -99,8 +99,13 @@ test('servidor: las rápidas no adelantan Hoy ni el desempate; primero las nueva
   const m=await pide(9,'/rapidas',{temas:[],n:25},T);assert.ok(new Set(m.preguntas.map(q=>q.t)).size>20,'sin elegir tema, de todos');assert.ok(!ids(m).includes(fuera)&&!ids(m).includes(especial));
   for(const x of [{temas:['Inventado'],n:25},{temas:[],n:10}])await pide(9,'/rapidas',x,T,400);for(const v of [{},{a:1},{1:2},[1]])await pide(9,'/rapidas/vistas',{v},T,400);await pide(3,'/rapidas',{temas:[],n:25},T,403).catch(()=>{});
   for(let i=0;i<TOPE_RAP/50;i++)await pide(1,'/rapidas',{temas:[],n:50},T);await pide(1,'/rapidas',{temas:[],n:25},T,429);await pide(1,'/rapidas',{temas:[],n:25},T+DIA);});
-test('servidor: la demo son 20 fijas, iguales para todos y sin acceso, con su solución; nunca las de Hoy pendientes ni la reserva',async()=>{
-  const a=await pide(2,'/demo'),b=await pide(1,'/demo');assert.equal(a.preguntas.length,20);assert.deepEqual(ids(a),ids(b),'las mismas para todos y cada vez');
-  const q=a.preguntas[0];assert.ok('c' in q&&'porque' in q,'van con la solución');assert.ok(!('src' in q)&&!('o4' in q));
-  for(const x of a.preguntas)assert.ok(![especial,manana,hoy,fuera].includes(x.id)&&x.id%3!==0||x.id===ayer,x.id);
-  assert.ok(new Set(a.preguntas.map(x=>x.t)).size>=10,'repartidas por temas');});
+test('servidor: la demo da las elegidas, 10 por tema, las mismas para todos y sin acceso, y no apunta nada',async()=>{
+  for(const F of [TEMA,RAP]){assert.deepEqual(Object.keys(F),TEMAS);const L=Object.values(F).flat();assert.equal(L.length,new Set(L).size);for(const t of TEMAS)assert.equal(F[t].length,t==='Estatuto CAM'?(F===TEMA?8:5):10,t);}
+  for(const [F,tabla] of [[TEMA,'preguntas'],[RAP,'rapidas']])for(const t of TEMAS)for(const id of F[t]){const j=JSON.stringify({id,t,q:`Q${id}`,o:['a','b','c'],c:1,porque:'x',src:{m:''},o4:'d'});sq.prepare('INSERT OR REPLACE INTO preguntas VALUES (?,?)').run(id,j);if(tabla==='rapidas')sq.prepare('INSERT OR REPLACE INTO rapidas VALUES (?,?)').run(id,j);}
+  sq.exec('DELETE FROM indice');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));const T=AHORA+90*DIA,cuanto=()=>['test_tandas','test_vistas','rap_vistas'].map(t=>JSON.stringify(sq.prepare(`SELECT * FROM ${t}`).all())),antes=cuanto();
+  for(const [tipo,F] of [['tema',TEMA],['rap',RAP]]){for(const p of [1,2])assert.deepEqual(new Set(ids(await pide(p,'/demo',{tipo,temas:['EPI']},T))),new Set(F.EPI));
+    const v=await pide(2,'/demo',{tipo,temas:['EPI','ACS','PRL']},T);assert.equal(v.preguntas.length,tipo==='rap'?25:20);for(const q of v.preguntas)assert.ok(['EPI','ACS','PRL'].includes(q.t)&&F[q.t].includes(q.id));
+    assert.equal((await pide(2,'/demo',{tipo,temas:TEMAS},T)).preguntas.length,tipo==='rap'?25:20);const q=v.preguntas[0];assert.ok('c' in q&&!('src' in q)&&!('o4' in q),'con la solución y sin lo que no viaja');
+    for(const temas of [[],['Inventado'],'EPI'])await pide(2,'/demo',{tipo,temas},T,400);}
+  await pide(2,'/demo',{tipo:'sim',temas:['EPI']},T,400);assert.deepEqual(cuanto(),antes,'ni tandas, ni vistas, ni puntos');
+  sq.prepare('INSERT INTO plan (fecha, ids) VALUES (?,?)').run('2030-01-01',JSON.stringify([TEMA.EPI[0]]));assert.deepEqual(new Set(ids(await pide(2,'/demo',{tipo:'tema',temas:['EPI']},T+DIA))),new Set(TEMA.EPI.slice(1)),'la que está guardada para Hoy no sale');});

@@ -119,7 +119,7 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
       const tris = Array.from({ length: tri }, (_, i) => { const de = inicioMesMadrid(anio, i * 3 + 1), a = i === 3 ? fin : inicioMesMadrid(anio, i * 3 + 4); return sumar(L.filter(x => x.created * 1000 >= de && x.created * 1000 < a)); });
       const G = (await db.prepare('SELECT id, fecha, concepto, base, iva FROM gastos WHERE fecha >= ?1 AND fecha <= ?2 ORDER BY fecha, id').bind(`${anio}-01-01`, `${anio}-${String(tri * 3).padStart(2, '0')}-31`).all()).results
         .map(g => ({ ...g, tri: Math.ceil(+g.fecha.slice(5, 7) / 3) }));
-      return responder({ trimestre: tris.at(-1), ...modelos(tris, G), gastos: G.filter(g => g.tri === tri) });
+      return responder({ trimestre: tris.at(-1), ...modelos(tris, G), gastos: G.filter(g => g.tri === tri), reservas: (await db.prepare('SELECT producto, COUNT(*) AS n FROM reservas GROUP BY producto').all()).results });
     }
     if (ruta === '/gasto' && req.method === 'POST') {
       if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');
@@ -137,9 +137,15 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
     if (ruta === '' && req.method === 'GET') {
       const L = (await db.prepare('SELECT producto, hasta, ref FROM licencias WHERE pid = ?1').bind(y.pid).all()).results, debe = await impago(db, y.pid);
       const refs = debe ? (await db.prepare('SELECT ref FROM impagos WHERE pid = ?1').bind(y.pid).all()).results.map(x => x.ref) : [];
-      return responder({ licencias: L.filter(l => l.hasta > ahora || refs.includes(l.ref)).map(({ producto, hasta }) => ({ producto, hasta })), cliente: !!await cliente(), impago: debe });   // con un cobro sin pagar, la suscripción sigue ahí aunque esté cortada
+      return responder({ licencias: L.filter(l => l.hasta > ahora || refs.includes(l.ref)).map(({ producto, hasta }) => ({ producto, hasta })), cliente: !!await cliente(), impago: debe, reserva: (await db.prepare('SELECT producto FROM reservas WHERE pid = ?1').bind(y.pid).first())?.producto || null });   // con un cobro sin pagar, la suscripción sigue ahí aunque esté cortada
     }
     if (req.method !== 'POST') throw new Fallo(404, 'no encontrado');
+    if (ruta === '/reservar') {   // producto: null la quita
+      if (b.producto === null) await db.prepare('DELETE FROM reservas WHERE pid = ?1').bind(y.pid).run();
+      else if (!PRECIO[b.producto]) throw new Fallo(400, 'Elige qué te interesa.');
+      else await db.prepare('INSERT INTO reservas (pid, producto, t) VALUES (?1, ?2, ?3) ON CONFLICT (pid) DO UPDATE SET producto = ?2').bind(y.pid, b.producto, ahora).run();
+      return responder({ ok: true });
+    }
     if (ruta === '/empezar') {
       if (!PRECIO[b.producto]) throw new Fallo(400, 'Elige qué quieres contratar.');
       if (b.acepto !== true) throw new Fallo(400, 'Marca la casilla para empezar ya.');

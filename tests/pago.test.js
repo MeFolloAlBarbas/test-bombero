@@ -97,6 +97,14 @@ test('si falla la renovación: 14 días con acceso y luego se corta; otro mes si
   await aviso({ type: 'customer.subscription.deleted', data: { object: sub('canceled') } }); assert.deepEqual([(await pide(1, '')).licencias, (await pide(1, '')).impago], [[], undefined]);
 });
 
+test('avisarme de la venta: una por persona, se cambia y se quita; no da acceso', async () => {
+  assert.equal((await pide(2, '/reservar', { producto: 'otro' })).estado, 400);
+  await pide(2, '/reservar', { producto: 'test' }); await pide(2, '/reservar', { producto: 'ambos' });
+  const r = await pide(2, ''); assert.equal(r.reserva, 'ambos'); assert.deepEqual(r.licencias, []);
+  assert.equal(sq.prepare('SELECT COUNT(*) n FROM reservas').get().n, 1); assert.equal((await pide(1, '')).reserva, null, 'la de otro no se ve');
+  await pide(2, '/reservar', { producto: null }); assert.equal((await pide(2, '')).reserva, null);
+});
+
 test('desistir corta la suscripción y queda apuntado', async () => {
   await aviso({ type: 'customer.subscription.created', data: { object: sub('active') } });
   const r = await pide(1, '/desistir', {}); assert.deepEqual((await pide(1, '')).licencias, [], 'al momento, sin esperar al aviso');

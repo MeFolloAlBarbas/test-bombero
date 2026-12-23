@@ -2,7 +2,8 @@
 // y recuerda qué ha visto cada uno. Las de Hoy que aún no han salido, y la reserva para Hoy, no se dan nunca.
 import { Fallo, quien } from './persona.js';
 import { acceso, darAcceso, impago } from './acceso.js';
-import { TEMAS, PREGUNTAS, CUANTAS, temaDe, reservada, CUANTAS_RAP, elegir, corregir, puntua } from '../../test-reglas.js';
+import { TEMAS, PREGUNTAS, CUANTAS, temaDe, reservada, CUANTAS_RAP, CUANTAS_DEMO, elegir, corregir, puntua } from '../../test-reglas.js';
+import { TEMA, RAP } from './demo.js';
 export const TOPE_RAP = 600;   // rápidas al día por persona
 export const TOPE = 300;   // preguntas al día por persona: estudiar cabe de sobra; llevarse el banco entero, no
 const NO_VIAJAN = ['src', 'dt', 'tq', 'ta', 'o4', 'int', 'ex', 'dib', 'ded', 'apl'];
@@ -16,31 +17,30 @@ export async function porTemaDe(env, fecha, ahora) {
   const [grupos, plan] = await Promise.all([env.DB.prepare('SELECT t, m, ids, esp, fuera FROM indice').all(), env.DB.prepare('SELECT fecha, ids FROM plan').all()]);
   const salida = new Set(), pendiente = new Set();
   for (const p of plan.results) for (const id of JSON.parse(p.ids)) (p.fecha < fecha ? salida : pendiente).add(id);
-  const porTema = new Map(TEMAS.map(t => [t, []])), tema = new Map(), libre = new Set();   // libre: se puede estudiar en Rápidas sin adelantar Hoy ni el desempate
+  const porTema = new Map(TEMAS.map(t => [t, []])), tema = new Map(), libre = new Set(), vale = new Set();   // vale: entra en el temario y no está guardada para un día de Hoy (la demo) · libre: se puede estudiar en Rápidas sin adelantar Hoy ni el desempate
   for (const g of grupos.results) {
     const t = temaDe(g.t, g.m), esp = new Set(JSON.parse(g.esp)), fuera = new Set(JSON.parse(g.fuera));
     for (const id of JSON.parse(g.ids)) {
       tema.set(id, t); if (fuera.has(id)) continue;
       const r = reservada({ id, ex: esp.has(id) }); if (!r) libre.add(id);
+      if (!pendiente.has(id)) vale.add(id);
       if (!pendiente.has(id) && (salida.has(id) || !r)) porTema.get(t)?.push(id);
     }
   }
-  return indice = { clave, db: env.DB, porTema, tema, libre };
+  return indice = { clave, db: env.DB, porTema, tema, libre, vale };
 }
 
-// Demo (22/12/2026): 20 preguntas fijas, iguales para todos, para quien aún no tiene Test. Van con la solución (se corrigen en el
-// navegador y no cuentan para nada). Se eligen la primera vez con el reparto del simulacro (una de cada 4,5 del orden por temas) y se guardan.
-async function demo(env, fecha, ahora) {
-  const lee = async () => JSON.parse((await env.DB.prepare('SELECT ids FROM test_demo WHERE id = 1').first())?.ids || 'null');
-  let ids = await lee();
-  if (!ids) {
-    const sim = elegir({ tipo: 'sim', temas: [], n: PREGUNTAS, porTema: (await porTemaDe(env, fecha, ahora)).porTema });
-    await env.DB.prepare('INSERT INTO test_demo (id, ids) VALUES (1, ?1) ON CONFLICT DO NOTHING').bind(JSON.stringify(Array.from({ length: Math.min(20, sim.length) }, (_, i) => sim[Math.floor(i * sim.length / 20)]))).run();
-    ids = await lee();
-  }
-  const r = await env.DB.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all(), de = new Map();
-  for (const x of r.results) { const q = JSON.parse(x.j); q.t = temaDe(q.t, q.src?.m); for (const k of NO_VIAJAN) delete q[k]; de.set(q.id, q); }
-  return ids.filter(id => de.has(id)).map(id => de.get(id));
+// Demo, para quien aún no tiene Test: preguntas fijas (demo.js) de los temas que elija. Van con la solución: se corrigen en el navegador y no se apunta
+// nada, ni cuenta para los puntos. Si una pasa a estar fuera de temario o en el calendario de Hoy, deja de salir.
+async function demo(env, b, fecha, ahora) {
+  const temas = [...new Set(Array.isArray(b.temas) ? b.temas : [])], rap = b.tipo === 'rap', F = rap ? RAP : TEMA;
+  if (!rap && b.tipo !== 'tema' || !temas.length || !temas.every(t => TEMAS.includes(t))) throw new Fallo(400, 'Elige algún tema.');
+  const { tema, vale } = await porTemaDe(env, fecha, ahora);
+  const ids = elegir({ tipo: 'tema', temas, n: CUANTAS_DEMO(temas.length, rap), porTema: new Map(temas.map(t => [t, F[t].filter(id => vale.has(id))])) });
+  const r = await env.DB.prepare(`SELECT id, j FROM ${rap ? 'rapidas' : 'preguntas'} WHERE id IN (SELECT value FROM json_each(?1))`).bind(JSON.stringify(ids)).all(), de = new Map(r.results.map(x => [x.id, JSON.parse(x.j)]));
+  const L = ids.filter(id => de.has(id)).map(id => { const q = de.get(id), t = tema.get(id); if (rap) return { id, t, q: q.q, o: q.o, c: q.c }; for (const k of NO_VIAJAN) delete q[k]; return { ...q, t }; });
+  if (!L.length) throw new Fallo(404, 'Todavía no hay preguntas de esos temas.');
+  return L;
 }
 
 export async function atenderTest(req, env, { fecha, ahora, responder }) {
@@ -49,7 +49,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
     let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > 6000) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
     const y = await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora);
     if (ruta === '/acceso') return responder(await darAcceso(db, y, 'test', ahora, req.method === 'POST' && b));
-    if (req.method === 'GET' && ruta === '/demo') return responder({ preguntas: await demo(env, fecha, ahora) });
+    if (req.method === 'POST' && ruta === '/demo') return responder({ preguntas: await demo(env, b, fecha, ahora) });
     const { dueno, puede } = await acceso(db, y, 'test', ahora, ruta === '');
     const sinPagar = req.method === 'GET' && ruta === '' ? { impago: await impago(db, y.pid) } : {};   // la web lo mira aquí una vez al día, tenga o no Test
     if (req.method === 'GET' && ruta === '' && !puede) return responder({ acceso: false, ...sinPagar });
