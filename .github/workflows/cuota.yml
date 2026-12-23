@@ -22,11 +22,6 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node scripts/ranking-repara.mjs ${{ github.ref == 'refs/heads/main' && 'si' || 'no' }}
-      # De una sola vez (23/12): quitar con scripts/niveles-al-dia.mjs.
-      - name: Niveles del ranking a la curva nueva
-        env:
-          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
-        run: node scripts/niveles-al-dia.mjs ${{ github.ref == 'refs/heads/main' && 'si' || 'no' }}
       - name: Cuota
         if: ${{ !cancelled() }}
         env:
