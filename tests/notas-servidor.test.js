@@ -20,3 +20,10 @@ test('se guardan, gana la última, se quitan, y una hecha solo vuelve si se escr
   await pide(1,[{id:'q:7',t:10,ref:'',ctx:'',texto:'No se entiende'}]);assert.equal((await pide(1)).notas.length,1,'reenviar la misma no la resucita');
   await pide(1,[{id:'q:7',t:20,ref:'Pregunta 7',ctx:'¿P?',texto:'Sigue mal'},{id:'c:a',t:21,texto:''}]);assert.deepEqual((await pide(1)).notas.map(n=>[n.id,n.texto]),[['q:7','Sigue mal']]);
   await pide(1,[{t:1,texto:'x'}],400);await pide(1,'no',400);});
+
+test('cualquiera manda sugerencias, solo las lee el dueño, y como mucho 5 al día',async()=>{
+  const manda=async(n,b,est=200,ms=0,yo='p'+n)=>{const r=await srv.fetch(new Request('https://x/sugerencia',{method:'POST',headers:{authorization:'Bearer '+await sesion('u'+n)},body:JSON.stringify({yo,...b})}),env,{},()=>AHORA+ms);assert.equal(r.status,est,await r.text());};
+  await manda(2,{texto:'  '},400);await manda(2,{texto:'x'},403,0,'p1');await manda(2,{texto:' Falla el botón ',ctx:'Versión 1'});await pide(2,null,403);
+  const L=(await pide(1)).notas.filter(n=>n.id.startsWith('s:'));assert.deepEqual(L.map(n=>[n.id,n.ref,n.ctx,n.texto]),[['s:p2:'+AHORA,'Sugerencia de Otra','Versión 1','Falla el botón']]);
+  for(let i=1;i<5;i++)await manda(2,{texto:'otra'},200,i);await manda(2,{texto:'sexta'},429,9);await manda(1,{texto:'la de otra persona sí'},200,9);
+  await manda(2,{texto:'al rato'},429,1000);sq.exec("UPDATE notas SET t=t-90000000 WHERE id LIKE 's:p2:%'");await manda(2,{texto:'al día siguiente'},200,2000);});

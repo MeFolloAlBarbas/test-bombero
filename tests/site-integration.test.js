@@ -104,12 +104,20 @@ test('el plan viaja entre dispositivos y gana el más reciente',()=>{
 test('las versiones de aplicación, archivo de versión y caché del Service Worker permanecen alineadas',()=>{
   const html=read('index.html');
   const version=read('version.txt').trim();
+  assert.equal(version,'1','La versión la pone GitHub al publicar: en el repo es siempre 1. Para volver a dejarla así: sh scripts/version.sh 1');
   const sw=read('firebase-messaging-sw.js');
   assert.match(html,new RegExp(`const APPV='${version}'`));
   assert.match(html,new RegExp(`monkey/monkey\\.css\\?v=${version}`));
   assert.match(sw,/const APP_CACHE = 'tbm-app-shell-v15'/);
 });
 
+test('al publicar, la versión nueva llega a todos los archivos',{skip:process.platform==='win32'&&'usa sh y sed'},async()=>{
+  const {execFileSync}=await import('node:child_process'),os=await import('node:os'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'version-'));
+  fs.cpSync(path.join(root,'scripts'),path.join(tmp,'scripts'),{recursive:true});fs.cpSync(path.join(root,'monkey'),path.join(tmp,'monkey'),{recursive:true});
+  for(const f of fs.readdirSync(root))if(/\.(html|js|txt)$/.test(f))fs.copyFileSync(path.join(root,f),path.join(tmp,f));
+  execFileSync('sh',[path.join(tmp,'scripts/version.sh'),'123']);assert.equal(fs.readFileSync(path.join(tmp,'version.txt'),'utf8').trim(),'123');let n=0;
+  for(const f of [...fs.readdirSync(tmp),...fs.readdirSync(path.join(tmp,'monkey')).map(x=>'monkey/'+x)])if(/\.(html|js)$/.test(f)){const t=fs.readFileSync(path.join(tmp,f),'utf8');assert.doesNotMatch(t,/\.js\?v=1['"]/,f+' se queda con la versión del repo');n+=t.split('?v=123').length-1;}
+  assert.ok(n>60,'archivos con versión: '+n);fs.rmSync(tmp,{recursive:true});});
 test('todos los recursos precargados por el Service Worker existen en el paquete',()=>{
   const sw=read('firebase-messaging-sw.js');
   const match=sw.match(/const APP_FILES = \[([\s\S]*?)\];/);

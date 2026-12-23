@@ -14,7 +14,7 @@
 // cache: el objeto con las listas en memoria (cache.decks, cache.cards…).
 // almacen.guardar(tabla, fila): escribe una fila (en Monkey, putOne de IndexedDB); almacen.cambiar(tabla, [[fila, cambios], …]) → las filas guardadas; almacen.editar(edición) → Map id → revisión; almacen.borrar(items) y almacen.recuperar(items): papelera.
 // derivar(tabla): recalcula lo que depende de esa tabla. pintar(): repinta la vista. sincronizar(): avisa a la nube.
-import { CARD_CONTENT_FIELDS } from './backup.js?v=1798022128';
+import { CARD_CONTENT_FIELDS } from './backup.js?v=1';
 export function crearColeccion({ cache, almacen, derivar = () => {}, pintar = () => {}, sincronizar = () => {} }) {
   async function guardar(tabla, filas, { repintar = true } = {}) {
     filas = (Array.isArray(filas) ? filas : [filas]).filter(Boolean);
@@ -64,6 +64,7 @@ export function crearColeccion({ cache, almacen, derivar = () => {}, pintar = ()
   // los ajustes enteros y, si coincidían dos, se perdía uno). Si no se puede guardar, vuelve a lo de antes y el error llega a quien llama.
   async function ajustar(cambios) {
     const antes = cache.settings;
+    if (cambios.week && JSON.stringify(cambios.week) !== JSON.stringify(antes.week)) cambios = { ...cambios, weekAt: Date.now() };   // al sincronizar gana la semana más reciente (plan.js)
     cache.settings = { ...antes, ...cambios };
     derivar('settings');
     try { await almacen.guardar('settings', { key: 'config', value: cache.settings }); }

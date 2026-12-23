@@ -20,10 +20,10 @@
 //   cada 2 semanas, la foto: ~6 escrituras + borrar los envíos viejos.
 //   Cada petición cuesta además 1 lectura de las reglas (comprobar que el dispositivo es de esa persona).
 
-import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1798022128';
-import {localDayKey} from './core.js?v=1798022128';
-import {} from './gana.js?v=1798022128';   // deja globalThis.Gana (también es un script normal para la mudanza)
-import {planTrasSincronizar} from './plan.js?v=1798022128';
+import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v=1';
+import {localDayKey} from './core.js?v=1';
+import {} from './gana.js?v=1';   // deja globalThis.Gana (también es un script normal para la mudanza)
+import {planTrasSincronizar} from './plan.js?v=1';
 const {gana}=globalThis.Gana;
 
 // Nombres cortos para que cada tarjeta ocupe poco (~150–250 bytes estudiada; las nuevas sin tocar no se suben).
@@ -37,7 +37,7 @@ const COUNTERS=['reviewCount','lapses','reviewFailures','totalResponses','totalA
 const TIMES=['dueAt','lastAnsweredAt','firstAnsweredAt','introducedAt','deshechaEn'];   // deshechaEn: cuándo se reinició o se volvió atrás a propósito (comprobar.js)
 const DEFAULTS={phase:'new',nominalInterval:0,dueAt:0,dueKind:'new',sourceReviewCount:0,monkeyReviewCount:0,monkeyAgain:0,monkeyHard:0,monkeyGood:0,monkeyLapses:0,monkeyScoreSum:0,reviewCount:0,lapses:0,reviewFailures:0,totalResponses:0,totalAgain:0,totalHard:0,totalGood:0,scoreSum:0};
 const LOCAL_ONLY=new Set(['revision','plannedDay','previousPlannedDay','planDateChangedAt','monkeyHistory','orphan','conflict','generation','key','deckPath','deckName','recentHistory']);
-const SETTINGS_KEYS=['week','globalNewLimit','minimumNewWithBacklog','cardTheme','timezone','calendarConfigVersion','calendarMode','maxInterval','scheduler','schedulerChosen','fsrsMaxInterval','desiredRetention','loadPlan','examDate','minutosDia','tarjetasDia','techoDia'];
+const SETTINGS_KEYS=['week','weekAt','globalNewLimit','minimumNewWithBacklog','cardTheme','timezone','calendarConfigVersion','calendarMode','maxInterval','scheduler','schedulerChosen','fsrsMaxInterval','desiredRetention','loadPlan','examDate','minutosDia','tarjetasDia','techoDia'];
 // En la nube, envíos de ≤ 100 KB (19/12): el servidor gratuito tiene 10 ms de procesador por petición y uno de 700 KB no le daba
 // tiempo a leerlo (el navegador lo veía como «sin conexión»). Reenviar todo de golpe, como tras una versión nueva, va en varios.
 const ENVIO_NUBE=100_000;
@@ -71,7 +71,7 @@ export const NUEVA=Object.freeze({nv:1});
 export function deckState(d){const x={};for(const [k,v] of Object.entries(d))if(!['children','revision','generation','key','id'].includes(k))x[k]=v;if(d.extOf)x.extOn=d.extOn?1:0;return clean(x);}
 export function noteState(n){const x={};for(const [k,v] of Object.entries(n))if(!['revision','generation','key','id'].includes(k))x[k]=v;return clean(x);}
 // El método de estudio solo cambia si el otro dispositivo lo trae (uno con versión vieja no lo borra).
-const KEEP_IF_MISSING=new Set(['techoDia','scheduler','schedulerChosen','fsrsMaxInterval','desiredRetention','maxInterval','calendarMode']);
+const KEEP_IF_MISSING=new Set(['weekAt','techoDia','scheduler','schedulerChosen','fsrsMaxInterval','desiredRetention','maxInterval','calendarMode']);
 // Historial completo, como el de Anki (19/12): las respuestas de este dispositivo agrupadas por día (r:día:dispositivo), para que una
 // copia de cualquier dispositivo lleve las de todos y se pueda rehacer el estado de una tarjeta. Una fila por día, no una por respuesta:
 // en la nube, estudiar un día entero añade una sola fila. Cada respuesta: [tarjeta, hora, nota, fase a la que pasa, intervalo, día que toca,
@@ -213,8 +213,9 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
           else{nd.extOf=local.extOf;nd.extOn=local.extOn;reenviarClaves.push(k);}}   /* allí no sabían de la unión: se queda y se les envía */if(!r.s.deletedAt)nd.deletedAt=null;for(const f of ['parentId','newLimit','newLimitUser'])if(!(f in r.s))delete nd[f];putDecks.push(nd);}
       else if(type==='n'){const local=cache.notes.find(n=>n.id===id);if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;if(masReciente(local))continue;const nn=xViejo(local,r.s)?{...local,id,revision:(local?.revision||0)+1,deletedAt:r.s.deletedAt}:{...(local||{}),...r.s,id,revision:(local?.revision||0)+1};if(!r.s.deletedAt)nn.deletedAt=null;putNotes.push(nn);}
       else if(type==='s'){if(remoteWins({localChanged,remote:r,storedM:meta.m[k]}))settings=r.s;
-        // El plan de nuevas gana por fecha propia (createdAt), venga de donde venga: que otro cambio de ajustes no lo borre (monkey/plan.js).
-        const cambia=planTrasSincronizar(cache.settings,r.s,settings||cache.settings||{});if(Object.keys(cambia).length)settings={...(settings||settingsState(cache.settings||{})),...cambia};}
+        // El plan de nuevas y los días de estudio ganan por fecha propia, vengan de donde vengan: que otro cambio de ajustes no los borre
+        // (monkey/plan.js). Si lo que queda no es lo que ha llegado, se le devuelve: si no, el otro seguiría con lo viejo y lo volvería a enviar.
+        const cambia=planTrasSincronizar(cache.settings,r.s,settings||cache.settings||{});if(Object.keys(cambia).length){settings={...(settings||settingsState(cache.settings||{})),...cambia};if(Object.keys(cambia).some(c=>JSON.stringify(cambia[c]??null)!==JSON.stringify(r.s[c]??null)))reenviarClaves.push(k);}}
       else if(type==='f'){if(remoteWins({localChanged,remote:r,storedM:meta.m[k]}))files[id]=r.s;}
       else if(type==='k'){}   // recuentos por dispositivo de versiones antiguas: ya no se usan (Google Drive trae el mazo)
       else if(type==='y'){const day=rest[0],dev=rest.slice(1).join(':');if(dev!==deviceId)daily[`${day}|${dev}`]=r.s;}

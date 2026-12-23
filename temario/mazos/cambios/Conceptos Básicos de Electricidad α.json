@@ -427,6 +427,36 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.4",
+   "fecha": "2026-12-23",
+   "tipo": "menor",
+   "motivo": "Tarjetas largas: escena, sí o no y pregunta (Pedro, 23/12, Técnicas de Intervención y Electricidad)",
+   "cuentas": {
+    "activas": 613
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1097475678991262",
+    "1591626190505527",
+    "185503970993473",
+    "1873288475652249",
+    "2163945391773957",
+    "2721795515653819",
+    "2795069185488849",
+    "3076012416139523",
+    "3103534795408191",
+    "3278749158457566",
+    "3606371723803001",
+    "419482815736960",
+    "4407943854485752",
+    "4489315642444295"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }

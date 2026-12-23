@@ -2,38 +2,37 @@
 
 App de entrenamiento tipo test para la oposición de Bombero Especialista del Ayuntamiento de Madrid.
 
-- `index.html`: la app.
-- Las preguntas y el calendario están en el repo privado `test-bombero-datos`; la web los recibe del servidor de Cloudflare (`servidor/`), que solo entrega cada pregunta cuando llega su hora.
-- `firebase-config.js`: la configuración del proyecto de Firebase (no es secreta).
-- `firestore.rules`: las reglas de seguridad que hay que pegar en Firestore.
+- **Web:** https://mefolloalbarbas.es, en Firebase Hosting (`.github/workflows/web.yml`). GitHub Pages publica lo mismo como reserva.
+- **`index.html`**: la app. **`monkey/`**: las tarjetas.
+- **`servidor/`**: el servidor de Cloudflare (Worker y D1). `functions/`: la ruta de reserva hacia él.
+- **Preguntas y calendario:** en el repo privado `test-bombero-datos`; el servidor solo entrega cada pregunta cuando llega su hora.
+- **`firebase-config.js`**: la configuración de Firebase (no es secreta).
+- **`firestore.rules`**: copia de las reglas de Firestore. No se publican solas: se pegan a mano en la consola.
+
+Qué significa cada concepto y qué módulo manda en él: [`CONTEXT.md`](CONTEXT.md). Diseño: [`DESIGN.md`](DESIGN.md).
 
 ## Cómo funciona
 
-- Cada persona entra escribiendo su nombre. Por detrás, Firebase le asigna una sesión anónima en ese navegador.
-- Preguntas de hoy: 12 al día (de 9:00 a 20:00, hora de Madrid), de lunes a sábado. Solo se pueden responder ese día; después quedan para revisar.
-- Puntuación: acierto +1, fallo −0,33, en blanco 0.
-- Ranking semanal: se publica el domingo. Nota máxima, 72 netas; el corte está en más del 70 %.
+- **Entrada:** los perfiles nuevos, con Google. Los antiguos con nombre y PIN tienen que protegerse con Google antes del 16/1/2027.
+- **Preguntas de hoy:** de lunes a sábado, una cada hora de 9:00 a 20:00 (hora de Madrid), y algunos días una extra a las 20:00. Solo se responden ese día y una vez.
+- **Puntuación:** acierto +1, fallo −0,33, en blanco 0.
+- **Ranking semanal:** el corte está en más del 70 % del máximo posible. La semana se cierra el lunes siguiente a las 9:00.
+- **Progreso:** se guarda en el navegador y en la cuenta, y se junta entre dispositivos. También el de Monkey (`monkey/sync.js`, `monkey/gana.js`).
 
-## Puesta en marcha (una sola vez)
+## Comprobar los cambios
 
-1. Firebase → crear proyecto → añadir app web → copiar la configuración en `firebase-config.js`.
-2. Authentication → Método de acceso → activar **Anónimo**. En Configuración → Dominios autorizados, añadir `mefolloalbarbas.es` y `mefolloalbarbas.github.io` (la dirección vieja, que hace de puente).
-3. Firestore Database → crear base de datos (región europe-west) → pestaña Reglas → pegar `firestore.rules` → Publicar.
-4. GitHub → Settings → Pages → Deploy from a branch → `main` / root.
-
-Nota: el progreso está ligado al navegador en el que se entra. Si alguien cambia de móvil, empieza de cero (aunque su nombre en el ranking se mantiene en las semanas ya cerradas).
-
-## Monkey (candidato integrado de V1)
-
-Monkey tiene su propia pestaña; Fallos, Parecidos, Erratas y Normas se abren desde Hoy. El glosario se quitó el 22/12/2026: sus palabras quedan en `monkey/spell/tecnicas.txt` para el corrector.
-
-El estado, la auditoría y los resultados de pruebas están documentados en [`docs/monkey/STATUS.md`](docs/monkey/STATUS.md), [`docs/monkey/AUDIT-REPORT.md`](docs/monkey/AUDIT-REPORT.md) y [`docs/monkey/TEST-REPORT.md`](docs/monkey/TEST-REPORT.md). La especificación original completa está incluida en [`docs/monkey/MASTER.md`](docs/monkey/MASTER.md).
-
-Para validar con Node.js 22 o superior:
+Con Node.js 22 o superior:
 
 ```bash
+npm install --no-save --no-package-lock fake-indexeddb@6.2.9
+npm ci --prefix functions
 npm run check
 npm test
+npm run navegador   # si se toca Monkey, la cuenta o la sincronización
 ```
 
-Este paquete es un candidato integrado de V1, no una V1 certificada. Siguen pendientes el decodificador Zstandard empaquetado para navegador, el procesamiento completo en Web Workers, la reanudación de importaciones tras cierre, la validación con colecciones Anki reales, las pruebas en Chrome/Android y partes del editor, buscador, estadísticas y restauración descritas en el maestro. La sincronización automática entre dispositivos pertenece a V2 y no está implementada.
+Sin `npm ci --prefix functions`, `npm test` se queda colgado.
+
+## Documentos de `docs/monkey/`
+
+Describen sobre todo la primera versión de Monkey, de principios de diciembre de 2026, y tienen partes anticuadas. Si contradicen al código o a `CONTEXT.md`, mandan el código y `CONTEXT.md`.
