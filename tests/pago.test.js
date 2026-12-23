@@ -64,7 +64,7 @@ test('empezar a pagar: solo con Google y la casilla; nunca da acceso por sí sol
   const r = await pide(1, '/empezar', { producto: 'ambos', acepto: true });
   assert.equal(r.url, 'https://checkout.stripe.com/x');
   const [, , d] = aStripe.find(x => x[1] === 'checkout/sessions');
-  assert.equal(d.mode, 'subscription'); assert.equal(d['line_items[0][tax_rates][0]'], 'txr_1', 'con el IVA incluido'); assert.equal(d.client_reference_id, 'p1'); assert.equal(d['subscription_data[metadata][producto]'], 'ambos');
+  assert.equal(d.mode, 'subscription'); assert.equal(d['payment_method_types[0]'], 'card', 'solo tarjeta (con Apple y Google Pay)'); assert.equal(d['line_items[0][tax_rates][0]'], 'txr_1', 'con el IVA incluido'); assert.equal(d.client_reference_id, 'p1'); assert.equal(d['subscription_data[metadata][producto]'], 'ambos');
   assert.equal(d.success_url, 'https://mefolloalbarbas.github.io/?pago=ok#perfil');
   assert.equal(sq.prepare("SELECT COUNT(*) n FROM consentimientos WHERE pid = 'p1'").get().n, 1, 'queda la prueba de la casilla');
   assert.deepEqual((await pide(1, '')).licencias, [], 'volver de Stripe no da acceso: solo el aviso firmado');
