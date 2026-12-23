@@ -96,12 +96,12 @@ export function crear(h){
   function portada(){if(!h.acceso())return portadaDemo();vista='portada';const sim=ap==='sim',rap=ap==='rap',r=M[ap],antes=[...M.d?.antes||[]].reverse();if(MO===1&&!flojos(datos()))MO=0;
     raiz(`<h2 class="sr">Test</h2><div class="seg" role="group" aria-label="Test">${[['sim','Simulacro'],['tema','Por temas'],['rap','Rápidas']].map(([k,t])=>`<button type="button" data-ap="${k}" class="${ap===k?'on':''}" aria-pressed="${ap===k}">${t}</button>`).join('')}</div>`+
     (sim?(r?medias(r):`<section class="tt-hr"><div>${ultima(antes)}</div><div class="tt-co"><button type="button" class="btn" id="ttEm">Empezar</button></div></section>${antes.length>1?linea(antes):''}${examen()}`)
-    :r?medias(r):`<div class="tt-pt"><aside class="tt-aj">${rap?'':`<div class="tt-mo" data-aj="modo" role="group" aria-label="Modo">${[['practica','Práctica','Ves la respuesta al contestar'],['simulacro','Simulacro','No ves la respuesta hasta terminar']].map(([v,t,d])=>`<button type="button" data-v="${v}" aria-pressed="${M.aj.modo===v}"><i aria-hidden="true"></i><span>${t}<small>${d}</small></span></button>`).join('')}</div>`}
-      <div class="tt-tb"><span role="status"></span><button type="button" class="btn" id="ttEm">Empezar</button></div></aside>
+    :r?medias(r):`<div class="tt-pt"><aside class="tt-aj"><div class="tt-tb"><span role="status"></span><button type="button" class="btn" id="ttEm">Empezar</button></div></aside>
       <section class="tt-pn" aria-label="Temas"><div class="tt-mt"><button type="button" data-mo="0">Un poco de todo</button><button type="button" data-mo="1">Lo que peor llevas</button></div>
-        <div class="tt-ar">${ANILLO}<div class="tt-ce"><div role="group" aria-label="Cuántas preguntas"></div>preguntas</div></div><div class="tt-tm" role="group"></div></section></div>`));
+        <div class="tt-ar">${ANILLO}<div class="tt-ce"><div role="group" aria-label="Cuántas preguntas"></div>preguntas</div></div><div class="tt-tm" role="group"></div>
+        <div class="tt-mt tt-mo" role="group" aria-label="Cuándo se corrige">${rap?'':[['practica','Corregir al momento'],['simulacro','Corregir al final']].map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${M.aj.modo===v}">${t}</button>`).join('')}</div></section></div>`));
     if(M.d)gira=false;const re=s=>{const y=scrollY;portada();scrollTo(0,y);$(s)?.focus({preventScroll:true})},con=(a,f)=>$$(`[${a}]`).forEach(b=>b.onclick=()=>f(b.getAttribute(a),b));
-    con('data-ap',k=>{ap=k;re(`[data-ap=${k}]`);scrollTo(0,0)});con('data-v',(v,b)=>{const k=b.closest('[data-aj]').dataset.aj;M.aj[k]=v;guarda();re(`[data-aj=${k}] [data-v="${v}"]`)});
+    con('data-ap',k=>{ap=k;re(`[data-ap=${k}]`);scrollTo(0,0)});con('data-v',v=>{M.aj.modo=v;guarda();$$('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))});
     if($('.tt-an')){$$('.tt-an g').forEach(e=>{e.onclick=()=>toca(e.dataset.g);e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();toca(e.dataset.g)}}});con('data-mo',m=>modo(+m));ponTemas()}
     const e=$('#ttEm');if(e)e.onclick=()=>rap?rapidas(e):empieza(e,sim);if(!r)return;
     $('#ttSigue').onclick=()=>abre(r);const d=$('#ttTira');d.onclick=()=>{if(!d.dataset.s){d.dataset.s=1;d.textContent='¿Descartar?';return}delete M[ap];guarda();portada()}}
