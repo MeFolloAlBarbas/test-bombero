@@ -34,9 +34,13 @@ export function crear({ api, aviso, esc, leer, guardar, contexto }) {
     a.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) d.querySelector('form').requestSubmit(); };
     d.querySelector('[data-c]').onclick = () => d.close(); const x = d.querySelector('[data-x]'); if (x) x.onclick = () => { pone(''); aviso('Nota quitada'); };
   }
+  // Se abre con lo guardado y se rehace al llegar lo nuevo: al cargar la web la sesión puede no estar lista, y las sugerencias entran a cualquier hora.
   function lista() {
+    const d = hoja(''); pintaLista(d, 'Buscando nuevas…'); envia().then(() => '', () => 'No se han podido traer las nuevas.').then(x => { if (d.isConnected) pintaLista(d, x); });
+  }
+  function pintaLista(d, estado) {
     const L = vivas(), sin = L.filter(([, n]) => !n.env).length;
-    const d = hoja(`<h2>Mis notas</h2><div class="nt-l">${L.map(([id, n]) => `<button type="button" data-i="${esc(id)}"><small>${esc(n.ref)}</small><span>${esc(n.texto)}</span></button>`).join('') || '<p class="note">El lápiz junto a cada pregunta y tarjeta apunta aquí qué mejorar.</p>'}</div>${sin ? `<p class="note">${sin} sin enviar todavía</p>` : ''}<div class="nt-b"><button type="button" class="btn sec" data-w>Sobre la web</button>${L.length ? '<button type="button" class="btn sec" data-k>Copiar todo</button>' : ''}<button type="button" class="btn" data-c>Cerrar</button></div>`);
+    d.innerHTML = `<h2>Mis notas</h2><div class="nt-l">${L.map(([id, n]) => `<button type="button" data-i="${esc(id)}"><small>${esc(n.ref)}</small><span>${esc(n.texto)}</span></button>`).join('') || '<p class="note">El lápiz junto a cada pregunta y tarjeta apunta aquí qué mejorar.</p>'}</div>${sin ? `<p class="note">${sin} sin enviar todavía</p>` : ''}${estado ? `<p class="note" role="status">${estado}</p>` : ''}<div class="nt-b"><button type="button" class="btn sec" data-w>Sobre la web</button>${L.length ? '<button type="button" class="btn sec" data-k>Copiar todo</button>' : ''}<button type="button" class="btn" data-c>Cerrar</button></div>`;
     for (const b of d.querySelectorAll('[data-i]')) b.onclick = () => { d.close(); abre(b.dataset.i, null); };
     d.querySelector('[data-w]').onclick = () => { d.close(); abre('w:' + Date.now(), { ref: 'La web', ctx: location.hash }); }; d.querySelector('[data-c]').onclick = () => d.close();
     const k = d.querySelector('[data-k]'); if (k) k.onclick = async () => { try { await navigator.clipboard.writeText(L.map(([id, n]) => `[${id}] ${n.ref}\n${n.ctx ? n.ctx + '\n' : ''}→ ${n.texto}`).join('\n\n')); aviso('Copiadas', true); } catch { aviso('El navegador no ha dejado copiar.'); } };
@@ -44,5 +48,5 @@ export function crear({ api, aviso, esc, leer, guardar, contexto }) {
   // En captura: el botón va dentro de desplegables y de Monkey, que tienen su propio clic.
   document.addEventListener('click', e => { const b = e.target.closest?.('[data-nota]'); if (!b) return; e.preventDefault(); e.stopPropagation(); abre(b.dataset.nota, contexto(b.dataset.nota)); }, true);
   addEventListener('online', luego); luego(); pinta();
-  return { lista, cuantas, tiene: id => !!N[id]?.texto };
+  return { lista, cuantas, trae: luego, tiene: id => !!N[id]?.texto };
 }

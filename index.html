@@ -1502,7 +1502,7 @@ function perfil(){
     const pin=el.querySelector('#chName');if(pin)pin.onclick=()=>{d.close();askName(true)}});
   const quita=document.getElementById('pfQuita');
   const av=document.getElementById('pfPush');if(av)av.onclick=async()=>{av.classList.add('va');av.disabled=true;const r=await enablePush(false);render();aviso(r||'Avisos activados.')};
-  const nt=document.getElementById('pfNotas');if(nt)nt.onclick=async()=>{await traeNotas();NOTAS?.lista()};
+  const nt=document.getElementById('pfNotas');if(nt){NOTAS?.trae();nt.onclick=async()=>{await traeNotas();NOTAS?.lista()}}
   document.getElementById('chNom').onclick=()=>askName('nombre');document.getElementById('lo').onclick=e=>logout(e.currentTarget);
   if(quita)quita.onclick=async()=>{ponFoto('');render();if(!await subeFoto(''))aviso('Quitada aquí. Se quitará del ranking cuando haya conexión.')};
   document.getElementById('pfFoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const im=await leeFoto(f);ponFoto(im);render();aviso(await subeFoto(im)?'Foto guardada. También se ve en el ranking.':'Foto guardada en este dispositivo.')}catch(x){aviso('Esa imagen no se puede abrir. Prueba con una foto JPG o PNG.')}};
