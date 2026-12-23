@@ -4,7 +4,9 @@
 :root[data-theme=dark] :is(.tt,.tt-d){--amb:#e9a83c}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.tt,.tt-d){--amb:#e9a83c}}
 .tt :is(h2,h3,p,ul,dl,dd){margin:0}.tt ul{list-style:none;padding:0}
 .tt-h{display:flex;justify-content:space-between;align-items:baseline;margin:30px 2px 10px!important;font:600 16px var(--bt)}.tt-h span{font-weight:400;font-size:14px;color:var(--mut)}
-.tt .seg{display:flex;justify-content:center;gap:34px;margin:0 0 20px;border:0}.tt .seg button{min-height:44px;padding:0 2px;font-size:16px}.tt .seg button.on{font-weight:500}
+/* Simulacro, Por temas y Rápidas: como los apartados de Monkey (Pedro, 23/12). Hasta 999 px, esta fila; desde 1000 px, en el menú lateral (.mk-lat, en index.html) */
+.tt .seg{display:flex;gap:clamp(12px,6.4vw,26px);margin:0 0 16px;border:0;box-shadow:0 1px var(--line)}.tt .seg button{min-height:46px;padding:0 5px;font-size:15.5px;white-space:nowrap}.tt .seg button.on{font-weight:600}.tt .seg button.on::after{left:5px;right:5px;bottom:-1px;width:auto;height:2px;margin:0;border-radius:1px;transform:none}
+@media(min-width:1000px){.tt .seg{display:none}}
 @media(min-width:1180px){body:not(.tt-r) main:has(.tt){max-width:1064px;padding-inline:32px}}
 /* Portada: la última nota en grande, la línea de los simulacros y los siete bloques. Sin cajas; el único color es --nvac */
 body:has(.tt)::before{display:none}
@@ -20,8 +22,8 @@ body:has(.tt)::before{display:none}
 .tt-bl i,.tt-rg i{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--ink) var(--v),var(--line) 0)}
 .tt-tri{display:flex;gap:2px;height:4px;border-radius:2px;overflow:hidden}.tt-tri i{flex:var(--v) 0 0;background:var(--c)}
 @media(max-width:760px){.tt-hr{flex-direction:column;align-items:stretch;gap:26px;padding-top:26px}.tt-num{font-size:128px}.tt-no{font-size:42px}.tt-co{min-width:0}.tt-li{margin-top:24px;padding-inline:22px}.tt-li>div{height:84px}.tt-bl li{grid-template-columns:1fr 64px 48px;gap:12px}.tt-bl li:not(.sin) span{display:none}}
-/* Por temas: la lista y, al lado, la tanda que se va a hacer. En el móvil, .tt-aj se deshace y la barra de Empezar va abajo */
-.tt-pt{display:flex;flex-direction:column}.tt-aj{display:contents}.tt-pt .tt-pn{order:1;margin-top:20px}.tt-tb{order:2}
+/* Por temas y Rápidas: una columna. Empezar va pegado al anillo en el ordenador y al fondo de la pantalla en el móvil */
+.tt-pt{display:flex;flex-direction:column}
 /* Selector de temas: anillo de bloques, con cuántas preguntas en el centro; debajo, los temas del bloque tocado. Solo letra, sin cajas */
 .tt-mt,.tt-tm{display:flex;flex-wrap:wrap;justify-content:center;column-gap:30px}
 :is(.tt-mt,.tt-tm,.tt-ce) button{position:relative;min-height:46px;padding:0;border:0;background:none;color:var(--mut);font:400 16px/1.25 var(--bt);cursor:pointer;transition:color .2s}.tt-mt button{font-size:17px}
@@ -36,12 +38,10 @@ body:has(.tt)::before{display:none}
 .tt-an .z{stroke:transparent;stroke-width:46;stroke-linecap:butt}.tt-an g:focus-visible .k{stroke:var(--ink);stroke-width:13}
 .tt-an text{font:400 14px var(--bt);fill:var(--mut);transition:fill .2s}.tt-an [aria-pressed]:not([aria-pressed=false]) text{fill:var(--ink)}.tt-an .p{font-size:12px;font-variant-numeric:tabular-nums}
 .tt-ce{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font-size:13.5px;line-height:1;color:var(--mut)}.tt-ce>div{display:flex;gap:4px}.tt-ce button{min-width:48px;font-size:33px;font-weight:300;font-variant-numeric:tabular-nums}
-.tt-tb{position:sticky;bottom:calc(var(--barra,0px) + 10px);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;padding:8px 8px 8px 22px;border:1px solid var(--line);border-radius:34px;background:var(--surf);box-shadow:0 14px 30px -14px #0b222466}.tt-tb span{font-weight:500;line-height:1.25}
-/* En el móvil, la barra al fondo de la pantalla y el anillo con aire: el hueco crece con el alto */
-@media(max-width:1179px){.tt-pt{min-height:calc(100dvh - var(--barra,0px) - 104px)}.tt-pt .tt-pn{--a:clamp(8px,calc(12dvh - 50px),52px);margin-top:var(--a)}.tt-pt .tt-ar{margin-block:var(--a) calc(var(--a)*.7)}.tt-pt .tt-tb{margin-top:auto}}@media(max-width:380px){.tt-tb{padding-left:18px;gap:10px}.tt-tb .btn{padding-inline:20px}}
-@media(min-width:1180px){.tt-pt{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:72px;align-items:start;padding-top:14px}.tt-pt .tt-pn{order:0;margin:0}
-  .tt-aj{display:block;order:1;position:sticky;top:24px}
-  .tt-tb{position:static;display:block;margin:0;padding:18px 2px 0;border:0;border-radius:0;background:none;box-shadow:none}.tt-tb .btn{width:100%;margin-top:16px}}
+.tt-tb{display:flex;justify-content:center}.tt-tb .btn{width:min(100%,440px)}
+/* En el móvil, el anillo con aire: el hueco crece con el alto */
+@media(max-width:999px){.tt-pt{--a:clamp(8px,calc(12dvh - 50px),52px);min-height:calc(100dvh - var(--barra,0px) - 104px);padding-top:var(--a)}.tt-pt .tt-ar{margin-block:var(--a) calc(var(--a)*.7);width:100%}.tt-tb{order:1;position:sticky;bottom:var(--barra,0px);z-index:5;margin-top:auto;padding:18px 0 10px;background:linear-gradient(transparent,var(--bg) 18px)}}
+@media(min-width:1000px){.tt-pt .tt-ar{width:100%;max-width:clamp(380px,(100dvh - 330px)*1.44,560px);margin:22px auto 26px}.tt-tb .btn{width:260px}.tt-tm{margin-top:14px}}
 /* Respondiendo: solo la pregunta */
 body.tt-r::before{display:none}body.tt-r header .in>:not(.tabs,a){display:none}body.tt-r :is(header,header .in){padding:0}
 @media(max-width:999px){body.tt-r{--barra:0px}body.tt-r header{display:none}body.tt-r main{padding-bottom:96px}}

@@ -807,7 +807,7 @@ header .tabs a[href="#perfil"]{margin-top:auto}
 .mk-lat{position:relative;display:flex;flex-direction:column;margin:0 0 6px 27px;border-left:1px solid var(--line)}
 .mk-lat button{height:40px;padding:0 12px 0 20px;border:0;border-radius:0 10px 10px 0;background:none;color:var(--mut);font:400 15.5px var(--bt);text-align:left;cursor:pointer}.mk-lat button:hover{color:var(--ink);background:var(--card)}
 .mk-lat button[aria-current]{position:relative;color:var(--ink);font-weight:600}.mk-lat button[aria-current]::after{content:"";position:absolute;left:-2px;top:9px;width:3px;height:22px;border-radius:2px;background:var(--nvac)}
-body:has(#app>.monkey-app[data-view="study"] .mk-card-area) .mk-lat{display:none}
+body:has(#app>.monkey-app[data-view="study"] .mk-card-area) .mk-lat,body.tt-r .mk-lat{display:none}
 body:has(.monkey-app[data-aviso="1"]) .mk-lat [data-sec=settings]::before{content:"";float:right;width:8px;height:8px;margin-top:6px;border-radius:50%;background:#e0a43a}
 @media(max-height:660px){.mk-lat button{height:33px}.mk-lat button[aria-current]::after{top:6px}}
 body:has(#app>.monkey-app[data-view="study"] .mk-card-area){padding-left:76px}
@@ -1549,8 +1549,11 @@ const MQ_ANCHO=matchMedia('(min-width:1000px)');
 // no está, Monkey lo abre al terminar de cargar. Se pintan aquí para que estén desde el primer momento y el menú no dé un salto.
 const MK_LAT=[['library','Mazos'],['search','Buscar'],['tarjetas','Tarjetas'],['plan','Tu plan'],['statistics','Cómo vas'],['settings','Ajustes']];
 window.MkLateral=(cual='library')=>{const L=[...document.querySelectorAll('.mk-lat button')],de=L.find(b=>b.hasAttribute('aria-current')),a=L.find(b=>b.dataset.sec===cual);if(!a||a===de)return;de?.removeAttribute('aria-current');a.setAttribute('aria-current','page');desliza(de,a,'::after')};
-function ponLateral(){const m=document.querySelector('#tabs a:is([href="#tarjetas"],[href$="/monkey"])'),v=document.querySelector('.mk-lat');if(!m?.hasAttribute('aria-current')){v?.remove();return}if(v)return;
-  const n=document.createElement('div');n.className='mk-lat';n.setAttribute('role','group');n.setAttribute('aria-label','Apartados de Monkey');n.innerHTML=MK_LAT.map(([a,t])=>`<button type="button" data-sec="${a}">${t}</button>`).join('');m.after(n);
+// Los de Test (Pedro, 23/12), igual; en la demo no hay.
+const TT_LAT=[['sim','Simulacro'],['tema','Por temas'],['rap','Rápidas']];
+function ponLateral(){const m=document.querySelector('#tabs a:is([href="#tarjetas"],[href$="/monkey"],[href="#test"])[aria-current]'),tt=m?.getAttribute('href')==='#test',de=!m||tt&&!testSi()?'':tt?'Test':'Monkey',v=document.querySelector('.mk-lat');if((v?.dataset.de||'')===de)return;v?.remove();if(!de)return;
+  const n=document.createElement('div');n.className='mk-lat';n.dataset.de=de;n.setAttribute('role','group');n.setAttribute('aria-label','Apartados de '+de);n.innerHTML=(tt?TT_LAT:MK_LAT).map(([a,t])=>`<button type="button" data-sec="${a}">${t}</button>`).join('');m.after(n);
+  if(tt){window.MkLateral(TEST?.cual());n.onclick=e=>{const a=e.target.closest('button')?.dataset.sec;if(a)TEST?.apartado(a)};return}
   const fila=()=>document.querySelector('#monkey-root .mk-secs');window.MkLateral(fila()?.querySelector('[aria-current]')?.dataset.id);
   n.onclick=e=>{const a=e.target.closest('button')?.dataset.sec;if(!a)return;const b=fila()?.querySelector(`[data-id="${a}"]`);if(b)b.click();else window.MK_PENDIENTE={a:'sec',id:a};if(!b||b.closest('.mk-foto'))window.MkLateral(a)};}
 function ponPerfil(){const a=document.querySelector('header a[href="#perfil"]');if(!a)return;const t=document.getElementById('tabs'),fuera=conTest()&&!MQ_ANCHO.matches;document.body.classList.toggle('con-test',conTest());const p=fuera?t.parentNode:t;if(a.parentNode!==p)p.appendChild(a)}
@@ -2418,7 +2421,7 @@ async function panelHacienda(t){const el=document.getElementById('panHac');if(!e
   for(const b of el.querySelectorAll('[data-g]'))b.onclick=async()=>{if(!b.dataset.si){b.dataset.si=1;b.textContent='¿Seguro? Borrar';return}b.disabled=true;try{await pagoApi('/gasto',{borrar:+b.dataset.g});panelHacienda(t)}catch(x){aviso(x.message);b.disabled=false}}}
 // ===== Test (17/12): la pantalla está en test-pantalla.js; a quien tiene acceso se le descarga nada más cargar la web. =====
 const testApi=(ruta,datos)=>servidorApi('/test'+ruta,datos,'Test no responde ahora.');
-let TEST=null,ttVa=null;
+var TEST=null;let ttVa=null;   // var: ponLateral puede mirarlo antes de llegar aquí
 // Los tres archivos a la vez: uno detrás de otro eran tres esperas de red. Si falla alguno, el siguiente intento empieza de cero.
 const traeTest=()=>ttVa||=Promise.all([import('./test-pantalla.js?v='+APPV),import('./test-reglas.js?v='+APPV),new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='test-pantalla.css?v='+APPV;l.onload=ok;l.onerror=()=>{l.remove();no(new Error())};document.head.appendChild(l)})]).then(x=>x[0]).catch(e=>{ttVa=null;throw e});
 addEventListener('load',()=>setTimeout(()=>{if(conTest())traeTest().catch(()=>{})},800));
@@ -2444,7 +2447,7 @@ async function test(){run=null;homeBtn.hidden=true;if(!conTest()){go('inicio');r
   if(!TEST||TEST.pid!==PIDT()){app.innerHTML=esq('Abriendo Test…');const pid=PIDT(),clave='test-'+pid;
     try{const m=await traeTest();TEST={pid,...m.crear({app,esc,api:testApi,nota:notaBtn,expl,explCorta,tuError,img:qimg,desc:opDesc,tachada:c=>DESC.has(c),aviso,leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
         premia:(id,x,desde)=>{if((S.test||{})[id])return;const antes=cartasHay()?miNivel():null;S.test={...S.test,[id]:x};save();if(desde)subeNivel(antes,desde);else paintTabs()},
-        acceso:testSi,pagar:abreSus,
+        acceso:testSi,pagar:abreSus,lateral:k=>{ponLateral();window.MkLateral(k)},
         sinAcceso:()=>{lsSet('test-si','');syncHeader();if(location.hash==='#test'){if(conTest())TEST.abrir(true);else{go('inicio');aviso('Ya no tienes acceso a Test')}}}})}}
     catch(e){if(location.hash==='#test'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir Test.</p><button type="button" class="go" id="ttOtra">Volver a intentarlo</button>';document.getElementById('ttOtra').onclick=test}return}}
   if(location.hash==='#test')TEST.abrir()}
