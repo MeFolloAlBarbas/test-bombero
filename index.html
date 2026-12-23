@@ -2920,12 +2920,12 @@ const expl=q=>explCorta(q,q.c,true);
 // Por qué no era la opción falsa que has marcado: q.fallo va en el orden de q.o. La cuarta (chulito) no lleva.
 const tuError=(q,o)=>o!==q.c&&q.fallo?.[o]?`<span class="mia">${esc(q.fallo[o])}</span>`:'';
 // Cada bloque, un papel (Pedro, 23/12: «armonizar toda la información»): el truco, el porqué con el «Ojo» y el temario. Si se falla sin frase propia, el porqué sale abierto.
-// q.oj: el «Ojo» que repite no sale: -1, nunca; 0-2, si se marcó esa opción, que ya lo dice.
+// q.oj: el «Ojo» que repite no sale: -1, lo dicen el truco o el temario (a quien solo abre un texto al día sí le sale); 0-2, si se marcó esa opción, que ya lo dice.
 // q.te = [artículo o página, si «Qué es» sobra]. Quien paga abre el texto siempre: ahí ya están «Qué es» y la fuente. Quien no, solo uno al día: las conserva.
 const teIc=d=>comSvg(`<path d="${d}"/>`);
 function explCorta(q,o,abierta){if(Dia.sinSolucion(q))return SIN_SOL;
   const te=q.te,sobra=te&&testSi(),que=q.que&&!(sobra&&te[1])?`<h4>Qué es</h4>${q.que}`:'';
-  return `<div class="xp">${q.rec?`<p class="rec">${q.rec}</p>`:''}<details${abierta||!q.que||o!==q.c&&!tuError(q,o)?' open':''}><summary>${teIc('M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z')}Ver por qué${teIc('m6 9 6 6 6-6')}</summary><div class="cuer">${q.porque}${q.ojo&&q.oj!==-1&&q.oj!==o?`<h4 class="oj">Ojo</h4>${q.ojo}`:''}${que}${sobra?'':`<p class="src">Fuente: ${esc(q.f)}</p>`}</div></details>${te?`<button type="button" class="te" data-te="${q.id}">${teIc('M12 6.500C10 5 7 4.500 3 4.500v13.500c4 0 7 .5 9 2 2-1.500 5-2 9-2V4.500c-4 0-7 .5-9 2zM12 6.500V20')}Ver en el temario<small>${esc(te[0])}</small>${teIc('m9 18 6-6-6-6')}</button>`:''}</div>`}
+  return `<div class="xp">${q.rec?`<p class="rec">${q.rec}</p>`:''}<details${abierta||!q.que||o!==q.c&&!tuError(q,o)?' open':''}><summary>${teIc('M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z')}Ver por qué${teIc('m6 9 6 6 6-6')}</summary><div class="cuer">${q.porque}${q.ojo&&!(q.oj===-1&&(sobra||!te))&&q.oj!==o?`<h4 class="oj">Ojo</h4>${q.ojo}`:''}${que}${sobra?'':`<p class="src">Fuente: ${esc(q.f)}</p>`}</div></details>${te?`<button type="button" class="te" data-te="${q.id}">${teIc('M12 6.500C10 5 7 4.500 3 4.500v13.500c4 0 7 .5 9 2 2-1.500 5-2 9-2V4.500c-4 0-7 .5-9 2zM12 6.500V20')}Ver en el temario<small>${esc(te[0])}</small>${teIc('m9 18 6-6-6-6')}</button>`:''}</div>`}
 // Texto del temario: [título, epígrafe, de dónde, cuerpo, si es nuestro]. En el cuerpo, {subrayado} y ~plegado~ (sale con «Ver el párrafo entero»).
 const TEXTOS=new Map();
 function hojaTexto([t,ep,de,x,nuestro]){

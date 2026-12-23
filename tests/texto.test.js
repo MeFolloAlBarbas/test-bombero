@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import '../texto.js';
 
 const { escapar, esc } = globalThis.Texto;
@@ -33,4 +34,11 @@ test('escapar no aplica la tipografía (contenido de las tarjetas, tal cual)', (
 
 test('esc escapa igual que escapar', () => {
   assert.equal(esc('<i>5 m</i>'), `&lt;i&gt;5${NB}m&lt;/i&gt;`);
+});
+
+test('el «Ojo» que repite no sale, salvo a quien no puede abrir el temario en todas', () => {
+  const s = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'), a = s.indexOf('function explCorta('), f = s.slice(a, s.indexOf('\n// Texto del temario', a));
+  const sale = (q, o, paga) => new Function('Dia', 'testSi', 'teIc', 'tuError', 'esc', f + ';return explCorta')({ sinSolucion: () => false }, () => paga, () => '', () => '', x => x)({ id: 1, c: 0, porque: 'p', ojo: 'o', f: 'f', ...q }, o).includes('>Ojo<');
+  const te = ['Art. 1', 0];
+  assert.deepEqual([sale({ te }, 1, true), sale({ te, oj: -1 }, 1, true), sale({ te, oj: -1 }, 1, false), sale({ oj: -1 }, 1, false), sale({ te, oj: 1 }, 1, false), sale({ te, oj: 1 }, 2, true)], [true, false, true, false, false, true]);
 });
