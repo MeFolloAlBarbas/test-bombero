@@ -43,6 +43,9 @@ CREATE TABLE IF NOT EXISTS test_vistas (pid TEXT PRIMARY KEY, j TEXT NOT NULL);
 -- Accesos pagados (18/12/2026): los escribirá solo el aviso firmado de Stripe, nunca la web. producto: 'mazos' o 'test'; hasta: ms.
 -- Rápidas (22/12/2026): id = la pregunta del banco de la que sale. Las carga el repo de datos. rap_vistas: {id: 1 si la última vez la acertó, 0 si no}.
 CREATE TABLE IF NOT EXISTS rapidas (id INTEGER PRIMARY KEY, j TEXT NOT NULL);
+-- Ver en el temario (23/12/2026): el párrafo de donde sale cada pregunta. Los carga el repo de datos. textos_vistos: de cada persona, el último día, cuál abrió y cuántos.
+CREATE TABLE IF NOT EXISTS textos (id INTEGER PRIMARY KEY, j TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS textos_vistos (pid TEXT PRIMARY KEY, dia TEXT NOT NULL, id INTEGER NOT NULL, n INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS rap_vistas (pid TEXT PRIMARY KEY, j TEXT NOT NULL, dia TEXT NOT NULL, n INTEGER NOT NULL);
 -- Los accesos que da el administrador a mano (maz_acceso, test_acceso) siguen igual y no caducan.
 CREATE TABLE IF NOT EXISTS licencias (pid TEXT NOT NULL, producto TEXT NOT NULL, hasta INTEGER NOT NULL, ref TEXT, PRIMARY KEY (pid, producto));

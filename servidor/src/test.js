@@ -7,6 +7,7 @@ import { TEMA, RAP } from './demo.js';
 import { lunes } from './comunidad.js';
 export const TOPE_RAP = 600;   // rápidas al día por persona
 export const TOPE = 300;   // preguntas al día por persona: estudiar cabe de sobra; llevarse el banco entero, no
+export const TOPE_TEXTOS = 300;   // textos del temario al día por persona con suscripción
 const NO_VIAJAN = ['src', 'dt', 'tq', 'ta', 'o4', 'int', 'ex', 'dib', 'ded', 'apl'];
 const dias = fecha => Math.round(Date.parse(fecha + 'T00:00:00Z') / 864e5);
 
@@ -52,6 +53,21 @@ async function demo(env, b, fecha, ahora) {
   return L;
 }
 
+// «Ver en el temario»: quien paga (Test o Tarjetas), en todas; quien no, una pregunta al día (Pedro, 23/12). La misma se puede volver a abrir.
+async function texto(db, y, id, fecha, ahora) {
+  if (!Number.isInteger(id)) throw new Fallo(400, 'Falta la pregunta.');
+  // El texto lleva la respuesta: el de una pregunta de Hoy, solo tras responderla; el de una que aún no ha salido, nunca.
+  if (await db.prepare('SELECT 1 AS si FROM plan p, json_each(p.ids) e WHERE p.fecha >= ?1 AND e.value = ?2').bind(fecha, id).first()
+    && !await db.prepare('SELECT 1 AS si FROM dia_resp WHERE pid = ?1 AND dia = ?3 AND id = ?2').bind(y.pid, id, fecha).first()) throw new Fallo(403, 'Primero hay que responder la pregunta.');
+  const r = await db.prepare('SELECT j FROM textos WHERE id = ?1').bind(id).first(); if (!r) throw new Fallo(404, 'Esta pregunta aún no tiene texto.');
+  const paga = (await acceso(db, y, 'test', ahora)).puede || (await acceso(db, y, 'mazos', ahora)).puede;
+  // Una sola orden: dos toques a la vez no abren dos.
+  const ok = await db.prepare(`INSERT INTO textos_vistos (pid, dia, id, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT (pid) DO UPDATE SET n = CASE WHEN dia = excluded.dia THEN n ELSE 0 END + (dia <> excluded.dia OR id <> excluded.id), dia = excluded.dia, id = excluded.id
+    WHERE dia <> excluded.dia OR id = excluded.id OR n < ?4 RETURNING n`).bind(y.pid, fecha, id, paga ? TOPE_TEXTOS : 1).first();
+  if (!ok && paga) throw new Fallo(429, 'Has llegado al máximo de hoy. Mañana puedes seguir.');
+  return ok ? { texto: JSON.parse(r.j) } : { gastado: true };
+}
+
 export async function atenderTest(req, env, { fecha, ahora, responder }) {
   try {
     const url = new URL(req.url), ruta = url.pathname.slice('/test'.length), db = env.DB;
@@ -63,6 +79,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       await apuntaDemo(db, y.pid, 'test', fecha);
       return responder({ preguntas });
     }
+    if (req.method === 'POST' && ruta === '/texto') return responder(await texto(db, y, b.id, fecha, ahora));
     // La Comunidad de Madrid (opo: 'bcm') está oculta: solo la abre el dueño (Pedro, 23/12/2026).
     const opo = (req.method === 'POST' ? b.opo : url.searchParams.get('opo')) === 'bcm' ? 'bcm' : 'madrid', examen = EXAMENES[opo], cual = t => (opo === 'bcm' ? 'bcm-' + t : t);
     const { dueno, puede: tiene } = await acceso(db, y, 'test', ahora, ruta === ''), puede = opo === 'bcm' ? dueno : tiene;

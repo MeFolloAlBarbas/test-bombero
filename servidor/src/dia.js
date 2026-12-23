@@ -2,7 +2,7 @@
 // se dan al responder, una sola vez por hora y persona. La tirada y los comodines que tocan los puntos (escudo y 50/50) también van aquí.
 // El chulito no cambia puntos: sigue en Firestore.
 import { Fallo, quien, semanasRk } from './persona.js';
-export const SOLUCION = ['c', 'que', 'porque', 'ojo', 'rec', 'ta', 'fallo'];   // lo que no viaja de una pregunta de hoy hasta responderla
+export const SOLUCION = ['c', 'que', 'porque', 'ojo', 'rec', 'ta', 'fallo', 'te'];   // lo que no viaja de una pregunta de hoy hasta responderla
 const PREMIO = { manc: 'esc', ext: 'f50' };   // resultado de la tirada → comodín que toca los puntos
 const PRIMER_DIA = '2026-11-20';
 // Las 12 del primer día de quien crea su cuenta (Pedro, 23/12/2026: «que quien entre nuevo le salgan las 12 preguntas que nosotros hemos elegido»), a las

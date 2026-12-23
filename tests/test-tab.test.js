@@ -126,3 +126,15 @@ test('ranking de la Comunidad de Madrid: solo su Test, por semanas, y repetir no
   const mete=(pid,tipo,fin,ok,ko,p)=>sq.prepare("INSERT INTO test_tandas (pid,dia,tipo,n,ids,ok,ko,puntuan,fin) VALUES (?,?,?,20,'[]',?,?,?,?)").run(pid,fin,tipo,ok,ko,p,fin);
   mete('p9','bcm-tema','2026-12-14',15,3,15);mete('p9','bcm-sim','2026-12-18',10,1,4);mete('p1','bcm-tema','2026-12-13',9,0,9);mete('p1','bcm-tema','2026-12-06',9,0,9);mete('p1','tema','2026-12-18',20,0,20);
   const r=await G(9,'&opo=bcm'),de=id=>r.filas.find(f=>f.id===id);assert.equal(r.sem,'2026-12-14');assert.deepEqual(de('p9').w,{'2026-12-14':{neta:17.67,resp:29,ok:25}});assert.deepEqual(de('p1').w,{'2026-12-07':{neta:9,resp:9,ok:9}});});
+
+test('ver en el temario: quien paga, en todas; quien no, una al día; nunca el de una de Hoy sin responder',async()=>{
+  const libre=[id-20,id-21,id-22];for(const x of [...libre,hoy,manana])sq.prepare('INSERT INTO textos VALUES (?,?)').run(x,JSON.stringify(['Art. '+x,'','Ley','{Uno}.',0]));
+  for(const t of ['test_acceso','maz_acceso','licencias'])sq.exec(`DELETE FROM ${t} WHERE pid='p2'`);
+  const T=AHORA,ver=(n,x,est,t=T)=>pide(n,'/texto',{id:x},t,est),art=async(...a)=>(await ver(...a)).texto?.[0];
+  assert.equal(await art(2,libre[0]),'Art. '+libre[0]);assert.deepEqual(await ver(2,libre[1]),{gastado:true},'la segunda del día, no');assert.equal(await art(2,libre[0]),'Art. '+libre[0],'la misma se puede volver a abrir');
+  assert.equal(await art(2,libre[1],200,T+DIA),'Art. '+libre[1],'mañana, otra');
+  for(const x of libre)assert.equal(await art(9,x),'Art. '+x,'quien tiene acceso, todas');
+  sq.exec("INSERT INTO licencias VALUES ('p2','mazos',9e15,NULL)");for(const x of libre)assert.equal(await art(2,x,200,T+DIA),'Art. '+x,'quien paga Tarjetas también');sq.exec("DELETE FROM licencias WHERE pid='p2'");
+  await ver(9,hoy,403);await ver(9,manana,403);await ver(9,999999,404);await ver(9,'1',400);
+  sq.prepare("INSERT INTO dia_resp (pid, dia, hora, id, a, t) VALUES ('p9','2026-12-18',9,?,0,1)").run(hoy);assert.equal(await art(9,hoy),'Art. '+hoy,'ya respondida');sq.exec("DELETE FROM dia_resp WHERE pid='p9'");
+});

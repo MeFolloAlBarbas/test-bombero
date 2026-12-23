@@ -373,11 +373,24 @@ input:not([type=checkbox]):not([type=radio]):focus{outline:none;border-color:var
 .enun mark{border-radius:4px;padding:0 3px}
 .xp{margin:0 0 18px;background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:var(--r);overflow:hidden}
 .xp .rec{margin:0;padding:18px 18px 16px;font-size:20px;line-height:1.38;font-weight:500;text-wrap:pretty}
-.xp .sec2,.xp .sec2.q,.xp .sec2.p{background:none;border-radius:0;border-top:1px solid var(--line);padding-left:18px;padding-right:18px}.xp .sec2.o{background:color-mix(in srgb,var(--kol) 12%,transparent)}
-.xp details{border:0;border-radius:0;padding:0;margin:0;background:none}.xp details .src{margin:0;padding:0 18px 14px}
-.xp summary{display:flex;align-items:center;gap:6px;min-height:48px;padding:0 18px;cursor:pointer;list-style:none;font:600 15px var(--bt);color:var(--mut);border-top:1px solid var(--line)}.xp summary::-webkit-details-marker{display:none}
-.xp summary svg{width:17px;height:17px;transition:transform .2s}.xp details[open] summary svg{transform:rotate(180deg)}
-.xp .ac .sec2.p{border-top:0;padding-top:0}.xp .ac .sec2.p h4{display:none}
+.xp details{border:0;border-radius:0;padding:0;margin:0;background:none}
+.xp summary,.xp .te{display:flex;align-items:center;gap:11px;width:100%;min-height:54px;margin:0;padding:0 18px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none;color:var(--ink);font:500 16px var(--bt);text-align:left;cursor:pointer;list-style:none}.xp summary::-webkit-details-marker{display:none}
+.xp :is(summary,.te) svg{width:20px;height:20px;flex:none;color:var(--nvac)}.xp :is(summary,.te) svg:last-child{width:17px;height:17px;color:var(--mut)}
+.xp summary svg:last-child{margin-left:auto;transition:transform .2s}.xp details[open] summary svg:last-child{transform:rotate(180deg)}
+.xp .te small{margin-left:auto;font:15px var(--bt);color:var(--mut)}.xp .te[aria-busy=true]{opacity:.55}
+.xp .cuer{padding:2px 18px 20px;font:17px/1.55 var(--bt);color:var(--ink);text-wrap:pretty}
+.xp .cuer h4{margin:16px 0 3px;font:600 15px var(--bt);letter-spacing:0;text-transform:none;color:var(--mut)}.xp .cuer h4.oj{color:var(--kot)}.xp .cuer .src{margin:14px 0 0;font-size:14px}
+/* Un solo subrayado para la explicación y el temario: el trazo del rotulador, bajo las letras. */
+:root{--ro:#ffe169}:root[data-theme=dark]{--ro:#8a6a00}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ro:#8a6a00}}
+:root:root :is(.te-h,.xp) mark{padding:0;border-radius:0;color:inherit;font-weight:inherit;box-shadow:none;background:linear-gradient(transparent 74%,var(--ro) 74%) no-repeat 0 0/100% 100%}:root:root .xp mark.k{background:none;font-weight:600}
+/* Ver en el temario */
+dialog.sus-d:has(.te-h){padding:26px 24px max(30px,env(safe-area-inset-bottom));background:var(--surf)}
+.te-h h3{margin:0 44px 0 0;font:300 46px/1.02 var(--bt);letter-spacing:-.035em;text-transform:none;color:var(--ink);text-wrap:balance}.te-h h3.la{font-size:34px;line-height:1.08}
+.te-h .ep{margin:12px 0 0;font:600 17px/1.35 var(--bt);text-wrap:balance}.te-h .de{margin:8px 0 0;font:15px/1.4 var(--bt);color:var(--mut)}.te-h .ep+.de{margin-top:3px}
+.te-h .cu{margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}.te-h .cu p{margin:0;font:16px/1.6 var(--bt);color:var(--mut);text-wrap:pretty}.te-h .cu p+p{margin-top:14px}.te-h .cu .cl{font-size:20px;color:var(--ink)}
+:root:root .te-h mark{font-weight:600}.te-h .cu:not(.todo) .mas,.te-h .todo .el{display:none}.te-h .cu:not(.todo) .mas+.cl{margin-top:0}.te-h .el{font-style:normal;color:var(--mut)}.te-h .cl .mas{color:var(--mut)}
+.te-h .en{display:block;min-height:44px;margin:10px 0 -14px;padding:0;border:0;background:none;box-shadow:none;color:var(--nvac);font:600 15px var(--bt);cursor:pointer}.te-h .no{margin:22px 0 0;font:14px/1.45 var(--bt);color:var(--mut)}
+@media(prefers-reduced-motion:no-preference){.te-h mark{animation:teR .8s .25s cubic-bezier(.5,0,.2,1) both}@keyframes teR{from{background-size:0 100%}}}
 .op .mia{display:block;margin-top:7px;font-weight:400;font-size:15.5px;line-height:1.42;color:var(--ink)}
 .src{font-size:13px;margin-top:6px}
 
@@ -590,9 +603,8 @@ html:has(#app>.monkey-app[data-view="study"] .mk-card-area){scrollbar-gutter:aut
 
 /* Un solo momento de movimiento: la explicación entra escalonada al corregir */
 @keyframes v3in{from{opacity:.001;transform:translateY(6px)}to{opacity:1;transform:none}}
-#after .sec2,#after .res{animation:v3in .45s cubic-bezier(.16,1,.3,1) both}
-#after .sec2:nth-of-type(2){animation-delay:.06s}#after .sec2:nth-of-type(3){animation-delay:.12s}#after .sec2:nth-of-type(4){animation-delay:.18s}#after .sec2:nth-of-type(5){animation-delay:.24s}
-@media(prefers-reduced-motion:reduce){#after .sec2,#after .res{animation:none}header .tabs a{transition:none}}
+#after .xp,#after .res{animation:v3in .45s cubic-bezier(.16,1,.3,1) both}
+@media(prefers-reduced-motion:reduce){#after .xp,#after .res{animation:none}header .tabs a{transition:none}}
 
 /* ===== Diseño v4 (10/12/2026): «brasa y cristal». Guía en DESIGN.md =====
    Brasa: un resplandor de brasa y verde azulado, quieto casi del todo, detrás de la cabecera de cada pantalla.
@@ -785,7 +797,7 @@ html,body{overflow-x:clip}
 :is(.rp-i:not([open])>summary,#rpV) :is(.rp-q,.rp-q+.rp-n){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}:is(.rp-i:not([open])>summary,#rpV) .rp-q+.rp-n{-webkit-line-clamp:2}
 .rp-i[open]>summary .e{color:var(--mut);text-decoration:line-through 1px var(--kol)}.rp-i[open]>summary .h{display:none}
 .rp-i .rp-q:first-child{font-size:18px;font-weight:600;line-height:1.35}.rp-i .rp-q+.rp-n{margin-top:8px;font-size:16px}.rp-i .rp-n:has(.e){position:relative;padding-left:28px}.rp-i .rp-n:has(.e)::before{content:"✗";content:"✗" / "";position:absolute;left:0;font-weight:600;color:var(--kol)}.rp-i[open] .rp-n .e{color:var(--kot)}.rp-i .rp-p b{font-size:18px;font-weight:600}
-.rp-i{scroll-margin-top:72px}.rp-c{padding:0 16px 16px;font:16px/1.45 var(--bt)}.rp-c>p{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;margin:0 0 8px}.rp-c>p>b{font-weight:600}.rp-c .bien{color:var(--okt)}.rp-c>.pie{display:block;margin:0 0 0 28px;font-size:15px;color:var(--mut)}.rp-c .xp{margin:14px -16px 0;border-top:1px solid var(--line);border-radius:0;background:none}.rp-c .xp:last-child{margin-bottom:-16px}.rp-c .xp .rec{padding:14px 16px;font-size:16px;font-weight:400}.rp-c .xp :is(summary,.sec2,.src){padding-left:16px!important;padding-right:16px!important}.rp-c .xp+.rp-a{margin:0 -16px -10px;padding:4px 16px 0;border-top:1px solid var(--line)}
+.rp-i{scroll-margin-top:72px}.rp-c{padding:0 16px 16px;font:16px/1.45 var(--bt)}.rp-c>p{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;margin:0 0 8px}.rp-c>p>b{font-weight:600}.rp-c .bien{color:var(--okt)}.rp-c>.pie{display:block;margin:0 0 0 28px;font-size:15px;color:var(--mut)}.rp-c .xp{margin:14px -16px 0;border-top:1px solid var(--line);border-radius:0;background:none}.rp-c .xp:last-child{margin-bottom:-16px}.rp-c .xp .rec{padding:14px 16px;font-size:16px;font-weight:400}.rp-c .xp :is(summary,.te,.cuer){padding-left:16px!important;padding-right:16px!important}.rp-c .xp+.rp-a{margin:0 -16px -10px;padding:4px 16px 0;border-top:1px solid var(--line)}
 .rp-c>.mia{display:block;margin:0 0 10px;color:var(--mut)}.rp-a{display:flex;align-items:center;gap:8px;margin-top:4px}.rp-a>button:not(.nt-lapiz){min-height:44px;padding:0;border:0;background:none;color:var(--mut);font:500 15px var(--bt);text-decoration:underline;text-underline-offset:3px}
 .rp-m{margin:16px 0 0;font-size:14px;color:var(--mut)}
 /* Barra de navegación (Pedro, 16/12): abajo en el móvil, a la izquierda en el ordenador. Iconos por destino; el mono conserva su dibujo. */
@@ -2899,19 +2911,30 @@ app.addEventListener('click',e=>{const b=e.target.closest('.tx');if(!b)return;co
   on?DESC.add(k):DESC.delete(k);b.setAttribute('aria-pressed',on);b.previousElementSibling.classList.toggle('des',on)});
 function start(mode,qs,ctx){const sab=mode==='dia'&&SAB.length&&qs[0]&&qs[0].o4?SAB[0]:null;run={mode,ctx,sab,qs:qs.map(q=>({q,ord:barajaFija(sab?[0,1,2,3]:[0,1,2],q.id+'|'+PID+'|'+(ctx&&ctx.k||''))})),i:0,ans:[],net:0};homeBtn.hidden=true;show()}
 
-function expl(q){if(Dia.sinSolucion(q))return '<p class="src" role="status">Tu respuesta está guardada. La solución llega en cuanto haya conexión con el servidor.</p>';if(!q.que)return explCorta(q,q.c);return `
-  <div class="sec2 q"><h4>Qué es</h4>${q.que}</div>
-  <div class="sec2 p"><h4>Por qué</h4>${q.porque}</div>
-  <div class="sec2 o"><h4>Ojo</h4>${q.ojo}</div>
-  <div class="sec2 r"><h4>Para recordar</h4>${q.rec}</div>
-  <p class="src">Fuente: ${esc(q.f)}</p>`}
+const SIN_SOL='<p class="src" role="status">Tu respuesta está guardada. La solución llega en cuanto haya conexión con el servidor.</p>';
+// En días anteriores y repasos, lo mismo con el porqué ya abierto.
+const expl=q=>explCorta(q,q.c,true);
 // Por qué no era la opción falsa que has marcado: q.fallo va en el orden de q.o. La cuarta (chulito) no lleva.
 const tuError=(q,o)=>o!==q.c&&q.fallo?.[o]?`<span class="mia">${esc(q.fallo[o])}</span>`:'';
-// Recién respondida (22/12): la frase clave y lo demás plegado. Si se falla sin frase propia, el «Por qué» sale abierto.
-function explCorta(q,o){if(Dia.sinSolucion(q))return expl(q);if(!q.que)return `<div class="xp">${q.rec?`<p class="rec">${q.rec}</p>`:''}<div class="sec2 p"><h4>Por qué</h4>${q.porque}<p class="src" style="margin:8px 0 0">Fuente: ${esc(q.f)}</p></div></div>`;   // Comunidad de Madrid: explicación corta
-  const ve=o!==q.c&&!tuError(q,o),p=`<div class="sec2 p"><h4>Por qué</h4>${q.porque}</div>`;return `<div class="xp"><p class="rec">${q.rec}</p>${ve?p:''}
-  <details${ve?'':' class="ac"'}><summary>${ve?'Ver más':'Ver por qué'}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>${ve?'':p}
-  <div class="sec2 o"><h4>Ojo</h4>${q.ojo}</div><div class="sec2 q"><h4>Qué es</h4>${q.que}</div><p class="src">Fuente: ${esc(q.f)}</p></details></div>`}
+// Cada bloque, un papel (Pedro, 23/12: «armonizar toda la información»): el truco, el porqué con el «Ojo» y el temario. Si se falla sin frase propia, el porqué sale abierto.
+// q.te = [artículo o página, si «Qué es» sobra]. Quien paga abre el texto siempre: ahí ya están «Qué es» y la fuente. Quien no, solo uno al día: las conserva.
+const teIc=d=>comSvg(`<path d="${d}"/>`);
+function explCorta(q,o,abierta){if(Dia.sinSolucion(q))return SIN_SOL;
+  const te=q.te,sobra=te&&testSi(),que=q.que&&!(sobra&&te[1])?`<h4>Qué es</h4>${q.que}`:'';
+  return `<div class="xp">${q.rec?`<p class="rec">${q.rec}</p>`:''}<details${abierta||!q.que||o!==q.c&&!tuError(q,o)?' open':''}><summary>${teIc('M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z')}Ver por qué${teIc('m6 9 6 6 6-6')}</summary><div class="cuer">${q.porque}${q.ojo?`<h4 class="oj">Ojo</h4>${q.ojo}`:''}${que}${sobra?'':`<p class="src">Fuente: ${esc(q.f)}</p>`}</div></details>${te?`<button type="button" class="te" data-te="${q.id}">${teIc('M12 6.500C10 5 7 4.500 3 4.500v13.500c4 0 7 .5 9 2 2-1.500 5-2 9-2V4.500c-4 0-7 .5-9 2zM12 6.500V20')}Ver en el temario<small>${esc(te[0])}</small>${teIc('m9 18 6-6-6-6')}</button>`:''}</div>`}
+// Texto del temario: [título, epígrafe, de dónde, cuerpo, si es nuestro]. En el cuerpo, {subrayado} y ~plegado~ (sale con «Ver el párrafo entero»).
+const TEXTOS=new Map();
+function hojaTexto([t,ep,de,x,nuestro]){
+  const p=l=>{const m=/^~([^~]*)~$/.exec(l),h=esc(m?m[1]:l).replace(/\{/g,'<mark>').replace(/\}/g,'</mark>');return m?`<p class="mas">${h}</p>`:`<p${l.includes('{')?' class="cl"':''}>${h.replace(/~([^~]*)~/g,'<i class="el">[…]</i><span class="mas">$1</span>')}</p>`};
+  hoja('Temario: '+t,el=>{el.className='te-h';el.innerHTML=`<h3${t.length>12?' class="la"':''}>${esc(t)}</h3>${ep?`<p class="ep">${esc(ep)}</p>`:''}<p class="de">${esc(de)}</p><div class="cu">${x.split('\n').map(p).join('')}</div>${x.includes('~')?'<button type="button" class="en">Ver el párrafo entero</button>':''}${nuestro?'<p class="no">Explicado con nuestras palabras.</p>':''}`;
+    const b=el.querySelector('.en');if(b)b.onclick=()=>{el.querySelector('.cu').classList.add('todo');b.remove()}})}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-te]');if(!b||b.ariaBusy==='true')return;const id=+b.dataset.te;
+  if(TEXTOS.has(id))return hojaTexto(TEXTOS.get(id));
+  b.ariaBusy='true';
+  try{const r=await testApi('/texto',{id});if(r.texto){TEXTOS.set(id,r.texto);hojaTexto(r.texto)}
+    else hoja('Ver en el temario',(el,d)=>{el.className='te-h';el.innerHTML='<h3 class="la">Ya has visto el de hoy</h3><p class="de" style="font-size:17px;margin-top:12px">Mañana puedes abrir otro. Con la suscripción lo tienes en todas las preguntas.</p><button type="button" class="btn" style="margin-top:20px">Ver suscripción</button>';el.querySelector('.btn').onclick=()=>{d.close();abreSus('test')}})}
+  catch(x){aviso(x.estado?x.message:'Sin conexión: inténtalo en un momento')}
+  finally{b.ariaBusy='false'}});
 
 function show(){
   window.scrollTo(0,0);
