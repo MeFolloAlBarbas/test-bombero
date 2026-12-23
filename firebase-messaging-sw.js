@@ -7,7 +7,6 @@ const APP_CACHE = 'tbm-app-shell-v15';
 const APP_FILES = [
   'index.html','version.txt','manifest.webmanifest','firebase-config.js',
   'monkey/main.js','monkey/core.js','monkey/storage.js','monkey/planner.js','monkey/note-editor.js',
-  'monkey/spell.js','monkey/spell-worker.js','monkey/vendor/typo/typo.mjs',
   'monkey/search.js','monkey/anki-import.js','monkey/anki-worker.js','monkey/empaqueta-worker.js','monkey/sqlite-reader.js',
   'monkey/zip-reader.js','monkey/backup.js','monkey/media-utils.js','monkey/zstd-decoder.js',
   'monkey/sync.js','monkey/gana.js','monkey/plan.js','monkey/comprobar.js','monkey/plataforma.js','monkey/apartadas.js','monkey/drive.js','monkey/reparto.js','monkey/mnemo.js','monkey/mnemo-palabras.json','monkey/anki-export.js','monkey/sqlite-writer.js','monkey/territorio.js','monkey/territorio-app.js','monkey/territorio-app.css',
@@ -44,7 +43,7 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith('.enc') || url.pathname.includes('/firestore') || url.pathname.startsWith('/api/')) return;   // /api: el servidor, nunca de la caché
   const isNavigation = request.mode === 'navigate' || request.destination === 'document';
-  const isAppStatic = /\.(?:js|mjs|css|json|webmanifest|png|webp|avif|svg|ico|woff2?|aff|dic)$/i.test(url.pathname) || url.pathname.endsWith('/');
+  const isAppStatic = /\.(?:js|mjs|css|json|webmanifest|png|webp|avif|svg|ico|woff2?)$/i.test(url.pathname) || url.pathname.endsWith('/');
   if (!isNavigation && !isAppStatic) return;
   event.respondWith((async () => {
     const cache = await caches.open(APP_CACHE);
