@@ -20,12 +20,12 @@ test('una pregunta retirada del banco no quita los puntos de su acierto',()=>{
 test('Comunidad: 10 por acertar, 30 por publicar, 1 por corazón; entre dispositivos se suma y nunca se pierde ni se repite',()=>{
   const f=globalThis.Progreso.fusionar,A={com:{p:{'2026-12-14':1},a:{7:1},m:{7:1}}},B={com:{p:{'2026-12-14':1,'2026-12-21':1},a:{7:1,9:1}}},v=S=>puntos({daily:{},stats:{},...S},byId,()=>false);
   assert.equal(v(A),41);assert.equal(v(f(A,B)),81);assert.deepEqual(f(A,B).com,f(B,A).com);assert.equal(v(f({},A)),41);assert.equal(v(f(A,{})),41);assert.ok(!('com' in f({},{})));});
-test('las piezas salen de una en una hasta las diez cartas; el nivel nunca baja, ni respecto al de antes',()=>{
+test('las piezas salen de una en una hasta las diez cartas; el nivel nunca baja',()=>{
   let a=nivel(0);assert.deepEqual([a.p,a.z,a.n,a.de],[0,0,1,0]);
-  for(let x=1;x<=52000;x++){const b=nivel(x);assert.ok(b.de>=0&&b.de<b.a,`en ${x}`);assert.ok(b.p===a.p?b.z===a.z||b.z===a.z+1:b.p===a.p+1&&b.z===0&&a.z===19,`en ${x}`);assert.ok(b.n===a.n||b.n===a.n+1,`en ${x}`);if(b.p<MAX)assert.ok(b.n>b.z,`en ${x}: antes era ${b.z+1}`);a=b}
+  for(let x=1;x<=52000;x++){const b=nivel(x);assert.ok(b.de>=0&&b.de<b.a,`en ${x}`);assert.ok(b.p===a.p?b.z===a.z||b.z===a.z+1:b.p===a.p+1&&b.z===0&&a.z===19,`en ${x}`);assert.ok(b.n===a.n||b.n===a.n+1,`en ${x}`);a=b}
   assert.equal(nivel(615).p,0);assert.equal(nivel(620).p,1);assert.equal(nivel(47820).p,9);assert.equal(nivel(47825).p,MAX);});
-test('nivel sin tope: cada uno cuesta más que el anterior; el 91, como las diez cartas',()=>{
-  assert.deepEqual([620,7800,47825,1e6].map(x=>nivel(x).n),[20,49,91,250]);
+test('nivel sin tope: cada uno cuesta más que el anterior; el 99, 5 meses a 40 aciertos de Test al día más las del día',()=>{
+  assert.deepEqual([923,3490,47825,150*(440+90)].map(x=>nivel(x).n),[9,18,75,99]);
   let x=0,antes=0;for(let n=1;n<200;n++){const {a}=nivel(x);assert.ok(a>=antes-1,`nivel ${n}`);antes=a;x+=a;assert.equal(nivel(x).n,n+1)}});
 test('la carta abierta dice cuántos aciertos cuesta desde cero',()=>assert.deepEqual([1,2,3,10].map(globalThis.Cartas.preguntas),[60,220,460,4780]));
 // Ritmo con un 70 % de aciertos. Gratis: 10 preguntas de lunes a viernes. Con suscripción (aún no existe; reglas previstas): 10 puntos por

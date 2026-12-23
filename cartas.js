@@ -37,9 +37,9 @@
   // Aciertos que hacen falta desde cero para la carta p, a 10 puntos cada uno y redondeado a decenas: los días completos y la Comunidad rebajan algo la cifra.
   const preguntas = p => { let x = 0; for (let i = 0; i < p; i++) x += total(i); return Math.round(x / 100) * 10; };
   // Nivel (Pedro, 23/12): uno solo, sin tope, que nunca vuelve a empezar y va aparte de las cartas; con verlo se sabe más o menos cuántas ha acertado.
-  // desde(n): puntos para llegar al nivel n. Los primeros van rápido y cada uno cuesta más: el 20, unos 60 aciertos; el 50, unos 790; el 91, lo mismo que las diez cartas (unos 4.780).
-  // Con estos números nadie baja respecto al nivel de 1 a 20 de antes (tests/cartas.test.js). Ya publicado, solo pueden bajar: subirlos quitaría niveles.
-  const desde = n => Math.round(6 * (n - 1) + (n - 1) ** 3 / 15.5);
+  // desde(n): puntos para llegar al nivel n; cada uno cuesta más que el anterior. Endurecido el mismo 23/12, a la hora de estrenarse (Pedro: el 99, solo quien
+  // haga preguntas todos los días sin parar unos 5 meses). El 10, unos 100 aciertos; el 20, unos 400; el 50, 2.240; el 99, 7.910. Desde ahora solo pueden bajar: subirlos quitaría niveles.
+  const desde = n => Math.round(18.8 * (n - 1) ** 1.82);
   // p: cartas ganadas (0-10) · z: piezas destapadas de la siguiente (0-19) · n: nivel · de y a: puntos hechos y necesarios en este nivel
   function nivel(x) {
     let n = 1; while (x >= desde(n + 1)) n++;
