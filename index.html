@@ -735,6 +735,12 @@ html.hv-on{overflow:hidden}
 .minota p{display:flex;justify-content:space-between;align-items:baseline;margin:calc(10px*var(--k,1)) 0 0}
 .minota b{margin-left:5px;font:800 18px/1 var(--bc);font-variant-numeric:tabular-nums;color:var(--ink)}
 /* Portada de Hoy: los cambios del temario y el Open, lo primero y con peso (Pedro, 22/12); debajo, la carta de Repaso */
+/* ¿Qué cambia del temario? (#cambios) y la cruz para salir, también en el Open (Pedro, 23/12) */
+.cruz{position:absolute;top:0;right:-6px;z-index:2;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;color:var(--mut)}.cruz svg{width:26px;height:26px}@media(hover:hover){.cruz:hover{background:var(--card);color:var(--ink)}}
+.cam{position:relative;max-width:720px;margin:0 auto;font:16px/1.5 var(--bt);--c1:#2f6f73;--c2:#c2410c;--c3:#7c3aed;--c4:#b91c1c;--c5:#1d4ed8;--c6:#a16207}:root[data-theme=dark] .cam{--c1:#8fc9cb;--c2:#fb923c;--c3:#c4b5fd;--c4:#f87171;--c5:#93c5fd;--c6:#facc15}
+.cam h2{margin:0;padding:8px 52px 0 0;font:500 clamp(26px,7vw,34px)/1.12 var(--bt);letter-spacing:-.015em;text-wrap:balance}.cam h2 span{display:inline-block}.cam h2+small{display:block;margin:6px 0 20px;font-size:14px;color:var(--mut)}.cam .lead{margin:0 0 18px;font-size:17px}
+.cam .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cam .cuadro{padding:12px 14px;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;background:var(--surf)}.cam .cuadro h3{margin:0 0 6px;font:600 17px/1.25 var(--bt);letter-spacing:0;text-transform:none;color:var(--c)}
+.cam ul{margin:0;padding-left:16px;font-size:14.5px;line-height:1.35}.cam li{margin:5px 0}.cam li small{color:var(--mut);font-size:12px;white-space:nowrap}.cam .cuadro p{margin:8px 0 0;font-size:12.5px;color:var(--mut)}.cam .ancho{grid-column:1/-1}.cam .pie{margin-top:24px;text-align:center;font-size:13px;color:var(--mut)}
 .hoy-n{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:calc(24px*var(--k,1)) 0 0}
 .hoy-n a{display:flex;flex-direction:column;min-height:calc(116px*var(--k,1));box-sizing:border-box;padding:calc(14px*var(--k,1)) 14px;border:1px solid color-mix(in srgb,var(--nvac) 45%,transparent);border-radius:16px;background:color-mix(in srgb,var(--nvac) 17%,var(--surf));color:var(--ink);text-decoration:none;transition:transform .15s}
 .hoy-n svg{width:26px;height:26px;margin-bottom:calc(12px*var(--k,1));color:var(--nvac)}.hoy-n b{font:600 clamp(18px,5vw,21px)/1.18 var(--bt);letter-spacing:-.01em;text-wrap:balance}.hoy-n small{margin-top:4px;font:400 14px/1.3 var(--bt);color:color-mix(in srgb,var(--ink) 78%,transparent)}
@@ -804,7 +810,7 @@ header .tabs a,header .tabs a[aria-current]{min-height:52px;gap:15px;padding:0 1
 header .tabs a[aria-current]{font-weight:700}header .tabs a:hover{background:var(--card)}
 header .tabs a[href="#perfil"]{margin-top:auto}
 /* Apartados de Monkey, bajo su nombre (Pedro, 22/12) */
-.mk-lat{position:relative;display:flex;flex-direction:column;margin:0 0 6px 27px;border-left:1px solid var(--line)}
+.mk-lat[hidden]{display:none}.mk-lat:not([hidden]){position:relative;display:flex;flex-direction:column;margin:0 0 6px 27px;border-left:1px solid var(--line)}
 .mk-lat button{height:40px;padding:0 12px 0 20px;border:0;border-radius:0 10px 10px 0;background:none;color:var(--mut);font:400 15.5px var(--bt);text-align:left;cursor:pointer}.mk-lat button:hover{color:var(--ink);background:var(--card)}
 .mk-lat button[aria-current]{position:relative;color:var(--ink);font-weight:600}.mk-lat button[aria-current]::after{content:"";position:absolute;left:-2px;top:9px;width:3px;height:22px;border-radius:2px;background:var(--nvac)}
 body:has(#app>.monkey-app[data-view="study"] .mk-card-area) .mk-lat,body.tt-r .mk-lat{display:none}
@@ -1551,7 +1557,7 @@ const MK_LAT=[['library','Mazos'],['search','Buscar'],['tarjetas','Tarjetas'],['
 window.MkLateral=(cual='library')=>{const L=[...document.querySelectorAll('.mk-lat button')],de=L.find(b=>b.hasAttribute('aria-current')),a=L.find(b=>b.dataset.sec===cual);if(!a||a===de)return;de?.removeAttribute('aria-current');a.setAttribute('aria-current','page');desliza(de,a,'::after')};
 // Los de Test (Pedro, 23/12), igual; en la demo no hay.
 const TT_LAT=[['sim','Simulacro'],['tema','Por temas'],['rap','Rápidas']];
-function ponLateral(){const m=document.querySelector('#tabs a:is([href="#tarjetas"],[href$="/monkey"],[href="#test"])[aria-current]'),tt=m?.getAttribute('href')==='#test',de=!m||tt&&!testSi()?'':tt?'Test':'Monkey',v=document.querySelector('.mk-lat');if((v?.dataset.de||'')===de)return;v?.remove();if(!de)return;
+function ponLateral(){const m=document.querySelector('#tabs a:is([href="#tarjetas"],[href$="/monkey"],[href="#test"])[aria-current]'),tt=m?.getAttribute('href')==='#test',de=!m||tt&&!testSi()?'':tt?'Test':'Monkey',v=document.querySelector('.mk-lat');if((v?.dataset.de||'')===de)return;v?.remove();document.querySelector('#tabs a[aria-expanded]')?.removeAttribute('aria-expanded');if(!de)return;if(!tt)m.setAttribute('aria-expanded','true');
   const n=document.createElement('div');n.className='mk-lat';n.dataset.de=de;n.setAttribute('role','group');n.setAttribute('aria-label','Apartados de '+de);n.innerHTML=(tt?TT_LAT:MK_LAT).map(([a,t])=>`<button type="button" data-sec="${a}">${t}</button>`).join('');m.after(n);
   if(tt){window.MkLateral(TEST?.cual());n.onclick=e=>{const a=e.target.closest('button')?.dataset.sec;if(a)TEST?.apartado(a)};return}
   const fila=()=>document.querySelector('#monkey-root .mk-secs');window.MkLateral(fila()?.querySelector('[aria-current]')?.dataset.id);
@@ -1611,7 +1617,7 @@ function opoTransicion(nombre,cambia){
 // Un marcador antiguo de Madrid sigue abriendo Madrid; uno de Toledo abre Toledo; uno de Asturias, Asturias.
 function syncOpoFromHash(h){
   const tol=opoDeHash(h);
-  const madrid=h===''||h==='inicio'||h==='hoy'||h==='tarjetas'||h==='ranking'||h==='comunidad'||h==='test'||h==='open'||h==='admin'||h==='historial'||h==='desempate'||h==='practica'||h.startsWith('dia-');
+  const madrid=h===''||h==='inicio'||h==='hoy'||h==='tarjetas'||h==='ranking'||h==='comunidad'||h==='test'||h==='open'||h==='cambios'||h==='admin'||h==='historial'||h==='desempate'||h==='practica'||h.startsWith('dia-');
   const want=tol?tol:madrid?'madrid':OPOID;
   if(want!==OPOID){OPOID=want;try{localStorage.setItem(LS+'-'+OPO_KEY,want)}catch(e){}resetMonkey()}
 }
@@ -1701,7 +1707,7 @@ function render(){
   if(!h.startsWith('ranking'))RK.vista=0;
   if(h!=='ranking')stopRanking();
   if(h!=='desempate'&&h!=='practica'&&DSPJ)dspStop();
-  if(h==='hoy'||h==='inicio'||!h)home();else if(h.startsWith('dia-'))day(h.slice(4));else if(h==='historial')history();else if(h==='tarjetas')monkeyVer();else if(h.startsWith('repaso'))repaso();else if(h==='ranking')ranking();else if(h==='comunidad')comunidad();else if(h==='test')test();else if(h==='admin')admin();else if(h==='desempate')desempate();else if(h==='practica')practica();else home();
+  if(h==='hoy'||h==='inicio'||!h)home();else if(h.startsWith('dia-'))day(h.slice(4));else if(h==='historial')history();else if(h==='tarjetas')monkeyVer();else if(h.startsWith('repaso'))repaso();else if(h==='ranking')ranking();else if(h==='comunidad')comunidad();else if(h==='test')test();else if(h==='cambios')cambios();else if(h==='admin')admin();else if(h==='desempate')desempate();else if(h==='practica')practica();else home();
   traeNotas();paintTabs();hdrChu();pintaLlama();if(h!=='desempate'&&h!=='practica'&&needTirada()&&h!=='test')showMaquina()
 }
 function go(h){if(location.hash==='#'+h)render();else location.hash=h}
@@ -2100,7 +2106,7 @@ function home(){
   app.innerHTML=`<div id="homeW" style="display:flex;flex-direction:column"><div>
   ${cuentaHtml(key,hour,nxt,sun)}
   ${(()=>{/* Tu nota (17/12): con la cuenta del ranking (netas sobre las preguntas ya abiertas de la semana), para que el corte coincida */const max=RANKING.maximo(monday(key));if(!(w&&w.resp)||!max)return '';const v=Math.max(0,w.neta)/max*10,es=x=>x.toFixed(2).replace('.',',');return `<div class="minota"><div class="mb" aria-hidden="true"><i style="width:${Math.min(100,v*10)}%"></i><u></u></div><p><span>Tu nota de la semana<b>${es(v)}</b></span><span>Corte<b>${es(7)}</b></span></p></div>`})()}
-  <div class="hoy-n"><a class="cambios" href="cambios-temario.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14l2 2 4-4"/></svg><b><span data-viaja="t">¿Qué cambia del temario?</span></b><small>Las bases nuevas</small></a>${openLinea(key)}</div>
+  <div class="hoy-n"><a class="cambios" href="#cambios"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14l2 2 4-4"/></svg><b><span data-viaja="t">¿Qué cambia del temario?</span></b><small>Las bases nuevas</small></a>${openLinea(key)}</div>
   ${repasoCarta(key)||`<div class="hoy-l">${repasoFila()}</div>`}
   <div id="dsp"></div>
   ${avisoUnico()}${SUGERIR}</div>
@@ -2455,6 +2461,16 @@ async function test(){run=null;homeBtn.hidden=true;if(!conTest()){go('inicio');r
 let OPEN=null,opVa=null;
 const traeOpen=()=>opVa||=Promise.all([import('./open-pantalla.js?v='+APPV),document.querySelector('link[href^="test-pantalla.css"]')||new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='test-pantalla.css?v='+APPV;l.onload=ok;l.onerror=()=>{l.remove();no(new Error())};document.head.appendChild(l)})]).then(x=>x[0]).catch(e=>{opVa=null;throw e});
 addEventListener('pointerover',e=>{if(e.target.closest?.('a[href="#open"]'))traeOpen().catch(()=>{})},{passive:true});   // al pasar por el enlace ya se va trayendo la pantalla
+// ¿Qué cambia del temario? (Pedro, 23/12): se abre dentro de la web, como el Open. El texto está en un solo sitio, cambios-temario.html, que
+// sigue valiendo como página suelta para quien tenga el enlace.
+let camVa=null;const CRUZ='<a class="cruz" href="#inicio" aria-label="Cerrar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></a>';
+const traeCambios=()=>camVa||=fetch('cambios-temario.html').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const d=new DOMParser().parseFromString(t,'text/html'),x=s=>d.querySelector(s);x('.pie a').remove();const p=x('.pie').textContent.replace(/[\s·]+$/,'');
+  return `<small>${esc(x('.cab small').textContent)}</small>${x('.lead').outerHTML}${x('.grid').outerHTML}<p class="pie">${esc(p)}</p>`}).catch(e=>{camVa=null;throw e});
+addEventListener('pointerover',e=>{if(e.target.closest?.('a[href="#cambios"]'))traeCambios().catch(()=>{})},{passive:true});
+async function cambios(){run=null;homeBtn.hidden=true;const cab=CRUZ+'<h2><span data-viaja="t">¿Qué cambia del temario?</span></h2>';let h;
+  if(!app.querySelector('.cam')){app.innerHTML=`<section class="cam">${cab}</section>`;scrollTo(0,0)}
+  try{h=await traeCambios()}catch(e){if(location.hash==='#cambios'){app.innerHTML=`<section class="cam">${cab}<p class="empty" role="alert">No se ha podido abrir. Comprueba la conexión.</p><button type="button" class="go" id="camOtra">Volver a intentarlo</button></section>`;document.getElementById('camOtra').onclick=cambios}return}
+  if(location.hash!=='#cambios')return;app.innerHTML=`<section class="cam">${cab}${h}</section>`;llegaViaje(app,app.querySelectorAll('.cam>:not(h2)'))}
 async function openPantalla(){run=null;homeBtn.hidden=true;const sesion=()=>!!(NAME&&lsGet('key'));
   if(sesion()&&!(FS&&FS.bound)){app.innerHTML=esq('Abriendo el Open…');const t0=Date.now();while(!(FS&&FS.bound)&&Date.now()-t0<2e4)await new Promise(ok=>setTimeout(ok,250));if(location.hash!=='#open')return}   // recién entrado, se espera a la conexión
   if(!OPEN){app.innerHTML=esq('Abriendo el Open…');
@@ -3114,11 +3130,13 @@ function recargarDatos(){return BANCO.refrescar()}
    adelantado se pedía antes de tiempo, una sola vez, y había que recargar la página). */
 function repasaHora(){if(!BANK.length)return;const m=madrid(),hk=m.key+'-'+m.hour,cambia=lastHora!==null&&hk!==lastHora;lastHora=hk;if(cambia||sinBajar())recargarDatos().then(chkPend);else chkPend()}
 setInterval(repasaHora,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)repasaHora()});
-function chkPend(){if(!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ&&!['#desempate','#practica','#test','#open','#perfil'].includes(location.hash)&&!document.querySelector('.monkey-app:is([data-view=study],[data-view=card],[data-view=editor]),.mk-sheet-wrap,dialog[open],input:focus,textarea:focus'))showMaquina()/* nunca encima de quien estudia o escribe (22/12) */;const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
+function chkPend(){if(!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ&&!['#desempate','#practica','#test','#open','#cambios','#perfil'].includes(location.hash)&&!document.querySelector('.monkey-app:is([data-view=study],[data-view=card],[data-view=editor]),.mk-sheet-wrap,dialog[open],input:focus,textarea:focus'))showMaquina()/* nunca encima de quien estudia o escribe (22/12) */;const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
 homeBtn.onclick=()=>go(oposicion().inicio.slice(1));
 window.addEventListener('hashchange',render);
 document.getElementById('tabs').addEventListener('click',e=>{if(run&&!run.va&&e.target.closest('a[href="#inicio"]')){home.go=false;if(location.hash==='#inicio')render();return}   // con una pregunta abierta, «Hoy» vuelve a la portada; si no, la abriría otra vez
-  if(e.target.closest('a[href="#tarjetas"]')&&location.hash==='#tarjetas'&&window.MonkeyHome)window.MonkeyHome()});
+  if(e.target.closest('a[href="#tarjetas"]')&&location.hash==='#tarjetas'){const v=document.querySelector('.mk-lat');
+    // En el ordenador, otro toque cierra o abre sus apartados (Pedro, 23/12). Estudiando no se ven, y en el móvil no están: lleva a la biblioteca.
+    if(v&&(v.hidden||v.offsetParent)&&MQ_ANCHO.matches&&!document.querySelector('#app>.monkey-app[data-view="study"] .mk-card-area')){v.hidden=!v.hidden;e.target.closest('a').setAttribute('aria-expanded',String(!v.hidden))}else window.MonkeyHome?.()}});
 loadLocal();
 if(!S.start){S.start=madrid().key}
 try{NAME=localStorage.getItem(LS+'-nombre')||''}catch(e){}

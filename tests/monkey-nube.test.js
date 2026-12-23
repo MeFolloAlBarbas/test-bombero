@@ -217,3 +217,13 @@ test('el historial por días, sumando lo nuevo, queda igual que rehecho entero',
   historialPorDias(c,'A');for(let i=60;i<90;i++){L.push(r(i));historialPorDias(c,'A');}
   assert.deepEqual(historialPorDias(c,'A'),historialPorDias({...c,reviews:[...L]},'A'));
   const antes=historialPorDias(c,'A');c.reviews=L.slice(0,-1);assert.notDeepEqual(historialPorDias(c,'A'),antes,'al deshacer se rehace');});
+
+test('los días de estudio: el cambio más reciente gana y llega al otro, aunque el otro envíe antes sus ajustes viejos (23/12: el domingo de descanso volvía solo)',async t=>{const env={DB:d1().DB},S=d=>d.ver().settings,todos={0:1,1:1,2:1,3:1,4:1,5:1,6:1},libre={...todos,0:0};
+  const A=await dispositivo(null,'A',nubeDe(env,'uA')),B=await dispositivo(null,'B',nubeDe(env,'uB'));t.after(()=>{A.sync.stop();B.sync.stop();});
+  const pon=async(d,x)=>{await putOne(d.db,'settings',{key:'config',value:{...S(d),...x}});await d.carga();},trae=async d=>{await d.sync.resume();await espera();await d.carga();};
+  await pon(A,{week:todos});await A.sync.start();await B.sync.start();await espera();await A.envia();await trae(B);assert.deepEqual(S(B).week,todos);
+  await pon(A,{week:libre,weekAt:T});                    // el ordenador pone el domingo libre y aún no lo ha enviado
+  await pon(B,{maxInterval:30});await B.envia();         // el móvil envía otro ajuste, con la semana de antes
+  await trae(A);assert.equal(S(A).week[0],0,'aquí se queda');assert.equal(S(A).maxInterval,30,'lo demás sí llega');
+  await A.envia();await trae(B);assert.equal(S(B).week[0],0,'y llega al otro');
+  await pon(B,{week:todos,weekAt:T+1});await B.envia();await trae(A);assert.equal(S(A).week[0],1,'un cambio posterior en el otro sí manda');});

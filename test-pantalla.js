@@ -77,9 +77,11 @@ export function crear(h){
   // «19 de 90»: lo que cae de cada bloque en el examen (Pedro, 18/12: «no se explica sola»).
   const examen=()=>`<h3 class="tt-h tt-exh">Lo que cae en el examen${pct(TEMAS)===null?'':'<span>Tus aciertos</span>'}</h3>`+bloques(Object.entries(BLOQUES).map(([g,T])=>{const p=pct(Object.keys(T));return [g,Object.values(T).reduce((a,x)=>a+x)+' de '+PREGUNTAS,pct(TEMAS)===null?null:p||0,p===null?'–':p+' %']}),'tt-ex');
   // Sin simulacros hechos, en el sitio de la nota va lo que es un simulacro.
-  function ultima(A){const u=A[A.length-1],p=A[A.length-2];if(!u)return `<h3 class="tt-no">${PREGUNTAS} preguntas<br>${MINUTOS} minutos</h3><p class="tt-su">Cada fallo resta 0,33</p>`;
+  // Con simulacros hechos, al tocar la nota sale qué es un simulacro, y al revés (Pedro, 23/12).
+  let que=false;
+  function ultima(A){const u=A[A.length-1],p=A[A.length-2],es=`<span class="tt-no">${PREGUNTAS} preguntas<br>${MINUTOS} minutos</span><span class="tt-su">Cada fallo resta 0,33</span>`;if(!u)return `<h3 class="tt-no">${PREGUNTAS} preguntas<br>${MINUTOS} minutos</h3><p class="tt-su">Cada fallo resta 0,33</p>`;
     const d=p?Math.round(notaDe(u)*100)-Math.round(notaDe(p)*100):0,q=p&&(p.dia===u.dia?'el anterior':'el '+fecha(p.dia));
-    return cifra(nota(notaDe(u)),gira)+`<p class="tt-su">${!p?fecha(u.dia):d?`<b${d>0?' class="mas"':''}>${nota(Math.abs(d)/100)} ${d>0?'más':'menos'}</b> que ${q}`:'Igual que '+q}</p>`}
+    return `<button type="button" class="tt-al" id="ttAl" title="${que?'Ver tu última nota':'Ver cómo es el simulacro'}"><span ${que?'':'hidden'}>${es}</span><span ${que?'hidden':''}>${cifra(nota(notaDe(u)),gira)}<span class="tt-su">${!p?fecha(u.dia):d?`<b${d>0?' class="mas"':''}>${nota(Math.abs(d)/100)} ${d>0?'más':'menos'}</b> que ${q}`:'Igual que '+q}</span></span></button>`}
   // ----- Demo (22/12): 20 preguntas fijas, en práctica, para quien aún no tiene Test. El acceso al pago se ve siempre debajo; al acabarla o
   // salir a medias, en grande (Pedro, 22/12: «no solo si terminan la demo, también si salen a la mitad»).
   const PRECIO='7,90';
@@ -99,7 +101,7 @@ export function crear(h){
     :r?medias(r):ELI&&!rap?`<section class="tt-cv" aria-label="Cómo quieres hacerlo"><button type="button" class="tt-at" id="ttAtr" aria-label="Volver a los temas">${IZ}</button><div>${[['practica','Práctica','Ves la respuesta al contestar'],['simulacro','Simulacro','No ves la respuesta hasta terminar']].map(([v,t,d])=>`<button type="button" data-v="${v}">${t}<small>${d}</small></button>`).join('')}</div></section>`:`<section class="tt-pt" aria-label="Temas"><div class="tt-mt"><button type="button" data-mo="0">Un poco de todo</button><button type="button" data-mo="1">Lo que peor llevas</button></div>
         <div class="tt-ar">${ANILLO}<div class="tt-ce"><div role="group" aria-label="Cuántas preguntas"></div>preguntas</div></div><div class="tt-tb"><span class="sr" role="status"></span><button type="button" class="btn" id="ttEm">Empezar</button></div><div class="tt-tm" role="group"></div></section>`));
     if(M.d)gira=false;const re=s=>{const y=scrollY;portada();scrollTo(0,y);$(s)?.focus({preventScroll:true})},con=(a,f)=>$$(`[${a}]`).forEach(b=>b.onclick=()=>f(b.getAttribute(a),b));
-    con('data-ap',k=>{ap=k;ELI=false;re(`[data-ap=${k}]`);scrollTo(0,0)});
+    const al=$('#ttAl');if(al)al.onclick=()=>{que=!que;gira=false;re('#ttAl')};con('data-ap',k=>{ap=k;ELI=false;re(`[data-ap=${k}]`);scrollTo(0,0)});
     if($('.tt-an')){$$('.tt-an g').forEach(e=>{e.onclick=()=>toca(e.dataset.g);e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();toca(e.dataset.g)}}});con('data-mo',m=>modo(+m));ponTemas()}
     const e=$('#ttEm');if(e)e.onclick=()=>rap?rapidas(e):sim?empieza(e,true):(ELI=true,re('[data-v]'));con('data-v',(v,b)=>{M.aj.modo=v;empieza(b,false)});const at=$('#ttAtr');if(at)at.onclick=()=>{ELI=false;re('#ttEm')};if(!r)return;
     $('#ttSigue').onclick=()=>abre(r);const d=$('#ttTira');d.onclick=()=>{if(!d.dataset.s){d.dataset.s=1;d.textContent='¿Descartar?';return}delete M[ap];guarda();portada()}}
