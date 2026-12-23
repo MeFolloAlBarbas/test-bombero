@@ -221,6 +221,30 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.4",
+   "fecha": "2026-12-23",
+   "tipo": "menor",
+   "motivo": "332 tarjetas de datos que faltaban (Pedro, 23/12)",
+   "cuentas": {
+    "activas": 343
+   },
+   "añadidas": [
+    "11108161589813",
+    "1768884507287210",
+    "1948276640210804",
+    "277230236086614",
+    "3582453915078493",
+    "372851515280361",
+    "3938710293391687",
+    "4396143558280923"
+   ],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
