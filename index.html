@@ -1460,7 +1460,7 @@ const CARTA_POR={11:'Por entrar en Nochebuena o Navidad',12:'Por publicar una pr
 // c: {p, id, n, ok, r, v}. nueva: llega boca abajo y se descubre al tocarla.
 function abreCarta(c,nueva){
   const mia=c.id===PID,puesta=mia&&(S.carta||{}).p===c.p,otros=RK.docs.filter(d=>d.id!==PID&&Cartas.ganadas(d.c)>=c.p).length,n=c.p>Cartas.MAX?Object.keys(EV[c.p]||{}).length:otros+(cartasHay()&&miNivel().p>=c.p?1:0);
-  const d=document.createElement('dialog');d.className='kd';d.autofocus=true;d.dataset.noswipe='';d.style.cssText=cartaFondo(c.p);d.setAttribute('aria-label',`Carta ${c.p}, ${Cartas.NOMBRES[c.p]}`);
+  const d=document.createElement('dialog');d.className='kd';d.tabIndex=-1;d.dataset.noswipe='';d.style.cssText=cartaFondo(c.p);d.setAttribute('aria-label',`Carta ${c.p}, ${Cartas.NOMBRES[c.p]}`);
   d.innerHTML=`<div class="kd-f"></div><p id="kdT" role="status">${nueva?'Toca para descubrirla':Cartas.NOMBRES[c.p]}</p><button type="button" class="kd-e" aria-label="${nueva?'Descubrir la carta':'Carta de '+esc(c.n)}"><div class="kd-g"><div class="kd-v${nueva?' tap':''}">${cartaHtml(c)}<div class="k-rev"><span>?</span></div></div></div></button>
   <p class="kd-d"><b>${CARTA_POR[c.p]||`Por acertar ${Cartas.preguntas(c.p).toLocaleString('es-ES',{useGrouping:'always'})} preguntas`}</b><br>${(c.p>Cartas.MAX||RK.docs.length)&&n?n===1?'Solo la ha conseguido 1 persona':`La han conseguido ${n} personas`:''}</p><div class="nav kd-d">${mia?`<button type="button" class="btn" id="kdP">${puesta?'Quitármela':'Ponérmela'}</button>`:''}<button type="button" class="btn sec" id="kdC">${nueva?'Ahora no':'Cerrar'}</button></div>`;
   const e=d.querySelector('.kd-e'),g=d.querySelector('.kd-g'),v=d.querySelector('.kd-v'),luz=d.querySelector('.k'),pie=d.querySelectorAll('.kd-d'),ver=x=>pie.forEach(p=>p.style.visibility=x?'':'hidden');
@@ -1472,7 +1472,7 @@ function abreCarta(c,nueva){
     const [X,Y]=dedo||[entre(.5+a*.4*Math.sin(t/1150)+(giro?giro[0]:0)),entre(.5+a*.3*Math.sin(t/1700+1)+(giro?giro[1]:0))];const quieto=Math.abs(X-x)+Math.abs(Y-y)<.0005;if(!quieto){x+=(X-x)*k;y+=(Y-y)*k}if(viva&&!(quieta&&quieto))viva(quieta?0:t,x,y);if(quieto)return;
     g.style.transform=`rotateX(${((.5-y)*30).toFixed(2)}deg) rotateY(${((x-.5)*38).toFixed(2)}deg)`;luz.style.setProperty('--x',(x*100).toFixed(1)+'%');luz.style.setProperty('--y',(y*100).toFixed(1)+'%')};
   e.onpointermove=e.onpointerdown=ev=>{const r=e.getBoundingClientRect();if(!v.classList.contains('tap'))dedo=[entre((ev.clientX-r.left)/r.width),entre((ev.clientY-r.top)/r.height)]};
-  e.onpointerleave=e.onpointercancel=()=>{dedo=null};
+  e.onpointerleave=e.onpointercancel=()=>{dedo=null};e.onmousedown=ev=>ev.preventDefault();   // tocarla no le da el foco: con la siguiente tecla saldría el marco
   // La postura de partida se va ajustando sola: da igual cómo se sujete el móvil.
   const inclina=ev=>{if(ev.beta==null||ev.gamma==null)return;const n=[ev.gamma,ev.beta];base||=n;if(Math.abs(n[0]-base[0])>60)base=n;base=base.map((b,i)=>b+(n[i]-b)*.01);giro=n.map((v,i)=>(v-base[i])/38)},oye=()=>addEventListener('deviceorientation',inclina),pide=window.DeviceOrientationEvent?.requestPermission;
   // En iPhone hay que pedir permiso, y solo al tocar la carta. Chrome también tiene esa función, pero avisa sin pedirlo.
@@ -1482,7 +1482,7 @@ function abreCarta(c,nueva){
   d.querySelector('#kdC').onclick=()=>d.close();const P=d.querySelector('#kdP');if(P)P.onclick=()=>{d.close();ponCarta(puesta?0:c.p)};
   d.onclose=()=>{d.remove();removeEventListener('deviceorientation',inclina);if(nueva&&location.hash==='#perfil')render()};
   const mini=document.querySelector(`.kc [data-carta="${c.p}"],.kc [data-nueva="${c.p}"]`)?.getBoundingClientRect();   // en Perfil, la carta crece desde su sitio
-  document.body.appendChild(d);d.showModal();requestAnimationFrame(mueve);
+  document.body.appendChild(d);d.showModal();d.focus();requestAnimationFrame(mueve);   // el foco, a la ventana: en la carta saldría el marco azul (autofocus no basta en Chrome)
   if(mini&&!quieta&&e.animate){const r=e.getBoundingClientRect();e.animate([{transform:`translate(${mini.left+mini.width/2-r.left-r.width/2}px,${mini.top+mini.height/2-r.top-r.height/2}px) scale(${mini.width/r.width})`},{transform:'none'}],{duration:340,easing:'cubic-bezier(.16,1,.3,1)'})}
   // Encima de la imagen, la carta calculada en directo (cartas-motor.js); si el navegador no puede, se queda la imagen.
   cartaMotor().then(m=>m(luz,c.p,cartaImg)).then(f=>{viva=f}).catch(e=>console.warn('carta',e));
