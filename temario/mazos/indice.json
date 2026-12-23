@@ -677,8 +677,8 @@
   "mazo": "Proyecto α::Soporte Vital Básico α",
   "tipo": "principal",
   "tarjetas": 316,
-  "actualizado": "2026-12-16",
-  "version": "1.0",
+  "actualizado": "2026-12-23",
+  "version": "1.1",
   "cambios": "cambios/Soporte Vital Básico α.json",
   "id": "1796064099821"
  },
@@ -701,8 +701,8 @@
   "mazo": "Proyecto α::Paciente Politraumatizado α",
   "tipo": "principal",
   "tarjetas": 628,
-  "actualizado": "2026-12-18",
-  "version": "1.1",
+  "actualizado": "2026-12-23",
+  "version": "1.2",
   "cambios": "cambios/Paciente Politraumatizado α.json",
   "id": "1796064099841"
  },
