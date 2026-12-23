@@ -77,8 +77,6 @@ CREATE TABLE IF NOT EXISTS impagos (pid TEXT NOT NULL, ref TEXT NOT NULL, desde 
 -- Quién ha pedido que se le avise cuando se abra la venta (23/12/2026). Sin precio cerrado ni compromiso.
 CREATE TABLE IF NOT EXISTS reservas (pid TEXT PRIMARY KEY, producto TEXT NOT NULL, t INTEGER NOT NULL);
 
--- Demo de Test (22/12/2026): las 20 preguntas fijas, elegidas la primera vez que alguien la pide. Va antes del índice, que tiene que ser lo último del archivo.
-CREATE TABLE IF NOT EXISTS test_demo (id INTEGER PRIMARY KEY, ids TEXT NOT NULL);
 -- Índice del banco por tema (22/12): Test y el Open leen estas ~80 filas en vez de las 6.700 preguntas. Aquí solo se llena si está vacío;
 -- lo rehace cada carga de preguntas (scripts/cargar_d1.py del repo de datos: las mismas órdenes, vaciándolo antes). esp: con int, ex, dib o ded (reservadas para Hoy).
 CREATE TABLE IF NOT EXISTS indice (t TEXT NOT NULL, m TEXT NOT NULL, ids TEXT NOT NULL, esp TEXT NOT NULL, fuera TEXT NOT NULL, PRIMARY KEY (t, m));
