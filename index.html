@@ -384,6 +384,7 @@ input:not([type=checkbox]):not([type=radio]):focus{outline:none;border-color:var
 :root{--ro:#ffe169}:root[data-theme=dark]{--ro:#8a6a00}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ro:#8a6a00}}
 :root:root :is(.te-h,.xp) mark{padding:0;border-radius:0;color:inherit;font-weight:inherit;box-shadow:none;background:linear-gradient(transparent 74%,var(--ro) 74%) no-repeat 0 0/100% 100%}:root:root .xp mark.k{background:none;font-weight:600}
 /* Ver en el temario */
+dialog.sus-d:focus{outline:0}
 dialog.sus-d:has(.te-h){padding:26px 24px max(30px,env(safe-area-inset-bottom));background:var(--surf)}
 .te-h h3{margin:0 44px 0 0;font:300 46px/1.02 var(--bt);letter-spacing:-.035em;text-transform:none;color:var(--ink);text-wrap:balance}.te-h h3.la{font-size:34px;line-height:1.08}
 .te-h .ep{margin:12px 0 0;font:600 17px/1.35 var(--bt);text-wrap:balance}.te-h .de{margin:8px 0 0;font:15px/1.4 var(--bt);color:var(--mut)}.te-h .ep+.de{margin-top:3px}
@@ -2926,7 +2927,7 @@ function explCorta(q,o,abierta){if(Dia.sinSolucion(q))return SIN_SOL;
 const TEXTOS=new Map();
 function hojaTexto([t,ep,de,x,nuestro]){
   const p=l=>{const m=/^~([^~]*)~$/.exec(l),h=esc(m?m[1]:l).replace(/\{/g,'<mark>').replace(/\}/g,'</mark>');return m?`<p class="mas">${h}</p>`:`<p${l.includes('{')?' class="cl"':''}>${h.replace(/~([^~]*)~/g,'<i class="el">[…]</i><span class="mas">$1</span>')}</p>`};
-  hoja('Temario: '+t,el=>{el.className='te-h';el.innerHTML=`<h3${t.length>12?' class="la"':''}>${esc(t)}</h3>${ep?`<p class="ep">${esc(ep)}</p>`:''}<p class="de">${esc(de)}</p><div class="cu">${x.split('\n').map(p).join('')}</div>${x.includes('~')?'<button type="button" class="en">Ver el párrafo entero</button>':''}${nuestro?'<p class="no">Explicado con nuestras palabras.</p>':''}`;
+  hoja('Temario: '+t,(el,d)=>{d.tabIndex=-1;d.focus();el.className='te-h';el.innerHTML=`<h3${t.length>12?' class="la"':''}>${esc(t)}</h3>${ep?`<p class="ep">${esc(ep)}</p>`:''}<p class="de">${esc(de)}</p><div class="cu">${x.split('\n').map(p).join('')}</div>${x.includes('~')?'<button type="button" class="en">Ver el párrafo entero</button>':''}${nuestro?'<p class="no">Explicado con nuestras palabras.</p>':''}`;
     const b=el.querySelector('.en');if(b)b.onclick=()=>{el.querySelector('.cu').classList.add('todo');b.remove()}})}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-te]');if(!b||b.ariaBusy==='true')return;const id=+b.dataset.te;
   if(TEXTOS.has(id))return hojaTexto(TEXTOS.get(id));
