@@ -1,0 +1,25 @@
+name: Tarjetas (rama de trabajo)
+# Solo vive en la rama truco-bombas-taller; no va a main. Pedro, 23/12, 14:26: «si y subelo» (truco de dos tarjetas de un mazo).
+# Cambia ese mazo, comprueba todos con el importador de Monkey y lo vuelve a cifrar. La clave no sale de aquí.
+on: { push: { branches: [truco-bombas-taller], paths: ['.github/tarjetas/parche.cms'] } }
+permissions: { contents: write }
+jobs:
+  cerrar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - env: { MAZOS_CLAVE: '${{ secrets.MAZOS_CLAVE }}' }
+        run: |
+          set -e; S=.github/tarjetas; T="$RUNNER_TEMP"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:MAZOS_CLAVE -in $S/taller.key.enc -out "$T/k"
+          openssl cms -decrypt -inform DER -binary -in $S/parche.cms -inkey "$T/k" -recip $S/taller.pem -out "$T/p.json"
+          sh scripts/temario.sh mazos "$T/mazos"
+          python3 $S/mete.py "$T/mazos" "$T/p.json"
+          node scripts/mazos-servidor.mjs "$T/mazos" "$T/publico" | grep -Ff $S/mazos.txt
+          grep -l 'larga {' -r "$T/publico" | wc -l
+          while IFS= read -r n; do sh scripts/temario.sh mazo "$T/mazos/$n.apkg"; done < $S/mazos.txt
+      - run: |
+          git add temario/mazos; git diff --cached --stat
+          git -c user.name=tarjetas -c user.email=tarjetas@users.noreply.github.com commit -qm "Mazo cifrado con el truco nuevo"; git push -q

@@ -265,6 +265,24 @@
    "divididas": {
     "1885769944014665": "1305634574886756"
    }
+  },
+  {
+   "version": "1.5",
+   "fecha": "2026-12-23",
+   "tipo": "menor",
+   "motivo": "Truco de serie y paralelo con las bombas de agua (nota de Pedro, 23/12)",
+   "cuentas": {
+    "activas": 608
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1795110515924",
+    "2781305476707235"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
