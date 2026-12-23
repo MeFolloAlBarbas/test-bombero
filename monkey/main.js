@@ -307,7 +307,7 @@ function caras(puertas,rows){const t=cara==='temario',b=(id,x)=>`<button data-ac
 // La demo (Pedro, 18/12): 80 tarjetas del temario para quien aún no lo tiene. Va aparte, debajo de las puertas, y nunca entre sus mazos.
 const esDemo=d=>!!cache.demo&&d?.collectionId===cache.demo;
 // Hasta abrirla a todos, la demo solo sale en el dispositivo que entró con «?demo» en la dirección (Pedro, 18/12: «quiero probar antes la demo entera»).
-const DEMO_ABIERTA=false;try{if(new URLSearchParams(location.search).has('demo'))localStorage.setItem('mk-demo','1');}catch{}
+const DEMO_ABIERTA=true;try{if(new URLSearchParams(location.search).has('demo'))localStorage.setItem('mk-demo','1');}catch{}
 const veoDemo=()=>{if(DEMO_ABIERTA||cache.demo||alumno())return true;try{return localStorage.getItem('mk-demo')==='1';}catch{return false;}};
 const soyAdmin=()=>!!window.MonkeyContext?.()?.admin&&!alumno(),enPuerta=d=>posTema(d)<1e6&&(!!cache.plataforma?.has(d.collectionId)||soyAdmin()&&ordenTemas['#'+idMazo(d)]!=null);
 // «bloque:N» vale como identificador de mazo para estudiar (collectDesc); «bloque:0» son todos.
@@ -325,7 +325,7 @@ function totalHTML(n,titulo){const c=dueCountsFor(scopeCon('bloque:'+n));
 // Acceso al pago (Pedro, 22/12): siempre debajo de la demo; en grande si ya la ha empezado, la acabe o la deje a medias. Abre la suscripción
 // ahí mismo (window.abreSus, de index.html), con Tarjetas elegido.
 const pagoDemo=grande=>window.abreSus?(grande?`<section class="mk-pg"><h3>Sigue con todo el temario</h3><p>Todos los mazos del temario en Monkey, y los de los temas nuevos sin pagar más.</p><p class="mk-pgp"><b>9,90&nbsp;€</b> al mes · IVA incluido · Baja cuando quieras</p><button type="button" class="mk-primary mk-b-ir" data-action="pagar">Ver planes</button></section>`
-  :`<button type="button" class="mk-pga" data-action="pagar"><span>Desbloquear todo el temario<small>Todos los mazos, con las tarjetas de cada tema</small></span><b>9,90&nbsp;€/mes</b><span aria-hidden="true">›</span></button>`):'';
+  :`<button type="button" class="mk-pga" data-action="pagar"><span>${window.susAbierta?.()?'Desbloquear todo el temario<small>Todos los mazos, con las tarjetas de cada tema</small>':'Todo el temario<small>A la venta el 1 de enero</small>'}</span><b>9,90&nbsp;€/mes</b><span aria-hidden="true">›</span></button>`):'';
 // Se acabó el acceso a los mazos del temario, o lleva 30 días sin conexión: están guardados, con su progreso (Pedro, 23/12).
 const cerradoHTML=()=>!cache.cerrado?'':cache.cerrado==='conexion'?'<section class="mk-pg" role="status"><h3>Conéctate para seguir</h3><p>Llevas 30 días sin conexión. Tus mazos del temario y tu progreso están guardados y vuelven en cuanto te conectes.</p></section>'
   :`<section class="mk-pg" role="status"><h3>Tus mazos están guardados</h3><p>Ya no tienes acceso a los mazos del temario. Tu progreso se conserva: si vuelves, sigues donde lo dejaste.</p>${window.susAbierta?.()?'<button type="button" class="mk-primary mk-b-ir" data-action="pagar">Ver planes</button>':''}</section>`;

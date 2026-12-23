@@ -136,3 +136,5 @@ dialog.tt-d{width:min(460px,calc(100vw - 24px));max-height:88dvh;padding:20px;bo
 .tt-pg{margin-top:28px;padding:22px 20px 20px;border:1px solid color-mix(in srgb,var(--nvac) 45%,var(--line));border-radius:20px;background:var(--surf)}
 .tt-pg h3{margin:0 0 6px;font:600 22px/1.2 var(--bt)}.tt-pg p{margin:0 0 12px;color:var(--mut);font-size:15px;line-height:1.4}
 .tt-pg .tt-pgp{color:var(--ink);margin-bottom:16px}.tt-pg .tt-pgp b{font:300 30px/1 var(--bt);margin-right:4px}.tt-pg .btn{width:100%}
+.tt-ce1{display:flex;align-items:center;justify-content:center;gap:9px}
+.tt-pt .tt-pga{order:2;margin:2px auto 0;max-width:440px}@media(min-width:1000px){.tt-pt .tt-pga{margin-top:26px}}

@@ -14,7 +14,7 @@ export function sqlBorrar(pid) {
   const p = `'${pid}'`, suyas = `(SELECT id FROM com_preguntas WHERE pid = ${p})`;
   return [
     ...['com_respuestas', 'com_votos', 'com_denuncias', 'com_conteo'].map(t => `DELETE FROM ${t} WHERE id IN ${suyas};`),
-    ...['com_preguntas', 'com_respuestas', 'com_votos', 'com_denuncias', 'com_gente', 'maz_acceso', 'maz_entregas', 'maz_duenos', 'test_acceso', 'test_tandas', 'test_vistas', 'licencias', 'impagos', 'clientes']
+    ...['com_preguntas', 'com_respuestas', 'com_votos', 'com_denuncias', 'com_gente', 'maz_acceso', 'maz_entregas', 'maz_duenos', 'test_acceso', 'test_tandas', 'test_vistas', 'licencias', 'impagos', 'clientes', 'reservas']
       .map(t => `DELETE FROM ${t} WHERE pid = ${p};`),
     `DELETE FROM notas WHERE id >= 's:${pid}:' AND id < 's:${pid};';`,   // sus sugerencias
     'DELETE FROM com_conteo;',
