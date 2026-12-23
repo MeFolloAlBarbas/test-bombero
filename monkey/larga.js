@@ -1,5 +1,5 @@
 // Tarjetas largas (Pedro, 22/12: «hay que idear algo innovador»): las listas abstractas no se recitan, se reconocen, como en el examen.
-// Primera vez, una escena que une la lista; después, frases de una en una con Sí o No, una pregunta A/B/C y la nota sale de los fallos.
+// Primera vez, una escena que une la lista; después, frases de una en una con Sí o No, una pregunta A/B/C y la nota que se propone sale de los fallos.
 // Los datos van en el reverso, en un comentario que ningún otro programa pinta: <!--larga {"p":…,"e":…,"l":[…],"f":[[frase,1|0,porqué]],"x":[pregunta,[a,b,c],buena]}-->
 const MARCA=/<!--larga (\{[\s\S]*?\})-->/;
 export function datos(c){const m=MARCA.exec(c?.backHtml||'');if(!m)return null;try{const d=JSON.parse(m[1]);return d.f?.length&&d.l?.length&&d.x?.[1]?.length===3?d:null;}catch{return null;}}
@@ -33,9 +33,10 @@ export function monta(caja,c,{pon,plazo}){const d=datos(c);if(!caja||!d)return;
     else if(s.fase==='examen'){const [xq,o,k]=d.x,ops=el('div','lg-o');pn.append(el('div','lg-xq',xq),ops);o.forEach((x,i)=>{const b=el('button','lg-op'+(s.x==null?'':i===k?' b':i===s.x?' m':''));b.type='button';b.append(el('b','','ABC'[i]),el('span','',x));b.disabled=s.x!=null;b.onclick=()=>{s.x=i;pinta();};ops.append(b);});if(s.x!=null)boton('Seguir',()=>{s.fase='fin';pinta();});}
     else{const malas=s.L.filter((_,k)=>!s.r[k]),n=malas.length+(s.x!==d.x[2]?1:0),nt=notaDe(n);
       pn.append(el('div','lg-res '+nt,n?n===1?'1 fallo':n+' fallos':'Sin fallos'));if(malas.length){const u=el('ul','lg-malas');malas.forEach(f=>{const li=el('li');li.append(el('span','lg-mf',f[0]),rico('span','lg-mp',f[2]||(f[1]?'Sí está.':'No está.')));u.append(li);});pn.append(u);}pn.append(lista());
-      boton([el('b','',{good:'Bien',hard:'Difícil',again:'Otra vez'}[nt]),el('span','',plazo(nt))],e=>{e.currentTarget.disabled=true;E=null;pon(nt,apunta(d,malas));},'lg-ir lg-nota '+nt);}
+      // Se elige siempre, también con fallos (Pedro, 23/12). La que sale de los fallos va rellena y es la del espacio.
+      pie.classList.add('lg-tres');for(const [g,x] of [['again','Otra vez'],['hard','Difícil'],['good','Bien']])boton([el('b','',x),el('span','',plazo(g))],()=>{pie.querySelectorAll('button').forEach(b=>{b.disabled=true;});E=null;pon(g,apunta(d,malas));},(g===nt?'lg-ir':'lg-no')+' lg-nota '+g);}
     pn.append(pie);};
   s.pinta=pinta;pinta();}
-// Teclado: 1 o n = No, 2 o s = Sí; a, b, c o 1, 2, 3 en la pregunta; espacio o Intro, seguir. Devuelve true si la tecla era suya.
-export function tecla(caja,k){if(!caja)return false;k=k.toLowerCase();const D=[...caja.querySelectorAll('.lg-no')],O=[...caja.querySelectorAll('.lg-op:not(:disabled)')];
-  const b=D.length?D[{1:0,n:0,2:1,s:1}[k]]:O.length?O[{1:0,a:0,2:1,b:1,3:2,c:2}[k]]:k===' '?caja.querySelector('.lg-ir'):null;if(b){b.click();return true;}return [' ','1','2','3'].includes(k);}
+// Teclado: 1 o n = No, 2 o s = Sí; a, b, c o 1, 2, 3 en la pregunta; 1, 2, 3 en la nota; espacio o Intro, seguir. Devuelve true si la tecla era suya.
+export function tecla(caja,k){if(!caja)return false;k=k.toLowerCase();const N=[...caja.querySelectorAll('.lg-nota')],D=N.length?[]:[...caja.querySelectorAll('.lg-no')],O=[...caja.querySelectorAll('.lg-op:not(:disabled)')];
+  const b=D.length?D[{1:0,n:0,2:1,s:1}[k]]:O.length?O[{1:0,a:0,2:1,b:1,3:2,c:2}[k]]:k===' '?caja.querySelector('.lg-ir'):N[k-1];if(b){b.click();return true;}return [' ','1','2','3'].includes(k);}
