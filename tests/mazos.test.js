@@ -161,6 +161,9 @@ test('demo: sale de los mazos publicados, la prueba cualquiera con perfil y, al 
   await assert.rejects(generar(de,path.join(tmp,'pub2'),{elegidos:['Prueba α'],indice:idx,demo:{ids:['1']}}),/Demo: no están/);
   sq.exec('DELETE FROM maz_acceso');const r=await ok(await pide(3,''));assert.deepEqual([r.acceso,r.mazos.length,r.demo.sk],[false,0,demo.sk]);
   assert.equal((await pide(3,'/lista?sk='+info.sk)).status,403,'el resto, no');assert.equal((await pide(3,'/tarjetas',{sk:info.sk,ids:['9001']})).status,403);
+  // Sin cuenta (24/12): la demo y nada más, sin apuntar qué tarjetas ha recibido.
+  {const e=sq.prepare('SELECT COUNT(*) AS n FROM maz_entregas').get().n,x=await ok(await pide(88,'/tarjetas',{yo:'',sk:demo.sk,ids:['9001','9002']}));assert.deepEqual(Object.keys(x.tarjetas),['9001']);assert.equal(sq.prepare('SELECT COUNT(*) AS n FROM maz_entregas').get().n,e);
+    assert.equal(sq.prepare("SELECT que FROM demos WHERE pid='i-u88'").get().que,'monkey');assert.equal((await pide(88,'/tarjetas',{yo:'',sk:'a'.repeat(20),ids:['9001']})).status,403,'otro mazo, no');assert.equal((await pide(88,'/acceso',{yo:'',pid:'p1',dar:true})).status,403);sq.exec("DELETE FROM demos WHERE pid='i-u88'");}
   const t=await ok(await pide(3,'/tarjetas',{sk:demo.sk,ids:['9001','9002']}));assert.deepEqual(Object.keys(t.tarjetas),['9001'],'de la demo, solo las suyas');
   // Panel: cuánta gente ha probado cada demo, una vez por persona y sin el dueño. Al publicarlo se cuenta también a quien ya la tenía de antes (schema.sql).
   const cuantas=async()=>ok(await pide(9,'/demos'));assert.deepEqual(await cuantas(),{test:{n:0,hoy:0},monkey:{n:1,hoy:1}});assert.equal((await pide(3,'/demos')).status,403,'solo el administrador');

@@ -38,7 +38,7 @@ test('esc escapa igual que escapar', () => {
 
 test('el «Ojo» que repite no sale, salvo a quien no puede abrir el temario en todas', () => {
   const s = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'), a = s.indexOf('function explCorta('), f = s.slice(a, s.indexOf('\n// Texto del temario', a));
-  const sale = (q, o, paga, key = '2027-01-02') => new Function('Dia', 'testSi', 'teIc', 'tuError', 'esc', 'madrid', f + ';return explCorta')({ sinSolucion: () => false }, () => paga, () => '', () => '', x => x, () => ({ key }))({ id: 1, c: 0, porque: 'p', ojo: 'o', f: 'f', ...q }, o).includes('>Ojo<');
+  const sale = (q, o, paga, key = '2027-01-02') => new Function('Dia', 'testSi', 'teIc', 'tuError', 'esc', 'madrid', 'invitado', f + ';return explCorta')({ sinSolucion: () => false }, () => paga, () => '', () => '', x => x, () => ({ key }), () => false)({ id: 1, c: 0, porque: 'p', ojo: 'o', f: 'f', ...q }, o).includes('>Ojo<');
   const te = ['Art. 1', 0];
   assert.deepEqual([sale({ te, oj: -1 }, 1, false, '2027-01-01'), sale({ te: [...te, 1], oj: -1 }, 1, false)], [false, false], 'hasta el 1 de enero y en la demo, todos lo abren siempre');
   assert.deepEqual([sale({ te }, 1, true), sale({ te, oj: -1 }, 1, true), sale({ te, oj: -1 }, 1, false), sale({ oj: -1 }, 1, false), sale({ te, oj: 1 }, 1, false), sale({ te, oj: 1 }, 2, true)], [true, false, true, false, false, true]);

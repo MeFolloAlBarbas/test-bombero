@@ -13,6 +13,7 @@ export const esDueno = async (db, y) => !!await hay(db, 'maz_duenos', y.pid) || 
 
 // abrir: al abrir la pantalla se mira también si es el administrador; en lo demás no, que es una petición a Firebase y quien tiene acceso casi nunca lo es.
 export async function acceso(db, y, producto, ahora, abrir) {
+  if (y.invitado) return { dueno: false, puede: false };   // sin cuenta (quienDemo): solo las demos
   if (await hay(db, 'maz_duenos', y.pid)) return { dueno: true, puede: true };
   const dado = !!await hay(db, A_MANO[producto], y.pid)
     || !!await db.prepare('SELECT 1 AS si FROM licencias WHERE pid = ?1 AND producto = ?2 AND hasta > ?3').bind(y.pid, producto, ahora).first();

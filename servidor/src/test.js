@@ -1,6 +1,6 @@
 // Pestaña Test (17/12/2026): simulacros y preguntas por temas, solo para quien tiene acceso. El servidor elige las preguntas, las corrige
 // y recuerda qué ha visto cada uno. Las de Hoy que aún no han salido, y la reserva para Hoy, no se dan nunca.
-import { Fallo, quien } from './persona.js';
+import { Fallo, quien, quienDemo } from './persona.js';
 import { acceso, darAcceso, impago, apuntaDemo } from './acceso.js';
 import { TEMAS, EXAMENES, DUELO, DUELO_GRATIS, CUANTAS, temaDe, reservada, CUANTAS_RAP, CUANTAS_DEMO, elegir, corregir, puntua } from '../../test-reglas.js';
 import { TEMA, RAP } from './demo.js';
@@ -83,7 +83,8 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
   try {
     const url = new URL(req.url), ruta = url.pathname.slice('/test'.length), db = env.DB;
     let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > 6000) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
-    const y = await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora);
+    const esDemo = req.method === 'POST' && (ruta === '/demo' || ruta.startsWith('/duelo') && !b.opo || ruta === '/texto' && DEMO.has(b.id));   // sin cuenta también valen: el duelo solo lleva los fallos de la demo
+    const y = await (esDemo ? quienDemo : quien)(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora);
     if (ruta === '/acceso') return responder(await darAcceso(db, y, 'test', ahora, req.method === 'POST' && b));
     if (req.method === 'POST' && ruta === '/demo') {
       const preguntas = await demo(env, b, fecha, ahora);

@@ -72,7 +72,7 @@ test('proteger con Google: se entra en otro dispositivo sin PIN, cambiar el nomb
   const o=aparato(N,'u7',[],'G1');await o.entrar('Otra Persona','4444');assert.match(await o.proteger(),/ya protege el perfil de Ana Nueva/);assert.equal(o.FS.google,false);
   assert.match(await aparato(N,'adm').restablecer(a.quien().pid,'Ana Nueva','5555'),/entra con Google/);});
 test('primera vez con Google: perfil nuevo protegido, o unir el que ya tenía con su PIN; cerrar la ventana no hace nada',async()=>{const {N,a}=await dos();
-  const n=aparato(N,'u8',['d8'],'G8');assert.equal(await n.entrarConGoogle(),'nuevo');assert.match(await n.estrenarGoogle('Ana Prueba',''),/ya está registrado/);
+  const n=aparato(N,'u8',['d8'],'G8');assert.equal(await n.entrarConGoogle(),'nuevo');assert.match(await n.estrenarGoogle('Ana Prueba',''),/ya lo usa alguien/);
   assert.equal(await n.estrenarGoogle('Nueva Persona',''),'');assert.match(n.quien().key,/^g-/);assert.equal(N.D.get('duenos/'+n.quien().pid).uid,'G8');
   const u=aparato(N,'u9',[],'G9');await u.entrarConGoogle();assert.equal(await u.estrenarGoogle('Ana Prueba','1111'),'');assert.equal(u.quien().pid,a.quien().pid);assert.equal(N.D.get('duenos/'+a.quien().pid).uid,'G9');
   assert.equal(await aparato(N,'u10').entrarConGoogle(),'cancel');});

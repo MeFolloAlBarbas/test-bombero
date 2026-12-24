@@ -669,6 +669,15 @@ header .tabs a[aria-current],.terr-seg button[aria-selected=true]{background:var
 .pushbox.una b{margin:0}
 .pushbox.una .btn{margin:0;flex:none}
 /* Cuenta protegida con Google (11/12) */
+.invitado .monkey-app :is(.mk-secs,.mk-empty,.mk-drop){display:none}   /* sin cuenta, en Monkey solo la demo: lo que importara se perdería */
+.iv{text-align:center;padding-top:6px}.iv-n{margin:0;font-size:26px;line-height:1.1}.iv-n b{font-size:84px;font-weight:400;line-height:1;letter-spacing:-.03em}.iv h2{margin:6px 0 18px;font:600 23px/1.25 var(--bt);text-wrap:balance}
+.iv .btn.gbtn,.iv-f .btn.gbtn{min-height:54px;border:0;border-radius:27px;background:var(--ink);color:var(--bg);font:600 18px var(--bt);letter-spacing:0;text-transform:none}
+.iv-f #nb{min-height:50px;border-radius:25px;font:500 17px var(--bt);letter-spacing:0;text-transform:none;box-shadow:none}.start p.iv-t{text-wrap:balance}
+.iv-g{margin:12px 0 0;font-size:15px;line-height:1.45;color:var(--mut);text-align:center;text-wrap:balance}.iv-l{margin:0 0 4px;color:var(--mut);font-size:16px}.iv-l b{font-weight:600;color:var(--ink)}
+.go.go2.iv-a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.start p br{display:block}
+.mode.iv-f h2{font:600 24px/1.25 var(--bt);letter-spacing:-.01em;text-transform:none;text-wrap:balance}.mode.iv-f h2::after{display:none}.iv-e{color:var(--mut);font-size:15px}
+.iv-f details{margin:0;padding:0;border:0;background:none}.iv-f summary{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--mut);font:500 15px var(--bt);text-decoration:underline;text-underline-offset:3px;cursor:pointer;list-style:none}.iv-f summary::-webkit-details-marker{display:none}.iv-p{display:flex;flex-direction:column;gap:12px}
+@media(max-width:999px){.invitado.con-test header .in>a[href="#perfil"]{width:auto;padding:0 6px;font:600 16px var(--bt);color:var(--nvac)}.invitado.con-test header .in>a[href="#perfil"]::before{content:none}.invitado:has(#nf) header .in>a[href="#perfil"],.invitado:has(#nf) main::before{display:none!important}}
 .btn.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:none}
 .gbtn .gico{flex:none}
 .osep{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:2px 0}.osep:before,.osep:after{content:"";flex:1;height:1px;background:var(--line)}
@@ -1090,7 +1099,7 @@ async function miraServidor(){const m=miraServidor;if(m.va||m.dicho)return;m.va=
   if(ok)return;apiVia=null;if(navigator.onLine&&!document.hidden){m.dicho=1;aviso('El servidor no responde. Puedes seguir: lo que hagas se guarda y se envía solo al volver.')}}
 let BLOQ=false,LAB={par:[],err:[]},RANK=null,FS=null,NAME='',BANK=[],S={stats:{},fallos:[],daily:{},start:null},run=null,saving=Promise.resolve(),syncNote='';
 const app=document.getElementById('app'),homeBtn=document.getElementById('goHome');
-window.MonkeyContext=()=>({pid:PID||lsGet('pid')||'',admin:!!PID&&(lsGet('adm-si')||'').endsWith('|'+PID),uid:FS?.uid||'',name:NAME||lsGet('nombre')||'',fs:FS?.bound?FS.fs:undefined,db:FS?.bound?FS.db:undefined});/* Monkey sincroniza solo cuando este dispositivo ya está vinculado a tu perfil (si no, las reglas lo rechazan) */
+window.MonkeyContext=()=>({pid:PID||lsGet('pid')||'',admin:!!PID&&(lsGet('adm-si')||'').endsWith('|'+PID),uid:invitado()?'':FS?.uid||'',name:NAME||lsGet('nombre')||'',fs:FS?.bound?FS.fs:undefined,db:FS?.bound?FS.db:undefined});/* Monkey sincroniza solo cuando este dispositivo ya está vinculado a tu perfil (si no, las reglas lo rechazan) */
 // ===== Oposiciones =====
 // Madrid conserva sus rutas (#inicio, #tarjetas, #ranking). Toledo usa su propio espacio (#toledo/...)
 // para que un marcador antiguo siga funcionando y para que ningún dato se mezcle con el de Madrid.
@@ -1212,11 +1221,45 @@ const SOLUCIONES=Soluciones.crear({banco:{resolver:m=>BANCO.resolver(m),anadir:b
 // Cuenta nueva (23/12): su primer día le salen las 12 de bienvenida en vez de las de todos. Las da el servidor (/dia y /dia/estreno) y se guardan aquí para que
 // al recargar salgan ya las buenas. Ese día sustituyen a las del calendario; al pasar, las respondidas llegan enteras por /dia/mias, como cualquiera.
 const suNuevo=()=>{try{const n=JSON.parse(lsGet('nuevo'));return n.p===lsGet('pid')&&n.dia===madrid().key?n:null}catch(e){return null}};
-function mezclaNuevo(){const n=suNuevo();if(!n)return;FIXED={...FIXED,[n.dia]:n.ids};const hay=new Set(BANK.map(q=>q.id));BANK=BANK.concat(n.banco.filter(q=>!hay.has(q.id)))}
+function mezclaNuevo(){const n=suNuevo();if(!n)return;FIXED={...FIXED,[n.dia]:n.ids};const hay=new Map(BANK.map(q=>[q.id,q]));for(const q of n.banco){const a=hay.get(q.id);if(a&&a.c==null)Object.assign(a,q)}BANK=BANK.concat(n.banco.filter(q=>!hay.has(q.id)))}
 function ponNuevo(d){if(!d)return false;const t=JSON.stringify({p:PID,...d});if(t===lsGet('nuevo'))return false;lsSet('nuevo',t);mezclaNuevo();SOLUCIONES.poner();return true}
 // Al crear la cuenta. Si no llega a la primera, se repite al volver a abrir la web (el servidor lo da solo a quien aún no ha respondido nada).
 async function estrenoDia(){if(!PID||lsGet('estreno')!==PID)return;for(let i=0;i<20&&!FS?.bound;i++)await new Promise(r=>setTimeout(r,250));
-  try{const r=await diaApi('/estreno',{});lsSet('estreno','');if(ponNuevo(r.nuevo))alResolver()}catch(e){}}
+  const hoy=madrid().key,resp=Object.fromEntries(Object.entries(S.daily[hoy]||{}).map(([h,e])=>[h,e.a]));   // lo que respondió antes de tener cuenta
+  try{const r=await diaApi('/estreno',{dia:lsGet('inv-dia')||hoy,resp});lsSet('estreno','');lsSet('inv-dia','');if(ponNuevo(r.nuevo))alResolver();traeDuelo().then(d=>d?.trae(true)).catch(()=>{})}catch(e){}}
+// ===== Sin cuenta (Pedro, 24/12/2026) =====
+// Quien llega nuevo responde las de bienvenida que ya hayan salido, y prueba las demos, sin entrar. La cuenta se le pide al acabarlas. Lo suyo vive en S, en este
+// navegador, y pasa a la cuenta que cree. Quien ya tuvo cuenta aquí («ya», o echado de ella) no es invitado: ve «Entrar», como siempre.
+const invitado=()=>OPOID==='madrid'&&!lsGet('key')&&!lsGet('ya')&&!lsGet('aviso-google');
+const LIBRE=/^(|inicio|hoy|tarjetas|test|duelo|cambios|manuales|repaso.*)$/;
+const VACIO=()=>({stats:{},fallos:[],daily:{},start:madrid().key});
+async function traeSuelto(){const f=traeSuelto;if(f.va)return;f.va=true;f.mal=false;
+  try{const r=await apiFetch('/dia/invitado',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();f.nada=!d.nuevo;if(invitado())ponNuevo(d.nuevo)}catch(e){f.mal=true}
+  f.va=false;if(invitado()&&!run&&enInicio())render()}
+// Entrar en un perfil que ya existía: lo respondido sin cuenta no se mezcla con lo suyo. Al conseguirlo se recarga, para que no quede nada del invitado en pantalla.
+async function entraEnSuyo(f){const inv=invitado(),mio=S;if(inv)S=VACIO();const r=await f();if(!inv)return r;if(r){S=mio;return r}
+  lsSet('nuevo','');save();if(location.hash!=='#open')window.history.replaceState(null,'',location.pathname);location.reload();return new Promise(()=>{})}
+// Los navegadores de dentro de otras aplicaciones: Google no deja entrar desde ellos.
+const EN_APP=/Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|; wv\)/i.test(navigator.userAgent);
+function salDeApp(){const url=location.origin+'/'+(lsGet('inv')?'?i='+lsGet('inv'):'')+(location.hash==='#open'?'#open':'');   // con el código de quien le invitó
+  hoja('Abrir en el navegador',el=>{el.innerHTML=`<h3 class="inv-t">Ábrelo en tu navegador para entrar</h3><p class="inv-p">Google no deja entrar desde dentro de otra aplicación. En el menú de arriba, elige «Abrir en el navegador».</p><p class="inv-p">Si no te sale, copia el enlace y pégalo en Chrome o Safari.</p><button type="button" class="sus-va">Copiar enlace</button>`;
+    const b=el.querySelector('.sus-va');b.onclick=async()=>{try{await navigator.clipboard.writeText(url);b.textContent='Enlace copiado'}catch(e){b.textContent=url}}})}
+async function pulsaGoogle(b,mal){if(EN_APP)return salDeApp();b.classList.add('va');b.disabled=true;const r=await entraEnSuyo(()=>CUENTA.entrarConGoogle());b.classList.remove('va');b.disabled=false;
+  if(r==='nuevo')return askName('google');if(r==='cancel')return;if(r)return mal(r);
+  go(location.hash==='#open'?'open':oposicion().inicio.slice(1));render()}
+const GARANTIA='<p class="iv-g">Es gratis. No vemos tu contraseña y tu correo no se enseña a nadie.</p>',botonGoogle=()=>`<button type="button" class="btn gbtn" id="gIn">${GICO}<span>Entrar con Google</span></button>`;
+const TESTCARTA='<a class="cambios" href="#test"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 1.500-2M4 12l1 1 1.500-2M4 18l1 1 1.500-2"/></svg><b>Más preguntas</b><small>20 de los temas que elijas</small></a>';
+function homeInvitado(){run=null;homeBtn.hidden=true;window.scrollTo(0,0);
+  const {key,hour}=madrid(),hecho=S.daily[key]||{},antes=Object.keys(S.daily).some(k=>k<key),mas=c=>`<div class="hoy-n">${c}${openLinea(key)}</div>`;
+  if(!antes&&(dow(key)===0||hour<9||traeSuelto.nada)){app.innerHTML=`<div class="start"><p class="iv-t">Las próximas preguntas salen ${hour<9&&dow(key)!==0?'hoy':dow(key)===6?'el lunes':'mañana'} a las 9:00.<br>Mientras, prueba estas:</p><a class="go go2 iv-a" href="#test">20 preguntas de prueba</a></div>${mas('')}`;return}
+  if(!antes&&(!suNuevo()||sinBajar())){
+    if(traeSuelto.mal){app.innerHTML='<p class="empty" role="alert">No se han podido cargar las preguntas.</p><div class="nav" style="justify-content:center"><button class="btn" id="ivOtra">Reintentar</button></div>';document.getElementById('ivOtra').onclick=()=>{traeSuelto();homeInvitado()};return}
+    app.innerHTML=esq('Cargando preguntas…','hoy');traeSuelto();return}
+  const p=!antes&&pending(),hs=HOURS.filter(h=>hecho[h]);
+  if(p){const n=HOURS.filter(h=>h<=hour).length;start('dia',[slot(p.k,p.h).q],p);app.insertAdjacentHTML('afterbegin',`<p class="iv-l">${hs.length?`${hs.length+1} de ${n}`:`Tienes <b>${n===1?'1 pregunta':n+' preguntas'}</b>, sin cuenta`}</p>`);return}
+  const ok=hs.filter(h=>Dia.resultado(hecho[h],slot(key,h).q).clase==='ok').length;TK=key;
+  app.innerHTML=`<div class="iv">${antes?'':`<p class="iv-n"><b>${ok}</b> de ${hs.length}</p><div id="tiraW" class="tiraw" data-noswipe>${tiraHtml(key)}</div>`}<h2>${antes?'Entra y sigue con las preguntas de hoy':'Entra y cuentan para el ranking'}</h2>${botonGoogle()}${GARANTIA}</div>${antes?'':`<div class="hoy-l">${repasoFila()}</div>`}${mas(TESTCARTA)}`;
+  bindTira();const b=document.getElementById('gIn');b.onclick=()=>pulsaGoogle(b,aviso)}
 // Al llegar soluciones que faltaban, se repinta lo que esté a la vista y se manda el resultado bueno al ranking.
 function alResolver(){if(HV)pintaHora(HV.k,HV.h,2);if(!run&&(enInicio()||location.hash.startsWith('#dia-')||location.hash==='#historial'))render();pushRank()}
 // Una sola vez por perfil (19/12): las tiradas, los comodines gastados y las respuestas de esta semana pasan al servidor.
@@ -1290,7 +1333,7 @@ async function logout(b){
     const ok=await Promise.race([saving.then(()=>CUENTA.guardar()).then(()=>true,()=>false),new Promise(r=>setTimeout(r,8000))]);
     if(!ok){b.disabled=false;b.textContent='Cerrar sesión';save();return confirmar(salir,'No hay conexión con tu cuenta. Si sales ahora, puedes perder lo último que hayas respondido.','Seguir dentro','Salir')}}
   return salir()}
-async function salir(){lsSet('foto','');lsSet('com-copia','');lsSet('com-copia-bcm','');lsSet('foto-n','');lsSet('foto-p','');localStorage.removeItem('bm-rk-fotos');try{localStorage.removeItem(LS)}catch(e){}await CUENTA.salir();location.hash='';location.reload()}
+async function salir(){lsSet('ya','1');lsSet('foto','');lsSet('com-copia','');lsSet('com-copia-bcm','');lsSet('foto-n','');lsSet('foto-p','');localStorage.removeItem('bm-rk-fotos');try{localStorage.removeItem(LS)}catch(e){}await CUENTA.salir();location.hash='';location.reload()}
 // ===== Contador de operaciones de Firebase (2/12): cuenta en este dispositivo lecturas, escrituras y eliminaciones por colección =====
 // Solo cuenta lo que pide la web; las lecturas que hacen las reglas de seguridad en el servidor no se ven desde aquí.
 const FSU={k:'fsuse',d:null,t:null,
@@ -1590,7 +1633,7 @@ function paintTabs(){
 // que entró con «?demo», igual que la de Monkey (Pedro, 22/12: «como monkey, pero aún no»).
 const DEMO_TEST=true;try{if(new URLSearchParams(location.search).has('demo'))localStorage.setItem('mk-demo','1')}catch(e){}
 const testSi=()=>!!PIDT()&&lsGet('test-si')===PIDT(),demoTest=()=>DEMO_TEST||(()=>{try{return localStorage.getItem('mk-demo')==='1'}catch(e){return false}})();
-const conTest=()=>OPOID==='madrid'&&!!PIDT()&&(testSi()||demoTest()),PIDT=()=>PID||lsGet('pid');
+const conTest=()=>OPOID==='madrid'&&(!!PIDT()||invitado())&&(testSi()||demoTest()),PIDT=()=>PID||lsGet('pid');
 const MQ_ANCHO=matchMedia('(min-width:1000px)');
 // Apartados de Monkey bajo su nombre, en el menú lateral del ordenador. Pulsan el botón de la fila de Monkey (secsHTML, en monkey/main.js); si aún
 // no está, Monkey lo abre al terminar de cargar. Se pintan aquí para que estén desde el primer momento y el menú no dé un salto.
@@ -1598,7 +1641,7 @@ const MK_LAT=[['library','Mazos'],['search','Buscar'],['tarjetas','Tarjetas'],['
 window.MkLateral=(cual='library')=>{const L=[...document.querySelectorAll('.mk-lat button')],de=L.find(b=>b.hasAttribute('aria-current')),a=L.find(b=>b.dataset.sec===cual);if(!a||a===de)return;de?.removeAttribute('aria-current');a.setAttribute('aria-current','page');desliza(de,a,'::after')};
 // Los de Test (Pedro, 23/12), igual.
 const TT_LAT=[['tema','Por temas'],['sim','Simulacro'],['rap','Rápidas']];
-function ponLateral(){const m=document.querySelector('#tabs a:is([href="#tarjetas"],[href$="/monkey"],[href$="test"])[aria-current]'),tt=!!m?.getAttribute('href').endsWith('test'),de=!m?'':tt?'Test':'Monkey',v=document.querySelector('.mk-lat');if((v?.dataset.de||'')===de)return;v?.remove();document.querySelector('#tabs a[aria-expanded]')?.removeAttribute('aria-expanded');if(!de)return;if(!tt)m.setAttribute('aria-expanded','true');
+function ponLateral(){const m=invitado()&&location.hash==='#tarjetas'?null:document.querySelector('#tabs a:is([href="#tarjetas"],[href$="/monkey"],[href$="test"])[aria-current]'),tt=!!m?.getAttribute('href').endsWith('test'),de=!m?'':tt?'Test':'Monkey',v=document.querySelector('.mk-lat');if((v?.dataset.de||'')===de)return;v?.remove();document.querySelector('#tabs a[aria-expanded]')?.removeAttribute('aria-expanded');if(!de)return;if(!tt)m.setAttribute('aria-expanded','true');
   const n=document.createElement('div');n.className='mk-lat';n.dataset.de=de;n.setAttribute('role','group');n.setAttribute('aria-label','Apartados de '+de);n.innerHTML=(tt?OPOID==='bcm'?[...TT_LAT.slice(0,2),['psi','Psicotécnico']]:TT_LAT:MK_LAT).map(([a,t])=>`<button type="button" data-sec="${a}">${t}</button>`).join('');m.after(n);
   if(tt){window.MkLateral(TEST?.cual());n.onclick=e=>{const a=e.target.closest('button')?.dataset.sec;if(a)TEST?.apartado(a)};return}
   const fila=()=>document.querySelector('#monkey-root .mk-secs');window.MkLateral(fila()?.querySelector('[aria-current]')?.dataset.id);
@@ -1606,15 +1649,15 @@ function ponLateral(){const m=document.querySelector('#tabs a:is([href="#tarjeta
 function ponPerfil(){const a=document.querySelector('header a[href="#perfil"]');if(!a)return;const t=document.getElementById('tabs'),fuera=conTest()&&!MQ_ANCHO.matches;document.body.classList.toggle('con-test',conTest());const p=fuera?t.parentNode:t;if(a.parentNode!==p)p.appendChild(a)}
 MQ_ANCHO.addEventListener('change',ponPerfil);
 function syncHeader(){
-  ponOpos();const o=oposicion(),nav=conTest()?[...o.nav.slice(0,2),['#test','Test'],...o.nav.slice(2)]:o.nav;
+  const inv=invitado();document.body.classList.toggle('invitado',inv);ponOpos();const o=oposicion(),nav=conTest()?[...o.nav.slice(0,2),['#test','Test'],...o.nav.slice(2)]:o.nav;
   const t=document.getElementById('appTitle');if(t)t.textContent=o.titulo;
   if(document.title!==o.titulo)document.title=o.titulo;
   const b=document.getElementById('opoBtn');if(b)b.setAttribute('aria-label',b.classList.contains('solo')?o.nombre:o.nombre+': cambiar oposición');if(b)b.innerHTML=esc(o.nombre)+' <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
   const menu=document.getElementById('opoMenu');if(menu)menu.querySelectorAll('[data-opo]').forEach(x=>x.setAttribute('aria-checked',String(x.dataset.opo===OPOID)));
   const tabs=document.getElementById('tabs');
-  if(tabs&&tabs.dataset.opo!==o.id+nav.length){
-    tabs.dataset.opo=o.id+nav.length;document.querySelectorAll('header a[href="#perfil"]').forEach(a=>a.remove());
-    const L=nav.map(([href,label])=>`<a href="${href}">${label}</a>`);tabs.innerHTML=L.join('');ponPerfil();
+  if(tabs&&tabs.dataset.opo!==o.id+nav.length+inv){
+    tabs.dataset.opo=o.id+nav.length+inv;document.querySelectorAll('header a[href="#perfil"]').forEach(a=>a.remove());
+    const L=nav.map(([href,label])=>`<a href="${href}">${inv&&href==='#perfil'?'Entrar':label}</a>`);tabs.innerHTML=L.join('');ponPerfil();
     if(o.admin)adminTab();
   }
   paintTabs();
@@ -1751,7 +1794,8 @@ function render(){
   syncOpoFromHash(h);
   syncHeader();
   if(h==='open'){openPantalla();return}   // el Open se ve sin haber entrado: quien llega desde el cartel aún no tiene cuenta
-  if(!NAME||!lsGet('key')){askName(false);return}
+  if(!NAME||!lsGet('key')){if(!invitado()||!LIBRE.test(h)){askName(false);return}
+    if(h==='tarjetas')monkeyVer();else if(h==='test')test();else if(h==='duelo')duelo();else if(h.startsWith('repaso'))repaso();else if(h==='cambios'||h==='manuales')paginaTemario();else home();paintTabs();return}
   if(OPOID==='madrid'&&FS&&FS.A&&!FS.prot&&protObligado()){protPantalla();return}
   if(h==='perfil'){stopRanking();RK.vista=0;if(DSPJ)dspStop();perfil();paintTabs();hdrChu();return}
   if(OPOID==='toledo'){pintaLlama();toledoRender(h);return}
@@ -2145,6 +2189,7 @@ function sugerir(){hoja('Sugerencias y errores',(el,d)=>{
     try{await servidorApi('/sugerencia',{texto,ctx:`Versión ${APPV} · ${innerWidth}×${innerHeight} · ${navigator.userAgent}`},'No se ha podido enviar. Inténtalo de nuevo.');sugTexto='';d.close();aviso('Enviado. ¡Gracias!',true)}
     catch(x){b.disabled=false;b.textContent='Enviar';const n=f.querySelector('.sus-nota');n.setAttribute('role','alert');n.textContent=x.message}}})}
 function home(){
+  if(invitado())return homeInvitado();
   run=null;homeBtn.hidden=true;window.scrollTo(0,0);
   const p=pending();
   if(p&&home.go){start('dia',[slot(p.k,p.h).q],p);return}
@@ -2365,7 +2410,8 @@ const COM_NOTA='<p class="com-nota">La pregunta más votada gana la semana. El l
 const comBcm=()=>OPOID==='bcm',enCom=()=>location.hash===(comBcm()?'#bcm/comunidad':'#comunidad'),comDe=()=>(comBcm()?'bcm|':'')+PID,comClave=k=>k+(comBcm()?'-bcm':''),comNum=()=>comBcm()?[0,1,2,3]:[0,1,2];
 const comApi=(ruta,datos,bcm=comBcm())=>servidorApi('/comunidad'+ruta+(bcm&&!datos?'?opo=bcm':''),bcm&&datos?{...datos,opo:'bcm'}:datos,'La Comunidad no responde ahora.');
 async function servidorApi(ruta,datos,falla){
-  if(!FS||!FS.bound||!PID)throw new Error('Conectando… Prueba en unos segundos.');
+  const inv=invitado();for(let i=0;inv&&!FS&&i<32;i++)await new Promise(r=>setTimeout(r,250));   // sin cuenta basta la sesión anónima: el servidor solo le da las demos
+  if(!FS||!inv&&(!FS.bound||!PID))throw new Error('Conectando… Prueba en unos segundos.');
   const h={authorization:'Bearer '+await FS.auth.currentUser.getIdToken()},ac=APPCHECK&&await APPCHECK().catch(()=>'');let r;if(ac)h['x-firebase-appcheck']=ac;
   try{r=await apiFetch(ruta+(datos?'':(ruta.includes('?')?'&':'?')+'yo='+encodeURIComponent(PID)),datos?{method:'POST',headers:{...h,'content-type':'application/json'},body:JSON.stringify({yo:PID,...datos})}:{headers:h,cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||falla),{estado:r.status});return j}
@@ -2422,7 +2468,7 @@ function hoja(nombre,pinta,alCerrar){document.querySelector('dialog.sus-d')?.clo
   d.onclick=e=>{if(desde&&fuera(e))d.close()};bajaCierra(d);d.onclose=()=>{d.remove();alCerrar?.()};d.querySelector('.sus-x').onclick=()=>d.close();document.body.append(d);d.showModal();
   pinta(d.querySelector('.pf-sus'),d);return d}
 // La suscripción encima de donde se esté (Pedro, 22/12): desde la demo de Test y de Monkey se contrata sin ir al Perfil.
-const abreSus=(producto,alCerrar)=>hoja('Suscripción',el=>pintaSus(FS?FS.prot:lsGet('pid')&&lsGet('prot')===lsGet('pid'),el,producto),alCerrar);
+const abreSus=(producto,alCerrar)=>invitado()?go('perfil'):hoja('Suscripción',el=>pintaSus(FS?FS.prot:lsGet('pid')&&lsGet('prot')===lsGet('pid'),el,producto),alCerrar);
 window.abreSus=abreSus;
 // Hacienda (18/12; con gastos, casillas y explicaciones, 23/12): lo cobrado en Stripe y los gastos apuntados, con las casillas del 303 (IVA) y del 130 (IRPF, acumulado del año).
 let HAC='resumen';
@@ -2497,7 +2543,7 @@ async function panelHacienda(t){const el=document.getElementById('panHac');if(!e
 // ===== Test (17/12): la pantalla está en test-pantalla.js; a quien tiene acceso se le descarga nada más cargar la web. =====
 // El duelo (24/12): los fallos de Hoy y de Test. Pantalla en duelo-pantalla.js, con los estilos de Test; una por persona y oposición.
 let duVa=null;const DUELOS={},dueloClave=()=>'duelo-'+(OPOID==='bcm'?'bcm-':'')+PIDT()+(OPOID!=='bcm'&&comoAlumno()?'-alumno':'');
-const traeDuelo=async()=>{if(!PIDT()||OPOID!=='madrid'&&OPOID!=='bcm')return null;const clave=dueloClave(),bcm=OPOID==='bcm',alu=!bcm&&comoAlumno();
+const traeDuelo=async()=>{if(!PIDT()&&!invitado()||OPOID!=='madrid'&&OPOID!=='bcm')return null;const clave=dueloClave(),bcm=OPOID==='bcm',alu=!bcm&&comoAlumno();
   const m=await(duVa||=Promise.all([import('./duelo-pantalla.js?v='+APPV),cssTest()]).then(x=>x[0]).catch(e=>{duVa=null;throw e}));
   return DUELOS[clave]||=m.crear({app,esc,api:(r,d)=>testApi(r,{...d,...(bcm&&{opo:'bcm'}),...(alu&&{alumno:true})}),leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
     nota:notaBtn,img:qimg,tuError,explCorta,temario:cuerpoTexto,hoy:()=>madrid().key,fallos:()=>bcm?[]:tarjetasLista(true).filter(x=>!x.nr).map(x=>x.q.id).slice(0,800),ruta:bcm?'#bcm/duelo':'#duelo',
@@ -2953,7 +2999,7 @@ const tuError=(q,o)=>o!==q.c&&q.fallo?.[o]?`<span class="mia">${esc(q.fallo[o])}
 // q.te = [artículo o página, si «Qué es» sobra, si es de la demo]. Quien paga abre el texto siempre: ahí ya están «Qué es» y la fuente. En la demo y hasta el 1 de enero, todos (TEXTO_LIMITE en servidor/src/test.js). Después, quien no paga solo abre uno al día: las conserva.
 const teIc=d=>comSvg(`<path d="${d}"/>`);
 function explCorta(q,o,abierta){if(Dia.sinSolucion(q))return SIN_SOL;
-  const te=q.te,sobra=te&&(te[2]||testSi()||madrid().key<'2027-01-02'),que=q.que&&!(sobra&&te[1])?`<h4>Qué es</h4>${q.que}`:'';
+  const te=invitado()&&!q.te?.[2]?null:q.te,sobra=te&&(te[2]||testSi()||madrid().key<'2027-01-02'),que=q.que&&!(sobra&&te[1])?`<h4>Qué es</h4>${q.que}`:'';
   return `<div class="xp">${q.rec?`<p class="rec">${q.rec}</p>`:''}<details${abierta||!q.que||o!==q.c&&!tuError(q,o)?' open':''}><summary>${teIc('M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z')}Ver por qué${teIc('m6 9 6 6 6-6')}</summary><div class="cuer">${q.porque}${q.ojo&&!(q.oj===-1&&(sobra||!te))&&q.oj!==o?`<h4 class="oj">Ojo</h4>${q.ojo}`:''}${que}${sobra?'':`<p class="src">Fuente: ${esc(q.f)}</p>`}</div></details>${te?`<button type="button" class="te" data-te="${q.id}">${teIc('M12 6.500C10 5 7 4.500 3 4.500v13.500c4 0 7 .5 9 2 2-1.500 5-2 9-2V4.500c-4 0-7 .5-9 2zM12 6.500V20')}Ver en el temario<small>${esc(te[0])}</small>${teIc('m9 18 6-6-6-6')}</button>`:''}</div>`}
 // Gastado el del día: se lee la frase que contesta y lo demás sale borroso. Lo borroso es relleno: el servidor no manda el párrafo.
 const BORROSO=['Aquí va el resto del párrafo, con lo que hay que saber antes de llegar a la frase que contesta la pregunta y en qué casos se aplica.','Y aquí sigue el texto, con lo que viene después y ayuda a entenderlo del todo.'].map(t=>`<p class="bo" aria-hidden="true">${t}</p>`);
@@ -3205,7 +3251,7 @@ async function answer(o){
     if((S.daily[k]||{})[h]){go('dia-'+k);return}
     const bs=app.querySelectorAll('#ops .op,#blank');r.va=true;bs.forEach(b=>b.disabled=true);
     const toc=app.querySelector(o===null?'#blank':`#ops .op[data-o="${o}"]`);toc?.classList.add('va');   // la tocada se marca ya: corregirla tarda lo que tarde el servidor
-    let x;try{x=await diaApi('/responder',{dia:k,hora:h,id:q.id,o,...(r.sab?.fromName?{sab:r.sab.fromName}:{})})}
+    let x;try{x=invitado()?{e:Dia.responder({},k,h,{id:q.id,opcion:o,correcta:q.c}),sol:Object.fromEntries(['c','que','porque','ojo','rec','ta','fallo','te','oj'].filter(z=>z in q).map(z=>[z,q[z]]))}:await diaApi('/responder',{dia:k,hora:h,id:q.id,o,...(r.sab?.fromName?{sab:r.sab.fromName}:{})})}
     catch(e){r.va=false;toc?.classList.remove('va');if(run!==r)return;bs.forEach(b=>b.disabled=false);aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento');if(e.estado===409)recargarDatos().then(()=>SOLUCIONES.traerHoy());return}
     toc?.classList.remove('va');SOLUCIONES.poner({[q.id]:x.sol});Object.assign(q,x.sol);   // q puede no ser ya la del banco, si se recargó con la pregunta delante
     if(run!==r){if(!(S.daily[k]||{})[h]){S.daily[k]=Object.assign({},S.daily[k],{[h]:x.e});save()}return}   // se salió antes de la contestación: el servidor ya la tiene, aquí también
@@ -3240,7 +3286,7 @@ function answerYa(o,ent){
   subeNivel(antes);
   const last=run.i+1>=run.qs.length;
   const more=run.mode==='dia'&&pending();
-  document.getElementById('nav').innerHTML=`<button class="btn" id="nx">${run.mode==='dia'?(more?'Siguiente pregunta':'Continuar'):last?'Terminar':'Siguiente'}</button>`;
+  document.getElementById('nav').innerHTML=`<button class="btn" id="nx">${run.mode==='dia'?(more?'Siguiente pregunta':invitado()?'Ver resultado':'Continuar'):last?'Terminar':'Siguiente'}</button>`;
   document.getElementById('nx').onclick=run.mode==='dia'?()=>{location.hash==='#inicio'||!location.hash||location.hash==='#hoy'?home():go('inicio')}:next;
 }
 
@@ -3267,39 +3313,38 @@ function finish(){
 
 function askName(change){   // change: false = entrar · true = cambiar PIN · 'nombre' = cambiar nombre · 'google' = primera vez con esta cuenta de Google
   homeBtn.hidden=true;const cn=change==='nombre',gn=change==='google',pinOk=!(cn&&FS&&FS.prot),st='font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)';
-  const avisoG=!change&&lsGet('aviso-google');
-  const correo=gn&&FS&&FS.auth&&FS.auth.currentUser&&FS.auth.currentUser.email||'';
-  app.innerHTML=`<form id="nf" class="mode" style="max-width:420px;margin:24px auto">
-  <h2>${gn?'Casi está':cn?'Cambiar nombre':change?'Cambiar PIN':'Entrar'}</h2>
-  ${!change?`${avisoG?`<p class="note" style="margin:0">${avisoG==='pin'?'Tu PIN o tu nombre han cambiado. Entra con los nuevos.':'Tu perfil está protegido con Google.'}</p>`:''}<button type="button" class="btn gbtn" id="gIn"><svg class="gico" viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Entrar con Google</span></button><div class="osep" aria-hidden="true"><span>o</span></div>`:''}
-  ${gn?`<p>¿Ya tenías perfil? Escribe tu nombre y tu PIN. ¿Eres nuevo? Solo tu nombre.</p>`:cn?'<p>Conservas tu progreso y tu puesto en el ranking.</p>':change?'':'<p>Con nombre y PIN, solo si ya tenías perfil.</p>'}
-  ${!change||cn||gn?`<label class="sr" for="nm">${cn?'Nombre nuevo':'Nombre y apellido'}</label><input id="nm" maxlength="30" autocomplete="name" placeholder="${cn?'Nombre nuevo':'Nombre y apellido'}" style="${st}">`:''}
-  ${pinOk?`<label class="sr" for="pn">${cn?'PIN actual':'PIN de 4 dígitos'}</label>
-  <input id="pn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="ne" placeholder="${cn?'Tu PIN actual':gn?'PIN (si ya tenías perfil)':'PIN de 4 dígitos'}" style="${st};letter-spacing:6px;font-family:monospace">
-  <label class="showpin"><input type="checkbox" id="sp"> Mostrar PIN</label>`:''}
-  <p id="ne" style="color:var(--kot);font-size:13px;margin:0" role="alert" aria-live="polite" hidden></p>
-  <button class="btn" id="nb">${gn?'Continuar':cn?'Guardar nombre':change?'Guardar PIN':'Entrar'}</button>${change&&!gn?'<button type="button" class="btn sec" id="nc">Cancelar</button>':''}
-  ${gn?`<p class="note" style="margin:0;text-align:center">${esc(correo)} · <a href="#" id="gOut">Usar otra cuenta</a></p>`:''}</form>${!change?'<p class="legal">Preguntas tipo test cada día, repaso y ranking semanal para preparar la oposición.<br><a href="manuales.html">Manuales oficiales, gratis</a><br><a href="privacidad.html">Privacidad</a> · <a href="aviso-legal.html">Aviso legal</a> · <a href="aviso-legal.html#nombre">El nombre</a></p>':''}`;
-  const gIn=document.getElementById('gIn');
-  if(gIn)gIn.onclick=async()=>{gIn.classList.add('va');gIn.disabled=true;const r=await CUENTA.entrarConGoogle();gIn.disabled=false;
-    if(r==='nuevo')return askName('google');if(r==='cancel')return;if(r){const ne=document.getElementById('ne');ne.textContent=r;ne.hidden=false;return}
-    go(location.hash==='#open'?'open':oposicion().inicio.slice(1));render()};
-  const gOut=document.getElementById('gOut');if(gOut)gOut.onclick=e=>{e.preventDefault();salir()};
-  const ne=document.getElementById('ne'),nm=document.getElementById('nm'),pn=document.getElementById('pn'),nb=document.getElementById('nb'),sp=document.getElementById('sp');
-  if(cn)nm.value=NAME;
+  const avisoG=!change&&lsGet('aviso-google'),h=location.hash,gu=gn&&FS?.auth?.currentUser,correo=gu?.email||'';
+  // Se propone el nombre con la inicial del apellido, no entero: es el que ven los demás.
+  const [n1='',a1='']=gu?(gu.displayName||gu.providerData?.[0]?.displayName||'').trim().split(/\s+/):[],propone=n1&&(n1+(a1?' '+a1[0].toUpperCase()+'.':'')).slice(0,30);
+  const titulo=gn?'¿Qué nombre quieres usar?':cn?'Cambiar nombre':change?'Cambiar PIN':{'#ranking':'Entra para competir en el ranking','#comunidad':'Entra para participar en la Comunidad','#open':'Entra para apuntarte al Open'}[invitado()?h:'']||'Entrar';
+  const cNombre=`<label class="${gn?'iv-e':'sr'}" for="nm">${gn?'Es el que sale en el ranking. Puede ser un apodo.':cn?'Nombre nuevo':'Nombre'}</label><input id="nm" maxlength="30" autocomplete="${gn?'nickname':'name'}" placeholder="${gn?'Nombre o apodo':cn?'Nombre nuevo':'Nombre'}" style="${st}">`;
+  const cPin=`<label class="sr" for="pn">${cn?'PIN actual':'PIN de 4 dígitos'}</label>
+  <input id="pn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="ne" placeholder="${cn?'Tu PIN actual':gn?'Tu PIN':'PIN de 4 dígitos'}" style="${st};letter-spacing:6px;font-family:monospace">
+  <label class="showpin"><input type="checkbox" id="sp"> Mostrar PIN</label>`,ne='<p id="ne" style="color:var(--kot);font-size:14px;margin:0" role="alert" aria-live="polite" hidden></p>',ok=`<button class="btn" id="nb">${gn?'Empezar':cn?'Guardar nombre':change?'Guardar PIN':'Entrar'}</button>`;
+  // El PIN solo le sirve a quien ya tenía perfil (desde el 18/12 los nuevos entran con Google): va plegado, para no confundir a los demás (Pedro, 24/12).
+  app.innerHTML=`<form id="nf" class="mode${change&&!gn?'':' iv-f'}" style="max-width:420px;margin:24px auto">
+  <h2>${titulo}</h2>
+  ${!change?`${avisoG?`<p class="note" style="margin:0">${avisoG==='pin'?'Tu PIN o tu nombre han cambiado. Entra con los nuevos.':'Tu perfil está protegido con Google.'}</p>`:''}${botonGoogle()}${invitado()?GARANTIA:''}${ne}<details id="nPin"${invitado()?'':' open'}><summary>Entrar con nombre y PIN</summary><div class="iv-p"><p>Solo si ya tenías perfil.</p>${cNombre}${cPin}${ok}</div></details>`
+  :gn?`${cNombre}${ne}${ok}<details id="nPin"><summary>Ya tenía perfil</summary><div class="iv-p"><p>Escribe arriba tu nombre de siempre y aquí tu PIN.</p>${cPin}</div></details><p class="note" style="margin:0;text-align:center">${correo?esc(correo)+' · ':''}<a href="#" id="gOut">Usar otra cuenta</a></p>`
+  :`${cn?'<p>Conservas tu progreso y tu puesto en el ranking.</p>'+cNombre:''}${pinOk?cPin:''}${ne}${ok}<button type="button" class="btn sec" id="nc">Cancelar</button>`}</form>${!change?'<p class="legal">Preguntas tipo test cada día, repaso y ranking semanal para preparar la oposición.<br><a href="manuales.html">Manuales oficiales, gratis</a><br><a href="privacidad.html">Privacidad</a> · <a href="aviso-legal.html">Aviso legal</a> · <a href="aviso-legal.html#nombre">El nombre</a></p>':''}`;
+  const $n=document.getElementById('ne'),err=msg=>{$n.textContent=msg;$n.hidden=false},gIn=document.getElementById('gIn');if(gIn)gIn.onclick=()=>pulsaGoogle(gIn,err);
+  const gOut=document.getElementById('gOut');if(gOut)gOut.onclick=async e=>{e.preventDefault();if(!invitado())return salir();await CUENTA.salir();location.reload()};   // sin cuenta aún: se cambia de Google sin perder lo respondido
+  const nm=document.getElementById('nm'),pn=document.getElementById('pn'),nb=document.getElementById('nb'),sp=document.getElementById('sp'),dp=document.getElementById('nPin');
+  if(cn)nm.value=NAME;if(gn)nm.value=propone;
   if(sp)sp.onchange=()=>{pn.type=sp.checked?'text':'password';pn.focus()};
-  (nm||pn).focus();[nm,pn].forEach(x=>x&&(x.oninput=()=>ne.hidden=true));
+  if(change||dp?.open)(nm||pn).focus();[nm,pn].forEach(x=>x&&(x.oninput=()=>$n.hidden=true));
   const nc=document.getElementById('nc');if(nc)nc.onclick=()=>go('perfil');
   document.getElementById('nf').onsubmit=async e=>{e.preventDefault();
-    const name=nm?nm.value.trim():NAME,pin=pn?pn.value.trim():'';
-    const err=msg=>{ne.textContent=msg;ne.hidden=false};
+    const name=nm?nm.value.trim():NAME,pin=pn&&!(gn&&!dp.open)?pn.value.trim():'';
     if((!change||cn||gn)&&Cuenta.norm(name).length<2)return err('Escribe tu nombre para continuar.');
     if(pinOk&&!(gn&&!pin)&&!/^[0-9]{4}$/.test(pin))return err('El PIN tiene que tener 4 números.');
     nb.classList.add('va');nb.disabled=true;let r;
-    if(gn)r=await CUENTA.estrenarGoogle(name,pin);
-    else r=cn?await CUENTA.cambiarNombre(name,pin):change?await CUENTA.cambiarPin(pin):await CUENTA.entrar(name,pin);
-    nb.disabled=false;
-    if(r)return err(r);if(gn&&!pin){lsSet('estreno',PID);await Promise.race([estrenoDia(),new Promise(z=>setTimeout(z,4000))])}   // antes de pintar, para que la primera ya sea la suya
+    // Respondió sin cuenta otro día: esas ya no cuentan (Pedro: las del día, solo ese día), y hoy le salen las de todos.
+    const dia=gn&&!pin&&Object.keys(S.daily).filter(k=>k<madrid().key).pop(),mio=S;if(dia){lsSet('inv-dia',dia);S=VACIO()}
+    if(gn)r=pin?await entraEnSuyo(()=>CUENTA.estrenarGoogle(name,pin)):await CUENTA.estrenarGoogle(name,'');
+    else r=cn?await CUENTA.cambiarNombre(name,pin):change?await CUENTA.cambiarPin(pin):await entraEnSuyo(()=>CUENTA.entrar(name,pin));
+    nb.disabled=false;nb.classList.remove('va');
+    if(r){if(dia){S=mio;lsSet('inv-dia','')}return err(r)}if(gn&&!pin){resetMonkey();lsSet('estreno',PID);await Promise.race([estrenoDia(),new Promise(z=>setTimeout(z,4000))])}   // antes de pintar, para que la primera ya sea la suya
     if(gn&&!pin&&lsGet('inv')){lsSet('inv-va',PID+'|'+lsGet('inv'));mandaInv()}lsSet('inv','');go(change&&!gn?'perfil':location.hash==='#open'?'open':oposicion().inicio.slice(1));render()};   // quien entra desde el Open vuelve al Open
 }
 let lastPend=null,lastHora=null;
@@ -3307,7 +3352,7 @@ let lastPend=null,lastHora=null;
 function recargarDatos(){return BANCO.refrescar().then(()=>suNuevo()&&sinBajar()?SOLUCIONES.traerHoy():0)}
 /* Se pide al servidor al cambiar la hora y mientras falte la pregunta de una hora ya abierta (16/12: con el reloj del dispositivo
    adelantado se pedía antes de tiempo, una sola vez, y había que recargar la página). */
-function repasaHora(){if(!BANK.length)return;const m=madrid(),hk=m.key+'-'+m.hour,cambia=lastHora!==null&&hk!==lastHora;lastHora=hk;if(cambia||sinBajar())recargarDatos().then(chkPend);else chkPend()}
+function repasaHora(){if(!BANK.length)return;const m=madrid(),hk=m.key+'-'+m.hour,cambia=lastHora!==null&&hk!==lastHora;lastHora=hk;if(invitado()){if(cambia&&!run&&enInicio())traeSuelto();return}if(cambia||sinBajar())recargarDatos().then(chkPend);else chkPend()}
 setInterval(repasaHora,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)repasaHora()});
 function chkPend(){if(OPOID!=='madrid'||!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ&&!['#desempate','#practica','#test','#bcm/test','#duelo','#bcm/duelo','#open','#cambios','#manuales','#perfil'].includes(location.hash)&&!document.querySelector('.monkey-app:is([data-view=study],[data-view=card],[data-view=editor]),.mk-sheet-wrap,dialog[open],input:focus,textarea:focus'))showMaquina()/* nunca encima de quien estudia o escribe (22/12) */;const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
 homeBtn.onclick=()=>go(oposicion().inicio.slice(1));
@@ -3343,10 +3388,11 @@ const BANCO=Banco.crear({
   avisar:(c,motivo)=>{
     if(motivo==='error'){if(window.MK_EL&&app.contains(window.MK_EL))return;/* Monkey no necesita las preguntas */app.innerHTML='<p class="empty" role="alert">No se han podido cargar las preguntas.</p><div class="nav" style="justify-content:center"><button class="btn" id="retryLoad">Reintentar</button></div>';document.getElementById('retryLoad').onclick=()=>location.reload();return}
     BANK=c.d;FIXED=c.p||{};mezclaNuevo();SOLUCIONES.poner();
-    if(motivo==='inicio'){render();if(!arrancado){arrancado=true;connect()}}
+    if(motivo==='inicio'){if(!(invitado()&&run))render();if(!arrancado){arrancado=true;connect()}}
     else if(motivo==='actualizado'&&!run&&enInicio())render();
     if(motivo!=='inicio'){SOLUCIONES.traer()}
   }});
+if(invitado()&&enInicio())traeSuelto();
 BANCO.arrancar();
 // 19/12: la web se guarda en el móvil para todos (antes solo al abrir Monkey o activar avisos): si la red se cuelga (bloqueo del fútbol), abre igual.
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('firebase-messaging-sw.js',{updateViaCache:'none'}).catch(()=>{}));

@@ -323,7 +323,7 @@ test('la web enlaza Privacidad y se presenta bien al compartir',()=>{
 });
 test('el acceso pide nombre y PIN con etiquetas y permite enseñar el PIN',()=>{
   const html=read('index.html');
-  assert.match(html,/<label class="sr" for="nm">/);
+  assert.match(html,/<label class="[^>]*" for="nm">/);
   assert.match(html,/<label class="sr" for="pn">/);
   assert.match(html,/<input id="pn" type="password"/);
   assert.match(html,/id="sp"[^>]*> Mostrar PIN/);

@@ -143,6 +143,7 @@ Como mucho hay un botón principal por pantalla.
 
 ## Registro de cambios
 
+- **24/12/2026 · Sin cuenta** (`.iv*`): la portada es la primera pregunta; al acabar, la cifra grande, la tira y el botón de Google relleno con `--ink` (el único así: es lo que se pide). Arriba a la derecha, «Entrar» en texto en vez de la foto. El PIN, plegado.
 - **24/12/2026 · El duelo** (`.du-*`, en `test-pantalla.css`): los fallos de Test, partidos por la barra oblicua. Lo marcado arriba a la izquierda, apagado; lo correcto abajo a la derecha. Letra fina y grande que baja según el largo (`talla()`); sin cajas ni rótulo. Resuelto, lo malo se tacha en `--kol` (Pedro: «me gusta el duelo»). Desde ese día sale también en Hoy, en el hueco de la carta de Repaso, y al terminarlo vuelve la carta.
 - **23/12/2026 · Repaso, cada ficha en su bloque** (`.rp-i`): fondo `--surf` y borde, como la carta de la portada (Pedro: «está todo muy poco diferenciado»). La pregunta, en 18 px y 600; lo marcado (✗ coral) en línea con la buena (✓ esmeralda); la explicación, sin caja dentro de la caja; el tema, a 20 px. Las líneas solo separan temas.
 - **23/12/2026 · «Sugerencias y errores»** (`.hoy-s`): al pie de la portada, texto gris con bocadillo; abre una hoja (`hoja()`) con un solo campo.
