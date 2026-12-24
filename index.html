@@ -847,7 +847,7 @@ header .tabs a,header .tabs a[aria-current]{flex:1 1 0;max-width:130px;min-width
 main{padding-bottom:calc(var(--barra) + 24px)}
 #aviso.aviso{bottom:calc(var(--barra) + 16px)}.monkey-app .mk-toast{bottom:calc(var(--barra) + 14px)}
 /* Al escribir, el teclado subiría la barra encima del texto */
-body:has(.monkey-app[data-view="editor"],:is(input:not([type=checkbox],[type=radio],[type=file],[type=range]),textarea,[contenteditable=true]):focus) header .tabs{display:none}
+body:has(.monkey-app[data-view="editor"],:is(input:not([type=checkbox],[type=radio],[type=file],[type=range]),textarea,[contenteditable=true]):focus,.com-f:focus-within) header .tabs{display:none}/* .com-f entera: si volviera al tocar «Publicar», saldría bajo el dedo y se comería el toque */
 }
 @media(min-width:1000px){
 body{padding-left:232px}
