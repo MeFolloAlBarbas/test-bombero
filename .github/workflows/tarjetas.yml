@@ -1,7 +1,7 @@
 name: Tarjetas (rama de trabajo)
 # Solo vive en la rama normas-taller; no va a main. Pedro, 24/12, 09:43: «te doy mi permiso para mirar los mazos»; 09:53: «si» a preparar estas tarjetas.
 # Cambia esos mazos, comprueba con el importador de Monkey y los vuelve a cifrar. La clave no sale de aquí.
-on: { push: { branches: [normas-taller], paths: ['.github/tarjetas/parche.cms'] } }
+on: { push: { branches: [normas-taller], paths: ['.github/tarjetas/yo.pem'] } }
 permissions: { contents: write }
 jobs:
   cerrar:
@@ -17,9 +17,8 @@ jobs:
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:MAZOS_CLAVE -in $S/taller.key.enc -out "$T/k"
           openssl cms -decrypt -inform DER -binary -in $S/parche.cms -inkey "$T/k" -recip $S/taller.pem -out "$T/p.json"
           sh scripts/temario.sh mazos "$T/mazos"
-          python3 $S/mete.py "$T/mazos" "$T/p.json"
-          node scripts/mazos-servidor.mjs "$T/mazos" "$T/publico" | grep -Ff $S/mazos.txt
-          while IFS= read -r n; do sh scripts/temario.sh mazo "$T/mazos/$n.apkg"; done < $S/mazos.txt
+          python3 $S/saca.py "$T/mazos" "$T/p.json" "$T/vista.json"
+          openssl cms -encrypt -binary -outform DER -aes-256-cbc -in "$T/vista.json" -out $S/vista.cms $S/yo.pem
       - run: |
-          git add temario/mazos; git diff --cached --stat
-          git -c user.name=tarjetas -c user.email=tarjetas@users.noreply.github.com commit -qm "Mazos cifrados corregidos"; git push -q
+          git add .github/tarjetas/vista.cms
+          git -c user.name=tarjetas -c user.email=tarjetas@users.noreply.github.com commit -qm "Vista cifrada"; git push -q
