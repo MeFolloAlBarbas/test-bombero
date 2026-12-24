@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>if(location.hostname==='mefolloalbarbas.github.io')location.replace('mudanza.html'+location.hash)/* la web vive ahora en mefolloalbarbas.es (18/12/2026) */</script>
+<script>if(['mefolloalbarbas.es','www.mefolloalbarbas.es','mefolloalbarbas.github.io'].includes(location.hostname)&&navigator.onLine!==false&&!/mudanza/.test(location.pathname))location.replace('mudanza'+location.search+location.hash)/* la web vive ahora en mefollolaviga.es (24/12/2026). Sin red se sigue usando aquí; si el service worker da esta página en lugar de mudanza, no entra en bucle */</script>
 <script>/* 19/12: diagnóstico. Con ?diag en la dirección, enseña abajo los errores y el estado de la carga. */
 if(/[?&]diag\b/.test(location.search)){(()=>{const L=[],t0=Date.now(),put=m=>{L.push(((Date.now()-t0)/1000).toFixed(1)+'s '+String(m).slice(0,300));const b=document.getElementById('diagbox');if(b)b.textContent=L.slice(-40).join('\n')};
 window.__diag=put;addEventListener('error',e=>put('ERROR '+(e.message||e.target?.src||e.target?.href||'recurso')));addEventListener('unhandledrejection',e=>put('PROMESA '+(e.reason?.code||'')+' '+(e.reason?.message||e.reason)));
@@ -2918,7 +2918,7 @@ async function admin(msg){
   <rect x="188" y="484" width="152" height="48" rx="8" fill="var(--surf)" stroke="var(--line)" stroke-width="1.25"/><text x="198" y="503" font-size="12" font-weight="600" fill="var(--ink)">Pages</text><text x="198" y="520" fill="var(--mut)">Dirección antigua</text>
   </svg>
   <h3>Dominio y correo<small>DonDominio</small></h3>
-  <p class="note">mefolloalbarbas.es está comprado en DonDominio y vence el 18/12/2027 (renovación en manual). Cloudflare gestiona los DNS, manda <i>www</i> a la dirección principal y reenvía hola@mefolloalbarbas.es a tu Gmail (solo recibe).</p>
+  <p class="note">mefollolaviga.es está comprado en DonDominio y vence el 24/12/2027; mefolloalbarbas.es, que solo manda a la nueva, el 18/12/2027 (las dos con renovación en manual). Cloudflare gestiona los DNS y reenvía hola@mefollolaviga.es a tu Gmail (solo recibe).</p>
   <h3>Web<small>Cloudflare</small></h3>
   <p class="note">Worker <code>test-bombero-web</code>: páginas, código, imágenes, temario y mazos cifrados. Se publica sola al subir a <code>main</code>. También pasa a Firebase la entrada con Google, para que salga tu dominio.</p>
   <h3>Servidor<small>Cloudflare</small></h3>

@@ -41,7 +41,7 @@ const resumen = new Set(docs.filter(d => d.data().frec === 'd').map(d => d.id)),
 console.log('Dispositivos:', tokens.length);
 // A las 20:00, si el día tiene la extra de deducir (13.º id), se manda UN solo aviso para las dos
 const extra = hour === 20 && (plan[day] || []).length > 12;
-const link = open ? 'https://mefolloalbarbas.es/#open' : 'https://mefolloalbarbas.es/#inicio';
+const link = open ? 'https://mefollolaviga.es/#open' : 'https://mefollolaviga.es/#inicio';
 // 11/12: si el móvil retiene el aviso (ahorro de batería, sin conexión), mejor que no llegue a que llegue tarde:
 // caduca a los 15 minutos en el servicio de avisos y el móvil descarta los que lleven más de 20 minutos (campo t).
 const t = String(Date.now());

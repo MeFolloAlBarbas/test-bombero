@@ -1,9 +1,12 @@
-// Mudanza a mefolloalbarbas.es (18/12/2026). Cada dirección tiene su propio almacén en el navegador, así que lo guardado
+// Mudanza a mefollolaviga.es (24/12/2026; la primera, de github.io a mefolloalbarbas.es, fue el 18/12). Cada dirección tiene su propio almacén en el navegador, así que lo guardado
 // (progreso, sesión, Monkey con los mazos importados) pasa de la web vieja a la nueva ventana a ventana, con postMessage.
 // No vale un iframe: el navegador le daría a la web vieja un almacén aparte, vacío. Lo que ya hay en la nueva no se pisa,
 // salvo las tarjetas de Monkey con una respuesta más reciente en la vieja (ver juntarBase).
 const Mudanza = (() => {
-  const NUEVA = 'https://mefolloalbarbas.es', VIEJA = 'https://mefolloalbarbas.github.io';
+  const NUEVA = 'https://mefollolaviga.es', VIEJAS = ['https://mefolloalbarbas.es', 'https://www.mefolloalbarbas.es', 'https://mefolloalbarbas.github.io'];
+  // La marca es otra que la del 18/12 ('bm-mudado'): esa pudo viajar a mefolloalbarbas.es y daría por mudado a quien no lo está.
+  // Lo del navegador (avisos de instalar y activar cerrados, permiso de avisos) no viaja: en la dirección nueva hay que volver a ofrecerlo.
+  const MARCA = 'bm-mudado-viga', LS = 'bm-test-v1-', NO_VIAJA = new Set([MARCA, 'bm-mudado', LS + 'inst-luego', LS + 'push-luego', LS + 'push']);
   const pide = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   const nombres = async () => (await indexedDB.databases()).map(d => d.name).filter(Boolean);
 
@@ -20,7 +23,7 @@ const Mudanza = (() => {
     } finally { db.close(); }
   }
 
-  async function meterBase(b) {
+  async function meterBase(b, vaciar) {
     const db = await new Promise((ok, no) => {
       const r = indexedDB.open(b.name, b.version);
       r.onupgradeneeded = () => { for (const a of b.almacenes) { const st = r.result.createObjectStore(a.name, { keyPath: a.keyPath, autoIncrement: a.autoIncrement }); for (const i of a.indices) st.createIndex(i.name, i.keyPath, { unique: i.unique, multiEntry: i.multiEntry }); } };
@@ -29,7 +32,7 @@ const Mudanza = (() => {
     try {
       if (!b.almacenes.length) return;
       const tx = db.transaction(b.almacenes.map(a => a.name), 'readwrite');
-      for (const a of b.almacenes) { const st = tx.objectStore(a.name); a.valores.forEach((v, j) => a.keyPath == null ? st.put(v, a.claves[j]) : st.put(v)); }
+      for (const a of b.almacenes) { const st = tx.objectStore(a.name); if (vaciar) st.clear(); a.valores.forEach((v, j) => a.keyPath == null ? st.put(v, a.claves[j]) : st.put(v)); }
       await new Promise((ok, no) => { tx.oncomplete = ok; tx.onerror = tx.onabort = () => no(tx.error); });
     } finally { db.close(); }
   }
@@ -66,20 +69,28 @@ const Mudanza = (() => {
 
   // En la web vieja: todo lo guardado.
   async function sacar() {
-    const ls = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); ls[k] = localStorage.getItem(k); }
+    const ls = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!NO_VIAJA.has(k)) ls[k] = localStorage.getItem(k); }
     const bases = []; for (const n of await nombres()) bases.push(await sacarBase(n));
     return { ls, bases };
   }
 
+  // ¿Hay algo que llevar? Los ajustes sueltos (tema, la invitación con la que entró) no cuentan: quien llega de nuevas pasa directo.
+  async function hayAlgo() {
+    if (localStorage.getItem(LS + 'pid') || localStorage.getItem('bm-test-v1')) return true;
+    return (await nombres()).some(n => /^monkey_/.test(n));
+  }
+
   // En la web nueva: solo lo que aún no tiene. Devuelve cuántas cosas ha metido.
+  // Si allí nadie ha entrado con su cuenta (solo miró la web), manda la vieja: si no, se quedaba con la sesión anónima de la visita.
   async function meter({ ls = {}, bases = [] }) {
-    let n = 0;
-    for (const [k, v] of Object.entries(ls)) if (typeof v === 'string' && localStorage.getItem(k) == null) { localStorage.setItem(k, v); n++; }
+    let n = 0; const manda = !!ls[LS + 'pid'] && !localStorage.getItem(LS + 'pid');
+    for (const [k, v] of Object.entries(ls)) if (typeof v === 'string' && (manda || localStorage.getItem(k) == null)) { localStorage.setItem(k, v); n++; }
     const hay = new Set(await nombres());
     for (const b of bases) if (!hay.has(b.name)) { await meterBase(b); n++; }
       else if (/^monkey_user_/.test(b.name)) n += await juntarBase(b);
+      else if (manda && b.name === 'firebaseLocalStorageDb') { await meterBase(b, true); n++; }
     return n;
   }
 
-  return { NUEVA, VIEJA, sacar, meter, masNueva };
+  return { NUEVA, VIEJAS, MARCA, hayAlgo, sacar, meter, masNueva };
 })();

@@ -40,12 +40,13 @@ small{display:block;margin-top:22px;color:var(--mut);font-size:14px}
 <a class="sec" href="./">Ir a la web</a>
 </main>
 <script>
-(()=>{const V=Mudanza.VIEJA,est=t=>document.getElementById('estado').textContent=t;
+(()=>{const est=t=>document.getElementById('estado').textContent=t;
 if(!window.opener){est('Esta página se abre desde la web antigua, con el botón «Continuar».');return}
-addEventListener('message',async e=>{if(e.origin!==V||e.source!==window.opener||!e.data||!e.data.mudanza)return;
-  try{await Mudanza.meter(e.data.mudanza);e.source.postMessage('hecho',V);est('¡Listo!');window.close();setTimeout(()=>location.replace('./#inicio'),500)/* la pestaña vieja ya pasa a la nueva: esta sobra */}
-  catch(x){est('No se han podido guardar tus datos: '+x.message);e.source.postMessage({error:x.message},V)}});
-window.opener.postMessage('listo',V);est('Recibiendo tus datos de la web antigua…');})();
+addEventListener('message',async e=>{if(!Mudanza.VIEJAS.includes(e.origin)||e.source!==window.opener||!e.data||!e.data.mudanza)return;
+  try{await Mudanza.meter(e.data.mudanza);e.source.postMessage('hecho',e.origin);est('¡Listo!');window.close();setTimeout(()=>location.replace('./#inicio'),500)/* la pestaña vieja ya pasa a la nueva: esta sobra */}
+  catch(x){est('No se han podido guardar tus datos: '+x.message);e.source.postMessage({error:x.message},e.origin)}});
+window.opener.postMessage('listo','*');   // no lleva nada, y desde aquí no se sabe de cuál de las direcciones viejas viene
+est('Recibiendo tus datos de la web antigua…');})();
 </script>
 </body>
 </html>
