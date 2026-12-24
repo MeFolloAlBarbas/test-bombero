@@ -827,7 +827,7 @@ header .tabs a:is([href="#tarjetas"],[href$="/monkey"])::before{width:30px;heigh
 header .tabs a[href="#perfil"]::before{content:attr(data-ini);display:grid;place-items:center;border-radius:50%;background:var(--foto,none) center/cover no-repeat #2f6f73;color:#fff;font:600 12px/1 var(--bt);-webkit-mask:none;mask:none}
 header .tabs a[href="#perfil"][aria-current]::before{box-shadow:0 0 0 2px var(--surf),0 0 0 4px var(--ink)}
 @media(max-width:999px){
-.mk-lat{display:none}
+.mk-lat,.mk-va{display:none}
 :root{--barra:calc(64px + env(safe-area-inset-bottom))}
 header .tabs{left:0;right:0;bottom:0;height:var(--barra);box-sizing:border-box;padding:0 8px env(safe-area-inset-bottom);border-top:1px solid var(--line);justify-content:center}
 header .tabs a,header .tabs a[aria-current]{flex:1 1 0;max-width:130px;min-width:0;flex-direction:column;justify-content:center;gap:5px;padding:0;font-size:12px;line-height:1.1}@media(max-width:370px){header .tabs{padding-inline:2px}header .tabs a,header .tabs a[aria-current]{font-size:10.5px}}
@@ -843,12 +843,13 @@ header .tabs a,header .tabs a[aria-current]{min-height:52px;gap:15px;padding:0 1
 header .tabs a[aria-current]{font-weight:700}header .tabs a:hover{background:var(--card)}
 header .tabs a[href="#perfil"]{margin-top:auto}
 /* Apartados de Monkey, bajo su nombre (Pedro, 22/12) */
-.mk-lat[hidden]{display:none}.mk-lat:not([hidden]){position:relative;display:flex;flex-direction:column;margin:0 0 6px 27px;border-left:1px solid var(--line)}
-.mk-lat button{height:40px;padding:0 12px 0 20px;border:0;border-radius:0 10px 10px 0;background:none;color:var(--mut);font:400 15.5px var(--bt);text-align:left;cursor:pointer}.mk-lat button:hover{color:var(--ink);background:var(--card)}
-.mk-lat button[aria-current]{position:relative;color:var(--ink);font-weight:600}.mk-lat button[aria-current]::after{content:"";position:absolute;left:-2px;top:9px;width:3px;height:22px;border-radius:2px;background:var(--nvac)}
+.mk-lat[hidden]{display:none}.mk-lat:not([hidden]),.mk-va{position:relative;display:flex;flex-direction:column;margin:0 0 6px 27px;border-left:1px solid var(--line)}
+.mk-va{position:absolute;left:16px;right:16px;pointer-events:none}
+:is(.mk-lat,.mk-va) button{height:40px;padding:0 12px 0 20px;border:0;border-radius:0 10px 10px 0;background:none;color:var(--mut);font:400 15.5px var(--bt);text-align:left;cursor:pointer}.mk-lat button:hover{color:var(--ink);background:var(--card)}
+:is(.mk-lat,.mk-va) button[aria-current]{position:relative;color:var(--ink);font-weight:600}:is(.mk-lat,.mk-va) button[aria-current]::after{content:"";position:absolute;left:-2px;top:9px;width:3px;height:22px;border-radius:2px;background:var(--nvac)}
 body:has(#app>.monkey-app[data-view="study"] .mk-card-area) .mk-lat,body.tt-r .mk-lat{display:none}
 body:has(.monkey-app[data-aviso="1"]) .mk-lat [data-sec=settings]::before{content:"";float:right;width:8px;height:8px;margin-top:6px;border-radius:50%;background:#e0a43a}
-@media(max-height:660px){.mk-lat button{height:33px}.mk-lat button[aria-current]::after{top:6px}}
+@media(max-height:660px){:is(.mk-lat,.mk-va) button{height:33px}:is(.mk-lat,.mk-va) button[aria-current]::after{top:6px}}
 body:has(#app>.monkey-app[data-view="study"] .mk-card-area){padding-left:76px}
 body:has(#app>.monkey-app[data-view="study"] .mk-card-area) header .tabs{width:76px;padding-inline:14px}
 body:has(#app>.monkey-app[data-view="study"] .mk-card-area) header .tabs a{width:48px;min-height:48px;padding:0;gap:0;justify-content:center;font-size:0}
@@ -1633,7 +1634,7 @@ function paintTabs(){
   if(antes&&ahora&&antes!==ahora){desliza(antes,ahora,'::after');if(!app.style.transform&&!app.style.transition&&!quieta()&&app.animate)app.animate([{opacity:.3,transform:`translateX(${antes.compareDocumentPosition(ahora)&4?28:-28}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'})}
   // Repaso se abre desde la portada: entra por la derecha y, al volver, la portada por la izquierda.
   const rp=h.startsWith('#repaso')||h==='#duelo';if(antes===ahora&&paintTabs.rp!==undefined&&paintTabs.rp!==rp&&!quieta())app.animate?.([{opacity:.3,transform:`translateX(${rp?28:-28}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'});paintTabs.rp=rp;
-  ponLateral();
+  antes&&antes!==ahora?mueveLateral(ponLateral):ponLateral();
   const pf=document.querySelector('header a[href="#perfil"]');if(pf){pf.dataset.ini=inicial();pintaAro(pf)}
   document.body.classList.toggle('sin-cab',OPOID==='madrid'&&(cur!=='#inicio'||rp));
 }
@@ -1649,6 +1650,16 @@ const MQ_ANCHO=matchMedia('(min-width:1000px)');
 // no está, Monkey lo abre al terminar de cargar. Se pintan aquí para que estén desde el primer momento y el menú no dé un salto.
 const MK_LAT=[['library','Mazos'],['search','Buscar'],['tarjetas','Tarjetas'],['plan','Tu plan'],['statistics','Cómo vas'],['settings','Ajustes']];
 window.MkLateral=(cual='library')=>{const L=[...document.querySelectorAll('.mk-lat button')],de=L.find(b=>b.hasAttribute('aria-current')),a=L.find(b=>b.dataset.sec===cual);if(!a||a===de)return;de?.removeAttribute('aria-current');a.setAttribute('aria-current','page');desliza(de,a,'::after')};
+// Los apartados se despliegan (Pedro, 24/12): lo de debajo se aparta deslizándose, ellos entran en cascada y los que se van se funden (.mk-va, una copia).
+// Solo transform y opacity: Monkey carga a la vez y, animando la altura, iría a tirones.
+function mueveLateral(cambia){
+  const t=document.getElementById('tabs'),v=t.querySelector('.mk-lat');if(!MQ_ANCHO.matches||quieta()||!t.animate)return cambia();
+  const A=[...t.querySelectorAll('a')],y=A.map(a=>a.getBoundingClientRect().top),va=v?.offsetParent?v.cloneNode(true):null,sube=v?.offsetTop;
+  cambia();t.querySelectorAll('.mk-va').forEach(x=>x.remove());
+  A.forEach((a,i)=>{a._mv?.cancel();const d=y[i]-a.getBoundingClientRect().top;if(d)a._mv=a.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.16,1,.3,1)'})});
+  if(va){va.className='mk-va';va.inert=true;va.style.top=sube+'px';t.append(va);va.animate([{opacity:1},{opacity:0}],{duration:70,fill:'forwards'}).onfinish=()=>va.remove()}
+  const n=t.querySelector('.mk-lat:not([hidden])');if(!n)return;n.animate([{opacity:0},{opacity:1}],{duration:200});
+  [...n.children].forEach((b,i)=>b.animate([{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],{duration:210,delay:20+i*22,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'}))}
 // Los de Test (Pedro, 23/12), igual.
 const TT_LAT=[['tema','Por temas'],['sim','Simulacro'],['rap','Rápidas']];
 function ponLateral(){const m=invitado()&&location.hash==='#tarjetas'?null:document.querySelector('#tabs a:is([href="#tarjetas"],[href$="/monkey"],[href$="test"])[aria-current]'),tt=!!m?.getAttribute('href').endsWith('test'),de=!m?'':tt?'Test':'Monkey',v=document.querySelector('.mk-lat');if((v?.dataset.de||'')===de)return;v?.remove();document.querySelector('#tabs a[aria-expanded]')?.removeAttribute('aria-expanded');if(!de)return;if(!tt)m.setAttribute('aria-expanded','true');
@@ -3403,7 +3414,7 @@ document.getElementById('tabs').addEventListener('click',e=>{if(run&&!run.va&&e.
   if(HB.q&&location.hash==='#bcm/hoy'&&e.target.closest('a[href="#bcm/hoy"]')){bcmHoy();return}
   if(e.target.closest('a[href="#tarjetas"]')&&location.hash==='#tarjetas'){const v=document.querySelector('.mk-lat');
     // En el ordenador, otro toque cierra o abre sus apartados (Pedro, 23/12). Estudiando no se ven, y en el móvil no están: lleva a la biblioteca.
-    if(v&&(v.hidden||v.offsetParent)&&MQ_ANCHO.matches&&!document.querySelector('#app>.monkey-app[data-view="study"] .mk-card-area')){v.hidden=!v.hidden;e.target.closest('a').setAttribute('aria-expanded',String(!v.hidden))}else window.MonkeyHome?.()}});
+    if(v&&(v.hidden||v.offsetParent)&&MQ_ANCHO.matches&&!document.querySelector('#app>.monkey-app[data-view="study"] .mk-card-area')){mueveLateral(()=>{v.hidden=!v.hidden});e.target.closest('a').setAttribute('aria-expanded',String(!v.hidden))}else window.MonkeyHome?.()}});
 loadLocal();
 if(!S.start){S.start=madrid().key}
 try{NAME=localStorage.getItem(LS+'-nombre')||''}catch(e){}
