@@ -1,6 +1,6 @@
 // Mazos de la plataforma: mismo contenido para todos, sin archivos que descargar. La lista de tarjetas (sin texto) la ve quien
 // tiene acceso; el texto se pide por tandas y cada cuenta recibe como mucho TOPE tarjetas nunca vistas al día.
-import { Fallo, quien, esAdmin } from './persona.js';
+import { Fallo, quien, quienDemo, esAdmin } from './persona.js';
 import { acceso, darAcceso, apuntaDemo } from './acceso.js';
 export const TOPE = 700, TANDA = 60, POR_PAQUETE = 40;
 const VIDA = 15 * 6e4;   // lo que dura el permiso de un paquete de imágenes
@@ -34,7 +34,7 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
       (async () => { for (const i of faltan) await (await archivo(env, 'm/' + l[i])).body.pipeTo(writable, { preventClose: true }); await writable.close(); })().catch(e => { console.error(e); writable.abort(e).catch(() => {}); });
       return new Response(readable, { headers: { ...cabeceras, 'content-type': 'application/octet-stream' } });
     }
-    const y = await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora);
+    const y = await (['', '/lista', '/tarjetas'].includes(ruta) ? quienDemo : quien)(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora);
     if (ruta === '/acceso') return responder(await darAcceso(db, y, 'mazos', ahora, req.method === 'POST' && b));
     if (req.method === 'GET' && ruta === '/demos') {   // Panel: cuántas personas han probado cada demo y cuántas de ellas por primera vez hoy
       if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');
@@ -44,7 +44,7 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
     if (req.method === 'GET' && ruta === '/oficiales') return new Response((await archivo(env, 'oficiales.json')).body, { headers: cabeceras });   // solo ids: vale también para quien importa los archivos a mano
     const { dueno, puede } = await acceso(db, y, 'mazos', ahora, ruta === '');
     const opo = url.searchParams.get('opo') || '';   // los de la Comunidad de Madrid ('bcm') van aparte y, de momento, solo para el dueño
-    // La demo (18/12) la puede probar cualquiera con perfil; quien ya tiene los mazos no la necesita.
+    // La demo la puede probar cualquiera, también sin cuenta (24/12); quien ya tiene los mazos no la necesita.
     const demo = await archivo(env, 'demo.json').then(r => r.json(), () => null);
     if (req.method === 'GET' && ruta === '') return responder({ acceso: puede, ...(dueno && { todo: true }), mazos: puede && (!opo || dueno) ? (await leer(env, 'mazos.json')).filter(m => (m.opo || '') === opo) : [], ...(demo && { demo }) });   // también a quien la tiene: el administrador la prueba con «Ver como alumno»
     const sk = req.method === 'POST' ? b.sk : url.searchParams.get('sk');
@@ -56,13 +56,14 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
 
     if (!Array.isArray(b.ids) || !b.ids.length || b.ids.length > TANDA) throw new Fallo(400, `Pide entre 1 y ${TANDA} tarjetas.`);
     const donde = await leer(env, sk + '/bloques.json'), pedidas = [...new Set(b.ids.map(String))].filter(id => Object.hasOwn(donde, id));
-    const { results } = await db.prepare('SELECT mazo, dia, ids FROM maz_entregas WHERE pid = ?1 AND (mazo = ?2 OR dia = ?3)').bind(y.pid, sk, fecha).all();
+    // La demo es igual para todos y no cuenta para el tope: sin cuenta no se apunta qué tarjetas ha recibido.
+    const { results } = y.invitado ? { results: [] } : await db.prepare('SELECT mazo, dia, ids FROM maz_entregas WHERE pid = ?1 AND (mazo = ?2 OR dia = ?3)').bind(y.pid, sk, fecha).all();
     const dadas = new Set(); let hoy = 0;
     for (const r of results) { const L = JSON.parse(r.ids); if (r.mazo === sk) L.forEach(x => dadas.add(x)); if (r.dia === fecha) hoy += L.length; }
     // Volver a pedir una ya entregada (otro dispositivo, una corrección) no cuenta.
     const nuevas = pedidas.filter(id => !dadas.has(id)).slice(0, dueno ? TANDA : Math.max(0, TOPE - hoy)), van = pedidas.filter(id => dadas.has(id)).concat(nuevas);
     const bloques = await Promise.all([...new Set(van.map(id => donde[id]))].map(n => leer(env, `${sk}/b${n}.json`))), todo = Object.assign({}, ...bloques);
-    if (nuevas.length && !dueno) await db.prepare(`INSERT INTO maz_entregas (pid, dia, mazo, ids) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (pid, dia, mazo) DO UPDATE SET
+    if (nuevas.length && !dueno && !y.invitado) await db.prepare(`INSERT INTO maz_entregas (pid, dia, mazo, ids) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (pid, dia, mazo) DO UPDATE SET
       ids = (SELECT json_group_array(value) FROM (SELECT value FROM json_each(maz_entregas.ids) UNION SELECT value FROM json_each(excluded.ids)))`).bind(y.pid, fecha, sk, JSON.stringify(nuevas)).run();
     if (nuevas.length && sk === demo?.sk) await apuntaDemo(db, y.pid, 'monkey', fecha);
     const k = await firmaDe(env), e = ahora + VIDA, fotos = [...new Set(van.flatMap(id => (todo[id].m || []).map(m => m.s)))], paquetes = [];

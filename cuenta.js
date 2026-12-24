@@ -278,7 +278,7 @@
       if (pin) return (await entrar(nombre, pin)) || reclamar();
       const { fs, uid } = nube(), n = norm(nombre); nombre = nombre.trim();
       try {
-        if (await leerDoc(doc('nombres', n))) return 'Ese nombre ya está registrado. Si es tuyo, escribe también tu PIN; si no, añade tu apellido.';
+        if (await leerDoc(doc('nombres', n))) return 'Ese nombre ya lo usa alguien. Prueba con otro. Si es el tuyo, pulsa «Ya tenía perfil».';
         await fs.setDoc(doc('nombres', n), { creado: Date.now() });
         const pid = aleatorio(16), key = 'g-' + aleatorio(32);
         await fs.setDoc(doc('perfiles', key), { estado: foto(progreso.ver()), pid, nombre, creado: Date.now() });

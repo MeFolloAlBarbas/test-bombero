@@ -46,6 +46,13 @@ export async function quien(req, env, yo, ahora) {
   await env.DB.prepare('INSERT INTO com_gente (uid, pid, nombre, t) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (uid) DO UPDATE SET pid = ?2, nombre = ?3, t = ?4').bind(uid, dv.pid, perfil.nombre.slice(0, 30), ahora).run();
   return { uid, pid: dv.pid, sesion };
 }
+// Las demos también valen sin cuenta (24/12/2026): entonces no hay perfil que mirar, solo la sesión anónima del dispositivo. No tiene acceso a nada más.
+export async function quienDemo(req, env, yo, ahora) {
+  if (yo) return quien(req, env, yo, ahora);
+  const token = (req.headers.get('authorization') || '').replace(/^Bearer /, ''), uid = await uidDe(token, ahora);
+  return { uid, pid: sinCuenta(uid), invitado: true };
+}
+export const sinCuenta = uid => 'i-' + uid;
 // Semanas en las que esta persona tiene fila en el ranking (rk/todo, que lee cualquiera). Solo se pide su parte del documento.
 export async function semanasRk(pid, { token, check }) {
   const r = await fetch(FIRESTORE + 'rk/todo?mask.fieldPaths=' + encodeURIComponent('p.`' + pid.replace(/[`\\]/g, '\\$&') + '`.weeks'), { headers: { authorization: `Bearer ${token}`, ...(check ? { 'x-firebase-appcheck': check } : {}) } });

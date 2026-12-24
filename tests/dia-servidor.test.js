@@ -113,3 +113,22 @@ test('cuenta nueva: su primer día, las 12 de bienvenida; al siguiente, las de t
   sq.prepare('INSERT INTO plan VALUES (?,?)').run('2026-12-21',JSON.stringify(L));const dom=await pide(8,'/estreno',{},{ahora:Date.UTC(2026,11,20,11)});
   assert.equal(dom.nuevo.dia,'2026-12-21');assert.deepEqual(dom.nuevo.ids,Array(12).fill(null));assert.deepEqual((await pide(8,'',null,{ahora:Date.UTC(2026,11,21,9)})).nuevo.ids.slice(0,3),[B[0],B[1],null]);
 });
+
+test('sin cuenta: las de bienvenida ya abiertas, con su solución; al crear la cuenta, lo respondido hoy cuenta; lo de otro día, no',async()=>{
+  const {BIENVENIDA:B}=await import('../servidor/src/dia.js'),suelta=async ahora=>(await srv.fetch(new Request('https://x/dia/invitado'),env,{},()=>ahora)).json();
+  const {nuevo}=await suelta(AHORA);assert.deepEqual(nuevo.ids,[...B.slice(0,4),...Array(8).fill(null)]);assert.equal(nuevo.banco.length,4);assert.equal(nuevo.banco[0].c,nuevo.banco[0].id%3);
+  assert.equal((await suelta(Date.UTC(2026,11,20,11))).nuevo,null,'en domingo, nada');
+  for(const n of [10,11,12])FB[`devices/u${n}`]={pid:'p'+n,key:'k'+n},FB[`perfiles/k${n}`]={pid:'p'+n,nombre:'N'+n};
+  sq.prepare("INSERT INTO demos VALUES ('i-u10','test',?)").run(HOY);sq.exec("INSERT INTO test_duelo VALUES ('i-u10','madrid','{}')");
+  // Las 13:00 aún no ha salido y 7 no es una opción: no entran.
+  const r=await pide(10,'/estreno',{dia:HOY,resp:{9:1,10:null,11:7,13:0,__proto__:1}});assert.equal(r.nuevo.dia,HOY);
+  const suyas=n=>sq.prepare('SELECT hora, id, a FROM dia_resp WHERE pid=? ORDER BY hora').all('p'+n).map(x=>({...x}));
+  assert.deepEqual(suyas(10),[{hora:9,id:B[0],a:1},{hora:10,id:B[1],a:null}]);assert.equal(sq.prepare("SELECT pid FROM demos WHERE que='test' AND pid LIKE '%10'").get().pid,'p10','en el Panel, la misma persona');assert.equal(sq.prepare('SELECT pid FROM test_duelo').get().pid,'p10','y sus fallos');
+  await pide(10,'/estreno',{dia:HOY,resp:{12:1}});assert.equal(suyas(10).length,2,'una sola vez');
+  assert.equal((await pide(10,'/responder',{dia:HOY,hora:9,o:0})).ya,true);assert.equal((await pide(10,'/responder',{dia:HOY,hora:11,id:B[2],o:0})).e.id,B[2],'sigue con las suyas');
+  // Las hizo ayer y crea la cuenta hoy: no cuentan ni se repiten; hoy, las de todos.
+  assert.equal((await pide(11,'/estreno',{dia:AYER,resp:{9:1}})).nuevo,null);assert.deepEqual(suyas(11),[]);
+  assert.equal((await pide(11,'/responder',{dia:HOY,hora:9,o:0})).e.id,JSON.parse(sq.prepare('SELECT ids FROM plan WHERE fecha=?').get(HOY).ids)[0]);
+  // Quien ya respondía no es nuevo: no se le mete nada.
+  await pide(12,'/responder',{dia:HOY,hora:9,o:0});await pide(12,'/estreno',{dia:HOY,resp:{10:1}});assert.equal(suyas(12).length,1);
+});

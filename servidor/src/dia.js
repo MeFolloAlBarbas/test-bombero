@@ -1,7 +1,7 @@
 // Pregunta del día corregida en el servidor (19/12/2026). /datos ya no lleva la respuesta ni la explicación de las preguntas de hoy:
 // se dan al responder, una sola vez por hora y persona. La tirada y los comodines que tocan los puntos (escudo y 50/50) también van aquí.
 // El chulito no cambia puntos: sigue en Firestore.
-import { Fallo, quien, semanasRk } from './persona.js';
+import { Fallo, quien, semanasRk, sinCuenta } from './persona.js';
 export const SOLUCION = ['c', 'que', 'porque', 'ojo', 'rec', 'ta', 'fallo', 'te', 'oj'];   // lo que no viaja de una pregunta de hoy hasta responderla
 const PREMIO = { manc: 'esc', ext: 'f50' };   // resultado de la tirada → comodín que toca los puntos
 const PRIMER_DIA = '2026-11-20';
@@ -20,10 +20,21 @@ export async function tirada(pid, dia) {
 const sol = q => Object.fromEntries(SOLUCION.filter(k => k in q).map(k => [k, q[k]]));
 const entrada = r => ({ id: r.id, a: r.a, t: r.t, ...(r.wa != null && { wa: r.wa }), ...(r.esc && { esc: 1 }), ...(r.sab && { sab: r.sab }) });
 
+// Las de bienvenida ya abiertas, para quien aún no tiene cuenta (24/12/2026): con su solución, porque se corrigen en el navegador. Son las mismas para
+// todos y no son las del día, así que verlas aquí no da ninguna respuesta de las que cuentan para los demás. Se leen una vez por hora.
+let sueltas = { clave: '' };
+async function sinCuentaHoy(db, fecha, hora) {
+  const clave = fecha + '|' + hora; if (sueltas.clave === clave && sueltas.db === db) return sueltas.x;
+  const hay = await db.prepare('SELECT 1 AS si FROM plan WHERE fecha = ?1').bind(fecha).first(), ids = BIENVENIDA.map((id, i) => (globalThis.Dia.abre(globalThis.Dia.HORAS[i]) <= hora ? id : null)), ya = ids.filter(x => x != null);
+  const banco = hay && ya.length ? (await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ya)).all()).results.map(x => JSON.parse(x.j)) : [];
+  sueltas = { clave, db, x: { hoy: fecha, nuevo: hay ? { dia: fecha, ids, banco } : null } }; return sueltas.x;
+}
+
 export async function atenderDia(req, env, { fecha, hora, ahora, responder }) {
   const Dia = globalThis.Dia;   // dia.js de la web, que carga index.js
   try {
     const url = new URL(req.url), ruta = url.pathname.slice('/dia'.length), db = env.DB;
+    if (req.method === 'GET' && ruta === '/invitado') return responder(await sinCuentaHoy(db, fecha, hora));
     let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > (ruta === '/historia' ? 300000 : 20000)) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
     const y = await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora), pid = y.pid;
     const pregunta = async id => JSON.parse((await db.prepare('SELECT j FROM preguntas WHERE id = ?1').bind(id).first())?.j || 'null');
@@ -73,8 +84,14 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder }) {
     // Recién creada la cuenta: su primer día es hoy o, si hoy no hay preguntas, el siguiente que tenga. Quien ya ha respondido alguna no es nuevo.
     if (ruta === '/estreno') {
       if (!await estreno() && !await db.prepare('SELECT 1 AS si FROM dia_resp WHERE pid = ?1 LIMIT 1').bind(pid).first()) {
-        const d = await db.prepare('SELECT MIN(fecha) AS f FROM plan WHERE fecha >= ?1').bind(fecha).first();
-        if (d?.f) await db.prepare('INSERT INTO dia_nuevo (pid, dia) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(pid, d.f).run();
+        // b.dia y b.resp ({hora: opción o null}): lo que respondió sin cuenta (24/12). De hoy, cuenta como si la tuviera. De otro día no cuenta, y ya no le
+        // vuelven a salir las de bienvenida: las conoce.
+        const d = await db.prepare('SELECT MIN(fecha) AS f FROM plan WHERE fecha >= ?1').bind(fecha).first(), antes = typeof b.dia === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(b.dia) && b.dia < fecha;
+        const R = b.dia === fecha && d?.f === fecha && b.resp && typeof b.resp === 'object' ? b.resp : {}, ops = [];
+        if (antes || d?.f) ops.push(db.prepare('INSERT INTO dia_nuevo (pid, dia) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(pid, antes ? b.dia : d.f));
+        Dia.HORAS.forEach((h, i) => { const o = R[h]; if (Object.hasOwn(R, h) && Dia.abre(h) <= hora && (o === null || [0, 1, 2].includes(o))) ops.push(db.prepare('INSERT INTO dia_resp (pid, dia, hora, id, a, esc, t) VALUES (?1, ?2, ?3, ?4, ?5, 0, ?6) ON CONFLICT DO NOTHING').bind(pid, fecha, h, BIENVENIDA[i], o, ahora)); });
+        for (const t of ['demos', 'test_duelo']) ops.push(db.prepare(`UPDATE OR IGNORE ${t} SET pid = ?1 WHERE pid = ?2`).bind(pid, sinCuenta(y.uid)));   // las demos que probó sin cuenta (en el Panel, la misma persona) y sus fallos, para el duelo
+        await db.batch(ops);
       }
       return responder({ nuevo: await bienvenida(await estreno()) });
     }

@@ -204,3 +204,9 @@ test('servidor, el duelo de quien no paga: uno al día, con los fallos de Hoy y 
   sq.exec("DELETE FROM test_duelo");for(const x of TEMA.NRBQ.slice(0,7))await pide(1,'/duelo/demo',{ids:[x],a:[mal(x)]},M);assert.equal((await pide(1,'/duelo',{},M)).parejas.length,1);sq.exec("INSERT INTO maz_acceso VALUES ('p1',1)");assert.equal((await pide(1,'/duelo',{},M)).parejas.length,5);assert.equal((await pide(1,'/duelo',{alumno:true},M)).parejas.length,1);
   for(const t of ['test_duelo','dia_resp','maz_acceso'])sq.exec(`DELETE FROM ${t}`);
 });
+test('servidor: sin cuenta, solo las demos; se cuentan sin repetir y no se abre nada más',async()=>{const T=AHORA+40*DIA,s={yo:''},antes=sq.prepare('SELECT COUNT(*) AS n FROM demos').get().n;
+  const r=await pide(77,'/demo',{...s,tipo:'tema',temas:['EPI']},T);assert.ok(r.preguntas.length);await pide(77,'/demo',{...s,tipo:'rap',temas:['EPI']},T);
+  assert.equal(sq.prepare('SELECT COUNT(*) AS n FROM demos').get().n,antes+1);assert.equal(sq.prepare("SELECT que FROM demos WHERE pid='i-u77'").get().que,'test');
+  const q=r.preguntas[0];await pide(77,'/duelo/demo',{...s,ids:[q.id],a:[(q.c+1)%3]},T);const d=await pide(77,'/duelo',{...s},T);assert.deepEqual([d.n,d.parejas.map(x=>x.k)],[1,[q.id]],'sus fallos de la demo, uno al día');
+  for(const [ruta,b] of [['/empezar',{tipo:'sim'}],['/duelo',{opo:'bcm'}],['/texto',{id:1}],['/rapidas',{temas:[],n:25}],['/acceso',{pid:'p1',dar:true}]])await pide(77,ruta,{...s,...b},T,403);
+  await pide(77,'/demo',{yo:'p1',tipo:'tema',temas:['EPI']},T,403);});
