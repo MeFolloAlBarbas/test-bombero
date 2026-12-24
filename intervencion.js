@@ -6,7 +6,7 @@ const CSS=`@keyframes itv-hu{50%{transform:translate(7px,-5px) scale(1.12)}}@key
 .itv-d{border-radius:var(--r);overflow:hidden;aspect-ratio:16/9;background:var(--card)}.itv-d svg{display:block;width:100%;height:100%}
 .itv-d.l{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.itv-d{position:relative}.itv-a{position:absolute;inset:0;pointer-events:none;opacity:0;will-change:opacity}.itv-a *{animation:none!important}.itv-d.x .itv-a{opacity:1}
 .itv-p{display:flex;gap:4px;margin:12px 0 16px}.itv-p i{flex:1;height:4px;border-radius:2px;background:var(--line)}.itv-p .ok{background:var(--okt)}.itv-p .ko{background:var(--kot)}
-.itv-y{margin:14px 0 0;line-height:1.55}.itv-f{color:var(--mut);font-size:14px;margin:8px 0 0}.itv-h{color:var(--mut);font-size:14px;margin:8px 0 0}
+.itv-y{margin:14px 0 0;line-height:1.55}.itv-f{color:var(--mut);font-size:14px;margin:8px 0 0}.itv-r{margin:-6px 0 14px}.itv-h{color:var(--mut);font-size:14px;margin:8px 0 0}
 .itv-l{list-style:none;margin:0;padding:0}.itv-l li{padding:12px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:44px 1fr;line-height:1.45}`;
 
 // h: app, esc, api(datos) → /dia/paso, q, blanco(), guarda(e, sol) (la respuesta que cuenta, al acabar), acaba() → texto del botón final, sale(), ya(x) (respondida en otro
@@ -29,7 +29,7 @@ export async function abrir(h){
   const barra=n=>{[...$('#ivP').children].forEach((i,k)=>i.className=k in bien?bien[k]?'ok':'ko':'');$('#ivN').textContent=`${Math.min(n+1,4)} / 4`};
   async function pide(datos){try{return await h.api(datos)}catch(e){if(h.sigue())h.aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento');return null}}
   function pregunta(p){antes=p.dib;barra(p.n);pon(p.dib);$('#ivH').innerHTML='';$('#after').innerHTML='';
-    $('#ivT').innerHTML=`<p class="enun">${esc(p.a)}</p>`;
+    $('#ivT').innerHTML=`<p class="enun">${esc(p.a)}</p>${p.n?'':'<p class="itv-f itv-r">Cuenta como acierto solo si aciertas las cuatro.</p>'}`;
     $('#ops').innerHTML=p.o.map((t,k)=>`<button type="button" class="op" data-o="${k}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="sr">${L[k]}. </span><span class="ot">${esc(t)}</span></button>`).join('');
     $('#nav').innerHTML=p.n?'':'<button type="button" class="btn sec" id="blank">Dejar en blanco</button>';if(!p.n)$('#blank').onclick=h.blanco;
     for(const b of app.querySelectorAll('#ops .op'))b.onclick=()=>contesta(p,+b.dataset.o);
