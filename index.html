@@ -2947,7 +2947,7 @@ function bcmCopia(){const yo=PIDT();if(HB.pid!==yo)Object.assign(HB,{d:null,pid:
   try{const c=JSON.parse(lsGet('bcm-hoy'));if(c.pid!==yo)return;const {key,hour}=madrid(),dom=dow(key)===0;HB.d=c.d;HB.hora=c.hora;
     if(c.d.hoy<key&&(dom||hour<9)){HB.d={hoy:key,ids:dom?[]:HOURS.map(()=>null),banco:[],e:{},x:c.d.x};HB.hora=hour}}catch(e){}}   // día nuevo y nada abierto: la cuenta atrás ya se sabe
 // Lo que llega del servidor. Una respuesta dada mientras venía no se pierde.
-const bcmTrae=()=>bcmTrae.va||=(async()=>{const {key,hour}=madrid(),yo=HB.pid,d=invitado()?await bcmSuelto(key):await diaApi('?opo=bcm');if(HB.pid!==yo)return;
+const bcmTrae=()=>bcmTrae.va||=(async()=>{const {key,hour}=madrid(),yo=HB.pid,d=invitado()?await bcmSuelto(key):await diaApi('?opo=bcm');if(HB.pid!==yo)return;if(!Array.isArray(d.banco)||!Array.isArray(d.ids))throw new Error('No se han podido cargar las preguntas.');
   if(HB.d?.hoy===d.hoy)for(const h in HB.d.e)if(!d.e[h]&&d.ids[h-9]===HB.d.e[h].id){const q=bcmQ(h);d.e[h]=HB.d.e[h];if(q)d.banco=d.banco.map(z=>z.id===q.id?q:z)}
   Object.assign(HB,{d,hora:hour,ok:true,t:Date.now()});bcmGuarda();bcmPon(d.x)})().finally(()=>{bcmTrae.va=null});
 // Al conectar y al volver a la web: sin esperar al resto de la conexión. Desde otra pestaña, Hoy se va trayendo.
