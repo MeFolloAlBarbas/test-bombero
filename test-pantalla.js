@@ -1,6 +1,7 @@
 // Pestaña Test (17/12/2026): simulacro de 90, preguntas por temas y rápidas. Qué preguntas tocan y cuánto puntúan lo decide el servidor
 // (servidor/src/test.js) con las reglas de test-reglas.js; aquí se elige, se responde y se repasa.
 // La tanda abierta vive en este navegador y se guarda en cada respuesta; si al acabar no hay conexión, queda en cola y se envía después.
+import {crearCola} from './cola.js?v=1';
 import {EXAMENES,CUANTAS,CUANTAS_RAP,CUANTAS_DEMO,corregir,flojos} from './test-reglas.js?v=1';
 
 const L='ABCD',ic=(d,w=24)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -38,7 +39,7 @@ export function crear(h){
   const ANILLO=`<svg class="tt-an" viewBox="0 0 360 250" role="group" aria-label="Bloques">${GR.map(([g],i)=>{const w=2*Math.PI/GR.length,m=i*w,d=`d="M${en(94,m-w/2+.075)}A94 94 0 0 1 ${en(94,m+w/2-.075)}"`,[x,y]=en(105,m),[a,b]=en(74,m);
     return `<g role="button" tabindex="0" data-g="${g}"><path class="k" ${d}/><path class="f" pathLength="100" ${d}/><path class="z" ${d}/><text x="${x}" y="${(+y+4-6*Math.cos(m)).toFixed(1)}" text-anchor="${!i?'middle':m<Math.PI?'start':'end'}">${g}</text><text class="p" x="${a}" y="${+b+4}" text-anchor="middle"></text></g>`}).join('')}</svg>`;
   const {app,esc}=h,$=s=>app.querySelector(s),$$=s=>[...app.querySelectorAll(s)],ancho=()=>matchMedia('(min-width:1180px)').matches;
-  // M: lo que se guarda → {sim, tema: tandas a medias · envios: acabadas sin enviar · d: última respuesta del servidor · aj: ajustes elegidos · que: en vez de la última nota, qué es un simulacro}
+  // M: lo que se guarda → {sim, tema: tandas a medias · envios: lo acabado sin enviar, tandas {id, a} y Rápidas {v} · d: última respuesta del servidor · aj: ajustes elegidos · que: en vez de la última nota, qué es un simulacro}
   // Se entra por «Por temas» (Pedro, 23/12): sin acceso, el simulacro sale bloqueado. Con uno a medias, por el simulacro.
   let M={envios:[],aj:{modo:'practica',n:20},...h.leer()},vista='portada',gira=true,ap=M.sim&&h.acceso()?'sim':'tema',R=null,ocup=false,desde=0,pausada=false;
   // Temas elegidos. MO: 0 todos, 1 los tres bloques más flojos, 2 los de SEL. VE: el bloque que enseña sus temas.
@@ -55,7 +56,7 @@ export function crear(h){
     if(!q&&(dentro||vista==='portada')){R=r;entrega();h.aviso('Se ha acabado el tiempo')}},500);
   // Cada 20 s se guarda el reloj: si el navegador se cierra de golpe, no se regala ni se pierde tiempo.
   setInterval(()=>{if(desde){para();anda()}},20000);
-  document.addEventListener('visibilitychange',()=>document.hidden?para():(anda(),aqui()&&envia()));addEventListener('pagehide',para);
+  document.addEventListener('visibilitychange',()=>document.hidden?para():anda());addEventListener('pagehide',para);
   // Si lo que hay ya en pantalla es el duelo, la pantalla completa es suya.
   function deja(){ELI=false;if(RP){apunta();clearTimeout(RP.t);RP=null}para();pausada=false;document.body.classList.remove(...$('.du')?['tt-f']:['tt-r','tt-f']);document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove());if(vista!=='portada'){vista='portada';R=null}}
   addEventListener('hashchange',()=>{if(!aqui())deja()});
@@ -141,8 +142,7 @@ export function crear(h){
   // Acertada, pasa casi al momento; fallada, da tiempo a leer la buena. Un toque o cualquier atajo la adelanta.
   function elige(o){const q=RAP(),ok=o===q.c;RP.ya=o;RP.v[q.id]=ok?1:0;pintaRap();RP.t=setTimeout(sigue,ok?450:1800)}
   function sigue(){clearTimeout(RP?.t);if(!RP||vista!=='rap'||RP.ya===null)return;RP.cola.shift();otra()}
-  function apunta(){if(RP?.demo)return;if(RP&&Object.keys(RP.v).length){M.vr={...M.vr,...RP.v};guarda()}enviaRap()}
-  async function enviaRap(){if(enviaRap.va||!M.vr)return;enviaRap.va=true;const v=M.vr;try{await h.api('/rapidas/vistas',{v});if(M.vr===v)delete M.vr;guarda();refresca()}catch(e){if(e.estado===400){delete M.vr;guarda()}}enviaRap.va=false}
+  function apunta(){if(!RP||RP.demo||RP.enviada||!Object.keys(RP.v).length)return;RP.enviada=true;envia({v:RP.v})}
   function dejaRap(){apunta();clearTimeout(RP.t);RP=null;deja();portada();scrollTo(0,0)}
   function finRap(){apunta();vista='fin';const demo=RP.demo,n=RP.qs.length,b=bien(),mal=RP.qs.filter(q=>RP.v[q.id]===0);
     raiz(`<button type="button" class="tt-vu" id="ttVolver">${IZ}Volver a Test</button><section class="tt-hr"><div>${cifra(String(b),true)}<p class="tt-su">de ${n} acertadas</p></div><div class="tt-co"><button type="button" class="btn" id="ttEm">${demo?'Repetir':'Otras '+n}</button></div></section>${demo?pago(true):''}
@@ -189,12 +189,12 @@ export function crear(h){
   app.addEventListener('touchend',e=>{if(!t0||vista==='portada'||RP)return;const t=e.changedTouches[0],x=t.clientX-t0.clientX;if(Math.abs(x)>70&&Math.abs(t.clientY-t0.clientY)<45)pasa(x<0?1:-1)},{passive:true});
 
   // ----- Resultado
-  function entrega(){const r=R;document.querySelectorAll('dialog.tt-d').forEach(d=>d.close());desde=0;delete M[r.tipo];if(!r.demo)M.envios.push({id:r.id,a:r.a});guarda();vista='fin';r.i=Math.max(0,r.a.findIndex((a,i)=>a!==r.qs[i].c));resultado();scrollTo(0,0);if(r.demo)h.duelo?.()?.demo(r.qs.map(q=>q.id),r.a).then(()=>{if(vista==='fin'&&R===r&&aqui()){const y=scrollY;resultado();scrollTo(0,y)}});else envia(r)}   // en la demo, el duelo sale en el propio resultado (Pedro, 24/12)
-  // Los puntos llegan cuando el servidor ha corregido la tanda. Si falla la conexión, se reintenta al volver a Test.
-  async function envia(r){if(envia.va)return envia.va;envia.va=(async()=>{for(const x of [...M.envios]){
-      try{const p=await h.api('/acabar',x);M.envios=M.envios.filter(y=>y!==x);guarda();const mia=r?.id===x.id&&vista==='fin'&&aqui();if(mia&&p.cerrados?.length){r.cerrados=p.cerrados;$('.tt-tri').insertAdjacentHTML('afterend',duCerrados(r))}h.duelo?.()?.trae(true);h.premia(x.id,[p.dia,p.puntuan,p.respondidas],mia?$('.tt-nt>b'):null)}
-      catch(e){if(e.estado===400||e.estado===404){M.envios=M.envios.filter(y=>y!==x);guarda();continue}if(r)h.aviso('Sin conexión: tus puntos se sumarán cuando vuelva.');break}}})();
-    try{await envia.va}finally{envia.va=null}if(r)refresca()}
+  function entrega(){const r=R;document.querySelectorAll('dialog.tt-d').forEach(d=>d.close());desde=0;delete M[r.tipo];r.demo?guarda():envia({id:r.id,a:r.a});vista='fin';r.i=Math.max(0,r.a.findIndex((a,i)=>a!==r.qs[i].c));resultado();scrollTo(0,0);if(r.demo)h.duelo?.()?.demo(r.qs.map(q=>q.id),r.a).then(()=>{if(vista==='fin'&&R===r&&aqui()){const y=scrollY;resultado();scrollTo(0,y)}})}   // en la demo, el duelo sale en el propio resultado (Pedro, 24/12)
+  // Los puntos llegan cuando el servidor ha corregido la tanda. Lo que no llega espera en la cola (cola.js).
+  const cola=crearCola({ver:()=>M.envios,guarda,envia:x=>x.v?h.api('/rapidas/vistas',x):h.api('/acabar',x),hecho(x,p){if(x.v)return;const mia=R?.id===x.id&&vista==='fin'&&aqui();
+    if(mia&&p.cerrados?.length){R.cerrados=p.cerrados;$('.tt-tri').insertAdjacentHTML('afterend',duCerrados(R))}h.duelo?.()?.trae(true);h.premia(x.id,[p.dia,p.puntuan,p.respondidas],mia?$('.tt-nt>b'):null)}});
+  if(M.vr){M.envios.push({v:M.vr});delete M.vr}   // Rápidas sin enviar guardadas por una versión anterior al 24/12
+  async function envia(x){await cola.mete(x);if(x.a&&M.envios.includes(x))h.aviso('Sin conexión: tus puntos se sumarán cuando vuelva.');refresca()}
   // Arriba, la nota en una franja. Debajo se repasan de una en una las falladas y en blanco (o todas, si no hay ninguna); la hoja abre cualquiera.
   const repaso=()=>{const m=R.qs.map((_,i)=>i).filter(i=>R.a[i]!==R.qs[i].c);return m.length?m:R.qs.map((_,i)=>i)};
   const vecina=k=>{const l=repaso();return k>0?l.find(i=>i>R.i):l.filter(i=>i<R.i).pop()};
@@ -221,9 +221,9 @@ export function crear(h){
   async function refresca(){if(!h.acceso())return;try{const d=await h.api('');if(!d.acceso){deja();return h.sinAcceso()}const nuevo=JSON.stringify(d)!==JSON.stringify(M.d);M.d=d;guarda();if(nuevo&&aqui()&&vista==='portada'&&!document.querySelector('dialog[open]')&&!ocup){const y=scrollY;portada();scrollTo(0,y)}}catch(e){if(!M.d&&aqui()&&vista==='portada')h.aviso(e.message)}}
   return {
     // Abrir la pestaña. Si ya está puesta (la web se repinta sola al conectar), no se toca lo que se está haciendo; con otra (se acaba de perder el acceso), sí.
-    abrir(otra){if(otra)deja();else if($('.tt')&&!$('.du'))return;portada();scrollTo(0,0);enviaRap();envia().then(refresca)},
+    abrir(otra){if(otra)deja();else if($('.tt')&&!$('.du'))return;portada();scrollTo(0,0);cola.vacia().then(refresca)},
     // Desde el menú lateral. cual: el que está abierto.
     cual:()=>PS?'psi':ap,apartado:cambia,
-    refresca,repinta,
+    refresca,repinta,envia:cola.vacia,
   };
 }

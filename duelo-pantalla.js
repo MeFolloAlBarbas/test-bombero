@@ -1,6 +1,7 @@
 // El duelo (Pedro, 24/12/2026): los fallos de Hoy y de Test, de cinco en cinco (quien no paga, uno). Un día se compara lo que marcó con lo correcto; al
 // siguiente se pregunta otra cosa del mismo apartado del temario. Qué toca lo dice el servidor (servidor/src/duelo.js). Sale en la portada de Hoy y en
 // Test, y se abre en su propia dirección (#duelo). Usa las piezas de test-pantalla.css; las suyas son .du-*.
+import {crearCola} from './cola.js?v=1';
 const L='ABCD',svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`,X=svg('<path d="M6 6l12 12M18 6 6 18"/>'),IZ=svg('<path d="m15 6-6 6 6 6"/>');
 const BARRA='<svg class="du-l" viewBox="0 0 70 150" aria-hidden="true"><path pathLength="1" d="M68 2 2 148"/></svg>',limpio=t=>t.trim().replace(/\.$/,'');
 // Lo que marcó y lo correcto. Si la dejó en blanco (m: -1), una de las falsas: en la portada solo se pregunta cuál de las dos es.
@@ -16,10 +17,9 @@ export function crear(h){
   const M=h.leer(),guarda=()=>h.guardar(M),dia=()=>Math.round(Date.parse(h.hoy()+'T00:00:00Z')/864e5);
   // Se pide una vez al día, al cambiar algo (ya) o pasados diez minutos, por si se ha hecho en otro dispositivo.
   async function trae(ya){if(pidiendo){otra||=ya;return}if(DU||!ya&&!M.cola?.length&&M.dia===h.hoy()&&Date.now()-M.t<6e5)return;pidiendo=1;
-    try{await envia();if(!M.cola?.length){const antes=JSON.stringify([M.preguntas,M.parejas]),r=await h.api('/duelo',M.dia?{}:{fallos:h.fallos()});if(!DU){Object.assign(M,r,{t:Date.now()});guarda();if(JSON.stringify([M.preguntas,M.parejas])!==antes)h.cambia()}}}catch(e){}pidiendo=null;if(otra){otra=null;return trae(true)}}
+    try{await cola.vacia();if(!M.cola?.length){const antes=JSON.stringify([M.preguntas,M.parejas]),r=await h.api('/duelo',M.dia?{}:{fallos:h.fallos()});if(!DU){Object.assign(M,r,{t:Date.now()});guarda();if(JSON.stringify([M.preguntas,M.parejas])!==antes)h.cambia()}}}catch(e){}pidiendo=null;if(otra){otra=null;return trae(true)}}
   // Lo leído y lo respondido se guarda aquí y se envía; sin conexión, sale al volver.
-  function manda(ruta,datos){(M.cola||=[]).push([ruta,datos]);guarda();return envia()}
-  async function envia(){if(envia.va)return envia.va;return envia.va=(async()=>{while(M.cola?.length){try{await h.api(...M.cola[0])}catch(e){if(e.estado!==400&&e.estado!==404)break}M.cola.shift();guarda()}})().finally(()=>{envia.va=null})}
+  const cola=crearCola({ver:()=>M.cola||=[],guarda,envia:x=>h.api(...x)}),manda=(ruta,datos)=>cola.mete([ruta,datos]);
   function tarjeta(){if(M.dia!==h.hoy())return '';const pr=M.preguntas,L=pr.length?pr:M.parejas,n=L.length;if(!n)return '';
     // En grande, la pareja más corta. El orden cambia y no dice cuál es la buena.
     const x=L.reduce((a,b)=>Math.max(...par(b).map(t=>t.length))<Math.max(...par(a).map(t=>t.length))?b:a),T=par(x);if((x.k+dia())%2)T.reverse();const s=talla(['¿'+T[0],T[1]+'?'],172,92,57,17)||16,hace=dia()-x.leida;
