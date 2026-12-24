@@ -370,6 +370,19 @@ await paso('en otro dispositivo y al día siguiente, los aciertos salen en verde
   // Al recargar /datos (que las manda sin solución) y al día siguiente, siguen bien.
   await d2.g.evaluate(()=>localStorage.removeItem('bm-sol'));await d2.g.reload();await d2.g.waitForTimeout(2500);assert.deepEqual(await d2.g.evaluate(()=>[...document.querySelectorAll('.hd-dots.big i')].slice(0,2).map(x=>x.className)),bien,'tras recargar');
   sinErrores();await d2.g.context().close();});
+await paso('lo respondido en otro dispositivo ya está descontado en el primer número que sale',async()=>{   // Pedro, 24/12
+  const d=await Dispositivo.abre('segundo dispositivo',{width:390,height:844},{hora:'2026-12-16T12:30:00+01:00'}),{g}=d,otro=(h,n)=>{DIA.r[pid][h]={id:'q'+n,a:0,t:1};},vistos=()=>g.evaluate(()=>window.__n);
+  await g.addInitScript(()=>{window.__n=[];new MutationObserver(()=>{const n=document.querySelector('.start b')?.textContent;if(n&&n!==window.__n.at(-1))window.__n.push(n);}).observe(document,{childList:true,subtree:true});});
+  assert.equal(await d.entra('7171','Iris Prueba'),'');const pid=await g.evaluate(()=>localStorage.getItem('bm-test-v1-pid'));DIA.r[pid]||={};await g.waitForSelector('#bGo');
+  otro(9,1);otro(10,2);let lento=retiene();await g.route(/\/dia\?/,async x=>{await lento.p;await x.fallback();});
+  await g.reload();await g.waitForTimeout(1500);assert.ok(await g.locator('.esq[data-k=hoy]').count(),'mientras no se sabe, la silueta');if(process.env.CAPTURA){await d.limpia();await g.screenshot({path:process.env.CAPTURA+'.espera.png'});}lento.si();
+  await g.waitForSelector('#bGo');assert.deepEqual(await vistos(),['2 preguntas'],'al abrir');
+  // Se deja abierta, se responde en otro sitio y se vuelve al rato.
+  await d.visible(false);otro(11,3);await g.clock.setFixedTime(new Date('2026-12-16T12:35:00+01:00'));lento=retiene();
+  await g.evaluate(()=>{window.__n=[];Object.defineProperty(document,'visibilityState',{value:'visible',configurable:true});document.dispatchEvent(new Event('visibilitychange'));});assert.equal(await g.locator('#bGo').count(),0);lento.si();
+  await g.waitForSelector('#bGo');assert.deepEqual(await vistos(),['1 pregunta'],'al volver');
+  // Si el servidor no contesta, no se queda esperando.
+  lento=retiene();await g.reload();await g.waitForSelector('#bGo',{timeout:9000});lento.si();sinErrores();await g.context().close();});
 await paso('sin conexión se abre, se estudia y no se pierde nada',async()=>{const d=await Dispositivo.abre('sin red',{width:390,height:844},{sinRed:true}),{g}=d;assert.equal(await d.entra('4444','Carla Prueba'),'');await d.monkey();await d.importa();await g.evaluate(()=>navigator.serviceWorker.ready.then(()=>{}));await g.waitForTimeout(1500);
   d.red=false;await g.reload();assert.ok(d.cortadas>5,'la recarga no ha pedido nada a la red');await g.waitForTimeout(2500);await d.limpia();await d.monkey();await g.waitForSelector('.mk-deck-row');await d.cierraHojas();await d.estudia();for(const n of ['good','again'])await d.responde(n);const antes=await d.datos();assert.equal(antes.respuestas,2);
   d.red=true;await g.reload();await g.waitForTimeout(2500);await d.limpia();await d.monkey();assert.deepEqual(await d.datos(),antes);sinErrores();await g.context().close();});

@@ -1085,7 +1085,7 @@ const esqI=(w,h,r,c='')=>`<i class="${c}" style="--w:${w};--h:${h}px;--r:${r}px"
   lista:()=>esqI('45%',30,9)+esqI('100%',64,14).repeat(4)};
 // La cabecera de verdad sale desde el principio: al llegar los datos no se mueve.
 const ESQ_CAB={com:()=>`<h2 class="sr">Comunidad</h2><div class="com-cab">${comOnda()}</div>${COM_NOTA}`};
-function esq(t,k='lista'){return `<div class="esq${k==='com'?' com':''}" aria-busy="true"><p class="sr" role="status">${t}</p>${ESQ_CAB[k]?.()||''}<div class="esq-c" style="${k==='rk'?'gap:0':''}" aria-hidden="true">${ESQ[k]()}</div><p class="esq-l" aria-hidden="true">Está tardando más de lo normal</p></div>`}
+function esq(t,k='lista'){return `<div class="esq${k==='com'?' com':''}" data-k="${k}" aria-busy="true"><p class="sr" role="status">${t}</p>${ESQ_CAB[k]?.()||''}<div class="esq-c" style="${k==='rk'?'gap:0':''}" aria-hidden="true">${ESQ[k]()}</div><p class="esq-l" aria-hidden="true">Está tardando más de lo normal</p></div>`}
 const API_URL='https://test-bombero-api.pedro-ireneo.workers.dev';
 // 19/12: los días de fútbol las operadoras bloquean IPs de Cloudflare y las peticiones se quedan colgadas sin fallar:
 // a los 12 s (60 s al enviar) fallan, se usa lo guardado y, si el servidor está caído de verdad, se avisa una vez.
@@ -1265,6 +1265,12 @@ function homeInvitado(){run=null;homeBtn.hidden=true;window.scrollTo(0,0);
   bindTira();const b=document.getElementById('gIn');b.onclick=()=>pulsaGoogle(b,aviso);if(lsGet(dueloClave()))ponDuelo()}   // solo si ha hecho la demo: los demás no gastan una petición
 // Al llegar soluciones que faltaban, se repinta lo que esté a la vista y se manda el resultado bueno al ranking.
 function alResolver(){if(HV)pintaHora(HV.k,HV.h,2);if(!run&&(enInicio()||location.hash.startsWith('#dia-')||location.hash==='#historial'))render();pushRank()}
+// Con preguntas pendientes, la portada espera a saber cuáles se han respondido en otro dispositivo: así el número sale ya bueno (Pedro, 24/12). Como mucho 4 s, y sin
+// red no espera. Se vuelve a mirar al regresar a la web tras más de un minuto fuera.
+let alDia=false,alDiaT=null,ocultaT=0;
+function yaAlDia(){clearTimeout(alDiaT);alDiaT=null;if(alDia)return;alDia=true;if(!run&&enInicio()&&app.querySelector('.esq'))render()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){ocultaT=Date.now();return}
+  if(FS?.bound&&ocultaT&&Date.now()-ocultaT>6e4){alDia=false;if(!run&&enInicio()&&document.getElementById('bGo'))render()}});
 // Una sola vez por perfil (19/12): las tiradas, los comodines gastados y las respuestas de esta semana pasan al servidor.
 async function traspasoDia(){if(!PID||lsGet('dia-tr')===PID)return;const lun=monday(madrid().key),daily={};for(const k in S.daily)if(k>=lun)daily[k]=S.daily[k];
   try{await diaApi('/traspaso',{tir:S.tir||{},gasto:S.gasto||{},daily});lsSet('dia-tr',PID)}catch(e){}}
@@ -1277,7 +1283,7 @@ let PID='';
 // Entrar, cambiar PIN o nombre, proteger con Google y guardar el perfil en la nube: cuenta.js (probado en tests/cuenta.test.js).
 const CUENTA=Cuenta.crear({nube:()=>FS,local:{leer:lsGet,guardar:lsSet},progreso:{ver:()=>S,juntar:merge},soltar:rkDel,
   fuera:()=>{location.hash='';location.reload()},cambiada:()=>{pushRank.last=null;save()},
-  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(()=>miraTest().then(trasPago).then(()=>TEST?.refresca()).then(ponDuelo));   /* al recargar en Test, la primera petición puede salir antes de estar conectado */setTimeout(mandaInv);setTimeout(()=>mandaTest().catch(()=>{}));setTimeout(estrenoDia);setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>traspasoDia().then(historiaDia).then(()=>{SOLUCIONES.traer()}));
+  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(()=>miraTest().then(trasPago).then(()=>TEST?.refresca()).then(ponDuelo));   /* al recargar en Test, la primera petición puede salir antes de estar conectado */setTimeout(mandaInv);setTimeout(()=>mandaTest().catch(()=>{}));setTimeout(estrenoDia);setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>{SOLUCIONES.traerHoy().then(yaAlDia);traspasoDia().then(historiaDia).then(()=>SOLUCIONES.traerPasadas())});
   // La clasificación vive en rk/todo; ranking/{pid} solo hace falta que exista (lo usan las reglas): se escribe al cambiar de nombre o la primera vez.
   // Se espera a las dos escrituras: solo se marca enviado si llegaron de verdad.
   RANK={set:body=>{const {fs,db}=FS,tag=PID+'|'+NAME;const legacy=lsGet('rkdoc')===tag?Promise.resolve():fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME,...body}).then(()=>lsSet('rkdoc',tag));return Promise.all([rkSet(body),legacy]).then(()=>undefined)}}; if(BANK.length)pushRank();setTimeout(async()=>{await dspPopup();const w=()=>document.querySelector('.modal.dspm')?setTimeout(w,800):weeklyPopup();w()},1500);
@@ -1391,8 +1397,8 @@ async function connect(){
     adminTab();
     if(!run&&![...document.querySelectorAll('#nf input')].some(i=>i.value))render();   // al reconectar, sin borrar lo que se esté escribiendo para entrar
     setTimeout(estrenaCartas,2500);
-    document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){await cargarSabotajes();await cargarLanzados();if(await CUENTA.leer()&&!run)render();SOLUCIONES.traer();if(madrid().key<='2026-12-25'&&!cartaEv(11))traeCartas()}});
-  }catch(e){const primera=!syncNote;syncNote='No se ha podido conectar con la base de datos; el progreso queda en este navegador.';if(primera&&!run)render();
+    document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){const hoy=SOLUCIONES.traerHoy().then(yaAlDia);await cargarSabotajes();await cargarLanzados();if(await CUENTA.leer()&&!run)render();await hoy;SOLUCIONES.traerPasadas();if(madrid().key<='2026-12-25'&&!cartaEv(11))traeCartas()}});
+  }catch(e){const primera=!syncNote;syncNote='No se ha podido conectar con la base de datos; el progreso queda en este navegador.';if(!FS?.bound)yaAlDia();if(primera&&!run)render();
     if(FS?.bound||e?.code==='permission-denied')return;   // sin permiso, insistir solo gasta lecturas
     // Se vuelve a probar solo: al volver la red o, si el navegador no avisa, cada minuto.
     const otra=()=>{clearTimeout(t);removeEventListener('online',otra);connect()},t=setTimeout(otra,Banco.REINTENTO);addEventListener('online',otra);
@@ -1843,7 +1849,7 @@ function gastar(id,t){S.gasto=S.gasto||{};if(S.gasto[id])return false;S.gasto[id
 // El resultado de cada día lo da el servidor (19/12; depende solo de la persona y la fecha): recargar no cambia nada.
 const diaApi=(ruta,datos)=>servidorApi('/dia'+ruta,datos,'El servidor no responde ahora.');
 function needTirada(){
-  if(!PID||!NAME||!BANK.length)return false;
+  if(!PID||!NAME||!BANK.length||app.querySelector('.esq[data-k=hoy]'))return false;   // con la portada aún cargando, espera: «Protege tu perfil» va antes
   const {key,hour,min}=madrid();
   return dow(key)!==0&&hour*60+min>=8*60+45&&!(S.tir||{})[key]; // tirada desde las 8:45
 }
@@ -2199,6 +2205,7 @@ function home(){
   const p=pending();
   if(p&&home.go){start('dia',[slot(p.k,p.h).q],p);return}
   if(p||sinBajar()){
+    if(!alDia&&navigator.onLine){alDiaT??=setTimeout(yaAlDia,4000);if(!app.querySelector('.esq[data-k=hoy]'))app.innerHTML=esq('Cargando preguntas…','hoy');return}
     const {key,hour}=madrid(),n=hrs(key).filter(x=>abre(x)<=hour&&!(S.daily[key]||{})[x]).length;
     app.innerHTML=`<div class="start"><p>Tienes <b>${n} pregunta${n>1?'s':''}</b> pendiente${n>1?'s':''}</p>
       <button class="go go2" id="bGo"${irPendiente.va?' disabled':''}>${irPendiente.va?'Cargando…':'Comenzar'}</button></div><div class="hoy-l">${repasoFila()}</div>${avisoUnico()}${SUGERIR}`;bindPush();bindComBar();document.getElementById('bSug').onclick=sugerir;
