@@ -2204,7 +2204,7 @@ function day(k){
   ${nKo||nBl?`<div class="dfil" role="group" aria-label="Mostrar"><button class="on" data-f="">Todas</button>${nKo?`<button data-f="kor">Fallos</button>`:''}${nBl?`<button data-f="bl">En blanco</button>`:''}</div>`:''}
   <div id="dRows">${rows}</div>
   <div class="nav">${today&&pending()?'<button class="btn" id="bNext">Responder la siguiente</button>':''}<button class="btn sec" id="bHist">Días anteriores</button></div>`;
-  app.querySelectorAll('details.slot [data-bm]').forEach(b=>b.onclick=e=>{e.preventDefault();bmClick(b,+b.dataset.bm)});
+  app.querySelectorAll('details.slot [data-bm]').forEach(b=>b.onclick=e=>{e.preventDefault();bmClick(b,b.dataset.bm)});
   app.querySelectorAll('details.slot[data-q]').forEach(d=>d.addEventListener('toggle',()=>{if(d.open&&!d.dataset.v){d.dataset.v=1;votosEn(d.querySelectorAll('.op.rv'),+d.dataset.q)}}));
   document.getElementById('bHist').onclick=()=>go('historial');
   const bn=document.getElementById('bNext');if(bn)bn.onclick=()=>go('inicio');
