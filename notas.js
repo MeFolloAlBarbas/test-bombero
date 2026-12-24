@@ -21,7 +21,7 @@ export function crear({ api, aviso, esc, leer, guardar, contexto }) {
   }
   const luego = () => envia().catch(() => {});   // sin red o sin sesión: se queda aquí y sale la próxima vez
   function hoja(html) {
-    const d = document.createElement('dialog'); d.className = 'nt'; d.dataset.noswipe = ''; d.innerHTML = html; d.onclose = () => d.remove(); d.onclick = e => { if (e.target === d) d.close(); };
+    const d = document.createElement('dialog'); d.className = 'nt'; d.dataset.noswipe = ''; d.innerHTML = html; d.onclose = () => setTimeout(() => d.remove(), 220); d.onclick = e => { if (e.target === d) d.close(); };
     // Las teclas de Monkey (espacio, 1, 2, 3) no se cuelan mientras se escribe.
     d.addEventListener('keydown', e => e.stopPropagation()); (document.fullscreenElement || document.body).appendChild(d); d.showModal(); return d;
   }

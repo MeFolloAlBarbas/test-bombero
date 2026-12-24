@@ -58,11 +58,16 @@ export function crear(h){
   setInterval(()=>{if(crono.tic())guarda()},20000);
   document.addEventListener('visibilitychange',()=>document.hidden?para():anda());addEventListener('pagehide',para);
   // Si lo que hay ya en pantalla es el duelo, la pantalla completa es suya.
-  function deja(){ELI=false;if(RP){apunta();clearTimeout(RP.t);RP=null}para();pausada=false;document.body.classList.remove(...$('.du')?['tt-f']:['tt-r','tt-f']);document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove());if(vista!=='portada'){vista='portada';R=null}}
+  function deja(){ELI=false;if(RP){apunta();clearTimeout(RP.t);RP=null}para();pausada=false;cuerpo(!!$('.du')&&document.body.classList.contains('tt-r'),false);document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove());if(vista!=='portada'){vista='portada';R=null}}
   addEventListener('hashchange',()=>{if(!aqui())deja()});
 
-  function ventana(html,titulo){const d=document.createElement('dialog');d.className='tt-d';d.dataset.noswipe='';if(titulo)d.setAttribute('aria-label',titulo);d.innerHTML=html;d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d}
-  const raiz=(html,c='')=>{app.innerHTML=`<div class="tt ${c}" ${c.includes('re')?'data-noswipe':''}>${html}</div>`;document.body.classList.toggle('tt-r',vista==='resp');document.body.classList.toggle('tt-f',vista==='fin')};
+  function ventana(html,titulo){const d=document.createElement('dialog');d.className='tt-d';d.dataset.noswipe='';if(titulo)d.setAttribute('aria-label',titulo);d.innerHTML=html;d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>setTimeout(()=>d.remove(),220);document.body.append(d);d.showModal();return d}
+  // Al responder, el menú lateral recoge los apartados de Test; al acabar, los vuelve a abrir (mueveLateral, en index.html).
+  function cuerpo(r,f){const L=document.body.classList,pon=()=>{L.toggle('tt-r',r);L.toggle('tt-f',f)};L.contains('tt-r')!==r&&window.mueveLateral?window.mueveLateral(pon):pon()}
+  let vieja='portada';   // la pantalla anterior: al pasar a otra se funde, sin moverse (en el móvil hay botones fijos abajo)
+  const raiz=(html,c='')=>{app.innerHTML=`<div class="tt ${c}" ${c.includes('re')?'data-noswipe':''}>${html}</div>`;cuerpo(vista==='resp',vista==='fin');if(vista!==vieja)window.entra?.($('.tt'));vieja=vista};
+  // Entre Por temas, Simulacro y Rápidas, la raya se desliza y el contenido entra por su lado.
+  function pasaAp(de){const i=k=>APS.findIndex(a=>a[0]===k),d=i(ap)-i(de);if(!d)return;window.desliza?.($(`[data-ap=${de}]`),$(`[data-ap=${ap}]`),'::after');for(const x of $$('.tt>:not(.seg,.sr)'))window.entra?.(x,d>0?28:-28)}
   const nombre=r=>r.tipo==='sim'?PS?'Psicotécnico':'Simulacro':r.temas.length===1?r.temas[0]:r.temas.length===TEMAS.length?'Todos los temas':r.temas.length+' temas';
 
   // ----- Portada
@@ -103,7 +108,7 @@ export function crear(h){
     :`<button type="button" class="tt-pga" data-paga><span>${window.susAbierta?.()?`Plataforma de Test<small>${h.opo?'Simulacros de 140, psicotécnico y todas las preguntas':`Simulacros de ${PREGUNTAS} y todas las preguntas por temas`}</small>`:'Plataforma de Test<small>A la venta el 1 de enero</small>'}</span><b>${PRECIO}&nbsp;€/mes</b>${CH}</button>`;
   const conPago=()=>$$('[data-paga]').forEach(b=>b.onclick=()=>h.pagar('test'));
   const seg=ap=>`<div class="seg" role="group" aria-label="Test">${APS.map(([k,t])=>`<button type="button" data-ap="${k}" class="${ap===k?'on':''}" aria-pressed="${ap===k}">${t}</button>`).join('')}</div>`;
-  const cambia=k=>(k==='psi')!==PS?h.otra(k):PS||(deja(),ap=k,portada(),scrollTo(0,0));
+  const cambia=k=>{if((k==='psi')!==PS)return h.otra(k);if(PS)return;const de=ap;deja();ap=k;portada();scrollTo(0,0);pasaAp(de)};
   const alumno=()=>h.alumno?.()?'<p class="tt-alu">Estás viendo Test como un alumno sin acceso. <button type="button" id="ttAlu">Volver a mi Test</button></p>':'',dejaAlu=()=>{const b=$('#ttAlu');if(b)b.onclick=h.dejaAlumno};
   // Psicotécnico: el examen arriba y, debajo, cada tipo para practicarlo de diez en diez con su explicación.
   function portadaPsi(){const demo=!h.acceso();vista='portada';h.lateral('psi');ap=M.sim?'sim':'tema';const r=M[ap],antes=[...M.d?.antes||[]].reverse();
@@ -118,9 +123,9 @@ export function crear(h){
     :r?(demo?medias(r).replace('</section>','</section>'+pago(true)):medias(r)):ELI&&!rap?`<section class="tt-cv" aria-label="Cómo quieres hacerlo"><button type="button" class="tt-at" id="ttAtr" aria-label="Volver a los temas">${IZ}</button><div>${[['practica','Práctica','Ves la respuesta al contestar'],['simulacro','Simulacro','No ves la respuesta hasta terminar']].map(([v,t,d])=>`<button type="button" data-v="${v}">${t}<small>${d}</small></button>`).join('')}</div></section>`:`${sim?'':h.duelo?.()?.tarjeta()||''}<section class="tt-pt" aria-label="Temas">${demo?'':'<div class="tt-mt"><button type="button" data-mo="0">Un poco de todo</button><button type="button" data-mo="1">Lo que peor llevas</button></div>'}
         <div class="tt-ar">${ANILLO}<div class="tt-ce"><div role="group" aria-label="Cuántas preguntas"></div>preguntas</div></div><div class="tt-tb"><span class="sr" role="status"></span><button type="button" class="btn" id="ttEm">${demo?'Probar demo':'Empezar'}</button></div><div class="tt-tm" role="group"></div>${demo?pago(false):''}</section>`));
     conPago();dejaAlu();if(M.d||demo)gira=false;const re=s=>{const y=scrollY;portada();scrollTo(0,y);$(s)?.focus({preventScroll:true})},con=(a,f)=>$$(`[${a}]`).forEach(b=>b.onclick=()=>f(b.getAttribute(a),b));
-    const al=$('#ttAl');if(al)al.onclick=()=>{M.que=!M.que;guarda();gira=false;re('#ttAl')};con('data-ap',k=>{if(k==='psi')return h.otra(k);ap=k;ELI=false;re(`[data-ap=${k}]`);scrollTo(0,0)});
+    const al=$('#ttAl');if(al)al.onclick=()=>{M.que=!M.que;guarda();gira=false;re('#ttAl')};con('data-ap',k=>{if(k==='psi')return h.otra(k);const de=ap;ap=k;ELI=false;re(`[data-ap=${k}]`);scrollTo(0,0);pasaAp(de)});
     if($('.tt-an')){$$('.tt-an g').forEach(e=>{e.onclick=()=>toca(e.dataset.g);e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();toca(e.dataset.g)}}});con('data-mo',m=>modo(+m));ponTemas()}
-    const e=$('#ttEm');if(e)e.onclick=()=>rap?rapidas(e):sim?empieza(e,true):(ELI=true,re('[data-v]'));con('data-v',(v,b)=>{M.aj.modo=v;empieza(b,false)});const at=$('#ttAtr');if(at)at.onclick=()=>{ELI=false;re('#ttEm')};if(r)conMedias(r)}
+    const e=$('#ttEm');if(e)e.onclick=()=>rap?rapidas(e):sim?empieza(e,true):(ELI=true,re('[data-v]'));con('data-v',(v,b)=>{M.aj.modo=v;empieza(b,false)});const at=$('#ttAtr');if(at)at.onclick=()=>{ELI=false;re('#ttEm');window.entra?.($('.tt-pt'),-28)};if(r)conMedias(r)}
   async function empieza(b,sim,solo){if(ocup)return;ocup=true;b.disabled=true;
     const aj=solo?{modo:'practica',n:10}:{...M.aj},temas=sim?[]:solo||elegidos(),demo=!h.acceso();
     try{const r=await h.api(demo?'/demo':'/empezar',demo?{tipo:'tema',temas}:sim?{tipo:'sim'}:{tipo:'tema',temas,n:aj.n});
