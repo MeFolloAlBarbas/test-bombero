@@ -44,14 +44,14 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false }) {
   const esExtra = c => extras.has(hoy() + c.id), espera = c => !!esperan()?.has(c.id) && !esExtra(c);
   const noEsperar = c => { extras.add(hoy() + c.id); };   // «Estudiar pendientes extra»: hoy sale aunque pase del techo o ya haya salido su hermana
 
-  // Hermanas: de los repasos de una misma nota sale uno al día (allocateDay, en planner.js); los demás esperan a mañana y no se cuentan (24/12). Si hoy
-  // ya se ha respondido otro, o está en pasos cortos, esperan todos. Una empezada hoy no cuenta: la lista de hoy se hizo antes de empezarla.
   let horasDe = null;   // cuándo empieza y acaba el día: calcularlo es lento y se pide por cada mazo
   function horas(day) {
     const tz = cache.settings.timezone;
     if (horasDe?.day !== day || horasDe.tz !== tz) horasDe = { day, tz, desde: instantForDayStart(day, tz), hasta: instantForDayStart(keyFromDayNumber(dayNumber(day) + 1), tz) };
     return horasDe;
   }
+  // Hermanas: de los repasos de una misma nota sale uno al día (allocateDay, en planner.js); los demás esperan a mañana y no se cuentan (24/12). Si hoy
+  // ya se ha respondido otro, o está en pasos cortos, esperan todos. Una empezada hoy no cuenta: la lista de hoy se hizo antes de empezarla.
   // Las notas con más de una tarjeta se apuntan una vez por lista: al responder, la tarjeta cambia en su mismo sitio.
   let conHermanas = null;
   function hermanasQueEsperan(day) {
