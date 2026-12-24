@@ -3260,8 +3260,8 @@ async function votosEn(els,qid){
   if(!els.length)return;let v={};const est=byId(qid)?.est;
   try{if(FS){const sn=await FS.fs.getDoc(FS.fs.doc(FS.db,'votos',String(qid)));if(sn.exists())v=sn.data()}}catch(e){if(!est)return}
   let tot=[0,1,2,3].reduce((t,i)=>t+(v['o'+i]||0),0);
-  // q.est: lo que se acierta en preguntas parecidas de Hoy (mismo tema y dificultad), repartido entre las opciones (suma 100). Solo hasta tener 20 respuestas de verdad, siempre con su aviso y sin mezclarlas (Pedro, 24/12).
-  if(est&&tot<20){v={o0:est[0],o1:est[1],o2:est[2]};tot=100;const u=els[els.length-1],d=u.closest('.opx')||u;if(!d.parentElement.querySelector('.est'))d.insertAdjacentHTML('afterend','<p class="est">Previsión según 8.018 respuestas a otras preguntas</p>')}
+  // q.est: lo que se acierta en preguntas parecidas de Hoy (mismo tema y dificultad), repartido entre las opciones (suma 100), y cuántas respuestas hay detrás. Solo hasta tener 20 respuestas de verdad, siempre con su aviso y sin mezclarlas (Pedro, 24/12).
+  if(est&&tot<20){v={o0:est[0],o1:est[1],o2:est[2]};tot=100;const u=els[els.length-1],d=u.closest('.opx')||u;if(!d.parentElement.querySelector('.est'))d.insertAdjacentHTML('afterend',`<p class="est">Previsión según ${String(est[3]).replace(/\B(?=(\d{3})+$)/g,'.')} respuestas</p>`)}
   if(!tot)return;
   els.forEach(el=>{if(el.querySelector('.vpc'))return;const o=+el.dataset.o,p=Math.round((v['o'+o]||0)*100/tot);
     const tx=el.innerHTML;el.innerHTML=`<span class="vbar"></span><span class="vt">${tx}</span><span class="vpc" data-p="${p}">0 %</span>`;el.classList.add('vot');

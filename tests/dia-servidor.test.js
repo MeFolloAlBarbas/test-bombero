@@ -96,7 +96,7 @@ test('cuenta nueva: su primer día, las 12 de bienvenida; al siguiente, las de t
   const {BIENVENIDA:B}=await import('../servidor/src/dia.js');
   for(const n of [6,7,8,9])FB[`devices/u${n}`]={pid:'p'+n,key:'k'+n},FB[`perfiles/k${n}`]={pid:'p'+n,nombre:'N'+n};
   const L=JSON.parse(sq.prepare('SELECT ids FROM plan WHERE fecha=?').get(HOY).ids);
-  assert.equal(new Set(B).size,12);for(const id of B)sq.prepare('INSERT OR REPLACE INTO preguntas VALUES (?,?)').run(id,JSON.stringify({...Q(id),te:['pág. 1',1],est:[84,14,2]}));
+  assert.equal(new Set(B).size,12);for(const id of B)sq.prepare('INSERT OR REPLACE INTO preguntas VALUES (?,?)').run(id,JSON.stringify({...Q(id),te:['pág. 1',1],est:[84,14,2,347]}));
   assert.equal('nuevo' in await pide(6,''),false,'sin estreno, nada');
   const {nuevo}=await pide(6,'/estreno',{});assert.equal(nuevo.dia,HOY);assert.deepEqual(nuevo.ids,[...B.slice(0,4),...Array(8).fill(null)],'las cerradas no viajan');
   assert.equal(nuevo.banco.length,4);for(const q of nuevo.banco)for(const k of ['c','que','porque','ojo','rec','ta','fallo','est'])assert.equal(k in q,false);
