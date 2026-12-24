@@ -90,7 +90,8 @@ self.addEventListener('notificationclick', e => {
   e.stopImmediatePropagation();
   e.notification.close();
   const d = e.notification.data || {};
-  const link = d.link || (d.FCM_MSG && d.FCM_MSG.data && d.FCM_MSG.data.link) || URL_APP;
+  // Siempre en la dirección de este dispositivo: quien aún no ha pasado a la nueva tiene su sesión en la vieja (24/12/2026).
+  const pide = d.link || (d.FCM_MSG && d.FCM_MSG.data && d.FCM_MSG.data.link) || URL_APP, link = new URL(new URL(pide, URL_APP).hash || '#inicio', self.registration.scope).href;
   e.waitUntil((async () => {
     const ws = await clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const w of ws) {
