@@ -1219,7 +1219,7 @@ const SOLUCIONES=Soluciones.crear({banco:{resolver:m=>BANCO.resolver(m),anadir:b
 // Cuenta nueva (23/12): su primer día le salen las 12 de bienvenida en vez de las de todos. Las da el servidor (/dia y /dia/estreno) y se guardan aquí para que
 // al recargar salgan ya las buenas. Ese día sustituyen a las del calendario; al pasar, las respondidas llegan enteras por /dia/mias, como cualquiera.
 const suNuevo=()=>{try{const n=JSON.parse(lsGet('nuevo'));return n.p===lsGet('pid')&&n.dia===madrid().key?n:null}catch(e){return null}};
-function mezclaNuevo(){const n=suNuevo();if(!n)return;FIXED={...FIXED,[n.dia]:n.ids};const hay=new Map(BANK.map(q=>[q.id,q]));for(const q of n.banco){const a=hay.get(q.id);if(a&&a.c==null)Object.assign(a,q)}BANK=BANK.concat(n.banco.filter(q=>!hay.has(q.id)))}
+function mezclaNuevo(){const n=suNuevo();if(!n)return;FIXED={...FIXED,[n.dia]:n.ids};const hay=new Map(BANK.map(q=>[q.id,q]));for(const q of n.banco){const a=hay.get(q.id);if(a&&a.c==null)Object.assign(a,q);else if(a&&q.te)a.te=q.te/* ya había salido en Hoy: su texto del temario, abierto también sin cuenta */}BANK=BANK.concat(n.banco.filter(q=>!hay.has(q.id)))}
 function ponNuevo(d){if(!d)return false;const t=JSON.stringify({p:PID,...d});if(t===lsGet('nuevo'))return false;lsSet('nuevo',t);mezclaNuevo();SOLUCIONES.poner();return true}
 // Al crear la cuenta. Si no llega a la primera, se repite al volver a abrir la web (el servidor lo da solo a quien aún no ha respondido nada).
 async function estrenoDia(){if(!PID||lsGet('estreno')!==PID)return;for(let i=0;i<20&&!FS?.bound;i++)await new Promise(r=>setTimeout(r,250));
