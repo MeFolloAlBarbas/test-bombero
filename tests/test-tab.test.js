@@ -261,3 +261,20 @@ test('la Comunidad de Madrid, abierta: quien no paga tiene Hoy, el ranking y la 
   const lic=p=>sq.prepare('INSERT INTO licencias (pid,producto,hasta,ref) VALUES (?,?,?,?)').run('p2',p,T+DIA,'s');lic('test');lic('mazos');await nada();assert.equal((await L('a')).s,200);
   sq.exec("DELETE FROM licencias");lic('bcm-test');lic('bcm-mazos');assert.equal((await P('/test/empezar',{tipo:'sim',opo:'bcm'})).preguntas.length>100,true);assert.equal((await L('b')).s,200);assert.equal((await L('a')).s,403,'y al revés');assert.equal((await P('/test/empezar',{tipo:'sim'})).s,403);assert.equal((await P('/test/rapidas',{opo:'bcm',temas:[],n:25})).s,404);
   assert.deepEqual((await G('/mazos?opo=bcm')).mazos.map(m=>m.nombre),['C']);assert.deepEqual((await G('/mazos')).mazos,[]);assert.equal((await P('/test/duelo',{opo:'bcm'})).n,5);sq.exec("DELETE FROM licencias");});
+test('la Comunidad de Madrid sin cuenta: cerrada, nada; abierta, las de bienvenida, las demos y su texto; al crear la cuenta no se repiten',async()=>{
+  const {BIENVENIDA_BCM:B,TEMA_BCM,TEMA_PSI}=await import('../servidor/src/demo.js'),E=EXAMENES.bcm,T=Date.UTC(2027,0,5,11,30),e2={...env},cab={authorization:'Bearer '+await sesion('u78',T)},t1=E.TEMAS[0];
+  const F=async(ruta,d,t=T,h=cab,yo='')=>{const r=await srv.fetch(d?new Request('https://x'+ruta,{method:'POST',headers:h,body:JSON.stringify({yo,...d})}):new Request('https://x'+ruta,{headers:h}),e2,{},()=>t);return {s:r.status,...await r.json()}};
+  for(const id of B)sq.prepare('INSERT OR REPLACE INTO preguntas VALUES (?,?)').run(id,JSON.stringify({id,t:E.TEMAS[Math.floor(id/1000)-901],q:'P'+id,o:['a','b','c','d'],c:1,porque:'X',te:['Art. 1',0],src:{m:'cm'}}));
+  for(const [t,L] of [[t1,TEMA_BCM[t1]],['Series',TEMA_PSI.Series]])for(const id of L)sq.prepare('INSERT OR REPLACE INTO preguntas VALUES (?,?)').run(id,JSON.stringify({id,t,q:'D'+id,o:['a','b','c','d'],c:2}));
+  sq.exec("DELETE FROM indice;INSERT INTO indice SELECT json_extract(j,'$.t'),IFNULL(json_extract(j,'$.src.m'),''),json_group_array(id),'[]','[]' FROM preguntas GROUP BY 1,2");sq.prepare('INSERT OR REPLACE INTO textos VALUES (?,?)').run(B[0],JSON.stringify(['Art. 1','','Ley','{Uno}.',0]));
+  const D={opo:'bcm',tipo:'tema',temas:[t1]},P={opo:'psi',tipo:'tema',temas:['Series']},I='/dia/invitado?opo=bcm';
+  assert.equal((await F(I)).nuevo,null);for(const [r,b] of [['/test/demo',D],['/test/demo',P],['/test/duelo',{opo:'bcm'}],['/test/texto',{id:B[0]}]])assert.ok((await F(r,b)).s>=400,r);
+  e2.BCM_ABIERTA='si';const {nuevo:n}=await F(I);assert.deepEqual(n.ids,[...B.slice(0,4),...Array(8).fill(null)]);assert.equal(n.banco.length,4);assert.ok(n.banco.every(q=>q.c===1&&q.te[2]===1&&!q.src));assert.equal((await F(I,null,Date.UTC(2027,0,3,11))).nuevo,null,'en domingo, nada');
+  assert.equal((await F('/test/demo',D)).preguntas.length,10);assert.equal((await F('/test/demo',P)).preguntas.length,5);assert.equal((await F('/test/texto',{id:B[0]})).texto[0],'Art. 1');
+  await F('/test/duelo/demo',{opo:'bcm',ids:TEMA_BCM[t1],a:TEMA_BCM[t1].map(()=>0)});assert.equal((await F('/test/duelo',{opo:'bcm'})).n,1);
+  for(const [r,b] of [['/test/empezar',{tipo:'sim',opo:'bcm'}],['/test/empezar',{tipo:'sim',opo:'psi'}],['/test/texto',{id:901500}],['/dia/responder',{opo:'bcm',dia:'2027-01-05',hora:9,o:1}]])assert.equal((await F(r,b)).s,403,r);assert.equal((await F('/test/ranking?opo=bcm&yo=')).s,403);
+  // Las hizo ayer sin cuenta y hoy la crea: hoy, las de todos.
+  for(const m of ['8','9'])FB['devices/u7'+m]={pid:'p7'+m,key:'k7'+m},FB['perfiles/k7'+m]={pid:'p7'+m,nombre:'N'+m};
+  const c9={authorization:'Bearer '+await sesion('u79',T)};await F('/dia/estreno',{opo:'bcm',dia:'2027-01-04'},T,cab,'p78');await F('/dia/estreno',{opo:'bcm',dia:'2027-01-09'},T,c9,'p79');
+  const h8=(await F('/dia?opo=bcm&yo=p78')).ids,h9=(await F('/dia?opo=bcm&yo=p79',null,T,c9)).ids;assert.ok(!h8.some(id=>B.includes(id)));assert.equal(h9[0],B[0],'una fecha de después no vale: hoy es su primer día');
+});

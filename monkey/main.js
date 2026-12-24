@@ -321,7 +321,7 @@ let demoRev=null,demoRevDe='',demoFin=false,demoIda=false;   // solo de esta vis
 // Cada puerta, llena con las tarjetas de la demo que son suyas (Pedro, 18/12: «para que parezca más real»). El servidor dice de qué mazo viene cada una.
 let demoDe=null;const claveDe=()=>'mk-demo-de'+(scopeAhora()?'-'+scopeAhora():''),leeDemoDe=()=>{demoDe=null;try{demoDe=JSON.parse(localStorage.getItem(claveDe())||'null');}catch{}};leeDemoDe();
 // «Hoy el servidor ha dicho que no tiene los mazos», por oposición.
-const claveNo=()=>'mk-mazos-no'+(scopeAhora()==='bcm'?'-bcm':''),sinMazos=()=>{try{return localStorage.getItem(claveNo())===todayKey()+'|'+window.MonkeyContext?.()?.pid;}catch{return false;}};
+const claveNo=()=>'mk-mazos-no'+(scopeAhora()==='bcm'?'-bcm':''),sinMazos=()=>{if(!window.MonkeyContext?.()?.pid)return true;try{return localStorage.getItem(claveNo())===todayKey()+'|'+window.MonkeyContext?.()?.pid;}catch{return false;}};
 function guardaDemoDe(demo){const de=demo?.de||null;if(JSON.stringify(de)===JSON.stringify(demoDe))return false;demoDe=de;try{localStorage.setItem(claveDe(),JSON.stringify(de));}catch{}return true;}
 const puertaDemo=id=>arbol.bloqueDeAnki(demoDe?.[id]);
 function puertasDemo(){if(!demoDe)return null;const P=nomBloques().map(()=>({new:0,learning:0,review:0}));for(const id in demoDe)P[puertaDemo(id)].new++;

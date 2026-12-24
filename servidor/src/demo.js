@@ -124,3 +124,5 @@ export const TEMA_PSI = {
 // están en YA_USADAS_ANTES (scripts/plan.py del repo de datos) para que no vuelvan a salir: al cambiar una, apuntarla también allí. También son
 // demo, la de Hoy (Pedro, 24/12): su texto del temario se abre siempre, con o sin cuenta, y no gasta el del día.
 export const BIENVENIDA = [5517, 113, 22, 6311, 5538, 139, 5307, 377, 7, 2816, 3086, 298];
+// Las de la Comunidad de Madrid, de 9 a 20 (Pedro, 24/12/2026). No salen en ningún otro día, y su texto también se abre siempre.
+export const BIENVENIDA_BCM = [930170, 918106, 908308, 928137, 925088, 909026, 919079, 935025, 907019, 915070, 912026, 916028];

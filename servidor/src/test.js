@@ -3,7 +3,7 @@
 import { Fallo, quien, quienDemo } from './persona.js';
 import { acceso, darAcceso, impago, apuntaDemo, bcmAbierta } from './acceso.js';
 import { TEMAS, EXAMENES, DUELO, DUELO_GRATIS, CUANTAS, temaDe, reservada, CUANTAS_RAP, CUANTAS_DEMO, elegir, corregir, puntua } from '../../test-reglas.js';
-import { TEMA, RAP, TEMA_BCM, TEMA_PSI, BIENVENIDA } from './demo.js';
+import { TEMA, RAP, TEMA_BCM, TEMA_PSI, BIENVENIDA, BIENVENIDA_BCM } from './demo.js';
 import { duRepaso, duAcaba, atenderDuelo } from './duelo.js';
 import { lunes } from './comunidad.js';
 import { sumaTest } from './nivel.js';
@@ -13,7 +13,7 @@ export const TOPE_TEXTOS = 300;   // textos del temario al día por persona, cua
 export const TEXTO_LIMITE = '2027-01-02';   // desde este día, y solo si ya se puede pagar, quien no paga abre uno al día (Pedro, 23/12); la misma fecha, en index.html
 const seVende = env => /^[sr]k_live_/.test(env.STRIPE_SECRET || '');   // la clave de Stripe es la real: así el límite empieza solo al abrir los cobros
 const DEMO = new Set(Object.values(TEMA).flat()), DEMO_BCM = new Set(Object.values(TEMA_BCM).flat());
-const ABIERTAS = new Set([...DEMO, ...BIENVENIDA]);   // su texto del temario se abre siempre, también sin cuenta
+const ABIERTAS = new Set([...DEMO, ...BIENVENIDA]), ABIERTAS_BCM = new Set([...DEMO_BCM, ...BIENVENIDA_BCM]);   // su texto del temario se abre siempre, también sin cuenta
 const NO_VIAJAN = ['src', 'dt', 'tq', 'ta', 'o4', 'int', 'ex', 'dib', 'ded', 'apl'];
 const limpia = q => { q.t = temaDe(q.t, q.src?.m); for (const k of NO_VIAJAN) delete q[k]; return q; };
 const dias = fecha => Math.round(Date.parse(fecha + 'T00:00:00Z') / 864e5);
@@ -73,7 +73,7 @@ async function texto(env, y, id, fecha, ahora) {
   if (ABIERTAS.has(id)) return { texto: JSON.parse(r.j) };
   const bcm = id >= 900000 ? 'bcm-' : '', test = await acceso(db, y, bcm + 'test', ahora);
   if (bcm && !test.dueno && !bcmAbierta(env)) throw new Fallo(404, 'Esta pregunta aún no tiene texto.');
-  if (DEMO_BCM.has(id)) return { texto: JSON.parse(r.j) };
+  if (ABIERTAS_BCM.has(id)) return { texto: JSON.parse(r.j) };
   const todas = fecha < TEXTO_LIMITE || !seVende(env) || test.puede || (await acceso(db, y, bcm + 'mazos', ahora)).puede;
   // Una sola orden: dos toques a la vez no abren dos.
   const ok = await db.prepare(`INSERT INTO textos_vistos (pid, dia, id, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT (pid) DO UPDATE SET n = CASE WHEN dia = excluded.dia THEN n ELSE 0 END + (dia <> excluded.dia OR id <> excluded.id), dia = excluded.dia, id = excluded.id
@@ -87,7 +87,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
   try {
     const url = new URL(req.url), ruta = url.pathname.slice('/test'.length), db = env.DB;
     let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > 6000) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
-    const esDemo = req.method === 'POST' && (ruta === '/demo' && !b.opo || ruta.startsWith('/duelo') && !b.opo || ruta === '/texto' && ABIERTAS.has(b.id));   // sin cuenta también valen: el duelo solo lleva los fallos de la demo
+    const bcmSi = bcmAbierta(env), esDemo = req.method === 'POST' && ((ruta === '/demo' || ruta.startsWith('/duelo')) && (!b.opo || bcmSi) || ruta === '/texto' && (ABIERTAS.has(b.id) || bcmSi && ABIERTAS_BCM.has(b.id)));   // sin cuenta también valen: el duelo solo lleva los fallos de la demo
     const y = await (esDemo ? quienDemo : quien)(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora);
     if (ruta === '/acceso') return responder(await darAcceso(db, y, 'test', ahora, req.method === 'POST' && b));
     // La Comunidad de Madrid (opo: 'bcm') y su psicotécnico ('psi') se pagan aparte. Hasta que se abra (acceso.js), solo entra el dueño.

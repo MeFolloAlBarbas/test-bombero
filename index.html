@@ -1256,15 +1256,15 @@ async function estrenoDia(){if(!PID||lsGet('estreno')!==PID)return;for(let i=0;i
 // Quien llega nuevo responde las de bienvenida que ya hayan salido, y prueba las demos, sin entrar. La cuenta se le pide al acabarlas. Lo suyo vive en S, en este
 // navegador, y pasa a la cuenta que cree. Quien ya tuvo cuenta aquí («ya», o echado de ella) no es invitado: ve «Entrar», como siempre.
 // nuevoAqui: no ha entrado nunca en este navegador, en cualquier oposición. invitado: además, está en la que se puede usar sin cuenta.
-const nuevoAqui=()=>!lsGet('key')&&!lsGet('ya')&&!lsGet('aviso-google'),invitado=()=>OPOID==='madrid'&&nuevoAqui();
-const LIBRE=/^(|inicio|hoy|tarjetas|test|duelo|cambios|manuales|repaso.*)$/;
+const nuevoAqui=()=>!lsGet('key')&&!lsGet('ya')&&!lsGet('aviso-google'),invitado=()=>(OPOID==='madrid'||OPOID==='bcm')&&nuevoAqui();
+const LIBRE=/^(|inicio|hoy|tarjetas|test|duelo|cambios|manuales|repaso.*|bcm(\/(hoy|test|psico|monkey|duelo|cambios|manuales))?)$/;
 const VACIO=()=>({stats:{},fallos:[],daily:{},start:madrid().key});
 async function traeSuelto(){const f=traeSuelto;if(f.va)return;f.va=true;f.mal=false;
   try{const r=await apiFetch('/dia/invitado',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();f.nada=!d.nuevo;if(invitado())ponNuevo(d.nuevo)}catch(e){f.mal=true}
   f.va=false;if(invitado()&&!run&&enInicio())render()}
 // Entrar en un perfil que ya existía: lo respondido sin cuenta no se mezcla con lo suyo. Al conseguirlo se recarga, para que no quede nada del invitado en pantalla.
 async function entraEnSuyo(f){const inv=nuevoAqui(),mio=S;if(inv)S=VACIO();const r=await f();if(!inv)return r;if(r){S=mio;return r}
-  lsSet('nuevo','');save();if(location.hash!=='#open')window.history.replaceState(null,'',location.pathname);location.reload();return new Promise(()=>{})}
+  lsSet('nuevo','');lsSet('bcm-inv','');save();if(location.hash!=='#open')window.history.replaceState(null,'',location.pathname);location.reload();return new Promise(()=>{})}
 // Los navegadores de dentro de otras aplicaciones: Google no deja entrar desde ellos.
 const EN_APP=/Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|; wv\)/i.test(navigator.userAgent);
 function salDeApp(){const url=location.origin+'/'+(lsGet('inv')?'?i='+lsGet('inv'):'')+(location.hash==='#open'?'#open':'');   // con el código de quien le invitó
@@ -1274,7 +1274,7 @@ async function pulsaGoogle(b,mal){if(EN_APP)return salDeApp();b.classList.add('v
   if(r==='nuevo')return askName('google');if(r==='cancel')return;if(r)return mal(r);
   go(location.hash==='#open'?'open':oposicion().inicio.slice(1));render()}
 const GARANTIA='<p class="iv-g">Es gratis. No vemos tu contraseña y tu correo no se enseña a nadie.</p>',botonGoogle=()=>`<button type="button" class="btn gbtn" id="gIn">${GICO}<span>Entrar con Google</span></button>`;
-const testCarta=()=>`<a class="cambios" href="#test"><b>Test</b><small>Prueba 20 preguntas</small>${escena('temario')}</a>`;
+const testCarta=()=>`<a class="cambios" href="${OPOID==='bcm'?'#bcm/test" style="grid-column:1/-1':'#test'}"><b>Test</b><small>Prueba 20 preguntas</small>${escena('temario')}</a>`;
 // Quien llega nuevo elige primero qué prepara (Pedro, 24/12). Una vez: después, arriba, junto al nombre. No sale si ya ha respondido algo ni mientras solo haya una a la vista.
 const sinElegir=()=>!lsGet(OPO_KEY)&&!opoOculta('bcm')&&!Object.keys(S.daily).length;
 const EO_FONDO={madrid:'<svg viewBox="0 0 360 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path class="f1" d="M0 120V42h6V36h6V30h6V42h6V42h6V54h6V48h6V42h6V54h6V54h6V18h6V18h6V18h6V18h6V18h6V18h6V66h6V42h6V42h6V42h6V42h6V42h6V42h6V48h6V48h6V48h6V48h6V48h6V48h6V66h6V18h6V18h6V12h6V6h6V18h6V18h6V66h6V24h6V24h6V24h6V24h6V24h6V24h6V54h6V54h6V54h6V54h6V54h6V54h6V30h6V30h6V24h6V18h6V30h6V30h6V30h6V66h6V54h6V54h6V54h6V120z"/><path class="f2" d="M0 120V78h6V78h6V78h6V72h6V66h6V78h6V78h6V78h6V78h6V102h6V66h6V66h6V60h6V54h6V66h6V66h6V66h6V72h6V72h6V66h6V60h6V72h6V72h6V72h6V102h6V90h6V90h6V84h6V78h6V90h6V90h6V90h6V66h6V66h6V60h6V54h6V66h6V66h6V66h6V84h6V84h6V84h6V84h6V84h6V84h6V84h6V102h6V84h6V84h6V84h6V84h6V84h6V84h6V84h6V84h6V78h6V78h6V72h6V66h6V78h6V120z"/><path class="f3" d="M7 97h4v4h-4zM19 85h4v4h-4zM31 85h4v4h-4zM43 97h4v4h-4zM43 85h4v4h-4zM67 109h4v4h-4zM67 85h4v4h-4zM79 73h4v4h-4zM103 109h4v4h-4zM115 109h4v4h-4zM115 97h4v4h-4zM127 109h4v4h-4zM187 109h4v4h-4zM199 109h4v4h-4zM199 97h4v4h-4zM223 97h4v4h-4zM223 73h4v4h-4zM247 109h4v4h-4zM247 97h4v4h-4zM271 109h4v4h-4zM307 109h4v4h-4zM307 97h4v4h-4zM319 109h4v4h-4zM319 97h4v4h-4zM343 97h4v4h-4z"/></svg>',
@@ -1314,7 +1314,7 @@ let PID='';
 // Entrar, cambiar PIN o nombre, proteger con Google y guardar el perfil en la nube: cuenta.js (probado en tests/cuenta.test.js).
 const CUENTA=Cuenta.crear({nube:()=>FS,local:{leer:lsGet,guardar:lsSet},progreso:{ver:()=>S,juntar:merge},soltar:rkDel,
   fuera:()=>{location.hash='';location.reload()},cambiada:()=>{pushRank.last=null;save()},
-  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(()=>miraTest().then(trasPago).then(()=>TEST?.refresca()).then(ponDuelo));   /* al recargar en Test, la primera petición puede salir antes de estar conectado */setTimeout(mandaInv);setTimeout(()=>mandaTest().catch(()=>{}));setTimeout(estrenoDia);setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>{SOLUCIONES.traerHoy().then(yaAlDia);traspasoDia().then(historiaDia).then(()=>SOLUCIONES.traerPasadas())});
+  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(()=>miraTest().then(trasPago).then(()=>TEST?.refresca()).then(ponDuelo));   /* al recargar en Test, la primera petición puede salir antes de estar conectado */setTimeout(mandaInv);setTimeout(()=>mandaTest().catch(()=>{}));setTimeout(()=>estrenoDia().then(estrenoBcm));setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>{SOLUCIONES.traerHoy().then(yaAlDia);traspasoDia().then(historiaDia).then(()=>SOLUCIONES.traerPasadas())});
   // La clasificación vive en rk/todo; ranking/{pid} solo hace falta que exista (lo usan las reglas): se escribe al cambiar de nombre o la primera vez.
   // Se espera a las dos escrituras: solo se marca enviado si llegaron de verdad.
   RANK={set:body=>{const {fs,db}=FS,tag=PID+'|'+NAME;const legacy=lsGet('rkdoc')===tag?Promise.resolve():fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME,...body}).then(()=>lsSet('rkdoc',tag));return Promise.all([rkSet(body),legacy]).then(()=>undefined)}}; if(BANK.length)pushRank();setTimeout(async()=>{await dspPopup();const w=()=>document.querySelector('.modal.dspm')?setTimeout(w,800):weeklyPopup();w()},1500);
@@ -1701,7 +1701,7 @@ function mueveLateral(cambia){
   [...n.children].forEach((b,i)=>b.animate([{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],{duration:210,delay:20+i*22,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'}))}
 // Los de Test (Pedro, 23/12), igual.
 const TT_LAT=[['tema','Por temas'],['sim','Simulacro'],['rap','Rápidas']];
-function ponLateral(){const m=invitado()&&location.hash==='#tarjetas'?null:document.querySelector('#tabs a:is([href="#tarjetas"],[href$="/monkey"],[href$="test"])[aria-current]'),tt=!!m?.getAttribute('href').endsWith('test'),de=!m?'':tt?'Test':'Monkey',v=document.querySelector('.mk-lat');if((v?.dataset.de||'')===de)return;v?.remove();document.querySelector('#tabs a[aria-expanded]')?.removeAttribute('aria-expanded');if(!de)return;if(!tt)m.setAttribute('aria-expanded','true');
+function ponLateral(){const m=invitado()&&/^#(tarjetas|bcm\/monkey)$/.test(location.hash)?null:document.querySelector('#tabs a:is([href="#tarjetas"],[href$="/monkey"],[href$="test"])[aria-current]'),tt=!!m?.getAttribute('href').endsWith('test'),de=!m?'':tt?'Test':'Monkey',v=document.querySelector('.mk-lat');if((v?.dataset.de||'')===de)return;v?.remove();document.querySelector('#tabs a[aria-expanded]')?.removeAttribute('aria-expanded');if(!de)return;if(!tt)m.setAttribute('aria-expanded','true');
   const n=document.createElement('div');n.className='mk-lat';n.dataset.de=de;n.setAttribute('role','group');n.setAttribute('aria-label','Apartados de '+de);n.innerHTML=(tt?OPOID==='bcm'?[...TT_LAT.slice(0,2),['psi','Psicotécnico']]:TT_LAT:MK_LAT).map(([a,t])=>`<button type="button" data-sec="${a}">${t}</button>`).join('');m.after(n);
   if(tt){window.MkLateral(TEST?.cual());n.onclick=e=>{const a=e.target.closest('button')?.dataset.sec;if(a)TEST?.apartado(a)};return}
   const fila=()=>document.querySelector('#monkey-root .mk-secs');window.MkLateral(fila()?.querySelector('[aria-current]')?.dataset.id);
@@ -1859,6 +1859,7 @@ function render(){
   if(h==='open'){openPantalla();return}   // el Open se ve sin haber entrado: quien llega desde el cartel aún no tiene cuenta
   if(!NAME||!lsGet('key')){if(!invitado()||!LIBRE.test(h)){askName(false);return}
     if(enInicio()&&sinElegir()){portadaOpo();paintTabs();return}
+    if(OPOID==='bcm'){bcmRender(h);paintTabs();return}
     if(h==='tarjetas')monkeyVer();else if(h==='test')test();else if(h==='duelo')duelo();else if(h.startsWith('repaso'))repaso();else if(h==='cambios'||h==='manuales')paginaTemario();else home();paintTabs();return}
   if(OPOID==='madrid'&&FS&&FS.A&&!FS.prot&&protObligado()){protPantalla();return}
   if(h==='perfil'){stopRanking();RK.vista=0;if(DSPJ)dspStop();perfil();paintTabs();hdrChu();return}
@@ -3004,10 +3005,25 @@ const HB={d:null,pid:'',hora:0,q:false},enBcmHoy=()=>location.hash==='#bcm/hoy'&
 const bcmQ=h=>HB.d.banco.find(q=>q.id===HB.d.ids[h-9]),bcmPend=()=>HOURS.filter(h=>bcmQ(h)&&!HB.d.e[h]);
 async function bcmHoy(){run=null;homeBtn.hidden=true;window.scrollTo(0,0);HB.q=false;if(HB.pid!==PID){HB.d=null;HB.pid=PID}
   const {key,hour}=madrid();if(HB.d?.hoy===key&&HB.hora===hour)bcmPortada();else{HB.d=null;app.innerHTML=esq('Cargando preguntas…','hoy')}
-  if(!FS?.bound){if(syncNote&&!HB.d)falla('Hoy necesita conexión.');return}   // al terminar de conectar se vuelve a pintar esta pantalla
-  try{const d=await diaApi('?opo=bcm');if(!enBcmHoy()||HB.q)return;HB.d=d;HB.hora=hour;bcmPon(d.x);bcmPortada()}catch(e){if(enBcmHoy()&&!HB.d)falla(e.message)}
-  function falla(t){app.innerHTML=`<p class="empty" role="alert">${esc(t)}</p><button type="button" class="go">Volver a intentarlo</button>`;app.querySelector('.go').onclick=()=>FS?.bound?bcmHoy():location.reload()}}
-function bcmPortada(){const {key,hour}=madrid(),{ids,e}=HB.d,P=bcmPend(),n=P.length,du=`<div id="hoyR">${DUELOS[dueloClave()]?.tarjeta()||''}</div>`;HB.q=false;
+  const inv=invitado();if(!inv&&!FS?.bound){if(syncNote&&!HB.d)falla('Hoy necesita conexión.');return}   // al terminar de conectar se vuelve a pintar esta pantalla
+  try{const d=inv?await bcmSuelto(key):await diaApi('?opo=bcm');if(!enBcmHoy()||HB.q)return;HB.d=d;HB.hora=hour;bcmPon(d.x);bcmPortada()}catch(e){if(enBcmHoy()&&!HB.d)falla(e.message)}
+  function falla(t){app.innerHTML=`<p class="empty" role="alert">${esc(t)}</p><button type="button" class="go">Volver a intentarlo</button>`;app.querySelector('.go').onclick=()=>FS?.bound||invitado()?bcmHoy():location.reload()}}
+// Sin cuenta (Pedro, 24/12): las de bienvenida, como en el Ayuntamiento. Vienen con su solución; lo respondido vive en este navegador («bcm-inv») y pasa a la cuenta que cree.
+const bcmInv=()=>{try{return JSON.parse(lsGet('bcm-inv'))||{}}catch(e){return {}}};
+async function bcmSuelto(key){const r=await apiFetch('/dia/invitado?opo=bcm',{cache:'no-store'});if(!r.ok)throw new Error('No se han podido cargar las preguntas.');
+  const {nuevo}=await r.json(),{dia,resp={}}=bcmInv(),ids=nuevo?.ids||[],e={};if(dia===key)for(const h in resp)if(ids[h-9])e[h]={id:ids[h-9],a:resp[h]};return {hoy:key,ids,banco:nuevo?.banco||[],e,antes:!!dia&&dia<key}}
+function bcmApunta(h,q,o){const {hoy}=HB.d,g=bcmInv(),resp=g.dia===hoy?g.resp:{};resp[h]=o;lsSet('bcm-inv',JSON.stringify({dia:hoy,resp}));return {e:{id:q.id,a:o},q:q.votos&&o!==null?{...q,votos:q.votos.map((n,i)=>n+(i===o))}:q}}
+// Recién creada la cuenta: lo de hoy se responde en el servidor; lo de otro día no cuenta, y ya no se le repiten. Si algo falla, se intenta al volver a abrir la web.
+async function estrenoBcm(){if(!PID||lsGet('bcm-estreno')!==PID)return;const {dia,resp={}}=bcmInv(),hoy=madrid().key;
+  try{if(dia&&dia<hoy)await diaApi('/estreno',{opo:'bcm',dia});else for(const h in resp)await diaApi('/responder',{opo:'bcm',dia,hora:+h,o:resp[h]});
+    lsSet('bcm-estreno','');lsSet('bcm-inv','');if(enBcmHoy()&&!HB.q)bcmHoy()}catch(e){}}
+function bcmPortadaInv(){const {key,hour}=madrid(),{e,ids,antes}=HB.d,P=antes?[]:bcmPend(),hs=HOURS.filter(h=>e[h]),du=`<div id="hoyR">${DUELOS[dueloClave()]?.tarjeta()||''}</div>`;HB.q=false;
+  if(P.length)return bcmPregunta(P[0]);
+  if(!antes&&!hs.length){app.innerHTML=`<div class="start"><p class="iv-t">Las próximas preguntas salen ${hour<9&&dow(key)!==0?'hoy':dow(key)===6?'el lunes':'mañana'} a las 9:00.<br>Mientras, prueba estas:</p><a class="go go2 iv-a" href="#bcm/test">20 preguntas de prueba</a></div>`;return}
+  const cl=h=>Dia.resultado(e[h],bcmQ(h)).clase;
+  app.innerHTML=`${antes?du:''}<div class="iv">${antes?'':`<p class="iv-n"><b>${hs.filter(h=>cl(h)==='ok').length}</b> de ${hs.length}</p><div class="tiraw"><ol class="tira" style="--n:12" aria-label="Preguntas de hoy">${HOURS.map(h=>`<li class="${e[h]?cl(h):h===HOURS.find(x=>x>hour)?'sig':'fu'}">${e[h]?`<button type="button" data-h="${h}" aria-label="Pregunta de las ${h}:00"><i></i></button>`:'<i></i>'}${h}</li>`).join('')}</ol></div>`}<h2>${antes?'Entra y sigue con las preguntas de hoy':'Entra y cuentan para el ranking'}</h2>${botonGoogle()}${GARANTIA}</div>${antes?'':du}<div class="hoy-n">${testCarta()}</div>`;
+  app.querySelectorAll('.tira [data-h]').forEach(b=>b.onclick=()=>bcmVer(+b.dataset.h));const b=document.getElementById('gIn');b.onclick=()=>pulsaGoogle(b,aviso);if(lsGet(dueloClave()))ponDuelo()}   // solo si ha hecho la demo
+function bcmPortada(){if(invitado())return bcmPortadaInv();const {key,hour}=madrid(),{ids,e}=HB.d,P=bcmPend(),n=P.length,du=`<div id="hoyR">${DUELOS[dueloClave()]?.tarjeta()||''}</div>`;HB.q=false;
   if(n){app.innerHTML=`<div class="start"><p>Tienes <b>${n} pregunta${n>1?'s':''}</b> pendiente${n>1?'s':''}</p><button class="go go2" id="bGo">Comenzar</button></div>${du}${SUGERIR}`;document.getElementById('bGo').onclick=()=>bcmPregunta(P[0])}
   else{const nxt=ids.length?HOURS.find(h=>h>hour):0;CDF=nxt?parse(key)+nxt*36e5:proxMs(key,hour,0,dow(key)===0);const r=CDF-madridMs();
     app.innerHTML=`<div id="homeW" style="display:flex;flex-direction:column"><div><div class="cd"><p>Próxima pregunta en</p><b id="cdN" class="${r>=36e5?'lg':''}" role="timer">${fmtCuenta(r)}</b></div>${ids.length?`<div class="tiraw"><ol class="tira" style="--n:12" aria-label="Preguntas de hoy">${HOURS.map(h=>{const q=e[h]&&bcmQ(h);
@@ -3015,21 +3031,21 @@ function bcmPortada(){const {key,hour}=madrid(),{ids,e}=HB.d,P=bcmPend(),n=P.len
     app.querySelectorAll('.tira [data-h]').forEach(b=>b.onclick=()=>bcmVer(+b.dataset.h));cuentaTick();encajarHome()}
   document.getElementById('bSug').onclick=sugerir;ponDuelo()}
 function bcmVer(h){const q=bcmQ(h),{a}=HB.d.e[h];hoja(`Pregunta de las ${h}:00`,el=>{el.innerHTML=`<p class="meta">${h}:00 · ${esc(q.t)}</p><p class="enun">${esc(q.q)}</p><div style="display:grid;gap:8px;margin-bottom:12px">${q.o.map((t,o)=>`<div class="op rv ${o===q.c?'okc':o===a?'koc':''}" data-o="${o}"><span class="ot">${esc(t)}${o===a?tuError(q,o):''}</span></div>`).join('')}</div>${a===null?'<p class="note">La dejaste en blanco.</p>':''}${explCorta(q,a,true)}`;pintaVotos(el.querySelectorAll('.op.rv'),q.votos)})}
-function bcmPregunta(h){const q=bcmQ(h),{hoy}=HB.d;HB.q=true;window.scrollTo(0,0);
-  app.innerHTML=`<div class="qhead2"><p class="meta">${esc(q.t)}</p>${notaBtn(q)}</div><p class="enun">${esc(q.q)}</p>
+function bcmPregunta(h){const q=bcmQ(h),{hoy}=HB.d,inv=invitado(),van=Object.keys(HB.d.e).length,hay=van+bcmPend().length;HB.q=true;window.scrollTo(0,0);
+  app.innerHTML=`${inv?`<p class="iv-l">${van?`${van+1} de ${hay}`:`Tienes <b>${hay===1?'1 pregunta':hay+' preguntas'}</b>, sin cuenta`}</p>`:''}<div class="qhead2"><p class="meta">${esc(q.t)}</p>${notaBtn(q)}</div><p class="enun">${esc(q.q)}</p>
   <div id="ops">${barajaFija([0,1,2,3],q.id+'|'+PID).map((o,k)=>opDesc(q.id+'-'+o,q.o[o],`<button class="op${DESC.has(q.id+'-'+o)?' des':''}" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="sr">${L[k]}. </span><span class="ot">${esc(q.o[o])}</span></button>`,L[k])).join('')}</div>
   <div id="after"></div><div class="nav" id="nav"><button class="btn sec" id="blank">Dejar en blanco</button></div>`;
   app.inert=true;setTimeout(()=>{app.inert=false},500);   // como en show(): un segundo toque no puede caer en una opción
   const nav=document.getElementById('nav'),bs=[...app.querySelectorAll('#ops .op,#blank')],sigue=()=>nav.isConnected&&enBcmHoy();
   bs.forEach(b=>b.onclick=async()=>{const o=b.id?null:+b.dataset.o;let x;bs.forEach(z=>z.disabled=true);b.classList.add('va');
-    try{x=await diaApi('/responder',{opo:'bcm',dia:hoy,hora:h,id:q.id,o})}
+    try{x=inv?bcmApunta(h,q,o):await diaApi('/responder',{opo:'bcm',dia:hoy,hora:h,id:q.id,o})}
     catch(e){if(!sigue())return;b.classList.remove('va');bs.forEach(z=>z.disabled=false);aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento');if(e.estado===409)bcmHoy();return}
     b.classList.remove('va');if(HB.d?.hoy===hoy){HB.d.e[h]=x.e;HB.d.banco=HB.d.banco.map(z=>z.id===q.id?x.q:z)}
     if(!sigue())return;if(x.ya){aviso('Ya la respondiste en otro dispositivo');bcmPortada();return}
     const s=x.q,ok=o===s.c;
     app.querySelectorAll('#ops .op').forEach(z=>{const v=+z.dataset.o;if(v===s.c)paint(z,'ok');else if(v===o){paint(z,'ko');z.querySelector('.ot').insertAdjacentHTML('beforeend',tuError(s,o))}else z.style.setProperty('opacity','0.5','important')});pintaVotos(app.querySelectorAll('#ops .op'),s.votos);bcmPon(x.x,app.querySelector('#ops .okc'));
     document.getElementById('after').innerHTML=`<p class="res" role="status" style="color:var(${o===null?'--mut':ok?'--okt':'--kot'});margin-bottom:14px">${o===null?'0 netas':ok?'+1 neta':'−0,33 netas'}</p>${explCorta(s,o)}`;
-    const P=bcmPend();nav.innerHTML=`<button class="btn">${P.length?'Siguiente pregunta':'Continuar'}</button>`;nav.firstChild.onclick=()=>P.length?bcmPregunta(P[0]):bcmPortada()})}
+    const P=bcmPend();nav.innerHTML=`<button class="btn">${P.length?'Siguiente pregunta':inv?'Ver resultado':'Continuar'}</button>`;nav.firstChild.onclick=()=>P.length?bcmPregunta(P[0]):bcmPortada()})}
 // Ranking de la Comunidad de Madrid (23/12): el suyo, con lo que hace cada uno en su Hoy y en su Test esta semana. Lo suma el servidor; aquí solo se ordena y se pinta.
 const RKB={d:null,pid:''};
 async function bcmRanking(){run=null;homeBtn.hidden=true;window.scrollTo(0,0);if(RKB.pid!==PID){RKB.d=null;RKB.pid=PID}
@@ -3246,7 +3262,7 @@ function repasoCarta(key){const c=repasoUna(key);if(!c)return '';const {x}=c;
 // En la portada, el duelo si toca; si no, una de Repaso.
 const repasoHoy=key=>DUELOS[dueloClave()]?.tarjeta()||repasoCarta(key)||`<div class="hoy-l">${repasoFila()}</div>`;
 const repasoInv=antes=>DUELOS[dueloClave()]?.tarjeta()||(antes?'':`<div class="hoy-l">${repasoFila()}</div>`);
-function pintaRepasoHoy(){const e=document.getElementById('hoyR');if(!e)return;if(invitado()){e.innerHTML=repasoInv(!document.querySelector('.iv-n'));return}if(OPOID==='bcm'){e.innerHTML=DUELOS[dueloClave()]?.tarjeta()||'';encajarHome();return}const {key}=madrid();e.innerHTML=repasoHoy(key);bindRepaso(key);encajarHome()}
+function pintaRepasoHoy(){const e=document.getElementById('hoyR');if(!e)return;if(OPOID==='bcm'){e.innerHTML=DUELOS[dueloClave()]?.tarjeta()||'';encajarHome();return}if(invitado()){e.innerHTML=repasoInv(!document.querySelector('.iv-n'));return}const {key}=madrid();e.innerHTML=repasoHoy(key);bindRepaso(key);encajarHome()}
 function bindRepaso(key){const k=document.getElementById('rpK');if(!k)return;const pon=q=>{k.outerHTML=repasoCarta(key);bindRepaso(key);document.querySelector('#rpK '+q)?.focus({preventScroll:true})};
   k.querySelector('#rpV').onclick=()=>{const {x}=repasoUna(key);RP.c=x.c;RP.tm=new Map([[x.tema,true]]);RP.ab=new Set([x.id]);RP.ir=x.id};   // entra en Repaso con esa ya abierta, y solo esa
   k.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{RP.k=(RP.k||0)+ +b.dataset.d;pon(`[data-d="${b.dataset.d}"]`)})}
@@ -3414,7 +3430,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
   const avisoG=!change&&lsGet('aviso-google'),h=location.hash,gu=gn&&FS?.auth?.currentUser,correo=gu?.email||'';
   // Se propone el nombre con la inicial del apellido, no entero: es el que ven los demás.
   const [n1='',a1='']=gu?(gu.displayName||gu.providerData?.[0]?.displayName||'').trim().split(/\s+/):[],propone=n1&&(n1+(a1?' '+a1[0].toUpperCase()+'.':'')).slice(0,30);
-  const titulo=gn?'¿Qué nombre quieres usar?':cn?'Cambiar nombre':change?'Cambiar PIN':{'#ranking':'Entra para competir en el ranking','#comunidad':'Entra para participar en la Comunidad','#open':'Entra para apuntarte al Open','#bcm/hoy':'Entra para empezar'}[nuevoAqui()?h:'']||'Entrar';
+  const titulo=gn?'¿Qué nombre quieres usar?':cn?'Cambiar nombre':change?'Cambiar PIN':{'#ranking':'Entra para competir en el ranking','#comunidad':'Entra para participar en la Comunidad','#open':'Entra para apuntarte al Open','#bcm/ranking':'Entra para competir en el ranking','#bcm/comunidad':'Entra para participar en la Comunidad'}[nuevoAqui()?h:'']||'Entrar';
   const cNombre=`<label class="${gn?'iv-e':'sr'}" for="nm">${gn?'Es el que sale en el ranking. Puede ser un apodo.':cn?'Nombre nuevo':'Nombre'}</label><input id="nm" maxlength="30" autocomplete="${gn?'nickname':'name'}" placeholder="${gn?'Nombre o apodo':cn?'Nombre nuevo':'Nombre'}" style="${st}">`;
   const cPin=`<label class="sr" for="pn">${cn?'PIN actual':'PIN de 4 dígitos'}</label>
   <input id="pn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="ne" placeholder="${cn?'Tu PIN actual':gn?'Tu PIN':'PIN de 4 dígitos'}" style="${st};letter-spacing:6px;font-family:monospace">
@@ -3442,7 +3458,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
     if(gn)r=pin?await entraEnSuyo(()=>CUENTA.estrenarGoogle(name,pin)):await CUENTA.estrenarGoogle(name,'');
     else r=cn?await CUENTA.cambiarNombre(name,pin):change?await CUENTA.cambiarPin(pin):await entraEnSuyo(()=>CUENTA.entrar(name,pin));
     nb.disabled=false;nb.classList.remove('va');
-    if(r){if(dia){S=mio;lsSet('inv-dia','')}return err(r)}if(gn&&!pin){resetMonkey();lsSet('estreno',PID);await Promise.race([estrenoDia(),new Promise(z=>setTimeout(z,4000))])}   // antes de pintar, para que la primera ya sea la suya
+    if(r){if(dia){S=mio;lsSet('inv-dia','')}return err(r)}if(gn&&!pin){resetMonkey();lsSet('estreno',PID);if(lsGet('bcm-inv'))lsSet('bcm-estreno',PID);await Promise.race([estrenoDia().then(estrenoBcm),new Promise(z=>setTimeout(z,4000))])}   // antes de pintar, para que la primera ya sea la suya
     if(gn&&!pin&&lsGet('inv')){lsSet('inv-va',PID+'|'+lsGet('inv'));mandaInv()}lsSet('inv','');go(change&&!gn?'perfil':location.hash==='#open'?'open':oposicion().inicio.slice(1));render()};   // quien entra desde el Open vuelve al Open
 }
 let lastPend=null,lastHora=null;

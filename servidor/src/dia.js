@@ -2,7 +2,7 @@
 // se dan al responder, una sola vez por hora y persona. La tirada y los comodines que tocan los puntos (escudo y 50/50) también van aquí.
 // El chulito no cambia puntos: sigue en Firestore.
 import { Fallo, quien, semanasRk, sinCuenta } from './persona.js';
-import { atenderHoyBcm } from './hoy-bcm.js';
+import { atenderHoyBcm, sinCuentaBcm } from './hoy-bcm.js';
 import { BIENVENIDA } from './demo.js';
 export const SOLUCION = ['c', 'que', 'porque', 'ojo', 'rec', 'ta', 'fallo', 'te', 'oj', 'est'];   // lo que no viaja de una pregunta de hoy hasta responderla
 const PREMIO = { manc: 'esc', ext: 'f50' };   // resultado de la tirada → comodín que toca los puntos
@@ -45,7 +45,7 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder }) {
   const Dia = globalThis.Dia;   // dia.js de la web, que carga index.js
   try {
     const url = new URL(req.url), ruta = url.pathname.slice('/dia'.length), db = env.DB;
-    if (req.method === 'GET' && ruta === '/invitado') return responder(await sinCuentaHoy(db, fecha, hora));
+    if (req.method === 'GET' && ruta === '/invitado') return responder(await (url.searchParams.get('opo') === 'bcm' ? sinCuentaBcm(env, fecha, hora) : sinCuentaHoy(db, fecha, hora)));
     let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > (ruta === '/historia' ? 300000 : 20000)) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
     const y = await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora), pid = y.pid;
     if ((req.method === 'POST' ? b.opo : url.searchParams.get('opo')) === 'bcm') return responder(await atenderHoyBcm(ruta, req.method, b, env, y, { fecha, hora, ahora }));
