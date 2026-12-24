@@ -152,6 +152,8 @@ export function crearArbol({ cache, admin }) {
     B[1].sort((x, y) => posTema(x) - posTema(y));
     return B;
   }
+  /** Sin mazos del temario: los de cada persona, sin los vacíos que llegan de la nube antes que sus tarjetas (Pedro, 24/12). Uno recién creado aquí sí sale. */
+  function sinTemario() { const con = new Set(bloques()[0].map(d => d.id)); return raices.filter(d => !esDemo(d) && (con.has(d.id) || d.source === 'manual')); }
   function idsBloque(n) {
     const out = [], anda = d => { if (extOculta(d)) return; out.push(d.id); d.children.forEach(anda); };
     bloques().forEach((l, i) => { if (!n || n === i || n === -1 && i > 0 || n === -2 && !i) l.forEach(anda); });
@@ -199,7 +201,7 @@ export function crearArbol({ cache, admin }) {
 
   return {
     get raices() { return raices; }, rehacer, enOrden, nodo, ponOrden, hayOrden,
-    posTema, deTema, numTema, nombreFila, bloqueDe, bloqueDeAnki, enPuerta, esDemo, bloques, nodoVisible,
+    posTema, deTema, numTema, nombreFila, bloqueDe, bloqueDeAnki, enPuerta, esDemo, bloques, sinTemario, nodoVisible,
     collectDesc, scopeCon, cartasDe, extDe, sinEnchufar, sugerencias, parDeTarjeta, mazosMezclados, separar,
   };
 }

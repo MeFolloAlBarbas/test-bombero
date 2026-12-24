@@ -29,6 +29,9 @@ test('un mazo propio y vacío no sale en Bomberil; con tarjetas, con extensión 
   assert.deepEqual(puertas(false,anki),[['carpeta'],[],[],[]],'a los demás, solo si lo da la plataforma');
   assert.deepEqual(puertas(false),[['carpeta'],[],[],[]],'los mazos de otra persona no entran en las puertas, aunque se llamen como un tema');
   assert.deepEqual(puertas(false,{plataforma:['sk']}),[['con-ext','propio'],['acs'],[],[]],'los que da la plataforma, sí');});
+test('sin mazos del temario no salen los vacíos que llegan de la nube; uno recién creado aquí, sí',()=>{
+  const a=monta({decks:[{id:'proyecto',name:'Proyecto'},{id:'hijo',name:'Hijo',parentId:'proyecto'},{id:'demo-vieja',name:'Demo'},{id:'ext',name:'Extensiones'},{id:'nuevo',name:'Nuevo',source:'manual'}],cards:[{deckId:'hijo'}]});
+  assert.deepEqual(ids(a.sinTemario()).sort(),['nuevo','proyecto']);});
 test('al estudiar un mazo entran los que cuelgan de él y su extensión si está enchufada',()=>{
   const decks=[{id:'a',name:'A'},{id:'b',name:'B',parentId:'a'},{id:'x',name:'Extensión de B',extOf:'b',extOn:false},{id:'y',name:'Y',parentId:'x'}],a=monta({decks,cards:[{id:'1',deckId:'y'}]});
   assert.deepEqual([...a.scopeCon('a')],['a','b']);assert.deepEqual([...a.sinEnchufar()].sort(),['x','y']);
