@@ -772,3 +772,16 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .lg-xq{margin-bottom:18px;font-size:27px;font-weight:500;line-height:1.25;text-wrap:pretty}.lg-o{display:grid;gap:10px;margin-bottom:14px}.mk-larga .lg-op{display:flex;gap:14px;align-items:baseline;padding:16px 18px;text-align:left;font-weight:400;background:var(--card);color:var(--ink)}.lg-op b{flex:none;width:1em;font-weight:600;color:var(--nvac)}.lg-op.b{box-shadow:inset 0 0 0 2px var(--mk-green)}.lg-op.m{box-shadow:inset 0 0 0 2px var(--mk-red)}
 .lg-res{margin-bottom:12px;font-size:30px;font-weight:500}.lg-malas{margin-bottom:14px}.lg-malas li{padding:6px 0}.lg-mf{display:block;color:var(--kot)}.lg-mp{color:var(--mut);font-size:18px}
 @media(max-width:640px){.mk-larga{font-size:18px}.lg-zq{padding:8px 8px 14px}.lg-tema{font-size:15px;margin-bottom:6px}.lg-q{font-size:23px}.lg-q.lg-larga{font-size:21px}.lg-pn{padding:20px 18px 0;border-radius:26px}.lg-pie{padding:12px 0 16px}.lg-e{font-size:19px;line-height:1.48}.lg-t{font-size:29px}.lg-xq{font-size:22px}.lg-res{font-size:26px}}
+/* Al acabar un mazo (24/12): sin caja, las cifras en una línea y, si quedan tarjetas de hoy por salir, una fila con su botón */
+.monkey-app .mk-empty.mk-fin{max-width:460px;margin:0 auto;padding:clamp(28px,9vh,84px) 0 0;background:none;border:0;box-shadow:none}
+.monkey-app .mk-empty.mk-fin h3{margin:0;font-size:34px;line-height:1}
+.monkey-app .mk-fin .mk-day-summary{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;margin:30px 0 32px}
+.monkey-app .mk-fin .mk-day-summary div{min-width:0;padding:0 6px;background:none;border-radius:0}
+.monkey-app .mk-fin .mk-day-summary div+div{border-left:1px solid var(--line)}
+.monkey-app .mk-fin .mk-day-summary b{font-size:32px;font-weight:400;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.monkey-app .mk-fin .mk-day-summary span{margin-top:4px;font-size:13px}
+.monkey-app .mk-quedan{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 28px;padding:16px 0;border-block:1px solid var(--line);text-align:left}
+.monkey-app .mk-quedan b{display:block;font-size:16px;font-weight:600}
+.monkey-app .mk-quedan span{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:var(--mut)}
+.monkey-app .mk-quedan button{flex:none}
+.monkey-app .mk-fin :is(.mk-primary,.mk-secondary),.monkey-app .mk-quedan button{border-radius:999px;padding-inline:20px}
