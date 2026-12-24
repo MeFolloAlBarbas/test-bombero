@@ -36,24 +36,27 @@ small{display:block;margin-top:22px;color:var(--mut);font-size:14px}
 <main>
 <img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="174" height="118">
 <h1>Nueva dirección</h1>
-<p id="estado">En plaza ahora está en <b>mefolloalbarbas.es</b>. Pulsa «Continuar» y sigues con todo lo tuyo.</p>
+<p id="estado">En plaza ahora está en <b>mefollolaviga.es</b>. Pulsa «Continuar» y sigues con todo lo tuyo.</p>
 <button id="llevar" type="button">Continuar</button>
-<a class="sec" id="ir" href="https://mefolloalbarbas.es/" hidden>Ir a la web nueva</a>
+<a class="sec" id="ir" href="https://mefollolaviga.es/" hidden>Ir a la web nueva</a>
 </main>
 <script>
-(async()=>{const N=Mudanza.NUEVA,$=id=>document.getElementById(id),ir=()=>location.replace(N+'/'+(location.hash||'#inicio'));
+(async()=>{const N=Mudanza.NUEVA,$=id=>document.getElementById(id),destino=N+'/'+location.search+(location.hash||'#inicio'),ir=()=>location.replace(destino);
+$('ir').href=destino;
 const fallo=t=>{$('estado').textContent=t;$('llevar').disabled=false;$('ir').hidden=false};
-let mudado=null,vacio=false;try{mudado=localStorage.getItem('bm-mudado');vacio=!localStorage.length&&!(await indexedDB.databases()).length}catch(e){}
-if(mudado||vacio)return ir();   // ya se mudó, o no hay nada que llevar: directo a la nueva
-$('llevar').onclick=()=>{const w=window.open(N+'/traer');
-  if(!w)return fallo('El navegador no ha dejado abrir la web nueva. Vuelve a pulsar «Continuar»; si sigue sin abrirse, entra en mefolloalbarbas.es: lo que está en la nube te espera allí.');
+let mudado=null,algo=true;try{mudado=localStorage.getItem(Mudanza.MARCA);algo=await Mudanza.hayAlgo()}catch(e){}
+if(mudado||!algo)return ir();   // ya se mudó, o no hay nada que llevar: directo a la nueva
+let w=null,plazo=0;
+$('llevar').onclick=()=>{w=window.open(N+'/traer');
+  if(!w)return fallo('El navegador no ha dejado abrir la web nueva. Vuelve a pulsar «Continuar»; si sigue sin abrirse, pulsa «Ir a la web nueva» y entra con tu cuenta: allí está lo tuyo.');
   $('llevar').disabled=true;$('estado').textContent='Llevando tus datos…';
-  const plazo=setTimeout(()=>fallo('La web nueva no ha contestado. Vuelve a pulsar «Continuar» o entra directamente.'),30000);
-  addEventListener('message',async e=>{if(e.origin!==N||e.source!==w)return;
-    if(e.data==='listo'){try{w.postMessage({mudanza:await Mudanza.sacar()},N)}catch(x){clearTimeout(plazo);fallo('No se han podido leer tus datos: '+x.message)}}
-    else if(e.data==='hecho'){clearTimeout(plazo);try{localStorage.setItem('bm-mudado','1')}catch(x){}ir()}
-    else if(e.data&&e.data.error){clearTimeout(plazo);fallo('No se ha podido terminar: '+e.data.error)}});
-};})();
+  clearTimeout(plazo);plazo=setTimeout(()=>fallo('La web nueva no ha contestado. Vuelve a pulsar «Continuar», o pulsa «Ir a la web nueva» y entra con tu cuenta: allí está lo tuyo.'),15000)};
+addEventListener('message',async e=>{if(e.origin!==N||!w||e.source!==w)return;
+  if(e.data==='listo'){clearTimeout(plazo);plazo=setTimeout(()=>fallo('Está tardando demasiado. Vuelve a pulsar «Continuar».'),120000);   // una colección grande de Monkey tarda
+    try{w.postMessage({mudanza:await Mudanza.sacar()},N)}catch(x){clearTimeout(plazo);fallo('No se han podido leer tus datos: '+x.message)}}
+  else if(e.data==='hecho'){clearTimeout(plazo);try{localStorage.setItem(Mudanza.MARCA,'1')}catch(x){}ir()}
+  else if(e.data&&e.data.error){clearTimeout(plazo);fallo('No se ha podido terminar: '+e.data.error)}});
+})();
 </script>
 </body>
 </html>

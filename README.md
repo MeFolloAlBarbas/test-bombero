@@ -2,7 +2,7 @@
 
 App de entrenamiento tipo test para la oposición de Bombero Especialista del Ayuntamiento de Madrid.
 
-- **Web:** https://mefolloalbarbas.es, en Firebase Hosting (`.github/workflows/web.yml`). GitHub Pages publica lo mismo como reserva.
+- **Web:** https://mefollolaviga.es, en Firebase Hosting (`.github/workflows/web.yml`). GitHub Pages publica lo mismo como reserva.
 - **`index.html`**: la app. **`monkey/`**: las tarjetas.
 - **`servidor/`**: el servidor de Cloudflare (Worker y D1). `functions/`: la ruta de reserva hacia él.
 - **Preguntas y calendario:** en el repo privado `test-bombero-datos`; el servidor solo entrega cada pregunta cuando llega su hora.
