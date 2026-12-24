@@ -1,4 +1,4 @@
-# Guía de diseño de Test Bombero
+# Guía de diseño de En plaza
 
 Esta guía es **viva**. El diseño no está cerrado. Cuando encontramos una mejora visual y se aprueba:
 
