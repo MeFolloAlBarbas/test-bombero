@@ -228,7 +228,8 @@ export function crear(h){
   // Lo leído y lo respondido se guarda aquí y se envía; sin conexión, sale al volver.
   function duManda(ruta,datos){(M.duq||=[]).push([ruta,datos]);guarda();duEnvia()}
   async function duEnvia(){if(duEnvia.va)return duEnvia.va;return duEnvia.va=(async()=>{while(M.duq?.length){try{await h.api(...M.duq[0])}catch(e){if(e.estado!==400&&e.estado!==404)break}M.duq.shift();guarda()}})().finally(()=>{duEnvia.va=null})}
-  function duPortada(){const u=M.du;if(ap!=='tema'||!u||u.dia!==h.hoy())return '';const pr=u.preguntas,L=pr.length?pr:u.parejas,n=L.length;if(!n)return '';
+  function duPortada(){const u=M.du;if(ap==='sim'||!u||u.dia!==h.hoy())return '';const pr=u.preguntas,L=pr.length?pr:u.parejas,n=L.length;if(!n)return '';
+    // También en Rápidas: así el anillo no salta al cambiar de apartado.
     // En grande, la pareja más corta. El orden cambia y no dice cuál es la buena.
     const x=L.reduce((a,b)=>Math.max(...duPar(b).map(t=>t.length))<Math.max(...duPar(a).map(t=>t.length))?b:a),T=duPar(x);if((x.k+duDia())%2)T.reverse();const s=talla(['¿'+T[0],T[1]+'?'],172,92,57,17)||16,hace=duDia()-x.leida;
     return `<button type="button" class="du-p" id="duVa" style="--s:${s}"><span class="du-a">¿${esc(T[0])}</span>${BARRA}<span class="du-b">${esc(T[1])}?</span><span class="du-pie"><span>${pr.length?(hace===1?'Lo leíste ayer':`Lo leíste hace ${hace} días`):n===1?'Lo has confundido':n===2?'Y otra que confundes':`Y otras ${n-1} que confundes`}</span><span>${Math.max(1,Math.ceil(pr.length*.4+u.parejas.length*.5))} min</span></span></button>`}
