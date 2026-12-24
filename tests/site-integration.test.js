@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import vm from 'node:vm';
 
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const read=name=>fs.readFileSync(path.join(root,name),'utf8');
@@ -167,7 +168,7 @@ test('el Service Worker: lo que lleva ?v= sale de la caché sin pedirlo; con otr
 });
 test('«El servidor no responde» solo sale si de verdad no responde por ninguna ruta, no por un fallo suelto (22/12)',async()=>{
   const vm=await import('node:vm'),h=read('index.html'),i=h.indexOf('let apiVia=null;'),src=h.slice(i,h.indexOf('\nlet BLOQ',i));
-  const prueba=async vivo=>{const avisos=[],c=vm.createContext({API_URL:'https://srv',location:{hostname:'mefolloalbarbas.es'},navigator:{onLine:true},document:{hidden:false},AbortSignal,Promise,setTimeout:f=>setTimeout(f,0),aviso:t=>avisos.push(t),
+  const prueba=async vivo=>{const avisos=[],c=vm.createContext({API_URL:'https://srv',location:{hostname:'mefollolaviga.es'},navigator:{onLine:true},document:{hidden:false},AbortSignal,Promise,setTimeout:f=>setTimeout(f,0),aviso:t=>avisos.push(t),
     fetch:async u=>{if(!vivo(u))throw Error('red');return {ok:true};}});vm.runInContext(src,c);
     await assert.rejects(vm.runInContext("apiFetch('/datos')",c));await new Promise(r=>setTimeout(r,60));return avisos;};
   assert.deepEqual(await prueba(u=>u.endsWith('/salud')),[],'falla una petición, pero el servidor vive');
@@ -299,7 +300,10 @@ test('la web enlaza Privacidad y se presenta bien al compartir',()=>{
   assert.match(html,/return instBox\(\)\|\|pushBox\(\);/);
   assert.match(html,/function instBox\(\)\{\n  if\(standalone\|\|/);
   // 18/12: la dirección vieja solo hace de puente: manda a mudanza.html, que lleva los datos a la nueva.
-  assert.match(html,/location.hostname==='mefolloalbarbas.github.io'\)location.replace\('mudanza.html'/);
+  // 24/12: ahora las viejas son mefolloalbarbas.es (con y sin www) y la de github.io. Conserva ?i=, ?pago= y el #; sin red no redirige, y nunca en bucle.
+  const redir=html.match(/<script>(if\(\['mefolloalbarbas.es'[\s\S]*?)<\/script>/)[1],va=(hostname,pathname='/',onLine=true)=>{let a='';vm.runInNewContext(redir,{navigator:{onLine},location:{hostname,pathname,search:'?i=ABCDEF2',hash:'#open',replace:x=>{a=x}}});return a};
+  for(const h of ['mefolloalbarbas.es','www.mefolloalbarbas.es','mefolloalbarbas.github.io'])assert.equal(va(h),'mudanza?i=ABCDEF2#open',h);
+  assert.equal(va('mefollolaviga.es'),'');assert.equal(va('localhost'),'');assert.equal(va('mefolloalbarbas.es','/',false),'');assert.equal(va('mefolloalbarbas.es','/mudanza'),'');
   for(const f of ['mudanza.html','traer.html'])assert.match(read(f),/<script src="mudanza.js"><\/script>/,f);
   assert.match(html,/<meta property="og:image" content="[^"]+og-v5.jpg">/);
   assert.match(html,/<meta name="twitter:card" content="summary_large_image">/);
