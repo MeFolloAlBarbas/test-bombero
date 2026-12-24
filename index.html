@@ -2967,8 +2967,9 @@ const cuerpoTexto=x=>{const p=l=>{const m=/^~([^~]*)~$/.exec(l),h=marcas(m?m[1]:
 function hojaTexto([t,ep,de,x,nuestro]){
   hoja('Temario: '+t,(el,d)=>{d.tabIndex=-1;d.focus();el.className='te-h';el.innerHTML=`${cabTexto(t,ep,de)}<div class="cu">${cuerpoTexto(x)}</div>${x.includes('~')?'<button type="button" class="en">Ver el párrafo entero</button>':''}${nuestro?'<p class="no">Explicado con nuestras palabras.</p>':''}`;
     const b=el.querySelector('.en');if(b)b.onclick=()=>{el.querySelector('.cu').classList.add('todo');b.remove()}})}
-// Al abrir «Ver por qué», baja lo justo para verlo entero; si no cabe, lo deja arriba. Con click y no toggle, que también salta al pintarse ya abierto.
-document.addEventListener('click',e=>{const d=e.target.closest('.xp summary')?.parentElement;if(d&&!d.open)requestAnimationFrame(()=>d.scrollIntoView({block:'nearest',behavior:quieta()?'instant':'smooth'}))});
+// Al abrir «Ver por qué», baja lo justo para verlo entero (si no cabe, lo deja arriba); al cerrarlo, sube a donde se estaba. Con click y no toggle, que también salta al pintarse ya abierto.
+document.addEventListener('click',e=>{const d=e.target.closest('.xp summary')?.parentElement;if(!d)return;const c=d.closest('.hv-c')||document.scrollingElement,behavior=quieta()?'instant':'smooth',abre=!d.open;if(abre)d._y=c.scrollTop;
+  requestAnimationFrame(()=>{if(abre)d.scrollIntoView({block:'nearest',behavior});else if(d._y<c.scrollTop)c.scrollTo({top:d._y,behavior})})});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-te]');if(!b||b.ariaBusy==='true')return;const id=+b.dataset.te;
   if(TEXTOS.has(id))return hojaTexto(TEXTOS.get(id));
   b.ariaBusy='true';
