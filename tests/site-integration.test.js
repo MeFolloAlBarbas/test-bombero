@@ -310,6 +310,7 @@ test('la web enlaza Privacidad y se presenta bien al compartir',()=>{
   assert.equal(va(B,{ls:{...con({}),'bm-mudado-viga':'1'}}),si,'quien ya pasó');
   for(const o of [{onLine:false},{pathname:'/mudanza'}])assert.equal(va(B,{...o,t:Date.UTC(2026,11,25)}),'');assert.equal(va('mefollolaviga.es',{t:Date.UTC(2027,0,1)}),'');assert.equal(va('localhost'),'');
   assert.match(html,/function render\(\)\{\n  if\(seMuda\(\)\)return;/);
+  assert.match(html,/function home\(\)\{\n  if\(seMuda\(\)\)return;/,'al salir de la pregunta desde Hoy se vuelve por home(), sin render()');
   for(const f of ['mudanza.html','traer.html'])assert.match(read(f),/<script src="mudanza.js"><\/script>/,f);
   assert.match(html,/<meta property="og:image" content="[^"]+og-v5.jpg">/);
   assert.match(html,/<meta name="twitter:card" content="summary_large_image">/);
