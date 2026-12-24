@@ -301,7 +301,7 @@ test('Monkey ya no lleva corrector propio, pero el del navegador sigue activo al
 test('la web enlaza Privacidad y se presenta bien al compartir',()=>{
   const html=read('index.html');
   assert.match(html,/<meta name="description" content="[^"]+"/);
-  assert.match(html,/<link rel="canonical" href="https:\/\/mefolloalbarbas.es\/">/);
+  assert.match(html,/<link rel="canonical" href="https:\/\/mefollolaviga.es\/">/);
   // 18/12: aviso «Instala la app» en Inicio, después de «Protege tu perfil» y antes de los avisos; no sale si ya está instalada.
   assert.match(html,/return instBox\(\)\|\|pushBox\(\);/);
   assert.match(html,/function instBox\(\)\{\n  if\(standalone\|\|/);

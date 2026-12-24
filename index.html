@@ -14,13 +14,13 @@ let n=0;const iv=setInterval(()=>{est();if(++n>30)clearInterval(iv)},2000)})()}<
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>En plaza</title>
 <meta name="description" content="Entrenamiento diario tipo test para la oposición de Bombero Especialista del Ayuntamiento de Madrid: preguntas, repaso y ranking semanal.">
-<link rel="canonical" href="https://mefolloalbarbas.es/">
+<link rel="canonical" href="https://mefollolaviga.es/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="En plaza">
 <meta property="og:title" content="En plaza · Oposición a bombero en Madrid">
 <meta property="og:description" content="¿La sabes? Una pregunta cada hora, tarjetas de repaso y ranking semanal.">
-<meta property="og:url" content="https://mefolloalbarbas.es/">
-<meta property="og:image" content="https://mefolloalbarbas.es/img/og-v5.jpg">
+<meta property="og:url" content="https://mefollolaviga.es/">
+<meta property="og:image" content="https://mefollolaviga.es/img/og-v5.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/jpeg">
@@ -29,7 +29,7 @@ let n=0;const iv=setInterval(()=>{est();if(++n>30)clearInterval(iv)},2000)})()}<
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="En plaza · Oposición a bombero en Madrid">
 <meta name="twitter:description" content="¿La sabes? Una pregunta cada hora, tarjetas de repaso y ranking semanal.">
-<meta name="twitter:image" content="https://mefolloalbarbas.es/img/og-v5.jpg">
+<meta name="twitter:image" content="https://mefollolaviga.es/img/og-v5.jpg">
 <link rel="manifest" href="manifest.webmanifest?v=5">
 <link rel="stylesheet" href="monkey/monkey.css?v=1">
 <link rel="stylesheet" href="fuentes/fuentes.css">
@@ -1087,7 +1087,7 @@ const API_URL='https://test-bombero-api.pedro-ireneo.workers.dev';
 // 20/12: si el servidor no contesta (bloqueo del fútbol en España), se va por /api de la propia web (Firebase Hosting, functions/index.js),
 // que se lo pasa desde fuera. Se decide una vez con /salud y se vuelve a mirar tras un fallo.
 let apiVia=null;
-const apiBase=()=>apiVia??=(location.hostname==='mefolloalbarbas.es'?fetch(API_URL+'/salud',{cache:'no-store',signal:AbortSignal.timeout?.(5000)}).then(r=>r.ok?API_URL:'/api',()=>'/api'):Promise.resolve(API_URL));
+const apiBase=()=>apiVia??=(['mefollolaviga.es','www.mefollolaviga.es','mefolloalbarbas.es'].includes(location.hostname)?fetch(API_URL+'/salud',{cache:'no-store',signal:AbortSignal.timeout?.(5000)}).then(r=>r.ok?API_URL:'/api',()=>'/api'):Promise.resolve(API_URL));
 async function apiFetch(ruta,o={}){const base=await apiBase();return fetch(base+ruta,{...o,signal:o.signal||AbortSignal.timeout?.(o.method==='POST'?60000:12000)}).catch(e=>{apiVia=null;miraServidor();throw e})}
 // 22/12: un fallo suelto (la red que vuelve, el móvil que despierta) no es una caída. Se avisa solo si, 3 s después, tampoco contesta por ninguna de las dos rutas; y sin decir la causa, que no se sabe.
 async function miraServidor(){const m=miraServidor;if(m.va||m.dicho)return;m.va=1;await new Promise(r=>setTimeout(r,3000));
@@ -2637,7 +2637,7 @@ function openLinea(k){const f=Dia.proximoOpen(k),a=Dia.sabadoOpen(k),d=(Dia.pars
 try{const i=new URLSearchParams(location.search).get('i');if(i!=null){if(/^[A-Z2-9]{7}$/.test(i)&&!lsGet('key'))lsSet('inv',i);window.history.replaceState(window.history.state,'',location.pathname+location.hash)}}catch(e){}
 const invFin=Date.parse(Dia.PRIMER_OPEN+'T10:00:00+01:00'),invHay=()=>OPOID==='madrid'&&Date.now()<invFin+7*864e5;   // cerrado, una semana más con el resultado
 const invDato=()=>{try{const d=JSON.parse(lsGet('inv-d'));return d&&d.pid===PID?d:null}catch(e){return null}};
-const invEnlace=()=>{const d=Date.now()<invFin&&invDato();return 'https://mefolloalbarbas.es/open'+(d?'?i='+d.codigo:'')};
+const invEnlace=()=>{const d=Date.now()<invFin&&invDato();return 'https://mefollolaviga.es/open'+(d?'?i='+d.codigo:'')};
 const traeInv=async()=>{const d={...await servidorApi('/invitar',null,'Las invitaciones no responden ahora.'),pid:PID,t:Date.now()};lsSet('inv-d',JSON.stringify(d));return d};
 // Al estrenar la cuenta, y al volver a abrir la web si no llegó: solo se olvida cuando el servidor contesta.
 async function mandaInv(){const [p,codigo]=lsGet('inv-va').split('|');if(!codigo||p!==PID)return;for(let i=0;i<40&&!FS?.bound;i++)await new Promise(r=>setTimeout(r,500));
