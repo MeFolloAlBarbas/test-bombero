@@ -14,6 +14,25 @@
    "importantes": [],
    "retiradas": [],
    "sustituidas": {}
+  },
+  {
+   "version": "1.1",
+   "fecha": "2026-12-24",
+   "tipo": "menor",
+   "motivo": "Al día con las normas vigentes (Pedro, 24/12)",
+   "cuentas": {
+    "activas": 43
+   },
+   "añadidas": [],
+   "modificadas": [
+    "708201201325244"
+   ],
+   "importantes": [
+    "708201201325244"
+   ],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
