@@ -110,7 +110,6 @@ h3.sub{font-size:16px;margin:0 0 10px}
 .bar .tr{height:8px;background:var(--card);border-radius:4px;overflow:hidden}.bar .tr i{display:block;height:100%;background:var(--okl)}
 .bar em{font-style:normal;text-align:right;color:var(--mut);white-space:nowrap}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:13px;color:var(--mut)}
-.prog{height:4px;background:var(--card);border-radius:2px;margin:0 0 16px;overflow:hidden}.prog i{display:block;height:100%;background:var(--inl);transition:width .3s}
 .meta{font-size:12px;color:var(--mut);margin:0 0 6px}
 .chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:8px;margin-left:6px;background:var(--kob);color:var(--kot)}
 .enun{font-size:16px;line-height:1.6;margin:0 0 14px}
@@ -128,14 +127,11 @@ mark{background:var(--hl);color:inherit;padding:0 3px;border-radius:3px}
 mark.k{background:#cfe6f5}:root[data-theme=dark] mark.k{background:#24506a}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) mark.k{background:#24506a}}
 .src{font-size:12px;color:var(--mut);margin:0 0 14px}
 .nav{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
-.score{text-align:center;padding:16px 0 8px}
-.score b{display:block;font-size:56px;font-weight:600;line-height:1.1}
 .empty{color:var(--mut);background:var(--card);border-radius:8px;padding:14px}
 details{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:0 0 10px}
 summary{cursor:pointer}
 .note{font-size:12px;color:var(--mut);margin-top:24px}
 @media(max-width:600px){.stats{gap:8px}.stat{padding:10px}.bar{grid-template-columns:minmax(0,7em) minmax(0,1fr) 3em}}
-@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
 .today{border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .today h2{font-size:17px}.today p{margin:2px 0 0;color:var(--mut);font-size:14px}
 .row2{display:flex;gap:8px;flex-wrap:wrap}
@@ -207,7 +203,6 @@ summary{cursor:pointer}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bm.on{color:#8fc9cb}}:root[data-theme=dark] .bm.on{color:#8fc9cb}
 .aviso{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);background:var(--ink);color:var(--bg);border-radius:99px;padding:9px 18px;font-size:14px;transition:transform .3s cubic-bezier(.2,1.3,.4,1);white-space:nowrap;z-index:60}.aviso.show{transform:translate(-50%,0)}
 .modal:has(.cq){align-items:center}.cq{max-width:340px;text-align:center}.cq-t{font-size:17px;font-weight:600;margin:4px 0 16px}.cq-b{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cq-si{background:var(--kol)!important;color:#fff!important;border-color:var(--kol)!important}
-/*PROX*/.score.prox{padding:6px 0 12px}.score.prox h2{margin:0;white-space:nowrap}
 :root{--nvac:#2f6f73;--nvacb:rgba(47,111,115,.1)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--nvac:#8fc9cb;--nvacb:rgba(143,201,203,.12)}}
 :root[data-theme=dark]{--nvac:#8fc9cb;--nvacb:rgba(143,201,203,.12)}
@@ -1401,7 +1396,7 @@ function record(q,ok){
   const s=Object.assign({ok:0,ko:0},S.stats[q.id]);ok?s.ok++:s.ko++;S.stats[q.id]=s;
   const f=new Set(S.fallos);ok?f.delete(q.id):f.add(q.id);S.fallos=[...f];
 }
-const ptsOf=Dia.puntos;
+
 const netaDay=k=>Dia.netasDia(S.daily[k],byId);
 
 /* vistas */
@@ -2990,7 +2985,7 @@ const DESC=new Set();
 const opDesc=(clave,texto,boton,letra)=>`<div class="opx">${boton}<button type="button" class="tx" data-x="${clave}" aria-pressed="${DESC.has(clave)}" aria-label="Descartar: ${esc(texto)}"><b aria-hidden="true">${letra}</b>${comSvg('<path d="M8.500 6 5 9.500 8.500 13"/><path d="M5 9.500h9a4.500 4.500 0 0 1 0 9h-3.500"/>').replace('stroke-width="2"','stroke-width="1.6"')}</button></div>`;
 app.addEventListener('click',e=>{const b=e.target.closest('.tx');if(!b)return;const k=b.dataset.x,on=!DESC.has(k);
   on?DESC.add(k):DESC.delete(k);b.setAttribute('aria-pressed',on);b.previousElementSibling.classList.toggle('des',on)});
-function start(mode,qs,ctx){const sab=mode==='dia'&&SAB.length&&qs[0]&&qs[0].o4?SAB[0]:null;run={mode,ctx,sab,qs:qs.map(q=>({q,ord:barajaFija(sab?[0,1,2,3]:[0,1,2],q.id+'|'+PID+'|'+(ctx&&ctx.k||''))})),i:0,ans:[],net:0};homeBtn.hidden=true;show()}
+function start(mode,qs,ctx){const sab=mode==='dia'&&SAB.length&&qs[0]&&qs[0].o4?SAB[0]:null;run={mode,ctx,sab,qs:qs.map(q=>({q,ord:barajaFija(sab?[0,1,2,3]:[0,1,2],q.id+'|'+PID+'|'+(ctx&&ctx.k||''))})),i:0};homeBtn.hidden=true;show()}
 
 const SIN_SOL='<p class="src" role="status">Tu respuesta está guardada. La solución llega en cuanto haya conexión con el servidor.</p>';
 // En días anteriores y repasos, lo mismo con el porqué ya abierto.
@@ -3029,11 +3024,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-te]'
 
 function show(){
   window.scrollTo(0,0);
-  const {q,ord}=run.qs[run.i],n=run.qs.length,sim=run.mode==='simulacro';
-  const title={dia:run.ctx?`Pregunta de las ${hlab(run.ctx.h)} · solo se puede responder hoy`:''}[run.mode]||'';
+  const {q,ord}=run.qs[run.i];
   app.innerHTML=`
-  ${run.mode==='dia'?'':`<div class="top"><span>${title+(sim?'':' · '+fmt(run.net)+' netas')}</span><span>Pregunta ${run.i+1} de ${n}</span></div>`}
-  ${run.mode==='dia'?'':`<div class="prog"><i style="width:${run.i*100/n}%"></i></div>`}
   <div class="qhead2"><p class="meta">${esc(q.t)}${q.d==='difícil'?`<span class="chip">${run.mode==='dia'&&run.ctx&&run.ctx.h===20?'Máxima dificultad':'Difícil'}</span>`:''}</p>${notaBtn(q)}<button class="bm${guardada(q.id)?' on':''}" id="bmk" aria-label="Guardar pregunta">${guardada(q.id)?'<span>Guardada</span>':''}${BMSVG}</button></div>
   <p class="enun">${esc(q.q)}</p>${qimg(q)}
   <div id="avq"></div>
@@ -3043,7 +3035,7 @@ function show(){
   app.querySelectorAll('#ops .op').forEach(b=>b.onclick=()=>answer(+b.dataset.o));
   app.inert=true;clearTimeout(show.t);show.t=setTimeout(()=>{app.inert=false},500);   // un segundo toque en «Comenzar» o «Siguiente» no puede caer en una opción
   {const bk=document.getElementById('bmk');bk.onclick=()=>bmClick(bk,q.id)}
-  document.getElementById('blank').onclick=()=>sim?(run.ans.push(null),next()):answer(null);
+  document.getElementById('blank').onclick=()=>answer(null);
   avisoQ();
   if(run.mode==='dia'&&run.ctx){
     const id=run.ctx.k+'-'+run.ctx.h,t=(S.tach||{})[id];
@@ -3277,42 +3269,18 @@ function answerYa(o,ent){
   }
   if(!blank)record(q,ok);
   save();if(run.mode==='dia')flushCloud();
-  if(run.mode==='simulacro'){run.ans.push(o);next();return}
   app.querySelectorAll('#ops .op').forEach(b=>{
     const v=+b.dataset.o;b.disabled=true;
     if(v===q.c)paint(b,'ok');else if(v===o){paint(b,'ko');b.querySelector('.ot').insertAdjacentHTML('beforeend',tuError(q,o))}else b.style.setProperty('opacity','0.5','important');
   });
   {const els=app.querySelectorAll('#ops .op');const vp=(run.mode==='dia'&&!blank)?votar(q.id,o):Promise.resolve();vp.finally(()=>votosEn(els,q.id))}
   const cw=document.getElementById('cw');if(cw)cw.remove();
-  run.net+=run.escFail?0:ptsOf(blank?null:o,q);
   const pts=blank||run.escFail?'0 netas':ok?'+1 neta':'−0,33 netas';
   document.getElementById('after').innerHTML=`${run.escFail?`<div style="margin:0 0 14px">${avCom('manc','<b>El escudo te ha salvado</b>',pts)}</div>`:`<p class="res" style="color:var(${blank?'--mut':ok?'--okt':'--kot'});margin-bottom:14px">${pts}</p>`}${explCorta(q,o)}`;
   subeNivel(antes);
-  const last=run.i+1>=run.qs.length;
-  const more=run.mode==='dia'&&pending();
-  document.getElementById('nav').innerHTML=`<button class="btn" id="nx">${run.mode==='dia'?(more?'Siguiente pregunta':invitado()?'Ver resultado':'Continuar'):last?'Terminar':'Siguiente'}</button>`;
-  document.getElementById('nx').onclick=run.mode==='dia'?()=>{location.hash==='#inicio'||!location.hash||location.hash==='#hoy'?home():go('inicio')}:next;
-}
-
-function next(){run.i++;run.i<run.qs.length?show():finish()}
-
-function finish(){
-  window.scrollTo(0,0);
-  if(run.mode!=='simulacro'){
-    app.innerHTML=`<div class="score"><h2>Ronda terminada</h2><p>${run.qs.length} preguntas · ${fmt(run.net)} netas</p></div><div class="nav" style="justify-content:center"><button class="btn" id="h">Volver al inicio</button></div>`;
-    document.getElementById('h').onclick=()=>go('inicio');return}
-  let a=0,f=0,bl=0;run.qs.forEach(({q},k)=>{const v=run.ans[k];v===null?bl++:v===q.c?a++:f++});
-  const n=run.qs.length,neta=run.qs.reduce((t,{q},k)=>t+Dia.puntos(run.ans[k],q),0),nota=Math.max(0,neta*10/n);
-  const wrong=run.qs.map((x,k)=>({...x,v:run.ans[k]})).filter(x=>x.v!==x.q.c);
-  app.innerHTML=`
-  <div class="score"><span>Nota (sobre 10, con penalización)</span><b>${nota.toFixed(2).replace('.',',')}</b>
-  <p>${a} aciertos · ${f} fallos · ${bl} en blanco · ${fmt(neta)} netas</p></div>
-  <h3 class="sub">${wrong.length?'Revisa las que no acertaste':'Ninguna fallada. Muy bien.'}</h3>
-  ${wrong.map(({q,v})=>`<details><summary>${esc(q.q)}</summary>${qimg(q)}
-    <p style="margin:10px 0 4px;color:var(--kot)">${v===null?'En blanco':'Tu respuesta: '+esc(q.o[v])}</p>
-    <p style="margin:0 0 12px;color:var(--okt);font-weight:600">Correcta: ${esc(q.o[q.c])}</p>${expl(q)}</details>`).join('')}
-  <div class="nav" style="justify-content:center"><button class="btn" id="h">Volver al inicio</button></div>`;
-  document.getElementById('h').onclick=()=>go('inicio');
+  const more=pending();
+  document.getElementById('nav').innerHTML=`<button class="btn" id="nx">${more?'Siguiente pregunta':invitado()?'Ver resultado':'Continuar'}</button>`;
+  document.getElementById('nx').onclick=()=>{location.hash==='#inicio'||!location.hash||location.hash==='#hoy'?home():go('inicio')};
 }
 
 function askName(change){   // change: false = entrar · true = cambiar PIN · 'nombre' = cambiar nombre · 'google' = primera vez con esta cuenta de Google
