@@ -53,7 +53,7 @@ const MZ={dir:'pub',demo:JSON.parse(fs.readFileSync(path.join(PUB,'pub/demo.json
 const MK={c:{},pide(ruta,b,u){const L=MK.c[b.yo||u.get('yo')]||=[];if(ruta==='/envio'){L.push({v:L.length+1,dev:b.dev,e:b.e});return {v:L.length};}
   if(ruta==='/cambios')return {hay:!!L.length,v:L.length,hasta:0,foto:false,envios:L.slice(+u.get('v')||0)};return {e:{},sigue:false};}};
 const PG={licencias:[],impago:undefined,reserva:null};   // GET /pago (servidor/src/pago.js, probado en tests/pago.test.js)
-const L0=new Date(Date.now()-(new Date().getDay()+6)%7*864e5).toLocaleDateString('en-CA',{timeZone:'Europe/Madrid'});
+const L0=(()=>{const d=new Date(new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Madrid'})+'T00:00:00Z');return new Date(d-(d.getUTCDay()+6)%7*864e5).toISOString().slice(0,10)})();   // el lunes de Madrid: en UTC, de 00:00 a 01:00 salía otro día
 let GRAFITI=null;   // preguntas publicadas en la Comunidad simulada: con alguna, /cartas da la de Grafiti
 let NAVIDAD=false;   // /cartas (servidor/src/cartas.js): con true, quien entra gana la carta de Navidad
 const NT={n:{},caido:false};   // notas del dueño (servidor/src/notas.js se prueba en tests/notas-servidor.test.js)
