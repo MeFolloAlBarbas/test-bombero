@@ -288,10 +288,10 @@ function libraryHTML(){arbol.rehacer(cache.decks.filter(d=>!d.deletedAt&&!isEmpt
 // Quien solo tiene mazos suyos, igual: la demo, el precio y las puertas en «Temario», y se abre por los suyos (Pedro, 24/12).
 let cara='';try{cara=localStorage.getItem('mk-cara')||'';}catch{}
 // La hoja se da la vuelta: la cara de ahora gira hasta ponerse de canto, se cambia y la otra termina el giro.
-function ponCara(id){if(cara===id)return;const h=root.querySelector('.mk-hoja'),cambia=()=>{cara=id;try{localStorage.setItem('mk-cara',id)}catch{}renderView();root.querySelector('.mk-hoja')?.classList.add('entra');};
+function ponCara(id){if(root.querySelector('.mk-cara [aria-pressed=true]')?.dataset.id===id)return;const h=root.querySelector('.mk-hoja'),cambia=()=>{cara=id;try{localStorage.setItem('mk-cara',id)}catch{}renderView();root.querySelector('.mk-hoja')?.classList.add('entra');};
   if(!h||matchMedia('(prefers-reduced-motion: reduce)').matches)return cambia();root.querySelectorAll('.mk-cara button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.id===id)));
   let hecho=false;const fin=()=>{if(!hecho){hecho=true;cambia();}};h.classList.remove('entra');h.classList.add('sale');h.addEventListener('animationend',e=>{if(e.target===h)fin();});setTimeout(fin,400);}   // por si no llega el fin de la animación
-function caras(puertas,rows,temario){cara||=temario?'temario':'propios';const t=cara==='temario',b=(id,x)=>`<button data-action="cara" data-id="${id}" aria-pressed="${cara===id}">${x}</button>`;
+function caras(puertas,rows,temario){const ya=cara||(temario?'temario':'propios'),t=ya==='temario',b=(id,x)=>`<button data-action="cara" data-id="${id}" aria-pressed="${ya===id}">${x}</button>`;
   return `<div class="mk-cara">${b('temario','Temario')}${b('propios','Tus mazos')}</div><div class="mk-hoja">${t?(temario?totalHTML(-1,''):'')+puertas:`${totalHTML(temario?-2:0,'')}<div class="mk-deck-list">${rows}</div>`}</div>`;}
 // Pantalla principal por bloques del temario (Pedro, 16/12: «tres puertas»). bloque: 0 = las puertas; 1 a 3 = dentro de una.
 // En las puertas solo entran los mazos de Pedro: los que da la plataforma y, en su cuenta, los suyos. Los de cada persona van fuera, en B[0],
