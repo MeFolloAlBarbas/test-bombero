@@ -670,7 +670,7 @@ header .tabs a[aria-current],.terr-seg button[aria-selected=true]{background:var
 .pushbox.una .btn{margin:0;flex:none}
 /* Cuenta protegida con Google (11/12) */
 .invitado .monkey-app :is(.mk-secs,.mk-empty,.mk-drop){display:none}   /* sin cuenta, en Monkey solo la demo: lo que importara se perdería */
-.iv{text-align:center;padding-top:6px}.iv-n{margin:0;font-size:26px;line-height:1.1}.iv-n b{font-size:84px;font-weight:400;line-height:1;letter-spacing:-.03em}.iv h2{margin:6px 0 18px;font:600 23px/1.25 var(--bt);text-wrap:balance}
+.iv{text-align:center;padding-top:6px}#hoyR:has(.du-p)+.iv{padding-top:32px}.iv-n{margin:0;font-size:26px;line-height:1.1}.iv-n b{font-size:84px;font-weight:400;line-height:1;letter-spacing:-.03em}.iv h2{margin:6px 0 18px;font:600 23px/1.25 var(--bt);text-wrap:balance}
 .iv .btn.gbtn,.iv-f .btn.gbtn{min-height:54px;border:0;border-radius:27px;background:var(--ink);color:var(--bg);font:600 18px var(--bt);letter-spacing:0;text-transform:none}
 .iv-f #nb{min-height:50px;border-radius:25px;font:500 17px var(--bt);letter-spacing:0;text-transform:none;box-shadow:none}.start p.iv-t{text-wrap:balance}
 .iv-g{margin:12px 0 0;font-size:15px;line-height:1.45;color:var(--mut);text-align:center;text-wrap:balance}.iv-l{margin:0 0 4px;color:var(--mut);font-size:16px}.iv-l b{font-weight:600;color:var(--ink)}
@@ -1249,7 +1249,7 @@ async function pulsaGoogle(b,mal){if(EN_APP)return salDeApp();b.classList.add('v
   if(r==='nuevo')return askName('google');if(r==='cancel')return;if(r)return mal(r);
   go(location.hash==='#open'?'open':oposicion().inicio.slice(1));render()}
 const GARANTIA='<p class="iv-g">Es gratis. No vemos tu contraseña y tu correo no se enseña a nadie.</p>',botonGoogle=()=>`<button type="button" class="btn gbtn" id="gIn">${GICO}<span>Entrar con Google</span></button>`;
-const TESTCARTA='<a class="cambios" href="#test"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 1.500-2M4 12l1 1 1.500-2M4 18l1 1 1.500-2"/></svg><b>Más preguntas</b><small>20 de los temas que elijas</small></a>';
+const testCarta=()=>`<a class="cambios" href="#test"><b>Test</b><small>Prueba 20 preguntas</small>${escena('temario')}</a>`;
 function homeInvitado(){run=null;homeBtn.hidden=true;window.scrollTo(0,0);
   const {key,hour}=madrid(),hecho=S.daily[key]||{},antes=Object.keys(S.daily).some(k=>k<key),mas=c=>`<div class="hoy-n">${c}${openLinea(key)}</div>`;
   if(!antes&&(dow(key)===0||hour<9||traeSuelto.nada)){app.innerHTML=`<div class="start"><p class="iv-t">Las próximas preguntas salen ${hour<9&&dow(key)!==0?'hoy':dow(key)===6?'el lunes':'mañana'} a las 9:00.<br>Mientras, prueba estas:</p><a class="go go2 iv-a" href="#test">20 preguntas de prueba</a></div>${mas('')}`;return}
@@ -1258,9 +1258,9 @@ function homeInvitado(){run=null;homeBtn.hidden=true;window.scrollTo(0,0);
     app.innerHTML=esq('Cargando preguntas…','hoy');traeSuelto();return}
   const p=!antes&&pending(),hs=HOURS.filter(h=>hecho[h]);
   if(p){const n=HOURS.filter(h=>h<=hour).length;start('dia',[slot(p.k,p.h).q],p);app.insertAdjacentHTML('afterbegin',`<p class="iv-l">${hs.length?`${hs.length+1} de ${n}`:`Tienes <b>${n===1?'1 pregunta':n+' preguntas'}</b>, sin cuenta`}</p>`);return}
-  const ok=hs.filter(h=>Dia.resultado(hecho[h],slot(key,h).q).clase==='ok').length;TK=key;
-  app.innerHTML=`<div class="iv">${antes?'':`<p class="iv-n"><b>${ok}</b> de ${hs.length}</p><div id="tiraW" class="tiraw" data-noswipe>${tiraHtml(key)}</div>`}<h2>${antes?'Entra y sigue con las preguntas de hoy':'Entra y cuentan para el ranking'}</h2>${botonGoogle()}${GARANTIA}</div>${antes?'':`<div class="hoy-l">${repasoFila()}</div>`}${mas(TESTCARTA)}`;
-  bindTira();const b=document.getElementById('gIn');b.onclick=()=>pulsaGoogle(b,aviso)}
+  const ok=hs.filter(h=>Dia.resultado(hecho[h],slot(key,h).q).clase==='ok').length,duelo=`<div id="hoyR">${repasoInv(antes)}</div>`;TK=key;   // el duelo de la demo: a quien vuelve, lo primero (Pedro, 24/12)
+  app.innerHTML=`${antes?duelo:''}<div class="iv">${antes?'':`<p class="iv-n"><b>${ok}</b> de ${hs.length}</p><div id="tiraW" class="tiraw" data-noswipe>${tiraHtml(key)}</div>`}<h2>${antes?'Entra y sigue con las preguntas de hoy':'Entra y cuentan para el ranking'}</h2>${botonGoogle()}${GARANTIA}</div>${antes?'':duelo}${mas(testCarta())}`;
+  bindTira();const b=document.getElementById('gIn');b.onclick=()=>pulsaGoogle(b,aviso);if(lsGet(dueloClave()))ponDuelo()}   // solo si ha hecho la demo: los demás no gastan una petición
 // Al llegar soluciones que faltaban, se repinta lo que esté a la vista y se manda el resultado bueno al ranking.
 function alResolver(){if(HV)pintaHora(HV.k,HV.h,2);if(!run&&(enInicio()||location.hash.startsWith('#dia-')||location.hash==='#historial'))render();pushRank()}
 // Una sola vez por perfil (19/12): las tiradas, los comodines gastados y las respuestas de esta semana pasan al servidor.
@@ -3134,7 +3134,8 @@ function repasoCarta(key){const c=repasoUna(key);if(!c)return '';const {x}=c;
   <div class="pie"><button type="button" data-d="-1" aria-label="Anterior">${FLE.replace('m9 18 6-6-6-6','m15 18-6-6 6-6')}</button><button type="button" data-d="1" aria-label="Siguiente">${FLE}</button></div>`:''}</section>`}
 // En la portada, el duelo si toca; si no, una de Repaso.
 const repasoHoy=key=>DUELOS[dueloClave()]?.tarjeta()||repasoCarta(key)||`<div class="hoy-l">${repasoFila()}</div>`;
-function pintaRepasoHoy(){const e=document.getElementById('hoyR');if(!e)return;const {key}=madrid();e.innerHTML=repasoHoy(key);bindRepaso(key);encajarHome()}
+const repasoInv=antes=>DUELOS[dueloClave()]?.tarjeta()||(antes?'':`<div class="hoy-l">${repasoFila()}</div>`);
+function pintaRepasoHoy(){const e=document.getElementById('hoyR');if(!e)return;if(invitado()){e.innerHTML=repasoInv(!document.querySelector('.iv-n'));return}const {key}=madrid();e.innerHTML=repasoHoy(key);bindRepaso(key);encajarHome()}
 function bindRepaso(key){const k=document.getElementById('rpK');if(!k)return;const pon=q=>{k.outerHTML=repasoCarta(key);bindRepaso(key);document.querySelector('#rpK '+q)?.focus({preventScroll:true})};
   k.querySelector('#rpV').onclick=()=>{const {x}=repasoUna(key);RP.c=x.c;RP.tm=new Map([[x.tema,true]]);RP.ab=new Set([x.id]);RP.ir=x.id};   // entra en Repaso con esa ya abierta, y solo esa
   k.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{RP.k=(RP.k||0)+ +b.dataset.d;pon(`[data-d="${b.dataset.d}"]`)})}
