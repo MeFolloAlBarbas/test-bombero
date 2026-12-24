@@ -2,7 +2,7 @@
 // siguiente se pregunta otra cosa del mismo apartado del temario. Qué toca lo dice el servidor (servidor/src/duelo.js). Sale en la portada de Hoy y en
 // Test, y se abre en su propia dirección (#duelo). Usa las piezas de test-pantalla.css; las suyas son .du-*.
 import {crearCola} from './cola.js?v=1';
-const L='ABCD',svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`,X=svg('<path d="M6 6l12 12M18 6 6 18"/>'),IZ=svg('<path d="m15 6-6 6 6 6"/>');
+const L='ABCD',svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`,X=svg('<path d="M6 6l12 12M18 6 6 18"/>'),IZ=svg('<path d="m15 6-6 6 6 6"/>'),AB=svg('<path d="m6 9 6 6 6-6"/>');
 const BARRA='<svg class="du-l" viewBox="0 0 70 150" aria-hidden="true"><path pathLength="1" d="M68 2 2 148"/></svg>',limpio=t=>t.trim().replace(/\.$/,'');
 // Lo que marcó y lo correcto. Si la dejó en blanco (m: -1), una de las falsas: en la portada solo se pregunta cuál de las dos es.
 const par=x=>[x.v.o[x.m]??x.o4??x.v.o.find((_,o)=>o!==x.v.c),x.v.o[x.v.c]].map(limpio);
@@ -34,9 +34,9 @@ export function crear(h){
     else if(paso==='fin'){const n=DU.preg.length,b=DU.preg.filter(x=>DU.v[x.k]).length,m=n-b,hay=DU.leer.length;
       html=`<h2 class="du-t">${b?`${b} ${b===1?'aclarada':'aclaradas'}`:''}${b&&m?',<br>':''}${m?`${m} ${m===1?'sigue':'siguen'} en duda`:''}</h2><ul class="du-f">${DU.preg.map(x=>{const [a,c]=par(x);return `<li class="${DU.v[x.k]?'si':''}"><span><s>${esc(a)}</s></span>${BARRA}<span>${esc(c)}</span></li>`}).join('')}</ul><div class="du-n"><button type="button" class="btn" id="duSi">${hay?(hay===1?'Leer la de hoy':`Leer las ${hay} de hoy`):vuelve}</button></div>`;
       si=()=>{if(!hay)return fuera();DU.paso='leer';pinta()}}
-    else if(paso==='leer'){const x=DU.leer[i],n=DU.leer.length,T=par(x),bl=x.m<0,s=talla(bl?[T[1]]:T,190,120,56,30),g=s||talla(bl?[T[1]]:T,285,125,28,18)||18,t=x.x;
-      html=`${cab(n)}<p class="enun du-q">${esc(x.v.q)}${h.nota(x.v)}</p>${h.img(x.v)}<div class="du-c${s?'':' lg'}" style="--s:${g}"><div class="du-m">${bl?'<small>La dejaste en blanco</small>':`<small>Marcaste</small><b>${esc(T[0])}</b>${x.v.fallo?.[x.m]?`<p>${esc(x.v.fallo[x.m])}</p>`:''}`}</div>${BARRA}<div class="du-e"><small>Es</small><b>${esc(T[1])}</b>${x.v.rec?`<p>${x.v.rec}</p>`:''}</div></div>
-        ${t?`<div class="te-h du-x"><div class="cu">${h.temario(t[3])}</div>${t[3].includes('~')?'<button type="button" class="en">Ver el párrafo entero</button>':''}<p class="no">${esc(t[4]?t[2]:x.n)}</p></div>`:`<div class="du-x">${h.explCorta(x.v,x.v.c)}</div>`}
+    else if(paso==='leer'){const x=DU.leer[i],n=DU.leer.length,T=par(x),bl=x.m<0,mal=x.v.fallo?.[x.m],rec=x.v.rec?`<p class="du-r">${x.v.rec}</p>`:'',t=x.x;
+      html=`${cab(n)}<p class="enun du-q">${esc(x.v.q)}${h.nota(x.v)}</p>${h.img(x.v)}<div class="du-c" style="--s:${talla([T[1]],340,190,46,20)||20}"><div class="du-m">${bl?'<small>La dejaste en blanco</small>':`<small>Marcaste</small><b>${esc(T[0])}</b>${mal?`<p>${esc(mal)}</p>`:''}`}</div><div class="du-e"><small>Es</small><b>${esc(T[1])}</b></div></div>
+        ${t?`<div class="xp du-x"><details${mal?'':' open'}><summary>Ver por qué${AB}</summary>${rec}<div class="te-h"><div class="cu">${h.temario(t[3])}</div>${t[3].includes('~')?'<button type="button" class="en">Ver el párrafo entero</button>':''}<p class="no">${esc(t[4]?t[2]:x.n)}</p></div></details></div>`:`<div class="du-x">${h.explCorta({...x.v,rec:'',porque:rec+x.v.porque},x.m)}</div>`}
         <div class="du-n${n>1?' dos':''}">${n>1?`<button type="button" id="duAn" aria-label="Anterior" ${i?'':'disabled'}>${IZ}</button>`:''}<button type="button" class="btn" id="duSi">${i<n-1?'Siguiente':'Terminar'}</button></div>`;
       si=()=>{if(++DU.i>=n){DU.paso='leidas';M.parejas=[];manda('/duelo/leer',{ids:DU.leer.map(x=>x.k)})}pinta()}}
     else{html=`<h2 class="du-t">${DU.leer.length===1?'Mañana, una pregunta sobre esto':'Mañana, una pregunta de cada una'}</h2><ul class="du-f una">${DU.leer.map(x=>`<li>${esc(x.n)}</li>`).join('')}</ul><div class="du-n"><button type="button" class="btn" id="duSi">${vuelve}</button></div>`;si=fuera}
