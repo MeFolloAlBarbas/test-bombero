@@ -672,6 +672,8 @@ header .tabs a[aria-current],.terr-seg button[aria-selected=true]{background:var
 .iv .btn.gbtn,.iv-f .btn.gbtn{min-height:54px;border:0;border-radius:27px;background:var(--ink);color:var(--bg);font:600 18px var(--bt);letter-spacing:0;text-transform:none}
 .iv-f #nb{min-height:50px;border-radius:25px;font:500 17px var(--bt);letter-spacing:0;text-transform:none;box-shadow:none}.start p.iv-t{text-wrap:balance}
 .iv-g{margin:12px 0 0;font-size:15px;line-height:1.45;color:var(--mut);text-align:center;text-wrap:balance}.iv-l{margin:0 0 4px;color:var(--mut);font-size:16px}.iv-l b{font-weight:600;color:var(--ink)}
+.eo{display:grid;gap:12px;max-width:440px;margin:0 auto;padding:20px 0}.eo h2{margin:0 0 10px;font:600 26px/1.2 var(--bt);text-align:center;text-wrap:balance}.eo button{display:grid;gap:4px;min-height:84px;align-content:center;padding:14px 20px;border:1px solid var(--line);border-radius:18px;background:var(--surf);color:var(--ink);text-align:left;text-transform:none;letter-spacing:0;box-shadow:none;cursor:pointer}.eo b{font:600 20px/1.2 var(--bt)}.eo small{font:400 16px/1.3 var(--bt);color:var(--mut)}.eo p{margin:6px 0 0;font-size:15px;color:var(--mut);text-align:center}
+@media(hover:hover){.eo button:hover{border-color:color-mix(in srgb,var(--nvac) 55%,var(--line))}}
 .go.go2.iv-a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.start p br{display:block}
 .mode.iv-f h2{font:600 24px/1.25 var(--bt);letter-spacing:-.01em;text-transform:none;text-wrap:balance}.mode.iv-f h2::after{display:none}.iv-e{color:var(--mut);font-size:15px}
 .iv-f details{margin:0;padding:0;border:0;background:none}.iv-f summary{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--mut);font:500 15px var(--bt);text-decoration:underline;text-underline-offset:3px;cursor:pointer;list-style:none}.iv-f summary::-webkit-details-marker{display:none}.iv-p{display:flex;flex-direction:column;gap:12px}
@@ -1135,6 +1137,7 @@ const BCM_ABIERTA=false;
 const opoOculta=id=>{if(id==='bcm'&&BCM_ABIERTA)return false;if(id!=='bcm')return OPO_OCULTAS.includes(id);try{const p=localStorage.getItem(LS+'-pid');return !p||!(localStorage.getItem(LS+'-adm-si')||'').endsWith('|'+p)}catch(e){return true}};   // sin lsGet: se usa antes de que exista
 const opoDeHash=h=>OPO_APARTE.find(id=>!opoOculta(id)&&(h===id||h.startsWith(id+'/')));
 let OPOID=(()=>{try{const v=localStorage.getItem(LS+'-'+OPO_KEY);return OPO_APARTE.includes(v)&&!opoOculta(v)?v:'madrid'}catch(e){return 'madrid'}})();
+if(OPOID==='bcm'&&!location.hash)window.history.replaceState(null,'','#bcm/hoy');   // quien prepara la Comunidad vuelve a la suya al abrir la web sin más
 // Territorio se empieza a cargar en cuanto se sabe que se abre Toledo: el módulo y el paquete cifrado viajan a la vez que el resto.
 function terrPrecarga(){if(window.TERR_PRE)return window.TERR_PRE;const mod=import('./monkey/territorio-app.js?v='+APPV);
   return window.TERR_PRE={mod,buf:mod.then(m=>m.descargarPaquete())}}
@@ -1244,14 +1247,15 @@ async function estrenoDia(){if(!PID||lsGet('estreno')!==PID)return;for(let i=0;i
 // ===== Sin cuenta (Pedro, 24/12/2026) =====
 // Quien llega nuevo responde las de bienvenida que ya hayan salido, y prueba las demos, sin entrar. La cuenta se le pide al acabarlas. Lo suyo vive en S, en este
 // navegador, y pasa a la cuenta que cree. Quien ya tuvo cuenta aquí («ya», o echado de ella) no es invitado: ve «Entrar», como siempre.
-const invitado=()=>OPOID==='madrid'&&!lsGet('key')&&!lsGet('ya')&&!lsGet('aviso-google');
+// nuevoAqui: no ha entrado nunca en este navegador, en cualquier oposición. invitado: además, está en la que se puede usar sin cuenta.
+const nuevoAqui=()=>!lsGet('key')&&!lsGet('ya')&&!lsGet('aviso-google'),invitado=()=>OPOID==='madrid'&&nuevoAqui();
 const LIBRE=/^(|inicio|hoy|tarjetas|test|duelo|cambios|manuales|repaso.*)$/;
 const VACIO=()=>({stats:{},fallos:[],daily:{},start:madrid().key});
 async function traeSuelto(){const f=traeSuelto;if(f.va)return;f.va=true;f.mal=false;
   try{const r=await apiFetch('/dia/invitado',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();f.nada=!d.nuevo;if(invitado())ponNuevo(d.nuevo)}catch(e){f.mal=true}
   f.va=false;if(invitado()&&!run&&enInicio())render()}
 // Entrar en un perfil que ya existía: lo respondido sin cuenta no se mezcla con lo suyo. Al conseguirlo se recarga, para que no quede nada del invitado en pantalla.
-async function entraEnSuyo(f){const inv=invitado(),mio=S;if(inv)S=VACIO();const r=await f();if(!inv)return r;if(r){S=mio;return r}
+async function entraEnSuyo(f){const inv=nuevoAqui(),mio=S;if(inv)S=VACIO();const r=await f();if(!inv)return r;if(r){S=mio;return r}
   lsSet('nuevo','');save();if(location.hash!=='#open')window.history.replaceState(null,'',location.pathname);location.reload();return new Promise(()=>{})}
 // Los navegadores de dentro de otras aplicaciones: Google no deja entrar desde ellos.
 const EN_APP=/Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|; wv\)/i.test(navigator.userAgent);
@@ -1263,6 +1267,11 @@ async function pulsaGoogle(b,mal){if(EN_APP)return salDeApp();b.classList.add('v
   go(location.hash==='#open'?'open':oposicion().inicio.slice(1));render()}
 const GARANTIA='<p class="iv-g">Es gratis. No vemos tu contraseña y tu correo no se enseña a nadie.</p>',botonGoogle=()=>`<button type="button" class="btn gbtn" id="gIn">${GICO}<span>Entrar con Google</span></button>`;
 const testCarta=()=>`<a class="cambios" href="#test"><b>Test</b><small>Prueba 20 preguntas</small>${escena('temario')}</a>`;
+// Quien llega nuevo elige primero qué prepara (Pedro, 24/12). Una vez: después, arriba, junto al nombre. No sale si ya ha respondido algo ni mientras solo haya una a la vista.
+const sinElegir=()=>!lsGet(OPO_KEY)&&!opoOculta('bcm')&&!Object.keys(S.daily).length;
+function portadaOpo(){run=null;homeBtn.hidden=true;if(app.querySelector('.eo'))return;window.scrollTo(0,0);
+  app.innerHTML=`<section class="eo"><h2>¿Qué oposición preparas?</h2>${[['madrid','Ayuntamiento de Madrid','Examen de 90 preguntas'],['bcm','Comunidad de Madrid','Examen de 140 preguntas y psicotécnico']].map(([id,n,d])=>`<button type="button" data-eo="${id}"><b>${n}</b><small>${d}</small></button>`).join('')}<p>Puedes cambiarla cuando quieras, arriba.</p></section>`;
+  app.querySelectorAll('[data-eo]').forEach(b=>b.onclick=()=>{if(b.dataset.eo!==OPOID)return setOpo(b.dataset.eo);lsSet(OPO_KEY,OPOID);render()})}
 function homeInvitado(){run=null;homeBtn.hidden=true;window.scrollTo(0,0);
   const {key,hour}=madrid(),hecho=S.daily[key]||{},antes=Object.keys(S.daily).some(k=>k<key),mas=c=>`<div class="hoy-n">${c}${openLinea(key)}</div>`;
   if(!antes&&(dow(key)===0||hour<9||traeSuelto.nada)){app.innerHTML=`<div class="start"><p class="iv-t">Las próximas preguntas salen ${hour<9&&dow(key)!==0?'hoy':dow(key)===6?'el lunes':'mañana'} a las 9:00.<br>Mientras, prueba estas:</p><a class="go go2 iv-a" href="#test">20 preguntas de prueba</a></div>${mas('')}`;return}
@@ -1838,6 +1847,7 @@ function render(){
   syncHeader();
   if(h==='open'){openPantalla();return}   // el Open se ve sin haber entrado: quien llega desde el cartel aún no tiene cuenta
   if(!NAME||!lsGet('key')){if(!invitado()||!LIBRE.test(h)){askName(false);return}
+    if(enInicio()&&sinElegir()){portadaOpo();paintTabs();return}
     if(h==='tarjetas')monkeyVer();else if(h==='test')test();else if(h==='duelo')duelo();else if(h.startsWith('repaso'))repaso();else if(h==='cambios'||h==='manuales')paginaTemario();else home();paintTabs();return}
   if(OPOID==='madrid'&&FS&&FS.A&&!FS.prot&&protObligado()){protPantalla();return}
   if(h==='perfil'){stopRanking();RK.vista=0;if(DSPJ)dspStop();perfil();paintTabs();hdrChu();return}
@@ -3393,7 +3403,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
   const avisoG=!change&&lsGet('aviso-google'),h=location.hash,gu=gn&&FS?.auth?.currentUser,correo=gu?.email||'';
   // Se propone el nombre con la inicial del apellido, no entero: es el que ven los demás.
   const [n1='',a1='']=gu?(gu.displayName||gu.providerData?.[0]?.displayName||'').trim().split(/\s+/):[],propone=n1&&(n1+(a1?' '+a1[0].toUpperCase()+'.':'')).slice(0,30);
-  const titulo=gn?'¿Qué nombre quieres usar?':cn?'Cambiar nombre':change?'Cambiar PIN':{'#ranking':'Entra para competir en el ranking','#comunidad':'Entra para participar en la Comunidad','#open':'Entra para apuntarte al Open'}[invitado()?h:'']||'Entrar';
+  const titulo=gn?'¿Qué nombre quieres usar?':cn?'Cambiar nombre':change?'Cambiar PIN':{'#ranking':'Entra para competir en el ranking','#comunidad':'Entra para participar en la Comunidad','#open':'Entra para apuntarte al Open','#bcm/hoy':'Entra para empezar'}[nuevoAqui()?h:'']||'Entrar';
   const cNombre=`<label class="${gn?'iv-e':'sr'}" for="nm">${gn?'Es el que sale en el ranking. Puede ser un apodo.':cn?'Nombre nuevo':'Nombre'}</label><input id="nm" maxlength="30" autocomplete="${gn?'nickname':'name'}" placeholder="${gn?'Nombre o apodo':cn?'Nombre nuevo':'Nombre'}" style="${st}">`;
   const cPin=`<label class="sr" for="pn">${cn?'PIN actual':'PIN de 4 dígitos'}</label>
   <input id="pn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="ne" placeholder="${cn?'Tu PIN actual':gn?'Tu PIN':'PIN de 4 dígitos'}" style="${st};letter-spacing:6px;font-family:monospace">
@@ -3401,11 +3411,11 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
   // El PIN solo le sirve a quien ya tenía perfil (desde el 18/12 los nuevos entran con Google): va plegado, para no confundir a los demás (Pedro, 24/12).
   app.innerHTML=`<form id="nf" class="mode${change&&!gn?'':' iv-f'}" style="max-width:420px;margin:24px auto">
   <h2>${titulo}</h2>
-  ${!change?`${avisoG?`<p class="note" style="margin:0">${avisoG==='pin'?'Tu PIN o tu nombre han cambiado. Entra con los nuevos.':'Tu perfil está protegido con Google.'}</p>`:''}${botonGoogle()}${invitado()?GARANTIA:''}${ne}<details id="nPin"${invitado()?'':' open'}><summary>Entrar con nombre y PIN</summary><div class="iv-p"><p>Solo si ya tenías perfil.</p>${cNombre}${cPin}${ok}</div></details>`
+  ${!change?`${avisoG?`<p class="note" style="margin:0">${avisoG==='pin'?'Tu PIN o tu nombre han cambiado. Entra con los nuevos.':'Tu perfil está protegido con Google.'}</p>`:''}${botonGoogle()}${nuevoAqui()?GARANTIA:''}${ne}<details id="nPin"${nuevoAqui()?'':' open'}><summary>Entrar con nombre y PIN</summary><div class="iv-p"><p>Solo si ya tenías perfil.</p>${cNombre}${cPin}${ok}</div></details>`
   :gn?`${cNombre}${ne}${ok}<details id="nPin"><summary>Ya tenía perfil</summary><div class="iv-p"><p>Escribe arriba tu nombre de siempre y aquí tu PIN.</p>${cPin}</div></details><p class="note" style="margin:0;text-align:center">${correo?esc(correo)+' · ':''}<a href="#" id="gOut">Usar otra cuenta</a></p>`
   :`${cn?'<p>Conservas tu progreso y tu puesto en el ranking.</p>'+cNombre:''}${pinOk?cPin:''}${ne}${ok}<button type="button" class="btn sec" id="nc">Cancelar</button>`}</form>${!change?'<p class="legal">Preguntas tipo test cada día, repaso y ranking semanal para preparar la oposición.<br><a href="manuales.html">Manuales oficiales, gratis</a><br><a href="privacidad.html">Privacidad</a> · <a href="aviso-legal.html">Aviso legal</a> · <a href="aviso-legal.html#nombre">El nombre</a></p>':''}`;
   const $n=document.getElementById('ne'),err=msg=>{$n.textContent=msg;$n.hidden=false},gIn=document.getElementById('gIn');if(gIn)gIn.onclick=()=>pulsaGoogle(gIn,err);
-  const gOut=document.getElementById('gOut');if(gOut)gOut.onclick=async e=>{e.preventDefault();if(!invitado())return salir();await CUENTA.salir();location.reload()};   // sin cuenta aún: se cambia de Google sin perder lo respondido
+  const gOut=document.getElementById('gOut');if(gOut)gOut.onclick=async e=>{e.preventDefault();if(!nuevoAqui())return salir();await CUENTA.salir();location.reload()};   // sin cuenta aún: se cambia de Google sin perder lo respondido
   const nm=document.getElementById('nm'),pn=document.getElementById('pn'),nb=document.getElementById('nb'),sp=document.getElementById('sp'),dp=document.getElementById('nPin');
   if(cn)nm.value=NAME;if(gn)nm.value=propone;
   if(sp)sp.onchange=()=>{pn.type=sp.checked?'text':'password';pn.focus()};
