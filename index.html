@@ -3014,7 +3014,8 @@ async function bcmSuelto(key){const r=await apiFetch('/dia/invitado?opo=bcm',{ca
   const {nuevo}=await r.json(),{dia,resp={}}=bcmInv(),ids=nuevo?.ids||[],e={};if(dia===key)for(const h in resp)if(ids[h-9])e[h]={id:ids[h-9],a:resp[h]};return {hoy:key,ids,banco:nuevo?.banco||[],e,antes:!!dia&&dia<key}}
 function bcmApunta(h,q,o){const {hoy}=HB.d,g=bcmInv(),resp=g.dia===hoy?g.resp:{};resp[h]=o;lsSet('bcm-inv',JSON.stringify({dia:hoy,resp}));return {e:{id:q.id,a:o},q:q.votos&&o!==null?{...q,votos:q.votos.map((n,i)=>n+(i===o))}:q}}
 // Recién creada la cuenta: lo de hoy se responde en el servidor; lo de otro día no cuenta, y ya no se le repiten. Si algo falla, se intenta al volver a abrir la web.
-async function estrenoBcm(){if(!PID||lsGet('bcm-estreno')!==PID)return;const {dia,resp={}}=bcmInv(),hoy=madrid().key;
+const estrenoBcm=()=>estrenoBcm.va||=mandaBcm().finally(()=>{estrenoBcm.va=null});   // al crear la cuenta se pide desde dos sitios: un solo envío
+async function mandaBcm(){if(!PID||lsGet('bcm-estreno')!==PID)return;const {dia,resp={}}=bcmInv(),hoy=madrid().key;
   try{if(dia&&dia<hoy)await diaApi('/estreno',{opo:'bcm',dia});else for(const h in resp)await diaApi('/responder',{opo:'bcm',dia,hora:+h,o:resp[h]});
     lsSet('bcm-estreno','');lsSet('bcm-inv','');if(enBcmHoy()&&!HB.q)bcmHoy()}catch(e){}}
 function bcmPortadaInv(){const {key,hour}=madrid(),{e,ids,antes}=HB.d,P=antes?[]:bcmPend(),hs=HOURS.filter(h=>e[h]),du=`<div id="hoyR">${DUELOS[dueloClave()]?.tarjeta()||''}</div>`;HB.q=false;
