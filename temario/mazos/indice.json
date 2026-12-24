@@ -223,7 +223,7 @@
   "tipo": "principal",
   "tarjetas": 496,
   "actualizado": "2026-12-24",
-  "version": "1.6",
+  "version": "1.7",
   "cambios": "cambios/Edificaciones III α.json",
   "id": "1796064099701"
  },
@@ -318,8 +318,8 @@
   "mazo": "Infraestructuras Eléctricas α",
   "tipo": "principal",
   "tarjetas": 628,
-  "actualizado": "2026-12-23",
-  "version": "1.9",
+  "actualizado": "2026-12-24",
+  "version": "1.10",
   "cambios": "cambios/Infraestructuras Eléctricas α.json",
   "id": "1792742062643"
  },
@@ -342,7 +342,7 @@
   "tipo": "principal",
   "tarjetas": 493,
   "actualizado": "2026-12-24",
-  "version": "1.13",
+  "version": "1.14",
   "cambios": "cambios/ACS α.json",
   "id": "1795449766302"
  },
@@ -365,8 +365,8 @@
   "mazo": "Proyecto α::Gas Natural α",
   "tipo": "principal",
   "tarjetas": 406,
-  "actualizado": "2026-12-23",
-  "version": "1.4",
+  "actualizado": "2026-12-24",
+  "version": "1.5",
   "cambios": "cambios/Gas Natural α.json",
   "id": "1796064099031"
  },
@@ -389,8 +389,8 @@
   "mazo": "Proyecto α::Agua Fría α",
   "tipo": "principal",
   "tarjetas": 490,
-  "actualizado": "2026-12-23",
-  "version": "1.4",
+  "actualizado": "2026-12-24",
+  "version": "1.5",
   "cambios": "cambios/Agua Fría α.json",
   "id": "1796064035406"
  },
@@ -413,8 +413,8 @@
   "mazo": "Proyecto α::Accesos Forzados α",
   "tipo": "principal",
   "tarjetas": 439,
-  "actualizado": "2026-12-23",
-  "version": "1.4",
+  "actualizado": "2026-12-24",
+  "version": "1.5",
   "cambios": "cambios/Accesos Forzados α.json",
   "id": "1796064099201"
  },
@@ -749,8 +749,8 @@
   "mazo": "Proyecto α::Reglamento de Bomberos y Protección Civil α",
   "tipo": "principal",
   "tarjetas": 184,
-  "actualizado": "2026-12-23",
-  "version": "1.7",
+  "actualizado": "2026-12-24",
+  "version": "1.8",
   "cambios": "cambios/Reglamento de Bomberos y Protección Civil α.json",
   "id": "1796064099401"
  },
