@@ -12,30 +12,30 @@ const est=()=>{try{put('estado: FS='+(g('FS')?'sí':'no')+' NAME='+(g('NAME')?'s
 addEventListener('DOMContentLoaded',()=>{const b=document.createElement('pre');b.id='diagbox';b.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:55vh;overflow:auto;margin:0;padding:6px;background:#000d;color:#7f7;font:11px/1.3 monospace;z-index:99999;white-space:pre-wrap;pointer-events:none';document.body.appendChild(b);put('diagnóstico activo · versión '+(document.querySelector('script[src*="v="]')?.src.split('v=')[1]||'?'))});
 let n=0;const iv=setInterval(()=>{est();if(++n>30)clearInterval(iv)},2000)})()}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Test Bombero Madrid</title>
+<title>En plaza</title>
 <meta name="description" content="Entrenamiento diario tipo test para la oposición de Bombero Especialista del Ayuntamiento de Madrid: preguntas, repaso y ranking semanal.">
 <link rel="canonical" href="https://mefolloalbarbas.es/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Test Bombero Madrid">
-<meta property="og:title" content="Test Bombero Madrid">
-<meta property="og:description" content="Entrenamiento diario tipo test para la oposición de Bombero Especialista del Ayuntamiento de Madrid: preguntas, repaso y ranking semanal.">
+<meta property="og:site_name" content="En plaza">
+<meta property="og:title" content="En plaza · Oposición a bombero en Madrid">
+<meta property="og:description" content="¿La sabes? Una pregunta cada hora, tarjetas de repaso y ranking semanal.">
 <meta property="og:url" content="https://mefolloalbarbas.es/">
-<meta property="og:image" content="https://mefolloalbarbas.es/img/og-v4.jpg">
+<meta property="og:image" content="https://mefolloalbarbas.es/img/og-v5.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:alt" content="Test Bombero: la mascota y una tira de preguntas del día">
+<meta property="og:image:alt" content="¿Qué aumenta más la capacidad de un ventilador de VPP? Más potencia de motor, más diámetro de hélice o más revoluciones">
 <meta property="og:locale" content="es_ES">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Test Bombero Madrid">
-<meta name="twitter:description" content="Entrenamiento diario tipo test para la oposición de Bombero Especialista del Ayuntamiento de Madrid: preguntas, repaso y ranking semanal.">
-<meta name="twitter:image" content="https://mefolloalbarbas.es/img/og-v4.jpg">
-<link rel="manifest" href="manifest.webmanifest?v=4">
+<meta name="twitter:title" content="En plaza · Oposición a bombero en Madrid">
+<meta name="twitter:description" content="¿La sabes? Una pregunta cada hora, tarjetas de repaso y ranking semanal.">
+<meta name="twitter:image" content="https://mefolloalbarbas.es/img/og-v5.jpg">
+<link rel="manifest" href="manifest.webmanifest?v=5">
 <link rel="stylesheet" href="monkey/monkey.css?v=1">
 <link rel="stylesheet" href="fuentes/fuentes.css">
-<link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=4">
-<link rel="shortcut icon" href="favicon.ico?v=4">
-<link rel="apple-touch-icon" href="img/apple-touch-icon-v3.png">
+<link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=5">
+<link rel="shortcut icon" href="favicon.ico?v=5">
+<link rel="apple-touch-icon" href="img/apple-touch-icon-v4.png">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" id="thc" content="#1a1a1a">
@@ -1058,7 +1058,7 @@ details[open]>:not(summary){animation:v3in .24s cubic-bezier(.16,1,.3,1)}
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
-<header><div class="in"><span class="masc"><img src="img/mascota-apoyada-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">Test Bombero Madrid</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Bombero Especialista Madrid: cambiar oposición">Bombero Especialista Madrid <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="bcm" aria-checked="false" hidden>Bombero Comunidad de Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false" hidden>CPEIS Toledo</button><button type="button" role="menuitemradio" data-opo="asturias" aria-checked="false" hidden>Bombero SEPA Asturias</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Monkey</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a><a href="#perfil" data-ini="">Perfil</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':h==='perfil'?h:'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page');try{const f=localStorage.getItem('bm-test-v1-foto'),n=localStorage.getItem('bm-test-v1-nombre')||'';if(f)document.documentElement.style.setProperty('--foto',`url(${f})`);else document.querySelector('header .tabs a[href="#perfil"]').dataset.ini=n.trim().slice(0,1).toUpperCase()}catch(e){}})()</script>
+<header><div class="in"><span class="masc"><img src="img/mascota-apoyada-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">En plaza</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Bombero Especialista Madrid: cambiar oposición">Bombero Especialista Madrid <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="bcm" aria-checked="false" hidden>Bombero Comunidad de Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false" hidden>CPEIS Toledo</button><button type="button" role="menuitemradio" data-opo="asturias" aria-checked="false" hidden>Bombero SEPA Asturias</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Monkey</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a><a href="#perfil" data-ini="">Perfil</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWith('ranking')?'ranking':h.startsWith('admin')?'admin':h==='perfil'?h:'inicio',e=document.querySelector('header .tabs a[href="#'+t+'"]');if(e)e.setAttribute('aria-current','page');try{const f=localStorage.getItem('bm-test-v1-foto'),n=localStorage.getItem('bm-test-v1-nombre')||'';if(f)document.documentElement.style.setProperty('--foto',`url(${f})`);else document.querySelector('header .tabs a[href="#perfil"]').dataset.ini=n.trim().slice(0,1).toUpperCase()}catch(e){}})()</script>
 <main id="app"><p class="sr" role="status">Cargando preguntas…</p></main>
 <script src="firebase-config.js"></script>
 <script src="dia.js?v=1"></script>
@@ -1106,7 +1106,7 @@ window.MonkeyContext=()=>({pid:PID||lsGet('pid')||'',admin:!!PID&&(lsGet('adm-si
 // para que un marcador antiguo siga funcionando y para que ningún dato se mezcle con el de Madrid.
 const OPO_KEY='opo';
 const OPOS={
-  madrid:{id:'madrid',nombre:'Bombero Especialista Madrid',titulo:'Test Bombero Madrid',inicio:'#inicio',nav:[['#inicio','Hoy'],['#tarjetas','Monkey'],['#ranking','Ranking'],['#comunidad','Comunidad'],['#perfil','Perfil']],admin:true},
+  madrid:{id:'madrid',nombre:'Bombero Especialista Madrid',titulo:'En plaza',inicio:'#inicio',nav:[['#inicio','Hoy'],['#tarjetas','Monkey'],['#ranking','Ranking'],['#comunidad','Comunidad'],['#perfil','Perfil']],admin:true},
   toledo:{id:'toledo',nombre:'CPEIS Toledo',titulo:'CPEIS Toledo',inicio:'#toledo/territorio',nav:[['#toledo/territorio','Territorio'],['#toledo/monkey','Monkey'],['#perfil','Perfil']],admin:false},
   // 12/12 (usuario): Asturias (SEPA, BOPA 11/12/2026, 159 plazas) entra como oposición aparte, igual que Toledo. De momento solo Monkey.
   asturias:{id:'asturias',nombre:'Bombero SEPA Asturias',titulo:'Bombero SEPA Asturias',inicio:'#asturias/monkey',nav:[['#asturias/monkey','Monkey'],['#perfil','Perfil']],admin:false},
@@ -2377,7 +2377,7 @@ async function dspPopup(){
   ov.querySelector('#dGo').onclick=()=>{close();setTimeout(()=>go('desempate'),60)};
   ov.querySelector('#dShare').onclick=async ev=>{const b=ev.currentTarget,url=location.origin+location.pathname;
     const txt=`He empatado en el ${E.pos}.º puesto del ranking semanal de Bombero Especialista Madrid, con ${fmt(E.top)} netas. Toca desempatar.`;
-    try{if(navigator.share){await navigator.share({title:'Test Bombero Madrid',text:txt,url});return}await navigator.clipboard.writeText(txt+' '+url);b.innerHTML=CHK+'¡COPIADO!';setTimeout(()=>b.textContent='COMPARTIR PUESTO',1800)}catch(e){}};
+    try{if(navigator.share){await navigator.share({title:'En plaza',text:txt,url});return}await navigator.clipboard.writeText(txt+' '+url);b.innerHTML=CHK+'¡COPIADO!';setTimeout(()=>b.textContent='COMPARTIR PUESTO',1800)}catch(e){}};
 }
 async function weeklyPopup(vista){
   if(!FS||!BANK.length)return;if(!vista){if(weeklyPopup.done)return;weeklyPopup.done=true}
@@ -2660,7 +2660,7 @@ function invitar(){const va=Date.now()<invFin;hoja('Invita y gana un mes gratis'
     <details class="inv-b"><summary>Cómo funciona</summary><ul><li>Cuenta quien entra con tu enlace, crea una cuenta nueva con Google y responde al menos una pregunta del día.</li><li>Hasta el sábado 30 de enero a las 10:00.</li><li>Gana una sola persona. Si hay empate, quien llegó antes a esa cifra.</li><li>Las cuentas repetidas o inventadas no cuentan. Se revisan antes de dar el premio.</li><li>El mes es de Test y Tarjetas; si ya pagas un plan, el siguiente mes de tu plan sale gratis. No se cambia por dinero.</li><li>Participar es gratis y no hace falta contratar nada. Para ganar hay que ser mayor de edad.</li></ul></details>
     ${esAdmin()?'<button type="button" class="hoy-s" id="invVe">Ver quién ha traído a quién</button>':''}`;
     const v=el.querySelector('#invVa');if(v)v.onclick=async()=>{const url=invEnlace(),text='Preguntas de bombero cada día y un Open gratis el 30 de enero. Entra con mi enlace:';
-      try{if(navigator.share)return await navigator.share({title:'Test Bombero Madrid',text,url});await navigator.clipboard.writeText(url);aviso('Enlace copiado',true)}catch(e){if(e?.name!=='AbortError')aviso('No se ha podido compartir')}};
+      try{if(navigator.share)return await navigator.share({title:'En plaza',text,url});await navigator.clipboard.writeText(url);aviso('Enlace copiado',true)}catch(e){if(e?.name!=='AbortError')aviso('No se ha podido compartir')}};
     const l=el.querySelector('#invVe');if(l)l.onclick=async()=>{l.disabled=true;try{const {lista}=await servidorApi('/invitar/lista',null,'Las invitaciones no responden ahora.');
       l.outerHTML=lista.length?lista.map(g=>`<details class="inv-b"><summary>${esc(g.nombre)} · ${g.n}</summary><ul>${g.gente.map(x=>`<li>${esc(x.nombre)}: ${x.resp} ${x.resp===1?'respuesta':'respuestas'}${x.cuenta?'':' (no cuenta)'}</li>`).join('')}</ul></details>`).join(''):'<p class="sus-nota">Nadie ha traído a nadie todavía.</p>'}catch(e){aviso(e.message);l.disabled=false}};
     llegaViaje(el,el.querySelectorAll(':scope>:not(.inv-t)'))};

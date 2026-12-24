@@ -308,7 +308,7 @@ test('la web enlaza Privacidad y se presenta bien al compartir',()=>{
   // 18/12: la dirección vieja solo hace de puente: manda a mudanza.html, que lleva los datos a la nueva.
   assert.match(html,/location.hostname==='mefolloalbarbas.github.io'\)location.replace\('mudanza.html'/);
   for(const f of ['mudanza.html','traer.html'])assert.match(read(f),/<script src="mudanza.js"><\/script>/,f);
-  assert.match(html,/<meta property="og:image" content="[^"]+og-v4.jpg">/);
+  assert.match(html,/<meta property="og:image" content="[^"]+og-v5.jpg">/);
   assert.match(html,/<meta name="twitter:card" content="summary_large_image">/);
   // 17/12: las letras van en la web (fuentes/): nada se pide a Google y están sin conexión.
   for(const f of ['index.html','temario.html','404.html','privacidad.html'])assert.doesNotMatch(read(f),/fonts\.(googleapis|gstatic)/,f);
@@ -316,7 +316,7 @@ test('la web enlaza Privacidad y se presenta bien al compartir',()=>{
   // 11/12: Privacidad se enlaza en la entrada y bajo el pie de Inicio; el usuario quita el de «Sincronización y copias» de Monkey.
   assert.match(html,/href="privacidad.html"/);
   assert.doesNotMatch(read('monkey/main.js'),/href="privacidad.html"/);
-  assert.ok(fs.existsSync(path.join(root,'img/og-v4.jpg')));
+  assert.ok(fs.existsSync(path.join(root,'img/og-v5.jpg')));
   const priv=read('privacidad.html');
   assert.match(priv,/:root:not\(\[data-theme=light\]\)\{color-scheme:dark/);for(const p of ['index.html','temario.html','404.html','privacidad.html'])assert.match(read(p),/var t='dark';try\{if\(localStorage.getItem\('bm-tema'\)==='light'\)t='light'\}/,p+': oscuro si no se ha elegido día');
   assert.match(priv,/href="\.\/"/);

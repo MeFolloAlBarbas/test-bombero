@@ -19,7 +19,7 @@ export async function preparar(stripe, escribirSecreto) {
     console.log('IVA 21 % incluido: creado');
   }
   if (!(await stripe('billing_portal/configurations', { limit: '20' }, 'GET')).data.some(c => c.metadata?.app === 'test-bombero')) {
-    await stripe('billing_portal/configurations', { 'metadata[app]': 'test-bombero', 'business_profile[headline]': 'Test Bombero Madrid',
+    await stripe('billing_portal/configurations', { 'metadata[app]': 'test-bombero', 'business_profile[headline]': 'En plaza',
       'features[subscription_cancel][enabled]': 'true', 'features[subscription_cancel][mode]': 'at_period_end',
       'features[payment_method_update][enabled]': 'true', 'features[invoice_history][enabled]': 'true' });
     console.log('Página de «Gestionar suscripción»: creada');
