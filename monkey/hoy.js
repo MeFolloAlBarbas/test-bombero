@@ -3,7 +3,7 @@
 // dos, como en Anki. No pinta ni guarda. Pruebas en tests/hoy.test.js.
 //
 // cache: las listas en memoria y los ajustes. arbol: monkey/arbol.js. hoy(): el día de hoy. ampliada(): si se sigue estudiando en día de descanso.
-import { classifyCard, effectiveFactor, localDayKey } from './core.js?v=1';
+import { classifyCard, dayNumber, effectiveFactor, instantForDayStart, keyFromDayNumber, localDayKey } from './core.js?v=1';
 import { allocateDay, partesNuevas, repartirTecho } from './planner.js?v=1';
 import { ajustesDelDia, cupo as cupoDelPlan, planFijo } from './plan.js?v=1';
 
@@ -41,8 +41,38 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false }) {
     return techoHoy;
   }
   const esperan = () => conTecho()?.esperan || null;
-  const espera = c => !!esperan()?.has(c.id) && !extras.has(c.id);
-  const noEsperar = c => { extras.add(c.id); };   // «Estudiar más»: hoy sale aunque pase del techo
+  const esExtra = c => extras.has(hoy() + c.id), espera = c => !!esperan()?.has(c.id) && !esExtra(c);
+  const noEsperar = c => { extras.add(hoy() + c.id); };   // «Estudiar pendientes extra»: hoy sale aunque pase del techo o ya haya salido su hermana
+
+  // Hermanas: de los repasos de una misma nota sale uno al día (allocateDay, en planner.js); los demás esperan a mañana y no se cuentan (24/12). Si hoy
+  // ya se ha respondido otro, o está en pasos cortos, esperan todos. Una empezada hoy no cuenta: la lista de hoy se hizo antes de empezarla.
+  let horasDe = null;   // cuándo empieza y acaba el día: calcularlo es lento y se pide por cada mazo
+  function horas(day) {
+    const tz = cache.settings.timezone;
+    if (horasDe?.day !== day || horasDe.tz !== tz) horasDe = { day, tz, desde: instantForDayStart(day, tz), hasta: instantForDayStart(keyFromDayNumber(dayNumber(day) + 1), tz) };
+    return horasDe;
+  }
+  // Las notas con más de una tarjeta se apuntan una vez por lista: al responder, la tarjeta cambia en su mismo sitio.
+  let conHermanas = null;
+  function hermanasQueEsperan(day) {
+    if (conHermanas?.de !== cache.cards || conHermanas.n !== cache.cards.length) {
+      const veces = new Map(); for (const c of cache.cards) if (c.noteId) veces.set(c.noteId, (veces.get(c.noteId) || 0) + 1);
+      conHermanas = { de: cache.cards, n: cache.cards.length, sitios: cache.cards.flatMap((c, i) => veces.get(c.noteId) > 1 ? [i] : []) };
+    }
+    const { desde, hasta } = horas(day), sale = new Map(), usadas = new Set(), out = new Set();
+    for (const i of conHermanas.sitios) {
+      const c = cache.cards[i];
+      if (c.phase === 'new' || c.introducedDay === day || c.conflict) continue;
+      if (c.lastAnsweredAt >= desde && c.lastAnsweredAt < hasta) usadas.add(c.noteId);
+      if (c.dueKind === 'short' ? !(c.dueAt < hasta) : !(c.dueDay <= day)) continue;
+      if (!classifyCard(c, day) || esExtra(c) || espera(c)) continue;
+      if (c.dueKind === 'short') { usadas.add(c.noteId); continue; }
+      const a = sale.get(c.noteId), antes = !a || c.dueDay < a.dueDay || c.dueDay === a.dueDay && String(c.id).localeCompare(String(a.id)) < 0;
+      if (!antes) out.add(c.id); else { if (a) out.add(a.id); sale.set(c.noteId, c); }
+    }
+    for (const [nota, c] of sale) if (usadas.has(nota)) out.add(c.id);
+    return out;
+  }
 
   /** Los ajustes con los que se reparten las nuevas de ese día. */
   const ajustes = (dia = hoy()) => ajustesDelDia(cache.settings, dia, { esHoy: dia === hoy(), techo: conTecho, hechas: empezadasHoy });
@@ -63,7 +93,7 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false }) {
   // ----- Los números. Iguales en la biblioteca y al estudiar (2/12): azul = nuevas que tocan hoy; rojo = en aprendizaje que vencen hoy (incluidas las de
   // 15 min); verde = repasos que vencen hoy o atrasados. ids: los mazos que se cuentan. filtro(c): solo esas tarjetas. -----
   function cuentas(ids, filtro) {
-    const day = hoy(), rest = descanso() && !ampliada(), out = { new: 0, learning: 0, review: 0 }, tz = cache.settings.timezone, pd = mazosDelPlan();
+    const day = hoy(), rest = descanso() && !ampliada(), out = { new: 0, learning: 0, review: 0 }, tz = cache.settings.timezone, pd = mazosDelPlan(), hermanas = hermanasQueEsperan(day);
     for (const c of cache.cards) {
       if (!ids.has(c.deckId) || c.conflict || filtro && !filtro(c)) continue;
       const k = classifyCard(c, day); if (!k) continue;
@@ -71,7 +101,7 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false }) {
       // Las de pasos cortos (10-15 min) cuentan por el día de su vencimiento aunque no tengan dueDay (las importadas de Anki
       // en aprendizaje no lo traían): si no, al pulsar «Otra vez» el rojo subía en 1 aunque la tarjeta ya era roja (3/12).
       const due = c.dueKind === 'short' ? (c.dueAt ? localDayKey(c.dueAt, tz) : c.dueDay || day) : c.dueDay;
-      if (due && due <= day && !espera(c)) out[k]++;
+      if (due && due <= day && !espera(c) && !hermanas.has(c.id)) out[k]++;
     }
     const lim = ajustes(day).globalNewLimit;
     if (lim != null && !rest) out.new = cupo(day) != null ? parteDelCupo(ids, day, lim, pd, out.new) : parteDelLimite(ids, day, lim, out.new);

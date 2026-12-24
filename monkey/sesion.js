@@ -74,8 +74,9 @@ export function crearSesion({ cache, base, reglas }) {
   // Tareas de tarjetas que han cambiado de mazo sin pasar por mudar() (en otro dispositivo o antes del 17/12): van al mazo de su tarjeta. Si no,
   // una tarjeta ya pasada a una extensión sin enchufar seguía saliendo al estudiar el mazo.
   async function recolocar() {
-    const mazo = new Map(cache.cards.map(c => [c.id, c.deckId])), mal = (await leer()).filter(t => (t.status === 'pending' || t.status === 'waiting') && mazo.has(t.cardId) && mazo.get(t.cardId) !== t.deckId);
+    const todas = await leer(), mazo = new Map(cache.cards.map(c => [c.id, c.deckId])), mal = todas.filter(t => (t.status === 'pending' || t.status === 'waiting') && mazo.has(t.cardId) && mazo.get(t.cardId) !== t.deckId);
     for (const t of mal) t.deckId = mazo.get(t.cardId);
+    for (const t of todas) if (t.kind === 'extra' && t.status === 'pending') reglas.noEsperar({ id: t.cardId });   // los extras pedidos antes de recargar siguen contando
     await escribe(mal);
   }
 
