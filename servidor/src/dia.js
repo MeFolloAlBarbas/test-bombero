@@ -31,6 +31,16 @@ async function sinCuentaHoy(db, fecha, hora) {
   sueltas = { clave, db, x: { hoy: fecha, nuevo: hay ? { dia: fecha, ids, banco } : null } }; return sueltas.x;
 }
 
+// Intervención de las 20:00 (24/12/2026): cuatro decisiones con dibujos en vez de una pregunta (q.iv). Solo cuenta como acierto si las cuatro están bien. Se guardan
+// una a una: la solución y el dibujo de cada una salen de aquí después de contestarla. `escenas`: n 0-15, los dibujos (cada cuatro, el del enunciado y los de las
+// tres opciones), y n 16, los textos; todo en gzip y base64. Los carga el repo de datos, solo los de los días del calendario.
+async function escenas(db, id, ns) {
+  const r = (await db.prepare('SELECT n, j FROM escenas WHERE id = ?1 AND n IN (SELECT value FROM json_each(?2))').bind(id, JSON.stringify(ns)).all()).results;
+  if (r.length !== ns.length) throw new Fallo(404, 'No se encuentra la intervención.');
+  const abre = j => new Response(new Blob([Uint8Array.from(atob(j), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+  return new Map(await Promise.all(r.map(async x => [x.n, await abre(x.j)])));
+}
+
 export async function atenderDia(req, env, { fecha, hora, ahora, responder }) {
   const Dia = globalThis.Dia;   // dia.js de la web, que carga index.js
   try {
@@ -110,6 +120,7 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder }) {
       if (!Number.isInteger(h)) throw new Fallo(400, 'Falta la hora.');
       if (b.dia !== fecha) throw new Fallo(409, 'Este día ya ha terminado: la pregunta solo se podía responder ese día.');
       const q = await hueco(h);
+      if (q.iv && (o !== null || await db.prepare('SELECT 1 AS si FROM dia_pasos WHERE pid = ?1 AND dia = ?2 AND hora = ?3 LIMIT 1').bind(pid, fecha, h).first())) throw new Fallo(409, o === null ? 'Ya la has empezado: no se puede dejar en blanco.' : 'Recarga la página para ver la intervención.');   // la web de antes la enseñaría como una pregunta normal
       if (!(o === null || (Number.isInteger(o) && o >= 0 && o <= (q.o4 ? 3 : 2)))) throw new Fallo(400, 'Respuesta no válida.');
       if (b.id != null && b.id !== q.id) throw new Fallo(409, 'Esta pregunta ha cambiado. Vuelve a abrirla.');   // otro dispositivo de una cuenta nueva, aún con las de todos
       const ya = await mia(h);
@@ -122,12 +133,40 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder }) {
       return responder({ e, sol: sol(q) });
     }
 
+    // Una decisión de la intervención: sin `o`, por dónde va. Con el primer fallo ya queda respondida (fallada), para que dejarla a medias no la salve; se puede acabar igual.
+    if (ruta === '/paso') {
+      const h = b.hora, o = b.o ?? null;
+      if (!Number.isInteger(h) || !(o === null || [0, 1, 2].includes(o))) throw new Fallo(400, 'Datos no válidos.');
+      if (b.dia !== fecha) throw new Fallo(409, 'Este día ya ha terminado: la pregunta solo se podía responder ese día.');
+      const q = await hueco(h); if (!q.iv || b.id !== q.id) throw new Fallo(409, 'Esta pregunta ha cambiado. Vuelve a abrirla.');
+      const dados = async () => (await db.prepare('SELECT n, a FROM dia_pasos WHERE pid = ?1 AND dia = ?2 AND hora = ?3 ORDER BY n').bind(pid, fecha, h).all()).results.map(x => x.a);
+      const ya = await mia(h); let A = await dados();
+      if (ya && (ya.a === null || A.length === 4)) return responder({ ya: true, e: entrada(ya), sol: sol(q) });
+      const T = (await escenas(db, q.id, [16])).get(16), n = A.length, r = {};
+      if (o !== null) {
+        if (b.n !== n) throw new Fallo(409, 'Esa decisión ya está tomada en otro dispositivo.');
+        await db.prepare('INSERT INTO dia_pasos (pid, dia, hora, n, a) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT DO NOTHING').bind(pid, fecha, h, n, o).run();
+        A = await dados(); if (A[n] !== o) throw new Fallo(409, 'Esa decisión ya está tomada en otro dispositivo.');
+        const mal = A.some((a, i) => a !== T[i].c);
+        if (mal || A.length === 4) {
+          await db.prepare('INSERT INTO dia_resp (pid, dia, hora, id, a, esc, t) VALUES (?1, ?2, ?3, ?4, ?5, 0, ?6) ON CONFLICT DO NOTHING').bind(pid, fecha, h, q.id, mal ? 1 : 0, ahora).run();
+          r.e = entrada(await mia(h)); r.sol = sol(q);
+        }
+        const { c, x, y, f } = T[n]; r.hecha = { o, c, x, y, f };
+      }
+      const s = A.length, E = await escenas(db, q.id, [...(o === null ? [] : [4 * n + 1 + o]), ...(s < 4 ? [4 * s] : [])]);
+      if (r.hecha) r.hecha.dib = E.get(4 * n + 1 + o);
+      if (s < 4) r.sig = { n: s, a: T[s].a, o: T[s].o, dib: E.get(4 * s) };
+      return responder({ ...r, bien: A.map((a, i) => a === T[i].c) });
+    }
+
     // Escudo o 50/50 en una hora de hoy aún sin responder. Uno por hora; quedan los ganados en la tirada menos los gastados.
     if (ruta === '/comodin') {
       const h = b.hora, t = b.t, n = b.n === 4 ? 4 : 3;
       if (!Number.isInteger(h) || !['esc', 'f50'].includes(t)) throw new Fallo(400, 'Datos no válidos.');
       if (b.dia !== fecha) throw new Fallo(409, 'Este día ya ha terminado.');
       const q = await hueco(h);
+      if (q.iv) throw new Fallo(409, 'En la intervención no valen comodines.');
       if (await mia(h)) throw new Fallo(409, 'Esa pregunta ya está respondida.');
       const g = await db.prepare('SELECT t, x FROM dia_gasto WHERE pid = ?1 AND k = ?2').bind(pid, k(h)).first();
       if (g) { if (g.t !== t) throw new Fallo(409, 'En esa pregunta ya has usado un comodín.'); return responder({ t, ...(g.x && { x: JSON.parse(g.x) }) }); }

@@ -73,6 +73,9 @@ CREATE TABLE IF NOT EXISTS dia_resp (pid TEXT NOT NULL, dia TEXT NOT NULL, hora 
 CREATE INDEX IF NOT EXISTS dia_resp_dia ON dia_resp (dia);
 CREATE INDEX IF NOT EXISTS dia_resp_pid ON dia_resp (pid, dia);   -- /dia/mias: solo las filas de esa persona
 CREATE TABLE IF NOT EXISTS dia_historia (pid TEXT PRIMARY KEY, t INTEGER NOT NULL);   -- /dia/historia, una vez por persona
+-- Intervención de las 20:00 (24/12/2026): escenas, los dibujos y textos de cada una (los carga el repo de datos); dia_pasos, las decisiones de cada persona.
+CREATE TABLE IF NOT EXISTS escenas (id INTEGER NOT NULL, n INTEGER NOT NULL, j TEXT NOT NULL, PRIMARY KEY (id, n));
+CREATE TABLE IF NOT EXISTS dia_pasos (pid TEXT NOT NULL, dia TEXT NOT NULL, hora INTEGER NOT NULL, n INTEGER NOT NULL, a INTEGER NOT NULL, PRIMARY KEY (pid, dia, hora, n));
 CREATE TABLE IF NOT EXISTS dia_tir (pid TEXT NOT NULL, dia TEXT NOT NULL, r TEXT NOT NULL, PRIMARY KEY (pid, dia));
 CREATE TABLE IF NOT EXISTS dia_gasto (pid TEXT NOT NULL, k TEXT NOT NULL, t TEXT NOT NULL, x TEXT, PRIMARY KEY (pid, k));
 CREATE TABLE IF NOT EXISTS dia_traspaso (pid TEXT PRIMARY KEY, t INTEGER NOT NULL);

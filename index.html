@@ -2080,7 +2080,7 @@ function pintaHora(k,h,dir){const ov=document.getElementById('hv');if(!ov)return
   const CHL='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',CHR='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
   const hj=ov.querySelector('.hv-hoja');hj.setAttribute('aria-label',`Pregunta de las ${hlab(h)}`);
   hj.innerHTML=`<div class="hv-top"><span class="hv-h">${k===madrid().key?'':diaCorto(k)+' · '}${hlab(h)}</span><span class="hv-tag">${esc(q.t)}</span><span class="hv-res ${cls}">${res}</span>${bmBtn(q.id)}<button type="button" class="hv-x" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-  <div class="hv-c${dir&&dir!==2?(dir<0?' ent-d':' ent-i'):''}"><p class="enun">${esc(q.q)}</p>${qimg(q)}${(de.sab&&q.o4?[0,1,2,3]:[0,1,2]).map(o=>`<div class="op rv ${o===q.c?'okc':o===ch&&!Dia.sinSolucion(q)?'koc':''}" data-o="${o}"><span class="ot">${esc(OT(q,o))}${o===ch?tuError(q,o):''}</span></div>`).join('')}
+  <div class="hv-c${dir&&dir!==2?(dir<0?' ent-d':' ent-i'):''}"><p class="enun">${esc(q.q)}</p>${qimg(q)}${(q.iv?[]:de.sab&&q.o4?[0,1,2,3]:[0,1,2]).map(o=>`<div class="op rv ${o===q.c?'okc':o===ch&&!Dia.sinSolucion(q)?'koc':''}" data-o="${o}"><span class="ot">${esc(OT(q,o))}${o===ch?tuError(q,o):''}</span></div>`).join('')}
   <div class="hv-ex">${expl(q)}</div></div>
   <div class="hv-nav"><button type="button" class="hv-pv" aria-label="Pregunta anterior"${pv?'':' disabled'}>${CHL}</button><ol class="tira mini" aria-hidden="true">${hs.map((x,i)=>`<li class="${rs[i]==='no'?'fu':rs[i]}${x===h?' sel':''}"><i></i></li>`).join('')}</ol><button type="button" class="hv-nx" aria-label="Pregunta siguiente"${nx?'':' disabled'}>${CHR}</button></div>`;
   hj.querySelector('.hv-x').onclick=()=>ov._cerrar();
@@ -2239,7 +2239,7 @@ function day(k){
     if(locked)return `<div class="slot lk" data-r="lk"><div class="sh">${head}</div></div>`;
     if(today&&!s.done)return `<div class="slot" data-r="pd"><div class="sh">${head}</div></div>`;
     return `<details class="slot" data-q="${q.id}" data-r="${cls}" id="h${h}"><summary class="sh">${head}</summary><div class="qhead2"><p class="sq" style="margin:0">${esc(q.t)}</p>${bmBtn(q.id)}</div><p class="enun">${esc(q.q)}</p>${qimg(q)}
-      ${de.sab?`<div style="margin:0 0 12px">${avCom('chulito',`Chulito de <b>${esc(de.sab)}</b>`,'Tenía 4 opciones')}</div>`:''}${(()=>{const ch=s.a!==null&&s.a!==undefined?s.a:de.wa;return (de.sab&&q.o4?[0,1,2,3]:[0,1,2]).map(o=>`<div class="op rv ${o===q.c?'okc':o===ch&&!Dia.sinSolucion(q)?'koc':''}" data-o="${o}"><span class="ot">${esc(OT(q,o))}${o===ch?tuError(q,o):''}</span></div>`).join('')})()}${expl(q)}</details>`;
+      ${de.sab?`<div style="margin:0 0 12px">${avCom('chulito',`Chulito de <b>${esc(de.sab)}</b>`,'Tenía 4 opciones')}</div>`:''}${(()=>{const ch=s.a!==null&&s.a!==undefined?s.a:de.wa;return (q.iv?[]:de.sab&&q.o4?[0,1,2,3]:[0,1,2]).map(o=>`<div class="op rv ${o===q.c?'okc':o===ch&&!Dia.sinSolucion(q)?'koc':''}" data-o="${o}"><span class="ot">${esc(OT(q,o))}${o===ch?tuError(q,o):''}</span></div>`).join('')})()}${expl(q)}</details>`;
   }).join('');
   const rs=dayRes(k),nOk=rs.filter(x=>x==='ok').length,nKo=rs.filter(x=>x==='ko').length,nBl=rs.filter(x=>x==='bl').length,prev=diaVecino(k,-1),next=diaVecino(k,1),nt=netaDay(k);
   const CH=d=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d<0?'m15 18-6-6 6-6':'m9 18 6-6-6-6'}"/></svg>`;
@@ -3065,9 +3065,19 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-te]'
   catch(x){aviso(x.estado?x.message:'Sin conexión: inténtalo en un momento')}
   finally{b.ariaBusy='false'}});
 
+// La intervención de las 20:00 (24/12): cuatro decisiones con dibujos en vez de una pregunta. La pantalla, en intervencion.js.
+async function intervencion(q){const r=run,{k,h}=r.ctx,sigue=()=>run===r;let antes=null,ent=null;app.innerHTML=esq('Cargando la intervención…');
+  try{const m=await import('./intervencion.js?v='+APPV);if(!sigue())return;
+    await m.abrir({app,esc,q,sigue,aviso,pinta:paint,blanco:()=>answer(null),api:d=>diaApi('/paso',{dia:k,hora:h,id:q.id,...d}),
+      guarda:(e,sol)=>{SOLUCIONES.poner({[q.id]:sol});Object.assign(q,sol);if((S.daily[k]||{})[h])return;antes=cartasHay()?miNivel():null;ent=e;S.daily[k]=Object.assign({},S.daily[k],{[h]:e});record(q,e.a===q.c);save();flushCloud()},
+      ya:x=>{SOLUCIONES.poner({[q.id]:x.sol});Object.assign(q,x.sol);S.daily[k]=Object.assign({},S.daily[k],{[h]:x.e});save();aviso('Ya la respondiste en otro dispositivo');go('dia-'+k)},
+      resultado:ok=>{setTimeout(()=>{if(!sigue())return;if(ent)subeNivel(antes,document.getElementById('itvR'));fiesta(k)},300);return `<p class="res" id="itvR" role="status" style="color:var(${ok?'--okt':'--kot'});margin-bottom:14px">${ok?'+1 neta':'−0,33 netas'}</p>${q.porque}`},
+      acaba:()=>pending()?'Siguiente pregunta':'Continuar',sale:()=>location.hash==='#inicio'||!location.hash||location.hash==='#hoy'?home():go('inicio')})}
+  catch(e){console.error(e);if(sigue()){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir. Comprueba tu conexión.</p><button type="button" class="go">Volver a intentarlo</button>';app.querySelector('.go').onclick=()=>intervencion(q)}}}
 function show(){
   window.scrollTo(0,0);
   const {q,ord}=run.qs[run.i];
+  if(q.iv&&run.mode==='dia'&&run.ctx)return intervencion(q);
   app.innerHTML=`
   <div class="qhead2"><p class="meta">${esc(q.t)}${q.d==='difícil'?`<span class="chip">${run.mode==='dia'&&run.ctx&&run.ctx.h===20?'Máxima dificultad':'Difícil'}</span>`:''}</p>${notaBtn(q)}<button class="bm${guardada(q.id)?' on':''}" id="bmk" aria-label="Guardar pregunta">${guardada(q.id)?'<span>Guardada</span>':''}${BMSVG}</button></div>
   <p class="enun">${esc(q.q)}</p>${qimg(q)}
@@ -3202,7 +3212,7 @@ async function traeNotas(){if(NOTAS||traeNotas.va||!soyDueno())return;traeNotas.
   NOTAS=m.crear({api:(r,d)=>servidorApi(r,d,'Las notas no responden ahora.'),aviso,esc,leer:()=>{try{return JSON.parse(lsGet(clave))}catch(e){return null}},guardar:x=>lsSet(clave,JSON.stringify(x)),
     contexto:id=>{if(id.startsWith('c:'))return window.MonkeyTarjeta?.(id.slice(2));const q=QNOTA[id.slice(2)]||byId(+id.slice(2));return q?{ref:`Pregunta ${q.id} · ${q.t}`,ctx:[q.q,...(q.o||[]).map((o,i)=>'ABC'[i]+') '+o+(i===q.c?' ✓':''))].join('\n')}:null}})}catch(e){}traeNotas.va=0}
 window.MonkeyNotas={boton:id=>soyDueno()?`<button type="button" class="nt-lapiz${NOTAS?.tiene('c:'+id)?' on':''}" data-nota="c:${id}" aria-label="Apuntar qué mejorar">${LAPIZ}</button>`:''};
-function bmBtn(id){return notaBtn(byId(id))+`<button class="bm${guardada(id)?' on':''}" data-bm="${id}" aria-label="Guardar pregunta">${guardada(id)?'<span>Guardada</span>':''}${BMSVG}</button>`}
+function bmBtn(id){if(byId(id)?.iv)return '';return notaBtn(byId(id))+`<button class="bm${guardada(id)?' on':''}" data-bm="${id}" aria-label="Guardar pregunta">${guardada(id)?'<span>Guardada</span>':''}${BMSVG}</button>`}
 function bmClick(bk,id){if(guardada(id)){confirmarQuitar(()=>{toggleGuardar(id);bk.classList.remove('on');bk.innerHTML=BMSVG;aviso('Quitada de Guardadas')});return}
   if(DUELOS[dueloClave()]?.gratis()&&guardadaHoy()){aviso('Hoy ya has guardado una. Mañana podrás guardar otra.');return}   // quien no paga, una al día (Pedro, 24/12); lo guardado se queda
   const on=toggleGuardar(id);bk.classList.toggle('on',on);bk.innerHTML=(on?'<span>Guardada</span>':'')+BMSVG;if(on){bk.classList.remove('pop');void bk.offsetWidth;bk.classList.add('pop')}aviso(on?'Guardada en Repaso':'Quitada de Guardadas')}
