@@ -3218,7 +3218,7 @@ async function votosEn(els,qid){
   els.forEach(el=>{if(el.querySelector('.vpc'))return;const o=+el.dataset.o,p=Math.round((v['o'+o]||0)*100/tot);
     const tx=el.innerHTML;el.innerHTML=`<span class="vbar"></span><span class="vt">${tx}</span><span class="vpc" data-p="${p}">0 %</span>`;el.classList.add('vot');
     requestAnimationFrame(()=>requestAnimationFrame(()=>{el.querySelector('.vbar').style.width=p+'%'}))});
-  const t0=performance.now();(function cuenta(t){const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);
+  const t0=performance.now();(function cuenta(t){const k=Math.min(1,Math.max(0,t-t0)/900),e=1-Math.pow(1-k,3);   // el primer fotograma puede ser anterior a t0
     els.forEach(el=>{const s=el.querySelector('.vpc');if(s)s.textContent=Math.round(s.dataset.p*e)+' %'});if(k<1)requestAnimationFrame(cuenta)})(t0);
 }
 function paint(el,k){
