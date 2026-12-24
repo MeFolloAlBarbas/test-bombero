@@ -14,6 +14,14 @@ test('el cupo es el número del plan; sin plan o en día de descanso, no hay cup
   assert.equal(cupo({globalNewLimit:30,week:semana},LUNES),null);
 });
 
+test('quien empieza mañana no tiene nuevas hoy, con plan o sin él; ese día, las suyas',()=>{
+  const MARTES='2026-12-22',con={loadPlan:plan,globalNewLimit:30,week:semana,empieza:MARTES},sin={globalNewLimit:null,week:semana,empieza:MARTES};
+  assert.equal(cupo(con,LUNES),0);assert.equal(ajustesDelDia(con,LUNES,{esHoy:true}).globalNewLimit,0);
+  assert.equal(cupo(sin,LUNES),0);assert.equal(ajustesDelDia(sin,LUNES,{esHoy:true}).globalNewLimit,0,'sin plan tampoco salen todas');
+  assert.equal(cupo(con,MARTES),30);assert.equal(cupo(sin,MARTES),null);
+  assert.equal(cupo(con,DOMINGO),null,'el descanso manda');
+});
+
 test('ajustes del día: con plan, su número; sin plan ni límite, el techo de hoy; si no, los mismos ajustes',()=>{
   const con={loadPlan:plan,globalNewLimit:30,week:semana};let pedido=0;
   assert.equal(ajustesDelDia(con,LUNES,{esHoy:true,techo:()=>{pedido++;return {nuevas:5};}}).globalNewLimit,30);

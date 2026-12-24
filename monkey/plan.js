@@ -9,8 +9,9 @@ import {effectiveFactor,diasDeEstudio} from './core.js?v=1';
 /** El plan vigente (v3) o null. */
 export const planFijo = ajustes => ajustes?.loadPlan?.v === 3 ? ajustes.loadPlan : null;
 
-/** Nuevas que tocan ese día según el plan (null: sin plan o día de descanso). */
+/** Nuevas que tocan ese día según el plan (null: sin plan o día de descanso). Antes del día elegido para empezar («empieza»), ninguna, haya plan o no. */
 export function cupo(ajustes, dia) {
+  if (ajustes.empieza > dia && effectiveFactor(dia, ajustes.week) > 0) return 0;
   const n = ajustes.globalNewLimit;
   return planFijo(ajustes) && n != null && effectiveFactor(dia, ajustes.week) > 0 ? n : null;
 }

@@ -37,7 +37,7 @@ const COUNTERS=['reviewCount','lapses','reviewFailures','totalResponses','totalA
 const TIMES=['dueAt','lastAnsweredAt','firstAnsweredAt','introducedAt','deshechaEn'];   // deshechaEn: cuándo se reinició o se volvió atrás a propósito (comprobar.js)
 const DEFAULTS={phase:'new',nominalInterval:0,dueAt:0,dueKind:'new',sourceReviewCount:0,monkeyReviewCount:0,monkeyAgain:0,monkeyHard:0,monkeyGood:0,monkeyLapses:0,monkeyScoreSum:0,reviewCount:0,lapses:0,reviewFailures:0,totalResponses:0,totalAgain:0,totalHard:0,totalGood:0,scoreSum:0};
 const LOCAL_ONLY=new Set(['revision','plannedDay','previousPlannedDay','planDateChangedAt','monkeyHistory','orphan','conflict','generation','key','deckPath','deckName','recentHistory']);
-const SETTINGS_KEYS=['week','weekAt','globalNewLimit','minimumNewWithBacklog','cardTheme','timezone','calendarConfigVersion','calendarMode','maxInterval','scheduler','schedulerChosen','fsrsMaxInterval','desiredRetention','loadPlan','examDate','minutosDia','tarjetasDia','techoDia'];
+const SETTINGS_KEYS=['week','weekAt','globalNewLimit','minimumNewWithBacklog','cardTheme','timezone','calendarConfigVersion','calendarMode','maxInterval','scheduler','schedulerChosen','fsrsMaxInterval','desiredRetention','loadPlan','examDate','minutosDia','tarjetasDia','techoDia','empieza'];
 // En la nube, envíos de ≤ 100 KB (19/12): el servidor gratuito tiene 10 ms de procesador por petición y uno de 700 KB no le daba
 // tiempo a leerlo (el navegador lo veía como «sin conexión»). Reenviar todo de golpe, como tras una versión nueva, va en varios.
 const ENVIO_NUBE=100_000;
@@ -71,7 +71,7 @@ export const NUEVA=Object.freeze({nv:1});
 export function deckState(d){const x={};for(const [k,v] of Object.entries(d))if(!['children','revision','generation','key','id'].includes(k))x[k]=v;if(d.extOf)x.extOn=d.extOn?1:0;return clean(x);}
 export function noteState(n){const x={};for(const [k,v] of Object.entries(n))if(!['revision','generation','key','id'].includes(k))x[k]=v;return clean(x);}
 // El método de estudio solo cambia si el otro dispositivo lo trae (uno con versión vieja no lo borra).
-const KEEP_IF_MISSING=new Set(['weekAt','techoDia','scheduler','schedulerChosen','fsrsMaxInterval','desiredRetention','maxInterval','calendarMode']);
+const KEEP_IF_MISSING=new Set(['empieza','weekAt','techoDia','scheduler','schedulerChosen','fsrsMaxInterval','desiredRetention','maxInterval','calendarMode']);
 // Historial completo, como el de Anki (19/12): las respuestas de este dispositivo agrupadas por día (r:día:dispositivo), para que una
 // copia de cualquier dispositivo lleve las de todos y se pueda rehacer el estado de una tarjeta. Una fila por día, no una por respuesta:
 // en la nube, estudiar un día entero añade una sola fila. Cada respuesta: [tarjeta, hora, nota, fase a la que pasa, intervalo, día que toca,

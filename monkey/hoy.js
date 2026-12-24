@@ -17,6 +17,8 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false }) {
   const empezadasHoy = () => { const dia = hoy(); return cache.cards.filter(c => empezada(c, dia)).length; };
   /** Nuevas que tocan ese día según el plan (null: sin plan o día de descanso). */
   const cupo = (dia = hoy()) => cupoDelPlan(cache.settings, dia);
+  /** El día elegido para empezar, si aún no ha llegado (null: ya ha empezado). */
+  const empiezaEl = () => cache.settings.empieza > hoy() ? cache.settings.empieza : null;
   const cupoLleno = () => { const q = cupo(); return q != null && empezadasHoy() >= q; };
   /** Nuevas al día de un mazo, si la persona se las ha puesto. */
   const limiteDeMazo = d => d?.newLimitUser ? d.newLimit ?? null : null;
@@ -126,5 +128,5 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false }) {
     return Math.min(quedan, n);
   }
 
-  return { hoy, plan, descanso, empezada, empezadasHoy, cupo, cupoLleno, limiteDeMazo, limiteFijo, todasLasNuevas, mazos, mazosDelPlan, ajustes, esperan, espera, noEsperar, hermanas: () => hermanasQueEsperan(hoy()), planDeHoy, repartirNuevas, cuentas, azules: ids => cuentas(ids).new };
+  return { hoy, plan, descanso, empezada, empezadasHoy, cupo, empiezaEl, cupoLleno, limiteDeMazo, limiteFijo, todasLasNuevas, mazos, mazosDelPlan, ajustes, esperan, espera, noEsperar, hermanas: () => hermanasQueEsperan(hoy()), planDeHoy, repartirNuevas, cuentas, azules: ids => cuentas(ids).new };
 }

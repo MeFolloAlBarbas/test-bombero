@@ -29,7 +29,7 @@ test('el resumen del día solo enseña aciertos y minutos si todo se ha respondi
   assert.match(pinta(0),/aciertos/);assert.match(pinta(348),/357/);assert.doesNotMatch(pinta(348),/aciertos|min</);});
 test('al acabar, lo que queda dice cuántas, para cuándo y por qué',()=>{
   const pinta=(n,{week={},techo=null,her=true}={})=>{const extras=Array.from({length:n},(_,i)=>({id:'k'+i})),ids=new Set(extras.map(c=>c.id)),cache={settings:{...ajustes,week:{...ajustes.week,...week},techoDia:800}};
-    return new Function('cache','sesion','deHoy','dayNumber','shiftEffective',`const todayKey=()=>'${HOY}';${trozo('function extrasHTML(')}return extrasHTML();`)(cache,{extras},{esperan:()=>techo&&ids,hermanas:()=>her?ids:new Set()},dayNumber,shiftEffective).replace(/<[^>]+>/g,'|').replace(/\|+/g,'|');};
+    return new Function('cache','sesion','deHoy','dayNumber','shiftEffective',`const todayKey=()=>'${HOY}';${trozo('const diaDicho=')}${trozo('function extrasHTML(')}return extrasHTML();`)(cache,{extras},{esperan:()=>techo&&ids,hermanas:()=>her?ids:new Set()},dayNumber,shiftEffective).replace(/<[^>]+>/g,'|').replace(/\|+/g,'|');};
   assert.equal(pinta(0),'');assert.equal(pinta(8),'|Quedan 8 para mañana|Hoy ya has visto su pareja|Hacerlas ahora|');
   assert.equal(pinta(1,{week:{4:0}}),'|Queda 1 para el viernes|Hoy ya has visto su pareja|Hacerla ahora|','el jueves es de descanso');
   assert.equal(pinta(5,{her:false}),'|Quedan 5 para mañana|Hacerlas ahora|');
