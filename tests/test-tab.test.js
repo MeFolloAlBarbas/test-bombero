@@ -45,7 +45,7 @@ test('puntos de la carta: por día y sin perder nada entre dispositivos',()=>{
 // ---- Servidor
 const sq=new DatabaseSync(':memory:');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
 const num=(s,a)=>Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(m=>m[1]))].map(n=>[`?${n}`,a[n-1]]));
-const prep=s=>({s,a:[],bind(...a){return {...this,a}},async all(){return {results:sq.prepare(this.s).all(num(this.s,this.a))}},async first(){return sq.prepare(this.s).get(num(this.s,this.a))??null},async run(){return sq.prepare(this.s).run(num(this.s,this.a))}});
+const prep=s=>({s,a:[],bind(...a){return {...this,a}},async all(){return {results:sq.prepare(this.s).all(num(this.s,this.a))}},async first(){return sq.prepare(this.s).get(num(this.s,this.a))??null},async run(){const r=sq.prepare(this.s).run(num(this.s,this.a));return {...r,meta:{changes:Number(r.changes)}}}});
 const env={DB:{prepare:prep}},AHORA=Date.UTC(2026,11,18,11),DIA=864e5;
 let id=0;const pon=x=>{id++;sq.prepare('INSERT INTO preguntas VALUES (?,?)').run(id,JSON.stringify({id,d:'normal',q:`P${id}`,o:['a','b','c'],c:id%3,o4:'d',que:'',porque:'',ojo:'',rec:'',f:'',src:{m:'x'},dt:['z'],...x}));return id;};
 for(const t of TEMAS)for(let k=0;k<30;k++)pon({t});
@@ -221,6 +221,10 @@ test('Hoy de la Comunidad de Madrid: solo el dueño; las 12 elegidas el primer d
   assert.equal((await G(1,LUN)).s,403);const a=await G(9,LUN);assert.deepEqual(a.ids,[...B.slice(0,4),...Array(8).fill(null)]);assert.equal(a.banco.length,4);for(const q of a.banco)for(const k of ['c','porque','rec','fallo','src'])assert.equal(k in q,false,k);
   const dia='2026-12-28';assert.equal((await P(9,LUN,{dia,hora:13,o:1})).s,403);assert.equal((await P(9,LUN,{dia:'2026-12-27',hora:9,o:1})).s,409);assert.equal((await P(9,LUN,{dia,hora:9,o:4})).s,400);assert.equal((await P(9,LUN,{dia,hora:21,o:1})).s,400);assert.equal((await P(1,LUN,{dia,hora:9,o:1})).s,403);
   const x=await P(9,LUN,{dia,hora:9,o:1});assert.deepEqual([x.e.a,x.q.c,x.q.porque],[1,1,'X']);const y=await P(9,LUN,{dia,hora:9,o:0});assert.deepEqual([y.ya,y.e.a],[true,1]);await P(9,LUN,{dia,hora:10,o:3});await P(9,LUN,{dia,hora:11,o:null});
+  // Porcentajes: se cuenta una vez cada respuesta (la repetida y la en blanco, no) y solo salen desde 20, y solo en lo respondido.
+  const cuenta=id=>{const v=sq.prepare('SELECT o0,o1,o2,o3 FROM bcm_dia_conteo WHERE id=?').get(id);return v&&Object.values(v)};assert.deepEqual([B[0],B[1],B[2]].map(cuenta),[[0,1,0,0],[0,0,0,1],undefined]);assert.equal('votos' in x.q,false);
+  sq.prepare('UPDATE bcm_dia_conteo SET o0=18 WHERE id=?').run(B[0]);assert.equal('votos' in (await G(9,LUN)).banco[0],false,'con 19, no');sq.prepare('UPDATE bcm_dia_conteo SET o0=19 WHERE id=?').run(B[0]);sq.prepare('INSERT INTO bcm_dia_conteo VALUES (?,9,9,9,9)').run(B[3]);
+  const vo=(await G(9,LUN)).banco;assert.deepEqual(vo.find(q=>q.id===B[0]).votos,[19,1,0,0]);assert.equal('votos' in vo.find(q=>q.id===B[3]),false,'sin responder, nunca');
   const b=await G(9,LUN);assert.deepEqual(Object.values(b.e).map(e=>e.a),[1,3,null]);assert.equal(b.banco.find(q=>q.id===B[0]).c,1);assert.equal('c' in b.banco.find(q=>q.id===B[3]),false);
   assert.deepEqual((await G(9,LUN,'/test/ranking')).filas.find(f=>f.id==='p9').w['2026-12-28'],{neta:.67,resp:2,ok:1});
   assert.equal(JSON.parse(sq.prepare("SELECT j FROM test_vistas WHERE pid='p9'").get().j)[B[0]][0],1);assert.ok(sq.prepare("SELECT j FROM test_duelo WHERE pid='p9' AND opo='bcm'").get().j.includes(String(B[1])),'el fallo va al duelo');

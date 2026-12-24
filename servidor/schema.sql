@@ -85,6 +85,8 @@ CREATE TABLE IF NOT EXISTS dia_nuevo (pid TEXT PRIMARY KEY, dia TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS bcm_plan (fecha TEXT PRIMARY KEY, ids TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS bcm_dia_resp (dia TEXT NOT NULL, pid TEXT NOT NULL, hora INTEGER NOT NULL, id INTEGER NOT NULL, a INTEGER, ok INTEGER, t INTEGER NOT NULL, PRIMARY KEY (dia, pid, hora));
 CREATE TABLE IF NOT EXISTS bcm_dia_nuevo (pid TEXT PRIMARY KEY, dia TEXT NOT NULL);
+-- Cuántos han marcado cada opción de cada pregunta de ese «Hoy», para los porcentajes. Sin saber quién.
+CREATE TABLE IF NOT EXISTS bcm_dia_conteo (id INTEGER PRIMARY KEY, o0 INTEGER NOT NULL DEFAULT 0, o1 INTEGER NOT NULL DEFAULT 0, o2 INTEGER NOT NULL DEFAULT 0, o3 INTEGER NOT NULL DEFAULT 0);
 -- Cartas de evento (22/12/2026): quién ha ganado cada una y su número, por orden de llegada.
 CREATE TABLE IF NOT EXISTS cartas_evento (carta INTEGER NOT NULL, pid TEXT NOT NULL, n INTEGER NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (carta, pid), UNIQUE (carta, n));
 -- Notas del dueño mientras estudia (22/12/2026). id: «q:123» (pregunta), «c:<id>» (tarjeta) o «w:<hora>» (la web); «s:<pid>:<hora>», sugerencia de otra persona. hecha: ya la ha resuelto Claude.

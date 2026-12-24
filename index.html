@@ -1122,7 +1122,7 @@ const OPOS={
   // 12/12 (usuario): Asturias (SEPA, BOPA 11/12/2026, 159 plazas) entra como oposición aparte, igual que Toledo. De momento solo Monkey.
   asturias:{id:'asturias',nombre:'Bombero SEPA Asturias',titulo:'Bombero SEPA Asturias',inicio:'#asturias/monkey',nav:[['#asturias/monkey','Monkey'],['#perfil','Perfil']],admin:false},
   // 23/12 (Pedro): Comunidad de Madrid, con su Test (servidor, opo: 'bcm') y sus mazos. «bcm» porque #comunidad ya es la pestaña de las preguntas de la gente.
-  bcm:{id:'bcm',nombre:'Bombero Comunidad de Madrid',titulo:'Bombero Comunidad de Madrid',inicio:'#bcm/hoy',nav:[['#bcm/hoy','Hoy'],['#bcm/test','Test'],['#bcm/monkey','Monkey'],['#bcm/ranking','Ranking'],['#bcm/comunidad','Comunidad'],['#perfil','Perfil']],admin:false}
+  bcm:{id:'bcm',nombre:'Bombero Comunidad de Madrid',titulo:'Bombero Comunidad de Madrid',inicio:'#bcm/hoy',nav:[['#bcm/hoy','Hoy'],['#bcm/monkey','Monkey'],['#bcm/test','Test'],['#bcm/ranking','Ranking'],['#bcm/comunidad','Comunidad'],['#perfil','Perfil']],admin:false}
 };
 // Oposiciones con espacio propio (rutas #id/..., Monkey con prefijo y sync en monkey/{pid}/opos/{id}).
 const OPO_APARTE=['toledo','asturias','bcm'];
@@ -1638,7 +1638,7 @@ new MutationObserver(M=>{const t=performance.now();for(const m of M)for(const n 
 }).observe(app,{childList:true});
 function paintTabs(){
   const h=location.hash||'#inicio';let cur='#inicio';
-  if(OPOID!=='madrid')cur=oposicion().nav.map(x=>x[0]).find(x=>(/^#bcm\/(psico|duelo)$/.test(h)?'#bcm/test':h)===x)||'';
+  if(OPOID!=='madrid')cur=oposicion().nav.map(x=>x[0]).find(x=>(/^#bcm\/(psico|duelo)$/.test(h)?'#bcm/test':h in PAGT?'#bcm/hoy':h)===x)||'';
   else cur=h.startsWith('#tarjetas')?'#tarjetas':h.startsWith('#ranking')?'#ranking':h.startsWith('#admin')?'#perfil':h==='#perfil'||h==='#comunidad'||h==='#test'?h:'#inicio';
   const antes=document.querySelector('#tabs a[aria-current]');
   document.querySelectorAll('#tabs a,header a[href="#perfil"]').forEach(a=>a.getAttribute('href')===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));const ahora=document.querySelector('#tabs a[aria-current]');
@@ -1775,6 +1775,7 @@ function bcmRender(h){
   if(h==='bcm/ranking'){bcmRanking();return}
   if(h==='bcm/comunidad'){comunidad();return}
   if(h==='bcm/duelo'){duelo();return}
+  if('#'+h in PAGT){paginaTemario();return}
   if(h==='bcm/test'||h==='bcm/psico'){test();return}
   if(h!=='bcm/hoy'){try{window.history.replaceState(null,'','#bcm/hoy')}catch(e){}paintTabs()}
   bcmHoy();
@@ -2643,16 +2644,16 @@ const traeOpen=()=>opVa||=Promise.all([import('./open-pantalla.js?v='+APPV),cssT
 addEventListener('pointerover',e=>{if(e.target.closest?.('a[href="#open"]'))traeOpen().catch(()=>{})},{passive:true});   // al pasar por el enlace ya se va trayendo la pantalla
 // Temario (Pedro, 23/12): una tarjeta en Hoy con los manuales y lo que cambia; dentro se elige. Se abre dentro de la web, como el Open. El texto está
 // en un solo sitio, manuales.html y cambios-temario.html, que siguen valiendo como páginas sueltas para quien tenga el enlace.
-const PAGT={'#manuales':['manuales.html','Manuales'],'#cambios':['cambios-temario.html','Qué cambia']},pagV={};
+const PAGT={'#manuales':['manuales.html','Manuales'],'#cambios':['cambios-temario.html','Qué cambia'],'#bcm/manuales':['manuales-comunidad.html','Manuales'],'#bcm/cambios':['cambios-comunidad.html','Qué cambia']},pagV={},pagsOpo=()=>Object.keys(PAGT).filter(u=>u.startsWith('#bcm/')===(OPOID==='bcm'));
 const CRUZ='<a class="cruz" href="#inicio" aria-label="Cerrar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></a>';
 const traePagina=h=>pagV[h]||=fetch(PAGT[h][0]).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const d=new DOMParser().parseFromString(t,'text/html'),m=d.querySelector('main'),p=d.querySelector('.pie'),s=d.querySelector('.cab small').textContent;
-  p.querySelector('a').remove();p.textContent=p.textContent.replace(/[\s·]+$/,'');if(!p.textContent.trim())p.remove();d.querySelector('.cab').remove();if(h==='#manuales')d.querySelector('.lead').remove();
-  return `${h==='#cambios'?`<small>${esc(s)}</small>`:''}${m.innerHTML.replace(/<(\/?)h2/g,'<$1h3')}`}).catch(e=>{delete pagV[h];throw e});
-addEventListener('pointerover',e=>{const a=e.target.closest?.('a[href="#cambios"],a[href="#manuales"]');if(a)traePagina(a.getAttribute('href')).catch(()=>{})},{passive:true});
-async function paginaTemario(){run=null;homeBtn.hidden=true;const k=location.hash,foco=!!document.activeElement?.closest?.('.cam nav'),cab=CRUZ+`<h2><span data-viaja="t">Temario</span></h2><nav aria-label="Temario">${Object.entries(PAGT).map(([u,x])=>`<a href="${u}"${u===k?' aria-current="page"':''}>${x[1]}</a>`).join('')}</nav>`;let h;
+  p.querySelector('a').remove();p.textContent=p.textContent.replace(/[\s·]+$/,'');if(!p.textContent.trim())p.remove();d.querySelector('.cab').remove();if(h.endsWith('manuales'))d.querySelector('.lead').remove();
+  return `${h.endsWith('cambios')?`<small>${esc(s)}</small>`:''}${m.innerHTML.replace(/<(\/?)h2/g,'<$1h3')}`}).catch(e=>{delete pagV[h];throw e});
+addEventListener('pointerover',e=>{const a=e.target.closest?.('a[href$="cambios"],a[href$="manuales"]');if(a?.getAttribute('href') in PAGT)traePagina(a.getAttribute('href')).catch(()=>{})},{passive:true});
+async function paginaTemario(){run=null;homeBtn.hidden=true;const k=location.hash,foco=!!document.activeElement?.closest?.('.cam nav'),pags=pagsOpo(),cab=(OPOID==='bcm'?CRUZ.replace('#inicio','#bcm/hoy'):CRUZ)+`<h2><span data-viaja="t">Temario</span></h2><nav aria-label="Temario">${pags.map(u=>`<a href="${u}"${u===k?' aria-current="page"':''}>${PAGT[u][1]}</a>`).join('')}</nav>`;let h;
   if(!app.querySelector('.cam')){app.innerHTML=`<section class="cam">${cab}</section>`;scrollTo(0,0)}
   try{h=await traePagina(k)}catch(e){if(location.hash===k){app.innerHTML=`<section class="cam">${cab}<p class="empty" role="alert">No se ha podido abrir. Comprueba la conexión.</p><button type="button" class="go" id="camOtra">Volver a intentarlo</button></section>`;document.getElementById('camOtra').onclick=paginaTemario}return}
-  if(location.hash!==k)return;app.innerHTML=`<section class="cam">${cab}${h}</section>`;if(foco){app.querySelector('.cam nav [aria-current]').focus({preventScroll:true});for(const x of app.querySelectorAll('.cam>nav~*'))entra(x,Object.keys(PAGT).indexOf(k)?28:-28)}llegaViaje(app,app.querySelectorAll('.cam>:not(h2)'))}
+  if(location.hash!==k)return;app.innerHTML=`<section class="cam">${cab}${h}</section>`;if(foco){app.querySelector('.cam nav [aria-current]').focus({preventScroll:true});for(const x of app.querySelectorAll('.cam>nav~*'))entra(x,pags.indexOf(k)?28:-28)}llegaViaje(app,app.querySelectorAll('.cam>:not(h2)'))}
 async function openPantalla(){run=null;homeBtn.hidden=true;const sesion=()=>!!(NAME&&lsGet('key'));
   if(sesion()&&!(FS&&FS.bound)){app.innerHTML=esq('Abriendo el Open…');const t0=Date.now();while(!(FS&&FS.bound)&&Date.now()-t0<2e4)await new Promise(ok=>setTimeout(ok,250));if(location.hash!=='#open')return}   // recién entrado, se espera a la conexión
   if(!OPEN){app.innerHTML=esq('Abriendo el Open…');
@@ -2982,10 +2983,10 @@ function bcmPortada(){const {key,hour}=madrid(),{ids,e}=HB.d,P=bcmPend(),n=P.len
   if(n){app.innerHTML=`<div class="start"><p>Tienes <b>${n} pregunta${n>1?'s':''}</b> pendiente${n>1?'s':''}</p><button class="go go2" id="bGo">Comenzar</button></div>${du}${SUGERIR}`;document.getElementById('bGo').onclick=()=>bcmPregunta(P[0])}
   else{const nxt=ids.length?HOURS.find(h=>h>hour):0;CDF=nxt?parse(key)+nxt*36e5:proxMs(key,hour,0,dow(key)===0);const r=CDF-madridMs();
     app.innerHTML=`<div id="homeW" style="display:flex;flex-direction:column"><div><div class="cd"><p>Próxima pregunta en</p><b id="cdN" class="${r>=36e5?'lg':''}" role="timer">${fmtCuenta(r)}</b></div>${ids.length?`<div class="tiraw"><ol class="tira" style="--n:12" aria-label="Preguntas de hoy">${HOURS.map(h=>{const q=e[h]&&bcmQ(h);
-      return `<li class="${q?Dia.resultado(e[h],q).clase:h===nxt?'sig':'fu'}">${q?`<button type="button" data-h="${h}" aria-label="Pregunta de las ${h}:00"><i></i></button>`:'<i></i>'}${h}</li>`}).join('')}</ol></div>`:''}${du}${SUGERIR}</div></div>`;
+      return `<li class="${q?Dia.resultado(e[h],q).clase:h===nxt?'sig':'fu'}">${q?`<button type="button" data-h="${h}" aria-label="Pregunta de las ${h}:00"><i></i></button>`:'<i></i>'}${h}</li>`}).join('')}</ol></div>`:''}<div class="hoy-n"><a class="cambios" href="#bcm/manuales" style="grid-column:1/-1"><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small>${escena('temario')}</a></div>${du}${SUGERIR}</div></div>`;
     app.querySelectorAll('.tira [data-h]').forEach(b=>b.onclick=()=>bcmVer(+b.dataset.h));cuentaTick();encajarHome()}
   document.getElementById('bSug').onclick=sugerir;ponDuelo()}
-function bcmVer(h){const q=bcmQ(h),{a}=HB.d.e[h];hoja(`Pregunta de las ${h}:00`,el=>{el.innerHTML=`<p class="meta">${h}:00 · ${esc(q.t)}</p><p class="enun">${esc(q.q)}</p><div style="display:grid;gap:8px;margin-bottom:12px">${q.o.map((t,o)=>`<div class="op rv ${o===q.c?'okc':o===a?'koc':''}"><span class="ot">${esc(t)}${o===a?tuError(q,o):''}</span></div>`).join('')}</div>${a===null?'<p class="note">La dejaste en blanco.</p>':''}${explCorta(q,a,true)}`})}
+function bcmVer(h){const q=bcmQ(h),{a}=HB.d.e[h];hoja(`Pregunta de las ${h}:00`,el=>{el.innerHTML=`<p class="meta">${h}:00 · ${esc(q.t)}</p><p class="enun">${esc(q.q)}</p><div style="display:grid;gap:8px;margin-bottom:12px">${q.o.map((t,o)=>`<div class="op rv ${o===q.c?'okc':o===a?'koc':''}" data-o="${o}"><span class="ot">${esc(t)}${o===a?tuError(q,o):''}</span></div>`).join('')}</div>${a===null?'<p class="note">La dejaste en blanco.</p>':''}${explCorta(q,a,true)}`;pintaVotos(el.querySelectorAll('.op.rv'),q.votos)})}
 function bcmPregunta(h){const q=bcmQ(h),{hoy}=HB.d;HB.q=true;window.scrollTo(0,0);
   app.innerHTML=`<div class="qhead2"><p class="meta">${esc(q.t)}</p>${notaBtn(q)}</div><p class="enun">${esc(q.q)}</p>
   <div id="ops">${barajaFija([0,1,2,3],q.id+'|'+PID).map((o,k)=>opDesc(q.id+'-'+o,q.o[o],`<button class="op${DESC.has(q.id+'-'+o)?' des':''}" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="sr">${L[k]}. </span><span class="ot">${esc(q.o[o])}</span></button>`,L[k])).join('')}</div>
@@ -2998,7 +2999,7 @@ function bcmPregunta(h){const q=bcmQ(h),{hoy}=HB.d;HB.q=true;window.scrollTo(0,0
     b.classList.remove('va');if(HB.d?.hoy===hoy){HB.d.e[h]=x.e;HB.d.banco=HB.d.banco.map(z=>z.id===q.id?x.q:z)}
     if(!sigue())return;if(x.ya){aviso('Ya la respondiste en otro dispositivo');bcmPortada();return}
     const s=x.q,ok=o===s.c;
-    app.querySelectorAll('#ops .op').forEach(z=>{const v=+z.dataset.o;if(v===s.c)paint(z,'ok');else if(v===o){paint(z,'ko');z.querySelector('.ot').insertAdjacentHTML('beforeend',tuError(s,o))}else z.style.setProperty('opacity','0.5','important')});
+    app.querySelectorAll('#ops .op').forEach(z=>{const v=+z.dataset.o;if(v===s.c)paint(z,'ok');else if(v===o){paint(z,'ko');z.querySelector('.ot').insertAdjacentHTML('beforeend',tuError(s,o))}else z.style.setProperty('opacity','0.5','important')});pintaVotos(app.querySelectorAll('#ops .op'),s.votos);
     document.getElementById('after').innerHTML=`<p class="res" role="status" style="color:var(${o===null?'--mut':ok?'--okt':'--kot'});margin-bottom:14px">${o===null?'0 netas':ok?'+1 neta':'−0,33 netas'}</p>${explCorta(s,o)}`;
     const P=bcmPend();nav.innerHTML=`<button class="btn">${P.length?'Siguiente pregunta':'Continuar'}</button>`;nav.firstChild.onclick=()=>P.length?bcmPregunta(P[0]):bcmPortada()})}
 // Ranking de la Comunidad de Madrid (23/12): el suyo, con lo que hace cada uno en su Hoy y en su Test esta semana. Lo suma el servidor; aquí solo se ordena y se pinta.
@@ -3298,11 +3299,13 @@ async function votosEn(els,qid,mia=Object.values(S.daily).flatMap(d=>Object.valu
   if(!els.length)return;let v={};const est=byId(qid)?.est;
   try{if(FS){const sn=await FS.fs.getDoc(FS.fs.doc(FS.db,'votos',String(qid)));if(sn.exists())v={...sn.data()}}}catch(e){if(!est)return}
   if(mia!=null&&!v['o'+mia])v['o'+mia]=1;
-  let tot=[0,1,2,3].reduce((t,i)=>t+(v['o'+i]||0),0);
+  const tot=[0,1,2,3].reduce((t,i)=>t+(v['o'+i]||0),0);
   // q.est: lo que se acierta en preguntas parecidas de Hoy (mismo tema y dificultad), repartido entre las opciones (suma 100), y cuántas respuestas hay detrás. Solo hasta tener 20 respuestas de verdad, siempre con su aviso y sin mezclarlas (Pedro, 24/12).
-  if(est&&tot<20){v={o0:est[0],o1:est[1],o2:est[2]};tot=100;const u=els[els.length-1],d=u.closest('.opx')||u;if(!d.parentElement.querySelector('.est'))d.insertAdjacentHTML('afterend',`<p class="est">Previsión según ${String(est[3]).replace(/\B(?=(\d{3})+$)/g,'.')} respuestas</p>`)}
-  if(!tot)return;
-  els.forEach(el=>{if(el.querySelector('.vpc'))return;const o=+el.dataset.o,p=Math.round((v['o'+o]||0)*100/tot);
+  if(est&&tot<20){v={o0:est[0],o1:est[1],o2:est[2]};const u=els[els.length-1],d=u.closest('.opx')||u;if(!d.parentElement.querySelector('.est'))d.insertAdjacentHTML('afterend',`<p class="est">Previsión según ${String(est[3]).replace(/\B(?=(\d{3})+$)/g,'.')} respuestas</p>`)}
+  pintaVotos(els,[0,1,2,3].map(i=>v['o'+i]||0))}
+// V: cuántos han marcado cada opción. En la Comunidad de Madrid los cuenta el servidor y solo los manda con 20 respuestas o más (hoy-bcm.js).
+function pintaVotos(els,V){const tot=(V||[]).reduce((t,n)=>t+n,0);if(!tot)return;
+  els.forEach(el=>{if(el.querySelector('.vpc'))return;const o=+el.dataset.o,p=Math.round(V[o]*100/tot);
     const tx=el.innerHTML;el.innerHTML=`<span class="vbar"></span><span class="vt">${tx}</span><span class="vpc" data-p="${p}">0 %</span>`;el.classList.add('vot');
     requestAnimationFrame(()=>requestAnimationFrame(()=>{el.querySelector('.vbar').style.width=p+'%'}))});
   const t0=performance.now();(function cuenta(t){const k=Math.min(1,Math.max(0,t-t0)/900),e=1-Math.pow(1-k,3);   // el primer fotograma puede ser anterior a t0

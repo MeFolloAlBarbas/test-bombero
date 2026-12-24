@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qué cambia · Comunidad · En plaza</title>
+<link rel="icon" href="img/favicon.png?v=5">
+<link rel="preload" href="fuentes/barlow-condensed-latin-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<script>var t='dark';try{if(localStorage.getItem('bm-tema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t</script>
+<style>
+/* Mismos colores, letras y brasa que temario.html (DESIGN.md). Contenido: bases del BOAM 18/12/2026 */
+:root{--bg:#f4f7f6;--fg:#132223;--card:#ffffff;--line:#d6e0de;--ac:#2f6f73;--mut:#566768;
+--br1:rgba(216,112,72,.26);--br2:rgba(47,111,115,.26);--br3:rgba(143,201,203,.38);
+--c1:#2f6f73;--c2:#c2410c;--c3:#7c3aed;--c4:#b91c1c;--c5:#1d4ed8;--c6:#a16207}
+:root[data-theme=dark]{--bg:#0f1515;--fg:#e6eeee;--card:#162021;--line:#283536;--ac:#8fc9cb;--mut:#97a8a8;
+--br1:rgba(232,96,52,.50);--br2:rgba(47,111,115,.80);--br3:rgba(143,201,203,.30);
+--c1:#8fc9cb;--c2:#fb923c;--c3:#c4b5fd;--c4:#f87171;--c5:#93c5fd;--c6:#facc15}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;position:relative;isolation:isolate;min-height:100vh}
+body::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:-160px;height:600px;pointer-events:none;filter:blur(40px);
+background:radial-gradient(min(420px,60vw) 230px at calc(50% - min(240px,30vw)) 45%,var(--br1),transparent 70%),radial-gradient(min(400px,58vw) 220px at calc(50% + min(220px,28vw)) 32%,var(--br2),transparent 72%),radial-gradient(min(460px,62vw) 240px at 54% 72%,var(--br3),transparent 70%);
+-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+main{max-width:720px;margin:0 auto;padding:18px 14px 48px}
+.cab{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.masc{position:relative;width:44px;height:44px;flex:none}.masc img{position:absolute;left:-20.4px;top:-3.5px;width:87px;height:59px;max-width:none}
+.cab h1{margin:0;font:800 24px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.02em;text-transform:uppercase}
+.cab small{display:block;font:400 13px "Barlow",sans-serif;color:var(--mut);text-transform:none;letter-spacing:0;margin-top:2px}
+.lead{margin:0 4px 18px;font-size:17px}
+b{font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,45%),1fr));gap:10px}
+.cuadro{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 24px -16px rgba(0,0,0,.35)}
+.cuadro h3{margin:0 0 6px;font:800 17px "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--c)}
+.cuadro ul{margin:0;padding-left:16px;font-size:14.5px;line-height:1.35}.cuadro li{margin:5px 0}.cuadro small{color:var(--mut);font-size:12px;white-space:nowrap}.cuadro p{margin:8px 0 0;font-size:12.5px;color:var(--mut)}.ancho{grid-column:1/-1}
+.pie{margin-top:26px;text-align:center;font-size:13px;color:var(--mut)}
+.pie a{color:var(--ac)}
+[data-viaja]{display:inline-block;white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+  <header class="cab"><a class="masc" href="./" aria-label="Volver a En plaza"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59"></a><h1><span data-viaja="t">¿Qué cambia del temario?</span><small>Comunidad de Madrid · Orden 877/2026</small></h1></header>
+
+  <p class="lead">Tres temas llevan normas que <b>ya han cambiado</b>.</p>
+
+  <div class="grid">
+    <section class="cuadro ancho" style="--c:var(--c4)"><h3>Tema 1 · Permisos del Estatuto Básico</h3><ul>
+      <li><b>Nacimiento y adopción</b>: <b>20 semanas</b>. El temario dice 19.</li>
+      <li><b>Un solo progenitor</b>: <b>34 semanas</b>. El temario dice 32.</li>
+      <li><b>Muerte del cónyuge, la pareja, un padre o un hijo</b>: <b>10 días hábiles</b>. El temario dice 3, o 5 en otra localidad.</li>
+      <li><b>Muerte de un familiar de 2.º grado</b>: <b>3 días hábiles</b>, o <b>5</b> en otra localidad. El temario dice 2 o 4.</li></ul><p>Aquí las preguntas y las tarjetas siguen la ley actual.</p></section>
+    <section class="cuadro ancho" style="--c:var(--c5)"><h3>Tema 3 · Equipos de protección</h3><ul>
+      <li>Manda el <b>Reglamento (UE) 2016/425</b>, no el RD 1407/1992.</li>
+      <li>El «examen CE de tipo» se llama ahora <b>«examen UE de tipo»</b>.</li></ul><p>Aquí la respuesta es la del temario, con un aviso.</p></section>
+    <section class="cuadro ancho" style="--c:var(--c3)"><h3>Tema 7 · CTE DB-SI, RD 164/2025</h3><ul>
+      <li><b>Salida de planta</b>: ya no vale la escalera no protegida con hueco ≤ 1,30 m².</li>
+      <li><b>Uso Almacén</b>: es nuevo, desde <b>3 × 10⁶ MJ</b>.</li></ul><p>Aquí la respuesta es la del temario, con un aviso.</p></section>
+  </div>
+
+  <p class="pie">Actualizado el 24/12/2026 · <a href="./">Volver a la web</a></p>
+</main>
+<script src="viaje.js?v=1"></script>
+<script>llegaViaje(document,document.querySelectorAll('.cab small,.cab~*'))</script>
+</body>
+</html>
