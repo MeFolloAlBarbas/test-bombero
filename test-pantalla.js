@@ -2,6 +2,7 @@
 // (servidor/src/test.js) con las reglas de test-reglas.js; aquí se elige, se responde y se repasa.
 // La tanda abierta vive en este navegador y se guarda en cada respuesta; si al acabar no hay conexión, queda en cola y se envía después.
 import {crearCola} from './cola.js?v=1';
+import * as Tanda from './tanda.js?v=1';
 import {EXAMENES,CUANTAS,CUANTAS_RAP,CUANTAS_DEMO,corregir,flojos} from './test-reglas.js?v=1';
 
 const L='ABCD',ic=(d,w=24)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -41,7 +42,7 @@ export function crear(h){
   const {app,esc}=h,$=s=>app.querySelector(s),$$=s=>[...app.querySelectorAll(s)],ancho=()=>matchMedia('(min-width:1180px)').matches;
   // M: lo que se guarda → {sim, tema: tandas a medias · envios: lo acabado sin enviar, tandas {id, a} y Rápidas {v} · d: última respuesta del servidor · aj: ajustes elegidos · que: en vez de la última nota, qué es un simulacro}
   // Se entra por «Por temas» (Pedro, 23/12): sin acceso, el simulacro sale bloqueado. Con uno a medias, por el simulacro.
-  let M={envios:[],aj:{modo:'practica',n:20},...h.leer()},vista='portada',gira=true,ap=M.sim&&h.acceso()?'sim':'tema',R=null,ocup=false,desde=0,pausada=false;
+  let M={envios:[],aj:{modo:'practica',n:20},...h.leer()},vista='portada',gira=true,ap=M.sim&&h.acceso()?'sim':'tema',R=null,ocup=false,pausada=false;const {contestadas}=Tanda,crono=Tanda.crearReloj();
   // Temas elegidos. MO: 0 todos, 1 los tres bloques más flojos, 2 los de SEL. VE: el bloque que enseña sus temas.
   const SEL=new Set();let MO=0,VE=null,ELI=false;   // ELI: ya ha tocado Empezar en Por temas y elige cómo hacerlo
   // Simulacros empezados cuando el reloj podía seguir corriendo al salir (17/12/2026): les queda el tiempo que les quede ahora.
@@ -49,13 +50,12 @@ export function crear(h){
   const guarda=()=>h.guardar(M),aqui=()=>location.hash===RUTA;
 
   // ----- Reloj: solo cuenta con el simulacro abierto, a la vista y sin pausar.
-  const queda=r=>Math.max(0,Math.ceil(r.s-(r===R&&desde?(Date.now()-desde)/1000:0)));
-  const para=()=>{if(R&&desde){R.s-=(Date.now()-desde)/1000;desde=0;guarda()}},anda=()=>{if(R?.tipo==='sim'&&!pausada&&!desde&&vista==='resp'&&!document.hidden)desde=Date.now()};
+  const queda=crono.queda,para=()=>{if(crono.para())guarda()},anda=()=>{if(!pausada&&vista==='resp'&&!document.hidden)crono.anda(R)};
   setInterval(()=>{const r=M.sim;if(!r||!aqui())return;const q=queda(r),dentro=vista==='resp'&&R===r,e=dentro?$('#ttRj'):$('#ttQ');
     if(e){e.textContent=reloj(q);e.classList.toggle('poco',q<300)}
     if(!q&&(dentro||vista==='portada')){R=r;entrega();h.aviso('Se ha acabado el tiempo')}},500);
   // Cada 20 s se guarda el reloj: si el navegador se cierra de golpe, no se regala ni se pierde tiempo.
-  setInterval(()=>{if(desde){para();anda()}},20000);
+  setInterval(()=>{if(crono.tic())guarda()},20000);
   document.addEventListener('visibilitychange',()=>document.hidden?para():anda());addEventListener('pagehide',para);
   // Si lo que hay ya en pantalla es el duelo, la pantalla completa es suya.
   function deja(){ELI=false;if(RP){apunta();clearTimeout(RP.t);RP=null}para();pausada=false;document.body.classList.remove(...$('.du')?['tt-f']:['tt-r','tt-f']);document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove());if(vista!=='portada'){vista='portada';R=null}}
@@ -63,7 +63,7 @@ export function crear(h){
 
   function ventana(html,titulo){const d=document.createElement('dialog');d.className='tt-d';d.dataset.noswipe='';if(titulo)d.setAttribute('aria-label',titulo);d.innerHTML=html;d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d}
   const raiz=(html,c='')=>{app.innerHTML=`<div class="tt ${c}" ${c.includes('re')?'data-noswipe':''}>${html}</div>`;document.body.classList.toggle('tt-r',vista==='resp');document.body.classList.toggle('tt-f',vista==='fin')};
-  const contestadas=r=>r.a.filter(x=>x!==null).length,nombre=r=>r.tipo==='sim'?PS?'Psicotécnico':'Simulacro':r.temas.length===1?r.temas[0]:r.temas.length===TEMAS.length?'Todos los temas':r.temas.length+' temas';
+  const nombre=r=>r.tipo==='sim'?PS?'Psicotécnico':'Simulacro':r.temas.length===1?r.temas[0]:r.temas.length===TEMAS.length?'Todos los temas':r.temas.length+' temas';
 
   // ----- Portada
   const medias=r=>{const sim=r.tipo==='sim',n=contestadas(r),F=Object.entries(BLOQUES).map(([g,T])=>{const l=r.qs.map((q,i)=>q.t in T?i:-1).filter(i=>i>=0),v=l.filter(i=>r.a[i]!==null).length;return [g,l.length,v]}).filter(f=>f[1]);
@@ -123,8 +123,8 @@ export function crear(h){
     const e=$('#ttEm');if(e)e.onclick=()=>rap?rapidas(e):sim?empieza(e,true):(ELI=true,re('[data-v]'));con('data-v',(v,b)=>{M.aj.modo=v;empieza(b,false)});const at=$('#ttAtr');if(at)at.onclick=()=>{ELI=false;re('#ttEm')};if(r)conMedias(r)}
   async function empieza(b,sim,solo){if(ocup)return;ocup=true;b.disabled=true;
     const aj=solo?{modo:'practica',n:10}:{...M.aj},temas=sim?[]:solo||elegidos(),demo=!h.acceso();
-    try{const r=await h.api(demo?'/demo':'/empezar',demo?{tipo:'tema',temas}:sim?{tipo:'sim'}:{tipo:'tema',temas,n:aj.n}),n=r.preguntas.length;
-      const x={id:r.id,tipo:sim?'sim':'tema',modo:sim?'simulacro':aj.modo,temas,qs:r.preguntas,ord:r.preguntas.map(()=>baraja()),a:Array(n).fill(null),i:0,vis:[],dud:[],...(demo&&{demo}),...(sim&&{s:MINUTOS*60})};
+    try{const r=await h.api(demo?'/demo':'/empezar',demo?{tipo:'tema',temas}:sim?{tipo:'sim'}:{tipo:'tema',temas,n:aj.n});
+      const x=Tanda.nueva(r,{tipo:sim?'sim':'tema',modo:sim?'simulacro':aj.modo,temas,demo,baraja,segundos:sim&&MINUTOS*60});
       M[x.tipo]=x;SEL.clear();MO=0;VE=null;ELI=false;guarda();if(aqui())abre(x)}
     catch(e){h.aviso(e.message);b.disabled=false}ocup=false}
 
@@ -152,7 +152,7 @@ export function crear(h){
 
   // ----- Respondiendo
   function abre(r){R=r;vista='resp';anda();pregunta()}
-  const est=i=>{const a=R.a[i];return a!==null?(R.modo==='practica'||vista==='fin'?(a===R.qs[i].c?'ok':'ko'):'m'):vista==='fin'||R.vis.includes(i)&&i!==R.i?'bl':''};
+  const est=i=>Tanda.estado(R,i,vista==='fin');
   const DICE={ok:', acertada',ko:', fallada',m:', contestada',bl:', en blanco'};
   function hoja(){const n=R.qs.length,cd=n>90?4:n>45?3:2;return `<div class="tt-hj${n>90?' gr':n>45?'':' po'}" style="--rm:${Math.ceil(n/2)};--rd:${Math.ceil(n/cd)};--cd:${cd};--op:${opciones}">${R.a.map((a,i)=>{const e=est(i);
     return `<button type="button" data-i="${i}" class="${e==='bl'&&vista!=='fin'?'bl':''}${R.dud.includes(i)?' d':''}" ${i===R.i?'aria-current="true"':''} aria-label="Pregunta ${i+1}${DICE[e]||''}${R.dud.includes(i)?', dudosa':''}"><b>${i+1}</b>${R.ord[i].map(o=>`<i class="${o===a?e:(e==='ko'||e==='bl'&&vista==='fin')&&o===R.qs[i].c?'bu':''}"></i>`).join('')}</button>`}).join('')}</div>`}
@@ -173,10 +173,10 @@ export function crear(h){
     <aside class="tt-pl${quieta?' ya':''}" aria-label="Preguntas">${hoja()}${cuenta()}<button type="button" class="btn${ult||hechas===n?'':' sec'}" id="ttFin">${acaba()}</button></aside>`,'re');
     scrollTo(0,quieta?y:0);
     $$('#ttOp .op').forEach(b=>b.onclick=()=>responde(+b.dataset.o));$$('.tt-hj button').forEach(b=>b.onclick=()=>ir(+b.dataset.i));pideEntrega($('#ttFin'));
-    const d=$('#ttDu');if(d)d.onclick=()=>{R.dud=R.dud.includes(i)?R.dud.filter(x=>x!==i):[...R.dud,i];pregunta(true);$('#ttDu').focus({preventScroll:true})};
+    const d=$('#ttDu');if(d)d.onclick=()=>{Tanda.duda(R);pregunta(true);$('#ttDu').focus({preventScroll:true})};
     $('#ttX').onclick=salir;const pa=$('#ttPa');if(pa)pa.onclick=pausa;$('#ttAn').onclick=()=>ir(i-1);$('#ttMa').onclick=mapa;$('#ttSi').onclick=()=>!ult?ir(i+1):hechas===n?entrega():mapa()}
-  function responde(o){const i=R.i;if(R.modo==='practica'&&R.a[i]!==null)return;R.a[i]=R.a[i]===o?null:o;pregunta(true);$(`#ttOp [data-o="${o}"]:not(:disabled)`)?.focus({preventScroll:true})}
-  function ir(i){if(i<0||i>=R.qs.length)return;R.i=i;pregunta()}
+  function responde(o){if(!Tanda.responde(R,o))return;pregunta(true);$(`#ttOp [data-o="${o}"]:not(:disabled)`)?.focus({preventScroll:true})}
+  function ir(i){if(Tanda.ve(R,i))pregunta()}
   function mapa(){const fin=vista==='fin',d=ventana(hoja()+(fin?'':`<button type="button" class="btn${contestadas(R)<R.qs.length?' sec':''}">${acaba()}</button>`),'Preguntas');d.querySelectorAll('.tt-hj button').forEach(b=>b.onclick=()=>{d.close();fin?mira(+b.dataset.i):ir(+b.dataset.i)});d.querySelector('[aria-current]').scrollIntoView({block:'center'});if(!fin)pideEntrega(d.querySelector('.btn'),()=>d.close())}
   // En pausa no se ve la pregunta: el tiempo parado no sirve para pensarla.
   function pausa(){pausada=true;para();const d=ventana(`<h2>En pausa</h2><p>Quedan ${reloj(queda(R))}</p><button type="button" class="btn">Seguir</button>`,'En pausa');d.classList.add('pa');d.querySelector('.btn').onclick=()=>d.close();d.addEventListener('close',()=>{pausada=false;anda()})}
@@ -190,18 +190,17 @@ export function crear(h){
   app.addEventListener('touchend',e=>{if(!t0||vista==='portada'||RP)return;const t=e.changedTouches[0],x=t.clientX-t0.clientX;if(Math.abs(x)>70&&Math.abs(t.clientY-t0.clientY)<45)pasa(x<0?1:-1)},{passive:true});
 
   // ----- Resultado
-  function entrega(){const r=R;document.querySelectorAll('dialog.tt-d').forEach(d=>d.close());desde=0;delete M[r.tipo];r.demo?guarda():envia({id:r.id,a:r.a});vista='fin';r.i=Math.max(0,r.a.findIndex((a,i)=>a!==r.qs[i].c));resultado();scrollTo(0,0);if(r.demo)h.duelo?.()?.demo(r.qs.map(q=>q.id),r.a).then(()=>{if(vista==='fin'&&R===r&&aqui()){const y=scrollY;resultado();scrollTo(0,y)}})}   // en la demo, el duelo sale en el propio resultado (Pedro, 24/12)
+  function entrega(){const r=R;document.querySelectorAll('dialog.tt-d').forEach(d=>d.close());crono.para();delete M[r.tipo];r.demo?guarda():envia({id:r.id,a:r.a});vista='fin';r.i=Tanda.repaso(r)[0];resultado();scrollTo(0,0);if(r.demo)h.duelo?.()?.demo(r.qs.map(q=>q.id),r.a).then(()=>{if(vista==='fin'&&R===r&&aqui()){const y=scrollY;resultado();scrollTo(0,y)}})}   // en la demo, el duelo sale en el propio resultado (Pedro, 24/12)
   // Los puntos llegan cuando el servidor ha corregido la tanda. Lo que no llega espera en la cola (cola.js).
   const cola=crearCola({ver:()=>M.envios,guarda,envia:x=>x.v?h.api('/rapidas/vistas',x):h.api('/acabar',x),hecho(x,p){if(x.v)return;const mia=R?.id===x.id&&vista==='fin'&&aqui();
     if(mia&&p.cerrados?.length){R.cerrados=p.cerrados;$('.tt-tri').insertAdjacentHTML('afterend',duCerrados(R))}h.duelo?.()?.trae(true);h.premia(x.id,[p.dia,p.puntuan,p.respondidas],mia?$('.tt-nt>b'):null)}});
   if(M.vr){M.envios.push({v:M.vr});delete M.vr}   // Rápidas sin enviar guardadas por una versión anterior al 24/12
   async function envia(x){await cola.mete(x);if(x.a&&M.envios.includes(x))h.aviso('Sin conexión: tus puntos se sumarán cuando vuelva.');refresca()}
   // Arriba, la nota en una franja. Debajo se repasan de una en una las falladas y en blanco (o todas, si no hay ninguna); la hoja abre cualquiera.
-  const repaso=()=>{const m=R.qs.map((_,i)=>i).filter(i=>R.a[i]!==R.qs[i].c);return m.length?m:R.qs.map((_,i)=>i)};
-  const vecina=k=>{const l=repaso();return k>0?l.find(i=>i>R.i):l.filter(i=>i<R.i).pop()};
+  const vecina=k=>Tanda.vecina(R,k);
   function salta(k){const i=vecina(k);if(i!==undefined)mira(i)}
   function mira(i){R.i=i;const y=scrollY;resultado();const q=$('.tt-q').getBoundingClientRect().top+scrollY-12;scrollTo(0,Math.min(y,q))}
-  function resultado(){const r=R,n=r.qs.length,{ok,ko,bl,nota:x}=corregir(r.a,r.qs.map(q=>q.c)),i=r.i,q=r.qs[i],a=r.a[i],T={},l=repaso(),pos=l.indexOf(i),mal=ok<n;
+  function resultado(){const r=R,n=r.qs.length,{ok,ko,bl,nota:x}=corregir(r.a,r.qs.map(q=>q.c)),i=r.i,q=r.qs[i],a=r.a[i],T={},l=Tanda.repaso(r),pos=l.indexOf(i),mal=ok<n;
     r.qs.forEach((q,i)=>{const t=T[q.t]||=[0,0];t[1]++;if(r.a[i]===q.c)t[0]++});
     const B=Object.entries(BLOQUES).map(([g,l])=>{const t=Object.keys(l).filter(k=>T[k]).map(k=>[k,...T[k]]).sort((p,q)=>p[1]/p[2]-q[1]/q[2]);return [g,t.reduce((s,y)=>s+y[1],0),t.reduce((s,y)=>s+y[2],0),t]}).filter(b=>b[2]).sort((p,q)=>p[1]/p[2]-q[1]/q[2]);
     const fila=(t,a,b)=>`<span>${t}</span><i style="--v:${a*100/b}%"></i><b>${a}/${b}</b>`,abiertos=$$('.tt-rg[open]').map(d=>d.dataset.g);
