@@ -3256,9 +3256,11 @@ async function votar(qid,o){
   if(!FS||!PID)return;const {fs,db}=FS;
   try{const b=fs.writeBatch(db);b.set(fs.doc(db,'votos',String(qid),'quien',PID),{});b.set(fs.doc(db,'votos',String(qid)),{['o'+o]:fs.increment(1)},{merge:true});await b.commit()}catch(e){}
 }
-async function votosEn(els,qid){
+// mia: lo que ha respondido quien mira. Sin cuenta su voto no llega a la nube, y sin contarlo aquí acertaba y veía un 0 % en la correcta (Pedro, 24/12).
+async function votosEn(els,qid,mia=Object.values(S.daily).flatMap(d=>Object.values(d||{})).find(e=>e?.id==qid)?.a){
   if(!els.length)return;let v={};const est=byId(qid)?.est;
-  try{if(FS){const sn=await FS.fs.getDoc(FS.fs.doc(FS.db,'votos',String(qid)));if(sn.exists())v=sn.data()}}catch(e){if(!est)return}
+  try{if(FS){const sn=await FS.fs.getDoc(FS.fs.doc(FS.db,'votos',String(qid)));if(sn.exists())v={...sn.data()}}}catch(e){if(!est)return}
+  if(mia!=null&&!v['o'+mia])v['o'+mia]=1;
   let tot=[0,1,2,3].reduce((t,i)=>t+(v['o'+i]||0),0);
   // q.est: lo que se acierta en preguntas parecidas de Hoy (mismo tema y dificultad), repartido entre las opciones (suma 100), y cuántas respuestas hay detrás. Solo hasta tener 20 respuestas de verdad, siempre con su aviso y sin mezclarlas (Pedro, 24/12).
   if(est&&tot<20){v={o0:est[0],o1:est[1],o2:est[2]};tot=100;const u=els[els.length-1],d=u.closest('.opx')||u;if(!d.parentElement.querySelector('.est'))d.insertAdjacentHTML('afterend',`<p class="est">Previsión según ${String(est[3]).replace(/\B(?=(\d{3})+$)/g,'.')} respuestas</p>`)}
@@ -3329,7 +3331,7 @@ function answerYa(o,ent){
     const v=+b.dataset.o;b.disabled=true;
     if(v===q.c)paint(b,'ok');else if(v===o){paint(b,'ko');b.querySelector('.ot').insertAdjacentHTML('beforeend',tuError(q,o))}else b.style.setProperty('opacity','0.5','important');
   });
-  {const els=app.querySelectorAll('#ops .op');const vp=(run.mode==='dia'&&!blank)?votar(q.id,o):Promise.resolve();vp.finally(()=>votosEn(els,q.id))}
+  {const els=app.querySelectorAll('#ops .op');const vp=(run.mode==='dia'&&!blank)?votar(q.id,o):Promise.resolve();vp.finally(()=>votosEn(els,q.id,o))}
   const cw=document.getElementById('cw');if(cw)cw.remove();
   const pts=blank||run.escFail?'0 netas':ok?'+1 neta':'−0,33 netas';
   document.getElementById('after').innerHTML=`${run.escFail?`<div style="margin:0 0 14px">${avCom('manc','<b>El escudo te ha salvado</b>',pts)}</div>`:`<p class="res" style="color:var(${blank?'--mut':ok?'--okt':'--kot'});margin-bottom:14px">${pts}</p>`}${explCorta(q,o)}`;
