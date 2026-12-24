@@ -300,10 +300,16 @@ test('la web enlaza Privacidad y se presenta bien al compartir',()=>{
   assert.match(html,/return instBox\(\)\|\|pushBox\(\);/);
   assert.match(html,/function instBox\(\)\{\n  if\(standalone\|\|/);
   // 18/12: la dirección vieja solo hace de puente: manda a mudanza.html, que lleva los datos a la nueva.
-  // 24/12: ahora las viejas son mefolloalbarbas.es (con y sin www) y la de github.io. Conserva ?i=, ?pago= y el #; sin red no redirige, y nunca en bucle.
-  const redir=html.match(/<script>(if\(\['mefolloalbarbas.es'[\s\S]*?)<\/script>/)[1],va=(hostname,pathname='/',onLine=true)=>{let a='';vm.runInNewContext(redir,{navigator:{onLine},location:{hostname,pathname,search:'?i=ABCDEF2',hash:'#open',replace:x=>{a=x}}});return a};
-  for(const h of ['mefolloalbarbas.es','www.mefolloalbarbas.es','mefolloalbarbas.github.io'])assert.equal(va(h),'mudanza?i=ABCDEF2#open',h);
-  assert.equal(va('mefollolaviga.es'),'');assert.equal(va('localhost'),'');assert.equal(va('mefolloalbarbas.es','/',false),'');assert.equal(va('mefolloalbarbas.es','/mudanza'),'');
+  // 24/12: ahora las viejas son mefolloalbarbas.es (con y sin www) y la de github.io. Cada uno pasa al salir de la pregunta de las 20:00 del 24/12, y todos desde esa medianoche.
+  // Quien no tiene nada guardado, ya. Conserva ?i=, ?pago= y el #; sin red no redirige, y nunca en bucle.
+  const redir=html.match(/<script>\/\* La web pasa a mefollolaviga.es[\s\S]*?\*\/([\s\S]*?)<\/script>/)[1],antes=Date.UTC(2026,11,24,19,5);
+  const va=(hostname,{pathname='/',onLine=true,ls={},t=antes}={})=>{let a='';const window={};vm.runInNewContext(redir.replace(/seMuda\(\)$/,'window.seMuda()'),{window,navigator:{onLine},JSON,localStorage:{getItem:k=>ls[k]??null},Date:{now:()=>t,UTC:Date.UTC},location:{hostname,pathname,search:'?i=ABCDEF2',hash:'#open',replace:x=>{a=x}}});return a};
+  const con=daily=>({'bm-test-v1-pid':'p1','bm-test-v1':JSON.stringify({daily})}),si='mudanza?i=ABCDEF2#open',B='mefolloalbarbas.es';
+  for(const h of [B,'www.mefolloalbarbas.es','mefolloalbarbas.github.io']){assert.equal(va(h),si,h);assert.equal(va(h,{ls:con({'2026-12-24':{19:{a:0}},'2026-12-23':{20:{a:0}}})}),'','antes de responder la de las 20:00, no');
+    assert.equal(va(h,{ls:con({'2026-12-24':{20:{a:null}}})}),si,'respondida, aunque sea en blanco');assert.equal(va(h,{ls:con({}),t:Date.UTC(2026,11,24,23)}),si,'desde medianoche, todos');assert.equal(va(h,{ls:con({}),t:Date.UTC(2026,11,24,23)-1}),'');}
+  assert.equal(va(B,{ls:{...con({}),'bm-mudado-viga':'1'}}),si,'quien ya pasó');
+  for(const o of [{onLine:false},{pathname:'/mudanza'}])assert.equal(va(B,{...o,t:Date.UTC(2026,11,25)}),'');assert.equal(va('mefollolaviga.es',{t:Date.UTC(2027,0,1)}),'');assert.equal(va('localhost'),'');
+  assert.match(html,/function render\(\)\{\n  if\(seMuda\(\)\)return;/);
   for(const f of ['mudanza.html','traer.html'])assert.match(read(f),/<script src="mudanza.js"><\/script>/,f);
   assert.match(html,/<meta property="og:image" content="[^"]+og-v5.jpg">/);
   assert.match(html,/<meta name="twitter:card" content="summary_large_image">/);

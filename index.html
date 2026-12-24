@@ -2,7 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>if(['mefolloalbarbas.es','www.mefolloalbarbas.es','mefolloalbarbas.github.io'].includes(location.hostname)&&navigator.onLine!==false&&!/mudanza/.test(location.pathname))location.replace('mudanza'+location.search+location.hash)/* la web vive ahora en mefollolaviga.es (24/12/2026). Sin red se sigue usando aquí; si el service worker da esta página en lugar de mudanza, no entra en bucle */</script>
+<script>/* La web pasa a mefollolaviga.es (Pedro, 24/12/2026): en la dirección vieja, cada uno al salir de la pregunta de las 20:00 del 24/12 y todos desde esa medianoche. Quien no tiene nada guardado aquí, ya. Sin red se sigue usando aquí; si el service worker da esta página en lugar de mudanza, no entra en bucle. */
+window.seMuda=()=>{if(!['mefolloalbarbas.es','www.mefolloalbarbas.es','mefolloalbarbas.github.io'].includes(location.hostname)||navigator.onLine===false||/mudanza/.test(location.pathname))return false;
+let ya=Date.now()>=Date.UTC(2026,11,24,23);try{const l=k=>localStorage.getItem(k),s=l('bm-test-v1');ya=ya||!!l('bm-mudado-viga')||!s&&!l('bm-test-v1-pid')||!!JSON.parse(s||'{}').daily?.['2026-12-24']?.[20]}catch(e){}
+if(ya)location.replace('mudanza'+location.search+location.hash);return ya};seMuda()</script>
 <script>/* 19/12: diagnóstico. Con ?diag en la dirección, enseña abajo los errores y el estado de la carga. */
 if(/[?&]diag\b/.test(location.search)){(()=>{const L=[],t0=Date.now(),put=m=>{L.push(((Date.now()-t0)/1000).toFixed(1)+'s '+String(m).slice(0,300));const b=document.getElementById('diagbox');if(b)b.textContent=L.slice(-40).join('\n')};
 window.__diag=put;addEventListener('error',e=>put('ERROR '+(e.message||e.target?.src||e.target?.href||'recurso')));addEventListener('unhandledrejection',e=>put('PROMESA '+(e.reason?.code||'')+' '+(e.reason?.message||e.reason)));
@@ -1799,6 +1802,7 @@ function toledoTerritorio(){
     .catch(e=>{window.TERR_PRE=null;el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Territorio: '+esc(e&&e.message||e)+'. Recarga la página e inténtalo de nuevo.</p>'});
 }
 function render(){
+  if(seMuda())return;
   if(NAME&&typeof cargarGlosario==='function')cargarGlosario();
   if(BLOQ){app.innerHTML='<div class="bloq"><h2>Acceso desactivado</h2><p>El administrador ha desactivado tu acceso a la web.</p></div>';document.querySelectorAll('nav,header nav,#tabs').forEach(n=>n.style.display='none');return}
   const h=location.hash.slice(1);
