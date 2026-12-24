@@ -934,12 +934,17 @@ dialog.sus-d .pf-rot{margin-top:4px}
 .sus-ren{margin:6px 0 12px;font:14.5px var(--bt);color:var(--mut);font-variant-numeric:tabular-nums}
 .sus-fil{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:500 14.5px var(--bt);text-align:left}
 .sus-fil.rojo{color:var(--kot)}.sus-fil>span[aria-hidden]{color:var(--mut);font-size:20px}
-/* Desistir: hay que mantenerlo pulsado (Pedro, 22/12); se llena de rojo mientras tanto y, si se suelta antes, no pasa nada */
+/* Desistir: hay que mantenerlo pulsado (Pedro, 22/12); el fondo y el anillo se llenan de rojo mientras tanto; si se suelta antes, se vacían y el botón da un toque (24/12) */
 #susDes{position:relative;isolation:isolate;gap:12px;margin:0 -18px;width:calc(100% + 36px);padding:12px 18px;min-height:60px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border-radius:0 0 13px 13px}
-#susDes::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--kob);transform:scaleX(0);transform-origin:left;transition:transform .25s ease-out}
-#susDes.carga::before{transform:scaleX(1);transition:transform 1.5s linear}
+#susDes::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:color-mix(in srgb,var(--kol) 30%,var(--surf));transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+#susDes.carga::before{transform:scaleX(1);transition:transform 1.5s linear}#susDes.hecho::before{transform:none;transition:none}
+#susDes:is(.carga,.hecho) :is(small,.sus-mp){color:inherit}
 #susDes small{display:block;margin-top:2px;color:var(--mut);font:400 13px/1.35 var(--bt)}
-#susDes .sus-mp{flex:none;color:var(--mut);font:500 13px var(--bt)}
+#susDes .sus-mp{display:flex;align-items:center;gap:8px;flex:none;color:var(--mut);font:500 13px var(--bt)}.sus-mp span{min-width:96px;text-align:right}
+.sus-mp svg{width:24px;height:24px;order:1;fill:none;stroke:var(--line);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.sus-mp .a,.sus-mp path{stroke:var(--kol);stroke-dasharray:1;stroke-dashoffset:1;opacity:0}.sus-mp .a{transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .35s cubic-bezier(.2,.8,.3,1),opacity 0s .3s}
+#susDes.carga .a{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset 1.5s linear}#susDes.hecho :is(.a,path){stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .25s ease-out}
+@media(hover:hover){#susDes:hover:not(:disabled){background:color-mix(in srgb,var(--kol) 7%,transparent)}}
+@media(prefers-reduced-motion:no-preference){#susDes>span{transition:scale .2s}#susDes.carga>span{scale:.97}#susDes.suelto .sus-mp{animation:susToque .4s}@keyframes susToque{25%{translate:-5px}60%{translate:4px}}}
 .hac>div{min-height:60px;flex-wrap:wrap}.hac small{display:block;width:100%;order:3;margin:-12px 0 10px;font-size:12.5px;color:var(--mut)}.hac>div>span{font-variant-numeric:tabular-nums;color:var(--ink)}
 .pf-lista{margin-top:6px;border:1px solid var(--line);border-radius:14px;background:var(--surf);overflow:hidden}
 .pf-f{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;box-sizing:border-box;margin:0;padding:0 16px;border:0;border-radius:0;background:none;color:var(--ink);font:500 15.5px var(--bt);text-align:left;text-decoration:none;text-transform:none;letter-spacing:0;box-shadow:none}
@@ -2427,11 +2432,11 @@ const T_BCM='Simulacros de 140 preguntas, psicotécnico y preguntas por temas',S
 const miPago=async()=>{const s=await pagoApi(''),suyo=p=>!!p&&p.startsWith('bcm-')===(OPOID==='bcm'),q=p=>p.replace('bcm-','');return {...s,licencias:s.licencias.filter(l=>suyo(l.producto)).map(l=>({...l,producto:q(l.producto)})),reserva:suyo(s.reserva)?q(s.reserva):null}};
 async function pintaSus(prot,el=document.getElementById('pfSus'),inicial='ambos'){if(!el)return;const SUS=susDe(),rot=`<h3 class="pf-rot">Suscripción${OPOID==='bcm'?' · Comunidad de Madrid':''}</h3>`;el.innerHTML=rot+'<p class="note">Cargando…</p>';
   let s;try{s=await miPago()}catch(e){el.innerHTML=rot+`<p class="note">${esc(e.message)}</p>`;return}
-  const fecha=ms=>new Date(ms).toLocaleDateString('es-ES',{day:'numeric',month:'long'}),va=(b,ruta,datos)=>async()=>{b.disabled=true;try{const r=await pagoApi(ruta,datos);if(r.url)location.href=r.url;else{aviso('Hecho.');olvidaAcceso();pintaSus(prot,el,inicial)}}catch(e){aviso(e.message);b.disabled=false}};
+  const fecha=ms=>new Date(ms).toLocaleDateString('es-ES',{day:'numeric',month:'long'}),va=(b,ruta,datos)=>async()=>{b.disabled=true;try{const r=await pagoApi(ruta,datos);if(r.url)location.href=r.url;else{aviso('Suscripción cortada.');olvidaAcceso();pintaSus(prot,el,inicial)}}catch(e){aviso(e.message);b.disabled=false}};
   const L=s.licencias,ps=vePago(s),debe=s.impago;
   if(L.length){const p=ps.has('mazos')&&ps.has('test')?'ambos':[...ps][0],hasta=Math.min(...L.map(l=>l.hasta));
     el.innerHTML=rot+`<div class="sus-act"><div class="sus-cab"><b>${SUS[p][0]}</b><span class="sus-pill${debe?' debe':''}">${debe?'Cobro pendiente':'Activa'}</span></div><p class="sus-ren">${debe?`No hemos podido cobrar la renovación. ${debe>Date.now()?`Cambia la tarjeta antes del ${fecha(debe)} para no perder el acceso.`:'Cambia la tarjeta para volver a entrar. Tu progreso está guardado.'}`:`Pagado hasta el ${fecha(hasta)} · ${SUS[p][1]}&nbsp;€/mes`}</p>
-      <button type="button" class="sus-fil" id="susPortal">${debe?'Cambiar la tarjeta':'Gestionar suscripción'}<span aria-hidden="true">›</span></button><button type="button" class="sus-fil rojo" id="susDes" aria-describedby="susDesN"><span>Desistir del contrato<small id="susDesN">Corta la suscripción ahora. Si aún tienes derecho, te devolvemos el dinero.</small></span><span class="sus-mp">Mantén pulsado</span></button></div>`;
+      <button type="button" class="sus-fil" id="susPortal">${debe?'Cambiar la tarjeta':'Gestionar suscripción'}<span aria-hidden="true">›</span></button><button type="button" class="sus-fil rojo" id="susDes" aria-describedby="susDesN"><span>Desistir del contrato<small id="susDesN">Corta la suscripción ahora. Si aún tienes derecho, te devolvemos el dinero.</small></span><span class="sus-mp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="a" cx="12" cy="12" r="9" pathLength="1"/><path d="M8 12.3l2.8 2.8L16 9.5" pathLength="1"/></svg><span>Mantén pulsado</span></span></button></div>`;
     const q=el.querySelector('#susPortal');q.onclick=va(q,'/portal',{});
     const d=el.querySelector('#susDes');mantener(d,va(d,'/desistir',OPOID==='bcm'?{opo:'bcm'}:{}));return}
   let elegido=SUS[s.reserva||inicial]?s.reserva||inicial:'ambos';if(OPOID!=='bcm')lsSet('reserva',s.reserva?PID+'|'+s.reserva:'');
@@ -2446,9 +2451,9 @@ async function pintaSus(prot,el=document.getElementById('pfSus'),inicial='ambos'
   const pr=el.querySelector('#susProt');if(pr)pr.onclick=async()=>{pr.disabled=true;const r=await CUENTA.proteger();pr.disabled=false;if(r==='cancel')return;if(r){aviso(r);return}pintaSus(true,el,elegido)};
   const b=el.querySelector('#susVa'),ok=el.querySelector('#susOk');if(ok)ok.onchange=()=>{b.disabled=!ok.checked};if(b)b.onclick=()=>{lsSet('pago-va',[PID,Date.now(),prodOpo(elegido)].join('|'));va(b,'/empezar',{producto:prodOpo(elegido),acepto:ok.checked})()}}
 // Botón que hay que mantener pulsado 1,5 s (con el dedo, el ratón, Espacio o Intro); soltarlo antes no hace nada.
-function mantener(b,f,ms=1500){let t=null;const mp=b.querySelector('.sus-mp'),txt=mp?.textContent;
-  const para=()=>{if(!t)return;clearTimeout(t);t=null;b.classList.remove('carga');if(mp){mp.textContent='Sigue pulsando';setTimeout(()=>{mp.textContent=txt},1600)}};
-  const empieza=()=>{if(t||b.disabled)return;b.classList.add('carga');t=setTimeout(()=>{t=null;b.classList.remove('carga');if(navigator.vibrate)navigator.vibrate(30);f()},ms)};
+function mantener(b,f,ms=1500){let t=null;const mp=b.querySelector('.sus-mp span'),pon=(cl,txt)=>{b.classList.remove('carga','hecho','suelto');if(cl)b.classList.add(cl);mp.textContent=txt||'Mantén pulsado'};
+  const para=()=>{if(!t)return;clearTimeout(t);t=null;pon('suelto')};
+  const empieza=()=>{if(t||b.disabled)return;pon('carga','Sigue pulsando');vib(10);t=setTimeout(async()=>{t=null;pon('hecho','Cortando…');vib(30);await f();pon()},ms)};
   b.addEventListener('pointerdown',e=>{if(e.button)return;try{b.setPointerCapture(e.pointerId)}catch(x){}empieza()});for(const n of ['pointerup','pointercancel'])b.addEventListener(n,para);
   b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat)empieza()}});b.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')para()});b.addEventListener('contextmenu',e=>e.preventDefault())}
 // Fila de la lista del Perfil: nombre a la izquierda y, a la derecha, cómo está.

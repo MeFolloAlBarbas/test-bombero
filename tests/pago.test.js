@@ -87,6 +87,7 @@ test('si falla la renovación: 14 días con acceso y luego se corta; otro mes si
   const D = 864e5, mes = (status, desde) => ({ type: 'customer.subscription.updated', data: { object: sub(status, { items: { data: [{ current_period_start: desde / 1000, current_period_end: (desde + 30 * D) / 1000 }] } }) } });
   const licencia = () => sq.prepare("SELECT hasta FROM licencias WHERE pid = 'p1' AND producto = 'mazos'").get().hasta;
   await aviso(mes('active', AHORA)); assert.equal(licencia(), AHORA + 32 * D); assert.equal((await pide(1, '')).impago, undefined);
+  assert.equal((await pide(1, '')).licencias[0].hasta, AHORA + 30 * D, 'se enseña el día en que Stripe vuelve a cobrar, no el margen');
   await aviso(mes('past_due', AHORA)); assert.equal(licencia(), AHORA + 14 * D, 'no el mes entero que ya adelanta Stripe');
   assert.equal((await pide(1, '')).impago, AHORA + 14 * D);
   await aviso(mes('past_due', AHORA + 30 * D)); assert.equal(licencia(), AHORA + 14 * D, 'el segundo mes no vuelve a dar 14 días');
