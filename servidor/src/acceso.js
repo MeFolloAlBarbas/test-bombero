@@ -1,6 +1,9 @@
 // Acceso: qué puede usar cada persona. La única regla para Tarjetas («mazos») y Test, y quién es el dueño.
 // Entra el dueño (el administrador, recordado en maz_duenos), quien lo tiene dado a mano (no caduca) y quien lo ha pagado, hasta su fecha.
 import { Fallo, esAdmin } from './persona.js';
+// Los productos de la Comunidad de Madrid llevan «bcm-» delante y se pagan aparte (Pedro, 24/12/2026). Hasta el 1/1/2027 está oculta: solo la ve el dueño.
+// Se abre a la vez en dos sitios: BCM_ABIERTA en wrangler.toml y en index.html.
+export const bcmAbierta = env => env.BCM_ABIERTA === 'si';
 const A_MANO = { mazos: 'maz_acceso', test: 'test_acceso' };
 export const GRACIA = 14 * 864e5;   // si falla el cobro de la renovación, cuánto se mantiene el acceso: lo que Stripe pasa reintentando
 
@@ -15,7 +18,7 @@ export const esDueno = async (db, y) => !!await hay(db, 'maz_duenos', y.pid) || 
 export async function acceso(db, y, producto, ahora, abrir) {
   if (y.invitado) return { dueno: false, puede: false };   // sin cuenta (quienDemo): solo las demos
   if (await hay(db, 'maz_duenos', y.pid)) return { dueno: true, puede: true };
-  const dado = !!await hay(db, A_MANO[producto], y.pid)
+  const dado = !!A_MANO[producto] && !!await hay(db, A_MANO[producto], y.pid)
     || !!await db.prepare('SELECT 1 AS si FROM licencias WHERE pid = ?1 AND producto = ?2 AND hasta > ?3').bind(y.pid, producto, ahora).first();
   const dueno = (!dado || abrir) && await admin(db, y);
   return { dueno, puede: dueno || dado };

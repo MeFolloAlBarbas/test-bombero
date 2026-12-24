@@ -1,7 +1,8 @@
 // «Hoy» de la Comunidad de Madrid (Pedro, 24/12/2026: «para que sean iguales las dos páginas»). Las mismas horas que el del Ayuntamiento (dia.js), con
-// las preguntas de su banco y 4 respuestas. Todo aparte, en tablas bcm_…; sin tirada ni comodines. Oculto: solo lo abre el dueño.
+// las preguntas de su banco y 4 respuestas. Todo aparte, en tablas bcm_…; sin tirada ni comodines.
 import { Fallo } from './persona.js';
-import { esDueno } from './acceso.js';
+import { esDueno, bcmAbierta } from './acceso.js';
+import { TEMA_BCM } from './demo.js';
 import { porTemaDe } from './test.js';
 import { duAcaba, apuntaVista } from './duelo.js';
 import { SOLUCION } from './dia.js';
@@ -16,7 +17,7 @@ async function planDe(env, fecha, ahora) {
   const db = env.DB, lee = async () => JSON.parse((await db.prepare('SELECT ids FROM bcm_plan WHERE fecha = ?1').bind(fecha).first())?.ids || 'null');
   if (globalThis.Dia.dow(fecha) === 0) return null;
   const ya = await lee(); if (ya) return ya;
-  const { porTema } = await porTemaDe(env, fecha, ahora), usadas = new Set(BIENVENIDA_BCM);
+  const { porTema } = await porTemaDe(env, fecha, ahora), usadas = new Set(BIENVENIDA_BCM.concat(...Object.values(TEMA_BCM)));
   for (const p of (await db.prepare('SELECT ids FROM bcm_plan').all()).results) for (const id of JSON.parse(p.ids)) usadas.add(id);
   const ids = Object.keys(PESOS).map(t => [Math.random() ** (1 / PESOS[t]), porTema.get(t).filter(id => !usadas.has(id))]).filter(([, L]) => L.length)
     .sort((p, q) => q[0] - p[0]).slice(0, 12).map(([, L]) => L[Math.floor(Math.random() * L.length)]);
@@ -27,7 +28,7 @@ async function planDe(env, fecha, ahora) {
 
 export async function atenderHoyBcm(ruta, metodo, b, env, y, { fecha, hora, ahora }) {
   const Dia = globalThis.Dia, db = env.DB, pid = y.pid;
-  if (!await esDueno(db, y)) throw new Fallo(403, 'No tienes acceso.');
+  if (!bcmAbierta(env) && !await esDueno(db, y)) throw new Fallo(403, 'No tienes acceso.');
   let ids = await planDe(env, fecha, ahora);
   if (ids) {
     const nuevo = () => db.prepare('SELECT dia FROM bcm_dia_nuevo WHERE pid = ?1').bind(pid).first();

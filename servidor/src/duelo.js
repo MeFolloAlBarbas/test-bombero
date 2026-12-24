@@ -11,7 +11,7 @@ const peso = (opo, tema) => { const P = Object.assign({}, ...Object.values(EXAME
 const nombre = t => t && (t[4] ? t[0] : `${t[2]}, ${t[0].replace(/^Art\./, 'art.')}`);
 
 // Lo de cada uno que no es un fallo, en su propia fila (opo 'hoy'): h, hasta qué día se han pasado ya las respuestas de Hoy (sin incluirlo); r: [día, cuántas ha respondido].
-const FILA = 'hoy';
+const FILA = 'hoy', FILA_BCM = 'bcm-hoy';   // en la de la Comunidad de Madrid, solo r
 // Los fallos y los blancos de Hoy pasan al duelo al día siguiente, y acertar otra del mismo apartado lo cierra (Pedro, 24/12). La primera vez entra todo lo
 // anterior; solo: los que aún tenía en Fallos, que ya no existe (los que había aprendido o quitado se quedan fuera).
 async function deHoy(db, y, fecha, { ap, vale }, X, solo) {
@@ -59,7 +59,7 @@ async function trae(env, y, opo, fecha, { ap, dado, tema }, limpia, n, X) {
   return { dia: fecha, n, preguntas: preg.filter(k => Q.has(+k) && Q.has(otra.get(+k))).map(k => ({ ...base(k), q: Q.get(otra.get(+k)) })), parejas: leer.filter(k => Q.has(+k)).map(k => ({ ...base(k), x: T.get(+k) || null })) };
 }
 export async function atenderDuelo(ruta, b, env, y, opo, fecha, indice, limpia, n, enDemo) {
-  const db = env.DB, hoy = dias(fecha), madrid = opo === 'madrid', X = madrid ? await lee(db, y.pid, FILA) : {};
+  const db = env.DB, hoy = dias(fecha), madrid = opo === 'madrid', fila = madrid ? FILA : FILA_BCM, X = await lee(db, y.pid, fila);
   if (ruta === '/duelo') { if (madrid) await deHoy(db, y, fecha, indice, X, b.fallos); return trae(env, y, opo, fecha, indice, limpia, n, X); }
   // Una tanda de la demo: solo se apuntan los fallos.
   if (ruta === '/duelo/demo' && enDemo) {
@@ -78,7 +78,7 @@ export async function atenderDuelo(ruta, b, env, y, opo, fecha, indice, limpia, 
     const [D, q] = await Promise.all([lee(db, y.pid, opo), db.prepare("SELECT json_extract(j, '$.c') AS c FROM preguntas WHERE id = ?1").bind(id).first()]); if (!q) throw new Fallo(404, 'Esa pregunta ya no está.');
     const P = duResponde(D, k, id, o, o === q.c, hoy); if (!Object.keys(P).length) return { ok: true };   // repetida: ya estaba apuntada
     if (!quedan(X, hoy, n)) throw new Fallo(400, 'Mañana tienes otra.');
-    await escribe(db, y.pid, opo, P); if (madrid) await escribe(db, y.pid, FILA, { r: [hoy, (X.r?.[0] === hoy ? X.r[1] : 0) + 1] });
+    await escribe(db, y.pid, opo, P); await escribe(db, y.pid, fila, { r: [hoy, (X.r?.[0] === hoy ? X.r[1] : 0) + 1] });
     await apuntaVista(db, y.pid, id, o === q.c, hoy);
     return { ok: true };
   }

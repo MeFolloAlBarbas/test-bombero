@@ -1,9 +1,9 @@
 // Pestaña Test (17/12/2026): simulacros y preguntas por temas, solo para quien tiene acceso. El servidor elige las preguntas, las corrige
 // y recuerda qué ha visto cada uno. Las de Hoy que aún no han salido, y la reserva para Hoy, no se dan nunca.
 import { Fallo, quien, quienDemo } from './persona.js';
-import { acceso, darAcceso, impago, apuntaDemo } from './acceso.js';
+import { acceso, darAcceso, impago, apuntaDemo, bcmAbierta } from './acceso.js';
 import { TEMAS, EXAMENES, DUELO, DUELO_GRATIS, CUANTAS, temaDe, reservada, CUANTAS_RAP, CUANTAS_DEMO, elegir, corregir, puntua } from '../../test-reglas.js';
-import { TEMA, RAP } from './demo.js';
+import { TEMA, RAP, TEMA_BCM } from './demo.js';
 import { duRepaso, duAcaba, atenderDuelo } from './duelo.js';
 import { lunes } from './comunidad.js';
 export const TOPE_RAP = 600;   // rápidas al día por persona
@@ -11,7 +11,7 @@ export const TOPE = 300;   // preguntas al día por persona: estudiar cabe de so
 export const TOPE_TEXTOS = 300;   // textos del temario al día por persona, cuando los tiene todos
 export const TEXTO_LIMITE = '2027-01-02';   // desde este día, y solo si ya se puede pagar, quien no paga abre uno al día (Pedro, 23/12); la misma fecha, en index.html
 const seVende = env => /^[sr]k_live_/.test(env.STRIPE_SECRET || '');   // la clave de Stripe es la real: así el límite empieza solo al abrir los cobros
-const DEMO = new Set(Object.values(TEMA).flat());
+const DEMO = new Set(Object.values(TEMA).flat()), DEMO_BCM = new Set(Object.values(TEMA_BCM).flat());
 const NO_VIAJAN = ['src', 'dt', 'tq', 'ta', 'o4', 'int', 'ex', 'dib', 'ded', 'apl'];
 const limpia = q => { q.t = temaDe(q.t, q.src?.m); for (const k of NO_VIAJAN) delete q[k]; return q; };
 const dias = fecha => Math.round(Date.parse(fecha + 'T00:00:00Z') / 864e5);
@@ -49,10 +49,10 @@ function fijas(L, n) {
   return r;
 }
 async function demo(env, b, fecha, ahora) {
-  const temas = [...new Set(Array.isArray(b.temas) ? b.temas : [])], rap = b.tipo === 'rap', F = rap ? RAP : TEMA;
-  if (!rap && b.tipo !== 'tema' || !temas.length || !temas.every(t => TEMAS.includes(t))) throw new Fallo(400, 'Elige algún tema.');
+  const temas = [...new Set(Array.isArray(b.temas) ? b.temas : [])], bcm = b.opo === 'bcm', rap = b.tipo === 'rap' && !bcm, F = bcm ? TEMA_BCM : rap ? RAP : TEMA, suyos = bcm ? EXAMENES.bcm.TEMAS : TEMAS;
+  if (!rap && b.tipo !== 'tema' || !temas.length || !temas.every(t => suyos.includes(t))) throw new Fallo(400, 'Elige algún tema.');
   const { tema, vale } = await porTemaDe(env, fecha, ahora);
-  const ids = fijas(TEMAS.filter(t => temas.includes(t)).map(t => F[t].filter(id => vale.has(id))), CUANTAS_DEMO(temas.length, rap));
+  const ids = fijas(suyos.filter(t => temas.includes(t)).map(t => F[t].filter(id => vale.has(id))), CUANTAS_DEMO(temas.length, rap));
   const r = await env.DB.prepare(`SELECT id, j FROM ${rap ? 'rapidas' : 'preguntas'} WHERE id IN (SELECT value FROM json_each(?1))`).bind(JSON.stringify(ids)).all(), de = new Map(r.results.map(x => [x.id, JSON.parse(x.j)]));
   const L = ids.filter(id => de.has(id)).map(id => { const q = de.get(id), t = tema.get(id); if (rap) return { id, t, q: q.q, o: q.o, c: q.c }; for (const k of NO_VIAJAN) delete q[k]; if (q.te) q.te[2] = 1; return { ...q, t }; });   // te[2]: su texto se abre siempre
   if (!L.length) throw new Fallo(404, 'Todavía no hay preguntas de esos temas.');
@@ -69,9 +69,10 @@ async function texto(env, y, id, fecha, ahora) {
     && !await db.prepare(`SELECT 1 AS si FROM ${T}dia_resp WHERE pid = ?1 AND dia = ?3 AND id = ?2`).bind(y.pid, id, fecha).first()) throw new Fallo(403, 'Primero hay que responder la pregunta.');
   const r = await db.prepare('SELECT j FROM textos WHERE id = ?1').bind(id).first(); if (!r) throw new Fallo(404, 'Esta pregunta aún no tiene texto.');
   if (DEMO.has(id)) return { texto: JSON.parse(r.j) };
-  const test = await acceso(db, y, 'test', ahora);
-  if (id >= 900000 && !test.dueno) throw new Fallo(404, 'Esta pregunta aún no tiene texto.');   // la Comunidad de Madrid, oculta
-  const todas = fecha < TEXTO_LIMITE || !seVende(env) || test.puede || (await acceso(db, y, 'mazos', ahora)).puede;
+  const bcm = id >= 900000 ? 'bcm-' : '', test = await acceso(db, y, bcm + 'test', ahora);
+  if (bcm && !test.dueno && !bcmAbierta(env)) throw new Fallo(404, 'Esta pregunta aún no tiene texto.');
+  if (DEMO_BCM.has(id)) return { texto: JSON.parse(r.j) };
+  const todas = fecha < TEXTO_LIMITE || !seVende(env) || test.puede || (await acceso(db, y, bcm + 'mazos', ahora)).puede;
   // Una sola orden: dos toques a la vez no abren dos.
   const ok = await db.prepare(`INSERT INTO textos_vistos (pid, dia, id, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT (pid) DO UPDATE SET n = CASE WHEN dia = excluded.dia THEN n ELSE 0 END + (dia <> excluded.dia OR id <> excluded.id), dia = excluded.dia, id = excluded.id
     WHERE dia <> excluded.dia OR id = excluded.id OR n < ?4 RETURNING n`).bind(y.pid, fecha, id, todas ? TOPE_TEXTOS : 1).first();
@@ -84,30 +85,21 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
   try {
     const url = new URL(req.url), ruta = url.pathname.slice('/test'.length), db = env.DB;
     let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > 6000) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
-    const esDemo = req.method === 'POST' && (ruta === '/demo' || ruta.startsWith('/duelo') && !b.opo || ruta === '/texto' && DEMO.has(b.id));   // sin cuenta también valen: el duelo solo lleva los fallos de la demo
+    const esDemo = req.method === 'POST' && (ruta === '/demo' && !b.opo || ruta.startsWith('/duelo') && !b.opo || ruta === '/texto' && DEMO.has(b.id));   // sin cuenta también valen: el duelo solo lleva los fallos de la demo
     const y = await (esDemo ? quienDemo : quien)(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora);
     if (ruta === '/acceso') return responder(await darAcceso(db, y, 'test', ahora, req.method === 'POST' && b));
+    // La Comunidad de Madrid (opo: 'bcm') y su psicotécnico ('psi') se pagan aparte. Hasta que se abra (acceso.js), solo entra el dueño.
+    const pide = req.method === 'POST' ? b.opo : url.searchParams.get('opo'), opo = pide === 'bcm' || pide === 'psi' ? pide : 'madrid', de = opo === 'madrid' ? '' : 'bcm-', examen = EXAMENES[opo], cual = t => (opo === 'madrid' ? t : opo + '-' + t);
+    const suyo = ruta === '/texto' || ruta === '/demo' && !de ? {} : await acceso(db, y, de + 'test', ahora, ruta === ''), { dueno, puede } = suyo, cerrada = !!de && !dueno && !bcmAbierta(env);
+    if (cerrada && ruta !== '/texto' && !(req.method === 'GET' && ruta === '')) throw new Fallo(403, 'No tienes acceso a Test.');
     if (req.method === 'POST' && ruta === '/demo') {
       const preguntas = await demo(env, b, fecha, ahora);
-      await apuntaDemo(db, y.pid, 'test', fecha);
+      await apuntaDemo(db, y.pid, de + 'test', fecha);
       return responder({ preguntas });
     }
     if (req.method === 'POST' && ruta === '/texto') return responder(await texto(env, y, b.id, fecha, ahora));
-    // La Comunidad de Madrid (opo: 'bcm') y su psicotécnico ('psi') están ocultos: solo los abre el dueño (Pedro, 23/12/2026).
-    const pide = req.method === 'POST' ? b.opo : url.searchParams.get('opo'), opo = pide === 'bcm' || pide === 'psi' ? pide : 'madrid', examen = EXAMENES[opo], cual = t => (opo === 'madrid' ? t : opo + '-' + t);
-    const { dueno, puede: tiene } = await acceso(db, y, 'test', ahora, ruta === ''), puede = opo === 'madrid' ? tiene : dueno;
     // El duelo es para todos: sale también en Hoy. Quien no paga (ni Test ni Tarjetas), uno al día. alumno: el dueño, viéndolo como quien no paga.
-    if (req.method === 'POST' && ruta.startsWith('/duelo') && opo === 'madrid') return responder(await atenderDuelo(ruta, b, env, y, opo, fecha, await porTemaDe(env, fecha, ahora), limpia, !b.alumno && (tiene || (await acceso(db, y, 'mazos', ahora)).puede) ? DUELO : DUELO_GRATIS, DEMO));
-    const sinPagar = req.method === 'GET' && ruta === '' ? { impago: await impago(db, y.pid) } : {};   // la web lo mira aquí una vez al día, tenga o no Test
-    if (req.method === 'GET' && ruta === '' && !puede) return responder({ acceso: false, ...sinPagar });
-    if (!puede) throw new Fallo(403, 'No tienes acceso a Test.');
-    const vistas = async () => JSON.parse((await db.prepare('SELECT j FROM test_vistas WHERE pid = ?1').bind(y.pid).first())?.j || '{}');
-
-    if (req.method === 'GET' && ruta === '') {
-      const [v, { tema }, g, antes] = await Promise.all([vistas(), porTemaDe(env, fecha, ahora), db.prepare('SELECT j FROM rap_vistas WHERE pid = ?1').bind(y.pid).first(), db.prepare("SELECT dia, n, ok, ko FROM test_tandas WHERE pid = ?1 AND tipo = ?2 AND ok IS NOT NULL ORDER BY id DESC LIMIT 5").bind(y.pid, cual('sim')).all()]);
-      const suma = (v, ok) => { const r = {}; for (const id in v) { const t = tema.get(+id); if (t) { const x = r[t] ||= [0, 0]; x[0] += ok(v[id]); x[1]++; } } return r; };
-      return responder({ acceso: true, temas: suma(v, x => x[0]), rap: suma(JSON.parse(g?.j || '{}'), x => x), antes: antes.results, ...sinPagar });
-    }
+    if (req.method === 'POST' && ruta.startsWith('/duelo') && opo !== 'psi') return responder(await atenderDuelo(ruta, b, env, y, opo, fecha, await porTemaDe(env, fecha, ahora), limpia, !b.alumno && (puede || (await acceso(db, y, de + 'mazos', ahora)).puede) ? DUELO : DUELO_GRATIS, de ? DEMO_BCM : DEMO));
     // Ranking de la Comunidad de Madrid: su Hoy (24/12) y su Test, juntos. Cada fallo resta un tercio, como en el examen, y repetir una acertada hace
     // menos de 21 días no suma (puntuan). Va con la forma de ranking.js: esta semana y la pasada, para la corona.
     if (req.method === 'GET' && ruta === '/ranking' && opo === 'bcm') {
@@ -117,6 +109,16 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       for (const x of [...test.results, ...dia.results]) if (x.ok + x.ko) { const w = (L[x.pid] ||= { id: x.pid, n: x.n || 'Participante', w: {} }).w, s = w[x.esta ? sem : lunes(fecha, -1)] ||= { neta: 0, resp: 0, ok: 0 }; s.neta += x.p - x.ko / 3; s.resp += x.ok + x.ko; s.ok += x.ok; }
       for (const f of Object.values(L)) for (const s of Object.values(f.w)) s.neta = Math.round(s.neta * 100) / 100;
       return responder({ sem, filas: Object.values(L) });
+    }
+    const sinPagar = req.method === 'GET' && ruta === '' ? { impago: await impago(db, y.pid) } : {};   // la web lo mira aquí una vez al día, tenga o no Test
+    if (req.method === 'GET' && ruta === '' && (!puede || cerrada)) return responder({ acceso: false, ...sinPagar });
+    if (!puede) throw new Fallo(403, 'No tienes acceso a Test.');
+    const vistas = async () => JSON.parse((await db.prepare('SELECT j FROM test_vistas WHERE pid = ?1').bind(y.pid).first())?.j || '{}');
+
+    if (req.method === 'GET' && ruta === '') {
+      const [v, { tema }, g, antes] = await Promise.all([vistas(), porTemaDe(env, fecha, ahora), db.prepare('SELECT j FROM rap_vistas WHERE pid = ?1').bind(y.pid).first(), db.prepare("SELECT dia, n, ok, ko FROM test_tandas WHERE pid = ?1 AND tipo = ?2 AND ok IS NOT NULL ORDER BY id DESC LIMIT 5").bind(y.pid, cual('sim')).all()]);
+      const suma = (v, ok) => { const r = {}; for (const id in v) { const t = tema.get(+id); if (t) { const x = r[t] ||= [0, 0]; x[0] += ok(v[id]); x[1]++; } } return r; };
+      return responder({ acceso: true, temas: suma(v, x => x[0]), rap: suma(JSON.parse(g?.j || '{}'), x => x), antes: antes.results, ...sinPagar });
     }
     if (req.method !== 'POST') throw new Fallo(404, 'no encontrado');
     if (ruta === '/empezar') {
@@ -144,8 +146,8 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       if (g) [, du] = await Promise.all([db.prepare('INSERT INTO test_vistas (pid, j) VALUES (?1, ?2) ON CONFLICT (pid) DO UPDATE SET j = json_patch(test_vistas.j, excluded.j)').bind(y.pid, JSON.stringify(nuevas)).run(), f.tipo.startsWith('psi-') ? {} : duAcaba(db, y, f.tipo.startsWith('bcm-') ? 'bcm' : 'madrid', fecha, (await porTemaDe(env, fecha, ahora)).ap, ids, a, c)]);   // el psicotécnico no tiene temario que leer
       return responder({ dia: fecha, puntuan, respondidas: ok + ko, ...du });
     }
-    if (ruta.startsWith('/duelo')) return responder(await atenderDuelo(ruta, b, env, y, opo, fecha, await porTemaDe(env, fecha, ahora), limpia, DUELO));
     // Rápidas: primero las nuevas, después las falladas y al final las acertadas; con peor («Lo que peor llevas»), las falladas delante. Las guardadas para Hoy son del desempate hasta que se juega su semana.
+    if (de) throw new Fallo(404, 'no encontrado');   // las Rápidas son del Ayuntamiento
     if (ruta === '/rapidas') {
       const temas = [...new Set(Array.isArray(b.temas) ? b.temas : [])];
       if (!temas.every(t => TEMAS.includes(t))) throw new Fallo(400, 'Elige algún tema.');

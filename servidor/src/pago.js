@@ -2,10 +2,12 @@
 // El acceso solo lo da el aviso firmado de Stripe (/pago/aviso) escribiendo en `licencias`; nunca lo que diga el navegador.
 // Secretos del Worker (los pone .github/workflows/stripe.yml): STRIPE_SECRET y STRIPE_WEBHOOK_SECRET.
 import { Fallo, quien, doc, esAdmin } from './persona.js';
-import { GRACIA, impago } from './acceso.js';
+import { GRACIA, impago, bcmAbierta } from './acceso.js';
 
-export const PRODUCTOS = { mazos: ['mazos'], test: ['test'], ambos: ['mazos', 'test'] };
-export const PRECIO = { mazos: 'mazos_mes', test: 'test_mes', ambos: 'ambos_mes' };   // lookup_key de cada precio en Stripe
+// Cada oposición se paga aparte (Pedro, 24/12/2026): los de la Comunidad de Madrid llevan «bcm-» delante, con los mismos precios.
+export const PRODUCTOS = { mazos: ['mazos'], test: ['test'], ambos: ['mazos', 'test'], 'bcm-mazos': ['bcm-mazos'], 'bcm-test': ['bcm-test'], 'bcm-ambos': ['bcm-mazos', 'bcm-test'] };
+export const PRECIO = { mazos: 'mazos_mes', test: 'test_mes', ambos: 'ambos_mes', 'bcm-mazos': 'bcm_mazos_mes', 'bcm-test': 'bcm_test_mes', 'bcm-ambos': 'bcm_ambos_mes' };   // lookup_key de cada precio en Stripe
+const esBcm = p => String(p || '').startsWith('bcm-');
 const MARGEN = 2 * 864e5;   // el cobro de la renovación puede tardar un poco: no se corta el acceso justo al acabar el mes
 const TOLERANCIA = 300;     // s: un aviso más viejo que esto se rechaza (repetición)
 
@@ -148,6 +150,7 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
     }
     if (ruta === '/empezar') {
       if (!PRECIO[b.producto]) throw new Fallo(400, 'Elige qué quieres contratar.');
+      if (esBcm(b.producto) && !bcmAbierta(env) && !await esAdmin(y)) throw new Fallo(503, 'Ese producto no está a la venta ahora.');
       if (b.acepto !== true) throw new Fallo(400, 'Marca la casilla para empezar ya.');
       // Solo perfiles protegidos con Google: un PIN de 4 cifras se puede adivinar y alguien se quedaría con lo que otro ha pagado.
       if ((await doc(`duenos/${y.pid}`, y.sesion))?.uid !== y.uid) throw new Fallo(403, 'Para contratar, protege antes tu perfil con Google.');
@@ -172,11 +175,12 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
       return responder({ url: (await stripe(env, 'billing_portal/sessions', { customer: c, return_url: `${origen}/#perfil`, ...(conf && { configuration: conf.id }) })).url });
     }
     if (ruta === '/desistir') {
-      // Corta ya las suscripciones; si procede devolver el dinero, Pedro lo hace en Stripe (queda apuntado en `desistimientos`).
-      const subs = (await stripe(env, 'subscriptions', { customer: c }, 'GET')).data.filter(s => s.status !== 'incomplete_expired');   // sin «status»: todas las no canceladas, también las que deben un cobro (Stripe seguiría intentando cobrarlas)
+      // Corta ya las suscripciones de esa oposición (la otra, si la tiene, sigue); si procede devolver el dinero, Pedro lo hace en Stripe (queda apuntado en `desistimientos`).
+      const subs = (await stripe(env, 'subscriptions', { customer: c }, 'GET')).data.filter(s => s.status !== 'incomplete_expired' && esBcm(s.metadata?.producto) === (b.opo === 'bcm'));   // sin «status»: todas las no canceladas, también las que deben un cobro (Stripe seguiría intentando cobrarlas)
       for (const s of subs) await stripe(env, 'subscriptions/' + s.id, null, 'DELETE');
       // Sin esperar al aviso de Stripe: la web vuelve a mirar el acceso justo después.
-      await db.prepare('UPDATE licencias SET hasta = ?2 WHERE pid = ?1 AND hasta > ?2').bind(y.pid, ahora).run(); await db.prepare('DELETE FROM impagos WHERE pid = ?1').bind(y.pid).run();
+      await db.prepare(`UPDATE licencias SET hasta = ?2 WHERE pid = ?1 AND hasta > ?2 AND producto ${b.opo === 'bcm' ? '' : 'NOT '}GLOB 'bcm-*'`).bind(y.pid, ahora).run();
+      for (const s of subs) await db.prepare('DELETE FROM impagos WHERE pid = ?1 AND ref = ?2').bind(y.pid, s.id).run();
       await db.prepare('INSERT INTO desistimientos (pid, t, subs) VALUES (?1, ?2, ?3)').bind(y.pid, ahora, JSON.stringify(subs.map(s => s.id))).run();
       return responder({ ok: true, canceladas: subs.length });
     }

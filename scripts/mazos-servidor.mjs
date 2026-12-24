@@ -4,8 +4,8 @@
 import fs from 'node:fs';import path from 'node:path';import {createHash} from 'node:crypto';
 import {analyzeAnkiFile} from '../monkey/anki-import.js';import {exportApkg} from '../monkey/anki-export.js';import {huella,compacta,CONTENIDO} from '../monkey/plataforma.js';
 const raiz=new URL('..',import.meta.url),lee=f=>JSON.parse(fs.readFileSync(new URL(f,raiz),'utf8')),POR_BLOQUE=20;
-export async function generar(origen,destino,{indice=['indice','indice-bcm'].filter(f=>fs.existsSync(new URL(`temario/mazos/${f}.json`,raiz))).flatMap(f=>{const x=lee(`temario/mazos/${f}.json`);return x.mazos||x;}),elegidos=indice.map(m=>m.nombre.replace(/\.apkg$/,'')),cambios=f=>f?lee('temario/mazos/'+f.split('/').map(encodeURIComponent).join('/')).versiones:[],demo=fs.existsSync(new URL('temario/mazos/demo.json',raiz))?lee('temario/mazos/demo.json'):null}={}){
-  fs.rmSync(destino,{recursive:true,force:true});fs.mkdirSync(path.join(destino,'m'),{recursive:true});const salen=[],oficiales=[],todas=new Map(),pide=new Set((demo?.ids||[]).map(String)),enlaces=c=>(c.frontHtml+c.backHtml+c.css).match(/monkey-media:[^"')\s>]+/g)||[];
+export async function generar(origen,destino,{indice=['indice','indice-bcm'].filter(f=>fs.existsSync(new URL(`temario/mazos/${f}.json`,raiz))).flatMap(f=>{const x=lee(`temario/mazos/${f}.json`);return x.mazos||x;}),elegidos=indice.map(m=>m.nombre.replace(/\.apkg$/,'')),cambios=f=>f?lee('temario/mazos/'+f.split('/').map(encodeURIComponent).join('/')).versiones:[],demo:demo_=fs.existsSync(new URL('temario/mazos/demo.json',raiz))?lee('temario/mazos/demo.json'):null,demoBcm=null}={}){
+  fs.rmSync(destino,{recursive:true,force:true});fs.mkdirSync(path.join(destino,'m'),{recursive:true});const salen=[],oficiales=[],todas=new Map(),pide=new Set([...demo_?.ids||[],...demoBcm?.ids||[]].map(String)),enlaces=c=>(c.frontHtml+c.backHtml+c.css).match(/monkey-media:[^"')\s>]+/g)||[];
   const pon=(f,x)=>{const p=path.join(destino,f);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,JSON.stringify(x));};
   for(const nombre of elegidos)if(!indice.some(m=>m.nombre===nombre+'.apkg'))throw new Error(`«${nombre}» no está en el índice.`);
   for(const ficha of indice){const nombre=ficha.nombre.replace(/\.apkg$/,'');
@@ -18,14 +18,15 @@ export async function generar(origen,destino,{indice=['indice','indice-bcm'].fil
   pon('mazos.json',salen);pon('oficiales.json',oficiales);
   // Demo (Pedro, 18/12): un mazo aparte con las tarjetas de temario/mazos/demo.json, que puede probar cualquiera. Se monta como un .apkg más,
   // con fecha y mazo fijos para que su clave no cambie al volver a publicar; al subir su versión cambia la clave y Monkey cambia la demo entera.
-  if(demo){const L=demo.ids.map(String),falta=L.filter(id=>!todas.has(id));if(falta.length)throw new Error(`Demo: no están en ningún mazo ${falta.join(', ')}.`);
+  // Cada oposición, la suya: demo.json y demo-bcm.json.
+  for(const [archivo,demo] of [['demo',demo_],['demo-bcm',demoBcm]])if(demo){const L=demo.ids.map(String),falta=L.filter(id=>!todas.has(id));if(falta.length)throw new Error(`Demo: no están en ningún mazo ${falta.join(', ')}.`);
     const sel=L.map(id=>todas.get(id)),media=[...new Map(sel.flatMap(x=>x.m).map(m=>[m.name,m])).values()];
-    const {blob}=await exportApkg({deckIds:new Set(['demo']),decks:[{id:'demo',name:'Demo',sourceDeckId:'1812'+String(demo.version||'1.0').replace(/\D/g,'')}],cards:sel.map(({c},i)=>({...c,deckId:'demo',sourceOrder:i})),
+    const {blob}=await exportApkg({deckIds:new Set(['demo']),decks:[{id:'demo',name:'Demo',sourceDeckId:(archivo==='demo'?'1812':'1813')+String(demo.version||'1.0').replace(/\D/g,'')}],cards:sel.map(({c},i)=>({...c,deckId:'demo',sourceOrder:i})),
       notes:[...new Map(sel.map(x=>[x.n.id,x.n])).values()],templates:[...new Map(sel.flatMap(x=>x.t).map(t=>[t.id,t])).values()],
       media,getMedia:async id=>media.find(m=>m.id===id).blob,today:'2026-12-18'});
     const a=await analyzeAnkiFile(new File([blob],'Demo.apkg'));if(a.cards.length!==L.length)throw new Error(`Demo: salen ${a.cards.length} tarjetas de ${L.length}.`);
     // «de»: el mazo de origen de cada tarjeta, para que Monkey llene cada puerta con las suyas (Pedro, 18/12). No cambia la clave.
-    pon('demo.json',{...await publicar(a,'Demo',{mazo:'Demo',tipo:'demo',version:demo.version||'1.0'}),demo:true,de:Object.fromEntries(L.map(id=>[id,todas.get(id).de]))});}
+    pon(archivo+'.json',{...await publicar(a,'Demo',{mazo:'Demo',tipo:'demo',version:demo.version||'1.0'}),demo:true,de:Object.fromEntries(L.map(id=>[id,todas.get(id).de]))});}
   return salen;
   async function publicar(a,nombre,ficha){
     if(a.cards.some(c=>c.phase!=='new')||a.reviews.length)throw new Error(`«${nombre}» lleva progreso de estudio: no se puede publicar así.`);
@@ -40,4 +41,4 @@ export async function generar(origen,destino,{indice=['indice','indice-bcm'].fil
     pon(`${a.sourceKey}/lista.json`,L);pon(`${a.sourceKey}/bloques.json`,donde);bloques.forEach((b,i)=>pon(`${a.sourceKey}/b${i}.json`,b));
     return {sk:a.sourceKey,nombre,mazo:ficha.mazo,tipo:ficha.tipo,version:ficha.version,huella:L.huella,n:a.cards.length,...(ficha.opo&&{opo:ficha.opo})};}}
 if(process.argv[1]&&import.meta.url===new URL('file://'+path.resolve(process.argv[1])).href){const A=process.argv.slice(2),bcm=A[0]==='--bcm'&&!!A.shift(),[de,a='servidor/publico']=A;   // --bcm: solo los de la Comunidad, para comprobarlos
-  for(const m of await generar(de,a,bcm?{indice:lee('temario/mazos/indice-bcm.json').mazos,demo:null}:{}))console.log(`${m.nombre} ${m.version}: ${m.n} tarjetas, huella ${m.huella}`);}
+  for(const m of await generar(de,a,{demoBcm:lee('temario/mazos/demo-bcm.json'),...(bcm&&{indice:lee('temario/mazos/indice-bcm.json').mazos,demo:null})}))console.log(`${m.nombre} ${m.version}: ${m.n} tarjetas, huella ${m.huella}`);}

@@ -4,7 +4,8 @@
 import { writeFileSync } from 'node:fs';
 
 const API = 'https://test-bombero-api.pedro-ireneo.workers.dev';
-export const PRECIOS = [['mazos_mes', 'Tarjetas', 990], ['test_mes', 'Test', 790], ['ambos_mes', 'Tarjetas y Test', 1490]];
+export const PRECIOS = [['mazos_mes', 'Tarjetas', 990], ['test_mes', 'Test', 790], ['ambos_mes', 'Tarjetas y Test', 1490],
+  ['bcm_mazos_mes', 'Tarjetas · Comunidad de Madrid', 990], ['bcm_test_mes', 'Test · Comunidad de Madrid', 790], ['bcm_ambos_mes', 'Tarjetas y Test · Comunidad de Madrid', 1490]];
 export const EVENTOS = ['checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted'];
 
 export async function preparar(stripe, escribirSecreto) {

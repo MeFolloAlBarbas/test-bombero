@@ -3,6 +3,10 @@ main = "src/index.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
+# La Comunidad de Madrid, abierta a todos: «si» el 1/1/2027, a la vez que BCM_ABIERTA en index.html.
+[vars]
+BCM_ABIERTA = "no"
+
 # Freno de gasto (22/12): lo normal son 2-3 ms por petición; la que pase de 1 segundo de procesador se corta.
 [limits]
 cpu_ms = 1000

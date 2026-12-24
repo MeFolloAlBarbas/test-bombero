@@ -1,7 +1,7 @@
 // Comunidad (16/12/2026): una pregunta por persona y semana; los demás la responden y después la votan.
 // Quién es cada uno sale de su sesión de Firebase, comprobada aquí: ni el nombre ni el pid que diga la web valen por sí solos.
 import { Fallo, quien, esAdmin } from './persona.js';
-import { esDueno } from './acceso.js';
+import { esDueno, bcmAbierta } from './acceso.js';
 export const TOPES = { q: 160, o: 120, porque: 300, ojo: 200 };
 export const MOTIVOS = ['Dato incorrecto', 'Copiada', 'Ofensiva', 'Otro motivo'];
 
@@ -42,7 +42,7 @@ export async function atenderComunidad(req, env, { fecha, ahora, responder }) {
     let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > 6000) throw new Fallo(413, 'Demasiado texto.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
     const y = await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora), sem = lunes(fecha);
     const bcm = (req.method === 'POST' ? b.opo : url.searchParams.get('opo')) === 'bcm', N = bcm ? 4 : 3, fila = FILA(N);
-    if (bcm && !await esDueno(env.DB, y)) throw new Fallo(403, 'No tienes acceso.');   // oculta: solo la abre el dueño (Pedro, 23/12/2026)
+    if (bcm && !bcmAbierta(env) && !await esDueno(env.DB, y)) throw new Fallo(403, 'No tienes acceso.');
     const db = { batch: L => env.DB.batch(L), prepare: s => env.DB.prepare(bcm ? s.replace(/\bcom_(?!gente)/g, 'bcm_') : s) };
     const una = async id => { const f = Number.isInteger(id) && await db.prepare(`${fila} WHERE p.id = ?2`).bind(y.pid, id).first(); if (!f) throw new Fallo(404, 'Esa pregunta ya no está.'); return f; };
     if (req.method === 'GET' && ruta === '') {
