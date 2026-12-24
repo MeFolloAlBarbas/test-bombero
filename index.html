@@ -1625,7 +1625,7 @@ function desliza(a,b,ps){if(!a||!b||a===b||quieta()||!b.animate)return;const x=a
   const f=getComputedStyle(b,ps).transform;   // la forma que ya tenga la marca se conserva por el camino
   b.animate([{transform:`translate(${x.left+x.width/2-y.left-y.width/2}px,${x.top-y.top}px) ${f==='none'?'':f}`},{transform:f}],{duration:280,easing:'cubic-bezier(.16,1,.3,1)',pseudoElement:ps})}
 // Entrada de lo que se abre: desde un lado (x), desde abajo (y) o solo fundido.
-function entra(el,x=0,y=0){if(!el?.animate||quieta())return;el.animate([{opacity:.3,...(x||y)&&{transform:`translate(${x}px,${y}px)`}},{opacity:1,...(x||y)&&{transform:'none'}}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'})}
+function entra(el,x=0,y=0){if(!el?.animate||quieta())return;el._en?.cancel();/* la anterior, si sigue */el._en=el.animate([{opacity:.3,...(x||y)&&{transform:`translate(${x}px,${y}px)`}},{opacity:1,...(x||y)&&{transform:'none'}}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'})}
 const elige=(L,b)=>{const a=[...L].find(x=>x.getAttribute('aria-pressed')==='true');for(const x of L)x.setAttribute('aria-pressed',String(x===b));desliza(a,b,'::before')};
 // Del esqueleto al contenido sin salto: solo si dio tiempo a verlo. En la Comunidad, además, lo primero entra en cascada; el ranking sale quieto (Pedro, 16/12).
 new MutationObserver(M=>{const t=performance.now();for(const m of M)for(const n of m.addedNodes)if(n.classList?.contains('esq'))n._t=t;
