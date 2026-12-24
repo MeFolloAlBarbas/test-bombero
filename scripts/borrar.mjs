@@ -24,7 +24,7 @@ export function sqlBorrar(pid) {
   ];
   return [
     ...comunidad('com', 3), ...comunidad('bcm', 4),
-    ...['com_gente', 'maz_acceso', 'maz_entregas', 'maz_duenos', 'test_acceso', 'test_tandas', 'test_vistas', 'test_duelo', 'licencias', 'impagos', 'clientes', 'mk_envios', 'mk_estado', 'mk_cuenta', 'mk_bloqueo', 'reservas', 'demos', 'inv_codigos', 'invitados']
+    ...['com_gente', 'maz_acceso', 'maz_entregas', 'maz_duenos', 'test_acceso', 'test_tandas', 'test_vistas', 'test_duelo', 'licencias', 'impagos', 'clientes', 'mk_envios', 'mk_estado', 'mk_cuenta', 'mk_bloqueo', 'reservas', 'demos', 'inv_codigos', 'invitados', 'bcm_dia_resp', 'bcm_dia_nuevo']
       .map(t => `DELETE FROM ${t} WHERE pid = ${p};`),
     `DELETE FROM invitados WHERE de = ${p};`,
     `DELETE FROM notas WHERE id >= 's:${pid}:' AND id < 's:${pid};';`,   // sus sugerencias

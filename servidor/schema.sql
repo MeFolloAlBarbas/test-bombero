@@ -78,6 +78,10 @@ CREATE TABLE IF NOT EXISTS dia_gasto (pid TEXT NOT NULL, k TEXT NOT NULL, t TEXT
 CREATE TABLE IF NOT EXISTS dia_traspaso (pid TEXT PRIMARY KEY, t INTEGER NOT NULL);
 -- Primer día de cada cuenta nueva (23/12/2026): ese día le salen las 12 de BIENVENIDA (servidor/src/dia.js) en vez de las del calendario.
 CREATE TABLE IF NOT EXISTS dia_nuevo (pid TEXT PRIMARY KEY, dia TEXT NOT NULL);
+-- «Hoy» de la Comunidad de Madrid (24/12/2026, servidor/src/hoy-bcm.js): las 12 de cada día, las respuestas (ok: 1, 0 o null si fue en blanco) y el primer día de cada persona.
+CREATE TABLE IF NOT EXISTS bcm_plan (fecha TEXT PRIMARY KEY, ids TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS bcm_dia_resp (dia TEXT NOT NULL, pid TEXT NOT NULL, hora INTEGER NOT NULL, id INTEGER NOT NULL, a INTEGER, ok INTEGER, t INTEGER NOT NULL, PRIMARY KEY (dia, pid, hora));
+CREATE TABLE IF NOT EXISTS bcm_dia_nuevo (pid TEXT PRIMARY KEY, dia TEXT NOT NULL);
 -- Cartas de evento (22/12/2026): quién ha ganado cada una y su número, por orden de llegada.
 CREATE TABLE IF NOT EXISTS cartas_evento (carta INTEGER NOT NULL, pid TEXT NOT NULL, n INTEGER NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (carta, pid), UNIQUE (carta, n));
 -- Notas del dueño mientras estudia (22/12/2026). id: «q:123» (pregunta), «c:<id>» (tarjeta) o «w:<hora>» (la web); «s:<pid>:<hora>», sugerencia de otra persona. hecha: ya la ha resuelto Claude.

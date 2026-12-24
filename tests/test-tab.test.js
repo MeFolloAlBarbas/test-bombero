@@ -210,3 +210,20 @@ test('servidor: sin cuenta, solo las demos; se cuentan sin repetir y no se abre 
   const q=r.preguntas[0];await pide(77,'/duelo/demo',{...s,ids:[q.id],a:[(q.c+1)%3]},T);const d=await pide(77,'/duelo',{...s},T);assert.deepEqual([d.n,d.parejas.map(x=>x.k)],[1,[q.id]],'sus fallos de la demo, uno al día');
   for(const [ruta,b] of [['/empezar',{tipo:'sim'}],['/duelo',{opo:'bcm'}],['/texto',{id:1}],['/rapidas',{temas:[],n:25}],['/acceso',{pid:'p1',dar:true}]])await pide(77,ruta,{...s,...b},T,403);
   await pide(77,'/demo',{yo:'p1',tipo:'tema',temas:['EPI']},T,403);});
+
+test('Hoy de la Comunidad de Madrid: solo el dueño; las 12 elegidas el primer día, un sorteo igual para todos después, y suma en su ranking',async()=>{
+  const {BIENVENIDA_BCM:B}=await import('../servidor/src/hoy-bcm.js'),T=EXAMENES.bcm.TEMAS;assert.equal(new Set(B.map(id=>Math.floor(id/1000)-900)).size,12);
+  for(const id of B)sq.prepare('INSERT OR REPLACE INTO preguntas VALUES (?,?)').run(id,JSON.stringify({id,t:T.find(t=>parseInt(t)===Math.floor(id/1000)-900),q:'P'+id,o:['a','b','c','d'],c:1,porque:'X',rec:'R',fallo:['1','','3','4'],f:'F',src:{m:'cm'}}));
+  const LUN=Date.UTC(2026,11,28,11,30),D=864e5,cab=async(n,t)=>({authorization:'Bearer '+await sesion('u'+n,t)}),r2=async r=>({s:r.status,...await r.json()});   // 12:30 en Madrid: abiertas las de 9 a 12
+  const G=async(n,t,ruta='/dia')=>srv.fetch(new Request(`https://x${ruta}?opo=bcm&yo=p${n}`,{headers:await cab(n,t)}),env,{},()=>t).then(r2),P=async(n,t,d)=>srv.fetch(new Request('https://x/dia/responder',{method:'POST',headers:await cab(n,t),body:JSON.stringify({yo:'p'+n,opo:'bcm',...d})}),env,{},()=>t).then(r2);
+  assert.equal((await G(1,LUN)).s,403);const a=await G(9,LUN);assert.deepEqual(a.ids,[...B.slice(0,4),...Array(8).fill(null)]);assert.equal(a.banco.length,4);for(const q of a.banco)for(const k of ['c','porque','rec','fallo','src'])assert.equal(k in q,false,k);
+  const dia='2026-12-28';assert.equal((await P(9,LUN,{dia,hora:13,o:1})).s,403);assert.equal((await P(9,LUN,{dia:'2026-12-27',hora:9,o:1})).s,409);assert.equal((await P(9,LUN,{dia,hora:9,o:4})).s,400);assert.equal((await P(9,LUN,{dia,hora:21,o:1})).s,400);assert.equal((await P(1,LUN,{dia,hora:9,o:1})).s,403);
+  const x=await P(9,LUN,{dia,hora:9,o:1});assert.deepEqual([x.e.a,x.q.c,x.q.porque],[1,1,'X']);const y=await P(9,LUN,{dia,hora:9,o:0});assert.deepEqual([y.ya,y.e.a],[true,1]);await P(9,LUN,{dia,hora:10,o:3});await P(9,LUN,{dia,hora:11,o:null});
+  const b=await G(9,LUN);assert.deepEqual(Object.values(b.e).map(e=>e.a),[1,3,null]);assert.equal(b.banco.find(q=>q.id===B[0]).c,1);assert.equal('c' in b.banco.find(q=>q.id===B[3]),false);
+  assert.deepEqual((await G(9,LUN,'/test/ranking')).filas.find(f=>f.id==='p9').w['2026-12-28'],{neta:.67,resp:2,ok:1});
+  assert.equal(JSON.parse(sq.prepare("SELECT j FROM test_vistas WHERE pid='p9'").get().j)[B[0]][0],1);assert.ok(sq.prepare("SELECT j FROM test_duelo WHERE pid='p9' AND opo='bcm'").get().j.includes(String(B[1])),'el fallo va al duelo');
+  // Al día siguiente, el sorteo: 12 temas distintos, ninguna de las elegidas, igual al volver, y Test no las da ese día.
+  const MAR=LUN+D+9*36e5,c=await G(9,MAR),ids=c.ids;assert.equal(new Set(ids.map(id=>Math.floor(id/1000))).size,12);assert.ok(!ids.some(id=>B.includes(id)));assert.deepEqual((await G(9,MAR)).ids,ids);assert.deepEqual(c.e,{});
+  const e=await pide(9,'/empezar',{tipo:'sim',opo:'bcm'},MAR+36e5/2);assert.ok(!e.preguntas.some(q=>ids.includes(q.id)));
+  const MIE=MAR+D;assert.ok(!(await G(9,MIE)).ids.some(id=>ids.includes(id)),'no repite');
+  assert.deepEqual((await G(9,LUN-D)).ids,[],'el domingo no hay');});

@@ -39,6 +39,9 @@ export async function duAcaba(db, y, opo, fecha, ap, ids, a, c) {
   return { cerrados: cerrados.map(id => nombre(de.get(+id)) || '') };
 }
 
+// Una pregunta suelta respondida fuera de una tanda de Test (el duelo, Hoy de la Comunidad): queda como vista, con el último día que la acertó.
+export const apuntaVista = (db, pid, id, bien, hoy) => db.prepare("INSERT INTO test_vistas (pid, j) VALUES (?1, ?2) ON CONFLICT (pid) DO UPDATE SET j = json_patch(test_vistas.j, json_object(?3, json_array(?4, ?5, CASE WHEN ?4 THEN ?5 ELSE IFNULL(json_extract(test_vistas.j, '$.\"' || ?3 || '\"[2]'), 0) END)))")
+  .bind(pid, JSON.stringify({ [id]: [bien ? 1 : 0, hoy, bien ? hoy : 0] }), String(id), bien ? 1 : 0, hoy).run();
 const numeros = (L, n) => Array.isArray(L) && L.length <= n && L.every(x => Number.isInteger(x));
 // n: cuántos al día. Quien no paga responde como mucho n, aunque le queden más leídos.
 const quedan = (X, hoy, n) => (n === DUELO ? n : Math.max(0, n - (X.r?.[0] === hoy ? X.r[1] : 0)));
@@ -76,8 +79,7 @@ export async function atenderDuelo(ruta, b, env, y, opo, fecha, indice, limpia, 
     const P = duResponde(D, k, id, o, o === q.c, hoy); if (!Object.keys(P).length) return { ok: true };   // repetida: ya estaba apuntada
     if (!quedan(X, hoy, n)) throw new Fallo(400, 'Mañana tienes otra.');
     await escribe(db, y.pid, opo, P); if (madrid) await escribe(db, y.pid, FILA, { r: [hoy, (X.r?.[0] === hoy ? X.r[1] : 0) + 1] });
-    await db.prepare("INSERT INTO test_vistas (pid, j) VALUES (?1, ?2) ON CONFLICT (pid) DO UPDATE SET j = json_patch(test_vistas.j, json_object(?3, json_array(?4, ?5, CASE WHEN ?4 THEN ?5 ELSE IFNULL(json_extract(test_vistas.j, '$.\"' || ?3 || '\"[2]'), 0) END)))")
-      .bind(y.pid, JSON.stringify({ [id]: [o === q.c ? 1 : 0, hoy, o === q.c ? hoy : 0] }), String(id), o === q.c ? 1 : 0, hoy).run();
+    await apuntaVista(db, y.pid, id, o === q.c, hoy);
     return { ok: true };
   }
   throw new Fallo(404, 'no encontrado');

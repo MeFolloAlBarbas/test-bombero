@@ -21,7 +21,7 @@ let indice = {};
 export async function porTemaDe(env, fecha, ahora) {
   const clave = `${fecha}|${Math.floor(ahora / 18e5)}`;
   if (indice.clave === clave && indice.db === env.DB) return indice;
-  const [grupos, plan, apartados] = await Promise.all([env.DB.prepare('SELECT t, m, ids, esp, fuera FROM indice').all(), env.DB.prepare('SELECT fecha, ids FROM plan').all(), env.DB.prepare('SELECT j FROM apartados').all()]);
+  const [grupos, plan, apartados] = await Promise.all([env.DB.prepare('SELECT t, m, ids, esp, fuera FROM indice').all(), env.DB.prepare('SELECT fecha, ids FROM plan UNION ALL SELECT fecha, ids FROM bcm_plan').all(), env.DB.prepare('SELECT j FROM apartados').all()]);
   const salida = new Set(), pendiente = new Set();
   for (const p of plan.results) for (const id of JSON.parse(p.ids)) (p.fecha < fecha ? salida : pendiente).add(id);
   const porTema = new Map(TEMAS.concat(EXAMENES.bcm.TEMAS, EXAMENES.psi.TEMAS).map(t => [t, []])), bcm = new Set(EXAMENES.bcm.TEMAS.concat(EXAMENES.psi.TEMAS)), tema = new Map(), libre = new Set(), vale = new Set(), ap = new Map();   // ap: pregunta → las de su mismo apartado del temario (el duelo) · vale: entra en el temario y no está guardada para un día de Hoy (la demo) · libre: se puede estudiar en Rápidas sin adelantar Hoy ni el desempate
@@ -29,7 +29,7 @@ export async function porTemaDe(env, fecha, ahora) {
     const t = temaDe(g.t, g.m), esp = new Set(JSON.parse(g.esp)), fuera = new Set(JSON.parse(g.fuera));
     for (const id of JSON.parse(g.ids)) {
       tema.set(id, t); if (fuera.has(id)) continue;
-      const r = !bcm.has(t) && reservada({ id, ex: esp.has(id) });   // la Comunidad no tiene Hoy: no se guarda ninguna
+      const r = !bcm.has(t) && reservada({ id, ex: esp.has(id) });   // la Comunidad no guarda ninguna para Hoy: solo se apartan las del día (hoy-bcm.js)
        if (!r) libre.add(id);
       if (!pendiente.has(id)) vale.add(id);
       if (!pendiente.has(id) && (salida.has(id) || !r)) porTema.get(t)?.push(id);
@@ -64,8 +64,9 @@ async function demo(env, b, fecha, ahora) {
 async function texto(env, y, id, fecha, ahora) {
   const db = env.DB; if (!Number.isInteger(id)) throw new Fallo(400, 'Falta la pregunta.');
   // El texto lleva la respuesta: el de una pregunta de Hoy, solo tras responderla; el de una que aún no ha salido, nunca.
-  if (await db.prepare('SELECT 1 AS si FROM plan p, json_each(p.ids) e WHERE p.fecha >= ?1 AND e.value = ?2').bind(fecha, id).first()
-    && !await db.prepare('SELECT 1 AS si FROM dia_resp WHERE pid = ?1 AND dia = ?3 AND id = ?2').bind(y.pid, id, fecha).first()) throw new Fallo(403, 'Primero hay que responder la pregunta.');
+  const T = id >= 900000 ? 'bcm_' : '';
+  if (await db.prepare(`SELECT 1 AS si FROM ${T}plan p, json_each(p.ids) e WHERE p.fecha >= ?1 AND e.value = ?2`).bind(fecha, id).first()
+    && !await db.prepare(`SELECT 1 AS si FROM ${T}dia_resp WHERE pid = ?1 AND dia = ?3 AND id = ?2`).bind(y.pid, id, fecha).first()) throw new Fallo(403, 'Primero hay que responder la pregunta.');
   const r = await db.prepare('SELECT j FROM textos WHERE id = ?1').bind(id).first(); if (!r) throw new Fallo(404, 'Esta pregunta aún no tiene texto.');
   if (DEMO.has(id)) return { texto: JSON.parse(r.j) };
   const test = await acceso(db, y, 'test', ahora);
@@ -107,12 +108,14 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       const suma = (v, ok) => { const r = {}; for (const id in v) { const t = tema.get(+id); if (t) { const x = r[t] ||= [0, 0]; x[0] += ok(v[id]); x[1]++; } } return r; };
       return responder({ acceso: true, temas: suma(v, x => x[0]), rap: suma(JSON.parse(g?.j || '{}'), x => x), antes: antes.results, ...sinPagar });
     }
-    // Ranking de la Comunidad de Madrid: no tiene Hoy, así que sale de su Test. Cada fallo resta un tercio, como en el examen, y repetir una acertada hace
+    // Ranking de la Comunidad de Madrid: su Hoy (24/12) y su Test, juntos. Cada fallo resta un tercio, como en el examen, y repetir una acertada hace
     // menos de 21 días no suma (puntuan). Va con la forma de ranking.js: esta semana y la pasada, para la corona.
     if (req.method === 'GET' && ruta === '/ranking' && opo === 'bcm') {
-      const sem = lunes(fecha), r = await db.prepare(`SELECT pid, fin >= ?2 AS esta, SUM(puntuan) AS p, SUM(ok) AS ok, SUM(ko) AS ko, (SELECT nombre FROM com_gente g WHERE g.pid = x.pid ORDER BY t DESC LIMIT 1) AS n
-        FROM test_tandas x WHERE tipo GLOB 'bcm-*' AND fin >= ?1 GROUP BY pid, esta`).bind(lunes(fecha, -1), sem).all(), L = {};
-      for (const x of r.results) if (x.ok + x.ko) (L[x.pid] ||= { id: x.pid, n: x.n || 'Participante', w: {} }).w[x.esta ? sem : lunes(fecha, -1)] = { neta: Math.round((x.p - x.ko / 3) * 100) / 100, resp: x.ok + x.ko, ok: x.ok };
+      const sem = lunes(fecha), nombre = '(SELECT nombre FROM com_gente g WHERE g.pid = x.pid ORDER BY t DESC LIMIT 1) AS n', L = {};
+      const [test, dia] = await Promise.all([`SELECT pid, fin >= ?2 AS esta, SUM(puntuan) AS p, SUM(ok) AS ok, SUM(ko) AS ko, ${nombre} FROM test_tandas x WHERE tipo GLOB 'bcm-*' AND fin >= ?1 GROUP BY pid, esta`,
+        `SELECT pid, dia >= ?2 AS esta, SUM(ok) AS p, SUM(ok) AS ok, SUM(1 - ok) AS ko, ${nombre} FROM bcm_dia_resp x WHERE dia >= ?1 AND ok IS NOT NULL GROUP BY pid, esta`].map(s => db.prepare(s).bind(lunes(fecha, -1), sem).all()));
+      for (const x of [...test.results, ...dia.results]) if (x.ok + x.ko) { const w = (L[x.pid] ||= { id: x.pid, n: x.n || 'Participante', w: {} }).w, s = w[x.esta ? sem : lunes(fecha, -1)] ||= { neta: 0, resp: 0, ok: 0 }; s.neta += x.p - x.ko / 3; s.resp += x.ok + x.ko; s.ok += x.ok; }
+      for (const f of Object.values(L)) for (const s of Object.values(f.w)) s.neta = Math.round(s.neta * 100) / 100;
       return responder({ sem, filas: Object.values(L) });
     }
     if (req.method !== 'POST') throw new Fallo(404, 'no encontrado');

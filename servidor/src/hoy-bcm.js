@@ -1,0 +1,61 @@
+// «Hoy» de la Comunidad de Madrid (Pedro, 24/12/2026: «para que sean iguales las dos páginas»). Las mismas horas que el del Ayuntamiento (dia.js), con
+// las preguntas de su banco y 4 respuestas. Todo aparte, en tablas bcm_…; sin tirada ni comodines. Oculto: solo lo abre el dueño.
+import { Fallo } from './persona.js';
+import { esDueno } from './acceso.js';
+import { porTemaDe } from './test.js';
+import { duAcaba, apuntaVista } from './duelo.js';
+import { SOLUCION } from './dia.js';
+import { EXAMENES } from '../../test-reglas.js';
+// Las 12 del primer día de cada persona, de 9 a 20 (Pedro, 24/12/2026). No salen en ningún otro día.
+export const BIENVENIDA_BCM = [930170, 918106, 908308, 928137, 925088, 909026, 919079, 935025, 907019, 915070, 912026, 916028];
+const PESOS = Object.assign({}, ...Object.values(EXAMENES.bcm.BLOQUES));
+
+// Las 12 de un día se sortean la primera vez que alguien lo abre y quedan fijas para todos: de 12 temas distintos, más a menudo los que más caen en el
+// examen, y sin repetir ninguna de otro día. shortcut: alguien puede haberla visto antes en Test; si se abre a la gente, reservarlas como en Madrid.
+async function planDe(env, fecha, ahora) {
+  const db = env.DB, lee = async () => JSON.parse((await db.prepare('SELECT ids FROM bcm_plan WHERE fecha = ?1').bind(fecha).first())?.ids || 'null');
+  if (globalThis.Dia.dow(fecha) === 0) return null;
+  const ya = await lee(); if (ya) return ya;
+  const { porTema } = await porTemaDe(env, fecha, ahora), usadas = new Set(BIENVENIDA_BCM);
+  for (const p of (await db.prepare('SELECT ids FROM bcm_plan').all()).results) for (const id of JSON.parse(p.ids)) usadas.add(id);
+  const ids = Object.keys(PESOS).map(t => [Math.random() ** (1 / PESOS[t]), porTema.get(t).filter(id => !usadas.has(id))]).filter(([, L]) => L.length)
+    .sort((p, q) => q[0] - p[0]).slice(0, 12).map(([, L]) => L[Math.floor(Math.random() * L.length)]);
+  if (ids.length < 12) return null;
+  await db.prepare('INSERT INTO bcm_plan (fecha, ids) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(fecha, JSON.stringify(ids)).run();
+  return lee();   // dos personas a la vez: vale el primero
+}
+
+export async function atenderHoyBcm(ruta, metodo, b, env, y, { fecha, hora, ahora }) {
+  const Dia = globalThis.Dia, db = env.DB, pid = y.pid;
+  if (!await esDueno(db, y)) throw new Fallo(403, 'No tienes acceso.');
+  let ids = await planDe(env, fecha, ahora);
+  if (ids) {
+    const nuevo = () => db.prepare('SELECT dia FROM bcm_dia_nuevo WHERE pid = ?1').bind(pid).first();
+    if (!await nuevo()) await db.prepare('INSERT INTO bcm_dia_nuevo (pid, dia) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(pid, fecha).run();
+    if ((await nuevo()).dia === fecha) ids = BIENVENIDA_BCM;
+  }
+  const trae = async L => (await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(L)).all()).results.map(x => { const q = JSON.parse(x.j); delete q.src; return q; });
+
+  // Lo de hoy: las horas abiertas, lo que ha respondido y la solución solo de eso.
+  if (metodo === 'GET' && ruta === '') {
+    const van = (ids || []).map((id, i) => (Dia.HORAS[i] <= hora ? id : null)), e = {};
+    for (const r of (await db.prepare('SELECT hora, id, a FROM bcm_dia_resp WHERE pid = ?1 AND dia = ?2').bind(pid, fecha).all()).results) e[r.hora] = { id: r.id, a: r.a };
+    const hechas = new Set(Object.values(e).map(x => x.id)), banco = await trae(van.filter(id => id != null));
+    for (const q of banco) if (!hechas.has(q.id)) for (const k of SOLUCION) delete q[k];
+    return { hoy: fecha, ids: van, banco, e };
+  }
+  if (metodo !== 'POST' || ruta !== '/responder') throw new Fallo(404, 'no encontrado');
+  const h = b.hora, o = b.o, i = Dia.HORAS.indexOf(h);
+  if (b.dia !== fecha) throw new Fallo(409, 'Este día ya ha terminado: la pregunta solo se podía responder ese día.');
+  if (!ids || i < 0) throw new Fallo(400, 'Esa hora no existe.');
+  if (h > hora) throw new Fallo(403, 'Esa pregunta aún no ha salido.');
+  if (o !== null && !(Number.isInteger(o) && o >= 0 && o < 4)) throw new Fallo(400, 'Respuesta no válida.');
+  const [q] = await trae([ids[i]]); if (!q) throw new Fallo(404, 'No se encuentra la pregunta.');
+  const mia = () => db.prepare('SELECT id, a FROM bcm_dia_resp WHERE pid = ?1 AND dia = ?2 AND hora = ?3').bind(pid, fecha, h).first();
+  if (await mia()) return { ya: true, e: await mia(), q };
+  await db.prepare('INSERT INTO bcm_dia_resp (pid, dia, hora, id, a, ok, t) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT DO NOTHING').bind(pid, fecha, h, q.id, o, o === null ? null : o === q.c ? 1 : 0, ahora).run();
+  // Cuenta también en Test: acertarla allí antes de 21 días no vuelve a sumar en el ranking, y el fallo va a su duelo.
+  if (o !== null) await apuntaVista(db, pid, q.id, o === q.c, Math.round(Date.parse(fecha + 'T00:00:00Z') / 864e5));
+  await duAcaba(db, y, 'bcm', fecha, (await porTemaDe(env, fecha, ahora)).ap, [q.id], [o], [q.c]);
+  return { e: await mia(), q };
+}

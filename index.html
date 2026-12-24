@@ -815,13 +815,13 @@ header .tabs a[hidden]{display:none}
 header .tabs a[aria-current]{color:var(--ink);font-weight:600}
 header .tabs a[aria-current]::after{content:none}
 header .tabs a::before{content:"";flex:none;width:26px;height:26px;background:var(--ink);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
-.tabs a[href="#inicio"]{--i:var(--i-hoy)}.tabs a[href="#inicio"][aria-current]{--i:var(--i-hoy2)}
+.tabs a:is([href="#inicio"],[href$="/hoy"]){--i:var(--i-hoy)}.tabs a:is([href="#inicio"],[href$="/hoy"])[aria-current]{--i:var(--i-hoy2)}
 .tabs a[href$="test"]{--i:url(img/menu-test.svg?v=2)}
 /* Ranking y Comunidad vuelven a los iconos de línea (Pedro, 17/12, 23:57) */
 .tabs a[href$="ranking"]{--i:var(--i-rk)}.tabs a[href$="ranking"][aria-current]{--i:var(--i-rk2)}.tabs a[href$="comunidad"]{--i:var(--i-com)}.tabs a[href$="comunidad"][aria-current]{--i:var(--i-com2)}
 .tabs a[href$="territorio"]{--i:var(--i-terr)}.tabs a[href="#admin"]{--i:var(--i-panel)}
 .tabs a:is([href="#tarjetas"],[href$="/monkey"]){--i:var(--i-mono)}
-header .tabs a[href="#inicio"]:not([aria-current])::before{background:linear-gradient(var(--nvac) 0 0) 50% 72%/32% 25% no-repeat var(--ink)}   /* la puerta, en el color de la web */
+header .tabs a:is([href="#inicio"],[href$="/hoy"]):not([aria-current])::before{background:linear-gradient(var(--nvac) 0 0) 50% 72%/32% 25% no-repeat var(--ink)}   /* la puerta, en el color de la web */
 header .tabs a[href$="test"]::before{width:36px}   /* «90/0» en el color del texto, sin cuadro (Pedro, 18/12) */
 header .tabs a:is([href="#tarjetas"],[href$="/monkey"])::before{width:30px;height:30px;margin:-2px;background:var(--i) center/contain no-repeat;-webkit-mask:none;mask:none}
 header .tabs a[href="#perfil"]::before{content:attr(data-ini);display:grid;place-items:center;border-radius:50%;background:var(--foto,none) center/cover no-repeat #2f6f73;color:#fff;font:600 12px/1 var(--bt);-webkit-mask:none;mask:none}
@@ -1106,7 +1106,7 @@ const OPOS={
   // 12/12 (usuario): Asturias (SEPA, BOPA 11/12/2026, 159 plazas) entra como oposición aparte, igual que Toledo. De momento solo Monkey.
   asturias:{id:'asturias',nombre:'Bombero SEPA Asturias',titulo:'Bombero SEPA Asturias',inicio:'#asturias/monkey',nav:[['#asturias/monkey','Monkey'],['#perfil','Perfil']],admin:false},
   // 23/12 (Pedro): Comunidad de Madrid, con su Test (servidor, opo: 'bcm') y sus mazos. «bcm» porque #comunidad ya es la pestaña de las preguntas de la gente.
-  bcm:{id:'bcm',nombre:'Bombero Comunidad de Madrid',titulo:'Bombero Comunidad de Madrid',inicio:'#bcm/test',nav:[['#bcm/test','Test'],['#bcm/monkey','Monkey'],['#bcm/ranking','Ranking'],['#bcm/comunidad','Comunidad'],['#perfil','Perfil']],admin:false}
+  bcm:{id:'bcm',nombre:'Bombero Comunidad de Madrid',titulo:'Bombero Comunidad de Madrid',inicio:'#bcm/hoy',nav:[['#bcm/hoy','Hoy'],['#bcm/test','Test'],['#bcm/monkey','Monkey'],['#bcm/ranking','Ranking'],['#bcm/comunidad','Comunidad'],['#perfil','Perfil']],admin:false}
 };
 // Oposiciones con espacio propio (rutas #id/..., Monkey con prefijo y sync en monkey/{pid}/opos/{id}).
 const OPO_APARTE=['toledo','asturias','bcm'];
@@ -1642,7 +1642,7 @@ function ponLateral(){const m=invitado()&&location.hash==='#tarjetas'?null:docum
   if(tt){window.MkLateral(TEST?.cual());n.onclick=e=>{const a=e.target.closest('button')?.dataset.sec;if(a)TEST?.apartado(a)};return}
   const fila=()=>document.querySelector('#monkey-root .mk-secs');window.MkLateral(fila()?.querySelector('[aria-current]')?.dataset.id);
   n.onclick=e=>{const a=e.target.closest('button')?.dataset.sec;if(!a)return;const b=fila()?.querySelector(`[data-id="${a}"]`);if(b)b.click();else window.MK_PENDIENTE={a:'sec',id:a};if(!b||b.closest('.mk-foto'))window.MkLateral(a)};}
-function ponPerfil(){const a=document.querySelector('header a[href="#perfil"]');if(!a)return;const t=document.getElementById('tabs'),fuera=conTest()&&!MQ_ANCHO.matches;document.body.classList.toggle('con-test',conTest());const p=fuera?t.parentNode:t;if(a.parentNode!==p)p.appendChild(a)}
+function ponPerfil(){const a=document.querySelector('header a[href="#perfil"]');if(!a)return;const t=document.getElementById('tabs'),con=conTest()||OPOID==='bcm',fuera=con&&!MQ_ANCHO.matches;document.body.classList.toggle('con-test',con);const p=fuera?t.parentNode:t;if(a.parentNode!==p)p.appendChild(a)}
 MQ_ANCHO.addEventListener('change',ponPerfil);
 function syncHeader(){
   const inv=invitado();document.body.classList.toggle('invitado',inv);ponOpos();const o=oposicion(),nav=conTest()?[...o.nav.slice(0,2),['#test','Test'],...o.nav.slice(2)]:o.nav;
@@ -1738,8 +1738,9 @@ function bcmRender(h){
   if(h==='bcm/ranking'){bcmRanking();return}
   if(h==='bcm/comunidad'){comunidad();return}
   if(h==='bcm/duelo'){duelo();return}
-  if(h!=='bcm/test'&&h!=='bcm/psico'){try{history.replaceState(null,'','#bcm/test')}catch(e){}paintTabs()}
-  test();
+  if(h==='bcm/test'||h==='bcm/psico'){test();return}
+  if(h!=='bcm/hoy'){try{window.history.replaceState(null,'','#bcm/hoy')}catch(e){}paintTabs()}
+  bcmHoy();
 }
 function toledoMonkey(){
   // Si Monkey ya está abierto en esta misma pantalla, no se vuelve a montar (conserva la tarjeta en curso).
@@ -2543,8 +2544,8 @@ const traeDuelo=async()=>{if(!PIDT()&&!invitado()||OPOID!=='madrid'&&OPOID!=='bc
   const m=await(duVa||=Promise.all([import('./duelo-pantalla.js?v='+APPV),cssTest()]).then(x=>x[0]).catch(e=>{duVa=null;throw e}));
   return DUELOS[clave]||=m.crear({app,esc,api:(r,d)=>testApi(r,{...d,...(bcm&&{opo:'bcm'}),...(alu&&{alumno:true})}),leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
     nota:notaBtn,img:qimg,tuError,explCorta,temario:cuerpoTexto,hoy:()=>madrid().key,fallos:()=>bcm?[]:tarjetasLista(true).filter(x=>!x.nr).map(x=>x.q.id).slice(0,800),ruta:bcm?'#bcm/duelo':'#duelo',
-    de:()=>bcm?{ir:'#bcm/test',nombre:'Test'}:dueloDe==='#test'?{ir:'#test',nombre:'Test'}:{ir:'#inicio',nombre:'Hoy'},cambia:pintaDuelo})};
-const pintaDuelo=()=>{if(['','#inicio','#hoy'].includes(location.hash))pintaRepasoHoy();else TEST?.repinta?.()};
+    de:()=>bcm?dueloDe==='#bcm/hoy'?{ir:dueloDe,nombre:'Hoy'}:{ir:'#bcm/test',nombre:'Test'}:dueloDe==='#test'?{ir:'#test',nombre:'Test'}:{ir:'#inicio',nombre:'Hoy'},cambia:pintaDuelo})};
+const pintaDuelo=()=>{if(['','#inicio','#hoy','#bcm/hoy'].includes(location.hash))pintaRepasoHoy();else TEST?.repinta?.()};
 // Lo que toca hoy: con la copia guardada sale al momento, y se pone al día por detrás.
 const ponDuelo=()=>{const nuevo=!DUELOS[dueloClave()];return traeDuelo().then(d=>{if(nuevo&&d)pintaDuelo();return d?.trae()}).catch(()=>{})};
 let dueloDe='#inicio';addEventListener('hashchange',e=>{if(/#(bcm\/)?duelo$/.test(location.hash))dueloDe=new URL(e.oldURL).hash},true);
@@ -2925,13 +2926,45 @@ function tallyMarks(n){
   return `<span class="tally" role="img" aria-label="${n} semana${n===1?'':'s'} ganada${n===1?'':'s'}">${h}</span>`;
 }
 const CROWN='<svg class="cr" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 8.2 7.6 11 12 3.6 16.4 11l4.8-2.8L19 19H5L2.8 8.2z" fill="currentColor"/></svg>';
-// Ranking de la Comunidad de Madrid (23/12): el suyo, con lo que hace cada uno en su Test esta semana. Lo suma el servidor; aquí solo se ordena y se pinta.
+// Hoy de la Comunidad de Madrid (Pedro, 24/12): la portada y la pregunta del Ayuntamiento, con 4 respuestas y sin comodines. Su día lo lleva entero el servidor
+// (servidor/src/hoy-bcm.js): aquí no se guarda nada y nada va a S. HB.q: hay una pregunta abierta y lo que llegue por detrás no la quita.
+const HB={d:null,pid:'',hora:0,q:false},enBcmHoy=()=>location.hash==='#bcm/hoy'&&HB.pid===PID;
+const bcmQ=h=>HB.d.banco.find(q=>q.id===HB.d.ids[h-9]),bcmPend=()=>HOURS.filter(h=>bcmQ(h)&&!HB.d.e[h]);
+async function bcmHoy(){run=null;homeBtn.hidden=true;window.scrollTo(0,0);HB.q=false;if(HB.pid!==PID){HB.d=null;HB.pid=PID}
+  const {key,hour}=madrid();if(HB.d?.hoy===key&&HB.hora===hour)bcmPortada();else{HB.d=null;app.innerHTML=esq('Cargando preguntas…','hoy')}
+  if(!FS?.bound){if(syncNote&&!HB.d)falla('Hoy necesita conexión.');return}   // al terminar de conectar se vuelve a pintar esta pantalla
+  try{const d=await diaApi('?opo=bcm');if(!enBcmHoy()||HB.q)return;HB.d=d;HB.hora=hour;bcmPortada()}catch(e){if(enBcmHoy()&&!HB.d)falla(e.message)}
+  function falla(t){app.innerHTML=`<p class="empty" role="alert">${esc(t)}</p><button type="button" class="go">Volver a intentarlo</button>`;app.querySelector('.go').onclick=()=>FS?.bound?bcmHoy():location.reload()}}
+function bcmPortada(){const {key,hour}=madrid(),{ids,e}=HB.d,P=bcmPend(),n=P.length,du=`<div id="hoyR">${DUELOS[dueloClave()]?.tarjeta()||''}</div>`;HB.q=false;
+  if(n){app.innerHTML=`<div class="start"><p>Tienes <b>${n} pregunta${n>1?'s':''}</b> pendiente${n>1?'s':''}</p><button class="go go2" id="bGo">Comenzar</button></div>${du}${SUGERIR}`;document.getElementById('bGo').onclick=()=>bcmPregunta(P[0])}
+  else{const nxt=ids.length?HOURS.find(h=>h>hour):0;CDF=nxt?parse(key)+nxt*36e5:proxMs(key,hour,0,dow(key)===0);const r=CDF-madridMs();
+    app.innerHTML=`<div id="homeW" style="display:flex;flex-direction:column"><div><div class="cd"><p>Próxima pregunta en</p><b id="cdN" class="${r>=36e5?'lg':''}" role="timer">${fmtCuenta(r)}</b></div>${ids.length?`<div class="tiraw"><ol class="tira" style="--n:12" aria-label="Preguntas de hoy">${HOURS.map(h=>{const q=e[h]&&bcmQ(h);
+      return `<li class="${q?Dia.resultado(e[h],q).clase:h===nxt?'sig':'fu'}">${q?`<button type="button" data-h="${h}" aria-label="Pregunta de las ${h}:00"><i></i></button>`:'<i></i>'}${h}</li>`}).join('')}</ol></div>`:''}${du}${SUGERIR}</div></div>`;
+    app.querySelectorAll('.tira [data-h]').forEach(b=>b.onclick=()=>bcmVer(+b.dataset.h));cuentaTick();encajarHome()}
+  document.getElementById('bSug').onclick=sugerir;ponDuelo()}
+function bcmVer(h){const q=bcmQ(h),{a}=HB.d.e[h];hoja(`Pregunta de las ${h}:00`,el=>{el.innerHTML=`<p class="meta">${h}:00 · ${esc(q.t)}</p><p class="enun">${esc(q.q)}</p><div style="display:grid;gap:8px;margin-bottom:12px">${q.o.map((t,o)=>`<div class="op rv ${o===q.c?'okc':o===a?'koc':''}"><span class="ot">${esc(t)}${o===a?tuError(q,o):''}</span></div>`).join('')}</div>${a===null?'<p class="note">La dejaste en blanco.</p>':''}${explCorta(q,a,true)}`})}
+function bcmPregunta(h){const q=bcmQ(h),{hoy}=HB.d;HB.q=true;window.scrollTo(0,0);
+  app.innerHTML=`<div class="qhead2"><p class="meta">${esc(q.t)}</p>${notaBtn(q)}</div><p class="enun">${esc(q.q)}</p>
+  <div id="ops">${barajaFija([0,1,2,3],q.id+'|'+PID).map((o,k)=>opDesc(q.id+'-'+o,q.o[o],`<button class="op${DESC.has(q.id+'-'+o)?' des':''}" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="sr">${L[k]}. </span><span class="ot">${esc(q.o[o])}</span></button>`,L[k])).join('')}</div>
+  <div id="after"></div><div class="nav" id="nav"><button class="btn sec" id="blank">Dejar en blanco</button></div>`;
+  app.inert=true;setTimeout(()=>{app.inert=false},500);   // como en show(): un segundo toque no puede caer en una opción
+  const nav=document.getElementById('nav'),bs=[...app.querySelectorAll('#ops .op,#blank')],sigue=()=>nav.isConnected&&enBcmHoy();
+  bs.forEach(b=>b.onclick=async()=>{const o=b.id?null:+b.dataset.o;let x;bs.forEach(z=>z.disabled=true);b.classList.add('va');
+    try{x=await diaApi('/responder',{opo:'bcm',dia:hoy,hora:h,id:q.id,o})}
+    catch(e){if(!sigue())return;b.classList.remove('va');bs.forEach(z=>z.disabled=false);aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento');if(e.estado===409)bcmHoy();return}
+    b.classList.remove('va');if(HB.d?.hoy===hoy){HB.d.e[h]=x.e;HB.d.banco=HB.d.banco.map(z=>z.id===q.id?x.q:z)}
+    if(!sigue())return;if(x.ya){aviso('Ya la respondiste en otro dispositivo');bcmPortada();return}
+    const s=x.q,ok=o===s.c;
+    app.querySelectorAll('#ops .op').forEach(z=>{const v=+z.dataset.o;if(v===s.c)paint(z,'ok');else if(v===o){paint(z,'ko');z.querySelector('.ot').insertAdjacentHTML('beforeend',tuError(s,o))}else z.style.setProperty('opacity','0.5','important')});
+    document.getElementById('after').innerHTML=`<p class="res" role="status" style="color:var(${o===null?'--mut':ok?'--okt':'--kot'});margin-bottom:14px">${o===null?'0 netas':ok?'+1 neta':'−0,33 netas'}</p>${explCorta(s,o)}`;
+    const P=bcmPend();nav.innerHTML=`<button class="btn">${P.length?'Siguiente pregunta':'Continuar'}</button>`;nav.firstChild.onclick=()=>P.length?bcmPregunta(P[0]):bcmPortada()})}
+// Ranking de la Comunidad de Madrid (23/12): el suyo, con lo que hace cada uno en su Hoy y en su Test esta semana. Lo suma el servidor; aquí solo se ordena y se pinta.
 const RKB={d:null,pid:''};
 async function bcmRanking(){run=null;homeBtn.hidden=true;window.scrollTo(0,0);if(RKB.pid!==PID){RKB.d=null;RKB.pid=PID}
   const aqui=()=>location.hash==='#bcm/ranking'&&RKB.pid===PID,pinta=()=>{if(!aqui())return;const {sem,filas}=RKB.d,R=RANKING.filas(filas,sem),{corona}=RANKING.victorias(filas);
     app.innerHTML=`<div class="rkf"><h2 class="sr">Ranking semanal</h2>${R.length?'<div class="hd"><span></span><span></span><span>NETAS</span><span>RESP.</span></div>':''}
-  ${R.map((r,i)=>`<div class="r${i?'':' lead'}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===PID?' yo':''}${corona.has(r.id)?' crowned':''}"><span class="p"><b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n)}<span class="nm">${esc(r.n)}</span></span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp}</span></div>`).join('')||'<p class="empty">Todavía nadie ha hecho Test esta semana.</p>'}
-  </div><p class="note" style="text-align:center;margin-top:16px">Cuenta lo que haces en Test. Repetir una pregunta que ya acertaste no suma hasta pasados 21 días.</p>`};
+  ${R.map((r,i)=>`<div class="r${i?'':' lead'}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===PID?' yo':''}${corona.has(r.id)?' crowned':''}"><span class="p"><b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n)}<span class="nm">${esc(r.n)}</span></span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp}</span></div>`).join('')||'<p class="empty">Todavía nadie ha respondido esta semana.</p>'}
+  </div><p class="note" style="text-align:center;margin-top:16px">Cuenta lo que haces en Hoy y en Test. Repetir una pregunta que ya acertaste no suma hasta pasados 21 días.</p>`};
   if(RKB.d)pinta();else app.innerHTML=esq('Cargando ranking…','rk');
   if(!FS?.bound){if(syncNote&&!RKB.d)falla('El ranking necesita conexión con la base de datos.');return}   // al terminar de conectar se vuelve a pintar esta pantalla
   try{RKB.d=await testApi('/ranking?opo=bcm');pinta();fotos().then(pinta)}catch(e){if(aqui()&&!RKB.d)falla(e.message)}
@@ -3131,7 +3164,7 @@ function repasoCarta(key){const c=repasoUna(key);if(!c)return '';const {x}=c;
 // En la portada, el duelo si toca; si no, una de Repaso.
 const repasoHoy=key=>DUELOS[dueloClave()]?.tarjeta()||repasoCarta(key)||`<div class="hoy-l">${repasoFila()}</div>`;
 const repasoInv=antes=>DUELOS[dueloClave()]?.tarjeta()||(antes?'':`<div class="hoy-l">${repasoFila()}</div>`);
-function pintaRepasoHoy(){const e=document.getElementById('hoyR');if(!e)return;if(invitado()){e.innerHTML=repasoInv(!document.querySelector('.iv-n'));return}const {key}=madrid();e.innerHTML=repasoHoy(key);bindRepaso(key);encajarHome()}
+function pintaRepasoHoy(){const e=document.getElementById('hoyR');if(!e)return;if(invitado()){e.innerHTML=repasoInv(!document.querySelector('.iv-n'));return}if(OPOID==='bcm'){e.innerHTML=DUELOS[dueloClave()]?.tarjeta()||'';encajarHome();return}const {key}=madrid();e.innerHTML=repasoHoy(key);bindRepaso(key);encajarHome()}
 function bindRepaso(key){const k=document.getElementById('rpK');if(!k)return;const pon=q=>{k.outerHTML=repasoCarta(key);bindRepaso(key);document.querySelector('#rpK '+q)?.focus({preventScroll:true})};
   k.querySelector('#rpV').onclick=()=>{const {x}=repasoUna(key);RP.c=x.c;RP.tm=new Map([[x.tema,true]]);RP.ab=new Set([x.id]);RP.ir=x.id};   // entra en Repaso con esa ya abierta, y solo esa
   k.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{RP.k=(RP.k||0)+ +b.dataset.d;pon(`[data-d="${b.dataset.d}"]`)})}
@@ -3334,6 +3367,7 @@ function chkPend(){if(OPOID!=='madrid'||!BANK.length||run||!lsGet('key'))return;
 homeBtn.onclick=()=>go(oposicion().inicio.slice(1));
 window.addEventListener('hashchange',render);
 document.getElementById('tabs').addEventListener('click',e=>{if(run&&!run.va&&e.target.closest('a[href="#inicio"]')){home.go=false;if(location.hash==='#inicio')render();return}   // con una pregunta abierta, «Hoy» vuelve a la portada; si no, la abriría otra vez
+  if(HB.q&&location.hash==='#bcm/hoy'&&e.target.closest('a[href="#bcm/hoy"]')){bcmHoy();return}
   if(e.target.closest('a[href="#tarjetas"]')&&location.hash==='#tarjetas'){const v=document.querySelector('.mk-lat');
     // En el ordenador, otro toque cierra o abre sus apartados (Pedro, 23/12). Estudiando no se ven, y en el móvil no están: lleva a la biblioteca.
     if(v&&(v.hidden||v.offsetParent)&&MQ_ANCHO.matches&&!document.querySelector('#app>.monkey-app[data-view="study"] .mk-card-area')){v.hidden=!v.hidden;e.target.closest('a').setAttribute('aria-expanded',String(!v.hidden))}else window.MonkeyHome?.()}});
@@ -3341,7 +3375,7 @@ loadLocal();
 if(!S.start){S.start=madrid().key}
 try{NAME=localStorage.getItem(LS+'-nombre')||''}catch(e){}
 if(!lsGet('key'))NAME='';
-if(NAME){syncHeader();paintTabs();app.innerHTML=esq('Cargando…',{'#comunidad':'com','#bcm/comunidad':'com','#ranking':'rk','#bcm/ranking':'rk','#tarjetas':'mk','':'hoy','#inicio':'hoy','#hoy':'hoy'}[location.hash])}   // hasta el primer render(), la silueta de la sección abierta
+if(NAME){syncHeader();paintTabs();app.innerHTML=esq('Cargando…',{'#comunidad':'com','#bcm/comunidad':'com','#bcm/hoy':'hoy','#ranking':'rk','#bcm/ranking':'rk','#tarjetas':'mk','':'hoy','#inicio':'hoy','#hoy':'hoy'}[location.hash])}   // hasta el primer render(), la silueta de la sección abierta
 fetch('laboratorio.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{LAB=d;if((/^#(repaso|inicio|hoy|$)/.test(location.hash)||!location.hash)&&NAME&&BANK.length&&!run)render()}).catch(()=>{});
 /* (3/12) Monkey no necesita las preguntas: si se abre directamente en #tarjetas se pinta ya, sin esperar a preguntas.json. */
 if((location.hash==='#tarjetas'||opoDeHash(location.hash.slice(1)))&&NAME&&lsGet('key')){try{render()}catch(e){}}
