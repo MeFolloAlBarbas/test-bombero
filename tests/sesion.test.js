@@ -313,3 +313,19 @@ for (const [caso, ajustes] of Object.entries({ 'sin límite': {}, 'límite fijo'
     assert.ok(hecho.new + hecho.review > 15);
     db.close();
   });
+
+test('con hermanas, el contador llega a cero al acabar; las que esperan se ofrecen como extra y, pedidas, vuelven a contar, también tras recargar', async () => {
+  const cards = Array.from({ length: 24 }, (_, i) => repaso('r' + String(i).padStart(2, '0'), { noteId: 'n' + (i >> 1) })), arbol = { enOrden: () => ['m1'], sinEnchufar: () => new Set(), extDe: () => null, esDemo: () => false };
+  let hoy; const { s, db, cache, reglas } = await monta(cards, {}, cache => { cache.decks = [{ id: 'm1' }]; return hoy = crearHoy({ cache, arbol, hoy: () => HOY }); });
+  const quedan = h => { const c = h.cuentas(new Set(['m1'])); return c.learning + c.review; };
+  assert.equal(quedan(hoy), 12);
+  await s.abrir(new Set(['m1']));
+  let n = 0; for (let c = await s.siguiente(); c; n++) [c] = await estudia(s, c, 'good');
+  assert.deepEqual([n, quedan(hoy)], [12, 0]);
+  await s.buscarExtras(cache.cards); assert.equal(s.extras.length, 12);
+  await s.estudiarExtras(); assert.equal(quedan(hoy), 12);
+  await estudia(s, await s.siguiente(), 'good'); assert.equal(quedan(hoy), 11);
+  const otra = crearHoy({ cache, arbol, hoy: () => HOY }), s2 = crearSesion({ cache, base: () => db, reglas: { ...reglas, ...otra } });
+  assert.equal(quedan(otra), 0); await s2.abrir(new Set(['m1'])); assert.equal(quedan(otra), 11);
+  db.close();
+});
