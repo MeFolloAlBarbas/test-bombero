@@ -1114,7 +1114,9 @@ const OPO_APARTE=['toledo','asturias','bcm'];
 // Sus datos no se tocan: para volver a enseñarlas basta con quitarlas de esta lista y el «hidden» de su botón en el menú.
 const OPO_OCULTAS=['toledo','asturias'];
 // 23/12: la Comunidad de Madrid, a la vista solo del administrador hasta que Pedro la abra (también lo comprueba el servidor).
-const opoOculta=id=>{if(id!=='bcm')return OPO_OCULTAS.includes(id);try{const p=localStorage.getItem(LS+'-pid');return !p||!(localStorage.getItem(LS+'-adm-si')||'').endsWith('|'+p)}catch(e){return true}};   // sin lsGet: se usa antes de que exista
+// Se abre a todos el 1/1/2027 (Pedro, 24/12): BCM_ABIERTA aquí y en servidor/wrangler.toml, a la vez.
+const BCM_ABIERTA=false;
+const opoOculta=id=>{if(id==='bcm'&&BCM_ABIERTA)return false;if(id!=='bcm')return OPO_OCULTAS.includes(id);try{const p=localStorage.getItem(LS+'-pid');return !p||!(localStorage.getItem(LS+'-adm-si')||'').endsWith('|'+p)}catch(e){return true}};   // sin lsGet: se usa antes de que exista
 const opoDeHash=h=>OPO_APARTE.find(id=>!opoOculta(id)&&(h===id||h.startsWith(id+'/')));
 let OPOID=(()=>{try{const v=localStorage.getItem(LS+'-'+OPO_KEY);return OPO_APARTE.includes(v)&&!opoOculta(v)?v:'madrid'}catch(e){return 'madrid'}})();
 // Territorio se empieza a cargar en cuanto se sabe que se abre Toledo: el módulo y el paquete cifrado viajan a la vez que el resto.
@@ -1571,7 +1573,7 @@ function perfil(){
     for(const x of kc.children)x.onclick=()=>{const r=x.getBoundingClientRect(),k=kc.getBoundingClientRect();if(Math.abs(r.left+r.width/2-k.left-k.width/2)>30)alCentro(x,true);else if(x.dataset.nueva||x.dataset.carta)abreCarta(cartaMia(+(x.dataset.nueva||x.dataset.carta)),!!x.dataset.nueva)}}
   // Perfil en una sola lista (Pedro, 22/12: «no quiero abrumar a nadie»): cada fila dice cómo está y abre sus opciones en una hoja.
   const valor=(id,v)=>{const x=document.querySelector('#'+id+' .pf-v');if(x)x.innerHTML=v};
-  const sus=document.getElementById('pfSusF');if(sus){const pon=()=>pagoApi('').then(r=>{const P=vePago(r),k=P.has('mazos')&&P.has('test')?'ambos':[...P][0];
+  const sus=document.getElementById('pfSusF');if(sus){const pon=()=>miPago().then(r=>{const P=vePago(r),k=P.has('mazos')&&P.has('test')?'ambos':[...P][0];
       valor('pfSusF',k?`${SUS[k][0]} · ${r.impago?'<b>Cobro pendiente</b>':'<b class="act">Activa</b>'}`:'Desde 7,90 €/mes');sus.dataset.p=k||'ambos'}).catch(()=>valor('pfSusF',''));pon();
     sus.onclick=()=>abreSus(sus.dataset.p||'ambos',pon)}
   document.getElementById('pfAsp').onclick=()=>hoja('Aspecto',el=>{const ahora=document.documentElement.dataset.theme||t;
@@ -1628,7 +1630,8 @@ function paintTabs(){
 // Demo de Test (22/12): sin acceso, la pestaña enseña 20 preguntas de prueba y el acceso al pago. Hasta abrirla a todos, solo en el dispositivo
 // que entró con «?demo», igual que la de Monkey (Pedro, 22/12: «como monkey, pero aún no»).
 const DEMO_TEST=true;try{if(new URLSearchParams(location.search).has('demo'))localStorage.setItem('mk-demo','1')}catch(e){}
-const testSi=()=>!!PIDT()&&lsGet('test-si')===PIDT(),demoTest=()=>DEMO_TEST||(()=>{try{return localStorage.getItem('mk-demo')==='1'}catch(e){return false}})();
+const opK=()=>OPOID==='bcm'?'-bcm':'';   // lo que se paga y se recuerda de cada oposición va aparte
+const testSi=()=>!!PIDT()&&lsGet('test-si'+opK())===PIDT(),demoTest=()=>DEMO_TEST||(()=>{try{return localStorage.getItem('mk-demo')==='1'}catch(e){return false}})();
 const conTest=()=>OPOID==='madrid'&&(!!PIDT()||invitado())&&(testSi()||demoTest()),PIDT=()=>PID||lsGet('pid');
 const MQ_ANCHO=matchMedia('(min-width:1000px)');
 // Apartados de Monkey bajo su nombre, en el menú lateral del ordenador. Pulsan el botón de la fila de Monkey (secsHTML, en monkey/main.js); si aún
@@ -1733,7 +1736,7 @@ function asturiasRender(h){
   toledoMonkey();
 }
 function bcmRender(h){
-  run=null;homeBtn.hidden=true;const hc=document.getElementById('hchu');if(hc)hc.innerHTML='';
+  if(FS?.bound&&PID)miraTest();run=null;homeBtn.hidden=true;const hc=document.getElementById('hchu');if(hc)hc.innerHTML='';
   if(h==='bcm/monkey'){window.scrollTo(0,0);toledoMonkey();return}
   if(h==='bcm/ranking'){bcmRanking();return}
   if(h==='bcm/comunidad'){comunidad();return}
@@ -2419,16 +2422,19 @@ const SUS={mazos:['Tarjetas','9,90',['Todos los mazos del temario en Monkey','Lo
   ambos:['Las dos','14,90',['Todos los mazos del temario en Monkey','Simulacros de 90 preguntas y preguntas por temas','Los temas nuevos, cuando salgan, sin pagar más','Correcciones al día, sin hacer nada'],'Ahorras 2,90&nbsp;€ al mes']};
 const I_OK='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const I_CANDADO='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
-async function pintaSus(prot,el=document.getElementById('pfSus'),inicial='ambos'){if(!el)return;const rot='<h3 class="pf-rot">Suscripción</h3>';el.innerHTML=rot+'<p class="note">Cargando…</p>';
-  let s;try{s=await pagoApi('')}catch(e){el.innerHTML=rot+`<p class="note">${esc(e.message)}</p>`;return}
+// Cada oposición se paga aparte: se ve y se contrata la de la que está abierta. En el servidor, los de la Comunidad de Madrid llevan «bcm-» delante.
+const SUS_BCM={...SUS,test:['Test','7,90',['Simulacros de 140 preguntas, psicotécnico y preguntas por temas',...SUS.test[2].slice(1)]]},susDe=()=>OPOID==='bcm'?SUS_BCM:SUS,prodOpo=p=>(OPOID==='bcm'?'bcm-':'')+p,nomSus=p=>(p.startsWith('bcm-')?'Comunidad · ':'')+SUS[p.replace('bcm-','')][0];
+const miPago=async()=>{const s=await pagoApi(''),suyo=p=>!!p&&p.startsWith('bcm-')===(OPOID==='bcm'),q=p=>p.replace('bcm-','');return {...s,licencias:s.licencias.filter(l=>suyo(l.producto)).map(l=>({...l,producto:q(l.producto)})),reserva:suyo(s.reserva)?q(s.reserva):null}};
+async function pintaSus(prot,el=document.getElementById('pfSus'),inicial='ambos'){if(!el)return;const SUS=susDe(),rot=`<h3 class="pf-rot">Suscripción${OPOID==='bcm'?' · Comunidad de Madrid':''}</h3>`;el.innerHTML=rot+'<p class="note">Cargando…</p>';
+  let s;try{s=await miPago()}catch(e){el.innerHTML=rot+`<p class="note">${esc(e.message)}</p>`;return}
   const fecha=ms=>new Date(ms).toLocaleDateString('es-ES',{day:'numeric',month:'long'}),va=(b,ruta,datos)=>async()=>{b.disabled=true;try{const r=await pagoApi(ruta,datos);if(r.url)location.href=r.url;else{aviso('Hecho.');olvidaAcceso();pintaSus(prot,el,inicial)}}catch(e){aviso(e.message);b.disabled=false}};
   const L=s.licencias,ps=vePago(s),debe=s.impago;
   if(L.length){const p=ps.has('mazos')&&ps.has('test')?'ambos':[...ps][0],hasta=Math.min(...L.map(l=>l.hasta));
     el.innerHTML=rot+`<div class="sus-act"><div class="sus-cab"><b>${SUS[p][0]}</b><span class="sus-pill${debe?' debe':''}">${debe?'Cobro pendiente':'Activa'}</span></div><p class="sus-ren">${debe?`No hemos podido cobrar la renovación. ${debe>Date.now()?`Cambia la tarjeta antes del ${fecha(debe)} para no perder el acceso.`:'Cambia la tarjeta para volver a entrar. Tu progreso está guardado.'}`:`Pagado hasta el ${fecha(hasta)} · ${SUS[p][1]}&nbsp;€/mes`}</p>
       <button type="button" class="sus-fil" id="susPortal">${debe?'Cambiar la tarjeta':'Gestionar suscripción'}<span aria-hidden="true">›</span></button><button type="button" class="sus-fil rojo" id="susDes" aria-describedby="susDesN"><span>Desistir del contrato<small id="susDesN">Corta la suscripción ahora. Si aún tienes derecho, te devolvemos el dinero.</small></span><span class="sus-mp">Mantén pulsado</span></button></div>`;
     const q=el.querySelector('#susPortal');q.onclick=va(q,'/portal',{});
-    const d=el.querySelector('#susDes');mantener(d,va(d,'/desistir',{}));return}
-  let elegido=SUS[s.reserva||inicial]?s.reserva||inicial:'ambos';lsSet('reserva',s.reserva?PID+'|'+s.reserva:'');
+    const d=el.querySelector('#susDes');mantener(d,va(d,'/desistir',OPOID==='bcm'?{opo:'bcm'}:{}));return}
+  let elegido=SUS[s.reserva||inicial]?s.reserva||inicial:'ambos';if(OPOID!=='bcm')lsSet('reserva',s.reserva?PID+'|'+s.reserva:'');
   const ficha=()=>{const [,precio,incluye,extra]=SUS[elegido];return `<div class="sus-pr">${precio}&nbsp;€<small>al mes</small></div><p class="sus-iva">IVA incluido${extra?' · '+extra:''}</p>
     <ul class="sus-inc">${incluye.map(x=>`<li>${I_OK}${x}</li>`).join('')}</ul>`};
   el.innerHTML=rot+`<div class="sus-seg" role="radiogroup" aria-label="Qué contratar">${Object.entries(SUS).map(([k,[n]])=>`<button type="button" role="radio" data-p="${k}" aria-checked="${k===elegido}">${n}</button>`).join('')}</div>
@@ -2436,9 +2442,9 @@ async function pintaSus(prot,el=document.getElementById('pfSus'),inicial='ambos'
     <button type="button" class="sus-va" id="susVa" disabled>Contratar</button>`:'<p class="sus-nota">Para contratar, protege antes tu perfil con Google. Conservas todo tu progreso.</p><button type="button" class="sus-va" id="susProt">Proteger con Google</button>'}</div>
     ${susAbierta()?`<p class="sus-seguro">${I_CANDADO}Pago seguro con Stripe · Baja cuando quieras</p>`:''}`;
   for(const x of el.querySelectorAll('.sus-seg button'))x.onclick=()=>{elegido=x.dataset.p;for(const y of el.querySelectorAll('.sus-seg button'))y.setAttribute('aria-checked',String(y===x));el.querySelector('#susFicha').innerHTML=ficha();const r=el.querySelector('#susRes');if(s.reserva&&r){const suya=elegido===s.reserva;r.textContent=suya?'Quitar el aviso':'Cambiar a '+SUS[elegido][0];r.classList.toggle('quita',suya)}};
-  const rs=el.querySelector('#susRes');if(rs)rs.onclick=async()=>{rs.disabled=true;const producto=s.reserva&&s.reserva===elegido?null:elegido;try{await pagoApi('/reservar',{producto});await pintaSus(prot,el,elegido)}catch(e){aviso(e.message);rs.disabled=false}};
+  const rs=el.querySelector('#susRes');if(rs)rs.onclick=async()=>{rs.disabled=true;const producto=s.reserva&&s.reserva===elegido?null:elegido;try{await pagoApi('/reservar',{producto:producto&&prodOpo(producto)});await pintaSus(prot,el,elegido)}catch(e){aviso(e.message);rs.disabled=false}};
   const pr=el.querySelector('#susProt');if(pr)pr.onclick=async()=>{pr.disabled=true;const r=await CUENTA.proteger();pr.disabled=false;if(r==='cancel')return;if(r){aviso(r);return}pintaSus(true,el,elegido)};
-  const b=el.querySelector('#susVa'),ok=el.querySelector('#susOk');if(ok)ok.onchange=()=>{b.disabled=!ok.checked};if(b)b.onclick=()=>{lsSet('pago-va',[PID,Date.now(),elegido].join('|'));va(b,'/empezar',{producto:elegido,acepto:ok.checked})()}}
+  const b=el.querySelector('#susVa'),ok=el.querySelector('#susOk');if(ok)ok.onchange=()=>{b.disabled=!ok.checked};if(b)b.onclick=()=>{lsSet('pago-va',[PID,Date.now(),prodOpo(elegido)].join('|'));va(b,'/empezar',{producto:prodOpo(elegido),acepto:ok.checked})()}}
 // Botón que hay que mantener pulsado 1,5 s (con el dedo, el ratón, Espacio o Intro); soltarlo antes no hace nada.
 function mantener(b,f,ms=1500){let t=null;const mp=b.querySelector('.sus-mp'),txt=mp?.textContent;
   const para=()=>{if(!t)return;clearTimeout(t);t=null;b.classList.remove('carga');if(mp){mp.textContent='Sigue pulsando';setTimeout(()=>{mp.textContent=txt},1600)}};
@@ -2491,7 +2497,7 @@ async function panelHacienda(t){const el=document.getElementById('panHac');if(!e
       fila('Gastos','Con su IVA',-gTot,'Lo que has pagado para que la web funcione, incluida tu cuota de autónomo si la has apuntado.','')+
       fila('IVA del trimestre','',-v.c46,'Se resta porque no es tuyo: es de Hacienda.','')+
       fila('Te queda','Antes del IRPF',queda,'Lo que ganas de verdad. En la renta del año siguiente se suma a tus otros ingresos, así que puede tocarte pagar algo más: no lo gastes todo.',`${eur(c.neto)} − ${eur(gTot)} − ${eur(v.c46)} = ${eur(queda)}`)+
-      (r.reservas.length?`<h3>Esperando a la venta</h3>`+fila('Personas apuntadas',r.reservas.map(x=>`${SUS[x.producto][0]}: ${x.n}`).join(' · '),String(r.reservas.reduce((t,x)=>t+x.n,0)),'Han pulsado «Avísame» en los planes. No han pagado nada ni están obligadas a contratar.'):'')+
+      (r.reservas.length?`<h3>Esperando a la venta</h3>`+fila('Personas apuntadas',r.reservas.map(x=>`${nomSus(x.producto)}: ${x.n}`).join(' · '),String(r.reservas.reduce((t,x)=>t+x.n,0)),'Han pulsado «Avísame» en los planes. No han pagado nada ni están obligadas a contratar.'):'')+
       `<h3>Plazos</h3>`+
       fila('Abril, julio y octubre','Del 1 al 20 · 303 y 130','','Cada vez presentas los tres meses anteriores. El IVA cuenta solo esos tres meses; el IRPF, todo lo que llevas desde el 1 de enero. Si te pasas de fecha puede haber recargo o multa.')+
       fila('Enero','Del 1 al 30 · 303, 130 y 390','','Además del último trimestre se presenta el 390, un resumen del IVA de todo el año. Con él no se paga nada.'),
@@ -2539,8 +2545,8 @@ async function panelHacienda(t){const el=document.getElementById('panHac');if(!e
   for(const b of el.querySelectorAll('[data-g]'))b.onclick=async()=>{if(!b.dataset.si){b.dataset.si=1;b.textContent='¿Seguro? Borrar';return}b.disabled=true;try{await pagoApi('/gasto',{borrar:+b.dataset.g});panelHacienda(t)}catch(x){aviso(x.message);b.disabled=false}}}
 // ===== Test (17/12): la pantalla está en test-pantalla.js; a quien tiene acceso se le descarga nada más cargar la web. =====
 // El duelo (24/12): los fallos de Hoy y de Test. Pantalla en duelo-pantalla.js, con los estilos de Test; una por persona y oposición.
-let duVa=null;const DUELOS={},dueloClave=()=>'duelo-'+(OPOID==='bcm'?'bcm-':'')+PIDT()+(OPOID!=='bcm'&&comoAlumno()?'-alumno':'');
-const traeDuelo=async()=>{if(!PIDT()&&!invitado()||OPOID!=='madrid'&&OPOID!=='bcm')return null;const clave=dueloClave(),bcm=OPOID==='bcm',alu=!bcm&&comoAlumno();
+let duVa=null;const DUELOS={},dueloClave=()=>'duelo-'+(OPOID==='bcm'?'bcm-':'')+PIDT()+(comoAlumno()?'-alumno':'');
+const traeDuelo=async()=>{if(!PIDT()&&!invitado()||OPOID!=='madrid'&&OPOID!=='bcm')return null;const clave=dueloClave(),bcm=OPOID==='bcm',alu=comoAlumno();
   const m=await(duVa||=Promise.all([import('./duelo-pantalla.js?v='+APPV),cssTest()]).then(x=>x[0]).catch(e=>{duVa=null;throw e}));
   return DUELOS[clave]||=m.crear({app,esc,api:(r,d)=>testApi(r,{...d,...(bcm&&{opo:'bcm'}),...(alu&&{alumno:true})}),leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
     nota:notaBtn,img:qimg,tuError,explCorta,temario:cuerpoTexto,hoy:()=>madrid().key,fallos:()=>bcm?[]:tarjetasLista(true).filter(x=>!x.nr).map(x=>x.q.id).slice(0,800),ruta:bcm?'#bcm/duelo':'#duelo',
@@ -2559,11 +2565,11 @@ const traeTest=()=>ttVa||=Promise.all([import('./test-pantalla.js?v='+APPV),impo
 addEventListener('load',()=>setTimeout(()=>{if(conTest())traeTest().catch(()=>{})},800));
 // Acceso a Tarjetas y Test: lo decide el servidor y aquí se recuerda un día. Al pagar, desistir o cambiar la tarjeta se olvida y se vuelve a preguntar (23/12:
 // quien pagaba el mismo día en que ya se le había dicho que no se quedaba sin nada hasta el siguiente).
-const olvidaAcceso=()=>{lsSet('test-dia','');try{localStorage.removeItem('mk-mazos-no')}catch(e){}return miraTest()};
+const olvidaAcceso=()=>{for(const k of ['','-bcm']){lsSet('test-dia'+k,'');try{localStorage.removeItem('mk-mazos-no'+k)}catch(e){}}return miraTest()};
 const apuntaImpago=ms=>lsSet('impago',ms?PID+'|'+ms:''),impagoHasta=()=>{const [p,ms]=lsGet('impago').split('|');return PID&&p===PID?+ms:0};
 // Lo que dice /pago: si debe un cobro y si hay algo pagado que aquí aún no consta (contratado en otro dispositivo, o la tarjeta ya cambiada).
 const vePago=s=>{const P=new Set(s.licencias.map(l=>l.producto));apuntaImpago(s.impago);
-  try{if(!s.impago&&(P.has('test')&&!testSi()||P.has('mazos')&&localStorage.getItem('mk-mazos-no')))olvidaAcceso()}catch(e){}return P};
+  try{if(!s.impago&&(P.has('test')&&!testSi()||P.has('mazos')&&localStorage.getItem('mk-mazos-no'+opK())))olvidaAcceso()}catch(e){}return P};
 // «Ver como alumno» (se activa en Monkey → Herramientas) vale también en Test (Pedro, 23/12): el dueño ve la demo y los precios como alguien sin acceso. Lo suyo va aparte.
 const comoAlumno=()=>{try{return localStorage.getItem('mk-alumno')==='1'&&!!PID&&(MonkeyContext().admin||localStorage.getItem('mk-dueno')===PID)}catch(e){return false}};
 const susAbierta=()=>esAdmin()&&!comoAlumno();   // la suscripción, solo para el administrador hasta abrir los pagos (4/1/2027): entonces, true
@@ -2571,24 +2577,24 @@ window.susAbierta=susAbierta;
 // Al volver de Stripe se espera a que su aviso llegue al servidor. Quien pagó y no volvió (se quedó sin conexión) lo tiene al abrir la web.
 async function trasPago(){const [p,t,producto]=lsGet('pago-va').split('|'),vuelve=new URLSearchParams(location.search).has('pago');if(!vuelve&&p!==PID)return;
   if(vuelve)window.history.replaceState(window.history.state,'',location.pathname+location.hash);
-  const pide=p===PID?producto==='ambos'?['mazos','test']:[producto]:[];
+  const pide=p===PID?producto.endsWith('ambos')?['mazos','test'].map(x=>producto.replace('ambos',x)):[producto]:[];
   for(let i=0;i<(vuelve?15:1);i++){if(i)await new Promise(r=>setTimeout(r,2000));
     try{const L=(await pagoApi('')).licencias.map(l=>l.producto);if(L.length&&pide.every(x=>L.includes(x))){lsSet('pago-va','');await olvidaAcceso();if(vuelve){aviso('Suscripción activa',true);if(location.hash==='#perfil'&&!run)render()}return}}catch(e){}}
   if(vuelve)aviso('Tu pago está en camino. Lo tendrás al volver a abrir la web, en unos minutos.');else if(Date.now()-t>864e5)lsSet('pago-va','')}
 // Una vez al día se mira si el administrador ha dado o quitado el acceso.
 // Una vez al día; al dueño, que siempre tiene Test, se le vuelve a preguntar si aquí no consta (Pedro, 23/12: salió de «Ver como alumno» y Test seguía en la demo).
-async function miraTest(){const k=PID+madrid().key,antes=testSi();if(lsGet('test-dia')===k&&(antes||!soyDueno()))return;try{const d=await testApi('');lsSet('test-dia',k);apuntaImpago(d.impago);lsSet('test-si',d.acceso?PID:'');if(d.acceso&&!TEST){let m={};try{m=JSON.parse(lsGet('test-'+PID))||{}}catch(e){}lsSet('test-'+PID,JSON.stringify({...m,d}))}syncHeader();if(!antes&&testSi()&&!comoAlumno()&&location.hash==='#test')TEST?.abrir(true)}catch(e){}}
+async function miraTest(){const k=PID+madrid().key,antes=testSi(),K=opK(),copia='test-'+(K?'bcm-':'')+PID;if(lsGet('test-dia'+K)===k&&(antes||!soyDueno()))return;try{const d=await testApi(K?'?opo=bcm':'');lsSet('test-dia'+K,k);apuntaImpago(d.impago);lsSet('test-si'+K,d.acceso?PID:'');if(d.acceso&&!TESTS[copia]){let m={};try{m=JSON.parse(lsGet(copia))||{}}catch(e){}lsSet(copia,JSON.stringify({...m,d}))}syncHeader();if(!antes&&K===opK()&&testSi()&&!comoAlumno()&&/^#(bcm\/)?(test|psico)$/.test(location.hash))TEST?.abrir(true)}catch(e){}}
 // La Comunidad de Madrid usa la misma pantalla con sus temas y sus tandas. Sus aciertos no dan puntos para las cartas ni el ranking de Madrid.
 let TT_DE='',TT_AP='';   // la pantalla de Test que está puesta y el apartado al que se va desde la otra
 // La pantalla de Test de cada quien. También se crea sin abrirla, para mandar lo que se acabó sin conexión (cola.js).
 async function creaTest(clave,{bcm,psi,op,aqui}={}){const m=await traeTest();
   return TESTS[clave]||=m.crear({app,esc,...(bcm&&{opo:op,ruta:aqui,otra:k=>{TT_AP=k;location.hash=k==='psi'?'#bcm/psico':'#bcm/test'}}),api:bcm?(ruta,datos)=>testApi(datos?ruta:ruta+'?opo='+op,datos&&{...datos,opo:op}):testApi,nota:notaBtn,expl,explCorta,tuError,duelo:()=>psi?null:DUELOS[dueloClave()],img:qimg,desc:opDesc,tachada:c=>DESC.has(c),aviso,leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
         premia:(id,x,desde)=>{if(bcm||(S.test||{})[id])return;const antes=cartasHay()?miNivel():null;S.test={...S.test,[id]:x};save();if(desde)subeNivel(antes,desde);else paintTabs()},
-        ...(bcm?{acceso:()=>true}:{acceso:()=>testSi()&&!comoAlumno(),alumno:comoAlumno,dejaAlumno:()=>{try{localStorage.removeItem('mk-alumno')}catch(e){}resetMonkey();render()}}),pagar:abreSus,lateral:k=>{ponLateral();window.MkLateral(k)},
-        sinAcceso:()=>{if(bcm){setOpo('madrid');return}lsSet('test-si','');syncHeader();if(location.hash==='#test'){if(conTest())TEST.abrir(true);else{go('inicio');aviso('Ya no tienes acceso a Test')}}}})}
+        acceso:()=>testSi()&&!comoAlumno(),alumno:comoAlumno,dejaAlumno:()=>{try{localStorage.removeItem('mk-alumno')}catch(e){}resetMonkey();render()},pagar:abreSus,lateral:k=>{ponLateral();window.MkLateral(k)},
+        sinAcceso:()=>{lsSet('test-si'+(bcm?'-bcm':''),'');syncHeader();if(location.hash===aqui){if(bcm||conTest())TEST.abrir(true);else{go('inicio');aviso('Ya no tienes acceso a Test')}}}})}
 const mandaTest=async()=>{const clave='test-'+PID;let m;try{m=JSON.parse(lsGet(clave))}catch(e){}if(m?.envios?.length||m?.vr)(await creaTest(clave)).envia()};
-async function test(){const bcm=OPOID==='bcm',psi=bcm&&location.hash==='#bcm/psico',op=psi?'psi':'bcm',aqui=psi?'#bcm/psico':bcm?'#bcm/test':'#test',clave='test-'+(bcm?op+'-'+PIDT():PIDT()+(comoAlumno()?'-alumno':''));run=null;homeBtn.hidden=true;if(!bcm&&!conTest()){go('inicio');return}
-  if(!bcm&&PID&&soyDueno()&&!testSi()&&!comoAlumno()){app.innerHTML=esq('Abriendo Test…');await miraTest();if(location.hash!==aqui)return}
+async function test(){const bcm=OPOID==='bcm',psi=bcm&&location.hash==='#bcm/psico',op=psi?'psi':'bcm',aqui=psi?'#bcm/psico':bcm?'#bcm/test':'#test',clave='test-'+(bcm?op+'-':'')+PIDT()+(comoAlumno()?'-alumno':'');run=null;homeBtn.hidden=true;if(!bcm&&!conTest()){go('inicio');return}
+  if(PID&&(bcm||soyDueno())&&!testSi()&&!comoAlumno()){app.innerHTML=esq('Abriendo Test…');await miraTest();if(location.hash!==aqui)return}
   TEST=TESTS[clave]||null;   // una por oposición, y el alumno con la suya: no pisa la que el dueño tenga a medias
   if(!TEST){app.innerHTML=esq('Abriendo Test…');
     try{TEST=await creaTest(clave,{bcm,psi,op,aqui})}

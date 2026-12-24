@@ -44,7 +44,9 @@ export function crearArbol({ cache, admin }) {
   const deTema = d => posTema(d) >= 4000 && posTema(d) < SIN_TEMA;   // un tema de la Comunidad de Madrid
   const esPrincipal = d => posTema(d) < SIN_TEMA && posTema(d) % 2 < 1;
   const bloqueDe = d => Math.floor(posTema(d) / 1000);
-  const bloqueDeAnki = id => Math.floor((orden['#' + id] ?? 0) / 1000);
+  // La puerta de un mazo por su número de Anki. La Comunidad de Madrid solo tiene puertas en la demo: leyes y organización, edificios y lo demás.
+  const LEYES = [1, 2, 3, 4, 5, 6, 8, 9], EDIFICIOS = [7, 23, 24, 31];
+  function bloqueDeAnki(id) { const p = orden['#' + id] ?? 0, n = Math.floor((p - 4000) / 2); return p < 4000 ? Math.floor(p / 1000) : LEYES.includes(n) ? 2 : EDIFICIOS.includes(n) ? 3 : 1; }
   function numTema(d) { const p = posTema(d) % 1000, n = Math.floor(p / 2); return posTema(d) < SIN_TEMA ? (p % 1 ? `${n}-${n + 1}` : n) : '·'; }
   // El número ya va delante: si el nombre también lo lleva («20. ACS»), sobra.
   const nombreFila = d => sinAlfa(d.name).replace(/^(\d+)\.\s+(?=\S)/, (t, k) => k === String(numTema(d)) ? '' : t);

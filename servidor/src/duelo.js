@@ -63,7 +63,7 @@ export async function atenderDuelo(ruta, b, env, y, opo, fecha, indice, limpia, 
   if (ruta === '/duelo') { if (madrid) await deHoy(db, y, fecha, indice, X, b.fallos); return trae(env, y, opo, fecha, indice, limpia, n, X); }
   // Una tanda de la demo: solo se apuntan los fallos.
   if (ruta === '/duelo/demo' && enDemo) {
-    if (!numeros(b.ids, 20) || !b.ids.every(id => enDemo.has(id)) || !Array.isArray(b.a) || b.a.length !== b.ids.length || !b.a.every(x => x === null || Number.isInteger(x) && x >= 0 && x < 3)) throw new Fallo(400, 'Datos no válidos.');
+    if (!numeros(b.ids, 20) || !b.ids.every(id => enDemo.has(id)) || !Array.isArray(b.a) || b.a.length !== b.ids.length || !b.a.every(x => x === null || Number.isInteger(x) && x >= 0 && x < EXAMENES[opo].opciones)) throw new Fallo(400, 'Datos no válidos.');
     const r = await db.prepare("SELECT id, json_extract(j, '$.c') AS c FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))").bind(JSON.stringify(b.ids)).all(), c = new Map(r.results.map(x => [x.id, x.c]));
     await duAcaba(db, y, opo, fecha, indice.ap, b.ids, b.a, b.ids.map(id => c.get(id))); return { ok: true };
   }

@@ -227,3 +227,22 @@ test('Hoy de la Comunidad de Madrid: solo el dueño; las 12 elegidas el primer d
   const e=await pide(9,'/empezar',{tipo:'sim',opo:'bcm'},MAR+36e5/2);assert.ok(!e.preguntas.some(q=>ids.includes(q.id)));
   const MIE=MAR+D;assert.ok(!(await G(9,MIE)).ids.some(id=>ids.includes(id)),'no repite');
   assert.deepEqual((await G(9,LUN-D)).ids,[],'el domingo no hay');});
+
+test('la Comunidad de Madrid, abierta: quien no paga tiene Hoy, el ranking y la demo; Test y mazos, solo con lo suyo pagado',async()=>{
+  const {TEMA_BCM}=await import('../servidor/src/demo.js'),E=EXAMENES.bcm,T=Date.UTC(2027,0,4,11,30);assert.deepEqual(Object.keys(TEMA_BCM).sort(),[...E.TEMAS].sort());for(const [t,L] of Object.entries(TEMA_BCM)){assert.equal(new Set(L).size,10,t);assert.ok(L.every(id=>Math.floor(id/1000)-900===parseInt(t)),t);}
+  const F={'/mazos.json':[{sk:'a'.repeat(20),nombre:'M'},{sk:'b'.repeat(20),nombre:'C',opo:'bcm'}],'/demo.json':{sk:'c'.repeat(20)},'/demo-bcm.json':{sk:'d'.repeat(20)}};for(const k of 'abcd')F[`/${k.repeat(20)}/lista.json`]={k};
+  const e2={...env,ASSETS:{fetch:async u=>{const x=F[new URL(u).pathname];return x?Response.json(x):new Response('',{status:404})}}},n=2,cab={authorization:'Bearer '+await sesion('u2',T)};
+  const G=async ruta=>{const r=await srv.fetch(new Request(`https://x${ruta}${ruta.includes('?')?'&':'?'}yo=p2`,{headers:cab}),e2,{},()=>T);return {s:r.status,...await r.json()}},P=async(ruta,d)=>{const r=await srv.fetch(new Request('https://x'+ruta,{method:'POST',headers:cab,body:JSON.stringify({yo:'p2',...d})}),e2,{},()=>T);return {s:r.status,...await r.json()}},L=k=>G('/mazos/lista?sk='+k.repeat(20));
+  for(const id of TEMA_BCM[E.TEMAS[0]])sq.prepare('INSERT OR REPLACE INTO preguntas VALUES (?,?)').run(id,JSON.stringify({id,t:E.TEMAS[0],q:'D'+id,o:['a','b','c','d'],c:2,porque:'X',fallo:['','','',''],f:'F'}));sq.exec("DELETE FROM indice;INSERT INTO indice SELECT json_extract(j,'$.t'),IFNULL(json_extract(j,'$.src.m'),''),json_group_array(id),'[]','[]' FROM preguntas GROUP BY 1,2");
+  const D={tipo:'tema',temas:[E.TEMAS[0]],opo:'bcm'},T2=T+36e5;
+  // Cerrada: nada, ni la demo.
+  for(const r of [await G('/dia?opo=bcm'),await G('/test/ranking?opo=bcm'),await G('/comunidad?opo=bcm'),await P('/test/demo',D),await P('/test/duelo',{opo:'bcm'}),await L('d'),await L('b')])assert.equal(r.s,403);const c=await G('/mazos?opo=bcm');assert.deepEqual([c.acceso,c.mazos,c.demo],[false,[],undefined]);assert.equal((await G('/test?opo=bcm')).acceso,false);
+  e2.BCM_ABIERTA='si';
+  assert.equal((await G('/dia?opo=bcm')).ids.length,12);assert.equal((await G('/test/ranking?opo=bcm')).s,200);assert.equal((await G('/comunidad?opo=bcm')).s,200);
+  const d=await P('/test/demo',D);assert.deepEqual(d.preguntas.map(q=>q.id),TEMA_BCM[E.TEMAS[0]]);assert.equal(d.preguntas[0].o.length,4);assert.equal((await P('/test/demo',{...D,temas:['ACS']})).s,400);assert.equal((await P('/test/duelo',{opo:'bcm'})).n,1,'uno al día');
+  assert.equal((await P('/test/duelo/demo',{opo:'bcm',ids:d.preguntas.map(q=>q.id),a:d.preguntas.map(()=>3)})).s,200);
+  const nada=async()=>{for(const r of [await P('/test/empezar',{tipo:'sim',opo:'bcm'}),await P('/test/empezar',{tipo:'sim',opo:'psi'}),await L('b')])assert.equal(r.s,403)};await nada();assert.equal((await L('d')).s,200);assert.equal((await G('/mazos?opo=bcm')).demo.sk,'d'.repeat(20));
+  // Con todo lo del Ayuntamiento pagado, igual.
+  const lic=p=>sq.prepare('INSERT INTO licencias (pid,producto,hasta,ref) VALUES (?,?,?,?)').run('p2',p,T+DIA,'s');lic('test');lic('mazos');await nada();assert.equal((await L('a')).s,200);
+  sq.exec("DELETE FROM licencias");lic('bcm-test');lic('bcm-mazos');assert.equal((await P('/test/empezar',{tipo:'sim',opo:'bcm'})).preguntas.length>100,true);assert.equal((await L('b')).s,200);assert.equal((await L('a')).s,403,'y al revés');assert.equal((await P('/test/empezar',{tipo:'sim'})).s,403);assert.equal((await P('/test/rapidas',{opo:'bcm',temas:[],n:25})).s,404);
+  assert.deepEqual((await G('/mazos?opo=bcm')).mazos.map(m=>m.nombre),['C']);assert.deepEqual((await G('/mazos')).mazos,[]);assert.equal((await P('/test/duelo',{opo:'bcm'})).n,5);sq.exec("DELETE FROM licencias");});

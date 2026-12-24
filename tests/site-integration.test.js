@@ -358,7 +358,8 @@ test('Bombero SEPA Asturias: oposición aparte con su Monkey (12/12)',()=>{
 });
 
 test('la Comunidad de Madrid, solo a la vista del administrador (23/12)',()=>{
-  const html=read('index.html'),f=html.match(/const opoOculta=(id=>\{.*?\});   \/\//)[1],con=m=>new Function('OPO_OCULTAS','LS','localStorage','return '+f)(['toledo'],'L',{getItem:k=>m[k]??null});
+  const html=read('index.html'),f=html.match(/const opoOculta=(id=>\{.*?\});   \/\//)[1],con=(m,abierta=false)=>new Function('OPO_OCULTAS','LS','localStorage','BCM_ABIERTA','return '+f)(['toledo'],'L',{getItem:k=>m[k]??null},abierta);assert.equal(con({},true)('bcm'),false);assert.equal(con({},true)('toledo'),true);
+  assert.equal(/BCM_ABIERTA=(true|false);/.exec(html)[1]==='true',/BCM_ABIERTA = "(si|no)"/.exec(read('servidor/wrangler.toml'))[1]==='si','se abre a la vez en la web y en el servidor');
   assert.equal(con({})('bcm'),true);assert.equal(con({'L-pid':'p1'})('bcm'),true);assert.equal(con({'L-pid':'p1','L-adm-si':'x|p2'})('bcm'),true);assert.equal(con({'L-pid':'p1','L-adm-si':'x|p1'})('bcm'),false);
   assert.equal(con({'L-pid':'p1','L-adm-si':'x|p1'})('toledo'),true);assert.match(html,/data-opo="bcm" aria-checked="false" hidden>/);
 });

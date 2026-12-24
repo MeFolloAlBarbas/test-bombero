@@ -124,7 +124,7 @@ test('preparar Stripe: no duplica precios ni la página de baja, y rehace el avi
     return {}; };
   let secreto; const log = console.log; console.log = () => {}; await preparar(stripe, s => { secreto = s; }); console.log = log;
   const creados = hechas.filter(([m, r]) => m === 'POST' && r === 'prices').map(x => x[2]);
-  assert.deepEqual(creados.map(x => [x.lookup_key, x.unit_amount, x.tax_behavior]), [['mazos_mes', '990', 'inclusive'], ['ambos_mes', '1490', 'inclusive']]);
+  assert.deepEqual(creados.map(x => [x.lookup_key, x.unit_amount, x.tax_behavior]), [['mazos_mes', '990', 'inclusive'], ['ambos_mes', '1490', 'inclusive'], ['bcm_mazos_mes', '990', 'inclusive'], ['bcm_test_mes', '790', 'inclusive'], ['bcm_ambos_mes', '1490', 'inclusive']]);
   assert.ok(hechas.some(([m, r]) => m === 'DELETE' && r === 'webhook_endpoints/we_viejo'));
   assert.deepEqual(Object.values(hechas.findLast(([m, r]) => m === 'POST' && r === 'webhook_endpoints')[2]).slice(1), EVENTOS);
   assert.equal(secreto, 'whsec_nuevo');
@@ -175,4 +175,21 @@ test('gastos: solo el administrador los apunta y los borra; separa el IVA y revi
   assert.equal((await pide(1, '/hacienda?t=2026-3')).irpf.gastos, 1210, 'el 31 de julio es del tercero');
   await pide(1, '/gasto', { borrar: r.gastos[0].id }); assert.equal((await pide(1, '/hacienda?t=2026-4')).gastos.length, 0);
   globalThis.fetch = f0; delete FB['admins/u1'];
+});
+
+test('cada oposición se paga aparte: contratar una no abre la otra, y desistir de una no corta la otra', async () => {
+  sq.exec("DELETE FROM licencias; DELETE FROM impagos");
+  assert.equal((await pide(1, '/empezar', { producto: 'bcm-ambos', acepto: true })).estado, 503, 'cerrada: no se vende');
+  env.BCM_ABIERTA = 'si';
+  const suya = (id, producto) => sub('active', { id, metadata: { pid: 'p1', producto } });
+  await aviso({ type: 'checkout.session.completed', data: { object: { client_reference_id: 'p1', customer: 'cus_1' } } });
+  await aviso({ type: 'customer.subscription.created', data: { object: suya('sub_m', 'ambos') } });
+  assert.equal((await pide(1, '/empezar', { producto: 'bcm-ambos', acepto: true })).url, 'https://checkout.stripe.com/x', 'con la del Ayuntamiento puede contratar la otra');
+  const s = aStripe.filter(x => x[1] === 'checkout/sessions').at(-1)[2]; assert.equal(s['subscription_data[metadata][producto]'], 'bcm-ambos'); assert.equal(aStripe.filter(x => x[1] === 'prices').at(-1)[2]['lookup_keys[]'], 'bcm_ambos_mes');
+  await aviso({ type: 'customer.subscription.created', data: { object: suya('sub_b', 'bcm-ambos') } });
+  const tiene = async () => (await pide(1, '')).licencias.map(l => l.producto).sort(); assert.deepEqual(await tiene(), ['bcm-mazos', 'bcm-test', 'mazos', 'test']);
+  const antes = globalThis.fetch, borradas = []; globalThis.fetch = async (u, o = {}) => { u = String(u); if (!u.includes('/subscriptions')) return antes(u, o); if (o.method === 'DELETE') { borradas.push(u.split('/').pop()); return Response.json({}); } return Response.json({ data: [{ id: 'sub_m', metadata: { producto: 'ambos' } }, { id: 'sub_b', metadata: { producto: 'bcm-ambos' } }] }); };
+  assert.equal((await pide(1, '/desistir', { opo: 'bcm' })).canceladas, 1); assert.deepEqual(borradas, ['sub_b']); assert.deepEqual(await tiene(), ['mazos', 'test']);
+  await pide(1, '/desistir', {}); assert.deepEqual(borradas, ['sub_b', 'sub_m']); assert.deepEqual(await tiene(), []);
+  globalThis.fetch = antes; delete env.BCM_ABIERTA;
 });
