@@ -238,13 +238,6 @@ test('Difícil cuenta como fallo en el % de aciertos del informe',()=>{
   assert.match(fn,/r\.grade==='good'/,'Solo «Bien» suma como acierto');
   assert.doesNotMatch(fn,/grade!=='again'/,'Difícil ya no puede colarse como acierto');
 });
-test('el contador azul reparte el cupo con un pozo estable y baja al estudiar',()=>{
-  const m=read('monkey/main.js');
-  const start=m.indexOf('function dueCountsFor'),end=m.indexOf('\nasync function dailyCleanup',start),fn=m.slice(start,end);
-  assert.match(fn,/const poolAll=all\+introAll/,'El pozo suma las nuevas restantes y las introducidas hoy');
-  assert.match(fn,/quotaScope[^\n]*out\.new\+introScope/,'Cada mazo recibe su parte del cupo del pozo');
-  assert.match(fn,/out\.new=Math\.max\(0,Math\.min\(out\.new,quotaScope-introScope,totalQuota-intro\.length\)\)/,'El azul descuenta las introducidas hoy');
-});
 test('las tarjetas se presentan como Monkey en móvil y como Anki en ordenador',()=>{
   const m=read('monkey/main.js');
   assert.match(m,/const CARD_MONKEY_LOOK=/);

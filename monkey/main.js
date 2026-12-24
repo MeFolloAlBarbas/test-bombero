@@ -4,6 +4,7 @@ import {openMonkeyDB,avisoPestanas,getAll,repasosDesde,getAllPorTandas,getOne,pu
 import * as drive from './drive.js?v=1';
 import {createSync} from './sync.js?v=1';
 import {crearColeccion} from './coleccion.js?v=1';
+import {crearHoy} from './hoy.js?v=1';
 import {crearSesion} from './sesion.js?v=1';
 import {crearTeatro} from './teatro.js?v=1';
 import * as Comprobar from './comprobar.js?v=1';
@@ -13,7 +14,7 @@ import {mazoOscuro,cssDeDia,htmlDeDia} from './colores.js?v=1';
 import {ficha,fichaCss,letraFicha,cargaLetra} from './ficha.js?v=1';
 import {datos as datosLarga,monta as montaLarga,tecla as teclaLarga,olvida as olvidaLarga} from './larga.js?v=1';
 import {motor,estudioCss} from './estudio.js?v=1';
-import {allocateDay,repartirTecho,countPending,buildForecast,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad,partesNuevas} from './planner.js?v=1';
+import {countPending,buildForecast,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1';
 import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1';
 import {prepararReparto,metaJulio,previsionCarga} from './reparto.js?v=1';
 import {parseSearch,searchCards,prepararTexto,normalizeSearch} from './search.js?v=1';
@@ -102,19 +103,13 @@ const arbol=crearArbol({cache,admin:()=>soyAdmin(),nombres:nomBloques}),{posTema
 // Lo que ya se ha contestado con «Ahora no» (unir extensiones, separar mazos) no se vuelve a ofrecer.
 const dichoNo=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]');}catch{return [];}},sugerenciasExt=()=>arbol.sugerencias(dichoNo('mk-ext-no')),mazosMezclados=()=>arbol.mazosMezclados(dichoNo('mk-sep-no'));
 // Cambios de la biblioteca: memoria → pintar → guardar → sincronizar, en monkey/coleccion.js (tests/coleccion.test.js).
-const coleccion=crearColeccion({cache,almacen:{guardar:(t,f)=>putOne(db,t,f),cambiar:(t,L)=>cambiarFilas(db,t,L),editar:e=>guardarEdicion(db,e),borrar:L=>softDeleteMany(db,L),recuperar:L=>undoDeleteMany(db,L)},derivar:t=>{if(t==='settings')return topeVerde();cache.cards=[...cache.cards];/* lista nueva: lo calculado con la anterior (conTecho) ya no vale */if(t==='papelera')arbol.rehacer();else rutasTarjetas();},pintar:()=>renderView(),sincronizar:()=>sync?.schedule()});
-// REGLAS: lo que deciden los ajustes (reparto, techo, límite de nuevas) sobre la lista de hoy. La lista la lleva monkey/sesion.js (tests/sesion.test.js).
-const sesionDeVerdad=crearSesion({cache,base:()=>db,reglas:{
-  hoy:()=>todayKey(),azules:ids=>dueCountsFor(ids).new,descanso:()=>restDayToday(),vigente:f=>vigente(f),empezadasHoy:()=>introducedToday(),
-  cupo:(dia=todayKey())=>planQuota(dia),cupoLleno:()=>newCapReached(),limiteFijo:(dia=todayKey())=>planQuota(dia)!=null?null:cache.settings.globalNewLimit??null,todasLasNuevas:(dia=todayKey())=>newCfg(dia).globalNewLimit==null,mazos:()=>planQuota()!=null?planDecks():null,
-  espera:c=>espera(c),esperan:()=>conTecho()?.esperan||null,noEsperar:c=>extrasHoy.add(c.id),traer:(tareas,porId)=>traerTexto(tareas,porId),
-  planDeHoy(dia){const pd=planQuota(dia)!=null?planDecks():null;return repartoDelDia(cache.cards.filter(c=>!esDemo(c)&&(c.phase!=='new'||!pd||pd.has(c.deckId))&&!c.conflict&&!espera(c)),dia,newCfg(dia));},
-  repartirNuevas:(cartas,dia)=>repartoDelDia(cartas,dia,planQuota(dia)!=null?{...cache.settings,globalNewLimit:null}:newCfg(dia)).tasks}});
+const coleccion=crearColeccion({cache,almacen:{guardar:(t,f)=>putOne(db,t,f),cambiar:(t,L)=>cambiarFilas(db,t,L),editar:e=>guardarEdicion(db,e),borrar:L=>softDeleteMany(db,L),recuperar:L=>undoDeleteMany(db,L)},derivar:t=>{if(t==='settings')return topeVerde();cache.cards=[...cache.cards];/* lista nueva: lo calculado con la anterior (el techo) ya no vale */if(t==='papelera')arbol.rehacer();else rutasTarjetas();},pintar:()=>renderView(),sincronizar:()=>sync?.schedule()});
+// Lo que toca hoy: los límites del día y los números azul, rojo y verde, en monkey/hoy.js (tests/hoy.test.js). La lista de hoy la lleva monkey/sesion.js (tests/sesion.test.js) con esos mismos límites.
+const deHoy=crearHoy({cache,arbol,hoy:()=>todayKey(),ampliada:()=>sesion.fila?.day===todayKey()&&sesion.fila?.extended>0});
+const sesionDeVerdad=crearSesion({cache,base:()=>db,reglas:{...deHoy,vigente:f=>vigente(f),traer:(tareas,porId)=>traerTexto(tareas,porId)}});
 // La demo se estudia con una sesión que no guarda nada (Pedro, 24/12: «es solo una demo de demostración, un teatrillo»). «sesion» es la que esté abierta.
 const teatro=crearTeatro({cartas:ids=>cache.cards.filter(c=>ids.has(c.deckId)&&!c.deletedAt&&!c.conflict).sort((a,b)=>(a.sourceOrder??0)-(b.sourceOrder??0)),hoy:()=>todayKey(),traer:(tareas,porId)=>traerTexto(tareas,porId)});
 let sesion=sesionDeVerdad;
-function repartoDelDia(cards,day,config){const conCupo=planQuota(day)!=null,orden=arbol.enOrden();
-  return allocateDay({cards,day,config,deckLimits:conCupo?{}:Object.fromEntries(cache.decks.map(x=>[x.id,deckLimitOf(x)])),deckPriority:planSeq()?planOrden(orden):orden,observedCosts:cache.observedCosts,proportionalNew:conCupo?(planSeq()?'seq':true):false});}
 const ICON={ajustes:'<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>',descargar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>',
   subir:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg>',
   revisar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>',
@@ -222,7 +217,7 @@ const fotoKey=u=>`mk-foto2-${u||'local'}`;   // «2» desde el 22/12: las viejas
 function pintarFoto(user){try{if(!root||root.querySelector('#mk-view'))return;const h=localStorage.getItem(fotoKey(user));if(!h)return;root.className='monkey-app mk-foto';root.setAttribute('aria-busy','true');root.innerHTML=h;}catch{}}
 function guardarFoto(){clearTimeout(fotoT);fotoT=setTimeout(()=>{try{if(!root||abriendo||view!=='library'||bloque||extOpen||root.classList.contains('mk-foto')||$('.mk-sheet-wrap',root)||$('.mk-progress-overlay:not([hidden])',root))return;const copia=root.cloneNode(true);copia.querySelector('.mk-toast')?.remove();const h=copia.innerHTML;localStorage.removeItem(`mk-foto-${dbUser||'local'}`);if(h.length<FOTO_MAX)localStorage.setItem(fotoKey(dbUser),h);}catch{}},800);}
 function renderView(){if(!root)return;/* poniendo mazos al día desde otra pestaña: sin esto se olvidaba el mazo que se estaba estudiando */if(view==='library')guardarFoto();else if(!deckDrag)quitarFantasmas();if(root){root.dataset.view=view;}queueMicrotask(syncEscLock);if(root)marcaSec();if(view!=='study'&&view!=='card'&&isFs())toggleFullscreen(false);rememberStudy();const v=$('#mk-view',root);if(!v)return;for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];if(view==='library'){v.innerHTML=libraryHTML();}else if(view==='study'){if(!currentCard&&cache.demo&&deckId&&deckId===mazoDemo()?.id){demoFin=true;return void goLibrary();}/* terminada la demo, a la biblioteca, donde el botón ya dice «Repetir demo» (Pedro, 18/12) */swapStudyView(v,studyHTML());pintaLarga();}else if(view==='card')swapStudyView(v,previewHTML());else if(view==='search'){v.innerHTML=searchHTML();hydrateFrames();}else if(view==='tarjetas')v.innerHTML=tarjetasHTML();else if(view==='plan')v.innerHTML='<h2 class="sr">Tu plan</h2><div class="mk-plan-pag" aria-busy="true"></div>';else if(view==='settings')v.innerHTML=settingsHTML();else if(view==='statistics')v.innerHTML=statisticsHTML();else if(view==='editor')v.innerHTML=editorHTML();else if(view==='transfer'){v.innerHTML=transferHTML();paintSyncStats().catch(()=>{});}if((view==='study'&&currentCard)||(view==='card'&&previewCard)||(view==='editor'&&draft))hydrateFrames();if(view==='study'&&currentCard&&!revealed)precargarSiguientes();if(view==='editor'&&draft)bindCreador();if(view==='editor'||((view==='study'||view==='card')&&editing&&editingHtml))hydrateRich();pintaMia();puntoAjustes();if(abriendo&&view==='library')marcaAbriendo();pendingFlash=null;armHistory();}
-function treeRows(nodes,depth=0,action='study-deck'){return nodes.filter(nodoVisible).map(d=>{const counts=dueCountsFor(scopeCon(d));const kids=d.children.filter(nodoVisible);const expanded=expandedDecks.has(d.id);const ext=action==='study-deck'?extDe(d.id):null;
+function treeRows(nodes,depth=0,action='study-deck'){return nodes.filter(nodoVisible).map(d=>{const counts=deHoy.cuentas(scopeCon(d));const kids=d.children.filter(nodoVisible);const expanded=expandedDecks.has(d.id);const ext=action==='study-deck'?extDe(d.id):null;
   const izq=`<button class="mk-expand" data-action="expand" data-id="${esc(d.id)}" aria-label="${expanded?'Contraer':'Expandir'}" ${kids.length?'':'disabled'}>${kids.length?(expanded?'▾':'▸'):bloque&&action==='study-deck'?numTema(d):'·'}</button><button class="mk-deck-name" data-action="${action}" data-id="${esc(d.id)}">${esc(bloque&&action==='study-deck'?nombreFila(d):sinAlfa(d.name))}</button><div class="mk-counts"><span class="new" title="">${counts.new}</span><span class="learning">${counts.learning}</span><span class="review">${counts.review}</span></div>`;
   let pieza='';if(ext){const n=cartasDe(new Set([ext.id,...collectDesc(ext.id)])).length;pieza=`<button class="mk-ext" data-noswipe data-action="ext" data-id="${esc(ext.id)}"${extDesde&&extDesde.id===ext.id?` style="--desde:${extDesde.px}px"`:''} aria-label="${esc(`Extensión de ${sinAlfa(d.name)}: ${n} tarjetas, ${ext.extOn?'dentro del mazo':'fuera del mazo'}. Arrástrala hacia el mazo para meterla o hacia fuera para sacarla; púlsala para ver sus tarjetas.`)}"><span class="mk-ext-chip">+${n} ext.</span></button>`;}
   return `<div class="mk-deck-wrap"><div class="mk-deck-row${ext?' con-ext'+(ext.extOn?' ext-on':''):''}${ext&&extFlash===d.id?(ext.extOn?' ext-flash':' ext-suelta'):''}" data-deck="${esc(d.id)}" style="--depth:${depth}">${ext?`<div class="mk-par"><div class="mk-seg">${izq}</div>${pieza}</div>`:izq}<button class="mk-more" data-action="deck-menu" data-id="${esc(d.id)}" aria-label="Opciones del mazo">⋯</button>${masteryLine(d)}</div>${expanded&&kids.length?`<div class="mk-children">${treeRows(kids,depth+1,action)}</div>`:''}</div>`;}).join('');}
@@ -299,7 +294,7 @@ const veoDemo=()=>{if(DEMO_ABIERTA||cache.demo||alumno())return true;try{return 
 const soyAdmin=()=>!!window.MonkeyContext?.()?.admin&&!alumno();
 let bloque=0;
 const sumaC=c=>c.new+c.learning+c.review;
-function totalHTML(n,titulo){const c=dueCountsFor(scopeCon('bloque:'+n));
+function totalHTML(n,titulo){const c=deHoy.cuentas(scopeCon('bloque:'+n));
   return `<div class="mk-b-total">${titulo?`<h2>${titulo}</h2>`:''}<b>${sumaC(c)}</b><span class="hoy">para hoy</span><div class="mk-b-n">${countsSpans(c)}</div><button class="mk-primary mk-b-ir" data-action="study-deck" data-id="bloque:${n}">Estudiar</button></div>`;}
 // Acceso al pago (Pedro, 22/12): siempre debajo de la demo; en grande si ya la ha empezado, la acabe o la deje a medias. Abre la suscripción
 // ahí mismo (window.abreSus, de index.html), con Tarjetas elegido.
@@ -343,7 +338,7 @@ async function probarDemo(b){if(b.disabled)return;b.disabled=true;demoFin=false;
     if(m)await startStudy(m.id);else renderView();}
   finally{b.disabled=false;if(b.isConnected)b.textContent=texto;}}
 // La mascota en dos posturas: «a» quieta; «b» con el ratón encima o el dedo puesto (Pedro, 24/12). Lo mueve monkey.css.
-function puertaHTML(n,hay,demo){const c=hay?dueCountsFor(scopeCon('bloque:'+n)):demo||null;
+function puertaHTML(n,hay,demo){const c=hay?deHoy.cuentas(scopeCon('bloque:'+n)):demo||null;
   return `<button class="mk-puerta p${n}" data-action="bloque" data-id="${n}"${hay?'':' disabled'}>${scopeAhora()==='bcm'?'':`<span class="ic" aria-hidden="true">${['a','b'].map(p=>`<img class="${p}" src="img/puerta-${n}${p}.webp?v=1" alt="" width="742" height="280" decoding="async">`).join('')}</span>`}<span class="tx"><b>${nomBloques()[n]}</b>${c?`<span class="mk-b-n">${countsSpans(c)}</span>`:`<small>${cache.cerrado?'Guardado':'Próximamente'}</small>`}</span>${c?`<strong>${sumaC(c)}</strong>`:''}</button>`;}
 // El orden de los temas sale de temario/mazos/indice.json y se recuerda aquí. La Comunidad de Madrid (scope «bcm») tiene su propio índice.
 const claveOrden=()=>'mk-orden-temas'+(scopeAhora()?'-'+scopeAhora()+'2':'');   // 2: desde el 24/12, la Comunidad de Madrid por bloques
@@ -366,7 +361,7 @@ let notasListas=null;
 function notasHTML(){const html=`${leechHTML(currentCard)}<div class="mk-ratings">${previewAnswers(currentCard,schedConfig(currentCard.id)).map(p=>`<button class="mk-rate ${p.grade}" data-action="answer" data-grade="${p.grade}"><span>${esc(p.display)}</span><b>${p.label}</b></button>`).join('')}</div>`;notasListas={c:currentCard,t:Date.now(),html};return html;}
 function studyHTML(){
   if(!currentCard){if(!cartasDe(sesion.ambito).length)return `<div class="mk-study-top">${studyBack()}<strong>${esc(sinAlfa(deckName))}</strong></div><div class="mk-empty"><h3>Este mazo está vacío</h3><button class="mk-primary" data-action="library">Volver a los mazos</button></div>`;
-    if(sesion.tareas.length===0&&!sesion.proxima)return `<div class="mk-study-top">${studyBack()}<strong>${esc(sinAlfa(deckName))}</strong>${fsButton()}</div>${finishBar()}<div class="mk-empty">${restDayToday()&&!(sesion.fila?.extended>0)?'<h3>Hoy es tu día de descanso</h3><p>No hay nada programado. Si te apetece estudiar, puedes adelantar repasos sin perjudicar el aprendizaje.</p>':'<h3>Mazo completado por hoy</h3><p>No quedan tarjetas pendientes en la lista de hoy para este mazo.</p>'}${daySummaryHTML()}${extendHTML()}${sesion.extras.length?`<button class="mk-secondary" data-action="study-extra">Estudiar pendientes extra (${sesion.extras.length})</button>`:''}<button class="mk-primary" data-action="library">Volver a los mazos</button></div>`;const sin=new Set(cache.cards.filter(faltaTexto).map(c=>c.id)),faltan=sesion.tareas.filter(t=>t.status==='pending'&&sin.has(t.cardId)).length;
+    if(sesion.tareas.length===0&&!sesion.proxima)return `<div class="mk-study-top">${studyBack()}<strong>${esc(sinAlfa(deckName))}</strong>${fsButton()}</div>${finishBar()}<div class="mk-empty">${deHoy.descanso()&&!(sesion.fila?.extended>0)?'<h3>Hoy es tu día de descanso</h3><p>No hay nada programado. Si te apetece estudiar, puedes adelantar repasos sin perjudicar el aprendizaje.</p>':'<h3>Mazo completado por hoy</h3><p>No quedan tarjetas pendientes en la lista de hoy para este mazo.</p>'}${daySummaryHTML()}${extendHTML()}${sesion.extras.length?`<button class="mk-secondary" data-action="study-extra">Estudiar pendientes extra (${sesion.extras.length})</button>`:''}<button class="mk-primary" data-action="library">Volver a los mazos</button></div>`;const sin=new Set(cache.cards.filter(faltaTexto).map(c=>c.id)),faltan=sesion.tareas.filter(t=>t.status==='pending'&&sin.has(t.cardId)).length;
     if(faltan)return `<div class="mk-study-top">${studyBack()}<strong>${esc(sinAlfa(deckName))}</strong>${fsButton()}</div><div class="mk-empty"><h3>Faltan tarjetas por recibir</h3><p>${faltan===1?'La siguiente llegará':`Las ${faltan} siguientes llegarán`} cuando haya conexión.</p><button class="mk-secondary" data-action="refresh-session">Volver a intentarlo</button></div>`;
     return `<div class="mk-study-top">${studyBack()}<strong>${esc(sinAlfa(deckName))}</strong>${fsButton()}</div><div class="mk-empty"><h3>Próximo paso pendiente</h3><p>${sesion.proxima?`Disponible a las ${new Intl.DateTimeFormat('es-ES',{hour:'2-digit',minute:'2-digit',timeZone:cache.settings.timezone}).format(new Date(sesion.proxima.dueAt))}`:'La siguiente tarjeta todavía no ha alcanzado su vencimiento.'}</p>${sesion.extras.length?`<button class="mk-secondary" data-action="study-extra">Estudiar pendientes extra (${sesion.extras.length})</button>`:''}<button class="mk-secondary" data-action="refresh-session">Actualizar</button></div>`;}
   const counts=newAwareCounts(),notas=notasHTML(),ed=editing&&!editingHtml?editableSides(currentCard):null,larga=esLarga(currentCard),cara=ed?renderFrame(revealed?ed.back:ed.front,ed.css,true,currentCard):larga?'<div class="mk-larga"></div>':caraEstudio(currentCard,!revealed),est=!!escena(currentCard);
@@ -527,10 +522,10 @@ async function ajustar(patch){const old=cache.settings,c={...old,...patch};
   if(calendarChanged)await rebalanceAll();
   if(view==='settings')renderView();savedFeedback();}
 // Previsión de las estadísticas (9/12): modelo de carga esperada (reparto.js) con las nuevas que entrarán cada día.
-function previsionStats(today){const week={...cache.settings.week},pd=planQuota(today)!=null?planDecks():null;
-  const nuevasDia=day=>{const f=effectiveFactor(day,week);if(f<=0)return 0;let q=planQuota(day);
-    if(q==null){const g=cache.settings.globalNewLimit;if(g!=null)q=Math.ceil(g*f);else{const ds=cache.decks.filter(d=>!d.deletedAt&&cache.cards.some(c=>c.deckId===d.id&&c.phase==='new'));const ls=ds.map(deckLimitOf);q=ls.length&&ls.every(v=>v!=null)?Math.ceil(ls.reduce((a,b)=>a+b,0)*f):null;}}
-    if(day===today&&q!=null)q=Math.max(0,q-introducedToday());return q;};
+function previsionStats(today){const week={...cache.settings.week},pd=deHoy.cupo(today)!=null?deHoy.mazosDelPlan():null;
+  const nuevasDia=day=>{const f=effectiveFactor(day,week);if(f<=0)return 0;let q=deHoy.cupo(day);
+    if(q==null){const g=cache.settings.globalNewLimit;if(g!=null)q=Math.ceil(g*f);else{const ds=cache.decks.filter(d=>!d.deletedAt&&cache.cards.some(c=>c.deckId===d.id&&c.phase==='new'));const ls=ds.map(deHoy.limiteDeMazo);q=ls.length&&ls.every(v=>v!=null)?Math.ceil(ls.reduce((a,b)=>a+b,0)*f):null;}}
+    if(day===today&&q!=null)q=Math.max(0,q-deHoy.empezadasHoy());return q;};
   const cards=pd?cache.cards.filter(c=>c.phase!=='new'||pd.has(c.deckId)):cache.cards;
   try{return previsionCarga({cards,today,days:16,config:cache.settings,fail:failRates(),nuevasDia});}catch(e){console.warn('[Monkey] previsión',e);return [];}}
 // «Cómo vas» (12/12): un color por mazo según cuánto aciertas al repasar (últimos 30 días; las extensiones cuentan con su mazo).
@@ -545,7 +540,7 @@ function comoVasHTML(now){const desde=now-30*DAY_MS,mazoDe=new Map(),porId=new M
 function statisticsHTML(){
   const now=Date.now(),timezone=cache.settings.timezone||'Europe/Madrid',today=localDayKey(now,timezone),eligible=cache.cards.filter(c=>!c.deletedAt&&!c.suspended&&!c.orphan&&!c.conflict),mil=n=>Math.round(n).toLocaleString('es-ES');
   const empezadas=eligible.filter(c=>c.phase!=='new').length,verdes=eligible.filter(c=>classifyCard(c)==='review').length;
-  const overdue=eligible.filter(c=>c.phase!=='new'&&!espera(c)&&(c.dueKind==='short'?(Number(c.dueAt)||Infinity)<=now:!!c.dueDay&&c.dueDay<today)).length;
+  const overdue=eligible.filter(c=>c.phase!=='new'&&!deHoy.espera(c)&&(c.dueKind==='short'?(Number(c.dueAt)||Infinity)<=now:!!c.dueDay&&c.dueDay<today)).length;
   const dailyMap=new Map(cache.daily.map(d=>[d.day,d])),byDay=new Map();for(const r of cache.reviews){const key=localDayKey(Number(r.answeredAt)||0,timezone);const x=byDay.get(key)||{n:0,mal:0};x.n++;if(r.grade==='again')x.mal++;byDay.set(key,x);}
   const recent=[];const [yy,mm,dd]=today.split('-').map(Number);for(let n=0;n<14;n++){const day=new Date(Date.UTC(yy,mm-1,dd-n)).toISOString().slice(0,10),x=byDay.get(day)||{n:0,mal:0},d=dailyMap.get(day)||{};
     recent.push({day,total:Math.max(x.n,Number(d.responses)||0)+(cache.remoteDaily?.[day]||0),nuevas:Number(d.newIntroduced)||0,p:x.n?Math.round((x.n-x.mal)/x.n*100):null});}
@@ -774,7 +769,7 @@ function pideTexto(cards){if(trayendo)return trayendo;const L=[...new Set([...pr
 const RESERVA=300;
 function porBajar(todo){const hoy=todayKey(),semana=localDayKey(Date.now()+7*864e5,cache.settings.timezone),L=cache.cards.filter(c=>!c.deletedAt&&!c.suspended&&cache.plataforma?.has(c.collectionId)),falta=L.filter(faltaTexto);if(!falta.length)return [];
   const rep=falta.filter(c=>c.phase!=='new'&&(todo||(c.dueDay||hoy)<=semana)).sort((a,b)=>(a.dueDay||hoy)<(b.dueDay||hoy)?-1:1);if(todo)return [...rep,...falta.filter(c=>c.phase==='new')];
-  const plan=new Set(planFijo()?.decks||[]),fuera=new Set(cache.decks.filter(d=>d.extOf&&!d.extOn).map(d=>d.id)),por=new Map();for(const c of L)if(c.phase==='new'){if(!por.has(c.deckId))por.set(c.deckId,[]);por.get(c.deckId).push(c);}
+  const plan=new Set(deHoy.plan()?.decks||[]),fuera=new Set(cache.decks.filter(d=>d.extOf&&!d.extOn).map(d=>d.id)),por=new Map();for(const c of L)if(c.phase==='new'){if(!por.has(c.deckId))por.set(c.deckId,[]);por.get(c.deckId).push(c);}
   let van=[...por].filter(([id])=>plan.has(id));if(!van.length)van=[...por].filter(([id])=>!fuera.has(id));const toca=Math.ceil(RESERVA/Math.max(1,van.length));
   return [...rep,...van.flatMap(([,N])=>N.sort((a,b)=>(a.sourceOrder||0)-(b.sourceOrder||0)).slice(0,toca).filter(faltaTexto))];}
 let llenando=false;
@@ -949,7 +944,7 @@ async function exportDeckToAnki(id){const d=cache.decks.find(x=>x.id===id);if(!d
   if(!r.cards){toast(cache.cards.some(c=>ids.has(c.deckId)&&puestos[c.collectionId])?'Los mazos de la plataforma no se exportan. Tu progreso ya se guarda solo.':'Ese mazo no tiene tarjetas que exportar');return;}
   const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=`${String(d.name).replace(/[\\/:*?"<>|]+/g,'_')}.apkg`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
   toast(`Listo: ${r.cards} tarjetas${r.media?`, ${r.media} imágenes o audios`:''}. Ábrelo con Anki (Archivo → Importar).`,{ms:6000});}
-async function deckMenu(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const pick=await sheet({title:sinAlfa(d.fullName||d.name),options:[{label:'Ver sus tarjetas',value:'ver'},{label:'Cambiar nombre',value:'2'},...(d.extOf?[{label:'Separar de su mazo principal',value:'x2'}]:extDe(d.id)?[]:[{label:'Usar como extensión de…',value:'x1'}]),...(planFijo()?[]:[{label:'Tarjetas nuevas al día',value:'1'}]),{label:'Subir en la lista',value:'4'},{label:'Bajar en la lista',value:'5'},{label:'Exportar a Anki (.apkg)',value:'6'},{label:'Eliminar mazo',value:'3',danger:true},{label:'Cancelar',value:null,quiet:true}]});const choice=pick?.value;if(choice==='ver'){openPreviewDeck(id);return;}if(choice==='x2'){separarExt(d.id).catch(showError);return;}if(choice==='x1'){const ops=cache.decks.filter(x=>!x.deletedAt&&x.id!==d.id&&!x.extOf&&!extDe(x.id)&&!collectDesc(d.id).includes(x.id)).sort((a,b)=>(a.fullName||a.name).localeCompare(b.fullName||b.name,'es'));if(!ops.length){toast('No hay otro mazo al que unirlo');return;}const m=await sheet({title:`«${sinAlfa(d.name)}» será la extensión de…`,options:[...ops.map(x=>({label:(x.fullName||x.name).split('::').join(' › '),value:x.id})),{label:'Cancelar',value:null,quiet:true}]});if(m?.value)unirExt(d.id,m.value).catch(showError);return;}if(choice==='6'){exportDeckToAnki(id).catch(showError);return;}if(choice==='1'){const v=await askText({title:'Tarjetas nuevas al día',text:`Para «${sinAlfa(d.name)}». Déjalo vacío para no poner límite${cache.settings.globalNewLimit!=null?` (se usará el general: ${cache.settings.globalNewLimit})`:' (entran todas)'}.`,value:String(deckLimitOf(d)??''),type:'number',placeholder:cache.settings.globalNewLimit!=null?String(cache.settings.globalNewLimit):'Todas'});if(v===null)return;d.newLimit=v===''?null:Math.max(0,Number(v)||0);d.newLimitUser=v!=='';coleccion.guardar('decks',d).catch(showError);}else if(choice==='2'){const v=await askText({title:'Cambiar nombre',value:d.name,placeholder:'Nombre del mazo'});if(v?.trim()){d.name=v.trim();moveDeck(d,d.parentId,d.order??0).catch(showError);}}else if(choice==='3'){(async()=>{const ids=new Set([id,...collectDesc(id)]),gone=cache.cards.filter(x=>ids.has(x.deckId));recentDeleteBatch=[...gone.map(x=>({type:'card',id:x.id})),...[...ids].map(x=>({type:'deck',id:x}))];const work=coleccion.borrar([...gone.map(c=>({entityType:'card',id:c.id})),...[...ids].map(x=>({entityType:'deck',id:x}))]);toast(`«${sinAlfa(d.name)}» eliminado`,{action:'Deshacer',onAction:()=>work.then(undoDeleteBatch).then(()=>toast(`«${sinAlfa(d.name)}» recuperado`)).catch(showError)});await work;})().catch(showError);}else if(choice==='4'||choice==='5'){(async()=>{const siblings=cache.decks.filter(x=>!x.deletedAt&&(x.parentId||null)===(d.parentId||null)).sort((a,b)=>(a.order||0)-(b.order||0));const i=siblings.findIndex(x=>x.id===id),j=i+(choice==='4'?-1:1);if(j<0||j>=siblings.length)return;const a=siblings[i],b=siblings[j],[aOrder,bOrder]=[a.order||0,b.order||0];a.order=bOrder;b.order=aOrder;await coleccion.guardar('decks',[a,b]);})().catch(showError);}}
+async function deckMenu(id){const d=cache.decks.find(x=>x.id===id);if(!d)return;const pick=await sheet({title:sinAlfa(d.fullName||d.name),options:[{label:'Ver sus tarjetas',value:'ver'},{label:'Cambiar nombre',value:'2'},...(d.extOf?[{label:'Separar de su mazo principal',value:'x2'}]:extDe(d.id)?[]:[{label:'Usar como extensión de…',value:'x1'}]),...(deHoy.plan()?[]:[{label:'Tarjetas nuevas al día',value:'1'}]),{label:'Subir en la lista',value:'4'},{label:'Bajar en la lista',value:'5'},{label:'Exportar a Anki (.apkg)',value:'6'},{label:'Eliminar mazo',value:'3',danger:true},{label:'Cancelar',value:null,quiet:true}]});const choice=pick?.value;if(choice==='ver'){openPreviewDeck(id);return;}if(choice==='x2'){separarExt(d.id).catch(showError);return;}if(choice==='x1'){const ops=cache.decks.filter(x=>!x.deletedAt&&x.id!==d.id&&!x.extOf&&!extDe(x.id)&&!collectDesc(d.id).includes(x.id)).sort((a,b)=>(a.fullName||a.name).localeCompare(b.fullName||b.name,'es'));if(!ops.length){toast('No hay otro mazo al que unirlo');return;}const m=await sheet({title:`«${sinAlfa(d.name)}» será la extensión de…`,options:[...ops.map(x=>({label:(x.fullName||x.name).split('::').join(' › '),value:x.id})),{label:'Cancelar',value:null,quiet:true}]});if(m?.value)unirExt(d.id,m.value).catch(showError);return;}if(choice==='6'){exportDeckToAnki(id).catch(showError);return;}if(choice==='1'){const v=await askText({title:'Tarjetas nuevas al día',text:`Para «${sinAlfa(d.name)}». Déjalo vacío para no poner límite${cache.settings.globalNewLimit!=null?` (se usará el general: ${cache.settings.globalNewLimit})`:' (entran todas)'}.`,value:String(deHoy.limiteDeMazo(d)??''),type:'number',placeholder:cache.settings.globalNewLimit!=null?String(cache.settings.globalNewLimit):'Todas'});if(v===null)return;d.newLimit=v===''?null:Math.max(0,Number(v)||0);d.newLimitUser=v!=='';coleccion.guardar('decks',d).catch(showError);}else if(choice==='2'){const v=await askText({title:'Cambiar nombre',value:d.name,placeholder:'Nombre del mazo'});if(v?.trim()){d.name=v.trim();moveDeck(d,d.parentId,d.order??0).catch(showError);}}else if(choice==='3'){(async()=>{const ids=new Set([id,...collectDesc(id)]),gone=cache.cards.filter(x=>ids.has(x.deckId));recentDeleteBatch=[...gone.map(x=>({type:'card',id:x.id})),...[...ids].map(x=>({type:'deck',id:x}))];const work=coleccion.borrar([...gone.map(c=>({entityType:'card',id:c.id})),...[...ids].map(x=>({entityType:'deck',id:x}))]);toast(`«${sinAlfa(d.name)}» eliminado`,{action:'Deshacer',onAction:()=>work.then(undoDeleteBatch).then(()=>toast(`«${sinAlfa(d.name)}» recuperado`)).catch(showError)});await work;})().catch(showError);}else if(choice==='4'||choice==='5'){(async()=>{const siblings=cache.decks.filter(x=>!x.deletedAt&&(x.parentId||null)===(d.parentId||null)).sort((a,b)=>(a.order||0)-(b.order||0));const i=siblings.findIndex(x=>x.id===id),j=i+(choice==='4'?-1:1);if(j<0||j>=siblings.length)return;const a=siblings[i],b=siblings[j],[aOrder,bOrder]=[a.order||0,b.order||0];a.order=bOrder;b.order=aOrder;await coleccion.guardar('decks',[a,b]);})().catch(showError);}}
 // Suspender desde el estudio (11/12): pasa a la siguiente y deja deshacer desde el aviso
 async function eliminarTarjeta(c){if(!c)return;
   if((await sheet({title:'¿Eliminar esta tarjeta?',text:'Va a la papelera con su progreso. Puedes recuperarla cuando quieras.',options:[{label:'Eliminar',value:'ok',danger:true},{label:'Cancelar',value:null,quiet:true}]}))?.value!=='ok')return;
@@ -1044,41 +1039,21 @@ async function openMnemo(){if(!root)return;$('.mk-sheet-wrap',root)?.remove();
 // Un solo sitio para todo: cuántas nuevas al día (globalNewLimit, fijas), semana, máximo entre repasos, techo y mazos. loadPlan (v3)
 // guarda lo que no es un número: {fuera: mazos que no se estudian, modo: 'vez'|'seguido', orden}. La fecha final no se guarda: sale de
 // las nuevas, y si un día no se estudia, se retrasa (Pedro, 17/12). Los mazos que se importan después entran solos.
-// Empezada ese día de verdad: al enseñarla se le pone la fecha, pero si se deshace vuelve a ser nueva y no gasta cupo (16/12).
-const empezada=(c,day)=>c.introducedDay===day&&c.phase!=='new';
-function introducedToday(){const t=todayKey();return cache.cards.filter(c=>empezada(c,t)).length;}
-const planFijo=()=>Plan.planFijo(cache?.settings);
-// Nuevas que tocan ese día según el plan (null: sin plan o día de descanso).
-function planQuota(day=todayKey()){return Plan.cupo(cache.settings,day);}
-// Techo de tarjetas al día (16/12): las que hoy esperan y las nuevas que caben. Se guarda mientras no cambien las tarjetas ni los ajustes.
-let techoHoy=null;const extrasHoy=new Set();
-function conTecho(){const s=cache.settings;if(!(Number(s.techoDia)>0)||restDayToday())return null;const day=todayKey(),q=planQuota(day),k=[day,s.techoDia,q,s.globalNewLimit,s.maxInterval,s.fsrsMaxInterval,s.scheduler,effectiveFactor(day,s.week)].join('|');
-  if(techoHoy?.k!==k||techoHoy.cards!==cache.cards){const no=sinEnchufar(),f=effectiveFactor(day,s.week);techoHoy={k,cards:cache.cards,...repartirTecho({cards:no.size?cache.cards.filter(c=>!no.has(c.deckId)):cache.cards,day,config:s,nuevas:q??(s.globalNewLimit==null?null:Math.ceil(s.globalNewLimit*f))})};}
-  return techoHoy;}
-const espera=c=>!!conTecho()?.esperan.has(c.id)&&!extrasHoy.has(c.id);
-function newCfg(day=todayKey()){return Plan.ajustesDelDia(cache.settings,day,{esHoy:day===todayKey(),techo:conTecho,hechas:introducedToday});}
-function newCapReached(){const q=planQuota(todayKey());return q!=null&&introducedToday()>=q;}
 // Fallos reales de los últimos 30 días (si hay bastantes respuestas); si no, valores típicos.
 function failRates(){const since=Date.now()-30*DAY_MS,acc={new:[0,0],review:[0,0]};
   for(const r of cache.reviews||[]){if(!(r.answeredAt>=since))continue;const k=r.fromPhase==='new'?'new':'review';/* v13: ya no hay escalera aparte */acc[k][0]++;if(r.grade==='again')acc[k][1]++;}
   const pick=(k,def)=>acc[k][0]>=150?Math.min(.6,Math.max(.01,acc[k][1]/acc[k][0])):def;return {new:pick('new',.3),learning:.1,review:pick('review',.06)};}
-// Mazos que entran en el plan: todos menos los que se han dejado fuera y las extensiones sin enchufar (null = sin plan).
-function planDecks(){const p=planFijo();if(!p)return null;const fuera=new Set(p.fuera),no=sinEnchufar();return new Set(cache.decks.filter(d=>!d.deletedAt&&!fuera.has(d.id)&&!no.has(d.id)).map(d=>d.id));}
-// Las extensiones sin enchufar (y sus submazos) no cuentan en el reparto: no se estudian hasta que se enchufan (16/12).
 const ayer=()=>keyFromDayNumber(dayNumber(todayKey())-1);
 const esNueva=(c,t=todayKey())=>c.phase==='new'&&!c.conflict&&!!classifyCard(c,t);
 // Nuevas al día para tener «quedan» empezadas en esa fecha.
-const nuevasPara=(quedan,fecha,week)=>Plan.nuevasPara(quedan,fecha,week,{hechas:introducedToday(),ayer:ayer()});
+const nuevasPara=(quedan,fecha,week)=>Plan.nuevasPara(quedan,fecha,week,{hechas:deHoy.empezadasHoy(),ayer:ayer()});
 // Lo anterior al 17/12 pasa al plan una sola vez: un reparto activo, con su misma fecha final; un límite de nuevas, con su número. Con
 // límites propios en algún mazo no se toca nada hasta que la persona guarde su plan.
 async function migrarPlan(){const p=cache.settings.loadPlan,s=cache.settings;if(p?.v===3)return;
   const activo=p&&!p.removed&&p.end>=todayKey(),base={v:3,modo:'vez',orden:[],fuera:[],createdAt:Date.now()};
   if(activo){const dentro=Array.isArray(p.decks)?new Set(p.decks):null,no=sinEnchufar(),vivos=cache.decks.filter(d=>!d.deletedAt&&!no.has(d.id)),fuera=dentro?vivos.filter(d=>!dentro.has(d.id)).map(d=>d.id):[],entra=new Set(vivos.map(d=>d.id).filter(id=>!fuera.includes(id)));
     await coleccion.ajustar({globalNewLimit:nuevasPara(cache.cards.filter(c=>entra.has(c.deckId)&&esNueva(c)).length,p.end,s.week),loadPlan:{...base,modo:p.modo==='seguido'?'seguido':'vez',orden:p.orden||[],fuera}});}
-  else if(s.globalNewLimit!=null&&!cache.decks.some(d=>!d.deletedAt&&deckLimitOf(d)!=null))await coleccion.ajustar({loadPlan:base});}
-// «Uno detrás de otro»: orden de los mazos guardado en el plan, cada uno con su extensión; los que no estén, detrás.
-const planSeq=()=>planFijo()?.modo==='seguido';
-function planOrden(base){return [...new Set([...planFijo().orden.flatMap(id=>[id,extDe(id)?.id].filter(Boolean)),...base])];}
+  else if(s.globalNewLimit!=null&&!cache.decks.some(d=>!d.deletedAt&&deHoy.limiteDeMazo(d)!=null))await coleccion.ajustar({loadPlan:base});}
 // Resumen para Configuración.
 const nombreMazo=d=>String(d?.name||'').split('::').pop().trim();
 function extParaMazo(d){const e=extDe(d.id);if(e)return e;const s=sugerenciasExt().find(x=>x.main.id===d.id);return s?s.ext:null;}
@@ -1089,7 +1064,7 @@ function datosMazos(){const today=todayKey(),nuevas=new Map();for(const c of cac
     .map(d=>{const e=extParaMazo(d);return {id:d.id,nombre:nombreMazo(d),nuevas:nuevas.get(d.id)||0,ext:e?{id:e.id,nuevas:nuevas.get(e.id)||0,on:enchufada(e,d.id)}:null};});
   return mazos;}
 const campoTope=()=>cache.settings.scheduler==='fsrs'?'fsrsMaxInterval':'maxInterval',LIMITE_PLAN='2028-09-30';// tope de Pedro (16/12)
-const prepararPlan=(deckIds,{week=cache.settings.week,tope=maxGap()}={})=>prepararReparto({cards:cache.cards,today:todayKey(),config:{...cache.settings,week,[campoTope()]:tope},fail:failRates(),introducedToday:introducedToday(),deckIds});
+const prepararPlan=(deckIds,{week=cache.settings.week,tope=maxGap()}={})=>prepararReparto({cards:cache.cards,today:todayKey(),config:{...cache.settings,week,[campoTope()]:tope},fail:failRates(),introducedToday:deHoy.empezadasHoy(),deckIds});
 // La primera vez se propone solo el domingo libre (Pedro, 16/12).
 const semanaInicial=()=>cache.settings.schedulerChosen?cache.settings.week:{...cache.settings.week,0:0};
 // Sin mazos suyos, null (no se sabe). Si el índice trae «temasTotal», manda ese número.
@@ -1112,7 +1087,7 @@ async function guardarPlan(v){const s=cache.settings,antes=maxGap(),cambia=[1,2,
 // Pantalla «Tu plan»: nuevas al día y fecha final son el mismo mando visto de dos formas. El gráfico va por semanas y llega hasta que la
 // carga se estabiliza. Devuelve true si se guarda.
 // En «sitio», como página (sin velo ni Cancelar: Guardar se enciende al cambiar algo); sin él, como ventana, al importar por primera vez.
-async function abrirPlan(sitio=null){await historial;if(sitio&&!sitio.isConnected)return false;if(!root)return false;$('.mk-sheet-wrap',root)?.remove();const s=cache.settings,p=planFijo(),today=todayKey(),fs=s.scheduler==='fsrs',temario=await temarioImportado();if(!root||sitio&&!sitio.isConnected)return false;let tocado=!sitio;
+async function abrirPlan(sitio=null){await historial;if(sitio&&!sitio.isConnected)return false;if(!root)return false;$('.mk-sheet-wrap',root)?.remove();const s=cache.settings,p=deHoy.plan(),today=todayKey(),fs=s.scheduler==='fsrs',temario=await temarioImportado();if(!root||sitio&&!sitio.isConnected)return false;let tocado=!sitio;
   const fmt=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'}),mazos=datosMazos(),conExtension=m=>!!m.ext?.on;
   const v={week:{...semanaInicial()},tope:maxGap(),techo:Number(s.techoDia)||0,modo:p?.modo||'vez',orden:p?.orden.length?p.orden:mazos.map(m=>m.id),fuera:new Set(p?.fuera||[])};
   let ultimoTecho=v.techo||tarjetasDia()||800,plan=null,last=null,sem=[],cuadro=0,espera=0;
@@ -1368,7 +1343,6 @@ async function deshaceUna(){let u=undoStack[undoStack.length-1];if(!u)return;
   }catch(e){busy=false;undoStack.push(u);saveUndo();throw e;}}
 
 // El límite de nuevas que traen los mazos de Anki no se aplica (2/12): solo cuenta el que pongas tú en Monkey.
-function deckLimitOf(d){return d?.newLimitUser?d.newLimit??null:null;}
 function migrateSettings(c){let toca=false;if(c.desiredRetention!=null&&c.desiredRetention!==.9){c.desiredRetention=.9;toca=true;}/* sin elegir retención (Pedro, 17/12) */if(!c.modeEffV1){c.modeEffV1=true;if(c.calendarMode!=='effective'&&c.calendarMode!=='strict'){c.calendarMode='effective';}toca=true;}if(!c.noCapV1){c.noCapV1=true;c.capacityTarget=Infinity;c.capacityAdaptive=Infinity;c.needsRebalance=true;toca=true;}if(c.globalNewLimit===20&&!c.newLimitV2&&c.loadPlan?.v!==3){c.globalNewLimit=null;c.newLimitV2=true;toca=true;}if(!c.strictV1){c.strictV1=true;c.calendarMode='strict';c.maxInterval=16;c.needsStrictCap=true;toca=true;}if(toca&&db)putOne(db,'settings',{key:'config',value:c}).catch(()=>{});return c;}
 // Arrastrar un mazo encima de otro lo convierte en submazo (como en Anki). Soltarlo fuera de cualquier mazo lo saca al nivel principal.
 // Ratón: basta con arrastrar. Táctil: mantener pulsado medio segundo y arrastrar.
@@ -1411,7 +1385,6 @@ function onDeckContext(e){if(view==='library'&&e.target.closest?.('.mk-deck-row'
 function dueLoadMap(excludeId){const m={};for(const c of cache.cards){if(c.id===excludeId||c.deletedAt||c.suspended||c.phase==='new'||c.dueKind==='short'||!c.dueDay)continue;m[c.dueDay]=(m[c.dueDay]||0)+1;}return m;}
 function schedConfig(excludeId){return {...cache.settings,dueLoad:dueLoadMap(excludeId)};}
 function todayKey(){return localDayKey(Date.now(),cache.settings.timezone);}
-function restDayToday(){return effectiveFactor(todayKey(),cache.settings.week)<=0;}
 // Reparte las fechas ya programadas (al empezar a usar el reparto y cada vez que cambias la jornada del sábado o el domingo).
 // Tarjetas que vienen de Anki con intervalos largos (2/12): ninguna puede quedar a más de 16 días de estudio de su último repaso.
 // Si Anki la tenía para dentro de 60 días, sale el día en que se cumplen 16 desde que la viste (hoy, si ya han pasado); el intervalo queda en 16 como máximo.
@@ -1448,8 +1421,8 @@ function extendRoom(){const f=effectiveFactor(todayKey(),cache.settings.week);re
 function extendPlan(amount){const scope=sesion.ambito.size?currentDeckCardsFor(deckId):cache.cards,today=todayKey(),inSession=new Set(sesion.tareas.map(t=>t.cardId));
   const room=extendRoom(),share=room>0?Math.min(1,amount/room):0;
   const ripe=safeAdvanceCandidates(scope,today,{timezone:cache.settings.timezone,excludeIds:[...inSession],semana:cache.settings.week});
-  const pd=planDecks(),fresh=scope.filter(c=>c.phase==='new'&&(!pd||pd.has(c.deckId))&&!c.deletedAt&&!c.suspended&&!c.orphan&&!c.conflict&&!inSession.has(c.id)).sort((a,b)=>(a.sourceOrder??0)-(b.sourceOrder??0));
-  const lim=newCfg(today).globalNewLimit,introduced=cache.cards.filter(c=>empezada(c,today)).length;
+  const pd=deHoy.mazosDelPlan(),fresh=scope.filter(c=>c.phase==='new'&&(!pd||pd.has(c.deckId))&&!c.deletedAt&&!c.suspended&&!c.orphan&&!c.conflict&&!inSession.has(c.id)).sort((a,b)=>(a.sourceOrder??0)-(b.sourceOrder??0));
+  const lim=deHoy.ajustes(today).globalNewLimit,introduced=deHoy.empezadasHoy();
   const newCount=lim==null?Math.ceil(fresh.length*share):Math.max(0,Math.ceil(lim*amount)-introduced);
   return {cand:[...ripe.slice(0,Math.ceil(ripe.length*share)),...fresh.slice(0,newCount)]};}
 function extendHTML(){const room=extendRoom();if(room<=0||!sesion.fila)return '';const opts=[[room,'Estudiar hoy']];
@@ -1584,32 +1557,7 @@ async function onRemoteChanges(r){if(!await traerCambiadas(r)){await loadCache()
   if(view==='study')scheduleWaitingRefresh().catch(()=>{});}   // conciliar ha cambiado la lista de hoy: se relee ya, para no esperarla al responder
 if(typeof document!=='undefined'&&!window.__mkSyncHide){window.__mkSyncHide=1;const hide=()=>{if(document.visibilityState==='hidden'){empaquetarYa();const s=sync;s?.flushNow().finally(()=>{if(document.visibilityState==='hidden')s?.pause?.();});}else{alVolver(sync?.resume?.());tocaMazos();}};document.addEventListener('visibilitychange',hide);addEventListener('pagehide',()=>sync?.flushNow());}
 
-function newAwareCounts(){if(sesion===teatro)return teatro.cuentas();const ids=sesion.ambito.size?sesion.ambito:new Set(cache.decks.map(d=>d.id)),c=dueCountsFor(ids);for(const t of sesion.tareas)if(t.status==='pending'&&t.kind==='advanced')c.review++;return c;}
-// Contadores iguales en la biblioteca y al estudiar (2/12): azul = nuevas que tocan hoy; rojo = en aprendizaje que vencen hoy
-// (incluidas las de 15 min); verde = repasos que vencen hoy o atrasados.
-function dueCountsFor(ids,filtro){const day=todayKey(),rest=restDayToday()&&!(sesion.fila?.day===day&&sesion.fila?.extended>0),out={new:0,learning:0,review:0};
-  // Las de pasos cortos (10-15 min) cuentan por el día de su vencimiento aunque no tengan dueDay (las importadas de Anki
-  // en aprendizaje no lo traían): si no, al pulsar «Otra vez» el rojo subía en 1 aunque la tarjeta ya era roja (3/12).
-  const tz=cache.settings.timezone,pd=planDecks();
-  for(const c of cache.cards){if(!ids.has(c.deckId)||c.conflict||filtro&&!filtro(c))continue;const k=classifyCard(c,day);if(!k)continue;if(k==='new'){if(!rest&&(!pd||pd.has(c.deckId)))out.new++;continue;}
-    const due=c.dueKind==='short'?(c.dueAt?localDayKey(c.dueAt,tz):c.dueDay||day):c.dueDay;if(due&&due<=day&&!espera(c))out[k]++;}
-  const lim=newCfg(day).globalNewLimit;if(lim!=null&&!rest){const f=effectiveFactor(day,cache.settings.week);
-    if(planQuota(day)!=null){// Con reparto, el cupo de hoy es de toda la colección: cada mazo enseña su parte (en proporción a sus nuevas).
-      // (8/12) El reparto usa un «pozo» estable: nuevas que quedan + las ya empezadas hoy. Así, al estudiar una azul y
-      // convertirla en roja, el contador baja de una en una en vez de quedarse clavado por el redondeo proporcional.
-      const totalQuota=Math.ceil(lim*f),intro=cache.cards.filter(c=>empezada(c,day)),introAll=intro.filter(c=>!pd||pd.has(c.deckId)).length;
-      let all=0;for(const c of cache.cards)if(c.phase==='new'&&classifyCard(c,day)&&(!pd||pd.has(c.deckId)))all++;
-      const poolAll=all+introAll,introScope=intro.filter(c=>ids.has(c.deckId)&&(!pd||pd.has(c.deckId))).length;
-      const quotaScope=poolAll?Math.round(totalQuota*(out.new+introScope)/poolAll):0;
-      out.new=Math.max(0,Math.min(out.new,quotaScope-introScope,totalQuota-intro.length));/* si otros mazos han gastado el cupo, aquí ya no salen (17/12) */}
-    else{// Límite fijo: también es de toda la colección; cada mazo enseña su parte, la misma que le toca al estudiar.
-      const hay=new Map(),hechas=new Map(),mas=(m,id)=>m.set(id,(m.get(id)||0)+1);
-      for(const c of cache.cards){const ya=empezada(c,day);if(ya)mas(hechas,c.deckId);if(ya||(!c.conflict&&classifyCard(c,day)==='new'))mas(hay,c.deckId);}
-      const limites=Object.fromEntries(cache.decks.map(d=>[d.id,deckLimitOf(d)]).filter(x=>x[1]!=null).map(([id,v])=>[id,Math.ceil(v*f)]));
-      const partes=partesNuevas({hay,total:Math.ceil(lim*f),orden:arbol.enOrden(),limites});let n=0;
-      for(const id of ids)n+=Math.max(0,(partes.get(id)||0)-(hechas.get(id)||0));
-      out.new=Math.min(out.new,n);}}
-  return out;}
+function newAwareCounts(){if(sesion===teatro)return teatro.cuentas();const ids=sesion.ambito.size?sesion.ambito:new Set(cache.decks.map(d=>d.id)),c=deHoy.cuentas(ids);for(const t of sesion.tareas)if(t.status==='pending'&&t.kind==='advanced')c.review++;return c;}
 async function dailyCleanup(){const last=(await getOne(db,'settings','cleanupDay'))?.value;const today=todayKey();if(last===today)return;await pruneOperations(db);await deleteOne(db,'settings','spellLimpias');/* restos del corrector, quitado el 23/12 */await putOne(db,'settings',{key:'cleanupDay',value:today});}
 
 // ---- Edición directa sobre la tarjeta (2/12) ----
@@ -1814,7 +1762,7 @@ function daySummaryHTML(){const d=dayNumbers(),fuera=cache.remoteDaily?.[todayKe
 // Racha de días de estudio: los días de descanso no la rompen; hoy cuenta en cuanto respondes la primera.
 function studyStreak(){const tz=cache.settings.timezone,week=cache.settings.week,days=new Set();for(const d of cache.daily)if((d.responses||0)>0)days.add(d.day);for(const [d,n] of Object.entries(cache.remoteDaily||{}))if(n>0)days.add(d);for(const r of cache.reviews)days.add(localDayKey(Number(r.answeredAt)||0,tz));
   let k=todayKey(),n=0;if(days.has(k))n++;for(let i=0;i<800;i++){k=keyFromDayNumber(dayNumber(k)-1);if(effectiveFactor(k,week)<=0)continue;if(days.has(k))n++;else break;}return n;}
-function dayBadgeHTML(){const all=new Set(cache.decks.map(d=>d.id)),c=dueCountsFor(all),done=todayReviews(null).length+(cache.remoteDaily?.[todayKey()]||0),total=done+c.learning+c.review,p=total?done/total:0,streak=studyStreak();
+function dayBadgeHTML(){const all=new Set(cache.decks.map(d=>d.id)),c=deHoy.cuentas(all),done=todayReviews(null).length+(cache.remoteDaily?.[todayKey()]||0),total=done+c.learning+c.review,p=total?done/total:0,streak=studyStreak();
   const R=8,L=2*Math.PI*R;return `<span class="mk-day-badge" title="Hoy: ${done} hechas, quedan ${total-done} rojas y verdes${streak?` · ${streak} días seguidos estudiando`:''}"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="${R}" class="bg"/><circle cx="10" cy="10" r="${R}" class="fg${p>=1&&total?' full':''}${p>0?'':' zero'}" stroke-dasharray="${(p*L).toFixed(2)} ${L.toFixed(2)}" transform="rotate(-90 10 10)"/></svg>${streak?`<span>racha de ${streak} ${streak===1?'día':'días'}</span>`:''}</span>`;}
 // Línea finísima bajo cada mazo: parte que ya está en el tope de 16 días.
 function masteryLine(d){const ids=new Set([d.id,...collectDesc(d)]),domN=dominada();let tot=0,dom=0;for(const c of cache.cards){if(c.deletedAt||c.suspended||!ids.has(c.deckId))continue;tot++;if(c.phase==='review'&&(c.nominalInterval||0)>=domN)dom++;}

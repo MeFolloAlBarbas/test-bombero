@@ -1,0 +1,100 @@
+// Lo que toca hoy en Monkey (24/12/2026): los límites del día (cupo de nuevas, techo, descanso, mazos del plan) y los números azul, rojo y verde.
+// Antes estaba repartido por main.js. La lista de hoy (sesion.js) y los contadores salen de aquí: un límite se cambia en un solo sitio y vale para los
+// dos, como en Anki. No pinta ni guarda. Pruebas en tests/hoy.test.js.
+//
+// cache: las listas en memoria y los ajustes. arbol: monkey/arbol.js. hoy(): el día de hoy. ampliada(): si se sigue estudiando en día de descanso.
+import { classifyCard, effectiveFactor, localDayKey } from './core.js?v=1';
+import { allocateDay, partesNuevas, repartirTecho } from './planner.js?v=1';
+import { ajustesDelDia, cupo as cupoDelPlan, planFijo } from './plan.js?v=1';
+
+export function crearHoy({ cache, arbol, hoy, ampliada = () => false }) {
+  const plan = () => planFijo(cache?.settings), jornada = dia => effectiveFactor(dia, cache.settings.week);
+
+  // ----- Límites del día -----
+  const descanso = () => jornada(hoy()) <= 0;
+  /** Empezada ese día de verdad: al enseñarla se le pone la fecha, pero si se deshace vuelve a ser nueva y no gasta cupo (16/12). */
+  const empezada = (c, dia) => c.introducedDay === dia && c.phase !== 'new';
+  const empezadasHoy = () => { const dia = hoy(); return cache.cards.filter(c => empezada(c, dia)).length; };
+  /** Nuevas que tocan ese día según el plan (null: sin plan o día de descanso). */
+  const cupo = (dia = hoy()) => cupoDelPlan(cache.settings, dia);
+  const cupoLleno = () => { const q = cupo(); return q != null && empezadasHoy() >= q; };
+  /** Nuevas al día de un mazo, si la persona se las ha puesto. */
+  const limiteDeMazo = d => d?.newLimitUser ? d.newLimit ?? null : null;
+  /** Mazos que entran en el plan: todos menos los que se han dejado fuera y las extensiones sin enchufar (null: sin plan). */
+  function mazosDelPlan() {
+    const p = plan(); if (!p) return null;
+    const fuera = new Set(p.fuera), no = arbol.sinEnchufar();
+    return new Set(cache.decks.filter(d => !d.deletedAt && !fuera.has(d.id) && !no.has(d.id)).map(d => d.id));
+  }
+  const mazos = (dia = hoy()) => cupo(dia) != null ? mazosDelPlan() : null;
+
+  // Techo de tarjetas al día (16/12): las que hoy esperan y las nuevas que caben. Se guarda mientras no cambien las tarjetas ni los ajustes: es caro.
+  let techoHoy = null; const extras = new Set();
+  function conTecho() {
+    const s = cache.settings;
+    if (!(Number(s.techoDia) > 0) || descanso()) return null;
+    const day = hoy(), q = cupo(day), f = jornada(day), k = [day, s.techoDia, q, s.globalNewLimit, s.maxInterval, s.fsrsMaxInterval, s.scheduler, f].join('|');
+    if (techoHoy?.k !== k || techoHoy.cards !== cache.cards) {
+      const no = arbol.sinEnchufar();
+      techoHoy = { k, cards: cache.cards, ...repartirTecho({ cards: no.size ? cache.cards.filter(c => !no.has(c.deckId)) : cache.cards, day, config: s, nuevas: q ?? (s.globalNewLimit == null ? null : Math.ceil(s.globalNewLimit * f)) }) };
+    }
+    return techoHoy;
+  }
+  const esperan = () => conTecho()?.esperan || null;
+  const espera = c => !!esperan()?.has(c.id) && !extras.has(c.id);
+  const noEsperar = c => { extras.add(c.id); };   // «Estudiar más»: hoy sale aunque pase del techo
+
+  /** Los ajustes con los que se reparten las nuevas de ese día. */
+  const ajustes = (dia = hoy()) => ajustesDelDia(cache.settings, dia, { esHoy: dia === hoy(), techo: conTecho, hechas: empezadasHoy });
+  const limiteFijo = (dia = hoy()) => cupo(dia) != null ? null : cache.settings.globalNewLimit ?? null;
+  const todasLasNuevas = (dia = hoy()) => ajustes(dia).globalNewLimit == null;
+
+  // ----- La lista de hoy (la lleva sesion.js) -----
+  // «Uno detrás de otro»: orden de los mazos guardado en el plan, cada uno con su extensión; los que no estén, detrás.
+  const enSerie = () => plan()?.modo === 'seguido';
+  const ordenDelPlan = base => [...new Set([...plan().orden.flatMap(id => [id, arbol.extDe(id)?.id].filter(Boolean)), ...base])];
+  function reparte(cards, day, config) {
+    const conCupo = cupo(day) != null, orden = arbol.enOrden();
+    return allocateDay({ cards, day, config, deckLimits: conCupo ? {} : Object.fromEntries(cache.decks.map(x => [x.id, limiteDeMazo(x)])), deckPriority: enSerie() ? ordenDelPlan(orden) : orden, observedCosts: cache.observedCosts, proportionalNew: conCupo ? (enSerie() ? 'seq' : true) : false });
+  }
+  function planDeHoy(dia) { const pd = mazos(dia); return reparte(cache.cards.filter(c => !arbol.esDemo(c) && (c.phase !== 'new' || !pd || pd.has(c.deckId)) && !c.conflict && !espera(c)), dia, ajustes(dia)); }
+  const repartirNuevas = (cartas, dia) => reparte(cartas, dia, cupo(dia) != null ? { ...cache.settings, globalNewLimit: null } : ajustes(dia)).tasks;
+
+  // ----- Los números. Iguales en la biblioteca y al estudiar (2/12): azul = nuevas que tocan hoy; rojo = en aprendizaje que vencen hoy (incluidas las de
+  // 15 min); verde = repasos que vencen hoy o atrasados. ids: los mazos que se cuentan. filtro(c): solo esas tarjetas. -----
+  function cuentas(ids, filtro) {
+    const day = hoy(), rest = descanso() && !ampliada(), out = { new: 0, learning: 0, review: 0 }, tz = cache.settings.timezone, pd = mazosDelPlan();
+    for (const c of cache.cards) {
+      if (!ids.has(c.deckId) || c.conflict || filtro && !filtro(c)) continue;
+      const k = classifyCard(c, day); if (!k) continue;
+      if (k === 'new') { if (!rest && (!pd || pd.has(c.deckId))) out.new++; continue; }
+      // Las de pasos cortos (10-15 min) cuentan por el día de su vencimiento aunque no tengan dueDay (las importadas de Anki
+      // en aprendizaje no lo traían): si no, al pulsar «Otra vez» el rojo subía en 1 aunque la tarjeta ya era roja (3/12).
+      const due = c.dueKind === 'short' ? (c.dueAt ? localDayKey(c.dueAt, tz) : c.dueDay || day) : c.dueDay;
+      if (due && due <= day && !espera(c)) out[k]++;
+    }
+    const lim = ajustes(day).globalNewLimit;
+    if (lim != null && !rest) out.new = cupo(day) != null ? parteDelCupo(ids, day, lim, pd, out.new) : parteDelLimite(ids, day, lim, out.new);
+    return out;
+  }
+  // Con plan, el cupo de hoy es de toda la colección: cada mazo enseña su parte, en proporción a sus nuevas.
+  // (8/12) Se usa un «pozo» estable: nuevas que quedan + las ya empezadas hoy. Así, al estudiar una azul y convertirla en roja, el contador baja de
+  // una en una en vez de quedarse clavado por el redondeo proporcional.
+  function parteDelCupo(ids, day, lim, pd, quedan) {
+    const total = Math.ceil(lim * jornada(day)), entra = c => !pd || pd.has(c.deckId), intro = cache.cards.filter(c => empezada(c, day)), introAll = intro.filter(entra).length;
+    let all = 0; for (const c of cache.cards) if (c.phase === 'new' && classifyCard(c, day) && entra(c)) all++;
+    const pozo = all + introAll, aqui = intro.filter(c => ids.has(c.deckId) && entra(c)).length, parte = pozo ? Math.round(total * (quedan + aqui) / pozo) : 0;
+    return Math.max(0, Math.min(quedan, parte - aqui, total - intro.length));   // si otros mazos han gastado el cupo, aquí ya no salen (17/12)
+  }
+  // Límite fijo: también es de toda la colección; cada mazo enseña la misma parte que le toca al estudiar.
+  function parteDelLimite(ids, day, lim, quedan) {
+    const f = jornada(day), hay = new Map(), hechas = new Map(), mas = (m, id) => m.set(id, (m.get(id) || 0) + 1);
+    for (const c of cache.cards) { const ya = empezada(c, day); if (ya) mas(hechas, c.deckId); if (ya || !c.conflict && classifyCard(c, day) === 'new') mas(hay, c.deckId); }
+    const limites = Object.fromEntries(cache.decks.map(d => [d.id, limiteDeMazo(d)]).filter(x => x[1] != null).map(([id, v]) => [id, Math.ceil(v * f)]));
+    const partes = partesNuevas({ hay, total: Math.ceil(lim * f), orden: arbol.enOrden(), limites });
+    let n = 0; for (const id of ids) n += Math.max(0, (partes.get(id) || 0) - (hechas.get(id) || 0));
+    return Math.min(quedan, n);
+  }
+
+  return { hoy, plan, descanso, empezada, empezadasHoy, cupo, cupoLleno, limiteDeMazo, limiteFijo, todasLasNuevas, mazos, mazosDelPlan, ajustes, esperan, espera, noEsperar, planDeHoy, repartirNuevas, cuentas, azules: ids => cuentas(ids).new };
+}

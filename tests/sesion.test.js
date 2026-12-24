@@ -6,6 +6,7 @@ import * as st from '../monkey/storage.js';
 import { DEFAULT_CONFIG, localDayKey, DAY_MS } from '../monkey/core.js';
 import { allocateDay } from '../monkey/planner.js';
 import { crearSesion } from '../monkey/sesion.js';
+import { crearHoy } from '../monkey/hoy.js';
 
 // Reloj a mediodía de Madrid: un «Otra vez» (15 min) dado después de las 23:45 caería en el día siguiente y la prueba fallaría según la hora.
 { const D = Date, desfase = D.parse(new D().toLocaleDateString('sv', { timeZone: 'Europe/Madrid' }) + 'T12:00:00+01:00') - D.now();
@@ -21,7 +22,7 @@ async function monta(cards, ajustes = {}, cambiaReglas = {}) {
   await st.putOne(db, 'meta', { key: 'deviceId', value: 'movil' });
   const plan = (cartas, day) => allocateDay({ cards: cartas, day, config: { ...cache.settings, capacityTarget: Infinity, capacityAdaptive: Infinity } });
   const reglas = { hoy: () => HOY, azules: () => 0, descanso: () => false, vigente: f => f, empezadasHoy: () => cache.cards.filter(c => c.introducedDay === HOY && c.phase !== 'new').length, cupo: () => null, limiteFijo: () => cache.settings.globalNewLimit ?? null, cupoLleno: () => false,
-    todasLasNuevas: () => cache.settings.globalNewLimit == null, mazos: () => null, espera: () => false, esperan: () => null, noEsperar() {}, traer: async () => {}, planDeHoy: d => plan(cache.cards, d), repartirNuevas: (c, d) => plan(c, d).tasks, ...cambiaReglas };
+    todasLasNuevas: () => cache.settings.globalNewLimit == null, mazos: () => null, espera: () => false, esperan: () => null, noEsperar() {}, traer: async () => {}, planDeHoy: d => plan(cache.cards, d), repartirNuevas: (c, d) => plan(c, d).tasks, ...(typeof cambiaReglas === 'function' ? cambiaReglas(cache) : cambiaReglas) };
   const s = crearSesion({ cache, base: () => db, reglas });
   return { db, cache, s, reglas, tareas: () => st.getAll(db, 'tasks'), carta: id => st.getOne(db, 'cards', id) };
 }
@@ -297,3 +298,18 @@ test('cambiar la demo por otra versión el mismo día: las preparadas de la viej
   const c = await s.siguiente(); assert.match(c?.id || 'ninguna', /^w/);
   db.close();
 });
+
+// Con los límites de verdad (monkey/hoy.js): lo que anuncian los contadores al empezar es justo lo que se estudia, y al acabar quedan a cero.
+for (const [caso, ajustes] of Object.entries({ 'sin límite': {}, 'límite fijo': { globalNewLimit: 12 }, plan: { globalNewLimit: 12, loadPlan: { v: 3, modo: 'vez', orden: [], fuera: ['m3'] } }, techo: { techoDia: 20 }, 'plan y techo': { globalNewLimit: 12, techoDia: 20, loadPlan: { v: 3, modo: 'seguido', orden: ['m2'], fuera: [] } } }))
+  test(`lo que anuncian los números es lo que se estudia (${caso})`, async () => {
+    const cards = ['m1', 'm2', 'm3'].flatMap(m => [...Array.from({ length: 8 }, (_, i) => repaso(m + 'r' + i, { deckId: m })), ...Array.from({ length: 15 }, (_, i) => nueva(m + 'n' + i, { deckId: m, sourceOrder: i }))]);
+    const decks = ['m1', 'm2', 'm3'], arbol = { enOrden: () => decks, sinEnchufar: () => new Set(), extDe: () => null, esDemo: () => false };
+    let hoy; const { s, db } = await monta(cards, ajustes, cache => { cache.decks = decks.map(id => ({ id })); return hoy = crearHoy({ cache, arbol, hoy: () => HOY }); });
+    const cuentas = () => hoy.cuentas(new Set(decks)), dicho = cuentas(), hecho = { new: 0, learning: 0, review: 0 };
+    await s.abrir(new Set(decks));
+    for (let c = await s.siguiente(), n = 0; c && n < 200; n++) { hecho[c.phase === 'new' ? 'new' : 'review']++; [c] = await estudia(s, c, 'good'); }
+    assert.deepEqual([hecho.new, hecho.review], [dicho.new, dicho.learning + dicho.review]);
+    assert.deepEqual(cuentas(), { new: 0, learning: 0, review: 0 });
+    assert.ok(hecho.new + hecho.review > 15);
+    db.close();
+  });
