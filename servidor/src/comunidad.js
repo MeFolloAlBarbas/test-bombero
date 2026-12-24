@@ -2,6 +2,7 @@
 // Quién es cada uno sale de su sesión de Firebase, comprobada aquí: ni el nombre ni el pid que diga la web valen por sí solos.
 import { Fallo, quien, esAdmin } from './persona.js';
 import { esDueno, bcmAbierta } from './acceso.js';
+import { suma, sumaPublicar } from './nivel.js';
 export const TOPES = { q: 160, o: 120, porque: 300, ojo: 200 };
 export const MOTIVOS = ['Dato incorrecto', 'Copiada', 'Ofensiva', 'Otro motivo'];
 
@@ -61,14 +62,15 @@ export async function atenderComunidad(req, env, { fecha, ahora, responder }) {
       const p = validar(b, N);
       const r = await db.prepare('INSERT INTO com_preguntas (pid, sem, tema, q, o, c, porque, ojo, t) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) ON CONFLICT (pid, sem) DO NOTHING RETURNING id').bind(y.pid, sem, p.tema, p.q, JSON.stringify(p.o), p.c, p.porque, p.ojo, ahora).first();
       if (!r) throw new Fallo(409, 'Ya has publicado esta semana. La próxima, el lunes.');
-      return responder({ pregunta: publica(await una(r.id), y.pid) });
+      return responder({ pregunta: publica(await una(r.id), y.pid), ...(bcm && { x: await sumaPublicar(env.DB, y.pid, sem) }) });
     }
-    const f = await una(b.id);
+    const f = await una(b.id); let x;   // x: sus puntos, si han cambiado
     if (ruta === '/responder') {
       if (f.pid === y.pid) throw new Fallo(403, 'Es tu pregunta.');
       if (!Number.isInteger(b.o) || b.o < 0 || b.o >= N) throw new Fallo(400, 'Elige una respuesta.');
       // La primera respuesta es la que vale.
-      await db.batch([db.prepare('INSERT INTO com_respuestas (id, pid, o) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING').bind(f.id, y.pid, b.o), db.prepare(RECUENTO).bind(f.id), db.prepare(CONTEO(N)).bind(f.id)]);
+      const [r] = await db.batch([db.prepare('INSERT INTO com_respuestas (id, pid, o) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING').bind(f.id, y.pid, b.o), db.prepare(RECUENTO).bind(f.id), db.prepare(CONTEO(N)).bind(f.id)]);
+      if (bcm && b.o === f.c && r.meta?.changes) x = await suma(env.DB, y.pid, 10);
     } else if (ruta === '/votar') {
       if (f.pid === y.pid) throw new Fallo(403, 'No puedes votar tu pregunta.');
       if (f.mia == null) throw new Fallo(403, 'Respóndela antes de votar.');
@@ -91,7 +93,7 @@ export async function atenderComunidad(req, env, { fecha, ahora, responder }) {
       if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');
       await db.prepare('DELETE FROM com_denuncias WHERE id = ?1').bind(f.id).run();
     } else throw new Fallo(404, 'no encontrado');
-    return responder({ pregunta: publica(await una(f.id), y.pid) });
+    return responder({ pregunta: publica(await una(f.id), y.pid), ...(x && { x }) });
   } catch (e) {
     if (!(e instanceof Fallo)) console.error(e);
     return responder({ error: e instanceof Fallo ? e.message : 'La Comunidad no responde ahora. Prueba dentro de un rato.' }, e.estado || 500);

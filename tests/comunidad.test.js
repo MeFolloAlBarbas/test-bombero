@@ -5,8 +5,8 @@ const AHORA=Date.UTC(2026,11,16,11),SEMANA=7*864e5;   // miércoles 16/12
 const sq=new DatabaseSync(':memory:');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
 // D1 usa ?1, ?2 repetibles, igual que SQLite.
 const num=(s,a)=>Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(m=>m[1]))].map(n=>[`?${n}`,a[n-1]]));
-const prep=s=>({s,a:[],bind(...a){return {...this,a}},_(){return sq.prepare(this.s)},async all(){return {results:this._().all(num(this.s,this.a))}},async first(){return this._().get(num(this.s,this.a))??null},async run(){return this._().run(num(this.s,this.a))}});
-const env={DB:{prepare:prep,async batch(L){sq.exec('BEGIN');try{for(const x of L)await x.run();sq.exec('COMMIT')}catch(e){sq.exec('ROLLBACK');throw e}}}};
+const prep=s=>({s,a:[],bind(...a){return {...this,a}},_(){return sq.prepare(this.s)},async all(){return {results:this._().all(num(this.s,this.a))}},async first(){return this._().get(num(this.s,this.a))??null},async run(){const r=this._().run(num(this.s,this.a));return {...r,meta:{changes:Number(r.changes)}}}});
+const env={DB:{prepare:prep,async batch(L){sq.exec('BEGIN');try{const R=[];for(const x of L)R.push(await x.run());sq.exec('COMMIT');return R}catch(e){sq.exec('ROLLBACK');throw e}}}};
 const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
 const otra=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
 const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b=x=>Buffer.from(x).toString('base64url');
@@ -79,8 +79,9 @@ test('la Comunidad de Madrid tiene la suya: 4 respuestas, solo el dueño y sin m
   const G=async n=>srv.fetch(new Request(`https://x/comunidad?opo=bcm&yo=p${n}`,{headers:{authorization:'Bearer '+await sesion('u'+n)}}),env,{},()=>AHORA).then(async r=>({s:r.status,...await r.json()})),Q={...P,tema:'1. Función pública',o:['a','b','c','d'],c:3,opo:'bcm'};
   assert.equal((await G(1)).s,403);assert.equal((await pide(1,'/publicar',Q)).s,403);
   const antes=sq.prepare('SELECT COUNT(*) n FROM com_preguntas').get().n;assert.equal((await pide(9,'/publicar',{...Q,o:['a','b','c']})).s,400);assert.equal((await pide(9,'/publicar',{...P,o:Q.o})).s,400,'en la otra siguen siendo tres');
-  const r=await pide(9,'/publicar',Q);assert.equal(r.s,200);assert.deepEqual([r.pregunta.c,r.pregunta.elegidas],[3,[0,0,0,0]]);assert.equal(sq.prepare('SELECT COUNT(*) n FROM com_preguntas').get().n,antes);
+  const r=await pide(9,'/publicar',Q);assert.equal(r.s,200);assert.equal(r.x,30,'publicar, 30 puntos');assert.deepEqual([r.pregunta.c,r.pregunta.elegidas],[3,[0,0,0,0]]);assert.equal(sq.prepare('SELECT COUNT(*) n FROM com_preguntas').get().n,antes);
   sq.prepare("INSERT INTO bcm_preguntas (pid,sem,tema,q,o,c,porque,ojo,t) VALUES ('p2','2026-12-14','T','¿Pregunta inventada?','[\"a\",\"b\",\"c\",\"d\"]',3,'Porque sí, claro.','',0)").run();const id=sq.prepare("SELECT id FROM bcm_preguntas WHERE pid='p2'").get().id;
-  assert.equal((await pide(9,'/responder',{id,o:4,opo:'bcm'})).s,400);const x=(await pide(9,'/responder',{id,o:3,opo:'bcm'})).pregunta;assert.deepEqual([x.resp,x.bien,x.elegidas],[1,1,[0,0,0,1]]);assert.equal((await pide(9,'/votar',{id,v:1,opo:'bcm'})).pregunta.si,1);
+  assert.equal((await pide(9,'/responder',{id,o:4,opo:'bcm'})).s,400);const x0=await pide(9,'/responder',{id,o:3,opo:'bcm'}),x=x0.pregunta;assert.equal(x0.x,40,'acertar, 10');assert.equal('x' in await pide(9,'/responder',{id,o:3,opo:'bcm'}),false,'repetir no suma');assert.deepEqual([x.resp,x.bien,x.elegidas],[1,1,[0,0,0,1]]);assert.equal((await pide(9,'/votar',{id,v:1,opo:'bcm'})).pregunta.si,1);
   assert.equal((await G(9)).preguntas.length,2);await pide(9,'/borrar',{id,opo:'bcm'});assert.equal((await G(9)).preguntas.length,1);assert.equal(sq.prepare('SELECT COUNT(*) n FROM bcm_conteo').get().n,0);
+  await pide(9,'/borrar',{id:r.pregunta.id,opo:'bcm'});assert.equal((await pide(9,'/publicar',Q)).x,40,'borrar y volver a publicar no suma otra vez');
 });

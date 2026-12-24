@@ -198,7 +198,7 @@ export function crear(h){
   function entrega(){const r=R;document.querySelectorAll('dialog.tt-d').forEach(d=>d.close());crono.para();delete M[r.tipo];r.demo?guarda():envia({id:r.id,a:r.a});vista='fin';r.i=Tanda.repaso(r)[0];resultado();scrollTo(0,0);if(r.demo)h.duelo?.()?.demo(r.qs.map(q=>q.id),r.a).then(()=>{if(vista==='fin'&&R===r&&aqui()){const y=scrollY;resultado();scrollTo(0,y)}})}   // en la demo, el duelo sale en el propio resultado (Pedro, 24/12)
   // Los puntos llegan cuando el servidor ha corregido la tanda. Lo que no llega espera en la cola (cola.js).
   const cola=crearCola({ver:()=>M.envios,guarda,envia:x=>x.v?h.api('/rapidas/vistas',x):h.api('/acabar',x),hecho(x,p){if(x.v)return;const mia=R?.id===x.id&&vista==='fin'&&aqui();
-    if(mia&&p.cerrados?.length){R.cerrados=p.cerrados;$('.tt-tri').insertAdjacentHTML('afterend',duCerrados(R))}h.duelo?.()?.trae(true);h.premia(x.id,[p.dia,p.puntuan,p.respondidas],mia?$('.tt-nt>b'):null)}});
+    if(mia&&p.cerrados?.length){R.cerrados=p.cerrados;$('.tt-tri').insertAdjacentHTML('afterend',duCerrados(R))}h.duelo?.()?.trae(true);h.premia(x.id,[p.dia,p.puntuan,p.respondidas],mia?$('.tt-nt>b'):null,p)}});
   if(M.vr){M.envios.push({v:M.vr});delete M.vr}   // Rápidas sin enviar guardadas por una versión anterior al 24/12
   async function envia(x){await cola.mete(x);if(x.a&&M.envios.includes(x))h.aviso('Sin conexión: tus puntos se sumarán cuando vuelva.');refresca()}
   // Arriba, la nota en una franja. Debajo se repasan de una en una las falladas y en blanco (o todas, si no hay ninguna); la hoja abre cualquiera.

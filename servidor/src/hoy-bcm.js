@@ -6,6 +6,7 @@ import { TEMA_BCM } from './demo.js';
 import { porTemaDe } from './test.js';
 import { duAcaba, apuntaVista } from './duelo.js';
 import { SOLUCION } from './dia.js';
+import { suma, puntosDe } from './nivel.js';
 import { EXAMENES } from '../../test-reglas.js';
 // Las 12 del primer día de cada persona, de 9 a 20 (Pedro, 24/12/2026). No salen en ningún otro día.
 export const BIENVENIDA_BCM = [930170, 918106, 908308, 928137, 925088, 909026, 919079, 935025, 907019, 915070, 912026, 916028];
@@ -49,7 +50,7 @@ export async function atenderHoyBcm(ruta, metodo, b, env, y, { fecha, hora, ahor
     const hechas = new Set(Object.values(e).map(x => x.id)), banco = await trae(van.filter(id => id != null));
     for (const q of banco) if (!hechas.has(q.id)) for (const k of SOLUCION) delete q[k];
     if (hechas.size) await conVotos(banco.filter(q => hechas.has(q.id)));
-    return { hoy: fecha, ids: van, banco, e };
+    return { hoy: fecha, ids: van, banco, e, x: await puntosDe(db, pid) };
   }
   if (metodo !== 'POST' || ruta !== '/responder') throw new Fallo(404, 'no encontrado');
   const h = b.hora, o = b.o, i = Dia.HORAS.indexOf(h);
@@ -59,12 +60,13 @@ export async function atenderHoyBcm(ruta, metodo, b, env, y, { fecha, hora, ahor
   if (o !== null && !(Number.isInteger(o) && o >= 0 && o < 4)) throw new Fallo(400, 'Respuesta no válida.');
   const [q] = await trae([ids[i]]); if (!q) throw new Fallo(404, 'No se encuentra la pregunta.');
   const mia = () => db.prepare('SELECT id, a FROM bcm_dia_resp WHERE pid = ?1 AND dia = ?2 AND hora = ?3').bind(pid, fecha, h).first();
-  if (await mia()) { await conVotos([q]); return { ya: true, e: await mia(), q }; }
+  if (await mia()) { await conVotos([q]); return { ya: true, e: await mia(), q, x: await puntosDe(db, pid) }; }
   const r = await db.prepare('INSERT INTO bcm_dia_resp (pid, dia, hora, id, a, ok, t) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT DO NOTHING').bind(pid, fecha, h, q.id, o, o === null ? null : o === q.c ? 1 : 0, ahora).run();
   if (o !== null && r.meta?.changes) await db.prepare(`INSERT INTO bcm_dia_conteo (id, o${o}) VALUES (?1, 1) ON CONFLICT (id) DO UPDATE SET o${o} = o${o} + 1`).bind(q.id).run();   // o: ya comprobado, de 0 a 3
   await conVotos([q]);
   // Cuenta también en Test: acertarla allí antes de 21 días no vuelve a sumar en el ranking, y el fallo va a su duelo.
   if (o !== null) await apuntaVista(db, pid, q.id, o === q.c, Math.round(Date.parse(fecha + 'T00:00:00Z') / 864e5));
   await duAcaba(db, y, 'bcm', fecha, (await porTemaDe(env, fecha, ahora)).ap, [q.id], [o], [q.c]);
-  return { e: await mia(), q };
+  const lleno = r.meta?.changes && (await db.prepare('SELECT COUNT(*) AS n FROM bcm_dia_resp WHERE dia = ?1 AND pid = ?2').bind(fecha, pid).first()).n === Dia.HORAS.length;
+  return { e: await mia(), q, x: await suma(db, pid, r.meta?.changes ? (o === q.c ? 10 : 0) + (lleno ? 20 : 0) : 0) };
 }

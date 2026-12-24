@@ -22,10 +22,11 @@
     }
     // Pestaña Test (S.test = {tanda: [día, aciertos que puntúan, respondidas]}, lo da el servidor): por día, 10 por acierto hasta 40 y 2 desde ahí, y +40 por llegar a 30 respondidas.
     const dias = {}; for (const [d, ok, n] of Object.values(S.test || {})) { const x = dias[d] ||= [0, 0]; x[0] += ok; x[1] += n; }
-    for (const [ok, n] of Object.values(dias)) t += 10 * Math.min(ok, 40) + 2 * Math.max(0, ok - 40) + (n >= 30 ? 40 : 0);
+    for (const [ok, n] of Object.values(dias)) t += deTest(ok, n);
     const com = S.com || {};
     return t + 10 * Object.keys(com.a || {}).length + 30 * Object.keys(com.p || {}).length + Object.keys(com.m || {}).length;
   }
+  const deTest = (ok, n) => 10 * Math.min(ok, 40) + 2 * Math.max(0, ok - 40) + (n >= 30 ? 40 : 0);   // también la usa el servidor (servidor/src/nivel.js)
   const aciertos = S => Object.values(S.stats || {}).filter(s => s.ok).length;
 
   // Cuánto cuesta cada carta (Pedro, 17/12): que cueste con solo las 50 gratuitas a la semana y vaya bien a quien responde a diario con la
@@ -57,5 +58,5 @@
 
   const nivelDe = c => +(FORMA.exec(c || '') || [])[5] || 0;   // 0: fila de antes del 23/12, aún sin nivel
 
-  root.Cartas = { NOMBRES, MAX, NIVELES, puntos, aciertos, nivel, preguntas, escribir, leer, ganadas, nivelDe };
+  root.Cartas = { NOMBRES, MAX, NIVELES, puntos, deTest, aciertos, nivel, preguntas, escribir, leer, ganadas, nivelDe };
 })(typeof window !== 'undefined' ? window : globalThis);
