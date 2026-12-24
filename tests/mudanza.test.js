@@ -14,3 +14,10 @@ test('mudanza: Monkey ya abierto en la nueva se junta en vez de ignorarse',()=>{
   const src=fs.readFileSync(new URL('../mudanza.js',import.meta.url),'utf8');
   assert.match(src,/else if \(\/\^monkey_user_\/\.test\(b\.name\)\) n \+= await juntarBase\(b\)/);
 });
+test('mudanza sin pulsar nada (24/12): solo desde la web antigua, sin dejar rastro en el historial, y con Monkey usado sigue el botón',()=>{
+  const f=n=>fs.readFileSync(new URL('../'+n,import.meta.url),'utf8'),t=f('traer.html'),v=f('mudanza.html'),m=f('mudanza.js');
+  assert.ok(t.indexOf('history.replaceState')<t.indexOf('mudanza.js"'),'la sesión se quita de la dirección lo primero');
+  assert.match(t,/VIEJAS\.find\(v=>document\.referrer===v\+'\/'\);\n  if\(!de\)\{[^\n]*return\}/);
+  assert.match(v,/q\.has\('hecho'\)&&document\.referrer===N\+'\/'/);
+  assert.match(m,/await usaMonkey\(n\)\) return null/);
+});

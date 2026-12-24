@@ -37,15 +37,24 @@ small{display:block;margin-top:22px;color:var(--mut);font-size:14px}
 <img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="174" height="118">
 <h1>Nueva dirección</h1>
 <p id="estado">Chavales, perdonadme pero no quiero que esto le moleste al barbas<br><b>ÚLTIMO CAMBIO LO PROMETO mefollolaviga.es</b></p>
-<button id="llevar" type="button">Continuar</button>
+<p id="solo" role="status" hidden>Te llevamos en un momento, no tienes que hacer nada…</p>
+<button id="llevar" type="button" disabled>Continuar</button>
 <a class="sec" id="ir" href="https://mefollolaviga.es/" hidden>Ir a la web nueva</a>
 </main>
 <script>
-(async()=>{const N=Mudanza.NUEVA,$=id=>document.getElementById(id),destino=N+'/'+location.search+(location.hash||'#inicio'),ir=()=>location.replace(destino);
+(async()=>{let destino=Mudanza.NUEVA+'/'+location.search+(location.hash||'#inicio');const N=Mudanza.NUEVA,$=id=>document.getElementById(id),ir=()=>location.replace(destino);
 $('ir').href=destino;
 const fallo=t=>{$('estado').textContent=t;$('llevar').disabled=false;$('ir').hidden=false};
+// Vuelta del paso sin pulsar: la nueva dice que ya está guardado («hecho») o que no ha podido («boton»). «hecho» solo vale si viene de ella.
+const q=new URLSearchParams(location.search),VA='bm-mudanza-va';let va='';try{va=sessionStorage.getItem(VA)||''}catch(e){}
+if(q.has('hecho')&&document.referrer===N+'/'){try{localStorage.setItem(Mudanza.MARCA,'1')}catch(e){}return location.replace(va||N+'/#inicio')}
+if(q.has('hecho')||q.has('boton')){destino=va||N+'/#inicio';$('ir').href=destino}
 let mudado=null,algo=true;try{mudado=localStorage.getItem(Mudanza.MARCA);algo=await Mudanza.hayAlgo()}catch(e){}
 if(mudado||!algo)return ir();   // ya se mudó, o no hay nada que llevar: directo a la nueva
+if(!q.has('boton')&&!q.has('hecho')){let t=null;try{t=await Mudanza.sacarCorto()}catch(e){}
+  if(t){try{sessionStorage.setItem(VA,destino)}catch(e){}$('llevar').hidden=true;$('solo').hidden=false;
+    return setTimeout(()=>location.replace(N+'/traer#d='+t),3500)}}   // lo que se tarda en leer el mensaje
+$('llevar').disabled=false;
 let w=null,plazo=0;
 $('llevar').onclick=()=>{w=window.open(N+'/traer');
   if(!w)return fallo('El navegador no ha dejado abrir la web nueva. Vuelve a pulsar «Continuar»; si sigue sin abrirse, pulsa «Ir a la web nueva» y entra con tu cuenta: allí está lo tuyo.');

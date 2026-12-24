@@ -67,9 +67,35 @@ const Mudanza = (() => {
     } finally { db.close(); }
   }
 
+  // Sin pulsar nada (Pedro, 24/12): quien no ha usado Monkey solo tiene la sesión y las preguntas, y eso cabe en la dirección, detrás de la «#»,
+  // que no sale del navegador. Con algo estudiado o mazos o tarjetas propias, o si no se puede saber, null: con el botón, como siempre.
+  const SESION = 'firebaseLocalStorageDb', TOPE = 60000, COPIAS = /^mk-foto|^bm-test-v1-com-copia/;   // las copias se vuelven a bajar solas
+  async function usaMonkey(name) {
+    const db = await pide(indexedDB.open(name));
+    try {
+      const hay = n => db.objectStoreNames.contains(n), st = n => db.transaction(n).objectStore(n);
+      for (const n of ['reviews', 'generationReviews', 'daily', 'cards', 'notes', 'operations']) if (hay(n) && await pide(st(n).count())) return true;
+      if (!hay('generationDecks')) return false;
+      const suyos = await pide(st('generationDecks').getAll()), puestos = (hay('settings') && await pide(st('settings').get('plataforma')) || {}).value || {};
+      return suyos.some(d => !puestos[d.collectionId]);
+    } finally { db.close(); }
+  }
+  const pasa = (datos, por) => new Response(new Blob([datos]).stream().pipeThrough(por));
+  async function sacarCorto() {
+    const L = await nombres(); for (const n of L) if (/^monkey_/.test(n) && await usaMonkey(n)) return null;
+    const ls = guardadoLocal(); for (const k of Object.keys(ls)) if (COPIAS.test(k)) delete ls[k];
+    const bases = L.includes(SESION) ? [await sacarBase(SESION)] : [];
+    const b = new Uint8Array(await pasa(JSON.stringify({ ls, bases }), new CompressionStream('gzip')).arrayBuffer());
+    let t = ''; for (const x of b) t += String.fromCharCode(x);
+    t = btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return t.length > TOPE ? null : t;
+  }
+  const leerCorto = async t => pasa(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), new DecompressionStream('gzip')).json();
+
   // En la web vieja: todo lo guardado.
+  function guardadoLocal() { const ls = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!NO_VIAJA.has(k)) ls[k] = localStorage.getItem(k); } return ls; }
   async function sacar() {
-    const ls = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!NO_VIAJA.has(k)) ls[k] = localStorage.getItem(k); }
+    const ls = guardadoLocal();
     const bases = []; for (const n of await nombres()) bases.push(await sacarBase(n));
     return { ls, bases };
   }
@@ -92,5 +118,5 @@ const Mudanza = (() => {
     return n;
   }
 
-  return { NUEVA, VIEJAS, MARCA, hayAlgo, sacar, meter, masNueva };
+  return { NUEVA, VIEJAS, MARCA, hayAlgo, sacar, sacarCorto, leerCorto, meter, masNueva };
 })();

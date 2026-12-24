@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* Lo que llega en la dirección se quita de ella antes de nada, para que no quede en el historial. */
+var CORTO=(location.hash.match(/^#d=(.+)/)||[])[1]||'';if(CORTO)history.replaceState(null,'',location.pathname)</script>
 <title>Trayendo tus datos · En plaza</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png?v=5">
@@ -41,6 +43,10 @@ small{display:block;margin-top:22px;color:var(--mut);font-size:14px}
 </main>
 <script>
 (()=>{const est=t=>document.getElementById('estado').textContent=t;
+// Paso sin pulsar: solo si viene de la web antigua (si no, un enlace cualquiera podría meter aquí la cuenta de otro).
+if(CORTO){const de=Mudanza.VIEJAS.find(v=>document.referrer===v+'/');
+  if(!de){est('Esta página se abre desde la web antigua.');return}
+  Mudanza.leerCorto(CORTO).then(Mudanza.meter).then(()=>location.replace(de+'/mudanza?hecho'),()=>location.replace(de+'/mudanza?boton'));return}
 if(!window.opener){est('Esta página se abre desde la web antigua, con el botón «Continuar».');return}
 addEventListener('message',async e=>{if(!Mudanza.VIEJAS.includes(e.origin)||e.source!==window.opener||!e.data||!e.data.mudanza)return;
   try{await Mudanza.meter(e.data.mudanza);e.source.postMessage('hecho',e.origin);est('¡Listo!');window.close();setTimeout(()=>location.replace('./#inicio'),500)/* la pestaña vieja ya pasa a la nueva: esta sobra */}
