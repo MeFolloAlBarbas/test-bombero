@@ -343,3 +343,37 @@ test('al salir tras una repetida y volver a entrar, sale otra que no lo sea (Ped
   await s.responder('good', c); await pausa(); s.cerrar(); await s.abrir(mazos); c = await s.siguiente();
   assert.ok(rojas.has(c.id), 'y después, la vencida que quedaba');
 });
+
+const larga = (id, extra) => repaso(id, { nominalInterval: 1, backHtml: '<!--larga {}-->', ...extra }), corta = (id, extra) => repaso(id, { nominalInterval: 2, ...extra });
+// Estudia hasta acabar y devuelve el orden. nota(id, vez): qué se responde.
+async function vuelta({ s }, nota = () => 'good', tope = 200) {
+  const orden = [], veces = {}; let c = await s.siguiente();
+  while (c && orden.length < tope) { orden.push(c.id); veces[c.id] = (veces[c.id] || 0) + 1; await espera2(); await s.mirarEsperas(); const n = nota(c.id, veces[c.id]), adelantada = s.prevista(c), [x] = await estudia(s, c, n); if (adelantada) assert.equal(adelantada.id, x?.id, 'la que se adelanta es la que toca'); c = x; }
+  return orden;
+}
+const espera2 = () => new Promise(si => setTimeout(si, 2));   // dos respuestas no caen en el mismo milisegundo
+const huecos = orden => orden.map((id, i) => (id[0] === 'L' ? i : -1)).filter(i => i >= 0).map((x, i, a) => (i ? x - a[i - 1] - 1 : x));
+
+test('las largas se reparten entre todas las rojas de hoy, no salen juntas (Pedro, 24/12)', async () => {
+  const cartas = () => [...Array.from({ length: 5 }, (_, i) => larga('L' + i)), ...Array.from({ length: 30 }, (_, i) => corta('c' + i))];
+  const m = await monta(cartas()); await m.s.abrir(new Set(['m1']));
+  const orden = await vuelta(m); assert.equal(new Set(orden).size, 35, 'salen todas, una vez'); assert.deepEqual(huecos(orden), [6, 6, 6, 6, 6]); m.db.close();
+  // También si las largas son las que mejor se saben (antes, todas al final).
+  const n = await monta(cartas().map(c => ({ ...c, nominalInterval: c.id[0] === 'L' ? 3 : 1 }))); await n.s.abrir(new Set(['m1']));
+  assert.deepEqual(huecos(await vuelta(n)), [6, 6, 6, 6, 6]); n.db.close();
+});
+
+test('las largas: pocas rojas, nunca dos seguidas si queda otra; al salir y volver sigue el reparto; las falladas no se amontonan', async () => {
+  const m = await monta([...Array.from({ length: 4 }, (_, i) => larga('L' + i)), corta('c0'), corta('c1'), ...Array.from({ length: 6 }, (_, i) => nueva('n' + i, { sourceOrder: i }))], { globalNewLimit: 6 });
+  await m.s.abrir(new Set(['m1'])); const o = await vuelta(m); assert.equal(o.length, 12); assert.ok(huecos(o).every(h => h >= 1), o.join(' ')); m.db.close();
+  const r = await monta([...Array.from({ length: 3 }, (_, i) => larga('L' + i)), ...Array.from({ length: 12 }, (_, i) => corta('c' + i))]);
+  await r.s.abrir(new Set(['m1'])); const van = []; let c = await r.s.siguiente();
+  while (c && van.length < 40) { van.push(c.id); await espera2(); await r.s.responder('good', c); r.s.cerrar(); await r.s.abrir(new Set(['m1'])); c = await r.s.siguiente(); }
+  assert.deepEqual(huecos(van), [4, 4, 4], van.join(' ')); r.db.close();
+  // Las tres, falladas la primera vez y ya vencidas: vuelven repartidas entre las que quedan.
+  const f = await monta([...Array.from({ length: 3 }, (_, i) => larga('L' + i)), ...Array.from({ length: 24 }, (_, i) => corta('c' + i))]), fila = [];
+  await f.s.abrir(new Set(['m1'])); c = await f.s.siguiente(); const veces = {};
+  while (c && fila.length < 80) { fila.push(c.id); veces[c.id] = (veces[c.id] || 0) + 1; await espera2(); await f.s.responder(c.id[0] === 'L' && veces[c.id] === 1 ? 'again' : 'good', c);
+    for (const t of await f.tareas()) if (t.status === 'waiting') { t.dueAt = Date.now() - 1; await st.putOne(f.db, 'tasks', t); } c = await f.s.siguiente('good'); }
+  assert.equal(fila.length, 30); assert.ok(huecos(fila).slice(0, 5).every(h => h >= 2), fila.join(' ')); f.db.close();
+});
