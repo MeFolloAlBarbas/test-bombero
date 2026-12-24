@@ -5,6 +5,6 @@
   "scripts": {
     "test": "node --import ./tests/gasto.mjs --test tests/*.test.js",
     "navegador": "node tests/navegador/web.mjs",
-    "check": "node scripts/check-inline.mjs && for f in scripts/mazos-sobre.mjs mudanza.js dia.js ranking.js progreso.js viaje.js cartas.js notas.js cartas-motor.js brasas.js cuenta.js banco.js soluciones.js temas.js texto.js ascii.js test-reglas.js test-pantalla.js cola.js tanda.js duelo-pantalla.js open-pantalla.js intervencion.js charla.js quikchat.js monkey/*.js firebase-messaging-sw.js tests/*.js tests/navegador/*.mjs servidor/src/*.js web/src/*.js; do node --check \"$f\" || exit 1; done"
+    "check": "node scripts/check-inline.mjs && for f in scripts/mazos-sobre.mjs scripts/aviso-hacienda.mjs mudanza.js dia.js ranking.js progreso.js viaje.js cartas.js notas.js cartas-motor.js brasas.js cuenta.js banco.js soluciones.js temas.js texto.js ascii.js test-reglas.js test-pantalla.js cola.js tanda.js duelo-pantalla.js hacienda-pantalla.js hacienda-reglas.js hacienda-libros.js open-pantalla.js intervencion.js charla.js quikchat.js monkey/*.js firebase-messaging-sw.js tests/*.js tests/navegador/*.mjs servidor/src/*.js web/src/*.js; do node --check \"$f\" || exit 1; done"
   }
 }

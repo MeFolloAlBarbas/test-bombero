@@ -3,6 +3,7 @@
 // Secretos del Worker (los pone .github/workflows/stripe.yml): STRIPE_SECRET y STRIPE_WEBHOOK_SECRET.
 import { Fallo, quien, doc, esAdmin } from './persona.js';
 import { GRACIA, impago, bcmAbierta } from './acceso.js';
+import { atenderHacienda, FOTO_MAX } from './hacienda.js'; // Panel → Hacienda
 
 // Cada oposición se paga aparte (Pedro, 24/12/2026): los de la Comunidad de Madrid llevan «bcm-» delante, con los mismos precios.
 export const PRODUCTOS = { mazos: ['mazos'], test: ['test'], ambos: ['mazos', 'test'], 'bcm-mazos': ['bcm-mazos'], 'bcm-test': ['bcm-test'], 'bcm-ambos': ['bcm-mazos', 'bcm-test'] };
@@ -20,52 +21,6 @@ export async function stripe(env, ruta, datos, metodo = 'POST') {
   const j = await r.json();
   if (!r.ok) { console.error('Stripe', ruta, r.status, j.error?.message); throw new Fallo(502, 'El servicio de pagos no responde ahora. Prueba dentro de un rato.'); }
   return j;
-}
-
-
-// Resumen para Hacienda (solo el administrador). Todo lo que se vende lleva el 21 % de IVA incluido.
-// Medianoche de Madrid del día 1 de un mes, en ms (el cambio de hora lo resuelve Intl).
-export function inicioMesMadrid(anio, mes) {
-  const t = Date.UTC(anio, mes - 1, 1), ver = z => Date.parse(new Date(t).toLocaleString('en-US', { timeZone: z }));
-  return t - (ver('Europe/Madrid') - ver('UTC'));
-}
-// Suma los movimientos de Stripe (céntimos): cobros, devoluciones y comisiones.
-export function sumar(movs) {
-  const r = { cobrado: 0, devuelto: 0, comisiones: 0 };
-  for (const m of movs) {
-    if (m.type === 'charge' || m.type === 'payment') r.cobrado += m.amount;
-    else if (m.type === 'refund' || m.type === 'payment_refund') r.devuelto -= m.amount;
-    else if (m.type === 'stripe_fee') r.comisiones -= m.amount;
-    r.comisiones += m.fee || 0;
-  }
-  const neto = r.cobrado - r.devuelto, base = Math.round(neto / 1.21);
-  return { ...r, neto, base, iva: neto - base };
-}
-// Casillas del 303 y del 130 de un trimestre, en céntimos. Se calculan todos los del año hasta él porque cada uno arrastra lo del anterior.
-// tris: [{ base, iva, comisiones }] de cada trimestre; gastos: [{ tri, base, iva }].
-// shortcut: la rebaja de 100 € (casilla 13) y lo que sobra de IVA solo se siguen dentro del año; revisar los dos en enero de 2028.
-export function modelos(tris, gastos) {
-  let ing = 0, gas = 0, pagado = 0, negativos = 0, compensar = 0, r;
-  const suma = (L, k) => L.reduce((t, x) => t + x[k], 0);
-  tris.forEach((t, i) => {
-    const G = gastos.filter(g => g.tri === i + 1), con = G.filter(g => g.iva), c29 = suma(con, 'iva'), c46 = t.iva - c29, c78 = Math.min(compensar, Math.max(0, c46));
-    compensar += Math.max(0, -c46) - c78;
-    ing += t.base; gas += suma(G, 'base') + t.comisiones;
-    const extra = Math.min(200000, Math.round(Math.max(0, ing - gas) * .05));   // difícil justificación: 5 %, hasta 2.000 € al año
-    const c03 = ing - gas - extra, c04 = Math.round(Math.max(0, c03) * .2), c07 = c04 - pagado, c14 = Math.max(0, c07) - 10000, c15 = Math.min(negativos, Math.max(0, c14)), c19 = c14 - c15;
-    r = { iva: { c07: t.base, c09: t.iva, c28: suma(con, 'base'), c29, c46, c78, c71: c46 - c78 },
-      irpf: { c01: ing, gastos: gas, extra, c02: gas + extra, c03, c04, c05: pagado, c07, c13: 10000, c15, c19 } };
-    pagado += Math.max(0, c07); negativos += Math.max(0, -c19) - c15;
-  });
-  return r;
-}
-async function movimientos(env, desde, hasta) {
-  const L = []; let tras;
-  for (let i = 0; i < 100; i++) {
-    const p = await stripe(env, 'balance_transactions', { limit: '100', 'created[gte]': String(Math.floor(desde / 1000)), 'created[lt]': String(Math.floor(hasta / 1000)), ...(tras && { starting_after: tras }) }, 'GET');
-    L.push(...p.data); if (!p.has_more || !p.data.length) return L; tras = p.data.at(-1).id;
-  }
-  throw new Fallo(500, 'Demasiados movimientos para un trimestre.');
 }
 
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -113,29 +68,9 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
   const db = env.DB, ruta = new URL(req.url).pathname.slice('/pago'.length);
   try {
     if (ruta === '/aviso' && req.method === 'POST') { await aviso(req, env, ahora, db); return responder({ ok: true }); }
-    let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > 2000) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
+    let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > (/^\/(gasto|leer)$/.test(ruta) ? FOTO_MAX + 5000 : 2000)) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
     const y = await quien(req, env, req.method === 'POST' ? b.yo : new URL(req.url).searchParams.get('yo'), ahora);
-    if (ruta === '/hacienda' && req.method === 'GET') {
-      if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');
-      const m = /^(\d{4})-([1-4])$/.exec(new URL(req.url).searchParams.get('t') || ''); if (!m) throw new Fallo(400, 'Trimestre no válido.');
-      const anio = +m[1], tri = +m[2], fin = tri === 4 ? inicioMesMadrid(anio + 1, 1) : inicioMesMadrid(anio, tri * 3 + 1);
-      const L = await movimientos(env, inicioMesMadrid(anio, 1), Math.min(fin, ahora));
-      const tris = Array.from({ length: tri }, (_, i) => { const de = inicioMesMadrid(anio, i * 3 + 1), a = i === 3 ? fin : inicioMesMadrid(anio, i * 3 + 4); return sumar(L.filter(x => x.created * 1000 >= de && x.created * 1000 < a)); });
-      const G = (await db.prepare('SELECT id, fecha, concepto, base, iva FROM gastos WHERE fecha >= ?1 AND fecha <= ?2 ORDER BY fecha, id').bind(`${anio}-01-01`, `${anio}-${String(tri * 3).padStart(2, '0')}-31`).all()).results
-        .map(g => ({ ...g, tri: Math.ceil(+g.fecha.slice(5, 7) / 3) }));
-      return responder({ trimestre: tris.at(-1), ...modelos(tris, G), gastos: G.filter(g => g.tri === tri), reservas: (await db.prepare('SELECT producto, COUNT(*) AS n FROM reservas GROUP BY producto').all()).results });
-    }
-    if (ruta === '/gasto' && req.method === 'POST') {
-      if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');
-      if (b.borrar) { await db.prepare('DELETE FROM gastos WHERE id = ?1').bind(+b.borrar || 0).run(); return responder({ ok: true }); }
-      const concepto = String(b.concepto || '').trim().slice(0, 80), total = b.total, f = String(b.fecha || '');
-      if (!concepto) throw new Fallo(400, 'Escribe qué has pagado.');
-      if (!/^\d{4}-\d\d-\d\d$/.test(f) || new Date(f + 'T00:00:00Z').toJSON()?.slice(0, 10) !== f) throw new Fallo(400, 'Pon la fecha de la factura.');
-      if (!Number.isSafeInteger(total) || total <= 0) throw new Fallo(400, 'Pon el importe de la factura.');
-      const base = b.iva === true ? Math.round(total / 1.21) : total;
-      await db.prepare('INSERT INTO gastos (fecha, concepto, base, iva) VALUES (?1, ?2, ?3, ?4)').bind(f, concepto, base, total - base).run();
-      return responder({ ok: true });
-    }
+    const hac = await atenderHacienda(ruta, req, env, y, b, { ahora, responder }); if (hac) return hac;
     const cliente = async () => (await db.prepare('SELECT cliente FROM clientes WHERE pid = ?1').bind(y.pid).first())?.cliente;
     const origen = origenes.includes(req.headers.get('origin')) ? req.headers.get('origin') : origenes[0];
     if (ruta === '' && req.method === 'GET') {   // `hasta` va sin el margen: el día en que Stripe vuelve a cobrar

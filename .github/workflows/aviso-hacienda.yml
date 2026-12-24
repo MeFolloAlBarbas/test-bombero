@@ -1,0 +1,29 @@
+name: Aviso de Hacienda
+# Cada mañana, sobre las 10 de Madrid: si hoy se abre o está a punto de acabar un plazo sin hacer, avisa al móvil del administrador.
+on:
+  schedule:
+    - cron: '7 8 * * *'
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - id: mira
+        run: echo "toca=$(node scripts/aviso-hacienda.mjs mira)" >> "$GITHUB_OUTPUT"
+      - if: steps.mira.outputs.toca == 'si'
+        run: npm install --no-save --no-package-lock firebase-admin@12.7.0 wrangler@4.173.1
+      - if: steps.mira.outputs.toca == 'si'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          id=$(npx wrangler d1 list --json | jq -r '.[] | select(.name=="test-bombero") | .uuid') && test -n "$id" && sed -i "s/__D1_ID__/$id/" servidor/wrangler.toml
+          npx wrangler d1 execute test-bombero --remote --json --config servidor/wrangler.toml --command "SELECT clave, valor FROM hac_hecho; SELECT DISTINCT substr(fecha, 1, 5) || ((substr(fecha, 6, 2) + 2) / 3) AS t FROM facturas WHERE fecha >= '2027' AND tipo = 'ue'" > "$RUNNER_TEMP/hechos.json"
+      - if: steps.mira.outputs.toca == 'si'
+        env: { FIREBASE_SA: '${{ secrets.FIREBASE_SA }}' }
+        run: node scripts/aviso-hacienda.mjs manda "$RUNNER_TEMP/hechos.json"
