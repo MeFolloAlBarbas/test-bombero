@@ -176,7 +176,7 @@ summary{cursor:pointer}
 .lfx{position:relative;display:inline-block;line-height:0;vertical-align:middle}.lfx>svg{position:relative;z-index:1}.lfx i{position:absolute;bottom:45%;line-height:0;opacity:0;z-index:2;animation:lchispa 1.5s steps(8) infinite}.lfx i:nth-of-type(odd){--dx:-1px}@keyframes lchispa{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}60%{opacity:1}100%{opacity:0;transform:translate(var(--dx,1px),-16px)}}@media (prefers-reduced-motion:reduce){.lfx i{animation:none;opacity:.8}}
 .op.vot{display:flex!important;align-items:center;gap:10px;position:relative;overflow:hidden}
 .op.vot .vbar{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(0,0,0,.07);transition:width .9s cubic-bezier(.2,.8,.2,1);z-index:0}
-.op.vot .vt{flex:1;position:relative;z-index:1;display:block}
+.op.vot .vt{flex:1;position:relative;z-index:1;display:block}.est{margin:2px 2px 0;font-size:14px;line-height:1.4;color:var(--mut);text-align:right}
 .op.rv:not(.vot){display:block}.op.rv>.ot{display:block}.op.vot .vpc{position:relative;z-index:1;font-weight:700;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .op.vot .vbar{background:rgba(255,255,255,.09)}}:root[data-theme=dark] .op.vot .vbar{background:rgba(255,255,255,.09)}
 .op.vot.okc .vbar{background:color-mix(in srgb,var(--okl) 22%,transparent)}.op.vot.koc .vbar{background:color-mix(in srgb,var(--kol) 20%,transparent)}
@@ -1219,12 +1219,12 @@ const SOLUCIONES=Soluciones.crear({banco:{resolver:m=>BANCO.resolver(m),anadir:b
 // Cuenta nueva (23/12): su primer día le salen las 12 de bienvenida en vez de las de todos. Las da el servidor (/dia y /dia/estreno) y se guardan aquí para que
 // al recargar salgan ya las buenas. Ese día sustituyen a las del calendario; al pasar, las respondidas llegan enteras por /dia/mias, como cualquiera.
 const suNuevo=()=>{try{const n=JSON.parse(lsGet('nuevo'));return n.p===lsGet('pid')&&n.dia===madrid().key?n:null}catch(e){return null}};
-function mezclaNuevo(){const n=suNuevo();if(!n)return;FIXED={...FIXED,[n.dia]:n.ids};const hay=new Map(BANK.map(q=>[q.id,q]));for(const q of n.banco){const a=hay.get(q.id);if(a&&a.c==null)Object.assign(a,q);else if(a&&q.te)a.te=q.te/* ya había salido en Hoy: su texto del temario, abierto también sin cuenta */}BANK=BANK.concat(n.banco.filter(q=>!hay.has(q.id)))}
+function mezclaNuevo(){const n=suNuevo();if(!n)return;FIXED={...FIXED,[n.dia]:n.ids};const hay=new Map(BANK.map(q=>[q.id,q]));for(const q of n.banco){const a=hay.get(q.id);if(a&&a.c==null)Object.assign(a,q);else if(a){if(q.te)a.te=q.te;if(q.est)a.est=q.est}/* ya había salido en Hoy: su texto del temario, abierto también sin cuenta */}BANK=BANK.concat(n.banco.filter(q=>!hay.has(q.id)))}
 function ponNuevo(d){if(!d)return false;const t=JSON.stringify({p:PID,...d});if(t===lsGet('nuevo'))return false;lsSet('nuevo',t);mezclaNuevo();SOLUCIONES.poner();return true}
 // Al crear la cuenta. Si no llega a la primera, se repite al volver a abrir la web (el servidor lo da solo a quien aún no ha respondido nada).
 async function estrenoDia(){if(!PID||lsGet('estreno')!==PID)return;for(let i=0;i<20&&!FS?.bound;i++)await new Promise(r=>setTimeout(r,250));
   const hoy=madrid().key,resp=Object.fromEntries(Object.entries(S.daily[hoy]||{}).map(([h,e])=>[h,e.a]));   // lo que respondió antes de tener cuenta
-  try{const r=await diaApi('/estreno',{dia:lsGet('inv-dia')||hoy,resp});lsSet('estreno','');lsSet('inv-dia','');if(ponNuevo(r.nuevo))alResolver();traeDuelo().then(d=>d?.trae(true)).catch(()=>{})}catch(e){}}
+  try{const r=await diaApi('/estreno',{dia:lsGet('inv-dia')||hoy,resp});lsSet('estreno','');lsSet('inv-dia','');if(ponNuevo(r.nuevo))alResolver();for(const h in resp){const e=S.daily[hoy]?.[h];if(resp[h]!=null&&e?.id!=null)votar(e.id,resp[h])}/* sin cuenta no se vota: cuentan al crearla */traeDuelo().then(d=>d?.trae(true)).catch(()=>{})}catch(e){}}
 // ===== Sin cuenta (Pedro, 24/12/2026) =====
 // Quien llega nuevo responde las de bienvenida que ya hayan salido, y prueba las demos, sin entrar. La cuenta se le pide al acabarlas. Lo suyo vive en S, en este
 // navegador, y pasa a la cuenta que cree. Quien ya tuvo cuenta aquí («ya», o echado de ella) no es invitado: ve «Entrar», como siempre.
@@ -3257,9 +3257,12 @@ async function votar(qid,o){
   try{const b=fs.writeBatch(db);b.set(fs.doc(db,'votos',String(qid),'quien',PID),{});b.set(fs.doc(db,'votos',String(qid)),{['o'+o]:fs.increment(1)},{merge:true});await b.commit()}catch(e){}
 }
 async function votosEn(els,qid){
-  if(!FS||!els.length)return;let v={};
-  try{const sn=await FS.fs.getDoc(FS.fs.doc(FS.db,'votos',String(qid)));if(!sn.exists())return;v=sn.data()}catch(e){return}
-  const tot=[0,1,2,3].reduce((t,i)=>t+(v['o'+i]||0),0);if(!tot)return;
+  if(!els.length)return;let v={};const est=byId(qid)?.est;
+  try{if(FS){const sn=await FS.fs.getDoc(FS.fs.doc(FS.db,'votos',String(qid)));if(sn.exists())v=sn.data()}}catch(e){if(!est)return}
+  let tot=[0,1,2,3].reduce((t,i)=>t+(v['o'+i]||0),0);
+  // q.est: lo que se acierta en preguntas parecidas de Hoy (mismo tema y dificultad), repartido entre las opciones (suma 100). Solo hasta tener 20 respuestas de verdad, siempre con su aviso y sin mezclarlas (Pedro, 24/12).
+  if(est&&tot<20){v={o0:est[0],o1:est[1],o2:est[2]};tot=100;const u=els[els.length-1],d=u.closest('.opx')||u;if(!d.parentElement.querySelector('.est'))d.insertAdjacentHTML('afterend','<p class="est">Estimación a partir de preguntas parecidas</p>')}
+  if(!tot)return;
   els.forEach(el=>{if(el.querySelector('.vpc'))return;const o=+el.dataset.o,p=Math.round((v['o'+o]||0)*100/tot);
     const tx=el.innerHTML;el.innerHTML=`<span class="vbar"></span><span class="vt">${tx}</span><span class="vpc" data-p="${p}">0 %</span>`;el.classList.add('vot');
     requestAnimationFrame(()=>requestAnimationFrame(()=>{el.querySelector('.vbar').style.width=p+'%'}))});
@@ -3300,7 +3303,7 @@ async function answer(o){
     if((S.daily[k]||{})[h]){go('dia-'+k);return}
     const bs=app.querySelectorAll('#ops .op,#blank');r.va=true;bs.forEach(b=>b.disabled=true);
     const toc=app.querySelector(o===null?'#blank':`#ops .op[data-o="${o}"]`);toc?.classList.add('va');   // la tocada se marca ya: corregirla tarda lo que tarde el servidor
-    let x;try{x=invitado()?{e:Dia.responder({},k,h,{id:q.id,opcion:o,correcta:q.c}),sol:Object.fromEntries(['c','que','porque','ojo','rec','ta','fallo','te','oj'].filter(z=>z in q).map(z=>[z,q[z]]))}:await diaApi('/responder',{dia:k,hora:h,id:q.id,o,...(r.sab?.fromName?{sab:r.sab.fromName}:{})})}
+    let x;try{x=invitado()?{e:Dia.responder({},k,h,{id:q.id,opcion:o,correcta:q.c}),sol:Object.fromEntries(['c','que','porque','ojo','rec','ta','fallo','te','oj','est'].filter(z=>z in q).map(z=>[z,q[z]]))}:await diaApi('/responder',{dia:k,hora:h,id:q.id,o,...(r.sab?.fromName?{sab:r.sab.fromName}:{})})}
     catch(e){r.va=false;toc?.classList.remove('va');if(run!==r)return;bs.forEach(b=>b.disabled=false);aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento');if(e.estado===409)recargarDatos().then(()=>SOLUCIONES.traerHoy());return}
     toc?.classList.remove('va');SOLUCIONES.poner({[q.id]:x.sol});Object.assign(q,x.sol);   // q puede no ser ya la del banco, si se recargó con la pregunta delante
     if(run!==r){if(!(S.daily[k]||{})[h]){S.daily[k]=Object.assign({},S.daily[k],{[h]:x.e});save()}return}   // se salió antes de la contestación: el servidor ya la tiene, aquí también
