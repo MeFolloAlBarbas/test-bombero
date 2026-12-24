@@ -80,6 +80,17 @@ function containsWordPhrase(text,phrase){return palabraEn(normalizeSearch(text),
 function palabraEn(s,p){let i=s.indexOf(p);while(i>=0){const before=i===0?'':s[i-1],after=s[i+p.length]||'';if(!isWordChar(before)&&!isWordChar(after))return true;i=s.indexOf(p,i+1);}return false;}
 function compare(a,op,b){return op==='='?a===b:op==='!='?a!==b:op==='<'?a<b:op==='<='?a<=b:op==='>'?a>b:a>=b;}
 export function searchCards(cards,query,options={}){const ast=typeof query==='string'?parseSearch(query):query;validateFields(ast,cards);return cards.filter(c=>evaluateSearch(ast,c,options));}
+// Al pegar una pregunta entera no hay ninguna tarjeta con todas sus palabras: las que más comparten, y pesan más las palabras raras. Con operadores, nada.
+const VACIAS=new Set('cual cuales que como cuando cuanto cuanta cuantos cuantas donde quien quienes segun los las del una uno unos unas por para con son ser esta este estos estas sus siguiente siguientes'.split(' '));
+export function parecidas(cards,query,max=10){
+  if(/\b(AND|OR|NOT)\b|(^|\s)-\p{L}|\b(tag|deck|note|card|is|due|w|ivl|reps|lapses|nid|cid)[:<>=]|field\[/u.test(query))return {cartas:[],palabras:[]};
+  const W=[...new Set((normalizeSearch(query).match(/[\p{L}\p{N}]+/gu)||[]).filter(w=>!VACIAS.has(w)&&(w.length>2||/\d/.test(w))).map(w=>w.length>4?w.replace(/e?s$/,''):w))];
+  if(W.length<2)return {cartas:[],palabras:[]};
+  const empieza=(s,w)=>{for(let i=s.indexOf(w);i>=0;i=s.indexOf(w,i+1))if(!isWordChar(s[i-1]))return true;return false;};
+  const veces=W.map(()=>0),L=[];for(const card of cards){if(card.deletedAt)continue;const vals=textValues(card),tiene=W.map((w,i)=>vals.some(v=>empieza(v,w))&&!!++veces[i]);if(tiene.filter(Boolean).length>1)L.push({card,tiene});}
+  const peso=veces.map(n=>n?Math.log(1+cards.length/n):0),total=peso.reduce((a,b)=>a+b,0);
+  for(const x of L)x.puntos=x.tiene.reduce((a,si,i)=>a+(si?peso[i]:0),0);L.sort((a,b)=>b.puntos-a.puntos);
+  const corte=Math.max(total*.3,(L[0]?.puntos||0)*.7);return {cartas:L.filter(x=>x.puntos>=corte).slice(0,max).map(x=>x.card),palabras:W};}
 function validISODate(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const time=Date.parse(`${value}T00:00:00.000Z`);return Number.isFinite(time)&&new Date(time).toISOString().slice(0,10)===value;}
 function validateFields(ast,cards){
   if(!ast)return;

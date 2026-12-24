@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {parseSearch,searchCards,normalizeSearch} from '../monkey/search.js';
+import {parseSearch,searchCards,normalizeSearch,parecidas} from '../monkey/search.js';
 const cards=[
 {id:'1',fields:{Front:'Agua potable caliente',Back:'Combustión interna'},tags:['instalaciones/agua','calderas'],deckPath:'Instalaciones::Agua',noteType:'Basic',cardType:'Forward',phase:'new',dueDay:null,nominalInterval:0},
 {id:'2',fields:{Front:'Año hidráulico',Back:'Vapor combustión'},tags:['instalaciones/vapor'],deckPath:'Instalaciones::Calderas',noteType:'Cloze',cardType:'Cloze',phase:'learning',dueDay:'2026-12-01',dueKind:'short',dueAt:1,nominalInterval:1},
@@ -57,4 +57,12 @@ test('fecha de vencimiento con comparadores y tarjetas sin vencimiento',()=>{
 test('los comodines no alteran la búsqueda de texto general',()=>{
   assert.equal(searchCards(cards,'agua*').length,0);
   assert.equal(searchCards(cards,'agua').length,1);
+});
+
+test('una pregunta pegada entera encuentra las parecidas, y con operadores no se inventa nada',()=>{
+  const c=(id,Front,Back,o)=>({id,fields:{Front,Back},tags:[],deckPath:'X',...o}),L=[c('1','Ángulo de avance (plano horizontal)','70º a 80º como máximo'),c('2','Ángulo de trabajo (plano vertical)','90º'),c('3','Longitud de arco','La del electrodo'),c('4','Plano de evacuación','En cada planta'),c('5','Ángulo de avance (plano horizontal), máximo','A la papelera',{deletedAt:1})];
+  const q='¿Cuál es el ángulo de avance máximo recomendado en el plano horizontal?';assert.equal(searchCards(L,q).length,0);
+  assert.deepEqual(parecidas(L,q).cartas.map(x=>x.id),['1']);
+  assert.deepEqual(parecidas(L,'Señale los ángulos de trabajo:').cartas.map(x=>x.id),['2']);
+  for(const x of ['xyz qwerty','avance','avance trabajo is:new','plano -avance','"','deck:X avance trabajo'])assert.deepEqual(parecidas(L,x).cartas,[],x);
 });

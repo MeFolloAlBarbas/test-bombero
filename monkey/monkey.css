@@ -563,6 +563,7 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-deck-row .mk-expand:disabled{opacity:1;font:600 18px var(--bc);color:var(--mut)}
 .monkey-app .mk-card-area:has(.mk-osc){background:#2c2c2e}
 .mk-search-hint:empty{display:none}
+.monkey-app :is(.mk-falta,.mk-parecidas){margin:12px 2px 0;color:var(--mut);font-size:14px}.monkey-app .mk-parecidas{margin:0 2px 14px}
 /* Buscador por temas y extensión en mosaico (16/12) */
 .monkey-app .mk-campo{display:flex;align-items:center;gap:10px;height:52px;padding:0 4px 0 16px;border-radius:14px;border:2px solid var(--line);background:var(--surf);color:var(--mut)}
 .monkey-app .mk-campo:focus-within{border-color:var(--nvac)}

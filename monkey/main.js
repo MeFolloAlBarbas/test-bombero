@@ -17,7 +17,7 @@ import {motor,estudioCss} from './estudio.js?v=1';
 import {countPending,buildForecast,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1';
 import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1';
 import {prepararReparto,metaJulio,previsionCarga} from './reparto.js?v=1';
-import {parseSearch,searchCards,prepararTexto,normalizeSearch} from './search.js?v=1';
+import {parseSearch,searchCards,parecidas,prepararTexto,normalizeSearch} from './search.js?v=1';
 import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1';
 import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1';
 import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1';
@@ -130,7 +130,7 @@ function viajaNombre(de){const t=$('.mk-est-cab strong',root),a=t?.getBoundingCl
 async function irA(a){if(view==='editor'||editing){await goHome();if(!root||view!=='library')return;}   // editando, goHome pregunta antes de salir
   if(view==='study'||view==='card')goLibrary();
   if(a==='library'){bloque=0;extOpen=null;goLibrary();}
-  else if(a==='search'){if(view!=='search'){view='search';searchQuery='';buscaBloque=0;ponResultados([]);renderView();calentarBusqueda();}$('#mk-search-q',root)?.focus();}
+  else if(a==='search'){if(view!=='search'){view='search';searchQuery='';buscaBloque=0;ponResultados([]);renderView();calentarBusqueda();if(esDueno()&&!alumno())llenarReserva(true);}$('#mk-search-q',root)?.focus();}
   else{view=a;renderView();if(a==='plan')abrirPlan($('.mk-plan-pag',root)).catch(showError);}
   scrollTo(0,0);}
 function tarjetasHTML(){
@@ -470,17 +470,18 @@ function sanitizeImportedHtml(html){const doc=new DOMParser().parseFromString(`<
 const BUSCA_PAGINA=100;let buscaMostrados=BUSCA_PAGINA;
 function masResultadosHTML(){const resto=searchResults.length-buscaMostrados;return resto>0?`<button class="mk-secondary mk-results-more" data-action="search-more">Mostrar ${Math.min(resto,BUSCA_PAGINA)} más · quedan ${resto}</button>`:'';}
 // Resultados agrupados por tema (Pedro, 16/12). Las tarjetas de una extensión salen en el grupo de su mazo.
-let buscaBloque=0,buscaGrupos=[];
+let buscaBloque=0,buscaGrupos=[],buscaParecidas=null;   // las palabras con las que se han buscado parecidas, si no había ninguna con todas
 function agrupar(L){const porId=new Map(cache.decks.map(d=>[d.id,d])),G=new Map(),memo=new Map(),temario=cache.decks.some(enPuerta);
   const de=id=>{if(memo.has(id))return memo.get(id);let d=porId.get(id);const m=d?.extOf&&porId.get(d.extOf);if(m&&!m.deletedAt)d=m;let a=d,k=0;while(a&&posTema(a)===1e6&&k++<30)a=porId.get(a.parentId);
     const g={id:d?.id||'',num:a===d&&d?numTema(d):'·',nombre:sinAlfa(d?.name)||'Sin mazo',pos:a?posTema(a):1e6,bloque:!temario?0:a&&enPuerta(a)?Math.floor(posTema(a)/1000):soyAdmin()?1:0,L:[]},o=G.get(g.id)||g;G.set(g.id,o);memo.set(id,o);return o;};
   for(const c of L)de(c.deckId).L.push(c);
+  if(buscaParecidas)return [...G.values()].filter(g=>g.L.length);   // la más parecida, primero
   return [...G.values()].filter(g=>g.L.length).sort((x,y)=>x.pos-y.pos||x.nombre.localeCompare(y.nombre,'es',{numeric:true}));}
 function ponResultados(L){buscaGrupos=agrupar(L);if(buscaBloque&&!buscaGrupos.some(g=>g.bloque===buscaBloque))buscaBloque=0;
-  searchResults=buscaGrupos.filter(g=>!buscaBloque||g.bloque===buscaBloque).flatMap(g=>g.L);if(!searchResults.some(c=>c.id===previewCard?.id))previewCard=searchResults[0]||null;}
+  searchResults=buscaGrupos.filter(g=>!buscaBloque||g.bloque===buscaBloque).flatMap(g=>g.L);previewCard=searchResults.find(c=>c.id===previewCard?.id)||searchResults[0]||null;}
 const buscaAncho=()=>matchMedia('(min-width:1000px)').matches;
 // Palabras buscadas, sin operadores ni campos, para señalarlas en el texto.
-const buscaTerminos=()=>(searchQuery.replace(/-?\b[a-z]+:("[^"]*"|\S+)/gi,' ').match(/[\p{L}\p{N}]+/gu)||[]).filter(t=>!/^(AND|OR|NOT)$/.test(t)&&(t.length>1||/\d/.test(t))).map(normalizeSearch);
+const buscaTerminos=()=>buscaParecidas||(searchQuery.replace(/-?\b[a-z]+:("[^"]*"|\S+)/gi,' ').match(/[\p{L}\p{N}]+/gu)||[]).filter(t=>!/^(AND|OR|NOT)$/.test(t)&&(t.length>1||/\d/.test(t))).map(normalizeSearch);
 function senala(texto,T){const t=texto.normalize('NFC'),n=normalizeSearch(t);if(!T.length||n.length!==t.length)return {html:esc(texto),hay:false};const m=new Uint8Array(t.length);let hay=false;
   for(const x of T)for(let i=n.indexOf(x);i>=0;i=n.indexOf(x,i+x.length)){m.fill(1,i,i+x.length);hay=true;}
   let h='';for(let i=0;i<t.length;){let j=i;while(j<t.length&&m[j]===m[i])j++;h+=m[i]?`<mark>${esc(t.slice(i,j))}</mark>`:esc(t.slice(i,j));i=j;}return {html:h,hay};}
@@ -489,21 +490,28 @@ function filaResultado(c,T){const q=senala(corta(preguntaDe(c),160)||'Imagen',T)
   const fase=c.phase==='new'?'new':classifyCard({...c,suspended:false,buried:false})||'learning';
   return `<div class="mk-fila${c.id===previewCard?.id?' sel':''}${bloqueada(c)?' mk-sc':''}"><button data-action="preview-card" data-id="${esc(c.id)}"><i class="${fase}" aria-hidden="true"></i><span>${q.html}${sub?`<small>${sub}</small>`:''}</span></button>${c.deletedAt?`<button class="mk-quiet" data-action="restore-card" data-id="${esc(c.id)}">Restaurar</button>`:c.suspended?`<button class="mk-quiet" data-action="suspend-card" data-id="${esc(c.id)}">Reactivar</button>`:''}</div>`;}
 function searchResultRows(){const T=buscaTerminos(),F=nomBloques().slice(1).map((_,k)=>k+1).map(b=>[b,buscaGrupos.filter(g=>g.bloque===b).reduce((n,g)=>n+g.L.length,0)]).filter(x=>x[1]),total=buscaGrupos.reduce((n,g)=>n+g.L.length,0);let quedan=buscaMostrados;
-  if(!total)return '<div class="mk-empty"><h3>Ninguna tarjeta coincide</h3></div>';
+  if(!total)return `<div class="mk-empty"><h3>${buscaFalta()?'Ninguna de las descargadas coincide':'Ninguna tarjeta coincide'}</h3></div>`;
   const filtros=F.length>1?`<div class="mk-filtros" role="group" aria-label="Bloque">${[[0,total],...F].map(([b,n])=>`<button data-action="busca-bloque" data-id="${b}" aria-pressed="${b===buscaBloque}">${b?nomBloques()[b]:'Todas'} ${n}</button>`).join('')}</div>`:'';
-  return filtros+buscaGrupos.filter(g=>!buscaBloque||g.bloque===buscaBloque).map(g=>{if(quedan<=0)return '';const L=g.L.slice(0,quedan);quedan-=L.length;
+  return (buscaParecidas?'<p class="mk-parecidas">Ninguna tiene todas esas palabras. Las más parecidas:</p>':'')+filtros+buscaGrupos.filter(g=>!buscaBloque||g.bloque===buscaBloque).map(g=>{if(quedan<=0)return '';const L=g.L.slice(0,quedan);quedan-=L.length;
     return `<section class="mk-grupo"><h3>${g.num==='·'?'':`<span>${g.num}</span>`}<b>${esc(g.nombre)}</b><em>${g.L.length}</em></h3><div>${L.map(c=>filaResultado(c,T)).join('')}</div></section>`;}).join('')+masResultadosHTML();}
 // En el ordenador, la tarjeta elegida se ve entera al lado de la lista.
 function buscaPanelHTML(){const c=previewCard;if(!searchQuery||!c||!buscaAncho())return '';
   return `<div class="mk-panel-cab"><span>${esc(String(c.deckPath||c.deckName||'').split('::').map(sinAlfa).pop())}</span>${c.deletedAt?'':`${bloqueada(c)?'':`<button class="mk-icon mk-icon-sm" data-action="preview-edit" aria-label="Editar" title="Editar">${ICON.edit}</button>`}<button class="mk-icon mk-icon-sm" data-action="delete-card" data-id="${esc(c.id)}" aria-label="Eliminar: va a la papelera" title="Eliminar">${ICON.trash}</button>`}</div><div class="mk-card-area"><div class="mk-frame">${renderFrame(shownBack(c),c.css,false,c)}</div></div>`;}
-function pintaBusqueda(){const q=!!searchQuery,res=$('.mk-results',root),dirs=$('.mk-recientes',root),pan=$('.mk-panel',root);if(res){res.innerHTML=q?searchResultRows():'';res.hidden=!q;}if(dirs)dirs.hidden=q;$('.mk-busca',root)?.classList.toggle('dos',q&&!!searchResults.length);$('[data-action=busca-borra]',root)?.toggleAttribute('hidden',!q);pintaPanel(pan);}
+// Lo que el buscador aún no puede encontrar: mazos sin poner o tarjetas sin texto. Se dice; si no, parece que no existen (Pedro, 24/12).
+function buscaFalta(){if(/^(Actualizando|Queda)/.test(mazosEstado))return mazosEstado;const n=cache.cards.filter(c=>faltaTexto(c)&&!c.deletedAt).length;
+  if(n)return n===1?'Falta 1 tarjeta por descargar':`Faltan ${n.toLocaleString('es-ES')} tarjetas por descargar`;
+  return esDueno()&&!alumno()&&(!scopeAhora()||scopeAhora()==='bcm')&&!cache.plataforma?.size?'Los mazos aún se están descargando':'';}
+function pintaFalta(){const p=$('.mk-falta',root);if(p){const t=searchQuery?buscaFalta():'';p.textContent=t;p.hidden=!t;}}
+// Han llegado tarjetas con el buscador abierto: se vuelve a buscar, y la lista solo se toca si cambia.
+function refrescaBusqueda(){if(view!=='search'||!root||!searchQuery)return;const antes=searchResults.map(c=>c.id).join(),vacia=!antes;busca();if(vacia||searchResults.map(c=>c.id).join()!==antes)pintaBusqueda();else pintaFalta();}
+function pintaBusqueda(){pintaFalta();const q=!!searchQuery,res=$('.mk-results',root),dirs=$('.mk-recientes',root),pan=$('.mk-panel',root);if(res){res.innerHTML=q?searchResultRows():'';res.hidden=!q;}if(dirs)dirs.hidden=q;$('.mk-busca',root)?.classList.toggle('dos',q&&!!searchResults.length);$('[data-action=busca-borra]',root)?.toggleAttribute('hidden',!q);pintaPanel(pan);}
 function pintaPanel(pan=$('.mk-panel',root)){if(!pan)return;const h=buscaPanelHTML(),k=h?previewCard.id+':'+(previewCard.revision||0):'';if(pan.dataset.k===k)return;pan.dataset.k=k;pan.innerHTML=h;if(h)hydrateFrames();pintaMia();}
 // Sin escribir nada, el buscador enseña las últimas búsquedas (22/12; antes, los mazos con sus contadores: Pedro no entendía qué hacían ahí). Cada oposición, las suyas, y a las 48 h se borran (24/12); las de antes, sin fecha, también.
 const claveBuscadas=()=>'mk-buscadas'+(scopeAhora()?'-'+scopeAhora():''),buscadas=(k=claveBuscadas())=>{try{const L=JSON.parse(localStorage.getItem(k))||[],v=L.filter(x=>x.t>Date.now()-48*36e5);if(v.length<L.length)localStorage.setItem(k,JSON.stringify(v));return v;}catch{return [];}};
 let apuntaT=0;function apuntaBusqueda(){clearTimeout(apuntaT);const q=searchQuery.trim(),k=claveBuscadas();if(q.length<3||!searchResults.length)return;
   apuntaT=setTimeout(()=>{try{localStorage.setItem(k,JSON.stringify([{q,t:Date.now()},...buscadas(k).filter(x=>!q.toLowerCase().startsWith(x.q.toLowerCase()))].slice(0,6)));}catch{}},1200);}
 function searchHTML(){const q=!!searchQuery;
-  return `<h2 class="sr">Buscar</h2><div class="mk-busca${q&&searchResults.length?' dos':''}"><div class="mk-campo">${ICON.search}<input class="mk-search-input" id="mk-search-q" value="${esc(searchQuery)}" placeholder="Buscar en tus tarjetas" aria-label="Buscar en tus tarjetas" autocomplete="off"><button data-action="busca-borra" aria-label="Borrar la búsqueda"${q?'':' hidden'}>×</button></div><div class="mk-search-hint" role="status"></div><div class="mk-results"${q?'':' hidden'}>${q?searchResultRows():''}</div><div class="mk-recientes" role="group" aria-label="Últimas búsquedas"${q?' hidden':''}>${buscadas().map(x=>`<button type="button" data-action="busca-otra">${esc(x.q)}</button>`).join('')}</div><aside class="mk-panel" aria-label="Tarjeta">${buscaPanelHTML()}</aside></div>`;}
+  return `<h2 class="sr">Buscar</h2><div class="mk-busca${q&&searchResults.length?' dos':''}"><div class="mk-campo">${ICON.search}<input class="mk-search-input" id="mk-search-q" value="${esc(searchQuery)}" placeholder="Buscar en tus tarjetas" aria-label="Buscar en tus tarjetas" autocomplete="off"><button data-action="busca-borra" aria-label="Borrar la búsqueda"${q?'':' hidden'}>×</button></div><div class="mk-search-hint" role="status"></div><p class="mk-falta" hidden></p><div class="mk-results"${q?'':' hidden'}>${q?searchResultRows():''}</div><div class="mk-recientes" role="group" aria-label="Últimas búsquedas"${q?' hidden':''}>${buscadas().map(x=>`<button type="button" data-action="busca-otra">${esc(x.q)}</button>`).join('')}</div><aside class="mk-panel" aria-label="Tarjeta">${buscaPanelHTML()}</aside></div>`;}
 function plain(s){return String(s||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();}
 // Configuración por bloques (12/12): «Tu plan», «Al estudiar» y «Avanzado» (cerrado). Cada cambio se guarda solo;
 // los botones − / + esperan un momento antes de guardar para no recolocar las tarjetas en cada pulsación.
@@ -772,14 +780,14 @@ const apiMazos={mazos:()=>window.MonkeyMazos(scopeAhora()==='bcm'?'?opo=bcm':'')
 let pausaHasta=0,pausaN=0;const enPausa=()=>Date.now()<pausaHasta,sinPausa=()=>{pausaHasta=pausaN=0;},pausa=()=>{pausaHasta=Date.now()+Math.min(60,2**pausaN++)*6e4;};
 if(typeof addEventListener==='function')addEventListener('online',sinPausa);
 const sePide=cards=>!!window.MonkeyMazos&&cards.length>0&&!enPausa();
-function trae(cards){const d=db;return rellenar(d,apiMazos,cards,new Map(cache.notes.map(n=>[n.id,n]))).then(r=>{sinPausa();if(d===db)cache.media.push(...r.fotos);empaquetarLuego();if(r.tope)toast('Hoy ya has recibido 700 tarjetas nuevas. Mañana, más.');return r;},e=>{pausa();throw e;});}
+function trae(cards){const d=db;return rellenar(d,apiMazos,cards,new Map(cache.notes.map(n=>[n.id,n]))).then(r=>{sinPausa();if(d===db)cache.media.push(...r.fotos);empaquetarLuego();if(d===db)refrescaBusqueda();if(r.tope)toast('Hoy ya has recibido 700 tarjetas nuevas. Mañana, más.');return r;},e=>{pausa();throw e;});}
 // Un lote cada vez. Las próximas de la sesión van siempre delante de las de la reserva.
 let proximas=[];
 function pideTexto(cards){if(trayendo)return trayendo;const L=[...new Set([...proximas.filter(faltaTexto),...cards])].slice(0,60);if(!sePide(L))return null;return trayendo=trae(L).finally(()=>{trayendo=null;});}
 // Reserva para poder estudiar sin conexión o con el servidor caído: los repasos de la próxima semana y unas 300 nuevas, repartidas entre los
 // mazos del plan (sin plan, entre todos, menos las extensiones desenchufadas). Pedro (`todo`) lo tiene todo, también para el buscador.
 const RESERVA=300;
-function porBajar(todo){const hoy=todayKey(),semana=localDayKey(Date.now()+7*864e5,cache.settings.timezone),L=cache.cards.filter(c=>!c.deletedAt&&!c.suspended&&cache.plataforma?.has(c.collectionId)),falta=L.filter(faltaTexto);if(!falta.length)return [];
+function porBajar(todo){const hoy=todayKey(),semana=localDayKey(Date.now()+7*864e5,cache.settings.timezone),L=cache.cards.filter(c=>!c.deletedAt&&(todo||!c.suspended)&&cache.plataforma?.has(c.collectionId)),falta=L.filter(faltaTexto);if(!falta.length)return [];
   const rep=falta.filter(c=>c.phase!=='new'&&(todo||(c.dueDay||hoy)<=semana)).sort((a,b)=>(a.dueDay||hoy)<(b.dueDay||hoy)?-1:1);if(todo)return [...rep,...falta.filter(c=>c.phase==='new')];
   const plan=new Set(deHoy.plan()?.decks||[]),fuera=new Set(cache.decks.filter(d=>d.extOf&&!d.extOn).map(d=>d.id)),por=new Map();for(const c of L)if(c.phase==='new'){if(!por.has(c.deckId))por.set(c.deckId,[]);por.get(c.deckId).push(c);}
   let van=[...por].filter(([id])=>plan.has(id));if(!van.length)van=[...por].filter(([id])=>!fuera.has(id));const toca=Math.ceil(RESERVA/Math.max(1,van.length));
@@ -802,20 +810,21 @@ let plataformaT=0;
 function tocaMazos(){if(plataformaVez&&Date.now()-plataformaVez>6e5)alDiaPlataforma().catch(e=>console.warn('[Monkey] mazos de la plataforma:',e));}
 let plataformaVez=0,mazosEstado='';
 // Solo en «Sincronización y copias»: en la cabecera parecía que los mazos se actualizaban una y otra vez (Pedro, 23/12, 22:23).
-const avisaMazos=t=>{mazosEstado=t;for(const e of root?.querySelectorAll('[data-mazos]')||[]){e.textContent=t;e.hidden=!t;}};
+const avisaMazos=t=>{mazosEstado=t;for(const e of root?.querySelectorAll('[data-mazos]')||[]){e.textContent=t;e.hidden=!t;}if(view==='search')pintaFalta();};
 let alDiaVa=null,deFondo=null;   // una sola a la vez; deFondo: la que va sin Monkey abierto
 function alDiaPlataforma(){if(alDiaVa)return alDiaVa;const p=alDiaVa=ponAlDia().finally(()=>{alDiaVa=deFondo=null;});if(!root)deFondo=p;return p;}
 // Sin Monkey abierto no hay sincronización: antes de cambiar mazos se trae lo estudiado en otros dispositivos. Si no, lo de una tarjeta que cambia de mazo se perdería.
 async function traeProgreso(ctx,deviceId){let bien=false;const s=createSync({getDb:()=>db,ctx:{...ctx,nube:window.MonkeyNube},deviceId,getCache:()=>cacheEntera,reload:loadCache,onStatus:x=>{bien=x==='ok';},onRemote:onRemoteChanges});
   try{await s.start();if(!bien)throw new Error('No se ha podido traer el progreso.');await s.flushNow();}finally{s.stop();}}
+const enMazos=()=>view==='library'||view==='search';   // buscando tampoco se estudia nada: los mazos pueden seguir llegando
 async function ponAlDia(){clearTimeout(plataformaT);const r0=root,ctx=window.MonkeyContext?.()||{};if(!db||!window.MonkeyMazos||scopeAhora()&&scopeAhora()!=='bcm'||alumno())return;
   const yo=todayKey()+'|'+window.MonkeyContext?.()?.pid;plataformaVez||=Date.now();try{if(localStorage.getItem(claveNo())===yo)return;}catch{}   // quien no tiene los mazos no gasta: se le pregunta una vez al día
   const luego=()=>{plataformaT=setTimeout(()=>alDiaPlataforma().catch(()=>{}),root?60000:5000);};
   if(!r0){if(!ctx.pid||ctx.scope||dbUser!==scopedUser(ctx)||!window.MonkeyNube||navigator.connection?.saveData)return;if(!ctx.fs)return luego();}
-  if(view!=='library'||busy||enPausa())return luego();
+  if(!enMazos()||busy||enPausa())return luego();
   plataformaVez=Date.now();let r;const d=db,device=(await getOne(d,'meta','deviceId'))?.value||'device';
   try{let api=apiMazos;if(!r0){const m=await api.mazos(),P=await mazosPuestos(d);api={...api,mazos:async()=>m};if(m.mazos.some(x=>P[x.sk]?.huella!==x.huella)){await traeDatos(dbUser);await traeProgreso(ctx,device);}}
-    r=await ponerseAlDia(d,api,todasLasCartas(),{deviceId:device,turno:f=>withProfileLock(d,'maintenance',f),sigue:()=>d===db&&root===r0&&view==='library'&&!busy,paso:(i,n)=>avisaMazos(n>1?`Actualizando mazos: ${i} de ${n}`:'Actualizando mazos')});}
+    r=await ponerseAlDia(d,api,todasLasCartas(),{deviceId:device,turno:f=>withProfileLock(d,'maintenance',f),sigue:()=>d===db&&root===r0&&enMazos()&&!busy,paso:(i,n)=>avisaMazos(n>1?`Actualizando mazos: ${i} de ${n}`:'Actualizando mazos')});}
   catch(e){pausa();luego();if(d===db)avisaMazos(MAZOS_FALLO);throw e;}
   if(d!==db)return;const {hechos,quedan,acceso,todo,fallo}=r;if(todo)try{localStorage.setItem('mk-dueno',window.MonkeyContext?.()?.pid||'');}catch{}if(!acceso){const antes=sinMazos();try{localStorage.setItem(claveNo(),yo);}catch{}if(!antes&&root&&view==='library')renderView();}
   if((cache.cerrado||'')!==(acceso?'':'acceso')&&[...cache.plataforma||[]].some(k=>k!==cache.demo)){await loadCache();if(d!==db)return;arbol.rehacer();if(root&&view==='library')renderView();}
@@ -825,7 +834,7 @@ async function ponAlDia(){clearTimeout(plataformaT);const r0=root,ctx=window.Mon
   const quitada=acceso&&cache.demo?await quitarDemo(d,device):false;
   if(hechos.length||quitada){await loadCache();await sync?.applyPending().catch(e=>console.warn('[Monkey]',e));await loadCache();await pasarEstudio(mudadas(todasLasCartas(),cache.plataforma));await capLongIntervals().catch(e=>console.warn('[Monkey] tope 16 días',e));const n=hechos.filter(h=>h.nuevas===h.n),sks=new Set(n.map(h=>h.sk));
     for(const x of sugerenciasExt())if(sks.has(x.ext.collectionId))await unirExt(x.ext.id,x.main.id);   // la extensión llega ya unida a su mazo
-    arbol.rehacer();if(root&&view==='library')renderView();const suma=k=>hechos.reduce((x,h)=>x+(h.nuevas===h.n?0:h[k]),0),dice=(k,u,v)=>{const c=suma(k);return c?`${c.toLocaleString('es-ES')} ${c===1?u:v}`:'';},t=[dice('nuevas','nueva','nuevas'),dice('cambiadas','corregida','corregidas'),dice('retiradas','retirada','retiradas')].filter(Boolean).join(', ');
+    arbol.rehacer();if(root&&view==='library')renderView();refrescaBusqueda();const suma=k=>hechos.reduce((x,h)=>x+(h.nuevas===h.n?0:h[k]),0),dice=(k,u,v)=>{const c=suma(k);return c?`${c.toLocaleString('es-ES')} ${c===1?u:v}`:'';},t=[dice('nuevas','nueva','nuevas'),dice('cambiadas','corregida','corregidas'),dice('retiradas','retirada','retiradas')].filter(Boolean).join(', ');
     if(n.length||t)toast(n.length?(n.length===1?`Ya tienes el mazo ${n[0].nombre.replace(/ α$/,'')}`:`Ya tienes ${n.length} mazos nuevos`):`Mazos al día: ${t}`);}
   if(acceso&&(!quedan||fallo))llenarReserva(todo,quedan);}
 // Con el temario ya dado, la demo sobra: va a la papelera y lo estudiado en ella pasa a las mismas tarjetas del temario (mudadas).
@@ -1194,7 +1203,11 @@ async function createCard(){const all=cache.decks.filter(d=>!d.deletedAt),decks=
 let buscaT=0;document.addEventListener('input',e=>{if(e.target?.id==='mk-search-q'&&root?.contains(e.target)){searchQuery=e.target.value;clearTimeout(buscaT);buscaT=setTimeout(()=>buscarAhora(),searchResults.length>2000?140:70);}});
 // Al abrir el buscador, el texto de las tarjetas se prepara en trozos de 150 sin bloquear la pantalla (1,4 s de una vez con 6000 tarjetas).
 function calentarBusqueda(){let i=0;const paso=()=>{if(view!=='search')return;const fin=Math.min(cache.cards.length,i+150);for(;i<fin;i++)prepararTexto(cache.cards[i]);if(i<cache.cards.length)setTimeout(paso,0);};setTimeout(paso,60);}
-function buscarAhora(){const q=searchQuery;buscaMostrados=BUSCA_PAGINA;if(view!=='search'||!root)return;{try{ponResultados(q?searchCards(cache.cards.filter(c=>!faltaTexto(c)),q,{timezone:cache.settings.timezone}):[]);pintaBusqueda();apuntaBusqueda();$('.mk-search-hint',root).textContent='';}catch(err){$('.mk-search-hint',root).textContent=err.message;}}}
+function busca(){const q=searchQuery,L=cache.cards.filter(c=>!faltaTexto(c));let R=[],fallo=null;buscaParecidas=null;
+  if(q)try{R=searchCards(L,q,{timezone:cache.settings.timezone});}catch(e){fallo=e;}   // una pregunta pegada lleva «:» o paréntesis, que aquí son operadores
+  if(q&&!R.length){const p=parecidas(L,q);if(p.cartas.length){R=p.cartas;buscaParecidas=p.palabras;fallo=null;}}
+  ponResultados(R);return fallo;}
+function buscarAhora(){buscaMostrados=BUSCA_PAGINA;if(view!=='search'||!root)return;const fallo=busca();pintaBusqueda();if(!fallo)apuntaBusqueda();$('.mk-search-hint',root).textContent=fallo?fallo.message:'';}
 
 // Faltaba en main.js (lo usa activateDueTasks): espera a que termine una transacción IndexedDB.
 function txDone(tx){return new Promise((resolve,reject)=>{tx.oncomplete=()=>resolve();tx.onerror=tx.onabort=()=>reject(tx.error||new Error("Transacción IndexedDB fallida"));});}
