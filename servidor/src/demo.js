@@ -109,3 +109,9 @@ export const TEMA_BCM = {
   '34. Medio acuático': [934067, 934049, 934066, 934002, 934055, 934011, 934006, 934009, 934062, 934045],
   '35. Conducción segura': [935094, 935001, 935040, 935064, 935087, 935017, 935086, 935060, 935016, 935066],
 };
+
+// Las 12 del primer día de quien crea su cuenta (Pedro, 23/12/2026: «que quien entre nuevo le salgan las 12 preguntas que nosotros hemos elegido»), a las
+// mismas horas que las demás y contando para el ranking. Una por hora, de 9 a 20; las tres difíciles, a las 13, a las 18 y a las 20. Las que no han salido aún en Hoy
+// están en YA_USADAS_ANTES (scripts/plan.py del repo de datos) para que no vuelvan a salir: al cambiar una, apuntarla también allí. También son
+// demo, la de Hoy (Pedro, 24/12): su texto del temario se abre siempre, con o sin cuenta, y no gasta el del día.
+export const BIENVENIDA = [5517, 113, 22, 6311, 5538, 139, 5307, 377, 7, 2816, 3086, 298];

@@ -155,6 +155,8 @@ test('ver en el temario: quien paga, en todas; quien no, en todas hasta el 1 de 
   await ver(2,com,404,T-36e5);await ver(2,com,404);
   assert.equal(await art(2,libre[0]),'Art. '+libre[0]);assert.deepEqual(await ver(2,libre[1]),{gastado:['Art. '+libre[1],'','Ley','{Uno} […] {y dos}']},'la segunda del día, solo lo subrayado');assert.equal(await art(2,libre[0]),'Art. '+libre[0],'la misma se puede volver a abrir');
   for(const x of D)assert.equal(await art(2,x),'Art. '+x,'la demo, siempre');assert.equal(await art(2,libre[0]),'Art. '+libre[0],'y no gasta la del día');
+  const {BIENVENIDA}=await import('../servidor/src/demo.js');for(const x of BIENVENIDA){sq.prepare('INSERT OR IGNORE INTO textos VALUES (?,?)').run(x,JSON.stringify(['Art. '+x,'','Ley','{Uno}.',0]));assert.equal(await art(2,x),'Art. '+x,'las 12 de bienvenida, siempre');assert.equal((await pide(77,'/texto',{yo:'',id:x},T)).texto[0],'Art. '+x,'y sin cuenta')}
+  await pide(77,'/texto',{yo:'',id:libre[0]},T,403);assert.equal(await art(2,libre[0]),'Art. '+libre[0],'tampoco gastan la del día');
   assert.equal(await art(2,libre[1],200,T+DIA),'Art. '+libre[1],'mañana, otra');
   for(const x of libre)assert.equal(await art(9,x),'Art. '+x,'quien tiene acceso, todas');
   sq.exec("INSERT INTO licencias VALUES ('p2','mazos',9e15,NULL)");for(const x of libre)assert.equal(await art(2,x,200,T+DIA),'Art. '+x,'quien paga Tarjetas también');sq.exec("DELETE FROM licencias WHERE pid='p2'");

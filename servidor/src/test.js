@@ -3,7 +3,7 @@
 import { Fallo, quien, quienDemo } from './persona.js';
 import { acceso, darAcceso, impago, apuntaDemo, bcmAbierta } from './acceso.js';
 import { TEMAS, EXAMENES, DUELO, DUELO_GRATIS, CUANTAS, temaDe, reservada, CUANTAS_RAP, CUANTAS_DEMO, elegir, corregir, puntua } from '../../test-reglas.js';
-import { TEMA, RAP, TEMA_BCM } from './demo.js';
+import { TEMA, RAP, TEMA_BCM, BIENVENIDA } from './demo.js';
 import { duRepaso, duAcaba, atenderDuelo } from './duelo.js';
 import { lunes } from './comunidad.js';
 export const TOPE_RAP = 600;   // rápidas al día por persona
@@ -12,6 +12,7 @@ export const TOPE_TEXTOS = 300;   // textos del temario al día por persona, cua
 export const TEXTO_LIMITE = '2027-01-02';   // desde este día, y solo si ya se puede pagar, quien no paga abre uno al día (Pedro, 23/12); la misma fecha, en index.html
 const seVende = env => /^[sr]k_live_/.test(env.STRIPE_SECRET || '');   // la clave de Stripe es la real: así el límite empieza solo al abrir los cobros
 const DEMO = new Set(Object.values(TEMA).flat()), DEMO_BCM = new Set(Object.values(TEMA_BCM).flat());
+const ABIERTAS = new Set([...DEMO, ...BIENVENIDA]);   // su texto del temario se abre siempre, también sin cuenta
 const NO_VIAJAN = ['src', 'dt', 'tq', 'ta', 'o4', 'int', 'ex', 'dib', 'ded', 'apl'];
 const limpia = q => { q.t = temaDe(q.t, q.src?.m); for (const k of NO_VIAJAN) delete q[k]; return q; };
 const dias = fecha => Math.round(Date.parse(fecha + 'T00:00:00Z') / 864e5);
@@ -59,7 +60,7 @@ async function demo(env, b, fecha, ahora) {
   return L;
 }
 
-// «Ver en el temario»: quien paga (Test o Tarjetas), en todas. Las de la demo, siempre y a cualquiera. Quien no paga, en todas hasta TEXTO_LIMITE y luego
+// «Ver en el temario»: quien paga (Test o Tarjetas), en todas. Las de la demo y las 12 de bienvenida, siempre y a cualquiera. Quien no paga, en todas hasta TEXTO_LIMITE y luego
 // una al día (Pedro, 23/12). La misma se puede volver a abrir. Gastada, solo viaja la frase subrayada: el resto del párrafo no sale del servidor.
 async function texto(env, y, id, fecha, ahora) {
   const db = env.DB; if (!Number.isInteger(id)) throw new Fallo(400, 'Falta la pregunta.');
@@ -68,7 +69,7 @@ async function texto(env, y, id, fecha, ahora) {
   if (await db.prepare(`SELECT 1 AS si FROM ${T}plan p, json_each(p.ids) e WHERE p.fecha >= ?1 AND e.value = ?2`).bind(fecha, id).first()
     && !await db.prepare(`SELECT 1 AS si FROM ${T}dia_resp WHERE pid = ?1 AND dia = ?3 AND id = ?2`).bind(y.pid, id, fecha).first()) throw new Fallo(403, 'Primero hay que responder la pregunta.');
   const r = await db.prepare('SELECT j FROM textos WHERE id = ?1').bind(id).first(); if (!r) throw new Fallo(404, 'Esta pregunta aún no tiene texto.');
-  if (DEMO.has(id)) return { texto: JSON.parse(r.j) };
+  if (ABIERTAS.has(id)) return { texto: JSON.parse(r.j) };
   const bcm = id >= 900000 ? 'bcm-' : '', test = await acceso(db, y, bcm + 'test', ahora);
   if (bcm && !test.dueno && !bcmAbierta(env)) throw new Fallo(404, 'Esta pregunta aún no tiene texto.');
   if (DEMO_BCM.has(id)) return { texto: JSON.parse(r.j) };
@@ -85,7 +86,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
   try {
     const url = new URL(req.url), ruta = url.pathname.slice('/test'.length), db = env.DB;
     let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > 6000) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
-    const esDemo = req.method === 'POST' && (ruta === '/demo' && !b.opo || ruta.startsWith('/duelo') && !b.opo || ruta === '/texto' && DEMO.has(b.id));   // sin cuenta también valen: el duelo solo lleva los fallos de la demo
+    const esDemo = req.method === 'POST' && (ruta === '/demo' && !b.opo || ruta.startsWith('/duelo') && !b.opo || ruta === '/texto' && ABIERTAS.has(b.id));   // sin cuenta también valen: el duelo solo lleva los fallos de la demo
     const y = await (esDemo ? quienDemo : quien)(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora);
     if (ruta === '/acceso') return responder(await darAcceso(db, y, 'test', ahora, req.method === 'POST' && b));
     // La Comunidad de Madrid (opo: 'bcm') y su psicotécnico ('psi') se pagan aparte. Hasta que se abra (acceso.js), solo entra el dueño.

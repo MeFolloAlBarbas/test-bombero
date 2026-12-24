@@ -96,14 +96,14 @@ test('cuenta nueva: su primer día, las 12 de bienvenida; al siguiente, las de t
   const {BIENVENIDA:B}=await import('../servidor/src/dia.js');
   for(const n of [6,7,8,9])FB[`devices/u${n}`]={pid:'p'+n,key:'k'+n},FB[`perfiles/k${n}`]={pid:'p'+n,nombre:'N'+n};
   const L=JSON.parse(sq.prepare('SELECT ids FROM plan WHERE fecha=?').get(HOY).ids);
-  assert.equal(new Set(B).size,12);for(const id of B)sq.prepare('INSERT OR IGNORE INTO preguntas VALUES (?,?)').run(id,JSON.stringify(Q(id)));
+  assert.equal(new Set(B).size,12);for(const id of B)sq.prepare('INSERT OR REPLACE INTO preguntas VALUES (?,?)').run(id,JSON.stringify({...Q(id),te:['pág. 1',1]}));
   assert.equal('nuevo' in await pide(6,''),false,'sin estreno, nada');
   const {nuevo}=await pide(6,'/estreno',{});assert.equal(nuevo.dia,HOY);assert.deepEqual(nuevo.ids,[...B.slice(0,4),...Array(8).fill(null)],'las cerradas no viajan');
   assert.equal(nuevo.banco.length,4);for(const q of nuevo.banco)for(const k of ['c','que','porque','ojo','rec','ta','fallo'])assert.equal(k in q,false);
   assert.deepEqual((await pide(6,'')).nuevo,nuevo,'también en su otro dispositivo');assert.deepEqual((await pide(6,'/estreno',{})).nuevo,nuevo,'repetirlo no cambia nada');
   await pide(6,'/responder',{dia:HOY,hora:9,id:L[0],o:0},{est:409});   // aún con la de todos en pantalla
   await pide(6,'/responder',{dia:HOY,hora:13,o:0},{est:403});
-  const r=await pide(6,'/responder',{dia:HOY,hora:9,id:B[0],o:B[0]%3});assert.equal(r.e.id,B[0]);assert.equal(r.sol.c,r.e.a);
+  const r=await pide(6,'/responder',{dia:HOY,hora:9,id:B[0],o:B[0]%3});assert.equal(r.e.id,B[0]);assert.equal(r.sol.c,r.e.a);assert.deepEqual(r.sol.te,['pág. 1',1,1],'su texto del temario, abierto');
   const MAN=AHORA+864e5;sq.prepare('INSERT INTO plan VALUES (?,?)').run('2026-12-17',JSON.stringify(L));
   assert.equal('nuevo' in await pide(6,'',null,{ahora:MAN}),false);assert.deepEqual((await pide(6,'/mias',null,{ahora:MAN})).banco.map(q=>q.id),[B[0]]);
   assert.equal((await pide(6,'/responder',{dia:'2026-12-17',hora:9,o:0},{ahora:MAN})).e.id,L[0],'al día siguiente, la de todos');
@@ -116,7 +116,7 @@ test('cuenta nueva: su primer día, las 12 de bienvenida; al siguiente, las de t
 
 test('sin cuenta: las de bienvenida ya abiertas, con su solución; al crear la cuenta, lo respondido hoy cuenta; lo de otro día, no',async()=>{
   const {BIENVENIDA:B}=await import('../servidor/src/dia.js'),suelta=async ahora=>(await srv.fetch(new Request('https://x/dia/invitado'),env,{},()=>ahora)).json();
-  const {nuevo}=await suelta(AHORA);assert.deepEqual(nuevo.ids,[...B.slice(0,4),...Array(8).fill(null)]);assert.equal(nuevo.banco.length,4);assert.equal(nuevo.banco[0].c,nuevo.banco[0].id%3);
+  const {nuevo}=await suelta(AHORA);assert.deepEqual(nuevo.ids,[...B.slice(0,4),...Array(8).fill(null)]);assert.equal(nuevo.banco.length,4);assert.equal(nuevo.banco[0].c,nuevo.banco[0].id%3);assert.ok(nuevo.banco.every(q=>q.te[2]===1),'su texto del temario, abierto');
   assert.equal((await suelta(Date.UTC(2026,11,20,11))).nuevo,null,'en domingo, nada');
   for(const n of [10,11,12])FB[`devices/u${n}`]={pid:'p'+n,key:'k'+n},FB[`perfiles/k${n}`]={pid:'p'+n,nombre:'N'+n};
   sq.prepare("INSERT INTO demos VALUES ('i-u10','test',?)").run(HOY);sq.exec("INSERT INTO test_duelo VALUES ('i-u10','madrid','{}')");

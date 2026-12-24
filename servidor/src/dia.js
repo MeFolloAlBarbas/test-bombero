@@ -3,13 +3,11 @@
 // El chulito no cambia puntos: sigue en Firestore.
 import { Fallo, quien, semanasRk, sinCuenta } from './persona.js';
 import { atenderHoyBcm } from './hoy-bcm.js';
+import { BIENVENIDA } from './demo.js';
 export const SOLUCION = ['c', 'que', 'porque', 'ojo', 'rec', 'ta', 'fallo', 'te', 'oj'];   // lo que no viaja de una pregunta de hoy hasta responderla
 const PREMIO = { manc: 'esc', ext: 'f50' };   // resultado de la tirada → comodín que toca los puntos
 const PRIMER_DIA = '2026-11-20';
-// Las 12 del primer día de quien crea su cuenta (Pedro, 23/12/2026: «que quien entre nuevo le salgan las 12 preguntas que nosotros hemos elegido»), a las
-// mismas horas que las demás y contando para el ranking. Una por hora, de 9 a 20; las tres difíciles, a las 13, a las 18 y a las 20. Las que no han salido aún en Hoy
-// están en YA_USADAS_ANTES (scripts/plan.py del repo de datos) para que no vuelvan a salir: al cambiar una, apuntarla también allí.
-export const BIENVENIDA = [5517, 113, 22, 6311, 5538, 139, 5307, 377, 7, 2816, 3086, 298];
+export { BIENVENIDA };
 export const CORTE = '2026-12-21';   // desde este día cada respuesta se guarda aquí al darla; lo de antes llega una vez por /dia/historia
 
 // El resultado de la tirada de cada día depende solo de la persona y la fecha (la misma fórmula que tiradaRes en index.html).
@@ -18,7 +16,9 @@ export async function tirada(pid, dia) {
   const v = new DataView(b).getUint32(0) / 4294967296;
   return v < 0.05 ? 'manc' : v < 0.10 ? 'ext' : v < 0.15 ? 'chulito' : 'none';
 }
-const sol = q => Object.fromEntries(SOLUCION.filter(k => k in q).map(k => [k, q[k]]));
+// te[2]: el texto del temario de las de bienvenida se abre siempre, como en la demo.
+const abreTexto = q => { if (q.te && BIENVENIDA.includes(q.id)) q.te[2] = 1; return q; };
+const sol = q => abreTexto(q) && Object.fromEntries(SOLUCION.filter(k => k in q).map(k => [k, q[k]]));
 const entrada = r => ({ id: r.id, a: r.a, t: r.t, ...(r.wa != null && { wa: r.wa }), ...(r.esc && { esc: 1 }), ...(r.sab && { sab: r.sab }) });
 
 // Las de bienvenida ya abiertas, para quien aún no tiene cuenta (24/12/2026): con su solución, porque se corrigen en el navegador. Son las mismas para
@@ -27,7 +27,7 @@ let sueltas = { clave: '' };
 async function sinCuentaHoy(db, fecha, hora) {
   const clave = fecha + '|' + hora; if (sueltas.clave === clave && sueltas.db === db) return sueltas.x;
   const hay = await db.prepare('SELECT 1 AS si FROM plan WHERE fecha = ?1').bind(fecha).first(), ids = BIENVENIDA.map((id, i) => (globalThis.Dia.abre(globalThis.Dia.HORAS[i]) <= hora ? id : null)), ya = ids.filter(x => x != null);
-  const banco = hay && ya.length ? (await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ya)).all()).results.map(x => JSON.parse(x.j)) : [];
+  const banco = hay && ya.length ? (await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ya)).all()).results.map(x => abreTexto(JSON.parse(x.j))) : [];
   sueltas = { clave, db, x: { hoy: fecha, nuevo: hay ? { dia: fecha, ids, banco } : null } }; return sueltas.x;
 }
 
