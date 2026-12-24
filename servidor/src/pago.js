@@ -11,9 +11,11 @@ const esBcm = p => String(p || '').startsWith('bcm-');
 const MARGEN = 2 * 864e5;   // el cobro de la renovación puede tardar un poco: no se corta el acceso justo al acabar el mes
 const TOLERANCIA = 300;     // s: un aviso más viejo que esto se rechaza (repetición)
 
+// Fijada: sin ella manda la de la cuenta, y Stripe quitó así un parámetro del que dependía el pago (24/12/2026). Al subirla, repetir una compra de prueba.
+const VERSION = '2026-12-16.endive';
 export async function stripe(env, ruta, datos, metodo = 'POST') {
   const r = await fetch('https://api.stripe.com/v1/' + ruta + (metodo === 'GET' && datos ? '?' + new URLSearchParams(datos) : ''), {
-    method: metodo, headers: { authorization: `Bearer ${env.STRIPE_SECRET}`, 'content-type': 'application/x-www-form-urlencoded' },
+    method: metodo, headers: { authorization: `Bearer ${env.STRIPE_SECRET}`, 'stripe-version': VERSION, 'content-type': 'application/x-www-form-urlencoded' },
     ...(metodo !== 'GET' && datos ? { body: new URLSearchParams(datos) } : {}) });
   const j = await r.json();
   if (!r.ok) { console.error('Stripe', ruta, r.status, j.error?.message); throw new Fallo(502, 'El servicio de pagos no responde ahora. Prueba dentro de un rato.'); }
@@ -162,7 +164,7 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
       const iva = (await stripe(env, 'tax_rates', { active: 'true', limit: '100' }, 'GET')).data.find(t => t.metadata?.app === 'test-bombero');
       if (!iva) throw new Fallo(503, 'Los pagos aún no están preparados.');
       const c = await cliente(), s = await stripe(env, 'checkout/sessions', {
-        mode: 'subscription', locale: 'es', 'payment_method_types[0]': 'card', 'line_items[0][price]': precio.id, 'line_items[0][quantity]': '1', 'line_items[0][tax_rates][0]': iva.id,
+        mode: 'subscription', locale: 'es', 'allowed_payment_method_types[0]': 'card', 'line_items[0][price]': precio.id, 'line_items[0][quantity]': '1', 'line_items[0][tax_rates][0]': iva.id,
         client_reference_id: y.pid, 'subscription_data[metadata][pid]': y.pid, 'subscription_data[metadata][producto]': b.producto,
         'custom_text[submit][message]': 'Has pedido empezar ya: al usarlo pierdes el derecho a desistir en 14 días. Puedes darte de baja cuando quieras en Perfil.',
         success_url: `${origen}/?pago=ok#perfil`, cancel_url: `${origen}/#perfil`, ...(c && { customer: c }) });
