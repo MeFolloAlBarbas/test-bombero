@@ -14,7 +14,7 @@ export function crear(h){
   const raiz=(html,c='')=>{app.innerHTML=`<div class="tt ${c}">${c==='opn'?`<a class="cruz" href="#inicio" aria-label="Cerrar">${X}</a>`:''}${html}</div>`;document.body.classList.toggle('tt-r',vista==='examen')};
   const deja=()=>{clearInterval(reloj);reloj=0;if(R)sube();R=null;vista='portada';document.body.classList.remove('tt-r');document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove())};
   addEventListener('hashchange',()=>{if(!aqui())deja()});
-  function ventana(html,titulo){const d=document.createElement('dialog');d.className='tt-d';d.setAttribute('aria-label',titulo);d.innerHTML=html;d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d}
+  function ventana(html,titulo){const d=document.createElement('dialog');d.className='tt-d';d.setAttribute('aria-label',titulo);d.innerHTML=html;d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>setTimeout(()=>d.remove(),220);document.body.append(d);d.showModal();return d}
   async function comparte(){const f=D?.fecha,t=`Open gratis${f?` el sábado ${+f.slice(8)} de ${mes(f)}`:''}, con los temas nuevos: 95 preguntas en 95 minutos, como el examen oficial. Apúntate:`;
     try{if(navigator.share)return await navigator.share({title:'Open gratis',text:t,url:h.enlace?.()||ENLACE});await navigator.clipboard.writeText(h.enlace?.()||ENLACE);h.aviso('Enlace copiado',true)}catch(e){}}
 
