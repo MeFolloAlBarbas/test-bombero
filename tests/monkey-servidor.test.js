@@ -45,6 +45,11 @@ test('foto grande por páginas y ponerse al día lee pocas filas',async()=>{cons
   let v;for(let i=0;i<40;i++)({v}=await A.pide('/envio',{dev:'A',e:{['c:'+i]:c(5,i)}}));
   const antes=b.leidas();await A.pide('/cambios?v='+v);assert.ok(b.leidas()-antes<10,'al día: unas pocas filas');});
 
+test('la Comunidad de Madrid va en su propio espacio: nada se mezcla con lo del Ayuntamiento',async()=>{const b=d1(),env={DB:b.DB},A=cliente(env,'u1','p1');
+  await A.pide('/envio',{dev:'A',e:{'c:a':c(1,3)}});assert.equal((await A.pide('/bcm/cambios?v=0')).hay,false);await A.pide('/bcm/envio',{dev:'A',e:{'c:a':c(2,9),'c:z':c(2,1)}});
+  assert.deepEqual((await todo(A)).e,{'c:a':c(1,3)});const r=await A.pide('/bcm/cambios?v=0');assert.deepEqual(r.envios.map(x=>x.e),[{'c:a':c(2,9),'c:z':c(2,1)}]);
+  assert.deepEqual(b.sq.prepare('SELECT pid FROM mk_cuenta ORDER BY pid').all().map(x=>x.pid),['p1','p1|bcm']);await cliente(env,'u2','p2').pide('/bcm/cambios?v=0&yo=p1',undefined,403);});
+
 test('bloqueo: un solo dispositivo a la vez; caduca a los 5 min y se puede soltar',async()=>{const b=d1(),env={DB:b.DB},A=cliente(env,'u1','p1'),B=cliente(env,'u1b','p1');
   assert.equal((await A.pide('/bloqueo',{dev:'A',que:'coger'})).ok,true);assert.equal((await B.pide('/bloqueo',{dev:'B',que:'coger'})).ok,false);
   assert.equal((await A.pide('/bloqueo',{dev:'A',que:'renovar'})).ok,true);B.reloj=T+5*6e4+1;assert.equal((await B.pide('/bloqueo',{dev:'B',que:'coger'})).ok,true);

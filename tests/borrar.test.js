@@ -18,6 +18,7 @@ test('base de datos: se va todo lo suyo, sus preguntas con sus respuestas, y se 
   for (const p of ['ana111', 'beto22']) sq.exec(`INSERT INTO mk_envios (pid, dev, t, e) VALUES ('${p}', 'd', 1, '{}'); INSERT INTO mk_estado VALUES ('${p}', 'c:1', '{}', 1); INSERT INTO mk_cuenta (pid, hasta, t) VALUES ('${p}', 0, 1); INSERT INTO mk_bloqueo VALUES ('${p}', 'd', 1)`);
   sq.exec("INSERT INTO notas (id, t, ref, ctx, texto) VALUES ('s:ana111:5', 5, '', '', 'x'), ('s:beto22:5', 5, '', '', 'x'), ('q:1', 5, '', '', 'x')");
 
+  for (const p of ['ana111|bcm', 'beto22|bcm']) sq.exec(`INSERT INTO mk_estado VALUES ('${p}', 'c:1', '{}', 1)`);
   // La otra Comunidad (bcm_…, 4 respuestas) se vacía igual.
   sq.exec("INSERT INTO bcm_preguntas (id, pid, sem, tema, q, o, c, porque, ojo, t) VALUES (1, 'ana111', 'S', 'T', 'q', '[]', 1, 'p', '', 0), (2, 'beto22', 'S', 'T', 'q', '[]', 3, 'p', '', 0); INSERT INTO bcm_respuestas VALUES (1, 'beto22', 0), (2, 'ana111', 1), (2, 'cris33', 3)");
   sq.exec(sqlBorrar('ana111'));
@@ -28,7 +29,7 @@ test('base de datos: se va todo lo suyo, sus preguntas con sus respuestas, y se 
   const n = (t, w = '1') => sq.prepare(`SELECT COUNT(*) AS n FROM ${t} WHERE ${w}`).get().n;
   for (const t of ['com_preguntas', 'com_respuestas', 'com_votos', 'com_gente', 'test_vistas', 'licencias', 'maz_entregas', 'demos', 'mk_envios', 'mk_estado', 'mk_cuenta', 'mk_bloqueo']) assert.equal(n(t, "pid = 'ana111'"), 0, t);
   assert.equal(n('com_respuestas', 'id = 1'), 0, 'las respuestas a su pregunta se van con ella');
-  assert.equal(n('com_gente'), 1); assert.equal(n('test_vistas'), 1); assert.equal(n('mk_estado'), 1, 'el Monkey de los demás se queda');
+  assert.equal(n('com_gente'), 1); assert.equal(n('test_vistas'), 1); assert.equal(n('mk_estado'), 2, 'el Monkey de los demás se queda, en las dos oposiciones');
   assert.deepEqual({ ...sq.prepare('SELECT resp, bien, si FROM com_preguntas WHERE id = 2').get() }, { resp: 1, bien: 0, si: 1 }, 'la de Beto, recontada sin Ana');
   assert.deepEqual({ ...sq.prepare('SELECT * FROM com_conteo').get() }, { id: 2, o0: 1, o1: 0, o2: 0 });
   assert.throws(() => sqlBorrar("x'; DROP TABLE plan; --"), /no válido/);

@@ -30,10 +30,10 @@ const texto = (cabeceras, cuerpo) => new Response(cuerpo, { headers: { ...cabece
 
 export async function atenderMonkey(req, env, { ahora, responder, cabeceras = {} }) {
   try {
-    const url = new URL(req.url), ruta = url.pathname.slice('/monkey'.length), db = env.DB;
+    const url = new URL(req.url), bcm = url.pathname.startsWith('/monkey/bcm/'), ruta = url.pathname.slice((bcm ? '/monkey/bcm' : '/monkey').length), db = env.DB;
     let b = {};
     if (req.method === 'POST') { const t = await req.text(); if (t.length > MAX_ENVIO + 2000) throw new Fallo(413, 'Demasiados datos de una vez.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
-    const y = await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora), pid = y.pid;
+    const y = await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora), pid = y.pid + (bcm ? '|bcm' : '');   // la Comunidad de Madrid, en su propio espacio (24/12). Va en la ruta: un servidor sin esto contesta 404 en vez de mezclarla
 
     // Lo que hay después de «v». Si el dispositivo se quedó antes de la foto (o empieza de cero), «foto: true»: que la pida por páginas.
     if (ruta === '/cambios' && req.method === 'GET') {

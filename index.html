@@ -868,7 +868,7 @@ body:has(#app>.monkey-app[data-view="study"] .mk-card-area) header .tabs{width:7
 body:has(#app>.monkey-app[data-view="study"] .mk-card-area) header .tabs a{width:48px;min-height:48px;padding:0;gap:0;justify-content:center;font-size:0}
 body:has(#app>.monkey-app[data-view="study"] .mk-card-area) header .tabs a[href="#perfil"]{justify-content:flex-start;gap:15px;padding-left:11px}
 }
-/* La mascota y el título, solo en Hoy (Pedro, 17/12). En las demás oposiciones se quedan: ahí se cambia de una a otra */
+/* La mascota y el título, solo en Hoy (Pedro, 17/12), también en la Comunidad de Madrid (24/12). En Toledo y Asturias se quedan: no tienen Hoy */
 .sin-cab header .in>:is(.masc,.opo-wrap){display:none}.sin-cab header{padding-block:0}.sin-cab header .in{height:0;padding-bottom:0}
 /* Con la pestaña Test, Perfil es la foto de arriba a la derecha en el móvil (Pedro, 17/12) */
 @media(max-width:999px){
@@ -1301,7 +1301,7 @@ function alResolver(){if(HV)pintaHora(HV.k,HV.h,2);if(!run&&(enInicio()||locatio
 let alDia=false,alDiaT=null,ocultaT=0;
 function yaAlDia(){clearTimeout(alDiaT);alDiaT=null;if(alDia)return;alDia=true;if(!run&&enInicio()&&app.querySelector('.esq'))render()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){ocultaT=Date.now();return}
-  if(FS?.bound&&ocultaT&&Date.now()-ocultaT>6e4){alDia=false;if(!run&&enInicio()&&document.getElementById('bGo'))render()}});
+  if(FS?.bound&&ocultaT&&Date.now()-ocultaT>6e4){alDia=HB.ok=false;if(!document.querySelector('dialog[open]'))bcmAlDia();if(!run&&enInicio()&&document.getElementById('bGo'))render()}});
 // Una sola vez por perfil (19/12): las tiradas, los comodines gastados y las respuestas de esta semana pasan al servidor.
 async function traspasoDia(){if(!PID||lsGet('dia-tr')===PID)return;const lun=monday(madrid().key),daily={};for(const k in S.daily)if(k>=lun)daily[k]=S.daily[k];
   try{await diaApi('/traspaso',{tir:S.tir||{},gasto:S.gasto||{},daily});lsSet('dia-tr',PID)}catch(e){}}
@@ -1314,7 +1314,7 @@ let PID='';
 // Entrar, cambiar PIN o nombre, proteger con Google y guardar el perfil en la nube: cuenta.js (probado en tests/cuenta.test.js).
 const CUENTA=Cuenta.crear({nube:()=>FS,local:{leer:lsGet,guardar:lsSet},progreso:{ver:()=>S,juntar:merge},soltar:rkDel,
   fuera:()=>{location.hash='';location.reload()},cambiada:()=>{pushRank.last=null;save()},
-  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(()=>miraTest().then(trasPago).then(()=>TEST?.refresca()).then(ponDuelo));   /* al recargar en Test, la primera petición puede salir antes de estar conectado */setTimeout(mandaInv);setTimeout(()=>mandaTest().catch(()=>{}));setTimeout(()=>estrenoDia().then(estrenoBcm));setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>{SOLUCIONES.traerHoy().then(yaAlDia);traspasoDia().then(historiaDia).then(()=>SOLUCIONES.traerPasadas())});
+  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(()=>miraTest().then(trasPago).then(()=>TEST?.refresca()).then(ponDuelo));   /* al recargar en Test, la primera petición puede salir antes de estar conectado */setTimeout(mandaInv);setTimeout(()=>mandaTest().catch(()=>{}));setTimeout(()=>estrenoDia().then(estrenoBcm));setTimeout(bcmAlDia);setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>{SOLUCIONES.traerHoy().then(yaAlDia);traspasoDia().then(historiaDia).then(()=>SOLUCIONES.traerPasadas())});
   // La clasificación vive en rk/todo; ranking/{pid} solo hace falta que exista (lo usan las reglas): se escribe al cambiar de nombre o la primera vez.
   // Se espera a las dos escrituras: solo se marca enviado si llegaron de verdad.
   RANK={set:body=>{const {fs,db}=FS,tag=PID+'|'+NAME;const legacy=lsGet('rkdoc')===tag?Promise.resolve():fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME,...body}).then(()=>lsSet('rkdoc',tag));return Promise.all([rkSet(body),legacy]).then(()=>undefined)}}; if(BANK.length)pushRank();setTimeout(async()=>{await dspPopup();const w=()=>document.querySelector('.modal.dspm')?setTimeout(w,800):weeklyPopup();w()},1500);
@@ -1373,7 +1373,7 @@ async function logout(b){
     const ok=await Promise.race([saving.then(()=>CUENTA.guardar()).then(()=>true,()=>false),new Promise(r=>setTimeout(r,8000))]);
     if(!ok){b.disabled=false;b.textContent='Cerrar sesión';save();return confirmar(salir,'No hay conexión con tu cuenta. Si sales ahora, puedes perder lo último que hayas respondido.','Seguir dentro','Salir')}}
   return salir()}
-async function salir(){lsSet('ya','1');lsSet('foto','');lsSet('com-copia','');lsSet('com-copia-bcm','');lsSet('foto-n','');lsSet('foto-p','');localStorage.removeItem('bm-rk-fotos');try{localStorage.removeItem(LS)}catch(e){}await CUENTA.salir();location.hash='';location.reload()}
+async function salir(){lsSet('ya','1');lsSet('foto','');lsSet('com-copia','');lsSet('com-copia-bcm','');lsSet('bcm-hoy','');lsSet('bcm-rk','');lsSet('foto-n','');lsSet('foto-p','');localStorage.removeItem('bm-rk-fotos');try{localStorage.removeItem(LS)}catch(e){}await CUENTA.salir();location.hash='';location.reload()}
 // ===== Contador de operaciones de Firebase (2/12): cuenta en este dispositivo lecturas, escrituras y eliminaciones por colección =====
 // Solo cuenta lo que pide la web; las lecturas que hacen las reglas de seguridad en el servidor no se ven desde aquí.
 const FSU={k:'fsuse',d:null,t:null,
@@ -1408,7 +1408,7 @@ async function ponAppCheck(app,B){if(!window.FIREBASE_APPCHECK)return;
 // Nunca con algo a medias, y como mucho una vez cada 10 min por si el fallo es otro.
 async function recargaSiHayRed(){
   if(!await fetch('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js',{cache:'no-store'}).then(r=>r.ok,()=>false))return;
-  if(FS||run||DSPJ||document.querySelector('.modal,dialog[open],.maq-ov,.com-f,#terr-root,.monkey-app[data-view]:not([data-view=library])')||[...document.querySelectorAll('input:not([type=checkbox],[type=radio],[type=file]),textarea')].some(i=>i.value))return;
+  if(FS||run||HB.el?.isConnected||DSPJ||document.querySelector('.modal,dialog[open],.maq-ov,.com-f,#terr-root,.monkey-app[data-view]:not([data-view=library])')||[...document.querySelectorAll('input:not([type=checkbox],[type=radio],[type=file]),textarea')].some(i=>i.value))return;
   try{if(Date.now()-(+sessionStorage.getItem('bm-recarga')||0)<6e5)return;sessionStorage.setItem('bm-recarga',String(Date.now()))}catch(e){return}
   location.reload()}
 async function connect(){
@@ -1452,7 +1452,7 @@ const netaDay=k=>Dia.netasDia(S.daily[k],byId);
   const rodaLado=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+2&&/(auto|scroll)/.test(getComputedStyle(e).overflowX))return true}return false};
   const quieto=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pon=(x,t)=>{app.style.transition=t||'none';app.style.transform=x?`translate3d(${x}px,0,0)`:'';app.style.opacity=x?String(Math.max(.35,1-Math.abs(x)/innerWidth*.9)):''};
-  document.addEventListener('touchstart',e=>{on=false;if(e.touches.length!==1||run||DSPJ)return;const t=e.target;if(t.closest&&t.closest(NO)||rodaLado(t))return;
+  document.addEventListener('touchstart',e=>{on=false;if(e.touches.length!==1||run||HB.el?.isConnected||DSPJ)return;const t=e.target;if(t.closest&&t.closest(NO)||rodaLado(t))return;
     A=[...document.querySelectorAll('#tabs a')].filter(a=>a.offsetParent&&!a.hidden);i=A.findIndex(a=>a.hasAttribute('aria-current'));if(i<0)return;
     on=true;eje=null;dx=0;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
   document.addEventListener('touchmove',e=>{if(!on)return;const x=e.touches[0].clientX-x0,y=e.touches[0].clientY-y0;
@@ -1675,7 +1675,7 @@ function paintTabs(){
   const rp=h.startsWith('#repaso')||h==='#duelo',hondo=h!==cur&&h!=='#hoy';if(antes&&antes===ahora&&paintTabs.hondo!==hondo&&!(hondo&&h in PAGT))entra(app,hondo?28:-28);paintTabs.hondo=hondo;
   antes&&antes!==ahora?mueveLateral(ponLateral):ponLateral();
   const pf=document.querySelector('header a[href="#perfil"]');if(pf){pf.dataset.ini=inicial();pintaAro(pf)}
-  document.body.classList.toggle('sin-cab',OPOID==='madrid'&&(cur!=='#inicio'||rp));
+  document.body.classList.toggle('sin-cab',OPOID==='madrid'&&(cur!=='#inicio'||rp)||OPOID==='bcm'&&cur!=='#bcm/hoy');
 }
 // Test (17/12): solo para quien tiene acceso. Con ella, Perfil sale de la barra del móvil y pasa a la foto, arriba a la derecha; en el ordenador sigue abajo en el menú.
 // Demo de Test (22/12): sin acceso, la pestaña enseña 20 preguntas de prueba y el acceso al pago. Hasta abrirla a todos, solo en el dispositivo
@@ -1865,7 +1865,7 @@ function render(){
   if(h==='perfil'){stopRanking();RK.vista=0;if(DSPJ)dspStop();perfil();paintTabs();hdrChu();return}
   if(OPOID==='toledo'){pintaLlama();toledoRender(h);return}
   if(OPOID==='asturias'){pintaLlama();asturiasRender(h);return}
-  if(OPOID==='bcm'){pintaLlama();bcmRender(h);return}
+  if(OPOID==='bcm'){traeNotas();pintaLlama();bcmRender(h);return}
   if(!h.startsWith('ranking'))RK.vista=0;
   if(h!=='ranking')stopRanking();
   if(h!=='desempate'&&h!=='practica'&&DSPJ)dspStop();
@@ -2564,7 +2564,7 @@ let cssVa=null;const cssTest=()=>cssVa||=new Promise((ok,no)=>{const l=document.
 var TEST=null;const TESTS={};let ttVa=null;   // var: ponLateral puede mirarlo antes de llegar aquí
 // Los tres archivos a la vez: uno detrás de otro eran tres esperas de red. Si falla alguno, el siguiente intento empieza de cero.
 const traeTest=()=>ttVa||=Promise.all([import('./test-pantalla.js?v='+APPV),import('./test-reglas.js?v='+APPV),cssTest()]).then(x=>x[0]).catch(e=>{ttVa=null;throw e});
-addEventListener('load',()=>setTimeout(()=>{if(conTest())traeTest().catch(()=>{})},800));
+addEventListener('load',()=>setTimeout(()=>{if(conTest()||OPOID==='bcm')traeTest().catch(()=>{})},800));
 // Acceso a Tarjetas y Test: lo decide el servidor y aquí se recuerda un día. Al pagar, desistir o cambiar la tarjeta se olvida y se vuelve a preguntar (23/12:
 // quien pagaba el mismo día en que ya se le había dicho que no se quedaba sin nada hasta el siguiente).
 const olvidaAcceso=()=>{for(const k of ['','-bcm']){lsSet('test-dia'+k,'');try{localStorage.removeItem('mk-mazos-no'+k)}catch(e){}}return miraTest()};
@@ -2594,9 +2594,10 @@ async function creaTest(clave,{bcm,psi,op,aqui}={}){const m=await traeTest();
         premia:(id,x,desde,p)=>{if(bcm)return bcmPon(p?.x,desde);if((S.test||{})[id])return;const antes=cartasHay()?miNivel():null;S.test={...S.test,[id]:x};save();if(desde)subeNivel(antes,desde);else paintTabs()},
         acceso:()=>testSi()&&!comoAlumno(),alumno:comoAlumno,dejaAlumno:()=>{try{localStorage.removeItem('mk-alumno')}catch(e){}resetMonkey();render()},pagar:abreSus,lateral:k=>{ponLateral();window.MkLateral(k)},
         sinAcceso:()=>{lsSet('test-si'+(bcm?'-bcm':''),'');syncHeader();if(location.hash===aqui){if(bcm||conTest())TEST.abrir(true);else{go('inicio');aviso('Ya no tienes acceso a Test')}}}})}
-const mandaTest=async()=>{const clave='test-'+PID;let m;try{m=JSON.parse(lsGet(clave))}catch(e){}if(m?.envios?.length||m?.vr)(await creaTest(clave)).envia()};
+const mandaTest=async()=>{for(const [clave,o] of [['test-'+PID],['test-bcm-'+PID,{bcm:true,op:'bcm',aqui:'#bcm/test'}],['test-psi-'+PID,{bcm:true,psi:true,op:'psi',aqui:'#bcm/psico'}]]){
+  let m;try{m=JSON.parse(lsGet(clave))}catch(e){}if(m?.envios?.length||m?.vr)(await creaTest(clave,o)).envia()}};
 async function test(){const bcm=OPOID==='bcm',psi=bcm&&location.hash==='#bcm/psico',op=psi?'psi':'bcm',aqui=psi?'#bcm/psico':bcm?'#bcm/test':'#test',clave='test-'+(bcm?op+'-':'')+PIDT()+(comoAlumno()?'-alumno':'');run=null;homeBtn.hidden=true;if(!bcm&&!conTest()){go('inicio');return}
-  if(PID&&(bcm||soyDueno())&&!testSi()&&!comoAlumno()){app.innerHTML=esq('Abriendo Test…');await miraTest();if(location.hash!==aqui)return}
+  if(PID&&soyDueno()&&!testSi()&&!comoAlumno()){app.innerHTML=esq('Abriendo Test…');await miraTest();if(location.hash!==aqui)return}
   TEST=TESTS[clave]||null;   // una por oposición, y el alumno con la suya: no pisa la que el dueño tenga a medias
   if(!TEST){app.innerHTML=esq('Abriendo Test…');
     try{TEST=await creaTest(clave,{bcm,psi,op,aqui})}
@@ -2935,14 +2936,32 @@ function tallyMarks(n){
 }
 const CROWN='<svg class="cr" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 8.2 7.6 11 12 3.6 16.4 11l4.8-2.8L19 19H5L2.8 8.2z" fill="currentColor"/></svg>';
 // Hoy de la Comunidad de Madrid (Pedro, 24/12): la portada y la pregunta del Ayuntamiento, con 4 respuestas y sin comodines. Su día lo lleva entero el servidor
-// (servidor/src/hoy-bcm.js): aquí no se guarda nada y nada va a S. HB.q: hay una pregunta abierta y lo que llegue por detrás no la quita.
-const HB={d:null,pid:'',hora:0,q:false},enBcmHoy=()=>location.hash==='#bcm/hoy'&&HB.pid===PID;
+// (servidor/src/hoy-bcm.js) y nada va a S. HB.q: hay una pregunta abierta (HB.el, su pie) y lo que llegue por detrás no la quita.
+// Lo último que mandó se guarda («bcm-hoy», 24/12): al abrir se pinta sin esperar a la red. Con preguntas pendientes se espera a saber cuáles se han respondido en
+// otro dispositivo (HB.ok), 4 s como mucho, como en el Ayuntamiento (alDia).
+const HB={d:null,pid:'',hora:0,q:false,el:null,ok:false,t:0,f:'',vista:null},enBcmHoy=()=>location.hash==='#bcm/hoy'&&HB.pid===PIDT();
+// ¿Vale lo que hay? Del mismo día y sin horas abiertas después.
+const bcmVale=()=>{const {key,hour}=madrid();return HB.d?.hoy===key&&(dow(key)===0||!HOURS.some(h=>h>HB.hora&&h<=hour))};
+const bcmGuarda=()=>{if(PIDT()&&!invitado())lsSet('bcm-hoy',JSON.stringify({pid:HB.pid,hora:HB.hora,d:HB.d}))};
+function bcmCopia(){const yo=PIDT();if(HB.pid!==yo)Object.assign(HB,{d:null,pid:yo,ok:false,t:0});if(HB.d||invitado())return;
+  try{const c=JSON.parse(lsGet('bcm-hoy'));if(c.pid!==yo)return;const {key,hour}=madrid(),dom=dow(key)===0;HB.d=c.d;HB.hora=c.hora;
+    if(c.d.hoy<key&&(dom||hour<9)){HB.d={hoy:key,ids:dom?[]:HOURS.map(()=>null),banco:[],e:{},x:c.d.x};HB.hora=hour}}catch(e){}}   // día nuevo y nada abierto: la cuenta atrás ya se sabe
+// Lo que llega del servidor. Una respuesta dada mientras venía no se pierde.
+const bcmTrae=()=>bcmTrae.va||=(async()=>{const {key,hour}=madrid(),yo=HB.pid,d=invitado()?await bcmSuelto(key):await diaApi('?opo=bcm');if(HB.pid!==yo)return;
+  if(HB.d?.hoy===d.hoy)for(const h in HB.d.e)if(!d.e[h]&&d.ids[h-9]===HB.d.e[h].id){const q=bcmQ(h);d.e[h]=HB.d.e[h];if(q)d.banco=d.banco.map(z=>z.id===q.id?q:z)}
+  Object.assign(HB,{d,hora:hour,ok:true,t:Date.now()});bcmGuarda();bcmPon(d.x)})().finally(()=>{bcmTrae.va=null});
+// Al conectar y al volver a la web: sin esperar al resto de la conexión. Desde otra pestaña, Hoy se va trayendo.
+function bcmAlDia(){if(OPOID!=='bcm'||invitado()||lsGet('bcm-estreno'))return;if(location.hash==='#bcm/ranking')bcmRanking();else if(location.hash==='#bcm/hoy')bcmHoy();else{bcmCopia();bcmTrae().catch(()=>{})}}
 const bcmQ=h=>HB.d.banco.find(q=>q.id===HB.d.ids[h-9]),bcmPend=()=>HOURS.filter(h=>bcmQ(h)&&!HB.d.e[h]);
-async function bcmHoy(){run=null;homeBtn.hidden=true;window.scrollTo(0,0);HB.q=false;if(HB.pid!==PID){HB.d=null;HB.pid=PID}
-  const {key,hour}=madrid();if(HB.d?.hoy===key&&HB.hora===hour)bcmPortada();else{HB.d=null;app.innerHTML=esq('Cargando preguntas…','hoy')}
-  const inv=invitado();if(!inv&&!FS?.bound){if(syncNote&&!HB.d)falla('Hoy necesita conexión.');return}   // al terminar de conectar se vuelve a pintar esta pantalla
-  try{const d=inv?await bcmSuelto(key):await diaApi('?opo=bcm');if(!enBcmHoy()||HB.q)return;HB.d=d;HB.hora=hour;bcmPon(d.x);bcmPortada()}catch(e){if(enBcmHoy()&&!HB.d)falla(e.message)}
-  function falla(t){app.innerHTML=`<p class="empty" role="alert">${esc(t)}</p><button type="button" class="go">Volver a intentarlo</button>`;app.querySelector('.go').onclick=()=>FS?.bound||invitado()?bcmHoy():location.reload()}}
+async function bcmHoy(sal){run=null;homeBtn.hidden=true;bcmCopia();if(HB.el?.isConnected&&!sal&&enBcmHoy())return;window.scrollTo(0,0);HB.q=false;
+  const inv=invitado(),espera=()=>{if(!app.querySelector('.esq[data-k=hoy]'))app.innerHTML=esq('Cargando preguntas…','hoy')};
+  // Si no ha cambiado nada, no se repinta.
+  const pinta=()=>{const f=JSON.stringify([HB.d,madrid().hour]);if(HB.f===f&&HB.vista?.isConnected)return;bcmPortada();HB.f=f;HB.vista=app.firstElementChild};
+  if(bcmVale()&&(HB.ok||!inv&&!bcmPend().length))pinta();else{espera();if(bcmVale())setTimeout(()=>{if(enBcmHoy()&&!HB.q&&bcmVale()&&app.querySelector('.esq[data-k=hoy]'))pinta()},4000)}
+  if(!inv&&!FS?.bound){if(syncNote)falla('Hoy necesita conexión.');return}   // al terminar de conectar se vuelve a pintar esta pantalla
+  if(HB.ok&&bcmVale()&&Date.now()-HB.t<3000)return;
+  try{await bcmTrae();if(enBcmHoy()&&!HB.q)pinta()}catch(e){if(enBcmHoy()&&!HB.q)falla(e.message)}
+  function falla(t){if(bcmVale())return pinta();app.innerHTML=`<p class="empty" role="alert">${esc(t)}</p><button type="button" class="go">Volver a intentarlo</button>`;app.querySelector('.go').onclick=()=>FS?.bound||invitado()?bcmHoy():location.reload()}}
 // Sin cuenta (Pedro, 24/12): las de bienvenida, como en el Ayuntamiento. Vienen con su solución; lo respondido vive en este navegador («bcm-inv») y pasa a la cuenta que cree.
 const bcmInv=()=>{try{return JSON.parse(lsGet('bcm-inv'))||{}}catch(e){return {}}};
 async function bcmSuelto(key){const r=await apiFetch('/dia/invitado?opo=bcm',{cache:'no-store'});if(!r.ok)throw new Error('No se han podido cargar las preguntas.');
@@ -2952,7 +2971,7 @@ function bcmApunta(h,q,o){const {hoy}=HB.d,g=bcmInv(),resp=g.dia===hoy?g.resp:{}
 const estrenoBcm=()=>estrenoBcm.va||=mandaBcm().finally(()=>{estrenoBcm.va=null});   // al crear la cuenta se pide desde dos sitios: un solo envío
 async function mandaBcm(){if(!PID||lsGet('bcm-estreno')!==PID)return;const {dia,resp={}}=bcmInv(),hoy=madrid().key;
   try{if(dia&&dia<hoy)await diaApi('/estreno',{opo:'bcm',dia});else for(const h in resp)await diaApi('/responder',{opo:'bcm',dia,hora:+h,o:resp[h]});
-    lsSet('bcm-estreno','');lsSet('bcm-inv','');if(enBcmHoy()&&!HB.q)bcmHoy()}catch(e){}}
+    lsSet('bcm-estreno','');lsSet('bcm-inv','');await bcmTrae.va?.catch(()=>{});HB.t=0;if(enBcmHoy()&&!HB.q)bcmHoy()}catch(e){}}
 function bcmPortadaInv(){const {key,hour}=madrid(),{e,ids,antes}=HB.d,P=antes?[]:bcmPend(),hs=HOURS.filter(h=>e[h]),du=`<div id="hoyR">${DUELOS[dueloClave()]?.tarjeta()||''}</div>`;HB.q=false;
   if(P.length)return bcmPregunta(P[0]);
   if(!antes&&!hs.length){app.innerHTML=`<div class="start"><p class="iv-t">Las próximas preguntas salen ${hour<9&&dow(key)!==0?'hoy':dow(key)===6?'el lunes':'mañana'} a las 9:00.<br>Mientras, prueba estas:</p><a class="go go2 iv-a" href="#bcm/test">20 preguntas de prueba</a></div>`;return}
@@ -2969,29 +2988,33 @@ function bcmPortada(){if(invitado())return bcmPortadaInv();const {key,hour}=madr
 function bcmVer(h){const q=bcmQ(h),{a}=HB.d.e[h];hoja(`Pregunta de las ${h}:00`,el=>{el.innerHTML=`<p class="meta">${h}:00 · ${esc(q.t)}</p><p class="enun">${esc(q.q)}</p><div style="display:grid;gap:8px;margin-bottom:12px">${q.o.map((t,o)=>`<div class="op rv ${o===q.c?'okc':o===a?'koc':''}" data-o="${o}"><span class="ot">${esc(t)}${o===a?tuError(q,o):''}</span></div>`).join('')}</div>${a===null?'<p class="note">La dejaste en blanco.</p>':''}${explCorta(q,a,true)}`;pintaVotos(el.querySelectorAll('.op.rv'),q.votos)})}
 function bcmPregunta(h){const q=bcmQ(h),{hoy}=HB.d,inv=invitado(),van=Object.keys(HB.d.e).length,hay=van+bcmPend().length;HB.q=true;window.scrollTo(0,0);
   app.innerHTML=`${inv?`<p class="iv-l">${van?`${van+1} de ${hay}`:`Tienes <b>${hay===1?'1 pregunta':hay+' preguntas'}</b>, sin cuenta`}</p>`:''}<div class="qhead2"><p class="meta">${esc(q.t)}</p>${notaBtn(q)}</div><p class="enun">${esc(q.q)}</p>
-  <div id="ops">${barajaFija([0,1,2,3],q.id+'|'+PID).map((o,k)=>opDesc(q.id+'-'+o,q.o[o],`<button class="op${DESC.has(q.id+'-'+o)?' des':''}" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="sr">${L[k]}. </span><span class="ot">${esc(q.o[o])}</span></button>`,L[k])).join('')}</div>
+  <div id="ops">${barajaFija([0,1,2,3],q.id+'|'+PIDT()).map((o,k)=>opDesc(q.id+'-'+o,q.o[o],`<button class="op${DESC.has(q.id+'-'+o)?' des':''}" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="sr">${L[k]}. </span><span class="ot">${esc(q.o[o])}</span></button>`,L[k])).join('')}</div>
   <div id="after"></div><div class="nav" id="nav"><button class="btn sec" id="blank">Dejar en blanco</button></div>`;
   app.inert=true;setTimeout(()=>{app.inert=false},500);   // como en show(): un segundo toque no puede caer en una opción
-  const nav=document.getElementById('nav'),bs=[...app.querySelectorAll('#ops .op,#blank')],sigue=()=>nav.isConnected&&enBcmHoy();
+  const nav=HB.el=document.getElementById('nav'),bs=[...app.querySelectorAll('#ops .op,#blank')],sigue=()=>nav.isConnected&&enBcmHoy();
   bs.forEach(b=>b.onclick=async()=>{const o=b.id?null:+b.dataset.o;let x;bs.forEach(z=>z.disabled=true);b.classList.add('va');
     try{x=inv?bcmApunta(h,q,o):await diaApi('/responder',{opo:'bcm',dia:hoy,hora:h,id:q.id,o})}
-    catch(e){if(!sigue())return;b.classList.remove('va');bs.forEach(z=>z.disabled=false);aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento');if(e.estado===409)bcmHoy();return}
-    b.classList.remove('va');if(HB.d?.hoy===hoy){HB.d.e[h]=x.e;HB.d.banco=HB.d.banco.map(z=>z.id===q.id?x.q:z)}
+    catch(e){if(!sigue())return;b.classList.remove('va');bs.forEach(z=>z.disabled=false);aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento');if(e.estado===409)bcmHoy(true);return}
+    b.classList.remove('va');if(HB.d?.hoy===hoy){HB.d.e[h]=x.e;HB.d.banco=HB.d.banco.map(z=>z.id===q.id?x.q:z);bcmGuarda()}
     if(!sigue())return;if(x.ya){aviso('Ya la respondiste en otro dispositivo');bcmPortada();return}
     const s=x.q,ok=o===s.c;
     app.querySelectorAll('#ops .op').forEach(z=>{const v=+z.dataset.o;if(v===s.c)paint(z,'ok');else if(v===o){paint(z,'ko');z.querySelector('.ot').insertAdjacentHTML('beforeend',tuError(s,o))}else z.style.setProperty('opacity','0.5','important')});pintaVotos(app.querySelectorAll('#ops .op'),s.votos);bcmPon(x.x,app.querySelector('#ops .okc'));
     document.getElementById('after').innerHTML=`<p class="res" role="status" style="color:var(${o===null?'--mut':ok?'--okt':'--kot'});margin-bottom:14px">${o===null?'0 netas':ok?'+1 neta':'−0,33 netas'}</p>${explCorta(s,o)}`;
     const P=bcmPend();nav.innerHTML=`<button class="btn">${P.length?'Siguiente pregunta':inv?'Ver resultado':'Continuar'}</button>`;nav.firstChild.onclick=()=>P.length?bcmPregunta(P[0]):bcmPortada()})}
 // Ranking de la Comunidad de Madrid (23/12): el suyo, con lo que hace cada uno en su Hoy y en su Test esta semana. Lo suma el servidor; aquí solo se ordena y se pinta.
-const RKB={d:null,pid:''};
-async function bcmRanking(){run=null;homeBtn.hidden=true;window.scrollTo(0,0);if(RKB.pid!==PID){RKB.d=null;RKB.pid=PID}
-  const aqui=()=>location.hash==='#bcm/ranking'&&RKB.pid===PID,pinta=()=>{if(!aqui())return;const {sem,filas}=RKB.d,R=RANKING.filas(filas,sem),{corona}=RANKING.victorias(filas),X=new Map(filas.map(f=>[f.id,f.x||0]));
-    app.innerHTML=`<div class="rkf"><h2 class="sr">Ranking semanal</h2>${R.length?'<div class="hd"><span></span><span></span><span>NETAS</span><span>RESP.</span></div>':''}
-  ${R.map((r,i)=>`<div class="r${i?'':' lead'}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===PID?' yo':''}${corona.has(r.id)?' crowned':''}"><span class="p"><b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n)}<b class="lv"><span class="sr">Nivel </span>${Cartas.nivel(X.get(r.id)).n}</b><span class="nm">${esc(r.n)}</span></span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp}</span></div>`).join('')||'<p class="empty">Todavía nadie ha respondido esta semana.</p>'}
-  </div><p class="note" style="text-align:center;margin-top:16px">Cuenta lo que haces en Hoy y en Test. Repetir una pregunta que ya acertaste no suma hasta pasados 21 días.</p>`};
+// Como en el del Ayuntamiento, se pinta al momento con lo último que se vio («bcm-rk») y se pone al día al llegar.
+const RKB={d:null,pid:'',t:0,html:'',el:null};
+async function bcmRanking(){run=null;homeBtn.hidden=true;if(!RKB.el?.isConnected)window.scrollTo(0,0);const yo=PIDT();if(RKB.pid!==yo){Object.assign(RKB,{d:null,pid:yo,t:0});try{const c=JSON.parse(lsGet('bcm-rk'));if(c.pid===yo)RKB.d=c.d}catch(e){}}
+  if(RKB.d&&RKB.d.sem!==monday(madrid().key))RKB.d=null;   // la de la semana pasada no se enseña
+  const aqui=()=>location.hash==='#bcm/ranking'&&RKB.pid===PIDT(),pinta=()=>{if(!aqui())return;const {sem,filas}=RKB.d,R=RANKING.filas(filas,sem),{corona}=RANKING.victorias(filas),X=new Map(filas.map(f=>[f.id,f.x||0]));
+    const html=`<div class="rkf"><h2 class="sr">Ranking semanal</h2>${R.length?'<div class="hd"><span></span><span></span><span>NETAS</span><span>RESP.</span></div>':''}
+  ${R.map((r,i)=>`<div class="r${i?'':' lead'}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===yo?' yo':''}${corona.has(r.id)?' crowned':''}"><span class="p"><b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n)}<b class="lv"><span class="sr">Nivel </span>${Cartas.nivel(X.get(r.id)).n}</b><span class="nm">${esc(r.n)}</span></span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp}</span></div>`).join('')||'<p class="empty">Todavía nadie ha respondido esta semana.</p>'}
+  </div><p class="note" style="text-align:center;margin-top:16px">Cuenta lo que haces en Hoy y en Test. Repetir una pregunta que ya acertaste no suma hasta pasados 21 días.</p>`;
+    if(RKB.html===html&&RKB.el?.isConnected)return;RKB.html=html;RK.clave='';app.innerHTML=html;RKB.el=app.firstElementChild};
   if(RKB.d)pinta();else app.innerHTML=esq('Cargando ranking…','rk');
   if(!FS?.bound){if(syncNote&&!RKB.d)falla('El ranking necesita conexión con la base de datos.');return}   // al terminar de conectar se vuelve a pintar esta pantalla
-  try{RKB.d=await testApi('/ranking?opo=bcm');bcmPon(RKB.d.filas.find(f=>f.id===PID)?.x);pinta();fotos().then(pinta)}catch(e){if(aqui()&&!RKB.d)falla(e.message)}
+  if(RKB.d&&Date.now()-RKB.t<3000)return;   // recién traído al conectar
+  try{const d=await testApi('/ranking?opo=bcm');if(RKB.pid!==PIDT())return;RKB.d=d;RKB.t=Date.now();lsSet('bcm-rk',JSON.stringify({pid:RKB.pid,d}));bcmPon(RKB.d.filas.find(f=>f.id===PID)?.x);pinta();fotos().then(pinta)}catch(e){if(aqui()&&!RKB.d)falla(e.message)}
   function falla(t){app.innerHTML=`<p class="empty" role="alert">${esc(t)}</p><button type="button" class="go">Volver a intentarlo</button>`;app.querySelector('.go').onclick=()=>FS?.bound?bcmRanking():location.reload()}}
 function drawRanking(){
   const now=madrid(),cur=monday(now.key);
@@ -3228,7 +3251,7 @@ const soyDueno=()=>{const p=PID||lsGet('pid');if(!p)return false;try{return (lsG
 function notaBtn(q){if(!q||!soyDueno())return '';QNOTA[q.id]=q;const id='q:'+q.id;return `<button type="button" class="nt-lapiz${NOTAS?.tiene(id)?' on':''}" data-nota="${id}" aria-label="Apuntar qué mejorar">${LAPIZ}</button>`}
 async function traeNotas(){if(NOTAS||traeNotas.va||!soyDueno())return;traeNotas.va=1;const clave='notas-'+(PID||lsGet('pid'));try{const m=await import('./notas.js?v='+APPV);
   NOTAS=m.crear({api:(r,d)=>servidorApi(r,d,'Las notas no responden ahora.'),aviso,esc,leer:()=>{try{return JSON.parse(lsGet(clave))}catch(e){return null}},guardar:x=>lsSet(clave,JSON.stringify(x)),
-    contexto:id=>{if(id.startsWith('c:'))return window.MonkeyTarjeta?.(id.slice(2));const q=QNOTA[id.slice(2)]||byId(+id.slice(2));return q?{ref:`Pregunta ${q.id} · ${q.t}`,ctx:[q.q,...(q.o||[]).map((o,i)=>'ABC'[i]+') '+o+(i===q.c?' ✓':''))].join('\n')}:null}})}catch(e){}traeNotas.va=0}
+    contexto:id=>{if(id.startsWith('c:'))return window.MonkeyTarjeta?.(id.slice(2));const q=QNOTA[id.slice(2)]||byId(+id.slice(2));return q?{ref:`Pregunta ${q.id} · ${q.t}`,ctx:[q.q,...(q.o||[]).map((o,i)=>'ABCD'[i]+') '+o+(i===q.c?' ✓':''))].join('\n')}:null}})}catch(e){}traeNotas.va=0}
 window.MonkeyNotas={boton:id=>soyDueno()?`<button type="button" class="nt-lapiz${NOTAS?.tiene('c:'+id)?' on':''}" data-nota="c:${id}" aria-label="Apuntar qué mejorar">${LAPIZ}</button>`:''};
 function bmBtn(id){if(byId(id)?.iv)return '';return notaBtn(byId(id))+`<button class="bm${guardada(id)?' on':''}" data-bm="${id}" aria-label="Guardar pregunta">${guardada(id)?'<span>Guardada</span>':''}${BMSVG}</button>`}
 function bmClick(bk,id){if(guardada(id)){confirmarQuitar(()=>{toggleGuardar(id);bk.classList.remove('on');bk.innerHTML=BMSVG;aviso('Quitada de Guardadas')});return}
@@ -3402,13 +3425,13 @@ let lastPend=null,lastHora=null;
 function recargarDatos(){return BANCO.refrescar().then(()=>suNuevo()&&sinBajar()?SOLUCIONES.traerHoy():0)}
 /* Se pide al servidor al cambiar la hora y mientras falte la pregunta de una hora ya abierta (16/12: con el reloj del dispositivo
    adelantado se pedía antes de tiempo, una sola vez, y había que recargar la página). */
-function repasaHora(){if(!BANK.length)return;const m=madrid(),hk=m.key+'-'+m.hour,cambia=lastHora!==null&&hk!==lastHora;lastHora=hk;if(invitado()){if(cambia&&!run&&enInicio())traeSuelto();return}if(cambia||sinBajar())recargarDatos().then(chkPend);else chkPend()}
+function repasaHora(){if(!BANK.length)return;const m=madrid(),hk=m.key+'-'+m.hour,cambia=lastHora!==null&&hk!==lastHora;lastHora=hk;if(invitado()){if(cambia&&!run&&enInicio())traeSuelto();else if(cambia&&enBcmHoy())bcmHoy();return}if(cambia||sinBajar())recargarDatos().then(chkPend);else chkPend()}
 setInterval(repasaHora,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)repasaHora()});
-function chkPend(){if(OPOID!=='madrid'||!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ&&!['#desempate','#practica','#test','#bcm/test','#duelo','#bcm/duelo','#open','#cambios','#manuales','#perfil'].includes(location.hash)&&!document.querySelector('.monkey-app:is([data-view=study],[data-view=card],[data-view=editor]),.mk-sheet-wrap,dialog[open],input:focus,textarea:focus'))showMaquina()/* nunca encima de quien estudia o escribe (22/12) */;const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
+function chkPend(){if(enBcmHoy()&&HB.d&&!bcmVale()&&navigator.onLine){bcmHoy();return}if(OPOID!=='madrid'||!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ&&!['#desempate','#practica','#test','#bcm/test','#duelo','#bcm/duelo','#open','#cambios','#manuales','#perfil'].includes(location.hash)&&!document.querySelector('.monkey-app:is([data-view=study],[data-view=card],[data-view=editor]),.mk-sheet-wrap,dialog[open],input:focus,textarea:focus'))showMaquina()/* nunca encima de quien estudia o escribe (22/12) */;const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
 homeBtn.onclick=()=>go(oposicion().inicio.slice(1));
 window.addEventListener('hashchange',render);
 document.getElementById('tabs').addEventListener('click',e=>{if(run&&!run.va&&e.target.closest('a[href="#inicio"]')){home.go=false;if(location.hash==='#inicio')render();return}   // con una pregunta abierta, «Hoy» vuelve a la portada; si no, la abriría otra vez
-  if(HB.q&&location.hash==='#bcm/hoy'&&e.target.closest('a[href="#bcm/hoy"]')){bcmHoy();return}
+  if(HB.q&&location.hash==='#bcm/hoy'&&e.target.closest('a[href="#bcm/hoy"]')){bcmHoy(true);return}
   if(e.target.closest('a[href="#tarjetas"]')&&location.hash==='#tarjetas'){const v=document.querySelector('.mk-lat');
     // En el ordenador, otro toque cierra o abre sus apartados (Pedro, 23/12). Estudiando no se ven, y en el móvil no están: lleva a la biblioteca.
     if(v&&(v.hidden||v.offsetParent)&&MQ_ANCHO.matches&&!document.querySelector('#app>.monkey-app[data-view="study"] .mk-card-area')){mueveLateral(()=>{v.hidden=!v.hidden});e.target.closest('a').setAttribute('aria-expanded',String(!v.hidden))}else window.MonkeyHome?.()}});
@@ -3416,7 +3439,7 @@ loadLocal();
 if(!S.start){S.start=madrid().key}
 try{NAME=localStorage.getItem(LS+'-nombre')||''}catch(e){}
 if(!lsGet('key'))NAME='';
-if(NAME){syncHeader();paintTabs();app.innerHTML=esq('Cargando…',{'#comunidad':'com','#bcm/comunidad':'com','#bcm/hoy':'hoy','#ranking':'rk','#bcm/ranking':'rk','#tarjetas':'mk','':'hoy','#inicio':'hoy','#hoy':'hoy'}[location.hash])}   // hasta el primer render(), la silueta de la sección abierta
+if(NAME){syncHeader();paintTabs();app.innerHTML=esq('Cargando…',{'#comunidad':'com','#bcm/comunidad':'com','#bcm/hoy':'hoy','#ranking':'rk','#bcm/ranking':'rk','#tarjetas':'mk','#bcm/monkey':'mk','':'hoy','#inicio':'hoy','#hoy':'hoy'}[location.hash])}   // hasta el primer render(), la silueta de la sección abierta
 fetch('laboratorio.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{LAB=d;if((/^#(repaso|inicio|hoy|$)/.test(location.hash)||!location.hash)&&NAME&&BANK.length&&!run)render()}).catch(()=>{});
 /* (3/12) Monkey no necesita las preguntas: si se abre directamente en #tarjetas se pinta ya, sin esperar a preguntas.json. */
 if((location.hash==='#tarjetas'||opoDeHash(location.hash.slice(1)))&&NAME&&lsGet('key')){try{render()}catch(e){}}

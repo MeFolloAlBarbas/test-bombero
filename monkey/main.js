@@ -38,6 +38,10 @@ const esDueno=(ctx=window.MonkeyContext?.()||{})=>{if(ctx.admin)return true;try{
 const alumno=(ctx=window.MonkeyContext?.()||{})=>{if(!esDueno(ctx))return false;try{return localStorage.getItem('mk-alumno')==='1';}catch{return false;}};
 const scopeAhora=()=>window.MonkeyContext?.()?.scope||'';
 const scopedUser=ctx=>`${ctx.scope?ctx.scope+'_':''}${alumno(ctx)?'alumno_':''}${ctx.pid||ctx.uid||'local'}`;
+// La nube de Cloudflare guarda aparte Madrid y la Comunidad de Madrid (24/12); Toledo y Asturias siguen en Firestore.
+const nubeDe=ctx=>{const n=window.MonkeyNube;return !n?null:!ctx.scope?n:ctx.scope==='bcm'?(ruta,datos)=>n('/bcm'+ruta,datos):null;};
+// Lo que se envía a una nube sale siempre de su colección: si entretanto se ha abierto la de otra oposición, no se envía nada.
+const suya=d=>({getDb:()=>d,getCache:()=>{if(d!==db)throw new Error('Ya está abierta otra colección.');return cacheEntera;}});
 const esc=globalThis.Texto.esc;
 const uid=()=>globalThis.crypto?.randomUUID?.()||`m-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const formatBytes=n=>{if(!Number.isFinite(n)||n<0)return '—';const units=['B','KB','MB','GB','TB'];let i=0,v=n;while(v>=1024&&i<units.length-1){v/=1024;i++;}return `${new Intl.NumberFormat('es-ES',{maximumFractionDigits:1}).format(v)} ${units[i]}`;};
@@ -775,7 +779,7 @@ async function nextTask(nota=null){currentCard=await sesion.siguiente(nota);reve
 // Mazos de la plataforma (monkey/plataforma.js): el texto llega por tandas. Se espera solo si falta el de la siguiente tarjeta; si a las
 // que vienen detrás les queda poco, se adelanta sin esperar.
 let trayendo=null;
-const apiMazos={mazos:()=>window.MonkeyMazos(scopeAhora()==='bcm'?'?opo=bcm':''),lista:sk=>window.MonkeyMazos('/lista?sk='+sk),tarjetas:(sk,ids)=>window.MonkeyMazos('/tarjetas',{sk,ids}),paquete:p=>window.MonkeyMazos.paquete(p)};
+const apiMazos={lista:sk=>window.MonkeyMazos('/lista?sk='+sk),tarjetas:(sk,ids)=>window.MonkeyMazos('/tarjetas',{sk,ids}),paquete:p=>window.MonkeyMazos.paquete(p)};
 // Si el servidor no responde (o ha llegado a su límite del día) se espera cada vez más, hasta 1 h, en vez de insistir con cada tarjeta.
 let pausaHasta=0,pausaN=0;const enPausa=()=>Date.now()<pausaHasta,sinPausa=()=>{pausaHasta=pausaN=0;},pausa=()=>{pausaHasta=Date.now()+Math.min(60,2**pausaN++)*6e4;};
 if(typeof addEventListener==='function')addEventListener('online',sinPausa);
@@ -814,19 +818,20 @@ const avisaMazos=t=>{mazosEstado=t;for(const e of root?.querySelectorAll('[data-
 let alDiaVa=null,deFondo=null;   // una sola a la vez; deFondo: la que va sin Monkey abierto
 function alDiaPlataforma(){if(alDiaVa)return alDiaVa;const p=alDiaVa=ponAlDia().finally(()=>{alDiaVa=deFondo=null;});if(!root)deFondo=p;return p;}
 // Sin Monkey abierto no hay sincronización: antes de cambiar mazos se trae lo estudiado en otros dispositivos. Si no, lo de una tarjeta que cambia de mazo se perdería.
-async function traeProgreso(ctx,deviceId){let bien=false;const s=createSync({getDb:()=>db,ctx:{...ctx,nube:window.MonkeyNube},deviceId,getCache:()=>cacheEntera,reload:loadCache,onStatus:x=>{bien=x==='ok';},onRemote:onRemoteChanges});
+async function traeProgreso(ctx,deviceId){let bien=false;const s=createSync({...suya(db),ctx:{...ctx,nube:nubeDe(ctx)},deviceId,reload:loadCache,onStatus:x=>{bien=x==='ok';},onRemote:onRemoteChanges});
   try{await s.start();if(!bien)throw new Error('No se ha podido traer el progreso.');await s.flushNow();}finally{s.stop();}}
 const enMazos=()=>view==='library'||view==='search';   // buscando tampoco se estudia nada: los mazos pueden seguir llegando
 async function ponAlDia(){clearTimeout(plataformaT);const r0=root,ctx=window.MonkeyContext?.()||{};if(!db||!window.MonkeyMazos||scopeAhora()&&scopeAhora()!=='bcm'||alumno())return;
-  const yo=todayKey()+'|'+window.MonkeyContext?.()?.pid;plataformaVez||=Date.now();try{if(localStorage.getItem(claveNo())===yo)return;}catch{}   // quien no tiene los mazos no gasta: se le pregunta una vez al día
+  const no=claveNo(),suApi={...apiMazos,mazos:()=>window.MonkeyMazos(ctx.scope==='bcm'?'?opo=bcm':'')};   // las de esta oposición, aunque se cambie a otra a mitad
+  const yo=todayKey()+'|'+window.MonkeyContext?.()?.pid;plataformaVez||=Date.now();try{if(localStorage.getItem(no)===yo)return;}catch{}   // quien no tiene los mazos no gasta: se le pregunta una vez al día
   const luego=()=>{plataformaT=setTimeout(()=>alDiaPlataforma().catch(()=>{}),root?60000:5000);};
-  if(!r0){if(!ctx.pid||ctx.scope||dbUser!==scopedUser(ctx)||!window.MonkeyNube||navigator.connection?.saveData)return;if(!ctx.fs)return luego();}
+  if(!r0){if(!ctx.pid||!nubeDe(ctx)||dbUser!==scopedUser(ctx)||navigator.connection?.saveData)return;if(!ctx.fs)return luego();}
   if(!enMazos()||busy||enPausa())return luego();
   plataformaVez=Date.now();let r;const d=db,device=(await getOne(d,'meta','deviceId'))?.value||'device';
-  try{let api=apiMazos;if(!r0){const m=await api.mazos(),P=await mazosPuestos(d);api={...api,mazos:async()=>m};if(m.mazos.some(x=>P[x.sk]?.huella!==x.huella)){await traeDatos(dbUser);await traeProgreso(ctx,device);}}
+  try{let api=suApi;if(!r0){const m=await api.mazos(),P=await mazosPuestos(d);api={...api,mazos:async()=>m};if(m.mazos.some(x=>P[x.sk]?.huella!==x.huella)){await traeDatos(dbUser);await traeProgreso(ctx,device);}}
     r=await ponerseAlDia(d,api,todasLasCartas(),{deviceId:device,turno:f=>withProfileLock(d,'maintenance',f),sigue:()=>d===db&&root===r0&&enMazos()&&!busy,paso:(i,n)=>avisaMazos(n>1?`Actualizando mazos: ${i} de ${n}`:'Actualizando mazos')});}
   catch(e){pausa();luego();if(d===db)avisaMazos(MAZOS_FALLO);throw e;}
-  if(d!==db)return;const {hechos,quedan,acceso,todo,fallo}=r;if(todo)try{localStorage.setItem('mk-dueno',window.MonkeyContext?.()?.pid||'');}catch{}if(!acceso){const antes=sinMazos();try{localStorage.setItem(claveNo(),yo);}catch{}if(!antes&&root&&view==='library')renderView();}
+  if(d!==db)return;const {hechos,quedan,acceso,todo,fallo}=r;if(todo)try{localStorage.setItem('mk-dueno',window.MonkeyContext?.()?.pid||'');}catch{}if(!acceso){const antes=sinMazos();try{localStorage.setItem(no,yo);}catch{}if(!antes&&root&&view==='library')renderView();}
   if((cache.cerrado||'')!==(acceso?'':'acceso')&&[...cache.plataforma||[]].some(k=>k!==cache.demo)){await loadCache();if(d!==db)return;arbol.rehacer();if(root&&view==='library')renderView();}
   // Si no ha llegado ninguno, es el servidor: se espera cada vez más. Si ha fallado uno suelto, se vuelve a probar al volver a la biblioteca o a la página.
   if(fallo)console.warn('[Monkey] mazos de la plataforma:',fallo);if(fallo&&!hechos.length)pausa();else sinPausa();if(quedan&&(!fallo||enPausa()))luego();
@@ -1481,9 +1486,8 @@ function startSyncWhenReady(){clearTimeout(syncWait);if(sync||!root)return;if(al
   if(!ctx.fs||!ctx.db||!ctx.pid||(dbUser&&dbUser!==scopedUser(ctx))){setSyncState(ctx.pid?'waiting':'off');syncWait=setTimeout(startSyncWhenReady,syncTries++<120?5000:60000);return;}
   (async()=>{await deFondo?.catch(()=>{});if(!root||sync)return;const deviceId=(await getOne(db,'meta','deviceId'))?.value||'device';if(abriendo)await abriendo.catch(()=>{});   // si ya se ha tocado «Estudiar», primero la tarjeta: sincronizar a la vez la retrasaba hasta 2 s (22/12)
     // 23/12: todos en la nube de Cloudflare (desde el 18/12, solo la cuenta de Pedro). Si no responde, se reintenta: nunca se vuelve a Firestore.
-    // Las otras oposiciones (scope) siguen en Firestore: el servidor aún no separa espacios.
-    const nube=!ctx.scope&&window.MonkeyNube||null;
-    sync=createSync({getDb:()=>db,ctx:nube?{...ctx,nube}:ctx,deviceId,getCache:()=>cacheEntera,reload:loadCache,onStatus:setSyncState,onRemote:onRemoteChanges});await sync.start();if(nube)historial.then(()=>cuadraHoy()).catch(e=>console.warn('[Monkey] comprobación con la nube:',e));})().catch(e=>{console.warn('[Monkey] sincronización:',e);setSyncState('error');}).then(()=>alDiaVa?.catch(()=>{})).then(()=>alDiaPlataforma()).catch(e=>console.warn('[Monkey] mazos de la plataforma:',e));}
+    const nube=nubeDe(ctx);
+    sync=createSync({...suya(db),ctx:nube?{...ctx,nube}:ctx,deviceId,reload:loadCache,onStatus:setSyncState,onRemote:onRemoteChanges});await sync.start();if(nube)historial.then(()=>cuadraHoy()).catch(e=>console.warn('[Monkey] comprobación con la nube:',e));})().catch(e=>{console.warn('[Monkey] sincronización:',e);setSyncState('error');}).then(()=>alDiaVa?.catch(()=>{})).then(()=>alDiaPlataforma()).catch(e=>console.warn('[Monkey] mazos de la plataforma:',e));}
 // Si tras sincronizar la nube tiene tarjetas estudiadas que aquí salen como nuevas (como el aviso de Anki cuando no cuadra), se pregunta.
 async function siNoCuadra(x){const n=x?.faltan||0;if(!n||!sync)return;
   const pick=await sheet({title:'Este dispositivo y la nube no cuadran',text:`En la nube hay ${n===1?'1 tarjeta estudiada':n+' tarjetas estudiadas'} que aquí ${n===1?'sale':'salen'} como ${n===1?'nueva':'nuevas'}.`,

@@ -39,7 +39,8 @@ test('CPEIS Toledo comparte el motor de Monkey con almacenamiento separado y sin
   assert.doesNotMatch(main,/if\(ctx\.scope\)\{setSyncState\('off'\);return;\}/,'Toledo ya no tiene el sync apagado');
   const sync=read('monkey/sync.js');
   assert.match(sync,/const seg=rutaSync\(ctx\);const base=fs\?fs\.doc\(fdb,\.\.\.seg\)/,'Toledo no escribe en el espacio de Madrid');
-  assert.match(read('monkey/main.js'),/const nube=!ctx\.scope&&window\.MonkeyNube\|\|null;/,'la nube de Cloudflare aún no separa espacios: solo Madrid');
+  {const nubeDe=new Function('window',/const nubeDe=.*/.exec(read('monkey/main.js'))[0]+'return nubeDe')({MonkeyNube:r=>r});
+    assert.equal(nubeDe({})('/envio'),'/envio');assert.equal(nubeDe({scope:'bcm'})('/envio'),'/bcm/envio','la Comunidad de Madrid, en su espacio');assert.equal(nubeDe({scope:'toledo'}),null,'Toledo sigue en Firestore');}
   assert.match(html,/FS\.fs\.setDoc\(terrRef\(\),doc\)/,'10/12: Territorio se guarda como Monkey, en Firebase');
   assert.match(html,/CompressionStream\('gzip'\)/,'comprimido');
   assert.match(html,/'monkey',PID,'opos','toledo','territorio','estado'/,'en el espacio de Toledo de cada uno');
