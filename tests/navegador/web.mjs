@@ -614,6 +614,15 @@ await paso('cualquiera manda una sugerencia desde la portada, y sin red no pierd
   await g.click('#bSug');assert.equal(await g.inputValue('.sug textarea'),'El botón no va');await g.click('.sug .sus-va');await g.waitForSelector('.sug',{state:'detached'});assert.equal(NT.sug.texto,'El botón no va');assert.match(NT.sug.ctx,/Versión \d+ · 390×844/);await foto('enviado');
   if(process.env.CAPTURA){await g.evaluate(()=>{document.documentElement.dataset.theme='light'});await foto('claro');await g.click('#bSug');await foto('hoja-claro');await g.click('.sus-x');await g.setViewportSize({width:1366,height:768});await g.waitForTimeout(400);await foto('pc');}
   sinErrores();await g.context().close();}});
+// Un mazo que junta dos temas (24/12): «Separar» los deja cada uno en el suyo, con lo de hoy detrás. Del 17/12 al 24/12 se cortaba a la mitad.
+await paso('separar un mazo que junta temas: uno por tema, y la lista de hoy sigue saliendo',async()=>{const d=await Dispositivo.abre('separar',{width:1280,height:800}),{g}=d;
+  await g.route(/monkey\/main\.js/,async r=>{const x=await r.fetch();return r.fulfill({response:x,body:await x.text()+'\nwindow.__cache=cache;'});});
+  await g.route('**/indice.json*',r=>r.fulfill({json:[['900001','Tema uno α',1],['900002','Tema dos α',2]].map(([id,mazo,n])=>({id,mazo,tema:'Bloque II - Tema '+n}))}));
+  assert.equal(await d.entra('1111'),'');await d.monkey();await d.importa();await d.estudia();await d.responde('good');await d.accion('library');
+  await g.evaluate(()=>{__cache.cards.filter(c=>!c.deletedAt).forEach((c,i)=>{c.sourceDeckId='90000'+(1+i%2)})});await d.accion('search');await d.accion('library');
+  await g.waitForSelector('[data-action=mezcla-si]');await d.accion('mezcla-si');await g.waitForFunction(()=>/un mazo por tema/.test(document.querySelector('.monkey-app').innerText)&&!document.querySelector('[data-action=mezcla-si]'));
+  const n=()=>g.evaluate(()=>{const M={};for(const c of __cache.cards)if(!c.deletedAt){const k=__cache.decks.find(x=>x.id===c.deckId).name;M[k]=(M[k]||0)+1}return M});assert.deepEqual(await n(),{'Tema uno α':15,'Tema dos α':15});
+  await d.accion('study-deck',await g.evaluate(()=>__cache.decks.find(x=>x.name==='Tema dos α').id));await d.responde('good');sinErrores();await g.context().close();});
 // Una versión nueva recarga al ocultar la pestaña, pero no con una tarjeta a medias (18/12: a Pedro se le recargó escribiendo una).
 await paso('Monkey se descarga entero antes de abrirlo',async()=>{const d=await Dispositivo.abre('adelanto',{width:390,height:844}),{g}=d,js=[];assert.equal(await d.entra('5555','Ada Prueba'),'');
   g.on('request',r=>{const u=new URL(r.url());if(/\/monkey\/[\w-]+\.js$/.test(u.pathname))js.push(u.pathname+u.search)});await g.reload();for(let n=-1,i=0;i<10&&(js.length<=20||js.length!==n);i++){n=js.length;await g.waitForTimeout(3000);}const antes=new Set(js);js.length=0;assert.ok(antes.size>20,'adelantados: '+antes.size);
