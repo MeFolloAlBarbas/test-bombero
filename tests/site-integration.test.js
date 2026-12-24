@@ -87,12 +87,14 @@ test('el único Service Worker conserva Firebase Messaging e incorpora los módu
 
 test('Monkey registra el mismo Service Worker existente para habilitar la caché offline',async()=>{const fs=await import('node:fs');const main=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8');const worker=fs.readFileSync(new URL('../firebase-messaging-sw.js',import.meta.url),'utf8');assert.match(main,/new URL\('\.\.\/firebase-messaging-sw\.js',import\.meta\.url\)/);assert.match(main,/serviceWorker\.register\(workerUrl/);assert.match(worker,/const APP_CACHE = 'tbm-app-shell-v15'/);assert.match(worker,/'monkey\/media-utils\.js'/);assert.match(worker,/notificationclick/);});
 
-test('las últimas búsquedas de Monkey no se mezclan entre oposiciones, ni si se cambia justo al buscar (24/12)',()=>{
+test('las últimas búsquedas de Monkey no se mezclan entre oposiciones, ni si se cambia justo al buscar, y se borran a las 48 h (24/12)',()=>{
   const main=read('monkey/main.js'),cod=main.match(/const claveBuscadas=[\s\S]*?\},1200\);\}/)[0],guarda={},luego=[];let opo='';
-  const M=new Function('scopeAhora','localStorage','setTimeout','clearTimeout','searchResults',`let searchQuery='';${cod};return {buscadas,busca(q){searchQuery=q;apuntaBusqueda()}}`)(()=>opo,{getItem:k=>guarda[k]??null,setItem:(k,v)=>{guarda[k]=v}},f=>luego.push(f),()=>{},[1]),pasa=()=>luego.splice(0).forEach(f=>f());
+  const M=new Function('scopeAhora','localStorage','setTimeout','clearTimeout','searchResults',`let searchQuery='';${cod};return {buscadas:()=>buscadas().map(x=>x.q),busca(q){searchQuery=q;apuntaBusqueda()}}`)(()=>opo,{getItem:k=>guarda[k]??null,setItem:(k,v)=>{guarda[k]=v}},f=>luego.push(f),()=>{},[1]),pasa=()=>luego.splice(0).forEach(f=>f());
   M.busca('bomba');pasa();M.busca('manguera');opo='bcm';pasa();   // se cambia de oposición antes de que se apunte
   assert.deepEqual(M.buscadas(),[]);M.busca('monóxido');pasa();assert.deepEqual(M.buscadas(),['monóxido']);
   opo='';assert.deepEqual(M.buscadas(),['manguera','bomba']);
+  const L=JSON.parse(guarda['mk-buscadas']);L[1].t-=48*36e5;guarda['mk-buscadas']=JSON.stringify([...L,'antigua sin fecha']);
+  assert.deepEqual(M.buscadas(),['manguera']);assert.equal(JSON.parse(guarda['mk-buscadas']).length,1,'las caducadas se borran, no solo se esconden');
 });
 test('Monkey va por apartados, los mismos en la fila del móvil y en el menú lateral, sin «Herramientas» (Pedro, 22/12)',()=>{
   const main=read('monkey/main.js'),lista=(t,n)=>[...new RegExp(`const ${n}=\\[(.*)\\];`).exec(t)[1].matchAll(/\['(\w+)'/g)].map(m=>m[1]);
