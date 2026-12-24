@@ -107,6 +107,16 @@ CREATE TABLE IF NOT EXISTS desistimientos (pid TEXT NOT NULL, t INTEGER NOT NULL
 -- Gastos del negocio para el 303 y el 130 (23/12/2026), en céntimos. Los apunta Pedro en el Panel; las comisiones de Stripe no van aquí: salen de Stripe.
 CREATE TABLE IF NOT EXISTS gastos (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, concepto TEXT NOT NULL, base INTEGER NOT NULL, iva INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS gastos_fecha ON gastos (fecha);
+-- Facturas de gasto con lo que piden los libros (24/12/2026). Sustituye a gastos: lo que hubiera pasa aquí y se quita de allí. tipo: 21, 10, 4, ue, fuera o no. fijo: el gasto repetido del que sale.
+CREATE TABLE IF NOT EXISTS facturas (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, concepto TEXT NOT NULL, proveedor TEXT NOT NULL DEFAULT '', nif TEXT NOT NULL DEFAULT '', numero TEXT NOT NULL DEFAULT '', tipo TEXT NOT NULL, base INTEGER NOT NULL, iva INTEGER NOT NULL, fijo INTEGER, UNIQUE (fijo, fecha));
+CREATE INDEX IF NOT EXISTS facturas_fecha ON facturas (fecha);
+CREATE INDEX IF NOT EXISTS facturas_numero ON facturas (numero, nif);
+INSERT INTO facturas (fecha, concepto, tipo, base, iva) SELECT fecha, concepto, CASE WHEN iva > 0 THEN '21' ELSE 'no' END, base, iva FROM gastos;
+DELETE FROM gastos;
+CREATE TABLE IF NOT EXISTS facturas_foto (id INTEGER PRIMARY KEY, tipo TEXT NOT NULL, datos TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS gastos_fijos (id INTEGER PRIMARY KEY AUTOINCREMENT, concepto TEXT NOT NULL, proveedor TEXT NOT NULL, nif TEXT NOT NULL, tipo TEXT NOT NULL, base INTEGER NOT NULL, iva INTEGER NOT NULL, dia INTEGER NOT NULL, ultimo TEXT NOT NULL);
+-- Lo ya hecho en Hacienda: modelos presentados (con su resultado) y trámites. Claves en hacienda-reglas.js.
+CREATE TABLE IF NOT EXISTS hac_hecho (clave TEXT PRIMARY KEY, valor TEXT NOT NULL, t INTEGER NOT NULL);
 -- Renovaciones que no se han podido cobrar (23/12/2026): ref = suscripción de Stripe; desde = cuándo empezó el mes sin pagar (ms). Se borra al cobrarse o al darse de baja.
 CREATE TABLE IF NOT EXISTS impagos (pid TEXT NOT NULL, ref TEXT NOT NULL, desde INTEGER NOT NULL, PRIMARY KEY (pid, ref));
 -- Quién ha pedido que se le avise cuando se abra la venta (23/12/2026). Sin precio cerrado ni compromiso.

@@ -10,7 +10,7 @@ const AHORA = Date.UTC(2026, 11, 18, 11), SECRETO = 'whsec_prueba';
 const sq = new DatabaseSync(':memory:'); sq.exec(fs.readFileSync(new URL('../servidor/schema.sql', import.meta.url), 'utf8'));
 const num = (s, a) => Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(m => m[1]))].map(n => [`?${n}`, a[n - 1]]));
 const prep = s => ({ s, a: [], bind(...a) { return { ...this, a }; }, _() { return sq.prepare(this.s); }, async all() { return { results: this._().all(num(this.s, this.a)) }; }, async first() { return this._().get(num(this.s, this.a)) ?? null; }, async run() { return this._().run(num(this.s, this.a)); } });
-const env = { DB: { prepare: prep }, STRIPE_SECRET: 'sk_test_x', STRIPE_WEBHOOK_SECRET: SECRETO };
+const env = { DB: { prepare: prep, async batch(L) { for (const x of L) await x.run(); } }, STRIPE_SECRET: 'sk_test_x', STRIPE_WEBHOOK_SECRET: SECRETO };
 
 // Firebase simulado: u1 tiene el perfil protegido con Google; u2 no.
 const par = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
@@ -130,52 +130,6 @@ test('preparar Stripe: no duplica precios ni la página de baja, y rehace el avi
   assert.deepEqual(Object.values(hechas.findLast(([m, r]) => m === 'POST' && r === 'webhook_endpoints')[2]).slice(1), EVENTOS);
   assert.equal(secreto, 'whsec_nuevo');
   const iva = hechas.find(([m, r]) => m === 'POST' && r === 'tax_rates')[2]; assert.equal(iva.percentage, '21'); assert.equal(iva.inclusive, 'true');
-});
-
-test('resumen para Hacienda: trimestre en hora de Madrid, IVA incluido y comisiones; solo el administrador', async () => {
-  const { inicioMesMadrid, sumar } = await import('../servidor/src/pago.js');
-  assert.equal(new Date(inicioMesMadrid(2026, 1)).toISOString(), '2025-12-31T23:00:00.000Z');
-  assert.equal(new Date(inicioMesMadrid(2026, 7)).toISOString(), '2026-06-30T22:00:00.000Z', 'en verano, +2');
-  assert.deepEqual(sumar([{ type: 'charge', amount: 1490, fee: 47 }, { type: 'charge', amount: 990, fee: 40 }, { type: 'refund', amount: -990, fee: 0 }, { type: 'stripe_fee', amount: -10, fee: 0 }]),
-    { cobrado: 2480, devuelto: 990, comisiones: 97, neto: 1490, base: 1231, iva: 259 });
-  assert.equal((await pide(2, '/hacienda?t=2026-4')).estado, 403, 'otro usuario no lo ve');
-  FB['admins/u1'] = { pid: 'p1' };
-  const de = s => Math.floor(Date.UTC(2026, ...s) / 1000), pedidas = [];
-  const fetch0 = globalThis.fetch;
-  globalThis.fetch = async (u, o) => { u = String(u); if (u.includes('/balance_transactions')) { const q = new URL(u).searchParams; pedidas.push(Object.fromEntries(q));
-    return Response.json(q.get('starting_after') ? { data: [{ id: 'b3', type: 'charge', amount: 790, fee: 37, created: de([11, 1]) }], has_more: false }
-      : { data: [{ id: 'b1', type: 'charge', amount: 1490, fee: 47, created: de([1, 10]) }, { id: 'b2', type: 'charge', amount: 990, fee: 40, created: de([10, 5]) }], has_more: true }); }
-    return fetch0(u, o); };
-  const r = await pide(1, '/hacienda?t=2026-4'); globalThis.fetch = fetch0; delete FB['admins/u1'];
-  assert.equal(r.trimestre.cobrado, 990 + 790, 'solo octubre-diciembre'); assert.equal(r.irpf.c01, 1231 + 1471, 'el año entero, para el 130');
-  assert.equal(pedidas[0]['created[gte]'], String(inicioMesMadrid(2026, 1) / 1000)); assert.equal(pedidas[1].starting_after, 'b2', 'sigue página a página');
-  assert.equal((await pide(1, '/hacienda?t=2026-5')).estado, 403, 'sin admin otra vez');
-});
-
-test('casillas del 303 y del 130: arrastran lo de los trimestres anteriores', async () => {
-  const { modelos } = await import('../servidor/src/pago.js');
-  const t1 = { base: 73860, iva: 15540, comisiones: 2820 }, G = [{ tri: 1, base: 26592, iva: 0 }, { tri: 1, base: 1380, iva: 0 }, { tri: 1, base: 1000, iva: 210 }];
-  const a = modelos([t1], G);   // el ejemplo de la maqueta que aprobó Pedro
-  assert.deepEqual(a.iva, { c07: 73860, c09: 15540, c28: 1000, c29: 210, c46: 15330, c78: 0, c71: 15330 });
-  assert.equal(a.irpf.c02, 33895); assert.equal(a.irpf.c03, 39965); assert.equal(a.irpf.c04, 7993); assert.equal(a.irpf.c19, -2007);
-  const b = modelos([t1, { base: 200000, iva: 42000, comisiones: 0 }], G).irpf;
-  assert.equal(b.c05, 7993, 'la casilla 07 de antes, aunque no se pagara'); assert.equal(b.c04, 45993); assert.equal(b.c15, 2007, 'lo negativo de antes'); assert.equal(b.c19, 45993 - 7993 - 10000 - 2007);
-  const c = modelos([{ base: 0, iva: 0, comisiones: 0 }, { base: 1000, iva: 210, comisiones: 0 }], [{ tri: 1, base: 1000, iva: 300 }]);
-  assert.equal(c.iva.c78, 210, 'solo hasta dejarlo a cero'); assert.equal(c.iva.c71, 0); assert.equal(c.irpf.c19, -10000);
-  assert.equal(modelos([{ base: 1e7, iva: 0, comisiones: 0 }], []).irpf.extra, 200000, 'tope de 2.000 €');
-});
-
-test('gastos: solo el administrador los apunta y los borra; separa el IVA y revisa los datos', async () => {
-  const g = { concepto: 'Dominio', fecha: '2026-11-03', total: 1210, iva: true };
-  assert.equal((await pide(1, '/gasto', g)).estado, 403);
-  FB['admins/u1'] = { pid: 'p1' };
-  for (const malo of [{ concepto: ' ' }, { fecha: '2026-02-30' }, { fecha: 'x' }, { total: 0 }, { total: 1.5 }, { total: '12' }]) assert.equal((await pide(1, '/gasto', { ...g, ...malo })).estado, 400, JSON.stringify(malo));
-  assert.equal((await pide(1, '/gasto', g)).ok, true); await pide(1, '/gasto', { ...g, concepto: 'De julio', fecha: '2026-07-31', iva: false });
-  const f0 = globalThis.fetch; globalThis.fetch = async (u, o) => String(u).includes('/balance_transactions') ? Response.json({ data: [], has_more: false }) : f0(u, o);
-  const r = await pide(1, '/hacienda?t=2026-4'); assert.deepEqual(r.gastos.map(x => [x.concepto, x.base, x.iva]), [['Dominio', 1000, 210]]); assert.equal(r.irpf.gastos, 2210, 'el año entero');
-  assert.equal((await pide(1, '/hacienda?t=2026-3')).irpf.gastos, 1210, 'el 31 de julio es del tercero');
-  await pide(1, '/gasto', { borrar: r.gastos[0].id }); assert.equal((await pide(1, '/hacienda?t=2026-4')).gastos.length, 0);
-  globalThis.fetch = f0; delete FB['admins/u1'];
 });
 
 test('cada oposición se paga aparte: contratar una no abre la otra, y desistir de una no corta la otra', async () => {

@@ -3,7 +3,7 @@ name: Servidor (Cloudflare)
 on:
   push:
     branches: [cloudflare-prueba, main]
-    paths: ['servidor/**', 'dia.js', 'cartas.js', 'ranking.js', 'test-reglas.js', 'temario/mazos/**', 'scripts/mazos-servidor.mjs', '.github/workflows/servidor.yml']
+    paths: ['servidor/**', 'dia.js', 'cartas.js', 'ranking.js', 'test-reglas.js', 'hacienda-reglas.js', 'temario/mazos/**', 'scripts/mazos-servidor.mjs', '.github/workflows/servidor.yml']
   workflow_dispatch:
     inputs:
       sin_tablas: { type: boolean, default: false, description: 'No tocar la base de datos (por ejemplo, con las lecturas del día agotadas)' }
