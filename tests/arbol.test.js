@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {crearArbol,ordenDeBases} from '../monkey/arbol.js';
+import {BLOQUES_BCM,crearArbol,ordenDeBases} from '../monkey/arbol.js';
 const monta=({decks,cards=[],plataforma=[],...cache},orden={},admin=false)=>{const a=crearArbol({cache:{decks,cards,plataforma:new Set(plataforma),...cache},admin:()=>admin});a.ponOrden(orden);a.rehacer();return a;};
 const ids=l=>l.map(d=>d.id);
 
@@ -44,3 +44,7 @@ test('separar un mazo que junta temas: cada tarjeta, al mazo de su .apkg, con la
   assert.deepEqual(r.mazos.map(m=>[m.id,m.name,m.parentId,m.extOf,m.extOn]),[['anki-deck:col:11','Once α','padre',undefined,undefined],['anki-deck:col:12','Doce α','padre',undefined,undefined],['anki-deck:col:112','Extensión de Doce α','padre','anki-deck:col:12',true]],'la extensión ya empezada queda enchufada');
   assert.deepEqual(r.tarjetas.map(([t,x])=>[t.id,x.deckId,x.movedDeckId]),[1,2,3].map((n,i)=>[`anki-card:col:${n}`,...Array(2).fill('anki-deck:col:'+['11','12','112'][i])]));
   assert.deepEqual([...r.nuevos],[['junto',['11','12','112'].map(n=>'anki-deck:col:'+n)]]);assert.equal(JSON.stringify([decks,cards]),antes);});
+test('la Comunidad de Madrid va por sus cuatro bloques',()=>{
+  const L=JSON.parse(fs.readFileSync(new URL('../temario/mazos/indice-bcm.json',import.meta.url),'utf8')).mazos,o=ordenDeBases(L);assert.deepEqual(BLOQUES_BCM.slice(1),['Legislación','Cuerpo','Fuego y edificios','Intervenciones']);
+  const cache={decks:L.map(m=>({id:'anki-deck:k:'+m.id,name:m.mazo.split('::').pop(),collectionId:'k'})),cards:L.map(m=>({deckId:'anki-deck:k:'+m.id})),plataforma:new Set(['k'])},a=crearArbol({cache,admin:()=>false,nombres:()=>BLOQUES_BCM});a.ponOrden(o);a.rehacer();
+  const B=a.bloques();assert.deepEqual(B.map(l=>l.length),[0,6,6,9,15],'los 35 temas y la extensión del 9');assert.deepEqual(B[3].map(a.numTema),[7,15,16,17,18,19,20,23,24]);assert.equal(a.bloqueDeAnki(L.find(m=>/Abejas/.test(m.mazo)).id),4);});

@@ -3026,7 +3026,7 @@ function drawRanking(){
 // Opciones descartadas: solo en memoria, para que sigan tachadas si la pantalla se vuelve a pintar.
 const DESC=new Set();
 const opDesc=(clave,texto,boton,letra)=>`<div class="opx">${boton}<button type="button" class="tx" data-x="${clave}" aria-pressed="${DESC.has(clave)}" aria-label="Descartar: ${esc(texto)}"><b aria-hidden="true">${letra}</b>${comSvg('<path d="M8.500 6 5 9.500 8.500 13"/><path d="M5 9.500h9a4.500 4.500 0 0 1 0 9h-3.500"/>').replace('stroke-width="2"','stroke-width="1.6"')}</button></div>`;
-app.addEventListener('click',e=>{const b=e.target.closest('.tx');if(!b)return;const k=b.dataset.x,on=!DESC.has(k);
+app.addEventListener('click',e=>{const b=e.target.closest('button.tx');if(!b)return;const k=b.dataset.x,on=!DESC.has(k);
   on?DESC.add(k):DESC.delete(k);b.setAttribute('aria-pressed',on);b.previousElementSibling.classList.toggle('des',on)});
 function start(mode,qs,ctx){const sab=mode==='dia'&&SAB.length&&qs[0]&&qs[0].o4?SAB[0]:null;run={mode,ctx,sab,qs:qs.map(q=>({q,ord:barajaFija(sab?[0,1,2,3]:[0,1,2],q.id+'|'+PID+'|'+(ctx&&ctx.k||''))})),i:0};homeBtn.hidden=true;show()}
 

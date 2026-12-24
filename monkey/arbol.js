@@ -4,7 +4,12 @@
 //
 // cache: las listas en memoria (decks, cards, plataforma, demo, mazosAparte). admin(): si es el administrador (y no está «como alumno»).
 
+import { EXAMENES } from '../test-reglas.js?v=1';
 export const BLOQUES = ['Monkey', 'Bomberil', 'Legislación', 'Edificaciones'];
+// Los de la Comunidad de Madrid (Pedro, 24/12: «los suyos propios con sentido», «que no haya tantos»): los siete de su Test, juntados en cuatro.
+const JUNTOS = { 'Legislación': ['Legislación'], 'Cuerpo': ['Cuerpo'], 'Fuego y edificios': ['Fuego', 'Edificación'], 'Intervenciones': ['Riesgos', 'Sanitario', 'Rescate'] };
+export const BLOQUES_BCM = ['Monkey', ...Object.keys(JUNTOS)];
+const bloqueBcm = Object.fromEntries(Object.values(JUNTOS).flatMap((B, i) => B.flatMap(b => Object.keys(EXAMENES.bcm.BLOQUES[b])).map(t => [parseInt(t), i + 1])));
 const SIN_TEMA = 1e6;
 
 const claveMazo = x => String(x || '').split('::').pop().trim().toLowerCase();
@@ -16,13 +21,13 @@ const aplana = nodos => nodos.flatMap(d => [d.id, ...aplana(d.children || [])]);
 
 // Tres bloques (Pedro, 16/12): Bomberil (el resto, con Teoría del Fuego primero), Legislación (bloque I y, al final, el Reglamento: II-29)
 // y Edificaciones (II-13 a II-15 desde las bases del 18/12/2026). Dentro de cada uno, el orden de las bases.
-// La posición es bloque*1000 + tema*2, y uno más la extensión; con ,5, el mazo es de dos temas seguidos (4 y 5). La Comunidad de Madrid (temas del 1 al 35,
-// en una sola lista) va desde 4000. Se busca por el nombre del mazo o, con «#» delante, por su número de Anki.
+// La posición es bloque*1000 + tema*2, y uno más la extensión; con ,5, el mazo es de dos temas seguidos (4 y 5). En la Comunidad de Madrid
+// (temas del 1 al 35), lo mismo con sus bloques. Se busca por el nombre del mazo o, con «#» delante, por su número de Anki.
 export function ordenDeBases(indice) {
   const o = {};
   for (const m of indice) {
     const ext = m.tipo === 'extension' ? 1 : 0, cm = /^Comunidad - Tema (\d+)/.exec(m.tema || '');
-    if (cm) { o[claveMazo(m.mazo)] = o['#' + m.id] = 4000 + cm[1] * 2 + ext; continue; }
+    if (cm) { o[claveMazo(m.mazo)] = o['#' + m.id] = bloqueBcm[+cm[1]] * 1000 + cm[1] * 2 + ext; continue; }
     const t = /^Bloque (I+) - Tema(s?) (\d+)/.exec(m.tema || '');
     if (!t) continue;
     const esp = t[1] === 'II', n = Number(t[3]), ley = !esp || n === 29, edif = esp && n >= 13 && n <= 15;
@@ -33,7 +38,7 @@ export function ordenDeBases(indice) {
   return o;
 }
 
-export function crearArbol({ cache, admin }) {
+export function crearArbol({ cache, admin, nombres = () => BLOQUES }) {
   let orden = {}, raices = [], temaCartas = new Map();   // temaCartas: tema de los mazos que solo se reconocen por sus tarjetas
 
   // ----- Temas -----
@@ -41,12 +46,9 @@ export function crearArbol({ cache, admin }) {
   function ponOrden(nuevo) { const otro = JSON.stringify(nuevo) !== JSON.stringify(orden); orden = nuevo; return otro; }
   const hayOrden = () => Object.keys(orden).length > 0;
   const posTema = d => orden[claveMazo(d.name)] ?? orden['#' + idMazo(d)] ?? temaCartas.get(d.id) ?? SIN_TEMA;
-  const deTema = d => posTema(d) >= 4000 && posTema(d) < SIN_TEMA;   // un tema de la Comunidad de Madrid
   const esPrincipal = d => posTema(d) < SIN_TEMA && posTema(d) % 2 < 1;
   const bloqueDe = d => Math.floor(posTema(d) / 1000);
-  // La puerta de un mazo por su número de Anki. La Comunidad de Madrid solo tiene puertas en la demo: leyes y organización, edificios y lo demás.
-  const LEYES = [1, 2, 3, 4, 5, 6, 8, 9], EDIFICIOS = [7, 23, 24, 31];
-  function bloqueDeAnki(id) { const p = orden['#' + id] ?? 0, n = Math.floor((p - 4000) / 2); return p < 4000 ? Math.floor(p / 1000) : LEYES.includes(n) ? 2 : EDIFICIOS.includes(n) ? 3 : 1; }
+  const bloqueDeAnki = id => Math.floor((orden['#' + id] ?? 0) / 1000);
   function numTema(d) { const p = posTema(d) % 1000, n = Math.floor(p / 2); return posTema(d) < SIN_TEMA ? (p % 1 ? `${n}-${n + 1}` : n) : '·'; }
   // El número ya va delante: si el nombre también lo lleva («20. ACS»), sobra.
   const nombreFila = d => sinAlfa(d.name).replace(/^(\d+)\.\s+(?=\S)/, (t, k) => k === String(numTema(d)) ? '' : t);
@@ -139,11 +141,11 @@ export function crearArbol({ cache, admin }) {
   // Colgado = lo da la plataforma o, en la cuenta de Pedro, es un mazo publicado (su número de Anki está en el índice) importado a mano.
   // La demo (Pedro, 18/12): 80 tarjetas del temario para quien aún no lo tiene. Va aparte, debajo de las puertas, y nunca entre sus mazos.
   const esDemo = d => !!cache.demo && d?.collectionId === cache.demo;
-  const enPuerta = d => posTema(d) < 4000 && (!!cache.plataforma?.has(d.collectionId) || admin() && orden['#' + idMazo(d)] != null);
+  const enPuerta = d => posTema(d) < SIN_TEMA && (!!cache.plataforma?.has(d.collectionId) || admin() && orden['#' + idMazo(d)] != null);
   /** Los mazos de arriba de cada bloque, como BLOQUES. El 0 son los de cada persona. */
   function bloques() {
     const con = new Set(); for (const c of cache.cards) if (!c.deletedAt) con.add(c.deckId);   // mazos con tarjetas: una pasada, no una por mazo
-    const B = BLOQUES.map(() => []), propios = B[0], tiene = d => enPuerta(d) || d.children.some(tiene);
+    const B = nombres().map(() => []), propios = B[0], tiene = d => enPuerta(d) || d.children.some(tiene);
     const mira = d => {
       if (!nodoVisible(d) || esDemo(d)) return;
       if (enPuerta(d)) B[bloqueDe(d)].push(d);
@@ -203,7 +205,7 @@ export function crearArbol({ cache, admin }) {
 
   return {
     get raices() { return raices; }, rehacer, enOrden, nodo, ponOrden, hayOrden,
-    posTema, deTema, numTema, nombreFila, bloqueDe, bloqueDeAnki, enPuerta, esDemo, bloques, sinTemario, nodoVisible,
+    posTema, numTema, nombreFila, bloqueDe, bloqueDeAnki, enPuerta, esDemo, bloques, sinTemario, nodoVisible,
     collectDesc, scopeCon, cartasDe, extDe, sinEnchufar, sugerencias, parDeTarjeta, mazosMezclados, separar,
   };
 }

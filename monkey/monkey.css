@@ -537,6 +537,7 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-b-total .mk-b-n{font-size:18px}
 .monkey-app .mk-b-ir{flex-basis:100%;min-height:54px;margin-top:20px;border-radius:14px;background:#2f6f73;color:#fff;font:600 18px var(--bt);text-transform:none;letter-spacing:0}
 .monkey-app .mk-puertas{display:grid;gap:12px}
+.monkey-app .mk-puertas.lisas{gap:10px}.monkey-app .mk-puertas.lisas .mk-puerta{min-height:78px}@media(min-width:640px){.monkey-app .mk-puertas.lisas{grid-template-columns:1fr 1fr}}   /* sin dibujo: los de la Comunidad de Madrid */
 /* Demo (18/12): el aviso de terminada, debajo de los contadores */
 .monkey-app .mk-demo p{flex-basis:100%;margin:14px 0 0;color:var(--mut);font-size:15px;line-height:1.35}
 .monkey-app .mk-puerta{display:flex;align-items:center;gap:16px;width:100%;min-height:104px;padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:var(--surf);color:var(--ink);box-shadow:none;text-align:left;text-transform:none;letter-spacing:0;cursor:pointer;transition:border-color .2s}
