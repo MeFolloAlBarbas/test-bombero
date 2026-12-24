@@ -784,7 +784,7 @@ html.hv-on{overflow:hidden}
 .rp-k #rpV{display:block;padding:14px 16px 0;border-radius:16px;color:var(--ink);text-decoration:none}.rp-k .t{display:grid;align-content:center;min-height:calc(104px*var(--k,1));padding:8px 0;font:400 19px/1.32 var(--bt)}
 .rp-k>.pie{display:flex;justify-content:space-between;padding:0 4px 4px}.rp-k>.pie button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--ink)}.rp-k>.pie svg{width:20px;height:20px}
 html,body{overflow-x:clip}
-/* Repaso: fallos, erratas, parecidos y normas con la misma forma, por temas. Se ve la pregunta; al tocarla, la respuesta. */
+/* Repaso: guardadas, erratas, parecidos y normas con la misma forma, por temas. Se ve la pregunta; al tocarla, la respuesta. */
 .rp{max-width:680px;margin:0 auto}
 .rp-vu{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:3;display:flex;align-items:center;gap:4px;width:fit-content;min-height:44px;box-sizing:border-box;margin-left:-8px;padding:0 16px 0 8px;border:1px solid var(--line);border-radius:22px;background:var(--surf);color:var(--ink);font:500 16px var(--bt);text-decoration:none}.rp-vu svg{width:22px;height:22px}
 .rp-f{display:flex;margin:10px 0 14px}
@@ -1231,7 +1231,7 @@ let PID='';
 // Entrar, cambiar PIN o nombre, proteger con Google y guardar el perfil en la nube: cuenta.js (probado en tests/cuenta.test.js).
 const CUENTA=Cuenta.crear({nube:()=>FS,local:{leer:lsGet,guardar:lsSet},progreso:{ver:()=>S,juntar:merge},soltar:rkDel,
   fuera:()=>{location.hash='';location.reload()},cambiada:()=>{pushRank.last=null;save()},
-  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(()=>miraTest().then(trasPago).then(()=>TEST?.refresca()));   /* al recargar en Test, la primera petición puede salir antes de estar conectado */setTimeout(mandaInv);setTimeout(estrenoDia);setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>traspasoDia().then(historiaDia).then(()=>{SOLUCIONES.traer()}));
+  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(()=>miraTest().then(trasPago).then(()=>TEST?.refresca()).then(ponDuelo));   /* al recargar en Test, la primera petición puede salir antes de estar conectado */setTimeout(mandaInv);setTimeout(estrenoDia);setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>traspasoDia().then(historiaDia).then(()=>{SOLUCIONES.traer()}));
   // La clasificación vive en rk/todo; ranking/{pid} solo hace falta que exista (lo usan las reglas): se escribe al cambiar de nombre o la primera vez.
   // Se espera a las dos escrituras: solo se marca enviado si llegaron de verdad.
   RANK={set:body=>{const {fs,db}=FS,tag=PID+'|'+NAME;const legacy=lsGet('rkdoc')===tag?Promise.resolve():fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME,...body}).then(()=>lsSet('rkdoc',tag));return Promise.all([rkSet(body),legacy]).then(()=>undefined)}}; if(BANK.length)pushRank();setTimeout(async()=>{await dspPopup();const w=()=>document.querySelector('.modal.dspm')?setTimeout(w,800):weeklyPopup();w()},1500);
@@ -1573,14 +1573,14 @@ new MutationObserver(M=>{const t=performance.now();for(const m of M)for(const n 
 }).observe(app,{childList:true});
 function paintTabs(){
   const h=location.hash||'#inicio';let cur='#inicio';
-  if(OPOID!=='madrid')cur=oposicion().nav.map(x=>x[0]).find(x=>(h==='#bcm/psico'?'#bcm/test':h)===x)||'';
+  if(OPOID!=='madrid')cur=oposicion().nav.map(x=>x[0]).find(x=>(/^#bcm\/(psico|duelo)$/.test(h)?'#bcm/test':h)===x)||'';
   else cur=h.startsWith('#tarjetas')?'#tarjetas':h.startsWith('#ranking')?'#ranking':h.startsWith('#admin')?'#perfil':h==='#perfil'||h==='#comunidad'||h==='#test'?h:'#inicio';
   const antes=document.querySelector('#tabs a[aria-current]');
   document.querySelectorAll('#tabs a,header a[href="#perfil"]').forEach(a=>a.getAttribute('href')===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));const ahora=document.querySelector('#tabs a[aria-current]');
   // Al cambiar de sección, la marca se desliza y el contenido entra por su lado. Con el dedo ya lo mueve el gesto.
   if(antes&&ahora&&antes!==ahora){desliza(antes,ahora,'::after');if(!app.style.transform&&!app.style.transition&&!quieta()&&app.animate)app.animate([{opacity:.3,transform:`translateX(${antes.compareDocumentPosition(ahora)&4?28:-28}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'})}
   // Repaso se abre desde la portada: entra por la derecha y, al volver, la portada por la izquierda.
-  const rp=h.startsWith('#repaso');if(antes===ahora&&paintTabs.rp!==undefined&&paintTabs.rp!==rp&&!quieta())app.animate?.([{opacity:.3,transform:`translateX(${rp?28:-28}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'});paintTabs.rp=rp;
+  const rp=h.startsWith('#repaso')||h==='#duelo';if(antes===ahora&&paintTabs.rp!==undefined&&paintTabs.rp!==rp&&!quieta())app.animate?.([{opacity:.3,transform:`translateX(${rp?28:-28}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'});paintTabs.rp=rp;
   ponLateral();
   const pf=document.querySelector('header a[href="#perfil"]');if(pf){pf.dataset.ini=inicial();pintaAro(pf)}
   document.body.classList.toggle('sin-cab',OPOID==='madrid'&&(cur!=='#inicio'||rp));
@@ -1698,6 +1698,7 @@ function bcmRender(h){
   if(h==='bcm/monkey'){window.scrollTo(0,0);toledoMonkey();return}
   if(h==='bcm/ranking'){bcmRanking();return}
   if(h==='bcm/comunidad'){comunidad();return}
+  if(h==='bcm/duelo'){duelo();return}
   if(h!=='bcm/test'&&h!=='bcm/psico'){try{history.replaceState(null,'','#bcm/test')}catch(e){}paintTabs()}
   test();
 }
@@ -1759,8 +1760,8 @@ function render(){
   if(!h.startsWith('ranking'))RK.vista=0;
   if(h!=='ranking')stopRanking();
   if(h!=='desempate'&&h!=='practica'&&DSPJ)dspStop();
-  if(h==='hoy'||h==='inicio'||!h)home();else if(h.startsWith('dia-'))day(h.slice(4));else if(h==='historial')history();else if(h==='tarjetas')monkeyVer();else if(h.startsWith('repaso'))repaso();else if(h==='ranking')ranking();else if(h==='comunidad')comunidad();else if(h==='test')test();else if(h==='cambios'||h==='manuales')paginaTemario();else if(h==='admin')admin();else if(h==='desempate')desempate();else if(h==='practica')practica();else home();
-  traeNotas();paintTabs();hdrChu();pintaLlama();if(h!=='desempate'&&h!=='practica'&&needTirada()&&h!=='test'&&!document.querySelector('dialog.prot'))showMaquina()
+  if(h==='hoy'||h==='inicio'||!h)home();else if(h.startsWith('dia-'))day(h.slice(4));else if(h==='historial')history();else if(h==='tarjetas')monkeyVer();else if(h.startsWith('repaso'))repaso();else if(h==='duelo')duelo();else if(h==='ranking')ranking();else if(h==='comunidad')comunidad();else if(h==='test')test();else if(h==='cambios'||h==='manuales')paginaTemario();else if(h==='admin')admin();else if(h==='desempate')desempate();else if(h==='practica')practica();else home();
+  traeNotas();paintTabs();hdrChu();pintaLlama();if(h!=='desempate'&&h!=='practica'&&needTirada()&&h!=='test'&&h!=='duelo'&&!document.querySelector('dialog.prot'))showMaquina()
 }
 function go(h){if(location.hash==='#'+h)render();else location.hash=h}
 
@@ -2159,12 +2160,12 @@ function home(){
   ${cuentaHtml(key,hour,nxt,sun)}
   ${(()=>{/* Tu nota (17/12): con la cuenta del ranking (netas sobre las preguntas ya abiertas de la semana), para que el corte coincida */const max=RANKING.maximo(monday(key));if(!(w&&w.resp)||!max)return '';const v=Math.max(0,w.neta)/max*10,es=x=>x.toFixed(2).replace('.',',');return `<div class="minota"><div class="mb" aria-hidden="true"><i style="width:${Math.min(100,v*10)}%"></i><u></u></div><p><span>Tu nota de la semana<b>${es(v)}</b></span><span>Corte<b>${es(7)}</b></span></p></div>`})()}
   <div class="hoy-n"><a class="cambios" href="#manuales"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14l2 2 4-4"/></svg><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small></a>${openLinea(key)}${invLinea()}</div>
-  ${repasoCarta(key)||`<div class="hoy-l">${repasoFila()}</div>`}
+  <div id="hoyR">${repasoHoy(key)}</div>
   <div id="dsp"></div>
   ${avisoUnico()}${SUGERIR}</div>
 ${syncNote?`<p class="note" style="margin:auto auto 0;padding-top:14px">${syncNote}</p>`:''}</div>`;
   bindTira();bindPush();bindComBar();document.getElementById('bSug').onclick=sugerir;{const b=document.getElementById('bInv');if(b)ataInv(b);miraInv()}
-  pintaDsp();cuentaTick();bindRepaso(key);
+  pintaDsp();cuentaTick();bindRepaso(key);ponDuelo();
   encajarHome();protVentana();
 }
 // Inicio sin barra de desplazamiento (10/12): si no cabe, se compacta poco a poco (--k de 1 a 0,45) hasta que quepa en la pantalla
@@ -2238,7 +2239,8 @@ function history(){
   app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>go('dia-'+b.dataset.k));
 }
 // ===== Tarjetas de estudio: cada fallo o pregunta en blanco se convierte en una tarjeta =====
-function tarjetasLista(){
+// todas: también lo fallado y lo dejado en blanco, para pasarlo al duelo la primera vez. Si no, solo las que ha guardado (Pedro, 24/12: los fallos, en el duelo).
+function tarjetasLista(todas){
   const vistos=new Set(),L=[];
   for(const k of Object.keys(S.daily).sort().reverse())for(const h of Object.keys(S.daily[k]).sort((a,b)=>b-a)){
     const d=S.daily[k][h],q=byId(d.id);if(!q||q.fuera||Dia.sinSolucion(q)||vistos.has(q.id))continue;   // fuera: ya no entra en el temario (bases del 18/12/2026)
@@ -2247,7 +2249,7 @@ function tarjetasLista(){
   const resp={};for(const k in S.daily)for(const h in S.daily[k]){const d=S.daily[k][h];resp[d.id]=d.wa!==undefined?d.wa:d.a}
   for(const id in S.guard||{}){const t=S.guard[id];if(t<=0||vistos.has(+id))continue;const q=byId(+id);if(!q||q.fuera||Dia.sinSolucion(q))continue;
     if(!(q.id in resp)&&pendienteHoyOFuturo(q.id))continue;vistos.add(q.id);L.push({q,tu:resp[q.id],t,g:true,nr:!(q.id in resp)})}
-  return L.filter(x=>x.g||!Progreso.aprendida(S.rep?.[x.q.id],x.t)).sort((a,b)=>b.t-a.t)}
+  return L.filter(x=>x.g||todas&&!Progreso.aprendida(S.rep?.[x.q.id],x.t)).sort((a,b)=>b.t-a.t)}
 function monkeyVer(){
   run=null;homeBtn.hidden=true;
   // Pulsar «Monkey» estando ya en Monkey lleva a su biblioteca (desde estudiar, configuración, estadísticas…).
@@ -2493,10 +2495,24 @@ async function panelHacienda(t){const el=document.getElementById('panHac');if(!e
     b.disabled=true;const f=$('hacF').value;try{await pagoApi('/gasto',{concepto:$('hacC').value,fecha:f,total:n,iva:$('hacI').checked});const tf=`${f.slice(0,4)}-${Math.ceil(f.slice(5,7)/3)}`;aviso('Gasto guardado.');panelHacienda(opts.includes(tf)?tf:t)}catch(x){aviso(x.message);b.disabled=false}};
   for(const b of el.querySelectorAll('[data-g]'))b.onclick=async()=>{if(!b.dataset.si){b.dataset.si=1;b.textContent='¿Seguro? Borrar';return}b.disabled=true;try{await pagoApi('/gasto',{borrar:+b.dataset.g});panelHacienda(t)}catch(x){aviso(x.message);b.disabled=false}}}
 // ===== Test (17/12): la pantalla está en test-pantalla.js; a quien tiene acceso se le descarga nada más cargar la web. =====
+// El duelo (24/12): los fallos de Hoy y de Test. Pantalla en duelo-pantalla.js, con los estilos de Test; una por persona y oposición.
+let duVa=null;const DUELOS={},dueloClave=()=>'duelo-'+(OPOID==='bcm'?'bcm-':'')+PIDT()+(OPOID!=='bcm'&&comoAlumno()?'-alumno':'');
+const traeDuelo=async()=>{if(!PIDT()||OPOID!=='madrid'&&OPOID!=='bcm')return null;const clave=dueloClave(),bcm=OPOID==='bcm',alu=!bcm&&comoAlumno();
+  const m=await(duVa||=Promise.all([import('./duelo-pantalla.js?v='+APPV),cssTest()]).then(x=>x[0]).catch(e=>{duVa=null;throw e}));
+  return DUELOS[clave]||=m.crear({app,esc,api:(r,d)=>testApi(r,{...d,...(bcm&&{opo:'bcm'}),...(alu&&{alumno:true})}),leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
+    nota:notaBtn,img:qimg,tuError,explCorta,temario:cuerpoTexto,hoy:()=>madrid().key,fallos:()=>bcm?[]:tarjetasLista(true).filter(x=>!x.nr).map(x=>x.q.id).slice(0,800),ruta:bcm?'#bcm/duelo':'#duelo',
+    de:()=>bcm?{ir:'#bcm/test',nombre:'Test'}:dueloDe==='#test'?{ir:'#test',nombre:'Test'}:{ir:'#inicio',nombre:'Hoy'},cambia:pintaDuelo})};
+const pintaDuelo=()=>{if(['','#inicio','#hoy'].includes(location.hash))pintaRepasoHoy();else TEST?.repinta?.()};
+// Lo que toca hoy: con la copia guardada sale al momento, y se pone al día por detrás.
+const ponDuelo=()=>{const nuevo=!DUELOS[dueloClave()];return traeDuelo().then(d=>{if(nuevo&&d)pintaDuelo();return d?.trae()}).catch(()=>{})};
+let dueloDe='#inicio';addEventListener('hashchange',e=>{if(/#(bcm\/)?duelo$/.test(location.hash))dueloDe=new URL(e.oldURL).hash},true);
+async function duelo(){run=null;homeBtn.hidden=true;try{const d=await traeDuelo();if(/#(bcm\/)?duelo$/.test(location.hash))d.abrir()}catch(e){location.hash=dueloDe||'#inicio';aviso('No se ha podido abrir. Comprueba tu conexión.')}}
 const testApi=(ruta,datos)=>servidorApi('/test'+ruta,datos,'Test no responde ahora.');
+// Los estilos de Test, que usan también el Open y el duelo: se piden una vez.
+let cssVa=null;const cssTest=()=>cssVa||=new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='test-pantalla.css?v='+APPV;l.onload=ok;l.onerror=()=>{l.remove();no(new Error())};document.head.appendChild(l)}).catch(e=>{cssVa=null;throw e});
 var TEST=null;const TESTS={};let ttVa=null;   // var: ponLateral puede mirarlo antes de llegar aquí
 // Los tres archivos a la vez: uno detrás de otro eran tres esperas de red. Si falla alguno, el siguiente intento empieza de cero.
-const traeTest=()=>ttVa||=Promise.all([import('./test-pantalla.js?v='+APPV),import('./test-reglas.js?v='+APPV),new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='test-pantalla.css?v='+APPV;l.onload=ok;l.onerror=()=>{l.remove();no(new Error())};document.head.appendChild(l)})]).then(x=>x[0]).catch(e=>{ttVa=null;throw e});
+const traeTest=()=>ttVa||=Promise.all([import('./test-pantalla.js?v='+APPV),import('./test-reglas.js?v='+APPV),cssTest()]).then(x=>x[0]).catch(e=>{ttVa=null;throw e});
 addEventListener('load',()=>setTimeout(()=>{if(conTest())traeTest().catch(()=>{})},800));
 // Acceso a Tarjetas y Test: lo decide el servidor y aquí se recuerda un día. Al pagar, desistir o cambiar la tarjeta se olvida y se vuelve a preguntar (23/12:
 // quien pagaba el mismo día en que ya se le había dicho que no se quedaba sin nada hasta el siguiente).
@@ -2525,15 +2541,15 @@ async function test(){const bcm=OPOID==='bcm',psi=bcm&&location.hash==='#bcm/psi
   if(!bcm&&PID&&soyDueno()&&!testSi()&&!comoAlumno()){app.innerHTML=esq('Abriendo Test…');await miraTest();if(location.hash!==aqui)return}
   TEST=TESTS[clave]||null;   // una por oposición, y el alumno con la suya: no pisa la que el dueño tenga a medias
   if(!TEST){app.innerHTML=esq('Abriendo Test…');
-    try{const m=await traeTest();TEST=TESTS[clave]||=m.crear({app,esc,...(bcm&&{opo:op,ruta:aqui,otra:k=>{TT_AP=k;location.hash=k==='psi'?'#bcm/psico':'#bcm/test'}}),api:bcm?(ruta,datos)=>testApi(datos?ruta:ruta+'?opo='+op,datos&&{...datos,opo:op}):testApi,nota:notaBtn,expl,explCorta,tuError,temario:cuerpoTexto,hoy:()=>madrid().key,img:qimg,desc:opDesc,tachada:c=>DESC.has(c),aviso,leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
+    try{const m=await traeTest();TEST=TESTS[clave]||=m.crear({app,esc,...(bcm&&{opo:op,ruta:aqui,otra:k=>{TT_AP=k;location.hash=k==='psi'?'#bcm/psico':'#bcm/test'}}),api:bcm?(ruta,datos)=>testApi(datos?ruta:ruta+'?opo='+op,datos&&{...datos,opo:op}):testApi,nota:notaBtn,expl,explCorta,tuError,duelo:()=>psi?null:DUELOS[dueloClave()],img:qimg,desc:opDesc,tachada:c=>DESC.has(c),aviso,leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
         premia:(id,x,desde)=>{if(bcm||(S.test||{})[id])return;const antes=cartasHay()?miNivel():null;S.test={...S.test,[id]:x};save();if(desde)subeNivel(antes,desde);else paintTabs()},
         ...(bcm?{acceso:()=>true}:{acceso:()=>testSi()&&!comoAlumno(),alumno:comoAlumno,dejaAlumno:()=>{try{localStorage.removeItem('mk-alumno')}catch(e){}resetMonkey();render()}}),pagar:abreSus,lateral:k=>{ponLateral();window.MkLateral(k)},
         sinAcceso:()=>{if(bcm){setOpo('madrid');return}lsSet('test-si','');syncHeader();if(location.hash==='#test'){if(conTest())TEST.abrir(true);else{go('inicio');aviso('Ya no tienes acceso a Test')}}}})}
     catch(e){if(location.hash===aqui){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir Test.</p><button type="button" class="go" id="ttOtra">Volver a intentarlo</button>';document.getElementById('ttOtra').onclick=test}return}}
-  if(location.hash!==aqui)return;const otra=!!TT_DE&&TT_DE!==clave,k=TT_AP;TT_DE=clave;TT_AP='';TEST.abrir(otra);if(k&&k!=='psi'&&!psi)TEST.apartado(k)}
+  if(location.hash!==aqui)return;const otra=!!TT_DE&&TT_DE!==clave,k=TT_AP;TT_DE=clave;TT_AP='';TEST.abrir(otra);if(k&&k!=='psi'&&!psi)TEST.apartado(k);if(!psi)ponDuelo()}
 // ===== Open (18/12): examen gratis el último sábado de cada mes. Pantalla en open-pantalla.js, con los estilos de Test; servidor en servidor/src/open.js. =====
 let OPEN=null,opVa=null;
-const traeOpen=()=>opVa||=Promise.all([import('./open-pantalla.js?v='+APPV),document.querySelector('link[href^="test-pantalla.css"]')||new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='test-pantalla.css?v='+APPV;l.onload=ok;l.onerror=()=>{l.remove();no(new Error())};document.head.appendChild(l)})]).then(x=>x[0]).catch(e=>{opVa=null;throw e});
+const traeOpen=()=>opVa||=Promise.all([import('./open-pantalla.js?v='+APPV),cssTest()]).then(x=>x[0]).catch(e=>{opVa=null;throw e});
 addEventListener('pointerover',e=>{if(e.target.closest?.('a[href="#open"]'))traeOpen().catch(()=>{})},{passive:true});   // al pasar por el enlace ya se va trayendo la pantalla
 // Temario (Pedro, 23/12): una tarjeta en Hoy con los manuales y lo que cambia; dentro se elige. Se abre dentro de la web, como el Open. El texto está
 // en un solo sitio, manuales.html y cambios-temario.html, que siguen valiendo como páginas sueltas para quien tenga el enlace.
@@ -3025,13 +3041,13 @@ function normasDe(q){
   for(const k of Object.keys(M))if(Object.keys(M).some(x=>x.startsWith(k+'-')))delete M[k];
   return M;
 }
-// ===== Repaso (22/12): fallos, erratas, parecidos y normas en una sola lista, por temas. Se abre desde la portada de Hoy. =====
+// ===== Repaso (22/12): guardadas, erratas, parecidos y normas en una sola lista, por temas. Se abre desde la portada de Hoy. =====
 // Cada una: c (clase), id, tema, t (lo que se ve) y ver() (lo que sale al tocarla; se pinta entonces, para no bajar imágenes de más).
-const REPASO=[['tj','Fallos','Fallo'],['err','Erratas','Errata'],['par','Parecidos','Parecidos'],['nor','Normas','Norma']],RP={c:'',ab:new Set(),tm:new Map()};
+const REPASO=[['tj','Guardadas','Guardada'],['err','Erratas','Errata'],['par','Parecidos','Parecidos'],['nor','Normas','Norma']],RP={c:'',ab:new Set(),tm:new Map()};
 const FLE='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
 const rpBien=x=>`<p class="bien"><b aria-hidden="true">✓</b><span>${x}</span></p>`;
 const verFallo=x=>{const q=x.q,mal=!x.nr&&x.tu!==q.c;
-  const caja=(mal?tuError(q,x.tu):'')+rpBien(esc(q.ta||OT(q,q.c)));return qimg(q)+caja+explCorta(q,q.c)+(x.g||soyDueno()?`<div class="rp-a">${x.g?`<button type="button" data-quita="${q.id}">Quitar de Fallos</button>`:''}${notaBtn(q)}</div>`:'')};
+  const caja=(mal?tuError(q,x.tu):'')+rpBien(esc(q.ta||OT(q,q.c)));return qimg(q)+caja+explCorta(q,q.c)+(x.g||soyDueno()?`<div class="rp-a">${x.g?`<button type="button" data-quita="${q.id}">Quitar de Guardadas</button>`:''}${notaBtn(q)}</div>`:'')};
 const verErrata=e=>rpBien(e.real)+`<p class="pie">${esc(e.m)}${e.p?`, pág. ${esc(String(e.p).replace(/[\[\]]/g,''))}`:''}${e.f?`<br>Fuente: ${esc(e.f)}`:/^https?:\/\//.test(e.fuente||'')?`<br>Fuente: <a href="${esc(e.fuente)}" target="_blank" rel="noopener">${esc(new URL(e.fuente).hostname.replace(/^www\./,''))}</a>`:''}</p>`;
 const verPareja=p=>`<div class="rp-p"><span>${esc(p.ad)}</span><span>${esc(p.bd)}</span></div>${rpBien(p.clave)}`;
 // Lo que se ve sin tocar, con la forma de cada clase (Pedro, 23/12): lo tuyo o lo del manual (.e) se tacha al abrirla.
@@ -3056,7 +3072,7 @@ function repasoLista(){
     repasoLista.L=L;repasoLista.falta=falta}
   return [...tarjetasLista().map(x=>({c:'tj',id:'q:'+x.q.id,tema:x.q.t,t:caraFallo(x),img:!!qimg(x.q),ver:()=>verFallo(x)})),...repasoLista.L];
 }
-const repasoFila=()=>`<a href="#repaso"><span>Repaso<small>Tus fallos, erratas, parecidos y normas</small></span><small>${repasoLista().length||''}</small>${FLE}</a>`;
+const repasoFila=()=>`<a href="#repaso"><span>Repaso<small>Erratas, parecidos, normas y lo que guardas</small></span><small>${repasoLista().length||''}</small>${FLE}</a>`;
 // Una de Repaso en la portada, en un orden distinto cada día. Las que llevan imagen, solo en la lista: aquí no caben.
 // Las cortas primero (Pedro, 23/12: «las largas hacen que quede todo feo»); las largas, en medio: hacia delante o hacia atrás, se ven antes todas las cortas.
 const rpCorta=x=>x.t.replace(/<[^>]*>/g,'').length<=75;
@@ -3064,6 +3080,9 @@ function repasoUna(key){const T=barajaFija(repasoLista().filter(x=>!x.img),key+P
 function repasoCarta(key){const c=repasoUna(key);if(!c)return '';const {x}=c;
   return `<section class="rp-k" id="rpK" aria-label="Repaso"><a id="rpV" href="#repaso"><p class="mut"><span>${esc(x.tema)}</span><span>${REPASO.find(r=>r[0]===x.c)[2]}</span></p><span class="t">${x.t}</span></a>${c.n>1?`
   <div class="pie"><button type="button" data-d="-1" aria-label="Anterior">${FLE.replace('m9 18 6-6-6-6','m15 18-6-6 6-6')}</button><button type="button" data-d="1" aria-label="Siguiente">${FLE}</button></div>`:''}</section>`}
+// En la portada, el duelo si toca; si no, una de Repaso.
+const repasoHoy=key=>DUELOS[dueloClave()]?.tarjeta()||repasoCarta(key)||`<div class="hoy-l">${repasoFila()}</div>`;
+function pintaRepasoHoy(){const e=document.getElementById('hoyR');if(!e)return;const {key}=madrid();e.innerHTML=repasoHoy(key);bindRepaso(key);encajarHome()}
 function bindRepaso(key){const k=document.getElementById('rpK');if(!k)return;const pon=q=>{k.outerHTML=repasoCarta(key);bindRepaso(key);document.querySelector('#rpK '+q)?.focus({preventScroll:true})};
   k.querySelector('#rpV').onclick=()=>{const {x}=repasoUna(key);RP.c=x.c;RP.tm=new Map([[x.tema,true]]);RP.ab=new Set([x.id]);RP.ir=x.id};   // entra en Repaso con esa ya abierta, y solo esa
   k.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{RP.k=(RP.k||0)+ +b.dataset.d;pon(`[data-d="${b.dataset.d}"]`)})}
@@ -3076,13 +3095,13 @@ function repaso(){
   const temas=[...G].sort((a,b)=>orden(a[0])-orden(b[0])),abre=t=>RP.tm.get(t)??L.length<=25,F=repasoLista.falta,falta=F[RP.c]||0;   // con muchas, los temas salen cerrados
   app.innerHTML=`<div class="rp"><a class="rp-vu" href="#inicio">${FLE.replace('m9 18 6-6-6-6','m15 18-6-6 6-6')}Hoy</a><h2 class="sr">Repaso</h2>
   <div class="rp-f" role="group" aria-label="Qué ver">${REPASO.map(([c,t])=>`<button type="button" data-c="${c}" aria-pressed="${c===RP.c}"><small>${T.filter(x=>x.c===c).length}</small> ${t}</button>`).join('')}</div>
-  ${temas.map(([t,X])=>`<details class="rp-t" data-t="${esc(t)}"${abre(t)?' open':''}><summary>${esc(t)}<small>${X.length}</small>${FLE.replace('m9 18 6-6-6-6','m6 9 6 6 6-6')}</summary>${X.map(x=>`<details class="rp-i" data-i="${L.indexOf(x)}"${RP.ab.has(x.id)?' open':''}><summary><span>${x.t}</span></summary><div class="rp-c">${RP.ab.has(x.id)?x.ver():''}</div></details>`).join('')}</details>`).join('')||`<p class="rp-m">${RP.c==='tj'?'Aquí irán las que falles, dejes en blanco o guardes.':'Irán saliendo con las preguntas que respondas.'}</p>`}
+  ${temas.map(([t,X])=>`<details class="rp-t" data-t="${esc(t)}"${abre(t)?' open':''}><summary>${esc(t)}<small>${X.length}</small>${FLE.replace('m9 18 6-6-6-6','m6 9 6 6 6-6')}</summary>${X.map(x=>`<details class="rp-i" data-i="${L.indexOf(x)}"${RP.ab.has(x.id)?' open':''}><summary><span>${x.t}</span></summary><div class="rp-c">${RP.ab.has(x.id)?x.ver():''}</div></details>`).join('')}</details>`).join('')||`<p class="rp-m">${RP.c==='tj'?'Aquí irán las preguntas que guardes con el marcador.':'Irán saliendo con las preguntas que respondas.'}</p>`}
   ${falta&&L.length?`<p class="rp-m">${falta} más por descubrir</p>`:''}</div>`;
   app.querySelector('.rp-f').onclick=e=>{const b=e.target.closest('button');if(b){RP.c=b.dataset.c;RP.tm.clear();repaso();app.querySelector('.rp-f [aria-pressed=true]').focus({preventScroll:true})}};
   if(RP.ir){app.querySelector(`.rp-i[data-i="${L.findIndex(x=>x.id===RP.ir)}"]`)?.scrollIntoView();RP.ir=''}
   const rp=app.querySelector('.rp');
   rp.addEventListener('toggle',e=>{const d=e.target;if(d.matches('.rp-t'))RP.tm.set(d.dataset.t,d.open);else if(d.matches('.rp-i')){const x=L[d.dataset.i],c=d.querySelector('.rp-c');d.open?RP.ab.add(x.id):RP.ab.delete(x.id);if(d.open&&!c.firstChild)c.innerHTML=x.ver()}},true);
-  rp.addEventListener('click',e=>{const b=e.target.closest('[data-quita]');if(b)confirmarQuitar(()=>{toggleGuardar(+b.dataset.quita);aviso('Quitada de Fallos');repaso()})});
+  rp.addEventListener('click',e=>{const b=e.target.closest('[data-quita]');if(b)confirmarQuitar(()=>{toggleGuardar(+b.dataset.quita);aviso('Quitada de Guardadas');repaso()})});
 }
 function alertaPanel(t){const m=document.getElementById('amsg');if(m){m.style.color='var(--kot)';m.textContent=t}}
 // ===== preguntas guardadas en tus tarjetas =====
@@ -3096,13 +3115,13 @@ async function traeNotas(){if(NOTAS||traeNotas.va||!soyDueno())return;traeNotas.
     contexto:id=>{if(id.startsWith('c:'))return window.MonkeyTarjeta?.(id.slice(2));const q=QNOTA[id.slice(2)]||byId(+id.slice(2));return q?{ref:`Pregunta ${q.id} · ${q.t}`,ctx:[q.q,...(q.o||[]).map((o,i)=>'ABC'[i]+') '+o+(i===q.c?' ✓':''))].join('\n')}:null}})}catch(e){}traeNotas.va=0}
 window.MonkeyNotas={boton:id=>soyDueno()?`<button type="button" class="nt-lapiz${NOTAS?.tiene('c:'+id)?' on':''}" data-nota="c:${id}" aria-label="Apuntar qué mejorar">${LAPIZ}</button>`:''};
 function bmBtn(id){return notaBtn(byId(id))+`<button class="bm${guardada(id)?' on':''}" data-bm="${id}" aria-label="Guardar pregunta">${guardada(id)?'<span>Guardada</span>':''}${BMSVG}</button>`}
-function bmClick(bk,id){if(guardada(id)){confirmarQuitar(()=>{toggleGuardar(id);bk.classList.remove('on');bk.innerHTML=BMSVG;aviso('Quitada de Fallos')});return}const on=toggleGuardar(id);bk.classList.toggle('on',on);bk.innerHTML=(on?'<span>Guardada</span>':'')+BMSVG;if(on){bk.classList.remove('pop');void bk.offsetWidth;bk.classList.add('pop')}aviso(on?'Guardada en Fallos':'Quitada de Fallos')}
+function bmClick(bk,id){if(guardada(id)){confirmarQuitar(()=>{toggleGuardar(id);bk.classList.remove('on');bk.innerHTML=BMSVG;aviso('Quitada de Guardadas')});return}const on=toggleGuardar(id);bk.classList.toggle('on',on);bk.innerHTML=(on?'<span>Guardada</span>':'')+BMSVG;if(on){bk.classList.remove('pop');void bk.offsetWidth;bk.classList.add('pop')}aviso(on?'Guardada en Repaso':'Quitada de Guardadas')}
 function guardada(id){return ((S.guard||{})[id]||0)>0}
 function toggleGuardar(id){S.guard=S.guard||{};const on=!guardada(id);S.guard[id]=on?Date.now():-Date.now();save();return on}
 // Las ventanas emergentes se cierran también con el botón «atrás» del móvil
 function cierraConAtras(ov,alCerrar){window.history.pushState({md:1},'');const pop=()=>{window.removeEventListener('popstate',pop);if(ov.isConnected){ov.remove();alCerrar&&alCerrar()}};window.addEventListener('popstate',pop);
   return ()=>{if(!ov.isConnected)return;ov.remove();window.removeEventListener('popstate',pop);alCerrar&&alCerrar();if(window.history.state&&window.history.state.md)window.history.back()}}
-const confirmarQuitar=si=>confirmar(si,'¿Quitar esta pregunta de Fallos?','Mantener','Quitar');
+const confirmarQuitar=si=>confirmar(si,'¿Quitar esta pregunta de Guardadas?','Mantener','Quitar');
 function confirmar(si,texto,no,ok){const ov=document.createElement('div');ov.className='modal';
   ov.innerHTML=`<div class="mbox cq"><p class="cq-t">${texto}</p><div class="cq-b"><button class="btn sec" id="cqNo">${no}</button><button class="btn cq-si" id="cqSi">${ok}</button></div></div>`;
   document.body.appendChild(ov);const fin=cierraConAtras(ov);ov.onclick=e=>{if(e.target===ov)fin()};ov.querySelector('#cqNo').onclick=fin;ov.querySelector('#cqSi').onclick=()=>{fin();si()}}
@@ -3284,7 +3303,7 @@ function recargarDatos(){return BANCO.refrescar().then(()=>suNuevo()&&sinBajar()
    adelantado se pedía antes de tiempo, una sola vez, y había que recargar la página). */
 function repasaHora(){if(!BANK.length)return;const m=madrid(),hk=m.key+'-'+m.hour,cambia=lastHora!==null&&hk!==lastHora;lastHora=hk;if(cambia||sinBajar())recargarDatos().then(chkPend);else chkPend()}
 setInterval(repasaHora,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)repasaHora()});
-function chkPend(){if(OPOID!=='madrid'||!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ&&!['#desempate','#practica','#test','#bcm/test','#open','#cambios','#manuales','#perfil'].includes(location.hash)&&!document.querySelector('.monkey-app:is([data-view=study],[data-view=card],[data-view=editor]),.mk-sheet-wrap,dialog[open],input:focus,textarea:focus'))showMaquina()/* nunca encima de quien estudia o escribe (22/12) */;const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
+function chkPend(){if(OPOID!=='madrid'||!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ&&!['#desempate','#practica','#test','#bcm/test','#duelo','#bcm/duelo','#open','#cambios','#manuales','#perfil'].includes(location.hash)&&!document.querySelector('.monkey-app:is([data-view=study],[data-view=card],[data-view=editor]),.mk-sheet-wrap,dialog[open],input:focus,textarea:focus'))showMaquina()/* nunca encima de quien estudia o escribe (22/12) */;const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
 homeBtn.onclick=()=>go(oposicion().inicio.slice(1));
 window.addEventListener('hashchange',render);
 document.getElementById('tabs').addEventListener('click',e=>{if(run&&!run.va&&e.target.closest('a[href="#inicio"]')){home.go=false;if(location.hash==='#inicio')render();return}   // con una pregunta abierta, «Hoy» vuelve a la portada; si no, la abriría otra vez

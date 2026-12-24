@@ -2,9 +2,9 @@
 // y recuerda qué ha visto cada uno. Las de Hoy que aún no han salido, y la reserva para Hoy, no se dan nunca.
 import { Fallo, quien } from './persona.js';
 import { acceso, darAcceso, impago, apuntaDemo } from './acceso.js';
-import { TEMAS, EXAMENES, CUANTAS, temaDe, reservada, CUANTAS_RAP, CUANTAS_DEMO, elegir, corregir, puntua } from '../../test-reglas.js';
+import { TEMAS, EXAMENES, DUELO, DUELO_GRATIS, CUANTAS, temaDe, reservada, CUANTAS_RAP, CUANTAS_DEMO, elegir, corregir, puntua } from '../../test-reglas.js';
 import { TEMA, RAP } from './demo.js';
-import { duHoy, duRepaso, duAcaba, atenderDuelo } from './duelo.js';
+import { duRepaso, duAcaba, atenderDuelo } from './duelo.js';
 import { lunes } from './comunidad.js';
 export const TOPE_RAP = 600;   // rápidas al día por persona
 export const TOPE = 300;   // preguntas al día por persona: estudiar cabe de sobra; llevarse el banco entero, no
@@ -90,12 +90,12 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       await apuntaDemo(db, y.pid, 'test', fecha);
       return responder({ preguntas });
     }
-    // El duelo de la demo: los fallos viven en el navegador; aquí solo se da lo que hace falta para verlos.
-    if (req.method === 'POST' && ruta === '/duelo' && b.demo) return responder(await atenderDuelo(ruta, b, env, y, 'madrid', fecha, await porTemaDe(env, fecha, ahora), limpia, DEMO));
     if (req.method === 'POST' && ruta === '/texto') return responder(await texto(env, y, b.id, fecha, ahora));
     // La Comunidad de Madrid (opo: 'bcm') y su psicotécnico ('psi') están ocultos: solo los abre el dueño (Pedro, 23/12/2026).
     const pide = req.method === 'POST' ? b.opo : url.searchParams.get('opo'), opo = pide === 'bcm' || pide === 'psi' ? pide : 'madrid', examen = EXAMENES[opo], cual = t => (opo === 'madrid' ? t : opo + '-' + t);
     const { dueno, puede: tiene } = await acceso(db, y, 'test', ahora, ruta === ''), puede = opo === 'madrid' ? tiene : dueno;
+    // El duelo es para todos: sale también en Hoy. Quien no paga (ni Test ni Tarjetas), uno al día. alumno: el dueño, viéndolo como quien no paga.
+    if (req.method === 'POST' && ruta.startsWith('/duelo') && opo === 'madrid') return responder(await atenderDuelo(ruta, b, env, y, opo, fecha, await porTemaDe(env, fecha, ahora), limpia, !b.alumno && (tiene || (await acceso(db, y, 'mazos', ahora)).puede) ? DUELO : DUELO_GRATIS, DEMO));
     const sinPagar = req.method === 'GET' && ruta === '' ? { impago: await impago(db, y.pid) } : {};   // la web lo mira aquí una vez al día, tenga o no Test
     if (req.method === 'GET' && ruta === '' && !puede) return responder({ acceso: false, ...sinPagar });
     if (!puede) throw new Fallo(403, 'No tienes acceso a Test.');
@@ -104,7 +104,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
     if (req.method === 'GET' && ruta === '') {
       const [v, { tema }, g, antes] = await Promise.all([vistas(), porTemaDe(env, fecha, ahora), db.prepare('SELECT j FROM rap_vistas WHERE pid = ?1').bind(y.pid).first(), db.prepare("SELECT dia, n, ok, ko FROM test_tandas WHERE pid = ?1 AND tipo = ?2 AND ok IS NOT NULL ORDER BY id DESC LIMIT 5").bind(y.pid, cual('sim')).all()]);
       const suma = (v, ok) => { const r = {}; for (const id in v) { const t = tema.get(+id); if (t) { const x = r[t] ||= [0, 0]; x[0] += ok(v[id]); x[1]++; } } return r; };
-      return responder({ acceso: true, temas: suma(v, x => x[0]), rap: suma(JSON.parse(g?.j || '{}'), x => x), antes: antes.results, ...await duHoy(db, y, opo, fecha, tema), ...sinPagar });
+      return responder({ acceso: true, temas: suma(v, x => x[0]), rap: suma(JSON.parse(g?.j || '{}'), x => x), antes: antes.results, ...sinPagar });
     }
     // Ranking de la Comunidad de Madrid: no tiene Hoy, así que sale de su Test. Cada fallo resta un tercio, como en el examen, y repetir una acertada hace
     // menos de 21 días no suma (puntuan). Va con la forma de ranking.js: esta semana y la pasada, para la corona.
@@ -140,7 +140,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       if (g) [, du] = await Promise.all([db.prepare('INSERT INTO test_vistas (pid, j) VALUES (?1, ?2) ON CONFLICT (pid) DO UPDATE SET j = json_patch(test_vistas.j, excluded.j)').bind(y.pid, JSON.stringify(nuevas)).run(), f.tipo.startsWith('psi-') ? {} : duAcaba(db, y, f.tipo.startsWith('bcm-') ? 'bcm' : 'madrid', fecha, (await porTemaDe(env, fecha, ahora)).ap, ids, a, c)]);   // el psicotécnico no tiene temario que leer
       return responder({ dia: fecha, puntuan, respondidas: ok + ko, ...du });
     }
-    if (ruta.startsWith('/duelo')) return responder(await atenderDuelo(ruta, b, env, y, opo, fecha, await porTemaDe(env, fecha, ahora), limpia));
+    if (ruta.startsWith('/duelo')) return responder(await atenderDuelo(ruta, b, env, y, opo, fecha, await porTemaDe(env, fecha, ahora), limpia, DUELO));
     // Rápidas: primero las nuevas, después las falladas y al final las acertadas; con peor («Lo que peor llevas»), las falladas delante. Las guardadas para Hoy son del desempate hasta que se juega su semana.
     if (ruta === '/rapidas') {
       const temas = [...new Set(Array.isArray(b.temas) ? b.temas : [])];

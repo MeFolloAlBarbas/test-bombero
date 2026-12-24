@@ -164,24 +164,43 @@ test('ver en el temario: quien paga, en todas; quien no, en todas hasta el 1 de 
 test('servidor, el duelo: los fallos de una tanda se leen, se preguntan al día siguiente con otra del apartado y se cierran',async()=>{
   for(const t of ['test_duelo','test_vistas','test_tandas','licencias'])sq.exec(`DELETE FROM ${t}`);sq.exec("INSERT INTO test_acceso VALUES ('p2',1) ON CONFLICT DO NOTHING");
   const T=AHORA+200*DIA,todas=sq.prepare("SELECT id FROM preguntas WHERE json_extract(j,'$.t')='NRBQ' AND id<900000").all().map(x=>x.id).filter(x=>!reservada({id:x})),D=()=>JSON.parse(sq.prepare("SELECT j FROM test_duelo WHERE pid='p2' AND opo='madrid'").get()?.j||'{}'),mal=(n)=>r=>r.preguntas.map((q,i)=>i<n?(q.c+1)%3:q.c);
-  const e=(t,n=10)=>pide(2,'/empezar',{tipo:'tema',temas:['NRBQ'],n},t);assert.equal((await pide(2,'','',T)).duelo,undefined,'sin fallos no viaja nada');
+  const e=(t,n=10)=>pide(2,'/empezar',{tipo:'tema',temas:['NRBQ'],n},t);const toca=async(t,n=2,x={})=>{const d=await pide(n,'/duelo',x,t);return {preg:d.preguntas.map(x=>x.k),leer:d.parejas.map(x=>x.k)}};assert.deepEqual(await toca(T),{preg:[],leer:[]},'sin fallos no hay nada');
   const r=await e(T),F=ids(r),otras=todas.filter(x=>!F.includes(x)),G=F.slice(0,7).map((x,i)=>i<6?[x,otras[i]]:[x]);sq.exec('DELETE FROM apartados');sq.prepare('INSERT INTO apartados VALUES (?,?)').run('00',JSON.stringify(G.filter(g=>g.length>1)));
   for(const x of F)sq.prepare('INSERT OR REPLACE INTO textos VALUES (?,?)').run(x,JSON.stringify(['Art. '+x,'','Ley X','{Uno}.',0]));
   const otro=T+36e5;assert.equal((await pide(2,'/acabar',{id:r.id,a:mal(7)(r)},otro)).cerrados,undefined);assert.equal(Object.keys(D()).length,7);
-  const h=(await pide(2,'','',otro)).duelo;assert.equal(h.leer.length,5);assert.deepEqual(h.preg,[]);
+  const h=await toca(otro);assert.equal(h.leer.length,5);assert.deepEqual(h.preg,[]);
   const c=await pide(2,'/duelo',{},otro);assert.equal(c.parejas.length,5);const p=c.parejas[0],q0=r.preguntas.find(q=>q.id===p.k);assert.equal(p.m,(q0.c+1)%3);assert.equal(p.n,'Ley X, art. '+p.k);assert.equal(p.x[3],'{Uno}.');assert.ok(!('src' in p.v)&&!('o4' in p.v));
-  await pide(2,'/duelo/leer',{ids:h.leer.map(Number)},otro);assert.equal((await pide(2,'','',otro)).duelo,undefined,'cinco al día: las otras dos esperan');
+  await pide(2,'/duelo/leer',{ids:h.leer},otro);assert.deepEqual(await toca(otro),{preg:[],leer:[]},'cinco al día: las otras dos esperan');
   await pide(2,'/duelo/responde',{k:p.k,id:p.k,o:q0.c},otro);assert.equal(Object.keys(D()).length,7,'el mismo día no se puede cerrar');
   const M=otro+DIA,m=await pide(2,'/duelo',{},M);assert.equal(m.preguntas.length,5);assert.equal(m.parejas.length,2);
   for(const x of m.preguntas){const g=G.find(g=>g[0]===x.k);if(g?.[1])assert.equal(x.q.id,g[1],'otra del mismo apartado');else assert.equal(x.q.id,x.k,'si no hay otra, la misma')}
   const [u,v]=m.preguntas.filter(x=>x.q.id!==x.k);await pide(2,'/duelo/responde',{k:u.k,id:u.q.id,o:u.q.c},M);assert.ok(!(u.k in D()));
   const o=(v.q.c+1)%3;await pide(2,'/duelo/responde',{k:v.k,id:v.q.id,o},M);await pide(2,'/duelo/responde',{k:v.k,id:v.q.id,o},M);assert.ok(!(v.k in D()));assert.deepEqual(D()[v.q.id].slice(0,2),[o,2],'fallada otra vez: repetida, y enviarla dos veces no la cuenta dos');
   const vis=JSON.parse(sq.prepare("SELECT j FROM test_vistas WHERE pid='p2'").get().j);assert.equal(vis[u.q.id][0],1);assert.equal(vis[v.q.id][0],0);assert.equal(vis[v.q.id][2],0);
-  assert.ok(!(await pide(2,'','',M)).duelo.leer.includes(String(v.q.id)),'vuelve otro día');assert.ok((await pide(2,'','',M+DIA)).duelo.leer.includes(String(v.q.id)));
+  assert.ok(!(await toca(M)).leer.includes(v.q.id),'vuelve otro día');assert.ok((await toca(M+DIA)).leer.includes(v.q.id));
   for(const x of [{k:u.k,id:999999,o:0},{k:u.k,id:u.k,o:9},{k:'1',id:1,o:0},{}])await pide(2,'/duelo/responde',x,M,400);await pide(2,'/duelo/leer',{ids:[1,2,3,4,5,6]},M,400);
   // Dos días después, una de cada cuatro es del apartado de un fallo sin leer; acertarla lo cierra
   const S=M+DIA,pend=Object.keys(D()).filter(k=>!D()[k][3]&&+k!==v.q.id&&G.find(g=>g[0]===+k)?.[1]);if(pend.length){const s=await e(S,20),her=G.find(g=>g[0]===+pend[0])[1];assert.ok(ids(s).includes(her));assert.ok((await pide(2,'/acabar',{id:s.id,a:mal(0)(s)},S)).cerrados.includes('Ley X, art. '+pend[0]));}
-  // Sin acceso, el de la demo: solo con las de la demo y sin apuntar nada
-  const d=TEMA.EPI.slice(0,2),antes=sq.prepare('SELECT COUNT(*) AS n FROM test_duelo').get().n;sq.exec("DELETE FROM test_acceso WHERE pid='p1'");await pide(1,'/duelo',{},T,403);const w=await pide(1,'/duelo',{demo:true,preg:[d[0]],leer:[d[1]]},T);assert.equal(w.preguntas.length,1);assert.equal(w.parejas[0].k,d[1]);
-  await pide(1,'/duelo',{demo:true,preg:[],leer:[1]},T,400);await pide(1,'/duelo',{demo:true},T,400);assert.equal(sq.prepare('SELECT COUNT(*) AS n FROM test_duelo').get().n,antes);
+});
+test('servidor, el duelo de quien no paga: uno al día, con los fallos de Hoy y los de la demo',async()=>{
+  for(const t of ['test_duelo','test_vistas','dia_resp','licencias','apartados','test_acceso','maz_acceso'])sq.exec(`DELETE FROM ${t}`);
+  const T=AHORA+300*DIA,f=t=>new Date(t).toISOString().slice(0,10),Q=TEMA.EPI.slice(1,8),c=id=>JSON.parse(sq.prepare('SELECT j FROM preguntas WHERE id=?').get(id).j).c,mal=id=>(c(id)+1)%3,D=()=>JSON.parse(sq.prepare("SELECT j FROM test_duelo WHERE pid='p1' AND opo='madrid'").get()?.j||'{}');
+  const resp=(t,h,id,a,wa=null)=>sq.prepare('INSERT INTO dia_resp (pid,dia,hora,id,a,wa,t) VALUES (?,?,?,?,?,?,0)').run('p1',f(t),h,id,a,wa);
+  // Antes: una fallada, una en blanco, una salvada con el escudo, una acertada y una que ya había quitado de Fallos. La de hoy espera a mañana.
+  resp(T-3*DIA,9,Q[0],mal(Q[0]));resp(T-3*DIA,10,Q[1],null);resp(T-3*DIA,11,Q[2],null,mal(Q[2]));resp(T-2*DIA,9,Q[3],c(Q[3]));resp(T-2*DIA,10,Q[4],mal(Q[4]));resp(T,9,Q[5],mal(Q[5]));
+  let d=await pide(1,'/duelo',{fallos:[Q[0],Q[1],Q[2]]},T);assert.deepEqual(Object.keys(D()).map(Number).sort(),[Q[0],Q[1],Q[2]].sort());assert.equal(D()[Q[1]][0],-1,'en blanco');assert.equal(D()[Q[2]][0],mal(Q[2]),'la que marcó, aunque la salvara el escudo');
+  assert.equal(d.parejas.length,1,'una al día');assert.equal(d.preguntas.length,0);
+  await pide(1,'/duelo/leer',{ids:[Q[0],Q[1],Q[2]]},T);assert.equal(Object.values(D()).filter(e=>e[3]).length,1,'aunque pida leer más');assert.equal((await pide(1,'/duelo',{},T)).parejas.length,0);
+  // Al día siguiente entra la de hoy. Una pregunta y otra pareja
+  const M=T+DIA;d=await pide(1,'/duelo',{},M);assert.ok(Q[5] in D());assert.equal(d.preguntas.length,1);assert.equal(d.parejas.length,1);
+  // Aunque tuviera más leídas (dejó de pagar), solo responde una
+  const otra=Object.keys(D()).find(k=>!D()[k][3]);sq.prepare("UPDATE test_duelo SET j=json_set(j,'$.\"'||?||'\"[3]',1) WHERE pid='p1' AND opo='madrid'").run(otra);const p=d.preguntas[0];
+  await pide(1,'/duelo/responde',{k:p.k,id:p.q.id,o:p.q.c},M);assert.ok(!(p.k in D()));assert.equal((await pide(1,'/duelo',{},M)).preguntas.length,0);await pide(1,'/duelo/responde',{k:+otra,id:+otra,o:c(+otra)},M,400);assert.ok(otra in D());assert.equal((await pide(1,'/duelo',{},M+DIA)).preguntas.length,1,'mañana, otra');
+  // Acertar en Hoy otra del mismo apartado lo cierra
+  const k=Object.keys(D()).map(Number).find(x=>x!==+otra);sq.prepare('INSERT INTO apartados VALUES (?,?)').run('00',JSON.stringify([[k,Q[6]]]));resp(M+DIA,9,Q[6],c(Q[6]));await pide(1,'/duelo',{},M+30*DIA);assert.ok(!(k in D()));
+  // La demo apunta sus fallos; con otras preguntas, no
+  const e=TEMA.PRL.slice(0,2);await pide(1,'/duelo/demo',{ids:e,a:[mal(e[0]),c(e[1])]},M+30*DIA);assert.ok(e[0] in D()&&!(e[1] in D()));await pide(1,'/duelo/demo',{ids:[1],a:[0]},M+30*DIA,400);await pide(1,'/duelo/demo',{ids:e,a:[0]},M+30*DIA,400);
+  // Quien paga Tarjetas tiene las cinco; el dueño, viéndolo como alumno, una
+  sq.exec("DELETE FROM test_duelo");for(const x of TEMA.NRBQ.slice(0,7))await pide(1,'/duelo/demo',{ids:[x],a:[mal(x)]},M);assert.equal((await pide(1,'/duelo',{},M)).parejas.length,1);sq.exec("INSERT INTO maz_acceso VALUES ('p1',1)");assert.equal((await pide(1,'/duelo',{},M)).parejas.length,5);assert.equal((await pide(1,'/duelo',{alumno:true},M)).parejas.length,1);
+  for(const t of ['test_duelo','dia_resp','maz_acceso'])sq.exec(`DELETE FROM ${t}`);
 });

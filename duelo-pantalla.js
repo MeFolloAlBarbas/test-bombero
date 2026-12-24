@@ -1,0 +1,49 @@
+// El duelo (Pedro, 24/12/2026): los fallos de Hoy y de Test, de cinco en cinco (quien no paga, uno). Un día se compara lo que marcó con lo correcto; al
+// siguiente se pregunta otra cosa del mismo apartado del temario. Qué toca lo dice el servidor (servidor/src/duelo.js). Sale en la portada de Hoy y en
+// Test, y se abre en su propia dirección (#duelo). Usa las piezas de test-pantalla.css; las suyas son .du-*.
+const L='ABCD',svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`,X=svg('<path d="M6 6l12 12M18 6 6 18"/>'),IZ=svg('<path d="m15 6-6 6 6 6"/>');
+const BARRA='<svg class="du-l" viewBox="0 0 70 150" aria-hidden="true"><path pathLength="1" d="M68 2 2 148"/></svg>',limpio=t=>t.trim().replace(/\.$/,'');
+// Lo que marcó y lo correcto. Si la dejó en blanco (m: -1), una de las falsas: en la portada solo se pregunta cuál de las dos es.
+const par=x=>[x.v.o[x.m]??x.o4??x.v.o.find((_,o)=>o!==x.v.c),x.v.o[x.v.c]].map(limpio);
+// El mayor tamaño de letra con el que caben los dos textos en w píxeles de ancho y al de alto.
+const talla=(T,w,al,s,min)=>{const n=Math.max(...T.map(t=>t.length)),p=Math.max(...T.join(' ').split(/\s+/).map(t=>t.length));while(s>=min&&!(p*s*.52<=w&&Math.ceil(n*s*.5/w)*s*1.05<=al))s--;return s<min?0:s};
+
+// h: lo que pone index.html → app, api(ruta,datos), leer(), guardar(x), esc, nota(q), img(q), tuError(q,o), explCorta(q,o), temario(cuerpo), hoy(), fallos() (los que tenía en
+//   Fallos, para la primera vez), ruta (su dirección), de() (de dónde se ha abierto: {ir, nombre}), cambia() (hay algo nuevo que pintar en la portada)
+export function crear(h){
+  const {app,esc}=h,$=s=>app.querySelector(s),aqui=()=>location.hash===h.ruta;let DU=null,pidiendo=null,otra=null;   // otra: ha cambiado algo mientras se pedía
+  // M: dia, preguntas y parejas, lo de hoy · t: cuándo se pidió · cola: lo que falta por enviar
+  const M=h.leer(),guarda=()=>h.guardar(M),dia=()=>Math.round(Date.parse(h.hoy()+'T00:00:00Z')/864e5);
+  // Se pide una vez al día, al cambiar algo (ya) o pasados diez minutos, por si se ha hecho en otro dispositivo.
+  async function trae(ya){if(pidiendo){otra||=ya;return}if(DU||!ya&&!M.cola?.length&&M.dia===h.hoy()&&Date.now()-M.t<6e5)return;pidiendo=1;
+    try{await envia();if(!M.cola?.length){const antes=JSON.stringify([M.preguntas,M.parejas]),r=await h.api('/duelo',M.dia?{}:{fallos:h.fallos()});if(!DU){Object.assign(M,r,{t:Date.now()});guarda();if(JSON.stringify([M.preguntas,M.parejas])!==antes)h.cambia()}}}catch(e){}pidiendo=null;if(otra){otra=null;return trae(true)}}
+  // Lo leído y lo respondido se guarda aquí y se envía; sin conexión, sale al volver.
+  function manda(ruta,datos){(M.cola||=[]).push([ruta,datos]);guarda();return envia()}
+  async function envia(){if(envia.va)return envia.va;return envia.va=(async()=>{while(M.cola?.length){try{await h.api(...M.cola[0])}catch(e){if(e.estado!==400&&e.estado!==404)break}M.cola.shift();guarda()}})().finally(()=>{envia.va=null})}
+  function tarjeta(){if(M.dia!==h.hoy())return '';const pr=M.preguntas,L=pr.length?pr:M.parejas,n=L.length;if(!n)return '';
+    // En grande, la pareja más corta. El orden cambia y no dice cuál es la buena.
+    const x=L.reduce((a,b)=>Math.max(...par(b).map(t=>t.length))<Math.max(...par(a).map(t=>t.length))?b:a),T=par(x);if((x.k+dia())%2)T.reverse();const s=talla(['¿'+T[0],T[1]+'?'],172,92,57,17)||16,hace=dia()-x.leida;
+    return `<a href="${h.ruta}" class="du-p" style="--s:${s}"><span class="du-a">¿${esc(T[0])}</span>${BARRA}<span class="du-b">${esc(T[1])}?</span><span class="du-pie"><span>${pr.length?(hace===1?'Lo leíste ayer':`Lo leíste hace ${hace} días`):n===1?(x.m<0?'La dejaste en blanco':'Lo has confundido'):n===2?'Y otra que confundes':`Y otras ${n-1} que confundes`}</span><span>${Math.max(1,Math.ceil(pr.length*.4+M.parejas.length*.5))} min</span></span></a>`}
+  const cab=n=>`<div class="tt-rt"><button type="button" id="duX" aria-label="Salir">${X}</button><b aria-label="${DU.i+1} de ${n}">${DU.i+1} <span>/ ${n}</span></b><span></span></div>`;
+  const fuera=()=>{location.hash=h.de().ir};
+  function pinta(quieta){if(!DU){if(M.dia!==h.hoy()||!M.preguntas.length&&!M.parejas.length)return fuera();DU={preg:M.preguntas,leer:M.parejas,i:0,ya:null,v:{},paso:M.preguntas.length?'preg':'leer'}}
+    const {paso,i}=DU,y=scrollY,vuelve='Volver a '+h.de().nombre;let html,si=()=>{};
+    if(paso==='preg'){const x=DU.preg[i],q=x.q,n=DU.preg.length,ya=DU.ya!==null;DU.ord||=q.o.map((_,k)=>k).sort(()=>Math.random()-.5);
+      html=`${cab(n)}<div class="tt-rp" aria-hidden="true"><i style="transform:scaleX(${(i+ya)/n})"></i></div><div class="tt-en"><p class="enun">${esc(q.q)}${h.nota(q)}</p></div>${h.img(q)}<div class="tt-op" id="duOp">${DU.ord.map((o,k)=>`<button type="button" class="op${ya?' rv'+(o===q.c?' okc':o===DU.ya?' koc':''):''}" data-o="${o}" ${ya?'disabled':''}><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}${ya&&o===DU.ya?h.tuError(q,o):''}</span></button>`).join('')}</div><p class="sr" role="status">${ya?(DU.ya===q.c?'Correcta':'La buena es '+esc(q.o[q.c])):''}</p>${ya?h.explCorta(q,DU.ya)+`<div class="du-n"><button type="button" class="btn" id="duSi">${i<n-1?'Siguiente':'Terminar'}</button></div>`:''}`;
+      si=()=>{DU.ya=DU.ord=null;if(++DU.i>=n){DU.i=0;DU.paso='fin'}pinta()}}
+    else if(paso==='fin'){const n=DU.preg.length,b=DU.preg.filter(x=>DU.v[x.k]).length,m=n-b,hay=DU.leer.length;
+      html=`<h2 class="du-t">${b?`${b} ${b===1?'aclarada':'aclaradas'}`:''}${b&&m?',<br>':''}${m?`${m} ${m===1?'sigue':'siguen'} en duda`:''}</h2><ul class="du-f">${DU.preg.map(x=>{const [a,c]=par(x);return `<li class="${DU.v[x.k]?'si':''}"><span><s>${esc(a)}</s></span>${BARRA}<span>${esc(c)}</span></li>`}).join('')}</ul><div class="du-n"><button type="button" class="btn" id="duSi">${hay?(hay===1?'Leer la de hoy':`Leer las ${hay} de hoy`):vuelve}</button></div>`;
+      si=()=>{if(!hay)return fuera();DU.paso='leer';pinta()}}
+    else if(paso==='leer'){const x=DU.leer[i],n=DU.leer.length,T=par(x),bl=x.m<0,s=talla(bl?[T[1]]:T,190,120,56,30),g=s||talla(bl?[T[1]]:T,285,125,28,18)||18,t=x.x;
+      html=`${cab(n)}<p class="enun du-q">${esc(x.v.q)}${h.nota(x.v)}</p>${h.img(x.v)}<div class="du-c${s?'':' lg'}" style="--s:${g}"><div class="du-m">${bl?'<small>La dejaste en blanco</small>':`<small>Marcaste</small><b>${esc(T[0])}</b>${x.v.fallo?.[x.m]?`<p>${esc(x.v.fallo[x.m])}</p>`:''}`}</div>${BARRA}<div class="du-e"><small>Es</small><b>${esc(T[1])}</b>${x.v.rec?`<p>${x.v.rec}</p>`:''}</div></div>
+        ${t?`<div class="te-h du-x"><div class="cu">${h.temario(t[3])}</div>${t[3].includes('~')?'<button type="button" class="en">Ver el párrafo entero</button>':''}<p class="no">${esc(t[4]?t[2]:x.n)}</p></div>`:`<div class="du-x">${h.explCorta(x.v,x.v.c)}</div>`}
+        <div class="du-n${n>1?' dos':''}">${n>1?`<button type="button" id="duAn" aria-label="Anterior" ${i?'':'disabled'}>${IZ}</button>`:''}<button type="button" class="btn" id="duSi">${i<n-1?'Siguiente':'Terminar'}</button></div>`;
+      si=()=>{if(++DU.i>=n){DU.paso='leidas';M.parejas=[];manda('/duelo/leer',{ids:DU.leer.map(x=>x.k)})}pinta()}}
+    else{html=`<h2 class="du-t">${DU.leer.length===1?'Mañana, una pregunta sobre esto':'Mañana, una pregunta de cada una'}</h2><ul class="du-f una">${DU.leer.map(x=>`<li>${esc(x.n)}</li>`).join('')}</ul><div class="du-n"><button type="button" class="btn" id="duSi">${vuelve}</button></div>`;si=fuera}
+    document.body.classList.add('tt-r');app.innerHTML=`<div class="tt"><section class="du" aria-label="Lo que confundes">${html}</section></div>`;scrollTo(0,quieta?y:0);
+    const b=$('#duSi');if(b)b.onclick=si;const s=$('#duX');if(s)s.onclick=fuera;const a=$('#duAn');if(a)a.onclick=()=>{DU.i--;pinta()};const en=$('.du-x .en');if(en)en.onclick=()=>{$('.du-x .cu').classList.add('todo');en.remove()};
+    app.querySelectorAll('#duOp .op').forEach(b=>b.onclick=()=>{const x=DU.preg[DU.i],o=+b.dataset.o;DU.ya=o;DU.v[x.k]=o===x.q.c;M.preguntas=M.preguntas.filter(y=>y!==x);manda('/duelo/responde',{k:x.k,id:x.q.id,o});pinta(true);$('#duSi').focus({preventScroll:true})})}
+  document.addEventListener('keydown',e=>{if(!aqui()||!DU||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]'))return;const b=/^[1-4]$/.test(e.key)?app.querySelectorAll('#duOp .op:not([disabled])')[e.key-1]:e.key==='ArrowRight'?$('#duSi'):e.key==='ArrowLeft'?$('#duAn'):null;if(b){e.preventDefault();b.click()}});
+  addEventListener('hashchange',()=>{if(DU&&!aqui()){DU=null;document.body.classList.remove('tt-r');trae(true)}},true);   // antes que render(), para que la portada se mida sin la clase
+  // render() puede repetirse con el duelo abierto: no se repinta.
+  return {trae,tarjeta,abrir:()=>{if(!DU||!$('.du'))pinta()},demo:(ids,a)=>manda('/duelo/demo',{ids,a}).then(()=>trae(true))}}

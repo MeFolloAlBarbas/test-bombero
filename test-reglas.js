@@ -108,13 +108,13 @@ export function corregirOpen(a, c, anuladas = []) {
   return corregir(van.map(i => a[i] ?? null), van.map(i => c[i]));
 }
 
-// El duelo (24/12/2026): los fallos de Test, de cinco en cinco. Uno por apartado del temario: D = {id fallada: [opción marcada, veces, desde qué día sale, día en que se leyó o 0]}, días en número.
+// El duelo (24/12/2026): los fallos de Hoy y de Test, de cinco en cinco. Uno por apartado del temario: D = {id fallada: [opción marcada (-1: en blanco), veces, desde qué día sale, día en que se leyó o 0]}, días en número.
 // Un día se leen (leer) y desde el siguiente se pregunta otra del mismo apartado (preg). Primero los más repetidos, después los que más caen en el examen (peso) y los más antiguos.
-export const DUELO = 5;
-export function duelo(D, hoy, peso = () => 0) {
+export const DUELO = 5, DUELO_GRATIS = 1;   // quien no paga, uno al día (Pedro, 24/12)
+export function duelo(D, hoy, peso = () => 0, n = DUELO) {
   const E = Object.keys(D), hechas = E.filter(k => D[k][3] === hoy).length;
-  return { preg: E.filter(k => D[k][3] && D[k][3] < hoy).sort((a, b) => D[a][3] - D[b][3]).slice(0, DUELO),
-    leer: E.filter(k => !D[k][3] && D[k][2] <= hoy).sort((a, b) => D[b][1] - D[a][1] || peso(b) - peso(a) || D[a][2] - D[b][2]).slice(0, Math.max(0, DUELO - hechas)) };
+  return { preg: E.filter(k => D[k][3] && D[k][3] < hoy).sort((a, b) => D[a][3] - D[b][3]).slice(0, n),
+    leer: E.filter(k => !D[k][3] && D[k][2] <= hoy).sort((a, b) => D[b][1] - D[a][1] || peso(b) - peso(a) || D[a][2] - D[b][2]).slice(0, Math.max(0, n - hechas)) };
 }
 // Las tres devuelven solo lo que cambia: {id: nuevo valor, o null si se quita}. Acertar cierra el fallo; fallar otra vez lo devuelve a la lista desde mañana.
 export function duResponde(D, k, id, o, bien, hoy) {

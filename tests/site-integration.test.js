@@ -7,11 +7,11 @@ import {fileURLToPath} from 'node:url';
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const read=name=>fs.readFileSync(path.join(root,name),'utf8');
 
-test('Monkey es la pestaña #tarjetas y el repaso de las preguntas (fallos, erratas, parecidos y normas) se abre desde Hoy',()=>{
+test('Monkey es la pestaña #tarjetas y el repaso de las preguntas (guardadas, erratas, parecidos y normas) se abre desde Hoy',()=>{
   const html=read('index.html');
   assert.match(html,/<a href="#tarjetas">Monkey<\/a>/);
   assert.match(html,/\['#tarjetas','Monkey'\]/);
-  assert.match(html,/const REPASO=\[\['tj','Fallos','Fallo'\],\['err','Erratas','Errata'\],\['par',/);
+  assert.match(html,/const REPASO=\[\['tj','Guardadas','Guardada'\],\['err','Erratas','Errata'\],\['par',/);
   assert.match(html,/h\.startsWith\('repaso'\)/);
   assert.match(html,/import\('\.\/monkey\/main\.js(\?v=\d+)?'\)/);
   // El glosario se quitó el 22/12: Parecidos lleva sus palabras.

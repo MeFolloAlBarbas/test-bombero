@@ -1,7 +1,7 @@
 // Pestaña Test (17/12/2026): simulacro de 90, preguntas por temas y rápidas. Qué preguntas tocan y cuánto puntúan lo decide el servidor
 // (servidor/src/test.js) con las reglas de test-reglas.js; aquí se elige, se responde y se repasa.
 // La tanda abierta vive en este navegador y se guarda en cada respuesta; si al acabar no hay conexión, queda en cola y se envía después.
-import {EXAMENES,CUANTAS,CUANTAS_RAP,CUANTAS_DEMO,corregir,flojos,duelo,duResponde,duTanda} from './test-reglas.js?v=1';
+import {EXAMENES,CUANTAS,CUANTAS_RAP,CUANTAS_DEMO,corregir,flojos} from './test-reglas.js?v=1';
 
 const L='ABCD',ic=(d,w=24)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IZ=ic('<path d="m15 5-7 7 7 7"/>'),DE=ic('<path d="m9 5 7 7-7 7"/>'),X=ic('<path d="M6 6l12 12M18 6 6 18"/>'),OK=ic('<path d="m5 12 5 5 9-10"/>',16),CH=ic('<path d="m9 6 6 6-6 6"/>',18),FL=ic('<path d="M6 21V4h12l-2.5 4L18 12H6"/>'),MP=ic('<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',20);
@@ -27,7 +27,7 @@ const TRUCO={
   'Deducir de un texto':['Haz una línea por cada cosa que se compara','Coloca primero lo fijo, el primero o el último, y encaja el resto','Responde mirando tus líneas, sin volver al texto'],
   'Piezas giradas':['Elige una parte que destaque y búscala en cada opción','Desde ahí, recorre la pieza: «3 rectos, gira a la derecha, sube uno». Si el recorrido cambia, es esa','Si todas parecen iguales, busca la que está como en un espejo: gira al lado contrario']};
 const en=(r,a)=>[(180+r*Math.sin(a)).toFixed(1),(125-r*Math.cos(a)).toFixed(1)];
-// h: lo que pone index.html → app, api(ruta,datos), leer(), guardar(x), esc, desc(clave,texto,botón,letra), tachada(clave), tachar(clave), expl(q), temario(cuerpo), hoy(), img(q), premia(tanda,x,desde), aviso(t), sinAcceso(),
+// h: lo que pone index.html → app, api(ruta,datos), leer(), guardar(x), esc, desc(clave,texto,botón,letra), tachada(clave), tachar(clave), expl(q), duelo() (duelo-pantalla.js, cuando está), img(q), premia(tanda,x,desde), aviso(t), sinAcceso(),
 //   lateral(apartado) (lo marca en el menú del ordenador), acceso() (si tiene Test; si no, ve la demo), pagar(producto) (abre la suscripción ahí mismo)
 export function crear(h){
   const {BLOQUES,TEMAS,PREGUNTAS,MINUTOS,opciones}=EXAMENES[h.opo||'madrid'],RUTA=h.ruta||'#test',PS=h.opo==='psi',APS=[['tema','Por temas'],['sim','Simulacro'],h.opo?['psi','Psicotécnico']:['rap','Rápidas']];   // h.opo: 'bcm', la Comunidad de Madrid; 'psi', su psicotécnico, que es otra pantalla (h.otra)
@@ -56,11 +56,11 @@ export function crear(h){
   // Cada 20 s se guarda el reloj: si el navegador se cierra de golpe, no se regala ni se pierde tiempo.
   setInterval(()=>{if(desde){para();anda()}},20000);
   document.addEventListener('visibilitychange',()=>document.hidden?para():(anda(),aqui()&&envia()));addEventListener('pagehide',para);
-  function deja(){ELI=false;if(RP){apunta();clearTimeout(RP.t);RP=null}DU=null;para();pausada=false;document.body.classList.remove('tt-r','tt-f');document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove());if(vista!=='portada'){vista='portada';R=null}}
+  function deja(){ELI=false;if(RP){apunta();clearTimeout(RP.t);RP=null}para();pausada=false;document.body.classList.remove('tt-r','tt-f');document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove());if(vista!=='portada'){vista='portada';R=null}}
   addEventListener('hashchange',()=>{if(!aqui())deja()});
 
   function ventana(html,titulo){const d=document.createElement('dialog');d.className='tt-d';d.dataset.noswipe='';if(titulo)d.setAttribute('aria-label',titulo);d.innerHTML=html;d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d}
-  const raiz=(html,c='')=>{app.innerHTML=`<div class="tt ${c}" ${c.includes('re')?'data-noswipe':''}>${html}</div>`;document.body.classList.toggle('tt-r',vista==='resp'||vista==='duelo');document.body.classList.toggle('tt-f',vista==='fin')};
+  const raiz=(html,c='')=>{app.innerHTML=`<div class="tt ${c}" ${c.includes('re')?'data-noswipe':''}>${html}</div>`;document.body.classList.toggle('tt-r',vista==='resp');document.body.classList.toggle('tt-f',vista==='fin')};
   const contestadas=r=>r.a.filter(x=>x!==null).length,nombre=r=>r.tipo==='sim'?PS?'Psicotécnico':'Simulacro':r.temas.length===1?r.temas[0]:r.temas.length===TEMAS.length?'Todos los temas':r.temas.length+' temas';
 
   // ----- Portada
@@ -113,9 +113,9 @@ export function crear(h){
   function portada(){if(PS)return portadaPsi();const demo=!h.acceso();vista='portada';h.lateral(ap);delete M.demo;const sim=ap==='sim',rap=ap==='rap',r=M[ap],antes=[...M.d?.antes||[]].reverse();if(MO===1&&!flojos(datos(),BLOQUES))MO=0;
     raiz(`<h2 class="sr">Test</h2>${h.alumno?.()?'<p class="tt-alu">Estás viendo Test como un alumno sin acceso. <button type="button" id="ttAlu">Volver a mi Test</button></p>':''}${seg(ap)}`+
     (sim?(demo?`<section class="tt-hr"><div>${ultima([])}</div><div class="tt-co"><button type="button" class="btn tt-ce1" data-paga>${CA}Empezar</button></div></section>${pago(false)}${examen()}`:r?medias(r):`<section class="tt-hr"><div>${ultima(antes)}</div><div class="tt-co"><button type="button" class="btn" id="ttEm">Empezar</button></div></section>${antes.length>1?linea(antes):''}${examen()}`)
-    :r?(demo?medias(r).replace('</section>','</section>'+pago(true)):medias(r)):ELI&&!rap?`<section class="tt-cv" aria-label="Cómo quieres hacerlo"><button type="button" class="tt-at" id="ttAtr" aria-label="Volver a los temas">${IZ}</button><div>${[['practica','Práctica','Ves la respuesta al contestar'],['simulacro','Simulacro','No ves la respuesta hasta terminar']].map(([v,t,d])=>`<button type="button" data-v="${v}">${t}<small>${d}</small></button>`).join('')}</div></section>`:`${duPortada()}<section class="tt-pt" aria-label="Temas">${demo?'':'<div class="tt-mt"><button type="button" data-mo="0">Un poco de todo</button><button type="button" data-mo="1">Lo que peor llevas</button></div>'}
+    :r?(demo?medias(r).replace('</section>','</section>'+pago(true)):medias(r)):ELI&&!rap?`<section class="tt-cv" aria-label="Cómo quieres hacerlo"><button type="button" class="tt-at" id="ttAtr" aria-label="Volver a los temas">${IZ}</button><div>${[['practica','Práctica','Ves la respuesta al contestar'],['simulacro','Simulacro','No ves la respuesta hasta terminar']].map(([v,t,d])=>`<button type="button" data-v="${v}">${t}<small>${d}</small></button>`).join('')}</div></section>`:`${sim?'':h.duelo?.()?.tarjeta()||''}<section class="tt-pt" aria-label="Temas">${demo?'':'<div class="tt-mt"><button type="button" data-mo="0">Un poco de todo</button><button type="button" data-mo="1">Lo que peor llevas</button></div>'}
         <div class="tt-ar">${ANILLO}<div class="tt-ce"><div role="group" aria-label="Cuántas preguntas"></div>preguntas</div></div><div class="tt-tb"><span class="sr" role="status"></span><button type="button" class="btn" id="ttEm">${demo?'Probar demo':'Empezar'}</button></div><div class="tt-tm" role="group"></div>${demo?pago(false):''}</section>`));
-    {const b=$('#duVa');if(b)b.onclick=duAbre}conPago();{const b=$('#ttAlu');if(b)b.onclick=h.dejaAlumno}if(M.d||demo)gira=false;const re=s=>{const y=scrollY;portada();scrollTo(0,y);$(s)?.focus({preventScroll:true})},con=(a,f)=>$$(`[${a}]`).forEach(b=>b.onclick=()=>f(b.getAttribute(a),b));
+    conPago();{const b=$('#ttAlu');if(b)b.onclick=h.dejaAlumno}if(M.d||demo)gira=false;const re=s=>{const y=scrollY;portada();scrollTo(0,y);$(s)?.focus({preventScroll:true})},con=(a,f)=>$$(`[${a}]`).forEach(b=>b.onclick=()=>f(b.getAttribute(a),b));
     const al=$('#ttAl');if(al)al.onclick=()=>{que=!que;gira=false;re('#ttAl')};con('data-ap',k=>{if(k==='psi')return h.otra(k);ap=k;ELI=false;re(`[data-ap=${k}]`);scrollTo(0,0)});
     if($('.tt-an')){$$('.tt-an g').forEach(e=>{e.onclick=()=>toca(e.dataset.g);e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();toca(e.dataset.g)}}});con('data-mo',m=>modo(+m));ponTemas()}
     const e=$('#ttEm');if(e)e.onclick=()=>rap?rapidas(e):sim?empieza(e,true):(ELI=true,re('[data-v]'));con('data-v',(v,b)=>{M.aj.modo=v;empieza(b,false)});const at=$('#ttAtr');if(at)at.onclick=()=>{ELI=false;re('#ttEm')};if(r)conMedias(r)}
@@ -183,17 +183,16 @@ export function crear(h){
   const pasa=k=>vista==='fin'?salta(k):ir(R.i+k);
   // Atajos: los números responden; las flechas cambian de pregunta.
   document.addEventListener('keydown',e=>{if(vista==='portada'||!aqui()||document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey||e.repeat&&!e.key.startsWith('Arrow'))return;
-    if(vista==='duelo'){const b=/^[1-4]$/.test(e.key)?$$('#duOp .op:not([disabled])')[e.key-1]:e.key==='ArrowRight'?$('#duSi'):e.key==='ArrowLeft'?$('#duAn'):null;if(b){e.preventDefault();b.click()}return}
     if(vista==='rap'){if(RP.ya!==null){if(/^(1|2|3|Enter| |ArrowRight)$/.test(e.key)){e.preventDefault();sigue()}}else if(/^[123]$/.test(e.key)){e.preventDefault();elige(RP.ord[e.key-1])}return}if(RP)return;
     if(e.key==='ArrowLeft')pasa(-1);else if(e.key==='ArrowRight')pasa(1);else if(vista==='fin')return;else if(/^[1-4]$/.test(e.key)&&e.key<=opciones)responde(R.ord[R.i][e.key-1]);else return;e.preventDefault()});
   let t0=null;app.addEventListener('touchstart',e=>{t0=aqui()&&e.target.closest('.tt-q')&&e.touches.length===1?e.touches[0]:null},{passive:true});
-  app.addEventListener('touchend',e=>{if(!t0||vista==='portada'||vista==='duelo'||RP)return;const t=e.changedTouches[0],x=t.clientX-t0.clientX;if(Math.abs(x)>70&&Math.abs(t.clientY-t0.clientY)<45)pasa(x<0?1:-1)},{passive:true});
+  app.addEventListener('touchend',e=>{if(!t0||vista==='portada'||RP)return;const t=e.changedTouches[0],x=t.clientX-t0.clientX;if(Math.abs(x)>70&&Math.abs(t.clientY-t0.clientY)<45)pasa(x<0?1:-1)},{passive:true});
 
   // ----- Resultado
-  function entrega(){const r=R;document.querySelectorAll('dialog.tt-d').forEach(d=>d.close());desde=0;delete M[r.tipo];if(!r.demo)M.envios.push({id:r.id,a:r.a});guarda();vista='fin';r.i=Math.max(0,r.a.findIndex((a,i)=>a!==r.qs[i].c));resultado();scrollTo(0,0);if(r.demo){duPon(duTanda(M.dd||{},r.qs.map(q=>q.id),r.a,r.qs.map(q=>q.c),duDia(),id=>+id).P);duTrae()}else envia(r)}
+  function entrega(){const r=R;document.querySelectorAll('dialog.tt-d').forEach(d=>d.close());desde=0;delete M[r.tipo];if(!r.demo)M.envios.push({id:r.id,a:r.a});guarda();vista='fin';r.i=Math.max(0,r.a.findIndex((a,i)=>a!==r.qs[i].c));resultado();scrollTo(0,0);if(r.demo)h.duelo?.()?.demo(r.qs.map(q=>q.id),r.a);else envia(r)}
   // Los puntos llegan cuando el servidor ha corregido la tanda. Si falla la conexión, se reintenta al volver a Test.
   async function envia(r){if(envia.va)return envia.va;envia.va=(async()=>{for(const x of [...M.envios]){
-      try{const p=await h.api('/acabar',x);M.envios=M.envios.filter(y=>y!==x);guarda();const mia=r?.id===x.id&&vista==='fin'&&aqui();if(mia&&p.cerrados?.length){r.cerrados=p.cerrados;$('.tt-tri').insertAdjacentHTML('afterend',duCerrados(r))}h.premia(x.id,[p.dia,p.puntuan,p.respondidas],mia?$('.tt-nt>b'):null)}
+      try{const p=await h.api('/acabar',x);M.envios=M.envios.filter(y=>y!==x);guarda();const mia=r?.id===x.id&&vista==='fin'&&aqui();if(mia&&p.cerrados?.length){r.cerrados=p.cerrados;$('.tt-tri').insertAdjacentHTML('afterend',duCerrados(r))}h.duelo?.()?.trae(true);h.premia(x.id,[p.dia,p.puntuan,p.respondidas],mia?$('.tt-nt>b'):null)}
       catch(e){if(e.estado===400||e.estado===404){M.envios=M.envios.filter(y=>y!==x);guarda();continue}if(r)h.aviso('Sin conexión: tus puntos se sumarán cuando vuelva.');break}}})();
     try{await envia.va}finally{envia.va=null}if(r)refresca()}
   // Arriba, la nota en una franja. Debajo se repasan de una en una las falladas y en blanco (o todas, si no hay ninguna); la hoja abre cualquiera.
@@ -214,55 +213,17 @@ export function crear(h){
     $('#ttAn').onclick=()=>salta(-1);$('#ttSi').onclick=()=>salta(1);$('#ttMa').onclick=mapa;$$('.tt-pl .tt-hj button').forEach(b=>b.onclick=()=>mira(+b.dataset.i));
     $('#ttVolver').onclick=()=>{ap=r.tipo;R=null;portada();scrollTo(0,0)};conPago()}
 
-  // ----- El duelo (Pedro, 24/12/2026): los fallos, de cinco en cinco. Un día se compara lo que marcó con lo correcto; al siguiente se pregunta otra cosa del
-  // mismo apartado. Qué toca lo dicen test-reglas.js y el servidor. M.du: lo de hoy · M.duq: por enviar · M.dd: los fallos de la demo, que solo viven aquí.
-  let DU=null;
-  const duDia=()=>Math.round(Date.parse(h.hoy()+'T00:00:00Z')/864e5),limpio=t=>t.trim().replace(/\.$/,''),duPar=x=>[x.v.o[x.m],x.v.o[x.v.c]].map(limpio);
-  const duPon=P=>{const D={...M.dd};for(const k in P)P[k]?D[k]=P[k]:delete D[k];M.dd=D;guarda()};
-  // El mayor tamaño de letra con el que caben los dos textos en w píxeles de ancho y al de alto.
-  const talla=(T,w,al,s,min)=>{const n=Math.max(...T.map(t=>t.length)),p=Math.max(...T.join(' ').split(/\s+/).map(t=>t.length));while(s>=min&&!(p*s*.52<=w&&Math.ceil(n*s*.5/w)*s*1.05<=al))s--;return s<min?0:s};
-  const BARRA='<svg class="du-l" viewBox="0 0 70 150" aria-hidden="true"><path pathLength="1" d="M68 2 2 148"/></svg>';
-  async function duTrae(){const demo=!h.acceso(),t=demo?duelo(M.dd||{},duDia()):M.d?.duelo,s=t&&(t.preg.length||t.leer.length)?JSON.stringify([t,h.hoy()]):'';if((M.du?.s||'')===s||M.duq?.length)return;
-    try{if(!s)delete M.du;else{const r=await h.api('/duelo',demo?{demo:true,preg:t.preg.map(Number),leer:t.leer.map(Number)}:{});if(demo)for(const x of [...r.preguntas,...r.parejas]){x.m=M.dd[x.k]?.[0]??0;x.leida=M.dd[x.k]?.[3]}M.du={...r,s}}
-      guarda();if(aqui()&&vista==='portada'&&!ELI&&!document.querySelector('dialog[open]')&&!ocup){const y=scrollY;portada();scrollTo(0,y)}}catch(e){}}
-  // Lo leído y lo respondido se guarda aquí y se envía; sin conexión, sale al volver.
-  function duManda(ruta,datos){(M.duq||=[]).push([ruta,datos]);guarda();duEnvia()}
-  async function duEnvia(){if(duEnvia.va)return duEnvia.va;return duEnvia.va=(async()=>{while(M.duq?.length){try{await h.api(...M.duq[0])}catch(e){if(e.estado!==400&&e.estado!==404)break}M.duq.shift();guarda()}})().finally(()=>{duEnvia.va=null})}
-  function duPortada(){const u=M.du;if(ap==='sim'||!u||u.dia!==h.hoy())return '';const pr=u.preguntas,L=pr.length?pr:u.parejas,n=L.length;if(!n)return '';
-    // También en Rápidas: así el anillo no salta al cambiar de apartado.
-    // En grande, la pareja más corta. El orden cambia y no dice cuál es la buena.
-    const x=L.reduce((a,b)=>Math.max(...duPar(b).map(t=>t.length))<Math.max(...duPar(a).map(t=>t.length))?b:a),T=duPar(x);if((x.k+duDia())%2)T.reverse();const s=talla(['¿'+T[0],T[1]+'?'],172,92,57,17)||16,hace=duDia()-x.leida;
-    return `<button type="button" class="du-p" id="duVa" style="--s:${s}"><span class="du-a">¿${esc(T[0])}</span>${BARRA}<span class="du-b">${esc(T[1])}?</span><span class="du-pie"><span>${pr.length?(hace===1?'Lo leíste ayer':`Lo leíste hace ${hace} días`):n===1?'Lo has confundido':n===2?'Y otra que confundes':`Y otras ${n-1} que confundes`}</span><span>${Math.max(1,Math.ceil(pr.length*.4+u.parejas.length*.5))} min</span></span></button>`}
-  function duAbre(){const u=M.du;if(!u)return;DU={preg:u.preguntas,leer:u.parejas,i:0,ya:null,v:{},paso:u.preguntas.length?'preg':'leer'};vista='duelo';duPinta()}
-  const duCab=n=>`<div class="tt-rt"><button type="button" id="duX" aria-label="Salir">${X}</button><b aria-label="${DU.i+1} de ${n}">${DU.i+1} <span>/ ${n}</span></b><span></span></div>`;
-  function duFuera(){DU=null;deja();portada();scrollTo(0,0);refresca()}
-  function duPinta(quieta){const {paso,i}=DU,y=scrollY;let html,si=()=>{};
-    if(paso==='preg'){const x=DU.preg[i],q=x.q,n=DU.preg.length,ya=DU.ya!==null;DU.ord||=q.o.map((_,k)=>k).sort(()=>Math.random()-.5);
-      html=`${duCab(n)}<div class="tt-rp" aria-hidden="true"><i style="transform:scaleX(${(i+ya)/n})"></i></div><div class="tt-en"><p class="enun">${esc(q.q)}${h.nota(q)}</p></div>${h.img(q)}<div class="tt-op" id="duOp">${DU.ord.map((o,k)=>`<button type="button" class="op${ya?' rv'+(o===q.c?' okc':o===DU.ya?' koc':''):''}" data-o="${o}" ${ya?'disabled':''}><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}${ya&&o===DU.ya?h.tuError(q,o):''}</span></button>`).join('')}</div><p class="sr" role="status">${ya?(DU.ya===q.c?'Correcta':'La buena es '+esc(q.o[q.c])):''}</p>${ya?h.explCorta(q,DU.ya)+`<div class="du-n"><button type="button" class="btn" id="duSi">${i<n-1?'Siguiente':'Terminar'}</button></div>`:''}`;
-      si=()=>{DU.ya=DU.ord=null;if(++DU.i>=n){DU.i=0;DU.paso='fin'}duPinta()}}
-    else if(paso==='fin'){const n=DU.preg.length,b=DU.preg.filter(x=>DU.v[x.k]).length,m=n-b,hay=DU.leer.length;
-      html=`<h2 class="du-t">${b?`${b} ${b===1?'aclarada':'aclaradas'}`:''}${b&&m?',<br>':''}${m?`${m} ${m===1?'sigue':'siguen'} en duda`:''}</h2><ul class="du-f">${DU.preg.map(x=>{const [a,c]=duPar(x);return `<li class="${DU.v[x.k]?'si':''}"><span><s>${esc(a)}</s></span>${BARRA}<span>${esc(c)}</span></li>`}).join('')}</ul><div class="du-n"><button type="button" class="btn" id="duSi">${hay?(hay===1?'Leer la de hoy':`Leer las ${hay} de hoy`):'Volver a Test'}</button></div>`;
-      si=()=>{if(!hay)return duFuera();DU.paso='leer';duPinta()}}
-    else if(paso==='leer'){const x=DU.leer[i],n=DU.leer.length,T=duPar(x),s=talla(T,190,120,56,30),g=s||talla(T,285,125,28,18)||18,t=x.x;
-      html=`${duCab(n)}<p class="enun du-q">${esc(x.v.q)}${h.nota(x.v)}</p>${h.img(x.v)}<div class="du-c${s?'':' lg'}" style="--s:${g}"><div class="du-m"><small>Marcaste</small><b>${esc(T[0])}</b>${x.v.fallo?.[x.m]?`<p>${esc(x.v.fallo[x.m])}</p>`:''}</div>${BARRA}<div class="du-e"><small>Es</small><b>${esc(T[1])}</b>${x.v.rec?`<p>${x.v.rec}</p>`:''}</div></div>
-        ${t?`<div class="te-h du-x"><div class="cu">${h.temario(t[3])}</div>${t[3].includes('~')?'<button type="button" class="en">Ver el párrafo entero</button>':''}<p class="no">${esc(t[4]?t[2]:x.n)}</p></div>`:`<div class="du-x">${h.explCorta(x.v,x.v.c)}</div>`}
-        <div class="du-n dos"><button type="button" id="duAn" aria-label="Anterior" ${i?'':'disabled'}>${IZ}</button><button type="button" class="btn" id="duSi">${i<n-1?'Siguiente':'Terminar'}</button></div>`;
-      si=()=>{if(++DU.i>=n){DU.paso='leidas';const ids=DU.leer.map(x=>x.k);M.du.parejas=[];if(h.acceso())duManda('/duelo/leer',{ids});else duPon(Object.fromEntries(ids.filter(k=>M.dd?.[k]).map(k=>[k,[...M.dd[k].slice(0,3),duDia()]])));guarda()}duPinta()}}
-    else{html=`<h2 class="du-t">${DU.leer.length===1?'Mañana, una pregunta sobre esto':'Mañana, una pregunta de cada una'}</h2><ul class="du-f una">${DU.leer.map(x=>`<li>${esc(x.n)}</li>`).join('')}</ul><div class="du-n"><button type="button" class="btn" id="duSi">Volver a Test</button></div>`;si=duFuera}
-    raiz(`<section class="du" aria-label="Lo que confundes">${html}</section>`);scrollTo(0,quieta?y:0);
-    const b=$('#duSi');if(b)b.onclick=si;const s=$('#duX');if(s)s.onclick=duFuera;const a=$('#duAn');if(a)a.onclick=()=>{DU.i--;duPinta()};const en=$('.du-x .en');if(en)en.onclick=()=>{$('.du-x .cu').classList.add('todo');en.remove()};
-    $$('#duOp .op').forEach(b=>b.onclick=()=>{const x=DU.preg[DU.i],o=+b.dataset.o,ok=o===x.q.c;DU.ya=o;DU.v[x.k]=ok;M.du.preguntas=M.du.preguntas.filter(y=>y!==x);
-      // En la demo, el fallo que se guarda es siempre el suyo: el servidor solo da los de la demo.
-      if(h.acceso())duManda('/duelo/responde',{k:x.k,id:x.q.id,o});else{const e=M.dd?.[x.k];if(e)duPon(duResponde(M.dd,x.k,x.k,e[0],ok,duDia()))}guarda();duPinta(true);$('#duSi').focus({preventScroll:true})})}
   const duCerrados=r=>r.cerrados?.length?`<p class="du-k" role="status"><b>${r.cerrados.length===1?'Has cerrado un fallo anterior':`Has cerrado ${r.cerrados.length} fallos anteriores`}</b>${r.cerrados.filter(Boolean).map(esc).join(' · ')}</p>`:'';
 
   // ----- Datos del servidor: acceso, aciertos por tema y notas anteriores
-  async function refresca(){if(!h.acceso())return duTrae();await duEnvia();try{const d=await h.api('');if(!d.acceso){deja();return h.sinAcceso()}const nuevo=JSON.stringify(d)!==JSON.stringify(M.d);M.d=d;guarda();if(nuevo&&aqui()&&vista==='portada'&&!document.querySelector('dialog[open]')&&!ocup){const y=scrollY;portada();scrollTo(0,y)}await duTrae()}catch(e){if(!M.d&&aqui()&&vista==='portada')h.aviso(e.message)}}
+  // El duelo ha cambiado: se repinta la portada, sin moverla.
+  const repinta=()=>{if(aqui()&&vista==='portada'&&!ELI&&!document.querySelector('dialog[open]')&&!ocup){const y=scrollY;portada();scrollTo(0,y)}};
+  async function refresca(){if(!h.acceso())return;try{const d=await h.api('');if(!d.acceso){deja();return h.sinAcceso()}const nuevo=JSON.stringify(d)!==JSON.stringify(M.d);M.d=d;guarda();if(nuevo&&aqui()&&vista==='portada'&&!document.querySelector('dialog[open]')&&!ocup){const y=scrollY;portada();scrollTo(0,y)}}catch(e){if(!M.d&&aqui()&&vista==='portada')h.aviso(e.message)}}
   return {
     // Abrir la pestaña. Si ya está puesta (la web se repinta sola al conectar), no se toca lo que se está haciendo; con otra (se acaba de perder el acceso), sí.
-    abrir(otra){if(otra)deja();else if($('.tt'))return;portada();scrollTo(0,0);enviaRap();envia().then(refresca)},
+    abrir(otra){if(otra)deja();else if($('.tt')&&!$('.du'))return;portada();scrollTo(0,0);enviaRap();envia().then(refresca)},
     // Desde el menú lateral. cual: el que está abierto.
     cual:()=>PS?'psi':ap,apartado:cambia,
-    refresca,
+    refresca,repinta,
   };
 }
