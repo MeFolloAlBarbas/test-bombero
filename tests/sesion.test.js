@@ -329,3 +329,17 @@ test('con hermanas, el contador llega a cero al acabar; las que esperan se ofrec
   assert.equal(quedan(otra), 0); await s2.abrir(new Set(['m1'])); assert.equal(quedan(otra), 11);
   db.close();
 });
+
+test('al salir tras una repetida y volver a entrar, sale otra que no lo sea (Pedro, 24/12)', async () => {
+  const { s, db, tareas } = await monta([repaso('a'), repaso('b'), repaso('c'), repaso('d')]), mazos = new Set(['m1']), pausa = () => new Promise(r => setTimeout(r, 5));   // dos respuestas no caen en el mismo milisegundo
+  await s.abrir(mazos); let c = await s.siguiente();
+  [c] = await estudia(s, c, 'again'); await estudia(s, c, 'again');   // dos falladas que ya han vencido
+  for (const t of await tareas()) if (t.status === 'waiting') await st.putOne(db, 'tasks', { ...t, dueAt: Date.now() - 1000 });
+  await pausa(); s.cerrar(); await s.abrir(mazos); c = await s.siguiente();
+  const cortas = async () => new Set((await tareas()).filter(t => t.kind === 'short').map(t => t.cardId));
+  const rojas = await cortas(); assert.equal(rojas.size, 2); assert.ok(rojas.has(c.id), 'la vencida va primero');
+  await s.responder('good', c); await pausa(); s.cerrar(); await s.abrir(mazos); c = await s.siguiente();
+  assert.ok(!rojas.has(c.id), 'tras una repetida, otra');
+  await s.responder('good', c); await pausa(); s.cerrar(); await s.abrir(mazos); c = await s.siguiente();
+  assert.ok(rojas.has(c.id), 'y después, la vencida que quedaba');
+});

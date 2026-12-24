@@ -68,6 +68,9 @@ export function crearSesion({ cache, base, reglas }) {
     await recolocar();
     await reponerEsperas();
     await completarNuevas(dia);
+    // La última respondida hoy en estos mazos: al salir y volver a entrar tampoco salen dos repetidas seguidas (Pedro, 24/12: salía otra larga cada vez).
+    const ses = fila, filas = ses ? await leer() : [];
+    if (ses && fila === ses) tarea = filas.filter(t => t.completedAt && dentro(t)).sort((a, b) => b.completedAt - a.completedAt)[0] || null;
   }
   function cerrar() { fila = null; tareas = []; ambito = new Set(); tarea = null; proxima = null; }
 
@@ -184,7 +187,7 @@ export function crearSesion({ cache, base, reglas }) {
     }
     // «Otra vez» manda esa tarjeta al final también si quedara otra tarea pendiente suya (por ejemplo, de otra sesión).
     const orden = nota === 'again' ? deferTask(cola, ultimaId) : cola;
-    let toca = nota ? alterna(orden) : orden[0] || null;
+    let toca = nota || tarea?.status === 'done' ? alterna(orden) : orden[0] || null;
     // Vista la vuelta de rojas, las azules que marca el contador salen antes de repetirlas, aunque la lista de hoy se las hubiera dejado (Pedro, 17/12).
     if (!toca && reglas.azules(ambito) > 0) {
       const todas = await leer(); if (fila !== ses) return null;
