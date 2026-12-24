@@ -2204,6 +2204,7 @@ function sugerir(){hoja('Sugerencias y errores',(el,d)=>{
     try{await servidorApi('/sugerencia',{texto,ctx:`Versión ${APPV} · ${innerWidth}×${innerHeight} · ${navigator.userAgent}`},'No se ha podido enviar. Inténtalo de nuevo.');sugTexto='';d.close();aviso('Enviado. ¡Gracias!',true)}
     catch(x){b.disabled=false;b.textContent='Enviar';const n=f.querySelector('.sus-nota');n.setAttribute('role','alert');n.textContent=x.message}}})}
 function home(){
+  if(seMuda())return;   // al salir de la pregunta se llega aquí sin pasar por render
   if(invitado())return homeInvitado();
   run=null;homeBtn.hidden=true;window.scrollTo(0,0);
   const p=pending();
