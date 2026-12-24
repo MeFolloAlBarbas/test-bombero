@@ -3,7 +3,7 @@
 import { Fallo, quien, quienDemo } from './persona.js';
 import { acceso, darAcceso, impago, apuntaDemo, bcmAbierta } from './acceso.js';
 import { TEMAS, EXAMENES, DUELO, DUELO_GRATIS, CUANTAS, temaDe, reservada, CUANTAS_RAP, CUANTAS_DEMO, elegir, corregir, puntua } from '../../test-reglas.js';
-import { TEMA, RAP, TEMA_BCM, BIENVENIDA } from './demo.js';
+import { TEMA, RAP, TEMA_BCM, TEMA_PSI, BIENVENIDA } from './demo.js';
 import { duRepaso, duAcaba, atenderDuelo } from './duelo.js';
 import { lunes } from './comunidad.js';
 import { sumaTest } from './nivel.js';
@@ -51,7 +51,7 @@ function fijas(L, n) {
   return r;
 }
 async function demo(env, b, fecha, ahora) {
-  const temas = [...new Set(Array.isArray(b.temas) ? b.temas : [])], bcm = b.opo === 'bcm', rap = b.tipo === 'rap' && !bcm, F = bcm ? TEMA_BCM : rap ? RAP : TEMA, suyos = bcm ? EXAMENES.bcm.TEMAS : TEMAS;
+  const temas = [...new Set(Array.isArray(b.temas) ? b.temas : [])], suya = { bcm: TEMA_BCM, psi: TEMA_PSI }[b.opo], rap = b.tipo === 'rap' && !suya, F = suya || (rap ? RAP : TEMA), suyos = suya ? EXAMENES[b.opo].TEMAS : TEMAS;
   if (!rap && b.tipo !== 'tema' || !temas.length || !temas.every(t => suyos.includes(t))) throw new Fallo(400, 'Elige algún tema.');
   const { tema, vale } = await porTemaDe(env, fecha, ahora);
   const ids = fijas(suyos.filter(t => temas.includes(t)).map(t => F[t].filter(id => vale.has(id))), CUANTAS_DEMO(temas.length, rap));
@@ -96,7 +96,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
     if (cerrada && ruta !== '/texto' && !(req.method === 'GET' && ruta === '')) throw new Fallo(403, 'No tienes acceso a Test.');
     if (req.method === 'POST' && ruta === '/demo') {
       const preguntas = await demo(env, b, fecha, ahora);
-      await apuntaDemo(db, y.pid, de + 'test', fecha);
+      await apuntaDemo(db, y.pid, opo === 'psi' ? 'bcm-psi' : de + 'test', fecha);
       return responder({ preguntas });
     }
     if (req.method === 'POST' && ruta === '/texto') return responder(await texto(env, y, b.id, fecha, ahora));

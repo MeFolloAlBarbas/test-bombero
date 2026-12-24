@@ -109,6 +109,15 @@ export const TEMA_BCM = {
   '34. Medio acuático': [934067, 934049, 934066, 934002, 934055, 934011, 934006, 934009, 934062, 934045],
   '35. Conducción segura': [935094, 935001, 935040, 935064, 935087, 935017, 935086, 935060, 935016, 935066],
 };
+// Su psicotécnico (Pedro, 24/12/2026: «quiero que los psicos también tengan demo»): 5 de cada tipo, vistas una a una. Cuadros y Texto son un grupo entero, con el
+// mismo cuadro o el mismo texto.
+export const TEMA_PSI = {
+  'Cubos': [936001, 936004, 936005, 936007, 936003],
+  'Series': [937002, 937003, 937005, 937007, 937001],
+  'Cuadros': [938001, 938002, 938003, 938004, 938005],
+  'Texto': [939001, 939002, 939003, 939004, 939005],
+  'Piezas en 3D': [940003, 940001, 940004, 940002, 940007],
+};
 
 // Las 12 del primer día de quien crea su cuenta (Pedro, 23/12/2026: «que quien entre nuevo le salgan las 12 preguntas que nosotros hemos elegido»), a las
 // mismas horas que las demás y contando para el ranking. Una por hora, de 9 a 20; las tres difíciles, a las 13, a las 18 y a las 20. Las que no han salido aún en Hoy
