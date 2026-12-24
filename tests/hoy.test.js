@@ -48,3 +48,12 @@ test('en día de descanso no hay nuevas ni cupo, salvo que se amplíe',()=>{
   assert.deepEqual([cargar(cache).descanso(),cargar(cache).contar().new,cargar(cache).planDeHoy(HOY).tasks.length],[true,0,0]);
   assert.equal(cargar(cache,{ampliada:()=>true}).contar().new,20);
   cache.settings.globalNewLimit=5;cache.settings.loadPlan=plan;const h=cargar(cache);assert.equal(h.cupo(),null);assert.equal(h.cupo(MANANA),5);assert.equal(h.mazos(),null);});
+test('de dos repasos de la misma nota se cuenta uno, el que sale; el otro espera a mañana salvo que se pida',()=>{
+  const cards=Array.from({length:24},(_,i)=>({id:'r'+String(i).padStart(2,'0'),noteId:'n'+(i>>1),deckId:'d',phase:'review',dueDay:HOY,nominalInterval:16})),h=cargar({decks:[{id:'d'}],cards,settings:{...ajustes,globalNewLimit:null}});
+  assert.equal(h.contar().review,12);assert.equal(h.planDeHoy(HOY).tasks.length,12);
+  cards[0]={...cards[0],dueDay:'2027-01-05',lastAnsweredAt:Date.parse(HOY+'T12:00:00Z')};assert.equal(h.contar().review,11,'respondida una, su hermana sigue esperando');
+  h.noEsperar(cards[1]);assert.equal(h.contar().review,12,'pedida como extra, se cuenta');
+  cards[2]={...cards[2],phase:'relearning',dueKind:'short',dueAt:Date.parse(HOY+'T13:00:00Z')};assert.deepEqual(h.contar(),{new:0,learning:1,review:11},'en pasos cortos, sale ella y no su hermana');});
+test('las nuevas de la misma nota sí se cuentan todas, y empezar una no esconde el repaso de su hermana',()=>{
+  const cards=[{id:'a',noteId:'n',deckId:'d',phase:'new'},{id:'b',noteId:'n',deckId:'d',phase:'new'},{id:'c',noteId:'m',deckId:'d',phase:'review',dueDay:HOY,nominalInterval:16},{id:'e',noteId:'m',deckId:'d',phase:'review',dueDay:'2027-01-01',introducedDay:HOY,lastAnsweredAt:Date.parse(HOY+'T12:00:00Z'),nominalInterval:1}];
+  assert.deepEqual(cargar({decks:[{id:'d'}],cards,settings:{...ajustes,globalNewLimit:null}}).contar(),{new:2,learning:0,review:1});});
