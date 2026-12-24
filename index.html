@@ -3115,7 +3115,10 @@ async function traeNotas(){if(NOTAS||traeNotas.va||!soyDueno())return;traeNotas.
     contexto:id=>{if(id.startsWith('c:'))return window.MonkeyTarjeta?.(id.slice(2));const q=QNOTA[id.slice(2)]||byId(+id.slice(2));return q?{ref:`Pregunta ${q.id} · ${q.t}`,ctx:[q.q,...(q.o||[]).map((o,i)=>'ABC'[i]+') '+o+(i===q.c?' ✓':''))].join('\n')}:null}})}catch(e){}traeNotas.va=0}
 window.MonkeyNotas={boton:id=>soyDueno()?`<button type="button" class="nt-lapiz${NOTAS?.tiene('c:'+id)?' on':''}" data-nota="c:${id}" aria-label="Apuntar qué mejorar">${LAPIZ}</button>`:''};
 function bmBtn(id){return notaBtn(byId(id))+`<button class="bm${guardada(id)?' on':''}" data-bm="${id}" aria-label="Guardar pregunta">${guardada(id)?'<span>Guardada</span>':''}${BMSVG}</button>`}
-function bmClick(bk,id){if(guardada(id)){confirmarQuitar(()=>{toggleGuardar(id);bk.classList.remove('on');bk.innerHTML=BMSVG;aviso('Quitada de Guardadas')});return}const on=toggleGuardar(id);bk.classList.toggle('on',on);bk.innerHTML=(on?'<span>Guardada</span>':'')+BMSVG;if(on){bk.classList.remove('pop');void bk.offsetWidth;bk.classList.add('pop')}aviso(on?'Guardada en Repaso':'Quitada de Guardadas')}
+function bmClick(bk,id){if(guardada(id)){confirmarQuitar(()=>{toggleGuardar(id);bk.classList.remove('on');bk.innerHTML=BMSVG;aviso('Quitada de Guardadas')});return}
+  if(DUELOS[dueloClave()]?.gratis()&&guardadaHoy()){aviso('Hoy ya has guardado una. Mañana podrás guardar otra.');return}   // quien no paga, una al día (Pedro, 24/12); lo guardado se queda
+  const on=toggleGuardar(id);bk.classList.toggle('on',on);bk.innerHTML=(on?'<span>Guardada</span>':'')+BMSVG;if(on){bk.classList.remove('pop');void bk.offsetWidth;bk.classList.add('pop')}aviso(on?'Guardada en Repaso':'Quitada de Guardadas')}
+const guardadaHoy=()=>Object.values(S.guard||{}).some(t=>t>0&&new Date(t).toLocaleDateString('sv',{timeZone:'Europe/Madrid'})===madrid().key);
 function guardada(id){return ((S.guard||{})[id]||0)>0}
 function toggleGuardar(id){S.guard=S.guard||{};const on=!guardada(id);S.guard[id]=on?Date.now():-Date.now();save();return on}
 // Las ventanas emergentes se cierran también con el botón «atrás» del móvil

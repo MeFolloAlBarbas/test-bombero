@@ -12,7 +12,7 @@ const talla=(T,w,al,s,min)=>{const n=Math.max(...T.map(t=>t.length)),p=Math.max(
 //   Fallos, para la primera vez), ruta (su dirección), de() (de dónde se ha abierto: {ir, nombre}), cambia() (hay algo nuevo que pintar en la portada)
 export function crear(h){
   const {app,esc}=h,$=s=>app.querySelector(s),aqui=()=>location.hash===h.ruta;let DU=null,pidiendo=null,otra=null;   // otra: ha cambiado algo mientras se pedía
-  // M: dia, preguntas y parejas, lo de hoy · t: cuándo se pidió · cola: lo que falta por enviar
+  // M: dia, preguntas y parejas, lo de hoy · n: cuántas al día (1, quien no paga) · t: cuándo se pidió · cola: lo que falta por enviar
   const M=h.leer(),guarda=()=>h.guardar(M),dia=()=>Math.round(Date.parse(h.hoy()+'T00:00:00Z')/864e5);
   // Se pide una vez al día, al cambiar algo (ya) o pasados diez minutos, por si se ha hecho en otro dispositivo.
   async function trae(ya){if(pidiendo){otra||=ya;return}if(DU||!ya&&!M.cola?.length&&M.dia===h.hoy()&&Date.now()-M.t<6e5)return;pidiendo=1;
@@ -46,4 +46,4 @@ export function crear(h){
   document.addEventListener('keydown',e=>{if(!aqui()||!DU||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]'))return;const b=/^[1-4]$/.test(e.key)?app.querySelectorAll('#duOp .op:not([disabled])')[e.key-1]:e.key==='ArrowRight'?$('#duSi'):e.key==='ArrowLeft'?$('#duAn'):null;if(b){e.preventDefault();b.click()}});
   addEventListener('hashchange',()=>{if(DU&&!aqui()){DU=null;document.body.classList.remove('tt-r');trae(true)}},true);   // antes que render(), para que la portada se mida sin la clase
   // render() puede repetirse con el duelo abierto: no se repinta.
-  return {trae,tarjeta,abrir:()=>{if(!DU||!$('.du'))pinta()},demo:(ids,a)=>manda('/duelo/demo',{ids,a}).then(()=>trae(true))}}
+  return {trae,tarjeta,gratis:()=>M.n===1,abrir:()=>{if(!DU||!$('.du'))pinta()},demo:(ids,a)=>manda('/duelo/demo',{ids,a}).then(()=>trae(true))}}

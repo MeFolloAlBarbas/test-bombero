@@ -189,7 +189,7 @@ test('servidor, el duelo de quien no paga: uno al día, con los fallos de Hoy y 
   // Antes: una fallada, una en blanco, una salvada con el escudo, una acertada y una que ya había quitado de Fallos. La de hoy espera a mañana.
   resp(T-3*DIA,9,Q[0],mal(Q[0]));resp(T-3*DIA,10,Q[1],null);resp(T-3*DIA,11,Q[2],null,mal(Q[2]));resp(T-2*DIA,9,Q[3],c(Q[3]));resp(T-2*DIA,10,Q[4],mal(Q[4]));resp(T,9,Q[5],mal(Q[5]));
   let d=await pide(1,'/duelo',{fallos:[Q[0],Q[1],Q[2]]},T);assert.deepEqual(Object.keys(D()).map(Number).sort(),[Q[0],Q[1],Q[2]].sort());assert.equal(D()[Q[1]][0],-1,'en blanco');assert.equal(D()[Q[2]][0],mal(Q[2]),'la que marcó, aunque la salvara el escudo');
-  assert.equal(d.parejas.length,1,'una al día');assert.equal(d.preguntas.length,0);
+  assert.equal(d.parejas.length,1,'una al día');assert.equal(d.n,1);assert.equal(d.preguntas.length,0);
   await pide(1,'/duelo/leer',{ids:[Q[0],Q[1],Q[2]]},T);assert.equal(Object.values(D()).filter(e=>e[3]).length,1,'aunque pida leer más');assert.equal((await pide(1,'/duelo',{},T)).parejas.length,0);
   // Al día siguiente entra la de hoy. Una pregunta y otra pareja
   const M=T+DIA;d=await pide(1,'/duelo',{},M);assert.ok(Q[5] in D());assert.equal(d.preguntas.length,1);assert.equal(d.parejas.length,1);

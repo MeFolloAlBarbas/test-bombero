@@ -53,7 +53,7 @@ async function trae(env, y, opo, fecha, { ap, dado, tema }, limpia, n, X) {
   const O = new Map(), Q = new Map(q.results.map(x => { const v = JSON.parse(x.j); O.set(x.id, v.o4); return [x.id, limpia(v)]; })), T = new Map(t.results.map(x => [x.id, JSON.parse(x.j)]));
   // o4: la cuarta opción de una pregunta saboteada en Hoy, si es la que marcó.
   const base = k => ({ k: +k, n: nombre(T.get(+k)) || Q.get(+k).t, m: D[k][0], leida: D[k][3], v: Q.get(+k), ...(!Q.get(+k).o[D[k][0]] && D[k][0] > 0 && { o4: O.get(+k) }) });
-  return { dia: fecha, preguntas: preg.filter(k => Q.has(+k) && Q.has(otra.get(+k))).map(k => ({ ...base(k), q: Q.get(otra.get(+k)) })), parejas: leer.filter(k => Q.has(+k)).map(k => ({ ...base(k), x: T.get(+k) || null })) };
+  return { dia: fecha, n, preguntas: preg.filter(k => Q.has(+k) && Q.has(otra.get(+k))).map(k => ({ ...base(k), q: Q.get(otra.get(+k)) })), parejas: leer.filter(k => Q.has(+k)).map(k => ({ ...base(k), x: T.get(+k) || null })) };
 }
 export async function atenderDuelo(ruta, b, env, y, opo, fecha, indice, limpia, n, enDemo) {
   const db = env.DB, hoy = dias(fecha), madrid = opo === 'madrid', X = madrid ? await lee(db, y.pid, FILA) : {};
