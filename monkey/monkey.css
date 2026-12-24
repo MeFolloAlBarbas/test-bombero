@@ -543,8 +543,16 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-puerta:disabled{opacity:1;cursor:default}
 @media(hover:hover){.monkey-app .mk-puerta:enabled:hover{border-color:color-mix(in srgb,var(--nvac) 55%,var(--line));background:var(--surf)}}
 .monkey-app .mk-puerta{position:relative;overflow:hidden}.monkey-app .mk-puerta>*{position:relative}
-.monkey-app .mk-puerta .ic{flex:none;width:72px}.monkey-app .mk-puerta canvas{display:block}
-@media(min-width:640px){.monkey-app .mk-puerta .ic{position:absolute;right:84px;top:0;width:auto;-webkit-mask:linear-gradient(90deg,transparent,#000 38% 80%,transparent);mask:linear-gradient(90deg,transparent,#000 38% 80%,transparent)}}
+/* La mascota, en dos posturas (Pedro, 24/12): cambio rápido con rebote al pasar el ratón o al tocar. En el móvil, recortada alrededor de ella */
+.monkey-app .mk-puerta .ic{flex:none;align-self:flex-end;position:relative;width:104px;height:72px;margin:0 -4px -16px -18px}
+.monkey-app .mk-puerta .ic img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:var(--x) 100%;transform-origin:70% 100%;transition:transform .32s cubic-bezier(.3,2.4,.5,1)}
+.monkey-app .mk-puerta .b{opacity:0;transform:scale(.93)}
+.monkey-app .p1 .ic{width:116px}.monkey-app .p1 .a{--x:100%}.monkey-app .p1 .b{--x:74%}.monkey-app .p2 .ic{--x:76%}.monkey-app .p3 .ic{--x:82%}
+.monkey-app .mk-puerta:is(:active,:focus-visible) .a{opacity:0;transform:scale(.93)}.monkey-app .mk-puerta:is(:active,:focus-visible) .b{opacity:1;transform:none}
+@media(hover:hover){.monkey-app .mk-puerta:hover .a{opacity:0;transform:scale(.93)}.monkey-app .mk-puerta:hover .b{opacity:1;transform:none}}
+@media(max-width:639px){.monkey-app .mk-puerta{gap:10px}}@media(max-width:385px){.monkey-app .mk-puerta .ic{width:88px;height:61px;margin-right:-6px}.monkey-app .p1 .ic{width:98px}}
+@media(prefers-reduced-motion:reduce){.monkey-app .mk-puerta .ic img{transition:none}}
+@media(min-width:640px){.monkey-app .mk-puerta{min-height:120px}.monkey-app .mk-puerta .ic{position:absolute;right:106px;bottom:0;margin:0;height:calc(100% - 4px);width:auto;aspect-ratio:742/280}.monkey-app .p1 .ic{width:auto}.monkey-app .p3 .ic{-webkit-mask:linear-gradient(90deg,transparent,#000 45%);mask:linear-gradient(90deg,transparent,#000 45%)}}
 .monkey-app .mk-puerta .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
 .monkey-app .mk-puerta .tx>b{font:600 27px/1 var(--bc)}
 .monkey-app .mk-puerta small{font:400 14px var(--bt);color:var(--mut)}
