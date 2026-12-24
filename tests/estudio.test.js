@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {classifyCard,effectiveFactor,dayNumber,keyFromDayNumber,diasDeEstudio} from '../monkey/core.js';
+import {classifyCard,effectiveFactor,dayNumber,keyFromDayNumber,diasDeEstudio,shiftEffective} from '../monkey/core.js';
 import {crearHoy} from '../monkey/hoy.js';
 import * as Plan from '../monkey/plan.js';
 const lineas=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8').split('\n');
@@ -27,3 +27,10 @@ test('lo anterior pasa al plan una vez: el reparto, con su fecha final; el lími
 test('el resumen del día solo enseña aciertos y minutos si todo se ha respondido en este dispositivo',()=>{
   const pinta=otros=>new Function('cache',`const todayKey=()=>'${HOY}',dayNumbers=()=>({n:357,ok:11,min:0,dom:0});${trozo('function daySummaryHTML(')}return daySummaryHTML();`)({remoteDaily:{[HOY]:otros}});
   assert.match(pinta(0),/aciertos/);assert.match(pinta(348),/357/);assert.doesNotMatch(pinta(348),/aciertos|min</);});
+test('al acabar, lo que queda dice cuántas, para cuándo y por qué',()=>{
+  const pinta=(n,{week={},techo=null,her=true}={})=>{const extras=Array.from({length:n},(_,i)=>({id:'k'+i})),ids=new Set(extras.map(c=>c.id)),cache={settings:{...ajustes,week:{...ajustes.week,...week},techoDia:800}};
+    return new Function('cache','sesion','deHoy','dayNumber','shiftEffective',`const todayKey=()=>'${HOY}';${trozo('function extrasHTML(')}return extrasHTML();`)(cache,{extras},{esperan:()=>techo&&ids,hermanas:()=>her?ids:new Set()},dayNumber,shiftEffective).replace(/<[^>]+>/g,'|').replace(/\|+/g,'|');};
+  assert.equal(pinta(0),'');assert.equal(pinta(8),'|Quedan 8 para mañana|Hoy ya has visto su pareja|Hacerlas ahora|');
+  assert.equal(pinta(1,{week:{4:0}}),'|Queda 1 para el viernes|Hoy ya has visto su pareja|Hacerla ahora|','el jueves es de descanso');
+  assert.equal(pinta(5,{her:false}),'|Quedan 5 para mañana|Hacerlas ahora|');
+  assert.equal(pinta(100,{techo:true,her:false}),'|Quedan más para otro día|Pasan de tu techo de 800 al día|Hacer 100 ahora|');});

@@ -42,7 +42,7 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false }) {
   }
   const esperan = () => conTecho()?.esperan || null;
   const esExtra = c => extras.has(hoy() + c.id), espera = c => !!esperan()?.has(c.id) && !esExtra(c);
-  const noEsperar = c => { extras.add(hoy() + c.id); };   // «Estudiar pendientes extra»: hoy sale aunque pase del techo o ya haya salido su hermana
+  const noEsperar = c => { extras.add(hoy() + c.id); };   // «Hacerlas ahora», al acabar un mazo: hoy sale aunque pase del techo o ya haya salido su hermana
 
   let horasDe = null;   // cuándo empieza y acaba el día: calcularlo es lento y se pide por cada mazo
   function horas(day) {
@@ -126,5 +126,5 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false }) {
     return Math.min(quedan, n);
   }
 
-  return { hoy, plan, descanso, empezada, empezadasHoy, cupo, cupoLleno, limiteDeMazo, limiteFijo, todasLasNuevas, mazos, mazosDelPlan, ajustes, esperan, espera, noEsperar, planDeHoy, repartirNuevas, cuentas, azules: ids => cuentas(ids).new };
+  return { hoy, plan, descanso, empezada, empezadasHoy, cupo, cupoLleno, limiteDeMazo, limiteFijo, todasLasNuevas, mazos, mazosDelPlan, ajustes, esperan, espera, noEsperar, hermanas: () => hermanasQueEsperan(hoy()), planDeHoy, repartirNuevas, cuentas, azules: ids => cuentas(ids).new };
 }
