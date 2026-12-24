@@ -2956,7 +2956,7 @@ const bcmQ=h=>HB.d.banco.find(q=>q.id===HB.d.ids[h-9]),bcmPend=()=>HOURS.filter(
 async function bcmHoy(sal){run=null;homeBtn.hidden=true;bcmCopia();if(HB.el?.isConnected&&!sal&&enBcmHoy())return;window.scrollTo(0,0);HB.q=false;
   const inv=invitado(),espera=()=>{if(!app.querySelector('.esq[data-k=hoy]'))app.innerHTML=esq('Cargando preguntas…','hoy')};
   // Si no ha cambiado nada, no se repinta.
-  const pinta=()=>{const f=JSON.stringify([HB.d,madrid().hour]);if(HB.f===f&&HB.vista?.isConnected)return;bcmPortada();HB.f=f;HB.vista=app.firstElementChild};
+  const pinta=()=>{const f=JSON.stringify([{...HB.d,x:0},madrid().hour]);if(HB.f===f&&HB.vista?.isConnected)return;bcmPortada();HB.f=f;HB.vista=app.firstElementChild};
   if(bcmVale()&&(HB.ok||!inv&&!bcmPend().length))pinta();else{espera();if(bcmVale())setTimeout(()=>{if(enBcmHoy()&&!HB.q&&bcmVale()&&app.querySelector('.esq[data-k=hoy]'))pinta()},4000)}
   if(!inv&&!FS?.bound){if(syncNote)falla('Hoy necesita conexión.');return}   // al terminar de conectar se vuelve a pintar esta pantalla
   if(HB.ok&&bcmVale()&&Date.now()-HB.t<3000)return;
