@@ -107,7 +107,7 @@ class Dispositivo{
   datos(){return this.g.evaluate(async pid=>{const o=await new Promise(r=>{const q=indexedDB.open('monkey_user_'+pid);q.onsuccess=()=>r(q.result);}),g=s=>new Promise(r=>{const q=o.transaction(s).objectStore(s).getAll();q.onsuccess=()=>r(q.result);}),c=await g('cards'),n=await g('notes'),re=await g('reviews');o.close();
     return {estudiadas:c.filter(x=>x.lastAnsweredAt&&!x.deletedAt)/* las de la papelera no cuentan: el otro dispositivo ya puede haberla vaciado */.map(x=>[x.id,x.phase,x.dueDay,x.lastAnsweredAt].join()).sort(),respuestas:re.length,textos:n.map(x=>JSON.stringify(x.fields)).join()};},this.pid);}
 }
-// En GitHub la tanda va repartida en tres trabajos a la vez (PARTE=1, 2 o 3; .github/workflows/pruebas.yml); sin PARTE, todo seguido.
+// En GitHub la tanda va repartida en siete trabajos a la vez (PARTE=1 a 7; .github/workflows/pruebas.yml); sin PARTE, todo seguido.
 // Un paso nuevo va en la parte de los que necesita: entre partes no se comparte nada, salvo «pc» recién entrado.
 const PARTE=process.env.PARTE;let toca=true;
 const parte=async n=>{toca=!PARTE||PARTE===String(n);if(PARTE&&toca&&n>1){pc=await Dispositivo.abre('ordenador',{width:1280,height:800});assert.equal(await pc.entra('1111'),'');}};
@@ -226,6 +226,7 @@ await paso('sin los mazos del temario, las tres puertas salen cerradas',async()=
   await pc.limpia();await pc.accion('alumno');await pc.g.waitForSelector('.mk-puerta:not([disabled])');assert.equal(await pc.g.locator('.mk-alumno, .mk-demo').count(),0,'de vuelta, sin la demo');assert.equal(await pc.g.locator('.mk-puerta:not([disabled])').count(),1);
   if(process.env.CAPTURA)await pc.g.screenshot({path:process.env.CAPTURA});
   await adm(false);await pinta();await ponCara('temario');assert.deepEqual(await cerradas(),PROXIMAMENTE);await ponCara('propios');await orden({});await pc.g.unroute('**/indice.json*');sinErrores();});
+await parte(2);
 await paso('importar un mazo',async()=>{await pc.monkey();await pc.importa();assert.match(await pc.texto('.mk-deck-row'),/Mazo de prueba.*30/);sinErrores();});
 await paso('estudiar, deshacer y editar',async()=>{await pc.estudia();for(const n of ['good','again','hard','good'])await pc.responde(n);assert.equal(await pc.g.evaluate(()=>{const c=x=>['new','learning','review'].find(k=>x.className.includes(k)),b=document.querySelectorAll('.mk-progress>i');return b.length===2&&!!c(b[0])&&c(b[0])===c(document.querySelector('.mk-session-counts .cur'));}),true,'la barra lleva el color de la tarjeta');let d=await pc.datos();assert.equal(d.respuestas,4);assert.equal(d.estudiadas.length,4);
   await pc.accion('undo-answer');await pc.g.waitForTimeout(500);assert.equal((await pc.datos()).respuestas,3,'deshacer quita la respuesta');await pc.responde('good');
@@ -327,7 +328,7 @@ await paso('tarjetas largas: el marco sigue vivo debajo y la siguiente sale en �
   await d.accion('reveal');const f=await(await g.$('.mk-content-frame')).contentFrame();await f.waitForFunction(()=>document.querySelector('.st img.im')?.naturalWidth>0);
   await g.waitForSelector('.mk-rate[data-grade=good]:not([disabled])');await g.click('.mk-rate[data-grade=good]');await g.waitForSelector('.mk-larga .lg-ir');assert.equal(await g.locator('.mk-rate:visible').count(),0,'la larga trae sus propios botones');
   await g.keyboard.press(' ');await g.waitForSelector('.lg-no');/* el teclado no se queda en el marco tapado */sinErrores();await g.context().close();});
-await parte(2);
+await parte(3);
 await paso('responder las preguntas del día y salir en el ranking',async()=>{for(let i=0;i<40;i++){const D=nube.D.get('rk/todo')||{p:{}};D.p['p'+i]={nombre:'Persona '+i,weeks:{'2026-12-14':{resp:20,ok:15,neta:20-i/3},'2026-12-07':{resp:60,ok:50,neta:60-i}}};nube.D.set('rk/todo',D);}
   const d=await Dispositivo.abre('día',{width:390,height:844},{hora:'2026-12-16T12:30:00+01:00'}),{g}=d;assert.equal(await d.entra('3333','Bea Prueba'),'');assert.match(await d.ve('#hoy'),/4 preguntas pendientes/);
   const pulsa=t=>g.evaluate(t=>[...document.querySelectorAll('#app button')].find(b=>b.textContent.toLowerCase().includes(t)).click(),t);
@@ -421,6 +422,7 @@ await paso('sin conexión sale la web y no Privacidad; al volver la red conecta 
   await d.ve('#perfil');g.once('domcontentloaded',()=>{d.fallosRecordados=false;});await vuelve();await g.waitForFunction(()=>window.MonkeyContext?.().fs);
   await responde();await d.ve('#ranking');await g.waitForFunction(()=>/Dani Prueba/i.test(document.querySelector('#app').innerText));await d.visible(false);for(let i=0;i<40&&!respuestas();i++)await g.waitForTimeout(250);assert.equal(respuestas(),1,'con red, se responde y llega a la cuenta');
   await d.visible(true);await responde();await sale();await g.waitForSelector('#nm');assert.equal(respuestas(),2,'cerrar sesión sube lo pendiente');sinErrores();await g.context().close();});
+await parte(4);
 await paso('Test: sin acceso, la demo y pedir que avisen; con acceso, simulacro y temas con atajos, sin perder nada al salir ni sin conexión',async()=>{
   const sin=await Dispositivo.abre('sin Test',{width:390,height:844});assert.equal(await sin.entra('6666','Eva Prueba'),'');assert.equal(await sin.g.locator('header a[href="#test"]').count(),1,'la demo de Test sale a todos');const fr=async n=>{if(process.env.CAPTURA)await sin.g.screenshot({path:`${process.env.CAPTURA}.r-${n}.png`});};
   await sin.limpia();await sin.ve('#test','[data-paga]');await sin.limpia();await fr('test');await sin.g.click('[data-paga]');await sin.g.waitForSelector('#susRes');assert.equal(await sin.g.locator('#susVa,#susOk,#susProt').count(),0,'antes de abrir la venta no se puede contratar');await sin.g.waitForTimeout(400);await fr('planes');
@@ -474,6 +476,7 @@ await paso('un test acabado sin red se envía solo al volver, y dos seguidos lle
   await hace(true);await d.ve('#inicio');await g.waitForTimeout(500);TST.cae=false;await g.reload();await llegan(2);assert.equal(await g.evaluate(()=>location.hash),'#inicio','sin abrir Test');
   await hace(true);const p=retiene();let n=0;await g.route('**/test/acabar',async r=>{if(r.request().method()==='POST'&&!n++)await p.p;return r.fallback();});TST.cae=false;await g.click('#ttVolver');await d.visible(false);await d.visible(true);
   assert.equal(n,1);await hace();p.si();await llegan(4);sinErrores();await g.context().close();});
+await parte(5);
 await paso('el duelo: los fallos se comparan un día y se preguntan al siguiente; con acceso y en la demo, también sin red',async()=>{for(const demo of [false,true])for(const vp of demo?[{width:390,height:844}]:[{width:390,height:844},{width:1280,height:800}]){
   const N=demo?1:5;TST.acceso=!demo;TST.du={};TST.ya=null;TST.hoy='2026-12-16';const d=await Dispositivo.abre('duelo',vp,{hora:'2026-12-16T12:30:00+01:00'}),{g}=d,foto=async n=>{if(process.env.CAPTURA){await g.waitForTimeout(700);await g.screenshot({path:`${process.env.CAPTURA}.du-${demo?'demo-':''}${vp.width}-${n}.png`})}};
   assert.equal(await d.entra(demo?'8484':vp.width>1e3?'8585':'8686','Dora '+vp.width+(demo?'d':'')),'');await g.waitForSelector('header a[href="#test"]');await d.ve('#test','.tt-an');await d.limpia();if(!demo)await g.waitForFunction(()=>document.querySelector('.tt-mt'));assert.equal(await g.locator('.du-p').count(),0,'sin fallos no sale nada');
@@ -523,7 +526,7 @@ await paso('mensajes en el ranking: hasta cuatro seguidos, la respuesta los sust
   // Quien no ha respondido esta semana no está en la tabla: su mensaje sale debajo.
   const F=structuredClone(nube.D.get('rk/todo'));F.p[pb].weeks={};nube.D.set('rk/todo',F);await a.g.waitForFunction(p=>document.querySelector(`.rkf .fu [data-m="${p}"]`)?.textContent==='Irene Prueba',pb);await a.g.click('.fu .ab');await a.g.waitForSelector('.ch textarea');await foto(a,'8');
   sinErrores();for(const d of [a,b])await d.g.context().close();});
-await parte(3);
+await parte(6);
 await paso('carta de Navidad: se descubre al entrar, se pone y viste la fila; el ranking solo baja las tiras, y antes de abrirlo',async()=>{NAVIDAD=true;const D=nube.D.get('rk/todo')||{p:{}};const H=new Date(new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Madrid'})),L=new Date(H-(H.getUTCDay()+6)%7*864e5).toISOString().slice(0,10);/* el lunes, en Madrid: GitHub va en hora universal y de 0:00 a 1:00 salía martes */for(let i=0;i<14;i++)D.p['k'+i]={nombre:'Con carta '+i,weeks:{[L]:{resp:20,ok:18,neta:30-i}},c:`${12-i%12}.300.5.${Math.min(12-i%12,10)}`};nube.D.set('rk/todo',D);
   const d=await Dispositivo.abre('navidad',{width:390,height:844}),{g}=d,img=[],foto=n=>process.env.CAPTURA&&g.screenshot({path:`${process.env.CAPTURA}.nav-${n}.png`});g.on('request',r=>{const m=/img\/cartas\/(\w+)\.webp/.exec(r.url());if(m)img.push(m[1]);});
   assert.equal(await d.entra('8888','Noa Prueba'),'');for(let i=0;i<60&&!await g.locator('dialog.kd .tap').count();i++){await d.limpia();await g.waitForTimeout(400)}await g.click('.kd-e');await g.waitForFunction(()=>document.querySelector('#kdT').textContent==='Navidad');assert.match(await d.texto('.kd-d'),/2 personas/);assert.equal(await d.texto('.k-nu'),'#7');
@@ -635,6 +638,7 @@ await paso('se pasa del ordenador al móvil y se vuelve sin repetir la tarjeta',
   assert.doesNotMatch(await a.texto('body'),/otro sitio/);await a.g.keyboard.press('Space');await a.g.waitForSelector('.mk-rate[data-grade=good]');await a.responde('good').catch(()=>{});
   sinErrores();for(const d of [a,b])await d.g.context().close().catch(()=>{});});
 // Temario (23/12): una tarjeta en Hoy; dentro se elige entre los manuales, enlazados a la web de quien los publica, y lo que cambia.
+await parte(7);
 await paso('«Temario» se abre desde Hoy, enlaza a las webs oficiales, cambia a «Qué cambia» y se cierra con la cruz',async()=>{const d=await Dispositivo.abre('manuales',{width:390,height:844},{hora:'2026-12-13T12:30:00+01:00'}),{g}=d;
   await d.entra('4417','Mar Prueba');await g.waitForSelector('.hoy-n');await d.limpia();await g.click('.hoy-n [href="#manuales"]');await g.waitForSelector('.cam .lis a');
   const L=await g.$$eval('.cam .lis a',a=>a.map(x=>x.href));assert.ok(L.length>30);assert.ok(L.every(u=>u.startsWith('https://')),'algún manual no va a una web oficial');
