@@ -110,7 +110,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
         `SELECT pid, dia >= ?2 AS esta, SUM(ok) AS p, SUM(ok) AS ok, SUM(1 - ok) AS ko, ${nombre} FROM bcm_dia_resp x WHERE dia >= ?1 AND ok IS NOT NULL GROUP BY pid, esta`].map(s => db.prepare(s).bind(lunes(fecha, -1), sem).all()));
       for (const x of [...test.results, ...dia.results]) if (x.ok + x.ko) { const w = (L[x.pid] ||= { id: x.pid, n: x.n || 'Participante', w: {} }).w, s = w[x.esta ? sem : lunes(fecha, -1)] ||= { neta: 0, resp: 0, ok: 0 }; s.neta += x.p - x.ko / 3; s.resp += x.ok + x.ko; s.ok += x.ok; }
       for (const f of Object.values(L)) for (const s of Object.values(f.w)) s.neta = Math.round(s.neta * 100) / 100;
-      const pt = await db.prepare('SELECT pid, x FROM bcm_puntos WHERE pid IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(Object.keys(L))).all(); for (const p of pt.results) L[p.pid].x = p.x;
+      const pt = await db.prepare('SELECT pid, x FROM bcm_exp WHERE pid IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(Object.keys(L))).all(); for (const p of pt.results) L[p.pid].x = p.x;
       return responder({ sem, filas: Object.values(L) });
     }
     const sinPagar = req.method === 'GET' && ruta === '' ? { impago: await impago(db, y.pid) } : {};   // la web lo mira aquí una vez al día, tenga o no Test
@@ -147,7 +147,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       ids.forEach((id, i) => { if (a[i] === null) return; const bien = a[i] === c[i]; if (bien && puntua(v[id], hoy)) puntuan++; nuevas[id] = [bien ? 1 : 0, hoy, bien ? hoy : v[id]?.[2] || 0]; }); let du = {};
       const g = await db.prepare('UPDATE test_tandas SET ok = ?2, ko = ?3, puntuan = ?4, fin = ?5 WHERE id = ?1 AND ok IS NULL RETURNING id').bind(f.id, ok, ko, puntuan, fecha).first();
       if (g) [, du] = await Promise.all([db.prepare('INSERT INTO test_vistas (pid, j) VALUES (?1, ?2) ON CONFLICT (pid) DO UPDATE SET j = json_patch(test_vistas.j, excluded.j)').bind(y.pid, JSON.stringify(nuevas)).run(), f.tipo.startsWith('psi-') ? {} : duAcaba(db, y, f.tipo.startsWith('bcm-') ? 'bcm' : 'madrid', fecha, (await porTemaDe(env, fecha, ahora)).ap, ids, a, c)]);   // el psicotécnico no tiene temario que leer
-      return responder({ dia: fecha, puntuan, respondidas: ok + ko, ...du, ...(g && /^(bcm|psi)-/.test(f.tipo) && { x: await sumaTest(db, y.pid, fecha, f.id, puntuan, ok + ko) }) });
+      return responder({ dia: fecha, puntuan, respondidas: ok + ko, ...du, ...(g && f.tipo.startsWith('bcm-') && { x: await sumaTest(db, y.pid, fecha, f.id, puntuan, ok + ko) }) });
     }
     // Rápidas: primero las nuevas, después las falladas y al final las acertadas; con peor («Lo que peor llevas»), las falladas delante. Las guardadas para Hoy son del desempate hasta que se juega su semana.
     if (de) throw new Fallo(404, 'no encontrado');   // las Rápidas son del Ayuntamiento

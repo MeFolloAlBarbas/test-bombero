@@ -87,12 +87,14 @@ CREATE TABLE IF NOT EXISTS bcm_dia_resp (dia TEXT NOT NULL, pid TEXT NOT NULL, h
 CREATE TABLE IF NOT EXISTS bcm_dia_nuevo (pid TEXT PRIMARY KEY, dia TEXT NOT NULL);
 -- Cuántos han marcado cada opción de cada pregunta de ese «Hoy», para los porcentajes. Sin saber quién.
 CREATE TABLE IF NOT EXISTS bcm_dia_conteo (id INTEGER PRIMARY KEY, o0 INTEGER NOT NULL DEFAULT 0, o1 INTEGER NOT NULL DEFAULT 0, o2 INTEGER NOT NULL DEFAULT 0, o3 INTEGER NOT NULL DEFAULT 0);
--- Puntos de cada persona en la Comunidad de Madrid, para su nivel (24/12/2026, servidor/src/nivel.js). sem: la última semana en que publicó. Al estrenarla se cuenta lo ya hecho.
+-- Puntos de cada persona en la Comunidad de Madrid, para su nivel (24/12/2026, servidor/src/nivel.js). sem: la última semana en que publicó.
+-- bcm_puntos es la primera, que contaba el psicotécnico (Pedro, 24/12, 19:00: «que no den»): al estrenar bcm_exp se pasa todo menos eso, una sola vez.
 CREATE TABLE IF NOT EXISTS bcm_puntos (pid TEXT PRIMARY KEY, x INTEGER NOT NULL, sem TEXT NOT NULL DEFAULT '');
-INSERT INTO bcm_puntos (pid, x) SELECT pid, SUM(x) FROM (
-  SELECT pid, 10 * SUM(ok = 1) + 20 * (COUNT(*) = 12) AS x FROM (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM bcm_puntos)) CROSS JOIN bcm_dia_resp GROUP BY pid, dia UNION ALL
-  SELECT pid, 10 * MIN(SUM(puntuan), 40) + 2 * MAX(0, SUM(puntuan) - 40) + 40 * (SUM(ok + ko) >= 30) FROM (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM bcm_puntos)) CROSS JOIN test_tandas WHERE ok IS NOT NULL AND (tipo GLOB 'bcm-*' OR tipo GLOB 'psi-*') GROUP BY pid, fin
-) GROUP BY pid HAVING SUM(x) > 0;
+CREATE TABLE IF NOT EXISTS bcm_exp (pid TEXT PRIMARY KEY, x INTEGER NOT NULL, sem TEXT NOT NULL DEFAULT '');
+INSERT INTO bcm_exp SELECT p.pid, MAX(0, p.x - IFNULL((SELECT SUM(10 * (MIN(a, 40) - MIN(b, 40)) + 2 * (MAX(0, a - 40) - MAX(0, b - 40)) + 40 * ((n >= 30) - (m >= 30))) FROM (
+  SELECT SUM(puntuan) AS a, SUM(ok + ko) AS n, SUM(CASE WHEN tipo GLOB 'bcm-*' THEN puntuan ELSE 0 END) AS b, SUM(CASE WHEN tipo GLOB 'bcm-*' THEN ok + ko ELSE 0 END) AS m
+  FROM test_tandas t WHERE t.pid = p.pid AND ok IS NOT NULL AND (tipo GLOB 'bcm-*' OR tipo GLOB 'psi-*') GROUP BY fin)), 0)), p.sem
+  FROM (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM bcm_exp)) CROSS JOIN bcm_puntos p;
 -- Cartas de evento (22/12/2026): quién ha ganado cada una y su número, por orden de llegada.
 CREATE TABLE IF NOT EXISTS cartas_evento (carta INTEGER NOT NULL, pid TEXT NOT NULL, n INTEGER NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (carta, pid), UNIQUE (carta, n));
 -- Notas del dueño mientras estudia (22/12/2026). id: «q:123» (pregunta), «c:<id>» (tarjeta) o «w:<hora>» (la web); «s:<pid>:<hora>», sugerencia de otra persona. hecha: ya la ha resuelto Claude.
