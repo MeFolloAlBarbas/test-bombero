@@ -2423,7 +2423,7 @@ const SUS={mazos:['Tarjetas','9,90',['Todos los mazos del temario en Monkey','Lo
 const I_OK='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const I_CANDADO='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
 // Cada oposición se paga aparte: se ve y se contrata la de la que está abierta. En el servidor, los de la Comunidad de Madrid llevan «bcm-» delante.
-const SUS_BCM={...SUS,test:['Test','7,90',['Simulacros de 140 preguntas, psicotécnico y preguntas por temas',...SUS.test[2].slice(1)]]},susDe=()=>OPOID==='bcm'?SUS_BCM:SUS,prodOpo=p=>(OPOID==='bcm'?'bcm-':'')+p,nomSus=p=>(p.startsWith('bcm-')?'Comunidad · ':'')+SUS[p.replace('bcm-','')][0];
+const T_BCM='Simulacros de 140 preguntas, psicotécnico y preguntas por temas',SUS_BCM={...SUS,test:['Test','7,90',[T_BCM,...SUS.test[2].slice(1)]],ambos:['Las dos','14,90',[SUS.ambos[2][0],T_BCM,...SUS.ambos[2].slice(2)],SUS.ambos[3]]},susDe=()=>OPOID==='bcm'?SUS_BCM:SUS,prodOpo=p=>(OPOID==='bcm'?'bcm-':'')+p,nomSus=p=>(p.startsWith('bcm-')?'Comunidad · ':'')+SUS[p.replace('bcm-','')][0];
 const miPago=async()=>{const s=await pagoApi(''),suyo=p=>!!p&&p.startsWith('bcm-')===(OPOID==='bcm'),q=p=>p.replace('bcm-','');return {...s,licencias:s.licencias.filter(l=>suyo(l.producto)).map(l=>({...l,producto:q(l.producto)})),reserva:suyo(s.reserva)?q(s.reserva):null}};
 async function pintaSus(prot,el=document.getElementById('pfSus'),inicial='ambos'){if(!el)return;const SUS=susDe(),rot=`<h3 class="pf-rot">Suscripción${OPOID==='bcm'?' · Comunidad de Madrid':''}</h3>`;el.innerHTML=rot+'<p class="note">Cargando…</p>';
   let s;try{s=await miPago()}catch(e){el.innerHTML=rot+`<p class="note">${esc(e.message)}</p>`;return}
@@ -2572,7 +2572,7 @@ const vePago=s=>{const P=new Set(s.licencias.map(l=>l.producto));apuntaImpago(s.
   try{if(!s.impago&&(P.has('test')&&!testSi()||P.has('mazos')&&localStorage.getItem('mk-mazos-no'+opK())))olvidaAcceso()}catch(e){}return P};
 // «Ver como alumno» (se activa en Monkey → Herramientas) vale también en Test (Pedro, 23/12): el dueño ve la demo y los precios como alguien sin acceso. Lo suyo va aparte.
 const comoAlumno=()=>{try{return localStorage.getItem('mk-alumno')==='1'&&!!PID&&(MonkeyContext().admin||localStorage.getItem('mk-dueno')===PID)}catch(e){return false}};
-const susAbierta=()=>esAdmin()&&!comoAlumno();   // la suscripción, solo para el administrador hasta abrir los pagos (4/1/2027): entonces, true
+const susAbierta=()=>MonkeyContext().admin&&!comoAlumno();   // la suscripción, solo para el administrador hasta abrir los pagos (4/1/2027): entonces, true
 window.susAbierta=susAbierta;
 // Al volver de Stripe se espera a que su aviso llegue al servidor. Quien pagó y no volvió (se quedó sin conexión) lo tiene al abrir la web.
 async function trasPago(){const [p,t,producto]=lsGet('pago-va').split('|'),vuelve=new URLSearchParams(location.search).has('pago');if(!vuelve&&p!==PID)return;
