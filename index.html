@@ -1385,7 +1385,7 @@ async function ponAppCheck(app,B){if(!window.FIREBASE_APPCHECK)return;
 // Nunca con algo a medias, y como mucho una vez cada 10 min por si el fallo es otro.
 async function recargaSiHayRed(){
   if(!await fetch('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js',{cache:'no-store'}).then(r=>r.ok,()=>false))return;
-  if(FS||run||DSPJ||document.querySelector('.modal,dialog,.maq-ov,.com-f,#terr-root,.monkey-app[data-view]:not([data-view=library])')||[...document.querySelectorAll('input:not([type=checkbox],[type=radio],[type=file]),textarea')].some(i=>i.value))return;
+  if(FS||run||DSPJ||document.querySelector('.modal,dialog[open],.maq-ov,.com-f,#terr-root,.monkey-app[data-view]:not([data-view=library])')||[...document.querySelectorAll('input:not([type=checkbox],[type=radio],[type=file]),textarea')].some(i=>i.value))return;
   try{if(Date.now()-(+sessionStorage.getItem('bm-recarga')||0)<6e5)return;sessionStorage.setItem('bm-recarga',String(Date.now()))}catch(e){return}
   location.reload()}
 async function connect(){
@@ -1510,7 +1510,7 @@ const cartaEv=p=>(EV[p]||{})[PID],cartaNueva=p=>p>Cartas.MAX?!(S.cev||{})[p]:p>(
 async function traeCartas(aqui){if(!PID||OPOID!=='madrid')return;try{EV=(await servidorApi('/cartas',{})).cartas;localStorage.setItem('bm-ev',JSON.stringify(EV));paintTabs();descubreEv(aqui)}catch(e){}}
 // Una carta de evento recién ganada se enseña al estar en Hoy, sin pregunta ni otra ventana. Una vez por visita; si no se abre, espera en Perfil. aqui: acaba de publicar, y también vale la Comunidad.
 function descubreEv(aqui){clearTimeout(descubreEv.t);const p=misEv().find(cartaNueva);if(!p||descubreEv.ya&&!aqui)return;
-  if(!cartasHay()||run||document.hidden||!(enInicio()||aqui&&location.hash==='#comunidad'&&!app.querySelector('.com-f'))||document.querySelector('.modal,.maq-ov,#maq,.vbox,.fiesta,.hv,.ke,dialog')){descubreEv.t=setTimeout(descubreEv,2000,aqui);return}
+  if(!cartasHay()||run||document.hidden||!(enInicio()||aqui&&location.hash==='#comunidad'&&!app.querySelector('.com-f'))||document.querySelector('.modal,.maq-ov,#maq,.vbox,.fiesta,.hv,.ke,dialog[open]')){descubreEv.t=setTimeout(descubreEv,2000,aqui);return}
   descubreEv.ya=true;abreCarta(cartaMia(p),true)}
 // va: cuántas de esas piezas se destapan a la vista, una tras otra
 const cartaPieza=(p,n,va=0)=>`<div class="kz" style="${cartaFondo(p)}" aria-hidden="true">${CARTA_ORDEN.map((_,i)=>{const j=CARTA_ORDEN.indexOf(i);return `<i class="${j>=n?'':j<n-va?'ya':'va'}"${va>1&&j<n&&j>=n-va?` style="animation-delay:${(.7+(j-n+va)*.16).toFixed(2)}s"`:''}></i>`}).join('')}</div>`;
@@ -1563,7 +1563,7 @@ function subeNivel(antes,desde=document.querySelector('#ops .okc')){
 // La primera vez: lo acertado esta semana destapa sus piezas delante de cada uno. Espera a que esté en Hoy, sin pregunta ni otra ventana abierta.
 function estrenaCartas(){
   if(S.carta||OPOID!=='madrid')return;const s=cartasHay()?miNivel():null,n=s&&(s.p?Cartas.NIVELES:s.z);
-  if(!n||run||document.hidden||!enInicio()||document.querySelector('.modal,.maq-ov,#maq,.vbox,.fiesta,.hv,dialog'))return setTimeout(estrenaCartas,2000);
+  if(!n||run||document.hidden||!enInicio()||document.querySelector('.modal,.maq-ov,#maq,.vbox,.fiesta,.hv,dialog[open]'))return setTimeout(estrenaCartas,2000);
   const d=document.createElement('dialog');d.className='kd ke';d.dataset.noswipe='';d.style.cssText=cartaFondo(1);d.setAttribute('aria-labelledby','keT');
   d.innerHTML=`<div class="kd-f"></div><h2 id="keT">Tu primera carta</h2>${cartaPieza(1,n,n)}<p role="status"><b>${s.p?'Completa':'Nivel '+s.n}</b>Con lo que has acertado esta semana ya llevas ${n===1?'1 pieza':n+' piezas'}${s.p?'':'. Cada acierto te acerca a la siguiente'}</p><button type="button" class="btn">${s.p?'Descubrirla':'Vale'}</button>`;
   d.querySelector('.btn').onclick=()=>d.close();
@@ -1836,7 +1836,7 @@ function render(){
   if(h!=='ranking')stopRanking();
   if(h!=='desempate'&&h!=='practica'&&DSPJ)dspStop();
   if(h==='hoy'||h==='inicio'||!h)home();else if(h.startsWith('dia-'))day(h.slice(4));else if(h==='historial')history();else if(h==='tarjetas')monkeyVer();else if(h.startsWith('repaso'))repaso();else if(h==='duelo')duelo();else if(h==='ranking')ranking();else if(h==='comunidad')comunidad();else if(h==='test')test();else if(h==='cambios'||h==='manuales')paginaTemario();else if(h==='admin')admin();else if(h==='desempate')desempate();else if(h==='practica')practica();else home();
-  traeNotas();paintTabs();hdrChu();pintaLlama();if(h!=='desempate'&&h!=='practica'&&needTirada()&&h!=='test'&&h!=='duelo'&&!document.querySelector('dialog.prot'))showMaquina()
+  traeNotas();paintTabs();hdrChu();pintaLlama();if(h!=='desempate'&&h!=='practica'&&needTirada()&&h!=='test'&&h!=='duelo'&&!document.querySelector('dialog.prot[open]'))showMaquina()
 }
 function go(h){if(location.hash==='#'+h)render();else location.hash=h}
 
@@ -2015,7 +2015,7 @@ function protPantalla(){homeBtn.hidden=true;
   document.getElementById('pSal').onclick=e=>logout(e.currentTarget)}
 // Hasta esa fecha, una ventana al llegar a la portada (Pedro, 23/12: que no ocupe sitio en Hoy). Cerrarla de cualquier forma la aparta 2 días. Nunca sobre otra cosa abierta.
 function protVentana(){
-  if(!FS||!FS.A||FS.prot||OPOID!=='madrid'||Date.now()-(+lsGet('prot-luego')||0)<2*864e5||document.querySelector('.modal,.maq-ov,.vbox,.fiesta,.hv,dialog'))return;
+  if(!FS||!FS.A||FS.prot||OPOID!=='madrid'||Date.now()-(+lsGet('prot-luego')||0)<2*864e5||document.querySelector('.modal,.maq-ov,.vbox,.fiesta,.hv,dialog[open]'))return;
   hoja('Protege tu perfil',(el,d)=>{d.classList.add('prot');
     el.innerHTML=`<h3 class="inv-t">Protege tu perfil</h3><p class="inv-p">Desde el 16 de enero, para seguir hace falta entrar con Google. Conservas todo tu progreso y tu puesto en el ranking.</p><p class="pe" role="alert"></p><button type="button" class="sus-va prot-va" id="bProt">${GICO}Proteger con Google</button><button type="button" class="hoy-s" id="bProtNo">Ahora no</button>`;
     el.querySelector('#bProtNo').onclick=()=>d.close();
