@@ -845,7 +845,7 @@ header .tabs a[href="#perfil"]{margin-top:auto}
 /* Apartados de Monkey, bajo su nombre (Pedro, 22/12) */
 .mk-lat[hidden]{display:none}.mk-lat:not([hidden]),.mk-va{position:relative;display:flex;flex-direction:column;margin:0 0 6px 27px;border-left:1px solid var(--line)}
 .mk-va{position:absolute;left:16px;right:16px;pointer-events:none}
-:is(.mk-lat,.mk-va) button{height:40px;padding:0 12px 0 20px;border:0;border-radius:0 10px 10px 0;background:none;color:var(--mut);font:400 15.5px var(--bt);text-align:left;cursor:pointer}.mk-lat button:hover{color:var(--ink);background:var(--card)}
+:is(.mk-lat,.mk-va) button{height:40px;white-space:nowrap;padding:0 12px 0 20px;border:0;border-radius:0 10px 10px 0;background:none;color:var(--mut);font:400 15.5px var(--bt);text-align:left;cursor:pointer}.mk-lat button:hover{color:var(--ink);background:var(--card)}
 :is(.mk-lat,.mk-va) button[aria-current]{position:relative;color:var(--ink);font-weight:600}:is(.mk-lat,.mk-va) button[aria-current]::after{content:"";position:absolute;left:-2px;top:9px;width:3px;height:22px;border-radius:2px;background:var(--nvac)}
 body:has(#app>.monkey-app[data-view="study"] .mk-card-area) .mk-lat,body.tt-r .mk-lat{display:none}
 body:has(.monkey-app[data-aviso="1"]) .mk-lat [data-sec=settings]::before{content:"";float:right;width:8px;height:8px;margin-top:6px;border-radius:50%;background:#e0a43a}
@@ -1050,6 +1050,13 @@ button.va:disabled{position:relative;overflow:hidden}button.va:disabled::after{c
 @media(prefers-reduced-motion:no-preference){
 .hv-hoja{animation-name:hvO}@keyframes hvO{from{opacity:0;transform:scale(.55)}}
 details[open]>:not(summary){animation:v3in .24s cubic-bezier(.16,1,.3,1)}
+/* Los desplegables se abren y se cierran empujando lo de debajo. «Ver por qué» no: al abrirse mide la pantalla para bajar sola */
+@supports(interpolate-size:allow-keywords){details{interpolate-size:allow-keywords}details:not(.xp *)::details-content{height:0;overflow:clip;transition:height .28s cubic-bezier(.16,1,.3,1),content-visibility .28s allow-discrete}details[open]:not(.xp *)::details-content{height:auto}}
+/* Las ventanas suben al abrirse y bajan al cerrarse (al cerrar se quitan a los 220 ms). La que trae el título viajando mide su sitio: esa no se mueve */
+dialog:is(.sus-d,.tt-d,.nt),dialog:is(.sus-d,.tt-d,.nt)::backdrop{transition:opacity .2s,transform .28s cubic-bezier(.16,1,.3,1),display .2s allow-discrete,overlay .2s allow-discrete}
+dialog:is(.sus-d,.tt-d,.nt):not([open]){opacity:0;transform:translateY(20px);pointer-events:none}dialog:is(.sus-d,.tt-d,.nt):not([open])::backdrop{opacity:0}
+@starting-style{dialog:is(.sus-d,.tt-d,.nt)[open]:not(:has([data-viaja])){opacity:0;transform:translateY(20px)}dialog:is(.sus-d,.tt-d,.nt)[open]::backdrop{opacity:0}}
+@media(min-width:1000px){header .tabs{overflow-x:clip;transition:width .28s cubic-bezier(.16,1,.3,1)}}
 @supports(animation-timeline:scroll()){body:not(.sin-cab) header .masc,body:not(.sin-cab) #appTitle{animation:cabe linear both;animation-timeline:scroll(root);animation-range:0 110px}@keyframes cabe{to{opacity:0;transform:translateY(30px) scale(.94)}}}
 }
 @media(prefers-reduced-motion:reduce){button.va:disabled::after,.chk path{animation:none}}
@@ -1617,6 +1624,8 @@ const quieta=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function desliza(a,b,ps){if(!a||!b||a===b||quieta()||!b.animate)return;const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();if(!x.width||!y.width)return;
   const f=getComputedStyle(b,ps).transform;   // la forma que ya tenga la marca se conserva por el camino
   b.animate([{transform:`translate(${x.left+x.width/2-y.left-y.width/2}px,${x.top-y.top}px) ${f==='none'?'':f}`},{transform:f}],{duration:280,easing:'cubic-bezier(.16,1,.3,1)',pseudoElement:ps})}
+// Entrada de lo que se abre: desde un lado (x), desde abajo (y) o solo fundido.
+function entra(el,x=0,y=0){if(!el?.animate||quieta())return;el.animate([{opacity:.3,...(x||y)&&{transform:`translate(${x}px,${y}px)`}},{opacity:1,...(x||y)&&{transform:'none'}}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'})}
 const elige=(L,b)=>{const a=[...L].find(x=>x.getAttribute('aria-pressed')==='true');for(const x of L)x.setAttribute('aria-pressed',String(x===b));desliza(a,b,'::before')};
 // Del esqueleto al contenido sin salto: solo si dio tiempo a verlo. En la Comunidad, además, lo primero entra en cascada; el ranking sale quieto (Pedro, 16/12).
 new MutationObserver(M=>{const t=performance.now();for(const m of M)for(const n of m.addedNodes)if(n.classList?.contains('esq'))n._t=t;
@@ -1631,9 +1640,9 @@ function paintTabs(){
   const antes=document.querySelector('#tabs a[aria-current]');
   document.querySelectorAll('#tabs a,header a[href="#perfil"]').forEach(a=>a.getAttribute('href')===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));const ahora=document.querySelector('#tabs a[aria-current]');
   // Al cambiar de sección, la marca se desliza y el contenido entra por su lado. Con el dedo ya lo mueve el gesto.
-  if(antes&&ahora&&antes!==ahora){desliza(antes,ahora,'::after');if(!app.style.transform&&!app.style.transition&&!quieta()&&app.animate)app.animate([{opacity:.3,transform:`translateX(${antes.compareDocumentPosition(ahora)&4?28:-28}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'})}
-  // Repaso se abre desde la portada: entra por la derecha y, al volver, la portada por la izquierda.
-  const rp=h.startsWith('#repaso')||h==='#duelo';if(antes===ahora&&paintTabs.rp!==undefined&&paintTabs.rp!==rp&&!quieta())app.animate?.([{opacity:.3,transform:`translateX(${rp?28:-28}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'});paintTabs.rp=rp;
+  if(antes&&ahora&&antes!==ahora){desliza(antes,ahora,'::after');if(!app.style.transform&&!app.style.transition)entra(app,antes.compareDocumentPosition(ahora)&4?28:-28)}
+  // Lo que se abre dentro de una sección (Repaso, un día, el Panel…) entra por la derecha y, al volver, la sección por la izquierda. Al Temario ya le viaja el título.
+  const rp=h.startsWith('#repaso')||h==='#duelo',hondo=h!==cur&&h!=='#hoy';if(antes&&antes===ahora&&paintTabs.hondo!==hondo&&!(hondo&&h in PAGT))entra(app,hondo?28:-28);paintTabs.hondo=hondo;
   antes&&antes!==ahora?mueveLateral(ponLateral):ponLateral();
   const pf=document.querySelector('header a[href="#perfil"]');if(pf){pf.dataset.ini=inicial();pintaAro(pf)}
   document.body.classList.toggle('sin-cab',OPOID==='madrid'&&(cur!=='#inicio'||rp));
@@ -2487,11 +2496,11 @@ function bajaCierra(d){let x,y,t,va=null;const dy=e=>Math.max(0,e.changedTouches
     if(cierra){d.animate({opacity:[1,0]},{...o,pseudoElement:'::backdrop'});a.onfinish=()=>d.close()}};
   d.addEventListener('touchend',suelta);d.addEventListener('touchcancel',suelta)}
 // Hoja encima de donde se esté: la usan las filas del Perfil y la suscripción desde las demos. pinta(sección, diálogo); alCerrar al quitarla.
-function hoja(nombre,pinta,alCerrar){document.querySelector('dialog.sus-d')?.close();const d=document.createElement('dialog');d.className='sus-d';d.dataset.noswipe='';d.setAttribute('aria-label',nombre);
+function hoja(nombre,pinta,alCerrar){document.querySelector('dialog.sus-d[open]')?.close();const d=document.createElement('dialog');d.className='sus-d';d.dataset.noswipe='';d.setAttribute('aria-label',nombre);
   d.innerHTML='<button type="button" class="sus-x" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><section class="pf-sus"></section>';
   // Pulsar fuera cierra; el margen de dentro también es el propio diálogo, así que se mira dónde se empezó y dónde se soltó.
   const fuera=e=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};let desde=false;d.onpointerdown=e=>{desde=fuera(e)};
-  d.onclick=e=>{if(desde&&fuera(e))d.close()};bajaCierra(d);d.onclose=()=>{d.remove();alCerrar?.()};d.querySelector('.sus-x').onclick=()=>d.close();document.body.append(d);d.showModal();
+  d.onclick=e=>{if(desde&&fuera(e))d.close()};bajaCierra(d);d.onclose=()=>{setTimeout(()=>d.remove(),220);alCerrar?.()};d.querySelector('.sus-x').onclick=()=>d.close();document.body.append(d);d.showModal();
   pinta(d.querySelector('.pf-sus'),d);return d}
 // La suscripción encima de donde se esté (Pedro, 22/12): desde la demo de Test y de Monkey se contrata sin ir al Perfil.
 const abreSus=(producto,alCerrar)=>invitado()?go('perfil'):hoja('Suscripción',el=>pintaSus(FS?FS.prot:lsGet('pid')&&lsGet('prot')===lsGet('pid'),el,producto),alCerrar);
@@ -2560,7 +2569,7 @@ async function panelHacienda(t){const el=document.getElementById('panHac');if(!e
       fila('Resultado','Casilla 19',p.c19,q===4?'Si sale negativo o cero no pagas: marca «Negativa». Lo que falte se ajusta en la renta.':'Si sale negativo no pagas: marca «A deducir» y se resta en los trimestres siguientes de este año. Si sale cero, marca «Negativa».',`${eur(Math.max(0,p.c07))} − ${eur(p.c13)}${p.c15?` − ${eur(p.c15)}`:''} = ${eur(p.c19)}`)+copia};
   const nom={resumen:'Resumen',gastos:'Gastos',iva:'IVA',irpf:'IRPF'};
   el.querySelector('.note').outerHTML=`<div class="pf-tema" role="group" aria-label="Apartado de Hacienda">${Object.keys(P).map(k=>`<button type="button" data-h="${k}" aria-pressed="${k===HAC}">${nom[k]}</button>`).join('')}</div>${Object.keys(P).map(k=>`<div class="hac" data-h="${k}"${k===HAC?'':' hidden'}>${P[k]}</div>`).join('')}`;
-  for(const b of el.querySelectorAll('.pf-tema button'))b.onclick=()=>{HAC=b.dataset.h;for(const x of el.querySelectorAll('.hac'))x.hidden=x.dataset.h!==HAC;elige(b.parentElement.children,b)};
+  for(const b of el.querySelectorAll('.pf-tema button'))b.onclick=()=>{HAC=b.dataset.h;for(const x of el.querySelectorAll('.hac'))x.hidden=x.dataset.h!==HAC;entra(el.querySelector('.hac:not([hidden])'),0,8);elige(b.parentElement.children,b)};
   const $=id=>document.getElementById(id);
   $('hacG').onsubmit=async e=>{e.preventDefault();const b=e.submitter||e.target.querySelector('button'),s=$('hacE').value.replace(/[\s€]/g,''),n=/^\d+([.,]\d{1,2})?$/.test(s)?Math.round(Number(s.replace(',','.'))*100):0;
     if(!n){aviso('Escribe el importe así: 12,10');$('hacE').focus();return}
@@ -2638,7 +2647,7 @@ addEventListener('pointerover',e=>{const a=e.target.closest?.('a[href="#cambios"
 async function paginaTemario(){run=null;homeBtn.hidden=true;const k=location.hash,foco=!!document.activeElement?.closest?.('.cam nav'),cab=CRUZ+`<h2><span data-viaja="t">Temario</span></h2><nav aria-label="Temario">${Object.entries(PAGT).map(([u,x])=>`<a href="${u}"${u===k?' aria-current="page"':''}>${x[1]}</a>`).join('')}</nav>`;let h;
   if(!app.querySelector('.cam')){app.innerHTML=`<section class="cam">${cab}</section>`;scrollTo(0,0)}
   try{h=await traePagina(k)}catch(e){if(location.hash===k){app.innerHTML=`<section class="cam">${cab}<p class="empty" role="alert">No se ha podido abrir. Comprueba la conexión.</p><button type="button" class="go" id="camOtra">Volver a intentarlo</button></section>`;document.getElementById('camOtra').onclick=paginaTemario}return}
-  if(location.hash!==k)return;app.innerHTML=`<section class="cam">${cab}${h}</section>`;if(foco)app.querySelector('.cam nav [aria-current]').focus({preventScroll:true});llegaViaje(app,app.querySelectorAll('.cam>:not(h2)'))}
+  if(location.hash!==k)return;app.innerHTML=`<section class="cam">${cab}${h}</section>`;if(foco){app.querySelector('.cam nav [aria-current]').focus({preventScroll:true});for(const x of app.querySelectorAll('.cam>nav~*'))entra(x,Object.keys(PAGT).indexOf(k)?28:-28)}llegaViaje(app,app.querySelectorAll('.cam>:not(h2)'))}
 async function openPantalla(){run=null;homeBtn.hidden=true;const sesion=()=>!!(NAME&&lsGet('key'));
   if(sesion()&&!(FS&&FS.bound)){app.innerHTML=esq('Abriendo el Open…');const t0=Date.now();while(!(FS&&FS.bound)&&Date.now()-t0<2e4)await new Promise(ok=>setTimeout(ok,250));if(location.hash!=='#open')return}   // recién entrado, se espera a la conexión
   if(!OPEN){app.innerHTML=esq('Abriendo el Open…');
@@ -2923,7 +2932,7 @@ async function admin(msg){
   const ap=[['personas','Personas'],['preguntas','Preguntas'],['hacienda','Hacienda'],['ajustes','Ajustes'],['servicios','Servicios']];
   app.innerHTML=`<div class="pan"><h2>Panel</h2><div class="pf-tema" role="group" aria-label="Apartado">${ap.map(([k,n])=>`<button type="button" data-s="${k}" aria-pressed="${k===PANEL}">${n}</button>`).join('')}</div>
   <p class="pmsg ok" id="amsg" role="status">${esc(msg||'')}</p>${ap.map(([k])=>`<section data-s="${k}"${k===PANEL?'':' hidden'}>${P[k]}</section>`).join('')}</div>`;
-  for(const b of app.querySelectorAll('.pan>.pf-tema button'))b.onclick=()=>{PANEL=b.dataset.s;for(const x of app.querySelectorAll('.pan [data-s]'))if(x.tagName==='SECTION')x.hidden=x.dataset.s!==PANEL;elige(b.parentElement.children,b);document.getElementById('amsg').textContent=''};
+  for(const b of app.querySelectorAll('.pan>.pf-tema button'))b.onclick=()=>{PANEL=b.dataset.s;for(const x of app.querySelectorAll('.pan [data-s]'))if(x.tagName==='SECTION')x.hidden=x.dataset.s!==PANEL;entra(app.querySelector('.pan>section:not([hidden])'),0,8);elige(b.parentElement.children,b);document.getElementById('amsg').textContent=''};
   panelDenuncias();panelAccesos('amz',window.MonkeyMazos,'los mazos','Le saldrán en Monkey a partir de mañana. Para tenerlos ya: Sincronización y copias → «Sincronizar ahora».','Dejará de ver los mazos al abrir Monkey con conexión. Su progreso se guarda.');panelAccesos('ats',testApi,'acceso a Test','Le saldrá la pestaña al abrir la web, mañana como muy tarde.','Dejará de verla mañana como muy tarde.');
   panelHacienda();panelDemos();
   const av=document.getElementById('avista');if(av)av.onclick=()=>weeklyPopup(true);
