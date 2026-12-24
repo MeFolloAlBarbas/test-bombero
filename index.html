@@ -1532,7 +1532,7 @@ function abreCarta(c,nueva){
   <p class="kd-d"><b>${CARTA_POR[c.p]||`Por acertar ${Cartas.preguntas(c.p).toLocaleString('es-ES',{useGrouping:'always'})} preguntas`}</b><br>${(c.p>Cartas.MAX||RK.docs.length)&&n?n===1?'Solo la ha conseguido 1 persona':`La han conseguido ${n} personas`:''}</p><div class="nav kd-d">${mia?`<button type="button" class="btn" id="kdP">${puesta?'Quitármela':'Ponérmela'}</button>`:''}<button type="button" class="btn sec" id="kdC">${nueva?'Ahora no':'Cerrar'}</button></div>`;
   const e=d.querySelector('.kd-e'),g=d.querySelector('.kd-g'),v=d.querySelector('.kd-v'),luz=d.querySelector('.k'),pie=d.querySelectorAll('.kd-d'),ver=x=>pie.forEach(p=>p.style.visibility=x?'':'hidden');
   if(nueva)ver(false);
-  e.onclick=()=>{if(!v.classList.contains('tap'))return;v.classList.remove('tap');if(c.p>Cartas.MAX)S.cev={...S.cev,[c.p]:1};else S.carta={p:0,t:0,...S.carta,v:Math.max((S.carta||{}).v||0,c.p)};save();paintTabs();document.getElementById('kdT').textContent=Cartas.NOMBRES[c.p];e.setAttribute('aria-label','Carta de '+c.n);ver(true);vib([30,40,60])};
+  e.onclick=()=>{if(!v.classList.contains('tap'))return;v.classList.remove('tap');if(c.p>Cartas.MAX)S.cev={...S.cev,[c.p]:1};else S.carta={p:0,t:0,...S.carta,v:Math.max((S.carta||{}).v||0,c.p)};save();paintTabs();document.getElementById('kdT').textContent=Cartas.NOMBRES[c.p];e.setAttribute('aria-label','Carta de '+c.n);ver(true);vib([30,40,60]);setTimeout(anima,950)};   // ya girada: prepararla puede parar la pantalla
   // Se inclina y la luz la recorre: hacia el dedo o el ratón; si no, con la inclinación del móvil; y sin nada de eso, sola. Solo se mueve mientras está abierta.
   const quieta=matchMedia('(prefers-reduced-motion:reduce)').matches,entre=v=>Math.max(0,Math.min(1,v));let dedo=null,giro=null,base=null,x=.5,y=.5,t0=0,viva=null;
   const mueve=t=>{if(!d.isConnected)return;requestAnimationFrame(mueve);const k=1-Math.exp(-Math.min(60,t-(t0||t))/110),a=quieta?0:giro?.35:1;t0=t;
@@ -1552,7 +1552,9 @@ function abreCarta(c,nueva){
   document.body.appendChild(d);d.showModal();d.focus();requestAnimationFrame(mueve);   // el foco, a la ventana: en la carta saldría el marco azul (autofocus no basta en Chrome)
   if(mini&&!quieta&&e.animate){const r=e.getBoundingClientRect();e.animate([{transform:`translate(${mini.left+mini.width/2-r.left-r.width/2}px,${mini.top+mini.height/2-r.top-r.height/2}px) scale(${mini.width/r.width})`},{transform:'none'}],{duration:340,easing:'cubic-bezier(.16,1,.3,1)'})}
   // Encima de la imagen, la carta calculada en directo (cartas-motor.js); si el navegador no puede, se queda la imagen.
-  cartaMotor().then(m=>m(luz,c.p,cartaImg)).then(f=>{viva=f}).catch(e=>console.warn('carta',e));
+  // Boca abajo no se prepara: en un equipo con poca gráfica para la página varios segundos y el toque no llega (24/12).
+  function anima(){if(d.isConnected)cartaMotor().then(m=>m(luz,c.p,cartaImg)).then(f=>{viva=f}).catch(e=>console.warn('carta',e))}
+  if(!nueva)anima();
 }
 const cartaMotor=()=>cartaMotor.p??=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='cartas-motor.js?v='+APPV;s.onload=()=>ok(CartaViva);s.onerror=()=>{cartaMotor.p=null;s.remove();ko(new Error('sin motor'))};document.head.append(s)});
 const cartaMia=p=>({p,id:PID,n:NAME,ok:Cartas.aciertos(S),r:racha(madrid().key),v:RANKING.victorias(RK.docs).rayas.get(PID)||0});

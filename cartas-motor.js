@@ -371,10 +371,11 @@ async function prepara(a,ruta){
 root.CartaViva=async(k,n,ruta)=>{
   if(lento)return null;
   if(!gl||gl.isContextLost()){lz=document.createElement('canvas');lz.setAttribute('aria-hidden','true');gl=lz.getContext('webgl2',{antialias:false,alpha:false});PR={};if(!gl)return null}
-  const P=await prepara(ORDEN[n],ruta);let ini=0,antes=0,media=0;
+  const P=await prepara(ORDEN[n],ruta);let ini=0,antes=0,media=0,paradas=0;
   const pinta=(ms,x,y)=>{
     if(gl.isContextLost()){lz.remove();return}
-    ini||=ms;const dt=ms-antes;antes=ms;if(dt<400){media=media*.92+dt*.08;if(media>30&&q>.55){q*=.88;media=18}else if(media>45)lento=true}
+    ini||=ms;const dt=ms-antes;antes=ms;if(dt>=400){if(++paradas>2)lento=true}   // una parada suelta es volver a la pestaña; tres seguidas, que el equipo no puede
+    else{paradas=0;media=media*.92+dt*.08;if(media>30&&q>.55){q*=.88;media=18}else if(media>45)lento=true}
     if(lento){lz.remove();return}   // ni con la calidad mínima va fluida: mejor la imagen fija, que se ve nítida
     const w=Math.round(k.clientWidth*Math.min(2,devicePixelRatio||1)*q),h=Math.round(w*1.4);if(lz.width!==w||lz.height!==h){lz.width=w;lz.height=h}
     gl.viewport(0,0,w,h);gl.useProgram(P.p);gl.uniform2f(P.R,w,h);gl.uniform2f(P.O,0,0);gl.uniform1f(P.T,3+(ms-ini)/1000);gl.uniform2f(P.L,(x-.5)*2,(.5-y)*2);gl.drawArrays(gl.TRIANGLES,0,3);
