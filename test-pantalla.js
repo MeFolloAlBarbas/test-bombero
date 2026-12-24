@@ -38,7 +38,7 @@ export function crear(h){
   const ANILLO=`<svg class="tt-an" viewBox="0 0 360 250" role="group" aria-label="Bloques">${GR.map(([g],i)=>{const w=2*Math.PI/GR.length,m=i*w,d=`d="M${en(94,m-w/2+.075)}A94 94 0 0 1 ${en(94,m+w/2-.075)}"`,[x,y]=en(105,m),[a,b]=en(74,m);
     return `<g role="button" tabindex="0" data-g="${g}"><path class="k" ${d}/><path class="f" pathLength="100" ${d}/><path class="z" ${d}/><text x="${x}" y="${(+y+4-6*Math.cos(m)).toFixed(1)}" text-anchor="${!i?'middle':m<Math.PI?'start':'end'}">${g}</text><text class="p" x="${a}" y="${+b+4}" text-anchor="middle"></text></g>`}).join('')}</svg>`;
   const {app,esc}=h,$=s=>app.querySelector(s),$$=s=>[...app.querySelectorAll(s)],ancho=()=>matchMedia('(min-width:1180px)').matches;
-  // M: lo que se guarda → {sim, tema: tandas a medias · envios: acabadas sin enviar · d: última respuesta del servidor · aj: ajustes elegidos}
+  // M: lo que se guarda → {sim, tema: tandas a medias · envios: acabadas sin enviar · d: última respuesta del servidor · aj: ajustes elegidos · que: en vez de la última nota, qué es un simulacro}
   // Se entra por «Por temas» (Pedro, 23/12): sin acceso, el simulacro sale bloqueado. Con uno a medias, por el simulacro.
   let M={envios:[],aj:{modo:'practica',n:20},...h.leer()},vista='portada',gira=true,ap=M.sim&&h.acceso()?'sim':'tema',R=null,ocup=false,desde=0,pausada=false;
   // Temas elegidos. MO: 0 todos, 1 los tres bloques más flojos, 2 los de SEL. VE: el bloque que enseña sus temas.
@@ -90,11 +90,10 @@ export function crear(h){
   // «19 de 90»: lo que cae de cada bloque en el examen (Pedro, 18/12: «no se explica sola»).
   const examen=()=>`<h3 class="tt-h tt-exh">Lo que cae en el examen${pct(TEMAS)===null?'':'<span>Tus aciertos</span>'}</h3>`+bloques(Object.entries(BLOQUES).map(([g,T])=>{const p=pct(Object.keys(T));return [g,Object.values(T).reduce((a,x)=>a+x)+' de '+PREGUNTAS,pct(TEMAS)===null?null:p||0,p===null?'–':p+' %']}),'tt-ex');
   // Sin simulacros hechos, en el sitio de la nota va lo que es un simulacro.
-  // Con simulacros hechos, al tocar la nota sale qué es un simulacro, y al revés (Pedro, 23/12).
-  let que=false;
+  // Con simulacros hechos, al tocar la nota sale qué es un simulacro, y al revés (Pedro, 23/12). Se recuerda lo elegido (M.que; Pedro, 24/12).
   function ultima(A){const u=A[A.length-1],p=A[A.length-2],es=`<span class="tt-no">${PREGUNTAS} preguntas<br>${MINUTOS} minutos</span><span class="tt-su">Cada fallo resta 0,33</span>`;if(!u)return `<h3 class="tt-no">${PREGUNTAS} preguntas<br>${MINUTOS} minutos</h3><p class="tt-su">Cada fallo resta 0,33</p>`;
     const d=p?Math.round(notaDe(u)*100)-Math.round(notaDe(p)*100):0,q=p&&(p.dia===u.dia?'el anterior':'el '+fecha(p.dia));
-    return `<button type="button" class="tt-al" id="ttAl" title="${que?'Ver tu última nota':'Ver cómo es el simulacro'}"><span ${que?'':'hidden'}>${es}</span><span ${que?'hidden':''}>${cifra(nota(notaDe(u)),gira)}<span class="tt-su">${!p?fecha(u.dia):d?`<b${d>0?' class="mas"':''}>${nota(Math.abs(d)/100)} ${d>0?'más':'menos'}</b> que ${q}`:'Igual que '+q}</span></span></button>`}
+    return `<button type="button" class="tt-al" id="ttAl" title="${M.que?'Ver tu última nota':'Ver cómo es el simulacro'}"><span ${M.que?'':'hidden'}>${es}</span><span ${M.que?'hidden':''}>${cifra(nota(notaDe(u)),gira)}<span class="tt-su">${!p?fecha(u.dia):d?`<b${d>0?' class="mas"':''}>${nota(Math.abs(d)/100)} ${d>0?'más':'menos'}</b> que ${q}`:'Igual que '+q}</span></span></button>`}
   // ----- Demo (Pedro, 23/12), para quien aún no tiene Test: las tres pestañas de verdad. El simulacro se ve entero y cerrado; Por temas y Rápidas, con los
   // temas que elija y pocas preguntas (CUANTAS_DEMO), que no cuentan para nada. El acceso al pago se ve siempre debajo; al acabar una o
   // salir a medias, en grande (Pedro, 22/12: «no solo si terminan la demo, también si salen a la mitad»).
@@ -108,7 +107,7 @@ export function crear(h){
   function portadaPsi(){vista='portada';h.lateral('psi');ap=M.sim?'sim':'tema';const r=M[ap],antes=[...M.d?.antes||[]].reverse();
     raiz(`<h2 class="sr">Psicotécnico</h2>${seg('psi')}${r?medias(r):`<section class="tt-hr"><div>${ultima(antes)}</div><div class="tt-co"><button type="button" class="btn" id="ttEm">Empezar</button></div></section>${antes.length>1?linea(antes):''}
       <h3 class="tt-h tt-exh">Practicar por tipos${pct(TEMAS)===null?'':'<span>Tus aciertos</span>'}</h3><ul class="ps-l">${TEMAS.map(t=>{const p=pct([t]);return `<li><button type="button" data-ti="${t}">${t}<span>${p===null?'':p+' %'}</span>${CH}</button></li>`}).join('')}</ul>`}`);
-    if(M.d)gira=false;$$('[data-ap]').forEach(b=>b.onclick=()=>cambia(b.dataset.ap));const al=$('#ttAl');if(al)al.onclick=()=>{que=!que;gira=false;const y=scrollY;portadaPsi();scrollTo(0,y);$('#ttAl').focus({preventScroll:true})};
+    if(M.d)gira=false;$$('[data-ap]').forEach(b=>b.onclick=()=>cambia(b.dataset.ap));const al=$('#ttAl');if(al)al.onclick=()=>{M.que=!M.que;guarda();gira=false;const y=scrollY;portadaPsi();scrollTo(0,y);$('#ttAl').focus({preventScroll:true})};
     const e=$('#ttEm');if(e)e.onclick=()=>empieza(e,true);$$('[data-ti]').forEach(b=>b.onclick=()=>empieza(b,false,[b.dataset.ti]));if(r)conMedias(r)}
   function conMedias(r){$('#ttSigue').onclick=()=>abre(r);const d=$('#ttTira');d.onclick=()=>{if(!d.dataset.s){d.dataset.s=1;d.textContent='¿Descartar?';return}delete M[ap];guarda();portada()}}
   function portada(){if(PS)return portadaPsi();const demo=!h.acceso();vista='portada';h.lateral(ap);delete M.demo;const sim=ap==='sim',rap=ap==='rap',r=M[ap],antes=[...M.d?.antes||[]].reverse();if(MO===1&&!flojos(datos(),BLOQUES))MO=0;
@@ -117,7 +116,7 @@ export function crear(h){
     :r?(demo?medias(r).replace('</section>','</section>'+pago(true)):medias(r)):ELI&&!rap?`<section class="tt-cv" aria-label="Cómo quieres hacerlo"><button type="button" class="tt-at" id="ttAtr" aria-label="Volver a los temas">${IZ}</button><div>${[['practica','Práctica','Ves la respuesta al contestar'],['simulacro','Simulacro','No ves la respuesta hasta terminar']].map(([v,t,d])=>`<button type="button" data-v="${v}">${t}<small>${d}</small></button>`).join('')}</div></section>`:`${sim?'':h.duelo?.()?.tarjeta()||''}<section class="tt-pt" aria-label="Temas">${demo?'':'<div class="tt-mt"><button type="button" data-mo="0">Un poco de todo</button><button type="button" data-mo="1">Lo que peor llevas</button></div>'}
         <div class="tt-ar">${ANILLO}<div class="tt-ce"><div role="group" aria-label="Cuántas preguntas"></div>preguntas</div></div><div class="tt-tb"><span class="sr" role="status"></span><button type="button" class="btn" id="ttEm">${demo?'Probar demo':'Empezar'}</button></div><div class="tt-tm" role="group"></div>${demo?pago(false):''}</section>`));
     conPago();{const b=$('#ttAlu');if(b)b.onclick=h.dejaAlumno}if(M.d||demo)gira=false;const re=s=>{const y=scrollY;portada();scrollTo(0,y);$(s)?.focus({preventScroll:true})},con=(a,f)=>$$(`[${a}]`).forEach(b=>b.onclick=()=>f(b.getAttribute(a),b));
-    const al=$('#ttAl');if(al)al.onclick=()=>{que=!que;gira=false;re('#ttAl')};con('data-ap',k=>{if(k==='psi')return h.otra(k);ap=k;ELI=false;re(`[data-ap=${k}]`);scrollTo(0,0)});
+    const al=$('#ttAl');if(al)al.onclick=()=>{M.que=!M.que;guarda();gira=false;re('#ttAl')};con('data-ap',k=>{if(k==='psi')return h.otra(k);ap=k;ELI=false;re(`[data-ap=${k}]`);scrollTo(0,0)});
     if($('.tt-an')){$$('.tt-an g').forEach(e=>{e.onclick=()=>toca(e.dataset.g);e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();toca(e.dataset.g)}}});con('data-mo',m=>modo(+m));ponTemas()}
     const e=$('#ttEm');if(e)e.onclick=()=>rap?rapidas(e):sim?empieza(e,true):(ELI=true,re('[data-v]'));con('data-v',(v,b)=>{M.aj.modo=v;empieza(b,false)});const at=$('#ttAtr');if(at)at.onclick=()=>{ELI=false;re('#ttEm')};if(r)conMedias(r)}
   async function empieza(b,sim,solo){if(ocup)return;ocup=true;b.disabled=true;
