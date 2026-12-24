@@ -45,7 +45,7 @@ small{display:block;margin-top:22px;color:var(--mut);font-size:14px}
 (()=>{const est=t=>document.getElementById('estado').textContent=t;
 // Paso sin pulsar: solo si viene de la web antigua (si no, un enlace cualquiera podría meter aquí la cuenta de otro).
 if(CORTO){const de=Mudanza.VIEJAS.find(v=>document.referrer===v+'/');
-  if(!de){est('Esta página se abre desde la web antigua.');return}
+  if(!de)return location.replace(Mudanza.VIEJAS[0]+'/mudanza?boton');   // el navegador no dice de dónde viene: con el botón
   Mudanza.leerCorto(CORTO).then(Mudanza.meter).then(()=>location.replace(de+'/mudanza?hecho'),()=>location.replace(de+'/mudanza?boton'));return}
 if(!window.opener){est('Esta página se abre desde la web antigua, con el botón «Continuar».');return}
 addEventListener('message',async e=>{if(!Mudanza.VIEJAS.includes(e.origin)||e.source!==window.opener||!e.data||!e.data.mudanza)return;

@@ -17,7 +17,7 @@ test('mudanza: Monkey ya abierto en la nueva se junta en vez de ignorarse',()=>{
 test('mudanza sin pulsar nada (24/12): solo desde la web antigua, sin dejar rastro en el historial, y con Monkey usado sigue el botón',()=>{
   const f=n=>fs.readFileSync(new URL('../'+n,import.meta.url),'utf8'),t=f('traer.html'),v=f('mudanza.html'),m=f('mudanza.js');
   assert.ok(t.indexOf('history.replaceState')<t.indexOf('mudanza.js"'),'la sesión se quita de la dirección lo primero');
-  assert.match(t,/VIEJAS\.find\(v=>document\.referrer===v\+'\/'\);\n  if\(!de\)\{[^\n]*return\}/);
+  assert.match(t,/VIEJAS\.find\(v=>document\.referrer===v\+'\/'\);\n  if\(!de\)return location\.replace\(Mudanza\.VIEJAS\[0\]\+'\/mudanza\?boton'\);/);
   assert.match(v,/q\.has\('hecho'\)&&document\.referrer===N\+'\/'/);
   assert.match(m,/await usaMonkey\(n\)\) return null/);
 });
