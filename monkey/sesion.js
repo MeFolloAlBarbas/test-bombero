@@ -15,6 +15,7 @@ import { classifyCard, createOperationId, deferTask, localDayKey, orderTaskQueue
 import { closePriorSessions, createDailySession, getAll, getOne, getTasksForSession, markIntroducedAtomic, pendientesDe, putOne, saveAnswerAtomic } from './storage.js?v=1';
 import { estimateObservedCosts } from './planner.js?v=1';
 import { faltaTexto } from './plataforma.js?v=1';
+import { tieneLarga } from './larga.js?v=1';
 
 // Con «todas las nuevas» no se crean miles de tareas de golpe: se van añadiendo de tanda en tanda (los contadores muestran todas).
 export const TANDA_NUEVAS = 40;
@@ -158,6 +159,22 @@ export function crearSesion({ cache, base, reglas }) {
   // (Pedro, 17/12). «tarea» es la que se acaba de responder.
   const alterna = cola => tarea?.kind === 'short' && cola.find(t => t.kind !== 'short') || cola[0] || null;
 
+  // Las largas, repartidas entre todas las rojas que tocan (Pedro, 24/12: «así de tan seguido no da tiempo a asimilarlas»). Cuestan más, y por eso se
+  // juntaban al principio; y falladas, salían una sí y una no. Con 30 rojas normales y 5 largas, una cada 6. Se recalcula en cada tarjeta, así que las que
+  // vuelven a los 15 minutos entran en el reparto. Sin rojas normales, al menos una de otro color en medio. No cambia fechas ni qué toca hoy.
+  // van: las que no son largas respondidas hoy desde la última larga.
+  function reparte(cola, van, carta, hoy) {
+    const base = alterna(cola), larga = t => tieneLarga(carta(t.cardId)), roja = t => classifyCard(carta(t.cardId), hoy) === 'learning';
+    if (!base || !roja(base)) return base;
+    const rojas = cola.filter(roja), largas = rojas.filter(larga); if (!largas.length) return base;
+    if (van < Math.max(1, Math.floor((rojas.length - largas.length + van) / largas.length))) return larga(base) ? alterna(rojas.filter(t => !larga(t))) || alterna(cola.filter(t => !larga(t))) || base : base;
+    const toca = alterna(largas); return tarea?.kind === 'short' && toca.kind === 'short' && base.kind !== 'short' && !larga(base) ? base : toca;
+  }
+  function desdeLarga(filas, carta) {
+    const hechas = filas.filter(t => t.completedAt && t.status === 'done'), ultima = hechas.reduce((n, t) => (tieneLarga(carta(t.cardId)) ? Math.max(n, t.completedAt) : n), 0);
+    return hechas.filter(t => t.completedAt > ultima).length;
+  }
+
   // La tarjeta que toca ahora. «nota»: la que se acaba de poner, si viene de responder. Si se sale de la sesión mientras decide, devuelve null.
   async function siguiente(nota = null) {
     const ses = fila, db = base();
@@ -187,7 +204,7 @@ export function crearSesion({ cache, base, reglas }) {
     }
     // «Otra vez» manda esa tarjeta al final también si quedara otra tarea pendiente suya (por ejemplo, de otra sesión).
     const orden = nota === 'again' ? deferTask(cola, ultimaId) : cola;
-    let toca = nota || tarea?.status === 'done' ? alterna(orden) : orden[0] || null;
+    let toca = nota || tarea?.status === 'done' || !tarea ? reparte(orden, desdeLarga(filas, id => porId.get(id)), id => porId.get(id), hoy) : orden[0] || null;
     // Vista la vuelta de rojas, las azules que marca el contador salen antes de repetirlas, aunque la lista de hoy se las hubiera dejado (Pedro, 17/12).
     if (!toca && reglas.azules(ambito) > 0) {
       const todas = await leer(); if (fila !== ses) return null;
@@ -222,17 +239,16 @@ export function crearSesion({ cache, base, reglas }) {
   function prevista(actual) {
     const filas = alDia(), ahora = Date.now(), hoy = reglas.hoy();
     if (!filas || !tarea || filas.some(t => t.status === 'waiting' && t.dueAt <= ahora)) return null;
-    const lleno = reglas.cupoLleno();
+    const lleno = reglas.cupoLleno(), porId = new Map(cache.cards.map(c => [c.id, c])), carta = id => porId.get(id);
     const cola = [];
     for (const t of pendientesDe(filas, [...ambito])) {
       if (t.id === tarea.id || t.cardId === actual.id || (t.dueAt && t.dueAt > ahora) || (lleno && t.kind === 'new')) continue;
-      const c = enMemoria(t.cardId);
-      if (!c || c.conflict || faltaTexto(c)) return null;
+      const c = carta(t.cardId);
+      if (!c || c.conflict || faltaTexto(c)) { if (cola.length) continue; return null; }
       if (seSalta(t, c) || tareaCaducada(c, t, ahora, hoy)) continue;
       cola.push(t);
-      if (tarea.kind !== 'short' || t.kind !== 'short') break;
     }
-    const t = alterna(cola);
+    const t = reparte(cola, tieneLarga(actual) ? 0 : desdeLarga(filas, carta) + 1, carta, hoy);
     return t && enMemoria(t.cardId);
   }
 

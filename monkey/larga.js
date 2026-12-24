@@ -3,6 +3,8 @@
 // Los datos van en el reverso, en un comentario que ningún otro programa pinta: <!--larga {"p":…,"e":…,"l":[…],"f":[[frase,1|0,porqué]],"x":[pregunta,[a,b,c],buena]}-->
 const MARCA=/<!--larga (\{[\s\S]*?\})-->/;
 export function datos(c){const m=MARCA.exec(c?.backHtml||'');if(!m)return null;try{const d=JSON.parse(m[1]);return d.f?.length&&d.l?.length&&d.x?.[1]?.length===3?d:null;}catch{return null;}}
+// Lo mismo sin leer los datos: se pregunta por todas las de hoy en cada respuesta (sesion.js).
+export const tieneLarga=c=>!!c?.backHtml?.includes('<!--larga ');
 export const notaDe=fallos=>fallos===0?'good':fallos===1?'hard':'again';
 export const mezcla=(a,rnd=Math.random)=>{a=[...a];for(let i=a.length-1;i>0;i--){const k=Math.floor(rnd()*(i+1));[a[i],a[k]]=[a[k],a[i]];}return a;};
 // Lo fallado va en la tarjeta (largaMal) y viaja con lo estudiado a los demás dispositivos: 'x' y los números de las frases, por su sitio en «f».
