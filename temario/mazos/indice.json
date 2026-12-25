@@ -175,7 +175,7 @@
   "tipo": "principal",
   "tarjetas": 514,
   "actualizado": "2026-12-25",
-  "version": "1.5",
+  "version": "1.6",
   "cambios": "cambios/Edificaciones I α.json",
   "id": "1796064099661"
  },
@@ -426,7 +426,7 @@
   "tipo": "extension",
   "tarjetas": 8,
   "actualizado": "2026-12-25",
-  "version": "1.4",
+  "version": "1.5",
   "cambios": "cambios/Extensión de Accesos Forzados α.json",
   "id": "1796064099211"
  },
@@ -678,7 +678,7 @@
   "tipo": "principal",
   "tarjetas": 321,
   "actualizado": "2026-12-25",
-  "version": "1.4",
+  "version": "1.5",
   "cambios": "cambios/Soporte Vital Básico α.json",
   "id": "1796064099821"
  },
@@ -858,7 +858,7 @@
   "tipo": "principal",
   "tarjetas": 492,
   "actualizado": "2026-12-25",
-  "version": "1.7",
+  "version": "1.8",
   "cambios": "cambios/Trabajos Verticales α.json",
   "id": "1796064099581"
  },
