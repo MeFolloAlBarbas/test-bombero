@@ -148,13 +148,5 @@
     return { actual, filas, victorias, maximo, corte, conMiFila, recortar, envio, abierto, daTiempo, empate, ordenar, ganador };
   }
 
-  // En la Comunidad de Madrid (25/12): quienes tienen las mismas netas, sin corte y aunque la semana no haya acabado, porque allí también cuenta Test.
-  function empatados(docs, m, id) {
-    const R = docs.filter(d => d.w[m] && d.w[m].resp > 0).map(d => ({ id: d.id, n: d.n, ...d.w[m] })), yo = R.find(r => r.id === id);
-    if (!yo || !(yo.neta > 0)) return null;
-    const E = R.filter(r => r.neta === yo.neta);
-    return E.length > 1 ? { top: yo.neta, pos: 1 + R.filter(r => r.neta > yo.neta).length, E } : null;
-  }
-
-  root.Ranking = { crear, empatados, semanas, aciertos };
+  root.Ranking = { crear, semanas, aciertos };
 })(typeof window !== 'undefined' ? window : globalThis);
