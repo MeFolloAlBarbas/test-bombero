@@ -54,6 +54,18 @@ export async function atenderOpen(req, env, { fecha, ahora, responder }) {
         intento: i ? { inicio: i.inicio, limite: limite(f, i.inicio), entregado: i.fin != null } : null, anterior: hubo ? antes : null });
     }
     if (!y) throw new Fallo(401, 'Entra con tu cuenta para el Open.');
+    // Votación (Pedro, 25/12): todos contra todos (0) o en equipos de 3 (1). Un voto por persona, que se puede cambiar; el recuento, solo a quien ya ha votado.
+    if (ruta === '/voto') {
+      if (req.method === 'POST') {
+        if (fecha > Dia.VOTO_FIN) throw new Fallo(409, 'La votación ya se ha cerrado.');
+        if (b.v !== 0 && b.v !== 1) throw new Fallo(400, 'Datos no válidos.');
+        await db.prepare('INSERT INTO open_votos (pid, v, t) VALUES (?1, ?2, ?3) ON CONFLICT (pid) DO UPDATE SET v = ?2, t = ?3').bind(y.pid, b.v, ahora).run();
+      }
+      const v = (await db.prepare('SELECT v FROM open_votos WHERE pid = ?1').bind(y.pid).first())?.v ?? null;
+      if (v === null) return responder({ v });
+      const { a, e } = await db.prepare('SELECT SUM(v = 0) AS a, SUM(v = 1) AS e FROM open_votos').first();
+      return responder({ v, n: [a, e] });
+    }
     // Quién se ha apuntado (solo el administrador; Pedro, 18/12): nombre, cuándo, y si ya empezó o entregó.
     if (req.method === 'GET' && ruta === '/apuntados') {
       if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');

@@ -776,6 +776,11 @@ html.hv-on{overflow:hidden}
 .cam ul{margin:0;padding-left:16px;font-size:14.5px;line-height:1.35}.cam li{margin:5px 0}.cam li small{color:var(--mut);font-size:12px;white-space:nowrap}.cam .cuadro p{margin:8px 0 0;font-size:12.5px;color:var(--mut)}.cam .ancho{grid-column:1/-1}.cam .pie{margin-top:24px;text-align:center;font-size:13px;color:var(--mut)}
 .cam .blq{margin:22px 2px 8px;font:600 17px/1.25 var(--bt);letter-spacing:0;text-transform:none}.cam .lis{padding:0;list-style:none;border:1px solid var(--line);border-radius:14px;background:var(--surf);overflow:hidden}.cam .lis li{display:flex;align-items:center;gap:12px;margin:0;padding:10px 14px;font-size:16px}.cam .lis li+li{border-top:1px solid var(--line)}.cam .lis .num{flex:none;min-width:40px;font-weight:600;color:var(--c1);font-variant-numeric:tabular-nums}.cam .lis div{flex:1;min-width:0;line-height:1.25}.cam .lis b{display:block;font-weight:600}.cam .lis small{font-size:13px;white-space:normal}.cam .lis em{font-style:normal;color:var(--c2)}.cam .lis .en{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:48%}.cam .lis .en a{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;color:var(--c1);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}.cam .lis .no b{color:var(--mut)}.cam .nota{margin:14px 2px 0;font-size:14px;color:var(--mut)}
 .hoy-n{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:calc(24px*var(--k,1)) 0 0}
+/* Votación del Open (25/12): al votar, cada opción se llena hasta su porcentaje */
+.vot{margin:calc(20px*var(--k,1)) 0 0}.vot+*{margin-top:0}.vot h2{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px;font:600 clamp(20px,5.6vw,23px)/1.1 var(--bc);letter-spacing:0;text-transform:none;color:var(--ink)}.vot>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vot button{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 12px;border:1.5px solid var(--nvac);border-radius:16px;background:var(--surf);color:var(--ink);font:600 16px/1.2 var(--bt);text-align:left;cursor:pointer;transition:transform .12s}.vot button:active{transform:scale(.97)}.vot button:disabled{cursor:default}
+.vot svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--nvac);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.vot button span{flex:1;min-width:0;text-wrap:balance}.vot button b{font:700 22px/1 var(--bc);font-variant-numeric:tabular-nums}.vot h2 small{font:400 15px/1 var(--bt);color:var(--mut)}
+.vot.ya button{border-color:var(--line);padding:4px 10px;gap:6px;font-size:14px}.vot.ya button b{font-size:20px}@media(min-width:640px){.vot{display:flex;align-items:center;gap:16px}.vot h2{flex:none;display:block;margin:0}.vot h2 small{display:block;margin-top:4px}.vot>div{flex:1}.vot button,.vot.ya button{min-height:52px;font-size:15px}}.vot.ya svg{display:none}.vot.ya [aria-pressed=true]{border-color:var(--nvac)}.vot.ya button::before{content:"";position:absolute;inset:0;z-index:-1;width:var(--p);background:var(--nvacb)}@media(prefers-reduced-motion:no-preference){.vot.ya button::before{animation:votS .7s cubic-bezier(.2,.8,.2,1)}@keyframes votS{from{width:0}}}
 /* Las tres, como las puertas de Monkey (24/12): la mascota en dos posturas. Quietas hasta que se tocan; el regalo, además, se agita mientras se mantiene pulsado (.agita) y se abre al soltar (.abre) */
 .hoy-n :is(a,.inv){position:relative;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;padding:calc(13px*var(--k,1)) 12px 0;border:1px solid var(--line);border-radius:18px;background:var(--surf);color:var(--ink);text-align:left;text-decoration:none;cursor:pointer;transition:border-color .2s}
 .hoy-n b{font:600 clamp(20px,5.6vw,23px)/1.1 var(--bc);text-wrap:balance}.hoy-n small{margin-top:4px;font:400 14px/1.25 var(--bt);color:var(--mut)}
@@ -2315,12 +2320,14 @@ function home(){
   app.innerHTML=`<div id="homeW" style="display:flex;flex-direction:column"><div>
   ${cuentaHtml(key,hour,nxt,sun)}
   ${notaHtml(w,RANKING.maximo(monday(key)))}
+  <div id="vot">${votoHtml()}</div>
   <div class="hoy-n"><a class="cambios" href="#manuales"><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small>${escena('temario')}</a>${openLinea(key)}${invLinea()}</div>
   <div id="hoyR">${repasoHoy(key)}</div>
   <div id="dsp"></div>
   ${avisoUnico()}${SUGERIR}</div>
 ${syncNote?`<p class="note" style="margin:auto auto 0;padding-top:14px">${syncNote}</p>`:''}</div>`;
   bindTira();bindPush();bindComBar();document.getElementById('bSug').onclick=sugerir;{const b=document.getElementById('bInv');if(b)ataInv(b);miraInv()}
+  ataVoto();miraVoto();
   pintaDsp();cuentaTick();bindRepaso(key);ponDuelo();
   encajarHome();protVentana();
 }
@@ -2679,6 +2686,22 @@ const escena=n=>`<span class="ic" aria-hidden="true">${['a','b'].map(p=>`<img cl
 function openLinea(k){const f=Dia.proximoOpen(k),a=Dia.sabadoOpen(k),d=(Dia.parse(f)-Dia.parse(k))/864e5,MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   const OG='<span data-viaja="o1">Open</span> <span data-viaja="o2">gratis</span>',t=!d?['Hoy es el '+OG,'Hasta las 20:00']:Dia.esOpen(a)&&a<k&&Dia.parse(k)-Dia.parse(a)<=7*864e5?['Resultados del Open','Tu puesto y tus fallos']:[OG,'<span data-viaja="o3">Sábado '+(+f.slice(8))+' de '+MES[f.slice(5,7)-1]+'</span>'];
   return `<a class="cambios" href="#open"><b>${t[0]}</b><small>${t[1]}</small>${escena('open')}</a>`}
+// Votación en Hoy (Pedro, 25/12): cómo prefiere cada uno el Open. Sale hasta que vota; el resultado, al votar (al administrador, siempre). Lo guarda servidor/src/open.js.
+const VOTO=[['Todos contra todos','<circle cx="7" cy="7" r="2.6"/><circle cx="17" cy="7" r="2.6"/><circle cx="7" cy="17" r="2.6"/><circle cx="17" cy="17" r="2.6"/>'],['En equipos de&nbsp;3&nbsp;jugadores','<circle cx="12" cy="12" r="9"/><path d="M12 12V3M12 12l7.8 4.5M12 12l-7.8 4.5"/>']];
+let votT=0,votVe=false;const votDato=()=>{try{const d=JSON.parse(lsGet('vot'));return d&&d.pid===PID?d:null}catch(e){return null}},votHay=()=>OPOID==='madrid'&&madrid().key<=Dia.VOTO_FIN;
+const guardaVoto=d=>lsSet('vot',JSON.stringify({...d,pid:PID}));
+function votoHtml(){const d=votDato(),ya=!!d?.n;if(!votHay()||!d||ya&&!votVe&&!esAdmin())return '';
+  const n=ya?d.n[0]+d.n[1]:0,p=ya?Math.round(d.n[1]/n*100):0;
+  return `<section class="vot${ya?' ya':''}" aria-labelledby="votT"><h2 id="votT">¿Cómo prefieres el Open?${ya?`<small role="status">${n} ${n===1?'voto':'votos'}</small>`:''}</h2><div>${VOTO.map(([t,i],k)=>{const x=k?p:100-p;return `<button type="button" data-v="${k}" aria-pressed="${ya&&d.v===k}"${ya?` style="--p:${x}%"`:''}><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg><span>${t}</span>${ya?`<b>${x}&nbsp;%</b>`:''}</button>`}).join('')}</div></section>`}
+function pintaVoto(){const e=document.getElementById('vot');if(!e)return;e.innerHTML=votoHtml();ataVoto();encajarHome()}
+function ataVoto(){document.querySelectorAll('#vot button').forEach(b=>b.onclick=async()=>{const B=document.querySelectorAll('#vot button');B.forEach(x=>x.disabled=true);
+  try{const d=await servidorApi('/open/voto',{v:+b.dataset.v},'No se ha podido votar. Inténtalo de nuevo.');guardaVoto(d);votVe=true;pintaVoto();document.querySelector(`#vot [data-v="${d.v}"]`)?.focus({preventScroll:true})}
+  catch(e){aviso(e.message);B.forEach(x=>x.disabled=false)}})}
+// Una vez cada 10 minutos como mucho, y nunca a quien ya votó (menos al administrador, que ve cómo va).
+async function miraVoto(){const sobra=()=>!votHay()||votDato()?.n&&!esAdmin();if(sobra()||Date.now()-votT<6e5)return;votT=Date.now();
+  for(let i=0;i<40&&!FS?.bound;i++)await new Promise(r=>setTimeout(r,500));if(sobra())return;   // al abrir puede no saberse aún quién es
+  let r;try{r=await servidorApi('/open/voto',null,'')}catch(e){votT=0;return}
+  const d=votDato();if(d&&JSON.stringify([r.v,r.n])===JSON.stringify([d.v,d.n]))return;guardaVoto(r);pintaVoto()}
 // Invitaciones (Pedro, 23/12): quien traiga a más gente antes del primer Open gana un mes gratis. Cuenta y decide el servidor (servidor/src/invitar.js).
 // Quien llega con el enlace de alguien (?i=CÓDIGO) lo lleva apuntado hasta que crea su cuenta; quien ya tenía cuenta no cuenta.
 try{const i=new URLSearchParams(location.search).get('i');if(i!=null){if(/^[A-Z2-9]{7}$/.test(i)&&!lsGet('key'))lsSet('inv',i);window.history.replaceState(window.history.state,'',location.pathname+location.hash)}}catch(e){}
