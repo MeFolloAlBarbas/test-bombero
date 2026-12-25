@@ -1,8 +1,10 @@
 // Mazos de la plataforma: mismo contenido para todos, sin archivos que descargar. La lista de tarjetas (sin texto) la ve quien
-// tiene acceso; el texto se pide por tandas y cada cuenta recibe como mucho TOPE tarjetas nunca vistas al día.
+// tiene acceso; el texto se pide por tandas y cada cuenta recibe como mucho TOPE tarjetas nunca vistas al día. Con SIN_ESTUDIAR recibidas en los
+// últimos 7 días y sin responder, no llegan más nuevas hasta que las estudie (Pedro, 25/12). Pasados 7 días dejan de contar: así nadie se queda
+// atascado por los mazos que ha dejado de estudiar.
 import { Fallo, quien, quienDemo, esAdmin } from './persona.js';
 import { acceso, darAcceso, apuntaDemo, bcmAbierta } from './acceso.js';
-export const TOPE = 700, TANDA = 60, POR_PAQUETE = 40;
+export const TOPE = 350, SIN_ESTUDIAR = 400, TANDA = 60, POR_PAQUETE = 40;
 const VIDA = 15 * 6e4;   // lo que dura el permiso de un paquete de imágenes
 const SK = /^[0-9a-f]{20}$/, SHA = /^[0-9a-f]{64}$/;
 
@@ -17,6 +19,13 @@ let llave;
 async function firmaDe(env) {
   llave ??= await crypto.subtle.importKey('raw', new TextEncoder().encode((await env.DB.prepare('SELECT k FROM maz_firma').first()).k), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
   return llave;
+}
+
+// Cuántas de estas tarjetas constan estudiadas en Monkey (monkey.js): en la foto o en los envíos que aún no se han juntado, de cualquiera de las dos oposiciones.
+async function estudiadas(db, pid, claves) {
+  return (await db.prepare(`WITH d AS (SELECT value AS k FROM json_each(?3))
+    SELECT COUNT(*) AS n FROM (SELECT d.k FROM d CROSS JOIN mk_estado s ON s.pid IN (?1, ?2) AND s.k = d.k
+      UNION SELECT j.key FROM mk_envios e, json_each(e.e) j WHERE e.pid IN (?1, ?2) AND j.key IN (SELECT k FROM d))`).bind(pid, pid + '|bcm', JSON.stringify(claves)).first()).n;
 }
 
 export async function atenderMazos(req, env, { fecha, ahora, responder, cabeceras }) {
@@ -57,18 +66,27 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
     if (!Array.isArray(b.ids) || !b.ids.length || b.ids.length > TANDA) throw new Fallo(400, `Pide entre 1 y ${TANDA} tarjetas.`);
     const donde = await leer(env, sk + '/bloques.json'), pedidas = [...new Set(b.ids.map(String))].filter(id => Object.hasOwn(donde, id));
     // La demo es igual para todos y no cuenta para el tope: sin cuenta no se apunta qué tarjetas ha recibido.
-    const { results } = y.invitado ? { results: [] } : await db.prepare('SELECT mazo, dia, ids FROM maz_entregas WHERE pid = ?1 AND (mazo = ?2 OR dia = ?3)').bind(y.pid, sk, fecha).all();
-    const dadas = new Set(); let hoy = 0;
-    for (const r of results) { const L = JSON.parse(r.ids); if (r.mazo === sk) L.forEach(x => dadas.add(x)); if (r.dia === fecha) hoy += L.length; }
+    const semana = new Date(Date.parse(fecha) - 6 * 864e5).toISOString().slice(0, 10);
+    const { results } = y.invitado ? { results: [] } : await db.prepare('SELECT mazo, dia, ids FROM maz_entregas WHERE pid = ?1 AND (mazo = ?2 OR dia >= ?3)').bind(y.pid, sk, semana).all();
+    const dadas = new Set(), recientes = []; let hoy = 0;
+    for (const r of results) { const L = JSON.parse(r.ids); if (r.mazo === sk) L.forEach(x => dadas.add(x)); if (r.dia === fecha) hoy += L.length; if (r.dia >= semana && r.mazo !== demo?.sk) for (const x of L) recientes.push(`c:anki-card:${r.mazo}:${x}`); }
     // Volver a pedir una ya entregada (otro dispositivo, una corrección) no cuenta.
-    const nuevas = pedidas.filter(id => !dadas.has(id)).slice(0, dueno ? TANDA : Math.max(0, TOPE - hoy)), van = pedidas.filter(id => dadas.has(id)).concat(nuevas);
+    const pide = pedidas.filter(id => !dadas.has(id)); let caben = dueno ? TANDA : Math.max(0, TOPE - hoy), porque = 'dia';
+    // Lo estudiado solo se mira si puede faltar sitio: son unas dos filas leídas por tarjeta.
+    if (!dueno && Math.min(pide.length, caben) > SIN_ESTUDIAR - recientes.length) {
+      const sitio = Math.max(0, SIN_ESTUDIAR - recientes.length + await estudiadas(db, y.pid, recientes));
+      if (sitio < caben) { caben = sitio; porque = 'estudiar'; }
+    }
+    const nuevas = pide.slice(0, caben), van = pedidas.filter(id => dadas.has(id)).concat(nuevas);
     const bloques = await Promise.all([...new Set(van.map(id => donde[id]))].map(n => leer(env, `${sk}/b${n}.json`))), todo = Object.assign({}, ...bloques);
-    if (nuevas.length && !dueno && !y.invitado) await db.prepare(`INSERT INTO maz_entregas (pid, dia, mazo, ids) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (pid, dia, mazo) DO UPDATE SET
-      ids = (SELECT json_group_array(value) FROM (SELECT value FROM json_each(maz_entregas.ids) UNION SELECT value FROM json_each(excluded.ids)))`).bind(y.pid, fecha, sk, JSON.stringify(nuevas)).run();
+    // El tope se vuelve a mirar en la misma orden que apunta la entrega: con muchas peticiones a la vez, todas habían leído el mismo «hoy» y pasaban.
+    if (nuevas.length && !dueno && !y.invitado && !await db.prepare(`INSERT INTO maz_entregas (pid, dia, mazo, ids) SELECT ?1, ?2, ?3, ?4
+      WHERE (SELECT IFNULL(SUM(json_array_length(ids)), 0) FROM maz_entregas WHERE pid = ?1 AND dia = ?2) + ?5 <= ?6 ON CONFLICT (pid, dia, mazo) DO UPDATE SET
+      ids = (SELECT json_group_array(value) FROM (SELECT value FROM json_each(maz_entregas.ids) UNION SELECT value FROM json_each(excluded.ids))) RETURNING 1 AS si`).bind(y.pid, fecha, sk, JSON.stringify(nuevas), nuevas.length, TOPE).first()) throw new Fallo(429, 'Demasiadas peticiones a la vez. Prueba dentro de un momento.');
     if (nuevas.length && sk === demo?.sk) await apuntaDemo(db, y.pid, bcm ? 'bcm-monkey' : 'monkey', fecha);
     const k = await firmaDe(env), e = ahora + VIDA, fotos = [...new Set(van.flatMap(id => (todo[id].m || []).map(m => m.s)))], paquetes = [];
     for (let i = 0; i < fotos.length; i += POR_PAQUETE) { const l = fotos.slice(i, i + POR_PAQUETE); paquetes.push({ l, e, f: hex(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(`${l}|${e}`))) }); }
-    return responder({ tarjetas: Object.fromEntries(van.map(id => [id, todo[id]])), paquetes, tope: pedidas.length > van.length });
+    return responder({ tarjetas: Object.fromEntries(van.map(id => [id, todo[id]])), paquetes, tope: pedidas.length > van.length && porque });
   } catch (e) {
     if (!(e instanceof Fallo)) console.error(e);
     return responder({ error: e instanceof Fallo ? e.message : 'Los mazos no responden ahora. Prueba dentro de un rato.' }, e.estado || 500);

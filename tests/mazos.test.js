@@ -1,6 +1,6 @@
 // Mazos de la plataforma, de punta a punta: .apkg inventado → scripts/mazos-servidor.mjs → servidor (SQLite real, Firebase simulado) → Monkey.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {DatabaseSync} from 'node:sqlite';
-import srv from '../servidor/src/index.js';import {generar} from '../scripts/mazos-servidor.mjs';import {exportApkg} from '../monkey/anki-export.js';import {huella,compacta,expande} from '../monkey/plataforma.js';import {datos as datosLarga} from '../monkey/larga.js';
+import srv from '../servidor/src/index.js';import {generar} from '../scripts/mazos-servidor.mjs';import {exportApkg} from '../monkey/anki-export.js';import {huella,compacta,expande,TOPE_NUEVAS} from '../monkey/plataforma.js';import {TOPE} from '../servidor/src/mazos.js';import {datos as datosLarga} from '../monkey/larga.js';
 const LARGA='<!--larga {"p":"¿Está?","e":"Una [escena].","l":["Uno"],"f":[["a",1,""],["b",0,"No."]],"x":["¿Cuál?",["a","b","c"],0]}-->';
 let hay=true;try{await import('fake-indexeddb/auto');}catch{hay=false;}
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mazos-')),AHORA=Date.UTC(2026,11,16,11),DIA=864e5,N=130;
@@ -48,11 +48,29 @@ test('servidor: la lista no lleva texto, las tandas tienen tope y las imágenes 
   const p=r.paquetes[0],pe=(x,t=AHORA)=>srv.fetch(new Request('https://x/mazos/paquete',{method:'POST',body:JSON.stringify({...p,faltan:[0],...x})}),env,{},()=>t).then(async q=>{await q.arrayBuffer().catch(()=>{});return q.status;});
   assert.equal(await pe(),200);assert.equal(await pe({},AHORA+16*6e4),403);assert.equal(await pe({l:['0'.repeat(64)]}),403,'una lista cambiada no vale');for(const faltan of [[],[0,0],[9],['0']])assert.equal(await pe({faltan}),400);
 });
-test('servidor: 700 nuevas al día como mucho; volver a pedirlas no cuenta',async()=>{
-  sq.prepare('INSERT INTO maz_entregas VALUES (?,?,?,?)').run('p2','2026-12-16','otro',JSON.stringify(Array.from({length:690},(_,i)=>i)));
-  let r=await ok(await pide(2,'/tarjetas',{sk:info.sk,ids:ids(1,20)}));assert.equal(Object.keys(r.tarjetas).length,10);assert.equal(r.tope,true);
+test('servidor: 350 nuevas al día como mucho; volver a pedirlas no cuenta',async()=>{
+  sq.prepare('INSERT INTO maz_entregas VALUES (?,?,?,?)').run('p2','2026-12-16','otro',JSON.stringify(Array.from({length:340},(_,i)=>i)));
+  let r=await ok(await pide(2,'/tarjetas',{sk:info.sk,ids:ids(1,20)}));assert.equal(Object.keys(r.tarjetas).length,10);assert.equal(r.tope,'dia');
   r=await ok(await pide(2,'/tarjetas',{sk:info.sk,ids:ids(1,10)}));assert.equal(Object.keys(r.tarjetas).length,10);assert.equal(r.tope,false);
-  r=await ok(await pide(2,'/tarjetas',{sk:info.sk,ids:ids(1,20)},AHORA+DIA));assert.equal(Object.keys(r.tarjetas).length,20,'al día siguiente, sí');sq.exec("DELETE FROM maz_entregas");
+  r=await ok(await pide(2,'/tarjetas',{sk:info.sk,ids:ids(1,20)},AHORA+DIA));assert.equal(Object.keys(r.tarjetas).length,20,'al día siguiente, sí');sq.exec("DELETE FROM maz_entregas");assert.equal(TOPE_NUEVAS,TOPE,'Monkey y el servidor, el mismo tope');
+});
+test('servidor: muchas peticiones a la vez no se saltan el tope',async()=>{
+  sq.prepare('INSERT INTO maz_entregas VALUES (?,?,?,?)').run('p2','2026-12-16','otro',JSON.stringify(Array.from({length:300},(_,i)=>i)));
+  // Las cinco leen lo entregado antes de que ninguna escriba.
+  let leen=0,sigue;const todas=new Promise(si=>{sigue=si;}),antes=env.DB.prepare;env.DB.prepare=q=>{const x=antes(q);return /^SELECT mazo, dia, ids/.test(q)?{bind:(...a)=>({all:async()=>{const r=await x.bind(...a).all();if(++leen===5)sigue();await todas;return r;}})}:x;};
+  const R=await Promise.all([1,21,41,61,81].map(a=>pide(2,'/tarjetas',{sk:info.sk,ids:ids(a,a+19)}))).finally(()=>{env.DB.prepare=antes;});assert.ok(R.some(r=>r.status===429));
+  const n=(await Promise.all(R.filter(r=>r.ok).map(r=>r.json()))).reduce((x,r)=>x+Object.keys(r.tarjetas).length,0);assert.ok(n<=50,'han salido '+n);
+  assert.ok(sq.prepare("SELECT SUM(json_array_length(ids)) n FROM maz_entregas WHERE pid='p2'").get().n<=350);sq.exec('DELETE FROM maz_entregas');
+});
+test('servidor: con 400 nuevas sin estudiar no llegan más; al estudiarlas o a la semana, sí',async()=>{
+  const D='2026-12-1',mete=(dia,a,n,mazo='otro')=>sq.prepare('INSERT INTO maz_entregas VALUES (?,?,?,?)').run('p2',D+dia,mazo,JSON.stringify(Array.from({length:n},(_,i)=>String(a+i)))),
+    da=async ahora=>{const r=await ok(await pide(2,'/tarjetas',{sk:info.sk,ids:ids(1,20)},ahora));sq.prepare('DELETE FROM maz_entregas WHERE mazo=?').run(info.sk);return [Object.keys(r.tarjetas).length,r.tope];};
+  mete(4,0,300);mete(5,300,95);assert.deepEqual(await da(),[5,'estudiar']);mete(3,900,50);assert.deepEqual(await da(),[0,'estudiar']);
+  // Estudia 50 de la foto y 10 de un envío sin juntar, una de ellas repetida; y 6 de la Comunidad de Madrid, que van en su espacio.
+  const foto=sq.prepare("INSERT INTO mk_estado VALUES (?,?,'{}',1)");for(let i=0;i<50;i++)foto.run('p2','c:anki-card:otro:'+i);
+  sq.prepare("INSERT INTO mk_envios (pid,dev,t,e) VALUES ('p2','d',1,?)").run(JSON.stringify(Object.fromEntries(Array.from({length:10},(_,i)=>['c:anki-card:otro:'+(49+i),{s:{},m:1}]))));
+  assert.deepEqual(await da(),[14,'estudiar']);for(let i=0;i<6;i++)foto.run('p2|bcm','c:anki-card:otro:'+(900+i));assert.deepEqual(await da(),[20,false]);
+  sq.exec("DELETE FROM mk_estado;DELETE FROM mk_envios");assert.deepEqual(await da(),[0,'estudiar']);assert.deepEqual(await da(AHORA+6*DIA),[20,false],'lo de hace más de una semana no cuenta');sq.exec('DELETE FROM maz_entregas');
 });
 test('Monkey: el mazo aparece, se rellena, se corrige y se retira sin perder progreso',{skip:!hay&&'falta fake-indexeddb'},async()=>{
   const {openMonkeyDB,getAll,getOne,putOne}=await import('../monkey/storage.js'),{mergeActiveRows}=await import('../monkey/backup.js'),{analyzeAnkiFile,stageAndActivateImport}=await import('../monkey/anki-import.js'),{ponerseAlDia,rellenar,faltaTexto,mazosPuestos}=await import('../monkey/plataforma.js');

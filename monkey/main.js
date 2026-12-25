@@ -25,7 +25,7 @@ import {exportMonkeyBackup,restoreMonkeyBackup,mergeActiveRows} from './backup.j
 import {sha256 as sha256hex} from './zip-reader.js?v=1';
 import {sniffMediaBytes,EDITOR_MEDIA_MAX_BYTES,miaDe,encoge,MIAS} from './media-utils.js?v=1';
 import {APARTADAS} from './apartadas.js?v=1';
-import {ponerMazo,ponerseAlDia,rellenar,faltaTexto,mazosPuestos,revisarAlAbrir,heredar,mudadas,cerrado} from './plataforma.js?v=1';
+import {TOPE_NUEVAS,ponerMazo,ponerseAlDia,rellenar,faltaTexto,mazosPuestos,revisarAlAbrir,heredar,mudadas,cerrado} from './plataforma.js?v=1';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -784,16 +784,16 @@ const apiMazos={mazos:()=>window.MonkeyMazos(scopeAhora()==='bcm'?'?opo=bcm':'')
 let pausaHasta=0,pausaN=0;const enPausa=()=>Date.now()<pausaHasta,sinPausa=()=>{pausaHasta=pausaN=0;},pausa=()=>{pausaHasta=Date.now()+Math.min(60,2**pausaN++)*6e4;};
 if(typeof addEventListener==='function')addEventListener('online',sinPausa);
 const sePide=cards=>!!window.MonkeyMazos&&cards.length>0&&!enPausa();
-function trae(cards){const d=db;return rellenar(d,apiMazos,cards,new Map(cache.notes.map(n=>[n.id,n]))).then(r=>{sinPausa();if(d===db)cache.media.push(...r.fotos);empaquetarLuego();if(d===db)refrescaBusqueda();if(r.tope)toast('Hoy ya has recibido 700 tarjetas nuevas. Mañana, más.');return r;},e=>{pausa();throw e;});}
+function trae(cards){const d=db;return rellenar(d,apiMazos,cards,new Map(cache.notes.map(n=>[n.id,n]))).then(r=>{sinPausa();if(d===db)cache.media.push(...r.fotos);empaquetarLuego();if(d===db)refrescaBusqueda();if(r.tope&&view==='study')toast(r.tope==='estudiar'?'Tienes muchas tarjetas nuevas sin estudiar. Cuando las estudies, llegarán más.':`Hoy ya has recibido ${TOPE_NUEVAS} tarjetas nuevas. Mañana, más.`);return r;},e=>{pausa();throw e;});}
 // Un lote cada vez. Las próximas de la sesión van siempre delante de las de la reserva.
 let proximas=[];
 function pideTexto(cards){if(trayendo)return trayendo;const L=[...new Set([...proximas.filter(faltaTexto),...cards])].slice(0,60);if(!sePide(L))return null;return trayendo=trae(L).finally(()=>{trayendo=null;});}
-// Reserva para poder estudiar sin conexión o con el servidor caído: los repasos de la próxima semana y unas 300 nuevas, repartidas entre los
+// Reserva para poder estudiar sin conexión o con el servidor caído: los repasos de la próxima semana y unas 100 nuevas, repartidas entre los
 // mazos del plan (sin plan, entre todos, menos las extensiones desenchufadas). Pedro (`todo`) lo tiene todo, también para el buscador.
-const RESERVA=300;
+const RESERVA=100;   // cuentan para el tope del día (TOPE_NUEVAS): con más, el primer día no quedaría sitio para el mazo que se estudia
 function porBajar(todo){const hoy=todayKey(),semana=localDayKey(Date.now()+7*864e5,cache.settings.timezone),L=cache.cards.filter(c=>!c.deletedAt&&(todo||!c.suspended)&&cache.plataforma?.has(c.collectionId)),falta=L.filter(faltaTexto);if(!falta.length)return [];
   const rep=falta.filter(c=>c.phase!=='new'&&(todo||(c.dueDay||hoy)<=semana)).sort((a,b)=>(a.dueDay||hoy)<(b.dueDay||hoy)?-1:1);if(todo)return [...rep,...falta.filter(c=>c.phase==='new')];
-  const plan=new Set(deHoy.plan()?.decks||[]),fuera=new Set(cache.decks.filter(d=>d.extOf&&!d.extOn).map(d=>d.id)),por=new Map();for(const c of L)if(c.phase==='new'){if(!por.has(c.deckId))por.set(c.deckId,[]);por.get(c.deckId).push(c);}
+  const plan=deHoy.mazosDelPlan()||new Set(),fuera=new Set(cache.decks.filter(d=>d.extOf&&!d.extOn).map(d=>d.id)),por=new Map();for(const c of L)if(c.phase==='new'){if(!por.has(c.deckId))por.set(c.deckId,[]);por.get(c.deckId).push(c);}
   let van=[...por].filter(([id])=>plan.has(id));if(!van.length)van=[...por].filter(([id])=>!fuera.has(id));const toca=Math.ceil(RESERVA/Math.max(1,van.length));
   return [...rep,...van.flatMap(([,N])=>N.sort((a,b)=>(a.sourceOrder||0)-(b.sourceOrder||0)).slice(0,toca).filter(faltaTexto))];}
 let llenando=false;
@@ -858,8 +858,10 @@ async function preguntaEstreno(){const d=db;
   const r=await sheet({title:'¿Empiezas a estudiar hoy?',text:`Si prefieres empezar ${dia}, hoy no te saldrán tarjetas nuevas.`,options:[{label:'Sí, hoy',value:hoy,primary:true},{label:`No, ${dia}`,value:sig}]});
   if(r){await coleccion.ajustar({empieza:r.value});if(root&&view==='library')renderView();}}
 // A quien se ha puesto sus propios límites no se le toca nada.
+// El servidor no da más nuevas del temario al día (servidor/src/mazos.js). El dueño no tiene tope.
+const topeNuevas=()=>cache.plataforma?.size&&!esDueno()?TOPE_NUEVAS:Infinity;
 async function planInicial(){const s=cache.settings;if(deHoy.plan()||s.globalNewLimit!=null||cache.decks.some(d=>!d.deletedAt&&deHoy.limiteDeMazo(d)!=null))return;
-  const mazos=datosMazos(),ids=mazosDentro(mazos),week=semanaInicial(),n=nuevasPara(cache.cards.filter(c=>ids.has(c.deckId)&&esNueva(c)).length,metaJulio(),week);
+  const mazos=datosMazos(),ids=mazosDentro(mazos),week=semanaInicial(),n=Math.min(topeNuevas(),nuevasPara(cache.cards.filter(c=>ids.has(c.deckId)&&esNueva(c)).length,metaJulio(),week));
   await guardarPlan({week,n,tope:maxGap(),techo:Number(s.techoDia)||0,modo:'vez',orden:mazos.map(m=>m.id),fuera:new Set()});
   if(root&&view==='library')renderView();toast(`${n===1?'1 tarjeta nueva':`${n.toLocaleString('es-ES')} tarjetas nuevas`} al día. Puedes cambiarlo en «Tu plan»`);}
 async function empezarYa(){await coleccion.ajustar({empieza:todayKey()});await startStudy(deckId);}
@@ -1160,7 +1162,7 @@ async function abrirPlan(sitio=null){await historial;if(sitio&&!sitio.isConnecte
       ${mazos.map(m=>`<button type="button" class="mk-plan-mazo" role="switch" data-mazo="${esc(m.id)}"><span>${esc(m.nombre)}</span><small>${fmt(m.nuevas+(conExtension(m)?m.ext.nuevas:0))}</small><i aria-hidden="true"></i></button>`).join('')}</details>`:''}
     <div class="mk-rep-actions">${sitio?'':'<button type="button" class="quiet" data-r="cancel">Cancelar</button>'}<button type="button" class="primary" data-r="apply" disabled>Guardar</button></div></div>`;
   const q=x=>w.querySelector(x),val=(k,t)=>{const o=q(`[data-v="${k}"]`);if(o)o.textContent=t;},barra=q('.mk-rep-barra'),cal=q('.mk-plan-dia input'),chart=q('.mk-rep-chart'),lee=q('.mk-rep-lee'),err=q('.mk-rep-err'),apply=q('[data-r=apply]');
-  const mandos=()=>{barra.max=Math.max(Number(barra.max)||0,200,v.n);barra.value=v.n;val('n',fmt(v.n));val('tope',`${v.tope} días`);val('techo',v.techo?fmt(v.techo):'Sin techo');
+  const mandos=()=>{v.n=Math.min(v.n,topeNuevas());barra.max=Math.max(Number(barra.max)||0,200,v.n);barra.value=v.n;val('n',fmt(v.n));val('tope',`${v.tope} días`);val('techo',v.techo?fmt(v.techo):'Sin techo');
     for(const b of w.querySelectorAll('[data-wd]')){const on=Number(v.week[b.dataset.wd]??1)>0;b.className=on?'f':'r';b.setAttribute('aria-label',`${WD_NAMES[b.dataset.wd]}: ${on?'estudio':'descanso'}`);}
     for(const b of w.querySelectorAll('[data-modo]')){b.classList.toggle('on',b.dataset.modo===v.modo);b.setAttribute('aria-pressed',b.dataset.modo===v.modo);}
     let n=0;for(const b of w.querySelectorAll('[data-mazo]')){const on=!v.fuera.has(b.dataset.mazo);n+=on;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);}

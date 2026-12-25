@@ -3,7 +3,7 @@
 import {getAll,getOne,putOne,putMedia,softDeleteMany,undoDeleteMany} from './storage.js?v=1';
 import {stageAndActivateImport,buildDeckMergePlan} from './anki-import.js?v=1';
 import {CARD_PROGRESS_FIELDS,CARD_CONTENT_FIELDS} from './backup.js?v=1';
-export const TANDA=60,CONTENIDO=['frontHtml','backHtml','fields'];
+export const TANDA=60,TOPE_NUEVAS=350,CONTENIDO=['frontHtml','backHtml','fields'];
 const enc=new TextEncoder(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 // Huella del contenido: la publica el servidor y la vuelve a calcular cada dispositivo; si no coinciden, la tarjeta no es la oficial.
 export async function huella(c){return hex(await crypto.subtle.digest('SHA-256',enc.encode(JSON.stringify([c.frontHtml||'',c.backHtml||'',Object.entries(c.fields||{})])))).slice(0,16);}
@@ -15,7 +15,7 @@ export const faltaTexto=c=>!!c&&c.sinTexto===true;
 
 // Pide el contenido de unas tarjetas, comprueba que es el oficial y guarda antes sus imágenes: si hay texto, hay imagen.
 async function traer(db,api,sk,ids,oficial){const out=new Map(),fotos=[];let tope=false;
-  for(const L of trozos(ids,TANDA)){const r=await api.tarjetas(sk,L);tope=tope||!!r.tope;
+  for(const L of trozos(ids,TANDA)){const r=await api.tarjetas(sk,L);tope=tope||r.tope;
     for(const [id,c] of Object.entries(r.tarjetas)){const h=oficial.get(id);if(h&&await huella(c)!==h)throw new Error('Una tarjeta ha llegado incompleta. Se volverá a pedir.');}
     const faltan=new Map();for(const m of new Map(Object.values(r.tarjetas).flatMap(c=>c.m||[]).map(m=>[m.id,m])).values())if(!await getOne(db,'media',m.id))faltan.set(m.s,[...(faltan.get(m.s)||[]),m]);
     for(const p of r.paquetes||[]){const pide=p.l.flatMap((s,i)=>faltan.has(s)?[i]:[]);if(!pide.length)continue;const bytes=await api.paquete({...p,faltan:pide});let j=0;
