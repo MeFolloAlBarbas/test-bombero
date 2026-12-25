@@ -392,3 +392,8 @@ test('progreso por temas: suma todas las tarjetas; y los días que faltan de nue
   assert.equal(diasDeNuevas(T,estadoVacio(),20),Math.ceil(T.length/20));assert.equal(diasDeNuevas(T,estadoVacio(),1000),38,'las 76 altitudes, a 2 al día');
   assert.equal(diasDeNuevas(T,{cartas:Object.fromEntries(T.map(t=>[t.id,{}]))}),0);
 });
+test('dos lagunas con el mismo nombre: valen los dos municipios, y el enunciado concuerda',()=>{
+  const P=JSON.parse(fs.readFileSync('temario/toledo/territorio.json','utf8')),T=crearTarjetas(P).filter(t=>t.id.startsWith('lag-mun:')),por=new Map();
+  for(const t of T){assert.doesNotMatch(t.pregunta,/la navazo|la La /);if(por.has(t.pregunta))assert.deepEqual([...t.ok].sort(),[...por.get(t.pregunta)].sort(),t.pregunta);por.set(t.pregunta,t.ok)}
+  assert.ok(T.some(t=>t.ok.length===2));
+});

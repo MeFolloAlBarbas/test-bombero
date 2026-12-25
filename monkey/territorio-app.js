@@ -201,7 +201,8 @@ export function crearTarjetas(pkg){
       r:[{k:'tabla',cols:['Pico','Altitud','Municipio','Sierra'],filas:[a,b].map(x=>[{id:x.id},`${x.altitud} m`,{ids:x.municipios},x.sierra?{id:x.sierra}:'—'])},{k:'nota',v:'El temario los marca con el mismo símbolo porque tienen nombres parecidos.'}],resaltar:[...a.municipios,...b.municipios]})}
   for(const q of pkg.puertos||[])t({id:'pue:'+q.id,nivel:4,modo:'pregunta',ent:q.id,comarcas:[ix.munCom.get(q.municipio)].filter(Boolean),pregunta:`¿Dónde está el ${q.nombre.replace(/^Puerto/,'puerto')}${q.altitud?' y cuánto mide':''}?`,r:[...(q.altitud?[{k:'cifra',v:`${q.altitud} m`}]:[]),{k:'txt',v:'Municipio: '+ix.nom(q.municipio)},...(q.nota?[{k:'nota',v:q.nota}]:[])],resaltar:[q.municipio]});
   const lagMun=new Map();for(const l of pkg.lagunas){if(!lagMun.has(l.municipio))lagMun.set(l.municipio,[]);lagMun.get(l.municipio).push(l)}
-  for(const l of pkg.lagunas)t({id:'lag-mun:'+l.id,nivel:4,modo:'mapa',capa:'municipio',ent:l.id,comarcas:[ix.munCom.get(l.municipio)].filter(Boolean),pregunta:`¿En qué municipio está ${laLaguna(l)}? Púlsalo en el mapa.`,ok:[l.municipio],resaltar:[l.municipio]});
+  // dos con el mismo nombre en municipios distintos: vale cualquiera de los dos
+  for(const l of pkg.lagunas){const ig=pkg.lagunas.filter(x=>x.nombre===l.nombre).map(x=>x.municipio);t({id:'lag-mun:'+l.id,nivel:4,modo:'mapa',capa:'municipio',ent:l.id,comarcas:[ix.munCom.get(l.municipio)].filter(Boolean),pregunta:`¿En qué municipio está ${laLaguna(l)}? Púlsalo en el mapa.`,ok:ig,resaltar:ig,nota:ig.length>1?`Hay una en ${lista(ig.map(ix.nom))}: vale cualquiera.`:''})}
   for(const [m,ls] of lagMun)if(ls.length>1)t({id:'mun-lag:'+m,nivel:4,modo:'pregunta',ent:m,comarcas:[ix.munCom.get(m)],pregunta:`¿Qué ${ls.length} lagunas tiene ${ix.nom(m)}?`,r:[{k:'lista',items:ls.map(l=>l.id)}],resaltar:[m],multi:ls.length});
   // Nivel 5 · relaciones: arroyos, carreteras y repaso
   for(const a of pkg.arroyos){
