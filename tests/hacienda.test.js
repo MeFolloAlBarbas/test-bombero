@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import srv from '../servidor/src/index.js';
 import { limpiaLectura, incompleta } from '../servidor/src/hacienda.js';
-import { tareas, pendiente, aviso as avisa, plazo, triMas, faltanDe } from '../hacienda-reglas.js';
+import { tareas, pendiente, aviso as avisa, plazo, triMas, faltanDe, recargo } from '../hacienda-reglas.js';
 import { libro, filasGastos, filasVentas } from '../hacienda-libros.js';
 
 let HOY; const AHORA = Date.UTC(2026, 11, 18, 11), SECRETO = 'whsec_prueba';
@@ -179,3 +179,10 @@ test('cambiar la cuota cambia también las siguientes, solo si se pide; aparato 
   const foto = { tipo: 'application/pdf', datos: 'AAAA' }; assert.equal((await pide(2, '/justificante', { clave: '2027-1-303', foto })).estado, 403); await pide(1, '/justificante', { clave: '2027-1-303', foto }); assert.equal((await pide(1, '/justificante', { clave: 'x', foto })).estado, 400);
   assert.deepEqual((await pide(1, '/hacienda')).docs, ['2027-1-303']); assert.equal((await pide(1, '/foto?clave=2027-1-303')).datos, 'AAAA'); assert.equal((await pide(1, '/libros?t=2027-1')).bienes.length, 1);
 }));
+
+test('el recargo por presentar tarde sube un 1 % por mes completo', () => {
+  assert.equal(recargo('2027-04-20', '2027-04-20', 10000), null);
+  assert.deepEqual(['2027-04-21', '2027-05-19', '2027-05-20', '2028-04-19', '2028-04-20'].map(h => recargo('2027-04-20', h, 10000).pct), [1, 1, 2, 12, 15]);
+  assert.deepEqual(recargo('2027-04-20', '2027-04-21', 10000), { pct: 1, total: 75, intereses: false });
+  assert.equal(recargo('2027-04-20', '2027-06-01', -500).total, 0);
+});

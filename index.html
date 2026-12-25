@@ -927,6 +927,8 @@ button.cara{position:relative;min-height:0;padding:0;margin:0;border:0;backgroun
 .pf-lista span{margin-left:auto;color:var(--mut);font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pf-rot{margin:18px 0 6px 4px;font:600 13px var(--bt);color:var(--mut)}   /* como «Avisos» (.pf-et) */
 /* Suscripción encima de la demo de Test o de Monkey (22/12): ventana centrada en el ordenador; en el móvil, hoja desde abajo */
+.vuelve{display:inline-flex;align-items:center;gap:2px;flex:none;min-width:44px;min-height:44px;margin-left:-12px;padding:0 8px 0 4px;color:var(--ink);font:600 16px var(--bt);text-decoration:none;touch-action:manipulation}.vuelve svg{flex:none;margin:0 5px}.pan-cab{display:flex;align-items:center}.pan-cab h2{margin:0!important}.pan-cab{margin-bottom:10px}@media(max-width:600px){.pan>.pf-tema{clear:right}.pan>.pf-tema button{flex:1 1 auto;padding:0 2px;font-size:14px}}
+.pan .plis>details:not([open]){content-visibility:auto;contain-intrinsic-size:auto 60px}
 /* Panel → Hacienda (23/12): cada fila se abre y explica la casilla */
 .pan .hac[hidden]{display:none}.hac-n{margin:18px 0 4px;font:16px/1.5 var(--bt);text-wrap:pretty}.hac-n span{color:var(--mut)}.hac-n b{display:block;margin:6px 0 10px;font:300 52px/1 var(--bt);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
 .pan .hac details{margin:0;padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none}.pan .hac summary{display:flex;align-items:center;gap:10px;min-height:60px;margin:0;padding:8px 0;box-sizing:border-box;font:500 16px/1.3 var(--bt);cursor:pointer;list-style:none}.hac summary::-webkit-details-marker{display:none}
@@ -1690,6 +1692,7 @@ function perfil(){
   const quita=document.getElementById('pfQuita');
   const av=document.getElementById('pfPush');if(av)av.onclick=async()=>{av.classList.add('va');av.disabled=true;const r=await enablePush(false);render();aviso(r||'Avisos activados.')};
   const nt=document.getElementById('pfNotas');if(nt){NOTAS?.trae();nt.onclick=async()=>{await traeNotas();NOTAS?.lista()}}
+  if(esAdmin())(window.requestIdleCallback||setTimeout)(()=>traeHacienda().catch(()=>{}));   // al tocarla, ya está descargada
   document.getElementById('chNom').onclick=()=>askName('nombre');document.getElementById('lo').onclick=e=>logout(e.currentTarget);
   if(quita)quita.onclick=async()=>{ponFoto('');render();if(!await subeFoto(''))aviso('Quitada aquí. Se quitará del ranking cuando haya conexión.')};
   document.getElementById('pfFoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const im=await leeFoto(f);ponFoto(im);render();aviso(await subeFoto(im)?'Foto guardada. También se ve en el ranking.':'Foto guardada en este dispositivo.')}catch(x){aviso('Esa imagen no se puede abrir. Prueba con una foto JPG o PNG.')}};
@@ -1923,7 +1926,7 @@ function render(){
   if(h!=='ranking')stopRanking();
   if(h!=='desempate'&&h!=='practica'&&DSPJ)dspStop();
   if(h==='hoy'||h==='inicio'||!h)home();else if(h.startsWith('dia-'))day(h.slice(4));else if(h==='historial')history();else if(h==='tarjetas')monkeyVer();else if(h.startsWith('repaso'))repaso();else if(h==='duelo')duelo();else if(h==='ranking')ranking();else if(h==='comunidad')comunidad();else if(h==='test')test();else if(h==='cambios'||h==='manuales')paginaTemario();else if(h==='admin')admin();else if(h==='hacienda')hacienda();else if(h==='desempate')desempate();else if(h==='practica')practica();else home();
-  traeNotas();paintTabs();hdrChu();pintaLlama();if(h!=='hacienda'&&h!=='desempate'&&h!=='practica'&&needTirada()&&h!=='test'&&h!=='duelo'&&!document.querySelector('dialog.prot[open]'))showMaquina()
+  traeNotas();paintTabs();hdrChu();pintaLlama();if(h!=='hacienda'&&h!=='admin'&&h!=='desempate'&&h!=='practica'&&needTirada()&&h!=='test'&&h!=='duelo'&&!document.querySelector('dialog.prot[open]'))showMaquina()
 }
 function go(h){if(location.hash==='#'+h)render();else location.hash=h}
 
@@ -2608,7 +2611,7 @@ const traeHacienda=()=>hacVa||=import('./hacienda-pantalla.js?v='+APPV).then(m=>
 async function hacApi(ruta,datos){for(let i=0;i<100&&!(FS?.bound&&PID);i++)await new Promise(r=>setTimeout(r,120));
   try{return await pagoApi(ruta,datos)}catch(e){if(e.estado===403&&location.hash==='#hacienda')go('admin');throw e}}   // este dispositivo aún no ha puesto el código
 async function hacienda(){run=null;homeBtn.hidden=true;if(!soyDueno())return go('admin');window.scrollTo(0,0);
-  app.innerHTML='<div class="pan"><h2 class="sr">Hacienda</h2><div id="panHac"></div></div>';const el=document.getElementById('panHac');
+  app.innerHTML='<div class="pan"><h2>Hacienda</h2><div id="panHac"></div></div>';const el=document.getElementById('panHac');
   try{const m=await traeHacienda();if(el.isConnected)m.abre(el)}catch(e){if(!el.isConnected)return;el.innerHTML='<p class="note">No se ha podido cargar.</p><button type="button" class="area">Reintentar</button>';el.querySelector('button').onclick=hacienda}}
 // ===== Test (17/12): la pantalla está en test-pantalla.js; a quien tiene acceso se le descarga nada más cargar la web. =====
 // El duelo (24/12): los fallos de Hoy y de Test. Pantalla en duelo-pantalla.js, con los estilos de Test; una por persona y oposición.
@@ -2926,11 +2929,23 @@ function adminTab(){if(location.hash==='#perfil'&&!document.getElementById('tabA
 /* (3/12) La mascota animada pesa 1,5 MB y competía con las preguntas y Monkey al cargar: se pone cuando la página ya ha terminado. */
 (()=>{const im=document.getElementById('mascImg');if(!im)return;if(navigator.connection?.saveData||matchMedia('(prefers-reduced-motion:reduce)').matches)return;/* se queda quieta y no descarga la animación */const swap=()=>{const a=new Image();a.onload=()=>{im.src=a.src};a.onerror=()=>{a.onerror=null;a.src='img/mascota-apoyada.webp?v=2'};a.src='img/mascota-apoyada.avif?v=2'};/* se apoya en la primera letra del título: su mano cae a 74,75 px del borde de la imagen */const go=()=>{if(window.MK_MOUNTING)return setTimeout(go,500);(window.requestIdleCallback||setTimeout)(swap)};const later=()=>setTimeout(go,1500);if(document.readyState==='complete')later();else addEventListener('load',later,{once:true})})();
 (()=>{let n=0,t0=0;const m=document.querySelector('header .masc');if(!m)return;m.addEventListener('click',()=>{const now=Date.now();if(now-t0>2000)n=0;t0=now;if(++n>=5){n=0;location.hash='#admin'}})})();
-const ADMC={};
+const ADMC={},PAN_CAB='<div class="pan-cab"><a class="vuelve" href="#perfil" aria-label="Volver a Perfil"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h2>Panel</h2></div>';
 async function admin(msg){
   run=null;homeBtn.hidden=true;window.scrollTo(0,0);
   if(!FS){app.innerHTML='<p class="empty">Conectando con la base de datos… vuelve a intentarlo en unos segundos.</p>';return}
   const {fs,db,uid}=FS;
+  // Las cuatro lecturas a la vez (antes, una detrás de otra). Cada una se espera donde se usa, con su propio aviso si falla.
+  // 18/12: las listas enteras (~140 lecturas) se reusan 10 min; tras expulsar, readmitir o cambiar un PIN (llega msg) se vuelven a leer.
+  // 18/12 (tarde): `copias` ya no se lee entera cada vez: la primera vez (y cada 6 h, o tras expulsar/readmitir) sí; después solo las que
+  // han cambiado (`actualizado`, con 10 min de margen por relojes distintos). `ranking` casi no cambia: se reusa 1 h.
+  const lee=(k,f,ms=6e5)=>{const c=ADMC[k];if(!msg&&c&&Date.now()-c.t<ms)return c.p;const p=f();ADMC[k]={t:Date.now(),p};p.catch(()=>{delete ADMC[k]});return p};
+  const copias=async()=>{const c=ADMC.cop,ahora=Date.now();
+    if(msg||!c||ahora-c.full>216e5){const qs=await fs.getDocs(fs.collection(db,'copias'));ADMC.cop={m:new Map(qs.docs.map(d=>[d.id,d.data()])),full:ahora,t:ahora};return ADMC.cop.m}
+    if(ahora-c.t>6e4){const qs=await fs.getDocs(fs.query(fs.collection(db,'copias'),fs.where('actualizado','>',c.t-6e5)));for(const d of qs.docs)c.m.set(d.id,d.data());c.t=ahora}
+    return c.m};
+  const pedir=()=>{const L={copias:copias(),ranking:lee('ranking',()=>fs.getDocs(fs.collection(db,'ranking')),36e5),rk:fs.getDoc(rkRef()),bloq:lee('bloq',()=>fs.getDocs(fs.collection(db,'bloqueados')))};for(const x of Object.values(L))x.catch(()=>{});return L};
+  // 25/12: en el dispositivo que ya puso el código, lo último visto sale al tocar y se lee a la vez que se comprueba. Antes se esperaba a la comprobación con el Perfil delante, como si no se hubiera tocado.
+  const suyo=esAdmin();let pide=suyo?pedir():null;if(suyo&&!msg){if(ADMC.visto?.de===admTag())pintaPanel(...ADMC.visto.a);else app.innerHTML=`<div class="pan">${PAN_CAB}</div>`+esq('Cargando panel…')}
   let ok=false;try{const d=await fs.getDoc(fs.doc(db,'admins',uid));ok=d.exists()&&(!d.data().pid||d.data().pid===PID)}catch(e){}
   lsSet('adm-si',ok?admTag():'');adminTab();
   // 11/12: si mientras se leía la base de datos se cambió de pestaña, no se pinta el panel encima
@@ -2945,19 +2960,9 @@ async function admin(msg){
       try{await fs.setDoc(fs.doc(db,'admins',uid),{code:c,t:Date.now(),pid:PID,nombre:NAME.slice(0,30)});admin()}catch(e){document.getElementById('aerr').textContent='Código incorrecto.'}};
     return;
   }
-  app.innerHTML=esq('Cargando panel…');
-  // Las cuatro lecturas a la vez (antes, una detrás de otra). Cada una se espera donde se usa, con su propio aviso si falla.
-  // 18/12: las listas enteras (~140 lecturas) se reusan 10 min; tras expulsar, readmitir o cambiar un PIN (llega msg) se vuelven a leer.
-  // 18/12 (tarde): `copias` ya no se lee entera cada vez: la primera vez (y cada 6 h, o tras expulsar/readmitir) sí; después solo las que
-  // han cambiado (`actualizado`, con 10 min de margen por relojes distintos). `ranking` casi no cambia: se reusa 1 h.
-  const lee=(k,f,ms=6e5)=>{const c=ADMC[k];if(!msg&&c&&Date.now()-c.t<ms)return c.p;const p=f();ADMC[k]={t:Date.now(),p};p.catch(()=>{delete ADMC[k]});return p};
-  const copias=async()=>{const c=ADMC.cop,ahora=Date.now();
-    if(msg||!c||ahora-c.full>216e5){const qs=await fs.getDocs(fs.collection(db,'copias'));ADMC.cop={m:new Map(qs.docs.map(d=>[d.id,d.data()])),full:ahora,t:ahora};return ADMC.cop.m}
-    if(ahora-c.t>6e4){const qs=await fs.getDocs(fs.query(fs.collection(db,'copias'),fs.where('actualizado','>',c.t-6e5)));for(const d of qs.docs)c.m.set(d.id,d.data());c.t=ahora}
-    return c.m};
-  const pide={copias:copias(),ranking:lee('ranking',()=>fs.getDocs(fs.collection(db,'ranking')),36e5),rk:fs.getDoc(rkRef()),bloq:lee('bloq',()=>fs.getDocs(fs.collection(db,'bloqueados')))};for(const x of Object.values(pide))x.catch(()=>{});
+  pide||=pedir();if(!suyo)app.innerHTML=esq('Cargando panel…');
   let L=[],R=[];try{L=[...(await pide.copias)].map(([pid,d])=>({pid,n:d.nombre||'(sin nombre)',e:d.estado||{}})).sort((a,b)=>a.n.localeCompare(b.n,'es'))}
-  catch(e){if(location.hash!=='#admin')return;app.innerHTML='<p class="empty">No se ha podido cargar la lista. Revisa que las reglas nuevas estén publicadas.</p>';return}
+  catch(e){if(location.hash!=='#admin')return;if(!msg&&app.querySelector('.pan>section'))return aviso('No se ha podido poner al día el Panel.');app.innerHTML='<p class="empty">No se ha podido cargar la lista. Revisa que las reglas nuevas estén publicadas.</p>';return}
   try{R=(await pide.ranking).docs.map(d=>({id:d.id,n:d.data().nombre||'',w:d.data().weeks||{}}))}catch(e){}
   // Pasa al documento único del ranking a quien todavía no esté (solo lo hace el administrador).
   try{const ag=await pide.rk,live=rkFromAgg(ag),have=new Set(live.map(x=>x.id)),add={};for(const r of R){if(!have.has(r.id)&&r.n)add[r.id]={nombre:r.n,weeks:RANKING.recortar(r.w)}}if(Object.keys(add).length)await fs.setDoc(rkRef(),{p:add},{merge:true});
@@ -2966,7 +2971,12 @@ async function admin(msg){
   let BQ=[];try{BQ=(await pide.bloq).docs.map(d=>({pid:d.id,n:d.data().nombre||'(sin nombre)',k:(d.data().uids||[]).length}))}catch(e){}
   const bq=new Set(BQ.map(x=>x.pid));L=L.filter(r=>!bq.has(r.pid));
   if(location.hash!=='#admin')return;
-  const P=panelAdmin(L,R);
+  // Lo nuevo no se pinta encima de una ficha abierta: sale al volver a entrar.
+  const era=ADMC.visto?.de===admTag()&&app.querySelector('.pan>section');ADMC.visto={de:admTag(),a:[L,R,BQ]};if(!msg&&era&&(app.querySelector('.pan details[open]')||JSON.stringify(panelAdmin(L,R))+BQ.length===pintaPanel.de))return;
+  pintaPanel(L,R,BQ,msg);
+}
+function pintaPanel(L,R,BQ,msg){
+  const P=panelAdmin(L,R);pintaPanel.de=JSON.stringify(P)+BQ.length;
   P.personas+=BQ.length?`<h3>Expulsados</h3><div class="plis">${BQ.map(r=>`<div class="pfu">${cara(r.pid,r.n)}<span class="pn">${esc(r.n)}<small>${r.k} ${r.k===1?'dispositivo':'dispositivos'}</small></span><button type="button" class="area" data-p="${esc(r.pid)}">Readmitir</button></div>`).join('')}</div>`:'';
   P.personas='<div id="panVotos"></div><div id="panDemos"></div>'+P.personas;
   P.ajustes=`<h3>Ajustes</h3><div class="pf-lista"><button type="button" id="avista">Resumen del lunes<span>Vista previa</span></button></div>
@@ -3004,7 +3014,7 @@ async function admin(msg){
   <h3>Fuera de los servidores</h3>
   <p class="note">Cada navegador guarda su copia de Monkey, los ajustes y lo que aún no ha subido. Las copias manuales de Monkey van al Google Drive de cada uno.</p>`;
   const ap=[['personas','Personas'],['preguntas','Preguntas'],['hacienda','Hacienda'],['ajustes','Ajustes'],['servicios','Servicios']];
-  app.innerHTML=`<div class="pan"><h2>Panel</h2><div class="pf-tema" role="group" aria-label="Apartado">${ap.map(([k,n])=>`<button type="button" data-s="${k}" aria-pressed="${k===PANEL}">${n}</button>`).join('')}</div>
+  app.innerHTML=`<div class="pan">${PAN_CAB}<div class="pf-tema" role="group" aria-label="Apartado">${ap.map(([k,n])=>`<button type="button" data-s="${k}" aria-pressed="${k===PANEL}">${n}</button>`).join('')}</div>
   <p class="pmsg ok" id="amsg" role="status">${esc(msg||'')}</p>${ap.map(([k])=>`<section data-s="${k}"${k===PANEL?'':' hidden'}>${P[k]}</section>`).join('')}</div>`;
   for(const b of app.querySelectorAll('.pan>.pf-tema button'))b.onclick=()=>{if(b.dataset.s==='hacienda')return go('hacienda');PANEL=b.dataset.s;for(const x of app.querySelectorAll('.pan [data-s]'))if(x.tagName==='SECTION')x.hidden=x.dataset.s!==PANEL;entra(app.querySelector('.pan>section:not([hidden])'),0,8);elige(b.parentElement.children,b);document.getElementById('amsg').textContent=''};
   panelDenuncias();panelAccesos('amz',window.MonkeyMazos,'los mazos','Le saldrán en Monkey a partir de mañana. Para tenerlos ya: Sincronización y copias → «Sincronizar ahora».','Dejará de ver los mazos al abrir Monkey con conexión. Su progreso se guarda.');panelAccesos('ats',testApi,'acceso a Test','Le saldrá la pestaña al abrir la web, mañana como muy tarde.','Dejará de verla mañana como muy tarde.');
@@ -3567,7 +3577,7 @@ function recargarDatos(){return BANCO.refrescar().then(()=>suNuevo()&&sinBajar()
    adelantado se pedía antes de tiempo, una sola vez, y había que recargar la página). */
 function repasaHora(){if(!BANK.length)return;const m=madrid(),hk=m.key+'-'+m.hour,cambia=lastHora!==null&&hk!==lastHora;lastHora=hk;if(invitado()){if(cambia&&!run&&enInicio())traeSuelto();else if(cambia&&enBcmHoy())bcmHoy();return}if(cambia||sinBajar())recargarDatos().then(chkPend);else chkPend()}
 setInterval(repasaHora,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)repasaHora()});
-function chkPend(){if(enBcmHoy()&&HB.d&&!bcmVale()&&navigator.onLine){bcmHoy();return}if(OPOID!=='madrid'||!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ&&!['#hacienda','#desempate','#practica','#test','#bcm/test','#duelo','#bcm/duelo','#open','#equipo','#cambios','#manuales','#perfil'].includes(location.hash)&&!document.querySelector('.monkey-app:is([data-view=study],[data-view=card],[data-view=editor]),.mk-sheet-wrap,dialog[open],input:focus,textarea:focus'))showMaquina()/* nunca encima de quien estudia o escribe (22/12) */;const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
+function chkPend(){if(enBcmHoy()&&HB.d&&!bcmVale()&&navigator.onLine){bcmHoy();return}if(OPOID!=='madrid'||!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ&&!['#hacienda','#admin','#desempate','#practica','#test','#bcm/test','#duelo','#bcm/duelo','#open','#equipo','#cambios','#manuales','#perfil'].includes(location.hash)&&!document.querySelector('.monkey-app:is([data-view=study],[data-view=card],[data-view=editor]),.mk-sheet-wrap,dialog[open],input:focus,textarea:focus'))showMaquina()/* nunca encima de quien estudia o escribe (22/12) */;const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
 homeBtn.onclick=()=>go(oposicion().inicio.slice(1));
 window.addEventListener('hashchange',render);
 document.getElementById('tabs').addEventListener('click',e=>{if(run&&!run.va&&e.target.closest('a[href="#inicio"]')){home.go=false;if(location.hash==='#inicio')render();return}   // con una pregunta abierta, «Hoy» vuelve a la portada; si no, la abriría otra vez

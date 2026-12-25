@@ -10,6 +10,12 @@ export const triMas = (t, n) => { const x = +t.slice(0, 4) * 4 + +t[5] - 1 + n; 
 export const plazo = t => { const a = +t.slice(0, 4), q = +t[5]; return q === 4 ? [`${a + 1}-01-01`, `${a + 1}-01-30`] : [`${a}-${['04', '07', '10'][q - 1]}-01`, `${a}-${['04', '07', '10'][q - 1]}-20`]; };
 // Último día para que lo cobren solos de la cuenta: cinco antes del final.
 export const domicilia = t => plazo(t)[1].replace(/(\d\d)$/, d => d - 5);
+// Recargo por presentar tarde sin que Hacienda lo haya pedido (art. 27 de la Ley General Tributaria): 1 % y 1 % más por cada mes completo; desde los 12 meses, 15 % e intereses. Con la rebaja del 25 % por pagarlo en plazo.
+export function recargo(hasta, hoy, importe) {
+  if (hoy <= hasta) return null;
+  const [a, m, d] = hasta.split('-').map(Number), [x, y, z] = hoy.split('-').map(Number), meses = (x - a) * 12 + y - m - (z < d ? 1 : 0), pct = meses >= 12 ? 15 : meses + 1;
+  return { pct, total: Math.round(Math.max(0, importe) * pct * .75 / 100), intereses: meses >= 12 };
+}
 export const dias = (de, a) => Math.round((Date.parse(a) - Date.parse(de)) / 864e5);
 // hay349: trimestres con compras a empresas de la UE. Con la comisión de Stripe declarada con IVA, son todos.
 export const modelosDe = (t, hechos, hay349 = []) => ['303', '130', ...(hechos.stripe === 'isp' || hay349.includes(t) ? ['349'] : []), ...(t[5] === '4' ? ['390'] : [])];
