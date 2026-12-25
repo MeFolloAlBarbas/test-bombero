@@ -62,7 +62,7 @@ test('casillas del 303 y del 130: arrastran lo de los trimestres anteriores', as
   const { modelos } = await import('../servidor/src/hacienda.js');
   const t1 = { base: 73860, iva: 15540, comisiones: 2820 }, G = [{ tri: 1, base: 26592, iva: 0 }, { tri: 1, base: 1380, iva: 0 }, { tri: 1, base: 1000, iva: 210 }];
   const a = modelos([t1], G);   // el ejemplo de la maqueta que aprobó Pedro
-  assert.deepEqual(a.iva, { c07: 73860, c09: 15540, c10: 0, c11: 0, c12: 0, c13: 0, c27: 15540, c28: 1000, c29: 210, c36: 0, c37: 0, c45: 210, c46: 15330, c78: 0, c71: 15330 });
+  assert.deepEqual(a.iva, { c07: 73860, c09: 15540, c10: 0, c11: 0, c12: 0, c13: 0, c27: 15540, c28: 1000, c29: 210, c30: 0, c31: 0, c36: 0, c37: 0, c45: 210, c46: 15330, c110: 0, c78: 0, c87: 0, c71: 15330 });
   assert.equal(a.irpf.c02, 33895); assert.equal(a.irpf.c03, 39965); assert.equal(a.irpf.c04, 7993); assert.equal(a.irpf.c19, -2007);
   const b = modelos([t1, { base: 200000, iva: 42000, comisiones: 0 }], G).irpf;
   assert.equal(b.c05, 7993, 'la casilla 07 de antes, aunque no se pagara'); assert.equal(b.c04, 45993); assert.equal(b.c15, 2007, 'lo negativo de antes'); assert.equal(b.c19, 45993 - 7993 - 10000 - 2007);
@@ -85,7 +85,7 @@ test('gastos: solo el administrador los apunta y los borra; separa el IVA y revi
 });
 
 
-const sinStripe = async f => { const f0 = globalThis.fetch; globalThis.fetch = async (u, o) => /balance_transactions|\/invoices/.test(String(u)) ? Response.json({ data: [], has_more: false }) : f0(u, o); FB['admins/u1'] = { pid: 'p1' }; try { return await f(); } finally { globalThis.fetch = f0; delete FB['admins/u1']; HOY = AHORA; sq.exec('DELETE FROM facturas; DELETE FROM facturas_foto; DELETE FROM gastos_fijos; DELETE FROM hac_hecho; DELETE FROM hac_tri'); } };
+const sinStripe = async f => { const f0 = globalThis.fetch; globalThis.fetch = async (u, o) => /balance_transactions|\/invoices/.test(String(u)) ? Response.json({ data: [], has_more: false }) : f0(u, o); FB['admins/u1'] = { pid: 'p1' }; try { return await f(); } finally { globalThis.fetch = f0; delete FB['admins/u1']; HOY = AHORA; sq.exec('DELETE FROM facturas; DELETE FROM facturas_foto; DELETE FROM gastos_fijos; DELETE FROM hac_hecho; DELETE FROM hac_tri; DELETE FROM facturas_bien; DELETE FROM hac_doc'); } };
 
 test('compras a la UE y de fuera: el IVA se suma y se resta, y no cambia lo que se paga', async () => {
   const { modelos } = await import('../servidor/src/hacienda.js'), T = [{ base: 100000, iva: 21000, comisiones: 3000 }];
@@ -157,4 +157,24 @@ test('un trimestre cerrado se pide a Stripe una sola vez; el abierto, siempre; y
     HOY = Date.UTC(2027, 3, 12); n = 0; const a = await pide(1, '/hacienda?t=2027-1'), b = await pide(1, '/hacienda?t=2027-1'); assert.equal(n, 1); assert.deepEqual(a, b); assert.equal(a.trimestre.base, 1000);
     n = 0; assert.equal((await pide(1, '/hacienda?t=2027-2')).irpf.c01, 1000); assert.equal(n, 1, 'solo el abierto'); env.STRIPE_SECRET = 'sk_live_x'; n = 0; await pide(1, '/hacienda?t=2027-1'); assert.equal(n, 1);
   } finally { globalThis.fetch = f0; env.STRIPE_SECRET = clave; }
+}));
+test('un aparato: el IVA entero ya y el IRPF al 26 % al año por días, hasta agotarlo; hasta 300 € entero', async () => {
+  const { amortiza, modelos, rebaja } = await import('../servidor/src/hacienda.js'), b = { fecha: '2027-04-01', base: 100000 };
+  assert.equal(amortiza(b, 2027, 1), 0); assert.equal(amortiza(b, 2027, 2), Math.round(26000 * 91 / 365)); assert.equal(amortiza(b, 2028, 4), 26071, 'año bisiesto');
+  let s = 0; for (let a = 2027; a < 2040; a++) s += amortiza(b, a, 4); assert.equal(s, 100000, 'nunca más de lo que costó');
+  const T = { base: 500000, iva: 105000, comisiones: 0 }, g = { tri: 1, base: 100000, iva: 21000, tipo: '21', bien: 1, fecha: '2027-01-01' }, r = modelos([T], [g], false, { anio: 2027, bienes: [g] });
+  assert.equal(r.iva.c29, 21000); assert.equal(r.irpf.gastos, Math.round(26000 * 90 / 365)); assert.equal(r.irpf.aparatos, r.irpf.gastos);
+  const caro = { ...g, base: 400000, iva: 84000 }, c = modelos([T], [caro], false, { anio: 2027, bienes: [caro] }).iva; assert.deepEqual([c.c28, c.c30, c.c31, c.c46], [0, 400000, 84000, 21000]);
+  assert.deepEqual([900000, 900001, 1000001, 1100001, 1200001].map(rebaja), [10000, 7500, 5000, 2500, 0]);
+});
+test('de un año a otro pasan el IVA a favor y lo ganado', () => sinStripe(async () => {
+  HOY = Date.UTC(2027, 11, 20); await pide(1, '/gasto', { concepto: 'Servidor', fecha: '2027-12-10', total: 12100, tipo: '21', proveedor: 'A', nif: 'B', numero: '1' });
+  HOY = Date.UTC(2028, 0, 10); let r = await pide(1, '/hacienda?t=2027-4'); assert.equal(r.iva.c71, -2100); r = await pide(1, '/hacienda?t=2028-1'); assert.deepEqual([r.iva.c110, r.iva.c78, r.iva.c87], [2100, 0, 2100]); assert.equal(r.irpf.gastos, 0, 'los gastos, no'); assert.equal(r.irpf.c13, 10000);
+}));
+test('cambiar la cuota cambia también las siguientes, solo si se pide; aparato y justificante se guardan', () => sinStripe(async () => {
+  HOY = Date.UTC(2027, 0, 31, 12); const q = { concepto: 'Cuota', fecha: '2027-01-31', tipo: 'no' }, { id } = await pide(1, '/gasto', { ...q, total: 8951, fijo: true });
+  await pide(1, '/gasto', { ...q, id, total: 9000, proximos: true }); HOY = Date.UTC(2027, 1, 28, 12); let r = await pide(1, '/hacienda'); assert.deepEqual(r.gastos.map(g => g.base), [9000, 9000]); await pide(1, '/gasto', { ...q, id, total: 9100 }); HOY = Date.UTC(2027, 2, 31, 12); r = await pide(1, '/hacienda'); assert.deepEqual(r.gastos.map(g => g.base), [9100, 9000, 9000]);
+  const o = await pide(1, '/gasto', { concepto: 'Portátil', fecha: '2027-02-01', total: 121000, tipo: '21', bien: true }), p = await pide(1, '/gasto', { concepto: 'Ratón', fecha: '2027-02-02', total: 3000, tipo: '21', bien: true }); r = await pide(1, '/hacienda'); assert.deepEqual([o.id, p.id].map(i => r.gastos.find(g => g.id === i).bien), [1, 0]);
+  const foto = { tipo: 'application/pdf', datos: 'AAAA' }; assert.equal((await pide(2, '/justificante', { clave: '2027-1-303', foto })).estado, 403); await pide(1, '/justificante', { clave: '2027-1-303', foto }); assert.equal((await pide(1, '/justificante', { clave: 'x', foto })).estado, 400);
+  assert.deepEqual((await pide(1, '/hacienda')).docs, ['2027-1-303']); assert.equal((await pide(1, '/foto?clave=2027-1-303')).datos, 'AAAA'); assert.equal((await pide(1, '/libros?t=2027-1')).bienes.length, 1);
 }));

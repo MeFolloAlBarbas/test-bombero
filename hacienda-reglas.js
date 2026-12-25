@@ -8,6 +8,8 @@ export const nombreTri = t => `${ORD[t[5]]} trimestre de ${t.slice(0, 4)}`;
 export const triDe = f => `${f.slice(0, 4)}-${Math.ceil(+f.slice(5, 7) / 3)}`;
 export const triMas = (t, n) => { const x = +t.slice(0, 4) * 4 + +t[5] - 1 + n; return `${Math.floor(x / 4)}-${x % 4 + 1}`; };
 export const plazo = t => { const a = +t.slice(0, 4), q = +t[5]; return q === 4 ? [`${a + 1}-01-01`, `${a + 1}-01-30`] : [`${a}-${['04', '07', '10'][q - 1]}-01`, `${a}-${['04', '07', '10'][q - 1]}-20`]; };
+// Último día para que lo cobren solos de la cuenta: cinco antes del final.
+export const domicilia = t => plazo(t)[1].replace(/(\d\d)$/, d => d - 5);
 export const dias = (de, a) => Math.round((Date.parse(a) - Date.parse(de)) / 864e5);
 // hay349: trimestres con compras a empresas de la UE. Con la comisión de Stripe declarada con IVA, son todos.
 export const modelosDe = (t, hechos, hay349 = []) => ['303', '130', ...(hechos.stripe === 'isp' || hay349.includes(t) ? ['349'] : []), ...(t[5] === '4' ? ['390'] : [])];
