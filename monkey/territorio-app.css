@@ -403,3 +403,5 @@ button.terr-op:hover{border-color:var(--nvac)}
 .terr details.terr-ver{border:0;background:none;padding:0;margin:4px 0}.terr-ver summary{min-height:40px;display:flex;align-items:center;color:var(--mut);font-size:14px;cursor:pointer}
 .terr-elige{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));overflow:auto;min-height:0;flex:0 1 auto}
 @media(max-width:999px) and (orientation:landscape) and (max-height:520px){.terr .terr-q{font-size:17px!important;min-height:0!important}.terr-pie .btn,.tn,.terr-nombres .btn,.terr-cad .btn{min-height:44px}.terr-rutabtn{min-height:26px}}
+/* Zonas de vecinos (25/12): unos pocos nombres por fila; tocarla los enseña juntos */
+.terr-zonas button>span:first-child{display:none}.terr-zn{white-space:nowrap}.terr-zn i{margin-right:.2em}.terr-esq-grp summary .sw{display:inline-block;margin-right:8px;vertical-align:-1px}.terr-zonas small{gap:0 10px}.terr-zonas small>span{display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap}.terr-zonas .terr-link{pointer-events:none;font:inherit;padding:0;min-height:0}.terr.tapar .terr-zonas .terr-link{pointer-events:auto}

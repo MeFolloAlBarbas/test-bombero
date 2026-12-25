@@ -336,3 +336,26 @@ test('un recorrido largo va por etapas de 3 a 5, y sube de nivel con su plazo',(
   const c=n=>({phase:'review',lastGrade:'good',nominalInterval:n});assert.deepEqual([undefined,c(2),c(3),c(7),c(8),{...c(16),lastGrade:'again'}].map(nivelRecorrido),[1,1,2,2,3,1]);
   let r={ids:['a','b'],orden:true,cad:true,i:1,intento:0,fallos:0},q;({r,que:q}=tocarPaso(r,'z'));({r,que:q}=tocarPaso(r,'y'));assert.equal(q,'mal','en cadena se sigue hasta acertar');assert.equal(r.fallos,1);({r,que:q}=tocarPaso(r,'b'));assert.equal(r.i,2);
 });
+
+// 25/12, tercera vuelta
+test('un municipio nuevo se busca en su comarca; con 3 días de plazo, en toda la provincia',async()=>{
+  const {comarcaAyuda,conAyuda}=await import('../monkey/territorio-app.js');const P=JSON.parse(await (await import('node:fs/promises')).readFile('temario/toledo/territorio.json','utf8'));
+  const by=indexar(P).by,T=crearTarjetas(P),t=T.find(t=>t.id.startsWith('mun-loc:')&&t.comarcas[0]==='com-la-jara'),una=T.find(t=>t.id.startsWith('mun-loc:')&&t.comarcas[0]==='com-talavera');
+  assert.equal(comarcaAyuda(t,by,conAyuda(null)),'com-la-jara');assert.equal(comarcaAyuda(t,by,conAyuda({phase:'review',lastGrade:'good',nominalInterval:3})),null);
+  assert.equal(comarcaAyuda(una,by,true),null,'una comarca de un solo municipio daría la respuesta');
+  assert.equal(comarcaAyuda(T.find(t=>t.id.startsWith('com-loc:')),by,true),null);
+});
+test('los nombres ayudan: el apellido dice la comarca, con los que se salen; y los parecidos existen',async()=>{
+  const {apellidos,PARECIDOS,crearLecciones}=await import('../monkey/territorio-app.js');const P=JSON.parse(await (await import('node:fs/promises')).readFile('temario/toledo/territorio.json','utf8'));
+  const A=apellidos(P),nom=new Map(P.municipios.map(m=>[m.id,m.nombre])),de=a=>A.find(x=>x.a===a);
+  assert.equal(de('de la Jara').com,'com-la-jara');assert.deepEqual(de('de la Jara').fuera,[]);
+  assert.deepEqual(de('de los Montes').fuera.map(x=>nom.get(x)),['San Pablo de los Montes']);assert.equal(de('de Toledo'),undefined,'mitad y mitad no enseña nada');
+  const hay=new Set(nom.values());for(const n of PARECIDOS.flat())assert.ok(hay.has(n),n);
+  const T=crearTarjetas(P),L=crearLecciones(P,T);assert.ok(L.every(l=>l.tarjetas.length<=12),'ningún bloque de más de 12');assert.equal(new Set(L.map(l=>l.id)).size,L.length);
+  assert.ok(T.every(t=>!/tramo|municipios pasa/.test(t.pregunta)));
+});
+test('los repasos se mezclan: no dos seguidos del mismo tipo si hay de otro',()=>{
+  const c=(id,d)=>({id,phase:'review',lastGrade:'good',nominalInterval:9,dueKind:'long',dueAt:d,lastAnsweredAt:1}),t=id=>({id,nivel:1,comarcas:[]});
+  const T=['mun-loc:a','mun-loc:b','rio-loc:c'].map(t),s={v:1,log:[],cartas:Object.fromEntries(T.map((x,i)=>[x.id,c(x.id,i+1)]))};
+  assert.equal(siguiente(T,s,{excluir:'mun-loc:a'}).tarjeta.id,'rio-loc:c');assert.equal(siguiente(T.slice(0,2),s,{excluir:'mun-loc:a'}).tarjeta.id,'mun-loc:b');
+});
