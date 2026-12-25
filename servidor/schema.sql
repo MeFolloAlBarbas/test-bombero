@@ -79,6 +79,9 @@ CREATE TABLE IF NOT EXISTS dia_pasos (pid TEXT NOT NULL, dia TEXT NOT NULL, hora
 CREATE TABLE IF NOT EXISTS dia_tir (pid TEXT NOT NULL, dia TEXT NOT NULL, r TEXT NOT NULL, PRIMARY KEY (pid, dia));
 CREATE TABLE IF NOT EXISTS dia_gasto (pid TEXT NOT NULL, k TEXT NOT NULL, t TEXT NOT NULL, x TEXT, PRIMARY KEY (pid, k));
 CREATE TABLE IF NOT EXISTS dia_traspaso (pid TEXT PRIMARY KEY, t INTEGER NOT NULL);
+-- El widget de Android (25/12/2026, servidor/src/widget.js): cod, lo que se escribe en Perfil; h, la huella de su llave (NULL hasta que el widget se presenta).
+CREATE TABLE IF NOT EXISTS widgets (cod TEXT PRIMARY KEY, pid TEXT NOT NULL, h TEXT, t INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS widgets_pid ON widgets (pid);
 -- Primer día de cada cuenta nueva (23/12/2026): ese día le salen las 12 de BIENVENIDA (servidor/src/dia.js) en vez de las del calendario.
 CREATE TABLE IF NOT EXISTS dia_nuevo (pid TEXT PRIMARY KEY, dia TEXT NOT NULL);
 -- «Hoy» de la Comunidad de Madrid (24/12/2026, servidor/src/hoy-bcm.js): las 12 de cada día, las respuestas (ok: 1, 0 o null si fue en blanco) y el primer día de cada persona.
@@ -139,6 +142,3 @@ INSERT INTO indice SELECT t, m, json_group_array(id), json_group_array(id) FILTE
 -- Lo mismo para las rápidas: una fila por tema con sus números, en vez de leer las 5.000.
 CREATE TABLE IF NOT EXISTS indice_rap (t TEXT PRIMARY KEY, ids TEXT NOT NULL);
 INSERT INTO indice_rap SELECT json_extract(j, '$.t') AS t, json_group_array(id) FROM (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM indice_rap)) CROSS JOIN rapidas GROUP BY t;
--- El widget de Android (25/12/2026, servidor/src/widget.js): cod, lo que se escribe en Perfil; h, la huella de su llave (NULL hasta que el widget se presenta).
-CREATE TABLE IF NOT EXISTS widgets (cod TEXT PRIMARY KEY, pid TEXT NOT NULL, h TEXT, t INTEGER NOT NULL);
-CREATE INDEX IF NOT EXISTS widgets_pid ON widgets (pid);
