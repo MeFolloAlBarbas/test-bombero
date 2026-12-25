@@ -295,7 +295,7 @@
   "tipo": "principal",
   "tarjetas": 627,
   "actualizado": "2026-12-25",
-  "version": "1.7",
+  "version": "1.8",
   "cambios": "cambios/Conceptos Básicos de Electricidad α.json",
   "id": "1796064099181"
  },
@@ -342,7 +342,7 @@
   "tipo": "principal",
   "tarjetas": 493,
   "actualizado": "2026-12-25",
-  "version": "1.17",
+  "version": "1.18",
   "cambios": "cambios/ACS α.json",
   "id": "1795449766302"
  },
@@ -390,7 +390,7 @@
   "tipo": "principal",
   "tarjetas": 490,
   "actualizado": "2026-12-25",
-  "version": "1.6",
+  "version": "1.7",
   "cambios": "cambios/Agua Fría α.json",
   "id": "1796064035406"
  },
@@ -570,7 +570,7 @@
   "tipo": "principal",
   "tarjetas": 237,
   "actualizado": "2026-12-25",
-  "version": "1.9",
+  "version": "1.10",
   "cambios": "cambios/Procedimiento Administrativo α.json",
   "id": "1796064099341"
  },
@@ -654,7 +654,7 @@
   "tipo": "principal",
   "tarjetas": 305,
   "actualizado": "2026-12-25",
-  "version": "1.4",
+  "version": "1.5",
   "cambios": "cambios/Corte Térmico y Soldadura α.json",
   "id": "1796064099801"
  },
@@ -834,7 +834,7 @@
   "tipo": "principal",
   "tarjetas": 250,
   "actualizado": "2026-12-25",
-  "version": "1.7",
+  "version": "1.8",
   "cambios": "cambios/CTE Seguridad en caso de Incendio II α.json",
   "id": "1796064099481"
  },

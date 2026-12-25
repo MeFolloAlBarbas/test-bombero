@@ -542,6 +542,23 @@
    "importantes": [],
    "retiradas": [],
    "sustituidas": {}
+  },
+  {
+   "version": "1.8",
+   "fecha": "2026-12-25",
+   "tipo": "menor",
+   "motivo": "Notas de Pedro (25/12, segunda tanda)",
+   "cuentas": {
+    "activas": 627
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1088765332637557"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
