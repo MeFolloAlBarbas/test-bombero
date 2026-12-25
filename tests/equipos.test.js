@@ -26,7 +26,7 @@ test('se crea, se entra con el código, caben tres y cada uno está en uno solo;
   assert.equal(sq.prepare('SELECT COUNT(*) n FROM open_equipos WHERE codigo=?').get(a.codigo).n,3);assert.notEqual(a.codigo,b.codigo);
   assert.equal(sq.prepare("SELECT COUNT(*) n FROM open_apuntados WHERE fecha='2027-01-30'").get().n,4);});
 test('el enlace enseña sin cuenta los nombres y nada más; al salir queda el hueco y, vacío, el equipo desaparece',async()=>{
-  const {codigo}=(await pide(1,'')).equipo,v=await pide(0,'/ver?c='+codigo);assert.equal(v.gente.length,3);assert.deepEqual(Object.keys(v.gente[0]),['nombre']);
+  const {codigo}=(await pide(1,'')).equipo,v=await pide(0,'/ver?c='+codigo);assert.equal(v.gente.length,3);assert.deepEqual(Object.keys(v.gente[0]).sort(),['nombre','pid']);
   assert.equal((await pide(1,'/salir',{})).equipo,null);assert.equal((await pide(0,'/ver?c='+codigo)).gente.length,2);
   const c4=(await pide(4,'')).equipo.codigo;await pide(4,'/salir',{});await pide(0,'/ver?c='+c4,null,404);
   sq.exec(sqlBorrar('persona2'));assert.equal((await pide(0,'/ver?c='+codigo)).gente.length,1);});

@@ -787,6 +787,7 @@ html.hv-on{overflow:hidden}
 .vot button{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 12px;border:1.5px solid var(--nvac);border-radius:16px;background:var(--surf);color:var(--ink);font:600 16px/1.2 var(--bt);text-align:left;cursor:pointer;transition:transform .12s}.vot button:active{transform:scale(.97)}.vot button:disabled{cursor:default}
 .vot svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--nvac);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.vot button span{flex:1;min-width:0;text-wrap:balance}.vot button b{font:700 22px/1 var(--bc);font-variant-numeric:tabular-nums}
 .vot.ya button{border-color:var(--line);padding:4px 10px;gap:6px;font-size:14px}.vot.ya button b{font-size:20px}@media(min-width:640px){.vot button,.vot.ya button{min-height:56px;padding-inline:18px;font-size:17px}}.vot.ya svg{display:none}.vot.ya [aria-pressed=true]{border-color:var(--nvac)}.vot.ya button::before{content:"";position:absolute;inset:0;z-index:-1;width:var(--p);background:var(--nvacb)}@media(prefers-reduced-motion:no-preference){.vot.ya button::before{animation:votS .7s cubic-bezier(.2,.8,.2,1)}@keyframes votS{from{width:0}}}
+a.opn-a{display:inline-grid;place-items:center;padding:0 16px;text-decoration:none}.vot-eq{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;margin-top:10px;border-radius:16px;background:var(--nvac);color:var(--bg);font:600 17px var(--bt);text-decoration:none;transition:transform .12s}.vot-eq:active{transform:scale(.98)}.vot-eq svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}.vot-eq .si{fill:currentColor;fill-opacity:.45}#vot:has(>.vot-eq:first-child){margin-top:calc(14px*var(--k,1))}
 /* Las tres, como las puertas de Monkey (24/12): la mascota en dos posturas. Quietas hasta que se tocan; el regalo, además, se agita mientras se mantiene pulsado (.agita) y se abre al soltar (.abre) */
 .hoy-n a{position:relative;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;padding:calc(13px*var(--k,1)) 12px 0;border:1px solid var(--line);border-radius:18px;background:var(--surf);color:var(--ink);text-align:left;text-decoration:none;cursor:pointer;transition:border-color .2s}
 .hoy-n b{font:600 clamp(20px,5.6vw,23px)/1.1 var(--bc);text-wrap:balance}.hoy-n small{margin-top:4px;font:400 14px/1.25 var(--bt);color:var(--mut)}
@@ -1277,15 +1278,17 @@ async function traeSuelto(){const f=traeSuelto;if(f.va)return;f.va=true;f.mal=fa
   f.va=false;if(invitado()&&!run&&enInicio())render()}
 // Entrar en un perfil que ya existía: lo respondido sin cuenta no se mezcla con lo suyo. Al conseguirlo se recarga, para que no quede nada del invitado en pantalla.
 async function entraEnSuyo(f){const inv=nuevoAqui(),mio=S;if(inv)S=VACIO();const r=await f();if(!inv)return r;if(r){S=mio;return r}
-  lsSet('nuevo','');lsSet('bcm-inv','');save();if(location.hash!=='#open')window.history.replaceState(null,'',location.pathname);location.reload();return new Promise(()=>{})}
+  lsSet('nuevo','');lsSet('bcm-inv','');save();if(!vuelveA())window.history.replaceState(null,'',location.pathname);location.reload();return new Promise(()=>{})}
 // Los navegadores de dentro de otras aplicaciones: Google no deja entrar desde ellos.
 const EN_APP=/Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|; wv\)/i.test(navigator.userAgent);
-function salDeApp(){const url=location.origin+'/'+(lsGet('inv')?'?i='+lsGet('inv'):'')+(location.hash==='#open'?'#open':'');   // con el código de quien le invitó
+// Quien entra desde el Open o desde un equipo vuelve ahí.
+const vuelveA=()=>['#open','#equipo'].includes(location.hash)?location.hash.slice(1):'';
+function salDeApp(){const c=location.hash==='#equipo'&&eqLee('eq-c')?.c,q=[c&&'c='+c,lsGet('inv')&&'i='+lsGet('inv')].filter(Boolean).join('&'),url=location.origin+'/'+(q&&'?'+q)+(vuelveA()&&'#'+vuelveA());   // con el código de quien le invitó
   hoja('Abrir en el navegador',el=>{el.innerHTML=`<h3 class="inv-t">Ábrelo en tu navegador para entrar</h3><p class="inv-p">Google no deja entrar desde dentro de otra aplicación. En el menú de arriba, elige «Abrir en el navegador».</p><p class="inv-p">Si no te sale, copia el enlace y pégalo en Chrome o Safari.</p><button type="button" class="sus-va">Copiar enlace</button>`;
     const b=el.querySelector('.sus-va');b.onclick=async()=>{try{await navigator.clipboard.writeText(url);b.textContent='Enlace copiado'}catch(e){b.textContent=url}}})}
 async function pulsaGoogle(b,mal){if(EN_APP)return salDeApp();b.classList.add('va');b.disabled=true;const r=await entraEnSuyo(()=>CUENTA.entrarConGoogle());b.classList.remove('va');b.disabled=false;
   if(r==='nuevo')return askName('google');if(r==='cancel')return;if(r)return mal(r);
-  go(location.hash==='#open'?'open':oposicion().inicio.slice(1));render()}
+  go(vuelveA()||oposicion().inicio.slice(1));render()}
 const GARANTIA='<p class="iv-g">Es gratis. No vemos tu contraseña y tu correo no se enseña a nadie.</p>',botonGoogle=()=>`<button type="button" class="btn gbtn" id="gIn">${GICO}<span>Entrar con Google</span></button>`;
 const testCarta=()=>`<a class="cambios" href="${OPOID==='bcm'?'#bcm/test" style="grid-column:1/-1':'#test'}"><b>Test</b><small>Prueba 20 preguntas</small>${escena('temario')}</a>`;
 // Quien llega nuevo elige primero qué prepara (Pedro, 24/12). Una vez: después, arriba, junto al nombre. No sale si ya ha respondido algo ni mientras solo haya una a la vista.
@@ -1808,7 +1811,7 @@ function opoTransicion(nombre,cambia){
 // Un marcador antiguo de Madrid sigue abriendo Madrid; uno de Toledo abre Toledo; uno de Asturias, Asturias.
 function syncOpoFromHash(h){
   const tol=opoDeHash(h);
-  const madrid=h===''||h==='inicio'||h==='hoy'||h==='tarjetas'||h==='ranking'||h==='comunidad'||h==='test'||h==='open'||h==='cambios'||h==='manuales'||h==='admin'||h==='hacienda'||h==='historial'||h==='desempate'||h==='practica'||h.startsWith('dia-');
+  const madrid=h===''||h==='inicio'||h==='hoy'||h==='tarjetas'||h==='ranking'||h==='comunidad'||h==='test'||h==='open'||h==='equipo'||h==='cambios'||h==='manuales'||h==='admin'||h==='hacienda'||h==='historial'||h==='desempate'||h==='practica'||h.startsWith('dia-');
   const want=tol?tol:madrid?'madrid':OPOID;
   if(want!==OPOID){OPOID=want;try{localStorage.setItem(LS+'-'+OPO_KEY,want)}catch(e){}resetMonkey()}
 }
@@ -1905,6 +1908,7 @@ function render(){
   const h=location.hash.slice(1);
   syncOpoFromHash(h);
   syncHeader();
+  if(h==='equipo'){equipoPantalla();return}
   if(h==='open'){openPantalla();return}   // el Open se ve sin haber entrado: quien llega desde el cartel aún no tiene cuenta
   if(!NAME||!lsGet('key')){if(!invitado()||!LIBRE.test(h)){askName(false);return}
     if(enInicio()&&sinElegir()){portadaOpo();paintTabs();return}
@@ -2325,7 +2329,7 @@ function home(){
   app.innerHTML=`<div id="homeW" style="display:flex;flex-direction:column"><div>
   ${cuentaHtml(key,hour,nxt,sun)}
   ${notaHtml(w,RANKING.maximo(monday(key)))}
-  <div id="vot">${votoHtml()}</div>
+  <div id="vot">${votoHtml()}${equipoFila()}</div>
   <div class="hoy-n"><a class="cambios" href="#manuales"><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small>${escena('temario')}</a>${openLinea(key)}</div>
   <div id="hoyR">${repasoHoy(key)}</div>
   <div id="dsp"></div>
@@ -2682,13 +2686,30 @@ async function paginaTemario(){run=null;homeBtn.hidden=true;const k=location.has
 async function openPantalla(){run=null;homeBtn.hidden=true;const sesion=()=>!!(NAME&&lsGet('key'));
   if(sesion()&&!(FS&&FS.bound)){app.innerHTML=esq('Abriendo el Open…');const t0=Date.now();while(!(FS&&FS.bound)&&Date.now()-t0<2e4)await new Promise(ok=>setTimeout(ok,250));if(location.hash!=='#open')return}   // recién entrado, se espera a la conexión
   if(!OPEN){app.innerHTML=esq('Abriendo el Open…');
-    try{const m=await traeOpen();OPEN=m.crear({app,esc,expl,admin:esAdmin,img:qimg,aviso,sesion,entrar:()=>askName(false),inicio:()=>go(oposicion().inicio.slice(1)),enlace:invEnlace,
+    try{const m=await traeOpen();OPEN=m.crear({app,esc,expl,admin:esAdmin,img:qimg,aviso,sesion,entrar:()=>askName(false),inicio:()=>go(oposicion().inicio.slice(1)),enlace:invEnlace,equipo:()=>eqDato()?'Mi equipo':votDato()?.v===1?'Crear equipo':'',
       api:(r,d)=>servidorApi('/open'+r,d,'El Open no responde ahora.'),
       publico:async()=>{let r;try{r=await apiFetch('/open',{cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'El Open no responde ahora.');return j},
       leer:k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}},guardar:(k,x)=>lsSet(k,x?JSON.stringify(x):'')})}
     catch(e){if(location.hash==='#open'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir el Open.</p><button type="button" class="go" id="opOtra">Volver a intentarlo</button>';document.getElementById('opOtra').onclick=openPantalla}return}}
   if(sesion()&&Date.now()<invFin&&!invDato())traeInv().catch(()=>{});   // lo que se comparta desde el Open también cuenta para el premio
   if(location.hash==='#open')OPEN.abrir()}
+// ===== Equipos del Open (Pedro, 25/12): quien vota que sí a los equipos ya puede crear el suyo. Pantalla en equipo-pantalla.js; servidor en servidor/src/equipos.js. =====
+let EQ=null,eqVa=null;const eqLee=k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}},eqDato=()=>{const d=eqLee('eq');return d&&d.pid===PID?d:null};
+const traeEq=()=>eqVa||=import('./equipo-pantalla.js?v='+APPV).catch(e=>{eqVa=null;throw e});
+addEventListener('pointerover',e=>{if(e.target.closest?.('a[href="#equipo"]'))traeEq().catch(()=>{})},{passive:true});
+async function equipoPantalla(){run=null;homeBtn.hidden=true;const sesion=()=>!!(NAME&&lsGet('key'));
+  if(!EQ){if(!app.querySelector('.esq'))app.innerHTML=esq('Abriendo el equipo…');
+    try{const m=await traeEq();EQ=m.crear({app,esc,aviso,confirmar,sesion,entrar:()=>askName(false),pid:()=>PID,decide:()=>madrid().key<=Dia.VOTO_FIN,leer:eqLee,guardar:(k,x)=>lsSet(k,x?JSON.stringify(x):''),fotos:()=>fotos(undefined,!FOTOS.t),
+      cara:(id,n)=>({f:id===PID&&lsGet('foto')||FOTOS.p[id]||'',ini:String(n||'?').trim().slice(0,1).toUpperCase()}),
+      enlace:c=>{const i=Date.now()<invFin&&invDato()?.codigo;return `https://mefollolaviga.es/equipo?c=${c}${i?'&i='+i:''}`},
+      api:async(r,d)=>{for(let i=0;i<40&&!FS?.bound;i++)await new Promise(z=>setTimeout(z,500));return servidorApi('/equipo'+r,d,'Los equipos no responden ahora.')},
+      publico:async r=>{let x;try{x=await apiFetch('/equipo'+r,{cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}const j=await x.json().catch(()=>({}));if(!x.ok)throw Object.assign(new Error(j.error||'Los equipos no responden ahora.'),{estado:x.status});return j}})}
+    catch(e){if(location.hash==='#equipo'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir el equipo.</p><button type="button" class="go" id="eqOtra">Volver a intentarlo</button>';document.getElementById('eqOtra').onclick=equipoPantalla}return}}
+  if(sesion()&&Date.now()<invFin&&!invDato())traeInv().catch(()=>{});   // quien entre por el enlace del equipo también cuenta en «Invita y gana»
+  if(location.hash==='#equipo')EQ.abrir()}
+// En Hoy, bajo la votación: a quien quiere equipos y a quien ya está en uno, hasta completarlo.
+function equipoFila(){const n=eqDato()?.gente.length||0;if(OPOID!=='madrid'||n===3||!n&&!(votHay()&&votDato()?.v===1))return '';
+  return `<a class="vot-eq" href="#equipo"><svg viewBox="0 0 24 24" aria-hidden="true">${['M12 12 4.2 16.5A9 9 0 0 1 12 3Z','M12 12V3a9 9 0 0 1 7.8 13.5Z','M12 12l7.8 4.5a9 9 0 0 1-15.6 0Z'].map((d,i)=>`<path d="${d}"${i<n?' class="si"':''}/>`).join('')}</svg>${['Crea tu equipo','Te faltan dos','Os falta uno'][n]}</a>`}
 // La mascota de las tarjetas de Hoy: dos posturas, como en las puertas de Monkey (24/12).
 const escena=n=>`<span class="ic" aria-hidden="true">${['a','b'].map(p=>`<img class="${p}" src="img/hoy-${n}-${p}.webp?v=1" alt="" width="742" height="343" decoding="async">`).join('')}</span>`;
 // En Hoy, siempre: el próximo Open (Pedro, 18/12: «debería empezar a verse desde ya»); el mismo día, que está abierto; la semana después, sus resultados.
@@ -2702,7 +2723,7 @@ const guardaVoto=d=>lsSet('vot',JSON.stringify({...d,pid:PID}));
 function votoHtml(){const d=votDato(),ya=!!d?.n;if(!votHay()||!d||ya&&!votVe&&!soyDueno())return '';
   const n=ya?d.n[0]+d.n[1]:0,p=ya?Math.round(d.n[1]/n*100):0;
   return `<section class="vot${ya?' ya':''}" aria-labelledby="votT"><h2 id="votT">¿Cómo quieres que sea el Open?</h2><div>${VOTO.map(([t,i],k)=>{const x=k?p:100-p;return `<button type="button" data-v="${k}" aria-pressed="${ya&&d.v===k}"${ya?` style="--p:${x}%"`:''}><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg><span>${t}</span>${ya?`<b>${x}&nbsp;%</b>`:''}</button>`}).join('')}</div></section>`}
-function pintaVoto(){const e=document.getElementById('vot');if(!e)return;e.innerHTML=votoHtml();ataVoto();encajarHome()}
+function pintaVoto(){const e=document.getElementById('vot');if(!e)return;e.innerHTML=votoHtml()+equipoFila();ataVoto();encajarHome()}
 function ataVoto(){document.querySelectorAll('#vot button').forEach(b=>b.onclick=async()=>{const B=document.querySelectorAll('#vot button');B.forEach(x=>x.disabled=true);
   try{const d=await servidorApi('/open/voto',{v:+b.dataset.v},'No se ha podido votar. Inténtalo de nuevo.');guardaVoto(d);votVe=true;pintaVoto();document.querySelector(`#vot [data-v="${d.v}"]`)?.focus({preventScroll:true})}
   catch(e){aviso(e.message);B.forEach(x=>x.disabled=false)}})}
@@ -2713,7 +2734,8 @@ async function miraVoto(){const sobra=()=>!votHay()||votDato()?.n&&!soyDueno();i
   const d=votDato();if(d&&JSON.stringify([r.v,r.n])===JSON.stringify([d.v,d.n]))return;guardaVoto(r);pintaVoto()}
 // Invitaciones (Pedro, 23/12): quien traiga a más gente antes del primer Open gana un mes gratis. Cuenta y decide el servidor (servidor/src/invitar.js).
 // Quien llega con el enlace de alguien (?i=CÓDIGO) lo lleva apuntado hasta que crea su cuenta; quien ya tenía cuenta no cuenta.
-try{const i=new URLSearchParams(location.search).get('i');if(i!=null){if(/^[A-Z2-9]{7}$/.test(i)&&!lsGet('key'))lsSet('inv',i);window.history.replaceState(window.history.state,'',location.pathname+location.hash)}}catch(e){}
+// Con ?c=, el equipo al que le invitan: espera a que entre en él, con o sin cuenta.
+try{const u=new URLSearchParams(location.search),i=u.get('i'),c=u.get('c');if(i!=null||c!=null){if(/^[A-Z2-9]{7}$/.test(c))lsSet('eq-c',JSON.stringify({c}));if(/^[A-Z2-9]{7}$/.test(i)&&!lsGet('key'))lsSet('inv',i);window.history.replaceState(window.history.state,'',location.pathname+location.hash)}}catch(e){}
 const invFin=Date.parse(Dia.PRIMER_OPEN+'T10:00:00+01:00'),invHay=()=>OPOID==='madrid'&&Date.now()<invFin+7*864e5;   // cerrado, una semana más con el resultado
 const invDato=()=>{try{const d=JSON.parse(lsGet('inv-d'));return d&&d.pid===PID?d:null}catch(e){return null}};
 const invEnlace=()=>{const d=Date.now()<invFin&&invDato();return 'https://mefollolaviga.es/open'+(d?'?i='+d.codigo:'')};
@@ -3506,7 +3528,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
   const avisoG=!change&&lsGet('aviso-google'),h=location.hash,gu=gn&&FS?.auth?.currentUser,correo=gu?.email||'';
   // Se propone el nombre con la inicial del apellido, no entero: es el que ven los demás.
   const [n1='',a1='']=gu?(gu.displayName||gu.providerData?.[0]?.displayName||'').trim().split(/\s+/):[],propone=n1&&(n1+(a1?' '+a1[0].toUpperCase()+'.':'')).slice(0,30);
-  const titulo=gn?'¿Qué nombre quieres usar?':cn?'Cambiar nombre':change?'Cambiar PIN':{'#ranking':'Entra para competir en el ranking','#comunidad':'Entra para participar en la Comunidad','#open':'Entra para apuntarte al Open','#bcm/ranking':'Entra para competir en el ranking','#bcm/comunidad':'Entra para participar en la Comunidad'}[nuevoAqui()?h:'']||'Entrar';
+  const titulo=gn?'¿Qué nombre quieres usar?':cn?'Cambiar nombre':change?'Cambiar PIN':{'#ranking':'Entra para competir en el ranking','#comunidad':'Entra para participar en la Comunidad','#open':'Entra para apuntarte al Open','#equipo':'Entra para tener equipo','#bcm/ranking':'Entra para competir en el ranking','#bcm/comunidad':'Entra para participar en la Comunidad'}[nuevoAqui()?h:'']||'Entrar';
   const cNombre=`<label class="${gn?'iv-e':'sr'}" for="nm">${gn?'Es el que sale en el ranking. Puede ser un apodo.':cn?'Nombre nuevo':'Nombre'}</label><input id="nm" maxlength="30" autocomplete="${gn?'nickname':'name'}" placeholder="${gn?'Nombre o apodo':cn?'Nombre nuevo':'Nombre'}" style="${st}">`;
   const cPin=`<label class="sr" for="pn">${cn?'PIN actual':'PIN de 4 dígitos'}</label>
   <input id="pn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="ne" placeholder="${cn?'Tu PIN actual':gn?'Tu PIN':'PIN de 4 dígitos'}" style="${st};letter-spacing:6px;font-family:monospace">
@@ -3535,7 +3557,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
     else r=cn?await CUENTA.cambiarNombre(name,pin):change?await CUENTA.cambiarPin(pin):await entraEnSuyo(()=>CUENTA.entrar(name,pin));
     nb.disabled=false;nb.classList.remove('va');
     if(r){if(dia){S=mio;lsSet('inv-dia','')}return err(r)}if(gn&&!pin){resetMonkey();lsSet('estreno',PID);if(lsGet('bcm-inv'))lsSet('bcm-estreno',PID);await Promise.race([estrenoDia().then(estrenoBcm),new Promise(z=>setTimeout(z,4000))])}   // antes de pintar, para que la primera ya sea la suya
-    if(gn&&!pin&&lsGet('inv')){lsSet('inv-va',PID+'|'+lsGet('inv'));mandaInv()}lsSet('inv','');go(change&&!gn?'perfil':location.hash==='#open'?'open':oposicion().inicio.slice(1));render()};   // quien entra desde el Open vuelve al Open
+    if(gn&&!pin&&lsGet('inv')){lsSet('inv-va',PID+'|'+lsGet('inv'));mandaInv()}lsSet('inv','');go(change&&!gn?'perfil':vuelveA()||oposicion().inicio.slice(1));render()};
 }
 let lastPend=null,lastHora=null;
 // Al cambiar la hora se vuelven a pedir al servidor el calendario y las preguntas (por si el calendario ha cambiado)
@@ -3544,7 +3566,7 @@ function recargarDatos(){return BANCO.refrescar().then(()=>suNuevo()&&sinBajar()
    adelantado se pedía antes de tiempo, una sola vez, y había que recargar la página). */
 function repasaHora(){if(!BANK.length)return;const m=madrid(),hk=m.key+'-'+m.hour,cambia=lastHora!==null&&hk!==lastHora;lastHora=hk;if(invitado()){if(cambia&&!run&&enInicio())traeSuelto();else if(cambia&&enBcmHoy())bcmHoy();return}if(cambia||sinBajar())recargarDatos().then(chkPend);else chkPend()}
 setInterval(repasaHora,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)repasaHora()});
-function chkPend(){if(enBcmHoy()&&HB.d&&!bcmVale()&&navigator.onLine){bcmHoy();return}if(OPOID!=='madrid'||!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ&&!['#hacienda','#desempate','#practica','#test','#bcm/test','#duelo','#bcm/duelo','#open','#cambios','#manuales','#perfil'].includes(location.hash)&&!document.querySelector('.monkey-app:is([data-view=study],[data-view=card],[data-view=editor]),.mk-sheet-wrap,dialog[open],input:focus,textarea:focus'))showMaquina()/* nunca encima de quien estudia o escribe (22/12) */;const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
+function chkPend(){if(enBcmHoy()&&HB.d&&!bcmVale()&&navigator.onLine){bcmHoy();return}if(OPOID!=='madrid'||!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ&&!['#hacienda','#desempate','#practica','#test','#bcm/test','#duelo','#bcm/duelo','#open','#equipo','#cambios','#manuales','#perfil'].includes(location.hash)&&!document.querySelector('.monkey-app:is([data-view=study],[data-view=card],[data-view=editor]),.mk-sheet-wrap,dialog[open],input:focus,textarea:focus'))showMaquina()/* nunca encima de quien estudia o escribe (22/12) */;const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
 homeBtn.onclick=()=>go(oposicion().inicio.slice(1));
 window.addEventListener('hashchange',render);
 document.getElementById('tabs').addEventListener('click',e=>{if(run&&!run.va&&e.target.closest('a[href="#inicio"]')){home.go=false;if(location.hash==='#inicio')render();return}   // con una pregunta abierta, «Hoy» vuelve a la portada; si no, la abriría otra vez

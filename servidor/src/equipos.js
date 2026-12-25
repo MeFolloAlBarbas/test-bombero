@@ -15,7 +15,7 @@ export async function atenderEquipo(req, env, { fecha, ahora, responder }) {
     if (!post && ruta === '/ver') {
       const c = url.searchParams.get('c'), g = codigoOk(c) ? await gente(c) : [];
       if (!g.length) throw new Fallo(404, 'Ese equipo ya no existe.');
-      return responder({ codigo: c, gente: g.map(x => ({ nombre: x.nombre })) });   // sin cuenta no se da quién es cada uno, solo su nombre
+      return responder({ codigo: c, gente: g });   // el pid, para su foto: el ranking y las fotos ya los puede leer cualquiera
     }
     const y = await quien(req, env, post ? b.yo : url.searchParams.get('yo'), ahora);
     const mio = async () => (await db.prepare('SELECT codigo FROM open_equipos WHERE pid = ?1').bind(y.pid).first())?.codigo;
