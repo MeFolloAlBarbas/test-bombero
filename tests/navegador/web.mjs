@@ -709,7 +709,7 @@ await paso('se pasa del ordenador al móvil y se vuelve sin repetir la tarjeta',
 await parte(7);
 await paso('«Temario» se abre desde Hoy, enlaza a las webs oficiales, cambia a «Qué cambia» y se cierra con la cruz',async()=>{const d=await Dispositivo.abre('manuales',{width:390,height:844},{hora:'2026-12-13T12:30:00+01:00'}),{g}=d;
   await d.entra('4417','Mar Prueba');await g.waitForSelector('.hoy-n');await d.limpia();await g.click('.hoy-n [href="#manuales"]');await g.waitForSelector('.cam .lis a');
-  const L=await g.$$eval('.cam .lis a',a=>a.map(x=>x.href));assert.ok(L.length>30);assert.ok(L.every(u=>u.startsWith('https://')),'algún manual no va a una web oficial');
+  const L=await g.$$eval('.cam .lis a',a=>a.map(x=>x.href));assert.ok(L.length>30);const N=L.filter(u=>u.includes('/manuales-2026/'));assert.equal(N.length,5);assert.ok(L.every(u=>N.includes(u)||u.startsWith('https://')),'algún manual no va a una web oficial');for(const u of N)assert.ok((await g.request.head(u)).ok(),'no está '+u);
   assert.ok(await g.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'la lista de manuales se sale de ancho');
   await d.limpia();await g.click('.cam nav [href="#cambios"]');await g.waitForSelector('.cam .cuadro');assert.equal(await g.locator('.cam nav [aria-current]').innerText(),'Qué cambia');
   await d.limpia();await g.click('.cam nav [href="#manuales"]');await g.waitForSelector('.cam .lis');
