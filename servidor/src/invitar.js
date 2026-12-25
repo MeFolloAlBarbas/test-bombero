@@ -7,7 +7,7 @@ import { esDueno } from './acceso.js';
 import { hora } from './open.js';
 const Dia = globalThis.Dia, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const fin = () => hora(Dia.PRIMER_OPEN, Dia.OPEN.abre);   // función: open.js e index.js se cargan en círculo
-const nuevoCodigo = () => [...crypto.getRandomValues(new Uint8Array(7))].map(x => ABC[x % 32]).join('');
+export const nuevoCodigo = () => [...crypto.getRandomValues(new Uint8Array(7))].map(x => ABC[x % 32]).join('');
 
 // Apunta en ok cuándo respondió por primera vez cada invitado que faltaba. Los ya apuntados no se vuelven a leer.
 const alDia = db => db.prepare('UPDATE invitados SET ok = (SELECT MIN(t) FROM dia_resp WHERE pid = invitados.pid) WHERE ok IS NULL AND EXISTS (SELECT 1 FROM dia_resp WHERE pid = invitados.pid)').run();

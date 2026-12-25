@@ -150,6 +150,9 @@ CREATE TABLE IF NOT EXISTS invitados (pid TEXT PRIMARY KEY, de TEXT NOT NULL, t 
 CREATE INDEX IF NOT EXISTS invitados_de ON invitados (de);
 -- Votación del Open (25/12/2026): 0, todos contra todos; 1, en equipos de 3.
 CREATE TABLE IF NOT EXISTS open_votos (pid TEXT PRIMARY KEY, v INTEGER NOT NULL, t INTEGER NOT NULL);
+-- Equipos del Open: en cuál está cada uno. El equipo es su código, el del enlace; sin nadie dentro, no existe.
+CREATE TABLE IF NOT EXISTS open_equipos (pid TEXT PRIMARY KEY, codigo TEXT NOT NULL, t INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS open_equipos_codigo ON open_equipos (codigo, t);
 
 -- Índice del banco por tema (22/12): Test y el Open leen estas ~80 filas en vez de las 6.700 preguntas. Aquí solo se llena si está vacío;
 -- lo rehace cada carga de preguntas (scripts/cargar_d1.py del repo de datos: las mismas órdenes, vaciándolo antes). esp: con int, ex, dib o ded (reservadas para Hoy).
