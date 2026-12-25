@@ -11,7 +11,7 @@ export async function atenderEquipo(req, env, { fecha, ahora, responder }) {
     const url = new URL(req.url), ruta = url.pathname.slice('/equipo'.length), db = env.DB, post = req.method === 'POST';
     let b = {}; if (post) { const t = await req.text(); if (t.length > 1000) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
     const gente = async c => (await db.prepare(`SELECT m.pid, ${NOMBRE} AS nombre FROM open_equipos m WHERE codigo = ?1 ORDER BY t, pid`).bind(c).all()).results;
-    const tope = async c => (await db.prepare('SELECT o.n FROM open_equipos e JOIN open_modo o ON o.pid = e.pid WHERE e.codigo = ?1 AND o.n > 1 ORDER BY e.t LIMIT 1').bind(c).first())?.n ?? 3;
+    const tope = async c => (await db.prepare('SELECT MAX(COALESCE((SELECT o.n FROM open_equipos e JOIN open_modo o ON o.pid = e.pid WHERE e.codigo = ?1 AND o.n > 1 ORDER BY e.t LIMIT 1), 3), (SELECT COUNT(*) FROM open_equipos WHERE codigo = ?1)) AS n').bind(c).first()).n;
     if (!post && ruta === '/ver') {
       const c = url.searchParams.get('c'), g = codigoOk(c) ? await gente(c) : [];
       if (!g.length) throw new Fallo(404, 'Ese equipo ya no existe.');
@@ -36,9 +36,13 @@ export async function atenderEquipo(req, env, { fecha, ahora, responder }) {
       if (![1, 2, 3].includes(b.n)) throw new Fallo(400, 'Datos no válidos.');
       if (tengo && await tope(tengo) === b.n) return da();
       await cerrado(tengo);
-      if (tengo && (await gente(tengo)).length > 1) throw new Fallo(409, 'Ya estás en un equipo. Para cambiar, sal antes.');
+      if (tengo && b.n > 1) {   // de trío a dúo y al revés, para todo el equipo, mientras quepan
+        await db.prepare('INSERT INTO open_modo (pid, n, t) SELECT pid, ?2, ?3 FROM open_equipos WHERE codigo = ?1 AND (SELECT COUNT(*) FROM open_equipos WHERE codigo = ?1) <= ?2 ON CONFLICT (pid) DO UPDATE SET n = ?2, t = ?3').bind(tengo, b.n, ahora).run();
+        if (await tope(tengo) !== b.n) throw new Fallo(409, 'Ya sois tres. Para ir en dúo, tiene que salir alguien.');
+        return da();
+      }
+      if (tengo && (await gente(tengo)).length > 1) throw new Fallo(409, 'Ya estás en un equipo. Para ir solo, sal antes.');
       if (b.n === 1) { await db.prepare('DELETE FROM open_equipos WHERE pid = ?1').bind(y.pid).run(); await modo(1); await apunta(); }
-      else if (tengo) await modo(b.n);
       else await entra(nuevoCodigo(), b.n);
       return da();
     }

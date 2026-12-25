@@ -35,4 +35,7 @@ test('se elige solo, dúo o trío: el equipo nace con su tope, y con alguien den
   assert.deepEqual(await pide(4,'/modo',{n:1}),{modo:1,equipo:null});const d=await pide(4,'/modo',{n:2}),c=d.equipo.codigo;assert.equal(d.equipo.n,2);
   assert.equal((await pide(4,'/modo',{n:3})).equipo.codigo,c,'sin nadie más, el enlace vale igual');await pide(4,'/modo',{n:2});
   const libre=[1,2,3,5];for(const n of libre)await pide(n,'/salir',{});assert.equal((await pide(5,'/unirse',{c})).modo,2);await pide(1,'/unirse',{c},409);assert.equal((await pide(0,'/ver?c='+c)).n,2);
-  await pide(4,'/modo',{n:3},409);await pide(4,'/modo',{n:1},409);assert.equal((await pide(4,'/salir',{})).modo,null);});
+  await pide(4,'/modo',{n:1},409);
+  assert.equal((await pide(4,'/modo',{n:3})).equipo.n,3,'siendo dos, de dúo a trío');assert.equal((await pide(5,'')).modo,3,'para los dos');assert.equal((await pide(5,'/modo',{n:2})).equipo.gente.length,2,'y al revés, sin salir ninguno');await pide(1,'/unirse',{c},409);
+  await pide(4,'/modo',{n:3});await pide(1,'/unirse',{c});await pide(4,'/modo',{n:2},409);await pide(1,'/salir',{});
+  sq.exec('DELETE FROM open_modo');assert.equal((await pide(4,'')).equipo.n,3,'los de antes de elegir, tríos');assert.equal((await pide(4,'/modo',{n:2})).equipo.n,2);assert.equal((await pide(4,'/salir',{})).modo,null);});

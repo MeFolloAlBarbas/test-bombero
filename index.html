@@ -1735,7 +1735,7 @@ function desliza(a,b,ps){if(!a||!b||a===b||quieta()||!b.animate)return;const x=a
   const f=getComputedStyle(b,ps).transform;   // la forma que ya tenga la marca se conserva por el camino
   b.animate([{transform:`translate(${x.left+x.width/2-y.left-y.width/2}px,${x.top-y.top}px) ${f==='none'?'':f}`},{transform:f}],{duration:280,easing:'cubic-bezier(.16,1,.3,1)',pseudoElement:ps})}
 // Entrada de lo que se abre: desde un lado (x), desde abajo (y) o solo fundido.
-function entra(el,x=0,y=0){if(!el?.animate||quieta())return;el._en?.cancel();/* la anterior, si sigue */el._en=el.animate([{opacity:.3,...(x||y)&&{transform:`translate(${x}px,${y}px)`}},{opacity:1,...(x||y)&&{transform:'none'}}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'})}
+function entra(el,x=0,y=0){if(!el?.animate||quieta())return;if(/^#(equipo|racha)$/.test(location.hash))x=y=0;/* van a pantalla completa: movido, #app las recortaba y salían en dos trozos (Pedro, 25/12) */el._en?.cancel();/* la anterior, si sigue */el._en=el.animate([{opacity:.3,...(x||y)&&{transform:`translate(${x}px,${y}px)`}},{opacity:1,...(x||y)&&{transform:'none'}}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'})}
 const elige=(L,b)=>{const a=[...L].find(x=>x.getAttribute('aria-pressed')==='true');for(const x of L)x.setAttribute('aria-pressed',String(x===b));desliza(a,b,'::before')};
 // Del esqueleto al contenido sin salto: solo si dio tiempo a verlo. En la Comunidad, además, lo primero entra en cascada; el ranking sale quieto (Pedro, 16/12).
 new MutationObserver(M=>{const t=performance.now();for(const m of M)for(const n of m.addedNodes)if(n.classList?.contains('esq'))n._t=t;
@@ -2741,7 +2741,7 @@ const haySesion=()=>!!(NAME&&lsGet('key')),deEvento=(ruta,letra,falla)=>({app,es
   publico:async r=>{let x;try{x=await apiFetch(ruta+r,{cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}const j=await x.json().catch(()=>({}));if(!x.ok)throw Object.assign(new Error(j.error||falla),{estado:x.status});return j}});
 async function equipoPantalla(){run=null;homeBtn.hidden=true;
   if(!EQ){if(!app.querySelector('.esq'))app.innerHTML=esq('Abriendo el equipo…');
-    try{const m=await traeEq();EQ=m.crear({...deEvento('/equipo','c','Los equipos no responden ahora.'),modos:()=>modosHtml(true),reglas:reglasOpen})}
+    try{const m=await traeEq();EQ??=m.crear({...deEvento('/equipo','c','Los equipos no responden ahora.'),modos:()=>modosHtml(true),reglas:reglasOpen})}
     catch(e){if(location.hash==='#equipo'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir el equipo.</p><button type="button" class="go" id="eqOtra">Volver a intentarlo</button>';document.getElementById('eqOtra').onclick=equipoPantalla}return}}
   if(haySesion()&&Date.now()<invFin&&!invDato())traeInv().catch(()=>{});   // quien entre por el enlace del equipo también cuenta en «Invita y gana»
   if(location.hash==='#equipo')EQ.abrir()}
@@ -2774,7 +2774,7 @@ const traeRd=()=>rdVa||=import('./racha-pantalla.js?v='+APPV).catch(e=>{rdVa=nul
 addEventListener('pointerover',e=>{if(e.target.closest?.('a[href="#racha"]'))traeRd().catch(()=>{})},{passive:true});
 async function rachaPantalla(){run=null;homeBtn.hidden=true;
   if(!RD){if(!app.querySelector('.esq'))app.innerHTML=esq('Abriendo la racha…');
-    try{const m=await traeRd(),h=deEvento('/racha','r','Las rachas no responden ahora.');RD=m.crear({...h,nombre:()=>NAME,hoy:()=>madrid().key,descansa:()=>{const k=madrid().key;return dow(k)===0||!hasDay(k)},abierta:()=>madrid().hour>=9,yo:heHecho,cambia:()=>{rdT=Date.now()},
+    try{const m=await traeRd(),h=deEvento('/racha','r','Las rachas no responden ahora.');RD??=m.crear({...h,nombre:()=>NAME,hoy:()=>madrid().key,descansa:()=>{const k=madrid().key;return dow(k)===0||!hasDay(k)},abierta:()=>madrid().hour>=9,yo:heHecho,cambia:()=>{rdT=Date.now()},
       // El toque pasa por la función de Firebase, que manda el aviso al móvil; si no contesta, va directo al servidor y se ve al abrir la web.
       api:(r,d)=>r==='/toque'?h.api(r,d,'/api').catch(()=>h.api(r,d)):h.api(r,d)})}
     catch(e){if(location.hash==='#racha'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir la racha.</p><button type="button" class="go" id="rdOtra">Volver a intentarlo</button>';document.getElementById('rdOtra').onclick=rachaPantalla}return}}
