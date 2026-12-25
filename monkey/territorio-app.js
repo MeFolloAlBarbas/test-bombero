@@ -429,7 +429,7 @@ export function claveEstado(usuario){return 'bm-toledo-territorio-'+String(usuar
 function comarcaSabida(s,comId){const c=s.cartas['com-loc:'+comId];return !!c&&(c.totalGood||0)+(c.totalHard||0)>0&&c.lastGrade!=='again'}
 // 10/12 (usuario): las tarjetas de altitud de los picos se mezclan desde el principio (son datos, no dependen del mapa).
 export const esAltitud=t=>t.id.startsWith('pic-alt:');
-export const ALTITUD_DIA=2; // 10/12 (usuario): 2 nuevas de altitud al día, repartidas entre las nuevas
+export const ALTITUD_DIA=3; // 25/12 (Pedro): 3 nuevas de altitud al día, repartidas entre las nuevas; eran 2 hasta que hubo 179 picos
 export function disponible(t,s){
   if(t.nivel===1||esAltitud(t))return true;
   const l1=['com-loc:','com-nom:'];
@@ -501,7 +501,7 @@ function elegirSiguiente(tarjetas,s,{ahora=Date.now(),nivel=0,comarca=null,limit
     }
     const frescas=libres.filter(t=>!vistasHoy.has(entidad(t.id)));
     const altHoy=nivel?0:tarjetas.filter(t=>esAltitud(t)&&s.cartas[t.id]?.firstAnsweredAt&&localDayKey(s.cartas[t.id].firstAnsweredAt)===hoy).length;
-    const hueco=Math.max(1,Math.floor((limite+extra)/(ALTITUD_DIA+1))); // con 20 al día: la 6.ª y la 12.ª nueva
+    const hueco=Math.max(1,Math.floor((limite+extra)/(ALTITUD_DIA+1))); // con 20 al día, una de cada cinco nuevas
     const quedanOtras=frescas.some(t=>!esAltitud(t));
     const tocaAltitud=!nivel&&altHoy<ALTITUD_DIA&&(usadas>=hueco*(altHoy+1)-1||!quedanOtras);
     const nueva=(tocaAltitud&&mejor(frescas.filter(esAltitud)))||mejor(frescas.filter(t=>nivel||!esAltitud(t)))||null;
@@ -529,7 +529,7 @@ export function contador(tarjetas,s,{ahora=Date.now(),limite=NUEVAS_POR_DIA}={})
 // preguntar; el bloque siguiente no sale hasta que todas las del bloque se han acertado (última respuesta distinta de «Otra vez»).
 // Orden: comarcas (2 bloques) → municipios comarca a comarca en bloques de 5 vecinos + repaso de la comarca → ríos uno a uno
 // (con sus embalses) → sierras una a una (con sus picos) → lagunas → arroyos → carreteras una a una → tipo examen.
-// Las de altitud van aparte (2 al día).
+// Las de altitud van aparte (ALTITUD_DIA).
 const TAM_BLOQUE=5;
 export function crearLecciones(pkg,tarjetas){
   const ix=indexar(pkg),L=[],usadas=new Set(),porId=new Map(tarjetas.map(t=>[t.id,t]));
@@ -661,7 +661,7 @@ export function progresoComarcas(pkg,tarjetas,s){
     const ok=ts.filter(t=>casiMadura(s.cartas[t.id],16)).length,vis=ts.filter(t=>s.cartas[t.id]).length;
     return {id:c.id,nombre:c.nombre,total:ts.length,aprendidas:ok,vistas:vis}});
 }
-// Cuánto llevas de cada tema (en verde) y qué día se acaban las nuevas a este ritmo: las altitudes van a 2 al día, aparte.
+// Cuánto llevas de cada tema (en verde) y qué día se acaban las nuevas a este ritmo: las altitudes van aparte (ALTITUD_DIA).
 export function progresoTemas(lecciones,tarjetas,s){
   const g=new Map();for(const l of lecciones)g.set(l.grupo,[...(g.get(l.grupo)||[]),...l.tarjetas]);
   g.set('Altitudes',tarjetas.filter(esAltitud).map(t=>t.id));
@@ -1198,7 +1198,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     pon('',`<div class="terr-card terr-rutav">
       <div class="terr-esq-top"><button class="terr-atras" id="terrRutaVolver" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Practicar</button><span class="terr-mut">${hechos} de ${lecciones.length} bloques hechos</span></div>
       <h3 class="terr-q">La ruta, en orden</h3>
-      <p class="terr-mut">Además, 2 tarjetas de altitud al día.</p>
+      <p class="terr-mut">Además, ${ALTITUD_DIA} tarjetas de altitud al día.</p>
       <div class="terr-esq-b">${grupos.map(g=>{const ls=lecciones.filter(l=>l.grupo===g),h=ls.filter(l=>leccionHecha(l,S)).length,abierto=ls.includes(actual);
         return `<details class="terr-esq-grp"${abierto?' open':''}><summary><span>${esc(g)}</span><span class="terr-mut">${h} de ${ls.length}</span></summary><ol class="terr-ruta-l">${ls.map(l=>{const e=estado(l),ok=l.tarjetas.filter(id=>S.cartas[id]&&S.cartas[id].lastGrade&&S.cartas[id].lastGrade!=='again').length;
           return `<li class="${e}"${e==='actual'?' aria-current="step"':''}><i aria-hidden="true"></i><span>${esc(l.titulo)}${l.de>1?` <span class="terr-mut">${l.n} de ${l.de}</span>`:''}</span><span class="terr-mut">${e==='pendiente'?l.tarjetas.length:`${ok}/${l.tarjetas.length}`}</span></li>`}).join('')}</ol></details>`}).join('')}</div></div>`);
