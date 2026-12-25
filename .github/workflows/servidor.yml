@@ -25,6 +25,9 @@ jobs:
       - name: Pruebas del servidor
         working-directory: .
         run: node --import ./tests/gasto.mjs --test tests/*servidor*.test.js tests/open.test.js tests/comunidad.test.js tests/test-tab.test.js tests/gasto.test.js
+      # Los mazos cifrados viven en mazos/ del repo privado (25/12). DATOS_TOKEN solo abre ese repo.
+      - uses: actions/checkout@v4
+        with: { repository: MeFolloAlBarbas/test-bombero-datos, token: '${{ secrets.DATOS_TOKEN }}', path: .datos, sparse-checkout: mazos, persist-credentials: false }
       # Los mazos publicados se descifran solo aquí y pasan al servidor. Si algo no cuadra, se para antes de desplegar y sigue la versión anterior.
       - name: Mazos
         working-directory: .

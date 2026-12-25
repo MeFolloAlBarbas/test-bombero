@@ -16,9 +16,9 @@ Nunca subas al repo los archivos descifrados.
 - En temario.html se eligen con el desplegable «Temario:». Para añadir uno: cifrarlo igual (openssl … -out "temario/toledo/pdf/<Carpeta> - NN - Título.pdf.enc") y añadirlo a toledo/indice.json.
 
 ## Mazos de tarjetas (desde el 11/12/2026)
-- `mazos/` — los mazos terminados del agente de tarjetas (.apkg para Monkey, también se abren en Anki), cifrados con su propia clave (`MAZOS_CLAVE`, no la del temario: esa la tienen los usuarios). No se descargan desde temario.html; llegan por la plataforma. Llevan imágenes y texto del manual: **nunca en claro en el repo**.
+- Los mazos terminados del agente de tarjetas (.apkg para Monkey, también se abren en Anki) están en `mazos/` del repo privado `test-bombero-datos` desde el 25/12/2026, cifrados con su propia clave (`MAZOS_CLAVE`, no la del temario: esa la tienen los usuarios). No se descargan desde temario.html; llegan por la plataforma. Llevan imágenes y texto del manual: **nunca en este repo, ni cifrados**.
 - Cada tema tiene dos: el principal «<Tema> α» y la extensión «Extensión de <Tema> α», en archivos separados.
 - `mazos/indice.json` — cada mazo con su `tema` (nombre del manual), `archivo`, `nombre` (al descifrar), `mazo` (nombre dentro de Monkey), `tipo` (principal/extension), `tarjetas` y `actualizado`.
-- Para añadir o actualizar uno: `MAZOS_CLAVE=… sh scripts/temario.sh mazo "/ruta/<Tema> α.apkg"` y actualizar su entrada en `mazos/indice.json`.
+- Para añadir o actualizar uno: `MAZOS_CLAVE=… sh scripts/temario.sh mazo "/ruta/<Tema> α.apkg"` con el repo privado clonado al lado. Se sube **primero** el privado y después, aquí, su entrada en `mazos/indice.json`: eso es lo que publica el servidor.
 - El registro de ids y versiones de cada mazo lleva el texto de las tarjetas: está en el repo privado `test-bombero-datos`, `mazos-ids/`. **Nunca aquí.**
 - Para descifrarlos: `MAZOS_CLAVE=… sh scripts/temario.sh mazos /tmp/mazos`.

@@ -15,3 +15,6 @@ servidor/wrangler.dev.toml
 # Mazos en claro: se generan al desplegar el servidor, nunca al repo
 servidor/publico/
 temario/mazos/ids/
+# Los mazos cifrados viven en el repo privado (test-bombero-datos, mazos/)
+temario/mazos/*.enc
+.datos/

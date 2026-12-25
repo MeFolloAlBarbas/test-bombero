@@ -1,5 +1,5 @@
 name: Mazos de la Comunidad
-# Al subir temario/sobres/*.sobre a la rama comunidad-mazos, los guarda en temario/mazos/ cifrados como los demás (scripts/mazos-sobre.mjs) y borra los sobres.
+# Al subir temario/sobres/*.sobre a la rama comunidad-mazos, los guarda en mazos/ del repo privado, cifrados como los demás (scripts/mazos-sobre.mjs) y borra los sobres.
 on:
   push: { branches: [comunidad-mazos] }
 permissions: { contents: write }
@@ -12,15 +12,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      # Los mazos cifrados viven en mazos/ del repo privado (25/12). DATOS_TOKEN solo abre ese repo.
+      - uses: actions/checkout@v4
+        with: { repository: MeFolloAlBarbas/test-bombero-datos, token: '${{ secrets.DATOS_TOKEN }}', path: .datos, sparse-checkout: mazos }
       - env: { MAZOS_CLAVE: '${{ secrets.MAZOS_CLAVE }}' }
         run: |
           node scripts/mazos-sobre.mjs publica
           [ -d temario/sobres ] || exit 0
           node scripts/mazos-sobre.mjs abre temario/sobres "$RUNNER_TEMP/bcm"
-          rm -f temario/mazos/Comunidad\ -\ *.enc
+          rm -f .datos/mazos/Comunidad\ -\ *.enc
           for f in "$RUNNER_TEMP"/bcm/*.apkg; do sh scripts/temario.sh mazo "$f" > /dev/null; done
           node scripts/mazos-servidor.mjs --bcm "$RUNNER_TEMP/bcm" "$RUNNER_TEMP/publico"
           git rm -rq --cached temario/sobres && rm -rf temario/sobres
-          git add temario/mazos
-          git -c user.name=mazos -c user.email=mazos@users.noreply.github.com commit -qm "Mazos de la Comunidad, cifrados con la clave de siempre"
+          git -C .datos add mazos
+          git -C .datos diff --cached --quiet || { git -C .datos -c user.name=mazos -c user.email=mazos@users.noreply.github.com commit -qm "Mazos de la Comunidad cifrados"; git -C .datos push -q; }
+          git -c user.name=mazos -c user.email=mazos@users.noreply.github.com commit -qm "Sobres guardados en el repo privado"
           git push -q origin HEAD:comunidad-mazos
