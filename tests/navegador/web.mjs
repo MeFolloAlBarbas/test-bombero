@@ -743,6 +743,8 @@ await paso('«Temario» se abre desde Hoy, enlaza a las webs oficiales, cambia a
   await g.evaluate(()=>{Object.defineProperty(navigator,'share',{configurable:true,value:async d=>{window.compartido=d}})});await d.limpia();await g.click('.cam .comp');assert.equal(await g.evaluate(()=>window.compartido?.url),'https://mefollolaviga.es/manuales');
   await d.limpia();await g.click('.cam nav [href="#cambios"]');await g.waitForSelector('.cam .cuadro');assert.equal(await g.locator('.cam nav [aria-current]').innerText(),'Qué cambia');
   await d.limpia();await g.click('.cam nav [href="#manuales"]');await g.waitForSelector('.cam .lis');
+  assert.equal(await g.locator('.cam .ir').count(),0,'dentro de la web no hace falta');const suelta=async q=>{await g.goto(URL_WEB+'/manuales.html'+q);return g.$$eval('.ir',L=>L.map(x=>new URL(x.href).search))};
+  assert.deepEqual(await suelta('?de=wa'),['?de=wa','?de=wa']);assert.deepEqual(await suelta('?de=<b>'),['?de=te','?de=te']);await g.goto(URL_WEB+'/index.html#manuales');await g.waitForSelector('.cruz');
   await d.limpia();await g.click('.cruz');await g.waitForSelector('.hoy-n');sinErrores();await g.context().close().catch(()=>{});});
 // Viajar por la barra (25/12): la marca sigue al dedo y vibra en cada pestaña; solo se abre la de soltar.
 await paso('el dedo viaja por la barra del móvil y al soltar abre esa sección',async()=>{const d=await Dispositivo.abre('barra',{width:390,height:844}),{g}=d;

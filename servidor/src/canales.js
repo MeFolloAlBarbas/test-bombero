@@ -2,7 +2,7 @@
 // POST /canal {de, dia, paso}: suma uno al día en que llegó · GET /canal?yo= → {lista}: el administrador, últimas 8 semanas.
 import { Fallo, quien, esAdmin, uidDe } from './persona.js';
 const PASOS = ['llega', 'responde', 'cuenta', 'vuelve'];
-const CANAL = /^(directo|invita|(wa|tg|ig|tt|ca|ac|fi)\d{0,2})$/;   // lista cerrada: un enlace inventado no crea filas nuevas. ac3: la academia 3
+const CANAL = /^(directo|invita|(wa|tg|ig|tt|ca|ac|fi|te)\d{0,2})$/;   // lista cerrada: un enlace inventado no crea filas nuevas. ac3: la academia 3
 const hace = (fecha, n) => new Date(Date.parse(fecha + 'T00:00:00Z') - n * 864e5).toISOString().slice(0, 10);
 
 export async function atenderCanal(req, env, { fecha, ahora, responder }) {

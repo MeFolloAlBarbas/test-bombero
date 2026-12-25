@@ -2953,7 +2953,7 @@ async function panelTopes(L){let r;try{r=(await window.MonkeyMazos('/descargas')
   el.innerHTML=`<h3>Cerca del tope diario<small>Días, de 14</small></h3>${A.length?`<div class="pf-lista">${A.map(x=>`<div>${esc((L.find(p=>p.pid===x.pid)||{}).n||x.pid)}<span>${[x.mazos&&'Tarjetas '+x.mazos,x.test&&'Test '+x.test].filter(Boolean).join(' · ')}</span></div>`).join('')}</div>`:'<p class="note">Nadie ha llegado 3 días o más.</p>'}`}
 // De dónde llega la gente nueva de las últimas 8 semanas y hasta dónde sigue. «Vuelven», sobre los que llegaron hace 14 días o más: los demás aún están a tiempo.
 async function panelCanales(){let r;try{r=(await servidorApi('/canal',null,'')).lista}catch(e){return}const el=document.getElementById('panCanales');if(!el||!r.length)return;
-  const N={directo:'Directo',invita:'Enlaces de invitar',otro:'Otro',wa:'WhatsApp',tg:'Telegram',ig:'Instagram',tt:'TikTok',ca:'Cartel',ac:'Academia',fi:'Físicas'},nom=d=>(N[d]||N[d.slice(0,2)]||d)+(/\d/.test(d)?' '+d.slice(2):'');
+  const N={directo:'Directo',invita:'Enlaces de invitar',otro:'Otro',wa:'WhatsApp',tg:'Telegram',ig:'Instagram',tt:'TikTok',ca:'Cartel',ac:'Academia',fi:'Físicas',te:'Temario'},nom=d=>(N[d]||N[d.slice(0,2)]||d)+(/\d/.test(d)?' '+d.slice(2):'');
   el.innerHTML=`<h3>De dónde llegan<small>Gente nueva, 8 semanas</small></h3><div class="pan-v">${r.map(x=>`<p><b>${esc(nom(x.de))}: ${x.llega}</b><br>${x.responde} responden, ${x.cuenta} crean cuenta${x.antes?`, vuelven ${x.vuelve} de ${x.antes}`:''}</p>`).join('')}</div>`}
 // Quién ha votado qué en la votación del Open (Pedro, 25/12, 11:55).
 async function panelVotos(){let r;try{r=(await servidorApi('/open/votos',null,'')).lista}catch(e){return}const el=document.getElementById('panVotos');if(!el||!r.length)return;
