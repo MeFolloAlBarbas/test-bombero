@@ -68,7 +68,7 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
   const db = env.DB, ruta = new URL(req.url).pathname.slice('/pago'.length);
   try {
     if (ruta === '/aviso' && req.method === 'POST') { await aviso(req, env, ahora, db); return responder({ ok: true }); }
-    let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > (/^\/(gasto|leer)$/.test(ruta) ? FOTO_MAX + 5000 : 2000)) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
+    let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > (/^\/(gasto|leer|justificante)$/.test(ruta) ? FOTO_MAX + 5000 : 2000)) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
     const y = await quien(req, env, req.method === 'POST' ? b.yo : new URL(req.url).searchParams.get('yo'), ahora);
     const hac = await atenderHacienda(ruta, req, env, y, b, { ahora, responder }); if (hac) return hac;
     const cliente = async () => (await db.prepare('SELECT cliente FROM clientes WHERE pid = ?1').bind(y.pid).first())?.cliente;

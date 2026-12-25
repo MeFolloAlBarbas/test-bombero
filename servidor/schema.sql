@@ -131,6 +131,10 @@ CREATE TABLE IF NOT EXISTS gastos_fijos (id INTEGER PRIMARY KEY AUTOINCREMENT, c
 CREATE TABLE IF NOT EXISTS hac_hecho (clave TEXT PRIMARY KEY, valor TEXT NOT NULL, t INTEGER NOT NULL);
 -- Lo de Stripe de cada trimestre cerrado, ya sumado: así no se vuelve a pedir.
 CREATE TABLE IF NOT EXISTS hac_tri (clave TEXT PRIMARY KEY, datos TEXT NOT NULL);
+-- Aparatos que se reparten en varios años (25/12/2026): la factura está en facturas.
+CREATE TABLE IF NOT EXISTS facturas_bien (id INTEGER PRIMARY KEY);
+-- Justificantes de lo presentado, en PDF. Misma clave que hac_hecho.
+CREATE TABLE IF NOT EXISTS hac_doc (clave TEXT PRIMARY KEY, tipo TEXT NOT NULL, datos TEXT NOT NULL);
 -- Renovaciones que no se han podido cobrar (23/12/2026): ref = suscripción de Stripe; desde = cuándo empezó el mes sin pagar (ms). Se borra al cobrarse o al darse de baja.
 CREATE TABLE IF NOT EXISTS impagos (pid TEXT NOT NULL, ref TEXT NOT NULL, desde INTEGER NOT NULL, PRIMARY KEY (pid, ref));
 -- Quién ha pedido que se le avise cuando se abra la venta (23/12/2026). Sin precio cerrado ni compromiso.
