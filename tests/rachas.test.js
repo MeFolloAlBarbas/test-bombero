@@ -37,6 +37,10 @@ test('un toque al día, solo si el otro no ha respondido; el aviso dice a quién
   responde(1);const r=await pide(1,'/toque',{c:C});assert.deepEqual(r.aviso,{para:'persona2',de:'N1'});assert.equal(r.rachas[0].toque,true);assert.equal((await una(2)).me,true);
   assert.equal((await pide(1,'/toque',{c:C})).aviso,undefined,'el segundo no avisa');assert.equal((await pide(2,'/toque',{c:C})).aviso,undefined,'quien ya ha respondido no recibe nada');await pide(3,'/toque',{c:C},404);
   dia(19);assert.equal((await una(1)).toque,false);assert.ok((await pide(1,'/toque',{c:C})).aviso);});
+test('cada uno puede responder en su oposición: lo de la Comunidad de Madrid vale igual',async()=>{
+  const bcm=n=>sq.prepare('INSERT INTO bcm_dia_resp (dia,pid,hora,id,a,ok,t) VALUES (?,?,9,1,0,1,1)').run(new Date(reloj).toISOString().slice(0,10),'persona'+n);
+  dia(21);sq.prepare('INSERT INTO plan VALUES (?,?)').run(dia(21),'[1]');sq.prepare('INSERT INTO plan VALUES (?,?)').run(dia(22),'[1]');dia(21);await una(1);responde(1);assert.deepEqual([(await una(1)).el,(await una(1)).n],[false,0]);bcm(2);assert.equal((await una(1)).n,1);
+  dia(22);bcm(1);bcm(2);assert.equal((await una(2)).n,2);assert.equal((await pide(1,'')).descansa,false);dia(20);});
 test('cinco como mucho, una por pareja, y al dejarla o borrar la cuenta desaparece',async()=>{
   const d=await pide(1,'/crear',{});await pide(2,'/unirse',{c:d.codigo},409);await pide(3,'/unirse',{c:d.codigo});
   for(const n of [4,5,6]){const x=await pide(1,'/crear',{});await pide(n,'/unirse',{c:x.codigo})}await pide(1,'/crear',{},409);const x=await pide(7,'/crear',{});await pide(1,'/unirse',{c:x.codigo},409);

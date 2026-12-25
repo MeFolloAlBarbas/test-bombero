@@ -35,15 +35,18 @@ export function movimiento($){
   function golpe(x,y,f,k){vibra(f>1?[30,40,70]:25);anima($('.eq-e'),[0,1,-.8,.55,-.35,.15,0].map(q=>({transform:`translate(${q*3.5*f}px,${q*7*f}px) rotate(${q*.35*f}deg)`})),{duration:340});anima($('.eq-f'),[{opacity:.55*Math.min(1,f)},{opacity:0}],{duration:260,easing:'ease-out'});ps.push({t:'o',x,y,r:150*f,v:0,d:24});chispas(x,y,Math.round(46*f),k,9*f)}
   function chispas(x,y,n,k,f){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=f*(.35+Math.random());ps.push({t:Math.random()<.3?'c':'l',x:x+Math.cos(a)*30,y:y+Math.sin(a)*30,vx:Math.cos(a)*v,vy:Math.sin(a)*v-f*.25,v:0,d:26+Math.random()*34,c:k[i%k.length],s:2+Math.random()*4,g:.3,w:Math.random()*6})}arranca()}
   function confeti(n){for(let i=0;i<n;i++)ps.push({t:'c',x:Math.random()*innerWidth,y:innerHeight+16+Math.random()*160,vx:(Math.random()-.5)*2,vy:-9-Math.random()*9,v:0,d:90+Math.random()*60,c:['#ffd34d','#ff8a1f','#fff','#ff4f6d','#5ff0d0'][i%5],s:4+Math.random()*6,g:.09,w:Math.random()*6});arranca()}
+  // Brasas que salen de un sitio y llegan curvándose a otro, una detrás de otra.
+  function vuela([x,y],[a,b],n,k){for(let i=0;i<n;i++){const l=(i%2?1:-1)*(40+Math.random()*90);ps.push({t:'b',x:x+(Math.random()-.5)*70,y:y+(Math.random()-.5)*30,a:a+(Math.random()-.5)*46,b:b+(Math.random()-.5)*24,cx:(x+a)/2+l,cy:Math.min(y,b)-30-Math.random()*60,v:-i*1.7,d:26+Math.random()*6,c:k[i%k.length],s:3+Math.random()*4})}arranca()}
   function arranca(){if(quieto()){ps=[];return}if(!raf){ult=0;raf=requestAnimationFrame(dibuja)}}
   function dibuja(t){raf=0;const cv=$('canvas');if(!cv){ps=[];return}const d=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
     const k=ult?Math.min(3,(t-ult)/16.7):1,g=cv.getContext('2d');ult=t;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);ps=ps.filter(p=>(p.v+=k)<p.d);
     for(const p of ps){const q=1-p.v/p.d;if(p.t==='o'){g.globalAlpha=q;g.strokeStyle='#fff4c4';g.lineWidth=16*q;g.beginPath();g.arc(p.x,p.y,30+p.r*(1-q*q*q),0,6.3);g.stroke();continue}
+      if(p.t==='b'){if(p.v<0)continue;const en=u=>[(1-u)*(1-u)*p.x+2*u*(1-u)*p.cx+u*u*p.a,(1-u)*(1-u)*p.y+2*u*(1-u)*p.cy+u*u*p.b],u=(1-q)*(1-q),[a,b]=en(u),[c,e]=en(Math.max(0,u-.09));g.globalAlpha=1;g.strokeStyle=p.c;g.lineCap='round';g.lineWidth=p.s;g.beginPath();g.moveTo(c,e);g.lineTo(a,b);g.stroke();continue}
       p.vx*=Math.pow(.965,k);p.vy=p.vy*Math.pow(.975,k)+p.g*k;p.x+=p.vx*k;p.y+=p.vy*k;g.globalAlpha=Math.min(1,q*2.2);
       if(p.t==='l'){g.strokeStyle=p.c;g.lineWidth=p.s*q+.6;g.lineCap='round';g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-p.vx*2.4,p.y-p.vy*2.4);g.stroke()}
       else{g.save();g.translate(p.x,p.y);g.rotate(p.w+p.v*.13);g.scale(1,Math.cos(p.w+p.v*.2));g.fillStyle=p.c;g.fillRect(-p.s,-p.s,p.s*2,p.s*2);g.restore()}}
     g.globalAlpha=1;if(ps.length)raf=requestAnimationFrame(dibuja)}
-  return {anima,vibra,golpe,chispas,confeti,limpia:()=>{ps=[]}};
+  return {anima,vibra,golpe,chispas,confeti,vuela,limpia:()=>{ps=[]}};
 }
 
 // h: lo que pone index.html → app, esc, aviso, confirmar, sesion(), entrar(), pid(), api(ruta,datos), publico(ruta), cara(pid,nombre) → {f,ini}, fotos(), decide() (aún se vota), enlace(código), leer(k), guardar(k,x)

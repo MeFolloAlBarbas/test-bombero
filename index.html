@@ -1824,7 +1824,7 @@ function opoTransicion(nombre,cambia){
 // Un marcador antiguo de Madrid sigue abriendo Madrid; uno de Toledo abre Toledo; uno de Asturias, Asturias.
 function syncOpoFromHash(h){
   const tol=opoDeHash(h);
-  const madrid=h===''||h==='inicio'||h==='hoy'||h==='tarjetas'||h==='ranking'||h==='comunidad'||h==='test'||h==='open'||h==='equipo'||h==='racha'||h==='cambios'||h==='manuales'||h==='admin'||h==='hacienda'||h==='historial'||h==='desempate'||h==='practica'||h.startsWith('dia-');
+  const madrid=h===''||h==='inicio'||h==='hoy'||h==='tarjetas'||h==='ranking'||h==='comunidad'||h==='test'||h==='open'||h==='equipo'||h==='cambios'||h==='manuales'||h==='admin'||h==='hacienda'||h==='historial'||h==='desempate'||h==='practica'||h.startsWith('dia-');
   const want=tol?tol:madrid?'madrid':OPOID;
   if(want!==OPOID){OPOID=want;try{localStorage.setItem(LS+'-'+OPO_KEY,want)}catch(e){}resetMonkey()}
 }
@@ -2718,9 +2718,9 @@ const haySesion=()=>!!(NAME&&lsGet('key')),deEvento=(ruta,letra,falla)=>({app,es
   enlace:c=>{const i=Date.now()<invFin&&invDato()?.codigo;return `https://mefollolaviga.es${ruta}?${letra}=${c}${i?'&i='+i:''}`},
   api:async(r,d,via)=>{for(let i=0;i<40&&!FS?.bound;i++)await new Promise(z=>setTimeout(z,500));return servidorApi(ruta+r,d,falla,via)},
   publico:async r=>{let x;try{x=await apiFetch(ruta+r,{cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}const j=await x.json().catch(()=>({}));if(!x.ok)throw Object.assign(new Error(j.error||falla),{estado:x.status});return j}});
-async function equipoPantalla(){run=null;homeBtn.hidden=true;
+async function equipoPantalla(){run=null;homeBtn.hidden=true;   // «??=»: al abrir la web aquí se pinta dos veces seguidas y solo puede haber una
   if(!EQ){if(!app.querySelector('.esq'))app.innerHTML=esq('Abriendo el equipo…');
-    try{const m=await traeEq();EQ=m.crear({...deEvento('/equipo','c','Los equipos no responden ahora.'),decide:()=>madrid().key<=Dia.VOTO_FIN})}
+    try{const m=await traeEq();EQ??=m.crear({...deEvento('/equipo','c','Los equipos no responden ahora.'),decide:()=>madrid().key<=Dia.VOTO_FIN})}
     catch(e){if(location.hash==='#equipo'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir el equipo.</p><button type="button" class="go" id="eqOtra">Volver a intentarlo</button>';document.getElementById('eqOtra').onclick=equipoPantalla}return}}
   if(haySesion()&&Date.now()<invFin&&!invDato())traeInv().catch(()=>{});   // quien entre por el enlace del equipo también cuenta en «Invita y gana»
   if(location.hash==='#equipo')EQ.abrir()}
@@ -2728,12 +2728,13 @@ async function equipoPantalla(){run=null;homeBtn.hidden=true;
 function equipoFila(){const n=eqDato()?.gente.length||0;if(OPOID!=='madrid'||n===3||!n&&!(votHay()&&votDato()?.v===1))return '';
   return `<a class="vot-eq" href="#equipo"><svg viewBox="0 0 24 24" aria-hidden="true">${['M12 12 4.2 16.5A9 9 0 0 1 12 3Z','M12 12V3a9 9 0 0 1 7.8 13.5Z','M12 12l7.8 4.5a9 9 0 0 1-15.6 0Z'].map((d,i)=>`<path d="${d}"${i<n?' class="si"':''}/>`).join('')}</svg>${['Crea tu equipo','Te faltan dos','Os falta uno'][n]}</a>`}
 // ===== Racha compartida (Pedro, 25/12): dos personas, una pregunta al día cada una. Pantalla en racha-pantalla.js; servidor en servidor/src/rachas.js. =====
-let RD=null,rdVa=null,rdT=0;const rdDato=()=>{const d=eqLee('rd');return d&&d.pid===PID?d:null},heHecho=()=>Object.keys(S.daily[madrid().key]||{}).length>0;
+let RD=null,rdVa=null,rdT=0;const rdDato=()=>{const d=eqLee('rd');return d&&d.pid===PID?d:null},heHecho=()=>{const k=madrid().key,b=eqLee('bcm-hoy');return Object.keys(S.daily[k]||{}).length>0||b?.pid===PID&&b.d?.hoy===k&&Object.keys(b.d.e||{}).length>0},   // en la oposición que sea
+  rdDescansa=()=>{const k=madrid().key,d=rdDato();return dow(k)===0||d?.hoy===k&&!!d.descansa},conHoy=()=>OPOID==='madrid'||OPOID==='bcm';
 const traeRd=()=>rdVa||=import('./racha-pantalla.js?v='+APPV).catch(e=>{rdVa=null;throw e});
 addEventListener('pointerover',e=>{if(e.target.closest?.('a[href="#racha"]'))traeRd().catch(()=>{})},{passive:true});
 async function rachaPantalla(){run=null;homeBtn.hidden=true;
   if(!RD){if(!app.querySelector('.esq'))app.innerHTML=esq('Abriendo la racha…');
-    try{const m=await traeRd(),h=deEvento('/racha','r','Las rachas no responden ahora.');RD=m.crear({...h,nombre:()=>NAME,hoy:()=>madrid().key,descansa:()=>{const k=madrid().key;return dow(k)===0||!hasDay(k)},abierta:()=>madrid().hour>=9,yo:heHecho,cambia:()=>{rdT=Date.now()},
+    try{const m=await traeRd(),h=deEvento('/racha','r','Las rachas no responden ahora.');RD??=m.crear({...h,nombre:()=>NAME,hoy:()=>madrid().key,descansa:rdDescansa,inicio:()=>oposicion().inicio,varias:()=>!opoOculta('bcm'),abierta:()=>madrid().hour>=9,yo:heHecho,cambia:()=>{rdT=Date.now()},
       // El toque pasa por la función de Firebase, que manda el aviso al móvil; si no contesta, va directo al servidor y se ve al abrir la web.
       api:(r,d)=>r==='/toque'?h.api(r,d,'/api').catch(()=>h.api(r,d)):h.api(r,d)})}
     catch(e){if(location.hash==='#racha'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir la racha.</p><button type="button" class="go" id="rdOtra">Volver a intentarlo</button>';document.getElementById('rdOtra').onclick=rachaPantalla}return}}
@@ -2750,9 +2751,9 @@ function rachaIcono(){return '';/* fuera de Hoy mientras se arregla (Pedro, 25/1
     ${r?`<g class="n"><rect x="${45-w}" y="35.5" width="${w}" height="13.500" rx="6.500" stroke="var(--bg)" stroke-width="1.800"/><text x="${45-w/2}" y="46.300">${num}</text></g>`:''}${r?.me?'<circle class="av" cx="38" cy="14" r="5"/>':''}</svg></a>`}
 function pintaRacha(){const e=document.getElementById('bRd');if(e)e.outerHTML=rachaIcono()}
 // Cada 5 minutos como mucho, y a quien no tiene ninguna, una vez al día.
-async function miraRacha(){const d=rdDato();if(OPOID!=='madrid'||Date.now()-rdT<3e5||d&&!d.rachas.length&&d.hoy===madrid().key)return;rdT=Date.now();
+async function miraRacha(){const d=rdDato();if(!conHoy()||!haySesion()||Date.now()-rdT<3e5||d&&!d.rachas.length&&d.hoy===madrid().key)return;rdT=Date.now();
   for(let i=0;i<40&&!FS?.bound;i++)await new Promise(r=>setTimeout(r,500));
-  try{const r=await servidorApi('/racha',null,'');lsSet('rd',JSON.stringify({pid:PID,hoy:r.hoy,rachas:r.rachas,celebra:rdDato()?.celebra||{}}));if(r.rachas.length)await fotos(undefined,!FOTOS.t)}catch(e){if(!rdDato())rdT=0;return}pintaRacha()}
+  try{const r=await servidorApi('/racha',null,'');lsSet('rd',JSON.stringify({pid:PID,hoy:r.hoy,descansa:r.descansa,rachas:r.rachas,celebra:rdDato()?.celebra||{}}));if(r.rachas.length)await fotos(undefined,!FOTOS.t)}catch(e){if(!rdDato())rdT=0;return}pintaRacha()}
 // La mascota de las tarjetas de Hoy: dos posturas, como en las puertas de Monkey (24/12).
 const escena=n=>`<span class="ic" aria-hidden="true">${['a','b'].map(p=>`<img class="${p}" src="img/hoy-${n}-${p}.webp?v=1" alt="" width="742" height="343" decoding="async">`).join('')}</span>`;
 // En Hoy, siempre: el próximo Open (Pedro, 18/12: «debería empezar a verse desde ya»); el mismo día, que está abierto; la semana después, sus resultados.
@@ -3127,9 +3128,9 @@ function bcmPortadaInv(){const {key,hour}=madrid(),{e,ids,antes}=HB.d,P=antes?[]
 function bcmPortada(){if(invitado())return bcmPortadaInv();const {key,hour}=madrid(),{ids,e}=HB.d,P=bcmPend(),n=P.length,du=`<div id="hoyR">${DUELOS[dueloClave()]?.tarjeta()||bcmFila()}</div>`;HB.q=false;
   if(n){app.innerHTML=`<div class="start"><p>Tienes <b>${n} pregunta${n>1?'s':''}</b> pendiente${n>1?'s':''}</p><button class="go go2" id="bGo">Comenzar</button></div>${du}${avisoUnico()}${SUGERIR}`;bindPush();document.getElementById('bGo').onclick=()=>bcmPregunta(P[0])}
   else{const nxt=ids.length?HOURS.find(h=>h>hour):0;CDF=nxt?parse(key)+nxt*36e5:proxMs(key,hour,0,dow(key)===0);const r=CDF-madridMs();
-    app.innerHTML=`<div id="homeW" style="display:flex;flex-direction:column"><div><div class="cd"><p>Próxima pregunta en</p><b id="cdN" class="${r>=36e5?'lg':''}" role="timer">${fmtCuenta(r)}</b></div>${ids.length?`<div class="tiraw"><ol class="tira" style="--n:12" aria-label="Preguntas de hoy">${HOURS.map(h=>{const q=e[h]&&bcmQ(h);
+    app.innerHTML=`<div id="homeW" style="display:flex;flex-direction:column"><div><div class="cd"><p>Próxima pregunta en</p><b id="cdN" class="${r>=36e5?'lg':''}" role="timer">${fmtCuenta(r)}</b>${rachaIcono()}</div>${ids.length?`<div class="tiraw"><ol class="tira" style="--n:12" aria-label="Preguntas de hoy">${HOURS.map(h=>{const q=e[h]&&bcmQ(h);
       return `<li class="${q?Dia.resultado(e[h],q).clase:h===nxt?'sig':'fu'}">${q?`<button type="button" data-h="${h}" aria-label="Pregunta de las ${h}:00"><i></i></button>`:'<i></i>'}${h}</li>`}).join('')}</ol></div>`:''}${notaHtml(HB.d.sem,HB.d.sem?.max)}<div class="hoy-n"><a class="cambios" href="#bcm/manuales" style="grid-column:1/-1"><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small>${escena('temario')}</a></div>${du}<div id="dsp"></div>${avisoUnico()}${SUGERIR}</div></div>`;
-    bindPush();
+    bindPush();miraRacha();
     app.querySelectorAll('.tira [data-h]').forEach(b=>b.onclick=()=>bcmVer(+b.dataset.h));cuentaTick();encajarHome();bcmDsp()}
   document.getElementById('bSug').onclick=sugerir;ponDuelo()}
 function bcmVer(h){const q=bcmQ(h),e=HB.d.e[h],a=e.wa??e.a;hoja(`Pregunta de las ${h}:00`,el=>{el.innerHTML=`<div class="qhead2" style="padding-right:48px"><p class="meta">${h}:00 · ${esc(q.t)}</p>${invitado()?'':bcmBm(q.id)}</div><p class="enun">${esc(q.q)}</p><div style="display:grid;gap:8px;margin-bottom:12px">${q.o.map((t,o)=>`<div class="op rv ${o===q.c?'okc':o===a?'koc':''}" data-o="${o}"><span class="ot">${esc(t)}${o===a?tuError(q,o):''}</span></div>`).join('')}</div>${a===null?'<p class="note">La dejaste en blanco.</p>':e.wa!=null?'<p class="note">Te salvó el escudo.</p>':''}${explCorta(q,a,true)}`;pintaVotos(el.querySelectorAll('.op.rv'),q.votos)})}

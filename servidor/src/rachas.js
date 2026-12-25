@@ -1,5 +1,5 @@
-// Racha compartida (Pedro, 25/12/2026): dos personas mantienen la misma. Cuenta el día en que las dos responden al menos una pregunta de Hoy; si una falla, vuelve a cero.
-// Los domingos y los días sin preguntas no cuentan. La racha de cada uno (todas las del día) es otra y no cambia.
+// Racha compartida (Pedro, 25/12/2026): dos personas mantienen la misma. Cuenta el día en que las dos responden al menos una pregunta de Hoy, cada una de la oposición que quiera (Pedro, 25/12, 17:54); si una falla, vuelve a cero.
+// Los domingos y los días sin preguntas en el Ayuntamiento no cuentan, para nadie. La racha de cada uno (todas las del día) es otra y no cambia.
 // GET /racha?yo= → {rachas} · GET /racha/ver?c=CÓDIGO: quién invita, también sin cuenta · POST /racha/crear · /unirse {c} · /dejar {c} · /toque {c}
 // El aviso al móvil del toque lo manda functions/index.js, por donde pasa la petición: aquí solo se dice a quién (`aviso`).
 import '../../dia.js';
@@ -23,15 +23,17 @@ export async function atenderRacha(req, env, { fecha, ahora, responder }) {
     const { pid } = await quien(req, env, post ? b.yo : url.searchParams.get('yo'), ahora);
     const mias = async () => (await db.prepare(`SELECT codigo, a, b, n, dia, ta, tb, ${nombre('a')} AS na, ${nombre('b')} AS nb FROM rachas WHERE a = ?1 OR b = ?1 ORDER BY t, codigo`).bind(pid).all()).results;
     // n y dia: los días seguidos hasta `dia`, ya cerrado. Se ponen al día al mirarlos, leyendo solo lo que ha pasado desde entonces.
+    let descansa = false;   // hoy no cuenta
     async function lista() {
-      const L = await mias(), P = L.filter(r => r.b), hecho = new Set(), planes = new Set();
+      const L = await mias(), P = L.filter(r => r.b), hecho = new Set(), desde = P.reduce((m, r) => r.dia < m ? r.dia : m, antes(fecha));
+      const planes = new Set((await db.prepare('SELECT fecha FROM plan WHERE fecha > ?1 AND fecha <= ?2').bind(desde, fecha).all()).results.map(x => x.fecha).filter(d => Dia.dow(d) !== 0));
       if (P.length) {
-        const desde = P.reduce((m, r) => r.dia < m ? r.dia : m, fecha);
-        const [r, p] = await Promise.all([db.prepare('SELECT DISTINCT pid, dia FROM dia_resp WHERE pid IN (SELECT value FROM json_each(?1)) AND dia > ?2').bind(JSON.stringify([...new Set(P.flatMap(r => [r.a, r.b]))]), desde).all(),
-          db.prepare('SELECT fecha FROM plan WHERE fecha > ?1 AND fecha <= ?2').bind(desde, fecha).all()]);
-        for (const x of r.results) hecho.add(x.pid + ' ' + x.dia);
-        for (const x of p.results) if (Dia.dow(x.fecha) !== 0) planes.add(x.fecha);
+        const quienes = JSON.stringify([...new Set(P.flatMap(r => [r.a, r.b]))]);
+        const [r, c] = await Promise.all([db.prepare('SELECT DISTINCT pid, dia FROM dia_resp WHERE pid IN (SELECT value FROM json_each(?1)) AND dia > ?2').bind(quienes, desde).all(),
+          db.prepare('SELECT DISTINCT pid, dia FROM bcm_dia_resp WHERE dia IN (SELECT value FROM json_each(?1)) AND pid IN (SELECT value FROM json_each(?2))').bind(JSON.stringify([...planes]), quienes).all()]);
+        for (const x of [...r.results, ...c.results]) hecho.add(x.pid + ' ' + x.dia);
       }
+      descansa = !planes.has(fecha);
       const ayer = antes(fecha), dias = [...planes].filter(d => d < fecha).sort(), sql = [];
       for (const r of P) {
         if (r.dia >= ayer) continue;
@@ -46,7 +48,7 @@ export async function atenderRacha(req, env, { fecha, ahora, responder }) {
         return { codigo: r.codigo, otro: { pid: otro, nombre: soyA ? r.nb : r.na }, n: r.n + (yo && el ? 1 : 0), yo, el, toque: (soyA ? r.ta : r.tb) === fecha, me: (soyA ? r.tb : r.ta) === fecha };
       });
     }
-    const da = async mas => responder({ hoy: fecha, rachas: await lista(), ...mas });
+    const da = async mas => { const rachas = await lista(); return responder({ hoy: fecha, descansa, rachas, ...mas }); };
     if (!post && ruta === '') return da();
     const lleno = `(SELECT COUNT(*) FROM rachas WHERE a = ?2) + (SELECT COUNT(*) FROM rachas WHERE b = ?2) < ${MAXIMO}`;
     if (post && ruta === '/crear') {
@@ -71,7 +73,7 @@ export async function atenderRacha(req, env, { fecha, ahora, responder }) {
       const x = (await lista()).find(y => y.codigo === r.codigo);
       if (!x.otro) throw new Fallo(409, 'Aún no ha entrado nadie.');
       if (x.el || x.toque) return da();   // ya ha respondido, o ya se le avisó hoy: nada que mandar
-      if (Dia.dow(fecha) === 0 || !await db.prepare('SELECT 1 AS si FROM plan WHERE fecha = ?1').bind(fecha).first()) throw new Fallo(409, 'Hoy no hay preguntas.');
+      if (descansa) throw new Fallo(409, 'Hoy no hay preguntas.');
       const k = r.a === pid ? 'ta' : 'tb', u = await db.prepare(`UPDATE rachas SET ${k} = ?2 WHERE codigo = ?1 AND ${k} IS NOT ?2`).bind(r.codigo, fecha).run();
       const de = await db.prepare(`SELECT ${nombre('?1')} AS n`).bind(pid).first();
       return da((u.meta?.changes ?? u.changes) ? { aviso: { para: x.otro.pid, de: de.n } } : {});
