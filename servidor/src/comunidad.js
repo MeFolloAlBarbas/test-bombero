@@ -14,9 +14,10 @@ const limpio = v => (typeof v === 'string' ? v : '').replace(/\s+/g, ' ').trim()
 export function validar(b, n = 3) {
   const p = { tema: limpio(b.tema), q: limpio(b.q), o: Array.isArray(b.o) ? b.o.map(limpio) : [], c: b.c, porque: limpio(b.porque), ojo: limpio(b.ojo) };
   if (p.q.length < 10) throw new Fallo(400, 'Escribe la pregunta completa.');
-  if (p.o.length !== n || p.o.some(x => !x)) throw new Fallo(400, `Faltan respuestas: tienen que ser ${n === 4 ? 'cuatro' : 'tres'}.`);
-  if (new Set(p.o.map(x => x.toLowerCase())).size !== n) throw new Fallo(400, 'Hay dos respuestas iguales.');
-  if (!Number.isInteger(p.c) || p.c < 0 || p.c >= n) throw new Fallo(400, 'Marca cuál es la correcta.');
+  // En la del Ayuntamiento valen también dos (Pedro, 25/12).
+  if (!(n === 4 ? [4] : [2, 3]).includes(p.o.length) || p.o.some(x => !x)) throw new Fallo(400, `Faltan respuestas: tienen que ser ${n === 4 ? 'cuatro' : 'dos o tres'}.`);
+  if (new Set(p.o.map(x => x.toLowerCase())).size !== p.o.length) throw new Fallo(400, 'Hay dos respuestas iguales.');
+  if (!Number.isInteger(p.c) || p.c < 0 || p.c >= p.o.length) throw new Fallo(400, 'Marca cuál es la correcta.');
   if (p.porque.length < 10) throw new Fallo(400, 'Explica por qué es la correcta.');
   if (!p.tema || p.tema.length > 80) throw new Fallo(400, 'Elige el tema.');
   if (p.q.length > TOPES.q || p.o.some(x => x.length > TOPES.o) || p.porque.length > TOPES.porque || p.ojo.length > TOPES.ojo) throw new Fallo(400, 'Algún texto es demasiado largo.');
@@ -67,7 +68,7 @@ export async function atenderComunidad(req, env, { fecha, ahora, responder }) {
     const f = await una(b.id); let x;   // x: sus puntos, si han cambiado
     if (ruta === '/responder') {
       if (f.pid === y.pid) throw new Fallo(403, 'Es tu pregunta.');
-      if (!Number.isInteger(b.o) || b.o < 0 || b.o >= N) throw new Fallo(400, 'Elige una respuesta.');
+      if (!Number.isInteger(b.o) || b.o < 0 || b.o >= JSON.parse(f.o).length) throw new Fallo(400, 'Elige una respuesta.');
       // La primera respuesta es la que vale.
       const [r] = await db.batch([db.prepare('INSERT INTO com_respuestas (id, pid, o) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING').bind(f.id, y.pid, b.o), db.prepare(RECUENTO).bind(f.id), db.prepare(CONTEO(N)).bind(f.id)]);
       if (bcm && b.o === f.c && r.meta?.changes) x = await suma(env.DB, y.pid, 10);

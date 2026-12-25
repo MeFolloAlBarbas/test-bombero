@@ -24,7 +24,7 @@ test('sin una sesión auténtica no se entra',async()=>{
 });
 let id;
 test('una por semana, con los datos completos',async()=>{
-  for(const mal of [{q:'corta'},{o:['a','b']},{o:['a','A','b']},{c:3},{porque:''},{tema:''},{q:'x'.repeat(161)}])assert.equal((await pide(1,'/publicar',{...P,...mal})).s,400);
+  for(const mal of [{q:'corta'},{o:['a']},{o:['a','']},{o:['a','A']},{o:['a','b'],c:2},{o:['a','b','c','d']},{o:['a','A','b']},{c:3},{porque:''},{tema:''},{q:'x'.repeat(161)}])assert.equal((await pide(1,'/publicar',{...P,...mal})).s,400);
   const r=await pide(1,'/publicar',P);assert.equal(r.s,200);id=r.pregunta.id;assert.equal(r.pregunta.n,'Marta');assert.equal(r.pregunta.suya,true);
   assert.equal((await pide(1,'/publicar',P)).s,409);assert.equal((await pide(1,'/publicar',{...P,q:'Otra pregunta distinta?'},{ahora:AHORA+SEMANA})).s,200,'la semana siguiente sí');
 });
@@ -69,6 +69,11 @@ test('el permiso de App Check de la persona llega a Firebase; sin él no se mand
   const r=await import('../servidor/src/persona.js');for(const [manda,espera] of [['permiso',['permiso','permiso','permiso','permiso']],[null,[undefined,undefined,undefined,undefined]]]){CHECKS.length=0;
     const h={authorization:'Bearer '+await sesion('u1',AHORA)};if(manda)h['x-firebase-appcheck']=manda;
     await r.quien(new Request('https://x/',{headers:h}),{DB:{prepare:()=>({bind:()=>({first:async()=>null,run:async()=>{}})})}},'p1',AHORA);assert.deepEqual(CHECKS,espera);}});
+test('con dos respuestas también vale',async()=>{const ahora=AHORA+3*SEMANA;
+  const r=await pide(1,'/publicar',{...P,o:['Constante','Variable'],c:1},{ahora});assert.equal(r.s,200);const id=r.pregunta.id;assert.deepEqual(r.pregunta.elegidas,[0,0]);
+  assert.equal((await pide(2,'/responder',{id,o:2},{ahora})).s,400,'no hay tercera');const x=(await pide(2,'/responder',{id,o:1},{ahora})).pregunta;assert.deepEqual([x.c,x.bien,x.elegidas],[1,1,[0,1]]);
+  assert.equal((await pide(1,'/editar',{id,porque:'Otra explicación.',ojo:''},{ahora})).s,200);assert.equal((await pide(1,'/borrar',{id},{ahora})).s,200);
+});
 test('el muro trae enteras esta semana y la pasada, y como poco las 50 últimas',async()=>{
   const mete=(sem,n)=>{for(let i=0;i<n;i++)sq.prepare("INSERT INTO com_preguntas (pid,sem,tema,q,o,c,porque,ojo,t) VALUES (?,?,'ACS','¿Pregunta inventada?','[\"a\",\"b\",\"c\"]',0,'Porque sí, claro.','',0)").run(sem+i,sem)};
   mete('2027-03-01',40);mete('2027-03-08',55);const mejor=sq.prepare("SELECT MIN(id) AS id FROM com_preguntas WHERE sem='2027-03-08'").get().id;sq.prepare('UPDATE com_preguntas SET si=9 WHERE id=?').run(mejor);mete('2027-03-15',58);
