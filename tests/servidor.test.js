@@ -51,3 +51,10 @@ test('/datos con correcciones: la base de datos las apunta sola y llegan a quien
   assert.deepEqual(await pide('?desde=2026-12-11&c=0'),[3,'BIEN21,P22'],'la 45 es de mañana y la 3 de un día pasado (va por /dia/mias): no salen');
   assert.deepEqual(await pide(''),[3,'BIEN21,P22'],'una web sin actualizar, igual');
 });
+
+test('freno: pasado el tope contesta 429 sin tocar la base de datos; cada sesión lleva su cuenta y /mazos y /salud quedan fuera',async()=>{
+  const n={},env={DB:{prepare(){throw new Error('no debe leer')}},FRENO:{limit:async({key})=>({success:(n[key]=(n[key]||0)+1)<=1})}};
+  const pide=(ruta,h)=>srv.fetch(new Request('https://x'+ruta,{headers:h}),env).then(r=>r.status),a={authorization:'Bearer a'},b={authorization:'Bearer b'},ip={'cf-connecting-ip':'1.2.3.4'};
+  assert.equal(await pide('/nada',a),404);assert.equal(await pide('/datos',a),429);assert.equal(await pide('/nada',b),404);assert.equal(await pide('/nada',ip),404);assert.equal(await pide('/nada',ip),429);
+  assert.equal(await pide('/salud',a),200);assert.notEqual(await pide('/mazos',a),429);
+});

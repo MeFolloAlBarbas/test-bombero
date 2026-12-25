@@ -77,6 +77,9 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cabeceras(req), 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type, authorization, x-firebase-appcheck', 'access-control-max-age': '86400' } });
     if (+req.headers.get('content-length') > 4e6) return json(req, { error: 'Demasiados datos.' }, 413);   // antes de leerlo: lo mayor que manda la web es una factura de 1,9 MB
     if (url.pathname === '/salud') return json(req, { ok: true, servicio: 'test-bombero-api', hora: new Date().toISOString() });
+    // Freno: 600 peticiones por minuto y sesión (sin sesión, por conexión), para que un programa no gaste la base de datos de todos. /mazos, aparte:
+    // el primer día baja muchas imágenes seguidas y ya tiene su tope diario. Si Cloudflare no lo da, se sigue sin él.
+    if (env.FRENO && !/^\/mazos(\/|$)/.test(url.pathname) && !(await env.FRENO.limit({ key: (req.headers.get('authorization') || req.headers.get('cf-connecting-ip') || '').slice(-64) })).success) return json(req, { error: 'Demasiadas peticiones seguidas. Prueba dentro de un minuto.' }, 429);
     if (url.pathname === '/datos' && req.method === 'GET') {
       return new Response(await datosDe(env, madrid(reloj()), reloj()), { headers: cabeceras(req) });
     }

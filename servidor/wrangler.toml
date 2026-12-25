@@ -11,6 +11,12 @@ BCM_ABIERTA = "no"
 [limits]
 cpu_ms = 1000
 
+# Freno de peticiones (25/12): lo mira src/index.js. Es aproximado y va por centro de datos de Cloudflare.
+[[ratelimits]]
+name = "FRENO"
+namespace_id = "1001"
+simple = { limit = 600, period = 60 }
+
 [[d1_databases]]
 binding = "DB"
 database_name = "test-bombero"
