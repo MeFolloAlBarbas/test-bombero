@@ -4,7 +4,7 @@
 //
 // cache: las listas en memoria y los ajustes. arbol: monkey/arbol.js. hoy(): el día de hoy. ampliada(): si se sigue estudiando en día de descanso.
 import { classifyCard, dayNumber, effectiveFactor, instantForDayStart, keyFromDayNumber, localDayKey } from './core.js?v=1';
-import { allocateDay, partesNuevas, repartirTecho } from './planner.js?v=1';
+import { allocateDay, nuevasDesdeLarga, partesNuevas, repartirTecho } from './planner.js?v=1';
 import { ajustesDelDia, cupo as cupoDelPlan, planFijo } from './plan.js?v=1';
 
 export function crearHoy({ cache, arbol, hoy, ampliada = () => false }) {
@@ -85,12 +85,13 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false }) {
   // «Uno detrás de otro»: orden de los mazos guardado en el plan, cada uno con su extensión; los que no estén, detrás.
   const enSerie = () => plan()?.modo === 'seguido';
   const ordenDelPlan = base => [...new Set([...plan().orden.flatMap(id => [id, arbol.extDe(id)?.id].filter(Boolean)), ...base])];
-  function reparte(cards, day, config) {
+  function reparte(cards, day, config, desdeLarga) {
     const conCupo = cupo(day) != null, orden = arbol.enOrden();
-    return allocateDay({ cards, day, config, deckLimits: conCupo ? {} : Object.fromEntries(cache.decks.map(x => [x.id, limiteDeMazo(x)])), deckPriority: enSerie() ? ordenDelPlan(orden) : orden, observedCosts: cache.observedCosts, proportionalNew: conCupo ? (enSerie() ? 'seq' : true) : false });
+    return allocateDay({ cards, day, config, deckLimits: conCupo ? {} : Object.fromEntries(cache.decks.map(x => [x.id, limiteDeMazo(x)])), deckPriority: enSerie() ? ordenDelPlan(orden) : orden, observedCosts: cache.observedCosts, proportionalNew: conCupo ? (enSerie() ? 'seq' : true) : false, desdeLarga });
   }
   function planDeHoy(dia) { const pd = mazos(dia); return reparte(cache.cards.filter(c => !arbol.esDemo(c) && (c.phase !== 'new' || !pd || pd.has(c.deckId)) && !c.conflict && !espera(c)), dia, ajustes(dia)); }
-  const repartirNuevas = (cartas, dia) => reparte(cartas, dia, cupo(dia) != null ? { ...cache.settings, globalNewLimit: null } : ajustes(dia)).tasks;
+  // listas: las nuevas ya preparadas, en su orden; con ellas se sabe cuántas van desde la última larga.
+  const repartirNuevas = (cartas, dia, listas) => reparte(cartas, dia, cupo(dia) != null ? { ...cache.settings, globalNewLimit: null } : ajustes(dia), nuevasDesdeLarga(cache.cards, listas)).tasks;
 
   // ----- Los números. Iguales en la biblioteca y al estudiar (2/12): azul = nuevas que tocan hoy; rojo = en aprendizaje que vencen hoy (incluidas las de
   // 15 min); verde = repasos que vencen hoy o atrasados. ids: los mazos que se cuentan. filtro(c): solo esas tarjetas. -----

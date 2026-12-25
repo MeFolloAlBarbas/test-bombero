@@ -15,7 +15,7 @@ import { classifyCard, createOperationId, deferTask, localDayKey, orderTaskQueue
 import { closePriorSessions, createDailySession, getAll, getOne, getTasksForSession, markIntroducedAtomic, pendientesDe, putOne, saveAnswerAtomic } from './storage.js?v=1';
 import { estimateObservedCosts } from './planner.js?v=1';
 import { faltaTexto } from './plataforma.js?v=1';
-import { tieneLarga } from './larga.js?v=1';
+import { antesDeLarga, tieneLarga } from './larga.js?v=1';
 
 // Con «todas las nuevas» no se crean miles de tareas de golpe: se van añadiendo de tanda en tanda (los contadores muestran todas).
 export const TANDA_NUEVAS = 40;
@@ -134,7 +134,8 @@ export function crearSesion({ cache, base, reglas }) {
     if (caben <= 0) return false;
     const libres = nuevasLibres(todas);
     if (!libres.length) return false;
-    const nuevas = reglas.repartirNuevas(libres, dia).filter(t => t.kind === 'new').slice(0, caben), ahora = Date.now();
+    const listas = todas.filter(t => t.status === 'pending' && t.kind === 'new' && dentro(t)).sort((a, b) => a.order - b.order).map(t => enMemoria(t.cardId)).filter(Boolean);
+    const nuevas = reglas.repartirNuevas(libres, dia, listas).filter(t => t.kind === 'new').slice(0, caben), ahora = Date.now();
     let order = trasLaUltima(todas);
     await escribe(nuevas.map(t => ({ ...t, sourceTaskId: t.id, id: `${fila.id}:${t.cardId}:${t.dueAt || t.dueDay || 'new'}`, sessionId: fila.id, day: dia, status: 'pending', order: order++, createdAt: ahora })));
     return nuevas.length > 0;
@@ -165,6 +166,11 @@ export function crearSesion({ cache, base, reglas }) {
   // van: las que no son largas respondidas hoy desde la última larga.
   function reparte(cola, van, carta, hoy) {
     const base = alterna(cola), larga = t => tieneLarga(carta(t.cardId)), roja = t => classifyCard(carta(t.cardId), hoy) === 'learning';
+    // Una nueva larga espera a que hayan salido las normales que le tocan delante, si queda alguna (Pedro, 25/12: «me están saliendo muchas en las nuevas»).
+    if (base?.kind === 'new' && larga(base)) {
+      const nuevas = cola.filter(t => t.kind === 'new'), normales = nuevas.filter(t => !larga(t));
+      return van < antesDeLarga(normales.length, nuevas.length - normales.length, van) && normales[0] || base;
+    }
     if (!base || !roja(base)) return base;
     const rojas = cola.filter(roja), largas = rojas.filter(larga); if (!largas.length) return base;
     if (van < Math.max(1, Math.floor((rojas.length - largas.length + van) / largas.length))) return larga(base) ? alterna(rojas.filter(t => !larga(t))) || alterna(cola.filter(t => !larga(t))) || base : base;
