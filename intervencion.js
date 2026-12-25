@@ -33,16 +33,17 @@ export async function abrir(h){
     $('#ops').innerHTML=p.o.map((t,k)=>`<button type="button" class="op" data-o="${k}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="sr">${L[k]}. </span><span class="ot">${esc(t)}</span></button>`).join('');
     $('#nav').innerHTML=p.n?'':'<button type="button" class="btn sec" id="blank">Dejar en blanco</button>';if(!p.n)$('#blank').onclick=h.blanco;
     for(const b of app.querySelectorAll('#ops .op'))b.onclick=()=>contesta(p,+b.dataset.o);
-    app.inert=true;setTimeout(()=>{app.inert=false},400);scrollTo(0,0)}   // un segundo toque en «Seguir» no puede caer en una opción
+    app.inert=true;setTimeout(()=>{app.inert=false},400);scrollTo(0,0)}   // un segundo toque en «Siguiente decisión» no puede caer en una opción
   async function contesta(p,o){const B=[...app.querySelectorAll('#ops .op,#blank')];B.forEach(b=>b.disabled=true);B[o].classList.add('va');
     const r=await pide({n:p.n,o});if(r?.e&&!r.sig)h.guarda(r.e,r.sol);   // en el móvil, al acabar las cuatro: antes, la mudanza a mefollolaviga.es lo sacaría a medias
     if(!h.sigue())return;B[o].classList.remove('va');
     if(!r){B.forEach(b=>b.disabled=false);return}
     if(r.ya)return h.ya(r);
     const x=r.hecha;bien=r.bien;barra(p.n);pon(x.dib);previo(antes);
+    if(x.o!==o){h.aviso(`Ya habías elegido la ${L[x.o]}`);o=x.o}   // la guardó el servidor, pero no llegó la respuesta
     B.slice(0,3).forEach((b,k)=>{if(k===x.c)h.pinta(b,'ok');else if(k===o){h.pinta(b,'ko');b.querySelector('.ot').insertAdjacentHTML('beforeend',`<span class="mia">${esc(x.x[k])}</span>`)}else b.style.setProperty('opacity','.5','important')});
     $('#after').innerHTML=`<p class="itv-y">${esc(x.y)}</p><p class="itv-f">Fuente: ${esc(x.f)}</p>`;
-    $('#nav').innerHTML=`<button type="button" class="btn" id="nx">${r.sig?'Seguir':'Ver el resultado'}</button>`;$('#nx').onclick=()=>r.sig?pregunta(r.sig):fin();scrollTo({top:0,behavior:'instant'});$('#nx').focus({preventScroll:true})}
+    $('#nav').innerHTML=`<button type="button" class="btn" id="nx">${r.sig?`Siguiente decisión (${r.sig.n+1} de 4)`:'Ver el resultado'}</button>`;$('#nx').onclick=()=>r.sig?pregunta(r.sig):fin();scrollTo({top:0,behavior:'instant'});$('#nx').focus({preventScroll:true})}
   function fin(){const ok=bien.every(Boolean);D.className='itv-d';A.innerHTML='';for(const s of['#ivH','#ops','#after'])$(s).innerHTML='';
     $('#ivT').innerHTML=h.resultado(ok);$('#nav').innerHTML=`<button type="button" class="btn" id="nx">${h.acaba()}</button>`;$('#nx').onclick=h.sale;scrollTo(0,0)}
   $('#ivT').innerHTML='<p class="empty">Cargando…</p>';

@@ -145,7 +145,7 @@ test('intervención de las 20:00: paso a paso, un fallo la cierra y la solución
   await paso(4,{},{ahora:AHORA,est:403});await paso(4,{n:0,o:3},{est:400});
   let r=await paso(4,{});assert.deepEqual([r.sig.n,r.sig.a,r.sig.dib.s,'c' in r.sig,'hecha' in r],[0,'A0','E0',false,false]);
   r=await paso(4,{n:0,o:1});assert.deepEqual([r.hecha.c,r.hecha.dib.s,r.sig.n,r.sig.dib.s,r.e,r.bien],[1,'E2',1,'E4',undefined,[true]]);
-  await paso(4,{n:0,o:2},{est:409});await pide(4,'/responder',{dia:HOY,hora:20,o:null},{ahora:A20,est:409});
+  r=await paso(4,{n:0,o:2});assert.deepEqual([r.hecha.o,r.hecha.dib.s,r.sig.n,r.bien],[1,'E2',1,[true]],'si la respuesta se perdió, al repetir vale la guardada y se sigue');await paso(4,{n:2,o:2},{est:409});await pide(4,'/responder',{dia:HOY,hora:20,o:null},{ahora:A20,est:409});
   await paso(4,{n:1,o:0});r=await paso(4,{});assert.equal(r.sig.n,2,'se retoma donde iba');
   await paso(4,{n:2,o:2});r=await paso(4,{n:3,o:1});assert.deepEqual([r.e.a,r.e.id,r.sol.c,r.sol.porque,r.sig,r.bien],[0,id,0,'LISTA',undefined,[true,true,true,true]]);
   assert.equal((await paso(4,{})).ya,true);
