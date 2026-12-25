@@ -87,6 +87,8 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
     }
     if (ruta === '/empezar') {
       if (!PRECIO[b.producto]) throw new Fallo(400, 'Elige qué quieres contratar.');
+      // Con la clave de prueba vale una tarjeta inventada y el acceso se abre igual: hasta tener la real, solo el administrador.
+      if (!/^[sr]k_live_/.test(env.STRIPE_SECRET || '') && !await esAdmin(y)) throw new Fallo(503, 'Los pagos aún no están abiertos.');
       if (esBcm(b.producto) && !bcmAbierta(env) && !await esAdmin(y)) throw new Fallo(503, 'Ese producto no está a la venta ahora.');
       if (b.acepto !== true) throw new Fallo(400, 'Marca la casilla para empezar ya.');
       // Solo perfiles protegidos con Google: un PIN de 4 cifras se puede adivinar y alguien se quedaría con lo que otro ha pagado.

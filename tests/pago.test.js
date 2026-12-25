@@ -10,7 +10,7 @@ const AHORA = Date.UTC(2026, 11, 18, 11), SECRETO = 'whsec_prueba';
 const sq = new DatabaseSync(':memory:'); sq.exec(fs.readFileSync(new URL('../servidor/schema.sql', import.meta.url), 'utf8'));
 const num = (s, a) => Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(m => m[1]))].map(n => [`?${n}`, a[n - 1]]));
 const prep = s => ({ s, a: [], bind(...a) { return { ...this, a }; }, _() { return sq.prepare(this.s); }, async all() { return { results: this._().all(num(this.s, this.a)) }; }, async first() { return this._().get(num(this.s, this.a)) ?? null; }, async run() { return this._().run(num(this.s, this.a)); } });
-const env = { DB: { prepare: prep, async batch(L) { for (const x of L) await x.run(); } }, STRIPE_SECRET: 'sk_test_x', STRIPE_WEBHOOK_SECRET: SECRETO };
+const env = { DB: { prepare: prep, async batch(L) { for (const x of L) await x.run(); } }, STRIPE_SECRET: 'sk_live_x', STRIPE_WEBHOOK_SECRET: SECRETO };
 
 // Firebase simulado: u1 tiene el perfil protegido con Google; u2 no.
 const par = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
@@ -147,4 +147,13 @@ test('cada oposición se paga aparte: contratar una no abre la otra, y desistir 
   assert.equal((await pide(1, '/desistir', { opo: 'bcm' })).canceladas, 1); assert.deepEqual(borradas, ['sub_b']); assert.deepEqual(await tiene(), ['mazos', 'test']);
   await pide(1, '/desistir', {}); assert.deepEqual(borradas, ['sub_b', 'sub_m']); assert.deepEqual(await tiene(), []);
   globalThis.fetch = antes; delete env.BCM_ABIERTA;
+});
+
+test('con la clave de prueba de Stripe solo empieza el administrador: una tarjeta de prueba no puede abrir el acceso a nadie más', async () => {
+  const antes = env.STRIPE_SECRET; env.STRIPE_SECRET = 'sk_test_x'; FB['duenos/p3'] = { uid: 'u3' }; FB['devices/u3'] = { pid: 'p3', key: 'k3' }; FB['perfiles/k3'] = { pid: 'p3', nombre: 'N3' };
+  try {
+    const n = aStripe.length;
+    assert.equal((await pide(3, '/empezar', { producto: 'test', acepto: true })).estado, 503); assert.equal(aStripe.length, n, 'no se llega a pedir nada a Stripe');
+    FB['admins/u3'] = { pid: 'p3' }; assert.equal((await pide(3, '/empezar', { producto: 'test', acepto: true })).estado, 200);
+  } finally { env.STRIPE_SECRET = antes; for (const k of ['duenos/p3', 'devices/u3', 'perfiles/k3', 'admins/u3']) delete FB[k]; }
 });
