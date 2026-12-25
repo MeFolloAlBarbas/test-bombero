@@ -270,6 +270,9 @@ summary{cursor:pointer}
 .dsp .top .box b{color:var(--ink)}.dsp .op{min-height:60px;touch-action:manipulation;transition:none}@media(hover:none){.dsp .op:hover:not(:disabled){border-color:var(--line)}}.dsp kbd{display:none;flex:none;font:600 13px/1 var(--bt);color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
 .dsp .tecl{display:none}@media(hover:hover) and (pointer:fine){.dsp kbd{display:inline-block}.dsp .tecl{display:block}}
 .dsp .hero{text-align:center;margin:4px 0 10px;line-height:1}.dsp .hero b{display:block;font-size:76px;color:var(--nvac)}.dsp .hero span{font-size:15px;color:var(--mut);text-transform:uppercase;letter-spacing:.12em}
+/* El de la Comunidad de Madrid: figuras sobre blanco, también en oscuro, y cuatro botones grandes */
+.dsp .pq{min-height:0;justify-content:center;margin:4px 0 8px;font-size:21px}.dsp .pf-im{display:grid;place-items:center;height:96px;margin:0 0 12px;border-radius:12px}.dsp .pf-im:not(:empty){background:#fff;border:1px solid var(--line)}.pf-im svg{display:block;height:78px;max-width:94%}
+.dsp .pf-op{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dsp .pf-op .op{display:grid;place-items:center;min-height:112px;margin:0;padding:8px;background:#fff;color:#17324d}.pf-op svg{display:block;width:88px;height:88px}.pf-op b{font:700 44px/1 var(--bt)}.dsp .pf-op .okc{border-color:var(--okl);box-shadow:inset 0 0 0 4px var(--okl)}.dsp .pf-op .koc{border-color:var(--kol);box-shadow:inset 0 0 0 4px var(--kol)}
 .dsp .regla{text-align:center;font-size:16px;line-height:1.5;margin:18px 0 0;text-wrap:balance}
 .dsp .go{width:100%;font-size:28px;padding:14px;margin-top:14px}.dsp .fin{text-align:center}.dsp .fin .pts{font-size:64px;margin:0;color:var(--nvac)}
 .dsp .intento{font-size:13px;color:var(--mut);text-align:center;margin:10px 0 0}
@@ -3057,7 +3060,7 @@ async function bcmDsp(){const m=RANKING.abierto();if(!m||!FS?.bound||invitado())
   el.innerHTML=`<div class="dspc"><h3>Desempate</h3>${bcmEmpate(E)}${mia?.fin?'':`<button class="go" id="bDsp">${mia?'SEGUIR':'JUGAR'}</button>`}</div>`;const b=document.getElementById('bDsp');if(b)b.onclick=()=>go('bcm/desempate');encajarHome()}
 async function bcmDesempate(){run=null;homeBtn.hidden=true;const sigue=()=>location.hash==='#bcm/desempate';if(app.querySelector('.dsp[data-va]'))return;app.innerHTML=esq('Cargando…');
   if(!FS?.bound){if(syncNote)app.innerHTML='<p class="empty" role="alert">El desempate necesita conexión.</p>';return}   // al terminar de conectar se vuelve a pintar
-  let m;try{[m]=await Promise.all([import('./desempate-bcm.js?v='+APPV),cssTest()])}catch(e){if(sigue())app.innerHTML='<p class="empty" role="alert">No se ha podido abrir. Comprueba tu conexión.</p>';return}
+  let m;try{m=await import('./desempate-bcm.js?v='+APPV)}catch(e){if(sigue())app.innerHTML='<p class="empty" role="alert">No se ha podido abrir. Comprueba tu conexión.</p>';return}
   if(!sigue()||app.querySelector('.dsp'))return;const mia=RKB.d?.filas.find(f=>f.id===PID)?.w[RANKING.abierto()]?.des;
   m.abrir({app,esc,aviso,sigue,empezado:!!mia,api:(r,d)=>diaApi('/desempate'+r,{opo:'bcm',...d}),salir:()=>go('bcm/hoy'),resultado:async()=>{RKB.t=0;const E=Ranking.empatados(await bcmFilas(),RANKING.abierto(),PID);return E?bcmEmpate(E):''}})}
 // Su Repaso: solo lo que guarda cada uno. Las erratas, los parecidos y las normas son del temario del Ayuntamiento.
