@@ -418,3 +418,7 @@ button.terr-op:hover{border-color:var(--nvac)}
 .terr.foco[data-capa=parque] .mun.ok{fill:color-mix(in srgb,var(--tr-ok) 66%,var(--card))!important}
 /* Móvil tumbado: las opciones, de dos en dos, y lo que no quepa se desplaza en su panel, nunca la página */
 @media(max-width:999px) and (orientation:landscape) and (max-height:520px){.terr .terr-card[data-modo=test]{overflow-y:auto;padding:8px}.terr-card[data-modo=test] .terr-res-b{flex:none;overflow:visible}.terr-card[data-modo=test] .terr-ops{grid-template-columns:1fr 1fr;gap:6px;margin:0 0 6px}.terr-card[data-modo=test] .terr-op{padding:9px 8px;font-size:13px;gap:6px;min-height:40px}.terr:has(.terr-card[data-modo=test]) .terr-rutabtn{display:none}}
+/* Picos en su punto: triángulo del mismo tamaño a cualquier zoom, solo cuando toca */
+.terr .l-pic{pointer-events:none}
+.terr .pic{display:none;fill:var(--ink);stroke:var(--surf);stroke-width:1.5px;transform:translate(var(--x),var(--y)) scale(var(--px,1))}
+.terr .pic:is(.on,.ok,.ko,.casi){display:inline}.terr .pic.casi{fill:#d69a2d}
