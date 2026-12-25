@@ -26,7 +26,7 @@ const respuestas = a => Array.isArray(a) && a.length === 90 + RESERVA && a.every
 async function examen(env, f, ahora) {
   const lee = () => env.DB.prepare('SELECT ids, anuladas FROM open_examenes WHERE fecha = ?1').bind(f).first();
   const x = await lee(); if (x) return x;
-  const { porTema } = await porTemaDe(env, f, ahora), ids = elegir({ tipo: 'sim', porTema }), usadas = new Set(ids);
+  const { porTema, nivel } = await porTemaDe(env, f, ahora), ids = elegir({ tipo: 'sim', porTema, nivel }), usadas = new Set(ids);
   const resto = TEMAS.flatMap(t => porTema.get(t) || []).filter(i => !usadas.has(i)).sort(() => Math.random() - 0.5).slice(0, RESERVA);
   if (ids.length + resto.length < 90 + RESERVA) throw new Fallo(503, 'No hay preguntas suficientes para el Open.');
   await env.DB.prepare('INSERT INTO open_examenes (fecha, ids) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(f, JSON.stringify(ids.concat(resto))).run();

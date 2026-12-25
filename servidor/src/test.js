@@ -25,7 +25,7 @@ let indice = {};
 export async function porTemaDe(env, fecha, ahora) {
   const clave = `${fecha}|${Math.floor(ahora / 18e5)}`;
   if (indice.clave === clave && indice.db === env.DB) return indice;
-  const [grupos, plan, apartados] = await Promise.all([env.DB.prepare('SELECT t, m, ids, esp, fuera FROM indice').all(), env.DB.prepare('SELECT fecha, ids FROM plan UNION ALL SELECT fecha, ids FROM bcm_plan').all(), env.DB.prepare('SELECT j FROM apartados').all()]);
+  const [grupos, plan, apartados, niveles] = await Promise.all([env.DB.prepare('SELECT t, m, ids, esp, fuera FROM indice').all(), env.DB.prepare('SELECT fecha, ids FROM plan UNION ALL SELECT fecha, ids FROM bcm_plan').all(), env.DB.prepare('SELECT j FROM apartados').all(), env.DB.prepare('SELECT k, j FROM niveles').all()]);
   const salida = new Set(), pendiente = new Set();
   for (const p of plan.results) for (const id of JSON.parse(p.ids)) (p.fecha < fecha ? salida : pendiente).add(id);
   const porTema = new Map(TEMAS.concat(EXAMENES.bcm.TEMAS, EXAMENES.psi.TEMAS).map(t => [t, []])), bcm = new Set(EXAMENES.bcm.TEMAS.concat(EXAMENES.psi.TEMAS)), tema = new Map(), libre = new Set(), vale = new Set(), ap = new Map();   // ap: pregunta → las de su mismo apartado del temario (el duelo) · vale: entra en el temario y no está guardada para un día de Hoy (la demo) · libre: se puede estudiar en Rápidas sin adelantar Hoy ni el desempate
@@ -40,7 +40,8 @@ export async function porTemaDe(env, fecha, ahora) {
     }
   }
   for (const x of apartados.results) for (const L of JSON.parse(x.j)) for (const id of L) ap.set(id, L);
-  return indice = { clave, db: env.DB, porTema, tema, libre, vale, ap, dado: new Set([...porTema.values()].flat()) };   // dado: las que Test puede dar
+  const nivel = new Map(niveles.results.flatMap(x => JSON.parse(x.j).map(id => [id, x.k])));   // clave o detalle; las demás, normales
+  return indice = { clave, db: env.DB, nivel, porTema, tema, libre, vale, ap, dado: new Set([...porTema.values()].flat()) };   // dado: las que Test puede dar
 }
 
 // Lo mismo sin las preguntas del Open de hoy, hasta que sale su ranking: con su número se podía pedir la solución aquí en mitad del examen.
@@ -149,13 +150,16 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       if (!sim && !CUANTAS(temas.length).includes(b.n)) throw new Fallo(400, 'Elige cuántas preguntas.');
       const n = sim ? examen.PREGUNTAS : b.n, [indice, v, { results: ultimas }] = await Promise.all([indiceDe(env, fecha, ahora), vistas(), db.prepare('SELECT dia, n, ids FROM test_tandas WHERE pid = ?1 AND (dia = ?2 OR id = (SELECT MAX(id) FROM test_tandas WHERE pid = ?1)) ORDER BY id').bind(y.pid, fecha).all()]);
       if (!dueno && ultimas.reduce((a, x) => a + (x.dia === fecha ? x.n : 0), n) > TOPE) throw new Fallo(429, 'Has llegado al máximo de preguntas de hoy. Mañana puedes seguir.');
-      const ids = elegir({ tipo: b.tipo, temas, n, porTema: indice.porTema, vistas: v, repaso: sim ? [] : await duRepaso(db, y, opo, fecha, indice, v), recientes: ultimas.flatMap(x => JSON.parse(x.ids)), examen }), r = await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all();
+      const ids = elegir({ tipo: b.tipo, temas, n, porTema: indice.porTema, vistas: v, repaso: sim ? [] : await duRepaso(db, y, opo, fecha, indice, v), recientes: ultimas.flatMap(x => JSON.parse(x.ids)), examen, nivel: indice.nivel }), [r, conteo] = await Promise.all(['SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))', 'SELECT * FROM test_conteo WHERE id IN (SELECT value FROM json_each(?1)) AND o0 + o1 + o2 + o3 >= 20'].map(s => db.prepare(s).bind(JSON.stringify(ids)).all()));
       const de = new Map(r.results.map(x => { const q = limpia(JSON.parse(x.j)); return [q.id, q]; })), van = ids.filter(id => de.has(id));
       if (!van.length) throw new Fallo(404, 'Todavía no hay preguntas de esos temas.');
       // El tope se vuelve a mirar en la misma orden que apunta la tanda: con muchas peticiones a la vez, todas habían leído la misma suma y pasaban.
       const f = await db.prepare('INSERT INTO test_tandas (pid, dia, tipo, n, ids) SELECT ?1, ?2, ?3, ?4, ?5 WHERE ?6 OR (SELECT IFNULL(SUM(n), 0) FROM test_tandas WHERE pid = ?1 AND dia = ?2) + ?4 <= ?7 RETURNING id').bind(y.pid, fecha, cual(b.tipo), van.length, JSON.stringify(van), dueno ? 1 : 0, TOPE).first();
       if (!f) throw new Fallo(429, 'Has llegado al máximo de preguntas de hoy. Mañana puedes seguir.');
-      return responder({ id: f.id, preguntas: van.map(id => de.get(id)) });
+      // av: por tema, cuántas claves ha acertado alguna vez y cuántas hay · cl: clave que aún no ha acertado · votos: cuántos marcaron cada opción, desde 20 respuestas.
+      for (const x of conteo.results) if (de.has(x.id)) { const q = de.get(x.id); q.votos = [x.o0, x.o1, x.o2, x.o3].slice(0, q.o.length); }
+      const av = {}, sabe = id => !!v[id]?.[2]; for (const id of van) { const q = de.get(id); if (indice.nivel.get(id) === 'clave' && !sabe(id)) q.cl = 1; if (!(q.t in av)) { const C = (indice.porTema.get(q.t) || []).filter(x => indice.nivel.get(x) === 'clave'); av[q.t] = [C.filter(sabe).length, C.length]; } }
+      return responder({ id: f.id, av, preguntas: van.map(id => de.get(id)) });
     }
     if (ruta === '/acabar') {
       const f = Number.isInteger(b.id) && await db.prepare('SELECT * FROM test_tandas WHERE id = ?1 AND pid = ?2').bind(b.id, y.pid).first();
@@ -167,6 +171,9 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       const de = new Map(r.results.map(x => [x.id, x.c])), c = ids.map(id => de.get(id)), { ok, ko } = corregir(a, c), hoy = dias(fecha), nuevas = {}; let puntuan = 0;
       ids.forEach((id, i) => { if (a[i] === null) return; const bien = a[i] === c[i]; if (bien && puntua(v[id], hoy)) puntuan++; nuevas[id] = [bien ? 1 : 0, hoy, bien ? hoy : v[id]?.[2] || 0]; }); let du = {};
       const g = await db.prepare('UPDATE test_tandas SET ok = ?2, ko = ?3, puntuan = ?4, fin = ?5 WHERE id = ?1 AND ok IS NULL RETURNING id').bind(f.id, ok, ko, puntuan, fecha).first();
+      // Para los porcentajes cuenta solo la primera vez que cada uno responde cada pregunta. Sin saber quién.
+      const primeras = ids.flatMap((id, i) => a[i] === null || v[id] ? [] : [[id, a[i]]]);
+      if (g && primeras.length) await db.prepare("INSERT INTO test_conteo (id, o0, o1, o2, o3) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') = 0, json_extract(value, '$[1]') = 1, json_extract(value, '$[1]') = 2, json_extract(value, '$[1]') = 3 FROM json_each(?1) WHERE 1 ON CONFLICT (id) DO UPDATE SET o0 = o0 + excluded.o0, o1 = o1 + excluded.o1, o2 = o2 + excluded.o2, o3 = o3 + excluded.o3").bind(JSON.stringify(primeras)).run();
       if (g) [, du] = await Promise.all([db.prepare('INSERT INTO test_vistas (pid, j) VALUES (?1, ?2) ON CONFLICT (pid) DO UPDATE SET j = json_patch(test_vistas.j, excluded.j)').bind(y.pid, JSON.stringify(nuevas)).run(), f.tipo.startsWith('psi-') ? {} : duAcaba(db, y, f.tipo.startsWith('bcm-') ? 'bcm' : 'madrid', fecha, (await porTemaDe(env, fecha, ahora)).ap, ids, a, c)]);   // el psicotécnico no tiene temario que leer
       return responder({ dia: fecha, puntuan, respondidas: ok + ko, ...du, ...(g && f.tipo.startsWith('bcm-') && { x: await sumaTest(db, y.pid, fecha, f.id, puntuan, ok + ko) }) });
     }

@@ -64,28 +64,45 @@ const baraja = (a, azar) => { a = a.slice(); for (let i = a.length; i-- > 1;) { 
 // repaso: nuevas del mismo apartado que un fallo (el duelo), una de cada cuatro.
 // recientes: lo que ya le ha salido hoy o en la última tanda, contestado o no, de lo más antiguo a lo último. Va detrás de todo (22/12/2026).
 // vistas: {id: [1 si la última vez la acertó, día de la última vez, último día en que la acertó]}
-export function cola(ids, vistas, azar, recientes = [], repaso = new Set()) {
-  const nuevas = [], otra = [], mal = [], bien = [], orden = new Map(recientes.map((id, i) => [id, i])), ya = ids.filter(id => orden.has(id)).sort((a, b) => orden.get(a) - orden.get(b));
-  for (const id of baraja(ids.filter(id => !orden.has(id)), azar)) { const v = vistas[id]; (v ? (v[0] ? bien : mal) : repaso.has(id) ? otra : nuevas).push(id); }
+// menor: las nuevas de detalle (Pedro, 25/12): esperan a que no queden nuevas importantes y entonces van alternadas con las falladas.
+export function cola(ids, vistas, azar, recientes = [], repaso = new Set(), menor = () => false, clave = () => false) {
+  const nuevas = [], otra = [], poco = [], mal = [], bien = [], orden = new Map(recientes.map((id, i) => [id, i])), ya = ids.filter(id => orden.has(id)).sort((a, b) => orden.get(a) - orden.get(b));
+  for (const id of baraja(ids.filter(id => !orden.has(id)), azar)) { const v = vistas[id]; (v ? (v[0] ? bien : mal) : repaso.has(id) ? otra : menor(id) ? poco : nuevas).push(id); }
   mal.sort((a, b) => vistas[a][1] - vistas[b][1]); bien.sort((a, b) => vistas[a][1] - vistas[b][1]);
   const r = [];
-  while (nuevas.length) { if (otra.length && r.length % 4 === 3) r.push(otra.shift()); r.push(nuevas.shift()); }
-  return r.concat(otra, mal, bien, ya);
+  // Las claves van repartidas: una de cada tres nuevas como poco, o las que toquen si el tema tiene más.
+  const C = nuevas.filter(clave), N = nuevas.filter(id => !clave(id)), paso = Math.max(1 / 3, C.length / nuevas.length || 0); let toca = azar();
+  while (C.length || N.length) { if (otra.length && r.length % 4 === 3) r.push(otra.shift()); toca += paso; const si = C.length && (toca >= 1 || !N.length); if (toca >= 1) toca--; r.push((si ? C : N).shift()); }
+  r.push(...otra); while (poco.length || mal.length) for (const L of [mal, poco]) if (L.length) r.push(L.shift());
+  return r.concat(bien, ya);
+}
+// Niveles (Pedro, 25/12/2026: «no sientes que estés avanzando»): clave, normal o detalle, por número de pregunta; sin apuntar, normal. Los pone niveles.json del
+// repo de datos. Por temas: un detalle de cada diez como mucho, mientras queden nuevas importantes. Simulacro: uno de cada cuatro de su tema.
+// Orden de una tanda por temas: empieza y acaba con una clave y no lleva dos detalles seguidos.
+export function ordena(ids, nivel, azar) {
+  const a = baraja(ids, azar), es = k => id => nivel.get(id) === k, D = a.filter(es('detalle')), X = a.filter(id => !es('detalle')(id)), [uno, dos] = X.filter(es('clave'));
+  if (uno !== undefined) { X.splice(X.indexOf(uno), 1); X.unshift(uno); }
+  if (dos !== undefined) { X.splice(X.indexOf(dos), 1); X.push(dos); }
+  if (!X.length) return D;
+  const r = []; let k = 0; X.forEach((x, i) => { r.push(x); while (k < D.length && (k + 1) * X.length / (D.length + 1) <= i + 1) r.push(D[k++]); });
+  return r;
 }
 // porTema: Map tema → ids. Devuelve los ids de la tanda: menos de n solo si no hay más.
-export function elegir({ tipo, temas, n, porTema, vistas = {}, recientes = [], repaso = [], azar = Math.random, examen = EXAMENES.madrid }) {
-  const { BLOQUES, TEMAS, grupos } = examen, deDuelo = new Set(tipo === 'sim' ? [] : repaso), primera = id => (id % 1000) % 5 === 1;
-  const colaDe = t => { const L = porTema.get(t) || []; return grupos?.includes(t) ? cola(L.filter(primera), vistas, azar, recientes.filter(primera)).flatMap(id => [0, 1, 2, 3, 4].map(k => id + k)) : cola(L, vistas, azar, recientes, deDuelo); };
+export function elegir({ tipo, temas, n, porTema, vistas = {}, recientes = [], repaso = [], azar = Math.random, examen = EXAMENES.madrid, nivel = new Map() }) {
+  const { BLOQUES, TEMAS, grupos } = examen, deDuelo = new Set(tipo === 'sim' ? [] : repaso), primera = id => (id % 1000) % 5 === 1, detalle = id => nivel.get(id) === 'detalle', clave = id => nivel.get(id) === 'clave';
+  const colaDe = t => { const L = porTema.get(t) || []; return grupos?.includes(t) ? cola(L.filter(primera), vistas, azar, recientes.filter(primera)).flatMap(id => [0, 1, 2, 3, 4].map(k => id + k)) : cola(L, vistas, azar, recientes, deDuelo, detalle, clave); };
+  const ya = new Set(recientes), saca = (t, n) => { const C = colas.get(t), r = []; for (let i = 0; i < C.length && r.length < n;) if (detalle(C[i]) && !(C[i] in vistas) && !ya.has(C[i])) r.push(...C.splice(i, 1)); else i++; return r; };
   const colas = new Map(TEMAS.map(t => [t, tipo === 'sim' || temas.includes(t) ? colaDe(t) : []]));
   if (tipo === 'sim') {
     const van = new Map(); let faltan = 0;
-    for (const b of Object.values(BLOQUES)) for (const t in b) { const L = colas.get(t).splice(0, b[t]); van.set(t, L); faltan += b[t] - L.length; }
+    for (const b of Object.values(BLOQUES)) for (const t in b) { const D = saca(t, Math.floor(b[t] / 4)), L = colas.get(t).splice(0, b[t] - D.length).concat(D); van.set(t, L); faltan += b[t] - L.length; }
     while (faltan) { const t = TEMAS.reduce((a, x) => (colas.get(x).length > colas.get(a).length ? x : a)); if (!colas.get(t).length) break; van.get(t).push(colas.get(t).shift()); faltan--; }
     return TEMAS.flatMap(t => van.get(t));
   }
-  const r = [], con = baraja(temas, azar);
-  for (let k = 0; r.length < n && con.some(t => colas.get(t).length); k++) { const x = colas.get(con[k % con.length]).shift(); if (x !== undefined) r.push(x); }
-  return grupos ? r : baraja(r, azar);
+  const r = [], con = baraja(temas, azar), lleva = new Map(con.map(t => [t, 0])), pon = (t, L) => { r.push(...L); lleva.set(t, lleva.get(t) + L.length); };
+  for (let quedan = Math.floor(n / 10), antes = -1; quedan && antes !== r.length;) { antes = r.length; for (const t of con) if (quedan) { const L = saca(t, 1); pon(t, L); quedan -= L.length; } }
+  for (let k = 1; r.length < n && con.some(t => colas.get(t).length); k++) for (const t of con) if (r.length < n && lleva.get(t) < k) pon(t, colas.get(t).splice(0, 1));
+  return grupos ? r : ordena(r, nivel, azar);
 }
 // Rápidas (22/12/2026): una línea, tres opciones muy cortas y sin explicación. Salen de los mismos datos que el banco (mismo número de pregunta).
 // Las que vienen de una pregunta guardada para Hoy son del desempate: aquí entran cuando ya se ha jugado su semana.

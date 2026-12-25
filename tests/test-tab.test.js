@@ -37,6 +37,18 @@ test('tandas: 10 o 20 de un tema, 20 o 30 de varios, sin repetir; simulacro con 
   assert.deepEqual(s.map(x=>TEMAS.indexOf(de(x))),s.map(x=>TEMAS.indexOf(de(x))).sort((a,b)=>a-b));
   porTema.set('ACS',[99999]);assert.equal(new Set(elegir({tipo:'sim',porTema})).size,90,'si a un tema le faltan, se completa');
   assert.equal(elegir({tipo:'tema',temas:['ACS'],n:20,porTema}).length,1,'no hay más: no se repite');});
+test('niveles: como mucho un detalle de cada diez, nunca seguidos, y la tanda empieza y acaba con una clave (Pedro, 25/12/2026)',()=>{
+  const porTema=new Map(TEMAS.map((t,i)=>[t,Array.from({length:60},(_,k)=>i*100+k+1)])),nivel=new Map([...porTema.values()].flat().flatMap(id=>id%3===0?[[id,'detalle']]:id%3===1?[[id,'clave']]:[])),d=id=>nivel.get(id)==='detalle';
+  for(const [temas,n] of [[['ACS'],10],[['ACS'],20],[['ACS','NRBQ','EPI'],30],[TEMAS,20]])for(let k=0;k<20;k++){
+    const r=elegir({tipo:'tema',temas,n,porTema,nivel});assert.equal(new Set(r).size,n);assert.equal(r.filter(d).length,n/10);assert.ok(!r.some((id,i)=>i&&d(id)&&d(r[i-1])),'dos detalles seguidos');assert.deepEqual([r[0],r.at(-1)].map(id=>nivel.get(id)),['clave','clave']);
+    if(temas.length===3)for(const t of temas)assert.equal(r.filter(id=>porTema.get(t).includes(id)).length,10,t)}
+  for(let k=0;k<20;k++){const s=elegir({tipo:'sim',porTema,nivel});assert.equal(new Set(s).size,90);assert.equal(s.filter(d).length,Object.values(BLOQUES).flatMap(b=>Object.values(b)).reduce((a,x)=>a+Math.floor(x/4),0))}
+  // Un tema con una clave de cada diez: aun así, cada test corto lleva al menos dos mientras queden.
+  const pocas=new Map(porTema.get('ACS').map((id,i)=>[id,i%10?i%3?'normal':'detalle':'clave']));for(let k=0;k<50;k++)assert.ok(elegir({tipo:'tema',temas:['ACS'],n:10,porTema,nivel:pocas}).filter(id=>pocas.get(id)==='clave').length>=2);
+  // Sin nuevas importantes: las de detalle van alternadas con las falladas, y las acertadas al final.
+  const L=porTema.get('ACS'),vistas=Object.fromEntries(L.filter(id=>!d(id)).map((id,i)=>[id,[i<5?0:1,3,i<5?0:3]])),r=elegir({tipo:'tema',temas:['ACS'],n:20,porTema,nivel,vistas});assert.equal(r.filter(d).length,15);assert.equal(r.filter(id=>vistas[id]?.[0]===0).length,5);
+  assert.equal(elegir({tipo:'tema',temas:['ACS'],n:20,porTema:new Map([['ACS',L.filter(d)]]),nivel}).length,20,'solo quedan detalles');
+});
 test('nota como en el examen y descanso de tres semanas para volver a puntuar',()=>{
   assert.deepEqual(corregir([0,1,null,0],[0,0,0,0]),{ok:2,ko:1,bl:1,nota:4.17});assert.equal(corregir([1,1,1],[0,0,0]).nota,0,'nunca baja de cero');
   assert.ok(puntua(undefined,100));assert.ok(puntua([0,90,0],100));assert.ok(!puntua([0,99,90],100));assert.ok(puntua([1,79,79],100));});
@@ -308,4 +320,13 @@ test('la Comunidad de Madrid sin cuenta: cerrada, nada; abierta, las de bienveni
   for(const m of ['8','9'])FB['devices/u7'+m]={pid:'p7'+m,key:'k7'+m},FB['perfiles/k7'+m]={pid:'p7'+m,nombre:'N'+m};
   const c9={authorization:'Bearer '+await sesion('u79',T)};await F('/dia/estreno',{opo:'bcm',dia:'2027-01-04'},T,cab,'p78');await F('/dia/estreno',{opo:'bcm',dia:'2027-01-09'},T,c9,'p79');
   const h8=(await F('/dia?opo=bcm&yo=p78')).ids,h9=(await F('/dia?opo=bcm&yo=p79',null,T,c9)).ids;assert.ok(!h8.some(id=>B.includes(id)));assert.equal(h9[0],B[0],'una fecha de después no vale: hoy es su primer día');
+});
+test('servidor: avance de lo importante y porcentajes desde 20 respuestas, contando solo la primera vez de cada uno',async()=>{
+  const T=AHORA+300*DIA,id=sq.prepare("SELECT id FROM preguntas WHERE json_extract(j,'$.t')='EPI' AND id<900000").all().map(x=>x.id);sq.exec('DELETE FROM niveles;DELETE FROM test_vistas;DELETE FROM test_tandas;DELETE FROM test_conteo');sq.prepare("INSERT INTO niveles VALUES ('clave',?)").run(JSON.stringify(id));
+  const r=await pide(9,'/empezar',{tipo:'tema',temas:['EPI'],n:10},T),[h0,total]=r.av.EPI;assert.equal(h0,0);assert.ok(total>=10);assert.ok(r.preguntas.every(q=>q.cl===1&&!('votos' in q)));
+  await pide(9,'/acabar',{id:r.id,a:r.preguntas.map((q,i)=>i<6?q.c:i<9?(q.c+1)%3:null)},T);assert.equal(sq.prepare('SELECT SUM(o0+o1+o2+o3) n FROM test_conteo').get().n,9);
+  sq.prepare('UPDATE test_conteo SET o0=19').run();sq.prepare('INSERT INTO test_conteo (id,o1) SELECT value,25 FROM json_each(?) WHERE 1 ON CONFLICT DO NOTHING').run(JSON.stringify(id));
+  const b=await pide(9,'/empezar',{tipo:'tema',temas:['EPI'],n:20},T+DIA);assert.deepEqual(b.av.EPI,[6,total]);for(const q of b.preguntas)assert.equal(q.votos.length,3);assert.equal(b.preguntas.filter(q=>!q.cl).length,b.preguntas.filter(q=>r.preguntas.slice(0,6).some(x=>x.id===q.id)).length);
+  const antes=sq.prepare('SELECT SUM(o0+o1+o2+o3) n FROM test_conteo').get().n,nuevas=b.preguntas.filter(q=>!r.preguntas.slice(0,9).some(x=>x.id===q.id)).length;await pide(9,'/acabar',{id:b.id,a:b.preguntas.map(q=>q.c)},T+DIA);
+  assert.equal(sq.prepare('SELECT SUM(o0+o1+o2+o3) n FROM test_conteo').get().n,antes+nuevas,'repetida, no cuenta');
 });

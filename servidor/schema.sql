@@ -43,6 +43,9 @@ CREATE TABLE IF NOT EXISTS test_vistas (pid TEXT PRIMARY KEY, j TEXT NOT NULL);
 -- El duelo (24/12/2026): los fallos de Test por aprender (servidor/src/duelo.js). apartados: grupos de preguntas del mismo apartado del temario, [[ids]…]; los carga el repo de datos.
 CREATE TABLE IF NOT EXISTS test_duelo (pid TEXT NOT NULL, opo TEXT NOT NULL, j TEXT NOT NULL, PRIMARY KEY (pid, opo));
 CREATE TABLE IF NOT EXISTS apartados (k TEXT PRIMARY KEY, j TEXT NOT NULL);
+-- Niveles (25/12/2026): k, 'clave' o 'detalle'; j, sus números de pregunta. Los carga el repo de datos (niveles.json). test_conteo: cuántos marcaron cada opción en Test, la primera vez. Sin saber quién.
+CREATE TABLE IF NOT EXISTS niveles (k TEXT PRIMARY KEY, j TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS test_conteo (id INTEGER PRIMARY KEY, o0 INTEGER NOT NULL DEFAULT 0, o1 INTEGER NOT NULL DEFAULT 0, o2 INTEGER NOT NULL DEFAULT 0, o3 INTEGER NOT NULL DEFAULT 0);
 -- Accesos pagados (18/12/2026): los escribirá solo el aviso firmado de Stripe, nunca la web. producto: 'mazos' o 'test'; hasta: ms.
 -- Rápidas (22/12/2026): id = la pregunta del banco de la que sale. Las carga el repo de datos. rap_vistas: {id: 1 si la última vez la acertó, 0 si no}.
 CREATE TABLE IF NOT EXISTS rapidas (id INTEGER PRIMARY KEY, j TEXT NOT NULL);

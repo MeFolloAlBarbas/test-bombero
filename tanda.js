@@ -4,7 +4,7 @@
 // Una tanda es un objeto que se guarda tal cual: {id, tipo: 'sim' | 'tema', modo: 'practica' | 'simulacro', temas, qs: preguntas, ord: orden de las
 // opciones de cada una, a: opción marcada o null, i: la que se ve, vis: vistas, dud: dudosas, s: segundos que quedan (solo 'sim'), demo?}
 // El Open no la usa: su tiempo lo lleva el servidor y no se para.
-export const nueva = (r, { tipo, modo, temas, segundos, demo, baraja }) => ({ id: r.id, tipo, modo, temas, qs: r.preguntas, ord: r.preguntas.map(() => baraja()), a: r.preguntas.map(() => null), i: 0, vis: [], dud: [], ...(demo && { demo }), ...(segundos && { s: segundos }) });
+export const nueva = (r, { tipo, modo, temas, segundos, demo, baraja }) => ({ id: r.id, tipo, modo, temas, qs: r.preguntas, ord: r.preguntas.map(() => baraja()), a: r.preguntas.map(() => null), ...(r.av && { av: r.av }), i: 0, vis: [], dud: [], ...(demo && { demo }), ...(segundos && { s: segundos }) });
 
 export const contestadas = r => r.a.filter(x => x !== null).length;
 /** Marca una opción; la misma otra vez la quita. En práctica ya se ha visto la buena: no se cambia. Devuelve si ha valido. */
