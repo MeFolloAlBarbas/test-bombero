@@ -34,7 +34,8 @@ export const olvida=()=>{E=null;};
 export function monta(caja,c,{pon,plazo}){const d=datos(c);if(!caja||!d)return;
   if(E?.id!==c.id||E.antes!==c.largaMal){const v=lee(d,c.largaMal);E={id:c.id,antes:c.largaMal,n:v.n,bien:v.bien,fase:v.nueva?'escena':FASES[v.n],L:v.n===3?items(d,3):elige(items(d,v.n),v.malas),i:0,r:[],x:null};if(v.n===3)E.r=E.L.map(()=>true);}
   const s=E,{tema,q}=cara(c);
-  const pinta=()=>{if(E!==s||!caja.isConnected)return;const zq=el('div','lg-zq'),pn=el('div','lg-pn'),pie=el('div','lg-pie');zq.append(el('div','lg-tema',tema),el('div','lg-q'+(q.length>90?' lg-larga':''),q));caja.replaceChildren(zq,pn);
+  const pinta=()=>{if(E!==s||!caja.isConnected)return;const zq=el('div','lg-zq'),pn=el('div','lg-pn'),pie=el('div','lg-pie');const cab=el('div','lg-cab'),nv=el('div','lg-nv'),H=hay(d);nv.setAttribute('role','img');nv.setAttribute('aria-label',`Nivel ${H.indexOf(s.n)+1} de ${H.length}: ${NIVELES[s.n]}`);
+    nv.append(el('span','',NIVELES[s.n]),...H.map(n=>el('i',n<=s.n?'y':'')));cab.append(el('div','lg-tema',tema),nv);zq.append(cab,el('div','lg-q'+(q.length>90?' lg-larga':''),q));caja.replaceChildren(zq,pn);
     const boton=(x,f,k='lg-ir')=>{const b=el('button',k);b.type='button';b.append(...[].concat(x));b.onclick=f;pie.append(b);return b;};
     const lista=(M=[])=>{const u=el('ul','lg-l');d.l.forEach((x,i)=>u.append(rico('li',M.includes(i)?'m':'',x)));return u;};
     const puntos=()=>{const pt=el('div','lg-pt');pt.setAttribute('aria-label',`${s.i+1} de ${s.L.length}`);s.L.forEach((_,k)=>pt.append(el('i',k<s.i||s.dada&&k===s.i?s.r[k]?'b':'m':k===s.i?'y':'')));return pt;};
