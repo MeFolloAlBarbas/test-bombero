@@ -50,4 +50,12 @@ export const estudioCss=noche=>`html body.ficha.est{overflow:hidden;font:400 20p
 .st .r,.st .notas{overflow-wrap:normal}.st.roto :is(.r,.notas){overflow-wrap:anywhere}
 .ver{position:absolute;inset:0;width:100%;border:0;border-radius:inherit;background:none;color:var(--v);font:500 21px Barlow,system-ui,sans-serif;text-align:left;padding:24px 48px;display:none;align-items:flex-start;cursor:pointer;-webkit-tap-highlight-color:transparent}.ver:focus-visible{outline:2px solid var(--v);outline-offset:-5px}.mv .ver{font-size:19px;padding:18px 10px}
 .tapado .panel{margin-bottom:calc(var(--pie)*-1)}.tapado .ver{display:flex}.tapado .cu{visibility:hidden}@media(hover:hover){.tapado .panel:hover{background:var(--h)}}
-html.amp body.ficha.est{overflow:visible!important}.fallona .st{--pie:146px}.fallona .st.mv{--pie:172px}body.espera>*{visibility:hidden}`;
+html.amp body.ficha.est{overflow:visible!important}.fallona .st{--pie:146px}.fallona .st.mv{--pie:172px}body.espera>*{visibility:hidden}.mirar .st.st{--pie:0px}`;
+// Editar sobre la tarjeta: el HTML es el de Anki, sin tocar (dos campos separados por <hr id=answer>). Si es largo, se desplaza la página entera.
+export const EDITA_CSS=`html body.ficha.st{min-height:100vh;padding:0!important;background:none!important}.st{--e:36px}body.st #answer{display:none}
+.st>mk-f{display:block;padding:22px 48px 24px;border-radius:28px;font-weight:500;font-size:40px;line-height:1.2}
+.st>mk-f::first-line{font-size:17px;font-weight:400;color:var(--u)}.st mk-f [style*="font-size: 14px"],.st mk-f [style*="font-size:14px"]{font-size:17px!important;font-weight:400;color:var(--u)!important}
+.st>#answer~mk-f{flex:1 0 auto;margin-top:auto;background:var(--p);box-shadow:var(--so);font-weight:400;font-size:var(--e);line-height:1.3}.st>#answer~mk-f::first-line{font:inherit;color:inherit}.st>#answer~mk-f:focus{box-shadow:inset 0 0 0 2px var(--v)}
+.st.corta{--e:60px}.st.frase{--e:48px}.st:is(.lista,.larga){--e:27px}.st mk-f [style*="max-width: 40em"],.st mk-f [style*="max-width:40em"]{font-size:20px;color:var(--n)}.st mk-f div[style*="auto"]{margin-inline:0!important}.st mk-f img{border-radius:12px;box-shadow:0 0 0 1px var(--l)}
+.st [style*="255, 255, 127"]{color:var(--a)!important}.st [style*="170, 255, 255"]{color:var(--z)!important}.st [style*="255, 170, 255"]{color:var(--m)!important}
+@media(max-width:640px){.st{--e:24px}.st>mk-f{padding:14px 10px 16px;border-radius:26px;font-size:27px}.st.corta{--e:40px}.st.frase{--e:32px}.st:is(.lista,.larga){--e:21px}.st mk-f [style*="max-width: 40em"],.st mk-f [style*="max-width:40em"]{font-size:17px}}`;
