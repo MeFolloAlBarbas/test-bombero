@@ -373,6 +373,24 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.17",
+   "fecha": "2026-12-25",
+   "tipo": "menor",
+   "motivo": "Tarjetas largas: circuitos primario y secundario solar (nota de Pedro, 25/12)",
+   "cuentas": {
+    "activas": 493
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1795629098590",
+    "1795629313109"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
