@@ -102,6 +102,7 @@
   // El de este mes si aún no ha pasado; si no, el del mes siguiente.
   // El primero es el de enero de 2027 (Pedro, 18/12/2026: «empezamos en enero, no en diciembre»).
   const PRIMER_OPEN = '2027-01-30';
+  const VOTO_FIN = '2026-12-31';   // último día para votar cómo es el Open (Pedro, 25/12)
   const esOpen = k => k >= PRIMER_OPEN && sabadoOpen(k) === k;
   const proximoOpen = k => { if (k < PRIMER_OPEN) return PRIMER_OPEN; const s = sabadoOpen(k); return s >= k ? s : sabadoOpen(keyOf(parse(k.slice(0, 8) + '01') + 32 * 864e5)); };
 
@@ -110,6 +111,6 @@
     puntos, sinSolucion, resultado, responder, codigo,
     clasesDia, netasDia, aciertosDia, diaHecho, diaPerfecto,
     parse, keyOf, dow, lunes, diasSemana, racha,
-    OPEN, PRIMER_OPEN, sabadoOpen, esOpen, proximoOpen,
+    OPEN, PRIMER_OPEN, VOTO_FIN, sabadoOpen, esOpen, proximoOpen,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -144,6 +144,8 @@ INSERT INTO demos SELECT pid, 'monkey', MIN(dia) FROM (SELECT 1 WHERE NOT EXISTS
 CREATE TABLE IF NOT EXISTS inv_codigos (pid TEXT PRIMARY KEY, codigo TEXT NOT NULL UNIQUE);
 CREATE TABLE IF NOT EXISTS invitados (pid TEXT PRIMARY KEY, de TEXT NOT NULL, t INTEGER NOT NULL, ok INTEGER);
 CREATE INDEX IF NOT EXISTS invitados_de ON invitados (de);
+-- Votación del Open (25/12/2026): 0, todos contra todos; 1, en equipos de 3.
+CREATE TABLE IF NOT EXISTS open_votos (pid TEXT PRIMARY KEY, v INTEGER NOT NULL, t INTEGER NOT NULL);
 
 -- Índice del banco por tema (22/12): Test y el Open leen estas ~80 filas en vez de las 6.700 preguntas. Aquí solo se llena si está vacío;
 -- lo rehace cada carga de preguntas (scripts/cargar_d1.py del repo de datos: las mismas órdenes, vaciándolo antes). esp: con int, ex, dib o ded (reservadas para Hoy).
