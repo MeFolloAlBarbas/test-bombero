@@ -1,0 +1,123 @@
+// Equipos de 3 para el Open (25/12/2026), con el aspecto que eligió Pedro ese día: un círculo de tres porciones, cada una con la foto de quien ha entrado, que al completarse
+// se funden en una. Nada se mueve hasta que se toca algo o se ve por primera vez a alguien que acaba de entrar. Los datos los lleva servidor/src/equipos.js.
+// Es igual de día que de noche a propósito: es la pantalla de un evento, no una sección más.
+const CSS=`html:has(body.eq-on){overflow:hidden;scrollbar-gutter:auto}
+.eq{position:fixed;inset:0;z-index:46;overflow:clip;background:#0b3a44;color:#fff;font:600 17px/1.35 var(--bt);text-align:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.eq-r{position:absolute;left:50%;top:44%;width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;background:repeating-conic-gradient(rgba(255,255,255,.07) 0 7.5deg,transparent 7.5deg 15deg),radial-gradient(circle,#2fb3aa 0,#17808a 14%,#0d4f5b 30%,#082c36 48%)}
+.eq-e{position:relative;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;max-width:430px;height:100%;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 22px max(22px,env(safe-area-inset-bottom))}
+.eq-c{display:flex;justify-content:space-between;align-self:stretch;min-height:44px;margin:0 -10px}.eq-c :is(a,button){display:grid;place-items:center;min-width:44px;min-height:44px;padding:0 10px;border:0;background:none;color:#fff;font:600 15px var(--bt);cursor:pointer}
+.eq h1{margin:clamp(4px,2dvh,22px) 0 0;color:#fff;font:800 clamp(44px,min(16.5vw,8.6dvh),66px)/.9 var(--bc);letter-spacing:0;text-transform:uppercase;transform:rotate(-4deg);text-shadow:0 2px 0 #083540,0 4px 0 #083540,0 6px 0 #083540,0 12px 18px rgba(0,0,0,.35)}.eq h1 span{display:block;transform:skewX(-9deg)}.eq h1 span+span{color:#ffd34d}
+.eq-g{flex:1;min-height:0;display:grid;place-items:center;align-self:stretch;perspective:900px}.eq-g>div{position:relative;width:min(80vw,336px,44dvh);transition:transform .16s ease-out}.eq-g>div::before{content:"";position:absolute;inset:-16%;background:radial-gradient(closest-side,rgba(3,24,30,.62) 62%,transparent)}
+.eq svg.eq-s{position:relative;display:block;width:100%;height:auto;overflow:visible}.eq-s .z{transform-box:fill-box;transform-origin:center}.eq-s :is([data-p],[data-h],.uno){cursor:pointer}.eq-s text{font-family:var(--bc);font-weight:800;fill:#fff;text-anchor:middle}
+.eq p{margin:0 0 14px;color:#fff;text-wrap:balance}.eq p small{display:block;margin-top:6px;font:500 15px/1.35 var(--bt);color:#bfe3e2}.eq-b{align-self:stretch}
+.eq-v{display:grid;place-items:center;box-sizing:border-box;width:100%;min-height:60px;padding:6px 14px;border:0;border-radius:14px;background:#ffc42e;box-shadow:0 7px 0 #a86300,0 15px 22px rgba(0,0,0,.35);color:#15262a;font:800 28px/1 var(--bc);text-transform:uppercase;text-decoration:none;cursor:pointer;transition:transform .07s,box-shadow .07s}.eq-v:active{transform:translateY(6px);box-shadow:0 1px 0 #a86300,0 3px 8px rgba(0,0,0,.35)}.eq-v:disabled{filter:saturate(.5) brightness(.85)}
+.eq-w{display:grid;place-items:center;width:100%;min-height:48px;margin-top:19px;border:0;border-radius:12px;background:rgba(4,30,37,.5);color:#fff;font:600 17px var(--bt);text-decoration:none;cursor:pointer}.eq-w:active{background:rgba(255,255,255,.2)}
+.eq :is(a,button):focus-visible{outline:3px solid #fff;outline-offset:3px}.eq-f{position:absolute;inset:0;background:#fff6d6;opacity:0;pointer-events:none}.eq canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media(max-height:600px){.eq-w{margin-top:14px;min-height:44px}.eq-v{min-height:50px;font-size:24px}.eq p{margin-bottom:8px;font-size:15px}.eq p small{font-size:13px;margin-top:2px}}`;
+const FLECHA='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>';
+// Las tres porciones: su camino, lo que se separan del centro, dónde va la cara (centro y lado), dónde el nombre y el color de sus chispas.
+const P=[{d:'M160 160L38.8 230A140 140 0 0 1 160 20Z',s:[-6,-3.5],c:[97,123,222],n:[27,193],f:'#c2571c',k:['#ffb347','#fff','#ff7a1f']},
+  {d:'M160 160L160 20A140 140 0 0 1 281.2 230Z',s:[6,-3.5],c:[223,123,222],n:[293,193],f:'#b8326a',k:['#ff4fa0','#fff','#ffd34d']},
+  {d:'M160 160L281.2 230A140 140 0 0 1 38.8 230Z',s:[0,7],c:[160,235,244],n:[160,319],f:'#12806b',k:['#5ff0d0','#fff','#35c2b8']}];
+const ORO=['#ffd34d','#fff','#ff8a1f'],quieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// h: lo que pone index.html → app, esc, aviso, confirmar, sesion(), entrar(), pid(), api(ruta,datos), publico(ruta), cara(pid,nombre) → {f,ini}, fotos(), decide() (aún se vota), enlace(código), leer(k), guardar(k,x)
+export function crear(h){
+  const {app,esc}=h,$=s=>app.querySelector('.eq '+s),aqui=()=>location.hash==='#equipo'&&!!app.querySelector('.eq');
+  let G=[],codigo='',modo='',fundido=false,ocupado=false,tm=[],ps=[],raf=0,ult=0,vez=0;
+  const luego=(ms,f)=>tm.push(setTimeout(()=>aqui()&&f(),ms));
+  const deja=()=>{tm.forEach(clearTimeout);tm=[];ps=[];ocupado=false;document.body.classList.remove('eq-on')};
+  addEventListener('hashchange',()=>{if(location.hash!=='#equipo')deja()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aqui()&&modo==='equipo'&&G.length<3&&!ocupado)trae().catch(()=>{})});   // al volver de WhatsApp, por si ya ha entrado
+  const recuerda=()=>h.guardar('eq',codigo&&modo==='equipo'?{pid:h.pid(),codigo,gente:G}:null);
+
+  // ----- Datos
+  // shortcut: quien entra se ve al abrir la pantalla o al volver a ella, no al instante; con avisos, cuando el Open sea por equipos.
+  async function trae(){const v=++vez,{equipo}=await h.api('');if(!aqui()||v!==vez)return;const c=h.leer('eq-c');
+    if(equipo){if(c&&c.c!==equipo.codigo)h.aviso('Ya estás en otro equipo. Para entrar en el del enlace, sal antes de este.');h.guardar('eq-c',null);return ponEquipo(equipo)}
+    codigo='';G=[];modo='';recuerda();
+    if(!c)return pinta('crear');
+    await invitacion(c.c);if(c.va&&modo==='invita')unirse()}
+  function ponEquipo(e,nuevos){const v=h.leer('eq'),antes=v?.pid===h.pid()&&v.codigo===e.codigo&&v.gente;
+    nuevos??=antes?e.gente.map((x,i)=>antes.some(y=>y.pid===x.pid)?-1:i).filter(i=>i>=0):[];codigo=e.codigo;G=e.gente;pinta('equipo',nuevos);recuerda()}
+  async function invitacion(c){try{const r=await h.publico('/ver?c='+c);if(!aqui())return;if(r.gente.length>2)throw Object.assign(new Error('Ese equipo ya está completo.'),{estado:404});codigo=c;G=r.gente;pinta('invita')}
+    catch(e){if(e.estado!==404||!aqui())throw e;h.aviso(e.message);h.guardar('eq-c',null);pinta('crear')}}
+  async function abrir(){const c=h.leer('eq-c'),v=h.leer('eq');document.body.classList.add('eq-on');
+    if(h.sesion()&&v?.pid===h.pid()){codigo=v.codigo;G=v.gente;pinta('equipo')}else{G=[];codigo='';pinta(c?'espera':'crear')}   // con lo último que se vio, sin esperar a la red
+    try{if(h.sesion())await trae();else if(c)await invitacion(c.c)}
+    catch(e){if(!aqui())return;h.aviso(e.message);if(modo==='espera'||modo==='')pinta('fallo')}
+    h.fotos().then(()=>{if(aqui()&&!ocupado&&G.length)caras()},()=>{})}
+  function caras(){const s=$('.eq-g>div');if(s){s.innerHTML=circulo();atiende()}}
+  async function manda(ruta,datos){if(ocupado)return;ocupado=true;const b=$('button.eq-v');if(b)b.disabled=true;
+    try{const {equipo}=await h.api(ruta,datos);h.guardar('eq-c',null);ocupado=false;if(aqui())ponEquipo(equipo,[equipo.gente.findIndex(x=>x.pid===h.pid())])}
+    catch(e){ocupado=false;if(!aqui())return;if(b)b.disabled=false;h.aviso(e.message);if(e.estado===404||e.estado===409){h.guardar('eq-c',null);trae().catch(()=>{})}}}
+  const unirse=()=>manda('/unirse',{c:codigo});
+  function principal(){if(ocupado)return;
+    if(modo==='fallo')return abrir();
+    if(modo==='equipo')return void window.open('https://wa.me/?text='+encodeURIComponent((G.length===2?'Solo faltas tú en nuestro equipo':'Te quiero en mi equipo')+' para el Open de bombero, el 30 de enero. Es gratis: '+h.enlace(codigo)),'_blank','noopener');
+    if(h.sesion())return modo==='invita'?unirse():manda('/crear',{});
+    if(modo==='invita')h.guardar('eq-c',{c:codigo,va:1});document.body.classList.remove('eq-on');h.entrar()}
+  async function copia(){const t=h.enlace(codigo);try{await navigator.clipboard.writeText(t);h.aviso('Enlace copiado',true)}catch(e){h.aviso(t)}}
+  const salir=()=>h.confirmar(async()=>{try{await h.api('/salir',{});codigo='';G=[];modo='';recuerda();if(aqui())pinta('crear')}catch(e){h.aviso(e.message)}},'¿Sales del equipo? Tu hueco queda libre para otra persona.','No','Salir');
+
+  // ----- Pantalla
+  const titulo=()=>({crear:['Open','por equipos'],espera:['Open','por equipos'],fallo:['Sin','conexión'],invita:G.length>1?['Solo','faltas tú']:['Te quieren','en su equipo'],equipo:[0,['Te faltan','dos'],['Os falta','uno'],['Equipo','completo']][G.length]})[modo];
+  function pinta(m,nuevos=[]){modo=m;const n=G.length,falta=quieto()?[]:nuevos;fundido=m==='equipo'&&n===3&&!falta.length;tm.forEach(clearTimeout);tm=[];ocupado=!!falta.length;
+    const [a,b]=titulo(),voto=h.decide()?'<small>El Open será así si gana la votación.</small>':'',v=m==='espera'?'':m==='equipo'&&n===3?'<a class="eq-v" href="#open">Ver el Open</a>':`<button type="button" class="eq-v">${{crear:'Crear equipo',invita:h.sesion()?'Unirme':'Unirme con Google',equipo:'Invitar por WhatsApp',fallo:'Reintentar'}[m]}</button>`;
+    const p={crear:'Tres personas. Cuenta la media de sus notas.'+voto,invita:'Open gratis, sábado 30 de enero. Un examen como el de Bombero Especialista de Madrid: 95 preguntas en 95 minutos, desde casa.',equipo:(n===3?'Sábado 30 de enero, de 10:00 a 20:00.':'')+voto}[m]||'';
+    const w=m==='equipo'&&n<3?'<button type="button" class="eq-w">Copiar enlace</button>':m==='invita'&&!h.sesion()?'<a class="eq-w" href="#inicio">Probar antes unas preguntas</a>':'';
+    app.innerHTML=`<style>${CSS}</style><section class="eq" aria-label="Equipo para el Open"><div class="eq-r" aria-hidden="true"></div><div class="eq-e"><div class="eq-c"><a href="#inicio" aria-label="Volver">${FLECHA}</a>${m==='equipo'?'<button type="button" data-salir>Salir del equipo</button>':''}</div>
+      <h1><span>${a} </span><span>${b}</span></h1><div class="eq-g"><div>${circulo(falta)}</div></div><div class="eq-b">${p?`<p>${p}</p>`:''}${v}${w}</div></div><div class="eq-f" aria-hidden="true"></div><canvas aria-hidden="true"></canvas></section>`;
+    const e=app.querySelector('.eq'),pon=(s,f)=>{const x=$(s);if(x)x.onclick=f};e.onpointermove=mueve;e.onpointerleave=e.onpointerup=suelta;pon('button.eq-v',principal);pon('button.eq-w',copia);pon('[data-salir]',salir);atiende();
+    falta.forEach((i,k)=>luego(120+k*620,()=>entra(i,k===falta.length-1)))}
+  // La cara en su sitio: la foto o, si no tiene, su inicial sobre el color de esa porción.
+  function cara(x,i,z=1){const {f,ini}=h.cara(x.pid,x.nombre),[cx,cy,l]=P[i].c,s=l*z,q=`x="${cx-s/2}" y="${cy-s/2}" width="${s}" height="${s}"`;return f?`<image href="${f}" ${q} preserveAspectRatio="xMidYMid slice"/>`:`<rect ${q} fill="${P[i].f}"/><text x="${cx}" y="${cy+31}" font-size="92">${esc(ini)}</text>`}
+  function circulo(falta=[]){const n=G.length,mia=x=>x.pid===h.pid(),corto=x=>{const s=mia(x)?'Tú':String(x.nombre).trim().split(/\s+/)[0];return s.length>9?s.slice(0,8)+'…':s};
+    const hueco=i=>{const [x,y]=P[i].c,tu=modo==='invita'&&i===n,toca=tu||modo==='crear'||modo==='equipo';
+      return `<g transform="translate(${P[i].s.map(v=>v*1.4)})"${toca?` data-h="${i}"`:''}><path d="${P[i].d}" transform="translate(11.2 11.2) scale(.93)" stroke-linejoin="round" ${tu?'fill="#6b5a1c" stroke="#ffd34d" stroke-width="5"':'fill="#0f4450" stroke="#5fc4c0" stroke-width="3" stroke-dasharray="8 8"'}/>${tu?`<text x="${x}" y="${y+18}" font-size="56" style="fill:#ffd34d">Tú</text>`:toca?`<path d="M${x-13} ${y}h26M${x} ${y-13}v26" stroke="#8fe0da" stroke-width="8" stroke-linecap="round"/>`:''}</g>`};
+    const oculta=i=>falta.includes(i)?' style="opacity:0"':'';
+    const pieza=(x,i)=>`<g transform="translate(${P[i].s})"><g class="z" data-p="${i}"${oculta(i)}><g clip-path="url(#eqc${i})">${cara(x,i)}</g><path d="${P[i].d}" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></g></g>`;
+    const chapa=(x,i)=>{const t=corto(x),w=Math.max(52,24+t.length*11),[a,b]=P[i].n,cx=i===0?Math.max(a,w/2-14):i===1?Math.min(a,334-w/2):a;return `<g data-n="${i}"${oculta(i)}><rect x="${cx-w/2}" y="${b-17}" width="${w}" height="34" rx="12" fill="#06222a" stroke="#fff" stroke-width="3"/><text x="${cx}" y="${b+7}" font-size="21">${esc(t)}</text></g>`};
+    return `<svg class="eq-s" viewBox="-14 -14 348 366" role="img" aria-label="${n?'En el equipo: '+esc(G.map(x=>mia(x)?'tú':x.nombre).join(', '))+['','. Quedan 2 huecos','. Queda 1 hueco',''][n]:'Tres huecos libres'}"><defs>
+      <linearGradient id="eqa" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#b9ced2"/><stop offset=".52" stop-color="#7d989e"/><stop offset=".56" stop-color="#dfeaec"/><stop offset="1" stop-color="#6d888f"/></linearGradient>
+      <linearGradient id="eqo" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#fff6c9"/><stop offset=".3" stop-color="#ffd34d"/><stop offset=".52" stop-color="#e08a00"/><stop offset=".56" stop-color="#ffeb9a"/><stop offset="1" stop-color="#d17800"/></linearGradient>
+      <linearGradient id="eqv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="eqk"><stop offset="0" stop-color="#fffbe2"/><stop offset=".45" stop-color="#ffd34d" stop-opacity=".95"/><stop offset="1" stop-color="#ff8a1f" stop-opacity="0"/></radialGradient>
+      <filter id="eqd" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="13"/></filter>${P.map((x,i)=>`<clipPath id="eqc${i}"><path d="${x.d}"/></clipPath>`).join('')}<clipPath id="eqt"><circle cx="160" cy="160" r="152"/></clipPath>
+      ${['M160 160V-40H360V275.5Z','M160 160L360 275.5V360H-40V275.5Z'].map((d,i)=>`<mask id="eqm${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="320"><path d="${d}" fill="#fff" filter="url(#eqd)"/></mask>`).join('')}</defs>
+      <circle cx="160" cy="174" r="162" fill="none" stroke="${fundido?'#8a4b00':'#3c565d'}" stroke-width="20"/><circle cx="160" cy="160" r="162" fill="#06222a" stroke="url(#${fundido?'eqo':'eqa'})" stroke-width="20"/>
+      ${fundido?`<g class="z uno"><g clip-path="url(#eqt)">${cara(G[0],0,1.12)}<g mask="url(#eqm0)">${cara(G[1],1,1.12)}</g><g mask="url(#eqm1)">${cara(G[2],2,1.14)}</g></g><path d="M20 128A143 143 0 0 1 300 128C250 96 70 96 20 128Z" fill="url(#eqv)"/></g>`:`<g class="giro" style="transform-origin:160px 160px">${[0,1,2].map(i=>!G[i]||falta.includes(i)?hueco(i):'').join('')}${G.map(pieza).join('')}</g>`}
+      <circle class="z calor" cx="160" cy="160" r="200" fill="url(#eqk)" style="opacity:0;pointer-events:none"/><g pointer-events="none">${G.map(chapa).join('')}</g></svg>`}
+  function atiende(){app.querySelectorAll('.eq :is([data-p],.uno)').forEach(e=>e.onpointerdown=ev=>{if(ocupado)return;vibra(12);anima(e,[{transform:'scale(1)'},{transform:'scale(.86)',offset:.22},{transform:'scale(1.07)',offset:.55},{transform:'scale(.98)',offset:.8},{transform:'scale(1)'}],{duration:380,easing:'ease-out'});chispas(ev.clientX,ev.clientY,16,e.dataset.p?P[e.dataset.p].k:ORO,6)});
+    app.querySelectorAll('.eq [data-h]').forEach(e=>e.onclick=principal)}
+
+  // ----- Movimiento
+  const anima=(e,f,o)=>e&&!quieto()?e.animate(f,o):null,vibra=x=>{try{navigator.vibrate?.(x)}catch(e){}};
+  function mueve(ev){const g=$('.eq-g>div');if(g&&!quieto())g.style.transform=`rotateX(${(.5-ev.clientY/innerHeight)*20}deg) rotateY(${(ev.clientX/innerWidth-.5)*26}deg)`}
+  function suelta(){const g=$('.eq-g>div');if(g)g.style.transform=''}
+  const punto=(x,y)=>{const r=$('.eq-s').getBoundingClientRect(),z=r.width/348;return [r.left+(x+14)*z,r.top+(y+14)*z]};   // de las medidas del dibujo a la pantalla
+  function golpe(x,y,f,k){vibra(f>1?[30,40,70]:25);anima($('.eq-e'),[0,1,-.8,.55,-.35,.15,0].map(q=>({transform:`translate(${q*3.5*f}px,${q*7*f}px) rotate(${q*.35*f}deg)`})),{duration:340});anima($('.eq-f'),[{opacity:.55*Math.min(1,f)},{opacity:0}],{duration:260,easing:'ease-out'});ps.push({t:'o',x,y,r:150*f,v:0,d:24});chispas(x,y,Math.round(46*f),k,9*f)}
+  function chispas(x,y,n,k,f){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=f*(.35+Math.random());ps.push({t:Math.random()<.3?'c':'l',x:x+Math.cos(a)*30,y:y+Math.sin(a)*30,vx:Math.cos(a)*v,vy:Math.sin(a)*v-f*.25,v:0,d:26+Math.random()*34,c:k[i%k.length],s:2+Math.random()*4,g:.3,w:Math.random()*6})}arranca()}
+  function confeti(n){for(let i=0;i<n;i++)ps.push({t:'c',x:Math.random()*innerWidth,y:innerHeight+16+Math.random()*160,vx:(Math.random()-.5)*2,vy:-9-Math.random()*9,v:0,d:90+Math.random()*60,c:['#ffd34d','#ff8a1f','#fff','#ff4f6d','#5ff0d0'][i%5],s:4+Math.random()*6,g:.09,w:Math.random()*6});arranca()}
+  function arranca(){if(quieto()){ps=[];return}if(!raf){ult=0;raf=requestAnimationFrame(dibuja)}}
+  function dibuja(t){raf=0;const cv=$('canvas');if(!cv){ps=[];return}const d=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+    const k=ult?Math.min(3,(t-ult)/16.7):1,g=cv.getContext('2d');ult=t;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);ps=ps.filter(p=>(p.v+=k)<p.d);
+    for(const p of ps){const q=1-p.v/p.d;if(p.t==='o'){g.globalAlpha=q;g.strokeStyle='#fff4c4';g.lineWidth=16*q;g.beginPath();g.arc(p.x,p.y,30+p.r*(1-q*q*q),0,6.3);g.stroke();continue}
+      p.vx*=Math.pow(.965,k);p.vy=p.vy*Math.pow(.975,k)+p.g*k;p.x+=p.vx*k;p.y+=p.vy*k;g.globalAlpha=Math.min(1,q*2.2);
+      if(p.t==='l'){g.strokeStyle=p.c;g.lineWidth=p.s*q+.6;g.lineCap='round';g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-p.vx*2.4,p.y-p.vy*2.4);g.stroke()}
+      else{g.save();g.translate(p.x,p.y);g.rotate(p.w+p.v*.13);g.scale(1,Math.cos(p.w+p.v*.2));g.fillStyle=p.c;g.fillRect(-p.s,-p.s,p.s*2,p.s*2);g.restore()}}
+    g.globalAlpha=1;if(ps.length)raf=requestAnimationFrame(dibuja)}
+  // Una porción cae desde delante de la pantalla y se encaja; con la última, las tres se funden.
+  function entra(i,ultima){const e=$(`[data-p="${i}"]`);if(!e)return;e.style.opacity=$(`[data-n="${i}"]`).style.opacity='';
+    anima(e,[{transform:`translate(${[-90,90,0][i]}px,${i===2?260:-200}px) scale(2.7) rotate(${[-38,38,24][i]}deg)`,opacity:0,easing:'cubic-bezier(.5,0,1,.6)'},{opacity:1,offset:.25},{transform:'scale(.9)',opacity:1,offset:.55,easing:'ease-out'},{transform:'scale(1.05)',offset:.75},{transform:'scale(1)',opacity:1}],{duration:480});
+    anima($('h1'),[{transform:'rotate(-10deg) scale(1.9)',opacity:0},{transform:'rotate(-3deg) scale(.92)',opacity:1,offset:.55},{transform:'rotate(-4.5deg) scale(1.04)',offset:.78},{transform:'rotate(-4deg) scale(1)'}],{duration:360,easing:'ease-in'});
+    luego(262,()=>golpe(...punto(P[i].c[0],P[i].c[1]),1,P[i].k));
+    if(ultima)luego(G.length===3?700:480,()=>{if(G.length===3)funde();else ocupado=false})}
+  function funde(){const D=950,[x,y]=punto(160,160),fin={duration:D,fill:'forwards'};
+    anima($('.giro'),[{transform:'rotate(0) scale(1)'},{transform:'rotate(-14deg) scale(1.03)',offset:.16,easing:'cubic-bezier(.6,0,1,.7)'},{transform:'rotate(1080deg) scale(.8)'}],fin);
+    P.forEach((p,i)=>anima($(`[data-p="${i}"]`),[{transform:'none'},{transform:`translate(${p.s[0]*1.2}px,${p.s[1]*1.2}px)`,offset:.16},{transform:`translate(${-p.s[0]}px,${-p.s[1]}px)`}],fin));
+    anima($('.calor'),[{opacity:0,transform:'scale(.3)'},{opacity:.25,transform:'scale(.5)',offset:.45},{opacity:1,transform:'scale(1)'}],{...fin,easing:'ease-in'});
+    [500,680,820].forEach((t,i)=>luego(t,()=>{vibra(10+i*8);chispas(x,y,14+i*8,ORO,8+i*2)}));
+    luego(D-20,()=>{fundido=true;caras();anima($('.uno'),[{transform:'scale(.7) rotate(-60deg)'},{transform:'scale(1.16) rotate(8deg)',offset:.4},{transform:'scale(.96) rotate(-2deg)',offset:.72},{transform:'none'}],{duration:620,easing:'ease-out'});
+      anima($('.calor'),[{opacity:1,transform:'scale(1.15)'},{opacity:0,transform:'scale(1.7)'}],{duration:480,easing:'ease-out'});anima($('.eq-r'),[{transform:'rotate(0)'},{transform:'rotate(90deg)'}],{duration:2200,easing:'cubic-bezier(.1,.7,.2,1)'});golpe(x,y,1.8,ORO);confeti(90);luego(600,()=>{ocupado=false})})}
+  return {abrir};
+}

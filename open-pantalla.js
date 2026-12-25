@@ -36,6 +36,7 @@ export function crear(h){
       <p class="opn-f"><span data-viaja="o3">Sábado ${dia} de ${mes(f)}</span></p><p class="opn-h">${D.estado==='abierto'?'Abierto hasta las 20:00':'De 10:00 a 20:00'}</p>
       ${D.estado==='antes'?`<div class="opn-cd" role="timer" aria-label="Falta para que empiece" id="opCd"></div>`:''}
       <div class="opn-pie"><p class="opn-l">95 preguntas · ${D.minutos} minutos · fallo −0,33</p>${accion}${h.admin?.()?`<button type="button" class="opn-n opn-ve" id="opVe">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'} · ver quiénes</button>`:`<p class="opn-n">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'}</p>`}
+      ${h.equipo?.()?`<a class="opn-a" href="#equipo">${h.equipo()}</a>`:''}
       ${D.anterior&&D.estado==='antes'&&h.sesion()?`<button type="button" class="opn-a" id="opAnt">Resultados de ${mes(D.anterior)}</button>`:''}</div>`,'opn');
     llegaViaje(app,app.querySelectorAll('.opn>:not(.opn-t,.opn-f,.cruz)'));
     const cd=()=>{const e=$('#opCd');if(!e)return clearInterval(reloj);let m=Math.max(0,Math.floor((D.abre-Date.now())/6e4));if(!m&&aqui())return portada();
