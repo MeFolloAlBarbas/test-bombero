@@ -29,9 +29,9 @@
   "nombre": "Técnicas de Intervención α.apkg",
   "mazo": "Proyecto α::Técnicas de Intervención α",
   "tipo": "principal",
-  "tarjetas": 359,
+  "tarjetas": 361,
   "actualizado": "2026-12-25",
-  "version": "1.6",
+  "version": "1.7",
   "cambios": "cambios/Técnicas de Intervención α.json",
   "id": "1796064099521"
  },
@@ -283,7 +283,7 @@
   "tipo": "extension",
   "tarjetas": 136,
   "actualizado": "2026-12-25",
-  "version": "1.2",
+  "version": "1.3",
   "cambios": "cambios/Extensión de Riesgo NRBQ α.json",
   "id": "1796064099751"
  },
@@ -401,8 +401,8 @@
   "mazo": "Proyecto α::Extensión de Agua Fría α",
   "tipo": "extension",
   "tarjetas": 9,
-  "actualizado": "2026-12-16",
-  "version": "1.1",
+  "actualizado": "2026-12-25",
+  "version": "1.2",
   "cambios": "cambios/Extensión de Agua Fría α.json",
   "id": "1796064099071"
  },
@@ -426,7 +426,7 @@
   "tipo": "extension",
   "tarjetas": 8,
   "actualizado": "2026-12-25",
-  "version": "1.3",
+  "version": "1.4",
   "cambios": "cambios/Extensión de Accesos Forzados α.json",
   "id": "1796064099211"
  },
@@ -798,7 +798,7 @@
   "tipo": "extension",
   "tarjetas": 54,
   "actualizado": "2026-12-25",
-  "version": "1.3",
+  "version": "1.4",
   "cambios": "cambios/Extensión de Teoría del Fuego α.json",
   "id": "1796064099451"
  },
@@ -822,7 +822,7 @@
   "tipo": "extension",
   "tarjetas": 7,
   "actualizado": "2026-12-25",
-  "version": "1.5",
+  "version": "1.6",
   "cambios": "cambios/Extensión de CTE Seguridad en caso de Incendio I α.json",
   "id": "1796064099471"
  },
