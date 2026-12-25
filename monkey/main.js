@@ -845,14 +845,23 @@ async function ponAlDia(){clearTimeout(plataformaT);const r0=root,ctx=window.Mon
   if(acceso&&(!quedan||fallo))llenarReserva(todo,quedan);}
 // Mazos recién comprados: «Tu plan» si aún no lo tiene (sin él tocan todas las nuevas) y si empieza hoy. Quien compra por la noche no quiere
 // las de hoy (Pedro, 24/12). Una vez por persona: se espera a tener sus ajustes de la nube, y a quien ya los estudia no se le pregunta.
-let estrenando=false,mazosEnteros=false;
-async function estrenarMazos(){const puede=()=>root&&view==='library'&&!alumno()&&syncState==='ok'&&!cache.settings.empieza&&!$('.mk-sheet-wrap',root),suya=c=>!c.deletedAt&&cache.plataforma?.has(c.collectionId)&&c.collectionId!==cache.demo;
+// Con los mazos del temario nadie se queda sin plan: si cierra «Tu plan» sin guardar, se le pone el que proponía (Pedro, 25/12: le tocaban 6.882 hoy).
+let estrenando=false,preguntado=false,mazosEnteros=false;
+async function estrenarMazos(){const puede=()=>root&&view==='library'&&!alumno()&&syncState==='ok'&&!$('.mk-sheet-wrap',root),suya=c=>!c.deletedAt&&cache.plataforma?.has(c.collectionId)&&c.collectionId!==cache.demo;
   if(estrenando||!mazosEnteros||!puede())return;const L=cache.cards.filter(suya);
-  if(!L.length||L.some(c=>c.lastAnsweredAt))return;estrenando=true;   // una vez por visita: si se cierra sin contestar, no insiste
-  if(!cache.settings.schedulerChosen){await abrirPlan();await new Promise(r=>setTimeout(r,250));if(!root||view!=='library')return;renderView();}
+  if(!L.length)return;if(preguntado||cache.settings.empieza||L.some(c=>c.lastAnsweredAt))return planInicial();
+  estrenando=preguntado=true;try{await preguntaEstreno();}finally{estrenando=false;}}   // una vez por visita: si se cierra sin contestar, no insiste
+async function preguntaEstreno(){const d=db;
+  if(!cache.settings.schedulerChosen){await abrirPlan();await new Promise(r=>setTimeout(r,250));}
+  if(d!==db)return;await planInicial();if(!root||view!=='library')return;renderView();
   if(deHoy.descanso())return;const hoy=todayKey(),sig=shiftEffective(hoy,1,cache.settings.week),dia=diaDicho(sig);
   const r=await sheet({title:'¿Empiezas a estudiar hoy?',text:`Si prefieres empezar ${dia}, hoy no te saldrán tarjetas nuevas.`,options:[{label:'Sí, hoy',value:hoy,primary:true},{label:`No, ${dia}`,value:sig}]});
   if(r){await coleccion.ajustar({empieza:r.value});if(root&&view==='library')renderView();}}
+// A quien se ha puesto sus propios límites no se le toca nada.
+async function planInicial(){const s=cache.settings;if(deHoy.plan()||s.globalNewLimit!=null||cache.decks.some(d=>!d.deletedAt&&deHoy.limiteDeMazo(d)!=null))return;
+  const mazos=datosMazos(),ids=mazosDentro(mazos),week=semanaInicial(),n=nuevasPara(cache.cards.filter(c=>ids.has(c.deckId)&&esNueva(c)).length,metaJulio(),week);
+  await guardarPlan({week,n,tope:maxGap(),techo:Number(s.techoDia)||0,modo:'vez',orden:mazos.map(m=>m.id),fuera:new Set()});
+  if(root&&view==='library')renderView();toast(`${n===1?'1 tarjeta nueva':`${n.toLocaleString('es-ES')} tarjetas nuevas`} al día. Puedes cambiarlo en «Tu plan»`);}
 async function empezarYa(){await coleccion.ajustar({empieza:todayKey()});await startStudy(deckId);}
 // Con el temario ya dado, la demo sobra: va a la papelera y lo estudiado en ella pasa a las mismas tarjetas del temario (mudadas).
 async function quitarDemo(d,device,{mazos=true}={}){const sk=cache.demo,fila=(entityType,L)=>L.filter(x=>x.collectionId===sk&&!x.deletedAt).map(x=>({entityType,id:x.id,revision:x.revision||0}));
@@ -1116,6 +1125,8 @@ async function temarioImportado(){const I=await leerIndiceMazos();if(!I)return n
   const total=Number(indiceMazos?.temasTotal)||TEMAS_TOTAL;return {tengo:temas.size,total,completo:temas.size>=Math.ceil(total*.8)};}
 // Tarjetas al día que la persona dice que puede hacer (12/12; antes se preguntaba en minutos: 1 h ≈ 400 tarjetas).
 function tarjetasDia(){const t=Number(cache.settings.tarjetasDia);if(t>0)return t;const m=Number(cache.settings.minutosDia);return m>0?Math.round(m/60*400):null;}
+// Los mazos que entran en el plan: sin las extensiones desenchufadas ni los que se dejan fuera.
+function mazosDentro(mazos,fuera=[]){const no=sinEnchufar(),ids=new Set(cache.decks.filter(d=>!d.deletedAt&&!no.has(d.id)).map(d=>d.id));for(const m of mazos)if(m.ext&&!m.ext.on)ids.delete(m.ext.id);for(const id of fuera)ids.delete(id);return ids;}
 // Guarda el plan. Los mazos «Extensión de X» sueltos se unen al suyo, desenchufados: no se estudian hasta que se enchufan.
 async function guardarPlan(v){const s=cache.settings,antes=maxGap(),cambia=[1,2,3,4,5,6,0].some(k=>Number(v.week[k]??1)!==Number(s.week?.[k]??1));
   for(const m of datosMazos())if(m.ext&&cache.decks.find(d=>d.id===m.ext.id).extOf!==m.id)await unirExt(m.ext.id,m.id);
@@ -1129,7 +1140,7 @@ async function abrirPlan(sitio=null){await historial;if(sitio&&!sitio.isConnecte
   const fmt=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'}),mazos=datosMazos(),conExtension=m=>!!m.ext?.on;
   const v={week:{...semanaInicial()},tope:maxGap(),techo:Number(s.techoDia)||0,modo:p?.modo||'vez',orden:p?.orden.length?p.orden:mazos.map(m=>m.id),fuera:new Set(p?.fuera||[])};
   let ultimoTecho=v.techo||tarjetasDia()||800,plan=null,last=null,sem=[],cuadro=0,espera=0;
-  const dentro=()=>{const no=sinEnchufar(),ids=new Set(cache.decks.filter(d=>!d.deletedAt&&!no.has(d.id)).map(d=>d.id));for(const m of mazos)if(m.ext&&!m.ext.on)ids.delete(m.ext.id);for(const id of v.fuera)ids.delete(id);return ids;};
+  const dentro=()=>mazosDentro(mazos,v.fuera);
   const cuantas=()=>{const ids=dentro();return cache.cards.filter(c=>ids.has(c.deckId)&&esNueva(c,today)).length;};
   v.n=s.globalNewLimit??nuevasPara(cuantas(),metaJulio(),v.week);
   const paso=(k,txt)=>`<div class="mk-cfg-step"><button type="button" data-${k}="-1" aria-label="${txt}: menos">−</button><output data-v="${k}"></output><button type="button" data-${k}="1" aria-label="${txt}: más">+</button></div>`;
