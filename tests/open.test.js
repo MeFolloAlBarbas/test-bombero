@@ -53,8 +53,8 @@ test('servidor: apuntarse antes; examen de 10:00 a 20:00, una vez, sin la buena 
   assert.equal((await pide(3,'/ranking?fecha=2027-01-30',null,H(30,21))).yo,null);
   const m=await pide(0,'',null,H(31,10));assert.equal(m.fecha,'2027-02-27');assert.equal(m.anterior,'2027-01-30');});
 
-test('votación del Open: un voto por persona, que se puede cambiar; el recuento, solo a quien ha votado; se cierra al acabar el 31',async()=>{
-  const T=Date.UTC(2026,11,31,22,59);await pide(0,'/voto',null,T,401);
+test('votación del Open: un voto por persona, que se puede cambiar; el recuento, solo a quien ha votado; se cierra al acabar el último día',async()=>{
+  const T=Date.UTC(2027,0,10,22,59);await pide(0,'/voto',null,T,401);
   assert.deepEqual(await pide(1,'/voto',null,T),{v:null});for(const v of [2,'1',null])await pide(1,'/voto',{v},T,400);
   assert.deepEqual(await pide(1,'/voto',{v:0},T),{v:0,n:[1,0]});await pide(2,'/voto',{v:1},T);assert.deepEqual(await pide(3,'/voto',null,T),{v:null},'sin votar no se ve cómo va');
   assert.deepEqual(await pide(1,'/voto',{v:1},T),{v:1,n:[0,2]},'cambia el suyo, no suma otro');
