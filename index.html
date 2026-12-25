@@ -2587,7 +2587,7 @@ window.abreSus=abreSus;
 // Hacienda (24/12): la pantalla está en hacienda-pantalla.js y solo se descarga al abrir el Panel.
 let hacVa=null;
 async function panelHacienda(){const el=document.getElementById('panHac');if(!el)return;
-  try{hacVa||=(await import('./hacienda-pantalla.js?v='+APPV)).crear({api:pagoApi,esc,aviso,hoja,entra,elige,nomSus,esq,lee:()=>localStorage.getItem(LS+'-hac'),guarda:v=>lsSet('hac',v),version:APPV})}catch(e){el.innerHTML='<p class="note">No se ha podido cargar. Vuelve a abrir el Panel con conexión.</p>';return}
+  try{hacVa||=(await import('./hacienda-pantalla.js?v='+APPV)).crear({api:pagoApi,esc,aviso,hoja,entra,elige,nomSus,esq,vib,lee:()=>localStorage.getItem(LS+'-hac'),guarda:v=>lsSet('hac',v),version:APPV})}catch(e){el.innerHTML='<p class="note">No se ha podido cargar. Vuelve a abrir el Panel con conexión.</p>';return}
   if(el.isConnected)hacVa.abre(el)}
 // ===== Test (17/12): la pantalla está en test-pantalla.js; a quien tiene acceso se le descarga nada más cargar la web. =====
 // El duelo (24/12): los fallos de Hoy y de Test. Pantalla en duelo-pantalla.js, con los estilos de Test; una por persona y oposición.
