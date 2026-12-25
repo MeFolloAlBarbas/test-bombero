@@ -66,6 +66,12 @@ export async function atenderOpen(req, env, { fecha, ahora, responder }) {
       const { a, e } = await db.prepare('SELECT SUM(v = 0) AS a, SUM(v = 1) AS e FROM open_votos').first();
       return responder({ v, n: [a, e] });
     }
+    // Quién ha votado qué, para el Panel (solo el administrador; Pedro, 25/12).
+    if (req.method === 'GET' && ruta === '/votos') {
+      if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');
+      const r = await db.prepare("SELECT v, COALESCE((SELECT nombre FROM com_gente WHERE pid = o.pid ORDER BY t DESC LIMIT 1), 'Sin nombre') AS nombre FROM open_votos o ORDER BY t").all();
+      return responder({ lista: r.results.map(x => ({ v: x.v, nombre: x.nombre })) });
+    }
     // Quién se ha apuntado (solo el administrador; Pedro, 18/12): nombre, cuándo, y si ya empezó o entregó.
     if (req.method === 'GET' && ruta === '/apuntados') {
       if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');

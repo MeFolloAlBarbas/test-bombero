@@ -58,6 +58,7 @@ test('votación del Open: un voto por persona, que se puede cambiar; el recuento
   assert.deepEqual(await pide(1,'/voto',null,T),{v:null});for(const v of [2,'1',null])await pide(1,'/voto',{v},T,400);
   assert.deepEqual(await pide(1,'/voto',{v:0},T),{v:0,n:[1,0]});await pide(2,'/voto',{v:1},T);assert.deepEqual(await pide(3,'/voto',null,T),{v:null},'sin votar no se ve cómo va');
   assert.deepEqual(await pide(1,'/voto',{v:1},T),{v:1,n:[0,2]},'cambia el suyo, no suma otro');
+  await pide(1,'/votos',null,T,403);assert.deepEqual((await pide(9,'/votos',null,T)).lista.map(x=>x.nombre+x.v).sort(),['N11','N21'],'quién ha votado qué, solo al administrador');
   await pide(3,'/voto',{v:0},T+6e4,409);assert.deepEqual((await pide(1,'/voto',null,T+6e4)).n,[0,2]);});
 
 test('ranking: 30 sin entregar se corrigen en una sola petición, con menos de 50 consultas, y luego sale de memoria',async()=>{
