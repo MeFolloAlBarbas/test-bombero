@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {webcrypto} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {descifrar,abrirPaquete,puntoEnGeom,puntoRotulo,indexar,crearTarjetas,aciertoMapa,tramos,trocear,
-  estadoVacio,siguiente,responder,disponible,claveEstado,resumen,rangoComarcas,compactar,expandir,fusionarEstados,colaFallos,masNuevas,entidad,enMapa,recorridoDe,tocarPaso,notaRecorrido,rumbo,crearSerie,tocarSerie,buscarEn} from '../monkey/territorio-app.js';
+  estadoVacio,siguiente,responder,disponible,claveEstado,resumen,rangoComarcas,compactar,expandir,fusionarEstados,colaFallos,masNuevas,entidad,enMapa,recorridoDe,tocarPaso,notaRecorrido,rumbo,crearSerie,tocarSerie,buscarEn,conAyuda,altitudEnOpciones,vecindad,loQueFallas,loDeHoy,crearLecciones,nivelRecorrido,etapas} from '../monkey/territorio-app.js';
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
 
 // Paquete sintético con la misma forma que el real (el real va cifrado y no se lee en las pruebas).
@@ -273,12 +273,13 @@ test('una pregunta con una sola respuesta que está en el mapa se contesta tocá
   assert.equal(enMapa(t('pic-alt:pic-a-1273'),by).modo,'pregunta');assert.equal(t('mun-com:mun-1').modo,'pregunta','la tarjeta original no se toca');
 });
 test('un recorrido se toca en orden; al segundo fallo en un paso se enseña y se sigue',()=>{
-  const T=crearTarjetas(pkg()),r=recorridoDe(T.find(t=>t.id.startsWith('rio-mun:')));assert.equal(r.capa,'municipio');assert.equal(r.ids[0],'mun-1');
+  const T=crearTarjetas(pkg()),r=recorridoDe(T.find(t=>t.id.startsWith('rio-mun:')));assert.equal(r.orden,true);assert.equal(r.ids[0],'mun-1');
   assert.equal(recorridoDe(T.find(t=>t.id==='rio-emb:rio-x')),null);
-  let p={capa:'municipio',ids:['a','b','c'],i:0,intento:0,fallos:0},q;
+  let p={orden:true,ids:['a','b','c'],i:0,intento:0,fallos:0},q;
   ({r:p,que:q}=tocarPaso(p,'a'));assert.equal(q,'bien');
   ({r:p,que:q}=tocarPaso(p,'c'));assert.equal(q,'despues');assert.equal(p.i,1);
-  ({r:p,que:q}=tocarPaso(p,'a'));assert.equal(q,'enseña');assert.equal(p.i,2);assert.equal(p.fallos,1,'dos toques malos en un paso son un fallo');
+  ({r:p,que:q}=tocarPaso(p,'a'));assert.equal(q,'antes','lo ya dicho no cuenta como fallo');assert.equal(p.i,1);
+  ({r:p,que:q}=tocarPaso(p,'c'));assert.equal(q,'enseña');assert.equal(p.i,2);assert.equal(p.fallos,1,'dos toques malos en un paso son un fallo');
   ({r:p,que:q}=tocarPaso(p,'z'));assert.equal(q,'mal');({r:p,que:q}=tocarPaso(p,'c'));assert.equal(q,'bien');assert.equal(p.i,3);
   assert.deepEqual([0,1,2].map(notaRecorrido),['good','hard','again']);
 });
@@ -296,4 +297,42 @@ test('en el paquete real todo lo que se pide señalar se puede señalar',()=>{
   const P=JSON.parse(fs.readFileSync('temario/toledo/territorio.json','utf8')),by=indexar(P).by;
   const hay=id=>{const e=by.get(id);return e.cat==='comarca'||e.cat==='municipio'||(e.cat==='embalse'?e.centro?.length===2:e.geom?.length>0)};
   for(const t of crearTarjetas(P).map(t=>enMapa(t,by,hay)))if(t.modo==='mapa')assert.ok(t.ok.length&&t.ok.every(hay),t.id);
+});
+
+// ---------- 25/12, segunda parte: con ayuda y luego de memoria, conjuntos, vecinos y lo que se confunde ----------
+const REAL=JSON.parse(fs.readFileSync('temario/toledo/territorio.json','utf8'));
+test('un conjunto se toca en cualquier orden; un arroyo, primero adónde va',()=>{
+  let r={ids:['a','b','c'],orden:false,i:0,intento:0,fallos:0},q;
+  ({r,que:q}=tocarPaso(r,'c'));assert.equal(q,'bien');({r,que:q}=tocarPaso(r,'c'));assert.equal(q,'antes');assert.equal(r.fallos,0);
+  ({r,que:q}=tocarPaso(r,'z'));({r,que:q}=tocarPaso(r,'a'));({r,que:q}=tocarPaso(r,'b'));assert.equal(r.i,3);assert.equal(r.fallos,1);
+  const by=indexar(REAL).by,T=crearTarjetas(REAL),arr=T.filter(t=>t.id.startsWith('arr-des:'));
+  for(const t of arr){const rec=recorridoDe(t),m=enMapa(t,by);assert.ok(rec||m.modo==='mapa',t.id);const d=by.get(rec?rec.ids[0]:m.ok[0]);assert.ok(d.cat==='rio'||d.cat==='embalse',t.id)}
+  for(const t of T.filter(t=>t.id.startsWith('mun-via:'))){const rec=recorridoDe(t);assert.equal(rec.orden,false);assert.ok(rec.ids.every(id=>by.get(id).cat==='carretera'))}
+});
+test('altitud con ayuda: cuatro cifras distintas de picos reales y una sola buena; después, de memoria',()=>{
+  const by=indexar(REAL).by;
+  for(const t of crearTarjetas(REAL).filter(t=>t.id.startsWith('pic-alt:'))){const o=altitudEnOpciones(t,by,REAL.picos);assert.equal(new Set(o.opciones).size,4,t.id);assert.equal(o.opciones[o.correcta],`${by.get(t.ent).altitud} m`);assert.equal(o.id,t.id)}
+  assert.equal(conAyuda(undefined),true);assert.equal(conAyuda({phase:'review',lastGrade:'good',nominalInterval:2}),true);assert.equal(conAyuda({phase:'review',lastGrade:'good',nominalInterval:3}),false);assert.equal(conAyuda({phase:'review',lastGrade:'again',nominalInterval:8}),true);
+});
+test('vecinos: es mutuo y todos los municipios tienen alguno',()=>{
+  const V=vecindad(REAL),id=n=>REAL.municipios.find(m=>m.nombre===n).id;for(const [a,l] of V){assert.ok(l.length,a);for(const b of l)assert.ok(V.get(b).includes(a))}
+  assert.ok(V.get(id('Maqueda')).includes(id('Quismondo')));assert.ok(!V.get(id('Maqueda')).includes(id('Ocaña')));
+});
+test('lo que más fallas: con lo que se toca por error detrás; el historial lo guarda y viaja a la nube',()=>{
+  const by=indexar(REAL).by,[a,b,c]=REAL.municipios.map(m=>m.id),t0=Date.parse('2026-12-25T10:00:00+01:00');let s=estadoVacio();
+  s=responder(s,'mun-loc:'+a,'again',t0,{},b);s=responder(s,'mun-loc:'+c,'good',t0+1e3);
+  assert.deepEqual(loQueFallas(s,by),[a,b]);assert.deepEqual(loDeHoy(s,by,t0+2e3),[a,c]);assert.deepEqual(loDeHoy(s,by,t0+864e5),[]);
+  assert.deepEqual(loQueFallas(expandir(compactar(s)),by),[a,b]);assert.equal('x' in s.log[1],false);
+});
+test('si solo queda la que se acaba de fallar, vuelve a salir: no dice «Al día»',()=>{
+  const P=pkg(),T=crearTarjetas(P),L=crearLecciones(P,T),t0=Date.now();let s=estadoVacio();
+  for(const t of T)s=responder(s,t.id,'good',t0-864e5*3);for(const id in s.cartas)s.cartas[id]={...s.cartas[id],dueAt:t0+9e8};
+  s=responder(s,'com-loc:'+P.comarcas[0].id,'again',t0);const r=siguiente(T,s,{ahora:t0,lecciones:L,excluir:'com-loc:'+P.comarcas[0].id});
+  assert.equal(r.tipo,'cola');assert.equal(r.tarjeta.id,'com-loc:'+P.comarcas[0].id);
+});
+test('un recorrido largo va por etapas de 3 a 5, y sube de nivel con su plazo',()=>{
+  const mc=indexar(REAL).munCom,largos=[...REAL.rios.map(r=>r.municipios.map(mun=>({mun}))),...REAL.carreteras.map(v=>(v.recorrido||[]).filter(x=>x.mun))].filter(x=>x.length>4);assert.ok(largos.length>10);
+  for(const l of largos){const E=etapas(l,mc);assert.deepEqual(E.flat(),l,'ni falta ni se repite ninguno');for(const e of E)assert.ok(e.length>=3&&e.length<=5,String(e.length))}
+  const c=n=>({phase:'review',lastGrade:'good',nominalInterval:n});assert.deepEqual([undefined,c(2),c(3),c(7),c(8),{...c(16),lastGrade:'again'}].map(nivelRecorrido),[1,1,2,2,3,1]);
+  let r={ids:['a','b'],orden:true,cad:true,i:1,intento:0,fallos:0},q;({r,que:q}=tocarPaso(r,'z'));({r,que:q}=tocarPaso(r,'y'));assert.equal(q,'mal','en cadena se sigue hasta acertar');assert.equal(r.fallos,1);({r,que:q}=tocarPaso(r,'b'));assert.equal(r.i,2);
 });

@@ -250,7 +250,7 @@ button.terr-op:hover{border-color:var(--nvac)}
 .terr-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;flex:none}
 .terr-tit{min-width:84px;position:relative}
 .terr-pbar{height:3px;border-radius:3px;background:color-mix(in srgb,var(--ink) 9%,transparent);margin-top:6px;overflow:hidden}
-.terr-main{flex:1;min-height:0;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(150px,1fr) auto;grid-template-areas:"pre" "mapa" "panel"}
+.terr-main{flex:1;min-height:0;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(130px,1fr) minmax(0,auto);grid-template-areas:"pre" "mapa" "panel"}
 .terr-pre{grid-area:pre;min-width:0}.terr-pre[hidden]{display:none}.terr-mapwrap{grid-area:mapa;min-height:0}
 .terr-map{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .terr-side{grid-area:panel;min-height:0;max-height:min(46dvh,430px);display:flex;flex-direction:column}
@@ -378,3 +378,28 @@ button.terr-op:hover{border-color:var(--nvac)}
 .terr[data-capa=sierra] .sie:not(.on,.ok,.ko,.casi){fill:rgba(190,128,58,.62);stroke:rgba(150,96,36,.9)}
 .terr[data-capa=embalse] :is(.l-hit,.l-hitv) .hit{pointer-events:none}
 @media(max-width:480px){.terr-tab td,.terr-tab th{padding-inline:7px}}
+.terr.guiada[data-capa] .l-rio{display:inline!important}.terr.guiada .rio:not(.guia){display:none}.terr.guiada[data-capa] .l-via{display:inline!important}.terr.guiada .via:not(.guia){display:none}
+.terr .guia{stroke-width:4px!important;opacity:.9}
+/* Seguir solo: la barra del botón dice cuánto queda */
+.tn{position:relative;overflow:hidden}.tn.solo::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--tr-ok);transform-origin:left;animation:terrSolo 1.5s linear both}
+@keyframes terrSolo{from{transform:scaleX(0)}to{transform:none}}
+.terr-solo{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}.terr-solo input{width:20px;height:20px;accent-color:var(--nvac)}
+/* Series: señalar o nombrar */
+.terr-par{display:flex;margin-left:auto;flex:none}.terr-par button{min-height:44px;padding:0 8px;border:0;background:none;color:var(--mut);font:600 14px var(--bt);cursor:pointer}.terr-par button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -2px var(--nvac)}
+.terr-esq-top .terr-atras{min-width:0}.terr-esq-top .terr-atras span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.terr-nombres{display:grid;grid-template-columns:1fr 1fr}.terr-nombres .btn{font-size:15px;line-height:1.15;color:var(--ink)}
+.terr-nombres .btn.ok{border-color:var(--tr-ok);background:color-mix(in srgb,var(--tr-ok) 24%,transparent);opacity:1}.terr-nombres .btn.ko{border-color:var(--tr-ko);opacity:.55}
+#terrHoy{min-height:48px;margin:10px 0 0;width:100%}
+.terr-elige{gap:8px;flex:none}.terr-elige .btn{margin:0;min-height:46px;padding:6px 10px}
+.terr[data-capa=nada] :is(.l-rio,.l-hit,.l-sie,.l-hitv){display:none}.terr[data-capa=nada] .l-via{display:inline!important}.terr[data-capa=nada] .via:not(.ok,.ko,.casi),.terr[data-capa=nada] .emb:not(.ok,.ko,.casi){display:none!important}
+.terr-par button{border-radius:0}.terr-card.fin{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center}.terr-card.fin :is(.terr-mas,#terrHoy){grid-column:1/-1}
+.terr-cad{flex:none;display:grid;gap:10px}.terr-ant{margin:0;display:flex;justify-content:space-between;gap:10px;font-size:16px;line-height:1.3;min-height:21px}.terr-ant .terr-mut{margin:0;flex:none}
+.terr-cad .terr-nombres{gap:8px}.terr-cad .btn{margin:0;min-height:52px;padding:6px 10px}
+.terr-chip2.paseo{padding:4px}.terr-chip2.paseo span{min-width:min(180px,44vw);text-align:center}.terr-chip2.paseo button{margin:0;width:44px;padding:0;justify-content:center}.terr-chip2.paseo button svg{width:20px;height:20px}.terr-chip2.paseo button:disabled{opacity:.3}
+/* Etapas: un recorrido largo, en trozos de 3 a 5 que se pasean en el mapa */
+.terr-etapas{display:grid;gap:0;margin:0 0 6px}.terr-etapas button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:6px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:400 15.5px/1.3 var(--bt);text-align:left;cursor:pointer;touch-action:manipulation}
+.terr-etapas button>span:nth-child(2){flex:1;min-width:0}.terr-etapas b{font-weight:600}.terr-etapas button>span>i{font-style:normal;color:var(--mut)}.terr-etapas small{display:flex;flex-wrap:wrap;align-items:center;gap:3px;color:var(--mut);font-size:13px}.terr-etapas .n{flex:none;min-width:42px;color:var(--nvac);font-weight:700;font-size:13.5px;font-variant-numeric:tabular-nums}
+.terr-etapas svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--mut);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.terr-etapas .aqui{background:var(--nvacb,var(--card));border-radius:10px}
+.terr details.terr-ver{border:0;background:none;padding:0;margin:4px 0}.terr-ver summary{min-height:40px;display:flex;align-items:center;color:var(--mut);font-size:14px;cursor:pointer}
+.terr-elige{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));overflow:auto;min-height:0;flex:0 1 auto}
+@media(max-width:999px) and (orientation:landscape) and (max-height:520px){.terr .terr-q{font-size:17px!important;min-height:0!important}.terr-pie .btn,.tn,.terr-nombres .btn,.terr-cad .btn{min-height:44px}.terr-rutabtn{min-height:26px}}
