@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Manuales oficiales · En plaza</title>
 <meta name="description" content="Dónde descargar gratis cada tema de Bombero Especialista del Ayuntamiento de Madrid, en su web oficial.">
+<meta property="og:title" content="Temario gratis, con 5 temas nuevos">
+<meta property="og:description" content="Bombero Especialista del Ayuntamiento de Madrid: cada tema, con su PDF.">
+<meta property="og:url" content="https://mefollolaviga.es/manuales">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://mefollolaviga.es/img/temario-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Temario gratis de Bombero Especialista del Ayuntamiento de Madrid, con 5 temas nuevos">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.png?v=5">
 <link rel="preload" href="fuentes/barlow-condensed-latin-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fuentes/fuentes.css">
@@ -28,6 +37,7 @@ main{max-width:720px;margin:0 auto;padding:18px 14px 48px}
 .masc{position:relative;width:44px;height:44px;flex:none}.masc img{position:absolute;left:-20.4px;top:-3.5px;width:87px;height:59px;max-width:none}
 .cab h1{margin:0;font:800 24px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.02em;text-transform:uppercase}
 .cab small{display:block;font:400 13px "Barlow",sans-serif;color:var(--mut);text-transform:none;letter-spacing:0;margin-top:2px}
+#comp{flex:none;margin-left:auto;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--ac);color:var(--bg);font:600 15px "Barlow",sans-serif;cursor:pointer}
 .lead{margin:0 4px 18px;font-size:17px}
 h2{font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:24px 4px 8px}
 ul{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -45,7 +55,7 @@ li div{flex:1;min-width:0;line-height:1.25}li b{display:block;font-weight:600}sm
 </head>
 <body>
 <main>
-  <header class="cab"><a class="masc" href="./" aria-label="Volver a En plaza"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59"></a><h1>Manuales oficiales<small>Bombero Especialista · Ayuntamiento de Madrid</small></h1></header>
+  <header class="cab"><a class="masc" href="./" aria-label="Volver a En plaza"><img src="img/mascota-cuerpo-0.webp?v=2" alt="" width="87" height="59"></a><h1>Manuales oficiales<small>Bombero Especialista · Ayuntamiento de Madrid</small></h1><button type="button" id="comp">Compartir</button></header>
   <p class="lead">Todos son gratis. Cada botón abre el documento en la web de quien lo publica; los nuevos se abren aquí.</p>
   <h2 class="blq">Bloque I · Leyes</h2>
   <ul class="lis">
@@ -91,5 +101,6 @@ li div{flex:1;min-width:0;line-height:1.25}li b{display:block;font-weight:600}sm
   <p class="nota">Los manuales son de sus autores: Ayuntamiento de Madrid, CEIS Guadalajara y Grupo Tragsa, e INSST. Esta web no tiene relación con ellos.</p>
   <p class="pie"><a href="./">Volver a la web</a></p>
 </main>
+<script>document.getElementById('comp').onclick=async e=>{const b=e.currentTarget,url='https://mefollolaviga.es/manuales';try{if(navigator.share)return await navigator.share({title:'Temario gratis',text:'Temario gratis de Bombero Especialista de Madrid, con los temas nuevos:',url});await navigator.clipboard.writeText(url);b.textContent='Enlace copiado'}catch(x){if(x.name!=='AbortError')b.textContent='No se ha podido'}setTimeout(()=>b.textContent='Compartir',1800)}</script>
 </body>
 </html>

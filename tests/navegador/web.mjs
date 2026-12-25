@@ -726,6 +726,7 @@ await paso('«Temario» se abre desde Hoy, enlaza a las webs oficiales, cambia a
   await d.entra('4417','Mar Prueba');await g.waitForSelector('.hoy-n');await d.limpia();await g.click('.hoy-n [href="#manuales"]');await g.waitForSelector('.cam .lis a');
   const L=await g.$$eval('.cam .lis a',a=>a.map(x=>x.href));assert.ok(L.length>30);const N=L.filter(u=>u.includes('/manuales-2026/'));assert.equal(N.length,5);assert.ok(L.every(u=>N.includes(u)||u.startsWith('https://')),'algún manual no va a una web oficial');for(const u of N)assert.ok((await g.request.head(u)).ok(),'no está '+u);
   assert.ok(await g.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'la lista de manuales se sale de ancho');
+  await g.evaluate(()=>{Object.defineProperty(navigator,'share',{configurable:true,value:async d=>{window.compartido=d}})});await d.limpia();await g.click('.cam .comp');assert.equal(await g.evaluate(()=>window.compartido?.url),'https://mefollolaviga.es/manuales');
   await d.limpia();await g.click('.cam nav [href="#cambios"]');await g.waitForSelector('.cam .cuadro');assert.equal(await g.locator('.cam nav [aria-current]').innerText(),'Qué cambia');
   await d.limpia();await g.click('.cam nav [href="#manuales"]');await g.waitForSelector('.cam .lis');
   await d.limpia();await g.click('.cruz');await g.waitForSelector('.hoy-n');sinErrores();await g.context().close().catch(()=>{});});
