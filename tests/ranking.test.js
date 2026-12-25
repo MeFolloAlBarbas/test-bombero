@@ -215,3 +215,15 @@ test('los puntos del desempate de otra persona no pueden meter HTML en la pantal
   assert.ok(!h.includes('<img'));
   assert.ok(pinta([{ id: 'otro', n: 'Otro', des: { fin: true, pts: 37 } }], '2026-12-21').includes('37 pts'));
 });
+
+// Seguridad (25/12): la fila la escribe cada persona y Firestore no mira qué lleva dentro. Una mala no puede dejar a los demás sin ranking.
+test('una fila manipulada no rompe, no congela y no suplanta a nadie',()=>{
+  const sem='2026-12-14',mala=Ranking.fila('mala',{nombre:{a:1},f:['x'],c:{toString:1},weeks:{0:{resp:1,neta:1},'2026-13-99':{resp:1,neta:1},'2026-12-15':{resp:1,neta:1},'1999-01-04':{resp:1,neta:1},__proto__x:3,
+    [sem]:{id:'ana',n:'Ana',pos:'<b>',resp:1e12,neta:2e12,ans:{1:5,2:'o',3:'x1',4:'<img>',5:null},des:{pts:'<img>',fin:'sí',mejor:NaN,fallos:2}},'2026-12-07':null,'2026-11-30':'x'}});
+  assert.deepEqual(mala,{id:'mala',n:'Participante',f:'',c:'',w:{[sem]:{neta:100,resp:100,ans:{2:'o',3:'x1'},des:{fin:false,pts:0,mejor:0,fallos:2,aciertos:0,ini:0}},'2026-12-07':{neta:0,resp:0},'2026-11-30':{neta:0,resp:0}}});
+  for(const v of [null,undefined,'x',5,[],{weeks:'x'},{weeks:[1]}])assert.deepEqual(Ranking.fila('y',v).w,{});
+  const buena={nombre:'Ana',f:'mfoto1',c:'3.10.2.3.4',weeks:{[sem]:{neta:12.34,resp:20,ok:14,ans:{1:'o',2:'b',3:'x0'},des:{pts:40,mejor:4,fallos:1,aciertos:5,ini:1765700000000,fin:true}}}},ana=Ranking.fila('ana',buena);
+  assert.deepEqual(ana,{id:'ana',n:'Ana',w:buena.weeks,f:'mfoto1',c:'3.10.2.3.4'},'una fila normal pasa tal cual');
+  assert.deepEqual(Ranking.fila('ana',{nombre:ana.n,weeks:ana.w,f:ana.f,c:ana.c}),ana,'la copia guardada, también');
+  const R=en('2026-12-21'),F=R.filas([mala,ana],sem);assert.deepEqual(F.map(r=>[r.id,r.n]),[['mala','Participante'],['ana','Ana']]);R.victorias([mala,ana]);F.forEach(Ranking.aciertos);
+});

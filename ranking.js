@@ -11,6 +11,25 @@
   const PRIMER_DIA = '2026-11-20';    // antes no hubo ranking
   const suma = (k, n) => keyOf(parse(k) + n * DIA);
 
+  // Una fila tal como llega de la nube, saneada (25/12). La escribe cada persona y las reglas de Firestore no miran qué hay dentro de weeks: con una semana mal
+  // puesta, el ranking no se pintaba a nadie o se quedaba parado. Solo pasan lunes de verdad, desde que hay ranking, y los campos conocidos con su tipo.
+  const TOPE = 100;   // por semana hay como mucho 78 preguntas
+  const objeto = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+  const numero = (x, max) => (typeof x === 'number' && Number.isFinite(x) ? Math.max(-max, Math.min(max, x)) : 0);
+  const esLunes = k => /^20\d\d-\d\d-\d\d$/.test(k) && k >= lunes(PRIMER_DIA) && lunes(k) === k;
+  function saneaSemana(s) {
+    const o = { neta: numero(s.neta, TOPE), resp: Math.max(0, numero(s.resp, TOPE)) };
+    if (typeof s.ok === 'number') o.ok = Math.max(0, numero(s.ok, TOPE));
+    if (s.ans) o.ans = Object.fromEntries(Object.entries(objeto(s.ans)).filter(([, v]) => typeof v === 'string' && /^(o|b|x\d?)$/.test(v)));
+    if (s.des) { const d = objeto(s.des); o.des = { fin: d.fin === true }; for (const k of ['pts', 'mejor', 'fallos', 'aciertos', 'ini']) o.des[k] = numero(d[k], 1e13); }
+    return o;
+  }
+  function fila(id, v) {
+    v = objeto(v); const t = (x, n) => (typeof x === 'string' ? x.slice(0, n) : ''), w = {};
+    for (const [k, s] of Object.entries(objeto(v.weeks))) if (esLunes(k)) w[k] = saneaSemana(objeto(s));
+    return { id, n: t(v.nombre, 30) || 'Participante', w, f: t(v.f, 40), c: t(v.c, 20) };
+  }
+
   // Las semanas de una persona, a partir de su progreso (S): netas, respuestas, aciertos y desempate.
   function semanas(S, byId) {
     const w = {};
@@ -156,5 +175,5 @@
     return E.length > 1 ? { top: yo.neta, pos: 1 + R.filter(r => r.neta > yo.neta).length, E } : null;
   }
 
-  root.Ranking = { crear, empatados, semanas, aciertos };
+  root.Ranking = { crear, empatados, semanas, aciertos, fila };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1211,7 +1211,7 @@ function rkSet(body){const {fs}=FS,{campos,nuevo}=RANKING.envio(PID,NAME,body.we
     throw e;
   })}
 function rkDel(pid){const {fs}=FS;return fs.updateDoc(rkRef(),new fs.FieldPath('p',pid),fs.deleteField()).catch(()=>{})}
-function rkFromAgg(d){const p=(d.exists()&&d.data().p)||{};return Object.entries(p).map(([id,v])=>({id,n:(v&&v.nombre)||'Participante',w:(v&&v.weeks)||{},f:(v&&v.f)||'',c:(v&&v.c)||''}))}
+function rkFromAgg(d){const p=(d.exists()&&d.data().p)||{};return Object.entries(p).map(([id,v])=>Ranking.fila(id,v))}
 async function rkAll(){const {fs}=FS;
   try{const L=rkFromAgg(await fs.getDoc(rkRef()));if(L.length)return rkAll.last=L}catch(e){}
   // Si la lectura falla un momento, vale la última lista buena (la de esta visita o la copia del navegador).
@@ -2020,7 +2020,7 @@ async function cargarSabotajes(force){
   if(!force&&cargarSabotajes.t&&Date.now()-cargarSabotajes.t<10*6e4)return;cargarSabotajes.t=Date.now();   // como mucho cada 10 min (18/12; antes 3); al entrar y al ir a la pregunta, siempre
   try{
     const {fs,db}=FS,qs=await fs.getDocs(fs.query(fs.collection(db,'sabotajes'),fs.where('to','==',PID),fs.where('usado','==',false)));
-    SAB=qs.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.t-b.t);
+    SAB=qs.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.t-b.t);
   }catch(e){}
 }
 async function elegirVictima(){
@@ -2068,12 +2068,12 @@ async function cargarLanzados(force){
   if(!FS||!PID)return;
   if(!force&&cargarLanzados.t&&Date.now()-cargarLanzados.t<3*6e4)return;cargarLanzados.t=Date.now();
   try{const {fs,db}=FS,old=!lsGet('lanz2-'+PID),qs=await fs.getDocs(old?fs.query(fs.collection(db,'sabotajes'),fs.where('from','==',PID),fs.where('usado','==',true)):fs.query(fs.collection(db,'sabotajes'),fs.where('from','==',PID),fs.where('usado','==',true),fs.where('visto','==',false)));if(old)lsSet('lanz2-'+PID,'1');/* tras la primera vez, solo los que aún no has visto (antes leía todos los de siempre, en cada visita) */
-    LANZ=qs.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x.visto&&x.res).sort((a,b)=>a.t2-b.t2)}catch(e){}
+    LANZ=qs.docs.map(d=>({...d.data(),id:d.id})).filter(x=>!x.visto&&x.res).sort((a,b)=>a.t2-b.t2)}catch(e){}
 }
 const avCom=(k,t,s,mas='')=>`<div class="av ${mas&&'lanz'}">${Ascii.ficha(k)}<div>${t}<small>${s}</small></div>${mas}</div>`;
 function lanzBar(){
   if(!LANZ.length)return '';
-  const x=LANZ[0],[t,s]={ok:['ha acertado','Tu Chulito no ha funcionado'],ko:['ha fallado','Tu Chulito ha funcionado'],bl:['la ha dejado en blanco','Ni suma ni resta'],esc:['ha fallado, pero tenía escudo','No le resta']}[x.res]||['ya ha respondido',''];
+  const x=LANZ[0],R={__proto__:null,ok:['ha acertado','Tu Chulito no ha funcionado'],ko:['ha fallado','Tu Chulito ha funcionado'],bl:['la ha dejado en blanco','Ni suma ni resta'],esc:['ha fallado, pero tenía escudo','No le resta']},[t,s]=R[x.res]||['ya ha respondido',''];
   return avCom(x.res==='esc'?'manc':'chulito',`<b>${esc(x.toName||'Tu compañero')}</b> ${t}`,s,'<button class="lvis">Vale</button>');
 }
 function bindLanz(){
@@ -2452,7 +2452,7 @@ const RKC='bm-rk-copia';
 // Mensajes entre participantes: charla.js se carga al conectar; sin sus reglas publicadas, el ranking se queda como siempre.
 let CHARLA=null;
 async function ponCharla(){if(CHARLA||!PID)return;try{const m=await import('./charla.js?v='+APPV);if(CHARLA)return;CHARLA=m.crear({nube:()=>FS,pid:PID,leer:lsGet,guardar:lsSet,aviso,cambia:()=>{if(location.hash==='#ranking'&&RK.docs.length)drawRanking();else if(RKB.d&&location.hash==='#bcm/ranking')RKB.pinta?.()},kit:()=>import('./quikchat.js?v='+APPV)})}catch(e){}}
-let RK={unsub:null,docs:(()=>{try{const c=JSON.parse(localStorage.getItem(RKC)||'null');return c&&Array.isArray(c.L)?c.L:[]}catch(e){return []}})(),sel:null};
+let RK={unsub:null,docs:(()=>{try{const c=JSON.parse(localStorage.getItem(RKC)||'null');return c&&Array.isArray(c.L)?c.L.map(d=>Ranking.fila(d.id,{nombre:d.n,weeks:d.w,f:d.f,c:d.c})):[]}catch(e){return []}})(),sel:null};
 function guardarCopiaRanking(L){try{localStorage.setItem(RKC,JSON.stringify({t:Date.now(),L}))}catch(e){}}
 function stopRanking(){if(RK.unsub){RK.unsub();RK.unsub=null}}
 function ranking(sel){
@@ -2894,7 +2894,7 @@ function panelAdmin(L,R){
   const now=madrid(),today=now.key,m=monday(today),wk=weekDays(m);
   const open=dow(today)!==0&&hasDay(today)?hrs(today).filter(h=>abre(h)<=now.hour).length:0;
   const answered=e=>Object.keys((e.daily||{})[today]||{}).length;
-  const last=e=>Object.keys(e.daily||{}).filter(k=>Object.keys(e.daily[k]||{}).length).sort().pop();
+  const last=e=>Object.keys(e.daily||{}).filter(k=>/^202\d-\d\d-\d\d$/.test(k)&&Object.keys(e.daily[k]||{}).length).sort().pop();
   const hoy=L.filter(r=>answered(r.e)>0).length;
   const st={};for(const d of R){const a=(d.w[m]||{}).ans||{};for(const id in a){const s=st[id]=st[id]||{o:0,x:0,b:0,w:{}};const v=String(a[id]);if(v==='o'||v==='b')s[v]++;else{s.x++;const j=v.slice(1);if(j!=='')s.w[j]=(s.w[j]||0)+1}}}
   const Q=Object.entries(st).map(([id,s])=>({q:byId(+id),...s,n:s.o+s.x+s.b})).filter(r=>r.q&&r.n>=2);
@@ -2915,7 +2915,7 @@ function panelAdmin(L,R){
   const T={};for(const r of Q){const t=T[r.q.t]=T[r.q.t]||{o:0,n:0};t.o+=r.o;t.n+=r.n}
   const temasH=Object.entries(T).map(([k,t])=>[k,t.o/t.n]).sort((a,b)=>a[1]-b[1]).map(([k,v])=>`<div class="ptm"><span>${esc(k)}</span>${barra(v,tono(v))}<b>${pct(v)}</b></div>`).join('');
   const C={chu:0,esc:0,f50:0},inW=k=>k>=m&&k<=wk[5];
-  for(const r of L)for(const id in r.e.gasto||{}){const t=r.e.gasto[id];if(!(t in C))continue;const k=t==='chu'?keyOf(Math.min(+id.split('-')[1]||0,4e12)+36e5):id.split('-').slice(1,4).join('-');if(inW(k))C[t]++}
+  for(const r of L)for(const id in r.e.gasto||{}){const t=r.e.gasto[id];if(!(t in C))continue;const ms=+id.split('-')[1],k=t==='chu'?ms>0&&ms<4e12?keyOf(ms+36e5):'':id.split('-').slice(1,4).join('-');if(inW(k))C[t]++}
   return {personas:`<h3>Hoy<small>${open?`${hoy} de ${L.length} han entrado`:'No hay preguntas'}</small></h3>${act?`<div class="plis">${act}</div>`:'<p class="note">Todavía no hay participantes. Aparecen cuando entran en la web.</p>'}`,
   preguntas:`<h3>Más falladas<small>Esta semana</small></h3>${failH?`<div class="plis">${failH}</div>`:'<p class="note">Ninguna baja del 70 % de acierto, o aún hay pocas respuestas.</p>'}
   <h3>Aciertos por tema${tot.n?`<small>Media del grupo: ${pct(tot.o/tot.n)}</small>`:''}</h3>${temasH||'<p class="note">Todavía no hay respuestas esta semana.</p>'}
@@ -2970,9 +2970,9 @@ async function admin(msg){
     return;
   }
   pide||=pedir();if(!suyo)app.innerHTML=esq('Cargando panel…');
-  let L=[],R=[];try{L=[...(await pide.copias)].map(([pid,d])=>({pid,n:String(d.nombre||'(sin nombre)'),e:d.estado||{}})).sort((a,b)=>a.n.localeCompare(b.n,'es'))}
+  let L=[],R=[];try{L=[...(await pide.copias)].map(([pid,d])=>({pid,n:String(d.nombre||'(sin nombre)').slice(0,30),e:d.estado&&typeof d.estado==='object'?d.estado:{}}))   /* lo escribe cada persona: con un nombre que no fuera texto no salía nadie */.sort((a,b)=>a.n.localeCompare(b.n,'es'))}
   catch(e){if(location.hash!=='#admin')return;if(!msg&&app.querySelector('.pan>section'))return aviso('No se ha podido poner al día el Panel.');app.innerHTML='<p class="empty">No se ha podido cargar la lista. Revisa que las reglas nuevas estén publicadas.</p>';return}
-  try{R=(await pide.ranking).docs.map(d=>({id:d.id,n:d.data().nombre||'',w:d.data().weeks||{}}))}catch(e){}
+  try{R=(await pide.ranking).docs.map(d=>({...Ranking.fila(d.id,d.data()),n:String(d.data().nombre||'')}))}catch(e){}
   // Pasa al documento único del ranking a quien todavía no esté (solo lo hace el administrador).
   try{const ag=await pide.rk,live=rkFromAgg(ag),have=new Set(live.map(x=>x.id)),add={};for(const r of R){if(!have.has(r.id)&&r.n)add[r.id]={nombre:r.n,weeks:RANKING.recortar(r.w)}}if(Object.keys(add).length)await fs.setDoc(rkRef(),{p:add},{merge:true});
     // Los datos al día están en el documento único del ranking (ranking/{pid} ya no se actualiza en cada respuesta).
