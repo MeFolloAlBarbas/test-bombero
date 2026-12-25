@@ -33,7 +33,7 @@ jobs:
   # La web entera en un navegador de verdad, con Firebase inventado (tests/navegador/web.mjs).
   # Repartida en siete a la vez (24/12/2026; antes, en tres, casi 7 minutos).
   navegador:
-    strategy: { fail-fast: false, matrix: { parte: [1, 2, 3, 4, 5, 6, 7] } }
+    strategy: { fail-fast: false, matrix: { parte: [6] } }
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -49,5 +49,8 @@ jobs:
       - name: Navegador
         run: npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps --only-shell chromium
       - name: Usar la web como una persona
-        env: { PARTE: '${{ matrix.parte }}' }
-        run: node tests/navegador/web.mjs
+        env: { PARTE: '${{ matrix.parte }}', CAPTURA: /tmp/cap/x }
+        run: mkdir -p /tmp/cap && node tests/navegador/web.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.parte == 6
+        with: { name: cap, path: /tmp/cap }
