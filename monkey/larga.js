@@ -16,9 +16,9 @@ export const items=(d,n)=>n===0?[...d.f.keys()]:n===1?[...d.h.keys()].filter(i=>
 // malas: null si toca todo (la primera vez de un nivel).
 export function lee(d,s){const m=/^x([\d.]*)(?:n([0-3])\.([01]))?$/.exec(s||'');if(!m)return {n:0,bien:0,malas:null,nueva:true};let n=+(m[2]||0),bien=+(m[3]||0);if(!hay(d).includes(n)){n=0;bien=0;}
   const T=items(d,n),malas=m[1].split('.').filter(Boolean).map(Number).filter(i=>T.includes(i));return {n,bien,malas:m[2]&&!bien&&!malas.length?null:malas,nueva:false};}
-// Dos repasos seguidos sin fallos, sube; con uno se queda; con dos o más, baja.
-export function sigue(d,{n,bien},fallos){const H=hay(d),i=H.indexOf(n);if(fallos>1)return {n:H[Math.max(0,i-1)],bien:0};if(fallos)return {n,bien:0};return bien&&i<H.length-1?{n:H[i+1],bien:0}:{n,bien:1};}
-export function apunta(d,antes,malas,fallos){const s=sigue(d,antes,fallos);return s.n!==antes.n?`xn${s.n}.0`:'x'+malas.join('.')+(s.n||s.bien?`n${s.n}.${s.bien}`:'');}
+// Cuándo cambia de nivel (Pedro, 25/12, 12:34: «si»): sin fallos, sube; Reconocer pide dos seguidos, porque la primera vez se acaba de leer la lista. Baja si falla la mitad o más, nunca por uno solo.
+export function sigue(d,{n,bien},fallos,total){const H=hay(d),i=H.indexOf(n);if(fallos)return {n:i&&fallos>1&&fallos*2>=total?H[i-1]:n,bien:0};return (n||bien)&&i<H.length-1?{n:H[i+1],bien:0}:{n,bien:1};}
+export function apunta(d,antes,malas,fallos,total){const s=sigue(d,antes,fallos,total);return s.n!==antes.n?`xn${s.n}.0`:'x'+malas.join('.')+(s.n||s.bien?`n${s.n}.${s.bien}`:'');}
 // La primera vez, todas; luego lo fallado y dos más, con tres como mínimo.
 export function elige(T,malas,rnd){if(!malas)return mezcla(T,rnd);const O=mezcla(T.filter(f=>!malas.includes(f)),rnd);return mezcla([...malas,...O.slice(0,Math.max(2,3-malas.length))],rnd);}
 // Solo las claves quedan en su inicial (Pedro, 25/12: «de las palabras clave, no de todo»). Las cifras no se enseñan y las palabras de enlace, sí.
@@ -52,13 +52,13 @@ export function monta(caja,c,{pon,plazo}){const d=datos(c);if(!caja||!d)return;
       if(!s.ver)boton('Ver',()=>{s.ver=true;pinta();});else{pie.classList.add('lg-dos');['No la sabía','La sabía'].forEach((x,v)=>boton(x,()=>{s.ver=false;s.r[s.i]=!!v;pasa();},'lg-no'));}}
     else if(s.fase==='memoria')boton('Ver',()=>{s.fase='fin';pinta();});
     else if(s.fase==='examen'){const [xq,o,k]=d.x,ops=el('div','lg-o');pn.append(el('div','lg-xq',xq),ops);o.forEach((x,i)=>{const b=el('button','lg-op'+(s.x==null?'':i===k?' b':i===s.x?' m':''));b.type='button';b.append(el('b','','ABC'[i]),el('span','',x));b.disabled=s.x!=null;b.onclick=()=>{s.x=i;pinta();};ops.append(b);});if(s.x!=null)boton('Seguir',()=>{s.fase='fin';pinta();});}
-    else{const malas=s.L.filter((_,k)=>!s.r[k]),n=malas.length+(!s.n&&s.x!==d.x[2]?1:0),nt=notaDe(n),va=sigue(d,s,n);
+    else{const malas=s.L.filter((_,k)=>!s.r[k]),n=malas.length+(!s.n&&s.x!==d.x[2]?1:0),nt=notaDe(n),va=sigue(d,s,n,s.L.length);
       pn.append(el('div','lg-res '+nt,n?n===1?'1 fallo':n+' fallos':'Sin fallos'));pn.append(el('p','lg-niv',va.n>s.n?`Sube a ${NIVELES[va.n]}`:va.n<s.n?`Baja a ${NIVELES[va.n]}`:n||s.n===3?`Sigue en ${NIVELES[s.n]}`:'Otra vez sin fallos y sube de nivel'));
       if(!s.n&&malas.length){const u=el('ul','lg-malas');malas.forEach(i=>{const f=d.f[i],li=el('li');li.append(el('span','lg-mf',f[0]),rico('span','lg-mp',f[2]||(f[1]?'Sí está.':'No está.')));u.append(li);});pn.append(u);}
       if(s.n===3){const u=el('div','lg-fa');s.L.forEach((i,k)=>{const b=rico('button',s.r[k]?'':'m',d.l[i]);b.type='button';b.setAttribute('aria-pressed',String(!s.r[k]));b.onclick=e=>{s.r[k]=!s.r[k];const y=pn.scrollTop;pinta();const p=caja.querySelector('.lg-pn');p.scrollTop=y;if(!e.detail)p.querySelectorAll('.lg-fa button')[k].focus({preventScroll:true});/* con el ratón, no: el espacio guarda la nota */};u.append(b);});pn.append(el('p','lg-p','Toca las que no sabías'),u);}
       else pn.append(lista(s.n?malas:[]));
       // Se elige siempre, también con fallos (Pedro, 23/12). La que sale de los fallos va rellena y es la del espacio.
-      pie.classList.add('lg-tres');for(const [g,x] of [['again','Otra vez'],['hard','Difícil'],['good','Bien']])boton([el('b','',x),el('span','',plazo(g))],()=>{pie.querySelectorAll('button').forEach(b=>{b.disabled=true;});E=null;pon(g,apunta(d,s,malas,n));},(g===nt?'lg-ir':'lg-no')+' lg-nota '+g);}
+      pie.classList.add('lg-tres');for(const [g,x] of [['again','Otra vez'],['hard','Difícil'],['good','Bien']])boton([el('b','',x),el('span','',plazo(g))],()=>{pie.querySelectorAll('button').forEach(b=>{b.disabled=true;});E=null;pon(g,apunta(d,s,malas,n,s.L.length));},(g===nt?'lg-ir':'lg-no')+' lg-nota '+g);}
     pn.append(pie);};
   s.pinta=pinta;pinta();}
 // Teclado: 1 o n = No, 2 o s = Sí; a, b, c o 1, 2, 3 en la pregunta; 1, 2, 3 en los huecos y en la nota; espacio o Intro, seguir. Devuelve true si la tecla era suya.
