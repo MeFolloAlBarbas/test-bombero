@@ -8,6 +8,7 @@ on:
     inputs:
       sin_tablas: { type: boolean, default: false, description: 'No tocar la base de datos (por ejemplo, con las lecturas del día agotadas)' }
 concurrency: { group: servidor, cancel-in-progress: false }
+permissions: { contents: read }
 jobs:
   desplegar:
     runs-on: ubuntu-latest

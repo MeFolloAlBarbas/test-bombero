@@ -68,7 +68,9 @@ service cloud.firestore {
     // Ranking: lo lee cualquiera; cada uno escribe solo su fila.
     // Dispositivos suscritos a los avisos (solo los lee el servidor de avisos).
     match /tokens/{t} {
-      allow create, update: if request.auth != null;
+      // Solo con tu propio perfil (o sin ninguno): con el de otra persona se recibirían sus avisos.
+      allow create, update: if request.auth != null && request.resource.data.keys().hasOnly(['pid','actualizado','frec','opo','viejo'])
+        && (request.resource.data.get('pid', '') == '' || request.resource.data.pid == miPid());
       allow read, delete: if false;
     }
     // Administración: un dispositivo pasa a ser administrador escribiendo el código correcto.

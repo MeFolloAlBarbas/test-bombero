@@ -8,6 +8,7 @@ on:
       forzar:
         description: 'Enviar ya un aviso de prueba (si / no)'
         default: 'si'
+permissions: { contents: read }
 jobs:
   avisar:
     runs-on: ubuntu-latest

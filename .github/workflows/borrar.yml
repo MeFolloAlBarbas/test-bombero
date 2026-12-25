@@ -11,6 +11,7 @@ on:
         description: 'Borrar de verdad (no se puede deshacer)'
         type: boolean
         default: false
+permissions: { contents: read }
 jobs:
   borrar:
     runs-on: ubuntu-latest

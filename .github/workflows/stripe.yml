@@ -9,6 +9,7 @@ on:
         type: choice
         options: [prueba, real]
         default: prueba
+permissions: { contents: read }
 jobs:
   preparar:
     runs-on: ubuntu-latest

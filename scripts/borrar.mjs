@@ -24,7 +24,8 @@ export function sqlBorrar(pid) {
   ];
   return [
     ...comunidad('com', 3), ...comunidad('bcm', 4),
-    ...['com_gente', 'maz_acceso', 'maz_entregas', 'maz_duenos', 'test_acceso', 'test_tandas', 'test_vistas', 'test_duelo', 'licencias', 'impagos', 'clientes', 'mk_envios', 'mk_estado', 'mk_cuenta', 'mk_bloqueo', 'reservas', 'demos', 'inv_codigos', 'invitados', 'open_votos', 'open_equipos', 'bcm_dia_resp', 'bcm_dia_nuevo', 'bcm_tir', 'bcm_gasto', 'bcm_des', 'bcm_carta', 'bcm_guard', 'bcm_puntos', 'bcm_exp', 'dia_pasos', 'widgets']
+    ...['com_gente', 'maz_acceso', 'maz_entregas', 'maz_duenos', 'test_acceso', 'test_tandas', 'test_vistas', 'test_duelo', 'licencias', 'impagos', 'clientes', 'mk_envios', 'mk_estado', 'mk_cuenta', 'mk_bloqueo', 'reservas', 'demos', 'inv_codigos', 'invitados', 'open_votos', 'open_equipos', 'bcm_dia_resp', 'bcm_dia_nuevo', 'bcm_tir', 'bcm_gasto', 'bcm_des', 'bcm_carta', 'bcm_guard', 'bcm_puntos', 'bcm_exp', 'dia_pasos', 'widgets',
+      'dia_resp', 'dia_tir', 'dia_gasto', 'dia_nuevo', 'dia_historia', 'dia_traspaso', 'open_apuntados', 'open_intentos', 'rap_vistas', 'textos_vistos', 'cartas_evento']
       .map(t => `DELETE FROM ${t} WHERE pid = ${p};`),
     ...['mk_envios', 'mk_estado', 'mk_cuenta', 'mk_bloqueo'].map(t => `DELETE FROM ${t} WHERE pid = '${pid}|bcm';`),   // su Monkey de la Comunidad de Madrid
     `DELETE FROM invitados WHERE de = ${p};`,
@@ -37,6 +38,7 @@ export async function borrarFirestore(db, auth, F, pid, deVerdad) {
   const docs = [], uids = new Set(), nombres = new Set(), q = async (c, campo) => (await db.collection(c).where(campo, '==', pid).get()).docs;
   for (const d of await q('perfiles', 'pid')) { docs.push(d.ref); if (d.data().nombre) nombres.add(norm(d.data().nombre)); }
   for (const c of ['devices', 'cuentas']) for (const d of await q(c, 'pid')) { docs.push(d.ref); uids.add(d.id); }
+  docs.push(...(await q('tokens', 'pid')).map(d => d.ref));   // sus móviles con avisos
   for (const [c, campo] of [['sabotajes', 'from'], ['sabotajes', 'to'], ['charlas', 'de'], ['charlas', 'para']]) docs.push(...(await q(c, campo)).map(d => d.ref));
   for (const n of nombres) if (n) docs.push(db.doc(`nombres/${n}`));
   for (const c of ['duenos', 'copias', 'ranking']) docs.push(db.doc(`${c}/${pid}`));

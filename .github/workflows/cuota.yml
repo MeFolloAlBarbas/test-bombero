@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
   # GitHub se salta muchas de las horas (el 22/12, de las 9 a las 15): también se mide después de cada publicación y de cada aviso.
   workflow_run: { workflows: ['Servidor (Cloudflare)', 'Avisos de pregunta'], types: [completed] }
+permissions: { contents: read }
 jobs:
   medir:
     runs-on: ubuntu-latest

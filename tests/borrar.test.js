@@ -34,3 +34,11 @@ test('base de datos: se va todo lo suyo, sus preguntas con sus respuestas, y se 
   assert.deepEqual({ ...sq.prepare('SELECT * FROM com_conteo').get() }, { id: 2, o0: 1, o1: 0, o2: 0 });
   assert.throws(() => sqlBorrar("x'; DROP TABLE plan; --"), /no válido/);
 });
+
+test('ninguna tabla con datos de una persona se queda fuera del borrado: una nueva se añade a borrar.mjs o aquí, con su motivo', () => {
+  const sq = new DatabaseSync(':memory:'), SE_CONSERVA = new Set(['consentimientos', 'desistimientos']);   // prueba legal de lo que aceptó o pidió
+  sq.exec(fs.readFileSync(new URL('../servidor/schema.sql', import.meta.url), 'utf8'));
+  const con = sq.prepare("SELECT m.name AS n FROM sqlite_master m JOIN pragma_table_info(m.name) c WHERE m.type = 'table' AND c.name = 'pid'").all().map(x => x.n), sql = sqlBorrar('ana111');
+  assert.ok(con.length > 40);
+  assert.deepEqual(con.filter(t => !SE_CONSERVA.has(t) && !sql.includes(`DELETE FROM ${t} WHERE pid = 'ana111'`)), []);
+});

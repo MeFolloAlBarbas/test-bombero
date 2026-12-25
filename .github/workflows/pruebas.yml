@@ -9,6 +9,7 @@ on:
 # En una rama, probar de nuevo corta la prueba anterior. En main no se corta ninguna.
 concurrency: { group: 'pruebas-${{ github.ref == ''refs/heads/main'' && github.run_id || github.ref }}', cancel-in-progress: true }
 
+permissions: { contents: read }
 jobs:
   pruebas:
     runs-on: ubuntu-latest

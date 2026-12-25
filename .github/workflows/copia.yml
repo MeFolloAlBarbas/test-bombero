@@ -20,6 +20,7 @@ on:
         type: choice
         options: ['no', 'medir', 'limpiar']
         default: 'no'
+permissions: { contents: read }
 jobs:
   copia:
     if: ${{ !inputs.ranking || inputs.ranking == 'no' }}

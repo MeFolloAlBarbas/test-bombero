@@ -31,3 +31,7 @@ test('mensajes: nadie escribe en nombre de otro ni lee lo ajeno',()=>{
   const G=conMsj(c);G.set('duenos/p1',{uid:'otro'});assert.equal(permite(G,yo,'get','charlas/p1_p2'),false,'perfil protegido con otra cuenta de Google');});
 test('mensajes: solo se borran pasados 7 días, y solo los suyos',()=>{const c=msj('p1','p2','a'),borra=(d,u)=>permite(conMsj(d),{uid:u},'delete','charlas/p1_p2');
   assert.equal(borra(c,'u1'),false);assert.equal(borra(viejo(c,6),'u2'),false);assert.equal(borra(viejo(c,8),'u1'),true);assert.equal(borra(viejo(c,8),'u2'),true);assert.equal(borra(viejo(c,8),'u3'),false);});
+test('avisos: cada uno apunta su móvil con su perfil o sin ninguno, nunca con el de otra persona',()=>{
+  const pon=(que,d,quien=yo)=>permite(base(),quien,que,'tokens/t',{actualizado:1,...d});
+  assert.equal(pon('create',{pid:'p1',frec:'h',opo:'',viejo:'x'}),true);assert.equal(pon('update',{pid:'p1',frec:'d'}),true,'cambiar cada cuánto');assert.equal(pon('create',{pid:'',frec:'h',opo:''},{uid:'nuevo'}),true,'sin perfil');
+  assert.equal(pon('create',{pid:'p2',frec:'h',opo:''}),false);assert.equal(pon('create',{pid:'p2'},{uid:'nuevo'}),false);assert.equal(pon('create',{pid:'p1',otro:'x'}),false);});
