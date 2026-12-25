@@ -49,13 +49,12 @@ test('resumen para Hacienda: trimestre en hora de Madrid, IVA incluido y comisio
   FB['admins/u1'] = { pid: 'p1' };
   const de = s => Math.floor(Date.UTC(2026, ...s) / 1000), pedidas = [];
   const fetch0 = globalThis.fetch;
-  globalThis.fetch = async (u, o) => { u = String(u); if (u.includes('/balance_transactions')) { const q = new URL(u).searchParams; pedidas.push(Object.fromEntries(q));
-    return Response.json(q.get('starting_after') ? { data: [{ id: 'b3', type: 'charge', amount: 790, fee: 37, created: de([11, 1]) }], has_more: false }
-      : { data: [{ id: 'b1', type: 'charge', amount: 1490, fee: 47, created: de([1, 10]) }, { id: 'b2', type: 'charge', amount: 990, fee: 40, created: de([10, 5]) }], has_more: true }); }
-    return fetch0(u, o); };
-  const r = await pide(1, '/hacienda?t=2026-4'); globalThis.fetch = fetch0; delete FB['admins/u1'];
+  const M = [{ id: 'b1', type: 'charge', amount: 1490, fee: 47, created: de([1, 10]) }, { id: 'b2', type: 'charge', amount: 990, fee: 40, created: de([10, 5]) }, { id: 'b3', type: 'charge', amount: 790, fee: 37, created: de([11, 1]) }];
+  globalThis.fetch = async (u, o) => { u = String(u); if (!u.includes('/balance_transactions')) return fetch0(u, o); const q = new URL(u).searchParams; pedidas.push(Object.fromEntries(q));   // de una en una, para ver que sigue página a página
+    const L = M.filter(m => m.created >= +q.get('created[gte]') && m.created < +q.get('created[lt]')), i = L.findIndex(m => m.id === q.get('starting_after')) + 1; return Response.json({ data: L.slice(i, i + 1), has_more: i + 1 < L.length }); };
+  const r = await pide(1, '/hacienda?t=2026-4'); globalThis.fetch = fetch0; delete FB['admins/u1']; sq.exec('DELETE FROM hac_tri');
   assert.equal(r.trimestre.cobrado, 990 + 790, 'solo octubre-diciembre'); assert.equal(r.irpf.c01, 1231 + 1471, 'el año entero, para el 130');
-  assert.equal(pedidas[0]['created[gte]'], String(inicioMesMadrid(2026, 1) / 1000)); assert.equal(pedidas[1].starting_after, 'b2', 'sigue página a página');
+  assert.ok(pedidas.some(q => q['created[gte]'] === String(inicioMesMadrid(2026, 1) / 1000))); assert.ok(pedidas.some(q => q.starting_after === 'b2'), 'sigue página a página');
   assert.equal((await pide(1, '/hacienda?t=2026-5')).estado, 403, 'sin admin otra vez');
 });
 
@@ -86,7 +85,7 @@ test('gastos: solo el administrador los apunta y los borra; separa el IVA y revi
 });
 
 
-const sinStripe = async f => { const f0 = globalThis.fetch; globalThis.fetch = async (u, o) => /balance_transactions|\/invoices/.test(String(u)) ? Response.json({ data: [], has_more: false }) : f0(u, o); FB['admins/u1'] = { pid: 'p1' }; try { return await f(); } finally { globalThis.fetch = f0; delete FB['admins/u1']; HOY = AHORA; sq.exec('DELETE FROM facturas; DELETE FROM facturas_foto; DELETE FROM gastos_fijos; DELETE FROM hac_hecho'); } };
+const sinStripe = async f => { const f0 = globalThis.fetch; globalThis.fetch = async (u, o) => /balance_transactions|\/invoices/.test(String(u)) ? Response.json({ data: [], has_more: false }) : f0(u, o); FB['admins/u1'] = { pid: 'p1' }; try { return await f(); } finally { globalThis.fetch = f0; delete FB['admins/u1']; HOY = AHORA; sq.exec('DELETE FROM facturas; DELETE FROM facturas_foto; DELETE FROM gastos_fijos; DELETE FROM hac_hecho; DELETE FROM hac_tri'); } };
 
 test('compras a la UE y de fuera: el IVA se suma y se resta, y no cambia lo que se paga', async () => {
   const { modelos } = await import('../servidor/src/hacienda.js'), T = [{ base: 100000, iva: 21000, comisiones: 3000 }];
@@ -151,3 +150,11 @@ test('los gastos de la tabla anterior pasan a la nueva una sola vez', () => {
   const db = new DatabaseSync(':memory:'), esq = fs.readFileSync(new URL('../servidor/schema.sql', import.meta.url), 'utf8'); db.exec(esq); db.exec("INSERT INTO gastos (fecha, concepto, base, iva) VALUES ('2027-01-01', 'a', 100, 21), ('2027-01-02', 'b', 5, 0)");
   db.exec(esq); db.exec(esq); assert.deepEqual(db.prepare('SELECT concepto, tipo FROM facturas').all().map(x => [x.concepto, x.tipo]), [['a', '21'], ['b', 'no']]);
 });
+test('un trimestre cerrado se pide a Stripe una sola vez; el abierto, siempre; y la copia de prueba no vale para la clave real', () => sinStripe(async () => {
+  const f0 = globalThis.fetch, clave = env.STRIPE_SECRET; let n = 0; globalThis.fetch = async (u, o) => { if (!String(u).includes('/balance_tr')) return f0(u, o); n++; const q = new URL(u).searchParams, c = Date.UTC(2027, 1, 1) / 1000; return Response.json({ data: +q.get('created[gte]') <= c && c < +q.get('created[lt]') ? [{ id: 'a', type: 'charge', amount: 1210, fee: 10, created: c }] : [], has_more: false }); };
+  try {
+    HOY = Date.UTC(2027, 3, 2); await pide(1, '/hacienda?t=2027-1'); await pide(1, '/hacienda?t=2027-1'); assert.equal(n, 2, 'recién acabado, aún se pide');
+    HOY = Date.UTC(2027, 3, 12); n = 0; const a = await pide(1, '/hacienda?t=2027-1'), b = await pide(1, '/hacienda?t=2027-1'); assert.equal(n, 1); assert.deepEqual(a, b); assert.equal(a.trimestre.base, 1000);
+    n = 0; assert.equal((await pide(1, '/hacienda?t=2027-2')).irpf.c01, 1000); assert.equal(n, 1, 'solo el abierto'); env.STRIPE_SECRET = 'sk_live_x'; n = 0; await pide(1, '/hacienda?t=2027-1'); assert.equal(n, 1);
+  } finally { globalThis.fetch = f0; env.STRIPE_SECRET = clave; }
+}));

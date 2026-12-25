@@ -1,6 +1,6 @@
 // Panel → Hacienda (24/12/2026). Lo primero, qué toca ahora; después los gastos, la presentación casilla a casilla y el año. Solo la ve el administrador.
 // Las reglas de fechas están en hacienda-reglas.js; las cuentas, en servidor/src/hacienda.js. Presenta Pedro con Cl@ve: aquí no se envía nada.
-import {tareas,cuando,plazo,nombreTri,triDe,triMas,modelosDe,dias,INICIO,SEDE,PREGUNTA} from './hacienda-reglas.js?v=1';
+import {tareas,cuando,plazo,nombreTri,triDe,triMas,modelosDe,pendiente,dias,INICIO,SEDE,PREGUNTA} from './hacienda-reglas.js?v=1';
 const svg=(d,s=18)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const BAJA=svg('<path d="M6 9l6 6 6-6"/>'),COPIA=svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',16),SI=svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),OJO=svg('<path d="M12 8v5M12 16.5v.01"/><circle cx="12" cy="12" r="9"/>'),CAMARA=svg('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',22);
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -10,7 +10,7 @@ const IVAS=[['21','21 %, el normal'],['10','10 %'],['4','4 %, como en los libros
 const ALTA=INICIO.slice(0,4)+'-01-01';
 // Lo que Pedro paga de verdad, para no escribirlo cada vez.
 const HABITUALES=[['Cuota',{concepto:'Cuota de autónomo',tipo:'no',total:8856,fijo:true}],['Cloudflare',{concepto:'Servidor de la web',proveedor:'Cloudflare'}],['Dominio',{concepto:'Dominio de la web',proveedor:'DonDominio',tipo:'21'}],['Otro',{}]];
-const CSS=`.hac.hac>div{min-height:0}.hz-ya{margin:18px 0 26px;padding:20px 18px;border-radius:18px;background:var(--surf);box-shadow:var(--sh1)}.hz-ya h3{margin:0 0 6px;font:600 23px/1.2 var(--bt);letter-spacing:-.01em;text-wrap:balance}.hz-ya p{margin:0;font:16px/1.5 var(--bt);text-wrap:pretty}.hz-ya .q{margin-bottom:12px;color:var(--mut);font-weight:500}.hz-ya .q.ya{color:var(--kot)}
+const CSS=`#hzP{transition:opacity .15s}#hzP.va{opacity:.45;pointer-events:none}.hz :is(button,a,summary,select){touch-action:manipulation;-webkit-tap-highlight-color:transparent}.hz :is(.hz-p,.hz-s){transition:transform .12s,opacity .12s}.hz :is(.hz-p,.hz-s):active{transform:scale(.97)}@media (prefers-reduced-motion:reduce){#hzP,.hz :is(.hz-p,.hz-s){transition:none}}.hac.hac>div{min-height:0}.hz-ya{margin:18px 0 26px;padding:20px 18px;border-radius:18px;background:var(--surf);box-shadow:var(--sh1)}.hz-ya h3{margin:0 0 6px;font:600 23px/1.2 var(--bt);letter-spacing:-.01em;text-wrap:balance}.hz-ya p{margin:0;font:16px/1.5 var(--bt);text-wrap:pretty}.hz-ya .q{margin-bottom:12px;color:var(--mut);font-weight:500}.hz-ya .q.ya{color:var(--kot)}
 .hz-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.hz-b>*{flex:1 1 auto}.hz :is(.hz-p,.hz-s){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;box-sizing:border-box;border:1px solid var(--nvac);border-radius:12px;background:var(--nvac);color:var(--bg);font:600 16px var(--bt);text-decoration:none;cursor:pointer}.hz .hz-s{border-color:var(--line);background:none;color:var(--ink);font-weight:500}.hz-p:disabled,.hz-s:disabled{opacity:.5}
 .hz-t{margin:12px 0 0!important;padding:12px 14px;border-radius:12px;background:var(--card);font-size:15px!important}
 .hz-f{position:relative;border-top:1px solid var(--line)}.pan .hz-f details{border:0}.pan .hz-f summary{padding-right:132px}.hz-f summary svg{display:none}.hz-c{position:absolute;top:8px;right:0;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 0 0 10px;border:0;background:none;color:var(--ink);font:500 16px var(--bt);font-variant-numeric:tabular-nums;cursor:pointer}.hz-c svg{color:var(--nvac)}
@@ -22,7 +22,7 @@ const CSS=`.hac.hac>div{min-height:0}.hz-ya{margin:18px 0 26px;padding:20px 18px
 
 // h: lo que pone index.html → api, esc, aviso, hoja, entra, elige, nomSus, version
 export function crear(h){
-  const {esc,aviso,api}=h;let el,R,tab='resumen',pide=0;
+  const {esc,aviso,api}=h;let el,R,tab='resumen',pide=0,enVuelo=0;const COPIAS={};   // COPIAS: lo último de cada trimestre, para pintar al momento y ponerlo al día por detrás
   if(!document.getElementById('hzCss')){const s=document.createElement('style');s.id='hzCss';s.textContent=CSS;document.head.append(s)}
   // Fila que se abre y explica qué es (Pedro, 23/12: «que también explique las cosas»). v: céntimos o texto.
   const fila=(n,sub,v,por,cuenta,extra='')=>`<details name="hac"><summary><span>${esc(n)}${sub?`<small>${esc(sub)}</small>`:''}</span><b>${typeof v==='number'?eur(v):esc(v||'')}</b>${BAJA}</summary><div><p>${esc(por)}</p>${cuenta?`<p class="cu">${esc(cuenta)}</p>`:''}${extra}</div></details>`;
@@ -30,7 +30,9 @@ export function crear(h){
   const casilla=(n,c,v,por,cuenta)=>`<div class="hz-f"><details name="hac"><summary><span>Casilla ${c}<small>${esc(n)}</small></span></summary><div><p>${esc(por)}</p>${cuenta?`<p class="cu">${esc(cuenta)}</p>`:''}</div></details><button type="button" class="hz-c" data-copia="${num(v)}" aria-label="Copiar ${num(v)}, casilla ${c}">${num(v,1)}${COPIA}</button></div>`;
   const cab=(n,v,txt)=>`<p class="hac-n"><span>${n}</span><b>${eur(v)}</b>${txt}</p>`;
   const extra=()=>({hay349:R.hay349}),copiar=async(t,si)=>{try{await navigator.clipboard.writeText(t);aviso(si,true)}catch(e){aviso('No se ha podido copiar.')}};
-  const marca=async(clave,valor)=>{await api('/hecho',{clave,valor});await carga(R.t)};
+  // Se ve al tocarlo y se guarda por detrás. Si falla, vuelve a como estaba. Con varios seguidos, solo se pide lo nuevo tras el último.
+  let antes,fallo;async function cambia(ruta,datos,yaMismo){if(!enVuelo){antes=R;fallo=null}yaMismo();pinta();enVuelo++;pide++;try{await api(ruta,datos)}catch(e){fallo=e}enVuelo--;if(enVuelo||!el.isConnected)return;if(fallo){R=antes;pinta();aviso(fallo.message);return carga(R.t,true)}return carga(R.t)}
+  const marca=(clave,valor)=>cambia('/hecho',{clave,valor},()=>{R={...R,hechos:{...R.hechos}};if(valor===null)delete R.hechos[clave];else R.hechos[clave]=String(valor)});
 
   function boton(x){return (x.elige?`<button type="button" class="hz-s" data-texto="${esc(x.texto)}">${COPIA}Copiar la pregunta</button>`+x.elige.map(([v,n])=>`<button type="button" class="hz-s" data-hecho="${x.id}" data-v="${v}">${n}</button>`).join(''):'')+(x.url?`<a class="hz-p" href="${x.url}" target="_blank" rel="noopener">${x.boton}</a>`:x.ir?`<button type="button" class="hz-p" data-ir="${x.ir}"${x.tri?` data-tri="${x.tri}"`:''}>${x.boton}</button>`:'')+(x.hecho?`<button type="button" class="hz-s" data-hecho="${x.id}" data-v="si">Ya está hecho</button>`:'')}
   function resumen(){const {trimestre:c,iva:v,irpf:p,gastos:G,hoy}=R,L=tareas(hoy,R.hechos,extra()),ahora=L.filter(x=>x.desde<=hoy),luego=L.filter(x=>x.desde>hoy),x=ahora[0]||luego[0],toca=x===ahora[0],pIva=Math.max(0,v.c71),pIrpf=Math.max(0,p.c19),gTot=G.reduce((s,g)=>s+g.base+g.iva,c.comisiones),queda=c.neto-c.disputado-gTot-v.c46,[,hasta]=plazo(R.t);
@@ -134,9 +136,10 @@ export function crear(h){
     const arch=s.querySelector('[type=file]');s.querySelector('[data-ad]').onclick=()=>arch.click();arch.onchange=()=>{if(arch.files[0])mete(arch.files[0]);arch.value=''};
     f.onsubmit=async e=>{e.preventDefault();const b=s.querySelector('.hz-p'),t=$('total').value.replace(/[\s€]/g,'').replace(/\.(?=\d{3}(\D|$))/g,''),total=/^\d+([.,]\d{1,2})?$/.test(t)?Math.round(Number(t.replace(',','.'))*100):0,no=$('tipo').value==='no',falla=(n,x)=>{di(x);$(n).focus()};
       if(!$('concepto').value.trim())return falla('concepto','Escribe qué has pagado.');if(!total)return falla('total','Escribe el total así: 12,10');if(!$('fecha').value)return falla('fecha','Pon la fecha de la factura.');if($('fecha').value<ALTA)return falla('fecha','Es de antes de tu alta, el 1 de enero de 2027: no la puedes meter aquí.');if(!$('tipo').value)return falla('tipo','Elige si lleva IVA. Lo pone en la factura.');
-      b.disabled=true;try{const r=await api('/gasto',{...(g.id&&{id:g.id}),concepto:$('concepto').value,total,fecha:$('fecha').value,tipo:$('tipo').value,proveedor:no?'':$('proveedor').value,nif:no?'':$('nif').value,numero:no?'':$('numero').value,fijo:!!$('fijo')?.checked,...(foto&&{foto}),...(repe&&{repe})});
+      b.disabled=true;b.textContent='Guardando…';try{const r=await api('/gasto',{...(g.id&&{id:g.id}),concepto:$('concepto').value,total,fecha:$('fecha').value,tipo:$('tipo').value,proveedor:no?'':$('proveedor').value,nif:no?'':$('nif').value,numero:no?'':$('numero').value,fijo:!!$('fijo')?.checked,...(foto&&{foto}),...(repe&&{repe})});
         if(r.repetida){repe=true;b.disabled=false;b.textContent='Guardar de todas formas';return di(`Ya tienes una igual: «${r.repetida}». Si es otra distinta, guárdala de todas formas.`)}
-        const tf=triDe($('fecha').value);d.close();aviso('Gasto guardado',true);tab='gastos';carga(tf)}catch(x){di(x.message);b.disabled=false}};
+        const g2={id:r.id,fecha:$('fecha').value,concepto:$('concepto').value.trim(),proveedor:no?'':$('proveedor').value,nif:no?'':$('nif').value,numero:no?'':$('numero').value,tipo:$('tipo').value,foto:foto||g.foto?1:0},pct=+g2.tipo||0;g2.base=Math.round(total/(1+pct/100));g2.iva=total-g2.base;g2.falta=!no&&!(g2.proveedor&&g2.nif&&g2.numero);
+        const tf=triDe(g2.fecha);d.close();aviso('Gasto guardado',true);for(const k in COPIAS)delete COPIAS[k];if(tf===R.t){R={...R,gastos:[...R.gastos.filter(x=>x.id!==r.id),g2].sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:a.id-b.id)};if(tab==='gastos')pinta()}if(tab!=='gastos')ve('gastos');carga(tf)}catch(x){di(x.message);b.disabled=false;b.textContent='Guardar'}};
     if(archivo)mete(archivo)})}
   async function verFoto(id){try{const f=await api('/foto?id='+id),b=await (await fetch(`data:${f.tipo};base64,${f.datos}`)).blob(),u=URL.createObjectURL(b);h.hoja('Factura',s=>{s.classList.add('hz');s.innerHTML=(f.tipo==='application/pdf'?'<h3 style="margin:0 44px 14px 0">Factura en PDF</h3>':`<img src="${u}" alt="Factura" style="display:block;width:100%;margin-top:40px;border-radius:10px">`)+`<div class="hz-b"><a class="hz-p" href="${u}" download="factura-${+id}.${f.tipo==='application/pdf'?'pdf':'jpg'}">Descargar</a></div>`},()=>setTimeout(()=>URL.revokeObjectURL(u),6e4))}catch(e){aviso(e.message)}}
   async function bajaLibros(b){b.disabled=true;try{const [d,{libro},{zipStore}]=await Promise.all([api('/libros?t='+R.t),import('./hacienda-libros.js?v='+h.version),import(new URL('monkey/zip-reader.js?v='+h.version,location.href).href)]),u=URL.createObjectURL(new Blob([zipStore(libro(d))],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download=`Libros ${R.t.slice(0,4)} hasta ${R.t[5]}T.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4);
@@ -144,18 +147,31 @@ export function crear(h){
 
   // ===== Pintar =====
   const P={resumen,gastos,presentar,anio},NOM={resumen:'Resumen',gastos:'Gastos',presentar:'Presentar',anio:'Año'};
-  function pinta(mueve){const opts=[];for(let t=triDe(R.hoy)<INICIO?INICIO:triDe(R.hoy),i=0;t>=INICIO&&i<8;i++,t=triMas(t,-1))opts.push(t);if(!opts.includes(R.t))opts.push(R.t);
-    el.innerHTML=`<div class="hz"><div class="pf-tema" role="group" aria-label="Apartado de Hacienda">${Object.keys(P).map(k=>`<button type="button" data-h="${k}" aria-pressed="${k===tab}">${NOM[k]}</button>`).join('')}</div>${opts.length>1?`<select id="hacT" aria-label="Trimestre">${opts.map(o=>`<option value="${o}"${o===R.t?' selected':''}>${nombreTri(o)}</option>`).join('')}</select>`:''}<div class="hac"><div id="hzP">${P[tab]()}</div></div></div>`;
-    if(mueve)h.entra(el.querySelector('#hzP'),0,8);const s=el.querySelector('#hacT');if(s)s.onchange=()=>carga(s.value);}
-  const ve=(k,b)=>{tab=k;const antes=[...el.querySelectorAll('.pf-tema button')].findIndex(x=>x.getAttribute('aria-pressed')==='true');pinta(true);const L=el.querySelectorAll('.pf-tema button');if(b){const n=[...L].find(x=>x.dataset.h===k);for(const x of L)x.setAttribute('aria-pressed',String(x===L[antes]));h.elige(L,n)}else el.scrollIntoView({block:'start'})};
-  async function carga(t){const yo=++pide;let r;try{r=await api('/hacienda'+(t?'?t='+t:''))}catch(e){if(yo!==pide||!el.isConnected)return;if(R)aviso(e.message);else{el.innerHTML=`<p class="note">${esc(e.message)}</p><button type="button" class="area">Reintentar</button>`;el.querySelector('button').onclick=()=>carga(t)}return}
-    if(yo!==pide||!el.isConnected)return;R=r;pinta()}
+  const hoyMadrid=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Madrid'});
+  // El marco (apartados y trimestre) se queda; solo cambia lo de dentro, sin cerrar lo que esté abierto. x: por qué lado entra al cambiar de apartado.
+  function pinta(x){const opts=[];for(let t=triDe(R.hoy)<INICIO?INICIO:triDe(R.hoy),i=0;t>=INICIO&&i<8;i++,t=triMas(t,-1))opts.push(t);if(!opts.includes(R.t))opts.push(R.t);
+    let p=el.querySelector('#hzP');if(!p){el.innerHTML=`<div class="hz"><div class="pf-tema" role="group" aria-label="Apartado de Hacienda">${Object.keys(P).map(k=>`<button type="button" data-h="${k}" aria-pressed="${k===tab}">${NOM[k]}</button>`).join('')}</div><select id="hacT" aria-label="Trimestre"></select><div class="hac"><div id="hzP"></div></div></div>`;p=el.querySelector('#hzP')}
+    const s=el.querySelector('#hacT'),O=opts.map(o=>`<option value="${o}">${nombreTri(o)}</option>`).join('');if(s._o!==O){s.innerHTML=O;s._o=O}s.value=R.t;s.hidden=opts.length<2;
+    const H=P[tab]();if(p._h===H)return;const nombre=d=>d.querySelector('summary span')?.firstChild?.textContent,abiertas=x===undefined&&p._t===tab?[...p.querySelectorAll('details[open]')].map(nombre):[];
+    p.innerHTML=H;p._h=H;p._t=tab;for(const d of abiertas.length?p.querySelectorAll('details'):[])if(abiertas.includes(nombre(d)))d.open=true;if(x!==undefined)h.entra(p,x,0)}
+  const ve=(k,b)=>{const L=[...el.querySelectorAll('.pf-tema button')],K=Object.keys(P),de=K.indexOf(tab),a=K.indexOf(k);if(b&&de===a)return;tab=k;h.elige(L,L[a]);pinta(de===a?0:a>de?16:-16);if(!b)el.scrollIntoView({block:'start'})};
+  const guarda=()=>{try{h.guarda(JSON.stringify(R))}catch(e){}};
+  async function carga(t,callada){const yo=++pide,ya=COPIAS[t];if(ya&&R&&ya.t!==R.t){R={...ya,hoy:R.hoy,hechos:R.hechos,fijos:R.fijos};pinta(0)}else if(t&&R&&t!==R.t)el.querySelector('#hzP').classList.add('va');
+    let r;try{r=await api('/hacienda'+(t?'?t='+t:''))}catch(e){if(yo!==pide||!el.isConnected)return;el.querySelector('#hzP')?.classList.remove('va');if(R){el.querySelector('#hacT').value=R.t;if(!callada)aviso(e.message)}else{el.innerHTML=`<p class="note">${esc(e.message)}</p><button type="button" class="area">Reintentar</button>`;el.querySelector('button').onclick=()=>abre()}return}
+    if(yo!==pide||!el.isConnected)return;const otro=R&&R.t!==r.t;R=COPIAS[r.t]=r;el.querySelector('#hzP')?.classList.remove('va');pinta(otro?0:undefined);if(!t||t===pendienteDe())guarda();adelanta()}
+  // El trimestre de al lado, por si lo abre: ya estará.
+  const pendienteDe=()=>pendiente(R.hoy,R.hechos,R.hay349);
+  function adelanta(){const t=triMas(R.t,-1);if(t<INICIO||COPIAS[t])return;(window.requestIdleCallback||setTimeout)(()=>api('/hacienda?t='+t).then(r=>{COPIAS[t]||=r},()=>{}))}
+  function abre(){if(!R)try{const c=JSON.parse(h.lee()||'null');if(c?.t&&c.trimestre&&c.cada)R=c}catch(e){}
+    if(R){R={...R,hoy:hoyMadrid()};try{pinta()}catch(e){R=null}}   // copia de una versión anterior que ya no encaja: se pide de nuevo
+    if(!R)el.innerHTML=h.esq('Cargando Hacienda');return carga(tab==='resumen'?undefined:R?.t)}
   async function pulsa(e){const b=e.target.closest('button');if(!b||!el.contains(b))return;const d=b.dataset;
-    if(d.h)return ve(d.h,b);if(d.copia)return copiar(d.copia,'Copiado: '+d.copia);if(d.texto)return copiar(d.texto,'Pregunta copiada');
-    if(d.ir){if(d.tri&&d.tri!==R.t)await carga(d.tri);return ve(d.ir)}if(b.id==='hzSube')return el.querySelector('#hzArch').click();if(b.id==='hzLib')return bajaLibros(b);
+    if(d.h)return ve(d.h,b);if(d.copia){const i=b.querySelector('svg');if(i){i.outerHTML=SI;setTimeout(()=>{const s=b.querySelector('svg');if(s)s.outerHTML=COPIA},1400)}return copiar(d.copia,'Copiado: '+d.copia)}if(d.texto)return copiar(d.texto,'Pregunta copiada');
+    if(d.ir){if(d.tri&&d.tri!==R.t){if(COPIAS[d.tri])carga(d.tri);else{b.disabled=true;await carga(d.tri);b.disabled=false;if(R.t!==d.tri)return}}return ve(d.ir)}if(b.id==='hzSube')return el.querySelector('#hzArch').click();if(b.id==='hzLib')return bajaLibros(b);
     if(d.hab)return formulario(HABITUALES[+d.hab][1]);if(d.edita){const g=R.gastos.find(x=>x.id===+d.edita);return formulario({...g,total:g.base+g.iva})}if(d.foto)return verFoto(d.foto);
     const seguro=n=>{if(d.si)return true;d.si=1;b.textContent=n};
-    try{if(d.borra||d.quita){if(!seguro(d.borra?'¿Seguro? Borrar':'¿Seguro? Dejar'))return;b.disabled=true;await api('/gasto',d.borra?{borrar:+d.borra}:{quitarFijo:+d.quita});return carga(R.t)}
-      if(d.hecho){b.disabled=true;await marca(d.hecho,d.v===''?null:d.v)}}catch(x){aviso(x.message);b.disabled=false}}
-  return {abre(donde){el=donde;R=null;el.innerHTML='<p class="note">Cargando…</p>';el.onclick=pulsa;el.onchange=e=>{if(e.target.id==='hzArch'&&e.target.files[0]){const a=e.target.files[0];e.target.value='';formulario({},a)}};return carga()}};
+    try{if(d.borra){if(!seguro('¿Seguro? Borrar'))return;const id=+d.borra;return await cambia('/gasto',{borrar:id},()=>{R={...R,gastos:R.gastos.filter(g=>g.id!==id),faltan:R.faltan.filter(g=>g.id!==id)}})}
+      if(d.quita){if(!seguro('¿Seguro? Dejar'))return;const id=+d.quita;return await cambia('/gasto',{quitarFijo:id},()=>{R={...R,fijos:R.fijos.filter(f=>f.id!==id)}})}
+      if(d.hecho)await marca(d.hecho,d.v===''?null:d.v)}catch(x){aviso(x.message);b.disabled=false}}
+  return {abre(donde){el=donde;el.onclick=pulsa;el.onchange=e=>{if(e.target.id==='hacT')carga(e.target.value);else if(e.target.id==='hzArch'&&e.target.files[0]){const a=e.target.files[0];e.target.value='';formulario({},a)}};return abre()}};
 }

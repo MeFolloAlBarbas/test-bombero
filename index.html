@@ -1377,7 +1377,7 @@ async function logout(b){
     const ok=await Promise.race([saving.then(()=>CUENTA.guardar()).then(()=>true,()=>false),new Promise(r=>setTimeout(r,8000))]);
     if(!ok){b.disabled=false;b.textContent='Cerrar sesión';save();return confirmar(salir,'No hay conexión con tu cuenta. Si sales ahora, puedes perder lo último que hayas respondido.','Seguir dentro','Salir')}}
   return salir()}
-async function salir(){lsSet('ya','1');lsSet('foto','');lsSet('com-copia','');lsSet('com-copia-bcm','');lsSet('bcm-hoy','');lsSet('bcm-rk','');lsSet('bcm-carta','');lsSet('foto-n','');lsSet('foto-p','');localStorage.removeItem('bm-rk-fotos');try{localStorage.removeItem(LS)}catch(e){}await CUENTA.salir();location.hash='';location.reload()}
+async function salir(){lsSet('ya','1');lsSet('hac','');hacVa=null;lsSet('foto','');lsSet('com-copia','');lsSet('com-copia-bcm','');lsSet('bcm-hoy','');lsSet('bcm-rk','');lsSet('bcm-carta','');lsSet('foto-n','');lsSet('foto-p','');localStorage.removeItem('bm-rk-fotos');try{localStorage.removeItem(LS)}catch(e){}await CUENTA.salir();location.hash='';location.reload()}
 // ===== Contador de operaciones de Firebase (2/12): cuenta en este dispositivo lecturas, escrituras y eliminaciones por colección =====
 // Solo cuenta lo que pide la web; las lecturas que hacen las reglas de seguridad en el servidor no se ven desde aquí.
 const FSU={k:'fsuse',d:null,t:null,
@@ -2587,7 +2587,7 @@ window.abreSus=abreSus;
 // Hacienda (24/12): la pantalla está en hacienda-pantalla.js y solo se descarga al abrir el Panel.
 let hacVa=null;
 async function panelHacienda(){const el=document.getElementById('panHac');if(!el)return;
-  try{hacVa||=(await import('./hacienda-pantalla.js?v='+APPV)).crear({api:pagoApi,esc,aviso,hoja,entra,elige,nomSus,version:APPV})}catch(e){el.innerHTML='<p class="note">No se ha podido cargar. Vuelve a abrir el Panel con conexión.</p>';return}
+  try{hacVa||=(await import('./hacienda-pantalla.js?v='+APPV)).crear({api:pagoApi,esc,aviso,hoja,entra,elige,nomSus,esq,lee:()=>localStorage.getItem(LS+'-hac'),guarda:v=>lsSet('hac',v),version:APPV})}catch(e){el.innerHTML='<p class="note">No se ha podido cargar. Vuelve a abrir el Panel con conexión.</p>';return}
   if(el.isConnected)hacVa.abre(el)}
 // ===== Test (17/12): la pantalla está en test-pantalla.js; a quien tiene acceso se le descarga nada más cargar la web. =====
 // El duelo (24/12): los fallos de Hoy y de Test. Pantalla en duelo-pantalla.js, con los estilos de Test; una por persona y oposición.

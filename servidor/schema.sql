@@ -129,6 +129,8 @@ CREATE TABLE IF NOT EXISTS facturas_foto (id INTEGER PRIMARY KEY, tipo TEXT NOT 
 CREATE TABLE IF NOT EXISTS gastos_fijos (id INTEGER PRIMARY KEY AUTOINCREMENT, concepto TEXT NOT NULL, proveedor TEXT NOT NULL, nif TEXT NOT NULL, tipo TEXT NOT NULL, base INTEGER NOT NULL, iva INTEGER NOT NULL, dia INTEGER NOT NULL, ultimo TEXT NOT NULL);
 -- Lo ya hecho en Hacienda: modelos presentados (con su resultado) y trámites. Claves en hacienda-reglas.js.
 CREATE TABLE IF NOT EXISTS hac_hecho (clave TEXT PRIMARY KEY, valor TEXT NOT NULL, t INTEGER NOT NULL);
+-- Lo de Stripe de cada trimestre cerrado, ya sumado: así no se vuelve a pedir.
+CREATE TABLE IF NOT EXISTS hac_tri (clave TEXT PRIMARY KEY, datos TEXT NOT NULL);
 -- Renovaciones que no se han podido cobrar (23/12/2026): ref = suscripción de Stripe; desde = cuándo empezó el mes sin pagar (ms). Se borra al cobrarse o al darse de baja.
 CREATE TABLE IF NOT EXISTS impagos (pid TEXT NOT NULL, ref TEXT NOT NULL, desde INTEGER NOT NULL, PRIMARY KEY (pid, ref));
 -- Quién ha pedido que se le avise cuando se abra la venta (23/12/2026). Sin precio cerrado ni compromiso.

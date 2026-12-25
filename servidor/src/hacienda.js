@@ -81,16 +81,24 @@ export const incompleta = g => g.tipo !== 'no' && !(g.proveedor && g.nif && g.nu
 const facturasDe = async (db, de, a) => (await db.prepare('SELECT f.id, f.fecha, f.concepto, f.proveedor, f.nif, f.numero, f.tipo, f.base, f.iva, f.fijo, EXISTS (SELECT 1 FROM facturas_foto x WHERE x.id = f.id) AS foto FROM facturas f WHERE f.fecha >= ?1 AND f.fecha <= ?2 ORDER BY f.fecha, f.id').bind(de, a).all()).results
   .map(g => ({ ...g, tri: +triDe(g.fecha)[5], falta: incompleta(g) }));
 
+// Lo de Stripe de un trimestre. Acabado hace más de tres días ya no cambia: se guarda en D1 y no se vuelve a pedir. La clave de prueba y la real, aparte.
+async function trimestre(env, t, ahora) {
+  const anio = +t.slice(0, 4), q = +t[5], de = inicioMesMadrid(anio, q * 3 - 2), fin = q === 4 ? inicioMesMadrid(anio + 1, 1) : inicioMesMadrid(anio, q * 3 + 1);
+  if (ahora <= de) return sumar([]);
+  const cerrado = ahora > fin + 3 * 864e5, clave = `${t}-${/_live_/.test(env.STRIPE_SECRET) ? 'real' : 'prueba'}`;
+  if (cerrado) { const g = await env.DB.prepare('SELECT datos FROM hac_tri WHERE clave = ?1').bind(clave).first(); if (g) return JSON.parse(g.datos); }
+  const r = sumar(await pagina(env, 'balance_transactions', rango(de, Math.min(fin, ahora))));
+  if (cerrado) await env.DB.prepare('INSERT INTO hac_tri (clave, datos) VALUES (?1, ?2) ON CONFLICT (clave) DO UPDATE SET datos = ?2').bind(clave, JSON.stringify(r)).run();
+  return r;
+}
 async function resumen(env, t, ahora) {
-  const db = env.DB, hoy = diaMadrid(ahora); await alDia(db, hoy);
-  const hechos = await hechosDe(db), todas = await facturasDe(db, `${INICIO.slice(0, 4)}-01-01`, '9999'), hay349 = [...new Set(todas.filter(g => g.tipo === 'ue').map(g => triDe(g.fecha)))];
+  const db = env.DB, hoy = diaMadrid(ahora), todo = async s => (await db.prepare(s).all()).results;
+  const [hechos, reservas] = await Promise.all([hechosDe(db), todo('SELECT producto, COUNT(*) AS n FROM reservas GROUP BY producto'), alDia(db, hoy)]);
+  const [todas, fijos] = await Promise.all([facturasDe(db, `${INICIO.slice(0, 4)}-01-01`, '9999'), todo('SELECT id, concepto, base, iva, dia FROM gastos_fijos')]), hay349 = [...new Set(todas.filter(g => g.tipo === 'ue').map(g => triDe(g.fecha)))];
   t ||= pendiente(hoy, hechos, hay349);
-  const anio = +t.slice(0, 4), tri = +t[5], hasta = i => i === 4 ? inicioMesMadrid(anio + 1, 1) : inicioMesMadrid(anio, i * 3 + 1), de = inicioMesMadrid(anio, 1), a = Math.min(hasta(tri), ahora);
-  const L = a > de ? await pagina(env, 'balance_transactions', rango(de, a)) : [];
-  const tris = Array.from({ length: tri }, (_, i) => sumar(L.filter(x => x.created * 1000 >= (i ? hasta(i) : de) && x.created * 1000 < hasta(i + 1))));
+  const anio = +t.slice(0, 4), tri = +t[5], tris = await Promise.all(Array.from({ length: tri }, (_, i) => trimestre(env, `${anio}-${i + 1}`, ahora)));
   const G = (anio < +INICIO.slice(0, 4) ? await facturasDe(db, `${anio}-01-01`, `${anio}-12-31`) : todas).filter(g => +g.fecha.slice(0, 4) === anio && g.tri <= tri);
-  return { t, hoy, hechos, hay349, trimestre: tris.at(-1), ...modelos(tris, G, hechos.stripe === 'isp'), gastos: G.filter(g => g.tri === tri), faltan: todas.filter(g => g.falta).map(({ id, fecha, concepto }) => ({ id, fecha, concepto })),
-    fijos: (await db.prepare('SELECT id, concepto, base, iva, dia FROM gastos_fijos').all()).results, reservas: (await db.prepare('SELECT producto, COUNT(*) AS n FROM reservas GROUP BY producto').all()).results };
+  return { t, hoy, hechos, hay349, trimestre: tris.at(-1), ...modelos(tris, G, hechos.stripe === 'isp'), gastos: G.filter(g => g.tri === tri), faltan: todas.filter(g => g.falta).map(({ id, fecha, concepto }) => ({ id, fecha, concepto })), fijos, reservas };
 }
 // Los apuntes de los libros: las facturas que ha hecho Stripe, las devoluciones y los gastos, del 1 de enero al fin del trimestre.
 async function libros(env, t, ahora) {
