@@ -152,7 +152,7 @@ button.terr-op:hover{border-color:var(--nvac)}
 /* Practicar (9/12 noche, usuario): en cada ejercicio de mapa solo se ve lo que se pregunta.
    Comarcas: solo las comarcas (sin líneas de municipios ni agua, relieve o carreteras). Municipios: comarcas y municipios.
    Ríos y embalses: el agua. Sierras: el relieve. Carreteras: las vías. */
-.terr:is([data-modo=practicar],[data-modo=esquemas],[data-modo=serie])[data-capa=comarca] :is(.l-rio,.l-hit,.l-emb,.l-sie,.l-via,.l-hitv),
+.terr:is([data-modo=practicar],[data-modo=esquemas],[data-modo=serie]):is([data-capa=comarca],[data-capa=parque]) :is(.l-rio,.l-hit,.l-emb,.l-sie,.l-via,.l-hitv),
 .terr:is([data-modo=practicar],[data-modo=esquemas],[data-modo=serie])[data-capa=municipio] :is(.l-rio,.l-hit,.l-emb,.l-sie,.l-via,.l-hitv),
 .terr:is([data-modo=practicar],[data-modo=esquemas],[data-modo=serie])[data-capa=rio] :is(.l-sie,.l-via,.l-hitv),
 .terr:is([data-modo=practicar],[data-modo=esquemas],[data-modo=serie])[data-capa=embalse] :is(.l-sie,.l-via,.l-hitv),
@@ -412,3 +412,9 @@ button.terr-op:hover{border-color:var(--nvac)}
 /* La altitud, entre las de su sierra */
 .terr-esc{list-style:none;margin:10px 0 0;padding:0}.terr-esc li{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;color:var(--mut);font-size:15px}.terr-esc li.yo{color:var(--ink);background:var(--nvacb,var(--card));border-radius:8px}.terr-esc b{font-weight:600}
 .terr-fecha{margin:8px 0 0}
+/* Parques: la zona de cada uno, de un solo color aunque cruce comarcas; su nombre, en la sede */
+.terr.foco[data-capa=parque] .mun.on:not(.ok){fill:color-mix(in srgb,var(--tr-on) 82%,var(--card))!important}
+.terr .l-lab .lab-par{font-weight:700}
+.terr.foco[data-capa=parque] .mun.ok{fill:color-mix(in srgb,var(--tr-ok) 66%,var(--card))!important}
+/* Móvil tumbado: las opciones, de dos en dos, y lo que no quepa se desplaza en su panel, nunca la página */
+@media(max-width:999px) and (orientation:landscape) and (max-height:520px){.terr .terr-card[data-modo=test]{overflow-y:auto;padding:8px}.terr-card[data-modo=test] .terr-res-b{flex:none;overflow:visible}.terr-card[data-modo=test] .terr-ops{grid-template-columns:1fr 1fr;gap:6px;margin:0 0 6px}.terr-card[data-modo=test] .terr-op{padding:9px 8px;font-size:13px;gap:6px;min-height:40px}.terr:has(.terr-card[data-modo=test]) .terr-rutabtn{display:none}}
