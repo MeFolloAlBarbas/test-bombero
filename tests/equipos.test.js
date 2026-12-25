@@ -4,7 +4,7 @@ import srv from '../servidor/src/index.js';import {sqlBorrar} from '../scripts/b
 const sq=new DatabaseSync(':memory:');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
 const num=(s,a)=>Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(m=>m[1]))].map(n=>[`?${n}`,a[n-1]]));
 const prep=s=>({s,a:[],bind(...a){return {...this,a}},async all(){return {results:sq.prepare(this.s).all(num(this.s,this.a))}},async first(){return sq.prepare(this.s).get(num(this.s,this.a))??null},async run(){return sq.prepare(this.s).run(num(this.s,this.a))}});
-const env={DB:{prepare:prep}},HOY=Date.UTC(2026,11,28,11);let reloj=HOY;
+const env={DB:{prepare:prep,async batch(L){for(const x of L)await x.run()}}},HOY=Date.UTC(2026,11,28,11);let reloj=HOY;
 const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
 const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b64=x=>Buffer.from(x).toString('base64url');
 async function sesion(uid){const t=b64(JSON.stringify({alg:'RS256',kid:'k1'}))+'.'+b64(JSON.stringify({aud:'test-bombero-7268b',iss:'https://securetoken.google.com/test-bombero-7268b',sub:uid,iat:HOY/1000-10,exp:HOY/1000+3600}));
@@ -30,3 +30,9 @@ test('el enlace enseña sin cuenta los nombres y nada más; al salir queda el hu
   assert.equal((await pide(1,'/salir',{})).equipo,null);assert.equal((await pide(0,'/ver?c='+codigo)).gente.length,2);
   const c4=(await pide(4,'')).equipo.codigo;await pide(4,'/salir',{});await pide(0,'/ver?c='+c4,null,404);
   sq.exec(sqlBorrar('persona2'));assert.equal((await pide(0,'/ver?c='+codigo)).gente.length,1);});
+test('se elige solo, dúo o trío: el equipo nace con su tope, y con alguien dentro ya no se cambia',async()=>{
+  for(const n of [0,4,'2',null])await pide(4,'/modo',{n},400);assert.equal((await pide(4,'')).modo,null);
+  assert.deepEqual(await pide(4,'/modo',{n:1}),{modo:1,equipo:null});const d=await pide(4,'/modo',{n:2}),c=d.equipo.codigo;assert.equal(d.equipo.n,2);
+  assert.equal((await pide(4,'/modo',{n:3})).equipo.codigo,c,'sin nadie más, el enlace vale igual');await pide(4,'/modo',{n:2});
+  const libre=[1,2,3,5];for(const n of libre)await pide(n,'/salir',{});assert.equal((await pide(5,'/unirse',{c})).modo,2);await pide(1,'/unirse',{c},409);assert.equal((await pide(0,'/ver?c='+c)).n,2);
+  await pide(4,'/modo',{n:3},409);await pide(4,'/modo',{n:1},409);assert.equal((await pide(4,'/salir',{})).modo,null);});

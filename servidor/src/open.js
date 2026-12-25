@@ -5,7 +5,7 @@ import '../../dia.js';
 import { Fallo, quien, esAdmin } from './persona.js';
 import { porTemaDe } from './test.js';
 import { madrid } from './index.js';
-import { TEMAS, RESERVA, OPEN_MIN, elegir, corregirOpen } from '../../test-reglas.js';
+import { TEMAS, RESERVA, OPEN_MIN, elegir, corregirOpen, cuentanOpen, hojaEquipo } from '../../test-reglas.js';
 const Dia = globalThis.Dia, VIAJAN = ['id', 'q', 'o', 't', 'img'], REPASO = [...VIAJAN, 'c', 'que', 'porque', 'ojo', 'rec', 'f'];
 const GRACIA = 12e4;   // lo que tarda en llegar la entrega hecha en el último segundo
 const fechaOk = f => /^\d{4}-\d{2}-\d{2}$/.test(f || '') && Dia.esOpen(f);
@@ -39,6 +39,21 @@ async function corrige(env, f, lista) {
   const x = await env.DB.prepare('SELECT ids, anuladas FROM open_examenes WHERE fecha = ?1').bind(f).first(), qs = await preguntas(env, x.ids), c = qs.map(q => q?.c), an = JSON.parse(x.anuladas);
   await env.DB.batch(lista.map(({ pid, a, fin }) => { const { ok, ko, bl, nota } = corregirOpen(a, c, an);
     return env.DB.prepare('UPDATE open_intentos SET a = ?3, fin = ?4, ok = ?5, ko = ?6, bl = ?7, nota = ?8 WHERE fecha = ?1 AND pid = ?2 AND ok IS NULL').bind(f, pid, JSON.stringify(a), fin, ok, ko, bl, nota); }));
+}
+// Los dúos y los tríos que se presentaron. Con tres apuntados y dos presentados es un dúo; con uno, solo cuenta el suyo.
+// En empate, menos tiempo de media. mismos: los fallos calcados (la misma opción) de los dos que más se parecen, para el administrador.
+async function porEquipos(env, f, L) {
+  const de = Map.groupBy(L.filter(x => x.codigo), x => x.codigo), E = { 2: [], 3: [] }; if (![...de.values()].some(g => g.length > 1)) return E;
+  const x = await env.DB.prepare('SELECT ids, anuladas FROM open_examenes WHERE fecha = ?1').bind(f).first(), c = (await preguntas(env, x.ids)).map(q => q?.c), an = JSON.parse(x.anuladas), van = cuentanOpen(an);
+  const y = new Intl.ListFormat('es');
+  for (const g of de.values()) { if (g.length < 2) continue;
+    g.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));   // no por nota: diría a todos quién va peor
+    const as = g.map(x => JSON.parse(x.a)), hoja = hojaEquipo(as), n = p => van.filter(p).length, pares = as.flatMap((a, i) => as.slice(i + 1).map(b => n(k => a[k] !== null && a[k] === b[k] && a[k] !== c[k])));
+    const voto = as.map((a, j) => g.length === 2 ? [n(k => a[k] === c[k] && hoja[k] === c[k]), n(k => a[k] === c[k] && hoja[k] !== c[k]), n(k => a[k] !== c[k] && as[1 - j][k] === c[k])]
+      : [n(k => a[k] !== c[k] && hoja[k] === c[k]), n(k => a[k] === c[k] && as.filter(b => b[k] === c[k]).length === 2), n(k => a[k] === c[k] && hoja[k] !== c[k])]);
+    E[g.length].push({ ...corregirOpen(hoja, c, an), nombre: y.format(g.map(x => x.nombre)), pids: g.map(x => x.pid), ms: g.reduce((s, x) => s + x.ms, 0) / g.length, voto, mismos: Math.max(...pares), hoja, as }); }
+  for (const k in E) E[k].sort((a, b) => b.nota - a.nota || a.ms - b.ms);
+  return E;
 }
 // El ranking ya no cambia después de las 21:00: se guarda 2 minutos en memoria y no se lee entero en cada visita.
 let tabla = {};
@@ -92,12 +107,15 @@ export async function atenderOpen(req, env, { fecha, ahora, responder }) {
       if (tabla.g !== g || tabla.db !== db || ahora - tabla.t > 12e4) {
         const sin = (await db.prepare('SELECT pid, a FROM open_intentos WHERE fecha = ?1 AND ok IS NULL').bind(g).all()).results;
         if (sin.length) await corrige(env, g, sin.map(x => ({ pid: x.pid, a: JSON.parse(x.a || 'null') || Array(90 + RESERVA).fill(null), fin: null })));
-        tabla = { g, db, t: ahora, L: (await db.prepare('SELECT pid, nombre, nota, ok, ko, bl, COALESCE(fin, inicio + ?2) - inicio AS ms FROM open_intentos WHERE fecha = ?1 ORDER BY nota DESC, ms ASC').bind(g, OPEN_MIN * 6e4).all()).results };
+        tabla = { g, db, t: ahora, L: (await db.prepare("SELECT i.pid, nombre, nota, ok, ko, bl, COALESCE(fin, inicio + ?2) - inicio AS ms, codigo, CASE WHEN codigo > '' THEN a END AS a FROM open_intentos i LEFT JOIN open_alineacion e ON e.fecha = i.fecha AND e.pid = i.pid WHERE i.fecha = ?1 ORDER BY nota DESC, ms ASC").bind(g, OPEN_MIN * 6e4).all()).results }; tabla.E = await porEquipos(env, g, tabla.L);
       }
       const L = tabla.L;
       const fila = (x, i) => ({ p: i + 1, nombre: x.nombre, nota: x.nota, ok: x.ok, ko: x.ko, bl: x.bl, min: Math.round(x.ms / 6e4) }), k = L.findIndex(x => x.pid === y.pid);
-      const r = { fecha: g, total: L.length, lista: L.slice(0, 10).map(fila), yo: k < 0 ? null : fila(L[k], k) };
-      if (k >= 0 && url.searchParams.has('repaso')) { const x = await db.prepare('SELECT ids FROM open_examenes WHERE fecha = ?1').bind(g).first(); r.preguntas = (await preguntas(env, x.ids)).map(q => solo(q || {}, REPASO)); r.a = JSON.parse((await mio(g)).a || '[]'); }
+      const r = { fecha: g, total: L.length, lista: L.slice(0, 10).map(fila), yo: k < 0 ? null : fila(L[k], k), equipos: {} }, jefe = url.searchParams.has('jefe') && await esAdmin(y); let mi = null;
+      for (const n of [2, 3]) { const T = tabla.E[n], m = T.findIndex(e => e.pids.includes(y.pid)); if (m >= 0) mi = T[m];
+        r.equipos[n] = { total: T.length, lista: T.slice(0, 10).map((e, i) => ({ ...fila(e, i), ...(jefe && { mismos: e.mismos }) })), yo: m < 0 ? null : { ...fila(T[m], m), voto: T[m].voto[T[m].pids.indexOf(y.pid)] } }; }
+      if (k >= 0 && url.searchParams.has('repaso')) { const x = await db.prepare('SELECT ids FROM open_examenes WHERE fecha = ?1').bind(g).first(); r.preguntas = (await preguntas(env, x.ids)).map(q => solo(q || {}, REPASO)); r.a = JSON.parse((await mio(g)).a || '[]');
+        if (mi) r.equipo = { hoja: mi.hoja, gente: mi.pids.map((p, i) => ({ nombre: p === y.pid ? 'Tú' : L.find(x => x.pid === p).nombre, a: mi.as[i] })) }; }
       return responder(r);
     }
     if (req.method !== 'POST') throw new Fallo(404, 'no encontrado');
@@ -112,7 +130,10 @@ export async function atenderOpen(req, env, { fecha, ahora, responder }) {
         if (e !== 'abierto') throw new Fallo(409, e === 'antes' ? 'El Open aún no ha empezado.' : 'El Open ya se ha cerrado.');
         const nombre = (await db.prepare('SELECT nombre FROM com_gente WHERE pid = ?1 ORDER BY t DESC LIMIT 1').bind(y.pid).first())?.nombre || 'Sin nombre';
         await examen(env, f, ahora);
-        await db.prepare('INSERT INTO open_intentos (fecha, pid, nombre, inicio) VALUES (?1, ?2, ?3, ?4) ON CONFLICT DO NOTHING').bind(f, y.pid, nombre, ahora).run();
+        await db.batch([   // a la vez, para que nadie entre en el equipo ni salga de él entre una cosa y otra
+          db.prepare('INSERT INTO open_intentos (fecha, pid, nombre, inicio) VALUES (?1, ?2, ?3, ?4) ON CONFLICT DO NOTHING').bind(f, y.pid, nombre, ahora),
+          db.prepare('INSERT INTO open_alineacion (fecha, pid, codigo) SELECT ?1, pid, codigo FROM open_equipos WHERE codigo = (SELECT codigo FROM open_equipos WHERE pid = ?2) ON CONFLICT DO NOTHING').bind(f, y.pid),
+          db.prepare("INSERT INTO open_alineacion (fecha, pid, codigo) VALUES (?1, ?2, '') ON CONFLICT DO NOTHING").bind(f, y.pid)]);
         await db.prepare('INSERT INTO open_apuntados (fecha, pid, t) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING').bind(f, y.pid, ahora).run();
         i = await mio();
       }

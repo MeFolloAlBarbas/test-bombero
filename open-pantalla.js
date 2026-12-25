@@ -7,11 +7,11 @@ const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','
 const nota=x=>x.toFixed(2).replace('.',','),mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`,dd=n=>String(n).padStart(2,'0');
 export const ENLACE='https://mefollolaviga.es/open';
 
-// h: lo que pone index.html → app, esc, admin() (ve la lista de apuntados), inicio() (al inicio tras apuntarse; Pedro, 18/12), api(ruta,datos), publico() (sin sesión), sesion(), entrar(), expl(q), img(q), aviso(t), leer(k), guardar(k,x)
+// h: lo que pone index.html → app, esc, admin() (ve la lista de apuntados), reglas() (las de dúos y tríos), inicio() (al inicio tras apuntarse; Pedro, 18/12), api(ruta,datos), publico() (sin sesión), sesion(), entrar(), expl(q), img(q), aviso(t), leer(k), guardar(k,x)
 export function crear(h){
   const {app,esc}=h,$=s=>app.querySelector(s),aqui=()=>location.hash==='#open';
   let D=null,R=null,vista='portada',reloj=0,subido='';
-  const raiz=(html,c='')=>{app.innerHTML=`<div class="tt ${c}">${c==='opn'?`<a class="cruz" href="#inicio" aria-label="Cerrar">${X}</a>`:''}${html}</div>`;document.body.classList.toggle('tt-r',vista==='examen')};
+  const raiz=(html,c='')=>{app.innerHTML=`<div class="tt ${c}">${c==='opn'?`<a class="cruz" href="#inicio" aria-label="Cerrar">${X}</a>`:''}${html}</div>`;document.body.classList.toggle('tt-r',c==='re')/* en el examen y en el repaso, sin el menú: tapaba «Siguiente» */};
   const deja=()=>{clearInterval(reloj);reloj=0;if(R)sube();R=null;vista='portada';document.body.classList.remove('tt-r');document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove())};
   addEventListener('hashchange',()=>{if(!aqui())deja()});
   function ventana(html,titulo){const d=document.createElement('dialog');d.className='tt-d';d.setAttribute('aria-label',titulo);d.innerHTML=html;d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>setTimeout(()=>d.remove(),220);document.body.append(d);d.showModal();return d}
@@ -90,17 +90,24 @@ export function crear(h){
     finally{entrega.va=0}}
 
   // ----- Ranking y repaso
-  async function ranking(f){vista='ranking';clearInterval(reloj);let r;try{r=await h.api('/ranking?fecha='+f)}catch(e){h.aviso(e.message);return}if(!aqui())return;
-    const y=r.yo,fila=x=>`<li class="${y&&x.p===y.p?'yo':''}"><b>${x.p}</b><span>${esc(x.nombre)}</span><em>${nota(x.nota)}</em></li>`;
+  // Tres clasificaciones (Pedro, 25/12): Solo, donde están todos, y dúos y tríos aparte. Se abre por la del equipo, si se fue en uno.
+  async function ranking(f){vista='ranking';clearInterval(reloj);let r;try{r=await h.api(`/ranking?fecha=${f}${h.admin?.()?'&jefe':''}`)}catch(e){h.aviso(e.message);return}if(!aqui())return;
+    const E=r.equipos||{},T={1:r,2:E[2],3:E[3]};tabla(E[3]?.yo?3:E[2]?.yo?2:1);
+    function tabla(n){const {yo:y,lista,total}=T[n]||{lista:[],total:0},fila=x=>`<li class="${y&&x.p===y.p?'yo':''}"><b>${x.p}</b><span>${esc(x.nombre)}${x.mismos?`<small>${x.mismos} ${x.mismos===1?'fallo calcado':'fallos calcados'}</small>`:''}</span><em>${nota(x.nota)}</em></li>`;
     raiz(`<button type="button" class="opn-sh" id="opSh">${SH}<span>Compartir</span></button><p class="opn-s">Open de ${mes(f)}</p>
-      ${y?`<b class="opn-p" aria-label="Puesto ${y.p}">${y.p}</b><p class="opn-h">de ${r.total} · nota ${nota(y.nota)}</p><dl class="opn-ok"><div><dt>Aciertos</dt><dd>${y.ok}</dd></div><div><dt>Fallos</dt><dd>${y.ko}</dd></div><div><dt>En blanco</dt><dd>${y.bl}</dd></div></dl>`:`<p class="opn-m">No hiciste este Open. Se presentaron ${r.total}.</p>`}
-      <ol class="opn-ls">${r.lista.map(fila).join('')}${y&&y.p>10?`<li class="hueco" aria-hidden="true">…</li>${fila(y)}`:''}</ol>
-      ${y&&(y.ko||y.bl)?`<button type="button" class="btn sec opn-b" id="opRe">Repasar ${y.ko?`los ${y.ko} fallos`:'las de en blanco'}</button>`:''}`,'opn');
-    $('#opSh').onclick=comparte;const b=$('#opRe');if(b)b.onclick=async()=>{b.disabled=true;try{repaso(await h.api(`/ranking?fecha=${f}&repaso=1`),f)}catch(e){h.aviso(e.message);b.disabled=false}}}
-  function repaso(r,f){const l=r.preguntas.map((_,i)=>i).filter(i=>i<90&&r.a[i]!==r.preguntas[i].c);let k=0;
-    const pinta=()=>{const i=l[k],q=r.preguntas[i],a=r.a[i];
-      raiz(`<div class="tt-q"><p class="tt-cu" role="status"><b>Pregunta ${i+1}</b><span>${k+1} de ${l.length}</span></p><p class="enun">${esc(q.q)}</p>${h.img(q)}
-        <div class="tt-op">${[0,1,2].map(o=>`<div class="op rv${o===q.c?' okc':o===a?' koc':''}"><span class="ol" aria-hidden="true">${L[o]}</span><span class="ot">${esc(q.o[o])}</span>${o===a?'<span class="sr"> (tu respuesta)</span>':''}</div>`).join('')}</div><div id="opEx">${h.expl(q)}</div>
+      <div class="opn-tb">${['Solo','Dúos','Tríos'].map((t,i)=>`<button type="button" data-n="${i+1}" aria-pressed="${n===i+1}">${t}</button>`).join('')}</div>
+      ${y?`<b class="opn-p" aria-label="Puesto ${y.p}">${y.p}</b><p class="opn-h">de ${total} · nota ${nota(y.nota)}</p><dl class="opn-ok"><div><dt>Aciertos</dt><dd>${y.ok}</dd></div><div><dt>Fallos</dt><dd>${y.ko}</dd></div><div><dt>En blanco</dt><dd>${y.bl}</dd></div></dl>`:`<p class="opn-m">${n===1?`No hiciste este Open. Se presentaron ${total}.`:total?`No fuiste en ${n===2?'dúo':'trío'}. Se ${total===1?'presentó 1':`presentaron ${total}`}.`:`No se presentó ningún ${n===2?'dúo':'trío'}.`}</p>`}
+      ${y?.voto?`<div class="opn-vt">${y.voto.map((v,i)=>`<div><b>${v}</b><span>${(n===3?['te salvó el equipo','salvó tu voto','acertabas y no valió']:['sabíais los dos','sabías solo tú','sabía solo tu pareja'])[i]}</span></div>`).join('')}</div>`:''}
+      <ol class="opn-ls${n>1?' eqs':''}">${lista.map(fila).join('')}${y&&y.p>10?`<li class="hueco" aria-hidden="true">…</li>${fila(y)}`:''}</ol>
+      ${n===1?y&&(y.ko||y.bl)?`<button type="button" class="btn sec opn-b" id="opRe">Repasar ${y.ko?`los ${y.ko} fallos`:'las de en blanco'}</button>`:'':`${y?'<button type="button" class="btn sec opn-b" id="opRe">Ver en qué no coincidisteis</button>':''}<button type="button" class="opn-a" id="opRg">Cómo funciona</button>`}`,'opn');
+    $('#opSh').onclick=comparte;app.querySelectorAll('.opn-tb button').forEach(b=>b.onclick=()=>{tabla(+b.dataset.n);$('.opn-tb [aria-pressed=true]').focus({preventScroll:true})});const g=$('#opRg');if(g)g.onclick=h.reglas;
+    const b=$('#opRe');if(b)b.onclick=async()=>{b.disabled=true;try{repaso(await h.api(`/ranking?fecha=${f}&repaso=1`),f,n>1)}catch(e){h.aviso(e.message);b.disabled=false}}}}
+  // Con equipo: las preguntas en las que no marcaron todos lo mismo, quién marcó cada una y qué valió.
+  function repaso(r,f,eq){const G=eq&&r.equipo?.gente,l=r.preguntas.map((_,i)=>i).filter(i=>i<90&&(G?G.some(x=>x.a[i]!==G[0].a[i]):r.a[i]!==r.preguntas[i].c));let k=0;
+    if(!l.length){h.aviso('Marcasteis lo mismo en todas.',true);return ranking(f)}
+    const pinta=()=>{const i=l[k],q=r.preguntas[i],a=r.a[i],v=G&&r.equipo.hoja[i],blanco=G?G.filter(x=>x.a[i]===null).map(x=>x.nombre):[];
+      raiz(`<div class="tt-q"><p class="tt-cu" role="status"><b>Pregunta ${i+1}</b><span>${k+1} de ${l.length}</span></p>${G?`<p class="opn-vo ${v===null?'':v===q.c?'si':'no'}">${v===null?'No coincidisteis: en blanco':v!==q.c?'El equipo falló':a===q.c?'El equipo acertó':'Te salvó el equipo'}</p>`:''}<p class="enun">${esc(q.q)}</p>${h.img(q)}
+        <div class="tt-op">${[0,1,2].map(o=>`<div class="op rv${o===q.c?' okc':(G?o===v:o===a)?' koc':''}"><span class="ol" aria-hidden="true">${L[o]}</span><span class="ot">${esc(q.o[o])}</span>${G?`<span class="opn-qn">${G.filter(x=>x.a[i]===o).map(x=>`<i>${esc(x.nombre)}</i>`).join('')}</span>`:o===a?'<span class="sr"> (tu respuesta)</span>':''}</div>`).join('')}</div>${blanco.length?`<p class="opn-n">En blanco: ${esc(blanco.join(', '))}</p>`:''}<div id="opEx">${h.expl(q)}</div>
         <div class="tt-rn"><button type="button" id="opAn" ${k?'':'disabled'}>${IZ}<span>Anterior</span></button><button type="button" class="ma" id="opVu">Ranking</button><button type="button" class="sg si" id="opSi" ${k<l.length-1?'':'disabled'}><span>Siguiente</span>${DE}</button></div></div>`,'re');
       scrollTo(0,0);$('#opAn').onclick=()=>{k--;pinta()};$('#opSi').onclick=()=>{k++;pinta()};$('#opVu').onclick=()=>ranking(f)};
     pinta()}

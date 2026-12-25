@@ -2,7 +2,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';
 import '../dia.js';
 import srv from '../servidor/src/index.js';
-import {TEMAS,corregirOpen} from '../test-reglas.js';
+import {TEMAS,corregirOpen,hojaEquipo} from '../test-reglas.js';
 const Dia=globalThis.Dia;
 
 test('el último sábado de cada mes; pasado el de este mes, el del siguiente',()=>{
@@ -14,6 +14,10 @@ test('nota sobre 90; las de reserva solo entran si se anula alguna, en orden',()
   assert.deepEqual(corregirOpen(a,c,[0]),{ok:90,ko:0,bl:0,nota:10},'anulada la 1, entra la 91');
   assert.equal(corregirOpen(a,c,[0,5]).ko,1,'anuladas dos: entran la 91 (bien) y la 92 (mal)');
   assert.deepEqual(corregirOpen(Array(95).fill(null),c),{ok:0,ko:0,bl:90,nota:0});});
+
+test('examen del equipo: vale lo que marcan al menos dos; si no, en blanco',()=>{
+  const n=null;assert.deepEqual(hojaEquipo([[0,0,1,n,0],[0,1,1,n,n]]),[0,n,1,n,n],'dúo');
+  assert.deepEqual(hojaEquipo([[0,0,0,n,2,n],[0,0,1,n,2,1],[0,1,2,1,n,0]]),[0,0,n,n,2,n],'trío');});
 
 const sq=new DatabaseSync(':memory:');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
 const num=(s,a)=>Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(m=>m[1]))].map(n=>[`?${n}`,a[n-1]]));
@@ -60,6 +64,25 @@ test('votación del Open: un voto por persona, que se puede cambiar; el recuento
   assert.deepEqual(await pide(1,'/voto',{v:1},T),{v:1,n:[0,2]},'cambia el suyo, no suma otro');
   await pide(1,'/votos',null,T,403);assert.deepEqual((await pide(9,'/votos',null,T)).lista.map(x=>x.nombre+x.v).sort(),['N11','N21'],'quién ha votado qué, solo al administrador');
   await pide(3,'/voto',{v:0},T+6e4,409);assert.deepEqual((await pide(1,'/voto',null,T+6e4)).n,[0,2]);});
+
+test('equipos: se cierran al empezar el primero; a las 21:00, dúos y tríos aparte, y las votaciones, solo a los suyos',async()=>{
+  const f='2027-03-27',A=(h,m=0)=>Date.UTC(2027,2,27,h-1,m),eq=async(n,ruta,datos,ahora,est=200)=>{const r=await srv.fetch(new Request('https://x/equipo'+ruta,{method:'POST',headers:{authorization:'Bearer '+await sesion('u'+n,ahora)},body:JSON.stringify({yo:'p'+n,...datos})}),env,{},()=>ahora),j=await r.json();assert.equal(r.status,est,JSON.stringify(j));return j};
+  const {equipo}=await eq(1,'/modo',{n:3},A(9));assert.equal(equipo.n,3);await eq(2,'/unirse',{c:equipo.codigo},A(9));await eq(3,'/unirse',{c:equipo.codigo},A(9));
+  const q=(await pide(1,'/empezar',{},A(10))).preguntas.map(x=>x.id%3),mal=i=>(q[i]+1)%3;
+  for(const [n,ruta,d] of [[2,'/salir',{}],[1,'/modo',{n:1}],[9,'/unirse',{c:equipo.codigo}]])await eq(n,ruta,d,A(11),409);
+  await pide(9,'/empezar',{},A(11));await eq(9,'/modo',{n:2},A(11),409);   // quien ya ha visto el examen no monta equipo
+  // N1 falla las 10 primeras; N2, las 5 primeras (igual) y de la 10 a la 14; N3 deja en blanco de la 5 a la 14.
+  const h={1:q.map((x,i)=>i<10?mal(i):x),2:q.map((x,i)=>i<5||i>9&&i<15?mal(i):x),3:q.map((x,i)=>i>4&&i<15?null:x)};
+  await pide(1,'/guardar',{a:h[1],entregar:true},A(11));await pide(2,'/empezar',{},A(11));await pide(2,'/guardar',{a:h[2],entregar:true},A(12));
+  const solo2=async()=>{sq.exec("DELETE FROM open_intentos WHERE pid='p3' AND fecha='"+f+"'")};
+  await pide(3,'/empezar',{},A(12));await pide(3,'/guardar',{a:h[3],entregar:true},A(12,30));
+  const r=await pide(1,`/ranking?fecha=${f}&repaso=1`,null,A(21)),T=r.equipos[3];assert.equal(T.total,1);assert.equal(r.equipos[2].total,0);assert.equal(r.total,4,'todos siguen en Solo');
+  assert.deepEqual([T.yo.nombre,T.yo.ok,T.yo.ko,T.yo.bl],['N1, N2 y N3',75,5,10],'2 a 1 en contra, fallo; repartidas, en blanco');
+  assert.deepEqual(T.yo.voto,[0,0,5],'N1 acertaba de la 11 a la 15 y no valió');assert.equal(T.lista[0].mismos,undefined);
+  assert.deepEqual(r.equipo.gente.map(x=>x.nombre),['Tú','N2','N3'].sort((a,b)=>r.equipo.gente.findIndex(x=>x.nombre===a)-r.equipo.gente.findIndex(x=>x.nombre===b)));assert.equal(r.equipo.hoja.length,95);
+  const j=await pide(9,`/ranking?fecha=${f}&repaso=1&jefe`,null,A(21));assert.equal(j.equipo,undefined,'lo que votó otro equipo no se ve');assert.equal(j.equipos[3].lista[0].mismos,5,'el administrador ve los fallos calcados');assert.equal(j.equipos[3].yo,null);
+  await solo2();const d=(await pide(2,`/ranking?fecha=${f}`,null,A(21,5))).equipos;assert.equal(d[3].total,0);assert.deepEqual([d[2].yo.nombre,d[2].yo.ok,d[2].yo.ko,d[2].yo.bl],['N1 y N2',75,5,10],'un trío con dos es un dúo');assert.deepEqual(d[2].yo.voto,[75,5,5]);
+  await eq(2,'/salir',{},A(34));assert.equal((await pide(1,`/ranking?fecha=${f}`,null,A(34))).equipos[2].total,1,'salir después no cambia lo hecho');});
 
 test('ranking: 30 sin entregar se corrigen en una sola petición, con menos de 50 consultas, y luego sale de memoria',async()=>{
   const f='2027-02-27',e=await pide(1,'/empezar',{},Date.UTC(2027,1,27,10));

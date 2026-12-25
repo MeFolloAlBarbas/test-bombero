@@ -159,6 +159,11 @@ CREATE TABLE IF NOT EXISTS open_votos (pid TEXT PRIMARY KEY, v INTEGER NOT NULL,
 -- Equipos del Open: en cuál está cada uno. El equipo es su código, el del enlace; sin nadie dentro, no existe.
 CREATE TABLE IF NOT EXISTS open_equipos (pid TEXT PRIMARY KEY, codigo TEXT NOT NULL, t INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS open_equipos_codigo ON open_equipos (codigo, t);
+-- Cómo juega cada uno el Open: 1 solo, 2 en dúo, 3 en trío. El tope de un equipo es el modo de los suyos (los de antes de elegirlo, 3).
+CREATE TABLE IF NOT EXISTS open_modo (pid TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL);
+-- Con quién hizo cada uno cada Open. Se apunta el equipo entero cuando empieza el primero, y desde ahí está cerrado. '' es sin equipo.
+CREATE TABLE IF NOT EXISTS open_alineacion (fecha TEXT NOT NULL, pid TEXT NOT NULL, codigo TEXT NOT NULL, PRIMARY KEY (fecha, pid));
+CREATE INDEX IF NOT EXISTS open_alineacion_codigo ON open_alineacion (fecha, codigo);
 -- Racha compartida (25/12/2026): a invitó, b entró con el enlace (NULL: aún nadie). n, los días seguidos hasta `dia`; ta y tb, el último día que cada uno dio un toque.
 CREATE TABLE IF NOT EXISTS rachas (codigo TEXT PRIMARY KEY, a TEXT NOT NULL, b TEXT, n INTEGER NOT NULL DEFAULT 0, dia TEXT NOT NULL, ta TEXT, tb TEXT, t INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS rachas_a ON rachas (a);

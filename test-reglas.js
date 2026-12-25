@@ -104,11 +104,18 @@ export const puntua = (v, dia) => !v || !v[2] || dia - v[2] >= DESCANSO;
 // Open (18/12/2026): 90 preguntas y 5 de reserva (las 91-95) en 95 minutos. Las de reserva solo cuentan si se anula alguna de las 90:
 // ocupan su sitio en orden. a y c van en el orden del examen (95 cada una); anuladas: posiciones (0-89).
 export const OPEN_MIN = 95, RESERVA = 5;
-export function corregirOpen(a, c, anuladas = []) {
+// Las posiciones que puntúan.
+export function cuentanOpen(anuladas = []) {
   const van = [...Array(PREGUNTAS).keys()].filter(i => !anuladas.includes(i)), res = [...Array(RESERVA).keys()].map(k => PREGUNTAS + k);
   while (van.length < PREGUNTAS && res.length) van.push(res.shift());
+  return van;
+}
+export function corregirOpen(a, c, anuladas) {
+  const van = cuentanOpen(anuladas);
   return corregir(van.map(i => a[i] ?? null), van.map(i => c[i]));
 }
+// El examen de un dúo o de un trío (Pedro, 25/12/2026): una opción vale si la marcan al menos dos; si no, en blanco.
+export const hojaEquipo = as => as[0].map((_, i) => [0, 1, 2].find(o => as.filter(a => a[i] === o).length > 1) ?? null);
 
 // El duelo (24/12/2026): los fallos de Hoy y de Test, de cinco en cinco. Uno por apartado del temario: D = {id fallada: [opción marcada (-1: en blanco), veces, desde qué día sale, día en que se leyó o 0]}, días en número.
 // Un día se leen (leer) y desde el siguiente se pregunta otra del mismo apartado (preg). Primero los más repetidos, después los que más caen en el examen (peso) y los más antiguos.

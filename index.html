@@ -788,12 +788,17 @@ html.hv-on{overflow:hidden}
 .rdi{position:absolute;z-index:1;right:calc(50% + 7px + 80px*var(--k,1));bottom:calc(36px*var(--k,1) - 25px);display:grid;place-items:center;width:50px;height:50px;color:#b0522d;text-decoration:none}.cd .lg+.rdi{right:calc(50% + 6px + 104px*var(--k,1));bottom:calc(30px*var(--k,1) - 25px)}.rdi svg{width:46px;height:46px;overflow:visible;transition:transform .25s cubic-bezier(.3,1.7,.5,1)}.rdi:active svg{transform:scale(.86);transition-duration:.07s}
 .rdi .ll{fill:currentColor;fill-opacity:.14;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;transform-box:fill-box;transform-origin:50% 100%}.rdi.si .ll{fill:url(#rdg);fill-opacity:1;stroke:#e8590c}.rdi .no{opacity:.34}.rdi .bd{fill:none;stroke:var(--bg);stroke-width:1.8}.rdi text{font-family:var(--bc);font-weight:700;text-anchor:middle}.rdi .n rect{fill:var(--ink)}.rdi .n text{fill:var(--bg);font-size:11.5px}.rdi .av{fill:#e5383b;stroke:var(--bg);stroke-width:1.8}
 :root[data-theme=dark] .rdi{color:#ffb486}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .rdi{color:#ffb486}}@media(prefers-reduced-motion:no-preference){.rdi:active .ll{animation:rdL .22s ease-in-out infinite alternate}}@keyframes rdL{from{transform:scale(1.04,.94) skewX(-3deg)}to{transform:scale(.96,1.1) skewX(3deg)}}
-/* Votación del Open (25/12): al votar, cada opción se llena hasta su porcentaje */
-.vot{margin:calc(20px*var(--k,1)) 0 0}.vot+*{margin-top:0}.vot h2{margin:0 0 10px;text-align:center;font:600 clamp(20px,5.6vw,23px)/1.1 var(--bc);letter-spacing:0;text-transform:none;color:var(--ink)}.vot>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.vot button{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 12px;border:1.5px solid var(--nvac);border-radius:16px;background:var(--surf);color:var(--ink);font:600 16px/1.2 var(--bt);text-align:left;cursor:pointer;transition:transform .12s}.vot button:active{transform:scale(.97)}.vot button:disabled{cursor:default}
-.vot svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--nvac);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.vot button span{flex:1;min-width:0;text-wrap:balance}.vot button b{font:700 22px/1 var(--bc);font-variant-numeric:tabular-nums}
-.vot.ya button{border-color:var(--line);padding:4px 10px;gap:6px;font-size:14px}.vot.ya button b{font-size:20px}@media(min-width:640px){.vot button,.vot.ya button{min-height:56px;padding-inline:18px;font-size:17px}}.vot.ya svg{display:none}.vot.ya [aria-pressed=true]{border-color:var(--nvac)}.vot.ya button::before{content:"";position:absolute;inset:0;z-index:-1;width:var(--p);background:var(--nvacb)}@media(prefers-reduced-motion:no-preference){.vot.ya button::before{animation:votS .7s cubic-bezier(.2,.8,.2,1)}@keyframes votS{from{width:0}}}
-a.opn-a{display:inline-grid;place-items:center;padding:0 16px;text-decoration:none}.vot-eq{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;margin-top:8px;border-radius:16px;background:var(--nvac);color:var(--bg);font:600 17px var(--bt);text-decoration:none;transition:transform .12s}.vot-eq:active{transform:scale(.98)}.vot.ya:has(+.vot-eq) h2{margin-bottom:5px}.vot.ya:has(+.vot-eq) button{min-height:46px}.vot.ya:has(+.vot-eq){margin-top:calc(12px*var(--k,1))}.justo .vot.ya h2{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}.vot-eq svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}.vot-eq .si{fill:currentColor;fill-opacity:.45}#vot:has(>.vot-eq:first-child){margin-top:calc(14px*var(--k,1))}
+/* ¿Cómo vas a competir? (Pedro, 25/12): sin fondo, «que no robe tanto protagonismo»; el color, solo en los círculos. Al tocar uno, su aro se pone en oro. */
+.mod{position:relative;margin:calc(16px*var(--k,1)) 0 0}.mod+*{margin-top:0}
+.mod h2{margin:0 0 calc(10px*var(--k,1));padding:0 34px;text-align:center;font:600 clamp(18px,5.4vw,23px)/1.15 var(--bc);letter-spacing:0;text-transform:none;color:var(--ink)}
+.mod>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mod [data-n]{display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px;border:0;border-radius:16px;background:none;color:var(--ink);font:600 17px/1.1 var(--bt);cursor:pointer;transition:transform .12s}
+.mod [data-n]:active{transform:scale(.94)}.mod [data-n]:disabled{opacity:1;cursor:default}
+.mod svg{display:block;width:calc(14px + 58px*var(--k,1));height:auto;overflow:visible}.mod [data-n]:is(:active,[aria-pressed=true]) .ar{stroke:url(#moo)}
+.mod-q{position:absolute;right:-6px;top:-10px;display:grid;place-items:center;width:44px;height:44px;border:0;background:none;color:var(--mut);cursor:pointer}.mod-q i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box;font:600 15px/1 var(--bt)}
+.eq .mod [data-n]{font-size:20px;gap:12px}.eq .mod svg{width:min(26vw,104px)}
+.reg{list-style:none;margin:16px 0 18px;padding:0;display:grid;gap:14px;text-align:left}.reg li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px}.reg li>b{font:800 28px/1 var(--bc);color:var(--nvac)}.reg h3{margin:0;font:600 17px/1.25 var(--bt);letter-spacing:0;text-transform:none;color:var(--ink)}.reg p{margin:3px 0 0;font-size:15px;line-height:1.35;color:var(--mut)}.reg-f{margin:0 0 6px;padding:13px 16px;border-radius:14px;background:var(--nvacb);font-weight:500}
+a.opn-a{display:inline-grid;place-items:center;padding:0 16px;text-decoration:none}.vot-eq{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;margin-top:8px;border-radius:16px;background:var(--nvac);color:var(--bg);font:600 17px var(--bt);text-decoration:none;transition:transform .12s}.vot-eq:active{transform:scale(.98)}.vot-eq svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}.vot-eq .si{fill:currentColor;fill-opacity:.45}#modo:has(>.vot-eq){margin-top:calc(14px*var(--k,1))}
 /* Las tres, como las puertas de Monkey (24/12): la mascota en dos posturas. Quietas hasta que se tocan; el regalo, además, se agita mientras se mantiene pulsado (.agita) y se abre al soltar (.abre) */
 .hoy-n a{position:relative;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;padding:calc(13px*var(--k,1)) 12px 0;border:1px solid var(--line);border-radius:18px;background:var(--surf);color:var(--ink);text-align:left;text-decoration:none;cursor:pointer;transition:border-color .2s}
 .hoy-n b{font:600 clamp(20px,5.6vw,23px)/1.1 var(--bc);text-wrap:balance}.hoy-n small{margin-top:4px;font:400 14px/1.25 var(--bt);color:var(--mut)}
@@ -2356,21 +2361,20 @@ function home(){
   app.innerHTML=`<div id="homeW" style="display:flex;flex-direction:column"><div>
   ${cuentaHtml(key,hour,nxt,sun)}
   ${notaHtml(w,RANKING.maximo(monday(key)))}
-  <div id="vot">${votoHtml()}${equipoFila()}</div>
+  <div id="modo">${modoHtml()}</div>
   <div class="hoy-n"><a class="cambios" href="#manuales"><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small>${escena('temario')}</a>${openLinea(key)}</div>
   <div id="hoyR">${repasoHoy(key)}</div>
   <div id="dsp"></div>
   ${avisoUnico()}${SUGERIR}</div>
 ${syncNote?`<p class="note" style="margin:auto auto 0;padding-top:14px">${syncNote}</p>`:''}</div>`;
   bindTira();bindPush();bindComBar();document.getElementById('bSug').onclick=sugerir;
-  ataVoto();miraVoto();miraRacha();
+  ataModo();miraModo();miraRacha();
   pintaDsp();cuentaTick();bindRepaso(key);ponDuelo();
   encajarHome();protVentana();
 }
 // Inicio sin barra de desplazamiento (10/12): si no cabe, se compacta poco a poco (--k de 1 a 0,45) hasta que quepa en la pantalla
-function encajarHome(){const w=document.getElementById('homeW');if(!w)return;w.style.minHeight='';w.classList.remove('justo');let k=1;w.style.setProperty('--k',k);
+function encajarHome(){const w=document.getElementById('homeW');if(!w)return;w.style.minHeight='';let k=1;w.style.setProperty('--k',k);
   const de=document.documentElement;while(de.scrollHeight>innerHeight+1&&k>.45){k=Math.round((k-.05)*100)/100;w.style.setProperty('--k',k)}
-  w.classList.toggle('justo',de.scrollHeight>innerHeight+1);   // ni así cabe (el aviso largo de las notificaciones): la votación ya votada va sin su pregunta
   ajustarHome()}
 function ajustarHome(){const w=document.getElementById('homeW');if(!w)return;w.style.minHeight='';const pb=parseFloat(getComputedStyle(app).paddingBottom)||0;const h=innerHeight-w.getBoundingClientRect().top-scrollY-pb;if(h>0)w.style.minHeight=h+'px'}
 function ajustarProx(){const h=document.getElementById('proxH');if(!h)return;h.style.fontSize='';let f=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth&&f>14){f-=1;h.style.fontSize=f+'px'}}
@@ -2718,15 +2722,15 @@ async function paginaTemario(){run=null;homeBtn.hidden=true;const k=location.has
 async function openPantalla(){run=null;homeBtn.hidden=true;const sesion=()=>!!(NAME&&lsGet('key'));
   if(sesion()&&!(FS&&FS.bound)){app.innerHTML=esq('Abriendo el Open…');const t0=Date.now();while(!(FS&&FS.bound)&&Date.now()-t0<2e4)await new Promise(ok=>setTimeout(ok,250));if(location.hash!=='#open')return}   // recién entrado, se espera a la conexión
   if(!OPEN){app.innerHTML=esq('Abriendo el Open…');
-    try{const m=await traeOpen();OPEN=m.crear({app,esc,expl,admin:esAdmin,img:qimg,aviso,sesion,entrar:()=>askName(false),inicio:()=>go(oposicion().inicio.slice(1)),enlace:invEnlace,equipo:()=>eqDato()?'Mi equipo':votDato()?.v===1?'Crear equipo':'',
+    try{const m=await traeOpen();OPEN=m.crear({app,esc,expl,admin:esAdmin,img:qimg,aviso,sesion,entrar:()=>askName(false),inicio:()=>go(oposicion().inicio.slice(1)),enlace:invEnlace,equipo:()=>eqDato()?(eqDato().n===2?'Mi dúo':'Mi trío'):modDato()?.n===1?'Vas en Solo · Cambiar':'Elegir Solo, Dúos o Tríos',reglas:reglasOpen,
       api:(r,d)=>servidorApi('/open'+r,d,'El Open no responde ahora.'),
       publico:async()=>{let r;try{r=await apiFetch('/open',{cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'El Open no responde ahora.');return j},
       leer:k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}},guardar:(k,x)=>lsSet(k,x?JSON.stringify(x):'')})}
     catch(e){if(location.hash==='#open'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir el Open.</p><button type="button" class="go" id="opOtra">Volver a intentarlo</button>';document.getElementById('opOtra').onclick=openPantalla}return}}
   if(sesion()&&Date.now()<invFin&&!invDato())traeInv().catch(()=>{});   // lo que se comparta desde el Open también cuenta para el premio
   if(location.hash==='#open')OPEN.abrir()}
-// ===== Equipos del Open (Pedro, 25/12): quien vota que sí a los equipos ya puede crear el suyo. Pantalla en equipo-pantalla.js; servidor en servidor/src/equipos.js. =====
-let EQ=null,eqVa=null;const eqLee=k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}},eqDato=()=>{const d=eqLee('eq');return d&&d.pid===PID?d:null};
+// ===== Cómo juega cada uno el Open (Pedro, 25/12): solo, en dúo o en trío. Pantalla en equipo-pantalla.js; servidor en servidor/src/equipos.js. =====
+let EQ=null,eqVa=null;const eqLee=k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}},eqDato=()=>{const d=eqLee('eq');return d&&d.pid===PID?{...d,n:d.n||3}:null};
 const traeEq=()=>eqVa||=import('./equipo-pantalla.js?v='+APPV).catch(e=>{eqVa=null;throw e});
 addEventListener('pointerover',e=>{if(e.target.closest?.('a[href="#equipo"]'))traeEq().catch(()=>{})},{passive:true});
 // Lo que necesitan las pantallas de equipos y de rachas. ruta: la suya en el servidor; también, la de la página que se comparte (?letra=CÓDIGO).
@@ -2737,13 +2741,33 @@ const haySesion=()=>!!(NAME&&lsGet('key')),deEvento=(ruta,letra,falla)=>({app,es
   publico:async r=>{let x;try{x=await apiFetch(ruta+r,{cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}const j=await x.json().catch(()=>({}));if(!x.ok)throw Object.assign(new Error(j.error||falla),{estado:x.status});return j}});
 async function equipoPantalla(){run=null;homeBtn.hidden=true;
   if(!EQ){if(!app.querySelector('.esq'))app.innerHTML=esq('Abriendo el equipo…');
-    try{const m=await traeEq();EQ=m.crear({...deEvento('/equipo','c','Los equipos no responden ahora.'),decide:()=>madrid().key<=Dia.VOTO_FIN})}
+    try{const m=await traeEq();EQ=m.crear({...deEvento('/equipo','c','Los equipos no responden ahora.'),modos:()=>modosHtml(true),reglas:reglasOpen})}
     catch(e){if(location.hash==='#equipo'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir el equipo.</p><button type="button" class="go" id="eqOtra">Volver a intentarlo</button>';document.getElementById('eqOtra').onclick=equipoPantalla}return}}
   if(haySesion()&&Date.now()<invFin&&!invDato())traeInv().catch(()=>{});   // quien entre por el enlace del equipo también cuenta en «Invita y gana»
   if(location.hash==='#equipo')EQ.abrir()}
-// En Hoy, bajo la votación: a quien quiere equipos y a quien ya está en uno, hasta completarlo.
-function equipoFila(){const n=eqDato()?.gente.length||0;if(OPOID!=='madrid'||n===3||!n&&!(votHay()&&votDato()?.v===1))return '';
-  return `<a class="vot-eq" href="#equipo"><svg viewBox="0 0 24 24" aria-hidden="true">${['M12 12 4.2 16.5A9 9 0 0 1 12 3Z','M12 12V3a9 9 0 0 1 7.8 13.5Z','M12 12l7.8 4.5a9 9 0 0 1-15.6 0Z'].map((d,i)=>`<path d="${d}"${i<n?' class="si"':''}/>`).join('')}</svg>${['Crea tu equipo','Te faltan dos','Os falta uno'][n]}</a>`}
+const modDato=()=>{const d=eqLee('mod');return d&&d.pid===PID?d:null};
+// El círculo de la pantalla del equipo, en pequeño: entero, en dos mitades o en tres porciones. La primera cara es la de quien mira, si tiene foto.
+const MODOS=[['Solo',[['M50 12A38 38 0 1 1 49.99 12Z',50,50]]],['Dúos',[['M50 12A38 38 0 0 0 50 88Z',32,50],['M50 12A38 38 0 0 1 50 88Z',68,50]]],['Tríos',[['M50 50L17.1 69A38 38 0 0 1 50 12Z',33,41],['M50 50V12A38 38 0 0 1 82.9 69Z',67,41],['M50 50L82.9 69A38 38 0 0 1 17.1 69Z',50,71]]]];
+function modosHtml(solos){const f=lsGet('foto'),n=modDato()?.n,C=['#c2571c','#b8326a','#12806b'];
+  return `<section class="mod" aria-labelledby="modT"><h2 id="modT"${solos?' class="sr"':''}>¿Cómo vas a competir en el Open?</h2>${solos?'':'<button type="button" class="mod-q" aria-label="Cómo funciona"><i>?</i></button>'}<div>${MODOS.map(([t,P],i)=>`<button type="button" data-n="${i+1}" aria-pressed="${n===i+1}"><svg viewBox="0 0 100 104" aria-hidden="true">${i?'':'<defs><linearGradient id="moa" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#b9ced2"/><stop offset=".52" stop-color="#a3b9be"/><stop offset=".56" stop-color="#dfeaec"/><stop offset="1" stop-color="#93abb1"/></linearGradient><linearGradient id="moo" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#fff6c9"/><stop offset=".3" stop-color="#ffd34d"/><stop offset=".52" stop-color="#e08a00"/><stop offset=".56" stop-color="#ffeb9a"/><stop offset="1" stop-color="#d17800"/></linearGradient></defs>'}<circle cx="50" cy="54" r="45" fill="#3c565d"/><circle class="ar" cx="50" cy="50" r="43" fill="#06222a" stroke="url(#moa)" stroke-width="8"/>${P.map(([d,x,y],k)=>{const s=[1.25,.86,.68][i],id=`mo${i}${k}`,w=[76,64,50][i];
+    return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><path d="${d}" fill="${C[k]}"/>${!k&&f?`<image href="${esc(f)}" x="${x-w/2}" y="${y-w/2}" width="${w}" height="${w}" preserveAspectRatio="xMidYMid slice"/>`:`<g transform="translate(${x} ${y}) scale(${s})" fill="#fff"><circle cy="-8" r="9"/><path d="M-17 24a17 19 0 0 1 34 0Z"/></g>`}</g>${i?`<path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`:''}`}).join('')}</svg>${t}</button>`).join('')}</div></section>`}
+// En Hoy: a quien no ha elegido, los tres modos; a quien tiene el equipo a medias, lo que le falta. Al resto, nada: se cambia desde el Open.
+function modoHtml(){if(OPOID!=='madrid')return '';const e=eqDato(),n=e?.gente.length||0;
+  if(e)return n===e.n?'':`<a class="vot-eq" href="#equipo"><svg viewBox="0 0 24 24" aria-hidden="true">${(e.n===2?['M11 3a9 9 0 0 0 0 18Z','M13 3a9 9 0 0 1 0 18Z']:['M12 12 4.2 16.5A9 9 0 0 1 12 3Z','M12 12V3a9 9 0 0 1 7.8 13.5Z','M12 12l7.8 4.5a9 9 0 0 1-15.6 0Z']).map((d,i)=>`<path d="${d}"${i<n?' class="si"':''}/>`).join('')}</svg>${e.n===2?'Te falta uno para el dúo':n===2?'Os falta uno para el trío':'Te faltan dos para el trío'}</a>`;
+  const d=modDato();return d&&!d.n?modosHtml():''}
+function pintaModo(){const e=document.getElementById('modo');if(!e)return;e.innerHTML=modoHtml();ataModo();encajarHome()}
+function ataModo(){const q=document.querySelector('#modo .mod-q');if(q)q.onclick=reglasOpen;
+  document.querySelectorAll('#modo [data-n]').forEach(b=>b.onclick=async()=>{const B=document.querySelectorAll('#modo [data-n]');B.forEach(x=>{x.disabled=true;x.setAttribute('aria-pressed',x===b)});try{navigator.vibrate?.(20)}catch(e){}
+    try{const r=await servidorApi('/equipo/modo',{n:+b.dataset.n},'No se ha podido guardar. Inténtalo de nuevo.');guardaModo(r.equipo?{...r,equipo:{...r.equipo,gente:[]}}:r);/* sin nadie, para que al abrirlo caiga su porción */if(r.equipo)go('equipo');else{pintaModo();aviso('Apuntado. El Open lo haces solo.',true)}}
+    catch(e){aviso(e.message);B.forEach(x=>{x.disabled=false;x.setAttribute('aria-pressed',false)})}})}
+const guardaModo=r=>{lsSet('mod',JSON.stringify({pid:PID,n:r.modo}));lsSet('eq',r.equipo?JSON.stringify({pid:PID,...r.equipo}):'')};
+// Cada 10 minutos como mucho, y solo a quien no ha elegido o tiene el equipo a medias.
+let modT=0;async function miraModo(){const sobra=()=>OPOID!=='madrid'||!haySesion()||modDato()?.n===1||eqDato()&&eqDato().gente.length===eqDato().n;if(sobra()||Date.now()-modT<6e5)return;modT=Date.now();
+  for(let i=0;i<40&&!FS?.bound;i++)await new Promise(r=>setTimeout(r,500));if(sobra())return;
+  let r;try{r=await servidorApi('/equipo',null,'')}catch(e){modT=0;return}
+  const antes=modoHtml();guardaModo(r);if(modoHtml()!==antes)pintaModo()}
+const REGLAS=[['Cada uno hace su examen','El último sábado de mes, de 10:00 a 20:00: 95 preguntas en 95 minutos. Hasta las 21:00 nadie ve lo que ha marcado el resto; después, tu equipo sí.'],['Hacen falta dos votos iguales','Con vuestros exámenes se hace uno solo. Una respuesta vale si la habéis marcado al menos dos. En un dúo, tenéis que coincidir los dos.'],['Si no coincidís, se queda en blanco','Ni suma ni resta. Da igual que uno la supiera.'],['Los fallos restan 0,33','El examen del equipo se corrige igual que el tuyo. Si dos equipos empatan, gana el que haya tardado menos de media.'],['Si alguien no se presenta, seguís','Un trío con dos cuenta como dúo. Si solo queda uno, compite en Solo.'],['El equipo se cierra al empezar','Cuando empieza el primero, ya no entra ni sale nadie. Quien ya ha empezado el Open no puede unirse a otro equipo.'],['Juego limpio','Un equipo con los mismos fallos y las mismas opciones marcadas se revisa, y puede quedar fuera de la clasificación.']];
+function reglasOpen(){hoja('Dúos y Tríos',el=>{el.innerHTML=`<h2>Dúos y Tríos</h2><ol class="reg">${REGLAS.map(([a,b],i)=>`<li><b aria-hidden="true">${i+1}</b><div><h3>${a}</h3><p>${b}</p></div></li>`).join('')}</ol><p class="reg-f">Con el mismo examen compites también en Solo, con tu propia nota.</p>`})}
 // ===== Racha compartida (Pedro, 25/12): dos personas, una pregunta al día cada una. Pantalla en racha-pantalla.js; servidor en servidor/src/rachas.js. =====
 let RD=null,rdVa=null,rdT=0;const rdDato=()=>{const d=eqLee('rd');return d&&d.pid===PID?d:null},heHecho=()=>Object.keys(S.daily[madrid().key]||{}).length>0;
 const traeRd=()=>rdVa||=import('./racha-pantalla.js?v='+APPV).catch(e=>{rdVa=null;throw e});
@@ -2776,22 +2800,6 @@ const escena=n=>`<span class="ic" aria-hidden="true">${['a','b'].map(p=>`<img cl
 function openLinea(k){const f=Dia.proximoOpen(k),a=Dia.sabadoOpen(k),d=(Dia.parse(f)-Dia.parse(k))/864e5,MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   const OG='<span data-viaja="o1">Open</span> <span data-viaja="o2">gratis</span>',t=!d?['Hoy es el '+OG,'Hasta las 20:00']:Dia.esOpen(a)&&a<k&&Dia.parse(k)-Dia.parse(a)<=7*864e5?['Resultados del Open','Tu puesto y tus fallos']:[OG,'<span data-viaja="o3">Sábado '+(+f.slice(8))+' de '+MES[f.slice(5,7)-1]+'</span>'];
   return `<a class="cambios" href="#open"><b>${t[0]}</b><small>${t[1]}</small>${escena('open')}</a>`}
-// Votación en Hoy (Pedro, 25/12): cómo prefiere cada uno el Open. Sale hasta que vota; al votar, los porcentajes. Al administrador no se le quita, y ve quién ha votado qué en Panel → Personas. Lo guarda servidor/src/open.js.
-const VOTO=[['Todos contra todos','<circle cx="7" cy="7" r="2.6"/><circle cx="17" cy="7" r="2.6"/><circle cx="7" cy="17" r="2.6"/><circle cx="17" cy="17" r="2.6"/>'],['En equipos de&nbsp;3&nbsp;jugadores','<circle cx="12" cy="12" r="9"/><path d="M12 12V3M12 12l7.8 4.5M12 12l-7.8 4.5"/>']];
-let votT=0,votVe=false;const votDato=()=>{try{const d=JSON.parse(lsGet('vot'));return d&&d.pid===PID?d:null}catch(e){return null}},votHay=()=>OPOID==='madrid'&&madrid().key<=Dia.VOTO_FIN;
-const guardaVoto=d=>lsSet('vot',JSON.stringify({...d,pid:PID}));
-function votoHtml(){const d=votDato(),ya=!!d?.n;if(!votHay()||!d||ya&&!votVe&&!soyDueno())return '';
-  const n=ya?d.n[0]+d.n[1]:0,p=ya?Math.round(d.n[1]/n*100):0;
-  return `<section class="vot${ya?' ya':''}" aria-labelledby="votT"><h2 id="votT">¿Cómo quieres que sea el Open?</h2><div>${VOTO.map(([t,i],k)=>{const x=k?p:100-p;return `<button type="button" data-v="${k}" aria-pressed="${ya&&d.v===k}"${ya?` style="--p:${x}%"`:''}><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg><span>${t}</span>${ya?`<b>${x}&nbsp;%</b>`:''}</button>`}).join('')}</div></section>`}
-function pintaVoto(){const e=document.getElementById('vot');if(!e)return;e.innerHTML=votoHtml()+equipoFila();ataVoto();encajarHome()}
-function ataVoto(){document.querySelectorAll('#vot button').forEach(b=>b.onclick=async()=>{const B=document.querySelectorAll('#vot button');B.forEach(x=>x.disabled=true);
-  try{const d=await servidorApi('/open/voto',{v:+b.dataset.v},'No se ha podido votar. Inténtalo de nuevo.');guardaVoto(d);votVe=true;pintaVoto();document.querySelector(`#vot [data-v="${d.v}"]`)?.focus({preventScroll:true})}
-  catch(e){aviso(e.message);B.forEach(x=>x.disabled=false)}})}
-// Una vez cada 10 minutos como mucho, y nunca a quien ya votó (menos al administrador, que ve cómo va).
-async function miraVoto(){const sobra=()=>!votHay()||votDato()?.n&&!soyDueno();if(sobra()||Date.now()-votT<6e5)return;votT=Date.now();
-  for(let i=0;i<40&&!FS?.bound;i++)await new Promise(r=>setTimeout(r,500));if(sobra())return;   // al abrir puede no saberse aún quién es
-  let r;try{r=await servidorApi('/open/voto',null,'')}catch(e){votT=0;return}
-  const d=votDato();if(d&&JSON.stringify([r.v,r.n])===JSON.stringify([d.v,d.n]))return;guardaVoto(r);pintaVoto()}
 // Invitaciones (Pedro, 23/12): quien traiga a más gente antes del primer Open gana un mes gratis. Cuenta y decide el servidor (servidor/src/invitar.js).
 // Quien llega con el enlace de alguien (?i=CÓDIGO) lo lleva apuntado hasta que crea su cuenta; quien ya tenía cuenta no cuenta.
 // Con ?c=, el equipo al que le invitan, y con ?r=, la racha: espera a que entre en él, con o sin cuenta.
@@ -2947,7 +2955,7 @@ async function panelCanales(){let r;try{r=(await servidorApi('/canal',null,'')).
   el.innerHTML=`<h3>De dónde llegan<small>Gente nueva, 8 semanas</small></h3><div class="pan-v">${r.map(x=>`<p><b>${esc(nom(x.de))}: ${x.llega}</b><br>${x.responde} responden, ${x.cuenta} crean cuenta${x.antes?`, vuelven ${x.vuelve} de ${x.antes}`:''}</p>`).join('')}</div>`}
 // Quién ha votado qué en la votación del Open (Pedro, 25/12, 11:55).
 async function panelVotos(){let r;try{r=(await servidorApi('/open/votos',null,'')).lista}catch(e){return}const el=document.getElementById('panVotos');if(!el||!r.length)return;
-  el.innerHTML=`<h3>Votación del Open<small>${r.length} ${r.length===1?'persona':'personas'}</small></h3><div class="pan-v">${VOTO.map(([t],k)=>{const L=r.filter(x=>x.v===k);return `<p><b>${t}: ${L.length}</b>${L.length?'<br>'+L.map(x=>esc(x.nombre)).join(', '):''}</p>`}).join('')}</div>`}
+  el.innerHTML=`<h3>Votación del Open<small>${r.length} ${r.length===1?'persona':'personas'}</small></h3><div class="pan-v">${['Todos contra todos','En equipos de 3'].map((t,k)=>{const L=r.filter(x=>x.v===k);return `<p><b>${t}: ${L.length}</b>${L.length?'<br>'+L.map(x=>esc(x.nombre)).join(', '):''}</p>`}).join('')}</div>`}
 function panelAdmin(L,R){
   const now=madrid(),today=now.key,m=monday(today),wk=weekDays(m);
   const open=dow(today)!==0&&hasDay(today)?hrs(today).filter(h=>abre(h)<=now.hour).length:0;
