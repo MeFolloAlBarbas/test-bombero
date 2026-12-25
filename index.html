@@ -2224,7 +2224,7 @@ function proxPregunta(key,hour,nxt,sun){
 // El resultado se guarda en S.des[semana] y viaja con la fila del ranking (weeks[semana].des).
 const dspNombres=L=>{const n=L.map(r=>'<b>'+esc(r.n)+'</b>');return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' y '+n[n.length-1]};
 function dspFilasHtml(E,m){return '<div class="dspl">'+RANKING.ordenar(E,m).map(r=>{const d=r.id===PID&&S.des&&S.des[m]?S.des[m]:r.des;
-  return `<div class="dspr${r.id===PID?' yo':''}"><span>${esc(r.n)}</span>${d&&d.fin?`<span>${d.pts} pts</span>`:'<span class="pd">Aún no ha jugado</span>'}</div>`}).join('')+'</div>'}
+  return `<div class="dspr${r.id===PID?' yo':''}"><span>${esc(r.n)}</span>${d&&d.fin?`<span>${esc(d.pts)} pts</span>`:'<span class="pd">Aún no ha jugado</span>'}</div>`}).join('')+'</div>'}
 async function pintaDsp(){const el=document.getElementById('dsp'),m=RANKING.abierto();if(!el||!m||!FS)return;
   let docs=[];try{docs=await rkAll()}catch(e){return}
   const E=RANKING.empate(docs,m,PID);if(!E||!E.E.some(r=>r.id===PID)||!document.getElementById('dsp'))return;

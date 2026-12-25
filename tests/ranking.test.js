@@ -206,3 +206,12 @@ test('reparar el ranking: un acierto apuntado como fallo vuelve a contar, y lo q
   assert.equal(repara({neta:.67,resp:2,ok:1,ans:{1:'o',2:'x2'}},[{id:1,a:1},{id:2,a:2}],byId),null,'lo que está bien no se toca');
   assert.equal(repara({neta:-.33,resp:1,ok:0,ans:{1:'x0'}},[],()=>undefined),null,'sin la solución no se inventa nada');
 });
+
+test('los puntos del desempate de otra persona no pueden meter HTML en la pantalla', async () => {
+  const { readFileSync } = await import('node:fs');await import('../texto.js');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), de = html.indexOf('function dspFilasHtml('), f = html.slice(de, html.indexOf('async function pintaDsp(', de));
+  const pinta = new Function('RANKING', 'PID', 'S', 'esc', f + ';return dspFilasHtml')({ ordenar: E => E }, 'yo', {}, globalThis.Texto.esc);
+  const h = pinta([{ id: 'otro', n: 'Otro', des: { fin: true, pts: '<img src=x>' } }], '2026-12-21');
+  assert.ok(!h.includes('<img'));
+  assert.ok(pinta([{ id: 'otro', n: 'Otro', des: { fin: true, pts: 37 } }], '2026-12-21').includes('37 pts'));
+});
