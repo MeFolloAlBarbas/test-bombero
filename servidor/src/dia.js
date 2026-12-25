@@ -145,18 +145,19 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder, pers
       if (ya && (ya.a === null || A.length === 4)) return responder({ ya: true, e: entrada(ya), sol: sol(q) });
       const T = (await escenas(db, q.id, [16])).get(16), n = A.length, r = {};
       if (o !== null) {
-        if (b.n !== n) throw new Fallo(409, 'Esa decisión ya está tomada en otro dispositivo.');
-        await db.prepare('INSERT INTO dia_pasos (pid, dia, hora, n, a) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT DO NOTHING').bind(pid, fecha, h, n, o).run();
-        A = await dados(); if (A[n] !== o) throw new Fallo(409, 'Esa decisión ya está tomada en otro dispositivo.');
+        if (!Number.isInteger(b.n) || b.n < 0 || b.n > n) throw new Fallo(409, 'Esta pregunta ha cambiado. Vuelve a abrirla.');
+        // Ya tomada (25/12: se guardó, pero la respuesta no llegó al móvil, o se tomó en otro dispositivo): no cambia, y se enseña la que vale.
+        if (b.n === n) await db.prepare('INSERT INTO dia_pasos (pid, dia, hora, n, a) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT DO NOTHING').bind(pid, fecha, h, n, o).run();
+        A = await dados();
         const mal = A.some((a, i) => a !== T[i].c);
         if (mal || A.length === 4) {
           await db.prepare('INSERT INTO dia_resp (pid, dia, hora, id, a, esc, t) VALUES (?1, ?2, ?3, ?4, ?5, 0, ?6) ON CONFLICT DO NOTHING').bind(pid, fecha, h, q.id, mal ? 1 : 0, ahora).run();
           r.e = entrada(await mia(h)); r.sol = sol(q);
         }
-        const { c, x, y, f } = T[n]; r.hecha = { o, c, x, y, f };
+        const { c, x, y, f } = T[b.n]; r.hecha = { o: A[b.n], c, x, y, f };
       }
-      const s = A.length, E = await escenas(db, q.id, [...(o === null ? [] : [4 * n + 1 + o]), ...(s < 4 ? [4 * s] : [])]);
-      if (r.hecha) r.hecha.dib = E.get(4 * n + 1 + o);
+      const s = A.length, E = await escenas(db, q.id, [...(r.hecha ? [4 * b.n + 1 + r.hecha.o] : []), ...(s < 4 ? [4 * s] : [])]);
+      if (r.hecha) r.hecha.dib = E.get(4 * b.n + 1 + r.hecha.o);
       if (s < 4) r.sig = { n: s, a: T[s].a, o: T[s].o, dib: E.get(4 * s) };
       return responder({ ...r, bien: A.map((a, i) => a === T[i].c) });
     }
