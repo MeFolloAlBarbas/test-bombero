@@ -359,3 +359,22 @@ test('los repasos se mezclan: no dos seguidos del mismo tipo si hay de otro',()=
   const T=['mun-loc:a','mun-loc:b','rio-loc:c'].map(t),s={v:1,log:[],cartas:Object.fromEntries(T.map((x,i)=>[x.id,c(x.id,i+1)]))};
   assert.equal(siguiente(T,s,{excluir:'mun-loc:a'}).tarjeta.id,'rio-loc:c');assert.equal(siguiente(T.slice(0,2),s,{excluir:'mun-loc:a'}).tarjeta.id,'mun-loc:b');
 });
+
+// 25/12, cuarta vuelta
+test('examen: 20 preguntas de lo ya visto, con cuatro opciones distintas y una sola buena',async()=>{
+  const {crearExamen,entidad}=await import('../monkey/territorio-app.js');const P=JSON.parse(await (await import('node:fs/promises')).readFile('temario/toledo/territorio.json','utf8'));
+  const {by,enMun}=indexar(P),de=new Map(P.municipios.map(m=>[m.nombre,m])),todo=new Set(crearTarjetas(P).map(t=>entidad(t.id)));let s=1;const azar=()=>(s=s*16807%2147483647)/2147483647;const tipos=new Set();
+  for(let k=0;k<60;k++){const E=crearExamen(P,todo,20,azar);assert.equal(E.length,20);assert.equal(new Set(E.map(x=>x.id)).size,20);
+    for(const x of E){const e=by.get(x.id),bien=x.ops[x.ok];tipos.add(x.q.split(' ').slice(0,3).join(' '));assert.equal(new Set(x.ops).size,4,x.q);
+      if(/no pasa/.test(x.q))for(const o of x.ops)assert.equal((enMun.get(de.get(o).id)||[]).includes(x.id),o!==bien,x.q+' '+o);
+      else if(/término/.test(x.q))assert.deepEqual(e.municipios,[de.get(bien).id]);
+      else if(/altitud/.test(x.q))assert.equal(bien,e.altitud+' m');
+      else assert.equal(bien,by.get(e.cat==='municipio'?e.comarca:e.cat==='embalse'?e.rio:e.cat==='pico'?e.sierra:e.cat==='laguna'?e.municipio:e.destino).nombre,x.q)}}
+  assert.ok(tipos.size>=7);
+  const pocos=new Set(P.municipios.slice(0,30).map(m=>m.id));assert.ok(crearExamen(P,pocos,20,azar).every(x=>pocos.has(x.id)),'solo de lo visto');
+});
+test('al acertar, el aviso recuerda otro dato de lo mismo',async()=>{
+  const {datoDe}=await import('../monkey/territorio-app.js');const P=JSON.parse(await (await import('node:fs/promises')).readFile('temario/toledo/territorio.json','utf8'));
+  const by=indexar(P).by,d=id=>datoDe(crearTarjetas(P).find(t=>t.id===id),by);
+  assert.equal(d('rio-loc:rio-alberche'),'Afluente del Tajo por la derecha');assert.equal(d('mun-loc:'+P.municipios.find(m=>m.nombre==='Yuncos').id),'La Sagra');assert.match(d(crearTarjetas(P).find(t=>t.id.startsWith('pic-mun:')&&by.get(t.ent).sierra).id),/ · \d+ m$/);
+});

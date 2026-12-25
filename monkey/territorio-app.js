@@ -312,6 +312,39 @@ export function vecindad(pkg){
   for(const s of por.values())for(const a of s)for(const b of s)if(a!==b)V.get(a).set(b,(V.get(a).get(b)||0)+1);
   return new Map([...V].map(([id,x])=>[id,[...x].sort((a,b)=>b[1]-a[1]).map(y=>y[0])]));
 }
+// Al acertar en el mapa, el aviso recuerda otro dato de lo mismo (la comarca, el río, la altitud): se repasa sin otra tarjeta.
+export function datoDe(t,by){
+  const e=by.get(t.ent),n=id=>by.get(id)?.nombre,tipo=t.id.split(':')[0];if(!e)return '';
+  if(tipo==='mun-loc')return by.get(e.comarca).municipios.length>1?n(e.comarca):'';
+  if(tipo==='emb-loc')return n(e.rio)||'';
+  if(tipo==='pic-mun')return [n(e.sierra),`${e.altitud} m`].filter(Boolean).join(' · ');
+  if(tipo==='pic-sie')return `${e.altitud} m`;
+  if(tipo==='via-loc')return e.sentido||'';
+  if(tipo==='rio-loc'){for(const [k,m] of [['afluentes_der',' por la derecha'],['afluentes_izq',' por la izquierda'],['afluentes','']])for(const r of by.values())if(r.cat==='rio'&&r[k]?.includes(e.corto))return `Afluente del ${r.corto}${m}`}
+  return '';
+}
+// Examen: preguntas de texto con cuatro opciones, como las de verdad, hechas con los datos del mapa y solo de lo ya visto.
+// Fuera lo que daría dos respuestas buenas: nombres repetidos, altitudes a menos de 10 m, picos en varios municipios.
+export function crearExamen(pkg,vistas,n=20,azar=Math.random){
+  const {by,nom,enMun}=indexar(pkg),mez=xs=>crearSerie(xs,azar).cola,V=vecindad(pkg),una=xs=>{const c=new Map();for(const x of xs)c.set(x.nombre,(c.get(x.nombre)||0)+1);return xs.filter(x=>c.get(x.nombre)===1&&vistas.has(x.id))};
+  const P=(id,q,bien,mal,ver,capa)=>{const m=[...new Set(mal)].filter(x=>x&&x!==bien).slice(0,3);if(m.length<3)return null;const ops=mez([bien,...m]);return {id,q,ops,ok:ops.indexOf(bien),ver,capa}};
+  const coms=pkg.comarcas.map(c=>c.nombre),rios=pkg.rios.map(x=>x.nombre),muns=pkg.municipios.map(m=>m.nombre),min=x=>x.replace(/^(Río|Embalse|Laguna|Arroyo|Navazo)/,w=>w.toLowerCase());
+  const cerca=ms=>ms.flatMap(m=>V.get(m)||[]).filter(m=>!ms.includes(m));
+  const G=[
+    una(pkg.municipios).map(m=>()=>P(m.id,`¿A qué comarca pertenece ${m.nombre}?`,nom(m.comarca),[...mez(V.get(m.id).map(x=>nom(by.get(x).comarca))),...mez(coms)],[m.id],'municipio')),
+    una(pkg.embalses).filter(e=>e.rio&&!e.nombre.includes(by.get(e.rio).corto)).map(e=>()=>P(e.id,`¿En qué río está el ${min(e.nombre)}?`,nom(e.rio),mez(rios),[e.id,e.rio],'embalse')),
+    una(pkg.picos).map(p=>()=>{const c=pkg.picos.filter(q=>Math.abs(q.altitud-p.altitud)>=10).sort((a,b)=>(b.sierra===p.sierra)-(a.sierra===p.sierra)||Math.abs(a.altitud-p.altitud)-Math.abs(b.altitud-p.altitud)).map(q=>q.altitud+' m');return P(p.id,`¿Qué altitud tiene ${p.nombre}?`,p.altitud+' m',c,p.municipios,'municipio')}),
+    una(pkg.picos).filter(p=>p.sierra).map(p=>()=>P(p.id,`¿A qué sierra pertenece ${p.nombre}?`,nom(p.sierra),mez(pkg.sierras.map(x=>x.nombre)),[p.sierra],'sierra')),
+    una(pkg.picos).filter(p=>p.municipios.length===1).map(p=>()=>P(p.id,`¿En qué término municipal está ${p.nombre}?`,nom(p.municipios[0]),mez(cerca(p.municipios)).map(nom),p.municipios,'municipio')),
+    una(pkg.lagunas).map(l=>()=>P(l.id,`¿En qué municipio está la ${min(l.nombre)}?`,nom(l.municipio),[...mez(pkg.lagunas.map(x=>nom(x.municipio))),...mez(muns)],[l.municipio],'municipio')),
+    una(pkg.arroyos).filter(a=>a.destino&&by.get(a.destino).cat==='rio').map(a=>()=>P(a.id,`¿A qué río va el ${min(a.nombre)}?`,nom(a.destino),mez(rios),[a.destino,...a.municipios],'rio')),
+    ...[[pkg.rios,x=>x.municipios,'el ','rio'],[pkg.carreteras,x=>(x.recorrido||[]).filter(y=>y.mun).map(y=>y.mun),'la ','via']].map(([xs,de,art,capa])=>una(xs).filter(x=>new Set(de(x)).size>2).map(x=>()=>{
+      const ms=[...new Set(de(x))],no=mez(cerca(ms).filter(m=>!(enMun.get(m)||[]).includes(x.id)))[0],ops=no&&mez([no,...mez(ms).slice(0,3)]);return ops?{id:x.id,q:`¿Por cuál de estos municipios no pasa ${art}${min(x.nombre)}?`,ops:ops.map(nom),ok:ops.indexOf(no),ver:[x.id,...ops],capa,no}:null})),
+  ].map(mez);
+  // un poco de cada tema, y de cada cosa una sola pregunta
+  const E=[],ya=new Set();for(let i=0;E.length<n&&G.some(g=>i<g.length);i++)for(const g of G){const x=E.length<n&&g[i]?.();if(x&&!ya.has(x.id)){ya.add(x.id);E.push(x)}}
+  return mez(E);
+}
 // Lo que más se falla, para señalarlo seguido: fallado la última vez, o dos fallos o más sin llegar a verde. De más a menos fallos,
 // y detrás de cada uno, lo que se toca por error en su lugar (se confunden: hay que verlos juntos).
 export function loQueFallas(s,by,max=15){
@@ -796,7 +829,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const px=vb.w/W,k=FULL.w/vb.w,explora=ui.modo==='explorar',nombres=ui.capas.has('nombres'),ais=el.dataset.aislar||'';
     el.querySelector('#terrFit').hidden=k<1.12&&Math.abs(vb.x+vb.w/2-FULL.x-FULL.w/2)<FULL.w*.08;
     const capaDe={rio:'rios',emb:'embalses',sie:'sierras',via:'carreteras'};
-    const orden=r=>{const c=r.t.classList;if(c.contains('rev')||c.contains('ok')||c.contains('ko'))return 0;if(c.contains('on')&&ui.modo!=='practicar'&&ui.modo!=='serie')return 1; // en «Nombrar», lo señalado no enseña su nombre
+    const orden=r=>{const c=r.t.classList;if(c.contains('rev')||c.contains('ok')||c.contains('ko'))return 0;if(c.contains('on')&&!['practicar','serie','examen'].includes(ui.modo))return 1; // en «Nombrar», lo señalado no enseña su nombre
       
       if(ais)return r.cat==='mun'&&c.contains('ais')&&(explora||ui.modo==='esquemas')?2:9;
       if(!nombres)return 9;if(ui.modo==='esquemas'&&r.cat==='com')return el.dataset.capa&&el.dataset.capa!=='comarca'?9:3;if(!explora)return 9;
@@ -865,7 +898,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
   svg.addEventListener('pointerleave',()=>{nomRaton.hidden=true;quitarHover()});
 
   // ---------- marcado ----------
-  const limpiar=()=>{ui.paseo=null;quitarHover();cerrarChip();sinNumerar();el.classList.remove('foco','guiada');svg.querySelector('.guia')?.classList.remove('guia');svg.querySelectorAll('.on,.ok,.ko,.rev,.casi,.late').forEach(e=>e.classList.remove('on','ok','ko','rev','casi','late'));rotularLuego()};
+  const limpiar=()=>{ui.paseo=null;quitarHover();cerrarChip();sinNumerar();el.classList.remove('foco','guiada','con-sierra');svg.querySelector('.guia')?.classList.remove('guia');svg.querySelectorAll('.on,.ok,.ko,.rev,.casi,.late').forEach(e=>e.classList.remove('on','ok','ko','rev','casi','late'));rotularLuego()};
   const piezas=id=>{const e=ix.by.get(id);return !e?[]:e.cat==='comarca'?e.municipios.map(m=>elMun.get(m)):[enElMapa(id)].filter(Boolean)};
   const rotDe=new Map(ROT.map(r=>[r.id,r.t]));
   // rotulo: enseña el nombre en el mapa (en Practicar solo tras responder)
@@ -908,6 +941,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
   function toque(t,e){
     if(ui.paseo){andar(1);return}
     if(ui.modo==='serie'){tocarEnSerie(t,e);return}
+    if(ui.modo==='examen'){if(ui.exa.dada!=null&&performance.now()-ui.cuando>350)sigueExamen();return}
     if(ui.modo==='practicar'){
       if(ui.verRuta||ui.tipo==='mira')return;const tj=ui.actual;if(!tj)return;
       if(ui.fase==='respuesta'){if(performance.now()-ui.cuando>350)seguir();return}
@@ -1116,9 +1150,10 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     const tj=ui.actual;
     if(!tj){
       const lim=ui.tipo==='limite',hechas=S.nuevas?.dia===localDayKey(Date.now())?S.nuevas.n:0;
-      const msg=lim?`${hechas} nuevas hechas hoy. Nada pendiente.`:'Nada pendiente con este filtro.';
+      const msg=lim?`${hechas} nuevas hechas hoy. Nada pendiente.`:'Nada pendiente.';
       encuadrar(encajarTodo);
-      pon(lineaRuta(),`<div class="terr-card fin"><svg class="terr-fin-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><div><h3>Al día</h3><p>${msg}</p></div>${lim?`<div class="terr-mas"><button class="btn" data-mas="10">10 nuevas más</button><button class="btn sec" data-mas="20">20 más</button></div>`:''}${loDeHoy(S,ix.by).length>2?'<button class="btn sec" id="terrHoy" type="button">Señalar lo de hoy</button>':''}</div>`);
+      pon(lineaRuta(),`<div class="terr-card fin"><svg class="terr-fin-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><div><h3>Al día</h3><p>${msg}</p></div>${lim?`<div class="terr-mas"><button class="btn" data-mas="10">10 nuevas más</button><button class="btn sec" data-mas="20">20 más</button></div>`:''}${(b=>b?`<div class="terr-mas">${b}</div>`:'')((loDeHoy(S,ix.by).length>2?'<button class="btn sec" id="terrHoy" type="button">Señalar lo de hoy</button>':'')+(hayExamen()?'<button class="btn sec" id="terrExa" type="button">Examen</button>':''))}</div>`);
+      side.querySelector('#terrExa')?.addEventListener('click',()=>empezarExamen('practicar'));
       side.querySelector('#terrHoy')?.addEventListener('click',()=>empezarSerie('Lo de hoy',loDeHoy(S,ix.by),{vuelta:'practicar'}));
       enlazarRuta();
       side.querySelectorAll('[data-mas]').forEach(b=>b.onclick=()=>{cambiar(x=>masNuevas(x,Number(b.dataset.mas)));cargar();pintarTarjeta()});return}
@@ -1128,6 +1163,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     // con ayuda, el río o la carretera se ve mientras se tocan sus municipios; después, de memoria
     if(ui.fase==='pregunta'&&nivelRecorrido(S.cartas[tj.id])<3&&/^(rio-mun|via-rec|rio-com|via-com|rio-afl):/.test(tj.id)){enElMapa(tj.ent)?.classList.add('guia');el.classList.add('guiada')}
     if(ui.fase==='pregunta'){
+      if(tj.id.startsWith('pic-mun:')&&ui.ayuda&&tj.resaltar&&ix.by.get(tj.ent).sierra){marcar([ix.by.get(tj.ent).sierra],'on');el.classList.add('con-sierra')}
       if(cerca){ui.lejos=true;for(const k of anclas(cerca,[tj.id,...(ui.leccion?.tarjetas||[])]))rotDe.get(k)?.classList.add('rev');encuadrar(()=>encajar(cajaDe(ix.by.get(cerca).municipios),.12))}
       else if(tj.id.startsWith('mun-lag:')&&ui.paso){marcar([tj.ent],'on',true);if(!ui.vbAntes)ui.vbAntes={...destino()};encuadrar(()=>encajar(cajaDe([tj.ent]),3))}
       else if(tj.id.startsWith('sie-pic:')&&ui.paso){if(!ui.vbAntes)ui.vbAntes={...destino()};encuadrar(()=>encajar(cajaDe(tj.resaltar),.5))}
@@ -1143,7 +1179,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     }else{
       let res='',donde=tj.resaltar||[];
       if(tj.modo==='mapa'){ // la respuesta se lee en el mapa, donde ya se está mirando: el panel no cambia de alto
-        const bien=(tj.marca||tj.ok)[0],nota=tj.nota?`<small>${esc(tj.nota)}</small>`:'';
+        const bien=(tj.marca||tj.ok)[0],dato=ui.resultado&&!tj.nota?datoDe(tj,ix.by):tj.nota,nota=dato?`<small>${esc(dato)}</small>`:'';
         marcar(tj.resaltar?.filter(id=>!(tj.marca||tj.ok).includes(id))||[],'on',true);marcar(tj.marca||tj.ok,'ok',true);if(ui.pulsado&&!ui.resultado)marcar([ui.pulsado],'ko',true);
         const otros=tj.ok.length>1&&!tj.marca?lista(tj.ok.map(ix.nom)):ix.nom(ui.resultado&&!tj.marca?ui.pulsado:bien);
         const pista=tj.pista&&!ui.resultado&&(!ui.pulsado||ix.munCom.get(ui.pulsado)!==ix.munCom.get(bien))?tj.pista:'';
@@ -1203,7 +1239,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     if(ids.length<2)return;pararSolo();if(ui.aislar)aislar(null);limpiar();ui.serie={titulo,ids,com,vuelta,mezcla,nombrar,s:crearSerie(ids,mezcla?Math.random:()=>.999999),t0:Date.now()};
     ui.modo='serie';el.dataset.modo='serie';el.classList.toggle('con-vias',ids.some(id=>capaDe(id)==='via'));el.classList.remove('tapar','saber');
     if(com){el.dataset.aislar=com;for(const m of ix.by.get(com).municipios)elMun.get(m)?.classList.add('ais')}
-    pintarSerie();encuadrar(()=>{if(com)encajar(cajaDe(expandir([com])),.15);else encajarTodo()})}
+    pintarDeshacer();pintarSerie();encuadrar(()=>{if(com)encajar(cajaDe(expandir([com])),.15);else encajarTodo()})}
   function dejarSerie(){if(!ui.serie)return;ui.serie=null;delete el.dataset.aislar;svg.querySelectorAll('.ais').forEach(x=>x.classList.remove('ais'));el.classList.remove('con-vias')}
   function pintarSerie(){
     const x=ui.serie,s=x.s,id=s.cola[0],hechas=s.total-s.cola.length;pintarSub();
@@ -1293,7 +1329,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     if(!e){
       const pr=progresoComarcas(pkg,tarjetas,S);
       const fallas=loQueFallas(S,ix.by);
-      h=`<div class="terr-card"><button class="terr-aislar terr-sabido${ui.saber?' on':''}" id="terrSaber" type="button" aria-pressed="${!!ui.saber}">${ui.saber?'<i class="sb bien"></i>En verde <i class="sb va"></i>En marcha <i class="sb mal"></i>Fallado':'Ver en el mapa lo que me sé'}</button>${fallas.length>1?`<button class="terr-aislar terr-sabido" id="terrFallas" type="button">Practicar lo que más fallo</button>`:''}<ul class="terr-prog">${pr.map(p=>`<li><button class="terr-link plain" data-ir="${p.id}">${sw(p.id)}${esc(p.nombre)}</button><span class="terr-bar"><i style="width:${p.total?Math.round(p.aprendidas/p.total*100):0}%"></i></span><span class="terr-pc">${p.total?Math.round(p.aprendidas/p.total*100):0}%</span></li>`).join('')}</ul>
+      h=`<div class="terr-card"><button class="terr-aislar terr-sabido${ui.saber?' on':''}" id="terrSaber" type="button" aria-pressed="${!!ui.saber}">${ui.saber?'<i class="sb bien"></i>En verde <i class="sb va"></i>En marcha <i class="sb mal"></i>Fallado':'Ver en el mapa lo que me sé'}</button>${fallas.length>1?`<button class="terr-aislar terr-sabido" id="terrFallas" type="button">Practicar lo que más fallo</button>`:''}${hayExamen()?'<button class="terr-aislar terr-sabido" id="terrExa" type="button">Examen de 20 preguntas</button>':''}<ul class="terr-prog">${pr.map(p=>`<li><button class="terr-link plain" data-ir="${p.id}">${sw(p.id)}${esc(p.nombre)}</button><span class="terr-bar"><i style="width:${p.total?Math.round(p.aprendidas/p.total*100):0}%"></i></span><span class="terr-pc">${p.total?Math.round(p.aprendidas/p.total*100):0}%</span></li>`).join('')}</ul>
       <details class="terr-row terr-aj"><summary><h4>Ajustes</h4></summary><label class="terr-solo"><input type="checkbox" id="terrSolo"${solo?' checked':''}> Al acertar en el mapa, seguir solo</label><p class="terr-mut terr-nube"><span id="terrNube">${esc(textoNube())}</span> <button class="terr-drive-btn" id="terrSync" type="button">Sincronizar ahora</button></p>
       <button class="terr-reset" id="terrReset" type="button">Reiniciar mi progreso de Territorio</button>
       <label class="terr-cfg">Tarjetas nuevas al día <select id="terrNuevas">${[10,20,30,50].map(n=>`<option${n===limiteNuevas()?' selected':''}>${n}</option>`).join('')}</select></label></details></div>`;
@@ -1314,6 +1350,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     el.classList.toggle('saber',!!ui.saber);if(ui.saber)for(const m of pkg.municipios)elMun.get(m.id).dataset.sb=saberMunicipio(S,m.id);
     pon(buscar,h);
     side.querySelector('#terrSaber')?.addEventListener('click',()=>{ui.saber=!ui.saber;pintarExplorar()});
+    side.querySelector('#terrExa')?.addEventListener('click',()=>empezarExamen('explorar'));
     side.querySelector('#terrFallas')?.addEventListener('click',()=>empezarSerie('Lo que más fallo',loQueFallas(S,ix.by),{mezcla:false}));
     side.querySelector('#terrSolo')?.addEventListener('change',ev=>{solo=ev.target.checked;try{localStorage.setItem(SOLO,solo?'si':'no')}catch(e){}});
     side.querySelector('#terrSerie')?.addEventListener('click',()=>empezarSerie(e.nombre,e.municipios,{com:e.id}));
@@ -1335,6 +1372,27 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     bus.onblur=()=>setTimeout(()=>{res.hidden=true},150);bus.onfocus=()=>{if(L.length)res.hidden=false};
     res.onpointerdown=ev=>ev.preventDefault();res.onclick=ev=>{const li=ev.target.closest('[data-r]');if(li)ir(li.dataset.r)};
   }
+
+  // ---------- examen: 20 preguntas de texto con cuatro opciones, solo de lo que ya se ha visto; no cuenta para los repasos ----------
+  const vistasYa=()=>new Set(Object.keys(S.cartas).filter(id=>S.cartas[id].lastGrade).map(entidad));
+  const hayExamen=()=>vistasYa().size>=20;
+  function empezarExamen(vuelta=ui.modo){const qs=crearExamen(pkg,vistasYa());if(!qs.length)return;pararSolo();if(ui.aislar)aislar(null);ui.modo='examen';el.dataset.modo='serie';el.classList.remove('con-vias','tapar','saber');ui.vbAntes=null;ui.exa={qs,i:0,dada:null,mal:[],vuelta,t0:Date.now()};pintarDeshacer();pintarExamen()}
+  function sigueExamen(){const x=ui.exa;x.i++;x.dada=null;pintarExamen()}
+  function pintarExamen(){
+    limpiar();pintarSub();const x=ui.exa,q=x.qs[x.i],n=x.qs.length,dada=x.dada!=null;
+    el.dataset.capa=dada?q.capa:'municipio';el.classList.toggle('con-vias',dada&&q.capa==='via');
+    const cab=`<div class="terr-esq-top"><button class="terr-atras" id="exaSalir" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Examen</span></button><span class="terr-mut num">${q?`${x.i+1} / ${n}`:''}</span></div>`,barra=`<div class="terr-serie" aria-hidden="true"><i style="width:${(x.i+(dada?1:0))/n*100}%"></i></div>`;
+    if(q){
+      pon(`${cab}<h3 class="terr-q terr-dosl">${esc(q.q)}</h3>${barra}`,`<div class="terr-card"><div class="terr-ops">${q.ops.map((o,i)=>dada?`<div class="terr-op ${i===q.ok?'ok':i===x.dada?'ko':'off'}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></div>`:`<button class="terr-op" type="button" data-op="${i}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div><div class="terr-pie"><button class="btn" id="exaSigue" type="button"${dada?'':' disabled'}>${x.i<n-1?'Siguiente':'Ver la nota'}</button></div></div>`);
+      side.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>respondeExamen(Number(b.dataset.op)));side.querySelector('#exaSigue').onclick=sigueExamen;
+      if(dada){marcar(q.ver.filter(id=>id!==q.no),'on',true);if(q.no)marcar([q.no],'casi',true)}
+      const caja=dada&&cajaDe(expandir(q.ver));encuadrar(()=>caja?encajar(caja,q.ver.length>1?.3:3):encajarTodo());
+    }else{const b=n-x.mal.length,seg=Math.round((Date.now()-x.t0)/1000);el.dataset.capa='comarca';encuadrar(encajarTodo);
+      pon(`${cab}<h3 class="terr-q">${b} de ${n}</h3><p class="terr-ctx num">${Math.floor(seg/60)}:${String(seg%60).padStart(2,'0')}</p>`,`<div class="terr-card"><div class="terr-res-b"><ul class="terr-esq-l terr-exa">${x.mal.map(m=>`<li><span><small>${esc(m.q)}</small><b>${esc(m.ops[m.ok])}</b></span></li>`).join('')}</ul></div><div class="terr-pie"><button class="btn" id="exaOtro" type="button">Otro examen</button></div></div>`);
+      side.querySelector('#exaOtro').onclick=()=>empezarExamen(x.vuelta)}
+    pre.querySelector('#exaSalir').onclick=()=>cambiarModo(x.vuelta);
+  }
+  function respondeExamen(i){const x=ui.exa,q=x.qs[x.i];if(!q||x.dada!=null||!(i in q.ops))return;x.dada=i;ui.cuando=performance.now();if(i!==q.ok)x.mal.push(q);pintarExamen()}
 
   // ---------- modo Esquemas: el temario organizado para estudiar ----------
   const TIPO_NOM={autovia:'Autovía',autopista:'Autopista',nacional:'Carretera nacional',autonomica:'Carretera autonómica',local:'Carretera local',variante:'Variante'};
@@ -1445,6 +1503,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     if(e.key==='Escape'&&el.classList.contains('terr-full')&&!document.fullscreenElement){ponFull(false);return}
     if(e.key==='+'||e.key==='=')zoom(1.6,undefined,undefined,240);else if(e.key==='-')zoom(1/1.6,undefined,undefined,240);else if(e.key==='0')encajarTodo();
     else if(ui.modo==='esquemas'&&ui.esq&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const b=pre.querySelector(e.key==='ArrowLeft'?'#esqAnt':'#esqSig');if(b&&!b.disabled)b.click()}
+    else if(ui.modo==='examen'){const i='ABCD1234'.indexOf(e.key.toUpperCase())%4;if(i>=0)respondeExamen(i);else if((e.key==='Enter'||e.key===' ')&&ui.exa.dada!=null&&!e.target.closest('button')){e.preventDefault();sigueExamen()}}
     else if(ui.modo==='practicar'&&ui.tipo==='mira'&&(e.key==='Enter'||e.key===' '||ui.paseo&&/^Arrow(Left|Right)$/.test(e.key))){e.preventDefault();ui.paseo?andar(e.key==='ArrowLeft'?-1:1):empezarBloque()}
     else if(ui.modo==='practicar'&&ui.actual){
       if(ui.paseo&&(e.key==='Enter'||e.key===' '||e.key==='ArrowRight'||e.key==='ArrowLeft')&&!e.target.closest('button')){e.preventDefault();andar(e.key==='ArrowLeft'?-1:1)}
