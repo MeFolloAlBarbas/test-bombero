@@ -7,30 +7,47 @@ service cloud.firestore {
     function bloqueado(p){ return exists(/databases/$(database)/documents/bloqueados/$(p)); }
     function isAdmin(){ return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
     // Cuenta protegida con Google (11/12): duenos/{pid} = {uid}. Si existe, solo esa cuenta de Google puede abrir el perfil,
-    // sus mazos de Monkey y vincular dispositivos; el nombre + PIN deja de valer. Si no existe, todo funciona como antes.
+    // sus mazos de Monkey y vincular dispositivos; el nombre + PIN deja de valer. Si no existe, vale el PIN hasta el cierre (abajo).
     function google(){ return request.auth != null && request.auth.token.email_verified == true; }
-    function libre(p){ return !exists(/databases/$(database)/documents/duenos/$(p))
-      || get(/databases/$(database)/documents/duenos/$(p)).data.uid == request.auth.uid; }
+    // CIERRE DEL PIN (25/12): desde esta fecha (00:00 UTC) un perfil sin proteger solo lo abre un dispositivo que ya estuviera vinculado,
+    // para que su dueño pueda protegerlo. El nombre + PIN deja de abrir, vincular o reclamar nada. Para moverla, cambia solo esta línea
+    // (y PROT_HASTA en index.html, que es lo que se ve en pantalla).
+    function cierre(){ return timestamp.date(2027, 1, 16); }
+    function vinculado(p){ return exists(/databases/$(database)/documents/devices/$(request.auth.uid)) && get(/databases/$(database)/documents/devices/$(request.auth.uid)).data.pid == p; }
+    function libre(p){ return exists(/databases/$(database)/documents/duenos/$(p))
+      ? get(/databases/$(database)/documents/duenos/$(p)).data.uid == request.auth.uid
+      : (request.time < cierre() || vinculado(p)); }
+    // Perfil que se estrena con Google: su clave es aleatoria (nadie la acierta) y aún le falta el dueño, que se crea justo después de vincularlo.
+    function nuevoGoogle(p, k){ return google() && k.matches('^g-[A-Z0-9]{32}$') && !exists(/databases/$(database)/documents/duenos/$(p)); }
+    // Relevo: al proteger con una cuenta de Google que ya existía, la sesión cambia de uid. El dispositivo vinculado deja antes un pase
+    // secreto en su propio documento (solo lo lee él) y la sesión nueva lo presenta: {key, pid, de: uid anterior, pase}.
+    function relevo(d){ return !exists(/databases/$(database)/documents/duenos/$(d.pid)) && d.get('pase', '') is string && d.get('pase', '').size() >= 20
+      && get(/databases/$(database)/documents/devices/$(d.de)).data.pid == d.pid && get(/databases/$(database)/documents/devices/$(d.de)).data.get('pase', '') == d.pase; }
+    // Rescate: el administrador ha restablecido el PIN de quien llegó tarde. Hasta la hora «rescate» (24 h) se abre con ese PIN, solo con sesión de Google.
+    function rescate(d){ return google() && !exists(/databases/$(database)/documents/duenos/$(d.pid)) && d.get('rescate', 0) is timestamp && request.time < d.rescate; }
     // Perfil de cada persona. Su ID sale del nombre + PIN, así que solo
     // se puede abrir sabiendo los dos. No se puede listar.
     match /perfiles/{key} {
-      allow get: if request.auth != null && (resource == null || libre(resource.data.pid) || isAdmin());
+      allow get: if request.auth != null && (resource == null || libre(resource.data.pid) || rescate(resource.data) || isAdmin());
       allow create: if request.auth != null && !vetado() && !bloqueado(request.resource.data.pid)
         // Con el identificador de otra persona no se puede crear un perfil: solo sus dispositivos (o el administrador).
         // Un perfil nuevo, solo con una sesión de Google (18/12); los dispositivos ya vinculados pueden mudarlo (cambiar PIN o nombre).
-        && (isAdmin() || (google() && !exists(/databases/$(database)/documents/ranking/$(request.resource.data.pid))
+        && (isAdmin() || (google() && request.resource.data.pid.matches('^[A-Z0-9]{16}$')   // como los que hace cuenta.js: ni «i-…» (los invitados del servidor) ni otros signos
+              && !exists(/databases/$(database)/documents/ranking/$(request.resource.data.pid))
               && !exists(/databases/$(database)/documents/copias/$(request.resource.data.pid)))
             || get(/databases/$(database)/documents/devices/$(request.auth.uid)).data.pid == request.resource.data.pid)
-        && (libre(request.resource.data.pid) || isAdmin());
+        && (libre(request.resource.data.pid) || nuevoGoogle(request.resource.data.pid, key) || isAdmin());
       allow update: if request.auth != null && !vetado() && !bloqueado(resource.data.pid)
         && resource.data.get('movido', false) != true   // PIN o nombre antiguos: no se pueden volver a activar
-        && request.resource.data.pid == resource.data.pid && libre(resource.data.pid);
+        && request.resource.data.pid == resource.data.pid && (libre(resource.data.pid) || isAdmin());
       allow list, delete: if false;
     }
     // Nombres ya registrados (para que nadie use el nombre de otro).
     match /nombres/{n} {
       allow get: if request.auth != null;
-      allow create: if request.auth != null && !vetado();
+      allow create: if request.auth != null && !vetado() && n.size() <= 40
+        && (google() || exists(/databases/$(database)/documents/devices/$(request.auth.uid)))
+        && request.resource.data.keys().hasOnly(['creado']) && request.resource.data.creado is number;
       allow delete: if isAdmin();
       allow list, update: if false;
     }
@@ -43,7 +60,8 @@ service cloud.firestore {
         && !bloqueado(request.resource.data.pid)
         && get(/databases/$(database)/documents/perfiles/$(request.resource.data.key)).data.pid == request.resource.data.pid
         && get(/databases/$(database)/documents/perfiles/$(request.resource.data.key)).data.get('movido', false) != true
-        && libre(request.resource.data.pid);
+        && (libre(request.resource.data.pid) || nuevoGoogle(request.resource.data.pid, request.resource.data.key) || relevo(request.resource.data)
+          || rescate(get(/databases/$(database)/documents/perfiles/$(request.resource.data.key)).data));
     }
     // Dueño de cada perfil protegido. Se crea una sola vez, desde un dispositivo ya vinculado a ese perfil y con sesión de Google.
     // Solo el administrador puede quitarlo (por si alguien pierde el acceso a su cuenta de Google).
@@ -84,20 +102,29 @@ service cloud.firestore {
     // Copia del progreso de cada participante, para poder restablecer su PIN.
     match /copias/{pid} {
       allow read: if isAdmin();
-      allow write: if request.auth != null && !vetado()
-        && get(/databases/$(database)/documents/devices/$(request.auth.uid)).data.pid == pid && libre(pid);
+      // El Panel ordena por «nombre»: si no fuera texto, no se abriría. No se borra: es de donde se recupera un perfil.
+      allow create, update: if request.auth != null && !vetado()
+        && get(/databases/$(database)/documents/devices/$(request.auth.uid)).data.pid == pid && libre(pid)
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 60 && request.resource.data.estado is map;
     }
     // Chulitos (sabotajes): cada uno lanza en su nombre; lo leen la víctima y quien lo lanzó.
-    function miPid(){ return get(/databases/$(database)/documents/devices/$(request.auth.uid)).data.pid; }
+    // Mi perfil: el de este dispositivo. Si ese perfil ya es de otra cuenta de Google, ninguno (null): quien entró con el PIN antes de
+    // protegerlo no puede seguir tocando su fila, sus dispositivos ni sus Chulitos.
+    function pidMio(p){ return libre(p) ? p : null; }
+    function miPid(){ return pidMio(get(/databases/$(database)/documents/devices/$(request.auth.uid)).data.pid); }
+    function fecha(t){ return string(t.year()) + '-' + (t.month() < 10 ? '0' : '') + string(t.month()) + '-' + (t.day() < 10 ? '0' : '') + string(t.day()); }
     match /sabotajes/{id} {
       allow create: if request.auth != null && !vetado()
-        && request.resource.data.from == miPid()
+        && request.resource.data.keys().hasOnly(['to','from','fromName','toName','dia','t','usado','visto'])
+        && request.resource.data.from is string && request.resource.data.from == miPid()
         && request.resource.data.to is string
         && request.resource.data.to != request.resource.data.from
         && request.resource.data.usado == false
         && request.resource.data.fromName is string && request.resource.data.fromName.size() <= 30
         && request.resource.data.toName is string && request.resource.data.toName.size() <= 30
-        && getAfter(/databases/$(database)/documents/chulimite/$(request.resource.data.to + '_' + request.resource.data.dia)).data.n <= 2;
+        // El día es el de hoy (con uno de margen por la hora de Madrid) y el Chulito gasta uno de los 2: «u» dice cuál.
+        && [fecha(request.time), fecha(request.time - duration.value(1, 'd')), fecha(request.time + duration.value(1, 'd'))].hasAny([request.resource.data.dia])
+        && getAfter(/databases/$(database)/documents/chulimite/$(request.resource.data.to + '_' + request.resource.data.dia)).data.u == id;
       allow read: if request.auth != null
         && (resource.data.to == miPid() || resource.data.from == miPid());
       allow update: if request.auth != null && (
@@ -105,11 +132,14 @@ service cloud.firestore {
         || (resource.data.from == miPid() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['visto'])));
       allow delete: if false;
     }
-    // Máximo 2 chulitos recibidos por persona y día.
+    // Máximo 2 chulitos recibidos por persona y día. Solo sube junto con el Chulito nuevo que lo gasta (u): nadie puede agotárselo a otro ni a sí mismo.
+    function gasta(id, d){ return d.keys().hasOnly(['n','u']) && !exists(/databases/$(database)/documents/sabotajes/$(d.u))
+      && getAfter(/databases/$(database)/documents/sabotajes/$(d.u)).data.from == miPid()
+      && id == getAfter(/databases/$(database)/documents/sabotajes/$(d.u)).data.to + '_' + getAfter(/databases/$(database)/documents/sabotajes/$(d.u)).data.dia; }
     match /chulimite/{id} {
       allow read: if request.auth != null;
-      allow create: if request.auth != null && request.resource.data.n == 1;
-      allow update: if request.auth != null && request.resource.data.n == resource.data.n + 1 && request.resource.data.n <= 2;
+      allow create: if request.auth != null && request.resource.data.n == 1 && gasta(id, request.resource.data);
+      allow update: if request.auth != null && request.resource.data.n == resource.data.n + 1 && request.resource.data.n <= 2 && gasta(id, request.resource.data);
       allow delete: if false;
     }
     // Porcentajes de respuesta: un voto por persona y pregunta.
@@ -149,7 +179,7 @@ service cloud.firestore {
       allow read: if true;
       // Lo barato primero y el admin al final: a una persona normal no se le cobra la comprobación de admin.
       // (Bloquear ya veta todos sus dispositivos y no se puede vincular uno nuevo a un perfil bloqueado: ver devices.)
-      allow create: if (request.auth != null && !vetado()
+      allow create: if (request.auth != null && !vetado() && ['todo','fotos'].hasAny([d])
         && request.resource.data.keys().hasOnly(['p'])
         && request.resource.data.p.keys().hasOnly([miPid()]) && filaOk(request.resource.data.p)) || isAdmin();
       allow update: if (request.auth != null && !vetado()
@@ -188,11 +218,10 @@ service cloud.firestore {
     match /ranking/{pid} {
       allow read: if true;
       allow create, update: if request.auth != null && !vetado() && !bloqueado(pid)
-        && get(/databases/$(database)/documents/devices/$(request.auth.uid)).data.pid == pid
+        && miPid() == pid
         && request.resource.data.nombre is string
         && request.resource.data.nombre.size() <= 30;
-      allow delete: if isAdmin() || request.auth != null && (request.auth.uid == pid
-        || get(/databases/$(database)/documents/devices/$(request.auth.uid)).data.pid == pid);
+      allow delete: if isAdmin() || request.auth != null && (request.auth.uid == pid || miPid() == pid);
     }
   }
 }

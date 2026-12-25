@@ -41,6 +41,7 @@ Glosario de los conceptos de la web y del módulo de código que manda en cada u
 - **Progreso de Madrid**: el estado `S` de cada persona (estadísticas, fallos, días, guardadas, desempates, tirada, gastos, tachones). Se guarda en el navegador y en Firestore.
 - **Fusión**: al juntar el progreso de dos dispositivos nunca se pierde nada; si una hora está en los dos, gana la que se respondió primero (`primera`, por su `t`). `progreso.js` (`Progreso.fusionar`).
 - **Mudanza de perfil**: cambiar el PIN o el nombre (o restablecer el PIN desde el Panel) pasa el perfil a otra clave. La antigua queda marcada (`movido`) y no sirve para entrar; los dispositivos que la usaban piden entrar de nuevo, y lo respondido en ellos se junta al entrar. `mudar` en `cuenta.js`.
+- **Cierre del PIN**: desde la fecha de `cierre()` en `firestore.rules` (la misma que `PROT_HASTA` en `index.html`), un perfil sin proteger solo lo abren los dispositivos ya vinculados, para poder protegerlo. **Relevo**: el pase con el que un dispositivo vinculado pasa su sitio a una cuenta de Google que ya existía. **Rescate**: 24 h en las que vale, solo con Google, el PIN que pone el Panel a quien llegó tarde.
 - **Espera de la nube**: las escrituras y lecturas se agrupan cada 2 minutos (`Progreso.ESPERA_NUBE`), para no gastar cuota de Firebase.
 
 ## CPEIS Toledo · Territorio

@@ -35,3 +35,27 @@ test('avisos: cada uno apunta su móvil con su perfil o sin ninguno, nunca con e
   const pon=(que,d,quien=yo)=>permite(base(),quien,que,'tokens/t',{actualizado:1,...d});
   assert.equal(pon('create',{pid:'p1',frec:'h',opo:'',viejo:'x'}),true);assert.equal(pon('update',{pid:'p1',frec:'d'}),true,'cambiar cada cuánto');assert.equal(pon('create',{pid:'',frec:'h',opo:''},{uid:'nuevo'}),true,'sin perfil');
   assert.equal(pon('create',{pid:'p2',frec:'h',opo:''}),false);assert.equal(pon('create',{pid:'p2'},{uid:'nuevo'}),false);assert.equal(pon('create',{pid:'p1',otro:'x'}),false);});
+
+// ===== Revisión del 25/12 =====
+test('quien entró con el PIN antes de que su dueño lo protegiera ya no toca nada de ese perfil',()=>{
+  const D=base();D.set('devices/G1',{key:'k',pid:'p1'}).set('duenos/p1',{uid:'G1'}).set('ranking/p1',{nombre:'Ana Prueba'}).set('sabotajes/s',{to:'p1',from:'p2',usado:false});const G={uid:'G1',google:true};
+  for(const [q,k,v] of [['update','rk/todo',{p:{p1:fila({nombre:'Insulto'}),p2:{nombre:'Bea Prueba',weeks:{}}}}],['update','rk/todo',{p:{p2:{nombre:'Bea Prueba',weeks:{}}}}],['delete','ranking/p1'],['update','ranking/p1',{nombre:'Otro'}],['list','devices/G1'],['delete','devices/G1'],['get','sabotajes/s'],['update','sabotajes/s',{to:'p1',from:'p2',usado:true}]]){
+    assert.equal(permite(D,yo,q,k,v),false,q+' '+k);assert.equal(permite(D,G,q,k,v),true,'su dueño sí: '+q+' '+k);}});
+const dia=(d=0)=>new Date(Date.now()+d*864e5).toISOString().slice(0,10);
+// El envío de la web: el Chulito y su hueco del día, juntos.
+function lanza(D,{quien=yo,id='s1',lim={},...m}={}){const s={to:'p2',from:'p1',fromName:'Ana',toName:'Bea',dia:dia(),t:1,usado:false,visto:false,...m},kl='chulimite/'+s.to+'_'+s.dia,ks='sabotajes/'+id,L={n:(D.get(kl)?.n||0)+1,u:id,...lim},tras={[ks]:s,[kl]:L};
+  const va=permite(D,quien,'create',ks,s,tras)&&permite(D,quien,D.has(kl)?'update':'create',kl,L,tras);if(va)for(const k in tras)D.set(k,tras[k]);return va}
+test('Chulitos: 2 al día por persona, de verdad',()=>{const D=base();
+  assert.equal(lanza(D),true);assert.equal(lanza(D,{id:'s2'}),true);assert.equal(lanza(D,{id:'s3'}),false,'el tercero');
+  assert.equal(permite(D,yo,'create','sabotajes/s4',{...D.get('sabotajes/s1')}),false,'sin gastar hueco');
+  for(const m of [{dia:'x'},{dia:dia(3)},{otro:1},{from:'p9'},{to:'p1'},{lim:{u:'otro'}},{lim:{n:1,otro:1}}])assert.equal(lanza(base(),m),false,JSON.stringify(m));
+  for(const d of [-1,1])assert.equal(lanza(base(),{dia:dia(d)}),true,'margen de un día');
+  const s={to:'p2',from:'p1',fromName:'A',toName:'B',dia:dia(),t:1,usado:false,visto:false},k='chulimite/p2_'+s.dia,tras={'sabotajes/a':s,'sabotajes/b':s,[k]:{n:1,u:'a'}};
+  assert.equal(permite(base(),yo,'create','sabotajes/b',s,tras),false,'varios en un envío con un solo hueco');});
+test('Chulitos: nadie agota el límite de otro, ni el suyo, sin lanzar uno',()=>{for(const [w,id] of [[{uid:'x'},'p2'],[yo,'p2'],[yo,'p1']])for(const v of [{n:1},{n:1,u:'nada'}])assert.equal(permite(base(),w,'create',`chulimite/${id}_${dia()}`,v),false);});
+test('nombres: los registra quien tiene perfil o cuenta de Google, sin nada más dentro',()=>{const c={creado:1},va=(w,v=c,n='ana')=>permite(base(),w,'create','nombres/'+n,v);
+  assert.equal(va(yo),true);assert.equal(va({uid:'g',google:true}),true);assert.equal(va({uid:'x'}),false,'anónimo sin perfil');assert.equal(va(yo,{creado:1,z:'x'}),false);assert.equal(va(yo,{creado:'x'}),false);assert.equal(va(yo,c,'x'.repeat(41)),false);});
+test('un perfil nuevo no elige un identificador raro ni el de un invitado del servidor',()=>{for(const pid of ['i-abcdefghijklmn','p1_p2','<b>','x'.repeat(5000),5])assert.equal(permite(base(),{uid:'g',google:true},'create','perfiles/x',{pid,nombre:'X',estado:{}}),false);});
+test('copias: con otra cosa que texto en el nombre no se abriría el Panel; y no se borran',()=>{const va=(q,v)=>permite(base(),yo,q,'copias/p1',v);
+  assert.equal(va('create',{estado:{},nombre:'Ana',actualizado:1}),true);for(const nombre of [5,{},undefined,'x'.repeat(61)])assert.equal(va('create',{estado:{},nombre}),false);assert.equal(va('delete'),false);});
+test('rk: nadie crea otros documentos',()=>{const v={p:{p1:fila()}},D=new Map([['devices/u1',{key:'k',pid:'p1'}]]);for(const [d,ok] of [['todo',true],['fotos',true],['otro',false]])assert.equal(permite(D,yo,'create','rk/'+d,v),ok);});

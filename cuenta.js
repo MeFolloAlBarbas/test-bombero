@@ -28,7 +28,7 @@
     let yo = { key: '', pid: '', nombre: '' }, leido = 0, servidor, echado = false;
     const doc = (c, id) => nube().fs.doc(nube().db, c, id), perfil = () => doc('perfiles', yo.key);
     const leerDoc = async r => { const s = await nube().fs.getDoc(r); return s.exists() ? s.data() : null; };
-    const olvidar = () => ['key', 'pid', 'nombre', 'dev-ok'].forEach(k => local.guardar(k, ''));
+    const olvidar = () => ['key', 'pid', 'nombre', 'dev-ok', 'relevo'].forEach(k => local.guardar(k, ''));
 
     // Este navegador apunta a un perfil protegido con Google ('1') o cuyo PIN o nombre ha cambiado ('pin'): se sale y se pide entrar.
     // Lo respondido se queda en el navegador y se junta al entrar.
@@ -88,7 +88,7 @@
         if (old && old !== pid) { await soltar(old); await fs.deleteDoc(doc('ranking', old)); }
       } catch (e) {}
       if (!local.leer('rkuid-limpio')) { try { await fs.deleteDoc(doc('ranking', uid)); local.guardar('rkuid-limpio', '1'); } catch (e) {} }   // limpieza antigua: una sola vez por dispositivo
-      if (!igual) try { await fs.setDoc(doc('devices', uid), { key, pid }); }
+      if (!igual) try { const [de, pase, suyo] = (local.leer('relevo') || '').split('|'); await fs.setDoc(doc('devices', uid), { key, pid, ...(suyo === pid && de !== uid ? { de, pase } : {}) }); }
       catch (e) {   // Firebase no deja: si es porque el PIN o el nombre cambiaron en otro sitio, hay que pedir entrar (no quedarse a medias)
         if (e && e.code === 'permission-denied') { const d = await leerDoc(doc('perfiles', key)).catch(() => null); if (d && d.movido) echar('pin'); }
         throw e;
@@ -124,7 +124,7 @@
           return SOLO_GOOGLE;   // Pedro, 18/12: los perfiles nuevos, solo con Google; nombre y PIN solo abren los que ya existen
         }
         cambiada(); return '';
-      } catch (e) { return e && e.code === 'permission-denied' ? 'Este perfil está protegido con Google. Pulsa «Entrar con Google».' : 'No se ha podido entrar. Comprueba la conexión e inténtalo de nuevo.'; }
+      } catch (e) { return e && e.code === 'permission-denied' ? 'Este perfil ya no se abre con PIN: entra con su cuenta de Google. Si nunca lo protegiste, pide al administrador que lo recupere.' : 'No se ha podido entrar. Comprueba la conexión e inténtalo de nuevo.'; }
     }
 
     // ===== Mudanza =====
@@ -188,7 +188,8 @@
       } catch (e) { return 'No se ha podido cambiar el nombre. Inténtalo de nuevo.'; }
     }
 
-    // PIN nuevo puesto desde el Panel: junta la copia con lo que haya en los perfiles que usan sus dispositivos, y esos dejan de valer.
+    // PIN nuevo puesto desde el Panel. rescate: pasado el cierre del PIN (cierre() en firestore.rules), sirve 24 h y solo con sesión de Google
+    // («Entrar con Google» → «Ya tenía perfil»), y al entrar queda protegido. Además, junta la copia con lo que haya en los perfiles que usan sus dispositivos, y esos dejan de valer.
     async function restablecer(pid, nombre, pin) {
       const { fs, db } = nube();
       try {
@@ -203,7 +204,7 @@
           if (!d || d.movido || d.pid !== pid) continue;
           estado = root.Progreso.fusionar(estado, d.estado); viejos.push(r);
         }
-        await mudar(viejos, key, { estado: foto(estado), pid, nombre, restablecido: true });
+        await mudar(viejos, key, { estado: foto(estado), pid, nombre, restablecido: true, rescate: new Date(Date.now() + DIA) });
         await soltarDispositivos(pid, nube().uid);
         return '';
       } catch (e) { return 'No se ha podido restablecer. Inténtalo de nuevo.'; }
@@ -225,12 +226,18 @@
     }
     // Deja la sesión de Firebase con una cuenta de Google. Si este navegador estaba en anónimo, la convierte (conserva el uid,
     // y con él el administrador y el vínculo del dispositivo); si esa cuenta de Google ya existía, entra con ella.
+    // Al entrar con una cuenta que ya existía cambia el uid y se pierde el vínculo de este dispositivo. Antes se deja en él un pase secreto que la
+    // sesión nueva presenta al vincularse (relevo en firestore.rules): así se puede proteger también después del cierre del PIN.
+    async function dejarRelevo() {
+      const n = nube(); if (!yo.pid || !n.bound) return;
+      const pase = aleatorio(32); await n.fs.updateDoc(doc('devices', n.uid), { pase }); local.guardar('relevo', n.uid + '|' + pase + '|' + yo.pid);
+    }
     async function usarGoogle() {
       const n = nube(), { auth, A } = n;
       try {
         if (auth.currentUser && auth.currentUser.isAnonymous) {
           try { await A.linkWithPopup(auth.currentUser, proveedor()); }
-          catch (e) { if (e.code !== 'auth/credential-already-in-use') throw e; const cr = A.GoogleAuthProvider.credentialFromError(e); if (!cr) throw e; await A.signInWithCredential(auth, cr); }
+          catch (e) { if (e.code !== 'auth/credential-already-in-use') throw e; const cr = A.GoogleAuthProvider.credentialFromError(e); if (!cr) throw e; await dejarRelevo(); await A.signInWithCredential(auth, cr); }
         } else if (!auth.currentUser) await A.signInWithPopup(auth, proveedor());
         await auth.currentUser.getIdToken(true);
         if (n.uid !== auth.currentUser.uid) { n.uid = auth.currentUser.uid; n.bound = false; local.guardar('dev-ok', ''); }
@@ -255,7 +262,7 @@
         if (d && d.uid !== uid) return 'Este perfil ya está protegido con otra cuenta de Google.';
         if (!d) await fs.setDoc(doc('duenos', yo.pid), { uid, t: Date.now() });
         await fs.setDoc(doc('cuentas', uid), { key: yo.key, pid: yo.pid, nombre: yo.nombre });
-        local.guardar('prot', yo.pid); n.prot = true; return '';
+        local.guardar('prot', yo.pid); local.guardar('relevo', ''); n.prot = true; return '';
       } catch (e) { return 'No se ha podido proteger la cuenta. Inténtalo de nuevo.'; }
     }
     // Las acciones con Google pueden devolver además 'cancel' (se ha cerrado la ventana) y 'nuevo' (esa cuenta aún no lleva a ningún perfil).

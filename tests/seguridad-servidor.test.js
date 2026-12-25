@@ -70,8 +70,8 @@ test('Open: mientras dura, sus preguntas no salen con solución por ningún otro
 
 test('Un perfil con un identificador puesto a mano no abre lo de otro ni rompe el ranking', async () => {
   await pide(6, '/monkey/bcm/envio', { dev: 'A', e: { 'c:secreta': { s: { p: 'review' }, m: 1 } } });
-  // Las reglas de Firestore dejan crear un perfil con cualquier identificador que no exista ya.
-  const D = new Map([['devices/u20', { key: 'k20', pid: 'p6|bcm' }]]); assert.ok(permite(D, { uid: 'u20', google: true }, 'create', 'perfiles/k20', { pid: 'p6|bcm', nombre: 'Malo' }));
+  // Las reglas nuevas ya no dejan crearlo; el servidor tampoco lo acepta, por si ya hubiera alguno.
+  const D = new Map([['devices/u20', { key: 'k20', pid: 'p6|bcm' }]]); assert.ok(!permite(D, { uid: 'u20', google: true }, 'create', 'perfiles/k20', { pid: 'p6|bcm', nombre: 'Malo' }));
   persona(20, 'p6|bcm'); const r = await pide(20, '/monkey/cambios?v=0'); assert.equal(r.estado, 403); assert.ok(!JSON.stringify(r).includes('secreta'));
   assert.equal((await pide(20, '/monkey/envio', { dev: 'B', e: { 'c:secreta': { s: { del: 1 }, m: 9e15 } } })).estado, 403);
   for (const pid of ['constructor', 'i-u1', 'a/b', '__proto__']) { persona(21, pid); assert.equal((await pide(21, '/cartas', {})).estado, 403, pid); }

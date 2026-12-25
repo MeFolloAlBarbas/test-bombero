@@ -1,6 +1,7 @@
 // Firebase de mentira para abrir la web en un navegador: los datos viven aquí (Node) y los comparten todos los «dispositivos».
 // A las cuentas y dispositivos se les aplica firestore.rules (tests/reglas.js). Nunca se conecta con el Firebase real.
-import {permite} from '../reglas.js';
+import {permite,reloj} from '../reglas.js';
+reloj.cierre=Infinity;   // sus perfiles antiguos entran con PIN también después del cierre de verdad
 const CON_REGLAS=new Set(['perfiles','devices','copias','duenos','cuentas','charlas']);
 const val=x=>x&&typeof x==='object'&&'__ts' in x?x.__ts:x;
 export function crearNube(){

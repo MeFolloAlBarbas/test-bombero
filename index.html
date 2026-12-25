@@ -2046,8 +2046,8 @@ async function elegirVictima(){
       const ok=await fs.runTransaction(db,async tr=>{
         const d=await tr.get(lim),n=d.exists()?d.data().n:0;
         if(n>=2)return false;
-        tr.set(lim,{n:n+1});
-        tr.set(fs.doc(fs.collection(db,'sabotajes')),{to:x.pid,from:PID,fromName:NAME.slice(0,30),toName:x.n.slice(0,30),dia:madrid().key,t:Date.now(),usado:false,visto:false});
+        const s=fs.doc(fs.collection(db,'sabotajes'));tr.set(lim,{n:n+1,u:s.id});   // u: el Chulito que gasta ese hueco (lo exigen las reglas)
+        tr.set(s,{to:x.pid,from:PID,fromName:NAME.slice(0,30),toName:x.n.slice(0,30),dia:madrid().key,t:Date.now(),usado:false,visto:false});
         return true;
       });
       if(!ok){vl.querySelectorAll('button').forEach(z=>z.disabled=false);b.disabled=true;b.textContent=x.n+' · ya ha recibido 2 hoy';return}
@@ -2481,7 +2481,7 @@ function ranking(sel){
 function summary(m,docs,now){
   const ids=new Set();for(const k of weekDays(m)){if(k>=now.key||k<'2026-11-20'||!hasDay(k))continue;for(const h of hrs(k)){const q=slotQ(k,h);if(q)ids.add(q.id)}}
   if(!ids.size)return `<h3 class="sumt">Resumen de la semana</h3><p class="note" style="text-align:center">Aparecerá cuando termine el primer día de la semana.</p>`;
-  const st={};for(const d of docs){const a=(d.w[m]||{}).ans||{};for(const id in a){if(!ids.has(+id))continue;const s=st[id]=st[id]||{o:0,x:0,b:0,w:{}};const v=a[id];if(v==='o'||v==='b')s[v]++;else{s.x++;const j=v.slice(1);if(j!=='')s.w[j]=(s.w[j]||0)+1}}}
+  const st={};for(const d of docs){const a=(d.w[m]||{}).ans||{};for(const id in a){if(!ids.has(+id))continue;const s=st[id]=st[id]||{o:0,x:0,b:0,w:{}};const v=String(a[id]);if(v==='o'||v==='b')s[v]++;else{s.x++;const j=v.slice(1);if(j!=='')s.w[j]=(s.w[j]||0)+1}}}
   const L=Object.entries(st).map(([id,s])=>({q:byId(+id),...s,n:s.o+s.x+s.b})).filter(r=>r.q&&r.n>=2);
   if(!L.length)return `<h3 class="sumt">Resumen de la semana</h3><p class="note" style="text-align:center">Todavía no hay respuestas suficientes.</p>`;
   const fail=L.filter(r=>r.x+r.b>r.n/2).sort((a,b)=>(b.x+b.b)/b.n-(a.x+a.b)/a.n||b.n-a.n).slice(0,5);
@@ -2896,7 +2896,7 @@ function panelAdmin(L,R){
   const answered=e=>Object.keys((e.daily||{})[today]||{}).length;
   const last=e=>Object.keys(e.daily||{}).filter(k=>Object.keys(e.daily[k]||{}).length).sort().pop();
   const hoy=L.filter(r=>answered(r.e)>0).length;
-  const st={};for(const d of R){const a=(d.w[m]||{}).ans||{};for(const id in a){const s=st[id]=st[id]||{o:0,x:0,b:0,w:{}};const v=a[id];if(v==='o'||v==='b')s[v]++;else{s.x++;const j=v.slice(1);if(j!=='')s.w[j]=(s.w[j]||0)+1}}}
+  const st={};for(const d of R){const a=(d.w[m]||{}).ans||{};for(const id in a){const s=st[id]=st[id]||{o:0,x:0,b:0,w:{}};const v=String(a[id]);if(v==='o'||v==='b')s[v]++;else{s.x++;const j=v.slice(1);if(j!=='')s.w[j]=(s.w[j]||0)+1}}}
   const Q=Object.entries(st).map(([id,s])=>({q:byId(+id),...s,n:s.o+s.x+s.b})).filter(r=>r.q&&r.n>=2);
   const tot=Q.reduce((t,r)=>({o:t.o+r.o,n:t.n+r.n}),{o:0,n:0});
   const pct=o=>`${Math.round(o*100)} %`,tono=v=>v<.55?'var(--kol)':v<.7?'var(--wal)':'var(--okl)',barra=(v,c)=>`<span class="pbar"><i style="width:${Math.min(100,Math.round(v*100))}%;background:${c}"></i></span>`;
@@ -2915,7 +2915,7 @@ function panelAdmin(L,R){
   const T={};for(const r of Q){const t=T[r.q.t]=T[r.q.t]||{o:0,n:0};t.o+=r.o;t.n+=r.n}
   const temasH=Object.entries(T).map(([k,t])=>[k,t.o/t.n]).sort((a,b)=>a[1]-b[1]).map(([k,v])=>`<div class="ptm"><span>${esc(k)}</span>${barra(v,tono(v))}<b>${pct(v)}</b></div>`).join('');
   const C={chu:0,esc:0,f50:0},inW=k=>k>=m&&k<=wk[5];
-  for(const r of L)for(const id in r.e.gasto||{}){const t=r.e.gasto[id];if(!(t in C))continue;const k=t==='chu'?keyOf(+id.split('-')[1]+36e5):id.split('-').slice(1,4).join('-');if(inW(k))C[t]++}
+  for(const r of L)for(const id in r.e.gasto||{}){const t=r.e.gasto[id];if(!(t in C))continue;const k=t==='chu'?keyOf(Math.min(+id.split('-')[1]||0,4e12)+36e5):id.split('-').slice(1,4).join('-');if(inW(k))C[t]++}
   return {personas:`<h3>Hoy<small>${open?`${hoy} de ${L.length} han entrado`:'No hay preguntas'}</small></h3>${act?`<div class="plis">${act}</div>`:'<p class="note">Todavía no hay participantes. Aparecen cuando entran en la web.</p>'}`,
   preguntas:`<h3>Más falladas<small>Esta semana</small></h3>${failH?`<div class="plis">${failH}</div>`:'<p class="note">Ninguna baja del 70 % de acierto, o aún hay pocas respuestas.</p>'}
   <h3>Aciertos por tema${tot.n?`<small>Media del grupo: ${pct(tot.o/tot.n)}</small>`:''}</h3>${temasH||'<p class="note">Todavía no hay respuestas esta semana.</p>'}
@@ -2970,7 +2970,7 @@ async function admin(msg){
     return;
   }
   pide||=pedir();if(!suyo)app.innerHTML=esq('Cargando panel…');
-  let L=[],R=[];try{L=[...(await pide.copias)].map(([pid,d])=>({pid,n:d.nombre||'(sin nombre)',e:d.estado||{}})).sort((a,b)=>a.n.localeCompare(b.n,'es'))}
+  let L=[],R=[];try{L=[...(await pide.copias)].map(([pid,d])=>({pid,n:String(d.nombre||'(sin nombre)'),e:d.estado||{}})).sort((a,b)=>a.n.localeCompare(b.n,'es'))}
   catch(e){if(location.hash!=='#admin')return;if(!msg&&app.querySelector('.pan>section'))return aviso('No se ha podido poner al día el Panel.');app.innerHTML='<p class="empty">No se ha podido cargar la lista. Revisa que las reglas nuevas estén publicadas.</p>';return}
   try{R=(await pide.ranking).docs.map(d=>({id:d.id,n:d.data().nombre||'',w:d.data().weeks||{}}))}catch(e){}
   // Pasa al documento único del ranking a quien todavía no esté (solo lo hace el administrador).
@@ -3040,7 +3040,7 @@ function pintaPanel(L,R,BQ,msg){
     const r=quien(f),pin=f.querySelector('input').value.trim(),m=ficha(f).querySelector('.pmsg');
     if(!/^\d{4}$/.test(pin)){m.textContent='El PIN debe tener 4 cifras.';return}
     const e=await CUENTA.restablecer(r.pid,r.n,pin);if(e){m.textContent=e;return}
-    admin(`Listo: ${r.n} ya puede entrar con su nombre y el PIN ${pin}.`);
+    admin(protObligado()?`Listo: durante 24 horas, ${r.n} puede pulsar «Entrar con Google», «Ya tenía perfil» y poner su nombre y el PIN ${pin}.`:`Listo: ${r.n} ya puede entrar con su nombre y el PIN ${pin}.`);
   });
 }
 // Corona y rayas de semanas ganadas: se calculan con lo que ya viaja en el ranking.

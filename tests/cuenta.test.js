@@ -1,11 +1,13 @@
 // Cuenta: entrar, cambiar PIN o nombre, proteger con Google y guardar el perfil, con un Firestore en memoria.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {permite} from './reglas.js';
+import fs from 'node:fs';
+import {permite,reloj} from './reglas.js';
 import {perfilAntiguo} from './antiguo.js';
 import '../progreso.js';
 import '../cuenta.js';
 const {Cuenta,Progreso}=globalThis;
+reloj.cierre=Infinity;   // con el PIN aún abierto; el cierre se prueba al final
 
 function nube(){const D=new Map(),n={D,cae:null,cuentasGoogle:new Set()};
   const red=k=>{if(n.cae&&n.cae(k))throw Object.assign(new Error('red'),{code:'unavailable'})};
@@ -104,5 +106,42 @@ test('con el vínculo caducado (más de 7 días) y el PIN cambiado en otro sitio
 test('con nombre y PIN ya no se crea un perfil nuevo: solo con Google (Pedro, 18/12)',async()=>{const N=nube(),n=N.D.size,c=aparato(N,'u1',['d1']);
   assert.match(await c.entrar('Persona Nueva','1234'),/Entrar con Google/);assert.equal(N.D.size,n,'no se escribe nada');assert.equal(c.quien().pid,'');
   assert.equal(permite(N.D,{uid:'u1'},'create','perfiles/x',{pid:'NUEVO1',nombre:'X',estado:{}}),false,'las reglas tampoco lo dejan sin Google');
-  assert.equal(permite(N.D,{uid:'u1',google:true},'create','perfiles/x',{pid:'NUEVO1',nombre:'X',estado:{}}),true,'con Google, sí');
+  assert.equal(permite(N.D,{uid:'u1',google:true},'create','perfiles/x',{pid:'NUEVO12345678901',nombre:'X',estado:{}}),true,'con Google, sí');
   assert.equal(await c.entrar('Ana Prueba','1111'),'','un perfil antiguo sigue entrando con su PIN');});
+
+// ===== Cierre del PIN (25/12): cierre() en firestore.rules =====
+const cerrado=async f=>{reloj.cierre=0;try{await f()}finally{reloj.cierre=Infinity}};
+test('cierre del PIN: la fecha de las reglas es la misma que la de la pantalla',()=>{
+  const lee=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'),[,a,m,d]=/function cierre\(\)\{ return timestamp\.date\((\d+), (\d+), (\d+)\)/.exec(lee('firestore.rules'));
+  assert.equal([a,m.padStart(2,'0'),d.padStart(2,'0')].join('-'),/PROT_HASTA='([\d-]+)'/.exec(lee('index.html'))[1]);
+  const {D}=nube(),k=[...D.keys()].find(x=>x.startsWith('perfiles/')),T=Date.UTC(+a,m-1,+d);reloj.cierre=null;
+  try{reloj.hoy=T-1;assert.equal(permite(D,{uid:'x'},'get',k),true,'justo antes');reloj.hoy=T;assert.equal(permite(D,{uid:'x'},'get',k),false,'desde esa hora')}finally{reloj.hoy=null;reloj.cierre=Infinity}});
+test('cierre del PIN: quien acierta el PIN no lee, no se vincula y no reclama, ni en anónimo ni con Google',async()=>{const {N,a}=await dos(),{key,pid}=a.quien(),p=N.D.get('perfiles/'+key);
+  await cerrado(async()=>{for(const w of [{uid:'x'},{uid:'x',google:true}]){
+    for(const [q,k,v] of [['get','perfiles/'+key],['update','perfiles/'+key,{...p,estado:{}}],['create','perfiles/otra',{...p}],['create','devices/x',{key,pid}],['create','devices/x',{key,pid,de:'u1',pase:'y'.repeat(32)}],['create','devices/x',{key,pid,de:'u1'}],['create','duenos/'+pid,{uid:'x',t:1}],['get','monkey/'+pid],['create','copias/'+pid,{nombre:'x',estado:{}}]])
+      assert.equal(permite(N.D,w,q,k,v),false,`${w.google?'Google':'anónimo'}: ${q} ${k}`);}
+    const c=aparato(N,'x');assert.match(await c.entrar('Ana Prueba','1111'),/ya no se abre con PIN/);assert.ok(!N.D.has('devices/x'));
+    const g=aparato(N,'y',[],'GX');await g.entrarConGoogle();assert.match(await g.estrenarGoogle('Ana Prueba','1111'),/ya no se abre con PIN/);assert.ok(!N.D.has('duenos/'+pid));});});
+test('cierre del PIN: el dispositivo vinculado sigue dentro y puede protegerse, también días después de su última visita',async()=>{const {N,a,b}=await dos();
+  await cerrado(async()=>{await a.leer(true);a.responde('d8');await a.guardar();assert.equal(a.recargas(),0);assert.match(a.dias(),/d8/);
+    const g=aparato(N,'u2',[],'G1');Object.assign(g.ls,b.ls);delete g.ls['dev-ok'];const y=await g.recordar();N.D.set('devices/G1',N.D.get('devices/u2'));   // enlazar con Google conserva el uid; aquí se imita copiando su documento
+    await g.vincular(y.key,y.pid,y.nombre);assert.equal(await g.proteger(),'');assert.equal(N.D.get('duenos/'+y.pid).uid,'G1');});});
+test('cierre del PIN: con una cuenta de Google que ya existía (cambia el uid) también se protege, con el pase del dispositivo',async()=>{const N=nube(),g=aparato(N,'u5',['d5'],'G1');N.cuentasGoogle.add('G1');
+  assert.equal(await g.entrar('Ana Prueba','1111'),'');const {key,pid}=g.quien();
+  await cerrado(async()=>{assert.equal(await g.proteger(),'');assert.equal(N.D.get('duenos/'+pid).uid,'G1');assert.equal(N.D.get('devices/G1').de,'u5');assert.equal(g.ls.relevo,undefined);
+    const pase=N.D.get('devices/u5').pase;assert.equal(permite(N.D,{uid:'z',google:true},'create','devices/z',{key,pid,de:'u5',pase}),false,'ya protegido, el pase no vale');
+    N.D.delete('duenos/'+pid);assert.equal(permite(N.D,{uid:'z'},'create','devices/z',{key,pid,de:'u5',pase:pase.slice(1)+'x'}),false,'otro pase');
+    assert.equal(permite(N.D,{uid:'z'},'get','devices/u5'),false,'el pase solo lo lee su dispositivo');});});
+test('cierre del PIN: si la cuenta de Google elegida es de otro perfil, no se pierde el sitio y se puede probar con otra',async()=>{const N=nube(),o=aparato(N,'u6',[],'G1');await o.entrar('Otra Persona','4444');assert.equal(await o.proteger(),'');
+  const g=aparato(N,'u5',[],'G1');await g.entrar('Ana Prueba','1111');const {key,pid}=g.quien();
+  await cerrado(async()=>{assert.match(await g.proteger(),/ya protege el perfil de Otra Persona/);assert.equal(N.D.get('devices/u5-otra').pid,pid);assert.equal(g.FS.bound,true);await g.leer(true);assert.equal(g.recargas(),0);assert.equal(g.quien().key,key);});});
+test('cierre del PIN: los perfiles de Google no notan nada',async()=>{const N=nube(),g=aparato(N,'u8',['d8'],'G8');await g.entrarConGoogle();assert.equal(await g.estrenarGoogle('Nueva Persona',''),'');
+  await cerrado(async()=>{g.responde('d9');await g.guardar();const h=aparato(N,'u9',[],'G8');assert.equal(await h.entrarConGoogle(),'');assert.equal(h.dias(),'d8,d9');assert.equal(await h.cambiarNombre('Nueva Dos'),'');
+    const n=aparato(N,'u10',[],'G10');await n.entrarConGoogle();assert.equal(await n.estrenarGoogle('Perfil Tardío',''),'','y se siguen creando');
+    assert.equal(permite(N.D,{uid:'z',google:true},'create','devices/z',{key:h.quien().key,pid:h.quien().pid}),false,'con dueño, ni sabiendo la clave');});});
+test('cierre del PIN: quien llega tarde lo recupera el administrador, 24 h y solo con Google',async()=>{const {N,a}=await dos(),{pid}=a.quien();N.D.set('copias/'+pid,{nombre:'Ana Prueba',estado:{daily:{d0:{9:{id:'q',a:1}}}}});N.D.delete('devices/u1');
+  await cerrado(async()=>{assert.equal(await aparato(N,'adm').restablecer(pid,'Ana Prueba','3333'),'');assert.ok(!N.D.has('devices/u2'),'sus dispositivos se sueltan');
+    assert.match(await aparato(N,'x').entrar('Ana Prueba','3333'),/ya no se abre con PIN/,'en anónimo no');
+    const k='perfiles/'+await Cuenta.claveDe('Ana Prueba','3333'),D=new Map(N.D);D.set(k,{...D.get(k),rescate:new Date(Date.now()-1)});assert.equal(permite(D,{uid:'g',google:true},'get',k),false,'pasadas las 24 h no');
+    const g=aparato(N,'u7',[],'G7');assert.equal(await g.entrarConGoogle(),'nuevo');assert.equal(await g.estrenarGoogle('Ana Prueba','3333'),'');assert.equal(g.dias(),'d0,d1,d2');assert.equal(N.D.get('duenos/'+pid).uid,'G7');
+    assert.equal(permite(N.D,{uid:'g',google:true},'get',k),false,'y al entrar queda cerrado');});});
