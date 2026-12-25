@@ -559,6 +559,23 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.9",
+   "fecha": "2026-12-25",
+   "tipo": "menor",
+   "motivo": "Tarjetas repetidas y notas de Pedro (25/12)",
+   "cuentas": {
+    "activas": 626
+   },
+   "añadidas": [],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [
+    "3678424817177757"
+   ],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
