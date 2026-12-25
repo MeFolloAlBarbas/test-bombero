@@ -254,6 +254,20 @@ test('Hoy de la Comunidad de Madrid: solo el dueño; las 12 elegidas el primer d
   assert.deepEqual((await G(9,MAR)).carta,{p:1,v:2});assert.equal((await G(9,MAR,'/test/ranking')).filas.find(q=>q.id==='p9').c,1);
   sq.exec("DELETE FROM bcm_tir;DELETE FROM bcm_gasto;DELETE FROM bcm_dia_resp WHERE dia='2026-12-29'");});
 
+test('desempate de la Comunidad de Madrid: psicotécnico, solo con empate y abierto, un intento, el tiempo y la solución los lleva el servidor',async()=>{
+  const {TIPOS,CUANTAS,MINUTOS}=await import('../servidor/src/desempate-bcm.js'),SAB=Date.UTC(2027,0,2,19,30),e2={...env,BCM_ABIERTA:'si'},dia='2026-12-30';   // sábado, 20:30 en Madrid
+  let n=990000;for(const t of TIPOS)for(let i=0;i<8;i++)sq.prepare('INSERT OR REPLACE INTO preguntas VALUES (?,?)').run(++n,JSON.stringify({id:n,t,q:'P'+n,o:['A','B','C','D'],c:n%4,img:'<svg/>',porque:'X',sol:'S',fallo:['','','','']}));
+  sq.exec("DELETE FROM indice;INSERT INTO indice SELECT json_extract(j,'$.t'),IFNULL(json_extract(j,'$.src.m'),''),json_group_array(id),'[]','[]' FROM preguntas GROUP BY 1,2");
+  const pone=(p,ok,ko)=>{for(let i=0;i<ok+ko;i++)sq.prepare('INSERT INTO bcm_dia_resp (dia,pid,hora,id,a,ok,t) VALUES (?,?,?,1,0,?,1)').run(dia,p,9+i,i<ok?1:0)};sq.exec("DELETE FROM test_tandas WHERE tipo GLOB 'bcm-*';DELETE FROM bcm_dia_resp");pone('p1',5,1);pone('p2',5,1);pone('p9',6,0);
+  const P=async(k,ruta,t,d={})=>{const r=await srv.fetch(new Request('https://x/dia/desempate'+ruta,{method:'POST',headers:{authorization:'Bearer '+await sesion('u'+k,t)},body:JSON.stringify({yo:'p'+k,opo:'bcm',...d})}),e2,{},()=>t);return {s:r.status,...await r.json()}},c=id=>JSON.parse(sq.prepare('SELECT j FROM preguntas WHERE id=?').get(id).j).c;
+  assert.equal((await P(1,'/empezar',SAB-36e5)).s,403,'a las 19:30, cerrado');assert.equal((await P(9,'/empezar',SAB)).s,403,'sin empate');assert.equal((await P(1,'/responder',SAB,{n:0,o:1})).s,409);
+  let x=await P(1,'/empezar',SAB);assert.deepEqual([x.n,x.total,x.queda,x.fin],[0,CUANTAS,MINUTOS*6e4,false]);for(const k of ['c','porque','sol','fallo'])assert.equal(k in x.sig,false,k);assert.ok(x.sig.img);
+  const vistas=[],resp=async(k,t,bien)=>{const a=x;vistas.push(a.sig.id);x=await P(k,'/responder',t,{n:a.n,o:bien?c(a.sig.id):(c(a.sig.id)+1)%4});assert.deepEqual([x.ok,x.c],[bien,c(a.sig.id)]);return a};
+  const a0=await resp(1,SAB+1e3,true);assert.equal((await P(1,'/responder',SAB+1e3,{n:a0.n,o:0})).s,409,'dos veces no');await resp(1,SAB+2e3,true);await resp(1,SAB+3e3,true);assert.equal(x.pts,40,'10, 10 y, al tercero, 20');await resp(1,SAB+4e3,false);assert.deepEqual([x.pts,x.racha,x.mejor],[40,0,3]);
+  const otra=await P(1,'/empezar',SAB+6e4);assert.deepEqual([otra.n,otra.queda],[4,MINUTOS*6e4-6e4],'salir no para el tiempo');x=otra;for(let i=4;i<CUANTAS;i++)await resp(1,SAB+7e4,false);assert.deepEqual([x.fin,x.sig,x.aciertos,x.fallos],[true,null,3,12]);assert.equal(new Set(vistas).size,CUANTAS);
+  x=await P(2,'/empezar',SAB);assert.equal(x.sig.id,vistas[0],'las mismas para los dos');await resp(2,SAB+1e3,true);const tarde=await P(2,'/responder',SAB+MINUTOS*6e4+3e3,{n:1,o:0});assert.deepEqual([tarde.fin,tarde.pts,'c' in tarde],[true,10,false],'fuera de tiempo no cuenta');
+  const F=(await srv.fetch(new Request('https://x/test/ranking?opo=bcm&yo=p2',{headers:{authorization:'Bearer '+await sesion('u2',SAB+4e5)}}),e2,{},()=>SAB+4e5).then(r=>r.json())).filas,R=globalThis.Ranking.crear({ahora:()=>({key:'2027-01-02',hour:20,min:40})});assert.deepEqual(R.filas(F,'2026-12-28').map(r=>[r.id,r.pos]),[['p9',1],['p1',2],['p2',3]]);
+  sq.exec("DELETE FROM bcm_des;DELETE FROM bcm_desempate;DELETE FROM bcm_dia_resp;DELETE FROM preguntas WHERE id>990000");});
 
 test('la Comunidad de Madrid, abierta: quien no paga tiene Hoy, el ranking y la demo; Test y mazos, solo con lo suyo pagado',async()=>{
   const {TEMA_BCM,TEMA_PSI}=await import('../servidor/src/demo.js'),E=EXAMENES.bcm,T=Date.UTC(2027,0,4,11,30);assert.deepEqual(Object.keys(TEMA_BCM).sort(),[...E.TEMAS].sort());for(const [t,L] of Object.entries(TEMA_BCM)){assert.equal(new Set(L).size,10,t);assert.ok(L.every(id=>Math.floor(id/1000)-900===parseInt(t)),t);}

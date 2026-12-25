@@ -1678,7 +1678,7 @@ new MutationObserver(M=>{const t=performance.now();for(const m of M)for(const n 
 }).observe(app,{childList:true});
 function paintTabs(){
   const h=location.hash||'#inicio';let cur='#inicio';
-  if(OPOID!=='madrid')cur=oposicion().nav.map(x=>x[0]).find(x=>(/^#bcm\/(psico|duelo)$/.test(h)?'#bcm/test':h in PAGT||h==='#bcm/repaso'?'#bcm/hoy':h)===x)||'';
+  if(OPOID!=='madrid')cur=oposicion().nav.map(x=>x[0]).find(x=>(/^#bcm\/(psico|duelo)$/.test(h)?'#bcm/test':h in PAGT||/^#bcm\/(repaso|desempate)$/.test(h)?'#bcm/hoy':h)===x)||'';
   else cur=h.startsWith('#tarjetas')?'#tarjetas':h.startsWith('#ranking')?'#ranking':h.startsWith('#admin')?'#perfil':h==='#perfil'||h==='#comunidad'||h==='#test'?h:'#inicio';
   const antes=document.querySelector('#tabs a[aria-current]');
   document.querySelectorAll('#tabs a,header a[href="#perfil"]').forEach(a=>a.getAttribute('href')===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));const ahora=document.querySelector('#tabs a[aria-current]');
@@ -1815,6 +1815,7 @@ function bcmRender(h){
   if(h==='bcm/ranking'){bcmRanking();return}
   if(h==='bcm/comunidad'){comunidad();return}
   if(h==='bcm/duelo'){duelo();return}
+  if(h==='bcm/desempate'){bcmDesempate();return}
   if(h==='bcm/repaso'){bcmRepaso();return}
   if('#'+h in PAGT){paginaTemario();return}
   if(h==='bcm/test'||h==='bcm/psico'){test();return}
@@ -3001,9 +3002,9 @@ function bcmPortada(){if(invitado())return bcmPortadaInv();const {key,hour}=madr
   if(n){app.innerHTML=`<div class="start"><p>Tienes <b>${n} pregunta${n>1?'s':''}</b> pendiente${n>1?'s':''}</p><button class="go go2" id="bGo">Comenzar</button></div>${du}${avisoUnico()}${SUGERIR}`;bindPush();document.getElementById('bGo').onclick=()=>bcmPregunta(P[0])}
   else{const nxt=ids.length?HOURS.find(h=>h>hour):0;CDF=nxt?parse(key)+nxt*36e5:proxMs(key,hour,0,dow(key)===0);const r=CDF-madridMs();
     app.innerHTML=`<div id="homeW" style="display:flex;flex-direction:column"><div><div class="cd"><p>Próxima pregunta en</p><b id="cdN" class="${r>=36e5?'lg':''}" role="timer">${fmtCuenta(r)}</b></div>${ids.length?`<div class="tiraw"><ol class="tira" style="--n:12" aria-label="Preguntas de hoy">${HOURS.map(h=>{const q=e[h]&&bcmQ(h);
-      return `<li class="${q?Dia.resultado(e[h],q).clase:h===nxt?'sig':'fu'}">${q?`<button type="button" data-h="${h}" aria-label="Pregunta de las ${h}:00"><i></i></button>`:'<i></i>'}${h}</li>`}).join('')}</ol></div>`:''}${notaHtml(HB.d.sem,HB.d.sem?.max)}<div class="hoy-n"><a class="cambios" href="#bcm/manuales" style="grid-column:1/-1"><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small>${escena('temario')}</a></div>${du}${avisoUnico()}${SUGERIR}</div></div>`;
+      return `<li class="${q?Dia.resultado(e[h],q).clase:h===nxt?'sig':'fu'}">${q?`<button type="button" data-h="${h}" aria-label="Pregunta de las ${h}:00"><i></i></button>`:'<i></i>'}${h}</li>`}).join('')}</ol></div>`:''}${notaHtml(HB.d.sem,HB.d.sem?.max)}<div class="hoy-n"><a class="cambios" href="#bcm/manuales" style="grid-column:1/-1"><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small>${escena('temario')}</a></div>${du}<div id="dsp"></div>${avisoUnico()}${SUGERIR}</div></div>`;
     bindPush();
-    app.querySelectorAll('.tira [data-h]').forEach(b=>b.onclick=()=>bcmVer(+b.dataset.h));cuentaTick();encajarHome()}
+    app.querySelectorAll('.tira [data-h]').forEach(b=>b.onclick=()=>bcmVer(+b.dataset.h));cuentaTick();encajarHome();bcmDsp()}
   document.getElementById('bSug').onclick=sugerir;ponDuelo()}
 function bcmVer(h){const q=bcmQ(h),e=HB.d.e[h],a=e.wa??e.a;hoja(`Pregunta de las ${h}:00`,el=>{el.innerHTML=`<div class="qhead2" style="padding-right:48px"><p class="meta">${h}:00 · ${esc(q.t)}</p>${invitado()?'':bcmBm(q.id)}</div><p class="enun">${esc(q.q)}</p><div style="display:grid;gap:8px;margin-bottom:12px">${q.o.map((t,o)=>`<div class="op rv ${o===q.c?'okc':o===a?'koc':''}" data-o="${o}"><span class="ot">${esc(t)}${o===a?tuError(q,o):''}</span></div>`).join('')}</div>${a===null?'<p class="note">La dejaste en blanco.</p>':e.wa!=null?'<p class="note">Te salvó el escudo.</p>':''}${explCorta(q,a,true)}`;pintaVotos(el.querySelectorAll('.op.rv'),q.votos)})}
 function bcmPregunta(h){const q=bcmQ(h),{hoy}=HB.d,inv=invitado(),van=Object.keys(HB.d.e).length,hay=van+bcmPend().length;HB.q=true;window.scrollTo(0,0);
@@ -3026,6 +3027,18 @@ function bcmPregunta(h){const q=bcmQ(h),{hoy}=HB.d,inv=invitado(),van=Object.key
     app.querySelectorAll('#ops .op').forEach(z=>{const v=+z.dataset.o;if(v===s.c)paint(z,'ok');else if(v===o){paint(z,'ko');z.querySelector('.ot').insertAdjacentHTML('beforeend',tuError(s,o))}else z.style.setProperty('opacity','0.5','important')});pintaVotos(app.querySelectorAll('#ops .op'),s.votos);bcmPon(x.x,app.querySelector('#ops .okc'));
     document.getElementById('after').innerHTML=`<p class="res" role="status" style="color:var(${o===null||salva?'--mut':ok?'--okt':'--kot'});margin-bottom:14px">${salva?'Escudo: 0 netas':o===null?'0 netas':ok?'+1 neta':'−0,33 netas'}</p>${explCorta(s,o)}`;
     const P=bcmPend();nav.innerHTML=`<button class="btn">${P.length?'Siguiente pregunta':inv?'Ver resultado':'Continuar'}</button>`;nav.firstChild.onclick=()=>P.length?bcmPregunta(P[0]):bcmPortada()})}
+// Su desempate: la tarjeta de Hoy, si hay empate y está abierto, y la pantalla (desempate-bcm.js).
+const bcmFilas=async()=>{if(!RKB.d||Date.now()-RKB.t>=3000){const d=await testApi('/ranking?opo=bcm');RKB.d=d;RKB.t=Date.now();RKB.pid=PIDT()}return RKB.d.filas};
+const bcmEmpate=E=>{const m=RANKING.abierto(),g=RANKING.ganador(E.E,m);return '<div class="dspl">'+RANKING.ordenar(E.E,m).map(r=>`<div class="dspr${r.id===PID?' yo':''}"><span>${esc(r.n)}</span>${r.des?.fin?`<span>${r.des.pts} pts</span>`:'<span class="pd">Aún no ha jugado</span>'}</div>`).join('')+'</div>'+
+  (g?`<div class="dspres ${g.id===PID?'ok':'ko'}">${g.id===PID?'¡Vas ganando el desempate!':esc(g.n)+' va ganando el desempate'}</div>`:'')};
+async function bcmDsp(){const m=RANKING.abierto();if(!m||!FS?.bound||invitado())return;let F;try{F=await bcmFilas()}catch(e){return}
+  const el=document.getElementById('dsp'),E=Ranking.empatados(F,m,PID);if(!el||!E||!enBcmHoy())return;const mia=E.E.find(r=>r.id===PID).des;
+  el.innerHTML=`<div class="dspc"><h3>Desempate</h3>${bcmEmpate(E)}${mia?.fin?'':`<button class="go" id="bDsp">${mia?'SEGUIR':'JUGAR'}</button>`}</div>`;const b=document.getElementById('bDsp');if(b)b.onclick=()=>go('bcm/desempate');encajarHome()}
+async function bcmDesempate(){run=null;homeBtn.hidden=true;const sigue=()=>location.hash==='#bcm/desempate';if(app.querySelector('.dsp[data-va]'))return;app.innerHTML=esq('Cargando…');
+  if(!FS?.bound){if(syncNote)app.innerHTML='<p class="empty" role="alert">El desempate necesita conexión.</p>';return}   // al terminar de conectar se vuelve a pintar
+  let m;try{[m]=await Promise.all([import('./desempate-bcm.js?v='+APPV),cssTest()])}catch(e){if(sigue())app.innerHTML='<p class="empty" role="alert">No se ha podido abrir. Comprueba tu conexión.</p>';return}
+  if(!sigue()||app.querySelector('.dsp'))return;const mia=RKB.d?.filas.find(f=>f.id===PID)?.w[RANKING.abierto()]?.des;
+  m.abrir({app,esc,aviso,sigue,empezado:!!mia,api:(r,d)=>diaApi('/desempate'+r,{opo:'bcm',...d}),salir:()=>go('bcm/hoy'),resultado:async()=>{RKB.t=0;const E=Ranking.empatados(await bcmFilas(),RANKING.abierto(),PID);return E?bcmEmpate(E):''}})}
 // Su Repaso: solo lo que guarda cada uno. Las erratas, los parecidos y las normas son del temario del Ayuntamiento.
 const BR={d:null,pid:''},bcmBm=id=>`<button type="button" class="bm${HB.d?.guard?.[id]?' on':''}" data-bmb="${id}" aria-label="Guardar pregunta">${HB.d?.guard?.[id]?'<span>Guardada</span>':''}${BMSVG}</button>`;
 async function bcmGuardaQ(id,si){const x=await diaApi('/guardar',{opo:'bcm',id,si});if(HB.d){HB.d.guard=x.guard;bcmGuarda()}BR.d=null;

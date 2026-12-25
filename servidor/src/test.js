@@ -1,5 +1,6 @@
 // Pestaña Test (17/12/2026): simulacros y preguntas por temas, solo para quien tiene acceso. El servidor elige las preguntas, las corrige
 // y recuerda qué ha visto cada uno. Las de Hoy que aún no han salido, y la reserva para Hoy, no se dan nunca.
+import { jugados } from './desempate-bcm.js';
 import { Fallo, quien, quienDemo } from './persona.js';
 import { acceso, darAcceso, impago, apuntaDemo, bcmAbierta } from './acceso.js';
 import { TEMAS, EXAMENES, DUELO, DUELO_GRATIS, CUANTAS, temaDe, reservada, CUANTAS_RAP, CUANTAS_DEMO, elegir, corregir, puntua } from '../../test-reglas.js';
@@ -83,16 +84,17 @@ async function texto(env, y, id, fecha, ahora) {
   return { gastado: [x[0], x[1], x[2], (x[3].match(/\{[^}]*\}/g) || []).join(' […] ').replace(/~/g, '')] };
 }
 
-// La clasificación de la Comunidad de Madrid.
-export async function rankingBcm(db, fecha) {
+// La clasificación de la Comunidad de Madrid: la usan el ranking y su desempate.
+export async function rankingBcm(db, fecha, ahora) {
   const sem = lunes(fecha), nombre = '(SELECT nombre FROM com_gente g WHERE g.pid = x.pid ORDER BY t DESC LIMIT 1) AS n', L = {};
   const [test, dia] = await Promise.all([`SELECT pid, fin >= ?2 AS esta, SUM(puntuan) AS p, SUM(ok) AS ok, SUM(ko) AS ko, ${nombre} FROM test_tandas x WHERE tipo GLOB 'bcm-*' AND fin >= ?1 GROUP BY pid, esta`,
     `SELECT pid, dia >= ?2 AS esta, SUM(ok) AS p, SUM(ok) AS ok, SUM(1 - ok) AS ko, ${nombre} FROM bcm_dia_resp x WHERE dia >= ?1 AND ok IS NOT NULL GROUP BY pid, esta`].map(s => db.prepare(s).bind(lunes(fecha, -1), sem).all()));
   for (const x of [...test.results, ...dia.results]) if (x.ok + x.ko) { const w = (L[x.pid] ||= { id: x.pid, n: x.n || 'Participante', w: {} }).w, s = w[x.esta ? sem : lunes(fecha, -1)] ||= { neta: 0, resp: 0, ok: 0 }; s.neta += x.p - x.ko / 3; s.resp += x.ok + x.ko; s.ok += x.ok; }
   for (const f of Object.values(L)) for (const s of Object.values(f.w)) s.neta = Math.round(s.neta * 100) / 100;
   const pt = await db.prepare('SELECT pid, x FROM bcm_exp WHERE pid IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(Object.keys(L))).all(); for (const p of pt.results) L[p.pid].x = p.x;
-  // La carta puesta.
-  const cartas = await db.prepare('SELECT pid, p FROM bcm_carta WHERE p > 0 AND pid IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(Object.keys(L))).all();
+  // El desempate de cada semana y la carta puesta.
+  const [des, cartas] = await Promise.all([jugados(db, [sem, lunes(fecha, -1)], ahora), db.prepare('SELECT pid, p FROM bcm_carta WHERE p > 0 AND pid IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(Object.keys(L))).all()]);
+  for (const d of des) if (L[d.pid]?.w[d.sem]) L[d.pid].w[d.sem].des = d.des;
   for (const c of cartas.results) L[c.pid].c = c.p;
   return { sem, filas: Object.values(L) };
 }
@@ -119,7 +121,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
     // Ranking de la Comunidad de Madrid: su Hoy (24/12) y su Test, juntos. Cada fallo resta un tercio, como en el examen, y repetir una acertada hace
     // menos de 21 días no suma (puntuan). Va con la forma de ranking.js: esta semana y la pasada, para la corona.
     if (req.method === 'GET' && ruta === '/ranking' && opo === 'bcm') {
-      return responder(await rankingBcm(db, fecha));
+      return responder(await rankingBcm(db, fecha, ahora));
     }
     const sinPagar = req.method === 'GET' && ruta === '' ? { impago: await impago(db, y.pid) } : {};   // la web lo mira aquí una vez al día, tenga o no Test
     if (req.method === 'GET' && ruta === '' && (!puede || cerrada)) return responder({ acceso: false, ...sinPagar });

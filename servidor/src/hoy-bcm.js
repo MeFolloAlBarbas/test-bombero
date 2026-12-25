@@ -7,6 +7,7 @@ import { porTemaDe } from './test.js';
 import { duAcaba, apuntaVista } from './duelo.js';
 import { SOLUCION, tirada } from './dia.js';
 import { suma, puntosDe } from './nivel.js';
+import { atenderDesempateBcm } from './desempate-bcm.js';
 import { EXAMENES } from '../../test-reglas.js';
 export { BIENVENIDA_BCM };
 const PESOS = Object.assign({}, ...Object.values(EXAMENES.bcm.BLOQUES));
@@ -71,6 +72,7 @@ export async function atenderHoyBcm(ruta, metodo, b, env, y, { fecha, hora, ahor
     if (typeof b.dia === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(b.dia) && b.dia < fecha) await db.prepare('INSERT INTO bcm_dia_nuevo (pid, dia) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(pid, b.dia).run();
     return { ok: true };
   }
+  if (metodo === 'POST' && ruta.startsWith('/desempate')) return atenderDesempateBcm(ruta, b, env, pid, { fecha, hora, ahora });
   // Las cartas las gana el nivel; aquí, cuál se pone y cuál es la última descubierta.
   if (metodo === 'POST' && ruta === '/carta') {
     const g = globalThis.Cartas.nivel(await puntosDe(db, pid)).p, vale = x => x === undefined || Number.isInteger(x) && x >= 0 && x <= g;

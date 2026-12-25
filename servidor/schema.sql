@@ -93,6 +93,9 @@ CREATE TABLE IF NOT EXISTS bcm_tir (pid TEXT NOT NULL, dia TEXT NOT NULL, r TEXT
 CREATE TABLE IF NOT EXISTS bcm_gasto (pid TEXT NOT NULL, dia TEXT NOT NULL, hora INTEGER NOT NULL, t TEXT NOT NULL, x TEXT, PRIMARY KEY (pid, dia, hora));
 -- Cuántos han marcado cada opción de cada pregunta de ese «Hoy», para los porcentajes. Sin saber quién.
 CREATE TABLE IF NOT EXISTS bcm_dia_conteo (id INTEGER PRIMARY KEY, o0 INTEGER NOT NULL DEFAULT 0, o1 INTEGER NOT NULL DEFAULT 0, o2 INTEGER NOT NULL DEFAULT 0, o3 INTEGER NOT NULL DEFAULT 0);
+-- Su desempate, con psicotécnico (25/12/2026, servidor/src/desempate-bcm.js): las preguntas de cada semana y el intento de cada persona.
+CREATE TABLE IF NOT EXISTS bcm_desempate (sem TEXT PRIMARY KEY, ids TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS bcm_des (sem TEXT NOT NULL, pid TEXT NOT NULL, ini INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, pts INTEGER NOT NULL DEFAULT 0, racha INTEGER NOT NULL DEFAULT 0, mejor INTEGER NOT NULL DEFAULT 0, aciertos INTEGER NOT NULL DEFAULT 0, fallos INTEGER NOT NULL DEFAULT 0, fin INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (sem, pid));
 -- Sus cartas (las gana el nivel): p, la puesta (0, ninguna); v, la última descubierta. Y las preguntas de Hoy que guarda cada uno, con lo que respondió.
 CREATE TABLE IF NOT EXISTS bcm_carta (pid TEXT PRIMARY KEY, p INTEGER NOT NULL DEFAULT 0, v INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS bcm_guard (pid TEXT NOT NULL, id INTEGER NOT NULL, a INTEGER, t INTEGER NOT NULL, PRIMARY KEY (pid, id));
