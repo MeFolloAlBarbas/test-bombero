@@ -1285,7 +1285,7 @@ async function entraEnSuyo(f){const inv=nuevoAqui(),mio=S;if(inv)S=VACIO();const
 const EN_APP=/Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|; wv\)/i.test(navigator.userAgent);
 // Quien entra desde el Open, un equipo o una racha vuelve ahí.
 const vuelveA=()=>['#open','#equipo','#racha'].includes(location.hash)?location.hash.slice(1):'';
-function salDeApp(){const c=location.hash==='#equipo'&&eqLee('eq-c')?.c,rc=location.hash==='#racha'&&eqLee('rd-c')?.c,q=[c&&'c='+c,rc&&'r='+rc,lsGet('inv')&&'i='+lsGet('inv')].filter(Boolean).join('&'),url=location.origin+'/'+(q&&'?'+q)+(vuelveA()&&'#'+vuelveA());   // con el código de quien le invitó
+function salDeApp(){const c=location.hash==='#equipo'&&eqLee('eq-c')?.c,rc=location.hash==='#racha'&&eqLee('rd-c')?.c,q=[c&&'c='+c,rc&&'r='+rc,lsGet('inv')&&'i='+lsGet('inv'),canalD()&&'de='+canalD().de].filter(Boolean).join('&'),url=location.origin+'/'+(q&&'?'+q)+(vuelveA()&&'#'+vuelveA());   // con el código de quien le invitó
   hoja('Abrir en el navegador',el=>{el.innerHTML=`<h3 class="inv-t">Ábrelo en tu navegador para entrar</h3><p class="inv-p">Google no deja entrar desde dentro de otra aplicación. En el menú de arriba, elige «Abrir en el navegador».</p><p class="inv-p">Si no te sale, copia el enlace y pégalo en Chrome o Safari.</p><button type="button" class="sus-va">Copiar enlace</button>`;
     const b=el.querySelector('.sus-va');b.onclick=async()=>{try{await navigator.clipboard.writeText(url);b.textContent='Enlace copiado'}catch(e){b.textContent=url}}})}
 async function pulsaGoogle(b,mal){if(EN_APP)return salDeApp();b.classList.add('va');b.disabled=true;const r=await entraEnSuyo(()=>CUENTA.entrarConGoogle());b.classList.remove('va');b.disabled=false;
@@ -2778,7 +2778,19 @@ async function miraVoto(){const sobra=()=>!votHay()||votDato()?.n&&!soyDueno();i
 // Invitaciones (Pedro, 23/12): quien traiga a más gente antes del primer Open gana un mes gratis. Cuenta y decide el servidor (servidor/src/invitar.js).
 // Quien llega con el enlace de alguien (?i=CÓDIGO) lo lleva apuntado hasta que crea su cuenta; quien ya tenía cuenta no cuenta.
 // Con ?c=, el equipo al que le invitan, y con ?r=, la racha: espera a que entre en él, con o sin cuenta.
-try{const u=new URLSearchParams(location.search),i=u.get('i'),c=u.get('c'),r=u.get('r');if(i!=null||c!=null||r!=null){if(/^[A-Z2-9]{7}$/.test(c))lsSet('eq-c',JSON.stringify({c}));if(/^[A-Z2-9]{7}$/.test(r))lsSet('rd-c',JSON.stringify({c:r}));if(/^[A-Z2-9]{7}$/.test(i)&&!lsGet('key'))lsSet('inv',i);window.history.replaceState(window.history.state,'',location.pathname+location.hash)}}catch(e){}
+let CANAL='';
+try{const u=new URLSearchParams(location.search),i=u.get('i'),c=u.get('c'),r=u.get('r'),de=u.get('de');if(i!=null||c!=null||r!=null||de!=null){CANAL=de==null?'invita':/^[a-z]{2,8}\d{0,2}$/.test(de)?de:'otro';if(/^[A-Z2-9]{7}$/.test(c))lsSet('eq-c',JSON.stringify({c}));if(/^[A-Z2-9]{7}$/.test(r))lsSet('rd-c',JSON.stringify({c:r}));if(/^[A-Z2-9]{7}$/.test(i)&&!lsGet('key'))lsSet('inv',i);window.history.replaceState(window.history.state,'',location.pathname+location.hash)}}catch(e){}
+// De qué canal llega la gente nueva (?de=wa, ig, ac3…) y hasta dónde sigue: llega, responde, crea la cuenta y vuelve a los 7-13 días (Pedro, 25/12). Al servidor
+// solo va un recuento, sin quién (servidor/src/canales.js). Quien ya tenía cuenta, o ya había respondido aquí antes de esto, no cuenta.
+// shortcut: se cuenta por navegador; quien pase de Instagram a Chrome cuenta dos veces al llegar. Si pesa, contar solo desde la cuenta.
+const canalD=()=>{try{return JSON.parse(lsGet('canal'))}catch(e){return null}};
+async function canal(paso){let c=canalD();if(!c)return;if(paso&&!c.p.includes(paso)){c.p.push(paso);lsSet('canal',JSON.stringify(c))}
+  if(canal.va)return;canal.va=true;
+  try{for(let x;(c=canalD())&&(x=c.p.find(p=>!c.ok.includes(p)));){for(let i=0;i<40&&!FS?.bound&&!(FS&&invitado());i++)await new Promise(r=>setTimeout(r,500));
+    try{await servidorApi('/canal',{yo:undefined,de:c.de,dia:c.dia,paso:x},'')}catch(e){if(e.estado!==400)break}   // sin red, se reintenta al volver a abrir
+    c=canalD();c.ok.push(x);lsSet('canal',JSON.stringify(c))}}finally{canal.va=false}}
+setTimeout(()=>{const c=canalD(),hoy=madrid().key;if(!c&&nuevoAqui()&&!Object.keys(S.daily).length&&!lsGet('bcm-inv'))lsSet('canal',JSON.stringify({de:CANAL||'directo',dia:hoy,p:['llega'],ok:[]}));
+  const n=c&&(parse(hoy)-parse(c.dia))/864e5;canal(n>=7&&n<14?'vuelve':'')});
 const invFin=Date.parse(Dia.PRIMER_OPEN+'T10:00:00+01:00'),invHay=()=>OPOID==='madrid'&&Date.now()<invFin+7*864e5;   // cerrado, una semana más con el resultado
 const invDato=()=>{try{const d=JSON.parse(lsGet('inv-d'));return d&&d.pid===PID?d:null}catch(e){return null}};
 const invEnlace=()=>{const d=Date.now()<invFin&&invDato();return 'https://mefollolaviga.es/open'+(d?'?i='+d.codigo:'')};
@@ -2911,6 +2923,10 @@ async function panelDemos(){let r;try{r=await window.MonkeyMazos('/demos')}catch
 async function panelTopes(L){let r;try{r=(await window.MonkeyMazos('/descargas')).lista}catch(e){return}const el=document.getElementById('panTopes');if(!el)return;
   const A=r.filter(x=>x.mazos+x.test>=3);
   el.innerHTML=`<h3>Cerca del tope diario<small>Días, de 14</small></h3>${A.length?`<div class="pf-lista">${A.map(x=>`<div>${esc((L.find(p=>p.pid===x.pid)||{}).n||x.pid)}<span>${[x.mazos&&'Tarjetas '+x.mazos,x.test&&'Test '+x.test].filter(Boolean).join(' · ')}</span></div>`).join('')}</div>`:'<p class="note">Nadie ha llegado 3 días o más.</p>'}`}
+// De dónde llega la gente nueva de las últimas 8 semanas y hasta dónde sigue. «Vuelven», sobre los que llegaron hace 14 días o más: los demás aún están a tiempo.
+async function panelCanales(){let r;try{r=(await servidorApi('/canal',null,'')).lista}catch(e){return}const el=document.getElementById('panCanales');if(!el||!r.length)return;
+  const N={directo:'Directo',invita:'Enlaces de invitar',otro:'Otro',wa:'WhatsApp',tg:'Telegram',ig:'Instagram',tt:'TikTok',ca:'Cartel',ac:'Academia',fi:'Físicas'},nom=d=>(N[d]||N[d.slice(0,2)]||d)+(/\d/.test(d)?' '+d.slice(2):'');
+  el.innerHTML=`<h3>De dónde llegan<small>Gente nueva, 8 semanas</small></h3><div class="pan-v">${r.map(x=>`<p><b>${esc(nom(x.de))}: ${x.llega}</b><br>${x.responde} responden, ${x.cuenta} crean cuenta${x.antes?`, vuelven ${x.vuelve} de ${x.antes}`:''}</p>`).join('')}</div>`}
 // Quién ha votado qué en la votación del Open (Pedro, 25/12, 11:55).
 async function panelVotos(){let r;try{r=(await servidorApi('/open/votos',null,'')).lista}catch(e){return}const el=document.getElementById('panVotos');if(!el||!r.length)return;
   el.innerHTML=`<h3>Votación del Open<small>${r.length} ${r.length===1?'persona':'personas'}</small></h3><div class="pan-v">${VOTO.map(([t],k)=>{const L=r.filter(x=>x.v===k);return `<p><b>${t}: ${L.length}</b>${L.length?'<br>'+L.map(x=>esc(x.nombre)).join(', '):''}</p>`}).join('')}</div>`}
@@ -3011,7 +3027,7 @@ async function admin(msg){
 function pintaPanel(L,R,BQ,msg){
   const P=panelAdmin(L,R);pintaPanel.de=JSON.stringify(P)+BQ.length;
   P.personas+=BQ.length?`<h3>Expulsados</h3><div class="plis">${BQ.map(r=>`<div class="pfu">${cara(r.pid,r.n)}<span class="pn">${esc(r.n)}<small>${r.k} ${r.k===1?'dispositivo':'dispositivos'}</small></span><button type="button" class="area" data-p="${esc(r.pid)}">Readmitir</button></div>`).join('')}</div>`:'';
-  P.personas='<div id="panVotos"></div><div id="panDemos"></div><div id="panTopes"></div>'+P.personas;
+  P.personas='<div id="panCanales"></div><div id="panVotos"></div><div id="panDemos"></div><div id="panTopes"></div>'+P.personas;
   P.ajustes=`<h3>Ajustes</h3><div class="pf-lista"><button type="button" id="avista">Resumen del lunes<span>Vista previa</span></button></div>
   <p class="note">Se ve como lo verá cada uno, con los datos reales. No se envía a nadie.</p>
   <h3>Consumo de Firebase<small>Este dispositivo</small></h3><p class="note">Lo que ha pedido la web desde aquí, Monkey incluido. El total del proyecto está en la consola de Firebase: Firestore, Uso.</p>${fsUseHTML()}`;
@@ -3051,7 +3067,7 @@ function pintaPanel(L,R,BQ,msg){
   <p class="pmsg ok" id="amsg" role="status">${esc(msg||'')}</p>${ap.map(([k])=>`<section data-s="${k}"${k===PANEL?'':' hidden'}>${P[k]}</section>`).join('')}</div>`;
   for(const b of app.querySelectorAll('.pan>.pf-tema button'))b.onclick=()=>{if(b.dataset.s==='hacienda')return go('hacienda');PANEL=b.dataset.s;for(const x of app.querySelectorAll('.pan [data-s]'))if(x.tagName==='SECTION')x.hidden=x.dataset.s!==PANEL;entra(app.querySelector('.pan>section:not([hidden])'),0,8);elige(b.parentElement.children,b);document.getElementById('amsg').textContent=''};
   panelDenuncias();panelAccesos('amz',window.MonkeyMazos,'los mazos','Le saldrán en Monkey a partir de mañana. Para tenerlos ya: Sincronización y copias → «Sincronizar ahora».','Dejará de ver los mazos al abrir Monkey con conexión. Su progreso se guarda.');panelAccesos('ats',testApi,'acceso a Test','Le saldrá la pestaña al abrir la web, mañana como muy tarde.','Dejará de verla mañana como muy tarde.');
-  panelVotos();panelDemos();panelTopes(L);
+  panelCanales();panelVotos();panelDemos();panelTopes(L);
   const av=document.getElementById('avista');if(av)av.onclick=()=>weeklyPopup(true);
   const nom=p=>(L.find(r=>r.pid===p)||BQ.find(r=>r.pid===p)||{}).n||'';
   const ficha=el=>el.closest('details'),quien=el=>L.find(x=>x.pid===ficha(el).dataset.p);
@@ -3112,7 +3128,7 @@ async function bcmHoy(sal){run=null;homeBtn.hidden=true;bcmCopia();if(HB.el?.isC
 const bcmInv=()=>{try{return JSON.parse(lsGet('bcm-inv'))||{}}catch(e){return {}}};
 async function bcmSuelto(key){const r=await apiFetch('/dia/invitado?opo=bcm',{cache:'no-store'});if(!r.ok)throw new Error('No se han podido cargar las preguntas.');
   const {nuevo}=await r.json(),{dia,resp={}}=bcmInv(),ids=nuevo?.ids||[],e={};if(dia===key)for(const h in resp)if(ids[h-9])e[h]={id:ids[h-9],a:resp[h]};return {hoy:key,ids,banco:nuevo?.banco||[],e,antes:!!dia&&dia<key}}
-function bcmApunta(h,q,o){const {hoy}=HB.d,g=bcmInv(),resp=g.dia===hoy?g.resp:{};resp[h]=o;lsSet('bcm-inv',JSON.stringify({dia:hoy,resp}));return {e:{id:q.id,a:o},q:q.votos&&o!==null?{...q,votos:q.votos.map((n,i)=>n+(i===o))}:q}}
+function bcmApunta(h,q,o){const {hoy}=HB.d,g=bcmInv(),resp=g.dia===hoy?g.resp:{};resp[h]=o;lsSet('bcm-inv',JSON.stringify({dia:hoy,resp}));canal('responde');return {e:{id:q.id,a:o},q:q.votos&&o!==null?{...q,votos:q.votos.map((n,i)=>n+(i===o))}:q}}
 // Recién creada la cuenta: lo de hoy se responde en el servidor; lo de otro día no cuenta, y ya no se le repiten. Si algo falla, se intenta al volver a abrir la web.
 const estrenoBcm=()=>estrenoBcm.va||=mandaBcm().finally(()=>{estrenoBcm.va=null});   // al crear la cuenta se pide desde dos sitios: un solo envío
 async function mandaBcm(){if(!PID||lsGet('bcm-estreno')!==PID)return;const {dia,resp={}}=bcmInv(),hoy=madrid().key;
@@ -3546,7 +3562,7 @@ function answerYa(o,ent){
   if(run.mode==='dia'){
     const {k,h}=run.ctx;
     if(ent.wa!==undefined)run.escFail=true;
-    S.daily[k]=Object.assign({},S.daily[k],{[h]:ent});
+    S.daily[k]=Object.assign({},S.daily[k],{[h]:ent});canal('responde');
     if(run.sab)marcarSabotaje(run.sab,q.id,blank?'bl':run.escFail?'esc':ok?'ok':'ko');
 
     setTimeout(()=>fiesta(k),900);
@@ -3601,7 +3617,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
     else r=cn?await CUENTA.cambiarNombre(name,pin):change?await CUENTA.cambiarPin(pin):await entraEnSuyo(()=>CUENTA.entrar(name,pin));
     nb.disabled=false;nb.classList.remove('va');
     if(r){if(dia){S=mio;lsSet('inv-dia','')}return err(r)}if(gn&&!pin){resetMonkey();lsSet('estreno',PID);if(lsGet('bcm-inv'))lsSet('bcm-estreno',PID);await Promise.race([estrenoDia().then(estrenoBcm),new Promise(z=>setTimeout(z,4000))])}   // antes de pintar, para que la primera ya sea la suya
-    if(gn&&!pin&&lsGet('inv')){lsSet('inv-va',PID+'|'+lsGet('inv'));mandaInv()}lsSet('inv','');go(change&&!gn?'perfil':vuelveA()||oposicion().inicio.slice(1));render()};
+    if(gn&&!pin&&lsGet('inv')){lsSet('inv-va',PID+'|'+lsGet('inv'));mandaInv()}lsSet('inv','');if(gn&&!pin)canal('cuenta');go(change&&!gn?'perfil':vuelveA()||oposicion().inicio.slice(1));render()};
 }
 let lastPend=null,lastHora=null;
 // Al cambiar la hora se vuelven a pedir al servidor el calendario y las preguntas (por si el calendario ha cambiado)
