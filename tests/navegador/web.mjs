@@ -870,5 +870,14 @@ await paso('el buscador dice lo que falta por descargar, los mazos siguen llegan
   await g.fill('#mk-search-q',`¿Cuál es, según el manual: ${t1.slice(0,3).join(' ')} zurriburri?`);await g.waitForSelector('.mk-parecidas');assert.ok(await g.locator('.mk-results .mk-fila').count());assert.equal(await d.texto('.mk-search-hint'),'');
   await g.fill('#mk-search-q','zurriburri');await g.waitForFunction(()=>/Ninguna tarjeta coincide/i.test(document.querySelector('.mk-results')?.textContent));assert.equal(await g.locator('.mk-parecidas').count(),0);
   sinErrores();MZ.espera=null;MZ.acceso=MZ.todo=false;await g.close();});
+await paso('Hacienda: página propia del administrador, sale al momento con su copia aunque el servidor tarde, y sin la Tirada encima',async()=>{const {modelos,sumar}=await import('../../servidor/src/hacienda.js');
+  const c={'access-control-allow-origin':'*','access-control-allow-headers':'*, authorization, content-type','access-control-allow-methods':'GET, POST'},d=await Dispositivo.abre('hacienda',{width:390,height:844}),{g}=d;let espera=null,envios=[];
+  const T=sumar([{type:'charge',amount:12100,fee:300}]),fijos=[];
+  await g.route('**/pago/**',async r=>{const u=new URL(r.request().url());if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:c});if(r.request().method()==='POST'){const b=r.request().postDataJSON();envios.push([u.pathname,b]);if(b.fijo)fijos.push({id:1,concepto:b.concepto,base:b.total,iva:0,dia:31});return r.fulfill({json:{ok:true,id:1},headers:c})}
+    await espera;return r.fulfill({json:{t:'2027-1',hoy:'2026-12-25',hechos:{},hay349:[],trimestre:T,...modelos([T],[]),gastos:[],faltan:[],fijos,reservas:[],empresas:[]},headers:c})});
+  assert.equal(await d.entra('7272','Pedro Panel'),'');await g.evaluate(()=>{localStorage.setItem('bm-test-v1-adm-si','x|'+localStorage.getItem('bm-test-v1-pid'));location.hash='#hacienda'});await d.limpia();
+  await g.waitForSelector('#hzP .hz-ya');assert.match(await d.texto('#hzP .hac-n'),/21,00/);await g.click('[data-cuota]');await g.waitForFunction(()=>!document.querySelector('[data-cuota]'));assert.equal(envios[0][1].total,8856);await g.waitForTimeout(300);
+  let suelta;espera=new Promise(r=>suelta=r);await g.reload();await g.waitForSelector('#hzP .hz-ya');assert.equal(await g.locator('#maq').count(),0,'la Tirada no sale encima');await g.click('[data-h=presentar]');await g.waitForSelector('.hz-m');suelta();espera=null;
+  assert.equal(await g.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);sinErrores();await g.close();});
 await paso('las páginas sueltas abren',async()=>{for(const p of ['temario.html','privacidad.html','404.html']){await pc.g.goto(`${URL_WEB}/${p}`);await pc.g.waitForTimeout(500);assert.ok((await pc.texto('body')).length>40,p);}sinErrores();});
 await navegador.close();web.close();console.log(`Todo bien. Peticiones a otros sitios (cortadas): ${[...fuera].join(', ')||'ninguna'}`);

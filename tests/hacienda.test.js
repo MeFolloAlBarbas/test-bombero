@@ -119,7 +119,7 @@ test('un gasto que se repite se apunta solo, una vez por mes, y el borrado no vu
 test('gastos: avisa de los repetidos, se completan, guardan la factura y dicen si faltan datos', () => sinStripe(async () => {
   HOY = Date.UTC(2027, 1, 10); const g = { concepto: 'Servidor', fecha: '2027-02-03', total: 500, tipo: 'ue' }, foto = { tipo: 'image/jpeg', datos: 'AAAA' }, { id } = await pide(1, '/gasto', { ...g, foto });
   assert.equal((await pide(1, '/gasto', g)).repetida, 'Servidor'); let r = await pide(1, '/hacienda'); assert.equal(r.faltan.length, 1); assert.equal(r.gastos[0].foto, 1); assert.deepEqual(r.hay349, ['2027-1']);
-  assert.equal((await pide(1, '/gasto', { ...g, id, proveedor: 'X', nif: 'ie 123-4', numero: 'A1' })).ok, true, 'cambiarlo no es repetirlo'); r = await pide(1, '/hacienda'); assert.equal(r.faltan.length, 0); assert.equal(r.gastos[0].nif, 'IE1234');
+  assert.equal((await pide(1, '/gasto', { ...g, id, proveedor: 'X', nif: 'ie 123-4', numero: 'A1' })).ok, true, 'cambiarlo no es repetirlo'); r = await pide(1, '/hacienda'); assert.equal(r.faltan.length, 0); assert.equal(r.gastos[0].nif, 'IE1234'); assert.deepEqual(r.empresas, [{ proveedor: 'X', nif: 'IE1234', tipo: 'ue', concepto: 'Servidor' }], 'para rellenarla sola la próxima vez');
   assert.equal((await pide(1, '/gasto', { ...g, fecha: '2027-02-09', proveedor: 'X', nif: 'IE1234', numero: 'A1' })).repetida, 'Servidor', 'mismo número');
   assert.deepEqual([(await pide(1, '/foto?id=' + id)).datos, (await pide(2, '/foto?id=' + id)).estado], ['AAAA', 403]);
   for (const f of [{ tipo: 'text/html', datos: 'AAAA' }, { tipo: 'image/jpeg', datos: '<x>' }]) assert.equal((await pide(1, '/gasto', { ...g, repe: true, foto: f })).estado, 400);

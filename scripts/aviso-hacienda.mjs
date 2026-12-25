@@ -15,6 +15,6 @@ else {
   const tokens = []; for (const p of pids) tokens.push(...(await db.collection('tokens').where('pid', '==', p).get()).docs.map(d => d.id));
   if (!tokens.length) { console.log('Sin dispositivos con avisos.'); process.exit(0); }
   // Sin «t»: así el móvil lo enseña aunque llegue horas después, que aquí sigue sirviendo.
-  const r = await admin.messaging().sendEach(tokens.map(token => ({ token, data: { ...a, link: 'https://mefollolaviga.es/#admin' }, webpush: { headers: { Urgency: 'high', TTL: '43200' } } })));
+  const r = await admin.messaging().sendEach(tokens.map(token => ({ token, data: { ...a, link: 'https://mefollolaviga.es/#hacienda' }, webpush: { headers: { Urgency: 'high', TTL: '43200' } } })));
   console.log('Enviados:', r.successCount);
 }
