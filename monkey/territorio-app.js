@@ -123,6 +123,7 @@ const enOrden=xs=>[...new Set(xs)];
 // En qué tarjeta de tramo va la nota de un río: la que nombra a uno de sus municipios; -1 = con los afluentes.
 function dondeNota(r,partes,nom){const n=r.nota||'';const i=partes.findIndex(p=>p.items.some(x=>n.includes(nom(x.mun))));if(i>=0)return i;
   if(/afluente|desemboca/i.test(n)&&((r.afluentes_der||[]).length||(r.afluentes_izq||[]).length||(r.afluentes||[]).length))return -1;return partes.length-1}
+const laLaguna=l=>/^La /.test(l.nombre)?l.nombre:/^Navazo/.test(l.nombre)?'el '+l.nombre.replace(/^N/,'n'):'la '+l.nombre.replace(/^L/,'l');
 const nombreRio=r=>r.nombre.replace(/^Río/,'río');
 
 // ---------- Tarjetas (identificadores estables: «tipo:entidad[:parte]») ----------
@@ -200,7 +201,7 @@ export function crearTarjetas(pkg){
       r:[{k:'tabla',cols:['Pico','Altitud','Municipio','Sierra'],filas:[a,b].map(x=>[{id:x.id},`${x.altitud} m`,{ids:x.municipios},x.sierra?{id:x.sierra}:'—'])},{k:'nota',v:'El temario los marca con el mismo símbolo porque tienen nombres parecidos.'}],resaltar:[...a.municipios,...b.municipios]})}
   for(const q of pkg.puertos||[])t({id:'pue:'+q.id,nivel:4,modo:'pregunta',ent:q.id,comarcas:[ix.munCom.get(q.municipio)].filter(Boolean),pregunta:`¿Dónde está el ${q.nombre.replace(/^Puerto/,'puerto')}${q.altitud?' y cuánto mide':''}?`,r:[...(q.altitud?[{k:'cifra',v:`${q.altitud} m`}]:[]),{k:'txt',v:'Municipio: '+ix.nom(q.municipio)},...(q.nota?[{k:'nota',v:q.nota}]:[])],resaltar:[q.municipio]});
   const lagMun=new Map();for(const l of pkg.lagunas){if(!lagMun.has(l.municipio))lagMun.set(l.municipio,[]);lagMun.get(l.municipio).push(l)}
-  for(const l of pkg.lagunas)t({id:'lag-mun:'+l.id,nivel:4,modo:'mapa',capa:'municipio',ent:l.id,comarcas:[ix.munCom.get(l.municipio)].filter(Boolean),pregunta:`¿En qué municipio está la ${l.nombre.replace(/^Laguna/,'laguna').replace(/^Navazo/,'navazo').replace(/^La Laguna/,'La Laguna')}? Púlsalo en el mapa.`,ok:[l.municipio],resaltar:[l.municipio]});
+  for(const l of pkg.lagunas)t({id:'lag-mun:'+l.id,nivel:4,modo:'mapa',capa:'municipio',ent:l.id,comarcas:[ix.munCom.get(l.municipio)].filter(Boolean),pregunta:`¿En qué municipio está ${laLaguna(l)}? Púlsalo en el mapa.`,ok:[l.municipio],resaltar:[l.municipio]});
   for(const [m,ls] of lagMun)if(ls.length>1)t({id:'mun-lag:'+m,nivel:4,modo:'pregunta',ent:m,comarcas:[ix.munCom.get(m)],pregunta:`¿Qué ${ls.length} lagunas tiene ${ix.nom(m)}?`,r:[{k:'lista',items:ls.map(l=>l.id)}],resaltar:[m],multi:ls.length});
   // Nivel 5 · relaciones: arroyos, carreteras y repaso
   for(const a of pkg.arroyos){
@@ -337,13 +338,15 @@ export function crearExamen(pkg,vistas,n=20,azar=Math.random){
     una(pkg.picos).map(p=>()=>{const c=pkg.picos.filter(q=>Math.abs(q.altitud-p.altitud)>=10).sort((a,b)=>(b.sierra===p.sierra)-(a.sierra===p.sierra)||Math.abs(a.altitud-p.altitud)-Math.abs(b.altitud-p.altitud)).map(q=>q.altitud+' m');return P(p.id,`¿Qué altitud tiene ${p.nombre}?`,p.altitud+' m',c,p.municipios,'municipio')}),
     una(pkg.picos).filter(p=>p.sierra).map(p=>()=>P(p.id,`¿A qué sierra pertenece ${p.nombre}?`,nom(p.sierra),mez(pkg.sierras.map(x=>x.nombre)),[p.sierra],'sierra')),
     una(pkg.picos).filter(p=>p.municipios.length===1).map(p=>()=>P(p.id,`¿En qué término municipal está ${p.nombre}?`,nom(p.municipios[0]),mez(cerca(p.municipios)).map(nom),p.municipios,'municipio')),
-    una(pkg.lagunas).map(l=>()=>P(l.id,`¿En qué municipio está la ${min(l.nombre)}?`,nom(l.municipio),[...mez(pkg.lagunas.map(x=>nom(x.municipio))),...mez(muns)],[l.municipio],'municipio')),
+    una(pkg.lagunas).map(l=>()=>P(l.id,`¿En qué municipio está ${laLaguna(l)}?`,nom(l.municipio),[...mez(pkg.lagunas.map(x=>nom(x.municipio))),...mez(muns)],[l.municipio],'municipio')),
     una(pkg.arroyos).filter(a=>a.destino&&by.get(a.destino).cat==='rio').map(a=>()=>P(a.id,`¿A qué río va el ${min(a.nombre)}?`,nom(a.destino),mez(rios),[a.destino,...a.municipios],'rio')),
     ...[[pkg.rios,x=>x.municipios,'el ','rio'],[pkg.carreteras,x=>(x.recorrido||[]).filter(y=>y.mun).map(y=>y.mun),'la ','via']].map(([xs,de,art,capa])=>una(xs).filter(x=>new Set(de(x)).size>2).map(x=>()=>{
       const ms=[...new Set(de(x))],no=mez(cerca(ms).filter(m=>!(enMun.get(m)||[]).includes(x.id)))[0],ops=no&&mez([no,...mez(ms).slice(0,3)]);return ops?{id:x.id,q:`¿Por cuál de estos municipios no pasa ${art}${min(x.nombre)}?`,ops:ops.map(nom),ok:ops.indexOf(no),ver:[x.id,...ops],capa,no}:null})),
   ].map(mez);
   // un poco de cada tema, y de cada cosa una sola pregunta
-  const E=[],ya=new Set();for(let i=0;E.length<n&&G.some(g=>i<g.length);i++)for(const g of G){const x=E.length<n&&g[i]?.();if(x&&!ya.has(x.id)){ya.add(x.id);E.push(x)}}
+  // la tarjeta que pregunta lo mismo: si se falla en el examen, vuelve hoy
+  const carta=x=>{const c=by.get(x.id).cat;return c==='municipio'?['mun-loc:'+x.id]:c==='embalse'?['emb-rio:'+x.id]:c==='laguna'?['lag-mun:'+x.id]:c==='arroyo'?['arr-des:'+x.id]:c==='pico'?[(/altitud/.test(x.q)?'pic-alt:':/sierra/.test(x.q)?'pic-sie:':'pic-mun:')+x.id]:['','1','2','3','4','5','6'].map(k=>(c==='rio'?'rio-mun:':'via-rec:')+x.id+(k&&':'+k))};
+  const E=[],ya=new Set();for(let i=0;E.length<n&&G.some(g=>i<g.length);i++)for(const g of G){const x=E.length<n&&g[i]?.();if(x&&!ya.has(x.id)){ya.add(x.id);E.push({...x,cartas:carta(x)})}}
   return mez(E);
 }
 // Lo que más se falla, para señalarlo seguido: fallado la última vez, o dos fallos o más sin llegar a verde. De más a menos fallos,
@@ -611,6 +614,13 @@ export function progresoComarcas(pkg,tarjetas,s){
     const ok=ts.filter(t=>casiMadura(s.cartas[t.id],16)).length,vis=ts.filter(t=>s.cartas[t.id]).length;
     return {id:c.id,nombre:c.nombre,total:ts.length,aprendidas:ok,vistas:vis}});
 }
+// Cuánto llevas de cada tema (en verde) y qué día se acaban las nuevas a este ritmo: las altitudes van a 2 al día, aparte.
+export function progresoTemas(lecciones,tarjetas,s){
+  const g=new Map();for(const l of lecciones)g.set(l.grupo,[...(g.get(l.grupo)||[]),...l.tarjetas]);
+  g.set('Altitudes',tarjetas.filter(esAltitud).map(t=>t.id));
+  return [...g].map(([nombre,ids])=>({nombre,total:ids.length,aprendidas:ids.filter(id=>casiMadura(s.cartas[id],16)).length}));
+}
+export function diasDeNuevas(tarjetas,s,limite=NUEVAS_POR_DIA){const sin=tarjetas.filter(t=>!s.cartas[t.id]),alt=sin.filter(esAltitud).length;return Math.max(Math.ceil(sin.length/limite),Math.ceil(alt/ALTITUD_DIA))}
 export function nivelActual(tarjetas,s){
   for(const L of NIVELES){const ts=tarjetas.filter(t=>t.nivel===L.n);const ok=ts.filter(t=>casiMadura(s.cartas[t.id],16)).length;if(ok<ts.length*.8)return L}
   return NIVELES[NIVELES.length-1];
@@ -1189,6 +1199,9 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
         marcar(tj.resaltar||[],'on',true);ui.sugerida=ui.resultado?'good':'again';
       }else{res=bloques(tj.r);marcar(tj.resaltar||[],'on',true);const rec=recorridoDe(tj);if(rec){donde=rec.ids;if(rec.orden){const larga=b=>b.k==='ruta'||b.k==='lista';res=bloques(tj.r.filter(b=>!larga(b)))+`<details class="terr-ver"><summary>Ver la lista</summary>${tj.r.filter(larga).map(b=>b.k==='ruta'?listaRuta(b.items):bloques([b])).join('')}</details>`}if(rec.orden){donde=rec.ids.filter(id=>!['rio','embalse'].includes(capaDe(id)));numerar(donde)}}
         if(ui.paso&&ui.paso.i>=ui.paso.ids.length)ui.sugerida=notaRecorrido(ui.paso.fallos)}
+      // una altitud suelta no se retiene: al responder se ve entre las de su sierra, de más alta a más baja
+      if(tj.id.startsWith('pic-alt:')&&tj.modo!=='test'){const p=ix.by.get(tj.ent),L=p.sierra?pkg.picos.filter(q=>q.sierra===p.sierra).sort((a,b)=>b.altitud-a.altitud):[],k=L.findIndex(q=>q.id===p.id),v=L.slice(Math.max(0,Math.min(k-1,L.length-3)),Math.max(3,k+2));
+        if(v.length>1)res+=`<ol class="terr-esc" aria-label="${esc(ix.nom(p.sierra))}, de más alto a más bajo">${v.map(q=>`<li${q.id===p.id?' class="yo"':''}><span>${esc(q.nombre)}</span><b class="num">${q.altitud} m</b></li>`).join('')}</ol>`}
       const bloq=tj.modo!=='pregunta'&&!ui.resultado,plazo=new Map(previewAnswers(S.cartas[tj.id]||{phase:'new'},{timezone:DEFAULT_CONFIG.timezone}).map(x=>[x.grade,x.display]));
       const bot=(n,t,k)=>`<button class="tn ${n}${ui.sugerida===n?' sug':''}" data-nota="${n}" type="button" title="${t} (${k})"${bloq&&n!=='again'?' disabled':''}>${t}<small>${n==='again'?'hoy, al final':esc(plazo.get(n)||'')}</small></button>`;
       cuerpo=`${res?`<div class="terr-res-b">${res}</div>`:''}<div class="terr-pie"><div class="terr-notas" role="group" aria-label="¿Cómo lo recordabas?">${bot('again','Otra vez',1)}${bot('hard','Difícil',2)}${bot('good','Bien',3)}</div></div>`;
@@ -1326,7 +1339,8 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     if(!e){
       const pr=progresoComarcas(pkg,tarjetas,S);
       const fallas=loQueFallas(S,ix.by);
-      h=`<div class="terr-card"><button class="terr-aislar terr-sabido${ui.saber?' on':''}" id="terrSaber" type="button" aria-pressed="${!!ui.saber}">${ui.saber?'<i class="sb bien"></i>En verde <i class="sb va"></i>En marcha <i class="sb mal"></i>Fallado':'Ver en el mapa lo que me sé'}</button>${fallas.length>1?`<button class="terr-aislar terr-sabido" id="terrFallas" type="button">Practicar lo que más fallo</button>`:''}${hayExamen()?'<button class="terr-aislar terr-sabido" id="terrExa" type="button">Examen de 20 preguntas</button>':''}<ul class="terr-prog">${pr.map(p=>`<li><button class="terr-link plain" data-ir="${p.id}">${sw(p.id)}${esc(p.nombre)}</button><span class="terr-bar"><i style="width:${p.total?Math.round(p.aprendidas/p.total*100):0}%"></i></span><span class="terr-pc">${p.total?Math.round(p.aprendidas/p.total*100):0}%</span></li>`).join('')}</ul>
+      h=`<div class="terr-card"><button class="terr-aislar terr-sabido${ui.saber?' on':''}" id="terrSaber" type="button" aria-pressed="${!!ui.saber}">${ui.saber?'<i class="sb bien"></i>En verde <i class="sb va"></i>En marcha <i class="sb mal"></i>Fallado':'Ver en el mapa lo que me sé'}</button>${fallas.length>1?`<button class="terr-aislar terr-sabido" id="terrFallas" type="button">Practicar lo que más fallo</button>`:''}${hayExamen()?'<button class="terr-aislar terr-sabido" id="terrExa" type="button">Examen de 20 preguntas</button>':''}<ul class="terr-prog">${progresoTemas(lecciones,tarjetas,S).map(p=>`<li><span>${esc(p.nombre)}</span><span class="terr-bar"><i style="width:${p.aprendidas/p.total*100}%"></i></span><span class="terr-pc">${Math.round(p.aprendidas/p.total*100)}%</span></li>`).join('')}</ul>${(d=>d?`<p class="terr-mut terr-fecha">A ${limiteNuevas()} nuevas al día, el ${new Date(Date.now()+(d-1)*864e5).toLocaleDateString('es-ES',{day:'numeric',month:'long',timeZone:DEFAULT_CONFIG.timezone})} las habrás visto todas.</p>`:'')(diasDeNuevas(tarjetas,S,limiteNuevas()))}
+      <details class="terr-row"><summary><h4>Por comarca</h4></summary><ul class="terr-prog">${pr.map(p=>`<li><button class="terr-link plain" data-ir="${p.id}">${sw(p.id)}${esc(p.nombre)}</button><span class="terr-bar"><i style="width:${p.total?Math.round(p.aprendidas/p.total*100):0}%"></i></span><span class="terr-pc">${p.total?Math.round(p.aprendidas/p.total*100):0}%</span></li>`).join('')}</ul></details>
       <details class="terr-row terr-aj"><summary><h4>Ajustes</h4></summary><label class="terr-solo"><input type="checkbox" id="terrSolo"${solo?' checked':''}> Al acertar en el mapa, seguir solo</label><p class="terr-mut terr-nube"><span id="terrNube">${esc(textoNube())}</span> <button class="terr-drive-btn" id="terrSync" type="button">Sincronizar ahora</button></p>
       <button class="terr-reset" id="terrReset" type="button">Reiniciar mi progreso de Territorio</button>
       <label class="terr-cfg">Tarjetas nuevas al día <select id="terrNuevas">${[10,20,30,50].map(n=>`<option${n===limiteNuevas()?' selected':''}>${n}</option>`).join('')}</select></label></details></div>`;
@@ -1385,11 +1399,14 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
       if(dada){marcar(q.ver.filter(id=>id!==q.no),'on',true);if(q.no)marcar([q.no],'casi',true)}
       const caja=dada&&cajaDe(expandir(q.ver));encuadrar(()=>caja?encajar(caja,q.ver.length>1?.3:3):encajarTodo());
     }else{const b=n-x.mal.length,seg=Math.round((Date.now()-x.t0)/1000);el.dataset.capa='comarca';encuadrar(encajarTodo);
-      pon(`${cab}<h3 class="terr-q">${b} de ${n}</h3><p class="terr-ctx num">${Math.floor(seg/60)}:${String(seg%60).padStart(2,'0')}</p>`,`<div class="terr-card"><div class="terr-res-b"><ul class="terr-esq-l terr-exa">${x.mal.map(m=>`<li><span><small>${esc(m.q)}</small><b>${esc(m.ops[m.ok])}</b></span></li>`).join('')}</ul></div><div class="terr-pie"><button class="btn" id="exaOtro" type="button">Otro examen</button></div></div>`);
+      pon(`${cab}<h3 class="terr-q">${b} de ${n}</h3><p class="terr-ctx num">${Math.floor(seg/60)}:${String(seg%60).padStart(2,'0')}${x.vuelven?` · ${x.vuelven===1?'La fallada vuelve':'Las falladas vuelven'} hoy en Practicar`:''}</p>`,`<div class="terr-card"><div class="terr-res-b"><ul class="terr-esq-l terr-exa">${x.mal.map(m=>`<li><span><small>${esc(m.q)}</small><b>${esc(m.ops[m.ok])}</b></span></li>`).join('')}</ul></div><div class="terr-pie"><button class="btn" id="exaOtro" type="button">Otro examen</button></div></div>`);
       side.querySelector('#exaOtro').onclick=()=>empezarExamen(x.vuelta)}
     pre.querySelector('#exaSalir').onclick=()=>cambiarModo(x.vuelta);
   }
-  function respondeExamen(i){const x=ui.exa,q=x.qs[x.i];if(!q||x.dada!=null||!(i in q.ops))return;x.dada=i;ui.cuando=performance.now();if(i!==q.ok)x.mal.push(q);pintarExamen()}
+  function respondeExamen(i){const x=ui.exa,q=x.qs[x.i];if(!q||x.dada!=null||!(i in q.ops))return;x.dada=i;ui.cuando=performance.now();if(i!==q.ok){x.mal.push(q);
+      // de un recorrido vuelve el tramo de los municipios que salían en la pregunta
+      const c=q.cartas.find(id=>S.cartas[id]&&!enCola(S.cartas[id])&&(q.cartas.length===1||porId.get(id)?.resaltar.some(m=>q.ver.includes(m)&&m!==q.id)));if(c&&porId.has(c)){cambiar(s=>responder(s,c,'again'));x.vuelven=(x.vuelven||0)+1;ui.actual=null}}
+    pintarExamen()}
 
   // ---------- modo Esquemas: el temario organizado para estudiar ----------
   const TIPO_NOM={autovia:'Autovía',autopista:'Autopista',nacional:'Carretera nacional',autonomica:'Carretera autonómica',local:'Carretera local',variante:'Variante'};

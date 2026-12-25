@@ -1166,10 +1166,11 @@ const OPO_APARTE=['toledo','asturias','bcm'];
 // 16/12 (usuario): de momento Toledo y Asturias quedan ocultas. No salen en el selector y sus enlaces abren Madrid.
 // Sus datos no se tocan: para volver a enseñarlas basta con quitarlas de esta lista y el «hidden» de su botón en el menú.
 const OPO_OCULTAS=['toledo','asturias'];
+// 25/12 (Pedro: «solo yo»): Toledo, oculta para todos menos para el administrador, como la Comunidad de Madrid.
 // 23/12: la Comunidad de Madrid, a la vista solo del administrador hasta que Pedro la abra (también lo comprueba el servidor).
 // Se abre a todos el 1/1/2027 (Pedro, 24/12): BCM_ABIERTA aquí y en servidor/wrangler.toml, a la vez.
 const BCM_ABIERTA=false;
-const opoOculta=id=>{if(id==='bcm'&&BCM_ABIERTA)return false;if(id!=='bcm')return OPO_OCULTAS.includes(id);try{const p=localStorage.getItem(LS+'-pid');return !p||!(localStorage.getItem(LS+'-adm-si')||'').endsWith('|'+p)}catch(e){return true}};   // sin lsGet: se usa antes de que exista
+const opoOculta=id=>{if(id==='bcm'&&BCM_ABIERTA)return false;if(!OPO_OCULTAS.includes(id)&&id!=='bcm')return false;if(id==='asturias')return true;try{const p=localStorage.getItem(LS+'-pid');return !p||!(localStorage.getItem(LS+'-adm-si')||'').endsWith('|'+p)}catch(e){return true}};   // sin lsGet: se usa antes de que exista
 const opoDeHash=h=>OPO_APARTE.find(id=>!opoOculta(id)&&(h===id||h.startsWith(id+'/')));
 let OPOID=(()=>{try{const v=localStorage.getItem(LS+'-'+OPO_KEY);return OPO_APARTE.includes(v)&&!opoOculta(v)?v:'madrid'}catch(e){return 'madrid'}})();
 if(OPOID==='bcm'&&!location.hash)window.history.replaceState(null,'','#bcm/hoy');   // quien prepara la Comunidad vuelve a la suya al abrir la web sin más

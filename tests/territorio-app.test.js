@@ -380,3 +380,15 @@ test('un río que solo pasa por un municipio se contesta tocándolo',async()=>{
   const P=JSON.parse(fs.readFileSync('temario/toledo/territorio.json','utf8')),by=indexar(P).by,T=crearTarjetas(P).filter(t=>/^(rio-mun|via-rec):/.test(t.id)&&t.r[0].items.length===1);
   assert.ok(T.length);for(const t of T){const m=enMapa(t,by);assert.equal(m.modo,'mapa');assert.deepEqual(m.ok,[t.r[0].items[0].mun]);assert.match(t.pregunta,/por qué municipio pasa/)}
 });
+
+// 25/12, sexta vuelta
+test('cada pregunta del examen lleva la tarjeta que pregunta lo mismo, para que lo fallado vuelva',async()=>{
+  const {crearExamen}=await import('../monkey/territorio-app.js');const P=JSON.parse(fs.readFileSync('temario/toledo/territorio.json','utf8')),T=crearTarjetas(P),ids=new Set(T.map(t=>t.id));let s=3;const azar=()=>(s=s*16807%2147483647)/2147483647;
+  for(let k=0;k<40;k++)for(const x of crearExamen(P,new Set(T.map(t=>entidad(t.id))),20,azar))assert.ok(x.cartas.some(c=>ids.has(c)),x.q);
+});
+test('progreso por temas: suma todas las tarjetas; y los días que faltan de nuevas',async()=>{
+  const {progresoTemas,diasDeNuevas,estadoVacio}=await import('../monkey/territorio-app.js');const P=JSON.parse(fs.readFileSync('temario/toledo/territorio.json','utf8')),T=crearTarjetas(P),L=crearLecciones(P,T),R=progresoTemas(L,T,estadoVacio());
+  assert.equal(R.reduce((a,x)=>a+x.total,0),T.length);assert.ok(R.every(x=>x.aprendidas===0));
+  assert.equal(diasDeNuevas(T,estadoVacio(),20),Math.ceil(T.length/20));assert.equal(diasDeNuevas(T,estadoVacio(),1000),38,'las 76 altitudes, a 2 al día');
+  assert.equal(diasDeNuevas(T,{cartas:Object.fromEntries(T.map(t=>[t.id,{}]))}),0);
+});

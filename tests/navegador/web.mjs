@@ -613,6 +613,17 @@ await paso('Comunidad de Madrid, solo el administrador: su propio ranking y su p
   await g.waitForFunction(()=>document.querySelectorAll('.com-p').length===2||document.querySelector('.com-e')?.textContent||document.querySelector('.com-f :invalid'));assert.deepEqual(await g.evaluate(()=>[document.querySelector('.com-e')?.textContent,[...document.querySelectorAll('.com-f :invalid')].map(e=>e.name).join()]),[undefined,''],'publicada sin errores');assert.deepEqual([env.opo,env.o.length,env.c],['bcm',4,1]);await g.waitForTimeout(500);await foto('publicada');
   await g.emulateMedia({colorScheme:'dark'});await g.setViewportSize({width:1280,height:800});await d.ve('#bcm/ranking','.rkf .r.yo');await foto('ranking-pc');
   await d.ve('#comunidad','.com-p');assert.match(await d.texto('.com'),/del Ayuntamiento/);assert.doesNotMatch(await d.texto('.com'),/hierve/);GRAFITI=null;sinErrores();await g.context().close();});
+await paso('Toledo, solo a la vista del administrador',async()=>{
+  const d=await Dispositivo.abre('toledo',{width:390,height:844}),{g}=d;assert.equal(await d.entra('2727','Tomás Toledo'),'');
+  await g.addStyleTag({content:'#maq,.maq-ov{display:none!important}'});
+  assert.equal(await g.locator('#opoMenu [data-opo=toledo]:not([hidden])').count(),0,'nadie más la ve en el menú');
+  await g.evaluate(()=>{location.hash='#toledo/territorio'});await g.waitForTimeout(600);assert.equal(await g.locator('.terr-map').count(),0,'ni con el enlace');
+  await g.evaluate(()=>{localStorage.setItem('bm-test-v1-adm-si','x|'+localStorage.getItem('bm-test-v1-pid'));location.hash='#inicio'});await g.reload();
+  await g.addStyleTag({content:'#maq,.maq-ov{display:none!important}'});await d.limpia();await g.click('#opoBtn');await g.click('#opoMenu [data-opo=toledo]');
+  await g.waitForSelector('.terr-map .mun');await g.waitForSelector('#terrAnda');assert.match(await d.texto('#terrPre'),/Comarcas nuevas/);assert.equal(await g.evaluate(()=>location.hash),'#toledo/territorio');
+  if(process.env.CAPTURA){await g.waitForTimeout(900);await g.screenshot({path:process.env.CAPTURA+'.toledo.png'})}
+  await g.click('#opoBtn');await g.click('#opoMenu [data-opo=madrid]');await g.waitForFunction(()=>!location.hash.startsWith('#toledo'));
+});
 // Con BCM=<archivo> usa esas doce en lugar de las inventadas.
 await paso('Hoy de la Comunidad de Madrid: responder con 4 opciones, seguir con la siguiente, la tira y volver a verla',async()=>{
   const c={'access-control-allow-origin':'*','access-control-allow-headers':'*, authorization, content-type','access-control-allow-methods':'GET, POST'},HOY='2026-12-16',B=process.env.BCM?JSON.parse(fs.readFileSync(process.env.BCM)):Array.from({length:12},(_,i)=>({id:901001+i*1000,t:`${i+1}. Tema`,q:`¿Pregunta ${i+1} de la Comunidad?`,o:['Buena','Mala uno','Mala dos','Mala tres'],c:0,fallo:['','No es la uno.','No es la dos.','No es la tres.'],porque:'Porque sí.',rec:'Recuerda.',f:'Tema 1, página 2'})),e={},env=[];

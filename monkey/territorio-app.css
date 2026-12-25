@@ -409,3 +409,6 @@ button.terr-op:hover{border-color:var(--nvac)}
 .terr.con-sierra[data-capa=municipio] .l-sie{display:inline;pointer-events:none}.terr.con-sierra .l-sie .sie:not(.on){display:none}
 .terr-exa li>span{display:grid;gap:2px}.terr-exa small{color:var(--mut);font-size:14px}.terr-exa b{font-weight:600}
 .terr .terr-q.terr-dosl{min-height:2.4em}.terr-mas .btn:only-child{grid-column:1/-1}
+/* La altitud, entre las de su sierra */
+.terr-esc{list-style:none;margin:10px 0 0;padding:0}.terr-esc li{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;color:var(--mut);font-size:15px}.terr-esc li.yo{color:var(--ink);background:var(--nvacb,var(--card));border-radius:8px}.terr-esc b{font-weight:600}
+.terr-fecha{margin:8px 0 0}
