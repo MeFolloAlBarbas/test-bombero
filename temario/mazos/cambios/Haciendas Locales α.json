@@ -179,6 +179,29 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.8",
+   "fecha": "2026-12-25",
+   "tipo": "menor",
+   "motivo": "Huecos para los niveles de las tarjetas largas (Pedro, 25/12); art. 2.1, lo que cobra: 4 puntos, como en la ley",
+   "cuentas": {
+    "activas": 103
+   },
+   "añadidas": [],
+   "modificadas": [
+    "2203736759707111",
+    "2264758692645735",
+    "2373911185846960",
+    "2704334844761632",
+    "3217182136472561",
+    "4372242949759598",
+    "4473841202797908",
+    "847155875891099"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {}
   }
  ]
 }
