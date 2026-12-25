@@ -30,6 +30,7 @@ test('cuenta la cuenta nueva que responde una pregunta antes del Open; manda el 
   await pide(6,'',{codigo:a.codigo});responde(6,HOY+5*6e4);
   assert.deepEqual([await pide(1,'',null,HOY+8*6e4),await pide(2,'',null,HOY+8*6e4)].map(r=>[r.n,r.puesto]),[[2,1],[1,2]]);});
 test('lo de después del Open no cuenta; el dueño no compite y ve a quién ha traído cada uno',async()=>{
+  sq.prepare('INSERT INTO invitados (pid,de,t) VALUES (?,?,?)').run('personaC','persona2',HOY);sq.prepare("INSERT INTO bcm_dia_resp (dia,pid,hora,id,a,ok,t) VALUES ('2026-12-29','personaC',9,1,0,1,?)").run(HOY+DIA);assert.equal((await pide(2,'',null,HOY+DIA+2*6e4)).n,2,'responder en la Comunidad de Madrid también cuenta');for(const t of ['invitados','bcm_dia_resp'])sq.exec(`DELETE FROM ${t} WHERE pid='personaC'`);
   responde(5,FIN+1);assert.equal((await pide(2,'',null,FIN+DIA)).n,1);await pide(5,'',{codigo:'AAAAAAA'},FIN,409);
   await pide(1,'/lista',null,HOY,403);const L=(await pide(9,'/lista',null,FIN+DIA)).lista;
   assert.deepEqual(L.map(g=>[g.nombre,g.n,g.gente.map(x=>[x.nombre,x.resp,x.cuenta])]),[['N1',2,[['N3',1,true],['N6',1,true]]],['N2',1,[['N4',1,true],['N5',1,false]]]]);

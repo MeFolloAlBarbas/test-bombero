@@ -238,7 +238,16 @@ test('Hoy de la Comunidad de Madrid: solo el dueño; las 12 elegidas el primer d
   const MAR=LUN+D+9*36e5,c=await G(9,MAR),ids=c.ids;assert.equal(new Set(ids.map(id=>Math.floor(id/1000))).size,12);assert.ok(!ids.some(id=>B.includes(id)));assert.deepEqual((await G(9,MAR)).ids,ids);assert.deepEqual(c.e,{});
   const e=await pide(9,'/empezar',{tipo:'sim',opo:'bcm'},MAR+36e5/2);assert.ok(!e.preguntas.some(q=>ids.includes(q.id)));
   const MIE=MAR+D;assert.ok(!(await G(9,MIE)).ids.some(id=>ids.includes(id)),'no repite');
-  assert.deepEqual((await G(9,LUN-D)).ids,[],'el domingo no hay');});
+  assert.deepEqual((await G(9,LUN-D)).ids,[],'el domingo no hay');
+  // Nota de la semana, tirada y comodines (25/12). El lunes hizo 10 bien, 1 mal y 1 en blanco; el martes, abiertas las 12.
+  const R=async(ruta,t,d={},n=9)=>srv.fetch(new Request('https://x/dia'+ruta,{method:'POST',headers:await cab(n,t),body:JSON.stringify({yo:'p'+n,opo:'bcm',...d})}),env,{},()=>t).then(r2),m1=await G(9,MAR);
+  assert.deepEqual(m1.sem,{neta:9.67,resp:12,max:24});assert.deepEqual([m1.tir,m1.com,m1.gasto],[null,{f50:0,esc:0},{}]);const t1=await R('/tirada',MAR),t2=await R('/tirada',MAR);assert.ok(['none','manc','ext'].includes(t1.r));assert.equal(t1.r,t2.r);assert.deepEqual(t1.com,t2.com,'tirar dos veces no da dos');assert.equal((await G(9,MAR)).tir,t1.r);assert.equal((await R('/tirada',LUN-D)).s,403,'el domingo no');assert.equal((await R('/tirada',MAR,{},1)).s,403);
+  sq.exec("DELETE FROM bcm_tir");const C=(hora,t)=>R('/comodin',MAR,{dia:'2026-12-29',hora,t});assert.equal((await C(9,'esc')).s,403,'sin ganarlo, no');sq.exec("INSERT INTO bcm_tir VALUES ('p9','2026-12-01','manc'),('p9','2026-12-02','ext'),('p1','2026-12-02','ext')");
+  const buena=id=>JSON.parse(sq.prepare('SELECT j FROM preguntas WHERE id=?').get(id).j).c,mal=id=>(buena(id)+1)%4,x9=await C(9,'esc');assert.deepEqual([x9.t,x9.com],['esc',{f50:1,esc:0}]);assert.equal((await C(9,'f50')).s,409,'uno por pregunta');assert.equal((await C(10,'esc')).s,403,'gastado');
+  const f=await C(10,'f50');assert.equal(new Set(f.x).size,2);assert.ok(!f.x.includes(buena(ids[1])));assert.deepEqual((await C(10,'f50')).x,f.x,'repetirlo no gasta otro');assert.equal((await C(10,'nada')).s,400);
+  const a9=await P(9,MAR,{dia:'2026-12-29',hora:9,o:mal(ids[0])});assert.deepEqual(a9.e,{id:ids[0],a:null,esc:1,wa:mal(ids[0])});assert.deepEqual(a9.sem,{neta:9.67,resp:13,max:24},'con escudo, el fallo no resta');assert.equal((await C(9,'esc')).s,409,'ya respondida');
+  const g2=await G(9,MAR);assert.deepEqual([g2.e[9],g2.gasto[10],g2.com],[a9.e,{t:'f50',x:f.x},{f50:0,esc:0}]);assert.equal((await G(9,MAR,'/test/ranking')).filas.find(q=>q.id==='p9').w['2026-12-28'].ko,undefined);assert.deepEqual((await P(9,MAR,{dia:'2026-12-29',hora:9,o:1})).e,a9.e);
+  sq.exec("DELETE FROM bcm_tir;DELETE FROM bcm_gasto;DELETE FROM bcm_dia_resp WHERE dia='2026-12-29'");});
 
 test('la Comunidad de Madrid, abierta: quien no paga tiene Hoy, el ranking y la demo; Test y mazos, solo con lo suyo pagado',async()=>{
   const {TEMA_BCM,TEMA_PSI}=await import('../servidor/src/demo.js'),E=EXAMENES.bcm,T=Date.UTC(2027,0,4,11,30);assert.deepEqual(Object.keys(TEMA_BCM).sort(),[...E.TEMAS].sort());for(const [t,L] of Object.entries(TEMA_BCM)){assert.equal(new Set(L).size,10,t);assert.ok(L.every(id=>Math.floor(id/1000)-900===parseInt(t)),t);}

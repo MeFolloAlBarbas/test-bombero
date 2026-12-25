@@ -1341,7 +1341,7 @@ async function enablePush(silent){
     // El token solo se guarda si es nuevo, cambia de perfil o hace más de 7 días (antes, en cada visita).
     // 18/12: si este navegador tenía otro token (el de la dirección vieja, que trae la mudanza, o uno caducado), se apunta en «viejo»
     // y el envío lo borra: así nadie recibe cada aviso dos veces.
-    const tag=t+'|'+(PID||''),prev=(lsGet('push-tok')||'').split('#'),viejo=prev[0].split('|')[0];if(!silent||prev[0]!==tag||Date.now()-(+prev[1]||0)>7*864e5){await FS.fs.setDoc(FS.fs.doc(FS.db,'tokens',t),{pid:PID||'',actualizado:Date.now(),frec:lsGet('push-frec')||'h',...(viejo&&viejo!==t?{viejo}:{})});lsSet('push-tok',tag+'#'+Date.now());}
+    const opo=OPOID==='bcm'?'bcm':'',tag=t+'|'+(PID||'')+(opo&&'|'+opo),prev=(lsGet('push-tok')||'').split('#'),viejo=prev[0].split('|')[0];if(!silent||prev[0]!==tag||Date.now()-(+prev[1]||0)>7*864e5){await FS.fs.setDoc(FS.fs.doc(FS.db,'tokens',t),{pid:PID||'',actualizado:Date.now(),frec:lsGet('push-frec')||'h',opo,...(viejo&&viejo!==t?{viejo}:{})});lsSet('push-tok',tag+'#'+Date.now());}
     lsSet('push','1');return '';
   }catch(e){return 'No se ha podido activar los avisos. Inténtalo de nuevo.'}
 }
@@ -1892,6 +1892,7 @@ function pxRects(g,cm){let o='';g.forEach((r,y)=>{let x=0;while(x<r.length){cons
 
 // Comodines: los ganados salen de S.tir (resultado de cada día) y los gastados de S.gasto.
 function comCount(){
+  if(OPOID==='bcm')return {f50:0,esc:0,...HB.d?.com,chu:0};
   const e={f50:0,esc:0,chu:0};
   for(const k in S.tir||{}){const t=PREMIO[S.tir[k]];if(t)e[t]++}
   for(const id in S.gasto||{}){const t=S.gasto[id];if(t in e)e[t]--}
@@ -1902,6 +1903,8 @@ function gastar(id,t){S.gasto=S.gasto||{};if(S.gasto[id])return false;S.gasto[id
 
 // El resultado de cada día lo da el servidor (19/12; depende solo de la persona y la fecha): recargar no cambia nada.
 const diaApi=(ruta,datos)=>servidorApi('/dia'+ruta,datos,'El servidor no responde ahora.');
+// En la Comunidad de Madrid (25/12), la suya: la lleva entera el servidor (HB.d.tir y HB.d.com).
+function bcmTirada(){const {key,hour,min}=madrid();if(enBcmHoy()&&!HB.q&&HB.ok&&!invitado()&&HB.d.hoy===key&&'tir' in HB.d&&!HB.d.tir&&dow(key)!==0&&hour*60+min>=525&&!document.querySelector('dialog[open],.modal'))showMaquina()}
 function needTirada(){
   if(!PID||!NAME||!BANK.length||app.querySelector('.esq[data-k=hoy]'))return false;   // con la portada aún cargando, espera: «Protege tu perfil» va antes
   const {key,hour,min}=madrid();
@@ -1920,7 +1923,7 @@ function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 
 function showMaquina(){
   if(document.getElementById('maq'))return;
-  const {key}=madrid();
+  const {key}=madrid(),bcm=OPOID==='bcm';
   const ov=document.createElement('div');ov.id='maq';ov.className='maq-ov';
   ov.innerHTML=`<canvas role="img" aria-label="Tirada del día"></canvas><div class="pie"><p id="mres" role="status"></p><button id="mgo">Tirar</button><button id="msnd"></button></div>`;
   document.body.appendChild(ov);document.body.style.overflow='hidden';
@@ -1930,12 +1933,12 @@ function showMaquina(){
   b.onclick=async()=>{
     if(b.dataset.done){cerrarMaquina();return}
     b.disabled=true;vib(20);
-    let r;try{r=(await diaApi('/tirada',{})).r}catch(e){document.getElementById('mres').textContent=e.estado?e.message:'Sin conexión: inténtalo en un momento';b.disabled=false;return}
+    let r;try{const x=await diaApi('/tirada',bcm?{opo:'bcm'}:{});r=x.r;if(bcm&&HB.d){HB.d.tir=r;HB.d.com=x.com;bcmGuarda()}}catch(e){document.getElementById('mres').textContent=e.estado?e.message:'Sin conexión: inténtalo en un momento';b.disabled=false;return}
     SFX.lever();const gana=r!=='none';
     let fin;
     if(gana)fin=[r,r,r];
     else{do{fin=[0,1,2].map(()=>K[Math.floor(Math.random()*K.length)])}while(fin[0]===fin[1]&&fin[1]===fin[2])}
-    S.tir=Object.assign({},S.tir,{[key]:r});save();
+    if(!bcm){S.tir=Object.assign({},S.tir,{[key]:r});save()}
     const nombre=gana?NOMBRE_COM[PREMIO[r]]:'';
     try{await m.tirar(fin,nombre.toUpperCase())}catch(e){} // si el dibujo falla, el resultado se enseña igual
     if(gana){vib([80,60,80,60,250]);SFX.win()}else SFX.lose();
@@ -2034,9 +2037,9 @@ function avisoUnico(){
   if(!PID)return pushBox();
   const debe=impagoHasta();if(debe)return `<div class="av" style="padding-left:16px"><div>No hemos podido cobrar tu suscripción<small>${debe>Date.now()?`Cambia la tarjeta antes del ${new Date(debe).toLocaleDateString('es-ES',{day:'numeric',month:'long'})}`:'Cambia la tarjeta para volver a entrar'}</small></div><button type="button" class="lvis" id="bDebe">Cambiar</button></div>`;
   if(susAbierta()&&!esAdmin()&&lsGet('reserva').split('|')[0]===PID)return '<div class="av" style="padding-left:16px"><div>Ya puedes contratar<small>Nos pediste que te avisáramos</small></div><button type="button" class="lvis" id="bRes">Ver planes</button></div>';
-  const sab=SAB.length;
+  const sab=OPOID==='madrid'&&SAB.length;   // los Chulitos son del Ayuntamiento
   if(sab)return sabMsg();
-  if(LANZ.length)return lanzBar();
+  if(OPOID==='madrid'&&LANZ.length)return lanzBar();
   return instBox()||pushBox();
 }
 // Desde el 16/1/2027, un perfil sin proteger con Google no puede seguir (Pedro, 18/12: «Jueves 15 de enero» como último día). Las pruebas cambian la fecha con window.__PROT_HASTA.
@@ -2253,6 +2256,8 @@ function sugerir(){hoja('Sugerencias y errores',(el,d)=>{
   f.onsubmit=async e=>{e.preventDefault();const texto=a.value.trim();if(!texto||b.disabled)return;b.disabled=true;b.textContent='Enviando…';
     try{await servidorApi('/sugerencia',{texto,ctx:`Versión ${APPV} · ${innerWidth}×${innerHeight} · ${navigator.userAgent}`},'No se ha podido enviar. Inténtalo de nuevo.');sugTexto='';d.close();aviso('Enviado. ¡Gracias!',true)}
     catch(x){b.disabled=false;b.textContent='Enviar';const n=f.querySelector('.sus-nota');n.setAttribute('role','alert');n.textContent=x.message}}})}
+// Tu nota (17/12): con la cuenta del ranking (netas sobre las preguntas ya abiertas de la semana), para que el corte coincida.
+function notaHtml(w,max){if(!(w&&w.resp)||!max)return '';const v=Math.max(0,w.neta)/max*10,es=x=>x.toFixed(2).replace('.',',');return `<div class="minota"><div class="mb" aria-hidden="true"><i style="width:${Math.min(100,v*10)}%"></i><u></u></div><p><span>Tu nota de la semana<b>${es(v)}</b></span><span>Corte<b>${es(7)}</b></span></p></div>`}
 function home(){
   if(seMuda())return;   // al salir de la pregunta se llega aquí sin pasar por render
   if(invitado())return homeInvitado();
@@ -2270,7 +2275,7 @@ function home(){
   const w=weeks()[monday(key)];
   app.innerHTML=`<div id="homeW" style="display:flex;flex-direction:column"><div>
   ${cuentaHtml(key,hour,nxt,sun)}
-  ${(()=>{/* Tu nota (17/12): con la cuenta del ranking (netas sobre las preguntas ya abiertas de la semana), para que el corte coincida */const max=RANKING.maximo(monday(key));if(!(w&&w.resp)||!max)return '';const v=Math.max(0,w.neta)/max*10,es=x=>x.toFixed(2).replace('.',',');return `<div class="minota"><div class="mb" aria-hidden="true"><i style="width:${Math.min(100,v*10)}%"></i><u></u></div><p><span>Tu nota de la semana<b>${es(v)}</b></span><span>Corte<b>${es(7)}</b></span></p></div>`})()}
+  ${notaHtml(w,RANKING.maximo(monday(key)))}
   <div class="hoy-n"><a class="cambios" href="#manuales"><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small>${escena('temario')}</a>${openLinea(key)}${invLinea()}</div>
   <div id="hoyR">${repasoHoy(key)}</div>
   <div id="dsp"></div>
@@ -2378,7 +2383,7 @@ function monkeyVer(){
 const RKC='bm-rk-copia';
 // Mensajes entre participantes: charla.js se carga al conectar; sin sus reglas publicadas, el ranking se queda como siempre.
 let CHARLA=null;
-async function ponCharla(){if(CHARLA||!PID)return;try{const m=await import('./charla.js?v='+APPV);if(CHARLA)return;CHARLA=m.crear({nube:()=>FS,pid:PID,leer:lsGet,guardar:lsSet,aviso,cambia:()=>{if(location.hash==='#ranking'&&RK.docs.length)drawRanking()},kit:()=>import('./quikchat.js?v='+APPV)})}catch(e){}}
+async function ponCharla(){if(CHARLA||!PID)return;try{const m=await import('./charla.js?v='+APPV);if(CHARLA)return;CHARLA=m.crear({nube:()=>FS,pid:PID,leer:lsGet,guardar:lsSet,aviso,cambia:()=>{if(location.hash==='#ranking'&&RK.docs.length)drawRanking();else if(RKB.d&&location.hash==='#bcm/ranking')RKB.pinta?.()},kit:()=>import('./quikchat.js?v='+APPV)})}catch(e){}}
 let RK={unsub:null,docs:(()=>{try{const c=JSON.parse(localStorage.getItem(RKC)||'null');return c&&Array.isArray(c.L)?c.L:[]}catch(e){return []}})(),sel:null};
 function guardarCopiaRanking(L){try{localStorage.setItem(RKC,JSON.stringify({t:Date.now(),L}))}catch(e){}}
 function stopRanking(){if(RK.unsub){RK.unsub();RK.unsub=null}}
@@ -2638,7 +2643,7 @@ function openLinea(k){const f=Dia.proximoOpen(k),a=Dia.sabadoOpen(k),d=(Dia.pars
 // Invitaciones (Pedro, 23/12): quien traiga a más gente antes del primer Open gana un mes gratis. Cuenta y decide el servidor (servidor/src/invitar.js).
 // Quien llega con el enlace de alguien (?i=CÓDIGO) lo lleva apuntado hasta que crea su cuenta; quien ya tenía cuenta no cuenta.
 try{const i=new URLSearchParams(location.search).get('i');if(i!=null){if(/^[A-Z2-9]{7}$/.test(i)&&!lsGet('key'))lsSet('inv',i);window.history.replaceState(window.history.state,'',location.pathname+location.hash)}}catch(e){}
-const invFin=Date.parse(Dia.PRIMER_OPEN+'T10:00:00+01:00'),invHay=()=>OPOID==='madrid'&&Date.now()<invFin+7*864e5;   // cerrado, una semana más con el resultado
+const invFin=Date.parse(Dia.PRIMER_OPEN+'T10:00:00+01:00'),invHay=()=>(OPOID==='madrid'||OPOID==='bcm')&&Date.now()<invFin+7*864e5;   // cerrado, una semana más con el resultado
 const invDato=()=>{try{const d=JSON.parse(lsGet('inv-d'));return d&&d.pid===PID?d:null}catch(e){return null}};
 const invEnlace=()=>{const d=Date.now()<invFin&&invDato();return 'https://mefollolaviga.es/open'+(d?'?i='+d.codigo:'')};
 const traeInv=async()=>{const d={...await servidorApi('/invitar',null,'Las invitaciones no responden ahora.'),pid:PID,t:Date.now()};lsSet('inv-d',JSON.stringify(d));return d};
@@ -2935,7 +2940,7 @@ function tallyMarks(n){
   return `<span class="tally" role="img" aria-label="${n} semana${n===1?'':'s'} ganada${n===1?'':'s'}">${h}</span>`;
 }
 const CROWN='<svg class="cr" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 8.2 7.6 11 12 3.6 16.4 11l4.8-2.8L19 19H5L2.8 8.2z" fill="currentColor"/></svg>';
-// Hoy de la Comunidad de Madrid (Pedro, 24/12): la portada y la pregunta del Ayuntamiento, con 4 respuestas y sin comodines. Su día lo lleva entero el servidor
+// Hoy de la Comunidad de Madrid (Pedro, 24/12): la portada y la pregunta del Ayuntamiento, con 4 respuestas y sin Chulito. Su día lo lleva entero el servidor
 // (servidor/src/hoy-bcm.js) y nada va a S. HB.q: hay una pregunta abierta (HB.el, su pie) y lo que llegue por detrás no la quita.
 // Lo último que mandó se guarda («bcm-hoy», 24/12): al abrir se pinta sin esperar a la red. Con preguntas pendientes se espera a saber cuáles se han respondido en
 // otro dispositivo (HB.ok), 4 s como mucho, como en el Ayuntamiento (alDia).
@@ -2956,7 +2961,7 @@ const bcmQ=h=>HB.d.banco.find(q=>q.id===HB.d.ids[h-9]),bcmPend=()=>HOURS.filter(
 async function bcmHoy(sal){run=null;homeBtn.hidden=true;bcmCopia();if(HB.el?.isConnected&&!sal&&enBcmHoy())return;window.scrollTo(0,0);HB.q=false;
   const inv=invitado(),espera=()=>{if(!app.querySelector('.esq[data-k=hoy]'))app.innerHTML=esq('Cargando preguntas…','hoy')};
   // Si no ha cambiado nada, no se repinta.
-  const pinta=()=>{const f=JSON.stringify([{...HB.d,x:0},madrid().hour]);if(HB.f===f&&HB.vista?.isConnected)return;bcmPortada();HB.f=f;HB.vista=app.firstElementChild};
+  const pinta=()=>{const f=JSON.stringify([{...HB.d,x:0},madrid().hour,avisoUnico()]);if(HB.f===f&&HB.vista?.isConnected)return;bcmPortada();HB.f=f;HB.vista=app.firstElementChild;bcmTirada()};
   if(bcmVale()&&(HB.ok||!inv&&!bcmPend().length))pinta();else{espera();if(bcmVale())setTimeout(()=>{if(enBcmHoy()&&!HB.q&&bcmVale()&&app.querySelector('.esq[data-k=hoy]'))pinta()},4000)}
   if(!inv&&!FS?.bound){if(syncNote)falla('Hoy necesita conexión.');return}   // al terminar de conectar se vuelve a pintar esta pantalla
   if(HB.ok&&bcmVale()&&Date.now()-HB.t<3000)return;
@@ -2979,38 +2984,47 @@ function bcmPortadaInv(){const {key,hour}=madrid(),{e,ids,antes}=HB.d,P=antes?[]
   app.innerHTML=`${antes?du:''}<div class="iv">${antes?'':`<p class="iv-n"><b>${hs.filter(h=>cl(h)==='ok').length}</b> de ${hs.length}</p><div class="tiraw"><ol class="tira" style="--n:12" aria-label="Preguntas de hoy">${HOURS.map(h=>`<li class="${e[h]?cl(h):h===HOURS.find(x=>x>hour)?'sig':'fu'}">${e[h]?`<button type="button" data-h="${h}" aria-label="Pregunta de las ${h}:00"><i></i></button>`:'<i></i>'}${h}</li>`).join('')}</ol></div>`}<h2>${antes?'Entra y sigue con las preguntas de hoy':'Entra y cuentan para el ranking'}</h2>${botonGoogle()}${GARANTIA}</div>${antes?'':du}<div class="hoy-n">${testCarta()}</div>`;
   app.querySelectorAll('.tira [data-h]').forEach(b=>b.onclick=()=>bcmVer(+b.dataset.h));const b=document.getElementById('gIn');b.onclick=()=>pulsaGoogle(b,aviso);if(lsGet(dueloClave()))ponDuelo()}   // solo si ha hecho la demo
 function bcmPortada(){if(invitado())return bcmPortadaInv();const {key,hour}=madrid(),{ids,e}=HB.d,P=bcmPend(),n=P.length,du=`<div id="hoyR">${DUELOS[dueloClave()]?.tarjeta()||''}</div>`;HB.q=false;
-  if(n){app.innerHTML=`<div class="start"><p>Tienes <b>${n} pregunta${n>1?'s':''}</b> pendiente${n>1?'s':''}</p><button class="go go2" id="bGo">Comenzar</button></div>${du}${SUGERIR}`;document.getElementById('bGo').onclick=()=>bcmPregunta(P[0])}
+  if(n){app.innerHTML=`<div class="start"><p>Tienes <b>${n} pregunta${n>1?'s':''}</b> pendiente${n>1?'s':''}</p><button class="go go2" id="bGo">Comenzar</button></div>${du}${avisoUnico()}${SUGERIR}`;bindPush();document.getElementById('bGo').onclick=()=>bcmPregunta(P[0])}
   else{const nxt=ids.length?HOURS.find(h=>h>hour):0;CDF=nxt?parse(key)+nxt*36e5:proxMs(key,hour,0,dow(key)===0);const r=CDF-madridMs();
     app.innerHTML=`<div id="homeW" style="display:flex;flex-direction:column"><div><div class="cd"><p>Próxima pregunta en</p><b id="cdN" class="${r>=36e5?'lg':''}" role="timer">${fmtCuenta(r)}</b></div>${ids.length?`<div class="tiraw"><ol class="tira" style="--n:12" aria-label="Preguntas de hoy">${HOURS.map(h=>{const q=e[h]&&bcmQ(h);
-      return `<li class="${q?Dia.resultado(e[h],q).clase:h===nxt?'sig':'fu'}">${q?`<button type="button" data-h="${h}" aria-label="Pregunta de las ${h}:00"><i></i></button>`:'<i></i>'}${h}</li>`}).join('')}</ol></div>`:''}<div class="hoy-n"><a class="cambios" href="#bcm/manuales" style="grid-column:1/-1"><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small>${escena('temario')}</a></div>${du}${SUGERIR}</div></div>`;
+      return `<li class="${q?Dia.resultado(e[h],q).clase:h===nxt?'sig':'fu'}">${q?`<button type="button" data-h="${h}" aria-label="Pregunta de las ${h}:00"><i></i></button>`:'<i></i>'}${h}</li>`}).join('')}</ol></div>`:''}${notaHtml(HB.d.sem,HB.d.sem?.max)}<div class="hoy-n"><a class="cambios" href="#bcm/manuales" style="grid-column:1/-1"><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small>${escena('temario')}</a>${invLinea()}</div>${du}${avisoUnico()}${SUGERIR}</div></div>`;
+    bindPush();{const b=document.getElementById('bInv');if(b)ataInv(b);miraInv()}
     app.querySelectorAll('.tira [data-h]').forEach(b=>b.onclick=()=>bcmVer(+b.dataset.h));cuentaTick();encajarHome()}
   document.getElementById('bSug').onclick=sugerir;ponDuelo()}
-function bcmVer(h){const q=bcmQ(h),{a}=HB.d.e[h];hoja(`Pregunta de las ${h}:00`,el=>{el.innerHTML=`<p class="meta">${h}:00 · ${esc(q.t)}</p><p class="enun">${esc(q.q)}</p><div style="display:grid;gap:8px;margin-bottom:12px">${q.o.map((t,o)=>`<div class="op rv ${o===q.c?'okc':o===a?'koc':''}" data-o="${o}"><span class="ot">${esc(t)}${o===a?tuError(q,o):''}</span></div>`).join('')}</div>${a===null?'<p class="note">La dejaste en blanco.</p>':''}${explCorta(q,a,true)}`;pintaVotos(el.querySelectorAll('.op.rv'),q.votos)})}
+function bcmVer(h){const q=bcmQ(h),e=HB.d.e[h],a=e.wa??e.a;hoja(`Pregunta de las ${h}:00`,el=>{el.innerHTML=`<p class="meta">${h}:00 · ${esc(q.t)}</p><p class="enun">${esc(q.q)}</p><div style="display:grid;gap:8px;margin-bottom:12px">${q.o.map((t,o)=>`<div class="op rv ${o===q.c?'okc':o===a?'koc':''}" data-o="${o}"><span class="ot">${esc(t)}${o===a?tuError(q,o):''}</span></div>`).join('')}</div>${a===null?'<p class="note">La dejaste en blanco.</p>':e.wa!=null?'<p class="note">Te salvó el escudo.</p>':''}${explCorta(q,a,true)}`;pintaVotos(el.querySelectorAll('.op.rv'),q.votos)})}
 function bcmPregunta(h){const q=bcmQ(h),{hoy}=HB.d,inv=invitado(),van=Object.keys(HB.d.e).length,hay=van+bcmPend().length;HB.q=true;window.scrollTo(0,0);
   app.innerHTML=`${inv?`<p class="iv-l">${van?`${van+1} de ${hay}`:`Tienes <b>${hay===1?'1 pregunta':hay+' preguntas'}</b>, sin cuenta`}</p>`:''}<div class="qhead2"><p class="meta">${esc(q.t)}</p>${notaBtn(q)}</div><p class="enun">${esc(q.q)}</p>
-  <div id="ops">${barajaFija([0,1,2,3],q.id+'|'+PIDT()).map((o,k)=>opDesc(q.id+'-'+o,q.o[o],`<button class="op${DESC.has(q.id+'-'+o)?' des':''}" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="sr">${L[k]}. </span><span class="ot">${esc(q.o[o])}</span></button>`,L[k])).join('')}</div>
+  <div id="avq"></div><div id="ops">${barajaFija([0,1,2,3],q.id+'|'+PIDT()).map((o,k)=>opDesc(q.id+'-'+o,q.o[o],`<button class="op${DESC.has(q.id+'-'+o)?' des':''}" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="sr">${L[k]}. </span><span class="ot">${esc(q.o[o])}</span></button>`,L[k])).join('')}</div>
   <div id="after"></div><div class="nav" id="nav"><button class="btn sec" id="blank">Dejar en blanco</button></div>`;
   app.inert=true;setTimeout(()=>{app.inert=false},500);   // como en show(): un segundo toque no puede caer en una opción
   const nav=HB.el=document.getElementById('nav'),bs=[...app.querySelectorAll('#ops .op,#blank')],sigue=()=>nav.isConnected&&enBcmHoy();
-  bs.forEach(b=>b.onclick=async()=>{const o=b.id?null:+b.dataset.o;let x;bs.forEach(z=>z.disabled=true);b.classList.add('va');
+  // Escudo y 50/50, uno por pregunta. Los gasta el servidor.
+  const usado=()=>{const g=HB.d.gasto?.[h];if(g?.t==='esc')document.getElementById('avq').innerHTML=avCom('manc','<b>Escudo activado</b>','Si fallas, cuenta como en blanco');for(const v of g?.x||[])app.querySelector(`#ops .op[data-o="${v}"]`)?.classList.add('tach');return !!g};
+  if(!inv&&!usado()){nav.insertAdjacentHTML('afterend',comIcons(['f50','esc']));bindIcons(async t=>{if(bindIcons.va||bs[0].disabled)return;bindIcons.va=1;
+    try{const x=await diaApi('/comodin',{opo:'bcm',dia:hoy,hora:h,t});if(HB.d?.hoy===hoy){HB.d.gasto={...HB.d.gasto,[h]:{t:x.t,x:x.x}};HB.d.com=x.com;bcmGuarda();if(sigue()){usado();document.getElementById('cw')?.remove()}}}
+    catch(e){aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento')}bindIcons.va=0})}
+  bs.forEach(b=>b.onclick=async()=>{const o=b.id?null:+b.dataset.o;let x;if(bindIcons.va)return;bs.forEach(z=>z.disabled=true);b.classList.add('va');
     try{x=inv?bcmApunta(h,q,o):await diaApi('/responder',{opo:'bcm',dia:hoy,hora:h,id:q.id,o})}
     catch(e){if(!sigue())return;b.classList.remove('va');bs.forEach(z=>z.disabled=false);aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento');if(e.estado===409)bcmHoy(true);return}
-    b.classList.remove('va');if(HB.d?.hoy===hoy){HB.d.e[h]=x.e;HB.d.banco=HB.d.banco.map(z=>z.id===q.id?x.q:z);bcmGuarda()}
+    b.classList.remove('va');if(HB.d?.hoy===hoy){HB.d.e[h]=x.e;HB.d.banco=HB.d.banco.map(z=>z.id===q.id?x.q:z);if(x.sem)HB.d.sem=x.sem;bcmGuarda()}
     if(!sigue())return;if(x.ya){aviso('Ya la respondiste en otro dispositivo');bcmPortada();return}
-    const s=x.q,ok=o===s.c;
+    const s=x.q,ok=o===s.c,salva=x.e.wa!=null;document.getElementById('cw')?.remove();
     app.querySelectorAll('#ops .op').forEach(z=>{const v=+z.dataset.o;if(v===s.c)paint(z,'ok');else if(v===o){paint(z,'ko');z.querySelector('.ot').insertAdjacentHTML('beforeend',tuError(s,o))}else z.style.setProperty('opacity','0.5','important')});pintaVotos(app.querySelectorAll('#ops .op'),s.votos);bcmPon(x.x,app.querySelector('#ops .okc'));
-    document.getElementById('after').innerHTML=`<p class="res" role="status" style="color:var(${o===null?'--mut':ok?'--okt':'--kot'});margin-bottom:14px">${o===null?'0 netas':ok?'+1 neta':'−0,33 netas'}</p>${explCorta(s,o)}`;
+    document.getElementById('after').innerHTML=`<p class="res" role="status" style="color:var(${o===null||salva?'--mut':ok?'--okt':'--kot'});margin-bottom:14px">${salva?'Escudo: 0 netas':o===null?'0 netas':ok?'+1 neta':'−0,33 netas'}</p>${explCorta(s,o)}`;
     const P=bcmPend();nav.innerHTML=`<button class="btn">${P.length?'Siguiente pregunta':inv?'Ver resultado':'Continuar'}</button>`;nav.firstChild.onclick=()=>P.length?bcmPregunta(P[0]):bcmPortada()})}
 // Ranking de la Comunidad de Madrid (23/12): el suyo, con lo que hace cada uno en su Hoy y en su Test esta semana. Lo suma el servidor; aquí solo se ordena y se pinta.
 // Como en el del Ayuntamiento, se pinta al momento con lo último que se vio («bcm-rk») y se pone al día al llegar.
-const RKB={d:null,pid:'',t:0,html:'',el:null};
+const RKB={d:null,pid:'',t:0,html:'',el:null,pinta:null};
 async function bcmRanking(){run=null;homeBtn.hidden=true;if(!RKB.el?.isConnected)window.scrollTo(0,0);const yo=PIDT();if(RKB.pid!==yo){Object.assign(RKB,{d:null,pid:yo,t:0});try{const c=JSON.parse(lsGet('bcm-rk'));if(c.pid===yo)RKB.d=c.d}catch(e){}}
   if(RKB.d&&RKB.d.sem!==monday(madrid().key))RKB.d=null;   // la de la semana pasada no se enseña
-  const aqui=()=>location.hash==='#bcm/ranking'&&RKB.pid===PIDT(),pinta=()=>{if(!aqui())return;const {sem,filas}=RKB.d,R=RANKING.filas(filas,sem),{corona}=RANKING.victorias(filas),X=new Map(filas.map(f=>[f.id,f.x||0]));
+  const aqui=()=>location.hash==='#bcm/ranking'&&RKB.pid===PIDT(),pinta=()=>{if(!aqui())return;const {sem,filas}=RKB.d,R=RANKING.filas(filas,sem),{corona}=RANKING.victorias(filas),X=new Map(filas.map(f=>[f.id,f.x||0])),msj=CHARLA?.activa()?CHARLA:null,en=new Set(R.map(r=>r.id)),nm=(id,n)=>msj&&id!==yo?`<button type="button" class="nm ab" data-m="${esc(id)}" aria-expanded="false">${esc(n)}</button>${msj.bocadillo(id)}`:`<span class="nm">${esc(n)}</span>`;
+    // Quien ha escrito y no está en la tabla, debajo, como en el del Ayuntamiento.
+    const fuera=msj?msj.otros().filter(id=>!en.has(id)).map(id=>({id,n:(filas.find(f=>f.id===id)||RK.docs.find(f=>f.id===id))?.n||'Participante'})):[],nombre=new Map([...R,...fuera].map(r=>[r.id,r.n]));
     const html=`<div class="rkf"><h2 class="sr">Ranking semanal</h2>${R.length?'<div class="hd"><span></span><span></span><span>NETAS</span><span>RESP.</span></div>':''}
-  ${R.map((r,i)=>`<div class="r${i?'':' lead'}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===yo?' yo':''}${corona.has(r.id)?' crowned':''}"><span class="p"><b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n)}<b class="lv"><span class="sr">Nivel </span>${Cartas.nivel(X.get(r.id)).n}</b><span class="nm">${esc(r.n)}</span></span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp}</span></div>`).join('')||'<p class="empty">Todavía nadie ha respondido esta semana.</p>'}
-  </div><p class="note" style="text-align:center;margin-top:16px">Cuenta lo que haces en Hoy y en Test. Repetir una pregunta que ya acertaste no suma hasta pasados 21 días.</p>`;
-    if(RKB.html===html&&RKB.el?.isConnected)return;RKB.html=html;RK.clave='';app.innerHTML=html;RKB.el=app.firstElementChild};
+  ${R.map((r,i)=>`<div class="r${i?'':' lead'}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===yo?' yo':''}${corona.has(r.id)?' crowned':''}"><span class="p"><b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n)}<b class="lv"><span class="sr">Nivel </span>${Cartas.nivel(X.get(r.id)).n}</b>${nm(r.id,r.n)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp}</span></div>`).join('')||'<p class="empty">Todavía nadie ha respondido esta semana.</p>'}
+  ${fuera.length?`<div class="fu">${fuera.map(r=>`<div class="r"><span></span><span class="n ncell"><span class="nl">${cara(r.id,r.n)}${nm(r.id,r.n)}</span></span></div>`).join('')}</div>`:''}</div><p class="note" style="text-align:center;margin-top:16px">Cuenta lo que haces en Hoy y en Test. Repetir una pregunta que ya acertaste no suma hasta pasados 21 días.</p>`;
+    if(RKB.html===html&&RKB.el?.isConnected)return;RKB.html=html;RK.clave='';CHARLA?.guarda();app.innerHTML=html;RKB.el=app.firstElementChild;
+    app.querySelectorAll('.rkf .ab').forEach(b=>b.onclick=()=>CHARLA.abre(b.dataset.m,nombre.get(b.dataset.m)));app.querySelectorAll('.rkf .ab+.bo').forEach(bo=>bo.onclick=()=>bo.previousElementSibling.click());CHARLA?.coloca()};RKB.pinta=pinta;
   if(RKB.d)pinta();else app.innerHTML=esq('Cargando ranking…','rk');
   if(!FS?.bound){if(syncNote&&!RKB.d)falla('El ranking necesita conexión con la base de datos.');return}   // al terminar de conectar se vuelve a pintar esta pantalla
   if(RKB.d&&Date.now()-RKB.t<3000)return;   // recién traído al conectar

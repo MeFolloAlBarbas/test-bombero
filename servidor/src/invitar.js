@@ -10,7 +10,7 @@ export const fin = () => hora(Dia.PRIMER_OPEN, Dia.OPEN.abre);   // función: op
 const nuevoCodigo = () => [...crypto.getRandomValues(new Uint8Array(7))].map(x => ABC[x % 32]).join('');
 
 // Apunta en ok cuándo respondió por primera vez cada invitado que faltaba. Los ya apuntados no se vuelven a leer.
-const alDia = db => db.prepare('UPDATE invitados SET ok = (SELECT MIN(t) FROM dia_resp WHERE pid = invitados.pid) WHERE ok IS NULL AND EXISTS (SELECT 1 FROM dia_resp WHERE pid = invitados.pid)').run();
+const alDia = db => Promise.all(['dia_resp', 'bcm_dia_resp'].map(t => db.prepare(`UPDATE invitados SET ok = (SELECT MIN(t) FROM ${t} WHERE pid = invitados.pid) WHERE ok IS NULL AND EXISTS (SELECT 1 FROM ${t} WHERE pid = invitados.pid)`).run()));   // vale cualquiera de las dos oposiciones
 // De más a menos; a igualdad, quien llegó antes a esa cifra. El dueño no compite. Se guarda un minuto en memoria.
 let guardada = {};
 async function tabla(db, ahora) {
@@ -33,7 +33,7 @@ export async function atenderInvitar(req, env, { ahora, responder }) {
       if (!de || de === y.pid) throw new Fallo(400, 'Esa invitación no vale.');
       if ((await doc(`duenos/${y.pid}`, y.sesion))?.uid !== y.uid) throw new Fallo(403, 'Solo cuentan las cuentas de Google.');
       // Cuenta nueva: nada respondido hace más de un día (si el registro no llegó a la primera, se reintenta al volver a abrir la web).
-      if (await db.prepare('SELECT 1 AS si FROM dia_resp WHERE pid = ?1 AND t < ?2 LIMIT 1').bind(y.pid, ahora - 864e5).first()) throw new Fallo(409, 'Esa cuenta ya existía.');
+      if (await db.prepare('SELECT 1 AS si FROM dia_resp WHERE pid = ?1 AND t < ?2 UNION ALL SELECT 1 FROM bcm_dia_resp WHERE pid = ?1 AND t < ?2 LIMIT 1').bind(y.pid, ahora - 864e5).first()) throw new Fallo(409, 'Esa cuenta ya existía.');
       await db.prepare('INSERT INTO invitados (pid, de, t) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING').bind(y.pid, de, ahora).run();
       return responder({ ok: true });
     }
@@ -42,7 +42,7 @@ export async function atenderInvitar(req, env, { ahora, responder }) {
     if (ruta === '/lista') {
       if (!await esDueno(db, y)) throw new Fallo(403, 'Solo para el administrador.');
       await alDia(db);
-      const r = (await db.prepare(`SELECT i.de, i.t, i.ok, (SELECT COUNT(*) FROM dia_resp WHERE pid = i.pid) AS resp, (SELECT nombre FROM com_gente WHERE pid = i.pid ORDER BY t DESC LIMIT 1) AS nombre,
+      const r = (await db.prepare(`SELECT i.de, i.t, i.ok, (SELECT COUNT(*) FROM dia_resp WHERE pid = i.pid) + (SELECT COUNT(*) FROM bcm_dia_resp WHERE pid = i.pid) AS resp, (SELECT nombre FROM com_gente WHERE pid = i.pid ORDER BY t DESC LIMIT 1) AS nombre,
         (SELECT nombre FROM com_gente WHERE pid = i.de ORDER BY t DESC LIMIT 1) AS quien FROM invitados i ORDER BY i.t`).all()).results, orden = (await tabla(db, ahora)).map(x => x.de), G = new Map();
       for (const x of r) { if (!G.has(x.de)) G.set(x.de, { nombre: x.quien || 'Sin nombre', n: 0, gente: [] }); const g = G.get(x.de), cuenta = x.ok != null && x.ok < fin(); g.n += cuenta; g.gente.push({ nombre: x.nombre || 'Sin nombre', t: x.t, resp: x.resp, cuenta }); }
       const lugar = de => (orden.indexOf(de) + 1) || 1e9;

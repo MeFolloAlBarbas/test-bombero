@@ -84,7 +84,11 @@ CREATE TABLE IF NOT EXISTS dia_nuevo (pid TEXT PRIMARY KEY, dia TEXT NOT NULL);
 -- «Hoy» de la Comunidad de Madrid (24/12/2026, servidor/src/hoy-bcm.js): las 12 de cada día, las respuestas (ok: 1, 0 o null si fue en blanco) y el primer día de cada persona.
 CREATE TABLE IF NOT EXISTS bcm_plan (fecha TEXT PRIMARY KEY, ids TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS bcm_dia_resp (dia TEXT NOT NULL, pid TEXT NOT NULL, hora INTEGER NOT NULL, id INTEGER NOT NULL, a INTEGER, ok INTEGER, t INTEGER NOT NULL, PRIMARY KEY (dia, pid, hora));
+CREATE INDEX IF NOT EXISTS bcm_dia_resp_pid ON bcm_dia_resp (pid);   -- invitaciones: ¿ha respondido alguna?
 CREATE TABLE IF NOT EXISTS bcm_dia_nuevo (pid TEXT PRIMARY KEY, dia TEXT NOT NULL);
+-- Su tirada y sus comodines (25/12/2026), aparte de los del Ayuntamiento. x: las tachadas del 50/50 o, con escudo, la opción fallada que ha salvado.
+CREATE TABLE IF NOT EXISTS bcm_tir (pid TEXT NOT NULL, dia TEXT NOT NULL, r TEXT NOT NULL, PRIMARY KEY (pid, dia));
+CREATE TABLE IF NOT EXISTS bcm_gasto (pid TEXT NOT NULL, dia TEXT NOT NULL, hora INTEGER NOT NULL, t TEXT NOT NULL, x TEXT, PRIMARY KEY (pid, dia, hora));
 -- Cuántos han marcado cada opción de cada pregunta de ese «Hoy», para los porcentajes. Sin saber quién.
 CREATE TABLE IF NOT EXISTS bcm_dia_conteo (id INTEGER PRIMARY KEY, o0 INTEGER NOT NULL DEFAULT 0, o1 INTEGER NOT NULL DEFAULT 0, o2 INTEGER NOT NULL DEFAULT 0, o3 INTEGER NOT NULL DEFAULT 0);
 -- Puntos de cada persona en la Comunidad de Madrid, para su nivel (24/12/2026, servidor/src/nivel.js). sem: la última semana en que publicó.
