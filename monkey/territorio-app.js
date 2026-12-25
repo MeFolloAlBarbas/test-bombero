@@ -154,7 +154,7 @@ export function crearTarjetas(pkg){
       const ant=i>0?partes[i-1].items.at(-1):null,sig=i<partes.length-1?partes[i+1].items[0]:null;
       const nomTramo=partes.length>1?` (${i+1} de ${partes.length})`:'';
       t({id:`rio-mun:${r.id}${partes.length>1?':'+(i+1):''}`,nivel:3,modo:'pregunta',ent:r.id,comarcas:p.comarcas,
-        pregunta:`${r.nombre}${nomTramo}: ¿por dónde pasa, en orden?`,
+        pregunta:`${r.nombre}${nomTramo}: ${p.items.length>1?'¿por dónde pasa, en orden?':'¿por qué municipio pasa?'}`,
         contexto:[ant&&`Viene de ${ix.nom(ant.mun)}`,sig&&`sigue hacia ${ix.nom(sig.mun)}`].filter(Boolean).join(' y ')||'',
         r:[{k:'ruta',items:p.items},...(i===partes.length-1&&r.fuera?.length?[{k:'nota',v:`Fuera de la provincia: ${lista(r.fuera)}.`}]:[]),...(r.nota&&dondeNota(r,partes,ix.nom)===i?[{k:'nota',v:r.nota}]:[])],
         resaltar:[r.id,...p.items.map(x=>x.mun)],multi:p.items.length});
@@ -217,7 +217,7 @@ export function crearTarjetas(pkg){
     if(rec.length>1){const partes=trocear(v.recorrido.filter(x=>x.mun),ix.munCom);
       partes.forEach((p,i)=>{const ant=i>0?partes[i-1].items.at(-1):null,sig=i<partes.length-1?partes[i+1].items[0]:null;
         t({id:`via-rec:${v.id}${partes.length>1?':'+(i+1):''}`,nivel:5,modo:'pregunta',ent:v.id,comarcas:p.comarcas,
-          pregunta:`${v.nombre}${partes.length>1?` (${i+1} de ${partes.length})`:''}: ¿por dónde pasa, en orden?`,
+          pregunta:`${v.nombre}${partes.length>1?` (${i+1} de ${partes.length})`:''}: ${p.items.length>1?'¿por dónde pasa, en orden?':'¿por qué municipio pasa?'}`,
           contexto:[v.sentido&&`Sentido: ${v.sentido.charAt(0).toLowerCase()+v.sentido.slice(1)}`,ant&&`viene de ${ix.nom(ant.mun)}`,sig&&`sigue hacia ${ix.nom(sig.mun)}`].filter(Boolean).join(' · '),
           r:[{k:'ruta',items:p.items},...(i===partes.length-1&&v.fuera?.length?[{k:'nota',v:lista(v.fuera)+'.'}]:[]),...(p.items.some(x=>x.marca)?[{k:'nota',v:'* En rojo y con asterisco en el mapa del temario.'}]:[])],
           resaltar:[v.id,...p.items.map(x=>x.mun)],multi:p.items.length})});
@@ -244,7 +244,8 @@ export function aciertoMapa(tarjeta,idPulsado){return !!idPulsado&&(tarjeta.ok||
 export function enMapa(t,by,hay=()=>true){
   if(!t||t.modo!=='pregunta')return t;
   const tipo=t.id.split(':')[0],R=t.resaltar||[];
-  const id={'emb-mun':R[1],'emb-rio':R[1],'pic-sie':R[0],'arr-des':R.length===1?R[0]:null,'rio-emb':R.length===2&&t.r[0].items?.length===1?R[1]:null}[tipo],e=id&&by.get(id);
+  const solo=(tipo==='rio-mun'||tipo==='via-rec')&&t.r[0].items.length===1?t.r[0].items[0].mun:null;
+  const id=solo||{'emb-mun':R[1],'emb-rio':R[1],'pic-sie':R[0],'arr-des':R.length===1?R[0]:null,'rio-emb':R.length===2&&t.r[0].items?.length===1?R[1]:null}[tipo],e=id&&by.get(id);
   if(!e||!['comarca','municipio','rio','embalse','sierra'].includes(e.cat)||!hay(id))return t;
   return {...t,modo:'mapa',capa:e.cat,ok:e.cat==='comarca'?e.municipios:[id],marca:[id],nota:(t.r||[]).filter(b=>b.k==='nota').map(b=>b.v).join(' ')};
 }
@@ -921,9 +922,14 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
   function loTocado(t,e,capa){const id=x=>x?.closest?.('[data-id]')?.dataset.id,vale=i=>i&&ix.by.get(i)?.cat===CAT[capa];let i=id(t);if(vale(i))return i;
     if(capa==='municipio'||capa==='comarca')return null;
     for(const r of [8,16,24])for(let k=0;k<8;k++){i=id(document.elementFromPoint(e.clientX+r*Math.cos(k*Math.PI/4),e.clientY+r*Math.sin(k*Math.PI/4)));if(vale(i))return i}return null}
-  // Con el dedo, un municipio de pocos píxeles no se acierta: el primer toque acerca y el segundo contesta.
-  function demasiadoPequeno(id,e){if(e.pointerType!=='touch')return false;const b=cajaDe1(id),px=vb.w/svg.clientWidth,lado=Math.sqrt(b.width*b.height)/px;if(lado>=22)return false;
-    if(!ui.vbAntes)ui.vbAntes={...vb};const [x,y]=aUsuario(e.clientX,e.clientY);zoom(Math.max(2,Math.min(5,52/lado)),x,y,300);return true}
+  // Con el dedo, 151 de los 204 municipios son demasiado pequeños en el mapa entero: el primer toque abre su comarca, con el
+  // mismo encuadre con que se aprendió, y el segundo contesta. Tocar fuera abre la otra comarca: equivocarse aquí no cuenta.
+  function demasiadoPequeno(id,e){if(e.pointerType!=='touch')return false;const b=cajaDe1(id),lado=Math.sqrt(b.width*b.height)*svg.clientWidth/vb.w;if(lado>=30)return false;
+    const com=ix.by.get(ix.munCom.get(id)),v=encajarVista(cajaDe(com.municipios),{...opVista(),margen:.12}),abre=com.municipios.length>1&&(v.w<vb.w*.8||!!ui.abierta&&ui.abierta!==com.id);
+    if(!abre&&lado>=22)return false;
+    if(!ui.vbAntes)ui.vbAntes={...destino()};
+    if(abre){ui.abierta=com.id;volar(v,320);return true}
+    const [x,y]=aUsuario(e.clientX,e.clientY);zoom(Math.max(2,Math.min(5,52/lado)),x,y,300);return true}
   function toque(t,e){
     if(ui.paseo){andar(1);return}
     if(ui.modo==='serie'){tocarEnSerie(t,e);return}
@@ -1005,26 +1011,31 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
   const limiteNuevas=()=>{const n=Number(S.config?.nuevas);return Number.isFinite(n)&&n>0?n:NUEVAS_POR_DIA};
   function cargar(excluir=null){
     const r=siguiente(tarjetas,S,{nivel:ui.nivel,comarca:ui.comarca,excluir,limite:limiteNuevas(),lecciones});
-    ui.actual=enMapa(r.tarjeta,ix.by,id=>!!piezas(id).length);const c0=S.cartas[ui.actual?.id];ui.ayuda=conAyuda(c0);if(ui.ayuda)ui.actual=comarcaEnOpciones(altitudEnOpciones(ui.actual,ix.by,pkg.picos));const rec=recorridoDe(ui.actual,id=>!!piezas(id).length);ui.paso=rec&&(rec.orden||ui.ayuda)?{...rec,i:0,intento:0,fallos:0,...(rec.orden?(ui.ayuda?{cad:true,i:ui.actual.id.startsWith('arr-des:')?0:1}:{}):{elige:crearSerie([...rec.ids,...cercanos(rec.ids,3)]).cola})}:ui.ayuda?pasosConNombres(ui.actual):null;
-    ui.previo=!!(rec?.orden&&!c0);ui.sugerida=null;ui.tipo=r.tipo;ui.leccion=r.leccion||null;ui.fase='pregunta';ui.pulsado=null;ui.resultado=null;ui.elegida=null;
+    ui.actual=enMapa(r.tarjeta,ix.by,id=>!!piezas(id).length);const c0=S.cartas[ui.actual?.id];ui.ayuda=conAyuda(c0);if(ui.ayuda)ui.actual=altitudEnOpciones(ui.actual,ix.by,pkg.picos);ui.actual=comarcaEnOpciones(ui.actual);const rec=recorridoDe(ui.actual,id=>!!piezas(id).length),mas=k=>ui.ayuda?3:Math.max(3,Math.min(6,12-k));ui.paso=rec?{...rec,i:0,intento:0,fallos:0,...(rec.orden?(ui.ayuda?{cad:true,i:ui.actual.id.startsWith('arr-des:')?0:1}:{}):{elige:crearSerie([...rec.ids,...cercanos(rec.ids,mas(rec.ids.length))]).cola})}:pasosConNombres(ui.actual,mas);
+    ui.abierta=null;ui.previo=!!(rec?.orden&&!c0);ui.sugerida=null;ui.tipo=r.tipo;ui.leccion=r.leccion||null;ui.fase='pregunta';ui.pulsado=null;ui.resultado=null;ui.elegida=null;
     ponCapa();
   }
   // Lo que no está dibujado en el mapa también se pregunta con opciones: los nudos de una carretera, en cadena («En Ocaña, ¿con qué enlaza?»);
   // los picos de una sierra, de más alto a más bajo; las lagunas de un municipio y los afluentes de un río, entre otros de verdad.
-  function pasosConNombres(t){
+  function pasosConNombres(t,mas=()=>3){
     if(!t)return null;const [tipo,ent,n]=t.id.split(':'),k=(Number(n)||1)-1,base={i:0,intento:0,fallos:0};
     if(tipo==='via-nud'){const ns=ix.by.get(ent).nudos.map(id=>ix.by.get(id)).filter(Boolean).slice(k*6,k*6+6);
       return ns.length>1?{...base,orden:true,cad:true,ids:ns.map(x=>x.id),et:new Map(ns.map(x=>[x.id,x.enlace.join(' / ')])),bolsa:pkg.nudos.map(x=>x.enlace.join(' / ')),dice:i=>`En <b>${esc(ns[i].lugar)}</b>, ¿con qué enlaza?`,donde:i=>ns[i].municipios}:null}
     if(tipo==='sie-pic'){const ps=pkg.picos.filter(p=>p.sierra===ent).sort((a,b)=>b.altitud-a.altitud),tr=ps.slice(k*5,k*5+5),ant=i=>ps[k*5+i-1];
       return {...base,orden:true,cad:true,capa:'sierra',ids:tr.map(p=>p.id),et:new Map(tr.map(p=>[p.id,p.nombre])),bolsa:pkg.picos.filter(p=>p.sierra!==ent).map(p=>p.nombre),dice:i=>ant(i)?`Después de <b>${esc(ant(i).nombre)}</b>, ${ant(i).altitud} m`:ps.length>1?'El más alto':'Su único pico',donde:i=>[ent,...tr.slice(0,i).flatMap(p=>p.municipios)]}}
-    if(tipo==='mun-lag'){const ids=t.r[0].items,c=ix.munCom.get(ent),otras=pkg.lagunas.filter(l=>!ids.includes(l.id)).sort((a,b)=>(ix.munCom.get(b.municipio)===c)-(ix.munCom.get(a.municipio)===c)).slice(0,3).map(l=>l.id);
+    if(tipo==='mun-lag'){const ids=t.r[0].items,c=ix.munCom.get(ent),otras=pkg.lagunas.filter(l=>!ids.includes(l.id)).sort((a,b)=>(ix.munCom.get(b.municipio)===c)-(ix.munCom.get(a.municipio)===c)).slice(0,mas(ids.length)).map(l=>l.id);
       return {...base,orden:false,ids,elige:crearSerie([...ids,...otras]).cola}}
+    // alguna carretera o algún embalse sin dibujar: por su nombre
+    if(tipo==='mun-via'){const ids=t.resaltar.slice(1),otras=crearSerie(pkg.carreteras.map(v=>v.id).filter(v=>!ids.includes(v))).cola.slice(0,mas(ids.length));return {...base,orden:false,ids,elige:crearSerie([...ids,...otras]).cola}}
+    if(tipo==='rio-emb'){const noms=t.r[0].items,otros=crearSerie(pkg.rios.flatMap(x=>x.embalses_txt||[]).filter(x=>!noms.includes(x))).cola.slice(0,mas(noms.length)),k=x=>'o:'+x;return {...base,orden:false,ids:noms.map(k),et:new Map([...noms,...otros].map(x=>[k(x),x])),elige:crearSerie([...noms,...otros].map(k)).cola}}
     if(tipo==='rio-afl'){const r=ix.by.get(ent),noms=[...(r.afluentes_der||[]),...(r.afluentes_izq||[]),...(r.afluentes||[])],id=x=>pkg.rios.find(y=>y.corto===x)?.id||'o:'+x,
-      otros=crearSerie(pkg.rios.map(x=>x.corto).filter(x=>x!==r.corto&&!noms.includes(x))).cola.slice(0,3),todos=[...noms,...otros];
+      otros=crearSerie(pkg.rios.map(x=>x.corto).filter(x=>x!==r.corto&&!noms.includes(x))).cola.slice(0,mas(noms.length)),todos=[...noms,...otros];
       return {...base,orden:false,ids:noms.map(id),et:new Map(todos.map(x=>[id(x),x])),elige:crearSerie(todos.map(id)).cola}}
     return null}
   // «¿Qué comarca está resaltada?», con ayuda: entre las que tiene al lado.
-  function comarcaEnOpciones(t){if(!t?.id.startsWith('com-nom:'))return t;const de=crearSerie([t.ent,...cercanos([t.ent],3)]).cola;return {...t,modo:'test',opciones:de.map(ix.nom),correcta:de.indexOf(t.ent),soloNombre:true}}
+  function comarcaEnOpciones(t){
+    if(t?.id.startsWith('pic-sie:')&&t.modo==='pregunta'){const n=t.r[0].v,o=crearSerie(pkg.sierras.map(x=>x.nombre).filter(x=>x!==n)).cola.slice(0,3),ops=crearSerie([n,...o]).cola;return {...t,modo:'test',opciones:ops,correcta:ops.indexOf(n),soloNombre:true}}
+    if(!ui.ayuda||!t?.id.startsWith('com-nom:'))return t;const de=crearSerie([t.ent,...cercanos([t.ent],3)]).cola;return {...t,modo:'test',opciones:de.map(ix.nom),correcta:de.indexOf(t.ent),soloNombre:true}}
   // en las que no se tocan, el mapa enseña solo la capa de la que se habla
   const CAPA_TIPO={rio:'rio',emb:'rio',canal:'embalse',arr:'rio',sie:'sierra',pic:'sierra',via:'via',mun:'municipio',lag:'municipio',pue:'municipio',com:'comarca'};
   const ponCapa=()=>{const t=ui.actual;el.dataset.capa=!t?'':t.modo==='mapa'?t.capa:ui.paso?.elige&&ui.fase==='pregunta'?'nada':ui.paso?.et&&ui.fase==='pregunta'?ui.paso.capa||'municipio':ui.paso&&ui.fase==='pregunta'?capaDe(ui.paso.ids[Math.min(ui.paso.i,ui.paso.ids.length-1)]):t.id.startsWith('mun-via')?'via':CAPA_TIPO[t.id.split(/[-:]/)[0]]||''};
@@ -1151,7 +1162,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     if(ui.fase==='pregunta'){
       if(tj.id.startsWith('pic-mun:')&&ui.ayuda&&tj.resaltar&&ix.by.get(tj.ent).sierra){marcar([ix.by.get(tj.ent).sierra],'on');el.classList.add('con-sierra')}
       if(cerca){ui.lejos=true;for(const k of anclas(cerca,[tj.id,...(ui.leccion?.tarjetas||[])]))rotDe.get(k)?.classList.add('rev');encuadrar(()=>encajar(cajaDe(ix.by.get(cerca).municipios),.12))}
-      else if(tj.id.startsWith('mun-lag:')&&ui.paso){marcar([tj.ent],'on',true);if(!ui.vbAntes)ui.vbAntes={...destino()};encuadrar(()=>encajar(cajaDe([tj.ent]),3))}
+      else if(/^mun-(lag|via):/.test(tj.id)&&ui.paso){marcar([tj.ent],'on',true);if(!ui.vbAntes)ui.vbAntes={...destino()};encuadrar(()=>encajar(cajaDe([tj.ent]),3))}
       else if(tj.id.startsWith('sie-pic:')&&ui.paso){if(!ui.vbAntes)ui.vbAntes={...destino()};encuadrar(()=>encajar(cajaDe(tj.resaltar),.5))}
       else if(ui.lejos){ui.lejos=false;encuadrar(encajarTodo)}} // al salir de una comarca o de una presentación, otra vez toda la provincia
     let cuerpo='';ui.sugerida=null;
@@ -1182,7 +1193,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
       const bot=(n,t,k)=>`<button class="tn ${n}${ui.sugerida===n?' sug':''}" data-nota="${n}" type="button" title="${t} (${k})"${bloq&&n!=='again'?' disabled':''}>${t}<small>${n==='again'?'hoy, al final':esc(plazo.get(n)||'')}</small></button>`;
       cuerpo=`${res?`<div class="terr-res-b">${res}</div>`:''}<div class="terr-pie"><div class="terr-notas" role="group" aria-label="¿Cómo lo recordabas?">${bot('again','Otra vez',1)}${bot('hard','Difícil',2)}${bot('good','Bien',3)}</div></div>`;
       const ids=expandir(donde),v0={...destino()};
-      encuadrar(()=>{const caja=cajaDe(ids),v=destino();if(caja&&tj.modo!=='mapa'){if(!ui.vbAntes)ui.vbAntes=v0;encajarCon(caja,ids,.3)}else if(caja&&(caja.w<v.w*.1&&caja.h<v.h*.1||caja.x<v.x||caja.y<v.y||caja.x+caja.w>v.x+v.w||caja.y+caja.h>v.y+v.h)){if(!ui.vbAntes)ui.vbAntes=v0;encajar(caja,1)}});
+      encuadrar(()=>{const caja=cajaDe(ids),v=destino();if(caja&&tj.modo!=='mapa'){if(!ui.vbAntes)ui.vbAntes=v0;encajarCon(caja,ids,.3)}else if(caja&&(caja.w<v.w*.06&&caja.h<v.h*.06||caja.x<v.x||caja.y<v.y||caja.x+caja.w>v.x+v.w||caja.y+caja.h>v.y+v.h)){if(!ui.vbAntes)ui.vbAntes=v0;encajar(caja,1)}});
     }
     pon(`${ui.leccion||ui.tipo!=='repaso'?lineaRuta(ui.leccion||lecciones.find(l=>l.tarjetas.includes(tj.id))):''}
       <h3 class="terr-q"><span class="terr-tag terr-tag-${ui.tipo==='nueva'?'nueva':ui.tipo==='cola'?'fallo':'rep'}" title="${ui.tipo==='nueva'?'Nueva':ui.tipo==='cola'?'Fallada':'Repaso'}"><span class="sr">${ui.tipo==='nueva'?'Nueva.':ui.tipo==='cola'?'Fallada.':'Repaso.'}</span></span>${esc(tj.pregunta.replace(' Púlsalo en el mapa.','')).replace(/\b(?:A|N|R|AP|CM|TO)-\d+/g,'<span class="terr-nb">$&</span>')}</h3>${tj.contexto?`<p class="terr-ctx">${esc(tj.contexto[0].toUpperCase()+tj.contexto.slice(1))}.</p>`:''}`,
@@ -1223,7 +1234,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
   // Señalar: sale el nombre y se toca en el mapa. Nombrar: se ve en el mapa y se elige el nombre entre sus vecinos.
   function empezarSerie(titulo,ids,{com=null,vuelta=ui.modo,mezcla=true,nombrar=!!ui.nombrar}={}){
     if(ids.length<2)return;pararSolo();if(ui.aislar)aislar(null);limpiar();ui.serie={titulo,ids,com,vuelta,mezcla,nombrar,s:crearSerie(ids,mezcla?Math.random:()=>.999999),t0:Date.now()};
-    ui.modo='serie';el.dataset.modo='serie';el.classList.toggle('con-vias',ids.some(id=>capaDe(id)==='via'));el.classList.remove('tapar','saber');
+    ui.modo='serie';ui.vbAntes=null;ui.abierta=null;el.dataset.modo='serie';el.classList.toggle('con-vias',ids.some(id=>capaDe(id)==='via'));el.classList.remove('tapar','saber');
     if(com){el.dataset.aislar=com;for(const m of ix.by.get(com).municipios)elMun.get(m)?.classList.add('ais')}
     pintarDeshacer();pintarSerie();encuadrar(()=>{if(com)encajar(cajaDe(expandir([com])),.15);else encajarTodo()})}
   function dejarSerie(){if(!ui.serie)return;ui.serie=null;delete el.dataset.aislar;svg.querySelectorAll('.ais').forEach(x=>x.classList.remove('ais'));el.classList.remove('con-vias')}
@@ -1256,7 +1267,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
   function tocarEnSerie(t,e){
     const x=ui.serie;if(!x?.s.cola.length)return;const bueno=x.s.cola[0];if(x.nombrar)return;const capa=capaDe(bueno);let id=loTocado(t,e,capa);if(!id||(capa==='municipio'&&demasiadoPequeno(id,e)))return;if(capa==='comarca')id=ix.munCom.get(id);
     const ok=id===bueno;onda(e,ok?'ok':'ko');const visto=x.s.intento;x.s=tocarSerie(x.s,ok);
-    if(ok){desmarcar([bueno],'casi','late');marcar([bueno],visto?'ko':'ok',true);cerrarChip();ui.vbAntes=null;pintarSerie();return}
+    if(ok){ui.abierta=null;desmarcar([bueno],'casi','late');marcar([bueno],visto?'ko':'ok',true);cerrarChip();const v=ui.vbAntes;ui.vbAntes=null;pintarSerie();if(v&&x.s.cola.length)volar(conAlto(v));return}
     if(x.s.limpias.includes(id)||x.s.falladas.includes(id)){latir(id)}else{marcar([id],'ko',true);setTimeout(()=>{if(ui.serie===x&&!x.s.falladas.includes(id))desmarcar([id],'ko')},900)}
     abrirChip(`${esc(ix.nom(id))}${x.s.intento===1&&rumboA(id,bueno)?`. ${rumboA(id,bueno)}`:''}`,'ko',2400);
     if(x.s.intento>=2)ensenarEnSerie();

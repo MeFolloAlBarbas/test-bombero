@@ -374,3 +374,9 @@ test('al acertar, el aviso recuerda otro dato de lo mismo',async()=>{
   const by=indexar(P).by,d=id=>datoDe(crearTarjetas(P).find(t=>t.id===id),by);
   assert.equal(d('rio-loc:rio-alberche'),'Afluente del Tajo por la derecha');assert.equal(d('mun-loc:'+P.municipios.find(m=>m.nombre==='Yuncos').id),'La Sagra');assert.match(d(crearTarjetas(P).find(t=>t.id.startsWith('pic-mun:')&&by.get(t.ent).sierra).id),/ · \d+ m$/);
 });
+
+// 25/12, quinta vuelta
+test('un río que solo pasa por un municipio se contesta tocándolo',async()=>{
+  const P=JSON.parse(fs.readFileSync('temario/toledo/territorio.json','utf8')),by=indexar(P).by,T=crearTarjetas(P).filter(t=>/^(rio-mun|via-rec):/.test(t.id)&&t.r[0].items.length===1);
+  assert.ok(T.length);for(const t of T){const m=enMapa(t,by);assert.equal(m.modo,'mapa');assert.deepEqual(m.ok,[t.r[0].items[0].mun]);assert.match(t.pregunta,/por qué municipio pasa/)}
+});
