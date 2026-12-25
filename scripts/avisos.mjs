@@ -33,9 +33,11 @@ if (repes.length) console.log('Tokens repetidos borrados:', repes.length);
 // 18/12: cada uno elige cuántos avisos (campo frec): h, cada hora; mt, a las 9:00 y a las 20:00; d, solo a las 20:00.
 // Open (18/12/2026): el último sábado del mes, a las 10:00 el aviso del Open llega a todos, elijan los avisos que elijan.
 const open = hour === 10 && globalThis.Dia.esOpen(day);
+// 25/12/2026: quien prepara la Comunidad de Madrid (campo opo) abre su Hoy. El Open y la extra son del Ayuntamiento.
+const bcm = new Set(snap.docs.filter(d => d.data().opo === 'bcm').map(d => d.id));
 const cada = f => force || (f === 'd' ? hour === 20 : f === 'mt' ? hour === 9 || hour === 20 : true);
 const quiere = f => open || cada(f);
-const docs = snap.docs.filter(d => !viejos.has(d.id) && quiere(d.data().frec));
+const docs = snap.docs.filter(d => !viejos.has(d.id) && (bcm.has(d.id) ? cada : quiere)(d.data().frec));
 const tokens = docs.map(d => d.id);
 const resumen = new Set(docs.filter(d => d.data().frec === 'd').map(d => d.id)), soloOpen = new Set(docs.filter(d => !cada(d.data().frec)).map(d => d.id));
 console.log('Dispositivos:', tokens.length);
@@ -50,7 +52,9 @@ for (let i = 0; i < tokens.length; i += 500) {
   const lote = tokens.slice(i, i + 500);
   const r = await admin.messaging().sendEach(lote.map(token => ({
     token,
-    data: open
+    data: bcm.has(token)
+      ? { title: resumen.has(token) ? 'Las preguntas de hoy' : `Pregunta de las ${hour}:00`, body: resumen.has(token) ? 'Tienes hasta las 00:00' : 'Hasta las 00:00', link: 'https://mefolloalbarbas.es/#bcm/hoy', t }
+      : open
       ? { title: 'Hoy es el Open gratis', body: soloOpen.has(token) ? 'Empieza cuando quieras, hasta las 20:00.' : 'Empieza cuando quieras, hasta las 20:00. Y ya tienes la pregunta de las 10:00.', link, t }
       : resumen.has(token)
       ? { title: 'Las preguntas de hoy', body: 'Tienes hasta las 00:00', link, t }

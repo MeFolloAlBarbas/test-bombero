@@ -1,12 +1,13 @@
 // «Hoy» de la Comunidad de Madrid (Pedro, 24/12/2026: «para que sean iguales las dos páginas»). Las mismas horas que el del Ayuntamiento (dia.js), con
-// las preguntas de su banco y 4 respuestas. Todo aparte, en tablas bcm_…; sin tirada ni comodines.
+// las preguntas de su banco y 4 respuestas. Todo aparte, en tablas bcm_…, también la tirada y los comodines (25/12). Sin Chulito: añade una cuarta opción y aquí ya hay cuatro.
 import { Fallo } from './persona.js';
 import { esDueno, bcmAbierta } from './acceso.js';
 import { TEMA_BCM, BIENVENIDA_BCM } from './demo.js';
 import { porTemaDe } from './test.js';
 import { duAcaba, apuntaVista } from './duelo.js';
-import { SOLUCION } from './dia.js';
+import { SOLUCION, tirada } from './dia.js';
 import { suma, puntosDe } from './nivel.js';
+import { atenderDesempateBcm } from './desempate-bcm.js';
 import { EXAMENES } from '../../test-reglas.js';
 export { BIENVENIDA_BCM };
 const PESOS = Object.assign({}, ...Object.values(EXAMENES.bcm.BLOQUES));
@@ -43,6 +44,26 @@ export async function sinCuentaBcm(env, fecha, hora) {
   sueltas = { clave, db, x: { hoy: fecha, nuevo: { dia: fecha, ids, banco } } }; return sueltas.x;
 }
 
+// Su tirada: otra suerte que la del Ayuntamiento. Lo que allí es Chulito, aquí es un 50/50.
+const PREMIO = { manc: 'esc', ext: 'f50' }, tiradaBcm = async (pid, dia) => { const r = await tirada(pid + '|bcm', dia); return r === 'chulito' ? 'ext' : r; };
+async function comodines(db, pid) {
+  const [T, G] = await Promise.all([db.prepare('SELECT r, COUNT(*) AS n FROM bcm_tir WHERE pid = ?1 GROUP BY r').bind(pid).all(), db.prepare('SELECT t, COUNT(*) AS n FROM bcm_gasto WHERE pid = ?1 GROUP BY t').bind(pid).all()]), c = { f50: 0, esc: 0 };
+  for (const x of T.results) if (PREMIO[x.r]) c[PREMIO[x.r]] += x.n;
+  for (const x of G.results) c[x.t] -= x.n;
+  return c;
+}
+// La nota de la semana: las netas de su Hoy sobre las preguntas ya abiertas. Días uno a uno: así la clave (dia, pid) no recorre lo de los demás.
+async function notaSemana(db, pid, fecha, hora) {
+  const Dia = globalThis.Dia, dias = JSON.stringify(Dia.diasSemana(Dia.lunes(fecha)).filter(d => d <= fecha));
+  const [r, p] = await Promise.all([db.prepare('SELECT IFNULL(SUM(ok), 0) AS ok, IFNULL(SUM(1 - ok), 0) AS ko, COUNT(*) AS n FROM bcm_dia_resp WHERE dia IN (SELECT value FROM json_each(?1)) AND pid = ?2').bind(dias, pid).first(),
+    db.prepare('SELECT fecha FROM bcm_plan WHERE fecha IN (SELECT value FROM json_each(?1))').bind(dias).all()]);
+  return { neta: Math.round((r.ok - r.ko / 3) * 100) / 100, resp: r.n, max: p.results.reduce((t, x) => t + (x.fecha < fecha ? Dia.HORAS.length : Dia.HORAS.filter(h => h <= hora).length), 0) };
+}
+// Con escudo, un fallo se guarda en blanco y la opción que eligió va en el gasto.
+const entrada = (r, g) => ({ id: r.id, a: r.a, ...(g?.t === 'esc' && { esc: 1, ...(g.x && { wa: JSON.parse(g.x) }) }) });
+
+const guardadas = async (db, pid) => Object.fromEntries((await db.prepare('SELECT id, t FROM bcm_guard WHERE pid = ?1').bind(pid).all()).results.map(x => [x.id, x.t]));
+
 export async function atenderHoyBcm(ruta, metodo, b, env, y, { fecha, hora, ahora }) {
   const Dia = globalThis.Dia, db = env.DB, pid = y.pid;
   if (!bcmAbierta(env) && !await esDueno(db, y)) throw new Fallo(403, 'No tienes acceso.');
@@ -50,6 +71,28 @@ export async function atenderHoyBcm(ruta, metodo, b, env, y, { fecha, hora, ahor
   if (metodo === 'POST' && ruta === '/estreno') {
     if (typeof b.dia === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(b.dia) && b.dia < fecha) await db.prepare('INSERT INTO bcm_dia_nuevo (pid, dia) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(pid, b.dia).run();
     return { ok: true };
+  }
+  if (metodo === 'POST' && ruta.startsWith('/desempate')) return atenderDesempateBcm(ruta, b, env, pid, { fecha, hora, ahora });
+  // Las cartas las gana el nivel; aquí, cuál se pone y cuál es la última descubierta.
+  if (metodo === 'POST' && ruta === '/carta') {
+    const g = globalThis.Cartas.nivel(await puntosDe(db, pid)).p, vale = x => x === undefined || Number.isInteger(x) && x >= 0 && x <= g;
+    if (!vale(b.p) || !vale(b.v)) throw new Fallo(400, 'Esa carta aún no es tuya.');
+    return { carta: await db.prepare('INSERT INTO bcm_carta (pid, p, v) VALUES (?1, IFNULL(?2, 0), IFNULL(?3, 0)) ON CONFLICT (pid) DO UPDATE SET p = IFNULL(?2, p), v = MAX(v, IFNULL(?3, 0)) RETURNING p, v').bind(pid, b.p ?? null, b.v ?? null).first() };
+  }
+  // Repaso: las que guarda. Solo las de Hoy ya respondidas, así que se devuelven con su solución.
+  if (metodo === 'GET' && ruta === '/guardadas') {
+    const G = (await db.prepare('SELECT id, a, t FROM bcm_guard WHERE pid = ?1 ORDER BY t DESC').bind(pid).all()).results, Q = new Map((await trae(db, G.map(g => g.id))).map(q => [q.id, q]));
+    return { guardadas: G.filter(g => Q.has(g.id)).map(g => ({ q: Q.get(g.id), a: g.a, t: g.t })) };
+  }
+  if (metodo === 'POST' && ruta === '/guardar') {
+    if (!Number.isInteger(b.id)) throw new Fallo(400, 'Datos no válidos.');
+    if (b.si === false) await db.prepare('DELETE FROM bcm_guard WHERE pid = ?1 AND id = ?2').bind(pid, b.id).run();
+    else {
+      const r = await db.prepare("SELECT r.a, g.x FROM bcm_dia_resp r LEFT JOIN bcm_gasto g ON g.pid = r.pid AND g.dia = r.dia AND g.hora = r.hora AND g.t = 'esc' WHERE r.dia = ?1 AND r.pid = ?2 AND r.id = ?3").bind(fecha, pid, b.id).first();
+      if (!r) throw new Fallo(403, 'Respóndela primero.');
+      await db.prepare('INSERT INTO bcm_guard (pid, id, a, t) VALUES (?1, ?2, ?3, ?4) ON CONFLICT DO NOTHING').bind(pid, b.id, r.x ? JSON.parse(r.x) : r.a, ahora).run();
+    }
+    return { guard: await guardadas(db, pid) };
   }
   let ids = await planDe(env, fecha, ahora);
   if (ids) {
@@ -60,27 +103,50 @@ export async function atenderHoyBcm(ruta, metodo, b, env, y, { fecha, hora, ahor
   // Lo de hoy: las horas abiertas, lo que ha respondido y la solución solo de eso.
   if (metodo === 'GET' && ruta === '') {
     const van = (ids || []).map((id, i) => (Dia.HORAS[i] <= hora ? id : null)), e = {};
-    for (const r of (await db.prepare('SELECT hora, id, a FROM bcm_dia_resp WHERE pid = ?1 AND dia = ?2').bind(pid, fecha).all()).results) e[r.hora] = { id: r.id, a: r.a };
+    const [R, G, com, tir, sem, guard, carta] = await Promise.all([db.prepare('SELECT hora, id, a FROM bcm_dia_resp WHERE pid = ?1 AND dia = ?2').bind(pid, fecha).all(), db.prepare('SELECT hora, t, x FROM bcm_gasto WHERE pid = ?1 AND dia = ?2').bind(pid, fecha).all(),
+      comodines(db, pid), db.prepare('SELECT r FROM bcm_tir WHERE pid = ?1 AND dia = ?2').bind(pid, fecha).first(), notaSemana(db, pid, fecha, hora), guardadas(db, pid), db.prepare('SELECT p, v FROM bcm_carta WHERE pid = ?1').bind(pid).first()]), g = Object.fromEntries(G.results.map(x => [x.hora, x]));
+    for (const r of R.results) e[r.hora] = entrada(r, g[r.hora]);
+    const gasto = Object.fromEntries(G.results.map(x => [x.hora, { t: x.t, ...(x.t === 'f50' && { x: JSON.parse(x.x) }) }]));
     const hechas = new Set(Object.values(e).map(x => x.id)), banco = await trae(db, van.filter(id => id != null));
     for (const q of banco) if (!hechas.has(q.id)) for (const k of SOLUCION) delete q[k];
     if (hechas.size) await conVotos(db, banco.filter(q => hechas.has(q.id)));
-    return { hoy: fecha, ids: van, banco, e, x: await puntosDe(db, pid) };
+    return { hoy: fecha, ids: van, banco, e, x: await puntosDe(db, pid), sem, com, gasto, tir: tir?.r || null, guard, carta: carta || { p: 0, v: 0 } };
   }
-  if (metodo !== 'POST' || ruta !== '/responder') throw new Fallo(404, 'no encontrado');
+  if (metodo === 'POST' && ruta === '/tirada') {
+    if (Dia.dow(fecha) === 0 || hora < 8) throw new Fallo(403, 'Aún no se puede tirar.');
+    const t = await tiradaBcm(pid, fecha);
+    await db.prepare('INSERT INTO bcm_tir (pid, dia, r) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING').bind(pid, fecha, t).run();
+    return { dia: fecha, r: t, com: await comodines(db, pid) };
+  }
+  if (metodo !== 'POST' || ruta !== '/responder' && ruta !== '/comodin') throw new Fallo(404, 'no encontrado');
   const h = b.hora, o = b.o, i = Dia.HORAS.indexOf(h);
   if (b.dia !== fecha) throw new Fallo(409, 'Este día ya ha terminado: la pregunta solo se podía responder ese día.');
   if (!ids || i < 0) throw new Fallo(400, 'Esa hora no existe.');
   if (h > hora) throw new Fallo(403, 'Esa pregunta aún no ha salido.');
-  if (o !== null && !(Number.isInteger(o) && o >= 0 && o < 4)) throw new Fallo(400, 'Respuesta no válida.');
+  if (ruta === '/responder' && o !== null && !(Number.isInteger(o) && o >= 0 && o < 4)) throw new Fallo(400, 'Respuesta no válida.');
   const [q] = await trae(db, [ids[i]]); if (!q) throw new Fallo(404, 'No se encuentra la pregunta.');
-  const mia = () => db.prepare('SELECT id, a FROM bcm_dia_resp WHERE pid = ?1 AND dia = ?2 AND hora = ?3').bind(pid, fecha, h).first();
-  if (await mia()) { await conVotos(db, [q]); return { ya: true, e: await mia(), q, x: await puntosDe(db, pid) }; }
-  const r = await db.prepare('INSERT INTO bcm_dia_resp (pid, dia, hora, id, a, ok, t) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT DO NOTHING').bind(pid, fecha, h, q.id, o, o === null ? null : o === q.c ? 1 : 0, ahora).run();
+  const mia = () => db.prepare('SELECT id, a FROM bcm_dia_resp WHERE pid = ?1 AND dia = ?2 AND hora = ?3').bind(pid, fecha, h).first(), gastado = () => db.prepare('SELECT t, x FROM bcm_gasto WHERE pid = ?1 AND dia = ?2 AND hora = ?3').bind(pid, fecha, h).first();
+  // Escudo o 50/50, uno por pregunta y antes de responderla. El 50/50 tacha dos de las tres falsas.
+  if (ruta === '/comodin') {
+    if (!['esc', 'f50'].includes(b.t)) throw new Fallo(400, 'Datos no válidos.');
+    if (await mia()) throw new Fallo(409, 'Esa pregunta ya está respondida.');
+    if (!await gastado()) {
+      if ((await comodines(db, pid))[b.t] < 1) throw new Fallo(403, 'No te quedan comodines de ese tipo.');
+      const x = b.t === 'f50' ? JSON.stringify([0, 1, 2, 3].filter(v => v !== q.c).sort(() => Math.random() - 0.5).slice(0, 2)) : null;
+      await db.prepare('INSERT INTO bcm_gasto (pid, dia, hora, t, x) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT DO NOTHING').bind(pid, fecha, h, b.t, x).run();
+    }
+    const g = await gastado(); if (g.t !== b.t) throw new Fallo(409, 'En esa pregunta ya has usado un comodín.');
+    return { t: g.t, ...(g.t === 'f50' && { x: JSON.parse(g.x) }), com: await comodines(db, pid) };
+  }
+  const g = await gastado(), salva = g?.t === 'esc' && o !== null && o !== q.c;
+  if (await mia()) { await conVotos(db, [q]); return { ya: true, e: entrada(await mia(), g), q, x: await puntosDe(db, pid), sem: await notaSemana(db, pid, fecha, hora) }; }
+  const r = await db.prepare('INSERT INTO bcm_dia_resp (pid, dia, hora, id, a, ok, t) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT DO NOTHING').bind(pid, fecha, h, q.id, salva ? null : o, o === null || salva ? null : o === q.c ? 1 : 0, ahora).run();
+  if (salva && r.meta?.changes) await db.prepare('UPDATE bcm_gasto SET x = ?4 WHERE pid = ?1 AND dia = ?2 AND hora = ?3').bind(pid, fecha, h, JSON.stringify(o)).run();
   if (o !== null && r.meta?.changes) await db.prepare(`INSERT INTO bcm_dia_conteo (id, o${o}) VALUES (?1, 1) ON CONFLICT (id) DO UPDATE SET o${o} = o${o} + 1`).bind(q.id).run();   // o: ya comprobado, de 0 a 3
   await conVotos(db, [q]);
   // Cuenta también en Test: acertarla allí antes de 21 días no vuelve a sumar en el ranking, y el fallo va a su duelo.
   if (o !== null) await apuntaVista(db, pid, q.id, o === q.c, Math.round(Date.parse(fecha + 'T00:00:00Z') / 864e5));
   await duAcaba(db, y, 'bcm', fecha, (await porTemaDe(env, fecha, ahora)).ap, [q.id], [o], [q.c]);
   const lleno = r.meta?.changes && (await db.prepare('SELECT COUNT(*) AS n FROM bcm_dia_resp WHERE dia = ?1 AND pid = ?2').bind(fecha, pid).first()).n === Dia.HORAS.length;
-  return { e: await mia(), q, x: await suma(db, pid, r.meta?.changes ? (o === q.c ? 10 : 0) + (lleno ? 20 : 0) : 0) };
+  return { e: entrada(await mia(), await gastado()), q, sem: await notaSemana(db, pid, fecha, hora), x: await suma(db, pid, r.meta?.changes ? (o === q.c ? 10 : 0) + (lleno ? 20 : 0) : 0) };
 }

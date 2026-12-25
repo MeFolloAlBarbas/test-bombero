@@ -24,7 +24,7 @@ export function sqlBorrar(pid) {
   ];
   return [
     ...comunidad('com', 3), ...comunidad('bcm', 4),
-    ...['com_gente', 'maz_acceso', 'maz_entregas', 'maz_duenos', 'test_acceso', 'test_tandas', 'test_vistas', 'test_duelo', 'licencias', 'impagos', 'clientes', 'mk_envios', 'mk_estado', 'mk_cuenta', 'mk_bloqueo', 'reservas', 'demos', 'inv_codigos', 'invitados', 'bcm_dia_resp', 'bcm_dia_nuevo', 'bcm_puntos', 'bcm_exp', 'dia_pasos', 'widgets']
+    ...['com_gente', 'maz_acceso', 'maz_entregas', 'maz_duenos', 'test_acceso', 'test_tandas', 'test_vistas', 'test_duelo', 'licencias', 'impagos', 'clientes', 'mk_envios', 'mk_estado', 'mk_cuenta', 'mk_bloqueo', 'reservas', 'demos', 'inv_codigos', 'invitados', 'bcm_dia_resp', 'bcm_dia_nuevo', 'bcm_tir', 'bcm_gasto', 'bcm_des', 'bcm_carta', 'bcm_guard', 'bcm_puntos', 'bcm_exp', 'dia_pasos', 'widgets']
       .map(t => `DELETE FROM ${t} WHERE pid = ${p};`),
     ...['mk_envios', 'mk_estado', 'mk_cuenta', 'mk_bloqueo'].map(t => `DELETE FROM ${t} WHERE pid = '${pid}|bcm';`),   // su Monkey de la Comunidad de Madrid
     `DELETE FROM invitados WHERE de = ${p};`,
