@@ -68,22 +68,28 @@ export async function atenderWidget(req, env, { fecha, hora, ahora, madrid, resp
     const lunes = Dia.lunes(fecha);
     const [plan, sig, nuevo, sem] = await Promise.all([
       db.prepare('SELECT ids FROM plan WHERE fecha = ?1').bind(fecha).first(),
-      db.prepare('SELECT MIN(fecha) AS f FROM plan WHERE fecha > ?1').bind(fecha).first(),
+      db.prepare('SELECT fecha AS f, ids FROM plan WHERE fecha > ?1 ORDER BY fecha LIMIT 1').bind(fecha).first(),
       db.prepare('SELECT dia FROM dia_nuevo WHERE pid = ?1').bind(pid).first(),
       db.prepare('SELECT * FROM dia_resp WHERE pid = ?1 AND dia >= ?2 AND dia <= ?3').bind(pid, lunes, fecha).all()]);
     const ids = plan ? (nuevo?.dia === fecha ? BIENVENIDA : JSON.parse(plan.ids)) : [], H = plan ? Dia.horas(ids) : [], daily = {};
     for (const r of sem.results) (daily[r.dia] ||= {})[r.hora] = { id: r.id, a: r.a, t: r.t, ...(r.wa != null && { wa: r.wa }) };
     const hoy = daily[fecha] || {}, toca = H.find(x => Dia.abre(x) <= hora && !hoy[x]), luego = H.find(x => Dia.abre(x) > hora);
-    const quiero = [...new Set([...sem.results.map(r => r.id), ...(toca ? [Dia.idDeHora(ids, toca)] : [])])];
+    // La siguiente, sin su respuesta, para que el widget la enseñe sola al llegar a cero (Android no le deja conectarse a su hora). Solo a su dueño, que ya tiene
+    // el banco entero; /datos sigue sin darla a nadie antes de tiempo, y /responder no la acepta hasta que abre.
+    const deMan = !luego && sig ? (nuevo?.dia === sig.f ? BIENVENIDA : JSON.parse(sig.ids)) : null;
+    const prox = luego ? { dia: fecha, hora: luego, id: Dia.idDeHora(ids, luego) } : deMan ? { dia: sig.f, hora: Dia.horas(deMan)[0], id: Dia.idDeHora(deMan, Dia.horas(deMan)[0]) } : null;
+    const quiero = [...new Set([...sem.results.map(r => r.id), ...(toca ? [Dia.idDeHora(ids, toca)] : []), ...(prox ? [prox.id] : [])])];
     const Q = new Map(quiero.length ? (await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(quiero)).all()).results.map(x => JSON.parse(x.j)).map(q => [q.id, q]) : []), byId = id => Q.get(id);
-    const opciones = q => baraja([0, 1, 2], q.id + '|' + pid + '|' + fecha).map(i => [i, texto(q.o[i])]);
+    const opciones = (q, d = fecha) => baraja([0, 1, 2], q.id + '|' + pid + '|' + d).map(i => [i, texto(q.o[i])]);
     const sale = { dia: fecha, horas: H.map(x => [Dia.abre(x), hoy[x] ? Dia.resultado(hoy[x], byId(hoy[x].id)).clase : '']) };
 
     // Cuándo sale la siguiente: hoy, a su hora en punto; si no queda ninguna, a las 9:00 del próximo día con preguntas.
     if (luego) sale.sig = ahora - ahora % 36e5 + (Dia.abre(luego) - hora) * 36e5;
     else if (sig?.f) { const base = Dia.parse(sig.f) + 9 * 36e5; sale.sig = [base - 36e5, base - 2 * 36e5].find(t => madrid(t).hora === 9); }
 
-    if (toca) { const q = byId(Dia.idDeHora(ids, toca)); if (q) sale.preg = { hora: toca, abre: Dia.abre(toca), id: q.id, q: texto(q.q), ...(q.iv || q.img ? { web: 1 } : { o: opciones(q) }) }; }
+    const ficha = (d, x, q) => q && { dia: d, hora: x, abre: Dia.abre(x), id: q.id, q: texto(q.q), ...(q.iv || q.img ? { web: 1 } : { o: opciones(q, d) }) };
+    if (toca) sale.preg = ficha(fecha, toca, byId(Dia.idDeHora(ids, toca)));
+    if (prox) sale.prox = ficha(prox.dia, prox.hora, byId(prox.id));
 
     // La última respondida, con su porqué corto y cuántos han elegido cada opción (hoy, entre quienes ya la tienen).
     const ult = H.filter(x => hoy[x]).sort((x, y) => hoy[y].t - hoy[x].t || y - x)[0], uq = ult && byId(hoy[ult].id);

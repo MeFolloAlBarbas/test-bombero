@@ -35,9 +35,9 @@ test('unir: solo el dueño, con su sesión, y con un plazo',async()=>{
   assert.equal((await wid('')).cod,undefined);const f=sq.prepare('SELECT * FROM widgets').get();assert.match(f.h,/^[0-9a-f]{64}$/);assert.ok(!JSON.stringify(f).includes(K),'la llave no se guarda');
   assert.equal((await wid('',null,{ahora:AHORA+10*H})).cod,undefined,'ya presentado, no caduca');assert.ok((await wid('',null,{k:K2})).cod,'otra llave, no');});
 
-test('la pregunta que toca va sin la respuesta, y las que no han salido no están',async()=>{
+test('la pregunta que toca va sin la respuesta, y de las que no han salido, solo la siguiente',async()=>{
   const r=await wid(''),t=JSON.stringify(r);assert.equal(r.preg.hora,9);assert.equal(r.preg.id,13);assert.equal(r.preg.q,'P13 < 3');assert.equal(r.preg.o.length,3);
-  assert.ok(!/"c":|"por"|R13/.test(t));assert.ok(!t.includes('P15'));assert.equal(r.sig,Date.UTC(2026,11,16,10));assert.equal(r.horas.length,12);assert.equal(r.rk,undefined,'aún sin respuestas esta semana');});
+  assert.ok(!/"c":|"por"|R13/.test(t));assert.deepEqual([r.prox.dia,r.prox.hora,r.prox.id,r.prox.o.length],[HOY,11,15,3],'la siguiente, para enseñarla sola a su hora');assert.ok(!/P1[67]/.test(t),'y ninguna más');assert.equal(r.sig,Date.UTC(2026,11,16,10));assert.equal(r.horas.length,12);assert.equal(r.rk,undefined,'aún sin respuestas esta semana');});
 
 test('responder: una vez, con las reglas de la web, y vuelve el resultado',async()=>{
   await wid('/responder',{dia:HOY,hora:11,id:15,o:0},{est:403});await wid('/responder',{dia:HOY,hora:9,id:99,o:0},{est:409});await wid('/responder',{dia:HOY,hora:9,id:13,o:null},{est:400});
@@ -49,7 +49,7 @@ test('responder: una vez, con las reglas de la web, y vuelve el resultado',async
 
 test('la de las 20:00 con dibujos se hace en la web; por la noche, cuenta hasta las 9:00 del día siguiente',async()=>{
   sq.prepare("INSERT INTO dia_resp (pid,dia,hora,id,a,t) SELECT 'p1',?,value,value+4,0,value FROM json_each('[11,12,13,14,15,16,17,18,19]')").run(HOY);
-  const r=await wid('',null,{ahora:AHORA+10*H});assert.equal(r.preg.web,1);assert.equal(r.preg.o,undefined);assert.equal(r.sig,Date.UTC(2026,11,17,8));});
+  const r=await wid('',null,{ahora:AHORA+10*H});assert.equal(r.preg.web,1);assert.equal(r.preg.o,undefined);assert.equal(r.sig,Date.UTC(2026,11,17,8));assert.deepEqual([r.prox.dia,r.prox.hora,r.prox.id],['2026-12-17',9,1]);});
 
 test('si el ranking no llega, lo demás sigue; quitarlo lo deja fuera al momento',async()=>{
   rkCae=true;const r=await wid('',null,{ahora:AHORA+30*6e4+1});assert.equal(r.rk,undefined);assert.ok(r.horas);
