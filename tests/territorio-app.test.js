@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {webcrypto} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {descifrar,abrirPaquete,puntoEnGeom,puntoRotulo,indexar,crearTarjetas,aciertoMapa,tramos,trocear,
-  estadoVacio,siguiente,responder,disponible,claveEstado,resumen,rangoComarcas,compactar,expandir,fusionarEstados,colaFallos,masNuevas,entidad,enMapa,recorridoDe,tocarPaso,notaRecorrido,rumbo,crearSerie,tocarSerie,buscarEn,conAyuda,altitudEnOpciones,vecindad,loQueFallas,loDeHoy,crearLecciones,nivelRecorrido,etapas} from '../monkey/territorio-app.js';
+  contador,estadoVacio,siguiente,responder,disponible,claveEstado,resumen,rangoComarcas,compactar,expandir,fusionarEstados,colaFallos,masNuevas,entidad,enMapa,recorridoDe,tocarPaso,notaRecorrido,rumbo,crearSerie,tocarSerie,buscarEn,conAyuda,altitudEnOpciones,vecindad,loQueFallas,loDeHoy,crearLecciones,nivelRecorrido,etapas} from '../monkey/territorio-app.js';
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
 
 // Paquete sintético con la misma forma que el real (el real va cifrado y no se lee en las pruebas).
@@ -52,7 +52,7 @@ test('las tarjetas cubren todos los datos con identificadores estables y respues
   const P=pkg(),T=crearTarjetas(P),ids=T.map(t=>t.id);
   assert.equal(new Set(ids).size,ids.length,'sin identificadores repetidos');
   assert.deepEqual(crearTarjetas(pkg()).map(t=>t.id),ids,'los identificadores no cambian entre ejecuciones');
-  for(const id of ['com-cuantas','com-loc:com-a','mun-loc:mun-1','mun-com:mun-4','rio-loc:rio-x','rio-afl:rio-x','rio-emb:rio-x','emb-loc:emb-e1','emb-rio:emb-e1',
+  for(const id of ['com-cuantas','com-loc:com-a','mun-loc:mun-1','rio-loc:rio-x','rio-afl:rio-x','rio-emb:rio-x','emb-loc:emb-e1','emb-rio:emb-e1',
     'sie-loc:sie-s','sie-pic:sie-s','pic-alt:pic-a-1273','pic-mun:pic-b-1064','pic-sie:pic-a-1273','pic-par:pic-a-1273','pue:pue-p','lag-mun:lag-1','mun-lag:mun-2',
     'arr-des:arr-x-a','via-loc:via-a-9','via-rec:via-a-9','via-nud:via-a-9','mun-via:mun-2','exa:exa-1'])assert.ok(ids.includes(id),'falta '+id);
   assert.ok(ids.some(id=>id.startsWith('rio-mun:rio-x')),'recorrido del río');
@@ -254,23 +254,19 @@ test('11/12: almacén · sin nube guarda en el dispositivo y lo dice; con error 
   await B.leerNube();assert.equal(B.infoNube().estado,'error');assert.equal(B.infoNube().error,'sin conexión');
 });
 
-test('11/12: «¿de qué comarca es?» no sale seguido con la misma respuesta: va en repasos mezclados después',async()=>{
-  const m=await import('../monkey/territorio-app.js');const P=pkg(),T=crearTarjetas(P),L=m.crearLecciones(P,T);
-  const com=new Map();P.comarcas.forEach(c=>c.municipios.forEach(x=>com.set(x,c.id)));
-  assert.ok(!L.some(l=>/-repaso$/.test(l.id)),'ya no hay lección «comarca entera»');
-  for(const l of L.filter(l=>l.id.startsWith('L-mun-mezcla-'))){const cs=l.tarjetas.map(id=>com.get(id.split(':')[1]));
-    if(new Set(cs).size>1)for(let i=1;i<cs.length;i++)assert.notEqual(cs[i],cs[i-1],`${l.id}: dos seguidas de la misma comarca`)}
-  const todas=T.filter(t=>t.id.startsWith('mun-com:')).map(t=>t.id),enLec=new Set(L.flatMap(l=>l.tarjetas));
-  assert.ok(todas.every(id=>enLec.has(id)),'ninguna se pierde');
+test('25/12: sin «¿a qué comarca pertenece…?»: lo que hubiera guardado de esas tarjetas no estorba',()=>{
+  const T=crearTarjetas(pkg()),ayer=Date.now()-864e5;assert.ok(!T.some(t=>t.id.startsWith('mun-com:')));
+  const s={v:1,log:[],cartas:{'mun-com:mun-1':{id:'mun-com:mun-1',phase:'review',lastGrade:'again',dueAt:ayer,lastAnsweredAt:ayer}}};
+  assert.equal(contador(T,s).repasos,0);assert.ok(!siguiente(T,s).tarjeta?.id.startsWith('mun-com:'));
 });
 
 // ---------- 25/12: contestar en el mapa, recorridos, series y buscador ----------
 test('una pregunta con una sola respuesta que está en el mapa se contesta tocándola',()=>{
   const P=pkg(),T=crearTarjetas(P),by=indexar(P).by,t=id=>T.find(x=>x.id===id);
-  const c=enMapa(t('mun-com:mun-1'),by);assert.equal(c.modo,'mapa');assert.equal(c.capa,'comarca');assert.equal(aciertoMapa(c,'mun-3'),true,'vale cualquier municipio de la comarca');assert.equal(aciertoMapa(c,'mun-4'),false);
+const c=enMapa(t('pic-alt:pic-a-1273'),by);assert.equal(c.modo,'pregunta');
   const r=enMapa(t('emb-rio:emb-e1'),by);assert.equal(r.capa,'rio');assert.deepEqual(r.ok,['rio-x']);
   assert.equal(enMapa(t('emb-rio:emb-e1'),by,()=>false).modo,'pregunta','sin trazado se queda como estaba');
-  assert.equal(enMapa(t('pic-alt:pic-a-1273'),by).modo,'pregunta');assert.equal(t('mun-com:mun-1').modo,'pregunta','la tarjeta original no se toca');
+  assert.equal(enMapa(t('pic-alt:pic-a-1273'),by).modo,'pregunta');assert.equal(t('emb-rio:emb-e1').modo,'pregunta','la tarjeta original no se toca');
 });
 test('un recorrido se toca en orden; al segundo fallo en un paso se enseña y se sigue',()=>{
   const T=crearTarjetas(pkg()),r=recorridoDe(T.find(t=>t.id.startsWith('rio-mun:')));assert.equal(r.orden,true);assert.equal(r.ids[0],'mun-1');

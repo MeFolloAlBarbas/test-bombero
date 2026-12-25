@@ -143,7 +143,7 @@ export function crearTarjetas(pkg){
   // Nivel 2 · municipios (y su comarca, en relaciones)
   for(const m of pkg.municipios){
     t({id:'mun-loc:'+m.id,nivel:2,modo:'mapa',capa:'municipio',ent:m.id,comarcas:[m.comarca],pregunta:`Señala ${m.nombre}.`,ok:[m.id],resaltar:[m.id],pista:`Está en la comarca de ${com(m.id)}.`});
-    t({id:'mun-com:'+m.id,nivel:5,modo:'pregunta',ent:m.id,comarcas:[m.comarca],pregunta:`¿A qué comarca pertenece ${m.nombre}?`,r:[{k:'txt',v:com(m.id)}],resaltar:[m.id]});
+    // «¿A qué comarca pertenece…?» se quitó el 25/12 (Pedro): quien lo señala en el mapa ya acierta su comarca. Sigue en el aviso al acertar y en el examen.
   }
   // Nivel 3 · ríos y embalses
   for(const r of pkg.rios){
@@ -244,7 +244,7 @@ export function aciertoMapa(tarjeta,idPulsado){return !!idPulsado&&(tarjeta.ok||
 export function enMapa(t,by,hay=()=>true){
   if(!t||t.modo!=='pregunta')return t;
   const tipo=t.id.split(':')[0],R=t.resaltar||[];
-  const id={'mun-com':t.comarcas[0],'emb-mun':R[1],'emb-rio':R[1],'pic-sie':R[0],'arr-des':R.length===1?R[0]:null,'rio-emb':R.length===2&&t.r[0].items?.length===1?R[1]:null}[tipo],e=id&&by.get(id);
+  const id={'emb-mun':R[1],'emb-rio':R[1],'pic-sie':R[0],'arr-des':R.length===1?R[0]:null,'rio-emb':R.length===2&&t.r[0].items?.length===1?R[1]:null}[tipo],e=id&&by.get(id);
   if(!e||!['comarca','municipio','rio','embalse','sierra'].includes(e.cat)||!hay(id))return t;
   return {...t,modo:'mapa',capa:e.cat,ok:e.cat==='comarca'?e.municipios:[id],marca:[id],nota:(t.r||[]).filter(b=>b.k==='nota').map(b=>b.v).join(' ')};
 }
@@ -400,7 +400,7 @@ export function disponible(t,s){
 // Siguiente tarjeta: primero los repasos vencidos; después nuevas por la ruta (nivel más bajo disponible).
 // Orden de las nuevas dentro de cada nivel: por comarca (primero las que ya se han aprendido, en el orden en que se aprendieron)
 // y, dentro de la comarca, por tipo de ejercicio (primero localizar, después relacionar).
-const ORDEN_TIPO=['com-cuantas','com-loc','com-nom','mun-loc','rio-loc','rio-mun','rio-emb','emb-loc','emb-rio','emb-mun','emb-ent','canal-castrejon','sie-loc','sie-pic','pic-alt','pic-mun','pue','pic-par','lag-mun','mun-lag','mun-com','rio-com','rio-afl','pic-sie','arr-des','via-loc','via-rec','via-com','via-nud','mun-via','exa'];
+const ORDEN_TIPO=['com-cuantas','com-loc','com-nom','mun-loc','rio-loc','rio-mun','rio-emb','emb-loc','emb-rio','emb-mun','emb-ent','canal-castrejon','sie-loc','sie-pic','pic-alt','pic-mun','pue','pic-par','lag-mun','mun-lag','rio-com','rio-afl','pic-sie','arr-des','via-loc','via-rec','via-com','via-nud','mun-via','exa'];
 export function rangoComarcas(s){
   const vistas=Object.entries(s.cartas).filter(([k])=>k.startsWith('com-loc:')).sort((a,b)=>(a[1].firstAnsweredAt||0)-(b[1].firstAnsweredAt||0)).map(([k])=>k.slice(8));
   return new Map(vistas.map((c,i)=>[c,i]));
@@ -489,7 +489,6 @@ export function contador(tarjetas,s,{ahora=Date.now(),limite=NUEVAS_POR_DIA}={})
 // (con sus embalses) → sierras una a una (con sus picos) → lagunas → arroyos → carreteras una a una → tipo examen.
 // Las de altitud van aparte (2 al día).
 const TAM_BLOQUE=5;
-const TAM_REPASO_MUN=10;
 export function crearLecciones(pkg,tarjetas){
   const ix=indexar(pkg),L=[],usadas=new Set(),porId=new Map(tarjetas.map(t=>[t.id,t]));
   const coge=ids=>[...new Set(ids)].filter(id=>porId.has(id)&&!usadas.has(id)&&!esAltitud(porId.get(id))).map(id=>(usadas.add(id),id));
@@ -505,15 +504,7 @@ export function crearLecciones(pkg,tarjetas){
   lec({id:'L-com-todas',grupo:'Comarcas',titulo:'Las 10 comarcas',mira:{tipo:'com',ids:coms.map(c=>c.id),todas:true}},['com-cuantas']);
   // 2 · municipios por comarca: primero las de un municipio; después de oeste a este. Bloques de 5 vecinos.
   const unicas=coms.filter(c=>c.municipios.length===1),resto=coms.filter(c=>c.municipios.length>1);
-  // Repaso mezclado de «¿de qué comarca es?»: va tomando una tarjeta de cada comarca pendiente por turnos, así dos seguidas
-  // casi nunca comparten respuesta. Con final=false se deja fuera la comarca recién aprendida (vuelve en el siguiente repaso).
-  const pend=[];let nRep=0;
-  const repasoMun=final=>{const fuentes=final?pend.filter(x=>x.ids.length):pend.slice(0,-1).filter(x=>x.ids.length);if(!fuentes.length||(!final&&fuentes.length<2))return;
-    // Al final, si solo queda una comarca, sus tarjetas se intercalan en el último repaso en vez de salir seguidas
-    if(final&&fuentes.length===1){const ult=[...L].reverse().find(l=>l.id.startsWith('L-mun-mezcla-'));if(ult){const resto=coge(fuentes[0].ids.splice(0));const t=[];ult.tarjetas.forEach((id,i)=>{t.push(id);if(resto.length)t.push(resto.shift())});ult.tarjetas=t.concat(resto);return}}
-    const ids=[];for(let i=0;ids.length<TAM_REPASO_MUN&&fuentes.some(x=>x.ids.length);i++){const x=fuentes[i%fuentes.length];if(x.ids.length)ids.push(x.ids.shift())}
-    nRep++;lec({id:'L-mun-mezcla-'+nRep,grupo:'Municipios',titulo:'Repaso: ¿de qué comarca es?',n:nRep,mira:{tipo:'com',ids:[...new Set(fuentes.map(x=>x.com))]}},ids)};
-  if(unicas.length)lec({id:'L-mun-unicas',grupo:'Municipios',titulo:unicas.map(c=>c.nombre).join(' y '),mira:{tipo:'mun',com:null,ids:unicas.flatMap(c=>c.municipios)}},unicas.flatMap(c=>c.municipios.flatMap(m=>['mun-loc:'+m,'mun-com:'+m])));
+  if(unicas.length)lec({id:'L-mun-unicas',grupo:'Municipios',titulo:unicas.map(c=>c.nombre).join(' y '),mira:{tipo:'mun',com:null,ids:unicas.flatMap(c=>c.municipios)}},unicas.flatMap(c=>c.municipios.map(m=>'mun-loc:'+m)));
   for(const c of resto){
     const libres=new Set(c.municipios),nb=Math.ceil(c.municipios.length/TAM_BLOQUE),bloques=[];
     for(let b=0;b<nb;b++){const tam=Math.ceil(libres.size/(nb-b));
@@ -522,12 +513,7 @@ export function crearLecciones(pkg,tarjetas){
         const sig=[...libres].sort((x,y)=>d2(pto.get(x),cx)-d2(pto.get(y),cx))[0];blk.push(sig);libres.delete(sig)}
       bloques.push(blk)}
     bloques.forEach((blk,i)=>lec({id:`L-mun-${c.id}-${i+1}`,grupo:'Municipios',titulo:c.nombre,com:c.id,n:i+1,de:bloques.length,mira:{tipo:'mun',com:c.id,ids:blk}},blk.map(m=>'mun-loc:'+m)));
-    // 11/12: «¿a qué comarca pertenece…?» ya no sale seguido para toda la comarca (todas tenían la misma respuesta).
-    // Esas tarjetas esperan y vuelven después como repaso, mezcladas con las de otras comarcas ya vistas.
-    pend.push({com:c.id,ids:c.municipios.map(m=>'mun-com:'+m)});
-    if(pend.filter(x=>x.ids.length).length>=3){repasoMun(false);repasoMun(false)}
   }
-  while(pend.some(x=>x.ids.length))repasoMun(true);
   // 3 · ríos: el Tajo, sus afluentes (derecha, izquierda), el Guadiana y el resto; cada uno con sus embalses
   const orden=[],visto=new Set(),porCorto=n=>pkg.rios.find(r=>r.corto===n);
   const recorre=r=>{if(!r||visto.has(r.id))return;visto.add(r.id);orden.push(r);for(const n of [...(r.afluentes_der||[]),...(r.afluentes_izq||[]),...(r.afluentes||[])])recorre(porCorto(n))};
