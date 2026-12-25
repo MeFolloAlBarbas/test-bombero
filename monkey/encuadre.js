@@ -4,9 +4,12 @@
 //   pantalla: {ancho, alto} del mapa en píxeles; completo: la caja de todo el mapa con su margen.
 const MIN_ZOOM = 1 / 40, MAX_VISTA = 1.4, MAX_ENCAJE = 1.15, MIN_ENCAJE = 1 / 7;
 
+// Ancho con el que el mapa entero cabe: en una pantalla muy apaisada manda el alto (25/12: salía cortado por arriba y por abajo).
+const anchoEntero = (completo, pantalla) => Math.max(completo.w, completo.h * (pantalla.ancho / Math.max(1, pantalla.alto) || 1.6));
+
 // Que no se vaya demasiado lejos ni se salga del mapa (siempre queda a la vista al menos el 40 % del mapa).
 export function limitar(vb, { pantalla, completo }) {
-  const w = Math.min(vb.w, completo.w * MAX_VISTA);
+  const w = Math.min(vb.w, anchoEntero(completo, pantalla) * MAX_VISTA);
   const h = w * (pantalla.alto / Math.max(1, pantalla.ancho) || 0.6);
   const x = Math.max(completo.x - w * 0.6, Math.min(completo.x + completo.w - w * 0.4, vb.x));
   const y = Math.max(completo.y - h * 0.6, Math.min(completo.y + completo.h - h * 0.4, vb.y));
@@ -18,7 +21,7 @@ export function encajar(caja, { pantalla, completo, margen = 0.25 }) {
   const r = pantalla.ancho / Math.max(1, pantalla.alto) || 1.6;
   let w = caja.w * (1 + margen), h = caja.h * (1 + margen);
   if (w / h < r) w = h * r; else h = w / r;
-  w = Math.min(Math.max(w, completo.w * MIN_ENCAJE), completo.w * MAX_ENCAJE); h = w / r;
+  w = Math.min(Math.max(w, completo.w * MIN_ENCAJE), anchoEntero(completo, pantalla) * MAX_ENCAJE); h = w / r;
   return limitar({ x: caja.x + caja.w / 2 - w / 2, y: caja.y + caja.h / 2 - h / 2, w, h }, { pantalla, completo });
 }
 
@@ -40,6 +43,6 @@ export function encajarConRotulos(caja, medirRotulos, opciones, pasadas = 3) {
 
 // Acercar (f > 1) o alejar (f < 1) dejando quieto el punto (cx, cy).
 export function zoom(vb, f, cx, cy, { pantalla, completo }) {
-  const w = Math.max(completo.w * MIN_ZOOM, Math.min(completo.w * MAX_VISTA, vb.w / f)), r = w / vb.w;
+  const w = Math.max(completo.w * MIN_ZOOM, Math.min(anchoEntero(completo, pantalla) * MAX_VISTA, vb.w / f)), r = w / vb.w;
   return limitar({ x: cx - (cx - vb.x) * r, y: cy - (cy - vb.y) * r, w, h: vb.h * r }, { pantalla, completo });
 }

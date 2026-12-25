@@ -636,7 +636,7 @@ header .tabs a[aria-current],.terr-seg button[aria-selected=true]{background:var
 #homeW .stats{margin-bottom:calc(18px*var(--k,1))}
 #homeW .racha{margin-bottom:calc(14px*var(--k,1))}
 #app:has(#homeW){padding-top:8px}#app:has(#homeW){padding-bottom:calc(var(--barra) + 16px)}
-#app:has(.terr){padding-bottom:16px}
+#app:has(.terr){padding-bottom:calc(var(--barra) + 10px)}
 /* Pantalla principal de Monkey: cabe entera, sin barra de desplazamiento (Pedro, 16/12) */
 #app:has(>.monkey-app:not([data-view=study])){padding-top:8px}#app:has(.mk-puertas,.mk-cara){padding-bottom:calc(var(--barra,0px) + 12px)}
 @media(max-height:720px){.monkey-app .mk-puerta.mk-puerta{min-height:84px;padding-block:8px}.monkey-app .mk-puertas.mk-puertas{gap:8px}.monkey-app .mk-b-total:has(~.mk-puertas){margin-bottom:14px}.monkey-app .mk-b-total:has(~.mk-puertas) .mk-b-ir{margin-top:14px;min-height:48px}}

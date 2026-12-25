@@ -1,51 +1,27 @@
 /* Territorio (CPEIS Toledo) · diseño v3: mapa protagonista, panel discreto */
 .terr{--tr-rio:#2f78b7;--tr-rio-m:#1f5f99;--tr-emb:#3d8fc9;--tr-sie:rgba(150,110,60,.28);--tr-sie-l:rgba(120,85,40,.55);
   --tr-ok:#2f8a4e;--tr-ko:#d0453f;--tr-on:var(--nvac,#2f6f73);--tr-b:rgba(31,31,31,.28);--tr-com:rgba(31,31,31,.72);
-  --c0:#e9e1cf;--c1:#dfe8d2;--c2:#f1e4c4;--c3:#e8dccf;--c4:#d9e4dc;--c5:#efe0d6;--c6:#dde3ea;--c7:#e6e3d3;--c8:#eadbd9;--c9:#e2e7cf;
-  width:min(1180px,calc(100vw - 32px));margin-left:calc(50% - min(590px,50vw - 16px));font-family:var(--bt,inherit);color:var(--ink)}
+  --c0:#efdcae;--c1:#c8dfb0;--c2:#e8d2b4;--c3:#bdd7ea;--c4:#dccdea;--c5:#f3e6a2;--c6:#cbd3f0;--c7:#f2c5b0;--c8:#f0bccb;--c9:#bce0d6;
+  --lat:0px;--hueco:min(1320px,calc(100vw - var(--lat) - 32px));box-sizing:border-box;width:var(--hueco);margin-left:calc(50% - var(--hueco)/2);display:flex;flex-direction:column;height:calc(100dvh - var(--terr-arriba,60px) - var(--barra,0px) - 10px);min-height:min(420px,100dvh);-webkit-tap-highlight-color:transparent;font-family:var(--bt,inherit);color:var(--ink)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .terr{--tr-rio:#6aa9e0;--tr-rio-m:#8cc0ee;--tr-emb:#5aa2d6;--tr-sie:rgba(200,160,100,.22);--tr-sie-l:rgba(220,180,120,.5);--tr-ok:#5fc07f;--tr-ko:#ef6a64;--tr-b:rgba(230,238,238,.22);--tr-com:rgba(230,238,238,.62);
-  --c0:#2c2a24;--c1:#26302a;--c2:#322d22;--c3:#2f2a27;--c4:#24302d;--c5:#322a27;--c6:#262c33;--c7:#2d2c25;--c8:#312727;--c9:#2a2f24}}
+  --c0:#4d4226;--c1:#354c2a;--c2:#50402c;--c3:#25435a;--c4:#453553;--c5:#4e4c22;--c6:#303c62;--c7:#5d3a2b;--c8:#5c3041;--c9:#234b45}}
 :root[data-theme=dark] .terr{--tr-rio:#6aa9e0;--tr-rio-m:#8cc0ee;--tr-emb:#5aa2d6;--tr-sie:rgba(200,160,100,.22);--tr-sie-l:rgba(220,180,120,.5);--tr-ok:#5fc07f;--tr-ko:#ef6a64;--tr-b:rgba(230,238,238,.22);--tr-com:rgba(230,238,238,.62);
-  --c0:#2c2a24;--c1:#26302a;--c2:#322d22;--c3:#2f2a27;--c4:#24302d;--c5:#322a27;--c6:#262c33;--c7:#2d2c25;--c8:#312727;--c9:#2a2f24}
+  --c0:#4d4226;--c1:#354c2a;--c2:#50402c;--c3:#25435a;--c4:#453553;--c5:#4e4c22;--c6:#303c62;--c7:#5d3a2b;--c8:#5c3041;--c9:#234b45}
 .terr-msg{text-align:center;color:var(--mut);padding:40px 16px}
-.terr-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
 .terr-tit h2{font-family:var(--bc,inherit);font-size:28px;line-height:1.05;margin:0;letter-spacing:.01em}
 .terr-sub{margin:4px 0 0;font-size:13px;color:var(--mut)}
 .terr-seg{display:inline-grid;grid-auto-flow:column;background:var(--gl,var(--card));border:1px solid var(--gl-b,transparent);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border-radius:16px;padding:5px}
-.terr-seg button{font:inherit;font-size:14px;border:0;background:transparent;color:var(--mut);border-radius:8px;min-height:38px;padding:0 16px;cursor:pointer}
+.terr-seg button{font:inherit;font-size:14px;border:0;background:transparent;color:var(--mut);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
 .terr-seg button[aria-selected=true]{background:var(--gl-on,var(--bg));color:var(--ink);font-weight:600;box-shadow:inset 0 1px 0 var(--gl-hi,transparent),inset 0 -1px 0 rgba(0,0,0,.18)}
-.terr-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
-@media(max-width:900px){.terr-main{grid-template-columns:1fr}}
 .terr-mapwrap{position:relative;background:var(--surf,var(--card));border:1px solid var(--line);border-radius:var(--r,14px);overflow:hidden;box-shadow:var(--sh1,none)}
-.terr-map{display:block;width:100%;height:clamp(230px,calc(100dvh - var(--terr-arriba,240px)),760px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
-@media(max-width:900px){.terr[data-modo=practicar] .terr-side{order:-1}.terr[data-modo=practicar] .terr-card{padding:12px 14px}.terr[data-modo=practicar] .terr-q{font-size:17px!important}}
 .terr.arrastrando .terr-map{cursor:grabbing}
 /* capas */
-.terr .mun{stroke:var(--tr-b);stroke-width:calc(var(--px,1)*.8px);fill:var(--card);transition:fill .2s}
 .terr:not(.sin-comarcas) .mun.c0{fill:var(--c0)}.terr:not(.sin-comarcas) .mun.c1{fill:var(--c1)}.terr:not(.sin-comarcas) .mun.c2{fill:var(--c2)}.terr:not(.sin-comarcas) .mun.c3{fill:var(--c3)}.terr:not(.sin-comarcas) .mun.c4{fill:var(--c4)}
 .terr:not(.sin-comarcas) .mun.c5{fill:var(--c5)}.terr:not(.sin-comarcas) .mun.c6{fill:var(--c6)}.terr:not(.sin-comarcas) .mun.c7{fill:var(--c7)}.terr:not(.sin-comarcas) .mun.c8{fill:var(--c8)}.terr:not(.sin-comarcas) .mun.c9{fill:var(--c9)}
 .terr.sin-municipios .mun{stroke:transparent}
-.terr .com-b{fill:none;stroke:var(--tr-com);stroke-width:calc(var(--px,1)*1.8px);stroke-linejoin:round;pointer-events:none}
 .terr.sin-comarcas .com-b{display:none}
-.terr .prov-b{fill:none;stroke:var(--tr-com);stroke-width:calc(var(--px,1)*2.2px);stroke-linejoin:round;pointer-events:none}
-.terr .rio{fill:none;stroke:var(--tr-rio);stroke-width:calc(var(--px,1)*1.7px);stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.terr .rio.mayor{stroke:var(--tr-rio-m);stroke-width:calc(var(--px,1)*2.8px)}
-.terr .hit{fill:none;stroke:transparent;stroke-width:calc(var(--px,1)*18px);stroke-linecap:round;pointer-events:stroke}
-.terr .emb{fill:var(--tr-emb);stroke:none;opacity:.9}
-.terr .sie{fill:var(--tr-sie);stroke:var(--tr-sie-l);stroke-width:calc(var(--px,1)*.8px)}
 .terr .sie.anon{pointer-events:none}
-.terr.sin-rios .l-rio,.terr.sin-rios .l-hit,.terr.sin-embalses .l-emb,.terr.sin-sierras .l-sie,.terr.sin-nombres .l-lab{display:none}
 /* rótulos: tamaño constante en pantalla */
-.terr .l-lab text{paint-order:stroke;stroke:var(--surf,var(--bg));stroke-width:calc(var(--px,1)*3px);stroke-linejoin:round;fill:var(--ink);text-anchor:middle;dominant-baseline:middle;pointer-events:none}
-.terr .lab-com{font-family:var(--bc,inherit);font-weight:700;font-size:calc(var(--px,1)*13px);letter-spacing:.04em;text-transform:uppercase;fill:var(--mut)!important}
-.terr .lab-mun{font-size:calc(var(--px,1)*10.5px);display:none}
-.terr-mapwrap[data-zoom=cerca] .lab-mun{display:block}
-.terr-mapwrap[data-zoom=cerca] .lab-com{display:none}
-.terr[data-modo=explorar] .lab-mun.on{display:block;font-weight:700}
-/* en Practicar no se dan pistas con los nombres: solo aparecen al responder */
-.terr[data-modo=practicar] .lab-mun,.terr[data-modo=practicar] .lab-com{display:none}
-.terr[data-modo=practicar] .lab-mun.rev,.terr[data-modo=practicar] .lab-com.rev{display:block;font-weight:700}
-.terr[data-modo=practicar] .lab-com.rev{fill:var(--ink)!important}
 /* qué capa recibe el toque en cada ejercicio */
 .terr .l-mun,.terr .l-sie,.terr .l-emb,.terr .l-hit{cursor:pointer}
 .terr[data-capa=municipio] .l-sie,.terr[data-capa=municipio] .l-emb,.terr[data-capa=municipio] .l-hit{pointer-events:none}
@@ -54,32 +30,21 @@
 .terr[data-capa=sierra] .l-mun,.terr[data-capa=sierra] .l-emb,.terr[data-capa=sierra] .l-hit{pointer-events:none}
 @media(hover:hover){.terr .mun:hover{filter:brightness(.95)}.terr .sie:hover{fill:var(--tr-sie-l)}}
 /* resaltes */
-.terr .mun.on{fill:color-mix(in srgb,var(--tr-on) 34%,var(--card))!important}
-.terr .mun.ok{fill:color-mix(in srgb,var(--tr-ok) 45%,var(--card))!important}
-.terr .mun.ko{fill:color-mix(in srgb,var(--tr-ko) 45%,var(--card))!important}
-.terr .rio.on,.terr .rio.ok{stroke:var(--tr-on);stroke-width:calc(var(--px,1)*4.5px)}.terr .rio.ok{stroke:var(--tr-ok)}.terr .rio.ko{stroke:var(--tr-ko);stroke-width:calc(var(--px,1)*4.5px)}
-.terr .emb.on,.terr .emb.ok{fill:var(--tr-ok);opacity:1}.terr .emb.on{fill:var(--tr-on)}.terr .emb.ko{fill:var(--tr-ko);opacity:1}
 .terr .sie.on{fill:color-mix(in srgb,var(--tr-on) 45%,transparent);stroke:var(--tr-on)}.terr .sie.ok{fill:color-mix(in srgb,var(--tr-ok) 50%,transparent);stroke:var(--tr-ok)}.terr .sie.ko{fill:color-mix(in srgb,var(--tr-ko) 50%,transparent);stroke:var(--tr-ko)}
 /* controles del mapa */
 .terr-ctl{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}
 .terr-ctl button{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;box-shadow:var(--sh1,none);cursor:pointer;padding:0}
 .terr-ctl button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .terr-ctl button[aria-expanded=true]{color:var(--nvac);border-color:var(--nvac)}
-.terr-capas{position:absolute;top:10px;right:58px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh2,0 8px 24px rgba(0,0,0,.12));padding:8px 12px;display:grid;gap:2px;animation:terrIn .18s ease-out}
 .terr-capas[hidden]{display:none}
 .terr-capas label{display:flex;align-items:center;gap:8px;font-size:14px;min-height:34px;cursor:pointer}
 .terr-capas input{width:18px;height:18px;accent-color:var(--nvac)}
 @keyframes terrIn{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
 .terr-attr{position:absolute;left:8px;bottom:6px;margin:0;font-size:10.5px;color:var(--mut);background:color-mix(in srgb,var(--bg) 78%,transparent);padding:2px 6px;border-radius:6px;pointer-events:none}
 /* panel */
-.terr-side{display:grid;gap:10px}
-.terr-fil{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.terr-fil select,.terr-busca input{font:inherit;font-size:14px;width:100%;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 10px}
 .terr-card{background:var(--bg);border:1px solid var(--line);border-radius:var(--r,14px);padding:16px;box-shadow:var(--sh1,none)}
 .terr-card h3{margin:0 0 8px;font-size:17px}
-.terr-kick{margin:0 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:600}
 .terr-new{color:var(--nvac)}
-.terr-q{font-size:19px!important;line-height:1.3;margin:0 0 10px!important}
 .terr-hint{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut);margin:0 0 12px}
 .terr-hint svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
 .terr-acc{display:flex;gap:8px;flex-wrap:wrap}
@@ -87,9 +52,6 @@
 .terr-res{margin:0 0 8px;font-size:15px}.terr-res.ok b{color:var(--tr-ok)}.terr-res.ko b{color:var(--tr-ko)}
 .terr-ans{background:var(--nvacb,var(--card));border-radius:10px;padding:12px 14px;font-size:16px;line-height:1.45;font-weight:600;margin:0 0 8px}
 .terr-mut{font-size:13px;color:var(--mut);margin:0 0 8px;line-height:1.45}
-.terr-notas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.tn{font:inherit;font-size:14px;font-weight:600;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
-.tn kbd{font:inherit;font-size:10.5px;font-weight:500;color:var(--mut)}
 .tn.again{border-color:color-mix(in srgb,var(--tr-ko) 55%,var(--line))}.tn.hard{border-color:color-mix(in srgb,#c58a1d 55%,var(--line))}.tn.good{border-color:color-mix(in srgb,var(--tr-ok) 55%,var(--line))}
 .tn.sug.again{background:color-mix(in srgb,var(--tr-ko) 14%,var(--bg))}.tn.sug.good{background:color-mix(in srgb,var(--tr-ok) 14%,var(--bg))}
 .tn:disabled{opacity:.4;cursor:not-allowed}
@@ -118,10 +80,6 @@
 .terr{--tr-via1:#c0392b;--tr-via2:#2e5e8e;--tr-via3:#3f8f4f;--tr-via4:#6b4fa0}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .terr{--tr-via1:#ef7b6e;--tr-via2:#7fa9d6;--tr-via3:#7cc48a;--tr-via4:#b39ddb}}
 :root[data-theme=dark] .terr{--tr-via1:#ef7b6e;--tr-via2:#7fa9d6;--tr-via3:#7cc48a;--tr-via4:#b39ddb}
-.terr .via{fill:none;stroke-width:calc(var(--px,1)*2.2px);stroke-linecap:round;stroke-linejoin:round;pointer-events:none;stroke:var(--tr-via3)}
-.terr .via.t-autovia,.terr .via.t-autopista{stroke:var(--tr-via2);stroke-width:calc(var(--px,1)*3px)}
-.terr .via.t-nacional{stroke:var(--tr-via1)}.terr .via.t-local{stroke:var(--tr-via4)}
-.terr .via.on,.terr .via.ok{stroke:var(--tr-on);stroke-width:calc(var(--px,1)*5px)}.terr .via.ok{stroke:var(--tr-ok)}.terr .via.ko{stroke:var(--tr-ko);stroke-width:calc(var(--px,1)*5px)}
 .terr.sin-carreteras:not(.con-vias) .l-via,.terr.sin-carreteras:not(.con-vias) .l-hitv{display:none}
 .terr .l-hitv{cursor:pointer}
 .terr[data-capa=municipio] .l-hitv,.terr[data-capa=rio] .l-hitv,.terr[data-capa=embalse] .l-hitv,.terr[data-capa=sierra] .l-hitv{pointer-events:none}
@@ -164,8 +122,6 @@ button.terr-op:hover{border-color:var(--nvac)}
 .terr-op.ko{border-color:var(--tr-ko);background:color-mix(in srgb,var(--tr-ko) 10%,var(--bg))}.terr-op.ko b{background:var(--tr-ko);color:#fff}
 .terr-op.off{opacity:.55}
 /* esquemas */
-.terr[data-modo=esquemas] .terr-main{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
-@media(max-width:900px){.terr[data-modo=esquemas] .terr-main{grid-template-columns:1fr}.terr[data-modo=esquemas] .terr-side{order:-1}.terr[data-modo=esquemas] .terr-map{height:min(40vh,340px)}}
 .terr-esqs{display:grid;gap:10px}
 .terr-esq{background:var(--bg);border:1px solid var(--line);border-radius:var(--r,14px);box-shadow:var(--sh1,none)}
 .terr-esq>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
@@ -193,46 +149,29 @@ button.terr-op:hover{border-color:var(--nvac)}
 .terr-cfg{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.terr-cfg select{font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:34px;padding:0 6px}
 .terr.con-vias:not([data-capa=via]) .via:not(.on):not(.ok):not(.ko){opacity:.22}
 .terr.sin-carreteras.con-vias:not([data-capa=via]) .via:not(.on):not(.ok):not(.ko){display:none}
-/* Cola de fallos (9/12) */
-.terr-fallo{color:var(--cut,#c62f2e)}
-.terr-cola{min-height:36px;padding:0 12px;font-size:13px;white-space:nowrap}
-.terr-cola.on{border-color:var(--cut,#c62f2e);color:var(--cut,#c62f2e)}
 /* Practicar (9/12 noche, usuario): en cada ejercicio de mapa solo se ve lo que se pregunta.
    Comarcas: solo las comarcas (sin líneas de municipios ni agua, relieve o carreteras). Municipios: comarcas y municipios.
    Ríos y embalses: el agua. Sierras: el relieve. Carreteras: las vías. */
-.terr:is([data-modo=practicar],[data-modo=esquemas])[data-capa=comarca] :is(.l-rio,.l-hit,.l-emb,.l-sie,.l-via,.l-hitv),
-.terr:is([data-modo=practicar],[data-modo=esquemas])[data-capa=municipio] :is(.l-rio,.l-hit,.l-emb,.l-sie,.l-via,.l-hitv),
-.terr:is([data-modo=practicar],[data-modo=esquemas])[data-capa=rio] :is(.l-sie,.l-via,.l-hitv),
-.terr:is([data-modo=practicar],[data-modo=esquemas])[data-capa=embalse] :is(.l-sie,.l-via,.l-hitv),
-.terr:is([data-modo=practicar],[data-modo=esquemas])[data-capa=sierra] :is(.l-rio,.l-hit,.l-emb,.l-via,.l-hitv),
-.terr:is([data-modo=practicar],[data-modo=esquemas])[data-capa=via] :is(.l-rio,.l-hit,.l-emb,.l-sie){display:none}
-.terr:is([data-modo=practicar],[data-modo=esquemas])[data-capa=comarca] .mun{stroke:none}
-.terr:is([data-modo=practicar],[data-modo=esquemas])[data-capa=comarca] .l-mun{shape-rendering:crispEdges}
+.terr:is([data-modo=practicar],[data-modo=esquemas],[data-modo=serie])[data-capa=comarca] :is(.l-rio,.l-hit,.l-emb,.l-sie,.l-via,.l-hitv),
+.terr:is([data-modo=practicar],[data-modo=esquemas],[data-modo=serie])[data-capa=municipio] :is(.l-rio,.l-hit,.l-emb,.l-sie,.l-via,.l-hitv),
+.terr:is([data-modo=practicar],[data-modo=esquemas],[data-modo=serie])[data-capa=rio] :is(.l-sie,.l-via,.l-hitv),
+.terr:is([data-modo=practicar],[data-modo=esquemas],[data-modo=serie])[data-capa=embalse] :is(.l-sie,.l-via,.l-hitv),
+.terr:is([data-modo=practicar],[data-modo=esquemas],[data-modo=serie])[data-capa=sierra] :is(.l-rio,.l-hit,.l-emb,.l-via,.l-hitv),
+.terr:is([data-modo=practicar],[data-modo=esquemas],[data-modo=serie])[data-capa=via] :is(.l-rio,.l-hit,.l-emb,.l-sie){display:none}
+.terr:is([data-modo=practicar],[data-modo=esquemas],[data-modo=serie])[data-capa=comarca] .mun{stroke:none}
+.terr:is([data-modo=practicar],[data-modo=esquemas],[data-modo=serie])[data-capa=comarca] .l-mun{shape-rendering:crispEdges}
 .terr[data-capa=comarca] .l-sie,.terr[data-capa=comarca] .l-emb,.terr[data-capa=comarca] .l-hit{pointer-events:none}
 /* el ratón ilumina la comarca que tiene debajo; si se pregunta un municipio, también lo perfila */
-.terr .mun.hov{fill:color-mix(in srgb,var(--tr-on) 30%,var(--card))!important}
-.terr .mun.hovm{fill:color-mix(in srgb,var(--tr-on) 55%,var(--card))!important;stroke:var(--ink);stroke-width:calc(var(--px,1)*1.6px)}
 .terr[data-modo=practicar][data-capa] .mun:hover{filter:none}
 @media(prefers-reduced-motion:no-preference){.terr .mun.hov{transition:fill .12s}}
 
 /* Panel de Practicar (9/12 noche): lo de alrededor, discreto; el espacio, para la pregunta y la respuesta */
-.terr-fil select{min-height:34px;font-size:13px;border-color:transparent;background:var(--card);color:var(--mut);border-radius:8px}
-.terr-fil select:hover,.terr-fil select:focus-visible{color:var(--ink);border-color:var(--line)}
-.terr-tag{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mut);display:flex;align-items:center;gap:6px}
-.terr-tag::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--mut);flex:none}
-.terr-tag-nueva{color:var(--nvac)}.terr-tag-nueva::before{background:var(--nvac)}
-.terr-tag-fallo{color:var(--tr-ko)}.terr-tag-fallo::before{background:var(--tr-ko)}
-.terr .terr-q{font-size:21px!important;line-height:1.25}
-.terr-acc-mapa{align-items:center;gap:14px}
-.terr-acc-mapa .terr-hint{margin:0;font-size:13px}
 .terr-card.fin{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;padding:14px 16px}
 .terr-card.fin h3{margin:0;font-size:18px}.terr-card.fin p{margin:2px 0 0;font-size:14px;color:var(--mut)}
 .terr-fin-ico{width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--tr-ok) 16%,transparent);fill:none;stroke:var(--tr-ok);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;padding:7px}
 .terr-mas{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .terr-mas .btn{margin:0;min-height:42px;font-size:15px;padding:0 10px}
-@media(max-width:900px){.terr[data-modo=practicar] .terr-q{font-size:19px!important}}
 /* Cabecera (10/12): contador como el de Monkey (azul nuevas, rojo falladas, verde repasos) y barra de lo hecho hoy */
-.terr-tit{min-width:150px;position:relative}
 .terr-cnt[role=button]{cursor:pointer;width:max-content}
 .terr-cnt-tip{position:absolute;left:0;top:26px;z-index:6;white-space:nowrap;font-size:13px;font-weight:500;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;box-shadow:var(--sh1,0 6px 18px rgba(0,0,0,.18));animation:terrTip .18s ease-out}
 .terr-cnt-tip[hidden]{display:none}
@@ -240,16 +179,8 @@ button.terr-op:hover{border-color:var(--nvac)}
 .terr-cnt{display:flex;gap:16px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .terr-cnt .new{color:#5b9be0}.terr-cnt .learning{color:#e06a6a}.terr-cnt .review{color:#5fb373}
 .terr-cnt span.cur{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-.terr-pbar{height:3px;border-radius:3px;background:color-mix(in srgb,var(--ink) 9%,transparent);margin-top:8px;overflow:hidden}
 .terr-pbar i{display:block;height:100%;width:0;border-radius:3px;background:var(--tr-on);transition:width .5s ease}
-.terr .tn kbd{display:none}
 /* Pantalla completa */
-.terr.terr-full{position:fixed;inset:0;z-index:2000;margin:0;max-width:none;width:auto;background:var(--bg,#0d1414);padding:12px 16px calc(12px + env(safe-area-inset-bottom));overflow:auto;display:flex;flex-direction:column}
-.terr.terr-full .terr-top{margin-bottom:10px}
-.terr.terr-full .terr-main{flex:1;min-height:0;align-items:stretch}
-.terr.terr-full .terr-mapwrap{display:flex}.terr.terr-full .terr-map{height:auto;min-height:100%;flex:1}
-.terr.terr-full .terr-side{align-content:start;overflow:auto}
-@media(max-width:900px){.terr.terr-full .terr-main{display:flex;flex-direction:column}.terr.terr-full .terr-mapwrap{flex:1;min-height:42vh}.terr.terr-full .terr-side{flex:none;max-height:48vh}}
 /* Aviso de Google Drive (10/12) */
 .terr-drive{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-4px 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--mut)}
 .terr-drive[hidden]{display:none}
@@ -267,13 +198,8 @@ button.terr-op:hover{border-color:var(--nvac)}
 .terr-aislar.on{border-color:var(--tr-on);color:var(--tr-on)}
 /* Comarca aislada: solo sus municipios y sus nombres; el resto, apagado y sin rótulos */
 .terr[data-aislar] :is(.l-rio,.l-hit,.l-emb,.l-sie,.l-via,.l-hitv,.lab-com){display:none}
-.terr[data-aislar] .mun:not(.ais){opacity:.16;pointer-events:none}
-.terr[data-aislar] .lab-mun{display:none}
-.terr[data-aislar] .lab-mun.ais{display:block}
 
 /* Esquemas por temas (10/12) */
-.terr[data-modo=esquemas] .terr-main{grid-template-columns:minmax(0,1fr) 400px}
-@media(max-width:900px){.terr[data-modo=esquemas] .terr-main{grid-template-columns:1fr}}
 .terr-esq-ind h3{margin:0 0 4px}
 .terr-esq-g{margin:16px 0 6px;font-size:13px;font-weight:700;color:var(--mut)}
 .terr-esq-its{display:grid;border-top:1px solid var(--line)}
@@ -281,29 +207,18 @@ button.terr-op:hover{border-color:var(--nvac)}
 .terr-esq-it:hover,.terr-esq-it:focus-visible{color:var(--tr-on)}
 .terr-esq-it .terr-mut{font-variant-numeric:tabular-nums;font-size:13px}
 .terr-esq-nota{margin-top:16px;font-size:12px}
-.terr-esq-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
 .terr-esq-u .terr-q{margin:4px 0 12px}
-.terr-esq-b{max-height:min(58vh,560px);overflow:auto;margin:0 -4px;padding:0 4px}
 .terr-esq-l{margin:0;padding:0;list-style:none}
 .terr-esq-l li{display:flex;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);font-size:15px}
 .terr-esq-l li .terr-mut{margin-left:auto;font-size:13px}
 .terr-esq-l.num{counter-reset:n}.terr-esq-l.num li::before{counter-increment:n;content:counter(n);min-width:18px;color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
 .terr-esq-l.terr-cols{display:block;columns:2;column-gap:18px}.terr-esq-l.terr-cols li{break-inside:avoid}
 .terr-esq-h{margin:14px 0 6px;font-size:15px}
-.terr-esq-pie{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-.terr-esq-tapar{min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.terr-esq-tapar[aria-pressed=true]{border-color:var(--tr-on);color:var(--tr-on)}
-.terr-esq-pasos{display:flex;align-items:center;gap:6px;font-size:13px;font-variant-numeric:tabular-nums}
-.terr-esq-pasos button{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);cursor:pointer}
-.terr-esq-pasos button:disabled{opacity:.35;cursor:default}
-.terr-esq-pasos svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 /* Tapar: los nombres y las cifras se emborronan; tocar uno lo destapa. En el mapa no se ven los rótulos. */
 .terr.tapar .terr-esq-b :is(.terr-link,td.num,.terr-palabra):not(.visto){filter:blur(6px);cursor:pointer;user-select:none}
 .terr.tapar .terr-esq-b .terr-emb{filter:blur(6px)}
 .terr.tapar :is(.lab-mun,.lab-com){display:none!important}
 @media(prefers-reduced-motion:no-preference){.terr.tapar .terr-esq-b :is(.terr-link,td.num,.terr-palabra){transition:filter .15s}}
-/* En Esquemas, los rótulos de lo que se estudia se ven siempre */
-.terr[data-modo=esquemas] :is(.lab-mun,.lab-com).on{display:block;font-weight:700}
 .terr-esq-ind .terr-esq-its.uno{margin-top:10px}
 .terr-esq-grp{border-bottom:1px solid var(--line)}
 .terr-esq-grp:first-of-type{margin-top:10px;border-top:1px solid var(--line)}
@@ -315,13 +230,7 @@ button.terr-op:hover{border-color:var(--nvac)}
 .terr-esq-grp .terr-esq-its{border-top:0;padding:0 0 8px 12px}
 .terr-esq-grp .terr-esq-it{min-height:36px;font-size:14px}
 .terr-esq-grp .terr-esq-it:last-child{border-bottom:0}
-.terr[data-modo=esquemas]:not([data-capa=comarca]):not([data-capa='']) .lab-com:not(.on){opacity:.3}
 /* La ruta (10/12) */
-.terr-rutabtn{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
-.terr-rutabtn .terr-mut{font-weight:400;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-.terr-rutabtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none;color:var(--mut)}
-.terr-rutabtn:hover{border-color:var(--tr-on)}
-.terr-rutav .terr-esq-b{max-height:min(62vh,620px)}
 .terr-ruta-l{list-style:none;margin:0;padding:0 0 8px}
 .terr-ruta-l li{display:flex;align-items:center;gap:10px;padding:6px 2px;font-size:14px;border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
 .terr-ruta-l li>span:nth-of-type(1){flex:1}
@@ -335,9 +244,137 @@ button.terr-op:hover{border-color:var(--nvac)}
 .terr-reset.armado{font-weight:700}
 .terr-reset:disabled{color:var(--mut);text-decoration:none;cursor:default}
 
-/* 11/12: Territorio cabe en la pantalla sin barra al empezar: el mapa ocupa lo que queda (JS pone --terr-arriba) y,
-   en el móvil, la lista de «mira» va en dos columnas para que el mapa se vea sin bajar */
-@media(max-width:900px){.terr[data-modo=practicar] .terr-esq-l.num{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
-.terr[data-modo=practicar] .terr-esq-l.num li{padding:3px 0;font-size:14px}.terr[data-modo=practicar] .terr-esq-l.num li .terr-mut{display:none}}
-/* Si el mapa queda bajo (móvil), los botones van en dos columnas para que quepan todos */
-@media(max-width:900px){.terr-ctl{display:grid;grid-template-columns:repeat(2,36px);gap:6px}.terr-ctl button{width:36px;height:36px}}
+/* ===== 25/12: el mapa manda. Una pantalla fija: arriba la pregunta, en medio el mapa y abajo los botones, siempre en el mismo sitio.
+   Lo largo se desplaza dentro de su panel. En ordenador, la pregunta y el panel van a la derecha del mapa. ===== */
+@media(min-width:1000px){.terr{--lat:232px}}
+.terr-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;flex:none}
+.terr-tit{min-width:84px;position:relative}
+.terr-pbar{height:3px;border-radius:3px;background:color-mix(in srgb,var(--ink) 9%,transparent);margin-top:6px;overflow:hidden}
+.terr-main{flex:1;min-height:0;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(150px,1fr) auto;grid-template-areas:"pre" "mapa" "panel"}
+.terr-pre{grid-area:pre;min-width:0}.terr-pre[hidden]{display:none}.terr-mapwrap{grid-area:mapa;min-height:0}
+.terr-map{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.terr-side{grid-area:panel;min-height:0;max-height:min(46dvh,430px);display:flex;flex-direction:column}
+.terr-side[hidden]{display:none}
+.terr-card{display:flex;flex-direction:column;min-height:0;box-sizing:border-box;background:var(--bg);padding:12px}
+.terr-card:has(>.terr-pie:only-child){padding:0;border:0;background:none;box-shadow:none}
+.terr-res-b,.terr-esq-b{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;margin:0 -4px;padding:0 4px}
+.terr-card:not(:has(.terr-esq-b,.terr-res-b)){overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.terr-esq-ind .terr-esq-its.uno{margin:0;border-top:0;padding:0}.terr-esq-ind .terr-esq-its.uno .terr-esq-it{min-height:46px;padding:0;font-weight:700}
+.terr-pie{flex:none;display:flex;gap:8px;padding-top:0}.terr-card>*+.terr-pie{padding-top:10px}
+.terr-pie .btn{flex:1;min-height:52px;margin:0;font-size:17px;padding:8px 14px}
+.terr[data-modo=esquemas] .terr-main{grid-template-rows:auto minmax(150px,.8fr) minmax(0,1fr)}
+.terr[data-modo=esquemas] .terr-side{max-height:none}.terr[data-modo=esquemas] .terr-card{flex:1}
+.terr:has(.terr-rutav) .terr-main{grid-template-rows:auto minmax(120px,.5fr) minmax(0,1fr)}.terr:has(.terr-rutav) .terr-side{max-height:none}
+@media(min-width:1100px){
+.terr-main,.terr[data-modo=esquemas] .terr-main,.terr:has(.terr-rutav) .terr-main{grid-template-columns:minmax(0,1fr) 372px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"mapa pre" "mapa panel";column-gap:16px}
+.terr-side,.terr[data-modo=esquemas] .terr-side,.terr:has(.terr-rutav) .terr-side{max-height:none}
+.terr-card{padding:16px}}
+@media(max-width:999px) and (orientation:landscape) and (max-height:520px){.terr{min-height:0}.terr-main,.terr[data-modo=esquemas] .terr-main{grid-template-columns:minmax(0,1fr) minmax(240px,38%);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"mapa pre" "mapa panel"}.terr-side{max-height:none}}
+@media(max-width:480px){.terr-seg{padding:4px}.terr-seg button{padding:0 11px;min-height:44px}}
+.terr.terr-full{position:fixed;inset:0;z-index:2000;margin:0;width:auto;height:auto;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))}
+
+/* La pregunta: qué bloque, cómo va y el enunciado */
+.terr .terr-q{margin:0!important;font:600 21px/1.25 var(--bt)!important;letter-spacing:-.01em;text-wrap:balance}
+@media(min-width:1100px){.terr .terr-q{font-size:25px!important}}
+/* una o dos líneas, el mapa no se mueve */.terr:has(.terr-card[data-modo]) .terr-q{min-height:2.5em}
+.terr-ctx{margin:4px 0 0}.num{font-variant-numeric:tabular-nums}
+.terr-tag{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 9px 1px 0;background:#5fb373}.terr-tag-nueva{background:#5b9be0}.terr-tag-fallo{background:#e06a6a}
+.terr-rutabtn{display:flex;align-items:center;gap:10px;width:100%;min-height:32px;margin:0 0 4px;padding:0;border:0;background:none;color:var(--mut);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
+.terr-rutabtn .terr-mut{margin:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.terr-rutabtn svg,.terr-atras svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.terr-marcas{margin-left:auto;display:flex;gap:4px;flex:none}.terr-marcas>i{width:14px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 16%,transparent);transition:background .3s}
+.terr-marcas>i.ok{background:var(--tr-ok)}.terr-marcas>i.ko{background:var(--tr-ko)}.terr-marcas>i.cur{outline:1.5px solid var(--ink);outline-offset:1.5px}
+.terr-marcas>b{width:110px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 16%,transparent);overflow:hidden}.terr-marcas>b>i{display:block;height:100%;background:var(--tr-ok)}
+@media(max-width:480px){.terr-marcas>i{width:9px}.terr-marcas>b{width:80px}}
+.terr-esq-top{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:40px}.terr-esq-top .terr-mut{margin:0;white-space:nowrap}.terr-esq-top .terr-atras{min-height:40px;padding:0;font-size:14px}
+#serieSalir svg{transform:scaleX(-1)}
+.terr-serie{height:4px;border-radius:2px;margin-top:10px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}.terr-serie i{display:block;height:100%;border-radius:2px;background:var(--tr-ok);transition:width .35s cubic-bezier(.16,1,.3,1)}
+
+/* Botones de nota: el mismo sitio y el mismo alto que «No lo sé» y «Mostrar respuesta» */
+.terr-notas{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tn{font:600 15px/1.15 var(--bt);min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:manipulation;transition:transform .12s}
+.tn small{font-size:12px;font-weight:400;color:var(--mut)}.tn:active{transform:scale(.97)}
+
+/* Recorridos que se tocan en orden */
+.terr-pasos{list-style:none;display:flex;gap:6px;margin:0;padding:2px 0;overflow-x:auto;scrollbar-width:none;flex:none}
+.terr-pasos li{flex:none;min-width:30px;height:30px;box-sizing:border-box;padding:0 10px;display:grid;place-items:center;border-radius:15px;border:1px solid var(--line);color:var(--mut);font-size:14px;white-space:nowrap}
+.terr-pasos .ya{border-color:transparent;background:color-mix(in srgb,var(--tr-ok) 20%,transparent);color:var(--ink)}.terr-pasos .cur{border:2px solid var(--nvac);color:var(--ink);font-weight:700}
+
+/* Lo que se dice sobre el propio mapa */
+.terr-chip2{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;box-sizing:border-box;width:max-content;max-width:calc(100% - 20px);display:flex;align-items:center;gap:9px;padding:10px 14px;border-radius:14px;background:var(--surf);color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 28px -10px rgba(0,0,0,.45);font-size:15.5px;line-height:1.35;animation:terrChip .22s cubic-bezier(.16,1,.3,1)}
+.terr-chip2[hidden]{display:none}.terr-chip2.toca{cursor:pointer}.terr-chip2 small{display:block;color:var(--mut);font-size:13.5px}
+.terr-chip2 svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.terr-chip2 svg:last-child{color:var(--mut)}
+.terr-chip2.ok{border-color:var(--tr-ok)}.terr-chip2.ok>svg:first-child{color:var(--tr-ok)}.terr-chip2.ko{border-color:var(--tr-ko)}.terr-chip2.casi{border-color:#d69a2d}
+.terr-chip2.hecho{bottom:auto;top:12px}
+.terr-chip2 button{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin:-10px -8px -10px 0;padding:0 8px;border:0;background:none;color:var(--nvac);font:600 15px var(--bt);cursor:pointer}.terr-chip2 button svg{width:15px;height:15px;color:inherit!important}
+@keyframes terrChip{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+.terr-nom{position:absolute;left:0;top:0;z-index:3;pointer-events:none;padding:3px 9px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:13.5px;font-weight:600;white-space:nowrap}.terr-nom[hidden]{display:none}
+.terr-onda{position:absolute;width:56px;height:56px;margin:-28px;border-radius:50%;border:3px solid var(--tr-ok);box-sizing:border-box;pointer-events:none;animation:terrOnda .55s cubic-bezier(.16,1,.3,1) both}.terr-onda.ko{border-color:var(--tr-ko)}
+@keyframes terrOnda{from{opacity:.95;transform:scale(.2)}to{opacity:0;transform:scale(1.25)}}
+@keyframes terrLate{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* Trazos: el grosor no depende del zoom sin tener que recalcularlo */
+.terr svg.terr-map path{vector-effect:non-scaling-stroke}
+.terr .mun{stroke:var(--tr-b);stroke-width:.8px;fill:var(--card);transition:fill .2s,opacity .25s}
+.terr .com-b{fill:none;stroke:var(--tr-com);stroke-width:1.6px;stroke-linejoin:round;pointer-events:none}
+.terr .prov-b{fill:none;stroke:var(--tr-com);stroke-width:2.2px;stroke-linejoin:round;pointer-events:none}
+.terr .rio{fill:none;stroke:var(--tr-rio);stroke-width:1.7px;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.terr .rio.mayor{stroke:var(--tr-rio-m);stroke-width:2.8px}
+.terr .hit{fill:none;stroke:transparent;stroke-width:18px;stroke-linecap:round;pointer-events:stroke}
+.terr .sie{fill:var(--tr-sie);stroke:var(--tr-sie-l);stroke-width:.8px}
+.terr .via{fill:none;stroke-width:2.2px;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;stroke:var(--tr-via3)}.terr .via:is(.t-autovia,.t-autopista){stroke:var(--tr-via2);stroke-width:3px}.terr .via.t-nacional{stroke:var(--tr-via1)}.terr .via.t-local{stroke:var(--tr-via4)}
+.terr .emb{fill:var(--tr-emb);stroke:var(--surf);stroke-width:1.5px;transform:translate(var(--x),var(--y)) scale(var(--px,1))}
+.terr.sin-rios:not([data-capa=rio],[data-capa=embalse]) :is(.l-rio,.l-hit),.terr.sin-embalses:not([data-capa=embalse]) .l-emb,.terr.sin-sierras:not([data-capa=sierra]) .l-sie{display:none}
+/* Rótulos: cuáles salen lo decide rotular() */
+.terr .l-lab text{display:none;pointer-events:none;transform:translate(var(--x),var(--y)) scale(var(--px,1)) translate(var(--dx,0px),var(--d,0px));paint-order:stroke;stroke:var(--surf);stroke-width:3.5px;stroke-linejoin:round;fill:var(--ink);text-anchor:middle;dominant-baseline:middle;font:600 11.5px var(--bt)}
+.terr .l-lab text.v{display:block}
+.terr .l-lab .lab-com{font:700 13px var(--bc);letter-spacing:.04em;text-transform:uppercase}
+.terr .l-lab :is(.lab-rio,.lab-emb){fill:var(--tr-rio-m)}.terr .l-lab .lab-sie{fill:color-mix(in srgb,#a06a24 70%,var(--ink))}.terr .l-lab .lab-via{font-weight:700}
+.terr .l-lab :is(.on,.ok,.ko,.casi,.rev){fill:var(--ink);font-weight:700}
+/* Lo señalado. En las comarcas nuevas no se tiñen: se apaga el resto, y así se aprende también su color */
+.terr .mun.on{fill:color-mix(in srgb,var(--tr-on) 82%,var(--card))!important}
+.terr.foco .mun.on{fill:inherit}.terr.foco .mun:not(.on,.ok,.ko,.casi){opacity:.22}
+.terr.foco .mun.on.c0{fill:var(--c0)!important}.terr.foco .mun.on.c1{fill:var(--c1)!important}.terr.foco .mun.on.c2{fill:var(--c2)!important}.terr.foco .mun.on.c3{fill:var(--c3)!important}.terr.foco .mun.on.c4{fill:var(--c4)!important}.terr.foco .mun.on.c5{fill:var(--c5)!important}.terr.foco .mun.on.c6{fill:var(--c6)!important}.terr.foco .mun.on.c7{fill:var(--c7)!important}.terr.foco .mun.on.c8{fill:var(--c8)!important}.terr.foco .mun.on.c9{fill:var(--c9)!important}
+.terr .mun.hov{fill:color-mix(in srgb,var(--tr-on) 34%,var(--card))!important}
+.terr .mun.hovm{fill:color-mix(in srgb,var(--tr-on) 62%,var(--card))!important;stroke:var(--ink);stroke-width:1.6px}
+.terr .mun.casi{fill:color-mix(in srgb,#d69a2d 72%,var(--card))!important}
+.terr .mun.ok{fill:color-mix(in srgb,var(--tr-ok) 66%,var(--card))!important}
+.terr .mun.ko{fill:color-mix(in srgb,var(--tr-ko) 66%,var(--card))!important}
+.terr :is(.rio,.via):is(.on,.ok,.ko,.casi){stroke-width:5px}.terr :is(.rio,.via).on{stroke:var(--tr-on)}.terr :is(.rio,.via).casi{stroke:#d69a2d}.terr :is(.rio,.via).ok{stroke:var(--tr-ok)}.terr :is(.rio,.via).ko{stroke:var(--tr-ko)}
+.terr .emb:is(.on,.ok,.ko,.casi){transform:translate(var(--x),var(--y)) scale(calc(var(--px,1)*1.6))}.terr .emb.on{fill:var(--tr-on)}.terr .emb.casi{fill:#d69a2d}.terr .emb.ok{fill:var(--tr-ok)}.terr .emb.ko{fill:var(--tr-ko)}
+.terr .sie.casi{fill:color-mix(in srgb,#d69a2d 60%,transparent);stroke:#d69a2d}
+@media(prefers-reduced-motion:no-preference){.terr .late{animation:terrLate .5s ease-in-out 2}}
+.terr[data-aislar] .mun:not(.ais){opacity:.16;pointer-events:none}
+/* Lo que me sé: sin ver, fallado, en marcha y en verde (los colores de Monkey) */
+.terr.saber .mun{fill:var(--card)!important}.terr.saber .mun[data-sb=va]{fill:color-mix(in srgb,var(--tr-ok) 34%,var(--card))!important}.terr.saber .mun[data-sb=bien]{fill:color-mix(in srgb,var(--tr-ok) 72%,var(--card))!important}.terr.saber .mun[data-sb=mal]{fill:color-mix(in srgb,var(--tr-ko) 50%,var(--card))!important}
+.sb{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 5px 0 10px}.sb:first-child{margin-left:0}.sb.bien{background:color-mix(in srgb,var(--tr-ok) 72%,var(--card))}.sb.va{background:color-mix(in srgb,var(--tr-ok) 34%,var(--card))}.sb.mal{background:color-mix(in srgb,var(--tr-ko) 50%,var(--card))}
+.terr-sabido{margin:0 0 12px!important;flex:none}
+
+/* Mandos del mapa: con el dedo sobran + y −; las capas, solo en Explorar */
+.terr-ctl button[hidden]{display:none}.terr-ctl{z-index:2}.terr-ctl button{width:44px;height:44px;border-radius:12px}
+@media(pointer:coarse){.terr-ctl :is([data-z=in],[data-z=out]){display:none}}
+.terr:not([data-modo=explorar]) .terr-ctl [data-z=capas],.terr:not([data-modo=explorar]) .terr-capas{display:none}
+.terr-capas{position:absolute;top:10px;right:64px;z-index:3;background:var(--surf);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh2,0 8px 24px rgba(0,0,0,.12));padding:6px 14px;display:grid;animation:terrIn .18s ease-out;max-height:calc(100% - 20px);overflow:auto;box-sizing:border-box}
+.terr-capas label{min-height:42px}
+.terr-attr{background:none!important;opacity:.7}
+@media(max-width:480px){.terr-attr{font-size:9px;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}.terr-chip2{bottom:22px}}
+
+/* Buscador */
+.terr-busca{position:relative}.terr-busca>svg{position:absolute;left:13px;top:13px;width:20px;height:20px;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.terr-busca input{box-sizing:border-box;width:100%;height:46px;padding:0 14px 0 42px;border:1px solid var(--line);border-radius:14px;background:var(--surf);color:var(--ink);font:400 16px var(--bt)}
+.terr-busca ul{position:absolute;left:0;right:0;top:52px;z-index:8;margin:0;padding:6px;list-style:none;background:var(--surf);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px -14px rgba(0,0,0,.5);max-height:min(52dvh,400px);overflow:auto;animation:terrIn .16s ease-out}.terr-busca ul[hidden]{display:none}
+.terr-busca li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 10px;border-radius:10px;font-size:15.5px;cursor:pointer}.terr-busca li .terr-mut{margin:0;text-align:right}
+.terr-busca li[aria-selected=true]{background:var(--nvacb,var(--card))}@media(hover:hover){.terr-busca li:hover{background:var(--card)}}
+.terr-kick{margin:0 0 2px;font-size:14px;color:var(--mut)}
+.terr-senala{width:100%;min-height:48px;margin:4px 0 0}.terr-ficha .terr-aislar{margin:8px 0 4px;min-height:44px}.terr-nb{white-space:nowrap}.terr-aj{margin-top:14px}.terr-aj .terr-nube{margin:8px 0 0}
+.terr-prog li{min-height:32px}.terr-prog{margin:0;gap:2px}
+/* Esquemas */
+.terr-esq-pasos{display:flex;align-items:center;gap:2px}.terr-esq-pasos button{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:none;color:var(--ink);cursor:pointer}.terr-esq-pasos button:disabled{opacity:.3}.terr-esq-pasos svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.terr-esq-pie{flex:none;display:flex;gap:8px;padding-top:10px}.terr-esq-pie>*{flex:1;min-height:48px;margin:0;padding:6px 10px;font-size:15px}
+.terr-esq-tapar{border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);font:600 15px var(--bt);cursor:pointer}.terr-esq-tapar[aria-pressed=true]{border-color:var(--nvac);color:var(--nvac)}
+.terr-esq-b .aqui{background:var(--nvacb,var(--card));border-radius:6px}.terr [data-loc]{cursor:pointer}
+.terr details.terr-esq-grp{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;margin:0;background:none}.terr-esq-grp summary .terr-mut,.terr-esq-it .terr-mut,.terr-esq-l li .terr-mut{margin-bottom:0}
+@media(prefers-reduced-motion:reduce){.terr-chip2,.terr-busca ul{animation:none}.terr-serie i,.terr-marcas>i{transition:none}}
+.terr:is([data-modo=practicar],[data-modo=esquemas],[data-modo=serie]):is([data-capa=rio],[data-capa=embalse],[data-capa=sierra],[data-capa=via]) .mun:not(.on,.ok,.ko,.casi){opacity:.5}
+.terr[data-capa=sierra] .sie:not(.on,.ok,.ko,.casi){fill:rgba(190,128,58,.62);stroke:rgba(150,96,36,.9)}
+.terr[data-capa=embalse] :is(.l-hit,.l-hitv) .hit{pointer-events:none}
+@media(max-width:480px){.terr-tab td,.terr-tab th{padding-inline:7px}}
