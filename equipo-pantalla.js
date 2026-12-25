@@ -52,9 +52,10 @@ export function crear(h){
     try{const {equipo}=await h.api(ruta,datos);h.guardar('eq-c',null);ocupado=false;if(aqui())ponEquipo(equipo,[equipo.gente.findIndex(x=>x.pid===h.pid())])}
     catch(e){ocupado=false;if(!aqui())return;if(b)b.disabled=false;h.aviso(e.message);if(e.estado===404||e.estado===409){h.guardar('eq-c',null);trae().catch(()=>{})}}}
   const unirse=()=>manda('/unirse',{c:codigo});
-  function principal(){if(ocupado)return;
+  function principal(){
     if(modo==='fallo')return abrir();
-    if(modo==='equipo')return void window.open('https://wa.me/?text='+encodeURIComponent((G.length===2?'Solo faltas tú en nuestro equipo':'Te quiero en mi equipo')+' para el Open de bombero, el 30 de enero. Es gratis: '+h.enlace(codigo)),'_blank','noopener');
+    if(modo==='equipo')return void window.open('https://wa.me/?text='+encodeURIComponent((G.length===2?'Solo faltas tú en nuestro equipo':'Te quiero en mi equipo')+' para el Open de bombero, el 30 de enero. Es gratis: '+h.enlace(codigo)),'_blank','noopener');   // también mientras cae una porción
+    if(ocupado)return;
     if(h.sesion())return modo==='invita'?unirse():manda('/crear',{});
     if(modo==='invita')h.guardar('eq-c',{c:codigo,va:1});document.body.classList.remove('eq-on');h.entrar()}
   async function copia(){const t=h.enlace(codigo);try{await navigator.clipboard.writeText(t);h.aviso('Enlace copiado',true)}catch(e){h.aviso(t)}}
