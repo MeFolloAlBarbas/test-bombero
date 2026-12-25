@@ -19,6 +19,8 @@ export async function tirada(pid, dia) {
 // te[2]: el texto del temario de las de bienvenida se abre siempre, como en la demo.
 const abreTexto = q => { if (q.te && BIENVENIDA.includes(q.id)) q.te[2] = 1; return q; };
 const sol = q => abreTexto(q) && Object.fromEntries(SOLUCION.filter(k => k in q).map(k => [k, q[k]]));
+// Cuándo se dio una respuesta de antes: la hora que diga el dispositivo, si es de ese día. Con otra se falseaban las invitaciones.
+const cuando = (t, dia) => { const de = Date.parse(dia + 'T00:00:00Z') - 2 * 36e5; return Number.isFinite(t) && t >= de && t < de + 864e5 ? t : de + 14 * 36e5; };
 const entrada = r => ({ id: r.id, a: r.a, t: r.t, ...(r.wa != null && { wa: r.wa }), ...(r.esc && { esc: 1 }), ...(r.sab && { sab: r.sab }) });
 
 // Las de bienvenida ya abiertas, para quien aún no tiene cuenta (24/12/2026): con su solución, porque se corrigen en el navegador. Son las mismas para
@@ -173,13 +175,15 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder, pers
       const g = await db.prepare('SELECT t, x FROM dia_gasto WHERE pid = ?1 AND k = ?2').bind(pid, k(h)).first();
       if (g) { if (g.t !== t) throw new Fallo(409, 'En esa pregunta ya has usado un comodín.'); return responder({ t, ...(g.x && { x: JSON.parse(g.x) }) }); }
       const premio = Object.keys(PREMIO).find(r => PREMIO[r] === t);
-      const { ganados } = await db.prepare('SELECT COUNT(*) AS ganados FROM dia_tir WHERE pid = ?1 AND r = ?2').bind(pid, premio).first();
-      const { gastados } = await db.prepare('SELECT COUNT(*) AS gastados FROM dia_gasto WHERE pid = ?1 AND t = ?2').bind(pid, t).first();
-      if (ganados <= gastados) throw new Fallo(403, 'No te quedan comodines de ese tipo.');
       // 50/50: se tachan una de las dos falsas (dos de tres si es la pregunta saboteada, que tiene cuatro opciones).
       const x = t === 'f50' ? [...Array(n).keys()].filter(v => v !== q.c).sort(() => Math.random() - 0.5).slice(0, n === 4 ? 2 : 1) : null;
-      await db.prepare('INSERT INTO dia_gasto (pid, k, t, x) VALUES (?1, ?2, ?3, ?4) ON CONFLICT DO NOTHING').bind(pid, k(h), t, x && JSON.stringify(x)).run();
-      return responder({ t, ...(x && { x }) });
+      // Se cuentan y se gasta en una sola orden: a la vez en dos preguntas, uno ganado valía dos veces. Y siempre se contesta lo guardado: dos tachadas distintas dirían cuál es la buena.
+      await db.prepare(`INSERT INTO dia_gasto (pid, k, t, x) SELECT ?1, ?2, ?3, ?4 WHERE (SELECT COUNT(*) FROM dia_tir WHERE pid = ?1 AND r = ?5) > (SELECT COUNT(*) FROM dia_gasto WHERE pid = ?1 AND t = ?3)
+        ON CONFLICT DO NOTHING`).bind(pid, k(h), t, x && JSON.stringify(x), premio).run();
+      const s = await db.prepare('SELECT t, x FROM dia_gasto WHERE pid = ?1 AND k = ?2').bind(pid, k(h)).first();
+      if (!s) throw new Fallo(403, 'No te quedan comodines de ese tipo.');
+      if (s.t !== t) throw new Fallo(409, 'En esa pregunta ya has usado un comodín.');
+      return responder({ t, ...(s.x && { x: JSON.parse(s.x) }) });
     }
 
     // Una sola vez por persona (19/12): lo que su dispositivo tenía de antes de que el servidor llevara esto. Las tiradas se comprueban con su
@@ -187,20 +191,20 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder, pers
     if (ruta === '/traspaso') {
       if (await db.prepare('SELECT 1 AS si FROM dia_traspaso WHERE pid = ?1').bind(pid).first()) return responder({ ok: true, ya: true });
       const tir = b.tir && typeof b.tir === 'object' ? b.tir : {}, gasto = b.gasto && typeof b.gasto === 'object' ? b.gasto : {}, daily = b.daily && typeof b.daily === 'object' ? b.daily : {};
-      const fechaOk = d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= PRIMER_DIA && d <= fecha;
+      const fechaOk = d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= PRIMER_DIA && d < CORTE && d <= fecha;   // desde CORTE ya está todo aquí: aceptarlo dejaba apuntarse días y comodines no jugados
       const ops = [];
       for (const d of Object.keys(tir).slice(0, 400)) if (fechaOk(d) && tir[d] === await tirada(pid, d)) ops.push(db.prepare('INSERT INTO dia_tir (pid, dia, r) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING').bind(pid, d, tir[d]));
       for (const g of Object.keys(gasto).slice(0, 400)) { const m = /^(esc|f50)-(\d{4}-\d{2}-\d{2})-(\d{1,2})$/.exec(g); if (m && fechaOk(m[2])) ops.push(db.prepare('INSERT INTO dia_gasto (pid, k, t, x) VALUES (?1, ?2, ?3, NULL) ON CONFLICT DO NOTHING').bind(pid, `${m[2]}-${m[3]}`, m[1])); }
       const lun = Dia.lunes(fecha), planes = new Map((await db.prepare('SELECT fecha, ids FROM plan WHERE fecha >= ?1 AND fecha <= ?2').bind(lun, fecha).all()).results.map(r => [r.fecha, JSON.parse(r.ids)]));
       for (const d of Object.keys(daily)) {
-        const ids = planes.get(d); if (!ids || !daily[d] || typeof daily[d] !== 'object') continue;
+        const ids = planes.get(d); if (!ids || d >= CORTE || !daily[d] || typeof daily[d] !== 'object') continue;
         for (const hs of Object.keys(daily[d])) {
           const h = +hs, e = daily[d][hs];
           if (!Dia.horas(ids).includes(h) || (d === fecha && Dia.abre(h) > hora) || !e || String(e.id) !== String(Dia.idDeHora(ids, h))) continue;
           const opc = v => (v === null || v === undefined ? null : Number.isInteger(v) && v >= 0 && v <= 3 ? v : undefined), a = opc(e.a), wa = opc(e.wa);
           if (a === undefined || wa === undefined) continue;
           ops.push(db.prepare('INSERT INTO dia_resp (pid, dia, hora, id, a, wa, esc, sab, t) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) ON CONFLICT DO NOTHING')
-            .bind(pid, d, h, Dia.idDeHora(ids, h), a, wa, e.esc ? 1 : 0, typeof e.sab === 'string' ? e.sab.slice(0, 30) : null, Number.isFinite(e.t) ? e.t : ahora));
+            .bind(pid, d, h, Dia.idDeHora(ids, h), a, wa, e.esc ? 1 : 0, typeof e.sab === 'string' ? e.sab.slice(0, 30) : null, cuando(e.t, d)));
         }
       }
       ops.push(db.prepare('INSERT INTO dia_traspaso (pid, t) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(pid, ahora));
@@ -221,7 +225,7 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder, pers
           const h = +hs, e = daily[d][hs], a = opc(e?.a), wa = opc(e?.wa);
           if (!Dia.horas(ids).includes(h) || !e || String(e.id) !== String(Dia.idDeHora(ids, h)) || a === undefined || wa === undefined) continue;
           ops.push(db.prepare('INSERT INTO dia_resp (pid, dia, hora, id, a, wa, esc, sab, t) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) ON CONFLICT DO NOTHING')
-            .bind(pid, d, h, Dia.idDeHora(ids, h), a, wa, e.esc ? 1 : 0, typeof e.sab === 'string' ? e.sab.slice(0, 30) : null, Number.isFinite(e.t) ? e.t : ahora));
+            .bind(pid, d, h, Dia.idDeHora(ids, h), a, wa, e.esc ? 1 : 0, typeof e.sab === 'string' ? e.sab.slice(0, 30) : null, cuando(e.t, d)));
         }
       }
       ops.push(db.prepare('INSERT INTO dia_historia (pid, t) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(pid, ahora));

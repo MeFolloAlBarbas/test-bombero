@@ -8,6 +8,7 @@ import { TEMA, RAP, TEMA_BCM, TEMA_PSI, BIENVENIDA, BIENVENIDA_BCM } from './dem
 import { duRepaso, duAcaba, atenderDuelo } from './duelo.js';
 import { lunes } from './comunidad.js';
 import { sumaTest } from './nivel.js';
+import { enOpen } from './open.js';
 export const TOPE_RAP = 600;   // rápidas al día por persona
 export const TOPE = 300;   // preguntas al día por persona: estudiar cabe de sobra; llevarse el banco entero, no
 export const TOPE_TEXTOS = 300;   // textos del temario al día por persona, cuando los tiene todos
@@ -42,6 +43,13 @@ export async function porTemaDe(env, fecha, ahora) {
   return indice = { clave, db: env.DB, porTema, tema, libre, vale, ap, dado: new Set([...porTema.values()].flat()) };   // dado: las que Test puede dar
 }
 
+// Lo mismo sin las preguntas del Open de hoy, hasta que sale su ranking: con su número se podía pedir la solución aquí en mitad del examen.
+async function indiceDe(env, fecha, ahora) {
+  const x = await porTemaDe(env, fecha, ahora), op = await enOpen(env, fecha, ahora); if (!op.size) return x;
+  const sin = S => new Set([...S].filter(id => !op.has(id)));
+  return { ...x, porTema: new Map([...x.porTema].map(([t, L]) => [t, L.filter(id => !op.has(id))])), libre: sin(x.libre), vale: sin(x.vale), dado: sin(x.dado) };
+}
+
 // Demo, para quien aún no tiene Test: preguntas fijas (demo.js) de los temas que elija. Van con la solución: se corrigen en el navegador y no se apunta
 // nada, ni cuenta para los puntos. Si una pasa a estar fuera de temario o en el calendario de Hoy, deja de salir.
 // Siempre las mismas y en el mismo orden para los mismos temas, a cualquiera y las veces que la repita (Pedro, 23/12): una de cada tema por turno, en el
@@ -52,9 +60,9 @@ function fijas(L, n) {
   return r;
 }
 async function demo(env, b, fecha, ahora) {
-  const temas = [...new Set(Array.isArray(b.temas) ? b.temas : [])], suya = { bcm: TEMA_BCM, psi: TEMA_PSI }[b.opo], rap = b.tipo === 'rap' && !suya, F = suya || (rap ? RAP : TEMA), suyos = suya ? EXAMENES[b.opo].TEMAS : TEMAS;
+  const temas = [...new Set(Array.isArray(b.temas) ? b.temas : [])], suya = b.opo === 'bcm' ? TEMA_BCM : b.opo === 'psi' ? TEMA_PSI : null, rap = b.tipo === 'rap' && !suya, F = suya || (rap ? RAP : TEMA), suyos = suya ? EXAMENES[b.opo].TEMAS : TEMAS;
   if (!rap && b.tipo !== 'tema' || !temas.length || !temas.every(t => suyos.includes(t))) throw new Fallo(400, 'Elige algún tema.');
-  const { tema, vale } = await porTemaDe(env, fecha, ahora);
+  const { tema, vale } = await indiceDe(env, fecha, ahora);
   const ids = fijas(suyos.filter(t => temas.includes(t)).map(t => F[t].filter(id => vale.has(id))), CUANTAS_DEMO(temas.length, rap));
   const r = await env.DB.prepare(`SELECT id, j FROM ${rap ? 'rapidas' : 'preguntas'} WHERE id IN (SELECT value FROM json_each(?1))`).bind(JSON.stringify(ids)).all(), de = new Map(r.results.map(x => [x.id, JSON.parse(x.j)]));
   const L = ids.filter(id => de.has(id)).map(id => { const q = de.get(id), t = tema.get(id); if (rap) return { id, t, q: q.q, o: q.o, c: q.c }; for (const k of NO_VIAJAN) delete q[k]; if (q.te) q.te[2] = 1; return { ...q, t }; });   // te[2]: su texto se abre siempre
@@ -70,6 +78,7 @@ async function texto(env, y, id, fecha, ahora) {
   const T = id >= 900000 ? 'bcm_' : '';
   if (await db.prepare(`SELECT 1 AS si FROM ${T}plan p, json_each(p.ids) e WHERE p.fecha >= ?1 AND e.value = ?2`).bind(fecha, id).first()
     && !await db.prepare(`SELECT 1 AS si FROM ${T}dia_resp WHERE pid = ?1 AND dia = ?3 AND id = ?2`).bind(y.pid, id, fecha).first()) throw new Fallo(403, 'Primero hay que responder la pregunta.');
+  if ((await enOpen(env, fecha, ahora)).has(id)) throw new Fallo(403, 'Es una pregunta del Open de hoy: se puede ver a las 21:00.');
   const r = await db.prepare('SELECT j FROM textos WHERE id = ?1').bind(id).first(); if (!r) throw new Fallo(404, 'Esta pregunta aún no tiene texto.');
   if (ABIERTAS.has(id)) return { texto: JSON.parse(r.j) };
   const bcm = id >= 900000 ? 'bcm-' : '', test = await acceso(db, y, bcm + 'test', ahora);
@@ -117,7 +126,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
     }
     if (req.method === 'POST' && ruta === '/texto') return responder(await texto(env, y, b.id, fecha, ahora));
     // El duelo es para todos: sale también en Hoy. Quien no paga (ni Test ni Tarjetas), uno al día. alumno: el dueño, viéndolo como quien no paga.
-    if (req.method === 'POST' && ruta.startsWith('/duelo') && opo !== 'psi') return responder(await atenderDuelo(ruta, b, env, y, opo, fecha, await porTemaDe(env, fecha, ahora), limpia, !b.alumno && (puede || (await acceso(db, y, de + 'mazos', ahora)).puede) ? DUELO : DUELO_GRATIS, de ? DEMO_BCM : DEMO));
+    if (req.method === 'POST' && ruta.startsWith('/duelo') && opo !== 'psi') return responder(await atenderDuelo(ruta, b, env, y, opo, fecha, await indiceDe(env, fecha, ahora), limpia, !b.alumno && (puede || (await acceso(db, y, de + 'mazos', ahora)).puede) ? DUELO : DUELO_GRATIS, de ? DEMO_BCM : DEMO));
     // Ranking de la Comunidad de Madrid: su Hoy (24/12) y su Test, juntos. Cada fallo resta un tercio, como en el examen, y repetir una acertada hace
     // menos de 21 días no suma (puntuan). Va con la forma de ranking.js: esta semana y la pasada, para la corona.
     if (req.method === 'GET' && ruta === '/ranking' && opo === 'bcm') {
@@ -138,12 +147,14 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       const sim = b.tipo === 'sim', temas = sim ? [] : [...new Set(Array.isArray(b.temas) ? b.temas : [])];
       if (!sim && (b.tipo !== 'tema' || !temas.length || !temas.every(t => examen.TEMAS.includes(t)))) throw new Fallo(400, 'Elige algún tema.');
       if (!sim && !CUANTAS(temas.length).includes(b.n)) throw new Fallo(400, 'Elige cuántas preguntas.');
-      const n = sim ? examen.PREGUNTAS : b.n, [indice, v, { results: ultimas }] = await Promise.all([porTemaDe(env, fecha, ahora), vistas(), db.prepare('SELECT dia, n, ids FROM test_tandas WHERE pid = ?1 AND (dia = ?2 OR id = (SELECT MAX(id) FROM test_tandas WHERE pid = ?1)) ORDER BY id').bind(y.pid, fecha).all()]);
+      const n = sim ? examen.PREGUNTAS : b.n, [indice, v, { results: ultimas }] = await Promise.all([indiceDe(env, fecha, ahora), vistas(), db.prepare('SELECT dia, n, ids FROM test_tandas WHERE pid = ?1 AND (dia = ?2 OR id = (SELECT MAX(id) FROM test_tandas WHERE pid = ?1)) ORDER BY id').bind(y.pid, fecha).all()]);
       if (!dueno && ultimas.reduce((a, x) => a + (x.dia === fecha ? x.n : 0), n) > TOPE) throw new Fallo(429, 'Has llegado al máximo de preguntas de hoy. Mañana puedes seguir.');
       const ids = elegir({ tipo: b.tipo, temas, n, porTema: indice.porTema, vistas: v, repaso: sim ? [] : await duRepaso(db, y, opo, fecha, indice, v), recientes: ultimas.flatMap(x => JSON.parse(x.ids)), examen }), r = await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all();
       const de = new Map(r.results.map(x => { const q = limpia(JSON.parse(x.j)); return [q.id, q]; })), van = ids.filter(id => de.has(id));
       if (!van.length) throw new Fallo(404, 'Todavía no hay preguntas de esos temas.');
-      const f = await db.prepare('INSERT INTO test_tandas (pid, dia, tipo, n, ids) VALUES (?1, ?2, ?3, ?4, ?5) RETURNING id').bind(y.pid, fecha, cual(b.tipo), van.length, JSON.stringify(van)).first();
+      // El tope se vuelve a mirar en la misma orden que apunta la tanda: con muchas peticiones a la vez, todas habían leído la misma suma y pasaban.
+      const f = await db.prepare('INSERT INTO test_tandas (pid, dia, tipo, n, ids) SELECT ?1, ?2, ?3, ?4, ?5 WHERE ?6 OR (SELECT IFNULL(SUM(n), 0) FROM test_tandas WHERE pid = ?1 AND dia = ?2) + ?4 <= ?7 RETURNING id').bind(y.pid, fecha, cual(b.tipo), van.length, JSON.stringify(van), dueno ? 1 : 0, TOPE).first();
+      if (!f) throw new Fallo(429, 'Has llegado al máximo de preguntas de hoy. Mañana puedes seguir.');
       return responder({ id: f.id, preguntas: van.map(id => de.get(id)) });
     }
     if (ruta === '/acabar') {
@@ -165,7 +176,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       const temas = [...new Set(Array.isArray(b.temas) ? b.temas : [])];
       if (!temas.every(t => TEMAS.includes(t))) throw new Fallo(400, 'Elige algún tema.');
       if (!CUANTAS_RAP.includes(b.n)) throw new Fallo(400, 'Elige cuántas preguntas.');
-      const [{ tema, libre }, g, todas, jugadas] = await Promise.all([porTemaDe(env, fecha, ahora), db.prepare('SELECT j, dia, n FROM rap_vistas WHERE pid = ?1').bind(y.pid).first(), db.prepare('SELECT ids FROM indice_rap').all(),
+      const [{ tema, libre }, g, todas, jugadas] = await Promise.all([indiceDe(env, fecha, ahora), db.prepare('SELECT j, dia, n FROM rap_vistas WHERE pid = ?1').bind(y.pid).first(), db.prepare('SELECT ids FROM indice_rap').all(),
         db.prepare("SELECT json_extract(p.value, '$.de') AS id FROM desempate, json_each(desempate.j) p WHERE semana < ?1").bind(lunes(fecha)).all()]);
       const hoy = g?.dia === fecha ? g.n : 0;
       if (!dueno && hoy + b.n > TOPE_RAP) throw new Fallo(429, 'Has llegado al máximo de rápidas de hoy. Mañana puedes seguir.');
@@ -176,7 +187,8 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       while (ids.length < b.n && colas.some(L => L.length)) for (const L of colas.sort(() => azar() - .5)) if (L.length && ids.length < b.n) ids.push(L.shift()[2]);
       if (!ids.length) throw new Fallo(404, 'Todavía no hay rápidas de esos temas.');
       const r = await db.prepare('SELECT id, j FROM rapidas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all(), de = new Map(r.results.map(x => [x.id, x.j]));
-      await db.prepare("INSERT INTO rap_vistas (pid, j, dia, n) VALUES (?1, '{}', ?2, ?3) ON CONFLICT (pid) DO UPDATE SET n = CASE WHEN dia = excluded.dia THEN n ELSE 0 END + excluded.n, dia = excluded.dia").bind(y.pid, fecha, ids.length).run();
+      if (!await db.prepare(`INSERT INTO rap_vistas (pid, j, dia, n) VALUES (?1, '{}', ?2, ?3) ON CONFLICT (pid) DO UPDATE SET n = CASE WHEN dia = excluded.dia THEN n ELSE 0 END + excluded.n, dia = excluded.dia
+        WHERE ?4 OR CASE WHEN dia = excluded.dia THEN n ELSE 0 END + excluded.n <= ?5 RETURNING n`).bind(y.pid, fecha, ids.length, dueno ? 1 : 0, TOPE_RAP).first()) throw new Fallo(429, 'Has llegado al máximo de rápidas de hoy. Mañana puedes seguir.');
       return responder({ preguntas: ids.map(id => { const { q, o, c } = JSON.parse(de.get(id)); return { id, t: tema.get(id), q, o, c }; }) });
     }
     if (ruta === '/rapidas/vistas') {

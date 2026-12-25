@@ -24,8 +24,8 @@ export function sqlBorrar(pid) {
   ];
   return [
     ...comunidad('com', 3), ...comunidad('bcm', 4),
-    ...['com_gente', 'maz_acceso', 'maz_entregas', 'maz_duenos', 'test_acceso', 'test_tandas', 'test_vistas', 'test_duelo', 'licencias', 'impagos', 'clientes', 'mk_envios', 'mk_estado', 'mk_cuenta', 'mk_bloqueo', 'reservas', 'demos', 'inv_codigos', 'invitados', 'open_votos', 'open_equipos', 'bcm_dia_resp', 'bcm_dia_nuevo', 'bcm_tir', 'bcm_gasto', 'bcm_des', 'bcm_carta', 'bcm_guard', 'bcm_puntos', 'bcm_exp', 'dia_pasos', 'widgets',
-      'dia_resp', 'dia_tir', 'dia_gasto', 'dia_nuevo', 'dia_historia', 'dia_traspaso', 'open_apuntados', 'open_intentos', 'rap_vistas', 'textos_vistos', 'cartas_evento']
+    ...['com_gente', 'maz_acceso', 'maz_entregas', 'maz_duenos', 'test_acceso', 'test_tandas', 'test_vistas', 'test_duelo', 'licencias', 'impagos', 'clientes', 'mk_envios', 'mk_estado', 'mk_cuenta', 'mk_bloqueo', 'reservas', 'demos', 'inv_codigos', 'invitados', 'open_votos', 'open_equipos', 'bcm_dia_resp', 'bcm_dia_nuevo', 'bcm_tir', 'bcm_gasto', 'bcm_des', 'bcm_carta', 'bcm_guard', 'bcm_puntos', 'bcm_exp', 'dia_pasos', 'widgets', 'mk_tope', 'avisos_stripe',
+      'dia_resp', 'dia_tir', 'dia_gasto', 'dia_historia', 'dia_traspaso', 'dia_nuevo', 'rap_vistas', 'textos_vistos', 'open_apuntados', 'open_intentos', 'cartas_evento']
       .map(t => `DELETE FROM ${t} WHERE pid = ${p};`),
     ...['mk_envios', 'mk_estado', 'mk_cuenta', 'mk_bloqueo'].map(t => `DELETE FROM ${t} WHERE pid = '${pid}|bcm';`),   // su Monkey de la Comunidad de Madrid
     `DELETE FROM invitados WHERE de = ${p};`,

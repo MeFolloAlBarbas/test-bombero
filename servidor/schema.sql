@@ -66,6 +66,8 @@ CREATE INDEX IF NOT EXISTS mk_envios_pid ON mk_envios (pid, v);
 CREATE TABLE IF NOT EXISTS mk_estado (pid TEXT NOT NULL, k TEXT NOT NULL, s TEXT, m INTEGER NOT NULL, PRIMARY KEY (pid, k));
 DROP TABLE IF EXISTS mk_base;   -- la primera versión (18/12, sin usar)
 CREATE TABLE IF NOT EXISTS mk_cuenta (pid TEXT PRIMARY KEY, hasta INTEGER NOT NULL, t INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, t0 INTEGER);
+-- mk_tope: lo que ha guardado hoy cada persona (n envíos, claves y letras), para el tope diario (25/12/2026).
+CREATE TABLE IF NOT EXISTS mk_tope (pid TEXT PRIMARY KEY, dia INTEGER NOT NULL, n INTEGER NOT NULL, claves INTEGER NOT NULL, letras INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS mk_bloqueo (pid TEXT PRIMARY KEY, dev TEXT NOT NULL, hasta INTEGER NOT NULL);
 -- Pregunta del día en el servidor (19/12/2026). dia_resp: una respuesta por persona y hora (a: opción o null; wa: la elegida si la salvó el escudo).
 -- dia_tir: el resultado de la tirada de cada día. dia_gasto: escudo o 50/50 por hora (k: AAAA-MM-DD-hora; x: lo tachado). dia_traspaso: quién ya pasó lo de antes.
@@ -115,6 +117,8 @@ CREATE TABLE IF NOT EXISTS notas (id TEXT PRIMARY KEY, t INTEGER NOT NULL, ref T
 -- (prueba de que se aceptó perder el desistimiento) y quién ha pedido desistir (Pedro decide en Stripe si se devuelve el dinero).
 CREATE TABLE IF NOT EXISTS clientes (pid TEXT PRIMARY KEY, cliente TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS consentimientos (pid TEXT NOT NULL, t INTEGER NOT NULL, producto TEXT NOT NULL, sesion TEXT NOT NULL);
+-- El último aviso atendido de cada suscripción (25/12/2026): t, su hora (s); fin: 1 si ya se dio de baja. Los que llegan repetidos o desordenados no cambian nada.
+CREATE TABLE IF NOT EXISTS avisos_stripe (ref TEXT PRIMARY KEY, pid TEXT NOT NULL, t INTEGER NOT NULL, fin INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS desistimientos (pid TEXT NOT NULL, t INTEGER NOT NULL, subs TEXT NOT NULL);
 -- Gastos del negocio para el 303 y el 130 (23/12/2026), en céntimos. Los apunta Pedro en el Panel; las comisiones de Stripe no van aquí: salen de Stripe.
 CREATE TABLE IF NOT EXISTS gastos (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, concepto TEXT NOT NULL, base INTEGER NOT NULL, iva INTEGER NOT NULL);

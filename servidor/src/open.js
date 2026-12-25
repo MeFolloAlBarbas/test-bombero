@@ -13,6 +13,11 @@ const fechaOk = f => /^\d{4}-\d{2}-\d{2}$/.test(f || '') && Dia.esOpen(f);
 export const hora = (fecha, h) => { const b = Date.parse(fecha + 'T00:00:00Z'); for (const o of [1, 2]) { const t = b + (h - o) * 36e5, m = madrid(t); if (m.fecha === fecha && m.hora === h) return t; } };
 export const estado = (f, ahora) => ahora < hora(f, Dia.OPEN.abre) ? 'antes' : ahora < hora(f, Dia.OPEN.cierra) ? 'abierto' : ahora < hora(f, Dia.OPEN.ranking) ? 'cerrado' : 'ranking';
 const limite = (f, inicio) => Math.min(inicio + OPEN_MIN * 6e4, hora(f, Dia.OPEN.ranking));
+// Las del Open de hoy mientras no ha salido el ranking (ninguna si hoy no lo hay o nadie ha empezado): Test no las enseña entretanto. Solo lee ese día.
+export async function enOpen(env, fecha, ahora) {
+  if (!Dia.esOpen(fecha) || estado(fecha, ahora) === 'ranking') return new Set();
+  return new Set(JSON.parse((await env.DB.prepare('SELECT ids FROM open_examenes WHERE fecha = ?1').bind(fecha).first())?.ids || '[]'));
+}
 const solo = (q, k) => Object.fromEntries(k.filter(x => x in q).map(x => [x, q[x]]));
 const respuestas = a => Array.isArray(a) && a.length === 90 + RESERVA && a.every(x => x === null || [0, 1, 2].includes(x));
 

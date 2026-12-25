@@ -36,9 +36,10 @@ jobs:
           package*.json
           __pycache__
           CNAME
+          temario/mazos/*.enc
           X
           sed -i 's#/test-bombero/#/#g' _web/404.html
-          test -f _web/index.html && test -f _web/temario.html && test ! -e _web/servidor && test ! -e _web/functions
+          test -f _web/index.html && test -f _web/temario.html && test ! -e _web/servidor && test ! -e _web/functions && test -f _web/temario/mazos/indice.json && ! ls _web/temario/mazos/*.enc   # los mazos no los pide la web: los sirve el servidor
       - uses: actions/upload-pages-artifact@v3
         with: { path: _web }
       - name: Publicar

@@ -7,6 +7,12 @@
 // clave (mk_estado) y los envíos se juntan en ella con una sola orden de SQLite; las respuestas se arman con el texto tal cual.
 import { Fallo, quien } from './persona.js';
 export const MAX_ENVIO = 900_000, JUNTAR_CON = 150, JUNTAR_TRAS = 2 * 864e5, BLOQUEO = 5 * 6e4, PAGINA = 2500;
+// Topes por cuenta y día (25/12): sin ellos, una sola cuenta podía llenar la base de datos y gastar sus escrituras. Volver a mandarlo todo son unas 14.000 claves
+// y 4-5 MB por dispositivo; estudiar, un envío de menos de 150 KB cada 20 s como mucho. Al llegar, el dispositivo se lo guarda y lo manda al día siguiente.
+export const TOPE_ENVIOS = 4000, TOPE_CLAVES = 100_000, TOPE_LETRAS = 60_000_000;
+const objeto = x => !!x && typeof x === 'object';
+// Lo que SQLite no podría leer después (un texto donde va el estado) dejaría a esa cuenta sin sincronizar.
+const entradaOk = ([k, x]) => k.length <= 1000 && objeto(x) && !Array.isArray(x) && (x.s == null || objeto(x.s)) && (x.m == null || Number.isFinite(x.m));
 const DEV = /^[A-Za-z0-9_-]{1,64}$/;
 
 // Mete en la foto los envíos que hay: en cada clave gana la marca mayor (a igualdad, el envío posterior).
@@ -57,15 +63,20 @@ export async function atenderMonkey(req, env, { ahora, responder, cabeceras = {}
     // Un envío del dispositivo: lo que ha cambiado desde el anterior. La primera vez de todas (o al pasar desde Firebase), todo lo
     // suyo en varios envíos: se juntan igual que los demás y, si dos dispositivos lo hacen a la vez, en cada tarjeta gana lo más reciente.
     if (ruta === '/envio' && req.method === 'POST') {
-      if (!DEV.test(String(b.dev || ''))) throw new Fallo(400, 'Falta el dispositivo.');
+      if (typeof b.dev !== 'string' || !DEV.test(b.dev)) throw new Fallo(400, 'Falta el dispositivo.');
       if (!b.e || typeof b.e !== 'object' || Array.isArray(b.e) || !Object.keys(b.e).length) throw new Fallo(400, 'No hay nada que guardar.');
-      const [r] = await db.batch([db.prepare('INSERT INTO mk_envios (pid, dev, t, e) VALUES (?1, ?2, ?3, ?4) RETURNING v').bind(pid, b.dev, ahora, JSON.stringify(b.e)),
+      const E = Object.entries(b.e), e = JSON.stringify(b.e); if (!E.every(entradaOk)) throw new Fallo(400, 'Datos no válidos.');
+      const cabe = await db.prepare(`INSERT INTO mk_tope (pid, dia, n, claves, letras) VALUES (?1, ?2, 1, ?3, ?4) ON CONFLICT (pid) DO UPDATE SET dia = excluded.dia, n = CASE WHEN dia = excluded.dia THEN n ELSE 0 END + 1,
+        claves = CASE WHEN dia = excluded.dia THEN claves ELSE 0 END + excluded.claves, letras = CASE WHEN dia = excluded.dia THEN letras ELSE 0 END + excluded.letras
+        WHERE dia <> excluded.dia OR n < ?5 AND claves + excluded.claves <= ?6 AND letras + excluded.letras <= ?7 RETURNING n`).bind(y.pid, Math.floor(ahora / 864e5), E.length, e.length, TOPE_ENVIOS, TOPE_CLAVES, TOPE_LETRAS).first();
+      if (!cabe) throw new Fallo(429, 'Has guardado demasiado hoy. Mañana sigue solo.');
+      const [r] = await db.batch([db.prepare('INSERT INTO mk_envios (pid, dev, t, e) VALUES (?1, ?2, ?3, ?4) RETURNING v').bind(pid, b.dev, ahora, e),
         db.prepare('INSERT INTO mk_cuenta (pid, hasta, t, n, t0) VALUES (?1, 0, ?2, 1, ?2) ON CONFLICT (pid) DO UPDATE SET n = n + 1, t0 = IFNULL(t0, ?2)').bind(pid, ahora)]);
       return responder({ v: r.results[0].v });
     }
     // Un solo dispositivo estudiando a la vez (como el bloqueo de Firestore). que: coger, renovar o soltar.
     if (ruta === '/bloqueo' && req.method === 'POST') {
-      if (!DEV.test(String(b.dev || ''))) throw new Fallo(400, 'Falta el dispositivo.');
+      if (typeof b.dev !== 'string' || !DEV.test(b.dev)) throw new Fallo(400, 'Falta el dispositivo.');
       if (b.que === 'soltar') { await db.prepare('DELETE FROM mk_bloqueo WHERE pid = ?1 AND dev = ?2').bind(pid, b.dev).run(); return responder({ ok: true }); }
       const r = await db.prepare(`INSERT INTO mk_bloqueo (pid, dev, hasta) VALUES (?1, ?2, ?3) ON CONFLICT (pid) DO UPDATE SET dev = ?2, hasta = ?3
         WHERE mk_bloqueo.dev = ?2 OR mk_bloqueo.hasta < ?4 RETURNING dev`).bind(pid, b.dev, ahora + BLOQUEO, ahora).first();

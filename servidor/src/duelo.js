@@ -65,7 +65,7 @@ export async function atenderDuelo(ruta, b, env, y, opo, fecha, indice, limpia, 
   if (ruta === '/duelo/demo' && enDemo) {
     if (!numeros(b.ids, 20) || !b.ids.every(id => enDemo.has(id)) || !Array.isArray(b.a) || b.a.length !== b.ids.length || !b.a.every(x => x === null || Number.isInteger(x) && x >= 0 && x < EXAMENES[opo].opciones)) throw new Fallo(400, 'Datos no válidos.');
     const r = await db.prepare("SELECT id, json_extract(j, '$.c') AS c FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))").bind(JSON.stringify(b.ids)).all(), c = new Map(r.results.map(x => [x.id, x.c]));
-    await duAcaba(db, y, opo, fecha, indice.ap, b.ids, b.a, b.ids.map(id => c.get(id))); return { ok: true };
+    await duAcaba(db, y, opo, fecha, indice.ap, b.ids, b.a.map((x, i) => (indice.vale.has(b.ids[i]) ? x : null)), b.ids.map(id => c.get(id))); return { ok: true };
   }
   if (ruta === '/duelo/leer') {
     if (!numeros(b.ids, DUELO)) throw new Fallo(400, 'Datos no válidos.');
@@ -75,6 +75,7 @@ export async function atenderDuelo(ruta, b, env, y, opo, fecha, indice, limpia, 
   }
   if (ruta === '/duelo/responde') {
     const { k, id, o } = b; if (![k, id, o].every(Number.isInteger) || o < 0 || o >= EXAMENES[opo].opciones || id !== k && !indice.ap.get(k)?.includes(id)) throw new Fallo(400, 'Datos no válidos.');
+    if (id !== k && !indice.dado.has(id)) return { ok: true };   // esa no se le ha podido dar (guardada para Hoy o del Open): apuntarla se la enseñaría mañana con su solución
     const [D, q] = await Promise.all([lee(db, y.pid, opo), db.prepare("SELECT json_extract(j, '$.c') AS c FROM preguntas WHERE id = ?1").bind(id).first()]); if (!q) throw new Fallo(404, 'Esa pregunta ya no está.');
     const P = duResponde(D, k, id, o, o === q.c, hoy); if (!Object.keys(P).length) return { ok: true };   // repetida: ya estaba apuntada
     if (!quedan(X, hoy, n)) throw new Fallo(400, 'Mañana tienes otra.');

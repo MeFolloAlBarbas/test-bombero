@@ -74,6 +74,7 @@ export default {
   async fetch(req, env, ctx, reloj = Date.now) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cabeceras(req), 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type, authorization, x-firebase-appcheck', 'access-control-max-age': '86400' } });
+    if (+req.headers.get('content-length') > 4e6) return json(req, { error: 'Demasiados datos.' }, 413);   // antes de leerlo: lo mayor que manda la web es una factura de 1,9 MB
     if (url.pathname === '/salud') return json(req, { ok: true, servicio: 'test-bombero-api', hora: new Date().toISOString() });
     if (url.pathname === '/datos' && req.method === 'GET') {
       return new Response(await datosDe(env, madrid(reloj()), reloj()), { headers: cabeceras(req) });

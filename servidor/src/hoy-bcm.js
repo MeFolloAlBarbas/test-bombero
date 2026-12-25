@@ -131,11 +131,12 @@ export async function atenderHoyBcm(ruta, metodo, b, env, y, { fecha, hora, ahor
     if (!['esc', 'f50'].includes(b.t)) throw new Fallo(400, 'Datos no válidos.');
     if (await mia()) throw new Fallo(409, 'Esa pregunta ya está respondida.');
     if (!await gastado()) {
-      if ((await comodines(db, pid))[b.t] < 1) throw new Fallo(403, 'No te quedan comodines de ese tipo.');
       const x = b.t === 'f50' ? JSON.stringify([0, 1, 2, 3].filter(v => v !== q.c).sort(() => Math.random() - 0.5).slice(0, 2)) : null;
-      await db.prepare('INSERT INTO bcm_gasto (pid, dia, hora, t, x) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT DO NOTHING').bind(pid, fecha, h, b.t, x).run();
+      // Se cuentan y se gasta en una sola orden: a la vez en dos preguntas, uno ganado valía dos veces.
+      await db.prepare(`INSERT INTO bcm_gasto (pid, dia, hora, t, x) SELECT ?1, ?2, ?3, ?4, ?5 WHERE (SELECT COUNT(*) FROM bcm_tir WHERE pid = ?1 AND r = ?6) > (SELECT COUNT(*) FROM bcm_gasto WHERE pid = ?1 AND t = ?4)
+        ON CONFLICT DO NOTHING`).bind(pid, fecha, h, b.t, x, Object.keys(PREMIO).find(r => PREMIO[r] === b.t)).run();
     }
-    const g = await gastado(); if (g.t !== b.t) throw new Fallo(409, 'En esa pregunta ya has usado un comodín.');
+    const g = await gastado(); if (!g) throw new Fallo(403, 'No te quedan comodines de ese tipo.'); if (g.t !== b.t) throw new Fallo(409, 'En esa pregunta ya has usado un comodín.');
     return { t: g.t, ...(g.t === 'f50' && { x: JSON.parse(g.x) }), com: await comodines(db, pid) };
   }
   const g = await gastado(), salva = g?.t === 'esc' && o !== null && o !== q.c;

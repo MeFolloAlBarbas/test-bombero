@@ -9,8 +9,9 @@ const Dia = globalThis.Dia, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const fin = () => hora(Dia.PRIMER_OPEN, Dia.OPEN.abre);   // función: open.js e index.js se cargan en círculo
 export const nuevoCodigo = () => [...crypto.getRandomValues(new Uint8Array(7))].map(x => ABC[x % 32]).join('');
 
-// Apunta en ok cuándo respondió por primera vez cada invitado que faltaba. Los ya apuntados no se vuelven a leer.
-const alDia = db => db.prepare('UPDATE invitados SET ok = (SELECT MIN(t) FROM dia_resp WHERE pid = invitados.pid) WHERE ok IS NULL AND EXISTS (SELECT 1 FROM dia_resp WHERE pid = invitados.pid)').run();
+// Apunta en ok cuándo respondió por primera vez cada invitado que faltaba. Los ya apuntados no se vuelven a leer. Solo desde el día antes de la invitación, como al
+// apuntarla: lo de antes puede venir del dispositivo (/dia/historia), con la fecha que quiera.
+const alDia = db => { const suya = 'FROM dia_resp WHERE pid = invitados.pid AND t >= invitados.t - 864e5'; return db.prepare(`UPDATE invitados SET ok = (SELECT MIN(t) ${suya}) WHERE ok IS NULL AND EXISTS (SELECT 1 ${suya})`).run(); };
 // De más a menos; a igualdad, quien llegó antes a esa cifra. El dueño no compite. Se guarda un minuto en memoria.
 let guardada = {};
 async function tabla(db, ahora) {
@@ -29,7 +30,7 @@ export async function atenderInvitar(req, env, { ahora, responder }) {
 
     if (req.method === 'POST' && ruta === '') {
       if (ahora >= fin()) throw new Fallo(409, 'Las invitaciones ya se han cerrado.');
-      const de = /^[A-Z2-9]{7}$/.test(b.codigo || '') && (await db.prepare('SELECT pid FROM inv_codigos WHERE codigo = ?1').bind(b.codigo).first())?.pid;
+      const de = typeof b.codigo === 'string' && /^[A-Z2-9]{7}$/.test(b.codigo) && (await db.prepare('SELECT pid FROM inv_codigos WHERE codigo = ?1').bind(b.codigo).first())?.pid;
       if (!de || de === y.pid) throw new Fallo(400, 'Esa invitación no vale.');
       if ((await doc(`duenos/${y.pid}`, y.sesion))?.uid !== y.uid) throw new Fallo(403, 'Solo cuentan las cuentas de Google.');
       // Cuenta nueva: nada respondido hace más de un día (si el registro no llegó a la primera, se reintenta al volver a abrir la web).

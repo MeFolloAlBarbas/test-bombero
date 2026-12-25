@@ -8,6 +8,7 @@ import { atenderHacienda, FOTO_MAX } from './hacienda.js'; // Panel → Hacienda
 // Cada oposición se paga aparte (Pedro, 24/12/2026): los de la Comunidad de Madrid llevan «bcm-» delante, con los mismos precios.
 export const PRODUCTOS = { mazos: ['mazos'], test: ['test'], ambos: ['mazos', 'test'], 'bcm-mazos': ['bcm-mazos'], 'bcm-test': ['bcm-test'], 'bcm-ambos': ['bcm-mazos', 'bcm-test'] };
 export const PRECIO = { mazos: 'mazos_mes', test: 'test_mes', ambos: 'ambos_mes', 'bcm-mazos': 'bcm_mazos_mes', 'bcm-test': 'bcm_test_mes', 'bcm-ambos': 'bcm_ambos_mes' };   // lookup_key de cada precio en Stripe
+const hay = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);   // «constructor» también está en cualquier objeto
 const esBcm = p => String(p || '').startsWith('bcm-');
 const MARGEN = 2 * 864e5;   // el cobro de la renovación puede tardar un poco: no se corta el acceso justo al acabar el mes
 const TOLERANCIA = 300;     // s: un aviso más viejo que esto se rechaza (repetición)
@@ -43,6 +44,7 @@ export function hastaDe(sub, ahora, desde = periodo(sub, 'current_period_start')
   return fin ? fin + MARGEN : ahora;
 }
 
+const VISTO = 'INSERT INTO avisos_stripe (ref, pid, t, fin) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (ref) DO UPDATE SET t = MAX(t, excluded.t), fin = MAX(fin, excluded.fin)';
 async function aviso(req, env, ahora, db) {
   const cuerpo = await req.text();
   if (!await firmaValida(cuerpo, req.headers.get('stripe-signature'), env.STRIPE_WEBHOOK_SECRET, ahora)) throw new Fallo(400, 'Firma no válida.');
@@ -51,16 +53,23 @@ async function aviso(req, env, ahora, db) {
     await db.prepare('INSERT INTO clientes (pid, cliente) VALUES (?1, ?2) ON CONFLICT (pid) DO UPDATE SET cliente = ?2').bind(o.client_reference_id, o.customer).run();
   if (/^customer\.subscription\.(created|updated|deleted)$/.test(ev.type)) {
     const { pid, producto } = o.metadata || {};
-    if (!pid || !PRODUCTOS[producto]) { console.error('Suscripción sin pid o producto', o.id); return; }
+    if (!pid || !hay(PRODUCTOS, producto)) { console.error('Suscripción sin pid o producto', o.id); return; }
+    // Stripe no asegura el orden y repite los avisos durante días: uno anterior al último, o cualquiera tras la baja, no cambia nada. En el mismo segundo, el de
+    // «creada» (aún sin pagar) va siempre antes que los demás. Todo se guarda de una vez: si falla a medias, el aviso que Stripe repite vuelve a valer.
+    const t = Number.isFinite(ev.created) ? ev.created : null, ult = t !== null && await db.prepare('SELECT t, fin FROM avisos_stripe WHERE ref = ?1').bind(o.id).first();
+    if (ult && (ult.fin || t < ult.t || t === ult.t && ev.type.endsWith('created'))) return;
     // Se guarda desde cuándo debe, y solo la primera vez: otro mes sin pagar no da otros 14 días.
-    const baja = ev.type.endsWith('deleted'), debe = !baja && ['past_due', 'unpaid'].includes(o.status); let desde;
+    const baja = ev.type.endsWith('deleted'), debe = !baja && ['past_due', 'unpaid'].includes(o.status), sql = []; let desde;
     if (debe) {
-      await db.prepare('INSERT INTO impagos (pid, ref, desde) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING').bind(pid, o.id, periodo(o, 'current_period_start') || ahora).run();
-      desde = (await db.prepare('SELECT desde FROM impagos WHERE pid = ?1 AND ref = ?2').bind(pid, o.id).first()).desde;
-    } else await db.prepare('DELETE FROM impagos WHERE pid = ?1 AND ref = ?2').bind(pid, o.id).run();
+      desde = (await db.prepare('SELECT desde FROM impagos WHERE pid = ?1 AND ref = ?2').bind(pid, o.id).first())?.desde ?? (periodo(o, 'current_period_start') || ahora);
+      sql.push(db.prepare('INSERT INTO impagos (pid, ref, desde) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING').bind(pid, o.id, desde));
+    } else sql.push(db.prepare('DELETE FROM impagos WHERE pid = ?1 AND ref = ?2').bind(pid, o.id));
     const hasta = baja ? ahora : hastaDe(o, ahora, desde);
-    for (const p of PRODUCTOS[producto]) await db.prepare('INSERT INTO licencias (pid, producto, hasta, ref) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (pid, producto) DO UPDATE SET hasta = ?3, ref = ?4')
-      .bind(pid, p, hasta, o.id).run();
+    // El final de una suscripción no corta otra posterior que sí está pagada.
+    for (const p of PRODUCTOS[producto]) sql.push(db.prepare(`INSERT INTO licencias (pid, producto, hasta, ref) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (pid, producto) DO UPDATE SET hasta = excluded.hasta, ref = excluded.ref
+      WHERE licencias.ref IS excluded.ref OR excluded.hasta > licencias.hasta`).bind(pid, p, hasta, o.id));
+    if (t !== null) sql.push(db.prepare(VISTO).bind(o.id, pid, t, baja ? 1 : 0));
+    await db.batch(sql);
   }
 }
 
@@ -81,12 +90,12 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
     if (req.method !== 'POST') throw new Fallo(404, 'no encontrado');
     if (ruta === '/reservar') {   // producto: null la quita
       if (b.producto === null) await db.prepare('DELETE FROM reservas WHERE pid = ?1').bind(y.pid).run();
-      else if (!PRECIO[b.producto]) throw new Fallo(400, 'Elige qué te interesa.');
+      else if (!hay(PRECIO, b.producto)) throw new Fallo(400, 'Elige qué te interesa.');
       else await db.prepare('INSERT INTO reservas (pid, producto, t) VALUES (?1, ?2, ?3) ON CONFLICT (pid) DO UPDATE SET producto = ?2').bind(y.pid, b.producto, ahora).run();
       return responder({ ok: true });
     }
     if (ruta === '/empezar') {
-      if (!PRECIO[b.producto]) throw new Fallo(400, 'Elige qué quieres contratar.');
+      if (!hay(PRECIO, b.producto)) throw new Fallo(400, 'Elige qué quieres contratar.');
       // Con la clave de prueba vale una tarjeta inventada y el acceso se abre igual: hasta tener la real, solo el administrador.
       if (!/^[sr]k_live_/.test(env.STRIPE_SECRET || '') && !await esAdmin(y)) throw new Fallo(503, 'Los pagos aún no están abiertos.');
       if (esBcm(b.producto) && !bcmAbierta(env) && !await esAdmin(y)) throw new Fallo(503, 'Ese producto no está a la venta ahora.');
@@ -119,7 +128,7 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
       for (const s of subs) await stripe(env, 'subscriptions/' + s.id, null, 'DELETE');
       // Sin esperar al aviso de Stripe: la web vuelve a mirar el acceso justo después.
       await db.prepare(`UPDATE licencias SET hasta = ?2 WHERE pid = ?1 AND hasta > ?2 AND producto ${b.opo === 'bcm' ? '' : 'NOT '}GLOB 'bcm-*'`).bind(y.pid, ahora).run();
-      for (const s of subs) await db.prepare('DELETE FROM impagos WHERE pid = ?1 AND ref = ?2').bind(y.pid, s.id).run();
+      for (const s of subs) await db.batch([db.prepare('DELETE FROM impagos WHERE pid = ?1 AND ref = ?2').bind(y.pid, s.id), db.prepare(VISTO).bind(s.id, y.pid, Math.floor(ahora / 1000), 1)]);   // un aviso atrasado no la vuelve a abrir
       await db.prepare('INSERT INTO desistimientos (pid, t, subs) VALUES (?1, ?2, ?3)').bind(y.pid, ahora, JSON.stringify(subs.map(s => s.id))).run();
       return responder({ ok: true, canceladas: subs.length });
     }

@@ -69,8 +69,8 @@ export async function atenderComunidad(req, env, { fecha, ahora, responder }) {
     if (ruta === '/responder') {
       if (f.pid === y.pid) throw new Fallo(403, 'Es tu pregunta.');
       if (!Number.isInteger(b.o) || b.o < 0 || b.o >= JSON.parse(f.o).length) throw new Fallo(400, 'Elige una respuesta.');
-      // La primera respuesta es la que vale.
-      const [r] = await db.batch([db.prepare('INSERT INTO com_respuestas (id, pid, o) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING').bind(f.id, y.pid, b.o), db.prepare(RECUENTO).bind(f.id), db.prepare(CONTEO(N)).bind(f.id)]);
+      // La primera respuesta es la que vale; repetida, no hay nada que volver a contar.
+      const [r] = f.mia != null ? [{}] : await db.batch([db.prepare('INSERT INTO com_respuestas (id, pid, o) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING').bind(f.id, y.pid, b.o), db.prepare(RECUENTO).bind(f.id), db.prepare(CONTEO(N)).bind(f.id)]);
       if (bcm && b.o === f.c && r.meta?.changes) x = await suma(env.DB, y.pid, 10);
     } else if (ruta === '/votar') {
       if (f.pid === y.pid) throw new Fallo(403, 'No puedes votar tu pregunta.');

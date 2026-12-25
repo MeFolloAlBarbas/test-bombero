@@ -71,18 +71,19 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
     const dadas = new Set(), recientes = []; let hoy = 0;
     for (const r of results) { const L = JSON.parse(r.ids); if (r.mazo === sk) L.forEach(x => dadas.add(x)); if (r.dia === fecha) hoy += L.length; if (r.dia >= semana && r.mazo !== demo?.sk) for (const x of L) recientes.push(`c:anki-card:${r.mazo}:${x}`); }
     // Volver a pedir una ya entregada (otro dispositivo, una corrección) no cuenta.
-    const pide = pedidas.filter(id => !dadas.has(id)); let caben = dueno ? TANDA : Math.max(0, TOPE - hoy), porque = 'dia';
+    const pide = pedidas.filter(id => !dadas.has(id)); let caben = dueno ? TANDA : Math.max(0, TOPE - hoy), porque = 'dia', max = SIN_ESTUDIAR;   // max: cuántas puede haber recibido en la semana, contando las estudiadas
     // Lo estudiado solo se mira si puede faltar sitio: son unas dos filas leídas por tarjeta.
     if (!dueno && Math.min(pide.length, caben) > SIN_ESTUDIAR - recientes.length) {
-      const sitio = Math.max(0, SIN_ESTUDIAR - recientes.length + await estudiadas(db, y.pid, recientes));
+      max = SIN_ESTUDIAR + await estudiadas(db, y.pid, recientes); const sitio = Math.max(0, max - recientes.length);
       if (sitio < caben) { caben = sitio; porque = 'estudiar'; }
     }
     const nuevas = pide.slice(0, caben), van = pedidas.filter(id => dadas.has(id)).concat(nuevas);
     const bloques = await Promise.all([...new Set(van.map(id => donde[id]))].map(n => leer(env, `${sk}/b${n}.json`))), todo = Object.assign({}, ...bloques);
     // El tope se vuelve a mirar en la misma orden que apunta la entrega: con muchas peticiones a la vez, todas habían leído el mismo «hoy» y pasaban.
     if (nuevas.length && !dueno && !y.invitado && !await db.prepare(`INSERT INTO maz_entregas (pid, dia, mazo, ids) SELECT ?1, ?2, ?3, ?4
-      WHERE (SELECT IFNULL(SUM(json_array_length(ids)), 0) FROM maz_entregas WHERE pid = ?1 AND dia = ?2) + ?5 <= ?6 ON CONFLICT (pid, dia, mazo) DO UPDATE SET
-      ids = (SELECT json_group_array(value) FROM (SELECT value FROM json_each(maz_entregas.ids) UNION SELECT value FROM json_each(excluded.ids))) RETURNING 1 AS si`).bind(y.pid, fecha, sk, JSON.stringify(nuevas), nuevas.length, TOPE).first()) throw new Fallo(429, 'Demasiadas peticiones a la vez. Prueba dentro de un momento.');
+      WHERE (SELECT IFNULL(SUM(json_array_length(ids)), 0) FROM maz_entregas WHERE pid = ?1 AND dia = ?2) + ?5 <= ?6
+      AND (?3 = ?7 OR (SELECT IFNULL(SUM(json_array_length(ids)), 0) FROM maz_entregas WHERE pid = ?1 AND dia >= ?8 AND mazo <> ?7) + ?5 <= ?9) ON CONFLICT (pid, dia, mazo) DO UPDATE SET
+      ids = (SELECT json_group_array(value) FROM (SELECT value FROM json_each(maz_entregas.ids) UNION SELECT value FROM json_each(excluded.ids))) RETURNING 1 AS si`).bind(y.pid, fecha, sk, JSON.stringify(nuevas), nuevas.length, TOPE, demo?.sk || '', semana, max).first()) throw new Fallo(429, 'Demasiadas peticiones a la vez. Prueba dentro de un momento.');
     if (nuevas.length && sk === demo?.sk) await apuntaDemo(db, y.pid, bcm ? 'bcm-monkey' : 'monkey', fecha);
     const k = await firmaDe(env), e = ahora + VIDA, fotos = [...new Set(van.flatMap(id => (todo[id].m || []).map(m => m.s)))], paquetes = [];
     for (let i = 0; i < fotos.length; i += POR_PAQUETE) { const l = fotos.slice(i, i + POR_PAQUETE); paquetes.push({ l, e, f: hex(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(`${l}|${e}`))) }); }

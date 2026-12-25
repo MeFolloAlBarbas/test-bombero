@@ -8,11 +8,11 @@ export class Fallo extends Error { constructor(estado, texto) { super(texto); th
 const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const objeto = s => JSON.parse(new TextDecoder().decode(b64(s)));
 
-let claves = { hasta: 0, m: new Map() };
+let claves = { hasta: 0, t: 0, m: new Map() };
 async function clave(kid, ahora) {
-  if (ahora > claves.hasta || !claves.m.has(kid)) {
+  if (ahora > claves.hasta || !claves.m.has(kid) && ahora > claves.t + 6e4) {   // una sesión inventada, con una clave que no existe, no hace volver a pedirlas cada vez
     const r = await fetch(CLAVES); if (!r.ok) throw new Fallo(503, 'No se puede comprobar tu sesión ahora.');
-    claves = { hasta: ahora + 36e5, m: new Map((await r.json()).keys.map(k => [k.kid, k])) };
+    claves = { hasta: ahora + 36e5, t: ahora, m: new Map((await r.json()).keys.map(k => [k.kid, k])) };
   }
   const k = claves.m.get(kid); if (!k) throw new Fallo(401, 'Sesión no válida.');
   return crypto.subtle.importKey('jwk', k, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
@@ -34,8 +34,12 @@ export async function doc(ruta, { token, check }) {
   if (!r.ok) throw new Fallo(r.status === 403 ? 403 : 503, 'No se puede comprobar tu perfil ahora.');
   const f = (await r.json()).fields || {}; return Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.stringValue]));
 }
+// El identificador lo elige el navegador al crear el perfil, y las reglas de Firestore solo miran que no exista: uno con «|bcm» abriría las tarjetas de otro
+// (monkey.js), uno con «i-» sería el de alguien sin cuenta y «constructor» rompería el ranking. Solo se rechaza eso, por si algún perfil antiguo tiene otro formato.
+const pidOk = p => typeof p === 'string' && /^(?!i-)[^|:;]{1,80}$/.test(p) && !(p in {});
 export async function quien(req, env, yo, ahora) {
   const token = (req.headers.get('authorization') || '').replace(/^Bearer /, ''), uid = await uidDe(token, ahora), sesion = { token, check: req.headers.get('x-firebase-appcheck') || '' };
+  if (!pidOk(yo)) throw new Fallo(403, 'Este dispositivo no tiene abierto ese perfil.');
   const g = await env.DB.prepare('SELECT pid, nombre, t FROM com_gente WHERE uid = ?1').bind(uid).first();
   if (g && g.pid === yo && ahora - g.t < RECUERDO) return { uid, pid: g.pid, sesion };
   const dv = await doc(`devices/${uid}`, sesion);

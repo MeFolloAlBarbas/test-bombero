@@ -3,7 +3,7 @@
 import '../../dia.js';
 import { Fallo, quien } from './persona.js';
 import { nuevoCodigo } from './invitar.js';
-const Dia = globalThis.Dia, codigoOk = c => /^[A-Z2-9]{7}$/.test(c || '');
+const Dia = globalThis.Dia, codigoOk = c => typeof c === 'string' && /^[A-Z2-9]{7}$/.test(c);
 export const TAMANO = 3;
 const NOMBRE = "COALESCE((SELECT nombre FROM com_gente WHERE pid = m.pid ORDER BY t DESC LIMIT 1), 'Sin nombre')";
 
