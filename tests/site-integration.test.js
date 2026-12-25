@@ -211,15 +211,14 @@ test('desde Buscar se abre una tarjeta aislada para ver enunciado y respuesta, s
   assert.match(m,/case'preview-reveal'/);
   const start=m.indexOf('function previewHTML()'),end=m.indexOf('let hydrateRun=0;',start),fn=m.slice(start,end);
   assert.ok(start>=0&&end>start,'La vista de tarjeta aislada debe existir');
-  assert.match(fn,/renderFrame\(c\.frontHtml,c\.css,false,c\)/,'El enunciado usa el mismo render que al estudiar');
-  assert.match(fn,/renderFrame\(shownBack\(c\),c\.css,false,c\)/,'La respuesta usa el mismo render que al estudiar');
+  assert.match(fn,/caraEstudio\(c,!previewRevealed\)/,'Enunciado y respuesta usan el mismo render que al estudiar');
   assert.match(fn,/data-action="preview-reveal">Mostrar respuesta</);
   assert.doesNotMatch(fn,/mk-ratings|data-action="answer"/,'No debe haber botones de Otra vez, Difícil o Bien');
 }); 
 test('la tarjeta buscada muestra un contador discreto de posición con el color de su estado',()=>{
   const m=read('monkey/main.js');
   const start=m.indexOf('function previewHTML()'),end=m.indexOf('function movePreview',start),fn=m.slice(start,end);
-  assert.match(fn,/mk-session-line/,'El contador va en la misma zona que los del estudio');
+  assert.match(fn,/mk-est-cab/,'La misma cabecera que al estudiar');
   assert.match(fn,/mk-session-counts/);
   assert.match(fn,/previewList\.findIndex\(x=>x\.id===c\.id\)/);
   assert.match(fn,/previewList\.length\|\|1/);
@@ -268,7 +267,6 @@ test('las tarjetas se presentan como Monkey en móvil y como Anki en ordenador',
   assert.match(m,/function cardLookCss\(card,css\)/);
   assert.match(m,/matchMedia\('\(max-width:560px\)'\)/);
   assert.match(m,/function studyHTML\([\s\S]*?caraEstudio\(currentCard,/);
-  assert.match(m,/renderFrame\(c\.frontHtml,c\.css,false,c\)/);
 });
 test('el ranking corona al último ganador y acumula rayas por semanas ganadas',()=>{
   const html=read('index.html');
@@ -298,7 +296,7 @@ test('al reimportar un mazo se borran sus generaciones anteriores (no crece el a
 test('la tarjeta abierta desde Buscar se edita con E igual que en el estudio',()=>{
   const m=read('monkey/main.js');
   const start=m.indexOf('function previewHTML()'),end=m.indexOf('let hydrateRun=0;',start),fn=m.slice(start,end);
-  assert.match(fn,/data-action="edit-current"/);
+  assert.match(fn,/masHTML\(c\)/,'Editar, en «···», como al estudiar');
   assert.match(fn,/editableSides\(c\)/);
   assert.match(fn,/editorInlineHTML\(c\)/);
   assert.match(fn,/inlineEditBarHTML\(\)/);
