@@ -98,7 +98,7 @@ async function resumen(env, t, ahora) {
   t ||= pendiente(hoy, hechos, hay349);
   const anio = +t.slice(0, 4), tri = +t[5], tris = await Promise.all(Array.from({ length: tri }, (_, i) => trimestre(env, `${anio}-${i + 1}`, ahora)));
   const G = (anio < +INICIO.slice(0, 4) ? await facturasDe(db, `${anio}-01-01`, `${anio}-12-31`) : todas).filter(g => +g.fecha.slice(0, 4) === anio && g.tri <= tri);
-  return { t, hoy, hechos, hay349, trimestre: tris.at(-1), ...modelos(tris, G, hechos.stripe === 'isp'), gastos: G.filter(g => g.tri === tri), faltan: todas.filter(g => g.falta).map(({ id, fecha, concepto }) => ({ id, fecha, concepto })), fijos, reservas };
+  return { t, hoy, hechos, hay349, trimestre: tris.at(-1), ...modelos(tris, G, hechos.stripe === 'isp'), gastos: G.filter(g => g.tri === tri), faltan: todas.filter(g => g.falta).map(({ id, fecha, concepto }) => ({ id, fecha, concepto })), fijos, reservas, empresas: Object.values(Object.fromEntries(todas.filter(g => g.proveedor).map(({ proveedor, nif, tipo, concepto }) => [proveedor.toLowerCase(), { proveedor, nif, tipo, concepto }]))) };
 }
 // Los apuntes de los libros: las facturas que ha hecho Stripe, las devoluciones y los gastos, del 1 de enero al fin del trimestre.
 async function libros(env, t, ahora) {
