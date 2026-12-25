@@ -938,7 +938,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     else if(que==='enseña'){marcar([bueno],'casi',true);latir(bueno);abrirChip(`Era <b>${esc(nomP(bueno))}</b>`,'casi',2200)}
     else{if(que!=='antes'){marcar([id],'ko',true);setTimeout(()=>{desmarcar([id],'ko')},900)}abrirChip(que==='despues'?`<b>${esc(nomP(id))}</b> va más adelante`:que==='antes'?`<b>${esc(nomP(id))}</b> ya está`:`${esc(nomP(id))} no`,'ko',2000)}
     if(r.i>=r.ids.length){setTimeout(()=>{if(ui.paso===r&&ui.fase==='pregunta')responderYa()},que==='bien'?350:1100);return}
-    ponCapa();pintarPasos();if(capaDe(p.ids[p.i])!==capaDe(r.ids[r.i]))encuadrarPaso();
+    ponCapa();if(!p.cad||que==='bien')pintarPasos();if(capaDe(p.ids[p.i])!==capaDe(r.ids[r.i]))encuadrarPaso();
   }
   // «Después de Oropesa»: cuatro opciones, la buena, una que viene más adelante y las que tiene al lado.
   function pintarCadena(){const c=side.querySelector('.terr-cad'),p=ui.paso;if(!c)return;const id=p.ids[p.i];
