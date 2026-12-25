@@ -319,7 +319,7 @@
   "tipo": "principal",
   "tarjetas": 626,
   "actualizado": "2026-12-25",
-  "version": "1.14",
+  "version": "1.15",
   "cambios": "cambios/Infraestructuras Eléctricas α.json",
   "id": "1792742062643"
  },
@@ -342,7 +342,7 @@
   "tipo": "principal",
   "tarjetas": 492,
   "actualizado": "2026-12-25",
-  "version": "1.19",
+  "version": "1.20",
   "cambios": "cambios/ACS α.json",
   "id": "1795449766302"
  },
