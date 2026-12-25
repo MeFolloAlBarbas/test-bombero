@@ -121,6 +121,13 @@ const sinErrores=()=>assert.deepEqual([...new Set(errores)],[],'la web ha dado e
 let pc,movil;
 await parte(1);
 await paso('entrar con nombre y PIN',async()=>{pc=await Dispositivo.abre('ordenador',{width:1280,height:800});assert.equal(await pc.entra('1111'),'');});
+await paso('al volver a entrar en el móvil, la página sale ya en su sitio y nada salta',async()=>{const d=await Dispositivo.abre('saltos',{width:390,height:844},{hora:'2026-12-16T08:30:00+01:00'}),{g}=d;assert.equal(await d.entra('8642','Salma Saltos'),'');
+  await g.waitForSelector('#homeW');await g.waitForTimeout(1500);
+  await g.addInitScript(()=>{window.__salta=[];new PerformanceObserver(l=>l.getEntries().forEach(e=>__salta.push([e.value,...e.sources.map(s=>`${s.node?.id||s.node?.className||s.node?.nodeName} ${s.previousRect.y}→${s.currentRect.y}`)]))).observe({type:'layout-shift',buffered:true});
+    /* la portada cambia entera al pintarse, y eso el navegador no lo cuenta como salto: se apunta dónde queda la carta de Repaso */window.__rp=new Set();(function f(){const e=document.getElementById('hoyR');if(e)__rp.add(Math.round(e.getBoundingClientRect().top));requestAnimationFrame(f)})()});
+  for(const h of ['#inicio','#test','#ranking','#perfil']){await g.goto('about:blank');await g.goto(URL_WEB+'/index.html'+h);await g.waitForTimeout(2000);
+    const {salta,rp}=await g.evaluate(()=>({salta:__salta,rp:[...__rp]}));assert.ok(salta.reduce((n,x)=>n+x[0],0)<.02,`${h} salta: ${JSON.stringify(salta)}`);if(h==='#inicio')assert.ok(rp.length&&Math.max(...rp)-Math.min(...rp)<6,'la carta de Repaso se mueve: '+rp)}
+  sinErrores();await g.context().close();});
 await paso('cuenta nueva: la primera pregunta ya es la de bienvenida, también al recargar, y a la hora siguiente sale otra',async()=>{const antes=new Set(nube.D.keys());DIA.hora=10;
   const d=await Dispositivo.abre('nueva',{width:390,height:844},{hora:'2026-12-16T10:30:00+01:00'}),{g}=d,ve=n=>g.waitForFunction(n=>document.querySelector('#app').innerText.includes(`inventada ${n}?`),n),foto=async n=>{if(process.env.CAPTURA)await g.screenshot({path:`${process.env.CAPTURA}.nueva-${n}.png`});};
   const comenzar=async()=>{await d.limpia();const b=g.locator('#app button',{hasText:/comenzar/i}).first();if(await b.count())await b.click();};
