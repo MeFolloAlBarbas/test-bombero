@@ -2887,6 +2887,10 @@ async function panelAccesos(clase,api,que,dado,quitado){let con;try{con=new Set(
 // Cuánta gente ha probado cada demo (Pedro, 23/12). Si el servidor no responde, no sale.
 async function panelDemos(){let r;try{r=await window.MonkeyMazos('/demos')}catch(e){return}const el=document.getElementById('panDemos');
   if(el)el.innerHTML=`<h3>Demos<small>Personas que las han probado</small></h3><div class="pf-lista">${[['Test',r.test],['Monkey',r.monkey]].map(([n,x])=>`<div>${n}<span>${x.n}${x.hoy?` (${x.hoy} hoy por primera vez)`:''}</span></div>`).join('')}</div>`}
+// Quién ha llegado cerca del tope diario de tarjetas o preguntas 3 días o más de los últimos 14 (25/12): puede estar llevándoselas, o estudiar mucho.
+async function panelTopes(L){let r;try{r=(await window.MonkeyMazos('/descargas')).lista}catch(e){return}const el=document.getElementById('panTopes');if(!el)return;
+  const A=r.filter(x=>x.mazos+x.test>=3);
+  el.innerHTML=`<h3>Cerca del tope diario<small>Días, de 14</small></h3>${A.length?`<div class="pf-lista">${A.map(x=>`<div>${esc((L.find(p=>p.pid===x.pid)||{}).n||x.pid)}<span>${[x.mazos&&'Tarjetas '+x.mazos,x.test&&'Test '+x.test].filter(Boolean).join(' · ')}</span></div>`).join('')}</div>`:'<p class="note">Nadie ha llegado 3 días o más.</p>'}`}
 // Quién ha votado qué en la votación del Open (Pedro, 25/12, 11:55).
 async function panelVotos(){let r;try{r=(await servidorApi('/open/votos',null,'')).lista}catch(e){return}const el=document.getElementById('panVotos');if(!el||!r.length)return;
   el.innerHTML=`<h3>Votación del Open<small>${r.length} ${r.length===1?'persona':'personas'}</small></h3><div class="pan-v">${VOTO.map(([t],k)=>{const L=r.filter(x=>x.v===k);return `<p><b>${t}: ${L.length}</b>${L.length?'<br>'+L.map(x=>esc(x.nombre)).join(', '):''}</p>`}).join('')}</div>`}
@@ -2987,7 +2991,7 @@ async function admin(msg){
 function pintaPanel(L,R,BQ,msg){
   const P=panelAdmin(L,R);pintaPanel.de=JSON.stringify(P)+BQ.length;
   P.personas+=BQ.length?`<h3>Expulsados</h3><div class="plis">${BQ.map(r=>`<div class="pfu">${cara(r.pid,r.n)}<span class="pn">${esc(r.n)}<small>${r.k} ${r.k===1?'dispositivo':'dispositivos'}</small></span><button type="button" class="area" data-p="${esc(r.pid)}">Readmitir</button></div>`).join('')}</div>`:'';
-  P.personas='<div id="panVotos"></div><div id="panDemos"></div>'+P.personas;
+  P.personas='<div id="panVotos"></div><div id="panDemos"></div><div id="panTopes"></div>'+P.personas;
   P.ajustes=`<h3>Ajustes</h3><div class="pf-lista"><button type="button" id="avista">Resumen del lunes<span>Vista previa</span></button></div>
   <p class="note">Se ve como lo verá cada uno, con los datos reales. No se envía a nadie.</p>
   <h3>Consumo de Firebase<small>Este dispositivo</small></h3><p class="note">Lo que ha pedido la web desde aquí, Monkey incluido. El total del proyecto está en la consola de Firebase: Firestore, Uso.</p>${fsUseHTML()}`;
@@ -3027,7 +3031,7 @@ function pintaPanel(L,R,BQ,msg){
   <p class="pmsg ok" id="amsg" role="status">${esc(msg||'')}</p>${ap.map(([k])=>`<section data-s="${k}"${k===PANEL?'':' hidden'}>${P[k]}</section>`).join('')}</div>`;
   for(const b of app.querySelectorAll('.pan>.pf-tema button'))b.onclick=()=>{if(b.dataset.s==='hacienda')return go('hacienda');PANEL=b.dataset.s;for(const x of app.querySelectorAll('.pan [data-s]'))if(x.tagName==='SECTION')x.hidden=x.dataset.s!==PANEL;entra(app.querySelector('.pan>section:not([hidden])'),0,8);elige(b.parentElement.children,b);document.getElementById('amsg').textContent=''};
   panelDenuncias();panelAccesos('amz',window.MonkeyMazos,'los mazos','Le saldrán en Monkey a partir de mañana. Para tenerlos ya: Sincronización y copias → «Sincronizar ahora».','Dejará de ver los mazos al abrir Monkey con conexión. Su progreso se guarda.');panelAccesos('ats',testApi,'acceso a Test','Le saldrá la pestaña al abrir la web, mañana como muy tarde.','Dejará de verla mañana como muy tarde.');
-  panelVotos();panelDemos();
+  panelVotos();panelDemos();panelTopes(L);
   const av=document.getElementById('avista');if(av)av.onclick=()=>weeklyPopup(true);
   const nom=p=>(L.find(r=>r.pid===p)||BQ.find(r=>r.pid===p)||{}).n||'';
   const ficha=el=>el.closest('details'),quien=el=>L.find(x=>x.pid===ficha(el).dataset.p);

@@ -4,6 +4,7 @@
 // atascado por los mazos que ha dejado de estudiar.
 import { Fallo, quien, quienDemo, esAdmin } from './persona.js';
 import { acceso, darAcceso, apuntaDemo, bcmAbierta } from './acceso.js';
+import { TOPE as TOPE_TEST } from './test.js';
 export const TOPE = 350, SIN_ESTUDIAR = 400, TANDA = 60, POR_PAQUETE = 40;
 const VIDA = 15 * 6e4;   // lo que dura el permiso de un paquete de imágenes
 const SK = /^[0-9a-f]{20}$/, SHA = /^[0-9a-f]{64}$/;
@@ -49,6 +50,14 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
       if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');
       const { results } = await db.prepare('SELECT que, COUNT(*) AS n, COUNT(CASE WHEN dia = ?1 THEN 1 END) AS hoy FROM demos GROUP BY que').bind(fecha).all(), de = q => { const x = results.find(x => x.que === q); return { n: x?.n || 0, hoy: x?.hoy || 0 }; };
       return responder({ test: de('test'), monkey: de('monkey') });
+    }
+    if (req.method === 'GET' && ruta === '/descargas') {   // Panel: quién ha llegado cerca del tope diario, y cuántos días de los últimos 14. Solo informa: también le pasa a quien estudia mucho
+      if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');
+      const con = 'WITH con_acceso AS (SELECT pid FROM maz_acceso UNION SELECT pid FROM test_acceso UNION SELECT pid FROM licencias)', desde = new Date(Date.parse(fecha) - 13 * 864e5).toISOString().slice(0, 10), P = {};
+      const [t, p] = await Promise.all([db.prepare(`${con} SELECT g.pid, e.dia, SUM(json_array_length(e.ids)) AS n FROM con_acceso g CROSS JOIN maz_entregas e ON e.pid = g.pid AND e.dia >= ?1 WHERE NOT EXISTS (SELECT 1 FROM maz_duenos d WHERE d.pid = g.pid) GROUP BY 1, 2 HAVING n >= ?2`).bind(desde, TOPE * 0.8).all(),
+        db.prepare(`${con} SELECT g.pid, e.dia, SUM(e.n) AS n FROM con_acceso g CROSS JOIN test_tandas e ON e.pid = g.pid AND e.dia >= ?1 WHERE NOT EXISTS (SELECT 1 FROM maz_duenos d WHERE d.pid = g.pid) GROUP BY 1, 2 HAVING SUM(e.n) >= ?2`).bind(desde, TOPE_TEST * 0.8).all()]);
+      for (const [q, k] of [[t, 'mazos'], [p, 'test']]) for (const x of q.results) (P[x.pid] ||= { pid: x.pid, mazos: 0, test: 0 })[k]++;
+      return responder({ lista: Object.values(P).sort((a, b) => b.mazos + b.test - a.mazos - a.test) });
     }
     if (req.method === 'GET' && ruta === '/oficiales') return new Response((await archivo(env, 'oficiales.json')).body, { headers: cabeceras });   // solo ids: vale también para quien importa los archivos a mano
     // Los de la Comunidad de Madrid ('bcm') se pagan aparte y tienen su demo. Al pedir un mazo, manda de quién es, no lo que diga la web.
