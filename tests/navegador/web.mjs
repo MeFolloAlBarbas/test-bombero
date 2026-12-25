@@ -866,6 +866,18 @@ await paso('pagar el mismo día abre Test y los mazos; si falla el cobro se avis
   d.mazo=await g.evaluate(()=>document.querySelector('.mk-deck-row').dataset.deck);await d.estudia();const vieja=await puesta();otra();await g.evaluate(()=>{const f=Date.now;Date.now=()=>f()+11*6e4;});await d.visible(false);await d.visible(true);await g.waitForTimeout(1500);assert.equal(await puesta(),vieja,'estudiando, no');
   await d.ve('#inicio');await g.waitForFunction(()=>!document.querySelector('.monkey-app'));await d.visible(false);await d.visible(true);await llega();
   pon(dir0);sinErrores();MZ.acceso=false;await g.close();});
+// Pedro, 25/12: «¿Empiezas hoy?» y le tocaban las 6.882. Sin guardar «Tu plan» se pone el propuesto, también a quien ya se había quedado sin él.
+await paso('con los mazos del temario y sin plan, hoy no tocan todas',async()=>{for(const ya of [false,true]){MZ.acceso=false;
+  const d=await Dispositivo.abre('sin-plan',{width:390,height:844}),{g}=d,abre=async()=>{await g.evaluate(()=>localStorage.removeItem('mk-mazos-no'));await g.reload();await g.waitForTimeout(1500);await d.limpia();await g.addStyleTag({content:'#maq,.maq-ov{display:none!important}'});await d.monkey();};
+  await g.route(/monkey\/main\.js/,async r=>{const x=await r.fetch();return r.fulfill({response:x,body:await x.text()+'\nwindow.__cache=cache;'});});
+  assert.equal(await d.entra(ya?'5252':'5353',ya?'Leo Yaplan':'Leo Sinplan'),'');await d.monkey();await g.waitForFunction(()=>localStorage.getItem('mk-mazos-no'));
+  if(ya)await g.evaluate(async pid=>{const o=await new Promise(r=>{const q=indexedDB.open('monkey_user_'+pid);q.onsuccess=()=>r(q.result);});await new Promise(r=>{const t=o.transaction('settings','readwrite'),s=t.objectStore('settings'),q=s.get('config');q.onsuccess=()=>s.put({key:'config',value:{...q.result.value,empieza:'2026-01-01',week:{0:1,1:1,2:1,3:1,4:1,5:1,6:1}}});t.oncomplete=r;});o.close();},d.pid);
+  MZ.acceso=true;await abre();
+  if(!ya){await g.waitForSelector('.mk-plan [data-r=apply]:not([disabled])');await g.click('.mk-plan [data-r=cancel]');await g.waitForFunction(()=>/¿Empiezas a estudiar hoy\?/.test(document.querySelector('.mk-sheet')?.textContent||''));await g.click('.mk-sheet-options button:has-text("Sí, hoy")');}
+  await g.waitForFunction(()=>window.__cache?.settings.loadPlan?.v===3);
+  const {n,quedan}=await g.evaluate(()=>({n:__cache.settings.globalNewLimit,quedan:__cache.cards.filter(c=>!c.deletedAt&&c.phase==='new').length}));assert.ok(n>0&&n<quedan,`${n} de ${quedan}`);
+  if(new Date().getDay())assert.equal(await g.locator('.mk-b-total b').first().textContent(),String(n));   // en domingo, descanso
+  sinErrores();await g.context().close();}MZ.acceso=false;});
 // Pedro, 24/12: «ángulo de avance» no salía y la tarjeta estaba en el mazo, sin descargar.
 await paso('el buscador dice lo que falta por descargar, los mazos siguen llegando con él abierto y una pregunta pegada saca las parecidas',async()=>{
   MZ.acceso=MZ.todo=true;MZ.espera={'':retiene(),'/tarjetas':retiene()};
