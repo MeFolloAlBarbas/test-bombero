@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { IDBFactory } from 'fake-indexeddb';
 import * as st from '../monkey/storage.js';
 import { DEFAULT_CONFIG, localDayKey, DAY_MS } from '../monkey/core.js';
-import { allocateDay } from '../monkey/planner.js';
+import { allocateDay, nuevasDesdeLarga } from '../monkey/planner.js';
 import { crearSesion } from '../monkey/sesion.js';
 import { crearHoy } from '../monkey/hoy.js';
 
@@ -20,9 +20,9 @@ async function monta(cards, ajustes = {}, cambiaReglas = {}) {
   const db = await st.openMonkeyDB('sesion'), cache = { cards, daily: [], reviews: [], settings: { ...DEFAULT_CONFIG, week: { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 }, globalNewLimit: null, ...ajustes } };
   for (const c of cards) await st.putOne(db, 'cards', structuredClone(c));
   await st.putOne(db, 'meta', { key: 'deviceId', value: 'movil' });
-  const plan = (cartas, day) => allocateDay({ cards: cartas, day, config: { ...cache.settings, capacityTarget: Infinity, capacityAdaptive: Infinity } });
+  const plan = (cartas, day, desdeLarga) => allocateDay({ cards: cartas, day, desdeLarga, config: { ...cache.settings, capacityTarget: Infinity, capacityAdaptive: Infinity } });
   const reglas = { hoy: () => HOY, azules: () => 0, descanso: () => false, vigente: f => f, empezadasHoy: () => cache.cards.filter(c => c.introducedDay === HOY && c.phase !== 'new').length, cupo: () => null, limiteFijo: () => cache.settings.globalNewLimit ?? null, cupoLleno: () => false,
-    todasLasNuevas: () => cache.settings.globalNewLimit == null, mazos: () => null, espera: () => false, esperan: () => null, noEsperar() {}, traer: async () => {}, planDeHoy: d => plan(cache.cards, d), repartirNuevas: (c, d) => plan(c, d).tasks, ...(typeof cambiaReglas === 'function' ? cambiaReglas(cache) : cambiaReglas) };
+    todasLasNuevas: () => cache.settings.globalNewLimit == null, mazos: () => null, espera: () => false, esperan: () => null, noEsperar() {}, traer: async () => {}, planDeHoy: d => plan(cache.cards, d), repartirNuevas: (c, d, listas) => plan(c, d, nuevasDesdeLarga(cache.cards, listas)).tasks, ...(typeof cambiaReglas === 'function' ? cambiaReglas(cache) : cambiaReglas) };
   const s = crearSesion({ cache, base: () => db, reglas });
   return { db, cache, s, reglas, tareas: () => st.getAll(db, 'tasks'), carta: id => st.getOne(db, 'cards', id) };
 }
@@ -376,4 +376,20 @@ test('las largas: pocas rojas, nunca dos seguidas si queda otra; al salir y volv
   while (c && fila.length < 80) { fila.push(c.id); veces[c.id] = (veces[c.id] || 0) + 1; await espera2(); await f.s.responder(c.id[0] === 'L' && veces[c.id] === 1 ? 'again' : 'good', c);
     for (const t of await f.tareas()) if (t.status === 'waiting') { t.dueAt = Date.now() - 1; await st.putOne(f.db, 'tasks', t); } c = await f.s.siguiente('good'); }
   assert.equal(fila.length, 30); assert.ok(huecos(fila).slice(0, 5).every(h => h >= 2), fila.join(' ')); f.db.close();
+});
+
+test('nuevas: como mucho una larga de cada 20, aunque en el mazo vayan juntas, y al final salen todas (Pedro, 25/12)', async () => {
+  const mazo = () => [...Array.from({ length: 6 }, (_, i) => nueva('L' + i, { sourceOrder: i, backHtml: '<!--larga {}-->' })), ...Array.from({ length: 120 }, (_, i) => nueva('n' + i, { sourceOrder: 10 + i }))];
+  const m = await monta(mazo()); await m.s.abrir(new Set(['m1']));
+  const o = await vuelta(m); assert.equal(new Set(o).size, 126, 'salen todas'); assert.ok(huecos(o).every(h => h >= 19), o.join(' ')); m.db.close();
+  // Con 40 al día entran dos, no las seis primeras del mazo.
+  for (const proportionalNew of [false, true, 'seq']) assert.equal(allocateDay({ cards: mazo(), day: HOY, config: { ...DEFAULT_CONFIG, week: { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 }, globalNewLimit: 40 }, proportionalNew }).tasks.filter(t => t.cardId[0] === 'L').length, 2, String(proportionalNew));
+  // Con 5 al día la cuenta sigue de un día a otro: en 80 nuevas salen 4, no se quedan todas para el final.
+  const cs = mazo(); let t = 1, largas = 0;
+  for (let d = 0; d < 16; d++) for (const x of allocateDay({ cards: cs, day: HOY, config: { ...DEFAULT_CONFIG, week: { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 }, globalNewLimit: 5 } }).tasks.filter(x => x.kind === 'new')) { const c = cs.find(c => c.id === x.cardId); Object.assign(c, { phase: 'learning', dueKind: 'calendar', dueDay: dia(9), firstAnsweredAt: t++ }); largas += c.id[0] === 'L'; }
+  assert.equal(largas, 4);
+  // Un mazo cargado (6 de 66): por igual, sin montón al final.
+  const g = await monta(mazo().slice(0, 66)); await g.s.abrir(new Set(['m1']));
+  const og = await vuelta(g); assert.equal(new Set(og).size, 66); assert.ok(huecos(og).every(h => h >= 7 && h <= 13), huecos(og).join(' ')); g.db.close();
+  const solo = await monta(mazo().slice(0, 6)); await solo.s.abrir(new Set(['m1'])); assert.equal((await vuelta(solo)).length, 6, 'si solo quedan largas, salen'); solo.db.close();
 });
