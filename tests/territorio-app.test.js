@@ -169,13 +169,14 @@ test('9/12 noche: comarcas con capa propia, sin pantalla de elegir en Toledo y s
   assert.ok(html.includes("inicio:'#toledo/territorio'"));
 });
 
-test('10/12: 2 tarjetas nuevas de altitud al día, repartidas y desde el principio',async()=>{
-  const {siguiente,responder,disponible,esAltitud}=await import('../monkey/territorio-app.js');
-  const T=crearTarjetas(pkg());let S={v:1,cartas:{},log:[]};const tipos=[];
-  for(let i=0;i<20;i++){const r=siguiente(T,S,{limite:20});if(!r.tarjeta||r.tipo!=='nueva')break;tipos.push(esAltitud(r.tarjeta));S=responder(S,r.tarjeta.id,'good');}
+test('3 tarjetas nuevas de altitud al día, repartidas y desde el principio',async()=>{
+  const {siguiente,responder,disponible,esAltitud,ALTITUD_DIA,marcarVista}=await import('../monkey/territorio-app.js');
+  assert.equal(ALTITUD_DIA,3);
+  const P=JSON.parse(fs.readFileSync('temario/toledo/territorio.json','utf8')),T=crearTarjetas(P),L=crearLecciones(P,T);
   assert.ok(T.filter(esAltitud).every(t=>disponible(t,{cartas:{}})),'disponibles desde el principio');
-  assert.ok(tipos.filter(Boolean).length<=2,'como mucho 2 al día');
-  if(T.filter(esAltitud).length>=2&&tipos.length>=12)assert.equal(tipos.filter(Boolean).length,2);
+  let S=estadoVacio();const sitios=[];
+  for(let n=0,v=0;n<20&&v<200;v++){const r=siguiente(T,S,{limite:20,lecciones:L});if(r.tipo==='mira'){S=marcarVista(S,r.leccion.id);continue}if(!r.tarjeta)break;if(r.tipo==='nueva'){n++;if(esAltitud(r.tarjeta))sitios.push(n)}S=responder(S,r.tarjeta.id,'good')}
+  assert.equal(sitios.length,3);assert.ok(sitios[0]>1&&sitios[1]-sitios[0]>2&&sitios[2]-sitios[1]>2,sitios.join());
 });
 
 test('10/12: ruta por bloques: todas las tarjetas en un bloque, «mira» antes de cada uno y el siguiente solo al acertar',async()=>{
@@ -392,7 +393,7 @@ test('cada pregunta del examen lleva la tarjeta que pregunta lo mismo, para que 
 test('progreso por temas: suma todas las tarjetas; y los días que faltan de nuevas',async()=>{
   const {progresoTemas,diasDeNuevas,estadoVacio}=await import('../monkey/territorio-app.js');const P=JSON.parse(fs.readFileSync('temario/toledo/territorio.json','utf8')),T=crearTarjetas(P),L=crearLecciones(P,T),R=progresoTemas(L,T,estadoVacio());
   assert.equal(R.reduce((a,x)=>a+x.total,0),T.length);assert.ok(R.every(x=>x.aprendidas===0));
-  assert.equal(diasDeNuevas(T,estadoVacio(),20),Math.max(Math.ceil(T.length/20),Math.ceil(P.picos.length/2)));assert.equal(diasDeNuevas(T,estadoVacio(),1000),Math.ceil(P.picos.length/2),'las altitudes, a 2 al día');
+  assert.equal(diasDeNuevas(T,estadoVacio(),20),Math.max(Math.ceil(T.length/20),Math.ceil(P.picos.length/3)));assert.equal(diasDeNuevas(T,estadoVacio(),1000),Math.ceil(P.picos.length/3),'las altitudes, a 3 al día');
   assert.equal(diasDeNuevas(T,{cartas:Object.fromEntries(T.map(t=>[t.id,{}]))}),0);
 });
 test('dos lagunas con el mismo nombre: valen los dos municipios, y el enunciado concuerda',()=>{
