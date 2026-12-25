@@ -392,7 +392,7 @@ test('cada pregunta del examen lleva la tarjeta que pregunta lo mismo, para que 
 test('progreso por temas: suma todas las tarjetas; y los días que faltan de nuevas',async()=>{
   const {progresoTemas,diasDeNuevas,estadoVacio}=await import('../monkey/territorio-app.js');const P=JSON.parse(fs.readFileSync('temario/toledo/territorio.json','utf8')),T=crearTarjetas(P),L=crearLecciones(P,T),R=progresoTemas(L,T,estadoVacio());
   assert.equal(R.reduce((a,x)=>a+x.total,0),T.length);assert.ok(R.every(x=>x.aprendidas===0));
-  assert.equal(diasDeNuevas(T,estadoVacio(),20),Math.ceil(T.length/20));assert.equal(diasDeNuevas(T,estadoVacio(),1000),Math.ceil(P.picos.length/2),'las altitudes, a 2 al día');
+  assert.equal(diasDeNuevas(T,estadoVacio(),20),Math.max(Math.ceil(T.length/20),Math.ceil(P.picos.length/2)));assert.equal(diasDeNuevas(T,estadoVacio(),1000),Math.ceil(P.picos.length/2),'las altitudes, a 2 al día');
   assert.equal(diasDeNuevas(T,{cartas:Object.fromEntries(T.map(t=>[t.id,{}]))}),0);
 });
 test('dos lagunas con el mismo nombre: valen los dos municipios, y el enunciado concuerda',()=>{
@@ -426,3 +426,15 @@ test('lo que faltaba del examen de 2026 está: Pulgar, Candelaria, arroyo del Ch
   assert.equal(nom.get(x('embalses','Embalse de Castro').municipio),'Villamuelas');const c=x('embalses','Embalse de Cazalegas').municipios.map(m=>nom.get(m));assert.ok(c.includes('San Román de los Montes')&&c.includes('Castillo de Bayuela'));
 });
 test('nota del examen: cada fallo quita un tercio',()=>{assert.equal(notaExamen(22,0),22);assert.equal(notaExamen(22,3),18);assert.equal(notaExamen(4,4),0)});
+
+// 25/12, octava vuelta: los cerros, collados y puertos del mapa provincial oficial
+test('picos en su punto: dentro de su término, sin ids repetidos, y los que se llaman igual se distinguen',()=>{
+  const P=JSON.parse(fs.readFileSync('temario/toledo/territorio.json','utf8')),mun=new Map(P.municipios.map(m=>[m.id,m])),T=crearTarjetas(P),ids=T.map(t=>t.id);
+  assert.equal(new Set(ids).size,ids.length);assert.ok(P.picos.filter(p=>p.punto).length>170);
+  // en el borde se admiten 250 m: el contorno del mapa de la web es más simple que el oficial
+  const K=v=>[v[0]*85.4,v[1]*111],alBorde=(p,g)=>Math.min(...g.flat().flatMap(r=>r.slice(1).map((b,i)=>{const [x,y]=K(p),[ax,ay]=K(r[i]),[bx,by]=K(b),L=(bx-ax)**2+(by-ay)**2,t=L?Math.max(0,Math.min(1,((x-ax)*(bx-ax)+(y-ay)*(by-ay))/L)):0;return Math.hypot(x-ax-t*(bx-ax),y-ay-t*(by-ay))})));
+  for(const p of P.picos)if(p.punto)assert.ok(p.municipios.some(m=>puntoEnGeom(p.punto,mun.get(m).geom)||alBorde(p.punto,mun.get(m).geom)<.25),p.nombre);
+  const q=T.filter(t=>t.id.startsWith('pic-alt:')).map(t=>t.pregunta);assert.equal(new Set(q).size,q.length,'cada pregunta de altitud es distinta');
+  const sin=new Set(P.picos.filter(p=>!p.sierra).map(p=>'pic-mun:'+p.id)),L=crearLecciones(P,T).filter(l=>l.grupo==='Cerros y puertos');
+  assert.ok(L.every(l=>l.tarjetas.length<=5));assert.equal(L.flatMap(l=>l.tarjetas).length,sin.size);
+});

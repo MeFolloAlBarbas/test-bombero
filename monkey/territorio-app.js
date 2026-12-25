@@ -190,9 +190,11 @@ export function crearTarjetas(pkg){
       t({id:`sie-pic:${s.id}${n>1?':'+(i/5+1):''}`,nivel:4,modo:'pregunta',ent:s.id,comarcas:comS,pregunta:`${s.nombre}${n>1?` (${i/5+1} de ${n})`:''}: sus picos, de más alto a más bajo`,
         r:[{k:'tabla',cols:['Pico','Altitud','Municipio'],filas:trozo.map(filaPico)}],resaltar:[s.id,...new Set(trozo.flatMap(p=>p.municipios))],multi:trozo.length})}
   }
+  // nombres repetidos (tres «Cerro Gordo»): se dice de qué municipio
+  const vecesPico=new Map();for(const p of pkg.picos)vecesPico.set(p.nombre,(vecesPico.get(p.nombre)||0)+1);
   for(const p of pkg.picos){
     const comP=comsDe(p.municipios);
-    t({id:'pic-alt:'+p.id,nivel:4,modo:'pregunta',ent:p.id,comarcas:comP,pregunta:`¿Qué altitud tiene ${p.nombre}?`,r:[{k:'cifra',v:`${p.altitud} m`},...(p.misma_altitud?[{k:'nota',v:`Misma altitud que ${lista(p.misma_altitud.map(ix.nom))}.`}]:[])],resaltar:[...p.municipios,...(p.sierra?[p.sierra]:[])]});
+    t({id:'pic-alt:'+p.id,nivel:4,modo:'pregunta',ent:p.id,comarcas:comP,pregunta:`¿Qué altitud tiene ${p.nombre}${vecesPico.get(p.nombre)>1&&p.municipios.length?`, en ${ix.nom(p.municipios[0])}`:''}?`,r:[{k:'cifra',v:`${p.altitud} m`},...(p.misma_altitud?[{k:'nota',v:`Misma altitud que ${lista(p.misma_altitud.map(ix.nom))}.`}]:[])],resaltar:[...p.municipios,...(p.sierra?[p.sierra]:[])]});
     if(p.municipios.length)t({id:'pic-mun:'+p.id,nivel:4,modo:'mapa',capa:'municipio',ent:p.id,comarcas:comP,pregunta:`¿En qué término municipal está ${p.nombre} (${p.altitud} m)? Púlsalo en el mapa.`,ok:p.municipios,resaltar:p.municipios,
       nota:p.municipios.length>1?`Está entre ${lista(p.municipios.map(ix.nom))}: vale cualquiera.`:''});
     if(p.sierra&&ix.by.get(p.sierra))t({id:'pic-sie:'+p.id,nivel:5,modo:'pregunta',ent:p.id,comarcas:comP,pregunta:`¿A qué sierra pertenece ${p.nombre}?`,r:[{k:'txt',v:ix.nom(p.sierra)}],resaltar:[p.sierra,...p.municipios]});
@@ -579,8 +581,10 @@ export function crearLecciones(pkg,tarjetas){
     // de 5 en 5 picos, como sus tarjetas «sie-pic»
     for(let k=0;k<Math.max(1,ps.length);k+=5){const tr=ps.slice(k,k+5),una=ps.length<=5;
       lec({id:'L-sie-'+x.id+(k?'-'+(k/5+1):''),grupo:'Sierras y picos',titulo:x.nombre+(k?', los más bajos':''),n:i+1,de:sies.length,mira:{tipo:'sie',sie:x.id,picos:tr.map(p=>p.id)}},[...(k?[]:['sie-loc:'+x.id]),...tr.flatMap(p=>['pic-mun:'+p.id,'pic-sie:'+p.id]),'sie-pic:'+x.id+(una?'':':'+(k/5+1))])}});
-  const sueltos=pkg.picos.filter(p=>!p.sierra);
-  lec({id:'L-pic-sueltos',grupo:'Sierras y picos',titulo:'Picos sin sierra',mira:{tipo:'picos',picos:sueltos.map(p=>p.id)}},sueltos.map(p=>'pic-mun:'+p.id));
+  // los que no son de ninguna sierra, por comarcas y de 5 en 5 vecinos
+  for(const c of coms){const quedan=pkg.picos.filter(p=>!p.sierra&&ix.munCom.get(p.municipios[0])===c.id),sitio=p=>p.punto?proyectar(p.punto):proyectar(pto.get(p.municipios[0])),nb=Math.ceil(quedan.length/TAM_BLOQUE);
+    for(let b=0;b<nb;b++){const tam=Math.ceil(quedan.length/(nb-b)),a=quedan.reduce((x,p)=>sitio(p)[0]<sitio(x)[0]?p:x),tr=quedan.sort((x,y)=>d2(sitio(x),sitio(a))-d2(sitio(y),sitio(a))).splice(0,tam);
+      lec({id:`L-pic-${c.id}-${b+1}`,grupo:'Cerros y puertos',titulo:`Cerros de ${c.nombre}`,n:b+1,de:nb,mira:{tipo:'picos',ids:tr.map(p=>p.id)}},tr.map(p=>'pic-mun:'+p.id))}}
   lec({id:'L-pic-pares',grupo:'Sierras y picos',titulo:'No confundir',mira:{tipo:'pares'}},deTipo('pic-par:'));
   lec({id:'L-puertos',grupo:'Sierras y picos',titulo:'Puertos',mira:{tipo:'puertos'}},deTipo('pue:'));
   // 5 · lagunas por comarca
@@ -796,7 +800,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
 
   // ---------- dibujo del mapa ----------
   const g=n=>{const e=document.createElementNS(SVGNS,'g');e.setAttribute('class',n);svg.appendChild(e);return e};
-  const gMun=g('l-mun'),gSie=g('l-sie'),gCom=g('l-com'),gVia=g('l-via'),gRio=g('l-rio'),gHitV=g('l-hitv'),gHit=g('l-hit'),gEmb=g('l-emb'),gLab=g('l-lab');
+  const gMun=g('l-mun'),gSie=g('l-sie'),gCom=g('l-com'),gVia=g('l-via'),gRio=g('l-rio'),gHitV=g('l-hitv'),gHit=g('l-hit'),gEmb=g('l-emb'),gPic=g('l-pic'),gLab=g('l-lab');
   const P=(parent,d,cls,id)=>{const p=document.createElementNS(SVGNS,'path');p.setAttribute('d',d);if(cls)p.setAttribute('class',cls);if(id)p.dataset.id=id;parent.appendChild(p);return p};
   const elMun=new Map(),elRio=new Map(),elEmb=new Map(),elSie=new Map(),elVia=new Map();
   for(const m of pkg.municipios){const p=P(gMun,geomPath(m.geom),'mun c'+comIdx.get(m.comarca),m.id);p.setAttribute('fill-rule','evenodd');elMun.set(m.id,p)}
@@ -810,6 +814,9 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
   const sobreRio=(p,l,max)=>{let m=null,dm=max;for(let i=1;i<(l?.length||0);i++){const [ax,ay]=l[i-1],[bx,by]=l[i],L=(bx-ax)**2+(by-ay)**2,t=L?Math.max(0,Math.min(1,((p[0]-ax)*(bx-ax)+(p[1]-ay)*(by-ay))/L)):0,q=[ax+t*(bx-ax),ay+t*(by-ay)],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<dm){dm=d;m=q}}return m||p};
   const sitioEmb=new Map(pkg.embalses.map(e=>[e.id,sobreRio(proyectar(e.centro),rioDe.get(e.rio),70)]));
   for(const e of pkg.embalses){const p=P(gEmb,'M0-7.5C3.2-3.4 5.6-.8 5.6 2.2A5.6 5.6 0 0 1-5.6 2.2C-5.6-.8-3.2-3.4 0-7.5Z','emb',e.id),[x,y]=sitioEmb.get(e.id);p.style.setProperty('--x',x+'px');p.style.setProperty('--y',y+'px');elEmb.set(e.id,p)}
+  // Los picos, en su punto exacto (mapa provincial del IGN): solo se ven cuando se habla de ellos.
+  const elPic=new Map(),sitioPic=new Map();
+  for(const p of pkg.picos)if(p.punto){const e=P(gPic,'M0-7 6.5 5h-13Z','pic',p.id),q=proyectar(p.punto);e.style.setProperty('--x',q[0]+'px');e.style.setProperty('--y',q[1]+'px');elPic.set(p.id,e);sitioPic.set(p.id,q)}
   for(const v of pkg.carreteras)if(v.geom?.length){const d=v.geom.map(linePath).join('');elVia.set(v.id,P(gVia,d,'via t-'+v.tipo,v.id));P(gHitV,d,'hit',v.id)}
   // Rótulos (25/12): se colocan por importancia y el que pisaría a otro no sale; al acercarse van apareciendo más.
   const ROT=[],centroMun=new Map(pkg.municipios.map(m=>[m.id,proyectar(puntoRotulo(m.geom))]));
@@ -825,6 +832,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
   const aLoLargo=(l,fs=[.5,.35,.65,.2,.8])=>fs.map(f=>l[Math.round((l.length-1)*f)]);
   for(const r of pkg.rios)if(r.geom?.length>1)rot(r.corto||r.nombre,aLoLargo(rioDe.get(r.id)),'rio',r.id,r.geom.length);
   for(const e of pkg.embalses)rot(e.corto||e.nombre,[sitioEmb.get(e.id)],'emb',e.id,1,15);
+  for(const p of pkg.picos)if(p.punto)rot(p.nombre,[sitioPic.get(p.id)],'pic',p.id,0,15);
   for(const s of pkg.sierras)if(s.geom?.length)rot(s.nombre,[proyectar(puntoRotulo(s.geom))],'sie',s.id,s.municipios.length);
   for(const v of pkg.carreteras)if(v.geom?.length)rot(v.nombre,aLoLargo(v.geom.reduce((a,b)=>b.length>a.length?b:a).map(proyectar)),'via',v.id,v.geom[0].length);
   // Ancho en pantalla de cada rótulo (no cambia con el zoom): se mide una vez, y otra cuando llegan las fuentes.
@@ -835,7 +843,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
   // ---------- vista: zoom y desplazamiento ----------
   const bb=gMun.getBBox(),FULL={x:bb.x-20,y:bb.y-20,w:bb.width+40,h:bb.height+40};
   let vb={...FULL};
-  const aplicar=()=>{svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);const px=vb.w/Math.max(1,svg.clientWidth);gLab.style.setProperty('--px',px);gEmb.style.setProperty('--px',px);rotularLuego()};
+  const aplicar=()=>{svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);const px=vb.w/Math.max(1,svg.clientWidth);gLab.style.setProperty('--px',px);gEmb.style.setProperty('--px',px);gPic.style.setProperty('--px',px);rotularLuego()};
   // Qué parte del mapa se ve: cálculo puro en encuadre.js (probado en tests/encuadre.test.js); aquí solo se mide y se aplica.
   const opVista=()=>({pantalla:{ancho:svg.clientWidth,alto:svg.clientHeight},completo:FULL});
   const limitar=()=>{vb=conAlto(vb)};
@@ -854,8 +862,8 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
   const encajar=(box,margen=.25)=>volar(encajarVista(box,{...opVista(),margen}));
   const zoom=(f,cx,cy,ms=0)=>{const v=destino();volar(zoomVista(v,f,cx??v.x+v.w/2,cy??v.y+v.h/2,opVista()),ms)};
   const aUsuario=(ex,ey)=>{const r=svg.getBoundingClientRect();return [vb.x+(ex-r.left)/r.width*vb.w,vb.y+(ey-r.top)/r.height*vb.h]};
-  const enElMapa=id=>elMun.get(id)||elRio.get(id)||elEmb.get(id)||elSie.get(id)||elVia.get(id),cajas=new Map();
-  const cajaDe1=id=>{if(!cajas.has(id)){const s=sitioEmb.get(id),e=enElMapa(id);cajas.set(id,s?{x:s[0]-1,y:s[1]-1,width:2,height:2}:e?e.getBBox():null)}return cajas.get(id)};
+  const enElMapa=id=>elMun.get(id)||elRio.get(id)||elEmb.get(id)||elSie.get(id)||elVia.get(id)||elPic.get(id),cajas=new Map();
+  const cajaDe1=id=>{if(!cajas.has(id)){const s=sitioEmb.get(id)||sitioPic.get(id),e=enElMapa(id);cajas.set(id,s?{x:s[0]-1,y:s[1]-1,width:2,height:2}:e?e.getBBox():null)}return cajas.get(id)};
   const cajaDe=ids=>{let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const id of ids){const b=cajaDe1(id);if(!b)continue;x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}
     return x0<Infinity?{x:x0,y:y0,w:x1-x0,h:y1-y0}:null};
   // Encajar contando también los rótulos: miden lo mismo en pantalla a cualquier zoom, así que en el mapa cambian con el encuadre.
@@ -1047,8 +1055,9 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     encuadrar(()=>{const c=cajaDe(expandir(ids.filter(id=>ids.length<2||capaDe(id)!=='rio')));if(!c)return;if(suelto)encajarCon(c,ids,conMun(ids[0])?.05:.3,true);else encajar(c,.45)});andar(1)}
   function andar(d){const p=ui.paseo;if(!p)return;const i=p.i+d;if(i<0)return;if(i>=p.ids.length){acabarPaseo();return}
     if(d<0)desmarcar([p.ids[p.i]].filter(x=>!p.ids.slice(0,p.i).includes(x)),'on');p.i=i;const id=p.ids[i],mun=x=>['municipio','comarca'].includes(capaDe(x));
+    if(capaDe(id)==='pico'){svg.querySelectorAll('.l-mun .on').forEach(x=>x.classList.remove('on'));marcar(ix.by.get(id).municipios,'on')}
     if(i&&d>0&&capaDe(id)==='parque')desmarcar([p.ids[i-1]],'on');if(d<0&&capaDe(id)==='parque')p.ids.forEach(x=>x!==id&&desmarcar([x],'on'));marcar([id],'on',true);sinNumerar();const hasta=p.ids.slice(0,i+1).filter(mun);if(!p.suelto)numerar(hasta,p.base);latir(id);
-    abrirChip(`<button type="button" data-anda="-1" aria-label="Anterior"${i?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span><b>${mun(id)&&!p.suelto?`${p.base+hasta.length} `:''}${esc(ix.nom(id))}</b></span><button type="button" data-anda="1" aria-label="${i<p.ids.length-1?'Siguiente':'Terminar'}">${i<p.ids.length-1?ICO.sigue:ICO.bien}</button>`,'paseo');
+    abrirChip(`<button type="button" data-anda="-1" aria-label="Anterior"${i?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span><b>${mun(id)&&!p.suelto?`${p.base+hasta.length} `:''}${esc(ix.nom(id))}</b>${capaDe(id)==='pico'?`<small>${ix.by.get(id).altitud} m · ${esc(ix.by.get(id).municipios.map(ix.nom).join(' / '))}</small>`:''}</span><button type="button" data-anda="1" aria-label="${i<p.ids.length-1?'Siguiente':'Terminar'}">${i<p.ids.length-1?ICO.sigue:ICO.bien}</button>`,'paseo');
     const b=side.querySelector('#terrAnda');if(b)b.textContent=i<p.ids.length-1?'Siguiente':p.boton}
   function acabarPaseo(){const p=ui.paseo;if(!p)return;ui.paseo=null;cerrarChip();if(p.fin){p.fin();return}volar(conAlto(p.v0));if(ui.modo==='esquemas')pintarEsquemas();else if(ui.modo==='explorar')pintarExplorar();else pintarTarjeta()}
   // Otros de lo mismo, los más cercanos: las opciones que de verdad se confunden.
@@ -1145,9 +1154,10 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
       cuerpo=`<p>${padre?`Afluente del ${esc(padre.nombre.replace(/^Río /,''))}${margen}.`:r.id==='rio-tajo'?'El río principal de la provincia.':''}${embs.length?` Embalses: ${embs.map(e=>esc(e.nombre.replace(/^Embalse (de |del )?/,''))).join(', ')}.`:''}</p>${trozo.length?`<h4 class="terr-esq-h">Por dónde pasa, en orden</h4>${rutaHTML(trozo.map(x=>({mun:x})),r.id,m.desde||0)}`:''}${r.fuera?.length&&(!m.hasta||m.hasta===r.municipios.length)?`<p class="terr-mut">Fuera de la provincia: ${esc(r.fuera.join(', '))}.</p>`:''}`;
       capa='rio';foco=[...(m.hasta?[]:[r.id]),...trozo,...embs.map(e=>e.id)];marcar([r.id,...embs.map(e=>e.id)],'on',true)}
     else if(m.tipo==='emb'){tag='Embalses nuevos';h=l.titulo;cuerpo=lista(m.ids,id=>{const e=ix.by.get(id);return e.municipio?nom(e.municipio):''});capa='embalse';foco=m.ids;marcar(foco,'on',true)}
-    else if(m.tipo==='sie'||m.tipo==='picos'){const x=m.sie&&ix.by.get(m.sie),ps=m.picos.map(id=>ix.by.get(id));tag=m.sie?`Sierra nueva${de}`:'Picos nuevos';h=x?esc(x.nombre):'Picos sin sierra';
+    else if(m.tipo==='picos'){capa='sierra';foco=m.ids}
+    else if(m.tipo==='sie'){const x=m.sie&&ix.by.get(m.sie),ps=m.picos.map(id=>ix.by.get(id));tag=m.sie?`Sierra nueva${de}`:'Picos nuevos';h=x?esc(x.nombre):'Picos sin sierra';
       cuerpo=ps.length?bloques([{k:'tabla',cols:['Pico','Altitud','Municipio'],filas:ps.map(p=>[{id:p.id},`${p.altitud} m`,{ids:p.municipios}])}]):'<p class="terr-mut">El temario no le da picos.</p>';
-      capa='sierra';foco=[...(x?[x.id]:[]),...new Set(ps.flatMap(p=>p.municipios))];marcar(foco,'on',true)}
+      capa='sierra';foco=[...(x?[x.id]:[]),...new Set(ps.flatMap(p=>p.municipios)),...ps.filter(p=>p.punto).map(p=>p.id)];marcar(foco,'on',true)}
     else if(m.tipo==='pares'||m.tipo==='puertos'){tag='Nuevo';h=esc(l.titulo);cuerpo=l.tarjetas.map(id=>bloques(porId.get(id).r)).join('');foco=l.tarjetas.flatMap(id=>porId.get(id).resaltar||[]);marcar(foco,'on',true)}
     else if(m.tipo==='lag'){const ls=m.ids.map(id=>ix.by.get(id)),ms=[...new Set(ls.map(x=>x.municipio))];tag='Lagunas nuevas';h=esc(l.titulo);
       cuerpo=bloques([{k:'tabla',cols:['Municipio','Lagunas'],filas:ms.map(mu=>[{id:mu},{ids:ls.filter(x=>x.municipio===mu).map(x=>x.id)}])}]);capa='municipio';foco=ms;marcar(foco,'on',true)}
@@ -1162,8 +1172,8 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
     else if(m.tipo==='tabla'){h=esc(l.titulo);cuerpo=bloques([{k:'tabla',cols:m.cols,filas:m.filas},{k:'nota',v:m.nota}]);capa='municipio';foco=m.foco||[];marcar(foco,'on',true)}
     else{tag='Nuevo';h=esc(l.titulo);cuerpo=`<p>${l.tarjetas.length} preguntas.</p>`}
     // Lo que se ve en el mapa se presenta de uno en uno, y su nombre se queda puesto: nada de leer una lista y buscar cada nombre (25/12).
-    if(['com','mun','emb','par'].includes(m.tipo)&&!m.todas&&m.ids.length>1){
-      pon(`${lineaRuta(l)}<h3 class="terr-q">${{com:'Comarcas nuevas',mun:'Municipios nuevos',emb:'Embalses nuevos',par:'Los 8 parques y su zona'}[m.tipo]}</h3>`,'<div class="terr-card"><div class="terr-pie"><button class="btn" id="terrAnda" type="button">Siguiente</button></div></div>');
+    if(['com','mun','emb','par','picos'].includes(m.tipo)&&!m.todas&&m.ids.length>1){
+      pon(`${lineaRuta(l)}<h3 class="terr-q">${{com:'Comarcas nuevas',mun:'Municipios nuevos',emb:'Embalses nuevos',par:'Los 8 parques y su zona',picos:'Cerros nuevos'}[m.tipo]}</h3>`,'<div class="terr-card"><div class="terr-pie"><button class="btn" id="terrAnda" type="button">Siguiente</button></div></div>');
       pasear(m.ids,{suelto:true,boton:'Empezar',fin:empezarBloque});el.classList.toggle('foco',m.tipo==='com'||m.tipo==='par');side.querySelector('#terrAnda').onclick=()=>andar(1);enlazarRuta();return}
     el.dataset.capa=capa;
     el.classList.toggle('foco',m.tipo==='com'&&!m.todas);
@@ -1234,7 +1244,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
       let res='',donde=tj.resaltar||[];
       if(tj.modo==='mapa'){ // la respuesta se lee en el mapa, donde ya se está mirando: el panel no cambia de alto
         const bien=(tj.marca||tj.ok)[0],dato=ui.resultado&&!tj.nota?datoDe(tj,ix.by):tj.nota,nota=dato?`<small>${esc(dato)}</small>`:'';
-        marcar(tj.resaltar?.filter(id=>!(tj.marca||tj.ok).includes(id))||[],'on',true);marcar(tj.marca||tj.ok,'ok',true);if(ui.pulsado&&!ui.resultado)marcar([ui.pulsado],'ko',true);
+        marcar(tj.resaltar?.filter(id=>!(tj.marca||tj.ok).includes(id))||[],'on',true);marcar(tj.marca||tj.ok,'ok',true);if(elPic.has(tj.ent))marcar([tj.ent],'on',true);if(ui.pulsado&&!ui.resultado)marcar([ui.pulsado],'ko',true);
         const otros=tj.ok.length>1&&!tj.marca?lista(tj.ok.map(ix.nom)):ix.nom(ui.resultado&&!tj.marca?ui.pulsado:bien);
         const pista=tj.pista&&!ui.resultado&&(!ui.pulsado||ix.munCom.get(ui.pulsado)!==ix.munCom.get(bien))?tj.pista:'';
         abrirChip(ui.resultado?`${ICO.bien}<span><b>${esc(otros)}</b>${nota}</span>${ICO.sigue}`:`<span>${ui.pulsado?(n=>n?`${n+1}.ª vez que tocas ${esc(ix.nom(ui.pulsado))}. `:`Has tocado ${esc(ix.nom(ui.pulsado))}. `)(vecesPor(tj.id,ui.pulsado)):''}${(ui.pulsado&&rumboA(ui.pulsado,bien))||`Es <b>${esc(otros)}</b>. `}${pista?` ${esc(pista)}`:''}${nota}</span>${ICO.sigue}`,ui.resultado?'ok toca':'ko toca');
@@ -1515,7 +1525,8 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
       const n=ss.reduce((k,x)=>k+pkg.picos.filter(p=>p.sierra===x.id).length,0);
       add('Sierras y picos','sie-'+(c||'x'),c?`Sierras de ${ix.nom(c)}`:'Otras sierras',n,ss.map(x=>{const ps=pkg.picos.filter(p=>p.sierra===x.id).sort((a,b)=>b.altitud-a.altitud);
         return `<h4 class="terr-esq-h">${ref(x.id)}</h4>${ps.length?bloques([{k:'tabla',cols:['Pico','Altitud','Municipio'],filas:ps.map(p=>[{id:p.id},`${p.altitud} m`,{ids:p.municipios}])}]):'<p class="terr-mut">Sin picos en el temario.</p>'}`}).join(''),{marca:ss.map(x=>x.id),capa:'sierra'})}
-    if(sinS.length)add('Sierras y picos','sin-sierra','Picos sin sierra',sinS.length,bloques([{k:'tabla',cols:['Pico','Altitud','Municipio'],filas:sinS.map(p=>[{id:p.id},`${p.altitud} m`,p.municipios.length?{ids:p.municipios}:'sin indicar'])}]),{capa:'sierra'});
+    for(const c of pkg.comarcas){const ps=sinS.filter(p=>ix.munCom.get(p.municipios[0])===c.id);if(!ps.length)continue;
+      add('Cerros y puertos','cerros-'+c.id,`Cerros de ${c.nombre}`,ps.length,lecciones.filter(l=>l.id.startsWith(`L-pic-${c.id}-`)).map((l,i,a)=>`${a.length>1?`<h4 class="terr-esq-h">${i+1} de ${a.length}</h4>`:''}${bloques([{k:'tabla',cols:['Nombre','Altitud','Municipio'],filas:l.mira.ids.map(id=>ix.by.get(id)).sort((x,y)=>y.altitud-x.altitud).map(p=>[{id:p.id},`${p.altitud} m`,{ids:p.municipios}])}])}`).join(''),{marca:ps.filter(p=>p.punto).map(p=>p.id),capa:'sierra'})}
     if(pkg.puertos?.length)add('Sierras y picos','puertos','Puertos',pkg.puertos.length,puertos,{marca:pkg.puertos.map(q=>q.municipio).filter(Boolean),capa:'municipio'});
     for(const [c,ms] of lagC)add('Lagunas','lag-'+c,`Lagunas de ${ix.nom(c)}`,[...ms.values()].flat().length,bloques([{k:'tabla',cols:['Municipio','Lagunas'],filas:[...ms].map(([m,ls])=>[{id:m},{ids:ls}])}]),{marca:[...ms.keys()],capa:'municipio'});
     for(const d of dests){const as=pkg.arroyos.filter(a=>a.destino===d);const gr=as.some(a=>a.cara)?[['Cara norte',as.filter(a=>a.cara==='norte')],['Cara sur',as.filter(a=>a.cara==='sur')]]:[['',as]];
