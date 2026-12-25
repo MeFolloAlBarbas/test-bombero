@@ -785,7 +785,7 @@ html.hv-on{overflow:hidden}
 /* Votación del Open (25/12): al votar, cada opción se llena hasta su porcentaje */
 .vot{margin:calc(20px*var(--k,1)) 0 0}.vot+*{margin-top:0}.vot h2{margin:0 0 10px;text-align:center;font:600 clamp(20px,5.6vw,23px)/1.1 var(--bc);letter-spacing:0;text-transform:none;color:var(--ink)}.vot>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .vot button{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 12px;border:1.5px solid var(--nvac);border-radius:16px;background:var(--surf);color:var(--ink);font:600 16px/1.2 var(--bt);text-align:left;cursor:pointer;transition:transform .12s}.vot button:active{transform:scale(.97)}.vot button:disabled{cursor:default}
-.vot svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--nvac);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.vot button span{flex:1;min-width:0;text-wrap:balance}.vot button b{font:700 22px/1 var(--bc);font-variant-numeric:tabular-nums}.vot h2 small{margin-left:10px;font:400 15px/1 var(--bt);color:var(--mut);white-space:nowrap}
+.vot svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--nvac);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.vot button span{flex:1;min-width:0;text-wrap:balance}.vot button b{font:700 22px/1 var(--bc);font-variant-numeric:tabular-nums}
 .vot.ya button{border-color:var(--line);padding:4px 10px;gap:6px;font-size:14px}.vot.ya button b{font-size:20px}@media(min-width:640px){.vot button,.vot.ya button{min-height:56px;padding-inline:18px;font-size:17px}}.vot.ya svg{display:none}.vot.ya [aria-pressed=true]{border-color:var(--nvac)}.vot.ya button::before{content:"";position:absolute;inset:0;z-index:-1;width:var(--p);background:var(--nvacb)}@media(prefers-reduced-motion:no-preference){.vot.ya button::before{animation:votS .7s cubic-bezier(.2,.8,.2,1)}@keyframes votS{from{width:0}}}
 /* Las tres, como las puertas de Monkey (24/12): la mascota en dos posturas. Quietas hasta que se tocan; el regalo, además, se agita mientras se mantiene pulsado (.agita) y se abre al soltar (.abre) */
 .hoy-n a{position:relative;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;padding:calc(13px*var(--k,1)) 12px 0;border:1px solid var(--line);border-radius:18px;background:var(--surf);color:var(--ink);text-align:left;text-decoration:none;cursor:pointer;transition:border-color .2s}
@@ -922,6 +922,7 @@ button.cara{position:relative;min-height:0;padding:0;margin:0;border:0;backgroun
 .pf-lista{margin-bottom:18px;border:1px solid var(--line);border-radius:16px;background:var(--surf);overflow:hidden}
 .pf-lista>*{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;box-sizing:border-box;padding:0 16px;border:0;border-radius:0;background:none;color:var(--ink);font:500 16px var(--bt);text-align:left;text-decoration:none}
 .pf-lista>*+*{border-top:1px solid var(--line)}
+.pan-v{margin-bottom:18px;padding:2px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surf);font:16px/1.5 var(--bt)}.pan-v p{margin:0;padding:12px 0}.pan-v p+p{border-top:1px solid var(--line)}
 .pf-lista span{margin-left:auto;color:var(--mut);font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pf-rot{margin:18px 0 6px 4px;font:600 13px var(--bt);color:var(--mut)}   /* como «Avisos» (.pf-et) */
 /* Suscripción encima de la demo de Test o de Monkey (22/12): ventana centrada en el ordenador; en el móvil, hoja desde abajo */
@@ -2689,19 +2690,19 @@ const escena=n=>`<span class="ic" aria-hidden="true">${['a','b'].map(p=>`<img cl
 function openLinea(k){const f=Dia.proximoOpen(k),a=Dia.sabadoOpen(k),d=(Dia.parse(f)-Dia.parse(k))/864e5,MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   const OG='<span data-viaja="o1">Open</span> <span data-viaja="o2">gratis</span>',t=!d?['Hoy es el '+OG,'Hasta las 20:00']:Dia.esOpen(a)&&a<k&&Dia.parse(k)-Dia.parse(a)<=7*864e5?['Resultados del Open','Tu puesto y tus fallos']:[OG,'<span data-viaja="o3">Sábado '+(+f.slice(8))+' de '+MES[f.slice(5,7)-1]+'</span>'];
   return `<a class="cambios" href="#open"><b>${t[0]}</b><small>${t[1]}</small>${escena('open')}</a>`}
-// Votación en Hoy (Pedro, 25/12): cómo prefiere cada uno el Open. Sale hasta que vota; al votar, los porcentajes. Cuántos han votado, solo al administrador, a quien no se le quita. Lo guarda servidor/src/open.js.
+// Votación en Hoy (Pedro, 25/12): cómo prefiere cada uno el Open. Sale hasta que vota; al votar, los porcentajes. Al administrador no se le quita, y ve quién ha votado qué en Panel → Personas. Lo guarda servidor/src/open.js.
 const VOTO=[['Todos contra todos','<circle cx="7" cy="7" r="2.6"/><circle cx="17" cy="7" r="2.6"/><circle cx="7" cy="17" r="2.6"/><circle cx="17" cy="17" r="2.6"/>'],['En equipos de&nbsp;3&nbsp;jugadores','<circle cx="12" cy="12" r="9"/><path d="M12 12V3M12 12l7.8 4.5M12 12l-7.8 4.5"/>']];
 let votT=0,votVe=false;const votDato=()=>{try{const d=JSON.parse(lsGet('vot'));return d&&d.pid===PID?d:null}catch(e){return null}},votHay=()=>OPOID==='madrid'&&madrid().key<=Dia.VOTO_FIN;
 const guardaVoto=d=>lsSet('vot',JSON.stringify({...d,pid:PID}));
-function votoHtml(){const d=votDato(),ya=!!d?.n;if(!votHay()||!d||ya&&!votVe&&!esAdmin())return '';
+function votoHtml(){const d=votDato(),ya=!!d?.n;if(!votHay()||!d||ya&&!votVe&&!soyDueno())return '';
   const n=ya?d.n[0]+d.n[1]:0,p=ya?Math.round(d.n[1]/n*100):0;
-  return `<section class="vot${ya?' ya':''}" aria-labelledby="votT"><h2 id="votT">¿Cómo quieres que sea el Open?${ya&&esAdmin()?`<small>${n} ${n===1?'voto':'votos'}</small>`:''}</h2><div>${VOTO.map(([t,i],k)=>{const x=k?p:100-p;return `<button type="button" data-v="${k}" aria-pressed="${ya&&d.v===k}"${ya?` style="--p:${x}%"`:''}><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg><span>${t}</span>${ya?`<b>${x}&nbsp;%</b>`:''}</button>`}).join('')}</div></section>`}
+  return `<section class="vot${ya?' ya':''}" aria-labelledby="votT"><h2 id="votT">¿Cómo quieres que sea el Open?</h2><div>${VOTO.map(([t,i],k)=>{const x=k?p:100-p;return `<button type="button" data-v="${k}" aria-pressed="${ya&&d.v===k}"${ya?` style="--p:${x}%"`:''}><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg><span>${t}</span>${ya?`<b>${x}&nbsp;%</b>`:''}</button>`}).join('')}</div></section>`}
 function pintaVoto(){const e=document.getElementById('vot');if(!e)return;e.innerHTML=votoHtml();ataVoto();encajarHome()}
 function ataVoto(){document.querySelectorAll('#vot button').forEach(b=>b.onclick=async()=>{const B=document.querySelectorAll('#vot button');B.forEach(x=>x.disabled=true);
   try{const d=await servidorApi('/open/voto',{v:+b.dataset.v},'No se ha podido votar. Inténtalo de nuevo.');guardaVoto(d);votVe=true;pintaVoto();document.querySelector(`#vot [data-v="${d.v}"]`)?.focus({preventScroll:true})}
   catch(e){aviso(e.message);B.forEach(x=>x.disabled=false)}})}
 // Una vez cada 10 minutos como mucho, y nunca a quien ya votó (menos al administrador, que ve cómo va).
-async function miraVoto(){const sobra=()=>!votHay()||votDato()?.n&&!esAdmin();if(sobra()||Date.now()-votT<6e5)return;votT=Date.now();
+async function miraVoto(){const sobra=()=>!votHay()||votDato()?.n&&!soyDueno();if(sobra()||Date.now()-votT<6e5)return;votT=Date.now();
   for(let i=0;i<40&&!FS?.bound;i++)await new Promise(r=>setTimeout(r,500));if(sobra())return;   // al abrir puede no saberse aún quién es
   let r;try{r=await servidorApi('/open/voto',null,'')}catch(e){votT=0;return}
   const d=votDato();if(d&&JSON.stringify([r.v,r.n])===JSON.stringify([d.v,d.n]))return;guardaVoto(r);pintaVoto()}
@@ -2846,6 +2847,9 @@ async function panelAccesos(clase,api,que,dado,quitado){let con;try{con=new Set(
 // Cuánta gente ha probado cada demo (Pedro, 23/12). Si el servidor no responde, no sale.
 async function panelDemos(){let r;try{r=await window.MonkeyMazos('/demos')}catch(e){return}const el=document.getElementById('panDemos');
   if(el)el.innerHTML=`<h3>Demos<small>Personas que las han probado</small></h3><div class="pf-lista">${[['Test',r.test],['Monkey',r.monkey]].map(([n,x])=>`<div>${n}<span>${x.n}${x.hoy?` (${x.hoy} hoy por primera vez)`:''}</span></div>`).join('')}</div>`}
+// Quién ha votado qué en la votación del Open (Pedro, 25/12, 11:55).
+async function panelVotos(){let r;try{r=(await servidorApi('/open/votos',null,'')).lista}catch(e){return}const el=document.getElementById('panVotos');if(!el||!r.length)return;
+  el.innerHTML=`<h3>Votación del Open<small>${r.length} ${r.length===1?'persona':'personas'}</small></h3><div class="pan-v">${VOTO.map(([t],k)=>{const L=r.filter(x=>x.v===k);return `<p><b>${t}: ${L.length}</b>${L.length?'<br>'+L.map(x=>esc(x.nombre)).join(', '):''}</p>`}).join('')}</div>`}
 function panelAdmin(L,R){
   const now=madrid(),today=now.key,m=monday(today),wk=weekDays(m);
   const open=dow(today)!==0&&hasDay(today)?hrs(today).filter(h=>abre(h)<=now.hour).length:0;
@@ -2936,7 +2940,7 @@ async function admin(msg){
   if(location.hash!=='#admin')return;
   const P=panelAdmin(L,R);
   P.personas+=BQ.length?`<h3>Expulsados</h3><div class="plis">${BQ.map(r=>`<div class="pfu">${cara(r.pid,r.n)}<span class="pn">${esc(r.n)}<small>${r.k} ${r.k===1?'dispositivo':'dispositivos'}</small></span><button type="button" class="area" data-p="${esc(r.pid)}">Readmitir</button></div>`).join('')}</div>`:'';
-  P.personas='<div id="panDemos"></div>'+P.personas;
+  P.personas='<div id="panVotos"></div><div id="panDemos"></div>'+P.personas;
   P.ajustes=`<h3>Ajustes</h3><div class="pf-lista"><button type="button" id="avista">Resumen del lunes<span>Vista previa</span></button></div>
   <p class="note">Se ve como lo verá cada uno, con los datos reales. No se envía a nadie.</p>
   <h3>Consumo de Firebase<small>Este dispositivo</small></h3><p class="note">Lo que ha pedido la web desde aquí, Monkey incluido. El total del proyecto está en la consola de Firebase: Firestore, Uso.</p>${fsUseHTML()}`;
@@ -2976,7 +2980,7 @@ async function admin(msg){
   <p class="pmsg ok" id="amsg" role="status">${esc(msg||'')}</p>${ap.map(([k])=>`<section data-s="${k}"${k===PANEL?'':' hidden'}>${P[k]}</section>`).join('')}</div>`;
   for(const b of app.querySelectorAll('.pan>.pf-tema button'))b.onclick=()=>{PANEL=b.dataset.s;for(const x of app.querySelectorAll('.pan [data-s]'))if(x.tagName==='SECTION')x.hidden=x.dataset.s!==PANEL;entra(app.querySelector('.pan>section:not([hidden])'),0,8);elige(b.parentElement.children,b);document.getElementById('amsg').textContent=''};
   panelDenuncias();panelAccesos('amz',window.MonkeyMazos,'los mazos','Le saldrán en Monkey a partir de mañana. Para tenerlos ya: Sincronización y copias → «Sincronizar ahora».','Dejará de ver los mazos al abrir Monkey con conexión. Su progreso se guarda.');panelAccesos('ats',testApi,'acceso a Test','Le saldrá la pestaña al abrir la web, mañana como muy tarde.','Dejará de verla mañana como muy tarde.');
-  panelHacienda();panelDemos();
+  panelHacienda();panelVotos();panelDemos();
   const av=document.getElementById('avista');if(av)av.onclick=()=>weeklyPopup(true);
   const nom=p=>(L.find(r=>r.pid===p)||BQ.find(r=>r.pid===p)||{}).n||'';
   const ficha=el=>el.closest('details'),quien=el=>L.find(x=>x.pid===ficha(el).dataset.p);
