@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {webcrypto} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {descifrar,abrirPaquete,puntoEnGeom,puntoRotulo,indexar,crearTarjetas,aciertoMapa,tramos,trocear,
-  contador,estadoVacio,siguiente,responder,disponible,claveEstado,resumen,rangoComarcas,compactar,expandir,fusionarEstados,colaFallos,masNuevas,entidad,enMapa,recorridoDe,tocarPaso,notaRecorrido,rumbo,crearSerie,tocarSerie,buscarEn,conAyuda,altitudEnOpciones,vecindad,loQueFallas,loDeHoy,crearLecciones,nivelRecorrido,etapas} from '../monkey/territorio-app.js';
+  contador,estadoVacio,siguiente,responder,disponible,claveEstado,resumen,rangoComarcas,compactar,expandir,fusionarEstados,colaFallos,masNuevas,entidad,enMapa,recorridoDe,tocarPaso,notaRecorrido,rumbo,crearSerie,tocarSerie,buscarEn,conAyuda,altitudEnOpciones,vecindad,loQueFallas,loDeHoy,crearLecciones,nivelRecorrido,etapas,barajar,notaExamen} from '../monkey/territorio-app.js';
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
 
 // Paquete sintético con la misma forma que el real (el real va cifrado y no se lee en las pruebas).
@@ -357,13 +357,16 @@ test('los repasos se mezclan: no dos seguidos del mismo tipo si hay de otro',()=
 });
 
 // 25/12, cuarta vuelta
-test('examen: 20 preguntas de lo ya visto, con cuatro opciones distintas y una sola buena',async()=>{
+test('examen: preguntas de lo ya visto, con cuatro opciones distintas y una sola buena',async()=>{
   const {crearExamen,entidad}=await import('../monkey/territorio-app.js');const P=JSON.parse(await (await import('node:fs/promises')).readFile('temario/toledo/territorio.json','utf8'));
   const {by,enMun}=indexar(P),de=new Map(P.municipios.map(m=>[m.nombre,m])),todo=new Set(crearTarjetas(P).map(t=>entidad(t.id)));let s=1;const azar=()=>(s=s*16807%2147483647)/2147483647;const tipos=new Set();
   for(let k=0;k<60;k++){const E=crearExamen(P,todo,20,azar);assert.equal(E.length,20);assert.equal(new Set(E.map(x=>x.id)).size,20);
     for(const x of E){const e=by.get(x.id),bien=x.ops[x.ok];tipos.add(x.q.split(' ').slice(0,3).join(' '));assert.equal(new Set(x.ops).size,4,x.q);
       if(/no pasa/.test(x.q))for(const o of x.ops)assert.equal((enMun.get(de.get(o).id)||[]).includes(x.id),o!==bien,x.q+' '+o);
       else if(/término/.test(x.q))assert.deepEqual(e.municipios,[de.get(bien).id]);
+      else if(/^con:/.test(x.cartas[0]))assert.equal(bien,P.consorcio.preguntas.find(q=>q.id===x.id).ops[0]);
+      else if(/a qué parque|A qué parque/.test(x.q))assert.ok(P.parques.find(p=>p.nombre===bien).municipios.includes(x.id),x.q);
+      else if(/está (el embalse|la presa)/i.test(x.q)&&/municipio/.test(x.q))assert.equal(bien,by.get(e.municipio).nombre);
       else if(/altitud/.test(x.q))assert.equal(bien,e.altitud+' m');
       else assert.equal(bien,by.get(e.cat==='municipio'?e.comarca:e.cat==='embalse'?e.rio:e.cat==='pico'?e.sierra:e.cat==='laguna'?e.municipio:e.destino).nombre,x.q)}}
   assert.ok(tipos.size>=7);
@@ -389,7 +392,7 @@ test('cada pregunta del examen lleva la tarjeta que pregunta lo mismo, para que 
 test('progreso por temas: suma todas las tarjetas; y los días que faltan de nuevas',async()=>{
   const {progresoTemas,diasDeNuevas,estadoVacio}=await import('../monkey/territorio-app.js');const P=JSON.parse(fs.readFileSync('temario/toledo/territorio.json','utf8')),T=crearTarjetas(P),L=crearLecciones(P,T),R=progresoTemas(L,T,estadoVacio());
   assert.equal(R.reduce((a,x)=>a+x.total,0),T.length);assert.ok(R.every(x=>x.aprendidas===0));
-  assert.equal(diasDeNuevas(T,estadoVacio(),20),Math.ceil(T.length/20));assert.equal(diasDeNuevas(T,estadoVacio(),1000),38,'las 76 altitudes, a 2 al día');
+  assert.equal(diasDeNuevas(T,estadoVacio(),20),Math.ceil(T.length/20));assert.equal(diasDeNuevas(T,estadoVacio(),1000),Math.ceil(P.picos.length/2),'las altitudes, a 2 al día');
   assert.equal(diasDeNuevas(T,{cartas:Object.fromEntries(T.map(t=>[t.id,{}]))}),0);
 });
 test('dos lagunas con el mismo nombre: valen los dos municipios, y el enunciado concuerda',()=>{
@@ -397,3 +400,29 @@ test('dos lagunas con el mismo nombre: valen los dos municipios, y el enunciado 
   for(const t of T){assert.doesNotMatch(t.pregunta,/la navazo|la La /);if(por.has(t.pregunta))assert.deepEqual([...t.ok].sort(),[...por.get(t.pregunta)].sort(),t.pregunta);por.set(t.pregunta,t.ok)}
   assert.ok(T.some(t=>t.ok.length===2));
 });
+
+// 25/12, séptima vuelta: Tema 1 y lo que preguntaron en el examen de 2026
+test('parques: todos los municipios tienen el suyo menos Toledo capital, y solo Casarrubios está en dos',()=>{
+  const P=JSON.parse(fs.readFileSync('temario/toledo/territorio.json','utf8')),n=new Map();for(const p of P.parques)for(const m of p.municipios)n.set(m,(n.get(m)||0)+1);
+  assert.deepEqual(P.parques.map(p=>p.municipios.length),[17,44,22,30,27,21,12,31]);
+  assert.deepEqual(P.municipios.filter(m=>!n.has(m.id)).map(m=>m.nombre),['Toledo']);assert.deepEqual(P.municipios.filter(m=>n.get(m.id)>1).map(m=>m.nombre),['Casarrubios del Monte']);
+  const T=crearTarjetas(P),de=new Map(P.parques.flatMap(p=>p.municipios.map(m=>[m,p.nombre]))),nom=new Map(P.municipios.map(m=>[m.nombre,m.id]));
+  for(const t of T.filter(t=>t.id.startsWith('mun-par:')))assert.equal(t.ops[0],de.get(t.ent));
+  // regla y excepciones dan el parque de cualquier municipio
+  const regla=new Map(T.filter(t=>t.id.startsWith('com-par:')).map(t=>[t.ent,t.ops[0]])),exc=new Map(T.filter(t=>t.id.startsWith('mun-par:')).map(t=>[t.ent,t.ops[0]]));
+  for(const m of P.municipios)if(n.get(m.id)===1)assert.equal(exc.get(m.id)||regla.get(m.comarca),de.get(m.id),m.nombre);
+  assert.equal(de.get(nom.get('Yepes')),'P7 Villarrubia de Santiago');
+});
+test('medios: cuatro opciones distintas, barajadas sin perder la buena, y las cuentas cuadran con el examen de 2026',()=>{
+  const P=JSON.parse(fs.readFileSync('temario/toledo/territorio.json','utf8')),T=crearTarjetas(P).filter(t=>t.ops);assert.ok(T.length>90);
+  for(const t of T){assert.equal(t.ops.length,4,t.id);assert.equal(new Set(t.ops).size,4,t.id);const b=barajar(t);assert.equal(b.opciones[b.correcta],t.ops[0])}
+  const f=k=>P.consorcio.temas.find(x=>x.id===k).filas,v=x=>Number(f('vehiculos').find(y=>y[0].startsWith(x))[1]);assert.equal(v('BRP')+v('BUP')+v('BNL'),20);
+  const g=f('personal'),s=i=>Number(g[0][i])+Number(g[1][i])+Number(g[2][i])+5*Number(g[3][i]);assert.equal(s(1)+s(2)+s(3),301);
+  for(const l of crearLecciones(P,crearTarjetas(P)))assert.ok(l.tarjetas.length<=12,l.id);
+});
+test('lo que faltaba del examen de 2026 está: Pulgar, Candelaria, arroyo del Chorro, Cazalegas y Castro',()=>{
+  const P=JSON.parse(fs.readFileSync('temario/toledo/territorio.json','utf8')),nom=new Map(P.municipios.map(m=>[m.id,m.nombre])),x=(k,n)=>P[k].find(e=>e.nombre===n);
+  assert.equal(x('picos','Cerro del Pulgar').altitud,888);assert.equal(x('picos','Cerro Candelaria').altitud,861);assert.equal(nom.get(x('arroyos','Arroyo del Chorro').municipios[0]),'Los Navalucillos');
+  assert.equal(nom.get(x('embalses','Embalse de Castro').municipio),'Villamuelas');const c=x('embalses','Embalse de Cazalegas').municipios.map(m=>nom.get(m));assert.ok(c.includes('San Román de los Montes')&&c.includes('Castillo de Bayuela'));
+});
+test('nota del examen: cada fallo quita un tercio',()=>{assert.equal(notaExamen(22,0),22);assert.equal(notaExamen(22,3),18);assert.equal(notaExamen(4,4),0)});
