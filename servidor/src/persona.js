@@ -36,7 +36,7 @@ export async function doc(ruta, { token, check }) {
 }
 // El identificador lo elige el navegador al crear el perfil, y las reglas de Firestore solo miran que no exista: uno con «|bcm» abriría las tarjetas de otro
 // (monkey.js), uno con «i-» sería el de alguien sin cuenta y «constructor» rompería el ranking. Solo se rechaza eso, por si algún perfil antiguo tiene otro formato.
-const pidOk = p => typeof p === 'string' && /^(?!i-)[^|:;]{1,80}$/.test(p) && !(p in {});
+const pidOk = p => typeof p === 'string' && /^(?!i-)[^|:;/]{1,80}$/.test(p) && !(p in {});
 export async function quien(req, env, yo, ahora) {
   const token = (req.headers.get('authorization') || '').replace(/^Bearer /, ''), uid = await uidDe(token, ahora), sesion = { token, check: req.headers.get('x-firebase-appcheck') || '' };
   if (!pidOk(yo)) throw new Fallo(403, 'Este dispositivo no tiene abierto ese perfil.');
