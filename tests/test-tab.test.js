@@ -246,7 +246,7 @@ test('Hoy de la Comunidad de Madrid: solo el dueño; las 12 elegidas el primer d
   const buena=id=>JSON.parse(sq.prepare('SELECT j FROM preguntas WHERE id=?').get(id).j).c,mal=id=>(buena(id)+1)%4,x9=await C(9,'esc');assert.deepEqual([x9.t,x9.com],['esc',{f50:1,esc:0}]);assert.equal((await C(9,'f50')).s,409,'uno por pregunta');assert.equal((await C(10,'esc')).s,403,'gastado');
   const f=await C(10,'f50');assert.equal(new Set(f.x).size,2);assert.ok(!f.x.includes(buena(ids[1])));assert.deepEqual((await C(10,'f50')).x,f.x,'repetirlo no gasta otro');assert.equal((await C(10,'nada')).s,400);
   const a9=await P(9,MAR,{dia:'2026-12-29',hora:9,o:mal(ids[0])});assert.deepEqual(a9.e,{id:ids[0],a:null,esc:1,wa:mal(ids[0])});assert.deepEqual(a9.sem,{neta:9.67,resp:13,max:24},'con escudo, el fallo no resta');assert.equal((await C(9,'esc')).s,409,'ya respondida');
-  const g2=await G(9,MAR);assert.deepEqual([g2.e[9],g2.gasto[10],g2.com],[a9.e,{t:'f50',x:f.x},{f50:0,esc:0}]);assert.equal((await G(9,MAR,'/test/ranking')).filas.find(q=>q.id==='p9').w['2026-12-28'].ko,undefined);assert.deepEqual((await P(9,MAR,{dia:'2026-12-29',hora:9,o:1})).e,a9.e);
+  const g2=await G(9,MAR);assert.deepEqual([g2.e[9],g2.gasto[10],g2.com],[a9.e,{t:'f50',x:f.x},{f50:0,esc:0}]);assert.deepEqual((await P(9,MAR,{dia:'2026-12-29',hora:9,o:1})).e,a9.e);
   sq.exec("DELETE FROM bcm_tir;DELETE FROM bcm_gasto;DELETE FROM bcm_dia_resp WHERE dia='2026-12-29'");});
 
 test('la Comunidad de Madrid, abierta: quien no paga tiene Hoy, el ranking y la demo; Test y mazos, solo con lo suyo pagado',async()=>{

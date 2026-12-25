@@ -107,7 +107,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
     if (req.method === 'GET' && ruta === '/ranking' && opo === 'bcm') {
       const sem = lunes(fecha), nombre = '(SELECT nombre FROM com_gente g WHERE g.pid = x.pid ORDER BY t DESC LIMIT 1) AS n', L = {};
       const [test, dia] = await Promise.all([`SELECT pid, fin >= ?2 AS esta, SUM(puntuan) AS p, SUM(ok) AS ok, SUM(ko) AS ko, ${nombre} FROM test_tandas x WHERE tipo GLOB 'bcm-*' AND fin >= ?1 GROUP BY pid, esta`,
-        `SELECT pid, dia >= ?2 AS esta, SUM(ok) AS p, SUM(ok) AS ok, SUM(1 - ok) AS ko, ${nombre} FROM bcm_dia_resp x WHERE dia >= ?1 AND ok IS NOT NULL GROUP BY pid, esta`].map(s => db.prepare(s).bind(lunes(fecha, -1), sem).all()));
+        `SELECT pid, dia >= ?2 AS esta, SUM(ok) AS p, SUM(ok) AS ok, SUM(1 - ok) AS ko, ${nombre} FROM bcm_dia_resp x WHERE dia >= ?1 AND ok IS NOT NULL GROUP BY +pid, esta`]   /* +pid: por días; con el índice de pid leería la tabla entera */.map(s => db.prepare(s).bind(lunes(fecha, -1), sem).all()));
       for (const x of [...test.results, ...dia.results]) if (x.ok + x.ko) { const w = (L[x.pid] ||= { id: x.pid, n: x.n || 'Participante', w: {} }).w, s = w[x.esta ? sem : lunes(fecha, -1)] ||= { neta: 0, resp: 0, ok: 0 }; s.neta += x.p - x.ko / 3; s.resp += x.ok + x.ko; s.ok += x.ok; }
       for (const f of Object.values(L)) for (const s of Object.values(f.w)) s.neta = Math.round(s.neta * 100) / 100;
       const pt = await db.prepare('SELECT pid, x FROM bcm_exp WHERE pid IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(Object.keys(L))).all(); for (const p of pt.results) L[p.pid].x = p.x;
