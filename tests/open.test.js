@@ -15,9 +15,10 @@ test('nota sobre 90; las de reserva solo entran si se anula alguna, en orden',()
   assert.equal(corregirOpen(a,c,[0,5]).ko,1,'anuladas dos: entran la 91 (bien) y la 92 (mal)');
   assert.deepEqual(corregirOpen(Array(95).fill(null),c),{ok:0,ko:0,bl:90,nota:0});});
 
-test('examen del equipo: vale lo que marcan al menos dos; si no, en blanco',()=>{
-  const n=null;assert.deepEqual(hojaEquipo([[0,0,1,n,0],[0,1,1,n,n]]),[0,n,1,n,n],'dúo');
-  assert.deepEqual(hojaEquipo([[0,0,0,n,2,n],[0,0,1,n,2,1],[0,1,2,1,n,0]]),[0,0,n,n,2,n],'trío');});
+test('examen del equipo: dos aciertos, acierto; dos fallos, fallo aunque no coincidan; si no, en blanco',()=>{
+  const n=null;const c=Array(9).fill(0);assert.deepEqual(hojaEquipo([[0,0,1,n,0,1,1],[0,1,1,n,n,2,n]],c),[0,n,1,n,n,-1,n],'dúo');
+  assert.deepEqual(hojaEquipo([[0,0,0,n,2,n,1],[0,0,1,n,2,1,2],[0,1,2,1,n,0,n]],c),[0,0,-1,n,2,n,-1],'trío');
+  assert.deepEqual(corregirOpen([0,-1,null,...Array(92).fill(0)],Array(95).fill(0)),{ok:88,ko:1,bl:1,nota:9.74},'el -1 resta como cualquier fallo');});
 
 const sq=new DatabaseSync(':memory:');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
 const num=(s,a)=>Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(m=>m[1]))].map(n=>[`?${n}`,a[n-1]]));
