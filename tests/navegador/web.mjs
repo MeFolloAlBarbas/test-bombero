@@ -687,6 +687,23 @@ await paso('«Temario» se abre desde Hoy, enlaza a las webs oficiales, cambia a
   await d.limpia();await g.click('.cam nav [href="#cambios"]');await g.waitForSelector('.cam .cuadro');assert.equal(await g.locator('.cam nav [aria-current]').innerText(),'Qué cambia');
   await d.limpia();await g.click('.cam nav [href="#manuales"]');await g.waitForSelector('.cam .lis');
   await d.limpia();await g.click('.cruz');await g.waitForSelector('.hoy-n');sinErrores();await g.context().close().catch(()=>{});});
+// Viajar por la barra (25/12): la marca sigue al dedo y vibra en cada pestaña; solo se abre la de soltar.
+await paso('el dedo viaja por la barra del móvil y al soltar abre esa sección',async()=>{const d=await Dispositivo.abre('barra',{width:390,height:844}),{g}=d;
+  assert.equal(await d.entra('5512','Noa Prueba'),'');await d.limpia();await g.addStyleTag({content:'#maq,.maq-ov{display:none!important}'});await g.waitForTimeout(400);
+  await g.evaluate(()=>{window.VB=[];Object.defineProperty(navigator,'vibrate',{value:p=>VB.push(p)});window.HS=[];addEventListener('hashchange',()=>HS.push(location.hash))});
+  const s=await g.context().newCDPSession(g),dedo=async(type,x,y)=>{await s.send('Input.dispatchTouchEvent',{type,touchPoints:x===undefined?[]:[{x,y}]});await g.waitForTimeout(60)};
+  const L=await g.$$eval('#tabs a',A=>A.filter(a=>a.offsetParent).map(a=>{const r=a.getBoundingClientRect();return [a.getAttribute('href'),r.left+r.width/2,r.top+r.height/2]})),marca=()=>g.getAttribute('#tabs [aria-current]','href'),de=h=>L.find(x=>x[0]===h),
+    [,hx,y]=de('#inicio'),[,mx]=de('#tarjetas'),[,rx]=de('#ranking'),foto=async n=>{if(process.env.CAPTURA)await g.screenshot({path:`${process.env.CAPTURA}.barra-${n}.png`})},cero=()=>g.evaluate(()=>{VB.length=HS.length=0}),oye=()=>g.evaluate(()=>[VB.length,HS]);
+  const viaja=async(a,b)=>{for(let i=1;i<=12;i++)await dedo('touchMove',a+(b-a)*i/12,y)};
+  // De Hoy a Ranking: pasa por las de en medio sin abrirlas, con la marca pegada al dedo.
+  await dedo('touchStart',hx,y);await viaja(hx,hx+20);await g.waitForTimeout(250);assert.equal(await g.evaluate(()=>parseFloat(getComputedStyle(document.querySelector('#tabs [aria-current]'),'::after').translate)),20);await foto('0');await viaja(hx+20,mx);assert.equal(await marca(),'#tarjetas');assert.deepEqual((await oye())[1],[],'nada se abre con el dedo puesto');await g.waitForTimeout(300);await foto('1');
+  await viaja(mx,rx);assert.equal(await marca(),'#ranking');await foto('2');await dedo('touchEnd');await g.waitForTimeout(700);
+  assert.deepEqual(await oye(),[L.indexOf(de('#ranking'))-L.indexOf(de('#inicio')),['#ranking']]);assert.equal(await marca(),'#ranking');assert.equal(await g.locator('#tabs.viaja').count(),0);assert.match(await g.evaluate(()=>getComputedStyle(document.querySelector('#tabs [aria-current]'),'::after').translate),/^(none|0px)$/);
+  // Ir y volver a la suya, o que el sistema corte el gesto: no cambia nada.
+  await cero();await dedo('touchStart',rx,y);await viaja(rx,hx);await viaja(hx,rx);await dedo('touchEnd');await dedo('touchStart',rx,y);await viaja(rx,hx);await dedo('touchCancel');await g.waitForTimeout(300);assert.deepEqual((await oye())[1],[]);assert.equal(await marca(),'#ranking');
+  // Mantener pulsada otra, sin mover: va a ella y al soltar se abre. Un toque corto, como siempre.
+  await dedo('touchStart',hx,y);await g.waitForTimeout(500);assert.equal(await marca(),'#inicio');await dedo('touchEnd');await g.waitForTimeout(500);assert.deepEqual((await oye())[1],['#inicio']);
+  await cero();await Promise.all([dedo('touchStart',rx,y),dedo('touchEnd')]);await g.waitForTimeout(700);assert.deepEqual(await oye(),[0,['#ranking']]);await s.detach();sinErrores();await g.context().close().catch(()=>{});});
 // El texto que se toca viaja hasta ser el título (22/12): a otra página y dentro de la web.
 await paso('«Temario» y el Open se abren con su texto viajando hasta el título',async()=>{const d=await Dispositivo.abre('viaje',{width:390,height:844},{hora:'2026-12-13T12:30:00+01:00'}),{g}=d;
   await g.context().route(/workers\.dev\/open/,r=>r.fulfill({json:{fecha:'2027-01-30',estado:'antes',apuntado:false,minutos:90,apuntados:3,abre:Date.parse('2027-01-30T10:00:00+01:00')},headers:{'access-control-allow-origin':'*','access-control-allow-headers':'authorization, content-type'}}));
