@@ -1,0 +1,5 @@
+import fs from 'node:fs';import { leerFactura } from '../servidor/src/hacienda.js';
+const C=process.env.CLOUDFLARE_ACCOUNT_ID,H={authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN},U=`https://api.cloudflare.com/client/v4/accounts/${C}/ai/`;
+const pide=async(r,o)=>{const x=await fetch(U+r,o),j=await x.json().catch(()=>({}));if(!x.ok)throw new Error(r+' '+x.status+' '+JSON.stringify(j.errors));return j.result};
+const env={AI:{run:async(m,b)=>{const r=await pide('run/'+m,{method:'POST',headers:{...H,'content-type':'application/json'},body:JSON.stringify(b)});console.log('  crudo:',JSON.stringify(r).slice(0,700));return r},toMarkdown:async L=>{const f=new FormData;for(const x of L)f.append('files',x.blob,x.name);const r=await pide('tomarkdown',{method:'POST',headers:H,body:f});console.log('  texto:',JSON.stringify(r).slice(0,300));return r}}};
+for(const [n,tipo] of [['a.jpg','image/jpeg'],['b.pdf','application/pdf'],['c.pdf','application/pdf']]){const t=Date.now();try{console.log(n,JSON.stringify(await leerFactura(env,{tipo,datos:fs.readFileSync(new URL(n,import.meta.url)).toString('base64')})),Date.now()-t,'ms')}catch(e){console.log(n,'FALLA',e.message)}}
