@@ -106,19 +106,16 @@ Como mucho hay un botón principal por pantalla.
   - Pregunta anidada: texto libre. [...] oculta en la misma tarjeta; [...]+ en otra. Al estudiar, lo anterior se ve resuelto (subrayado verde) y lo siguiente como [...] apagado.
   - Oclusión de imagen: zonas dibujadas sobre la imagen en seis colores de grupo (`.io-g0`…`.io-g5`); la imagen nunca baja de 320 px de ancho (o del 80 % de la pantalla en móvil).
   - Respuesta tecleada: el reverso compara letra a letra, en verde lo acertado y en rojo lo que sobra o falta. La tolerancia (mayúsculas, tildes, signos) se elige en Ajustes.
-- **Territorio (CPEIS Toledo)**: el mapa es el protagonista (superficie `--surf`, radio 14 px) y a su lado va un panel de 340 px; en móvil, la pregunta va encima del mapa. Pestañas Practicar · Explorar · Esquemas, con la misma píldora que el resto.
-  - Comarcas en diez tonos apagados (de `--c0` a `--c9`) y una variante para oscuro. Ríos en azul, embalses en azul más claro, sierras en ocre translúcido y carreteras por tipo: autovías en azul, nacionales en rojo, autonómicas en verde, locales en morado. Los resaltes usan `--nvac`; el acierto, verde; el fallo, rojo.
-  - Los trazos y los rótulos mantienen su tamaño en pantalla con cualquier zoom. En Practicar no se ven nombres hasta responder.
-  - Las respuestas se estudian en bloques, nunca como nombres seguidos:
-    - recorridos numerados y agrupados por comarca, con su color;
-    - tablas con cabecera en rótulo y cifras alineadas;
-    - cifra grande con la regla mnemotécnica descifrada letra a letra;
-    - grupos de fichas, y preguntas tipo examen con casilla de letra.
-  - Un recorrido largo se parte en tramos de 7 como mucho.
-  - Esquemas: secciones plegables con chevron.
-  - Botones de valoración Otra vez · Difícil · Bien con la tecla encima. Si la respuesta de mapa o de test es errónea, solo vale «Otra vez».
-  - En Explorar, una línea en `--mut` dice si el progreso se sincroniza con la cuenta o se queda en este dispositivo.
-  - Cola de fallos: «Otra vez» no hace esperar; lo fallado se acumula al final y sale de peor a mejor con el rótulo «Cola de fallos» en `--cut`. Un botón «Cola de fallos · N» junto a los filtros permite ir a ella antes. Al acabar las nuevas: «10 nuevas más» / «20 más».
+- **Territorio (CPEIS Toledo)** (rehecho el 25/12): una pantalla fija, sin desplazar la página. Arriba la pregunta, en medio el mapa y abajo los botones, siempre en el mismo sitio y con el mismo alto; en ordenador, la pregunta y el panel van a la derecha (372 px). Lo largo se desplaza dentro de su panel.
+  - **Se contesta y se sigue en el mapa.** El resultado sale en un aviso sobre él (`.terr-chip2`); otro toque sigue con la nota ya señalada. Al fallar dice a cuántos kilómetros y hacia dónde queda lo bueno. Los recorridos se tocan en orden (`.terr-pasos`).
+  - Con el dedo, un municipio de menos de 22 px se acerca al primer toque y se contesta al segundo. Sin + ni − en pantallas táctiles.
+  - La cámara viaja (`volar`, 0,42 s); con «reducir movimiento», va directa. El grosor de los trazos es fijo con `vector-effect`.
+  - Rótulos: `rotular()` los coloca por importancia y no deja que se pisen; al acercarse salen más. En Practicar solo hay nombres tras responder.
+  - Diez colores de comarca bien distintos, con su pareja de noche. Al presentar comarcas no se tiñen: se apaga el resto. Ríos en azul, embalses como gotas sobre su río (no hay contorno), sierras en ocre, carreteras por tipo.
+  - Verde, acierto; rojo, fallo; ámbar (`casi`), lo que se enseña; `--nvac`, lo señalado.
+  - Marcas del bloque junto a su nombre; punto azul, rojo o verde ante la pregunta (nueva, fallada, repaso). Los botones de nota enseñan su plazo.
+  - «Señalar en el mapa» (Esquemas) y «Señalar sus municipios» (ficha de comarca): series que no cuentan para los repasos.
+  - Las respuestas se estudian en bloques (recorridos por comarca, tablas, cifra grande, fichas), nunca como nombres seguidos; un recorrido largo se parte en tramos de 7 como mucho.
 - **Monkey · Sincronización y copias** (19/12, Pedro: «profesional y visualmente sencillo»): arriba, el estado en una tarjeta (punto de color, «Sincronizado», una línea con tarjetas, envío y recepción, y un solo botón «Sincronizar» en píldora). Debajo, las acciones como filas del menú de Herramientas (icono en casilla, nombre y, si hace falta, una línea), agrupadas en tarjetas `--surf` con separadores finos. Fila con chevron si abre algo; con la palabra («Desconectar») si actúa al tocarla. Sin títulos de apartado ni párrafos.
 - **Monkey · Tu plan** (17/12): una sola ventana para nuevas al día, fecha, semana, máximo entre repasos, techo y mazos. Nuevas y fecha son el mismo mando: al mover uno cambia el otro. Gráfico por semanas hasta que la carga se estabiliza, con los colores de los contadores (nuevas `--mk-blue`, repasos `--mk-green`). Se abre desde Herramientas, desde Configuración y, la primera vez, al importar.
 - **Monkey · cuántas tarjetas al día** (16/12): una fila por respuesta, con el número en grande, cuándo acabas y cada cuánto vuelve una tarjeta como mucho. En ámbar, lo que no da tiempo o llega después de julio.

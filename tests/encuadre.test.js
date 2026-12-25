@@ -69,3 +69,9 @@ test('zoom: tiene tope por los dos lados', () => {
   assert.ok(zoom({ x: 0, y: 0, w: 100, h: 65 }, 1000, 50, 30, op).w >= completo.w / 40 - 1e-9);
   assert.ok(zoom({ x: 0, y: 0, w: 2000, h: 1300 }, 0.001, 1000, 650, op).w <= completo.w * 1.4 + 1e-9);
 });
+
+test('en un mapa muy apaisado (móvil tumbado) la provincia cabe entera de alto', () => {
+  const completo = { x: 0, y: 0, w: 1000, h: 600 }, pantalla = { ancho: 450, alto: 150 };
+  const v = encajar(completo, { pantalla, completo, margen: 0.02 });
+  assert.ok(v.y <= 0 && v.y + v.h >= 600, JSON.stringify(v));
+});

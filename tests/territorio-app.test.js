@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {webcrypto} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {descifrar,abrirPaquete,puntoEnGeom,puntoRotulo,indexar,crearTarjetas,aciertoMapa,tramos,trocear,
-  estadoVacio,siguiente,responder,disponible,claveEstado,resumen,rangoComarcas,compactar,expandir,fusionarEstados,colaFallos,masNuevas,entidad} from '../monkey/territorio-app.js';
+  estadoVacio,siguiente,responder,disponible,claveEstado,resumen,rangoComarcas,compactar,expandir,fusionarEstados,colaFallos,masNuevas,entidad,enMapa,recorridoDe,tocarPaso,notaRecorrido,rumbo,crearSerie,tocarSerie,buscarEn} from '../monkey/territorio-app.js';
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
 
 // Paquete sintético con la misma forma que el real (el real va cifrado y no se lee en las pruebas).
@@ -262,4 +262,38 @@ test('11/12: «¿de qué comarca es?» no sale seguido con la misma respuesta: v
     if(new Set(cs).size>1)for(let i=1;i<cs.length;i++)assert.notEqual(cs[i],cs[i-1],`${l.id}: dos seguidas de la misma comarca`)}
   const todas=T.filter(t=>t.id.startsWith('mun-com:')).map(t=>t.id),enLec=new Set(L.flatMap(l=>l.tarjetas));
   assert.ok(todas.every(id=>enLec.has(id)),'ninguna se pierde');
+});
+
+// ---------- 25/12: contestar en el mapa, recorridos, series y buscador ----------
+test('una pregunta con una sola respuesta que está en el mapa se contesta tocándola',()=>{
+  const P=pkg(),T=crearTarjetas(P),by=indexar(P).by,t=id=>T.find(x=>x.id===id);
+  const c=enMapa(t('mun-com:mun-1'),by);assert.equal(c.modo,'mapa');assert.equal(c.capa,'comarca');assert.equal(aciertoMapa(c,'mun-3'),true,'vale cualquier municipio de la comarca');assert.equal(aciertoMapa(c,'mun-4'),false);
+  const r=enMapa(t('emb-rio:emb-e1'),by);assert.equal(r.capa,'rio');assert.deepEqual(r.ok,['rio-x']);
+  assert.equal(enMapa(t('emb-rio:emb-e1'),by,()=>false).modo,'pregunta','sin trazado se queda como estaba');
+  assert.equal(enMapa(t('pic-alt:pic-a-1273'),by).modo,'pregunta');assert.equal(t('mun-com:mun-1').modo,'pregunta','la tarjeta original no se toca');
+});
+test('un recorrido se toca en orden; al segundo fallo en un paso se enseña y se sigue',()=>{
+  const T=crearTarjetas(pkg()),r=recorridoDe(T.find(t=>t.id.startsWith('rio-mun:')));assert.equal(r.capa,'municipio');assert.equal(r.ids[0],'mun-1');
+  assert.equal(recorridoDe(T.find(t=>t.id==='rio-emb:rio-x')),null);
+  let p={capa:'municipio',ids:['a','b','c'],i:0,intento:0,fallos:0},q;
+  ({r:p,que:q}=tocarPaso(p,'a'));assert.equal(q,'bien');
+  ({r:p,que:q}=tocarPaso(p,'c'));assert.equal(q,'despues');assert.equal(p.i,1);
+  ({r:p,que:q}=tocarPaso(p,'a'));assert.equal(q,'enseña');assert.equal(p.i,2);assert.equal(p.fallos,1,'dos toques malos en un paso son un fallo');
+  ({r:p,que:q}=tocarPaso(p,'z'));assert.equal(q,'mal');({r:p,que:q}=tocarPaso(p,'c'));assert.equal(q,'bien');assert.equal(p.i,3);
+  assert.deepEqual([0,1,2].map(notaRecorrido),['good','hard','again']);
+});
+test('las series piden cada elemento una vez y separan lo fallado',()=>{
+  let s=crearSerie(['a','b','c'],()=>0);assert.deepEqual([...s.cola].sort(),['a','b','c']);const [x,y,z]=s.cola;
+  s=tocarSerie(s,true);s=tocarSerie(s,false);assert.equal(s.cola[0],y,'no se pasa sin acertar');s=tocarSerie(s,true);s=tocarSerie(s,true);
+  assert.deepEqual(s.limpias,[x,z]);assert.deepEqual(s.falladas,[y]);assert.equal(s.cola.length,0);assert.equal(tocarSerie(s,true),s);
+});
+test('el rumbo y el buscador',()=>{
+  assert.equal(rumbo([-4,39.8],[-4,40]),'22 km al norte');assert.match(rumbo([-4,39.8],[-4.2,39.8]),/^17 km al oeste$/);assert.equal(rumbo([-4,39.8],[-4,39.8]),'');
+  const todas=[...indexar(pkg()).by.values()];assert.equal(buscarEn(todas,'rio x')[0].id,'rio-x','sin tildes ni mayúsculas');
+  assert.equal(buscarEn(todas,'chica')[0].id,'lag-2');assert.deepEqual(buscarEn(todas,'  '),[]);assert.ok(!buscarEn(todas,'n-9').some(e=>e.cat==='nudo'));
+});
+test('en el paquete real todo lo que se pide señalar se puede señalar',()=>{
+  const P=JSON.parse(fs.readFileSync('temario/toledo/territorio.json','utf8')),by=indexar(P).by;
+  const hay=id=>{const e=by.get(id);return e.cat==='comarca'||e.cat==='municipio'||(e.cat==='embalse'?e.centro?.length===2:e.geom?.length>0)};
+  for(const t of crearTarjetas(P).map(t=>enMapa(t,by,hay)))if(t.modo==='mapa')assert.ok(t.ok.length&&t.ok.every(hay),t.id);
 });
