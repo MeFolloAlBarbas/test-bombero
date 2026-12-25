@@ -41,13 +41,14 @@ async function escenas(db, id, ns) {
   return new Map(await Promise.all(r.map(async x => [x.n, await abre(x.j)])));
 }
 
-export async function atenderDia(req, env, { fecha, hora, ahora, responder }) {
+// persona: solo la pone widget.js, que ya ha comprobado su llave; las demás peticiones pasan siempre por quien().
+export async function atenderDia(req, env, { fecha, hora, ahora, responder, persona }) {
   const Dia = globalThis.Dia;   // dia.js de la web, que carga index.js
   try {
     const url = new URL(req.url), ruta = url.pathname.slice('/dia'.length), db = env.DB;
     if (req.method === 'GET' && ruta === '/invitado') return responder(await (url.searchParams.get('opo') === 'bcm' ? sinCuentaBcm(env, fecha, hora) : sinCuentaHoy(db, fecha, hora)));
     let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > (ruta === '/historia' ? 300000 : 20000)) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
-    const y = await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora), pid = y.pid;
+    const y = persona || await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora), pid = y.pid;
     if ((req.method === 'POST' ? b.opo : url.searchParams.get('opo')) === 'bcm') return responder(await atenderHoyBcm(ruta, req.method, b, env, y, { fecha, hora, ahora }));
     const pregunta = async id => JSON.parse((await db.prepare('SELECT j FROM preguntas WHERE id = ?1').bind(id).first())?.j || 'null');
     const estreno = async () => (await db.prepare('SELECT dia FROM dia_nuevo WHERE pid = ?1').bind(pid).first())?.dia;

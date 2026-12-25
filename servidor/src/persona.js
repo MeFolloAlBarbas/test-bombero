@@ -2,7 +2,7 @@
 // La usan todas las rutas; vivía en comunidad.js hasta el 23/12/2026.
 const PROYECTO = 'test-bombero-7268b';
 const CLAVES = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
-const FIRESTORE = `https://firestore.googleapis.com/v1/projects/${PROYECTO}/databases/(default)/documents/`;
+export const FIRESTORE = `https://firestore.googleapis.com/v1/projects/${PROYECTO}/databases/(default)/documents/`;
 const RECUERDO = 3 * 36e5;   // cada cuánto se vuelve a mirar en Firebase quién es y si está expulsado
 export class Fallo extends Error { constructor(estado, texto) { super(texto); this.estado = estado; } }
 const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));

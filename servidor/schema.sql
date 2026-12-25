@@ -139,3 +139,6 @@ INSERT INTO indice SELECT t, m, json_group_array(id), json_group_array(id) FILTE
 -- Lo mismo para las rápidas: una fila por tema con sus números, en vez de leer las 5.000.
 CREATE TABLE IF NOT EXISTS indice_rap (t TEXT PRIMARY KEY, ids TEXT NOT NULL);
 INSERT INTO indice_rap SELECT json_extract(j, '$.t') AS t, json_group_array(id) FROM (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM indice_rap)) CROSS JOIN rapidas GROUP BY t;
+-- El widget de Android (25/12/2026, servidor/src/widget.js): cod, lo que se escribe en Perfil; h, la huella de su llave (NULL hasta que el widget se presenta).
+CREATE TABLE IF NOT EXISTS widgets (cod TEXT PRIMARY KEY, pid TEXT NOT NULL, h TEXT, t INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS widgets_pid ON widgets (pid);

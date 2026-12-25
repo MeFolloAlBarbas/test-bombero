@@ -12,6 +12,7 @@ import { atenderCartas } from './cartas.js'; // /cartas: las que se ganan por en
 import { atenderDia, SOLUCION } from './dia.js'; // /dia: responder la pregunta del día, tirada y comodines
 import { atenderInvitar } from './invitar.js'; // /invitar: el mes gratis a quien traiga a más gente
 import { atenderPago } from './pago.js'; // /pago: Stripe
+import { atenderWidget } from './widget.js'; // /widget: el widget de Android
 import '../../ranking.js'; // deja globalThis.Ranking: cuándo está abierto el desempate
 const Dia = globalThis.Dia;
 const ORIGENES = ['https://mefollolaviga.es', 'https://mefolloalbarbas.es', 'https://mefolloalbarbas.github.io', 'http://localhost:8801'];
@@ -89,6 +90,7 @@ export default {
     if (/^\/test(\/|$)/.test(url.pathname)) return atenderTest(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (/^\/open(\/|$)/.test(url.pathname)) return atenderOpen(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (/^\/dia(\/|$)/.test(url.pathname)) { const m = madrid(reloj()); return atenderDia(req, env, { fecha: m.fecha, hora: m.hora, ahora: reloj(), responder: (obj, status) => json(req, obj, status) }); }
+    if (/^\/widget(\/|$)/.test(url.pathname)) { const m = madrid(reloj()); return atenderWidget(req, env, { fecha: m.fecha, hora: m.hora, ahora: reloj(), madrid, responder: (obj, status) => json(req, obj, status) }); }
     if (url.pathname === '/notas') return atenderNotas(req, env, { ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (url.pathname === '/sugerencia' && req.method === 'POST') return atenderSugerencia(req, env, { ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (url.pathname === '/cartas') return atenderCartas(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
