@@ -5,6 +5,7 @@ import { atenderComunidad } from './comunidad.js'; // /comunidad: preguntas de l
 import { atenderMazos } from './mazos.js'; // /mazos: las tarjetas de la plataforma
 import { atenderTest } from './test.js'; // /test: simulacros y preguntas por temas
 import { atenderEquipo } from './equipos.js';
+import { atenderRacha } from './rachas.js';
 import { atenderOpen } from './open.js'; // /open: el examen gratis del último sábado de cada mes
 import '../../dia.js'; // deja globalThis.Dia: las mismas reglas de horas que la web (antes que dia.js del servidor, que lo usa)
 import { atenderMonkey } from './monkey.js'; // /monkey: la sincronización de Monkey (antes en Firestore)
@@ -91,6 +92,7 @@ export default {
     if (/^\/comunidad(\/|$)/.test(url.pathname)) return atenderComunidad(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (/^\/test(\/|$)/.test(url.pathname)) return atenderTest(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (/^\/equipo(\/|$)/.test(url.pathname)) return atenderEquipo(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
+    if (/^\/racha(\/|$)/.test(url.pathname)) return atenderRacha(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (/^\/open(\/|$)/.test(url.pathname)) return atenderOpen(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (/^\/dia(\/|$)/.test(url.pathname)) { const m = madrid(reloj()); return atenderDia(req, env, { fecha: m.fecha, hora: m.hora, ahora: reloj(), responder: (obj, status) => json(req, obj, status) }); }
     if (/^\/widget(\/|$)/.test(url.pathname)) { const m = madrid(reloj()); return atenderWidget(req, env, { fecha: m.fecha, hora: m.hora, ahora: reloj(), madrid, responder: (obj, status) => json(req, obj, status) }); }

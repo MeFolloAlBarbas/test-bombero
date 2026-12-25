@@ -29,6 +29,7 @@ export function sqlBorrar(pid) {
       .map(t => `DELETE FROM ${t} WHERE pid = ${p};`),
     ...['mk_envios', 'mk_estado', 'mk_cuenta', 'mk_bloqueo'].map(t => `DELETE FROM ${t} WHERE pid = '${pid}|bcm';`),   // su Monkey de la Comunidad de Madrid
     `DELETE FROM invitados WHERE de = ${p};`,
+    `DELETE FROM rachas WHERE a = ${p} OR b = ${p};`,
     `DELETE FROM notas WHERE id >= 's:${pid}:' AND id < 's:${pid};';`,   // sus sugerencias
   ].join('\n');
 }

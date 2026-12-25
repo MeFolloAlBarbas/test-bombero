@@ -118,7 +118,7 @@ try {
     // 11/12: un aviso que llega con más de 20 minutos de retraso ya no sirve (la pregunta lleva rato abierta): no se enseña
     if (d.t && Date.now() - Number(d.t) > 20 * 60 * 1000) return;
     return self.registration.showNotification(d.title || 'Nueva pregunta', { icon: 'img/aviso.png?v=2', badge: 'img/aviso-llama.png',
-      body: d.body || '', tag: 'pregunta', renotify: true, data: { link: d.link || URL_APP, k: d.k }
+      body: d.body || '', tag: d.tag || 'pregunta', renotify: true, data: { link: d.link || URL_APP, k: d.k }
     });
   });
 } catch (e) {}

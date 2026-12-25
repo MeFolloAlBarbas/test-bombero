@@ -1,7 +1,7 @@
 // Equipos de 3 para el Open (25/12/2026), con el aspecto que eligió Pedro ese día: un círculo de tres porciones, cada una con la foto de quien ha entrado, que al completarse
 // se funden en una. Nada se mueve hasta que se toca algo o se ve por primera vez a alguien que acaba de entrar. Los datos los lleva servidor/src/equipos.js.
 // Es igual de día que de noche a propósito: es la pantalla de un evento, no una sección más.
-const CSS=`html:has(body.eq-on){overflow:hidden;scrollbar-gutter:auto}
+export const CSS=`html:has(body.eq-on){overflow:hidden;scrollbar-gutter:auto}
 .eq{position:fixed;inset:0;z-index:46;overflow:clip;background:#0b3a44;color:#fff;font:600 17px/1.35 var(--bt);text-align:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .eq-r{position:absolute;left:50%;top:44%;width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;background:repeating-conic-gradient(rgba(255,255,255,.07) 0 7.5deg,transparent 7.5deg 15deg),radial-gradient(circle,#2fb3aa 0,#17808a 14%,#0d4f5b 30%,#082c36 48%)}
 .eq-e{position:relative;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;max-width:430px;height:100%;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 22px max(22px,env(safe-area-inset-bottom))}
@@ -18,7 +18,7 @@ const CSS=`html:has(body.eq-on){overflow:hidden;scrollbar-gutter:auto}
 .eq-w{display:grid;place-items:center;width:100%;min-height:48px;margin-top:19px;border:0;border-radius:12px;background:rgba(4,30,37,.5);color:#fff;font:600 17px var(--bt);text-decoration:none;cursor:pointer}.eq-w:active{background:rgba(255,255,255,.2)}
 .eq :is(a,button):focus-visible{outline:3px solid #fff;outline-offset:3px}.eq-f{position:absolute;inset:0;background:#fff6d6;opacity:0;pointer-events:none}.eq canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 @media(max-height:600px){.eq-w{margin-top:14px;min-height:44px}.eq-v{min-height:50px;font-size:24px}.eq p{margin-bottom:8px;font-size:15px}.eq p small{font-size:13px;margin-top:2px}}`;
-const FLECHA='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>';
+export const FLECHA='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>';
 // Las tres porciones: su camino, lo que se separan del centro, dónde va la cara (centro y lado), el ángulo de su nombre y el color de sus chispas.
 const P=[{d:'M160 160L38.8 230A140 140 0 0 1 160 20Z',s:[-6,-3.5],c:[97,123,222],n:210,f:'#c2571c',k:['#ffb347','#fff','#ff7a1f']},
   {d:'M160 160L160 20A140 140 0 0 1 281.2 230Z',s:[6,-3.5],c:[223,123,222],n:330,f:'#b8326a',k:['#ff4fa0','#fff','#ffd34d']},
@@ -26,14 +26,33 @@ const P=[{d:'M160 160L38.8 230A140 140 0 0 1 160 20Z',s:[-6,-3.5],c:[97,123,222]
 // El nombre va entero y grabado en curva sobre el aro, centrado en su porción, sin tapar la cara. n es el ángulo de ese centro; el de abajo se escribe al revés para que no quede boca abajo.
 const lapiz=document.createElement('canvas').getContext('2d'),ancho=t=>{lapiz.font='700 19px Barlow,sans-serif';return lapiz.measureText(t).width+t.length*.6};
 const arco=(r,a,b)=>{const q=g=>`${(160+r*Math.cos(g)).toFixed(2)} ${(160+r*Math.sin(g)).toFixed(2)}`;return `M${q(a)}A${r} ${r} 0 0 ${b>a?1:0} ${q(b)}`};
-const ORO=['#ffd34d','#fff','#ff8a1f'],quieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+export const ORO=['#ffd34d','#fff','#ff8a1f'],quieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// El movimiento de estas pantallas (la usa también racha-pantalla.js): golpe con temblor y destello, chispas y confeti en su lienzo. $: busca dentro de la pantalla.
+export function movimiento($){
+  let ps=[],raf=0,ult=0;
+  const anima=(e,f,o)=>e&&!quieto()?e.animate(f,o):null,vibra=x=>{try{navigator.vibrate?.(x)}catch(e){}};
+  function golpe(x,y,f,k){vibra(f>1?[30,40,70]:25);anima($('.eq-e'),[0,1,-.8,.55,-.35,.15,0].map(q=>({transform:`translate(${q*3.5*f}px,${q*7*f}px) rotate(${q*.35*f}deg)`})),{duration:340});anima($('.eq-f'),[{opacity:.55*Math.min(1,f)},{opacity:0}],{duration:260,easing:'ease-out'});ps.push({t:'o',x,y,r:150*f,v:0,d:24});chispas(x,y,Math.round(46*f),k,9*f)}
+  function chispas(x,y,n,k,f){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=f*(.35+Math.random());ps.push({t:Math.random()<.3?'c':'l',x:x+Math.cos(a)*30,y:y+Math.sin(a)*30,vx:Math.cos(a)*v,vy:Math.sin(a)*v-f*.25,v:0,d:26+Math.random()*34,c:k[i%k.length],s:2+Math.random()*4,g:.3,w:Math.random()*6})}arranca()}
+  function confeti(n){for(let i=0;i<n;i++)ps.push({t:'c',x:Math.random()*innerWidth,y:innerHeight+16+Math.random()*160,vx:(Math.random()-.5)*2,vy:-9-Math.random()*9,v:0,d:90+Math.random()*60,c:['#ffd34d','#ff8a1f','#fff','#ff4f6d','#5ff0d0'][i%5],s:4+Math.random()*6,g:.09,w:Math.random()*6});arranca()}
+  function arranca(){if(quieto()){ps=[];return}if(!raf){ult=0;raf=requestAnimationFrame(dibuja)}}
+  function dibuja(t){raf=0;const cv=$('canvas');if(!cv){ps=[];return}const d=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+    const k=ult?Math.min(3,(t-ult)/16.7):1,g=cv.getContext('2d');ult=t;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);ps=ps.filter(p=>(p.v+=k)<p.d);
+    for(const p of ps){const q=1-p.v/p.d;if(p.t==='o'){g.globalAlpha=q;g.strokeStyle='#fff4c4';g.lineWidth=16*q;g.beginPath();g.arc(p.x,p.y,30+p.r*(1-q*q*q),0,6.3);g.stroke();continue}
+      p.vx*=Math.pow(.965,k);p.vy=p.vy*Math.pow(.975,k)+p.g*k;p.x+=p.vx*k;p.y+=p.vy*k;g.globalAlpha=Math.min(1,q*2.2);
+      if(p.t==='l'){g.strokeStyle=p.c;g.lineWidth=p.s*q+.6;g.lineCap='round';g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-p.vx*2.4,p.y-p.vy*2.4);g.stroke()}
+      else{g.save();g.translate(p.x,p.y);g.rotate(p.w+p.v*.13);g.scale(1,Math.cos(p.w+p.v*.2));g.fillStyle=p.c;g.fillRect(-p.s,-p.s,p.s*2,p.s*2);g.restore()}}
+    g.globalAlpha=1;if(ps.length)raf=requestAnimationFrame(dibuja)}
+  return {anima,vibra,golpe,chispas,confeti,limpia:()=>{ps=[]}};
+}
 
 // h: lo que pone index.html → app, esc, aviso, confirmar, sesion(), entrar(), pid(), api(ruta,datos), publico(ruta), cara(pid,nombre) → {f,ini}, fotos(), decide() (aún se vota), enlace(código), leer(k), guardar(k,x)
 export function crear(h){
   const {app,esc}=h,$=s=>app.querySelector('.eq '+s),aqui=()=>location.hash==='#equipo'&&!!app.querySelector('.eq');
-  let G=[],codigo='',modo='',fundido=false,ocupado=false,tm=[],ps=[],raf=0,ult=0,vez=0;
+  const {anima,vibra,golpe,chispas,confeti,limpia}=movimiento($);
+  let G=[],codigo='',modo='',fundido=false,ocupado=false,tm=[],vez=0;
   const luego=(ms,f)=>tm.push(setTimeout(()=>aqui()&&f(),ms));
-  const deja=()=>{tm.forEach(clearTimeout);tm=[];ps=[];ocupado=false;document.body.classList.remove('eq-on')};
+  const deja=()=>{tm.forEach(clearTimeout);tm=[];limpia();ocupado=false;if(location.hash!=='#racha')document.body.classList.remove('eq-on')};
   addEventListener('hashchange',()=>{if(location.hash!=='#equipo')deja()});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aqui()&&modo==='equipo'&&G.length<3&&!ocupado)trae().catch(()=>{})});   // al volver de WhatsApp, por si ya ha entrado
   const recuerda=()=>h.guardar('eq',codigo&&modo==='equipo'?{pid:h.pid(),codigo,gente:G}:null);
@@ -101,22 +120,10 @@ export function crear(h){
     app.querySelectorAll('.eq [data-h]').forEach(e=>e.onclick=principal)}
 
   // ----- Movimiento
-  const anima=(e,f,o)=>e&&!quieto()?e.animate(f,o):null,vibra=x=>{try{navigator.vibrate?.(x)}catch(e){}};
   function mueve(ev){const g=$('.eq-g>div');if(!g||quieto())return;const x=ev.clientX/innerWidth-.5,y=ev.clientY/innerHeight-.5;g.style.transform=`rotateX(${-y*40}deg) rotateY(${x*52}deg)`;
     const a=$('.aro'),l=$('.luz');a.style.opacity=l.style.opacity=Math.min(1,Math.hypot(x,y)*4);a.style.transform=`rotate(${(x-y)*170}deg)`;l.style.backgroundPosition=`${50-x*45}% ${50-y*20}%`}
   function suelta(){const g=$('.eq-g>div');if(g){g.style.transform='';$('.aro').style.opacity=$('.luz').style.opacity=''}}
   const punto=(x,y)=>{const r=$('.eq-s').getBoundingClientRect(),z=r.width/348;return [r.left+(x+14)*z,r.top+(y+14)*z]};   // de las medidas del dibujo a la pantalla
-  function golpe(x,y,f,k){vibra(f>1?[30,40,70]:25);anima($('.eq-e'),[0,1,-.8,.55,-.35,.15,0].map(q=>({transform:`translate(${q*3.5*f}px,${q*7*f}px) rotate(${q*.35*f}deg)`})),{duration:340});anima($('.eq-f'),[{opacity:.55*Math.min(1,f)},{opacity:0}],{duration:260,easing:'ease-out'});ps.push({t:'o',x,y,r:150*f,v:0,d:24});chispas(x,y,Math.round(46*f),k,9*f)}
-  function chispas(x,y,n,k,f){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=f*(.35+Math.random());ps.push({t:Math.random()<.3?'c':'l',x:x+Math.cos(a)*30,y:y+Math.sin(a)*30,vx:Math.cos(a)*v,vy:Math.sin(a)*v-f*.25,v:0,d:26+Math.random()*34,c:k[i%k.length],s:2+Math.random()*4,g:.3,w:Math.random()*6})}arranca()}
-  function confeti(n){for(let i=0;i<n;i++)ps.push({t:'c',x:Math.random()*innerWidth,y:innerHeight+16+Math.random()*160,vx:(Math.random()-.5)*2,vy:-9-Math.random()*9,v:0,d:90+Math.random()*60,c:['#ffd34d','#ff8a1f','#fff','#ff4f6d','#5ff0d0'][i%5],s:4+Math.random()*6,g:.09,w:Math.random()*6});arranca()}
-  function arranca(){if(quieto()){ps=[];return}if(!raf){ult=0;raf=requestAnimationFrame(dibuja)}}
-  function dibuja(t){raf=0;const cv=$('canvas');if(!cv){ps=[];return}const d=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
-    const k=ult?Math.min(3,(t-ult)/16.7):1,g=cv.getContext('2d');ult=t;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);ps=ps.filter(p=>(p.v+=k)<p.d);
-    for(const p of ps){const q=1-p.v/p.d;if(p.t==='o'){g.globalAlpha=q;g.strokeStyle='#fff4c4';g.lineWidth=16*q;g.beginPath();g.arc(p.x,p.y,30+p.r*(1-q*q*q),0,6.3);g.stroke();continue}
-      p.vx*=Math.pow(.965,k);p.vy=p.vy*Math.pow(.975,k)+p.g*k;p.x+=p.vx*k;p.y+=p.vy*k;g.globalAlpha=Math.min(1,q*2.2);
-      if(p.t==='l'){g.strokeStyle=p.c;g.lineWidth=p.s*q+.6;g.lineCap='round';g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-p.vx*2.4,p.y-p.vy*2.4);g.stroke()}
-      else{g.save();g.translate(p.x,p.y);g.rotate(p.w+p.v*.13);g.scale(1,Math.cos(p.w+p.v*.2));g.fillStyle=p.c;g.fillRect(-p.s,-p.s,p.s*2,p.s*2);g.restore()}}
-    g.globalAlpha=1;if(ps.length)raf=requestAnimationFrame(dibuja)}
   // Una porción cae desde delante de la pantalla y se encaja; con la última, las tres se funden.
   function entra(i,ultima){const e=$(`[data-p="${i}"]`);if(!e)return;e.style.opacity=$(`[data-n="${i}"]`).style.opacity='';
     anima(e,[{transform:`translate(${[-90,90,0][i]}px,${i===2?260:-200}px) scale(2.7) rotate(${[-38,38,24][i]}deg)`,opacity:0,easing:'cubic-bezier(.5,0,1,.6)'},{opacity:1,offset:.25},{transform:'scale(.9)',opacity:1,offset:.55,easing:'ease-out'},{transform:'scale(1.05)',offset:.75},{transform:'scale(1)',opacity:1}],{duration:480});

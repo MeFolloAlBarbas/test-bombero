@@ -157,6 +157,10 @@ CREATE TABLE IF NOT EXISTS open_votos (pid TEXT PRIMARY KEY, v INTEGER NOT NULL,
 -- Equipos del Open: en cuál está cada uno. El equipo es su código, el del enlace; sin nadie dentro, no existe.
 CREATE TABLE IF NOT EXISTS open_equipos (pid TEXT PRIMARY KEY, codigo TEXT NOT NULL, t INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS open_equipos_codigo ON open_equipos (codigo, t);
+-- Racha compartida (25/12/2026): a invitó, b entró con el enlace (NULL: aún nadie). n, los días seguidos hasta `dia`; ta y tb, el último día que cada uno dio un toque.
+CREATE TABLE IF NOT EXISTS rachas (codigo TEXT PRIMARY KEY, a TEXT NOT NULL, b TEXT, n INTEGER NOT NULL DEFAULT 0, dia TEXT NOT NULL, ta TEXT, tb TEXT, t INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS rachas_a ON rachas (a);
+CREATE INDEX IF NOT EXISTS rachas_b ON rachas (b);
 
 -- Índice del banco por tema (22/12): Test y el Open leen estas ~80 filas en vez de las 6.700 preguntas. Aquí solo se llena si está vacío;
 -- lo rehace cada carga de preguntas (scripts/cargar_d1.py del repo de datos: las mismas órdenes, vaciándolo antes). esp: con int, ex, dib o ded (reservadas para Hoy).

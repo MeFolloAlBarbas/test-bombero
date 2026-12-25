@@ -787,7 +787,10 @@ html.hv-on{overflow:hidden}
 .vot button{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 12px;border:1.5px solid var(--nvac);border-radius:16px;background:var(--surf);color:var(--ink);font:600 16px/1.2 var(--bt);text-align:left;cursor:pointer;transition:transform .12s}.vot button:active{transform:scale(.97)}.vot button:disabled{cursor:default}
 .vot svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--nvac);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.vot button span{flex:1;min-width:0;text-wrap:balance}.vot button b{font:700 22px/1 var(--bc);font-variant-numeric:tabular-nums}
 .vot.ya button{border-color:var(--line);padding:4px 10px;gap:6px;font-size:14px}.vot.ya button b{font-size:20px}@media(min-width:640px){.vot button,.vot.ya button{min-height:56px;padding-inline:18px;font-size:17px}}.vot.ya svg{display:none}.vot.ya [aria-pressed=true]{border-color:var(--nvac)}.vot.ya button::before{content:"";position:absolute;inset:0;z-index:-1;width:var(--p);background:var(--nvacb)}@media(prefers-reduced-motion:no-preference){.vot.ya button::before{animation:votS .7s cubic-bezier(.2,.8,.2,1)}@keyframes votS{from{width:0}}}
-a.opn-a{display:inline-grid;place-items:center;padding:0 16px;text-decoration:none}.vot-eq{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;margin-top:8px;border-radius:16px;background:var(--nvac);color:var(--bg);font:600 17px var(--bt);text-decoration:none;transition:transform .12s}.vot-eq:active{transform:scale(.98)}.vot.ya:has(+.vot-eq) h2{margin-bottom:5px}.vot.ya:has(+.vot-eq) button{min-height:46px}.vot.ya:has(+.vot-eq){margin-top:calc(12px*var(--k,1))}.justo .vot.ya h2{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}.vot-eq svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}.vot-eq .si{fill:currentColor;fill-opacity:.45}#vot:has(>.vot-eq:first-child){margin-top:calc(14px*var(--k,1))}
+/* La racha compartida, una línea en Hoy */
+.rdl{display:flex;align-items:center;gap:12px;min-height:48px;box-sizing:border-box;margin-top:calc(10px*var(--k,1));padding:5px 16px 5px 10px;border:1px solid var(--line);border-radius:16px;background:var(--surf);color:var(--ink);text-decoration:none;transition:transform .12s}.rdl:active{transform:scale(.98)}.rdl b{font:600 17px/1.2 var(--bt);font-variant-numeric:tabular-nums}.rdl small{flex:1;min-width:0;overflow:hidden;text-align:right;white-space:nowrap;text-overflow:ellipsis;font:400 15px var(--bt);color:var(--mut)}
+.rdf{display:flex;flex:none}.rdf i{display:grid;place-items:center;overflow:hidden;width:34px;height:34px;box-sizing:border-box;border:2px solid var(--surf);border-radius:50%;background:#c2571c;color:#fff;font:700 17px var(--bc)}.rdf i+i{margin-left:-10px;background:#b8326a}.rdf i.mas{background:var(--nvac);color:var(--bg)}.rdf img{width:100%;height:100%;object-fit:cover}.rdu{display:flex;align-items:center;gap:4px}
+a.opn-a{display:inline-grid;place-items:center;padding:0 16px;text-decoration:none}.vot-eq{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;margin-top:8px;border-radius:16px;background:var(--nvac);color:var(--bg);font:600 17px var(--bt);text-decoration:none;transition:transform .12s}.vot-eq:active{transform:scale(.98)}.vot.ya:has(+.vot-eq) h2{margin-bottom:5px}.vot.ya:has(+.vot-eq) button{min-height:46px}.vot.ya:has(+.vot-eq){margin-top:calc(12px*var(--k,1))}.justo #rdF{display:none}.justo .vot.ya h2{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}.vot-eq svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}.vot-eq .si{fill:currentColor;fill-opacity:.45}#vot:has(>.vot-eq:first-child){margin-top:calc(14px*var(--k,1))}
 /* Las tres, como las puertas de Monkey (24/12): la mascota en dos posturas. Quietas hasta que se tocan; el regalo, además, se agita mientras se mantiene pulsado (.agita) y se abre al soltar (.abre) */
 .hoy-n a{position:relative;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;padding:calc(13px*var(--k,1)) 12px 0;border:1px solid var(--line);border-radius:18px;background:var(--surf);color:var(--ink);text-align:left;text-decoration:none;cursor:pointer;transition:border-color .2s}
 .hoy-n b{font:600 clamp(20px,5.6vw,23px)/1.1 var(--bc);text-wrap:balance}.hoy-n small{margin-top:4px;font:400 14px/1.25 var(--bt);color:var(--mut)}
@@ -1130,7 +1133,7 @@ const API_URL='https://test-bombero-api.pedro-ireneo.workers.dev';
 // que se lo pasa desde fuera. Se decide una vez con /salud y se vuelve a mirar tras un fallo.
 let apiVia=null;
 const apiBase=()=>apiVia??=(['mefollolaviga.es','www.mefollolaviga.es','mefolloalbarbas.es'].includes(location.hostname)?fetch(API_URL+'/salud',{cache:'no-store',signal:AbortSignal.timeout?.(5000)}).then(r=>r.ok?API_URL:'/api',()=>'/api'):Promise.resolve(API_URL));
-async function apiFetch(ruta,o={}){const base=await apiBase();return fetch(base+ruta,{...o,signal:o.signal||AbortSignal.timeout?.(o.method==='POST'?60000:12000)}).catch(e=>{apiVia=null;miraServidor();throw e})}
+async function apiFetch(ruta,o={},via){if(via)return fetch(via+ruta,{...o,signal:AbortSignal.timeout?.(9000)});const base=await apiBase();return fetch(base+ruta,{...o,signal:o.signal||AbortSignal.timeout?.(o.method==='POST'?60000:12000)}).catch(e=>{apiVia=null;miraServidor();throw e})}
 // 22/12: un fallo suelto (la red que vuelve, el móvil que despierta) no es una caída. Se avisa solo si, 3 s después, tampoco contesta por ninguna de las dos rutas; y sin decir la causa, que no se sabe.
 async function miraServidor(){const m=miraServidor;if(m.va||m.dicho)return;m.va=1;await new Promise(r=>setTimeout(r,3000));
   const ok=await apiBase().then(b=>fetch(b+'/salud',{cache:'no-store',signal:AbortSignal.timeout?.(8000)})).then(r=>r.ok,()=>false);m.va=0;
@@ -1283,9 +1286,9 @@ async function entraEnSuyo(f){const inv=nuevoAqui(),mio=S;if(inv)S=VACIO();const
   lsSet('nuevo','');lsSet('bcm-inv','');save();if(!vuelveA())window.history.replaceState(null,'',location.pathname);location.reload();return new Promise(()=>{})}
 // Los navegadores de dentro de otras aplicaciones: Google no deja entrar desde ellos.
 const EN_APP=/Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|; wv\)/i.test(navigator.userAgent);
-// Quien entra desde el Open o desde un equipo vuelve ahí.
-const vuelveA=()=>['#open','#equipo'].includes(location.hash)?location.hash.slice(1):'';
-function salDeApp(){const c=location.hash==='#equipo'&&eqLee('eq-c')?.c,q=[c&&'c='+c,lsGet('inv')&&'i='+lsGet('inv')].filter(Boolean).join('&'),url=location.origin+'/'+(q&&'?'+q)+(vuelveA()&&'#'+vuelveA());   // con el código de quien le invitó
+// Quien entra desde el Open, un equipo o una racha vuelve ahí.
+const vuelveA=()=>['#open','#equipo','#racha'].includes(location.hash)?location.hash.slice(1):'';
+function salDeApp(){const c=location.hash==='#equipo'&&eqLee('eq-c')?.c,rc=location.hash==='#racha'&&eqLee('rd-c')?.c,q=[c&&'c='+c,rc&&'r='+rc,lsGet('inv')&&'i='+lsGet('inv')].filter(Boolean).join('&'),url=location.origin+'/'+(q&&'?'+q)+(vuelveA()&&'#'+vuelveA());   // con el código de quien le invitó
   hoja('Abrir en el navegador',el=>{el.innerHTML=`<h3 class="inv-t">Ábrelo en tu navegador para entrar</h3><p class="inv-p">Google no deja entrar desde dentro de otra aplicación. En el menú de arriba, elige «Abrir en el navegador».</p><p class="inv-p">Si no te sale, copia el enlace y pégalo en Chrome o Safari.</p><button type="button" class="sus-va">Copiar enlace</button>`;
     const b=el.querySelector('.sus-va');b.onclick=async()=>{try{await navigator.clipboard.writeText(url);b.textContent='Enlace copiado'}catch(e){b.textContent=url}}})}
 async function pulsaGoogle(b,mal){if(EN_APP)return salDeApp();b.classList.add('va');b.disabled=true;const r=await entraEnSuyo(()=>CUENTA.entrarConGoogle());b.classList.remove('va');b.disabled=false;
@@ -1823,7 +1826,7 @@ function opoTransicion(nombre,cambia){
 // Un marcador antiguo de Madrid sigue abriendo Madrid; uno de Toledo abre Toledo; uno de Asturias, Asturias.
 function syncOpoFromHash(h){
   const tol=opoDeHash(h);
-  const madrid=h===''||h==='inicio'||h==='hoy'||h==='tarjetas'||h==='ranking'||h==='comunidad'||h==='test'||h==='open'||h==='equipo'||h==='cambios'||h==='manuales'||h==='admin'||h==='hacienda'||h==='historial'||h==='desempate'||h==='practica'||h.startsWith('dia-');
+  const madrid=h===''||h==='inicio'||h==='hoy'||h==='tarjetas'||h==='ranking'||h==='comunidad'||h==='test'||h==='open'||h==='equipo'||h==='racha'||h==='cambios'||h==='manuales'||h==='admin'||h==='hacienda'||h==='historial'||h==='desempate'||h==='practica'||h.startsWith('dia-');
   const want=tol?tol:madrid?'madrid':OPOID;
   if(want!==OPOID){OPOID=want;try{localStorage.setItem(LS+'-'+OPO_KEY,want)}catch(e){}resetMonkey()}
 }
@@ -1921,6 +1924,7 @@ function render(){
   syncOpoFromHash(h);
   syncHeader();
   if(h==='equipo'){equipoPantalla();return}
+  if(h==='racha'){rachaPantalla();return}
   if(h==='open'){openPantalla();return}   // el Open se ve sin haber entrado: quien llega desde el cartel aún no tiene cuenta
   if(!NAME||!lsGet('key')){if(!invitado()||!LIBRE.test(h)){askName(false);return}
     if(enInicio()&&sinElegir()){portadaOpo();paintTabs();return}
@@ -2343,19 +2347,20 @@ function home(){
   ${notaHtml(w,RANKING.maximo(monday(key)))}
   <div id="vot">${votoHtml()}${equipoFila()}</div>
   <div class="hoy-n"><a class="cambios" href="#manuales"><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small>${escena('temario')}</a>${openLinea(key)}</div>
+  <div id="rdF">${rachaFila()}</div>
   <div id="hoyR">${repasoHoy(key)}</div>
   <div id="dsp"></div>
   ${avisoUnico()}${SUGERIR}</div>
 ${syncNote?`<p class="note" style="margin:auto auto 0;padding-top:14px">${syncNote}</p>`:''}</div>`;
   bindTira();bindPush();bindComBar();document.getElementById('bSug').onclick=sugerir;{const b=document.getElementById('bInv');if(b)ataInv(b);miraInv()}
-  ataVoto();miraVoto();
+  ataVoto();miraVoto();miraRacha();
   pintaDsp();cuentaTick();bindRepaso(key);ponDuelo();
   encajarHome();protVentana();
 }
 // Inicio sin barra de desplazamiento (10/12): si no cabe, se compacta poco a poco (--k de 1 a 0,45) hasta que quepa en la pantalla
 function encajarHome(){const w=document.getElementById('homeW');if(!w)return;w.style.minHeight='';w.classList.remove('justo');let k=1;w.style.setProperty('--k',k);
   const de=document.documentElement;while(de.scrollHeight>innerHeight+1&&k>.45){k=Math.round((k-.05)*100)/100;w.style.setProperty('--k',k)}
-  w.classList.toggle('justo',de.scrollHeight>innerHeight+1);   // ni así cabe (el aviso largo de las notificaciones): la votación ya votada va sin su pregunta
+  w.classList.toggle('justo',de.scrollHeight>innerHeight+1);   // ni así cabe (el aviso largo de las notificaciones): la votación ya votada va sin su pregunta y la racha no sale
   ajustarHome()}
 function ajustarHome(){const w=document.getElementById('homeW');if(!w)return;w.style.minHeight='';const pb=parseFloat(getComputedStyle(app).paddingBottom)||0;const h=innerHeight-w.getBoundingClientRect().top-scrollY-pb;if(h>0)w.style.minHeight=h+'px'}
 function ajustarProx(){const h=document.getElementById('proxH');if(!h)return;h.style.fontSize='';let f=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth&&f>14){f-=1;h.style.fontSize=f+'px'}}
@@ -2549,11 +2554,11 @@ const COM_NOTA='<p class="com-nota">La pregunta más votada gana la semana. El l
 // La Comunidad de Madrid (bcm) tiene la suya: otras preguntas, 4 respuestas y sus temas. No da puntos para las cartas.
 const comBcm=()=>OPOID==='bcm',enCom=()=>location.hash===(comBcm()?'#bcm/comunidad':'#comunidad'),comDe=()=>(comBcm()?'bcm|':'')+PID,comClave=k=>k+(comBcm()?'-bcm':''),comNum=()=>comBcm()?[0,1,2,3]:[0,1,2];
 const comApi=(ruta,datos,bcm=comBcm())=>servidorApi('/comunidad'+ruta+(bcm&&!datos?'?opo=bcm':''),bcm&&datos?{...datos,opo:'bcm'}:datos,'La Comunidad no responde ahora.');
-async function servidorApi(ruta,datos,falla){
+async function servidorApi(ruta,datos,falla,via){
   const inv=invitado();for(let i=0;inv&&!FS&&i<32;i++)await new Promise(r=>setTimeout(r,250));   // sin cuenta basta la sesión anónima: el servidor solo le da las demos
   if(!FS||!inv&&(!FS.bound||!PID))throw new Error('Conectando… Prueba en unos segundos.');
   const h={authorization:'Bearer '+await FS.auth.currentUser.getIdToken()},ac=APPCHECK&&await APPCHECK().catch(()=>'');let r;if(ac)h['x-firebase-appcheck']=ac;
-  try{r=await apiFetch(ruta+(datos?'':(ruta.includes('?')?'&':'?')+'yo='+encodeURIComponent(PID)),datos?{method:'POST',headers:{...h,'content-type':'application/json'},body:JSON.stringify({yo:PID,...datos})}:{headers:h,cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}
+  try{r=await apiFetch(ruta+(datos?'':(ruta.includes('?')?'&':'?')+'yo='+encodeURIComponent(PID)),datos?{method:'POST',headers:{...h,'content-type':'application/json'},body:JSON.stringify({yo:PID,...datos})}:{headers:h,cache:'no-store'},via)}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||falla),{estado:r.status});return j}
 // ===== Suscripción (18/12): Stripe en modo de prueba, solo la ve el administrador. El acceso lo da el servidor al recibir el aviso firmado de Stripe. =====
 const pagoApi=(ruta,datos)=>servidorApi('/pago'+ruta,datos,'Los pagos no responden ahora.');
@@ -2710,19 +2715,45 @@ async function openPantalla(){run=null;homeBtn.hidden=true;const sesion=()=>!!(N
 let EQ=null,eqVa=null;const eqLee=k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}},eqDato=()=>{const d=eqLee('eq');return d&&d.pid===PID?d:null};
 const traeEq=()=>eqVa||=import('./equipo-pantalla.js?v='+APPV).catch(e=>{eqVa=null;throw e});
 addEventListener('pointerover',e=>{if(e.target.closest?.('a[href="#equipo"]'))traeEq().catch(()=>{})},{passive:true});
-async function equipoPantalla(){run=null;homeBtn.hidden=true;const sesion=()=>!!(NAME&&lsGet('key'));
+// Lo que necesitan las pantallas de equipos y de rachas. ruta: la suya en el servidor; también, la de la página que se comparte (?letra=CÓDIGO).
+const haySesion=()=>!!(NAME&&lsGet('key')),deEvento=(ruta,letra,falla)=>({app,esc,aviso,confirmar,sesion:haySesion,entrar:()=>askName(false),pid:()=>PID,leer:eqLee,guardar:(k,x)=>lsSet(k,x?JSON.stringify(x):''),fotos:()=>fotos(undefined,!FOTOS.t),
+  cara:(id,n)=>({f:id===PID&&lsGet('foto')||FOTOS.p[id]||'',ini:String(n||'?').trim().slice(0,1).toUpperCase()}),
+  enlace:c=>{const i=Date.now()<invFin&&invDato()?.codigo;return `https://mefollolaviga.es${ruta}?${letra}=${c}${i?'&i='+i:''}`},
+  api:async(r,d,via)=>{for(let i=0;i<40&&!FS?.bound;i++)await new Promise(z=>setTimeout(z,500));return servidorApi(ruta+r,d,falla,via)},
+  publico:async r=>{let x;try{x=await apiFetch(ruta+r,{cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}const j=await x.json().catch(()=>({}));if(!x.ok)throw Object.assign(new Error(j.error||falla),{estado:x.status});return j}});
+async function equipoPantalla(){run=null;homeBtn.hidden=true;
   if(!EQ){if(!app.querySelector('.esq'))app.innerHTML=esq('Abriendo el equipo…');
-    try{const m=await traeEq();EQ=m.crear({app,esc,aviso,confirmar,sesion,entrar:()=>askName(false),pid:()=>PID,decide:()=>madrid().key<=Dia.VOTO_FIN,leer:eqLee,guardar:(k,x)=>lsSet(k,x?JSON.stringify(x):''),fotos:()=>fotos(undefined,!FOTOS.t),
-      cara:(id,n)=>({f:id===PID&&lsGet('foto')||FOTOS.p[id]||'',ini:String(n||'?').trim().slice(0,1).toUpperCase()}),
-      enlace:c=>{const i=Date.now()<invFin&&invDato()?.codigo;return `https://mefollolaviga.es/equipo?c=${c}${i?'&i='+i:''}`},
-      api:async(r,d)=>{for(let i=0;i<40&&!FS?.bound;i++)await new Promise(z=>setTimeout(z,500));return servidorApi('/equipo'+r,d,'Los equipos no responden ahora.')},
-      publico:async r=>{let x;try{x=await apiFetch('/equipo'+r,{cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}const j=await x.json().catch(()=>({}));if(!x.ok)throw Object.assign(new Error(j.error||'Los equipos no responden ahora.'),{estado:x.status});return j}})}
+    try{const m=await traeEq();EQ=m.crear({...deEvento('/equipo','c','Los equipos no responden ahora.'),decide:()=>madrid().key<=Dia.VOTO_FIN})}
     catch(e){if(location.hash==='#equipo'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir el equipo.</p><button type="button" class="go" id="eqOtra">Volver a intentarlo</button>';document.getElementById('eqOtra').onclick=equipoPantalla}return}}
-  if(sesion()&&Date.now()<invFin&&!invDato())traeInv().catch(()=>{});   // quien entre por el enlace del equipo también cuenta en «Invita y gana»
+  if(haySesion()&&Date.now()<invFin&&!invDato())traeInv().catch(()=>{});   // quien entre por el enlace del equipo también cuenta en «Invita y gana»
   if(location.hash==='#equipo')EQ.abrir()}
 // En Hoy, bajo la votación: a quien quiere equipos y a quien ya está en uno, hasta completarlo.
 function equipoFila(){const n=eqDato()?.gente.length||0;if(OPOID!=='madrid'||n===3||!n&&!(votHay()&&votDato()?.v===1))return '';
   return `<a class="vot-eq" href="#equipo"><svg viewBox="0 0 24 24" aria-hidden="true">${['M12 12 4.2 16.5A9 9 0 0 1 12 3Z','M12 12V3a9 9 0 0 1 7.8 13.5Z','M12 12l7.8 4.5a9 9 0 0 1-15.6 0Z'].map((d,i)=>`<path d="${d}"${i<n?' class="si"':''}/>`).join('')}</svg>${['Crea tu equipo','Te faltan dos','Os falta uno'][n]}</a>`}
+// ===== Racha compartida (Pedro, 25/12): dos personas, una pregunta al día cada una. Pantalla en racha-pantalla.js; servidor en servidor/src/rachas.js. =====
+let RD=null,rdVa=null,rdT=0;const rdDato=()=>{const d=eqLee('rd');return d&&d.pid===PID?d:null},heHecho=()=>Object.keys(S.daily[madrid().key]||{}).length>0;
+const traeRd=()=>rdVa||=import('./racha-pantalla.js?v='+APPV).catch(e=>{rdVa=null;throw e});
+addEventListener('pointerover',e=>{if(e.target.closest?.('a[href="#racha"]'))traeRd().catch(()=>{})},{passive:true});
+async function rachaPantalla(){run=null;homeBtn.hidden=true;
+  if(!RD){if(!app.querySelector('.esq'))app.innerHTML=esq('Abriendo la racha…');
+    try{const m=await traeRd(),h=deEvento('/racha','r','Las rachas no responden ahora.');RD=m.crear({...h,nombre:()=>NAME,hoy:()=>madrid().key,descansa:()=>{const k=madrid().key;return dow(k)===0||!hasDay(k)},abierta:()=>madrid().hour>=9,yo:heHecho,cambia:()=>{rdT=Date.now()},
+      // El toque pasa por la función de Firebase, que manda el aviso al móvil; si no contesta, va directo al servidor y se ve al abrir la web.
+      api:(r,d)=>r==='/toque'?h.api(r,d,'/api').catch(()=>h.api(r,d)):h.api(r,d)})}
+    catch(e){if(location.hash==='#racha'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir la racha.</p><button type="button" class="go" id="rdOtra">Volver a intentarlo</button>';document.getElementById('rdOtra').onclick=rachaPantalla}return}}
+  if(haySesion()&&Date.now()<invFin&&!invDato())traeInv().catch(()=>{});
+  if(location.hash==='#racha')RD.abrir()}
+// En Hoy, una línea: con quién y cuántos días. Lo del día solo vale si es de hoy.
+function rachaFila(){if(OPOID!=='madrid')return '';const d=rdDato(),hoy=madrid().key,L=(d?.rachas||[]).filter(r=>r.otro).map(r=>{const v=d.hoy===hoy,yo=v&&r.yo||heHecho(),el=v&&r.el;return {...r,yo,el,me:v&&r.me,n:r.n+(v&&yo&&!r.yo&&el?1:0)}});
+  const cara=(id,n)=>{const f=id===PID&&lsGet('foto')||FOTOS.p[id];return `<i>${f?`<img src="${f}" alt="">`:esc(String(n||'?').trim().slice(0,1).toUpperCase())}</i>`},pila=x=>`<span class="rdf" aria-hidden="true">${x}</span>`;
+  if(!L.length)return `<a class="rdl" href="#racha">${pila(cara(PID,NAME)+'<i class="mas">+</i>')}<b>Racha con un amigo</b></a>`;
+  const uno=L.length===1&&L[0],desc=dow(hoy)===0||!hasDay(hoy),toca=L.find(r=>r.me&&!r.yo),nom=r=>esc(String(r.otro.nombre).trim().split(/\s+/)[0]);
+  const t=desc?'':toca?`${nom(toca)} te da un toque`:L.some(r=>!r.yo)?'Te toca':L.every(r=>r.el)?'Hecha':uno?`Falta ${nom(uno)}`:`Faltan ${L.filter(r=>!r.el).length}`;
+  return `<a class="rdl" href="#racha">${uno?pila(cara(PID,NAME)+cara(uno.otro.pid,uno.otro.nombre))+`<b>${uno.n} ${uno.n===1?'día':'días'}<span class="sr"> de racha con ${nom(uno)}</span></b>`:L.map(r=>`<span class="rdu"><span class="rdf" aria-hidden="true">${cara(r.otro.pid,r.otro.nombre)}</span><b>${r.n}<span class="sr"> días con ${nom(r)}</span></b></span>`).join('')}${t?`<small>${t}</small>`:''}</a>`}
+function pintaRacha(){const e=document.getElementById('rdF');if(e){e.innerHTML=rachaFila();encajarHome()}}
+// Cada 5 minutos como mucho, y a quien no tiene ninguna, una vez al día.
+async function miraRacha(){const d=rdDato();if(OPOID!=='madrid'||Date.now()-rdT<3e5||d&&!d.rachas.length&&d.hoy===madrid().key)return;rdT=Date.now();
+  for(let i=0;i<40&&!FS?.bound;i++)await new Promise(r=>setTimeout(r,500));
+  try{const r=await servidorApi('/racha',null,'');lsSet('rd',JSON.stringify({pid:PID,hoy:r.hoy,rachas:r.rachas,celebra:rdDato()?.celebra||{}}));if(r.rachas.length)await fotos(undefined,!FOTOS.t)}catch(e){if(!rdDato())rdT=0;return}pintaRacha()}
 // La mascota de las tarjetas de Hoy: dos posturas, como en las puertas de Monkey (24/12).
 const escena=n=>`<span class="ic" aria-hidden="true">${['a','b'].map(p=>`<img class="${p}" src="img/hoy-${n}-${p}.webp?v=1" alt="" width="742" height="343" decoding="async">`).join('')}</span>`;
 // En Hoy, siempre: el próximo Open (Pedro, 18/12: «debería empezar a verse desde ya»); el mismo día, que está abierto; la semana después, sus resultados.
@@ -2747,8 +2778,8 @@ async function miraVoto(){const sobra=()=>!votHay()||votDato()?.n&&!soyDueno();i
   const d=votDato();if(d&&JSON.stringify([r.v,r.n])===JSON.stringify([d.v,d.n]))return;guardaVoto(r);pintaVoto()}
 // Invitaciones (Pedro, 23/12): quien traiga a más gente antes del primer Open gana un mes gratis. Cuenta y decide el servidor (servidor/src/invitar.js).
 // Quien llega con el enlace de alguien (?i=CÓDIGO) lo lleva apuntado hasta que crea su cuenta; quien ya tenía cuenta no cuenta.
-// Con ?c=, el equipo al que le invitan: espera a que entre en él, con o sin cuenta.
-try{const u=new URLSearchParams(location.search),i=u.get('i'),c=u.get('c');if(i!=null||c!=null){if(/^[A-Z2-9]{7}$/.test(c))lsSet('eq-c',JSON.stringify({c}));if(/^[A-Z2-9]{7}$/.test(i)&&!lsGet('key'))lsSet('inv',i);window.history.replaceState(window.history.state,'',location.pathname+location.hash)}}catch(e){}
+// Con ?c=, el equipo al que le invitan, y con ?r=, la racha: espera a que entre en él, con o sin cuenta.
+try{const u=new URLSearchParams(location.search),i=u.get('i'),c=u.get('c'),r=u.get('r');if(i!=null||c!=null||r!=null){if(/^[A-Z2-9]{7}$/.test(c))lsSet('eq-c',JSON.stringify({c}));if(/^[A-Z2-9]{7}$/.test(r))lsSet('rd-c',JSON.stringify({c:r}));if(/^[A-Z2-9]{7}$/.test(i)&&!lsGet('key'))lsSet('inv',i);window.history.replaceState(window.history.state,'',location.pathname+location.hash)}}catch(e){}
 const invFin=Date.parse(Dia.PRIMER_OPEN+'T10:00:00+01:00'),invHay=()=>OPOID==='madrid'&&Date.now()<invFin+7*864e5;   // cerrado, una semana más con el resultado
 const invDato=()=>{try{const d=JSON.parse(lsGet('inv-d'));return d&&d.pid===PID?d:null}catch(e){return null}};
 const invEnlace=()=>{const d=Date.now()<invFin&&invDato();return 'https://mefollolaviga.es/open'+(d?'?i='+d.codigo:'')};
@@ -3552,7 +3583,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
   const avisoG=!change&&lsGet('aviso-google'),h=location.hash,gu=gn&&FS?.auth?.currentUser,correo=gu?.email||'';
   // Se propone el nombre con la inicial del apellido, no entero: es el que ven los demás.
   const [n1='',a1='']=gu?(gu.displayName||gu.providerData?.[0]?.displayName||'').trim().split(/\s+/):[],propone=n1&&(n1+(a1?' '+a1[0].toUpperCase()+'.':'')).slice(0,30);
-  const titulo=gn?'¿Qué nombre quieres usar?':cn?'Cambiar nombre':change?'Cambiar PIN':{'#ranking':'Entra para competir en el ranking','#comunidad':'Entra para participar en la Comunidad','#open':'Entra para apuntarte al Open','#equipo':'Entra para tener equipo','#bcm/ranking':'Entra para competir en el ranking','#bcm/comunidad':'Entra para participar en la Comunidad'}[nuevoAqui()?h:'']||'Entrar';
+  const titulo=gn?'¿Qué nombre quieres usar?':cn?'Cambiar nombre':change?'Cambiar PIN':{'#ranking':'Entra para competir en el ranking','#comunidad':'Entra para participar en la Comunidad','#open':'Entra para apuntarte al Open','#equipo':'Entra para tener equipo','#racha':'Entra para tener una racha','#bcm/ranking':'Entra para competir en el ranking','#bcm/comunidad':'Entra para participar en la Comunidad'}[nuevoAqui()?h:'']||'Entrar';
   const cNombre=`<label class="${gn?'iv-e':'sr'}" for="nm">${gn?'Es el que sale en el ranking. Puede ser un apodo.':cn?'Nombre nuevo':'Nombre'}</label><input id="nm" maxlength="30" autocomplete="${gn?'nickname':'name'}" placeholder="${gn?'Nombre o apodo':cn?'Nombre nuevo':'Nombre'}" style="${st}">`;
   const cPin=`<label class="sr" for="pn">${cn?'PIN actual':'PIN de 4 dígitos'}</label>
   <input id="pn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="ne" placeholder="${cn?'Tu PIN actual':gn?'Tu PIN':'PIN de 4 dígitos'}" style="${st};letter-spacing:6px;font-family:monospace">
@@ -3590,7 +3621,7 @@ function recargarDatos(){return BANCO.refrescar().then(()=>suNuevo()&&sinBajar()
    adelantado se pedía antes de tiempo, una sola vez, y había que recargar la página). */
 function repasaHora(){if(!BANK.length)return;quitaAviso();const m=madrid(),hk=m.key+'-'+m.hour,cambia=lastHora!==null&&hk!==lastHora;lastHora=hk;if(invitado()){if(cambia&&!run&&enInicio())traeSuelto();else if(cambia&&enBcmHoy())bcmHoy();return}if(cambia||sinBajar())recargarDatos().then(chkPend);else chkPend()}
 setInterval(repasaHora,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)repasaHora()});
-function chkPend(){if(enBcmHoy()&&HB.d&&!bcmVale()&&navigator.onLine){bcmHoy();return}if(OPOID!=='madrid'||!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ&&!['#hacienda','#admin','#desempate','#practica','#test','#bcm/test','#duelo','#bcm/duelo','#open','#equipo','#cambios','#manuales','#perfil'].includes(location.hash)&&!document.querySelector('.monkey-app:is([data-view=study],[data-view=card],[data-view=editor]),.mk-sheet-wrap,dialog[open],input:focus,textarea:focus'))showMaquina()/* nunca encima de quien estudia o escribe (22/12) */;const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
+function chkPend(){if(enBcmHoy()&&HB.d&&!bcmVale()&&navigator.onLine){bcmHoy();return}if(OPOID!=='madrid'||!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ&&!['#hacienda','#admin','#desempate','#practica','#test','#bcm/test','#duelo','#bcm/duelo','#open','#equipo','#racha','#cambios','#manuales','#perfil'].includes(location.hash)&&!document.querySelector('.monkey-app:is([data-view=study],[data-view=card],[data-view=editor]),.mk-sheet-wrap,dialog[open],input:focus,textarea:focus'))showMaquina()/* nunca encima de quien estudia o escribe (22/12) */;const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
 homeBtn.onclick=()=>go(oposicion().inicio.slice(1));
 window.addEventListener('hashchange',render);
 document.getElementById('tabs').addEventListener('click',e=>{if(run&&!run.va&&e.target.closest('a[href="#inicio"]')){home.go=false;if(location.hash==='#inicio')render();return}   // con una pregunta abierta, «Hoy» vuelve a la portada; si no, la abriría otra vez

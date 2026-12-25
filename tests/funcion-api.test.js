@@ -19,3 +19,20 @@ test('la función /api reenvía al servidor y devuelve su respuesta', async t =>
   assert.notEqual(visto.h, 'mefolloalbarbas.es');
   assert.equal(res.s, 201); assert.equal(res.cab['x-mio'], '1'); assert.equal(res.cab['cache-control'], 'no-store'); assert.equal(String(res.b), '{"ok":true}');
 });
+
+test('el toque de una racha avisa a los móviles de quien diga el servidor, y si Firebase falla el toque vale igual', async t => {
+  let respuesta = { rachas: [], aviso: { para: 'p2', de: 'Pedro' } };
+  const srv = http.createServer((q, r) => { q.resume(); q.on('end', () => { r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(respuesta)); }); }).listen(0); t.after(() => srv.close());
+  process.env.API_DESTINO = 'http://localhost:' + srv.address().port;
+  const req = createRequire(new URL('../functions/index.js', import.meta.url)), pon = (m, exports) => { const id = req.resolve(m); req.cache[id] = { id, filename: id, loaded: true, exports }; };
+  let mandados = [], falla = false; const docs = [['t1', {}], ['t2', { viejo: 't3' }], ['t3', {}]].map(([id, d]) => ({ id, data: () => ({ pid: 'p2', ...d }) }));
+  pon('firebase-admin/app', { getApps: () => [1], initializeApp() {} });
+  pon('firebase-admin/firestore', { getFirestore: () => ({ collection: c => ({ where: (campo, _, v) => ({ get: async () => ({ docs: c === 'tokens' && campo === 'pid' && v === 'p2' ? docs : [] }) }) }) }) });
+  pon('firebase-admin/messaging', { getMessaging: () => ({ sendEach: async L => { if (falla) throw new Error('sin permiso'); mandados.push(...L); return { successCount: L.length }; } }) });
+  delete req.cache[req.resolve('./index.js')]; const { api } = req('./index.js');
+  const pide = async (originalUrl = '/api/racha/toque') => { const res = { status() { return this; }, set() {}, send(b) { this.fin(JSON.parse(b)); }, json(o) { this.fin(o); } }, hecho = new Promise(r => res.fin = r); await (api.run || api)({ method: 'POST', originalUrl, headers: {}, rawBody: Buffer.from('{}') }, res); return hecho; };
+  assert.deepEqual(await pide(), { rachas: [], avisados: 2 }); assert.deepEqual(mandados.map(m => m.token), ['t1', 't2']); assert.equal(mandados[0].data.title, 'Pedro te da un toque'); assert.match(mandados[0].data.link, /#racha$/);
+  falla = true; const e = console.error; console.error = () => {}; assert.equal((await pide()).avisados, 0); console.error = e;
+  falla = false; mandados = []; respuesta = { rachas: [] }; assert.equal((await pide()).avisados, 0); assert.equal(mandados.length, 0);
+  assert.equal((await pide('/api/racha/dejar')).avisados, undefined);
+});
