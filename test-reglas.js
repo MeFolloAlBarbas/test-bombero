@@ -54,8 +54,10 @@ export function temaDe(t, m) {
   return /Soporte vital/.test(m || '') ? 'Soporte vital básico' : /politraumatizado/.test(m || '') ? 'Politraumatizado' : /Urgencias/.test(m || '') ? 'Urgencias' : SUELTOS[t];
 }
 // Las que aún no han salido en Hoy y se guardan para Hoy: así quien paga no llega al ranking con la pregunta vista. Son las especiales
-// (intervención, examen, dibujo y deducir) y una de cada tres. scripts/plan.py del repo de datos usa la misma regla: cambiar las dos a la vez.
-export const reservada = q => !!(q.int || q.ex || q.dib || q.ded) || q.id % 3 === 0;
+// (intervención, examen, dibujo y deducir) y una de cada tres hasta la 8200: lo que gasta Hoy hasta el 31/7/2027 (Pedro, 25/12/2026). El calendario las
+// gasta por orden de número. scripts/plan.py del repo de datos usa la misma regla: cambiar las dos a la vez, y nunca subir el tope: esas ya se han visto en Test.
+export const RESERVA_HASTA = 8200;
+export const reservada = q => !!(q.int || q.ex || q.dib || q.ded) || q.id % 3 === 0 && q.id < RESERVA_HASTA;
 
 const baraja = (a, azar) => { a = a.slice(); for (let i = a.length; i-- > 1;) { const j = Math.floor(azar() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // De un tema: solo nuevas mientras queden (Pedro, 24/12); después las falladas y, al final, las acertadas hace más tiempo.

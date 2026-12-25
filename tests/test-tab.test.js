@@ -10,6 +10,9 @@ test('el reparto suma 90 y lleva todos los temas del banco',()=>{
   assert.ok(banco.length>30);for(const t of banco)assert.notEqual(TEMAS.includes(temaDe(t)),EN_ESPERA.includes(t),t);
   assert.equal(temaDe('Trabajos en altura','Bloque II - Tema 24 - Seguridad en trabajos verticales (NTP del INSST)'),'Trabajos verticales (NTP)');assert.equal(temaDe('Síntomas clínicos','Bloque II - Tema 28 - Atención inicial al paciente politraumatizado'),'Politraumatizado');
   assert.equal(temaDe('Atención sanitaria','Bloque II - Tema 27 - Urgencias cardiocirculatorias, respiratorias y otras'),'Urgencias');assert.equal(temaDe('Atención sanitaria','Bloque II - Tema 27 - Soporte vital básico'),'Soporte vital básico');});
+test('la reserva para Hoy acaba en la 8200; las especiales se guardan siempre (Pedro, 25/12/2026)',()=>{
+  assert.deepEqual([8199,8198,8202,9003].map(id=>reservada({id})),[true,false,false,false]);assert.ok(reservada({id:9004,ex:1}));
+});
 test('bases del 18/12/2026: al menos una de cada tema y como mucho 18 del bloque I (80 % del bloque II)',()=>{
   for(const b of Object.values(BLOQUES))for(const t in b)assert.ok(b[t]>=1||t==='Estatuto CAM',t); // el Estatuto va en el epígrafe I-1 con la Constitución
   const {'Reglamento Bomberos':r,'Protección civil':p,...I}=BLOQUES['Legislación'];assert.ok(Object.values(I).reduce((a,x)=>a+x)<=18);});
