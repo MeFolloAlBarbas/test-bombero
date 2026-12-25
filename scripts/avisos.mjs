@@ -47,20 +47,22 @@ const link = open ? 'https://mefolloalbarbas.es/#open' : 'https://mefolloalbarba
 // 11/12: si el móvil retiene el aviso (ahorro de batería, sin conexión), mejor que no llegue a que llegue tarde:
 // caduca a los 15 minutos en el servicio de avisos y el móvil descarta los que lleven más de 20 minutos (campo t).
 const t = String(Date.now());
+// k: de qué pregunta es, para que la web quite el aviso al responderla (quitaAviso en index.html). El del Open no lleva.
+const clave = token => `${day}|${resumen.has(token) ? '' : hour}|${bcm.has(token) ? 'bcm' : ''}`;
 let ok = 0, borrados = 0;
 for (let i = 0; i < tokens.length; i += 500) {
   const lote = tokens.slice(i, i + 500);
   const r = await admin.messaging().sendEach(lote.map(token => ({
     token,
     data: bcm.has(token)
-      ? { title: resumen.has(token) ? 'Las preguntas de hoy' : `Pregunta de las ${hour}:00`, body: resumen.has(token) ? 'Tienes hasta las 00:00' : 'Hasta las 00:00', link: 'https://mefolloalbarbas.es/#bcm/hoy', t }
+      ? { title: resumen.has(token) ? 'Las preguntas de hoy' : `Pregunta de las ${hour}:00`, body: resumen.has(token) ? 'Tienes hasta las 00:00' : 'Hasta las 00:00', link: 'https://mefolloalbarbas.es/#bcm/hoy', t, k: clave(token) }
       : open
       ? { title: 'Hoy es el Open gratis', body: soloOpen.has(token) ? 'Empieza cuando quieras, hasta las 20:00.' : 'Empieza cuando quieras, hasta las 20:00. Y ya tienes la pregunta de las 10:00.', link, t }
       : resumen.has(token)
-      ? { title: 'Las preguntas de hoy', body: 'Tienes hasta las 00:00', link, t }
+      ? { title: 'Las preguntas de hoy', body: 'Tienes hasta las 00:00', link, t, k: clave(token) }
       : extra
-      ? { title: 'Dos preguntas a las 20:00', body: 'Hasta las 00:00', link, t }
-      : { title: `Pregunta de las ${hour}:00`, body: 'Hasta las 00:00', link, t },
+      ? { title: 'Dos preguntas a las 20:00', body: 'Hasta las 00:00', link, t, k: clave(token) }
+      : { title: `Pregunta de las ${hour}:00`, body: 'Hasta las 00:00', link, t, k: clave(token) },
     webpush: { headers: { Urgency: 'high', TTL: '900' } }
   })));
   ok += r.successCount;

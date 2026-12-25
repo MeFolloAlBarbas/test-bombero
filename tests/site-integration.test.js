@@ -86,6 +86,18 @@ test('el único Service Worker conserva Firebase Messaging e incorpora los módu
   assert.doesNotMatch(sw,/firebase-admin|serviceAccount|private_key/i);
 });
 
+test('al responder una pregunta se quita su aviso, y solo el suyo (25/12)',async()=>{
+  await import('../dia.js');const {HORAS,horas,abre}=globalThis.Dia,cod=read('index.html').match(/function quitaAviso\(\)\{[\s\S]*?\n\}/)[0],D='2026-12-28',con=hs=>Object.fromEntries(hs.map(h=>[h,{id:1}]));
+  const quita=async(k,{e=[],bcm=null,n=12}={})=>{let fuera=false;const aviso={data:{k},close(){fuera=true}};
+    new Function('navigator','S','HB','HOURS','hrs','abre',cod+';quitaAviso()')({serviceWorker:{getRegistration:async()=>({getNotifications:async()=>[aviso]})}},{daily:{[D]:con(e)}},{d:bcm&&{hoy:D,e:con(bcm)}},HORAS,()=>horas(Array(n)),abre);
+    await new Promise(r=>setTimeout(r));return fuera;};
+  assert.equal(await quita(D+'|14|',{e:[14]}),true);assert.equal(await quita(D+'|14|',{e:[13]}),false,'la de otra hora no vale');
+  assert.equal(await quita(D+'|20|',{e:[20],n:13}),false,'falta la extra de las 20:00');assert.equal(await quita(D+'|20|',{e:[20,21],n:13}),true);
+  assert.equal(await quita(D+'||',{e:HORAS.slice(1)}),false,'resumen: queda una');assert.equal(await quita(D+'||',{e:HORAS}),true);
+  assert.equal(await quita(D+'|14|bcm',{e:[14]}),false,'la del Ayuntamiento no quita la de la Comunidad');assert.equal(await quita(D+'|14|bcm',{bcm:[14]}),true);
+  assert.equal(await quita(undefined,{e:HORAS}),false,'Open y Hacienda no llevan k');
+  assert.match(read('firebase-messaging-sw.js'),/k: d\.k/);assert.equal(read('scripts/avisos.mjs').split('k: clave(token)').length-1,4);
+});
 test('Monkey registra el mismo Service Worker existente para habilitar la caché offline',async()=>{const fs=await import('node:fs');const main=fs.readFileSync(new URL('../monkey/main.js',import.meta.url),'utf8');const worker=fs.readFileSync(new URL('../firebase-messaging-sw.js',import.meta.url),'utf8');assert.match(main,/new URL\('\.\.\/firebase-messaging-sw\.js',import\.meta\.url\)/);assert.match(main,/serviceWorker\.register\(workerUrl/);assert.match(worker,/const APP_CACHE = 'tbm-app-shell-v15'/);assert.match(worker,/'monkey\/media-utils\.js'/);assert.match(worker,/notificationclick/);});
 
 test('las últimas búsquedas de Monkey no se mezclan entre oposiciones, ni si se cambia justo al buscar, y se borran a las 48 h (24/12)',()=>{

@@ -1249,7 +1249,7 @@ function loadLocal(){try{const v=JSON.parse(localStorage.getItem(LS));if(v&&v.st
 let cloudT=null;
 function save(){
   try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
-  pushRank();
+  pushRank();quitaAviso();
   if(CUENTA.abierta()){clearTimeout(cloudT);cloudT=setTimeout(flushCloud,Progreso.ESPERA_NUBE)}   // agrupa los guardados: como mucho uno cada 2 min, y siempre al salir
 }
 function flushCloud(){if(!cloudT)return;clearTimeout(cloudT);cloudT=null;saving=saving.then(()=>CUENTA.guardar()).catch(()=>{syncNote='No se ha podido guardar en tu cuenta; queda guardado en este navegador.'})}
@@ -1362,6 +1362,15 @@ async function enablePush(silent){
     const opo=OPOID==='bcm'?'bcm':'',tag=t+'|'+(PID||'')+(opo&&'|'+opo),prev=(lsGet('push-tok')||'').split('#'),viejo=prev[0].split('|')[0];if(!silent||prev[0]!==tag||Date.now()-(+prev[1]||0)>7*864e5){await FS.fs.setDoc(FS.fs.doc(FS.db,'tokens',t),{pid:PID||'',actualizado:Date.now(),frec:lsGet('push-frec')||'h',opo,...(viejo&&viejo!==t?{viejo}:{})});lsSet('push-tok',tag+'#'+Date.now());}
     lsSet('push','1');return '';
   }catch(e){return 'No se ha podido activar los avisos. Inténtalo de nuevo.'}
+}
+// Quita del móvil el aviso de una pregunta ya respondida (25/12). Cada aviso trae en k «día|hora|bcm»; sin hora, el resumen: se quita con todas respondidas.
+// shortcut: si se respondió en otro dispositivo o en el widget, se quita al abrir aquí la web; un aviso no se puede retirar a distancia sin enseñar otro.
+function quitaAviso(){
+  navigator.serviceWorker?.getRegistration().then(r=>r?.getNotifications({tag:'pregunta'})).then(L=>L?.forEach(n=>{
+    const [k,h,bcm]=(n.data?.k||'').split('|');if(!k)return;
+    const e=(bcm?HB.d?.hoy===k&&HB.d.e:S.daily[k])||{};
+    if((bcm?HOURS:hrs(k)).filter(x=>!h||abre(x)===+h).every(x=>e[x]))n.close();
+  })).catch(()=>{});
 }
 // Instalar la web como app (18/12): Android y ordenador, con el botón del navegador; iPhone no lo permite, así que se explica cómo.
 let INST=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;if(document.getElementById('bGo')&&!document.querySelector('.pushbox'))render()});
@@ -3055,7 +3064,7 @@ const CROWN='<svg class="cr" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.
 const HB={d:null,pid:'',hora:0,q:false,el:null,ok:false,t:0,f:'',vista:null},enBcmHoy=()=>location.hash==='#bcm/hoy'&&HB.pid===PIDT();
 // ¿Vale lo que hay? Del mismo día y sin horas abiertas después.
 const bcmVale=()=>{const {key,hour}=madrid();return HB.d?.hoy===key&&(dow(key)===0||!HOURS.some(h=>h>HB.hora&&h<=hour))};
-const bcmGuarda=()=>{if(PIDT()&&!invitado())lsSet('bcm-hoy',JSON.stringify({pid:HB.pid,hora:HB.hora,d:HB.d}))};
+const bcmGuarda=()=>{if(PIDT()&&!invitado())lsSet('bcm-hoy',JSON.stringify({pid:HB.pid,hora:HB.hora,d:HB.d}));quitaAviso()};
 function bcmCopia(){const yo=PIDT();if(HB.pid!==yo)Object.assign(HB,{d:null,pid:yo,ok:false,t:0});if(HB.d||invitado())return;
   try{const c=JSON.parse(lsGet('bcm-hoy'));if(c.pid!==yo)return;const {key,hour}=madrid(),dom=dow(key)===0;HB.d=c.d;HB.hora=c.hora;
     if(c.d.hoy<key&&(dom||hour<9)){HB.d={hoy:key,ids:dom?[]:HOURS.map(()=>null),banco:[],e:{},x:c.d.x};HB.hora=hour}}catch(e){}}   // día nuevo y nada abierto: la cuenta atrás ya se sabe
@@ -3575,7 +3584,7 @@ let lastPend=null,lastHora=null;
 function recargarDatos(){return BANCO.refrescar().then(()=>suNuevo()&&sinBajar()?SOLUCIONES.traerHoy():0)}
 /* Se pide al servidor al cambiar la hora y mientras falte la pregunta de una hora ya abierta (16/12: con el reloj del dispositivo
    adelantado se pedía antes de tiempo, una sola vez, y había que recargar la página). */
-function repasaHora(){if(!BANK.length)return;const m=madrid(),hk=m.key+'-'+m.hour,cambia=lastHora!==null&&hk!==lastHora;lastHora=hk;if(invitado()){if(cambia&&!run&&enInicio())traeSuelto();else if(cambia&&enBcmHoy())bcmHoy();return}if(cambia||sinBajar())recargarDatos().then(chkPend);else chkPend()}
+function repasaHora(){if(!BANK.length)return;quitaAviso();const m=madrid(),hk=m.key+'-'+m.hour,cambia=lastHora!==null&&hk!==lastHora;lastHora=hk;if(invitado()){if(cambia&&!run&&enInicio())traeSuelto();else if(cambia&&enBcmHoy())bcmHoy();return}if(cambia||sinBajar())recargarDatos().then(chkPend);else chkPend()}
 setInterval(repasaHora,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)repasaHora()});
 function chkPend(){if(enBcmHoy()&&HB.d&&!bcmVale()&&navigator.onLine){bcmHoy();return}if(OPOID!=='madrid'||!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ&&!['#hacienda','#admin','#desempate','#practica','#test','#bcm/test','#duelo','#bcm/duelo','#open','#equipo','#cambios','#manuales','#perfil'].includes(location.hash)&&!document.querySelector('.monkey-app:is([data-view=study],[data-view=card],[data-view=editor]),.mk-sheet-wrap,dialog[open],input:focus,textarea:focus'))showMaquina()/* nunca encima de quien estudia o escribe (22/12) */;const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
 homeBtn.onclick=()=>go(oposicion().inicio.slice(1));
