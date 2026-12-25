@@ -152,6 +152,8 @@ INSERT INTO demos SELECT pid, 'monkey', MIN(dia) FROM (SELECT 1 WHERE NOT EXISTS
 CREATE TABLE IF NOT EXISTS inv_codigos (pid TEXT PRIMARY KEY, codigo TEXT NOT NULL UNIQUE);
 CREATE TABLE IF NOT EXISTS invitados (pid TEXT PRIMARY KEY, de TEXT NOT NULL, t INTEGER NOT NULL, ok INTEGER);
 CREATE INDEX IF NOT EXISTS invitados_de ON invitados (de);
+-- De qué canal llega la gente nueva y hasta dónde sigue (25/12/2026): un recuento por día de llegada, canal y paso, sin ningún dato de quién.
+CREATE TABLE IF NOT EXISTS canales (dia TEXT NOT NULL, de TEXT NOT NULL, paso TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (dia, de, paso));
 -- Votación del Open (25/12/2026): 0, todos contra todos; 1, en equipos de 3.
 CREATE TABLE IF NOT EXISTS open_votos (pid TEXT PRIMARY KEY, v INTEGER NOT NULL, t INTEGER NOT NULL);
 -- Equipos del Open: en cuál está cada uno. El equipo es su código, el del enlace; sin nadie dentro, no existe.

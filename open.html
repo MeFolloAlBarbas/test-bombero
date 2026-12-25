@@ -19,7 +19,7 @@
 <link rel="canonical" href="https://mefollolaviga.es/open">
 <!-- El enlace y el QR del cartel (18/12/2026): abre la web directamente en el Open. Es open.html y no open/index.html: Cloudflare
      manda /open a /open/ y Chrome, con la web instalada (service worker), daba ERR_FAILED en esa redirección. -->
-<script>location.replace('/'+(/^\?i=[A-Z2-9]{7}$/.test(location.search)?location.search:'')+'#open')</script>
+<script>location.replace('/'+(/^\?(i=[A-Z2-9]{7}|de=[a-z]{2}\d{0,2})$/.test(location.search)?location.search:'')+'#open')</script>
 </head>
 <body style="background:#121212;color:#ececec;font-family:sans-serif">
 <p><a href="/#open" style="color:#8fc9cb">Ir al Open</a></p>
