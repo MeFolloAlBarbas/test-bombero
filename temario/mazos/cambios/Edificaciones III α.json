@@ -182,6 +182,28 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.8",
+   "fecha": "2026-12-25",
+   "tipo": "menor",
+   "motivo": "Huecos para los niveles de las tarjetas largas (Pedro, 25/12)",
+   "cuentas": {
+    "activas": 496
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1870255541928033",
+    "2338256655056421",
+    "3328418885122230",
+    "3410876935226119",
+    "3428746266853522",
+    "4070908313997923",
+    "754423701881093"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {}
   }
  ]
 }
