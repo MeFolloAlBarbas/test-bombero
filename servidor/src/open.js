@@ -48,7 +48,7 @@ async function porEquipos(env, f, L) {
   const y = new Intl.ListFormat('es');
   for (const g of de.values()) { if (g.length < 2) continue;
     g.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));   // no por nota: diría a todos quién va peor
-    const as = g.map(x => JSON.parse(x.a)), hoja = hojaEquipo(as), n = p => van.filter(p).length, pares = as.flatMap((a, i) => as.slice(i + 1).map(b => n(k => a[k] !== null && a[k] === b[k] && a[k] !== c[k])));
+    const as = g.map(x => JSON.parse(x.a)), hoja = hojaEquipo(as, c), n = p => van.filter(p).length, pares = as.flatMap((a, i) => as.slice(i + 1).map(b => n(k => a[k] !== null && a[k] === b[k] && a[k] !== c[k])));
     const voto = as.map((a, j) => g.length === 2 ? [n(k => a[k] === c[k] && hoja[k] === c[k]), n(k => a[k] === c[k] && hoja[k] !== c[k]), n(k => a[k] !== c[k] && as[1 - j][k] === c[k])]
       : [n(k => a[k] !== c[k] && hoja[k] === c[k]), n(k => a[k] === c[k] && as.filter(b => b[k] === c[k]).length === 2), n(k => a[k] === c[k] && hoja[k] !== c[k])]);
     E[g.length].push({ ...corregirOpen(hoja, c, an), nombre: y.format(g.map(x => x.nombre)), pids: g.map(x => x.pid), ms: g.reduce((s, x) => s + x.ms, 0) / g.length, voto, mismos: Math.max(...pares), hoja, as }); }
