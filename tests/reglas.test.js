@@ -64,3 +64,11 @@ test('un perfil nuevo no elige un identificador raro ni el de un invitado del se
 test('copias: con otra cosa que texto en el nombre no se abriría el Panel; y no se borran',()=>{const va=(q,v)=>permite(base(),yo,q,'copias/p1',v);
   assert.equal(va('create',{estado:{},nombre:'Ana',actualizado:1}),true);for(const nombre of [5,{},undefined,'x'.repeat(61)])assert.equal(va('create',{estado:{},nombre}),false);assert.equal(va('delete'),false);});
 test('rk: nadie crea otros documentos',()=>{const v={p:{p1:fila()}},D=new Map([['devices/u1',{key:'k',pid:'p1'}]]);for(const [d,ok] of [['todo',true],['fotos',true],['otro',false]])assert.equal(permite(D,yo,'create','rk/'+d,v),ok);});
+
+test('votos: sin cuenta, uno por sesión y pregunta; quien tiene perfil vota con el suyo',()=>{
+  const D=new Map([['devices/u1',{pid:'P1',key:'k'}],['votos/22',{o0:5}]]),v={o0:6},vota=(uid,quien,nuevo=v,d=D)=>permite(d,{uid},'update','votos/22',nuevo,{[`votos/22/quien/${quien}`]:{}});
+  assert.equal(vota('x','i-x'),true);assert.equal(vota('x','i-otro'),false,'con la sesión de otro');assert.equal(vota('x','i-x',{o0:7}),false,'de dos en dos');
+  assert.equal(vota('x','i-x',v,new Map([...D,['votos/22/quien/i-x',{}]])),false,'dos veces');
+  assert.equal(permite(D,{uid:'x'},'create','votos/7',{o1:1},{'votos/7/quien/i-x':{}}),true);
+  assert.equal(vota('u1','P1'),true);assert.equal(vota('u1','i-u1'),false,'con perfil, no como invitado');
+});

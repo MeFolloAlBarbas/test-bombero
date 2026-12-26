@@ -1294,7 +1294,7 @@ function ponNuevo(d){if(!d)return false;const t=JSON.stringify({p:PID,...d});if(
 // Al crear la cuenta. Si no llega a la primera, se repite al volver a abrir la web (el servidor lo da solo a quien aún no ha respondido nada).
 async function estrenoDia(){if(!PID||lsGet('estreno')!==PID)return;for(let i=0;i<20&&!FS?.bound;i++)await new Promise(r=>setTimeout(r,250));
   const hoy=madrid().key,resp=Object.fromEntries(Object.entries(S.daily[hoy]||{}).map(([h,e])=>[h,e.a]));   // lo que respondió antes de tener cuenta
-  try{const r=await diaApi('/estreno',{dia:lsGet('inv-dia')||hoy,resp});lsSet('estreno','');lsSet('inv-dia','');if(ponNuevo(r.nuevo))alResolver();for(const h in resp){const e=S.daily[hoy]?.[h];if(resp[h]!=null&&e?.id!=null)votar(e.id,resp[h])}/* sin cuenta no se vota: cuentan al crearla */traeDuelo().then(d=>d?.trae(true)).catch(()=>{})}catch(e){}}
+  try{const r=await diaApi('/estreno',{dia:lsGet('inv-dia')||hoy,resp});lsSet('estreno','');lsSet('inv-dia','');if(ponNuevo(r.nuevo))alResolver();/* lo respondido sin cuenta ya votó entonces */traeDuelo().then(d=>d?.trae(true)).catch(()=>{})}catch(e){}}
 // Tiene cuenta y nunca ha respondido ninguna: hoy le salen las de bienvenida (Pedro, 26/12). Se pide antes que lo de hoy, para que no se vean primero las de todos.
 const sinEstrenar=()=>!!PID&&!Object.keys(S.daily).length&&!suNuevo();
 // Antes se lee su perfil: en un dispositivo nuevo, lo que ya respondió aún no ha bajado.
@@ -3583,10 +3583,10 @@ async function readmitir(pid){
 }
 // ===== porcentajes de respuesta de todos =====
 async function votar(qid,o){
-  if(!FS||!PID)return;const {fs,db}=FS;
-  try{const b=fs.writeBatch(db);b.set(fs.doc(db,'votos',String(qid),'quien',PID),{});b.set(fs.doc(db,'votos',String(qid)),{['o'+o]:fs.increment(1)},{merge:true});await b.commit()}catch(e){}
+  const yo=PID||(FS&&invitado()?'i-'+FS.uid:'');if(!FS||!yo)return;const {fs,db}=FS;   // sin cuenta también se vota (Pedro, 27/12): uno por sesión anónima
+  try{const b=fs.writeBatch(db);b.set(fs.doc(db,'votos',String(qid),'quien',yo),{});b.set(fs.doc(db,'votos',String(qid)),{['o'+o]:fs.increment(1)},{merge:true});await b.commit()}catch(e){}
 }
-// mia: lo que ha respondido quien mira. Sin cuenta su voto no llega a la nube, y sin contarlo aquí acertaba y veía un 0 % en la correcta (Pedro, 24/12).
+// mia: lo que ha respondido quien mira. Si su voto no ha llegado a la nube, sin contarlo aquí acertaba y veía un 0 % en la correcta (Pedro, 24/12).
 async function votosEn(els,qid,mia=Object.values(S.daily).flatMap(d=>Object.values(d||{})).find(e=>e?.id==qid)?.a){
   if(!els.length)return;let v={};const est=byId(qid)?.est;
   try{if(FS){const sn=await FS.fs.getDoc(FS.fs.doc(FS.db,'votos',String(qid)));if(sn.exists())v={...sn.data()}}}catch(e){if(!est)return}
