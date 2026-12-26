@@ -1078,6 +1078,8 @@ header .tabs a[href="#perfil"]:has(.aro)::before,header .tabs a[href="#perfil"][
 #app:has(#ops) .enun{font-weight:400;font-size:21px;line-height:1.4;letter-spacing:-.01em}@media(min-width:1000px){#app:has(#ops) .enun{font-size:25px;line-height:1.32}}
 #ops .op .ol{width:31px;height:31px;border-radius:50%;background:none;font:600 15px/1 var(--bt);color:var(--mut)}#ops .op.okc .ol{background:var(--okt);color:var(--okb)}#ops .op.koc .ol{background:var(--kot);color:var(--kob)}
 #app:has(#ops) #nav .btn{min-height:48px;padding:0 28px;border-radius:24px;font:500 17px var(--bt);text-transform:none;letter-spacing:0;box-shadow:none}#app:has(#ops) #nav .btn.sec{border:1px solid var(--line);color:var(--ink);font-size:16px}
+/* Ya respondida, «Siguiente» se queda a la vista abajo, como en Test. Medio segundo sin tocarse: sale donde estaba el dedo, y un segundo toque se saltaría la explicación */
+#app:has(#ops) #nav:has(.btn:not(.sec)){position:sticky;bottom:var(--barra,0px);z-index:4;margin:0;padding:18px 0 12px;background:linear-gradient(transparent,var(--bg) 40%);pointer-events:none}#app:has(#ops) #nav .btn:not(.sec){pointer-events:auto;animation:navS .5s}@keyframes navS{from{opacity:0;pointer-events:none}50%{opacity:1}to{pointer-events:none}}
 /* Portada de Hoy: la frase grande y fina y el botón en píldora, como Empezar de Test */
 .start>p{font:400 22px/1.3 var(--bt);letter-spacing:-.01em}.start>p b{font-weight:600}
 .start .go.go2{width:min(100%,300px);min-height:52px;padding:0 28px;border-radius:26px;font:500 18px var(--bt);letter-spacing:0;text-transform:none;background:var(--nvac);box-shadow:none}.start .go.go2:hover{transform:none;box-shadow:none;filter:brightness(1.08)}.start .go.go2::before,.start .go.go2::after{display:none}
@@ -3403,13 +3405,16 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-te]'
   finally{b.ariaBusy='false'}});
 
 // La intervención de las 20:00 (24/12): cuatro decisiones con dibujos en vez de una pregunta. La pantalla, en intervencion.js.
+// Sin cuenta, las decisiones tomadas se quedan aquí: si se sale a medias, sigue donde iba y no puede cambiarlas.
+async function ivSuelta(dia,id,o){let g={};try{g=JSON.parse(lsGet('iv-inv'))||{}}catch(e){}
+  const nueva=o!=null,a=[...(g.dia===dia&&g.id===id?g.a:[]),...(nueva?[o]:[])],r=await diaApi('/suelta',{dia,id,a,nueva});lsSet('iv-inv',JSON.stringify({dia,id,a}));return r}
 async function intervencion(q){const r=run,{k,h}=r.ctx,sigue=()=>run===r;let antes=null,ent=null;app.innerHTML=esq('Cargando la intervención…');
   try{const m=await import('./intervencion.js?v='+APPV);if(!sigue())return;
-    await m.abrir({app,esc,q,sigue,aviso,pinta:paint,blanco:()=>answer(null),api:d=>diaApi('/paso',{dia:k,hora:h,id:q.id,...d}),
+    await m.abrir({app,esc,q,sigue,aviso,pinta:paint,blanco:()=>answer(null),api:d=>invitado()?ivSuelta(k,q.id,d.o):diaApi('/paso',{dia:k,hora:h,id:q.id,...d}),
       guarda:(e,sol)=>{SOLUCIONES.poner({[q.id]:sol});Object.assign(q,sol);if((S.daily[k]||{})[h])return;antes=cartasHay()?miNivel():null;ent=e;S.daily[k]=Object.assign({},S.daily[k],{[h]:e});record(q,e.a===q.c);save();flushCloud()},
       ya:x=>{SOLUCIONES.poner({[q.id]:x.sol});Object.assign(q,x.sol);S.daily[k]=Object.assign({},S.daily[k],{[h]:x.e});save();aviso('Ya la respondiste en otro dispositivo');go('dia-'+k)},
       resultado:ok=>{setTimeout(()=>{if(!sigue())return;if(ent)subeNivel(antes,document.getElementById('itvR'));fiesta(k)},300);return `<p class="res" id="itvR" role="status" style="color:var(${ok?'--okt':'--kot'});margin-bottom:14px">${ok?'+1 neta':'−0,33 netas'}</p>${q.porque}`},
-      acaba:()=>pending()?'Siguiente pregunta':'Continuar',sale:()=>location.hash==='#inicio'||!location.hash||location.hash==='#hoy'?home():go('inicio')})}
+      acaba:()=>pending()?'Siguiente pregunta':invitado()?'Ver resultado':'Continuar',sale:()=>location.hash==='#inicio'||!location.hash||location.hash==='#hoy'?home():go('inicio')})}
   catch(e){console.error(e);if(sigue()){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir. Comprueba tu conexión.</p><button type="button" class="go">Volver a intentarlo</button>';app.querySelector('.go').onclick=()=>intervencion(q)}}}
 function show(){
   window.scrollTo(0,0);

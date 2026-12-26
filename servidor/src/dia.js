@@ -51,6 +51,14 @@ async function escenas(db, id, ns) {
   return new Map(await Promise.all(r.map(async x => [x.n, await abre(x.j)])));
 }
 
+// Lo que se manda tras cada decisión. A: las tomadas; n: la que se acaba de contestar, si hay.
+async function decision(db, id, T, A, n) {
+  const s = A.length, r = {}, E = await escenas(db, id, [...(n != null ? [4 * n + 1 + A[n]] : []), ...(s < 4 ? [4 * s] : [])]);
+  if (n != null) { const { c, x, y, f } = T[n]; r.hecha = { o: A[n], c, x, y, f, dib: E.get(4 * n + 1 + A[n]) }; }
+  if (s < 4) r.sig = { n: s, a: T[s].a, o: T[s].o, dib: E.get(4 * s) };
+  return { ...r, bien: A.map((a, i) => a === T[i].c) };
+}
+
 // persona: solo la pone widget.js, que ya ha comprobado su llave; las demás peticiones pasan siempre por quien().
 export async function atenderDia(req, env, { fecha, hora, ahora, responder, persona }) {
   const Dia = globalThis.Dia;   // dia.js de la web, que carga index.js
@@ -64,6 +72,15 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder, pers
       return responder({ filas: L.map(({ neta, resp }) => ({ neta, resp })) });
     }
     let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > (ruta === '/historia' ? 300000 : 20000)) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
+    // La intervención de bienvenida, sin cuenta: no se guarda nada; el navegador manda las decisiones tomadas hasta ahora, y la última es la nueva.
+    if (req.method === 'POST' && ruta === '/suelta') {
+      const A = b.a;
+      if (!Array.isArray(A) || A.length > 4 || !A.every(o => [0, 1, 2].includes(o))) throw new Fallo(400, 'Datos no válidos.');
+      const q = (await sinCuentaHoy(db, fecha, hora)).nuevo?.banco.find(q => q.id === b.id);
+      if (b.dia !== fecha || !q?.iv) throw new Fallo(409, 'Esta pregunta ha cambiado. Vuelve a abrirla.');
+      const r = await decision(db, q.id, (await escenas(db, q.id, [16])).get(16), A, b.nueva && A.length ? A.length - 1 : null);
+      return responder({ ...r, ...(A.length === 4 && { e: { id: q.id, a: r.bien.every(Boolean) ? 0 : 1, t: ahora }, sol: sol(q) }) });
+    }
     const y = persona || await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora), pid = y.pid;
     if ((req.method === 'POST' ? b.opo : url.searchParams.get('opo')) === 'bcm') return responder(await atenderHoyBcm(ruta, req.method, b, env, y, { fecha, hora, ahora }));
     // Cuántos aciertan y fallan cada pregunta de una semana, sin decir quién. Las de hoy, solo al administrador: dirían cuál es la buena.
@@ -178,12 +195,8 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder, pers
           await db.prepare('INSERT INTO dia_resp (pid, dia, hora, id, a, esc, t) VALUES (?1, ?2, ?3, ?4, ?5, 0, ?6) ON CONFLICT DO NOTHING').bind(pid, fecha, h, q.id, mal ? 1 : 0, ahora).run();
           r.e = entrada(await mia(h)); r.sol = sol(q);
         }
-        const { c, x, y, f } = T[b.n]; r.hecha = { o: A[b.n], c, x, y, f };
       }
-      const s = A.length, E = await escenas(db, q.id, [...(r.hecha ? [4 * b.n + 1 + r.hecha.o] : []), ...(s < 4 ? [4 * s] : [])]);
-      if (r.hecha) r.hecha.dib = E.get(4 * b.n + 1 + r.hecha.o);
-      if (s < 4) r.sig = { n: s, a: T[s].a, o: T[s].o, dib: E.get(4 * s) };
-      return responder({ ...r, bien: A.map((a, i) => a === T[i].c) });
+      return responder({ ...r, ...await decision(db, q.id, T, A, o !== null ? b.n : null) });
     }
 
     // Escudo o 50/50 en una hora de hoy aún sin responder. Uno por hora; quedan los ganados en la tirada menos los gastados.

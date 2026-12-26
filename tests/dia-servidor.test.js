@@ -150,7 +150,7 @@ test('sin cuenta: las de bienvenida ya abiertas, con su solución; al crear la c
 
 test('intervención de las 20:00: paso a paso, un fallo la cierra y la solución solo sale al contestar',async()=>{
   const {gzipSync}=await import('node:zlib'),z=x=>gzipSync(JSON.stringify(x)).toString('base64'),A20=Date.UTC(2026,11,16,19,30),id=800001;   // 20:30 en Madrid
-  sq.prepare('INSERT INTO preguntas VALUES (?,?)').run(id,JSON.stringify({id,t:'ACS',iv:1,fuera:'intervención',q:'I',o:['bien','mal'],c:0,porque:'LISTA',f:'F'}));
+  sq.prepare('INSERT OR REPLACE INTO preguntas VALUES (?,?)').run(id,JSON.stringify({id,t:'ACS',iv:1,fuera:'intervención',q:'I',o:['bien','mal'],c:0,porque:'LISTA',f:'F'}));
   sq.prepare('UPDATE plan SET ids = ? WHERE fecha = ?').run(JSON.stringify([13,14,15,16,17,18,19,20,21,22,23,id]),HOY);
   for(let n=0;n<16;n++)sq.prepare('INSERT INTO escenas VALUES (?,?,?)').run(id,n,z({v:'0 0 1 1',s:'E'+n}));
   sq.prepare('INSERT INTO escenas VALUES (?,16,?)').run(id,z([1,0,2,1].map((c,n)=>({a:'A'+n,o:['a','b','c'],c,x:['X0','X1','X2'],y:'Y'+n,f:'F'+n}))));
@@ -168,4 +168,10 @@ test('intervención de las 20:00: paso a paso, un fallo la cierra y la solución
   assert.equal((await pide(5,'',null,{ahora:A20})).e[20].a,1);
   for(const [n,o] of [[1,0],[2,2],[3,1]])r=await paso(5,{n,o});assert.equal(r.e.a,1);assert.deepEqual(r.bien,[false,true,true,true]);
   assert.equal((await pide(1,'/responder',{dia:HOY,hora:20,o:null},{ahora:A20})).e.a,null,'en blanco, sin empezar');
-  assert.equal((await paso(1,{})).ya,true);});
+  assert.equal((await paso(1,{})).ya,true);
+  // De bienvenida y sin cuenta: igual, sin guardar nada. Antes de las 20:00, no.
+  const suelta=async(a,nueva,{t=A20,est=200,...m}={})=>{const s=await srv.fetch(new Request('https://x/dia/suelta',{method:'POST',body:JSON.stringify({dia:HOY,id,a,nueva,...m})}),env,{},()=>t);assert.equal(s.status,est);return s.json()},hay=()=>sq.prepare('SELECT (SELECT COUNT(*) FROM dia_pasos)+(SELECT COUNT(*) FROM dia_resp) n').get().n,habia=hay();
+  await suelta([],false,{t:AHORA,est:409});await suelta([3],true,{est:400});await suelta([0,0,0,0,0],true,{est:400});await suelta([],false,{est:409,id:1});await suelta([],false,{est:409,dia:AYER});
+  r=await suelta([],false);assert.deepEqual([r.sig.n,r.sig.dib.s,'c' in r.sig,'hecha' in r],[0,'E0',false,false]);
+  r=await suelta([0],true);assert.deepEqual([r.hecha.c,r.hecha.dib.s,r.sig.n,r.bien,'e' in r],[1,'E1',1,[false],false]);
+  r=await suelta([0,0,2,1],true);assert.deepEqual([r.e.a,r.sol.c,r.sig],[1,0,undefined]);assert.equal((await suelta([1,0,2,1],false)).e.a,0,'recargada al acabar, el resultado');assert.equal(hay(),habia);});
