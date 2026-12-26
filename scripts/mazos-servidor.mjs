@@ -19,7 +19,7 @@ export async function generar(origen,destino,{indice=['indice','indice-bcm'].fil
     if(a.cards.length!==ficha.tarjetas)throw new Error(`«${nombre}»: ${a.cards.length} tarjetas, pero el índice dice ${ficha.tarjetas}.`);
     oficiales.push({sk:a.sourceKey,nombre,ids:a.cards.map(c=>c.sourceCardId)});if(!elegidos.includes(nombre))continue;   // de todos, los ids: Monkey sabe así qué tarjetas son antiguas
     salen.push(await publicar(a,nombre,ficha));}
-  console.log('IMAGENES MALAS '+malas.length+'\n'+malas.join('\n'));{const x=todas.get('1305634574886756');console.log('GIF',JSON.stringify((x.c.frontHtml+x.c.backHtml).match(/<img[^>]*>/gi)?.map(t=>t.slice(0,300))),x.m.map(m=>[m.name,m.mime,m.blob.size]));}process.exit(3);   // DIAGNOSTICO
+  console.log('IMAGENES MALAS '+malas.length+'\n'+malas.join('\n'));{const x=todas.get('1305634574886756');console.log('GIF',JSON.stringify((x.c.frontHtml+x.c.backHtml).match(/<img[^>]*>/gi)?.map(t=>t.replace(/ (alt|title)=("[^"]*"|'[^']*')/g,'').slice(0,300))),x.m.map(m=>[m.name,m.mime,m.blob.size]));}process.exit(3);   // DIAGNOSTICO
   pon('mazos.json',salen);pon('oficiales.json',oficiales);
   // Demo (Pedro, 18/12): un mazo aparte con las tarjetas de temario/mazos/demo.json, que puede probar cualquiera. Se monta como un .apkg más,
   // con fecha y mazo fijos para que su clave no cambie al volver a publicar; al subir su versión cambia la clave y Monkey cambia la demo entera.
