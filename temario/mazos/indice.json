@@ -31,7 +31,7 @@
   "tipo": "principal",
   "tarjetas": 359,
   "actualizado": "2026-12-26",
-  "version": "1.9",
+  "version": "1.10",
   "cambios": "cambios/Técnicas de Intervención α.json",
   "id": "1796064099521"
  },
@@ -282,8 +282,8 @@
   "mazo": "Proyecto α::Extensión de Riesgo NRBQ α",
   "tipo": "extension",
   "tarjetas": 136,
-  "actualizado": "2026-12-25",
-  "version": "1.3",
+  "actualizado": "2026-12-26",
+  "version": "1.4",
   "cambios": "cambios/Extensión de Riesgo NRBQ α.json",
   "id": "1796064099751"
  },
@@ -342,7 +342,7 @@
   "tipo": "principal",
   "tarjetas": 492,
   "actualizado": "2026-12-26",
-  "version": "1.21",
+  "version": "1.22",
   "cambios": "cambios/ACS α.json",
   "id": "1795449766302"
  },
@@ -533,8 +533,8 @@
   "mazo": "Proyecto α::Estatuto del Empleado Público I α",
   "tipo": "principal",
   "tarjetas": 165,
-  "actualizado": "2026-12-25",
-  "version": "1.9",
+  "actualizado": "2026-12-26",
+  "version": "1.10",
   "cambios": "cambios/Estatuto del Empleado Público I α.json",
   "id": "1796064099301"
  },
@@ -737,8 +737,8 @@
   "mazo": "Proyecto α::Extensión de Urgencias α",
   "tipo": "extension",
   "tarjetas": 14,
-  "actualizado": "2026-12-25",
-  "version": "1.3",
+  "actualizado": "2026-12-26",
+  "version": "1.4",
   "cambios": "cambios/Extensión de Urgencias α.json",
   "id": "1796064099871"
  },
