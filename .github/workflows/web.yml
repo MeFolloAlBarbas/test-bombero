@@ -19,6 +19,7 @@ jobs:
       - name: Preparar
         run: |
           sh scripts/version.sh
+          node scripts/version-contenido.mjs
           rsync -a --exclude-from=- ./ _web/ <<'X'
           .git*
           .github

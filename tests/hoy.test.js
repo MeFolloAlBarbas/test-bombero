@@ -57,3 +57,8 @@ test('de dos repasos de la misma nota se cuenta uno, el que sale; el otro espera
 test('las nuevas de la misma nota sí se cuentan todas, y empezar una no esconde el repaso de su hermana',()=>{
   const cards=[{id:'a',noteId:'n',deckId:'d',phase:'new'},{id:'b',noteId:'n',deckId:'d',phase:'new'},{id:'c',noteId:'m',deckId:'d',phase:'review',dueDay:HOY,nominalInterval:16},{id:'e',noteId:'m',deckId:'d',phase:'review',dueDay:'2027-01-01',introducedDay:HOY,lastAnsweredAt:Date.parse(HOY+'T12:00:00Z'),nominalInterval:1}];
   assert.deepEqual(cargar({decks:[{id:'d'}],cards,settings:{...ajustes,globalNewLimit:null}}).contar(),{new:2,learning:0,review:1});});
+for(const [nombre,extra] of [['límite fijo',{}],['plan',{loadPlan:{v:3,modo:'vez',orden:[],fuera:['x']}}]])
+  test(`con el recuento compartido, cada mazo enseña lo mismo que contado solo (${nombre})`,()=>{
+    const decks=[{id:'a'},{id:'b'},{id:'x'}],cards=[...nuevas(['a',30],['b',10],['x',20]),...repasos(5).map(c=>({...c,deckId:'b'}))],h=cargar({cards,decks,settings:{...ajustes,globalNewLimit:20,...extra}}),ya=h.recuento();
+    for(const ids of [['a'],['b'],['x'],['a','b'],['nada']])assert.deepEqual(h.cuentas(new Set(ids),null,ya),h.contar(ids),ids.join());
+    assert.equal(h.cuentas(new Set(['b']),null,ya).review,5);});

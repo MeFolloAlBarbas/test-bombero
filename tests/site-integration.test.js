@@ -136,10 +136,17 @@ test('las versiones de aplicación, archivo de versión y caché del Service Wor
 test('al publicar, la versión nueva llega a todos los archivos',{skip:process.platform==='win32'&&'usa sh y sed'},async()=>{
   const {execFileSync}=await import('node:child_process'),os=await import('node:os'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'version-'));
   fs.cpSync(path.join(root,'scripts'),path.join(tmp,'scripts'),{recursive:true});fs.cpSync(path.join(root,'monkey'),path.join(tmp,'monkey'),{recursive:true});
-  for(const f of fs.readdirSync(root))if(/\.(html|js|txt)$/.test(f))fs.copyFileSync(path.join(root,f),path.join(tmp,f));
+  for(const f of fs.readdirSync(root))if(/\.(html|js|css|txt)$/.test(f))fs.copyFileSync(path.join(root,f),path.join(tmp,f));
   execFileSync('sh',[path.join(tmp,'scripts/version.sh'),'123']);assert.equal(fs.readFileSync(path.join(tmp,'version.txt'),'utf8').trim(),'123');let n=0;
   for(const f of [...fs.readdirSync(tmp),...fs.readdirSync(path.join(tmp,'monkey')).map(x=>'monkey/'+x)])if(/\.(html|js)$/.test(f)){const t=fs.readFileSync(path.join(tmp,f),'utf8');assert.doesNotMatch(t,/\.js\?v=1['"]/,f+' se queda con la versión del repo');n+=t.split('?v=123').length-1;}
-  assert.ok(n>60,'archivos con versión: '+n);fs.rmSync(tmp,{recursive:true});});
+  assert.ok(n>60,'archivos con versión: '+n);
+  // La huella por contenido: igual si nada cambia, y al tocar un archivo cambia la suya y la de quien lo carga, y ninguna más.
+  const pon=()=>{execFileSync(process.execPath,[path.join(tmp,'scripts/version-contenido.mjs'),tmp]);const H={};for(const f of [...fs.readdirSync(tmp),...fs.readdirSync(path.join(tmp,'monkey')).map(x=>'monkey/'+x)])if(/\.(html|js)$/.test(f))for(const m of fs.readFileSync(path.join(tmp,f),'utf8').matchAll(/([a-z0-9-]+\.(?:js|css))\?v=(\w+)/g)){assert.equal(H[m[1]]??=m[2],m[2],`${m[1]}, con dos huellas`);assert.notEqual(m[2],'123',`${f}: ${m[1]} sin huella`)}return H};
+  const cambia=(f,x)=>{fs.appendFileSync(path.join(tmp,f),x);execFileSync('sh',[path.join(tmp,'scripts/version.sh'),'123'])},H1=pon();fs.cpSync(path.join(root,'monkey'),path.join(tmp,'monkey'),{recursive:true});for(const f of fs.readdirSync(root))if(/\.(html|js|css)$/.test(f))fs.copyFileSync(path.join(root,f),path.join(tmp,f));
+  cambia('index.html','<!-- otra -->');assert.deepEqual(pon(),H1,'solo la portada: nadie vuelve a bajar nada más');
+  fs.cpSync(path.join(root,'monkey'),path.join(tmp,'monkey'),{recursive:true});for(const f of fs.readdirSync(root))if(/\.(html|js|css)$/.test(f))fs.copyFileSync(path.join(root,f),path.join(tmp,f));
+  cambia('monkey/territorio-app.css','/* */');const H2=pon();assert.deepEqual(Object.keys(H1).filter(k=>H1[k]!==H2[k]),['territorio-app.js'],'su CSS hereda la versión del programa');
+  fs.rmSync(tmp,{recursive:true});});
 test('todos los recursos precargados por el Service Worker existen en el paquete',()=>{
   const sw=read('firebase-messaging-sw.js');
   const match=sw.match(/const APP_FILES = \[([\s\S]*?)\];/);

@@ -95,10 +95,18 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false }) {
 
   // ----- Los números. Iguales en la biblioteca y al estudiar (2/12): azul = nuevas que tocan hoy; rojo = en aprendizaje que vencen hoy (incluidas las de
   // 15 min); verde = repasos que vencen hoy o atrasados. ids: los mazos que se cuentan. filtro(c): solo esas tarjetas. -----
-  function cuentas(ids, filtro) {
-    const day = hoy(), rest = descanso() && !ampliada(), out = { new: 0, learning: 0, review: 0 }, tz = cache.settings.timezone, pd = mazosDelPlan(), hermanas = hermanasQueEsperan(day);
-    for (const c of cache.cards) {
-      if (!ids.has(c.deckId) || c.conflict || filtro && !filtro(c)) continue;
+  // recuento(): lo que es igual para todos los mazos, hecho una vez. Al contar muchos seguidos se pide uno y se pasa a cada cuenta: si no, cada fila
+  // de la biblioteca volvía a recorrer toda la colección (26/12). Vale solo mientras se pinta: al responder, las tarjetas cambian en su sitio.
+  function recuento() {
+    const day = hoy(), rest = descanso() && !ampliada(), pd = mazosDelPlan(), porMazo = new Map();
+    for (const c of cache.cards) { const L = porMazo.get(c.deckId); if (L) L.push(c); else porMazo.set(c.deckId, [c]); }
+    const lim = rest ? null : ajustes(day).globalNewLimit;
+    return { day, rest, pd, porMazo, hermanas: hermanasQueEsperan(day), parte: lim == null ? null : cupo(day) != null ? parteDelCupo(day, lim, pd) : parteDelLimite(day, lim) };
+  }
+  function cuentas(ids, filtro, { day, rest, pd, porMazo, hermanas, parte } = recuento()) {
+    const out = { new: 0, learning: 0, review: 0 }, tz = cache.settings.timezone;
+    for (const id of ids) for (const c of porMazo.get(id) || []) {
+      if (c.conflict || filtro && !filtro(c)) continue;
       const k = classifyCard(c, day); if (!k) continue;
       if (k === 'new') { if (!rest && (!pd || pd.has(c.deckId))) out.new++; continue; }
       // Las de pasos cortos (10-15 min) cuentan por el día de su vencimiento aunque no tengan dueDay (las importadas de Anki
@@ -106,28 +114,29 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false }) {
       const due = c.dueKind === 'short' ? (c.dueAt ? localDayKey(c.dueAt, tz) : c.dueDay || day) : c.dueDay;
       if (due && due <= day && !espera(c) && !hermanas.has(c.id)) out[k]++;
     }
-    const lim = ajustes(day).globalNewLimit;
-    if (lim != null && !rest) out.new = cupo(day) != null ? parteDelCupo(ids, day, lim, pd, out.new) : parteDelLimite(ids, day, lim, out.new);
+    if (parte) out.new = parte(ids, out.new);
     return out;
   }
   // Con plan, el cupo de hoy es de toda la colección: cada mazo enseña su parte, en proporción a sus nuevas.
   // (8/12) Se usa un «pozo» estable: nuevas que quedan + las ya empezadas hoy. Así, al estudiar una azul y convertirla en roja, el contador baja de
   // una en una en vez de quedarse clavado por el redondeo proporcional.
-  function parteDelCupo(ids, day, lim, pd, quedan) {
+  function parteDelCupo(day, lim, pd) {
     const total = Math.ceil(lim * jornada(day)), entra = c => !pd || pd.has(c.deckId), intro = cache.cards.filter(c => empezada(c, day)), introAll = intro.filter(entra).length;
     let all = 0; for (const c of cache.cards) if (c.phase === 'new' && classifyCard(c, day) && entra(c)) all++;
-    const pozo = all + introAll, aqui = intro.filter(c => ids.has(c.deckId) && entra(c)).length, parte = pozo ? Math.round(total * (quedan + aqui) / pozo) : 0;
-    return Math.max(0, Math.min(quedan, parte - aqui, total - intro.length));   // si otros mazos han gastado el cupo, aquí ya no salen (17/12)
+    const pozo = all + introAll;
+    return (ids, quedan) => {
+      const aqui = intro.filter(c => ids.has(c.deckId) && entra(c)).length, parte = pozo ? Math.round(total * (quedan + aqui) / pozo) : 0;
+      return Math.max(0, Math.min(quedan, parte - aqui, total - intro.length));   // si otros mazos han gastado el cupo, aquí ya no salen (17/12)
+    };
   }
   // Límite fijo: también es de toda la colección; cada mazo enseña la misma parte que le toca al estudiar.
-  function parteDelLimite(ids, day, lim, quedan) {
+  function parteDelLimite(day, lim) {
     const f = jornada(day), hay = new Map(), hechas = new Map(), mas = (m, id) => m.set(id, (m.get(id) || 0) + 1);
     for (const c of cache.cards) { const ya = empezada(c, day); if (ya) mas(hechas, c.deckId); if (ya || !c.conflict && classifyCard(c, day) === 'new') mas(hay, c.deckId); }
     const limites = Object.fromEntries(cache.decks.map(d => [d.id, limiteDeMazo(d)]).filter(x => x[1] != null).map(([id, v]) => [id, Math.ceil(v * f)]));
     const partes = partesNuevas({ hay, total: Math.ceil(lim * f), orden: arbol.enOrden(), limites });
-    let n = 0; for (const id of ids) n += Math.max(0, (partes.get(id) || 0) - (hechas.get(id) || 0));
-    return Math.min(quedan, n);
+    return (ids, quedan) => { let n = 0; for (const id of ids) n += Math.max(0, (partes.get(id) || 0) - (hechas.get(id) || 0)); return Math.min(quedan, n); };
   }
 
-  return { hoy, plan, descanso, empezada, empezadasHoy, cupo, empiezaEl, cupoLleno, limiteDeMazo, limiteFijo, todasLasNuevas, mazos, mazosDelPlan, ajustes, esperan, espera, noEsperar, hermanas: () => hermanasQueEsperan(hoy()), planDeHoy, repartirNuevas, cuentas, azules: ids => cuentas(ids).new };
+  return { hoy, plan, descanso, empezada, empezadasHoy, cupo, empiezaEl, cupoLleno, limiteDeMazo, limiteFijo, todasLasNuevas, mazos, mazosDelPlan, ajustes, esperan, espera, noEsperar, hermanas: () => hermanasQueEsperan(hoy()), planDeHoy, repartirNuevas, recuento, cuentas, azules: ids => cuentas(ids).new };
 }
