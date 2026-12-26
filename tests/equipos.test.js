@@ -21,9 +21,10 @@ test('se crea, se entra con el código, caben tres y cada uno está en uno solo;
   const a=(await pide(1,'/crear',{})).equipo;assert.match(a.codigo,/^[A-Z2-9]{7}$/);assert.equal((await pide(1,'/crear',{})).equipo.codigo,a.codigo,'pulsar dos veces no hace dos equipos');
   await pide(2,'/unirse',{c:'AAAAAAA'},404);await pide(2,'/unirse',{c:"' OR 1"},404);
   assert.deepEqual(nombres(await pide(2,'/unirse',{c:a.codigo})),['N1','N2']);await pide(2,'/unirse',{c:a.codigo});
-  const b=(await pide(4,'/crear',{})).equipo;await pide(4,'/unirse',{c:a.codigo},409);
+  const v=(await pide(4,'/crear',{})).equipo;assert.deepEqual(nombres(await pide(4,'/unirse',{c:a.codigo})),['N1','N2','N4'],'solo en el suyo, pasa al del enlace');await pide(0,'/ver?c='+v.codigo,null,404);await pide(4,'/salir',{});
+  const b=(await pide(4,'/crear',{})).equipo;await pide(1,'/unirse',{c:b.codigo},409);assert.equal((await pide(1,'')).equipo.codigo,a.codigo,'con alguien dentro, no');
   const L=await Promise.allSettled([pide(3,'/unirse',{c:a.codigo}),pide(5,'/unirse',{c:a.codigo})]);assert.equal(L.filter(x=>x.status==='fulfilled').length,1,'dos a la vez en el último hueco: entra uno');
-  assert.equal(sq.prepare('SELECT COUNT(*) n FROM open_equipos WHERE codigo=?').get(a.codigo).n,3);assert.notEqual(a.codigo,b.codigo);
+  assert.equal(sq.prepare('SELECT COUNT(*) n FROM open_equipos WHERE codigo=?').get(a.codigo).n,3);assert.notEqual(a.codigo,b.codigo);await pide(4,'/unirse',{c:a.codigo},409);assert.equal((await pide(4,'')).equipo.codigo,b.codigo,'si el otro está lleno, se queda en el suyo');
   assert.equal(sq.prepare("SELECT COUNT(*) n FROM open_apuntados WHERE fecha='2027-01-30'").get().n,4);});
 test('el enlace enseña sin cuenta los nombres y nada más; al salir queda el hueco y, vacío, el equipo desaparece',async()=>{
   const {codigo}=(await pide(1,'')).equipo,v=await pide(0,'/ver?c='+codigo);assert.equal(v.gente.length,3);assert.deepEqual(Object.keys(v.gente[0]).sort(),['nombre','pid']);
