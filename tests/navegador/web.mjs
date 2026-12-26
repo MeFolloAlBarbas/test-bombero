@@ -119,7 +119,7 @@ class Dispositivo{
   datos(){return this.g.evaluate(async pid=>{const o=await new Promise(r=>{const q=indexedDB.open('monkey_user_'+pid);q.onsuccess=()=>r(q.result);}),g=s=>new Promise(r=>{const q=o.transaction(s).objectStore(s).getAll();q.onsuccess=()=>r(q.result);}),c=await g('cards'),n=await g('notes'),re=await g('reviews');o.close();
     return {estudiadas:c.filter(x=>x.lastAnsweredAt&&!x.deletedAt)/* las de la papelera no cuentan: el otro dispositivo ya puede haberla vaciado */.map(x=>[x.id,x.phase,x.dueDay,x.lastAnsweredAt].join()).sort(),respuestas:re.length,textos:n.map(x=>JSON.stringify(x.fields)).join()};},this.pid);}
 }
-// En GitHub la tanda va repartida en siete trabajos a la vez (PARTE=1 a 7; .github/workflows/pruebas.yml); sin PARTE, todo seguido.
+// En GitHub la tanda va repartida en ocho trabajos a la vez (PARTE=1 a 8; .github/workflows/pruebas.yml); sin PARTE, todo seguido.
 // Un paso nuevo va en la parte de los que necesita: entre partes no se comparte nada, salvo «pc» recién entrado.
 const PARTE=process.env.PARTE;let toca=true;
 const parte=async n=>{toca=!PARTE||PARTE===String(n);if(PARTE&&toca&&n>1){pc=await Dispositivo.abre('ordenador',{width:1280,height:800});assert.equal(await pc.entra('1111'),'');}};
@@ -755,6 +755,7 @@ await paso('la carta se mueve y brilla sola, sigue al dedo y a la inclinación d
   await g.evaluate(()=>{document.querySelector('[data-carta="2"]').click()});await g.click('#kdC');await g.waitForTimeout(200);assert.equal(await g.locator('dialog.kd').count(),0);sinErrores();await g.context().close();});
 // Dos dispositivos en la nube de Cloudflare (22/12): se deja el ordenador con una tarjeta en pantalla, se responde en el móvil sin cerrarlo y
 // se vuelve. La tarjeta del ordenador tiene que haber cambiado antes de enseñar su respuesta, y sin avisos raros.
+await parte(5);   // aquí y no en la 6, que era de las más largas: así tardan todas parecido
 await paso('se pasa del ordenador al móvil y se vuelve sin repetir la tarjeta',async()=>{const envios=[],nube2=(ruta,datos)=>{if(ruta==='/envio'){envios.push({dev:datos.dev,e:datos.e});return {ok:true};}
     if(ruta.startsWith('/cambios')){const v=+(/v=(\d+)/.exec(ruta)?.[1]||0);return {hay:true,v:envios.length,envios:envios.slice(v),foto:false};}return {ok:true};};
   const abre=async(n,v)=>{const d=await Dispositivo.abre(n,v);await d.g.exposeFunction('__nube2',nube2);assert.equal(await d.entra('6161','Dora Dos'),'');await d.g.evaluate(()=>{window.MonkeyNube=(r,d)=>window.__nube2(r,d);});await d.monkey();await d.importa();await d.g.waitForTimeout(1500);return d;};
@@ -948,6 +949,7 @@ await paso('cualquiera manda una sugerencia desde la portada, y sin red no pierd
   if(process.env.CAPTURA){await g.evaluate(()=>{document.documentElement.dataset.theme='light'});await foto('claro');await g.click('#bSug');await foto('hoja-claro');await g.click('.sus-x');await g.setViewportSize({width:1366,height:768});await g.waitForTimeout(400);await foto('pc');}
   sinErrores();await g.context().close();}});
 // Un mazo que junta dos temas (24/12): «Separar» los deja cada uno en el suyo, con lo de hoy detrás. Del 17/12 al 24/12 se cortaba a la mitad.
+await parte(8);
 await paso('separar un mazo que junta temas: uno por tema, y la lista de hoy sigue saliendo',async()=>{const d=await Dispositivo.abre('separar',{width:1280,height:800}),{g}=d;
   await g.route(/monkey\/main\.js/,async r=>{const x=await r.fetch();return r.fulfill({response:x,body:await x.text()+'\nwindow.__cache=cache;'});});
   await g.route('**/indice.json*',r=>r.fulfill({json:[['900001','Tema uno α',1],['900002','Tema dos α',2]].map(([id,mazo,n])=>({id,mazo,tema:'Bloque II - Tema '+n}))}));
