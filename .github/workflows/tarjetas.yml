@@ -1,0 +1,28 @@
+name: Tarjetas (rama de trabajo)
+# Solo vive en la rama notas-26b-taller; no va a main. Pedro, 26/12, 14:39: «sí».
+# Cambia esos mazos, comprueba todos con el importador de Monkey y los vuelve a cifrar en el repo privado, en la rama notas-26-mazos. La clave no sale de aquí.
+on: { push: { branches: [notas-26b-taller], paths: ['.github/tarjetas/parche.cms'] } }
+permissions: { contents: read }
+jobs:
+  cerrar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: MeFolloAlBarbas/test-bombero-datos, ref: notas-26-mazos, token: '${{ secrets.DATOS_TOKEN }}', path: .datos, sparse-checkout: mazos }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - env: { MAZOS_CLAVE: '${{ secrets.MAZOS_CLAVE }}' }
+        run: |
+          set -e; S=.github/tarjetas; T="$RUNNER_TEMP"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:MAZOS_CLAVE -in $S/taller.key.enc -out "$T/k"
+          openssl cms -decrypt -inform DER -binary -in $S/parche.cms -inkey "$T/k" -recip $S/taller.pem -out "$T/p.json"
+          sh scripts/temario.sh mazos "$T/mazos"
+          python3 $S/mete.py "$T/mazos" "$T/p.json"
+          node scripts/mazos-servidor.mjs "$T/mazos" "$T/publico" | grep -Ff $S/mazos.txt
+          while IFS= read -r n; do sh scripts/temario.sh mazo "$T/mazos/$n.apkg"; done < $S/mazos.txt
+      - working-directory: .datos
+        run: |
+          git add mazos; git diff --cached --stat
+          git -c user.name=tarjetas -c user.email=tarjetas@users.noreply.github.com commit -qm "Mazos cifrados corregidos"; git push -q
