@@ -38,3 +38,18 @@ test('el toque de una racha avisa a los móviles de quien diga el servidor, y si
   mandados = []; respuesta = { modo: 2, avisos: [{ para: ['p2', 'p9'], title: 'Marta va contigo en dúo', body: 'Completo' }] }; assert.deepEqual(await pide('/api/equipo/buscar'), { modo: 2 }, 'a quién se avisa no llega a la web');
   assert.deepEqual(mandados.map(m => [m.token, m.data.title]), [['t1', 'Marta va contigo en dúo'], ['t2', 'Marta va contigo en dúo']]); assert.match(mandados[0].data.link, /#equipo$/);
 });
+
+test('un Chulito avisa una vez a quien lo recibe, con los datos del propio Chulito, y nunca de noche', async t => {
+  const req = createRequire(new URL('../functions/index.js', import.meta.url)), pon = (m, exports) => { const id = req.resolve(m); req.cache[id] = { id, filename: id, loaded: true, exports }; };
+  const DIA = Date.parse('2026-12-28T11:00:00Z'), id = 'a'.repeat(20), C = { [id]: { to: 'p2', from: 'p1', fromName: 'Javi', t: DIA, usado: false } }, mandados = [];
+  pon('firebase-admin/app', { getApps: () => [1], initializeApp() {} });
+  pon('firebase-admin/firestore', { getFirestore: () => ({ collection: c => ({ doc: i => i, where: (_, __, v) => ({ get: async () => ({ docs: c === 'tokens' && v === 'p2' ? [{ id: 't1', data: () => ({ pid: 'p2' }) }] : [] }) }) }), runTransaction: f => f({ get: async i => ({ data: () => C[i] }), update: (i, x) => Object.assign(C[i], x) }) }) });
+  pon('firebase-admin/messaging', { getMessaging: () => ({ sendEach: async L => { mandados.push(...L); return { successCount: L.length }; } }) });
+  delete req.cache[req.resolve('./index.js')]; const { api } = req('./index.js'); t.mock.timers.enable({ apis: ['Date'], now: DIA });
+  const pide = async b => { const res = { status() { return this; }, set() {}, json(o) { this.fin(o); } }, hecho = new Promise(r => res.fin = r); await (api.run || api)({ method: 'POST', originalUrl: '/api/chulito', headers: {}, rawBody: Buffer.from(JSON.stringify(b)) }, res); return (await hecho).avisados; };
+  assert.equal(await pide({ id }), 1); assert.equal(mandados[0].data.title, 'Javi te ha lanzado un Chulito'); assert.equal(mandados[0].data.body, 'Tu próxima pregunta tendrá 4 opciones');
+  assert.equal(await pide({ id }), 0, 'una sola vez');
+  for (const x of [{ usado: true }, { t: DIA - 6e5 }]) { Object.assign(C[id], { avisado: false, usado: false, t: DIA }, x); assert.equal(await pide({ id }), 0); }
+  assert.equal(await pide({ id: 'b'.repeat(20) }), 0, 'inventado'); assert.equal(await pide({ id: '../tokens' }), 0);
+  const NOCHE = Date.parse('2026-12-28T22:30:00Z'); t.mock.timers.setTime(NOCHE); Object.assign(C[id], { avisado: false, usado: false, t: NOCHE }); assert.equal(await pide({ id }), 0, 'de noche, no'); assert.equal(mandados.length, 1);
+});

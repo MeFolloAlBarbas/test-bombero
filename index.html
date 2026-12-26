@@ -2091,15 +2091,16 @@ async function elegirVictima(){
     if(comCount().chu<1){ov.remove();return}
     vl.querySelectorAll('button').forEach(z=>z.disabled=true);
     try{
-      const {fs,db}=FS,lim=fs.doc(db,'chulimite',x.pid+'_'+madrid().key);
+      const {fs,db}=FS,lim=fs.doc(db,'chulimite',x.pid+'_'+madrid().key),s=fs.doc(fs.collection(db,'sabotajes'));
       const ok=await fs.runTransaction(db,async tr=>{
         const d=await tr.get(lim),n=d.exists()?d.data().n:0;
         if(n>=2)return false;
-        const s=fs.doc(fs.collection(db,'sabotajes'));tr.set(lim,{n:n+1,u:s.id});   // u: el Chulito que gasta ese hueco (lo exigen las reglas)
+        tr.set(lim,{n:n+1,u:s.id});   // u: el Chulito que gasta ese hueco (lo exigen las reglas)
         tr.set(s,{to:x.pid,from:PID,fromName:NAME.slice(0,30),toName:x.n.slice(0,30),dia:madrid().key,t:Date.now(),usado:false,visto:false});
         return true;
       });
       if(!ok){vl.querySelectorAll('button').forEach(z=>z.disabled=false);b.disabled=true;b.textContent=x.n+' · ya ha recibido 2 hoy';return}
+      fetch('/api/chulito',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:s.id}),keepalive:true}).catch(()=>{});   // el aviso a su móvil (functions/index.js); si falla, lo ve al entrar
       gastar('chu-'+Date.now(),'chu');
       ov.querySelector('.vbox').innerHTML=`${Ascii.ficha('chulito',190,60,10)}<h3></h3><button class="btn" id="vok">Vale</button>`;
       ov.querySelector('.vbox h3').textContent='Chulito lanzado a '+x.n;Ascii.vuela(ov.querySelector('.asc'),'chulito',170,60);
