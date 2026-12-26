@@ -19,7 +19,7 @@ const SOLUCION=['c','que','porque','ojo','rec','ta','fallo'],sinSol=q=>Object.fr
 const DATOS={hoy:'2026-12-16',plan:{'2026-12-16':['q1','q2','q3','q4']},banco:[...[1,2,3,4].map(n=>sinSol(pregunta(n))),{...pregunta(22),te:['Art. 22',1]}]};   // la 22, de bienvenida, ya salió otro día
 // n: cuentas nuevas con las 12 de bienvenida (aquí, q21 a q32) y la hora que es para ellas.
 const DIA={r:{},n:{},caido:false,pide(ruta,b,yo){const dia=DATOS.hoy;if(ruta==='/gancho')return {q:{...pregunta(50),te:['Art. 50',1,1]}};if(ruta==='/invitado'){const ids=Array.from({length:12},(_,i)=>9+i<=DIA.hora?'q'+(21+i):null);return {hoy:dia,nuevo:{dia,ids,banco:ids.filter(Boolean).map(x=>({...pregunta(+x.slice(1)),te:['Art. '+x.slice(1),1,1],est:[84,14,2,1131]}))}};}const mio=DIA.r[yo]||={},q=h=>pregunta(h-8+(DIA.n[yo]?20:0)),nuevo=()=>{const ids=Array.from({length:12},(_,i)=>9+i<=DIA.n[yo]?'q'+(21+i):null);return {dia,ids,banco:ids.filter(Boolean).map(x=>sinSol(pregunta(+x.slice(1))))}};
-  if(ruta==='/estreno'){DIA.estreno=b;if(!DIA.n[yo]&&!Object.keys(mio).length){DIA.n[yo]=DIA.hora;if(b.dia===dia)for(const h in b.resp)mio[h]={id:q(+h).id,a:b.resp[h],t:Date.now()};}return {nuevo:nuevo()};}
+  if(ruta==='/estreno'){DIA.estreno=b;if(!DIA.hora)return {nuevo:null};/* las de siempre, en los pasos que no van de las de bienvenida */if(!DIA.n[yo]&&!Object.keys(mio).length){DIA.n[yo]=DIA.hora;if(b.dia===dia)for(const h in b.resp)mio[h]={id:q(+h).id,a:b.resp[h],t:Date.now()};}return {nuevo:nuevo()};}
   if(ruta==='')return {...(DIA.n[yo]&&{nuevo:nuevo()}),hoy:dia,e:mio,sol:Object.fromEntries(Object.values(mio).map(e=>[e.id,solDe(pregunta(+e.id.slice(1)))])),tach:{}};
   if(ruta==='/tirada')return {dia,r:'none'};if(ruta==='/traspaso')return {ok:true};if(ruta==='/historia')return {ok:true};if(ruta.startsWith('/mias'))return {hasta:dia,c:0,banco:[]};if(ruta==='/comodin')return {status:403,json:{error:'No te quedan comodines de ese tipo.'}};
   if(ruta==='/responder'){if(b.dia!==dia)return {status:409,json:{error:'Este día ya ha terminado.'}};const p=q(b.hora);if(mio[b.hora])return {ya:true,e:mio[b.hora],sol:solDe(p)};
@@ -135,7 +135,7 @@ await paso('cuenta nueva: la primera pregunta ya es la de bienvenida, también a
   const d=await Dispositivo.abre('nueva',{width:390,height:844},{hora:'2026-12-16T10:30:00+01:00'}),{g}=d,ve=n=>g.waitForFunction(n=>document.querySelector('#app').innerText.includes(`inventada ${n}?`),n),foto=async n=>{if(process.env.CAPTURA)await g.screenshot({path:`${process.env.CAPTURA}.nueva-${n}.png`});};
   const comenzar=async()=>{await d.limpia();const b=g.locator('#app button',{hasText:/comenzar/i}).first();if(await b.count())await b.click();};
   await g.waitForSelector('#gIn');await g.waitForTimeout(600);await g.click('#gIn');await g.waitForSelector('#gOut');await g.fill('#nm','Nora Nueva');await g.click('#nb');await g.waitForSelector('#nb',{state:'detached'});await g.waitForTimeout(600);await foto('entra');
-  const yo=Object.keys(DIA.n)[0];
+  const yo=await g.evaluate(()=>localStorage.getItem('bm-test-v1-pid'));
   // La cuenta ya estaba hecha y no respondió ninguna: al entrar otro día, también las de bienvenida.
   delete DIA.n[yo];await g.evaluate(()=>localStorage.removeItem('bm-test-v1-nuevo'));await g.reload();await g.waitForTimeout(1500);assert.ok(DIA.n[yo]);
   await comenzar();await ve(21);await foto('pregunta');await g.click('#ops .op[data-o="0"]');await g.waitForSelector('#nx');assert.match(await d.texto('#after'),/\+1 neta/);
