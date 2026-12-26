@@ -5,7 +5,7 @@ export function crear({ api, aviso, esc, leer, guardar, contexto }) {
   // {id: {t, ref, ctx, texto, env}} · env: ya está en el servidor · texto vacío: quitada, falta decírselo
   let N = leer() || {}, va = null;
   const pon = () => { guardar(N); pinta(); }, vivas = () => Object.entries(N).filter(([, n]) => n.texto).sort((a, b) => b[1].t - a[1].t);
-  const pinta = () => { for (const b of document.querySelectorAll('[data-nota]')) { const si = !!N[b.dataset.nota]?.texto; if (b.classList.contains('on') !== si) b.classList.toggle('on', si); } const c = document.getElementById('pfNotas'); if (c) c.textContent = cuantas(); };
+  const pinta = () => { for (const b of document.querySelectorAll('.nt-lapiz[data-nota]')) { const si = !!N[b.dataset.nota]?.texto; if (b.classList.contains('on') !== si) b.classList.toggle('on', si); } const c = document.getElementById('pfNotas'); if (c) c.textContent = cuantas(); };
   const cuantas = () => { const n = vivas().length; return n ? `Mis notas · ${n}` : 'Mis notas'; };
   // Envía lo que falte y trae lo del otro dispositivo. Lo ya enviado que el servidor no devuelve está hecho: se va.
   function envia() {
@@ -45,8 +45,8 @@ export function crear({ api, aviso, esc, leer, guardar, contexto }) {
     d.querySelector('[data-w]').onclick = () => { d.close(); abre('w:' + Date.now(), { ref: 'La web', ctx: location.hash }); }; d.querySelector('[data-c]').onclick = () => d.close();
     const k = d.querySelector('[data-k]'); if (k) k.onclick = async () => { try { await navigator.clipboard.writeText(L.map(([id, n]) => `[${id}] ${n.ref}\n${n.ctx ? n.ctx + '\n' : ''}→ ${n.texto}`).join('\n\n')); aviso('Copiadas', true); } catch { aviso('El navegador no ha dejado copiar.'); } };
   }
-  // En captura: el botón va dentro de desplegables y de Monkey, que tienen su propio clic.
-  document.addEventListener('click', e => { const b = e.target.closest?.('[data-nota]'); if (!b) return; e.preventDefault(); e.stopPropagation(); abre(b.dataset.nota, contexto(b.dataset.nota)); }, true);
+  // En captura: el botón va dentro de desplegables y de Monkey, que tienen su propio clic. Solo el lápiz: los botones de nota de Territorio también llevan data-nota.
+  document.addEventListener('click', e => { const b = e.target.closest?.('.nt-lapiz[data-nota]'); if (!b) return; e.preventDefault(); e.stopPropagation(); abre(b.dataset.nota, contexto(b.dataset.nota)); }, true);
   addEventListener('online', luego); luego(); pinta();
   return { lista, cuantas, trae: luego, tiene: id => !!N[id]?.texto };
 }
