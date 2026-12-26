@@ -65,17 +65,19 @@ export function crear(h){
   // ----- Datos
   // shortcut: quien entra se ve al abrir la pantalla o al volver a ella, no al instante; con avisos, cuando el Open sea por equipos.
   async function trae(){const v=++vez,{modo:n,equipo}=await h.api('');if(!aqui()||v!==vez)return;h.guardar('mod',{pid:h.pid(),n});const c=h.leer('eq-c');
-    if(equipo){if(c&&c.c!==equipo.codigo)h.aviso('Ya estás en otro equipo. Para entrar en el del enlace, sal antes de este.');h.guardar('eq-c',null);return ponEquipo(equipo)}
-    codigo='';G=[];modo='';recuerda();
+    const solo=equipo&&c&&c.c!==equipo.codigo&&equipo.gente.length<2;   // solo en el suyo: puede pasar al del enlace
+    if(equipo&&!solo){if(c&&c.c!==equipo.codigo)h.aviso('Ya estás en otro equipo. Para entrar en el del enlace, sal antes de este.');h.guardar('eq-c',null);return ponEquipo(equipo)}
+    codigo='';G=[];modo='';if(!solo)recuerda();
     if(!c)return pinta('crear');
     await invitacion(c.c);if(c.va&&modo==='invita')unirse()}
   function ponEquipo(e,nuevos){const v=h.leer('eq'),antes=v?.pid===h.pid()&&v.codigo===e.codigo&&v.gente;
     nuevos??=antes?e.gente.map((x,i)=>antes.some(y=>y.pid===x.pid)?-1:i).filter(i=>i>=0):[];const igual=!nuevos.length&&modo==='equipo'&&codigo===e.codigo&&P.length===(e.n===2?2:3)&&JSON.stringify(G)===JSON.stringify(e.gente);
     if(igual&&$('.eq-s'))return;codigo=e.codigo;G=e.gente;talla(e.n);pinta('equipo',nuevos);recuerda()}   // si no ha cambiado nada, no se repinta
   async function invitacion(c){try{const r=await h.publico('/ver?c='+c);if(!aqui())return;if(r.gente.length>=r.n)throw Object.assign(new Error('Ese equipo ya está completo.'),{estado:404});codigo=c;G=r.gente;talla(r.n);pinta('invita')}
-    catch(e){if(e.estado!==404||!aqui())throw e;h.aviso(e.message);h.guardar('eq-c',null);pinta('crear')}}
+    catch(e){if(e.estado!==404||!aqui())throw e;h.aviso(e.message);ahoraNo()}}
+  function ahoraNo(){h.guardar('eq-c',null);if(h.sesion())trae().catch(e=>h.aviso(e.message));else pinta('crear')}
   async function abrir(){const c=h.leer('eq-c'),v=h.leer('eq');document.body.classList.add('eq-on');
-    if(h.sesion()&&v?.pid===h.pid()){codigo=v.codigo;G=v.gente;talla(v.n);pinta('equipo')}else{G=[];codigo='';pinta(c?'espera':'crear')}   // con lo último que se vio, sin esperar a la red
+    if(h.sesion()&&v?.pid===h.pid()&&!(c&&c.c!==v.codigo&&v.gente.length<2)){codigo=v.codigo;G=v.gente;talla(v.n);pinta('equipo')}else{G=[];codigo='';pinta(c?'espera':'crear')}   // con lo último que se vio, sin esperar a la red
     try{if(h.sesion())await trae();else if(c)await invitacion(c.c)}
     catch(e){if(!aqui())return;h.aviso(e.message);if(modo==='espera'||modo==='')pinta('fallo')}
     h.fotos().then(()=>{if(aqui()&&!ocupado&&G.length)caras()},()=>{})}
@@ -98,10 +100,10 @@ export function crear(h){
   function pinta(m,nuevos=[]){modo=m;const n=G.length,falta=quieto()?[]:nuevos;const lleno=n===P.length;fundido=m==='equipo'&&lleno&&!falta.length;tm.forEach(clearTimeout);tm=[];ocupado=!!falta.length;
     const [a,b]=titulo(),v=m==='espera'||m==='crear'?'':m==='equipo'&&lleno?'<a class="eq-v" href="#open">Ver el Open</a>':`<button type="button" class="eq-v">${{invita:h.sesion()?'Unirme':'Unirme con Google',equipo:'Invitar por WhatsApp',fallo:'Reintentar'}[m]}</button>`;
     const p={crear:'Open gratis, sábado 30 de enero.',invita:'Open gratis, sábado 30 de enero. Un examen como el de Bombero Especialista de Madrid: 95 preguntas en 95 minutos, desde casa.<small>Por la noche, tu equipo verá lo que has marcado.</small>',equipo:lleno?'Sábado 30 de enero, de 10:00 a 20:00.':''}[m]||'';
-    const w=m==='equipo'&&!lleno?'<button type="button" class="eq-w">Copiar enlace</button>':m==='invita'&&!h.sesion()?'<a class="eq-w" href="#inicio">Probar antes unas preguntas</a>':'';
+    const w=m==='equipo'&&!lleno?'<button type="button" class="eq-w">Copiar enlace</button>':m!=='invita'?'':h.sesion()?'<button type="button" class="eq-w" data-no>Ahora no</button>':'<a class="eq-w" href="#inicio">Probar antes unas preguntas</a>';
     app.innerHTML=`<style>${CSS}${LISO}</style><section class="eq liso" aria-label="Equipo para el Open"><div class="eq-e"><div class="eq-c"><a href="#inicio" aria-label="Volver">${FLECHA}</a>${m==='equipo'?'<button type="button" data-salir>Salir del equipo</button>':''}</div>
       <h1><span>${a} </span><span>${b}</span></h1><div class="eq-g">${m==='crear'?h.modos():`<div>${circulo(falta)}</div>`}</div><div class="eq-b">${p?`<p>${p}</p>`:''}${v}${w}${m==='fallo'||m==='espera'?'':`<div class="eq-2">${m==='equipo'&&n<3?`<button type="button" class="eq-w eq-re" data-pasa>${P===DUO?'Pasar a trío':'Pasar a dúo'}</button>`:''}<button type="button" class="eq-w eq-re" data-re>Cómo funciona</button></div>`}</div></div><div class="eq-f" aria-hidden="true"></div><canvas aria-hidden="true"></canvas></section>`;
-    const e=app.querySelector('.eq'),pon=(s,f)=>{const x=$(s);if(x)x.onclick=f};e.onpointermove=mueve;e.onpointerleave=e.onpointerup=suelta;pon('button.eq-v',principal);pon('button.eq-w:not(.eq-re)',copia);pon('[data-re]',h.reglas);pon('[data-pasa]',()=>manda('/modo',{n:P===DUO?3:2}));app.querySelectorAll('.eq .mod button').forEach(b=>b.onclick=()=>h.sesion()?manda('/modo',{n:+b.dataset.n}):(document.body.classList.remove('eq-on'),h.entrar()));pon('[data-salir]',salir);atiende();
+    const e=app.querySelector('.eq'),pon=(s,f)=>{const x=$(s);if(x)x.onclick=f};e.onpointermove=mueve;e.onpointerleave=e.onpointerup=suelta;pon('button.eq-v',principal);pon('button.eq-w:not(.eq-re)',copia);pon('[data-no]',ahoraNo);pon('[data-re]',h.reglas);pon('[data-pasa]',()=>manda('/modo',{n:P===DUO?3:2}));app.querySelectorAll('.eq .mod button').forEach(b=>b.onclick=()=>h.sesion()?manda('/modo',{n:+b.dataset.n}):(document.body.classList.remove('eq-on'),h.entrar()));pon('[data-salir]',salir);atiende();
     falta.forEach((i,k)=>luego(120+k*620,()=>entra(i,k===falta.length-1)))}
   // La cara en su sitio: la foto, casi entera y con las esquinas rellenas con ella misma difuminada (llenando la porción se perdían los lados), o, si no tiene, su inicial sobre el color de esa porción.
   function cara(x,i,z=1){const {f,ini}=h.cara(x.pid,x.nombre),[cx,cy,l]=P[i].c,s=l*z,q=`x="${cx-s/2}" y="${cy-s/2}" width="${s}" height="${s}"`;const m=s*.7,o=m*.06,k=(v,e)=>`x="${cx-v/2+e}" y="${cy-v/2+e}" width="${v-2*e}" height="${v-2*e}"`;
