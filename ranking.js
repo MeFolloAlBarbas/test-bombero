@@ -3,7 +3,7 @@
 // Se carga en index.html como script normal (deja globalThis.Ranking) y en las pruebas con import. Usa globalThis.Dia.
 //
 // docs: [{id, n: nombre, w: {lunes: semana}}] · semana: {neta, resp, ok, ans?, des?} · una semana se nombra por su lunes (AAAA-MM-DD).
-// ans: {idPregunta: código de Dia.codigo} · des: el desempate {pts, mejor, fallos, aciertos, ini, fin}.
+// ans: {idPregunta: código de Dia.codigo}, solo en el dispositivo de cada uno · fin: ya ha respondido la última del sábado · des: el desempate {pts, mejor, fallos, aciertos, ini, fin}.
 (function (root) {
   'use strict';
   const { parse, keyOf, dow, lunes, horas, abre, idDeHora } = root.Dia, DIA = 864e5;
@@ -21,6 +21,7 @@
     const o = { neta: numero(s.neta, TOPE), resp: Math.max(0, numero(s.resp, TOPE)) };
     if (typeof s.ok === 'number') o.ok = Math.max(0, numero(s.ok, TOPE));
     if (s.ans) o.ans = Object.fromEntries(Object.entries(objeto(s.ans)).filter(([, v]) => typeof v === 'string' && /^(o|b|x\d?)$/.test(v)));
+    if (s.fin === true) o.fin = true;
     if (s.des) { const d = objeto(s.des); o.des = { fin: d.fin === true }; for (const k of ['pts', 'mejor', 'fallos', 'aciertos', 'ini']) o.des[k] = numero(d[k], 1e13); }
     return o;
   }
@@ -114,10 +115,12 @@
     }
 
     // ----- Qué viaja a la nube -----
-    // Historial: la semana actual y la anterior, completas (las usa el resumen); las más antiguas, solo el resultado, sin respuestas.
+    // Historial: la semana actual y la anterior, con todo menos las respuestas.
+    // Sin qué ha respondido en cada pregunta (26/12): con los fallos de los demás se sabía la buena de hoy.
+    const sinAns = ({ ans, ...v }) => v;
     function recortar(w) {
       const desde = suma(actual(), -7), o = {};
-      for (const k in w || {}) { const v = w[k]; if (v) o[k] = k >= desde ? v : { neta: v.neta, resp: v.resp, ok: v.ok, ...(v.des ? { des: v.des } : {}) }; }
+      for (const k in w || {}) { const v = w[k]; if (v) o[k] = k >= desde ? sinAns(v) : { neta: v.neta, resp: v.resp, ok: v.ok, ...(v.des ? { des: v.des } : {}) }; }
       return o;
     }
     // Las netas de una semana quedan congeladas al terminar: así las rayas no saltan de una persona a otra cuando otro móvil sube
@@ -125,7 +128,7 @@
     // campos: [[ruta, valor]] para actualizar el documento; nuevo: el documento entero, si aún no existe.
     function envio(id, nombre, w, c) {   // c: su carta de prestigio (cartas.js), si la hay
       const n = ahora(), cur = actual(), ant = suma(cur, -7), abiertas = {};
-      for (const k in w || {}) if (k >= cur && w[k] && !w[k].falta) abiertas[k] = w[k];
+      for (const k in w || {}) if (k >= cur && w[k] && !w[k].falta) abiertas[k] = { ...sinAns(w[k]), ...(ultima(w[k], k) && { fin: true }) };
       const des = n.key === cur && n.hour < 9 && w && w[ant] && w[ant].des, vale = !!(des && des.fin);
       return {
         campos: [[['p', id, 'nombre'], nombre], ...(c ? [[['p', id, 'c'], c]] : []), ...Object.keys(abiertas).map(k => [['p', id, 'weeks', k], abiertas[k]]), ...(vale ? [[['p', id, 'weeks', ant, 'des'], des]] : [])],
@@ -143,9 +146,9 @@
     // El lunes, desde las 8:58 ya no da tiempo a terminarlo.
     const daTiempo = () => { const n = ahora(); return !(dow(n.key) === 1 && n.hour === 8 && n.min >= 58); };
     // ¿Ha terminado su semana? Pasado el sábado, sí; el mismo sábado, cuando ha respondido la última pregunta.
-    function terminada(r, m) {
-      const sab = suma(m, 5); if (ahora().key > sab) return true;
-      const L = ids(sab); if (!L) return false;
+    const terminada = (r, m) => ahora().key > suma(m, 5) || r.fin === true || ultima(r, m);
+    function ultima(r, m) {   // por ans: la fila de este dispositivo y las que aún manda una web sin actualizar
+      const L = ids(suma(m, 5)); if (!L) return false;
       const id = idDeHora(L, horas(L).at(-1));
       return id != null && !!r.ans && id in r.ans;
     }

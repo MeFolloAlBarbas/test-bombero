@@ -2,7 +2,8 @@
 // Sin sesión de Firebase: el widget se inventa una llave en el móvil y la manda en X-Widget. Aquí solo se guarda su huella. Para unirla a un perfil,
 // el widget enseña un código (el principio de esa huella) y su dueño lo escribe en Perfil, con su sesión. Solo pueden unirlo los de maz_duenos.
 import { atenderDia, BIENVENIDA } from './dia.js';
-import { Fallo, quien, FIRESTORE } from './persona.js';
+import { Fallo, quien } from './persona.js';
+import { semana } from './semana.js';
 import '../../ranking.js';
 import '../../cartas.js';
 const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // sin I, L, O, 0 ni 1: se confunden al copiarlas
@@ -17,18 +18,6 @@ const limpio = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const texto = s => String(s || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 // El mismo orden de opciones que ve en la web (barajaFija en index.html, con la clave de start()).
 const baraja = (a, s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); a = a.slice(); for (let i = a.length - 1; i > 0; i--) { h = Math.imul(h ^ h >>> 15, 2246822507) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-
-// El ranking, que lee cualquiera (rk/todo). Un minuto en memoria. Si no llega, el widget sigue sin él.
-let rk = { t: 0, docs: [] };
-const valor = v => !v ? undefined : 'mapValue' in v ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, valor(x)])) : 'integerValue' in v ? +v.integerValue : 'doubleValue' in v ? v.doubleValue : v.stringValue;
-async function ranking(m, ahora, trae) {
-  if (rk.m !== m || Math.abs(ahora - rk.t) > 6e4) {
-    const r = await trae(FIRESTORE + 'rk/todo'); if (!r.ok) throw new Error('rk ' + r.status);
-    const P = (await r.json()).fields?.p?.mapValue?.fields || {};
-    rk = { m, t: ahora, docs: Object.entries(P).map(([id, v]) => { const f = v.mapValue?.fields || {}, { ans, ...s } = valor(f.weeks?.mapValue?.fields?.[m]) || {}; return { id, n: valor(f.nombre) || 'Participante', c: valor(f.c) || '', w: s.resp ? { [m]: s } : {} }; }) };
-  }
-  return rk.docs;
-}
 
 export async function atenderWidget(req, env, { fecha, hora, ahora, madrid, responder, trae = fetch }) {
   const { Dia, Ranking, Cartas } = globalThis, db = env.DB;
@@ -101,7 +90,7 @@ export async function atenderWidget(req, env, { fecha, hora, ahora, madrid, resp
 
     // Su sitio en el ranking y los que tiene al lado. Su fila sale de aquí, para que cuente lo que acaba de responder.
     try {
-      const R = Ranking.crear({ ahora: () => ({ key: fecha, hour: hora }), ids: () => undefined }), docs = await ranking(lunes, ahora, trae);
+      const R = Ranking.crear({ ahora: () => ({ key: fecha, hour: hora }), ids: () => undefined }), { docs } = await semana(db, lunes, fecha, ahora, trae);
       const F = R.filas(R.conMiFila(docs, lunes, { id: pid, n: docs.find(d => d.id === pid)?.n || 'Tú', semana: Ranking.semanas({ daily }, byId)[lunes] }), lunes), i = F.findIndex(r => r.id === pid);
       if (i >= 0) { const de = Math.max(0, Math.min(i - 1, F.length - 3)), C = new Map(docs.map(d => [d.id, d.c])); sale.pos = F[i].pos; sale.rk = F.slice(de, de + 3).map(r => ({ p: r.pos, n: String(r.n).slice(0, 30), d: Math.round((r.id === pid ? r.neta : r.neta - F[i].neta) * 100) / 100, ...(r.id === pid && { yo: 1 }), k: Cartas.leer(C.get(r.id))?.p || 0 })); }
     } catch (e) { console.error(e); }

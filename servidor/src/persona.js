@@ -57,7 +57,7 @@ export async function quienDemo(req, env, yo, ahora) {
   return { uid, pid: sinCuenta(uid), invitado: true };
 }
 export const sinCuenta = uid => 'i-' + uid;
-// Semanas en las que esta persona tiene fila en el ranking (rk/todo, que lee cualquiera). Solo se pide su parte del documento.
+// Semanas en las que esta persona tiene fila en el ranking (rk/todo, que lee quien tiene perfil). Solo se pide su parte del documento.
 export async function semanasRk(pid, { token, check }) {
   const r = await fetch(FIRESTORE + 'rk/todo?mask.fieldPaths=' + encodeURIComponent('p.`' + pid.replace(/[`\\]/g, '\\$&') + '`.weeks'), { headers: { authorization: `Bearer ${token}`, ...(check ? { 'x-firebase-appcheck': check } : {}) } });
   if (!r.ok) throw new Fallo(503, 'No se puede leer el ranking ahora.');

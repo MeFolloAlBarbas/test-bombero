@@ -3,11 +3,12 @@
 import {permite,reloj} from '../reglas.js';
 reloj.cierre=Infinity;   // sus perfiles antiguos entran con PIN también después del cierre de verdad
 const CON_REGLAS=new Set(['perfiles','devices','copias','duenos','cuentas','charlas']);
+const LEER=new Set([...CON_REGLAS,'rk','ranking']);   // estas, solo al leer: las pruebas siembran filas de mucha gente
 const val=x=>x&&typeof x==='object'&&'__ts' in x?x.__ts:x;
 export function crearNube(){
   const D=new Map();let version=0,reloj=0,google=false;
   const fija=x=>Array.isArray(x)?x.map(fija):x&&typeof x==='object'?x.__srv?{__ts:reloj=Math.max(reloj+1,Date.now())}:Object.fromEntries(Object.entries(x).map(([k,v])=>[k,fija(v)])):x;
-  const exige=(uid,que,k,nuevo)=>{const p=k.split('/');if(p.length===2&&CON_REGLAS.has(p[0])&&!permite(D,{uid,google},que,k,nuevo))throw 'permission-denied';};
+  const exige=(uid,que,k,nuevo)=>{const p=k.split('/');if(p.length===2&&(que==='get'||que==='list'?LEER:CON_REGLAS).has(p[0])&&!permite(D,{uid,google},que,k,nuevo))throw 'permission-denied';};
   function aplica(uid,L){const M=new Map();const lee=k=>M.has(k)?M.get(k):D.get(k);
     for(const o of L){const antes=lee(o.k);let nuevo;
       if(o.t==='del'){exige(uid,'delete',o.k);M.set(o.k,undefined);continue;}

@@ -51,8 +51,7 @@ test('el historial conserva las semanas antiguas sin las respuestas y mantiene e
   });
   assert.deepEqual(Object.keys(out),['2026-11-16','2026-11-23','2026-11-30','2026-12-07'],'No se tira ninguna semana');
   assert.deepEqual(out['2026-11-23'],{neta:2,resp:3,ok:2,des:{fin:true,pts:5}},'La semana antigua conserva el desempate y pierde las respuestas');
-  assert.ok(out['2026-11-30'].ans,'La semana anterior se queda completa para el resumen');
-  assert.ok(out['2026-12-07'].ans,'La semana actual se queda completa');
+  assert.deepEqual(out['2026-12-07'],{neta:4,resp:5,ok:4},'ni la actual lleva las respuestas');
 });
 
 test('con las mismas netas manda el número de respuestas y no hay doble ganador',()=>{
@@ -164,6 +163,12 @@ test('el desempate se abre el sábado a las 20:00 y se cierra el lunes a las 9:0
   assert.equal(en('2026-12-07',8,57).daTiempo(),true);assert.equal(en('2026-12-07',8,58).daTiempo(),false);});
 test('el corte es el 70 % de las preguntas abiertas hasta ahora',()=>{
   assert.equal(en('2026-12-06').maximo(M),72);assert.ok(Math.abs(en('2026-12-06').corte(M)-50.4)<1e-9);assert.equal(en('2026-12-01',10).maximo(M),14);});
+test('lo que se manda no dice qué ha respondido cada uno, solo si ya ha acabado su semana',()=>{
+  const v=(ans)=>envio('2026-12-05',20,{[M]:{neta:1,resp:2,ok:1,ans}}).valor('p/pid1/weeks/'+M);
+  assert.deepEqual(v({1:'o',2:'x1'}),{neta:1,resp:2,ok:1});assert.deepEqual(v({[ULT]:'o'}),{neta:1,resp:2,ok:1,fin:true});
+  const f=(id,s)=>Ranking.fila(id,{nombre:id,weeks:{[M]:{neta:60,resp:70,...s}}}),R=en('2026-12-05',20);
+  assert.ok(R.empate([f('a',{fin:true}),f('b',{fin:true})],M,'a'));assert.equal(R.empate([f('a',{fin:true}),f('b',{})],M,'a'),null);
+  assert.ok(R.empate([f('a',{fin:true}),f('b',{ans:{[ULT]:'o'}})],M,'a'),'y con quien aún no ha actualizado la web');});
 test('desempatan quienes tienen las mismas netas y pasan el corte, cada grupo el suyo',()=>{
   const R=en('2026-12-06'),docs=gente(['a',65],['b',60],['c',60],['d',55],['e',55],['f',40],['g',40]);
   assert.equal(R.empate(docs,M,'a'),null);assert.equal(R.empate(docs,M,'f'),null,'no pasa el corte');assert.equal(R.empate(docs,M,'nadie'),null);
@@ -201,10 +206,13 @@ test('limpieza de semanas viejas: queda quien ganó, las rayas y la corona no ca
 
 test('reparar el ranking: un acierto apuntado como fallo vuelve a contar, y lo que falta sale del servidor',async()=>{
   const {repara}=await import('../scripts/ranking-repara.mjs'),byId=id=>({id,c:1}),des={pts:3};
-  assert.deepEqual(repara({neta:-.99,resp:3,ok:0,ans:{1:'x1',2:'x0',3:'x1'},des},[],byId),{neta:1.67,resp:3,ok:2,ans:{1:'o',2:'x0',3:'o'},des},'basta la opción que marcó');
-  assert.deepEqual(repara({neta:-.33,resp:3,ok:0,ans:{1:'x0'}},[{id:1,a:0},{id:2,a:1},{id:3,a:null,wa:2},{id:4,a:1}],byId),{neta:1.67,resp:4,ok:2,ans:{1:'x0',2:'o',3:'b',4:'o'}});
-  assert.equal(repara({neta:.67,resp:2,ok:1,ans:{1:'o',2:'x2'}},[{id:1,a:1},{id:2,a:2}],byId),null,'lo que está bien no se toca');
-  assert.equal(repara({neta:-.33,resp:1,ok:0,ans:{1:'x0'}},[],()=>undefined),null,'sin la solución no se inventa nada');
+  assert.deepEqual(repara({neta:-.99,resp:3,ok:0,ans:{1:'x1',2:'x0',3:'x1'},des},[],byId),{neta:1.67,resp:3,ok:2,des},'basta la opción que marcó');
+  assert.deepEqual(repara({neta:-.33,resp:3,ok:0,ans:{1:'x0'}},[{id:1,a:0},{id:2,a:1},{id:3,a:null,wa:2},{id:4,a:1}],byId),{neta:1.67,resp:4,ok:2});
+  const dos=[{id:1,a:1},{id:2,a:2}];assert.equal(repara({neta:.67,resp:2,ok:1},dos,byId),null,'lo que está bien no se toca');
+  assert.deepEqual(repara({neta:.67,resp:2,ok:1,ans:{1:'o',2:'x2'}},dos,byId),{neta:.67,resp:2,ok:1},'pero sin decir qué respondió');
+  assert.deepEqual(repara({neta:-.33,resp:1,ok:0,ans:{1:'x0'}},[],()=>undefined),{neta:-.33,resp:1,ok:0},'sin la solución no se inventa nada');
+  assert.equal(repara({neta:9,resp:9,ok:9},dos,byId),null,'si al servidor le faltan respuestas, los puntos no bajan');
+  assert.deepEqual(repara({neta:.67,resp:2,ok:1},dos,byId,true),{neta:.67,resp:2,ok:1,fin:true},'ya ha acabado su sábado');
 });
 
 test('los puntos del desempate de otra persona no pueden meter HTML en la pantalla', async () => {

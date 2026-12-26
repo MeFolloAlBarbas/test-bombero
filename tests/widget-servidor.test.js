@@ -14,10 +14,13 @@ const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b64=x
 async function sesion(uid,ahora){const t=b64(JSON.stringify({alg:'RS256',kid:'k1'}))+'.'+b64(JSON.stringify({aud:'test-bombero-7268b',iss:'https://securetoken.google.com/test-bombero-7268b',sub:uid,iat:ahora/1000-10,exp:ahora/1000+3600}));
   return t+'.'+b64(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',par.privateKey,new TextEncoder().encode(t))));}
 const FB={};for(const n of [1,2,3])FB[`devices/u${n}`]={pid:'p'+n,key:'k'+n},FB[`perfiles/k${n}`]={pid:'p'+n,nombre:'N'+n};
-const S=(neta,resp)=>({mapValue:{fields:{'2026-12-14':{mapValue:{fields:{neta:{doubleValue:neta},resp:{integerValue:String(resp)}}}}}}}),fila=(n,neta,resp,c)=>({mapValue:{fields:{nombre:{stringValue:n},c:{stringValue:c||''},weeks:S(neta,resp)}}});
+// Marta, 5 netas; Rubén, 0,34; Zoe, -0,99. «fuera» ya no está en el ranking. La correcta es siempre la 0.
+for(const [p,n,A] of [['x','Marta',[0,0,0,0,0,null]],['y','Rubén',[0,1,1]],['z','Zoe',[1,2,1]],['fuera','Expulsado',[0,0,0,0,0,0,0]]]){sq.prepare('INSERT INTO com_gente (uid,pid,nombre,t) VALUES (?,?,?,1)').run('u'+p,p,n);A.forEach((a,i)=>sq.prepare('INSERT INTO dia_resp (pid,dia,hora,id,a,t) VALUES (?,?,?,?,?,1)').run(p,'2026-12-14',9+i,1+i,a));}
+const fila=c=>({mapValue:{fields:{c:{stringValue:c||''}}}});
 let rkCae=false;
 globalThis.fetch=async u=>{u=String(u);if(u.includes('/jwk/'))return Response.json({keys:[jwk]});
-  if(u.endsWith('/documents/rk/todo'))return rkCae?new Response('',{status:500}):Response.json({fields:{p:{mapValue:{fields:{x:fila('Marta',5,6,'6.10.1.6.3'),y:fila('Rubén',0.5,2),z:fila('Zoe',-1,3)}}}}});
+  if(u.endsWith('/documents/rk/todo'))throw new Error('el servidor no puede leer el ranking sin sesión');
+  if(u.endsWith('/documents/rk/publico'))return rkCae?new Response('',{status:500}):Response.json({fields:{p:{mapValue:{fields:{x:fila('6.10.1.6.3'),y:fila(),z:fila(),p1:fila()}}}}});
   const d=FB[decodeURIComponent(u.split('/documents/')[1])];return d?Response.json({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{stringValue:v}]))}):new Response('',{status:404})};
 const K='k'.repeat(40),K2='z'.repeat(40);
 async function wid(ruta,datos,{k=K,ahora=AHORA,est=200}={}){const r=await srv.fetch(new Request('https://x/widget'+ruta,{method:datos?'POST':'GET',headers:{'x-widget':k},...(datos&&{body:JSON.stringify(datos)})}),env,{},()=>ahora),j=await r.json();assert.equal(r.status,est,JSON.stringify(j));return j;}
@@ -43,7 +46,7 @@ test('responder: una vez, con las reglas de la web, y vuelve el resultado',async
   await wid('/responder',{dia:HOY,hora:11,id:15,o:0},{est:403});await wid('/responder',{dia:HOY,hora:9,id:99,o:0},{est:409});await wid('/responder',{dia:HOY,hora:9,id:13,o:null},{est:400});
   sq.prepare('INSERT INTO dia_resp (pid,dia,hora,id,a,t) VALUES (?,?,?,?,?,?)').run('p9',HOY,9,13,1,1);
   const r=await wid('/responder',{dia:HOY,hora:9,id:13,o:0});assert.deepEqual([r.ult.c,r.ult.a,r.ult.pc,r.ult.por],[0,0,[50,50,0],'R13']);assert.equal(r.preg.hora,10,'y sale la siguiente pendiente');assert.equal(r.horas[0][1],'ok');
-  assert.deepEqual([r.pos,r.rk.map(x=>[x.p,x.n,x.d,x.yo,x.k])],[2,[[1,'Marta',4,undefined,6],[2,'Tú',1,1,0],[3,'Rubén',-0.5,undefined,0]]]);
+  assert.deepEqual([r.pos,r.rk.map(x=>[x.p,x.n,x.d,x.yo,x.k])],[2,[[1,'Marta',4,undefined,6],[2,'Tú',1,1,0],[3,'Rubén',-0.66,undefined,0]]]);
   const o=await wid('/responder',{dia:HOY,hora:9,id:13,o:1});assert.equal(o.ult.a,0,'vale la primera');
   const m=await wid('/responder',{dia:HOY,hora:10,id:14,o:2});assert.equal(m.preg,undefined);assert.equal(m.ult.a,2);assert.equal(m.pos,2);assert.equal(m.rk[1].d,0.67);});
 
@@ -51,6 +54,14 @@ test('la de las 20:00 con dibujos se hace en la web; por la noche, cuenta hasta 
   sq.prepare("INSERT INTO dia_resp (pid,dia,hora,id,a,t) SELECT 'p1',?,value,value+4,0,value FROM json_each('[11,12,13,14,15,16,17,18,19]')").run(HOY);
   const r=await wid('',null,{ahora:AHORA+10*H});assert.equal(r.preg.web,1);assert.equal(r.preg.o,undefined);assert.equal(r.sig,Date.UTC(2026,11,17,8));assert.deepEqual([r.prox.dia,r.prox.hora,r.prox.id],['2026-12-17',9,1]);});
 
-test('si el ranking no llega, lo demás sigue; quitarlo lo deja fuera al momento',async()=>{
-  rkCae=true;const r=await wid('',null,{ahora:AHORA+30*6e4+1});assert.equal(r.rk,undefined);assert.ok(r.horas);
+test('sin cuenta: los cinco primeros, sin nombres ni quién es quién; el resumen por preguntas, solo con sesión y sin las de hoy',async()=>{
+  const ve=async(r,n,ahora=AHORA)=>{const x=await srv.fetch(new Request('https://x/dia'+r,{headers:n?{authorization:'Bearer '+await sesion('u'+n,ahora)}:{}}),env,{},()=>ahora);return [x.status,await x.json()]};
+  const [,a]=await ve('/asoma');assert.deepEqual(a.filas[1],{neta:5,resp:6});assert.equal(a.filas.length,4);assert.doesNotMatch(JSON.stringify(a),/Marta|Expulsado|"(id|n|c)"/);
+  assert.equal((await ve('/resumen?m=2026-12-14'))[0],401);assert.equal((await ve('/resumen?m=2026-12-15&yo=p2',2))[0],400);
+  const [,r]=await ve('/resumen?m=2026-12-14&yo=p2',2);assert.deepEqual(r.st[2],{o:2,x:2,b:0,w:{1:1,2:1}});assert.equal(r.st[13],undefined,'las de hoy, no');
+  assert.equal((await ve('/resumen?m=2026-12-14&hoy=1&yo=p2',2))[1].st[13],undefined,'tampoco pidiéndolo');
+  FB['admins/u2']={pid:'p2'};assert.ok((await ve('/resumen?m=2026-12-14&hoy=1&yo=p2',2))[1].st[13],'al administrador, sí');delete FB['admins/u2'];});
+
+test('si la lista pública no llega, el ranking sale sin cartas; quitarlo lo deja fuera al momento',async()=>{
+  rkCae=true;const r=await wid('',null,{ahora:AHORA+30*6e4+1});assert.ok(r.rk.every(x=>x.k===0));assert.ok(r.horas);
   assert.deepEqual(await perfil(1,'/quitar'),{n:0});assert.ok((await wid('')).cod);await wid('/responder',{dia:HOY,hora:11,id:15,o:0},{ahora:AHORA+H,est:401});});

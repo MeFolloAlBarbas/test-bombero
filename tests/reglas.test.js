@@ -11,6 +11,11 @@ test('ranking: no entra una carta larga o que no sea texto, otro campo ni la fil
   for(const m of [{c:'x'.repeat(21)},{c:5},{c:{a:1}},{c:['a']},{otro:1},{f:'x'.repeat(6001)}])assert.equal(cambia(fila(m)),false,JSON.stringify(m).slice(0,40));
   assert.equal(permite(base(),yo,'update','rk/todo',{p:{p1:fila(),p2:{nombre:'Bea Prueba',weeks:{},c:'1.1.1'}}}),false);
   const D=base();D.set('vetados/u1',{});assert.equal(permite(D,yo,'update','rk/todo',{p:{p1:fila({c:'1.1.1'}),p2:{nombre:'Bea Prueba',weeks:{}}}}),false,'vetado');});
+test('el ranking lleva nombres: solo lo lee quien tiene perfil; sin él, la lista sin nombres (26/12)',()=>{
+  const D=base();D.set('rk/fotos',{p:{}});D.set('rk/publico',{p:{p1:{c:''}}});D.set('ranking/p1',{nombre:'Ana'});const lee=(q,k,que='get')=>permite(D,q,que,k);
+  for(const k of ['rk/todo','rk/fotos'])assert.deepEqual([lee({},k),lee({uid:'anonimo'},k),lee(yo,k)],[false,false,true],k);
+  assert.equal(lee({},'rk/publico'),true);assert.deepEqual([lee({},'ranking/p1'),lee(yo,'ranking/p1','list')],[false,false]);
+  D.set('admins/u1',{});assert.equal(lee(yo,'ranking/p1','list'),true,'el Panel');});
 test('administrador: el código de relleno, que es público, no sirve',()=>{
   for(const code of ['CODIGO_ADMIN','',undefined])assert.equal(permite(new Map(),yo,'create','admins/u1',{code}),false);});
 

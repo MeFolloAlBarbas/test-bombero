@@ -83,7 +83,6 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/perfiles/$(request.resource.data.key)).data.pid == request.resource.data.pid;
       allow list: if false;
     }
-    // Ranking: lo lee cualquiera; cada uno escribe solo su fila.
     // Dispositivos suscritos a los avisos (solo los lee el servidor de avisos).
     match /tokens/{t} {
       // Solo con tu propio perfil (o sin ninguno): con el de otra persona se recibirían sus avisos.
@@ -171,12 +170,13 @@ service cloud.firestore {
       allow list, write: if isAdmin();
     }
     // Ranking agregado: un único documento con la fila de cada uno (p.<pid>).
-    // Lo lee cualquiera; cada persona solo puede cambiar o borrar su propia fila. El administrador, todo.
+    // Lo lee quien tiene perfil; cada persona solo puede cambiar o borrar su propia fila. El administrador, todo.
     function filaOk(m){ return !(miPid() in m) || (m[miPid()].nombre is string && m[miPid()].nombre.size() <= 30 && m[miPid()].keys().hasOnly(['nombre','weeks','f','c'])
       && m[miPid()].get('f','').size() <= 6000   // f: miniatura de la foto (rk/fotos)
       && m[miPid()].get('c','') is string && m[miPid()].get('c','').size() <= 20); }  // c: carta de prestigio puesta, «carta.aciertos.racha»
     match /rk/{d} {
-      allow read: if true;
+      // Solo quien tiene perfil (26/12): lleva nombres. rk/publico, sin nombres ni resultados, lo lee el servidor.
+      allow read: if d == 'publico' || (request.auth != null && exists(/databases/$(database)/documents/devices/$(request.auth.uid))) || isAdmin();
       // Lo barato primero y el admin al final: a una persona normal no se le cobra la comprobación de admin.
       // (Bloquear ya veta todos sus dispositivos y no se puede vincular uno nuevo a un perfil bloqueado: ver devices.)
       allow create: if (request.auth != null && !vetado() && ['todo','fotos'].hasAny([d])
@@ -216,7 +216,7 @@ service cloud.firestore {
       allow delete: if request.auth != null && libre(miPid()) && suya(resource.data) && resource.data.t < request.time - duration.value(7, 'd');
     }
     match /ranking/{pid} {
-      allow read: if true;
+      allow read: if isAdmin();
       allow create, update: if request.auth != null && !vetado() && !bloqueado(pid)
         && miPid() == pid
         && request.resource.data.nombre is string

@@ -6,14 +6,16 @@
 import '../dia.js';
 const { Dia } = globalThis;
 
-// w: la semana de una fila · resp: sus respuestas en el servidor [{id, a, wa}] · byId: id → {c}. Devuelve la semana corregida, o null si ya está bien.
-export function repara(w, resp, byId) {
-  const ans = { ...w.ans };
+// w: la semana de una fila · resp: sus respuestas en el servidor [{id, a, wa}] · byId: id → {c} · fin: ya ha respondido la última del sábado. Devuelve la semana
+// corregida, o null si ya está bien. Siempre sin ans (26/12): lo lee todo el que tiene perfil y decía cuál es la buena de hoy. Las webs sin actualizar aún lo mandan.
+export function repara(w, resp, byId, fin = false) {
+  const { ans: suyas, ...r } = w, ans = { ...suyas };
   for (const id in ans) { const q = byId(+id); if (q && ans[id] === 'x' + q.c) ans[id] = 'o'; }   // «fallada» con la opción buena
   for (const { id, a, wa } of resp) { const q = byId(id); if (q && !Dia.sinSolucion(q)) ans[id] = Dia.codigo({ id, a, ...(wa != null && { wa }) }, q); }
   const L = Object.values(ans), ok = L.filter(x => x === 'o').length, ko = L.filter(x => x[0] === 'x').length;
-  const n = { ...w, ans, ok, neta: Math.round((ok - 0.33 * ko) * 100) / 100, resp: Math.max(w.resp || 0, L.length) };
-  return n.ok === w.ok && n.neta === w.neta && n.resp === w.resp && L.length === Object.keys(w.ans || {}).length ? null : n;
+  // Si el servidor tiene menos respuestas que la fila y ya no se sabe cuáles son las demás, los puntos no se tocan.
+  const n = { ...r, ...((suyas || L.length >= (w.resp || 0)) && { ok, neta: Math.round((ok - 0.33 * ko) * 100) / 100, resp: Math.max(w.resp || 0, L.length) }), ...((fin || w.fin) && { fin: true }) };
+  return !suyas && n.ok === w.ok && n.neta === w.neta && n.resp === w.resp && n.fin === w.fin ? null : n;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -22,8 +24,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const base = (await cf(D1 + '?name=test-bombero')).find(x => x.name === 'test-bombero').uuid;
   const sql = async (sql, ...params) => (await cf(`${D1}/${base}/query`, { sql, params }))[0].results;
   const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date()), M = Dia.lunes(hoy);
-  const R = await sql('SELECT pid, id, a, wa, t FROM dia_resp WHERE dia >= ?1', M);
+  const R = await sql('SELECT pid, dia, hora, id, a, wa, t FROM dia_resp WHERE dia >= ?1', M);
   const C = new Map((await sql("SELECT id, json_extract(j, '$.c') AS c FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))", JSON.stringify([...new Set(R.map(r => r.id))]))).map(x => [x.id, x]));
+
+  const sab = Dia.keyOf(Dia.parse(M) + 5 * 864e5), plan = JSON.parse((await sql('SELECT ids FROM plan WHERE fecha = ?1', sab))[0]?.ids || 'null'), ult = plan && Dia.horas(plan).at(-1);
 
   const { default: admin } = await import('firebase-admin');
   admin.initializeApp({ credential: admin.credential.cert(JSON.parse(FIREBASE_SA)) });
@@ -31,13 +35,18 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   await F().runTransaction(async t => {
     const p = (await t.get(ref)).data()?.p || {}, cambios = [], tras = [];
     for (const pid in p) { const w = p[pid].weeks?.[M]; if (!w?.resp) continue;
-      const n = repara(w, R.filter(r => r.pid === pid), id => C.get(id)); tras.push(n || w);
+      const n = repara(w, R.filter(r => r.pid === pid), id => C.get(id), R.some(r => r.pid === pid && r.dia === sab && r.hora === ult)); tras.push(n || w);
       if (n) cambios.push([pid, w, n]); }
     // Sin nombres: el registro es público.
     console.log(`Semana ${M}: ${tras.length} filas, ${cambios.length} por corregir. Con todo fallado: ${tras.length - tras.filter(w => !todas(w)).length} después de corregir, ${Object.values(p).filter(v => v.weeks?.[M] && todas(v.weeks[M])).length} ahora.`);
-    const viejas = cambios.filter(([pid, w]) => R.some(r => r.pid === pid && !(r.id in (w.ans || {})) && r.t < Date.now() - 36e5)).length;
+    const viejas = cambios.filter(([pid, w]) => R.some(r => r.pid === pid && w.ans && !(r.id in w.ans) && r.t < Date.now() - 36e5)).length;
     console.log(`Con respuestas de hace más de 1 h que su dispositivo no ha mandado: ${viejas}.`);
-    if (process.argv[2] === 'si' && cambios.length) { t.update(ref, ...cambios.flatMap(([pid, , n]) => [new F.FieldPath('p', pid, 'weeks', M), n])); console.log('Corregidas.'); }
+    // Las de semanas anteriores, también sin ans.
+    const viejos = Object.entries(p).flatMap(([pid, v]) => Object.keys(v.weeks || {}).filter(k => k !== M && v.weeks[k]?.ans).map(k => [new F.FieldPath('p', pid, 'weeks', k, 'ans'), F.FieldValue.delete()])).flat();
+    if (process.argv[2] !== 'si') return;
+    if (cambios.length || viejos.length) { t.update(ref, ...cambios.flatMap(([pid, , n]) => [new F.FieldPath('p', pid, 'weeks', M), n]), ...viejos); console.log('Corregidas.'); }
+    // Lo único que se lee sin perfil: quién sigue en el ranking y su carta, sin nombres. Lo usa servidor/src/semana.js.
+    t.set(F().doc('rk/publico'), { p: Object.fromEntries(Object.entries(p).map(([pid, v]) => [pid, { c: v.c || '' }])) });
   });
   process.exit(0);
 }

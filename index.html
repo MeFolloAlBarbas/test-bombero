@@ -1309,7 +1309,7 @@ const VACIO=()=>({stats:{},fallos:[],daily:{},start:madrid().key});
 // Se pide antes de pintar, para que nada salte; a los 3 s, o si falla, sale solo la entrada.
 const ASOMA={ranking:{},comunidad:{}},asomado=h=>OPOID==='madrid'&&nuevoAqui()?ASOMA[h]:null;
 async function traeAsoma(h){const a=ASOMA[h],lim=new Promise(r=>setTimeout(r,3000));a.va=true;
-  const pide=h==='ranking'?async()=>{while(!FS?.fs)await new Promise(r=>setTimeout(r,200));const L=RANKING.filas(rkFromAgg(await FS.fs.getDoc(rkRef())),monday(madrid().key)).slice(0,5);
+  const pide=h==='ranking'?async()=>{const r=await apiFetch('/dia/asoma'),L=r.ok?(await r.json()).filas.map((f,i,T)=>({...f,pos:1+T.findIndex(x=>x.neta===f.neta&&x.resp===f.resp)})):[];
       if(L.length>2)a.html=`<div class="rkf aso"><h2 class="sr">Los cinco primeros de esta semana</h2><div class="hd"><span></span><span></span><span>NETAS</span><span>RESP.</span></div>${L.map((r,i)=>`<div class="r${i?'':' lead'}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}"><span class="p"><b>${r.pos}</b></span><span class="n ncell"><i style="width:${[60,75,46,68,55][i]}%"></i></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`).join('')}</div>`}
     :async()=>{const r=await apiFetch('/comunidad/asoma'),p=r.ok&&(await r.json()).pregunta;if(p)a.html=`<article class="com-p aso"><p class="meta">Escrita por un opositor · ${esc(p.t)}</p><h3>${esc(p.q)}</h3><ul class="com-o">${p.o.map(o=>`<li>${esc(o)}</li>`).join('')}</ul></article>`};
   await Promise.race([pide().catch(()=>{}),lim]);a.listo=true;if(location.hash==='#'+h&&nuevoAqui())render()}
@@ -1385,7 +1385,7 @@ const CUENTA=Cuenta.crear({nube:()=>FS,local:{leer:lsGet,guardar:lsSet},progreso
   vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(()=>miraTest().then(trasPago).then(()=>TEST?.refresca()).then(ponDuelo));   /* al recargar en Test, la primera petición puede salir antes de estar conectado */setTimeout(mandaInv);setTimeout(()=>mandaTest().catch(()=>{}));setTimeout(()=>estrenoDia().then(estrenoBcm));setTimeout(bcmAlDia);setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>{traeHoy().then(yaAlDia);traspasoDia().then(historiaDia).then(()=>SOLUCIONES.traerPasadas())});
   // La clasificación vive en rk/todo; ranking/{pid} solo hace falta que exista (lo usan las reglas): se escribe al cambiar de nombre o la primera vez.
   // Se espera a las dos escrituras: solo se marca enviado si llegaron de verdad.
-  RANK={set:body=>{const {fs,db}=FS,tag=PID+'|'+NAME;const legacy=lsGet('rkdoc')===tag?Promise.resolve():fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME,...body}).then(()=>lsSet('rkdoc',tag));return Promise.all([rkSet(body),legacy]).then(()=>undefined)}}; if(BANK.length)pushRank();setTimeout(async()=>{await dspPopup();const w=()=>document.querySelector('.modal.dspm')?setTimeout(w,800):weeklyPopup();w()},1500);
+  RANK={set:body=>{const {fs,db}=FS,tag=PID+'|'+NAME;const legacy=lsGet('rkdoc')===tag?Promise.resolve():fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME}).then(()=>lsSet('rkdoc',tag));return Promise.all([rkSet(body),legacy]).then(()=>undefined)}}; if(BANK.length)pushRank();setTimeout(async()=>{await dspPopup();const w=()=>document.querySelector('.modal.dspm')?setTimeout(w,800):weeklyPopup();w()},1500);
 }});
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 function pushState(){
@@ -1498,7 +1498,7 @@ async function connect(){
     await auth.authStateReady();if(!auth.currentUser)await A.signInAnonymously(auth);
     const u=auth.currentUser;
     FS={fs:fsCount(fs),db,uid:u.uid,app:appF,B,auth,A,google:!u.isAnonymous};syncNote='';
-    if(location.hash==='#ranking'&&!run)ranking();
+    if(NAME&&location.hash==='#ranking'&&!run)ranking();
     const {key,pid,nombre}=await CUENTA.recordar();NAME=nombre;
     if(await comprobarBloqueo(pid)){render();return}
     if(key&&pid&&NAME){await CUENTA.vincular(key,pid,NAME);if(enCom()&&!run)comunidad();fotos(undefined,!!lsGet('foto-p'));await CUENTA.leer(true);await cargarSabotajes(true);await cargarLanzados(true);pushRank.last=null;save();if(pushState()==='on')enablePush(true)}
@@ -2516,11 +2516,12 @@ function ranking(sel){
     },rkErr);
   }else drawRanking();
 }
-function summary(m,docs,now){
+// st: cuántos aciertan y fallan cada pregunta, del servidor (/dia/resumen).
+const traeResumen=async(m,hoy)=>(await servidorApi('/dia/resumen?m='+m+(hoy?'&hoy=1':''),null,'')).st;
+function summary(m,st,now){
   const ids=new Set();for(const k of weekDays(m)){if(k>=now.key||k<'2026-11-20'||!hasDay(k))continue;for(const h of hrs(k)){const q=slotQ(k,h);if(q)ids.add(q.id)}}
   if(!ids.size)return `<h3 class="sumt">Resumen de la semana</h3><p class="note" style="text-align:center">Aparecerá cuando termine el primer día de la semana.</p>`;
-  const st={};for(const d of docs){const a=(d.w[m]||{}).ans||{};for(const id in a){if(!ids.has(+id))continue;const s=st[id]=st[id]||{o:0,x:0,b:0,w:{}};const v=String(a[id]);if(v==='o'||v==='b')s[v]++;else{s.x++;const j=v.slice(1);if(j!=='')s.w[j]=(s.w[j]||0)+1}}}
-  const L=Object.entries(st).map(([id,s])=>({q:byId(+id),...s,n:s.o+s.x+s.b})).filter(r=>r.q&&r.n>=2);
+  const L=Object.entries(st).filter(([id])=>ids.has(+id)).map(([id,s])=>({q:byId(+id),...s,n:s.o+s.x+s.b})).filter(r=>r.q&&r.n>=2);
   if(!L.length)return `<h3 class="sumt">Resumen de la semana</h3><p class="note" style="text-align:center">Todavía no hay respuestas suficientes.</p>`;
   const fail=L.filter(r=>r.x+r.b>r.n/2).sort((a,b)=>(b.x+b.b)/b.n-(a.x+a.b)/a.n||b.n-a.n).slice(0,5);
   const tot=L.reduce((t,r)=>({o:t.o+r.o,n:t.n+r.n}),{o:0,n:0});
@@ -2565,6 +2566,7 @@ async function weeklyPopup(vista){
   if(!docs.length){try{docs=await rkAll()}catch(e){weeklyPopup.done=false;return}}
   const rows=RANKING.filas(docs,prev);
   if(!rows.length){if(vista){alertaPanel('Todavía no hay respuestas esa semana.');return}(lsSet(seen,1),S.rs=Object.assign({},S.rs,{[prev]:1}),save());return}
+  const st=await traeResumen(prev).catch(()=>({}));
   const cut=RANKING.corte(prev),mine=rows.find(r=>r.id===PID);
   const top=rows.filter(r=>r.pos<=3);   // podio con empates: si hay dos terceros salen los dos
   const podium=top.map((r,i)=>`<div class="r t${r.pos}${i%2?' z':''}${r.id===PID?' yo':''}"><span class="p"><b>${r.pos}</b></span><span class="n pn"></span><span class="g">${fmt(r.neta)}</span><span class="l">${Ranking.aciertos(r)}/${r.resp||0}</span></div>`).join('');
@@ -2574,7 +2576,7 @@ async function weeklyPopup(vista){
   ov.innerHTML=`<div class="mbox wkr"><button type="button" class="wkr-x" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>${vista?'<p class="note" style="text-align:center;margin:0 0 6px;color:var(--int);font-weight:600">Vista previa (solo la ves tú)</p>':''}<div class="rkf"><h2>SEMANA PASADA</h2>
   <p class="fecha">Del ${nice(prev)} al ${nice(keyOf(parse(prev)+5*864e5))}</p>
   ${me}<h4 class="sumh">Podio</h4>${hd}${podium}</div>
-  ${summary(prev,docs,now).replace(/<h3 class="sumt">[^<]*<\/h3>/,'')}
+  ${summary(prev,st,now).replace(/<h3 class="sumt">[^<]*<\/h3>/,'')}
   <button class="go" id="mclose" style="margin-top:16px;font-size:22px;padding:12px;width:100%">Entendido</button></div>`;
   document.body.appendChild(ov);
   ov.querySelectorAll('.wkr .pn').forEach((el,i)=>el.textContent=rows[i].n+(rows[i].id===PID?' (tú)':''));
@@ -2990,13 +2992,12 @@ async function panelCanales(){let r;try{r=(await servidorApi('/canal',null,'')).
 // Quién ha votado qué en la votación del Open (Pedro, 25/12, 11:55).
 async function panelVotos(){let r;try{r=(await servidorApi('/open/votos',null,'')).lista}catch(e){return}const el=document.getElementById('panVotos');if(!el||!r.length)return;
   el.innerHTML=`<h3>Votación del Open<small>${r.length} ${r.length===1?'persona':'personas'}</small></h3><div class="pan-v">${['Todos contra todos','En equipos de 3'].map((t,k)=>{const L=r.filter(x=>x.v===k);return `<p><b>${t}: ${L.length}</b>${L.length?'<br>'+L.map(x=>esc(x.nombre)).join(', '):''}</p>`}).join('')}</div>`}
-function panelAdmin(L,R){
+function panelAdmin(L,st){
   const now=madrid(),today=now.key,m=monday(today),wk=weekDays(m);
   const open=dow(today)!==0&&hasDay(today)?hrs(today).filter(h=>abre(h)<=now.hour).length:0;
   const answered=e=>Object.keys((e.daily||{})[today]||{}).length;
   const last=e=>Object.keys(e.daily||{}).filter(k=>/^202\d-\d\d-\d\d$/.test(k)&&Object.keys(e.daily[k]||{}).length).sort().pop();
   const hoy=L.filter(r=>answered(r.e)>0).length;
-  const st={};for(const d of R){const a=(d.w[m]||{}).ans||{};for(const id in a){const s=st[id]=st[id]||{o:0,x:0,b:0,w:{}};const v=String(a[id]);if(v==='o'||v==='b')s[v]++;else{s.x++;const j=v.slice(1);if(j!=='')s.w[j]=(s.w[j]||0)+1}}}
   const Q=Object.entries(st).map(([id,s])=>({q:byId(+id),...s,n:s.o+s.x+s.b})).filter(r=>r.q&&r.n>=2);
   const tot=Q.reduce((t,r)=>({o:t.o+r.o,n:t.n+r.n}),{o:0,n:0});
   const pct=o=>`${Math.round(o*100)} %`,tono=v=>v<.55?'var(--kol)':v<.7?'var(--wal)':'var(--okl)',barra=(v,c)=>`<span class="pbar"><i style="width:${Math.min(100,Math.round(v*100))}%;background:${c}"></i></span>`;
@@ -3052,7 +3053,7 @@ async function admin(msg){
     if(msg||!c||ahora-c.full>216e5){const qs=await fs.getDocs(fs.collection(db,'copias'));ADMC.cop={m:new Map(qs.docs.map(d=>[d.id,d.data()])),full:ahora,t:ahora};return ADMC.cop.m}
     if(ahora-c.t>6e4){const qs=await fs.getDocs(fs.query(fs.collection(db,'copias'),fs.where('actualizado','>',c.t-6e5)));for(const d of qs.docs)c.m.set(d.id,d.data());c.t=ahora}
     return c.m};
-  const pedir=()=>{const L={copias:copias(),ranking:lee('ranking',()=>fs.getDocs(fs.collection(db,'ranking')),36e5),rk:fs.getDoc(rkRef()),bloq:lee('bloq',()=>fs.getDocs(fs.collection(db,'bloqueados')))};for(const x of Object.values(L))x.catch(()=>{});return L};
+  const pedir=()=>{const L={st:traeResumen(monday(madrid().key),1),copias:copias(),ranking:lee('ranking',()=>fs.getDocs(fs.collection(db,'ranking')),36e5),rk:fs.getDoc(rkRef()),bloq:lee('bloq',()=>fs.getDocs(fs.collection(db,'bloqueados')))};for(const x of Object.values(L))x.catch(()=>{});return L};
   // 25/12: en el dispositivo que ya puso el código, lo último visto sale al tocar y se lee a la vez que se comprueba. Antes se esperaba a la comprobación con el Perfil delante, como si no se hubiera tocado.
   const suyo=esAdmin();let pide=suyo?pedir():null;if(suyo&&!msg){if(ADMC.visto?.de===admTag())pintaPanel(...ADMC.visto.a);else app.innerHTML=`<div class="pan">${PAN_CAB}</div>`+esq('Cargando panel…')}
   let ok=false;try{const d=await fs.getDoc(fs.doc(db,'admins',uid));ok=d.exists()&&(!d.data().pid||d.data().pid===PID)}catch(e){}
@@ -3074,18 +3075,17 @@ async function admin(msg){
   catch(e){if(location.hash!=='#admin')return;if(!msg&&app.querySelector('.pan>section'))return aviso('No se ha podido poner al día el Panel.');app.innerHTML='<p class="empty">No se ha podido cargar la lista. Revisa que las reglas nuevas estén publicadas.</p>';return}
   try{R=(await pide.ranking).docs.map(d=>({...Ranking.fila(d.id,d.data()),n:String(d.data().nombre||'')}))}catch(e){}
   // Pasa al documento único del ranking a quien todavía no esté (solo lo hace el administrador).
-  try{const ag=await pide.rk,live=rkFromAgg(ag),have=new Set(live.map(x=>x.id)),add={};for(const r of R){if(!have.has(r.id)&&r.n)add[r.id]={nombre:r.n,weeks:RANKING.recortar(r.w)}}if(Object.keys(add).length)await fs.setDoc(rkRef(),{p:add},{merge:true});
-    // Los datos al día están en el documento único del ranking (ranking/{pid} ya no se actualiza en cada respuesta).
-    R=[...live,...R.filter(r=>!have.has(r.id))]}catch(e){}
+  try{const ag=await pide.rk,live=rkFromAgg(ag),have=new Set(live.map(x=>x.id)),add={};for(const r of R){if(!have.has(r.id)&&r.n)add[r.id]={nombre:r.n,weeks:RANKING.recortar(r.w)}}if(Object.keys(add).length)await fs.setDoc(rkRef(),{p:add},{merge:true})}catch(e){}
+  let st={};try{st=await pide.st}catch(e){}
   let BQ=[];try{BQ=(await pide.bloq).docs.map(d=>({pid:d.id,n:d.data().nombre||'(sin nombre)',k:(d.data().uids||[]).length}))}catch(e){}
   const bq=new Set(BQ.map(x=>x.pid));L=L.filter(r=>!bq.has(r.pid));
   if(location.hash!=='#admin')return;
   // Lo nuevo no se pinta encima de una ficha abierta: sale al volver a entrar.
-  const era=ADMC.visto?.de===admTag()&&app.querySelector('.pan>section');ADMC.visto={de:admTag(),a:[L,R,BQ]};if(!msg&&era&&(app.querySelector('.pan details[open]')||JSON.stringify(panelAdmin(L,R))+BQ.length===pintaPanel.de))return;
-  pintaPanel(L,R,BQ,msg);
+  const era=ADMC.visto?.de===admTag()&&app.querySelector('.pan>section');ADMC.visto={de:admTag(),a:[L,st,BQ]};if(!msg&&era&&(app.querySelector('.pan details[open]')||JSON.stringify(panelAdmin(L,st))+BQ.length===pintaPanel.de))return;
+  pintaPanel(L,st,BQ,msg);
 }
-function pintaPanel(L,R,BQ,msg){
-  const P=panelAdmin(L,R);pintaPanel.de=JSON.stringify(P)+BQ.length;
+function pintaPanel(L,st,BQ,msg){
+  const P=panelAdmin(L,st);pintaPanel.de=JSON.stringify(P)+BQ.length;
   P.personas+=BQ.length?`<h3>Expulsados</h3><div class="plis">${BQ.map(r=>`<div class="pfu">${cara(r.pid,r.n)}<span class="pn">${esc(r.n)}<small>${r.k} ${r.k===1?'dispositivo':'dispositivos'}</small></span><button type="button" class="area" data-p="${esc(r.pid)}">Readmitir</button></div>`).join('')}</div>`:'';
   P.personas='<div id="panCanales"></div><div id="panVotos"></div><div id="panDemos"></div><div id="panTopes"></div>'+P.personas;
   P.ajustes=`<h3>Ajustes</h3><div class="pf-lista"><button type="button" id="avista">Resumen del lunes<span>Vista previa</span></button></div>
