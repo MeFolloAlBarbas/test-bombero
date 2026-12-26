@@ -802,7 +802,7 @@ a.opn-a{display:inline-grid;place-items:center;padding:0 16px;text-decoration:no
 /* El equipo ya completo, en Hoy (Pedro, 26/12): sin fondo, con el aro de oro de su pantalla. */
 /* Abajo del todo, en lo que quede libre (Pedro, 26/12) */
 #homeW:has(.mi-eq)>div{flex:1;display:flex;flex-direction:column}#homeW:has(.mi-eq) .pushbox{width:100%;box-sizing:border-box}#modo:has(.mi-eq){order:1;margin:auto 0}.mi-eq{display:flex;align-items:center;justify-content:center;gap:14px;margin:calc(14px*var(--k,1)) 0 0}.mi-eq a{min-width:0;min-height:44px;display:grid;align-content:center;color:var(--ink);text-decoration:none}.mi-eq b{font:700 clamp(20px,6.2vw,26px)/1.1 var(--bc);overflow-wrap:anywhere}.mi-eq small{margin-top:3px;font:500 15px/1.2 var(--bt);color:var(--mut)}
-.mon{--d:calc(24px + 60px*var(--k,1));position:relative;z-index:3;flex:none;width:var(--d);height:var(--d);padding:0;border:0;border-radius:50%;background:none;perspective:600px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mon{--d:calc(24px + 60px*var(--k,1));position:relative;z-index:3;flex:none;width:var(--d);height:var(--d);padding:0;border:0;border-radius:50%;background:none;perspective:600px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.mon:active{cursor:grabbing}
 .mon span,.mon span>*{position:absolute;inset:0}.mon span{transform-style:preserve-3d;transform:rotateX(16deg)}.mon i{border-radius:50%;background:#a86300}.mon i.ca{inset:calc(50% - 3px) 0 auto;height:6px;border-radius:0;background:linear-gradient(90deg,#a86300,#ffd34d 35%,#ffeb9a 45%,#d17800);transform:rotateX(90deg)}.mon svg{display:block;width:100%;height:100%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 /* Las tres, como las puertas de Monkey (24/12): la mascota en dos posturas. Quietas hasta que se tocan; el regalo, además, se agita mientras se mantiene pulsado (.agita) y se abre al soltar (.abre) */
 .hoy-n a{position:relative;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;padding:calc(13px*var(--k,1)) 12px 0;border:1px solid var(--line);border-radius:18px;background:var(--surf);color:var(--ink);text-align:left;text-decoration:none;cursor:pointer;transition:border-color .2s}
@@ -2781,13 +2781,36 @@ function tiraMoneda(b){if(quieta())return go('equipo');const m=b.firstElementChi
   for(let i=0;i<=N;i++){const t=i/N,h=4*t*(1-t);F.push({transform:T(alto*h,1800*t,1+.35*h),offset:.1+.66*t})}   // cinco vueltas en el aire
   for(let i=1;i<=8;i++){const t=i/8,h=4*t*(1-t);F.push({transform:T(alto*.1*h,-9*Math.sin(t*Math.PI*2)),offset:.76+.24*t})}   // el rebote
   V(12);m.animate(F,{duration:1250}).finished.catch(()=>{});setTimeout(()=>V([22,60,10]),950)}
+// Y como quien la coge (Pedro, 26/12): sigue al dedo de cara, solo inclinada hacia donde va. Al soltarla se lanza, volteando, desde ahí: hacia donde iba el dedo o, si estaba parado, hacia su sitio. La fuerza (lo rápido que iba) y lo largo del arco dan las vueltas y la altura; cae en su sitio, de cara.
+// Siempre voltea sobre un diámetro (g grados hacia el rumbo r): si se suman giros sueltos, acaba rodando plana como un volante.
+function cogeMoneda(b){const m=b.firstElementChild,CARA=new DOMMatrix('rotateX(16deg)'),entre=(v,a,z)=>Math.max(a,Math.min(z,v)),V=t=>{try{navigator.vibrate?.(t)}catch(e){}};
+  const T=(x,y,z,r,g)=>`translate(${x}px,${y}px) scale(${z}) ${new DOMMatrix().rotateAxisAngleSelf(-Math.sin(r),Math.cos(r),0,g).multiplySelf(CARA)}`;
+  let d=null,x=0,y=0,z=1,r=0,g=0,caja,arrastrada=false;   // d: el dedo
+  const dentro=(a,c)=>[entre(a,caja.x0,caja.x1),entre(c,caja.y0,caja.y1)],olvida=t=>{const q=Math.max(0,t-d.t);d.t+=q;d.u=d.u.map(v=>v*Math.exp(-q/80));d.l*=Math.exp(-q/500)};   // lo de hace un rato ya no cuenta
+  const lleva=()=>{if(!d||!arrastrada)return;olvida(performance.now());const f=.375*Math.min(1,93/(Math.hypot(...d.u)||1)),[a,c]=[Math.cos(r),Math.sin(r)].map((q,i)=>q*g+(d.u[i]*f-q*g)*.2);   // inclinada según lo rápido que va, 35 grados como mucho; quieta, de cara
+    r=Math.atan2(c,a);g=Math.hypot(a,c);z+=(1.18-z)*.2;[x,y]=dentro(d.ox+d.x,d.oy+d.y);m.style.transform=T(x,y,z,r,g);requestAnimationFrame(lleva)};
+  b.onclick=()=>{if(!arrastrada)tiraMoneda(b)};
+  b.onpointerdown=e=>{if(d||e.button)return;arrastrada=false;if(quieta())return;b.setPointerCapture(e.pointerId);d={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,u:[0,0],l:0}};
+  b.onpointermove=e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y,n=Math.hypot(dx,dy);if(n<(arrastrada?1:6))return;
+    if(!arrastrada){arrastrada=true;V(8);const M=new DOMMatrix(getComputedStyle(m).transform),c=b.getBoundingClientRect(),l=c.width*.7;   // también al vuelo
+      z=Math.hypot(M.m11,M.m21,M.m31);d.ox=M.m41-e.clientX;d.oy=M.m42-e.clientY;M.m41=M.m42=0;m.getAnimations().forEach(a=>a.cancel());
+      const D=new DOMMatrix().scaleSelf(1/z).multiplySelf(M).multiplySelf(CARA.inverse());g=Math.acos(entre((D.m11+D.m22+D.m33-1)/2,-1,1))*180/Math.PI;r=g>1?Math.atan2(D.m32-D.m23,D.m31-D.m13):Math.atan2(dy,dx);
+      const cx=c.left+c.width/2,cy=c.top+c.height/2;caja={x0:l-cx,x1:innerWidth-l-cx,y0:l-cy,y1:innerHeight-l-cy};requestAnimationFrame(lleva)}
+    olvida(e.timeStamp);d.u=[d.u[0]+dx,d.u[1]+dy];d.l+=n;d.x=e.clientX;d.y=e.clientY};
+  b.onpointerup=b.onpointercancel=e=>{if(!d||e.pointerId!==d.id)return;if(!arrastrada){d=null;return}olvida(e.timeStamp);
+    let [vx,vy]=d.u.map(v=>v/80);const v=Math.hypot(vx,vy),lejos=Math.hypot(x,y),para=v<.12;if(para)vx=vy=0;
+    const n=entre(Math.round((para?1:d.l/120+v*2)+lejos/130),1,10),k0=(para?Math.atan2(-y,-x):Math.atan2(vy,vx))-r,s=Math.cos(k0)<0?-1:1,k=Math.atan(Math.tan(k0)),fin=s*360*(Math.round(s*g/360)+n),ms=480+n*95,N=12+n*8,F=[],fuerza=Math.min(1,v/3),alto=30+Math.min(40,lejos*.15)+100*fuerza;d=null;
+    for(let i=0;i<=N;i++){const t=i/N,h=4*t*(1-t),t2=t*t,t3=t2*t,q=t2*(3-2*t),va=(p,w)=>p*(1-q+t2-t3)+entre(w*ms,-1600,1600)*(t3-2*t2+t),[a,c]=dentro(va(x,vx),va(y,vy)-alto*h);
+      F.push({transform:T(t<1?a:0,t<1?c:0,z+(1-z)*q+(.15+.3*fuerza)*h,r+k*Math.min(1,t*4),g+(fin-g)*(1-(1-t)**1.3)),offset:t*ms/(ms+300)})}
+    for(let i=1;i<=8;i++){const t=i/8;F.push({transform:T(0,-(4+alto*.13)*4*t*(1-t),1,-Math.PI/2,-9*Math.sin(t*Math.PI*2)),offset:(ms+300*t)/(ms+300)})}   // el rebote
+    m.style.transform='';const vuelo=m.animate(F,{duration:ms+300});setTimeout(()=>{if(vuelo.playState==='running')V([22,60,10])},ms)}}
 // En Hoy: a quien no ha elegido, los tres modos; a quien tiene el equipo a medias, lo que le falta; completo, sus caras. A quien va solo, nada: se cambia desde el Open.
 function modoHtml(){if(OPOID!=='madrid')return '';const e=eqDato(),n=e?.gente.length||0;
   if(e)return n===e.n?equipoHoy(e):`<a class="vot-eq" href="#equipo"><svg viewBox="0 0 24 24" aria-hidden="true">${(e.n===2?['M11 3a9 9 0 0 0 0 18Z','M13 3a9 9 0 0 1 0 18Z']:['M12 12 4.2 16.5A9 9 0 0 1 12 3Z','M12 12V3a9 9 0 0 1 7.8 13.5Z','M12 12l7.8 4.5a9 9 0 0 1-15.6 0Z']).map((d,i)=>`<path d="${d}"${i<n?' class="si"':''}/>`).join('')}</svg>${e.busca===1?`Buscando ${e.n===2?'dúo':n>1?'a uno más para el trío':'trío'}`:e.n===2?'Te falta uno para el dúo':n===2?'Os falta uno para el trío':'Te faltan dos para el trío'}</a>`;
   const d=modDato();return d&&!d.n?modosHtml():''}
 const eligeModo=()=>modoHtml().includes('mod-q');
 function pintaModo(){const e=document.getElementById('modo');if(!e)return;e.innerHTML=modoHtml();ataModo();document.getElementById('avs').innerHTML=avisoUnico(eligeModo());bindPush();encajarHome()}
-function ataModo(){const m=document.querySelector('.mon');if(m)m.onclick=()=>tiraMoneda(m);const q=document.querySelector('#modo .mod-q');if(q)q.onclick=reglasOpen;
+function ataModo(){const m=document.querySelector('.mon');if(m)cogeMoneda(m);const q=document.querySelector('#modo .mod-q');if(q)q.onclick=reglasOpen;
   document.querySelectorAll('#modo [data-n]').forEach(b=>b.onclick=async()=>{const B=document.querySelectorAll('#modo [data-n]');B.forEach(x=>{x.disabled=true;x.setAttribute('aria-pressed',x===b)});try{navigator.vibrate?.(20)}catch(e){}
     try{const r=await servidorApi('/equipo/modo',{n:+b.dataset.n},'No se ha podido guardar. Inténtalo de nuevo.');guardaModo(r.equipo?{...r,equipo:{...r.equipo,gente:[]}}:r);/* sin nadie, para que al abrirlo caiga su porción */if(r.equipo)go('equipo');else{pintaModo();aviso('Apuntado. El Open lo haces solo.',true)}}
     catch(e){aviso(e.message);B.forEach(x=>{x.disabled=false;x.setAttribute('aria-pressed',false)})}})}
