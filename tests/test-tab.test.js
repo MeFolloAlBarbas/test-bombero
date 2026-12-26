@@ -321,6 +321,9 @@ test('la Comunidad de Madrid sin cuenta: cerrada, nada; abierta, las de bienveni
   for(const m of ['8','9'])FB['devices/u7'+m]={pid:'p7'+m,key:'k7'+m},FB['perfiles/k7'+m]={pid:'p7'+m,nombre:'N'+m};
   const c9={authorization:'Bearer '+await sesion('u79',T)};await F('/dia/estreno',{opo:'bcm',dia:'2027-01-04'},T,cab,'p78');await F('/dia/estreno',{opo:'bcm',dia:'2027-01-09'},T,c9,'p79');
   const h8=(await F('/dia?opo=bcm&yo=p78')).ids,h9=(await F('/dia?opo=bcm&yo=p79',null,T,c9)).ids;assert.ok(!h8.some(id=>B.includes(id)));assert.equal(h9[0],B[0],'una fecha de después no vale: hoy es su primer día');
+  // Entró y no respondió ninguna: otro día, también las de bienvenida. Respondida una, al siguiente ya no; y a quien las hizo sin cuenta, nunca.
+  const de=async(p,t)=>({authorization:'Bearer '+await sesion('u'+p.slice(1),t)}),ve=async(p,t)=>(await F('/dia?opo=bcm&yo='+p,null,t,await de(p,t))).ids[0]===B[0],T2=T+DIA,T3=T2+DIA;assert.equal(await ve('p79',T2),true);assert.equal(await ve('p78',T2),false);
+  assert.equal((await F('/dia/responder',{opo:'bcm',dia:'2027-01-06',hora:9,o:1},T2,await de('p79',T2),'p79')).s,200);assert.equal(await ve('p79',T2),true,'el mismo día sigue con ellas');assert.equal(await ve('p79',T3),false);assert.equal(await ve('p79',T3+DIA),false);
 });
 test('servidor: avance de lo importante y porcentajes desde 20 respuestas, contando solo la primera vez de cada uno',async()=>{
   const T=AHORA+300*DIA,id=sq.prepare("SELECT id FROM preguntas WHERE json_extract(j,'$.t')='EPI' AND id<900000").all().map(x=>x.id);sq.exec('DELETE FROM niveles;DELETE FROM test_vistas;DELETE FROM test_tandas;DELETE FROM test_conteo');sq.prepare("INSERT INTO niveles VALUES ('clave',?)").run(JSON.stringify(id));

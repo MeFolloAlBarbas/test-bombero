@@ -51,7 +51,7 @@ test('Comodines: uno ganado no se gasta en dos preguntas a la vez, y el 50/50 re
   assert.equal((await pide(3, '/dia/comodin', { dia: '2026-12-30', hora: 9, t: 'esc' })).estado, 409); });
 test('Comodines de la Comunidad de Madrid: lo mismo', async () => {
   for (const [i, t] of EXAMENES.bcm.TEMAS.entries()) for (let k = 1; k <= 4; k++) sq.prepare('INSERT INTO preguntas VALUES (?, ?)').run(901000 + i * 1000 + k, JSON.stringify({ id: 901000 + i * 1000 + k, t, q: 'P', o: ['a', 'b', 'c', 'd'], c: 3 }));
-  sq.prepare('INSERT INTO bcm_plan VALUES (?, ?)').run('2026-12-30', JSON.stringify(Array.from({ length: 12 }, (_, i) => 901001 + i * 1000))); sq.exec("INSERT INTO bcm_dia_nuevo VALUES ('p2', '2026-12-01'); INSERT INTO bcm_tir VALUES ('p2', '2026-12-22', 'ext')"); env.BCM_ABIERTA = 'si';
+  sq.prepare('INSERT INTO bcm_plan VALUES (?, ?)').run('2026-12-30', JSON.stringify(Array.from({ length: 12 }, (_, i) => 901001 + i * 1000))); sq.exec("INSERT INTO bcm_dia_nuevo VALUES ('p2', '0'); INSERT INTO bcm_tir VALUES ('p2', '2026-12-22', 'ext')"); env.BCM_ABIERTA = 'si';
   const R = await veces(4, i => pide(2, '/dia/comodin', { opo: 'bcm', dia: '2026-12-30', hora: 9 + i, t: 'f50' })); delete env.BCM_ABIERTA;
   assert.deepEqual(R.map(r => r.estado).sort(), [200, 403, 403, 403]); assert.equal(sq.prepare("SELECT COUNT(*) n FROM bcm_gasto").get().n, 1); });
 

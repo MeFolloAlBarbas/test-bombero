@@ -69,7 +69,7 @@ export async function atenderHoyBcm(ruta, metodo, b, env, y, { fecha, hora, ahor
   if (!bcmAbierta(env) && !await esDueno(db, y)) throw new Fallo(403, 'No tienes acceso.');
   // Hizo las de bienvenida sin cuenta otro día: ese fue su primer día y ya no le vuelven a salir. Las de hoy las manda la web con /responder.
   if (metodo === 'POST' && ruta === '/estreno') {
-    if (typeof b.dia === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(b.dia) && b.dia < fecha) await db.prepare('INSERT INTO bcm_dia_nuevo (pid, dia) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(pid, b.dia).run();
+    if (typeof b.dia === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(b.dia) && b.dia < fecha) await db.prepare('INSERT INTO bcm_dia_nuevo (pid, dia) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(pid, '0').run();
     return { ok: true };
   }
   if (metodo === 'POST' && ruta.startsWith('/desempate')) return atenderDesempateBcm(ruta, b, env, pid, { fecha, hora, ahora });
@@ -96,9 +96,11 @@ export async function atenderHoyBcm(ruta, metodo, b, env, y, { fecha, hora, ahor
   }
   let ids = await planDe(env, fecha, ahora);
   if (ids) {
-    const nuevo = () => db.prepare('SELECT dia FROM bcm_dia_nuevo WHERE pid = ?1').bind(pid).first();
-    if (!await nuevo()) await db.prepare('INSERT INTO bcm_dia_nuevo (pid, dia) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(pid, fecha).run();
-    if ((await nuevo()).dia === fecha) ids = BIENVENIDA_BCM;
+    // Si su primer día pasó sin responder ninguna, vuelve a serlo el día que entre (26/12): basta mirar ese día, porque hasta que responde se va moviendo. '0': ya las hizo sin cuenta.
+    const nuevo = () => db.prepare('SELECT dia, EXISTS (SELECT 1 FROM bcm_dia_resp r WHERE r.dia = n.dia AND r.pid = n.pid) AS hizo FROM bcm_dia_nuevo n WHERE pid = ?1').bind(pid).first();
+    let suyo = await nuevo();
+    if (!suyo || suyo.dia !== '0' && suyo.dia < fecha && !suyo.hizo) { await db.prepare('INSERT INTO bcm_dia_nuevo (pid, dia) VALUES (?1, ?2) ON CONFLICT (pid) DO UPDATE SET dia = excluded.dia WHERE dia <> \'0\'').bind(pid, fecha).run(); suyo = await nuevo(); }
+    if (suyo.dia === fecha) ids = BIENVENIDA_BCM;
   }
   // Lo de hoy: las horas abiertas, lo que ha respondido y la solución solo de eso.
   if (metodo === 'GET' && ruta === '') {
