@@ -164,6 +164,10 @@ CREATE TABLE IF NOT EXISTS open_equipos (pid TEXT PRIMARY KEY, codigo TEXT NOT N
 CREATE INDEX IF NOT EXISTS open_equipos_codigo ON open_equipos (codigo, t);
 -- Cómo juega cada uno el Open: 1 solo, 2 en dúo, 3 en trío. El tope de un equipo es el modo de los suyos (los de antes de elegirlo, 3).
 CREATE TABLE IF NOT EXISTS open_modo (pid TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL);
+-- «Busco dúo» (26/12/2026): los equipos que buscan a alguien (activa = 1) o que se completaron así (0). Y quién no quiere volver a coincidir con quién, en los dos sentidos.
+CREATE TABLE IF NOT EXISTS open_busca (codigo TEXT PRIMARY KEY, activa INTEGER NOT NULL, t INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS open_busca_activa ON open_busca (activa, t);
+CREATE TABLE IF NOT EXISTS open_evita (a TEXT NOT NULL, b TEXT NOT NULL, PRIMARY KEY (a, b));
 -- Con quién hizo cada uno cada Open. Se apunta el equipo entero cuando empieza el primero, y desde ahí está cerrado. '' es sin equipo.
 CREATE TABLE IF NOT EXISTS open_alineacion (fecha TEXT NOT NULL, pid TEXT NOT NULL, codigo TEXT NOT NULL, PRIMARY KEY (fecha, pid));
 CREATE INDEX IF NOT EXISTS open_alineacion_codigo ON open_alineacion (fecha, codigo);
