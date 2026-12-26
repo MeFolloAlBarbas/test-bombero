@@ -19,7 +19,19 @@ export async function generar(origen,destino,{indice=['indice','indice-bcm'].fil
     if(a.cards.length!==ficha.tarjetas)throw new Error(`«${nombre}»: ${a.cards.length} tarjetas, pero el índice dice ${ficha.tarjetas}.`);
     oficiales.push({sk:a.sourceKey,nombre,ids:a.cards.map(c=>c.sourceCardId)});if(!elegidos.includes(nombre))continue;   // de todos, los ids: Monkey sabe así qué tarjetas son antiguas
     salen.push(await publicar(a,nombre,ficha));}
-  console.log('IMAGENES MALAS '+malas.length+'\n'+malas.join('\n'));{const x=todas.get('1305634574886756');console.log('GIF',JSON.stringify((x.c.frontHtml+x.c.backHtml).match(/<img[^>]*>/gi)?.map(t=>t.replace(/ (alt|title)=("[^"]*"|'[^']*')/g,'').slice(0,300))),x.m.map(m=>[m.name,m.mime,m.blob.size]));}process.exit(3);   // DIAGNOSTICO
+  console.log('IMAGENES MALAS '+malas.length+'\n'+malas.join('\n'));{const x=todas.get('1305634574886756');const m=x.m[0],b=Buffer.from(await m.blob.arrayBuffer());fs.writeFileSync('/tmp/x.gif',b);console.log('GIF',b.length,createHash('sha256').update(b).digest('hex').slice(0,12),b.subarray(0,13).toString('hex'),'fin',b.subarray(-4).toString('hex'));}
+  const {execSync}=await import('node:child_process');console.log(execSync(`file /tmp/x.gif; python3 -c "
+b=open('/tmp/x.gif','rb').read();p=13+(3*2**((b[10]&7)+1) if b[10]&128 else 0);n=0;e=''
+while p<len(b):
+  c=b[p]
+  if c==0x3b: e='fin bien';p+=1;break
+  if c==0x21: p+=2
+  elif c==0x2c: n+=1;f=b[p+9];p+=10+(3*2**((f&7)+1) if f&128 else 0)+1
+  else: e='byte raro '+hex(c);break
+  while p<len(b) and b[p]: p+=b[p]+1
+  p+=1
+print('fotogramas',n,e,'en',p,'de',len(b))
+"`,{encoding:'utf8'}));process.exit(3);   // DIAGNOSTICO
   pon('mazos.json',salen);pon('oficiales.json',oficiales);
   // Demo (Pedro, 18/12): un mazo aparte con las tarjetas de temario/mazos/demo.json, que puede probar cualquiera. Se monta como un .apkg más,
   // con fecha y mazo fijos para que su clave no cambie al volver a publicar; al subir su versión cambia la clave y Monkey cambia la demo entera.
