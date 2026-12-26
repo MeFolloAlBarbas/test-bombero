@@ -121,7 +121,7 @@ export function crear(h){
   function portada(){if(PS)return portadaPsi();const demo=!h.acceso();vista='portada';h.lateral(ap);delete M.demo;const sim=ap==='sim',rap=ap==='rap',r=M[ap],antes=[...M.d?.antes||[]].reverse();if(MO===1&&!flojos(datos(),BLOQUES))MO=0;
     raiz(`<h2 class="sr">Test</h2>${alumno()}${seg(ap)}`+
     (sim?(demo?`<section class="tt-hr"><div>${ultima([])}</div><div class="tt-co"><button type="button" class="btn tt-ce1" data-paga>${CA}Empezar</button></div></section>${pago(false)}${examen()}`:r?medias(r):`<section class="tt-hr"><div>${ultima(antes)}</div><div class="tt-co"><button type="button" class="btn" id="ttEm">Empezar</button></div></section>${antes.length>1?linea(antes):''}${examen()}`)
-    :r?(demo?medias(r).replace('</section>','</section>'+pago(true)):medias(r)):ELI&&!rap?`<section class="tt-cv" aria-label="Cómo quieres hacerlo"><button type="button" class="tt-at" id="ttAtr" aria-label="Volver a los temas">${IZ}</button><div>${[['practica','Práctica','Ves la respuesta al contestar'],['simulacro','Simulacro','No ves la respuesta hasta terminar']].map(([v,t,d])=>`<button type="button" data-v="${v}">${t}<small>${d}</small></button>`).join('')}</div></section>`:`${sim?'':h.duelo?.()?.tarjeta()||''}<section class="tt-pt" aria-label="Temas"><p class="tt-qe">${rap?'Preguntas de una línea, una detrás de otra':'Preguntas tipo examen, con su explicación'}</p>${demo?'':'<div class="tt-mt"><button type="button" data-mo="0">Un poco de todo</button><button type="button" data-mo="1">Lo que peor llevas</button></div>'}
+    :r?(demo?medias(r).replace('</section>','</section>'+pago(true)):medias(r)):ELI&&!rap?`<section class="tt-cv" aria-label="Cómo quieres hacerlo"><button type="button" class="tt-at" id="ttAtr" aria-label="Volver a los temas">${IZ}</button><div>${[['practica','Práctica','Ves la respuesta al contestar'],['simulacro','Simulacro','No ves la respuesta hasta terminar']].map(([v,t,d])=>`<button type="button" data-v="${v}">${t}<small>${d}</small></button>`).join('')}</div></section>`:`<section class="tt-pt" aria-label="Temas"><p class="tt-qe">${rap?'Preguntas de una línea, una detrás de otra':'Preguntas tipo examen, con su explicación'}</p>${demo?'':'<div class="tt-mt"><button type="button" data-mo="0">Un poco de todo</button><button type="button" data-mo="1">Lo que peor llevas</button></div>'}
         <div class="tt-ar">${ANILLO}<div class="tt-ce"><div role="group" aria-label="Cuántas preguntas"></div>preguntas</div></div><div class="tt-tb"><span class="sr" role="status"></span><button type="button" class="btn" id="ttEm">${demo?'Probar demo':'Empezar'}</button></div><div class="tt-tm" role="group"></div>${demo?pago(false):''}</section>`));
     conPago();dejaAlu();if(M.d||demo)gira=false;const re=s=>{const y=scrollY;portada();scrollTo(0,y);$(s)?.focus({preventScroll:true})},con=(a,f)=>$$(`[${a}]`).forEach(b=>b.onclick=()=>f(b.getAttribute(a),b));
     const al=$('#ttAl');if(al)al.onclick=()=>{M.que=!M.que;guarda();gira=false;re('#ttAl')};con('data-ap',k=>{if(k==='psi')return h.otra(k);const de=ap;ap=k;ELI=false;re(`[data-ap=${k}]`);scrollTo(0,0);pasaAp(de)});
@@ -230,14 +230,12 @@ export function crear(h){
   const duCerrados=r=>r.cerrados?.length?`<p class="du-k" role="status"><b>${r.cerrados.length===1?'Has cerrado un fallo anterior':`Has cerrado ${r.cerrados.length} fallos anteriores`}</b>${r.cerrados.filter(Boolean).map(esc).join(' · ')}</p>`:'';
 
   // ----- Datos del servidor: acceso, aciertos por tema y notas anteriores
-  // El duelo ha cambiado: se repinta la portada, sin moverla.
-  const repinta=()=>{if(aqui()&&vista==='portada'&&!ELI&&!document.querySelector('dialog[open]')&&!ocup){const y=scrollY;portada();scrollTo(0,y)}};
   async function refresca(){if(!h.acceso())return;try{const d=await h.api('');if(!d.acceso){deja();return h.sinAcceso()}const nuevo=JSON.stringify(d)!==JSON.stringify(M.d);M.d=d;guarda();if(nuevo&&aqui()&&vista==='portada'&&!document.querySelector('dialog[open]')&&!ocup){const y=scrollY;portada();scrollTo(0,y)}}catch(e){if(!M.d&&aqui()&&vista==='portada')h.aviso(e.message)}}
   return {
     // Abrir la pestaña. Si ya está puesta (la web se repinta sola al conectar), no se toca lo que se está haciendo; con otra (se acaba de perder el acceso), sí.
     abrir(otra){if(otra)deja();else if($('.tt')&&!$('.du'))return;portada();scrollTo(0,0);cola.vacia().then(refresca)},
     // Desde el menú lateral. cual: el que está abierto.
     cual:()=>PS?'psi':ap,apartado:cambia,
-    refresca,repinta,envia:cola.vacia,
+    refresca,envia:cola.vacia,
   };
 }

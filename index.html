@@ -2670,7 +2670,7 @@ const traeDuelo=async()=>{if(!PIDT()&&!invitado()||OPOID!=='madrid'&&OPOID!=='bc
     de:()=>bcm?dueloDe==='#bcm/hoy'?{ir:dueloDe,nombre:'Hoy'}:{ir:'#bcm/test',nombre:'Test'}:dueloDe==='#test'?{ir:'#test',nombre:'Test'}:{ir:'#inicio',nombre:'Hoy'},cambia:pintaDuelo})};
 // ¿Hay duelo de hoy guardado? Entonces la portada espera a su pantalla (de la caché) para salir ya con él.
 const dueloListo=()=>{try{const m=JSON.parse(lsGet(dueloClave()));return m.dia===madrid().key&&!!(m.preguntas.length||m.parejas.length)}catch(e){return false}};
-const pintaDuelo=()=>{if(['','#inicio','#hoy','#bcm/hoy'].includes(location.hash))pintaRepasoHoy();else TEST?.repinta?.()};
+const pintaDuelo=()=>{if(['','#inicio','#hoy','#bcm/hoy'].includes(location.hash))pintaRepasoHoy()};
 // Lo que toca hoy: con la copia guardada sale al momento, y se pone al día por detrás.
 const ponDuelo=()=>{const nuevo=!DUELOS[dueloClave()];return traeDuelo().then(d=>{if(nuevo&&d)pintaDuelo();return d?.trae()}).catch(()=>{})};
 let dueloDe='#inicio';addEventListener('hashchange',e=>{if(/#(bcm\/)?duelo$/.test(location.hash))dueloDe=new URL(e.oldURL).hash},true);

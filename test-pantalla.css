@@ -166,10 +166,9 @@ dialog.tt-d{width:min(460px,calc(100vw - 24px));max-height:88dvh;padding:20px;bo
 .du-f s{text-decoration:none;background:linear-gradient(var(--kol),var(--kol)) no-repeat 0 56%/0 1.5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.du-f .si s{background-size:100% 1.5px}
 .du-n{position:sticky;bottom:0;z-index:4;display:grid;margin-top:26px;padding:14px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 22%)}.du-n.dos{grid-template-columns:56px 1fr;gap:10px}#duAn{display:grid;place-items:center;min-height:52px;padding:0;border:1px solid var(--line);border-radius:26px;background:var(--surf);color:var(--ink);cursor:pointer}#duAn:disabled{opacity:.35;cursor:default}.tt .du-n .btn{min-height:52px;border-radius:26px}
 .du-k{margin:14px 0 0!important;color:var(--mut);font-size:15px;line-height:1.45}.du-k b{display:block;color:var(--ink);font-weight:600;font-size:16px}
-@media(max-width:999px){body.tt-r main:has(.du){padding-bottom:0}.du{display:flex;flex-direction:column;min-height:calc(100dvh - 24px)}.du-n{margin-top:auto}.du-p+.tt-pt{--a:10px;min-height:0;padding-top:18px}}
+@media(max-width:999px){body.tt-r main:has(.du){padding-bottom:0}.du{display:flex;flex-direction:column;min-height:calc(100dvh - 24px)}.du-n{margin-top:auto}}
 @media(min-width:1000px){.du{max-width:760px;margin-inline:auto}.du-e b{font-size:min(var(--s)*1.4px,60px)}.du-n{justify-content:end;grid-template-columns:200px}.du-n.dos{grid-template-columns:56px 200px}
   .du-p{max-width:480px;padding-top:0}#hoyR .du-p{padding-top:20px}.tt .du-t{font-size:52px}}
-@media(min-width:1000px){.tt:has(>.du-p){display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1.25fr);column-gap:56px;align-items:center}.tt:has(>.du-p)>:not(.du-p,.tt-pt){grid-column:1/-1}}
 @media(prefers-reduced-motion:no-preference){.du-p .du-l path{animation:duC .5s .08s cubic-bezier(.6,0,.2,1) backwards}.du-f .si s{animation:duT .45s .25s cubic-bezier(.6,0,.2,1) backwards}}@keyframes duC{from{stroke-dashoffset:1}}@keyframes duT{from{background-size:0 1.5px}}
 /* Lo importante de cada tema y la pregunta difícil (Pedro, 25/12) */
 .tt .tt-df{margin:-4px 2px 14px;font-weight:600;font-size:17px;line-height:1.35}
