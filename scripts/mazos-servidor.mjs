@@ -6,6 +6,7 @@ import {analyzeAnkiFile} from '../monkey/anki-import.js';import {exportApkg} fro
 const raiz=new URL('..',import.meta.url),lee=f=>JSON.parse(fs.readFileSync(new URL(f,raiz),'utf8')),POR_BLOQUE=20;
 export async function generar(origen,destino,{indice=['indice','indice-bcm'].filter(f=>fs.existsSync(new URL(`temario/mazos/${f}.json`,raiz))).flatMap(f=>{const x=lee(`temario/mazos/${f}.json`);return x.mazos||x;}),elegidos=indice.map(m=>m.nombre.replace(/\.apkg$/,'')),cambios=f=>f?lee('temario/mazos/'+f.split('/').map(encodeURIComponent).join('/')).versiones:[],demo:demo_=fs.existsSync(new URL('temario/mazos/demo.json',raiz))?lee('temario/mazos/demo.json'):null,demoBcm=null}={}){
   fs.rmSync(destino,{recursive:true,force:true});fs.mkdirSync(path.join(destino,'m'),{recursive:true});const salen=[],oficiales=[],todas=new Map(),pide=new Set([...demo_?.ids||[],...demoBcm?.ids||[]].map(String)),enlaces=c=>(c.frontHtml+c.backHtml+c.css).match(/monkey-media:[^"')\s>]+/g)||[];
+  const malas=[];const revisa=(nombre,a)=>{for(const c of a.cards)for(const [,q1,q2,q3] of (c.frontHtml+c.backHtml).matchAll(/<img[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)){const u=q1??q2??q3;if(!/^monkey-media:/.test(u))malas.push(`${nombre} ${c.sourceCardId}: ${u.slice(0,80)}`);}};
   const pon=(f,x)=>{const p=path.join(destino,f);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,JSON.stringify(x));};
   for(const nombre of elegidos)if(!indice.some(m=>m.nombre===nombre+'.apkg'))throw new Error(`«${nombre}» no está en el índice.`);
   for(const ficha of indice){const nombre=ficha.nombre.replace(/\.apkg$/,'');
@@ -14,9 +15,11 @@ export async function generar(origen,destino,{indice=['indice','indice-bcm'].fil
     const idas=new Set(cambios(ficha.cambios).flatMap(v=>v.mudadas||[]));if(idas.size){a.cards=a.cards.filter(c=>!idas.has(c.sourceCardId));const N=new Set(a.cards.map(c=>c.noteId));a.notes=a.notes.filter(n=>N.has(n.id));}
     for(const c of a.cards)if(pide.has(c.sourceCardId)){const usa=new Set(enlaces(c).map(u=>decodeURIComponent(u.slice(13))));   // solo lo que lleva cada una: el resto del mazo no se queda en memoria
       todas.set(c.sourceCardId,{c,n:a.notes.find(n=>n.id===c.noteId),t:a.templates,de:ficha.id,m:a.media.filter(m=>usa.has(m.name))});}
+    revisa(nombre,a);
     if(a.cards.length!==ficha.tarjetas)throw new Error(`«${nombre}»: ${a.cards.length} tarjetas, pero el índice dice ${ficha.tarjetas}.`);
     oficiales.push({sk:a.sourceKey,nombre,ids:a.cards.map(c=>c.sourceCardId)});if(!elegidos.includes(nombre))continue;   // de todos, los ids: Monkey sabe así qué tarjetas son antiguas
     salen.push(await publicar(a,nombre,ficha));}
+  console.log('IMAGENES MALAS '+malas.length+'\n'+malas.join('\n'));{const x=todas.get('1305634574886756');console.log('GIF',JSON.stringify((x.c.frontHtml+x.c.backHtml).match(/<img[^>]*>/gi)?.map(t=>t.slice(0,300))),x.m.map(m=>[m.name,m.mime,m.blob.size]));}process.exit(3);   // DIAGNOSTICO
   pon('mazos.json',salen);pon('oficiales.json',oficiales);
   // Demo (Pedro, 18/12): un mazo aparte con las tarjetas de temario/mazos/demo.json, que puede probar cualquiera. Se monta como un .apkg más,
   // con fecha y mazo fijos para que su clave no cambie al volver a publicar; al subir su versión cambia la clave y Monkey cambia la demo entera.
