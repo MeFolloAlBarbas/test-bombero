@@ -253,7 +253,8 @@ export async function deleteMedia(db,id){
 }
 export async function getMedia(db,id){
   const m=await getOne(db,'media',id);if(!m)return null;if(m.storage==='idb')return m.blob;
-  const dir=await mediaAccountDirectory(db,false),h=await dir.getFileHandle(m.path);return h.getFile();
+  const dir=await mediaAccountDirectory(db,false),h=await dir.getFileHandle(m.path),f=await h.getFile();
+  return new Blob([await f.arrayBuffer()],{type:m.mime||f.type});   // copia en memoria: si la imagen se vuelve a guardar, el archivo ya abierto deja de poder leerse y en la tarjeta salía rota (26/12)
 }
 export async function withProfileLock(db,name,fn){
   const lockName=`monkey:${db.name}:${name}`;if(globalThis.navigator?.locks?.request)return navigator.locks.request(lockName,{mode:'exclusive'},fn);

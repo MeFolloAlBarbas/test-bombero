@@ -63,6 +63,10 @@ const L0=(()=>{const d=new Date(new Date().toLocaleDateString('en-CA',{timeZone:
 let GRAFITI=null;   // preguntas publicadas en la Comunidad simulada: con alguna, /cartas da la de Grafiti
 let NAVIDAD=false;   // /cartas (servidor/src/cartas.js): con true, quien entra gana la carta de Navidad
 const NT={n:{},caido:false};   // notas del dueño (servidor/src/notas.js se prueba en tests/notas-servidor.test.js)
+// En la página: guarda una imagen de ruido de 900 x 400, la pide, la vuelve a guardar y abre la primera en un marco como el de las tarjetas. → [dónde queda guardada, tipo, ancho con el que se ve]
+async function grandeEnMarco(){const {openMonkeyDB,putMedia,getMedia,getOne}=await import('/monkey/storage.js?v=1'),db=await openMonkeyDB('foto-grande'),c=document.createElement('canvas');c.width=900;c.height=400;const x=c.getContext('2d'),d=x.createImageData(900,400);for(let i=0;i<d.data.length;i++)d.data[i]=i%4===3?255:Math.random()*256;x.putImageData(d,0,0);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));await putMedia(db,{id:'grande',blob,mime:'image/png',name:'g.png',sha256:'x',collectionId:'c'});const b=await getMedia(db,'grande');await new Promise(r=>setTimeout(r,1100));await putMedia(db,{id:'grande',blob,mime:'image/png',name:'g.png',sha256:'x',collectionId:'c'});const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');
+  f.srcdoc="<script>addEventListener('message',e=>{const i=new Image();i.onload=()=>parent.postMessage({ancho:i.naturalWidth},'*');i.onerror=()=>parent.postMessage({ancho:0},'*');i.src=URL.createObjectURL(e.data)})</"+"script>";const p=new Promise(r=>addEventListener('message',e=>{if(e.source===f.contentWindow)r(e.data.ancho)}));document.body.append(f);await new Promise(r=>f.onload=r);f.contentWindow.postMessage(b,'*');const ancho=await p;f.remove();db.close();return [(await openMonkeyDB('foto-grande').then(async o=>{const m=await getOne(o,'media','grande');o.close();return m})).storage,b.type,ancho];}
 const abiertos=[];
 const retiene=()=>{let si,no;const p=new Promise((a,b)=>{si=a;no=b});p.catch(()=>{});return {p,si,no};};   // el servidor contesta cuando lo diga la prueba
 class Dispositivo{
@@ -262,6 +266,8 @@ await paso('sin los mazos del temario, las tres puertas salen cerradas',async()=
   assert.match(await pc.texto('.mk-demo [data-action=demo]'),/Repetir demo/);
   // Es un teatrillo (Pedro, 24/12): no queda guardada ninguna respuesta.
   {const n=await pc.g.evaluate(()=>indexedDB.databases().then(L=>L.map(x=>x.name).find(n=>n.includes('alumno_'))));assert.deepEqual(await pc.g.evaluate(async n=>{const o=await new Promise(r=>{const q=indexedDB.open(n);q.onsuccess=()=>r(q.result);}),g=s=>new Promise(r=>{const q=o.transaction(s).objectStore(s).getAll();q.onsuccess=()=>r(q.result);}),x=[(await g('reviews')).length,(await g('daily')).length,(await g('operations')).length,[...await g('cards'),...await g('generationCards')].filter(c=>c.lastAnsweredAt||c.introducedDay).length];o.close();return x;},n),[0,0,0,0]);}
+  // Una imagen grande (más de 256 KB) se guarda como archivo; si llegaba otra vez y se volvía a guardar, la que ya tenía la tarjeta dejaba de poder leerse y salía rota (Pedro, 26/12).
+  assert.deepEqual(await pc.g.evaluate(grandeEnMarco),['opfs','image/png',900],'una imagen de más de 256 KB se ve en la tarjeta');
   await pc.g.click('.mk-demo [data-action=demo]');await pc.g.waitForSelector('.mk-reveal');await pc.accion('library');await pc.g.waitForSelector('.mk-demo [data-action=demo]');
   assert.equal(await pc.g.evaluate(()=>[...document.querySelectorAll('.mk-demo .mk-b-n span')].map(x=>x.textContent).join(' ')),'5','siempre entera');
   // La misma versión con una tarjeta corregida: al volver a abrir se corrige sola (Pedro, 23/12).
