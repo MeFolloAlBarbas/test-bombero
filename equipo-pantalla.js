@@ -16,12 +16,13 @@ export const CSS=`html:has(body.eq-on){overflow:hidden;scrollbar-gutter:auto}
 .eq p{margin:0 0 14px;color:#fff;text-wrap:balance}.eq p small{display:block;margin-top:6px;font:500 15px/1.35 var(--bt);color:#bfe3e2}.eq-b{align-self:stretch}
 .eq-v{display:grid;place-items:center;box-sizing:border-box;width:100%;min-height:60px;padding:6px 14px;border:0;border-radius:14px;background:#ffc42e;box-shadow:0 7px 0 #a86300,0 15px 22px rgba(0,0,0,.35);color:#15262a;font:800 28px/1 var(--bc);text-transform:uppercase;text-decoration:none;cursor:pointer;transition:transform .07s,box-shadow .07s}.eq-v:active{transform:translateY(6px);box-shadow:0 1px 0 #a86300,0 3px 8px rgba(0,0,0,.35)}.eq-v:disabled{filter:saturate(.5) brightness(.85)}
 .eq-w{display:grid;place-items:center;width:100%;min-height:48px;margin-top:19px;border:0;border-radius:12px;background:rgba(4,30,37,.5);color:#fff;font:600 17px var(--bt);text-decoration:none;cursor:pointer}.eq-w:active{background:rgba(255,255,255,.2)}
-.eq .mod{align-self:center;width:100%;margin:0}.eq-2{display:flex}.eq-w+.eq-2 .eq-re{margin-top:8px;background:none;min-height:44px}
+.eq .mod{align-self:center;width:100%;margin:0}.eq-2{display:flex}.eq-2:has(:nth-child(3)) .eq-re{font-size:clamp(13px,3.9vw,15px);white-space:nowrap}.eq-w+.eq-2 .eq-re{margin-top:8px;background:none;min-height:44px}
 .eq :is(a,button):focus-visible{outline:3px solid #fff;outline-offset:3px}.eq-f{position:absolute;inset:0;background:#fff6d6;opacity:0;pointer-events:none}.eq canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@keyframes eqL{50%{opacity:.3}}@media(prefers-reduced-motion:no-preference){.eq-s .late{animation:eqL 1.6s ease-in-out infinite}}
 @media(max-height:600px){.eq-w{margin-top:14px;min-height:44px}.eq-v{min-height:50px;font-size:24px}.eq p{margin-bottom:8px;font-size:15px}.eq p small{font-size:13px;margin-top:2px}}`;
 export const FLECHA='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>';
 const LISO=`body:has(.eq.liso){min-height:100dvh}body:has(.eq.liso) header{visibility:hidden}.eq.liso{background:none;color:var(--ink)}.liso .eq-c :is(a,button),.eq.liso h1,.eq.liso p{color:inherit}.eq.liso h1{text-shadow:none}.eq.liso h1 span+span{color:var(--nvac)}.eq.liso p small{color:var(--mut)}
-.liso .eq-g>div::before{content:none}.liso .eq-w{border:1px solid var(--line);background:none;color:var(--ink)}.liso .eq-w+.eq-2 .eq-re,.eq-2 .eq-re:nth-last-child(2),.eq-2 .eq-re:nth-child(2){border-color:transparent;color:var(--nvac)}.liso .eq-w:active{background:var(--nvacb)}.eq.liso :is(a,button):focus-visible{outline-color:var(--nvac)}`;
+.liso .eq-g{container-type:size}.liso .eq-g>div{width:min(80vw,336px,44dvh,90cqh)}.liso .eq-g>.mod{width:100%}.liso .eq-g>div::before{content:none}.liso .eq-w{border:1px solid var(--line);background:none;color:var(--ink)}.liso .eq-w+.eq-2 .eq-re,.liso .eq-2 .eq-re{border-color:transparent;color:var(--nvac)}.liso .eq-w:active{background:var(--nvacb)}.eq.liso :is(a,button):focus-visible{outline-color:var(--nvac)}`;
 // Las porciones de un trío (TRIO) y de un dúo (DUO): su camino, lo que se separan del centro, dónde va la cara (centro y lado), el ángulo de su nombre y el color de sus chispas.
 const TRIO=[{d:'M160 160L38.8 230A140 140 0 0 1 160 20Z',s:[-6,-3.5],c:[97,123,222],n:210,f:'#c2571c',k:['#ffb347','#fff','#ff7a1f']},
   {d:'M160 160L160 20A140 140 0 0 1 281.2 230Z',s:[6,-3.5],c:[223,123,222],n:330,f:'#b8326a',k:['#ff4fa0','#fff','#ffd34d']},
@@ -50,16 +51,16 @@ export function movimiento($){
   return {anima,vibra,golpe,chispas,confeti,limpia:()=>{ps=[]}};
 }
 
-// h: lo que pone index.html → app, esc, aviso, confirmar, sesion(), entrar(), pid(), api(ruta,datos), publico(ruta), cara(pid,nombre) → {f,ini}, fotos(), modos() (los tres botones para elegir), reglas(), enlace(código), leer(k), guardar(k,x)
+// h: lo que pone index.html → app, esc, aviso, confirmar, sesion(), entrar(), pid(), api(ruta,datos), publico(ruta), cara(pid,nombre) → {f,ini}, fotos(), modos() (los tres botones para elegir), reglas(), enlace(código), leer(k), guardar(k,x), avisos() ('on', 'ask'…) y activa() (los del móvil)
 export function crear(h){
   const {app,esc}=h,$=s=>app.querySelector('.eq '+s),aqui=()=>location.hash==='#equipo'&&!!app.querySelector('.eq');
   const {anima,vibra,golpe,chispas,confeti,limpia}=movimiento($);
-  let P=TRIO,G=[],codigo='',modo='',fundido=false,ocupado=false,tm=[],vez=0;
+  let P=TRIO,G=[],codigo='',busca=null,modo='',fundido=false,ocupado=false,pide=false,tm=[],vez=0;
   const luego=(ms,f)=>tm.push(setTimeout(()=>aqui()&&f(),ms));
   const deja=()=>{tm.forEach(clearTimeout);tm=[];limpia();ocupado=false;if(location.hash!=='#racha')document.body.classList.remove('eq-on')};
   addEventListener('hashchange',()=>{if(location.hash!=='#equipo')deja()});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aqui()&&modo==='equipo'&&G.length<P.length&&!ocupado)trae().catch(()=>{})});   // al volver de WhatsApp, por si ya ha entrado
-  const recuerda=()=>h.guardar('eq',codigo&&modo==='equipo'?{pid:h.pid(),codigo,n:P.length,gente:G}:null);
+  const recuerda=()=>h.guardar('eq',codigo&&modo==='equipo'?{pid:h.pid(),codigo,n:P.length,gente:G,busca}:null);
   const talla=n=>{P=n===2?DUO:TRIO};
 
   // ----- Datos
@@ -70,47 +71,54 @@ export function crear(h){
     codigo='';G=[];modo='';if(!solo)recuerda();
     if(!c)return pinta('crear');
     await invitacion(c.c);if(c.va&&modo==='invita')unirse()}
-  function ponEquipo(e,nuevos){const v=h.leer('eq'),antes=v?.pid===h.pid()&&v.codigo===e.codigo&&v.gente;
-    nuevos??=antes?e.gente.map((x,i)=>antes.some(y=>y.pid===x.pid)?-1:i).filter(i=>i>=0):[];const igual=!nuevos.length&&modo==='equipo'&&codigo===e.codigo&&P.length===(e.n===2?2:3)&&JSON.stringify(G)===JSON.stringify(e.gente);
-    if(igual&&$('.eq-s'))return;codigo=e.codigo;G=e.gente;talla(e.n);pinta('equipo',nuevos);recuerda()}   // si no ha cambiado nada, no se repinta
+  // busca: 1, buscando a alguien; 0, completado así. Entonces, quien mira va siempre en la primera porción, y ve caer a los demás.
+  function ponEquipo(e,nuevos){if(e.busca!=null)e={...e,gente:[...e.gente].sort((a,b)=>(b.pid===h.pid())-(a.pid===h.pid()))};
+    const v=h.leer('eq'),antes=v?.pid===h.pid()&&v.codigo===e.codigo&&v.gente;
+    nuevos??=antes?e.gente.map((x,i)=>antes.some(y=>y.pid===x.pid)?-1:i).filter(i=>i>=0):[];const igual=!nuevos.length&&modo==='equipo'&&codigo===e.codigo&&P.length===(e.n===2?2:3)&&busca===(e.busca??null)&&JSON.stringify(G)===JSON.stringify(e.gente);
+    if(igual&&$('.eq-s'))return;codigo=e.codigo;G=e.gente;busca=e.busca??null;talla(e.n);pinta('equipo',nuevos);recuerda()}   // si no ha cambiado nada, no se repinta
   async function invitacion(c){try{const r=await h.publico('/ver?c='+c);if(!aqui())return;if(r.gente.length>=r.n)throw Object.assign(new Error('Ese equipo ya está completo.'),{estado:404});codigo=c;G=r.gente;talla(r.n);pinta('invita')}
     catch(e){if(e.estado!==404||!aqui())throw e;h.aviso(e.message);ahoraNo()}}
   function ahoraNo(){h.guardar('eq-c',null);if(h.sesion())trae().catch(e=>h.aviso(e.message));else pinta('crear')}
   async function abrir(){const c=h.leer('eq-c'),v=h.leer('eq');document.body.classList.add('eq-on');
-    if(h.sesion()&&v?.pid===h.pid()&&!(c&&c.c!==v.codigo&&v.gente.length<2)){codigo=v.codigo;G=v.gente;talla(v.n);pinta('equipo')}else{G=[];codigo='';pinta(c?'espera':'crear')}   // con lo último que se vio, sin esperar a la red
+    if(h.sesion()&&v?.pid===h.pid()&&!(c&&c.c!==v.codigo&&v.gente.length<2)){codigo=v.codigo;G=v.gente;busca=v.busca??null;talla(v.n);pinta('equipo')}else{G=[];codigo='';pinta(c?'espera':'crear')}   // con lo último que se vio, sin esperar a la red
     try{if(h.sesion())await trae();else if(c)await invitacion(c.c)}
     catch(e){if(!aqui())return;h.aviso(e.message);if(modo==='espera'||modo==='')pinta('fallo')}
     h.fotos().then(()=>{if(aqui()&&!ocupado&&G.length)caras()},()=>{})}
   function caras(){const s=$('.eq-g>div');if(s){s.innerHTML=circulo();atiende()}}
-  async function manda(ruta,datos){if(ocupado)return;ocupado=true;const b=$('button.eq-v');if(b)b.disabled=true;
-    try{const {modo:n,equipo}=await h.api(ruta,datos);h.guardar('eq-c',null);h.guardar('mod',{pid:h.pid(),n});ocupado=false;if(!equipo){h.guardar('eq',null);h.aviso('Apuntado. El Open lo haces solo.',true);location.hash='#open';return}if(aqui())ponEquipo(equipo,[equipo.gente.findIndex(x=>x.pid===h.pid())])}
+  async function manda(ruta,datos){if(pide)return;pide=ocupado=true;   // mientras cae una porción sí se puede: al contestar se pinta de nuevo
+    const b=$('button.eq-v');if(b)b.disabled=true;
+    try{const {modo:n,equipo}=await h.api(ruta,datos).finally(()=>{pide=false});h.guardar('eq-c',null);h.guardar('mod',{pid:h.pid(),n});ocupado=false;if(!equipo){h.guardar('eq',null);h.aviso('Apuntado. El Open lo haces solo.',true);location.hash='#open';return}if(!aqui())return;if(ruta!=='/buscar')return ponEquipo(equipo,[equipo.gente.findIndex(x=>x.pid===h.pid())]);
+      const antes=G,L=[...equipo.gente].sort((a,b)=>(b.pid===h.pid())-(a.pid===h.pid()));if(b)b.disabled=false;ponEquipo(equipo,L.map((x,i)=>antes.some(y=>y.pid===x.pid)?-1:i).filter(i=>i>=0))}
     catch(e){ocupado=false;if(!aqui())return;if(b)b.disabled=false;h.aviso(e.message);if(e.estado===404||e.estado===409){h.guardar('eq-c',null);trae().catch(()=>{})}}}
   const unirse=()=>manda('/unirse',{c:codigo});
+  const invita=()=>void window.open('https://wa.me/?text='+encodeURIComponent((G.length===2?'Solo faltas tú en nuestro trío':P===DUO?'Te quiero de pareja':'Te quiero en mi trío')+' para el Open de bombero, el 30 de enero. Es gratis: '+h.enlace(codigo)),'_blank','noopener');
+  const buscar=()=>manda('/buscar',{si:true}),otro=()=>h.confirmar(()=>manda('/buscar',{si:true,otro:codigo}),`¿Dejas el dúo con ${G.find(x=>x.pid!==h.pid())?.nombre}? A los dos os buscamos a otra persona.`,'No','Buscar a otro');
+  async function activa(){const b=$('button.eq-v');if(b)b.disabled=true;const r=await h.activa();if(!aqui())return;h.aviso(r||'Avisos activados.',!r);pinta('equipo')}
   function principal(){
     if(modo==='fallo')return abrir();
-    if(modo==='equipo')return void window.open('https://wa.me/?text='+encodeURIComponent((G.length===2?'Solo faltas tú en nuestro trío':P===DUO?'Te quiero de pareja':'Te quiero en mi trío')+' para el Open de bombero, el 30 de enero. Es gratis: '+h.enlace(codigo)),'_blank','noopener');   // también mientras cae una porción
-    if(ocupado)return;
+    if(modo==='equipo')return G.length===P.length?undefined:busca===1?activa():buscar();
     if(h.sesion())return unirse();
     if(modo==='invita')h.guardar('eq-c',{c:codigo,va:1});document.body.classList.remove('eq-on');h.entrar()}
   async function copia(){const t=h.enlace(codigo);try{await navigator.clipboard.writeText(t);h.aviso('Enlace copiado',true)}catch(e){h.aviso(t)}}
   const salir=()=>h.confirmar(async()=>{try{await h.api('/salir',{});h.guardar('mod',{pid:h.pid(),n:null});codigo='';G=[];modo='';recuerda();if(aqui())pinta('crear')}catch(e){h.aviso(e.message)}},'¿Sales del equipo? Tu hueco queda libre para otra persona.','No','Salir');
 
   // ----- Pantalla
-  const titulo=()=>({crear:['¿Cómo vas a','competir en el Open?'],espera:['Open','en equipo'],fallo:['Sin','conexión'],invita:P===DUO?['Te quieren','de pareja']:G.length>1?['Solo','faltas tú']:['Te quieren','en su trío'],equipo:G.length===P.length?[P===DUO?'Dúo':'Trío','completo']:P===DUO?['Te falta','uno']:G.length>1?['Os falta','uno']:['Te faltan','dos']})[modo];
+  const titulo=()=>({crear:['¿Cómo vas a','competir en el Open?'],espera:['Open','en equipo'],fallo:['Sin','conexión'],invita:P===DUO?['Te quieren','de pareja']:G.length>1?['Solo','faltas tú']:['Te quieren','en su trío'],equipo:G.length===P.length?[P===DUO?'Dúo':'Trío','completo']:busca===1?['Buscando',P===DUO?'dúo':G.length>1?'a uno más':'trío']:P===DUO?['Te falta','uno']:G.length>1?['Os falta','uno']:['Te faltan','dos']})[modo];
   function pinta(m,nuevos=[]){modo=m;const n=G.length,falta=quieto()?[]:nuevos;const lleno=n===P.length;fundido=m==='equipo'&&lleno&&!falta.length;tm.forEach(clearTimeout);tm=[];ocupado=!!falta.length;
-    const [a,b]=titulo(),v=m==='espera'||m==='crear'?'':m==='equipo'&&lleno?'<a class="eq-v" href="#open">Ver el Open</a>':`<button type="button" class="eq-v">${{invita:h.sesion()?'Unirme':'Unirme con Google',equipo:'Invitar por WhatsApp',fallo:'Reintentar'}[m]}</button>`;
-    const p={crear:'Open gratis, sábado 30 de enero.',invita:'Open gratis, sábado 30 de enero. Un examen como el de Bombero Especialista de Madrid: 95 preguntas en 95 minutos, desde casa.<small>Por la noche, tu equipo verá lo que has marcado.</small>',equipo:lleno?'Sábado 30 de enero, de 10:00 a 20:00.':''}[m]||'';
-    const w=m==='equipo'&&!lleno?'<button type="button" class="eq-w">Copiar enlace</button>':m!=='invita'?'':h.sesion()?'<button type="button" class="eq-w" data-no>Ahora no</button>':'<a class="eq-w" href="#inicio">Probar antes unas preguntas</a>';
+    const bus=m==='equipo'&&!lleno&&busca===1,ask=bus&&h.avisos()==='ask';
+    const [a,b]=titulo(),v=m==='espera'||m==='crear'||bus&&!ask?'':m==='equipo'&&lleno?'<a class="eq-v" href="#open">Ver el Open</a>':`<button type="button" class="eq-v">${{invita:h.sesion()?'Unirme':'Unirme con Google',equipo:ask?'Activar avisos':P===DUO?'Busco dúo':n>1?'Nos falta 1':'Busco trío',fallo:'Reintentar'}[m]}</button>`;
+    const p={crear:'Open gratis, sábado 30 de enero.',invita:'Open gratis, sábado 30 de enero. Un examen como el de Bombero Especialista de Madrid: 95 preguntas en 95 minutos, desde casa.<small>Por la noche, tu equipo verá lo que has marcado.</small>',equipo:lleno?'Sábado 30 de enero, de 10:00 a 20:00.':!bus?'<small>Por la noche, tu equipo verá lo que has marcado.</small>':h.avisos()==='on'?'Te avisamos cuando haya alguien.':'Lo verás aquí en cuanto haya alguien.'}[m]||'';
+    const w=m==='equipo'?bus?'<button type="button" class="eq-w" data-para>Dejar de buscar</button>':!lleno?'<button type="button" class="eq-w" data-wa>Invitar por WhatsApp</button>':P===DUO&&busca===0?'<button type="button" class="eq-w" data-otro>Buscar a otro</button>':'':m!=='invita'?'':h.sesion()?'<button type="button" class="eq-w" data-no>Ahora no</button>':'<a class="eq-w" href="#inicio">Probar antes unas preguntas</a>';
     app.innerHTML=`<style>${CSS}${LISO}</style><section class="eq liso" aria-label="Equipo para el Open"><div class="eq-e"><div class="eq-c"><a href="#inicio" aria-label="Volver">${FLECHA}</a>${m==='equipo'?'<button type="button" data-salir>Salir del equipo</button>':''}</div>
-      <h1><span>${a} </span><span>${b}</span></h1><div class="eq-g">${m==='crear'?h.modos():`<div>${circulo(falta)}</div>`}</div><div class="eq-b">${p?`<p>${p}</p>`:''}${v}${w}${m==='fallo'||m==='espera'?'':`<div class="eq-2">${m==='equipo'&&n<3?`<button type="button" class="eq-w eq-re" data-pasa>${P===DUO?'Pasar a trío':'Pasar a dúo'}</button>`:''}<button type="button" class="eq-w eq-re" data-re>Cómo funciona</button></div>`}</div></div><div class="eq-f" aria-hidden="true"></div><canvas aria-hidden="true"></canvas></section>`;
-    const e=app.querySelector('.eq'),pon=(s,f)=>{const x=$(s);if(x)x.onclick=f};e.onpointermove=mueve;e.onpointerleave=e.onpointerup=suelta;pon('button.eq-v',principal);pon('button.eq-w:not(.eq-re)',copia);pon('[data-no]',ahoraNo);pon('[data-re]',h.reglas);pon('[data-pasa]',()=>manda('/modo',{n:P===DUO?3:2}));app.querySelectorAll('.eq .mod button').forEach(b=>b.onclick=()=>h.sesion()?manda('/modo',{n:+b.dataset.n}):(document.body.classList.remove('eq-on'),h.entrar()));pon('[data-salir]',salir);atiende();
+      <h1><span>${a} </span><span>${b}</span></h1><div class="eq-g">${m==='crear'?h.modos():`<div>${circulo(falta)}</div>`}</div><div class="eq-b">${p?`<p>${p}</p>`:''}${v}${w}${m==='fallo'||m==='espera'?'':`<div class="eq-2">${m==='equipo'&&!lleno&&!bus?'<button type="button" class="eq-w eq-re" data-copia>Copiar enlace</button>':''}${m==='equipo'&&n<3&&!bus?`<button type="button" class="eq-w eq-re" data-pasa>${P===DUO?'Pasar a trío':'Pasar a dúo'}</button>`:''}<button type="button" class="eq-w eq-re" data-re>Cómo funciona</button></div>`}</div></div><div class="eq-f" aria-hidden="true"></div><canvas aria-hidden="true"></canvas></section>`;
+    const e=app.querySelector('.eq'),pon=(s,f)=>{const x=$(s);if(x)x.onclick=f};e.onpointermove=mueve;e.onpointerleave=e.onpointerup=suelta;pon('button.eq-v',principal);pon('[data-copia]',copia);pon('[data-wa]',invita);pon('[data-otro]',otro);pon('[data-para]',()=>manda('/buscar',{si:false}));pon('[data-no]',ahoraNo);pon('[data-re]',h.reglas);pon('[data-pasa]',()=>manda('/modo',{n:P===DUO?3:2}));app.querySelectorAll('.eq .mod button').forEach(b=>b.onclick=()=>h.sesion()?manda('/modo',{n:+b.dataset.n}):(document.body.classList.remove('eq-on'),h.entrar()));pon('[data-salir]',salir);atiende();
     falta.forEach((i,k)=>luego(120+k*620,()=>entra(i,k===falta.length-1)))}
   // La cara en su sitio: la foto, casi entera y con las esquinas rellenas con ella misma difuminada (llenando la porción se perdían los lados), o, si no tiene, su inicial sobre el color de esa porción.
   function cara(x,i,z=1){const {f,ini}=h.cara(x.pid,x.nombre),[cx,cy,l]=P[i].c,s=l*z,q=`x="${cx-s/2}" y="${cy-s/2}" width="${s}" height="${s}"`;const m=s*.7,o=m*.06,k=(v,e)=>`x="${cx-v/2+e}" y="${cy-v/2+e}" width="${v-2*e}" height="${v-2*e}"`;
     return f?`<mask id="eqf${i}" maskUnits="userSpaceOnUse" ${k(m,0)}><rect ${k(m,o)} rx="${o*2}" fill="#fff" filter="url(#eqg)"/></mask><image href="${f}" ${q} filter="url(#eqb)"/><image href="${f}" ${k(m,0)} mask="url(#eqf${i})"/>`:`<rect ${q} fill="${P[i].f}"/><text x="${cx}" y="${cy+31}" font-size="92">${esc(ini)}</text>`}
   function circulo(falta=[]){const n=G.length,mia=x=>x.pid===h.pid();
-    const hueco=i=>{const [x,y]=P[i].c,tu=modo==='invita'&&i===n,toca=tu||modo==='equipo';
-      return `<g transform="translate(${P[i].s.map(v=>v*1.4)})"${toca?` data-h="${i}"`:''}><path d="${P[i].d}" transform="translate(11.2 11.2) scale(.93)" stroke-linejoin="round" ${tu?'fill="#6b5a1c" stroke="#ffd34d" stroke-width="5"':'fill="#0f4450" stroke="#5fc4c0" stroke-width="3" stroke-dasharray="8 8"'}/>${tu?`<text x="${x}" y="${y+18}" font-size="56" style="fill:#ffd34d">Tú</text>`:toca?`<path d="M${x-13} ${y}h26M${x} ${y-13}v26" stroke="#8fe0da" stroke-width="8" stroke-linecap="round"/>`:''}</g>`};
+    const hueco=i=>{const [x,y]=P[i].c,tu=modo==='invita'&&i===n,bus=modo==='equipo'&&busca===1,toca=tu||modo==='equipo'&&!bus;
+      return `<g transform="translate(${P[i].s.map(v=>v*1.4)})"${toca?` data-h="${i}"`:''}><path d="${P[i].d}" transform="translate(11.2 11.2) scale(.93)" stroke-linejoin="round" ${tu?'fill="#6b5a1c" stroke="#ffd34d" stroke-width="5"':'fill="#0f4450" stroke="#5fc4c0" stroke-width="3" stroke-dasharray="8 8"'}/>${tu?`<text x="${x}" y="${y+18}" font-size="56" style="fill:#ffd34d">Tú</text>`:toca?`<path d="M${x-13} ${y}h26M${x} ${y-13}v26" stroke="#8fe0da" stroke-width="8" stroke-linecap="round"/>`:bus?`<path class="late" d="M${x-19} ${y}h.1M${x} ${y}h.1M${x+19} ${y}h.1" stroke="#8fe0da" stroke-width="13" stroke-linecap="round"/>`:''}</g>`};
     const oculta=i=>falta.includes(i)?' style="opacity:0"':'';
     const pieza=(x,i)=>`<g transform="translate(${P[i].s})"><g class="z" data-p="${i}"${oculta(i)}><g clip-path="url(#eqc${i})">${cara(x,i)}</g><path d="${P[i].d}" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></g></g>`;
     const chapa=(x,i)=>{const t=mia(x)?'Tú':String(x.nombre).trim().replace(/\s+/g,' '),l=ancho(t),z=Math.min(1,282/l),g=P[i].n*Math.PI/180,v=i===2?-1:1;   // el de abajo

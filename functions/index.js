@@ -5,15 +5,16 @@ const DESTINO = process.env.API_DESTINO || 'https://test-bombero-api.pedro-irene
 const NO_PASAN = new Set(['host', 'connection', 'content-length', 'transfer-encoding', 'content-encoding', 'keep-alive', 'upgrade']);
 const pasa = k => !NO_PASAN.has(k) && !k.startsWith('x-forwarded') && !k.startsWith('x-cloud') && !k.startsWith('x-appengine') && k !== 'forwarded' && k !== 'traceparent';
 
-// 25/12: el toque de la racha compartida. Quién puede darlo, y a quién, lo decide el servidor (servidor/src/rachas.js); esto solo manda el aviso a sus móviles.
-async function toque({ para, de }) {
+// 25/12: el toque de la racha compartida; 26/12: quién entra o sale de tu equipo del Open. A quién se avisa lo decide el servidor (servidor/src/rachas.js y equipos.js); esto solo lo manda a sus móviles.
+async function manda(para, data, TTL) {
   const { getApps, initializeApp } = require('firebase-admin/app'), { getFirestore } = require('firebase-admin/firestore'), { getMessaging } = require('firebase-admin/messaging');
   if (!getApps().length) initializeApp();
   const s = await getFirestore().collection('tokens').where('pid', '==', para).get(), viejos = new Set(s.docs.map(d => d.data().viejo)), L = s.docs.map(d => d.id).filter(t => !viejos.has(t)).slice(0, 10);
   if (!L.length) return 0;
-  const r = await getMessaging().sendEach(L.map(token => ({ token, data: { title: `${de} te da un toque`, body: 'Responde una pregunta y salváis la racha', link: 'https://mefollolaviga.es/#racha', t: String(Date.now()), tag: 'racha' }, webpush: { headers: { Urgency: 'high', TTL: '900' } } })));
+  const r = await getMessaging().sendEach(L.map(token => ({ token, data: { ...data, t: String(Date.now()) }, webpush: { headers: { Urgency: 'high', TTL } } })));
   return r.successCount;
 }
+const toque = ({ para, de }) => manda(para, { title: `${de} te da un toque`, body: 'Responde una pregunta y salváis la racha', link: 'https://mefollolaviga.es/#racha', tag: 'racha' }, '900');
 
 exports.api = onRequest({ region: 'europe-west1', memory: '256MiB', timeoutSeconds: 60, maxInstances: 20, concurrency: 80 }, async (req, res) => {
   const cab = {};
@@ -35,6 +36,11 @@ exports.api = onRequest({ region: 'europe-west1', memory: '256MiB', timeoutSecon
     const { aviso, ...j } = JSON.parse(cuerpo); let avisados = 0;
     if (aviso) try { avisados = await toque(aviso); } catch (e) { console.error(e); }   // sin aviso, el toque se ve igual al abrir la web
     cuerpo = Buffer.from(JSON.stringify({ ...j, avisados }));
+  }
+  if (r.ok && req.method === 'POST' && /^\/api\/equipo\//.test(req.originalUrl)) {
+    const { avisos = [], ...j } = JSON.parse(cuerpo);
+    await Promise.all(avisos.flatMap(({ para, title, body }) => para.map(p => manda(p, { title, body, link: 'https://mefollolaviga.es/#equipo', tag: 'equipo' }, '86400').catch(e => console.error(e)))));
+    cuerpo = Buffer.from(JSON.stringify(j));
   }
   res.send(cuerpo);
 });

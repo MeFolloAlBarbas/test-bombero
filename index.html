@@ -2755,7 +2755,9 @@ const haySesion=()=>!!(NAME&&lsGet('key')),deEvento=(ruta,letra,falla)=>({app,es
   publico:async r=>{let x;try{x=await apiFetch(ruta+r,{cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}const j=await x.json().catch(()=>({}));if(!x.ok)throw Object.assign(new Error(j.error||falla),{estado:x.status});return j}});
 async function equipoPantalla(){run=null;homeBtn.hidden=true;
   if(!EQ){if(!app.querySelector('.esq'))app.innerHTML=esq('Abriendo el equipo…');
-    try{const m=await traeEq();EQ??=m.crear({...deEvento('/equipo','c','Los equipos no responden ahora.'),modos:()=>modosHtml(true),reglas:reglasOpen})}
+    try{const m=await traeEq(),falla='Los equipos no responden ahora.',e=deEvento('/equipo','c',falla);EQ??=m.crear({...e,modos:()=>modosHtml(true),reglas:reglasOpen,avisos:pushState,activa:()=>enablePush(false),
+      // Lo que avisa al resto del equipo pasa por la función de Firebase, que manda los avisos al móvil. Si no contesta o no la hay (la web de reserva), va directo al servidor: se junta igual y se ve al abrir la web.
+      api:(r,d)=>/^\/(buscar|unirse|salir)$/.test(r)?e.api(r,d,'/api').catch(x=>{if(x.estado<500&&x.message!==falla)throw x;return e.api(r,d)}):e.api(r,d)})}
     catch(e){if(location.hash==='#equipo'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir el equipo.</p><button type="button" class="go" id="eqOtra">Volver a intentarlo</button>';document.getElementById('eqOtra').onclick=equipoPantalla}return}}
   if(haySesion()&&Date.now()<invFin&&!invDato())traeInv().catch(()=>{});   // quien entre por el enlace del equipo también cuenta en «Invita y gana»
   if(location.hash==='#equipo')EQ.abrir()}
@@ -2778,7 +2780,7 @@ function tiraMoneda(b){if(quieta())return go('equipo');const m=b.firstElementChi
   V(12);m.animate(F,{duration:1250}).finished.catch(()=>{});setTimeout(()=>V([22,60,10]),950)}
 // En Hoy: a quien no ha elegido, los tres modos; a quien tiene el equipo a medias, lo que le falta; completo, sus caras. A quien va solo, nada: se cambia desde el Open.
 function modoHtml(){if(OPOID!=='madrid')return '';const e=eqDato(),n=e?.gente.length||0;
-  if(e)return n===e.n?equipoHoy(e):`<a class="vot-eq" href="#equipo"><svg viewBox="0 0 24 24" aria-hidden="true">${(e.n===2?['M11 3a9 9 0 0 0 0 18Z','M13 3a9 9 0 0 1 0 18Z']:['M12 12 4.2 16.5A9 9 0 0 1 12 3Z','M12 12V3a9 9 0 0 1 7.8 13.5Z','M12 12l7.8 4.5a9 9 0 0 1-15.6 0Z']).map((d,i)=>`<path d="${d}"${i<n?' class="si"':''}/>`).join('')}</svg>${e.n===2?'Te falta uno para el dúo':n===2?'Os falta uno para el trío':'Te faltan dos para el trío'}</a>`;
+  if(e)return n===e.n?equipoHoy(e):`<a class="vot-eq" href="#equipo"><svg viewBox="0 0 24 24" aria-hidden="true">${(e.n===2?['M11 3a9 9 0 0 0 0 18Z','M13 3a9 9 0 0 1 0 18Z']:['M12 12 4.2 16.5A9 9 0 0 1 12 3Z','M12 12V3a9 9 0 0 1 7.8 13.5Z','M12 12l7.8 4.5a9 9 0 0 1-15.6 0Z']).map((d,i)=>`<path d="${d}"${i<n?' class="si"':''}/>`).join('')}</svg>${e.busca===1?`Buscando ${e.n===2?'dúo':n>1?'a uno más para el trío':'trío'}`:e.n===2?'Te falta uno para el dúo':n===2?'Os falta uno para el trío':'Te faltan dos para el trío'}</a>`;
   const d=modDato();return d&&!d.n?modosHtml():''}
 const eligeModo=()=>modoHtml().includes('mod-q');
 function pintaModo(){const e=document.getElementById('modo');if(!e)return;e.innerHTML=modoHtml();ataModo();document.getElementById('avs').innerHTML=avisoUnico(eligeModo());bindPush();encajarHome()}
