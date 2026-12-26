@@ -104,14 +104,16 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder, pers
     }
     if (req.method !== 'POST') throw new Fallo(404, 'no encontrado');
 
-    // Recién creada la cuenta: su primer día es hoy o, si hoy no hay preguntas, el siguiente que tenga. Quien ya ha respondido alguna no es nuevo.
+    // Cuenta que aún no ha respondido ninguna: su primer día es hoy o, si hoy no hay preguntas, el siguiente que tenga. Si lo deja pasar en blanco, vuelve a
+    // serlo el día que entre (26/12). Quien ya ha respondido alguna no es nuevo. '0': ya las hizo sin cuenta otro día.
     if (ruta === '/estreno') {
-      if (!await estreno() && !await db.prepare('SELECT 1 AS si FROM dia_resp WHERE pid = ?1 LIMIT 1').bind(pid).first()) {
+      const suyo = await estreno();
+      if (suyo !== '0' && !(suyo >= fecha) && !await db.prepare('SELECT 1 AS si FROM dia_resp WHERE pid = ?1 LIMIT 1').bind(pid).first()) {
         // b.dia y b.resp ({hora: opción o null}): lo que respondió sin cuenta (24/12). De hoy, cuenta como si la tuviera. De otro día no cuenta, y ya no le
         // vuelven a salir las de bienvenida: las conoce.
         const d = await db.prepare('SELECT MIN(fecha) AS f FROM plan WHERE fecha >= ?1').bind(fecha).first(), antes = typeof b.dia === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(b.dia) && b.dia < fecha;
         const R = b.dia === fecha && d?.f === fecha && b.resp && typeof b.resp === 'object' ? b.resp : {}, ops = [];
-        if (antes || d?.f) ops.push(db.prepare('INSERT INTO dia_nuevo (pid, dia) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(pid, antes ? b.dia : d.f));
+        if (antes || d?.f) ops.push(db.prepare('INSERT INTO dia_nuevo (pid, dia) VALUES (?1, ?2) ON CONFLICT (pid) DO UPDATE SET dia = excluded.dia').bind(pid, antes ? '0' : d.f));
         Dia.HORAS.forEach((h, i) => { const o = R[h]; if (Object.hasOwn(R, h) && Dia.abre(h) <= hora && (o === null || [0, 1, 2].includes(o))) ops.push(db.prepare('INSERT INTO dia_resp (pid, dia, hora, id, a, esc, t) VALUES (?1, ?2, ?3, ?4, ?5, 0, ?6) ON CONFLICT DO NOTHING').bind(pid, fecha, h, BIENVENIDA[i], o, ahora)); });
         for (const t of ['demos', 'test_duelo']) ops.push(db.prepare(`UPDATE OR IGNORE ${t} SET pid = ?1 WHERE pid = ?2`).bind(pid, sinCuenta(y.uid)));   // las demos que probó sin cuenta (en el Panel, la misma persona) y sus fallos, para el duelo
         await db.batch(ops);

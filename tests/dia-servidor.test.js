@@ -114,6 +114,17 @@ test('cuenta nueva: su primer día, las 12 de bienvenida; al siguiente, las de t
   assert.equal(dom.nuevo.dia,'2026-12-21');assert.deepEqual(dom.nuevo.ids,Array(12).fill(null));assert.deepEqual((await pide(8,'',null,{ahora:Date.UTC(2026,11,21,9)})).nuevo.ids.slice(0,3),[B[0],B[1],null]);
 });
 
+test('con cuenta y sin responder ninguna: las 12, el día que entre; respondida una, ya no; y no a quien las hizo sin cuenta otro día',async()=>{
+  const {BIENVENIDA:B}=await import('../servidor/src/dia.js'),MAN=AHORA+864e5,PAS=MAN+864e5,D2='2026-12-17',D3='2026-12-18',L=sq.prepare('SELECT ids FROM plan WHERE fecha=?').get(HOY).ids;
+  for(const f of [D2,D3])sq.prepare('INSERT OR REPLACE INTO plan VALUES (?,?)').run(f,L);
+  for(const n of [20,21,22])FB[`devices/u${n}`]={pid:'p'+n,key:'k'+n},FB[`perfiles/k${n}`]={pid:'p'+n,nombre:'N'+n};
+  await pide(20,'/estreno',{});const r=await pide(20,'/estreno',{dia:D2,resp:{}},{ahora:MAN});assert.equal(r.nuevo.dia,D2);assert.equal(r.nuevo.ids[0],B[0]);
+  assert.equal((await pide(20,'/responder',{dia:D2,hora:9,o:0},{ahora:MAN})).e.id,B[0]);assert.equal((await pide(20,'/estreno',{dia:D2},{ahora:MAN})).nuevo.dia,D2,'el mismo día sigue con ellas');
+  assert.equal((await pide(20,'/estreno',{dia:D3},{ahora:PAS})).nuevo,null,'al siguiente, las de todos');
+  assert.equal((await pide(21,'/estreno',{dia:D3},{ahora:PAS})).nuevo.dia,D3,'cuenta de antes de que existieran');
+  await pide(22,'/estreno',{dia:AYER,resp:{9:1}});assert.equal((await pide(22,'/estreno',{dia:D2},{ahora:MAN})).nuevo,null,'ya las conoce');
+});
+
 test('la pregunta suelta del Temario: entera y con su texto abierto, también en domingo y de madrugada, y no se repite en las de bienvenida',async()=>{
   const {GANCHO,BIENVENIDA:B}=await import('../servidor/src/demo.js');assert.equal(B.length,12);assert.ok(!B.includes(GANCHO));
   sq.prepare('INSERT OR REPLACE INTO preguntas SELECT ?, json_set(j, \'$.id\', ?) FROM preguntas WHERE id = ?').run(GANCHO,GANCHO,B[0]);

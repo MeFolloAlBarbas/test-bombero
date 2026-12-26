@@ -1294,6 +1294,10 @@ function ponNuevo(d){if(!d)return false;const t=JSON.stringify({p:PID,...d});if(
 async function estrenoDia(){if(!PID||lsGet('estreno')!==PID)return;for(let i=0;i<20&&!FS?.bound;i++)await new Promise(r=>setTimeout(r,250));
   const hoy=madrid().key,resp=Object.fromEntries(Object.entries(S.daily[hoy]||{}).map(([h,e])=>[h,e.a]));   // lo que respondió antes de tener cuenta
   try{const r=await diaApi('/estreno',{dia:lsGet('inv-dia')||hoy,resp});lsSet('estreno','');lsSet('inv-dia','');if(ponNuevo(r.nuevo))alResolver();for(const h in resp){const e=S.daily[hoy]?.[h];if(resp[h]!=null&&e?.id!=null)votar(e.id,resp[h])}/* sin cuenta no se vota: cuentan al crearla */traeDuelo().then(d=>d?.trae(true)).catch(()=>{})}catch(e){}}
+// Tiene cuenta y nunca ha respondido ninguna: hoy le salen las de bienvenida (Pedro, 26/12). Se pide antes que lo de hoy, para que no se vean primero las de todos.
+const sinEstrenar=()=>!!PID&&!Object.keys(S.daily).length&&!suNuevo();
+// Antes se lee su perfil: en un dispositivo nuevo, lo que ya respondió aún no ha bajado.
+async function traeHoy(){if(sinEstrenar()){await CUENTA.leer();if(sinEstrenar()){lsSet('estreno',PID);await estrenoDia()}}return SOLUCIONES.traerHoy()}
 // ===== Sin cuenta (Pedro, 24/12/2026) =====
 // Quien llega nuevo responde las de bienvenida que ya hayan salido, y prueba las demos, sin entrar. La cuenta se le pide al acabarlas. Lo suyo vive en S, en este
 // navegador, y pasa a la cuenta que cree. Quien ya tuvo cuenta aquí («ya», o echado de ella) no es invitado: ve «Entrar», como siempre.
@@ -1378,7 +1382,7 @@ let PID='';
 // Entrar, cambiar PIN o nombre, proteger con Google y guardar el perfil en la nube: cuenta.js (probado en tests/cuenta.test.js).
 const CUENTA=Cuenta.crear({nube:()=>FS,local:{leer:lsGet,guardar:lsSet},progreso:{ver:()=>S,juntar:merge},soltar:rkDel,
   fuera:()=>{location.hash='';location.reload()},cambiada:()=>{pushRank.last=null;save()},
-  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(()=>miraTest().then(trasPago).then(()=>TEST?.refresca()).then(ponDuelo));   /* al recargar en Test, la primera petición puede salir antes de estar conectado */setTimeout(mandaInv);setTimeout(()=>mandaTest().catch(()=>{}));setTimeout(()=>estrenoDia().then(estrenoBcm));setTimeout(bcmAlDia);setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>{SOLUCIONES.traerHoy().then(yaAlDia);traspasoDia().then(historiaDia).then(()=>SOLUCIONES.traerPasadas())});
+  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(()=>miraTest().then(trasPago).then(()=>TEST?.refresca()).then(ponDuelo));   /* al recargar en Test, la primera petición puede salir antes de estar conectado */setTimeout(mandaInv);setTimeout(()=>mandaTest().catch(()=>{}));setTimeout(()=>estrenoDia().then(estrenoBcm));setTimeout(bcmAlDia);setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>{traeHoy().then(yaAlDia);traspasoDia().then(historiaDia).then(()=>SOLUCIONES.traerPasadas())});
   // La clasificación vive en rk/todo; ranking/{pid} solo hace falta que exista (lo usan las reglas): se escribe al cambiar de nombre o la primera vez.
   // Se espera a las dos escrituras: solo se marca enviado si llegaron de verdad.
   RANK={set:body=>{const {fs,db}=FS,tag=PID+'|'+NAME;const legacy=lsGet('rkdoc')===tag?Promise.resolve():fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME,...body}).then(()=>lsSet('rkdoc',tag));return Promise.all([rkSet(body),legacy]).then(()=>undefined)}}; if(BANK.length)pushRank();setTimeout(async()=>{await dspPopup();const w=()=>document.querySelector('.modal.dspm')?setTimeout(w,800):weeklyPopup();w()},1500);
@@ -1501,7 +1505,7 @@ async function connect(){
     adminTab();
     if(!run&&![...document.querySelectorAll('#nf input')].some(i=>i.value))render();   // al reconectar, sin borrar lo que se esté escribiendo para entrar
     setTimeout(estrenaCartas,2500);
-    document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){const hoy=SOLUCIONES.traerHoy().then(yaAlDia);await cargarSabotajes();await cargarLanzados();if(await CUENTA.leer()&&!run)render();await hoy;SOLUCIONES.traerPasadas();if(madrid().key<='2026-12-25'&&!cartaEv(11))traeCartas()}});
+    document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){const hoy=traeHoy().then(yaAlDia);await cargarSabotajes();await cargarLanzados();if(await CUENTA.leer()&&!run)render();await hoy;SOLUCIONES.traerPasadas();if(madrid().key<='2026-12-25'&&!cartaEv(11))traeCartas()}});
   }catch(e){const primera=!syncNote;syncNote='No se ha podido conectar con la base de datos; el progreso queda en este navegador.';if(!FS?.bound)yaAlDia();if(primera&&!run)render();
     if(FS?.bound||e?.code==='permission-denied')return;   // sin permiso, insistir solo gasta lecturas
     // Se vuelve a probar solo: al volver la red o, si el navegador no avisa, cada minuto.
@@ -3661,7 +3665,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
 }
 let lastPend=null,lastHora=null;
 // Al cambiar la hora se vuelven a pedir al servidor el calendario y las preguntas (por si el calendario ha cambiado)
-function recargarDatos(){return BANCO.refrescar().then(()=>suNuevo()&&sinBajar()?SOLUCIONES.traerHoy():0)}
+function recargarDatos(){return BANCO.refrescar().then(()=>sinEstrenar()||suNuevo()&&sinBajar()?traeHoy():0)}
 /* Se pide al servidor al cambiar la hora y mientras falte la pregunta de una hora ya abierta (16/12: con el reloj del dispositivo
    adelantado se pedía antes de tiempo, una sola vez, y había que recargar la página). */
 function repasaHora(){if(!BANK.length)return;quitaAviso();const m=madrid(),hk=m.key+'-'+m.hour,cambia=lastHora!==null&&hk!==lastHora;lastHora=hk;if(invitado()){if(cambia&&!run&&enInicio())traeSuelto();else if(cambia&&enBcmHoy())bcmHoy();return}if(cambia||sinBajar())recargarDatos().then(chkPend);else chkPend()}
