@@ -27,6 +27,8 @@ export async function generar(origen,destino,{indice=['indice','indice-bcm'].fil
       notes:[...new Map(sel.map(x=>[x.n.id,x.n])).values()],templates:[...new Map(sel.flatMap(x=>x.t).map(t=>[t.id,t])).values()],
       media,getMedia:async id=>media.find(m=>m.id===id).blob,today:'2026-12-18'});
     const a=await analyzeAnkiFile(new File([blob],'Demo.apkg'));if(a.cards.length!==L.length)throw new Error(`Demo: salen ${a.cards.length} tarjetas de ${L.length}.`);
+    // Una imagen que se queda por el camino no da error al leerla: su nombre sale sin enlazar y en la tarjeta se ve rota (26/12).
+    const nombres=c=>[...new Set(enlaces(c))].sort().join(' '),rotas=a.cards.filter(c=>nombres(c)!==nombres(todas.get(c.sourceCardId).c)).map(c=>c.sourceCardId);if(rotas.length)throw new Error(`Demo: se pierden imágenes de ${rotas.join(', ')}.`);
     // «de»: el mazo de origen de cada tarjeta, para que Monkey llene cada puerta con las suyas (Pedro, 18/12). No cambia la clave.
     pon(archivo+'.json',{...await publicar(a,'Demo',{mazo:'Demo',tipo:'demo',version:demo.version||'1.0'}),demo:true,de:Object.fromEntries(L.map(id=>[id,todas.get(id).de]))});}
   return salen;

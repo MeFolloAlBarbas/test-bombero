@@ -56,7 +56,8 @@ export async function exportApkg({deckIds,decks,cards,notes,templates,media,getM
     if(!nid){nid=numericId(m.fromTemplate?note.sourceNoteId:0,usedNote,base);ankiNote.set(noteKey,nid);
       let vals;if(m.fromTemplate)vals=m.names.map(n=>decodeMedia(note.fields[n]??''));
       else{const front=decodeMedia(c.frontHtml||''),backFull=decodeMedia(completarReverso(c.backHtml||'',note?.fields||c.fields||{},null)),cut=backFull.search(/<hr[^>]*id=["']?answer["']?[^>]*>/i),back=cut>=0?backFull.slice(cut).replace(/^<hr[^>]*>/i,''):backFull;vals=[front,back];}
-      for(const v of vals)for(const mm of v.matchAll(/(?:src=["']([^"']+)["'])|\[sound:([^\]]+)\]/gi)){const n=mm[1]||mm[2];if(n&&!/^(data:|https?:)/i.test(n))mediaNames.add(n);}
+      for(const v of vals)for(const mm of v.matchAll(/src\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s"'>]+))|\[sound:([^\]]+)\]/gi)){const n=mm[1]||mm[2]||mm[3]||mm[4];   // también sin comillas, como las lee el importador
+        if(n&&!/^(data:|https?:)/i.test(n))mediaNames.add(n);}
       const tags=(note?.tags||c.tags||[]).map(t=>String(t).replace(/\s+/g,'_')).filter(Boolean);
       noteRows.push({rowid:nid,values:[null,(m.fromTemplate&&note.sourceGuid)||randGuid(),m.mid,nowS,-1,tags.length?` ${tags.join(' ')} `:'',vals.join(SEP),stripHtml(vals[0]).slice(0,500),await csumOf(vals[0]),0,'']});}
     // Programación → Anki

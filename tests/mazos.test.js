@@ -6,7 +6,7 @@ let hay=true;try{await import('fake-indexeddb/auto');}catch{hay=false;}
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mazos-')),AHORA=Date.UTC(2026,11,16,11),DIA=864e5,N=130;
 async function publica(version,cambia=x=>x,quita=[]){const de=path.join(tmp,'apkg');fs.mkdirSync(de,{recursive:true});
   const deck={id:'d',name:'Prueba α',sourceDeckId:'1796'},cards=[];
-  for(let i=1;i<=N;i++){if(quita.includes(i))continue;const f=cambia({P:`Pregunta ${i}?`,R:(i===10?LARGA:'')+`Respuesta ${i} <img src="f${i%5}.png">`},i);cards.push({id:'c'+i,deckId:'d',sourceCardId:String(9000+i),frontHtml:f.P,backHtml:f.P+'<hr id="answer">'+f.R,phase:'new',ordinal:0,sourceOrder:i});}
+  for(let i=1;i<=N;i++){if(quita.includes(i))continue;const f=cambia({P:`Pregunta ${i}?`,R:(i===10?LARGA:'')+`Respuesta ${i} <img src=${i===3?'f3.png':`"f${i%5}.png"`}>`},i);cards.push({id:'c'+i,deckId:'d',sourceCardId:String(9000+i),frontHtml:f.P,backHtml:f.P+'<hr id="answer">'+f.R,phase:'new',ordinal:0,sourceOrder:i});}
   const media=[0,1,2,3,4].map(i=>({id:'m'+i,name:`f${i}.png`}));
   const {blob}=await exportApkg({deckIds:new Set(['d']),decks:[deck],cards,notes:[],templates:[],media,getMedia:async id=>new Blob(['imagen '+id]),today:'2026-01-01'});
   fs.writeFileSync(path.join(de,'Prueba α.apkg'),Buffer.from(await blob.arrayBuffer()));
@@ -182,6 +182,7 @@ test('demo: sale de los mazos publicados, la prueba cualquiera con perfil y, al 
   // Sin cuenta (24/12): la demo y nada más, sin apuntar qué tarjetas ha recibido.
   {const e=sq.prepare('SELECT COUNT(*) AS n FROM maz_entregas').get().n,x=await ok(await pide(88,'/tarjetas',{yo:'',sk:demo.sk,ids:['9001','9002']}));assert.deepEqual(Object.keys(x.tarjetas),['9001']);assert.equal(sq.prepare('SELECT COUNT(*) AS n FROM maz_entregas').get().n,e);
     assert.equal(sq.prepare("SELECT que FROM demos WHERE pid='i-u88'").get().que,'monkey');assert.equal((await pide(88,'/tarjetas',{yo:'',sk:'a'.repeat(20),ids:['9001']})).status,403,'otro mazo, no');assert.equal((await pide(88,'/acceso',{yo:'',pid:'p1',dar:true})).status,403);sq.exec("DELETE FROM demos WHERE pid='i-u88'");}
+  {const c=(await ok(await pide(3,'/tarjetas',{sk:demo.sk,ids:['9003']}))).tarjetas['9003'];assert.match(c.backHtml,/src=monkey-media:f3\.png/,'una imagen escrita sin comillas también llega a la demo');assert.deepEqual(c.m.map(m=>m.n),['f3.png']);}
   const t=await ok(await pide(3,'/tarjetas',{sk:demo.sk,ids:['9001','9002']}));assert.deepEqual(Object.keys(t.tarjetas),['9001'],'de la demo, solo las suyas');
   // Panel: cuánta gente ha probado cada demo, una vez por persona y sin el dueño. Al publicarlo se cuenta también a quien ya la tenía de antes (schema.sql).
   const cuantas=async()=>ok(await pide(9,'/demos'));assert.deepEqual(await cuantas(),{test:{n:0,hoy:0},monkey:{n:1,hoy:1}});assert.equal((await pide(3,'/demos')).status,403,'solo el administrador');
