@@ -27,8 +27,9 @@ export async function atenderEquipo(req, env, { fecha, ahora, responder }) {
     // Cuando empieza el primero, el equipo se cierra hasta que acabe ese día; y quien ya ha empezado no puede irse a otro.
     const cerrado = async c => { if (await db.prepare('SELECT 1 AS si FROM open_alineacion WHERE fecha = ?1 AND (pid = ?2 OR codigo = ?3)').bind(f, y.pid, c || '-').first()) throw new Fallo(409, 'El Open ya ha empezado para este equipo. No se puede cambiar hasta mañana.'); };
     const entra = async (c, n) => {
+      // Quien está solo en el suyo pasa al del enlace; con alguien dentro, no.
       // Todo en una orden: si dos entran a la vez en el último hueco, solo cabe uno; y nadie entra si alguien acaba de empezar.
-      await db.prepare('INSERT INTO open_equipos (pid, codigo, t) SELECT ?1, ?2, ?3 WHERE (SELECT COUNT(*) FROM open_equipos WHERE codigo = ?2) < ?4 AND NOT EXISTS (SELECT 1 FROM open_alineacion WHERE fecha = ?5 AND codigo = ?2) ON CONFLICT DO NOTHING').bind(y.pid, c, ahora, n, f).run();
+      await db.prepare('INSERT INTO open_equipos (pid, codigo, t) SELECT ?1, ?2, ?3 WHERE (SELECT COUNT(*) FROM open_equipos WHERE codigo = ?2) < ?4 AND NOT EXISTS (SELECT 1 FROM open_alineacion WHERE fecha = ?5 AND codigo = ?2) ON CONFLICT (pid) DO UPDATE SET codigo = ?2, t = ?3 WHERE ?6 AND (SELECT COUNT(*) FROM open_equipos e WHERE e.codigo = open_equipos.codigo) = 1').bind(y.pid, c, ahora, n, f, ruta === '/unirse' ? 1 : 0).run();
       if (await mio() !== c) throw new Fallo(409, 'Ese equipo ya está completo.');
       await modo(n); await apunta();
     };
@@ -48,7 +49,7 @@ export async function atenderEquipo(req, env, { fecha, ahora, responder }) {
     }
     if (ruta === '/salir') { await cerrado(tengo); await db.batch(['open_equipos', 'open_modo'].map(t => db.prepare(`DELETE FROM ${t} WHERE pid = ?1`).bind(y.pid))); return responder({ modo: null, equipo: null }); }
     const c = ruta === '/crear' ? nuevoCodigo() : b.c;
-    if (tengo) { if (ruta === '/crear' || tengo === c) return da(); throw new Fallo(409, 'Ya estás en otro equipo. Para entrar en este, sal antes del tuyo.'); }
+    if (tengo) { if (ruta === '/crear' || tengo === c) return da(); if ((await gente(tengo)).length > 1) throw new Fallo(409, 'Ya estás en otro equipo. Para entrar en este, sal antes del tuyo.'); }
     if (ruta === '/unirse' && (!codigoOk(c) || !(await gente(c)).length)) throw new Fallo(404, 'Ese equipo ya no existe.');
     await cerrado(c); await entra(c, ruta === '/crear' ? 3 : await tope(c));
     return da();
