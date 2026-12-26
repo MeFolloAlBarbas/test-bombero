@@ -15,7 +15,7 @@ Object.defineProperty(String.prototype,'matches',{value(r){return new RegExp('^(
 // Para las pruebas: cierre, otra fecha de cierre del PIN (si no, la de las reglas); hoy, otra hora actual.
 export const reloj={cierre:null,hoy:null};
 class Mapa{constructor(o){for(const [k,v] of Object.entries(o||{}))this[k]=v instanceof Date?+v:v?.__ts?v.__ts:v&&typeof v==='object'&&!Array.isArray(v)?new Mapa(v):v;}
-  get(k,d){return k in this?this[k]:d}keys(){return lista(Object.keys(this))}
+  size(){return Object.keys(this).length}get(k,d){return k in this?this[k]:d}keys(){return lista(Object.keys(this))}
   diff(o){return {affectedKeys:()=>lista([...new Set([...Object.keys(this),...Object.keys(o)])].filter(k=>!iguales(this[k],o[k])))}}}
 const mapa=v=>v===undefined?null:{data:new Mapa(v)};
 // D: los documentos ('colección/id' → datos). Devuelve true si a esa persona (uid, google) se le permite la operación; un error en la condición es un no.
