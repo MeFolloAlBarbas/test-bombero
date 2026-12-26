@@ -3526,11 +3526,13 @@ async function expulsar(r){
   b.set(fs.doc(db,'bloqueados',r.pid),{nombre:r.n.slice(0,30),t:Date.now(),uids});
   uids.forEach(u=>b.set(fs.doc(db,'vetados',u),{pid:r.pid,t:Date.now()}));
   b.delete(fs.doc(db,'ranking',r.pid));
-  await b.commit();await rkDel(r.pid);await FS.fs.updateDoc(fotosRef(),new FS.fs.FieldPath('p',r.pid),FS.fs.deleteField()).catch(()=>{});return uids.length;
+  await b.commit();await fs.deleteDoc(fs.doc(db,'nombres',Cuenta.norm(r.n))).catch(()=>{});   // su nombre queda libre (Pedro, 26/12)
+  await rkDel(r.pid);await FS.fs.updateDoc(fotosRef(),new FS.fs.FieldPath('p',r.pid),FS.fs.deleteField()).catch(()=>{});return uids.length;
 }
 async function readmitir(pid){
   const {fs,db}=FS;const d=await fs.getDoc(fs.doc(db,'bloqueados',pid));const uids=(d.exists()&&d.data().uids)||[];
   const b=fs.writeBatch(db);uids.forEach(u=>b.delete(fs.doc(db,'vetados',u)));b.delete(fs.doc(db,'bloqueados',pid));await b.commit();
+  const n=d.exists()&&Cuenta.norm(d.data().nombre||'');if(n)await fs.setDoc(fs.doc(db,'nombres',n),{creado:Date.now()}).catch(()=>{});   // lo recupera; si ya lo usa otro, las reglas no dejan pisarlo
 }
 // ===== porcentajes de respuesta de todos =====
 async function votar(qid,o){
