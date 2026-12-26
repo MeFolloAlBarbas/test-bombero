@@ -315,7 +315,7 @@ button.terr-op:hover{border-color:var(--nvac)}
 
 /* Trazos: el grosor no depende del zoom sin tener que recalcularlo */
 .terr svg.terr-map path{vector-effect:non-scaling-stroke}
-.terr .mun{stroke:var(--tr-b);stroke-width:.8px;fill:var(--card);transition:fill .2s,opacity .25s}
+.terr .mun{stroke:var(--tr-b);stroke-width:.8px;fill:var(--card)}
 .terr .com-b{fill:none;stroke:var(--tr-com);stroke-width:1.6px;stroke-linejoin:round;pointer-events:none}
 .terr .prov-b{fill:none;stroke:var(--tr-com);stroke-width:2.2px;stroke-linejoin:round;pointer-events:none}
 .terr .rio{fill:none;stroke:var(--tr-rio);stroke-width:1.7px;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.terr .rio.mayor{stroke:var(--tr-rio-m);stroke-width:2.8px}
@@ -330,10 +330,9 @@ button.terr-op:hover{border-color:var(--nvac)}
 .terr .l-lab .lab-com{font:700 13px var(--bc);letter-spacing:.04em;text-transform:uppercase}
 .terr .l-lab :is(.lab-rio,.lab-emb){fill:var(--tr-rio-m)}.terr .l-lab .lab-sie{fill:color-mix(in srgb,#a06a24 70%,var(--ink))}.terr .l-lab .lab-via{font-weight:700}
 .terr .l-lab :is(.on,.ok,.ko,.casi,.rev){fill:var(--ink);font-weight:700}
-/* Lo señalado. En las comarcas nuevas no se tiñen: se apaga el resto, y así se aprende también su color */
+/* Lo señalado: siempre del mismo color y muy por encima del resto, también las comarcas (Pedro, 26/12: con el suyo apenas se distinguían de noche) */
 .terr .mun.on{fill:color-mix(in srgb,var(--tr-on) 82%,var(--card))!important}
-.terr.foco .mun.on{fill:inherit}.terr.foco .mun:not(.on,.ok,.ko,.casi){opacity:.22}
-.terr.foco .mun.on.c0{fill:var(--c0)!important}.terr.foco .mun.on.c1{fill:var(--c1)!important}.terr.foco .mun.on.c2{fill:var(--c2)!important}.terr.foco .mun.on.c3{fill:var(--c3)!important}.terr.foco .mun.on.c4{fill:var(--c4)!important}.terr.foco .mun.on.c5{fill:var(--c5)!important}.terr.foco .mun.on.c6{fill:var(--c6)!important}.terr.foco .mun.on.c7{fill:var(--c7)!important}.terr.foco .mun.on.c8{fill:var(--c8)!important}.terr.foco .mun.on.c9{fill:var(--c9)!important}
+.terr.foco .mun:not(.on,.ok,.ko,.casi){opacity:.35}
 .terr .mun.hov{fill:color-mix(in srgb,var(--tr-on) 34%,var(--card))!important}
 .terr .mun.hovm{fill:color-mix(in srgb,var(--tr-on) 62%,var(--card))!important;stroke:var(--ink);stroke-width:1.6px}
 .terr .mun.casi{fill:color-mix(in srgb,#d69a2d 72%,var(--card))!important}
@@ -412,10 +411,8 @@ button.terr-op:hover{border-color:var(--nvac)}
 /* La altitud, entre las de su sierra */
 .terr-esc{list-style:none;margin:10px 0 0;padding:0}.terr-esc li{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;color:var(--mut);font-size:15px}.terr-esc li.yo{color:var(--ink);background:var(--nvacb,var(--card));border-radius:8px}.terr-esc b{font-weight:600}
 .terr-fecha{margin:8px 0 0}
-/* Parques: la zona de cada uno, de un solo color aunque cruce comarcas; su nombre, en la sede */
-.terr.foco[data-capa=parque] .mun.on:not(.ok){fill:color-mix(in srgb,var(--tr-on) 82%,var(--card))!important}
+/* Parques: el nombre de cada uno, en la sede */
 .terr .l-lab .lab-par{font-weight:700}
-.terr.foco[data-capa=parque] .mun.ok{fill:color-mix(in srgb,var(--tr-ok) 66%,var(--card))!important}
 /* Móvil tumbado: las opciones, de dos en dos, y lo que no quepa se desplaza en su panel, nunca la página */
 @media(max-width:999px) and (orientation:landscape) and (max-height:520px){.terr .terr-card[data-modo=test]{overflow-y:auto;padding:8px}.terr-card[data-modo=test] .terr-res-b{flex:none;overflow:visible}.terr-card[data-modo=test] .terr-ops{grid-template-columns:1fr 1fr;gap:6px;margin:0 0 6px}.terr-card[data-modo=test] .terr-op{padding:9px 8px;font-size:13px;gap:6px;min-height:40px}.terr:has(.terr-card[data-modo=test]) .terr-rutabtn{display:none}}
 /* Picos en su punto: triángulo del mismo tamaño a cualquier zoom, solo cuando toca */

@@ -111,7 +111,7 @@ Como mucho hay un botón principal por pantalla.
   - Sin + ni − en pantallas táctiles.
   - La cámara viaja (`volar`, 0,42 s); con «reducir movimiento», va directa. El grosor de los trazos es fijo con `vector-effect`.
   - Rótulos: `rotular()` los coloca por importancia y no deja que se pisen; al acercarse salen más. En Practicar solo hay nombres tras responder.
-  - Diez colores de comarca bien distintos, con su pareja de noche. Al presentar comarcas no se tiñen: se apaga el resto. Ríos en azul, embalses como gotas sobre su río (no hay contorno), sierras en ocre, carreteras por tipo.
+  - Diez colores de comarca bien distintos, con su pareja de noche. Lo que se pregunta va siempre en `--tr-on` y el resto se apaga, también al presentar comarcas. Ríos en azul, embalses como gotas sobre su río (no hay contorno), sierras en ocre, carreteras por tipo.
   - Verde, acierto; rojo, fallo; ámbar (`casi`), lo que se enseña; `--nvac`, lo señalado.
   - Marcas del bloque junto a su nombre; punto azul, rojo o verde ante la pregunta (nueva, fallada, repaso). Los botones de nota enseñan su plazo.
   - «Señalar en el mapa» (Esquemas) y «Señalar sus municipios» (ficha de comarca): series que no cuentan para los repasos.

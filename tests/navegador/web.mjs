@@ -646,6 +646,7 @@ await paso('Toledo, solo a la vista del administrador',async()=>{
   await g.addStyleTag({content:'#maq,.maq-ov{display:none!important}'});await d.limpia();await g.click('#opoBtn');await g.click('#opoMenu [data-opo=toledo]');
   await g.waitForSelector('.terr-map .mun');await g.waitForSelector('#terrAnda');assert.match(await d.texto('#terrPre'),/Comarcas nuevas/);assert.equal(await g.evaluate(()=>location.hash),'#toledo/territorio');
   if(process.env.CAPTURA){await g.waitForTimeout(900);await g.screenshot({path:process.env.CAPTURA+'.toledo.png'})}
+  assert.equal(await g.evaluate(()=>{const e=new Event('touchend',{cancelable:true});document.querySelector('.terr-map').dispatchEvent(e);return e.defaultPrevented}),true,'el toque en el mapa no pulsa el botón que sale debajo');
   await g.click('#opoBtn');await g.click('#opoMenu [data-opo=madrid]');await g.waitForFunction(()=>!location.hash.startsWith('#toledo'));
 });
 // Con BCM=<archivo> usa esas doce en lugar de las inventadas.

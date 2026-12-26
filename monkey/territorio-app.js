@@ -843,7 +843,9 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
   // ---------- vista: zoom y desplazamiento ----------
   const bb=gMun.getBBox(),FULL={x:bb.x-20,y:bb.y-20,w:bb.width+40,h:bb.height+40};
   let vb={...FULL};
-  const aplicar=()=>{svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);const px=vb.w/Math.max(1,svg.clientWidth);gLab.style.setProperty('--px',px);gEmb.style.setProperty('--px',px);gPic.style.setProperty('--px',px);rotularLuego()};
+  const aplicar=()=>{ponPx();svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);rotularLuego()};
+  // El tamaño fijo en pantalla, solo a lo que se ve: puesto en el grupo, cada fotograma recalculaba cientos de rótulos escondidos (26/12).
+  function ponPx(){const px=vb.w/Math.max(1,svg.clientWidth),pon=e=>e.style.setProperty('--px',px);for(const r of ROT)if(r.v)pon(r.t);gEmb.childNodes.forEach(pon);gPic.querySelectorAll('.on,.ok,.ko,.casi').forEach(pon)}
   // Qué parte del mapa se ve: cálculo puro en encuadre.js (probado en tests/encuadre.test.js); aquí solo se mide y se aplica.
   const opVista=()=>({pantalla:{ancho:svg.clientWidth,alto:svg.clientHeight},completo:FULL});
   const limitar=()=>{vb=conAlto(vb)};
@@ -854,8 +856,9 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
   const parar=()=>{if(anim){cancelAnimationFrame(anim.id);anim=null}};
   function volar(a,ms=420){parar();const de={...vb};
     if(!listo||quieto.matches||!ms||Math.abs(a.w-de.w)+Math.abs(a.x-de.x)+Math.abs(a.y-de.y)<de.w*.002){vb=a;aplicar();return}
-    const t0=performance.now(),c0=[de.x+de.w/2,de.y+de.h/2],c1=[a.x+a.w/2,a.y+a.h/2],r=a.h/a.w;anim={a};
-    const paso=t=>{const k=Math.max(0,Math.min(1,(t-t0)/ms)),e=1-(1-k)**3,w=de.w*(a.w/de.w)**e,f=Math.abs(a.w-de.w)<de.w*.01?e:(w-de.w)/(a.w-de.w),h=w*r;
+    let t0=0,antes=0;const c0=[de.x+de.w/2,de.y+de.h/2],c1=[a.x+a.w/2,a.y+a.h/2],r=a.h/a.w;anim={a};
+    // Cuenta desde el primer fotograma, y uno que se retrasa no salta: pintar la pregunta nueva se comía el arranque y el mapa daba un tirón (26/12).
+    const paso=t=>{t0=t0?t0+Math.max(0,t-antes-34):t;antes=t;const k=Math.min(1,(t-t0)/ms),e=1-(1-k)**3,w=de.w*(a.w/de.w)**e,f=Math.abs(a.w-de.w)<de.w*.01?e:(w-de.w)/(a.w-de.w),h=w*r;
       vb={x:c0[0]+(c1[0]-c0[0])*f-w/2,y:c0[1]+(c1[1]-c0[1])*f-h/2,w,h};if(k===1){vb=a;anim=null}aplicar();if(anim)anim.id=requestAnimationFrame(paso)};
     anim.id=requestAnimationFrame(paso)}
   const destino=()=>anim?anim.a:vb;
@@ -893,6 +896,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
         if(puestos.some(p=>c[0]<p[2]&&c[2]>p[0]&&c[1]<p[3]&&c[3]>p[1]))continue;sitio=[s,r.dy+d,c,x-x0];break busca}
       if(!sitio){if(r.v){r.v=false;r.t.classList.remove('v')}continue}
       puestos.push(sitio[2]);r.t.style.setProperty('--x',sitio[0][0]+'px');r.t.style.setProperty('--y',sitio[0][1]+'px');r.t.style.setProperty('--d',sitio[1]+'px');r.t.style.setProperty('--dx',sitio[3]+'px');if(!r.v){r.v=true;r.t.classList.add('v')}}
+    ponPx();
   }
   const conMun=id=>['comarca','parque'].includes(ix.by.get(id)?.cat);
   const expandir=ids=>ids.flatMap(id=>conMun(id)?ix.by.get(id).municipios:[id]);
@@ -918,6 +922,8 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
       if(dt>0&&e.timeStamp-b[0]<60){const vx=(b[1]-a[1])/dt,vy=(b[2]-a[2])/dt;if(Math.hypot(vx,vy)>.25){const px=vb.w/svg.clientWidth;volar(limitarVista({...vb,x:vb.x-vx*160*px,y:vb.y-vy*160*px},opVista()),480)}}}
     objetivo=null};
   svg.addEventListener('pointerup',fin);svg.addEventListener('pointercancel',fin);
+  // Al contestar, el panel crece y sus botones salen debajo del dedo: sin esto, el clic que el navegador manda después puntuaba solo y el fallo no se llegaba a ver (26/12).
+  svg.addEventListener('touchend',e=>{if(ui.modo!=='explorar'&&ui.modo!=='esquemas')e.preventDefault()},{passive:false});
   svg.addEventListener('wheel',e=>{e.preventDefault();const [cx,cy]=aUsuario(e.clientX,e.clientY);zoom(Math.exp(-e.deltaY*(e.deltaMode?.05:e.ctrlKey?.012:.0018)),cx,cy)},{passive:false});
   svg.addEventListener('dblclick',e=>{if(preguntaEnMapa()||ui.fase==='respuesta'&&ui.modo==='practicar')return;const [cx,cy]=aUsuario(e.clientX,e.clientY);zoom(1.8,cx,cy,260)});
   el.querySelector('.terr-ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const z=b.dataset.z;
