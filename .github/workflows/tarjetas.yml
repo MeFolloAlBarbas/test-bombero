@@ -1,0 +1,21 @@
+name: Tarjetas (rama de trabajo)
+# Solo vive en la rama notas-26-taller; no va a main. Pedro, 26/12, 13:54: «sí» a abrir estos mazos y preparar los cambios de sus notas; publicarlos, aparte.
+on: { push: { branches: [notas-26-taller], paths: ['.github/tarjetas/yo.pem'] } }
+permissions: { contents: write }
+jobs:
+  ver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: MeFolloAlBarbas/test-bombero-datos, token: '${{ secrets.DATOS_TOKEN }}', path: .datos, sparse-checkout: mazos }
+      - env: { MAZOS_CLAVE: '${{ secrets.MAZOS_CLAVE }}' }
+        run: |
+          set -e; S=.github/tarjetas; T="$RUNNER_TEMP"
+          sh scripts/temario.sh mazos "$T/mazos"
+          python3 $S/saca.py "$T/mazos" $S/ver.json "$T/vista.json"
+          openssl cms -encrypt -binary -outform DER -aes-256-cbc -in "$T/vista.json" -out $S/vista.cms $S/yo.pem
+      - run: |
+          git add .github/tarjetas/vista.cms
+          git -c user.name=tarjetas -c user.email=tarjetas@users.noreply.github.com commit -qm "Vista cifrada"; git push -q
