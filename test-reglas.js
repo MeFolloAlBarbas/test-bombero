@@ -3,18 +3,18 @@
 export const MINUTOS = 90, PREGUNTAS = 90;
 // Reparto del último examen (152 plazas), ajustado a las bases del 18/12/2026: al menos una de cada epígrafe y al menos el 80 % del
 // bloque II (Legislación lleva 17 del bloque I: tope 18). Entra Buceo en humos (II-4) y ACS baja de 5 a 4. El simulacro sigue este orden.
-// En espera: Vegetación, hasta que salga su manual. Buceo, Estabilización, Ascensores y Apícola volvieron con los manuales de 2026 (Pedro, 25/12/2026). Al
+// En espera: Vegetación, hasta que salga su manual. Los demás volvieron con los manuales de 2026 y su nombre nuevo (Pedro, 25 y 26/12/2026). Al
 // volver Vegetación recupera sus 2 y bajan los que las tienen prestadas: Teoría del fuego e Incendios de interior, una cada uno.
 export const EN_ESPERA = ['Incendios de vegetación'];
 // Siete bloques (Pedro, 23/12/2026).
 export const BLOQUES = {
   'Legislación': { 'Constitución': 2, 'Estatuto CAM': 0, 'Régimen local': 1, 'Haciendas locales': 3, 'EBEP': 4, 'Procedimiento administrativo': 2, 'Igualdad': 3, 'PRL': 2, 'Reglamento Bomberos': 1, 'Protección civil': 1 },
   'Fuego': { 'Teoría del fuego': 4, 'Incendios de interior': 4, 'Buceo en humos': 1, 'Hidráulica': 2 },
-  'Edificación': { 'Edificaciones': 6, 'Técnicas de estabilización': 2, 'CTE DB-SI': 4, 'Accesos forzados': 1 },
+  'Edificación': { 'Edificaciones': 6, 'Consolidación de estructuras': 2, 'CTE DB-SI': 4, 'Accesos forzados': 1 },
   'Instalaciones': { 'Electricidad': 2, 'Instalaciones eléctricas': 4, 'ACS': 4, 'Agua fría': 4, 'Gas y GLP': 2 },
-  'Rescate': { 'Tráfico (APRAT)': 7, 'Trabajos verticales (ANETVA)': 4, 'Trabajos verticales (NTP)': 2, 'Arbolado urbano': 2, 'Ascensores': 1, 'Apícola': 1, 'NRBQ': 3 },
+  'Rescate': { 'Tráfico (APRAT)': 7, 'Trabajos verticales (ANETVA)': 4, 'Trabajos verticales (NTP)': 2, 'Arbolado urbano': 2, 'Ascensores': 1, 'Himenópteros': 1, 'NRBQ': 3 },
   'Sanitario': { 'Soporte vital básico': 2, 'Politraumatizado': 2, 'Urgencias': 1 },
-  'Equipos': { 'EPI': 2, 'Vehículos': 2, 'Corte y soldadura': 2 },
+  'Equipos': { 'EPI': 1, 'Protección respiratoria': 1, 'Vehículos': 2, 'Corte y soldadura': 2 },
 };
 export const TEMAS = Object.values(BLOQUES).flatMap(b => Object.keys(b));
 // Comunidad de Madrid (Pedro, 23/12/2026): los 35 temas de la Orden 877/2026 con el reparto del examen del 14/11/2026 (140 preguntas, 4 opciones), un
@@ -47,7 +47,11 @@ export const CUANTAS = temas => (temas > 1 ? [20, 30] : [10, 20]);
 // El banco junta los dos manuales de trabajos verticales y reparte lo sanitario en cuatro nombres: manda el manual del que sale (m),
 // por su título (desde el 18/12/2026, SVB y Urgencias son los dos del tema 27).
 const SUELTOS = { 'Sanitario (SVB)': 'Soporte vital básico', 'Atención sanitaria': 'Politraumatizado', 'Patología cardiovascular': 'Urgencias', 'Síntomas clínicos': 'Urgencias' };
+// Nombres de los temas de 2026 (Pedro, 26/12/2026): lo guardado con el de antes también vale.
+const NUEVOS = { 'Apícola': 'Himenópteros', 'Técnicas de estabilización': 'Consolidación de estructuras' };
 export function temaDe(t, m) {
+  if (NUEVOS[t]) return NUEVOS[t];
+  if (t === 'EPI' && /Protección respiratoria/.test(m || '')) return 'Protección respiratoria';
   if (t === 'Trabajos en altura') return /\(NTP/.test(m || '') ? 'Trabajos verticales (NTP)' : 'Trabajos verticales (ANETVA)';
   if (!SUELTOS[t]) return t;
   return /Soporte vital/.test(m || '') ? 'Soporte vital básico' : /politraumatizado/.test(m || '') ? 'Politraumatizado' : /Urgencias/.test(m || '') ? 'Urgencias' : SUELTOS[t];

@@ -10,10 +10,10 @@
     ['Constitución', LEY], ['Estatuto CAM', LEY], ['Régimen local', LEY], ['Haciendas locales', LEY], ['EBEP', LEY],
     ['Procedimiento administrativo', LEY], ['Igualdad', LEY], ['PRL', LEY],
     ['Teoría del fuego', BOM], ['Incendios de interior', BOM], ['Buceo en humos', BOM], ['Hidráulica', BOM], ['Incendios de vegetación', BOM],
-    ['Trabajos verticales (ANETVA)', BOM, 'Trabajos en altura'], ['Tráfico (APRAT)', BOM], ['Apícola', BOM], ['Ascensores', BOM],
-    ['Edificaciones', EDI], ['Técnicas de estabilización', EDI],
+    ['Trabajos verticales (ANETVA)', BOM, 'Trabajos en altura'], ['Tráfico (APRAT)', BOM], ['Himenópteros', BOM], ['Ascensores', BOM],
+    ['Edificaciones', EDI], ['Consolidación de estructuras', EDI],
     ['Accesos forzados', BOM], ['Arbolado urbano', BOM], ['NRBQ', BOM], ['Electricidad', BOM], ['Instalaciones eléctricas', BOM],
-    ['ACS', BOM], ['Gas y GLP', BOM], ['Agua fría', BOM], ['Trabajos verticales (NTP)', BOM, 'Trabajos en altura'], ['EPI', BOM],
+    ['ACS', BOM], ['Gas y GLP', BOM], ['Agua fría', BOM], ['Trabajos verticales (NTP)', BOM, 'Trabajos en altura'], ['EPI', BOM], ['Protección respiratoria', BOM],
     ['Corte y soldadura', BOM], ['Sanitario (SVB)', BOM], ['Patología cardiovascular', BOM], ['Síntomas clínicos', BOM], ['Atención sanitaria', BOM],
     ['Reglamento Bomberos', LEY], ['Protección civil', LEY], ['CTE DB-SI', CTE], ['Vehículos', CTE],
   ];
