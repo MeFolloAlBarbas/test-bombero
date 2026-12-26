@@ -931,6 +931,7 @@ button.cara{position:relative;min-height:0;padding:0;margin:0;border:0;backgroun
 .pf-cara{display:flex;align-items:center;gap:16px;margin:0 0 4px}.pf-cara>div:last-child{min-width:0}
 .pf-foto{position:relative;flex:none;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:var(--foto,none) center/cover no-repeat #2f6f73;color:#fff;font:600 30px/1 var(--bt)}
 .pf-foto label{position:absolute;inset:0;border-radius:50%;cursor:pointer}.pf-foto svg{position:absolute;right:-6px;bottom:-4px;box-sizing:border-box;width:32px;height:32px;padding:4px;border:3px solid var(--bg);border-radius:50%;background:var(--surf);color:var(--ink)}
+.enc{display:block;width:min(256px,70vw);aspect-ratio:1;margin:12px auto;border-radius:50%;background:var(--surf);touch-action:none;cursor:grab}.enc:active{cursor:grabbing}.enc:focus-visible{outline:3px solid var(--nvac);outline-offset:3px}.enc~.sus-nota{text-align:center}.enc-z{display:flex;align-items:center;gap:12px;min-height:44px;margin:0 0 12px}.enc-z input{flex:1;min-width:0;accent-color:var(--nvac)}
 .pf-foto input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.pf-foto label:focus-within{outline:3px solid var(--nvac);outline-offset:3px}
 .pf-cara b{display:block;font:600 27px/1.1 var(--bc);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pf-cara button{min-height:36px;margin-right:16px;padding:0;border:0;background:none;color:var(--mut);font:500 14px var(--bt)}
@@ -1601,8 +1602,17 @@ function cara(id,n,ampliable){const f=id===PID&&lsGet('foto')||FOTOS.p[id],k=[..
 document.addEventListener('pointerdown',e=>document.querySelectorAll('.cara[aria-pressed=true]').forEach(b=>{if(!b.contains(e.target))b.setAttribute('aria-pressed','false')}));
 const inicial=()=>lsGet('foto')?'':String(NAME||'').trim().slice(0,1).toUpperCase();
 function ponFoto(f){lsSet('foto',f||'');const r=document.documentElement.style;if(f)r.setProperty('--foto',`url(${f})`);else r.removeProperty('--foto')}
-async function leeFoto(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const L=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=256;
-  c.getContext('2d').drawImage(im,(im.naturalWidth-L)/2,(im.naturalHeight-L)/2,L,L,0,0,256,256);return c.toDataURL('image/jpeg',.85)}finally{URL.revokeObjectURL(url)}}
+// La foto la encuadra cada uno (26/12): recortada siempre por el centro, a las altas les cortaba la cabeza. Devuelve '' si se cierra sin guardar.
+async function leeFoto(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();return await encuadraFoto(im)}finally{URL.revokeObjectURL(url)}}
+const encuadraFoto=im=>new Promise(fin=>{let sale='';hoja('Encuadra tu foto',(el,d)=>{
+  el.innerHTML='<h3 class="pf-rot">Encuadra tu foto</h3><canvas class="enc" width="256" height="256" tabindex="0" role="img" aria-label="Tu foto. Muévela con el dedo o con las flechas"></canvas><p class="sus-nota">Arrástrala hasta que se te vea la cara.</p><label class="enc-z">Acercar<input type="range" min="1" max="4" step="0.05" value="1"></label><button type="button" class="sus-va">Guardar foto</button>';
+  const c=el.querySelector('canvas'),x=c.getContext('2d'),z=el.querySelector('input'),W=im.naturalWidth,H=im.naturalHeight,M=Math.min(W,H),entre=(v,m)=>Math.max(0,Math.min(m,v));let L=M,a=(W-L)/2,b=(H-L)*.2,de=null;   // en una foto alta, la cara suele estar arriba
+  const mueve=(i,j)=>{a=entre(a+i,W-L);b=entre(b+j,H-L);x.clearRect(0,0,256,256);x.drawImage(im,a,b,L,L,0,0,256,256)};
+  z.oninput=()=>{const n=M/z.value,m=(L-n)/2;L=n;mueve(m,m)};
+  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);de=[e.clientX,e.clientY]};c.onpointerup=c.onpointercancel=()=>{de=null};
+  c.onpointermove=e=>{if(!de)return;const k=L/c.clientWidth;mueve((de[0]-e.clientX)*k,(de[1]-e.clientY)*k);de=[e.clientX,e.clientY]};
+  c.onkeydown=e=>{const p={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(p){e.preventDefault();mueve(p[0]*L/20,p[1]*L/20)}};
+  el.querySelector('.sus-va').onclick=()=>{sale=c.toDataURL('image/jpeg',.85);d.close()};mueve(0,0)},()=>fin(sale))});
 // ===== Cartas de prestigio (17/12): reglas en cartas.js. S.carta = {p: la puesta (0 = ninguna), t: cuándo, v: la última descubierta} =====
 const CARTA_V=3,   // al cambiar un dibujo, subirlo: las imágenes se guardan un año en el navegador
   CARTA_COL=['','#e8a971','#6cb1ab','#b091ab','#3f4367','#7d4e4a','#2aaba6','#3f3434','#45305f','#5c4926','#958884','#4f503c','#733f6b'],  // color medio de cada tira: se ve hasta que llega
@@ -1751,7 +1761,7 @@ function perfil(){
   {const b=document.getElementById('pfInv');if(b)b.onclick=invitar}
   document.getElementById('chNom').onclick=()=>askName('nombre');document.getElementById('lo').onclick=e=>logout(e.currentTarget);
   if(quita)quita.onclick=async()=>{ponFoto('');render();if(!await subeFoto(''))aviso('Quitada aquí. Se quitará del ranking cuando haya conexión.')};
-  document.getElementById('pfFoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const im=await leeFoto(f);ponFoto(im);render();aviso(await subeFoto(im)?'Foto guardada. También se ve en el ranking.':'Foto guardada en este dispositivo.')}catch(x){aviso('Esa imagen no se puede abrir. Prueba con una foto JPG o PNG.')}};
+  document.getElementById('pfFoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const im=await leeFoto(f);e.target.value='';if(!im)return;ponFoto(im);render();aviso(await subeFoto(im)?'Foto guardada. También se ve en el ranking.':'Foto guardada en este dispositivo.')}catch(x){aviso('Esa imagen no se puede abrir. Prueba con una foto JPG o PNG.')}};
 }
 // Racha quitada de la cabecera (usuario, 11/12): no le gusta cómo queda
 function pintaLlama(){const v=document.getElementById('hllama');if(v)v.remove();return;const hd=document.querySelector('header .in');if(!hd)return;let el=document.getElementById('hllama');

@@ -90,7 +90,8 @@
       if (!local.leer('rkuid-limpio')) { try { await fs.deleteDoc(doc('ranking', uid)); local.guardar('rkuid-limpio', '1'); } catch (e) {} }   // limpieza antigua: una sola vez por dispositivo
       if (!igual) try { const [de, pase, suyo] = (local.leer('relevo') || '').split('|'); await fs.setDoc(doc('devices', uid), { key, pid, ...(suyo === pid && de !== uid ? { de, pase } : {}) }); }
       catch (e) {   // Firebase no deja: si es porque el PIN o el nombre cambiaron en otro sitio, hay que pedir entrar (no quedarse a medias)
-        if (e && e.code === 'permission-denied') { const d = await leerDoc(doc('perfiles', key)).catch(() => null); if (d && d.movido) echar('pin'); }
+        if (e && e.code === 'permission-denied') { const d = await leerDoc(doc('perfiles', key)).catch(() => null); if (d && d.movido) echar('pin');
+          else { const o = await leerDoc(doc('duenos', pid)).catch(() => null); if (o && o.uid !== uid) echar('1'); } }   // es de una cuenta de Google y aquí ya no está esa sesión (26/12)
         throw e;
       }
       n.bound = true; local.guardar('dev-ok', marca + '#' + Date.now());

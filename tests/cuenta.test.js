@@ -103,6 +103,12 @@ test('con el vínculo caducado (más de 7 días) y el PIN cambiado en otro sitio
   const c=aparato(N,'u2');Object.assign(c.ls,b.ls);delete c.ls['dev-ok'];const y=await c.recordar();await assert.rejects(c.vincular(y.key,y.pid,y.nombre));assert.equal(c.recargas(),1);assert.equal(c.aviso(),'pin');assert.equal(c.quien().key,'');
   assert.equal(await c.entrar('Ana Prueba','2222'),'','con el PIN nuevo entra');});
 
+test('si se pierde la sesión de Google de un perfil protegido, al abrir pide entrar con Google en vez de decir que no hay conexión',async()=>{const N=nube(),a=aparato(N,'u1',['d1'],'G1');await a.entrar('Ana Prueba','1111');await a.proteger();
+  const abre=async cae=>{const c=aparato(N,'u2',['d2'],'G1');Object.assign(c.ls,a.ls);N.cae=cae;const y=await c.recordar();await assert.rejects(c.vincular(y.key,y.pid,y.nombre));N.cae=null;return c};
+  const sin=await abre(()=>true);assert.equal(sin.recargas(),0,'sin red no se sale');assert.equal(sin.quien().key,a.quien().key);
+  const c=await abre(null);assert.equal(c.recargas(),1);assert.equal(c.aviso(),'1');assert.equal(c.quien().key,'');
+  assert.equal(await c.entrarConGoogle(),'');assert.equal(c.quien().pid,a.quien().pid);assert.match(c.dias(),/d2/,'lo respondido aquí sigue');});
+
 test('con nombre y PIN ya no se crea un perfil nuevo: solo con Google (Pedro, 18/12)',async()=>{const N=nube(),n=N.D.size,c=aparato(N,'u1',['d1']);
   assert.match(await c.entrar('Persona Nueva','1234'),/Entrar con Google/);assert.equal(N.D.size,n,'no se escribe nada');assert.equal(c.quien().pid,'');
   assert.equal(permite(N.D,{uid:'u1'},'create','perfiles/x',{pid:'NUEVO1',nombre:'X',estado:{}}),false,'las reglas tampoco lo dejan sin Google');
