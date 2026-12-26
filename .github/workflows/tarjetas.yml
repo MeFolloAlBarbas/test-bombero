@@ -1,6 +1,6 @@
 name: Tarjetas (rama de trabajo)
 # Solo vive en la rama notas-26-taller; no va a main. Pedro, 26/12, 13:54: «sí» a abrir estos mazos y preparar los cambios de sus notas; publicarlos, aparte.
-on: { push: { branches: [notas-26-taller], paths: ['.github/tarjetas/yo.pem'] } }
+on: { push: { branches: [notas-26-taller], paths: ['.github/tarjetas/yo.pem', '.github/tarjetas/saca.py'] } }
 permissions: { contents: write }
 jobs:
   ver:
