@@ -94,7 +94,7 @@ test('sin cuenta se ve la pregunta elegida, sin autor ni solución; si no está,
   const ver=async ahora=>(await srv.fetch(new Request('https://x/comunidad/asoma'),env,{},()=>ahora)).json(),H=36e5;
   assert.deepEqual(await ver(AHORA+90*H),{pregunta:null});
   const pon=(pid,sem,q,si,t=1)=>sq.prepare("INSERT INTO com_preguntas (pid, sem, tema, q, o, c, porque, ojo, t, si) VALUES (?,?,'Sanitario',?,?,1,'Porque sí.','',?,?)").run(pid,sem,q,JSON.stringify(['Una','Dos']),t,si);
-  sq.exec("INSERT INTO com_gente (uid, pid, nombre, t) VALUES ('uc','pc','Campanilla',1)");
+  sq.exec("INSERT INTO com_gente (uid, pid, nombre, t) VALUES ('uc','pc','La Campanilla',1)");
   pon('pc','2026-11-02','¿La suya?',2);pon('pc','2026-11-09','¿Otra suya?',1);pon('pc','2026-12-28','¿Una posterior?',9,Date.UTC(2026,11,29));pon('pz','2026-11-02','¿La más votada, de otro?',50);
   assert.deepEqual(await ver(AHORA+91*H),{pregunta:{t:'Sanitario',q:'¿La suya?',o:['Una','Dos']}});
 });

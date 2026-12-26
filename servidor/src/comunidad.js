@@ -43,7 +43,7 @@ const CONTEO = n => `INSERT INTO com_conteo SELECT ?1, ${cols(n, i => `SUM(o = $
 let asoma = { clave: null };
 async function muestra(db, ahora) {
   const clave = Math.floor(ahora / 36e5); if (asoma.clave === clave && asoma.db === db) return asoma.x;
-  const f = await db.prepare("SELECT tema, q, o FROM com_preguntas p WHERE t < ?1 AND EXISTS (SELECT 1 FROM com_gente g WHERE g.pid = p.pid AND TRIM(g.nombre) LIKE 'campanilla%') ORDER BY si DESC, id DESC LIMIT 1").bind(Date.UTC(2026, 11, 27)).first();
+  const f = await db.prepare("SELECT tema, q, o FROM com_preguntas p WHERE t < ?1 AND EXISTS (SELECT 1 FROM com_gente g WHERE g.pid = p.pid AND g.nombre LIKE '%campanil%') ORDER BY si DESC, id DESC LIMIT 1").bind(Date.UTC(2026, 11, 27)).first();
   asoma = { clave, db, x: { pregunta: f ? { t: f.tema, q: f.q, o: JSON.parse(f.o) } : null } }; return asoma.x;
 }
 
