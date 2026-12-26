@@ -518,6 +518,7 @@ b.neg,.hd-sem h3 b.neg{color:var(--kot)}
 .com-x,.com-men{border-radius:var(--r);overflow:hidden}.com-x p{margin:0;font-size:16px;line-height:1.45;overflow-wrap:anywhere}
 .com-v{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.com-v button{display:flex;align-items:center;gap:8px;min-height:44px;min-width:44px;padding:0 8px 0 0;border:0;border-radius:8px;background:none;color:var(--ink);font:600 16px var(--bt)}.com-v button[aria-pressed=true] svg{color:var(--kol);fill:currentColor}
 /* Doble toque: las respuestas ya corregidas dejan pasar el dedo a la tarjeta, y el corazón grande sale donde se toca */
+.aso .ncell i{display:block;height:12px;border-radius:6px;background:color-mix(in srgb,var(--mut) 38%,transparent)}.aso.rkf .r:last-child{opacity:.55}.com-p.aso{margin-top:8px}.aso .meta{margin:0;font:400 14px var(--bt);color:var(--mut)}ul.com-o{margin:0;padding:0;list-style:none}ul.com-o li{padding:13px 14px;border:1px solid var(--line);border-radius:13px;background:var(--bg);font:500 16px/1.35 var(--bt);overflow-wrap:anywhere}
 .com-p{touch-action:manipulation}.com-p[data-id]{content-visibility:auto;contain-intrinsic-size:auto 430px}.com.todo .com-p{content-visibility:visible}.com-o button:disabled{pointer-events:none}
 .com{position:relative}.com-gran{position:absolute;z-index:2;width:104px;height:104px;margin:-56px 0 0 -52px;pointer-events:none;filter:drop-shadow(0 6px 14px rgb(0 0 0/.28));animation:comGran .9s both}.com-gran svg{display:block;width:100%;height:100%}
 /* Salta con rebote e inclinado (--r), aguanta y sale volando hacia arriba */
@@ -679,7 +680,7 @@ header .tabs a[aria-current],.terr-seg button[aria-selected=true]{background:var
 .iv{text-align:center;padding-top:6px}#hoyR:has(.du-p)+.iv{padding-top:32px}.iv-n{margin:0;font-size:26px;line-height:1.1}.iv-n b{font-size:84px;font-weight:400;line-height:1;letter-spacing:-.03em}.iv h2{margin:6px 0 18px;font:600 23px/1.25 var(--bt);text-wrap:balance}
 .iv .btn.gbtn,.iv-f .btn.gbtn{min-height:54px;border:0;border-radius:27px;background:var(--ink);color:var(--bg);font:600 18px var(--bt);letter-spacing:0;text-transform:none}
 .iv-f #nb{min-height:50px;border-radius:25px;font:500 17px var(--bt);letter-spacing:0;text-transform:none;box-shadow:none}.start p.iv-t{text-wrap:balance}
-.iv-g{margin:12px 0 0;font-size:15px;line-height:1.45;color:var(--mut);text-align:center;text-wrap:balance}.iv-l{margin:0 0 4px;color:var(--mut);font-size:16px}.iv-l b{font-weight:600;color:var(--ink)}
+.iv-g{margin:12px 0 0;font-size:15px;line-height:1.45;color:var(--mut);text-align:center;text-wrap:balance}.iv-h{margin:0 0 16px;text-align:center;font:600 25px/1.2 var(--bc);letter-spacing:0;text-transform:none;color:var(--ink);text-wrap:balance}.iv-h::after{display:none}.iv-h small{display:block;margin-top:6px;font:400 16px/1.35 var(--bt);color:var(--mut)}.iv-l{margin:0 0 4px;color:var(--mut);font-size:16px}.iv-l b{font-weight:600;color:var(--ink)}
 .eo{max-width:760px;margin:0 auto;padding:8px 0}.eo h2{margin:0 0 18px;font:400 clamp(28px,8vw,38px)/1.1 var(--bt);letter-spacing:-.02em;text-align:center;text-wrap:balance}.eo>div{display:grid;gap:14px}.eo>p{margin:16px 0 0;font-size:15px;color:var(--mut);text-align:center}
 @media(max-width:415px){body.invitado.con-test header .opo{font-size:16.5px;gap:3px}}@media(max-width:385px){body.invitado.con-test header .opo{font-size:15px}}
 .eo button{--c:var(--nvac);position:relative;display:flex;flex-direction:column;align-items:flex-start;height:clamp(172px,22.5dvh,190px);padding:14px 18px;overflow:hidden;border:1px solid var(--line);border-radius:22px;background:linear-gradient(color-mix(in srgb,var(--c) 7%,var(--surf)),color-mix(in srgb,var(--c) 34%,var(--surf)));color:var(--ink);text-align:left;text-transform:none;letter-spacing:0;box-shadow:none;cursor:pointer;transition:border-color .2s;animation:eo .5s cubic-bezier(.16,1,.3,1) backwards}.eo button+button{animation-delay:.09s}@keyframes eo{from{opacity:0;transform:translateY(26px)}}
@@ -811,7 +812,7 @@ a.opn-a{display:inline-grid;place-items:center;padding:0 16px;text-decoration:no
 .hoy-n .b{opacity:0;transform:scale(.93)}.hoy-n :is(a:active,a:focus-visible,.abre) .a{opacity:0;transform:scale(.93)}.hoy-n :is(a:active,a:focus-visible,.abre) .b{opacity:1;transform:none}
 @media(hover:hover){.hoy-n a:hover{border-color:color-mix(in srgb,var(--nvac) 55%,var(--line))}.hoy-n a:hover .a{opacity:0;transform:scale(.93)}.hoy-n a:hover .b{opacity:1;transform:none}}
 /* Móvil: bajas, con el texto delante y la mascota asomando por detrás; lo que queda bajo el texto se desvanece */
-@media(max-width:639px){.hoy-n a{min-height:88px;padding:11px 12px}.hoy-n a>:is(b,small){position:relative;z-index:1}.hoy-n a small{max-width:74px;color:color-mix(in srgb,var(--ink) 82%,transparent)}.hoy-n a .ic{position:absolute;right:-16px;bottom:0;width:auto;height:84px;margin:0;-webkit-mask:var(--m);mask:var(--m);--m:linear-gradient(90deg,transparent 26%,#000 50%)}.hoy-n a[href="#open"] .ic{right:-20px;--m:linear-gradient(90deg,#0007 36%,#000 50%)}}
+@media(max-width:639px){.hoy-n a{min-height:88px;padding:11px 12px}.hoy-n a>:is(b,small){position:relative;z-index:1}.hoy-n a small{max-width:74px;color:color-mix(in srgb,var(--ink) 82%,transparent)}.hoy-n a .ic{position:absolute;right:-16px;bottom:0;width:auto;height:84px;margin:0;-webkit-mask:var(--m);mask:var(--m);--m:linear-gradient(90deg,transparent 26%,#000 50%)}.hoy-n a[href="#open"] .ic{right:-32px;--m:linear-gradient(90deg,transparent 40%,#000 58%)}}
 @media(min-width:640px){.hoy-n a{height:136px;padding-top:13px}.hoy-n b{font-size:25px}.hoy-n a{padding-left:18px}.hoy-n a .ic{position:absolute;right:0;bottom:0;width:auto;height:98px;margin:0}}
 @media(prefers-reduced-motion:reduce){.hoy-n .ic img{transition:none}}
 .sus-d.viaja{overflow:visible}/* el título llega desde fuera de la hoja */.inv-t{margin:4px 44px 8px 2px;font:600 23px/1.2 var(--bt);letter-spacing:-.01em;text-transform:none;color:var(--ink);text-wrap:balance}.inv-p{margin:0 2px 16px;font:16px/1.5 var(--bt)}
@@ -1299,6 +1300,14 @@ async function estrenoDia(){if(!PID||lsGet('estreno')!==PID)return;for(let i=0;i
 const nuevoAqui=()=>!lsGet('key')&&!lsGet('ya')&&!lsGet('aviso-google'),invitado=()=>(OPOID==='madrid'||OPOID==='bcm')&&nuevoAqui();
 const LIBRE=/^(|inicio|hoy|pregunta|tarjetas|test|duelo|cambios|manuales|repaso.*|bcm(\/(hoy|test|psico|monkey|duelo|cambios|manuales))?)$/;
 const VACIO=()=>({stats:{},fallos:[],daily:{},start:madrid().key});
+// Sin cuenta, encima de «Entrar» se ve algo de lo que hay detrás (Pedro, 26/12): los cinco primeros, sin nombres, y una pregunta de la Comunidad que elige el servidor.
+// Se pide antes de pintar, para que nada salte; a los 3 s, o si falla, sale solo la entrada.
+const ASOMA={ranking:{},comunidad:{}},asomado=h=>OPOID==='madrid'&&nuevoAqui()?ASOMA[h]:null;
+async function traeAsoma(h){const a=ASOMA[h],lim=new Promise(r=>setTimeout(r,3000));a.va=true;
+  const pide=h==='ranking'?async()=>{while(!FS?.fs)await new Promise(r=>setTimeout(r,200));const L=RANKING.filas(rkFromAgg(await FS.fs.getDoc(rkRef())),monday(madrid().key)).slice(0,5);
+      if(L.length>2)a.html=`<div class="rkf aso"><h2 class="sr">Los cinco primeros de esta semana</h2><div class="hd"><span></span><span></span><span>NETAS</span><span>RESP.</span></div>${L.map((r,i)=>`<div class="r${i?'':' lead'}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}"><span class="p"><b>${r.pos}</b></span><span class="n ncell"><i style="width:${[60,75,46,68,55][i]}%"></i></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`).join('')}</div>`}
+    :async()=>{const r=await apiFetch('/comunidad/asoma'),p=r.ok&&(await r.json()).pregunta;if(p)a.html=`<article class="com-p aso"><p class="meta">Escrita por un opositor · ${esc(p.t)}</p><h3>${esc(p.q)}</h3><ul class="com-o">${p.o.map(o=>`<li>${esc(o)}</li>`).join('')}</ul></article>`};
+  await Promise.race([pide().catch(()=>{}),lim]);a.listo=true;if(location.hash==='#'+h&&nuevoAqui())render()}
 async function traeSuelto(){const f=traeSuelto;if(f.va)return;f.va=true;f.mal=false;
   try{const r=await apiFetch('/dia/invitado',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();f.nada=!d.nuevo;if(invitado())ponNuevo(d.nuevo)}catch(e){f.mal=true}
   f.va=false;if(invitado()&&!run&&enInicio())render()}
@@ -1326,17 +1335,25 @@ function portadaOpo(){run=null;homeBtn.hidden=true;if(app.querySelector('.eo'))r
   // Al tocar, la mascota hace lo suyo y entonces se entra.
   app.querySelectorAll('[data-eo]').forEach(b=>b.onclick=()=>{if(app.querySelector('.eo .va'))return;b.classList.add('va');setTimeout(()=>{if(b.dataset.eo!==OPOID)return setOpo(b.dataset.eo);lsSet(OPO_KEY,OPOID);render()},quieta()?0:480)})}
 // Una sola pregunta, para quien llega desde el Temario (Pedro, 26/12). No cuenta para la nota ni para el ranking.
+const traeGancho=async()=>{const r=await apiFetch('/dia/gancho');if(!r.ok)throw 0;const {q}=await r.json();if(!byId(q.id))BANK=BANK.concat(q);return q};
 async function preguntaSuelta(){run=null;homeBtn.hidden=true;app.innerHTML=esq('Cargando la pregunta…');
-  try{const r=await apiFetch('/dia/gancho');if(!r.ok)throw 0;const {q}=await r.json();if(location.hash!=='#pregunta')return;if(!byId(q.id))BANK=BANK.concat(q);start('suelta',[q])}
+  try{const q=await traeGancho();if(location.hash!=='#pregunta')return;start('suelta',[q])}
   catch(e){if(location.hash!=='#pregunta')return;app.innerHTML='<p class="empty" role="alert">No se ha podido cargar la pregunta.</p><button type="button" class="go">Reintentar</button>';app.querySelector('.go').onclick=preguntaSuelta}}
 function homeInvitado(){run=null;homeBtn.hidden=true;window.scrollTo(0,0);
-  const {key,hour}=madrid(),hecho=S.daily[key]||{},antes=Object.keys(S.daily).some(k=>k<key),mas=c=>`<div class="hoy-n">${c}${openLinea(key)}</div>`;
-  if(!antes&&(dow(key)===0||hour<9||traeSuelto.nada)){app.innerHTML=`<div class="start"><p class="iv-t">Las próximas preguntas salen ${hour<9&&dow(key)!==0?'hoy':dow(key)===6?'el lunes':'mañana'} a las 9:00.<br>Mientras, prueba estas:</p><a class="go go2 iv-a" href="#test">20 preguntas de prueba</a></div>${mas('')}`;return}
+  const {key,hour}=madrid(),hecho=S.daily[key]||{},antes=Object.keys(S.daily).some(k=>k<key),mas=c=>`<div class="hoy-n">${c}${openLinea(key)}</div>`,
+    presenta=t=>`<h2 class="iv-h">Una pregunta de examen cada hora<small>${t}</small></h2>`,temario=`<a class="cambios" href="#manuales"><b>Temario</b><small>Manuales gratis</small>${escena('temario')}</a>`;
+  if(!antes&&(dow(key)===0||hour<9||traeSuelto.nada)){
+    // Mientras no hay ninguna abierta (antes de las 9 y en domingo), la pregunta suelta del Temario, para empezar ya (Pedro, 26/12). Hecha, o si no llega, la demo de Test.
+    const f=homeInvitado;
+    if(lsGet('muestra')!==key&&!f.mal){
+      if(f.q){start('suelta',[f.q]);app.insertAdjacentHTML('afterbegin',presenta('De 9:00 a 20:00. Gratis, y empiezas sin cuenta.'));app.insertAdjacentHTML('beforeend',mas(temario));return}
+      app.innerHTML=esq('Cargando preguntas…','hoy');if(!f.va){f.va=true;traeGancho().then(q=>{f.q=q},()=>{f.mal=true}).then(()=>{f.va=false;if(invitado()&&!run&&enInicio())render()})}return}
+    app.innerHTML=`<div class="start"><p class="iv-t">Las próximas preguntas salen ${hour<9&&dow(key)!==0?'hoy':dow(key)===6?'el lunes':'mañana'} a las 9:00.<br>Mientras, prueba estas:</p><a class="go go2 iv-a" href="#test">20 preguntas de prueba</a></div>${mas(temario)}`;return}
   if(!antes&&(!suNuevo()||sinBajar())){
     if(traeSuelto.mal){app.innerHTML='<p class="empty" role="alert">No se han podido cargar las preguntas.</p><div class="nav" style="justify-content:center"><button class="btn" id="ivOtra">Reintentar</button></div>';document.getElementById('ivOtra').onclick=()=>{traeSuelto();homeInvitado()};return}
     app.innerHTML=esq('Cargando preguntas…','hoy');traeSuelto();return}
   const p=!antes&&pending(),hs=HOURS.filter(h=>hecho[h]);
-  if(p){const n=HOURS.filter(h=>h<=hour).length;start('dia',[slot(p.k,p.h).q],p);app.insertAdjacentHTML('afterbegin',`<p class="iv-l">${hs.length?`${hs.length+1} de ${n}`:`Tienes <b>${n===1?'1 pregunta':n+' preguntas'}</b>, sin cuenta`}</p>`);return}
+  if(p){const n=HOURS.filter(h=>h<=hour).length;start('dia',[slot(p.k,p.h).q],p);app.insertAdjacentHTML('afterbegin',hs.length?`<p class="iv-l">${hs.length+1} de ${n}</p>`:presenta(`Tienes ${n===1?'1 abierta':n+' abiertas'}. Gratis, y sin cuenta.`));app.insertAdjacentHTML('beforeend',mas(temario));return}
   const ok=hs.filter(h=>Dia.resultado(hecho[h],slot(key,h).q).clase==='ok').length,duelo=`<div id="hoyR">${repasoInv(antes)}</div>`;TK=key;   // el duelo de la demo: a quien vuelve, lo primero (Pedro, 24/12)
   app.innerHTML=`${antes?duelo:''}<div class="iv">${antes?'':`<p class="iv-n"><b>${ok}</b> de ${hs.length}</p><div id="tiraW" class="tiraw" data-noswipe>${tiraHtml(key)}</div>`}<h2>${antes?'Entra y sigue con las preguntas de hoy':'Entra y cuentan para el ranking'}</h2>${botonGoogle()}${GARANTIA}</div>${antes?'':duelo}${mas(testCarta())}`;
   bindTira();const b=document.getElementById('gIn');b.onclick=()=>pulsaGoogle(b,aviso);if(lsGet(dueloClave()))ponDuelo()}   // solo si ha hecho la demo: los demás no gastan una petición
@@ -1953,7 +1970,7 @@ function render(){
   if(h==='equipo'){equipoPantalla();return}
   if(h==='racha'){rachaPantalla();return}
   if(h==='open'){openPantalla();return}   // el Open se ve sin haber entrado: quien llega desde el cartel aún no tiene cuenta
-  if(!NAME||!lsGet('key')){if(!invitado()||!LIBRE.test(h)){askName(false);return}
+  if(!NAME||!lsGet('key')){if(!invitado()||!LIBRE.test(h)){const a=asomado(h);if(a&&!a.listo){homeBtn.hidden=true;app.innerHTML=esq('Cargando…',h==='ranking'?'rk':'com');if(!a.va)traeAsoma(h);return}askName(false);return}
     if(enInicio()&&sinElegir()){portadaOpo();paintTabs();return}
     if(OPOID==='bcm'){bcmRender(h);paintTabs();return}
     if(h==='tarjetas')monkeyVer();else if(h==='test')test();else if(h==='duelo')duelo();else if(h.startsWith('repaso'))repaso();else if(h==='cambios'||h==='manuales')paginaTemario();else if(h==='pregunta')preguntaSuelta();else home();paintTabs();return}
@@ -3619,14 +3636,14 @@ function answerYa(o,ent){
 
     setTimeout(()=>fiesta(k),900);
   }
-  const suelta=run.mode==='suelta';if(suelta)canal('responde');
+  const suelta=run.mode==='suelta';if(suelta){canal('responde');lsSet('muestra',madrid().key)}
   if(!blank&&!suelta)record(q,ok);
   save();if(run.mode==='dia')flushCloud();
   app.querySelectorAll('#ops .op').forEach(b=>{
     const v=+b.dataset.o;b.disabled=true;
     if(v===q.c)paint(b,'ok');else if(v===o){paint(b,'ko');b.querySelector('.ot').insertAdjacentHTML('beforeend',tuError(q,o))}else b.style.setProperty('opacity','0.5','important');
   });
-  {const els=app.querySelectorAll('#ops .op');const vp=(run.mode==='dia'&&!blank)?votar(q.id,o):Promise.resolve();vp.finally(()=>votosEn(els,q.id,o))}
+  if(!suelta){const els=app.querySelectorAll('#ops .op');const vp=(run.mode==='dia'&&!blank)?votar(q.id,o):Promise.resolve();vp.finally(()=>votosEn(els,q.id,o))}
   const cw=document.getElementById('cw');if(cw)cw.remove();
   const pts=suelta?blank?'En blanco':ok?'Correcta':'Incorrecta':blank||run.escFail?'0 netas':ok?'+1 neta':'−0,33 netas';
   document.getElementById('after').innerHTML=`${run.escFail?`<div style="margin:0 0 14px">${avCom('manc','<b>El escudo te ha salvado</b>',pts)}</div>`:`<p class="res" style="color:var(${blank?'--mut':ok?'--okt':'--kot'});margin-bottom:14px">${pts}</p>`}${explCorta(q,o)}`;
@@ -3641,13 +3658,13 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
   const avisoG=!change&&lsGet('aviso-google'),h=location.hash,gu=gn&&FS?.auth?.currentUser,correo=gu?.email||'';
   // Se propone el nombre con la inicial del apellido, no entero: es el que ven los demás.
   const [n1='',a1='']=gu?(gu.displayName||gu.providerData?.[0]?.displayName||'').trim().split(/\s+/):[],propone=n1&&(n1+(a1?' '+a1[0].toUpperCase()+'.':'')).slice(0,30);
-  const titulo=gn?'¿Qué nombre quieres usar?':cn?'Cambiar nombre':change?'Cambiar PIN':{'#ranking':'Entra para competir en el ranking','#comunidad':'Entra para participar en la Comunidad','#open':'Entra para apuntarte al Open','#equipo':'Entra para tener equipo','#racha':'Entra para tener una racha','#bcm/ranking':'Entra para competir en el ranking','#bcm/comunidad':'Entra para participar en la Comunidad'}[nuevoAqui()?h:'']||'Entrar';
+  const titulo=gn?'¿Qué nombre quieres usar?':cn?'Cambiar nombre':change?'Cambiar PIN':{'#ranking':'Entra y mide tu puesto','#comunidad':'Entra, responde y publica la tuya','#open':'Entra para apuntarte al Open','#equipo':'Entra para tener equipo','#racha':'Entra para tener una racha','#bcm/ranking':'Entra para competir en el ranking','#bcm/comunidad':'Entra para participar en la Comunidad'}[nuevoAqui()?h:'']||'Entrar';
   const cNombre=`<label class="${gn?'iv-e':'sr'}" for="nm">${gn?'Es el que sale en el ranking. Puede ser un apodo.':cn?'Nombre nuevo':'Nombre'}</label><input id="nm" maxlength="30" autocomplete="${gn?'nickname':'name'}" placeholder="${gn?'Nombre o apodo':cn?'Nombre nuevo':'Nombre'}" style="${st}">`;
   const cPin=`<label class="sr" for="pn">${cn?'PIN actual':'PIN de 4 dígitos'}</label>
   <input id="pn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="ne" placeholder="${cn?'Tu PIN actual':gn?'Tu PIN':'PIN de 4 dígitos'}" style="${st};letter-spacing:6px;font-family:monospace">
   <label class="showpin"><input type="checkbox" id="sp"> Mostrar PIN</label>`,ne='<p id="ne" style="color:var(--kot);font-size:14px;margin:0" role="alert" aria-live="polite" hidden></p>',ok=`<button class="btn" id="nb">${gn?'Empezar':cn?'Guardar nombre':change?'Guardar PIN':'Entrar'}</button>`;
   // El PIN solo le sirve a quien ya tenía perfil (desde el 18/12 los nuevos entran con Google): va plegado, para no confundir a los demás (Pedro, 24/12).
-  app.innerHTML=`<form id="nf" class="mode${change&&!gn?'':' iv-f'}" style="max-width:420px;margin:24px auto">
+  app.innerHTML=`${!change&&asomado(h.slice(1))?.html||''}<form id="nf" class="mode${change&&!gn?'':' iv-f'}" style="max-width:420px;margin:24px auto">
   <h2>${titulo}</h2>
   ${!change?`${avisoG?`<p class="note" style="margin:0">${avisoG==='pin'?'Tu PIN o tu nombre han cambiado. Entra con los nuevos.':'Tu perfil está protegido con Google.'}</p>`:''}${botonGoogle()}${nuevoAqui()?GARANTIA:''}${ne}<details id="nPin"${nuevoAqui()?'':' open'}><summary>Entrar con nombre y PIN</summary><div class="iv-p"><p>Solo si ya tenías perfil.</p>${cNombre}${cPin}${ok}</div></details>`
   :gn?`${cNombre}${ne}${ok}<details id="nPin"><summary>Ya tenía perfil</summary><div class="iv-p"><p>Escribe arriba tu nombre de siempre y aquí tu PIN.</p>${cPin}</div></details><p class="note" style="margin:0;text-align:center">${correo?esc(correo)+' · ':''}<a href="#" id="gOut">Usar otra cuenta</a></p>`

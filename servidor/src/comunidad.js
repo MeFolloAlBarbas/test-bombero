@@ -38,9 +38,19 @@ const RECUENTO = `UPDATE com_preguntas SET resp = (SELECT COUNT(*) FROM com_resp
 const CONTEO = n => `INSERT INTO com_conteo SELECT ?1, ${cols(n, i => `SUM(o = ${i})`)} FROM com_respuestas WHERE id = ?1
   ON CONFLICT (id) DO UPDATE SET ${cols(n, i => `o${i} = excluded.o${i}`)}`;
 
+// Lo que ve quien aún no tiene cuenta (26/12/2026): una pregunta de un opositor, la de Campanilla (Pedro: no la más votada). Sin quién la
+// escribió ni la solución. Si tiene varias, la que más corazones lleve de las publicadas hasta el 26/12; si se borra, nada. Se lee una vez por hora.
+let asoma = { clave: null };
+async function muestra(db, ahora) {
+  const clave = Math.floor(ahora / 36e5); if (asoma.clave === clave && asoma.db === db) return asoma.x;
+  const f = await db.prepare("SELECT tema, q, o FROM com_preguntas p WHERE t < ?1 AND EXISTS (SELECT 1 FROM com_gente g WHERE g.pid = p.pid AND TRIM(g.nombre) LIKE 'campanilla%') ORDER BY si DESC, id DESC LIMIT 1").bind(Date.UTC(2026, 11, 27)).first();
+  asoma = { clave, db, x: { pregunta: f ? { t: f.tema, q: f.q, o: JSON.parse(f.o) } : null } }; return asoma.x;
+}
+
 export async function atenderComunidad(req, env, { fecha, ahora, responder }) {
   try {
     const url = new URL(req.url), ruta = url.pathname.slice('/comunidad'.length);
+    if (req.method === 'GET' && ruta === '/asoma') return responder(await muestra(env.DB, ahora));
     let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > 6000) throw new Fallo(413, 'Demasiado texto.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
     const y = await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora), sem = lunes(fecha);
     const bcm = (req.method === 'POST' ? b.opo : url.searchParams.get('opo')) === 'bcm', N = bcm ? 4 : 3, fila = FILA(N);
