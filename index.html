@@ -2793,7 +2793,7 @@ function tiraMoneda(b){if(quieta())return go('equipo');const m=b.firstElementChi
   for(let i=0;i<=N;i++){const t=i/N,h=4*t*(1-t);F.push({transform:T(alto*h,1800*t,1+.35*h),offset:.1+.66*t})}   // cinco vueltas en el aire
   for(let i=1;i<=8;i++){const t=i/8,h=4*t*(1-t);F.push({transform:T(alto*.1*h,-9*Math.sin(t*Math.PI*2)),offset:.76+.24*t})}   // el rebote
   V(12);m.animate(F,{duration:1250}).finished.catch(()=>{});setTimeout(()=>V([22,60,10]),950)}
-// Y como quien la coge (Pedro, 26/12): sigue al dedo de cara, solo inclinada hacia donde va. Al soltarla se lanza, volteando, desde ahí: hacia donde iba el dedo o, si estaba parado, hacia su sitio. La fuerza (lo rápido que iba) y lo largo del arco dan las vueltas y la altura; cae en su sitio, de cara.
+// Y como quien la coge (Pedro, 26/12): sigue al dedo de cara, solo inclinada hacia donde va. Al soltarla se lanza, volteando, desde ahí: hacia donde iba el dedo o, si estaba parado, hacia su sitio. La fuerza (lo rápido que iba) y lo largo del arco dan las vueltas y la altura; si llega a un borde, rebota; cae en su sitio, de cara.
 // Siempre voltea sobre un diámetro (g grados hacia el rumbo r): si se suman giros sueltos, acaba rodando plana como un volante.
 function cogeMoneda(b){const m=b.firstElementChild,CARA=new DOMMatrix('rotateX(16deg)'),entre=(v,a,z)=>Math.max(a,Math.min(z,v)),V=t=>{try{navigator.vibrate?.(t)}catch(e){}};
   const T=(x,y,z,r,g)=>`translate(${x}px,${y}px) scale(${z}) ${new DOMMatrix().rotateAxisAngleSelf(-Math.sin(r),Math.cos(r),0,g).multiplySelf(CARA)}`;
@@ -2807,15 +2807,21 @@ function cogeMoneda(b){const m=b.firstElementChild,CARA=new DOMMatrix('rotateX(1
     if(!arrastrada){arrastrada=true;V(8);const M=new DOMMatrix(getComputedStyle(m).transform),c=b.getBoundingClientRect(),l=c.width*.7;   // también al vuelo
       z=Math.hypot(M.m11,M.m21,M.m31);d.ox=M.m41-e.clientX;d.oy=M.m42-e.clientY;M.m41=M.m42=0;m.getAnimations().forEach(a=>a.cancel());
       const D=new DOMMatrix().scaleSelf(1/z).multiplySelf(M).multiplySelf(CARA.inverse());g=Math.acos(entre((D.m11+D.m22+D.m33-1)/2,-1,1))*180/Math.PI;r=g>1?Math.atan2(D.m32-D.m23,D.m31-D.m13):Math.atan2(dy,dx);
-      const cx=c.left+c.width/2,cy=c.top+c.height/2;caja={x0:l-cx,x1:innerWidth-l-cx,y0:l-cy,y1:innerHeight-l-cy};requestAnimationFrame(lleva)}
+      const cx=c.left+c.width/2,cy=c.top+c.height/2,nav=document.querySelector('header .tabs').getBoundingClientRect(),lado=nav.height>nav.width;   // el menú tapa la moneda: su borde es una pared más
+      caja={l,x0:(lado?Math.max(0,nav.right):0)+l-cx,x1:innerWidth-l-cx,y0:l-cy,y1:(!lado&&nav.top>innerHeight/2?nav.top:innerHeight)-l-cy};requestAnimationFrame(lleva)}
     olvida(e.timeStamp);d.u=[d.u[0]+dx,d.u[1]+dy];d.l+=n;d.x=e.clientX;d.y=e.clientY};
   b.onpointerup=b.onpointercancel=e=>{if(!d||e.pointerId!==d.id)return;if(!arrastrada){d=null;return}olvida(e.timeStamp);
     let [vx,vy]=d.u.map(v=>v/80);const v=Math.hypot(vx,vy),lejos=Math.hypot(x,y),para=v<.12;if(para)vx=vy=0;
-    const n=entre(Math.round((para?1:d.l/120+v*2)+lejos/130),1,10),k0=(para?Math.atan2(-y,-x):Math.atan2(vy,vx))-r,s=Math.cos(k0)<0?-1:1,k=Math.atan(Math.tan(k0)),fin=s*360*(Math.round(s*g/360)+n),ms=480+n*95,N=12+n*8,F=[],fuerza=Math.min(1,v/3),alto=30+Math.min(40,lejos*.15)+100*fuerza;d=null;
-    for(let i=0;i<=N;i++){const t=i/N,h=4*t*(1-t),t2=t*t,t3=t2*t,q=t2*(3-2*t),va=(p,w)=>p*(1-q+t2-t3)+entre(w*ms,-1600,1600)*(t3-2*t2+t),[a,c]=dentro(va(x,vx),va(y,vy)-alto*h);
-      F.push({transform:T(t<1?a:0,t<1?c:0,z+(1-z)*q+(.15+.3*fuerza)*h,r+k*Math.min(1,t*4),g+(fin-g)*(1-(1-t)**1.3)),offset:t*ms/(ms+300)})}
+    const n=entre(Math.round((para?1:d.l/120+v*2)+lejos/130),1,10),k0=(para?Math.atan2(-y,-x):Math.atan2(vy,vx))-r,s=Math.cos(k0)<0?-1:1,k=Math.atan(Math.tan(k0)),fin=s*360*(Math.round(s*g/360)+n),fuerza=Math.min(1,v/3),ms=480+n*95+500*fuerza,N=Math.round(ms/16),F=[],golpes=[],alto=30+Math.min(40,lejos*.15)+100*fuerza,sube=4*alto/ms,brio=Math.min(1+.6*fuerza,5/(v||1));d=null;
+    // El vuelo es una curva desde donde está, con la velocidad que lleva, hasta su sitio. Al dar en un borde, empieza otra desde ahí con la velocidad reflejada: pierde un cuarto en cada golpe.
+    let p=[x,y],w=[vx*brio,vy*brio-sube],t0=0;
+    for(let i=0;i<=N;i++){const t=i/N,h=4*t*(1-t),q=t*t*(3-2*t),za=z+(1-z)*q+(.15+.3*fuerza)*h,R=(1-t0)*ms,s=R?(t-t0)*ms/R:1,fin2=[0,sube*R];
+      const a=p.map((c,j)=>c*(1-s*s*(3-2*s))+w[j]*R*s*(1-s)**2+fin2[j]*s*s*(s-1)),u=p.map((c,j)=>R?c*6*s*(s-1)/R+w[j]*(1-s)*(1-3*s)+fin2[j]*s*(3*s-2)/R:0),aire=caja.l*(za/1.4-1);let da=0;
+      [[caja.x0,caja.x1],[caja.y0,caja.y1]].forEach(([lo,hi],j)=>{lo+=aire;hi-=aire;if(i<N&&(a[j]<lo&&u[j]<0||a[j]>hi&&u[j]>0)){a[j]=entre(a[j],lo,hi);da=Math.max(da,Math.abs(u[j]));u[j]*=-.75}});
+      if(da){p=a;w=u;t0=t;golpes.push([t*ms,da])}
+      F.push({transform:T(i<N?a[0]:0,i<N?a[1]:0,za,r+k*Math.min(1,t*4),g+(fin-g)*(1-(1-t)**1.3)),offset:t*ms/(ms+300)})}
     for(let i=1;i<=8;i++){const t=i/8;F.push({transform:T(0,-(4+alto*.13)*4*t*(1-t),1,-Math.PI/2,-9*Math.sin(t*Math.PI*2)),offset:(ms+300*t)/(ms+300)})}   // el rebote
-    m.style.transform='';const vuelo=m.animate(F,{duration:ms+300});setTimeout(()=>{if(vuelo.playState==='running')V([22,60,10])},ms)}}
+    m.style.transform='';const vuelo=m.animate(F,{duration:ms+300});[...golpes.map(([t,f])=>[t,Math.round(entre(f*12,6,30))]),[ms,[22,60,10]]].forEach(([t,q])=>setTimeout(()=>{if(vuelo.playState==='running')V(q)},t))}}
 // En Hoy: a quien no ha elegido, los tres modos; a quien tiene el equipo a medias, lo que le falta; completo, sus caras. A quien va solo, nada: se cambia desde el Open.
 function modoHtml(){if(OPOID!=='madrid')return '';const e=eqDato(),n=e?.gente.length||0;
   if(e)return n===e.n?equipoHoy(e):`<a class="vot-eq" href="#equipo"><svg viewBox="0 0 24 24" aria-hidden="true">${(e.n===2?['M11 3a9 9 0 0 0 0 18Z','M13 3a9 9 0 0 1 0 18Z']:['M12 12 4.2 16.5A9 9 0 0 1 12 3Z','M12 12V3a9 9 0 0 1 7.8 13.5Z','M12 12l7.8 4.5a9 9 0 0 1-15.6 0Z']).map((d,i)=>`<path d="${d}"${i<n?' class="si"':''}/>`).join('')}</svg>${e.busca===1?`Buscando ${e.n===2?'dúo':n>1?'a uno más para el trío':'trío'}`:e.n===2?'Te falta uno para el dúo':n===2?'Os falta uno para el trío':'Te faltan dos para el trío'}</a>`;
