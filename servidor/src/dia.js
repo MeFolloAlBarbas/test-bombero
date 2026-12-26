@@ -3,7 +3,7 @@
 // El chulito no cambia puntos: sigue en Firestore.
 import { Fallo, quien, semanasRk, sinCuenta } from './persona.js';
 import { atenderHoyBcm, sinCuentaBcm } from './hoy-bcm.js';
-import { BIENVENIDA } from './demo.js';
+import { BIENVENIDA, GANCHO } from './demo.js';
 export const SOLUCION = ['c', 'que', 'porque', 'ojo', 'rec', 'ta', 'fallo', 'te', 'oj', 'est'];   // lo que no viaja de una pregunta de hoy hasta responderla
 const PREMIO = { manc: 'esc', ext: 'f50' };   // resultado de la tirada → comodín que toca los puntos
 const PRIMER_DIA = '2026-11-20';
@@ -17,7 +17,7 @@ export async function tirada(pid, dia) {
   return v < 0.05 ? 'manc' : v < 0.10 ? 'ext' : v < 0.15 ? 'chulito' : 'none';
 }
 // te[2]: el texto del temario de las de bienvenida se abre siempre, como en la demo.
-const abreTexto = q => { if (q.te && BIENVENIDA.includes(q.id)) q.te[2] = 1; return q; };
+const abreTexto = q => { if (q.te && (q.id === GANCHO || BIENVENIDA.includes(q.id))) q.te[2] = 1; return q; };
 const sol = q => abreTexto(q) && Object.fromEntries(SOLUCION.filter(k => k in q).map(k => [k, q[k]]));
 // Cuándo se dio una respuesta de antes: la hora que diga el dispositivo, si es de ese día. Con otra se falseaban las invitaciones.
 const cuando = (t, dia) => { const de = Date.parse(dia + 'T00:00:00Z') - 2 * 36e5; return Number.isFinite(t) && t >= de && t < de + 864e5 ? t : de + 14 * 36e5; };
@@ -31,6 +31,13 @@ async function sinCuentaHoy(db, fecha, hora) {
   const hay = await db.prepare('SELECT 1 AS si FROM plan WHERE fecha = ?1').bind(fecha).first(), ids = BIENVENIDA.map((id, i) => (globalThis.Dia.abre(globalThis.Dia.HORAS[i]) <= hora ? id : null)), ya = ids.filter(x => x != null);
   const banco = hay && ya.length ? (await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ya)).all()).results.map(x => abreTexto(JSON.parse(x.j))) : [];
   sueltas = { clave, db, x: { hoy: fecha, nuevo: hay ? { dia: fecha, ids, banco } : null } }; return sueltas.x;
+}
+
+// La pregunta suelta de quien llega desde el Temario: entera, con su solución, a cualquier hora. Se lee una vez por hora.
+let gancho = {};
+async function preguntaGancho(db, clave) {
+  if (gancho.clave !== clave || gancho.db !== db) { const j = (await db.prepare('SELECT j FROM preguntas WHERE id = ?1').bind(GANCHO).first())?.j; if (!j) throw new Fallo(404, 'No se encuentra la pregunta.'); gancho = { clave, db, x: { q: abreTexto(JSON.parse(j)) } }; }
+  return gancho.x;
 }
 
 // Intervención de las 20:00 (24/12/2026): cuatro decisiones con dibujos en vez de una pregunta (q.iv). Solo cuenta como acierto si las cuatro están bien. Se guardan
@@ -49,6 +56,7 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder, pers
   try {
     const url = new URL(req.url), ruta = url.pathname.slice('/dia'.length), db = env.DB;
     if (req.method === 'GET' && ruta === '/invitado') return responder(await (url.searchParams.get('opo') === 'bcm' ? sinCuentaBcm(env, fecha, hora) : sinCuentaHoy(db, fecha, hora)));
+    if (req.method === 'GET' && ruta === '/gancho') return responder(await preguntaGancho(db, fecha + '|' + hora));
     let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > (ruta === '/historia' ? 300000 : 20000)) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
     const y = persona || await quien(req, env, req.method === 'POST' ? b.yo : url.searchParams.get('yo'), ahora), pid = y.pid;
     if ((req.method === 'POST' ? b.opo : url.searchParams.get('opo')) === 'bcm') return responder(await atenderHoyBcm(ruta, req.method, b, env, y, { fecha, hora, ahora }));

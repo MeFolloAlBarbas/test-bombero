@@ -114,6 +114,10 @@ test('cuenta nueva: su primer día, las 12 de bienvenida; al siguiente, las de t
   assert.equal(dom.nuevo.dia,'2026-12-21');assert.deepEqual(dom.nuevo.ids,Array(12).fill(null));assert.deepEqual((await pide(8,'',null,{ahora:Date.UTC(2026,11,21,9)})).nuevo.ids.slice(0,3),[B[0],B[1],null]);
 });
 
+test('la pregunta suelta del Temario: entera y con su texto abierto, también en domingo y de madrugada, y no se repite en las de bienvenida',async()=>{
+  const {GANCHO,BIENVENIDA:B}=await import('../servidor/src/demo.js');assert.equal(B.length,12);assert.ok(!B.includes(GANCHO));
+  sq.prepare('INSERT OR REPLACE INTO preguntas SELECT ?, json_set(j, \'$.id\', ?) FROM preguntas WHERE id = ?').run(GANCHO,GANCHO,B[0]);
+  for(const t of [Date.UTC(2026,11,20,3),Date.UTC(2026,11,21,3)]){const r=await srv.fetch(new Request('https://x/dia/gancho'),env,{},()=>t);assert.equal(r.status,200);const {q}=await r.json();assert.equal(q.id,GANCHO);assert.ok('c' in q&&q.te[2]===1)}});
 test('sin cuenta: las de bienvenida ya abiertas, con su solución; al crear la cuenta, lo respondido hoy cuenta; lo de otro día, no',async()=>{
   const {BIENVENIDA:B}=await import('../servidor/src/dia.js'),suelta=async ahora=>(await srv.fetch(new Request('https://x/dia/invitado'),env,{},()=>ahora)).json();
   const {nuevo}=await suelta(AHORA);assert.deepEqual(nuevo.ids,[...B.slice(0,4),...Array(8).fill(null)]);assert.equal(nuevo.banco.length,4);assert.equal(nuevo.banco[0].c,nuevo.banco[0].id%3);assert.ok(nuevo.banco.every(q=>q.te[2]===1),'su texto del temario, abierto');

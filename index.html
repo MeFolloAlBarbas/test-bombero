@@ -1292,7 +1292,7 @@ async function estrenoDia(){if(!PID||lsGet('estreno')!==PID)return;for(let i=0;i
 // navegador, y pasa a la cuenta que cree. Quien ya tuvo cuenta aquí («ya», o echado de ella) no es invitado: ve «Entrar», como siempre.
 // nuevoAqui: no ha entrado nunca en este navegador, en cualquier oposición. invitado: además, está en la que se puede usar sin cuenta.
 const nuevoAqui=()=>!lsGet('key')&&!lsGet('ya')&&!lsGet('aviso-google'),invitado=()=>(OPOID==='madrid'||OPOID==='bcm')&&nuevoAqui();
-const LIBRE=/^(|inicio|hoy|tarjetas|test|duelo|cambios|manuales|repaso.*|bcm(\/(hoy|test|psico|monkey|duelo|cambios|manuales))?)$/;
+const LIBRE=/^(|inicio|hoy|pregunta|tarjetas|test|duelo|cambios|manuales|repaso.*|bcm(\/(hoy|test|psico|monkey|duelo|cambios|manuales))?)$/;
 const VACIO=()=>({stats:{},fallos:[],daily:{},start:madrid().key});
 async function traeSuelto(){const f=traeSuelto;if(f.va)return;f.va=true;f.mal=false;
   try{const r=await apiFetch('/dia/invitado',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();f.nada=!d.nuevo;if(invitado())ponNuevo(d.nuevo)}catch(e){f.mal=true}
@@ -1320,6 +1320,10 @@ function portadaOpo(){run=null;homeBtn.hidden=true;if(app.querySelector('.eo'))r
   app.innerHTML=`<section class="eo"><h2>¿Qué oposición preparas?</h2><div>${[['madrid','Ayuntamiento de Madrid','90 preguntas','ayto',345],['bcm','Comunidad de Madrid','140 preguntas y psicotécnico','comu',398]].map(([id,n,d,p,h])=>`<button type="button" data-eo="${id}">${EO_FONDO[id]}<b>${n}</b><small>${d}</small><span class="ic" aria-hidden="true">${['a','b'].map(k=>`<img class="${k}" src="img/opo-${p}-${k}.webp?v=1" alt="" width="860" height="${h}">`).join('')}</span></button>`).join('')}</div><p>Puedes cambiarla cuando quieras, arriba.</p></section>`;
   // Al tocar, la mascota hace lo suyo y entonces se entra.
   app.querySelectorAll('[data-eo]').forEach(b=>b.onclick=()=>{if(app.querySelector('.eo .va'))return;b.classList.add('va');setTimeout(()=>{if(b.dataset.eo!==OPOID)return setOpo(b.dataset.eo);lsSet(OPO_KEY,OPOID);render()},quieta()?0:480)})}
+// Una sola pregunta, para quien llega desde el Temario (Pedro, 26/12). No cuenta para la nota ni para el ranking.
+async function preguntaSuelta(){run=null;homeBtn.hidden=true;app.innerHTML=esq('Cargando la pregunta…');
+  try{const r=await apiFetch('/dia/gancho');if(!r.ok)throw 0;const {q}=await r.json();if(location.hash!=='#pregunta')return;if(!byId(q.id))BANK=BANK.concat(q);start('suelta',[q])}
+  catch(e){if(location.hash!=='#pregunta')return;app.innerHTML='<p class="empty" role="alert">No se ha podido cargar la pregunta.</p><button type="button" class="go">Reintentar</button>';app.querySelector('.go').onclick=preguntaSuelta}}
 function homeInvitado(){run=null;homeBtn.hidden=true;window.scrollTo(0,0);
   const {key,hour}=madrid(),hecho=S.daily[key]||{},antes=Object.keys(S.daily).some(k=>k<key),mas=c=>`<div class="hoy-n">${c}${openLinea(key)}</div>`;
   if(!antes&&(dow(key)===0||hour<9||traeSuelto.nada)){app.innerHTML=`<div class="start"><p class="iv-t">Las próximas preguntas salen ${hour<9&&dow(key)!==0?'hoy':dow(key)===6?'el lunes':'mañana'} a las 9:00.<br>Mientras, prueba estas:</p><a class="go go2 iv-a" href="#test">20 preguntas de prueba</a></div>${mas('')}`;return}
@@ -1844,7 +1848,7 @@ function opoTransicion(nombre,cambia){
 // Un marcador antiguo de Madrid sigue abriendo Madrid; uno de Toledo abre Toledo; uno de Asturias, Asturias.
 function syncOpoFromHash(h){
   const tol=opoDeHash(h);
-  const madrid=h===''||h==='inicio'||h==='hoy'||h==='tarjetas'||h==='ranking'||h==='comunidad'||h==='test'||h==='open'||h==='equipo'||h==='racha'||h==='cambios'||h==='manuales'||h==='admin'||h==='hacienda'||h==='historial'||h==='desempate'||h==='practica'||h.startsWith('dia-');
+  const madrid=h===''||h==='inicio'||h==='hoy'||h==='tarjetas'||h==='ranking'||h==='comunidad'||h==='test'||h==='open'||h==='equipo'||h==='racha'||h==='cambios'||h==='manuales'||h==='admin'||h==='hacienda'||h==='historial'||h==='desempate'||h==='practica'||h==='pregunta'||h.startsWith('dia-');
   const want=tol?tol:madrid?'madrid':OPOID;
   if(want!==OPOID){OPOID=want;try{localStorage.setItem(LS+'-'+OPO_KEY,want)}catch(e){}resetMonkey()}
 }
@@ -1947,7 +1951,7 @@ function render(){
   if(!NAME||!lsGet('key')){if(!invitado()||!LIBRE.test(h)){askName(false);return}
     if(enInicio()&&sinElegir()){portadaOpo();paintTabs();return}
     if(OPOID==='bcm'){bcmRender(h);paintTabs();return}
-    if(h==='tarjetas')monkeyVer();else if(h==='test')test();else if(h==='duelo')duelo();else if(h.startsWith('repaso'))repaso();else if(h==='cambios'||h==='manuales')paginaTemario();else home();paintTabs();return}
+    if(h==='tarjetas')monkeyVer();else if(h==='test')test();else if(h==='duelo')duelo();else if(h.startsWith('repaso'))repaso();else if(h==='cambios'||h==='manuales')paginaTemario();else if(h==='pregunta')preguntaSuelta();else home();paintTabs();return}
   if(OPOID==='madrid'&&FS&&FS.A&&!FS.prot&&protObligado()){protPantalla();return}
   if(h==='perfil'){stopRanking();RK.vista=0;if(DSPJ)dspStop();perfil();paintTabs();hdrChu();return}
   if(OPOID==='toledo'){pintaLlama();toledoRender(h);return}
@@ -1956,8 +1960,8 @@ function render(){
   if(!h.startsWith('ranking'))RK.vista=0;
   if(h!=='ranking')stopRanking();
   if(h!=='desempate'&&h!=='practica'&&DSPJ)dspStop();
-  if(h==='hoy'||h==='inicio'||!h)home();else if(h.startsWith('dia-'))day(h.slice(4));else if(h==='historial')history();else if(h==='tarjetas')monkeyVer();else if(h.startsWith('repaso'))repaso();else if(h==='duelo')duelo();else if(h==='ranking')ranking();else if(h==='comunidad')comunidad();else if(h==='test')test();else if(h==='cambios'||h==='manuales')paginaTemario();else if(h==='admin')admin();else if(h==='hacienda')hacienda();else if(h==='desempate')desempate();else if(h==='practica')practica();else home();
-  traeNotas();paintTabs();hdrChu();pintaLlama();if(h!=='hacienda'&&h!=='admin'&&h!=='desempate'&&h!=='practica'&&needTirada()&&h!=='test'&&h!=='duelo'&&!document.querySelector('dialog.prot[open]'))showMaquina()
+  if(h==='hoy'||h==='inicio'||!h)home();else if(h.startsWith('dia-'))day(h.slice(4));else if(h==='historial')history();else if(h==='tarjetas')monkeyVer();else if(h.startsWith('repaso'))repaso();else if(h==='duelo')duelo();else if(h==='ranking')ranking();else if(h==='comunidad')comunidad();else if(h==='test')test();else if(h==='cambios'||h==='manuales')paginaTemario();else if(h==='admin')admin();else if(h==='hacienda')hacienda();else if(h==='desempate')desempate();else if(h==='practica')practica();else if(h==='pregunta')preguntaSuelta();else home();
+  traeNotas();paintTabs();hdrChu();pintaLlama();if(h!=='hacienda'&&h!=='admin'&&h!=='desempate'&&h!=='practica'&&needTirada()&&h!=='test'&&h!=='pregunta'&&h!=='duelo'&&!document.querySelector('dialog.prot[open]'))showMaquina()
 }
 function go(h){if(location.hash==='#'+h)render();else location.hash=h}
 
@@ -3595,7 +3599,8 @@ function answerYa(o,ent){
 
     setTimeout(()=>fiesta(k),900);
   }
-  if(!blank)record(q,ok);
+  const suelta=run.mode==='suelta';if(suelta)canal('responde');
+  if(!blank&&!suelta)record(q,ok);
   save();if(run.mode==='dia')flushCloud();
   app.querySelectorAll('#ops .op').forEach(b=>{
     const v=+b.dataset.o;b.disabled=true;
@@ -3603,11 +3608,11 @@ function answerYa(o,ent){
   });
   {const els=app.querySelectorAll('#ops .op');const vp=(run.mode==='dia'&&!blank)?votar(q.id,o):Promise.resolve();vp.finally(()=>votosEn(els,q.id,o))}
   const cw=document.getElementById('cw');if(cw)cw.remove();
-  const pts=blank||run.escFail?'0 netas':ok?'+1 neta':'−0,33 netas';
+  const pts=suelta?blank?'En blanco':ok?'Correcta':'Incorrecta':blank||run.escFail?'0 netas':ok?'+1 neta':'−0,33 netas';
   document.getElementById('after').innerHTML=`${run.escFail?`<div style="margin:0 0 14px">${avCom('manc','<b>El escudo te ha salvado</b>',pts)}</div>`:`<p class="res" style="color:var(${blank?'--mut':ok?'--okt':'--kot'});margin-bottom:14px">${pts}</p>`}${explCorta(q,o)}`;
   subeNivel(antes);
   const more=pending();
-  document.getElementById('nav').innerHTML=`<button class="btn" id="nx">${more?'Siguiente pregunta':invitado()?'Ver resultado':'Continuar'}</button>`;
+  document.getElementById('nav').innerHTML=`<button class="btn" id="nx">${suelta?'Seguir':more?'Siguiente pregunta':invitado()?'Ver resultado':'Continuar'}</button>`;
   document.getElementById('nx').onclick=()=>{location.hash==='#inicio'||!location.hash||location.hash==='#hoy'?home():go('inicio')};
 }
 

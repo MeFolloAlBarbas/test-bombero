@@ -131,6 +131,9 @@ export const TEMA_PSI = {
 // mismas horas que las demás y contando para el ranking. Una por hora, de 9 a 20; las tres difíciles, a las 13, a las 18 y a las 20. Las que no han salido aún en Hoy
 // están en YA_USADAS_ANTES (scripts/plan.py del repo de datos) para que no vuelvan a salir: al cambiar una, apuntarla también allí. También son
 // demo, la de Hoy (Pedro, 24/12): su texto del temario se abre siempre, con o sin cuenta, y no gasta el del día.
-export const BIENVENIDA = [5517, 113, 22, 6311, 5538, 139, 5307, 377, 7, 2816, 3086, 298];
+// La del viento (Pedro, 26/12/2026: «me gusta la primera»): la abre a cualquier hora, y también en domingo, quien llega desde el Temario (#pregunta). Era la de
+// las 13:00; su hueco lo ocupa la del ventilador, para que no salga dos veces.
+export const GANCHO = 5538;
+export const BIENVENIDA = [5517, 113, 22, 6311, 2973, 139, 5307, 377, 7, 2816, 3086, 298];
 // Las de la Comunidad de Madrid, de 9 a 20 (Pedro, 24/12/2026). No salen en ningún otro día, y su texto también se abre siempre.
 export const BIENVENIDA_BCM = [930170, 918106, 908308, 928137, 925088, 909026, 919079, 935025, 907019, 915070, 912026, 916028];

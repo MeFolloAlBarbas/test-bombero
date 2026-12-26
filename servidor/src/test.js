@@ -4,7 +4,7 @@ import { jugados } from './desempate-bcm.js';
 import { Fallo, quien, quienDemo } from './persona.js';
 import { acceso, darAcceso, impago, apuntaDemo, bcmAbierta } from './acceso.js';
 import { TEMAS, EXAMENES, DUELO, DUELO_GRATIS, CUANTAS, temaDe, reservada, CUANTAS_RAP, CUANTAS_DEMO, elegir, corregir, puntua } from '../../test-reglas.js';
-import { TEMA, RAP, TEMA_BCM, TEMA_PSI, BIENVENIDA, BIENVENIDA_BCM } from './demo.js';
+import { TEMA, RAP, TEMA_BCM, TEMA_PSI, BIENVENIDA, BIENVENIDA_BCM, GANCHO } from './demo.js';
 import { duRepaso, duAcaba, atenderDuelo } from './duelo.js';
 import { lunes } from './comunidad.js';
 import { sumaTest } from './nivel.js';
@@ -15,7 +15,7 @@ export const TOPE_TEXTOS = 300;   // textos del temario al día por persona, cua
 export const TEXTO_LIMITE = '2027-01-02';   // desde este día, y solo si ya se puede pagar, quien no paga abre uno al día (Pedro, 23/12); la misma fecha, en index.html
 const seVende = env => /^[sr]k_live_/.test(env.STRIPE_SECRET || '');   // la clave de Stripe es la real: así el límite empieza solo al abrir los cobros
 const DEMO = new Set(Object.values(TEMA).flat()), DEMO_BCM = new Set(Object.values(TEMA_BCM).flat());
-const ABIERTAS = new Set([...DEMO, ...BIENVENIDA]), ABIERTAS_BCM = new Set([...DEMO_BCM, ...BIENVENIDA_BCM]);   // su texto del temario se abre siempre, también sin cuenta
+const ABIERTAS = new Set([...DEMO, ...BIENVENIDA, GANCHO]), ABIERTAS_BCM = new Set([...DEMO_BCM, ...BIENVENIDA_BCM]);   // su texto del temario se abre siempre, también sin cuenta
 const NO_VIAJAN = ['src', 'dt', 'tq', 'ta', 'o4', 'int', 'ex', 'dib', 'ded', 'apl'];
 const limpia = q => { q.t = temaDe(q.t, q.src?.m); for (const k of NO_VIAJAN) delete q[k]; return q; };
 const dias = fecha => Math.round(Date.parse(fecha + 'T00:00:00Z') / 864e5);
