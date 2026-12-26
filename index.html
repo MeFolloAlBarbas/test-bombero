@@ -567,7 +567,8 @@ b.neg,.hd-sem h3 b.neg{color:var(--kot)}
 .av{display:flex;align-items:center;gap:13px;margin:12px 0 0;padding:10px 14px 10px 10px;border-radius:18px;background:var(--surf);border:1px solid var(--line);box-shadow:var(--sh1);font-size:15.5px;line-height:1.35;color:var(--ink);text-align:left}
 .av>div{flex:1;min-width:0;overflow-wrap:anywhere}.av small{display:block;color:var(--mut);font-size:14.5px}
 .av .lvis{flex:none;min-height:44px;padding:0 14px;margin:0;border:0;background:var(--nvacb);color:var(--nvac);font:600 15px var(--bt);border-radius:12px;box-shadow:none;cursor:pointer}
-#avq .av{margin:0 0 14px;transition:opacity .2s ease}#avq .av+.av{margin-top:-6px}#avq .av.fuera{opacity:0}
+/* Chulito y escudo: una línea dentro del texto que ya hay, sin recuadro ni hueco propio (Pedro, 26/12) */
+.chu{display:inline-flex;align-items:center;gap:6px;max-width:100%;vertical-align:bottom;color:var(--ink);font-weight:500}.chu>span{min-width:0;overflow-wrap:anywhere}.chu strong{font-weight:700}.chu svg{flex:none;width:1.25em;height:1.25em}#avq{display:contents}.qhead2 .meta{flex-wrap:wrap}.meta .chu{margin-left:6px}.chu.sola{display:flex;margin:0 0 12px;font-size:16px}
 /* Comodines como cartas: asoman una debajo de otra y se despliegan hacia abajo */
 .cw{display:flex;justify-content:center;gap:26px;margin:18px 0 6px}
 .pila{--c:46px;--x:min(3px,9px/max(1,var(--n) - 1));--y0:min(11px,24px/max(1,var(--n) - 1));--y:var(--y0);position:relative;display:flex;align-items:center;gap:calc(12px + (var(--n) - 1)*var(--x));height:calc(var(--c) + (var(--n) - 1)*var(--y0));font-weight:600}
@@ -2101,15 +2102,15 @@ async function cargarLanzados(force){
   try{const {fs,db}=FS,old=!lsGet('lanz2-'+PID),qs=await fs.getDocs(old?fs.query(fs.collection(db,'sabotajes'),fs.where('from','==',PID),fs.where('usado','==',true)):fs.query(fs.collection(db,'sabotajes'),fs.where('from','==',PID),fs.where('usado','==',true),fs.where('visto','==',false)));if(old)lsSet('lanz2-'+PID,'1');/* tras la primera vez, solo los que aún no has visto (antes leía todos los de siempre, en cada visita) */
     LANZ=qs.docs.map(d=>({...d.data(),id:d.id})).filter(x=>!x.visto&&x.res).sort((a,b)=>a.t2-b.t2)}catch(e){}
 }
-const avCom=(k,t,s,mas='')=>`<div class="av ${mas&&'lanz'}">${Ascii.ficha(k)}<div>${t}<small>${s}</small></div>${mas}</div>`;
-function lanzBar(){
-  if(!LANZ.length)return '';
-  const x=LANZ[0],R={__proto__:null,ok:['ha acertado','Tu Chulito no ha funcionado'],ko:['ha fallado','Tu Chulito ha funcionado'],bl:['la ha dejado en blanco','Ni suma ni resta'],esc:['ha fallado, pero tenía escudo','No le resta']},[t,s]=R[x.res]||['ya ha respondido',''];
-  return avCom(x.res==='esc'?'manc':'chulito',`<b>${esc(x.toName||'Tu compañero')}</b> ${t}`,s,'<button class="lvis">Vale</button>');
-}
-function bindLanz(){
-  document.querySelectorAll('.lanz').forEach(p=>{const x=LANZ[0];
-    p.querySelector('.lvis').onclick=async e=>{e.preventDefault();LANZ=LANZ.filter(y=>y.id!==x.id);render();try{await FS.fs.updateDoc(FS.fs.doc(FS.db,'sabotajes',x.id),{visto:true})}catch(e){}}});
+const chu=(t,k='chulito',mas='')=>{const g=PX.icons[k];return `<span class="chu ${mas}"><svg viewBox="0 0 ${g[0].length} ${g.length}" shape-rendering="crispEdges" aria-hidden="true">${pxRects(g,PXC)}</svg><span>${t}</span></span>`};
+// En Hoy no ocupa sitio: va donde dice «Próxima pregunta en».
+const chuHoy=()=>{const n=OPOID==='madrid'?SAB.length:0;return n?chu(n>1?`<strong>${n} Chulitos</strong> en las próximas`:`Chulito de <strong>${esc(String(SAB[0].fromName||'alguien').trim().split(/\s+/)[0])}</strong> en la próxima`):''};
+// Lo que ha pasado con el tuyo: un aviso que se va solo, al entrar en Hoy (Pedro, 26/12: «sin que ocupe tanto espacio»).
+function diLanzado(){
+  const x=LANZ[0];if(!x||OPOID!=='madrid'||document.hidden||document.querySelector('#aviso.show,.maq-ov,dialog[open]'))return;LANZ.shift();
+  aviso(`${x.toName||'Tu compañero'} ${{__proto__:null,ok:'ha acertado. Tu Chulito no ha funcionado',ko:'ha fallado con tu Chulito',bl:'ha dejado en blanco la de tu Chulito',esc:'ha fallado, pero tenía escudo'}[x.res]||'ya ha respondido a tu Chulito'}`);
+  clearTimeout(aviso.t);aviso.t=setTimeout(()=>document.getElementById('aviso').classList.remove('show'),5000);
+  FS.fs.updateDoc(FS.fs.doc(FS.db,'sabotajes',x.id),{visto:true}).catch(()=>{});
 }
 
 // ===== Comodines como dibujos pequeños =====
@@ -2124,19 +2125,11 @@ function bindIcons(fn,id='cw'){document.querySelectorAll('#'+id+' .carta').forEa
     const f=e=>{if(!p.contains(e.target)){p.classList.remove('abre');removeEventListener('pointerdown',f,true)}};addEventListener('pointerdown',f,true);return}
   fn(s.dataset.t)})}
 function hdrChu(){const el=document.getElementById('hchu');if(!el)return;el.innerHTML=PID?comIcons(['chu'],'hcw'):'';bindIcons(()=>elegirVictima(),'hcw')}
-function sabMsg(){
-  const sab=SAB.length,ns=[...new Set(SAB.map(s=>s.fromName||'Un compañero'))];
-  const quien=ns.length>1?ns.slice(0,-1).join(', ')+' y '+ns[ns.length-1]:ns[0];
-  return avCom('chulito',`<b>${esc(quien)}</b> te ${ns.length>1?'han':'ha'} lanzado ${sab>1?sab+' Chulitos':'un Chulito'}`,sab>1?`Tus ${sab} próximas preguntas tendrán 4 opciones`:'Tu próxima pregunta tendrá 4 opciones');
-}
 // luego: mientras Hoy pregunta cómo se va a competir en el Open, los avisos y la instalación esperan (Pedro, 26/12). Lo demás sale siempre.
 function avisoUnico(luego){
   if(!PID)return pushBox();
   const debe=impagoHasta();if(debe)return `<div class="av" style="padding-left:16px"><div>No hemos podido cobrar tu suscripción<small>${debe>Date.now()?`Cambia la tarjeta antes del ${new Date(debe).toLocaleDateString('es-ES',{day:'numeric',month:'long'})}`:'Cambia la tarjeta para volver a entrar'}</small></div><button type="button" class="lvis" id="bDebe">Cambiar</button></div>`;
   if(susAbierta()&&!esAdmin()&&lsGet('reserva').split('|')[0]===PID)return '<div class="av" style="padding-left:16px"><div>Ya puedes contratar<small>Nos pediste que te avisáramos</small></div><button type="button" class="lvis" id="bRes">Ver planes</button></div>';
-  const sab=OPOID==='madrid'&&SAB.length;   // los Chulitos son del Ayuntamiento
-  if(sab)return sabMsg();
-  if(OPOID==='madrid'&&LANZ.length)return lanzBar();
   if(luego)return '';
   return instBox()||pushBox();
 }
@@ -2155,15 +2148,6 @@ function protVentana(){
     el.innerHTML=`<h3 class="inv-t">Protege tu perfil</h3><p class="inv-p">Desde el 16 de enero, para seguir hace falta entrar con Google. Conservas todo tu progreso y tu puesto en el ranking.</p><p class="pe" role="alert"></p><button type="button" class="sus-va prot-va" id="bProt">${GICO}Proteger con Google</button><button type="button" class="hoy-s" id="bProtNo">Ahora no</button>`;
     el.querySelector('#bProtNo').onclick=()=>d.close();
     const b=el.querySelector('#bProt');b.onclick=async()=>{b.disabled=true;const r=await CUENTA.proteger();b.disabled=false;if(r==='cancel')return;if(r){el.querySelector('.pe').textContent=r;return}d.close()}},()=>{lsSet('prot-luego',String(Date.now()));if(!run)render()})}
-function comBar(){
-  if(!PID)return '';
-  const sab=SAB.length;
-  return `${lanzBar()}${sab?sabMsg():''}`;
-}
-function bindComBar(){
-  bindLanz();
-}
-
 // ===== Racha: días seguidos contestando las 12 (solo la ve cada uno) =====
 const diaHecho=k=>Dia.diaHecho(S.daily[k],FIXED[k]);
 const racha=hoy=>Dia.racha(hoy,{cuenta:hasDay,hecho:diaHecho});
@@ -2189,7 +2173,7 @@ let CDT=null,CDF=0;
 function cuentaHtml(key,hour,nxt,sun){
   CDF=proxMs(key,hour,nxt,sun);const r=CDF-madridMs();
   TK=(sun||!hasDay(key))?(diaVecino(key,-1)||key):key;
-  return `<div class="cd"><p>Próxima pregunta en</p><b id="cdN" class="${r>=36e5?'lg':''}" role="timer">${fmtCuenta(r)}</b>${rachaIcono()}</div><div id="tiraW" class="tiraw" data-noswipe>${tiraHtml(TK)}</div>`;
+  return `<div class="cd"><p>${chuHoy()||'Próxima pregunta en'}</p><b id="cdN" class="${r>=36e5?'lg':''}" role="timer">${fmtCuenta(r)}</b>${rachaIcono()}</div><div id="tiraW" class="tiraw" data-noswipe>${tiraHtml(TK)}</div>`;
 }
 // La cuenta y los Chulitos se esperan 1,5 s como mucho: si ya se respondió en otro dispositivo, lo dice el servidor al responder (23/12: se quedaba parado y sin avisar).
 async function irPendiente(){if(irPendiente.va)return;irPendiente.va=true;const b=document.getElementById('bGo');if(b){b.disabled=true;b.textContent='Cargando…'}
@@ -2365,8 +2349,8 @@ function home(){
   if(p||sinBajar()){
     if(!alDia&&navigator.onLine){alDiaT??=setTimeout(yaAlDia,4000);if(!app.querySelector('.esq[data-k=hoy]'))app.innerHTML=esq('Cargando preguntas…','hoy');return}
     const {key,hour}=madrid(),n=hrs(key).filter(x=>abre(x)<=hour&&!(S.daily[key]||{})[x]).length;
-    app.innerHTML=`<div class="start"><p>Tienes <b>${n} pregunta${n>1?'s':''}</b> pendiente${n>1?'s':''}</p>
-      <button class="go go2" id="bGo"${irPendiente.va?' disabled':''}>${irPendiente.va?'Cargando…':'Comenzar'}</button></div><div class="hoy-l">${repasoFila()}</div>${avisoUnico()}${SUGERIR}`;bindPush();bindComBar();document.getElementById('bSug').onclick=sugerir;
+    app.innerHTML=`<div class="start"><p>Tienes <b>${n} pregunta${n>1?'s':''}</b> pendiente${n>1?'s':''}${chuHoy()&&'<br>'+chuHoy()}</p>
+      <button class="go go2" id="bGo"${irPendiente.va?' disabled':''}>${irPendiente.va?'Cargando…':'Comenzar'}</button></div><div class="hoy-l">${repasoFila()}</div>${avisoUnico()}${SUGERIR}`;bindPush();document.getElementById('bSug').onclick=sugerir;
     document.getElementById('bGo').onclick=irPendiente;protVentana();return}
   const {key,hour}=madrid(),sun=dow(key)===0,nxt=HOURS.find(x=>x>hour);
   const vals=Object.values(S.stats),ok=vals.reduce((a,s)=>a+s.ok,0),ko=vals.reduce((a,s)=>a+s.ko,0);
@@ -2380,8 +2364,8 @@ function home(){
   <div id="dsp"></div>
   <div id="avs">${avisoUnico(eligeModo())}</div>${SUGERIR}</div>
 ${syncNote?`<p class="note" style="margin:auto auto 0;padding-top:14px">${syncNote}</p>`:''}</div>`;
-  bindTira();bindPush();bindComBar();document.getElementById('bSug').onclick=sugerir;
-  ataModo();miraModo();miraRacha();
+  bindTira();bindPush();document.getElementById('bSug').onclick=sugerir;
+  ataModo();miraModo();miraRacha();diLanzado();
   pintaDsp();cuentaTick();bindRepaso(key);ponDuelo();
   encajarHome();protVentana();
 }
@@ -2411,7 +2395,7 @@ function day(k){
     if(locked)return `<div class="slot lk" data-r="lk"><div class="sh">${head}</div></div>`;
     if(today&&!s.done)return `<div class="slot" data-r="pd"><div class="sh">${head}</div></div>`;
     return `<details class="slot" data-q="${q.id}" data-r="${cls}" id="h${h}"><summary class="sh">${head}</summary><div class="qhead2"><p class="sq" style="margin:0">${esc(q.t)}</p>${bmBtn(q.id)}</div><p class="enun">${esc(q.q)}</p>${qimg(q)}
-      ${de.sab?`<div style="margin:0 0 12px">${avCom('chulito',`Chulito de <b>${esc(de.sab)}</b>`,'Tenía 4 opciones')}</div>`:''}${(()=>{const ch=s.a!==null&&s.a!==undefined?s.a:de.wa;return (q.iv?[]:de.sab&&q.o4?[0,1,2,3]:[0,1,2]).map(o=>`<div class="op rv ${o===q.c?'okc':o===ch&&!Dia.sinSolucion(q)?'koc':''}" data-o="${o}"><span class="ot">${esc(OT(q,o))}${o===ch?tuError(q,o):''}</span></div>`).join('')})()}${expl(q)}</details>`;
+      ${de.sab?chu(`Chulito de <strong>${esc(de.sab)}</strong>`,'chulito','sola'):''}${(()=>{const ch=s.a!==null&&s.a!==undefined?s.a:de.wa;return (q.iv?[]:de.sab&&q.o4?[0,1,2,3]:[0,1,2]).map(o=>`<div class="op rv ${o===q.c?'okc':o===ch&&!Dia.sinSolucion(q)?'koc':''}" data-o="${o}"><span class="ot">${esc(OT(q,o))}${o===ch?tuError(q,o):''}</span></div>`).join('')})()}${expl(q)}</details>`;
   }).join('');
   const rs=dayRes(k),nOk=rs.filter(x=>x==='ok').length,nKo=rs.filter(x=>x==='ko').length,nBl=rs.filter(x=>x==='bl').length,prev=diaVecino(k,-1),next=diaVecino(k,1),nt=netaDay(k);
   const CH=d=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d<0?'m15 18-6-6 6-6':'m9 18 6-6-6-6'}"/></svg>`;
@@ -2780,7 +2764,7 @@ function modoHtml(){if(OPOID!=='madrid')return '';const e=eqDato(),n=e?.gente.le
   if(e)return n===e.n?equipoHoy(e):`<a class="vot-eq" href="#equipo"><svg viewBox="0 0 24 24" aria-hidden="true">${(e.n===2?['M11 3a9 9 0 0 0 0 18Z','M13 3a9 9 0 0 1 0 18Z']:['M12 12 4.2 16.5A9 9 0 0 1 12 3Z','M12 12V3a9 9 0 0 1 7.8 13.5Z','M12 12l7.8 4.5a9 9 0 0 1-15.6 0Z']).map((d,i)=>`<path d="${d}"${i<n?' class="si"':''}/>`).join('')}</svg>${e.n===2?'Te falta uno para el dúo':n===2?'Os falta uno para el trío':'Te faltan dos para el trío'}</a>`;
   const d=modDato();return d&&!d.n?modosHtml():''}
 const eligeModo=()=>modoHtml().includes('mod-q');
-function pintaModo(){const e=document.getElementById('modo');if(!e)return;e.innerHTML=modoHtml();ataModo();document.getElementById('avs').innerHTML=avisoUnico(eligeModo());bindPush();bindComBar();encajarHome()}
+function pintaModo(){const e=document.getElementById('modo');if(!e)return;e.innerHTML=modoHtml();ataModo();document.getElementById('avs').innerHTML=avisoUnico(eligeModo());bindPush();encajarHome()}
 function ataModo(){const m=document.querySelector('.mon');if(m)m.onclick=()=>tiraMoneda(m);const q=document.querySelector('#modo .mod-q');if(q)q.onclick=reglasOpen;
   document.querySelectorAll('#modo [data-n]').forEach(b=>b.onclick=async()=>{const B=document.querySelectorAll('#modo [data-n]');B.forEach(x=>{x.disabled=true;x.setAttribute('aria-pressed',x===b)});try{navigator.vibrate?.(20)}catch(e){}
     try{const r=await servidorApi('/equipo/modo',{n:+b.dataset.n},'No se ha podido guardar. Inténtalo de nuevo.');guardaModo(r.equipo?{...r,equipo:{...r.equipo,gente:[]}}:r);/* sin nadie, para que al abrirlo caiga su porción */if(r.equipo)go('equipo');else{pintaModo();aviso('Apuntado. El Open lo haces solo.',true)}}
@@ -3202,13 +3186,13 @@ function bcmPortada(){if(invitado())return bcmPortadaInv();const {key,hour}=madr
   document.getElementById('bSug').onclick=sugerir;ponDuelo()}
 function bcmVer(h){const q=bcmQ(h),e=HB.d.e[h],a=e.wa??e.a;hoja(`Pregunta de las ${h}:00`,el=>{el.innerHTML=`<div class="qhead2" style="padding-right:48px"><p class="meta">${h}:00 · ${esc(q.t)}</p>${invitado()?'':bcmBm(q.id)}</div><p class="enun">${esc(q.q)}</p><div style="display:grid;gap:8px;margin-bottom:12px">${q.o.map((t,o)=>`<div class="op rv ${o===q.c?'okc':o===a?'koc':''}" data-o="${o}"><span class="ot">${esc(t)}${o===a?tuError(q,o):''}</span></div>`).join('')}</div>${a===null?'<p class="note">La dejaste en blanco.</p>':e.wa!=null?'<p class="note">Te salvó el escudo.</p>':''}${explCorta(q,a,true)}`;pintaVotos(el.querySelectorAll('.op.rv'),q.votos)})}
 function bcmPregunta(h){const q=bcmQ(h),{hoy}=HB.d,inv=invitado(),van=Object.keys(HB.d.e).length,hay=van+bcmPend().length;HB.q=true;window.scrollTo(0,0);
-  app.innerHTML=`${inv?`<p class="iv-l">${van?`${van+1} de ${hay}`:`Tienes <b>${hay===1?'1 pregunta':hay+' preguntas'}</b>, sin cuenta`}</p>`:''}<div class="qhead2"><p class="meta">${esc(q.t)}</p>${notaBtn(q)}</div><p class="enun">${esc(q.q)}</p>
-  <div id="avq"></div><div id="ops">${barajaFija([0,1,2,3],q.id+'|'+PIDT()).map((o,k)=>opDesc(q.id+'-'+o,q.o[o],`<button class="op${DESC.has(q.id+'-'+o)?' des':''}" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="sr">${L[k]}. </span><span class="ot">${esc(q.o[o])}</span></button>`,L[k])).join('')}</div>
+  app.innerHTML=`${inv?`<p class="iv-l">${van?`${van+1} de ${hay}`:`Tienes <b>${hay===1?'1 pregunta':hay+' preguntas'}</b>, sin cuenta`}</p>`:''}<div class="qhead2"><p class="meta">${esc(q.t)}<span id="avq"></span></p>${notaBtn(q)}</div><p class="enun">${esc(q.q)}</p>
+  <div id="ops">${barajaFija([0,1,2,3],q.id+'|'+PIDT()).map((o,k)=>opDesc(q.id+'-'+o,q.o[o],`<button class="op${DESC.has(q.id+'-'+o)?' des':''}" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="sr">${L[k]}. </span><span class="ot">${esc(q.o[o])}</span></button>`,L[k])).join('')}</div>
   <div id="after"></div><div class="nav" id="nav"><button class="btn sec" id="blank">Dejar en blanco</button></div>`;
   app.inert=true;setTimeout(()=>{app.inert=false},500);   // como en show(): un segundo toque no puede caer en una opción
   const nav=HB.el=document.getElementById('nav'),bs=[...app.querySelectorAll('#ops .op,#blank')],sigue=()=>nav.isConnected&&enBcmHoy();
   // Escudo y 50/50, uno por pregunta. Los gasta el servidor.
-  const usado=()=>{const g=HB.d.gasto?.[h];if(g?.t==='esc')document.getElementById('avq').innerHTML=avCom('manc','<b>Escudo activado</b>','Si fallas, cuenta como en blanco');for(const v of g?.x||[])app.querySelector(`#ops .op[data-o="${v}"]`)?.classList.add('tach');return !!g};
+  const usado=()=>{const g=HB.d.gasto?.[h];if(g?.t==='esc')document.getElementById('avq').innerHTML=chu('Escudo activado','manc');for(const v of g?.x||[])app.querySelector(`#ops .op[data-o="${v}"]`)?.classList.add('tach');return !!g};
   if(!inv&&!usado()){nav.insertAdjacentHTML('afterend',comIcons(['f50','esc']));bindIcons(async t=>{if(bindIcons.va||bs[0].disabled)return;bindIcons.va=1;
     try{const x=await diaApi('/comodin',{opo:'bcm',dia:hoy,hora:h,t});if(HB.d?.hoy===hoy){HB.d.gasto={...HB.d.gasto,[h]:{t:x.t,x:x.x}};HB.d.com=x.com;bcmGuarda();if(sigue()){usado();document.getElementById('cw')?.remove()}}}
     catch(e){aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento')}bindIcons.va=0})}
@@ -3371,9 +3355,8 @@ function show(){
   const {q,ord}=run.qs[run.i];
   if(q.iv&&run.mode==='dia'&&run.ctx)return intervencion(q);
   app.innerHTML=`
-  <div class="qhead2"><p class="meta">${esc(q.t)}${q.d==='difícil'?`<span class="chip">${run.mode==='dia'&&run.ctx&&run.ctx.h===20?'Máxima dificultad':'Difícil'}</span>`:''}</p>${notaBtn(q)}<button class="bm${guardada(q.id)?' on':''}" id="bmk" aria-label="Guardar pregunta">${guardada(q.id)?'<span>Guardada</span>':''}${BMSVG}</button></div>
+  <div class="qhead2"><p class="meta">${esc(q.t)}${q.d==='difícil'?`<span class="chip">${run.mode==='dia'&&run.ctx&&run.ctx.h===20?'Máxima dificultad':'Difícil'}</span>`:''}<span id="avq"></span></p>${notaBtn(q)}<button class="bm${guardada(q.id)?' on':''}" id="bmk" aria-label="Guardar pregunta">${guardada(q.id)?'<span>Guardada</span>':''}${BMSVG}</button></div>
   <p class="enun">${esc(q.q)}</p>${qimg(q)}
-  <div id="avq"></div>
   <div id="ops">${ord.map((o,k)=>opDesc(q.id+'-'+o,OT(q,o),`<button class="op${DESC.has(q.id+'-'+o)?' des':''}" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="sr">${L[k]}. </span><span class="ot">${esc(OT(q,o))}</span></button>`,L[k])).join('')}</div>
   <div id="after"></div>
   <div class="nav" id="nav"><button class="btn sec" id="blank">Dejar en blanco</button></div>`;
@@ -3401,24 +3384,8 @@ function show(){
     if((S.gasto||{})['esc-'+id])escudoOn();
   }
 }
-function escudoOn(){run.esc=true;run.avFuera=false;avisoQ()}
-function avisoQ(){
-  if(avisoQ.run!==run){clearTimeout(avisoQ.t);avisoQ.run=run}const el=document.getElementById('avq');if(!el)return;
-  const s=run.sab,e=run.esc;
-  if((!s&&!e)||run.avFuera){el.innerHTML='';return}
-  el.innerHTML=(s?avCom('chulito',`Chulito de <b>${esc(s.fromName)}</b>`,'Esta pregunta tiene 4 opciones'):'')+(e?avCom('manc','<b>Escudo activado</b>','Si fallas, cuenta como en blanco'):'');
-  // El aviso se retira con una transición breve en cuanto se empieza a responder (tocar, pulsar o
-  // elegir con el teclado una opción). No intercepta el toque ni retrasa la respuesta, y no vuelve
-  // a salir en esta pregunta.
-  const ops=document.getElementById('ops');if(!ops)return;
-  const fuera=()=>{if(run.avFuera)return;run.avFuera=true;
-    // (12/12) Solo se desvanece: conserva su hueco. Antes se encogía y las opciones subían ~60 px en mitad del toque,
-    // así que el dedo acababa en un hueco o en OTRA opción (caso real: escudo, 18:00).
-    el.querySelectorAll('.av').forEach(p=>p.classList.add('fuera'))};
-  ['pointerdown','keydown','focusin'].forEach(ev=>ops.addEventListener(ev,fuera,{once:true,passive:true}));
-  // (11/12) Además se desvanece solo a los 4 s, aunque aún no se haya empezado a responder.
-  clearTimeout(avisoQ.t);avisoQ.t=setTimeout(fuera,4000);
-}
+function escudoOn(){run.esc=true;avisoQ()}
+function avisoQ(){const el=document.getElementById('avq');if(el)el.innerHTML=(run.sab?chu(`Chulito de <strong>${esc(run.sab.fromName)}</strong>`):'')+(run.esc?chu('Escudo activado','manc'):'')}
 
 function gTexto(q){const t=x=>(x||'').replace(/<[^>]+>/g,' ');return [q.q,...q.o,q.o4,t(q.que),t(q.porque),t(q.ojo),t(q.rec)].join(' ')}
 // ===== Laboratorio · Normas UNE/EN: se detectan solas en el texto de las preguntas =====
@@ -3629,7 +3596,7 @@ function answerYa(o,ent){
   {const els=app.querySelectorAll('#ops .op');const vp=(run.mode==='dia'&&!blank)?votar(q.id,o):Promise.resolve();vp.finally(()=>votosEn(els,q.id,o))}
   const cw=document.getElementById('cw');if(cw)cw.remove();
   const pts=suelta?blank?'En blanco':ok?'Correcta':'Incorrecta':blank||run.escFail?'0 netas':ok?'+1 neta':'−0,33 netas';
-  document.getElementById('after').innerHTML=`${run.escFail?`<div style="margin:0 0 14px">${avCom('manc','<b>El escudo te ha salvado</b>',pts)}</div>`:`<p class="res" style="color:var(${blank?'--mut':ok?'--okt':'--kot'});margin-bottom:14px">${pts}</p>`}${explCorta(q,o)}`;
+  document.getElementById('after').innerHTML=`${run.escFail?chu(`<strong>El escudo te ha salvado</strong>. ${pts}`,'manc','sola'):`<p class="res" style="color:var(${blank?'--mut':ok?'--okt':'--kot'});margin-bottom:14px">${pts}</p>`}${explCorta(q,o)}`;
   subeNivel(antes);
   const more=pending();
   document.getElementById('nav').innerHTML=`<button class="btn" id="nx">${suelta?'Seguir':more?'Siguiente pregunta':invitado()?'Ver resultado':'Continuar'}</button>`;
