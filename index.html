@@ -2129,13 +2129,15 @@ function sabMsg(){
   const quien=ns.length>1?ns.slice(0,-1).join(', ')+' y '+ns[ns.length-1]:ns[0];
   return avCom('chulito',`<b>${esc(quien)}</b> te ${ns.length>1?'han':'ha'} lanzado ${sab>1?sab+' Chulitos':'un Chulito'}`,sab>1?`Tus ${sab} próximas preguntas tendrán 4 opciones`:'Tu próxima pregunta tendrá 4 opciones');
 }
-function avisoUnico(){
+// luego: mientras Hoy pregunta cómo se va a competir en el Open, los avisos y la instalación esperan (Pedro, 26/12). Lo demás sale siempre.
+function avisoUnico(luego){
   if(!PID)return pushBox();
   const debe=impagoHasta();if(debe)return `<div class="av" style="padding-left:16px"><div>No hemos podido cobrar tu suscripción<small>${debe>Date.now()?`Cambia la tarjeta antes del ${new Date(debe).toLocaleDateString('es-ES',{day:'numeric',month:'long'})}`:'Cambia la tarjeta para volver a entrar'}</small></div><button type="button" class="lvis" id="bDebe">Cambiar</button></div>`;
   if(susAbierta()&&!esAdmin()&&lsGet('reserva').split('|')[0]===PID)return '<div class="av" style="padding-left:16px"><div>Ya puedes contratar<small>Nos pediste que te avisáramos</small></div><button type="button" class="lvis" id="bRes">Ver planes</button></div>';
   const sab=OPOID==='madrid'&&SAB.length;   // los Chulitos son del Ayuntamiento
   if(sab)return sabMsg();
   if(OPOID==='madrid'&&LANZ.length)return lanzBar();
+  if(luego)return '';
   return instBox()||pushBox();
 }
 // Desde el 16/1/2027, un perfil sin proteger con Google no puede seguir (Pedro, 18/12: «Jueves 15 de enero» como último día). Las pruebas cambian la fecha con window.__PROT_HASTA.
@@ -2376,7 +2378,7 @@ function home(){
   <div class="hoy-n"><a class="cambios" href="#manuales"><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small>${escena('temario')}</a>${openLinea(key)}</div>
   <div id="hoyR">${repasoHoy(key)}</div>
   <div id="dsp"></div>
-  ${avisoUnico()}${SUGERIR}</div>
+  <div id="avs">${avisoUnico(eligeModo())}</div>${SUGERIR}</div>
 ${syncNote?`<p class="note" style="margin:auto auto 0;padding-top:14px">${syncNote}</p>`:''}</div>`;
   bindTira();bindPush();bindComBar();document.getElementById('bSug').onclick=sugerir;
   ataModo();miraModo();miraRacha();
@@ -2777,7 +2779,8 @@ function tiraMoneda(b){if(quieta())return go('equipo');const m=b.firstElementChi
 function modoHtml(){if(OPOID!=='madrid')return '';const e=eqDato(),n=e?.gente.length||0;
   if(e)return n===e.n?equipoHoy(e):`<a class="vot-eq" href="#equipo"><svg viewBox="0 0 24 24" aria-hidden="true">${(e.n===2?['M11 3a9 9 0 0 0 0 18Z','M13 3a9 9 0 0 1 0 18Z']:['M12 12 4.2 16.5A9 9 0 0 1 12 3Z','M12 12V3a9 9 0 0 1 7.8 13.5Z','M12 12l7.8 4.5a9 9 0 0 1-15.6 0Z']).map((d,i)=>`<path d="${d}"${i<n?' class="si"':''}/>`).join('')}</svg>${e.n===2?'Te falta uno para el dúo':n===2?'Os falta uno para el trío':'Te faltan dos para el trío'}</a>`;
   const d=modDato();return d&&!d.n?modosHtml():''}
-function pintaModo(){const e=document.getElementById('modo');if(!e)return;e.innerHTML=modoHtml();ataModo();encajarHome()}
+const eligeModo=()=>modoHtml().includes('mod-q');
+function pintaModo(){const e=document.getElementById('modo');if(!e)return;e.innerHTML=modoHtml();ataModo();document.getElementById('avs').innerHTML=avisoUnico(eligeModo());bindPush();bindComBar();encajarHome()}
 function ataModo(){const m=document.querySelector('.mon');if(m)m.onclick=()=>tiraMoneda(m);const q=document.querySelector('#modo .mod-q');if(q)q.onclick=reglasOpen;
   document.querySelectorAll('#modo [data-n]').forEach(b=>b.onclick=async()=>{const B=document.querySelectorAll('#modo [data-n]');B.forEach(x=>{x.disabled=true;x.setAttribute('aria-pressed',x===b)});try{navigator.vibrate?.(20)}catch(e){}
     try{const r=await servidorApi('/equipo/modo',{n:+b.dataset.n},'No se ha podido guardar. Inténtalo de nuevo.');guardaModo(r.equipo?{...r,equipo:{...r.equipo,gente:[]}}:r);/* sin nadie, para que al abrirlo caiga su porción */if(r.equipo)go('equipo');else{pintaModo();aviso('Apuntado. El Open lo haces solo.',true)}}
