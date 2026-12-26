@@ -173,5 +173,5 @@ dialog.tt-d{width:min(460px,calc(100vw - 24px));max-height:88dvh;padding:20px;bo
 /* Lo importante de cada tema y la pregunta difícil (Pedro, 25/12) */
 .tt .tt-df{margin:-4px 2px 14px;font-weight:600;font-size:17px;line-height:1.35}
 .tt-av{margin:18px 2px 22px}.tt-av p{display:flex;justify-content:space-between;gap:16px;margin-bottom:8px;font-size:14.5px;color:var(--mut);font-variant-numeric:tabular-nums}.tt-av b{flex:none;font-weight:600;color:var(--ink)}
-.tt-av i{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.tt-av i::before{content:"";display:block;height:100%;border-radius:3px;background:var(--okl);transform:scaleX(var(--v));transform-origin:0 0}
+.tt-av i{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.tt-av i::before{content:"";display:block;height:100%;border-radius:3px;background:var(--nvac);transform:scaleX(var(--v));transform-origin:0 0}
 @media(prefers-reduced-motion:no-preference){.tt-av i::before{animation:ttA .8s cubic-bezier(.16,1,.3,1) .15s backwards}.tt.nu .okc .ol{animation:ttM .32s cubic-bezier(.34,1.56,.64,1)}}@keyframes ttA{from{transform:scaleX(var(--w))}}
