@@ -60,11 +60,20 @@ function fijas(L, n) {
   const r = []; for (let k = 0; r.length < n && L.some(x => k < x.length); k++) for (const x of L) if (k < x.length && r.length < n) r.push(x[k]);
   return r;
 }
+// Los temas con manual nuevo son lo que más llama la atención (Pedro, 26/12/2026): con muchos temas elegidos, la demo empieza por ellos, dos de cada uno
+// alternadas con las demás.
+const DE_2026 = ['Buceo en humos', 'Himenópteros', 'Ascensores', 'Consolidación de estructuras', 'Protección respiratoria'];
+function conNuevos(temas, F, n) {
+  const A = temas.filter(t => DE_2026.includes(t)), B = temas.filter(t => !DE_2026.includes(t));
+  if (temas.length <= n / 2 || !A.length || !B.length) return fijas(temas.map(F), n);
+  const a = fijas(A.map(F), A.length * 2), b = fijas(B.map(F), n - a.length);
+  return Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i], b[i]]).flat().filter(x => x !== undefined);
+}
 async function demo(env, b, fecha, ahora) {
   const temas = [...new Set(Array.isArray(b.temas) ? b.temas : [])], suya = b.opo === 'bcm' ? TEMA_BCM : b.opo === 'psi' ? TEMA_PSI : null, rap = b.tipo === 'rap' && !suya, F = suya || (rap ? RAP : TEMA), suyos = suya ? EXAMENES[b.opo].TEMAS : TEMAS;
   if (!rap && b.tipo !== 'tema' || !temas.length || !temas.every(t => suyos.includes(t))) throw new Fallo(400, 'Elige algún tema.');
   const { tema, vale } = await indiceDe(env, fecha, ahora);
-  const ids = fijas(suyos.filter(t => temas.includes(t)).map(t => F[t].filter(id => vale.has(id))), CUANTAS_DEMO(temas.length, rap));
+  const ids = conNuevos(suyos.filter(t => temas.includes(t)), t => F[t].filter(id => vale.has(id)), CUANTAS_DEMO(temas.length, rap));
   const r = await env.DB.prepare(`SELECT id, j FROM ${rap ? 'rapidas' : 'preguntas'} WHERE id IN (SELECT value FROM json_each(?1))`).bind(JSON.stringify(ids)).all(), de = new Map(r.results.map(x => [x.id, JSON.parse(x.j)]));
   const L = ids.filter(id => de.has(id)).map(id => { const q = de.get(id), t = tema.get(id); if (rap) return { id, t, q: q.q, o: q.o, c: q.c }; for (const k of NO_VIAJAN) delete q[k]; if (q.te) q.te[2] = 1; return { ...q, t }; });   // te[2]: su texto se abre siempre
   if (!L.length) throw new Fallo(404, 'Todavía no hay preguntas de esos temas.');

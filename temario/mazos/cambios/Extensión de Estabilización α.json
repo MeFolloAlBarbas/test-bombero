@@ -33,6 +33,29 @@
     "787265771191607"
    ],
    "sustituidas": {}
+  },
+  {
+   "version": "1.2",
+   "fecha": "2026-12-26",
+   "tipo": "menor",
+   "motivo": "Tarjetas ocultas que pasan al mazo del manual de 2026",
+   "cuentas": {
+    "activas": 44
+   },
+   "añadidas": [],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [
+    "2622996321377968",
+    "3026766182080504",
+    "3768967035321561"
+   ],
+   "mudadas": [
+    "2622996321377968",
+    "3026766182080504",
+    "3768967035321561"
+   ],
+   "sustituidas": {}
   }
  ]
 }

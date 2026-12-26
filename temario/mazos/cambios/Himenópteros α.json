@@ -1,0 +1,19 @@
+{
+ "mazo": "Himenópteros α",
+ "versiones": [
+  {
+   "version": "1.0",
+   "fecha": "2026-12-26",
+   "tipo": "inicial",
+   "motivo": "Mazo nuevo, del manual de 2026",
+   "cuentas": {
+    "activas": 587
+   },
+   "añadidas": [],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {}
+  }
+ ]
+}

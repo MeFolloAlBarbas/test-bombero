@@ -10,6 +10,8 @@ export async function generar(origen,destino,{indice=['indice','indice-bcm'].fil
   for(const nombre of elegidos)if(!indice.some(m=>m.nombre===nombre+'.apkg'))throw new Error(`«${nombre}» no está en el índice.`);
   for(const ficha of indice){const nombre=ficha.nombre.replace(/\.apkg$/,'');
     const a=await analyzeAnkiFile(new File([fs.readFileSync(path.join(origen,ficha.nombre))],ficha.nombre));
+    // Las que han pasado a otro mazo ya no se sirven en este, aunque sigan en su archivo (26/12: ocultas que ahora están en el mazo del manual de 2026).
+    const idas=new Set(cambios(ficha.cambios).flatMap(v=>v.mudadas||[]));if(idas.size){a.cards=a.cards.filter(c=>!idas.has(c.sourceCardId));const N=new Set(a.cards.map(c=>c.noteId));a.notes=a.notes.filter(n=>N.has(n.id));}
     for(const c of a.cards)if(pide.has(c.sourceCardId)){const usa=new Set(enlaces(c).map(u=>decodeURIComponent(u.slice(13))));   // solo lo que lleva cada una: el resto del mazo no se queda en memoria
       todas.set(c.sourceCardId,{c,n:a.notes.find(n=>n.id===c.noteId),t:a.templates,de:ficha.id,m:a.media.filter(m=>usa.has(m.name))});}
     if(a.cards.length!==ficha.tarjetas)throw new Error(`«${nombre}»: ${a.cards.length} tarjetas, pero el índice dice ${ficha.tarjetas}.`);

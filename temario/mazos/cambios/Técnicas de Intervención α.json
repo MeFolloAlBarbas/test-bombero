@@ -214,6 +214,27 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.9",
+   "fecha": "2026-12-26",
+   "tipo": "menor",
+   "motivo": "Tarjetas ocultas que pasan al mazo del manual de 2026",
+   "cuentas": {
+    "activas": 359
+   },
+   "añadidas": [],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [
+    "355624250078462",
+    "4327674212335815"
+   ],
+   "mudadas": [
+    "355624250078462",
+    "4327674212335815"
+   ],
+   "sustituidas": {}
   }
  ]
 }

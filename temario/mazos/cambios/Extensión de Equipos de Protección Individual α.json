@@ -57,6 +57,25 @@
    ],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.3",
+   "fecha": "2026-12-26",
+   "tipo": "menor",
+   "motivo": "Tarjetas ocultas que pasan al mazo del manual de 2026",
+   "cuentas": {
+    "activas": 39
+   },
+   "añadidas": [],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [
+    "550189171071523"
+   ],
+   "mudadas": [
+    "550189171071523"
+   ],
+   "sustituidas": {}
   }
  ]
 }

@@ -1,0 +1,27 @@
+name: Mazos del Ayuntamiento
+# Al subir algo a la rama mazos-ayuntamiento, cifra con MAZOS_CLAVE los .apkg de la rama «mazos-nuevos» del repo privado y los guarda en su mazos/ (main).
+# Los .apkg nunca pasan por este repo. Antes de guardarlos comprueba, con el índice de esta rama, que se pueden publicar todos.
+on:
+  push: { branches: [mazos-ayuntamiento] }
+permissions: { contents: read }
+concurrency: { group: mazos-comunidad, cancel-in-progress: false }
+jobs:
+  guardar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/checkout@v4
+        with: { repository: MeFolloAlBarbas/test-bombero-datos, token: '${{ secrets.DATOS_TOKEN }}', path: .datos, sparse-checkout: mazos }
+      - uses: actions/checkout@v4
+        with: { repository: MeFolloAlBarbas/test-bombero-datos, token: '${{ secrets.DATOS_TOKEN }}', path: .nuevos, ref: mazos-nuevos, sparse-checkout: apkg, persist-credentials: false }
+      - env: { MAZOS_CLAVE: '${{ secrets.MAZOS_CLAVE }}' }
+        run: |
+          for f in .nuevos/apkg/*.apkg; do sh scripts/temario.sh mazo "$f" > /dev/null; done
+          sh scripts/temario.sh mazos "$RUNNER_TEMP/mazos"
+          node scripts/mazos-servidor.mjs "$RUNNER_TEMP/mazos" "$RUNNER_TEMP/publico"
+          git -C .datos add mazos
+          git -C .datos diff --cached --quiet || { git -C .datos -c user.name=mazos -c user.email=mazos@users.noreply.github.com commit -qm "Mazos de los manuales de 2026, cifrados"; git -C .datos pull -q --rebase; git -C .datos push -q; }

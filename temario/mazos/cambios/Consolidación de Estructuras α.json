@@ -1,0 +1,19 @@
+{
+ "mazo": "Consolidación de Estructuras α",
+ "versiones": [
+  {
+   "version": "1.0",
+   "fecha": "2026-12-26",
+   "tipo": "inicial",
+   "motivo": "Mazo nuevo, del manual de 2026",
+   "cuentas": {
+    "activas": 1049
+   },
+   "añadidas": [],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {}
+  }
+ ]
+}
