@@ -25,6 +25,7 @@ body:has(.tt)::before{display:none}
 /* Por temas y Rápidas: una columna. Empezar va pegado al anillo en el ordenador y al fondo de la pantalla en el móvil */
 .tt-pt{display:flex;flex-direction:column}
 /* Selector de temas: anillo de bloques, con cuántas preguntas en el centro; debajo, los temas del bloque tocado. Solo letra, sin cajas */
+.tt-qe{margin:0 0 10px;color:var(--mut);font-size:15px;line-height:1.35;text-align:center}
 .tt-mt,.tt-tm{display:flex;flex-wrap:wrap;justify-content:center;column-gap:30px}
 :is(.tt-mt,.tt-tm,.tt-ce) button{position:relative;min-height:46px;padding:0;border:0;background:none;color:var(--mut);font:400 16px/1.25 var(--bt);cursor:pointer;transition:color .2s}.tt-mt button{font-size:17px}
 /* Al empezar por temas: en el sitio del anillo, las dos formas de hacerlo y la flecha para volver */
