@@ -159,7 +159,7 @@ summary{cursor:pointer}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs a{color:var(--ink);text-decoration:none;font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:8px}.tabs a:hover{background:var(--card)}
 .start{text-align:center;padding:36px 0}.start h2{font-size:22px;margin:4px 0 6px}.start p{color:var(--mut);margin:0 0 26px}
 .go{background:#3b6d11;color:#fff;border:0;border-radius:14px;font-size:24px;font-weight:700;letter-spacing:1px;padding:22px 56px;min-height:72px;width:min(100%,360px)}.go:hover{background:#27500a}
-.pushbox{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--wal);background:var(--wab);border-radius:12px;padding:12px 16px;margin:0 auto 18px;max-width:520px}.pushbox b{display:block;color:var(--wat)}.pushbox b:before{content:"🔔 "}.pushbox button{background:var(--wal);color:#fff;border:0}.pushbox span{display:block;font-size:14px;color:var(--ink)}.pushbox .pe{color:var(--kot);font-size:13px}
+.pushbox{display:flex;gap:4px;align-items:center;margin:0 auto 18px;max-width:520px}.pushbox>div{flex:1;min-width:0}.pushbox b{display:block;font:600 17px/1.3 var(--bt);letter-spacing:0;text-transform:none;color:var(--ink)}.pushbox span{display:block;font-size:14.5px;color:var(--mut)}.pushbox .pe{color:var(--kot);font-size:13px}
 .sumt{font-size:17px;text-align:center;margin:26px 0 4px}.sumh{font-size:14px;margin:14px 0 6px}.sumq{border:1px solid var(--line,#ddd);border-radius:8px;margin:0 0 6px;padding:6px 10px;font-size:13px}.sumq summary{cursor:pointer;display:flex;gap:10px;align-items:baseline}.sumpct{font-weight:700;color:var(--kot);min-width:3em}.sumd{font-size:12px;opacity:.8;margin:8px 0 4px}.sumko{font-weight:600;color:var(--kot);margin:0 0 4px}.sumok{font-weight:600;color:var(--okt);margin:0 0 8px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:50}.mbox{background:var(--bg,#fff);color:inherit;max-width:560px;width:100%;border-radius:12px;padding:18px 16px}.podio{margin:0 0 6px;padding-left:22px;font-size:14px}
 .note a{color:#185FA5;text-decoration:underline;font-weight:600}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .note a{color:#85B7EB}}:root[data-theme=dark] .note a{color:#85B7EB}
@@ -328,8 +328,8 @@ header .tabs a[aria-current]::after{content:"";position:absolute;left:50%;bottom
 .go:active{transform:translateY(1px) scale(.99);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 
 /* Tarjetas y avisos: superficie, borde fino y sombra suave (nunca barra lateral) */
-.pushbox{background:var(--wab);border:1px solid color-mix(in srgb,var(--wal) 45%,transparent);border-radius:var(--r);padding:14px 16px}
-.pushbox b:before{content:"";display:inline-block;width:18px;height:18px;margin:0 8px -3px 0;background:currentColor;-webkit-mask:var(--i-bell) center/contain no-repeat;mask:var(--i-bell) center/contain no-repeat}
+.pushbox{padding:8px 4px 8px 16px;border-radius:18px;background:var(--surf);border:1px solid var(--line);box-shadow:var(--sh1)}
+.pushbox b:before{content:"";display:inline-block;width:18px;height:18px;margin:0 8px -3px 0;background:var(--nvac);-webkit-mask:var(--i-bell) center/contain no-repeat;mask:var(--i-bell) center/contain no-repeat}
 .card,.login,.box{border-radius:var(--r)}
 input:not([type=checkbox]):not([type=radio]):not([type=file]){background:var(--surf);border:1px solid var(--line);border-radius:10px;transition:border-color .15s,box-shadow .15s}
 input:not([type=checkbox]):not([type=radio]):focus{outline:none;border-color:var(--nvac);box-shadow:0 0 0 3px var(--nvacb)}
@@ -673,9 +673,7 @@ header .tabs a[aria-current],.terr-seg button[aria-selected=true]{background:var
 @keyframes latido{0%{transform:scale(1);opacity:.55}55%,100%{transform:scale(1.55);opacity:0}}
 /* Aviso en una fila: campana, título y botón */
 #homeW .pushbox{margin-top:calc(14px*var(--k,1))}
-.pushbox.una{flex-wrap:nowrap;padding:10px 10px 10px 16px}
-.pushbox.una b{margin:0}
-.pushbox.una .btn{margin:0;flex:none}
+.pushbox .btn{flex:none;min-height:44px;margin:0;padding:0 16px;border:0;border-radius:12px;background:var(--nvacb);color:var(--nvac);font:600 15px var(--bt);letter-spacing:0;text-transform:none;box-shadow:none}
 /* Cuenta protegida con Google (11/12) */
 .invitado .monkey-app :is(.mk-secs,.mk-empty,.mk-drop){display:none}   /* sin cuenta, en Monkey solo la demo: lo que importara se perdería */
 .iv{text-align:center;padding-top:6px}#hoyR:has(.du-p)+.iv{padding-top:32px}.iv-n{margin:0;font-size:26px;line-height:1.1}.iv-n b{font-size:84px;font-weight:400;line-height:1;letter-spacing:-.03em}.iv h2{margin:6px 0 18px;font:600 23px/1.25 var(--bt);text-wrap:balance}
@@ -700,7 +698,7 @@ header .tabs a[aria-current],.terr-seg button[aria-selected=true]{background:var
 .gbtn .gico{flex:none}
 .osep{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:2px 0}.osep:before,.osep:after{content:"";flex:1;height:1px;background:var(--line)}
 .instbox>div{flex:1;min-width:0}.instbox b:before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11m-5-5 5 5 5-5M5 20h14'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11m-5-5 5 5 5-5M5 20h14'/%3E%3C/svg%3E")}
-.pushbox .x{flex:none;background:none!important;color:var(--mut)!important;border:0;font-size:20px;line-height:1;padding:4px 6px;min-height:auto;cursor:pointer}
+.pushbox .x{flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:var(--mut);font-size:24px;line-height:1;cursor:pointer}
 .sus-va.prot-va{display:flex;align-items:center;justify-content:center;gap:10px}.prot-va .gico{background:#fff;border-radius:50%;padding:3px}
 /* Ranking: las filas dejan ver la brasa; tu fila es de cristal y se distingue sin «(tú)» */
 .rkf .r.z{background:color-mix(in srgb,var(--card) 72%,transparent)}
@@ -1428,7 +1426,7 @@ addEventListener('appinstalled',()=>{INST=null;lsSet('inst-luego',String(Date.no
 function instBox(){
   if(standalone||Date.now()-(+lsGet('inst-luego')||0)<30*864e5)return '';   // cerrado: un mes
   const x='<button class="x" id="bInstNo" aria-label="Ahora no">×</button>';
-  if(INST)return `<div class="pushbox una instbox"><div><b>Instala la app</b><span id="ie" class="pe"></span></div><button class="btn" id="bInst">Instalar</button>${x}</div>`;
+  if(INST)return `<div class="pushbox instbox"><div><b>Instala la app</b><span id="ie" class="pe"></span></div><button class="btn" id="bInst">Instalar</button>${x}</div>`;
   if(isIOS)return `<div class="pushbox instbox"><div><b>Instala la app</b><span>Pulsa el botón Compartir y después «Añadir a pantalla de inicio». Así no se borra lo que guardas en este iPhone y podrás recibir avisos.</span></div>${x}</div>`;
   return '';
 }
@@ -1440,7 +1438,7 @@ const FRECS=[['h','Cada hora','Te avisaremos de cada pregunta, de 9:00 a 20:00.'
 function pushBox(){
   const st=pushState();if(st==='on'||st==='off'||Date.now()-(+lsGet('push-luego')||0)<30*864e5)return '';   // cerrado: un mes; mientras, se activan en Perfil
   const x='<button class="x" id="bPushNo" aria-label="Ahora no">×</button>';
-  if(st==='ask')return `<div class="pushbox una"><div><b>Activa los avisos</b><span id="pe" class="pe"></span></div><button class="btn" id="bPush">Activar</button>${x}</div>`;
+  if(st==='ask')return `<div class="pushbox"><div><b>Activa los avisos</b><span id="pe" class="pe"></span></div><button class="btn" id="bPush">Activar</button>${x}</div>`;
   return `<div class="pushbox"><div><b>Activa los avisos</b><span>${st==='denied'?'Tienes las notificaciones bloqueadas para esta web: actívalas en los ajustes del navegador.':'En iPhone: añade la web a la pantalla de inicio y ábrela desde ahí para poder recibir avisos.'}</span><span id="pe" class="pe"></span></div>${x}</div>`;
 }
 function bindPush(){const br=document.getElementById('bRes');if(br)br.onclick=()=>{const p=lsGet('reserva').split('|')[1];abreSus(p,()=>{lsSet('reserva','');if(!run)render()})};const bd=document.getElementById('bDebe');if(bd)bd.onclick=()=>abreSus('ambos',()=>{if(!run)render()});bindInst();const b=document.getElementById('bPush'),no=document.getElementById('bPushNo');if(no)no.onclick=()=>{lsSet('push-luego',String(Date.now()));render()};if(b)b.onclick=async()=>{b.disabled=true;const r=await enablePush(false);b.disabled=false;if(r){const pe=document.getElementById('pe');pe.textContent=r}else render()}}

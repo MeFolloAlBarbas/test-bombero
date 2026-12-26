@@ -23,8 +23,9 @@ export function crear(h){
   async function portada(){vista='portada';const ses=h.sesion(),viejo=D||h.leer('opnD');
     if(viejo?.fecha&&viejo.ses===ses&&!(viejo.estado==='ranking'&&viejo.intento)){D=viejo;pinta();app.querySelectorAll('.opn-pie button').forEach(b=>b.disabled=true)}
     try{const n=ses?await h.api(''):await h.publico();if(!aqui()||vista!=='portada')return;D={...n,ses};h.guardar('opnD',D)}
-    catch(e){if(!D){app.innerHTML=`<p class="empty" role="alert">${esc(e.message)}</p>`;return}}
+    catch(e){if(!aqui()||vista!=='portada')return;if(!D)return falla(e,portada)}
     pinta()}
+  function falla(e,otra){app.innerHTML=`<p class="empty" role="alert">${esc(e.message)}</p><button type="button" class="go">Volver a intentarlo</button>`;const b=$('.go');b.onclick=()=>{b.disabled=true;otra()}}
   function pinta(){
     if(D.estado==='ranking'&&D.intento)return ranking(D.fecha);
     const f=D.fecha,dia=+f.slice(8),i=D.intento,boton=(t,id,dis)=>`<button type="button" class="btn opn-b" id="${id}" ${dis?'disabled':''}>${t}</button>`;
@@ -91,7 +92,7 @@ export function crear(h){
 
   // ----- Ranking y repaso
   // Tres clasificaciones (Pedro, 25/12): Solo, donde están todos, y dúos y tríos aparte. Se abre por la del equipo, si se fue en uno.
-  async function ranking(f){vista='ranking';clearInterval(reloj);let r;try{r=await h.api(`/ranking?fecha=${f}${h.admin?.()?'&jefe':''}`)}catch(e){h.aviso(e.message);return}if(!aqui())return;
+  async function ranking(f){vista='ranking';clearInterval(reloj);let r;try{r=await h.api(`/ranking?fecha=${f}${h.admin?.()?'&jefe':''}`)}catch(e){if(!aqui())return;if($('.opn'))h.aviso(e.message);else falla(e,()=>ranking(f));return}if(!aqui())return;
     const E=r.equipos||{},T={1:r,2:E[2],3:E[3]};tabla(E[3]?.yo?3:E[2]?.yo?2:1);
     function tabla(n){const {yo:y,lista,total}=T[n]||{lista:[],total:0},fila=x=>`<li class="${y&&x.p===y.p?'yo':''}"><b>${x.p}</b><span>${esc(x.nombre)}${x.mismos?`<small>${x.mismos} ${x.mismos===1?'fallo calcado':'fallos calcados'}</small>`:''}</span><em>${nota(x.nota)}</em></li>`;
     raiz(`<button type="button" class="opn-sh" id="opSh">${SH}<span>Compartir</span></button><p class="opn-s">Open de ${mes(f)}</p>
