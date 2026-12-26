@@ -669,7 +669,9 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .monkey-app .mk-sc-fin{flex:none;margin-left:auto;padding-left:8px;font-size:14px;font-weight:600;color:var(--nvac,#2f6f73)}
 /* Pantalla completa en el móvil, inmersiva (Pedro, 20/12): solo la tarjeta, la barra fina y los botones de nota; arriba, iconos pequeños sin marco. */
 @media(max-width:600px){#monkey-root:is(:fullscreen,[data-fs="1"]){padding:max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom))}
-#monkey-root:is(:fullscreen,[data-fs="1"]) :is(.mk-study-top>strong,.mk-varia>:not(.nt-lapiz)){display:none!important}
+#monkey-root:is(:fullscreen,[data-fs="1"]) .mk-varia>:not(.nt-lapiz){display:none!important}
+/* El nombre del mazo, pequeño: sin él no se sabía de qué tema era la tarjeta (Pedro, 26/12). */
+#app #monkey-root:is(:fullscreen,[data-fs="1"]) .mk-est-cab>strong{-webkit-line-clamp:1;font-size:14px;font-weight:500;color:var(--mut)}
 #monkey-root:is(:fullscreen,[data-fs="1"]) .mk-study-top{flex-wrap:nowrap!important;margin:0 0 2px!important}
 #monkey-root:is(:fullscreen,[data-fs="1"]) .mk-study-top :is(.mk-icon,.mk-back){width:34px;height:34px;min-height:34px;padding:0;border:0!important;background:transparent!important;box-shadow:none!important;opacity:.6}
 #monkey-root:is(:fullscreen,[data-fs="1"]) .mk-study-top .mk-icon svg{width:19px;height:19px}
