@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="620" height="246" viewBox="13 15.7 62 24.6" fill="#fff">
+<g id="s" transform="translate(20 23)" fill="#fff">
+<g id="c">
+<path id="t" d="M0-7V0H3.5z" transform="rotate(18 0-7)"/>
+<use xlink:href="#t" transform="scale(-1 1)"/>
+</g>
+<g id="d">
+<use xlink:href="#c" transform="rotate(72)"/>
+<use xlink:href="#c" transform="rotate(216)"/>
+</g>
+<use xlink:href="#d" transform="rotate(72)"/>
+</g>
+<g id="s3">
+<use x="16" xlink:href="#s"/>
+<use x="32" xlink:href="#s"/>
+<use x="48" xlink:href="#s"/>
+</g>
+<use x="-8" y="11.336881" xlink:href="#s3"/>
+</svg>
