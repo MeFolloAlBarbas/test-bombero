@@ -1,5 +1,5 @@
 name: Mazos del Ayuntamiento
-# Al subir algo a la rama mazos-ayuntamiento, cifra con MAZOS_CLAVE los .apkg de la rama «mazos-nuevos» del repo privado y los guarda en su mazos/ (main).
+# Al subir algo a la rama mazos-ayuntamiento, cifra con MAZOS_CLAVE los .apkg (apkg/) y los cambios sueltos (parche/) de la rama «mazos-nuevos» del repo privado y los guarda en su mazos/ (main).
 # Los .apkg nunca pasan por este repo. Antes de guardarlos comprueba, con el índice de esta rama, que se pueden publicar todos.
 on:
   push: { branches: [mazos-ayuntamiento] }
@@ -17,11 +17,17 @@ jobs:
       - uses: actions/checkout@v4
         with: { repository: MeFolloAlBarbas/test-bombero-datos, token: '${{ secrets.DATOS_TOKEN }}', path: .datos, sparse-checkout: mazos }
       - uses: actions/checkout@v4
-        with: { repository: MeFolloAlBarbas/test-bombero-datos, token: '${{ secrets.DATOS_TOKEN }}', path: .nuevos, ref: mazos-nuevos, sparse-checkout: apkg, persist-credentials: false }
+        with: { repository: MeFolloAlBarbas/test-bombero-datos, token: '${{ secrets.DATOS_TOKEN }}', path: .nuevos, ref: mazos-nuevos, sparse-checkout: "apkg\nparche\n", persist-credentials: false }
       - env: { MAZOS_CLAVE: '${{ secrets.MAZOS_CLAVE }}' }
         run: |
-          for f in .nuevos/apkg/*.apkg; do sh scripts/temario.sh mazo "$f" > /dev/null; done
+          for f in .nuevos/apkg/*.apkg; do [ -f "$f" ] && sh scripts/temario.sh mazo "$f" > /dev/null; done
+          # parche/: tarjetas sueltas de mazos ya publicados (parche.py comprueba que no cambia ninguna otra)
+          if [ -f .nuevos/parche/parche.py ]; then
+            sh scripts/temario.sh mazos "$RUNNER_TEMP/antes"
+            python3 .nuevos/parche/parche.py "$RUNNER_TEMP/antes" "$RUNNER_TEMP/cambiados"
+            for f in "$RUNNER_TEMP"/cambiados/*.apkg; do sh scripts/temario.sh mazo "$f" > /dev/null; done
+          fi
           sh scripts/temario.sh mazos "$RUNNER_TEMP/mazos"
           node scripts/mazos-servidor.mjs "$RUNNER_TEMP/mazos" "$RUNNER_TEMP/publico"
           git -C .datos add mazos
-          git -C .datos diff --cached --quiet || { git -C .datos -c user.name=mazos -c user.email=mazos@users.noreply.github.com commit -qm "Mazos de los manuales de 2026, cifrados"; git -C .datos pull -q --rebase; git -C .datos push -q; }
+          git -C .datos diff --cached --quiet || { git -C .datos -c user.name=mazos -c user.email=mazos@users.noreply.github.com commit -qm "Mazos del Ayuntamiento, cifrados"; git -C .datos pull -q --rebase; git -C .datos push -q; }

@@ -221,6 +221,23 @@
    ],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.10",
+   "fecha": "2026-12-26",
+   "tipo": "menor",
+   "motivo": "Aviso «Dudosa» en hacia dónde cae un muro de fábrica",
+   "cuentas": {
+    "activas": 495
+   },
+   "añadidas": [],
+   "modificadas": [
+    "146123840925938",
+    "2922220941567956"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {}
   }
  ]
 }
