@@ -393,3 +393,12 @@ test('nuevas: como mucho una larga de cada 20, aunque en el mazo vayan juntas, y
   const og = await vuelta(g); assert.equal(new Set(og).size, 66); assert.ok(huecos(og).every(h => h >= 7 && h <= 13), huecos(og).join(' ')); g.db.close();
   const solo = await monta(mazo().slice(0, 6)); await solo.s.abrir(new Set(['m1'])); assert.equal((await vuelta(solo)).length, 6, 'si solo quedan largas, salen'); solo.db.close();
 });
+
+test('ampliar: lo que ya tocaba se responde como repaso normal, no como adelanto', async () => {
+  const { s, db, cache, tareas } = await monta([repaso('a'), repaso('b', { dueDay: '2999-01-01' }), nueva('c')]);
+  await s.abrir(new Set(['m1']));
+  await s.ampliar(cache.cards, 1);
+  const T = Object.fromEntries((await tareas()).filter(t => t.id.includes('extend:')).map(t => [t.cardId, t.kind]));
+  assert.equal(T.b, 'advanced'); assert.equal(T.c, 'new'); assert.notEqual(T.a, 'advanced');
+  db.close();
+});

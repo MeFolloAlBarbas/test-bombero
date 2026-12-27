@@ -340,7 +340,10 @@ export function crearSesion({ cache, base, reglas }) {
   async function ampliar(cartas, parte) {
     const ahora = Date.now();
     fila.extended = Math.min(1, (fila.extended || 0) + parte); reabre();
-    await escribe(cartas.map((c, i) => nuevaTarea(c, `extend:${c.id}`, { kind: c.phase === 'new' ? 'new' : 'advanced', dueAt: 0, order: ahora + i })), { sesion: true });
+    // Las que ya tocaban (sin terminar de otro día) no son un adelanto: se responden como cualquier repaso (27/12).
+    const tipo = c => c.phase === 'new' ? 'new' : c.dueDay > reglas.hoy() ? 'advanced' : 'due';
+    for (const c of cartas) if (tipo(c) === 'due') reglas.noEsperar(c);
+    await escribe(cartas.map((c, i) => nuevaTarea(c, `extend:${c.id}`, { kind: tipo(c), dueAt: 0, order: ahora + i })), { sesion: true });
   }
   // La tarjeta ha pasado a otro mazo (a su extensión o de vuelta): lo que le queda hoy va con ella. Si sigue en lo que se estudia sale la
   // última; con «primera», la próxima (al deshacer). Vale también sin la sesión abierta.
