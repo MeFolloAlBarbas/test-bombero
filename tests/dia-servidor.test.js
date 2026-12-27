@@ -109,9 +109,9 @@ test('cuenta nueva: su primer día, las 12 de bienvenida; al siguiente, las de t
   assert.equal((await pide(6,'/responder',{dia:'2026-12-17',hora:9,o:0},{ahora:MAN})).e.id,L[0],'al día siguiente, la de todos');
   // Quien ya ha respondido no es nuevo.
   await pide(7,'/responder',{dia:HOY,hora:9,o:0});assert.equal((await pide(7,'/estreno',{})).nuevo,null);
-  // En domingo, su primer día es el siguiente con preguntas: hasta entonces, todas cerradas.
-  sq.prepare('INSERT INTO plan VALUES (?,?)').run('2026-12-21',JSON.stringify(L));const dom=await pide(8,'/estreno',{},{ahora:Date.UTC(2026,11,20,11)});
-  assert.equal(dom.nuevo.dia,'2026-12-21');assert.deepEqual(dom.nuevo.ids,Array(12).fill(null));assert.deepEqual((await pide(8,'',null,{ahora:Date.UTC(2026,11,21,9)})).nuevo.ids.slice(0,3),[B[0],B[1],null]);
+  // En domingo, sin preguntas para todos, quien es nuevo tiene las suyas (27/12).
+  const DOM=Date.UTC(2026,11,20,11),dom=await pide(8,'/estreno',{},{ahora:DOM});
+  assert.equal(dom.nuevo.dia,'2026-12-20');assert.deepEqual(dom.nuevo.ids.slice(0,5),[...B.slice(0,4),null]);assert.equal((await pide(8,'/responder',{dia:'2026-12-20',hora:9,o:0},{ahora:DOM})).e.id,B[0]);
 });
 
 test('con cuenta y sin responder ninguna: las 12, el día que entre; respondida una, ya no; y no a quien las hizo sin cuenta otro día',async()=>{
@@ -132,7 +132,7 @@ test('la pregunta suelta del Temario: entera y con su texto abierto, también en
 test('sin cuenta: las de bienvenida ya abiertas, con su solución; al crear la cuenta, lo respondido hoy cuenta; lo de otro día, no',async()=>{
   const {BIENVENIDA:B}=await import('../servidor/src/dia.js'),suelta=async ahora=>(await srv.fetch(new Request('https://x/dia/invitado'),env,{},()=>ahora)).json();
   const {nuevo}=await suelta(AHORA);assert.deepEqual(nuevo.ids,[...B.slice(0,4),...Array(8).fill(null)]);assert.equal(nuevo.banco.length,4);assert.equal(nuevo.banco[0].c,nuevo.banco[0].id%3);assert.ok(nuevo.banco.every(q=>q.te[2]===1),'su texto del temario, abierto');
-  assert.equal((await suelta(Date.UTC(2026,11,20,11))).nuevo,null,'en domingo, nada');
+  assert.equal((await suelta(Date.UTC(2026,11,20,11))).nuevo.ids[0],B[0],'en domingo, también');
   for(const n of [10,11,12])FB[`devices/u${n}`]={pid:'p'+n,key:'k'+n},FB[`perfiles/k${n}`]={pid:'p'+n,nombre:'N'+n};
   sq.prepare("INSERT INTO demos VALUES ('i-u10','test',?)").run(HOY);sq.exec("INSERT INTO test_duelo VALUES ('i-u10','madrid','{}')");
   // Las 13:00 aún no ha salido y 7 no es una opción: no entran.

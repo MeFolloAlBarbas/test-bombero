@@ -1333,7 +1333,7 @@ async function pulsaGoogle(b,mal){if(EN_APP)return salDeApp();b.classList.add('v
 const GARANTIA='<p class="iv-g">Es gratis. No vemos tu contraseña y tu correo no se enseña a nadie.</p>',botonGoogle=(t='Entrar con Google')=>`<button type="button" class="btn gbtn" id="gIn">${GICO}<span>${t}</span></button>`;
 // Lo que ve sin cuenta quien ya no tiene más por hacer. Hechas las 12, que mañana hay otras y hace falta cuenta (Pedro, 26/12); en domingo no hay, así que se dice el lunes.
 const pideCuenta=(antes,n,d)=>antes?d===0?`<h2>El lunes, 12 preguntas nuevas</h2><p class="iv-c">Crea tu cuenta gratis para hacerlas.</p>${botonGoogle('Continuar con Google')}`:`<h2>Entra y sigue con las preguntas de hoy</h2>${botonGoogle()}`
-  :n===12?`<h2>${d===6?'El lunes':'Mañana'}, 12 preguntas nuevas</h2><p class="iv-c">Crea tu cuenta gratis para hacerlas. Si la creas hoy, las de hoy cuentan para el ranking.</p>${botonGoogle('Continuar con Google')}`:`<h2>Entra y cuentan para el ranking</h2>${botonGoogle()}`;
+  :n===12?`<h2>${d===6?'El lunes':'Mañana'}, 12 preguntas nuevas</h2><p class="iv-c">Crea tu cuenta gratis para hacerlas. ${d===0?'':'Si la creas hoy, las de hoy cuentan para el ranking.'}</p>${botonGoogle('Continuar con Google')}`:`<h2>${d===0?'Entra y guarda lo respondido':'Entra y cuentan para el ranking'}</h2>${botonGoogle()}`;
 const testCarta=()=>`<a class="cambios" href="${OPOID==='bcm'?'#bcm/test" style="grid-column:1/-1':'#test'}"><b>Test</b><small>Prueba 20 preguntas</small>${escena('temario')}</a>`;
 // Quien llega nuevo elige primero qué prepara (Pedro, 24/12). Una vez: después, arriba, junto al nombre. No sale si ya ha respondido algo ni mientras solo haya una a la vista.
 const sinElegir=()=>!lsGet(OPO_KEY)&&!opoOculta('bcm')&&!Object.keys(S.daily).length;
@@ -1349,13 +1349,13 @@ async function preguntaSuelta(){run=null;homeBtn.hidden=true;app.innerHTML=esq('
 function homeInvitado(){run=null;homeBtn.hidden=true;window.scrollTo(0,0);
   const {key,hour}=madrid(),hecho=S.daily[key]||{},antes=Object.keys(S.daily).some(k=>k<key),mas=c=>`<div class="hoy-n">${c}${openLinea(key)}</div>`,
     presenta=t=>`<h2 class="iv-h">Una pregunta de examen cada hora<small>${t}</small></h2>`,temario=`<a class="cambios" href="#manuales"><b>Temario</b><small>Manuales gratis</small>${escena('temario')}</a>`;
-  if(!antes&&(dow(key)===0||hour<9||traeSuelto.nada)){
-    // Mientras no hay ninguna abierta (antes de las 9 y en domingo), la pregunta suelta del Temario, para empezar ya (Pedro, 26/12). Hecha, o si no llega, la demo de Test.
+  if(!antes&&(hour<9||traeSuelto.nada)){
+    // Mientras no hay ninguna abierta (antes de las 9), la pregunta suelta del Temario, para empezar ya (Pedro, 26/12). Hecha, o si no llega, la demo de Test.
     const f=homeInvitado;
     if(lsGet('muestra')!==key&&!f.mal){
       if(f.q){start('suelta',[f.q]);app.insertAdjacentHTML('afterbegin',presenta('De 9:00 a 20:00. Gratis, y empiezas sin cuenta.'));app.insertAdjacentHTML('beforeend',mas(temario));return}
       app.innerHTML=esq('Cargando preguntas…','hoy');if(!f.va){f.va=true;traeGancho().then(q=>{f.q=q},()=>{f.mal=true}).then(()=>{f.va=false;if(invitado()&&!run&&enInicio())render()})}return}
-    app.innerHTML=`<div class="start"><p class="iv-t">Las próximas preguntas salen ${hour<9&&dow(key)!==0?'hoy':dow(key)===6?'el lunes':'mañana'} a las 9:00.<br>Mientras, prueba estas:</p><a class="go go2 iv-a" href="#test">20 preguntas de prueba</a></div>${mas(temario)}`;return}
+    app.innerHTML=`<div class="start"><p class="iv-t">Las próximas preguntas salen ${hour<9?'hoy':dow(key)===6?'el lunes':'mañana'} a las 9:00.<br>Mientras, prueba estas:</p><a class="go go2 iv-a" href="#test">20 preguntas de prueba</a></div>${mas(temario)}`;return}
   if(!antes&&(!suNuevo()||sinBajar())){
     if(traeSuelto.mal){app.innerHTML='<p class="empty" role="alert">No se han podido cargar las preguntas.</p><div class="nav" style="justify-content:center"><button class="btn" id="ivOtra">Reintentar</button></div>';document.getElementById('ivOtra').onclick=()=>{traeSuelto();homeInvitado()};return}
     app.innerHTML=esq('Cargando preguntas…','hoy');traeSuelto();return}
@@ -2005,9 +2005,11 @@ function go(h){if(location.hash==='#'+h)render();else location.hash=h}
 
 // Horas de hoy ya abiertas y sin responder cuya pregunta aún no ha llegado del servidor (la copia guardada es de antes). Cuentan como
 // pendientes: así la primera pantalla ya es la buena y no cambia al segundo, cuando llega (16/12).
-function sinBajar(){const {key,hour}=madrid();return dow(key)===0||!hasDay(key)?0:hrs(key).filter(x=>abre(x)<=hour&&!(S.daily[key]||{})[x]&&!slotQ(key,x)).length}
+// El domingo se descansa, salvo quien está en su primer día: tiene sus 12 (Pedro, 27/12).
+const descansa=k=>dow(k)===0&&suNuevo()?.dia!==k;
+function sinBajar(){const {key,hour}=madrid();return descansa(key)||!hasDay(key)?0:hrs(key).filter(x=>abre(x)<=hour&&!(S.daily[key]||{})[x]&&!slotQ(key,x)).length}
 function pending(){
-  const {key,hour}=madrid();if(dow(key)===0||!hasDay(key))return null;
+  const {key,hour}=madrid();if(descansa(key)||!hasDay(key))return null;
   for(const hh of hrs(key)){if(abre(hh)>hour)break;if(!(S.daily[key]||{})[hh]&&slotQ(key,hh))return {k:key,h:hh}}
   return null;
 }
@@ -2385,7 +2387,7 @@ function home(){
     app.innerHTML=`<div class="start"><p>Tienes <b>${n} pregunta${n>1?'s':''}</b> pendiente${n>1?'s':''}${chuHoy()&&'<br>'+chuHoy()}</p>
       <button class="go go2" id="bGo"${irPendiente.va?' disabled':''}>${irPendiente.va?'Cargando…':'Comenzar'}</button></div><div class="hoy-l">${repasoFila()}</div>${avisoUnico()}${SUGERIR}`;bindPush();document.getElementById('bSug').onclick=sugerir;
     document.getElementById('bGo').onclick=irPendiente;protVentana();return}
-  const {key,hour}=madrid(),sun=dow(key)===0,nxt=HOURS.find(x=>x>hour);
+  const {key,hour}=madrid(),sun=descansa(key),nxt=HOURS.find(x=>x>hour);
   const vals=Object.values(S.stats),ok=vals.reduce((a,s)=>a+s.ok,0),ko=vals.reduce((a,s)=>a+s.ko,0);
   const w=weeks()[monday(key)];
   app.innerHTML=`<div id="homeW" style="display:flex;flex-direction:column"><div>
@@ -2414,7 +2416,7 @@ try{document.fonts&&document.fonts.ready.then(()=>{if(document.getElementById('h
 function day(k){
   run=null;homeBtn.hidden=true;window.scrollTo(0,0);
   const now=madrid(),today=k===now.key,past=k<now.key;
-  if(dow(k)===0||k!==now.key){app.innerHTML=`<p class="empty">${dow(k)===0?'Los domingos no hay preguntas.':past?'Solo se pueden ver las preguntas de hoy.':'Ese día todavía no ha llegado.'}</p>`;return}
+  if(descansa(k)||k!==now.key){app.innerHTML=`<p class="empty">${descansa(k)?'Los domingos no hay preguntas.':past?'Solo se pueden ver las preguntas de hoy.':'Ese día todavía no ha llegado.'}</p>`;return}
   const rows=hrs(k).map(h=>{
     const s=slot(k,h),q=s.q,locked=today&&abre(h)>now.hour;
     if(!q)return `<div class="slot lk"><div class="sh"><span class="hr">${hlab(h)}</span><span class="st lk">Sin publicar</span></div></div>`;
@@ -2450,7 +2452,7 @@ function day(k){
 function dayRes(k){return Dia.clasesDia(S.daily[k],FIXED[k],byId)}
 // Día con preguntas anterior o siguiente (sin domingos, sin pasar de hoy ni del primer día).
 function diaVecino(k,dir){const now=madrid().key,first=[S.start||now,...Object.keys(S.daily)].sort()[0];let t=parse(k);
-  for(let i=0;i<14;i++){t+=dir*864e5;const x=keyOf(t);if(x!==now)return null /* (20/12) solo hoy */;if(dow(x)!==0&&hasDay(x))return x}return null}
+  for(let i=0;i<14;i++){t+=dir*864e5;const x=keyOf(t);if(x!==now)return null /* (20/12) solo hoy */;if(!descansa(x)&&hasDay(x))return x}return null}
 // ←/→ pasan de día en la vista de un día
 document.addEventListener('keydown',e=>{if(!location.hash.startsWith('#dia-')||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||''))return;if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const b=document.getElementById(e.key==='ArrowLeft'?'dPrev':'dNext');if(b&&!b.disabled){e.preventDefault();b.click()}});
 
