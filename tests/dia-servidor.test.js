@@ -110,8 +110,8 @@ test('cuenta nueva: su primer día, las 12 de bienvenida; al siguiente, las de t
   // Quien ya ha respondido no es nuevo.
   await pide(7,'/responder',{dia:HOY,hora:9,o:0});assert.equal((await pide(7,'/estreno',{})).nuevo,null);
   // En domingo, sin preguntas para todos, quien es nuevo tiene las suyas (27/12).
-  const DOM=Date.UTC(2026,11,20,11),dom=await pide(8,'/estreno',{},{ahora:DOM});
-  assert.equal(dom.nuevo.dia,'2026-12-20');assert.deepEqual(dom.nuevo.ids.slice(0,5),[...B.slice(0,4),null]);assert.equal((await pide(8,'/responder',{dia:'2026-12-20',hora:9,o:0},{ahora:DOM})).e.id,B[0]);
+  const DOM=Date.UTC(2026,11,20,11),de=async t=>{const s=(await pide(8,'/resumen?m=2026-12-14',null,{ahora:Date.UTC(2026,11,21,t)})).st[B[0]]||{};return (s.o||0)+(s.x||0)+(s.b||0)},antesDom=await de(9),dom=await pide(8,'/estreno',{},{ahora:DOM});
+  assert.equal(dom.nuevo.dia,'2026-12-20');assert.deepEqual(dom.nuevo.ids.slice(0,5),[...B.slice(0,4),null]);assert.equal((await pide(8,'/responder',{dia:'2026-12-20',hora:9,o:0},{ahora:DOM})).e.id,B[0]);assert.equal(await de(10),antesDom+1,'y cuenta en la semana que acaba ese domingo');
 });
 
 test('con cuenta y sin responder ninguna: las 12, el día que entre; respondida una, ya no; y no a quien las hizo sin cuenta otro día',async()=>{

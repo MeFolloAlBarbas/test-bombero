@@ -87,8 +87,8 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder, pers
     // Cuántos aciertan y fallan cada pregunta de una semana, sin decir quién. Las de hoy, solo al administrador: dirían cuál es la buena.
     if (req.method === 'GET' && ruta === '/resumen') {
       const m = url.searchParams.get('m') || ''; if (!/^20\d\d-\d\d-\d\d$/.test(m) || Dia.lunes(m) !== m) throw new Fallo(400, 'Semana no válida.');
-      const hasta = url.searchParams.get('hoy') && await esAdmin(y) ? fecha : Dia.keyOf(Dia.parse(fecha) - 864e5), sab = Dia.keyOf(Dia.parse(m) + 5 * 864e5);
-      return responder({ st: (await semana(db, m, hasta < sab ? hasta : sab, ahora)).st });
+      const hasta = url.searchParams.get('hoy') && await esAdmin(y) ? fecha : Dia.keyOf(Dia.parse(fecha) - 864e5), dom = Dia.keyOf(Dia.parse(m) + 6 * 864e5);   // el domingo solo responde quien es nuevo, y cuenta en esa semana (Pedro, 27/12)
+      return responder({ st: (await semana(db, m, hasta < dom ? hasta : dom, ahora)).st });
     }
     const pregunta = async id => JSON.parse((await db.prepare('SELECT j FROM preguntas WHERE id = ?1').bind(id).first())?.j || 'null');
     const estreno = async () => (await db.prepare('SELECT dia FROM dia_nuevo WHERE pid = ?1').bind(pid).first())?.dia;
