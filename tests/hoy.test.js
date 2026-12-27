@@ -62,3 +62,8 @@ for(const [nombre,extra] of [['límite fijo',{}],['plan',{loadPlan:{v:3,modo:'ve
     const decks=[{id:'a'},{id:'b'},{id:'x'}],cards=[...nuevas(['a',30],['b',10],['x',20]),...repasos(5).map(c=>({...c,deckId:'b'}))],h=cargar({cards,decks,settings:{...ajustes,globalNewLimit:20,...extra}}),ya=h.recuento();
     for(const ids of [['a'],['b'],['x'],['a','b'],['nada']])assert.deepEqual(h.cuentas(new Set(ids),null,ya),h.contar(ids),ids.join());
     assert.equal(h.cuentas(new Set(['b']),null,ya).review,5);});
+
+for(const [nombre,extra] of [['límite fijo',{}],['plan',{loadPlan:plan}]])
+  test(`descanso ampliado: las nuevas que se hacen no salen como 0 (${nombre})`,()=>{
+    const cache={cards:nuevas(['d',40]),decks:[{id:'d'}],settings:{...ajustes,week:{...ajustes.week,3:0},globalNewLimit:10,...extra}};
+    assert.equal(cargar(cache).contar().new,0);assert.equal(cargar(cache,{ampliada:()=>true}).contar().new,10);});

@@ -120,8 +120,10 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false }) {
   // Con plan, el cupo de hoy es de toda la colección: cada mazo enseña su parte, en proporción a sus nuevas.
   // (8/12) Se usa un «pozo» estable: nuevas que quedan + las ya empezadas hoy. Así, al estudiar una azul y convertirla en roja, el contador baja de
   // una en una en vez de quedarse clavado por el redondeo proporcional.
+  // En un descanso ampliado, el día cuenta como entero: con 0, las nuevas que se están haciendo salían como «0» (Pedro, 27/12).
+  const parteDeJornada = day => jornada(day) || (ampliada() ? 1 : 0);
   function parteDelCupo(day, lim, pd) {
-    const total = Math.ceil(lim * jornada(day)), entra = c => !pd || pd.has(c.deckId), intro = cache.cards.filter(c => empezada(c, day)), introAll = intro.filter(entra).length;
+    const total = Math.ceil(lim * parteDeJornada(day)), entra = c => !pd || pd.has(c.deckId), intro = cache.cards.filter(c => empezada(c, day)), introAll = intro.filter(entra).length;
     let all = 0; for (const c of cache.cards) if (c.phase === 'new' && classifyCard(c, day) && entra(c)) all++;
     const pozo = all + introAll;
     return (ids, quedan) => {
@@ -131,7 +133,7 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false }) {
   }
   // Límite fijo: también es de toda la colección; cada mazo enseña la misma parte que le toca al estudiar.
   function parteDelLimite(day, lim) {
-    const f = jornada(day), hay = new Map(), hechas = new Map(), mas = (m, id) => m.set(id, (m.get(id) || 0) + 1);
+    const f = parteDeJornada(day), hay = new Map(), hechas = new Map(), mas = (m, id) => m.set(id, (m.get(id) || 0) + 1);
     for (const c of cache.cards) { const ya = empezada(c, day); if (ya) mas(hechas, c.deckId); if (ya || !c.conflict && classifyCard(c, day) === 'new') mas(hay, c.deckId); }
     const limites = Object.fromEntries(cache.decks.map(d => [d.id, limiteDeMazo(d)]).filter(x => x[1] != null).map(([id, v]) => [id, Math.ceil(v * f)]));
     const partes = partesNuevas({ hay, total: Math.ceil(lim * f), orden: arbol.enOrden(), limites });
