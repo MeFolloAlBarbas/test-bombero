@@ -402,3 +402,13 @@ test('ampliar: lo que ya tocaba se responde como repaso normal, no como adelanto
   assert.equal(T.b, 'advanced'); assert.equal(T.c, 'new'); assert.notEqual(T.a, 'advanced');
   db.close();
 });
+
+test('los adelantos que el descanso metía sin pedirlos salen; los pedidos después se quedan', async () => {
+  const { s, db, cache, tareas } = await monta([repaso('a', { dueDay: '2999-01-01' }), repaso('b', { dueDay: '2999-01-01' })]);
+  await s.abrir(new Set(['m1']));
+  await s.ampliar(cache.cards, 1);
+  for (const t of await tareas()) await st.putOne(db, 'tasks', { ...t, createdAt: Date.UTC(2026, 11, 27, t.cardId === 'a' ? 12 : 13) });
+  await s.abrir(new Set(['m1']));
+  assert.deepEqual((await tareas()).map(t => t.cardId), ['b']);
+  db.close();
+});

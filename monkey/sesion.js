@@ -55,7 +55,7 @@ export function crearSesion({ cache, base, reglas }) {
     const db = base(), dia = reglas.hoy();
     ultimaId = null; proxima = null; ambito = mazos;
     const hecha = await getOne(db, 'sessions', `${dia}:__global__`);
-    if (hecha) { fila = hecha; await ajustarAlLimite(dia); }
+    if (hecha) { fila = hecha; await quitarAdelantosMezclados(dia); await ajustarAlLimite(dia); }
     else {
       await closePriorSessions(db, dia);
       const plan = reglas.planDeHoy(dia);
@@ -82,6 +82,12 @@ export function crearSesion({ cache, base, reglas }) {
     for (const t of mal) t.deckId = mazo.get(t.cardId);
     for (const t of todas) if (t.kind === 'extra' && t.status === 'pending') reglas.noEsperar({ id: t.cardId });   // los extras pedidos antes de recargar siguen contando
     await escribe(mal);
+  }
+
+  // Hasta el 27/12 a las 13:36, «Estudiar hoy» del descanso metía también adelantos sin pedirlos: los que sigan sin hacer salen de la lista.
+  async function quitarAdelantosMezclados(dia) {
+    const porId = new Map(cache.cards.map(c => [c.id, c])), antes = Date.UTC(2026, 11, 27, 12, 36);
+    await escribe([], { quitar: (await leer()).filter(t => t.status === 'pending' && t.kind === 'advanced' && t.createdAt < antes && t.id.includes(':extend:') && porId.get(t.cardId)?.dueDay > dia) });
   }
 
   // Si «Nuevas al día» cambia con el día empezado, entran o salen las nuevas sin empezar hasta cumplir el límite. Una jornada ampliada no se recorta.
