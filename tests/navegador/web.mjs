@@ -189,7 +189,7 @@ await paso('sin cuenta: hace las que han salido, prueba las demos y, al crear la
   sinErrores();await g.context().close();for(const k of [...nube.D.keys()])if(!antes.has(k))nube.D.delete(k);});
 await paso('sin cuenta, con la Comunidad de Madrid abierta: elige oposición una vez, y al volver sigue en la suya',async()=>{DIA.hora=10;
   const d=await Dispositivo.abre('elige',{width:390,height:844},{hora:'2026-12-16T10:30:00+01:00',nuevo:true}),{g}=d,foto=async n=>{if(process.env.CAPTURA){await g.waitForTimeout(600);await g.screenshot({path:`${process.env.CAPTURA}.elige-${n}.png`});}},va=()=>g.goto(URL_WEB+'/index.html');
-  assert.equal(await g.locator('.eo').count(),0,'cerrada, no se pregunta');await g.evaluate(()=>localStorage.clear());
+  if(!BCM_SI)assert.equal(await g.locator('.eo').count(),0,'cerrada, no se pregunta');await g.evaluate(()=>localStorage.clear());
   await g.route('**/index.html*',async r=>{const x=await r.fetch();return r.fulfill({response:x,body:(await x.text()).replace(/BCM_ABIERTA=(true|false);/,'BCM_ABIERTA=true;')})});
   await va();await g.waitForSelector('.eo');await foto('movil');await g.evaluate(()=>{document.documentElement.dataset.theme='light'});await foto('claro');await g.evaluate(()=>{delete document.documentElement.dataset.theme});await g.setViewportSize({width:1280,height:800});await foto('pc');await g.setViewportSize({width:390,height:844});
   await g.click('[data-eo=madrid]');await g.waitForSelector('#ops .op');await g.reload();await g.waitForSelector('#ops .op');assert.equal(await g.locator('.eo').count(),0,'solo una vez');
