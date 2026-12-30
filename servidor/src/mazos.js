@@ -6,8 +6,8 @@ import { Fallo, quien, quienDemo, esAdmin } from './persona.js';
 import { acceso, darAcceso, apuntaDemo, bcmAbierta } from './acceso.js';
 import { TOPE as TOPE_TEST } from './test.js';
 import { marca, marcaDe, marcasEn } from './marca.js';
+import { abiertos } from '../../monkey/abiertos.js';
 export const TOPE = 350, SIN_ESTUDIAR = 400, TANDA = 60, POR_PAQUETE = 40, VENTANA = 150;   // VENTANA: de las que faltan de un mazo, cuántas se pueden pedir, desde la primera (Pedro, 30/12: el mismo orden para todos)
-export const CASI = 60;   // a un tema le quedan estas o menos: ya se puede empezar el siguiente
 const MARCA_TODOS = '2027-01-08';   // hasta entonces, solo a quien ya tiene la web que entiende la marca: con la anterior abierta, la tarjeta parecería incompleta
 const VIDA = 15 * 6e4;   // lo que dura el permiso de un paquete de imágenes
 const SK = /^[0-9a-f]{20}$/, SHA = /^[0-9a-f]{64}$/;
@@ -28,14 +28,11 @@ async function firmaDe(env) {
 // A quien se los ha dado el administrador no se le pone orden.
 const enOrden = async (db, pid) => !await db.prepare('SELECT 1 AS si FROM maz_acceso WHERE pid = ?1').bind(pid).first();
 
-// ¿Se puede empezar este mazo? Los temas se abren en el orden de las bases, unos pocos a la vez: dos de Bomberil y uno de cada otra puerta (Pedro, 30/12: «ciérralo»).
-// Las mismas cuentas que turnos() en monkey/rondas.js. Una extensión se abre con su mazo y no cierra el paso.
+// ¿Se puede empezar este mazo? Las reglas, en monkey/abiertos.js; aquí, «quedan» son las que no se le han entregado.
 async function abierto(db, pid, m, lista) {
   if (!m?.p) return true;
-  const mio = Math.floor(m.p), ext = mio % 2, yo = m.p - ext, puerta = Math.floor(m.p / 1000), antes = lista.filter(x => (x.opo || '') === (m.opo || '') && x.p && Math.floor(x.p) % 2 === 0 && Math.floor(x.p / 1000) === puerta && x.p < yo && x.o > CASI);
-  const caben = puerta === 1 ? 2 : 1; if (antes.length < caben) return true;
   const { results } = await db.prepare('SELECT mazo, SUM(json_array_length(ids)) AS n FROM maz_entregas WHERE pid = ?1 GROUP BY mazo').bind(pid).all(), n = new Map(results.map(r => [r.mazo, r.n]));
-  return antes.filter(x => x.o - (n.get(x.sk) || 0) > CASI).length < caben;
+  return abiertos(lista.filter(x => x.p && (x.opo || '') === (m.opo || '')).map(x => ({ id: x.sk, nombre: x.mazo, p: x.p, nuevo: x.nuevo, quedan: x.o - (n.get(x.sk) || 0) }))).has(m.sk);
 }
 
 // Cuántas de estas tarjetas constan estudiadas en Monkey (monkey.js): en la foto o en los envíos que aún no se han juntado, de cualquiera de las dos oposiciones.

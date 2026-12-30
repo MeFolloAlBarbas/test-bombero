@@ -6,9 +6,9 @@
 import { classifyCard, dayNumber, effectiveFactor, instantForDayStart, keyFromDayNumber, localDayKey } from './core.js?v=1';
 import { allocateDay, nuevasDesdeLarga, partesNuevas, repartirTecho } from './planner.js?v=1';
 import { turnos } from './rondas.js?v=1';
+import { abiertos, esNuevo, filaDe } from './abiertos.js?v=1';
+import { idMazo } from './arbol.js?v=1';
 import { ajustesDelDia, cupo as cupoDelPlan, planFijo } from './plan.js?v=1';
-
-const CASI = 60;   // el mismo número que en servidor/src/mazos.js
 
 export function crearHoy({ cache, arbol, hoy, ampliada = () => false }) {
   const plan = () => planFijo(cache?.settings), jornada = dia => effectiveFactor(dia, cache.settings.week);
@@ -31,19 +31,14 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false }) {
     const fuera = new Set(p.fuera), no = arbol.sinEnchufar();
     return new Set(cache.decks.filter(d => !d.deletedAt && (!fuera.has(d.id) || cache.enOrden && arbol.enPuerta(d)) && !no.has(d.id)).map(d => d.id));
   }
-  // Los temas del temario se abren en el orden de las bases, unos pocos a la vez, para todos igual (Pedro, 30/12: que un grupo no pueda repartírselos). Dos de
-  // Bomberil y uno de cada otra puerta; con CASI o menos nuevas por ver, ya se abre el siguiente (una suspendida sin descargar cuenta: el servidor no la ha entregado). Los repasos salen siempre. cache.enOrden: lo dice el servidor
-  // (abierto, en servidor/src/mazos.js), que tampoco entrega las de un tema cerrado. A los mazos propios no les afecta.
+  // Los temas del temario se abren para todos en el mismo orden (abiertos.js); los repasos salen siempre, y los mazos propios van aparte. cache.enOrden: lo dice el
+  // servidor, que tampoco entrega un tema cerrado. Una suspendida sin descargar cuenta: el servidor no la ha entregado.
   function temasAbiertos() {
     if (!cache.enOrden) return null;
-    const hay = new Map(), P = new Map(), ok = new Map(), ahora = [];
+    const hay = new Map(), L = cache.decks.filter(d => !d.deletedAt && arbol.enPuerta(d));
     for (const c of cache.cards) if (c.phase === 'new' && !c.deletedAt && (!c.suspended || c.sinTexto)) hay.set(c.deckId, (hay.get(c.deckId) || 0) + 1);
-    for (const { d, p } of cache.decks.filter(d => !d.deletedAt && arbol.enPuerta(d)).map(d => ({ d, p: arbol.posTema(d) })).sort((a, b) => a.p - b.p || a.d.name.localeCompare(b.d.name, 'es'))) {
-      if (Math.floor(p) % 2) { ok.set(d.id, ok.get(d.extOf) ?? ok.get(p - 1) ?? true); continue; }   // la extensión, con su mazo
-      const k = Math.floor(p / 1000), n = P.get(k) || 0, si = n < (k === 1 ? 2 : 1), quedan = hay.get(d.id) || 0;
-      ok.set(d.id, si); ok.set(p, si); if (si && quedan) ahora.push(d); if (quedan > CASI) P.set(k, n + 1);
-    }
-    return { ok, ahora };
+    const si = abiertos(L.map(d => ({ id: d.id, nombre: d.name, p: arbol.posTema(d), nuevo: esNuevo(idMazo(d)), quedan: hay.get(d.id) || 0 })));
+    return { ok: new Map(L.map(d => [d.id, si.has(d.id)])), ahora: L.filter(d => si.has(d.id) && hay.get(d.id)) };
   }
   const permite = () => { const a = temasAbiertos(); return c => a?.ok.get(c.deckId) !== false; };
   const mazos = (dia = hoy()) => cupo(dia) != null ? mazosDelPlan() : null;
@@ -111,7 +106,7 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false }) {
     const total = new Map(), antes = new Map(), hechas = new Map(), mas = (m, id) => m.set(id, (m.get(id) || 0) + 1), mazo = new Map(cache.decks.map(d => [d.id, d]));
     for (const c of cache.cards) { if (c.deletedAt) continue; mas(total, c.deckId); if (empezada(c, day)) mas(hechas, c.deckId); else if (c.phase !== 'new') mas(antes, c.deckId); }
     for (const c of listas) mas(hechas, c.deckId);
-    return { puerta: id => { const d = mazo.get(id); return d && arbol.enPuerta(d) ? arbol.bloqueDe(d) : 0; }, visto: cache.enOrden ? new Map() : new Map([...antes].map(([id, n]) => [id, n / total.get(id)])), hechas };
+    return { puerta: id => { const d = mazo.get(id); return d && arbol.enPuerta(d) ? cache.enOrden ? filaDe(arbol.posTema(d), esNuevo(idMazo(d))) : arbol.bloqueDe(d) : 0; }, visto: cache.enOrden ? new Map() : new Map([...antes].map(([id, n]) => [id, n / total.get(id)])), hechas };
   }
   function reparte(cards, day, config, desdeLarga, listas) {
     const conCupo = cupo(day) != null, orden = arbol.enOrden();
