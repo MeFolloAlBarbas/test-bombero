@@ -148,7 +148,12 @@ await paso('cuenta nueva: la primera pregunta ya es la de bienvenida, también a
   await comenzar();await ve(21);await foto('pregunta');await g.click('#ops .op[data-o="0"]');await g.waitForSelector('#nx');assert.match(await d.texto('#after'),/\+1 neta/);
   await g.reload();await g.waitForTimeout(1500);await comenzar();await ve(22);await g.click('#ops .op[data-o="0"]');await g.waitForSelector('#nx');
   assert.deepEqual(Object.values(DIA.r[yo]).map(e=>e.id),['q21','q22']);
-  await g.click('#nx');DIA.n[yo]=11;await g.clock.setFixedTime(new Date('2026-12-16T11:01:00+01:00'));await g.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await g.waitForTimeout(1200);await comenzar();await ve(23);
+  await g.click('#nx');
+  // Primer día (30/12): un paso cada vez, en el sitio de los avisos; el último es volver mañana.
+  const paso=async(n,re)=>{await g.addStyleTag({content:'#maq,.maq-ov{display:none!important}'});await g.waitForSelector('.paso');assert.match(await d.texto('.paso'),re);assert.equal(await g.getAttribute('.paso [role=img]','aria-label'),n+' de 5 pasos hechos');assert.equal(await g.locator('#modo .mod').count(),0);assert.ok(await g.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1));if(process.env.CAPTURA)for(const t of ['dark','light']){await g.evaluate(t=>{document.documentElement.dataset.theme=t},t);await g.waitForTimeout(900);await d.limpia();await g.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(x=>x.close()));await g.waitForTimeout(500);await g.screenshot({path:`${process.env.CAPTURA}/paso-${n}-${t}.png`});}};
+  await d.limpia();await paso(2,/Prueba 20 preguntas.*Uno de tus fallos vuelve mañana/);
+  await g.evaluate(()=>localStorage.setItem('bm-test-v1-demo-fin',localStorage.getItem('bm-test-v1-pid')+'|1'));await g.evaluate(()=>{location.hash='#ranking'});await g.waitForTimeout(500);await g.evaluate(()=>{location.hash='#inicio'});await paso(4,/Mañana a las 9:00.*Una pregunta nueva y uno de tus fallos de hoy/);
+  DIA.n[yo]=11;await g.clock.setFixedTime(new Date('2026-12-16T11:01:00+01:00'));await g.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await g.waitForTimeout(1200);await comenzar();await ve(23);
   // En un dispositivo nuevo, con respuestas en la nube: no se piden otra vez.
   DIA.estreno=null;await g.evaluate(()=>{localStorage.removeItem('bm-test-v1');localStorage.removeItem('bm-test-v1-nuevo')});await g.reload();await g.waitForTimeout(2500);assert.equal(DIA.estreno,null);
   sinErrores();await g.context().close();for(const k of [...nube.D.keys()])if(!antes.has(k))nube.D.delete(k);});

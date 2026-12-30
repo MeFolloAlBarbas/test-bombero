@@ -204,7 +204,7 @@ test('la web enlaza Privacidad y se presenta bien al compartir',()=>{
   assert.match(html,/<meta name="description" content="[^"]+"/);
   assert.match(html,/<link rel="canonical" href="https:\/\/mefollolaviga.es\/">/);
   // 18/12: aviso «Instala la app» en Inicio, después de «Protege tu perfil» y antes de los avisos; no sale si ya está instalada.
-  assert.match(html,/return instBox\(\)\|\|pushBox\(\);/);
+  assert.match(html,/return pasosHtml\(\)\|\|instBox\(\)\|\|pushBox\(\);/);
   assert.match(html,/function instBox\(\)\{\n  if\(standalone\|\|/);
   // 18/12: la dirección vieja solo hace de puente: manda a mudanza.html, que lleva los datos a la nueva.
   // 24/12: ahora las viejas son mefolloalbarbas.es (con y sin www) y la de github.io. Cada uno pasa al salir de la pregunta de las 20:00 del 24/12, y todos desde esa medianoche.
