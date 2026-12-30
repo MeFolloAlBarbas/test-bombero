@@ -318,7 +318,7 @@ function empiezaCarga(){clearTimeout(cargaT);cargaT=0;cargaToca=null;cargaTexto=
 function avanzaCarga(x,ms=5000,texto=''){if(!root||carga>=1||x<=carga&&cargaT)return;/* sin avance no se alarga la espera */clearTimeout(cargaT);cargaT=setTimeout(()=>{cargaSuelta=true;acabaCarga();},ms);carga=Math.max(carga,Math.min(x,.97));cargaTexto=texto;pintaCarga();}
 // Los mazos que se cambian con la biblioteca ya abierta también la llenan, desde el principio.
 function cargaMazos(i,n){if(cargaSuelta||!root)return;if(carga>=1){if(view!=='library'||i>1)return;carga=.05;}const de=Math.min(carga,.6);avanzaCarga(de+(1-de)*(i-.9)/n,15000,n>1?`Actualizando mazos: ${i} de ${n}`:'');}
-function acabaCarga(){clearTimeout(cargaT);cargaT=0;if(carga>=1)return;carga=1;cargaVez=Date.now();const id=cargaToca;cargaToca=null;pintaCarga();if(id&&root&&view==='library')startStudy(id).catch(showError);}
+function acabaCarga(){clearTimeout(cargaT);cargaT=0;if(carga>=1)return;carga=1;cargaVez=Date.now();const id=cargaToca;cargaToca=null;pintaCarga();if(id&&root&&view==='library'&&!estrenando&&!$('.mk-sheet-wrap',root)/* si hay una pregunta delante, primero ella */)startStudy(id).catch(showError);}
 const sumaC=c=>c.new+c.learning+c.review;
 function totalHTML(n){const c=deHoy.cuentas(scopeCon('bloque:'+n));
   return `<div class="mk-b-total"><b>${sumaC(c)}</b><span class="hoy">para hoy</span><div class="mk-b-n">${countsSpans(c)}</div><button class="mk-primary mk-b-ir${carga<1?' mk-carga':''}" data-action="study-deck" data-id="bloque:${n}"${carga<1?` style="--c:${carga}" aria-disabled="true"`:''}>${cargaDice('bloque:'+n)}</button></div>`;}
