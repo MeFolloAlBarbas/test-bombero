@@ -1175,6 +1175,9 @@ await paso('«Estudiar» se llena mientras cargan los mazos, un toque antes de t
   await abre();await g.waitForFunction(b=>Number(document.querySelector(b)?.style.getPropertyValue('--c'))>=.6,B);assert.ok(await lleno()<1);assert.equal(await g.getAttribute(B,'aria-disabled'),'true');await foto('va');
   await abre();await g.waitForFunction(b=>Number(document.querySelector(b)?.style.getPropertyValue('--c'))>=.6,B);await g.evaluate(b=>document.querySelector(b).click(),B);assert.equal(await d.texto(B),'Abriendo…');assert.equal(await g.locator('.mk-reveal').count(),0,'aún no');
   while(!suelta)await g.waitForTimeout(50);suelta();await g.waitForSelector('.mk-reveal');
+  // Al llenarse, el brillo lo recorre una vez y no deja nada puesto (30/12: «luz»).
+  modo='';await abre();
+  await g.waitForSelector(B+'.mk-llena',{state:'attached',timeout:6000});await g.waitForSelector(B+':not(.mk-llena):not(.mk-carga)');assert.equal(await d.texto(B),'Estudiar');
   modo='para';await abre();await g.waitForSelector(B+'.mk-carga');const t0=Date.now();await g.waitForSelector(B+':not(.mk-carga)',{timeout:9000});assert.ok(Date.now()-t0<8500,'parado, se suelta solo');assert.equal(await d.texto(B),'Estudiar');assert.equal(await g.getAttribute(B,'aria-disabled'),null);suelta?.();
   modo='error';await abre();await g.waitForSelector(B+':not(.mk-carga)',{timeout:4500});
   modo='';await abre();await g.waitForSelector(B+':not(.mk-carga)',{timeout:4500});await g.context().setOffline(true);await d.accion('settings');await d.ve('#inicio');await d.ve('#tarjetas',B);assert.equal(await g.locator(B+'.mk-carga').count(),0,'sin conexión se estudia ya');await g.evaluate(b=>document.querySelector(b).click(),B);await g.waitForSelector('.mk-reveal');await g.context().setOffline(false);
