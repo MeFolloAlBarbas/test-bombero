@@ -11,6 +11,7 @@ import { sumaTest } from './nivel.js';
 import { enOpen } from './open.js';
 export const TOPE_RAP = 600;   // rápidas al día por persona
 export const TOPE = 300;   // preguntas al día por persona: estudiar cabe de sobra; llevarse el banco entero, no
+export const NUEVAS_SEMANA = 1000;   // preguntas nunca dadas a esa persona en 7 días (Pedro, 30/12): al llegar no se bloquea, salen las que ya ha tenido
 export const TOPE_TEXTOS = 300;   // textos del temario al día por persona, cuando los tiene todos
 export const TEXTO_LIMITE = '2027-01-02';   // desde este día, y solo si ya se puede pagar, quien no paga abre uno al día (Pedro, 23/12); la misma fecha, en index.html
 const seVende = env => /^[sr]k_live_/.test(env.STRIPE_SECRET || '');   // la clave de Stripe es la real: así el límite empieza solo al abrir los cobros
@@ -158,18 +159,25 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       const sim = b.tipo === 'sim', temas = sim ? [] : [...new Set(Array.isArray(b.temas) ? b.temas : [])];
       if (!sim && (b.tipo !== 'tema' || !temas.length || !temas.every(t => examen.TEMAS.includes(t)))) throw new Fallo(400, 'Elige algún tema.');
       if (!sim && !CUANTAS(temas.length).includes(b.n)) throw new Fallo(400, 'Elige cuántas preguntas.');
-      const n = sim ? examen.PREGUNTAS : b.n, [indice, v, { results: ultimas }] = await Promise.all([indiceDe(env, fecha, ahora), vistas(), db.prepare('SELECT dia, n, ids FROM test_tandas WHERE pid = ?1 AND (dia = ?2 OR id = (SELECT MAX(id) FROM test_tandas WHERE pid = ?1)) ORDER BY id').bind(y.pid, fecha).all()]);
+      const semana = new Date(Date.parse(fecha) - 6 * 864e5).toISOString().slice(0, 10);
+      const n = sim ? examen.PREGUNTAS : b.n, [indice, v, { results: ultimas }] = await Promise.all([indiceDe(env, fecha, ahora), vistas(), db.prepare('SELECT dia, n, ids FROM test_tandas WHERE pid = ?1 AND (dia >= ?2 OR id = (SELECT MAX(id) FROM test_tandas WHERE pid = ?1)) ORDER BY id').bind(y.pid, semana).all()]);
       if (!dueno && ultimas.reduce((a, x) => a + (x.dia === fecha ? x.n : 0), n) > TOPE) throw new Fallo(429, 'Has llegado al máximo de preguntas de hoy. Mañana puedes seguir.');
-      const ids = elegir({ tipo: b.tipo, temas, n, porTema: indice.porTema, vistas: v, repaso: sim ? [] : await duRepaso(db, y, opo, fecha, indice, v), recientes: ultimas.flatMap(x => JSON.parse(x.ids)), examen, nivel: indice.nivel }), [r, conteo] = await Promise.all(['SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))', 'SELECT * FROM test_conteo WHERE id IN (SELECT value FROM json_each(?1)) AND o0 + o1 + o2 + o3 >= 20'].map(s => db.prepare(s).bind(JSON.stringify(ids)).all()));
+      // Las dadas en 7 días se cuentan ya en lo leído; las de antes solo se leen si puede faltar sitio.
+      const dadas = new Set(ultimas.filter(x => x.dia >= semana).flatMap(x => JSON.parse(x.ids))); let { porTema } = indice, repasa = false;
+      if (!dueno && dadas.size + n > NUEVAS_SEMANA) {
+        const { results } = await db.prepare('SELECT ids FROM test_tandas WHERE pid = ?1 AND dia < ?2').bind(y.pid, semana).all(), antes = new Set(results.flatMap(x => JSON.parse(x.ids)));
+        if ([...dadas].filter(id => !antes.has(id)).length + n > NUEVAS_SEMANA) { repasa = true; porTema = new Map([...porTema].map(([t, L]) => [t, L.filter(id => dadas.has(id) || antes.has(id) || id in v)])); }
+      }
+      const ids = elegir({ tipo: b.tipo, temas, n, porTema, vistas: v, repaso: sim ? [] : await duRepaso(db, y, opo, fecha, indice, v), recientes: ultimas.filter((x, i) => x.dia === fecha || i === ultimas.length - 1).flatMap(x => JSON.parse(x.ids)), examen, nivel: indice.nivel }), [r, conteo] = await Promise.all(['SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))', 'SELECT * FROM test_conteo WHERE id IN (SELECT value FROM json_each(?1)) AND o0 + o1 + o2 + o3 >= 20'].map(s => db.prepare(s).bind(JSON.stringify(ids)).all()));
       const de = new Map(r.results.map(x => { const q = limpia(JSON.parse(x.j)); return [q.id, q]; })), van = ids.filter(id => de.has(id));
-      if (!van.length) throw new Fallo(404, 'Todavía no hay preguntas de esos temas.');
+      if (!van.length) throw repasa ? new Fallo(429, `Esta semana ya has visto ${NUEVAS_SEMANA.toLocaleString('es-ES', { useGrouping: 'always' })} preguntas nuevas y de estos temas no tienes ninguna para repasar. Elige otros o espera unos días.`) : new Fallo(404, 'Todavía no hay preguntas de esos temas.');
       // El tope se vuelve a mirar en la misma orden que apunta la tanda: con muchas peticiones a la vez, todas habían leído la misma suma y pasaban.
       const f = await db.prepare('INSERT INTO test_tandas (pid, dia, tipo, n, ids) SELECT ?1, ?2, ?3, ?4, ?5 WHERE ?6 OR (SELECT IFNULL(SUM(n), 0) FROM test_tandas WHERE pid = ?1 AND dia = ?2) + ?4 <= ?7 RETURNING id').bind(y.pid, fecha, cual(b.tipo), van.length, JSON.stringify(van), dueno ? 1 : 0, TOPE).first();
       if (!f) throw new Fallo(429, 'Has llegado al máximo de preguntas de hoy. Mañana puedes seguir.');
       // av: por tema, cuántas claves ha acertado alguna vez y cuántas hay · cl: clave que aún no ha acertado · votos: cuántos marcaron cada opción, desde 20 respuestas.
       for (const x of conteo.results) if (de.has(x.id)) { const q = de.get(x.id); q.votos = [x.o0, x.o1, x.o2, x.o3].slice(0, q.o.length); }
       const av = {}, sabe = id => !!v[id]?.[2]; for (const id of van) { const q = de.get(id); if (indice.nivel.get(id) === 'clave' && !sabe(id)) q.cl = 1; if (!(q.t in av)) { const C = (indice.porTema.get(q.t) || []).filter(x => indice.nivel.get(x) === 'clave'); av[q.t] = [C.filter(sabe).length, C.length]; } }
-      return responder({ id: f.id, av, preguntas: van.map(id => de.get(id)) });
+      return responder({ id: f.id, av, preguntas: van.map(id => de.get(id)), ...(repasa && { repasa }) });
     }
     if (ruta === '/acabar') {
       const f = Number.isInteger(b.id) && await db.prepare('SELECT * FROM test_tandas WHERE id = ?1 AND pid = ?2').bind(b.id, y.pid).first();

@@ -1,7 +1,7 @@
 // Pestaña Test: reglas (test-reglas.js), servidor (servidor/src/test.js, con SQLite real y Firebase simulado) y sus puntos para la carta.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';
 import '../progreso.js';import '../cartas.js';
-import srv from '../servidor/src/index.js';import {TOPE,TOPE_RAP,TEXTO_LIMITE} from '../servidor/src/test.js';import {TEMA,RAP} from '../servidor/src/demo.js';
+import srv from '../servidor/src/index.js';import {TOPE,TOPE_RAP,TEXTO_LIMITE,NUEVAS_SEMANA} from '../servidor/src/test.js';import {TEMA,RAP} from '../servidor/src/demo.js';
 import {EXAMENES,BLOQUES,TEMAS,EN_ESPERA,CUANTAS,temaDe,reservada,cola,elegir,corregir,puntua,flojos,duelo,duResponde,duTanda} from '../test-reglas.js';
 
 test('el reparto suma 90 y lleva todos los temas del banco',()=>{
@@ -101,6 +101,15 @@ test('servidor: el simulacro lleva el reparto y queda en las notas; tope diario 
   await pide(1,'/acabar',{id:r.id,a:r.preguntas.map((q,i)=>i<60?q.c:i<80?(q.c+1)%3:null)});assert.deepEqual((await pide(1,'')).antes,[{dia:'2026-12-18',n:90,ok:60,ko:20}]);
   for(const x of [{tipo:'tema',temas:[],n:10},{tipo:'tema',temas:['Inventado'],n:10},{tipo:'tema',temas:['EPI'],n:30},{tipo:'tema',temas:['EPI','ACS'],n:10},{tipo:'otro'}])await pide(1,'/empezar',x,AHORA,400);
   sq.prepare('INSERT INTO test_tandas (pid, dia, tipo, n, ids) VALUES (?,?,?,?,?)').run('p1','2026-12-18','tema',TOPE-200,'[]');await pide(1,'/empezar',{tipo:'sim'},AHORA,429);await pide(1,'/empezar',{tipo:'sim'},AHORA+DIA);});
+test('servidor: con 1.000 nuevas en 7 días salen de repaso, sin bloquear; las de antes no cuentan y al pasar la semana vuelven las nuevas (Pedro, 30/12)',async()=>{
+  sq.exec("CREATE TEMP TABLE t0 AS SELECT * FROM test_tandas;CREATE TEMP TABLE v0 AS SELECT * FROM test_vistas;DELETE FROM test_tandas;DELETE FROM test_vistas");
+  const mete=(dia,L)=>sq.prepare('INSERT INTO test_tandas (pid, dia, tipo, n, ids) VALUES (?,?,?,?,?)').run('p1',dia,'tema',0,JSON.stringify(L)),va=(x,t,e)=>pide(1,'/empezar',{tipo:'tema',n:10,...x},t,e);
+  const epi=ids(await pide(9,'/empezar',{tipo:'tema',temas:['EPI'],n:10})),otras=Array.from({length:NUEVAS_SEMANA-5-epi.length},(_,i)=>7e6+i);
+  mete('2026-12-17',[...epi,...otras]);let r=await va({temas:['EPI']});assert.equal(r.repasa,true);assert.deepEqual(ids(r).sort(),[...epi].sort(),'solo las que ya había tenido');
+  assert.match((await va({temas:['ACS']},AHORA,429)).error,/1\.000 preguntas nuevas/);
+  r=await va({temas:['ACS']},AHORA+7*DIA);assert.ok(!r.repasa,'pasada la semana, nuevas');
+  sq.exec("DELETE FROM test_tandas");mete('2026-12-01',otras);mete('2026-12-17',otras);r=await va({temas:['ACS']});assert.ok(!r.repasa,'repasar lo de otras semanas no gasta');
+  sq.exec("DELETE FROM test_tandas;INSERT INTO test_tandas SELECT * FROM t0;DELETE FROM test_vistas;INSERT INTO test_vistas SELECT * FROM v0;DROP TABLE t0;DROP TABLE v0");});
 test('servidor: la tanda siguiente no repite nada de la anterior, ni falladas, ni en blanco, ni de una descartada; al día siguiente vuelven los fallos',async()=>{
   const e=(n,cuando)=>pide(2,'/empezar',{tipo:'tema',temas:['NRBQ'],n},cuando),N=AHORA+10*DIA;await pide(9,'/acceso',{pid:'p2',dar:true});
   const r=await e(10,N),falla=ids(r).slice(0,5);await pide(2,'/acabar',{id:r.id,a:r.preguntas.map((q,i)=>i<5?(q.c+1)%3:null)},N);
