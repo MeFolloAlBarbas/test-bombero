@@ -47,9 +47,8 @@ export function crear(h){
     on('#opIn',h.entrar);on('#opVe',apuntados);on('#opAnt',()=>ranking(D.anterior));
     on('#opAp',async b=>{b.disabled=true;try{Object.assign(D,await h.api('/apuntar',{}));apuntado()}catch(e){h.aviso(e.message);b.disabled=false}});
     on('#opEm',b=>i?empieza(b):confirma(b))}
-  // Al apuntarse, que se lo pasen a alguien: es cuando más ganas hay (Pedro, 18/12). Al cerrar, a Hoy, como antes.
-  function apuntado(){const d=ventana(`<h2>Estás dentro</h2><p>Te avisamos el sábado ${+D.fecha.slice(8)} a las 10:00.</p><button type="button" class="btn">Invitar a alguien</button><button type="button" class="btn sec">Volver a Hoy</button>`,'Apuntado'),[a,c]=d.querySelectorAll('.btn');
-    a.onclick=async()=>{await comparte();d.close()};c.onclick=()=>d.close();d.addEventListener('close',h.inicio)}
+  // Al apuntarse, directo a Hoy (Pedro, 30/12). Para invitar está «Compartir», arriba.
+  function apuntado(){h.inicio();h.aviso(`Estás dentro. Te avisamos el sábado ${+D.fecha.slice(8)} a las 10:00.`)}
   // Solo el administrador: quién se ha apuntado, por orden de llegada.
   async function apuntados(b){b.disabled=true;let r;try{r=await h.api('/apuntados?fecha='+D.fecha)}catch(e){h.aviso(e.message);b.disabled=false;return}b.disabled=false;
     const hora=t=>new Date(t).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
