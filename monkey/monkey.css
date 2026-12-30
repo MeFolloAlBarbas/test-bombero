@@ -803,3 +803,4 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .monkey-app .mk-quedan span{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:var(--mut)}
 .monkey-app .mk-quedan button{flex:none}
 .monkey-app .mk-fin :is(.mk-primary,.mk-secondary),.monkey-app .mk-quedan button{border-radius:999px;padding-inline:20px}
+.monkey-app .mk-tem{color:var(--nvac)}.monkey-app .mk-tem:disabled{visibility:hidden}

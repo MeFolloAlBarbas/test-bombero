@@ -928,9 +928,9 @@
   "nombre": "Ascensores α.apkg",
   "mazo": "Proyecto α::Ascensores α",
   "tipo": "principal",
-  "tarjetas": 610,
+  "tarjetas": 436,
   "actualizado": "2026-12-30",
-  "version": "1.1",
+  "version": "1.2",
   "cambios": "cambios/Ascensores α.json",
   "id": "1796064100041"
  },
