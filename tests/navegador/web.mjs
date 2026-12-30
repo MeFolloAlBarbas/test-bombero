@@ -397,9 +397,10 @@ await paso('de Hoy a Monkey: listo al momento, el primer toque vale y, si otra p
   const quita=x=>g.evaluate(async([pid,id,x])=>{const n='monkey_user_'+pid,o=await new Promise(r=>{const q=indexedDB.open(n);q.onsuccess=()=>r(q.result);}),t=o.transaction('decks','readwrite'),os=t.objectStore('decks');const d=await new Promise(r=>{const q=os.get('ext:'+id);q.onsuccess=()=>r(q.result);});os.put({...d,deletedAt:x});await new Promise(r=>{t.oncomplete=r;});o.close();const c=new BroadcastChannel(n);c.postMessage(1);await new Promise(r=>setTimeout(r,300));c.close();},[pc.pid,pc.mazo,x]);
   const fila=async()=>{await pc.monkey();await g.waitForTimeout(1500);await pc.limpia();return pc.texto('.mk-deck-row');};
   await quita(1);assert.doesNotMatch(await fila(),/\+0 ext/i,'se ve lo que ha hecho la otra pestaña');await pc.ve('#inicio');await quita(null);assert.match(await fila(),/\+0 ext/i);sinErrores();});
+await parte(10);
+if(PARTE==='10'){await pc.monkey();await pc.importa();await pc.estudia();for(const n of ['good','again','good'])await pc.responde(n);await pc.accion('library');await pc.visible(false);await pc.g.waitForTimeout(1500);await pc.visible(true);}   // lo que en la 2 ya está hecho
 await paso('el progreso llega al móvil y vuelve',async()=>{movil=await Dispositivo.abre('móvil',{width:390,height:844});assert.equal(await movil.entra('1111'),'');await movil.monkey();await movil.importa();await movil.visible(false);await movil.visible(true);await pc.visible(false);await movil.g.waitForTimeout(1500);
   assert.deepEqual((await movil.datos()).estudiadas,(await pc.datos()).estudiadas);await movil.estudia();for(const n of ['good','again'])await movil.responde(n);await movil.accion('library');await movil.visible(false);await pc.visible(true);await pc.g.waitForTimeout(1500);assert.deepEqual((await pc.datos()).estudiadas,(await movil.datos()).estudiadas);sinErrores();});
-await parte(10);
 await paso('las tarjetas apartadas no salen, no van a la papelera y vuelven con su progreso',async()=>{const {g}=pc,filas=()=>g.evaluate(async pid=>{const o=await new Promise(r=>{const q=indexedDB.open('monkey_user_'+pid);q.onsuccess=()=>r(q.result);}),t=s=>new Promise(r=>{const q=o.transaction(s).objectStore(s).getAll();q.onsuccess=()=>r(q.result);}),b=await t('cards'),c=[...await t('generationCards'),...b],p=await t('tombstones');o.close();
     return {anki:[...new Set(c.filter(x=>x.source==='anki').map(x=>String(x.sourceCardId)))],hechas:[...new Set(b.filter(x=>x.lastAnsweredAt&&!x.deletedAt).map(x=>String(x.sourceCardId)))],papelera:p.length};},pc.pid);
   const abre=async ids=>{await g.unroute('**/monkey/apartadas.js*');if(ids)await g.route('**/monkey/apartadas.js*',r=>r.fulfill({body:`export const APARTADAS=new Set(${JSON.stringify(ids)});`,contentType:'text/javascript'}));await pc.visible(false);await g.reload();await g.waitForTimeout(2500);await pc.limpia();await pc.monkey();await g.waitForTimeout(500);await pc.visible(false);await pc.visible(true);};
@@ -517,9 +518,11 @@ await paso('lo respondido en otro dispositivo ya está descontado en el primer n
   await g.waitForSelector('#bGo');assert.deepEqual(await vistos(),['1 pregunta'],'al volver');
   // Si el servidor no contesta, no se queda esperando.
   lento=retiene();await g.reload();await g.waitForSelector('#bGo',{timeout:9000});lento.si();sinErrores();await g.context().close();});
+await parte(1);
 await paso('sin conexión se abre, se estudia y no se pierde nada',async()=>{const d=await Dispositivo.abre('sin red',{width:390,height:844},{sinRed:true}),{g}=d;assert.equal(await d.entra('4444','Carla Prueba'),'');await d.monkey();await d.importa();await g.evaluate(()=>navigator.serviceWorker.ready.then(()=>{}));await g.waitForTimeout(1500);
   d.red=false;await g.reload();assert.ok(d.cortadas>5,'la recarga no ha pedido nada a la red');await g.waitForTimeout(2500);await d.limpia();await d.monkey();await g.waitForSelector('.mk-deck-row');await d.cierraHojas();await d.estudia();for(const n of ['good','again'])await d.responde(n);const antes=await d.datos();assert.equal(antes.respuestas,2);
   d.red=true;await g.reload();await g.waitForTimeout(2500);await d.limpia();await d.monkey();assert.deepEqual(await d.datos(),antes);sinErrores();await g.context().close();});
+await parte(6);
 await paso('sin conexión sale la web y no Privacidad; al volver la red conecta sola; cerrar sesión no pierde respuestas',async()=>{const d=await Dispositivo.abre('reconexión',{width:390,height:844},{hora:'2026-12-16T12:30:00+01:00',sinRed:true}),{g}=d,ops=()=>g.waitForSelector('#ops .op');
   const pulsa=t=>g.evaluate(t=>[...document.querySelectorAll('#app button')].find(b=>b.textContent.toLowerCase().includes(t)).click(),t);
   const respuestas=()=>Object.keys([...nube.D].find(([k,v])=>k.startsWith('perfiles/')&&v.nombre==='Dani Prueba')?.[1].estado.daily?.['2026-12-16']||{}).length;
@@ -535,6 +538,7 @@ await paso('sin conexión sale la web y no Privacidad; al volver la red conecta 
   await d.ve('#perfil');g.once('domcontentloaded',()=>{d.fallosRecordados=false;});await vuelve();await g.waitForFunction(()=>window.MonkeyContext?.().fs);
   await responde();await d.ve('#ranking');await g.waitForFunction(()=>/Dani Prueba/i.test(document.querySelector('#app').innerText));await d.visible(false);for(let i=0;i<40&&!respuestas();i++)await g.waitForTimeout(250);assert.equal(respuestas(),1,'con red, se responde y llega a la cuenta');
   await d.visible(true);await responde();await sale();await g.waitForSelector('#nm');assert.equal(respuestas(),2,'cerrar sesión sube lo pendiente');sinErrores();await g.context().close();});
+await parte(3);
 // Necesita el ranking del primer paso de esta parte.
 await paso('mensajes en el ranking: hasta cuatro seguidos, la respuesta los sustituye, y se puede silenciar',async()=>{
   const abre=async(n,vp,pin,quien)=>{const d=await Dispositivo.abre(n,vp,{hora:'2026-12-16T12:30:00+01:00'});assert.equal(await d.entra(pin,quien),'');await d.g.addStyleTag({content:'#maq{display:none!important}'});await d.g.waitForTimeout(800);return d;};   // la tirada del día saltaría a media prueba
@@ -993,7 +997,7 @@ await paso('cualquiera manda una sugerencia desde la portada, y sin red no pierd
   if(process.env.CAPTURA){await g.evaluate(()=>{document.documentElement.dataset.theme='light'});await foto('claro');await g.click('#bSug');await foto('hoja-claro');await g.click('.sus-x');await g.setViewportSize({width:1366,height:768});await g.waitForTimeout(400);await foto('pc');}
   sinErrores();await g.context().close();}});
 // Un mazo que junta dos temas (24/12): «Separar» los deja cada uno en el suyo, con lo de hoy detrás. Del 17/12 al 24/12 se cortaba a la mitad.
-await parte(12);
+await parte(6);
 await paso('separar un mazo que junta temas: uno por tema, y la lista de hoy sigue saliendo',async()=>{const d=await Dispositivo.abre('separar',{width:1280,height:800}),{g}=d;
   await g.route(/monkey\/main\.js/,async r=>{const x=await r.fetch();return r.fulfill({response:x,body:await x.text()+'\nwindow.__cache=cache;'});});
   await g.route('**/indice.json*',r=>r.fulfill({json:[['900001','Tema uno α',1],['900002','Tema dos α',2]].map(([id,mazo,n])=>({id,mazo,tema:'Bloque II - Tema '+n}))}));
@@ -1006,6 +1010,7 @@ await paso('separar un mazo que junta temas: uno por tema, y la lista de hoy sig
 await paso('Monkey se descarga entero antes de abrirlo',async()=>{const d=await Dispositivo.abre('adelanto',{width:390,height:844}),{g}=d,js=[];assert.equal(await d.entra('5555','Ada Prueba'),'');
   g.on('request',r=>{const u=new URL(r.url());if(/\/monkey\/[\w-]+\.js$/.test(u.pathname))js.push(u.pathname+u.search)});await g.reload();for(let n=-1,i=0;i<10&&(js.length<=20||js.length!==n);i++){n=js.length;await g.waitForTimeout(3000);}const antes=new Set(js);js.length=0;assert.ok(antes.size>20,'adelantados: '+antes.size);
   await d.limpia();await d.monkey();assert.deepEqual([...new Set(js)].filter(u=>!antes.has(u)),[],'pedidos al abrir que no estaban adelantados');sinErrores();await g.context().close();});
+await parte(12);
 await paso('una versión nueva no recarga con una tarjeta a medias',async()=>{const {g}=pc,oculta=()=>g.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));});
   await pc.monkey();await pc.limpia();if(!await g.locator('.mk-deck-row').count())await pc.importa();await pc.accion('create-card');await g.waitForSelector('.monkey-app[data-view="editor"]');
   await g.evaluate(()=>{window.__sigue=1;upd('9','rl9');});await oculta();await g.waitForTimeout(2500);assert.equal(await g.evaluate(()=>window.__sigue),1,'ha recargado con el editor abierto');
