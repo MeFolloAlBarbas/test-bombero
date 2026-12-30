@@ -3289,7 +3289,7 @@ async function bcmRepaso(){run=null;homeBtn.hidden=true;const aqui=()=>location.
 // Ranking de la Comunidad de Madrid (23/12): el suyo, con lo que hace cada uno en su Hoy y en su Test esta semana. Lo suma el servidor; aquí solo se ordena y se pinta.
 // Como en el del Ayuntamiento, se pinta al momento con lo último que se vio («bcm-rk») y se pone al día al llegar.
 const RKB={d:null,pid:'',t:0,html:'',el:null,pinta:null};
-async function bcmRanking(){run=null;homeBtn.hidden=true;if(!RKB.el?.isConnected)window.scrollTo(0,0);const yo=PIDT();if(RKB.pid!==yo){Object.assign(RKB,{d:null,pid:yo,t:0});try{const c=JSON.parse(lsGet('bcm-rk'));if(c.pid===yo)RKB.d=c.d}catch(e){}}
+async function bcmRanking(){run=null;homeBtn.hidden=true;if(!RKB.el?.isConnected){window.scrollTo(0,0);RKB.vista=0}const yo=PIDT();if(RKB.pid!==yo){Object.assign(RKB,{d:null,pid:yo,t:0});try{const c=JSON.parse(lsGet('bcm-rk'));if(c.pid===yo)RKB.d=c.d}catch(e){}}
   if(RKB.d&&RKB.d.sem!==monday(madrid().key))RKB.d=null;   // la de la semana pasada no se enseña
   const aqui=()=>location.hash==='#bcm/ranking'&&RKB.pid===PIDT(),pinta=()=>{if(!aqui())return;const {sem,filas}=RKB.d,R=RANKING.filas(filas,sem),{corona}=RANKING.victorias(filas),X=new Map(filas.map(f=>[f.id,f.x||0])),{rayas}=RANKING.victorias(filas),kf=new Map(filas.filter(f=>f.c).map(f=>[f.id,f.c])),msj=CHARLA?.activa()?CHARLA:null,en=new Set(R.map(r=>r.id)),nm=(id,n)=>msj&&id!==yo?`<button type="button" class="nm ab" data-m="${esc(id)}" aria-expanded="false">${esc(n)}</button>${msj.bocadillo(id)}`:`<span class="nm">${esc(n)}</span>`;
     // Quien ha escrito y no está en la tabla, debajo, como en el del Ayuntamiento.
@@ -3298,6 +3298,8 @@ async function bcmRanking(){run=null;homeBtn.hidden=true;if(!RKB.el?.isConnected
   ${R.map((r,i)=>`<div class="r${i?'':' lead'}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===yo?' yo':''}${corona.has(r.id)?' crowned':''}${kf.has(r.id)?` kf" style="${cartaFila(kf.get(r.id))}`:''}">${kf.has(r.id)?`<button type="button" class="kf-b" data-kf="${esc(r.id)}" aria-label="Ver la carta de ${esc(r.n)}"></button>`:''}<span class="p"><b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n)}<b class="lv"><span class="sr">Nivel </span>${Cartas.nivel(X.get(r.id)).n}</b>${nm(r.id,r.n)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp}</span></div>`).join('')||'<p class="empty">Todavía nadie ha respondido esta semana.</p>'}
   ${fuera.length?`<div class="fu">${fuera.map(r=>`<div class="r"><span></span><span class="n ncell"><span class="nl">${cara(r.id,r.n)}${nm(r.id,r.n)}</span></span></div>`).join('')}</div>`:''}</div><p class="note" style="text-align:center;margin-top:16px">Cuenta lo que haces en Hoy y en Test. Repetir una pregunta que ya acertaste no suma hasta pasados 21 días.</p>`;
     if(RKB.html===html&&RKB.el?.isConnected)return;RKB.html=html;RK.clave='';CHARLA?.guarda();app.innerHTML=html;RKB.el=app.firstElementChild;
+    // Como en el del Ayuntamiento: al abrirlo baja hasta tu fila si no se ve (30/12).
+    if(!RKB.vista){const y=app.querySelector('.rkf .r.yo');if(y){RKB.vista=1;const b=y.getBoundingClientRect();if(b.bottom>innerHeight-20||b.top<0)setTimeout(()=>app.querySelector('.rkf .r.yo')?.scrollIntoView({block:'center',behavior:'smooth'}),350)}}
     app.querySelectorAll('.rkf .ab').forEach(b=>b.onclick=()=>CHARLA.abre(b.dataset.m,nombre.get(b.dataset.m)));app.querySelectorAll('.rkf .ab+.bo').forEach(bo=>bo.onclick=()=>bo.previousElementSibling.click());CHARLA?.coloca();
     app.querySelectorAll('.kf-b').forEach(b=>{const id=b.dataset.kf;b.onpointerdown=()=>{cartaTrae(kf.get(id));cartaMotor().catch(()=>{})};b.onclick=()=>abreCarta({p:kf.get(id),id,n:nombre.get(id),da:cbDatos(X.get(id)||0,rayas.get(id)||0)})})};RKB.pinta=pinta;
   if(RKB.d)pinta();else app.innerHTML=esq('Cargando ranking…','rk');
@@ -3710,9 +3712,9 @@ homeBtn.onclick=()=>go(oposicion().inicio.slice(1));
 window.addEventListener('hashchange',render);
 document.getElementById('tabs').addEventListener('click',e=>{if(run&&!run.va&&e.target.closest('a[href="#inicio"]')){home.go=false;if(location.hash==='#inicio')render();return}   // con una pregunta abierta, «Hoy» vuelve a la portada; si no, la abriría otra vez
   if(HB.q&&location.hash==='#bcm/hoy'&&e.target.closest('a[href="#bcm/hoy"]')){bcmHoy(true);return}
-  if(e.target.closest('a[href="#tarjetas"]')&&location.hash==='#tarjetas'){const v=document.querySelector('.mk-lat');
+  const mk=e.target.closest('a:is([href="#tarjetas"],[href$="/monkey"])');if(mk&&location.hash===mk.getAttribute('href')){const v=document.querySelector('.mk-lat');
     // En el ordenador, otro toque cierra o abre sus apartados (Pedro, 23/12). Estudiando no se ven, y en el móvil no están: lleva a la biblioteca.
-    if(v&&(v.hidden||v.offsetParent)&&MQ_ANCHO.matches&&!document.querySelector('#app>.monkey-app:is([data-view="study"],[data-view="card"]) .mk-card-area')){mueveLateral(()=>{v.hidden=!v.hidden});e.target.closest('a').setAttribute('aria-expanded',String(!v.hidden))}else window.MonkeyHome?.()}});
+    if(v&&(v.hidden||v.offsetParent)&&MQ_ANCHO.matches&&!document.querySelector('#app>.monkey-app:is([data-view="study"],[data-view="card"]) .mk-card-area')){mueveLateral(()=>{v.hidden=!v.hidden});mk.setAttribute('aria-expanded',String(!v.hidden))}else window.MonkeyHome?.()}});
 loadLocal();
 if(!S.start){S.start=madrid().key}
 try{NAME=localStorage.getItem(LS+'-nombre')||''}catch(e){}
