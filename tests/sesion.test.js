@@ -412,3 +412,14 @@ test('los adelantos que el descanso metía sin pedirlos salen; los pedidos despu
   assert.deepEqual((await tareas()).map(t => t.cardId), ['b']);
   db.close();
 });
+
+test('la tarjeta que ya se ve mientras se guarda no se cambia por otra: se perdía la respuesta de quien contesta deprisa', async () => {
+  const { s, db } = await monta(['a', 'b', 'c', 'd'].map(id => repaso(id)));
+  await s.abrir(new Set(['m1']));
+  const c = await s.siguiente(); await s.mirarEsperas(); await s.responder('good', c);
+  const otra = ['a', 'b', 'c', 'd'].filter(x => x !== c.id).at(-1);
+  assert.equal((await s.siguiente('good', otra)).id, otra);
+  await s.responder('good', { ...(await st.getOne(db, 'cards', otra)) });
+  assert.notEqual((await s.siguiente('good', otra)).id, otra, 'ya respondida, no vuelve');
+  db.close();
+});

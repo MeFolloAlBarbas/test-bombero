@@ -188,7 +188,9 @@ export function crearSesion({ cache, base, reglas }) {
   }
 
   // La tarjeta que toca ahora. «nota»: la que se acaba de poner, si viene de responder. Si se sale de la sesión mientras decide, devuelve null.
-  async function siguiente(nota = null) {
+  // «vista»: la que prevista() ya ha puesto en pantalla mientras se guardaba. Si sigue tocando, es esa: cambiarla perdía la respuesta de quien contesta
+  // deprisa, y la tarjeta volvía en la misma sesión (Pedro, 29/12).
+  async function siguiente(nota = null, vista = null) {
     const ses = fila, db = base();
     if (!ses) return null;
     let filas = await activar(nota ? alDia() : null);
@@ -216,7 +218,7 @@ export function crearSesion({ cache, base, reglas }) {
     }
     // «Otra vez» manda esa tarjeta al final también si quedara otra tarea pendiente suya (por ejemplo, de otra sesión).
     const orden = nota === 'again' ? deferTask(cola, ultimaId) : cola;
-    let toca = nota || tarea?.status === 'done' || !tarea ? reparte(orden, desdeLarga(filas, id => porId.get(id)), id => porId.get(id), hoy) : orden[0] || null;
+    let toca = vista && cola.find(t => t.cardId === vista) || (nota || tarea?.status === 'done' || !tarea ? reparte(orden, desdeLarga(filas, id => porId.get(id)), id => porId.get(id), hoy) : orden[0] || null);
     // Vista la vuelta de rojas, las azules que marca el contador salen antes de repetirlas, aunque la lista de hoy se las hubiera dejado (Pedro, 17/12).
     if (!toca && reglas.azules(ambito) > 0) {
       const todas = await leer(); if (fila !== ses) return null;
@@ -240,7 +242,7 @@ export function crearSesion({ cache, base, reglas }) {
       return null;
     }
     let carta = porId.get(toca.cardId) || (cache.apartadas?.some(c => c.id === toca.cardId) ? null : await getOne(db, 'cards', toca.cardId));
-    if (!carta || carta.conflict) { toca.status = 'done'; if (carta) toca.conflict = true; await putOne(db, 'tasks', toca); return siguiente(nota); }
+    if (!carta || carta.conflict) { toca.status = 'done'; if (carta) toca.conflict = true; await putOne(db, 'tasks', toca); return siguiente(nota, vista); }
     if (!await getOne(db, 'cards', carta.id)) await putOne(db, 'cards', carta);
     if (carta.phase === 'new' && !carta.introducedDay) { await markIntroducedAtomic(db, carta.id, hoy, await quien()); carta = reglas.vigente(await getOne(db, 'cards', carta.id)) || carta; }
     return fila === ses ? carta : null;
