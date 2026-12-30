@@ -49,6 +49,16 @@ test('niveles: como mucho un detalle de cada diez, nunca seguidos, y la tanda em
   const L=porTema.get('ACS'),vistas=Object.fromEntries(L.filter(id=>!d(id)).map((id,i)=>[id,[i<5?0:1,3,i<5?0:3]])),r=elegir({tipo:'tema',temas:['ACS'],n:20,porTema,nivel,vistas});assert.equal(r.filter(d).length,15);assert.equal(r.filter(id=>vistas[id]?.[0]===0).length,5);
   assert.equal(elegir({tipo:'tema',temas:['ACS'],n:20,porTema:new Map([['ACS',L.filter(d)]]),nivel}).length,20,'solo quedan detalles');
 });
+test('el mismo dato preguntado de otra manera: al acabarse las nuevas del tema y antes que ninguna repetida (Pedro, 30/12/2026)',()=>{
+  const ids=Array.from({length:40},(_,i)=>i+1),porTema=new Map(TEMAS.map((t,i)=>[t,t==='ACS'?ids:Array.from({length:60},(_,k)=>1000+i*100+k)])),nivel=new Map([...ids.filter(id=>id>30).map(id=>[id,'otra']),[29,'detalle'],[30,'detalle']]);
+  const da=(vistas,n=10,x={})=>elegir({tipo:'tema',temas:['ACS'],n,porTema,nivel,vistas,...x}),visto=(...L)=>Object.fromEntries(L.flat().map((id,i)=>[id,[i%2,3,0]])),de=(a,b)=>ids.slice(a,b);
+  for(let k=0;k<30;k++){
+    assert.ok(da(visto(de(0,18))).every(id=>id<=30),'mientras queden nuevas, ninguna');
+    const r=da(visto(de(0,25)));assert.deepEqual(de(25,30).filter(id=>!r.includes(id)),[],'primero, las 5 nuevas que quedan, también las de detalle');assert.equal(r.filter(id=>id>30).length,5,'y se completa con otras, no con falladas');
+    assert.equal(da(visto(de(0,30))).filter(id=>id>30).length,10);assert.ok(da(visto(ids)).length===10,'acabadas también esas, se repasa todo');
+    assert.ok(elegir({tipo:'sim',porTema,nivel}).every(id=>nivel.get(id)!=='otra'),'en un simulacro, tampoco mientras haya nuevas');
+    assert.ok(da({},10,{repaso:[31]}).every(id=>id<=30));}
+});
 test('nota como en el examen y descanso de tres semanas para volver a puntuar',()=>{
   assert.deepEqual(corregir([0,1,null,0],[0,0,0,0]),{ok:2,ko:1,bl:1,nota:4.17});assert.equal(corregir([1,1,1],[0,0,0]).nota,0,'nunca baja de cero');
   assert.ok(puntua(undefined,100));assert.ok(puntua([0,90,0],100));assert.ok(!puntua([0,99,90],100));assert.ok(puntua([1,79,79],100));});

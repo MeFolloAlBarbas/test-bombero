@@ -17,7 +17,7 @@ export const TEXTO_LIMITE = '2027-01-02';   // desde este día, y solo si ya se 
 const seVende = env => /^[sr]k_live_/.test(env.STRIPE_SECRET || '');   // la clave de Stripe es la real: así el límite empieza solo al abrir los cobros
 const DEMO = new Set(Object.values(TEMA).flat()), DEMO_BCM = new Set(Object.values(TEMA_BCM).flat());
 const ABIERTAS = new Set([...DEMO, ...BIENVENIDA, GANCHO]), ABIERTAS_BCM = new Set([...DEMO_BCM, ...BIENVENIDA_BCM]);   // su texto del temario se abre siempre, también sin cuenta
-const NO_VIAJAN = ['src', 'dt', 'tq', 'ta', 'o4', 'int', 'ex', 'dib', 'ded', 'apl'];
+const NO_VIAJAN = ['src', 'dt', 'tq', 'ta', 'o4', 'int', 'ex', 'dib', 'ded', 'apl', 'de'];
 const limpia = q => { q.t = temaDe(q.t, q.src?.m); for (const k of NO_VIAJAN) delete q[k]; return q; };
 const dias = fecha => Math.round(Date.parse(fecha + 'T00:00:00Z') / 864e5);
 
@@ -41,7 +41,7 @@ export async function porTemaDe(env, fecha, ahora) {
     }
   }
   for (const x of apartados.results) for (const L of JSON.parse(x.j)) for (const id of L) ap.set(id, L);
-  const nivel = new Map(niveles.results.flatMap(x => JSON.parse(x.j).map(id => [id, x.k])));   // clave o detalle; las demás, normales
+  const nivel = new Map(niveles.results.flatMap(x => JSON.parse(x.j).map(id => [id, x.k])));   // clave, detalle u otra (el mismo dato, preguntado de otra manera); las demás, normales
   return indice = { clave, db: env.DB, nivel, porTema, tema, libre, vale, ap, dado: new Set([...porTema.values()].flat()) };   // dado: las que Test puede dar
 }
 
