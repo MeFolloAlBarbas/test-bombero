@@ -1,7 +1,7 @@
 // Animaciones que explican un mecanismo, a pantalla completa y por pasos (Pedro, 30/12): el dibujo sale al momento y avanza quien estudia.
 // Si hay que ver las piezas por dentro, el mecanismo trae además un modelo 3D: se descarga al abrirlo y sustituye al dibujo cuando está listo.
 // Un mecanismo: titulo, pasos [título, explicación], dibuja(t) y, si es en 3D, modelo(THREE, escena, cámara) y separa.
-const MEC={gorjas:()=>import('./anim-gorjas.js?v=1'),ascenso:()=>import('./anim-ascenso.js?v=1')};
+const MEC={gorjas:()=>import('./anim-gorjas.js?v=1'),ascenso:()=>import('./anim-ascenso.js?v=1'),cilindro:()=>import('./anim-cilindro.js?v=1'),descenso:()=>import('./anim-descenso.js?v=1'),bomba:()=>import('./anim-bomba.js?v=1')};
 export const NOMBRES=Object.keys(MEC);
 let tres=null;
 const cargaTres=()=>tres||=new Promise((si,no)=>{const s=document.createElement('script'),u=new URL('./vendor/three/three.min.js',import.meta.url);u.searchParams.set('v','128');s.src=u.href;s.onload=()=>si(window.THREE);s.onerror=()=>{s.remove();tres=null;no(new Error('three'));};document.head.append(s);});
