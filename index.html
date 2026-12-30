@@ -808,9 +808,7 @@ a.opn-a{display:inline-grid;place-items:center;padding:0 16px;text-decoration:no
 @media(max-width:639px){.hoy-n a{min-height:88px;padding:11px 12px}.hoy-n a>:is(b,small){position:relative;z-index:1}.hoy-n a small{max-width:74px;color:color-mix(in srgb,var(--ink) 82%,transparent)}.hoy-n a .ic{position:absolute;right:-16px;bottom:0;width:auto;height:84px;margin:0;-webkit-mask:var(--m);mask:var(--m);--m:linear-gradient(90deg,transparent 26%,#000 50%)}.hoy-n a[href="#open"] .ic{right:-32px;--m:linear-gradient(90deg,transparent 40%,#000 58%)}}
 @media(min-width:640px){.hoy-n a{height:136px;padding-top:13px}.hoy-n b{font-size:25px}.hoy-n a{padding-left:18px}.hoy-n a .ic{position:absolute;right:0;bottom:0;width:auto;height:98px;margin:0}}
 @media(prefers-reduced-motion:reduce){.hoy-n .ic img{transition:none}}
-.sus-d.viaja{overflow:visible}/* el título llega desde fuera de la hoja */.inv-t{margin:4px 44px 8px 2px;font:600 23px/1.2 var(--bt);letter-spacing:-.01em;text-transform:none;color:var(--ink);text-wrap:balance}.inv-p{margin:0 2px 16px;font:16px/1.5 var(--bt)}
-.inv-n{display:grid;grid-template-columns:1fr 1fr;margin:0 0 14px;padding:14px 0;border:1px solid var(--line);border-radius:14px;background:var(--surf);text-align:center}.inv-n div+div{border-left:1px solid var(--line)}.inv-n b{display:block;font:300 40px/1.1 var(--bt);font-variant-numeric:tabular-nums}.inv-n span{font:14px var(--bt);color:var(--mut)}.inv-n~.sus-nota{margin:0 2px 14px}
-.inv-b{margin:8px 2px 0;padding:0;border:0;font:15px/1.45 var(--bt)}.inv-b summary{min-height:44px;display:flex;align-items:center;color:var(--mut);font-weight:500;cursor:pointer}.inv-b ul{margin:0 0 8px;padding-left:18px}.inv-b li{margin:6px 0}
+.inv-t{margin:4px 44px 8px 2px;font:600 23px/1.2 var(--bt);letter-spacing:-.01em;text-transform:none;color:var(--ink);text-wrap:balance}.inv-p{margin:0 2px 16px;font:16px/1.5 var(--bt)}
 /* La fila de Repaso, cuando no hay carta */
 .hoy-l{margin:calc(24px*var(--k,1)) 0 calc(16px*var(--k,1));border:1px solid var(--line);border-radius:16px;background:var(--surf);overflow:hidden}
 .hoy-l a{display:flex;align-items:center;gap:12px;min-height:52px;box-sizing:border-box;padding:8px 14px 8px 16px;color:var(--ink);font:500 17px/1.25 var(--bt);text-decoration:none}.hoy-l a+a{border-top:1px solid var(--line)}
@@ -1330,7 +1328,7 @@ async function entraEnSuyo(f){const inv=nuevoAqui(),mio=S;if(inv)S=VACIO();const
 const EN_APP=/Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|; wv\)/i.test(navigator.userAgent);
 // Quien entra desde el Open, un equipo o una racha vuelve ahí.
 const vuelveA=()=>['#open','#equipo','#racha'].includes(location.hash)?location.hash.slice(1):'';
-function salDeApp(){const c=location.hash==='#equipo'&&eqLee('eq-c')?.c,rc=location.hash==='#racha'&&eqLee('rd-c')?.c,q=[c&&'c='+c,rc&&'r='+rc,lsGet('inv')&&'i='+lsGet('inv'),canalD()&&'de='+canalD().de].filter(Boolean).join('&'),url=location.origin+'/'+(q&&'?'+q)+(vuelveA()&&'#'+vuelveA());   // con el código de quien le invitó
+function salDeApp(){const c=location.hash==='#equipo'&&eqLee('eq-c')?.c,rc=location.hash==='#racha'&&eqLee('rd-c')?.c,q=[c&&'c='+c,rc&&'r='+rc,canalD()&&'de='+canalD().de].filter(Boolean).join('&'),url=location.origin+'/'+(q&&'?'+q)+(vuelveA()&&'#'+vuelveA());
   hoja('Abrir en el navegador',el=>{el.innerHTML=`<h3 class="inv-t">Ábrelo en tu navegador para entrar</h3><p class="inv-p">Google no deja entrar desde dentro de otra aplicación. En el menú de arriba, elige «Abrir en el navegador».</p><p class="inv-p">Si no te sale, copia el enlace y pégalo en Chrome o Safari.</p><button type="button" class="sus-va">Copiar enlace</button>`;
     const b=el.querySelector('.sus-va');b.onclick=async()=>{try{await navigator.clipboard.writeText(url);b.textContent='Enlace copiado'}catch(e){b.textContent=url}}})}
 async function pulsaGoogle(b,mal){if(EN_APP)return salDeApp();b.classList.add('va');b.disabled=true;const r=await entraEnSuyo(()=>CUENTA.entrarConGoogle());b.classList.remove('va');b.disabled=false;
@@ -1390,7 +1388,7 @@ let PID='';
 // Entrar, cambiar PIN o nombre, proteger con Google y guardar el perfil en la nube: cuenta.js (probado en tests/cuenta.test.js).
 const CUENTA=Cuenta.crear({nube:()=>FS,local:{leer:lsGet,guardar:lsSet},progreso:{ver:()=>S,juntar:merge},soltar:rkDel,
   fuera:()=>{location.hash='';location.reload()},cambiada:()=>{pushRank.last=null;save()},
-  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(()=>miraTest().then(trasPago).then(()=>TEST?.refresca()).then(ponDuelo));   /* al recargar en Test, la primera petición puede salir antes de estar conectado */setTimeout(mandaInv);setTimeout(()=>mandaTest().catch(()=>{}));setTimeout(()=>estrenoDia().then(estrenoBcm));setTimeout(bcmAlDia);setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>{traeHoy().then(yaAlDia);traspasoDia().then(historiaDia).then(()=>SOLUCIONES.traerPasadas())});
+  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(()=>miraTest().then(trasPago).then(()=>TEST?.refresca()).then(ponDuelo));   /* al recargar en Test, la primera petición puede salir antes de estar conectado */setTimeout(()=>mandaTest().catch(()=>{}));setTimeout(()=>estrenoDia().then(estrenoBcm));setTimeout(bcmAlDia);setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>{traeHoy().then(yaAlDia);traspasoDia().then(historiaDia).then(()=>SOLUCIONES.traerPasadas())});
   // La clasificación vive en rk/todo; ranking/{pid} solo hace falta que exista (lo usan las reglas): se escribe al cambiar de nombre o la primera vez.
   // Se espera a las dos escrituras: solo se marca enviado si llegaron de verdad.
   RANK={set:body=>{const {fs,db}=FS,tag=PID+'|'+NAME;const legacy=lsGet('rkdoc')===tag?Promise.resolve():fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME}).then(()=>lsSet('rkdoc',tag));return Promise.all([rkSet(body),legacy]).then(()=>undefined)}}; if(BANK.length)pushRank();setTimeout(async()=>{await dspPopup();const w=()=>document.querySelector('.modal.dspm')?setTimeout(w,800):weeklyPopup();w()},1500);
@@ -1750,7 +1748,7 @@ async function pintaWidget(el){
 function perfil(){
   run=null;homeBtn.hidden=true;const prot=FS?FS.prot:lsGet('pid')&&lsGet('prot')===lsGet('pid'),t=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),foto=lsGet('foto');
   app.innerHTML=`<div class="perfil"><h2 class="sr">Perfil</h2><div class="pf-cara"><div class="pf-foto">${esc(inicial())}<label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg><input type="file" id="pfFoto" accept="image/*" aria-label="Cambiar foto"></label></div><div><b>${esc(NAME)}</b><button type="button" id="chNom">Cambiar alias</button>${foto?'<button type="button" id="pfQuita">Quitar foto</button>':''}</div></div>${cartasPerfil()}
-  <div><div class="pf-lista">${susAbierta()||impagoHasta()?fila('pfSusF','Suscripción','…'):''}${invHayEnPerfil()?fila('pfInv',Date.now()<invFin?'Invita y gana un mes gratis':'Invitaciones cerradas',invValor()):''}${fila('pfAsp','Aspecto',t==='dark'?'Noche':'Día')}${pushState()==='on'?fila('pfAv','Avisos',frecNombre()):pushState()==='ask'?fila('pfPush','Avisos','Activar'):''}${fila('pfCta','Cuenta',prot?'Protegida con Google':'Nombre y PIN')}${soyDueno()?fila('pfNotas',NOTAS?.cuantas()||'Mis notas','')+fila('pfWid','Widget',''):''}${esAdmin()?'<a href="#admin" id="tabAdmin" class="pf-f">Panel<span aria-hidden="true">›</span></a><a href="#hacienda" class="pf-f">Hacienda<span aria-hidden="true">›</span></a>':''}</div>
+  <div><div class="pf-lista">${susAbierta()||impagoHasta()?fila('pfSusF','Suscripción','…'):''}${fila('pfAsp','Aspecto',t==='dark'?'Noche':'Día')}${pushState()==='on'?fila('pfAv','Avisos',frecNombre()):pushState()==='ask'?fila('pfPush','Avisos','Activar'):''}${fila('pfCta','Cuenta',prot?'Protegida con Google':'Nombre y PIN')}${soyDueno()?fila('pfNotas',NOTAS?.cuantas()||'Mis notas','')+fila('pfWid','Widget',''):''}${esAdmin()?'<a href="#admin" id="tabAdmin" class="pf-f">Panel<span aria-hidden="true">›</span></a><a href="#hacienda" class="pf-f">Hacienda<span aria-hidden="true">›</span></a>':''}</div>
   <p class="pf-pie"><a href="privacidad.html"><span data-viaja="t">Privacidad</span></a><a href="condiciones.html">Condiciones</a><a href="aviso-legal.html">Aviso legal</a><button type="button" class="sal" id="lo">Cerrar sesión</button></p></div></div>`;
   if(esAdmin())(window.requestIdleCallback||setTimeout)(()=>traeHacienda().catch(()=>{}));
   // Carrusel de cartas: tocar una que no está en el centro la trae; tocar la del centro la abre.
@@ -1779,7 +1777,6 @@ function perfil(){
   const av=document.getElementById('pfPush');if(av)av.onclick=async()=>{av.classList.add('va');av.disabled=true;const r=await enablePush(false);render();aviso(r||'Avisos activados.')};
   const nt=document.getElementById('pfNotas');if(nt){NOTAS?.trae();nt.onclick=async()=>{await traeNotas();NOTAS?.lista()}}
   if(esAdmin())(window.requestIdleCallback||setTimeout)(()=>traeHacienda().catch(()=>{}));   // al tocarla, ya está descargada
-  {const b=document.getElementById('pfInv');if(b)b.onclick=invitar}
   document.getElementById('chNom').onclick=()=>askName('nombre');document.getElementById('lo').onclick=e=>logout(e.currentTarget);
   if(quita)quita.onclick=async()=>{ponFoto('');render();if(!await subeFoto(''))aviso('Quitada aquí. Se quitará del ranking cuando haya conexión.')};
   document.getElementById('pfFoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const im=await leeFoto(f);e.target.value='';if(!im)return;ponFoto(im);render();aviso(await subeFoto(im)?'Foto guardada. También se ve en el ranking.':'Foto guardada en este dispositivo.')}catch(x){aviso('Esa imagen no se puede abrir. Prueba con una foto JPG o PNG.')}};
@@ -2787,12 +2784,11 @@ async function paginaTemario(){run=null;homeBtn.hidden=true;const k=location.has
 async function openPantalla(){run=null;homeBtn.hidden=true;const sesion=()=>!!(NAME&&lsGet('key'));
   if(sesion()&&!(FS&&FS.bound)){app.innerHTML=esq('Abriendo el Open…');const t0=Date.now();while(!(FS&&FS.bound)&&Date.now()-t0<2e4)await new Promise(ok=>setTimeout(ok,250));if(location.hash!=='#open')return}   // recién entrado, se espera a la conexión
   if(!OPEN){app.innerHTML=esq('Abriendo el Open…');
-    try{const m=await traeOpen();OPEN=m.crear({app,esc,expl,admin:esAdmin,img:qimg,aviso,sesion,entrar:()=>askName(false),inicio:()=>go(oposicion().inicio.slice(1)),enlace:invEnlace,equipo:()=>eqDato()?(eqDato().n===2?'Mi dúo':'Mi trío'):modDato()?.n===1?'Vas en Solo · Cambiar':'Elegir Solo, Dúos o Tríos',reglas:reglasOpen,
+    try{const m=await traeOpen();OPEN=m.crear({app,esc,expl,admin:esAdmin,img:qimg,aviso,sesion,entrar:()=>askName(false),inicio:()=>go(oposicion().inicio.slice(1)),enlace:()=>'https://mefollolaviga.es/open',equipo:()=>eqDato()?(eqDato().n===2?'Mi dúo':'Mi trío'):modDato()?.n===1?'Vas en Solo · Cambiar':'Elegir Solo, Dúos o Tríos',reglas:reglasOpen,
       api:(r,d)=>servidorApi('/open'+r,d,'El Open no responde ahora.'),
       publico:async()=>{let r;try{r=await apiFetch('/open',{cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'El Open no responde ahora.');return j},
       leer:k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}},guardar:(k,x)=>lsSet(k,x?JSON.stringify(x):'')})}
     catch(e){if(location.hash==='#open'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir el Open.</p><button type="button" class="go" id="opOtra">Volver a intentarlo</button>';document.getElementById('opOtra').onclick=openPantalla}return}}
-  if(sesion()&&Date.now()<invFin&&!invDato())traeInv().catch(()=>{});   // lo que se comparta desde el Open también cuenta para el premio
   if(location.hash==='#open')OPEN.abrir()}
 // ===== Cómo juega cada uno el Open (Pedro, 25/12): solo, en dúo o en trío. Pantalla en equipo-pantalla.js; servidor en servidor/src/equipos.js. =====
 let EQ=null,eqVa=null;const eqLee=k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}},eqDato=()=>{const d=eqLee('eq');return d&&d.pid===PIDT()?{...d,n:d.n||3}:null};
@@ -2801,7 +2797,7 @@ addEventListener('pointerover',e=>{if(e.target.closest?.('a[href="#equipo"]'))tr
 // Lo que necesitan las pantallas de equipos y de rachas. ruta: la suya en el servidor; también, la de la página que se comparte (?letra=CÓDIGO).
 const haySesion=()=>!!(NAME&&lsGet('key')),deEvento=(ruta,letra,falla)=>({app,esc,aviso,confirmar,sesion:haySesion,entrar:()=>askName(false),pid:()=>PID,leer:eqLee,guardar:(k,x)=>lsSet(k,x?JSON.stringify(x):''),fotos:()=>fotos(undefined,!FOTOS.t),
   cara:(id,n)=>({f:id===PID&&lsGet('foto')||FOTOS.p[id]||'',ini:String(n||'?').trim().slice(0,1).toUpperCase()}),
-  enlace:c=>{const i=Date.now()<invFin&&invDato()?.codigo;return `https://mefollolaviga.es${ruta}?${letra}=${c}${i?'&i='+i:''}`},
+  enlace:c=>`https://mefollolaviga.es${ruta}?${letra}=${c}`,
   api:async(r,d,via)=>{for(let i=0;i<40&&!FS?.bound;i++)await new Promise(z=>setTimeout(z,500));return servidorApi(ruta+r,d,falla,via)},
   publico:async r=>{let x;try{x=await apiFetch(ruta+r,{cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}const j=await x.json().catch(()=>({}));if(!x.ok)throw Object.assign(new Error(j.error||falla),{estado:x.status});return j}});
 async function equipoPantalla(){run=null;homeBtn.hidden=true;
@@ -2810,7 +2806,6 @@ async function equipoPantalla(){run=null;homeBtn.hidden=true;
       // Lo que avisa al resto del equipo pasa por la función de Firebase, que manda los avisos al móvil. Si no contesta o no la hay (la web de reserva), va directo al servidor: se junta igual y se ve al abrir la web.
       api:(r,d)=>/^\/(buscar|unirse|salir)$/.test(r)?e.api(r,d,'/api').catch(x=>{if(x.estado<500&&x.message!==falla)throw x;return e.api(r,d)}):e.api(r,d)})}
     catch(e){if(location.hash==='#equipo'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir el equipo.</p><button type="button" class="go" id="eqOtra">Volver a intentarlo</button>';document.getElementById('eqOtra').onclick=equipoPantalla}return}}
-  if(haySesion()&&Date.now()<invFin&&!invDato())traeInv().catch(()=>{});   // quien entre por el enlace del equipo también cuenta en «Invita y gana»
   if(location.hash==='#equipo')EQ.abrir()}
 const modDato=()=>{const d=eqLee('mod');return d&&d.pid===PIDT()?d:null};   // PIDT: al entrar aún no hay PID, y la moneda llegaba tarde y lo subía todo (Pedro, 30/12)
 // El círculo de la pantalla del equipo, en pequeño: entero, en dos mitades o en tres porciones. La primera cara es la de quien mira, si tiene foto.
@@ -2889,7 +2884,6 @@ async function rachaPantalla(){run=null;homeBtn.hidden=true;
       // El toque pasa por la función de Firebase, que manda el aviso al móvil; si no contesta, va directo al servidor y se ve al abrir la web.
       api:(r,d)=>r==='/toque'?h.api(r,d,'/api').catch(()=>h.api(r,d)):h.api(r,d)})}
     catch(e){if(location.hash==='#racha'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir la racha.</p><button type="button" class="go" id="rdOtra">Volver a intentarlo</button>';document.getElementById('rdOtra').onclick=rachaPantalla}return}}
-  if(haySesion()&&Date.now()<invFin&&!invDato())traeInv().catch(()=>{});
   if(location.hash==='#racha')RD.abrir()}
 // En Hoy, donde estaba el regalo (Pedro, 25/12, 17:41): la llama con las dos medias caras y los días. Con varias, la que más prisa tiene. Lo del día solo vale si es de hoy.
 function rachaIcono(){return '';/* fuera de Hoy mientras se arregla (Pedro, 25/12, 18:11) */if(OPOID!=='madrid'||!haySesion())return '';const d=rdDato(),hoy=madrid().key,v=d?.hoy===hoy,he=heHecho(),desc=dow(hoy)===0||!hasDay(hoy);
@@ -2914,11 +2908,9 @@ function openLinea(k){const f=Dia.proximoOpen(k),a=Dia.sabadoOpen(k),d=(Dia.pars
   let ap=false;try{const D=JSON.parse(lsGet('opnD'));ap=d>0&&t[0]===OG&&D.apuntado&&D.fecha===f}catch(e){}
   if(ap)t[1]='<span class="si">Apuntado</span><br>'+t[1].replace('Sábado ','');
   return `<a class="cambios" href="#open"><b>${t[0]}</b><small>${t[1]}</small>${escena('open')}</a>`}
-// Invitaciones (Pedro, 23/12): quien traiga a más gente antes del primer Open gana un mes gratis. Cuenta y decide el servidor (servidor/src/invitar.js).
-// Quien llega con el enlace de alguien (?i=CÓDIGO) lo lleva apuntado hasta que crea su cuenta; quien ya tenía cuenta no cuenta.
 // Con ?c=, el equipo al que le invitan, y con ?r=, la racha: espera a que entre en él, con o sin cuenta.
 let CANAL='';
-try{const u=new URLSearchParams(location.search),i=u.get('i'),c=u.get('c'),r=u.get('r'),de=u.get('de');if(i!=null||c!=null||r!=null||de!=null){CANAL=de==null?'invita':/^[a-z]{2,8}\d{0,2}$/.test(de)?de:'otro';if(/^[A-Z2-9]{7}$/.test(c))lsSet('eq-c',JSON.stringify({c}));if(/^[A-Z2-9]{7}$/.test(r))lsSet('rd-c',JSON.stringify({c:r}));if(/^[A-Z2-9]{7}$/.test(i)&&!lsGet('key'))lsSet('inv',i);window.history.replaceState(window.history.state,'',location.pathname+location.hash)}}catch(e){}
+try{const u=new URLSearchParams(location.search),i=u.get('i'),c=u.get('c'),r=u.get('r'),de=u.get('de');if(i!=null||c!=null||r!=null||de!=null){CANAL=de==null?'invita':/^[a-z]{2,8}\d{0,2}$/.test(de)?de:'otro';if(/^[A-Z2-9]{7}$/.test(c))lsSet('eq-c',JSON.stringify({c}));if(/^[A-Z2-9]{7}$/.test(r))lsSet('rd-c',JSON.stringify({c:r}));window.history.replaceState(window.history.state,'',location.pathname+location.hash)}}catch(e){}
 // De qué canal llega la gente nueva (?de=wa, ig, ac3…) y hasta dónde sigue: llega, responde, crea la cuenta y vuelve a los 7-13 días (Pedro, 25/12). Al servidor
 // solo va un recuento, sin quién (servidor/src/canales.js). Quien ya tenía cuenta, o ya había respondido aquí antes de esto, no cuenta.
 // shortcut: se cuenta por navegador; quien pase de Instagram a Chrome cuenta dos veces al llegar. Si pesa, contar solo desde la cuenta.
@@ -2930,35 +2922,7 @@ async function canal(paso){let c=canalD();if(!c)return;if(paso&&!c.p.includes(pa
     c=canalD();c.ok.push(x);lsSet('canal',JSON.stringify(c))}}finally{canal.va=false}}
 setTimeout(()=>{const c=canalD(),hoy=madrid().key;if(!c&&nuevoAqui()&&!Object.keys(S.daily).length&&!lsGet('bcm-inv'))lsSet('canal',JSON.stringify({de:CANAL||'directo',dia:hoy,p:['llega'],ok:[]}));
   const n=c&&(parse(hoy)-parse(c.dia))/864e5;canal(n>=7&&n<14?'vuelve':'')});
-const invFin=Date.parse(Dia.PRIMER_OPEN+'T10:00:00+01:00'),invHay=()=>OPOID==='madrid'&&Date.now()<invFin+7*864e5;   // cerrado, una semana más con el resultado
-const invDato=()=>{try{const d=JSON.parse(lsGet('inv-d'));return d&&d.pid===PID?d:null}catch(e){return null}};
-const invEnlace=()=>{const d=Date.now()<invFin&&invDato();return 'https://mefollolaviga.es/open'+(d?'?i='+d.codigo:'')};
-const traeInv=async()=>{const d={...await servidorApi('/invitar',null,'Las invitaciones no responden ahora.'),pid:PID,t:Date.now()};lsSet('inv-d',JSON.stringify(d));return d};
-// Al estrenar la cuenta, y al volver a abrir la web si no llegó: solo se olvida cuando el servidor contesta.
-async function mandaInv(){const [p,codigo]=lsGet('inv-va').split('|');if(!codigo||p!==PID)return;for(let i=0;i<40&&!FS?.bound;i++)await new Promise(r=>setTimeout(r,500));
-  try{await servidorApi('/invitar',{codigo},'No se ha podido apuntar la invitación.')}catch(e){if(e.estado!==400&&e.estado!==409)return}lsSet('inv-va','')}   // solo 400 y 409 son un no; una sesión caducada (401) o un perfil sin comprobar (403) se reintentan al volver a abrir
-// Palabra a palabra, para que viaje hasta el título de la hoja aunque allí ocupe dos líneas (viaje.js).
-const invTit=()=>(Date.now()<invFin?'Invita y gana un mes gratis':'Invitaciones cerradas').split(' ').map((p,i)=>`<span data-viaja="i${i}">${p}</span>`).join(' ');
-const invPuesto=d=>`${d.n} ${d.n===1?'invitado':'invitados'} · ${Date.now()<invFin?'vas':'quedaste'} ${d.puesto}.º`;
-// Está en Perfil: el regalo que tenía en Hoy dejó su sitio a la racha compartida (Pedro, 25/12, 17:41). Al cerrarse, sigue una semana para quien participó.
-const invHayEnPerfil=()=>invHay()&&(Date.now()<invFin||!!invDato()?.puesto),invValor=()=>{const d=invDato();return d?.puesto?invPuesto(d):''};
-function pintaInv(){const b=document.querySelector('#pfInv .pf-v');if(b)b.textContent=invValor()}
 const comparte=async d=>{try{if(navigator.share)return await navigator.share(d);await navigator.clipboard.writeText(d.url);aviso('Enlace copiado',true)}catch(e){if(e?.name!=='AbortError')aviso('No se ha podido compartir')}};
-function invitar(){const va=Date.now()<invFin;hoja('Invita y gana un mes gratis',(el,dlg)=>{
-  const pinta=(d,falla)=>{el.innerHTML=`<h3 class="inv-t">${invTit()}</h3>
-    <p class="inv-p">${va?'Quien traiga a más gente antes del Open del 30 de enero gana <b>un mes de Test y Tarjetas</b>. Si ya estás suscrito, te regalamos el siguiente.':'El administrador revisa las cuentas y avisa a quien ha ganado.'}</p>
-    <div class="inv-n"><div><b>${d?d.n:'–'}</b><span>${d?.n===1?'invitado':'invitados'}</span></div><div><b>${d?.puesto?d.puesto+'.º':'–'}</b><span>tu puesto</span></div></div>
-    ${falla?`<p class="sus-nota" role="alert">${esc(falla)}</p>`:d?.esperan&&va?`<p class="sus-nota">${d.esperan===1?'1 persona más ha creado su cuenta. Contará':d.esperan+' personas más han creado su cuenta. Contarán'} al responder ${d.esperan===1?'su':'cada una su'} primera pregunta.</p>`:''}
-    ${va?`<button type="button" class="sus-va" id="invVa"${d?'':' disabled'}>Compartir mi enlace</button>`:''}
-    <details class="inv-b"><summary>Cómo funciona</summary><ul><li>Cuenta quien entra con tu enlace, crea una cuenta nueva con Google y responde al menos una pregunta del día.</li><li>Hasta el sábado 30 de enero a las 10:00.</li><li>Gana una sola persona. Si hay empate, quien llegó antes a esa cifra.</li><li>Las cuentas repetidas o inventadas no cuentan. Se revisan antes de dar el premio.</li><li>El mes es de Test y Tarjetas; si ya pagas un plan, el siguiente mes de tu plan sale gratis. No se cambia por dinero.</li><li>Participar es gratis y no hace falta contratar nada. Para ganar hay que ser mayor de edad.</li></ul></details>
-    ${esAdmin()?'<button type="button" class="hoy-s" id="invVe">Ver quién ha traído a quién</button>':''}`;
-    const v=el.querySelector('#invVa');if(v)v.onclick=async()=>{const url=invEnlace(),text='Preguntas de bombero cada día y un Open gratis el 30 de enero. Entra con mi enlace:';
-      comparte({title:'En plaza',text,url})};
-    const l=el.querySelector('#invVe');if(l)l.onclick=async()=>{l.disabled=true;try{const {lista}=await servidorApi('/invitar/lista',null,'Las invitaciones no responden ahora.');
-      l.outerHTML=lista.length?lista.map(g=>`<details class="inv-b"><summary>${esc(g.nombre)} · ${g.n}</summary><ul>${g.gente.map(x=>`<li>${esc(x.nombre)}: ${x.resp} ${x.resp===1?'respuesta':'respuestas'}${x.cuenta?'':' (no cuenta)'}</li>`).join('')}</ul></details>`).join(''):'<p class="sus-nota">Nadie ha traído a nadie todavía.</p>'}catch(e){aviso(e.message);l.disabled=false}};
-    llegaViaje(el,el.querySelectorAll(':scope>:not(.inv-t)'))};
-  dlg.classList.add('viaja');setTimeout(()=>dlg.classList.remove('viaja'),400);
-  pinta(invDato());traeInv().then(d=>dlg.isConnected&&pinta(d),e=>dlg.isConnected&&pinta(invDato(),e.message))},()=>{pintaInv()})}
 // Mazos de la plataforma (monkey/plataforma.js y servidor/src/mazos.js).
 window.MonkeyMazos=(ruta,datos)=>servidorApi('/mazos'+ruta,datos,'Los mazos no responden ahora.');
 window.MonkeyNube=(ruta,datos)=>servidorApi('/monkey'+ruta,datos,'La nube de Monkey no responde ahora.');   // sincronización de Monkey en Cloudflare (18/12)
@@ -3772,7 +3736,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
     else r=cn?await CUENTA.cambiarNombre(name,pin):change?await CUENTA.cambiarPin(pin):await entraEnSuyo(()=>CUENTA.entrar(name,pin));
     nb.disabled=false;nb.classList.remove('va');
     if(r){if(dia){S=mio;lsSet('inv-dia','')}return err(r)}if(gn&&!pin){resetMonkey();lsSet('estreno',PID);if(lsGet('bcm-inv'))lsSet('bcm-estreno',PID);await Promise.race([estrenoDia().then(estrenoBcm),new Promise(z=>setTimeout(z,4000))])}   // antes de pintar, para que la primera ya sea la suya
-    if(gn&&!pin&&lsGet('inv')){lsSet('inv-va',PID+'|'+lsGet('inv'));mandaInv()}lsSet('inv','');if(gn&&!pin)canal('cuenta');go(change&&!gn?'perfil':vuelveA()||oposicion().inicio.slice(1));render()};
+    if(gn&&!pin)canal('cuenta');go(change&&!gn?'perfil':vuelveA()||oposicion().inicio.slice(1));render()};
 }
 let lastPend=null,lastHora=null;
 // Al cambiar la hora se vuelven a pedir al servidor el calendario y las preguntas (por si el calendario ha cambiado)

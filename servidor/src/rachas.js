@@ -3,8 +3,7 @@
 // GET /racha?yo= → {rachas} · GET /racha/ver?c=CÓDIGO: quién invita, también sin cuenta · POST /racha/crear · /unirse {c} · /dejar {c} · /toque {c}
 // El aviso al móvil del toque lo manda functions/index.js, por donde pasa la petición: aquí solo se dice a quién (`aviso`).
 import '../../dia.js';
-import { Fallo, quien } from './persona.js';
-import { nuevoCodigo } from './invitar.js';
+import { Fallo, quien, nuevoCodigo } from './persona.js';
 const Dia = globalThis.Dia, codigoOk = c => /^[A-Z2-9]{7}$/.test(c || '');
 export const MAXIMO = 5;
 const nombre = p => `COALESCE((SELECT nombre FROM com_gente WHERE pid = ${p} ORDER BY t DESC LIMIT 1), 'Sin nombre')`;
