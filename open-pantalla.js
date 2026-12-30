@@ -3,6 +3,9 @@
 // Las respuestas se guardan en este navegador en cada toque y en el servidor cada 2 minutos; si se acaba el tiempo, se entrega solo.
 const L='ABC',ic=(d,w=24)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IZ=ic('<path d="m15 5-7 7 7 7"/>'),DE=ic('<path d="m9 5 7 7-7 7"/>'),X=ic('<path d="M6 6l12 12M18 6 6 18"/>'),MP=ic('<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',20),SH=ic('<path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',21);
+const BA=ic('<path d="M6 21V4M6 4h11l-2.500 4L17 12H6"/>',20);
+// La impugnable (Pedro, 30/12/2026): en cada Open, una de las 90 está mal a propósito. Se avisa antes, sin decir cuál; al entregar se señala, y a las 21:00 se ve cuál era. No cuenta.
+const AVISO='Una de las 90 primeras preguntas está mal hecha a propósito y no cuenta para la nota. Al terminar te preguntaremos cuál es.';
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],mes=f=>MESES[f.slice(5,7)-1];
 const nota=x=>x.toFixed(2).replace('.',','),mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`,dd=n=>String(n).padStart(2,'0');
 export const ENLACE='https://mefollolaviga.es/open';
@@ -36,7 +39,7 @@ export function crear(h){
       <h2 class="opn-t"><span data-viaja="o1">Open</span><span data-viaja="o2">Gratis</span></h2><p class="opn-s">Con los temas nuevos</p>
       <p class="opn-f"><span data-viaja="o3">Sábado ${dia} de ${mes(f)}</span></p><p class="opn-h">${D.estado==='abierto'?'Abierto hasta las 20:00':'De 10:00 a 20:00'}</p>
       ${D.estado==='antes'?`<div class="opn-cd" role="timer" aria-label="Falta para que empiece" id="opCd"></div>`:''}
-      <div class="opn-pie"><p class="opn-l">95 preguntas · ${D.minutos} minutos · fallo −0,33</p>${accion}${h.admin?.()?`<button type="button" class="opn-n opn-ve" id="opVe">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'} · ver quiénes</button>`:`<p class="opn-n">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'}</p>`}
+      <div class="opn-pie">${D.impugnable&&D.estado!=='cerrado'&&!i?.entregado?`<p class="opn-im">${BA}<span>${AVISO}</span></p>`:''}<p class="opn-l">95 preguntas · ${D.minutos} minutos · fallo −0,33</p>${accion}${h.admin?.()?`<button type="button" class="opn-n opn-ve" id="opVe">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'} · ver quiénes</button>`:`<p class="opn-n">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'}</p>`}
       ${h.equipo?.()?`<a class="opn-a" href="#equipo">${h.equipo()}</a>`:''}
       ${D.anterior&&D.estado==='antes'&&h.sesion()?`<button type="button" class="opn-a" id="opAnt">Resultados de ${mes(D.anterior)}</button>`:''}</div>`,'opn');
     llegaViaje(app,app.querySelectorAll('.opn>:not(.opn-t,.opn-f,.cruz)'));
@@ -54,16 +57,16 @@ export function crear(h){
     const hora=t=>new Date(t).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     const d=ventana(`<h2>Apuntados al Open del ${+D.fecha.slice(8)} de ${mes(D.fecha)}</h2><p>${r.lista.length} ${r.lista.length===1?'persona':'personas'}</p><ol class="opn-ap">${r.lista.map(x=>`<li><span>${esc(x.nombre)}</span><small>${x.entrego?'Entregado':x.empezo?'Haciéndolo':hora(x.t)}</small></li>`).join('')}</ol><button type="button" class="btn sec">Cerrar</button>`,'Apuntados');
     d.querySelector('.btn').onclick=()=>d.close()}
-  function confirma(b){const d=ventana(`<h2>¿Empiezas el Open?</h2><p>Tienes ${D.minutos} minutos desde ahora. El reloj no se para, aunque cierres la web. Solo se puede hacer una vez.</p><button type="button" class="btn">Empezar</button><button type="button" class="btn sec">Ahora no</button>`,'Empezar el Open'),[a,c]=d.querySelectorAll('.btn');
+  function confirma(b){const d=ventana(`<h2>¿Empiezas el Open?</h2><p>Tienes ${D.minutos} minutos desde ahora. El reloj no se para, aunque cierres la web. Solo se puede hacer una vez.</p>${D.impugnable?`<p>${AVISO}</p><p class="opn-im">${BA}<span>Si sospechas de alguna, márcala con la bandera y sigue: al final las verás juntas.</span></p>`:''}<button type="button" class="btn">Empezar</button><button type="button" class="btn sec">Ahora no</button>`,'Empezar el Open'),[a,c]=d.querySelectorAll('.btn');
     a.onclick=()=>{d.close();empieza(b)};c.onclick=()=>d.close()}
 
   // ----- Examen
   async function empieza(b){b.disabled=true;
     try{const r=await h.api('/empezar',{}),k='open-'+r.fecha,m=h.leer(k)||{};
-      R={...r,k,a:m.a||r.a||Array(r.preguntas.length).fill(null),ord:m.ord||r.preguntas.map(()=>[0,1,2].sort(()=>Math.random()-.5)),i:m.i||0};subido=JSON.stringify(r.a);
+      R={...r,k,a:m.a||r.a||Array(r.preguntas.length).fill(null),ord:m.ord||r.preguntas.map(()=>[0,1,2].sort(()=>Math.random()-.5)),i:m.i||0,s:m.s||[]};subido=JSON.stringify(r.a);
       vista='examen';clearInterval(reloj);reloj=setInterval(tic,500);pregunta()}
     catch(e){h.aviso(e.message);b.disabled=false}}
-  const guarda=()=>h.guardar(R.k,{a:R.a,ord:R.ord,i:R.i});
+  const guarda=()=>h.guardar(R.k,{a:R.a,ord:R.ord,i:R.i,s:R.s});
   // Cada 2 minutos y al salir, lo que haya cambiado va al servidor: si el móvil se apaga, cuenta lo guardado.
   async function sube(){const a=JSON.stringify(R.a);if(a===subido)return;try{await h.api('/guardar',{a:R.a});subido=a}catch(e){}}
   let ultima=0;function tic(){if(!R)return;const s=Math.max(0,Math.ceil((R.limite-Date.now())/1e3)),e=$('#opRj');if(e){e.textContent=mmss(s);e.classList.toggle('poco',s<300)}
@@ -71,36 +74,46 @@ export function crear(h){
   const hechas=()=>R.a.filter(x=>x!==null).length;
   function hoja(){return `<div class="tt-hj" style="--rm:48;--rd:32;--cd:3">${R.a.map((a,i)=>`<button type="button" data-i="${i}" ${i===R.i?'aria-current="true"':''} aria-label="Pregunta ${i+1}${a!==null?', contestada':''}${i>=90?', de reserva':''}"><b>${i+1}</b>${R.ord[i].map(o=>`<i class="${o===a?'m':''}"></i>`).join('')}</button>`).join('')}</div>`}
   function pregunta(){const i=R.i,q=R.preguntas[i],n=R.preguntas.length,a=R.a[i],ult=i===n-1;guarda();
-    raiz(`<div class="tt-q"><div class="tt-rt"><button type="button" id="opX" aria-label="Salir">${X}</button><b aria-label="Pregunta ${i+1} de ${n}">${i+1} <span>/ ${n}</span></b><div><time id="opRj" role="timer" aria-label="Tiempo que queda">${mmss(Math.max(0,Math.ceil((R.limite-Date.now())/1e3)))}</time></div></div><div class="tt-rp" aria-hidden="true"><i style="transform:scaleX(${hechas()/n})"></i></div>
+    raiz(`<div class="tt-q"><div class="tt-rt"><button type="button" id="opX" aria-label="Salir">${X}</button><b aria-label="Pregunta ${i+1} de ${n}">${i+1} <span>/ ${n}</span></b><div>${D.impugnable&&i<90?`<button type="button" id="opSo" class="opn-so" aria-pressed="${R.s.includes(i)}" aria-label="Me parece la que está mal" title="Me parece la que está mal">${BA}</button>`:''}<time id="opRj" role="timer" aria-label="Tiempo que queda">${mmss(Math.max(0,Math.ceil((R.limite-Date.now())/1e3)))}</time></div></div><div class="tt-rp" aria-hidden="true"><i style="transform:scaleX(${hechas()/n})"></i></div>
       ${i>=90?'<p class="opn-r">De reserva: solo cuenta si se anula alguna</p>':''}<div class="tt-en"><p class="enun">${esc(q.q)}</p></div>${h.img(q)}
       <div class="tt-op">${R.ord[i].map((o,k)=>`<button type="button" class="op${a===o?' sel':''}" data-o="${o}" aria-pressed="${a===o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}</span></button>`).join('')}</div>
       <div class="tt-rn${ult?' fin':''}"><button type="button" id="opAn" aria-label="Anterior" ${i?'':'disabled'}>${IZ}<span>Anterior</span></button><button type="button" class="ma" id="opMa">${MP}${hechas()} de ${n}</button><button type="button" id="opSi" class="sg${ult||a!==null?' si':''}">${ult?'Entregar':`<span>Siguiente</span>${DE}`}</button></div></div>
       <aside class="tt-pl" aria-label="Preguntas">${hoja()}<button type="button" class="btn sec" id="opFin">Entregar</button></aside>`,'re');
     scrollTo(0,0);app.querySelectorAll('.tt-op .op').forEach(b=>b.onclick=()=>{const o=+b.dataset.o;R.a[i]=R.a[i]===o?null:o;pregunta();$(`[data-o="${o}"]`)?.focus({preventScroll:true})});
-    $('#opAn').onclick=()=>ir(i-1);$('#opSi').onclick=()=>ult?pideEntrega():ir(i+1);$('#opMa').onclick=mapa;$('#opX').onclick=salir;$('#opFin').onclick=pideEntrega;app.querySelectorAll('.tt-pl .tt-hj button').forEach(b=>b.onclick=()=>ir(+b.dataset.i))}
+    $('#opAn').onclick=()=>ir(i-1);$('#opSi').onclick=()=>ult?pideEntrega():ir(i+1);$('#opMa').onclick=mapa;$('#opX').onclick=salir;const so=$('#opSo');if(so)so.onclick=()=>{R.s=R.s.includes(i)?R.s.filter(x=>x!==i):[...R.s,i];so.setAttribute('aria-pressed',R.s.includes(i));guarda()};$('#opFin').onclick=pideEntrega;app.querySelectorAll('.tt-pl .tt-hj button').forEach(b=>b.onclick=()=>ir(+b.dataset.i))}
   function ir(i){if(i<0||i>=R.preguntas.length)return;R.i=i;pregunta()}
   function mapa(){const d=ventana(hoja()+'<button type="button" class="btn sec">Entregar</button>','Preguntas');d.querySelectorAll('.tt-hj button').forEach(b=>b.onclick=()=>{d.close();ir(+b.dataset.i)});d.querySelector('[aria-current]')?.scrollIntoView({block:'center'});d.querySelector('.btn').onclick=()=>{d.close();pideEntrega()}}
   function pideEntrega(){const f=R.a.slice(0,90).filter(x=>x===null).length,d=ventana(`<h2>¿Entregas el Open?</h2><p>${f?`${f===1?'Queda 1 pregunta':`Quedan ${f} preguntas`} sin responder. `:''}Después ya no se puede cambiar.</p><button type="button" class="btn">Entregar</button><button type="button" class="btn sec">Seguir</button>`,'Entregar'),[a,b]=d.querySelectorAll('.btn');
     a.onclick=()=>{d.close();entrega()};b.onclick=()=>d.close()}
   function salir(){const d=ventana(`<h2>¿Quieres salir?</h2><p>El reloj sigue corriendo. Puedes volver y seguir mientras te quede tiempo.</p><button type="button" class="btn">Seguir</button><button type="button" class="btn sec">Salir</button>`,'Salir'),[a,b]=d.querySelectorAll('.btn');a.onclick=()=>d.close();b.onclick=()=>{d.close();deja();portada()}}
   async function entrega(solo){if(entrega.va||!R)return;entrega.va=1;clearInterval(reloj);reloj=0;document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove());
-    try{await h.api('/guardar',{a:R.a,entregar:true});const min=Math.max(1,Math.round((Date.now()-R.inicio)/6e4));h.guardar(R.k,null);R=null;vista='fin';
-      raiz(`<h2 class="opn-f">Entregado</h2><p class="opn-h">${solo?'Se ha acabado el tiempo.':`Has tardado ${min} ${min===1?'minuto':'minutos'}.`}</p><p class="opn-m">El ranking sale a las 21:00, cuando hayan acabado todos.</p><button type="button" class="btn sec opn-b" id="opVu">Volver</button>`,'opn');$('#opVu').onclick=portada}
+    try{await h.api('/guardar',{a:R.a,entregar:true});const min=Math.max(1,Math.round((Date.now()-R.inicio)/6e4));h.guardar(R.k,null);const ex=R;R=null;vista='fin';const fin=()=>{
+      raiz(`<h2 class="opn-f">Entregado</h2><p class="opn-h">${solo?'Se ha acabado el tiempo.':`Has tardado ${min} ${min===1?'minuto':'minutos'}.`}</p><p class="opn-m">El ranking sale a las 21:00, cuando hayan acabado todos.</p><button type="button" class="btn sec opn-b" id="opVu">Volver</button>`,'opn');$('#opVu').onclick=portada};D?.impugnable?senala(ex,fin):fin()}
     catch(e){h.aviso(e.message);if(R&&Date.now()<R.limite){reloj=setInterval(tic,500);pregunta()}else{vista='fin';raiz(`<p class="opn-m" role="alert">${esc(e.message)}</p><button type="button" class="btn opn-b" id="opOt">Volver a intentarlo</button>`,'opn');$('#opOt').onclick=()=>entrega(solo)}}
     finally{entrega.va=0}}
+
+  // Cuál estaba mal: las marcadas durante el examen salen delante. El examen ya está entregado, así que saltárselo o cerrar no pierde nada.
+  function senala(ex,fin){let k=ex.s.length===1?ex.s[0]:null;scrollTo(0,0);
+    raiz(`<h2 class="opn-f">Entregado</h2><p class="opn-se">¿Cuál era la que estaba mal?</p>${ex.s.length?`<div class="opn-ms"><span>Las que marcaste</span>${ex.s.map(i=>`<button type="button" data-k="${i}">${i+1}</button>`).join('')}</div>`:''}
+      <div class="opn-nu" role="group" aria-label="Número de la pregunta">${Array.from({length:90},(_,i)=>`<button type="button" data-k="${i}">${i+1}</button>`).join('')}</div>
+      <form class="opn-el"><div></div><button type="submit" class="btn opn-b" id="opSe" disabled>Elige una</button><button type="button" class="opn-a" id="opNo">No la he encontrado</button></form>`,'opn');
+    const pinta=()=>{app.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===k));if(k===null)return;const q=ex.preguntas[k],v=$('#opPq')?.value||'';$('.opn-el>div').innerHTML=`<p class="opn-eq"><b>${k+1}</b>${esc(q.q)}</p><ol>${ex.ord[k].map(o=>`<li>${esc(q.o[o])}</li>`).join('')}</ol><label for="opPq">¿Qué le pasa? <small>Puedes dejarlo vacío</small></label><input id="opPq" maxlength="140" autocomplete="off" value="${esc(v)}">`;const b=$('#opSe');b.disabled=false;b.textContent=`Es la ${k+1}`};
+    app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{k=+b.dataset.k;pinta();$('.opn-el').scrollIntoView({block:'nearest',behavior:'smooth'})});pinta();$('#opNo').onclick=fin;
+    $('.opn-el').onsubmit=async e=>{e.preventDefault();const b=$('#opSe');b.disabled=true;try{await h.api('/senalar',{i:k,por:$('#opPq').value.trim()});fin();$('.opn-h').insertAdjacentHTML('afterend',`<p class="opn-h">Has señalado la ${k+1}.</p>`)}catch(x){h.aviso(x.message);b.disabled=false}}}
 
   // ----- Ranking y repaso
   // Tres clasificaciones (Pedro, 25/12): Solo, donde están todos, y dúos y tríos aparte. Se abre por la del equipo, si se fue en uno.
   async function ranking(f){vista='ranking';clearInterval(reloj);let r;try{r=await h.api(`/ranking?fecha=${f}${h.admin?.()?'&jefe':''}`)}catch(e){if(!aqui())return;if($('.opn'))h.aviso(e.message);else falla(e,()=>ranking(f));return}if(!aqui())return;
-    const E=r.equipos||{},T={1:r,2:E[2],3:E[3]};tabla(E[3]?.yo?3:E[2]?.yo?2:1);
-    function tabla(n){const {yo:y,lista,total}=T[n]||{lista:[],total:0},fila=x=>`<li class="${y&&x.p===y.p?'yo':''}"><b>${x.p}</b><span>${esc(x.nombre)}${x.mismos?`<small>${x.mismos} ${x.mismos===1?'fallo calcado':'fallos calcados'}</small>`:''}</span><em>${nota(x.nota)}</em></li>`;
+    const I=r.impugnable,E=r.equipos||{},T={1:r,2:E[2],3:E[3]};tabla(E[3]?.yo?3:E[2]?.yo?2:1);
+    function tabla(n){const {yo:y,lista,total}=T[n]||{lista:[],total:0},fila=x=>`<li class="${y&&x.p===y.p?'yo':''}"><b>${x.p}</b><span>${esc(x.nombre)}${x.mismos?`<small>${x.mismos} ${x.mismos===1?'fallo calcado':'fallos calcados'}</small>`:''}</span>${x.caza?`<i role="img" aria-label="Encontró la que estaba mal" title="Encontró la que estaba mal">${BA}</i>`:''}<em>${nota(x.nota)}</em></li>`;
     raiz(`<button type="button" class="opn-sh" id="opSh">${SH}<span>Compartir</span></button><p class="opn-s">Open de ${mes(f)}</p>
       <div class="opn-tb">${['Solo','Dúos','Tríos'].map((t,i)=>`<button type="button" data-n="${i+1}" aria-pressed="${n===i+1}">${t}</button>`).join('')}</div>
       ${y?`<b class="opn-p" aria-label="Puesto ${y.p}">${y.p}</b><p class="opn-h">de ${total} · nota ${nota(y.nota)}</p><dl class="opn-ok"><div><dt>Aciertos</dt><dd>${y.ok}</dd></div><div><dt>Fallos</dt><dd>${y.ko}</dd></div><div><dt>En blanco</dt><dd>${y.bl}</dd></div></dl>`:`<p class="opn-m">${n===1?`No hiciste este Open. Se presentaron ${total}.`:total?`No fuiste en ${n===2?'dúo':'trío'}. Se ${total===1?'presentó 1':`presentaron ${total}`}.`:`No se presentó ningún ${n===2?'dúo':'trío'}.`}</p>`}
       ${y?.voto?`<div class="opn-vt">${y.voto.map((v,i)=>`<div><b>${v}</b><span>${(n===3?['te salvó el equipo','salvó tu voto','acertabas y no valió']:['sabíais los dos','sabías solo tú','sabía solo tu pareja'])[i]}</span></div>`).join('')}</div>`:''}
+      ${n===1&&I?`<div class="opn-la"><p><b>La que estaba mal era la ${I.i+1}</b><span class="opn-qb">${BA}<span>${I.n?`La ${I.n===1?'encontró 1':`encontraron ${I.n}`} de ${total}.`:'No la encontró nadie.'} ${I.yo===I.i?'Tú también.':I.yo==null?'':`Tú señalaste la ${I.yo+1}.`}</span></span></p><button type="button" class="btn sec" id="opPo">Ver por qué</button></div>`:''}
       <ol class="opn-ls${n>1?' eqs':''}">${lista.map(fila).join('')}${y&&y.p>10?`<li class="hueco" aria-hidden="true">…</li>${fila(y)}`:''}</ol>
       ${n===1?y&&(y.ko||y.bl)?`<button type="button" class="btn sec opn-b" id="opRe">Repasar ${y.ko?`los ${y.ko} fallos`:'las de en blanco'}</button>`:'':`${y?'<button type="button" class="btn sec opn-b" id="opRe">Ver en qué no coincidisteis</button>':''}<button type="button" class="opn-a" id="opRg">Cómo funciona</button>`}`,'opn');
-    $('#opSh').onclick=comparte;app.querySelectorAll('.opn-tb button').forEach(b=>b.onclick=()=>{tabla(+b.dataset.n);$('.opn-tb [aria-pressed=true]').focus({preventScroll:true})});const g=$('#opRg');if(g)g.onclick=h.reglas;
+    $('#opSh').onclick=comparte;app.querySelectorAll('.opn-tb button').forEach(b=>b.onclick=()=>{tabla(+b.dataset.n);$('.opn-tb [aria-pressed=true]').focus({preventScroll:true})});const po=$('#opPo');if(po)po.onclick=()=>{const d=ventana(`<div class="opn-el"><p class="opn-eq"><b>${I.i+1}</b>${esc(I.q)}</p><ol>${I.o.map(o=>`<li>${esc(o)}</li>`).join('')}</ol></div><p class="opn-pq">${esc(I.porque)}</p><p>Anulada para todos: cuenta la 91.</p><button type="button" class="btn sec">Cerrar</button>`,'La que estaba mal');d.querySelector('.btn').onclick=()=>d.close()};const g=$('#opRg');if(g)g.onclick=h.reglas;
     const b=$('#opRe');if(b)b.onclick=async()=>{b.disabled=true;try{repaso(await h.api(`/ranking?fecha=${f}&repaso=1`),f,n>1)}catch(e){h.aviso(e.message);b.disabled=false}}}}
   // Con equipo: las preguntas en las que no marcaron todos lo mismo, quién marcó cada una y qué valió.
   function repaso(r,f,eq){const G=eq&&r.equipo?.gente,l=r.preguntas.map((_,i)=>i).filter(i=>i<90&&(G?G.some(x=>x.a[i]!==G[0].a[i]):r.a[i]!==r.preguntas[i].c));let k=0;
