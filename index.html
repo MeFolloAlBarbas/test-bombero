@@ -1075,6 +1075,12 @@ header .tabs a[href="#perfil"]:has(.aro)::before,header .tabs a[href="#perfil"][
 @media(prefers-reduced-motion:reduce){.kd-v,.aro svg .ll{animation:none;transition:none}.kz i.va{animation:none;visibility:hidden}}
 /* Pregunta de Hoy con un poco del estilo de Test (Pedro, 17/12, 23:38): enunciado más grande y fino, letra en círculo y botones en píldora */
 #app:has(#ops) .enun{font-weight:400;font-size:21px;line-height:1.4;letter-spacing:-.01em}@media(min-width:1000px){#app:has(#ops) .enun{font-size:25px;line-height:1.32}}
+/* Después de responder (Pedro, 30/12): la pregunta, pequeña y con lo que la decide marcado; lo que hay que aprender, grande y sin caja. También en Test al practicar. Las claves, en su color y sin subrayar: «en vez de tanto subrayar». */
+:root{--cv:#8f5700}:root[data-theme=dark]{--cv:#f3cf6a}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--cv:#f3cf6a}}
+#app#app .enun.breve{font-size:16px;line-height:1.45;letter-spacing:0;color:var(--mut);margin-bottom:12px}.enun b{font-weight:600;color:var(--cv)}
+#app :is(.tt-op,#ops).breve .op{min-height:0;padding:9px 12px;gap:9px;font-size:16px}#app :is(.tt-op,#ops).breve .op .ol{width:26px;height:26px;font-size:13px}#app .tt-op.breve{gap:7px}#app .opx[hidden]{display:none}
+.xp.breve{background:none;border-radius:0;overflow:visible}.xp.breve .rec{padding:0 0 12px;font-size:26px;line-height:1.24;font-weight:600;letter-spacing:-.012em}.xp.breve .rec.la{font-size:22px;line-height:1.3}.xp.breve summary{display:none}.xp.breve .cuer{padding:0 0 16px}.xp.breve .te{padding:0}
+@media(min-width:1000px){#app#app .enun.breve{font-size:18px;max-width:none}.xp.breve .rec{font-size:32px}.xp.breve .rec.la{font-size:26px}}
 #ops .op .ol{width:31px;height:31px;border-radius:50%;background:none;font:600 15px/1 var(--bt);color:var(--mut)}#ops .op.okc .ol{background:var(--okt);color:var(--okb)}#ops .op.koc .ol{background:var(--kot);color:var(--kob)}
 #app:has(#ops) #nav .btn{min-height:48px;padding:0 28px;border-radius:24px;font:500 17px var(--bt);text-transform:none;letter-spacing:0;box-shadow:none}#app:has(#ops) #nav .btn.sec{border:1px solid var(--line);color:var(--ink);font-size:16px}
 /* Ya respondida, «Siguiente» se queda a la vista abajo, como en Test. Medio segundo sin tocarse: sale donde estaba el dedo, y un segundo toque se saltaría la explicación */
@@ -2747,7 +2753,7 @@ async function miraTest(){const k=PID+madrid().key,antes=testSi(),K=opK(),copia=
 let TT_DE='',TT_AP='';   // la pantalla de Test que está puesta y el apartado al que se va desde la otra
 // La pantalla de Test de cada quien. También se crea sin abrirla, para mandar lo que se acabó sin conexión (cola.js).
 async function creaTest(clave,{bcm,psi,op,aqui}={}){const m=await traeTest();
-  return TESTS[clave]||=m.crear({app,esc,...(bcm&&{opo:op,ruta:aqui,otra:k=>{TT_AP=k;location.hash=k==='psi'?'#bcm/psico':'#bcm/test'}}),api:bcm?(ruta,datos)=>testApi(datos?ruta:ruta+'?opo='+op,datos&&{...datos,opo:op}):testApi,nota:notaBtn,expl,explCorta,tuError,duelo:()=>psi?null:DUELOS[dueloClave()],probada:mal=>{if(!bcm)lsSet('demo-fin',PIDT()+'|'+ +mal)},votos:pintaVotos,vibra:vib,img:qimg,desc:opDesc,tachada:c=>DESC.has(c),aviso,leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
+  return TESTS[clave]||=m.crear({app,esc,...(bcm&&{opo:op,ruta:aqui,otra:k=>{TT_AP=k;location.hash=k==='psi'?'#bcm/psico':'#bcm/test'}}),api:bcm?(ruta,datos)=>testApi(datos?ruta:ruta+'?opo='+op,datos&&{...datos,opo:op}):testApi,nota:notaBtn,expl,explCorta,claves,deslizar,tuError,duelo:()=>psi?null:DUELOS[dueloClave()],probada:mal=>{if(!bcm)lsSet('demo-fin',PIDT()+'|'+ +mal)},votos:pintaVotos,vibra:vib,img:qimg,desc:opDesc,tachada:c=>DESC.has(c),aviso,leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
         premia:(id,x,desde,p)=>{if(bcm)return bcmPon(p?.x,desde);if((S.test||{})[id])return;const antes=cartasHay()?miNivel():null;S.test={...S.test,[id]:x};save();if(desde)subeNivel(antes,desde);else paintTabs()},
         acceso:()=>testSi()&&!comoAlumno(),alumno:comoAlumno,dejaAlumno:()=>{try{localStorage.removeItem('mk-alumno')}catch(e){}resetMonkey();render()},pagar:abreSus,lateral:k=>{ponLateral();window.MkLateral(k)},
         sinAcceso:()=>{lsSet('test-si'+(bcm?'-bcm':''),'');syncHeader();if(location.hash===aqui){if(bcm||conTest())TEST.abrir(true);else{go('inicio');aviso('Ya no tienes acceso a Test')}}}})}
@@ -3298,8 +3304,8 @@ function bcmPregunta(h){const q=bcmQ(h),{hoy}=HB.d,inv=invitado(),van=Object.key
     b.classList.remove('va');if(HB.d?.hoy===hoy){HB.d.e[h]=x.e;HB.d.banco=HB.d.banco.map(z=>z.id===q.id?x.q:z);if(x.sem)HB.d.sem=x.sem;bcmGuarda()}
     if(!sigue())return;if(x.ya){aviso('Ya la respondiste en otro dispositivo');bcmPortada();return}
     const s=x.q,ok=o===s.c,salva=x.e.wa!=null;document.getElementById('cw')?.remove();if(!inv)app.querySelector('.qhead2').insertAdjacentHTML('beforeend',bcmBm(q.id));
-    app.querySelectorAll('#ops .op').forEach(z=>{const v=+z.dataset.o;if(v===s.c)paint(z,'ok');else if(v===o){paint(z,'ko');z.querySelector('.ot').insertAdjacentHTML('beforeend',tuError(s,o))}else z.style.setProperty('opacity','0.5','important')});pintaVotos(app.querySelectorAll('#ops .op'),s.votos);bcmPon(x.x,app.querySelector('#ops .okc'));
-    document.getElementById('after').innerHTML=`<p class="res" role="status" style="color:var(${o===null||salva?'--mut':ok?'--okt':'--kot'});margin-bottom:14px">${salva?'Escudo: 0 netas':o===null?'0 netas':ok?'+1 neta':'−0,33 netas'}</p>${explCorta(s,o)}`;
+    deslizar(()=>{app.querySelectorAll('#ops .op').forEach(z=>{const v=+z.dataset.o;if(v===s.c)paint(z,'ok');else if(v===o){paint(z,'ko');z.querySelector('.ot').insertAdjacentHTML('beforeend',tuError(s,o))}else z.style.setProperty('opacity','0.5','important')});pintaVotos(app.querySelectorAll('#ops .op'),s.votos);bcmPon(x.x,app.querySelector('#ops .okc'));
+    document.getElementById('after').innerHTML=`<p class="res" role="status" style="color:var(${o===null||salva?'--mut':ok?'--okt':'--kot'});margin-bottom:14px">${salva?'Escudo: 0 netas':o===null?'0 netas':ok?'+1 neta':'−0,33 netas'}</p>${explCorta(s,o,false,true)}`;encoge(s,o)});
     const P=bcmPend();nav.innerHTML=`<button class="btn">${P.length?'Siguiente pregunta':inv?'Ver resultado':'Continuar'}</button>`;nav.firstChild.onclick=()=>P.length?bcmPregunta(P[0]):bcmPortada()})}
 // Su desempate: la tarjeta de Hoy, si hay empate y está abierto, y la pantalla (desempate-bcm.js).
 const bcmFilas=async()=>{if(!RKB.d||Date.now()-RKB.t>=3000){const d=await testApi('/ranking?opo=bcm');RKB.d=d;RKB.t=Date.now();RKB.pid=PIDT()}return RKB.d.filas};
@@ -3413,9 +3419,17 @@ const tuError=(q,o)=>o!==q.c&&q.fallo?.[o]?`<span class="mia">${esc(q.fallo[o])}
 // q.oj: el «Ojo» que repite no sale: -1, lo dicen el truco o el temario (a quien solo abre un texto al día sí le sale); 0-2, si se marcó esa opción, que ya lo dice.
 // q.te = [artículo o página, si «Qué es» sobra, si es de la demo]. Quien paga abre el texto siempre: ahí ya están «Qué es» y la fuente. En la demo y hasta el 1 de enero, todos (TEXTO_LIMITE en servidor/src/test.js). Después, quien no paga solo abre uno al día: las conserva.
 const teIc=d=>comSvg(`<path d="${d}"/>`);
-function explCorta(q,o,abierta){if(Dia.sinSolucion(q))return SIN_SOL;
+// q.cv: lo que decide el enunciado, trozos exactos y en su orden (scripts/claves.py, en el repo de datos). Solo se marca después de responder.
+function claves(q){let p=0,h='';for(const c of q.cv||[]){const k=q.q.indexOf(c,p);if(k<0)continue;h+=esc(q.q.slice(p,k))+`<b>${esc(c)}</b>`;p=k+c.length}return h+esc(q.q.slice(p))}
+// Al responder, la pregunta se encoge y lo que hay que aprender crece (Pedro, 30/12): quedan la buena y la marcada. Lo que ya estaba se desliza a su sitio y lo nuevo entra detrás.
+const PIEZAS='.enun,.qimg,.op,.res,.tt-df,.xp';
+function deslizar(cambia){const mira=()=>new Map([...app.querySelectorAll(PIEZAS)].filter(e=>e.offsetParent).map(e=>[e.dataset.o??e.classList[0],e.getBoundingClientRect()])),A=mira();cambia();scrollTo(0,0);if(quieta())return;
+  const B=mira(),o={duration:420,easing:'cubic-bezier(.2,.9,.25,1)'};let n=0;for(const e of app.querySelectorAll(PIEZAS)){const k=e.dataset.o??e.classList[0],b=B.get(k),a=A.get(k);if(!b)continue;
+    if(!a)e.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{...o,delay:100+70*n++,fill:'backwards'});else if(Math.abs(a.top-b.top)>1)e.animate([{transform:`translateY(${a.top-b.top}px)`},{transform:'none'}],o)}}
+function encoge(q,o){const e=app.querySelector('.enun');e.innerHTML=claves(q);e.classList.add('breve');app.querySelector('#ops').classList.add('breve');for(const b of app.querySelectorAll('#ops .op'))if(+b.dataset.o!==q.c&&+b.dataset.o!==o)(b.closest('.opx')||b).hidden=true}
+function explCorta(q,o,abierta,enc){if(Dia.sinSolucion(q))return SIN_SOL;abierta||=enc;
   const te=invitado()&&!q.te?.[2]?null:q.te,sobra=te&&(te[2]||testSi()||madrid().key<'2027-01-02'),que=q.que&&!(sobra&&te[1])?`<h4>Qué es</h4>${q.que}`:'';
-  return `<div class="xp">${q.rec?`<p class="rec">${q.rec}</p>`:''}<details${abierta||!q.que||o!==q.c&&!tuError(q,o)?' open':''}><summary>${teIc('M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z')}Ver por qué${teIc('m6 9 6 6 6-6')}</summary><div class="cuer">${q.porque}${q.ojo&&!(q.oj===-1&&(sobra||!te))&&q.oj!==o?`<h4 class="oj">Ojo</h4>${q.ojo}`:''}${que}${sobra?'':`<p class="src">Fuente: ${esc(q.f)}</p>`}</div></details>${te?`<button type="button" class="te" data-te="${q.id}">${teIc('M12 6.500C10 5 7 4.500 3 4.500v13.500c4 0 7 .5 9 2 2-1.500 5-2 9-2V4.500c-4 0-7 .5-9 2zM12 6.500V20')}Ver en el temario<small>${esc(te[0])}</small>${teIc('m9 18 6-6-6-6')}</button>`:''}</div>`}
+  return `<div class="xp${enc?' breve':''}">${q.rec?`<p class="rec${q.rec.replace(/<[^>]+>/g,'').length>60?' la':''}">${q.rec}</p>`:''}<details${abierta||!q.que||o!==q.c&&!tuError(q,o)?' open':''}><summary>${teIc('M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z')}Ver por qué${teIc('m6 9 6 6 6-6')}</summary><div class="cuer">${q.porque}${q.ojo&&!(q.oj===-1&&(sobra||!te))&&q.oj!==o?`<h4 class="oj">Ojo</h4>${q.ojo}`:''}${que}${sobra?'':`<p class="src">Fuente: ${esc(q.f)}</p>`}</div></details>${te?`<button type="button" class="te" data-te="${q.id}">${teIc('M12 6.500C10 5 7 4.500 3 4.500v13.500c4 0 7 .5 9 2 2-1.500 5-2 9-2V4.500c-4 0-7 .5-9 2zM12 6.500V20')}Ver en el temario<small>${esc(te[0])}</small>${teIc('m9 18 6-6-6-6')}</button>`:''}</div>`}
 // Gastado el del día: se lee la frase que contesta y lo demás sale borroso. Lo borroso es relleno: el servidor no manda el párrafo.
 const BORROSO=['Aquí va el resto del párrafo, con lo que hay que saber antes de llegar a la frase que contesta la pregunta y en qué casos se aplica.','Y aquí sigue el texto, con lo que viene después y ayuda a entenderlo del todo.'].map(t=>`<p class="bo" aria-hidden="true">${t}</p>`);
 function hojaGastado([t,ep,de,x]){
@@ -3689,7 +3703,7 @@ async function answer(o){
     if((S.daily[k]||{})[h]){go('dia-'+k);return}
     const bs=app.querySelectorAll('#ops .op,#blank');r.va=true;bs.forEach(b=>b.disabled=true);
     const toc=app.querySelector(o===null?'#blank':`#ops .op[data-o="${o}"]`);toc?.classList.add('va');   // la tocada se marca ya: corregirla tarda lo que tarde el servidor
-    let x;try{x=invitado()?{e:Dia.responder({},k,h,{id:q.id,opcion:o,correcta:q.c}),sol:Object.fromEntries(['c','que','porque','ojo','rec','ta','fallo','te','oj','est'].filter(z=>z in q).map(z=>[z,q[z]]))}:await diaApi('/responder',{dia:k,hora:h,id:q.id,o,...(r.sab?.fromName?{sab:r.sab.fromName}:{})})}
+    let x;try{x=invitado()?{e:Dia.responder({},k,h,{id:q.id,opcion:o,correcta:q.c}),sol:Object.fromEntries(['c','que','porque','ojo','rec','ta','fallo','te','oj','est','cv'].filter(z=>z in q).map(z=>[z,q[z]]))}:await diaApi('/responder',{dia:k,hora:h,id:q.id,o,...(r.sab?.fromName?{sab:r.sab.fromName}:{})})}
     catch(e){r.va=false;toc?.classList.remove('va');if(run!==r)return;bs.forEach(b=>b.disabled=false);aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento');if(e.estado===409)recargarDatos().then(()=>SOLUCIONES.traerHoy());return}
     toc?.classList.remove('va');SOLUCIONES.poner({[q.id]:x.sol});Object.assign(q,x.sol);   // q puede no ser ya la del banco, si se recargó con la pregunta delante
     if(run!==r){if(!(S.daily[k]||{})[h]){S.daily[k]=Object.assign({},S.daily[k],{[h]:x.e});save()}return}   // se salió antes de la contestación: el servidor ya la tiene, aquí también
@@ -3712,6 +3726,7 @@ function answerYa(o,ent){
   const suelta=run.mode==='suelta';if(suelta){canal('responde');lsSet('muestra',madrid().key)}
   if(!blank&&!suelta)record(q,ok);
   save();if(run.mode==='dia')flushCloud();
+  deslizar(()=>{
   app.querySelectorAll('#ops .op').forEach(b=>{
     const v=+b.dataset.o;b.disabled=true;
     if(v===q.c)paint(b,'ok');else if(v===o){paint(b,'ko');b.querySelector('.ot').insertAdjacentHTML('beforeend',tuError(q,o))}else b.style.setProperty('opacity','0.5','important');
@@ -3719,7 +3734,7 @@ function answerYa(o,ent){
   if(!suelta){const els=app.querySelectorAll('#ops .op');const vp=(run.mode==='dia'&&!blank)?votar(q.id,o):Promise.resolve();vp.finally(()=>votosEn(els,q.id,o))}
   const cw=document.getElementById('cw');if(cw)cw.remove();
   const pts=suelta?blank?'En blanco':ok?'Correcta':'Incorrecta':blank||run.escFail?'0 netas':ok?'+1 neta':'−0,33 netas';
-  document.getElementById('after').innerHTML=`${run.escFail?chu(`<strong>El escudo te ha salvado</strong>. ${pts}`,'manc','sola'):`<p class="res" style="color:var(${blank?'--mut':ok?'--okt':'--kot'});margin-bottom:14px">${pts}</p>`}${explCorta(q,o)}`;
+  document.getElementById('after').innerHTML=`${run.escFail?chu(`<strong>El escudo te ha salvado</strong>. ${pts}`,'manc','sola'):`<p class="res" style="color:var(${blank?'--mut':ok?'--okt':'--kot'});margin-bottom:14px">${pts}</p>`}${explCorta(q,o,false,true)}`;encoge(q,o)});
   subeNivel(antes);
   const more=pending();
   document.getElementById('nav').innerHTML=`<button class="btn" id="nx">${suelta?'Seguir':more?'Siguiente pregunta':invitado()?'Ver resultado':'Continuar'}</button>`;

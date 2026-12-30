@@ -5,7 +5,7 @@ import { Fallo, quien, esAdmin, semanasRk, sinCuenta } from './persona.js';
 import { semana } from './semana.js';
 import { atenderHoyBcm, sinCuentaBcm } from './hoy-bcm.js';
 import { BIENVENIDA, GANCHO } from './demo.js';
-export const SOLUCION = ['c', 'que', 'porque', 'ojo', 'rec', 'ta', 'fallo', 'te', 'oj', 'est'];   // lo que no viaja de una pregunta de hoy hasta responderla
+export const SOLUCION = ['c', 'que', 'porque', 'ojo', 'rec', 'ta', 'fallo', 'te', 'oj', 'est', 'cv'];   // lo que no viaja de una pregunta de hoy hasta responderla
 const PREMIO = { manc: 'esc', ext: 'f50' };   // resultado de la tirada → comodín que toca los puntos
 const PRIMER_DIA = '2026-11-20';
 export { BIENVENIDA };
