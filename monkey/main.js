@@ -18,7 +18,7 @@ import {countPending,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidat
 import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1';
 import {prepararReparto,metaJulio,previsionCarga,fallosReales,visitas} from './reparto.js?v=1';
 import {ola,lector} from './ola.js?v=1';
-import {parseSearch,searchCards,parecidas,prepararTexto,normalizeSearch} from './search.js?v=1';
+import {parseSearch,searchCards,parecidas,prepararTexto,normalizeSearch,sinMarca} from './search.js?v=1';
 import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1';
 import {prepareNoteEdit,findCardTemplate,renderFromTemplate} from './note-editor.js?v=1';
 import {TIPOS,ORDEN_TIPOS,normalizar,esTipoMonkey,camposVacios,ordinales,nombreTarjeta,pintar,pintarEditable,ayudaCampo,limpiarCampo,faltaParaGuardar,convertir,leerZonas,gruposZonas,completarReverso,TOLERANCIA_DEFECTO} from './note-types.js?v=1';
@@ -245,7 +245,7 @@ function extHTML(){const ext=cache.decks.find(d=>d.id===extOpen&&!d.deletedAt),m
   <button class="mk-quiet mk-x-sep" data-action="ext-unlink" data-id="${esc(ext.id)}">Separar del mazo</button>`;}
 const extCartas=id=>cartasDe(new Set([id,...collectDesc(id)])),corta=(t,n)=>t.length>n?t.slice(0,n).replace(/\s+\S*$/,'')+'…':t;
 // Texto de cada cara para las listas. En los mazos α, la pregunta va tras la cabecera («TEORÍA DEL FUEGO» y «Bloque / Sección»), que sobra aquí.
-const lineas=h=>String(h||'').split(/<br\s*\/?>|<\/(?:div|p|li|tr|td|th|h\d)>/i).map(x=>decodeEntities(x.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim())).filter(Boolean);
+const lineas=h=>sinMarca(h||'').split(/<br\s*\/?>|<\/(?:div|p|li|tr|td|th|h\d)>/i).map(x=>decodeEntities(x.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim())).filter(Boolean);
 function preguntaDe(c){const L=lineas(c.frontHtml);return (L.length>2&&L[0]===L[0].toUpperCase()&&/\S\s*\/\s*\S/.test(L[1])?L.slice(2):L).join(' ');}
 function respuestaDe(c,sep=' '){const b=String(c.backHtml||''),k=b.search(/<hr[^>]*\bid\s*=\s*["']?answer/i);return lineas(k<0?b:b.slice(k)).join(sep);}
 function decodeEntities(t){if(!t.includes('&'))return t;const e=decodeEntities.e||(decodeEntities.e=document.createElement('textarea'));e.innerHTML=t;return e.value.replace(/\s+/g,' ').trim();}
@@ -492,7 +492,7 @@ function renderFrame(html,css='',editable=false,card=null,est=''){
   // Al editar no se aclara: lo que se guarda sale de la propia tarjeta.
   const fi=est?html:editable||!(deMisMazos(card)||deMisMazos(extPrincipal(card)))?null:ficha(html);if(fi)html=fi;
   const aclara=!(editable&&est)&&!matchMedia(noche).matches&&mazoOscuro(css);if(aclara&&!editable){html=htmlDeDia(html);css=cssDeDia(css);}
-  const nonce=uid().replace(/-/g,''),sinCopia=!editable&&bloqueada(card);const safe=sanitizeImportedHtml(html||'');// Al editar sobre fondo blanco, el amarillo, el celeste y el rosa de los mazos de Pedro no se leen: se ven con los tonos de día de la ficha (solo en pantalla, no en lo guardado).
+  const nonce=uid().replace(/-/g,''),sinCopia=!editable;const safe=sanitizeImportedHtml(html||'');// Al editar sobre fondo blanco, el amarillo, el celeste y el rosa de los mazos de Pedro no se leen: se ven con los tonos de día de la ficha (solo en pantalla, no en lo guardado).
   const tintas=editable&&!est&&!matchMedia(noche).matches&&!mazoOscuro(css)?'[style*="255, 255, 127"]{color:#7d5c00!important}[style*="170, 255, 255"]{color:#0a6580!important}[style*="255, 170, 255"]{color:#863a9b!important}':'';
   const style=String(css||'').replace(/<\/style/gi,'<\\/style')+(editable?EDIT_CSS+tintas:'');const look=cardLookCss(card,css);// Si la nota trae su propio color para la cloze (p. ej. el azul de Pedro, #aaffff), se respeta también en modo oscuro;
   // solo se cambia el azul por defecto de Anki, que no se lee sobre fondo oscuro.
@@ -525,7 +525,7 @@ function senala(texto,T){const t=texto.normalize('NFC'),n=normalizeSearch(t);if(
 function filaResultado(c,T){const q=senala(corta(preguntaDe(c),160)||'Imagen',T);let sub='';
   if(!q.hay&&T.length){const a=respuestaDe(c),k=Math.min(...T.map(x=>normalizeSearch(a).indexOf(x)).filter(x=>x>=0)),i=Math.max(0,k-30);if(Number.isFinite(k))sub=senala((i?'…':'')+corta(a.slice(i?a.indexOf(' ',i)+1:0),90),T).html;}
   const fase=c.phase==='new'?'new':classifyCard({...c,suspended:false,buried:false})||'learning';
-  return `<div class="mk-fila${c.id===previewCard?.id?' sel':''}${bloqueada(c)?' mk-sc':''}"><button data-action="preview-card" data-id="${esc(c.id)}"><i class="${fase}" aria-hidden="true"></i><span>${q.html}${sub?`<small>${sub}</small>`:''}</span></button>${c.deletedAt?`<button class="mk-quiet" data-action="restore-card" data-id="${esc(c.id)}">Restaurar</button>`:c.suspended?`<button class="mk-quiet" data-action="suspend-card" data-id="${esc(c.id)}">Reactivar</button>`:''}</div>`;}
+  return `<div class="mk-fila${c.id===previewCard?.id?' sel':''}"><button data-action="preview-card" data-id="${esc(c.id)}"><i class="${fase}" aria-hidden="true"></i><span>${q.html}${sub?`<small>${sub}</small>`:''}</span></button>${c.deletedAt?`<button class="mk-quiet" data-action="restore-card" data-id="${esc(c.id)}">Restaurar</button>`:c.suspended?`<button class="mk-quiet" data-action="suspend-card" data-id="${esc(c.id)}">Reactivar</button>`:''}</div>`;}
 function searchResultRows(){const T=buscaTerminos(),F=nomBloques().slice(1).map((_,k)=>k+1).map(b=>[b,buscaGrupos.filter(g=>g.bloque===b).reduce((n,g)=>n+g.L.length,0)]).filter(x=>x[1]),total=buscaGrupos.reduce((n,g)=>n+g.L.length,0);let quedan=buscaMostrados;
   if(!total)return `<div class="mk-empty"><h3>${buscaFalta()?'Ninguna de las descargadas coincide':'Ninguna tarjeta coincide'}</h3></div>`;
   const filtros=F.length>1?`<div class="mk-filtros" role="group" aria-label="Bloque">${[[0,total],...F].map(([b,n])=>`<button data-action="busca-bloque" data-id="${b}" aria-pressed="${b===buscaBloque}">${b?nomBloques()[b]:'Todas'} ${n}</button>`).join('')}</div>`:'';
@@ -819,13 +819,13 @@ async function nextTask(nota=null){currentCard=await sesion.siguiente(nota,adela
 // Mazos de la plataforma (monkey/plataforma.js): el texto llega por tandas. Se espera solo si falta el de la siguiente tarjeta; si a las
 // que vienen detrás les queda poco, se adelanta sin esperar.
 let trayendo=null;
-const apiMazos={mazos:()=>window.MonkeyMazos(scopeAhora()==='bcm'?'?opo=bcm':''),lista:sk=>window.MonkeyMazos('/lista?sk='+sk),tarjetas:(sk,ids)=>window.MonkeyMazos('/tarjetas',{sk,ids}),paquete:p=>window.MonkeyMazos.paquete(p)};
+const apiMazos={mazos:()=>window.MonkeyMazos(scopeAhora()==='bcm'?'?opo=bcm':''),lista:sk=>window.MonkeyMazos('/lista?sk='+sk),tarjetas:(sk,ids)=>window.MonkeyMazos('/tarjetas',{sk,ids,v:2}),paquete:p=>window.MonkeyMazos.paquete(p)};
 // Si el servidor no responde (o ha llegado a su límite del día) se espera cada vez más, hasta 1 h, en vez de insistir con cada tarjeta.
 let pausaHasta=0,pausaN=0;const enPausa=()=>Date.now()<pausaHasta,sinPausa=()=>{pausaHasta=pausaN=0;},pausa=()=>{pausaHasta=Date.now()+Math.min(60,2**pausaN++)*6e4;};
 if(typeof addEventListener==='function')addEventListener('online',sinPausa);
 const sePide=cards=>!!window.MonkeyMazos&&cards.length>0&&!enPausa();
 function trae(cards){const d=db,fotos=L=>{if(d!==db)return;const hay=new Set(cache.media.map(m=>m.id));cache.media.push(...L.filter(m=>!hay.has(m.id)));};
-  return rellenar(d,apiMazos,cards,new Map(cache.notes.map(n=>[n.id,n])),fotos).then(r=>{sinPausa();empaquetarLuego();if(d===db)refrescaBusqueda();if(r.tope&&view==='study')toast(r.tope==='estudiar'?'Tienes muchas tarjetas nuevas sin estudiar. Cuando las estudies, llegarán más.':`Hoy ya has recibido ${TOPE_NUEVAS} tarjetas nuevas. Mañana, más.`);return r;},e=>{pausa();throw e;});}
+  return rellenar(d,apiMazos,cards,new Map(cache.notes.map(n=>[n.id,n])),fotos).then(r=>{sinPausa();empaquetarLuego();if(d===db)refrescaBusqueda();if(r.tope&&view==='study')toast(r.tope==='orden'?'Faltan por llegar tarjetas anteriores de este mazo. Vuelve a intentarlo.':r.tope==='estudiar'?'Tienes muchas tarjetas nuevas sin estudiar. Cuando las estudies, llegarán más.':`Hoy ya has recibido ${TOPE_NUEVAS} tarjetas nuevas. Mañana, más.`);return r;},e=>{pausa();throw e;});}
 // Un lote cada vez. Las próximas de la sesión van siempre delante de las de la reserva.
 let proximas=[];
 function pideTexto(cards){if(trayendo)return trayendo;const L=[...new Set([...proximas.filter(faltaTexto),...cards])].slice(0,60);if(!sePide(L))return null;return trayendo=trae(L).finally(()=>{trayendo=null;});}

@@ -1,5 +1,7 @@
 import {localDayKey} from './core.js?v=1';
-export function normalizeSearch(s){return String(s??'').toLowerCase().normalize('NFD').replace(/([aeiou])\p{M}+/gu,'$1').normalize('NFC');}
+/** Sin la marca de la cuenta que ponen los mazos de la plataforma (servidor/src/marca.js). */
+export const sinMarca=s=>String(s??'').replace(/[\u200c\u200d\u2060]{16}/g,'');
+export function normalizeSearch(s){return sinMarca(s).toLowerCase().normalize('NFD').replace(/([aeiou])\p{M}+/gu,'$1').normalize('NFC');}
 function isWordChar(c){return !!c&&/[\p{L}\p{N}_]/u.test(c);}
 function scan(input){
   const t=[];let i=0;
