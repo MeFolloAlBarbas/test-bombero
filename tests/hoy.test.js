@@ -5,7 +5,7 @@ import {classifyCard,answerCard} from '../monkey/core.js';
 import {allocateDay} from '../monkey/planner.js';
 import {crearHoy} from '../monkey/hoy.js';
 const HOY='2026-12-16',MANANA='2026-12-17';
-const cargar=(cache,otro={})=>{cache.observedCosts={};const h=crearHoy({cache,arbol:{enOrden:()=>cache.decks.map(d=>d.id),sinEnchufar:()=>new Set(),extDe:()=>null,esDemo:()=>false},hoy:()=>HOY,...otro});return {...h,contar:(ids=['d'])=>h.cuentas(new Set(ids))};};
+const cargar=(cache,otro={})=>{cache.observedCosts={};const h=crearHoy({cache,arbol:{enOrden:()=>cache.decks.map(d=>d.id),sinEnchufar:()=>new Set(),extDe:()=>null,esDemo:()=>false,enPuerta:()=>false,bloqueDe:()=>0},hoy:()=>HOY,...otro});return {...h,contar:(ids=['d'])=>h.cuentas(new Set(ids))};};
 const ajustes={timezone:'Europe/Madrid',week:{0:1,1:1,2:1,3:1,4:1,5:1,6:1}},plan={v:3,modo:'vez',orden:[],fuera:[]};
 const nuevas=(...mazos)=>mazos.flatMap(([d,n])=>Array.from({length:n},(_,i)=>({id:d+i,deckId:d,phase:'new',sourceOrder:i})));
 const repasos=n=>Array.from({length:n},(_,i)=>({id:'r'+i,deckId:'d',phase:'review',dueDay:HOY,nominalInterval:16}));
@@ -67,3 +67,9 @@ for(const [nombre,extra] of [['límite fijo',{}],['plan',{loadPlan:plan}]])
   test(`descanso ampliado: las nuevas que se hacen no salen como 0 (${nombre})`,()=>{
     const cache={cards:nuevas(['d',40]),decks:[{id:'d'}],settings:{...ajustes,week:{...ajustes.week,3:0},globalNewLimit:10,...extra}};
     assert.equal(cargar(cache).contar().new,0);assert.equal(cargar(cache,{ampliada:()=>true}).contar().new,10);});
+
+test('con plan, los temas cerrados enseñan 0, pero si se abre uno a propósito cuenta las que saldrán',()=>{
+  const decks=['b1','b2','b3','l1'].map(id=>({id})),cards=nuevas(['b1',50],['b2',50],['b3',50],['l1',50]),puertas={enOrden:()=>decks.map(d=>d.id),sinEnchufar:()=>new Set(),extDe:()=>null,esDemo:()=>false,enPuerta:()=>true,bloqueDe:d=>d.id[0]==='b'?1:2};
+  const h=crearHoy({cache:{cards,decks,observedCosts:{},settings:{...ajustes,globalNewLimit:40,loadPlan:plan}},arbol:puertas,hoy:()=>HOY}),n=id=>h.cuentas(new Set([id])).new;
+  assert.deepEqual(decks.map(d=>n(d.id)),[16,14,0,10]);assert.equal(h.azules(new Set(['b3'])),40);assert.equal(h.azules(new Set(['l1'])),10);
+  const lista=h.planDeHoy(HOY).tasks;for(const d of decks)assert.equal(lista.filter(t=>t.deckId===d.id).length,n(d.id),d.id);});

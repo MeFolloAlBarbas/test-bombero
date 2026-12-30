@@ -281,7 +281,7 @@ test('tras una vuelta a las rojas sale la azul que marca el contador, aunque no 
     cache.cards = [...cache.cards.map(c => c.id === 'vieja' ? { ...c, deletedAt: 1 } : c), nueva('azul', { sourceOrder: 1 })];
     let c = await s.siguiente(); const vistas = [];
     while (vistas.length < 8) { vistas.push(c.id); await s.mirarEsperas(); c = (await estudia(s, c, 'again'))[0]; }
-    assert.equal(vistas.indexOf('azul'), 3, vistas.join(' '));
+    assert.ok(vistas.includes('azul') && vistas.indexOf('azul') <= 3, vistas.join(' '));   // con cupo se prepara sola y entra en su ronda
     assert.equal(vistas.filter(x => x === 'azul').length <= 2, true); assert.equal(new Set(vistas).size, 4);
     db.close();
   }
@@ -303,7 +303,7 @@ test('cambiar la demo por otra versión el mismo día: las preparadas de la viej
 for (const [caso, ajustes] of Object.entries({ 'sin límite': {}, 'límite fijo': { globalNewLimit: 12 }, plan: { globalNewLimit: 12, loadPlan: { v: 3, modo: 'vez', orden: [], fuera: ['m3'] } }, techo: { techoDia: 20 }, 'plan y techo': { globalNewLimit: 12, techoDia: 20, loadPlan: { v: 3, modo: 'seguido', orden: ['m2'], fuera: [] } } }))
   test(`lo que anuncian los números es lo que se estudia (${caso})`, async () => {
     const cards = ['m1', 'm2', 'm3'].flatMap(m => [...Array.from({ length: 8 }, (_, i) => repaso(m + 'r' + i, { deckId: m })), ...Array.from({ length: 15 }, (_, i) => nueva(m + 'n' + i, { deckId: m, sourceOrder: i }))]);
-    const decks = ['m1', 'm2', 'm3'], arbol = { enOrden: () => decks, sinEnchufar: () => new Set(), extDe: () => null, esDemo: () => false };
+    const decks = ['m1', 'm2', 'm3'], arbol = { enOrden: () => decks, sinEnchufar: () => new Set(), extDe: () => null, esDemo: () => false, enPuerta: () => false, bloqueDe: () => 0 };
     let hoy; const { s, db } = await monta(cards, ajustes, cache => { cache.decks = decks.map(id => ({ id })); return hoy = crearHoy({ cache, arbol, hoy: () => HOY }); });
     const cuentas = () => hoy.cuentas(new Set(decks)), dicho = cuentas(), hecho = { new: 0, learning: 0, review: 0 };
     await s.abrir(new Set(decks));
@@ -315,7 +315,7 @@ for (const [caso, ajustes] of Object.entries({ 'sin límite': {}, 'límite fijo'
   });
 
 test('con hermanas, el contador llega a cero al acabar; las que esperan se ofrecen como extra y, pedidas, vuelven a contar, también tras recargar', async () => {
-  const cards = Array.from({ length: 24 }, (_, i) => repaso('r' + String(i).padStart(2, '0'), { noteId: 'n' + (i >> 1) })), arbol = { enOrden: () => ['m1'], sinEnchufar: () => new Set(), extDe: () => null, esDemo: () => false };
+  const cards = Array.from({ length: 24 }, (_, i) => repaso('r' + String(i).padStart(2, '0'), { noteId: 'n' + (i >> 1) })), arbol = { enOrden: () => ['m1'], sinEnchufar: () => new Set(), extDe: () => null, esDemo: () => false, enPuerta: () => false, bloqueDe: () => 0 };
   let hoy; const { s, db, cache, reglas } = await monta(cards, {}, cache => { cache.decks = [{ id: 'm1' }]; return hoy = crearHoy({ cache, arbol, hoy: () => HOY }); });
   const quedan = h => { const c = h.cuentas(new Set(['m1'])); return c.learning + c.review; };
   assert.equal(quedan(hoy), 12);
