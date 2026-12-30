@@ -317,9 +317,9 @@
   "nombre": "Infraestructuras Eléctricas α.apkg",
   "mazo": "Infraestructuras Eléctricas α",
   "tipo": "principal",
-  "tarjetas": 494,
+  "tarjetas": 496,
   "actualizado": "2026-12-30",
-  "version": "1.24",
+  "version": "1.25",
   "cambios": "cambios/Infraestructuras Eléctricas α.json",
   "id": "1792742062643"
  },
@@ -846,7 +846,7 @@
   "tipo": "extension",
   "tarjetas": 10,
   "actualizado": "2026-12-30",
-  "version": "1.6",
+  "version": "1.7",
   "cambios": "cambios/Extensión de CTE Seguridad en caso de Incendio II α.json",
   "id": "1796064099491"
  },
