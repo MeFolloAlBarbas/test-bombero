@@ -936,6 +936,8 @@ await paso('deslizar de una sección a otra es un solo movimiento',async()=>{con
   // De una a otra hasta el final y de vuelta: cada gesto abre una, y lo que asoma al volver es lo que se dejó.
   for(const [k,[a,b]] of [[330,130],[330,130],[60,260],[60,260]].entries()){const h=await g.evaluate(k=>{const A=[...document.querySelectorAll('#tabs a')].filter(a=>a.offsetParent),i=A.findIndex(a=>a.hasAttribute('aria-current'));return A[i+(k<2?1:-1)].getAttribute('href')},k);
     await g.evaluate(()=>{HS.length=0;scrollTo(0,40)});await arrastra(a,b);await foto(k+'-a');await dedo('touchEnd');await foto(k+'-b');await limpio(h);await foto(k+'-c');assert.deepEqual((await ve()).HS,[h]);assert.equal(await g.evaluate(()=>scrollY),0);}
+  // Lo tocado desaparece con el dedo puesto (la sección se vuelve a pintar): el gesto acaba igual, sin quedarse a medias.
+  await dedo('touchStart',300,300);await dedo('touchMove',280,300);await dedo('touchMove',250,300);await g.evaluate(()=>document.getElementById('app').replaceChildren(...[...document.getElementById('app').childNodes].map(n=>n.cloneNode(true))));await dedo('touchMove',240,300);assert.ok((await ve()).H[0]<-30);await g.waitForTimeout(400);await dedo('touchEnd');await limpio('#inicio');
   // Dos seguidos, sin esperar al primero.
   await g.evaluate(()=>{HS.length=0});for(let n=0;n<2;n++){await arrastra(330,130);await dedo('touchEnd')}await limpio(await g.evaluate(()=>[...document.querySelectorAll('#tabs a')].filter(a=>a.offsetParent)[2].getAttribute('href')));assert.equal((await ve()).HS.length,2);
   await s.detach();sinErrores();await g.context().close().catch(()=>{});});

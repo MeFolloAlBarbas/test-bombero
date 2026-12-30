@@ -1538,7 +1538,7 @@ const netaDay=k=>Dia.netasDia(S.daily[k],byId);
 // se ve, las dos siguen al dedo con la marca de la barra y, al soltar, acaban el recorrido juntas. Lo que se mueve son copias en una sola capa, que corre
 // el compositor: la sección de verdad se pinta debajo mientras tanto y, si tarda, el movimiento no se para.
 // No actúa sobre lo que ya usa el gesto (mapa de Territorio, campos, tarjetas de Monkey) ni durante una pregunta.
-(()=>{let x0=0,y0=0,t0=0,on=false,eje=null,dx=0,A=[],i=-1,W=0,capa=null,tira=null,lados={},c=[],an=null,abre=null;const DEJADAS=new Map(),nav=document.getElementById('tabs');
+(()=>{let x0=0,y0=0,t0=0,on=false,eje=null,dx=0,A=[],i=-1,W=0,capa=null,tira=null,lados={},c=[],an=null,abre=null,oye=null;const DEJADAS=new Map(),nav=document.getElementById('tabs');
   const NO='svg,input,textarea,select,[contenteditable],iframe,.mk-editor,.mk-spell-review,[data-noswipe],#maq,.vbox,.hv',CURVA='cubic-bezier(.25,.8,.35,1)';
   const rodaLado=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+2&&/(auto|scroll)/.test(getComputedStyle(e).overflowX))return true}return false};
   const clave=h=>(PIDT()||'')+h;
@@ -1565,10 +1565,12 @@ const netaDay=k=>Dia.netasDia(S.daily[k],byId);
     if(!p.nueva)return cierra();capa=null;document.body.classList.remove('pasando');app.animate([{opacity:0},{opacity:1}],{duration:160});mia.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=()=>mia.remove()};mira()};
   document.addEventListener('touchstart',e=>{on=false;if(e.touches.length!==1||run||HB.el?.isConnected||DSPJ)return;const t=e.target;if(t.closest&&t.closest(NO)||rodaLado(t))return;
     A=[...document.querySelectorAll('#tabs a')].filter(a=>a.offsetParent&&!a.hidden);i=A.findIndex(a=>a.hasAttribute('aria-current'));if(i<0)return;
-    on=true;eje=null;dx=0;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
-  document.addEventListener('touchmove',e=>{if(!on)return;const x=e.touches[0].clientX,y=e.touches[0].clientY-y0;
+    on=true;eje=null;dx=0;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();
+    // Si la sección se vuelve a pintar con el dedo puesto, lo tocado sale de la página y sus eventos ya no llegan al documento: se oyen en él.
+    oye?.abort();oye=new AbortController();for(const [n,f] of [['touchmove',arrastra],['touchend',suelta],['touchcancel',suelta]])t.addEventListener(n,ev=>{if(!t.isConnected)f(ev)},{signal:oye.signal,passive:n!=='touchmove'})},{passive:true});
+  const arrastra=e=>{if(!on)return;const x=e.touches[0].clientX,y=e.touches[0].clientY-y0;
     if(!eje){const d=x-x0;if(Math.abs(d)<8&&Math.abs(y)<8)return;eje=Math.abs(d)>Math.abs(y)*1.2?'x':'y';if(eje==='y'){on=false;return}x0=x;/* se cuenta desde aquí: sin salto al engancharse */if(!quieta())monta()}
-    e.preventDefault();dx=x-x0;if(capa)mueve()},{passive:false});
+    e.preventDefault();dx=x-x0;if(capa)mueve()};
   const suelta=()=>{if(!on||eje!=='x'){on=false;return}on=false;const v=Math.abs(dx)/Math.max(1,Date.now()-t0),s=dx<0?1:-1,a=A[i+s],va=a&&(Math.abs(dx)>innerWidth*.22||(v>.45&&Math.abs(dx)>32));
     if(!capa){if(va)a.click();return}
     const x=mueve(),fin=va?-s*W:0,o={duration:Math.max(180,Math.min(340,3.2*Math.abs(fin-x)/Math.max(v,.1))),easing:CURVA,fill:'forwards'};/* arranca a la velocidad que llevaba el dedo */
@@ -1577,7 +1579,7 @@ const netaDay=k=>Dia.netasDia(S.daily[k],byId);
     const mia=capa;if(!va){corre.onfinish=()=>{if(capa===mia)cierra()};return}
     // La sección se abre con el movimiento ya en marcha.
     const de=A[i];abre=()=>{abre=null;paintTabs.de=de;/* paintTabs() lo gasta: ya está pintada */a.click()};const esta=abre;requestAnimationFrame(()=>setTimeout(()=>{if(abre===esta)esta()}));const p=lados[s];corre.onfinish=()=>{if(capa===mia)acaba(p)}};
-  document.addEventListener('touchend',suelta,{passive:true});document.addEventListener('touchcancel',suelta,{passive:true});
+  document.addEventListener('touchmove',arrastra,{passive:false});document.addEventListener('touchend',suelta,{passive:true});document.addEventListener('touchcancel',suelta,{passive:true});
   nav.addEventListener('click',()=>{if(!capa&&!MQ_ANCHO.matches)copia()},true);   // al ir tocando la barra también se guarda cómo se deja
 })();
 // Viajar por la barra (25/12): con el dedo puesto en ella, la marca va de pestaña en pestaña y vibra; al soltar se abre esa. Solo se carga la elegida.
