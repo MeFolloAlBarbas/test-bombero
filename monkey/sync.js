@@ -116,7 +116,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   // se lee una única vez: al subir por primera vez a la nube lo que había allí. Ya no recibe copia de cada envío (23/12): con todos en la
   // nube nadie la limpiaba y habría parado la copia semanal (scripts/copia.mjs, TOPE). Para volver atrás, la vuelta en el tiempo de D1.
   const {fs,db:fdb,pid,nube}=ctx;const seg=rutaSync(ctx);const base=fs?fs.doc(fdb,...seg):null,logCol=fs?fs.collection(fdb,...seg,'log'):null,snapCol=fs?fs.collection(fdb,...seg,'snap'):null;
-  let sondeo=null,pausado=false;
+  let sondeo=null,pausado=false,limpieza=null;
   let lastRecv=0,meta=null,unsub=null,timer=null,lastFlush=0,flushing=null,pulling=null,stopped=false,logCount=0,retry=null,fails=0,startedOk=false;
   // Si algo falla (sin conexión, reglas aún no publicadas…), se reintenta solo: 20 s, 1 min, 3 min, 10 min.
   function retryLater(){if(stopped||retry)return;const ms=[20_000,60_000,180_000,600_000][Math.min(fails++,3)];retry=setTimeout(()=>{retry=null;start().catch(()=>{});},ms);}
@@ -287,7 +287,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
       else if(info?.snapT)meta.snapT=info.snapT.toMillis();})().catch(e=>{ok=false;console.warn('[Monkey] sincronización (inicio):',e);onStatus('error',e);}).finally(()=>{pulling=null;});
     await pulling;if(stopped)return;if(!ok){retryLater();return;}await limpiaConflictos().catch(e=>console.warn('[Monkey] conflictos:',e));await applyPending().catch(e=>console.warn('[Monkey] pendientes:',e));if(stopped)return;fails=0;startedOk=true;listen();schedule(4_000);
     // Una vez por sesión: si hay envíos de hace más de 2 días, se rehace la foto y se borran (los dispositivos usados en los últimos 2 días nunca necesitan descargar la foto).
-    setTimeout(async()=>{if(stopped)return;try{const old=await fs.getDocs(fs.query(logCol,fs.where('t','<',fs.Timestamp.fromMillis(Date.now()-keepMs())),fs.limit(1)));if(old.size)await compact();}catch(e){console.warn('[Monkey] sincronización (limpieza):',e);}},Number(globalThis.__mkCleanupDelay)||20_000);}
+    clearTimeout(limpieza);limpieza=setTimeout(async()=>{if(stopped)return;try{const old=await fs.getDocs(fs.query(logCol,fs.where('t','<',fs.Timestamp.fromMillis(Date.now()-keepMs())),fs.limit(1)));if(old.size)await compact();}catch(e){console.warn('[Monkey] sincronización (limpieza):',e);}},Number(globalThis.__mkCleanupDelay)||20_000);}
   function listen(){unsub?.();const q=fs.query(logCol,fs.where('t','>=',fs.Timestamp.fromMillis(meta.lastT||0)),fs.orderBy('t'));
     unsub=fs.onSnapshot(q,async qs=>{if(qs.metadata?.hasPendingWrites&&qs.docChanges().every(ch=>ch.doc.data().dev===deviceId))return;
       logCount=qs.size;await handleLogDocs(qs.docs);fails=0;lastRecv=Date.now();onStatus('ok');},e=>{console.warn('[Monkey] sincronización (escucha):',e);onStatus('error',e);unsub?.();unsub=null;retryLater();});}
@@ -408,6 +408,6 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   function resume(){pausado=false;if(stopped||!startedOk)return;if(nube)return mirar(0);if(unsub)return;listen();}
   // Al volver a este dispositivo tras un rato: lo que se haya hecho en otro. Devuelve la espera, o null si no hace falta mirar.
   function mirar(edad=PAUSA){if(stopped||!startedOk||!nube||Date.now()-lastRecv<edad)return trayendo;return traerNube().catch(e=>{console.warn('[Monkey] sincronización (nube):',e);onStatus('error',e);});}
-  function stop(){stopped=true;clearTimeout(timer);clearTimeout(retry);clearInterval(sondeo);unsub?.();unsub=null;}
+  function stop(){stopped=true;clearTimeout(timer);clearTimeout(retry);clearTimeout(limpieza);clearInterval(sondeo);unsub?.();unsub=null;}
   return {start,flush,mirar,schedule:()=>schedule(),flushNow:()=>flush(true),stop,pause,resume,applyPending,compact,resync,recuperar,dejarAqui,completa,volverA,stats,forget};
 }

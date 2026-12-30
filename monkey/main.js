@@ -1,5 +1,5 @@
 import '../texto.js?v=1';
-import {DEFAULT_CONFIG,topeDe,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,diasDeEstudio,shiftEffective} from './core.js?v=1';
+import {DEFAULT_CONFIG,topeDe,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,masteryIndex,localDayKey,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,diasDeEstudio,shiftEffective} from './core.js?v=1';
 import {openMonkeyDB,avisoPestanas,getAll,repasosDesde,getAllPorTandas,getOne,putOne,cambiarFilas,guardarEdicion,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,logOperation,recordIncident,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock,getAllEmpaquetado} from './storage.js?v=1';
 import * as drive from './drive.js?v=1';
 import {createSync} from './sync.js?v=1';
@@ -14,7 +14,7 @@ import {mazoOscuro,cssDeDia,htmlDeDia} from './colores.js?v=1';
 import {ficha,fichaCss,letraFicha,cargaLetra} from './ficha.js?v=1';
 import {datos as datosLarga,monta as montaLarga,tecla as teclaLarga,olvida as olvidaLarga} from './larga.js?v=1';
 import {motor,estudioCss,EDITA_CSS} from './estudio.js?v=1';
-import {countPending,buildForecast,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1';
+import {countPending,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates} from './planner.js?v=1';
 import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1';
 import {prepararReparto,metaJulio,previsionCarga} from './reparto.js?v=1';
 import {parseSearch,searchCards,parecidas,prepararTexto,normalizeSearch} from './search.js?v=1';

@@ -69,7 +69,7 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder, pers
     if (req.method === 'GET' && ruta === '/gancho') return responder(await preguntaGancho(db, fecha + '|' + hora));
     // Sin cuenta: los cinco primeros de la semana, solo netas y respuestas.
     if (req.method === 'GET' && ruta === '/asoma') {
-      const m = Dia.lunes(fecha), L = (await semana(db, m, fecha, ahora)).docs.map(d => d.w[m]).sort((x, y) => y.neta - x.neta || y.resp - x.resp).slice(0, 5);
+      const m = Dia.lunes(fecha), L = (await semana(db, m, fecha, ahora, fetch, 50)).docs.map(d => d.w[m]).sort((x, y) => y.neta - x.neta || y.resp - x.resp).slice(0, 5);
       return responder({ filas: L.map(({ neta, resp }) => ({ neta, resp })) });
     }
     let b = {}; if (req.method === 'POST') { const t = await req.text(); if (t.length > (ruta === '/historia' ? 300000 : 20000)) throw new Fallo(413, 'Demasiados datos.'); try { b = JSON.parse(t) || {}; } catch { throw new Fallo(400, 'Datos no válidos.'); } }
