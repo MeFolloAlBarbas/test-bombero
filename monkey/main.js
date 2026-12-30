@@ -584,24 +584,26 @@ async function ajustar(patch){const old=cache.settings,c={...old,...patch};
   if(calendarChanged||maxGap()!==before)await capStrict();
   if(calendarChanged)await rebalanceAll();
   if(view==='settings')renderView();savedFeedback();}
+// Lo que cuenta en «Cómo vas»: sin las extensiones que no están metidas en su mazo, que no salen a estudiar (Pedro, 31/12).
+const enEstudio=()=>{const no=sinEnchufar();return no.size?cache.cards.filter(c=>!no.has(c.deckId)):cache.cards;};
 // Previsión de las estadísticas (9/12): modelo de carga esperada (reparto.js) con las nuevas que entrarán cada día.
 function previsionStats(today){const week={...cache.settings.week},pd=deHoy.cupo(today)!=null?deHoy.mazosDelPlan():null;
   const nuevasDia=day=>{const f=effectiveFactor(day,week);if(f<=0)return 0;let q=deHoy.cupo(day);
     if(q==null){const g=cache.settings.globalNewLimit;if(g!=null)q=Math.ceil(g*f);else{const ds=cache.decks.filter(d=>!d.deletedAt&&cache.cards.some(c=>c.deckId===d.id&&c.phase==='new'));const ls=ds.map(deHoy.limiteDeMazo);q=ls.length&&ls.every(v=>v!=null)?Math.ceil(ls.reduce((a,b)=>a+b,0)*f):null;}}
     if(day===today&&q!=null)q=Math.max(0,q-deHoy.empezadasHoy());return q;};
-  const cards=pd?cache.cards.filter(c=>c.phase!=='new'||pd.has(c.deckId)):cache.cards;
+  const L=enEstudio(),cards=pd?L.filter(c=>c.phase!=='new'||pd.has(c.deckId)):L;
   try{return previsionCarga({cards,today,days:16,config:cache.settings,fail:failRates(),nuevasDia});}catch(e){console.warn('[Monkey] previsión',e);return [];}}
-// «Cómo vas» (12/12): un color por mazo según cuánto aciertas al repasar (últimos 30 días; las extensiones cuentan con su mazo).
+// «Cómo vas» (12/12): un color por mazo según cuánto aciertas al repasar (últimos 30 días; una extensión metida en su mazo cuenta con él).
 // Verde 90 % o más, ámbar 80–89 %, rojo menos; con menos de 20 repasos, sin color. Los que más flojean, primero.
 function comoVasHTML(now){const desde=now-30*DAY_MS,mazoDe=new Map(),porId=new Map(cache.decks.map(d=>[d.id,d]));
-  for(const c of cache.cards){const d=porId.get(c.deckId);mazoDe.set(c.id,d?.extOf||c.deckId);}
+  for(const c of enEstudio()){const d=porId.get(c.deckId);mazoDe.set(c.id,d?.extOf||c.deckId);}
   const acc=new Map();for(const r of visitas(cache.reviews,{desde,timezone:cache.settings.timezone})){if(r.fromPhase==='new')continue;const id=mazoDe.get(r.cardId);if(!id)continue;const a=acc.get(id)||[0,0];a[0]++;if(r.grade!=='again')a[1]++;acc.set(id,a);}
   const filas=[...acc].map(([id,[n,ok]])=>({nombre:nombreMazo(porId.get(id))||'Mazo',n,p:Math.round(ok/n*100)})).sort((a,b)=>(a.n<20)-(b.n<20)||a.p-b.p);
   if(!filas.length)return '';
   return `<section class="mk-stat-section mk-comovas"><h3>Aciertos por mazo, en 30 días</h3><ul>${filas.map(x=>{const t=x.n<20?'poco':x.p>=90?'bien':x.p>=80?'medio':'flojo';return `<li class="${t}"><span class="mk-cv-n">${esc(sinAlfa(x.nombre))}</span><i class="mk-cv-bar"><b style="width:${x.n<20?0:x.p}%"></b></i><strong>${x.n<20?'—':x.p+' %'}</strong></li>`;}).join('')}</ul></section>`;}
 // «Cómo vas» (22/12): solo lo que dice algo a quien estudia. Fuera el dominio, R/H, regularidad, carga teórica y las distribuciones.
 function statisticsHTML(){
-  const now=Date.now(),timezone=cache.settings.timezone||'Europe/Madrid',today=localDayKey(now,timezone),eligible=cache.cards.filter(c=>!c.deletedAt&&!c.suspended&&!c.orphan&&!c.conflict),mil=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'});
+  const now=Date.now(),timezone=cache.settings.timezone||'Europe/Madrid',today=localDayKey(now,timezone),eligible=enEstudio().filter(c=>!c.deletedAt&&!c.suspended&&!c.orphan&&!c.conflict),mil=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'});
   const empezadas=eligible.filter(c=>c.phase!=='new').length,verdes=eligible.filter(c=>classifyCard(c)==='review').length;
   const overdue=eligible.filter(c=>c.phase!=='new'&&!deHoy.espera(c)&&(c.dueKind==='short'?(Number(c.dueAt)||Infinity)<=now:!!c.dueDay&&c.dueDay<today)).length;
   const dailyMap=new Map(cache.daily.map(d=>[d.day,d])),byDay=new Map();for(const r of cache.reviews){const key=localDayKey(Number(r.answeredAt)||0,timezone);const x=byDay.get(key)||{n:0,mal:0};x.n++;if(r.grade==='again')x.mal++;byDay.set(key,x);}
@@ -1103,7 +1105,7 @@ let splitReturn=null;
 async function splitLeech(){const c=currentCard;if(!c)return;if(bloqueada(c)){noEditable();return;}await ackLeech(c);splitReturn=deckId;
   const back=String(c.backHtml||''),cut=back.search(/<hr[^>]*id=["']?answer["']?[^>]*>/i);
   abrirBorrador({tipo:'mk-basic',campos:{Anverso:c.frontHtml||'',Reverso:cut>=0?back.slice(cut).replace(/^<hr[^>]*>/i,''):back},tags:c.tags||[],card:{id:uid(),noteId:uid(),deckId:c.deckId,collectionId:c.collectionId||'manual',source:'manual',frontHtml:'',backHtml:'',tags:[],revision:0,contentRevision:0},nuevo:true,volver:volverA});view='editor';renderView();}
-function leechListHTML(){const list=cache.cards.filter(c=>!c.deletedAt&&leechCount(c)>=LEECH).sort((a,b)=>leechCount(b)-leechCount(a)).slice(0,50);
+function leechListHTML(){const list=enEstudio().filter(c=>!c.deletedAt&&leechCount(c)>=LEECH).sort((a,b)=>leechCount(b)-leechCount(a)).slice(0,50);
   if(!list.length)return '';return `<section class="mk-stat-section"><h3>Tarjetas que más fallas</h3><ul class="mk-leech-list">${list.map(c=>`<li><span>${esc(plain(c.frontHtml)||'(Sin pregunta)').slice(0,90)}</span><small>${leechCount(c)} fallos</small><button class="mk-link" data-action="edit-card" data-id="${esc(c.id)}">Editar</button></li>`).join('')}</ul></section>`;}
 // ===== Palabras para números (3/12): el código del método Campayo, para cuando se atasca un dato de una tarjeta =====
 let mnIndex=null,mnLoading=null;
