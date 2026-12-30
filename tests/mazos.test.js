@@ -98,6 +98,29 @@ test('Monkey: el mazo aparece, se rellena, se corrige y se retira sin perder pro
   w=(await ver(d2)).filter(c=>!c.deletedAt);v=v.filter(c=>!c.deletedAt);assert.equal(w[0].dueDay,'2026-12-22');assert.equal(w.length,v.length);for(let i=0;i<w.length;i++)assert.deepEqual([w[i].id,await huella(w[i])],[v[i].id,await huella(v[i])],'las dos personas tienen exactamente lo mismo');
 });
 
+test('servidor: a quien paga, las nuevas en el orden del mazo; saltarse las de antes no sirve, y lo que ya tenía no lo atasca',{skip:!hay&&'falta fake-indexeddb'},async()=>{
+  const {ponerseAlDia,rellenar}=await import('../monkey/plataforma.js'),L=JSON.parse(fs.readFileSync(path.join(tmp,'pub',info.sk,'orden.json')));assert.equal(L.length,info.n);
+  // Un mazo largo: el mismo contenido con 400 ids.
+  const sk='b'.repeat(20),d=path.join(tmp,'pub',sk),O=Array.from({length:400},(_,i)=>String(7e12+i));fs.mkdirSync(d,{recursive:true});fs.writeFileSync(path.join(d,'orden.json'),JSON.stringify(O));fs.writeFileSync(path.join(d,'bloques.json'),JSON.stringify(Object.fromEntries(O.map(i=>[i,0]))));fs.writeFileSync(path.join(d,'b0.json'),JSON.stringify(Object.fromEntries(O.map(i=>[i,{frontHtml:'Pregunta de prueba '+i+'?',backHtml:'Pregunta de prueba '+i+'?<hr id="answer">Una respuesta larga.',fields:{}}]))));
+  sq.exec("DELETE FROM maz_entregas;INSERT INTO licencias (pid, producto, hasta) VALUES ('p3','mazos',9e15)");sq.exec("DELETE FROM maz_acceso WHERE pid='p3'");
+  const da=(ids,n=3)=>pide(n,'/tarjetas',{sk,ids}).then(ok);let r=await da(O.slice(0,60));assert.equal(Object.keys(r.tarjetas).length,60);assert.equal(r.tope,false);
+  r=await da([...O.slice(100,110),...O.slice(300,310)]);assert.deepEqual([Object.keys(r.tarjetas).length,r.tope,r.antes[0],r.antes.length],[10,'orden',O[60],60],'las del final, no');
+  r=await da(O.slice(0,5));assert.equal(Object.keys(r.tarjetas).length,5,'las ya entregadas, siempre');
+  await ok(await pide(9,'/acceso',{pid:'p2',dar:true}));assert.equal((await da(O.slice(300,310),2)).tope,false,'dado a mano: sin orden');
+  // Monkey con una tarjeta de más adelante: se pide lo de antes y al final llega.
+  sq.exec('DELETE FROM maz_entregas');const {openMonkeyDB}=await import('../monkey/storage.js'),db=await openMonkeyDB('orden'),c={id:'x',sourceCardId:O[250],collectionId:sk,sinTexto:true};
+  r=await rellenar(db,{...api(3),async tarjetas(sk,ids){return ok(await pide(3,'/tarjetas',{sk,ids,v:2}))}},[c]);assert.equal(r.hechas,1);assert.match(c.frontHtml,/Pregunta de prueba/);
+  sq.exec("INSERT INTO maz_entregas VALUES ('p3','2026-01-01','otro','[\""+O[399]+"\"]')");assert.equal((await da([O[399]])).tope,false,'la que ha cambiado de mazo consta en el otro');
+  sq.exec('DELETE FROM maz_entregas;DELETE FROM licencias');
+});
+test('servidor: cada cuenta recibe sus tarjetas con su marca, Monkey las da por buenas y el Panel dice de quién son',async()=>{
+  const {sinMarca,normalizeSearch}=await import('../monkey/search.js'),{marcasEn}=await import('../servidor/src/marca.js');for(const p of ['p1','p2'])await ok(await pide(9,'/acceso',{pid:p,dar:true}));sq.exec('DELETE FROM maz_entregas');
+  const da=async(n,x={v:2},t)=>(await ok(await pide(n,'/tarjetas',{sk:info.sk,ids:['9001'],...x},t))).tarjetas['9001'],[a,b2,limpia,dueno]=[await da(1),await da(2),await da(1,{}),await da(9)];
+  assert.ok(marcasEn(a.frontHtml).length===1&&marcasEn(b2.frontHtml).length===1);assert.notEqual(marcasEn(a.frontHtml)[0],marcasEn(b2.frontHtml)[0]);assert.equal(marcasEn(JSON.stringify(limpia)).length,0,'con la web de antes, sin marca hasta la fecha');assert.equal(marcasEn(JSON.stringify(dueno)).length,0,'el dueño, sin marca');
+  assert.equal(sinMarca(JSON.stringify(a)),JSON.stringify(limpia));assert.equal(await huella(a),await huella(limpia));assert.equal(normalizeSearch(a.frontHtml),normalizeSearch(limpia.frontHtml));const {marca}=await import('../servidor/src/marca.js'),t=marca({frontHtml:'<b>¿Qué es esto?</b> ',backHtml:'<b>¿Qué es esto?</b> <hr id="answer"><!--larga {"p":"un texto largo"}-->corto',fields:{P:'¿Qué es esto?'}},'X');assert.deepEqual(t,{frontHtml:'<b>¿Qué es esto?X</b> ',backHtml:'<b>¿Qué es esto?X</b> <hr id="answer"><!--larga {"p":"un texto largo"}-->corto',fields:{P:'¿Qué es esto?X'}});
+  assert.equal(marcasEn(JSON.stringify(await da(1,{},Date.UTC(2027,0,9,11)))).length,1,'desde la fecha, siempre');
+  assert.deepEqual((await ok(await pide(9,'/marca',{t:'robado: '+b2.backHtml.replace(/<[^>]*>/g,' ')}))).pids,['p2']);assert.deepEqual((await ok(await pide(9,'/marca',{t:'nada'}))).pids,[]);assert.equal((await pide(1,'/marca',{t:'x'})).status,403);sq.exec('DELETE FROM maz_entregas');
+});
 test('una tarjeta que pasa a la extensión hereda lo estudiado',async()=>{
   const {heredar}=await import('../monkey/plataforma.js'),c=(collectionId,sourceCardId,x={})=>({id:collectionId+sourceCardId,source:'anki',collectionId,sourceCardId,deckPath:'Gas α',phase:'new',...x});
   const de=c('a','2',{phase:'review',nominalInterval:9,monkeyReviewCount:4,recentHistory:[1],movedDeckId:'x',revision:8,backHtml:'viejo'}),a=c('e','2',{deckPath:'Extensión de Gas α',deckId:'ext',revision:1,backHtml:'nuevo'});

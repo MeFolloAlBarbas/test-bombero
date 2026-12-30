@@ -1086,9 +1086,9 @@ header .tabs a[href="#perfil"]:has(.aro)::before,header .tabs a[href="#perfil"][
 #app:has(#ops) #nav:has(.btn:not(.sec)){position:sticky;bottom:var(--barra,0px);z-index:4;margin:0;padding:18px 0 12px;background:linear-gradient(transparent,var(--bg) 40%);pointer-events:none}#app:has(#ops) #nav .btn:not(.sec){pointer-events:auto;animation:navS .5s}@keyframes navS{from{opacity:0;pointer-events:none}50%{opacity:1}to{pointer-events:none}}
 /* Portada de Hoy: la frase grande y fina y el botón en píldora, como Empezar de Test */
 .start>p{font:400 22px/1.3 var(--bt);letter-spacing:-.01em}.start>p b{font-weight:600}
+/* (30/12) Nada se selecciona ni se copia en ninguna pantalla ni ventana, tampoco las tarjetas propias; solo donde se escribe, los códigos y el diagnóstico. Dentro de la tarjeta lo hace monkey/main.js. «dialog» aparte: Chrome deja seleccionar en las ventanas aunque body no. Al imprimir sale en blanco. */
+body,dialog{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}:is(input,textarea,[contenteditable=true],code,#diagbox){-webkit-user-select:text;user-select:text}@media print{body{display:none!important}}
 :is(.start,.vis) .go.go2{width:min(100%,300px);min-height:52px;padding:0 28px;border-radius:26px;font:500 18px var(--bt);letter-spacing:0;text-transform:none;background:var(--nvac);box-shadow:none}:is(.start,.vis) .go.go2:hover{transform:none;box-shadow:none;filter:brightness(1.08)}:is(.start,.vis) .go.go2::before,:is(.start,.vis) .go.go2::after{display:none}
-/* (20/12) Preguntas, respuestas y explicaciones no se pueden seleccionar ni copiar. En Monkey, las tarjetas de los mazos de Pedro tampoco (.mk-sc; dentro de la tarjeta lo hace sinCopia en monkey/main.js); las propias, los campos y los códigos sí. */
-#app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#app .monkey-app,#app :is(input,textarea,[contenteditable],code){-webkit-user-select:text;user-select:text}#app .monkey-app :is(.mk-larga,.mk-mosaico),#app .monkey-app .mk-sc,#app .monkey-app .mk-sc *{-webkit-user-select:none;user-select:none}
 /* ===== Movimiento (22/12) ===== Todo cambia transform u opacity, dura menos de 0,35 s y se apaga con «reducir movimiento». */
 header .tabs a[aria-current]::after{content:"";position:absolute;z-index:-1;margin:0;transform:none;border-radius:16px;background:var(--nvacb)}header .tabs a{position:relative}
 @media(max-width:999px){header .tabs a[aria-current]::after{width:58px;height:32px;left:calc(50% - 29px);top:calc(50% - 27px)}.con-test header .in>a[href="#perfil"]::after{content:none}}
@@ -3053,6 +3053,11 @@ async function panelDemos(){let r;try{r=await window.MonkeyMazos('/demos')}catch
 async function panelTopes(L){let r;try{r=(await window.MonkeyMazos('/descargas')).lista}catch(e){return}const el=document.getElementById('panTopes');if(!el)return;
   const A=r.filter(x=>x.mazos+x.test>=3);
   el.innerHTML=`<h3>Cerca del tope diario<small>Días, de 14</small></h3>${A.length?`<div class="pf-lista">${A.map(x=>`<div>${esc((L.find(p=>p.pid===x.pid)||{}).n||x.pid)}<span>${[x.mazos&&'Tarjetas '+x.mazos,x.test&&'Test '+x.test].filter(Boolean).join(' · ')}</span></div>`).join('')}</div>`:'<p class="note">Nadie ha llegado 3 días o más.</p>'}`}
+// De qué cuenta salió un texto copiado de los mazos (30/12): solo viajan las marcas, no el texto.
+function panelCopia(L){const c=document.getElementById('panCopia'),r=document.getElementById('panCopiaR');if(!c)return;
+  c.oninput=async()=>{const t=c.value;if(!t.trim()){r.textContent='';return}const M=[...new Set(t.match(/[\u200c\u200d\u2060]{16}/g)||[])].slice(0,60);
+    if(!M.length){r.textContent='Este texto no lleva ninguna marca.';return}r.textContent='Buscando…';
+    try{const {pids}=await window.MonkeyMazos('/marca',{t:M.join(' ')});if(c.value!==t)return;r.textContent=pids.length?'Salió de la cuenta de: '+pids.map(p=>(L.find(x=>x.pid===p)||{}).n||p).join(', '):'Lleva marca, pero no es de ninguna cuenta con los mazos.'}catch(e){if(c.value===t)r.textContent=e.message}}}
 // De dónde llega la gente nueva de las últimas 8 semanas y hasta dónde sigue. «Vuelven», sobre los que llegaron hace 14 días o más: los demás aún están a tiempo.
 async function panelCanales(){let r;try{r=(await servidorApi('/canal',null,'')).lista}catch(e){return}const el=document.getElementById('panCanales');if(!el||!r.length)return;
   const N={directo:'Directo',invita:'Enlaces de invitar',otro:'Otro',wa:'WhatsApp',tg:'Telegram',ig:'Instagram',tt:'TikTok',ca:'Cartel',ac:'Academia',fi:'Físicas',te:'Temario',go:'Buscadores'},nom=d=>(N[d]||N[d.slice(0,2)]||d)+(/\d/.test(d)?' '+d.slice(2):'');
@@ -3155,7 +3160,7 @@ async function admin(msg){
 function pintaPanel(L,st,BQ,msg){
   const P=panelAdmin(L,st);pintaPanel.de=JSON.stringify(P)+BQ.length;
   P.personas+=BQ.length?`<h3>Expulsados</h3><div class="plis">${BQ.map(r=>`<div class="pfu">${cara(r.pid,r.n)}<span class="pn">${esc(r.n)}<small>${r.k} ${r.k===1?'dispositivo':'dispositivos'}</small></span><button type="button" class="area" data-p="${esc(r.pid)}">Readmitir</button></div>`).join('')}</div>`:'';
-  P.personas='<div id="panCanales"></div><div id="panVotos"></div><div id="panDemos"></div><div id="panTopes"></div>'+P.personas;
+  P.personas='<div id="panCanales"></div><div id="panVotos"></div><div id="panDemos"></div><div id="panTopes"></div><h3>De quién es una copia</h3><p class="note">Pega aquí el texto de una tarjeta que haya aparecido fuera. Solo sirve si se copió el texto, no con capturas ni si se escribió a mano.</p><textarea id="panCopia" rows="2" aria-label="Texto de la tarjeta copiada" placeholder="Pega el texto" style="display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surf);color:var(--ink);font:16px/1.4 var(--bt);resize:vertical"></textarea><p class="note" id="panCopiaR" role="status"></p>'+P.personas;
   P.ajustes=`<h3>Ajustes</h3><div class="pf-lista"><button type="button" id="avista">Resumen del lunes<span>Vista previa</span></button></div>
   <p class="note">Se ve como lo verá cada uno, con los datos reales. No se envía a nadie.</p>
   <h3>Consumo de Firebase<small>Este dispositivo</small></h3><p class="note">Lo que ha pedido la web desde aquí, Monkey incluido. El total del proyecto está en la consola de Firebase: Firestore, Uso.</p>${fsUseHTML()}`;
@@ -3195,7 +3200,7 @@ function pintaPanel(L,st,BQ,msg){
   <p class="pmsg ok" id="amsg" role="status">${esc(msg||'')}</p>${ap.map(([k])=>`<section data-s="${k}"${k===PANEL?'':' hidden'}>${P[k]}</section>`).join('')}</div>`;
   for(const b of app.querySelectorAll('.pan>.pf-tema button'))b.onclick=()=>{if(b.dataset.s==='hacienda')return go('hacienda');PANEL=b.dataset.s;for(const x of app.querySelectorAll('.pan [data-s]'))if(x.tagName==='SECTION')x.hidden=x.dataset.s!==PANEL;entra(app.querySelector('.pan>section:not([hidden])'),0,8);elige(b.parentElement.children,b);document.getElementById('amsg').textContent=''};
   panelDenuncias();panelAccesos('amz',window.MonkeyMazos,'los mazos','Le saldrán en Monkey a partir de mañana. Para tenerlos ya: Sincronización y copias → «Sincronizar ahora».','Dejará de ver los mazos al abrir Monkey con conexión. Su progreso se guarda.');panelAccesos('ats',testApi,'acceso a Test','Le saldrá la pestaña al abrir la web, mañana como muy tarde.','Dejará de verla mañana como muy tarde.');
-  panelCanales();panelVotos();panelDemos();panelTopes(L);
+  panelCanales();panelVotos();panelDemos();panelTopes(L);panelCopia(L);
   const av=document.getElementById('avista');if(av)av.onclick=()=>weeklyPopup(true);
   const nom=p=>(L.find(r=>r.pid===p)||BQ.find(r=>r.pid===p)||{}).n||'';
   const ficha=el=>el.closest('details'),quien=el=>L.find(x=>x.pid===ficha(el).dataset.p);
@@ -3792,8 +3797,8 @@ fetch('laboratorio.json',{cache:'no-cache'}).then(r=>r.text()).then(t=>{if(t===l
 if((location.hash==='#tarjetas'||opoDeHash(location.hash.slice(1)))&&NAME&&lsGet('key')){try{render()}catch(e){}}
 /* (3/12) Arranque inmediato: se pinta con la última copia guardada de las preguntas y el calendario (si trae las de hoy) y,
    a la vez, se descargan las actuales; si han cambiado, se cambian por debajo y se repinta (no a mitad de una pregunta). */
-/* (20/12) Copiar o cortar dentro de la web no lleva nada al portapapeles (salvo en Monkey, campos y códigos). */
-for(const t of['copy','cut'])document.addEventListener(t,e=>{const n=e.target.nodeType===1?e.target:e.target.parentElement;if(n?.closest('.mk-sc')||n?.closest('#app')&&!n.closest('.monkey-app,input,textarea,[contenteditable],code'))e.preventDefault()});
+/* (20/12) Copiar o cortar dentro de la web no lleva nada al portapapeles, tampoco en Monkey (salvo campos y códigos). */
+for(const t of['copy','cut','dragstart'])document.addEventListener(t,e=>{const n=e.target.nodeType===1?e.target:e.target.parentElement;if(!n?.closest('input,textarea,[contenteditable=true],code,#diagbox'))e.preventDefault()});
 /* (11/12) Las preguntas vienen del servidor de Cloudflare (/datos): el calendario entero, pero solo las preguntas cuyas horas ya han llegado.
    La copia guardada se completa con lo nuevo (?desde=último día visto) para no bajar otra vez lo que ya se tiene. */
 const bmIdb=(mode,fn)=>new Promise((res,rej)=>{const o=indexedDB.open('bm-cache',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onerror=()=>rej(o.error);
