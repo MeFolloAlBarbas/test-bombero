@@ -29,3 +29,7 @@ test('nadie la consigue en nombre de otro',async()=>{await entra(5,M(24,10),{yo:
 test('Grafiti: por tener una pregunta publicada, también de antes; borrarla no la quita',async()=>{const pon=n=>sq.prepare("INSERT INTO com_preguntas (pid,sem,tema,q,o,c,porque,ojo,t) VALUES (?,'2026-12-28','Otro','q','[\"a\",\"b\",\"c\"]',0,'','',1)").run('p'+n);
   assert.equal((await entra(4,M(28,10)))[12],undefined,'sin publicar, no');pon(4);assert.deepEqual((await entra(4,M(28,11)))[12],{p4:1});pon(1);assert.deepEqual((await entra(1,M(28,12)))[12],{p1:2,p4:1});
   sq.prepare("DELETE FROM com_preguntas WHERE pid='p4'").run();assert.deepEqual((await entra(4,M(28,13)))[12],{p1:2,p4:1});});
+test('Origen: por entregar el primer Open con algo contestado, por orden, y no con otro Open ni sin entregar',async()=>{const E=(d,h)=>Date.UTC(2027,0,d,h-1),hace=(n,f,a,fin)=>sq.prepare('INSERT INTO open_intentos (fecha,pid,nombre,inicio,a,fin) VALUES (?,?,?,1,?,?)').run(f,'p'+n,'N'+n,a,fin),o=async(n,t)=>(await entra(n,t))[13];
+  hace(1,'2027-01-30','[null,2,0]',null);hace(2,'2027-01-30','[null,1]',9);hace(3,'2027-01-30','[null,null]',9);hace(4,'2027-02-27','[1]',9);
+  assert.equal(await o(1,E(30,12)),undefined,'a medias, no');assert.deepEqual(await o(2,E(30,13)),{p2:1});assert.deepEqual(await o(3,E(30,14)),{p2:1},'en blanco, no');
+  sq.prepare("UPDATE open_intentos SET fin=9 WHERE pid='p1'").run();assert.deepEqual(await o(1,E(30,15)),{p1:2,p2:1});assert.deepEqual(await o(4,Date.UTC(2027,1,28,12)),{p1:2,p2:1},'los siguientes Open no la dan');});
