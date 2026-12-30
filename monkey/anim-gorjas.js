@@ -1,8 +1,9 @@
 // Cómo se abre una cerradura de gorjas (Pedro, 30/12: «me ha gustado mucho el formato en 3D»). Pasos: manual de Accesos forzados.
 // Simplificado: las placas suben rectas; 3 en el dibujo y 5 en el modelo (lo normal son 5 o 6).
 export const titulo='Cerradura de gorjas';
-export const separa='Separar las placas';
-export const pasos=[['Cerrada','El pilar amarillo choca con las placas'],['Levanta','Los dientes levantan las placas hasta alinear las gorjas'],['Empuja','El pilar de paso queda libre: el diente de arrastre empuja el carro y la petaca entra'],['Vuelve','Las placas bajan y el pilar vuelve a quedar trabado']];
+export const separa=['Separar placas','Juntar placas'];
+// Título y explicación de cada paso. {a:…} amarillo, {z:…} azul, {c:…} cobre: la pieza se nombra en el color con el que se ve.
+export const pasos=[['Está cerrada','El {a:pilar de paso} choca con las {z:placas} y el carro no puede moverse.'],['La llave levanta las placas','Cada {c:diente} sube la suya hasta que las gorjas quedan alineadas.'],['El carro se mueve','Con el {a:pilar} libre, el {c:diente de arrastre} empuja el carro y la petaca entra.'],['Vuelve a trabarse','Las {z:placas} bajan y el {a:pilar} queda atrapado al otro lado.']];
 // Una sola cuenta para el dibujo y para el modelo. t: 0 cerrada · 1 placas arriba · 2 abierta · 3 placas abajo.
 export const LIFT=[8,17,12,20,10],W=56,ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
 export const est=t=>{const l=t<=1?ease(t*1.15-.15):t<=2?1:1-ease((t-2)*1.4),c=ease(t-1);return{l,x:-W*c,a:t<=1?110-76*ease(t):t<=2?34-68*c:-34-76*ease(t-2)}};
@@ -39,7 +40,7 @@ export function modelo(T,s,cam){
   const die=[...LIFT.map((l,i)=>R(i)),51].map(h=>{const m=new T.Mesh(new T.BoxGeometry(9,h,3.6),co);m.position.y=h/2;lla.add(m);return m});
   const man=new T.Mesh(new T.TorusGeometry(17,5,14,36),co);lla.add(man);
   
-  const pon=(tt,sep)=>{const e=est(tt),d=5+sep*22,z=i=>(5-i)*d;pl.forEach((m,i)=>m.position.set(0,LIFT[i]*e.l,z(i)));car.position.x=e.x;const lar=z(0)+10;pil.scale.z=lar;pil.position.set(28.5,0,lar/2);die.forEach((m,i)=>m.position.z=i<5?z(i):0);const v=z(0)+46;vas.scale.y=v;vas.position.z=v/2-8;man.position.z=v+4;man.rotation.y=Math.PI/2;lla.rotation.z=-rad(e.a);G.userData.c=z(0)/2};
-  const dib=(a,b)=>{G.rotation.set(0,0,0);G.position.set(0,0,0);const o=new T.Vector3(18,-22,G.userData.c),q=new T.Quaternion().setFromEuler(new T.Euler(b,a,0));G.quaternion.copy(q);o.applyQuaternion(q);G.position.copy(o.negate());cam.position.set(0,0,430);cam.lookAt(0,0,0);};
+  const pon=(tt,sep)=>{const e=est(tt),d=5+sep*22,z=i=>(5-i)*d;pl.forEach((m,i)=>m.position.set(0,LIFT[i]*e.l,z(i)));car.position.x=e.x;const lar=z(0)+10;pil.scale.z=lar;pil.position.set(28.5,0,lar/2);die.forEach((m,i)=>m.position.z=i<5?z(i):0);const v=z(0)+46;vas.scale.y=v;vas.position.z=v/2-8;man.position.z=v+4;man.rotation.y=Math.PI/2;lla.rotation.z=-rad(e.a);G.userData.c=z(0)/2;G.userData.lejos=455+85*sep};
+  const dib=(a,b)=>{G.rotation.set(0,0,0);G.position.set(0,0,0);const o=new T.Vector3(30,-26,G.userData.c),q=new T.Quaternion().setFromEuler(new T.Euler(b,a,0));G.quaternion.copy(q);o.applyQuaternion(q);G.position.copy(o.negate());cam.position.set(0,0,G.userData.lejos);cam.lookAt(0,0,0);};
   return (t,sep,a,b)=>{pon(t,sep);dib(a,b);};
 }
