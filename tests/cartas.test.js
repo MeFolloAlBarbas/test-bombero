@@ -43,7 +43,7 @@ test('la carta del ranking: lo que no tenga su forma se ignora',()=>{
   assert.deepEqual(leer(escribir(4,321,12,6,33)),{p:4,ok:321,r:12});assert.deepEqual(leer('4.321.12'),{p:4,ok:321,r:12},'fila de antes');
   assert.deepEqual(['4.321.12.6','0.5.1.3','4.321.12','0.5.1','',undefined,'2.1.1.99'].map(ganadas),[6,3,4,0,0,0,0],'cuenta las conseguidas, aunque no lleve ninguna puesta');
   assert.deepEqual([escribir(0,321,12,6,33),'4.321.12.6','4.321.12','',undefined].map(nivelDe),[33,0,0,0,0],'el nivel se ve aunque no lleve carta puesta');
-  for(const c of ['',undefined,'0.5.1','13.5.1','4.x.1','4.1.1)"','4.1.1.1.1.1'])assert.equal(leer(c),null,String(c));});
+  for(const c of ['',undefined,'0.5.1','14.5.1','4.x.1','4.1.1)"','4.1.1.1.1.1'])assert.equal(leer(c),null,String(c));});
 test('envío: la carta va en la fila solo si la hay, y las reglas la dejan pasar',()=>{
   const R=globalThis.Ranking.crear({ahora:()=>({key:'2026-12-17',hour:12,min:0}),ids:()=>undefined}),w={'2026-12-14':{neta:1,resp:1}};
   assert.ok(!R.envio('p1','Ana',w).campos.some(([r])=>r[2]==='c'));
