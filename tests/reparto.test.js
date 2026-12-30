@@ -101,5 +101,7 @@ test('techo: lo que espera no se cuenta dos veces; nunca pasa del techo ni sale 
   const p=prepararReparto({cards:deck({rev:1500,fresh:11400}),today,config:{week,timezone:tz},fail:{review:.1}}),libre=p(79,0),con=p(79,1300);
   assert.ok(libre.semana>1300);assert.ok(con.series.every(x=>x.nuevas+x.repasos<=1301));assert.ok(con.demora.pico<10&&con.demora.fin<1,'al acabar las nuevas se recupera');assert.ok(p(79,400).demora.fin>10);
   assert.ok(con.estable<=libre.estable*1.03,`${con.estable} con techo y ${libre.estable} sin él`);
+  // Lo que se dice en «Tu plan»: las de plazo corto se adelantan a las que esperan, así que tardan más de lo que mide la cola entera; a los 10 días salen a la fuerza.
+  assert.equal(p(79,5000).demora.espera,0);assert.equal(p(79,900).demora.espera,10);assert.ok(con.demora.espera>=con.demora.pico&&con.demora.espera<10,`${con.demora.espera}`);
   assert.deepEqual(p(79,5000).series,libre.series,'un techo que no se alcanza no cambia nada');
 });
