@@ -56,6 +56,7 @@ footer{margin-top:64px;padding:24px 0 48px;border-top:1px solid var(--line);font
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Las páginas por tema: con JavaScript, una pregunta cada vez */
 .tema{max-width:760px;padding-top:12px}.cu{margin:0 0 10px;color:var(--mut);font-variant-numeric:tabular-nums}
+.tp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}@media print{.tp{display:none!important}}
 .tp+.tp{margin-top:64px}.js .tp:not(.va){display:none}.js .tp{margin-top:0}
 .tp h2{font-size:30px;line-height:1.08;margin-bottom:20px;text-wrap:pretty}
 .tp .op button{padding:10px 4px;font-size:18px}
