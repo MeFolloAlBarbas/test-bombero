@@ -2,6 +2,7 @@
 // Lo lanza GitHub Actions (.github/workflows/avisos.yml). Necesita el secreto FIREBASE_SA.
 import admin from 'firebase-admin';
 import '../dia.js'; // Dia.esOpen: el día del Open
+import { textoPregunta } from './aviso-texto.mjs';
 
 // Hora de la pregunta a avisar: si se ejecuta en los últimos 10 minutos de una hora
 // (lo normal, a las :58), avisa de la que se abre a la hora siguiente. Si GitHub lo
@@ -16,7 +17,8 @@ if (!force && (p.weekday === 'Sun' || hour < 9 || hour > 20)) { console.log('Fue
 
 // 12/12: las preguntas y el calendario ya no están en este repo (son privados); el calendario se lee del servidor de Cloudflare.
 // Del día de hoy solo vienen las horas ya abiertas (las demás como null), pero la longitud de la lista es la del día entero.
-const plan = await fetch('https://test-bombero-api.pedro-ireneo.workers.dev/datos', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('datos ' + r.status); return r.json(); }).then(x => x.plan || {});
+const traer = () => fetch('https://test-bombero-api.pedro-ireneo.workers.dev/datos', { cache: 'no-store', signal: AbortSignal.timeout(20000) }).then(r => { if (!r.ok) throw new Error('datos ' + r.status); return r.json(); });
+const plan = (await traer()).plan || {};
 if (!force && !plan[day]) { console.log('No hay preguntas publicadas para', day); process.exit(0); }
 
 admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SA)) });
@@ -46,6 +48,9 @@ const extra = hour === 20 && (plan[day] || []).length > 12;
 const link = open ? 'https://mefolloalbarbas.es/#open' : 'https://mefolloalbarbas.es/#inicio';
 // 11/12: si el móvil retiene el aviso (ahorro de batería, sin conexión), mejor que no llegue a que llegue tarde:
 // caduca a los 15 minutos en el servicio de avisos y el móvil descarta los que lleven más de 20 minutos (campo t).
+// 30/12/2026: el aviso lleva la pregunta, y el servidor no la da hasta su hora: si se llega antes, se espera. Si no se puede leer, sale el aviso de siempre.
+if (!force && +ahora.minute >= 50) await new Promise(r => setTimeout(r, 36e5 - Date.now() % 36e5 + 3000));
+const texto = textoPregunta(await traer().catch(e => { console.log('Sin la pregunta:', e.message); return {}; }), day, hour);
 const t = String(Date.now());
 // k: de qué pregunta es, para que la web quite el aviso al responderla (quitaAviso en index.html). El del Open no lleva.
 const clave = token => `${day}|${resumen.has(token) ? '' : hour}|${bcm.has(token) ? 'bcm' : ''}`;
@@ -62,7 +67,7 @@ for (let i = 0; i < tokens.length; i += 500) {
       ? { title: 'Las preguntas de hoy', body: 'Tienes hasta las 00:00', link, t, k: clave(token) }
       : extra
       ? { title: 'Dos preguntas a las 20:00', body: 'Hasta las 00:00', link, t, k: clave(token) }
-      : { title: `Pregunta de las ${hour}:00`, body: 'Hasta las 00:00', link, t, k: clave(token) },
+      : { ...texto, link, t, k: clave(token) },
     webpush: { headers: { Urgency: 'high', TTL: '900' } }
   })));
   ok += r.successCount;

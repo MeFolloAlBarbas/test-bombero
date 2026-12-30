@@ -40,6 +40,8 @@ export function modelo(T,s,cam){
   const die=[...LIFT.map((l,i)=>R(i)),51].map(h=>{const m=new T.Mesh(new T.BoxGeometry(9,h,3.6),co);m.position.y=h/2;lla.add(m);return m});
   const man=new T.Mesh(new T.TorusGeometry(17,5,14,36),co);lla.add(man);
   
+  // El nombre de cada pieza, para enseñarlo al señalarla. La petaca es la punta del carro.
+  const di=(n,...L)=>L.forEach(m=>{m.userData.di=n;});di('Gorja',...pl);di(p=>p.x>100?'Petaca':'Carro',car.children[0]);di('Pilar de paso',pil);di('Vástago',vas);di('Maneral',man);di('Diente de combinación',...die.slice(0,5));di('Diente de arrastre',die[5]);
   const pon=(tt,sep)=>{const e=est(tt),d=5+sep*22,z=i=>(5-i)*d;pl.forEach((m,i)=>m.position.set(0,LIFT[i]*e.l,z(i)));car.position.x=e.x;const lar=z(0)+10;pil.scale.z=lar;pil.position.set(28.5,0,lar/2);die.forEach((m,i)=>m.position.z=i<5?z(i):0);const v=z(0)+46;vas.scale.y=v;vas.position.z=v/2-8;man.position.z=v+4;man.rotation.y=Math.PI/2;lla.rotation.z=-rad(e.a);G.userData.c=z(0)/2;G.userData.lejos=455+85*sep};
   const dib=(a,b)=>{G.rotation.set(0,0,0);G.position.set(0,0,0);const o=new T.Vector3(30,-26,G.userData.c),q=new T.Quaternion().setFromEuler(new T.Euler(b,a,0));G.quaternion.copy(q);o.applyQuaternion(q);G.position.copy(o.negate());cam.position.set(0,0,G.userData.lejos);cam.lookAt(0,0,0);};
   return (t,sep,a,b)=>{pon(t,sep);dib(a,b);};
