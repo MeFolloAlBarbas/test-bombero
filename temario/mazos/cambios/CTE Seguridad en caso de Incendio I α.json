@@ -544,6 +544,23 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.14",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "Fuera la nota de la NBE-CPI/96, que el DB-SI vigente (RD 164/2025) ya no trae (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 257
+   },
+   "añadidas": [],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [
+    "3202437592943788"
+   ],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
