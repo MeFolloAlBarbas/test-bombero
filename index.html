@@ -1566,29 +1566,39 @@ function rachaIncandescente(n,alto){const lv=n>=48?5:n>=24?4:n>=12?3:n>=6?2:1,[m
   const TX=`x="${W/2}" y="60" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="64" letter-spacing="-1"`;
   return `<span class="ic"><svg viewBox="0 0 ${W} ${H}" width="${w}" height="${alto}" overflow="visible" aria-hidden="true"><defs><linearGradient id="c${u}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${mid}"/><stop offset=".22" stop-color="${core}"/><stop offset=".8" stop-color="${core}"/><stop offset="1" stop-color="${mid}"/></linearGradient><clipPath id="p${u}"><text ${TX}>${t}</text></clipPath><filter id="e${u}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="h${u}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.6"/></filter><filter id="w${u}" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9"/></filter></defs><text ${TX} fill="rgba(${g},.32)" filter="url(#w${u})" class="ic-w">${t}</text><text ${TX} fill="rgba(${g},.6)" filter="url(#h${u})" class="ic-h">${t}</text><text ${TX} fill="url(#c${u})">${t}</text><g clip-path="url(#p${u})"><text ${TX} fill="none" stroke="${mid}" stroke-opacity=".75" stroke-width="3.4" filter="url(#e${u})">${t}</text></g></svg></span>`}
 // Perfil (16/12): alias, foto, aspecto, acceso, privacidad y salir.
-// Fotos: en el dispositivo a 256 px y en rk/fotos (p.<pid> = {nombre,f}) una miniatura que ven los demás en el ranking y tus otros aparatos.
-// shortcut: todas en un documento de 1 MB, unas 170 fotos; al acercarse, pasar a un documento por persona.
+// Fotos: en el dispositivo a 256 px y, en el servidor (/fotos, 30/12), una miniatura que ven los demás en el ranking y tus otros aparatos.
+// Hasta el 30/12 iban todas en rk/fotos, donde caben unas 170: se sigue leyendo para quien no la haya cambiado desde entonces.
 const FOTO_OK=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/,FOTO_TOPE=6000;
-let FOTOS={t:0,p:{}};try{FOTOS=JSON.parse(localStorage.getItem('bm-rk-fotos'))||FOTOS}catch(e){}
+let FOTOS={t:0,p:{}};try{FOTOS=JSON.parse(localStorage.getItem('bm-rk-fotos'))||FOTOS}catch(e){}FOTOS.s||={};
+const copiaFotos=()=>{const p={...FOTOS.p};for(const k in FOTOS.s)if(FOTOS.s[k][1])delete p[k];try{localStorage.setItem('bm-rk-fotos',JSON.stringify({...FOTOS,p}))}catch(e){}};   // cada foto, una sola vez
 const fotosRef=()=>FS.fs.doc(FS.db,'rk','fotos');
 // Cada fila de rk/todo lleva en «f» la marca de su última foto. El ranking ya lee ese documento, así que las fotos solo se vuelven
 // a leer cuando cambia alguna marca (y una vez al día, por si una versión antigua subió una sin marca). «foto-n» es la última
 // miniatura en la que coincidieron este dispositivo y la nube; «foto-p», que aquí hay un cambio sin enviar (y entonces manda este dispositivo).
 const marcaFotos=L=>L.filter(x=>x.f).map(x=>x.id+x.f).sort().join();
+// FOTOS.s: lo que ha dicho el servidor de cada persona, [marca, foto]. Manda sobre rk/fotos salvo que no la tenga; '' es que la quitó.
+const pone=()=>{for(const k in FOTOS.s){const f=FOTOS.s[k][1];if(f==null)continue;if(FOTO_OK.test(f))FOTOS.p[k]=f;else delete FOTOS.p[k]}};pone();
+const fotosCerca=()=>[PID,...(eqDato()?.gente||[]).map(x=>x.pid),...(rdDato()?.rachas||[]).map(r=>r.otro?.pid),...(RKB.d?.filas||[]).map(x=>x.id)].filter(Boolean).slice(0,200);
 async function fotos(marca=FOTOS.m,forzar){
   if(!FS)return;
-  if(forzar||marca!==FOTOS.m||Date.now()-FOTOS.t>864e5){
+  if(forzar||marca!==FOTOS.m||Date.now()-FOTOS.t>864e5||fotosCerca().some(k=>!(k in FOTOS.s))){if(Date.now()<fotos.espera)return;
   let P;try{const d=await FS.fs.getDoc(fotosRef());P=(d.exists()&&d.data().p)||{}}catch(e){return}
-  FOTOS={t:Date.now(),m:marca,p:{}};for(const k in P){const f=P[k]&&P[k].f;if(typeof f==='string'&&FOTO_OK.test(f))FOTOS.p[k]=f}
-  try{localStorage.setItem('bm-rk-fotos',JSON.stringify(FOTOS))}catch(e){}}
+  FOTOS={t:Date.now(),m:marca,p:{},s:FOTOS.s};for(const k in P){const f=P[k]&&P[k].f;if(typeof f==='string'&&FOTO_OK.test(f))FOTOS.p[k]=f}
+  // shortcut: 200 fotos por navegador (los tuyos y los primeros de la semana), los demás salen con su inicial; al pasar de ahí, pedirlas según se baja por la lista.
+  const hoy=madrid().key,sem=monday(hoy),L=[...(rkAll.last||RK.docs)].sort((a,b)=>(b.w?.[sem]?.neta||0)-(a.w?.[sem]?.neta||0)),M=new Map(L.map(x=>[x.id,x.f||hoy])),de=k=>M.get(k)||hoy;   // sin marca, una vez al día
+  const S=FOTOS.s,quiere=[...new Set([...fotosCerca(),...L.filter(x=>x.f).map(x=>x.id)])].slice(0,200),pids=quiere.filter(k=>S[k]?.[0]!==de(k));
+  if(pids.length&&PID&&FS.bound)try{const r=await servidorApi('/fotos',{pids},'');for(const k of pids)S[k]=[de(k),r.fotos[k]];FOTOS.s=Object.fromEntries(quiere.map(k=>[k,S[k]]))}
+    catch(e){fotos.espera=Date.now()+6e5;FOTOS.m=null;pone();return}   // sin respuesta no se toca la propia; se repite a los 10 minutos
+  pone();copiaFotos()}
   if(!PID||!FS.bound)return;const nube=FOTOS.p[PID]||'',antes=lsGet('foto-n')||'';
   if(lsGet('foto-p'))await subeFoto(lsGet('foto')||'');else if(nube!==antes){ponFoto(nube);lsSet('foto-n',nube);paintTabs()}else if(!nube&&lsGet('foto'))await subeFoto(lsGet('foto'))}
 async function subeFoto(f){lsSet('foto-p','1');if(!FS||!FS.bound)return false;const {fs}=FS;
   try{const n=f?await mini(f):'';
-    const b=fs.writeBatch(FS.db),campo=k=>new fs.FieldPath('p',PID,k);   // la foto y su marca, o las dos o ninguna
-    if(n)b.set(fotosRef(),{p:{[PID]:{nombre:NAME,f:n}}},{merge:true});else b.update(fotosRef(),new fs.FieldPath('p',PID),fs.deleteField());
-    b.update(rkRef(),campo('nombre'),NAME,campo('f'),n?Date.now().toString(36):fs.deleteField());await b.commit();
-    lsSet('foto-n',n);lsSet('foto-p','');if(n)FOTOS.p[PID]=n;else delete FOTOS.p[PID];try{localStorage.setItem('bm-rk-fotos',JSON.stringify(FOTOS))}catch(e){}return true}catch(e){return false}}
+    const campo=k=>new fs.FieldPath('p',PID,k),marca=n?Date.now().toString(36):'';
+    await servidorApi('/fotos',{f:n},'');   // primero la foto: si la marca no llega, se repite entero
+    await fs.updateDoc(rkRef(),campo('nombre'),NAME,campo('f'),marca||fs.deleteField());
+    fs.updateDoc(fotosRef(),new fs.FieldPath('p',PID),fs.deleteField()).catch(()=>{});   // la de antes sobra y deja sitio
+    FOTOS.s[PID]=[marca||madrid().key,n];lsSet('foto-n',n);lsSet('foto-p','');if(n)FOTOS.p[PID]=n;else delete FOTOS.p[PID];copiaFotos();return true}catch(e){return false}}
 async function mini(f){const im=new Image();im.src=f;await im.decode();const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').drawImage(im,0,0,128,128);
   for(let q=.8;q>.1;q-=.1){const n=c.toDataURL('image/jpeg',q);if(n.length<=FOTO_TOPE)return n}throw new Error('foto')}
 // Redondel del ranking: la foto o, si no hay, la inicial sobre un color fijo para cada persona.
@@ -3568,7 +3578,7 @@ async function expulsar(r){
   uids.forEach(u=>b.set(fs.doc(db,'vetados',u),{pid:r.pid,t:Date.now()}));
   b.delete(fs.doc(db,'ranking',r.pid));
   await b.commit();await fs.deleteDoc(fs.doc(db,'nombres',Cuenta.norm(r.n))).catch(()=>{});   // su nombre queda libre (Pedro, 26/12)
-  await rkDel(r.pid);await FS.fs.updateDoc(fotosRef(),new FS.fs.FieldPath('p',r.pid),FS.fs.deleteField()).catch(()=>{});return uids.length;
+  await rkDel(r.pid);await FS.fs.updateDoc(fotosRef(),new FS.fs.FieldPath('p',r.pid),FS.fs.deleteField()).catch(()=>{});await servidorApi('/fotos',{de:r.pid,f:''},'').catch(()=>{});return uids.length;
 }
 async function readmitir(pid){
   const {fs,db}=FS;const d=await fs.getDoc(fs.doc(db,'bloqueados',pid));const uids=(d.exists()&&d.data().uids)||[];

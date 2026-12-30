@@ -184,3 +184,9 @@ test('/desempate: solo con perfil; las de la semana, con el desempate abierto, y
   assert.deepEqual(await p(1,[20,12,0]),['vieja'],'practicar no enseña las de la semana en juego');assert.deepEqual(await p(1,[21,7,0]),['vieja']);assert.deepEqual(await p(1,[21,8,0]),['nueva']);
   assert.deepEqual(await p(0,[26,19,0]),['nueva'],'sin las de su semana, las últimas que haya');
   for(const k of [0,1]){assert.ok(await p(k,[19,19,0],0)>=401,'sin sesión');assert.ok(await p(k,[19,19,0],2)>=401,'con la sesión de otra persona');}});
+test('/fotos: cada uno guarda la suya, se piden las de quien haga falta y no caben cosas que no sean una foto pequeña',async()=>{
+  const F='data:image/jpeg;base64,'+'A'.repeat(4000),p=async(n,b,yo='p'+n)=>{const r=await srv.fetch(new Request('https://x/fotos',{method:'POST',headers:{authorization:'Bearer '+await sesion('u'+n,AHORA)},body:JSON.stringify({yo,...b})}),env,{},()=>AHORA);return r.ok?r.json():r.status;};
+  assert.deepEqual(await p(1,{f:F}),{ok:true});assert.deepEqual(await p(2,{pids:['p1','p2','nadie']}),{fotos:{p1:F}});
+  for(const f of ['data:image/svg+xml;base64,AAAA','https://malo/x.png','data:image/png;base64,A) url(x',F+'A'.repeat(3000)])assert.equal(await p(1,{f}),400);
+  assert.equal(await p(2,{f:''},'p1'),403,'con el perfil de otro');assert.equal(await p(2,{de:'p1',f:''}),403,'solo el administrador quita la de otro');assert.equal(await p(2,{de:'p1',f:F}),403);
+  assert.equal(await p(2,{pids:Array(201).fill('x')}),400);assert.deepEqual(await p(1,{f:''}),{ok:true});assert.deepEqual(await p(2,{pids:['p1']}),{fotos:{p1:''}},'quitada, no «no se sabe»: la de antes no vuelve');});
