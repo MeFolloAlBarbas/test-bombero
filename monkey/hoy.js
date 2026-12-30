@@ -38,8 +38,10 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false }) {
     if (!(Number(s.techoDia) > 0) || descanso()) return null;
     const day = hoy(), q = cupo(day), f = jornada(day), k = [day, s.techoDia, q, s.globalNewLimit, s.maxInterval, s.fsrsMaxInterval, s.scheduler, f].join('|');
     if (techoHoy?.k !== k || techoHoy.cards !== cache.cards) {
-      const no = arbol.sinEnchufar();
-      techoHoy = { k, cards: cache.cards, ...repartirTecho({ cards: no.size ? cache.cards.filter(c => !no.has(c.deckId)) : cache.cards, day, config: s, nuevas: q ?? (s.globalNewLimit == null ? null : Math.ceil(s.globalNewLimit * f)) }) };
+      const no = arbol.sinEnchufar(), pd = mazosDelPlan(), pide = q ?? (s.globalNewLimit == null ? null : Math.ceil(s.globalNewLimit * f));
+      // Solo se guarda sitio para las nuevas que quedan: al acabarse, el techo entero es para los repasos (30/12: con 79 nuevas al día, salían 79 menos).
+      const nuevas = pide == null ? null : Math.min(pide, cache.cards.filter(c => empezada(c, day) || c.phase === 'new' && !c.conflict && classifyCard(c, day) && !no.has(c.deckId) && (!pd || pd.has(c.deckId))).length);
+      techoHoy = { k, cards: cache.cards, ...repartirTecho({ cards: no.size ? cache.cards.filter(c => !no.has(c.deckId)) : cache.cards, day, config: s, nuevas }) };
     }
     return techoHoy;
   }
