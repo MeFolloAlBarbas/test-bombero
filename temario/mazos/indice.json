@@ -283,7 +283,7 @@
   "tipo": "extension",
   "tarjetas": 117,
   "actualizado": "2026-12-30",
-  "version": "1.8",
+  "version": "1.9",
   "cambios": "cambios/Extensión de Riesgo NRBQ α.json",
   "id": "1796064099751"
  },
@@ -678,7 +678,7 @@
   "tipo": "principal",
   "tarjetas": 274,
   "actualizado": "2026-12-30",
-  "version": "1.8",
+  "version": "1.9",
   "cambios": "cambios/Soporte Vital Básico α.json",
   "id": "1796064099821"
  },
