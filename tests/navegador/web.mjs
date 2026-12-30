@@ -556,6 +556,15 @@ await paso('mensajes en el ranking: hasta cuatro seguidos, la respuesta los sust
   // Quien no ha respondido esta semana no está en la tabla: su mensaje sale debajo.
   const F=structuredClone(nube.D.get('rk/todo'));F.p[pb].weeks={};nube.D.set('rk/todo',F);await a.g.waitForFunction(p=>document.querySelector(`.rkf .fu [data-m="${p}"]`)?.textContent==='Irene Prueba',pb);await a.g.click('.fu .ab');await a.g.waitForSelector('.ch textarea');await foto(a,'8');
   sinErrores();for(const d of [a,b])await d.g.context().close();});
+// Pedro, 30/12: el Chulito salía en todas las secciones y ocupaba demasiado; al pasar a Monkey saltaba de la derecha a la izquierda.
+await paso('los comodines, solo en Hoy; al cambiar de sección no salta nada',async()=>{for(const [nombre,ancho,alto,pin] of [['chu',390,844,'7171'],['chu-pc',1280,800,'7272']]){
+  const d=await Dispositivo.abre(nombre,{width:ancho,height:alto}),{g}=d;assert.equal(await d.entra(pin,'Chu '+(ancho<999?'Lita':'Lona')),'');await g.evaluate(()=>{const s=JSON.parse(localStorage.getItem('bm-test-v1'));s.tir={...s.tir,'2026-11-23':'chulito','2026-11-24':'chulito','2026-11-25':'chulito'};localStorage.setItem('bm-test-v1',JSON.stringify(s));});
+  await g.reload();await g.waitForTimeout(2500);await g.addStyleTag({content:'#maq,.maq-ov{display:none!important}'});await d.limpia();await g.waitForSelector('#hchu .carta');
+  const alto2=()=>g.evaluate(()=>document.documentElement.scrollHeight-innerHeight);assert.ok(await alto2()<=1,'Hoy no se pasa de la pantalla: '+await alto2());
+  if(process.env.CAPTURA)await g.screenshot({path:`${process.env.CAPTURA}/${nombre}-hoy.png`});
+  const foto=()=>g.evaluate(()=>Math.round(document.querySelector('header a[href="#perfil"]').getBoundingClientRect().y)),y=await foto();
+  for(const h of ['#tarjetas','#test','#ranking','#comunidad','#perfil']){await g.evaluate(h=>{location.hash=h},h);await g.waitForTimeout(700);assert.equal(await g.locator('#hchu .carta').count(),0,h);if(h!=='#perfil')assert.equal(await foto(),y,'la foto no se mueve: '+h);if(process.env.CAPTURA&&h==='#tarjetas')await g.screenshot({path:`${process.env.CAPTURA}/${nombre}-monkey.png`});}
+  await g.evaluate(()=>{location.hash='#inicio'});await g.waitForSelector('#hchu .carta');assert.ok(await alto2()<=1);sinErrores();await g.context().close();}});
 await parte(4);
 await paso('Test: sin acceso, la demo y pedir que avisen; con acceso, simulacro y temas con atajos, sin perder nada al salir ni sin conexión',async()=>{
   const sin=await Dispositivo.abre('sin Test',{width:390,height:844});assert.equal(await sin.entra('6666','Eva Prueba'),'');assert.equal(await sin.g.locator('header a[href="#test"]').count(),1,'la demo de Test sale a todos');const fr=async n=>{if(process.env.CAPTURA)await sin.g.screenshot({path:`${process.env.CAPTURA}.r-${n}.png`});};
