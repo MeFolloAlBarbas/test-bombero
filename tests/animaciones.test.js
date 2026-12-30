@@ -15,3 +15,6 @@ test('gorjas: con las placas arriba el pilar cabe por todos los pasos, y con ell
   assert.ok(cabe(1).every(Boolean));assert.ok(cabe(2).every(Boolean));assert.ok(!cabe(0).some(Boolean));assert.ok(!cabe(3).some(Boolean));
   for(let t=1;t<=2;t+=.1)assert.ok(cabe(t).every(Boolean),'mientras se mueve el carro, siguen arriba');assert.ok(est(1).x===0);assert.equal(est(2).x,est(3).x);
 });
+test('cilindro: con la llave dentro todos los contrapernos acaban en la línea de corte, y antes ninguno la deja libre',async()=>{
+  const {RR,est}=await import('../monkey/anim-cilindro.js');for(const p of est(2).pin)assert.ok(Math.abs(p.con+RR)<.05,'en la línea: '+p.con);for(const p of est(0).pin)assert.ok(p.con>-RR+1,'sin llave, trabado');assert.deepEqual(est(3).pin.map(p=>p.con.toFixed(2)),est(2).pin.map(p=>p.con.toFixed(2)));
+});
