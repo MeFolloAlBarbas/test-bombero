@@ -24,7 +24,7 @@ export const dibuja=t=>{const e=est(t),y=34-50*e.u,ob=16*e.o,av=-e.u*190,nivel=6
   <circle cx="54" cy="79" r="10" fill="#0b100f" stroke="${A}" stroke-width="2.200"/><g transform="rotate(${(e.u*900*(t<1?1:0)).toFixed(1)} 54 79)"><path d="M54 72L60 83H48Z" fill="${A}"/></g><text x="68" y="87" fill="${A}">Bomba</text><text x="82" y="57" text-anchor="middle" fill="${G}">Depósito</text>
   <g transform="translate(112 53)"><path d="M-6 -5L6 5V-5L-6 5Z" fill="${e.baj>.5?C:'#0b100f'}" stroke="#dfe7e5" stroke-width="1.300"/></g>
   <rect x="-42" y="78" width="16" height="16" rx="3" fill="#3a2028" stroke="${R}" stroke-width="2"/><path d="M-37 78L4 24" stroke="${R}" stroke-width=".9"/>
-  <rect x="2" y="-96" width="124" height="120" rx="9" fill="#101717" stroke="${R}" stroke-width="1.500"/><text x="64" y="-83" text-anchor="middle" fill="#dfe7e5">Válvula paracaídas</text>
+  <rect x="2" y="-96" width="124" height="120" rx="9" fill="#101717" stroke="${R}" stroke-width="1.500"/><text x="8" y="-82" font-size="11" fill="#dfe7e5">Válvula paracaídas</text>
   <rect x="8" y="-77" width="112" height="85" rx="4" fill="#33413f"/><rect x="37" y="-73" width="28" height="78" fill="#151d1d"/><rect x="8" y="-38" width="112" height="14" fill="#151d1d"/>
   <rect x="8" y="-38" width="42" height="14" fill="${OS}"/><path d="M20 -38V-69H38" fill="none" stroke="${OS}" stroke-width="5"/><rect x="37" y="-73" width="28" height="${8+ob}" fill="${OS}"/><rect x="50" y="-38" width="70" height="14" fill="${OS}" opacity="${1-.8*e.rota*(.4+.6*e.o)}"/>
   ${ct?'':`<g opacity="${1-e.o}">${gotas(10,118,-31,14,-av)}</g>`}
