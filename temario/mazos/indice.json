@@ -976,9 +976,9 @@
   "nombre": "Protección Respiratoria α.apkg",
   "mazo": "Proyecto α::Protección Respiratoria α",
   "tipo": "principal",
-  "tarjetas": 477,
+  "tarjetas": 329,
   "actualizado": "2026-12-30",
-  "version": "1.1",
+  "version": "1.2",
   "cambios": "cambios/Protección Respiratoria α.json",
   "id": "1796064100081"
  },
