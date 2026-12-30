@@ -186,11 +186,6 @@ export function classifyCard(card,day=localDayKey()){
   if(card.phase==='learning'||card.phase==='relearning'||card.phase==='review')return casiMadura(card)?'review':'learning';
   return null;
 }
-export function countDeckCards(cards,deckId,descendants,day=localDayKey()){
-  const allowed=new Set([deckId,...(descendants||[])]),out={new:0,learning:0,review:0};
-  for(const c of cards){if(!allowed.has(c.deckId))continue;const k=classifyCard(c,day);if(k)out[k]++;}
-  return out;
-}
 export function formatInterval(ms){
   if(ms<3600000){const n=Math.max(1,Math.round(ms/60000));return `${n} min`;}
   if(ms<DAY_MS){const h=ms/3600000;return `${Number.isInteger(h)?h:h.toFixed(1).replace('.',',')} h`;}

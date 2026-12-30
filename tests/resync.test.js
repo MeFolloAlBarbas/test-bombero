@@ -78,7 +78,7 @@ test('una tarjeta nueva borrada en otro dispositivo también se borra aquí',asy
   await srv.fs.setDoc(srv.fs.doc({},'monkey','p','log','borra'),{dev:'B',t:Ts.fromMillis(1),e:{'c:b':{s:{del:5},m:Date.now()}}});
   await A.sync.resync();await A.carga();assert.ok(A.tarjeta('b').deletedAt);});
 test('sin respuesta del servidor, avisa en vez de quedarse esperando',async t=>{const {srv,A}=await conFotoAntigua(t);t.mock.timers.enable({apis:['setTimeout']});
-  srv.fs.getDocs=()=>new Promise(()=>{});const r=assert.rejects(A.sync.resync(),/No hay conexión/);t.mock.timers.tick(30_000);await r;bien(A);});
+  srv.fs.getDocs=()=>new Promise(()=>{});const r=assert.rejects(A.sync.resync(),/No hay conexión/);t.mock.timers.tick(30_000);await r;bien(A);t.mock.timers.reset();});   // con el reloj de mentira, stop() no apaga los temporizadores de antes y la prueba tardaba 20 s más
 
 // Monkey recoloca el día de una tarjeta sin que se responda: no es un conflicto (16/12).
 const recoloca=async(X,id,dia)=>{await putOne(X.db,'cards',{...await getOne(X.db,'cards',id),dueDay:dia});await X.carga();};
