@@ -412,9 +412,9 @@
   "nombre": "Accesos Forzados α.apkg",
   "mazo": "Proyecto α::Accesos Forzados α",
   "tipo": "principal",
-  "tarjetas": 434,
-  "actualizado": "2026-12-26",
-  "version": "1.8",
+  "tarjetas": 325,
+  "actualizado": "2026-12-30",
+  "version": "1.9",
   "cambios": "cambios/Accesos Forzados α.json",
   "id": "1796064099201"
  },
