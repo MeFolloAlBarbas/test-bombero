@@ -1197,7 +1197,7 @@ async function abrirPlan(sitio=null){await historial;if(sitio&&!sitio.isConnecte
     <label class="mk-cfg-row mk-plan-fecha"><span class="l"><b>Todas dentro</b></span><span class="mk-plan-dia"><b data-v="fin"></b><input type="date" min="${today}" max="${LIMITE_PLAN}" aria-label="Fecha para tenerlas todas dentro"></span></label>
     <div class="mk-cfg-row"><span class="l"><b>Días de estudio</b></span><div class="mk-cfg-week mk-plan-sem">${[1,2,3,4,5,6,0].map(d=>`<button type="button" data-wd="${d}"><i></i>${'DLMXJVS'[d]}</button>`).join('')}</div></div>
     <div class="mk-cfg-row"><span class="l"><b>Cada tarjeta vuelve</b><small>como mucho</small></span>${paso('tope','Días')}</div>
-    <div class="mk-cfg-row"><span class="l"><b>Techo al día</b><small>Si tocan más, esperan las que mejor te sabes</small></span>${paso('techo','Techo')}</div>
+    <div class="mk-cfg-row"><span class="l"><b>Techo al día</b><small data-v="esperan" aria-live="polite"></small></span>${paso('techo','Techo')}</div>
     ${mazos.length>1?`<details class="mk-plan-mazos"><summary class="mk-cfg-row"><b>Mazos</b><span data-v="mazos"></span></summary>
       <div class="mk-cfg-seg" role="group">${[['vez','Pocos a la vez'],['seguido','Uno detrás de otro']].map(([k,t])=>`<button type="button" data-modo="${k}">${t}</button>`).join('')}</div>
       ${mazos.map(m=>`<button type="button" class="mk-plan-mazo" role="switch" data-mazo="${esc(m.id)}"><span>${esc(sinAlfa(m.nombre))}</span><small>${fmt(m.nuevas+(conExtension(m)?m.ext.nuevas:0))}</small><i aria-hidden="true"></i></button>`).join('')}</details>`:''}
@@ -1210,6 +1210,8 @@ async function abrirPlan(sitio=null){await historial;if(sitio&&!sitio.isConnecte
     val('mazos',`${n===mazos.length?'Todos':`${n} de ${mazos.length}`}${n>1?v.modo==='vez'?', pocos a la vez':', uno detrás de otro':''}`);};
   const calcular=()=>{if(!plan)return;const r=last=plan(v.n,v.techo),julio=metaJulio();
     val('estable',`Después, unas ${fmt(r.estable)} al día`);
+    // Cuánto pasan de su plazo, en el peor momento (Pedro, 30/12): el máximo de días solo se cumple si no hay cola.
+    const e=r.demora.espera;val('esperan',!v.techo?'Si lo pones, los días cargados esperan las que mejor te sabes':!e?'Ninguna tendrá que esperar':`Las que mejor te sabes esperarán hasta ${e===1?'1 día':`unos ${e} días`} de estudio más`);
     const fin=q('[data-v=fin]');fin.textContent=!r.fresh?'Ya están todas':r.fin?fmtFin(r.fin):'Después de 2029';cal.value=r.fin||'';const tarde=r.fresh>0&&!(r.fin<=julio)&&(!temario||temario.completo);fin.classList.toggle('warn',tarde);
     // Que se junten unos días mientras entran las nuevas no importa si al acabarlas se recupera (Pedro, 30/12). A los 10 días de pasar su plazo, repartirTecho ya las saca a la fuerza.
     const aviso=r.demora.pico>10||r.demora.fin>5?'Muchas esperarán demasiado y las irás olvidando. Baja las nuevas o sube el techo.':tarde?`Para julio deberías sabértelo casi todo: harían falta ${fmt(nuevasPara(r.fresh,julio,v.week))} nuevas al día.`:'';
