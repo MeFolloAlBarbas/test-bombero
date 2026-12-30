@@ -700,9 +700,9 @@
   "nombre": "Paciente Politraumatizado α.apkg",
   "mazo": "Proyecto α::Paciente Politraumatizado α",
   "tipo": "principal",
-  "tarjetas": 689,
+  "tarjetas": 550,
   "actualizado": "2026-12-30",
-  "version": "1.7",
+  "version": "1.8",
   "cambios": "cambios/Paciente Politraumatizado α.json",
   "id": "1796064099841"
  },
