@@ -29,7 +29,7 @@ const entrada = r => ({ id: r.id, a: r.a, t: r.t, ...(r.wa != null && { wa: r.wa
 let sueltas = { clave: '' };
 async function sinCuentaHoy(db, fecha, hora) {
   const clave = fecha + '|' + hora; if (sueltas.clave === clave && sueltas.db === db) return sueltas.x;
-  // En domingo y en la víspera del Open no hay preguntas para todos, pero quien es nuevo tiene las suyas (Pedro, 27/12).
+  // En domingo y los dos días del Open no hay preguntas para todos, pero quien es nuevo tiene las suyas (Pedro, 27/12).
   const hay = globalThis.Dia.descanso(fecha) || await db.prepare('SELECT 1 AS si FROM plan WHERE fecha = ?1').bind(fecha).first(), ids = BIENVENIDA.map((id, i) => (globalThis.Dia.abre(globalThis.Dia.HORAS[i]) <= hora ? id : null)), ya = ids.filter(x => x != null);
   const banco = hay && ya.length ? (await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ya)).all()).results.map(x => abreTexto(JSON.parse(x.j))) : [];
   sueltas = { clave, db, x: { hoy: fecha, nuevo: hay ? { dia: fecha, ids, banco } : null } }; return sueltas.x;
@@ -142,7 +142,7 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder, pers
         // b.dia y b.resp ({hora: opción o null}): lo que respondió sin cuenta (24/12). De hoy, cuenta como si la tuviera. De otro día no cuenta, y ya no le
         // vuelven a salir las de bienvenida: las conoce.
         const d = await db.prepare('SELECT MIN(fecha) AS f FROM plan WHERE fecha >= ?1').bind(fecha).first(), antes = typeof b.dia === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(b.dia) && b.dia < fecha;
-        const primero = Dia.descanso(fecha) ? fecha : d?.f;   // en domingo y en la víspera del Open, también hoy
+        const primero = Dia.descanso(fecha) ? fecha : d?.f;   // en domingo y los dos días del Open, también hoy
         const R = b.dia === fecha && primero === fecha && b.resp && typeof b.resp === 'object' ? b.resp : {}, ops = [];
         if (antes || primero) ops.push(db.prepare('INSERT INTO dia_nuevo (pid, dia) VALUES (?1, ?2) ON CONFLICT (pid) DO UPDATE SET dia = excluded.dia').bind(pid, antes ? '0' : primero));
         Dia.HORAS.forEach((h, i) => { const o = R[h]; if (Object.hasOwn(R, h) && Dia.abre(h) <= hora && (o === null || [0, 1, 2].includes(o))) ops.push(db.prepare('INSERT INTO dia_resp (pid, dia, hora, id, a, esc, t) VALUES (?1, ?2, ?3, ?4, ?5, 0, ?6) ON CONFLICT DO NOTHING').bind(pid, fecha, h, BIENVENIDA[i], o, ahora)); });

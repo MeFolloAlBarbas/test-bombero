@@ -19,9 +19,9 @@ if (!force && (p.weekday === 'Sun' || hour < 9 || hour > 20)) { console.log('Fue
 // Del día de hoy solo vienen las horas ya abiertas (las demás como null), pero la longitud de la lista es la del día entero.
 const traer = () => fetch('https://test-bombero-api.pedro-ireneo.workers.dev/datos', { cache: 'no-store', signal: AbortSignal.timeout(20000) }).then(r => { if (!r.ok) throw new Error('datos ' + r.status); return r.json(); });
 const plan = (await traer()).plan || {};
-// Víspera del Open (Pedro, 30/12/2026): no hay preguntas; cada uno recibe un solo aviso, a las 9:00 o a las 20:00 según lo que haya elegido.
+// Víspera y día del Open (Pedro, 30/12/2026): no hay preguntas. La víspera, un solo aviso, a las 9:00 o a las 20:00 según lo que haya elegido cada uno; el día, el de las 10:00.
 const vispera = globalThis.Dia.vispera(day);
-if (!force && !plan[day] && !vispera) { console.log('No hay preguntas publicadas para', day); process.exit(0); }
+if (!force && !plan[day] && !globalThis.Dia.descanso(day)) { console.log('No hay preguntas publicadas para', day); process.exit(0); }
 
 admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SA)) });
 const db = admin.firestore();
@@ -40,10 +40,10 @@ const open = hour === 10 && globalThis.Dia.esOpen(day);
 // 25/12/2026: quien prepara la Comunidad de Madrid (campo opo) abre su Hoy. El Open y la extra son del Ayuntamiento.
 const bcm = new Set(snap.docs.filter(d => d.data().opo === 'bcm').map(d => d.id));
 const cada = f => force || (f === 'd' ? hour === 20 : f === 'mt' ? hour === 9 || hour === 20 : true);
-const quiere = f => open || (vispera && !force ? hour === (f === 'd' ? 20 : 9) : cada(f));
+const quiere = f => open || (force ? true : vispera ? hour === (f === 'd' ? 20 : 9) : !globalThis.Dia.esOpen(day) && cada(f));
 const docs = snap.docs.filter(d => !viejos.has(d.id) && (bcm.has(d.id) ? cada : quiere)(d.data().frec));
 const tokens = docs.map(d => d.id);
-const resumen = new Set(docs.filter(d => d.data().frec === 'd').map(d => d.id)), soloOpen = new Set(docs.filter(d => !cada(d.data().frec)).map(d => d.id));
+const resumen = new Set(docs.filter(d => d.data().frec === 'd').map(d => d.id));
 console.log('Dispositivos:', tokens.length);
 // A las 20:00, si el día tiene la extra de deducir (13.º id), se manda UN solo aviso para las dos
 const extra = hour === 20 && (plan[day] || []).length > 12;
@@ -64,7 +64,7 @@ for (let i = 0; i < tokens.length; i += 500) {
     data: bcm.has(token)
       ? { title: resumen.has(token) ? 'Las preguntas de hoy' : `Pregunta de las ${hour}:00`, body: resumen.has(token) ? 'Tienes hasta las 00:00' : 'Hasta las 00:00', link: 'https://mefolloalbarbas.es/#bcm/hoy', t, k: clave(token) }
       : open
-      ? { title: 'Hoy es el Open gratis', body: soloOpen.has(token) ? 'Empieza cuando quieras, hasta las 20:00.' : 'Empieza cuando quieras, hasta las 20:00. Y ya tienes la pregunta de las 10:00.', link, t }
+      ? { title: 'Hoy es el Open gratis', body: 'Empieza cuando quieras, hasta las 20:00.', link, t }
       : vispera
       ? { title: 'Mañana es el Open gratis', body: 'Hoy no hay preguntas. El Open, mañana de 10:00 a 20:00.', link, t }
       : resumen.has(token)

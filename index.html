@@ -1339,10 +1339,10 @@ async function pulsaGoogle(b,mal){if(EN_APP)return salDeApp();b.classList.add('v
   go(vuelveA()||oposicion().inicio.slice(1));render()}
 const GARANTIA='<p class="iv-g">Es gratis. No vemos tu contraseña y tu correo no se enseña a nadie.</p>',botonGoogle=(t='Entrar con Google')=>`<button type="button" class="btn gbtn" id="gIn">${GICO}<span>${t}</span></button>`;
 // Lo que ve sin cuenta quien ya no tiene más por hacer. Hechas las 12, que mañana hay otras y hace falta cuenta (Pedro, 26/12); en domingo no hay, así que se dice el lunes.
-// Cuándo salen las próximas a partir de mañana: 'mañana', 'el lunes' o, el jueves de antes del Open, 'el sábado'.
-function sigDia(){const h=madrid().key;let k=h;do k=keyOf(parse(k)+864e5);while(dow(k)===0||OPOID!=='bcm'&&Dia.vispera(k));return {k,t:parse(k)-parse(h)===864e5?'mañana':'el '+DIAS[dow(k)]}}
+// Cuándo salen las próximas a partir de mañana: 'mañana', 'el lunes' 'el martes'… Los domingos y los dos días del Open no hay.
+function sigDia(){const h=madrid().key;let k=h;do k=keyOf(parse(k)+864e5);while(OPOID==='bcm'?dow(k)===0:Dia.descanso(k));return {k,t:parse(k)-parse(h)===864e5?'mañana':'el '+DIAS[dow(k)]}}
 const mayus=t=>t[0].toUpperCase()+t.slice(1);
-const pideCuenta=(antes,n,d,ko)=>antes?d===0||OPOID!=='bcm'&&Dia.vispera(madrid().key)?`<h2>${d===0?'El lunes':'Mañana'}, 12 preguntas nuevas</h2><p class="iv-c">Crea tu cuenta gratis para hacerlas.</p>${botonGoogle('Continuar con Google')}`:`<h2>Entra y sigue con las preguntas de hoy</h2>${botonGoogle()}`
+const pideCuenta=(antes,n,d,ko)=>antes?d===0||OPOID!=='bcm'&&Dia.descanso(madrid().key)?`<h2>El lunes, 12 preguntas nuevas</h2><p class="iv-c">Crea tu cuenta gratis para hacerlas.</p>${botonGoogle('Continuar con Google')}`:`<h2>Entra y sigue con las preguntas de hoy</h2>${botonGoogle()}`
   :n===12?`<h2>${mayus(sigDia().t)}, 12 preguntas nuevas</h2><p class="iv-c">Crea tu cuenta gratis para hacerlas. Si la creas hoy, las de hoy cuentan para el ranking.</p>${botonGoogle('Continuar con Google')}`:ko?`<h2>Mañana vuelve uno de tus ${ko===1?'fallos':ko+' fallos'}</h2><p class="iv-c">Entra gratis para guardarlos.<br>Las de hoy cuentan para el ranking.</p>${botonGoogle()}`:`<h2>Entra y cuentan para el ranking</h2>${botonGoogle()}`;
 const testCarta=()=>`<a class="cambios" href="${OPOID==='bcm'?'#bcm/test" style="grid-column:1/-1':'#test'}"><b>Test</b><small>Prueba 20 preguntas</small>${escena('temario')}</a>`;
 // Quien llega nuevo elige primero qué prepara (Pedro, 24/12). Una vez: después, arriba, junto al nombre. No sale si ya ha respondido algo ni mientras solo haya una a la vista.
@@ -2024,7 +2024,7 @@ function go(h){if(location.hash==='#'+h)render();else location.hash=h}
 
 // Horas de hoy ya abiertas y sin responder cuya pregunta aún no ha llegado del servidor (la copia guardada es de antes). Cuentan como
 // pendientes: así la primera pantalla ya es la buena y no cambia al segundo, cuando llega (16/12).
-// El domingo y la víspera del Open se descansa, salvo quien está en su primer día: tiene sus 12 (Pedro, 27/12).
+// El domingo, la víspera del Open y el día del Open se descansa, salvo quien está en su primer día: tiene sus 12 (Pedro, 27/12).
 const descansa=k=>Dia.descanso(k)&&suNuevo()?.dia!==k;
 function sinBajar(){const {key,hour}=madrid();return descansa(key)||!hasDay(key)?0:hrs(key).filter(x=>abre(x)<=hour&&!(S.daily[key]||{})[x]&&!slotQ(key,x)).length}
 function pending(){
@@ -2409,7 +2409,7 @@ function home(){
   const vals=Object.values(S.stats),ok=vals.reduce((a,s)=>a+s.ok,0),ko=vals.reduce((a,s)=>a+s.ko,0);
   const w=weeks()[monday(key)];
   app.innerHTML=`<div id="homeW" style="display:flex;flex-direction:column"><div>
-  ${sun&&Dia.vispera(key)?visperaHtml(key):cuentaHtml(key,hour,nxt,sun)}
+  ${sun&&dow(key)?visperaHtml(key):cuentaHtml(key,hour,nxt,sun)}
   ${notaHtml(w,RANKING.maximo(monday(key)))}
   <div id="modo">${modoHtml()}</div>
   <div class="hoy-n"><a class="cambios" href="#manuales"><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small>${escena('temario')}</a>${openLinea(key)}</div>
@@ -2434,7 +2434,7 @@ try{document.fonts&&document.fonts.ready.then(()=>{if(document.getElementById('h
 function day(k){
   run=null;homeBtn.hidden=true;window.scrollTo(0,0);
   const now=madrid(),today=k===now.key,past=k<now.key;
-  if(descansa(k)||k!==now.key){app.innerHTML=`<p class="empty">${descansa(k)?dow(k)?'Hoy no hay preguntas: mañana es el Open.':'Los domingos no hay preguntas.':past?'Solo se pueden ver las preguntas de hoy.':'Ese día todavía no ha llegado.'}</p>`;return}
+  if(descansa(k)||k!==now.key){app.innerHTML=`<p class="empty">${descansa(k)?dow(k)?`Hoy no hay preguntas: ${Dia.vispera(k)?'mañana':'hoy'} es el Open.`:'Los domingos no hay preguntas.':past?'Solo se pueden ver las preguntas de hoy.':'Ese día todavía no ha llegado.'}</p>`;return}
   const rows=hrs(k).map(h=>{
     const s=slot(k,h),q=s.q,locked=today&&abre(h)>now.hour;
     if(!q)return `<div class="slot lk"><div class="sh"><span class="hr">${hlab(h)}</span><span class="st lk">Sin publicar</span></div></div>`;
@@ -2867,7 +2867,7 @@ function cogeMoneda(b){const m=b.firstElementChild,CARA=new DOMMatrix('rotateX(1
 // En Hoy: a quien no ha elegido, los tres modos; a quien tiene el equipo a medias, lo que le falta; completo, sus caras. A quien va solo, nada: se cambia desde el Open.
 function modoHtml(){if(OPOID!=='madrid')return '';const e=eqDato(),n=e?.gente.length||0;
   if(e)return n===e.n?equipoHoy(e):`<a class="vot-eq" href="#equipo"><svg viewBox="0 0 24 24" aria-hidden="true">${(e.n===2?['M11 3a9 9 0 0 0 0 18Z','M13 3a9 9 0 0 1 0 18Z']:['M12 12 4.2 16.5A9 9 0 0 1 12 3Z','M12 12V3a9 9 0 0 1 7.8 13.5Z','M12 12l7.8 4.5a9 9 0 0 1-15.6 0Z']).map((d,i)=>`<path d="${d}"${i<n?' class="si"':''}/>`).join('')}</svg>${e.busca===1?`Buscando ${e.n===2?'dúo':n>1?'a uno más para el trío':'trío'}`:e.n===2?'Te falta uno para el dúo':n===2?'Os falta uno para el trío':'Te faltan dos para el trío'}</a>`;
-  const d=modDato();return d&&!d.n&&!suNuevo()&&!(document.getElementById('visB')&&!openDato()?.apuntado)?modosHtml():''}   // el primer día, no: ya tiene bastante
+  const d=modDato();return d&&!d.n&&!suNuevo()&&!(descansa(madrid().key)&&dow(madrid().key)&&(!openDato()?.apuntado||openDato().intento||madrid().hour>19&&!Dia.vispera(madrid().key)))?modosHtml():''}   // el primer día, no: ya tiene bastante
 const eligeModo=()=>modoHtml().includes('mod-q');
 function pintaModo(){const e=document.getElementById('modo');if(!e)return;e.innerHTML=modoHtml();ataModo();document.getElementById('avs').innerHTML=avisoUnico(eligeModo());bindPush();encajarHome()}
 function ataModo(){const m=document.querySelector('.mon');if(m)cogeMoneda(m);const q=document.querySelector('#modo .mod-q');if(q)q.onclick=reglasOpen;
@@ -2919,19 +2919,27 @@ function openLinea(k){const f=Dia.proximoOpen(k),a=Dia.sabadoOpen(k),d=(Dia.pars
   let ap=false;try{const D=JSON.parse(lsGet('opnD'));ap=d>0&&t[0]===OG&&D.apuntado&&D.fecha===f}catch(e){}
   if(ap)t[1]='<span class="si">Apuntado</span><br>'+t[1].replace('Sábado ','');
   return `<a class="cambios" href="#open"><b>${t[0]}</b><small>${t[1]}</small>${escena('open')}</a>`}
-// Víspera del Open (Pedro, 30/12): Hoy no tiene preguntas; en su sitio, cuánto falta y apuntarse.
+// Víspera y día del Open (Pedro, 30/12): Hoy no tiene preguntas; en su sitio, cuánto falta y apuntarse, o entrar en él.
 const openDato=()=>{try{const D=JSON.parse(lsGet('opnD'));return D.ses&&D.fecha===Dia.proximoOpen(madrid().key)?D:null}catch(e){return null}};
-const visperaBoton=D=>D?.apuntado?'<p class="vis-si">Estás apuntado. Mañana empiezas cuando quieras, de 10:00 a 20:00.</p>':`<button type="button" class="go go2"${D?'':' style="visibility:hidden"'}>Apuntarme</button>`;
-function visperaHtml(key){TK=key;CDF=parse(key)+34*36e5;const r=CDF-madridMs();
-  return `<div class="cd vis"><h2>Mañana es el Open gratis</h2><p>Hoy no hay preguntas. El Open empieza en</p><b id="cdN" class="${r>=36e5?'lg':''}" role="timer">${fmtCuenta(r)}</b><div id="visB">${visperaBoton(openDato())}</div></div>${chuFila()}`}
-async function ataVispera(){const B=()=>document.getElementById('visB');if(!B())return;
-  const guarda=x=>lsSet('opnD',JSON.stringify({...openDato(),...x,ses:true})),pon=D=>{const e=B();if(!e)return;e.innerHTML=visperaBoton(D);const b=e.querySelector('button');if(b)b.onclick=async()=>{b.disabled=true;
-    try{guarda(await servidorApi('/open/apuntar',{},'El Open no responde ahora.'));if(B())home();aviso('Estás dentro. Mañana, desde las 10:00.',true,{t:'Invitar',va:()=>comparte({title:'Open gratis',text:'Mañana hay un Open gratis: 95 preguntas en 95 minutos, como el examen oficial. Apúntate:',url:invEnlace()})})}
-    catch(e){aviso(e.message);b.disabled=false}}};
-  if(openDato()){pon(openDato());if(openDato().apuntado)return}
+// Título, línea de encima de la cuenta, a qué hora llega a cero (desde las 0:00 de hoy) y lo de debajo: con lo último que se sabe del Open.
+function visEstado(){const {key,hour}=madrid(),D=openDato(),i=D?.intento,hecho=i&&(i.entregado||Date.now()>=i.limite),ir=t=>`<a class="go go2" href="#open">${t}</a>`,t='Hoy es el Open gratis',hoy=!Dia.vispera(key);
+  if(!hoy||hour<10)return [hoy?t:'Mañana es el Open gratis','Hoy no hay preguntas. El Open empieza en',hoy?10:34,D?.apuntado?`<p class="vis-si">Estás apuntado. ${hoy?'Empiezas':'Mañana empiezas'} cuando quieras, de 10:00 a 20:00.</p>`:`<button type="button" class="go go2"${D?'':' style="visibility:hidden"'}>Apuntarme</button>`];
+  if(hour>20)return ['Hoy ha sido el Open','Próxima pregunta en',0,i?ir('Ver el ranking'):''];
+  if(i&&!hecho)return [t,'Lo tienes a medias. El ranking sale en',21,ir('Seguir')];
+  if(i||hour>19)return [t,`${i?'Ya lo has entregado. ':''}El ranking sale en`,21,''];
+  return [t,'Hoy no hay preguntas. Para empezar el Open quedan',20,ir('Ir al Open')]}
+function visperaHtml(key){TK=key;const [t,p,h,b]=visEstado();CDF=h?parse(key)+h*36e5:proxMs(key,24,0,true);const r=CDF-madridMs();
+  return `<div class="cd vis"><h2>${t}</h2><p>${p}</p><b id="cdN" class="${r>=36e5?'lg':''}" role="timer">${fmtCuenta(r)}</b><div id="visB">${b}</div></div>${chuFila()}`}
+// Se pregunta al servidor una vez por minuto como mucho; si algo cambia, se vuelve a pintar Hoy.
+let visT=0;async function ataVispera(){const B=()=>document.getElementById('visB');if(!B())return;
+  const guarda=x=>lsSet('opnD',JSON.stringify({...openDato(),...x,ses:true})),b=B().querySelector('button');
+  if(b)b.onclick=async()=>{b.disabled=true;
+    try{guarda(await servidorApi('/open/apuntar',{},'El Open no responde ahora.'));if(B())home();aviso(`Estás dentro. ${Dia.vispera(madrid().key)?'Mañana':'Hoy'}, desde las 10:00.`,true,{t:'Invitar',va:()=>comparte({title:'Open gratis',text:`${Dia.vispera(madrid().key)?'Mañana':'Hoy'} hay un Open gratis: 95 preguntas en 95 minutos, como el examen oficial. Apúntate:`,url:invEnlace()})})}
+    catch(e){aviso(e.message);b.disabled=false}};
+  if(Date.now()-visT<6e4&&openDato())return;visT=Date.now();
   for(let i=0;i<40&&!FS?.bound;i++)await new Promise(r=>setTimeout(r,500));
-  try{guarda(await servidorApi('/open',null,''))}catch(e){if(!openDato())pon({});return}
-  if(openDato()?.apuntado){if(B())home()}else{pon(openDato());pintaModo()}}
+  const antes=JSON.stringify(visEstado());try{guarda(await servidorApi('/open',null,''))}catch(e){const x=B()?.querySelector('button');if(x)x.style.visibility='';return}
+  if(B()&&JSON.stringify(visEstado())!==antes)home()}
 // Invitaciones (Pedro, 23/12): quien traiga a más gente antes del primer Open gana un mes gratis. Cuenta y decide el servidor (servidor/src/invitar.js).
 // Quien llega con el enlace de alguien (?i=CÓDIGO) lo lleva apuntado hasta que crea su cuenta; quien ya tenía cuenta no cuenta.
 // Con ?c=, el equipo al que le invitan, y con ?r=, la racha: espera a que entre en él, con o sin cuenta.

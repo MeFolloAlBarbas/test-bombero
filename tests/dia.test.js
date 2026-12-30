@@ -98,7 +98,7 @@ test('respondida sin la solución en el dispositivo: ni acierto ni fallo (22/12:
   assert.equal(D.resultado(e, { id: 7, c: 1 }).clase, 'ok');
 });
 
-test('víspera del Open: se descansa como en domingo, solo desde el primer Open', () => {
+test('víspera y día del Open: se descansa como en domingo, solo desde el primer Open', () => {
   assert.deepEqual(['2026-12-25', '2027-01-28', '2027-01-29', '2027-01-30', '2027-02-19', '2027-02-26', '2027-04-23'].map(Dia.vispera), [false, false, true, false, false, true, true]);
-  assert.deepEqual(['2027-01-29', '2027-01-31', '2027-01-30'].map(Dia.descanso), [true, true, false]);
+  assert.deepEqual(['2027-01-28', '2027-01-29', '2027-01-30', '2027-01-31', '2027-02-01', '2026-12-26'].map(Dia.descanso), [false, true, true, true, false, false]);
 });

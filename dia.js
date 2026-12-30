@@ -106,9 +106,9 @@
   const esOpen = k => k >= PRIMER_OPEN && sabadoOpen(k) === k;
   const proximoOpen = k => { if (k < PRIMER_OPEN) return PRIMER_OPEN; const s = sabadoOpen(k); return s >= k ? s : sabadoOpen(keyOf(parse(k.slice(0, 8) + '01') + 32 * 864e5)); };
 
-  // El viernes de antes del Open no hay preguntas del día (Pedro, 30/12/2026): se descansa como en domingo. La Comunidad de Madrid, sin Open, sí las tiene.
+  // El viernes de antes del Open y el sábado del Open no hay preguntas del día (Pedro, 30/12/2026): se descansa como en domingo. La Comunidad de Madrid, sin Open, sí las tiene.
   const vispera = k => esOpen(keyOf(parse(k) + 864e5));
-  const descanso = k => dow(k) === 0 || vispera(k);
+  const descanso = k => dow(k) === 0 || vispera(k) || esOpen(k);
 
   root.Dia = {
     HORAS, HX, horas, abre, etiquetaHora, indiceHora, idDeHora,
