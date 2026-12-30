@@ -131,7 +131,7 @@ export function crear(h){
     const aj=solo?{modo:'practica',n:10}:{...M.aj},temas=sim?[]:solo||elegidos(),demo=!h.acceso();
     try{const r=await h.api(demo?'/demo':'/empezar',demo?{tipo:'tema',temas}:sim?{tipo:'sim'}:{tipo:'tema',temas,n:aj.n});
       const x=Tanda.nueva(r,{tipo:sim?'sim':'tema',modo:sim?'simulacro':aj.modo,temas,demo,baraja,segundos:sim&&MINUTOS*60});
-      M[x.tipo]=x;SEL.clear();MO=0;VE=null;ELI=false;guarda();if(aqui())abre(x)}
+      M[x.tipo]=x;SEL.clear();MO=0;VE=null;ELI=false;guarda();if(aqui())abre(x);if(r.repasa)h.aviso('Esta semana ya has visto 1.000 preguntas nuevas. Toca repasar: en unos días vuelven a salir nuevas.')}
     catch(e){h.aviso(e.message);b.disabled=false}ocup=false}
 
   // ----- Rápidas: se responde, se ve la buena y pasa sola. Cada una sale una vez: la fallada se apunta y sale al acabar, en «Para repasar» (Pedro, 23/12). No se guardan a medias.
