@@ -299,6 +299,8 @@ test('la Comunidad de Madrid, abierta: quien no paga tiene Hoy, el ranking y la 
   assert.equal((await P('/test/duelo/demo',{opo:'bcm',ids:d.preguntas.map(q=>q.id),a:d.preguntas.map(()=>3)})).s,200);
   // El psicotécnico: 5 de cada tipo, siempre las mismas; Cuadros y Texto, un grupo entero y en su orden.
   assert.deepEqual(Object.keys(TEMA_PSI),EXAMENES.psi.TEMAS);for(const t in TEMA_PSI){assert.equal(new Set(TEMA_PSI[t]).size,5,t);if(EXAMENES.psi.grupos.includes(t))assert.deepEqual(TEMA_PSI[t],[0,1,2,3,4].map(k=>TEMA_PSI[t][0]+k));assert.deepEqual((await P('/test/demo',{tipo:'tema',opo:'psi',temas:[t]})).preguntas.map(q=>q.id),TEMA_PSI[t],t);}
+  // Todos a la vez: 10, dos de cada tipo y seguidas.
+  assert.deepEqual((await P('/test/demo',{...D,opo:'psi',temas:EXAMENES.psi.TEMAS})).preguntas.map(q=>q.id),EXAMENES.psi.TEMAS.flatMap(t=>TEMA_PSI[t].slice(0,2)));
   assert.equal((await P('/test/demo',{...D,opo:'psi'})).s,400);assert.ok(sq.prepare("SELECT 1 AS si FROM demos WHERE pid='p2' AND que='bcm-psi'").get());
   const nada=async()=>{for(const r of [await P('/test/empezar',{tipo:'sim',opo:'bcm'}),await P('/test/empezar',{tipo:'sim',opo:'psi'}),await L('b')])assert.equal(r.s,403)};await nada();assert.equal((await L('d')).s,200);assert.equal((await G('/mazos?opo=bcm')).demo.sk,'d'.repeat(20));
   // Con todo lo del Ayuntamiento pagado, igual.

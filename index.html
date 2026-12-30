@@ -171,7 +171,7 @@ summary{cursor:pointer}
 .vsel h3{padding-right:34px}
 .vsel #vlist{flex:1 1 auto;min-height:0;overflow:auto;margin:0 -4px;padding:0 4px}
 .vsel #vno{flex:0 0 auto}
-.vx{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:50%;background:var(--card);color:var(--ink);font-size:16px;cursor:pointer}
+.vx{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--card);color:var(--ink);font-size:16px;cursor:pointer}
 .vbox h3{margin:0 0 4px;font-size:17px}
 .op.tach:not(:disabled){text-decoration:line-through;opacity:.35!important;pointer-events:none}
 
@@ -575,7 +575,7 @@ b.neg,.hd-sem h3 b.neg{color:var(--kot)}
 /* Comodines: una línea con su dibujo, como el aviso del Chulito (Pedro, 30/12: las cartas cargaban y no pegaban) */
 .cw{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;margin:6px 0 0}.com-b{min-height:44px;margin:0;padding:0 10px;border:0;background:none;color:var(--mut);font:500 15.5px var(--bt);cursor:pointer}.com-b .chu{color:inherit;gap:8px}.com-b:hover{color:var(--ink)}
 .hoja{text-align:center}.hoja>.asc{margin:0 auto 12px}.hoja h3{font:800 28px/1.05 var(--bc);margin:0 0 6px;padding:0;overflow-wrap:anywhere}.hoja p{margin:0 0 14px;color:var(--mut);font-size:15px}
-.hoja .vic{font-weight:600;min-height:48px;margin:0 0 8px}.hoja>.btn{align-self:center;margin-top:10px}
+.hoja .vic{display:grid;grid-template-columns:26px 30px 1fr auto;align-items:center;gap:10px;width:100%;min-height:52px;margin:0;padding:0 6px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;color:var(--ink);font:500 16.5px/1.25 var(--bt);text-align:left;cursor:pointer}.vic:last-child{border-bottom:0}.vic b{font:700 19px/1 var(--bc);text-align:center;color:var(--mut)}.vic:is(.t1,.t2,.t3) b{justify-self:center;min-width:24px;padding:3px 4px;transform:skewX(-12deg);border-radius:2px;font-style:italic}.vic.t1 b{background:#d9a514;color:#16120a}.vic.t2 b{background:#b9c0c8;color:#14171b}.vic.t3 b{background:#c47a3d;color:#1a0f06}.vic span:last-of-type{min-width:0;overflow-wrap:anywhere}.vic em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}.vic .cara{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font:600 13px/1 var(--bt)}.vic:disabled{opacity:.5}.vic:focus-visible{outline:2px solid var(--nvac);outline-offset:-2px;border-radius:8px}@media(hover:hover){.vic:hover span:last-of-type{color:var(--nvac)}.vic .cara:hover i{transform:none;box-shadow:none}}#vlist{scrollbar-width:none;-webkit-mask:linear-gradient(#000 calc(100% - 28px),transparent);mask:linear-gradient(#000 calc(100% - 28px),transparent);padding-bottom:20px!important}#vlist::-webkit-scrollbar{display:none}.hoja>.btn{align-self:center;margin-top:10px}
 /* Inicio de Monkey (12/12): «Repartir la carga» debajo de los mazos; sin plan activo, una fila fina. Drive pendiente = punto ámbar en la nube */
 /* Monkey es una pestaña (12/12): la fila del mono se queda (Pedro, 13/12); al estudiar se esconden las barras de la web (vuelven con «‹ Biblioteca») */
 .monkey-app .mk-top{border-bottom:0;padding-bottom:4px;margin-bottom:10px}
@@ -800,7 +800,7 @@ a.opn-a{display:inline-grid;place-items:center;padding:0 16px;text-decoration:no
 .mon span,.mon span>*{position:absolute;inset:0}.mon span{transform-style:preserve-3d;transform:rotateX(16deg)}.mon i{border-radius:50%;background:#a86300}.mon i.ca{inset:calc(50% - 3px) 0 auto;height:6px;border-radius:0;background:linear-gradient(90deg,#a86300,#ffd34d 35%,#ffeb9a 45%,#d17800);transform:rotateX(90deg)}.mon svg{display:block;width:100%;height:100%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 /* Las tres, como las puertas de Monkey (24/12): la mascota en dos posturas. Quietas hasta que se tocan; el regalo, además, se agita mientras se mantiene pulsado (.agita) y se abre al soltar (.abre) */
 .hoy-n a{position:relative;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;padding:calc(13px*var(--k,1)) 12px 0;border:1px solid var(--line);border-radius:18px;background:var(--surf);color:var(--ink);text-align:left;text-decoration:none;cursor:pointer;transition:border-color .2s}
-.hoy-n b{font:600 clamp(20px,5.6vw,23px)/1.1 var(--bc);text-wrap:balance}.hoy-n small{margin-top:4px;font:400 14px/1.25 var(--bt);color:var(--mut)}
+.hoy-n b{font:600 clamp(20px,5.6vw,23px)/1.1 var(--bc);text-wrap:balance}.hoy-n small{margin-top:4px;font:400 14px/1.25 var(--bt);color:var(--mut)}.hoy-n small .si{color:var(--nvac);font-weight:600}
 .hoy-n .ic{position:relative;flex:none;width:calc(100% + 8px);aspect-ratio:742/343;margin:auto -4px 0;transform-origin:50% 100%}.hoy-n .ic img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;object-position:50% 100%;transform-origin:62% 100%;transition:transform .32s cubic-bezier(.3,2.4,.5,1)}
 .hoy-n .b{opacity:0;transform:scale(.93)}.hoy-n :is(a:active,a:focus-visible,.abre) .a{opacity:0;transform:scale(.93)}.hoy-n :is(a:active,a:focus-visible,.abre) .b{opacity:1;transform:none}
 @media(hover:hover){.hoy-n a:hover{border-color:color-mix(in srgb,var(--nvac) 55%,var(--line))}.hoy-n a:hover .a{opacity:0;transform:scale(.93)}.hoy-n a:hover .b{opacity:1;transform:none}}
@@ -1086,7 +1086,7 @@ header .tabs a[aria-current]::after{content:"";position:absolute;z-index:-1;marg
 .pf-tema{isolation:isolate}.pf-tema button{position:relative}.pf-tema button[aria-pressed=true]{background:none;box-shadow:none}.pf-tema button[aria-pressed=true]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:11px;background:var(--surf);box-shadow:var(--sh1)}
 button.va:disabled{position:relative;overflow:hidden}button.va:disabled::after{content:"";position:absolute;inset:auto 0 0;width:auto;height:3px;margin:0;background:currentColor;transform-origin:0 50%;transform:scaleX(.3);animation:btnVa 1.1s ease-in-out infinite alternate}@keyframes btnVa{from{transform:translateX(0) scaleX(.3)}to{transform:translateX(70%) scaleX(.3)}}
 .chk{width:1.05em;height:1.05em;vertical-align:-.16em;margin-right:.4em;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chk path{stroke-dasharray:1;animation:chk .28s .08s ease-out both}@keyframes chk{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-#aviso.aviso{box-sizing:border-box;width:max-content;max-width:calc(100vw - 32px);white-space:normal;border-radius:20px;line-height:1.35;text-align:center;visibility:hidden;opacity:0;transition:transform .3s cubic-bezier(.2,1.3,.4,1),opacity .2s,visibility 0s .3s}#aviso.aviso.show{visibility:visible;opacity:1;transition-delay:0s}/* los avisos largos salían cortados en el móvil; y al irse, quedaban encima de la barra (22/12) */
+#aviso.aviso{box-sizing:border-box;width:max-content;max-width:calc(100vw - 32px);white-space:normal;border-radius:20px;line-height:1.35;text-align:center;visibility:hidden;opacity:0;transition:transform .3s cubic-bezier(.2,1.3,.4,1),opacity .2s,visibility 0s .3s}#aviso.con-b{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 8px 8px 18px;text-align:left}#aviso.con-b button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:14px;background:var(--nvac);color:var(--bg);font:600 15px var(--bt);cursor:pointer}#aviso.aviso.show{visibility:visible;opacity:1;transition-delay:0s}/* los avisos largos salían cortados en el móvil; y al irse, quedaban encima de la barra (22/12) */
 .nt-lapiz{flex:none;display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--mut)}.nt-lapiz svg{width:19px;height:19px}.nt-lapiz.on{color:var(--nvac)}.nt-lapiz.on path{fill:currentColor;fill-opacity:.35}.qhead2:has(.nt-lapiz),.hv-top:has(.nt-lapiz){gap:4px}.qhead2 .nt-lapiz{margin-left:auto}.tj-t .nt-lapiz{margin:-14px 0 -14px 4px;vertical-align:middle}.enun .nt-lapiz{margin:-12px 0 -12px 2px;vertical-align:middle}
 .nt{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 40px);box-sizing:border-box;padding:18px;border:1px solid var(--line);border-radius:20px;background:var(--surf);color:var(--ink);font:400 16px/1.4 var(--bt)}.nt::backdrop{background:rgba(8,12,12,.6)}.nt h2{margin:0 0 12px;font:700 24px var(--bc)}.nt-ref{margin:0 0 10px;color:var(--mut);font-size:14px}.nt textarea,.sug textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:400 17px/1.4 var(--bt);resize:vertical}.nt-b{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px}.nt-b .btn{min-height:44px;padding:0 18px;border-radius:22px;font:500 16px var(--bt);letter-spacing:0;text-transform:none}
 .nt-l{max-height:52dvh;overflow:auto}.nt-l button{display:block;width:100%;padding:12px 2px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:inherit}.nt-l small{display:block;color:var(--mut);font-size:13px}
@@ -1585,13 +1585,13 @@ async function fotos(marca=FOTOS.m,forzar){
   if(!FS)return;
   if(forzar||marca!==FOTOS.m||Date.now()-FOTOS.t>864e5||fotosCerca().some(k=>!(k in FOTOS.s))){if(Date.now()<fotos.espera)return;
   let P;try{const d=await FS.fs.getDoc(fotosRef());P=(d.exists()&&d.data().p)||{}}catch(e){return}
-  FOTOS={t:Date.now(),m:marca,p:{},s:FOTOS.s};for(const k in P){const f=P[k]&&P[k].f;if(typeof f==='string'&&FOTO_OK.test(f))FOTOS.p[k]=f}
+  FOTOS.t=Date.now();FOTOS.m=marca;const p={};for(const k in P){const f=P[k]&&P[k].f;if(typeof f==='string'&&FOTO_OK.test(f))p[k]=f}   // las que había siguen puestas hasta que conteste el servidor
   // shortcut: 200 fotos por navegador (los tuyos y los primeros de la semana), los demás salen con su inicial; al pasar de ahí, pedirlas según se baja por la lista.
   const hoy=madrid().key,sem=monday(hoy),L=[...(rkAll.last||RK.docs)].sort((a,b)=>(b.w?.[sem]?.neta||0)-(a.w?.[sem]?.neta||0)),M=new Map(L.map(x=>[x.id,x.f||hoy])),de=k=>M.get(k)||hoy;   // sin marca, una vez al día
   const S=FOTOS.s,quiere=[...new Set([...fotosCerca(),...L.filter(x=>x.f).map(x=>x.id)])].slice(0,200),pids=quiere.filter(k=>S[k]?.[0]!==de(k));
   if(pids.length&&PID&&FS.bound)try{const r=await servidorApi('/fotos',{pids},'');for(const k of pids)S[k]=[de(k),r.fotos[k]];FOTOS.s=Object.fromEntries(quiere.map(k=>[k,S[k]]))}
-    catch(e){fotos.espera=Date.now()+6e5;FOTOS.m=null;pone();return}   // sin respuesta no se toca la propia; se repite a los 10 minutos
-  pone();copiaFotos()}
+    catch(e){fotos.espera=Date.now()+6e5;FOTOS.m=null;Object.assign(FOTOS.p,p);pone();return}   // sin respuesta no se toca la propia; se repite a los 10 minutos
+  FOTOS.p=p;pone();copiaFotos()}
   if(!PID||!FS.bound)return;const nube=FOTOS.p[PID]||'',antes=lsGet('foto-n')||'';
   if(lsGet('foto-p'))await subeFoto(lsGet('foto')||'');else if(nube!==antes){ponFoto(nube);lsSet('foto-n',nube);paintTabs()}else if(!nube&&lsGet('foto'))await subeFoto(lsGet('foto'))}
 async function subeFoto(f){lsSet('foto-p','1');if(!FS||!FS.bound)return false;const {fs}=FS;
@@ -2104,11 +2104,12 @@ async function elegirVictima(){
   document.getElementById('vno').onclick=vCerrar;document.getElementById('vx').onclick=vCerrar;
   ov.onclick=e=>{if(e.target===ov)vCerrar()};
   let L=[];
-  try{L=(await rkAll()).map(d=>({pid:d.id,n:d.n==='Participante'?'':d.n})).filter(x=>x.pid!==PID&&x.n).sort((a,b)=>a.n.localeCompare(b.n,'es'))}catch(e){}
+  // En el orden del ranking de esta semana, con su puesto y sus netas; quien aún no ha respondido, detrás (Pedro, 30/12).
+  try{const D=await rkAll(),R=new Map(RANKING.filas(D,monday(madrid().key)).map(r=>[r.id,r]));L=D.map(d=>({pid:d.id,n:d.n==='Participante'?'':d.n,pos:R.get(d.id)?.pos,neta:R.get(d.id)?.neta})).filter(x=>x.pid!==PID&&x.n).sort((a,b)=>(a.pos||1e9)-(b.pos||1e9)||a.n.localeCompare(b.n,'es'))}catch(e){}
   const vl=document.getElementById('vlist');
   if(!L.length){vl.innerHTML='<p class="note">No hay compañeros a los que sabotear todavía.</p>';return}
-  vl.innerHTML=L.map((x,i)=>`<button class="op vic" data-i="${i}"></button>`).join('');
-  vl.querySelectorAll('.vic').forEach(b=>{const x=L[+b.dataset.i];b.textContent=x.n;b.onclick=async()=>{
+  vl.innerHTML=L.map((x,i)=>`<button type="button" class="vic${x.pos<=3?' t'+x.pos:''}" data-i="${i}"${x.pos?` aria-label="${esc(x.n)}, puesto ${x.pos}, ${fmt(x.neta)} netas"`:''}><b>${x.pos||''}</b>${cara(x.pid,x.n)}<span>${esc(x.n)}</span><em>${x.pos?fmt(x.neta):''}</em></button>`).join('');
+  vl.querySelectorAll('.vic').forEach(b=>{const x=L[+b.dataset.i];b.onclick=async()=>{
     if(comCount().chu<1){ov.remove();return}
     vl.querySelectorAll('button').forEach(z=>z.disabled=true);
     try{
@@ -2120,7 +2121,7 @@ async function elegirVictima(){
         tr.set(s,{to:x.pid,from:PID,fromName:NAME.slice(0,30),toName:x.n.slice(0,30),dia:madrid().key,t:Date.now(),usado:false,visto:false});
         return true;
       });
-      if(!ok){vl.querySelectorAll('button').forEach(z=>z.disabled=false);b.disabled=true;b.textContent=x.n+' · ya ha recibido 2 hoy';return}
+      if(!ok){vl.querySelectorAll('button').forEach(z=>z.disabled=false);b.disabled=true;b.querySelector('span:last-of-type').textContent=x.n+' · ya ha recibido 2 hoy';return}
       fetch('/api/chulito',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:s.id}),keepalive:true}).catch(()=>{});   // el aviso a su móvil (functions/index.js); si falla, lo ve al entrar
       gastar('chu-'+Date.now(),'chu');
       ov.querySelector('.vbox').innerHTML=`${Ascii.ficha('chulito',190,60,10)}<h3></h3><button class="btn" id="vok">Vale</button>`;
@@ -2897,6 +2898,9 @@ const escena=n=>`<span class="ic" aria-hidden="true">${['a','b'].map(p=>`<img cl
 // En Hoy, siempre: el próximo Open (Pedro, 18/12: «debería empezar a verse desde ya»); el mismo día, que está abierto; la semana después, sus resultados.
 function openLinea(k){const f=Dia.proximoOpen(k),a=Dia.sabadoOpen(k),d=(Dia.parse(f)-Dia.parse(k))/864e5,MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   const OG='<span data-viaja="o1">Open</span> <span data-viaja="o2">gratis</span>',t=!d?['Hoy es el '+OG,'Hasta las 20:00']:Dia.esOpen(a)&&a<k&&Dia.parse(k)-Dia.parse(a)<=7*864e5?['Resultados del Open','Tu puesto y tus fallos']:[OG,'<span data-viaja="o3">Sábado '+(+f.slice(8))+' de '+MES[f.slice(5,7)-1]+'</span>'];
+  // Apuntado, según lo último que se vio del Open en este dispositivo.
+  let ap=false;try{const D=JSON.parse(lsGet('opnD'));ap=d>0&&t[0]===OG&&D.apuntado&&D.fecha===f}catch(e){}
+  if(ap)t[1]='<span class="si">Apuntado</span><br>'+t[1].replace('Sábado ','');
   return `<a class="cambios" href="#open"><b>${t[0]}</b><small>${t[1]}</small>${escena('open')}</a>`}
 // Invitaciones (Pedro, 23/12): quien traiga a más gente antes del primer Open gana un mes gratis. Cuenta y decide el servidor (servidor/src/invitar.js).
 // Quien llega con el enlace de alguien (?i=CÓDIGO) lo lleva apuntado hasta que crea su cuenta; quien ya tenía cuenta no cuenta.
@@ -3321,7 +3325,7 @@ async function bcmRepaso(){run=null;homeBtn.hidden=true;const aqui=()=>location.
 // Ranking de la Comunidad de Madrid (23/12): el suyo, con lo que hace cada uno en su Hoy y en su Test esta semana. Lo suma el servidor; aquí solo se ordena y se pinta.
 // Como en el del Ayuntamiento, se pinta al momento con lo último que se vio («bcm-rk») y se pone al día al llegar.
 const RKB={d:null,pid:'',t:0,html:'',el:null,pinta:null};
-async function bcmRanking(){run=null;homeBtn.hidden=true;if(!RKB.el?.isConnected)window.scrollTo(0,0);const yo=PIDT();if(RKB.pid!==yo){Object.assign(RKB,{d:null,pid:yo,t:0});try{const c=JSON.parse(lsGet('bcm-rk'));if(c.pid===yo)RKB.d=c.d}catch(e){}}
+async function bcmRanking(){run=null;homeBtn.hidden=true;if(!RKB.el?.isConnected){window.scrollTo(0,0);RKB.vista=0}const yo=PIDT();if(RKB.pid!==yo){Object.assign(RKB,{d:null,pid:yo,t:0});try{const c=JSON.parse(lsGet('bcm-rk'));if(c.pid===yo)RKB.d=c.d}catch(e){}}
   if(RKB.d&&RKB.d.sem!==monday(madrid().key))RKB.d=null;   // la de la semana pasada no se enseña
   const aqui=()=>location.hash==='#bcm/ranking'&&RKB.pid===PIDT(),pinta=()=>{if(!aqui())return;const {sem,filas}=RKB.d,R=RANKING.filas(filas,sem),{corona}=RANKING.victorias(filas),X=new Map(filas.map(f=>[f.id,f.x||0])),{rayas}=RANKING.victorias(filas),kf=new Map(filas.filter(f=>f.c).map(f=>[f.id,f.c])),msj=CHARLA?.activa()?CHARLA:null,en=new Set(R.map(r=>r.id)),nm=(id,n)=>msj&&id!==yo?`<button type="button" class="nm ab" data-m="${esc(id)}" aria-expanded="false">${esc(n)}</button>${msj.bocadillo(id)}`:`<span class="nm">${esc(n)}</span>`;
     // Quien ha escrito y no está en la tabla, debajo, como en el del Ayuntamiento.
@@ -3330,6 +3334,8 @@ async function bcmRanking(){run=null;homeBtn.hidden=true;if(!RKB.el?.isConnected
   ${R.map((r,i)=>`<div class="r${i?'':' lead'}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===yo?' yo':''}${corona.has(r.id)?' crowned':''}${kf.has(r.id)?` kf" style="${cartaFila(kf.get(r.id))}`:''}">${kf.has(r.id)?`<button type="button" class="kf-b" data-kf="${esc(r.id)}" aria-label="Ver la carta de ${esc(r.n)}"></button>`:''}<span class="p"><b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n)}<b class="lv"><span class="sr">Nivel </span>${Cartas.nivel(X.get(r.id)).n}</b>${nm(r.id,r.n)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp}</span></div>`).join('')||'<p class="empty">Todavía nadie ha respondido esta semana.</p>'}
   ${fuera.length?`<div class="fu">${fuera.map(r=>`<div class="r"><span></span><span class="n ncell"><span class="nl">${cara(r.id,r.n)}${nm(r.id,r.n)}</span></span></div>`).join('')}</div>`:''}</div><p class="note" style="text-align:center;margin-top:16px">Cuenta lo que haces en Hoy y en Test. Repetir una pregunta que ya acertaste no suma hasta pasados 21 días.</p>`;
     if(RKB.html===html&&RKB.el?.isConnected)return;RKB.html=html;RK.clave='';CHARLA?.guarda();app.innerHTML=html;RKB.el=app.firstElementChild;
+    // Como en el del Ayuntamiento: al abrirlo baja hasta tu fila si no se ve (30/12).
+    if(!RKB.vista){const y=app.querySelector('.rkf .r.yo');if(y){RKB.vista=1;const b=y.getBoundingClientRect();if(b.bottom>innerHeight-20||b.top<0)setTimeout(()=>app.querySelector('.rkf .r.yo')?.scrollIntoView({block:'center',behavior:'smooth'}),350)}}
     app.querySelectorAll('.rkf .ab').forEach(b=>b.onclick=()=>CHARLA.abre(b.dataset.m,nombre.get(b.dataset.m)));app.querySelectorAll('.rkf .ab+.bo').forEach(bo=>bo.onclick=()=>bo.previousElementSibling.click());CHARLA?.coloca();
     app.querySelectorAll('.kf-b').forEach(b=>{const id=b.dataset.kf;b.onpointerdown=()=>{cartaTrae(kf.get(id));cartaMotor().catch(()=>{})};b.onclick=()=>abreCarta({p:kf.get(id),id,n:nombre.get(id),da:cbDatos(X.get(id)||0,rayas.get(id)||0)})})};RKB.pinta=pinta;
   if(RKB.d)pinta();else app.innerHTML=esq('Cargando ranking…','rk');
@@ -3575,7 +3581,7 @@ function confirmar(si,texto,no,ok){const ov=document.createElement('div');ov.cla
   ov.innerHTML=`<div class="mbox cq"><p class="cq-t">${texto}</p><div class="cq-b"><button class="btn sec" id="cqNo">${no}</button><button class="btn cq-si" id="cqSi">${ok}</button></div></div>`;
   document.body.appendChild(ov);const fin=cierraConAtras(ov);ov.onclick=e=>{if(e.target===ov)fin()};ov.querySelector('#cqNo').onclick=fin;ov.querySelector('#cqSi').onclick=()=>{fin();si()}}
 const CHK='<svg class="chk" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="m4 12.5 5.5 5.5L20 6.5"/></svg>';
-function aviso(t,ok){let e=document.getElementById('aviso');if(!e){e=document.createElement('div');e.id='aviso';e.className='aviso';document.body.appendChild(e)}e.textContent=t;if(ok)e.insertAdjacentHTML('afterbegin',CHK);e.classList.remove('show');void e.offsetWidth;e.classList.add('show');clearTimeout(aviso.t);aviso.t=setTimeout(()=>e.classList.remove('show'),Math.max(1700,t.length*55))}
+function aviso(t,ok,boton){let e=document.getElementById('aviso');if(!e){e=document.createElement('div');e.id='aviso';e.className='aviso';document.body.appendChild(e)}e.textContent=t;if(ok)e.insertAdjacentHTML('afterbegin',CHK);e.classList.toggle('con-b',!!boton);if(boton){e.innerHTML=`<span>${esc(t)}</span><button type="button">${esc(boton.t)}</button>`;e.lastChild.onclick=()=>{e.classList.remove('show');boton.va()}}e.classList.remove('show');void e.offsetWidth;e.classList.add('show');clearTimeout(aviso.t);aviso.t=setTimeout(()=>e.classList.remove('show'),boton?8000:Math.max(1700,t.length*55))}
 function pendienteHoyOFuturo(id){const hoy=madrid().key;for(const k in FIXED){if(k>=hoy&&FIXED[k].includes(id))return true}return false}
 // ===== expulsiones =====
 async function comprobarBloqueo(pid){
@@ -3742,9 +3748,9 @@ homeBtn.onclick=()=>go(oposicion().inicio.slice(1));
 window.addEventListener('hashchange',render);
 document.getElementById('tabs').addEventListener('click',e=>{if(run&&!run.va&&e.target.closest('a[href="#inicio"]')){home.go=false;if(location.hash==='#inicio')render();return}   // con una pregunta abierta, «Hoy» vuelve a la portada; si no, la abriría otra vez
   if(HB.q&&location.hash==='#bcm/hoy'&&e.target.closest('a[href="#bcm/hoy"]')){bcmHoy(true);return}
-  if(e.target.closest('a[href="#tarjetas"]')&&location.hash==='#tarjetas'){const v=document.querySelector('.mk-lat');
+  const mk=e.target.closest('a:is([href="#tarjetas"],[href$="/monkey"])');if(mk&&location.hash===mk.getAttribute('href')){const v=document.querySelector('.mk-lat');
     // En el ordenador, otro toque cierra o abre sus apartados (Pedro, 23/12). Estudiando no se ven, y en el móvil no están: lleva a la biblioteca.
-    if(v&&(v.hidden||v.offsetParent)&&MQ_ANCHO.matches&&!document.querySelector('#app>.monkey-app:is([data-view="study"],[data-view="card"]) .mk-card-area')){mueveLateral(()=>{v.hidden=!v.hidden});e.target.closest('a').setAttribute('aria-expanded',String(!v.hidden))}else window.MonkeyHome?.()}});
+    if(v&&(v.hidden||v.offsetParent)&&MQ_ANCHO.matches&&!document.querySelector('#app>.monkey-app:is([data-view="study"],[data-view="card"]) .mk-card-area')){mueveLateral(()=>{v.hidden=!v.hidden});mk.setAttribute('aria-expanded',String(!v.hidden))}else window.MonkeyHome?.()}});
 loadLocal();
 if(!S.start){S.start=madrid().key}
 try{NAME=localStorage.getItem(LS+'-nombre')||''}catch(e){}
