@@ -151,7 +151,7 @@ CREATE TABLE IF NOT EXISTS reservas (pid TEXT PRIMARY KEY, producto TEXT NOT NUL
 CREATE TABLE IF NOT EXISTS demos (pid TEXT NOT NULL, que TEXT NOT NULL, dia TEXT NOT NULL, PRIMARY KEY (pid, que));
 INSERT INTO demos SELECT pid, 'monkey', MIN(dia) FROM (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM demos WHERE que = 'monkey')) CROSS JOIN maz_entregas
   WHERE mazo IN ('4e7d9135327d2f65cc6c', '41e220b30f59b7e54f0e', '02b6f2bedde76392ac25', 'd6de98a2b3012d29779e', 'c255a85fe454bac9fc4d', '5eff042288b9e14233ee') AND pid NOT IN (SELECT pid FROM maz_duenos) GROUP BY pid;
--- Invitaciones hasta el primer Open (23/12/2026): el código del enlace de cada uno y, por invitado, quién le trajo (de), cuándo creó la cuenta (t) y cuándo respondió su primera pregunta (ok).
+-- RETIRADO el 30/12/2026 (Pedro): ya no se escribe ni se lee; se queda lo que hubiera. Invitaciones (23/12/2026): el código del enlace de cada uno y, por invitado, quién le trajo (de), cuándo creó la cuenta (t) y cuándo respondió su primera pregunta (ok).
 CREATE TABLE IF NOT EXISTS inv_codigos (pid TEXT PRIMARY KEY, codigo TEXT NOT NULL UNIQUE);
 CREATE TABLE IF NOT EXISTS invitados (pid TEXT PRIMARY KEY, de TEXT NOT NULL, t INTEGER NOT NULL, ok INTEGER);
 CREATE INDEX IF NOT EXISTS invitados_de ON invitados (de);
