@@ -650,7 +650,7 @@ header .tabs a[aria-current],.terr-seg button[aria-selected=true]{background:var
 /* Brillo metálico continuo como el del 10/12 (Pedro, 13/12: «antes molaban más»); a 8 fps desde JS se veía a saltos */
 @media (prefers-reduced-motion:reduce){.cd b{animation:none}}
 .cd b.lg{font-size:calc(60px*var(--k,1))}
-.vis h2{margin:0 0 calc(8px*var(--k,1));font:800 calc(34px*max(var(--k,1),.75))/1.05 var(--bc);text-wrap:balance}.vis .go{width:min(100%,380px);margin:calc(16px*var(--k,1)) auto 0}.vis .vis-si{margin-top:calc(14px*var(--k,1));color:var(--ink);text-wrap:balance}
+.vis h2{margin:0 0 calc(8px*var(--k,1));font:800 calc(34px*max(var(--k,1),.75))/1.05 var(--bc);text-wrap:balance}.vis a.go{display:grid;place-items:center;text-decoration:none}.vis .go{width:min(100%,380px);margin:calc(16px*var(--k,1)) auto 0}.vis .vis-si{margin-top:calc(14px*var(--k,1));color:var(--ink);text-wrap:balance}
 @keyframes metal{to{background-position:300% 50%}}
 .tira{list-style:none;margin:calc(16px*var(--k,1)) 0 calc(18px*var(--k,1));padding:0;display:grid;grid-template-columns:repeat(var(--n,12),minmax(0,1fr));gap:4px}
 .tira li{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--mut)}
@@ -2913,7 +2913,7 @@ async function miraRacha(){const d=rdDato();if(OPOID!=='madrid'||Date.now()-rdT<
 const escena=n=>`<span class="ic" aria-hidden="true">${['a','b'].map(p=>`<img class="${p}" src="img/hoy-${n}-${p}.webp?v=1" alt="" width="742" height="343" decoding="async">`).join('')}</span>`;
 // En Hoy, siempre: el próximo Open (Pedro, 18/12: «debería empezar a verse desde ya»); el mismo día, que está abierto; la semana después, sus resultados.
 function openLinea(k){const f=Dia.proximoOpen(k),a=Dia.sabadoOpen(k),d=(Dia.parse(f)-Dia.parse(k))/864e5,MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-  const OG='<span data-viaja="o1">Open</span> <span data-viaja="o2">gratis</span>',t=!d?['Hoy es el '+OG,'Hasta las 20:00']:Dia.esOpen(a)&&a<k&&Dia.parse(k)-Dia.parse(a)<=7*864e5?['Resultados del Open','Tu puesto y tus fallos']:[OG,'<span data-viaja="o3">Sábado '+(+f.slice(8))+' de '+MES[f.slice(5,7)-1]+'</span>'];
+  const OG='<span data-viaja="o1">Open</span> <span data-viaja="o2">gratis</span>',hr=madrid().hour,t=!d?hr>20?['Resultados del Open','Tu puesto y tus fallos']:['Hoy es el '+OG,hr>19?'Ranking a las 21:00':'De 10:00 a 20:00']:Dia.esOpen(a)&&a<k&&Dia.parse(k)-Dia.parse(a)<=7*864e5?['Resultados del Open','Tu puesto y tus fallos']:[OG,'<span data-viaja="o3">Sábado '+(+f.slice(8))+' de '+MES[f.slice(5,7)-1]+'</span>'];
   if(d===1)t[1]='<span data-viaja="o3">Mañana, de 10:00 a 20:00</span>';
   // Apuntado, según lo último que se vio del Open en este dispositivo.
   let ap=false;try{const D=JSON.parse(lsGet('opnD'));ap=d>0&&t[0]===OG&&D.apuntado&&D.fecha===f}catch(e){}
@@ -2927,7 +2927,7 @@ function visEstado(){const {key,hour}=madrid(),D=openDato(),i=D?.intento,hecho=i
   if(hour>20)return ['Hoy ha sido el Open','Próxima pregunta en',0,i?ir('Ver el ranking'):''];
   if(i&&!hecho)return [t,'Lo tienes a medias. El ranking sale en',21,ir('Seguir')];
   if(i||hour>19)return [t,`${i?'Ya lo has entregado. ':''}El ranking sale en`,21,''];
-  return [t,'Hoy no hay preguntas. Para empezar el Open quedan',20,ir('Ir al Open')]}
+  return [t,'Hoy no hay preguntas. Para empezarlo quedan',20,ir('Ir al Open')]}
 function visperaHtml(key){TK=key;const [t,p,h,b]=visEstado();CDF=h?parse(key)+h*36e5:proxMs(key,24,0,true);const r=CDF-madridMs();
   return `<div class="cd vis"><h2>${t}</h2><p>${p}</p><b id="cdN" class="${r>=36e5?'lg':''}" role="timer">${fmtCuenta(r)}</b><div id="visB">${b}</div></div>${chuFila()}`}
 // Se pregunta al servidor una vez por minuto como mucho; si algo cambia, se vuelve a pintar Hoy.
