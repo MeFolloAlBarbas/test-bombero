@@ -1,5 +1,7 @@
 // Por qué el fuego sube deprisa una ladera y baja despacio. Manual de Teoría del fuego, 8.2: la convección y la pendiente.
+import {flujo} from './anim-ascenso.js?v=1';
 export const titulo='El fuego en una pendiente';
+export const fluye='1111';
 export const pasos=[['El aire caliente sube','Al calentarse pesa menos y sube: es la {c:convección}. Por abajo entra {z:aire fresco}.'],['Cuesta arriba, las alcanza','El {c:aire caliente} sube pegado a la ladera. Seca y calienta las plantas de más arriba.'],['Por eso sube deprisa','Esas plantas ya están secas y calientes: prenden antes y el fuego corre ladera arriba.'],['Cuesta abajo, despacio','Ahí la {c:convección} no llega. Solo calienta la {r:radiación}, y el fuego baja mucho más lento.']];
 const A='#f4d35e',Z='#9fc3e8',C='#eda46a',R='#f08fa8',G1='#46555a',G3='#aebbb9',G4='#dfe7e5';
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
@@ -19,7 +21,7 @@ const svg=(que,s)=>`<svg viewBox="-130 -100 260 200" role="img" aria-label="${qu
 const yl=x=>26-.44*x,mezc=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(mz(parseInt(a.slice(i,i+2),16),parseInt(b.slice(i,i+2),16),k)).toString(16).padStart(2,'0')).join('');
 // sube, baja: dónde está el fuego en cada sentido · pega: aire caliente pegado a la ladera · rad: radiación cuesta abajo
 export const est=t=>({sube:-22+92*ease(t-1)+16*ease(t-2),baja:-30-4*ease(t-1)-10*ease(t-2),pega:ease(t),seca:ease((t-.25)/.7),rad:ease((t-2.15)/.35),uno:1-ease((t-1)/.3)});
-export const dibuja=t=>{const e=est(t),f=t*13,q=e.sube,b=e.baja;
+export const dibuja=t=>{const e=est(t),f=(t+flujo.n)*13,q=e.sube,b=e.baja;
   let pl='';for(let i=0;i<24;i++){const x=-126+i*11+(i*7)%5,y=yl(x)+1,h=13+(i*5)%8,que=x>b+2&&x<q-2,arriba=x>=q-2?Math.max(0,1-(x-q)/62)*e.seca:0,ab=x<=b+2?Math.max(0,1-(b-x)/16)*e.rad*.8:0,c=que?'#2b2422':mezc('#6f8580',C,Math.max(arriba,ab)*.9),k=que?.45:1;pl+=`<path d="M${n1(x)} ${n1(y)}q-1 ${n1(-h*k*.6)} -6 ${n1(-h*k*.8)}M${n1(x)} ${n1(y)}V${n1(y-h*k)}M${n1(x)} ${n1(y)}q1 ${n1(-h*k*.6)} 6 ${n1(-h*k*.8)}" stroke="${c}"/>`;}
   // El aire caliente: columna que se tumba sobre la ladera
   const col=d=>{const p=e.pega,L=[];for(let i=0;i<=8;i++){const u=i/8,x=q+d+u*mz(18,104,p)*(1-.2*u*p),y=yl(q)-16-u*mz(100,48,p)-Math.pow(u,3)*mz(0,58,p)+(d<0?-8*u:0);L.push([x,y]);}return L;},ent=[[Math.max(-130,b-86),yl(b-86)-26],[b-40,yl(b-40)-23],[b-6,yl(b)-15]];

@@ -1,5 +1,7 @@
 // Enfriamiento de gases frente a ataque indirecto. Manual de Técnicas de intervención, 1.1 y 1.3.
+import {flujo} from './anim-ascenso.js?v=1';
 export const titulo='Enfriar gases o ataque indirecto';
+export const fluye='11111';
 export const pasos=[['Dos usos del agua','Enfriar los {c:gases} hace más seguro avanzar. El ataque indirecto sirve para apagar.'],['Enfriar: pulsaciones cortas','De 1 a 5 segundos y desde dentro. El {z:agua} va a la esquina superior del fondo.'],['Los gases encogen','El {z:agua} se evapora entre los {c:gases}: se enfrían y encogen. Abajo se sigue viendo.'],['Indirecto: desde fuera','De 3 a 20 segundos, con cono cerrado y sin intervinientes dentro del recinto.'],['El vapor lo llena todo','El {z:vapor} inunda el recinto y apaga el fuego. A cambio, se pierde toda la visibilidad.']];
 const A='#f4d35e',Z='#9fc3e8',C='#eda46a',G2='#6d7c81',G3='#aebbb9',G4='#dfe7e5';
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
@@ -21,7 +23,7 @@ const bombero=(x,y)=>`<g transform="translate(${x} ${y})" fill="none" stroke-lin
 const azar=i=>{const v=Math.sin(i*12.9898+4)*43758.5453;return v-Math.floor(v);};
 // Cono de agua desde la lanza: gotas que avanzan y se pierden al final
 const cono=(x,y,g,ab,L,f,o)=>{if(o<.02)return '';const p=(d,h)=>{const r=(g+h)*Math.PI/180;return[x+Math.cos(r)*d,y-Math.sin(r)*d];};let s='';for(let i=0;i<54;i++){const u=(azar(i)+f*.35+9)%1,h=(azar(i+70)-.5)*ab*1.900,q=p(6+u*L,h);s+=`<circle cx="${n1(q[0])}" cy="${n1(q[1])}" r="${n1(1+u*.9)}" opacity="${(1-u*u*.7).toFixed(2)}"/>`;}return `<g fill="${Z}" opacity="${o.toFixed(2)}"><path d="M${pt([[x,y],p(L,ab),p(L,-ab)])}Z" fill-opacity=".16"/>${s}</g>`;};
-export const dibuja=t=>{const e=est(t),f=t*9,cuarto=(x0,x1,yn,col,op)=>{const L=[];for(let x=x1;x>=x0;x-=6)L.push([x,yn+Math.sin(x*.09+f*.6)*1.800]);L.push([x0,yn]);return `<path d="M${x0} ${TY}H${x1}L${pt(L)}Z" fill="${col}" fill-opacity="${op}"/>`;};
+export const dibuja=t=>{const e=est(t),f=(t+flujo.n)*9,cuarto=(x0,x1,yn,col,op)=>{const L=[];for(let x=x1;x>=x0;x-=6)L.push([x,yn+Math.sin(x*.09+f*.6)*1.800]);L.push([x0,yn]);return `<path d="M${x0} ${TY}H${x1}L${pt(L)}Z" fill="${col}" fill-opacity="${op}"/>`;};
   const y1=mz(-6,-24,e.fr),y2=mz(-6,SU,ease(e.vap*1.15-.12)),barre=12*Math.sin((t-2.2)*7);
   let puf='',vp='';for(let i=0;i<9;i++){const u=ease((t-1-i*.03)/.6);puf+=`<circle cx="${n1(-84+azar(i)*70)}" cy="${n1(-34-azar(i+20)*12-u*5)}" r="${n1(4+6*u)}" opacity="${(.3*Math.sin(Math.PI*u)).toFixed(2)}"/>`;}
   for(let i=0;i<30;i++){const x=52+(i*31)%70,y=TY+8+(i*47)%Math.max(1,y2-TY-8);vp+=`<circle cx="${n1(x+Math.sin(f*.5+i)*3)}" cy="${n1(y)}" r="${n1(7+i%4*2)}" opacity="${(.2*e.vap).toFixed(2)}"/>`;}

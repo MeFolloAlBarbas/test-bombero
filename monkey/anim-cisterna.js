@@ -1,6 +1,7 @@
 // Válvula de cinco efectos de las cisternas atmosféricas. Manual NRBQ, «Válvula de cinco efectos» (letra f). El interior es un esquema.
-import {ease} from './anim-ascenso.js?v=1';
+import {ease,flujo} from './anim-ascenso.js?v=1';
 export const titulo='Válvula de cinco efectos';
+export const fluye='01110';
 export const pasos=[['Apagallamas','La {r:rejilla} cubre las salidas por fuera: evita que una llama retroceda hacia el depósito.'],['Aireación','Si la presión sube un poco, se abre la {a:aireación} y deja escapar un caudal pequeño.'],['Sobrepresión','Si sube mucho más, se abre la {c:sobrepresión}, con más caudal: así la cisterna no revienta.'],['Depresión o vacío','Al descargar puede hacerse el vacío. Entra {z:aire} de fuera y la cisterna no se arruga.'],['Antivuelco','Si la cisterna vuelca o se inclina más de 27º, la válvula se cierra y el producto no se derrama.']];
 const A='#f4d35e',Z='#9fc3e8',C='#eda46a',R='#f08fa8',M='#aebbb9',G='#6d7c81',n=v=>v.toFixed(1),azar=i=>(Math.sin(i*77.3+2)*43758.5453%1+1)%1;
 const PR=[0,70,250,-12,0];
@@ -9,7 +10,7 @@ export const est=t=>{const i=Math.min(3,Math.floor(t)),p=PR[i]+(PR[i+1]-PR[i])*e
 export const dibuja=t=>{const e=est(t),PX=110,PY=100,niv=166-112*ease(e.g/52);
   const muelle=(x,y0,y1,w)=>{let d=`M${x} ${n(y0)}`;for(let i=0;i<6;i++)d+=`L${x+(i%2?w:-w)} ${n(y0+(y1-y0)*(i+.5)/6)}`;return `<path d="${d}L${x} ${n(y1)}" fill="none" stroke="${M}" stroke-width="2" stroke-linejoin="round"/>`;};
   // Puntos que recorren un camino: lo que sale o lo que entra
-  const corre=(L,k,N,c,ab)=>k<.05?'':Array.from({length:N},(_,i)=>{const f=(i/N+t*1.3)%1,q=f*(L.length-1),j=Math.min(L.length-2,Math.floor(q)),u=q-j,s=(azar(i)-.5)*ab;return `<circle cx="${n(L[j][0]+(L[j+1][0]-L[j][0])*u+s)}" cy="${n(L[j][1]+(L[j+1][1]-L[j][1])*u+s*.6)}" r="2.200" fill="${c}" opacity="${n(Math.min(1,k*1.5)*(f>.85?(1-f)*6:1))}"/>`;}).join('');
+  const corre=(L,k,N,c,ab)=>k<.05?'':Array.from({length:N},(_,i)=>{const f=(i/N+(t+flujo.n)*1.3)%1,q=f*(L.length-1),j=Math.min(L.length-2,Math.floor(q)),u=q-j,s=(azar(i)-.5)*ab;return `<circle cx="${n(L[j][0]+(L[j+1][0]-L[j][0])*u+s)}" cy="${n(L[j][1]+(L[j+1][1]-L[j][1])*u+s*.6)}" r="2.200" fill="${c}" opacity="${n(Math.min(1,k*1.5)*(f>.85?(1-f)*6:1))}"/>`;}).join('');
   const gas='#dfe7e5',dens=Math.round(26+e.p*.16),rej=x=>`<rect x="${x-3}" y="42" width="7" height="36" fill="#0b100f"/><path d="M${x} 42V78" stroke="${R}" stroke-width="6" stroke-dasharray="3 2.500"/>`;
   const act=Math.round(t),q=1-Math.min(1,Math.abs(t-act)*3),N=[['Rejilla apagallamas',R],['Aireación',A],['Sobrepresión',C],['Depresión: entra aire',Z],['Cerrada','#fff']][act],v=Math.round(e.p);
   const fijo=1-ease(e.g/12);

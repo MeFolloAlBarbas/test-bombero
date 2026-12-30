@@ -1,6 +1,8 @@
 // Sifón: el agua de la curva en «U» corta el paso a los olores. Manual de Agua fría y saneamiento: cierres hidráulicos y detalle de sifones.
+import {flujo} from './anim-ascenso.js?v=1';
 export const titulo='Sifón';
 export const separa=['Cerrar el tubo','Ver por dentro'];
+export const fluye='01001';
 export const pasos=[['Siempre queda agua','La curva en «U» guarda un poco de {z:agua}. Es el cierre hidráulico.'],['El agua corta los olores','Los {a:gases} de la red llegan hasta el {z:agua} y no pueden pasar a la casa.'],['Al vaciar el lavabo','El {z:agua} pasa por la curva y sale por la bajante. Al acabar, la «U» queda llena.'],['Si se descarga','Al bajar una descarga fuerte, puede arrastrar el {z:agua} de la «U» y dejarla casi vacía.'],['Entran los olores','Sin {z:agua} que los corte, los {a:gases} suben a la casa hasta que la «U» se llene de nuevo.']];
 const A='#f4d35e',Z='#9fc3e8',G3='#aebbb9',G4='#dfe7e5';
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
@@ -20,7 +22,7 @@ export const BX=78,EJE=[[-52,-50],...arco(-29,22,23,180,360,20),...arco(8,2,14,1
 // izq, der: altura del agua en cada lado · llega: gas hasta el agua · uso: lavabo vaciándose · baj: descarga por la bajante · entra: gas en la casa
 export const est=t=>{const uso=ease((t-1.05)/.2)*(1-ease((t-1.7)/.25)),va=ease((t-2.35)/.5);return{izq:NIV-22*uso+51*ease((t-2.35)/.35),der:NIV-4*uso+51*ease((t-2.45)/.4)-6*Math.sin(Math.PI*va),lava:1-ease((t-1.1)/.6),lleno:ease(t/.1)*(t<1.75?1:0),llega:ease((t-.15)/.4)*(1-ease((t-1)/.2))+ease((t-3.05)/.3),uso,baj:ease((t-2.05)/.2)*(1-ease((t-2.75)/.25)),va:va*(1-ease((t-2.85)/.15)),entra:ease((t-3.2)/.5)};};
 const TUBO=[[-52,-62],...EJE],GAS=[[BX,100],[BX,-12],[22,-12],...arco(8,2,14,90,180,8)];
-export const dibuja=t=>{const e=est(t),f=t*16,casa=[...GAS,...arco(-29,22,19,360,180,14),[-52,-58],[-52,-98]],sale=EJE.slice(-9).concat([[BX,-6],[BX,100]]),hNivel=-63-17*e.lava;
+export const dibuja=t=>{const e=est(t),f=(t+flujo.n)*16,casa=[...GAS,...arco(-29,22,19,360,180,14),[-52,-58],[-52,-98]],sale=EJE.slice(-9).concat([[BX,-6],[BX,100]]),hNivel=-63-17*e.lava;
   const bajan=[],B=[];for(let i=0;i<7;i++)B.push(`<rect x="${BX-10}" y="${n1(-112+((i*31+f*20)%217))}" width="20" height="24" rx="8"/>`);
   return svg('Sifón de un lavabo cortado por la mitad',`<clipPath id="iz"><rect x="-70" y="${n1(e.izq)}" width="41" height="80"/><rect x="-29" y="${n1(e.der)}" width="45" height="80"/></clipPath><clipPath id="ba"><rect x="${BX-13}" y="-100" width="26" height="200"/></clipPath>
   ${lin([[BX,-110],[BX,110]],G3,31)}${lin(TUBO,G3,25)}${lin([[BX,-110],[BX,110]],'#141c1c',26)}${lin(TUBO,'#141c1c',20)}
@@ -47,7 +49,7 @@ export function modelo(T,s,cam){
   const bola=(c,r,n,L)=>{const m=M(c,{emissive:new T.Color(c).multiplyScalar(.25)}),g=new T.SphereGeometry(r,12,10);return{v:via(L),b:Array.from({length:18},()=>{const o=new T.Mesh(g,m);di(n,o);G.add(o);return o;})};};
   const corta=L=>L.map(p=>[p[0],Math.max(-90,Math.min(38,p[1]))]),fin=[...arco(-29,22,19,360,180,14),[-52,-90]],g1=bola(A,2.8,'Gases',corta(GAS)),g2=bola(A,2.8,'Gases',corta([...GAS,...fin])),g3=bola(Z,4.4,'Agua',corta([[-52,-60],...EJE,[BX,38]])),g4=bola(Z,8.5,'Descarga',BAJ),g5=bola(Z,4.4,'Agua',corta([...EJE.slice(-9),[BX,38]]));
   const mueve=(g,f,o,c=1)=>g.b.forEach((b,i)=>{b.visible=o>.03&&i%c<1;b.scale.setScalar(Math.max(.01,o));const p=g.v.en((i+f)%18/18*g.v.T);b.position.set(p[0],-p[1],0);});
-  return (t,sep,a,b)=>{const e=est(t),f=t*12,vacio=e.izq>30;agua.visible=!vacio;tapa.forEach(m=>{m.visible=!vacio;});charco.visible=vacio;if(!vacio)llena(e.izq,e.der);
+  return (t,sep,a,b)=>{const e=est(t),f=(t+flujo.n)*12,vacio=e.izq>30;agua.visible=!vacio;tapa.forEach(m=>{m.visible=!vacio;});charco.visible=vacio;if(!vacio)llena(e.izq,e.der);
     mueve(g1,f*.8,e.llega*(1-e.entra));mueve(g2,f*.8,e.entra);mueve(g3,f,e.uso);mueve(g5,f*2,Math.sin(Math.PI*e.va)*.9,2);mueve(g4,f*3,e.baj,3);
     const ab=1-(sep-.35)/.65;delante.visible=ab<.98;delante.position.z=70*ab;G.rotation.set(b,a,0);G.position.set(-4,0,0);cam.position.set(0,0,405);cam.lookAt(0,0,0);};
 }

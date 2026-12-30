@@ -1,6 +1,7 @@
 // Partes de una colmena artificial y su apertura. Manual de Himenópteros, 2 y 3.2: ahumado, apertura, observación y cierre.
-import {ease,mez} from './anim-ascenso.js?v=1';
+import {ease,mez,flujo} from './anim-ascenso.js?v=1';
 export const titulo='Abrir una colmena';
+export const fluye='01100';
 export const pasos=[['Las piezas','Abajo, {c:cámara de cría}. Encima, {z:rejilla} para que no suba la reina y {a:alza} con la miel.'],['Humo en la piquera','Un par de bocanadas y esperar: las abejas van a llenarse de {a:miel} y pican menos.'],['Se abre y se ahúma arriba','Se quita el techo despacio. El humo de arriba hace bajar a las abejas.'],['Primero, el segundo cuadro','El primero está pegado a la pared con cera. El {r:segundo} sale en vertical, sin rozar.'],['Se cierra deslizando','Un poco de humo y la tapa entra de lado, con suavidad: así no aplasta abejas.']];
 const A='#f4d35e',Z='#9fc3e8',C='#eda46a',R='#f08fa8',B='#dfe7e5',M='#8b7355',az=i=>{const s=Math.sin(i*127.1)*43758.5;return s-Math.floor(s);};
 const X0=62,AN=104,CU=i=>X0+12+i*11.430;   // ocho cuadros vistos de canto
@@ -17,7 +18,7 @@ export const dibuja=t=>{const e=est(t),s=e.sep,y={fon:178+6*s,cam:116,rej:112-10
     const g=i%5<3?k:0;ab+=`<ellipse cx="${n(p[0])}" cy="${n(p[1])}" rx="${n(1.900+.5*g)}" ry="${n(2.300+1.100*g)}" fill="#ffe9a0" stroke="#3a2c08" stroke-width=".7"/>`;}
   // Humo: abajo entra por la piquera; arriba cae sobre los cuadros
   const nube=(P,o,k)=>o<.02?'':Array.from({length:12},(_,i)=>{const u=(i/12+k)%1,p=P(u,i);return `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n(3+7*u)}" fill="#c9d3d1" opacity="${(o*.75*(1-u*.65)).toFixed(2)}"/>`;}).join('');
-  const abajo=nube((u,i)=>[46+u*88,172-u*u*30*(az(i))+(az(i+8)-.5)*8],e.h1,t*1.5),arriba=(o)=>nube((u,i)=>[56+Math.min(1,u*1.6)*(34+az(i)*44),46+u*u*34+(az(i+8)-.5)*8],o,t*1.5);
+  const abajo=nube((u,i)=>[46+u*88,172-u*u*30*(az(i))+(az(i+8)-.5)*8],e.h1,(t+flujo.n)*1.5),arriba=(o)=>nube((u,i)=>[56+Math.min(1,u*1.6)*(34+az(i)*44),46+u*u*34+(az(i+8)-.5)*8],o,(t+flujo.n)*1.5);
   const ax=-56*(1-e.ah)-70*ease((t-2.02)/.3)*(1-ease((t-3.05)/.25))-70*ease((t-3.55)/.3),ay=-126*e.arr;
   const ahu=`<g transform="translate(${n(ax)} ${n(ay)})"><path d="M20 160L8 164V188L20 190Z" fill="#8a6a4c"/><rect x="20" y="156" width="19" height="34" rx="3" fill="#aebbb9"/><path d="M20 156Q24 146 36 150L48 164L42 170L36 160V157Z" fill="#dfe7e5"/></g>`;
   const r=s,pega=dos?Math.min(1,(t-2.2)*4)*(1-ease((t-3.2)/.3)):0,fle=o=>o<.02?'':`<path d="M212 ${n(66)}H180m7 -6l-7 6l7 6" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round" opacity="${o.toFixed(2)}"/>`,ci=ease((t-3.45)/.15);

@@ -1,6 +1,7 @@
 // Hacia dónde aumenta la reactividad en la tabla periódica. Manual NRBQ, 2.4.4: crece alejándose de la línea que separa metales y no metales.
-import {ease} from './anim-ascenso.js?v=1';
+import {ease,flujo} from './anim-ascenso.js?v=1';
 export const titulo='Reactividad en la tabla periódica';
+export const fluye='0111';
 export const pasos=[['Dos grupos y una línea','La línea en escalera separa los {c:metales}, a la izquierda, de los {z:no metales}, a la derecha.'],['Metales: a la izquierda y abajo','La reactividad de los {c:metales} aumenta de derecha a izquierda y de arriba abajo.'],['No metales: a la derecha y arriba','La de los {z:no metales} aumenta de izquierda a derecha y de abajo arriba.'],['El truco: lejos de la línea','Cuanto más lejos de la línea, más reactivo. Cada grupo crece hacia su esquina.']];
 const C='#eda46a',Z='#9fc3e8',G='#6d7c81',W=12,H=14,X=24,Y=38;
 // Qué casillas hay en cada fila y dónde empiezan los no metales
@@ -12,7 +13,7 @@ const cuanto=(f,c)=>tipo(f,c)==='c'?((17-c)/16*.55+(f-1)/5*.45):f===0?.45:((c-13
 const gris=[42,53,57],rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mezcla=(h,k)=>'rgb('+rgb(h).map((v,i)=>Math.round(gris[i]+(v-gris[i])*k)).join(',')+')';
 // Flecha que crece y por la que corren rayas hacia la punta
 const flecha=(x0,y0,x1,y1,c,k,t)=>{if(k<.03)return'';const x=x0+(x1-x0)*k,y=y0+(y1-y0)*k,a=Math.atan2(y1-y0,x1-x0)*180/Math.PI,l=Math.hypot(x-x0,y-y0);
-  return `<g transform="translate(${x0} ${y0}) rotate(${a.toFixed(1)})"><path d="M0 0H${Math.max(0,l-7).toFixed(1)}" stroke="${c}" stroke-width="5" stroke-opacity=".3"/><path d="M0 0H${Math.max(0,l-7).toFixed(1)}" stroke="${c}" stroke-width="5" stroke-dasharray="7 6" stroke-dashoffset="${(-t*52).toFixed(1)}"/><path d="M${(l-9).toFixed(1)} -7.500L${l.toFixed(1)} 0L${(l-9).toFixed(1)} 7.500Z" fill="${c}"/></g>`;};
+  return `<g transform="translate(${x0} ${y0}) rotate(${a.toFixed(1)})"><path d="M0 0H${Math.max(0,l-7).toFixed(1)}" stroke="${c}" stroke-width="5" stroke-opacity=".3"/><path d="M0 0H${Math.max(0,l-7).toFixed(1)}" stroke="${c}" stroke-width="5" stroke-dasharray="7 6" stroke-dashoffset="${(-(t+flujo.n)*52).toFixed(1)}"/><path d="M${(l-9).toFixed(1)} -7.500L${l.toFixed(1)} 0L${(l-9).toFixed(1)} 7.500Z" fill="${c}"/></g>`;};
 export const dibuja=t=>{const e=est(t);
   const cel=(f,c)=>{const k=tipo(f,c),x=X+(c-1)*W,y=Y+f*H,q=cuanto(f,c),v=k==='c'?e.me:e.no;
     // Sin sombrear, todas iguales; al pasar la flecha, más color cuanto más reactivo

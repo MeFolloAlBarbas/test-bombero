@@ -1,5 +1,7 @@
 // Bomba de calor en invierno, para calefacción y ACS. Manual de ACS: las 4 fases del ciclo y sus 4 componentes.
+import {flujo} from './anim-ascenso.js?v=1';
 export const titulo='Bomba de calor';
+export const fluye='11111';
 export const pasos=[['Mueve el calor, no lo fabrica','Un refrigerante da vueltas: coge el calor de la calle y lo suelta en el agua de casa. Sigue el punto blanco.'],['1. Compresión','El {a:compresor} sube la presión del gas y, con ella, su temperatura.'],['2. Condensación','En el {c:condensador}, el gas caliente cede su calor al agua y se vuelve líquido.'],['3. Expansión','La {r:válvula de expansión} le quita presión al líquido y se enfría.'],['4. Evaporación','En el {z:evaporador}, el líquido frío coge calor de la calle y vuelve a ser gas.']];
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x),A='#f4d35e',C='#eda46a',Z='#9fc3e8',R='#f08fa8';
 // El circuito: un rectángulo que se recorre en el sentido del reloj, desde la salida del evaporador
@@ -12,7 +14,7 @@ export const estado=u=>{u=((u%1)+1)%1;return u<largo?['Gas frío',Z,1]:u<.5?['Ga
 const flecha=(x,y,c,o)=>`<path d="M${x} ${y}h15m-5 -5l5 5l-5 5" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`;
 export const dibuja=t=>{const {u}=est(t),n=Math.round(t),act=t<.5?-1:n-1,fuera=t<.5?1:0;
   const tubo=(a,b,c)=>{let d='';for(let i=0;i<=24;i++)d+=(i?'L':'M')+punto(a+(b-a)*i/24.001).map(v=>v.toFixed(1)).join(' ');return `<path d="${d}" fill="none" stroke="${c}" stroke-opacity=".32" stroke-width="9" stroke-linejoin="round"/>`};
-  const gotas=Array.from({length:32},(_,i)=>{const w=u+i/32,p=punto(w),e=estado(w);return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${e[2]?1.5:2.7}" fill="${e[1]}"/>`}).join(''),yo=punto(u),es=estado(u);
+  const gotas=Array.from({length:32},(_,i)=>{const w=u+i/32+flujo.n*.25,p=punto(w),e=estado(w);return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${e[2]?1.5:2.7}" fill="${e[1]}"/>`}).join(''),yo=punto(u),es=estado(u);
   const o=i=>act<0||act===i?1:.45,serp=(x,c,i)=>`<g opacity="${o(i)}"><rect x="${x-19}" y="-30" width="38" height="60" rx="8" fill="#0b100f" stroke="${c}" stroke-width="${act===i?2.4:1.4}"/><path d="M${x} -30v6h-10v8h20v8h-20v8h20v8h-20v8h20v8h-10v6" fill="none" stroke="${c}" stroke-opacity=".5" stroke-width="1.6"/></g>`;
   const cal=i=>act<0?.8:act===i?1:.18,nom=(x,y,c,s,i,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" fill="${c}" opacity="${o(i)}">${s}</text>`,dx=yo[0]<0?1:-1;
   return `<svg viewBox="-130 -92 260 200" role="img" aria-label="Circuito de una bomba de calor" font-family="Barlow,sans-serif" font-size="11.5" font-weight="500">
