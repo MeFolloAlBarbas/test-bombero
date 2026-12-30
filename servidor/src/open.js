@@ -6,7 +6,7 @@ import { Fallo, quien, esAdmin } from './persona.js';
 import { porTemaDe } from './test.js';
 import { madrid } from './index.js';
 import { TEMAS, RESERVA, OPEN_MIN, elegir, corregirOpen, cuentanOpen, hojaEquipo } from '../../test-reglas.js';
-const Dia = globalThis.Dia, VIAJAN = ['id', 'q', 'o', 't', 'img'], REPASO = [...VIAJAN, 'c', 'que', 'porque', 'ojo', 'rec', 'f'];
+const Dia = globalThis.Dia, VIAJAN = ['id', 'q', 'o', 't', 'img', 'escena'], REPASO = [...VIAJAN, 'c', 'que', 'porque', 'ojo', 'rec', 'f'];
 const GRACIA = 12e4;   // lo que tarda en llegar la entrega hecha en el último segundo
 const fechaOk = f => /^\d{4}-\d{2}-\d{2}$/.test(f || '') && Dia.esOpen(f);
 // La hora h de Madrid de ese día, en ms (en invierno Madrid va una hora por delante de UTC; en verano, dos).
