@@ -5,7 +5,7 @@ import {spawnSync} from 'node:child_process';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
-  .filter(([, attrs, body]) => !/\bsrc\s*=/i.test(attrs) && body.trim());
+  .filter(([, attrs, body]) => !/\bsrc\s*=|ld\+json/i.test(attrs) && body.trim());
 if (!scripts.length) throw new Error('No se han encontrado bloques JavaScript inline en index.html.');
 const dir = mkdtempSync(join(tmpdir(), 'tbm-inline-check-'));
 try {
