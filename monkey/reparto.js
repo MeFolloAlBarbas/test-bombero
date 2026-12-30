@@ -42,7 +42,7 @@ function makeModel(cfg,fail){
  * @param {Set} [o.deckIds]   mazos de los que entran nuevas (los repasos cuentan todos)
  * @param {object} [o.fail]   probabilidad de fallo {new,learning,review}
  * @param {number} [o.introducedToday=0] nuevas ya empezadas hoy
- * @returns {{fresh,fin,series,semana,estable,exceso}} fin: día en que entra la última (null si no da tiempo en tres años)
+ * @returns {{fresh,fin,series,semana,estable,demora}} fin: día en que entra la última (null si no da tiempo en tres años)
  */
 const MAX_DIAS=1100;
 export function prepararReparto({cards,today,config={},fail={},deckIds=null,introducedToday=0}){
@@ -69,13 +69,21 @@ export function prepararReparto({cards,today,config={},fail={},deckIds=null,intr
     return out;};
   const ampliar=h=>{H=h;F=Array.from({length:H},(_,d)=>effectiveFactor(keyFromDayNumber(today0+d),cfg.week));caidas=[];perfiles=new Map();
     const semana={...cfg.week,dates:null};ultimoSuelto=-1;for(let d=0;d<H;d++)if(F[d]!==effectiveFactor(keyFromDayNumber(today0+d),semana))ultimoSuelto=d;
-    // Lo que vence hoy o en un descanso se hace el siguiente día de estudio.
-    const masa=[];masaBase.forEach((m,d)=>{while(d<H&&F[d]<=0)d++;if(d>=H)return;const x=masa[d]||(masa[d]=[]);m.forEach((v,k)=>{x[k]=(x[k]||0)+v;});});base=propagate(masa,0);};
+    const masa=[];alDiaDeEstudio(masa);base=propagate(masa,0);};
+  // Lo que vence hoy o en un descanso se hace el siguiente día de estudio.
+  const alDiaDeEstudio=masa=>masaBase.forEach((m,d)=>{while(d<H&&F[d]<=0)d++;if(d>=H)return;const x=masa[d]||(masa[d]=[]);m.forEach((v,k)=>{x[k]=(x[k]||0)+v;});});
   // Repasos que genera una nueva empezada el día s, contados desde s. Pasado el último día suelto, todas las semanas son iguales y
   // basta un perfil por día de la semana.
   const perfil=s=>{const s0=s>ultimoSuelto?ultimoSuelto+1+(s-ultimoSuelto-1)%7:s;let p=perfiles.get(s0);
     if(!p){const mass=[];avanzar(mass,s0,num('new'),1);perfiles.set(s0,p=propagate(mass,s0+1).subarray(s0));}
     return p;};
+  // Los repasos de cada día con techo: salen primero los de plazo más corto y el resto pasa al siguiente día de estudio.
+  const plazo=k=>Number(nombres[k].split('|')[2])||0;
+  const frenar=(series,q,techo)=>{const n=series.length,mass=[],nueva=num('new'),cola=[];alDiaDeEstudio(mass);
+    for(let d=0;d<n;d++){if(!(F[d]>0))continue;const m=mass[d]||[],x=series[d];let sitio=Math.max(0,techo-x.nuevas),hechas=0,esperan=0,s=d+1;while(s<H&&F[s]<=0)s++;
+      for(const k of Object.keys(m).map(Number).sort((a,b)=>plazo(a)-plazo(b))){const v=Math.min(m[k],sitio);sitio-=v;hechas+=v;if(v>=1e-6)avanzar(mass,d,k,v);
+        esperan+=m[k]-v;if(v<m[k]&&s<H){const y=mass[s]||(mass[s]=[]);y[k]=(y[k]||0)+m[k]-v;}}
+      if(q[d])avanzar(mass,d,nueva,q[d]);mass[d]=null;x.repasos=Math.round(hechas);cola.push(esperan);}return cola;};
   ampliar(400);
   return (nuevas,techo=Number(cfg.techoDia)||0)=>{
     const n=Math.max(0,techo?Math.min(nuevas,Math.floor(techo/2)):nuevas);// con techo, las nuevas nunca ocupan más de la mitad
@@ -85,10 +93,12 @@ export function prepararReparto({cards,today,config={},fail={},deckIds=null,intr
     const hasta=ultimo+1+cola;if(hasta>H)ampliar(hasta);
     const extra=new Float64Array(hasta);q.forEach((x,d)=>{const p=perfil(d);for(let k=d+1;k<hasta;k++)extra[k]+=x*(p[k-d]||0);});
     const series=[...Array(hasta)].map((_,d)=>({day:keyFromDayNumber(today0+d),factor:F[d],nuevas:(q[d]||0)+(d===0?introducedToday:0),repasos:F[d]>0?Math.round(base[d]+extra[d]):0}));
-    // Con techo, lo que no cabe un día espera a los siguientes. «exceso»: cuánto pediría la semana más cargada sin techo, entre el techo.
-    let exceso=0;if(techo){exceso=semanaMasCargada(series)/techo;let espera=0;for(const x of series){if(!(x.factor>0))continue;const pide=x.repasos+espera,cabe=Math.max(0,techo-x.nuevas);x.repasos=Math.min(pide,cabe);espera=pide-x.repasos;}}
+    // Con techo, lo que no cabe un día espera a los siguientes, y mientras espera no genera más repasos (30/12: se contaba dos veces y «Después» salía
+    // más alto con techo que sin él). «demora»: días de estudio de cola que se juntan
+    // como mucho (pico) y los que quedan cuando las nuevas ya se han acabado y la carga se ha asentado (fin).
+    const demora={pico:0,fin:0};if(techo&&series.some(x=>x.nuevas+x.repasos>techo)){const E=frenar(series,q,techo).map(v=>v/techo);demora.pico=Math.max(...E);demora.fin=E.at(-1);}
     const final=series.slice(-28).filter(x=>x.factor>0);
-    return {fresh,fin:quedan>0?null:ultimo<0?today:series[ultimo].day,series,exceso,semana:semanaMasCargada(series),estable:Math.round(final.reduce((a,x)=>a+x.nuevas+x.repasos,0)/(final.length||1))};
+    return {fresh,fin:quedan>0?null:ultimo<0?today:series[ultimo].day,series,demora,semana:semanaMasCargada(series),estable:Math.round(final.reduce((a,x)=>a+x.nuevas+x.repasos,0)/(final.length||1))};
   };
 }
 
@@ -131,3 +141,15 @@ export function previsionCarga({cards,today,days=16,config={},fail={},nuevasDia=
     row.total=row.nuevas+row.rojas+row.verdes;out.push(row);}
   return out;
 }
+
+/**
+ * Fallos reales para el plan: de cada vez que una tarjeta toca, si se falla. Solo cuenta la primera respuesta: las repeticiones de «Otra vez» hasta
+ * sabérsela son el mismo fallo (30/12: contaban como fallos nuevos y el plan salía mucho más cargado de lo real). Con pocas respuestas, valores típicos.
+ */
+export function fallosReales(reviews,o){const acc={new:[0,0],review:[0,0]};
+  for(const r of visitas(reviews,o)){const a=acc[r.fromPhase==='new'?'new':'review'];a[0]++;if(r.grade==='again')a[1]++;}
+  const pick=(k,def)=>acc[k][0]>=150?Math.min(.6,Math.max(.01,acc[k][1]/acc[k][0])):def;return {new:pick('new',.3),learning:.1,review:pick('review',.06)};}
+/** La primera respuesta de cada vez que tocó una tarjeta, sin las repeticiones que siguen a un fallo ni las del mismo día. */
+export function visitas(reviews,{desde=0,timezone=DEFAULT_CONFIG.timezone}={}){const ult=new Map();
+  return (reviews||[]).filter(r=>r.answeredAt>=desde).sort((a,b)=>a.answeredAt-b.answeredAt).filter(r=>{const dia=localDayKey(r.answeredAt,timezone),u=ult.get(r.cardId);ult.set(r.cardId,{dia,mal:r.grade==='again'});
+    return u?!u.mal&&u.dia!==dia:r.fromPhase!=='relearning';});}
