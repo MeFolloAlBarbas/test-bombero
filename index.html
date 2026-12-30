@@ -709,6 +709,8 @@ header .in{position:relative}
 .go.go2:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.12),0 18px 34px -14px var(--nvac)}.go.go2:active{transform:scale(.98)}
 @media(prefers-reduced-motion:reduce){.go.go2::after{animation:none;display:none}}
 .legal{max-width:420px;margin:14px auto 0;text-align:center;font-size:12.5px;line-height:1.5;color:var(--mut)}.legal a{color:inherit;text-decoration:none;opacity:.75;font-size:11.5px;letter-spacing:.02em;display:inline-block;padding:6px 8px}.legal a:hover{opacity:1;color:var(--ink)}.legal a:focus-visible{outline:2px solid var(--nvac);outline-offset:2px;border-radius:6px}
+/* Día y Noche: el tema nuevo entra como tinta (tinta()). Sin fundidos por dentro, que se verían a medio camino */
+.con-tinta,.con-tinta *{transition:none!important}::view-transition{pointer-events:none}.con-tinta::view-transition-old(root),.con-tinta::view-transition-new(root){animation:none;mix-blend-mode:normal}
 .tema-cambia,.tema-cambia *{transition:background-color .4s ease,color .4s ease,border-color .4s ease!important}
 @media(prefers-reduced-motion:reduce){.tema-cambia,.tema-cambia *{transition:none!important}}
 .ic{display:inline-block;line-height:0}.ic svg{display:block;overflow:visible}
@@ -1751,10 +1753,10 @@ function perfil(){
   const sus=document.getElementById('pfSusF');if(sus){const pon=()=>miPago().then(r=>{const P=vePago(r),k=P.has('mazos')&&P.has('test')?'ambos':[...P][0];
       valor('pfSusF',k?`${SUS[k][0]} · ${r.impago?'<b>Cobro pendiente</b>':'<b class="act">Activa</b>'}`:'Desde 7,90 €/mes');sus.dataset.p=k||'ambos'}).catch(()=>valor('pfSusF',''));pon();
     sus.onclick=()=>abreSus(sus.dataset.p||'ambos',pon)}
-  document.getElementById('pfAsp').onclick=()=>hoja('Aspecto',el=>{const ahora=document.documentElement.dataset.theme||t;
+  document.getElementById('pfAsp').onclick=()=>hoja('Aspecto',el=>{let ahora=document.documentElement.dataset.theme||t;
     el.innerHTML='<h3 class="pf-rot">Aspecto</h3><div class="pf-tema" role="group" aria-label="Aspecto">'+[['light','Día'],['dark','Noche']].map(([v,n])=>`<button type="button" data-t="${v}" aria-pressed="${v===ahora}">${n}</button>`).join('')+'</div>';
-    for(const b of el.querySelectorAll('button'))b.onclick=()=>{const r=document.documentElement,v=b.dataset.t;r.classList.add('tema-cambia');r.dataset.theme=v;try{localStorage.setItem('bm-tema',v)}catch(e){}
-      elige(b.parentElement.children,b);valor('pfAsp',v==='dark'?'Noche':'Día');setTimeout(()=>r.classList.remove('tema-cambia'),450)}});
+    for(const b of el.querySelectorAll('button'))b.onclick=()=>{const v=b.dataset.t;if(v===ahora)return;ahora=v;try{localStorage.setItem('bm-tema',v)}catch(e){}
+      tinta(b,()=>{document.documentElement.dataset.theme=v;elige(b.parentElement.children,b);valor('pfAsp',v==='dark'?'Noche':'Día')})}});
   const wid=document.getElementById('pfWid');if(wid)wid.onclick=()=>hoja('Widget',pintaWidget);
   const avo=document.getElementById('pfAv');if(avo)avo.onclick=()=>hoja('Avisos',el=>{el.innerHTML='<h3 class="pf-rot">Avisos</h3><div class="pf-tema pf-frec" role="group" aria-label="Avisos">'+FRECS.map(([v,n])=>`<button type="button" data-f="${v}" aria-pressed="${v===(lsGet('push-frec')||'h')}">${n}</button>`).join('')+'</div>';
     const marca=v=>{const L=[...el.querySelectorAll('button')];elige(L,L.find(x=>x.dataset.f===v));valor('pfAv',frecNombre(v))};
@@ -2661,6 +2663,20 @@ function bajaCierra(d){let x,y,t,va=null;const dy=e=>Math.max(0,e.changedTouches
     if(cierra){d.animate({opacity:[1,0]},{...o,pseudoElement:'::backdrop'});a.onfinish=()=>d.close()}};
   d.addEventListener('touchend',suelta);d.addEventListener('touchcancel',suelta)}
 // Hoja encima de donde se esté: la usan las filas del Perfil y la suscripción desde las demos. pinta(sección, diálogo); alCerrar al quitarla.
+// Día y Noche (Pedro, 30/12: «como una inundación de tinta»): el tema nuevo se derrama desde el botón, con dedos y gotas que se adelantan, hasta cubrir la pantalla.
+// Es un recorte sobre la foto que hace el navegador (startViewTransition): la página no se repinta. Si no lo tiene, el fundido de antes.
+function tinta(desde,cambia){const r=document.documentElement;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return cambia();
+  if(!document.startViewTransition){r.classList.add('tema-cambia');cambia();setTimeout(()=>r.classList.remove('tema-cambia'),450);return}
+  const b=desde.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,lejos=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+120,N=120,azar=(a,z)=>a+Math.random()*(z-a);
+  const ondas=[[3,.10],[5,.09],[8,.07],[13,.05],[21,.025]].map(([n,a])=>[n,a,azar(0,6.28),azar(-1.2,1.2)]),gotas=Array.from({length:16},()=>[azar(0,6.28),azar(.16,.9)*lejos,azar(5,17)]);
+  const forma=t=>{const R=lejos*1.4*t**1.6+4,fino=Math.min(1,R/260),p=Array.from({length:N},(_,i)=>{const g=i/N*6.2832,k=R*(1+ondas.reduce((s,[n,a,f,v])=>s+(n>5?a*fino:a)*Math.sin(n*g+f+v*t),0));return [x+Math.cos(g)*k,y+Math.sin(g)*k]});
+    const m=(a,c)=>`${((a[0]+c[0])/2).toFixed(1)} ${((a[1]+c[1])/2).toFixed(1)}`;let d='M'+m(p[N-1],p[0]);p.forEach((q,i)=>d+=`Q${q[0].toFixed(1)} ${q[1].toFixed(1)} ${m(q,p[(i+1)%N])}`);d+='Z';
+    for(const [g,l,q] of gotas){const s=q*Math.max(0,Math.min(1,(R*1.35-l)/(l*.3+30)))+.01,cx=x+Math.cos(g)*l,cy=y+Math.sin(g)*l;d+=`M${(cx-s).toFixed(2)} ${cy.toFixed(2)}a${s.toFixed(2)} ${s.toFixed(2)} 0 1 1 ${(2*s).toFixed(2)} 0a${s.toFixed(2)} ${s.toFixed(2)} 0 1 1 ${(-2*s).toFixed(2)} 0Z`}
+    return `path("${d}")`};
+  r.classList.add('con-tinta');const v=document.startViewTransition(cambia);tinta.va=v;
+  v.ready.then(()=>r.animate({clipPath:Array.from({length:19},(_,i)=>forma(i/18))},{duration:750,pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+  v.finished.finally(()=>{if(tinta.va===v)r.classList.remove('con-tinta')})}
 function hoja(nombre,pinta,alCerrar){document.querySelector('dialog.sus-d[open]')?.close();const d=document.createElement('dialog');d.className='sus-d';d.dataset.noswipe='';d.setAttribute('aria-label',nombre);
   d.innerHTML='<button type="button" class="sus-x" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><section class="pf-sus"></section>';
   // Pulsar fuera cierra; el margen de dentro también es el propio diálogo, así que se mira dónde se empezó y dónde se soltó.
