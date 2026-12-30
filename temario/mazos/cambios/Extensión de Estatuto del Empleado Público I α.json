@@ -31,6 +31,42 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.2",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "El artículo, arriba y no en el enunciado (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 2
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1681075630299624",
+    "2572330186839229"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
+  },
+  {
+   "version": "1.3",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "Normas nuevas: palabra clave en color, NO y SIN en mayúsculas, números en cifra y listas en vertical (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 2
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1681075630299624",
+    "2572330186839229"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }

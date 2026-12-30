@@ -130,7 +130,7 @@ export function elapsedEffectiveDays(lastAt,now,calendar=DEFAULT_CONFIG.week,tim
 export const FSRS_W=[0.212,1.2931,2.3065,8.2956,6.4133,0.8334,3.0194,0.001,1.8722,0.1666,0.796,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542];
 const FW=FSRS_W,F_DECAY=-FW[20],F_FACTOR=Math.pow(.9,1/F_DECAY)-1,G={again:1,hard:2,good:3};
 export const fsrsR=(t,S)=>Math.pow(1+F_FACTOR*Math.max(0,t)/Math.max(.001,S),F_DECAY);
-const fsrsD0=(g,cl=true)=>{const d=FW[4]-Math.exp(FW[5]*(g-1))+1;return cl?clamp(d,1,10):d;};
+export const fsrsD0=(g,cl=true)=>{const d=FW[4]-Math.exp(FW[5]*(g-1))+1;return cl?clamp(d,1,10):d;};
 export function fsrsNextD(D,g){const dd=-FW[6]*(g-3),d=D+dd*(10-D)/9;return clamp(FW[7]*fsrsD0(4,false)+(1-FW[7])*d,1,10);}
 export function fsrsRecallS(S,D,R,g){return S*(1+Math.exp(FW[8])*(11-D)*Math.pow(S,-FW[9])*(Math.exp(FW[10]*(1-R))-1)*(g===2?FW[15]:1));}
 export function fsrsForgetS(S,D,R){return Math.max(.001,Math.min(FW[11]*Math.pow(D,-FW[12])*(Math.pow(S+1,FW[13])-1)*Math.exp(FW[14]*(1-R)),S/Math.exp(FW[17]*FW[18])));}

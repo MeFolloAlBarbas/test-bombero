@@ -47,6 +47,51 @@
    "importantes": [],
    "retiradas": [],
    "sustituidas": {}
+  },
+  {
+   "version": "1.3",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "Menos tarjetas y más completas (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 14
+   },
+   "añadidas": [],
+   "modificadas": [
+    "2676872284013474"
+   ],
+   "importantes": [],
+   "retiradas": [
+    "1450486516832177",
+    "2175618465115935",
+    "2978153915695326"
+   ],
+   "sustituidas": {},
+   "divididas": {}
+  },
+  {
+   "version": "1.4",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "Normas nuevas: palabra clave en color, NO y SIN en mayúsculas, números en cifra y listas en vertical (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 14
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1151426794102136",
+    "2188362645048345",
+    "2240227362538043",
+    "3547825600792176",
+    "4255122985560191",
+    "4323683023616635",
+    "4415759025150998",
+    "4421478670463163"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }

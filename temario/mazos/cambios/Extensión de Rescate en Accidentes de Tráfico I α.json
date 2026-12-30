@@ -85,6 +85,64 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.5",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "Menos tarjetas y más completas (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 15
+   },
+   "añadidas": [],
+   "modificadas": [
+    "3656309623389053"
+   ],
+   "importantes": [],
+   "retiradas": [
+    "1255671550741093",
+    "3737183815423292",
+    "4428674359712628"
+   ],
+   "sustituidas": {},
+   "divididas": {}
+  },
+  {
+   "version": "1.6",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "El artículo, arriba y no en el enunciado (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 15
+   },
+   "añadidas": [],
+   "modificadas": [
+    "241566380717990"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
+  },
+  {
+   "version": "1.7",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "Normas nuevas: palabra clave en color, NO y SIN en mayúsculas, números en cifra y listas en vertical (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 15
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1751800317333081",
+    "2105510617659875",
+    "2176777971031913",
+    "3656309623389053"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }

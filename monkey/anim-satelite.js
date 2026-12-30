@@ -1,0 +1,26 @@
+// Planta satélite de gas natural: el depósito y el camino hasta la red. Manual de Gas natural (tema 22), «plantas satélites».
+import {ease} from './anim-ascenso.js?v=1';
+export const titulo='Planta satélite de gas natural licuado';
+export const pasos=[['Un depósito a modo de termo','2 volúmenes, uno dentro del otro: fuera, {c:acero al carbono}; dentro, acero inoxidable.'],['Vacío entre los dos','Aísla del {c:calor} de fuera el {z:gas natural licuado}, que llega a −160 ºC.'],['Se regasifica','En los evaporadores, el {z:líquido} pasa a {a:gas}. Se turnan: uno trabaja y otro se descongela.'],['Hacia la red','El {a:gas} se recalienta, recibe el {r:odorizante} y sale a la presión de servicio.']];
+const A='#f4d35e',Z='#9fc3e8',C='#eda46a',R='#f08fa8',I='#dfe7e5';
+const foco=(t,L)=>{const a=Math.min(Math.floor(t),2);return L[a]+(L[a+1]-L[a])*ease(t-a);};
+const LIQ='M86 158H108V108H219',GAS='M142 50H240V122H122V164H247';
+const evap=(x,k)=>[0,1,2,3].map(i=>`<path d="M${x+i*11} 104V54" stroke="#6d7c81" stroke-width="7" stroke-dasharray="1.500 2"/><path d="M${x+i*11} 108V50" stroke="#2b3a40" stroke-width="3.400"/><path d="M${x+i*11} 108V50" stroke="url(#sa-g)" stroke-width="3.400" pathLength="1" stroke-dasharray="${k.toFixed(3)} 2"/>`).join('');
+export const dibuja=t=>{const dep=foco(t,[1,1,.55,1]),vac=foco(t,[.25,1,.6,1]),ev=foco(t,[.22,.22,1,1]),red=foco(t,[.22,.22,.22,1]),niv=ease((t-.1)/.75),y0=150-100*niv;
+  const l=ease((t-1.02)/.4),e=ease((t-1.38)/.4),g=ease((t-2.02)/.9),caja=(x,y,w,h,s)=>`<g transform="translate(${x} ${y})"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="4" fill="#1b272b" stroke="#aebbb9" stroke-width="1.400"/>${s}</g>`;
+  // Calor de fuera: llega a la pared exterior y no cruza el vacío
+  const cal=ease((t-.45)/.5)*(t>1?1-ease((t-1)/.3)+ease((t-2.6)/.4):1);
+  return `<svg viewBox="0 0 260 200" role="img" aria-label="${titulo}" font-family="Barlow,sans-serif" font-size="11.500" font-weight="600"><defs><clipPath id="sa-c"><rect x="26" y="37" width="50" height="129" rx="24"/></clipPath><linearGradient id="sa-g" gradientUnits="userSpaceOnUse" x1="0" y1="108" x2="0" y2="50"><stop offset=".3" stop-color="${Z}"/><stop offset=".75" stop-color="${A}"/></linearGradient></defs>
+  <g opacity="${dep.toFixed(2)}"><path d="M20 160V182M82 160V182" stroke="#6d7c81" stroke-width="6"/><rect x="13" y="24" width="76" height="155" rx="36" fill="#05080a" stroke="${C}" stroke-width="5"/>
+  <rect x="18.800" y="29.800" width="64.400" height="143.400" rx="31" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray=".1 5" stroke-linecap="round" opacity="${vac.toFixed(2)}"/>
+  <rect x="24" y="35" width="54" height="133" rx="26" fill="#1a2529"/><g clip-path="url(#sa-c)"><rect x="24" y="${y0.toFixed(1)}" width="54" height="${(170-y0).toFixed(1)}" fill="${Z}"/></g><rect x="24" y="35" width="54" height="133" rx="26" fill="none" stroke="${I}" stroke-width="4"/>
+  <g fill="#13263a" text-anchor="middle" font-size="12" opacity="${ease((niv-.7)/.3).toFixed(2)}"><text x="51" y="104">GNL</text><text x="51" y="119">−160 ºC</text></g>
+  <text x="51" y="14" text-anchor="middle" fill="${C}">Acero al carbono</text><text x="51" y="195" text-anchor="middle" fill="${I}">Acero inoxidable</text><path d="M35 185V160" stroke="${I}" stroke-width="1"/><circle cx="35" cy="160" r="1.800" fill="#13263a"/></g>
+  <g opacity="${vac.toFixed(2)}"><path d="M83.500 70L98 66" stroke="#fff" stroke-width="1"/><circle cx="83.500" cy="70" r="1.700" fill="#fff"/><text x="100" y="69" fill="#fff">Vacío</text></g>
+  ${cal>.02?`<g opacity="${cal.toFixed(2)}" stroke="${C}" stroke-width="1.600" fill="none" stroke-linecap="round" stroke-linejoin="round">${[92,122].map(y=>`<path d="M106 ${y}q-2 -3.500 -4 0t-4 0h-4.500M97 ${y-3.500}l-3.500 3.500l3.500 3.500"/>`).join('')}</g>`:''}
+  <g fill="none" stroke-linejoin="round"><g opacity="${Math.max(ev,.3).toFixed(2)}"><path d="${LIQ}" stroke="#33444b" stroke-width="5"/><path d="${LIQ}" stroke="${Z}" stroke-width="3.400" pathLength="1" stroke-dasharray="${(l*.76).toFixed(3)} 2"/>${evap(142,e)}${evap(186,0)}<path d="M186 104V54M197 104V54M208 104V54M219 104V54" stroke="#fff" stroke-width="8" stroke-dasharray="2 5" opacity="${(.5*e).toFixed(2)}"/></g>
+  <g opacity="${Math.max(red,.3).toFixed(2)}"><path d="${GAS}" stroke="#33444b" stroke-width="5"/>${g>.01?`<path d="${GAS}" stroke="${A}" stroke-width="3.400" pathLength="1" stroke-dasharray="${g.toFixed(3)} 2"/>`:''}<path d="M246 158L254 164L246 170" stroke="${g>.97?A:'#46555a'}" stroke-width="3" stroke-linecap="round"/></g></g>
+  <text x="180" y="38" text-anchor="middle" fill="#fff" opacity="${Math.max(ev,.4).toFixed(2)}">Evaporadores</text>
+  <g opacity="${Math.max(red,.3).toFixed(2)}">${caja(214,122,26,17,`<path d="M-8 0q2.700 -8 5.300 0t5.300 0t5.300 0" fill="none" stroke="${C}" stroke-width="1.800"/>`)}
+  <path d="M140 153V161" stroke="${R}" stroke-width="2"/><path d="M140 140q-7 9 0 12q7 -3 0 -12z" fill="${R}"/><circle cx="140" cy="164" r="4" fill="${R}"/>${caja(212,164,24,18,'<path d="M-7 -5L7 5V-5L-7 5Z" fill="#dfe7e5"/>')}
+  <g text-anchor="middle" fill="#fff"><text x="163" y="137">Recalentador</text><text x="139" y="187" fill="${R}">Odorización</text><text x="214" y="187">Regulación</text><text x="246" y="152" fill="${A}">Red</text></g></g></svg>`;};

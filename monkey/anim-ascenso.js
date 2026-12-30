@@ -1,6 +1,8 @@
 // Cambio de descenso a ascenso (nota de Pedro). Pasos: manual ANETVA, 3.3, y NTP 1.111, figura 8.
 export const titulo='Cambio de descenso a ascenso';
 export const pasos=[['Cuelga del descensor','El círculo marca de dónde cuelga: del {c:descensor}. El anticaídas va en la otra cuerda.'],['Pone el puño arriba','El {a:puño}, con su estribo, va por encima del {c:descensor}, lo más alto posible.'],['Se eleva y mete el ventral','Pisa el estribo: el {c:descensor} pierde tensión y el {z:ventral} entra por encima.'],['Quita el descensor','Ya cuelga del {z:ventral}. Ahora, y no antes, saca el {c:descensor}.']];
+// Lo que sigue corriendo (agua, gas, humo) aunque el paso haya acabado: lo mueve animacion.js, y quien dibuja un flujo lo suma a t y dice en qué pasos se ve (`fluye`, un 1 o un 0 por paso).
+export const flujo={n:0};
 export const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
 export const mez=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
 export const CUERDA=138,DESC=106;

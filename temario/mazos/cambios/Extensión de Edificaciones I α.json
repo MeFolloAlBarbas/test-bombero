@@ -64,6 +64,114 @@
    ],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.4",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "Menos tarjetas y más completas (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 53
+   },
+   "añadidas": [],
+   "modificadas": [
+    "2141023910880711",
+    "222778664672649",
+    "546691739231823"
+   ],
+   "importantes": [],
+   "retiradas": [
+    "1144445422979549",
+    "1571186975059894",
+    "2183408938144148",
+    "2532218631076828",
+    "2706208361607419",
+    "2814334374422796",
+    "2924999382916946",
+    "3090642730042443",
+    "3303008286103896",
+    "3597017390557045",
+    "3828466366592881",
+    "4160106418817974",
+    "4387136154410266",
+    "563052728664104",
+    "718221348543971",
+    "89214141809575"
+   ],
+   "sustituidas": {},
+   "divididas": {}
+  },
+  {
+   "version": "1.5",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "Menos tarjetas y más completas (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 53
+   },
+   "añadidas": [],
+   "modificadas": [
+    "2608645698923263",
+    "3750467075968552"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
+  },
+  {
+   "version": "1.6",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "Normas nuevas: palabra clave en color, NO y SIN en mayúsculas, números en cifra y listas en vertical (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 53
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1021792229098555",
+    "1179158859107855",
+    "1700990310328023",
+    "1932091029958155",
+    "212138161923064",
+    "2281128305839033",
+    "2334088261042191",
+    "2608645698923263",
+    "2653598667375009",
+    "2820801745196697",
+    "3073717802674076",
+    "3162528446070746",
+    "3228620741673567",
+    "358793819703448",
+    "3741535866726064",
+    "3750467075968552",
+    "3973412260839462",
+    "4104757906157567",
+    "4318869476543486",
+    "532272302155567",
+    "692843547926507",
+    "719902412572761",
+    "80514566961155"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
+  },
+  {
+   "version": "1.7",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "Orden: lo general antes que el detalle, y las tablas largas repartidas (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 53
+   },
+   "añadidas": [],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }

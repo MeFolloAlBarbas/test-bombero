@@ -8,7 +8,7 @@ const prep=s=>({s,a:[],bind(...a){return {...this,a}},async all(){return {result
 const env={DB:{prepare:prep,async batch(L){for(const p of L)await p.run();}}};
 // Miércoles 16/12 a las 12:30 en Madrid: abiertas las de 9 a 12. Ayer, martes, completo.
 const AHORA=Date.UTC(2026,11,16,11,30),HOY='2026-12-16',AYER='2026-12-15';
-const Q=id=>({id,t:'ACS',d:'normal',q:'P'+id,o:['a','b','c'],o4:'d',c:id%3,que:'Q'+id,porque:'X'+id,ojo:'O'+id,rec:'R'+id,ta:'T'+id,fallo:['E0','E1','E2'],f:'F'});
+const Q=id=>({id,t:'ACS',d:'normal',q:'P'+id,o:['a','b','c'],o4:'d',c:id%3,que:'Q'+id,porque:'X'+id,ojo:'O'+id,rec:'R'+id,ta:'T'+id,fallo:['E0','E1','E2'],cv:['P'],f:'F'});
 for(let id=1;id<=24;id++)sq.prepare('INSERT INTO preguntas VALUES (?,?)').run(id,JSON.stringify(Q(id)));
 sq.prepare('INSERT INTO plan VALUES (?,?)').run(AYER,JSON.stringify([1,2,3,4,5,6,7,8,9,10,11,12]));
 sq.prepare('INSERT INTO plan VALUES (?,?)').run(HOY,JSON.stringify([13,14,15,16,17,18,19,20,21,22,23,24]));
@@ -28,7 +28,7 @@ async function pide(n,ruta,datos,{ahora=AHORA,est=200,yo='p'+n}={}){const h={aut
 test('/datos: solo las de hoy, sin respuesta ni explicación; las de ayer ya no',async()=>{
   const d=await (await srv.fetch(new Request('https://x/datos'),env,{},()=>AHORA)).json(),por=new Map(d.banco.map(q=>[q.id,q]));
   assert.deepEqual([13,14,15,16].map(id=>por.has(id)),[true,true,true,true]);assert.equal(por.has(17),false,'las 13:00 aún no');
-  for(const id of [13,16])for(const k of ['c','que','porque','ojo','rec','ta','fallo'])assert.equal(k in por.get(id),false,`${id}.${k}`);
+  for(const id of [13,16])for(const k of ['c','que','porque','ojo','rec','ta','fallo','cv'])assert.equal(k in por.get(id),false,`${id}.${k}`);
   assert.equal(por.get(13).q,'P13');assert.equal(por.get(13).o4,'d');assert.equal(por.has(1),false);});
 
 test('responder: solo hoy, con la hora abierta, una vez; devuelve la solución',async()=>{
@@ -37,7 +37,7 @@ test('responder: solo hoy, con la hora abierta, una vez; devuelve la solución',
   await pide(1,'/responder',{dia:HOY,hora:9,o:7},{est:400});
   await pide(1,'/responder',{dia:HOY,hora:30,o:0},{est:400});
   const r=await pide(1,'/responder',{dia:HOY,hora:9,o:1});   // la 13: correcta 1
-  assert.equal(r.e.a,1);assert.equal(r.e.id,13);assert.deepEqual(r.sol,{c:1,que:'Q13',porque:'X13',ojo:'O13',rec:'R13',ta:'T13',fallo:['E0','E1','E2']});
+  assert.equal(r.e.a,1);assert.equal(r.e.id,13);assert.deepEqual(r.sol,{c:1,que:'Q13',porque:'X13',ojo:'O13',rec:'R13',ta:'T13',fallo:['E0','E1','E2'],cv:['P']});
   const otra=await pide(1,'/responder',{dia:HOY,hora:9,o:2});assert.equal(otra.ya,true);assert.equal(otra.e.a,1,'vale la primera');
   const b=await pide(1,'/responder',{dia:HOY,hora:10,o:null});assert.equal(b.e.a,null);
   const g=await pide(1,'');assert.deepEqual(Object.keys(g.e).sort(),['10','9']);assert.equal(g.sol[13].c,1);assert.equal(g.sol[14].c,2);
@@ -99,7 +99,7 @@ test('cuenta nueva: su primer día, las 12 de bienvenida; al siguiente, las de t
   assert.equal(new Set(B).size,12);for(const id of B)sq.prepare('INSERT OR REPLACE INTO preguntas VALUES (?,?)').run(id,JSON.stringify({...Q(id),te:['pág. 1',1],est:[84,14,2,347]}));
   assert.equal('nuevo' in await pide(6,''),false,'sin estreno, nada');
   const {nuevo}=await pide(6,'/estreno',{});assert.equal(nuevo.dia,HOY);assert.deepEqual(nuevo.ids,[...B.slice(0,4),...Array(8).fill(null)],'las cerradas no viajan');
-  assert.equal(nuevo.banco.length,4);for(const q of nuevo.banco)for(const k of ['c','que','porque','ojo','rec','ta','fallo','est'])assert.equal(k in q,false);
+  assert.equal(nuevo.banco.length,4);for(const q of nuevo.banco)for(const k of ['c','que','porque','ojo','rec','ta','fallo','est','cv'])assert.equal(k in q,false);
   assert.deepEqual((await pide(6,'')).nuevo,nuevo,'también en su otro dispositivo');assert.deepEqual((await pide(6,'/estreno',{})).nuevo,nuevo,'repetirlo no cambia nada');
   await pide(6,'/responder',{dia:HOY,hora:9,id:L[0],o:0},{est:409});   // aún con la de todos en pantalla
   await pide(6,'/responder',{dia:HOY,hora:13,o:0},{est:403});
@@ -175,3 +175,22 @@ test('intervención de las 20:00: paso a paso, un fallo la cierra y la solución
   r=await suelta([],false);assert.deepEqual([r.sig.n,r.sig.dib.s,'c' in r.sig,'hecha' in r],[0,'E0',false,false]);
   r=await suelta([0],true);assert.deepEqual([r.hecha.c,r.hecha.dib.s,r.sig.n,r.bien,'e' in r],[1,'E1',1,[false],false]);
   r=await suelta([0,0,2,1],true);assert.deepEqual([r.e.a,r.sol.c,r.sig],[1,0,undefined]);assert.equal((await suelta([1,0,2,1],false)).e.a,0,'recargada al acabar, el resultado');assert.equal(hay(),habia);});
+
+test('/desempate: solo con perfil; las de la semana, con el desempate abierto, y para practicar, las de una semana ya cerrada',async()=>{
+  for(const [m,q] of [['2026-12-07','vieja'],['2026-12-14','nueva']])sq.prepare('INSERT INTO desempate (semana,j) VALUES (?,?)').run(m,JSON.stringify([{q}]));
+  const p=async(prac,t,n=1)=>{const T=Date.UTC(2026,11,...t),r=await srv.fetch(new Request(`https://x/desempate?${prac?'practica=1&':''}yo=p1`,n?{headers:{authorization:'Bearer '+await sesion('u'+n,T)}}:{}),env,{},()=>T),j=await r.json();return r.ok?j.preguntas.map(x=>x.q):r.status;};
+  assert.deepEqual(await p(0,[19,18,59]),[],'sábado 19:59: cerrado');assert.deepEqual(await p(0,[19,19,0]),['nueva'],'sábado 20:00');
+  assert.deepEqual(await p(0,[21,7,59]),['nueva'],'lunes 8:59');assert.deepEqual(await p(0,[21,8,0]),[],'lunes 9:00: cerrado');
+  assert.deepEqual(await p(1,[20,12,0]),['vieja'],'practicar no enseña las de la semana en juego');assert.deepEqual(await p(1,[21,7,0]),['vieja']);assert.deepEqual(await p(1,[21,8,0]),['nueva']);
+  assert.deepEqual(await p(0,[26,19,0]),['nueva'],'sin las de su semana, las últimas que haya');
+  for(const k of [0,1]){assert.ok(await p(k,[19,19,0],0)>=401,'sin sesión');assert.ok(await p(k,[19,19,0],2)>=401,'con la sesión de otra persona');}});
+test('/fotos: cada uno guarda la suya, se piden las de quien haga falta y no caben cosas que no sean una foto pequeña',async()=>{
+  const F='data:image/jpeg;base64,'+'A'.repeat(4000),p=async(n,b,yo='p'+n)=>{const r=await srv.fetch(new Request('https://x/fotos',{method:'POST',headers:{authorization:'Bearer '+await sesion('u'+n,AHORA)},body:JSON.stringify({yo,...b})}),env,{},()=>AHORA);return r.ok?r.json():r.status;};
+  assert.deepEqual(await p(1,{f:F}),{ok:true});assert.deepEqual(await p(2,{pids:['p1','p2','nadie']}),{fotos:{p1:F}});
+  for(const f of ['data:image/svg+xml;base64,AAAA','https://malo/x.png','data:image/png;base64,A) url(x',F+'A'.repeat(3000)])assert.equal(await p(1,{f}),400);
+  assert.equal(await p(2,{f:''},'p1'),403,'con el perfil de otro');assert.equal(await p(2,{de:'p1',f:''}),403,'solo el administrador quita la de otro');assert.equal(await p(2,{de:'p1',f:F}),403);
+  assert.equal(await p(2,{pids:Array(201).fill('x')}),400);assert.deepEqual(await p(1,{f:''}),{ok:true});assert.deepEqual(await p(2,{pids:['p1']}),{fotos:{p1:''}},'quitada, no «no se sabe»: la de antes no vuelve');});
+
+test('víspera y día del Open: sin tirada ni preguntas para todos, pero quien es nuevo tiene las suyas',async()=>{
+  const {BIENVENIDA:B}=await import('../servidor/src/dia.js'),suelta=async ahora=>(await srv.fetch(new Request('https://x/dia/invitado'),env,{},()=>ahora)).json();
+  for(const d of [29,30]){const V=Date.UTC(2027,0,d,11);await pide(1,'/tirada',{},{ahora:V,est:403});const v=await suelta(V);assert.equal(v.nuevo.dia,'2027-01-'+d);assert.equal(v.nuevo.ids[0],B[0]);}});

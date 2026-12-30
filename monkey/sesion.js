@@ -11,11 +11,12 @@
 // base(): la base de datos abierta. reglas: lo que deciden los ajustes (reparto, techo, límite de nuevas); ver REGLAS en main.js.
 // El orden, los intervalos y los contadores no se deciden aquí: están en core.js y planner.js.
 // Pruebas en tests/sesion.test.js, con la base de datos de verdad en memoria.
-import { classifyCard, createOperationId, deferTask, localDayKey, orderTaskQueue, respondidaTrasTarea, tareaCaducada } from './core.js?v=1';
+import { classifyCard, createOperationId, localDayKey, orderTaskQueue, respondidaTrasTarea, tareaCaducada } from './core.js?v=1';
 import { closePriorSessions, createDailySession, getAll, getOne, getTasksForSession, markIntroducedAtomic, pendientesDe, putOne, saveAnswerAtomic } from './storage.js?v=1';
 import { estimateObservedCosts } from './planner.js?v=1';
 import { faltaTexto } from './plataforma.js?v=1';
 import { antesDeLarga, tieneLarga } from './larga.js?v=1';
+import { elegir } from './rondas.js?v=1';
 
 // Con «todas las nuevas» no se crean miles de tareas de golpe: se van añadiendo de tanda en tanda (los contadores muestran todas).
 export const TANDA_NUEVAS = 40;
@@ -121,7 +122,7 @@ export function crearSesion({ cache, base, reglas }) {
   // Nuevas de lo que se estudia sin tarea abierta hoy. Una que sigue siendo nueva con su tarea ya hecha (se deshizo en otro dispositivo) cuenta.
   function nuevasLibres(todas) {
     const mazos = reglas.mazos(), hay = new Set(todas.filter(t => t.status === 'pending' || t.status === 'waiting').map(t => t.cardId));
-    return cache.cards.filter(c => c.phase === 'new' && (!mazos || mazos.has(c.deckId)) && !c.deletedAt && !c.suspended && !c.orphan && !c.conflict && !hay.has(c.id) && dentro(c));
+    return cache.cards.filter(reglas.permite?.() || (() => true)).filter(c => c.phase === 'new' && (!mazos || mazos.has(c.deckId)) && !c.deletedAt && !c.suspended && !c.orphan && !c.conflict && !hay.has(c.id) && dentro(c));
   }
   // Nuevas preparadas que de verdad pueden salir. Las de una tarjeta en la papelera o suspendida no cuentan: al cambiar la demo de versión, las
   // 40 de la vieja ocupaban todo el sitio y no salía ninguna de la nueva (Pedro, 23/12: «no me deja repetir la demo»).
@@ -162,16 +163,16 @@ export function crearSesion({ cache, base, reglas }) {
   // Eliminada, suspendida, sin texto o en espera: se salta, pero si se recupera vuelve a tocar.
   const seSalta = (t, c) => !!(c.deletedAt || c.suspended || faltaTexto(c) || espera(t, c));
 
-  // Las de «Otra vez» ya vencidas van primero, pero nunca dos seguidas si queda otra por ver: repitiendo unas pocas rojas, la azul no salía
-  // (Pedro, 17/12). «tarea» es la que se acaba de responder.
-  const alterna = cola => tarea?.kind === 'short' && cola.find(t => t.kind !== 'short') || cola[0] || null;
+  // Lo respondido hoy en lo que se estudia, en orden: con ello se sabe por dónde va la ronda (rondas.js).
+  const respondidas = (filas, carta) => filas.filter(t => t.completedAt && t.status === 'done' && dentro(t) && carta(t.cardId)).sort((a, b) => a.completedAt - b.completedAt)
+    .map(t => { const c = carta(t.cardId); return { carta: c, nueva: t.kind === 'new', corta: t.kind === 'short', mal: c.lastGrade === 'again' }; });
 
   // Las largas, repartidas entre todas las rojas que tocan (Pedro, 24/12: «así de tan seguido no da tiempo a asimilarlas»). Cuestan más, y por eso se
   // juntaban al principio; y falladas, salían una sí y una no. Con 30 rojas normales y 5 largas, una cada 6. Se recalcula en cada tarjeta, así que las que
   // vuelven a los 15 minutos entran en el reparto. Sin rojas normales, al menos una de otro color en medio. No cambia fechas ni qué toca hoy.
   // van: las que no son largas respondidas hoy desde la última larga.
-  function reparte(cola, van, carta, hoy) {
-    const base = alterna(cola), larga = t => tieneLarga(carta(t.cardId)), roja = t => classifyCard(carta(t.cardId), hoy) === 'learning';
+  function reparte(cola, van, carta, hoy, hechas, ultima) {
+    const alterna = L => L.length ? elegir(L, hechas, { carta, hoy, ultima }) : null, base = alterna(cola), larga = t => tieneLarga(carta(t.cardId)), roja = t => classifyCard(carta(t.cardId), hoy) === 'learning';
     // Una nueva larga espera a que hayan salido las normales que le tocan delante, si queda alguna (Pedro, 25/12: «me están saliendo muchas en las nuevas»).
     if (base?.kind === 'new' && larga(base)) {
       const nuevas = cola.filter(t => t.kind === 'new'), normales = nuevas.filter(t => !larga(t));
@@ -216,9 +217,7 @@ export function crearSesion({ cache, base, reglas }) {
       if (caducada(t)) { await jubila(t); continue; }
       cola.push(t);
     }
-    // «Otra vez» manda esa tarjeta al final también si quedara otra tarea pendiente suya (por ejemplo, de otra sesión).
-    const orden = nota === 'again' ? deferTask(cola, ultimaId) : cola;
-    let toca = vista && cola.find(t => t.cardId === vista) || (nota || tarea?.status === 'done' || !tarea ? reparte(orden, desdeLarga(filas, id => porId.get(id)), id => porId.get(id), hoy) : orden[0] || null);
+    let toca = vista && cola.find(t => t.cardId === vista) || !nota && tarea?.status !== 'done' && cola.find(t => t.id === tarea?.id) || reparte(cola, desdeLarga(filas, id => porId.get(id)), id => porId.get(id), hoy, respondidas(filas, id => porId.get(id)), ultimaId);
     // Vista la vuelta de rojas, las azules que marca el contador salen antes de repetirlas, aunque la lista de hoy se las hubiera dejado (Pedro, 17/12).
     if (!toca && reglas.azules(ambito) > 0) {
       const todas = await leer(); if (fila !== ses) return null;
@@ -250,7 +249,7 @@ export function crearSesion({ cache, base, reglas }) {
 
   // Como Anki: la siguiente sale en el acto mientras se guarda la respuesta. Esto dice cuál será, sin leer ni escribir nada; siguiente() decide
   // después igual que siempre y, si eligiera otra, manda. Si cambia el orden allí, hay que cambiarlo aquí. null = mejor esperar.
-  function prevista(actual) {
+  function prevista(actual, nota = 'good') {
     const filas = alDia(), ahora = Date.now(), hoy = reglas.hoy();
     if (!filas || !tarea || filas.some(t => t.status === 'waiting' && t.dueAt <= ahora)) return null;
     const lleno = reglas.cupoLleno(), porId = new Map(cache.cards.map(c => [c.id, c])), carta = id => porId.get(id);
@@ -262,7 +261,8 @@ export function crearSesion({ cache, base, reglas }) {
       if (seSalta(t, c) || tareaCaducada(c, t, ahora, hoy)) continue;
       cola.push(t);
     }
-    const t = reparte(cola, tieneLarga(actual) ? 0 : desdeLarga(filas, carta) + 1, carta, hoy);
+    const t = reparte(cola, tieneLarga(actual) ? 0 : desdeLarga(filas, carta) + 1, carta, hoy,
+      [...respondidas(filas, carta), { carta: actual, nueva: tarea.kind === 'new', corta: tarea.kind === 'short', mal: nota === 'again' }], actual.id);
     return t && enMemoria(t.cardId);
   }
 
@@ -358,7 +358,8 @@ export function crearSesion({ cache, base, reglas }) {
   async function mudar(carta, { primera = false } = {}) {
     const todas = await getTasksForSession(base(), `${reglas.hoy()}:__global__`), suyas = todas.filter(t => t.cardId === carta.id && (t.status === 'pending' || t.status === 'waiting'));
     const order = primera ? todas.reduce((n, t) => Math.min(n, t.order ?? 0), 0) - 1 : trasLaUltima(todas);
-    for (const t of suyas) { t.deckId = carta.deckId; t.order = order; }
+    for (const t of suyas) { t.deckId = carta.deckId; t.order = order; t.alFinal = !primera; }
+    tarea = null;
     await escribe(suyas);
   }
   // Cambios llegados de otro dispositivo (Set de ids): lo ya respondido allí sale de la lista; lo que vence entra.

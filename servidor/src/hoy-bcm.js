@@ -20,7 +20,9 @@ async function planDe(env, fecha, ahora) {
   const ya = await lee(); if (ya) return ya;
   const { porTema } = await porTemaDe(env, fecha, ahora), usadas = new Set(BIENVENIDA_BCM.concat(...Object.values(TEMA_BCM)));
   for (const p of (await db.prepare('SELECT ids FROM bcm_plan').all()).results) for (const id of JSON.parse(p.ids)) usadas.add(id);
-  const ids = Object.keys(PESOS).map(t => [Math.random() ** (1 / PESOS[t]), porTema.get(t).filter(id => !usadas.has(id))]).filter(([, L]) => L.length)
+  // De cada tema, antes las que llevan sus palabras clave marcadas (cv), mientras queden. shortcut: recorre el banco, una vez al día.
+  const cv = new Set((await db.prepare("SELECT id FROM preguntas WHERE id > 900000 AND json_extract(j, '$.cv') IS NOT NULL").all()).results.map(x => x.id)), antes = L => { const m = L.filter(id => cv.has(id)); return m.length ? m : L; };
+  const ids = Object.keys(PESOS).map(t => [Math.random() ** (1 / PESOS[t]), antes(porTema.get(t).filter(id => !usadas.has(id)))]).filter(([, L]) => L.length)
     .sort((p, q) => q[0] - p[0]).slice(0, 12).map(([, L]) => L[Math.floor(Math.random() * L.length)]);
   if (ids.length < 12) return null;
   await db.prepare('INSERT INTO bcm_plan (fecha, ids) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(fecha, JSON.stringify(ids)).run();

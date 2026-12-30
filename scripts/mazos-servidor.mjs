@@ -2,7 +2,7 @@
 // Uso: node scripts/mazos-servidor.mjs <carpeta con los .apkg> [destino]   Salen todos los de temario/mazos/indice.json y los de la Comunidad de Madrid (indice-bcm.json, con opo: 'bcm').
 // Usa el importador de Monkey: cada tarjeta sale con el mismo id y el mismo texto que al importar el archivo a mano.
 import fs from 'node:fs';import path from 'node:path';import {createHash} from 'node:crypto';
-import {analyzeAnkiFile} from '../monkey/anki-import.js';import {exportApkg} from '../monkey/anki-export.js';import {huella,compacta,CONTENIDO} from '../monkey/plataforma.js';
+import {analyzeAnkiFile} from '../monkey/anki-import.js';import {exportApkg} from '../monkey/anki-export.js';import {huella,compacta,CONTENIDO} from '../monkey/plataforma.js';import {APARTADAS} from '../monkey/apartadas.js';import {ordenDeBases} from '../monkey/arbol.js';import {esNuevo} from '../monkey/abiertos.js';
 const raiz=new URL('..',import.meta.url),lee=f=>JSON.parse(fs.readFileSync(new URL(f,raiz),'utf8')),POR_BLOQUE=20;
 export async function generar(origen,destino,{indice=['indice','indice-bcm'].filter(f=>fs.existsSync(new URL(`temario/mazos/${f}.json`,raiz))).flatMap(f=>{const x=lee(`temario/mazos/${f}.json`);return x.mazos||x;}),elegidos=indice.map(m=>m.nombre.replace(/\.apkg$/,'')),cambios=f=>f?lee('temario/mazos/'+f.split('/').map(encodeURIComponent).join('/')).versiones:[],demo:demo_=fs.existsSync(new URL('temario/mazos/demo.json',raiz))?lee('temario/mazos/demo.json'):null,demoBcm=null}={}){
   fs.rmSync(destino,{recursive:true,force:true});fs.mkdirSync(path.join(destino,'m'),{recursive:true});const salen=[],oficiales=[],todas=new Map(),pide=new Set([...demo_?.ids||[],...demoBcm?.ids||[]].map(String)),enlaces=c=>(c.frontHtml+c.backHtml+c.css).match(/monkey-media:[^"')\s>]+/g)||[];
@@ -42,7 +42,9 @@ export async function generar(origen,destino,{indice=['indice','indice-bcm'].fil
       cartas.push({...resto,h:await huella(t)});const b=Math.floor(i/POR_BLOQUE);donde[c.sourceCardId]=b;(bloques[b]??={})[c.sourceCardId]={...t,m:[...usa].map(u=>medios.get(u))};}
     const L={mazos:a.decks,plantillas:a.templates,notas:compacta(a.notes.map(({fields,...n})=>n)),cartas:compacta(cartas),retiradas:[...new Set(cambios(ficha.cambios).flatMap(v=>v.retiradas))].filter(id=>!donde.hasOwnProperty(id))};
     L.huella=createHash('sha256').update(JSON.stringify(L)).digest('hex').slice(0,16);
-    pon(`${a.sourceKey}/lista.json`,L);pon(`${a.sourceKey}/bloques.json`,donde);bloques.forEach((b,i)=>pon(`${a.sourceKey}/b${i}.json`,b));
-    return {sk:a.sourceKey,nombre,mazo:ficha.mazo,tipo:ficha.tipo,version:ficha.version,huella:L.huella,n:a.cards.length,...(ficha.opo&&{opo:ficha.opo})};}}
+    pon(`${a.sourceKey}/lista.json`,L);// En el orden en que salen las nuevas (getNewQueues, en planner.js), sin las apartadas: el servidor las entrega así. p, o y nuevo (su sitio en las bases, cuántas salen y si es de los manuales de 2026): para abiertos.js.
+    const orden=a.cards.filter(c=>!APARTADAS.has(c.sourceCardId)).sort((x,y)=>(x.sourceOrder??0)-(y.sourceOrder??0)||String(x.id).localeCompare(String(y.id)));
+    pon(`${a.sourceKey}/bloques.json`,donde);pon(`${a.sourceKey}/orden.json`,orden.map(c=>c.sourceCardId));bloques.forEach((b,i)=>pon(`${a.sourceKey}/b${i}.json`,b));
+    return {sk:a.sourceKey,nombre,mazo:ficha.mazo,tipo:ficha.tipo,version:ficha.version,huella:L.huella,n:a.cards.length,p:ordenDeBases([ficha])['#'+ficha.id],o:orden.length,...(esNuevo(ficha.id)&&{nuevo:true}),...(ficha.opo&&{opo:ficha.opo})};}}
 if(process.argv[1]&&import.meta.url===new URL('file://'+path.resolve(process.argv[1])).href){const A=process.argv.slice(2),bcm=A[0]==='--bcm'&&!!A.shift(),[de,a='servidor/publico']=A;   // --bcm: solo los de la Comunidad, para comprobarlos
   for(const m of await generar(de,a,{demoBcm:lee('temario/mazos/demo-bcm.json'),...(bcm&&{indice:lee('temario/mazos/indice-bcm.json').mazos,demo:null})}))console.log(`${m.nombre} ${m.version}: ${m.n} tarjetas, huella ${m.huella}`);}

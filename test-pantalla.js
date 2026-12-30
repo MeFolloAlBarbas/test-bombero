@@ -113,10 +113,10 @@ export function crear(h){
   // Psicotécnico: el examen arriba y, debajo, cada tipo para practicarlo de diez en diez con su explicación.
   function portadaPsi(){const demo=!h.acceso();vista='portada';h.lateral('psi');ap=M.sim?'sim':'tema';const r=M[ap],antes=[...M.d?.antes||[]].reverse();
     const examen=r?medias(r)+(r.demo?pago(true):''):`<section class="tt-hr"><div>${ultima(antes)}</div><div class="tt-co"><button type="button" class="btn${demo?' tt-ce1" data-paga>'+CA:'" id="ttEm">'}Empezar</button></div></section>${demo?pago(false):''}${antes.length>1?linea(antes):''}`,
-      tipos=`<h3 class="tt-h tt-exh">${demo?'Prueba 5 de cada tipo':'Practicar por tipos'}${pct(TEMAS)===null?'':'<span>Tus aciertos</span>'}</h3><ul class="ps-l">${TEMAS.map(t=>{const p=pct([t]);return `<li><button type="button" data-ti="${t}">${t}<span>${p===null?'':p+' %'}</span>${CH}</button></li>`}).join('')}</ul>`;
+      tipos=`${demo?'<section class="tt-hr"><div><h3 class="tt-no">10 ejercicios de prueba</h3><p class="tt-su">Dos de cada tipo, con su solución</p></div><div class="tt-co"><button type="button" class="btn" id="ttPrueba">Probar demo</button></div></section>':''}<h3 class="tt-h tt-exh">${demo?'O un solo tipo':'Practicar por tipos'}${pct(TEMAS)===null?'':'<span>Tus aciertos</span>'}</h3><ul class="ps-l">${TEMAS.map(t=>{const p=pct([t]);return `<li><button type="button" data-ti="${t}">${t}<span>${p===null?'':p+' %'}</span>${CH}</button></li>`}).join('')}</ul>`;
     raiz(`<h2 class="sr">Psicotécnico</h2>${alumno()}${seg('psi')}${demo&&!r?tipos+examen:examen+tipos}`);   // sin acceso, primero lo que se puede probar
     conPago();dejaAlu();if(M.d)gira=false;$$('[data-ap]').forEach(b=>b.onclick=()=>cambia(b.dataset.ap));const al=$('#ttAl');if(al)al.onclick=()=>{M.que=!M.que;guarda();gira=false;const y=scrollY;portadaPsi();scrollTo(0,y);$('#ttAl').focus({preventScroll:true})};
-    const e=$('#ttEm');if(e)e.onclick=()=>empieza(e,true);$$('[data-ti]').forEach(b=>b.onclick=()=>empieza(b,false,[b.dataset.ti]));if(r)conMedias(r)}
+    const e=$('#ttEm'),pr=$('#ttPrueba');if(e)e.onclick=()=>empieza(e,true);if(pr)pr.onclick=()=>empieza(pr,false,TEMAS);$$('[data-ti]').forEach(b=>b.onclick=()=>empieza(b,false,[b.dataset.ti]));if(r)conMedias(r)}
   function conMedias(r){$('#ttSigue').onclick=()=>abre(r);const d=$('#ttTira');d.onclick=()=>{if(!d.dataset.s){d.dataset.s=1;d.textContent='¿Descartar?';return}delete M[ap];guarda();portada()}}
   function portada(){if(PS)return portadaPsi();const demo=!h.acceso();vista='portada';h.lateral(ap);delete M.demo;const sim=ap==='sim',rap=ap==='rap',r=M[ap],antes=[...M.d?.antes||[]].reverse();if(MO===1&&!flojos(datos(),BLOQUES))MO=0;
     raiz(`<h2 class="sr">Test</h2>${alumno()}${seg(ap)}`+
@@ -131,7 +131,7 @@ export function crear(h){
     const aj=solo?{modo:'practica',n:10}:{...M.aj},temas=sim?[]:solo||elegidos(),demo=!h.acceso();
     try{const r=await h.api(demo?'/demo':'/empezar',demo?{tipo:'tema',temas}:sim?{tipo:'sim'}:{tipo:'tema',temas,n:aj.n});
       const x=Tanda.nueva(r,{tipo:sim?'sim':'tema',modo:sim?'simulacro':aj.modo,temas,demo,baraja,segundos:sim&&MINUTOS*60});
-      M[x.tipo]=x;SEL.clear();MO=0;VE=null;ELI=false;guarda();if(aqui())abre(x)}
+      M[x.tipo]=x;SEL.clear();MO=0;VE=null;ELI=false;guarda();if(aqui())abre(x);if(r.repasa)h.aviso('Esta semana ya has visto 1.000 preguntas nuevas. Toca repasar: en unos días vuelven a salir nuevas.')}
     catch(e){h.aviso(e.message);b.disabled=false}ocup=false}
 
   // ----- Rápidas: se responde, se ve la buena y pasa sola. Cada una sale una vez: la fallada se apunta y sale al acabar, en «Para repasar» (Pedro, 23/12). No se guardan a medias.
@@ -151,7 +151,7 @@ export function crear(h){
   function sigue(){clearTimeout(RP?.t);if(!RP||vista!=='rap'||RP.ya===null)return;RP.cola.shift();otra()}
   function apunta(){if(!RP||RP.demo||RP.enviada||!Object.keys(RP.v).length)return;RP.enviada=true;envia({v:RP.v})}
   function dejaRap(){apunta();clearTimeout(RP.t);RP=null;deja();portada();scrollTo(0,0)}
-  function finRap(){apunta();vista='fin';const demo=RP.demo,n=RP.qs.length,b=bien(),mal=RP.qs.filter(q=>RP.v[q.id]===0);
+  function finRap(){apunta();vista='fin';const demo=RP.demo,n=RP.qs.length,b=bien(),mal=RP.qs.filter(q=>RP.v[q.id]===0);if(demo)h.probada?.(false);
     raiz(`<button type="button" class="tt-vu" id="ttVolver">${IZ}Volver a Test</button><section class="tt-hr"><div>${cifra(String(b),true)}<p class="tt-su">de ${n} acertadas</p></div><div class="tt-co"><button type="button" class="btn" id="ttEm">${demo?'Repetir':'Otras '+n}</button></div></section>${demo?pago(true):''}
       ${mal.length?`<h3 class="tt-h">Para repasar</h3><ul class="tt-rl">${mal.map(q=>`<li><span>${esc(q.q)}</span><b>${esc(q.o[q.c])}</b></li>`).join('')}</ul>`:''}`);document.body.classList.remove('tt-r');scrollTo(0,0);
     $('#ttVolver').onclick=()=>{RP=null;portada();scrollTo(0,0)};$('#ttEm').onclick=e=>rapidas(e.currentTarget);conPago()}
@@ -169,8 +169,10 @@ export function crear(h){
   function pideEntrega(b,antes=()=>{}){b.onclick=()=>{const f=R.qs.length-contestadas(R);if(f&&!b.dataset.s){b.dataset.s=1;b.textContent=`${f===1?'Queda 1':'Quedan '+f} sin responder. ¿${acaba()}?`;b.classList.remove('sec');b.classList.add('ask');return}antes();entrega()}}
   // Psicotécnico: el dibujo a todo lo ancho; las opciones cortas, en una fila; y debajo, qué falla, la solución dibujada y el truco.
   const psiDib=q=>(q.intro?`<p class="ps-in">${esc(q.intro)}</p>`:'')+(q.img?`<div class="ps-f">${q.img}</div>`:''),psiFila=q=>PS&&q.o.every(o=>o.length<7)?' ps-4':'';
-  const psiExp=(q,a)=>`<div class="ps-x">${a!==null&&a!==q.c?`<p><b>${esc(q.o[a].replace(/\.$/,''))}:</b> ${esc(q.fallo[a])}</p>`:''}<p>${esc(q.porque)}</p><div class="ps-f">${q.sol}</div><p class="ps-p">${esc(q.pie)}</p></div>
+  const psiExp=(q,a)=>`<div class="ps-x">${a!==null&&a!==q.c?`<p><b>${esc(q.o[a].replace(/\.$/,''))}:</b> ${esc(q.fallo[a])}</p>`:''}<p>${esc(q.porque)}</p><div class="ps-f" data-mueve="${q.id}">${q.sol}</div><p class="ps-p">${esc(q.pie)}</p></div>
     <details class="ps-x ps-t" open><summary>Truco para ir más rápido</summary><ol>${TRUCO[q.psi].map((t,i)=>`<li>${t}${q.ej[i]?` <b>(${esc(q.ej[i])})</b>`:''}${t.endsWith('?')&&!q.ej[i]?'':'.'}</li>`).join('')}</ol></details>`;
+  // La solución, en movimiento. Si no llega o no se entiende el dibujo, se queda el plano.
+  const mueve=q=>{const c=q&&$(`[data-mueve="${q.id}"]`);if(c)(q.t==='Cubos'?import('./cubo3d.js?v=1'):import('./psico-mueve.js?v=1')).then(m=>{if(c.isConnected)m.monta(c,q)}).catch(()=>{})};
   // Lo importante (Pedro, 25/12): las claves acertadas del tema de la pregunta o, sin tema, de toda la tanda. antes: lo que había sin la que se acaba de acertar.
   const gana=t=>R.qs.filter((q,i)=>q.cl&&R.a[i]===q.c&&(!t||q.t===t)).length;
   function avance(t,antes){const L=R.av?Object.entries(R.av).filter(([k])=>!t||k===t):[],n=L.reduce((s,x)=>s+x[1][1],0),v=L.reduce((s,x)=>s+x[1][0],0)+gana(t);
@@ -179,17 +181,17 @@ export function crear(h){
   const conMia=(q,a)=>q.votos&&a!=null?q.votos.map((n,o)=>n+(o===a?1:0)):q.votos;
   function dificil(q,a){const V=conMia(q,a);if(!V)return '';const p=100-Math.round(V[q.c]*100/V.reduce((s,n)=>s+n,0));return p<50?'':`<p class="tt-df">${a===q.c?`La has acertado y falla el ${p} %`:`Es de las que más se fallan: ${p} %`}</p>`}
   const votos=(q,a)=>q.votos&&h.votos?.($$('.tt-op .op'),conMia(q,a));
-  function pregunta(quieta,nueva){const i=R.i,q=R.qs[i],n=R.qs.length,pr=R.modo==='practica',a=R.a[i],ya=pr&&a!==null,ult=i===n-1,hechas=contestadas(R);if(!R.vis.includes(i))R.vis.push(i);guarda();const y=scrollY;
+  function pregunta(quieta,nueva){const i=R.i,q=R.qs[i],n=R.qs.length,pr=R.modo==='practica',a=R.a[i],ya=pr&&a!==null,enc=ya&&!PS,ult=i===n-1,hechas=contestadas(R);if(!R.vis.includes(i))R.vis.push(i);guarda();const y=scrollY;
     raiz(`<div class="tt-q"><div class="tt-rt"><button type="button" id="ttX" aria-label="Salir">${X}</button><b aria-label="Pregunta ${i+1} de ${n}">${i+1} <span>/ ${n}</span></b>${R.tipo==='sim'?`<div><time id="ttRj" role="timer" aria-label="Tiempo que queda">${reloj(queda(R))}</time><button type="button" id="ttPa" aria-label="Pausa">${PA}</button></div>`:'<span></span>'}</div><div class="tt-rp" aria-hidden="true"><i style="transform:scaleX(${hechas/n})"></i></div>
-    <div class="tt-en"><p class="enun">${esc(q.q)}${h.nota(q)}</p>${pr?'':`<button type="button" class="tt-du" id="ttDu" aria-pressed="${R.dud.includes(i)}" aria-label="Dudosa">${FL}</button>`}</div>${PS?psiDib(q):h.img(q)}
-    <div class="tt-op${psiFila(q)}" id="ttOp">${R.ord[i].map((o,k)=>{const c=`t${q.id}-${o}`,b=`<button type="button" class="op${ya?' rv'+(o===q.c?' okc':o===a?' koc':''):a===o?' sel':''}${!ya&&h.tachada(c)?' des':''}" data-o="${o}" ${ya?'disabled':`aria-pressed="${a===o}"`}><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}${ya&&o===a&&!PS?h.tuError(q,o):''}</span></button>`;return ya||PS?`<div class="opx">${b}</div>`:h.desc(c,q.o[o],b,L[k])}).join('')}</div>${ya?`${dificil(q,a)}<div id="ttEx">${PS?psiExp(q,a):h.explCorta(q,a)}</div>${avance(q.t,nueva&&q.cl&&a===q.c?R.av?.[q.t]?.[0]+gana(q.t)-1:undefined)}`:''}
+    <div class="tt-en"><p class="enun${enc?' breve':''}">${enc?h.claves(q):esc(q.q)}${h.nota(q)}</p>${pr?'':`<button type="button" class="tt-du" id="ttDu" aria-pressed="${R.dud.includes(i)}" aria-label="Dudosa">${FL}</button>`}</div>${PS?psiDib(q):h.img(q)}
+    <div class="tt-op${psiFila(q)}${enc?' breve':''}" id="ttOp">${R.ord[i].map((o,k)=>{if(enc&&o!==q.c&&o!==a)return '';const c=`t${q.id}-${o}`,b=`<button type="button" class="op${ya?' rv'+(o===q.c?' okc':o===a?' koc':''):a===o?' sel':''}${!ya&&h.tachada(c)?' des':''}" data-o="${o}" ${ya?'disabled':`aria-pressed="${a===o}"`}><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}${ya&&o===a&&!PS?h.tuError(q,o):''}</span></button>`;return ya||PS?`<div class="opx">${b}</div>`:h.desc(c,q.o[o],b,L[k])}).join('')}</div>${ya?`${dificil(q,a)}<div id="ttEx">${PS?psiExp(q,a):h.explCorta(q,a,false,true)}</div>${avance(q.t,nueva&&q.cl&&a===q.c?R.av?.[q.t]?.[0]+gana(q.t)-1:undefined)}`:''}
     <div class="tt-rn${ult?' fin':''}"><button type="button" id="ttAn" aria-label="Anterior" ${i?'':'disabled'}>${IZ}<span>Anterior</span></button><button type="button" class="ma" id="ttMa">${MP}${pr?'Preguntas':`${hechas} de ${n}`}</button><button type="button" id="ttSi" class="sg${ult||a!==null?' si':''}" ${ult?'':'aria-label="Siguiente"'}>${ult?acaba():`<span>Siguiente</span>${DE}`}</button></div></div>
-    <aside class="tt-pl${quieta?' ya':''}" aria-label="Preguntas">${hoja()}${cuenta()}<button type="button" class="btn${ult||hechas===n?'':' sec'}" id="ttFin">${acaba()}</button></aside>`,'re'+(nueva?' nu':''));if(ya)votos(q,a);
+    <aside class="tt-pl${quieta?' ya':''}" aria-label="Preguntas">${hoja()}${cuenta()}<button type="button" class="btn${ult||hechas===n?'':' sec'}" id="ttFin">${acaba()}</button></aside>`,'re'+(nueva?' nu':''));if(ya){votos(q,a);mueve(PS&&q)}
     scrollTo(0,quieta?y:0);
     $$('#ttOp .op').forEach(b=>b.onclick=()=>responde(+b.dataset.o));$$('.tt-hj button').forEach(b=>b.onclick=()=>ir(+b.dataset.i));pideEntrega($('#ttFin'));
     const d=$('#ttDu');if(d)d.onclick=()=>{Tanda.duda(R);pregunta(true);$('#ttDu').focus({preventScroll:true})};
     $('#ttX').onclick=salir;const pa=$('#ttPa');if(pa)pa.onclick=pausa;$('#ttAn').onclick=()=>ir(i-1);$('#ttMa').onclick=mapa;$('#ttSi').onclick=()=>!ult?ir(i+1):hechas===n?entrega():mapa()}
-  function responde(o){if(!Tanda.responde(R,o))return;if(R.modo==='practica'&&o===R.qs[R.i].c)h.vibra?.(15);pregunta(true,true);$(`#ttOp [data-o="${o}"]:not(:disabled)`)?.focus({preventScroll:true})}
+  function responde(o){if(!Tanda.responde(R,o))return;if(R.modo==='practica'&&o===R.qs[R.i].c)h.vibra?.(15);const p=()=>pregunta(true,true);R.modo==='practica'&&!PS?h.deslizar(p):p();$(`#ttOp [data-o="${o}"]:not(:disabled)`)?.focus({preventScroll:true})}
   function ir(i){if(Tanda.ve(R,i))pregunta()}
   function mapa(){const fin=vista==='fin',d=ventana(hoja()+(fin?'':`<button type="button" class="btn${contestadas(R)<R.qs.length?' sec':''}">${acaba()}</button>`),'Preguntas');d.querySelectorAll('.tt-hj button').forEach(b=>b.onclick=()=>{d.close();fin?mira(+b.dataset.i):ir(+b.dataset.i)});d.querySelector('[aria-current]').scrollIntoView({block:'center'});if(!fin)pideEntrega(d.querySelector('.btn'),()=>d.close())}
   // En pausa no se ve la pregunta: el tiempo parado no sirve para pensarla.
@@ -204,7 +206,7 @@ export function crear(h){
   app.addEventListener('touchend',e=>{if(!t0||vista==='portada'||RP)return;const t=e.changedTouches[0],x=t.clientX-t0.clientX;if(Math.abs(x)>70&&Math.abs(t.clientY-t0.clientY)<45)pasa(x<0?1:-1)},{passive:true});
 
   // ----- Resultado
-  function entrega(){const r=R;document.querySelectorAll('dialog.tt-d').forEach(d=>d.close());crono.para();delete M[r.tipo];r.demo?guarda():envia({id:r.id,a:r.a});vista='fin';r.i=Tanda.repaso(r)[0];resultado();scrollTo(0,0);if(r.demo)h.duelo?.()?.demo(r.qs.map(q=>q.id),r.a).then(()=>{if(vista==='fin'&&R===r&&aqui()){const y=scrollY;resultado();scrollTo(0,y)}})}   // en la demo, el duelo sale en el propio resultado (Pedro, 24/12)
+  function entrega(){const r=R;document.querySelectorAll('dialog.tt-d').forEach(d=>d.close());crono.para();delete M[r.tipo];r.demo?guarda():envia({id:r.id,a:r.a});vista='fin';r.i=Tanda.repaso(r)[0];if(r.demo)h.probada?.(r.qs.some((q,i)=>r.a[i]!=null&&r.a[i]!==q.c));resultado();scrollTo(0,0);if(r.demo)h.duelo?.()?.demo(r.qs.map(q=>q.id),r.a).then(()=>{if(vista==='fin'&&R===r&&aqui()){const y=scrollY;resultado();scrollTo(0,y)}})}   // en la demo, el duelo sale en el propio resultado (Pedro, 24/12)
   // Los puntos llegan cuando el servidor ha corregido la tanda. Lo que no llega espera en la cola (cola.js).
   const cola=crearCola({ver:()=>M.envios,guarda,envia:x=>x.v?h.api('/rapidas/vistas',x):h.api('/acabar',x),hecho(x,p){if(x.v)return;const mia=R?.id===x.id&&vista==='fin'&&aqui();
     if(mia&&p.cerrados?.length){R.cerrados=p.cerrados;$('.tt-tri').insertAdjacentHTML('afterend',duCerrados(R))}h.duelo?.()?.trae(true);h.premia(x.id,[p.dia,p.puntuan,p.respondidas],mia?$('.tt-nt>b'):null,p)}});
@@ -224,7 +226,7 @@ export function crear(h){
       <div class="tt-rn"><button type="button" id="ttAn" aria-label="${mal?'Fallo anterior':'Anterior'}" ${vecina(-1)===undefined?'disabled':''}>${IZ}<span>Anterior</span></button><button type="button" class="ma" id="ttMa">${MP}Preguntas</button><button type="button" class="sg si" id="ttSi" aria-label="${mal?'Fallo siguiente':'Siguiente'}" ${vecina(1)===undefined?'disabled':''}><span>Siguiente</span>${DE}</button></div></div>
     <aside class="tt-pl" aria-label="Preguntas">${hoja()}</aside></div>
     <h3 class="tt-h">Por temas</h3><section class="tt-pn">${B.map(([g,a,b,t])=>`<details class="tt-rg" data-g="${g}" ${B.length===1||abiertos.includes(g)?'open':''}><summary>${fila(g,a,b)}${CH}</summary><ul>${t.map(y=>`<li>${fila(...y)}</li>`).join('')}</ul></details>`).join('')}</section>`);
-    votos(q,a);$('#ttAn').onclick=()=>salta(-1);$('#ttSi').onclick=()=>salta(1);$('#ttMa').onclick=mapa;$$('.tt-pl .tt-hj button').forEach(b=>b.onclick=()=>mira(+b.dataset.i));
+    votos(q,a);mueve(PS&&q);$('#ttAn').onclick=()=>salta(-1);$('#ttSi').onclick=()=>salta(1);$('#ttMa').onclick=mapa;$$('.tt-pl .tt-hj button').forEach(b=>b.onclick=()=>mira(+b.dataset.i));
     $('#ttVolver').onclick=()=>{ap=r.tipo;R=null;portada();scrollTo(0,0)};conPago()}
 
   const duCerrados=r=>r.cerrados?.length?`<p class="du-k" role="status"><b>${r.cerrados.length===1?'Has cerrado un fallo anterior':`Has cerrado ${r.cerrados.length} fallos anteriores`}</b>${r.cerrados.filter(Boolean).map(esc).join(' · ')}</p>`:'';

@@ -1,7 +1,7 @@
 // Pestaña Test: reglas (test-reglas.js), servidor (servidor/src/test.js, con SQLite real y Firebase simulado) y sus puntos para la carta.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';
 import '../progreso.js';import '../cartas.js';
-import srv from '../servidor/src/index.js';import {TOPE,TOPE_RAP,TEXTO_LIMITE} from '../servidor/src/test.js';import {TEMA,RAP} from '../servidor/src/demo.js';
+import srv from '../servidor/src/index.js';import {TOPE,TOPE_RAP,TEXTO_LIMITE,NUEVAS_SEMANA} from '../servidor/src/test.js';import {TEMA,RAP} from '../servidor/src/demo.js';
 import {EXAMENES,BLOQUES,TEMAS,EN_ESPERA,CUANTAS,temaDe,reservada,cola,elegir,corregir,puntua,flojos,duelo,duResponde,duTanda} from '../test-reglas.js';
 
 test('el reparto suma 90 y lleva todos los temas del banco',()=>{
@@ -48,6 +48,16 @@ test('niveles: como mucho un detalle de cada diez, nunca seguidos, y la tanda em
   // Sin nuevas importantes: las de detalle van alternadas con las falladas, y las acertadas al final.
   const L=porTema.get('ACS'),vistas=Object.fromEntries(L.filter(id=>!d(id)).map((id,i)=>[id,[i<5?0:1,3,i<5?0:3]])),r=elegir({tipo:'tema',temas:['ACS'],n:20,porTema,nivel,vistas});assert.equal(r.filter(d).length,15);assert.equal(r.filter(id=>vistas[id]?.[0]===0).length,5);
   assert.equal(elegir({tipo:'tema',temas:['ACS'],n:20,porTema:new Map([['ACS',L.filter(d)]]),nivel}).length,20,'solo quedan detalles');
+});
+test('el mismo dato preguntado de otra manera: al acabarse las nuevas del tema y antes que ninguna repetida (Pedro, 30/12/2026)',()=>{
+  const ids=Array.from({length:40},(_,i)=>i+1),porTema=new Map(TEMAS.map((t,i)=>[t,t==='ACS'?ids:Array.from({length:60},(_,k)=>1000+i*100+k)])),nivel=new Map([...ids.filter(id=>id>30).map(id=>[id,'otra']),[29,'detalle'],[30,'detalle']]);
+  const da=(vistas,n=10,x={})=>elegir({tipo:'tema',temas:['ACS'],n,porTema,nivel,vistas,...x}),visto=(...L)=>Object.fromEntries(L.flat().map((id,i)=>[id,[i%2,3,0]])),de=(a,b)=>ids.slice(a,b);
+  for(let k=0;k<30;k++){
+    assert.ok(da(visto(de(0,18))).every(id=>id<=30),'mientras queden nuevas, ninguna');
+    const r=da(visto(de(0,25)));assert.deepEqual(de(25,30).filter(id=>!r.includes(id)),[],'primero, las 5 nuevas que quedan, también las de detalle');assert.equal(r.filter(id=>id>30).length,5,'y se completa con otras, no con falladas');
+    assert.equal(da(visto(de(0,30))).filter(id=>id>30).length,10);assert.ok(da(visto(ids)).length===10,'acabadas también esas, se repasa todo');
+    assert.ok(elegir({tipo:'sim',porTema,nivel}).every(id=>nivel.get(id)!=='otra'),'en un simulacro, tampoco mientras haya nuevas');
+    assert.ok(da({},10,{repaso:[31]}).every(id=>id<=30));}
 });
 test('nota como en el examen y descanso de tres semanas para volver a puntuar',()=>{
   assert.deepEqual(corregir([0,1,null,0],[0,0,0,0]),{ok:2,ko:1,bl:1,nota:4.17});assert.equal(corregir([1,1,1],[0,0,0]).nota,0,'nunca baja de cero');
@@ -101,6 +111,15 @@ test('servidor: el simulacro lleva el reparto y queda en las notas; tope diario 
   await pide(1,'/acabar',{id:r.id,a:r.preguntas.map((q,i)=>i<60?q.c:i<80?(q.c+1)%3:null)});assert.deepEqual((await pide(1,'')).antes,[{dia:'2026-12-18',n:90,ok:60,ko:20}]);
   for(const x of [{tipo:'tema',temas:[],n:10},{tipo:'tema',temas:['Inventado'],n:10},{tipo:'tema',temas:['EPI'],n:30},{tipo:'tema',temas:['EPI','ACS'],n:10},{tipo:'otro'}])await pide(1,'/empezar',x,AHORA,400);
   sq.prepare('INSERT INTO test_tandas (pid, dia, tipo, n, ids) VALUES (?,?,?,?,?)').run('p1','2026-12-18','tema',TOPE-200,'[]');await pide(1,'/empezar',{tipo:'sim'},AHORA,429);await pide(1,'/empezar',{tipo:'sim'},AHORA+DIA);});
+test('servidor: con 1.000 nuevas en 7 días salen de repaso, sin bloquear; las de antes no cuentan y al pasar la semana vuelven las nuevas (Pedro, 30/12)',async()=>{
+  sq.exec("CREATE TEMP TABLE t0 AS SELECT * FROM test_tandas;CREATE TEMP TABLE v0 AS SELECT * FROM test_vistas;DELETE FROM test_tandas;DELETE FROM test_vistas");
+  const mete=(dia,L)=>sq.prepare('INSERT INTO test_tandas (pid, dia, tipo, n, ids) VALUES (?,?,?,?,?)').run('p1',dia,'tema',0,JSON.stringify(L)),va=(x,t,e)=>pide(1,'/empezar',{tipo:'tema',n:10,...x},t,e);
+  const epi=ids(await pide(9,'/empezar',{tipo:'tema',temas:['EPI'],n:10})),otras=Array.from({length:NUEVAS_SEMANA-5-epi.length},(_,i)=>7e6+i);
+  mete('2026-12-17',[...epi,...otras]);let r=await va({temas:['EPI']});assert.equal(r.repasa,true);assert.deepEqual(ids(r).sort(),[...epi].sort(),'solo las que ya había tenido');
+  assert.match((await va({temas:['ACS']},AHORA,429)).error,/1\.000 preguntas nuevas/);
+  r=await va({temas:['ACS']},AHORA+7*DIA);assert.ok(!r.repasa,'pasada la semana, nuevas');
+  sq.exec("DELETE FROM test_tandas");mete('2026-12-01',otras);mete('2026-12-17',otras);r=await va({temas:['ACS']});assert.ok(!r.repasa,'repasar lo de otras semanas no gasta');
+  sq.exec("DELETE FROM test_tandas;INSERT INTO test_tandas SELECT * FROM t0;DELETE FROM test_vistas;INSERT INTO test_vistas SELECT * FROM v0;DROP TABLE t0;DROP TABLE v0");});
 test('servidor: la tanda siguiente no repite nada de la anterior, ni falladas, ni en blanco, ni de una descartada; al día siguiente vuelven los fallos',async()=>{
   const e=(n,cuando)=>pide(2,'/empezar',{tipo:'tema',temas:['NRBQ'],n},cuando),N=AHORA+10*DIA;await pide(9,'/acceso',{pid:'p2',dar:true});
   const r=await e(10,N),falla=ids(r).slice(0,5);await pide(2,'/acabar',{id:r.id,a:r.preguntas.map((q,i)=>i<5?(q.c+1)%3:null)},N);
@@ -176,6 +195,8 @@ test('ver en el temario: quien paga, en todas; quien no, en todas hasta el 1 de 
   assert.equal(await art(2,libre[1],200,T+DIA),'Art. '+libre[1],'mañana, otra');
   for(const x of libre)assert.equal(await art(9,x),'Art. '+x,'quien tiene acceso, todas');
   sq.exec("INSERT INTO licencias VALUES ('p2','mazos',9e15,NULL)");for(const x of libre)assert.equal(await art(2,x,200,T+DIA),'Art. '+x,'quien paga Tarjetas también');sq.exec("DELETE FROM licencias WHERE pid='p2'");
+  const tar=2797395831008513;sq.prepare('INSERT INTO textos VALUES (?,?)').run(tar,JSON.stringify(['Tarjeta','','Manual','{Uno}.',1]));assert.equal(await art(9,tar),'Tarjeta','el de una tarjeta de Monkey no es de la Comunidad');
+  const tarC=2598500373993;sq.prepare('INSERT INTO textos VALUES (?,?)').run(tarC,JSON.stringify(['Tarjeta C','','Manual','{Uno}.',1,'bcm']));await ver(2,tarC,404);assert.deepEqual((await ver(9,tarC)).texto,['Tarjeta C','','Manual','{Uno}.',1],'la de la Comunidad, oculta como ella; la marca no viaja');
   delete env.STRIPE_SECRET;await ver(9,hoy,403,AHORA);await ver(9,manana,403,AHORA);await ver(9,999999,404);await ver(9,'1',400);
   sq.prepare("INSERT INTO dia_resp (pid, dia, hora, id, a, t) VALUES ('p9','2026-12-18',9,?,0,1)").run(hoy);assert.equal(await art(9,hoy,200,AHORA),'Art. '+hoy,'ya respondida');sq.exec("DELETE FROM dia_resp WHERE pid='p9'");
 });
@@ -253,7 +274,10 @@ test('Hoy de la Comunidad de Madrid: solo el dueño; las 12 elegidas el primer d
   // Al día siguiente, el sorteo: 12 temas distintos, ninguna de las elegidas, igual al volver, y Test no las da ese día.
   const MAR=LUN+D+9*36e5,c=await G(9,MAR),ids=c.ids;assert.equal(new Set(ids.map(id=>Math.floor(id/1000))).size,12);assert.ok(!ids.some(id=>B.includes(id)));assert.deepEqual((await G(9,MAR)).ids,ids);assert.deepEqual(c.e,{});
   const e=await pide(9,'/empezar',{tipo:'sim',opo:'bcm'},MAR+36e5/2);assert.ok(!e.preguntas.some(q=>ids.includes(q.id)));
-  const MIE=MAR+D;assert.ok(!(await G(9,MIE)).ids.some(id=>ids.includes(id)),'no repite');
+  // Con palabras clave marcadas, el sorteo coge antes esas, y no viajan hasta responder.
+  const ya=new Set(sq.prepare('SELECT ids FROM bcm_plan').all().flatMap(x=>JSON.parse(x.ids))),demo=new Set(Object.values((await import('../servidor/src/demo.js')).TEMA_BCM).flat()),libres=T.map(t=>sq.prepare('SELECT ids FROM indice WHERE t=?').all(t).flatMap(x=>JSON.parse(x.ids)).filter(id=>!ya.has(id)&&!B.includes(id)&&!demo.has(id)).at(-1)).filter(Boolean);
+  for(const id of libres)sq.prepare("UPDATE preguntas SET j=json_set(j,'$.cv',json('[\"P\"]')) WHERE id=?").run(id);
+  const MIE=MAR+D,m=await G(9,MIE);assert.ok(!m.ids.some(id=>ids.includes(id)),'no repite');assert.ok(m.ids.every(id=>libres.includes(id)),'las marcadas, antes');assert.ok(m.banco.length===12&&!m.banco.some(q=>'cv' in q));
   assert.deepEqual((await G(9,LUN-D)).ids,[],'el domingo no hay');
   // Nota de la semana, tirada y comodines (25/12). El lunes hizo 10 bien, 1 mal y 1 en blanco; el martes, abiertas las 12.
   const R=async(ruta,t,d={},n=9)=>srv.fetch(new Request('https://x/dia'+ruta,{method:'POST',headers:await cab(n,t),body:JSON.stringify({yo:'p'+n,opo:'bcm',...d})}),env,{},()=>t).then(r2),m1=await G(9,MAR);
@@ -299,6 +323,8 @@ test('la Comunidad de Madrid, abierta: quien no paga tiene Hoy, el ranking y la 
   assert.equal((await P('/test/duelo/demo',{opo:'bcm',ids:d.preguntas.map(q=>q.id),a:d.preguntas.map(()=>3)})).s,200);
   // El psicotécnico: 5 de cada tipo, siempre las mismas; Cuadros y Texto, un grupo entero y en su orden.
   assert.deepEqual(Object.keys(TEMA_PSI),EXAMENES.psi.TEMAS);for(const t in TEMA_PSI){assert.equal(new Set(TEMA_PSI[t]).size,5,t);if(EXAMENES.psi.grupos.includes(t))assert.deepEqual(TEMA_PSI[t],[0,1,2,3,4].map(k=>TEMA_PSI[t][0]+k));assert.deepEqual((await P('/test/demo',{tipo:'tema',opo:'psi',temas:[t]})).preguntas.map(q=>q.id),TEMA_PSI[t],t);}
+  // Todos a la vez: 10, dos de cada tipo y seguidas.
+  assert.deepEqual((await P('/test/demo',{...D,opo:'psi',temas:EXAMENES.psi.TEMAS})).preguntas.map(q=>q.id),EXAMENES.psi.TEMAS.flatMap(t=>TEMA_PSI[t].slice(0,2)));
   assert.equal((await P('/test/demo',{...D,opo:'psi'})).s,400);assert.ok(sq.prepare("SELECT 1 AS si FROM demos WHERE pid='p2' AND que='bcm-psi'").get());
   const nada=async()=>{for(const r of [await P('/test/empezar',{tipo:'sim',opo:'bcm'}),await P('/test/empezar',{tipo:'sim',opo:'psi'}),await L('b')])assert.equal(r.s,403)};await nada();assert.equal((await L('d')).s,200);assert.equal((await G('/mazos?opo=bcm')).demo.sk,'d'.repeat(20));
   // Con todo lo del Ayuntamiento pagado, igual.

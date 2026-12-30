@@ -348,10 +348,136 @@ vec3 carta(vec2 p){vec3 o=vec3(-.66+L.x*.2,1.12+L.y*.12,.95),f=normalize(vec3(.6
   vec3 ap=normalize(vec3(X,.95,q.z-.35)-q);float g;float w=seg(o,d,q,q+ap*1.7,g);if(g<t)c+=k*.034*exp(-w*w*26.)*(.6+.8*fb(vec2(dot(o+d*g,vec3(2.,1.6,1.)),T*.09+float(i)),3));}
  for(int k=0;k<2;k++){vec2 q=p*(13.+9.*float(k))+vec2(T*.09-L.x*.8,-T*.05+sin(T*.2+p.x*4.)*.2),i=floor(q);vec2 h=h2(i+float(k)*9.);c+=vec3(1.,.75,.45)*smoothstep(.035,0.,length(fract(q)-.5-(h-.5)*.7))*step(.62,h.x)*.16*(.5+.5*sin(T*1.3+h.y*40.))*smoothstep(-.35,.3,p.y);}
  return c;}`,
+/* esmalte verde translúcido sobre metal torneado, con hilos de oro en relieve y una esmeralda en el centro */
+origen:`
+vec4 wi;/* distancia firmada, ancho, normal xy */
+void hilo(float r,float a,float R0,float A,float N,float fa,float w,float al){float f=R0+A*cos(N*a+fa),df=-A*N*sin(N*a+fa);
+ float g=sqrt(1.+df*df/(r*r)),d=(r-f)/g,z=al*sin(N*a*.5+fa*3.);float k=1.-d*d/(w*w);
+ if(k>0.){float h=sqrt(k)*w+z*w*.9;if(h>wi.w){wi=vec4(d/w,-df/(r*g),1./g,h);}}}
+void hilos(vec2 p){wi=vec4(0,0,0,-1.);float r=length(p),a=atan(p.y,p.x);
+ if(r>.225&&r<.475){for(int i=0;i<10;i++)hilo(r,a+T*.03,.35,.095,9.,float(i)*.62832,.0033,1.);
+  for(int i=0;i<6;i++)hilo(r,a-T*.02,.35,.045,18.,float(i)*1.0472,.0022,1.);}
+ if(r<.215&&r>.07)for(int i=0;i<9;i++)hilo(r,a-T*.05,.14,.052,7.,float(i)*.69813,.0028,1.);
+ hilo(r,a,.222,0.,1.,0.,.0055,0.);hilo(r,a,.47,0.,1.,0.,.006,0.);hilo(r,a,.082,0.,1.,0.,.005,0.);}
+vec3 oro(vec3 n){vec3 r=reflect(vec3(0,0,-1),n);float s=pow(max(dot(n,normalize(luz()+vec3(0,0,1))),0.),50.);
+ return vec3(1.,.58,.16)*(env(r)*1.05+.1+.25*max(dot(n,luz()),0.))+vec3(1.,.85,.5)*s*1.3;}
+vec3 carta(vec2 p){p.y-=.06;p+=L*.004;float r=length(p),a=atan(p.y,p.x);vec2 er=p/max(r,1e-4),ea=vec2(-er.y,er.x);
+ /* guilloché del fondo */
+ float f1=a*72.+3.*sin(r*85.),f2=r*330.+2.2*sin(a*36.);bool fu=r>.476;
+ vec2 g=fu?er*cos(f2)*.55+ea*cos(f2)*cos(a*36.)*.4:ea*cos(f1)*.55+er*cos(f1)*cos(r*85.)*.5;
+ vec3 n=normalize(vec3(g,1.));vec3 q=reflect(vec3(p*.25,-1.),n);
+ float an=pow(max(0.,1.-abs(dot(normalize(luz().xy+.001),fu?ea:er))),2.);
+ vec3 m=env(q)*.8+.12+.6*pow(max(dot(n,normalize(luz()+vec3(0,0,1))),0.),14.);m*=.55+.9*an;
+ vec3 v=mix(vec3(.02,.42,.24),vec3(.0,.13,.12),smoothstep(.1,.75,r));if(r<.215)v=vec3(.02,.3,.32);
+ vec3 c=m*v*.85;
+ hilos(p+luz().xy*.0045);if(wi.w>0.)c*=.3;
+ /* capa de esmalte: brillo suave encima */
+ c+=.045*env(reflect(vec3(p*.5,-1.),normalize(vec3(p*.5,1.))))*vec3(.8,1.,.9);
+ hilos(p);if(wi.w>-.5&&wi.z>0.){float s=clamp(wi.x,-1.,1.);vec2 d=normalize(er*wi.z+ea*wi.y);c=oro(normalize(vec3(d*s,sqrt(max(1.-s*s,.02)))));}
+ /* granulado de oro */
+ for(int k=0;k<2;k++){float N=k==0?150.:72.,R0=k==0?.488:.2335,w=k==0?.0088:.0085;float ai=(floor(a/6.28318*N)+.5)/N*6.28318;vec2 b=p-R0*vec2(cos(ai),sin(ai));float d=length(b)/w;if(d<1.)c=oro(vec3(b/w,sqrt(1.-d*d)));else if(d<1.35)c*=.4;}
+ /* esmeralda central tallada */
+ if(r<.077){float N=8.,s=6.28318/N,ai=(floor(a/s+.5))*s;vec2 dr=vec2(cos(ai),sin(ai));float k=dot(p,dr);
+  vec3 nn=k<.038?vec3(0,0,1):normalize(vec3(dr*(k<.058?.45:.95),1.));vec3 rr=reflect(vec3(p*2.,-1.),nn);
+  vec2 in2=p*1.7+nn.xy*.05+L*.03;float ai2=atan(in2.y,in2.x);float fc=h1(vec2(floor(ai2/6.28318*16.+.5),floor(length(in2)*38.)));
+  c=vec3(.01,.5,.2)*(.12+1.7*fc*fc)+env(normalize(rr))*vec3(.45,.8,.6)*.55;c+=vec3(.2,1.,.5)*pow(fc,9.)*1.5;}
+ float t=T*.4;vec2 s1=.35*vec2(cos(t),sin(t));c+=vec3(1.,.85,.5)*destello(p-s1,.006)*.8;
+ return c;}`,
+/* guerrero griego en 3D: escudo dorado con muesca, por la que asoma la lanza. Es la única carta que solo tiene una persona */
+guerrero:`
+mat2 rt(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+float smi(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+float eli(vec3 p,vec3 r){float a=length(p/r),b=length(p/(r*r));return a*(a-1.)/b;}
+float cap(vec3 p,vec3 a,vec3 b,float r,float s){vec3 q=p-a,d=b-a;float h=clamp(dot(q,d)/dot(d,d),0.,1.);return length(q-d*h)-mix(r,s,h);}
+const vec3 C=vec3(-.03,-.3,.34),H=vec3(-.03,.4,-.02),LA=vec3(.245,.135,.39),LD=vec3(.083,.232,.969);
+const vec2 N=vec2(.312,.465);
+vec3 aE(vec3 p){p-=C;p.xz=rt(.2)*p.xz;p.yz=rt(-.1)*p.yz;return p/.9;}
+vec3 aH(vec3 p){p-=H;p.xz=rt(-.42)*p.xz;p.yz=rt(.1)*p.yz;return p/1.27;}
+/* escudo: cúpula, aro y muesca por la que pasa la lanza */
+float dE(vec3 p){vec3 q=aE(p);float r=length(q.xy),f=r<.455?.17*(1.-r*r/.207):.012-.12*(r-.455);
+ float n=length(q.xy-N),d=max(abs(q.z-f)-.014,r-.56)*.75;d=min(d,length(vec2(r-.56,q.z))-.017);d=max(d,.1-n);
+ return min(d,max(length(vec2(n-.1,q.z))-.013,r-.575))*.9;}
+float ojo(vec3 q){float x=abs(q.x);vec2 e=rt(-.3)*vec2(x-.074,q.y+.002);float o=max((length(e/vec2(.06,.03))-1.)*.03,q.y-.012-.36*(x-.07));
+ float w=.03+.05*max(-q.y-.16,0.);o=min(o,max(x-w,max(q.y+.02,-.5-q.y)));return max(o,-max(x-.017-.03*max(q.y+.1,0.),-.145-q.y));}
+/* casco cerrado de bronce: x, el casco; y, lo oscuro de dentro */
+vec2 dK(vec3 q){float a=eli(q,vec3(.172,.21,.22)),b=eli(q-vec3(0,-.17,.035),vec3(.14,.27,.178));float d=smi(a,b,.1);
+ float ce=q.y-.034-.36*(abs(q.x)-.07)+1.2*max(abs(q.x)-.1,0.)*max(abs(q.x)-.1,0.);if(q.z>0.)d-=.017*smoothstep(.022,.0,abs(ce))*smoothstep(.16,.12,abs(q.x));
+ d-=.012*smoothstep(.028,.0,abs(q.x))*smoothstep(-.17,-.1,q.y)*step(0.,q.z);
+ return vec2(max(max(d,-max(ojo(q),-q.z)),-.38-q.y),max(d+.045,-.36-q.y))*1.27;}
+vec2 cr(vec3 q){vec2 v=q.yz-vec2(-.01,-.02);vec2 e=vec2(.87,-.49);return vec2(length(v),atan(dot(v,vec2(-e.y,e.x)),dot(v,e)));}
+float dP(vec3 q){vec2 c=cr(q);float R=.4+.035*cos(c.y*1.3)-.14*smoothstep(1.1,1.7,abs(c.y))+.014*n2(vec2(c.y*60.,q.x*30.));float d=max(max(c.x-R,.235-c.x),abs(q.x)-.02-.17*max(c.x-.24,0.)+.35*max(c.x-R+.05,0.));
+ return max(d,(abs(c.y)-1.62)*c.x)*.85;}
+float dC(vec3 p){/* capa */float y=p.y;float w=.035*sin(p.x*13.+2.5*sin(y*3.+T*.5)+T*.7)+.02*sin(p.x*27.-y*6.+T);
+ float z=-.34+w+.5*p.x*p.x*0.+.06*sin(y*4.-T*.6);float s=.54+.22*smoothstep(.25,-.9,y)+.03*sin(y*9.+T*.8);
+ float d=max(abs(p.z-z)-.012,max(abs(p.x+.03)-s,y-.14+.95*p.x*p.x))*.55;
+ vec3 q=p-vec3(-.03,-.17,-.16);float t=eli(q,vec3(.52,.36,.2))-.018*sin(p.x*34.+5.*sin(y*7.)+y*9.)*smoothstep(.0,.2,abs(q.x));return smi(d,t*.8,.05);}
+float dB(vec3 p){float d=cap(p,vec3(.42,.03,-.06),vec3(.56,-.24,.04),.11,.078);d=smi(d,cap(p,vec3(.56,-.24,.04),vec3(.26,.04,.17),.068,.045),.03);
+ return smi(d,length(p-vec3(.228,.09,.2))-.05,.03);}
+vec3 lz(vec3 p){vec3 q=p-LA;float s=dot(q,LD);vec3 v=q-LD*s;vec3 u=normalize(cross(LD,vec3(.25,1,0)));return vec3(dot(v,u),dot(v,cross(u,LD)),s);}
+float dL(vec3 p){vec3 q=lz(p);float d=max(length(q.xy)-.0165,q.z-.72);d=min(d,max(length(q.xy)-.027+.012*smoothstep(.58,.7,q.z),abs(q.z-.63)-.06));
+ float t=clamp((q.z-.66)/.42,0.,1.);float w=.05*pow(sin(3.1416*pow(t,.6)),.85)+.001;float h=max((abs(q.x)/w+abs(q.y)/(w*.45)-1.)*w*.38,max(.66-q.z,q.z-1.08));return min(d,h*.8);}
+float map(vec3 p){float d=min(dE(p),dL(p));float b=length(p-H)-.62;if(b<.12){vec3 q=aH(p);vec2 k=dK(q);d=min(d,min(min(k.x,k.y),dP(q)));}else d=min(d,b);
+ return min(d,min(dC(p),dB(p)));}
+int mat(vec3 p){vec3 q=aH(p);vec2 k=dK(q);float a[7]=float[7](dE(p),dL(p),k.x,dP(q),dC(p),dB(p),k.y);int m=0;for(int i=1;i<7;i++)if(a[i]<a[m])m=i;return m;}
+/* la llama del escudo */
+float leng(vec2 p,float h,float w,float c1,float c2){float y=p.y/h;float x=p.x-c1*sin(y*4.4)*y-c2*y*y;if(y<0.)return length(vec2(x,p.y));if(y>1.)return length(vec2(x,p.y-h));return (abs(x)-w*2.1*pow(y,.5)*pow(1.-y,.95))*.8;}
+float llama(vec2 p){p.y+=.17;float d=leng(p,.37,.1,.05,.0);d=min(d,leng(p-vec2(-.045,.015),.23,.058,-.035,-.055));return min(d,leng(p-vec2(.05,.02),.265,.055,.04,.045));}
+float relE(vec2 u){float r=length(u),a=atan(u.y,u.x),h=0.;
+ h+=.010*smoothstep(.006,-.006,abs(r-.235)-.007)+.007*smoothstep(.005,-.005,abs(r-.262)-.003)+.012*smoothstep(.006,-.006,abs(r-.43)-.008);
+ float k=6.28318/48.,b=(fract(a/k)-.5)*k*.249;h+=.011*sqrt(max(1.-dot(vec2(b,r-.249),vec2(b,r-.249))/1.1e-4,0.));
+ /* rayos */float n=6.28318/24.,x=abs(fract(a/n)-.5)*n*r,l=smoothstep(.275,.42,r);float ry=.024*(1.-l);if(r>.272&&r<.42)h+=.012*clamp((ry-x)/.012,0.,1.);
+ float x2=abs(fract(a/n+.5)-.5)*n*r;if(r>.3&&r<.415)h+=.007*clamp((.012*smoothstep(.3,.41,r)-x2)/.006,0.,1.);
+ float ll=llama(u);h+=.02*smoothstep(.012,-.028,ll)-.007*smoothstep(.007,.0,abs(llama((u-vec2(.0,-.052))*2.)));
+ /* greca del aro */if(r>.468&&r<.546){vec2 c=vec2(fract(a/6.28318*36.)*5.,(r-.468)/.078*5.);int k=int(c.y),b2=k==0?31:k==1?1:k==2?13:k==3?9:15;h+=.007*float((b2>>int(c.x))&1);}
+ /* golpes de la batalla */vec2 q=u*vec2(5.,3.)*rt(.7);float s=n2(q*vec2(1.,26.)+3.)*n2(q*2.+7.);h-=.003*smoothstep(.66,.8,s);h+=.0045*fb(u*11.,2);
+ for(int i=0;i<5;i++){vec2 o=(h2(vec2(float(i),8.))-.5)*.75;float w=.004+.004*h1(vec2(float(i),3.));vec2 e=rt(float(i)*1.3+.4)*(u-o);h-=.005*smoothstep(w,0.,abs(e.y))*smoothstep(.09,.04,abs(e.x))*smoothstep(.24,.3,r);}
+ return h;}
+vec3 cielo(vec3 d){float y=d.y;vec3 c=mix(vec3(.02,.012,.016),vec3(.95,.3,.07),exp(-abs(y+.08)*4.5)*.75);c+=vec3(1.5,1.35,1.15)*smoothstep(.12,.0,abs(y-.5-d.x*.35)-.1)*smoothstep(1.,.3,abs(d.x+.15));
+ c+=vec3(2.6,.9,.25)*smoothstep(.16,0.,abs(d.x-.78)-.07)*smoothstep(.9,.2,abs(y));c+=vec3(.35,.55,1.)*smoothstep(.16,0.,abs(d.x+.85)-.05)*.9;return c;}
+vec3 fondo(vec2 p){vec2 g=p-vec2(.02,.12);float r=length(g*vec2(1.,.85)),a=atan(g.y,g.x);
+ float n=fb(p*3.+vec2(T*.03,-T*.05)+fb(p*2.5-T*.02,3)*1.6,5);vec3 c=mix(vec3(1.5,.46,.09),vec3(.32,.035,.02),smoothstep(.0,.5,r));c=mix(c,vec3(.025,.01,.014),smoothstep(.3,.85,r));
+ c*=.35+1.25*n;vec2 dg=g/max(length(g),.001);float ra=n3(vec3(dg*2.6,T*.05))*.6+n3(vec3(dg*6.,9.-T*.04))*.4;c+=vec3(1.,.4,.1)*pow(ra,3.)*.6*exp(-r*2.2);
+ /* el ejército detrás */for(int k=0;k<2;k++){float K=float(k),s=11.+5.*(1.-K),x=(p.x+L.x*(.012+.012*K))*s+K*.4,i=floor(x);vec2 h=h2(vec2(i,K+5.));float t=(h.x-.5)*.35,u=(fract(x)-.5-(h.y-.5)*.5)/s-(p.y-.1)*t*.12,y1=.18+.3*h.x+.05*K;
+  float w=.0022+.0012*K;float hd=(p.y-y1)/.055;float ww=hd>0.?.0085*sin(3.1416*clamp(pow(clamp(hd,0.,1.),.6),0.,1.)):w;float m=smoothstep(.0016,-.0006,abs(u)-ww)*step(p.y,y1+.055);c=mix(c,vec3(.035,.011,.008)*(1.+K*0.),m*(.6+.3*K));}
+ return c;}
+float brasas(vec2 p,float K){float s=6.+5.*K;vec2 q=p*s+vec2(T*(.25+.1*K)+sin(p.y*5.+T*.7+K)*.35-L.x*(1.6-K*.4),-T*(.9+.25*K));vec2 i=floor(q),h=h2(i+K*17.),f=fract(q)-.5-(h-.5)*.7;f=rt(h.x*6.)*f;float r=.028+.05*h.y*h.y;float d=length(f*vec2(1.,1.+1.6*h.x));
+ return step(.6,h1(i+K*5.+2.))*(smoothstep(r,r*.2,d)*1.6+.0035/(d*d+.006)*smoothstep(.5,.1,d))*(.55+.45*sin(T*3.+h.x*40.));}
+vec3 carta(vec2 p){
+ vec3 ro=vec3(L.x*.22,-.12+L.y*.2,3.2),f=normalize(vec3(0.,.02,.1)-ro),r=normalize(cross(f,vec3(0,1,0))),u=cross(r,f),rd=normalize(p.x*r+p.y*u+f*2.2);
+ vec3 c=fondo(p-vec2(L.x*.02,0.));float t=1.75;bool hit=false;
+ for(int i=0;i<110;i++){float d=map(ro+rd*t);if(d<.0007*t){hit=true;break;}t+=d;if(t>4.1)break;}
+ if(hit){vec3 x=ro+rd*t;vec2 e=vec2(.0012,-.0012);int m=mat(x);
+  vec3 n=normalize(e.xyy*map(x+e.xyy)+e.yyx*map(x+e.yyx)+e.yxy*map(x+e.yxy)+e.xxx*map(x+e.xxx));
+  vec3 kl=normalize(vec3(-.55+L.x*.9,.75+L.y*.7,.75)),bl=normalize(vec3(.8,.35,-.45));vec3 al=vec3(0),em=vec3(0);float me=0.,ru=.3;
+  vec3 q=aH(x);
+  if(m==0){vec3 s=aE(x);float w=.0016,h=relE(s.xy);vec2 g=vec2(relE(s.xy+vec2(w,0))-h,relE(s.xy+vec2(0,w))-h)/w;vec3 nl=vec3(-g,0.);nl.yz=nl.yz*rt(-.1);nl.xz=nl.xz*rt(.2);n=normalize(n+nl*1.25*step(.2,n.z));
+   al=mix(vec3(1.,.56,.15),vec3(1.,.72,.3),smoothstep(.0,.02,h));al*=.42+.58*smoothstep(-.004,.009,h);al*=.72+.5*fb(s.xy*7.,4);me=1.;ru=.2;if(s.z<-.03){al=vec3(.12,.05,.02);me=0.;}}
+  else if(m==1){vec3 s=lz(x);if(s.z<.57){al=vec3(.2,.085,.035)*(.6+.8*n2(vec2(s.z*16.,atan(s.y,s.x)*6.)));me=0.;ru=.5;}else if(s.z<.69){al=vec3(1.,.6,.2)*(.6+.4*smoothstep(.0,.4,abs(fract(s.z*52.)-.5)*2.));me=1.;}else{al=vec3(.9,.93,1.)*(.8+.3*n2(vec2(s.z*30.,s.x*420.)));me=1.;ru=.12;em=al*(vec3(.16,.17,.2)+vec3(.9,.95,1.1)*pow(max(dot(n,normalize(vec3(-.75,.35,.5))),0.),3.)*.8+vec3(1.,.5,.16)*pow(max(dot(n,normalize(vec3(.8,-.1,.45))),0.),3.)*.8)*smoothstep(.69,.74,s.z);}}
+  else if(m==2){float o=q.z>0.?ojo(q):1.;float nz=fb(q.xy*9.+q.z*7.,4);n=normalize(n+(vec3(n2(q.xy*60.),n2(q.yz*60.+4.),n2(q.xz*60.+9.))-.5)*.1);
+   al=mix(vec3(.95,.55,.2),vec3(.5,.24,.09),smoothstep(.35,.75,nz));al*=1.-.6*smoothstep(.004,.0,abs(o-.017)-.002);al*=mix(1.25,1.,smoothstep(.006,.012,o));
+   /* roleo grabado en la mejilla */vec2 v=vec2(abs(q.x)-.1,q.y+.2)*rt(.2);float rv=length(v),av=atan(v.y,v.x);float sp=abs(fract(rv*26.-av/6.28318)-.5);if(q.z>0.&&rv<.075)al*=1.-.45*smoothstep(.16,.05,sp);me=1.;ru=.25;}
+  else if(m==3){vec2 k=cr(q);float s=n2(vec2(k.y*190.+q.x*25.,k.x*9.+q.x*160.)),s2=n2(vec2(k.y*46.,k.x*3.+q.x*30.));al=mix(vec3(.1,.002,.004),vec3(.9,.04,.028),s*.7+s2*.4)*(.3+1.15*smoothstep(.23,.41,k.x));n=normalize(n+vec3(0.,(s-.5)*.9,(s2-.5)*.5));
+   if(k.x<.262){al=vec3(.9,.5,.16);me=1.;}}
+  else if(m==4){float tx=n2(x.xy*vec2(260.,260.));al=mix(vec3(.26,.006,.01),vec3(.62,.03,.02),fb(x.xy*4.,3))*(.8+.3*tx);ru=.7;}
+  else if(m==5){al=vec3(.42,.19,.095)*(.8+.35*fb(x.xy*18.,3));ru=.35;vec3 b=x-vec3(.48,-.08,-.01);float k=dot(b,normalize(vec3(.165,-.27,.12)));if(abs(k+.02)<.035){al=vec3(1.,.58,.18)*(.6+.4*step(.25,abs(fract(k*45.)-.5)));me=1.;}}
+  else{al=vec3(.012,.007,.006);ru=.9;vec2 v=vec2(abs(q.x)-.07,q.y+.006);if(q.z>0.)em=(vec3(1.,.75,.35)*1.8*smoothstep(.011,.004,length(v*vec2(.7,1.2)))+vec3(1.,.3,.04)*.00035/(dot(v,v)+.0005))*(.8+.2*sin(T*1.3));}
+  float ao=1.;for(int i=1;i<5;i++){float h=.035*float(i);ao-=(h-map(x+n*h))*1.5/float(i);}ao=clamp(ao,0.,1.);
+  float sh=1.,s=.03;for(int i=0;i<18;i++){float h=map(x+kl*s);sh=min(sh,9.*h/s);s+=clamp(h,.02,.12);if(sh<.01||s>1.2)break;}sh=clamp(sh,0.,1.);
+  vec3 rr=reflect(rd,n),hv=normalize(kl-rd);float fr=pow(1.-max(dot(n,-rd),0.),4.),nl=max(dot(n,kl),0.);
+  float ri=pow(max(dot(n,bl),0.),1.5),ri2=pow(max(dot(n,normalize(vec3(-.9,.2,-.35))),0.),1.6);
+  if(me>.5){vec3 ev=cielo(normalize(rr+vec3(-L*.35,0.)));c=al*(ev*(.35+.65*ao)*1.15+vec3(1.,.9,.75)*nl*sh*.7+.03)+mix(al,vec3(1.),.35)*pow(max(dot(n,hv),0.),mix(90.,260.,step(ru,.21)))*4.5*sh;c+=cielo(rr)*fr*.5;}
+  else c=al*(vec3(2.6,2.2,1.8)*nl*sh+vec3(.28,.14,.12)*ao*(.6+.4*n.y))+vec3(1.,.8,.6)*pow(max(dot(n,hv),0.),mix(40.,8.,ru))*.14*sh*(m==5?1.6:.6);
+  c+=(vec3(1.9,.62,.14)*ri+vec3(.2,.32,.62)*ri2*.7)*(me>.5?al*1.3:al*1.6+.05)*ao;c=mix(c*(.45+.55*ao),c,.3)+em;
+  c*=mix(1.,.25,smoothstep(-.45,-1.05,x.y));c=mix(c,vec3(.5,.14,.04)*.5,smoothstep(3.35,3.9,t)*.35);}
+ /* humo delante y brasas */
+ float hu=fb(p*vec2(3.,4.)+vec2(T*.05,-T*.08),5);c=mix(c,vec3(.16,.045,.02),smoothstep(-.2,-.72,p.y)*smoothstep(.3,.75,hu)*.75);
+ for(int k=0;k<3;k++)c+=mix(vec3(1.,.32,.05),vec3(1.,.62,.2),float(k)*.4)*brasas(p,float(k))*(1.1-.25*float(k));
+ vec3 pt=LA+LD*1.05-ro;vec2 q2=vec2(dot(pt,r),dot(pt,u))/dot(pt,f)*2.2;c+=vec3(1.,.85,.6)*destello(p-q2,.006)*(.55+.45*sin(T*1.4));
+ return c;}`,
 };
-const EX={grafiti:[1,1.12],navidad:[.66,1.42],duna:[.5,1.25],marea:[.42,1.3],cumbre:[.55,1.4],tormenta:[.8,1.45],ciudad:[.5,1.3],aurora:[1.,1.1],eclipse:[.75,1.25],nebulosa:[.8,1.35],oro:[.66,1.25],prisma:[.95,1.25]};/* exposición y contraste */
+const EX={guerrero:[.62,1.4],grafiti:[1,1.12],navidad:[.66,1.42],duna:[.5,1.25],marea:[.42,1.3],cumbre:[.55,1.4],tormenta:[.8,1.45],ciudad:[.5,1.3],aurora:[1.,1.1],eclipse:[.75,1.25],nebulosa:[.8,1.35],oro:[.66,1.25],prisma:[.95,1.25]};/* exposición y contraste */
 const VS='#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}';
-const ORDEN=['','duna','marea','cumbre','tormenta','ciudad','aurora','eclipse','nebulosa','oro','prisma','navidad','grafiti'];
+const ORDEN=['','duna','marea','cumbre','tormenta','ciudad','aurora','eclipse','nebulosa','oro','prisma','navidad','grafiti','origen','guerrero'];
 const TEXT={grafiti:['12a','12b']};   // cartas con pintura: imágenes de img/cartas que el shader usa como texturas A y B
 let lz=null,gl=null,PR={},q=.85,lento=false;   // q: calidad; baja sola si el móvil no llega
 // Compila sin parar la pantalla donde el navegador lo permite.

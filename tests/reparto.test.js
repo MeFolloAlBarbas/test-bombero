@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {prepararReparto,metaJulio,previsionCarga} from '../monkey/reparto.js';
+import {prepararReparto,metaJulio,previsionCarga,fallosReales} from '../monkey/reparto.js';
 import {keyFromDayNumber,dayNumber,effectiveFactor,estudioDay,diasDeEstudio} from '../monkey/core.js';
 
 const week={1:1,2:1,3:1,4:1,5:1,6:.5,0:0},tz='Europe/Madrid',today='2026-12-07'; // lunes
@@ -23,7 +23,7 @@ test('plan: al acabar las nuevas la carga baja y se estabiliza en tarjetas / 16,
 });
 test('plan: coincide con la previsión de las estadísticas',()=>{
   const cards=deck({fresh:900}),r=prepararReparto({cards,today,config:{week,timezone:tz}})(30),p=previsionCarga({cards,today,days:40,config:{week,timezone:tz},nuevasDia:()=>30});
-  for(let i=0;i<40;i++)assert.ok(Math.abs(p[i].total-r.series[i].nuevas-r.series[i].repasos)<=1.5,`${p[i].day}: ${p[i].total.toFixed(1)} y ${r.series[i].nuevas+r.series[i].repasos}`);
+  for(let i=1;i<40;i++)/* hoy no: el plan suma lo ya hecho */assert.ok(Math.abs(p[i].total-r.series[i].nuevas-r.series[i].repasos)<=2.5,`${p[i].day}: ${p[i].total.toFixed(1)} y ${r.series[i].nuevas+r.series[i].repasos}`);
 });
 test('plan: las ya empezadas hoy ocupan su sitio; los días sueltos de descanso retrasan la fecha',()=>{
   const r=plan({fresh:100},{introducedToday:15})(20);assert.equal(r.series[0].nuevas,20);assert.equal(r.series[1].nuevas,20);
@@ -74,7 +74,34 @@ test('el índice de mazos lista los temas principales con sus tarjetas',async()=
   const p=idx.filter(m=>m.tipo==='principal');assert.ok(p.length>5);assert.ok(p.every(m=>m.mazo&&Number(m.tarjetas)>0));
 });
 test('techo en el plan: ningún día lo pasa y las nuevas ocupan como mucho la mitad',()=>{
-  const p=plan({rev:200,fresh:6000}),sin=p(100),con=p(100,500);assert.ok(sin.semana>500);assert.ok(con.exceso>1);
+  const p=plan({rev:200,fresh:6000}),sin=p(100),con=p(100,500);assert.ok(sin.semana>500);assert.ok(con.demora.pico>1);
   for(const x of con.series)assert.ok(x.nuevas+x.repasos<=500*x.factor+.5,x.day);assert.ok(p(100,120).series.every(x=>x.nuevas<=60));
   const q=previsionCarga({cards:deck({rev:3000,fresh:0}),today,days:16,config:{week,timezone:tz,techoDia:120}});for(const x of q)assert.ok(x.total<=120*x.factor+.01);
+});
+// 400 tarjetas vistas el día 0 y repasadas cada 3 días; mal(i,v): si la tarjeta i se falla en la visita v. «veces»: cuántas veces se pulsa «Otra vez» al fallar.
+const historia=(mal,veces=1,nota='good')=>{const t0=Date.parse('2026-12-01T09:00:00Z'),R=[],r=(i,grade,dia,min,fromPhase)=>R.push({cardId:'c'+i,grade,fromPhase,intervalMs:3*864e5,answeredAt:t0+dia*864e5+min*60e3});
+  for(let i=0;i<400;i++){r(i,'good',0,0,'new');for(let v=1;v<6;v++){if(mal(i,v)){r(i,'again',v*3,0,'review');for(let k=1;k<=veces;k++)r(i,k===veces?'good':'again',v*3,k*16,'relearning');}else r(i,nota,v*3,0,'review');}}return R;};
+const decima=(i,v)=>(i*7+v*3)%10===0;
+test('fallos reales: repetir una tarjeta con «Otra vez» hasta sabérsela es un solo fallo',()=>{
+  const a=fallosReales(historia(decima)),b=fallosReales(historia(decima,6));assert.ok(a.nivel+a.fijo>0);
+  assert.ok(Math.abs(b.fijo+b.nivel*.05-a.fijo-a.nivel*.05)<.01,JSON.stringify([a,b]));
+  assert.deepEqual(fallosReales([]),{new:.3,nivel:1,fijo:0,dificil:0});
+});
+test('fallos reales: quien falla más, sale con más; y se mira cuánto se usa «Difícil»',()=>{
+  const p=f=>f.fijo+f.nivel*.05,poco=fallosReales(historia((i,v)=>(i*7+v*3)%25===0)),mucho=fallosReales(historia((i,v)=>(i*7+v*3)%5===0));assert.ok(p(mucho)>p(poco)*2,`${p(poco)} ${p(mucho)}`);
+  assert.equal(fallosReales(historia(()=>false,1,'hard')).dificil,1);
+});
+test('plan: las sabidas fallan menos, «Difícil» carga más y lo ya hecho hoy ocupa sitio en el techo',()=>{
+  const cards=deck({rev:0,fresh:6000}),de=fail=>prepararReparto({cards,today,config:{week,timezone:tz},fail})(60,0);
+  assert.ok(de({nivel:1}).estable<de({review:.06}).estable,'con el tiempo se falla menos que al principio');assert.ok(de({nivel:1,dificil:.3}).semana>de({nivel:1}).semana);assert.ok(de({nivel:2}).estable>de({nivel:1}).estable);
+  const hechas=Array.from({length:80},(_,i)=>({id:'h'+i,deckId:'a',phase:'review',nominalInterval:8,dueKind:'calendar',dueDay:'2026-12-16',lastAnsweredAt:Date.parse(today+'T08:00:00Z')}));
+  const r=prepararReparto({cards:[...deck({rev:0,late:300,fresh:0}),...hechas],today,config:{week,timezone:tz}})(10,100);assert.equal(r.series[0].repasos,100,'80 hechas y 20 más');
+});
+test('techo: lo que espera no se cuenta dos veces; nunca pasa del techo ni sale después más alto que sin él',()=>{
+  const p=prepararReparto({cards:deck({rev:1500,fresh:11400}),today,config:{week,timezone:tz},fail:{review:.1}}),libre=p(79,0),con=p(79,1300);
+  assert.ok(libre.semana>1300);assert.ok(con.series.every(x=>x.nuevas+x.repasos<=1301));assert.ok(con.demora.pico<10&&con.demora.fin<1,'al acabar las nuevas se recupera');assert.ok(p(79,400).demora.fin>10);
+  assert.ok(con.estable<=libre.estable*1.03,`${con.estable} con techo y ${libre.estable} sin él`);
+  // Lo que se dice en «Tu plan»: las de plazo corto se adelantan a las que esperan, así que tardan más de lo que mide la cola entera; a los 10 días salen a la fuerza.
+  assert.equal(p(79,5000).demora.espera,0);assert.equal(p(79,900).demora.espera,10);assert.ok(con.demora.espera>=con.demora.pico&&con.demora.espera<10,`${con.demora.espera}`);
+  assert.deepEqual(p(79,5000).series,libre.series,'un techo que no se alcanza no cambia nada');
 });

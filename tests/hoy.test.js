@@ -5,7 +5,7 @@ import {classifyCard,answerCard} from '../monkey/core.js';
 import {allocateDay} from '../monkey/planner.js';
 import {crearHoy} from '../monkey/hoy.js';
 const HOY='2026-12-16',MANANA='2026-12-17';
-const cargar=(cache,otro={})=>{cache.observedCosts={};const h=crearHoy({cache,arbol:{enOrden:()=>cache.decks.map(d=>d.id),sinEnchufar:()=>new Set(),extDe:()=>null,esDemo:()=>false},hoy:()=>HOY,...otro});return {...h,contar:(ids=['d'])=>h.cuentas(new Set(ids))};};
+const cargar=(cache,otro={})=>{cache.observedCosts={};const h=crearHoy({cache,arbol:{enOrden:()=>cache.decks.map(d=>d.id),sinEnchufar:()=>new Set(),extDe:()=>null,esDemo:()=>false,enPuerta:()=>false,bloqueDe:()=>0},hoy:()=>HOY,...otro});return {...h,contar:(ids=['d'])=>h.cuentas(new Set(ids))};};
 const ajustes={timezone:'Europe/Madrid',week:{0:1,1:1,2:1,3:1,4:1,5:1,6:1}},plan={v:3,modo:'vez',orden:[],fuera:[]};
 const nuevas=(...mazos)=>mazos.flatMap(([d,n])=>Array.from({length:n},(_,i)=>({id:d+i,deckId:d,phase:'new',sourceOrder:i})));
 const repasos=n=>Array.from({length:n},(_,i)=>({id:'r'+i,deckId:'d',phase:'review',dueDay:HOY,nominalInterval:16}));
@@ -27,6 +27,22 @@ test('con un plan, las nuevas salen solo de sus mazos, en proporción, y suman e
   const decks=[{id:'a'},{id:'b'},{id:'x'}],cards=[['a',300],['b',100],['x',300]].flatMap(([d,n])=>Array.from({length:n},(_,i)=>({id:d+i,deckId:d,phase:'new'})));
   const {contar}=cargar({cards,decks,settings:{...ajustes,globalNewLimit:100,loadPlan:{v:3,modo:'vez',orden:[],fuera:['x']}}});
   assert.deepEqual([['a'],['b'],['x'],['a','b','x']].map(x=>contar(x).new),[75,25,0,100]);});
+test('con los temas en orden y sin temas de 2026: dos de Bomberil y uno de cada otra puerta, y el siguiente al quedar pocas',()=>{
+  const P={a:1002,ax:1003,b:1004,c:1006,cx:1007,l:2002,m:2004},decks=[...Object.keys(P),'mio'].map(id=>({id,name:id,...(id.endsWith('x')&&{extOf:id[0]})})),arbol={enOrden:()=>decks.map(d=>d.id),sinEnchufar:()=>new Set(),extDe:()=>null,esDemo:()=>false,enPuerta:d=>d.id in P,posTema:d=>P[d.id],bloqueDe:d=>Math.floor(P[d.id]/1000)};
+  const con=(n,extra={},plan_={...plan,fuera:['a']})=>{const cache={enOrden:true,decks,cards:[...nuevas(['a',n],['ax',9],['b',200],['c',200],['cx',9],['l',200],['m',200],['mio',30]),{id:'rep',deckId:'c',phase:'review',dueDay:HOY,nominalInterval:9}],settings:{...ajustes,globalNewLimit:300,loadPlan:plan_},...extra};return {h:cargar(cache,{arbol}),cache};};
+  const salen=h=>[...new Set(h.planDeHoy(HOY).tasks.filter(t=>t.kind==='new').map(t=>t.deckId))].sort().join();
+  assert.equal(salen(con(200).h),'a,ax,b,l,mio','quitar «a» del plan no abre «c»');assert.equal(salen(con(61).h),'a,ax,b,l,mio');assert.equal(salen(con(60).h),'a,ax,b,c,l,mio');
+  assert.equal(salen(con(200,{},{...plan,modo:'seguido',orden:['c','m']}).h),'a,ax,b,l,mio','ni ponerlo delante');
+  const {h,cache}=con(200);assert.deepEqual(h.contar(['c']),{new:0,learning:1,review:0},'sus repasos, siempre');assert.equal(h.azules(new Set(['m'])),0);
+  for(const c of cache.cards)if(c.deckId==='a')c.suspended=c.sinTexto=true;assert.equal(h.temasAbiertos().ok.get('c'),false,'suspenderlas sin haberlas recibido no lo salta');
+  cache.enOrden=false;assert.equal(h.temasAbiertos(),null);assert.ok(h.azules(new Set(['m']))>0,'sin orden, como siempre');});
+test('los temas se abren mezclados: uno de los de siempre, uno de los de 2026, uno de Legislación y uno de Edificaciones, y cada día salen de los cuatro',()=>{
+  const B=n=>'anki-deck:x:17960641000'+n,P={'anki-deck:x:1':1002,'anki-deck:x:2':1004,[B('01')]:1008,[B('11')]:1009,[B('21')]:1020,'anki-deck:x:3':2002,'anki-deck:x:4':3026,[B('61')]:3030},ids=Object.keys(P),decks=ids.map(id=>({id,name:id}));
+  const arbol={enOrden:()=>ids,sinEnchufar:()=>new Set(),extDe:()=>null,esDemo:()=>false,enPuerta:()=>true,posTema:d=>P[d.id],bloqueDe:d=>Math.floor(P[d.id]/1000)};
+  const con=n=>{const h=cargar({enOrden:true,decks,cards:nuevas(...ids.map(id=>[id,n[id]??200])),settings:{...ajustes,globalNewLimit:20,loadPlan:plan}},{arbol});return {abre:[...h.temasAbiertos().ok].filter(x=>x[1]).map(x=>x[0].split(':').pop().slice(-2)).join(),salen:new Set(h.planDeHoy(HOY).tasks.map(t=>P[t.deckId])).size};};
+  assert.equal(con({[B('11')]:0}).abre,'1,01,11,3,4');assert.equal(con({[B('11')]:0}).salen,4);
+  assert.equal(con({[B('01')]:40}).abre,'1,01,11,21,3,4','al quedar pocas del de 2026, el siguiente de 2026');
+  assert.equal(con({[B('01')]:0,[B('21')]:0}).abre,'1,2,01,11,21,3,4','acabados los de 2026, dos de los de siempre');});
 test('con el cupo del plan gastado en otros mazos, no se anuncia una azul que hoy ya no sale',()=>{
   const decks=[{id:'a'},{id:'b'}],cards=[['a',300],['b',100]].flatMap(([d,n])=>Array.from({length:n},(_,i)=>({id:d+i,deckId:d,phase:'new'})));
   const {contar}=cargar({cards,decks,settings:{...ajustes,globalNewLimit:100,loadPlan:{v:3,modo:'vez',orden:[],fuera:[]}}});
@@ -43,6 +59,9 @@ test('con techo, las que esperan no se cuentan ni salen; «Estudiar más» recup
   const cards=repasos(25),h=cargar({decks:[{id:'d'}],cards,settings:{...ajustes,globalNewLimit:null,techoDia:10}});
   assert.equal(h.esperan().size,15);assert.equal(h.contar().review,10);assert.equal(h.planDeHoy(HOY).tasks.length,10);
   h.noEsperar(cards.find(h.espera));assert.equal(h.contar().review,11);assert.equal(h.planDeHoy(HOY).tasks.length,11);});
+test('con techo y plan, al acabarse las nuevas su sitio es para los repasos',()=>{
+  const con=n=>cargar({decks:[{id:'d'},{id:'x'}],cards:[...repasos(50),...nuevas(['d',n],['x',30])],settings:{...ajustes,globalNewLimit:8,techoDia:20,loadPlan:{...plan,fuera:['x']}}}).contar();
+  assert.deepEqual([con(30),con(3),con(0)].map(c=>[c.new,c.review]),[[8,12],[3,17],[0,20]]);});
 test('en día de descanso no hay nuevas ni cupo, salvo que se amplíe',()=>{
   const cache={decks:[{id:'d'}],cards:nuevas(['d',20]),settings:{...ajustes,week:{...ajustes.week,3:0},globalNewLimit:null,loadPlan:undefined}};
   assert.deepEqual([cargar(cache).descanso(),cargar(cache).contar().new,cargar(cache).planDeHoy(HOY).tasks.length],[true,0,0]);
@@ -67,3 +86,9 @@ for(const [nombre,extra] of [['límite fijo',{}],['plan',{loadPlan:plan}]])
   test(`descanso ampliado: las nuevas que se hacen no salen como 0 (${nombre})`,()=>{
     const cache={cards:nuevas(['d',40]),decks:[{id:'d'}],settings:{...ajustes,week:{...ajustes.week,3:0},globalNewLimit:10,...extra}};
     assert.equal(cargar(cache).contar().new,0);assert.equal(cargar(cache,{ampliada:()=>true}).contar().new,10);});
+
+test('con plan, los temas cerrados enseñan 0, pero si se abre uno a propósito cuenta las que saldrán',()=>{
+  const decks=['b1','b2','b3','l1'].map(id=>({id})),cards=nuevas(['b1',50],['b2',50],['b3',50],['l1',50]),puertas={enOrden:()=>decks.map(d=>d.id),sinEnchufar:()=>new Set(),extDe:()=>null,esDemo:()=>false,enPuerta:()=>true,bloqueDe:d=>d.id[0]==='b'?1:2};
+  const h=crearHoy({cache:{cards,decks,observedCosts:{},settings:{...ajustes,globalNewLimit:40,loadPlan:plan}},arbol:puertas,hoy:()=>HOY}),n=id=>h.cuentas(new Set([id])).new;
+  assert.deepEqual(decks.map(d=>n(d.id)),[16,14,0,10]);assert.equal(h.azules(new Set(['b3'])),40);assert.equal(h.azules(new Set(['l1'])),10);
+  const lista=h.planDeHoy(HOY).tasks;for(const d of decks)assert.equal(lista.filter(t=>t.deckId===d.id).length,n(d.id),d.id);});
