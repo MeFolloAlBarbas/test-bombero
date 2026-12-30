@@ -1,5 +1,7 @@
 // Fases de un incendio de interior con ventilación, hasta el flashover. Manual de Ventilación de incendios, 1.1 y 1.5.
+import {flujo} from './anim-ascenso.js?v=1';
 export const titulo='Del foco al flashover';
+export const fluye='11111';
 export const pasos=[['Crecimiento: el foco','El fuego calienta por radiación lo que tiene al lado. Los {c:gases calientes} suben.'],['Crecimiento: dos capas','Arriba, los {c:gases de incendio}. Abajo, {z:aire} más frío. Los separa el plano neutro.'],['A punto de flashover','Los {c:gases} radian calor hacia abajo: los muebles sueltan gases que pueden arder.'],['Flashover','Casi a la vez, todo lo expuesto se inflama y el fuego ocupa el recinto entero.'],['Pleno desarrollo','La temperatura se mantiene. Ahora manda el {z:aire} que entra: falta oxígeno.']];
 const A='#f4d35e',Z='#9fc3e8',C='#eda46a',G1='#46555a',G2='#6d7c81',G3='#aebbb9',G4='#dfe7e5';
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
@@ -21,7 +23,7 @@ const TX=-108,TD=84,TY=-90,SU=40;
 export const est=t=>{const todo=ease((t-2.35)/.5);return{capa:mz(9,56,ease(t))+22*ease(t-1)+10*todo,cal:.15*ease(t)+.45*ease(t-1)+.4*todo,foco:24+20*ease(t)+10*ease(t-1)+8*todo,rad:ease((t-1.1)/.6)*(1-todo),piro:ease((t-1.3)/.6)*(1-todo),lengua:ease((t-1.6)/.4),todo,flujo:.35*ease(t)+.25*ease(t-1)+.4*todo};};
 const TEMP=u=>u<.4?86-10*(Math.exp(u*4.500)-1)/5.050:u<.6?76-14*ease((u-.4)/.2):62;
 const mezc=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(mz(parseInt(a.slice(i,i+2),16),parseInt(b.slice(i,i+2),16),k)).toString(16).padStart(2,'0')).join('');
-export const dibuja=t=>{const e=est(t),f=t*11,yn=TY+e.capa,ond=[];for(let x=TX;x<=TD;x+=8)ond.push([x,yn+Math.sin(x*.07+f*.5)*2.2]);
+export const dibuja=t=>{const e=est(t),f=(t+flujo.n)*11,yn=TY+e.capa,ond=[];for(let x=TX;x<=TD;x+=8)ond.push([x,yn+Math.sin(x*.07+f*.5)*2.2]);
   const u=[0,.2,.4,.6,.86],i=Math.min(3,Math.floor(t)),av=mz(u[i],u[i+1],t-i),cur=k=>Array.from({length:61},(_,j)=>[-122+244*k*j/60,TEMP(k*j/60)]),hum=mezc('#5a6261','#8a5030',e.cal);
   // Lenguas de gases inflamados pegadas al techo
   const techo=(k,c)=>{const h=(e.lengua*15+e.todo*17)*k,L=[];for(let x=TX;x<=TD;x+=4){const b=Math.max(0,Math.min(1,(x-TX-12+60*e.todo)/50));L.push([x,TY+b*h*Math.max(.12,.55+.3*Math.sin(x*.16-f)+.32*Math.sin(x*.29-f*1.6))]);}return h<.5?'':`<path d="M${TX} ${TY}H${TD}V${n1(L[L.length-1][1])}L${pt(L.reverse())}Z" fill="${c}" opacity=".92"/>`;};

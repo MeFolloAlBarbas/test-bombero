@@ -1,6 +1,7 @@
 // Circuito abierto frente a circuito cerrado. Manual de Protección respiratoria (2026): ERA de circuito cerrado, regeneradores.
-import {ease} from './anim-ascenso.js?v=1';
+import {ease,flujo} from './anim-ascenso.js?v=1';
 export const titulo='Circuito abierto y cerrado';
+export const fluye='11111';
 export const pasos=[['Circuito abierto','El aire de la {z:botella} se respira una sola vez. El {r:aire espirado} sale fuera y se pierde.'],['Circuito cerrado','El {r:aire espirado} no sale: vuelve al equipo. Sigue el punto blanco.'],['Se elimina el CO₂','La {a:cal sodada} absorbe el CO₂. La reacción da calor y el aire sale {c:caliente}.'],['Se añade oxígeno y se enfría','La {z:botella de oxígeno} repone el consumido; un intercambiador enfría el aire.'],['Se vuelve a respirar','El aire llega otra vez con un 21 % de oxígeno. Por eso dura hasta 4 horas.']];
 const A='#f4d35e',Z='#9fc3e8',C='#eda46a',R='#f08fa8',G='#aebbb9';
 // El circuito, desde la boca: baja, pasa por la cal sodada, recibe oxígeno, se enfría arriba y vuelve a la boca
@@ -11,8 +12,8 @@ export const est=t=>{const i=Math.min(3,Math.floor(t)),k=ease(t-i);return{cie:ea
 const tono=u=>u<CAL0+.05?R:u<FRI+.05?C:Z;
 export const dibuja=t=>{const {cie,abre,u,entra}=est(t),n=Math.round(t),ox=u<OX?17:Math.round(17+4*ease((u-OX)/.06)),co=u<CAL0?4:Math.round(4*(1-ease((u-CAL0)/(CAL1-CAL0))));
   const tubo=(a,b,c,o)=>{let d='';for(let i=0;i<=40;i++)d+=(i?'L':'M')+punto(a+(b-a)*i/40).map(v=>v.toFixed(1)).join(' ');return `<path d="${d}" fill="none" stroke="${c}" stroke-opacity="${.3*o}" stroke-width="10" stroke-linejoin="round"/>`;};
-  const gotas=Array.from({length:30},(_,i)=>{const w=((u+i/30)%1),p=punto(w),o=w>OX?1:cie;return o<.02?'':`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.200" fill="${cie<.5&&w>OX?Z:tono(w)}" opacity="${o.toFixed(2)}"/>`;}).join('');
-  const sale=abre<.02?'':`<g opacity="${abre}">${[0,1,2,3,4,5,6].map(i=>{const k=((i/7+t)%1);return `<circle cx="${(-58+6*k).toFixed(1)}" cy="${(10+58*k).toFixed(1)}" r="2.200" fill="${R}"/>`;}).join('')}<path d="M-52 74v12m-5 -5l5 5l5 -5" fill="none" stroke="${R}" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/><text x="-40" y="84" fill="${R}">Sale fuera</text></g>`;
+  const gotas=Array.from({length:30},(_,i)=>{const w=((u+i/30+flujo.n*.25)%1),p=punto(w),o=w>OX?1:cie;return o<.02?'':`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.200" fill="${cie<.5&&w>OX?Z:tono(w)}" opacity="${o.toFixed(2)}"/>`;}).join('');
+  const sale=abre<.02?'':`<g opacity="${abre}">${[0,1,2,3,4,5,6].map(i=>{const k=((i/7+t+flujo.n)%1);return `<circle cx="${(-58+6*k).toFixed(1)}" cy="${(10+58*k).toFixed(1)}" r="2.200" fill="${R}"/>`;}).join('')}<path d="M-52 74v12m-5 -5l5 5l5 -5" fill="none" stroke="${R}" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/><text x="-40" y="84" fill="${R}">Sale fuera</text></g>`;
   const yo=punto(u),on=i=>n===i?2.800:1.500,cc=cie*entra;
   return `<svg viewBox="-128 -98 256 197" role="img" aria-label="Circuito abierto y circuito cerrado" font-family="Barlow,sans-serif" font-size="12" font-weight="500">
   <path d="M-124 60Q-122 40 -104 36V20C-122 12 -126 -8 -122 -24C-117 -44 -92 -52 -77 -42C-68 -36 -67 -28 -66 -20L-60 -8L-66 -4L-65 10C-66 22 -76 26 -84 24V38Q-72 42 -70 60Z" fill="#46555a"/><path d="M-68 -30Q-46 -22 -50 0Q-52 18 -70 22Q-74 -4 -68 -30Z" fill="#aebbb9" fill-opacity=".35" stroke="#dfe7e5" stroke-width="1.800"/>

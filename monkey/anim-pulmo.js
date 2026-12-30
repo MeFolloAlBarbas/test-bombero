@@ -1,7 +1,8 @@
 // Pulmoautomático de presión positiva. Manual de Protección respiratoria (2026): pulmoautomático y presión positiva.
 // Por dentro, el esquema habitual (membrana, muelle, palanca y válvula), simplificado: el manual no lo dibuja.
-import {ease} from './anim-ascenso.js?v=1';
+import {ease,flujo} from './anim-ascenso.js?v=1';
 export const titulo='Pulmoautomático';
+export const fluye='0111';
 export const pasos=[['Presión positiva','Dentro de la máscara hay siempre un poco más de presión que fuera.'],['Inhalas: la válvula se abre','La presión baja, la {a:membrana} se hunde y la {c:palanca} abre la {r:válvula}: entra {z:aire}.'],['Exhalas: la válvula se cierra','La presión sube, la {a:membrana} vuelve y corta el {z:aire}. Lo espirado sale fuera.'],['Si hay una fuga','El {z:aire} de dentro sale por el hueco y no deja entrar los contaminantes.']];
 const A='#f4d35e',Z='#9fc3e8',C='#eda46a',R='#f08fa8',G='#aebbb9';
 // m: lo que se hunde la membrana · p: presión en la máscara por encima de la de fuera · ex: válvula de exhalación · fu: fuga
@@ -10,9 +11,9 @@ const bola=(x,y,c,o=1,r=2.3)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}"
 const por=(L,u)=>{const n=L.length-1,i=Math.min(n-1,Math.floor(u*n)),k=u*n-i;return[L[i][0]+(L[i+1][0]-L[i][0])*k,L[i][1]+(L[i+1][1]-L[i][1])*k];};
 const VA=[[28,92],[28,64],[18.5,57],[18.5,46],[26,45],[25,35],[12,17],[-8,2],[-30,0],[-48,0],[-62,2]],SA=[[-62,4],[-54,16],[-48,30],[-44,44],[-40,56]];
 export const dibuja=t=>{const e=est(t),g=17*e.m,mx=62-9*e.m,ab=e.m;
-  const entra=ab>.03?Array.from({length:16},(_,i)=>{const p=por(VA,(i/16+t*1.5)%1);return bola(...p,Z,Math.min(1,ab*1.6));}).join(''):[0,1,2,3].map(i=>bola(28,62+i*10,Z)).join('');
-  const sale=e.ex>.03?[0,1,2,3,4,5].map(i=>bola(...por(SA,(i/6+t*1.5)%1),G,e.ex)).join(''):'';
-  const fuga=e.fu>.03?[0,1,2,3,4].map(i=>{const k=(i/5+t*1.7)%1;return bola(-66+17*k,-51-23*k,Z,e.fu*(1-k*.5));}).join('')+[[-34,-80],[-22,-66],[-40,-92],[-14,-82],[-26,-94],[-8,-70]].map(([x,y],i)=>bola(x+3*Math.sin(t*9+i),y+2*Math.cos(t*8+i),'#6d7c81',e.fu,3.4)).join(''):'';
+  const entra=ab>.03?Array.from({length:16},(_,i)=>{const p=por(VA,(i/16+(t+flujo.n)*1.5)%1);return bola(...p,Z,Math.min(1,ab*1.6));}).join(''):[0,1,2,3].map(i=>bola(28,62+i*10,Z)).join('');
+  const sale=e.ex>.03?[0,1,2,3,4,5].map(i=>bola(...por(SA,(i/6+(t+flujo.n)*1.5)%1),G,e.ex)).join(''):'';
+  const fuga=e.fu>.03?[0,1,2,3,4].map(i=>{const k=(i/5+(t+flujo.n)*1.7)%1;return bola(-66+17*k,-51-23*k,Z,e.fu*(1-k*.5));}).join('')+[[-34,-80],[-22,-66],[-40,-92],[-14,-82],[-26,-94],[-8,-70]].map(([x,y],i)=>bola(x+3*Math.sin((t+flujo.n)*9+i),y+2*Math.cos((t+flujo.n)*8+i),'#6d7c81',e.fu,3.4)).join(''):'';
   let mu=`M82 0`;for(let i=1;i<=9;i++)mu+=`L${(82-(82-mx-3)*i/9).toFixed(1)} ${i===9?0:i%2?-7:7}`;
   const px=-104+72*e.p;
   return `<svg viewBox="-128 -98 256 197" role="img" aria-label="Pulmoautomático en corte" font-family="Barlow,sans-serif" font-size="12" font-weight="500">

@@ -7,7 +7,7 @@ test('cada animación tiene su mecanismo, su miniatura y su sitio sin conexión'
   const A=JSON.parse(lee('monkey/animaciones.json')),sw=lee('firebase-messaging-sw.js');
   assert.ok(Object.keys(A).every(k=>/^\d+$/.test(k)));assert.deepEqual([...new Set(Object.values(A))].sort(),[...NOMBRES].sort());
   for(const n of NOMBRES){assert.ok(fs.existsSync(new URL(`../img/anim/${n}.webp`,import.meta.url)),n);assert.ok(sw.includes(`'monkey/anim-${n}.js'`),n);
-    const M=await import(`../monkey/anim-${n}.js`);assert.ok(M.titulo&&M.pasos.length>1&&M.pasos.every(p=>p.length===2));assert.equal(!!M.modelo,!!M.separa);
+    const M=await import(`../monkey/anim-${n}.js`);assert.ok(M.titulo&&M.pasos.length>1&&M.pasos.every(p=>p.length===2));assert.equal(!!M.modelo,!!M.separa);if(M.fluye)assert.match(M.fluye,new RegExp(`^[01]{${M.pasos.length}}$`),n);
     for(let t=0;t<=M.pasos.length-1;t+=.25){const s=M.dibuja(t);assert.match(s,/^<svg [\s\S]*<\/svg>$/);assert.doesNotMatch(s,/NaN|undefined/);}}
 });
 test('gorjas: con las placas arriba el pilar cabe por todos los pasos, y con ellas abajo por ninguno',async()=>{

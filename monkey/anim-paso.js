@@ -1,5 +1,7 @@
 // Tensión de contacto y tensión de paso. Manual de Conceptos básicos de electricidad, «Tensión de contacto y tensión de paso».
+import {flujo} from './anim-ascenso.js?v=1';
 export const titulo='Tensión de contacto y de paso';
+export const fluye='11111';
 export const pasos=[['Una fuga llega al suelo','La {a:corriente} pasa de la torre a la tierra. El suelo coge tensión: más cuanto más cerca.'],['Tensión de contacto','Toca la torre con la mano y tiene los pies en el suelo: la {a:corriente} le cruza el cuerpo.'],['Tensión de paso','No toca nada. Pero entre un pie y otro, a 1 metro, hay {r:distinta tensión}.'],['Cruza de un pie al otro','La {a:corriente} entra por el pie adelantado, el más cercano, y sale por el retrasado.'],['Cómo alejarse','Pasos muy cortos o arrastrando los pies: casi no hay {r:diferencia} entre un pie y otro.']];
 const A='#f4d35e',Z='#9fc3e8',R='#f08fa8',G2='#6d7c81',G3='#aebbb9',G4='#dfe7e5';
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
@@ -18,7 +20,7 @@ const S=28,TOR=-86,V=x=>64*18/(18+Math.max(0,x-TOR-14)*.42);   // S: el suelo. V
 export const est=t=>{const gira=ease((t-3.05)/.3),anda=ease((t-3.4)/.6);return{fuga:1,p1:ease((t-.3)/.3)*(1-ease((t-1.1)/.3)),mano:ease((t-.55)/.3),c1:ease((t-.8)/.2)*(1-ease((t-1.05)/.15)),p2:ease((t-1.4)/.3),dif:ease((t-1.7)/.3),c2:ease((t-2.2)/.3)*(1-ease((t-3)/.15)),cerca:mz(-24,14,ease((t-3)/.35))+16*anda,lejos:mz(20,24,ease((t-3)/.35))+16*anda+1.5*Math.sin(anda*Math.PI*4),mira:mz(1,-1,gira),anda};};
 // Persona: f1 y f2 son los pies, h la cadera, m la mano que se ve
 const quien=(f1,f2,hx,m,q,o)=>{const hy=S-35+Math.abs(f2-f1)*.1,sh=[hx+q*-1,hy-27],r=(f,c)=>lin([[hx,hy],[(hx+f)/2-q*4,(hy+S)/2],[f,S-3]],c,8)+lin([[f,S-2.500],[f-q*7,S-2.500]],'#232d2f',5);return `<g opacity="${o.toFixed(2)}">${r(f2,'#4b6470')}${r(f1,'#5f7f8b')}${lin([[hx,hy],sh],'#6d8f9c',14)}${lin([[sh[0],sh[1]+1],m[1],m[0]],'#7f9faa',6)}<circle cx="${n1(m[0][0])}" cy="${n1(m[0][1])}" r="3.600" fill="#d8a88a"/><circle cx="${n1(hx-q)}" cy="${n1(hy-42)}" r="7.500" fill="#d8a88a"/><path transform="translate(${n1(hx-q)} ${n1(hy-42)}) scale(${n1(q>=0?-1:1)} 1)" d="M-9 -1a9 9.500 0 0 1 18 0l3 2h-21z" fill="${G4}"/></g>`;};
-export const dibuja=t=>{const e=est(t),f=t*14;
+export const dibuja=t=>{const e=est(t),f=(t+flujo.n)*14;
   let ani='';for(let k=5;k>0;k--)ani+=`<path d="M${TOR-k*30-14} ${S}A${k*30+14} ${k*13+8} 0 0 0 ${TOR+k*30+14} ${S}Z" fill="${A}" opacity="${(e.fuga*.085).toFixed(3)}"/>`;
   const barra=(x,o)=>`<rect x="${n1(x-4)}" y="${S+3}" width="8" height="${n1(V(x)*e.fuga)}" rx="2" fill="${A}" opacity="${o.toFixed(2)}"/>`,curva=[];for(let x=TOR+16;x<=130;x+=6)curva.push([x,S+3+V(x)*e.fuga]);
   const h1=TOR+44,ma=[mz(h1-8,TOR+13,e.mano),mz(0,-24,e.mano)],p1=[[ma[0],ma[1]],[h1-14,-16]],y1=S-35,hx=(e.cerca+e.lejos)/2,y2=S-35+Math.abs(e.lejos-e.cerca)*.1,ma2=[[hx-9*e.mira,y2-3],[hx-6*e.mira,y2-14]];

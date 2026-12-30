@@ -1,5 +1,7 @@
 // Caldera mixta: sus 5 tuberías y qué circula en cada modo. Manual de ACS, 2.2.2.
+import {flujo} from './anim-ascenso.js?v=1';
 export const titulo='Caldera mixta';
+export const fluye='01111';
 export const pasos=[['Cinco tuberías por debajo','En orden: {c:ida} de calefacción, {r:agua caliente}, {a:gas}, {z:agua fría} y {c:retorno} de calefacción.'],['Pide calefacción','La bomba mueve el {c:agua del circuito}: se calienta en el serpentín, va a los radiadores y vuelve.'],['Se abre un grifo','Un sensor nota que pasa {z:agua fría} y la válvula de 3 vías gira hacia el intercambiador de placas.'],['Sale agua caliente','El {c:agua del circuito} calienta la {z:fría} a través de las placas. Nunca se mezclan.'],['O una cosa o la otra','Nunca hace las dos a la vez: primero, el {r:agua caliente}. Al cerrar el grifo, vuelve la calefacción.']];
 const A='#f4d35e',Z='#9fc3e8',C='#eda46a',R='#f08fa8',G1='#46555a',G2='#6d7c81',G3='#aebbb9',G4='#dfe7e5',F='#0b100f';
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
@@ -20,7 +22,7 @@ const svg=(que,s)=>`<svg viewBox="-130 -100 260 200" role="img" aria-label="${qu
 export const est=t=>{const gri=ease((t-1)/.3)*(1-ease((t-3.15)/.25)),gira=ease((t-1.45)/.35)-ease((t-3.45)/.3);return{gri,val:90-90*gira,fue:ease(t/.35),cal:ease((t-.2)/.3)*(1-ease(gira*3)),aux:ease((gira-.66)*3),rosa:ease((t-2)/.5)*gri};};
 const X=[-88,-44,0,44,88],SERP=[[88,-70],[52,-70],[52,-82],[34,-82],[34,-62],[14,-62],[14,-82],[-6,-82],[-6,-62],[-26,-62],[-26,-82],[-46,-82],[-46,-70],[-88,-70]];
 const VUEL=[[88,56],[88,-12]],SUBE=[[88,-12],[88,-70]],BAJA=[[-88,-70],[-88,-12]],IDA=[[-88,-12],[-88,56]],PRI=[[-88,-12],[88,-12]],FRIA=[[44,56],[44,18],[-6,18]],CALI=[[-6,18],[-44,18],[-44,56]],GAS=[[0,56],[0,-44]];
-export const dibuja=t=>{const e=est(t),f=t*15,ini=1-ease(t*3),tubo=(L,c,o)=>lin(L,F,11)+lin(L,c,8,.16+.24*o),vivo=Math.max(e.cal,e.aux),
+export const dibuja=t=>{const e=est(t),f=(t+flujo.n)*15,ini=1-ease(t*3),tubo=(L,c,o)=>lin(L,F,11)+lin(L,c,8,.16+.24*o),vivo=Math.max(e.cal,e.aux),
   nom=(i,a,b,c,o)=>`<circle cx="${X[i]}" cy="63" r="8" fill="${c}" opacity="${(.45+.55*o).toFixed(2)}"/><text x="${X[i]}" y="67.200" text-anchor="middle" fill="${F}">${i+1}</text>`+txt(X[i],83,a,c,'middle',.6+.4*o)+txt(X[i],95,b,c,'middle',.6+.4*o);
   const c1=Math.max(ini,e.cal),c2=Math.max(ini,e.gri),ll=[-26,-13,0,13,26].map((x,i)=>llama(x,-45,10,14*e.fue,f*.9+i*2)).join('');
   return svg('Caldera mixta por dentro',`<rect x="-112" y="-96" width="224" height="140" rx="9" fill="#18211f" stroke="${G1}" stroke-width="1.5"/>
