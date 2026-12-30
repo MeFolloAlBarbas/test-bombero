@@ -240,3 +240,11 @@ test('si al pasar a la nube no se puede leer lo de Firebase, no se da por pasada
   const A2=createSync({getDb:()=>A.db,ctx:{fs:srv.fs,db:{},pid:'p',nube:nubeDe(env,'uA')},deviceId:'A',getCache:A.ver,onRemote:A.carga,reload:A.carga,onStatus:s=>estados.push(s)});t.after(()=>A2.stop());
   await A2.start();assert.ok(estados.includes('error'));assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM mk_envios').first()).n,0,'nada a medias');
   srv.fs.getDocs=lee;await A2.start();await espera();assert.ok((await env.DB.prepare('SELECT COUNT(*) AS n FROM mk_envios').first()).n>0);});
+
+test('al volver sin red todavía, se insiste solo a los 3 y a los 12 s, sin tocar nada (30/12)',async t=>{const env={DB:d1().DB};
+  const A=await dispositivo(null,'A',nubeDe(env,'uA')),nube=nubeDe(env,'uB');let falla=0;const B=await dispositivo(null,'B',(...x)=>falla-->0?Promise.reject(new Error('sin red')):nube(...x));
+  for(const d of [A,B]){t.after(()=>d.sync.stop());await d.sync.start();await espera();}
+  await B.sync.flushNow();B.sync.pause();await A.estudia('a',T,7);await A.envia();
+  const esperas=[],st=globalThis.setTimeout;globalThis.setTimeout=(f,ms,...r)=>{if(ms>=3000&&ms<=12000){esperas.push(ms);ms=0;}return st(f,ms,...r);};
+  try{falla=2;await B.sync.resume();for(let i=0;i<4;i++)await espera();}finally{globalThis.setTimeout=st;}
+  assert.deepEqual(esperas,[3000,12000]);await B.carga();assert.equal(B.tarjeta('a').nominalInterval,7);});

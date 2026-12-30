@@ -68,7 +68,10 @@
     const com = L.com || R.com ? { p: { ...L.com?.p, ...R.com?.p }, a: { ...L.com?.a, ...R.com?.a }, m: { ...L.com?.m, ...R.com?.m } } : null;
     // Tandas de la pestaña Test: la unión; cada una la corrige el servidor una sola vez.
     const test = L.test || R.test ? { ...L.test, ...R.test } : null;
-    return { stats, fallos, daily, start, guard, rep, des, tir, gasto, tach, rs, ...(carta ? { carta } : {}), ...(cev ? { cev } : {}), ...(com ? { com } : {}), ...(test ? { test } : {}) };
+    // Mensajes del ranking leídos, por persona: hasta el más reciente que se ha visto en cualquier dispositivo.
+    const msj = L.msj || R.msj ? { ...L.msj } : null;
+    for (const o in R.msj || {}) msj[o] = Math.max(msj[o] || 0, R.msj[o]);
+    return { stats, fallos, daily, start, guard, rep, des, tir, gasto, tach, rs, ...(carta ? { carta } : {}), ...(cev ? { cev } : {}), ...(com ? { com } : {}), ...(test ? { test } : {}), ...(msj ? { msj } : {}) };
   }
 
   root.Progreso = { ESPERA_NUBE, PLAZOS, aprendida, vence, repasada, fusionar };
