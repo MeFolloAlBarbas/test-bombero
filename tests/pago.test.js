@@ -157,3 +157,10 @@ test('con la clave de prueba de Stripe solo empieza el administrador: una tarjet
     FB['admins/u3'] = { pid: 'p3' }; assert.equal((await pide(3, '/empezar', { producto: 'test', acepto: true })).estado, 200);
   } finally { env.STRIPE_SECRET = antes; for (const k of ['duenos/p3', 'devices/u3', 'perfiles/k3', 'admins/u3']) delete FB[k]; }
 });
+
+test('carta Espartano: una sola, para la primera compra de verdad; ni de prueba, ni sin pagar, ni del administrador', async () => {
+  const compra = (n, status, mas = {}, admin) => aviso({ type: 'customer.subscription.updated', livemode: true, data: { object: sub(status, { id: 'sub_c' + n, metadata: { pid: 'p' + n, producto: 'bcm-test', ...(admin && { admin: '1' }) } }) }, ...mas });
+  const quien = () => sq.prepare('SELECT pid, n FROM cartas_evento WHERE carta = 14').all().map(x => ({ ...x }));
+  await compra(71, 'active', { livemode: false }); await compra(72, 'incomplete'); await compra(73, 'active', {}, true); assert.deepEqual(quien(), []);
+  await compra(74, 'active'); await compra(75, 'active'); await compra(74, 'active'); assert.deepEqual(quien(), [{ pid: 'p74', n: 1 }]);
+});

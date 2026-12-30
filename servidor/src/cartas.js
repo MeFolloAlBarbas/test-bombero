@@ -1,4 +1,4 @@
-// Cartas de evento (22/12/2026): se ganan por entrar en unas fechas, por publicar en la Comunidad o por hacer el primer Open, no por acertar. La fecha y el número (orden de llegada) los pone el servidor.
+// Cartas de evento (22/12/2026): se ganan por entrar en unas fechas, por publicar en la Comunidad, por hacer el primer Open o por ser quien primero compra (esa la da pago.js), no por acertar. La fecha y el número (orden de llegada) los pone el servidor.
 // POST /cartas {yo}: da a quien entra las que le tocan (una vez), y devuelve quién tiene cada una y con qué número: {11: {pid: n}}.
 import '../../dia.js';
 import { Fallo, quien } from './persona.js';

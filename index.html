@@ -1036,6 +1036,12 @@ div.k>canvas{position:absolute;inset:0;z-index:-1;width:100%;height:100%}.k:has(
 body.msj header .tabs a[href$="ranking"]::after{content:"";position:absolute;left:calc(50% + 10px);top:6px;bottom:auto;width:9px;height:9px;margin:0;border:2px solid var(--surf);border-radius:50%;box-sizing:content-box;background:var(--nvac);transform:none}@media(min-width:1000px){body.msj header .tabs a[href$="ranking"]::after{left:34px;top:9px}}
 .rkf .r.kf+.r{border-top-color:transparent}.rkf .r.kf .l,.rkf .r.kf .tally{color:rgba(255,255,255,.82)}.rkf .r.kf .p b{text-shadow:none}.rkf .r.kf.yo{outline:2px solid var(--nvac);outline-offset:-2px;box-shadow:none}
 .rkf .r.kf .n{color:#fff}.rkf .r.kf.fav .n{color:#9fe6e8}.rkf .r.kf .cara{z-index:2;box-shadow:0 0 0 2px #fff;text-shadow:none}
+/* la carta única, en la fila del ranking: filo de oro y un brillo que la cruza de vez en cuando */
+.rkf .r.kf[style*="/f14.webp"]{background:linear-gradient(90deg,rgba(8,3,2,.78),rgba(8,3,2,.4) 38%,rgba(8,3,2,0) 50%,rgba(8,3,2,0) 66%,rgba(8,3,2,.62) 80%),var(--a) center/cover var(--k)}
+.r.kf[style*="/f14.webp"] .kf-b{overflow:hidden;box-shadow:inset 0 0 0 1.5px #e3b04b}
+.r.kf[style*="/f14.webp"] .kf-b::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,rgba(255,226,150,.5) 50%,transparent 58%);transform:translateX(-100%);animation:unicaBrillo 6s ease-in-out infinite}
+@keyframes unicaBrillo{0%,60%{transform:translateX(-100%)}90%,100%{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.r.kf[style*="/f14.webp"] .kf-b::after{display:none}}
 .kf-b{position:absolute;inset:0;z-index:1;min-height:0;padding:0;border:0;background:none;border-radius:13px}
 /* Carta abierta */
 dialog.kd{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;border:0;box-sizing:border-box;background:#05080a;color:#eef4f4;overflow:hidden;text-align:center;font-size:min(17.5px,2.35dvh,4.6vw)}
@@ -1667,7 +1673,7 @@ const encuadraFoto=im=>new Promise(fin=>{let sale='';hoja('Encuadra tu foto',(el
   el.querySelector('.sus-va').onclick=()=>{sale=c.toDataURL('image/jpeg',.85);d.close()};mueve(0,0)},()=>fin(sale))});
 // ===== Cartas de prestigio (17/12): reglas en cartas.js. S.carta = {p: la puesta (0 = ninguna), t: cuándo, v: la última descubierta} =====
 const CARTA_V=3,   // al cambiar un dibujo, subirlo: las imágenes se guardan un año en el navegador
-  CARTA_COL=['','#e8a971','#6cb1ab','#b091ab','#3f4367','#7d4e4a','#2aaba6','#3f3434','#45305f','#5c4926','#958884','#4f503c','#733f6b','#1c5848'],  // color medio de cada tira: se ve hasta que llega
+  CARTA_COL=['','#e8a971','#6cb1ab','#b091ab','#3f4367','#7d4e4a','#2aaba6','#3f3434','#45305f','#5c4926','#958884','#4f503c','#733f6b','#1c5848','#4a1b0f'],  // color medio de cada tira: se ve hasta que llega
   CARTA_ORDEN=[7,12,2,17,9,0,14,5,19,11,3,16,8,13,1,18,6,10,4,15];  // en qué orden se destapan las 20 piezas
 const cartasHay=()=>!!(PID&&BANK.length&&OPOID==='madrid');
 // La colección de la Comunidad de Madrid es otra (Pedro, 25/12: «me gusta lo de cartas coleccionables propias»): los mismos dibujos, ganados con su nivel. La puesta y la
@@ -1703,15 +1709,16 @@ function descubreEv(aqui){clearTimeout(descubreEv.t);const p=misEv().find(cartaN
 // va: cuántas de esas piezas se destapan a la vista, una tras otra
 const cartaPieza=(p,n,va=0)=>`<div class="kz" style="${cartaFondo(p)}" aria-hidden="true">${CARTA_ORDEN.map((_,i)=>{const j=CARTA_ORDEN.indexOf(i);return `<i class="${j>=n?'':j<n-va?'ya':'va'}"${va>1&&j<n&&j>=n-va?` style="animation-delay:${(.7+(j-n+va)*.16).toFixed(2)}s"`:''}></i>`}).join('')}</div>`;
 function cartaHtml(c){const f=(n,t)=>`<span><b>${n.toLocaleString('es-ES')}</b>${t}</span>`;
-  return `<div class="k" style="${cartaFondo(c.p)};--o:.14"><span class="k-br"></span><span class="k-nu">${c.p>Cartas.MAX?(EV[c.p]||{})[c.id]?'#'+EV[c.p][c.id]:'':c.p}</span><div class="k-pie"><div class="k-qn">${cara(c.id,c.n)}<b>${esc(c.n)}</b></div><div class="k-da">${(c.da||[[c.ok,'aciertos'],[c.r,'racha'],[c.v,c.v===1?'victoria':'victorias']]).map(x=>f(...x)).join('')}</div></div></div>`}
+  return `<div class="k" style="${cartaFondo(c.p)};--o:.14"><span class="k-br"></span><span class="k-nu"${c.p===UNICA?' style="font-size:1.8em"':''}>${c.p>Cartas.MAX?(EV[c.p]||{})[c.id]?c.p===UNICA?'1 de 1':'#'+EV[c.p][c.id]:'':c.p}</span><div class="k-pie"><div class="k-qn">${cara(c.id,c.n)}<b>${esc(c.n)}</b></div><div class="k-da">${(c.da||[[c.ok,'aciertos'],[c.r,'racha'],[c.v,c.v===1?'victoria':'victorias']]).map(x=>f(...x)).join('')}</div></div></div>`}
 function ponCarta(p){if(OPOID==='bcm')return cbGuarda({p}).then(()=>{if(!HB.el?.isConnected)render()});S.carta={v:0,...S.carta,p,t:Date.now()};save();pushRank.flush();if(!run)render()}   // con una pregunta abierta no se repinta: se perdería la explicación
-const CARTA_POR={11:'Por entrar en Nochebuena o Navidad',12:'Por publicar una pregunta en la Comunidad',13:'Por hacer el primer Open, el 30 de enero de 2027'};   // las de evento; las demás, por acertar. Lo lee cualquiera que abra la carta
+const UNICA=14;   // solo la tiene una persona (Pedro, 30/12)
+const CARTA_POR={11:'Por entrar en Nochebuena o Navidad',12:'Por publicar una pregunta en la Comunidad',13:'Por hacer el primer Open, el 30 de enero de 2027',14:'Por ser la primera persona en comprar'};   // las de evento; las demás, por acertar. Lo lee cualquiera que abra la carta
 // c: {p, id, n, ok, r, v}. nueva: llega boca abajo y se descubre al tocarla.
 function abreCarta(c,nueva){
   const bcm=OPOID==='bcm',gente=bcm?RKB.d?.filas||[]:RK.docs,mia=c.id===PID,puesta=mia&&cartaEst().p===c.p,otros=gente.filter(d=>d.id!==PID&&(bcm?Cartas.nivel(d.x||0).p:Cartas.ganadas(d.c))>=c.p).length,n=c.p>Cartas.MAX?Object.keys(EV[c.p]||{}).length:otros+((bcm?Cartas.nivel(bcmX()||0).p:cartasHay()?miNivel().p:0)>=c.p?1:0);
   const d=document.createElement('dialog');d.className='kd';d.tabIndex=-1;d.dataset.noswipe='';d.style.cssText=cartaFondo(c.p);d.setAttribute('aria-label',`Carta ${c.p}, ${Cartas.NOMBRES[c.p]}`);
   d.innerHTML=`<div class="kd-f"></div><p id="kdT" role="status">${nueva?'Toca para descubrirla':Cartas.NOMBRES[c.p]}</p><button type="button" class="kd-e" aria-label="${nueva?'Descubrir la carta':'Carta de '+esc(c.n)}"><div class="kd-g"><div class="kd-v${nueva?' tap':''}">${cartaHtml(c)}<div class="k-rev"><span>?</span></div></div></div></button>
-  <p class="kd-d"><b>${CARTA_POR[c.p]||`Por acertar ${Cartas.preguntas(c.p).toLocaleString('es-ES',{useGrouping:'always'})} preguntas`}</b><br>${(c.p>Cartas.MAX||gente.length)&&n?n===1?'Solo la ha conseguido 1 persona':`La han conseguido ${n} personas`:''}</p><div class="nav kd-d">${mia?`<button type="button" class="btn" id="kdP">${puesta?'Quitármela':'Ponérmela'}</button>`:''}<button type="button" class="btn sec" id="kdC">${nueva?'Ahora no':'Cerrar'}</button></div>`;
+  <p class="kd-d"><b>${CARTA_POR[c.p]||`Por acertar ${Cartas.preguntas(c.p).toLocaleString('es-ES',{useGrouping:'always'})} preguntas`}</b><br>${(c.p>Cartas.MAX||gente.length)&&n?c.p===UNICA?'Única: no habrá otra igual':n===1?'Solo la ha conseguido 1 persona':`La han conseguido ${n} personas`:''}</p><div class="nav kd-d">${mia?`<button type="button" class="btn" id="kdP">${puesta?'Quitármela':'Ponérmela'}</button>`:''}<button type="button" class="btn sec" id="kdC">${nueva?'Ahora no':'Cerrar'}</button></div>`;
   const e=d.querySelector('.kd-e'),g=d.querySelector('.kd-g'),v=d.querySelector('.kd-v'),luz=d.querySelector('.k'),pie=d.querySelectorAll('.kd-d'),ver=x=>pie.forEach(p=>p.style.visibility=x?'':'hidden');
   if(nueva)ver(false);
   e.onclick=()=>{if(!v.classList.contains('tap'))return;v.classList.remove('tap');if(bcm)cbGuarda({v:c.p}).then(paintTabs);else if(c.p>Cartas.MAX)S.cev={...S.cev,[c.p]:1};else S.carta={p:0,t:0,...S.carta,v:Math.max((S.carta||{}).v||0,c.p)};save();paintTabs();document.getElementById('kdT').textContent=Cartas.NOMBRES[c.p];e.setAttribute('aria-label','Carta de '+c.n);ver(true);vib([30,40,60]);setTimeout(anima,950)};   // ya girada: prepararla puede parar la pantalla
@@ -2774,7 +2781,7 @@ async function trasPago(){const [p,t,producto]=lsGet('pago-va').split('|'),vuelv
   if(vuelve)window.history.replaceState(window.history.state,'',location.pathname+location.hash);
   const pide=p===PID?producto.endsWith('ambos')?['mazos','test'].map(x=>producto.replace('ambos',x)):[producto]:[];
   for(let i=0;i<(vuelve?15:1);i++){if(i)await new Promise(r=>setTimeout(r,2000));
-    try{const L=(await pagoApi('')).licencias.map(l=>l.producto);if(L.length&&pide.every(x=>L.includes(x))){lsSet('pago-va','');await olvidaAcceso();if(vuelve){aviso('Suscripción activa',true);if(location.hash==='#perfil'&&!run)render()}return}}catch(e){}}
+    try{const L=(await pagoApi('')).licencias.map(l=>l.producto);if(L.length&&pide.every(x=>L.includes(x))){lsSet('pago-va','');await olvidaAcceso();traeCartas();if(vuelve){aviso('Suscripción activa',true);if(location.hash==='#perfil'&&!run)render()}return}}catch(e){}}
   if(vuelve)aviso('Tu pago está en camino. Lo tendrás al volver a abrir la web, en unos minutos. Si no, escríbenos desde Perfil → Suscripción.');else if(Date.now()-t>864e5)lsSet('pago-va','')}
 // Una vez al día se mira si el administrador ha dado o quitado el acceso.
 // Una vez al día; al dueño, que siempre tiene Test, se le vuelve a preguntar si aquí no consta (Pedro, 23/12: salió de «Ver como alumno» y Test seguía en la demo).

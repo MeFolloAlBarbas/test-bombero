@@ -8,10 +8,10 @@ const BA=ic('<path d="M6 21V4M6 4h11l-2.500 4L17 12H6"/>',20);
 const AVISO='Una de las 90 primeras preguntas está mal hecha a propósito y no cuenta para la nota. Al terminar te preguntaremos cuál es.';
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],mes=f=>MESES[f.slice(5,7)-1];
 const nota=x=>x.toFixed(2).replace('.',','),mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`,dd=n=>String(n).padStart(2,'0');
-// La mascota (Pedro, 30/12/2026): en la portada, al entregar y con la nota. Nunca durante el examen. Las imágenes son las de Hoy y las de las puertas de Monkey.
-const casa=(img,t)=>`<div class="opn-ca"><img src="img/${img}.webp?v=1" alt="" width="742" height="${img[0]==='p'?280:343}"><p>${t}</p></div>`;
-const HECHO=casa('puerta-1a','Buen trabajo. Ahora, a descansar.');
-const segun=y=>y.p===1?casa('hoy-open-b','La copa es tuya.'):y.nota>=7?casa('puerta-1a','Muy buena nota. No aflojes.'):y.nota>=5?casa('hoy-temario-b','Vas bien. Repasa los fallos y subirás.'):casa('hoy-temario-a','Toca estudiar. Empieza por los fallos.');
+// La mascota (Pedro, 30/12/2026): solo al entregar y con la nota. Nunca durante el examen. Dos posturas: la segunda entra sola al poco de verla.
+const casa=(n,t,gr='')=>`<div class="opn-ca ${gr}"><span aria-hidden="true">${['a','b'].map(p=>`<img class="${p}" src="img/open-${n}-${p}.webp?v=1" alt="" width="${ANCHO[n]}" height="330">`).join('')}</span><p>${t}</p></div>`;
+const ANCHO={entrega:615,copa:384,barra:453,escalera:583,mochila:475};
+const segun=y=>y.p===1?casa('copa','La copa es tuya.'):y.nota>=7?casa('barra','Muy buena nota. No aflojes.'):y.nota>=5?casa('escalera','Vas bien. Repasa los fallos y subirás.'):casa('mochila','Arriba. Toca repasar los fallos.');
 export const ENLACE='https://mefollolaviga.es/open';
 
 // h: lo que pone index.html → app, esc, admin() (ve la lista de apuntados), reglas() (las de dúos y tríos), inicio() (al inicio tras apuntarse; Pedro, 18/12), api(ruta,datos), publico() (sin sesión), sesion(), entrar(), expl(q), img(q), aviso(t), leer(k), guardar(k,x)
@@ -43,7 +43,6 @@ export function crear(h){
       <h2 class="opn-t"><span data-viaja="o1">Open</span><span data-viaja="o2">Gratis</span></h2><p class="opn-s">Con los temas nuevos</p>
       <p class="opn-f"><span data-viaja="o3">Sábado ${dia} de ${mes(f)}</span></p><p class="opn-h">${D.estado==='abierto'?'Abierto hasta las 20:00':'De 10:00 a 20:00'}</p>
       ${D.estado==='antes'?`<div class="opn-cd" role="timer" aria-label="Falta para que empiece" id="opCd"></div>`:''}
-      ${hecho?HECHO:D.estado==='antes'?casa('hoy-open-a',D.apuntado?'Tú estudia, que la copa la vigilo yo.':'Alguien se va a llevar la copa. Apúntate.'):D.estado==='abierto'?casa('hoy-temario-b',i?'El reloj sigue corriendo. Vuelve al examen.':'Lee bien cada pregunta antes de contestar.'):''}
       <div class="opn-pie">${D.impugnable&&D.estado!=='cerrado'&&!hecho?`<p class="opn-im">${BA}<span>${AVISO}</span></p>`:''}<p class="opn-l">95 preguntas · ${D.minutos} minutos · fallo −0,33</p>${accion}${h.admin?.()?`<button type="button" class="opn-n opn-ve" id="opVe">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'} · ver quiénes</button>`:`<p class="opn-n">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'}</p>`}
       ${h.equipo?.()?`<a class="opn-a" href="#equipo">${h.equipo()}</a>`:''}
       ${D.anterior&&D.estado==='antes'&&h.sesion()?`<button type="button" class="opn-a" id="opAnt">Resultados de ${mes(D.anterior)}</button>`:''}</div>`,'opn');
@@ -96,7 +95,7 @@ export function crear(h){
   function salir(){const d=ventana(`<h2>¿Quieres salir?</h2><p>El reloj sigue corriendo. Puedes volver y seguir mientras te quede tiempo.</p><button type="button" class="btn">Seguir</button><button type="button" class="btn sec">Salir</button>`,'Salir'),[a,b]=d.querySelectorAll('.btn');a.onclick=()=>d.close();b.onclick=()=>{d.close();deja();portada()}}
   async function entrega(solo){if(entrega.va||!R)return;entrega.va=1;clearInterval(reloj);reloj=0;document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove());
     try{await h.api('/guardar',{a:R.a,entregar:true});const min=Math.max(1,Math.round((Date.now()-R.inicio)/6e4));h.guardar(R.k,D?.impugnable?{ord:R.ord,s:R.s}:null);h.entregado?.();const ex=R;R=null;vista='fin';const fin=k=>{
-      raiz(`<h2 class="opn-f">Entregado</h2><p class="opn-h">${solo?'Se ha acabado el tiempo.':`Has tardado ${min} ${min===1?'minuto':'minutos'}.`}</p>${k>=0?`<p class="opn-h">Has señalado la ${k+1}.</p>`:''}<p class="opn-m">El ranking sale a las 21:00, cuando hayan acabado todos.</p>${HECHO}<button type="button" class="btn sec opn-b" id="opVu">Volver</button>`,'opn');$('#opVu').onclick=portada};D?.impugnable?senala(ex,fin):fin()}
+      raiz(`<h2 class="opn-f">Entregado</h2><p class="opn-h">${solo?'Se ha acabado el tiempo.':`Has tardado ${min} ${min===1?'minuto':'minutos'}.`}</p>${k>=0?`<p class="opn-h">Has señalado la ${k+1}.</p>`:''}<p class="opn-m">El ranking sale a las 21:00, cuando hayan acabado todos.</p>${casa('entrega','Buen trabajo. Ahora, a descansar.','gr')}<button type="button" class="btn sec opn-b" id="opVu">Volver</button>`,'opn');$('#opVu').onclick=portada};D?.impugnable?senala(ex,fin):fin()}
     catch(e){h.aviso(e.message);if(R&&Date.now()<R.limite){reloj=setInterval(tic,500);pregunta()}else{vista='fin';raiz(`<p class="opn-m" role="alert">${esc(e.message)}</p><button type="button" class="btn opn-b" id="opOt">Volver a intentarlo</button>`,'opn');$('#opOt').onclick=()=>entrega(solo)}}
     finally{entrega.va=0}}
 

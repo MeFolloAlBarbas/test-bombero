@@ -85,12 +85,16 @@ export function prepararReparto({cards,today,config={},fail={},deckIds=null,intr
     return p;};
   // Los repasos de cada día con techo: salen primero los de plazo más corto y el resto pasa al siguiente día de estudio.
   const plazos=[],plazo=k=>plazos[k]??(plazos[k]=Number(nombres[k].split('|')[2])||0);
-  const frenar=(series,q,techo)=>{const n=series.length,mass=[],nueva=num('new'),cola=[];alDiaDeEstudio(mass);
-    for(let d=0;d<n;d++){if(!(F[d]>0))continue;const m=mass[d]||[],x=series[d];let sitio=Math.max(0,techo-x.nuevas-(d?0:hechosHoy)),hechas=d?0:hechosHoy,esperan=0,s=d+1;while(s<H&&F[s]<=0)s++;
+  const frenar=(series,q,techo)=>{const n=series.length,mass=[],nueva=num('new'),cola=[],largas=[];alDiaDeEstudio(mass);
+    for(let d=0;d<n;d++){if(!(F[d]>0))continue;const m=mass[d]||[],x=series[d];let sitio=Math.max(0,techo-x.nuevas-(d?0:hechosHoy)),hechas=d?0:hechosHoy,esperan=0,largo=0,s=d+1;while(s<H&&F[s]<=0)s++;
       const ks=[];for(let k=0;k<m.length;k++)if(m[k]>=1e-3)ks.push(k);// menos de una milésima de tarjeta no se nota
-      for(const k of ks.sort((a,b)=>plazo(a)-plazo(b))){const v=Math.min(m[k],sitio);sitio-=v;hechas+=v;if(v>=1e-6)avanzar(mass,d,k,v);
+      for(const k of ks.sort((a,b)=>plazo(a)-plazo(b))){const v=Math.min(m[k],sitio);sitio-=v;hechas+=v;if(plazo(k)>.7*max)largo+=v;if(v>=1e-6)avanzar(mass,d,k,v);
         esperan+=m[k]-v;if(v<m[k]&&s<H){const y=mass[s]||(mass[s]=[]);y[k]=(y[k]||0)+m[k]-v;}}
-      if(q[d])avanzar(mass,d,nueva,q[d]);mass[d]=null;x.repasos=Math.round(hechas);cola.push(esperan);}return cola;};
+      if(q[d])avanzar(mass,d,nueva,q[d]);mass[d]=null;x.repasos=Math.round(hechas);cola.push(esperan);largas.push(largo);}
+    // Cuánto tarda en salir la última de la cola: las de plazo corto se le adelantan, así que solo avanza lo que se hace de las largas (30/12: contando
+    // todo lo del día salía la mitad). A los 10 días de pasar el máximo, repartirTecho la saca la primera. Medido tarjeta a tarjeta con techos de 700 a 1.300.
+    let espera=0;for(let d=0;d<cola.length;d++){let v=cola[d],j=0;while(v>.5&&j<10&&d+j+1<cola.length)v-=largas[d+ ++j];espera=Math.max(espera,Math.min(10,j));}
+    return {cola,espera};};
   ampliar(400);
   return (nuevas,techo=Number(cfg.techoDia)||0)=>{
     const n=Math.max(0,techo?Math.min(nuevas,Math.floor(techo/2)):nuevas);// con techo, las nuevas nunca ocupan más de la mitad
@@ -103,7 +107,7 @@ export function prepararReparto({cards,today,config={},fail={},deckIds=null,intr
     // Con techo, lo que no cabe un día espera a los siguientes, y mientras espera no genera más repasos (30/12: se contaba dos veces y «Después» salía
     // más alto con techo que sin él). «demora»: días de estudio de cola que se juntan
     // como mucho (pico) y los que quedan cuando las nuevas ya se han acabado y la carga se ha asentado (fin).
-    const demora={pico:0,fin:0};if(techo&&series.some(x=>x.nuevas+x.repasos>techo)){const E=frenar(series,q,techo).map(v=>v/techo);demora.pico=Math.max(...E);demora.fin=E.at(-1);}
+    const demora={pico:0,fin:0,espera:0};if(techo&&series.some(x=>x.nuevas+x.repasos>techo)){const r=frenar(series,q,techo),E=r.cola.map(v=>v/techo);demora.espera=r.espera;demora.pico=Math.max(...E);demora.fin=E.at(-1);}
     const final=series.slice(-28).filter(x=>x.factor>0);
     return {fresh,fin:quedan>0?null:ultimo<0?today:series[ultimo].day,series,demora,semana:semanaMasCargada(series),estable:Math.round(final.reduce((a,x)=>a+x.nuevas+x.repasos,0)/(final.length||1))};
   };
