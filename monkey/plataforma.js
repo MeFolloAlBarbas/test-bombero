@@ -20,8 +20,10 @@ async function traer(db,api,sk,ids,oficial){const out=new Map(),fotos=[];let top
     const faltan=new Map();for(const m of new Map(Object.values(r.tarjetas).flatMap(c=>c.m||[]).map(m=>[m.id,m])).values())if(!await getOne(db,'media',m.id))faltan.set(m.s,[...(faltan.get(m.s)||[]),m]);
     for(const p of r.paquetes||[]){const pide=p.l.flatMap((s,i)=>faltan.has(s)?[i]:[]);if(!pide.length)continue;const bytes=await api.paquete({...p,faltan:pide});let j=0;
       for(const i of pide){const s=p.l[i],L=faltan.get(s),foto=bytes.slice(j,j+=L[0].z);if(hex(await crypto.subtle.digest('SHA-256',foto))!==s)throw new Error('Una imagen ha llegado incompleta. Se volverá a pedir.');
-        for(const m of L){await putMedia(db,{id:m.id,name:m.n,mime:m.t,blob:new Blob([foto],{type:m.t}),sha256:s,collectionId:sk});fotos.push(await getOne(db,'media',m.id));}faltan.delete(s);}}
+        for(const m of L)await putMedia(db,{id:m.id,name:m.n,mime:m.t,blob:new Blob([foto],{type:m.t}),sha256:s,collectionId:sk});faltan.delete(s);}}
     if(faltan.size)throw new Error('Faltan imágenes. Se volverán a pedir.');
+    // Todas, también las que ya estaban guardadas: si un intento anterior se cortó a medias, la página aún no las conoce y la tarjeta salía sin imagen (nota de Pedro, 29/12).
+    for(const id of new Set(Object.values(r.tarjetas).flatMap(c=>c.m||[]).map(m=>m.id)))fotos.push(await getOne(db,'media',id));
     for(const [id,c] of Object.entries(r.tarjetas))out.set(id,c);
     if(r.tope)break;}
   return {out,tope,fotos};}
@@ -75,8 +77,8 @@ export async function ponerMazo(db,api,info,tarjetas,{deviceId='device'}={}){
   const fila=L=>L.map(c=>({entityType:'card',id:c.id,revision:c.revision||0}));
   const ordenar=async()=>{await softDeleteMany(db,fila(fuera),deviceId);await undoDeleteMany(db,fila(vuelven),deviceId);await soltarEditadas(db,iguales,cartas);};
   const apunta=async tope=>{const puestos=await mazosPuestos(db);puestos[info.sk]={huella:tope?null:info.huella,version:info.version,nombre:info.nombre,...(info.demo&&{demo:true})};await putOne(db,'settings',{key:CLAVE,value:puestos});};
-  // Ya estaba todo, tarjeta a tarjeta (lo normal en quien lo importó a mano): no se reescribe el mazo.
-  if(!cambian.length&&cartas.every(c=>mias.has(c.id)&&mias.get(c.id).css===c.css)){await ordenar();await apunta(false);return {cambiadas:0,retiradas:fuera.length,nuevas:0,vuelven:vuelven.length,tope:false};}
+  // Ya estaba todo y en el mismo orden, tarjeta a tarjeta (lo normal en quien lo importó a mano): no se reescribe el mazo.
+  if(!cambian.length&&cartas.every(c=>mias.has(c.id)&&mias.get(c.id).css===c.css&&mias.get(c.id).sourceOrder===c.sourceOrder)){await ordenar();await apunta(false);return {cambiadas:0,retiradas:fuera.length,nuevas:0,vuelven:vuelven.length,tope:false};}
   const {out,tope}=cambian.length?await traer(db,api,info.sk,cambian,oficial):{out:new Map(),tope:false,fotos:[]};
   const hecho=()=>({cambiadas:out.size,retiradas:fuera.length,vuelven:vuelven.length,nuevas:cartas.filter(c=>!mias.has(c.id)).length,tope});
   const texto=new Map();

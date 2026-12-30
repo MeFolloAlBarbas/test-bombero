@@ -163,7 +163,7 @@ test('las imágenes llegan en paquetes: pocas peticiones, solo las que faltan, y
   const {openMonkeyDB,getAll,getOne}=await import('../monkey/storage.js'),{mergeActiveRows}=await import('../monkey/backup.js'),{ponerseAlDia,rellenar,faltaTexto}=await import('../monkey/plataforma.js');await ok(await pide(9,'/acceso',{pid:'p2',dar:true}));sq.exec('DELETE FROM maz_entregas');
   const db=await openMonkeyDB('paq'),ver=async()=>mergeActiveRows(await getAll(db,'cards'),await getAll(db,'generationCards'),{activeGens:new Set((await getOne(db,'meta','activeGenerationIds')).value),store:'cards'});
   const A=api(2);await ponerseAlDia(db,A,[]);const mala=api(2,{async paquete(p){const b=await A.paquete(p);b[b.length-1]^=1;return b}});await assert.rejects(rellenar(db,mala,(await ver()).slice(0,20)),/incompleta/);assert.ok((await ver()).every(faltaTexto),'sin todas sus imágenes no hay texto');
-  A.paquetes=0;await rellenar(db,A,await ver());assert.equal(A.paquetes,1);assert.equal((await getAll(db,'media')).length,5);assert.ok(!(await ver()).some(faltaTexto));
+  A.paquetes=0;const otra=await rellenar(db,A,await ver());assert.equal(new Set(otra.fotos.map(m=>m.id)).size,5,'también las que dejó guardadas el intento cortado: si no, la tarjeta sale sin imagen hasta recargar');assert.equal(A.paquetes,1);assert.equal((await getAll(db,'media')).length,5);assert.ok(!(await ver()).some(faltaTexto));
 });
 test('sin acceso, o tras 30 días sin conexión, los mazos se cierran; un fallo del servidor no los cierra',{skip:!hay&&'falta fake-indexeddb'},async()=>{
   const {openMonkeyDB}=await import('../monkey/storage.js'),{ponerseAlDia,cerrado}=await import('../monkey/plataforma.js'),db=await openMonkeyDB('cerrado'),di=acceso=>ponerseAlDia(db,{async mazos(){return {acceso,mazos:[]}}},[]);
@@ -234,4 +234,7 @@ test('mazos solos: corregir escribe solo lo que cambia y queda igual que rehacie
   await corrige('2.2',[1,5,6,8,9],'OTRA ');const antes=limpia(await ver(uno)),bien=uno.transaction;uno.transaction=(n,m,...a)=>{const tx=bien(n,m,...a);if(m==='readwrite'&&n.includes?.('generationTemplates')){const os=tx.objectStore.bind(tx);tx.objectStore=x=>{const s=os(x);if(x==='generationCards'){const p=s.put.bind(s);let k=0;s.put=v=>{if(++k===3)tx.abort();return p(v);};}return s;};}return tx;};
   const roto=await ponerseAlDia(uno,api(9),await ver(uno)).catch(e=>({fallo:e}));assert.ok(roto.fallo);uno.transaction=bien;assert.deepEqual(limpia(await ver(uno)),antes);
   assert.equal((await ponerseAlDia(uno,api(9),await ver(uno))).fallo,null);assert.match((await ver(uno))[0].backHtml,/OTRA 1/);
+  // Solo cambia el orden: llega, y no toca lo estudiado.
+  const c0=await ver(uno);a0.cards.forEach((c,i)=>{c.sourceOrder=a0.cards.length-i;});await corrige('2.3',[1,5,6,8,9],'OTRA ');assert.equal((await ponerseAlDia(uno,api(9),await ver(uno))).fallo,null);const c1=new Map((await ver(uno)).map(c=>[c.id,c]));
+  assert.ok(c0.some(c=>c1.get(c.id).sourceOrder!==c.sourceOrder),'el orden nuevo llega');for(const c of c0)assert.deepEqual([c1.get(c.id).phase,c1.get(c.id).dueDay,c1.get(c.id).backHtml],[c.phase,c.dueDay,c.backHtml]);
 });
