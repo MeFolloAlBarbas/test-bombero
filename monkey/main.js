@@ -803,6 +803,8 @@ const RESERVA=100;   // cuentan para el tope del día (TOPE_NUEVAS): con más, e
 function porBajar(todo){const hoy=todayKey(),semana=localDayKey(Date.now()+7*864e5,cache.settings.timezone),L=cache.cards.filter(c=>!c.deletedAt&&(todo||!c.suspended)&&cache.plataforma?.has(c.collectionId)),falta=L.filter(faltaTexto);if(!falta.length)return [];
   const rep=falta.filter(c=>c.phase!=='new'&&(todo||(c.dueDay||hoy)<=semana)).sort((a,b)=>(a.dueDay||hoy)<(b.dueDay||hoy)?-1:1);if(todo)return [...rep,...falta.filter(c=>c.phase==='new')];
   const plan=deHoy.mazosDelPlan()||new Set(),fuera=new Set(cache.decks.filter(d=>d.extOf&&!d.extOn).map(d=>d.id)),por=new Map();for(const c of L)if(c.phase==='new'){if(!por.has(c.deckId))por.set(c.deckId,[]);por.get(c.deckId).push(c);}
+  // Con plan, las que van a salir antes: solo hay unos pocos temas abiertos (rondas.js).
+  if(deHoy.cupo()!=null){const id=new Map(L.map(c=>[c.id,c]));return [...rep,...deHoy.repartirNuevas([...por].flatMap(([d,N])=>plan.has(d)?N:[]),hoy,[]).slice(0,RESERVA).map(t=>id.get(t.cardId)).filter(faltaTexto)];}
   let van=[...por].filter(([id])=>plan.has(id));if(!van.length)van=[...por].filter(([id])=>!fuera.has(id));const toca=Math.ceil(RESERVA/Math.max(1,van.length));
   return [...rep,...van.flatMap(([,N])=>N.sort((a,b)=>(a.sourceOrder||0)-(b.sourceOrder||0)).slice(0,toca).filter(faltaTexto))];}
 let llenando=false;
@@ -886,7 +888,7 @@ let adelanto=null,enCola=null;
 async function answerCurrent(grade,mas={}){if(busy&&adelanto&&(revealed||esLarga(currentCard))){enCola=[grade,mas];return;}if(busy||!currentCard||!sesion.fila)return;
   const ses=sesion.fila,card0=currentCard;typedAnswer=null;typedFor=null;busy=true;root?.querySelectorAll('.mk-rate').forEach(b=>b.disabled=true);try{
     const guarda=sesion.responder(grade,card0,{config:schedConfig(card0.id),...mas});guarda.catch(()=>{});
-    const prev=editing?null:sesion.prevista(card0);if(prev){currentCard=prev;revealed=false;if(pintaCara()){adelanto=prev.id;const g=curGroup();root.querySelectorAll('.mk-session-counts>span').forEach(s=>s.classList.toggle('cur',s.classList.contains(g)));const h=$('.mk-progress>i',root);if(h)h.className='g-'+g;/* el subrayado azul/rojo/verde y la barra cambian a la vez que la tarjeta */const m=$('.mk-study-controls',root);if(m)m.innerHTML=esLarga(prev)?'':REVELAR;$('.mk-mia',root)?.remove();}else{currentCard=card0;revealed=true;}}
+    const prev=editing?null:sesion.prevista(card0,grade);if(prev){currentCard=prev;revealed=false;if(pintaCara()){adelanto=prev.id;const g=curGroup();root.querySelectorAll('.mk-session-counts>span').forEach(s=>s.classList.toggle('cur',s.classList.contains(g)));const h=$('.mk-progress>i',root);if(h)h.className='g-'+g;/* el subrayado azul/rojo/verde y la barra cambian a la vez que la tarjeta */const m=$('.mk-study-controls',root);if(m)m.innerHTML=esLarga(prev)?'':REVELAR;$('.mk-mia',root)?.remove();}else{currentCard=card0;revealed=true;}}
     const r=await guarda;
     if(r.enOtroSitio){await loadCache();if(sesion.fila===ses&&view==='study')await nextTask(grade==='again'?'good':grade);adelanto=enCola=null;busy=false;renderView();return;}   // vale la respuesta del otro dispositivo; se sigue sin más (Pedro, 22/12: el aviso no se entendía)
     if(r.teatro)demoIda=true;else sync?.schedule();if(r.teatro);else if(r.repetida)await loadCache();else{noteAnswer(grade,r.guardado);apilaDeshacer({...r.deshacer,combo:prevCombo});}
@@ -1167,7 +1169,7 @@ async function abrirPlan(sitio=null){await historial;if(sitio&&!sitio.isConnecte
     <div class="mk-cfg-row"><span class="l"><b>Cada tarjeta vuelve</b><small>como mucho</small></span>${paso('tope','Días')}</div>
     <div class="mk-cfg-row"><span class="l"><b>Techo al día</b><small>Si tocan más, esperan las que mejor te sabes</small></span>${paso('techo','Techo')}</div>
     ${mazos.length>1?`<details class="mk-plan-mazos"><summary class="mk-cfg-row"><b>Mazos</b><span data-v="mazos"></span></summary>
-      <div class="mk-cfg-seg" role="group">${[['vez','A la vez'],['seguido','Uno detrás de otro']].map(([k,t])=>`<button type="button" data-modo="${k}">${t}</button>`).join('')}</div>
+      <div class="mk-cfg-seg" role="group">${[['vez','Pocos a la vez'],['seguido','Uno detrás de otro']].map(([k,t])=>`<button type="button" data-modo="${k}">${t}</button>`).join('')}</div>
       ${mazos.map(m=>`<button type="button" class="mk-plan-mazo" role="switch" data-mazo="${esc(m.id)}"><span>${esc(m.nombre)}</span><small>${fmt(m.nuevas+(conExtension(m)?m.ext.nuevas:0))}</small><i aria-hidden="true"></i></button>`).join('')}</details>`:''}
     <div class="mk-rep-actions">${sitio?'':'<button type="button" class="quiet" data-r="cancel">Cancelar</button>'}<button type="button" class="primary" data-r="apply" disabled>Guardar</button></div></div>`;
   const q=x=>w.querySelector(x),val=(k,t)=>{const o=q(`[data-v="${k}"]`);if(o)o.textContent=t;},barra=q('.mk-rep-barra'),cal=q('.mk-plan-dia input'),chart=q('.mk-rep-chart'),lee=q('.mk-rep-lee'),err=q('.mk-rep-err'),apply=q('[data-r=apply]');
@@ -1175,7 +1177,7 @@ async function abrirPlan(sitio=null){await historial;if(sitio&&!sitio.isConnecte
     for(const b of w.querySelectorAll('[data-wd]')){const on=Number(v.week[b.dataset.wd]??1)>0;b.className=on?'f':'r';b.setAttribute('aria-label',`${WD_NAMES[b.dataset.wd]}: ${on?'estudio':'descanso'}`);}
     for(const b of w.querySelectorAll('[data-modo]')){b.classList.toggle('on',b.dataset.modo===v.modo);b.setAttribute('aria-pressed',b.dataset.modo===v.modo);}
     let n=0;for(const b of w.querySelectorAll('[data-mazo]')){const on=!v.fuera.has(b.dataset.mazo);n+=on;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);}
-    val('mazos',`${n===mazos.length?'Todos':`${n} de ${mazos.length}`}${n>1?v.modo==='vez'?', a la vez':', uno detrás de otro':''}`);};
+    val('mazos',`${n===mazos.length?'Todos':`${n} de ${mazos.length}`}${n>1?v.modo==='vez'?', pocos a la vez':', uno detrás de otro':''}`);};
   const calcular=()=>{if(!plan)return;const r=last=plan(v.n,v.techo),julio=metaJulio();
     val('semana',`${fmt(r.semana)} al día`);val('estable',`≈ ${fmt(r.estable)} al día`);lee.textContent='';
     const fin=q('[data-v=fin]');fin.textContent=!r.fresh?'Ya están todas':r.fin?fmtFin(r.fin):'Después de 2029';cal.value=r.fin||'';const tarde=r.fresh>0&&!(r.fin<=julio)&&(!temario||temario.completo);fin.classList.toggle('warn',tarde);
@@ -1636,7 +1638,7 @@ async function onRemoteChanges(r){if(!await traerCambiadas(r)){await loadCache()
   if(view==='study')scheduleWaitingRefresh().catch(()=>{});}   // conciliar ha cambiado la lista de hoy: se relee ya, para no esperarla al responder
 if(typeof document!=='undefined'&&!window.__mkSyncHide){window.__mkSyncHide=1;const hide=()=>{if(document.visibilityState==='hidden'){empaquetarYa();const s=sync;s?.flushNow().finally(()=>{if(document.visibilityState==='hidden')s?.pause?.();});}else{alVolver(sync?.resume?.());tocaMazos();}};document.addEventListener('visibilitychange',hide);addEventListener('pagehide',()=>sync?.flushNow());addEventListener('online',()=>{sync?.mirar(0);});}
 
-function newAwareCounts(){if(sesion===teatro)return teatro.cuentas();const ids=sesion.ambito.size?sesion.ambito:new Set(cache.decks.map(d=>d.id)),c=deHoy.cuentas(ids);for(const t of sesion.tareas)if(t.status==='pending'&&t.kind==='advanced')c.review++;return c;}
+function newAwareCounts(){if(sesion===teatro)return teatro.cuentas();const ids=sesion.ambito.size?sesion.ambito:new Set(cache.decks.map(d=>d.id)),c=deHoy.cuentas(ids,null,null,true);for(const t of sesion.tareas)if(t.status==='pending'&&t.kind==='advanced')c.review++;return c;}
 async function dailyCleanup(){const last=(await getOne(db,'settings','cleanupDay'))?.value;const today=todayKey();if(last===today)return;await pruneOperations(db);await deleteOne(db,'settings','spellLimpias');/* restos del corrector, quitado el 23/12 */await putOne(db,'settings',{key:'cleanupDay',value:today});}
 
 // ---- Edición directa sobre la tarjeta (2/12) ----
