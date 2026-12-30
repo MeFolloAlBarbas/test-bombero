@@ -7,7 +7,7 @@
   "tipo": "principal",
   "tarjetas": 259,
   "actualizado": "2026-12-30",
-  "version": "1.10",
+  "version": "1.11",
   "cambios": "cambios/Ventilación de Incendios α.json",
   "id": "1796064099501"
  },
@@ -19,7 +19,7 @@
   "tipo": "extension",
   "tarjetas": 16,
   "actualizado": "2026-12-30",
-  "version": "1.3",
+  "version": "1.4",
   "cambios": "cambios/Extensión de Ventilación de Incendios α.json",
   "id": "1796064099511"
  },
@@ -31,7 +31,7 @@
   "tipo": "principal",
   "tarjetas": 303,
   "actualizado": "2026-12-30",
-  "version": "1.15",
+  "version": "1.16",
   "cambios": "cambios/Técnicas de Intervención α.json",
   "id": "1796064099521"
  },
@@ -43,7 +43,7 @@
   "tipo": "extension",
   "tarjetas": 14,
   "actualizado": "2026-12-30",
-  "version": "1.3",
+  "version": "1.4",
   "cambios": "cambios/Extensión de Técnicas de Intervención α.json",
   "id": "1796064099531"
  },
@@ -55,7 +55,7 @@
   "tipo": "principal",
   "tarjetas": 250,
   "actualizado": "2026-12-30",
-  "version": "1.6",
+  "version": "1.7",
   "cambios": "cambios/Hidráulica α.json",
   "id": "1796064099541"
  },
@@ -67,7 +67,7 @@
   "tipo": "extension",
   "tarjetas": 30,
   "actualizado": "2026-12-30",
-  "version": "1.2",
+  "version": "1.3",
   "cambios": "cambios/Extensión de Hidráulica α.json",
   "id": "1796064099551"
  },
@@ -103,7 +103,7 @@
   "tipo": "principal",
   "tarjetas": 278,
   "actualizado": "2026-12-30",
-  "version": "1.10",
+  "version": "1.11",
   "cambios": "cambios/Rescate en Accidentes de Tráfico I α.json",
   "id": "1796064099601"
  },
@@ -115,7 +115,7 @@
   "tipo": "extension",
   "tarjetas": 15,
   "actualizado": "2026-12-30",
-  "version": "1.6",
+  "version": "1.7",
   "cambios": "cambios/Extensión de Rescate en Accidentes de Tráfico I α.json",
   "id": "1796064099611"
  },
@@ -127,7 +127,7 @@
   "tipo": "principal",
   "tarjetas": 298,
   "actualizado": "2026-12-30",
-  "version": "1.11",
+  "version": "1.12",
   "cambios": "cambios/Rescate en Accidentes de Tráfico II α.json",
   "id": "1796064099621"
  },
@@ -139,7 +139,7 @@
   "tipo": "extension",
   "tarjetas": 16,
   "actualizado": "2026-12-30",
-  "version": "1.3",
+  "version": "1.4",
   "cambios": "cambios/Extensión de Rescate en Accidentes de Tráfico II α.json",
   "id": "1796064099631"
  },
@@ -175,7 +175,7 @@
   "tipo": "principal",
   "tarjetas": 378,
   "actualizado": "2026-12-30",
-  "version": "1.11",
+  "version": "1.12",
   "cambios": "cambios/Edificaciones I α.json",
   "id": "1796064099661"
  },
@@ -187,7 +187,7 @@
   "tipo": "extension",
   "tarjetas": 53,
   "actualizado": "2026-12-30",
-  "version": "1.5",
+  "version": "1.6",
   "cambios": "cambios/Extensión de Edificaciones I α.json",
   "id": "1796064099671"
  },
@@ -199,7 +199,7 @@
   "tipo": "principal",
   "tarjetas": 378,
   "actualizado": "2026-12-30",
-  "version": "1.12",
+  "version": "1.13",
   "cambios": "cambios/Edificaciones II α.json",
   "id": "1796064099681"
  },
@@ -210,8 +210,8 @@
   "mazo": "Proyecto α::Extensión de Edificaciones II α",
   "tipo": "extension",
   "tarjetas": 10,
-  "actualizado": "2026-12-26",
-  "version": "1.3",
+  "actualizado": "2026-12-30",
+  "version": "1.4",
   "cambios": "cambios/Extensión de Edificaciones II α.json",
   "id": "1796064099691"
  },
@@ -223,7 +223,7 @@
   "tipo": "principal",
   "tarjetas": 375,
   "actualizado": "2026-12-30",
-  "version": "1.16",
+  "version": "1.17",
   "cambios": "cambios/Edificaciones III α.json",
   "id": "1796064099701"
  },
@@ -235,7 +235,7 @@
   "tipo": "extension",
   "tarjetas": 68,
   "actualizado": "2026-12-30",
-  "version": "1.5",
+  "version": "1.6",
   "cambios": "cambios/Extensión de Edificaciones III α.json",
   "id": "1796064099711"
  },
@@ -271,7 +271,7 @@
   "tipo": "principal",
   "tarjetas": 616,
   "actualizado": "2026-12-30",
-  "version": "1.9",
+  "version": "1.10",
   "cambios": "cambios/Riesgo NRBQ α.json",
   "id": "1796064099741"
  },
@@ -283,7 +283,7 @@
   "tipo": "extension",
   "tarjetas": 117,
   "actualizado": "2026-12-30",
-  "version": "1.9",
+  "version": "1.10",
   "cambios": "cambios/Extensión de Riesgo NRBQ α.json",
   "id": "1796064099751"
  },
@@ -295,7 +295,7 @@
   "tipo": "principal",
   "tarjetas": 460,
   "actualizado": "2026-12-30",
-  "version": "1.13",
+  "version": "1.14",
   "cambios": "cambios/Conceptos Básicos de Electricidad α.json",
   "id": "1796064099181"
  },
@@ -307,7 +307,7 @@
   "tipo": "extension",
   "tarjetas": 19,
   "actualizado": "2026-12-30",
-  "version": "1.5",
+  "version": "1.6",
   "cambios": "cambios/Extensión de Conceptos Básicos de Electricidad α.json",
   "id": "1796064099191"
  },
@@ -319,7 +319,7 @@
   "tipo": "principal",
   "tarjetas": 496,
   "actualizado": "2026-12-30",
-  "version": "1.25",
+  "version": "1.26",
   "cambios": "cambios/Infraestructuras Eléctricas α.json",
   "id": "1792742062643"
  },
@@ -330,8 +330,8 @@
   "mazo": "Extensión de Infraestructuras Eléctricas α",
   "tipo": "extension",
   "tarjetas": 3,
-  "actualizado": "2026-12-25",
-  "version": "1.2",
+  "actualizado": "2026-12-30",
+  "version": "1.3",
   "cambios": "cambios/Extensión de Infraestructuras Eléctricas α.json"
  },
  {
@@ -342,7 +342,7 @@
   "tipo": "principal",
   "tarjetas": 382,
   "actualizado": "2026-12-30",
-  "version": "1.25",
+  "version": "1.26",
   "cambios": "cambios/ACS α.json",
   "id": "1795449766302"
  },
@@ -353,8 +353,8 @@
   "mazo": "Proyecto α::Extensión de ACS α",
   "tipo": "extension",
   "tarjetas": 2,
-  "actualizado": "2026-12-25",
-  "version": "1.3",
+  "actualizado": "2026-12-30",
+  "version": "1.4",
   "cambios": "cambios/Extensión de ACS α.json",
   "id": "1796064099051"
  },
@@ -366,7 +366,7 @@
   "tipo": "principal",
   "tarjetas": 297,
   "actualizado": "2026-12-30",
-  "version": "1.9",
+  "version": "1.10",
   "cambios": "cambios/Gas Natural α.json",
   "id": "1796064099031"
  },
@@ -378,7 +378,7 @@
   "tipo": "extension",
   "tarjetas": 10,
   "actualizado": "2026-12-30",
-  "version": "1.5",
+  "version": "1.6",
   "cambios": "cambios/Extensión de Gas Natural α.json",
   "id": "1796064099041"
  },
@@ -390,7 +390,7 @@
   "tipo": "principal",
   "tarjetas": 350,
   "actualizado": "2026-12-30",
-  "version": "1.11",
+  "version": "1.12",
   "cambios": "cambios/Agua Fría α.json",
   "id": "1796064035406"
  },
@@ -401,8 +401,8 @@
   "mazo": "Proyecto α::Extensión de Agua Fría α",
   "tipo": "extension",
   "tarjetas": 9,
-  "actualizado": "2026-12-25",
-  "version": "1.2",
+  "actualizado": "2026-12-30",
+  "version": "1.3",
   "cambios": "cambios/Extensión de Agua Fría α.json",
   "id": "1796064099071"
  },
@@ -414,7 +414,7 @@
   "tipo": "principal",
   "tarjetas": 325,
   "actualizado": "2026-12-30",
-  "version": "1.13",
+  "version": "1.14",
   "cambios": "cambios/Accesos Forzados α.json",
   "id": "1796064099201"
  },
@@ -438,7 +438,7 @@
   "tipo": "principal",
   "tarjetas": 293,
   "actualizado": "2026-12-30",
-  "version": "1.11",
+  "version": "1.12",
   "cambios": "cambios/Intervenciones en Arbolado Urbano α.json",
   "id": "1796064099221"
  },
@@ -449,8 +449,8 @@
   "mazo": "Proyecto α::Extensión de Intervenciones en Arbolado Urbano α",
   "tipo": "extension",
   "tarjetas": 6,
-  "actualizado": "2026-12-25",
-  "version": "1.4",
+  "actualizado": "2026-12-30",
+  "version": "1.5",
   "cambios": "cambios/Extensión de Intervenciones en Arbolado Urbano α.json",
   "id": "1796064099231"
  },
@@ -462,7 +462,7 @@
   "tipo": "principal",
   "tarjetas": 122,
   "actualizado": "2026-12-30",
-  "version": "1.8",
+  "version": "1.9",
   "cambios": "cambios/Constitución y Estatuto de Madrid α.json",
   "id": "1796064099241"
  },
@@ -486,7 +486,7 @@
   "tipo": "principal",
   "tarjetas": 203,
   "actualizado": "2026-12-30",
-  "version": "1.11",
+  "version": "1.12",
   "cambios": "cambios/Régimen Local y Capitalidad de Madrid α.json",
   "id": "1796064099261"
  },
@@ -498,7 +498,7 @@
   "tipo": "extension",
   "tarjetas": 3,
   "actualizado": "2026-12-30",
-  "version": "1.3",
+  "version": "1.4",
   "cambios": "cambios/Extensión de Régimen Local y Capitalidad de Madrid α.json",
   "id": "1796064099271"
  },
@@ -510,7 +510,7 @@
   "tipo": "principal",
   "tarjetas": 98,
   "actualizado": "2026-12-30",
-  "version": "1.11",
+  "version": "1.12",
   "cambios": "cambios/Haciendas Locales α.json",
   "id": "1796064099281"
  },
@@ -522,7 +522,7 @@
   "tipo": "extension",
   "tarjetas": 3,
   "actualizado": "2026-12-30",
-  "version": "1.4",
+  "version": "1.5",
   "cambios": "cambios/Extensión de Haciendas Locales α.json",
   "id": "1796064099291"
  },
@@ -534,7 +534,7 @@
   "tipo": "principal",
   "tarjetas": 156,
   "actualizado": "2026-12-30",
-  "version": "1.13",
+  "version": "1.14",
   "cambios": "cambios/Estatuto del Empleado Público I α.json",
   "id": "1796064099301"
  },
@@ -546,7 +546,7 @@
   "tipo": "extension",
   "tarjetas": 2,
   "actualizado": "2026-12-30",
-  "version": "1.2",
+  "version": "1.3",
   "cambios": "cambios/Extensión de Estatuto del Empleado Público I α.json",
   "id": "1796064099311"
  },
@@ -558,7 +558,7 @@
   "tipo": "principal",
   "tarjetas": 125,
   "actualizado": "2026-12-30",
-  "version": "1.12",
+  "version": "1.13",
   "cambios": "cambios/Estatuto del Empleado Público II α.json",
   "id": "1796064099321"
  },
@@ -570,7 +570,7 @@
   "tipo": "principal",
   "tarjetas": 237,
   "actualizado": "2026-12-30",
-  "version": "1.13",
+  "version": "1.14",
   "cambios": "cambios/Procedimiento Administrativo α.json",
   "id": "1796064099341"
  },
@@ -582,7 +582,7 @@
   "tipo": "principal",
   "tarjetas": 67,
   "actualizado": "2026-12-30",
-  "version": "1.11",
+  "version": "1.12",
   "cambios": "cambios/Igualdad α.json",
   "id": "1796064099361"
  },
@@ -594,7 +594,7 @@
   "tipo": "principal",
   "tarjetas": 154,
   "actualizado": "2026-12-30",
-  "version": "1.13",
+  "version": "1.14",
   "cambios": "cambios/Prevención de Riesgos Laborales α.json",
   "id": "1796064099381"
  },
@@ -606,7 +606,7 @@
   "tipo": "principal",
   "tarjetas": 257,
   "actualizado": "2026-12-30",
-  "version": "1.12",
+  "version": "1.13",
   "cambios": "cambios/Seguridad en Trabajos Verticales α.json",
   "id": "1796064099761"
  },
@@ -618,7 +618,7 @@
   "tipo": "extension",
   "tarjetas": 29,
   "actualizado": "2026-12-30",
-  "version": "1.5",
+  "version": "1.6",
   "cambios": "cambios/Extensión de Seguridad en Trabajos Verticales α.json",
   "id": "1796064099771"
  },
@@ -630,7 +630,7 @@
   "tipo": "principal",
   "tarjetas": 376,
   "actualizado": "2026-12-30",
-  "version": "1.13",
+  "version": "1.14",
   "cambios": "cambios/Equipos de Protección Individual α.json",
   "id": "1796064099781"
  },
@@ -642,7 +642,7 @@
   "tipo": "extension",
   "tarjetas": 39,
   "actualizado": "2026-12-30",
-  "version": "1.4",
+  "version": "1.5",
   "cambios": "cambios/Extensión de Equipos de Protección Individual α.json",
   "id": "1796064099791"
  },
@@ -654,7 +654,7 @@
   "tipo": "principal",
   "tarjetas": 204,
   "actualizado": "2026-12-30",
-  "version": "1.10",
+  "version": "1.11",
   "cambios": "cambios/Corte Térmico y Soldadura α.json",
   "id": "1796064099801"
  },
@@ -665,8 +665,8 @@
   "mazo": "Proyecto α::Extensión de Corte Térmico y Soldadura α",
   "tipo": "extension",
   "tarjetas": 9,
-  "actualizado": "2026-12-25",
-  "version": "1.2",
+  "actualizado": "2026-12-30",
+  "version": "1.3",
   "cambios": "cambios/Extensión de Corte Térmico y Soldadura α.json",
   "id": "1796064099811"
  },
@@ -678,7 +678,7 @@
   "tipo": "principal",
   "tarjetas": 274,
   "actualizado": "2026-12-30",
-  "version": "1.9",
+  "version": "1.10",
   "cambios": "cambios/Soporte Vital Básico α.json",
   "id": "1796064099821"
  },
@@ -702,7 +702,7 @@
   "tipo": "principal",
   "tarjetas": 545,
   "actualizado": "2026-12-30",
-  "version": "1.11",
+  "version": "1.12",
   "cambios": "cambios/Paciente Politraumatizado α.json",
   "id": "1796064099841"
  },
@@ -714,7 +714,7 @@
   "tipo": "extension",
   "tarjetas": 14,
   "actualizado": "2026-12-30",
-  "version": "1.4",
+  "version": "1.5",
   "cambios": "cambios/Extensión de Paciente Politraumatizado α.json",
   "id": "1796064099851"
  },
@@ -726,7 +726,7 @@
   "tipo": "principal",
   "tarjetas": 284,
   "actualizado": "2026-12-30",
-  "version": "1.9",
+  "version": "1.10",
   "cambios": "cambios/Urgencias α.json",
   "id": "1796064099861"
  },
@@ -738,7 +738,7 @@
   "tipo": "extension",
   "tarjetas": 13,
   "actualizado": "2026-12-30",
-  "version": "1.6",
+  "version": "1.7",
   "cambios": "cambios/Extensión de Urgencias α.json",
   "id": "1796064099871"
  },
@@ -750,7 +750,7 @@
   "tipo": "principal",
   "tarjetas": 183,
   "actualizado": "2026-12-30",
-  "version": "1.13",
+  "version": "1.14",
   "cambios": "cambios/Reglamento de Bomberos y Protección Civil α.json",
   "id": "1796064099401"
  },
@@ -762,7 +762,7 @@
   "tipo": "principal",
   "tarjetas": 156,
   "actualizado": "2026-12-30",
-  "version": "1.9",
+  "version": "1.10",
   "cambios": "cambios/Vehículos del SEI α.json",
   "id": "1796064099421"
  },
@@ -774,7 +774,7 @@
   "tipo": "extension",
   "tarjetas": 149,
   "actualizado": "2026-12-30",
-  "version": "1.5",
+  "version": "1.6",
   "cambios": "cambios/Extensión de Vehículos del SEI α.json",
   "id": "1796064099431"
  },
@@ -786,7 +786,7 @@
   "tipo": "principal",
   "tarjetas": 396,
   "actualizado": "2026-12-30",
-  "version": "1.11",
+  "version": "1.12",
   "cambios": "cambios/Teoría del Fuego α.json",
   "id": "1796064099441"
  },
@@ -798,7 +798,7 @@
   "tipo": "extension",
   "tarjetas": 46,
   "actualizado": "2026-12-30",
-  "version": "1.5",
+  "version": "1.6",
   "cambios": "cambios/Extensión de Teoría del Fuego α.json",
   "id": "1796064099451"
  },
@@ -810,7 +810,7 @@
   "tipo": "principal",
   "tarjetas": 258,
   "actualizado": "2026-12-30",
-  "version": "1.11",
+  "version": "1.12",
   "cambios": "cambios/CTE Seguridad en caso de Incendio I α.json",
   "id": "1796064099461"
  },
@@ -821,8 +821,8 @@
   "mazo": "Proyecto α::Extensión de CTE Seguridad en caso de Incendio I α",
   "tipo": "extension",
   "tarjetas": 7,
-  "actualizado": "2026-12-26",
-  "version": "1.7",
+  "actualizado": "2026-12-30",
+  "version": "1.8",
   "cambios": "cambios/Extensión de CTE Seguridad en caso de Incendio I α.json",
   "id": "1796064099471"
  },
@@ -834,7 +834,7 @@
   "tipo": "principal",
   "tarjetas": 205,
   "actualizado": "2026-12-30",
-  "version": "1.10",
+  "version": "1.11",
   "cambios": "cambios/CTE Seguridad en caso de Incendio II α.json",
   "id": "1796064099481"
  },
@@ -846,7 +846,7 @@
   "tipo": "extension",
   "tarjetas": 10,
   "actualizado": "2026-12-30",
-  "version": "1.7",
+  "version": "1.8",
   "cambios": "cambios/Extensión de CTE Seguridad en caso de Incendio II α.json",
   "id": "1796064099491"
  },
@@ -858,7 +858,7 @@
   "tipo": "principal",
   "tarjetas": 443,
   "actualizado": "2026-12-30",
-  "version": "1.13",
+  "version": "1.14",
   "cambios": "cambios/Trabajos Verticales α.json",
   "id": "1796064099581"
  },
@@ -869,8 +869,8 @@
   "mazo": "Proyecto α::Extensión de Trabajos Verticales α",
   "tipo": "extension",
   "tarjetas": 24,
-  "actualizado": "2026-12-25",
-  "version": "1.2",
+  "actualizado": "2026-12-30",
+  "version": "1.3",
   "cambios": "cambios/Extensión de Trabajos Verticales α.json",
   "id": "1796064099591"
  },
@@ -882,7 +882,7 @@
   "tipo": "principal",
   "tarjetas": 578,
   "actualizado": "2026-12-30",
-  "version": "1.5",
+  "version": "1.6",
   "cambios": "cambios/Buceo en Humos α.json",
   "id": "1796064100001"
  },
@@ -894,7 +894,7 @@
   "tipo": "extension",
   "tarjetas": 16,
   "actualizado": "2026-12-30",
-  "version": "1.1",
+  "version": "1.2",
   "cambios": "cambios/Extensión de Buceo en Humos α.json",
   "id": "1796064100011"
  },
@@ -906,7 +906,7 @@
   "tipo": "principal",
   "tarjetas": 288,
   "actualizado": "2026-12-30",
-  "version": "1.4",
+  "version": "1.5",
   "cambios": "cambios/Himenópteros α.json",
   "id": "1796064100021"
  },
@@ -930,7 +930,7 @@
   "tipo": "principal",
   "tarjetas": 436,
   "actualizado": "2026-12-30",
-  "version": "1.4",
+  "version": "1.5",
   "cambios": "cambios/Ascensores α.json",
   "id": "1796064100041"
  },
@@ -942,7 +942,7 @@
   "tipo": "extension",
   "tarjetas": 67,
   "actualizado": "2026-12-30",
-  "version": "1.1",
+  "version": "1.2",
   "cambios": "cambios/Extensión de Ascensores α.json",
   "id": "1796064100051"
  },
@@ -954,7 +954,7 @@
   "tipo": "principal",
   "tarjetas": 790,
   "actualizado": "2026-12-30",
-  "version": "1.6",
+  "version": "1.7",
   "cambios": "cambios/Consolidación de Estructuras α.json",
   "id": "1796064100061"
  },
@@ -966,7 +966,7 @@
   "tipo": "extension",
   "tarjetas": 46,
   "actualizado": "2026-12-30",
-  "version": "1.1",
+  "version": "1.2",
   "cambios": "cambios/Extensión de Consolidación de Estructuras α.json",
   "id": "1796064100071"
  },
@@ -978,7 +978,7 @@
   "tipo": "principal",
   "tarjetas": 328,
   "actualizado": "2026-12-30",
-  "version": "1.5",
+  "version": "1.6",
   "cambios": "cambios/Protección Respiratoria α.json",
   "id": "1796064100081"
  },
@@ -990,7 +990,7 @@
   "tipo": "extension",
   "tarjetas": 34,
   "actualizado": "2026-12-30",
-  "version": "1.1",
+  "version": "1.2",
   "cambios": "cambios/Extensión de Protección Respiratoria α.json",
   "id": "1796064100091"
  }
