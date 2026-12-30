@@ -348,10 +348,45 @@ vec3 carta(vec2 p){vec3 o=vec3(-.66+L.x*.2,1.12+L.y*.12,.95),f=normalize(vec3(.6
   vec3 ap=normalize(vec3(X,.95,q.z-.35)-q);float g;float w=seg(o,d,q,q+ap*1.7,g);if(g<t)c+=k*.034*exp(-w*w*26.)*(.6+.8*fb(vec2(dot(o+d*g,vec3(2.,1.6,1.)),T*.09+float(i)),3));}
  for(int k=0;k<2;k++){vec2 q=p*(13.+9.*float(k))+vec2(T*.09-L.x*.8,-T*.05+sin(T*.2+p.x*4.)*.2),i=floor(q);vec2 h=h2(i+float(k)*9.);c+=vec3(1.,.75,.45)*smoothstep(.035,0.,length(fract(q)-.5-(h-.5)*.7))*step(.62,h.x)*.16*(.5+.5*sin(T*1.3+h.y*40.))*smoothstep(-.35,.3,p.y);}
  return c;}`,
+/* esmalte verde translúcido sobre metal torneado, con hilos de oro en relieve y una esmeralda en el centro */
+origen:`
+vec4 wi;/* distancia firmada, ancho, normal xy */
+void hilo(float r,float a,float R0,float A,float N,float fa,float w,float al){float f=R0+A*cos(N*a+fa),df=-A*N*sin(N*a+fa);
+ float g=sqrt(1.+df*df/(r*r)),d=(r-f)/g,z=al*sin(N*a*.5+fa*3.);float k=1.-d*d/(w*w);
+ if(k>0.){float h=sqrt(k)*w+z*w*.9;if(h>wi.w){wi=vec4(d/w,-df/(r*g),1./g,h);}}}
+void hilos(vec2 p){wi=vec4(0,0,0,-1.);float r=length(p),a=atan(p.y,p.x);
+ if(r>.225&&r<.475){for(int i=0;i<10;i++)hilo(r,a+T*.03,.35,.095,9.,float(i)*.62832,.0033,1.);
+  for(int i=0;i<6;i++)hilo(r,a-T*.02,.35,.045,18.,float(i)*1.0472,.0022,1.);}
+ if(r<.215&&r>.07)for(int i=0;i<9;i++)hilo(r,a-T*.05,.14,.052,7.,float(i)*.69813,.0028,1.);
+ hilo(r,a,.222,0.,1.,0.,.0055,0.);hilo(r,a,.47,0.,1.,0.,.006,0.);hilo(r,a,.082,0.,1.,0.,.005,0.);}
+vec3 oro(vec3 n){vec3 r=reflect(vec3(0,0,-1),n);float s=pow(max(dot(n,normalize(luz()+vec3(0,0,1))),0.),50.);
+ return vec3(1.,.58,.16)*(env(r)*1.05+.1+.25*max(dot(n,luz()),0.))+vec3(1.,.85,.5)*s*1.3;}
+vec3 carta(vec2 p){p.y-=.06;p+=L*.004;float r=length(p),a=atan(p.y,p.x);vec2 er=p/max(r,1e-4),ea=vec2(-er.y,er.x);
+ /* guilloché del fondo */
+ float f1=a*72.+3.*sin(r*85.),f2=r*330.+2.2*sin(a*36.);bool fu=r>.476;
+ vec2 g=fu?er*cos(f2)*.55+ea*cos(f2)*cos(a*36.)*.4:ea*cos(f1)*.55+er*cos(f1)*cos(r*85.)*.5;
+ vec3 n=normalize(vec3(g,1.));vec3 q=reflect(vec3(p*.25,-1.),n);
+ float an=pow(max(0.,1.-abs(dot(normalize(luz().xy+.001),fu?ea:er))),2.);
+ vec3 m=env(q)*.8+.12+.6*pow(max(dot(n,normalize(luz()+vec3(0,0,1))),0.),14.);m*=.55+.9*an;
+ vec3 v=mix(vec3(.02,.42,.24),vec3(.0,.13,.12),smoothstep(.1,.75,r));if(r<.215)v=vec3(.02,.3,.32);
+ vec3 c=m*v*.85;
+ hilos(p+luz().xy*.0045);if(wi.w>0.)c*=.3;
+ /* capa de esmalte: brillo suave encima */
+ c+=.045*env(reflect(vec3(p*.5,-1.),normalize(vec3(p*.5,1.))))*vec3(.8,1.,.9);
+ hilos(p);if(wi.w>-.5&&wi.z>0.){float s=clamp(wi.x,-1.,1.);vec2 d=normalize(er*wi.z+ea*wi.y);c=oro(normalize(vec3(d*s,sqrt(max(1.-s*s,.02)))));}
+ /* granulado de oro */
+ for(int k=0;k<2;k++){float N=k==0?150.:72.,R0=k==0?.488:.2335,w=k==0?.0088:.0085;float ai=(floor(a/6.28318*N)+.5)/N*6.28318;vec2 b=p-R0*vec2(cos(ai),sin(ai));float d=length(b)/w;if(d<1.)c=oro(vec3(b/w,sqrt(1.-d*d)));else if(d<1.35)c*=.4;}
+ /* esmeralda central tallada */
+ if(r<.077){float N=8.,s=6.28318/N,ai=(floor(a/s+.5))*s;vec2 dr=vec2(cos(ai),sin(ai));float k=dot(p,dr);
+  vec3 nn=k<.038?vec3(0,0,1):normalize(vec3(dr*(k<.058?.45:.95),1.));vec3 rr=reflect(vec3(p*2.,-1.),nn);
+  vec2 in2=p*1.7+nn.xy*.05+L*.03;float ai2=atan(in2.y,in2.x);float fc=h1(vec2(floor(ai2/6.28318*16.+.5),floor(length(in2)*38.)));
+  c=vec3(.01,.5,.2)*(.12+1.7*fc*fc)+env(normalize(rr))*vec3(.45,.8,.6)*.55;c+=vec3(.2,1.,.5)*pow(fc,9.)*1.5;}
+ float t=T*.4;vec2 s1=.35*vec2(cos(t),sin(t));c+=vec3(1.,.85,.5)*destello(p-s1,.006)*.8;
+ return c;}`,
 };
 const EX={grafiti:[1,1.12],navidad:[.66,1.42],duna:[.5,1.25],marea:[.42,1.3],cumbre:[.55,1.4],tormenta:[.8,1.45],ciudad:[.5,1.3],aurora:[1.,1.1],eclipse:[.75,1.25],nebulosa:[.8,1.35],oro:[.66,1.25],prisma:[.95,1.25]};/* exposición y contraste */
 const VS='#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}';
-const ORDEN=['','duna','marea','cumbre','tormenta','ciudad','aurora','eclipse','nebulosa','oro','prisma','navidad','grafiti'];
+const ORDEN=['','duna','marea','cumbre','tormenta','ciudad','aurora','eclipse','nebulosa','oro','prisma','navidad','grafiti','origen'];
 const TEXT={grafiti:['12a','12b']};   // cartas con pintura: imágenes de img/cartas que el shader usa como texturas A y B
 let lz=null,gl=null,PR={},q=.85,lento=false;   // q: calidad; baja sola si el móvil no llega
 // Compila sin parar la pantalla donde el navegador lo permite.

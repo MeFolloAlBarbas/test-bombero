@@ -1638,7 +1638,7 @@ const encuadraFoto=im=>new Promise(fin=>{let sale='';hoja('Encuadra tu foto',(el
   el.querySelector('.sus-va').onclick=()=>{sale=c.toDataURL('image/jpeg',.85);d.close()};mueve(0,0)},()=>fin(sale))});
 // ===== Cartas de prestigio (17/12): reglas en cartas.js. S.carta = {p: la puesta (0 = ninguna), t: cuándo, v: la última descubierta} =====
 const CARTA_V=3,   // al cambiar un dibujo, subirlo: las imágenes se guardan un año en el navegador
-  CARTA_COL=['','#e8a971','#6cb1ab','#b091ab','#3f4367','#7d4e4a','#2aaba6','#3f3434','#45305f','#5c4926','#958884','#4f503c','#733f6b'],  // color medio de cada tira: se ve hasta que llega
+  CARTA_COL=['','#e8a971','#6cb1ab','#b091ab','#3f4367','#7d4e4a','#2aaba6','#3f3434','#45305f','#5c4926','#958884','#4f503c','#733f6b','#1c5848'],  // color medio de cada tira: se ve hasta que llega
   CARTA_ORDEN=[7,12,2,17,9,0,14,5,19,11,3,16,8,13,1,18,6,10,4,15];  // en qué orden se destapan las 20 piezas
 const cartasHay=()=>!!(PID&&BANK.length&&OPOID==='madrid');
 // La colección de la Comunidad de Madrid es otra (Pedro, 25/12: «me gusta lo de cartas coleccionables propias»): los mismos dibujos, ganados con su nivel. La puesta y la
@@ -1676,7 +1676,7 @@ const cartaPieza=(p,n,va=0)=>`<div class="kz" style="${cartaFondo(p)}" aria-hidd
 function cartaHtml(c){const f=(n,t)=>`<span><b>${n.toLocaleString('es-ES')}</b>${t}</span>`;
   return `<div class="k" style="${cartaFondo(c.p)};--o:.14"><span class="k-br"></span><span class="k-nu">${c.p>Cartas.MAX?(EV[c.p]||{})[c.id]?'#'+EV[c.p][c.id]:'':c.p}</span><div class="k-pie"><div class="k-qn">${cara(c.id,c.n)}<b>${esc(c.n)}</b></div><div class="k-da">${(c.da||[[c.ok,'aciertos'],[c.r,'racha'],[c.v,c.v===1?'victoria':'victorias']]).map(x=>f(...x)).join('')}</div></div></div>`}
 function ponCarta(p){if(OPOID==='bcm')return cbGuarda({p}).then(()=>{if(!HB.el?.isConnected)render()});S.carta={v:0,...S.carta,p,t:Date.now()};save();pushRank.flush();if(!run)render()}   // con una pregunta abierta no se repinta: se perdería la explicación
-const CARTA_POR={11:'Por entrar en Nochebuena o Navidad',12:'Por publicar una pregunta en la Comunidad'};   // las de evento; las demás, por acertar. Lo lee cualquiera que abra la carta
+const CARTA_POR={11:'Por entrar en Nochebuena o Navidad',12:'Por publicar una pregunta en la Comunidad',13:'Por hacer el primer Open, el 30 de enero de 2027'};   // las de evento; las demás, por acertar. Lo lee cualquiera que abra la carta
 // c: {p, id, n, ok, r, v}. nueva: llega boca abajo y se descubre al tocarla.
 function abreCarta(c,nueva){
   const bcm=OPOID==='bcm',gente=bcm?RKB.d?.filas||[]:RK.docs,mia=c.id===PID,puesta=mia&&cartaEst().p===c.p,otros=gente.filter(d=>d.id!==PID&&(bcm?Cartas.nivel(d.x||0).p:Cartas.ganadas(d.c))>=c.p).length,n=c.p>Cartas.MAX?Object.keys(EV[c.p]||{}).length:otros+((bcm?Cartas.nivel(bcmX()||0).p:cartasHay()?miNivel().p:0)>=c.p?1:0);
@@ -2788,7 +2788,7 @@ async function paginaTemario(){run=null;homeBtn.hidden=true;const k=location.has
 async function openPantalla(){run=null;homeBtn.hidden=true;const sesion=()=>!!(NAME&&lsGet('key'));
   if(sesion()&&!(FS&&FS.bound)){app.innerHTML=esq('Abriendo el Open…');const t0=Date.now();while(!(FS&&FS.bound)&&Date.now()-t0<2e4)await new Promise(ok=>setTimeout(ok,250));if(location.hash!=='#open')return}   // recién entrado, se espera a la conexión
   if(!OPEN){app.innerHTML=esq('Abriendo el Open…');
-    try{const m=await traeOpen();OPEN=m.crear({app,esc,expl,admin:esAdmin,img:qimg,aviso,sesion,entrar:()=>askName(false),inicio:()=>go(oposicion().inicio.slice(1)),enlace:()=>'https://mefollolaviga.es/open',equipo:()=>eqDato()?(eqDato().n===2?'Mi dúo':'Mi trío'):modDato()?.n===1?'Vas en Solo · Cambiar':'Elegir Solo, Dúos o Tríos',reglas:reglasOpen,
+    try{const m=await traeOpen();OPEN=m.crear({app,esc,expl,admin:esAdmin,img:qimg,aviso,sesion,entrar:()=>askName(false),inicio:()=>go(oposicion().inicio.slice(1)),enlace:()=>'https://mefollolaviga.es/open',equipo:()=>eqDato()?(eqDato().n===2?'Mi dúo':'Mi trío'):modDato()?.n===1?'Vas en Solo · Cambiar':'Elegir Solo, Dúos o Tríos',reglas:reglasOpen,entregado:()=>traeCartas(),
       api:(r,d)=>servidorApi('/open'+r,d,'El Open no responde ahora.'),
       publico:async()=>{let r;try{r=await apiFetch('/open',{cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'El Open no responde ahora.');return j},
       leer:k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}},guardar:(k,x)=>lsSet(k,x?JSON.stringify(x):'')})}
