@@ -1039,7 +1039,7 @@ await paso('pagar el mismo día abre Test y los mazos; si falla el cobro se avis
   await d.limpia();await g.click('[data-action=empezar-ya]');await g.waitForSelector('.mk-reveal');await d.responde('good');await d.accion('library');await g.waitForSelector('.mk-deck-row');const antes=(await d.datos()).estudiadas;assert.equal(antes.length,1);
   // No se puede cobrar la renovación: sigue dentro, con aviso en Hoy y en la suscripción.
   PG.impago=Date.now()+10*864e5;await manana();await d.ve('#inicio');await d.limpia();assert.match(await d.texto('#app'),/No hemos podido cobrar tu suscripción Cambia la tarjeta antes del/);await foto('cobro-hoy');
-  await g.click('#bDebe');await g.waitForSelector('.sus-pill.debe');assert.equal(await d.texto('#susPortal'),'Cambiar la tarjeta ›');await foto('cobro-suscripcion');await g.click('.sus-x');
+  await g.click('#bDebe');await g.waitForSelector('.sus-pill.debe');assert.equal(await d.texto('#susPortal'),'Cambiar la tarjeta ›');assert.equal(await g.locator('.sus-nota a[href^="mailto:hola@"]').count(),1,'quien ha pagado ve a quién escribir');await foto('cobro-suscripcion');await g.click('.sus-x');
   // Se acaba el acceso.
   PG.impago=undefined;PG.licencias=[];TST.acceso=MZ.acceso=false;await manana();await d.monkey();await g.waitForFunction(()=>/Tus mazos están guardados/.test(document.querySelector('.mk-pg')?.textContent||''));
   assert.equal(await filas(),0,'no se ven');assert.deepEqual((await d.datos()).estudiadas,antes,'el progreso sigue');await foto('mazos-guardados');
