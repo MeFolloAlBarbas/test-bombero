@@ -328,6 +328,7 @@ header .tabs a[aria-current]::after{content:"";position:absolute;left:50%;bottom
 
 /* Tarjetas y avisos: superficie, borde fino y sombra suave (nunca barra lateral) */
 .pushbox{padding:8px 4px 8px 16px;border-radius:18px;background:var(--surf);border:1px solid var(--line);box-shadow:var(--sh1)}
+.paso{display:flex;align-items:center;gap:14px;max-width:520px;min-height:44px;margin:calc(14px*var(--k,1)) auto 0;padding:12px 16px;border:1px solid var(--line);border-radius:18px;background:var(--surf);box-shadow:var(--sh1);color:var(--ink);text-decoration:none}#homeW .paso{max-width:none}.paso>div{flex:1;min-width:0}.paso b{display:block;font:600 17px/1.3 var(--bt)}.paso span{display:block;color:var(--mut);font-size:14.5px}.paso>i{flex:none;display:flex;gap:4px}.paso i i{width:9px;height:5px;border-radius:3px;background:var(--line)}.paso i .si{background:var(--nvac)}
 .pushbox b:before{content:"";display:inline-block;width:18px;height:18px;margin:0 8px -3px 0;background:var(--nvac);-webkit-mask:var(--i-bell) center/contain no-repeat;mask:var(--i-bell) center/contain no-repeat}
 .card,.login,.box{border-radius:var(--r)}
 input:not([type=checkbox]):not([type=radio]):not([type=file]){background:var(--surf);border:1px solid var(--line);border-radius:10px;transition:border-color .15s,box-shadow .15s}
@@ -2146,8 +2147,13 @@ function avisoUnico(luego){
   const debe=impagoHasta();if(debe)return `<div class="av" style="padding-left:16px"><div>No hemos podido cobrar tu suscripción<small>${debe>Date.now()?`Cambia la tarjeta antes del ${new Date(debe).toLocaleDateString('es-ES',{day:'numeric',month:'long'})}`:'Cambia la tarjeta para volver a entrar'}</small></div><button type="button" class="lvis" id="bDebe">Cambiar</button></div>`;
   if(susAbierta()&&!esAdmin()&&lsGet('reserva').split('|')[0]===PID)return '<div class="av" style="padding-left:16px"><div>Ya puedes contratar<small>Nos pediste que te avisáramos</small></div><button type="button" class="lvis" id="bRes">Ver planes</button></div>';
   if(luego)return '';
-  return instBox()||pushBox();
+  return pasosHtml()||instBox()||pushBox();
 }
+// Primer día de una cuenta (30/12): en el sitio de los avisos, un solo paso cada vez. El último no se puede hacer hoy: es el motivo para volver.
+function pasosHtml(){if(OPOID!=='madrid'||!suNuevo()||testSi())return '';const T=lsGet('demo-fin').split('|'),demo=T[0]===PIDT(),av=pushState()==='ask'&&pushBox(),n=1+!!Object.keys(S.daily).length+demo+(demo&&!av);
+  const fila=(b,t,ir)=>`<${ir?`a href="${ir}"`:'div'} class="paso"><div><b>${b}</b><span>${t}</span></div><i role="img" aria-label="${n} de 5 pasos hechos">${[1,2,3,4,5].map(i=>`<i${i<=n?' class="si"':''}></i>`).join('')}</i></${ir?'a':'div'}>`;
+  if(!demo)return fila('Prueba 20 preguntas','En Test. Uno de tus fallos vuelve mañana','#test');if(av)return av;
+  return fila(`${dow(madrid().key)===6?'El lunes':'Mañana'} a las 9:00`,T[1]==='1'?'Una pregunta nueva y uno de tus fallos de hoy':'Tu primera pregunta nueva')}
 // Desde el 16/1/2027, un perfil sin proteger con Google no puede seguir (Pedro, 18/12: «Jueves 15 de enero» como último día). Las pruebas cambian la fecha con window.__PROT_HASTA.
 const GICO='<svg class="gico" viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>',PROT_HASTA='2027-01-16',protObligado=()=>madrid().key>=(window.__PROT_HASTA||PROT_HASTA);
 function protPantalla(){homeBtn.hidden=true;
@@ -2704,7 +2710,7 @@ async function miraTest(){const k=PID+madrid().key,antes=testSi(),K=opK(),copia=
 let TT_DE='',TT_AP='';   // la pantalla de Test que está puesta y el apartado al que se va desde la otra
 // La pantalla de Test de cada quien. También se crea sin abrirla, para mandar lo que se acabó sin conexión (cola.js).
 async function creaTest(clave,{bcm,psi,op,aqui}={}){const m=await traeTest();
-  return TESTS[clave]||=m.crear({app,esc,...(bcm&&{opo:op,ruta:aqui,otra:k=>{TT_AP=k;location.hash=k==='psi'?'#bcm/psico':'#bcm/test'}}),api:bcm?(ruta,datos)=>testApi(datos?ruta:ruta+'?opo='+op,datos&&{...datos,opo:op}):testApi,nota:notaBtn,expl,explCorta,tuError,duelo:()=>psi?null:DUELOS[dueloClave()],votos:pintaVotos,vibra:vib,img:qimg,desc:opDesc,tachada:c=>DESC.has(c),aviso,leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
+  return TESTS[clave]||=m.crear({app,esc,...(bcm&&{opo:op,ruta:aqui,otra:k=>{TT_AP=k;location.hash=k==='psi'?'#bcm/psico':'#bcm/test'}}),api:bcm?(ruta,datos)=>testApi(datos?ruta:ruta+'?opo='+op,datos&&{...datos,opo:op}):testApi,nota:notaBtn,expl,explCorta,tuError,duelo:()=>psi?null:DUELOS[dueloClave()],probada:mal=>{if(!bcm)lsSet('demo-fin',PIDT()+'|'+ +mal)},votos:pintaVotos,vibra:vib,img:qimg,desc:opDesc,tachada:c=>DESC.has(c),aviso,leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
         premia:(id,x,desde,p)=>{if(bcm)return bcmPon(p?.x,desde);if((S.test||{})[id])return;const antes=cartasHay()?miNivel():null;S.test={...S.test,[id]:x};save();if(desde)subeNivel(antes,desde);else paintTabs()},
         acceso:()=>testSi()&&!comoAlumno(),alumno:comoAlumno,dejaAlumno:()=>{try{localStorage.removeItem('mk-alumno')}catch(e){}resetMonkey();render()},pagar:abreSus,lateral:k=>{ponLateral();window.MkLateral(k)},
         sinAcceso:()=>{lsSet('test-si'+(bcm?'-bcm':''),'');syncHeader();if(location.hash===aqui){if(bcm||conTest())TEST.abrir(true);else{go('inicio');aviso('Ya no tienes acceso a Test')}}}})}
@@ -2814,7 +2820,7 @@ function cogeMoneda(b){const m=b.firstElementChild,CARA=new DOMMatrix('rotateX(1
 // En Hoy: a quien no ha elegido, los tres modos; a quien tiene el equipo a medias, lo que le falta; completo, sus caras. A quien va solo, nada: se cambia desde el Open.
 function modoHtml(){if(OPOID!=='madrid')return '';const e=eqDato(),n=e?.gente.length||0;
   if(e)return n===e.n?equipoHoy(e):`<a class="vot-eq" href="#equipo"><svg viewBox="0 0 24 24" aria-hidden="true">${(e.n===2?['M11 3a9 9 0 0 0 0 18Z','M13 3a9 9 0 0 1 0 18Z']:['M12 12 4.2 16.5A9 9 0 0 1 12 3Z','M12 12V3a9 9 0 0 1 7.8 13.5Z','M12 12l7.8 4.5a9 9 0 0 1-15.6 0Z']).map((d,i)=>`<path d="${d}"${i<n?' class="si"':''}/>`).join('')}</svg>${e.busca===1?`Buscando ${e.n===2?'dúo':n>1?'a uno más para el trío':'trío'}`:e.n===2?'Te falta uno para el dúo':n===2?'Os falta uno para el trío':'Te faltan dos para el trío'}</a>`;
-  const d=modDato();return d&&!d.n?modosHtml():''}
+  const d=modDato();return d&&!d.n&&!suNuevo()?modosHtml():''}   // el primer día, no: ya tiene bastante
 const eligeModo=()=>modoHtml().includes('mod-q');
 function pintaModo(){const e=document.getElementById('modo');if(!e)return;e.innerHTML=modoHtml();ataModo();document.getElementById('avs').innerHTML=avisoUnico(eligeModo());bindPush();encajarHome()}
 function ataModo(){const m=document.querySelector('.mon');if(m)cogeMoneda(m);const q=document.querySelector('#modo .mod-q');if(q)q.onclick=reglasOpen;
