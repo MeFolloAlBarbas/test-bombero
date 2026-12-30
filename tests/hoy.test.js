@@ -27,6 +27,15 @@ test('con un plan, las nuevas salen solo de sus mazos, en proporción, y suman e
   const decks=[{id:'a'},{id:'b'},{id:'x'}],cards=[['a',300],['b',100],['x',300]].flatMap(([d,n])=>Array.from({length:n},(_,i)=>({id:d+i,deckId:d,phase:'new'})));
   const {contar}=cargar({cards,decks,settings:{...ajustes,globalNewLimit:100,loadPlan:{v:3,modo:'vez',orden:[],fuera:['x']}}});
   assert.deepEqual([['a'],['b'],['x'],['a','b','x']].map(x=>contar(x).new),[75,25,0,100]);});
+test('con los temas en el orden de las bases: dos de Bomberil y uno de cada otra puerta, y el siguiente al quedar pocas',()=>{
+  const P={a:1002,ax:1003,b:1004,c:1006,cx:1007,l:2002,m:2004},decks=[...Object.keys(P),'mio'].map(id=>({id,name:id,...(id.endsWith('x')&&{extOf:id[0]})})),arbol={enOrden:()=>decks.map(d=>d.id),sinEnchufar:()=>new Set(),extDe:()=>null,esDemo:()=>false,enPuerta:d=>d.id in P,posTema:d=>P[d.id],bloqueDe:d=>Math.floor(P[d.id]/1000)};
+  const con=(n,extra={},plan_={...plan,fuera:['a']})=>{const cache={enOrden:true,decks,cards:[...nuevas(['a',n],['ax',9],['b',200],['c',200],['cx',9],['l',200],['m',200],['mio',30]),{id:'rep',deckId:'c',phase:'review',dueDay:HOY,nominalInterval:9}],settings:{...ajustes,globalNewLimit:300,loadPlan:plan_},...extra};return {h:cargar(cache,{arbol}),cache};};
+  const salen=h=>[...new Set(h.planDeHoy(HOY).tasks.filter(t=>t.kind==='new').map(t=>t.deckId))].sort().join();
+  assert.equal(salen(con(200).h),'a,ax,b,l,mio','quitar «a» del plan no abre «c»');assert.equal(salen(con(61).h),'a,ax,b,l,mio');assert.equal(salen(con(60).h),'a,ax,b,c,l,mio');
+  assert.equal(salen(con(200,{},{...plan,modo:'seguido',orden:['c','m']}).h),'a,ax,b,l,mio','ni ponerlo delante');
+  const {h,cache}=con(200);assert.deepEqual(h.contar(['c']),{new:0,learning:1,review:0},'sus repasos, siempre');assert.equal(h.azules(new Set(['m'])),0);
+  for(const c of cache.cards)if(c.deckId==='a')c.suspended=c.sinTexto=true;assert.equal(h.temasAbiertos().ok.get('c'),false,'suspenderlas sin haberlas recibido no lo salta');
+  cache.enOrden=false;assert.equal(h.temasAbiertos(),null);assert.ok(h.azules(new Set(['m']))>0,'sin orden, como siempre');});
 test('con el cupo del plan gastado en otros mazos, no se anuncia una azul que hoy ya no sale',()=>{
   const decks=[{id:'a'},{id:'b'}],cards=[['a',300],['b',100]].flatMap(([d,n])=>Array.from({length:n},(_,i)=>({id:d+i,deckId:d,phase:'new'})));
   const {contar}=cargar({cards,decks,settings:{...ajustes,globalNewLimit:100,loadPlan:{v:3,modo:'vez',orden:[],fuera:[]}}});

@@ -95,11 +95,11 @@ export async function ponerMazo(db,api,info,tarjetas,{deviceId='device'}={}){
 }
 // Deja cada mazo en la versión oficial. Devuelve lo que ha cambiado; sin conexión no hace nada. `turno` envuelve cada mazo (el cerrojo del
 // perfil), `paso` cuenta por cuál va y, si `sigue` dice que no, los que falten quedan para la próxima (`quedan`). `fallo`: el primer error, si lo ha habido.
-export async function ponerseAlDia(db,api,tarjetas,{turno=f=>f(),paso=()=>{},sigue=()=>true,...opciones}={}){const {acceso,todo,mazos}=await api.mazos();await putOne(db,'settings',{key:'acceso',value:{si:acceso===true,t:Date.now()}});
+export async function ponerseAlDia(db,api,tarjetas,{turno=f=>f(),paso=()=>{},sigue=()=>true,...opciones}={}){const {acceso,todo,enOrden,mazos}=await api.mazos();await putOne(db,'settings',{key:'acceso',value:{si:acceso===true,t:Date.now(),...(enOrden&&{enOrden})}});
   const puestos=await mazosPuestos(db),hechos=[],L=mazos.filter(m=>puestos[m.sk]?.huella!==m.huella);let fallo=null,mal=0,i=0;
   // Si un mazo falla, los demás siguen; al segundo fallo se deja (lo normal es que no haya red). Los que falten, la próxima vez.
   for(const m of L){if(mal>1||!sigue())break;paso(++i,L.length);try{hechos.push({...m,...await turno(()=>ponerMazo(db,api,m,tarjetas,opciones))});}catch(e){fallo=fallo||e;mal++;}}
-  return {acceso,todo,hechos,quedan:L.length-hechos.length,fallo};}
+  return {acceso,todo,enOrden:!!enOrden,hechos,quedan:L.length-hechos.length,fallo};}
 // Tarjetas que han cambiado de mazo: la buena está viva en un mazo de la plataforma y la otra, con más repasos, en la papelera.
 export function mudadas(tarjetas,puestos){const buenas=new Map();for(const c of tarjetas)if(c.source==='anki'&&!c.deletedAt&&puestos.has(c.collectionId))buenas.set(c.sourceCardId,c);const out=new Map();
   for(const c of tarjetas){const a=c.deletedAt&&c.source==='anki'&&buenas.get(c.sourceCardId);if(a&&a.collectionId!==c.collectionId&&(c.monkeyReviewCount||0)>((out.get(a.id)?.de||a).monkeyReviewCount||0))out.set(a.id,{de:c,a});}
