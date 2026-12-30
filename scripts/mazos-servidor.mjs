@@ -42,7 +42,9 @@ export async function generar(origen,destino,{indice=['indice','indice-bcm'].fil
       cartas.push({...resto,h:await huella(t)});const b=Math.floor(i/POR_BLOQUE);donde[c.sourceCardId]=b;(bloques[b]??={})[c.sourceCardId]={...t,m:[...usa].map(u=>medios.get(u))};}
     const L={mazos:a.decks,plantillas:a.templates,notas:compacta(a.notes.map(({fields,...n})=>n)),cartas:compacta(cartas),retiradas:[...new Set(cambios(ficha.cambios).flatMap(v=>v.retiradas))].filter(id=>!donde.hasOwnProperty(id))};
     L.huella=createHash('sha256').update(JSON.stringify(L)).digest('hex').slice(0,16);
-    pon(`${a.sourceKey}/lista.json`,L);pon(`${a.sourceKey}/bloques.json`,donde);bloques.forEach((b,i)=>pon(`${a.sourceKey}/b${i}.json`,b));
+    pon(`${a.sourceKey}/lista.json`,L);// En el orden en que salen las nuevas (getNewQueues, en planner.js): el servidor las entrega así.
+    const orden=[...a.cards].sort((x,y)=>(x.sourceOrder??0)-(y.sourceOrder??0)||String(x.id).localeCompare(String(y.id)));
+    pon(`${a.sourceKey}/bloques.json`,donde);pon(`${a.sourceKey}/orden.json`,orden.map(c=>c.sourceCardId));bloques.forEach((b,i)=>pon(`${a.sourceKey}/b${i}.json`,b));
     return {sk:a.sourceKey,nombre,mazo:ficha.mazo,tipo:ficha.tipo,version:ficha.version,huella:L.huella,n:a.cards.length,...(ficha.opo&&{opo:ficha.opo})};}}
 if(process.argv[1]&&import.meta.url===new URL('file://'+path.resolve(process.argv[1])).href){const A=process.argv.slice(2),bcm=A[0]==='--bcm'&&!!A.shift(),[de,a='servidor/publico']=A;   // --bcm: solo los de la Comunidad, para comprobarlos
   for(const m of await generar(de,a,{demoBcm:lee('temario/mazos/demo-bcm.json'),...(bcm&&{indice:lee('temario/mazos/indice-bcm.json').mazos,demo:null})}))console.log(`${m.nombre} ${m.version}: ${m.n} tarjetas, huella ${m.huella}`);}

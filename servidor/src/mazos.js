@@ -5,7 +5,9 @@
 import { Fallo, quien, quienDemo, esAdmin } from './persona.js';
 import { acceso, darAcceso, apuntaDemo, bcmAbierta } from './acceso.js';
 import { TOPE as TOPE_TEST } from './test.js';
-export const TOPE = 350, SIN_ESTUDIAR = 400, TANDA = 60, POR_PAQUETE = 40;
+import { marca, marcaDe, marcasEn } from './marca.js';
+export const TOPE = 350, SIN_ESTUDIAR = 400, TANDA = 60, POR_PAQUETE = 40, VENTANA = 150;   // VENTANA: de las que faltan de un mazo, cuántas se pueden pedir, desde la primera (Pedro, 30/12: el mismo orden para todos)
+const MARCA_TODOS = '2027-01-08';   // hasta entonces, solo a quien ya tiene la web que entiende la marca: con la anterior abierta, la tarjeta parecería incompleta
 const VIDA = 15 * 6e4;   // lo que dura el permiso de un paquete de imágenes
 const SK = /^[0-9a-f]{20}$/, SHA = /^[0-9a-f]{64}$/;
 
@@ -59,6 +61,12 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
       for (const [q, k] of [[t, 'mazos'], [p, 'test']]) for (const x of q.results) (P[x.pid] ||= { pid: x.pid, mazos: 0, test: 0 })[k]++;
       return responder({ lista: Object.values(P).sort((a, b) => b.mazos + b.test - a.mazos - a.test) });
     }
+    if (req.method === 'POST' && ruta === '/marca') {   // Panel: de qué cuentas es un texto copiado
+      if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');
+      const M = marcasEn(b.t || ''), k = await firmaDe(env), { results } = await db.prepare('SELECT pid FROM maz_acceso UNION SELECT pid FROM licencias').all(), pids = [];
+      if (M.length) for (const { pid } of results) if (M.includes(await marcaDe(k, pid))) pids.push(pid);
+      return responder({ marcas: M.length, pids });
+    }
     if (req.method === 'GET' && ruta === '/oficiales') return new Response((await archivo(env, 'oficiales.json')).body, { headers: cabeceras });   // solo ids: vale también para quien importa los archivos a mano
     // Los de la Comunidad de Madrid ('bcm') se pagan aparte y tienen su demo. Al pedir un mazo, manda de quién es, no lo que diga la web.
     const sk = req.method === 'POST' ? b.sk : url.searchParams.get('sk'), lista = await leer(env, 'mazos.json'), demoBcm = await archivo(env, 'demo-bcm.json').then(r => r.json(), () => null);
@@ -80,13 +88,25 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
     const dadas = new Set(), recientes = []; let hoy = 0;
     for (const r of results) { const L = JSON.parse(r.ids); if (r.mazo === sk) L.forEach(x => dadas.add(x)); if (r.dia === fecha) hoy += L.length; if (r.dia >= semana && r.mazo !== demo?.sk) for (const x of L) recientes.push(`c:anki-card:${r.mazo}:${x}`); }
     // Volver a pedir una ya entregada (otro dispositivo, una corrección) no cuenta.
-    const pide = pedidas.filter(id => !dadas.has(id)); let caben = dueno ? TANDA : Math.max(0, TOPE - hoy), porque = 'dia', max = SIN_ESTUDIAR;   // max: cuántas puede haber recibido en la semana, contando las estudiadas
+    let pide = pedidas.filter(id => !dadas.has(id)), antes = [];
+    // En orden: así un grupo no puede repartirse un mazo. A quien se lo ha dado el administrador, no: tiene tarjetas importadas a mano que aquí no constan.
+    if (pide.length && !dueno && sk !== demo?.sk && !await db.prepare('SELECT 1 AS si FROM maz_acceso WHERE pid = ?1').bind(y.pid).first()) {
+      const orden = await leer(env, sk + '/orden.json'), mira = () => { const faltan = orden.filter(id => !dadas.has(id)), si = new Set(faltan.slice(0, VENTANA)); antes = pide.every(id => si.has(id)) ? [] : faltan.slice(0, TANDA); return si; };
+      let si = mira();
+      if (antes.length) {   // una tarjeta que ha cambiado de mazo consta en el otro
+        const otras = await db.prepare('SELECT ids FROM maz_entregas WHERE pid = ?1').bind(y.pid).all();
+        const suyas = new Set(otras.results.flatMap(r => JSON.parse(r.ids))); for (const id of orden) if (suyas.has(id)) dadas.add(id);
+        si = mira();
+      }
+      pide = pide.filter(id => dadas.has(id) || si.has(id));
+    }
+    let caben = dueno ? TANDA : Math.max(0, TOPE - hoy), porque = 'dia', max = SIN_ESTUDIAR;   // max: cuántas puede haber recibido en la semana, contando las estudiadas
     // Lo estudiado solo se mira si puede faltar sitio: son unas dos filas leídas por tarjeta.
     if (!dueno && Math.min(pide.length, caben) > SIN_ESTUDIAR - recientes.length) {
       max = SIN_ESTUDIAR + await estudiadas(db, y.pid, recientes); const sitio = Math.max(0, max - recientes.length);
       if (sitio < caben) { caben = sitio; porque = 'estudiar'; }
     }
-    const nuevas = pide.slice(0, caben), van = pedidas.filter(id => dadas.has(id)).concat(nuevas);
+    const nuevas = pide.slice(0, caben), van = [...new Set(pedidas.filter(id => dadas.has(id)).concat(nuevas))];
     const bloques = await Promise.all([...new Set(van.map(id => donde[id]))].map(n => leer(env, `${sk}/b${n}.json`))), todo = Object.assign({}, ...bloques);
     // El tope se vuelve a mirar en la misma orden que apunta la entrega: con muchas peticiones a la vez, todas habían leído el mismo «hoy» y pasaban.
     if (nuevas.length && !dueno && !y.invitado && !await db.prepare(`INSERT INTO maz_entregas (pid, dia, mazo, ids) SELECT ?1, ?2, ?3, ?4
@@ -94,9 +114,10 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
       AND (?3 = ?7 OR (SELECT IFNULL(SUM(json_array_length(ids)), 0) FROM maz_entregas WHERE pid = ?1 AND dia >= ?8 AND mazo <> ?7) + ?5 <= ?9) ON CONFLICT (pid, dia, mazo) DO UPDATE SET
       ids = (SELECT json_group_array(value) FROM (SELECT value FROM json_each(maz_entregas.ids) UNION SELECT value FROM json_each(excluded.ids))) RETURNING 1 AS si`).bind(y.pid, fecha, sk, JSON.stringify(nuevas), nuevas.length, TOPE, demo?.sk || '', semana, max).first()) throw new Fallo(429, 'Demasiadas peticiones a la vez. Prueba dentro de un momento.');
     if (nuevas.length && sk === demo?.sk) await apuntaDemo(db, y.pid, bcm ? 'bcm-monkey' : 'monkey', fecha);
+    const mia = !dueno && !y.invitado && sk !== demo?.sk && (b.v === 2 || fecha >= MARCA_TODOS) && await marcaDe(await firmaDe(env), y.pid);
     const k = await firmaDe(env), e = ahora + VIDA, fotos = [...new Set(van.flatMap(id => (todo[id].m || []).map(m => m.s)))], paquetes = [];
     for (let i = 0; i < fotos.length; i += POR_PAQUETE) { const l = fotos.slice(i, i + POR_PAQUETE); paquetes.push({ l, e, f: hex(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(`${l}|${e}`))) }); }
-    return responder({ tarjetas: Object.fromEntries(van.map(id => [id, todo[id]])), paquetes, tope: pedidas.length > van.length && porque });
+    return responder({ tarjetas: Object.fromEntries(van.map(id => [id, mia ? marca(todo[id], mia) : todo[id]])), paquetes, tope: pedidas.length > van.length && (nuevas.length < pide.length ? porque : antes.length ? 'orden' : porque), ...(antes.length && { antes }) });
   } catch (e) {
     if (!(e instanceof Fallo)) console.error(e);
     return responder({ error: e instanceof Fallo ? e.message : 'Los mazos no responden ahora. Prueba dentro de un rato.' }, e.estado || 500);
