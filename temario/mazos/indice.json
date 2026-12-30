@@ -808,9 +808,9 @@
   "nombre": "CTE Seguridad en caso de Incendio I α.apkg",
   "mazo": "Proyecto α::CTE Seguridad en caso de Incendio I α",
   "tipo": "principal",
-  "tarjetas": 258,
+  "tarjetas": 257,
   "actualizado": "2026-12-30",
-  "version": "1.13",
+  "version": "1.14",
   "cambios": "cambios/CTE Seguridad en caso de Incendio I α.json",
   "id": "1796064099461"
  },
