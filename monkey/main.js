@@ -16,7 +16,7 @@ import {datos as datosLarga,monta as montaLarga,tecla as teclaLarga,olvida as ol
 import {motor,estudioCss,EDITA_CSS} from './estudio.js?v=1';
 import {countPending,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates} from './planner.js?v=1';
 import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1';
-import {prepararReparto,metaJulio,previsionCarga,fallosReales} from './reparto.js?v=1';
+import {prepararReparto,metaJulio,previsionCarga,fallosReales,visitas} from './reparto.js?v=1';
 import {ola,lector} from './ola.js?v=1';
 import {parseSearch,searchCards,parecidas,prepararTexto,normalizeSearch} from './search.js?v=1';
 import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1';
@@ -588,7 +588,7 @@ function previsionStats(today){const week={...cache.settings.week},pd=deHoy.cupo
 // Verde 90 % o más, ámbar 80–89 %, rojo menos; con menos de 20 repasos, sin color. Los que más flojean, primero.
 function comoVasHTML(now){const desde=now-30*DAY_MS,mazoDe=new Map(),porId=new Map(cache.decks.map(d=>[d.id,d]));
   for(const c of cache.cards){const d=porId.get(c.deckId);mazoDe.set(c.id,d?.extOf||c.deckId);}
-  const acc=new Map();for(const r of cache.reviews||[]){if(!(Number(r.answeredAt)>=desde)||r.fromPhase==='new')continue;const id=mazoDe.get(r.cardId);if(!id)continue;const a=acc.get(id)||[0,0];a[0]++;if(r.grade!=='again')a[1]++;acc.set(id,a);}
+  const acc=new Map();for(const r of visitas(cache.reviews,{desde,timezone:cache.settings.timezone})){if(r.fromPhase==='new')continue;const id=mazoDe.get(r.cardId);if(!id)continue;const a=acc.get(id)||[0,0];a[0]++;if(r.grade!=='again')a[1]++;acc.set(id,a);}
   const filas=[...acc].map(([id,[n,ok]])=>({nombre:nombreMazo(porId.get(id))||'Mazo',n,p:Math.round(ok/n*100)})).sort((a,b)=>(a.n<20)-(b.n<20)||a.p-b.p);
   if(!filas.length)return '';
   return `<section class="mk-stat-section mk-comovas"><h3>Aciertos por mazo, en 30 días</h3><ul>${filas.map(x=>{const t=x.n<20?'poco':x.p>=90?'bien':x.p>=80?'medio':'flojo';return `<li class="${t}"><span class="mk-cv-n">${esc(sinAlfa(x.nombre))}</span><i class="mk-cv-bar"><b style="width:${x.n<20?0:x.p}%"></b></i><strong>${x.n<20?'—':x.p+' %'}</strong></li>`;}).join('')}</ul></section>`;}
@@ -1209,7 +1209,8 @@ async function abrirPlan(sitio=null){await historial;if(sitio&&!sitio.isConnecte
   const calcular=()=>{if(!plan)return;const r=last=plan(v.n,v.techo),julio=metaJulio();
     val('estable',`Después, unas ${fmt(r.estable)} al día`);
     const fin=q('[data-v=fin]');fin.textContent=!r.fresh?'Ya están todas':r.fin?fmtFin(r.fin):'Después de 2029';cal.value=r.fin||'';const tarde=r.fresh>0&&!(r.fin<=julio)&&(!temario||temario.completo);fin.classList.toggle('warn',tarde);
-    const aviso=r.exceso>1.75?'Muchas esperarán demasiado y las irás olvidando. Baja las nuevas o sube el techo.':tarde?`Para julio deberías sabértelo casi todo: harían falta ${fmt(nuevasPara(r.fresh,julio,v.week))} nuevas al día.`:'';
+    // Que se junten unos días mientras entran las nuevas no importa si al acabarlas se recupera (Pedro, 30/12). A los 10 días de pasar su plazo, repartirTecho ya las saca a la fuerza.
+    const aviso=r.demora.pico>10||r.demora.fin>5?'Muchas esperarán demasiado y las irás olvidando. Baja las nuevas o sube el techo.':tarde?`Para julio deberías sabértelo casi todo: harían falta ${fmt(nuevasPara(r.fresh,julio,v.week))} nuevas al día.`:'';
     err.textContent=aviso;err.hidden=!aviso;
     sem=[];for(let i=0;i+7<=r.series.length;i+=7){const t=r.series.slice(i,i+7).filter(x=>x.factor>0),m=k=>t.reduce((a,x)=>a+x[k],0)/(t.length||1);sem.push({day:r.series[i].day,nuevas:m('nuevas'),repasos:m('repasos')});}
     const mes=k=>new Date(k+'T12:00:00Z').toLocaleDateString('es-ES',{month:'short',timeZone:'UTC'}).replace('.','');

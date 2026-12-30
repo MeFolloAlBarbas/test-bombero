@@ -74,7 +74,7 @@ test('el índice de mazos lista los temas principales con sus tarjetas',async()=
   const p=idx.filter(m=>m.tipo==='principal');assert.ok(p.length>5);assert.ok(p.every(m=>m.mazo&&Number(m.tarjetas)>0));
 });
 test('techo en el plan: ningún día lo pasa y las nuevas ocupan como mucho la mitad',()=>{
-  const p=plan({rev:200,fresh:6000}),sin=p(100),con=p(100,500);assert.ok(sin.semana>500);assert.ok(con.exceso>1);
+  const p=plan({rev:200,fresh:6000}),sin=p(100),con=p(100,500);assert.ok(sin.semana>500);assert.ok(con.demora.pico>1);
   for(const x of con.series)assert.ok(x.nuevas+x.repasos<=500*x.factor+.5,x.day);assert.ok(p(100,120).series.every(x=>x.nuevas<=60));
   const q=previsionCarga({cards:deck({rev:3000,fresh:0}),today,days:16,config:{week,timezone:tz,techoDia:120}});for(const x of q)assert.ok(x.total<=120*x.factor+.01);
 });
@@ -87,7 +87,7 @@ test('fallos reales: repetir una tarjeta con «Otra vez» hasta sabérsela es un
 });
 test('techo: lo que espera no se cuenta dos veces; nunca pasa del techo ni sale después más alto que sin él',()=>{
   const p=prepararReparto({cards:deck({rev:1500,fresh:11400}),today,config:{week,timezone:tz},fail:{review:.1}}),libre=p(79,0),con=p(79,1300);
-  assert.ok(libre.semana>1300);assert.ok(con.series.every(x=>x.nuevas+x.repasos<=1301));assert.ok(con.exceso<1.75,`exceso ${con.exceso}`);
+  assert.ok(libre.semana>1300);assert.ok(con.series.every(x=>x.nuevas+x.repasos<=1301));assert.ok(con.demora.pico<10&&con.demora.fin<1,'al acabar las nuevas se recupera');assert.ok(p(79,400).demora.fin>10);
   assert.ok(con.estable<=libre.estable*1.03,`${con.estable} con techo y ${libre.estable} sin él`);
   assert.deepEqual(p(79,5000).series,libre.series,'un techo que no se alcanza no cambia nada');
 });
