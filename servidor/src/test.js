@@ -73,7 +73,8 @@ async function demo(env, b, fecha, ahora) {
   const temas = [...new Set(Array.isArray(b.temas) ? b.temas : [])], suya = b.opo === 'bcm' ? TEMA_BCM : b.opo === 'psi' ? TEMA_PSI : null, rap = b.tipo === 'rap' && !suya, F = suya || (rap ? RAP : TEMA), suyos = suya ? EXAMENES[b.opo].TEMAS : TEMAS;
   if (!rap && b.tipo !== 'tema' || !temas.length || !temas.every(t => suyos.includes(t))) throw new Fallo(400, 'Elige algún tema.');
   const { tema, vale } = await indiceDe(env, fecha, ahora);
-  const ids = conNuevos(suyos.filter(t => temas.includes(t)), t => F[t].filter(id => vale.has(id)), CUANTAS_DEMO(temas.length, rap));
+  const ids = conNuevos(suyos.filter(t => temas.includes(t)), t => F[t].filter(id => vale.has(id)), suya === TEMA_PSI && temas.length > 1 ? 10 : CUANTAS_DEMO(temas.length, rap));   // psicotécnico con todos sus tipos: 10, dos de cada uno (Pedro, 30/12)
+  if (suya === TEMA_PSI) ids.sort((a, b) => suyos.findIndex(t => F[t].includes(a)) - suyos.findIndex(t => F[t].includes(b)));   // los del mismo tipo, seguidos: los de Cuadros y los de Texto comparten enunciado
   const r = await env.DB.prepare(`SELECT id, j FROM ${rap ? 'rapidas' : 'preguntas'} WHERE id IN (SELECT value FROM json_each(?1))`).bind(JSON.stringify(ids)).all(), de = new Map(r.results.map(x => [x.id, JSON.parse(x.j)]));
   const L = ids.filter(id => de.has(id)).map(id => { const q = de.get(id), t = tema.get(id); if (rap) return { id, t, q: q.q, o: q.o, c: q.c }; for (const k of NO_VIAJAN) delete q[k]; if (q.te) q.te[2] = 1; return { ...q, t }; });   // te[2]: su texto se abre siempre
   if (!L.length) throw new Fallo(404, 'Todavía no hay preguntas de esos temas.');
