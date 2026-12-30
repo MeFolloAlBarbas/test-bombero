@@ -267,6 +267,10 @@ await paso('«Protege tu perfil» sale en una ventana al llegar a la portada, y 
   sinErrores();await g.context().close();for(const k of [...nube.D.keys()])if(k.startsWith('devices/')&&!antes.has(k))nube.D.delete(k);});
 await paso('todas las pantallas abren',async()=>{for(const h of ['#hoy','#ranking','#perfil','#repaso-tj','#repaso-par','#repaso-err','#repaso-nor'])await pc.ve(h);sinErrores();});
 const cerradas=()=>pc.g.evaluate(()=>{const L=[...document.querySelectorAll('.mk-puerta')];L.forEach(b=>b.dataset.action!=='demo'&&b.click());return L.map(b=>[b.disabled,b.querySelector('.tx').innerText.replace(/\s+/g,' ')].join());});
+await paso('si una pantalla no se puede bajar, se dice, y «Volver a intentarlo» la abre',async()=>{const d=await Dispositivo.abre('reintento',{width:390,height:844}),{g}=d;await d.entra('2222','Rita Prueba');
+  for(const [h,f] of [['#equipo','equipo-pantalla.js'],['#racha','racha-pantalla.js']]){const corta=r=>r.abort();await g.context().route('**/'+f+'*',corta);await g.evaluate(h=>{location.hash=h},h);await g.waitForSelector('#app>[role=alert]');assert.match(await d.texto('#app'),/No se ha podido abrir .+ Volver a intentarlo/);
+    errores.length=0;await g.context().unroute('**/'+f+'*',corta);await d.limpia();await g.click('#app>.go');await g.waitForSelector('.eq');await g.evaluate(()=>{location.hash='#inicio'});await g.waitForFunction(()=>!document.querySelector('.eq'));}
+  await g.context().close();});
 const PROXIMAMENTE=['Bomberil','Legislación','Edificaciones'].map(n=>`true,${n} Próximamente`);
 // Con la demo, cada puerta se llena con sus tarjetas (Pedro, 18/12). Las 5 de la primera demo son de un mazo de Bomberil (Ventilación), así que las otras dos siguen cerradas.
 const conDemo=async(azul,msg)=>{const c=await cerradas();assert.match(c[0],azul==null?/^false,Bomberil \d+ tarjetas en la demo$/:new RegExp(`^false,Bomberil ${azul} tarjetas en la demo$`),msg);assert.deepEqual(c.slice(1),PROXIMAMENTE.slice(1),msg);};
