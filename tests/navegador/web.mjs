@@ -921,6 +921,24 @@ await paso('el dedo viaja por la barra del móvil y al soltar abre esa sección'
   // Mantener pulsada otra, sin mover: va a ella y al soltar se abre. Un toque corto, como siempre.
   await dedo('touchStart',hx,y);await g.waitForTimeout(500);assert.equal(await marca(),'#inicio');await dedo('touchEnd');await g.waitForTimeout(500);assert.deepEqual((await oye())[1],['#inicio']);
   await cero();await Promise.all([dedo('touchStart',rx,y),dedo('touchEnd')]);await g.waitForTimeout(700);assert.deepEqual(await oye(),[0,['#ranking']]);await s.detach();sinErrores();await g.context().close().catch(()=>{});});
+// Deslizar la página de una sección a otra (30/12): un solo movimiento, con la de al lado pegada y la marca de la barra a la vez.
+await paso('deslizar de una sección a otra es un solo movimiento',async()=>{const d=await Dispositivo.abre('desliza',{width:390,height:844}),{g}=d;
+  assert.equal(await d.entra('5513','Eva Prueba'),'');await d.limpia();await g.addStyleTag({content:'#maq,.maq-ov{display:none!important}'});await g.waitForTimeout(400);await g.evaluate(()=>{window.HS=[];addEventListener('hashchange',()=>HS.push(location.hash))});
+  const s=await g.context().newCDPSession(g),dedo=async(type,x,y=700)=>{await s.send('Input.dispatchTouchEvent',{type,touchPoints:x===undefined?[]:[{x,y}]});await g.waitForTimeout(16)},foto=async n=>{if(process.env.CAPTURA)await g.screenshot({path:`${process.env.CAPTURA}.desliza-${n}.png`})},
+    arrastra=async(a,b)=>{await dedo('touchStart',a);for(let i=1;i<=10;i++)await dedo('touchMove',a+(b-a)*i/10)},
+    ve=()=>g.evaluate(()=>{const H=[...document.querySelectorAll('.hoja-d')].map(h=>Math.round(h.getBoundingClientRect().left)),m=document.querySelector('#tabs [aria-current]');return {H,marca:parseFloat(getComputedStyle(m,'::after').translate)||0,en:m.getAttribute('href'),oculta:getComputedStyle(document.getElementById('app')).opacity,HS:[...HS]}}),
+    limpio=async h=>{await g.waitForFunction(()=>!document.querySelector('.capa'));const v=await ve();assert.deepEqual([v.H,v.marca,v.en,v.oculta],[[],0,h,'1']);assert.equal(await g.evaluate(()=>document.querySelectorAll('main,header').length),2)};
+  const L=await g.$$eval('#tabs a',A=>A.filter(a=>a.offsetParent).map(a=>{const r=a.getBoundingClientRect();return r.left+r.width/2}));
+  // Con el dedo puesto: las dos pegadas, la marca en proporción y nada abierto. Poco y despacio: vuelve.
+  await arrastra(300,240);await g.waitForTimeout(400);let v=await ve();assert.equal(v.H.length,2);const W=await g.evaluate(()=>document.querySelector('.capa').clientWidth);assert.equal(v.H[1]-v.H[0],W,'pegadas');assert.ok(v.H[0]<-40&&v.H[0]>=-60);assert.ok(Math.abs(v.marca- -v.H[0]/W*(L[1]-L[0]))<1,`marca ${v.marca}`);assert.deepEqual(v.HS,[]);await foto('poco');await dedo('touchEnd');await limpio('#inicio');assert.deepEqual((await ve()).HS,[]);
+  // En el extremo cede y vuelve.
+  await arrastra(100,250);v=await ve();assert.equal(v.H.length,1);assert.ok(v.H[0]>20&&v.H[0]<100);await dedo('touchEnd');await limpio('#inicio');
+  // De una a otra hasta el final y de vuelta: cada gesto abre una, y lo que asoma al volver es lo que se dejó.
+  for(const [k,[a,b]] of [[330,130],[330,130],[60,260],[60,260]].entries()){const h=await g.evaluate(k=>{const A=[...document.querySelectorAll('#tabs a')].filter(a=>a.offsetParent),i=A.findIndex(a=>a.hasAttribute('aria-current'));return A[i+(k<2?1:-1)].getAttribute('href')},k);
+    await g.evaluate(()=>{HS.length=0;scrollTo(0,40)});await arrastra(a,b);await foto(k+'-a');await dedo('touchEnd');await foto(k+'-b');await limpio(h);await foto(k+'-c');assert.deepEqual((await ve()).HS,[h]);assert.equal(await g.evaluate(()=>scrollY),0);}
+  // Dos seguidos, sin esperar al primero.
+  await g.evaluate(()=>{HS.length=0});for(let n=0;n<2;n++){await arrastra(330,130);await dedo('touchEnd')}await limpio(await g.evaluate(()=>[...document.querySelectorAll('#tabs a')].filter(a=>a.offsetParent)[2].getAttribute('href')));assert.equal((await ve()).HS.length,2);
+  await s.detach();sinErrores();await g.context().close().catch(()=>{});});
 // El texto que se toca viaja hasta ser el título (22/12): a otra página y dentro de la web.
 await paso('«Temario» y el Open se abren con su texto viajando hasta el título',async()=>{const d=await Dispositivo.abre('viaje',{width:390,height:844},{hora:'2026-12-13T12:30:00+01:00'}),{g}=d;
   await g.context().route(/workers\.dev\/open/,r=>r.fulfill({json:{fecha:'2027-01-30',estado:'antes',apuntado:false,minutos:90,apuntados:3,abre:Date.parse('2027-01-30T10:00:00+01:00')},headers:{'access-control-allow-origin':'*','access-control-allow-headers':'authorization, content-type'}}));
