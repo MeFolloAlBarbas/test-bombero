@@ -176,6 +176,8 @@ CREATE TABLE IF NOT EXISTS rachas (codigo TEXT PRIMARY KEY, a TEXT NOT NULL, b T
 CREATE INDEX IF NOT EXISTS rachas_a ON rachas (a);
 CREATE INDEX IF NOT EXISTS rachas_b ON rachas (b);
 
+-- Miniaturas de perfil (30/12): '' = la quitó.
+CREATE TABLE IF NOT EXISTS fotos (pid TEXT PRIMARY KEY, f TEXT NOT NULL);
 -- Índice del banco por tema (22/12): Test y el Open leen estas ~80 filas en vez de las 6.700 preguntas. Aquí solo se llena si está vacío;
 -- lo rehace cada carga de preguntas (scripts/cargar_d1.py del repo de datos: las mismas órdenes, vaciándolo antes). esp: con int, ex, dib o ded (reservadas para Hoy).
 CREATE TABLE IF NOT EXISTS indice (t TEXT NOT NULL, m TEXT NOT NULL, ids TEXT NOT NULL, esp TEXT NOT NULL, fuera TEXT NOT NULL, PRIMARY KEY (t, m));

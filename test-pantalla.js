@@ -151,7 +151,7 @@ export function crear(h){
   function sigue(){clearTimeout(RP?.t);if(!RP||vista!=='rap'||RP.ya===null)return;RP.cola.shift();otra()}
   function apunta(){if(!RP||RP.demo||RP.enviada||!Object.keys(RP.v).length)return;RP.enviada=true;envia({v:RP.v})}
   function dejaRap(){apunta();clearTimeout(RP.t);RP=null;deja();portada();scrollTo(0,0)}
-  function finRap(){apunta();vista='fin';const demo=RP.demo,n=RP.qs.length,b=bien(),mal=RP.qs.filter(q=>RP.v[q.id]===0);
+  function finRap(){apunta();vista='fin';const demo=RP.demo,n=RP.qs.length,b=bien(),mal=RP.qs.filter(q=>RP.v[q.id]===0);if(demo)h.probada?.(false);
     raiz(`<button type="button" class="tt-vu" id="ttVolver">${IZ}Volver a Test</button><section class="tt-hr"><div>${cifra(String(b),true)}<p class="tt-su">de ${n} acertadas</p></div><div class="tt-co"><button type="button" class="btn" id="ttEm">${demo?'Repetir':'Otras '+n}</button></div></section>${demo?pago(true):''}
       ${mal.length?`<h3 class="tt-h">Para repasar</h3><ul class="tt-rl">${mal.map(q=>`<li><span>${esc(q.q)}</span><b>${esc(q.o[q.c])}</b></li>`).join('')}</ul>`:''}`);document.body.classList.remove('tt-r');scrollTo(0,0);
     $('#ttVolver').onclick=()=>{RP=null;portada();scrollTo(0,0)};$('#ttEm').onclick=e=>rapidas(e.currentTarget);conPago()}
@@ -206,7 +206,7 @@ export function crear(h){
   app.addEventListener('touchend',e=>{if(!t0||vista==='portada'||RP)return;const t=e.changedTouches[0],x=t.clientX-t0.clientX;if(Math.abs(x)>70&&Math.abs(t.clientY-t0.clientY)<45)pasa(x<0?1:-1)},{passive:true});
 
   // ----- Resultado
-  function entrega(){const r=R;document.querySelectorAll('dialog.tt-d').forEach(d=>d.close());crono.para();delete M[r.tipo];r.demo?guarda():envia({id:r.id,a:r.a});vista='fin';r.i=Tanda.repaso(r)[0];resultado();scrollTo(0,0);if(r.demo)h.duelo?.()?.demo(r.qs.map(q=>q.id),r.a).then(()=>{if(vista==='fin'&&R===r&&aqui()){const y=scrollY;resultado();scrollTo(0,y)}})}   // en la demo, el duelo sale en el propio resultado (Pedro, 24/12)
+  function entrega(){const r=R;document.querySelectorAll('dialog.tt-d').forEach(d=>d.close());crono.para();delete M[r.tipo];r.demo?guarda():envia({id:r.id,a:r.a});vista='fin';r.i=Tanda.repaso(r)[0];if(r.demo)h.probada?.(r.qs.some((q,i)=>r.a[i]!=null&&r.a[i]!==q.c));resultado();scrollTo(0,0);if(r.demo)h.duelo?.()?.demo(r.qs.map(q=>q.id),r.a).then(()=>{if(vista==='fin'&&R===r&&aqui()){const y=scrollY;resultado();scrollTo(0,y)}})}   // en la demo, el duelo sale en el propio resultado (Pedro, 24/12)
   // Los puntos llegan cuando el servidor ha corregido la tanda. Lo que no llega espera en la cola (cola.js).
   const cola=crearCola({ver:()=>M.envios,guarda,envia:x=>x.v?h.api('/rapidas/vistas',x):h.api('/acabar',x),hecho(x,p){if(x.v)return;const mia=R?.id===x.id&&vista==='fin'&&aqui();
     if(mia&&p.cerrados?.length){R.cerrados=p.cerrados;$('.tt-tri').insertAdjacentHTML('afterend',duCerrados(R))}h.duelo?.()?.trae(true);h.premia(x.id,[p.dia,p.puntuan,p.respondidas],mia?$('.tt-nt>b'):null,p)}});
