@@ -1248,7 +1248,7 @@ await paso('con los mazos del temario y sin plan, hoy no tocan todas',async()=>{
   MZ.acceso=true;await abre();
   if(!ya){await g.click('.mk-guia [data-g=salta]');await g.click('.mk-guia [data-g=vale]');await g.waitForFunction(()=>/¿Empiezas a estudiar hoy\?/.test(document.querySelector('.mk-sheet')?.textContent||''));await g.click('.mk-sheet-options button:has-text("Sí, hoy")');}
   await g.waitForFunction(()=>window.__cache?.settings.loadPlan?.v===3);
-  const {n,quedan}=await g.evaluate(()=>({n:__cache.settings.globalNewLimit,quedan:__cache.cards.filter(c=>!c.deletedAt&&c.phase==='new').length}));assert.ok(n>0&&n<quedan,`${n} de ${quedan}`);
+  const {techo,n,quedan}=await g.evaluate(()=>({techo:__cache.settings.techoDia,n:__cache.settings.globalNewLimit,quedan:__cache.cards.filter(c=>!c.deletedAt&&c.phase==='new').length}));assert.ok(n>0&&n<quedan,`${n} de ${quedan}`);assert.equal(techo,800,'quien estrena, con techo');
   if(new Date().getDay())assert.equal(await g.locator('.mk-b-total b').first().textContent(),String(n));   // en domingo, descanso
   sinErrores();await g.context().close();}MZ.acceso=false;});
 // Pedro, 30/12: los temas se abren en el orden de las bases, para todos igual.

@@ -910,15 +910,17 @@ async function preguntaEstreno(){const d=db;
 // A quien se ha puesto sus propios límites no se le toca nada.
 // El servidor no da más nuevas del temario al día (servidor/src/mazos.js). El dueño no tiene tope.
 const topeNuevas=()=>cache.plataforma?.size&&!esDueno()?TOPE_NUEVAS:Infinity;
+// Quien estrena los mazos del temario empieza con techo: sin él, en la semana más cargada le saldrían unas 1.270 al día (Pedro, 31/12).
+const techoInicial=()=>{const s=cache.settings;return s.techoDia==null&&!s.schedulerChosen&&topeNuevas()<Infinity?800:Number(s.techoDia)||0;};
 function planPropuesto(){const mazos=datosMazos(),ids=mazosDentro(mazos),week=semanaInicial();
   return {mazos,ids,week,n:Math.min(topeNuevas(),nuevasPara(cache.cards.filter(c=>ids.has(c.deckId)&&esNueva(c)).length,metaJulio(),week))};}
 async function guia(estreno=false){const a=deHoy.temasAbiertos(),D=a&&cache.decks.filter(d=>a.ok.has(d.id)&&!d.extOf),ahora=D?.filter(d=>a.ahora.includes(d))||[];let plan=null;
-  if(estreno){const {ids,week,n}=planPropuesto(),r=prepararPlan(ids,{week})(n,Number(cache.settings.techoDia)||0),L=[1,2,3,4,5,6,0].filter(d=>Number(week[d]??1)>0);
+  if(estreno){const {ids,week,n}=planPropuesto(),r=prepararPlan(ids,{week})(n,techoInicial()),L=[1,2,3,4,5,6,0].filter(d=>Number(week[d]??1)>0);
     plan={n,semana:r.semana,fin:r.fin&&fmtFin(r.fin),julio:!!r.fin&&r.fin<=metaJulio(),dias:L.length===7?'Todos':L.length===6&&!L.includes(0)?'De lunes a sábado':`${L.length} a la semana`};}
   return abrirGuia(root,{config:cache.settings,max:maxGap(),plan,temas:a&&{ahora:ahora.map(d=>({nombre:sinAlfa(d.name),bloque:nomBloques()[arbol.bloqueDe(d)]})),quedan:D.filter(d=>!a.ok.get(d.id)&&cache.cards.some(c=>c.deckId===d.id&&esNueva(c))).length},abre:sheetHistory,cierra:sheetHistoryDone});}
 async function planInicial(){const s=cache.settings;if(deHoy.plan()||s.globalNewLimit!=null||cache.decks.some(d=>!d.deletedAt&&deHoy.limiteDeMazo(d)!=null))return;
   const {mazos,week,n}=planPropuesto();
-  await guardarPlan({week,n,tope:maxGap(),techo:Number(s.techoDia)||0,modo:'vez',orden:mazos.map(m=>m.id),fuera:new Set()});
+  await guardarPlan({week,n,tope:maxGap(),techo:techoInicial(),modo:'vez',orden:mazos.map(m=>m.id),fuera:new Set()});
   if(root&&view==='library')renderView();toast(`${n===1?'1 tarjeta nueva':`${n.toLocaleString('es-ES')} tarjetas nuevas`} al día. Puedes cambiarlo en «Tu plan»`);}
 async function empezarYa(){await coleccion.ajustar({empieza:todayKey()});await startStudy(deckId);}
 // Con el temario ya dado, la demo sobra: va a la papelera y lo estudiado en ella pasa a las mismas tarjetas del temario (mudadas).
@@ -1194,7 +1196,7 @@ async function guardarPlan(v){const s=cache.settings,antes=maxGap(),cambia=[1,2,
 // En «sitio», como página (sin velo ni Cancelar: Guardar se enciende al cambiar algo); sin él, como ventana, al importar por primera vez.
 async function abrirPlan(sitio=null){await historial;if(sitio&&!sitio.isConnected)return false;if(!root)return false;$('.mk-sheet-wrap',root)?.remove();const s=cache.settings,p=deHoy.plan(),today=todayKey(),fs=s.scheduler==='fsrs',temario=await temarioImportado();if(!root||sitio&&!sitio.isConnected)return false;let tocado=!sitio;
   const fmt=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'}),todos=datosMazos(),conExtension=m=>!!m.ext?.on,elige=cache.enOrden?todos.filter(m=>!enPuerta(cache.decks.find(d=>d.id===m.id))):todos,mazos=todos;   // en orden, los del temario no se quitan ni se ordenan
-  const v={week:{...semanaInicial()},tope:maxGap(),techo:Number(s.techoDia)||0,modo:p?.modo||'vez',orden:p?.orden.length?p.orden:mazos.map(m=>m.id),fuera:new Set((p?.fuera||[]).filter(id=>!cache.enOrden||elige.some(m=>m.id===id||m.ext?.id===id)))};
+  const v={week:{...semanaInicial()},tope:maxGap(),techo:techoInicial(),modo:p?.modo||'vez',orden:p?.orden.length?p.orden:mazos.map(m=>m.id),fuera:new Set((p?.fuera||[]).filter(id=>!cache.enOrden||elige.some(m=>m.id===id||m.ext?.id===id)))};
   let ultimoTecho=v.techo||tarjetasDia()||800,plan=null,last=null,sem=[],cuadro=0,espera=0;
   const dentro=()=>mazosDentro(mazos,v.fuera);
   const cuantas=()=>{const ids=dentro();return cache.cards.filter(c=>ids.has(c.deckId)&&esNueva(c,today)).length;};
