@@ -9,9 +9,23 @@ on:
 # En una rama, probar de nuevo corta la prueba anterior. En main no se corta ninguna.
 concurrency: { group: 'pruebas-${{ github.ref == ''refs/heads/main'' && github.run_id || github.ref }}', cancel-in-progress: true }
 
-permissions: { contents: read }
+permissions: { contents: read, actions: read }
 jobs:
+  # Si este mismo commit ya pasó en su rama, en main no se repite.
+  ya:
+    runs-on: ubuntu-latest
+    outputs: { pasado: '${{ steps.mira.outputs.pasado }}' }
+    steps:
+      - id: mira
+        if: github.event_name == 'push'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/pruebas.yml/runs?head_sha=$GITHUB_SHA&status=success" -q .total_count || echo 0)
+          echo "pasado=$([ "$n" -gt 0 ] && echo si)" >> "$GITHUB_OUTPUT"
+
   pruebas:
+    needs: ya
+    if: needs.ya.outputs.pasado != 'si'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,9 +46,12 @@ jobs:
         run: npm install --no-save --no-package-lock miniflare@4.20260730.0 && node tests/lecturas.mjs
 
   # La web entera en un navegador de verdad, con Firebase inventado (tests/navegador/web.mjs).
-  # Repartida en ocho a la vez (26/12/2026). Tarda lo que la más larga: un paso nuevo largo, en la más corta.
+  # Repartida en doce a la vez (30/12/2026), con el Chrome que ya trae la máquina: bajarlo tardaba a veces hasta 15 minutos.
+  # Tarda lo que la más larga: un paso nuevo largo, en la más corta.
   navegador:
-    strategy: { fail-fast: false, matrix: { parte: [1, 2, 3, 4, 5, 6, 7, 8] } }
+    needs: ya
+    if: needs.ya.outputs.pasado != 'si'
+    strategy: { fail-fast: false, matrix: { parte: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] } }
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -48,7 +65,7 @@ jobs:
         with:
           node-version: 22
       - name: Navegador
-        run: npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps --only-shell chromium
+        run: npm install --no-save --no-package-lock playwright@1.63.0
       - name: Usar la web como una persona
-        env: { PARTE: '${{ matrix.parte }}' }
+        env: { PARTE: '${{ matrix.parte }}', CANAL: chrome }
         run: node tests/navegador/web.mjs
