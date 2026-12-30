@@ -3534,7 +3534,7 @@ function pintaResp(q,o,{texto,gris=o===null,res,votos,boton,sigue}){const ok=o==
 }
 function show(){
   const {q,ord}=run.qs[run.i];
-  if(q.iv&&run.mode==='dia'&&run.ctx)return intervencion(q);
+  if(q.iv&&run.mode==='dia'&&run.ctx){window.scrollTo(0,0);return intervencion(q)}
   pintaPreg(q,ord,{img:qimg(q),chip:q.d==='difícil'?`<span class="chip">${run.mode==='dia'&&run.ctx&&run.ctx.h===20?'Máxima dificultad':'Difícil'}</span>`:'',
     marca:`<button class="bm${guardada(q.id)?' on':''}" id="bmk" aria-label="Guardar pregunta">${guardada(q.id)?'<span>Guardada</span>':''}${BMSVG}</button>`});
   app.querySelectorAll('#ops .op').forEach(b=>b.onclick=()=>answer(+b.dataset.o));
