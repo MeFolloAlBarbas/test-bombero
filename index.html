@@ -171,7 +171,7 @@ summary{cursor:pointer}
 .vsel h3{padding-right:34px}
 .vsel #vlist{flex:1 1 auto;min-height:0;overflow:auto;margin:0 -4px;padding:0 4px}
 .vsel #vno{flex:0 0 auto}
-.vx{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:50%;background:var(--card);color:var(--ink);font-size:16px;cursor:pointer}
+.vx{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--card);color:var(--ink);font-size:16px;cursor:pointer}
 .vbox h3{margin:0 0 4px;font-size:17px}
 .op.tach:not(:disabled){text-decoration:line-through;opacity:.35!important;pointer-events:none}
 
@@ -574,7 +574,7 @@ b.neg,.hd-sem h3 b.neg{color:var(--kot)}
 /* Comodines: una línea con su dibujo, como el aviso del Chulito (Pedro, 30/12: las cartas cargaban y no pegaban) */
 .cw{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;margin:6px 0 0}.com-b{min-height:44px;margin:0;padding:0 10px;border:0;background:none;color:var(--mut);font:500 15.5px var(--bt);cursor:pointer}.com-b .chu{color:inherit;gap:8px}.com-b:hover{color:var(--ink)}
 .hoja{text-align:center}.hoja>.asc{margin:0 auto 12px}.hoja h3{font:800 28px/1.05 var(--bc);margin:0 0 6px;padding:0;overflow-wrap:anywhere}.hoja p{margin:0 0 14px;color:var(--mut);font-size:15px}
-.hoja .vic{font-weight:600;min-height:48px;margin:0 0 8px}.hoja>.btn{align-self:center;margin-top:10px}
+.hoja .vic{display:grid;grid-template-columns:26px 30px 1fr auto;align-items:center;gap:10px;width:100%;min-height:52px;margin:0;padding:0 6px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;color:var(--ink);font:500 16.5px/1.25 var(--bt);text-align:left;cursor:pointer}.vic:last-child{border-bottom:0}.vic b{font:700 19px/1 var(--bc);text-align:center;color:var(--mut)}.vic:is(.t1,.t2,.t3) b{color:var(--nvac)}.vic span:last-of-type{min-width:0;overflow-wrap:anywhere}.vic em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}.vic .cara{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font:600 13px/1 var(--bt)}.vic:disabled{opacity:.5}.vic:focus-visible{outline:2px solid var(--nvac);outline-offset:-2px;border-radius:8px}@media(hover:hover){.vic:hover span:last-of-type{color:var(--nvac)}.vic .cara:hover i{transform:none;box-shadow:none}}#vlist{scrollbar-width:none;-webkit-mask:linear-gradient(#000 calc(100% - 28px),transparent);mask:linear-gradient(#000 calc(100% - 28px),transparent);padding-bottom:20px!important}#vlist::-webkit-scrollbar{display:none}.hoja>.btn{align-self:center;margin-top:10px}
 /* Inicio de Monkey (12/12): «Repartir la carga» debajo de los mazos; sin plan activo, una fila fina. Drive pendiente = punto ámbar en la nube */
 /* Monkey es una pestaña (12/12): la fila del mono se queda (Pedro, 13/12); al estudiar se esconden las barras de la web (vuelven con «‹ Biblioteca») */
 .monkey-app .mk-top{border-bottom:0;padding-bottom:4px;margin-bottom:10px}
@@ -2091,11 +2091,12 @@ async function elegirVictima(){
   document.getElementById('vno').onclick=vCerrar;document.getElementById('vx').onclick=vCerrar;
   ov.onclick=e=>{if(e.target===ov)vCerrar()};
   let L=[];
-  try{L=(await rkAll()).map(d=>({pid:d.id,n:d.n==='Participante'?'':d.n})).filter(x=>x.pid!==PID&&x.n).sort((a,b)=>a.n.localeCompare(b.n,'es'))}catch(e){}
+  // En el orden del ranking de esta semana, con su puesto y sus netas; quien aún no ha respondido, detrás (Pedro, 30/12).
+  try{const D=await rkAll(),R=new Map(RANKING.filas(D,monday(madrid().key)).map(r=>[r.id,r]));L=D.map(d=>({pid:d.id,n:d.n==='Participante'?'':d.n,pos:R.get(d.id)?.pos,neta:R.get(d.id)?.neta})).filter(x=>x.pid!==PID&&x.n).sort((a,b)=>(a.pos||1e9)-(b.pos||1e9)||a.n.localeCompare(b.n,'es'))}catch(e){}
   const vl=document.getElementById('vlist');
   if(!L.length){vl.innerHTML='<p class="note">No hay compañeros a los que sabotear todavía.</p>';return}
-  vl.innerHTML=L.map((x,i)=>`<button class="op vic" data-i="${i}"></button>`).join('');
-  vl.querySelectorAll('.vic').forEach(b=>{const x=L[+b.dataset.i];b.textContent=x.n;b.onclick=async()=>{
+  vl.innerHTML=L.map((x,i)=>`<button type="button" class="vic${x.pos<=3?' t'+x.pos:''}" data-i="${i}"${x.pos?` aria-label="${esc(x.n)}, puesto ${x.pos}, ${fmt(x.neta)} netas"`:''}><b>${x.pos||''}</b>${cara(x.pid,x.n)}<span>${esc(x.n)}</span><em>${x.pos?fmt(x.neta):''}</em></button>`).join('');
+  vl.querySelectorAll('.vic').forEach(b=>{const x=L[+b.dataset.i];b.onclick=async()=>{
     if(comCount().chu<1){ov.remove();return}
     vl.querySelectorAll('button').forEach(z=>z.disabled=true);
     try{
@@ -2107,7 +2108,7 @@ async function elegirVictima(){
         tr.set(s,{to:x.pid,from:PID,fromName:NAME.slice(0,30),toName:x.n.slice(0,30),dia:madrid().key,t:Date.now(),usado:false,visto:false});
         return true;
       });
-      if(!ok){vl.querySelectorAll('button').forEach(z=>z.disabled=false);b.disabled=true;b.textContent=x.n+' · ya ha recibido 2 hoy';return}
+      if(!ok){vl.querySelectorAll('button').forEach(z=>z.disabled=false);b.disabled=true;b.querySelector('span:last-of-type').textContent=x.n+' · ya ha recibido 2 hoy';return}
       fetch('/api/chulito',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:s.id}),keepalive:true}).catch(()=>{});   // el aviso a su móvil (functions/index.js); si falla, lo ve al entrar
       gastar('chu-'+Date.now(),'chu');
       ov.querySelector('.vbox').innerHTML=`${Ascii.ficha('chulito',190,60,10)}<h3></h3><button class="btn" id="vok">Vale</button>`;

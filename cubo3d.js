@@ -26,13 +26,14 @@ export function parte(M,k){const a=Math.acos(Math.max(-1,Math.min(1,(M[0][0]+M[1
   if(l<1e-6){const i=[0,1,2].reduce((x,j)=>M[j][j]>M[x][x]?j:x,0);v=[0,1,2].map(j=>M[i][j]+(i===j?1:0));l=Math.hypot(...v);}return eje(v.map(x=>x/l),a*k);}
 // Lo pone dentro de `caja` (que ya tiene el dibujo plano). Si el dibujo no se entiende, se queda el plano.
 export function monta(caja,q){const caras=desarrollo(q.sol),fin=caras&&postura(caras,q.img,q.c);if(!fin)return false;
-  const L=66,quieta=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const quieta=matchMedia('(prefers-reduced-motion:reduce)').matches;
   caja.classList.add('ps-3d');caja.innerHTML=`<div class="c3" role="img" aria-label="El cubo de la solución, en 3D">${caras.map(x=>`<svg viewBox="0 0 1 1" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle" fill="#111" aria-hidden="true">${x.dentro}<rect x=".06" y=".06" width=".88" height=".88" fill="${x.color}" fill-opacity=".2" stroke="${x.color}" stroke-width=".09"/></svg>`).join('')}</div><button type="button" class="c3-b"></button>`;
   const C=[...caja.querySelectorAll('.c3 svg')],esc=caja.querySelector('.c3'),b=caja.querySelector('button');let k=0,libre=YO,id=0;
-  const pinta=()=>{const G=por(libre,parte(fin,k));pliega(caras,k).forEach((x,i)=>{const [u,v,n,p]=[x.ux,x.uy,x.n,x.p].map(w=>G.map(r=>punto(r,w)));C[i].style.transform=`matrix3d(${[...u,0,...v,0,...n,0,...p.map(z=>z*L),1].map(z=>+z.toFixed(4))})`;});};
+  const pinta=()=>{const L=50+34*k/* plano cabe entero; plegado, crece */,G=por(libre,parte(fin,k));pliega(caras,k).forEach((x,i)=>{const [u,v,n,p]=[x.ux,x.uy,x.n,x.p].map(w=>G.map(r=>punto(r,w)));C[i].style.transform=`matrix3d(${[...[u,v,n].flatMap(w=>[...w.map(z=>z*L/66),0]),...p.map(z=>z*L),1].map(z=>+z.toFixed(4))})`;});};
   const va=a=>{cancelAnimationFrame(id);b.textContent=a?'Desplegar':'Plegar';b.dataset.k=a;const de=k,l0=parte(libre,1),t0=performance.now(),D=quieta?1:1100,paso=t=>{const x=Math.min(1,Math.max(0,(t-t0)/D)),s=x<.5?4*x**3:1-(2-2*x)**3/2;k=de+(a-de)*s;libre=parte(l0,1-s);pinta();if(x<1&&esc.isConnected)id=requestAnimationFrame(paso);};id=requestAnimationFrame(paso);};
   b.onclick=()=>va(+b.dataset.k?0:1);
   esc.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});   // si no, girarlo pasaría de pregunta
   let ult=null;esc.onpointerdown=e=>{ult=[e.clientX,e.clientY];esc.setPointerCapture(e.pointerId);};esc.onpointerup=esc.onpointercancel=()=>{ult=null;};
   esc.onpointermove=e=>{if(!ult)return;const x=e.clientX-ult[0],y=e.clientY-ult[1];ult=[e.clientX,e.clientY];libre=por(por(eje([1,0,0],-y*.011),eje([0,1,0],x*.011)),libre);pinta();};
-  pinta();va(1);return true;}
+  // Se pliega cuando llega a la vista: la solución suele quedar más abajo de la pantalla.
+  pinta();b.textContent='Plegar';b.dataset.k=0;const O=new IntersectionObserver(L=>{if(L.some(x=>x.isIntersecting)){O.disconnect();if(!+b.dataset.k)va(1);}},{threshold:.7});O.observe(caja);return true;}
