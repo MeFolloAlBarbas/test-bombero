@@ -86,13 +86,13 @@ async function demo(env, b, fecha, ahora) {
 async function texto(env, y, id, fecha, ahora) {
   const db = env.DB; if (!Number.isInteger(id)) throw new Fallo(400, 'Falta la pregunta.');
   // El texto lleva la respuesta: el de una pregunta de Hoy, solo tras responderla; el de una que aún no ha salido, nunca.
-  const T = id >= 900000 ? 'bcm_' : '';
+  const com = id >= 900000 && id < 1e6, T = com ? 'bcm_' : '';   // de un millón en adelante, el de una tarjeta de Monkey
   if (await db.prepare(`SELECT 1 AS si FROM ${T}plan p, json_each(p.ids) e WHERE p.fecha >= ?1 AND e.value = ?2`).bind(fecha, id).first()
     && !await db.prepare(`SELECT 1 AS si FROM ${T}dia_resp WHERE pid = ?1 AND dia = ?3 AND id = ?2`).bind(y.pid, id, fecha).first()) throw new Fallo(403, 'Primero hay que responder la pregunta.');
   if ((await enOpen(env, fecha, ahora)).has(id)) throw new Fallo(403, 'Es una pregunta del Open de hoy: se puede ver a las 21:00.');
   const r = await db.prepare('SELECT j FROM textos WHERE id = ?1').bind(id).first(); if (!r) throw new Fallo(404, 'Esta pregunta aún no tiene texto.');
   if (ABIERTAS.has(id)) return { texto: JSON.parse(r.j) };
-  const bcm = id >= 900000 ? 'bcm-' : '', test = await acceso(db, y, bcm + 'test', ahora);
+  const bcm = com ? 'bcm-' : '', test = await acceso(db, y, bcm + 'test', ahora);
   if (bcm && !test.dueno && !bcmAbierta(env)) throw new Fallo(404, 'Esta pregunta aún no tiene texto.');
   if (ABIERTAS_BCM.has(id)) return { texto: JSON.parse(r.j) };
   const todas = fecha < TEXTO_LIMITE || !seVende(env) || test.puede || (await acceso(db, y, bcm + 'mazos', ahora)).puede;

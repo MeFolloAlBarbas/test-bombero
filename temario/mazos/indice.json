@@ -103,7 +103,7 @@
   "tipo": "principal",
   "tarjetas": 278,
   "actualizado": "2026-12-30",
-  "version": "1.9",
+  "version": "1.10",
   "cambios": "cambios/Rescate en Accidentes de Tráfico I α.json",
   "id": "1796064099601"
  },
@@ -115,7 +115,7 @@
   "tipo": "extension",
   "tarjetas": 15,
   "actualizado": "2026-12-30",
-  "version": "1.5",
+  "version": "1.6",
   "cambios": "cambios/Extensión de Rescate en Accidentes de Tráfico I α.json",
   "id": "1796064099611"
  },
@@ -150,8 +150,8 @@
   "mazo": "Proyecto α::Rescate Apícola y en Ascensores α",
   "tipo": "principal",
   "tarjetas": 419,
-  "actualizado": "2026-12-26",
-  "version": "1.3",
+  "actualizado": "2026-12-30",
+  "version": "1.4",
   "cambios": "cambios/Rescate Apícola y en Ascensores α.json",
   "id": "1796064099641"
  },
@@ -317,9 +317,9 @@
   "nombre": "Infraestructuras Eléctricas α.apkg",
   "mazo": "Infraestructuras Eléctricas α",
   "tipo": "principal",
-  "tarjetas": 494,
+  "tarjetas": 496,
   "actualizado": "2026-12-30",
-  "version": "1.24",
+  "version": "1.25",
   "cambios": "cambios/Infraestructuras Eléctricas α.json",
   "id": "1792742062643"
  },
@@ -414,7 +414,7 @@
   "tipo": "principal",
   "tarjetas": 325,
   "actualizado": "2026-12-30",
-  "version": "1.12",
+  "version": "1.13",
   "cambios": "cambios/Accesos Forzados α.json",
   "id": "1796064099201"
  },
@@ -462,7 +462,7 @@
   "tipo": "principal",
   "tarjetas": 122,
   "actualizado": "2026-12-30",
-  "version": "1.7",
+  "version": "1.8",
   "cambios": "cambios/Constitución y Estatuto de Madrid α.json",
   "id": "1796064099241"
  },
@@ -486,7 +486,7 @@
   "tipo": "principal",
   "tarjetas": 203,
   "actualizado": "2026-12-30",
-  "version": "1.10",
+  "version": "1.11",
   "cambios": "cambios/Régimen Local y Capitalidad de Madrid α.json",
   "id": "1796064099261"
  },
@@ -497,8 +497,8 @@
   "mazo": "Proyecto α::Extensión de Régimen Local y Capitalidad de Madrid α",
   "tipo": "extension",
   "tarjetas": 3,
-  "actualizado": "2026-12-25",
-  "version": "1.2",
+  "actualizado": "2026-12-30",
+  "version": "1.3",
   "cambios": "cambios/Extensión de Régimen Local y Capitalidad de Madrid α.json",
   "id": "1796064099271"
  },
@@ -510,7 +510,7 @@
   "tipo": "principal",
   "tarjetas": 98,
   "actualizado": "2026-12-30",
-  "version": "1.10",
+  "version": "1.11",
   "cambios": "cambios/Haciendas Locales α.json",
   "id": "1796064099281"
  },
@@ -521,8 +521,8 @@
   "mazo": "Proyecto α::Extensión de Haciendas Locales α",
   "tipo": "extension",
   "tarjetas": 3,
-  "actualizado": "2026-12-25",
-  "version": "1.3",
+  "actualizado": "2026-12-30",
+  "version": "1.4",
   "cambios": "cambios/Extensión de Haciendas Locales α.json",
   "id": "1796064099291"
  },
@@ -534,7 +534,7 @@
   "tipo": "principal",
   "tarjetas": 156,
   "actualizado": "2026-12-30",
-  "version": "1.12",
+  "version": "1.13",
   "cambios": "cambios/Estatuto del Empleado Público I α.json",
   "id": "1796064099301"
  },
@@ -545,8 +545,8 @@
   "mazo": "Proyecto α::Extensión de Estatuto del Empleado Público I α",
   "tipo": "extension",
   "tarjetas": 2,
-  "actualizado": "2026-12-16",
-  "version": "1.1",
+  "actualizado": "2026-12-30",
+  "version": "1.2",
   "cambios": "cambios/Extensión de Estatuto del Empleado Público I α.json",
   "id": "1796064099311"
  },
@@ -558,7 +558,7 @@
   "tipo": "principal",
   "tarjetas": 125,
   "actualizado": "2026-12-30",
-  "version": "1.11",
+  "version": "1.12",
   "cambios": "cambios/Estatuto del Empleado Público II α.json",
   "id": "1796064099321"
  },
@@ -570,7 +570,7 @@
   "tipo": "principal",
   "tarjetas": 237,
   "actualizado": "2026-12-30",
-  "version": "1.12",
+  "version": "1.13",
   "cambios": "cambios/Procedimiento Administrativo α.json",
   "id": "1796064099341"
  },
@@ -582,7 +582,7 @@
   "tipo": "principal",
   "tarjetas": 67,
   "actualizado": "2026-12-30",
-  "version": "1.10",
+  "version": "1.11",
   "cambios": "cambios/Igualdad α.json",
   "id": "1796064099361"
  },
@@ -594,7 +594,7 @@
   "tipo": "principal",
   "tarjetas": 154,
   "actualizado": "2026-12-30",
-  "version": "1.12",
+  "version": "1.13",
   "cambios": "cambios/Prevención de Riesgos Laborales α.json",
   "id": "1796064099381"
  },
@@ -630,7 +630,7 @@
   "tipo": "principal",
   "tarjetas": 376,
   "actualizado": "2026-12-30",
-  "version": "1.12",
+  "version": "1.13",
   "cambios": "cambios/Equipos de Protección Individual α.json",
   "id": "1796064099781"
  },
@@ -641,8 +641,8 @@
   "mazo": "Proyecto α::Extensión de Equipos de Protección Individual α",
   "tipo": "extension",
   "tarjetas": 39,
-  "actualizado": "2026-12-26",
-  "version": "1.3",
+  "actualizado": "2026-12-30",
+  "version": "1.4",
   "cambios": "cambios/Extensión de Equipos de Protección Individual α.json",
   "id": "1796064099791"
  },
@@ -750,7 +750,7 @@
   "tipo": "principal",
   "tarjetas": 183,
   "actualizado": "2026-12-30",
-  "version": "1.12",
+  "version": "1.13",
   "cambios": "cambios/Reglamento de Bomberos y Protección Civil α.json",
   "id": "1796064099401"
  },
@@ -846,7 +846,7 @@
   "tipo": "extension",
   "tarjetas": 10,
   "actualizado": "2026-12-30",
-  "version": "1.6",
+  "version": "1.7",
   "cambios": "cambios/Extensión de CTE Seguridad en caso de Incendio II α.json",
   "id": "1796064099491"
  },

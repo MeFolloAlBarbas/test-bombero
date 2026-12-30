@@ -76,6 +76,25 @@
     "550189171071523"
    ],
    "sustituidas": {}
+  },
+  {
+   "version": "1.4",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "El artículo, arriba y no en el enunciado (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 39
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1244560589061673",
+    "2362075720589307",
+    "2505665514751401"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }

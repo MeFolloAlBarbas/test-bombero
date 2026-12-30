@@ -3457,8 +3457,8 @@ const marcas=l=>esc(l).replace(/\{/g,'<mark>').replace(/\}/g,'</mark>'),cabTexto
 // Texto del temario: [título, epígrafe, de dónde, cuerpo, si es nuestro]. En el cuerpo, {subrayado} y ~plegado~ (sale con «Ver el párrafo entero»).
 const TEXTOS=new Map();
 const cuerpoTexto=x=>{const p=l=>{const m=/^~([^~]*)~$/.exec(l),h=marcas(m?m[1]:l);return m?`<p class="mas">${h}</p>`:`<p${l.includes('{')?' class="cl"':''}>${h.replace(/~([^~]*)~/g,'<i class="el">[…]</i><span class="mas">$1</span>')}</p>`};return x.split('\n').map(p).join('')};
-function hojaTexto([t,ep,de,x,nuestro],of){
-  hoja('Temario: '+t,(el,d)=>{d.tabIndex=-1;d.focus();el.className='te-h';el.innerHTML=`${cabTexto(t,ep,de)}<div class="cu">${cuerpoTexto(x)}</div>${x.includes('~')?'<button type="button" class="en">Ver el párrafo entero</button>':''}${nuestro?'<p class="no">Explicado con nuestras palabras.</p>':''}${of?`<p class="no"><a href="${of.u}" target="_blank" rel="noopener">Página ${of.p} del manual oficial (PDF)</a></p>`:''}`;
+function hojaTexto([t,ep,de,x,nuestro]){
+  hoja('Temario: '+t,(el,d)=>{d.tabIndex=-1;d.focus();el.className='te-h';el.innerHTML=`${cabTexto(t,ep,de)}<div class="cu">${cuerpoTexto(x)}</div>${x.includes('~')?'<button type="button" class="en">Ver el párrafo entero</button>':''}${nuestro?'<p class="no">Explicado con nuestras palabras.</p>':''}`;
     const b=el.querySelector('.en');if(b)b.onclick=()=>{el.querySelector('.cu').classList.add('todo');b.remove()}})}
 // Al abrir «Ver por qué», baja lo justo para verlo entero (si no cabe, lo deja arriba); al cerrarlo, sube a donde se estaba. Con click y no toggle, que también salta al pintarse ya abierto.
 document.addEventListener('click',e=>{const d=e.target.closest('.xp summary')?.parentElement;if(!d)return;const c=d.closest('.hv-c')||document.scrollingElement,behavior=quieta()?'instant':'smooth',abre=!d.open;if(abre)d._y=c.scrollTop;
@@ -3471,16 +3471,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-te]'
   catch(x){aviso(x.estado?x.message:'Sin conexión: inténtalo en un momento')}
   finally{b.ariaBusy='false'}});
 // «Ver en el temario» de una tarjeta de Monkey (Pedro, 30/12: «para tener una imagen global»). v: preguntas con ese texto, de mejor a peor, o «manual:página:x,y,ancho,alto»
-// (milésimas de la página) en los manuales que se pueden enseñar enteros. De los del CEIS, las preguntas y, al final, «manual:página». Lo saca scripts/enlaza_tarjetas.py del repo de datos.
+// (milésimas de la página) en los manuales que se pueden enseñar enteros. Los del CEIS van siempre con nuestro texto: su licencia no deja repartir sus imágenes y su PDF, de 220 páginas, tardaba mucho (Pedro, 30/12). Lo saca scripts/enlaza_tarjetas.py del repo de datos.
 const AYTO='Ayto. de Madrid, CC BY-NC-SA',BCM='Bomberos de la Comunidad de Madrid, CC BY-NC-SA',CTE='Ministerio de Vivienda y Agenda Urbana',MANU={'04':['Buceo en humos',46],10:['Himenópteros',24],11:['Ascensores',45],15:['Consolidación de estructuras',43],25:['Protección respiratoria',19],
   16:['Accesos forzados',48],17:['Arbolado urbano',41],19:['Electricidad',33],20:['Infraestructuras eléctricas',47],21:['Agua caliente sanitaria',48],22:['Gas natural',22],23:['Agua fría',29],26:['Corte térmico y soldadura',24],27:['Soporte vital básico',25,BCM],'27u':['Urgencias',44,BCM],28:['Politraumatizado',53,BCM],30:['CTE: DB-SI',92,CTE]};
-// Los del CEIS no se enseñan aquí: su licencia no deja repartir sus imágenes. Se enlaza la página del suyo, en su web.
-const CEIS={'01':'m1/M1_Incendios_v6_01_teoriaFuego/M1-Incendios-v6-01-teoriaFuego','02':'m1/M1_Incendios_v6_03_interiorVentilacion/M1-Incendios-v6-03-interiorVentilacion','05':'m1/M1_Incendios_v6_02_hidraulica/M1-Incendios-v6-02-hidraulica',13:'m3/m3-riesgostecnologicos-v12-01-edificacionesapeos/m3-riesgostecnologicos-v12-01-edificacionesapeos',18:'m3/m3-riesgostecnologicos-v12-07-nrbq/m3-riesgostecnologicos-v12-07-nrbq'};
 window.abreTemario=async v=>{
   if(typeof v==='string'){const [m,p,c]=v.split(':');return hojaPagina(m,+p,c?c.split(',').map(Number):null)}
-  const [m,p]=String(v.at(-1)).split(':'),of=p&&{p,u:`https://ceis.antiun.net/docus/pdfsonline/${CEIS[m]}.pdf#page=${p}`};if(of&&v.length<2)return void open(of.u,'_blank','noopener');
-  let e;for(const id of of?v.slice(0,-1):v){if(TEXTOS.has(id))return hojaTexto(TEXTOS.get(id),of);
-    try{const r=await testApi('/texto',{id});if(r.texto){TEXTOS.set(id,r.texto);return hojaTexto(r.texto,of)}return hojaGastado(r.gastado)}
+  let e;for(const id of v){if(TEXTOS.has(id))return hojaTexto(TEXTOS.get(id));
+    try{const r=await testApi('/texto',{id});if(r.texto){TEXTOS.set(id,r.texto);return hojaTexto(r.texto)}return hojaGastado(r.gastado)}
     catch(x){e=x;if(x.estado!==403&&x.estado!==404)break}}   // el de una pregunta de Hoy que aún no ha salido no se enseña: se prueba con el siguiente
   aviso(e?.estado===403?'Este trozo contesta una pregunta de Hoy que aún no ha salido':e?.estado?e.message:'Sin conexión: inténtalo en un momento')};
 function hojaPagina(m,p,c){const [tit,n,aut=AYTO]=MANU[m],ini=p,ic=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
