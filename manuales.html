@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Manuales oficiales · En plaza</title>
-<meta name="description" content="Dónde descargar gratis cada tema de Bombero Especialista del Ayuntamiento de Madrid, en su web oficial.">
+<title>Temario de Bombero del Ayuntamiento de Madrid, gratis en PDF</title>
+<meta name="description" content="Cada tema de Bombero Especialista con su PDF y los números de las bases de diciembre de 2026. Con cinco manuales nuevos.">
+<link rel="canonical" href="https://mefollolaviga.es/manuales">
 <meta property="og:title" content="Temario gratis, con 5 temas nuevos">
 <meta property="og:description" content="Bombero Especialista del Ayuntamiento de Madrid: cada tema, con su PDF.">
 <meta property="og:url" content="https://mefollolaviga.es/manuales">
@@ -101,7 +102,7 @@ li div{flex:1;min-width:0;line-height:1.25}li b{display:block;font-weight:600}sm
   <p class="nota">Sin enlace: 7 y 8, trabajos verticales; 9, accidentes de tráfico; 27 y 28, sanitario; y el Reglamento del Cuerpo de Bomberos, del 29.</p>
   <p class="nota">Los marcados como «Nuevo» son del Cuerpo de Bomberos del Ayuntamiento de Madrid, con licencia Creative Commons BY-NC-SA (los autores figuran en cada manual). Aquí están con las imágenes comprimidas para que pesen menos, y aún no salen en madrid.es: pueden cambiar.</p>
   <p class="nota">Los manuales son de sus autores: Ayuntamiento de Madrid, CEIS Guadalajara y Grupo Tragsa, e INSST. Esta web no tiene relación con ellos.</p>
-  <p class="pie"><a href="./?de=te">Volver a la web</a></p>
+  <p class="pie"><a href="./?de=te">Volver a la web</a><a href="test-bomberos">Cómo es el test</a></p>
 </main>
 <script>/* De qué canal llega (?de=wa…) pasa a la web; sin él, «te», de temario (servidor/src/canales.js) */const de=new URLSearchParams(location.search).get('de');if(/^[a-z]{2}\d{0,2}$/.test(de))for(const a of document.querySelectorAll('.ir,.masc,.pie a'))a.href='./?de='+de+a.hash;
 document.getElementById('comp').onclick=async e=>{const b=e.currentTarget,url='https://mefollolaviga.es/manuales';try{if(navigator.share)return await navigator.share({title:'Temario gratis',text:'Temario gratis de Bombero Especialista de Madrid, con los temas nuevos:',url});await navigator.clipboard.writeText(url);b.textContent='Enlace copiado'}catch(x){if(x.name!=='AbortError')b.textContent='No se ha podido'}setTimeout(()=>b.textContent='Compartir',1800)}</script>
