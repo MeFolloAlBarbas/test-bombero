@@ -1,5 +1,6 @@
 import {DAY_MS,topeDe,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex,balanceWindow,diasDeEstudio,shiftEffective} from './core.js?v=1';
 import {tieneLarga,antesDeLarga} from './larga.js?v=1';
+import {turnos} from './rondas.js?v=1';
 
 export function cardCost(card,observed={}){
   if(card.phase==='new')return observed.newPerNewCard??3;
@@ -19,11 +20,13 @@ function getNewQueues(cards,deckPriority){const sorted=cards.slice().sort((a,b)=
 // Nuevas que han salido desde la última larga: primero las ya preparadas (en su orden) y, si no llevan ninguna, las empezadas. Sigue la cuenta de un día a otro.
 export function nuevasDesdeLarga(cards,listas=[]){const i=listas.map(tieneLarga).lastIndexOf(true);if(i>=0)return listas.length-1-i;
   const vistas=cards.filter(c=>c.phase!=='new'&&c.firstAnsweredAt),ult=vistas.reduce((n,c)=>tieneLarga(c)?Math.max(n,c.firstAnsweredAt):n,0);return listas.length+vistas.filter(c=>c.firstAnsweredAt>ult).length;}
-function takeNewCards({cards,count,day,deckPriority,deckLimits,globalLimit,allCards=cards,proportional=false,van=0}){
+function takeNewCards({cards,count,day,deckPriority,deckLimits,globalLimit,allCards=cards,proportional=false,van=0,temas=null}){
   const queues=getNewQueues(cards,deckPriority),order=[...new Set([...deckPriority,...queues.keys()])],out=[],perDeck={};
   // Las largas, espaciadas (larga.js): si aún no toca otra, sale la siguiente normal de su mazo y la larga espera la primera.
   let largas=cards.filter(tieneLarga).length,normales=cards.length-largas;
   const saca=q=>{const i=tieneLarga(q[0])&&van<antesDeLarga(normales,largas,van)?Math.max(0,q.findIndex(c=>!tieneLarga(c))):0,c=q.splice(i,1)[0];if(tieneLarga(c)){van=0;largas--;}else{van++;normales--;}return c;};
+  // Pocos temas abiertos a la vez (rondas.js).
+  if(temas)return turnos({...temas,hay:new Map([...queues].map(([id,q])=>[id,q.length])),cuantas:count,orden:order}).mazos.map(id=>saca(queues.get(id)));
   // Reparto «uno detrás de otro» (11/12): las nuevas salen del primer mazo de deckPriority hasta acabarlo, luego del siguiente.
   if(proportional==='seq'){for(const id of order){const q=queues.get(id);while(q?.length&&out.length<count)out.push(saca(q));if(out.length>=count)break;}return out;}
   // Con un reparto de carga activo, las nuevas de cada mazo entran en proporción a las que le quedan, para que todos los
@@ -46,7 +49,7 @@ function overloadedFutureDays(cards,day,capacity,config,observedCosts,now){
   const loads=new Map();for(const c of cards){if(c.phase==='new'||isShort(c)||!c.dueDay||c.dueDay<=day||c.suspended||c.orphan||c.conflict||c.deletedAt||(c.buried&&(!c.buriedUntilDay||c.buriedUntilDay>=day)))continue;loads.set(c.dueDay,(loads.get(c.dueDay)||0)+cardCost(c,observedCosts));}
   const overloaded=new Set();for(const [d,load] of loads){const cap=Math.floor(capacity*(effectiveFactor(d,config.week)||0));if(load>cap)overloaded.add(d);}return overloaded;
 }
-export function allocateDay({cards,day=localDayKey(),config={},capacityTarget,capacityAdaptive,observedCosts={},deckPriority=[],deckLimits={},now=Date.now(),excludeIds=[],proportionalNew=false,desdeLarga=nuevasDesdeLarga(cards)}){
+export function allocateDay({cards,day=localDayKey(),config={},capacityTarget,capacityAdaptive,observedCosts={},deckPriority=[],deckLimits={},now=Date.now(),excludeIds=[],proportionalNew=false,temas=null,desdeLarga=nuevasDesdeLarga(cards)}){
   const cfg={...DEFAULT_CONFIG,...config,week:{...DEFAULT_CONFIG.week,...(config.week||{})}},excluded=new Set(excludeIds);
   // Sin tope de repasos (2/12): un día de estudio admite todo lo que vence; el día de descanso no planifica nada (se puede ampliar a mano).
   const factor=effectiveFactor(day,cfg.week),capTarget=Math.min(capacityTarget??cfg.capacityTarget??Infinity,capacityAdaptive??cfg.capacityAdaptive??Infinity),capped=Number.isFinite(capTarget),capacity=factor<=0?0:capped?Math.max(0,Math.floor(capTarget*factor)):Infinity;
@@ -73,7 +76,7 @@ export function allocateDay({cards,day=localDayKey(),config={},capacityTarget,ca
   // Only an explicitly configured minimum may reserve new-card capacity ahead of overdue cards.
   const minimum=backlog?Math.min(Math.max(0,Number(cfg.minimumNewWithBacklog)||0),globalRoom,newAvailable.length,
     Math.floor(Math.max(0,capacity-used)/newCost)):0;
-  const reservedNew=takeNewCards({cards:newAvailable,count:minimum,day,deckPriority,deckLimits,globalLimit:gLimit,allCards:cards,proportional:proportionalNew,van:desdeLarga});
+  const reservedNew=takeNewCards({cards:newAvailable,count:minimum,day,deckPriority,deckLimits,globalLimit:gLimit,allCards:cards,proportional:proportionalNew,temas,van:desdeLarga});
   used+=reservedNew.length*newCost;
   for(const c of dueForAssignment){const cost=cardCost(c,observedCosts);if(used+cost<=capacity){selectedDue.push(c);used+=cost;}else deferred.push(c);}
   const theoreticalLoadCost=shortCandidates.reduce((n,c)=>n+cardCost(c,observedCosts),0)+due.reduce((n,c)=>n+cardCost(c,observedCosts),0);
@@ -86,13 +89,13 @@ export function allocateDay({cards,day=localDayKey(),config={},capacityTarget,ca
     for(const c of future){const maxAdvance=Math.min(2,Math.floor(.20*(c.nominalInterval||0))),distance=diasDeEstudio(day,c.dueDay,cfg.week);if(!maxAdvance||distance<1||distance>maxAdvance)continue;const cost=cardCost(c,observedCosts);if(room>=cost){advanced.push(c);room-=cost;used+=cost;}}
   }
   const remainingNew=unlimitedNew?Math.max(0,newAvailable.length-reservedNew.length):Math.max(0,Math.min(globalRoom,Math.floor(Math.max(0,capacity-used)/newCost))-reservedNew.length);
-  const additionalNew=takeNewCards({cards:newAvailable.filter(c=>!reservedNew.some(x=>x.id===c.id)),count:remainingNew,day,deckPriority,deckLimits,globalLimit:gLimit,allCards:[...cards,...reservedNew.map(c=>({...c,introducedDay:day}))],proportional:proportionalNew,van:reservedNew.length?nuevasDesdeLarga(cards,reservedNew):desdeLarga});
+  const additionalNew=takeNewCards({cards:newAvailable.filter(c=>!reservedNew.some(x=>x.id===c.id)),count:remainingNew,day,deckPriority,deckLimits,globalLimit:gLimit,allCards:[...cards,...reservedNew.map(c=>({...c,introducedDay:day}))],proportional:proportionalNew,temas,van:reservedNew.length?nuevasDesdeLarga(cards,reservedNew):desdeLarga});
   used+=additionalNew.length*newCost;
   // Ponerse al día (12/12): las atrasadas salen por riesgo de olvido (días desde el último repaso / intervalo que tocaba), de más a
   // menos; así, si no da tiempo a todas, se hacen primero las que más se van a olvidar. A igualdad, la más antigua.
   const riesgo=c=>{const last=c.lastAnsweredAt?dayNumber(localDayKey(c.lastAnsweredAt,cfg.timezone)):dayNumber(c.dueDay)-Math.max(1,Number(c.nominalInterval)||1);return (dayNumber(day)-last)/Math.max(1,Number(c.nominalInterval)||Number(c.dueGap)||1);};
   const atrasadas=selectedDue.filter(c=>c.dueDay<day),r=new Map(atrasadas.map(c=>[c.id,riesgo(c)])),overdue=atrasadas.sort((a,b)=>r.get(b.id)-r.get(a.id)||String(a.dueDay).localeCompare(String(b.dueDay))||String(a.id).localeCompare(String(b.id)));
-  // Las de hoy, de la que peor te sabes a la que mejor, igual que las atrasadas: si cortas a mitad, lo que queda es lo más seguro (Pedro, 18/12).
+  // Al estudiar, el orden lo ponen las rondas (rondas.js, 30/12). Aquí, las de hoy, de la que peor te sabes a la que mejor, igual que las atrasadas: si cortas a mitad, lo que queda es lo más seguro (Pedro, 18/12).
   const dueToday=selectedDue.filter(c=>c.dueDay===day).sort((a,b)=>masteryIndex(a).value-masteryIndex(b).value||String(a.dueDay).localeCompare(String(b.dueDay))||String(a.id).localeCompare(String(b.id)));
   const advancedSorted=advanced.sort((a,b)=>masteryIndex(b).value-masteryIndex(a).value||String(a.dueDay).localeCompare(String(b.dueDay))||String(a.id).localeCompare(String(b.id)));
   const newTasks=[...reservedNew,...additionalNew].map((c,i)=>makeTask(c,'new',i,newCost,day));
