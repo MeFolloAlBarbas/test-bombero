@@ -88,7 +88,7 @@ async function admin(msg){
   if(!ok){
     app.innerHTML=`<h2 style="font-size:19px;text-align:center;margin:0 0 12px">Administración</h2>
     <p class="note" style="text-align:center">Escribe el código de administrador.</p>
-    <input id="acode" type="password" autocomplete="off" style="width:100%;margin:8px 0">
+    <input id="acode" type="password" aria-label="Código de administrador" autocomplete="off" style="width:100%;margin:8px 0">
     <button class="go" id="aok" style="font-size:17px;padding:10px">Entrar</button><p class="note" id="aerr" style="color:var(--kot)">${msg||''}</p>`;
     document.getElementById('aok').onclick=async()=>{const c=document.getElementById('acode').value.trim();
       try{await fs.setDoc(fs.doc(db,'admins',uid),{code:c,t:Date.now(),pid:h.PID,nombre:h.NAME.slice(0,30)});admin()}catch(e){document.getElementById('aerr').textContent='Código incorrecto.'}};
