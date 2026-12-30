@@ -199,7 +199,7 @@
   "tipo": "principal",
   "tarjetas": 378,
   "actualizado": "2026-12-30",
-  "version": "1.9",
+  "version": "1.10",
   "cambios": "cambios/Edificaciones II α.json",
   "id": "1796064099681"
  },
@@ -221,9 +221,9 @@
   "nombre": "Edificaciones III α.apkg",
   "mazo": "Proyecto α::Edificaciones III α",
   "tipo": "principal",
-  "tarjetas": 376,
+  "tarjetas": 375,
   "actualizado": "2026-12-30",
-  "version": "1.13",
+  "version": "1.14",
   "cambios": "cambios/Edificaciones III α.json",
   "id": "1796064099701"
  },
@@ -269,9 +269,9 @@
   "nombre": "Riesgo NRBQ α.apkg",
   "mazo": "Proyecto α::Riesgo NRBQ α",
   "tipo": "principal",
-  "tarjetas": 620,
+  "tarjetas": 616,
   "actualizado": "2026-12-30",
-  "version": "1.6",
+  "version": "1.7",
   "cambios": "cambios/Riesgo NRBQ α.json",
   "id": "1796064099741"
  },
@@ -283,7 +283,7 @@
   "tipo": "extension",
   "tarjetas": 117,
   "actualizado": "2026-12-30",
-  "version": "1.6",
+  "version": "1.7",
   "cambios": "cambios/Extensión de Riesgo NRBQ α.json",
   "id": "1796064099751"
  },
@@ -319,7 +319,7 @@
   "tipo": "principal",
   "tarjetas": 494,
   "actualizado": "2026-12-30",
-  "version": "1.19",
+  "version": "1.20",
   "cambios": "cambios/Infraestructuras Eléctricas α.json",
   "id": "1792742062643"
  },
@@ -414,7 +414,7 @@
   "tipo": "principal",
   "tarjetas": 325,
   "actualizado": "2026-12-30",
-  "version": "1.9",
+  "version": "1.10",
   "cambios": "cambios/Accesos Forzados α.json",
   "id": "1796064099201"
  },
@@ -438,7 +438,7 @@
   "tipo": "principal",
   "tarjetas": 293,
   "actualizado": "2026-12-30",
-  "version": "1.9",
+  "version": "1.10",
   "cambios": "cambios/Intervenciones en Arbolado Urbano α.json",
   "id": "1796064099221"
  },
@@ -606,7 +606,7 @@
   "tipo": "principal",
   "tarjetas": 257,
   "actualizado": "2026-12-30",
-  "version": "1.10",
+  "version": "1.11",
   "cambios": "cambios/Seguridad en Trabajos Verticales α.json",
   "id": "1796064099761"
  },
@@ -630,7 +630,7 @@
   "tipo": "principal",
   "tarjetas": 376,
   "actualizado": "2026-12-30",
-  "version": "1.10",
+  "version": "1.11",
   "cambios": "cambios/Equipos de Protección Individual α.json",
   "id": "1796064099781"
  },
@@ -702,7 +702,7 @@
   "tipo": "principal",
   "tarjetas": 545,
   "actualizado": "2026-12-30",
-  "version": "1.9",
+  "version": "1.10",
   "cambios": "cambios/Paciente Politraumatizado α.json",
   "id": "1796064099841"
  },
@@ -858,7 +858,7 @@
   "tipo": "principal",
   "tarjetas": 443,
   "actualizado": "2026-12-30",
-  "version": "1.11",
+  "version": "1.12",
   "cambios": "cambios/Trabajos Verticales α.json",
   "id": "1796064099581"
  },
@@ -882,7 +882,7 @@
   "tipo": "principal",
   "tarjetas": 578,
   "actualizado": "2026-12-30",
-  "version": "1.3",
+  "version": "1.4",
   "cambios": "cambios/Buceo en Humos α.json",
   "id": "1796064100001"
  },
@@ -952,9 +952,9 @@
   "nombre": "Consolidación de Estructuras α.apkg",
   "mazo": "Proyecto α::Consolidación de Estructuras α",
   "tipo": "principal",
-  "tarjetas": 791,
+  "tarjetas": 790,
   "actualizado": "2026-12-30",
-  "version": "1.3",
+  "version": "1.4",
   "cambios": "cambios/Consolidación de Estructuras α.json",
   "id": "1796064100061"
  },
