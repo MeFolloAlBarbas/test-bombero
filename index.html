@@ -3318,11 +3318,8 @@ function bcmPortada(){if(invitado())return bcmPortadaInv();const {key,hour}=madr
     app.querySelectorAll('.tira [data-h]').forEach(b=>b.onclick=()=>bcmVer(+b.dataset.h));cuentaTick();encajarHome();bcmDsp()}
   document.getElementById('bSug').onclick=sugerir;ponDuelo()}
 function bcmVer(h){const q=bcmQ(h),e=HB.d.e[h],a=e.wa??e.a;hoja(`Pregunta de las ${h}:00`,el=>{el.innerHTML=`<div class="qhead2" style="padding-right:48px"><p class="meta">${h}:00 · ${esc(q.t)}</p>${invitado()?'':bcmBm(q.id)}</div><p class="enun">${esc(q.q)}</p><div style="display:grid;gap:8px;margin-bottom:12px">${q.o.map((t,o)=>`<div class="op rv ${o===q.c?'okc':o===a?'koc':''}" data-o="${o}"><span class="ot">${esc(t)}${o===a?tuError(q,o):''}</span></div>`).join('')}</div>${a===null?'<p class="note">La dejaste en blanco.</p>':e.wa!=null?'<p class="note">Te salvó el escudo.</p>':''}${explCorta(q,a,true)}`;pintaVotos(el.querySelectorAll('.op.rv'),q.votos)})}
-function bcmPregunta(h){const q=bcmQ(h),{hoy}=HB.d,inv=invitado(),van=Object.keys(HB.d.e).length,hay=van+bcmPend().length;HB.q=true;window.scrollTo(0,0);
-  app.innerHTML=`${inv?`<p class="iv-l">${van?`${van+1} de ${hay}`:`Tienes <b>${hay===1?'1 pregunta':hay+' preguntas'}</b>, sin cuenta`}</p>`:''}<div class="qhead2"><p class="meta">${esc(q.t)}<span id="avq"></span></p>${notaBtn(q)}</div><p class="enun">${esc(q.q)}</p>
-  <div id="ops">${barajaFija([0,1,2,3],q.id+'|'+PIDT()).map((o,k)=>opDesc(q.id+'-'+o,q.o[o],`<button class="op${DESC.has(q.id+'-'+o)?' des':''}" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="sr">${L[k]}. </span><span class="ot">${esc(q.o[o])}</span></button>`,L[k])).join('')}</div>
-  <div id="after"></div><div class="nav" id="nav"><button class="btn sec" id="blank">Dejar en blanco</button></div>`;
-  app.inert=true;setTimeout(()=>{app.inert=false},500);   // como en show(): un segundo toque no puede caer en una opción
+function bcmPregunta(h){const q=bcmQ(h),{hoy}=HB.d,inv=invitado(),van=Object.keys(HB.d.e).length,hay=van+bcmPend().length;HB.q=true;
+  pintaPreg(q,barajaFija([0,1,2,3],q.id+'|'+PIDT()),{arriba:inv?`<p class="iv-l">${van?`${van+1} de ${hay}`:`Tienes <b>${hay===1?'1 pregunta':hay+' preguntas'}</b>, sin cuenta`}</p>`:''});
   const nav=HB.el=document.getElementById('nav'),bs=[...app.querySelectorAll('#ops .op,#blank')],sigue=()=>nav.isConnected&&enBcmHoy();
   // Escudo y 50/50, uno por pregunta. Los gasta el servidor.
   const usado=()=>{const g=HB.d.gasto?.[h];if(g?.t==='esc')document.getElementById('avq').innerHTML=chu('Escudo activado','manc');for(const v of g?.x||[])app.querySelector(`#ops .op[data-o="${v}"]`)?.classList.add('tach');return !!g};
@@ -3334,10 +3331,9 @@ function bcmPregunta(h){const q=bcmQ(h),{hoy}=HB.d,inv=invitado(),van=Object.key
     catch(e){if(!sigue())return;b.classList.remove('va');bs.forEach(z=>z.disabled=false);aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento');if(e.estado===409)bcmHoy(true);return}
     b.classList.remove('va');if(HB.d?.hoy===hoy){HB.d.e[h]=x.e;HB.d.banco=HB.d.banco.map(z=>z.id===q.id?x.q:z);if(x.sem)HB.d.sem=x.sem;bcmGuarda()}
     if(!sigue())return;if(x.ya){aviso('Ya la respondiste en otro dispositivo');bcmPortada();return}
-    const s=x.q,ok=o===s.c,salva=x.e.wa!=null;document.getElementById('cw')?.remove();if(!inv)app.querySelector('.qhead2').insertAdjacentHTML('beforeend',bcmBm(q.id));
-    deslizar(()=>{app.querySelectorAll('#ops .op').forEach(z=>{const v=+z.dataset.o;if(v===s.c)paint(z,'ok');else if(v===o){paint(z,'ko');z.querySelector('.ot').insertAdjacentHTML('beforeend',tuError(s,o))}else z.style.setProperty('opacity','0.5','important')});pintaVotos(app.querySelectorAll('#ops .op'),s.votos);bcmPon(x.x,app.querySelector('#ops .okc'));
-    document.getElementById('after').innerHTML=`<p class="res" role="status" style="color:var(${o===null||salva?'--mut':ok?'--okt':'--kot'});margin-bottom:14px">${salva?'Escudo: 0 netas':o===null?'0 netas':ok?'+1 neta':'−0,33 netas'}</p>${explCorta(s,o,false,true)}`;encoge(s,o)});
-    const P=bcmPend();nav.innerHTML=`<button class="btn">${P.length?'Siguiente pregunta':inv?'Ver resultado':'Continuar'}</button>`;nav.firstChild.onclick=()=>P.length?bcmPregunta(P[0]):bcmPortada()})}
+    const s=x.q,salva=x.e.wa!=null,P=bcmPend();if(!inv)app.querySelector('.qhead2').insertAdjacentHTML('beforeend',bcmBm(q.id));
+    pintaResp(s,o,{gris:o===null||salva,texto:salva?'Escudo: 0 netas':o===null?'0 netas':o===s.c?'+1 neta':'−0,33 netas',votos:els=>{pintaVotos(els,s.votos);bcmPon(x.x,app.querySelector('#ops .okc'))},
+      boton:P.length?'Siguiente pregunta':inv?'Ver resultado':'Continuar',sigue:()=>P.length?bcmPregunta(P[0]):bcmPortada()})})}
 // Su desempate: la tarjeta de Hoy, si hay empate y está abierto, y la pantalla (desempate-bcm.js).
 const bcmFilas=async()=>{if(!RKB.d||Date.now()-RKB.t>=3000){const d=await testApi('/ranking?opo=bcm');RKB.d=d;RKB.t=Date.now();RKB.pid=PIDT()}return RKB.d.filas};
 const bcmEmpate=E=>{const m=RANKING.abierto(),g=RANKING.ganador(E.E,m);return '<div class="dspl">'+RANKING.ordenar(E.E,m).map(r=>`<div class="dspr${r.id===PID?' yo':''}"><span>${esc(r.n)}</span>${r.des?.fin?`<span>${r.des.pts} pts</span>`:'<span class="pd">Aún no ha jugado</span>'}</div>`).join('')+'</div>'+
@@ -3514,18 +3510,34 @@ async function intervencion(q){const r=run,{k,h}=r.ctx,sigue=()=>run===r;let ant
       resultado:ok=>{setTimeout(()=>{if(!sigue())return;if(ent)subeNivel(antes,document.getElementById('itvR'));fiesta(k)},300);return `<p class="res" id="itvR" role="status" style="color:var(${ok?'--okt':'--kot'});margin-bottom:14px">${ok?'+1 neta':'−0,33 netas'}</p>${q.porque}`},
       acaba:()=>pending()?'Siguiente pregunta':invitado()?'Ver resultado':'Continuar',sale:()=>location.hash==='#inicio'||!location.hash||location.hash==='#hoy'?home():go('inicio')})}
   catch(e){console.error(e);if(sigue()){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir. Comprueba tu conexión.</p><button type="button" class="go">Volver a intentarlo</button>';app.querySelector('.go').onclick=()=>intervencion(q)}}}
-function show(){
-  window.scrollTo(0,0);
-  const {q,ord}=run.qs[run.i];
-  if(q.iv&&run.mode==='dia'&&run.ctx)return intervencion(q);
-  app.innerHTML=`
-  <div class="qhead2"><p class="meta">${esc(q.t)}${q.d==='difícil'?`<span class="chip">${run.mode==='dia'&&run.ctx&&run.ctx.h===20?'Máxima dificultad':'Difícil'}</span>`:''}<span id="avq"></span></p>${notaBtn(q)}<button class="bm${guardada(q.id)?' on':''}" id="bmk" aria-label="Guardar pregunta">${guardada(q.id)?'<span>Guardada</span>':''}${BMSVG}</button></div>
-  <p class="enun">${esc(q.q)}</p>${qimg(q)}
-  <div id="ops">${ord.map((o,k)=>opDesc(q.id+'-'+o,OT(q,o),`<button class="op${DESC.has(q.id+'-'+o)?' des':''}" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="sr">${L[k]}. </span><span class="ot">${esc(OT(q,o))}</span></button>`,L[k])).join('')}</div>
+// La pantalla de una pregunta de Hoy, la misma en las dos oposiciones (31/12): aquí solo está lo que se ve. Con qué se responde y dónde se guarda lo pone cada una:
+// answer (Ayuntamiento, en S) y bcmPregunta (Comunidad, en el servidor). ord: las opciones en el orden de cada persona; la cuarta puede venir en q.o; la de Chulito, en q.o4.
+function pintaPreg(q,ord,{arriba='',chip='',marca='',img=''}={}){
+  window.scrollTo(0,0);const t=o=>q.o[o]??q.o4;
+  app.innerHTML=`${arriba}
+  <div class="qhead2"><p class="meta">${esc(q.t)}${chip}<span id="avq"></span></p>${notaBtn(q)}${marca}</div>
+  <p class="enun">${esc(q.q)}</p>${img}
+  <div id="ops">${ord.map((o,k)=>opDesc(q.id+'-'+o,t(o),`<button class="op${DESC.has(q.id+'-'+o)?' des':''}" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="sr">${L[k]}. </span><span class="ot">${esc(t(o))}</span></button>`,L[k])).join('')}</div>
   <div id="after"></div>
   <div class="nav" id="nav"><button class="btn sec" id="blank">Dejar en blanco</button></div>`;
+  app.inert=true;clearTimeout(pintaPreg.t);pintaPreg.t=setTimeout(()=>{app.inert=false},500);   // un segundo toque en «Comenzar» o «Siguiente» no puede caer en una opción
+}
+// Ya respondida. texto: «+1 neta»…; gris: ni acierto ni fallo; res: en vez del texto, lo del escudo. votos: qué hacer con las opciones ya coloreadas. boton y sigue: el de seguir.
+function pintaResp(q,o,{texto,gris=o===null,res,votos,boton,sigue}){const ok=o===q.c;
+  document.getElementById('cw')?.remove();
+  deslizar(()=>{const els=app.querySelectorAll('#ops .op');
+    els.forEach(b=>{const v=+b.dataset.o;b.disabled=true;
+      if(v===q.c)paint(b,'ok');else if(v===o){paint(b,'ko');b.querySelector('.ot').insertAdjacentHTML('beforeend',tuError(q,o))}else b.style.setProperty('opacity','0.5','important')});
+    votos?.(els);
+    document.getElementById('after').innerHTML=(res??`<p class="res" role="status" style="color:var(${gris?'--mut':ok?'--okt':'--kot'});margin-bottom:14px">${texto}</p>`)+explCorta(q,o,false,true);encoge(q,o)});
+  const nav=document.getElementById('nav');nav.innerHTML=`<button class="btn" id="nx">${boton}</button>`;nav.firstChild.onclick=sigue;
+}
+function show(){
+  const {q,ord}=run.qs[run.i];
+  if(q.iv&&run.mode==='dia'&&run.ctx)return intervencion(q);
+  pintaPreg(q,ord,{img:qimg(q),chip:q.d==='difícil'?`<span class="chip">${run.mode==='dia'&&run.ctx&&run.ctx.h===20?'Máxima dificultad':'Difícil'}</span>`:'',
+    marca:`<button class="bm${guardada(q.id)?' on':''}" id="bmk" aria-label="Guardar pregunta">${guardada(q.id)?'<span>Guardada</span>':''}${BMSVG}</button>`});
   app.querySelectorAll('#ops .op').forEach(b=>b.onclick=()=>answer(+b.dataset.o));
-  app.inert=true;clearTimeout(show.t);show.t=setTimeout(()=>{app.inert=false},500);   // un segundo toque en «Comenzar» o «Siguiente» no puede caer en una opción
   {const bk=document.getElementById('bmk');bk.onclick=()=>bmClick(bk,q.id)}
   document.getElementById('blank').onclick=()=>answer(null);
   avisoQ();
@@ -3755,19 +3767,11 @@ function answerYa(o,ent){
   const suelta=run.mode==='suelta';if(suelta){canal('responde');lsSet('muestra',madrid().key)}
   if(!blank&&!suelta)record(q,ok);
   save();if(run.mode==='dia')flushCloud();
-  deslizar(()=>{
-  app.querySelectorAll('#ops .op').forEach(b=>{
-    const v=+b.dataset.o;b.disabled=true;
-    if(v===q.c)paint(b,'ok');else if(v===o){paint(b,'ko');b.querySelector('.ot').insertAdjacentHTML('beforeend',tuError(q,o))}else b.style.setProperty('opacity','0.5','important');
-  });
-  if(!suelta){const els=app.querySelectorAll('#ops .op');const vp=(run.mode==='dia'&&!blank)?votar(q.id,o):Promise.resolve();vp.finally(()=>votosEn(els,q.id,o))}
-  const cw=document.getElementById('cw');if(cw)cw.remove();
   const pts=suelta?blank?'En blanco':ok?'Correcta':'Incorrecta':blank||run.escFail?'0 netas':ok?'+1 neta':'−0,33 netas';
-  document.getElementById('after').innerHTML=`${run.escFail?chu(`<strong>El escudo te ha salvado</strong>. ${pts}`,'manc','sola'):`<p class="res" style="color:var(${blank?'--mut':ok?'--okt':'--kot'});margin-bottom:14px">${pts}</p>`}${explCorta(q,o,false,true)}`;encoge(q,o)});
+  pintaResp(q,o,{texto:pts,res:run.escFail?chu(`<strong>El escudo te ha salvado</strong>. ${pts}`,'manc','sola'):undefined,
+    votos:els=>{if(!suelta)(run.mode==='dia'&&!blank?votar(q.id,o):Promise.resolve()).finally(()=>votosEn(els,q.id,o))},
+    boton:suelta?'Seguir':pending()?'Siguiente pregunta':invitado()?'Ver resultado':'Continuar',sigue:()=>{location.hash==='#inicio'||!location.hash||location.hash==='#hoy'?home():go('inicio')}});
   subeNivel(antes);
-  const more=pending();
-  document.getElementById('nav').innerHTML=`<button class="btn" id="nx">${suelta?'Seguir':more?'Siguiente pregunta':invitado()?'Ver resultado':'Continuar'}</button>`;
-  document.getElementById('nx').onclick=()=>{location.hash==='#inicio'||!location.hash||location.hash==='#hoy'?home():go('inicio')};
 }
 
 function askName(change){   // change: false = entrar · true = cambiar PIN · 'nombre' = cambiar nombre · 'google' = primera vez con esta cuenta de Google
