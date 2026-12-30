@@ -14,6 +14,21 @@
    "importantes": [],
    "retiradas": [],
    "sustituidas": {}
+  },
+  {
+   "version": "1.1",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "Orden: lo general antes que el detalle, y las tablas largas repartidas (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 12
+   },
+   "añadidas": [],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }

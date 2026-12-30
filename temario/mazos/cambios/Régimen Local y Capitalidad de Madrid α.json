@@ -542,6 +542,89 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.14",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "Menos tarjetas y más completas (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 207
+   },
+   "añadidas": [
+    "2718281828459105",
+    "2718281828459107",
+    "2718281828459109",
+    "2718281828459111"
+   ],
+   "modificadas": [
+    "1113593011915608",
+    "1152586590328544",
+    "1187395068560511",
+    "1306200038529643",
+    "1337543944343747",
+    "1478405780377975",
+    "1930013514693357",
+    "2353189723014546",
+    "2754047732074772",
+    "3104818201715307",
+    "3305481924575731",
+    "3520512780974750",
+    "3631759967181820",
+    "3644996820605744",
+    "375778599711260",
+    "4012920432391575",
+    "410251866649853",
+    "4123106834782662",
+    "4261403256033911",
+    "4343384284534140",
+    "602411041830767",
+    "608025438966408",
+    "625742663028784",
+    "803302080843810",
+    "811440017163316",
+    "864841054880613"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
+  },
+  {
+   "version": "1.15",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "Las dos leyes comparadas: tres decisiones de personal que faltaban (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 210
+   },
+   "añadidas": [
+    "2718281828459117",
+    "2718281828459115",
+    "2718281828459113"
+   ],
+   "modificadas": [],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
+  },
+  {
+   "version": "1.16",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "Qué pasa del Alcalde a la Junta de Gobierno: completa (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 210
+   },
+   "añadidas": [],
+   "modificadas": [
+    "2718281828459111"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }

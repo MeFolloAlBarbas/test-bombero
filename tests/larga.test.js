@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {datos,elige,items,lee,sigue,notaDe,apunta,iniciales} from '../monkey/larga.js';import {applyCardState,cardState} from '../monkey/sync.js';import {ficha} from '../monkey/ficha.js';
+import {datos,elige,items,lee,sigue,notaDe,apunta,iniciales,mitad} from '../monkey/larga.js';import {applyCardState,cardState} from '../monkey/sync.js';import {ficha} from '../monkey/ficha.js';
 const D={p:'¿Está?',e:'Una [escena].',l:['Uno','Dos'],f:[['a',1,''],['b',1,''],['c',0,'Es [b].'],['d',1,''],['e',0,'No.']],x:['¿Cuál?',['a','c','e'],0]};
 const con=d=>`<!--larga ${JSON.stringify(d).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/--/g,'\\u002d\\u002d')}-->`;
 test('larga: lee los datos del reverso y no acepta los que vienen a medias',()=>{assert.deepEqual(datos({backHtml:con(D)+'<div>x</div>'}),D);
@@ -18,3 +18,10 @@ test('larga: el nivel viaja con la tarjeta y vuelve igual en otro dispositivo',(
 test('larga: la nota sale de los fallos',()=>assert.deepEqual([0,1,2,5].map(notaDe),['good','hard','again','again']));
 test('larga: el comentario no se ve en la ficha de siempre',()=>{const f='LEY<br><span style="font-size: 14px; color: #9a9a9a;">Título</span><br><br>Qué regula?<hr id=answer>',r='<div style="display: table; margin: 0 auto;"><div style="margin: 0.45em 0;">- Uno</div></div><br><br><div style="max-width: 40em; margin: 0 auto;"><i>* Ojo: dos</i></div>';
   assert.equal(ficha(f+con(D)+r).replace(con(D),''),ficha(f+r));});
+test('larga de 8 líneas o más: primero los huecos de una mitad, luego los de la otra y al final entera; quien ya la llevaba, igual',()=>{
+  const l=[...'ABCDEFGHIJ'].map(x=>`[${x}]`),G={...D,l,h:l.map(()=>['x','y'])};assert.equal(mitad(G),5);assert.equal(mitad(H),0);assert.equal(mitad({...G,h:G.h.with(3,[])}),0,'sin huecos en una línea no se puede partir');
+  const a=lee(G,undefined);assert.deepEqual(a,{n:1,p:0,bien:0,malas:null,nueva:true});assert.deepEqual(items(G,1,0),[0,1,2,3,4]);assert.deepEqual(items(G,1,1),[5,6,7,8,9]);
+  const ve=F=>F.reduce((s,f)=>{const v=lee(G,s);return apunta(G,v,items(G,v.n,v.p).slice(0,f),f,5);},undefined);
+  assert.equal(ve([0]),'xp0.1');assert.equal(ve([0,1]),'x0p0.0');assert.equal(ve([0,1,0]),'xp0.1','el fallo corta la racha');assert.equal(ve([0,0]),'xp1.0');assert.equal(lee(G,'xp1.0').nueva,true,'la segunda mitad también se lee antes');assert.equal(ve([0,0,2]),'x5.6p1.0');assert.deepEqual(lee(G,'x5.6p1.0').malas,[5,6]);
+  assert.equal(ve([0,0,0,0]),'xn0.0');assert.equal(lee(G,'xn0.0').p,undefined);assert.equal(items(G,0).length,5);
+  assert.equal(lee(G,'x0.2').p,undefined,'lo de antes');assert.equal(lee(G,'x1n2.0').n,2);});

@@ -674,7 +674,7 @@ header .tabs a[aria-current],.terr-seg button[aria-selected=true]{background:var
 .iv-f #nb{min-height:50px;border-radius:25px;font:500 17px var(--bt);letter-spacing:0;text-transform:none;box-shadow:none}.start p.iv-t{text-wrap:balance}
 .iv-g{margin:12px 0 0;font-size:15px;line-height:1.45;color:var(--mut);text-align:center;text-wrap:balance}.iv-h{margin:0 0 16px;text-align:center;font:600 25px/1.2 var(--bc);letter-spacing:0;text-transform:none;color:var(--ink);text-wrap:balance}.iv-h::after{display:none}.iv-h small{display:block;margin-top:6px;font:400 16px/1.35 var(--bt);color:var(--mut)}.iv-l{margin:0 0 4px;color:var(--mut);font-size:16px}.iv-l b{font-weight:600;color:var(--ink)}
 .eo{max-width:760px;margin:0 auto;padding:8px 0}.eo h2{margin:0 0 18px;font:400 clamp(28px,8vw,38px)/1.1 var(--bt);letter-spacing:-.02em;text-align:center;text-wrap:balance}.eo h2 small{display:block;margin-top:8px;font:400 16px/1.35 var(--bt);letter-spacing:0;color:var(--mut)}.eo>div{display:grid;gap:14px}.eo>p{margin:16px 0 0;font-size:15px;color:var(--mut);text-align:center}.eo>p small{display:block;margin-top:6px;font-size:13px}
-@media(max-width:415px){body.invitado.con-test header .opo{font-size:16.5px;gap:3px}}@media(max-width:385px){body.invitado.con-test header .opo{font-size:15px}}
+@media(max-width:415px){.invitado.con-test header .opo{font-size:16.5px;gap:3px}}@media(max-width:385px){.invitado.con-test header .opo{font-size:15px}}
 .eo button{--c:#c60b1e;position:relative;display:flex;flex-direction:column;align-items:flex-start;height:clamp(172px,22.5dvh,190px);padding:18px 20px;overflow:hidden;border:0;border-radius:22px;background:var(--c);color:#fff;text-align:left;text-transform:none;letter-spacing:0;box-shadow:none;cursor:pointer;animation:eo .5s cubic-bezier(.16,1,.3,1) backwards}.eo button+button{animation-delay:.09s}@keyframes eo{from{opacity:0;transform:translateY(26px)}}
 .eo [data-eo=madrid]{--c:#9b0025}.eo b{position:relative;z-index:1;font:700 clamp(28px,8.2vw,34px)/1 var(--bc)}.eo small{position:relative;z-index:1;margin-top:auto;font:400 16px/1.25 var(--bt)}
 /* Los pliegues de la tela: se mueven al tocar o al pasar el ratón */
@@ -893,14 +893,14 @@ body:has(#app>.monkey-app:is([data-view="study"],[data-view="card"]) .mk-card-ar
 body:has(#app>.monkey-app:is([data-view="study"],[data-view="card"]) .mk-card-area) header .tabs a[href="#perfil"]{justify-content:flex-start;gap:15px;padding-left:11px}
 }
 /* La mascota y el título, solo en Hoy (Pedro, 17/12), también en la Comunidad de Madrid (24/12). En Toledo y Asturias se quedan: no tienen Hoy */
-.sin-cab header .in>:is(.masc,.opo-wrap){display:none}.sin-cab header{padding-block:0}.sin-cab header .in{height:0;padding-bottom:0}
+.sin-cab>header .in>:is(.masc,.opo-wrap){display:none}.sin-cab>header{padding-block:0}.sin-cab>header .in{height:0;padding-bottom:0}
 /* Con la pestaña Test, Perfil es la foto de arriba a la derecha en el móvil (Pedro, 17/12) */
 @media(max-width:999px){
 .con-test header .in{justify-content:flex-start;flex-wrap:nowrap;padding-right:54px}.con-test header .opo{font-size:18px;text-align:left}
 .con-test header .in>a[href="#perfil"]{position:absolute;right:-4px;top:0;display:grid;place-items:center;width:44px;height:44px;font-size:0;text-decoration:none}
 .con-test header .in>a[href="#perfil"]::before{content:attr(data-ini);grid-area:1/1;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--foto,none) center/cover no-repeat #2f6f73;color:#fff;font:600 13px/1 var(--bt)}
 .con-test header .in>a[href="#perfil"] .aro{grid-area:1/1;place-self:center;margin:0}.con-test header .in>a[href="#perfil"] .aro svg{left:-18px;top:-18px;width:36px;height:36px}.con-test header .in>a[href="#perfil"] .aro b{left:8px;top:-22px}
-/* Sitio para la foto: lo primero de cada sección se queda a su izquierda */.con-test.sin-cab:not(:has(.tt,.pf,.monkey-app:is([data-view=study],[data-view=card]))) main::before{content:"";float:right;width:52px;height:38px}.con-test.sin-cab main :is(.rkf,.empty,.esq:not(.com)),.con-test.sin-cab main>[aria-busy]:not(.mk-foto){clear:right}/* la copia de Monkey que se ve al abrir va donde irá Monkey: si no, al terminar subía 38 px */body.sin-cab header .in>a[href="#perfil"]{top:calc(env(safe-area-inset-top) + 12px);z-index:3}body:has(.tt) main{padding-top:calc(env(safe-area-inset-top) + 14px)}.tt>.sr+.seg{margin-right:56px}
+/* Sitio para la foto: lo primero de cada sección se queda a su izquierda */.con-test.sin-cab>main:not(:has(.tt,.pf,.monkey-app:is([data-view=study],[data-view=card])))::before{content:"";float:right;width:52px;height:38px}.con-test.sin-cab>main :is(.rkf,.empty,.esq:not(.com)),.con-test.sin-cab>main>[aria-busy]:not(.mk-foto){clear:right}/* la copia de Monkey que se ve al abrir va donde irá Monkey: si no, al terminar subía 38 px */.sin-cab>header .in>a[href="#perfil"]{top:calc(env(safe-area-inset-top) + 12px);z-index:3}main:has(.tt){padding-top:calc(env(safe-area-inset-top) + 14px)}.tt>.sr+.seg{margin-right:56px}
 }
 /* Al estudiar: en el móvil, sin barra; en el ordenador el menú lateral se queda y solo lo tapa la pantalla completa (Pedro, 16/12) */
 @media(max-width:999px){body:has(#app .monkey-app:is([data-view="study"],[data-view="card"])){--barra:0px}body:has(#app .monkey-app:is([data-view="study"],[data-view="card"])) header .tabs{display:none}}
@@ -1002,7 +1002,7 @@ dialog.sus-d.pag{width:min(1240px,calc(100% - 32px));padding:0;background:var(--
 .pf-acc{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1px;border:1px solid var(--line);border-radius:14px;background:var(--line);overflow:hidden}.pf-acc:has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:1fr 1fr}.pf-acc:has(>:nth-child(4))>:last-child:nth-child(odd){grid-column:1/-1}
 .pf-acc>*{display:grid;place-items:center;min-height:48px;box-sizing:border-box;padding:4px;border:0;border-radius:0;background:var(--surf);color:var(--ink);font:500 14.5px/1.2 var(--bt);text-align:center;text-decoration:none}
 .pf-acc .sal{color:var(--kot)}
-body:has(.perfil) header .in>:not(.tabs){display:none}body:has(.perfil) :is(header,header .in){padding:0}
+header:has(~main .perfil) .in>:not(.tabs){display:none}header:has(~main .perfil),header:has(~main .perfil) .in{padding:0}
 #app:has(.perfil){padding-top:calc(env(safe-area-inset-top) + 20px);padding-bottom:calc(var(--barra,0px) + 12px)}.perfil:has(.pf-acc>:nth-child(4)){--pf:366px}.perfil:has(#pfWid){--pf:565px}
 /* Cartas de prestigio (17/12). La carta mide 15 × 21 em: cambia de tamaño con font-size. Dibujos en img/cartas, sacados de cartas-motor.js */
 div.k{--x:50%;--y:50%;isolation:isolate;position:relative;width:15em;height:21em;border-radius:1em;background:var(--a) center/cover #10181a;color:#fff;overflow:hidden;box-shadow:0 1.2em 2.4em -1em rgba(0,0,0,.7);text-align:left}
@@ -1086,10 +1086,11 @@ header .tabs a[href="#perfil"]:has(.aro)::before,header .tabs a[href="#perfil"][
 #app:has(#ops) #nav:has(.btn:not(.sec)){position:sticky;bottom:var(--barra,0px);z-index:4;margin:0;padding:18px 0 12px;background:linear-gradient(transparent,var(--bg) 40%);pointer-events:none}#app:has(#ops) #nav .btn:not(.sec){pointer-events:auto;animation:navS .5s}@keyframes navS{from{opacity:0;pointer-events:none}50%{opacity:1}to{pointer-events:none}}
 /* Portada de Hoy: la frase grande y fina y el botón en píldora, como Empezar de Test */
 .start>p{font:400 22px/1.3 var(--bt);letter-spacing:-.01em}.start>p b{font-weight:600}
+/* (30/12) Nada se selecciona ni se copia en ninguna pantalla ni ventana, tampoco las tarjetas propias; solo donde se escribe, los códigos y el diagnóstico. Dentro de la tarjeta lo hace monkey/main.js. «dialog» aparte: Chrome deja seleccionar en las ventanas aunque body no. Al imprimir sale en blanco. */
+body,dialog{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}:is(input,textarea,[contenteditable=true],code,#diagbox){-webkit-user-select:text;user-select:text}@media print{body{display:none!important}}
 :is(.start,.vis) .go.go2{width:min(100%,300px);min-height:52px;padding:0 28px;border-radius:26px;font:500 18px var(--bt);letter-spacing:0;text-transform:none;background:var(--nvac);box-shadow:none}:is(.start,.vis) .go.go2:hover{transform:none;box-shadow:none;filter:brightness(1.08)}:is(.start,.vis) .go.go2::before,:is(.start,.vis) .go.go2::after{display:none}
-/* (20/12) Preguntas, respuestas y explicaciones no se pueden seleccionar ni copiar. En Monkey, las tarjetas de los mazos de Pedro tampoco (.mk-sc; dentro de la tarjeta lo hace sinCopia en monkey/main.js); las propias, los campos y los códigos sí. */
-#app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#app .monkey-app,#app :is(input,textarea,[contenteditable],code){-webkit-user-select:text;user-select:text}#app .monkey-app :is(.mk-larga,.mk-mosaico),#app .monkey-app .mk-sc,#app .monkey-app .mk-sc *{-webkit-user-select:none;user-select:none}
 /* ===== Movimiento (22/12) ===== Todo cambia transform u opacity, dura menos de 0,35 s y se apaga con «reducir movimiento». */
+/* Las dos secciones, una al lado de la otra, mientras el dedo pasa de una a otra (30/12) */.capa{position:fixed;inset:0;z-index:44;overflow:hidden;pointer-events:none}.hoja-d .esq-l{display:none}.hoja-d .esq-c{opacity:.6}.capa>div{height:100%;will-change:transform}.hoja-d{position:absolute;inset:0;overflow:hidden;contain:strict}.hoja-d *,.hoja-d ::before,.hoja-d ::after{animation:none!important;transition:none!important}body.pasando>#app,body.pasando>header .in>:not(.tabs){opacity:0!important}@media(min-width:1000px){.capa{left:232px}}
 header .tabs a[aria-current]::after{content:"";position:absolute;z-index:-1;margin:0;transform:none;border-radius:16px;background:var(--nvacb)}header .tabs a{position:relative}
 @media(max-width:999px){header .tabs a[aria-current]::after{width:58px;height:32px;left:calc(50% - 29px);top:calc(50% - 27px)}.con-test header .in>a[href="#perfil"]::after{content:none}}
 @media(min-width:1000px){header .tabs a[aria-current]::after{inset:0;width:auto;height:auto;border-radius:12px}}
@@ -1153,6 +1154,7 @@ const esqI=(w,h,r,c='')=>`<i class="${c}" style="--w:${w};--h:${h}px;--r:${r}px"
   lista:()=>esqI('45%',30,9)+esqI('100%',64,14).repeat(4)};
 // La cabecera de verdad sale desde el principio: al llegar los datos no se mueve.
 const ESQ_CAB={com:()=>`<h2 class="sr">Comunidad</h2><div class="com-cab">${comOnda()}</div>${COM_NOTA}`};
+const ESQ_DE={'#comunidad':'com','#bcm/comunidad':'com','#bcm/hoy':'hoy','#ranking':'rk','#bcm/ranking':'rk','#tarjetas':'mk','#bcm/monkey':'mk','':'hoy','#inicio':'hoy','#hoy':'hoy'};
 function esq(t,k='lista'){return `<div class="esq${k==='com'?' com':''}" data-k="${k}" aria-busy="true"><p class="sr" role="status">${t}</p>${ESQ_CAB[k]?.()||''}<div class="esq-c" style="${k==='rk'?'gap:0':''}" aria-hidden="true">${ESQ[k]()}</div><p class="esq-l" aria-hidden="true">Está tardando más de lo normal</p></div>`}
 const API_URL='https://test-bombero-api.pedro-ireneo.workers.dev';
 // 19/12: los días de fútbol las operadoras bloquean IPs de Cloudflare y las peticiones se quedan colgadas sin fallar:
@@ -1532,26 +1534,53 @@ const netaDay=k=>Dia.netasDia(S.daily[k],byId);
 
 /* vistas */
 // ===== Cabecera, selector de oposición y rutas de CPEIS Toledo =====
-// Deslizar el dedo a izquierda o derecha cambia de sección (Hoy · Laboratorio · Ranking…) en el móvil (10/12).
+// Deslizar el dedo a izquierda o derecha cambia de sección en el móvil (10/12). Un solo movimiento (Pedro, 30/12): la sección de al lado va pegada a la que
+// se ve, las dos siguen al dedo con la marca de la barra y, al soltar, acaban el recorrido juntas. Lo que se mueve son copias en una sola capa, que corre
+// el compositor: la sección de verdad se pinta debajo mientras tanto y, si tarda, el movimiento no se para.
 // No actúa sobre lo que ya usa el gesto (mapa de Territorio, campos, tarjetas de Monkey) ni durante una pregunta.
-(()=>{let x0=0,y0=0,t0=0,on=false,eje=null,dx=0,lim=null,A=[],i=-1;
-  const NO='svg,input,textarea,select,[contenteditable],iframe,.mk-editor,.mk-spell-review,[data-noswipe],#maq,.vbox,.hv';
+(()=>{let x0=0,y0=0,t0=0,on=false,eje=null,dx=0,A=[],i=-1,W=0,capa=null,tira=null,lados={},c=[],an=null,abre=null,oye=null;const DEJADAS=new Map(),nav=document.getElementById('tabs');
+  const NO='svg,input,textarea,select,[contenteditable],iframe,.mk-editor,.mk-spell-review,[data-noswipe],#maq,.vbox,.hv',CURVA='cubic-bezier(.25,.8,.35,1)';
   const rodaLado=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+2&&/(auto|scroll)/.test(getComputedStyle(e).overflowX))return true}return false};
-  const quieto=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const pon=(x,t)=>{app.style.transition=t||'none';app.style.transform=x?`translate3d(${x}px,0,0)`:'';app.style.opacity=x?String(Math.max(.35,1-Math.abs(x)/innerWidth*.9)):''};
+  const clave=h=>(PIDT()||'')+h;
+  const hoja=main=>{const p=document.createElement('div'),cab=document.querySelector('header').cloneNode(true);cab.querySelector('#tabs')?.remove();p.className='hoja-d '+document.body.className;p.append(cab,main);return p};
+  // Lo que queda por debajo de la pantalla no se copia: con una lista larga, el gesto tardaba en arrancar. A una columna flexible recortada se le deja su alto, para que no se recoloque.
+  const calca=(e,rueda)=>{if(e instanceof SVGElement)return e.cloneNode(true);const c=e.cloneNode(false);let falta=false;
+    for(const h of e.childNodes)if(h.nodeType!==1)c.append(h.cloneNode());else if(h.getBoundingClientRect().top>innerHeight)falta=true;else c.append(calca(h,rueda));
+    if(falta&&/flex/.test(getComputedStyle(e).display)){c.style.boxSizing='border-box';c.style.height=e.offsetHeight+'px'}if(e.scrollLeft||e.scrollTop)rueda.push([c,e.scrollLeft,e.scrollTop]);return c};
+  // Copia de lo que hay en pantalla. Se guarda si es la portada de su sección, no algo abierto dentro: es lo que asoma la próxima vez.
+  const copia=(rueda=[])=>{const p=hoja(calca(app,rueda)),h=nav.querySelector('a[aria-current]')?.getAttribute('href');if(h&&!paintTabs.de&&(location.hash||'#inicio').replace(/^#hoy$/,'#inicio')===h&&!app.querySelector('.esq'))DEJADAS.set(clave(h),p);return p};
+  // La de al lado: como se dejó o, si aún no se ha abierto, su silueta (la de Monkey, con la foto que ya guarda).
+  const vecina=a=>{const h=a.getAttribute('href'),f=DEJADAS.get(clave(h));if(f){f.firstChild.style.marginTop='';return f}
+    const m=app.cloneNode(false),k=ESQ_DE[h];if(k==='mk'){const el=document.createElement('div');m.append(el);fotoMonkey(el)}if(!m.firstChild?.firstChild)m.innerHTML=esq('',k);
+    const p=hoja(m);p.classList.toggle('sin-cab',/^(madrid|bcm)$/.test(OPOID)&&k!=='hoy');p.nueva=true;return p};
+  const cierra=()=>{if(!capa)return;abre?.();capa.remove();capa=null;an?.cancel();an=null;document.body.classList.remove('pasando')};
+  const monta=()=>{cierra();const y=scrollY,rueda=[],yo=copia(rueda);W=document.documentElement.clientWidth-(MQ_ANCHO.matches?232:0);c=A.map(a=>{const r=a.getBoundingClientRect();return r.left+r.width/2});
+    capa=document.createElement('div');capa.className='capa';capa.inert=true;tira=document.createElement('div');capa.append(tira);tira.append(yo);yo.style.transform='';yo.firstChild.style.marginTop=-y+'px';lados={};
+    document.body.append(capa);document.body.classList.add('pasando');for(const [e,l,t] of rueda){e.scrollLeft=l;e.scrollTop=t}};
+  const marca=(a,d)=>{if(MQ_ANCHO.matches)return;if(!an){an=a.animate({translate:['-1000px','1000px']},{duration:2000,fill:'both',pseudoElement:'::after'});an.pause()}an.currentTime=1000+d};   // parada y llevada a mano, como al viajar por la barra
+  const mueve=()=>{const s=dx<0?1:-1,a=A[i+s];if(a&&dx&&!lados[s]){const p=lados[s]=vecina(a);p.style.transform=`translateX(${s*100}%)`;tira.append(p)}
+    const x=a?Math.max(-W,Math.min(W,dx)):Math.sign(dx)*W*(1-1/(Math.abs(dx)*.55/W+1));/* en los extremos cede cada vez menos, como una goma */tira.style.transform=`translate3d(${x}px,0,0)`;marca(A[i],a?Math.abs(x)/W*(c[i+s]-c[i]):0);return x};
+  // Se quita la capa cuando la de verdad ya está pintada debajo (como mucho, medio segundo más). Si asomaba una silueta, se funde.
+  const acaba=p=>{const mia=capa,t=performance.now(),mira=()=>{if(capa!==mia)return;const va=performance.now()-t;if((abre||paintTabs.de)&&va<2000||app.querySelector(':scope>.esq,:scope>:not(.mk-foto)>.esq')&&va<500)return requestAnimationFrame(mira);
+    if(!p.nueva)return cierra();capa=null;document.body.classList.remove('pasando');app.animate([{opacity:0},{opacity:1}],{duration:160});mia.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=()=>mia.remove()};mira()};
   document.addEventListener('touchstart',e=>{on=false;if(e.touches.length!==1||run||HB.el?.isConnected||DSPJ)return;const t=e.target;if(t.closest&&t.closest(NO)||rodaLado(t))return;
     A=[...document.querySelectorAll('#tabs a')].filter(a=>a.offsetParent&&!a.hidden);i=A.findIndex(a=>a.hasAttribute('aria-current'));if(i<0)return;
-    on=true;eje=null;dx=0;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
-  document.addEventListener('touchmove',e=>{if(!on)return;const x=e.touches[0].clientX-x0,y=e.touches[0].clientY-y0;
-    if(!eje){if(Math.abs(x)<8&&Math.abs(y)<8)return;eje=Math.abs(x)>Math.abs(y)*1.2?'x':'y';if(eje==='y'){on=false;return}}
-    e.preventDefault();dx=x;const fin=(dx<0&&i>=A.length-1)||(dx>0&&i<=0);pon(fin?Math.sign(dx)*innerWidth*(1-1/(Math.abs(dx)*.55/innerWidth+1)):dx)/* en los extremos cede cada vez menos, como una goma */},{passive:false});
-  const suelta=()=>{if(!on||eje!=='x'){on=false;return}on=false;const v=Math.abs(dx)/Math.max(1,Date.now()-t0),j=i+(dx<0?1:-1);
-    if((Math.abs(dx)>innerWidth*.22||(v>.45&&Math.abs(dx)>40))&&j>=0&&j<A.length){
-      if(quieto()){pon(0);A[j].click();return}
-      const W=innerWidth,sal=dx<0?-W:W;pon(sal,'transform .16s ease-in,opacity .16s ease-in');
-      setTimeout(()=>{A[j].click();pon(-sal*.35);requestAnimationFrame(()=>requestAnimationFrame(()=>pon(0,'transform .26s cubic-bezier(.16,1,.3,1),opacity .26s ease-out')));setTimeout(()=>{app.style.transition='';},300)},160)}
-    else pon(0,'transform .22s cubic-bezier(.16,1,.3,1),opacity .22s')};
-  document.addEventListener('touchend',suelta,{passive:true});document.addEventListener('touchcancel',suelta,{passive:true});
+    on=true;eje=null;dx=0;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();
+    // Si la sección se vuelve a pintar con el dedo puesto, lo tocado sale de la página y sus eventos ya no llegan al documento: se oyen en él.
+    oye?.abort();oye=new AbortController();for(const [n,f] of [['touchmove',arrastra],['touchend',suelta],['touchcancel',suelta]])t.addEventListener(n,ev=>{if(!t.isConnected)f(ev)},{signal:oye.signal,passive:n!=='touchmove'})},{passive:true});
+  const arrastra=e=>{if(!on)return;const x=e.touches[0].clientX,y=e.touches[0].clientY-y0;
+    if(!eje){const d=x-x0;if(Math.abs(d)<8&&Math.abs(y)<8)return;eje=Math.abs(d)>Math.abs(y)*1.2?'x':'y';if(eje==='y'){on=false;return}x0=x;/* se cuenta desde aquí: sin salto al engancharse */if(!quieta())monta()}
+    e.preventDefault();dx=x-x0;if(capa)mueve()};
+  const suelta=()=>{if(!on||eje!=='x'){on=false;return}on=false;const v=Math.abs(dx)/Math.max(1,Date.now()-t0),s=dx<0?1:-1,a=A[i+s],va=a&&(Math.abs(dx)>innerWidth*.22||(v>.45&&Math.abs(dx)>32));
+    if(!capa){if(va)a.click();return}
+    const x=mueve(),fin=va?-s*W:0,o={duration:Math.max(180,Math.min(340,3.2*Math.abs(fin-x)/Math.max(v,.1))),easing:CURVA,fill:'forwards'};/* arranca a la velocidad que llevaba el dedo */
+    const corre=tira.animate([{transform:`translate3d(${x}px,0,0)`},{transform:`translate3d(${fin}px,0,0)`}],o);
+    if(!MQ_ANCHO.matches){const d=an.currentTime-1000,b=va?a:A[i],lejos=va?c[i]-c[i+s]:0;an.cancel();if(va){A[i].removeAttribute('aria-current');a.setAttribute('aria-current','page')}an=b.animate([{translate:d+lejos+'px'},{translate:'0px'}],{...o,fill:'none',pseudoElement:'::after'})}
+    const mia=capa;if(!va){corre.onfinish=()=>{if(capa===mia)cierra()};return}
+    // La sección se abre con el movimiento ya en marcha.
+    const de=A[i];abre=()=>{abre=null;paintTabs.de=de;/* paintTabs() lo gasta: ya está pintada */a.click()};const esta=abre;requestAnimationFrame(()=>setTimeout(()=>{if(abre===esta)esta()}));const p=lados[s];corre.onfinish=()=>{if(capa===mia)acaba(p)}};
+  document.addEventListener('touchmove',arrastra,{passive:false});document.addEventListener('touchend',suelta,{passive:true});document.addEventListener('touchcancel',suelta,{passive:true});
+  nav.addEventListener('click',()=>{if(!capa&&!MQ_ANCHO.matches)copia()},true);   // al ir tocando la barra también se guarda cómo se deja
 })();
 // Viajar por la barra (25/12): con el dedo puesto en ella, la marca va de pestaña en pestaña y vibra; al soltar se abre esa. Solo se carga la elegida.
 (()=>{const nav=document.getElementById('tabs');let A=[],c=[],i=-1,j=-1,x0=0,y0=0,t=0,on=false,ido=false,an=null,dx=0;
@@ -1811,7 +1840,7 @@ function paintTabs(){
   const marca=document.querySelector('#tabs a[aria-current]'),antes=paintTabs.de||marca;paintTabs.de=null;/* de: de dónde sale el dedo que viaja por la barra, con la marca ya en su sitio */
   document.querySelectorAll('#tabs a,header a[href="#perfil"]').forEach(a=>a.getAttribute('href')===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));const ahora=document.querySelector('#tabs a[aria-current]');
   // Al cambiar de sección, la marca se desliza y el contenido entra por su lado. Con el dedo ya lo mueve el gesto.
-  if(antes&&ahora&&antes!==ahora){desliza(marca,ahora,'::after');if(!app.style.transform&&!app.style.transition)entra(app,antes.compareDocumentPosition(ahora)&4?28:-28)}
+  if(antes&&ahora&&antes!==ahora){desliza(marca,ahora,'::after');if(!document.body.classList.contains('pasando'))entra(app,antes.compareDocumentPosition(ahora)&4?28:-28)}
   // Lo que se abre dentro de una sección (Repaso, un día, el Panel…) entra por la derecha y, al volver, la sección por la izquierda. Al Temario ya le viaja el título.
   const rp=h.startsWith('#repaso')||h==='#duelo',hondo=h!==cur&&h!=='#hoy';if(antes&&antes===ahora&&paintTabs.hondo!==hondo&&!(hondo&&h in PAGT))entra(app,hondo?28:-28);paintTabs.hondo=hondo;
   antes&&antes!==ahora?mueveLateral(ponLateral):ponLateral();
@@ -3053,6 +3082,11 @@ async function panelDemos(){let r;try{r=await window.MonkeyMazos('/demos')}catch
 async function panelTopes(L){let r;try{r=(await window.MonkeyMazos('/descargas')).lista}catch(e){return}const el=document.getElementById('panTopes');if(!el)return;
   const A=r.filter(x=>x.mazos+x.test>=3);
   el.innerHTML=`<h3>Cerca del tope diario<small>Días, de 14</small></h3>${A.length?`<div class="pf-lista">${A.map(x=>`<div>${esc((L.find(p=>p.pid===x.pid)||{}).n||x.pid)}<span>${[x.mazos&&'Tarjetas '+x.mazos,x.test&&'Test '+x.test].filter(Boolean).join(' · ')}</span></div>`).join('')}</div>`:'<p class="note">Nadie ha llegado 3 días o más.</p>'}`}
+// De qué cuenta salió un texto copiado de los mazos (30/12): solo viajan las marcas, no el texto.
+function panelCopia(L){const c=document.getElementById('panCopia'),r=document.getElementById('panCopiaR');if(!c)return;
+  c.oninput=async()=>{const t=c.value;if(!t.trim()){r.textContent='';return}const M=[...new Set(t.match(/[\u200c\u200d\u2060]{16}/g)||[])].slice(0,60);
+    if(!M.length){r.textContent='Este texto no lleva ninguna marca.';return}r.textContent='Buscando…';
+    try{const {pids}=await window.MonkeyMazos('/marca',{t:M.join(' ')});if(c.value!==t)return;r.textContent=pids.length?'Salió de la cuenta de: '+pids.map(p=>(L.find(x=>x.pid===p)||{}).n||p).join(', '):'Lleva marca, pero no es de ninguna cuenta con los mazos.'}catch(e){if(c.value===t)r.textContent=e.message}}}
 // De dónde llega la gente nueva de las últimas 8 semanas y hasta dónde sigue. «Vuelven», sobre los que llegaron hace 14 días o más: los demás aún están a tiempo.
 async function panelCanales(){let r;try{r=(await servidorApi('/canal',null,'')).lista}catch(e){return}const el=document.getElementById('panCanales');if(!el||!r.length)return;
   const N={directo:'Directo',invita:'Enlaces de invitar',otro:'Otro',wa:'WhatsApp',tg:'Telegram',ig:'Instagram',tt:'TikTok',ca:'Cartel',ac:'Academia',fi:'Físicas',te:'Temario',go:'Buscadores'},nom=d=>(N[d]||N[d.slice(0,2)]||d)+(/\d/.test(d)?' '+d.slice(2):'');
@@ -3155,7 +3189,7 @@ async function admin(msg){
 function pintaPanel(L,st,BQ,msg){
   const P=panelAdmin(L,st);pintaPanel.de=JSON.stringify(P)+BQ.length;
   P.personas+=BQ.length?`<h3>Expulsados</h3><div class="plis">${BQ.map(r=>`<div class="pfu">${cara(r.pid,r.n)}<span class="pn">${esc(r.n)}<small>${r.k} ${r.k===1?'dispositivo':'dispositivos'}</small></span><button type="button" class="area" data-p="${esc(r.pid)}">Readmitir</button></div>`).join('')}</div>`:'';
-  P.personas='<div id="panCanales"></div><div id="panVotos"></div><div id="panDemos"></div><div id="panTopes"></div>'+P.personas;
+  P.personas='<div id="panCanales"></div><div id="panVotos"></div><div id="panDemos"></div><div id="panTopes"></div><h3>De quién es una copia</h3><p class="note">Pega aquí el texto de una tarjeta que haya aparecido fuera. Solo sirve si se copió el texto, no con capturas ni si se escribió a mano.</p><textarea id="panCopia" rows="2" aria-label="Texto de la tarjeta copiada" placeholder="Pega el texto" style="display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surf);color:var(--ink);font:16px/1.4 var(--bt);resize:vertical"></textarea><p class="note" id="panCopiaR" role="status"></p>'+P.personas;
   P.ajustes=`<h3>Ajustes</h3><div class="pf-lista"><button type="button" id="avista">Resumen del lunes<span>Vista previa</span></button></div>
   <p class="note">Se ve como lo verá cada uno, con los datos reales. No se envía a nadie.</p>
   <h3>Consumo de Firebase<small>Este dispositivo</small></h3><p class="note">Lo que ha pedido la web desde aquí, Monkey incluido. El total del proyecto está en la consola de Firebase: Firestore, Uso.</p>${fsUseHTML()}`;
@@ -3195,7 +3229,7 @@ function pintaPanel(L,st,BQ,msg){
   <p class="pmsg ok" id="amsg" role="status">${esc(msg||'')}</p>${ap.map(([k])=>`<section data-s="${k}"${k===PANEL?'':' hidden'}>${P[k]}</section>`).join('')}</div>`;
   for(const b of app.querySelectorAll('.pan>.pf-tema button'))b.onclick=()=>{if(b.dataset.s==='hacienda')return go('hacienda');PANEL=b.dataset.s;for(const x of app.querySelectorAll('.pan [data-s]'))if(x.tagName==='SECTION')x.hidden=x.dataset.s!==PANEL;entra(app.querySelector('.pan>section:not([hidden])'),0,8);elige(b.parentElement.children,b);document.getElementById('amsg').textContent=''};
   panelDenuncias();panelAccesos('amz',window.MonkeyMazos,'los mazos','Le saldrán en Monkey a partir de mañana. Para tenerlos ya: Sincronización y copias → «Sincronizar ahora».','Dejará de ver los mazos al abrir Monkey con conexión. Su progreso se guarda.');panelAccesos('ats',testApi,'acceso a Test','Le saldrá la pestaña al abrir la web, mañana como muy tarde.','Dejará de verla mañana como muy tarde.');
-  panelCanales();panelVotos();panelDemos();panelTopes(L);
+  panelCanales();panelVotos();panelDemos();panelTopes(L);panelCopia(L);
   const av=document.getElementById('avista');if(av)av.onclick=()=>weeklyPopup(true);
   const nom=p=>(L.find(r=>r.pid===p)||BQ.find(r=>r.pid===p)||{}).n||'';
   const ficha=el=>el.closest('details'),quien=el=>L.find(x=>x.pid===ficha(el).dataset.p);
@@ -3784,7 +3818,7 @@ loadLocal();
 if(!S.start){S.start=madrid().key}
 try{NAME=localStorage.getItem(LS+'-nombre')||''}catch(e){}
 if(!lsGet('key'))NAME='';
-if(NAME){syncHeader();paintTabs();app.innerHTML=esq('Cargando…',{'#comunidad':'com','#bcm/comunidad':'com','#bcm/hoy':'hoy','#ranking':'rk','#bcm/ranking':'rk','#tarjetas':'mk','#bcm/monkey':'mk','':'hoy','#inicio':'hoy','#hoy':'hoy'}[location.hash])}   // hasta el primer render(), la silueta de la sección abierta
+if(NAME){syncHeader();paintTabs();app.innerHTML=esq('Cargando…',ESQ_DE[location.hash])}   // hasta el primer render(), la silueta de la sección abierta
 /* Con la copia guardada, la carta de Repaso sale en el primer pintado: si no, llegaba después y toda la portada se encogía para hacerle sitio. */
 try{LAB=JSON.parse(lsGet('lab'))||LAB}catch(e){}
 fetch('laboratorio.json',{cache:'no-cache'}).then(r=>r.text()).then(t=>{if(t===lsGet('lab'))return;LAB=JSON.parse(t);lsSet('lab',t);if((/^#(repaso|inicio|hoy|$)/.test(location.hash)||!location.hash)&&NAME&&BANK.length&&!run)render()}).catch(()=>{});
@@ -3792,8 +3826,8 @@ fetch('laboratorio.json',{cache:'no-cache'}).then(r=>r.text()).then(t=>{if(t===l
 if((location.hash==='#tarjetas'||opoDeHash(location.hash.slice(1)))&&NAME&&lsGet('key')){try{render()}catch(e){}}
 /* (3/12) Arranque inmediato: se pinta con la última copia guardada de las preguntas y el calendario (si trae las de hoy) y,
    a la vez, se descargan las actuales; si han cambiado, se cambian por debajo y se repinta (no a mitad de una pregunta). */
-/* (20/12) Copiar o cortar dentro de la web no lleva nada al portapapeles (salvo en Monkey, campos y códigos). */
-for(const t of['copy','cut'])document.addEventListener(t,e=>{const n=e.target.nodeType===1?e.target:e.target.parentElement;if(n?.closest('.mk-sc')||n?.closest('#app')&&!n.closest('.monkey-app,input,textarea,[contenteditable],code'))e.preventDefault()});
+/* (20/12) Copiar o cortar dentro de la web no lleva nada al portapapeles, tampoco en Monkey (salvo campos y códigos). */
+for(const t of['copy','cut','dragstart'])document.addEventListener(t,e=>{const n=e.target.nodeType===1?e.target:e.target.parentElement;if(!n?.closest('input,textarea,[contenteditable=true],code,#diagbox'))e.preventDefault()});
 /* (11/12) Las preguntas vienen del servidor de Cloudflare (/datos): el calendario entero, pero solo las preguntas cuyas horas ya han llegado.
    La copia guardada se completa con lo nuevo (?desde=último día visto) para no bajar otra vez lo que ya se tiene. */
 const bmIdb=(mode,fn)=>new Promise((res,rej)=>{const o=indexedDB.open('bm-cache',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onerror=()=>rej(o.error);

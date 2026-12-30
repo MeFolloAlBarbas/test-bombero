@@ -2,11 +2,12 @@
 // el contenido de las que tocan. Los ids son los mismos que al importar el .apkg: quien ya lo tenía conserva su progreso.
 import {getAll,getOne,putOne,putMedia,softDeleteMany,undoDeleteMany} from './storage.js?v=1';
 import {stageAndActivateImport,buildDeckMergePlan} from './anki-import.js?v=1';
+import {sinMarca} from './search.js?v=1';
 import {CARD_PROGRESS_FIELDS,CARD_CONTENT_FIELDS} from './backup.js?v=1';
 export const TANDA=60,TOPE_NUEVAS=350,CONTENIDO=['frontHtml','backHtml','fields'];
 const enc=new TextEncoder(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 // Huella del contenido: la publica el servidor y la vuelve a calcular cada dispositivo; si no coinciden, la tarjeta no es la oficial.
-export async function huella(c){return hex(await crypto.subtle.digest('SHA-256',enc.encode(JSON.stringify([c.frontHtml||'',c.backHtml||'',Object.entries(c.fields||{})])))).slice(0,16);}
+export async function huella(c){return hex(await crypto.subtle.digest('SHA-256',enc.encode(sinMarca(JSON.stringify([c.frontHtml||'',c.backHtml||'',Object.entries(c.fields||{})]))))).slice(0,16);}
 // Las filas se parecen mucho: viaja una entera y, de las demás, solo lo que cambia.
 export function compacta(filas){const base=filas[0]||{};return {base,filas:filas.map(f=>{const x={};for(const k of Object.keys(f))if(JSON.stringify(f[k])!==JSON.stringify(base[k]))x[k]=f[k];const sin=Object.keys(base).filter(k=>!(k in f));if(sin.length)x._sin=sin;return x;})};}
 export function expande({base,filas}){return filas.map(({_sin,...x})=>{const f={...structuredClone(base),...x};for(const k of _sin||[])delete f[k];return f;});}
@@ -15,7 +16,10 @@ export const faltaTexto=c=>!!c&&c.sinTexto===true;
 
 // Pide el contenido de unas tarjetas, comprueba que es el oficial y guarda antes sus imágenes: si hay texto, hay imagen.
 async function traer(db,api,sk,ids,oficial){const out=new Map(),fotos=new Map();let tope=false;
-  for(const L of trozos(ids,TANDA)){const r=await api.tarjetas(sk,L);tope=tope||r.tope;
+  for(const L of trozos(ids,TANDA)){let r=await api.tarjetas(sk,L);
+    // Las nuevas se entregan en el orden del mazo. Si aquí se han saltado algunas (apartadas, o de un archivo importado a mano), se piden antes y no se usan.
+    for(let i=0;r.tope==='orden'&&i<8;i++){const a=await api.tarjetas(sk,r.antes);if(a.tope){r.tope=a.tope;break;}r=await api.tarjetas(sk,L);}
+    tope=tope||r.tope;
     for(const [id,c] of Object.entries(r.tarjetas)){const h=oficial.get(id);if(h&&await huella(c)!==h)throw new Error('Una tarjeta ha llegado incompleta. Se volverá a pedir.');}
     const faltan=new Map();for(const m of new Map(Object.values(r.tarjetas).flatMap(c=>c.m||[]).map(m=>[m.id,m])).values()){const ya=await getOne(db,'media',m.id);if(ya)fotos.set(m.id,ya);else faltan.set(m.s,[...(faltan.get(m.s)||[]),m]);}
     for(const p of r.paquetes||[]){const pide=p.l.flatMap((s,i)=>faltan.has(s)?[i]:[]);if(!pide.length)continue;const bytes=await api.paquete({...p,faltan:pide});let j=0;
@@ -75,8 +79,8 @@ export async function ponerMazo(db,api,info,tarjetas,{deviceId='device'}={}){
   const fila=L=>L.map(c=>({entityType:'card',id:c.id,revision:c.revision||0}));
   const ordenar=async()=>{await softDeleteMany(db,fila(fuera),deviceId);await undoDeleteMany(db,fila(vuelven),deviceId);await soltarEditadas(db,iguales,cartas);};
   const apunta=async tope=>{const puestos=await mazosPuestos(db);puestos[info.sk]={huella:tope?null:info.huella,version:info.version,nombre:info.nombre,...(info.demo&&{demo:true})};await putOne(db,'settings',{key:CLAVE,value:puestos});};
-  // Ya estaba todo, tarjeta a tarjeta (lo normal en quien lo importó a mano): no se reescribe el mazo.
-  if(!cambian.length&&cartas.every(c=>mias.has(c.id)&&mias.get(c.id).css===c.css)){await ordenar();await apunta(false);return {cambiadas:0,retiradas:fuera.length,nuevas:0,vuelven:vuelven.length,tope:false};}
+  // Ya estaba todo y en el mismo orden, tarjeta a tarjeta (lo normal en quien lo importó a mano): no se reescribe el mazo.
+  if(!cambian.length&&cartas.every(c=>mias.has(c.id)&&mias.get(c.id).css===c.css&&mias.get(c.id).sourceOrder===c.sourceOrder)){await ordenar();await apunta(false);return {cambiadas:0,retiradas:fuera.length,nuevas:0,vuelven:vuelven.length,tope:false};}
   const {out,tope}=cambian.length?await traer(db,api,info.sk,cambian,oficial):{out:new Map(),tope:false,fotos:[]};
   const hecho=()=>({cambiadas:out.size,retiradas:fuera.length,vuelven:vuelven.length,nuevas:cartas.filter(c=>!mias.has(c.id)).length,tope});
   const texto=new Map();
