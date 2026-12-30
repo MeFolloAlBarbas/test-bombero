@@ -16,15 +16,21 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       # Lo mismo que publica GitHub Pages, sin lo que solo sirve para trabajar. En 404.html las rutas pasan de /test-bombero/ a /.
+      # Las páginas de test por tema: las preguntas de la demo, que ya se ven sin cuenta. Salen del repo privado y se quedan fuera de la carpeta que se publica.
+      - uses: actions/checkout@v4
+        with: { repository: MeFolloAlBarbas/test-bombero-datos, token: '${{ secrets.DATOS_TOKEN }}', path: .datos, sparse-checkout: "/preguntas.json\n/comunidad.json\n/plan.json", sparse-checkout-cone-mode: false, persist-credentials: false }
       - name: Preparar
         run: |
+          mv .datos "$RUNNER_TEMP/datos"
           sh scripts/version.sh
           node scripts/version-contenido.mjs
+          node scripts/paginas-test.mjs "$RUNNER_TEMP/datos"
           rsync -a --exclude-from=- ./ _web/ <<'X'
           .git*
           .github
           .claude
           .firebaserc
+          .datos
           firebase.json
           functions
           _web
@@ -41,7 +47,7 @@ jobs:
           temario/mazos/*.enc
           X
           sed -i 's#/test-bombero/#/#g' _web/404.html
-          test -f _web/index.html && test -f _web/temario.html && test ! -e _web/servidor && test ! -e _web/functions && test -f _web/temario/mazos/indice.json && ! ls _web/temario/mazos/*.enc   # los mazos no los pide la web: los sirve el servidor
+          test -f _web/index.html && test -f _web/temario.html && test ! -e _web/servidor && test ! -e _web/functions && test ! -e _web/.datos && test -f _web/test/hidraulica.html && test -f _web/temario/mazos/indice.json && ! ls _web/temario/mazos/*.enc   # los mazos no los pide la web: los sirve el servidor
       - uses: actions/upload-pages-artifact@v3
         with: { path: _web }
       - name: Publicar
