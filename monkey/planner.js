@@ -125,25 +125,10 @@ export function repartirTecho({cards,day,config={},nuevas=null}){
   return {esperan:new Set(tocan.slice(sitio).map(x=>x.id)),nuevas:nuevas==null?Math.max(0,techo-usados-tocan.length):Math.min(nuevas,Math.floor(techo/2))};
 }
 export function countPending(tasks){const o={new:0,learning:0,review:0};for(const t of tasks){if(t.status==='done')continue;const k=t.originCategory||t.category;if(k==='new')o.new++;else if(k==='learning'||k==='relearning')o.learning++;else if(k==='review')o.review++;}return o;}
-export function nextShortSteps(cards,now=Date.now(),day=localDayKey()){
-  const end=instantForDayStart(keyFromDayNumber(dayNumber(day)+1));return cards.filter(c=>!c.suspended&&!c.orphan&&!c.conflict&&!c.deletedAt&&isShort(c)&&c.dueAt>now&&c.dueAt<end).sort((a,b)=>a.dueAt-b.dueAt);
-}
-export function buildForecast({cards,startDay=localDayKey(),days=16,config={},capacityTarget,capacityAdaptive,observedCosts={},deckPriority=[],deckLimits={},now=Date.now()}){
-  const out=[],assigned=new Set();for(let i=0;i<days;i++){const day=keyFromDayNumber(dayNumber(startDay)+i),dayNow=i===0?now:instantForDayStart(keyFromDayNumber(dayNumber(day)+1),config.timezone||DEFAULT_CONFIG.timezone)-1;
-    const r=allocateDay({cards,day,config,capacityTarget,capacityAdaptive,observedCosts,deckPriority,deckLimits,now:dayNow,excludeIds:[...assigned]});for(const t of r.tasks)assigned.add(t.cardId);out.push({...r,rest:effectiveFactor(day,{...DEFAULT_CONFIG.week,...(config.week||{})})===0});}
-  return out;
-}
 export function estimateObservedCosts(dailyRecords,{weekFactors=DEFAULT_CONFIG.week,defaultLong=1.15,defaultNew=3}={}){
   const lastDay=dailyRecords.at(-1)?.day||'1970-01-01',keys=[];for(let n=dayNumber(lastDay);n>=dayNumber(lastDay)-60&&keys.length<14;n--){const k=keyFromDayNumber(n);if(effectiveFactor(k,weekFactors)>0)keys.push(k);}const set=new Set(keys),rows=dailyRecords.filter(d=>set.has(d.day)&&!d.incident);
   const longResponses=rows.reduce((n,d)=>n+(d.longResponses||0),0),longCards=rows.reduce((n,d)=>n+(d.longDistinctCards?.length||0),0),newResponses=rows.reduce((n,d)=>n+(d.newResponses||0),0),newCards=rows.reduce((n,d)=>n+(d.newIntroduced||0),0);
   return {reviewPerCard:longCards&&longResponses?Math.max(1,longResponses/longCards):defaultLong,newPerNewCard:newCards&&newResponses?Math.max(1,newResponses/newCards):defaultNew,shortStep:1};
-}
-export function updateAdaptiveCapacity({current,target,dailyRecords,weekFactors=DEFAULT_CONFIG.week}){
-  const lastDay=dailyRecords.at(-1)?.day||'1970-01-01';const effectiveKeys=[];for(let n=dayNumber(lastDay);n>=dayNumber(lastDay)-60&&effectiveKeys.length<14;n--){const key=keyFromDayNumber(n);if(effectiveFactor(key,weekFactors)>0)effectiveKeys.push(key);}const keySet=new Set(effectiveKeys);const last14=dailyRecords.filter(d=>keySet.has(d.day));
-  const valid=last14.filter(d=>{const f=effectiveFactor(d.day,weekFactors);return !d.incident&&(d.theoreticalLoadCost??0)>=.8*target*f;});
-  if(valid.length<5)return Math.min(current,target);const vals=valid.map(d=>d.responses/effectiveFactor(d.day,weekFactors)).sort((a,b)=>a-b);
-  const median=vals.length%2?vals[(vals.length-1)/2]:(vals[vals.length/2-1]+vals[vals.length/2])/2;
-  return Math.min(target,Math.round(clamp(median,.9*current,1.1*current)));
 }
 
 // Reparte las fechas futuras ya programadas (p. ej., las que vienen de Anki o tras cambiar la jornada del sábado/domingo):
@@ -173,9 +158,4 @@ export function safeAdvanceCandidates(cards,today=localDayKey(),{timezone=DEFAUL
   return cards.filter(c=>!ex.has(c.id)&&!c.deletedAt&&!c.suspended&&!c.orphan&&!c.conflict&&c.phase!=='new'&&c.dueKind!=='short'&&c.dueDay&&c.dueDay>today&&c.lastAnsweredAt)
     .map(c=>{const n=Math.max(1,Number(c.nominalInterval)||Number(c.dueGap)||1),ult=localDayKey(c.lastAnsweredAt,timezone),elapsed=semana?diasDeEstudio(ult,today,semana):t-dayNumber(ult);return {c,ratio:elapsed/n};})
     .filter(x=>x.ratio>=.85).sort((a,b)=>b.ratio-a.ratio||a.c.dueDay.localeCompare(b.c.dueDay)||String(a.c.id).localeCompare(String(b.c.id))).map(x=>x.c);
-}
-// Carga media de un día de estudio completo en los próximos días (para saber cuánto es «media» o «entera» jornada).
-export function typicalDayLoad(cards,today=localDayKey(),calendar=DEFAULT_CONFIG.week,days=14){
-  const load=new Map();for(const c of cards){if(c.deletedAt||c.suspended||c.phase==='new'||c.dueKind==='short'||!c.dueDay||c.dueDay<=today)continue;load.set(c.dueDay,(load.get(c.dueDay)||0)+1);}
-  let sum=0,w=0;for(let i=1;i<=days;i++){const k=keyFromDayNumber(dayNumber(today)+i),f=effectiveFactor(k,calendar);if(f<=0)continue;sum+=load.get(k)||0;w+=f;}return w?sum/w:0;
 }

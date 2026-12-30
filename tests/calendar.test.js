@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {answerCard,balanceWindow,weekday,instantForDayStart,localDayKey,estudioDay,diasDeEstudio,dayNumber,keyFromDayNumber,DAY_MS} from '../monkey/core.js';
-import {allocateDay,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from '../monkey/planner.js';
+import {allocateDay,rebalanceSchedule,safeAdvanceCandidates} from '../monkey/planner.js';
 const week={1:1,2:1,3:1,4:1,5:1,6:.5,0:0},tz='Europe/Madrid';
 const at=(day,h=18)=>instantForDayStart(day,tz)+h*3600e3;
 
@@ -18,7 +18,6 @@ test('reequilibrar saca las tarjetas del domingo y respeta el margen',()=>{
 test('ampliar jornada solo adelanta tarjetas casi maduras',()=>{
   const cards=[{id:'a',phase:'review',nominalInterval:10,dueKind:'calendar',dueDay:'2027-01-18',lastAnsweredAt:at('2027-01-08')},{id:'b',phase:'review',nominalInterval:10,dueKind:'calendar',dueDay:'2027-01-25',lastAnsweredAt:at('2027-01-15')}];
   assert.deepEqual(safeAdvanceCandidates(cards,'2027-01-17',{timezone:tz}).map(c=>c.id),['a']);
-  assert.ok(typicalDayLoad(cards,'2027-01-17',week)>0);
 });
 
 // ===== Tope en días de estudio, nunca en descanso, nunca más tarde del tope =====
