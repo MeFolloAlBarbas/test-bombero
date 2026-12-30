@@ -106,11 +106,15 @@
   const esOpen = k => k >= PRIMER_OPEN && sabadoOpen(k) === k;
   const proximoOpen = k => { if (k < PRIMER_OPEN) return PRIMER_OPEN; const s = sabadoOpen(k); return s >= k ? s : sabadoOpen(keyOf(parse(k.slice(0, 8) + '01') + 32 * 864e5)); };
 
+  // El viernes de antes del Open no hay preguntas del día (Pedro, 30/12/2026): se descansa como en domingo. La Comunidad de Madrid, sin Open, sí las tiene.
+  const vispera = k => esOpen(keyOf(parse(k) + 864e5));
+  const descanso = k => dow(k) === 0 || vispera(k);
+
   root.Dia = {
     HORAS, HX, horas, abre, etiquetaHora, indiceHora, idDeHora,
     puntos, sinSolucion, resultado, responder, codigo,
     clasesDia, netasDia, aciertosDia, diaHecho, diaPerfecto,
     parse, keyOf, dow, lunes, diasSemana, racha,
-    OPEN, PRIMER_OPEN, VOTO_FIN, sabadoOpen, esOpen, proximoOpen,
+    OPEN, PRIMER_OPEN, VOTO_FIN, sabadoOpen, esOpen, proximoOpen, vispera, descanso,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

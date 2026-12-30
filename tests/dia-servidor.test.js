@@ -190,3 +190,7 @@ test('/fotos: cada uno guarda la suya, se piden las de quien haga falta y no cab
   for(const f of ['data:image/svg+xml;base64,AAAA','https://malo/x.png','data:image/png;base64,A) url(x',F+'A'.repeat(3000)])assert.equal(await p(1,{f}),400);
   assert.equal(await p(2,{f:''},'p1'),403,'con el perfil de otro');assert.equal(await p(2,{de:'p1',f:''}),403,'solo el administrador quita la de otro');assert.equal(await p(2,{de:'p1',f:F}),403);
   assert.equal(await p(2,{pids:Array(201).fill('x')}),400);assert.deepEqual(await p(1,{f:''}),{ok:true});assert.deepEqual(await p(2,{pids:['p1']}),{fotos:{p1:''}},'quitada, no «no se sabe»: la de antes no vuelve');});
+
+test('víspera del Open: sin tirada ni preguntas para todos, pero quien es nuevo tiene las suyas',async()=>{
+  const {BIENVENIDA:B}=await import('../servidor/src/dia.js'),suelta=async ahora=>(await srv.fetch(new Request('https://x/dia/invitado'),env,{},()=>ahora)).json();
+  const V=Date.UTC(2027,0,29,11);await pide(1,'/tirada',{},{ahora:V,est:403});const v=await suelta(V);assert.equal(v.nuevo.dia,'2027-01-29');assert.equal(v.nuevo.ids[0],B[0]);});
