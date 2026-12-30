@@ -522,7 +522,6 @@ await parte(1);
 await paso('sin conexión se abre, se estudia y no se pierde nada',async()=>{const d=await Dispositivo.abre('sin red',{width:390,height:844},{sinRed:true}),{g}=d;assert.equal(await d.entra('4444','Carla Prueba'),'');await d.monkey();await d.importa();await g.evaluate(()=>navigator.serviceWorker.ready.then(()=>{}));await g.waitForTimeout(1500);
   d.red=false;await g.reload();assert.ok(d.cortadas>5,'la recarga no ha pedido nada a la red');await g.waitForTimeout(2500);await d.limpia();await d.monkey();await g.waitForSelector('.mk-deck-row');await d.cierraHojas();await d.estudia();for(const n of ['good','again'])await d.responde(n);const antes=await d.datos();assert.equal(antes.respuestas,2);
   d.red=true;await g.reload();await g.waitForTimeout(2500);await d.limpia();await d.monkey();assert.deepEqual(await d.datos(),antes);sinErrores();await g.context().close();});
-await parte(6);
 await paso('sin conexión sale la web y no Privacidad; al volver la red conecta sola; cerrar sesión no pierde respuestas',async()=>{const d=await Dispositivo.abre('reconexión',{width:390,height:844},{hora:'2026-12-16T12:30:00+01:00',sinRed:true}),{g}=d,ops=()=>g.waitForSelector('#ops .op');
   const pulsa=t=>g.evaluate(t=>[...document.querySelectorAll('#app button')].find(b=>b.textContent.toLowerCase().includes(t)).click(),t);
   const respuestas=()=>Object.keys([...nube.D].find(([k,v])=>k.startsWith('perfiles/')&&v.nombre==='Dani Prueba')?.[1].estado.daily?.['2026-12-16']||{}).length;
