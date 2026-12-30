@@ -608,6 +608,23 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.16",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "Qué pasa del Alcalde a la Junta de Gobierno: completa (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 210
+   },
+   "añadidas": [],
+   "modificadas": [
+    "2718281828459111"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
