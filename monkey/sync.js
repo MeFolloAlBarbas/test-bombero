@@ -406,8 +406,12 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   // Con la pestaña oculta no se escucha (no se gastan lecturas en segundo plano); al volver se reengancha desde el último envío recibido.
   function pause(){unsub?.();unsub=null;pausado=true;}
   function resume(){pausado=false;if(stopped||!startedOk)return;if(nube)return mirar(0);if(unsub)return;listen();}
+  const OTRA=[3_000,12_000];let otra=null,veces=0;
   // Al volver a este dispositivo tras un rato: lo que se haya hecho en otro. Devuelve la espera, o null si no hace falta mirar.
-  function mirar(edad=PAUSA){if(stopped||!startedOk||!nube||Date.now()-lastRecv<edad)return trayendo;return traerNube().catch(e=>{console.warn('[Monkey] sincronización (nube):',e);onStatus('error',e);});}
-  function stop(){stopped=true;clearTimeout(timer);clearTimeout(retry);clearTimeout(limpieza);clearInterval(sondeo);unsub?.();unsub=null;}
+  function mirar(edad=PAUSA){if(stopped||!startedOk||!nube||Date.now()-lastRecv<edad)return trayendo;clearTimeout(otra);
+    return traerNube().then(()=>{veces=0;},e=>{console.warn('[Monkey] sincronización (nube):',e);onStatus('error',e);
+      // Al desbloquear el móvil la red puede tardar en volver: se insiste a los 3 y a los 12 s (30/12). Si no, había que esperar al sondeo o tocar la pantalla.
+      if(veces<OTRA.length)otra=setTimeout(()=>{if(!pausado)mirar(0);},OTRA[veces++]);else veces=0;});}
+  function stop(){stopped=true;clearTimeout(timer);clearTimeout(retry);clearTimeout(limpieza);clearTimeout(otra);clearInterval(sondeo);unsub?.();unsub=null;}
   return {start,flush,mirar,schedule:()=>schedule(),flushNow:()=>flush(true),stop,pause,resume,applyPending,compact,resync,recuperar,dejarAqui,completa,volverA,stats,forget};
 }

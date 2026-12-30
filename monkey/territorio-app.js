@@ -513,11 +513,12 @@ function elegirSiguiente(tarjetas,s,{ahora=Date.now(),nivel=0,comarca=null,limit
   const t=cola();if(t)return {tarjeta:t,tipo:'cola'};
   return {tarjeta:null,tipo:'limite'};
 }
-// Contador como el de Monkey (10/12): azul = nuevas que quedan hoy, rojo = falladas pendientes, verde = repasos que tocan.
+// Contador como el de Monkey (10/12): azul = nuevas que quedan hoy, rojo = falladas y repasos aún por afianzar, verde = repasos ya casi sabidos
+// (más del 70 % del plazo máximo, la misma regla que Monkey; Pedro, 30/12: «cómo pueden ser ya verdes si las empecé hace 2 días»).
 // «hechas» = tarjetas distintas respondidas hoy (para la barra de progreso).
 export function contador(tarjetas,s,{ahora=Date.now(),limite=NUEVAS_POR_DIA}={}){
   const hoy=localDayKey(ahora);let fallos=0,repasos=0;
-  for(const t of tarjetas){const c=s.cartas[t.id];if(!c)continue;if(enCola(c,ahora))fallos++;else if(c.dueAt<=ahora)repasos++}
+  for(const t of tarjetas){const c=s.cartas[t.id];if(!c)continue;if(enCola(c,ahora))fallos++;else if(c.dueAt<=ahora){if(casiMadura(c,16))repasos++;else fallos++}}
   const usadas=s.nuevas?.dia===hoy?s.nuevas.n:0,extra=s.nuevas?.dia===hoy?(Number(s.nuevas.extra)||0):0;
   const libres=tarjetas.filter(t=>!s.cartas[t.id]&&disponible(t,s)).length;
   const hechas=new Set();for(const e of s.log||[])if(localDayKey(e.t)===hoy)hechas.add(e.id);
@@ -1110,9 +1111,9 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
   const CAPA_TIPO={rio:'rio',emb:'rio',canal:'embalse',arr:'rio',sie:'sierra',pic:'sierra',via:'via',mun:'municipio',lag:'municipio',pue:'municipio',com:'comarca',par:'municipio',con:'parque'};
   const ponCapa=()=>{const t=ui.actual;el.dataset.capa=!t?'':/^(com|mun)-par:/.test(t.id)?ui.fase==='respuesta'?'parque':t.id.startsWith('com')?'comarca':'municipio':t.modo==='mapa'?t.capa:ui.paso?.elige&&ui.fase==='pregunta'?'nada':ui.paso?.et&&ui.fase==='pregunta'?ui.paso.capa||'municipio':ui.paso&&ui.fase==='pregunta'?capaDe(ui.paso.ids[Math.min(ui.paso.i,ui.paso.ids.length-1)]):t.id.startsWith('mun-via')?'via':CAPA_TIPO[t.id.split(/[-:]/)[0]]||''};
   function pintarSub(){
-    const c=contador(tarjetas,S,{limite:limiteNuevas()}),cur=ui.modo==='practicar'&&ui.actual?({nueva:'new',cola:'learning',repaso:'review'})[ui.tipo]:'';
-    el.querySelector('#terrSub').innerHTML=[['new',c.nuevas,'nuevas'],['learning',c.fallos,'falladas'],['review',c.repasos,'repasos']].map(([k,n,t])=>`<span class="${k}${cur===k?' cur':''}" title="${n} ${t}">${n}</span>`).join('');
-    el.querySelector('#terrSub').dataset.tip=`${c.nuevas} nuevas · ${c.fallos} falladas · ${c.repasos} repasos`;
+    const c=contador(tarjetas,S,{limite:limiteNuevas()}),cur=ui.modo==='practicar'&&ui.actual?({nueva:'new',cola:'learning',repaso:casiMadura(S.cartas[ui.actual.id],16)?'review':'learning'})[ui.tipo]:'';
+    el.querySelector('#terrSub').innerHTML=[['new',c.nuevas,'nuevas'],['learning',c.fallos,'por afianzar'],['review',c.repasos,'casi sabidas']].map(([k,n,t])=>`<span class="${k}${cur===k?' cur':''}" title="${n} ${t}">${n}</span>`).join('');
+    el.querySelector('#terrSub').dataset.tip=`${c.nuevas} nuevas · ${c.fallos} por afianzar · ${c.repasos} casi sabidas`;
     const tot=c.hechas+c.nuevas+c.fallos+c.repasos;el.querySelector('#terrProg i').style.width=(tot?Math.round(c.hechas/tot*100):0)+'%';
   }
   // ---------- bloques de respuesta (listas, recorridos, tablas, reglas) ----------
@@ -1273,7 +1274,7 @@ function iniciar(el,pkg,{usuario='',volver=null,nube=null,esperarNube=null,drive
       encuadrar(()=>{const caja=cajaDe(ids),v=destino();if(caja&&tj.modo!=='mapa'){if(!ui.vbAntes)ui.vbAntes=v0;encajarCon(caja,ids,.3)}else if(caja&&(caja.w<v.w*.06&&caja.h<v.h*.06||caja.x<v.x||caja.y<v.y||caja.x+caja.w>v.x+v.w||caja.y+caja.h>v.y+v.h)){if(!ui.vbAntes)ui.vbAntes=v0;encajar(caja,1)}});
     }
     pon(`${ui.leccion||ui.tipo!=='repaso'?lineaRuta(ui.leccion||lecciones.find(l=>l.tarjetas.includes(tj.id))):''}
-      <h3 class="terr-q"><span class="terr-tag terr-tag-${ui.tipo==='nueva'?'nueva':ui.tipo==='cola'?'fallo':'rep'}" title="${ui.tipo==='nueva'?'Nueva':ui.tipo==='cola'?'Fallada':'Repaso'}"><span class="sr">${ui.tipo==='nueva'?'Nueva.':ui.tipo==='cola'?'Fallada.':'Repaso.'}</span></span>${esc(tj.pregunta.replace(' Púlsalo en el mapa.','')).replace(/\b(?:A|N|R|AP|CM|TO)-\d+/g,'<span class="terr-nb">$&</span>')}</h3>${tj.contexto?`<p class="terr-ctx">${esc(tj.contexto[0].toUpperCase()+tj.contexto.slice(1))}.</p>`:''}`,
+      <h3 class="terr-q"><span class="terr-tag terr-tag-${ui.tipo==='nueva'?'nueva':ui.tipo==='cola'||!casiMadura(S.cartas[tj.id],16)?'fallo':'rep'}" title="${ui.tipo==='nueva'?'Nueva':ui.tipo==='cola'?'Fallada':'Repaso'}"><span class="sr">${ui.tipo==='nueva'?'Nueva.':ui.tipo==='cola'?'Fallada.':'Repaso.'}</span></span>${esc(tj.pregunta.replace(' Púlsalo en el mapa.','')).replace(/\b(?:A|N|R|AP|CM|TO)-\d+/g,'<span class="terr-nb">$&</span>')}</h3>${tj.contexto?`<p class="terr-ctx">${esc(tj.contexto[0].toUpperCase()+tj.contexto.slice(1))}.</p>`:''}`,
       `<div class="terr-card" data-modo="${tj.modo}">${cuerpo}</div>`);
     enlazarRuta();
     if(previo){const vuelta=ui.vbAntes||{...destino()};pasear(recorridoDe(tj).ids,{ent:tj.ent,fin:()=>{ui.previo=false;ui.vbAntes=vuelta;pintarTarjeta()}});side.querySelector('#terrAnda').onclick=()=>andar(1);return}

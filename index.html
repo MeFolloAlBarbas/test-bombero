@@ -1084,7 +1084,7 @@ header .tabs a[href="#perfil"]:has(.aro)::before,header .tabs a[href="#perfil"][
 .start>p{font:400 22px/1.3 var(--bt);letter-spacing:-.01em}.start>p b{font-weight:600}
 .start .go.go2{width:min(100%,300px);min-height:52px;padding:0 28px;border-radius:26px;font:500 18px var(--bt);letter-spacing:0;text-transform:none;background:var(--nvac);box-shadow:none}.start .go.go2:hover{transform:none;box-shadow:none;filter:brightness(1.08)}.start .go.go2::before,.start .go.go2::after{display:none}
 /* (20/12) Preguntas, respuestas y explicaciones no se pueden seleccionar ni copiar. En Monkey, las tarjetas de los mazos de Pedro tampoco (.mk-sc; dentro de la tarjeta lo hace sinCopia en monkey/main.js); las propias, los campos y los códigos sí. */
-#app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#app .monkey-app,#app :is(input,textarea,[contenteditable],code){-webkit-user-select:text;user-select:text}#app .monkey-app .mk-sc,#app .monkey-app .mk-sc *{-webkit-user-select:none;user-select:none}
+#app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#app .monkey-app,#app :is(input,textarea,[contenteditable],code){-webkit-user-select:text;user-select:text}#app .monkey-app :is(.mk-larga,.mk-mosaico),#app .monkey-app .mk-sc,#app .monkey-app .mk-sc *{-webkit-user-select:none;user-select:none}
 /* ===== Movimiento (22/12) ===== Todo cambia transform u opacity, dura menos de 0,35 s y se apaga con «reducir movimiento». */
 header .tabs a[aria-current]::after{content:"";position:absolute;z-index:-1;margin:0;transform:none;border-radius:16px;background:var(--nvacb)}header .tabs a{position:relative}
 @media(max-width:999px){header .tabs a[aria-current]::after{width:58px;height:32px;left:calc(50% - 29px);top:calc(50% - 27px)}.con-test header .in>a[href="#perfil"]::after{content:none}}
@@ -1282,7 +1282,7 @@ function save(){
 function flushCloud(){if(!cloudT)return;clearTimeout(cloudT);cloudT=null;saving=saving.then(()=>CUENTA.guardar()).catch(()=>{syncNote='No se ha podido guardar en tu cuenta; queda guardado en este navegador.'})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flushCloud();pushRank.flush()}});addEventListener('pagehide',()=>{flushCloud();pushRank.flush()});addEventListener('hashchange',()=>{if(!run)flushCloud();if(location.hash==='#ranking')pushRank.flush()});
 // Fusión del progreso entre dispositivos: reglas en progreso.js (probadas en tests/progreso.test.js).
-function merge(r){if(!r)return;Object.assign(S,Progreso.fusionar(S,r))}
+function merge(r){if(!r)return;const m=JSON.stringify(S.msj);Object.assign(S,Progreso.fusionar(S,r));if(JSON.stringify(S.msj)!==m)CHARLA?.avisa()}
 // Soluciones de la pregunta del día: cuáles faltan, cuándo se piden y qué se corrige al llegar, en soluciones.js (tests/soluciones.test.js).
 const SOLUCIONES=Soluciones.crear({banco:{resolver:m=>BANCO.resolver(m),anadir:b=>BANCO.anadir(b),estado:()=>BANCO.estado()},pregunta:id=>byId(id),progreso:()=>S,persona:()=>PID,hoy:()=>madrid().key,
   caja:{leer:()=>localStorage.getItem('bm-sol'),guardar:t=>{try{localStorage.setItem('bm-sol',t)}catch(e){}}},marca:{leer:()=>lsGet('mias'),guardar:t=>lsSet('mias',t)},api:r=>diaApi(r),guardar:()=>save(),avisar:()=>alResolver(),nuevo:d=>ponNuevo(d)});
@@ -2504,12 +2504,12 @@ function monkeyVer(){
 const RKC='bm-rk-copia';
 // Mensajes entre participantes: charla.js se carga al conectar; sin sus reglas publicadas, el ranking se queda como siempre.
 let CHARLA=null;
-async function ponCharla(){if(CHARLA||!PID)return;try{const m=await import('./charla.js?v='+APPV);if(CHARLA)return;CHARLA=m.crear({nube:()=>FS,pid:PID,leer:lsGet,guardar:lsSet,aviso,cambia:()=>{if(location.hash==='#ranking'&&RK.docs.length)drawRanking();else if(RKB.d&&location.hash==='#bcm/ranking')RKB.pinta?.()},kit:()=>import('./quikchat.js?v='+APPV)})}catch(e){}}
+async function ponCharla(){if(CHARLA||!PID)return;try{const m=await import('./charla.js?v='+APPV);if(CHARLA)return;CHARLA=m.crear({nube:()=>FS,pid:PID,leer:lsGet,guardar:lsSet,visto:{leer:o=>Math.max(+lsGet('msj-'+o)||0,S.msj?.[o]||0)/* «msj-»: lo leído antes del 30/12, solo en este navegador */,guardar:(o,t)=>{if((S.msj?.[o]||0)<t){S.msj={...S.msj,[o]:t};save()}}},aviso,cambia:()=>{if(location.hash==='#ranking'&&RK.docs.length)drawRanking();else if(RKB.d&&location.hash==='#bcm/ranking')RKB.pinta?.()},kit:()=>import('./quikchat.js?v='+APPV)})}catch(e){}}
 let RK={unsub:null,docs:(()=>{try{const c=JSON.parse(localStorage.getItem(RKC)||'null');return c&&Array.isArray(c.L)?c.L.map(d=>Ranking.fila(d.id,{nombre:d.n,weeks:d.w,f:d.f,c:d.c})):[]}catch(e){return []}})(),sel:null};
 function guardarCopiaRanking(L){try{localStorage.setItem(RKC,JSON.stringify({t:Date.now(),L}))}catch(e){}}
 function stopRanking(){if(RK.unsub){RK.unsub();RK.unsub=null}}
 function ranking(sel){
-  run=null;homeBtn.hidden=true;window.scrollTo(0,0);
+  run=null;homeBtn.hidden=true;if(!RK.vista)window.scrollTo(0,0);
   if(sel!==undefined)RK.sel=sel;
   pushRank.flush();
   const localNow=()=>!!(PID&&NAME&&BANK.length&&(weeks()[monday(madrid().key)]||{}).resp);
@@ -3368,7 +3368,7 @@ function drawRanking(){
     el.addEventListener('contextmenu',e=>e.preventDefault())});
   const wk=document.getElementById('wk');if(wk)wk.onchange=()=>{RK.sel=wk.value;drawRanking()};
   // Al abrir el ranking, si tu fila no se ve, se desplaza para dejarte en el centro (solo la primera vez en cada visita; Pedro, 16/12: esto se queda, las filas sin animación)
-  if(!RK.vista){const y=app.querySelector('.rkf .r.yo');if(y){RK.vista=1;const b=y.getBoundingClientRect();if(b.bottom>innerHeight-20||b.top<0)setTimeout(()=>y.scrollIntoView({block:'center',behavior:'smooth'}),350)}}
+  if(!RK.vista){const y=app.querySelector('.rkf .r.yo');if(y){RK.vista=1;const b=y.getBoundingClientRect();if(b.bottom>innerHeight-20||b.top<0)setTimeout(()=>app.querySelector('.rkf .r.yo')?.scrollIntoView({block:'center',behavior:'smooth'}),350)/* se busca otra vez: al llegar los datos o las fotos la fila es otra (30/12) */}}
 }
 
 // Opciones descartadas: solo en memoria, para que sigan tachadas si la pantalla se vuelve a pintar.
