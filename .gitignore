@@ -18,3 +18,5 @@ temario/mazos/ids/
 # Los mazos cifrados viven en el repo privado (test-bombero-datos, mazos/)
 temario/mazos/*.enc
 .datos/
+# Páginas de test por tema: las hace GitHub al publicar (scripts/paginas-test.mjs)
+/test/
