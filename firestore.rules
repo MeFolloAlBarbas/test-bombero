@@ -173,7 +173,7 @@ service cloud.firestore {
     // Ranking agregado: un único documento con la fila de cada uno (p.<pid>).
     // Lo lee quien tiene perfil; cada persona solo puede cambiar o borrar su propia fila. El administrador, todo.
     function filaOk(m){ return !(miPid() in m) || (m[miPid()].nombre is string && m[miPid()].nombre.size() <= 30 && m[miPid()].keys().hasOnly(['nombre','weeks','f','c'])
-      && m[miPid()].get('f','').size() <= 6000   // f: marca de su última foto, que está en el servidor
+      && m[miPid()].get('f','').size() <= 6000   // f: miniatura de la foto (rk/fotos)
       && m[miPid()].get('c','') is string && m[miPid()].get('c','').size() <= 20); }  // c: carta de prestigio puesta, «carta.aciertos.racha»
     match /rk/{d} {
       // Solo quien tiene perfil (26/12): lleva nombres. rk/publico, sin nombres ni resultados, lo lee el servidor.
