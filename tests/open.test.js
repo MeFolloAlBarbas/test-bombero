@@ -97,9 +97,9 @@ test('ranking: 30 sin entregar se corrigen en una sola petición, con menos de 5
 
 test('la que está mal a propósito: lista propia, se señala una vez al terminar y hasta las 21:00, no cuenta y entra la 91',async()=>{
   const f='2027-05-29',A=(h,m=0)=>Date.UTC(2027,4,29,h-2,m),mete=sq.prepare('INSERT INTO open_preguntas VALUES (?,?,?)');
-  for(let n=1;n<=95;n++)mete.run(f,n,JSON.stringify({id:2027052900+n,t:'I.1',q:'Propia '+n,o:['a','b','c'],c:0,f:'F'}));mete.run(f,0,JSON.stringify({i:25,porque:'SECRETO'}));
+  for(let n=1;n<=95;n++)mete.run(f,n,JSON.stringify({id:2027052900+n,t:'I.1',q:'Propia '+n,o:['a','b','c'],c:0,f:'F',...(n>85&&n<91&&{escena:'Aviso'})}));mete.run(f,0,JSON.stringify({i:25,porque:'SECRETO'}));
   const callado=x=>{assert.doesNotMatch(JSON.stringify(x),/SECRETO|"i":25|anulad/);return x};
-  assert.equal(callado(await pide(1,'',null,A(9))).impugnable,true);const e=callado(await pide(1,'/empezar',{},A(10)));assert.deepEqual([e.preguntas.length,e.preguntas[25].q],[95,'Propia 26']);assert.deepEqual(Object.keys(e.preguntas[25]).sort(),['id','o','q','t']);
+  assert.equal(callado(await pide(1,'',null,A(9))).impugnable,true);const e=callado(await pide(1,'/empezar',{},A(10)));assert.deepEqual([e.preguntas.length,e.preguntas[25].q],[95,'Propia 26']);assert.equal(e.preguntas.filter(q=>q.escena==='Aviso').length,5,'el aviso común viaja con sus cinco');assert.deepEqual(Object.keys(e.preguntas[25]).sort(),['id','o','q','t']);
   await pide(1,'/senalar',{i:25,por:''},A(10,5),409);await pide(1,'/senalar',null,A(10,5),409);await pide(9,'/senalar',{i:25,por:''},A(10,5),404);
   // N1 falla la 26 y acierta el resto; N2 acierta la 26 y falla la 91, que entra en su lugar.
   const a=Array(95).fill(0).with(25,1);callado(await pide(1,'/guardar',{a,entregar:true},A(11)));assert.equal((await pide(1,'',null,A(11))).intento.senalada,null);
