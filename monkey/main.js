@@ -16,7 +16,7 @@ import {datos as datosLarga,monta as montaLarga,tecla as teclaLarga,olvida as ol
 import {motor,estudioCss,EDITA_CSS} from './estudio.js?v=1';
 import {countPending,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates} from './planner.js?v=1';
 import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1';
-import {prepararReparto,metaJulio,previsionCarga} from './reparto.js?v=1';
+import {prepararReparto,metaJulio,previsionCarga,fallosReales} from './reparto.js?v=1';
 import {ola,lector} from './ola.js?v=1';
 import {parseSearch,searchCards,parecidas,prepararTexto,normalizeSearch} from './search.js?v=1';
 import {analyzeAnkiFile,stageAndActivateImport,recoverInterruptedImports,mediaIdentity,replaceFields,mapMediaRefs} from './anki-import.js?v=1';
@@ -591,7 +591,7 @@ function comoVasHTML(now){const desde=now-30*DAY_MS,mazoDe=new Map(),porId=new M
   const acc=new Map();for(const r of cache.reviews||[]){if(!(Number(r.answeredAt)>=desde)||r.fromPhase==='new')continue;const id=mazoDe.get(r.cardId);if(!id)continue;const a=acc.get(id)||[0,0];a[0]++;if(r.grade!=='again')a[1]++;acc.set(id,a);}
   const filas=[...acc].map(([id,[n,ok]])=>({nombre:nombreMazo(porId.get(id))||'Mazo',n,p:Math.round(ok/n*100)})).sort((a,b)=>(a.n<20)-(b.n<20)||a.p-b.p);
   if(!filas.length)return '';
-  return `<section class="mk-stat-section mk-comovas"><h3>Aciertos por mazo, en 30 días</h3><ul>${filas.map(x=>{const t=x.n<20?'poco':x.p>=90?'bien':x.p>=80?'medio':'flojo';return `<li class="${t}"><span class="mk-cv-n">${esc(x.nombre)}</span><i class="mk-cv-bar"><b style="width:${x.n<20?0:x.p}%"></b></i><strong>${x.n<20?'—':x.p+' %'}</strong></li>`;}).join('')}</ul></section>`;}
+  return `<section class="mk-stat-section mk-comovas"><h3>Aciertos por mazo, en 30 días</h3><ul>${filas.map(x=>{const t=x.n<20?'poco':x.p>=90?'bien':x.p>=80?'medio':'flojo';return `<li class="${t}"><span class="mk-cv-n">${esc(sinAlfa(x.nombre))}</span><i class="mk-cv-bar"><b style="width:${x.n<20?0:x.p}%"></b></i><strong>${x.n<20?'—':x.p+' %'}</strong></li>`;}).join('')}</ul></section>`;}
 // «Cómo vas» (22/12): solo lo que dice algo a quien estudia. Fuera el dominio, R/H, regularidad, carga teórica y las distribuciones.
 function statisticsHTML(){
   const now=Date.now(),timezone=cache.settings.timezone||'Europe/Madrid',today=localDayKey(now,timezone),eligible=cache.cards.filter(c=>!c.deletedAt&&!c.suspended&&!c.orphan&&!c.conflict),mil=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'});
@@ -1130,9 +1130,7 @@ async function openMnemo(){if(!root)return;$('.mk-sheet-wrap',root)?.remove();
 // guarda lo que no es un número: {fuera: mazos que no se estudian, modo: 'vez'|'seguido', orden}. La fecha final no se guarda: sale de
 // las nuevas, y si un día no se estudia, se retrasa (Pedro, 17/12). Los mazos que se importan después entran solos.
 // Fallos reales de los últimos 30 días (si hay bastantes respuestas); si no, valores típicos.
-function failRates(){const since=Date.now()-30*DAY_MS,acc={new:[0,0],review:[0,0]};
-  for(const r of cache.reviews||[]){if(!(r.answeredAt>=since))continue;const k=r.fromPhase==='new'?'new':'review';/* v13: ya no hay escalera aparte */acc[k][0]++;if(r.grade==='again')acc[k][1]++;}
-  const pick=(k,def)=>acc[k][0]>=150?Math.min(.6,Math.max(.01,acc[k][1]/acc[k][0])):def;return {new:pick('new',.3),learning:.1,review:pick('review',.06)};}
+const failRates=()=>fallosReales(cache.reviews,{desde:Date.now()-30*DAY_MS,timezone:cache.settings.timezone});
 const ayer=()=>keyFromDayNumber(dayNumber(todayKey())-1);
 const esNueva=(c,t=todayKey())=>c.phase==='new'&&!c.conflict&&!!classifyCard(c,t);
 // Nuevas al día para tener «quedan» empezadas en esa fecha.
@@ -1200,7 +1198,7 @@ async function abrirPlan(sitio=null){await historial;if(sitio&&!sitio.isConnecte
     <div class="mk-cfg-row"><span class="l"><b>Techo al día</b><small>Si tocan más, esperan las que mejor te sabes</small></span>${paso('techo','Techo')}</div>
     ${mazos.length>1?`<details class="mk-plan-mazos"><summary class="mk-cfg-row"><b>Mazos</b><span data-v="mazos"></span></summary>
       <div class="mk-cfg-seg" role="group">${[['vez','Pocos a la vez'],['seguido','Uno detrás de otro']].map(([k,t])=>`<button type="button" data-modo="${k}">${t}</button>`).join('')}</div>
-      ${mazos.map(m=>`<button type="button" class="mk-plan-mazo" role="switch" data-mazo="${esc(m.id)}"><span>${esc(m.nombre)}</span><small>${fmt(m.nuevas+(conExtension(m)?m.ext.nuevas:0))}</small><i aria-hidden="true"></i></button>`).join('')}</details>`:''}
+      ${mazos.map(m=>`<button type="button" class="mk-plan-mazo" role="switch" data-mazo="${esc(m.id)}"><span>${esc(sinAlfa(m.nombre))}</span><small>${fmt(m.nuevas+(conExtension(m)?m.ext.nuevas:0))}</small><i aria-hidden="true"></i></button>`).join('')}</details>`:''}
     <div class="mk-rep-actions">${sitio?'':'<button type="button" class="quiet" data-r="cancel">Cancelar</button>'}<button type="button" class="primary" data-r="apply" disabled>Guardar</button></div></div>`;
   const q=x=>w.querySelector(x),val=(k,t)=>{const o=q(`[data-v="${k}"]`);if(o)o.textContent=t;},barra=q('.mk-rep-barra'),cal=q('.mk-plan-dia input'),err=q('.mk-rep-err'),apply=q('[data-r=apply]');
   const mandos=()=>{v.n=Math.min(v.n,topeNuevas());barra.max=Math.max(Number(barra.max)||0,200,v.n);barra.value=v.n;val('n',fmt(v.n));val('tope',`${v.tope} días`);val('techo',v.techo?fmt(v.techo):'Sin techo');
