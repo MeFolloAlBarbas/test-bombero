@@ -19,8 +19,8 @@ export function postura(caras,img,c){const L=lee(img).filter(g=>!recto(g)).slice
     let v=0;for(let j=0;j<3;j++){const k=F.findIndex(x=>punto(gira(x.n),VISTA[j].n)>.99);if(caras[k].dentro!==L[j][6]){v=-1;break;}const u=gira(F[k].ux),h=Math.hypot(L[j][0],L[j][1]),q=Math.hypot(u[0],u[1]);v+=Math.hypot(u[0]/q-L[j][0]/h,u[1]/q-L[j][1]/h)<.05;}
     if(v>top){top=v;mejor=M;}}
   return mejor;}
-const por=(A,B)=>A.map(r=>[0,1,2].map(k=>r[0]*B[0][k]+r[1]*B[1][k]+r[2]*B[2][k])),YO=[[1,0,0],[0,1,0],[0,0,1]];
-const eje=([x,y,z],a)=>{const c=Math.cos(a),s=Math.sin(a),t=1-c;return [[t*x*x+c,t*x*y-s*z,t*x*z+s*y],[t*x*y+s*z,t*y*y+c,t*y*z-s*x],[t*x*z-s*y,t*y*z+s*x,t*z*z+c]];};
+export const por=(A,B)=>A.map(r=>[0,1,2].map(k=>r[0]*B[0][k]+r[1]*B[1][k]+r[2]*B[2][k])),YO=[[1,0,0],[0,1,0],[0,0,1]];
+export const eje=([x,y,z],a)=>{const c=Math.cos(a),s=Math.sin(a),t=1-c;return [[t*x*x+c,t*x*y-s*z,t*x*z+s*y],[t*x*y+s*z,t*y*y+c,t*y*z-s*x],[t*x*z-s*y,t*y*z+s*x,t*z*z+c]];};
 // De no girar a M, a mitad de camino k: el mismo eje, con menos ángulo.
 export function parte(M,k){const a=Math.acos(Math.max(-1,Math.min(1,(M[0][0]+M[1][1]+M[2][2]-1)/2)));if(a<1e-6)return YO;let v=[M[2][1]-M[1][2],M[0][2]-M[2][0],M[1][0]-M[0][1]],l=Math.hypot(...v);
   if(l<1e-6){const i=[0,1,2].reduce((x,j)=>M[j][j]>M[x][x]?j:x,0);v=[0,1,2].map(j=>M[i][j]+(i===j?1:0));l=Math.hypot(...v);}return eje(v.map(x=>x/l),a*k);}

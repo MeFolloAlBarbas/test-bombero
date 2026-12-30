@@ -169,10 +169,10 @@ export function crear(h){
   function pideEntrega(b,antes=()=>{}){b.onclick=()=>{const f=R.qs.length-contestadas(R);if(f&&!b.dataset.s){b.dataset.s=1;b.textContent=`${f===1?'Queda 1':'Quedan '+f} sin responder. ¿${acaba()}?`;b.classList.remove('sec');b.classList.add('ask');return}antes();entrega()}}
   // Psicotécnico: el dibujo a todo lo ancho; las opciones cortas, en una fila; y debajo, qué falla, la solución dibujada y el truco.
   const psiDib=q=>(q.intro?`<p class="ps-in">${esc(q.intro)}</p>`:'')+(q.img?`<div class="ps-f">${q.img}</div>`:''),psiFila=q=>PS&&q.o.every(o=>o.length<7)?' ps-4':'';
-  const psiExp=(q,a)=>`<div class="ps-x">${a!==null&&a!==q.c?`<p><b>${esc(q.o[a].replace(/\.$/,''))}:</b> ${esc(q.fallo[a])}</p>`:''}<p>${esc(q.porque)}</p><div class="ps-f"${q.t==='Cubos'?` data-cubo="${q.id}"`:''}>${q.sol}</div><p class="ps-p">${esc(q.pie)}</p></div>
+  const psiExp=(q,a)=>`<div class="ps-x">${a!==null&&a!==q.c?`<p><b>${esc(q.o[a].replace(/\.$/,''))}:</b> ${esc(q.fallo[a])}</p>`:''}<p>${esc(q.porque)}</p><div class="ps-f" data-mueve="${q.id}">${q.sol}</div><p class="ps-p">${esc(q.pie)}</p></div>
     <details class="ps-x ps-t" open><summary>Truco para ir más rápido</summary><ol>${TRUCO[q.psi].map((t,i)=>`<li>${t}${q.ej[i]?` <b>(${esc(q.ej[i])})</b>`:''}${t.endsWith('?')&&!q.ej[i]?'':'.'}</li>`).join('')}</ol></details>`;
-  // El cubo de la solución, en 3D. Si no llega o no se entiende el dibujo, se queda el plano.
-  const cubo3d=q=>{const c=q&&$(`[data-cubo="${q.id}"]`);if(c)import('./cubo3d.js?v=1').then(m=>{if(c.isConnected)m.monta(c,q)}).catch(()=>{})};
+  // La solución, en movimiento. Si no llega o no se entiende el dibujo, se queda el plano.
+  const mueve=q=>{const c=q&&$(`[data-mueve="${q.id}"]`);if(c)(q.t==='Cubos'?import('./cubo3d.js?v=1'):import('./psico-mueve.js?v=1')).then(m=>{if(c.isConnected)m.monta(c,q)}).catch(()=>{})};
   // Lo importante (Pedro, 25/12): las claves acertadas del tema de la pregunta o, sin tema, de toda la tanda. antes: lo que había sin la que se acaba de acertar.
   const gana=t=>R.qs.filter((q,i)=>q.cl&&R.a[i]===q.c&&(!t||q.t===t)).length;
   function avance(t,antes){const L=R.av?Object.entries(R.av).filter(([k])=>!t||k===t):[],n=L.reduce((s,x)=>s+x[1][1],0),v=L.reduce((s,x)=>s+x[1][0],0)+gana(t);
@@ -186,7 +186,7 @@ export function crear(h){
     <div class="tt-en"><p class="enun">${esc(q.q)}${h.nota(q)}</p>${pr?'':`<button type="button" class="tt-du" id="ttDu" aria-pressed="${R.dud.includes(i)}" aria-label="Dudosa">${FL}</button>`}</div>${PS?psiDib(q):h.img(q)}
     <div class="tt-op${psiFila(q)}" id="ttOp">${R.ord[i].map((o,k)=>{const c=`t${q.id}-${o}`,b=`<button type="button" class="op${ya?' rv'+(o===q.c?' okc':o===a?' koc':''):a===o?' sel':''}${!ya&&h.tachada(c)?' des':''}" data-o="${o}" ${ya?'disabled':`aria-pressed="${a===o}"`}><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}${ya&&o===a&&!PS?h.tuError(q,o):''}</span></button>`;return ya||PS?`<div class="opx">${b}</div>`:h.desc(c,q.o[o],b,L[k])}).join('')}</div>${ya?`${dificil(q,a)}<div id="ttEx">${PS?psiExp(q,a):h.explCorta(q,a)}</div>${avance(q.t,nueva&&q.cl&&a===q.c?R.av?.[q.t]?.[0]+gana(q.t)-1:undefined)}`:''}
     <div class="tt-rn${ult?' fin':''}"><button type="button" id="ttAn" aria-label="Anterior" ${i?'':'disabled'}>${IZ}<span>Anterior</span></button><button type="button" class="ma" id="ttMa">${MP}${pr?'Preguntas':`${hechas} de ${n}`}</button><button type="button" id="ttSi" class="sg${ult||a!==null?' si':''}" ${ult?'':'aria-label="Siguiente"'}>${ult?acaba():`<span>Siguiente</span>${DE}`}</button></div></div>
-    <aside class="tt-pl${quieta?' ya':''}" aria-label="Preguntas">${hoja()}${cuenta()}<button type="button" class="btn${ult||hechas===n?'':' sec'}" id="ttFin">${acaba()}</button></aside>`,'re'+(nueva?' nu':''));if(ya){votos(q,a);cubo3d(PS&&q)}
+    <aside class="tt-pl${quieta?' ya':''}" aria-label="Preguntas">${hoja()}${cuenta()}<button type="button" class="btn${ult||hechas===n?'':' sec'}" id="ttFin">${acaba()}</button></aside>`,'re'+(nueva?' nu':''));if(ya){votos(q,a);mueve(PS&&q)}
     scrollTo(0,quieta?y:0);
     $$('#ttOp .op').forEach(b=>b.onclick=()=>responde(+b.dataset.o));$$('.tt-hj button').forEach(b=>b.onclick=()=>ir(+b.dataset.i));pideEntrega($('#ttFin'));
     const d=$('#ttDu');if(d)d.onclick=()=>{Tanda.duda(R);pregunta(true);$('#ttDu').focus({preventScroll:true})};
@@ -226,7 +226,7 @@ export function crear(h){
       <div class="tt-rn"><button type="button" id="ttAn" aria-label="${mal?'Fallo anterior':'Anterior'}" ${vecina(-1)===undefined?'disabled':''}>${IZ}<span>Anterior</span></button><button type="button" class="ma" id="ttMa">${MP}Preguntas</button><button type="button" class="sg si" id="ttSi" aria-label="${mal?'Fallo siguiente':'Siguiente'}" ${vecina(1)===undefined?'disabled':''}><span>Siguiente</span>${DE}</button></div></div>
     <aside class="tt-pl" aria-label="Preguntas">${hoja()}</aside></div>
     <h3 class="tt-h">Por temas</h3><section class="tt-pn">${B.map(([g,a,b,t])=>`<details class="tt-rg" data-g="${g}" ${B.length===1||abiertos.includes(g)?'open':''}><summary>${fila(g,a,b)}${CH}</summary><ul>${t.map(y=>`<li>${fila(...y)}</li>`).join('')}</ul></details>`).join('')}</section>`);
-    votos(q,a);cubo3d(PS&&q);$('#ttAn').onclick=()=>salta(-1);$('#ttSi').onclick=()=>salta(1);$('#ttMa').onclick=mapa;$$('.tt-pl .tt-hj button').forEach(b=>b.onclick=()=>mira(+b.dataset.i));
+    votos(q,a);mueve(PS&&q);$('#ttAn').onclick=()=>salta(-1);$('#ttSi').onclick=()=>salta(1);$('#ttMa').onclick=mapa;$$('.tt-pl .tt-hj button').forEach(b=>b.onclick=()=>mira(+b.dataset.i));
     $('#ttVolver').onclick=()=>{ap=r.tipo;R=null;portada();scrollTo(0,0)};conPago()}
 
   const duCerrados=r=>r.cerrados?.length?`<p class="du-k" role="status"><b>${r.cerrados.length===1?'Has cerrado un fallo anterior':`Has cerrado ${r.cerrados.length} fallos anteriores`}</b>${r.cerrados.filter(Boolean).map(esc).join(' · ')}</p>`:'';
