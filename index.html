@@ -2275,7 +2275,7 @@ async function pintaDsp(){const el=document.getElementById('dsp'),m=RANKING.abie
   else{h+=dspFilasHtml(E.E,m)+(g?`<div class="dspres ${g.id===PID?'ok':'ko'}">${g.id===PID?'¡Has ganado el desempate!':esc(g.n)+' gana el desempate'}</div>`:`<div class="dspres wa">Esperando a que ${otros.length>1?'jueguen los demás':'juegue'}</div>`)}
   el.innerHTML=h+'</div>';const b=document.getElementById('bDsp');if(b)b.onclick=()=>go('desempate');ajustarHome()}
 // Las preguntas de la semana; para practicar, las de la última semana ya cerrada. Se piden antes de EMPEZAR: sin ellas no se gasta el intento.
-const dspTraer=prac=>apiFetch('/desempate'+(prac?'?practica=1':''),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('desempate '+r.status);return r.json()}).then(d=>d.preguntas);
+const dspTraer=prac=>servidorApi('/desempate'+(prac?'?practica=1':''),null,'').then(d=>d.preguntas);
 function dspSinPreguntas(otra){app.innerHTML='<p class="empty" role="alert">No se han podido cargar las preguntas.</p><div class="nav" style="justify-content:center"><button class="btn" id="g">Reintentar</button></div>';document.getElementById('g').onclick=otra}
 let DSPJ=null;
 function dspGuarda(){const j=DSPJ;if(!j||j.prac)return;S.des=S.des||{};Object.assign(S.des[j.m],{pts:j.pts,mejor:j.mejor,fallos:j.fallos,aciertos:j.aciertos});try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}

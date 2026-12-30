@@ -15,6 +15,7 @@ import { atenderDia, SOLUCION } from './dia.js'; // /dia: responder la pregunta 
 import { atenderCanal } from './canales.js'; // /canal: de dónde llega la gente nueva y hasta dónde sigue
 import { atenderInvitar } from './invitar.js'; // /invitar: el mes gratis a quien traiga a más gente
 import { atenderPago } from './pago.js'; // /pago: Stripe
+import { quien } from './persona.js';
 import { atenderWidget } from './widget.js'; // /widget: el widget de Android
 import '../../ranking.js'; // deja globalThis.Ranking: cuándo está abierto el desempate
 const Dia = globalThis.Dia;
@@ -90,6 +91,7 @@ export default {
       const a = madrid(reloj()), R = globalThis.Ranking.crear({ ahora: () => ({ key: a.fecha, hour: a.hora }) }), abierta = R.abierto();
       const practica = url.searchParams.has('practica');
       if (!practica && !abierta) return json(req, { preguntas: [] });
+      try { await quien(req, env, url.searchParams.get('yo'), reloj()); } catch (e) { return json(req, { error: e.estado ? e.message : 'No se ha podido comprobar tu sesión.' }, e.estado || 500); }   // solo con perfil
       const r = await env.DB.prepare(`SELECT j FROM desempate WHERE semana ${practica ? '<' : '<='} ?1 ORDER BY semana DESC LIMIT 1`).bind(abierta || R.actual()).all();
       return json(req, { preguntas: r.results.length ? JSON.parse(r.results[0].j) : [] });
     }
