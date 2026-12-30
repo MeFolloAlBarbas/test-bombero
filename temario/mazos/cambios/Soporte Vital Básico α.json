@@ -230,6 +230,27 @@
    ],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.8",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "Menos tarjetas y más completas (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 274
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1041464196438953",
+    "1420266520830219",
+    "2019494322227367",
+    "3110636933280636",
+    "3699672325824177"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
