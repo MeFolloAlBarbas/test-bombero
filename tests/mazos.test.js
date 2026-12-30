@@ -164,6 +164,10 @@ test('las imágenes llegan en paquetes: pocas peticiones, solo las que faltan, y
   const db=await openMonkeyDB('paq'),ver=async()=>mergeActiveRows(await getAll(db,'cards'),await getAll(db,'generationCards'),{activeGens:new Set((await getOne(db,'meta','activeGenerationIds')).value),store:'cards'});
   const A=api(2);await ponerseAlDia(db,A,[]);const mala=api(2,{async paquete(p){const b=await A.paquete(p);b[b.length-1]^=1;return b}});await assert.rejects(rellenar(db,mala,(await ver()).slice(0,20)),/incompleta/);assert.ok((await ver()).every(faltaTexto),'sin todas sus imágenes no hay texto');
   A.paquetes=0;await rellenar(db,A,await ver());assert.equal(A.paquetes,1);assert.equal((await getAll(db,'media')).length,5);assert.ok(!(await ver()).some(faltaTexto));
+  // Pedro, 29/12: una tarjeta salía en negro un momento y sin su imagen. Las imágenes se avisan antes de que la tarjeta tenga texto, aunque ya estuvieran guardadas o falle el mazo siguiente.
+  const con=(await ver()).filter(c=>/monkey-media:/.test(c.frontHtml+c.backHtml)).slice(0,2).map(c=>({...c,sinTexto:true})),otro={...con[0],id:'otro',collectionId:'f'.repeat(20)};let avisos=0;
+  await assert.rejects(rellenar(db,A,[...con,otro],null,L=>{avisos++;assert.ok(con.every(faltaTexto),'antes que el texto');assert.ok(L.length>0&&L.every(m=>m.id&&m.name));}));
+  assert.equal(avisos,1);assert.ok(!con.some(faltaTexto));
 });
 test('sin acceso, o tras 30 días sin conexión, los mazos se cierran; un fallo del servidor no los cierra',{skip:!hay&&'falta fake-indexeddb'},async()=>{
   const {openMonkeyDB}=await import('../monkey/storage.js'),{ponerseAlDia,cerrado}=await import('../monkey/plataforma.js'),db=await openMonkeyDB('cerrado'),di=acceso=>ponerseAlDia(db,{async mazos(){return {acceso,mazos:[]}}},[]);

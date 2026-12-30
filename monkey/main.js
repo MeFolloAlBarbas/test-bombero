@@ -823,7 +823,8 @@ const apiMazos={mazos:()=>window.MonkeyMazos(scopeAhora()==='bcm'?'?opo=bcm':'')
 let pausaHasta=0,pausaN=0;const enPausa=()=>Date.now()<pausaHasta,sinPausa=()=>{pausaHasta=pausaN=0;},pausa=()=>{pausaHasta=Date.now()+Math.min(60,2**pausaN++)*6e4;};
 if(typeof addEventListener==='function')addEventListener('online',sinPausa);
 const sePide=cards=>!!window.MonkeyMazos&&cards.length>0&&!enPausa();
-function trae(cards){const d=db;return rellenar(d,apiMazos,cards,new Map(cache.notes.map(n=>[n.id,n]))).then(r=>{sinPausa();if(d===db)cache.media.push(...r.fotos);empaquetarLuego();if(d===db)refrescaBusqueda();if(r.tope&&view==='study')toast(r.tope==='estudiar'?'Tienes muchas tarjetas nuevas sin estudiar. Cuando las estudies, llegarán más.':`Hoy ya has recibido ${TOPE_NUEVAS} tarjetas nuevas. Mañana, más.`);return r;},e=>{pausa();throw e;});}
+function trae(cards){const d=db,fotos=L=>{if(d!==db)return;const hay=new Set(cache.media.map(m=>m.id));cache.media.push(...L.filter(m=>!hay.has(m.id)));};
+  return rellenar(d,apiMazos,cards,new Map(cache.notes.map(n=>[n.id,n])),fotos).then(r=>{sinPausa();empaquetarLuego();if(d===db)refrescaBusqueda();if(r.tope&&view==='study')toast(r.tope==='estudiar'?'Tienes muchas tarjetas nuevas sin estudiar. Cuando las estudies, llegarán más.':`Hoy ya has recibido ${TOPE_NUEVAS} tarjetas nuevas. Mañana, más.`);return r;},e=>{pausa();throw e;});}
 // Un lote cada vez. Las próximas de la sesión van siempre delante de las de la reserva.
 let proximas=[];
 function pideTexto(cards){if(trayendo)return trayendo;const L=[...new Set([...proximas.filter(faltaTexto),...cards])].slice(0,60);if(!sePide(L))return null;return trayendo=trae(L).finally(()=>{trayendo=null;});}

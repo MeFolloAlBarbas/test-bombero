@@ -14,17 +14,17 @@ const trozos=(L,n)=>Array.from({length:Math.ceil(L.length/n)},(_,i)=>L.slice(i*n
 export const faltaTexto=c=>!!c&&c.sinTexto===true;
 
 // Pide el contenido de unas tarjetas, comprueba que es el oficial y guarda antes sus imágenes: si hay texto, hay imagen.
-async function traer(db,api,sk,ids,oficial){const out=new Map(),fotos=[];let tope=false;
+async function traer(db,api,sk,ids,oficial){const out=new Map(),fotos=new Map();let tope=false;
   for(const L of trozos(ids,TANDA)){const r=await api.tarjetas(sk,L);tope=tope||r.tope;
     for(const [id,c] of Object.entries(r.tarjetas)){const h=oficial.get(id);if(h&&await huella(c)!==h)throw new Error('Una tarjeta ha llegado incompleta. Se volverá a pedir.');}
-    const faltan=new Map();for(const m of new Map(Object.values(r.tarjetas).flatMap(c=>c.m||[]).map(m=>[m.id,m])).values())if(!await getOne(db,'media',m.id))faltan.set(m.s,[...(faltan.get(m.s)||[]),m]);
+    const faltan=new Map();for(const m of new Map(Object.values(r.tarjetas).flatMap(c=>c.m||[]).map(m=>[m.id,m])).values()){const ya=await getOne(db,'media',m.id);if(ya)fotos.set(m.id,ya);else faltan.set(m.s,[...(faltan.get(m.s)||[]),m]);}
     for(const p of r.paquetes||[]){const pide=p.l.flatMap((s,i)=>faltan.has(s)?[i]:[]);if(!pide.length)continue;const bytes=await api.paquete({...p,faltan:pide});let j=0;
       for(const i of pide){const s=p.l[i],L=faltan.get(s),foto=bytes.slice(j,j+=L[0].z);if(hex(await crypto.subtle.digest('SHA-256',foto))!==s)throw new Error('Una imagen ha llegado incompleta. Se volverá a pedir.');
-        for(const m of L){await putMedia(db,{id:m.id,name:m.n,mime:m.t,blob:new Blob([foto],{type:m.t}),sha256:s,collectionId:sk});fotos.push(await getOne(db,'media',m.id));}faltan.delete(s);}}
+        for(const m of L){await putMedia(db,{id:m.id,name:m.n,mime:m.t,blob:new Blob([foto],{type:m.t}),sha256:s,collectionId:sk});fotos.set(m.id,await getOne(db,'media',m.id));}faltan.delete(s);}}
     if(faltan.size)throw new Error('Faltan imágenes. Se volverán a pedir.');
     for(const [id,c] of Object.entries(r.tarjetas))out.set(id,c);
     if(r.tope)break;}
-  return {out,tope,fotos};}
+  return {out,tope,fotos:[...fotos.values()]};}
 
 const CLAVE='plataforma';
 export async function mazosPuestos(db){return (await getOne(db,'settings',CLAVE))?.value||{};}
@@ -100,17 +100,18 @@ export async function ponerseAlDia(db,api,tarjetas,{turno=f=>f(),paso=()=>{},sig
 export function mudadas(tarjetas,puestos){const buenas=new Map();for(const c of tarjetas)if(c.source==='anki'&&!c.deletedAt&&puestos.has(c.collectionId))buenas.set(c.sourceCardId,c);const out=new Map();
   for(const c of tarjetas){const a=c.deletedAt&&c.source==='anki'&&buenas.get(c.sourceCardId);if(a&&a.collectionId!==c.collectionId&&(c.monkeyReviewCount||0)>((out.get(a.id)?.de||a).monkeyReviewCount||0))out.set(a.id,{de:c,a});}
   return [...out.values()];}
-// Rellena el texto de unas tarjetas de la lista y lo deja también en las de memoria.
-export async function rellenar(db,api,tarjetas,notas){const por=new Map(),fotos=[];let tope=false,hechas=0;
+// Rellena el texto de unas tarjetas de la lista y lo deja también en las de memoria. `fotosListas` recibe las imágenes de cada mazo antes que su
+// texto: con texto, la tarjeta ya puede salir, y sin su imagen apuntada se quedaba en negro 1,2 s y sin dibujo (Pedro, 29/12).
+export async function rellenar(db,api,tarjetas,notas,fotosListas=()=>{}){const por=new Map();let tope=false,hechas=0;
   for(const c of tarjetas)if(faltaTexto(c)){if(!por.has(c.collectionId))por.set(c.collectionId,[]);por.get(c.collectionId).push(c);}
-  for(const [sk,L] of por){const r=await traer(db,api,sk,L.map(c=>c.sourceCardId),new Map());tope=tope||r.tope;fotos.push(...r.fotos);
+  for(const [sk,L] of por){const r=await traer(db,api,sk,L.map(c=>c.sourceCardId),new Map());tope=tope||r.tope;
     const gens=new Set((await getOne(db,'meta','activeGenerationIds'))?.value||[]),gen=(await getAll(db,'generationDecks')).find(d=>d.collectionId===sk&&gens.has(d.generation))?.generation;
     const tx=db.transaction(['generationCards','generationNotes','cards'],'readwrite'),pon=(st,key,t)=>{const s=tx.objectStore(st),q=s.get(key);q.onsuccess=()=>{const f=q.result;if(!f)return;Object.assign(f,t);delete f.sinTexto;s.put(f);};};
     const listo=new Promise((si,no)=>{tx.oncomplete=si;tx.onerror=tx.onabort=()=>no(tx.error||new Error('No se ha podido guardar.'));});
     for(const c of L){const n=r.out.get(c.sourceCardId);if(!n)continue;const t=Object.fromEntries(CONTENIDO.map(k=>[k,n[k]]));pon('generationCards',`${gen}:${c.id}`,t);pon('generationNotes',`${gen}:${c.noteId}`,{fields:t.fields});pon('cards',c.id,t);}
-    await listo;
+    await listo;fotosListas(r.fotos);
     for(const c of L){const n=r.out.get(c.sourceCardId);if(!n)continue;for(const k of CONTENIDO)c[k]=n[k];delete c.sinTexto;const no=notas?.get(c.noteId);if(no)no.fields=n.fields;hechas++;}}
-  return {hechas,tope,fotos};}
+  return {hechas,tope};}
 
 const SIN_HEREDAR=new Set(['movedDeckId','deletedAt','conflict','orphan','revision']);
 export const heredar=({de,a})=>({...a,...Object.fromEntries(CARD_PROGRESS_FIELDS.filter(k=>!SIN_HEREDAR.has(k)&&de[k]!==undefined).map(k=>[k,de[k]]))});
