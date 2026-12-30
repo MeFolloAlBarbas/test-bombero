@@ -2035,7 +2035,6 @@ function toledoTerritorio(){
 }
 function render(){
   if(seMuda())return;
-  if(NAME&&typeof cargarGlosario==='function')cargarGlosario();
   if(BLOQ){app.innerHTML='<div class="bloq"><h2>Acceso desactivado</h2><p>El administrador ha desactivado tu acceso a la web.</p></div>';document.querySelectorAll('nav,header nav,#tabs').forEach(n=>n.style.display='none');return}
   const h=location.hash.slice(1);
   syncOpoFromHash(h);
@@ -3206,7 +3205,7 @@ const RKB={d:null,pid:'',t:0,el:null,pinta:null};
 async function bcmRanking(){run=null;homeBtn.hidden=true;if(!RKB.el?.isConnected){window.scrollTo(0,0);RKB.vista=0}const yo=PIDT();if(RKB.pid!==yo){Object.assign(RKB,{d:null,pid:yo,t:0});try{const c=JSON.parse(lsGet('bcm-rk'));if(c.pid===yo)RKB.d=c.d}catch(e){}}
   if(RKB.d&&RKB.d.sem!==monday(madrid().key))RKB.d=null;   // la de la semana pasada no se enseña
   const aqui=()=>location.hash==='#bcm/ranking'&&RKB.pid===PIDT(),pinta=()=>{if(!aqui())return;const {sem,filas}=RKB.d,{corona,rayas}=RANKING.victorias(filas),F=new Map(filas.map(f=>[f.id,f])),x=id=>F.get(id)?.x||0;
-    tablaRk(RKB,{filas:RANKING.filas(filas,sem),docs:[...filas,...RK.docs],yo,corona,vacio:'Todavía nadie ha respondido esta semana.',carta:id=>F.get(id)?.c,nivel:id=>Cartas.nivel(x(id)).n,abre:(id,n)=>({p:F.get(id).c,id,n,da:cbDatos(x(id),rayas.get(id)||0)}),
+    tablaRk(RKB,{filas:RANKING.filas(filas,sem),docs:[...filas,...RK.docs],yo,corona,rayas,vacio:'Todavía nadie ha respondido esta semana.',carta:id=>F.get(id)?.c,nivel:id=>Cartas.nivel(x(id)).n,abre:(id,n)=>({p:F.get(id).c,id,n,da:cbDatos(x(id),rayas.get(id)||0)}),
       pie:'<p class="note" style="text-align:center;margin-top:16px">Cuenta lo que haces en Hoy y en Test. Repetir una pregunta que ya acertaste no suma hasta pasados 21 días.</p>'});RKB.el=app.firstElementChild};RKB.pinta=pinta;
   if(RKB.d)pinta();else app.innerHTML=esq('Cargando ranking…','rk');
   if(!FS?.bound){if(syncNote&&!RKB.d)falla('El ranking necesita conexión con la base de datos.');return}   // al terminar de conectar se vuelve a pintar esta pantalla
@@ -3214,16 +3213,16 @@ async function bcmRanking(){run=null;homeBtn.hidden=true;if(!RKB.el?.isConnected
   try{const d=await testApi('/ranking?opo=bcm');if(RKB.pid!==PIDT())return;RKB.d=d;RKB.t=Date.now();lsSet('bcm-rk',JSON.stringify({pid:RKB.pid,d}));bcmPon(RKB.d.filas.find(f=>f.id===PID)?.x);pinta();fotos().then(pinta)}catch(e){if(aqui()&&!RKB.d)falla(e.message)}
   function falla(t){noAbre(t,()=>FS?.bound?bcmRanking():location.reload())}}
 // La tabla del ranking, la misma en las dos oposiciones (31/12). Quien la pide pone los datos: filas (ya ordenadas), docs (para el nombre de quien ha escrito y no está en la
-// tabla), carta y nivel de cada uno y qué se abre al tocar su carta. Solo en el Ayuntamiento: corte (null, sin línea), rayas (semanas ganadas) y favoritos (mantener pulsada una
-// fila, y la foto en grande). st.vista: ya se bajó hasta tu fila en esta visita.
-function tablaRk(st,{filas,docs,yo,corona,rayas,favoritos,corte=null,vacio,carta,nivel,abre,cab='',pie=''}){
+// tabla), carta y nivel de cada uno, rayas (semanas ganadas) y qué se abre al tocar su carta. Mantener pulsada una fila la marca como favorita, y la foto se ve en grande al tocarla.
+// corte: solo en el Ayuntamiento (null, sin línea). st.vista: ya se bajó hasta tu fila en esta visita.
+function tablaRk(st,{filas,docs,yo,corona,rayas,corte=null,vacio,carta,nivel,abre,cab='',pie=''}){
   const cae=corte===null?-2:filas.findIndex(r=>!(r.neta>corte)),linea=`<div class="cut">CORTE · ${fmt(corte||0)}</div>`,msj=CHARLA?.activa()?CHARLA:null,en=new Set(filas.map(r=>r.id));
   // Quien te ha escrito puede no haber respondido esta semana: sale debajo de la tabla, para que el mensaje no se quede sin sitio.
   const fuera=msj?msj.otros().filter(id=>!en.has(id)).map(id=>({id,n:docs.find(d=>d.id===id)?.n||'Participante'})):[],nombre=new Map([...filas,...fuera].map(r=>[r.id,r.n]));
   const nm=r=>msj&&r.id!==yo?`<button type="button" class="nm ab" data-m="${esc(r.id)}" aria-expanded="false">${esc(r.n)}</button>${msj.bocadillo(r.id)}`:`<span class="nm">${esc(r.n)}</span>`;
   const html=`<div class="rkf"><h2 class="sr">Ranking semanal</h2>${cab}${filas.length?'<div class="hd"><span></span><span></span><span>NETAS</span><span>RESP.</span></div>':''}
   ${filas.map((r,i)=>{const k=carta(r.id),nv=nivel(r.id);
-    return `${i===cae?linea:''}<div class="r${i?'':' lead'}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===yo?' yo':''}${corona.has(r.id)?' crowned':''}${k?' kf':''}" data-k="${i}"${k?` style="${cartaFila(k)}"`:''}>${k?`<button type="button" class="kf-b" aria-label="Ver la carta de ${esc(r.n)}"></button>`:''}<span class="p"><b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n,favoritos)}${nv?`<b class="lv"><span class="sr">Nivel </span>${nv}</b>`:''}${nm(r)}${tallyMarks(rayas?.get(r.id)||0)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${vacio}</p>`}
+    return `${i===cae?linea:''}<div class="r${i?'':' lead'}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===yo?' yo':''}${corona.has(r.id)?' crowned':''}${k?' kf':''}" data-k="${i}"${k?` style="${cartaFila(k)}"`:''}>${k?`<button type="button" class="kf-b" aria-label="Ver la carta de ${esc(r.n)}"></button>`:''}<span class="p"><b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n,true)}${nv?`<b class="lv"><span class="sr">Nivel </span>${nv}</b>`:''}${nm(r)}${tallyMarks(rayas.get(r.id)||0)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${vacio}</p>`}
   ${filas.length&&cae===-1?linea:''}
   ${fuera.length?`<div class="fu">${fuera.map(r=>`<div class="r"><span></span><span class="n ncell"><span class="nl">${cara(r.id,r.n)}${nm(r)}</span></span></div>`).join('')}</div>`:''}</div>${pie}`;
   // Se pinta varias veces por visita (copia guardada, conexión y cada cambio): con lo mismo no se toca.
@@ -3231,10 +3230,10 @@ function tablaRk(st,{filas,docs,yo,corona,rayas,favoritos,corte=null,vacio,carta
   tablaRk.html=html;CHARLA?.guarda();app.innerHTML=html;
   app.querySelectorAll('.rkf .ab').forEach(b=>b.onclick=()=>CHARLA.abre(b.dataset.m,nombre.get(b.dataset.m)));
   app.querySelectorAll('.rkf .ab+.bo').forEach(bo=>bo.onclick=()=>bo.previousElementSibling.click());CHARLA?.coloca();   // el bocadillo abre y cierra como el nombre
-  const lee=()=>{try{return JSON.parse(lsGet('rkfav')||'[]')}catch(e){return []}},fav=favoritos?lee():[];
+  const lee=()=>{try{return JSON.parse(lsGet('rkfav')||'[]')}catch(e){return []}},fav=lee();
   app.querySelectorAll('.rkf .r[data-k]').forEach(el=>{const {id,n}=filas[+el.dataset.k],kb=el.querySelector('.kf-b');let larga=false;
     if(kb){kb.onpointerdown=()=>{cartaTrae(carta(id));cartaMotor().catch(()=>{})};kb.onclick=()=>{if(!larga)abreCarta(abre(id,n));larga=false}}
-    if(!favoritos)return;if(fav.includes(id))el.classList.add('fav');
+    if(fav.includes(id))el.classList.add('fav');
     let t=null,x0=0,y0=0;const off=()=>{clearTimeout(t);t=null};
     const foto=el.querySelector('button.cara');if(foto)foto.onclick=()=>{if(!larga)foto.setAttribute('aria-pressed',foto.getAttribute('aria-pressed')!=='true');larga=false};   // mantener pulsado sigue marcando favorito
     const ab=el.querySelector('.ab');if(ab)ab.onclick=()=>{if(!larga)CHARLA.abre(id,n);larga=false};
@@ -3258,7 +3257,7 @@ function drawRanking(){
   const rows=RANKING.filas(docs,m);
   const {corona,rayas}=RANKING.victorias(docs);
   const cde=d=>d.id===PID&&cartasHay()?miCarta():d.c,cartas=new Map(docs.map(d=>[d.id,Cartas.leer(cde(d))])),niveles=new Map(docs.map(d=>[d.id,Cartas.nivelDe(cde(d))]));
-  tablaRk(RK,{filas:rows,docs:RK.docs,yo:PID,corona,rayas,favoritos:true,corte:max?cut:null,vacio:live?'Todavía nadie ha respondido esta semana.':'Nadie respondió preguntas esa semana.',
+  tablaRk(RK,{filas:rows,docs:RK.docs,yo:PID,corona,rayas,corte:max?cut:null,vacio:live?'Todavía nadie ha respondido esta semana.':'Nadie respondió preguntas esa semana.',
     carta:id=>cartas.get(id)?.p,nivel:id=>niveles.get(id),abre:(id,n)=>({...cartas.get(id),id,n,v:rayas.get(id)||0}),
     cab:!RK_SOLO_ACTUAL&&weeksAll.length>1?`<select id="wk" aria-label="Semana" style="margin:0 0 14px">${weeksAll.map(w=>`<option value="${w}" ${w===m?'selected':''}>${w===cur?'Semana actual':'Semana del '+nice(w)}</option>`).join('')}</select>`:''});
   const wk=document.getElementById('wk');if(wk)wk.onchange=()=>{RK.sel=wk.value;drawRanking()};
