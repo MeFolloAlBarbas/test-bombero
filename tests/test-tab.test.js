@@ -176,6 +176,7 @@ test('ver en el temario: quien paga, en todas; quien no, en todas hasta el 1 de 
   assert.equal(await art(2,libre[1],200,T+DIA),'Art. '+libre[1],'mañana, otra');
   for(const x of libre)assert.equal(await art(9,x),'Art. '+x,'quien tiene acceso, todas');
   sq.exec("INSERT INTO licencias VALUES ('p2','mazos',9e15,NULL)");for(const x of libre)assert.equal(await art(2,x,200,T+DIA),'Art. '+x,'quien paga Tarjetas también');sq.exec("DELETE FROM licencias WHERE pid='p2'");
+  const tar=2797395831008513;sq.prepare('INSERT INTO textos VALUES (?,?)').run(tar,JSON.stringify(['Tarjeta','','Manual','{Uno}.',1]));assert.equal(await art(9,tar),'Tarjeta','el de una tarjeta de Monkey no es de la Comunidad');
   delete env.STRIPE_SECRET;await ver(9,hoy,403,AHORA);await ver(9,manana,403,AHORA);await ver(9,999999,404);await ver(9,'1',400);
   sq.prepare("INSERT INTO dia_resp (pid, dia, hora, id, a, t) VALUES ('p9','2026-12-18',9,?,0,1)").run(hoy);assert.equal(await art(9,hoy,200,AHORA),'Art. '+hoy,'ya respondida');sq.exec("DELETE FROM dia_resp WHERE pid='p9'");
 });
