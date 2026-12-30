@@ -904,9 +904,9 @@
   "nombre": "Himenópteros α.apkg",
   "mazo": "Proyecto α::Himenópteros α",
   "tipo": "principal",
-  "tarjetas": 587,
+  "tarjetas": 288,
   "actualizado": "2026-12-30",
-  "version": "1.1",
+  "version": "1.2",
   "cambios": "cambios/Himenópteros α.json",
   "id": "1796064100021"
  },
