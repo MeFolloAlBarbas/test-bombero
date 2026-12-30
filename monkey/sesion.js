@@ -122,7 +122,7 @@ export function crearSesion({ cache, base, reglas }) {
   // Nuevas de lo que se estudia sin tarea abierta hoy. Una que sigue siendo nueva con su tarea ya hecha (se deshizo en otro dispositivo) cuenta.
   function nuevasLibres(todas) {
     const mazos = reglas.mazos(), hay = new Set(todas.filter(t => t.status === 'pending' || t.status === 'waiting').map(t => t.cardId));
-    return cache.cards.filter(c => c.phase === 'new' && (!mazos || mazos.has(c.deckId)) && !c.deletedAt && !c.suspended && !c.orphan && !c.conflict && !hay.has(c.id) && dentro(c));
+    return cache.cards.filter(reglas.permite?.() || (() => true)).filter(c => c.phase === 'new' && (!mazos || mazos.has(c.deckId)) && !c.deletedAt && !c.suspended && !c.orphan && !c.conflict && !hay.has(c.id) && dentro(c));
   }
   // Nuevas preparadas que de verdad pueden salir. Las de una tarjeta en la papelera o suspendida no cuentan: al cambiar la demo de versión, las
   // 40 de la vieja ocupaban todo el sitio y no salía ninguna de la nueva (Pedro, 23/12: «no me deja repetir la demo»).

@@ -113,6 +113,19 @@ test('servidor: a quien paga, las nuevas en el orden del mazo; saltarse las de a
   sq.exec("INSERT INTO maz_entregas VALUES ('p3','2026-01-01','otro','[\""+O[399]+"\"]')");assert.equal((await da([O[399]])).tope,false,'la que ha cambiado de mazo consta en el otro');
   sq.exec('DELETE FROM maz_entregas;DELETE FROM licencias');
 });
+test('servidor: un tema no se empieza hasta que quedan pocas del anterior; lo ya empezado y lo dado a mano, siempre',{skip:!hay&&'falta fake-indexeddb'},async()=>{
+  const f=path.join(tmp,'pub','mazos.json'),antes=fs.readFileSync(f),S=['c1','c2','c3','c4','c5'].map(x=>x.repeat(10)),P=[1002,1004,1006,1007,2002],ids=S.map((_,k)=>Array.from({length:200},(_,i)=>String(8e12+k*1000+i)));
+  S.forEach((sk,k)=>{const d=path.join(tmp,'pub',sk);fs.mkdirSync(d,{recursive:true});fs.writeFileSync(path.join(d,'orden.json'),JSON.stringify(ids[k]));fs.writeFileSync(path.join(d,'bloques.json'),JSON.stringify(Object.fromEntries(ids[k].map(i=>[i,0]))));fs.writeFileSync(path.join(d,'b0.json'),JSON.stringify(Object.fromEntries(ids[k].map(i=>[i,{frontHtml:'¿Qué?',backHtml:'Eso.',fields:{}}]))));});
+  fs.writeFileSync(f,JSON.stringify([...JSON.parse(antes),...S.map((sk,k)=>({sk,nombre:sk,mazo:sk,p:P[k],o:200,n:200}))]));
+  try{sq.exec("DELETE FROM maz_entregas;DELETE FROM maz_acceso WHERE pid='p3';INSERT INTO licencias (pid, producto, hasta) VALUES ('p3','mazos',9e15)");await ok(await pide(9,'/acceso',{pid:'p2',dar:true}));
+    const da=async(k,n=3,desde=0)=>{const r=await ok(await pide(n,'/tarjetas',{sk:S[k],ids:ids[k].slice(desde,desde+5)}));return [Object.keys(r.tarjetas).length,r.tope];},tiene=(k,n)=>sq.exec(`INSERT INTO maz_entregas VALUES ('p3','2026-01-0${k+1}','${S[k]}','${JSON.stringify(ids[k].slice(0,n))}')`);
+    assert.deepEqual(await da(2),[0,'tema']);assert.deepEqual(await da(3),[0,'tema'],'ni su extensión');assert.deepEqual(await da(4),[5,false],'otra puerta');assert.deepEqual(await da(1),[5,false],'el segundo de Bomberil');
+    tiene(0,139);assert.deepEqual(await da(2),[0,'tema']);sq.exec('DELETE FROM maz_entregas');tiene(0,140);assert.deepEqual(await da(2),[5,false]);
+    sq.exec("DELETE FROM maz_entregas");tiene(2,3);assert.deepEqual(await da(2),[5,false],'ya empezado');assert.deepEqual(await da(2,2),[5,false],'dado a mano');
+    sq.exec("DELETE FROM maz_entregas");sq.exec(`INSERT INTO maz_entregas VALUES ('p3','2026-01-01','otro','${JSON.stringify(ids[2].slice(0,5))}')`);assert.deepEqual(await da(2),[5,false],'las que ya tenía en otro mazo');
+    const g=n=>pide(n,'').then(ok);assert.equal((await g(3)).enOrden,true);for(const n of [2,9])assert.equal((await g(n)).enOrden,undefined);
+  }finally{fs.writeFileSync(f,antes);sq.exec('DELETE FROM maz_entregas;DELETE FROM licencias');}
+});
 test('servidor: cada cuenta recibe sus tarjetas con su marca, Monkey las da por buenas y el Panel dice de quién son',async()=>{
   const {sinMarca,normalizeSearch}=await import('../monkey/search.js'),{marcasEn}=await import('../servidor/src/marca.js');for(const p of ['p1','p2'])await ok(await pide(9,'/acceso',{pid:p,dar:true}));sq.exec('DELETE FROM maz_entregas');
   const da=async(n,x={v:2},t)=>(await ok(await pide(n,'/tarjetas',{sk:info.sk,ids:['9001'],...x},t))).tarjetas['9001'],[a,b2,limpia,dueno]=[await da(1),await da(2),await da(1,{}),await da(9)];

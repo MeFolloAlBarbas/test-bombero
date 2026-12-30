@@ -771,7 +771,7 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 @media(max-width:640px){.mk-larga{font-size:18px}.lg-zq{padding:8px 8px 14px}.lg-tema{font-size:15px;margin-bottom:6px}.lg-nv{font-size:14px}.lg-nv i{width:10px}.lg-q{font-size:23px}.lg-q.lg-larga{font-size:21px}.lg-pn{padding:20px 18px 0;border-radius:26px}.lg-pie{padding:12px 0 16px}.lg-e{font-size:19px;line-height:1.48}.lg-t{font-size:29px}.lg-t.lg-tl{font-size:23px}.lg-xq{font-size:22px}.lg-res{font-size:26px}}
 /* Al acabar un mazo (24/12): sin caja, las cifras en una línea y, si quedan tarjetas de hoy por salir, una fila con su botón */
 .monkey-app .mk-empty.mk-fin{max-width:460px;margin:0 auto;padding:clamp(28px,9vh,84px) 0 0;background:none;border:0;box-shadow:none}
-.monkey-app .mk-empty.mk-fin h3{margin:0;font-size:34px;line-height:1}
+.monkey-app .mk-empty.mk-fin h3{margin:0;font-size:34px;line-height:1}.monkey-app .mk-empty.mk-fin h3+p{margin-top:12px}
 .monkey-app .mk-fin .mk-day-summary{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;margin:30px 0 32px}
 .monkey-app .mk-fin .mk-day-summary div{min-width:0;padding:0 6px;background:none;border-radius:0}
 .monkey-app .mk-fin .mk-day-summary div+div{border-left:1px solid var(--line)}
