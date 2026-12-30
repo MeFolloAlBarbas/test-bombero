@@ -1036,6 +1036,12 @@ div.k>canvas{position:absolute;inset:0;z-index:-1;width:100%;height:100%}.k:has(
 body.msj header .tabs a[href$="ranking"]::after{content:"";position:absolute;left:calc(50% + 10px);top:6px;bottom:auto;width:9px;height:9px;margin:0;border:2px solid var(--surf);border-radius:50%;box-sizing:content-box;background:var(--nvac);transform:none}@media(min-width:1000px){body.msj header .tabs a[href$="ranking"]::after{left:34px;top:9px}}
 .rkf .r.kf+.r{border-top-color:transparent}.rkf .r.kf .l,.rkf .r.kf .tally{color:rgba(255,255,255,.82)}.rkf .r.kf .p b{text-shadow:none}.rkf .r.kf.yo{outline:2px solid var(--nvac);outline-offset:-2px;box-shadow:none}
 .rkf .r.kf .n{color:#fff}.rkf .r.kf.fav .n{color:#9fe6e8}.rkf .r.kf .cara{z-index:2;box-shadow:0 0 0 2px #fff;text-shadow:none}
+/* la carta única, en la fila del ranking: filo de oro y un brillo que la cruza de vez en cuando */
+.rkf .r.kf[style*="/f14.webp"]{background:linear-gradient(90deg,rgba(8,3,2,.78),rgba(8,3,2,.4) 38%,rgba(8,3,2,0) 50%,rgba(8,3,2,0) 66%,rgba(8,3,2,.62) 80%),var(--a) center/cover var(--k)}
+.r.kf[style*="/f14.webp"] .kf-b{overflow:hidden;box-shadow:inset 0 0 0 1.5px #e3b04b}
+.r.kf[style*="/f14.webp"] .kf-b::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,rgba(255,226,150,.5) 50%,transparent 58%);transform:translateX(-100%);animation:unicaBrillo 6s ease-in-out infinite}
+@keyframes unicaBrillo{0%,60%{transform:translateX(-100%)}90%,100%{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.r.kf[style*="/f14.webp"] .kf-b::after{display:none}}
 .kf-b{position:absolute;inset:0;z-index:1;min-height:0;padding:0;border:0;background:none;border-radius:13px}
 /* Carta abierta */
 dialog.kd{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;border:0;box-sizing:border-box;background:#05080a;color:#eef4f4;overflow:hidden;text-align:center;font-size:min(17.5px,2.35dvh,4.6vw)}
@@ -1638,7 +1644,7 @@ const encuadraFoto=im=>new Promise(fin=>{let sale='';hoja('Encuadra tu foto',(el
   el.querySelector('.sus-va').onclick=()=>{sale=c.toDataURL('image/jpeg',.85);d.close()};mueve(0,0)},()=>fin(sale))});
 // ===== Cartas de prestigio (17/12): reglas en cartas.js. S.carta = {p: la puesta (0 = ninguna), t: cuándo, v: la última descubierta} =====
 const CARTA_V=3,   // al cambiar un dibujo, subirlo: las imágenes se guardan un año en el navegador
-  CARTA_COL=['','#e8a971','#6cb1ab','#b091ab','#3f4367','#7d4e4a','#2aaba6','#3f3434','#45305f','#5c4926','#958884','#4f503c','#733f6b','#1c5848','#6f3015'],  // color medio de cada tira: se ve hasta que llega
+  CARTA_COL=['','#e8a971','#6cb1ab','#b091ab','#3f4367','#7d4e4a','#2aaba6','#3f3434','#45305f','#5c4926','#958884','#4f503c','#733f6b','#1c5848','#4a1b0f'],  // color medio de cada tira: se ve hasta que llega
   CARTA_ORDEN=[7,12,2,17,9,0,14,5,19,11,3,16,8,13,1,18,6,10,4,15];  // en qué orden se destapan las 20 piezas
 const cartasHay=()=>!!(PID&&BANK.length&&OPOID==='madrid');
 // La colección de la Comunidad de Madrid es otra (Pedro, 25/12: «me gusta lo de cartas coleccionables propias»): los mismos dibujos, ganados con su nivel. La puesta y la
