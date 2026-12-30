@@ -49,6 +49,25 @@
    "importantes": [],
    "retiradas": [],
    "sustituidas": {}
+  },
+  {
+   "version": "1.3",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "El artículo, arriba y no en el enunciado (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 3
+   },
+   "añadidas": [],
+   "modificadas": [
+    "2556843316666031",
+    "3233709547177707",
+    "42822405338819"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
