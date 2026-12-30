@@ -31,15 +31,15 @@ export function crear(h){
   function falla(e,otra){app.innerHTML=`<p class="empty" role="alert">${esc(e.message)}</p><button type="button" class="go">Volver a intentarlo</button>`;const b=$('.go');b.onclick=()=>{b.disabled=true;otra()}}
   function pinta(){
     if(D.estado==='ranking'&&D.intento)return ranking(D.fecha);
-    const f=D.fecha,dia=+f.slice(8),i=D.intento,boton=(t,id,dis)=>`<button type="button" class="btn opn-b" id="${id}" ${dis?'disabled':''}>${t}</button>`;
+    const f=D.fecha,dia=+f.slice(8),i=D.intento,hecho=i&&(i.entregado||Date.now()>=i.limite),boton=(t,id,dis)=>`<button type="button" class="btn opn-b" id="${id}" ${dis?'disabled':''}>${t}</button>`;
     const accion=!h.sesion()?boton('Apuntarme','opIn'):D.estado==='antes'?(D.apuntado?boton('Apuntado','',1):boton('Apuntarme','opAp'))
       :D.estado==='abierto'&&!i?boton('Empezar','opEm'):i&&!i.entregado&&Date.now()<i.limite?boton('Seguir','opEm')
-      :`<p class="opn-m">${i?'Entregado. ':''}El ranking sale a las 21:00</p>`;
+      :`<p class="opn-m">${i?'Entregado. ':''}El ranking sale a las 21:00</p>${D.impugnable&&hecho?i.senalada==null?boton('Señalar la que estaba mal','opSn'):`<p class="opn-h">Has señalado la ${i.senalada+1}.</p>`:''}`;
     raiz(`<button type="button" class="opn-sh" id="opSh">${SH}<span>Compartir</span></button>
       <h2 class="opn-t"><span data-viaja="o1">Open</span><span data-viaja="o2">Gratis</span></h2><p class="opn-s">Con los temas nuevos</p>
       <p class="opn-f"><span data-viaja="o3">Sábado ${dia} de ${mes(f)}</span></p><p class="opn-h">${D.estado==='abierto'?'Abierto hasta las 20:00':'De 10:00 a 20:00'}</p>
       ${D.estado==='antes'?`<div class="opn-cd" role="timer" aria-label="Falta para que empiece" id="opCd"></div>`:''}
-      <div class="opn-pie">${D.impugnable&&D.estado!=='cerrado'&&!i?.entregado?`<p class="opn-im">${BA}<span>${AVISO}</span></p>`:''}<p class="opn-l">95 preguntas · ${D.minutos} minutos · fallo −0,33</p>${accion}${h.admin?.()?`<button type="button" class="opn-n opn-ve" id="opVe">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'} · ver quiénes</button>`:`<p class="opn-n">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'}</p>`}
+      <div class="opn-pie">${D.impugnable&&D.estado!=='cerrado'&&!hecho?`<p class="opn-im">${BA}<span>${AVISO}</span></p>`:''}<p class="opn-l">95 preguntas · ${D.minutos} minutos · fallo −0,33</p>${accion}${h.admin?.()?`<button type="button" class="opn-n opn-ve" id="opVe">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'} · ver quiénes</button>`:`<p class="opn-n">${D.apuntados} ${D.apuntados===1?'apuntado':'apuntados'}</p>`}
       ${h.equipo?.()?`<a class="opn-a" href="#equipo">${h.equipo()}</a>`:''}
       ${D.anterior&&D.estado==='antes'&&h.sesion()?`<button type="button" class="opn-a" id="opAnt">Resultados de ${mes(D.anterior)}</button>`:''}</div>`,'opn');
     llegaViaje(app,app.querySelectorAll('.opn>:not(.opn-t,.opn-f,.cruz)'));
@@ -49,6 +49,7 @@ export function crear(h){
     $('#opSh').onclick=comparte;const on=(id,f)=>{const b=$(id);if(b)b.onclick=()=>f(b)};
     on('#opIn',h.entrar);on('#opVe',apuntados);on('#opAnt',()=>ranking(D.anterior));
     on('#opAp',async b=>{b.disabled=true;try{Object.assign(D,await h.api('/apuntar',{}));apuntado()}catch(e){h.aviso(e.message);b.disabled=false}});
+    on('#opSn',async b=>{b.disabled=true;try{const r=await h.api('/senalar'),m=h.leer('open-'+f)||{};vista='senala';senala({preguntas:r.preguntas,ord:m.ord||r.preguntas.map(()=>[0,1,2]),s:m.s||[]},portada)}catch(e){h.aviso(e.message);b.disabled=false}});
     on('#opEm',b=>i?empieza(b):confirma(b))}
   // Al apuntarse, directo a Hoy, donde espera cómo va a competir; invitar va en el propio aviso (Pedro, 30/12: «tu propuesta»).
   function apuntado(){h.guardar('opnD',D);h.inicio();h.aviso(`Estás dentro. Te avisamos el sábado ${+D.fecha.slice(8)}.`,true,{t:'Invitar',va:comparte})}
@@ -87,23 +88,23 @@ export function crear(h){
     a.onclick=()=>{d.close();entrega()};b.onclick=()=>d.close()}
   function salir(){const d=ventana(`<h2>¿Quieres salir?</h2><p>El reloj sigue corriendo. Puedes volver y seguir mientras te quede tiempo.</p><button type="button" class="btn">Seguir</button><button type="button" class="btn sec">Salir</button>`,'Salir'),[a,b]=d.querySelectorAll('.btn');a.onclick=()=>d.close();b.onclick=()=>{d.close();deja();portada()}}
   async function entrega(solo){if(entrega.va||!R)return;entrega.va=1;clearInterval(reloj);reloj=0;document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove());
-    try{await h.api('/guardar',{a:R.a,entregar:true});const min=Math.max(1,Math.round((Date.now()-R.inicio)/6e4));h.guardar(R.k,null);const ex=R;R=null;vista='fin';const fin=()=>{
-      raiz(`<h2 class="opn-f">Entregado</h2><p class="opn-h">${solo?'Se ha acabado el tiempo.':`Has tardado ${min} ${min===1?'minuto':'minutos'}.`}</p><p class="opn-m">El ranking sale a las 21:00, cuando hayan acabado todos.</p><button type="button" class="btn sec opn-b" id="opVu">Volver</button>`,'opn');$('#opVu').onclick=portada};D?.impugnable?senala(ex,fin):fin()}
+    try{await h.api('/guardar',{a:R.a,entregar:true});const min=Math.max(1,Math.round((Date.now()-R.inicio)/6e4));h.guardar(R.k,D?.impugnable?{ord:R.ord,s:R.s}:null);const ex=R;R=null;vista='fin';const fin=k=>{
+      raiz(`<h2 class="opn-f">Entregado</h2><p class="opn-h">${solo?'Se ha acabado el tiempo.':`Has tardado ${min} ${min===1?'minuto':'minutos'}.`}</p>${k>=0?`<p class="opn-h">Has señalado la ${k+1}.</p>`:''}<p class="opn-m">El ranking sale a las 21:00, cuando hayan acabado todos.</p><button type="button" class="btn sec opn-b" id="opVu">Volver</button>`,'opn');$('#opVu').onclick=portada};D?.impugnable?senala(ex,fin):fin()}
     catch(e){h.aviso(e.message);if(R&&Date.now()<R.limite){reloj=setInterval(tic,500);pregunta()}else{vista='fin';raiz(`<p class="opn-m" role="alert">${esc(e.message)}</p><button type="button" class="btn opn-b" id="opOt">Volver a intentarlo</button>`,'opn');$('#opOt').onclick=()=>entrega(solo)}}
     finally{entrega.va=0}}
 
-  // Cuál estaba mal: las marcadas durante el examen salen delante. El examen ya está entregado, así que saltárselo o cerrar no pierde nada.
+  // Cuál estaba mal: las marcadas durante el examen salen delante. El examen ya está entregado: se puede dejar para luego, hasta las 21:00, desde la portada.
   function senala(ex,fin){let k=ex.s.length===1?ex.s[0]:null;scrollTo(0,0);
     raiz(`<h2 class="opn-f">Entregado</h2><p class="opn-se">¿Cuál era la que estaba mal?</p>${ex.s.length?`<div class="opn-ms"><span>Las que marcaste</span>${ex.s.map(i=>`<button type="button" data-k="${i}">${i+1}</button>`).join('')}</div>`:''}
       <div class="opn-nu" role="group" aria-label="Número de la pregunta">${Array.from({length:90},(_,i)=>`<button type="button" data-k="${i}">${i+1}</button>`).join('')}</div>
       <form class="opn-el"><div></div><button type="submit" class="btn opn-b" id="opSe" disabled>Elige una</button><button type="button" class="opn-a" id="opNo">No la he encontrado</button></form>`,'opn');
     const pinta=()=>{app.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===k));if(k===null)return;const q=ex.preguntas[k],v=$('#opPq')?.value||'';$('.opn-el>div').innerHTML=`<p class="opn-eq"><b>${k+1}</b>${esc(q.q)}</p><ol>${ex.ord[k].map(o=>`<li>${esc(q.o[o])}</li>`).join('')}</ol><label for="opPq">¿Qué le pasa? <small>Puedes dejarlo vacío</small></label><input id="opPq" maxlength="140" autocomplete="off" value="${esc(v)}">`;const b=$('#opSe');b.disabled=false;b.textContent=`Es la ${k+1}`};
-    app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{k=+b.dataset.k;pinta();$('.opn-el').scrollIntoView({block:'nearest',behavior:'smooth'})});pinta();$('#opNo').onclick=fin;
-    $('.opn-el').onsubmit=async e=>{e.preventDefault();const b=$('#opSe');b.disabled=true;try{await h.api('/senalar',{i:k,por:$('#opPq').value.trim()});fin();$('.opn-h').insertAdjacentHTML('afterend',`<p class="opn-h">Has señalado la ${k+1}.</p>`)}catch(x){h.aviso(x.message);b.disabled=false}}}
+    app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{k=+b.dataset.k;pinta();$('.opn-el').scrollIntoView({block:'nearest',behavior:'smooth'})});pinta();$('#opNo').onclick=()=>fin();
+    $('.opn-el').onsubmit=async e=>{e.preventDefault();const b=$('#opSe');b.disabled=true;try{fin((await h.api('/senalar',{i:k,por:$('#opPq').value.trim()})).i)}catch(x){h.aviso(x.message);b.disabled=false}}}
 
   // ----- Ranking y repaso
   // Tres clasificaciones (Pedro, 25/12): Solo, donde están todos, y dúos y tríos aparte. Se abre por la del equipo, si se fue en uno.
-  async function ranking(f){vista='ranking';clearInterval(reloj);let r;try{r=await h.api(`/ranking?fecha=${f}${h.admin?.()?'&jefe':''}`)}catch(e){if(!aqui())return;if($('.opn'))h.aviso(e.message);else falla(e,()=>ranking(f));return}if(!aqui())return;
+  async function ranking(f){vista='ranking';clearInterval(reloj);let r;try{r=await h.api(`/ranking?fecha=${f}${h.admin?.()?'&jefe':''}`)}catch(e){if(!aqui())return;if($('.opn'))h.aviso(e.message);else falla(e,()=>ranking(f));return}if(!aqui())return;h.guardar('open-'+f,null);
     const I=r.impugnable,E=r.equipos||{},T={1:r,2:E[2],3:E[3]};tabla(E[3]?.yo?3:E[2]?.yo?2:1);
     function tabla(n){const {yo:y,lista,total}=T[n]||{lista:[],total:0},fila=x=>`<li class="${y&&x.p===y.p?'yo':''}"><b>${x.p}</b><span>${esc(x.nombre)}${x.mismos?`<small>${x.mismos} ${x.mismos===1?'fallo calcado':'fallos calcados'}</small>`:''}</span>${x.caza?`<i role="img" aria-label="Encontró la que estaba mal" title="Encontró la que estaba mal">${BA}</i>`:''}<em>${nota(x.nota)}</em></li>`;
     raiz(`<button type="button" class="opn-sh" id="opSh">${SH}<span>Compartir</span></button><p class="opn-s">Open de ${mes(f)}</p>
@@ -113,14 +114,14 @@ export function crear(h){
       ${n===1&&I?`<div class="opn-la"><p><b>La que estaba mal era la ${I.i+1}</b><span class="opn-qb">${BA}<span>${I.n?`La ${I.n===1?'encontró 1':`encontraron ${I.n}`} de ${total}.`:'No la encontró nadie.'} ${I.yo===I.i?'Tú también.':I.yo==null?'':`Tú señalaste la ${I.yo+1}.`}</span></span></p><button type="button" class="btn sec" id="opPo">Ver por qué</button></div>`:''}
       <ol class="opn-ls${n>1?' eqs':''}">${lista.map(fila).join('')}${y&&y.p>10?`<li class="hueco" aria-hidden="true">…</li>${fila(y)}`:''}</ol>
       ${n===1?y&&(y.ko||y.bl)?`<button type="button" class="btn sec opn-b" id="opRe">Repasar ${y.ko?`los ${y.ko} fallos`:'las de en blanco'}</button>`:'':`${y?'<button type="button" class="btn sec opn-b" id="opRe">Ver en qué no coincidisteis</button>':''}<button type="button" class="opn-a" id="opRg">Cómo funciona</button>`}`,'opn');
-    $('#opSh').onclick=comparte;app.querySelectorAll('.opn-tb button').forEach(b=>b.onclick=()=>{tabla(+b.dataset.n);$('.opn-tb [aria-pressed=true]').focus({preventScroll:true})});const po=$('#opPo');if(po)po.onclick=()=>{const d=ventana(`<div class="opn-el"><p class="opn-eq"><b>${I.i+1}</b>${esc(I.q)}</p><ol>${I.o.map(o=>`<li>${esc(o)}</li>`).join('')}</ol></div><p class="opn-pq">${esc(I.porque)}</p><p>Anulada para todos: cuenta la 91.</p><button type="button" class="btn sec">Cerrar</button>`,'La que estaba mal');d.querySelector('.btn').onclick=()=>d.close()};const g=$('#opRg');if(g)g.onclick=h.reglas;
+    $('#opSh').onclick=comparte;app.querySelectorAll('.opn-tb button').forEach(b=>b.onclick=()=>{tabla(+b.dataset.n);$('.opn-tb [aria-pressed=true]').focus({preventScroll:true})});const po=$('#opPo');if(po)po.onclick=()=>{const d=ventana(`<div class="opn-el"><p class="opn-eq"><b>${I.i+1}</b>${esc(I.q)}</p><ol>${I.o.map(o=>`<li>${esc(o)}</li>`).join('')}</ol></div><p class="opn-pq">${esc(I.porque)}</p><p>Anulada para todos: cuenta la 91.</p>${I.dicen?.length?`<h3>Qué ha señalado cada uno</h3><ol class="opn-ap">${I.dicen.map(x=>`<li><span>${esc(x.nombre)}${x.por?`: ${esc(x.por)}`:''}</span><small>La ${x.i+1}</small></li>`).join('')}</ol>`:''}<button type="button" class="btn sec">Cerrar</button>`,'La que estaba mal');d.querySelector('.btn').onclick=()=>d.close()};const g=$('#opRg');if(g)g.onclick=h.reglas;
     const b=$('#opRe');if(b)b.onclick=async()=>{b.disabled=true;try{repaso(await h.api(`/ranking?fecha=${f}&repaso=1`),f,n>1)}catch(e){h.aviso(e.message);b.disabled=false}}}}
   // Con equipo: las preguntas en las que no marcaron todos lo mismo, quién marcó cada una y qué valió.
-  function repaso(r,f,eq){const G=eq&&r.equipo?.gente,l=r.preguntas.map((_,i)=>i).filter(i=>i<90&&(G?G.some(x=>x.a[i]!==G[0].a[i]):r.a[i]!==r.preguntas[i].c));let k=0;
+  function repaso(r,f,eq){const G=eq&&r.equipo?.gente,I=r.impugnable,l=r.preguntas.map((_,i)=>i).filter(i=>(I?i<=90&&i!==I.i:i<90)&&(G?G.some(x=>x.a[i]!==G[0].a[i]):r.a[i]!==r.preguntas[i].c));let k=0;
     if(!l.length){h.aviso('Marcasteis lo mismo en todas.',true);return ranking(f)}
     const pinta=()=>{const i=l[k],q=r.preguntas[i],a=r.a[i],v=G&&r.equipo.hoja[i],blanco=G?G.filter(x=>x.a[i]===null).map(x=>x.nombre):[];
       raiz(`<div class="tt-q"><p class="tt-cu" role="status"><b>Pregunta ${i+1}</b><span>${k+1} de ${l.length}</span></p>${G?`<p class="opn-vo ${v===null?'':v===q.c?'si':'no'}">${v===null?'Se queda en blanco':v!==q.c?'El equipo falló':a===q.c?'El equipo acertó':'Te salvó el equipo'}</p>`:''}<p class="enun">${esc(q.q)}</p>${h.img(q)}
-        <div class="tt-op">${[0,1,2].map(o=>`<div class="op rv${o===q.c?' okc':(G?v!==null&&v!==q.c&&G.some(x=>x.a[i]===o):o===a)?' koc':''}"><span class="ol" aria-hidden="true">${L[o]}</span><span class="ot">${esc(q.o[o])}</span>${G?`<span class="opn-qn">${G.filter(x=>x.a[i]===o).map(x=>`<i>${esc(x.nombre)}</i>`).join('')}</span>`:o===a?'<span class="sr"> (tu respuesta)</span>':''}</div>`).join('')}</div>${blanco.length?`<p class="opn-n">En blanco: ${esc(blanco.join(', '))}</p>`:''}<div id="opEx">${h.expl(q)}</div>
+        <div class="tt-op">${[0,1,2].map(o=>`<div class="op rv${o===q.c?' okc':(G?v!==null&&v!==q.c&&G.some(x=>x.a[i]===o):o===a)?' koc':''}"><span class="ol" aria-hidden="true">${L[o]}</span><span class="ot">${esc(q.o[o])}</span>${G?`<span class="opn-qn">${G.filter(x=>x.a[i]===o).map(x=>`<i>${esc(x.nombre)}</i>`).join('')}</span>`:o===a?'<span class="sr"> (tu respuesta)</span>':''}</div>`).join('')}</div>${blanco.length?`<p class="opn-n">En blanco: ${esc(blanco.join(', '))}</p>`:''}<div id="opEx">${q.porque?h.expl(q):`<p class="src">Fuente: ${esc(q.f)}</p>`}</div>
         <div class="tt-rn"><button type="button" id="opAn" ${k?'':'disabled'}>${IZ}<span>Anterior</span></button><button type="button" class="ma" id="opVu">Ranking</button><button type="button" class="sg si" id="opSi" ${k<l.length-1?'':'disabled'}><span>Siguiente</span>${DE}</button></div></div>`,'re');
       scrollTo(0,0);$('#opAn').onclick=()=>{k--;pinta()};$('#opSi').onclick=()=>{k++;pinta()};$('#opVu').onclick=()=>ranking(f)};
     pinta()}

@@ -94,3 +94,21 @@ test('ranking: 30 sin entregar se corrigen en una sola petición, con menos de 5
     n=0;await pide(3,`/ranking?fecha=${f}`,null,Date.UTC(2027,1,27,20,2));assert.ok(n<=3,'la segunda visita no relee los intentos');}
   finally{env.DB.prepare=cuenta}
   assert.equal(sq.prepare('SELECT COUNT(*) n FROM open_intentos WHERE fecha=? AND ok IS NULL').get(f).n,0,'todos corregidos');});
+
+test('la que está mal a propósito: lista propia, se señala una vez al terminar y hasta las 21:00, no cuenta y entra la 91',async()=>{
+  const f='2027-05-29',A=(h,m=0)=>Date.UTC(2027,4,29,h-2,m),mete=sq.prepare('INSERT INTO open_preguntas VALUES (?,?,?)');
+  for(let n=1;n<=95;n++)mete.run(f,n,JSON.stringify({id:2027052900+n,t:'I.1',q:'Propia '+n,o:['a','b','c'],c:0,f:'F'}));mete.run(f,0,JSON.stringify({i:25,porque:'SECRETO'}));
+  const callado=x=>{assert.doesNotMatch(JSON.stringify(x),/SECRETO|"i":25|anulad/);return x};
+  assert.equal(callado(await pide(1,'',null,A(9))).impugnable,true);const e=callado(await pide(1,'/empezar',{},A(10)));assert.deepEqual([e.preguntas.length,e.preguntas[25].q],[95,'Propia 26']);assert.deepEqual(Object.keys(e.preguntas[25]).sort(),['id','o','q','t']);
+  await pide(1,'/senalar',{i:25,por:''},A(10,5),409);await pide(1,'/senalar',null,A(10,5),409);await pide(9,'/senalar',{i:25,por:''},A(10,5),404);
+  // N1 falla la 26 y acierta el resto; N2 acierta la 26 y falla la 91, que entra en su lugar.
+  const a=Array(95).fill(0).with(25,1);callado(await pide(1,'/guardar',{a,entregar:true},A(11)));assert.equal((await pide(1,'',null,A(11))).intento.senalada,null);
+  await pide(2,'/empezar',{},A(11));await pide(2,'/guardar',{a:Array(95).fill(0).with(90,1),entregar:true},A(12));await pide(3,'/empezar',{},A(11));
+  assert.equal(callado(await pide(1,'/senalar',null,A(12))).preguntas.length,90,'lo dejó para luego');for(const i of [-1,90,1.5,'25',null])await pide(1,'/senalar',{i,por:''},A(12),400);await pide(1,'/senalar',{i:3},A(12),400);
+  assert.deepEqual(await pide(1,'/senalar',{i:25,por:' '+'x'.repeat(200)},A(12)),{i:25});assert.deepEqual(await pide(1,'/senalar',{i:4,por:''},A(13)),{i:25},'solo una vez');assert.equal((await pide(1,'',null,A(13))).intento.senalada,25);
+  await pide(2,'/senalar',{i:7,por:'Falta algo'},A(13));await pide(3,'/senalar',{i:25,por:''},A(13));   // N3 no entregó, pero se le acabó el tiempo
+  await pide(2,'/senalar',{i:25,por:''},A(21),409);
+  const r=await pide(2,`/ranking?fecha=${f}&repaso=1`,null,A(21)),I=r.impugnable;assert.deepEqual(r.lista.map(x=>[x.nombre,x.ok,x.ko,!!x.caza]),[['N1',90,0,true],['N2',89,1,false],['N3',0,0,true]]);
+  assert.deepEqual([I.i,I.q,I.porque,I.n,I.yo,I.dicen],[25,'Propia 26','SECRETO',2,7,undefined]);assert.equal(r.preguntas.length,95);
+  const j=(await pide(9,`/ranking?fecha=${f}&jefe`,null,A(21))).impugnable;assert.deepEqual(j.dicen.map(x=>[x.nombre,x.i,x.por.length]),[['N1',25,140],['N2',7,10],['N3',25,0]],'lo que escribió cada uno, solo al administrador');assert.equal(j.yo,null);
+  assert.equal((await pide(2,'/ranking?fecha=2027-01-30',null,A(21))).impugnable,undefined,'los de antes, sin ella');});
