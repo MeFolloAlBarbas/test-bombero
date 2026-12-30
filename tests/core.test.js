@@ -76,3 +76,8 @@ test('v13: la escalera se adapta al máximo elegido, siempre creciente y acaband
   for(let max=2;max<=400;max++){const L=pasos(max);assert.equal(L.at(-1),max);assert.ok(L.every((x,i)=>!i||x>L[i-1]));assert.equal(pasoTras(max,max),max);if(max>12)assert.ok(L.at(-1)-L.at(-2)>1,`${max}: ${L}`);}
   assert.ok(pasos(365).length<=20,'con un máximo de un año no hacen falta treinta aciertos');
 });
+// 30/12: el día, su número y su clave se recuerdan (core.js). Recordado o recién calculado, el mismo, también en los cambios de hora y en otra zona.
+test('el día recordado es el de verdad, también a medianoche y en los cambios de hora',()=>{
+  for(const z of ['Europe/Madrid','Asia/Kathmandu','America/New_York'])for(const de of ['2026-12-31T22:30Z','2026-03-29T00:30Z','2026-10-25T00:30Z','2027-01-01T04:30Z'])for(let m=0;m<240;m+=7){
+    const t=Date.parse(de)+m*60000+59999;for(let n=2;n--;)assert.equal(localDayKey(t,z),new Date(t).toLocaleDateString('sv',{timeZone:z}));}
+  assert.throws(()=>localDayKey(NaN));});

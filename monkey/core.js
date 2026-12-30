@@ -56,12 +56,17 @@ export function clamp(n,min,max){return Math.max(min,Math.min(max,n));}
 // Formateadores de fecha reutilizados (11/12): crear un Intl.DateTimeFormat es caro y localDayKey se llama cientos de veces por tarjeta
 const FMT=new Map();
 function fmtDe(tipo,timeZone){const k=tipo+'|'+timeZone;let f=FMT.get(k);if(!f){f=new Intl.DateTimeFormat('en-CA',tipo==='d'?{timeZone,year:'numeric',month:'2-digit',day:'2-digit'}:{timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});FMT.set(k,f)}return f}
+// Las tres se piden millones de veces con los mismos pocos días (30/12): se calcula cada una la primera vez y se recuerda. En localDayKey se recuerda por
+// cuartos de hora: ninguna zona horaria cambia de día a mitad de uno.
+const DIAS=new Map(),NUMEROS=new Map(),CLAVES=new Map();
 export function localDayKey(ms=Date.now(),timeZone=DEFAULT_CONFIG.timezone){
+  let D=DIAS.get(timeZone);if(!D)DIAS.set(timeZone,D=new Map());
+  const cuarto=typeof ms==='number'?Math.floor(ms/900e3):null;let dia=D.get(cuarto);if(dia)return dia;
   const p={}; fmtDe('d',timeZone).formatToParts(new Date(ms)).forEach(x=>p[x.type]=x.value);
-  return `${p.year}-${p.month}-${p.day}`;
+  dia=`${p.year}-${p.month}-${p.day}`;if(cuarto!==null)D.set(cuarto,dia);return dia;
 }
-export function dayNumber(key){const [y,m,d]=key.split('-').map(Number);return Math.floor(Date.UTC(y,m-1,d)/DAY_MS);}
-export function keyFromDayNumber(n){return new Date(n*DAY_MS).toISOString().slice(0,10);}
+export function dayNumber(key){let n=NUMEROS.get(key);if(n===undefined){const [y,m,d]=key.split('-').map(Number);NUMEROS.set(key,n=Math.floor(Date.UTC(y,m-1,d)/DAY_MS));}return n;}
+export function keyFromDayNumber(n){let k=CLAVES.get(n);if(k===undefined)CLAVES.set(n,k=new Date(n*DAY_MS).toISOString().slice(0,10));return k;}
 export function weekday(key){return new Date(dayNumber(key)*DAY_MS).getUTCDay();}
 // Días sueltos (3/12): calendar.dates = {'2026-12-25':0, …} manda sobre el día de la semana (0 descanso, 1 estudio).
 // Sin medias jornadas (Pedro, 17/12): un 0,5 guardado de antes cuenta como día de estudio entero.
